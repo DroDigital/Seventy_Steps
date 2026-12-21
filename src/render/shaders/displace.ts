@@ -1,0 +1,491 @@
+/**
+ * 2026-12-21, the surface displaced up close (docs/SURFACE_MAPS.md): the world shader's vertex stage drawing a patch of the near field
+ * (render/displaceField.ts, render/displaceTess.ts) in place of a mesh's flat face, every point of its grid moved into the face by the
+ * relief's form as the colour lays it there, so a joint is a groove and the edge of a wall, a jamb or a kerb is notched against what is
+ * behind it.
+ *  - A patch is one instance of a grid of A by B (`position`: i, j, both counts); what it is drawn from, its corners, the creases and the
+ *    pins near it, is read from the table by its block (`nearCell`: the block, then each side's own count). A point on a side is taken along
+ *    it from its lesser end at the side's own count, so the patch beside it, whatever its grid, has the very same points there.
+ *  - The form is read as the fragment stage reads the colour (shaders/world.ts sampleMap and the road, border and patch blends), filtered
+ *    between texels and mips by the grid's spacing (a vertex has no derivatives), finer toward a ridge, where it is seen from the side.
+ *  - Where faces meet at an angle (a crease, render/displaceMesh.ts) a point on it goes to where all their displaced planes cross, the same
+ *    from every face; near a ridge, a point standing out of the neighbour's displaced face is drawn back to that face, along its own face or,
+ *    on a crease, along the crease. Beside an open edge or a seam (a pin) nothing moves; toward the field's rim, and the edge of the view it
+ *    was cut for, the form eases out, where the flat faces take over (`aNearCut`).
+ *  - A patch wholly out of the view, or turned well away from the eye, is given up at its corners.
+ *  - What is lit, shadowed and patterned is the flat face (vWorld): the form's own slopes, cavity and shadow are read as ever.
+ */
+import { SURFACE_RELIEF } from '../../data/surfaceRelief';
+import { TEXTURE_SIZE } from '../textures';
+import { CORNER_TEXELS, FOREIGN, HEAD_TEXELS, LADDER, TABLE_WIDTH } from '../displaceTess';
+import { NOISE_GLSL } from './common';
+import { RELIEF_SHARED_GLSL } from './relief';
+
+const D = SURFACE_RELIEF.displace;
+const f = (x: number): string => x.toFixed(6);
+const REST = HEAD_TEXELS + 4 * CORNER_TEXELS; // where a block's further creases and pins begin
+
+/** One of eight copies of a tile (shaders/world.ts tileCopy): the shift of copy `i` (0..9), the same in either stage. */
+export const TILE_OFFSETS: readonly (readonly [number, number])[] = Array.from({ length: 10 }, (_, i) =>
+  [3.1, 7.7].map((k) => {
+    const x = Math.sin(k * (i + 1)) * 43758.5453;
+    return Math.round((x - Math.floor(x)) * 1e4) / 1e4;
+  }) as [number, number]);
+
+export const TILE_GLSL = /* glsl */ `
+const vec2 TILE_OFF[10] = vec2[10](${TILE_OFFSETS.map(([u, v]) => `vec2(${u.toFixed(4)}, ${v.toFixed(4)})`).join(', ')});
+vec2 tileOff(float i) { return TILE_OFF[int(clamp(i, 0.0, 9.0))]; }
+mat2 tileTurn(float i) {
+  float r = mod(i, 4.0);
+  return r < 1.0 ? mat2(1.0, 0.0, 0.0, 1.0) : r < 2.0 ? mat2(0.0, 1.0, -1.0, 0.0) : r < 3.0 ? mat2(-1.0, 0.0, 0.0, -1.0) : mat2(0.0, -1.0, 1.0, 0.0);
+}
+`;
+
+const V = D.view;
+const rad = (deg: number): string => f((deg * Math.PI) / 180);
+
+/** Shared by both stages: where the near field stands, and the view it was cut for. */
+export const NEAR_UNIFORMS = /* glsl */ `
+uniform vec4 uNearRelief; // the eye the patches were cut about (xyz) and their reach (metres; 0: no near field)
+uniform float uNearReach; // the share of that reach this material is drawn displaced to: the shallower its form, the nearer it is lost to the eye
+uniform vec4 uNearCone; // the view they were cut for: its axis times how far its apex stands behind the eye, and its half angle (more than pi: none)
+// how far from the view's axis \`p\` lies, seen from the cone's apex (radians; 0 with no cone)
+float nearAngle(vec3 p) {
+  if (uNearCone.w > 3.2) return 0.0;
+  vec3 axis = normalize(uNearCone.xyz);
+  return acos(clamp(dot(normalize(p - (uNearRelief.xyz - uNearCone.xyz)), axis), -1.0, 1.0));
+}
+`;
+
+/** The originals' part (a material with NEAR_CUT): which of their faces the near field draws in their place. */
+export const NEAR_CUT_VERT = /* glsl */ `
+#ifdef NEAR_CUT
+attribute float aNearCut; // 1: this mesh's faces near the eye are drawn by the near field (render/displaceField.ts)
+varying float vNearCut;
+#endif
+`;
+
+export const NEAR_CUT_FRAG = /* glsl */ `
+#ifdef NEAR_CUT
+varying float vNearCut;
+#endif
+`;
+
+/**
+ * The fragment's own test, first in main: each face drawn by one of the two, both over the rim's few centimetres and the cone's edge. A
+ * one-sided face the eye stood more than \`back\` behind as the field was cut has no patch (displaceTess.ts \`choose\`): its flat face is drawn
+ * there, should the eye have come round before it since, as through a doorway before the field is cut again. Its plane is the one the
+ * cut found, from the derivatives (the side the eye sees: a one-sided face is drawn from its front alone), held a few centimetres to the
+ * flat face's side so that no face is left with neither.
+ */
+export const NEAR_DISCARD_GLSL = /* glsl */ `
+#ifdef NEAR_RELIEF
+  if (distance(vWorld, uNearRelief.xyz) > uNearRelief.w * uNearReach || nearAngle(vWorld) > uNearCone.w) discard;
+#elif defined(NEAR_CUT)
+#if !defined(DOUBLE_SIDED) && !defined(FLIP_SIDED)
+  vec3 nearPlane = cross(dFdx(vWorld), dFdy(vWorld));
+  nearPlane *= dot(nearPlane, cameraPosition - vWorld) < 0.0 ? -1.0 : 1.0;
+  bool nearPatched = dot(uNearRelief.xyz - vWorld, normalize(nearPlane)) > ${f(-D.back + D.backSlack)};
+#else
+  bool nearPatched = true;
+#endif
+  if (vNearCut > 0.5 && nearPatched && distance(vWorld, uNearRelief.xyz) < uNearRelief.w * uNearReach - ${f(D.overlap)} && nearAngle(vWorld) < uNearCone.w - ${rad(V.overlap)}) discard;
+#endif
+`;
+
+/**
+ * The fragment stage's reading of a texel, crisp as ever but on a displaced form's flank. A texel lies flat on the face: drawn down a flank
+ * it is stretched as far as the flank goes, and the staircase a stone's rim runs in (its colour's, its slope's) hung from it as the teeth of a
+ * comb. There each texel is blended into those beside it, the more the steeper the flank, so a stone darkens evenly into its joint; what
+ * lies flat, and every face the near field does not draw, keeps its texels whole.
+ */
+export const NEAR_SOFT_GLSL = /* glsl */ `
+#ifdef NEAR_RELIEF
+varying float vNearSink; // how far the point has gone into the face (metres)
+float nearSoft = 0.0; // how much of a texel is blended into its neighbours here: 0 none, 1 from middle to middle
+
+// by how steeply the form goes into the face here: its rise over the flat face's own run (dpx, dpy: vWorld's derivatives)
+void nearFlank(vec3 dpx, vec3 dpy) {
+  float sx = dFdx(vNearSink), sy = dFdy(vNearSink);
+  vec3 face = cross(dpx, dpy);
+  float area = max(length(face), 1e-12);
+  face /= area;
+  nearSoft = smoothstep(${f(D.flank[0])}, ${f(D.flank[1])}, length(cross(dpy, face) * sx + cross(face, dpx) * sy) / area);
+}
+
+// the four texels about \`uv\` at the mip the gradients ask for, and how they share it (x, y); w: the mip
+vec4 nearShares(vec2 uv, vec2 gx, vec2 gy, float size, out vec2 at) {
+  float lod = max(floor(0.5 * log2(max(max(dot(gx, gx), dot(gy, gy)) * size * size, 1e-12)) + 0.5), 0.0);
+  float n = max(size * exp2(-lod), 1.0);
+  vec2 x = uv * n - 0.5, i = floor(x);
+  at = (i + 0.5) / n;
+  return vec4(clamp((x - i - 0.5) / nearSoft + 0.5, 0.0, 1.0), 1.0 / n, lod);
+}
+
+vec4 texelAt(sampler2D map, vec2 uv, vec2 gx, vec2 gy) {
+  if (nearSoft <= 0.0) return textureGrad(map, uv, gx, gy);
+  vec2 a;
+  vec4 s = nearShares(uv, gx, gy, float(textureSize(map, 0).x), a);
+  return mix(mix(textureLod(map, a, s.w), textureLod(map, a + vec2(s.z, 0.0), s.w), s.x),
+    mix(textureLod(map, a + vec2(0.0, s.z), s.w), textureLod(map, a + s.zz, s.w), s.x), s.y);
+}
+
+vec4 texelAt(highp sampler2DArray map, vec3 uv, vec2 gx, vec2 gy) {
+  if (nearSoft <= 0.0) return textureGrad(map, uv, gx, gy);
+  vec2 a;
+  vec4 s = nearShares(uv.xy, gx, gy, float(textureSize(map, 0).x), a);
+  return mix(mix(textureLod(map, vec3(a, uv.z), s.w), textureLod(map, vec3(a + vec2(s.z, 0.0), uv.z), s.w), s.x),
+    mix(textureLod(map, vec3(a + vec2(0.0, s.z), uv.z), s.w), textureLod(map, vec3(a + s.zz, uv.z), s.w), s.x), s.y);
+}
+#else
+#define texelAt textureGrad
+#endif
+`;
+
+/**
+ * The vertex stage's near field, placed after the world shader's attributes: `nearSetup()` is called first in main, and `position`,
+ * `normal`, `uv`, `color`, `aSplat` and `aEdge` read its point from then on.
+ */
+export const NEAR_VERT = /* glsl */ `
+#ifdef NEAR_RELIEF
+uniform highp usampler2D uNearData; // the table (render/displaceTess.ts), ${TABLE_WIDTH} texels a row, a float by its bits
+uniform sampler2D uMap;
+uniform sampler2D uMap3;
+uniform sampler2D uMap4;
+uniform float uHasMap2;
+uniform float uHasMap3;
+uniform float uHasMap4;
+uniform float uHasMap5;
+uniform float uPatchFade;
+uniform vec2 uPatch;
+uniform float uBomb;
+uniform vec2 uPatternOffset;
+attribute uvec2 nearCell; // the patch's block in the table; each side's count (four bits each, by the ladder), then whether its grid is turned a quarter
+const int NEAR_LADDER[${LADDER.length}] = int[${LADDER.length}](${LADDER.join(', ')});
+${NOISE_GLSL}
+${RELIEF_SHARED_GLSL}
+${TILE_GLSL}
+vec3 nearPosition, nearNormal, nearColor, nearFlat;
+vec2 nearUv;
+float nearSplat, nearEdge, nearDens; // (the density by its logarithm)
+uint nearFace; // where the table has its face's own corners
+varying float vNearSink; // how far the point goes into the face (the fragment stage's nearFlank)
+
+uvec4 nearTexel(int i) { return texelFetch(uNearData, ivec2(i % ${TABLE_WIDTH}, i / ${TABLE_WIDTH}), 0); }
+vec4 nearFloats(int i) { return uintBitsToFloat(nearTexel(i)); }
+
+// a normal from its octahedron (displaceTess.ts packNormal)
+vec3 nearDirection(uint w) {
+  vec2 o = vec2(float(w & 0xffffu), float(w >> 16)) / 32767.0 - 1.0;
+  vec3 n = vec3(o, 1.0 - abs(o.x) - abs(o.y));
+  if (n.z < 0.0) n.xy = (1.0 - abs(o.yx)) * vec2(o.x < 0.0 ? -1.0 : 1.0, o.y < 0.0 ? -1.0 : 1.0);
+  return normalize(n);
+}
+
+// the block's \`k\`-th crease or pin: two in its head, the rest four a texel past its corners
+uint nearRef(int block, uvec4 head, int k) {
+  if (k < 2) return k == 0 ? head.z : head.w;
+  uvec4 four = nearTexel(block + ${REST} + (k - 2) / 4);
+  int s = (k - 2) % 4;
+  return s == 0 ? four.x : s == 1 ? four.y : s == 2 ? four.z : four.w;
+}
+
+bool nearLess(vec3 a, vec3 b) {
+  return a.x < b.x || (a.x == b.x && (a.y < b.y || (a.y == b.y && a.z < b.z)));
+}
+
+// corner \`k\` of the block (its first texel \`c\`) added to the point by its weight
+void nearAdd(int block, int k, uvec4 c, float w) {
+  uvec4 d = nearTexel(block + ${HEAD_TEXELS + 1} + ${CORNER_TEXELS} * k);
+  nearFlat += uintBitsToFloat(c.xyz) * w;
+  nearNormal += nearDirection(c.w) * w;
+  nearUv += uintBitsToFloat(d.xy) * w;
+  nearColor += vec3(float(d.z & 511u), float((d.z >> 9) & 511u), float((d.z >> 18) & 511u)) * (exp2(float(d.z >> 27) - 16.0) / 512.0) * w;
+  nearSplat += float(d.w & 2047u) / 2047.0 * w;
+  nearEdge += float((d.w >> 11) & 2047u) / 2047.0 * w;
+  nearDens += (float(d.w >> 22) * ${f(12 / 1023)} - 6.0) * w;
+}
+
+// a form's texels at \`level\`, wrapped and filtered between the four about \`uv\`
+float nearBilinear(float layer, vec2 uv, int level) {
+  int size = ${TEXTURE_SIZE} >> level;
+  vec2 x = uv * float(size) - 0.5;
+  vec2 i0 = floor(x);
+  vec2 fr = x - i0;
+  ivec2 a = ivec2(i0) & (size - 1), b = (ivec2(i0) + 1) & (size - 1);
+  int l = int(layer + 0.5);
+  float t00 = texelFetch(uReliefMaps, ivec3(a.x, a.y, l), level).a;
+  float t10 = texelFetch(uReliefMaps, ivec3(b.x, a.y, l), level).a;
+  float t01 = texelFetch(uReliefMaps, ivec3(a.x, b.y, l), level).a;
+  float t11 = texelFetch(uReliefMaps, ivec3(b.x, b.y, l), level).a;
+  return mix(mix(t00, t10, fr.x), mix(t01, t11, fr.x), fr.y);
+}
+
+// a form at \`uv\`, between the two mips about \`lod\`
+float nearForm(float layer, vec2 uv, float lod) {
+  if (textureSize(uReliefMaps, 0).x < ${TEXTURE_SIZE}) return 1.0; // (no layer made yet: the stand-in's one texel)
+  float l0 = floor(lod);
+  return mix(nearBilinear(layer, uv, int(l0)), nearBilinear(layer, uv, int(l0) + 1), lod - l0);
+}
+
+// a slot's form and how far it sinks (metres) where the colour's sampleMap reads it: its offset copy, or its turned copies, blended as the
+// colour blends them (form -1: the slot has none)
+vec2 nearSampled(sampler2D map, vec2 uv, vec4 slot, float lod, vec3 p) {
+  if (slot.x < -0.5) return vec2(-1.0, 0.0);
+  float h;
+  if (uBomb < 0.5) {
+    h = nearForm(slot.x, uv, lod);
+    if (uPatternOffset != vec2(0.0)) {
+      float ho = nearForm(slot.x, uv + uPatternOffset, lod);
+      h = mix(h, ho, heightShare(smoothstep(0.25, 0.75, vnoise(p.xz * 0.27 + p.y * vec2(0.17, 0.21) + 13.0)), h, ho));
+    }
+  } else {
+    float idx = (0.6 * vnoise(p.xz * 0.11 + 11.0) + 0.4 * vnoise(p.xz * 0.31 + 3.0)) * 8.0;
+    float i = floor(idx);
+    vec2 ua = tileTurn(i) * uv + tileOff(i), ub = tileTurn(i + 1.0) * uv + tileOff(i + 1.0);
+    float ha = nearForm(slot.x, ua, lod), hb = nearForm(slot.x, ub, lod);
+    vec3 ca = textureLod(map, ua, lod).rgb, cb = textureLod(map, ub, lod).rgb;
+    h = mix(ha, hb, heightShare(smoothstep(0.2, 0.8, idx - i - 0.1 * dot(ca - cb, vec3(1.0))), ha, hb));
+  }
+  return vec2(h, slot.z * (1.0 - h));
+}
+
+vec2 nearPlain(vec4 slot, vec2 uv, float lod) {
+  if (slot.x < -0.5) return vec2(-1.0, 0.0);
+  float h = nearForm(slot.x, uv, lod);
+  return vec2(h, slot.z * (1.0 - h));
+}
+
+// how far the face sinks at \`p\` (metres), its layers met as the fragment stage meets them: the base, the region beside, the road and the
+// patches; \`uv\` the mesh's own, \`dens\`: its uv a metre (the logarithm), by which the form is read at a grid of \`spacing\` metres
+float nearSink(vec3 p, vec2 uv, float dens, float spacing, float splat, float edge) {
+  uv = uv * uUvScale + uUvScroll * uTime; // (as the vertex stage hands the fragment its uv)
+  float lod = clamp(log2(spacing * 0.5 * (uUvScale.x + uUvScale.y) * ${TEXTURE_SIZE.toFixed(1)}) + dens, 0.0, ${(Math.log2(TEXTURE_SIZE) - 0.001).toFixed(3)});
+  vec2 at = nearSampled(uMap, uv, uReliefSlot[0], lod, p);
+  float relH = at.x, sink = at.y, relMean = reliefMean(uReliefSlot[0]);
+  if (uHasMap4 > 0.5 && edge > 0.003) {
+    vec2 b = nearSampled(uMap4, uv, uReliefSlot[3], lod, p);
+    float bm = reliefMean(uReliefSlot[3]);
+    float e = heightShareAbout(edge, relH, relMean, b.x, bm);
+    relH = formMix(relH, b.x, e);
+    relMean = mix(relMean, bm, e);
+    sink = mix(sink, b.y, e);
+  }
+  if (uHasMap2 > 0.5 && splat > 0.01) {
+    float rim = splat + 0.35 * (vnoise(p.xz * 0.9) - 0.5) + uRoad.w * (vnoise(p.xz * 2.9 + 4.0) - 0.5) * (1.0 - smoothstep(0.6, 1.0, splat));
+    vec2 r = nearPlain(uReliefSlot[1], uv, lod);
+    float rm = reliefMean(uReliefSlot[1]);
+    if (uHasMap5 > 0.5 && edge > 0.003) {
+      vec2 b = nearPlain(uReliefSlot[4], uv, lod);
+      float bm = reliefMean(uReliefSlot[4]);
+      float e = heightShareAbout(edge, r.x, rm, b.x, bm);
+      r = vec2(formMix(r.x, b.x, e), mix(r.y, b.y, e));
+      rm = mix(rm, bm, e);
+    }
+    float on = smoothstep(0.35, 0.65, rim);
+    float worn = 0.6 * vnoise(p.xz * 0.31 + 51.0) + 0.4 * vnoise(p.xz * 1.7 + 8.0);
+    float lay = heightShareAbout(on * (1.0 - uRoad.x * smoothstep(0.6, 0.68, worn) * on), relH, relMean, r.x, rm);
+    relH = formMix(relH, r.x, lay);
+    relMean = mix(relMean, rm, lay);
+    sink = mix(sink, r.y, lay);
+  }
+  if (uHasMap3 > 0.5) {
+    float pn = 0.5 * vnoise(p.xz * 0.045 + 17.0) + 0.3 * vnoise(p.xz * 0.13 + 3.0) + 0.2 * vnoise(p.xz * 0.5);
+    float pm = smoothstep(uPatch.x, uPatch.x + uPatch.y, pn) * (1.0 - smoothstep(0.1, 0.5, splat)) * (1.0 - uPatchFade * 4.0 * edge * (1.0 - edge));
+    if (pm > 0.01) {
+      vec2 b = nearSampled(uMap3, uv * 0.9 + vec2(0.31, 0.57), uReliefSlot[2], max(lod - 0.152, 0.0), p);
+      sink = mix(sink, b.y, heightShareAbout(pm, relH, relMean, b.x, reliefMean(uReliefSlot[2])));
+    }
+  }
+  return sink;
+}
+
+// the same on side \`o\` of the crease at \`at\`, \`t\` of the way along it: where its displaced plane lies there
+float nearCreaseSink(vec3 p, int at, int o, float t, float dens, float spacing) {
+  vec4 ends = nearFloats(at + 4 + o);
+  return nearSink(p, mix(ends.xy, ends.zw, t), log2(max(dens, 1e-6)), spacing, 0.0, 0.0);
+}
+
+float nearSegT(vec3 p, vec3 a, vec3 b) {
+  vec3 d = b - a;
+  return clamp(dot(p - a, d) / max(dot(d, d), 1e-12), 0.0, 1.0);
+}
+
+// how far to go for every plane gathered to be met: the sum of their n x n (\`d\` its diagonal, \`o\` xy, xz, yz) solved for \`b\`; what the planes
+// say nothing of is left as it is (three or more planes: their crossing; two: the nearest point of their line)
+vec3 nearMeet(vec3 d, vec3 o, vec3 b) {
+  d += 0.001;
+  vec3 c0 = vec3(d.y * d.z - o.z * o.z, o.y * o.z - o.x * d.z, o.x * o.z - o.y * d.y);
+  vec3 c1 = vec3(c0.y, d.x * d.z - o.y * o.y, o.x * o.y - d.x * o.z);
+  vec3 c2 = vec3(c0.z, c1.z, d.x * d.y - o.x * o.x);
+  return vec3(dot(c0, b), dot(c1, b), dot(c2, b)) / (d.x * c0.x + o.x * c0.y + o.y * c0.z);
+}
+
+// whether none of the patch can be seen: all four corners past one side of the picture, or the eye well behind both its triangles (12 cm: more than any form sinks)
+bool nearUnseen(vec3 q0, vec3 q1, vec3 q2, vec3 q3) {
+  mat4 m = projectionMatrix * viewMatrix;
+  mat4 c = transpose(m * mat4(vec4(q0, 1.0), vec4(q1, 1.0), vec4(q2, 1.0), vec4(q3, 1.0))); // (its columns: the corners' x, y, z and w)
+  vec2 slack = 0.12 * (abs(vec2(projectionMatrix[0][0], projectionMatrix[1][1])) + 1.0);
+  if (all(greaterThan(c[0] - c[3], vec4(slack.x))) || all(greaterThan(-c[0] - c[3], vec4(slack.x))) || all(greaterThan(c[1] - c[3], vec4(slack.y))) || all(greaterThan(-c[1] - c[3], vec4(slack.y)))) return true;
+#if !defined(DOUBLE_SIDED) && !defined(FLIP_SIDED)
+  vec3 a = cross(q1 - q0, q2 - q0), b = cross(q2 - q0, q3 - q0), e = cameraPosition - 0.25 * (q0 + q1 + q2 + q3);
+  float s = -${f(D.away)} * length(e);
+  return dot(a, e) <= s * length(a) && dot(b, e) <= s * length(b);
+#else
+  return false;
+#endif
+}
+
+// how far a failing mind's warp (shaders/common.ts displace) carries the flat face where the point is: the face is warped at its own corners
+// alone and straight between them, and its patches go with it
+vec3 nearWarp() {
+  if (uDisplace <= 0.0) return vec3(0.0);
+  int at = int(nearFace & 0x7fffffffu), next = (nearFace >> 31) != 0u ? ${CORNER_TEXELS} : 1; // (a face of one patch: that patch's own corners)
+  vec3 a = nearFloats(at).xyz, b = nearFloats(at + next).xyz, c = nearFloats(at + 2 * next).xyz, d = nearFloats(at + 3 * next).xyz;
+  vec3 e = b - a, f = c - a, p = nearFlat - a;
+  if (d != a && dot(cross(e, f), cross(p, f)) < 0.0) { // over the diagonal from its first corner to its third: its other triangle
+    b = d;
+    e = d - a;
+  }
+  float ee = dot(e, e), ef = dot(e, f), ff = dot(f, f), pe = dot(p, e), pf = dot(p, f);
+  float k = max(ee * ff - ef * ef, 1e-12), v = (pe * ff - pf * ef) / k, w = (pf * ee - pe * ef) / k;
+  return (displace(a) - a) * (1.0 - v - w) + (displace(b) - b) * v + (displace(c) - c) * w;
+}
+
+void nearSetup() {
+  reliefK = 1.0;
+  nearPosition = vec3(0.0, -1e5, 0.0); // (nothing drawn, if it is given up here)
+  nearFlat = nearNormal = nearColor = vec3(0.0);
+  nearUv = vec2(0.0);
+  nearSplat = nearEdge = nearDens = vNearSink = 0.0;
+  int block = int(nearCell.x);
+  uvec4 head = nearTexel(block);
+  nearFace = head.y;
+  float sunk = nearFloats(int(head.x & 0xffffu)).x; // how far its mesh's faces are sunk: 0 once it has moved or gone since it was cut
+  uvec4 c[4];
+  for (int k = 0; k < 4; k++) c[k] = nearTexel(block + ${HEAD_TEXELS} + ${CORNER_TEXELS} * k);
+  vec3 q0 = uintBitsToFloat(c[0].xyz), q1 = uintBitsToFloat(c[1].xyz), q2 = uintBitsToFloat(c[2].xyz), q3 = uintBitsToFloat(c[3].xyz);
+  if (sunk <= 0.0 || nearUnseen(q0, q1, q2, q3)) return;
+
+  // the point of the flat face
+  int i = int(position.x + 0.5), j = int(position.y + 0.5), sizes = int(position.z + 0.5);
+  int A = sizes / 64, B = sizes % 64;
+  int turn = int(nearCell.y >> 16);
+  int side = j == 0 ? 0 : i == A ? 1 : j == B ? 2 : i == 0 ? 3 : -1;
+  if (side >= 0) { // on the patch's rim: along its side from the lesser end, at the side's own count
+    int n = side % 2 == 0 ? A : B;
+    int s = side == 0 ? i : side == 1 ? j : side == 2 ? A - i : B - j;
+    int a = (side + turn) % 4, b = (a + 1) % 4;
+    int ne = NEAR_LADDER[int((nearCell.y >> uint(4 * a)) & 15u)];
+    if (!nearLess(uintBitsToFloat(c[a].xyz), uintBitsToFloat(c[b].xyz))) {
+      int x = a;
+      a = b;
+      b = x;
+      s = n - s;
+    }
+    float t = float((2 * s * ne + n) / (2 * n)) / float(ne);
+    nearAdd(block, a, c[a], 1.0 - t);
+    nearAdd(block, b, c[b], t);
+  } else {
+    float u = float(i) / float(A), v = float(j) / float(B);
+    if (turn == 1) {
+      float x = u;
+      u = 1.0 - v;
+      v = x;
+    }
+    vec4 w = u >= v ? vec4(1.0 - u, u - v, v, 0.0) : vec4(1.0 - v, 0.0, u, v - u); // the triangle the flat face has there
+    if (q0 == q1 || q1 == q2 || q2 == q3 || q3 == q0) w = vec4((1.0 - u) * (1.0 - v), u * (1.0 - v), u * v, (1.0 - u) * v); // (of three corners)
+    for (int k = 0; k < 4; k++) if (w[k] > 0.0) nearAdd(block, k, c[k], w[k]);
+  }
+  nearNormal = normalize(nearNormal);
+  vec3 p = nearFlat;
+  nearPosition = p;
+  if ((head.x >> 28) != 0u) return; // still: too thin or too round for its form to be cut into it
+
+  float away = distance(p, uNearRelief.xyz), reach = uNearRelief.w * uNearReach;
+  float hold = sunk * (1.0 - smoothstep(reach * ${f(1 - D.fade)} - ${f(D.overlap)}, reach - ${f(D.overlap)}, away)); // eased out toward the rim
+  hold *= 1.0 - smoothstep(uNearCone.w - ${rad(V.overlap + V.fade)}, uNearCone.w - ${rad(V.overlap)}, nearAngle(p)); // and toward the view's edge
+  int creases = int((head.x >> 16) & 63u), refs = creases + int((head.x >> 22) & 63u);
+  float faceStep = clamp(${f(D.spacing[1])} * away, ${f(D.spacing[0])}, ${f(D.spacing[2])}), ridgeStep = clamp(${f(D.ridge)} * away, ${f(D.spacing[0])}, ${f(D.spacing[2])});
+  // the creases and pins near the patch: the planes of those creases it lies on, the ridges it lies near, how far a pin holds it
+  vec3 diagonal = vec3(0.0), across = vec3(0.0), sum = vec3(0.0), along = vec3(0.0);
+  float deepest = 0.0, ridge = ${f(D.band)};
+  bool on = false, corner = false;
+  uint joins = 0u;
+  int ridges = 0, ridgeAt[${D.creases}], ridgeSide[${D.creases}];
+  float ridgeT[${D.creases}];
+  for (int k = refs - 1; k >= 0; k--) { // (the pins first: they are the last)
+    uint ref = nearRef(block, head, k);
+    if (k >= creases) {
+      vec3 a = nearFloats(int(ref)).xyz, b = nearFloats(int(ref) + 1).xyz;
+      hold = min(hold, sunk * smoothstep(0.0, ${f(D.pinWidth)}, distance(p, mix(a, b, nearSegT(p, a, b)))));
+      continue;
+    }
+    if (hold <= 0.0) return;
+    int at = int(ref & 0x3fffffffu), own = int(ref >> 30);
+    vec4 e0 = nearFloats(at);
+    uvec4 e1 = nearTexel(at + 1);
+    vec3 b = uintBitsToFloat(e1.xyz);
+    float t = nearSegT(p, e0.xyz, b), d = distance(p, mix(e0.xyz, b, t));
+    if (d > 0.001) {
+      if (e0.w < 0.5 || d > ${f(D.band)}) continue; // (a hollow: the faces part as they sink)
+      ridgeAt[ridges] = at;
+      ridgeSide[ridges] = own;
+      ridgeT[ridges++] = t;
+      if (own != ${FOREIGN}) ridge = min(ridge, d);
+      continue;
+    }
+    vec3 dir = normalize(b - e0.xyz);
+    if (!on) {
+      along = dir;
+      joins = e1.w;
+    } else if (e1.w != joins || abs(dot(dir, along)) < 0.99) corner = true;
+    on = true;
+    for (int o = 0; o < 2; o++) {
+      vec4 n = nearFloats(at + 2 + o);
+      float s = nearCreaseSink(p, at, o, t, n.w, e0.w > 0.5 ? ridgeStep : faceStep);
+      diagonal += n.xyz * n.xyz;
+      across += n.xxy * n.yzz;
+      sum -= n.xyz * s;
+      deepest = max(deepest, s);
+    }
+  }
+  if (hold <= 0.0) return;
+
+  vec3 x; // how far the point goes
+  if (on) { // to where the displaced planes of the faces that meet there cross
+    x = nearMeet(diagonal, across, sum);
+    x *= min(1.0, 4.0 * deepest / max(length(x), 1e-6)) * hold; // (faces near level with each other cross far off)
+  } else x = -nearNormal * nearSink(p, nearUv, nearDens, mix(ridgeStep, faceStep, ridge / ${f(D.band)}), nearSplat, nearEdge) * hold; // within a face: along its normal
+  if (corner) ridges = 0; // (where three faces meet there is no way left to go)
+  for (int k = 0; k < ridges; k++) { // and no further out than the displaced face over each ridge near it, as two faces of one solid cut each other
+    int at = ridgeAt[k], o = 1 - ridgeSide[k];
+    vec3 way = along;
+    if (on) { // a point on a crease: held by the third face, where one of its two meets it
+      uint r = nearTexel(at + 1).w, r0 = joins & 0xffffu, r1 = joins >> 16;
+      bool a = (r & 0xffffu) == r0 || (r & 0xffffu) == r1, b = (r >> 16) == r0 || (r >> 16) == r1;
+      if (a == b) continue;
+      o = a ? 1 : 0;
+    } else if (o < 0) continue;
+    vec4 n = nearFloats(at + 2 + o);
+    if (!on) {
+      vec3 own = nearFloats(at + 3 - o).xyz;
+      way = n.xyz - own * dot(n.xyz, own);
+      way /= max(length(way), 1e-4);
+    }
+    float into = dot(way, n.xyz);
+    if (abs(into) < 0.1) continue;
+    float over = dot(p + x - nearFloats(at).xyz, n.xyz) + nearCreaseSink(p, at, o, ridgeT[k], n.w, ridgeStep) * hold;
+    if (over > 0.0) x -= way * (over / into);
+  }
+  nearPosition = p + x;
+  vNearSink = -dot(x, nearNormal);
+}
+#define position nearPosition
+#define normal nearNormal
+#define uv nearUv
+#define color nearColor
+#define aSplat nearSplat
+#define aEdge nearEdge
+#endif
+`;

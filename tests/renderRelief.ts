@@ -14,7 +14,7 @@ const SIZE = 384;
 
 /**
  * Studs four by four a tile (or, `pits`, hollows): their form's set, and a grey colour with a blue mark at each crown (or each hollow's floor).
- * `deep`: the parallax's depth (metres) the layer is given (2026-12-21).
+ * `deep`: the form's depth (metres) the layer is given (2026-12-21): its own shadow's height, and how far the near field sinks it.
  */
 function studs(pits = false, deep = 0): { colour: THREE.DataTexture; layer: ReliefSlot } {
   const h = new Float32Array(N * N);
@@ -151,8 +151,9 @@ export function renderRelief() {
   };
 
   /**
-   * 2026-12-21, the parallax: hollows looked at aslant from +z, 45 degrees down. Each hollow's floor is seen where the eye's ray meets it, so its
-   * mark moves on the screen toward the eye by the depth (the slant is 1 to 1): the marks' shift in pixels, along the screen's way toward the eye.
+   * 2026-12-21, hollows looked at aslant from +z, 45 degrees down, with a depth and without. The parallax that drew each hollow's floor where
+   * the eye's ray would meet it (moving its mark toward the eye by the depth) was taken out the same day (the near field sinks the face itself,
+   * render/displaceField.ts): the marks' shift in pixels, along the screen's way toward the eye, and the shift the parallax made.
    */
   const aslant = () => {
     const pits = studs(true, 0.1);
@@ -179,7 +180,7 @@ export function renderRelief() {
     // the way toward the eye on the screen: a step along +z, projected
     const [a, b] = [new THREE.Vector3(0, 0, 0).project(camera), new THREE.Vector3(0, 0, 0.1).project(camera)];
     const way = new THREE.Vector2((b.x - a.x) * SIZE / 2, (b.y - a.y) * SIZE / 2);
-    const expected = way.length(); // 0.1 m of depth at a slant of 1 to 1: 0.1 m along the face
+    const expected = way.length(); // (the parallax's: 0.1 m of depth at a slant of 1 to 1, 0.1 m along the face)
     way.normalize();
     const shifts: number[] = [];
     for (const i of deep) {
@@ -192,14 +193,14 @@ export function renderRelief() {
       }
       if (best < 16 * 16) shifts.push(shift);
     }
-    return { marks: deep.length, matched: shifts.length, expected, shifts };
+    return { marks: deep.length, matched: shifts.length, parallax: expected, shifts };
   };
 
   /**
-   * 2026-12-21, the shadow: studs looked at square on from high above, the moon 35 degrees up on their +x side. With the parallax, the flat floor
+   * 2026-12-21, the shadow: studs looked at square on from high above, the moon 35 degrees up on their +x side. The flat floor
    * just past each stud's -x rim lies in the stud's shadow (out to about 3 cm of it, at this height and depth), darker than the same studs' slopes
    * alone leave it; the floor just past its +x rim, toward the moon, is not (the next stud's shadow begins some 9 cm further on). Only the studs
-   * within a metre of the eye's foot are read, where the eye looks within 7 degrees of square on and its own parallax moves the floor by a pixel at most.
+   * within a metre of the eye's foot are read, where the eye looks within 7 degrees of square on.
    */
   const shadowed = () => {
     const deep = studs(false, 0.08);
@@ -451,7 +452,7 @@ export function renderRelief() {
   const even = evenly();
   const hidden = unseen();
   const glint = glossed();
-  const parallax = aslant();
+  const slant = aslant();
   const shadow = shadowed();
   const orientation = {
     floor: facing(true, false, new THREE.Vector3(0, 0, 0)),
@@ -462,6 +463,11 @@ export function renderRelief() {
   // a cobbled floor: what the relief does to each light, the switch, and the sky's light alone
   place(true, new THREE.Vector3(0, 0, 0));
   const cobble = (): THREE.ShaderMaterial => createWorldMaterial({ texture: 'cobble', uvScale: [6, 6] });
+  const level = (): THREE.ShaderMaterial => { // no height in its colour: no parallax moves its uv, on or off (2026-12-21: switched off, the one of before does), so the two are read pixel against pixel
+    const m = cobble();
+    m.uniforms.uRelief.value.set(0, 0);
+    return m;
+  };
   const real = reliefSet('cobble', 1, generateTexture('cobble', 1))!;
   const noHollows = real.data.map((v, i) => (i % 4 === 2 ? 128 : v));
   const slopesOnly = reliefLayerFrom('test:cobble-slopes', noHollows, reliefSlot('cobble', 1, () => generateTexture('cobble', 1))![1]);
@@ -486,15 +492,19 @@ export function renderRelief() {
   const withRelief = cobble();
   const none = withSlot(cobble(), null);
   const reference = render(withRelief, false);
+  const plain = withSlot(level(), null);
+  const flat = render(plain, false);
   const switched = {
     offVsNoLayer: same(reference, render(none, false)),
-    noLayerOnVsOff: same(render(none, true), reference),
+    noLayerOnVsFlat: same(render(none, true), flat),
+    flatOnVsOff: same(render(plain, true), flat),
+    parallax: same(reference, flat) / 4 / (SIZE * SIZE),
     on: same(render(withRelief, true), reference) / 4 / (SIZE * SIZE),
   };
 
   lights({ ambient: 0.6 });
-  const level = reliefSlot('cobble', 1, () => generateTexture('cobble', 1))!;
-  const cavityOnly = withSlot(cobble(), [level[0], level[1], 0, level[3]]); // (no parallax: the sky's light is read pixel against pixel)
+  const own = reliefSlot('cobble', 1, () => generateTexture('cobble', 1))!;
+  const cavityOnly = withSlot(level(), [own[0], own[1], 0, own[3]]); // (no depth: no shadow of its own either)
   const skyOff = render(cavityOnly, false);
   const skyOn = render(cavityOnly, true);
   let [least, most, total] = [Infinity, 0, 0];
@@ -509,10 +519,10 @@ export function renderRelief() {
 
   const perLight = (o: Parameters<typeof lights>[0]) => {
     lights(o);
-    const slopes = withSlot(cobble(), slopesOnly);
+    const slopes = withSlot(level(), slopesOnly);
     return delta(render(slopes, true), render(slopes, false));
   };
   const light = { ambient: perLight({ ambient: 0.6 }), moon: perLight({ moon: 0.9 }), lantern: perLight({ lantern: 1.2 }), lamp: perLight({ lamp: 1 }) };
   setRelief(false);
-  return { orientation, switched, sky, light, parallax, shadow, bound, water, even, hidden, glint };
+  return { orientation, switched, sky, light, slant, shadow, bound, water, even, hidden, glint };
 }

@@ -461,3 +461,72 @@ Held A/B in one session each, at 1280×720 (SwiftShader):
 - **Uniforms:** unchanged. A slot's `pool` rides in `uReliefSlot`'s fourth component, which was 0.
 - **Samplers:** unchanged.
 - **Hardware GPU:** still unmeasured. Settings › Display › Surface relief turns it all off.
+
+# The faces displaced up close (2026-12-21)
+**Why:** asked after the review, with two pictures of straight edges seen steeply (a brick house's corner in Arkham, a dungeon doorway's jamb): "It's still flat". Depth and height should be "visually apparent from the sides", on every texture. Asked too was whether the parallax should stay, since it "appears to increase the thickness of the creases". Both were right. A parallax moves the picture on a flat face, so the face's edge stays a ruled line from every side; and far off, where a joint is a pixel or two, moving the uv only widened it.
+
+## What was built
+- **Near the eye, every face with a form is truly sunk by it** (`shaders/displace.ts`).
+  - Within 10 m it is drawn again as patches of fine grids, each point moved into the face by the form (a kind's `deep`, metres). A joint is a groove, and a corner, a jamb or a kerb shows its notches against what lies behind it.
+  - The faces only sink: nothing stands out of its collider, or of the wall as it was.
+  - The form is read as the colour is: the road, the border, the patches and the ground's turned copies, blended by the same shares.
+  - What is lit, shadowed and patterned is still the flat face (`vWorld`). The slopes, the cavity and the form's own shadow go on as they were.
+- **Where faces meet** (`displaceMesh.ts`, read once a mesh).
+  - Two faces at an angle are joined where their sunk planes cross, so a joint runs round a corner and cuts it back.
+  - A seam and an open edge are held still, and so is a piece too thin or too round for its form (a board's edge, a rod).
+  - A stain or an inlay laid on another face goes in with it.
+- **Patches, not a finer world** (`displaceTess.ts`).
+  - A face is cut once into cells of half a metre at most, kept in a table on the GPU (2,048 × 512 texels of 16 bytes: 16 MB).
+  - Each look then only says how finely each cell is drawn: a point every 6 mm for each metre from the eye (about two pixels), every 3.2 mm along a corner (one). The counts come from a short ladder, so a view takes few draws.
+  - Two cells meet at the very same points whatever their grids, so no crack opens between them.
+- **Off the frame** (`nearEngine.ts` in a worker, `nearWorker.ts`). Reading and cutting a street takes the better part of a second. It is done ahead of the eye, the nearest first; the scene's side (`displaceField.ts`) takes each finished picture whole, in one frame. Where there is no worker the same work is done 2 ms a frame.
+- **The flat faces give way to the patches** (`aNearCut`, `uNearRelief`). They are cut away inside the reach and the patches past it. Toward the rim the form eases out, and both are drawn over the last 25 cm, where neither is displaced.
+- **What moves is flat.** A mesh that moves, changes or goes is dropped at once and drawn flat, and taken again once it has stood still 0.4 s. It then sinks to its depth over 0.35 s.
+- **A texel on a steep side is blended** into those beside it, from a slope of 0.4 to 0.7 (`flank`). Crisp, it hung down a joint's side as a tooth. What is face keeps its texels crisp: three quarters of a brick's lies under 0.36.
+- **The parallax is gone.** With the relief on, no uv is moved. The key light's ray is still marched for the form's own shadow. With it off, the old colour-alpha parallax is drawn as on `main`.
+- **Brick's joints deepened,** from 3.5 cm of form to 5.5. A brick's joints lie at a quarter of its form and not at its floor, so 3.5 sank them only 2.8 cm, in bricks half a metre long. They now lie 4.4 cm deep, as the stone's do (4.3).
+
+## Thresholds
+| What | Bound | Measured |
+|---|---|---|
+| Relief off: the picture as `main` drew it | the same to the bit | 0 pixels |
+| Relief on: a uv moved by a parallax, a form or none | none, to the bit | 0 pixels |
+| The base textures' colours (`tests/textureParity.test.ts`) | unchanged | unchanged |
+| A corner seen side on: how deep a joint cuts it | most of 8.4 px (a 4 cm form) | 0 at a crest to 9 at a joint |
+| Pixels seen through, in five views and walking | 0 | 0 |
+| What a mesh that moved leaves behind | the flat face, to the bit | 0 pixels |
+| The sky's light alone: what the slopes change | none | 0 pixels |
+
+## Cost
+Measured in the game on a software renderer, 640 × 360, the reach its whole 10 m. What a graphics card makes of it can't be told here: the triangles and draws can.
+
+| View | Patches | Their triangles | Their draws | The whole frame |
+|---|---|---|---|---|
+| House corner, Arkham | 3,216 | 1,319,584 | 58 | 1,874,779 in 242 draws |
+| The same, two metres from it | 3,993 | 1,905,416 | 64 | 2,216,056 in 223 |
+| Street, Arkham | 1,847 | 596,008 | 26 | 1,125,984 in 256 |
+| Open ground, Arkham | 1,867 | 663,336 | 28 | 1,628,697 in 263 |
+| Doorway, Red Hook vaults | 5,896 | 2,352,288 | 58 | 3,209,542 in 276 |
+| Floor, Red Hook vaults | 5,859 | 2,877,212 | 55 | 3,770,541 in 279 |
+
+Walked, with nothing drawn, so the near field's own work alone is timed:
+
+| Walk | Reach | A look's answer comes after (median / most) | Work in a frame (median / 95 % / most) | Triangles (median / most) |
+|---|---|---|---|---|
+| Arkham, 30 m at a walk | 10 m throughout | 19.8 / 35.9 ms | 0.1 / 2.1 / 2.8 ms | 843,090 / 967,184 |
+| Arkham, 30 m at a sprint | 10 m throughout | 18.8 / 28.7 ms | 0.2 / 2.2 / 2.7 ms | 815,082 / 952,568 |
+| Red Hook vaults, 20 m at a walk | 10 m throughout | 18.8 / 35.5 ms | 0.1 / 2.1 / 2.9 ms | 2,127,452 / 3,182,372 |
+| Out of the vaults, 20 m at a sprint | 10 m throughout | 22.2 / 40.9 ms | 0.3 / 2.3 / 2.5 ms | 847,186 / 904,364 |
+
+- The first look at a new place: it is read in 0.2 to 0.8 s and cut in 0.1 to 0.25 s, in the worker, and spreads out from the eye at 20 m a second. The worst frame while a dungeon first loads is 10 ms, 2 to 3 ms after.
+- Memory: the table's 16 MB on the GPU, and as much again in the page and in the worker.
+- Settings › Display › Surface relief off takes all of it away: the worker is let go and the table thrown.
+
+## What it leaves
+- Past the reach the faces are flat, and so is what the eye turns to within a frame or two of turning, eased in.
+- Fine mortar away from corners is coarser than its texels at 6 m and more: the grids are two pixels there, one along a corner.
+- Seams in the uv and open edges stand unsunk for 3 cm. Trim and dressed stone sink only as far as they stand out (9 and 24 mm).
+- What sways, moves, is pressed down, is drawn as instances, or is a body or a leaf stays flat, slopes and shadow only.
+- A smaller picture has a shorter reach and coarser grids, in proportion to its rows.
+
+`?debug`: `window.near` (`stats`; `hold(false)` shows the flat faces, `hold(true)` the displaced; `finish()` makes the whole field at once and says when; `clear()` begins it again). Tests: `displaceMesh` (what a mesh is made of), `nearEngine` (that every point two cells share is one point, for grids of any fineness, and that a picture taken in steps is the one taken at once), `nearField` (the scene's side: what is taken, dropped, cut and grown) and `nearReliefWebGL` (drawn: the notches of an edge, no pixel seen through, off the same to the bit).

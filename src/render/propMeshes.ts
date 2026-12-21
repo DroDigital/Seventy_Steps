@@ -35,8 +35,8 @@ const BUDGET = 8; // prop weight per slice (a house weighs 4)
 const OPTIONS: Record<PropMat, WorldMaterialOptions> = {
   stone: { texture: 'stone', seed: 6, vertexColors: true, vary: 0.6 },
   wood: { texture: 'wood', seed: 6, uvScale: [0.5, 0.5], vertexColors: true, vary: 0.4, sway: true },
-  trim: { texture: 'wood', seed: 6, uvScale: [0.5, 0.5], vertexColors: true, vary: 0.4 },
-  dressing: { texture: 'stone', seed: 6, vertexColors: true, vary: 0.6 }, // 2026-12-12: dressed stone a few centimetres proud of a wall, drawn nearer than it is as the trim is
+  trim: { texture: 'wood', seed: 6, uvScale: [0.5, 0.5], vertexColors: true, vary: 0.4, proud: 0.009 }, // (a casing stands as little as a centimetre out of its wall)
+  dressing: { texture: 'stone', seed: 6, vertexColors: true, vary: 0.6, proud: 0.024 }, // 2026-12-12: dressed stone a few centimetres proud of a wall (a quoin 4.5, one course on another 2.5), drawn nearer than it is as the trim is
   leaf: { texture: 'grass', seed: 9, vertexColors: true, vary: 0.4, sway: true },
   foliage: { texture: 'grass', foliage: true, vertexColors: true, vary: 0.3, sway: true }, // round 125: what grows, cut out of the leaf atlas (render/textureFoliage.ts)
   clapboard: { texture: 'clapboard', seed: 3, vertexColors: true, vary: 0.5 },

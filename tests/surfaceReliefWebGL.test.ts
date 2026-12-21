@@ -9,7 +9,7 @@ import type { renderRelief } from './renderRelief';
 const SIZE_READ = 384 * 384 * 0.3; // (the fixture's pixels the bound reads: most of the frame)
 const chrome = process.env.CHROME_BIN || ['/usr/bin/google-chrome', '/usr/bin/chromium', chromium.executablePath()].find(p => existsSync(p));
 
-it.skipIf(!chrome && !process.env.CI)('faces each relief toward its light, changes nothing switched off, keeps every light\'s mean, sinks a hollow and shades beside a crest in WebGL', async () => {
+it.skipIf(!chrome && !process.env.CI)('faces each relief toward its light, changes nothing switched off, keeps every light\'s mean, draws a hollow where its face lies and shades beside a crest in WebGL', async () => {
   const bundle = await build({
     configFile: false, logLevel: 'error', define: { __DEMO__: 'false' },
     build: { write: false, lib: { entry: 'tests/renderRelief.ts', name: 'fixture', formats: ['iife'] } },
@@ -31,9 +31,12 @@ it.skipIf(!chrome && !process.env.CI)('faces each relief toward its light, chang
       expect(o.studs, where).toBeGreaterThan(80);
       expect(o.right / o.studs, where).toBeGreaterThanOrEqual(where.startsWith('turned') ? 0.95 : 1);
     }
-    // switched off, a material with a layer draws as one without; switched on, one without draws as it did
+    // switched off, a material with a layer draws as one without, by the parallax of before; switched on, no uv is moved, a layer or none
+    // (2026-12-21: iron and runes on the stone's pattern have none), and what never had a parallax draws as it did
     expect(r.switched.offVsNoLayer).toBe(0);
-    expect(r.switched.noLayerOnVsOff).toBe(0);
+    expect(r.switched.parallax).toBeGreaterThan(0.1);
+    expect(r.switched.noLayerOnVsFlat).toBe(0);
+    expect(r.switched.flatOnVsOff).toBe(0);
     expect(r.switched.on).toBeGreaterThan(0.1);
     // the sky's light alone: only the cavity, never below its floor (an 8-bit pixel of 24 or more reads a ratio to within 0.04)
     expect(r.sky.least).toBeGreaterThanOrEqual(SURFACE_RELIEF.kinds.cobble!.floor - 0.04);
@@ -45,13 +48,12 @@ it.skipIf(!chrome && !process.env.CI)('faces each relief toward its light, chang
       expect(Math.abs(r.light[light].mean), light).toBeLessThanOrEqual(2);
       expect(r.light[light].changed, light).toBeGreaterThan(0.1);
     }
-    // 2026-12-21, the parallax: a hollow's floor is seen where the eye's ray meets it, moved toward the eye by its depth at a slant of 1 to 1
-    expect(r.parallax.matched).toBeGreaterThan(40);
-    const shifts = [...r.parallax.shifts].sort((a, b) => a - b);
-    expect(shifts.filter((d) => d > 0).length / shifts.length).toBeGreaterThanOrEqual(0.95);
-    const median = shifts[Math.floor(shifts.length / 2)];
-    expect(median).toBeGreaterThan(r.parallax.expected * 0.6);
-    expect(median).toBeLessThan(r.parallax.expected * 1.4);
+    // 2026-12-21: no parallax (the near field sinks the face itself, nearReliefWebGL.test.ts): a hollow's floor is drawn where the face lies,
+    // seen aslant (every mark where it lies flat); the parallax moved it toward the eye by its depth, four and a half pixels here
+    expect(r.slant.matched).toBeGreaterThan(40);
+    const shifts = [...r.slant.shifts].sort((a, b) => a - b);
+    expect(Math.abs(shifts[Math.floor(shifts.length / 2)])).toBeLessThanOrEqual(1);
+    expect(r.slant.parallax).toBeGreaterThan(3);
     // and the floor just past a stud lies in its shadow on the side away from a low moon (a quarter of its light gone at least, in the shadow's
     // soft end), hardly on the side toward it
     expect(r.shadow.studs).toBeGreaterThanOrEqual(10);

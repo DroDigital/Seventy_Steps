@@ -1,0 +1,81 @@
+import { existsSync, writeFileSync } from 'node:fs';
+import { chromium } from 'playwright-core';
+import { build } from 'vite';
+import { expect, it } from 'vitest';
+import type { renderNear } from './renderNear';
+
+// 2026-12-21, the surface displaced up close (docs/SURFACE_MAPS.md): the near field in the world shader, in WebGL. As surfaceReliefWebGL.test.ts.
+const chrome = process.env.CHROME_BIN || ['/usr/bin/google-chrome', '/usr/bin/chromium', chromium.executablePath()].find(p => existsSync(p));
+
+it.skipIf(!chrome && !process.env.CI)('notches a wall\'s corner at its joints, opens no hole, and is gone when the wall moves or the relief is off, in WebGL', async () => {
+  const bundle = await build({
+    configFile: false, logLevel: 'error', define: { __DEMO__: 'false' },
+    build: { write: false, lib: { entry: 'tests/renderNear.ts', name: 'fixture', formats: ['iife'] } },
+  });
+  const result = Array.isArray(bundle) ? bundle[0] : bundle;
+  if (!('output' in result)) throw new Error('Expected the WebGL fixture bundle');
+  const browser = await chromium.launch({ executablePath: chrome, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  try {
+    const page = await browser.newPage();
+    const errors: string[] = [];
+    page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addScriptTag({ content: result.output[0].code });
+    const r = await page.evaluate<ReturnType<typeof renderNear>>('fixture.renderNear()');
+    if (process.env.NEAR_OUT) writeFileSync(process.env.NEAR_OUT, JSON.stringify(r, null, 1)); // (the numbers, for docs/SURFACE_MAPS.md)
+    expect(errors).toEqual([]);
+    // the corner's edge against the sky: one straight line without the field; with it, cut back at each groove by about its depth, and nowhere
+    // standing out past the plain wall (the faces only sink)
+    const { rows, expected } = r.notched;
+    expect(rows.length).toBeGreaterThan(150);
+    const line = rows[0].plain;
+    expect(rows.every((x) => Math.abs(x.plain - line) <= 1)).toBe(true);
+    const back = rows.map((x) => x.plain - x.cut);
+    expect(Math.min(...back)).toBeGreaterThanOrEqual(-1);
+    const deep = back.filter((d) => d >= expected * 0.5).length / back.length;
+    const level = back.filter((d) => Math.abs(d) <= 1).length / back.length;
+    expect(deep).toBeGreaterThan(0.15); // (the grooves are 10 of every 32 texels: 0.31 of the rows, less what the grid's filter rounds off)
+    expect(deep).toBeLessThan(0.45);
+    expect(level).toBeGreaterThan(0.35);
+    expect(Math.max(...back)).toBeLessThanOrEqual(expected + 2);
+    expect(r.notched.stats.patches).toBeGreaterThan(0);
+    // from every side, across the field's rim and up close: nothing seen through the wall
+    for (const v of r.holes) {
+      expect(v.patches, v.name).toBeGreaterThan(0);
+      expect(v.seen, v.name).toBe(0);
+    }
+    // turned after it was cut, past the cone it was cut for: nothing seen through at the cone's edge; and the cone takes far less than all about the eye
+    expect(r.turned.cone).toBeGreaterThan(40);
+    expect(r.turned.cone).toBeLessThan(89);
+    for (const v of r.turned.views) {
+      expect(v.wall).toBeGreaterThan(20000);
+      expect(v.seen).toBe(0);
+    }
+    expect(r.turned.coned).toBeLessThan(r.turned.all * 0.8);
+    // cut from behind a one-sided face (its patches left out) and walked round before it, not cut again: its flat face drawn, nothing seen
+    // through; one of two sides has its patches from there too, and its flat face stays cut away under them
+    expect(r.walked.patches).toBeGreaterThan(0);
+    expect(r.walked.wall).toBeGreaterThan(100_000);
+    expect(r.walked.seen).toBe(0);
+    expect(r.twoSided.patches).toBeGreaterThan(r.walked.patches);
+    expect(r.twoSided.seen).toBe(0);
+    expect(r.twoSided.underneath).toBeGreaterThan(50_000);
+    // a failing mind's warp moves the patches with the flat wall they stand in for: nothing seen through, though the wall itself is moved by thousands of pixels
+    for (const [i, v] of r.warped.entries()) {
+      expect(r.flatWarp[i]).toBeGreaterThan(1000);
+      expect(v.seen).toBe(0);
+    }
+    // a material in a list of one (as the streamed meshes' are) and a mesh mirrored by its matrix are notched like the plain one
+    expect(r.listed.patches).toBeGreaterThan(0);
+    expect(r.listed.notches).toBe(r.listed.of);
+    expect(r.mirrored.patches).toBeGreaterThan(0);
+    expect(r.mirrored.notches).toBeGreaterThan(0.15);
+    expect(r.mirrored.notches).toBeLessThan(0.45);
+    // moved after it was cut, the wall is drawn whole and flat at once, to the bit; the relief switched off, the field is gone at the next frame
+    expect(r.moved.cut).toBeGreaterThan(100);
+    expect(r.moved.movedVsFlat).toBe(0);
+    expect(r.moved.offVsPlain).toBe(0);
+  } finally {
+    await browser.close();
+  }
+}, 180_000);

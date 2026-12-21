@@ -1,0 +1,243 @@
+import * as THREE from 'three';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { SURFACE_RELIEF } from '../src/data/surfaceRelief';
+import { createNearField, gridOf, nearStats, sourceOf, viewOf, type NearField } from '../src/render/displaceField';
+import { SHAPES, shapeSides } from '../src/render/displaceTess';
+import { nearUniforms } from '../src/render/nearUniforms';
+import { propMaterial } from '../src/render/propMeshes';
+import { reliefFinish, setRelief } from '../src/render/reliefAtlas';
+import { createWorldMaterial } from '../src/render/worldMaterial';
+
+// 2026-12-21, the surface displaced up close (docs/SURFACE_MAPS.md): the scene's side of the near field (render/displaceField.ts), with no
+// GPU: which meshes it takes, and when their flat faces are cut away for its patches. Its picture is nearReliefWebGL.test.ts's.
+
+const D = SURFACE_RELIEF.displace;
+const stone = createWorldMaterial({ texture: 'stone', seed: 1 });
+
+let field: NearField | null = null;
+let clock = 100;
+function world(...meshes: THREE.Mesh[]): { scene: THREE.Scene; camera: THREE.PerspectiveCamera; draw(): void; tick(dt?: number): void } {
+  setRelief(true);
+  reliefFinish();
+  const scene = new THREE.Scene();
+  scene.add(...meshes);
+  const camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 200);
+  camera.position.set(0, 0, 3);
+  field = createNearField(scene, { threaded: false });
+  const ready = (): void => (scene.updateMatrixWorld(true), camera.updateMatrixWorld(true)) as unknown as void;
+  return {
+    scene, camera,
+    draw: () => (ready(), void field!.finish(camera.position, camera, (clock += 5))),
+    tick: (dt = 0.1) => (ready(), field!.tick(camera.position, camera, (clock += dt))),
+  };
+}
+afterEach(() => {
+  field?.dispose();
+  field = null;
+  setRelief(false);
+  vi.unstubAllGlobals();
+});
+
+const plane = (material: THREE.Material | THREE.Material[] = stone, geometry: THREE.BufferGeometry = new THREE.PlaneGeometry(4, 3)): THREE.Mesh => new THREE.Mesh(geometry, material);
+const isCut = (m: THREE.Mesh): boolean => m.geometry.hasAttribute('aNearCut');
+/** How far the first `n` meshes the field has been told of are sunk (1: by their whole form), each by the texel its patches name. */
+const sunk = (n: number): number[] => {
+  const data = nearUniforms.uNearData.value.image.data as unknown as Uint32Array;
+  const texels = new Float32Array(data.buffer);
+  return Array.from({ length: n }, (_, i) => texels[(i + 1) * 4]);
+};
+
+describe('the near field\'s side of the scene', () => {
+  it('takes the meshes about the eye whose material has a form, a large streamed one\'s in a list of one too, and draws them in their own look', () => {
+    const wall = plane(), far = plane(), listed = plane([stone]), glow = plane(new THREE.ShaderMaterial());
+    far.position.z = -40;
+    listed.position.x = 4;
+    glow.position.x = -4;
+    listed.geometry.addGroup(0, Infinity, 0);
+    const w = world(wall, far, listed, glow);
+    w.draw();
+    expect([wall, far, listed, glow].map(isCut)).toEqual([true, false, true, false]);
+    expect(nearStats.meshes).toBe(2);
+    expect(nearStats.patches).toBeGreaterThan(0);
+    expect(field!.group.children.length).toBe(nearStats.draws);
+    for (const m of field!.group.children as THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial>[]) {
+      expect(m.material.uniforms).toBe(stone.uniforms); // (shared, not copied: whatever eases them eases both)
+      expect(m.material.defines).toHaveProperty('NEAR_RELIEF');
+      expect(m.material.defines).not.toHaveProperty('NEAR_CUT');
+      expect(m.layers.mask).toBe(1); // (no shadow map's layer: the flat faces cast theirs)
+    }
+    expect(stone.defines).toHaveProperty('NEAR_CUT');
+  });
+
+  it('leaves to their flat faces what moves of itself, is placed by instance or stands on another layer', () => {
+    const moving = plane(createWorldMaterial({ texture: 'stone', seed: 1, move: true }));
+    const many = new THREE.InstancedMesh(new THREE.PlaneGeometry(4, 3), stone, 2);
+    const caster = plane();
+    caster.layers.set(3);
+    const w = world(moving, many, caster);
+    w.draw();
+    expect(nearStats.patches).toBe(0);
+    expect([moving, many, caster].map(isCut)).toEqual([false, false, false]);
+  });
+
+  it('draws a mesh flat again at once when it moves, goes or is changed, and takes it again once it has stood still', () => {
+    const wall = plane();
+    const w = world(wall);
+    w.draw();
+    expect(isCut(wall)).toBe(true);
+    wall.position.x = 0.5;
+    w.tick(0.02);
+    expect(isCut(wall)).toBe(false);
+    expect(sunk(1)).toEqual([0]);
+    for (let t = 0; t < D.settle + D.scan + 1; t += 0.05) w.tick(0.05);
+    expect(isCut(wall)).toBe(true);
+    w.scene.remove(wall);
+    w.tick(0.02);
+    expect(isCut(wall)).toBe(false);
+  });
+
+  it('keeps what is only hidden, drawn by none of its patches until it is shown again', () => {
+    const wall = plane();
+    const w = world(wall);
+    w.draw();
+    expect(sunk(1)).toEqual([1]);
+    wall.visible = false;
+    w.tick(0.02);
+    expect([isCut(wall), ...sunk(1)]).toEqual([true, 0]);
+    wall.visible = true;
+    w.tick(0.02);
+    expect([isCut(wall), ...sunk(1)]).toEqual([true, 1]);
+  });
+
+  it('cuts a geometry two meshes share for both of them or for neither', () => {
+    const shared = new THREE.PlaneGeometry(4, 3);
+    const a = plane(stone, shared), b = plane(stone, shared);
+    b.position.x = 4;
+    const w = world(a, b);
+    w.draw();
+    expect(isCut(a)).toBe(true);
+    expect(sunk(2)).toEqual([1, 1]);
+    b.position.x = 5; // one of them moves: both flat for as long as it does, and until both are ready again
+    for (let i = 0; i < 30; i++, b.position.x += 0.01) {
+      w.tick(0.05);
+      expect(isCut(a)).toBe(false);
+    }
+    for (let i = 0; i < 40; i++) w.tick(0.05);
+    expect(isCut(a)).toBe(true);
+  });
+
+  it('draws a mesh flat again when another with its geometry comes about the eye, until both are ready; one out of its reach is nothing to it', () => {
+    const shared = new THREE.PlaneGeometry(4, 3);
+    const a = plane(stone, shared), near = plane(stone, shared), far = plane(stone, shared);
+    near.position.x = 4;
+    far.position.z = -D.radius - 6; // (near enough to be read ahead of the eye, not to be cut)
+    const w = world(a);
+    w.draw();
+    w.scene.add(far);
+    w.tick(D.scan + 0.01);
+    expect(isCut(a)).toBe(true);
+    w.scene.add(near);
+    w.tick(D.scan + 0.01);
+    expect(isCut(a)).toBe(false);
+    for (let i = 0; i < 40; i++) w.tick(0.05);
+    expect(isCut(a)).toBe(true);
+  });
+
+  it('cuts one of two that share a geometry where the other stands past what its shallow form is drawn to', () => {
+    const wood = createWorldMaterial({ texture: 'wood', seed: 1 });
+    const share = wood.uniforms.uNearReach.value as number;
+    expect(share).toBeLessThan(0.7);
+    const shared = new THREE.PlaneGeometry(4, 3);
+    const a = plane(wood, shared), b = plane(wood, shared);
+    b.position.z = 3 - D.radius * share - 2.2 - 2.5; // (from the eye at z 3, by the ball it fills: within the field's reach, past this material's and two metres more)
+    const w = world(a, b);
+    w.draw();
+    expect(isCut(a)).toBe(true);
+  });
+
+  it('does not wait for a worker that has nothing more to say, the relief switched off', async () => {
+    vi.stubGlobal('Worker', class { onmessage = null; onerror = null; postMessage(): void {} terminate(): void {} });
+    const w = world(plane());
+    field!.dispose();
+    field = createNearField(w.scene);
+    const done = field.finish(w.camera.position, w.camera, (clock += 5));
+    setRelief(false);
+    w.tick();
+    await done;
+    expect(nearStats.on).toBe(false);
+  }, 2000);
+
+  it('grows a mesh that joins it to its depth, and goes at once with the relief', () => {
+    const wall = plane();
+    const w = world(wall);
+    w.draw();
+    const late = plane();
+    late.position.set(-4, 0, 0);
+    w.scene.add(late);
+    const seen: number[] = [];
+    for (let i = 0; i < 60 && sunk(2)[1] < 1; i++) {
+      w.tick(0.05);
+      if (isCut(late)) seen.push(sunk(2)[1]);
+    }
+    expect(seen.length).toBeGreaterThan(2);
+    expect(seen).toEqual([...seen].sort((x, y) => x - y));
+    expect(seen.at(-1)).toBe(1);
+    setRelief(false);
+    w.tick(0.02);
+    expect([isCut(wall), isCut(late), nearStats.on, field!.group.children.length]).toEqual([false, false, false, 0]);
+  });
+
+  it('chooses for a cone that holds the whole picture and all that is near the eye', () => {
+    const { camera } = world(plane());
+    const v = viewOf(camera)!;
+    const corner = new THREE.Vector3(1, 1, 0.5).unproject(camera).sub(camera.position).normalize();
+    expect(corner.angleTo(v.axis)).toBeLessThan(v.half - (D.view.margin - 1) * (Math.PI / 180));
+    for (const [x, y, z] of [[1, 0, 0], [0, 1, 0], [0, 0, 1], [0.6, 0, 0.8]]) { // the points `near` metres from the eye, seen from the cone's apex
+      const p = new THREE.Vector3(x, y, z).multiplyScalar(D.view.near).addScaledVector(v.axis, v.behind);
+      expect(p.angleTo(v.axis)).toBeLessThanOrEqual(v.half + 1e-6);
+    }
+    expect(viewOf(new THREE.OrthographicCamera())).toBe(null);
+  });
+});
+
+describe('what the near field draws with', () => {
+  it('a grid for each shape: every cell of it once, two triangles turned the same way', () => {
+    for (let s = 0; s < SHAPES; s++) {
+      const [a, b] = shapeSides(s);
+      const g = gridOf(s), at = g.attributes.position, index = g.index!.array;
+      expect(at.count).toBe((a + 1) * (b + 1));
+      expect(index.length).toBe(6 * a * b);
+      const cells = new Set<number>();
+      for (let t = 0; t < index.length; t += 3) {
+        const [p, q, r] = [0, 1, 2].map((k) => [at.getX(index[t + k]), at.getY(index[t + k])]);
+        expect((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])).toBe(1);
+        cells.add(Math.min(p[0], q[0], r[0]) * 1000 + Math.min(p[1], q[1], r[1]));
+      }
+      expect(cells.size).toBe(a * b);
+    }
+  });
+
+  it('arrays read as three reads them: whole numbers normalized, a draw range kept, and a laid sheet said to be one', () => {
+    const g = new THREE.PlaneGeometry(1, 1, 2, 1);
+    const n = g.attributes.normal;
+    g.setAttribute('normal', new THREE.BufferAttribute(Int8Array.from(n.array, (x) => Math.round(x * 127)), 3, true));
+    g.setDrawRange(6, 6);
+    const src = sourceOf(new THREE.Mesh(g, stone), stone)!;
+    expect(Array.from(src.normal).slice(0, 3)).toEqual([0, 0, 1]);
+    expect(Array.from(src.index!)).toEqual(Array.from(g.index!.array).slice(6, 12));
+    expect(src.deep).toBeCloseTo(SURFACE_RELIEF.kinds.stone!.deep, 6);
+    expect(src.laid).toBe(false);
+    expect(sourceOf(new THREE.Mesh(g, propMaterial('dressing')), propMaterial('dressing'))!.laid).toBe(true);
+    expect(sourceOf(new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', g.attributes.position), stone), stone)).toBe(null);
+  });
+
+  it('a form no deeper than its faces stand out of what they are laid on', () => {
+    const deep = (m: THREE.ShaderMaterial): number => (m.uniforms.uReliefSlot.value as Float32Array)[2];
+    for (const m of ['trim', 'dressing'] as const) {
+      expect(deep(propMaterial(m))).toBeGreaterThan(0);
+      expect(deep(propMaterial(m))).toBeLessThan({ trim: 0.01, dressing: 0.025 }[m]); // (a casing's least, a course's over another: render/houseDetail.ts)
+      expect(deep(propMaterial(m, true))).toBe(deep(propMaterial(m)));
+    }
+    expect(deep(propMaterial('stone'))).toBeCloseTo(SURFACE_RELIEF.kinds.stone!.deep, 6);
+  });
+});
