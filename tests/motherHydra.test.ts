@@ -1,7 +1,9 @@
 /**
- * Mother Hydra as decided (2026-12-06, amended 2026-12-07; docs/CREATURE_REVIEWS.md §12): a Deep One's body at her size. Her heads' sweep
- * is her two webbed arms', at its numbers; the brine's pool is her hop, with no pool; her children are arms out of the water, not
- * tentacles; her spit is sea-water, kept; and where the fight opens her head her model comes down onto all four (its `stoop` loop).
+ * Mother Hydra's blows as decided (2026-12-06, amended 2026-12-07; docs/CREATURE_REVIEWS.md §12), on the body she has since her rework
+ * (2026-12-20; docs/creature_models/mother_hydra.md, Rework: a sea matron standing on eight tendrils, no longer a Deep One's body at
+ * her size). Her heads' sweep is her two webbed arms', at its numbers; the brine's pool is her hop, with no pool; her children are arms
+ * out of the water, not tentacles; her spit is sea-water, kept; and where the fight opens her head her model bows down over her
+ * tendrils (its `stoop` loop). Her second phase's four necks have a blow of their own, the eels' bite (the author, 2026-12-20).
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,14 +17,16 @@ import { ENTITIES } from '../src/data/registry';
 import { SHOTS, SHOT_FORMS } from '../src/data/shotForms';
 import { MATTER } from '../src/render/matterLook';
 import { parseModel } from '../src/render/models/modelFormat';
+import { morphNames } from '../src/render/models/modelMorphs';
 import { createModelPlayer, MODEL_PLAY, type PlayInput } from '../src/render/models/modelPlayer';
+import { createPose, sampleClip } from '../src/render/models/modelPose';
 import { armsLifespan, armUpAt } from '../src/render/strikeArms';
 import { toCombatant } from '../src/systems/creatures';
 
 const HYDRA = ENTITIES.find((d) => d.id === 'mother_hydra')!;
 const moves = toCombatant(HYDRA).moves;
 
-describe('Mother Hydra, a Deep One at her size', () => {
+describe('Mother Hydra as decided, on her reworked body', () => {
   it('sweeps her two arms where her heads swept, at the same numbers, one arm and then the other', () => {
     const [a, b, lib] = [ATTACKS.hydra_paws, ATTACKS.hydra_paws_2, ATTACKS.tentacle_burst];
     expect([a.windup, a.active, a.recovery, a.power, a.arc]).toEqual([lib.windup, lib.active, 10, 0.6, [100, -100]]); // (as `hydra_heads` was)
@@ -54,6 +58,17 @@ describe('Mother Hydra, a Deep One at her size', () => {
     expect(HYDRA.bossScript!.phases[1].attacks.find((a) => a.id === 'hydra_spit')?.weight).toBe(1);
   });
 
+  it('her eels bite in her second phase only: the upper pair out before her, then the lower pair at her feet, lighter than her clasp', () => {
+    expect(ATTACKS.hydra_eels.follow).toBe('hydra_eels_2');
+    expect([OWN_SPECS.hydra_eels.by, OWN_SPECS.hydra_eels_2.by]).toEqual(['maw0', 'maw2']); // (one neck of each pair names it: the upper, the lower)
+    const [first, then] = [moves.hydra_eels.hit!, moves.hydra_eels_2.hit!];
+    expect(then.reach + then.radius).toBeLessThan(first.reach + first.radius); // the second is nearer her: on whoever rolled in under her
+    expect(then.radius).toBeGreaterThan(first.radius); // and wider: a head to either side of her
+    expect(Math.max(first.damage, then.damage)).toBeLessThan(moves.hydra_clasp.hit!.damage);
+    expect(moves.hydra_eels.motion ?? moves.hydra_eels_2.motion).toBeUndefined(); // she is not carried: her hands are set down
+    expect(HYDRA.bossScript!.phases.map((p) => p.attacks.find((x) => x.id === 'hydra_eels')?.weight)).toEqual([undefined, 2]);
+  });
+
   it("an arm breaks the water, flails and goes under again", () => {
     expect(armUpAt(-1)).toBe(0);
     expect(armUpAt(0.4)).toBe(1);
@@ -79,5 +94,35 @@ describe('Mother Hydra, a Deep One at her size', () => {
     expect(most, 'stooped, she is far from how she is carried').toBeGreaterThan(0.2);
     for (let f = 0; f < Math.ceil(MODEL_PLAY.stoop[1] * 60) + 2; f++) { time += 1 / 60; most = apart(down.update(at(time, false)).rot, up.update(at(time, false)).rot); }
     expect(most, 'and she rises out of it').toBeLessThan(1e-4);
+  });
+
+  it('her four necks lie put away in her back through her first phase, tear out one after another as she changes, and are out in every clip of her second', () => {
+    const bytes = readFileSync(join(fileURLToPath(new URL('../', import.meta.url)), 'public', 'creatures', 'models', 'mother_hydra.s7m'));
+    const m = parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
+    expect(morphNames(m)).toEqual(['stow0', 'stow1', 'stow2', 'stow3']);
+    const pose = createPose(m.bones.length);
+    const second = ['death', 'hydra_spit', 'hydra_depths', 'hydra_depths_burst', 'hydra_eels', 'hydra_eels_2']; // (the clips only her second phase plays)
+    for (const [name, clip] of m.clips) {
+      if (name === 'phase') continue;
+      const out = name.endsWith('@1') || second.includes(name);
+      for (const f of [0, clip.frames / 2, clip.frames]) {
+        sampleClip(clip, f, pose);
+        for (let k = 0; k < 4; k++) expect(pose.morph[k], `${name} at ${f}: neck ${k}`).toBeCloseTo(out ? 0 : 1, 3);
+      }
+    }
+    const change = m.clips.get('phase')!;
+    sampleClip(change, 0, pose);
+    expect([...pose.morph.slice(0, 4)].every((w) => Math.abs(w - 1) < 1e-3)).toBe(true);
+    const comes = [0, 1, 2, 3].map((k) => {
+      for (let f = 0; f <= change.frames; f++) {
+        sampleClip(change, f, pose);
+        if (pose.morph[k] < 0.5) return f;
+      }
+      return Infinity;
+    });
+    expect(new Set(comes).size).toBe(4); // (no two on the same frame)
+    expect(Math.max(...comes)).toBeLessThan(change.frames - 30); // (all four out well before she rises)
+    sampleClip(change, change.frames, pose);
+    expect([...pose.morph.slice(0, 4)].every((w) => Math.abs(w) < 1e-3)).toBe(true);
   });
 });

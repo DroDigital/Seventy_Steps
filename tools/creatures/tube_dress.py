@@ -113,9 +113,10 @@ def _along(line, s):
 class Tube:
     """A Tripo tube straightened (above). `creature` its work folder's name, `height` its size as brought; `light` the triangles it is
     lightened to; `cut` the share of its length over its surface cut from its root end (a curl); `flare` how much wider than the tube
-    a ring must be to begin its mouth. The mouth's end is told from the root's by its colour: the redder (a sucking mouth's)."""
+    a ring must be to begin its mouth. The mouth's end is told from the root's by its colour: the redder (a sucking mouth's); or, with
+    `thick_root` (a tapering tentacle that ends in a point, Mother Hydra's: no mouth to tell it by), the root is the thicker end."""
 
-    def __init__(self, creature, height, light=3000, cut=0.0, flare=1.3):
+    def __init__(self, creature, height, light=3000, cut=0.0, flare=1.3, thick_root=False):
         import mesh_ops
         self.body = tripo.Body(creature, height)
         P, T = _weld(self.body.P, self.body.T)
@@ -127,6 +128,11 @@ class Tube:
         db = _far(P, T, b)
         near = lambda d: self.body.colour(P[(d >= 0.0) & (d < 0.12 * d.max())][::4]) @ [1.0, -1.0, 0.0]  # noqa: E731
         g = da if near(da).mean() < near(db).mean() else db  # (the distance from the root's end: the other end is the redder)
+        if thick_root:
+            def girth(d):
+                end = P[(d >= 0.0) & (d < 0.12 * d.max())]
+                return float(np.linalg.norm(end - end.mean(0), axis=1).mean())
+            g = da if girth(da) > girth(db) else db
         top = g.max()
         keep = g >= cut * top
         ring_g, ring_c, ring_r = [], [], []

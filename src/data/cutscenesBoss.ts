@@ -171,7 +171,7 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
       behind(2.8, to(180, 174), to(3.4, 4.4), to(0.8, 1.5), to(0.5, 0.6), to(62, 66), { roll: to(-2, 2) }),
     ], [
       { at: 0.1, set: 'chant', gain: 0.6, pitch: 0.6 },
-      { at: 0.2, does: 'arrive' }, // her model comes up out of the water from all four, the gills working (tools/creatures/creatures/mother_hydra_clips.py)
+      { at: 0.2, does: 'arrive' }, // her model draws itself up out of the water between its tendrils, the gills working (tools/creatures/creatures/mother_hydra_fall.py)
       { at: 1.8, set: 'gurgle', gain: 0.6, pitch: 0.7, burst: { kind: 'motes', on: 'target', count: 20 } },
       { at: 4.4, set: 'chant', gain: 0.85, pitch: 0.75, shake: 0.1, hold: 1.4 },
       named(5.8, name, epithet),

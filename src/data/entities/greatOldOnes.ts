@@ -28,9 +28,9 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
   },
   {
     id: 'mother_hydra', name: 'Mother Hydra', source: 'The Shadow over Innsmouth', regions: ['innsmouth'], canonLooks: false,
-    assembly: { body: 'lathe', palette: 'sea', scale: 10.5, eyes: 4, tentacles: 6 }, model: { asset: 'mother_hydra' }, // a Deep One's body at her size, two eyes and four limbs (docs/creature_models/mother_hydra.md); the assembly is her old picture, and her hurt zones' bands
-    ...scripted('boss', phases(ph(1, { hydra_clasp: 2, hydra_hop: 1, hydra_paws: 2, hydra_spawn: 1 }, { hooks: ['flood'] }), ph(0.5, { hydra_paws: 1, hydra_spawn: 1, hydra_hop: 2, hydra_clasp: 1, hydra_spit: 1, hydra_depths: 1 }, { hooks: ['flood'] }))),
-    stats: st(1550, 1100, 33, 2.6, 6, 12), drops: { echoes: 12000 }, insightOnSight: 3, // the pair keeps its separate tides and tentacles (2026-11-29: damage 38, the heavier of the two) (2026-12-07: health 2450 to 1550, with Dagon's: struck only at their bodies, the pair's 5000 became 3050)
+    assembly: { body: 'lathe', palette: 'sea', scale: 10.5, eyes: 4, tentacles: 6 }, model: { asset: 'mother_hydra' }, // (2026-12-20, her rework) a sea matron: a finned and frilled trunk with two long arms on eight arched tendrils, and in her second phase four eel necks out of her back (docs/creature_models/mother_hydra.md); the assembly is her old picture, and her hurt zones' bands
+    ...scripted('boss', phases(ph(1, { hydra_clasp: 2, hydra_hop: 1, hydra_paws: 2, hydra_spawn: 1 }, { hooks: ['flood'] }), ph(0.5, { hydra_paws: 1, hydra_spawn: 1, hydra_hop: 2, hydra_clasp: 1, hydra_spit: 1, hydra_depths: 1, hydra_eels: 2 }, { hooks: ['flood'] }))),
+    stats: st(2100, 1100, 33, 2.6, 6, 12), drops: { echoes: 12000 }, insightOnSight: 3, // the pair keeps its separate tides and tentacles (2026-11-29: damage 38, the heavier of the two) (2026-12-07: health 2450 to 1550, with Dagon's: struck only at their bodies, the pair's 5000 became 3050) (2026-12-20, her new body: health 1550 to 2100. Standing on eight tendrils all round her she is reached at once from any side, and the bot felled her in 32 s, under her tier's 35; at 2100 her fight is as before the new body, 49 s and 0.30 lives, was 47 s and 0.30. docs/DECISIONS.md)
   },
   {
     id: 'hastur', name: 'Hastur', source: 'The Whisperer in Darkness', regions: ['yuggoth'], canonLooks: false, voice: 'whisper',
