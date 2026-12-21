@@ -170,6 +170,17 @@ export function reliefIsOn(): boolean {
   return on;
 }
 
+let held: boolean | null = null;
+/**
+ * The relief held one way for the session, over Settings › Display (2026-12-21): `?relief`, `?relief=0`, `window.relief.set` and the debug
+ * panel's views all hold it here, so main.ts, which follows the setting each frame unless it is held, does not undo them. Null: the setting decides.
+ */
+export function holdRelief(value: boolean | null): void {
+  held = value;
+  if (value !== null) setRelief(value);
+}
+export const reliefHeld = (): boolean | null => held;
+
 /** Development builds only (ui/debugHooks.ts): what the world shader shows of the relief. */
 export const RELIEF_VIEWS = ['full', 'normals only', 'cavity only', 'height', 'cavity', 'normals'] as const;
 export function setReliefView(view: number): void {

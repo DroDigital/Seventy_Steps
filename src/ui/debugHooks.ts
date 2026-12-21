@@ -2,7 +2,7 @@
 
 import type { Variant } from '../data/registry';
 import { UPGRADES, type UpgradeId } from '../data/tuning';
-import { RELIEF_VIEWS, reliefIsOn, reliefStats, setRelief, setReliefView } from '../render/reliefAtlas';
+import { holdRelief, RELIEF_VIEWS, reliefIsOn, reliefStats, setReliefView } from '../render/reliefAtlas';
 import type { WorldScene } from '../render/worldScene';
 import type { Game } from '../systems/components';
 import { resolveCreature } from '../systems/creatures';
@@ -45,7 +45,7 @@ function reliefCycle(): { label: string; run(): void } {
     label: `relief view: next (${views.join(', ')})`,
     run: () => {
       at = (at + 1) % views.length;
-      setRelief(at > 0);
+      holdRelief(at > 0); // held, so the setting does not take it back on the next frame
       setReliefView(Math.max(0, at - 1));
       console.info(`relief: ${views[at]} (${reliefStats.made} sets, ${(reliefStats.bytes / 2 ** 20).toFixed(1)} MiB)`);
     },

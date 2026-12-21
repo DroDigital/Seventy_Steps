@@ -4,7 +4,7 @@
  * relief; and the set made over many frames is the very set made at once.
  */
 import { afterAll, describe, expect, it } from 'vitest';
-import { reliefFinish, reliefSlot, reliefStats, reliefTick, reliefUniforms, setRelief } from '../src/render/reliefAtlas';
+import { holdRelief, reliefFinish, reliefHeld, reliefIsOn, reliefSlot, reliefStats, reliefTick, reliefUniforms, setRelief } from '../src/render/reliefAtlas';
 import { reliefSet } from '../src/render/reliefMaps';
 import { generateTexture, TEXTURE_SIZE } from '../src/render/textures';
 
@@ -37,6 +37,16 @@ describe('surface relief made off the frame (2026-12-20)', () => {
     const median = [...ticks].sort((a, b) => a - b)[Math.floor(ticks.length / 2)];
     expect(median).toBeLessThan(budget + 2); // a frame's share is its budget and one row's step (the median: a loaded runner's pauses aside)
     expect(layerOf(slot[0])).toEqual(reliefSet('cobble', 31, colour)!.data);
+  });
+
+  it('keeps a hold until it is let go, so the setting does not take back the debug panel or ?relief (2026-12-21)', () => {
+    expect(reliefHeld()).toBe(null);
+    holdRelief(false);
+    expect([reliefHeld(), reliefIsOn()]).toEqual([false, false]);
+    holdRelief(true);
+    expect([reliefHeld(), reliefIsOn()]).toEqual([true, true]);
+    holdRelief(null); // let go: the switch stays as it was until main.ts follows the setting again
+    expect([reliefHeld(), reliefIsOn()]).toEqual([null, true]);
   });
 
   it('makes nothing while switched off, and the sets asked for so far when switched on', () => {
