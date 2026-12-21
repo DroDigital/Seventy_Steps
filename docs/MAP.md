@@ -459,3 +459,14 @@ New work adds its line here, not to CLAUDE.md.
   (a Tripo body closed, signed, edited as a field and drawn again, both steps cached: a tail cut, a bulge pared); their own blows
   `ghast_*`, `zoog_*`, `gaunt_*`, `moonbeast_*`, `leng_*`, `saturn_*` in `data/foeMovesLesser.ts`, their looks in `data/foeBlows.ts`,
   the `splinter`, `fieldstone` and `javelin` shot forms (`data/shotForms.ts`, `render/shotShapes*.ts`).
+  Their models: `tools/creatures/creatures/ghast*.py` (our own 22-bone hopper skeleton; `_body` region weights, `_clips` the hop
+  gait, `_blows`, `_fall`, `_paint`); `zoog*.py` (the tail cut in code, 23 bones; `_body`, `_clips`, `_blows`, `_fall`, `_paint` the
+  amber eyes); `night_gaunt*.py` (40 bones; `_body` grows and weights it by region, the horns along their curve; `_kit` the carried
+  pose, the wings, the silent beat, the tail's lash, the paws' kneading; `_clips` airborne loops, `_blows`, `_fall`, `_paint` the
+  oily sheen and violet-black web); `moon_beast*.py` (32 bones; `_body` pares the eye mounds; `_parts` the Tripo feelers on seven
+  bones and the props, the man of Leng's spear as pole and javelin, a flute made in code; `_clips` the toad's hop, `_blows`,
+  `_fall`, `_paint`; five morphs); `man_of_leng*.py` (Tripo's rigged biped, 47 bones; `_arms` the spear and torch parts,
+  voxel-shelled; `_hold` held-shaft wrists within a man's limits, passive hands carried; `_clips`, `_blows`, `_throws`, `_fall`,
+  `_paint`); `cat_from_saturn*.py` (32 bones; `_body` turns the head back and straightens the forequarters; `_clips` the walk,
+  gallop and step-turn, `_blows`, `_fall`, `_paint` the black coat, violet eyes); `src/data/hurt/shapes/<id>.ts` for each.
+  The flyers' hover bob stills over half a second once they die (`render/creatureViews.ts`).

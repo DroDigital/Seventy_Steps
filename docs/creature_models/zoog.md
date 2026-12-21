@@ -69,3 +69,40 @@ Draft Tripo prompt for the zoog
 > One small slippery brown creature crouched on all fours, big round amber eyes, a low ridged crest along the head,
 > long thin forearms with splayed fingers, short springing hind legs. Wet smooth skin, pale throat, closed mouth.
 > Neutral crouch, head raised and alert. No clothing, tools or base.
+
+## Built (Phase 16a, 2026-12-21)
+
+Built and drawn under `?models` and `?spawn=zoog`: the standard budget (5,000 / 2,500 / 1,150 triangles, 256 px page), 23
+bones, 19 clips. The Tripo HD body below, brought unrigged and turned to face +z; the lizard's tail it grew anyway is cut and the
+rump rounded in code (`zoog_body.py`), then closed on a 4 mm grid. Our own skeleton and clips (`zoog.py`, `_body`, `_clips`,
+`_blows`, `_fall`, `_paint`): the fingers and the outer toes are skinned to the hand and foot alone, so a splayed finger never
+follows the forearm. At rest it peers about in small jerks, the crest trembles and the throat breathes; having no lids, it
+blinks by dipping the head and laying the crest flat. It walks in a diagonal trot, runs in a frog's bound, scuttles to turn.
+Its move list `zoog_nibble`, `_pounce`, `_worry`, `_worry_2`, `_worry_3`, `_dart`, `_spring`, `_flutter`, `_eyes` is in
+`src/data/foeMovesLesser.ts`; its parts are named for who performs each blow (the mouth, each hand, the throat, the head; the
+gaze is loosed from `eyes`). The stagger sits it back on its haunches; it dies rolling onto its left side and curling.
+Severed: the head, each arm (the hand with it) and each leg, on the killing cut. The eyes are the brightest paint of the body:
+a full amber over Tripo's own iris and dark slit, no light of their own. `check.py` is clean (the death's curled pose touches
+2.1 cm, within the 2.5 allowed; guardBreak and parried borrow the stagger, evade the run).
+
+### Tripo
+
+Two generations of five. **Built: `s16-zoog-a1-20261221`**, task `01a298f1-03e6-7c13-8fd2-25537aca4b02`, model
+`01a298f3-0c03-74b6-b45f-bc46cfd4996c` (`hd`, `v3.5-20261108`, textured), unrigged. Set aside: a2
+(`s16-zoog-a2-20261221`, task `01a298fa-ca93-71ef-8a1c-30b50c5114dc`, model `01a298fc-b16c-7532-8579-a303e3625b84`): a plain
+toad, no crest, short arms.
+
+> A zoog from H. P. Lovecraft's "The Dream-Quest of Unknown Kadath", full body, crouched low on all fours facing straight
+> ahead, symmetric. One small, furtive, slippery brown creature of the enchanted wood. Big round amber eyes with dark slit
+> pupils and NO glow, the largest feature of its face. A low ridged crest runs along the top of the head and down the neck.
+> Long thin forearms end in long splayed separate fingers planted on the ground; short springing hind legs are folded under
+> the body. Wet smooth dark brown skin, a paler throat, a small closed mouth. Head raised and alert. Grim eerie dark-fantasy
+> creature, not cartoon, not cute. No clothing, tools or base.
+
+Negative prompt: `cartoon, cute, toy, chibi, frog toy, tail, wings, fur, hair, horns, clothing, tools, weapon, glowing eyes, stone base, pedestal`
+
+## Proof sheets (`tools/creature_shots.mjs`)
+
+- [zoog_turn_moon.png](zoog_turn_moon.png) (front, left; back, right; the two quarters: the model left, its sprite right)
+- [zoog_strike.png](zoog_strike.png) (`zoog_nibble`, `zoog_pounce`, `zoog_worry --volumes`, enlarged twice)
+- [zoog_clips.png](zoog_clips.png) (`clip idle` and `clip death`, frames 0, 8, 16, 24, 32, enlarged twice)

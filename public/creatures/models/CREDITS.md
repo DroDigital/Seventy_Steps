@@ -223,3 +223,26 @@ Universal License"; no credit is required). The author's painted frames (public/
   01a29675-a626-76ad-b524-3d4386e374ca, part `r1`) and skirt whip (task 01a2967d-cb3c-72d5-9666-de8fe0995ebe, part `p3`) parts
   generated on their own; the chains they are laid on, the skeleton, weights, clips, blows, paint and hurt bake made in this
   repository (docs/creature_models/yeb.md).
+- `ghast.s7m` (Phase 16a, 2026-12-21): the pale hopping ghast generated with Tripo AI on the author's account from its sheet's
+  prompt (text to model, task 01a298fe-9d89-7e2a-b107-69cfd8c69509, gen `a4`, GLB export 01a29909-d6c7-72b6-bd63-1b45d9feabad; not
+  rigged by Tripo); its skeleton, weights, clips, blows, paint and hurt bake made in this repository (docs/creature_models/ghast.md).
+- `zoog.s7m` (Phase 16a, 2026-12-21): the small crested creature generated with Tripo AI on the author's account from its sheet's
+  prompt (text to model, task 01a298f1-03e6-7c13-8fd2-25537aca4b02, gen `a1`; not rigged by Tripo); the lizard's tail it came with
+  cut, its skeleton, weights, clips, blows, paint and hurt bake made in this repository (docs/creature_models/zoog.md).
+- `night_gaunt.s7m` (Phase 16a, 2026-12-21): the faceless horned flyer generated with Tripo AI on the author's account from its
+  sheet's prompt (text to model, task 01a298f6-5ede-739f-aa42-e34288ba1f9c, gen `a2`; not rigged by Tripo); its skeleton, weights,
+  clips, blows, paint and hurt bake made in this repository (docs/creature_models/night_gaunt.md).
+- `moon_beast.s7m` (Phase 16a, 2026-12-21): the eyeless toad generated with Tripo AI on the author's account from its sheet's
+  prompt (text to model, task 01a298f6-6752-7496-b1cc-eabaa12c798c, gen `a2`; not rigged by Tripo), its snout feelers a part
+  generated on their own (task 01a298f2-17d7-79d0-98be-92a286282345, part `p1`), its pole and javelin the man of Leng's spear part
+  (task 01a298f2-2053-7ab1-b72e-a4ee39b84c2c); the eye mounds pared, the flute, its skeleton, weights, morphs, clips, blows, paint
+  and hurt bake made in this repository (docs/creature_models/moon_beast.md).
+- `cat_from_saturn.s7m` (Phase 16a, 2026-12-21): the large black cat generated with Tripo AI on the author's account from its
+  sheet's prompt (text to model, task 01a298fe-a12a-7c97-9530-249caf384b09, gen `a3`, GLB export
+  01a29909-d86b-7dfb-a20d-066b65aad273; not rigged by Tripo); its head turned back and forequarters straightened, its skeleton,
+  weights, clips, blows, paint and hurt bake made in this repository (docs/creature_models/cat_from_saturn.md).
+- `man_of_leng.s7m` (Phase 16a, 2026-12-21): the turbaned man of Leng generated with Tripo AI on the author's account from its
+  sheet's prompt (text to model, task 01a29917-a85e-72f0-8af6-18598c4dba74, gen `a4`), rigged by Tripo as a biped (task
+  01a2991e-76c7-7f40-be82-cb1940deb366); its spear and torch are parts generated on their own (tasks
+  01a298f2-2053-7ab1-b72e-a4ee39b84c2c, 01a298f2-23d4-7a86-b864-1edb067da061). The jaw, the robe's cloth, the weights' mending,
+  clips, blows, paint and hurt bake made in this repository (docs/creature_models/man_of_leng.md).

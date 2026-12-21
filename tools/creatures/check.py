@@ -202,6 +202,7 @@ def main():
         v = move['volley']
         leaves = (np.add(v.get('at', [0.0, 0.0, 0.0]), v.get('reach', [0.0, 0.0, 0.0])) if 'at' in v or 'reach' in v  # (its own place on the body: 2026-12-14)
                   else [0.0, game.get('aim') or game['height'] * 0.6, game['radius'] + 0.3])
+        leaves = np.asarray(leaves, float) - [0.0, getattr(mod, 'HOVER', 0.0), 0.0]  # (the bolt leaves in the ground's frame; a body drawn `HOVER` up looses it that much lower in its own: 2026-12-21, the night-gaunt)
         off = wp[b] + qrot(wq[b], np.asarray(at) - sk.head[b]) + np.asarray(getattr(mod, 'SHIFT', (0.0, 0.0, 0.0)), float) - leaves  # (build.py SHIFT)
         gap = float(np.linalg.norm(off))
         say(clip.markers.get('loose') == [f] and gap <= 0.15, f'{name}: its {anchor} is {gap * 100:.0f} cm from where the bolt leaves on frame {f} (15 cm allowed; off by {np.round(off, 2).tolist()}), and the clip marks it')

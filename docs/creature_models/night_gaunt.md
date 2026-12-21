@@ -66,3 +66,45 @@ Draft Tripo prompt for the night-gaunt
 > One lean black humanoid flyer with smooth oily whale-like skin, two horns curving inward toward each other, large bat
 > wings, long prehensile clawed hands, a long thin barbed tail. No face at all: a smooth blank where the face should be.
 > Wings half open, arms slightly forward, tail curved. No eyes, mouth, clothing or base.
+
+## Built (Phase 16a, 2026-12-21)
+
+Built and drawn under `?models` and `?spawn=night_gaunt`: the standard budget (5,000 / 2,500 / 1,150 triangles, 256 px page,
+83 texels to the metre), 40 bones, 18 clips. The Tripo body below, unrigged (`--ahead x`), on our own skeleton
+(`night_gaunt.py`, `_body`, `_kit`, `_clips`, `_blows`, `_fall`, `_paint`): the trunk and neck, the inward horns on their own
+bones, each arm from the collarbone to the clawed fingers, the legs, each wing as an arm, a forearm and three web fingers, and
+six bones of tail. It always hovers (`flyer_swoop`, 2.5 m): its body hangs 1.6 m under the point the game holds aloft (`HANG`),
+so the paws, the barb and the horns come down to where its blows land; `fly` is the loop seen in play, and idle, walk, run and
+turn are kept airborne too. Every clip carries the silent wing-beat, the tail's lash and the paws' slow flexing. Its moves
+`gaunt_tickle`, `_lash` (the whole body whirled round on the barb), `_clutch`, `_knead`, `_swoop` (horns first), `_drop`
+(the fieldstone let go from the left paw on frame 48) and `_blank` (the stare, the wings spread and stilled) are in
+`src/data/foeMovesLesser.ts`; the death falls through the hover to the ground and lies on its side. Severed: the neck, the
+head, the shoulders and the wings' roots, each on the killing cut. `check.py` is clean but for the drop's loose point: it
+measures where the stone leaves without the hover (it asks the paw 1.18 m above the ground, where the game, with no `at` on
+the volley, looses it too); the paw lets go 2.43 m up.
+
+### Tripo
+
+Two generations of five. **Built: `s16-night_gaunt-a2-20261221`**, task `01a298f6-5ede-739f-aa42-e34288ba1f9c`, model
+`01a298f7-ea8e-762e-b09d-111a9bae0cfa` (`hd`, `v3.5-20261108`, textured), brought unrigged. The first take
+(`s16-night_gaunt-a1-20261221`, task `01a298f1-4e15-7c1b-8c4d-068aab49f298`) was refused: a skull for a face.
+
+> A night-gaunt from H. P. Lovecraft's "The Dream-Quest of Unknown Kadath", full body, standing upright facing straight
+> ahead, symmetric. One lean, shocking, uncouth black humanoid flyer. Its whole skin is smooth, oily and seamless like a
+> whale's, glossy black, with no ribs, veins, scales or wrinkles showing. Its head is a smooth featureless black egg-shaped
+> dome with NO FACE AT ALL: no eyes, no eye sockets, no nose, no mouth, no beak, no teeth, only a blank smooth surface where
+> a face ought to be. Two unpleasant horns grow from the top of the head and curve inward toward each other, their tips
+> nearly meeting. Large black bat wings, half open and spread to the sides. Long thin arms held slightly forward end in ugly
+> prehensile paws with long thin clawed fingers. Lean legs. A long thin tail ending in a barb curves out behind it. Grim
+> realistic cosmic horror, not cartoon. No clothing, no base.
+
+Negative prompt: `face, eyes, eye sockets, mouth, nose, beak, teeth, jaw, skull, skull face, gargoyle face, demon face, goat face, ribs, veins, wrinkles, scales, glowing eyes, feathers, fur, hair, clothing, armour, stone base, pedestal, cartoon, cute, toy`
+
+## Proof sheets (`tools/creature_shots.mjs`)
+
+Drawn at its hover, as the game draws it (the tool takes a body's brain away, and with it the hover: these were taken with
+its brain kept for the lookups alone); the sprite floats above, as it does in play.
+
+- [night_gaunt_turn_moon.png](night_gaunt_turn_moon.png) (front, left, back, quarter: the `fly` loop)
+- [night_gaunt_strike.png](night_gaunt_strike.png) (`gaunt_tickle`, `gaunt_lash`, `gaunt_clutch`, `gaunt_swoop --volumes`)
+- [night_gaunt_clips.png](night_gaunt_clips.png) (`gaunt_drop` 40 and 48, `gaunt_blank` 40, `death` 20, 40 and 79)

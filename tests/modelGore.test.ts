@@ -138,7 +138,9 @@ describe('a model as a body that is struck and cut', () => {
     for (const [id, m] of cuttable) {
       const n = m.bones.length;
       const joints = partJoints(m);
-      const part = joints.findIndex((j) => j.sever === 'kill' && j.below.length === 1 && m.parts[j.below[0]].capsules.length > 0);
+      const kills = joints.map((_, i) => i).filter((i) => joints[i].sever === 'kill' && m.parts[i].capsules.length > 0);
+      const part = kills.sort((a, b) => joints[a].below.length - joints[b].below.length)[0]; // (the least a killing cut takes: a limb's end, or, where every such part holds another, a hand and what it holds: 2026-12-21, Phase 16a)
+      const taken = joints[part].below;
       const [mats, scratch, pose] = [new Float32Array(n * 12), createScratch(n), createPose(n)];
       const stride = (SKIN_HEADER + n * (swells(m) ? 4 : 2)) * 4;
       const rows = new Float32Array(stride * 2);
@@ -148,7 +150,7 @@ describe('a model as a body that is struck and cut', () => {
       rows.set([place.x, place.y, place.z], 12);
       const c = m.parts[part].capsules[0];
       const at = { x: 0, y: 0, z: 0 };
-      pointOn(mats, 0, c[0], [c[1], c[2], c[3]], at);
+      pointOn(mats, 0, c[0], [(c[1] + c[4]) / 2, (c[2] + c[5]) / 2, (c[3] + c[6]) / 2], at); // (its capsule's middle: its start may lie nearer the part it hangs from)
       const blow = (kill: boolean): Blow => ({ kind: 'cut', points: [at.x, at.y, at.z], dx: 1, dy: 0, dz: 0, ax: 0, az: 1, heavy: false, cuts: true, kill, weight: 0.5 });
       const ctx = { id: 7, model: m, skin: 'base', key: assetOwner(id), mats, scale: 1, rows, o: 0, time: 1, dissolve: 0 };
       for (const on of [false, true]) {
@@ -161,14 +163,14 @@ describe('a model as a body that is struck and cut', () => {
         const table = rows.subarray(SKIN_PARTS.at * 4, SKIN_PARTS.at * 4 + SKIN_PARTS.most);
         const wound = rows.subarray(SKIN_WOUNDS.at * 4, SKIN_WOUNDS.at * 4 + 8);
         if (!on) { expect([...table].every((v) => v === 0) && wound[3] === 0, `${id}: gore off`).toBe(true); continue; }
-        expect(table[part], `${id}: ${joints[part].name} is cut away at its own joint`).toBe(part + 1);
+        for (const p of taken) expect(table[p], `${id}: ${joints[p].name} is cut away at ${joints[part].name}'s joint`).toBe(part + 1);
         expect(wound[3], 'a wound is kept').toBeGreaterThan(0);
         const piece = new Float32Array(stride);
         let drawn = 0;
         gore.pieces(1.016, 1 / 60, () => (drawn++, { rows: piece, o: 0 }), () => ({ ghost: 0, dissolve: 0 }));
         expect(drawn, `${id}: the piece is drawn`).toBe(1);
         const theirs = piece.subarray(SKIN_PARTS.at * 4, SKIN_PARTS.at * 4 + SKIN_PARTS.most);
-        joints.forEach((_, p) => expect(theirs[p], `${id}: the piece shows only ${joints[part].name}`).toBe(p === part ? 0 : part + 1));
+        joints.forEach((_, p) => expect(theirs[p], `${id}: the piece shows only ${joints[part].name} and what hangs from it`).toBe(taken.includes(p) ? 0 : part + 1));
         for (let i = SKIN_HEADER * 4; i < stride; i++) expect(Number.isFinite(piece[i])).toBe(true);
       }
       GORE_SETTING.on = true;

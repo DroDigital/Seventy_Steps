@@ -39,37 +39,37 @@ export const LESSER = tier('lesser', [
   },
   {
     id: 'ghast', name: 'Ghast', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'slumber_stairs'], canonLooks: true, voice: 'cough',
-    sprite: { silhouette: 'quadruped', palette: 'pallid', scale: 2.2, eyes: 0 },
+    sprite: { silhouette: 'quadruped', palette: 'pallid', scale: 2.2, eyes: 0 }, model: { asset: 'ghast' }, // the kangaroo's hind legs on hooves, the noseless face (docs/creature_models/ghast.md)
     behavior: { archetype: 'pack_hunter', attacks: ['ghast_nip', 'ghast_hooves', 'ghast_leap', 'ghast_maul', 'ghast_cough', 'ghast_fling'] }, // its own blows (2026-12-21, Phase 16a: data/foeMovesLesser.ts)
     stats: st(250, 46, 28, 4.6, 0.4, 2), weak: ['light'], drops: { echoes: 110 }, insightOnSight: 0,
   },
   {
     id: 'zoog', name: 'Zoog', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'slumber_stairs'], canonLooks: true, voice: 'flutter',
-    sprite: { silhouette: 'quadruped', palette: 'rust', scale: 0.9, eyes: 2 },
+    sprite: { silhouette: 'quadruped', palette: 'rust', scale: 0.9, eyes: 2 }, model: { asset: 'zoog' }, // crouched, big-eyed and crested, its tail cut (docs/creature_models/zoog.md, 2026-12-21, Phase 16a)
     behavior: { archetype: 'skirmisher', attacks: ['zoog_nibble', 'zoog_pounce', 'zoog_worry', 'zoog_dart', 'zoog_spring', 'zoog_flutter', 'zoog_eyes'] }, // its own blows, a full set at its old power (2026-12-21, Phase 16a)
     stats: st(55, 12, 10, 4.2, 0.1, 1), drops: { echoes: 20 }, insightOnSight: 0,
   },
   {
     id: 'night_gaunt', name: 'Night-gaunt', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'slumber_stairs', 'cloud_summit', 'piping_dark', 'court_centre'], canonLooks: true, voice: 'silent',
-    sprite: { silhouette: 'winged', palette: 'rubber', scale: 2.8, eyes: 0, wings: 2 },
+    sprite: { silhouette: 'winged', palette: 'rubber', scale: 2.8, eyes: 0, wings: 2 }, model: { asset: 'night_gaunt' }, // faceless, horned and membrane-winged, hung under its beat (docs/creature_models/night_gaunt.md, 2026-12-21, Phase 16a)
     behavior: { archetype: 'flyer_swoop', attacks: ['gaunt_tickle', 'gaunt_lash', 'gaunt_clutch', 'gaunt_swoop', 'gaunt_drop', 'gaunt_blank'] }, // its own blows (2026-12-21, Phase 16a)
     stats: st(200, 40, 16, 5, 0.5, 3), drops: { echoes: 140 }, insightOnSight: 0,
   },
   {
     id: 'moon_beast', name: 'Moon-beast', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'slumber_stairs', 'cloud_summit'], canonLooks: true,
-    sprite: { silhouette: 'toad', palette: 'pallid', scale: 2.6, eyes: 0, tentacles: 6 },
+    sprite: { silhouette: 'toad', palette: 'pallid', scale: 2.6, eyes: 0, tentacles: 6 }, model: { asset: 'moon_beast' }, // a blind toad sat up, the snout's feelers a Tripo part (docs/creature_models/moon_beast.md, 2026-12-21, Phase 16a)
     behavior: { archetype: 'brute', attacks: ['moonbeast_cuff', 'moonbeast_feelers', 'moonbeast_swell', 'moonbeast_pole', 'moonbeast_javelin', 'moonbeast_flute'] }, // its own blows (2026-12-21, Phase 16a)
     stats: st(380, 46, 34, 2.4, 0.6, 3), drops: { echoes: 200 }, insightOnSight: 0,
   },
   {
     id: 'man_of_leng', name: 'Man of Leng', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'slumber_stairs'], canonLooks: true,
-    sprite: { silhouette: 'humanoid', palette: 'rust', scale: 2.2, eyes: 2 },
+    sprite: { silhouette: 'humanoid', palette: 'rust', scale: 2.2, eyes: 2 }, model: { asset: 'man_of_leng' }, // tall and grey in the humped turban and dark robe, the torch up in the left fist and the iron spear in the right (docs/creature_models/man_of_leng.md, 2026-12-21, Phase 16a)
     behavior: { archetype: 'skirmisher', attacks: ['leng_jab', 'leng_torch', 'leng_butt', 'leng_rush', 'leng_dance', 'leng_javelin', 'leng_brand'] }, // its own blows (2026-12-21, Phase 16a)
     stats: st(180, 40, 24, 3.8, 0.3, 2), drops: { echoes: 90 }, insightOnSight: 0,
   },
   {
     id: 'cat_from_saturn', name: 'Cat from Saturn', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'beyond', 'spheres'], canonLooks: false, voice: 'meow',
-    sprite: { silhouette: 'quadruped', palette: 'charcoal', scale: 1.2, eyes: 2, glow: 'purple' },
+    sprite: { silhouette: 'quadruped', palette: 'charcoal', scale: 1.2, eyes: 2, glow: 'purple' }, model: { asset: 'cat_from_saturn' }, // a large black cat long in the leg, violet-eyed, the tail alive (docs/creature_models/cat_from_saturn.md, 2026-12-21, Phase 16a)
     behavior: { archetype: 'pack_hunter', attacks: ['saturn_bite', 'saturn_pin', 'saturn_spring', 'saturn_rake', 'saturn_yowl', 'saturn_stare'] }, // its own blows (2026-12-21, Phase 16a)
     stats: st(90, 12, 12, 5, 0.3, 2), drops: { echoes: 60 }, insightOnSight: 0,
   },

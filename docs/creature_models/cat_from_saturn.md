@@ -62,3 +62,40 @@ Draft Tripo prompt for the cat from Saturn
 
 > One very large black cat, longer-legged and leaner than any house cat, thick short fur, violet eyes with slit pupils,
 > large ears, a long tail curled at the tip. Standing on all four paws, head level, mouth closed. No collar, glow or base.
+
+## Built (Phase 16a, 2026-12-21)
+
+Built and drawn under `?models` and `?spawn=cat_from_saturn`: the standard budget (5,000 / 2,500 / 1,150 triangles, 256 px page), 32
+bones, 18 clips. The Tripo HD body below on our own quadruped skeleton (`cat_from_saturn.py`, `_body`, `_paint`, `_clips`, `_blows`,
+`_fall`): the trunk from the hips to the head with the jaw and both ears, four-bone legs (shoulder blade, arm, forearm, paw; thigh,
+shin, cannon, paw) and a tail of seven bones that waves, lifts and flicks on its own chain. The scan's head, turned 55°, is set
+straight and its forequarters' kink sheared out. It stands at rest (breath, a weight shift, the ears turning apart, the tail tip
+flicking), prowls low, gallops in bounds and turns on spread paws. Its move list `saturn_bite`, `_pin`, `_spring`, `_rake`, `_rake_2`,
+`_rake_3` (it springs, clings with the fore paws and kicks with both hind), `_yowl` (from the `mouth`) and `_stare` (from the `eyes`)
+is in `src/data/foeMovesLesser.ts`; `guardBreak` and `parried` borrow the stagger. It dies thrown over onto its right side. Severed:
+the head, the neck and the hind legs, each on the killing cut. `check.py` is clean.
+
+### Tripo
+
+Three generations of five. **Built: `s16-cat_from_saturn-a3-20261221`**, task `01a298fe-a12a-7c97-9530-249caf384b09`, model
+`01a29900-3fa6-71a3-89c3-2207c32662a9` (`hd`, `v3.5-20261108`, textured). Set aside: a1 (white legs, shaggy fur) and a2 (the head
+turned to the lens).
+
+> A cat from Saturn from H. P. Lovecraft's "The Dream-Quest of Unknown Kadath", full body, standing on all four paws in a neutral
+> stance, symmetric. One very large and peculiar black cat, longer-legged and leaner than any house cat. Its head and neck are held
+> straight out in line with its spine, the face looking straight forward over its front paws in the same direction the body points;
+> the head is NOT turned to either side. Its fur is short, sleek and smooth, lying flat against the body like a panther's, and it is
+> entirely black all over, the legs, paws, chest and belly as black as the back, with a cold blue-black sheen along the spine. Violet
+> eyes with black slit pupils and no glow, large upright ears, a long thin tail curled at the tip. Mouth closed. Grim realistic
+> dark-fantasy animal, not cartoon. No collar, glow or base.
+
+Negative prompt: `head turned, looking sideways, looking at viewer, twisted neck, white paws, white socks, white chest, white markings, shaggy fur, long fur, fluffy, glowing eyes, collar, wings, horns, extra legs, cartoon, cute, kitten, toy, plush, stone base, pedestal`
+
+## Proof sheets (`tools/creature_shots.mjs`)
+
+- [cat_from_saturn_turn_moon.png](cat_from_saturn_turn_moon.png): front, left, quarter; back, right, the other quarter, by moonlight,
+  the model beside its sprite
+- [cat_from_saturn_clips.png](cat_from_saturn_clips.png): the prowl (`walk` 0, 20, quarter) and the gallop (`run` 0, 4, 9, 13, left)
+- [cat_from_saturn_strike.png](cat_from_saturn_strike.png): `saturn_pin` 22, 34, 37; `saturn_rake` 12, 20, 23; `saturn_spring` 18, 36
+- [cat_from_saturn_poses.png](cat_from_saturn_poses.png) (`check.py`, brightened): `saturn_yowl` 16–82, `saturn_stare` 22–80, `death`
+  8–79 (front, then left), `stagger` 5–25
