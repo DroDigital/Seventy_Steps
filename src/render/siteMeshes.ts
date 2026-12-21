@@ -347,7 +347,7 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[]): Generator<void,
   const at: Origin = siteOrigin(d.layout.origin); // on the texture's grid, so the bricks keep their places
   const seen = drawn(d.parts); // the walls' overlapping ends are cut back for rendering
   const kits = d.layout.rooms.map((r) => kitOfRoom(d.layout, r));
-  const lays = d.layout.rooms.map((_, i) => inlayLay(d.parts.filter((q) => q.room === i), kits[i].floor, at)); // (2026-12-20: each room's inlays laid on its floor's joints)
+  const lays = d.layout.rooms.map((r, i) => inlayLay(d.parts.filter((q) => q.room === i), kits[i].floor, at, r)); // (2026-12-20: each room's inlays laid on its floor's joints)
   const hung = drawn(d.parts, (i, j) => kits[d.parts[i].room] !== kits[d.parts[j].room]); // what the torches hang along: their places as they were
   const motifs = d.layout.rooms.map((r, i): WallMotif => (nichedByTale(d.layout.def.id, r.def.id) && kits[i].trim === 'masonry' ? 'niches' : wallMotifOf(d.layout.def.id, i, kits[i].trim))); // (2026-11-27: each room its own; 2026-12-12: some niched by their tale, data/nicheThings.ts)
   const niched = (x: number, z: number): boolean => {

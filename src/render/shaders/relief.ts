@@ -30,9 +30,9 @@ float reliefShare(vec2 gx, vec2 gy) {
   return (1.0 - smoothstep(uReliefOn.z, uReliefOn.w, distance(cameraPosition, vWorld))) * (1.0 - smoothstep(${f(SURFACE_RELIEF.lod[0])}, ${f(SURFACE_RELIEF.lod[1])}, lod));
 }
 
-// the slope (texels over texels along the face's u and v) as a gradient in the world, on the face
-vec3 reliefGradient(vec3 n, vec2 gx, vec2 gy, vec2 s) {
-  vec3 dpx = dFdx(vWorld), dpy = dFdy(vWorld);
+// the slope (texels over texels along the face's u and v) as a gradient in the world, on the face; dpx, dpy: vWorld's derivatives,
+// taken where every pixel of the quad takes them (main's head), never in the branch that calls this
+vec3 reliefGradient(vec3 n, vec2 gx, vec2 gy, vec3 dpx, vec3 dpy, vec2 s) {
   vec3 r1 = cross(dpy, n), r2 = cross(n, dpx);
   float det = dot(dpx, r1);
   if (abs(det) < 1e-12) return vec3(0.0);

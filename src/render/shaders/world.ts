@@ -403,6 +403,7 @@ void main() {
   vec2 uv = affineUv(vec2(textureSize(uMap, 0)));
   vec2 gx = dFdx(vUv);
   vec2 gy = dFdy(vUv);
+  vec3 dpx = dFdx(vWorld), dpy = dFdy(vWorld); // (for the relief's gradient: taken here, in uniform flow, as gx and gy are)
   vec2 ray = vec2(0.0);
   vec4 rel = vec4(0.0, 0.0, 1.0, 0.0), slotRel; // 2026-12-20: the relief the colour's slots blend to (shaders/relief.ts): slope, cavity, form
 #ifdef FOLIAGE
@@ -496,7 +497,7 @@ void main() {
   vec3 nl = n, nh = n; // 2026-12-20: the normal the lantern and the lamps light by (unnormalised: a tile keeps its mean) and their highlights' (shaders/relief.ts)
   float cav = 1.0;
   if (reliefK > 0.0) {
-    vec3 grad = reliefGradient(n, gx, gy, rel.xy * reliefK);
+    vec3 grad = reliefGradient(n, gx, gy, dpx, dpy, rel.xy * reliefK);
     cav = mix(1.0, rel.z, reliefK);
 ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
     nl = n - grad;
