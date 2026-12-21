@@ -20,7 +20,7 @@ export const SHOT_FORMS = [
   // things a sorcerer made or kept
   'page', 'flask', 'phial', 'urn', 'salts', 'chainlink', 'coin', 'key', 'brand',
   // what a standard enemy throws (2026-12-02, Phase 3: its own blows, data/foeMovesLesser.ts)
-  'masonry', 'cranium', 'lantern', 'carrion', 'loam', 'ichor', 'ice', 'blister', 'sandstone', 'canopic', 'squall', 'lozenge', 'paving',
+  'masonry', 'cranium', 'lantern', 'carrion', 'loam', 'ichor', 'ice', 'blister', 'sandstone', 'canopic', 'squall', 'lozenge', 'paving', 'splinter', 'fieldstone', 'javelin',
   // shapes of the night
   'crescent', 'note', 'ripple', 'panpipe', 'ankh', 'poppy', 'sign', 'tablet',
 ] as const;
@@ -57,6 +57,10 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   ym_bhi: one('paving'), // a chipped piece of Tsath's paving scooped up and thrown flat, work continued past its purpose (2026-12-18, Phase 15a; invented, fitting)
   yeb: one('hand'), // the black hands that grope from Yeb
   mi_go: one('pod'), // the Fungi from Yuggoth: a puffball of pink spores (2026-12-11, Phase 11: plucked from its back's fungoid ridges by a nipper and flung, its own blow; invented, fitting)
+  ghast: one('splinter'), // what lies in the vaults of Zin: a jagged splinter of old bone kicked back by a hind hoof, grit on it (2026-12-21, Phase 16a; invented, fitting)
+  night_gaunt: one('fieldstone'), // a stone let fall from the paw as it climbs: a rough grey fieldstone, lichen on its crown (2026-12-21, Phase 16a; invented, fitting)
+  moon_beast: one('javelin'), // the moon-beasts' slaves bear spears; the beast throws one of their javelins, an iron head on a shaft (2026-12-21, Phase 16a; invented, fitting)
+  man_of_leng: { bolt: 'javelin', lob: 'brand' }, // the Men of Leng's iron javelin, and the torch it lobs, which burns where it lands (2026-12-21, Phase 16a: "torches", The Dream-Quest)
   ghoul: one('bone'), // what a ghoul's larder leaves: a thigh bone clawed from the grave's dirt, a clod still on it (2026-12-02, its own blows: data/foeMoves.ts)
   thousand_young: one('ichor'), // the Goat's brood retches a black gout of its ichor, strung out behind (2026-12-08, Phase 11; the retch invented, fitting)
   martense_degenerate: one('loam'), // "the narrow burrow", "Molehills": a clod of its burrow's loam, stones bedded in it (2026-12-08, Phase 11; the throw invented, fitting)

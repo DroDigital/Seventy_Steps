@@ -39,7 +39,7 @@ export const FR_CREATURES: StoryTable = {
   ghast: {
     "Ghast": "Ghast",
     "The Dream-Quest of Unknown Kadath": "La Quête onirique de Kadath l'inconnue",
-    "A ghast hunts by the dark and dies by the sun, which is why the Dreamlands keep their lamps lit. It leaps on its hooves, and it barks when it laughs.": "Un ghast chasse dans l'obscurité et meurt au soleil, c'est pourquoi les Contrées du Rêve gardent leurs lampes allumées. Il bondit sur ses sabots, et il aboie quand il rit.",
+    "A ghast leaps on its hind legs like a kangaroo and dies in the light. It coughs as it comes. They eat one another.": "Un ghast bondit sur ses pattes arrière comme un kangourou et meurt à la lumière. Il tousse en approchant. Les ghasts se dévorent entre eux.",
   },
   zoog: {
     "Zoog": "Zoog",
@@ -54,17 +54,17 @@ export const FR_CREATURES: StoryTable = {
   moon_beast: {
     "Moon-beast": "Bête lunaire",
     "The Dream-Quest of Unknown Kadath": "La Quête onirique de Kadath l'inconnue",
-    "Pale, slug-bodied, its blunt feelers never still: it sails its galley out of the Moon and trades slaves for rubies at Dylath-Leen. Stronger than it looks.": "Pâle, au corps de limace, ses antennes émoussées jamais immobiles : elle mène sa galère depuis la Lune et échange des esclaves contre des rubis à Dylath-Leen. Plus forte qu'elle n'en a l'air.",
+    "A greyish-white toad without eyes, a mass of pink feelers on its snout. It swells and shrinks at will, and it never makes a sound. Its slaves come from Leng.": "Un crapaud d'un blanc grisâtre, sans yeux, une masse de palpes roses au museau. Il enfle et se rétracte à volonté, et ne fait jamais aucun bruit. Ses esclaves viennent de Leng.",
   },
   man_of_leng: {
     "Man of Leng": "Homme de Leng",
     "The Dream-Quest of Unknown Kadath": "La Quête onirique de Kadath l'inconnue",
-    "The Men of Leng wear a turban and keep their mouths covered, and sell what they cannot name to the things in the monastery. They pass for human, which is the worst of it.": "Les hommes de Leng portent un turban et gardent la bouche couverte, et vendent ce qu'ils ne savent nommer aux choses du monastère. Ils passent pour humains, et c'est le pire.",
+    "The Men of Leng trade in rubies and slaves, their turbans humped over two horns and their short shoes over hooves. Their mouths are too wide.": "Les hommes de Leng font commerce de rubis et d'esclaves, leurs turbans bombés sur deux cornes et leurs souliers courts sur des sabots. Leurs bouches sont trop larges.",
   },
   cat_from_saturn: {
     "Cat from Saturn": "Chat de Saturne",
     "The Dream-Quest of Unknown Kadath": "La Quête onirique de Kadath l'inconnue",
-    "Larger than any cat of Earth and unfriendly to a stranger who has never been kind to one. They hunt in rings, and the ring closes from behind.": "Plus grand que n'importe quel chat de la Terre, et hostile à l'étranger qui n'a jamais été bon pour l'un d'eux. Ils chassent en cercle, et le cercle se referme par-derrière.",
+    "Larger than any cat of earth, out of Saturn, and leagued with the moon-beasts. It hunts with others of its kind, and the ring closes from behind.": "Plus grand que tout chat de la Terre, venu de Saturne, et ligué avec les bêtes lunaires. Il chasse avec d'autres de son espèce, et le cercle se referme par-derrière.",
   },
   wamp: {
     "Wamp": "Wamp",

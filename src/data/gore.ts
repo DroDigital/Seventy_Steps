@@ -22,7 +22,7 @@ export const BLOOD: Readonly<Record<Exclude<BloodKind, 'none'>, Rgb>> = {
   dark: [0.2, 0.065, 0.04], // old, thick, near black: ghouls, the dead, the degenerate
   ichor: [0.1, 0.135, 0.11], // the sea's: the Deep Ones' green-black
   black: [0.045, 0.045, 0.06], // an oil: night-gaunts, shoggoths, what is made of the dark
-  pale: [0.42, 0.4, 0.3], // a sap: the fungi of Yuggoth, the cone-bodies, the moon-beasts
+  pale: [0.42, 0.4, 0.3], // a sap: the fungi of Yuggoth, the cone-bodies
   yellow: [0.34, 0.33, 0.1], // the Whateleys' "greenish-yellow ichor"
   tar: [0.07, 0.055, 0.035], // the Dunwich Horror's: "a kind o' tar-like stuff that smells awful" (2026-12-12; Wilbur's yellow until then)
   dust: [0.46, 0.42, 0.36], // what has long been dry: a mummy, a sorcerer older than his years, stone
@@ -41,7 +41,7 @@ const NONE: Gore = ['none', 'none'];
 export const GORE: Readonly<Record<string, Gore>> = {
   // the lesser
   deep_one: S('ichor'), innsmouth_hybrid: S('ichor'), dagon_priest: S('ichor'), cthulhu_cultist: S('red'),
-  ghoul: S('dark'), ghast: S('dark'), zoog: S('red'), night_gaunt: S('black'), moon_beast: S('pale'),
+  ghoul: S('dark'), ghast: S('dark'), zoog: S('red'), night_gaunt: S('black'), moon_beast: S('ichor'), // (2026-12-21, Phase 16 decision 4: "stinking green ichor", not pale sap)
   man_of_leng: S('red'), cat_from_saturn: S('black'), wamp: S('red'), gnorri: S('ichor'), serpent_man: S('red'),
   kn_yan_dweller: S('red'), ym_bhi: S('dark'), gyaa_yothn: S('red'), reanimated_corpse: S('dark'),
   martense_degenerate: S('red'), exham_troglodyte: S('red'), rat_swarm: ['none', 'red'], winged_hybrid: S('black'),

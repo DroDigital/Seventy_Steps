@@ -206,6 +206,16 @@ export const bone = (): THREE.BufferGeometry =>
     ball(0.09, HOT, [0, 0.05, 0.86]),
   ]);
 
+/** The ghast's kicked splinter (2026-12-21, Phase 16a): a long jagged shard of old bone, split along its length, its broken end bright, grit on it. */
+export const splinter = (): THREE.BufferGeometry =>
+  solid([
+    gem(0.34, PALE, [0, 0, 0.05], [0.55, 0.42, 2.6], [0, 0, 0.3]),
+    gem(0.22, PALE, [0.16, 0.08, -0.45], [0.5, 0.4, 2.1], [0.1, 0.2, -0.2]),
+    slab(0.06, 0.24, 0.9, DARK, [0.02, 0.1, 0.1], [0, 0.1, 0]),
+    ball(0.12, HOT, [0, 0, 0.9], [1, 0.8, 1.4]),
+    gem(0.13, DARK, [-0.12, -0.1, -0.7], [1, 0.8, 1.2]),
+  ]);
+
 /** The troglodyte's skull (2026-12-02): long and low-browed, jawless, a heavy ridge over dark sockets, gnawed along its crown. */
 export const cranium = (): THREE.BufferGeometry =>
   solid([

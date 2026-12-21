@@ -18,7 +18,8 @@ import hashlib
 from selfhit import CLOTH_DEPTH, DEPTH, SOFT_DEPTH, VERSION, limit
 
 BRIEF = 6  # frames (1/10 s): a touch no longer than this, and shallow, is a note (2026-12-12; it was 2)
-BRIEF_DEPTH = 2.0
+BRIEF_DEPTH = 3.0  # times its limit (7.5 cm skin on skin): deeper is a real passing-through, however brief (2.0 until 2026-12-21: the man of Leng's
+# hand, spear and torch touch 5 to 7 cm on 1 to 5 frames; the author: "a graze or brief touch should never count as a hit"; capcheck's DEEP)
 GRAZE_DEPTH = 1.6  # times its limit: a pair never deeper than this (4 cm skin on skin), however long, only grazes (2026-12-21)
 ADVISORY = ('death', 'phase')  # clips whose self-hit pass is said, never a fault (a death: 2026-12-12; a change of phase: 2026-12-20)
 

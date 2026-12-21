@@ -287,4 +287,99 @@ export const LESSER_FOE_MOVES = {
   child_of_yig: {
     brood_prick: own('bite', { windup: 20, active: 6, recovery: 20, power: 0.9, poise: 0.5, range: [0, 1.65], reach: 0.84, radius: 0.46, height: 0.6, arc: [-12, 46], lunge: 0.5, by: 'jaw' }, 'The lead head rises over the knot and the rattle stops, then it darts low. Roll out and strike the knot.'),
   },
+  // The ghast ("The Dream-Quest of Unknown Kadath": "that scabrous and unwholesome beast, whose face is so curiously human despite the absence
+  // of a nose, a forehead, and other important particulars"; ghasts "leap on long hind legs like kangaroos" and fight "nipping and tearing
+  // with their muzzles, and mauling murderously with their hard pointed hooves", and "die in the light"; docs/creature_models/ghast.md,
+  // decided 2026-12-21, Phase 16a). The muzzle nips low (`ghast_nip`), it rears and drives both forehooves down (`ghast_hooves`), the hind
+  // legs coil and it clears the ground (`ghast_leap`), it tears right, left, then hops onto both hind hooves (`ghast_maul`..`_3`); from afar it
+  // coughs its gutturals (`ghast_cough`) and kicks back a shard of bone (`ghast_fling`).
+  ghast: {
+    ghast_nip: own('bite', { windup: 18, active: 4, recovery: 20, power: 0.65, poise: 0.4, range: [0, 1.8], reach: 1, radius: 0.4, height: 0.55, arc: [12, -6], lunge: 0.5, by: 'muzzle' }, 'The muzzle darts in low with a short pale snap. Guard, or stand a pace off.'),
+    ghast_hooves: own('slam', { windup: 34, active: 5, recovery: 32, power: 1.25, poise: 1.2, range: [0, 2.3], reach: 1.2, radius: 0.7, height: 0.35, arc: [0, 0], lunge: 0.4, by: 'forehooves' }, 'It rears on its hind legs and drives both forehooves down with a dull crack. Roll aside as it rises.'),
+    ghast_leap: own('lunge', { windup: 30, active: 10, recovery: 34, power: 1.15, poise: 1.1, range: [2.2, 6], reach: 1, radius: 0.5, height: 0.5, arc: [0, 0], lunge: 4.8, by: 'muzzle' }, 'The hind legs coil, then it clears the ground muzzle first. Roll aside as its feet leave the ground; it lands past you.'),
+    ghast_maul: own('combo', { windup: 22, active: 6, recovery: 6, power: 0.5, poise: 0.5, range: [0, 2.6], reach: 1.15, radius: 0.45, height: 0.6, arc: [60, -40], lunge: 0.6, follow: 'ghast_maul_2', by: 'muzzle' }, 'The muzzle tears from its right, then its left, then it hops onto both hind hooves. Guard both tears; roll the stamp.'),
+    ghast_maul_2: link('combo_2', { windup: 16, active: 6, recovery: 8, power: 0.5, poise: 0.5, reach: 1.15, radius: 0.45, height: 0.55, arc: [-50, 60], lunge: 0.5, follow: 'ghast_maul_3', by: 'muzzle' }),
+    ghast_maul_3: link('combo_3', { windup: 36, active: 5, recovery: 36, power: 0.85, poise: 1.2, reach: 1.3, radius: 0.7, height: 0.35, arc: [0, 0], lunge: 1.2, by: 'hindhooves' }, 'The hop that ends its mauling lands on both hard hooves. Roll it, then strike as it lands.'),
+    ghast_cough: own('roar', { windup: 40, active: 40, recovery: 30, range: [2.4, 10], sanity: 0.4, by: 'throat', from: 'mouth' }, 'Its throat heaves a run of coughing gutturals that take the mind. Put stone between you, or strike it while it coughs.'),
+    ghast_fling: own('projectile', { windup: 46, active: 1, recovery: 40, power: 0.4, poise: 0.3, range: [2.4, 10], bolts: { speed: 10, radius: 0.22, at: [0.21, 0.27, 0.6] }, by: 'hindR', from: 'hoofR' }, 'It turns its rump and a hind hoof scrapes, then kicks back a shard of bone. Turn to the scrape, and step off the line.'),
+  },
+  // The zoog ("The Dream-Quest of Unknown Kadath": "one sees their weird eyes long before one can discern their small, slippery brown
+  // outlines"; the "furtive and secretive zoogs" talk in a "fluttering language" and plan "a series of surprise attacks";
+  // docs/creature_models/zoog.md, decided 2026-12-21, Phase 16a: a full set at its old power). It snaps at the ankle (`zoog_nibble`), rises
+  // and drops both hands (`zoog_pounce`), scratches, scratches and bites (`zoog_worry`..`_3`), darts out of the grass (`zoog_dart`) and springs
+  // high onto its prey (`zoog_spring`); from afar it flutters in its speech (`zoog_flutter`) and only its eyes show (`zoog_eyes`).
+  zoog: {
+    zoog_nibble: own('bite', { windup: 18, active: 4, recovery: 18, power: 0.1, poise: 0.1, range: [0, 1.6], reach: 0.8, radius: 0.3, height: 0.4, arc: [6, -6], lunge: 0.4, by: 'mouth' }, 'It snaps at the ankle, quick and low, with a wet tick. Guard low.'),
+    zoog_pounce: own('slam', { windup: 32, active: 5, recovery: 28, power: 0.18, poise: 0.2, range: [0, 1.8], reach: 0.9, radius: 0.5, height: 0.8, arc: [0, 0], lunge: 0.7, by: 'hands' }, 'It rises on its hind legs and drops both splayed hands on you. Step back as it rises.'),
+    zoog_worry: own('combo', { windup: 20, active: 5, recovery: 6, power: 0.09, poise: 0.1, range: [0, 2.2], reach: 0.85, radius: 0.35, height: 0.45, arc: [50, -50], lunge: 0.6, follow: 'zoog_worry_2', by: 'handR' }, 'One hand scratches, then the other, then it lunges with the mouth. Guard the scratches, and roll the bite.'),
+    zoog_worry_2: link('combo_2', { windup: 14, active: 5, recovery: 8, power: 0.09, poise: 0.1, reach: 0.85, radius: 0.35, height: 0.45, arc: [-50, 50], lunge: 0.4, follow: 'zoog_worry_3', by: 'handL' }),
+    zoog_worry_3: link('combo_3', { windup: 24, active: 5, recovery: 30, power: 0.16, poise: 0.2, reach: 0.85, radius: 0.4, height: 0.35, arc: [0, 0], lunge: 0.9, by: 'mouth' }, 'The bite after the scratches comes low and a breath late. Roll it.'),
+    zoog_dart: own('lunge', { windup: 26, active: 8, recovery: 30, power: 0.14, poise: 0.2, range: [1.6, 5], reach: 0.8, radius: 0.35, height: 0.4, arc: [0, 0], lunge: 3.8, by: 'mouth' }, 'It darts out of the grass, low and mouth first. Roll aside when its crest drops.'),
+    zoog_spring: own('dive', { windup: 30, active: 8, recovery: 36, power: 0.14, poise: 0.2, range: [2.1, 5], reach: 0.6, radius: 0.55, height: 0.5, arc: [0, 0], lunge: 4.2, by: 'hands' }, 'It springs high onto you, both hands spread. Roll from under it.'),
+    zoog_flutter: own('roar', { windup: 46, active: 34, recovery: 30, range: [3, 9], sanity: 0.5, by: 'throat', from: 'mouth' }, 'Its throat and crest flutter in the speech of the zoogs, which takes the mind. Close in, or break its sight.'),
+    zoog_eyes: own('gaze', { windup: 44, active: 20, recovery: 30, range: [3, 9], sanity: 0.3, by: 'head', from: 'eyes' }, 'Only its eyes show in the dark, unblinking, and they take the mind. Look away, or break the line.'),
+  },
+  // The night-gaunt ("The Dream-Quest of Unknown Kadath": "shocking and uncouth black beings with smooth, oily, whale-like surfaces, unpleasant
+  // horns that curved inward toward each other, bat-wings whose beating made no sound, ugly prehensile paws, and barbed tails that lashed
+  // needlessly and disquietingly ... only a suggestive blankness where a face ought to be. All they ever did was clutch and fly and tickle";
+  // docs/creature_models/night_gaunt.md, decided 2026-12-21, Phase 16a). A paw rakes (`gaunt_tickle`), the barbed tail swings about it
+  // (`gaunt_lash`), both paws close and knead (`gaunt_clutch`, `gaunt_knead`), it stoops horns first (`gaunt_swoop`); from afar it lets a
+  // stone fall (`gaunt_drop`, the tale's dropped prisoner) and turns its blank on you (`gaunt_blank`). It makes no sound but the air.
+  night_gaunt: {
+    gaunt_tickle: own('sweep', { windup: 22, active: 6, recovery: 22, power: 0.35, poise: 0.3, range: [0, 2], reach: 1.1, radius: 0.4, height: 0.55, arc: [70, -30], lunge: 0, by: 'pawR' }, 'A paw rakes across from its right, the fingers trailing. Guard, or step through to its left.'),
+    gaunt_lash: own('tentacle_burst', { windup: 34, active: 10, recovery: 32, power: 0.6, poise: 0.5, range: [0, 3], reach: 2, radius: 0.45, height: 0.4, arc: [100, -100], by: 'tail' }, 'The barbed tail swings a wide half-circle about it. Roll in under it, or leave the circle.'),
+    gaunt_clutch: own('grab', { windup: 30, active: 6, recovery: 12, power: 0.7, poise: 0.4, range: [0, 1.8], reach: 1.05, radius: 0.5, height: 0.6, arc: [25, -25], follow: 'gaunt_knead', by: 'paws' }, 'Both paws open and close on you, and no guard holds them. Dodge them.'),
+    gaunt_knead: link('combo_3', { windup: 18, active: 12, recovery: 34, power: 0.3, poise: 0.3, reach: 0.9, radius: 0.5, height: 0.6, arc: [20, -20], lunge: 0, by: 'paws' }, 'What the paws catch they knead, cold and slow. Roll free as soon as they let go.'),
+    gaunt_swoop: own('dive', { windup: 32, active: 10, recovery: 40, power: 0.9, poise: 1, range: [2, 9], reach: 1, radius: 0.8, height: 0.6, arc: [0, 0], lunge: 6, by: 'horns' }, 'It rises, then stoops horns first without a sound but the air. Roll as its wings fold.'),
+    gaunt_drop: own('projectile', { windup: 48, active: 1, recovery: 40, power: 0.15, poise: 0.1, range: [3, 10], bolts: { speed: 7, radius: 0.36, lob: true, at: [0.15, 2.43, 0.44] }, by: 'pawL', from: 'palmL' }, 'It climbs, and a stone falls from its opening paw. Watch the paw, and step off the mark.'),
+    gaunt_blank: own('gaze', { windup: 40, active: 22, recovery: 30, range: [3, 10], sanity: 0.4, by: 'head', from: 'face' }, 'It turns the blank where a face ought to be on you, and the blank takes the mind. Break the sight.'),
+  },
+  // The moon-beast ("The Dream-Quest of Unknown Kadath": "great greyish-white slippery things which could expand and contract at will, and
+  // whose principal shape ... was that of a sort of toad without any eyes, but with a curious vibrating mass of short pink tentacles on the end
+  // of its blunt, vague snout"; they row galleys, pole rafts, bear "spears and javelins", and pipe "on carven ivory flutes";
+  // docs/creature_models/moon_beast.md, decided 2026-12-21, Phase 16a). A fore paw cuffs (`moonbeast_cuff`), the snout's feelers whip out
+  // (`moonbeast_feelers`), it swells and falls forward (`moonbeast_swell`), its pole thrusts twice and heaves (`moonbeast_pole`..`_3`); from
+  // afar it throws a javelin (`moonbeast_javelin`) and pipes on its flute (`moonbeast_flute`). It makes no sound of its own.
+  moon_beast: {
+    moonbeast_cuff: own('sweep', { windup: 22, active: 6, recovery: 24, power: 0.3, poise: 0.3, range: [0, 2], reach: 1.2, radius: 0.4, height: 0.45, arc: [60, -50], lunge: 0, by: 'forepawR' }, 'A fore paw cuffs from its right with a wet slap. Guard it.'),
+    moonbeast_feelers: own('tentacle_burst', { windup: 30, active: 12, recovery: 30, power: 0.55, poise: 0.5, range: [0, 2.6], reach: 1.4, radius: 0.55, height: 0.55, arc: [60, -60], by: 'feelers' }, 'The pink feelers on its snout whip out in a quivering fan. Back off out of their reach, or roll through.'),
+    moonbeast_swell: own('slam', { windup: 40, active: 6, recovery: 36, power: 0.85, poise: 1, range: [0, 2.2], reach: 1, radius: 0.85, height: 0.3, arc: [0, 0], lunge: 0.5, by: 'body' }, 'Its body swells, then falls forward on you. Roll aside while it swells.'),
+    moonbeast_pole: own('combo', { windup: 24, active: 6, recovery: 8, power: 0.25, poise: 0.3, range: [0, 2.8], reach: 1.9, radius: 0.35, height: 0.5, arc: [10, -10], lunge: 0.4, follow: 'moonbeast_pole_2', by: 'pole' }, 'Its pole thrusts, thrusts again, then heaves with all its weight. Step off the line of the pole.'),
+    moonbeast_pole_2: link('combo_2', { windup: 16, active: 6, recovery: 10, power: 0.25, poise: 0.3, reach: 1.9, radius: 0.35, height: 0.5, arc: [-10, 10], lunge: 0.3, follow: 'moonbeast_pole_3', by: 'pole' }),
+    moonbeast_pole_3: link('combo_3', { windup: 34, active: 8, recovery: 38, power: 0.4, poise: 0.8, reach: 1.7, radius: 0.6, height: 0.45, arc: [0, 0], lunge: 1.1, push: 2, by: 'pole' }, 'The last thrust of the pole has all its weight behind it and shoves you back. Step off its line.'),
+    moonbeast_javelin: own('projectile', { windup: 52, active: 1, recovery: 42, power: 0.2, poise: 0.2, range: [2.4, 10], bolts: { speed: 10, radius: 0.25 }, by: 'forepawR', from: 'pawR' }, 'A fore paw lifts a javelin over its head, then throws it flat. Step aside on the lift.'),
+    moonbeast_flute: own('roar', { windup: 44, active: 36, recovery: 30, range: [2.4, 10], sanity: 0.5, by: 'forepaws', from: 'flute' }, 'Its fore paws raise a carven ivory flute, and the piping takes the mind. Close in, and stop it.'),
+  },
+  // The man of Leng ("The Dream-Quest of Unknown Kadath": "The mouths of the men who came from it to trade were too wide, and the way their
+  // turbans were humped up in two points above their foreheads was in especially bad taste. And their shoes were the shortest and queerest
+  // ever seen"; under them "the horned and hooved almost-humans" that "danced evilly" in the frescoes; on the moon they carry spears and
+  // torches; docs/creature_models/man_of_leng.md, decided 2026-12-21, Phase 16a). The spear jabs (`leng_jab`), the torch swings
+  // (`leng_torch`), the horns under the turban butt (`leng_butt`), it rushes spear first (`leng_rush`), it dances its evil dance
+  // (`leng_dance`..`_3`); from afar it throws a javelin (`leng_javelin`) and lobs its torch (`leng_brand`), and lights another.
+  man_of_leng: {
+    leng_jab: own('bite', { windup: 18, active: 4, recovery: 22, power: 0.55, poise: 0.4, range: [0, 1.9], reach: 1.5, radius: 0.3, height: 0.6, arc: [4, -4], lunge: 0.5, by: 'spear' }, 'The spear point darts straight out, a thin white streak. Guard, or turn aside.'),
+    leng_torch: own('sweep', { windup: 22, active: 6, recovery: 24, power: 0.7, poise: 0.6, range: [0, 2.2], reach: 1.25, radius: 0.45, height: 0.65, arc: [-70, 50], lunge: 0, by: 'torch' }, 'The torch swings from its left in a trail of sparks. Guard, or step in past it.'),
+    leng_butt: own('slam', { windup: 38, active: 5, recovery: 32, power: 1, poise: 1.2, range: [0, 1.9], reach: 0.9, radius: 0.6, height: 0.85, arc: [0, 0], lunge: 0.6, by: 'head' }, 'It ducks and drives the horns under its turban into you. Roll aside when the head drops.'),
+    leng_rush: own('lunge', { windup: 28, active: 10, recovery: 36, power: 0.95, poise: 1, range: [2, 5.5], reach: 1.4, radius: 0.4, height: 0.6, arc: [6, -6], lunge: 4, by: 'spear' }, 'It rushes in clumping, spear first. Roll aside as the hooves start.'),
+    leng_dance: own('combo', { windup: 22, active: 6, recovery: 6, power: 0.45, poise: 0.5, range: [0, 3], reach: 1.25, radius: 0.45, height: 0.65, arc: [-80, 50], lunge: 1.6, follow: 'leng_dance_2', by: 'torch' }, 'Its evil dance: the torch sweeps, the spear comes back, then it leaps and stamps. Guard twice, and roll the stamp.'),
+    leng_dance_2: link('combo_2', { windup: 16, active: 6, recovery: 10, power: 0.45, poise: 0.5, reach: 1.45, radius: 0.35, height: 0.6, arc: [60, -60], lunge: 0.6, follow: 'leng_dance_3', by: 'spear' }),
+    leng_dance_3: link('combo_3', { windup: 32, active: 5, recovery: 38, power: 0.75, poise: 1.2, reach: 1.1, radius: 0.75, height: 0.25, arc: [0, 0], lunge: 1, by: 'feet' }, 'The dance ends in a leap and both hooves stamp down. Roll the stamp, then strike.'),
+    leng_javelin: own('projectile', { windup: 50, active: 1, recovery: 40, power: 0.3, poise: 0.3, range: [3, 10], bolts: { speed: 11, radius: 0.18 }, by: 'armR', from: 'handR' }, 'Its arm draws back and throws an iron javelin flat. Turn to the draw, and step aside.'),
+    leng_brand: own('spit', { windup: 48, active: 1, recovery: 40, power: 0.25, poise: 0.2, range: [3, 10], bolts: { speed: 8, radius: 0.3, lob: true }, pool: { radius: 1.1, life: 180, tick: 30, power: 0.12 }, by: 'armL', from: 'handL' }, 'It lobs its torch, which burns where it lands, and lights another. Leave the fire.'),
+  },
+  // The cat from Saturn ("The Dream-Quest of Unknown Kadath": "the very large and peculiar cats from Saturn ... leagued by treaty with the evil
+  // toad-things, and ... notoriously hostile to our earthly cats"; docs/creature_models/cat_from_saturn.md, decided 2026-12-21, Phase 16a: a
+  // cat's blows only, the sprite's black and violet). The jaws snap (`saturn_bite`), it rears and pins (`saturn_pin`), springs low
+  // (`saturn_spring`), rakes, rakes and kicks with its hind paws (`saturn_rake`..`_3`); from afar it yowls (`saturn_yowl`) and stares
+  // (`saturn_stare`).
+  cat_from_saturn: {
+    saturn_bite: own('bite', { windup: 18, active: 4, recovery: 20, power: 0.35, poise: 0.3, range: [0, 1.8], reach: 0.9, radius: 0.35, height: 0.6, arc: [24, -24], lunge: 0.7, by: 'jaws' }, 'The jaws snap at your leg. Guard.'),
+    saturn_pin: own('slam', { windup: 34, active: 5, recovery: 30, power: 0.6, poise: 0.6, range: [0, 2], reach: 1, radius: 0.6, height: 0.45, arc: [10, -10], lunge: 0.8, by: 'forepaws' }, 'It rears and brings both fore paws down to pin you. Step back as it rears.'),
+    saturn_spring: own('lunge', { windup: 28, active: 10, recovery: 34, power: 0.55, poise: 0.5, range: [1.9, 5.5], reach: 0.9, radius: 0.45, height: 0.5, arc: [10, -10], lunge: 4.4, by: 'forepaws' }, 'It springs low, fore paws first. Roll aside as the haunches tense.'),
+    saturn_rake: own('combo', { windup: 20, active: 5, recovery: 6, power: 0.2, poise: 0.3, range: [0, 2.4], reach: 1, radius: 0.4, height: 0.55, arc: [70, -40], lunge: 0.7, follow: 'saturn_rake_2', by: 'forepawR' }, 'A fore paw rakes, then the other, then it clutches and kicks with both hind paws. Guard the rakes, and roll the kick.'),
+    saturn_rake_2: link('combo_2', { windup: 14, active: 5, recovery: 8, power: 0.2, poise: 0.3, reach: 1, radius: 0.4, height: 0.55, arc: [-60, 70], lunge: 0.5, follow: 'saturn_rake_3', by: 'forepawL' }),
+    saturn_rake_3: link('combo_3', { windup: 28, active: 6, recovery: 34, power: 0.3, poise: 0.5, reach: 1.1, radius: 0.55, height: 0.35, arc: [0, 0], lunge: 1.3, by: 'hindpaws' }, 'Holding on, it kicks with both hind paws. Roll it.'),
+    saturn_yowl: own('roar', { windup: 52, active: 30, recovery: 30, range: [2.4, 10], sanity: 0.5, by: 'head', from: 'mouth' }, 'Its head lifts in a long yowl that takes the mind. Close in.'),
+    saturn_stare: own('gaze', { windup: 46, active: 20, recovery: 30, range: [2.4, 10], sanity: 0.35, by: 'head', from: 'eyes' }, 'Its violet eyes fix on you, and they take the mind. Break the sight.'),
+  },
 } as const satisfies OwnTable;

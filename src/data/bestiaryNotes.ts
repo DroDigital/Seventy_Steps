@@ -11,12 +11,12 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   dagon_priest: "The Order's priests wear the tiara from the church on New Church Green and chant from behind a screen of others. Kill the singer and the song goes on.",
   cthulhu_cultist: 'A worshipper from the ring that leaps about the swamp-fire: naked, caked grey with the morass\'s mud and blackened by the fire\'s soot, bare-fisted, with a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far.',
   ghoul: __DEMO__ ? "Their own kind: rubbery, doglike, crouching, fond of graveyards and good paintings. They are not mindless. They simply do not share your opinion of the dead." : "Pickman's friends: rubbery, doglike, crouching, fond of graveyards and good paintings. They are not mindless. They simply do not share your opinion of the dead.",
-  ghast: 'A ghast hunts by the dark and dies by the sun, which is why the Dreamlands keep their lamps lit. It leaps on its hooves, and it barks when it laughs.',
+  ghast: 'A ghast leaps on its hind legs like a kangaroo and dies in the light. It coughs as it comes. They eat one another.', // (2026-12-21, Phase 16 decision 4: the tale's note)
   zoog: 'Small, brown and everywhere in the Enchanted Wood. Gentle if their mushrooms are left alone; quick, and many, if they are not.',
   night_gaunt: 'Faceless, horned, silent, with a barbed tail. They carry sleepers off through the dark, tickle them, and set them down in strange places. They do not speak. They never have.',
-  moon_beast: 'Pale, slug-bodied, its blunt feelers never still: it sails its galley out of the Moon and trades slaves for rubies at Dylath-Leen. Stronger than it looks.',
-  man_of_leng: 'The Men of Leng wear a turban and keep their mouths covered, and sell what they cannot name to the things in the monastery. They pass for human, which is the worst of it.',
-  cat_from_saturn: 'Larger than any cat of Earth and unfriendly to a stranger who has never been kind to one. They hunt in rings, and the ring closes from behind.',
+  moon_beast: 'A greyish-white toad without eyes, a mass of pink feelers on its snout. It swells and shrinks at will, and it never makes a sound. Its slaves come from Leng.', // (2026-12-21, Phase 16 decision 4: the tale's note)
+  man_of_leng: 'The Men of Leng trade in rubies and slaves, their turbans humped over two horns and their short shoes over hooves. Their mouths are too wide.', // (2026-12-21, Phase 16 decision 4: the tale's note)
+  cat_from_saturn: 'Larger than any cat of earth, out of Saturn, and leagued with the moon-beasts. It hunts with others of its kind, and the ring closes from behind.', // (2026-12-21, Phase 16 decision 4: the tale's note)
   wamp: 'No one who describes a wamp agrees on its shape. All agree that it hunts the lanes beyond the Enchanted Wood and that it is quick.',
   gnorri: 'The Gnorri build labyrinths under the sea and dislike the sun, and ask nothing of anyone. The ones that wander ashore want something.',
   serpent_man: 'The serpent people ruled the Earth before there were men. The ones that remain wear human faces badly, and rule from behind the eyes of the weak.',

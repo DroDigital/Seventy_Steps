@@ -175,6 +175,16 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **Phase 12 was on paper** (2026-12-14): Vermont reviewed (docs/CREATURE_REVIEWS.md, "Phase 12 on paper: Vermont", §29 and "For the
   author to decide (Phase 12)") and one sheet written (`whisperer`); every other creature met in Vermont is already a model, and it has
   no allies. The rule of two bodies a boss is in §13. Nothing is built until the author decides.
+- **Phase 16a is built** (2026-12-21): the Dreamlands, part 1, at the standard budget (5,000 / 2,500 / 1,150 triangles, 256 px
+  page), each with its own moveset (decision 5): `ghast` (Tripo HD `a4`, unrigged, a hopper on the tale's kangaroo legs, our own
+  22-bone skeleton, 18 clips, `ghast_*`), `zoog` (Tripo HD `a1`, unrigged, its tail cut in code, our own 23-bone skeleton, 19 clips,
+  `zoog_*`), `night_gaunt` (Tripo HD `a2`, unrigged, our own 40-bone skeleton with horn, wing and tail bones, 18 clips, `gaunt_*`;
+  it hangs 1.6 m under its 2.5 m hover), `moon_beast` (Tripo HD `a2`, unrigged, its eye mounds pared in code, the Tripo feelers on
+  seven bones, our own 32-bone skeleton, five morphs, 18 clips, `moonbeast_*`), `man_of_leng` (Tripo HD `a4` rigged biped, 47
+  bones, 19 clips, the robe's cloth, the spear and torch Tripo parts, `leng_*`) and `cat_from_saturn` (Tripo HD `a3`, unrigged, the
+  head turned back to the front in code, our own 32-bone skeleton, 18 clips, `saturn_*`), each `check.py` clean; the gate's brief
+  touch may now lie 7.5 cm deep (docs/DECISIONS.md). The dev server was down for the proofs: they are `check.py` drawings, and the
+  in-game shots by moon, and the tone of the ghast and the zoog (`MODEL_TONE_SHARE` 0.2 each, unmeasured), wait. 16b waits.
 - **[Phase 16 is on paper](CREATURE_REVIEWS.md#phase-16-decisions)** (2026-12-21). The Dreamlands follow K’n-yan in the
   order of play (`regions.ts`, the balance ring). Sixteen sheets cover twelve standard enemies and four horrors, the High
   Priest with two bodies. The attack tables (§§62–65) include every link and the summon. Eleven decisions are with the

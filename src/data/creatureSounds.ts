@@ -6,7 +6,7 @@
  * investigator, its cry when struck and its cry as it dies, all at its own pitch (lower for the bigger
  * and the older); and its blows may sound their own way (`attacks`) over the attack library's
  * (ATTACK_SOUNDS), a blow from afar announced as it begins (`tells`). Where a call is left out, the voice's synthesised recipe stays (the pipers' pipes,
- * the viol, the polyps' whistle). Creatures that are silent stay so. No two enemies share all four cries.
+ * the viol, the polyps' whistle). Creatures that are silent stay so: they give no cry, and only their blows may sound (the night-gaunt's). No two enemies share all four cries.
  */
 
 import type { SampleSetId } from './samples';
@@ -72,7 +72,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
     { order_call: 'chains', order_chant: 'chant', order_rite: 'whisper' }),
   gnorri: s('frog', 'croak', 'gargle', 'dieSlime', 0.65, 0.8),
   being_of_ib: s('croak', 'gargle', 'frog', 'dieSlime', 0.6, 0.7),
-  moon_beast: s('frog', 'troll', 'squeal', 'dieSlime', 0.5, 0.62, { tentacle_burst: 'slime' }),
+  // (2026-12-21, Phase 16a, its own blows: the fore paw's wet slap, the feelers' slime, the boom of the swell, the pole's stab, thud and
+  // crunch, the javelin's swipe and the flute's wail; the javelin is heard lifted with a creak, the piping begins in a whisper)
+  moon_beast: s('frog', 'troll', 'squeal', 'dieSlime', 0.5, 0.62,
+    { moonbeast_cuff: 'splat', moonbeast_feelers: 'slime', moonbeast_swell: 'boom', moonbeast_pole: 'stab', moonbeast_pole_2: 'thud', moonbeast_pole_3: 'crunch', moonbeast_javelin: 'swipe', moonbeast_flute: 'wail' },
+    { moonbeast_javelin: 'creak', moonbeast_flute: 'whisper' }),
   // The cults and the men
   // (2026-12-02, its own blows; since 2026-12-04 its fists', the knife gone: the fist's smack and the two fists' crunch, the rite's swipe, whip
   // and the fist's chop, the thud of the shoulder, the chant itself and, since 2026-12-03, the frenzy's shriek in place of a stone's throw;
@@ -80,7 +84,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   cthulhu_cultist: s('growlMan', 'chant', 'hurtMan', 'dieMan', 1.05, 1.15,
     { cultist_cut: 'smack', cultist_offering: 'crunch', cultist_rite: 'swipe', cultist_rite_2: 'whip', cultist_rite_3: 'chop', cultist_jostle: 'thud', cultist_chant: 'chant', cultist_howl: 'shriek' },
     { cultist_chant: 'whisper', cultist_howl: 'bellow' }),
-  man_of_leng: s('whisper', 'laugh', 'hurtMan', 'dieMan', 1.15, 1.3),
+  // (2026-12-21, Phase 16a, its own blows: the spear's stab, the torch's gust, the horns' crunch, the clumping rush, the dance's swipe, slash
+  // and stamp, the javelin's whip and the brand's thud where it lands; the javelin is drawn with a grunt, the new torch lit with a match)
+  man_of_leng: s('whisper', 'laugh', 'hurtMan', 'dieMan', 1.15, 1.3,
+    { leng_jab: 'stab', leng_torch: 'gust', leng_butt: 'crunch', leng_rush: 'stepStone', leng_dance: 'swipe', leng_dance_2: 'slash', leng_dance_3: 'boom', leng_javelin: 'whip', leng_brand: 'thud' },
+    { leng_javelin: 'grunt', leng_brand: 'match' }),
   // (2026-12-02, its own blows: the nails' rip, the seized flesh, the fists' thud and the head's smack, the grunt of the heave and the
   // scream itself; the stone is heard grinding out of the wall, and the scream begins with a groan of the dead lungs)
   reanimated_corpse: s('zombie', 'growlMan', 'zombie', 'dieMan', 0.9, 1,
@@ -102,8 +110,21 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   ghoul: s('chatter', 'goblin', 'squeal', 'dieMid', 0.8, 0.95,
     { ghoul_snap: 'snap', ghoul_rake: 'rip', ghoul_worry: 'whip', ghoul_worry_2: 'smack', ghoul_worry_3: 'crunch', ghoul_bound: 'snarl', ghoul_bone: 'grunt', ghoul_glibber: 'cackle' },
     { ghoul_bone: 'rattle', ghoul_glibber: 'squeak' }),
-  ghast: s('goblin', 'beast', 'yelp', 'dieBreath', 0.75, 0.9),
-  zoog: s('chatter', 'squeak', 'squeal', 'dieMid', 1.35, 1.55),
+  // (2026-12-21, Phase 16a, its own blows: the muzzle's snap, the forehooves' boom, the leap's thud, the mauling's rip, slash and the crunch of
+  // the stamp, the cough's grunt and the kicked shard's swipe; the cough begins in a growl, the hoof is heard scraping before the kick)
+  ghast: s('goblin', 'beast', 'yelp', 'dieBreath', 0.75, 0.9,
+    { ghast_nip: 'snap', ghast_hooves: 'boom', ghast_leap: 'thud', ghast_maul: 'rip', ghast_maul_2: 'slash', ghast_maul_3: 'crunch', ghast_cough: 'grunt', ghast_fling: 'swipe' },
+    { ghast_cough: 'growl', ghast_fling: 'stepDirt' }),
+  // (2026-12-21, Phase 16a, its own blows: the nibble's snap, the pounce's smack, the scratches' swipe and click and the bite's crunch, the dart
+  // through the grass, the spring's thud, its fluttering speech and the eyes' whisper; the speech begins in a flutter of wings, the eyes in a squeak)
+  zoog: s('chatter', 'squeak', 'squeal', 'dieMid', 1.35, 1.55,
+    { zoog_nibble: 'snap', zoog_pounce: 'smack', zoog_worry: 'swipe', zoog_worry_2: 'click', zoog_worry_3: 'crunch', zoog_dart: 'stepDirt', zoog_spring: 'thud', zoog_flutter: 'chatter', zoog_eyes: 'whisper' },
+    { zoog_flutter: 'wings', zoog_eyes: 'squeak' }),
+  // (2026-12-21, Phase 16a: it is silent, so it has no cries; only its blows sound, by what they move: the paw's swipe, the tail's whip, the
+  // clutch's rip and the knead's flesh, the swoop's gust, the stone's thud and the air the blank turns on; every tell is the rush of a wing beat)
+  night_gaunt: { pitch: [0.9, 1.05],
+    attacks: { gaunt_tickle: 'swipe', gaunt_lash: 'whip', gaunt_clutch: 'rip', gaunt_knead: 'flesh', gaunt_swoop: 'gust', gaunt_drop: 'thud', gaunt_blank: 'wings' },
+    tells: { gaunt_drop: 'wings', gaunt_blank: 'gust' } },
   // (2026-12-08, Phase 11, its own blows; "They were so hideously silent; there was hardly a squeal", "a hellish panting and stifled
   // grunting": no call, a stifled grunt as it sees you, its hurt the squeal; the fangs' snap, the claw's swipe, the talons' rip and slash,
   // the teeth's crunch, the thud of the spring, the clod's chop of earth and a breath before the stare; the clod is heard dug, the stare
@@ -151,7 +172,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   child_of_yig: s('rattle', 'hiss', 'squeal', 'dieSlime', 1.1, 1.3, { brood_prick: 'snap' }), // (2026-12-18, Phase 15b: its one bite, after the rattle stops)
   albino_penguin: s('penguin', 'raven', 'squeal', 'dieMid', 0.9, 1.1),
   // The dream's beasts
-  cat_from_saturn: s('yowl', 'snarl', 'yelp', 'dieMid', 1.1, 1.25),
+  // (2026-12-21, Phase 16a, its own blows: the jaws' snap, the pin's smack, the spring's gust, the rakes' swipe and rip and the kick's thud, the
+  // yowl and the stare's hiss; the yowl begins in a snarl, the stare in a growl)
+  cat_from_saturn: s('yowl', 'snarl', 'yelp', 'dieMid', 1.1, 1.25,
+    { saturn_bite: 'snap', saturn_pin: 'smack', saturn_spring: 'gust', saturn_rake: 'swipe', saturn_rake_2: 'rip', saturn_rake_3: 'thud', saturn_yowl: 'yowl', saturn_stare: 'hiss' },
+    { saturn_yowl: 'snarl', saturn_stare: 'growl' }),
   wamp: s('yelp', 'snarl', 'squeal', 'dieBreath', 0.85, 1),
   // (2026-12-07, Phase 10, its own blows: the beak's snap, the beat of the wings as it flops down, the swipe of the webbed feet and the
   // whip of the wing come round, the thud of the swoop, the splat of the retch and the shriek itself; the retch is heard rising in the

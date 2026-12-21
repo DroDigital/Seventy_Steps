@@ -47,6 +47,16 @@ export const brand = (): THREE.BufferGeometry =>
     ball(0.26, BODY, [-0.15, 0.4, -0.3], [0.7, 1, 2], BREATHE),
   ]);
 
+/** A javelin (2026-12-21, Phase 16a: the Men of Leng's, and the moon-beasts' from their slaves): a long dark shaft, a leaf of iron at its head, bright along the edge, a binding behind it. */
+export const javelin = (): THREE.BufferGeometry =>
+  solid([
+    rod(0.05, 0.06, 2.6, DARK, [0, 0, -0.25]),
+    gem(0.2, BODY, [0, 0, 1.22], [0.55, 0.18, 1.6]),
+    gem(0.09, HOT, [0, 0, 1.38], [0.5, 0.3, 1.6]),
+    ring(0.075, 0.03, PALE, [0, 0, 0.95]),
+    ring(0.07, 0.025, PALE, [0, 0, -1.3]),
+  ]);
+
 /** Lilith's Black Moon: a crescent blade, its horns tipped with light. */
 export const crescent = (): THREE.BufferGeometry => {
   const [e, c] = [0.6, 0.35];
