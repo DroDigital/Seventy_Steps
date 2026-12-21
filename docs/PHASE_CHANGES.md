@@ -70,7 +70,7 @@ A row is done when its `phase` clip meets all five. Blood is `data/gore.ts`'s; "
 | The Martin's Beach horror | 120 | ichor | |
 | Medusa | 120 | dark | |
 | Mother Hydra | 150 | ichor | 2026-12-20 (rework): she hunches and clutches herself, shuddering harder and harder, her back straining (a wet stretching of hide); four eel-headed necks tear out of her back and flanks one after another, each on its own beat with a tearing and ichor at its root, each throwing her from it and lashing up once it is whole; then she rises taller with the arms flung wide and the crest and the gills stood out, and the necks hiss together under her own cry. Nothing is swapped: the necks lie drawn into her body until each breaks out, and stay out through every clip of her second phase |
-| The Shoggoth (`shoggoth_boss`) | 90 | black | |
+| The Shoggoth (`shoggoth_boss`) | 90 | black | 2026-12-21 (the rework programme): the mass gathers into itself and sags, shuddering from the core up to the crests; on the break it pipes "Tekeli-li!" and rears, its pods flung out; fourteen new eyes erupt across its crest in two waves; three new mouths tear open one after another, each spurting black ichor; and it settles, keeping its new eyes and open mouths through the second phase. Blood only at the tears |
 | The Shunned House entity | 96 | pale | |
 | Simon Orne | 120 | red | |
 | The Terrible Old Man | 120 | red | 2026-12-21 (the rework programme): he bears down on the cane as a shudder climbs his back, the stoop cracks and lets go bone by bone (spine, hips, chest, neck, head), the hands stop shaking, the left closes into a fist at his side, the cane's grip turns and is set down hard, and he stands upright at his full height through the second phase, chuckling |

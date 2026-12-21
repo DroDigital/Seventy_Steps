@@ -142,7 +142,7 @@ SEVER = {}
 CHAINS = []
 
 MORPHS, _EVAL_MORPH_PT = sk_kit.make_morphs(
-    HEIGHT, bd.maw_center(), bd.MAW_R, bd.POD_SPECS, bd.EYE_SPECS, extra_train=True, grounded=True, mouths=bd.mouth_specs()
+    HEIGHT, bd.maw_center(), bd.MAW_R, bd.POD_SPECS, bd.EYE_SPECS, extra_train=True, grounded=True, mouths=bd.mouth_specs(), tears=bd.tear_specs()
 )
 _TRACK_CACHE = {}
 

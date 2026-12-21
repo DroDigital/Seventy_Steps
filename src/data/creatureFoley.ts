@@ -85,4 +85,11 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     snap: far('lilithWingSnap'),
     titter: far('lilithTitter'),
   },
+  shoggoth: { // (the boss rework programme, the Elder's `phase`: the mass drawn in and heaving, the piping cry on the break, eyes blistering up in waves, mouths torn open, and the new bulk slumping)
+    gather: near('shoggothGather'),
+    tekeli: far('shoggothTekeli'),
+    erupt: far('shoggothErupt'),
+    tear: far('shoggothTear'),
+    settle: near('shoggothSettle'),
+  },
 };

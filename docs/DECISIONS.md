@@ -4066,3 +4066,24 @@ are unchanged, so every model measured before stays as it was (what was clear un
 `tests/modelSelfHit.test.ts` now also holds the graze to no deeper than a brief touch. I put Lilith's arms back where I had designed
 them. The drape test (`tests/modelDrapeBuilt.test.ts`, cloth on its body) is a different measure and is unchanged.
 
+
+## The Elder Shoggoth's eruption (2026-12-21, the boss rework programme; docs/creature_models/shoggoth.md, Phase)
+
+- **New eyes, not old ones flared.** The brief asks for eyes erupting "in waves across the crest" and kept through phase 2. Of the 24
+  eyes, six on the crest (2-5, 21, 22) now lie sunk through the first phase, and eight more were added on the crest and its back
+  (`eye24..eye31`, 125 bones of 256): fourteen erupt in the change, the front row left to right (frames 48-76), the back row right to
+  left (66-96), each pushed out past its size and settling. A sunk eye is the same 0.045 scale the death snuffs them to.
+- **Three mouths that tear.** The five old mouths only gape. The change tears open three new ones, each its own morph (`tear0..tear2`,
+  so each opens on its own beat, 62, 74 and 86), on the brow and the flanks, over a painted ring of teeth and a dark throat that are
+  painted faint (dark x0.45, the teeth half blended) so a closed one reads as a scar, not a mouth. The standard Shoggoth makes none
+  (`make_morphs(tears=())`), so its model is unchanged.
+- **Black ichor only at the tears**, out of the mass bone nearest each (`gore_<bone>`, its first and sixth frame after the tear):
+  the eruption of eyes and the rearing wound nothing (PHASE_CHANGES.md: blood only where the change wounds).
+- **Its second phase as stage clips.** Its two phases' blows are the boss script's (`entities/greater.ts`). The locomotion, the
+  hurts, the stagger, the pseudopods and the eyes play in both, so they are built twice (`@1`: the new eyes out, the torn mouths 0.6
+  open and breathing once round each loop, the pustules at a fifth). The phase, the engulfing, the crush and the maw are its first
+  phase's alone and are built once, in it; the train, the cry, the ripple and the death are its second's alone and are built once, in
+  it, under their own names (`FIRST_ONLY`, `SECOND_ONLY`). The second list was first named `LATE`, which the pods' lag frames further
+  down the file also use; caught when the build made 35 clips, not 31.
+- **Remade from Tripo's files**: the build cache was gone, so the body (the 2026-12-17 export) was fetched again and the tentacle
+  exported again from its model (both listed on the sheet). Each came in as before, with the same counts.

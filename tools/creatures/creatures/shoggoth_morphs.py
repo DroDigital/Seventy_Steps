@@ -19,13 +19,14 @@ def smooth01(x):
 
 
 def make_morphs(height: float, maw_center: np.ndarray, maw_r: float, pods, eye_specs,
-                extra_bones=(), extra_train: bool = False, grounded: bool = False, mouths=()):
+                extra_bones=(), extra_train: bool = False, grounded: bool = False, mouths=(), tears=()):
     """Return `(MORPHS, eval_mass_point)` starting with `'quiver'` (`SKIN_QUIVER` auto-enabled); excludes
     pods, eyes, and `mawThroat` so those rig parts stay cleanly articulated while riding mass displacement. `grounded`: no morph
     lifts the mass off the floor (the quivers heave nothing at it), and four more move its foot along the floor: `ooze` and
     `ooze2` (three lobes of its rim pushed out and drawn in, a wave round it when the two are weighted as a sine and a cosine), and
     `sag_x` and `sag_z` (its lower mass slumped that way, over its foot); with `mouths` (each a dict of `surface`, `normal`, `rad`), a
-    `mouths` morph that opens them, each a puckered hole into the mass with its lips pushed out."""
+    `mouths` morph that opens them, each a puckered hole into the mass with its lips pushed out; with `tears` (the same), a morph
+    for each (`tear0`, `tear1`, ...), opening that one mouth alone (the Elder Shoggoth's change of phase, 2026-12-21)."""
     excluded = {b for sp in pods for b in sp['bones']} | {sp['name'] for sp in eye_specs} | {'mawThroat'} | set(extra_bones)
     eye_centers = np.array([sp['surface'] for sp in eye_specs], float) if eye_specs else np.zeros((0, 3), float)
     eye_sigma2 = (0.135 * height) ** 2
@@ -73,18 +74,25 @@ def make_morphs(height: float, maw_center: np.ndarray, maw_r: float, pods, eye_s
     mouth_n = np.array([m['normal'] for m in mouths], float).reshape(-1, 3)
     mouth_r = np.array([m['rad'] for m in mouths], float)
 
+    def _mouth(p, c, nm, r):
+        v = p - c
+        depth = v @ nm
+        flat = np.linalg.norm(v - depth[:, None] * nm, axis=1)
+        near = np.clip(1.0 + depth / (0.7 * r), 0.0, 1.0) * np.clip(1.0 - depth / (0.7 * r), 0.0, 1.0)
+        hole = np.clip(1.0 - flat / (0.8 * r), 0.0, 1.0) ** 1.3 * near
+        lip = np.exp(-(((flat - 0.95 * r) / (0.3 * r)) ** 2)) * near
+        spread = (v - depth[:, None] * nm) / np.maximum(flat[:, None], 1e-6)
+        return -nm[None, :] * (0.9 * r * hole)[:, None] + nm[None, :] * (0.16 * r * lip)[:, None] + spread * (0.22 * r * lip)[:, None]
+
     def _disp_mouths(p, n):
         out = np.zeros_like(p)
         for c, nm, r in zip(mouth_c, mouth_n, mouth_r):
-            v = p - c
-            depth = v @ nm
-            flat = np.linalg.norm(v - depth[:, None] * nm, axis=1)
-            near = np.clip(1.0 + depth / (0.7 * r), 0.0, 1.0) * np.clip(1.0 - depth / (0.7 * r), 0.0, 1.0)
-            hole = np.clip(1.0 - flat / (0.8 * r), 0.0, 1.0) ** 1.3 * near
-            lip = np.exp(-(((flat - 0.95 * r) / (0.3 * r)) ** 2)) * near
-            spread = (v - depth[:, None] * nm) / np.maximum(flat[:, None], 1e-6)
-            out += -nm[None, :] * (0.9 * r * hole)[:, None] + nm[None, :] * (0.16 * r * lip)[:, None] + spread * (0.22 * r * lip)[:, None]
+            out += _mouth(p, c, nm, r)
         return out
+
+    def _tear(t):
+        c, nm, r = np.asarray(t['surface'], float), np.asarray(t['normal'], float), float(t['rad'])
+        return lambda p, n: _mouth(p, c, nm, r)
 
     def _disp_pustules(p, n):
         # Smooth radial Gaussian domes right under each snapped eye-pustule (no coarse faceted sine spikes)
@@ -160,6 +168,8 @@ def make_morphs(height: float, maw_center: np.ndarray, maw_r: float, pods, eye_s
                 ('sag_x', _sag(0)), ('sag_z', _sag(2))]
         if len(mouth_c):
             more.append(('mouths', _disp_mouths))
+        for i, t in enumerate(tears):
+            more.append((f'tear{i}', _tear(t)))
         for name, fn in more:
             morphs[name] = _wrap(fn)
             disp_fns.append((name, fn))

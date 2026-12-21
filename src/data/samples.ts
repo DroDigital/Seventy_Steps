@@ -106,6 +106,11 @@ export const SAMPLE_SETS = {
   lilithUnfurl: set(takes('lilith_unfurl', 1), 0.75, [0.95, 1.04]),
   lilithWingSnap: set(takes('lilith_wing_snap', 1), 0.8, [0.94, 1.05]),
   lilithTitter: set(takes('lilith_titter', 1), 0.8, [0.97, 1.03]),
+  shoggothGather: set(takes('shoggoth_gather', 1), 0.75, [0.94, 1.04]),
+  shoggothTekeli: set(takes('shoggoth_tekeli', 1), 0.85, [0.97, 1.03]),
+  shoggothErupt: set(takes('shoggoth_erupt', 1), 0.65, [0.92, 1.08]),
+  shoggothTear: set(takes('shoggoth_tear', 1), 0.7, [0.9, 1.1]),
+  shoggothSettle: set(takes('shoggoth_settle', 1), 0.75, [0.95, 1.04]),
   // creatures, a family to a set (round 20: data/creatureSounds.ts says whose is whose): calls, cries when struck, and dying
   troll: set(takes('troll', 3), 0.4, [0.85, 1.1]),
   beast: set(takes('beast', 4), 0.55, [0.85, 1.1]),

@@ -419,3 +419,7 @@ New work adds its line here, not to CLAUDE.md.
 
 - 2026-12-21, the effects rework planned (`docs/FX_FIDELITY.md`: the phase after the enemy models and their weight pass, before the
   rebalance; blows, warnings and changes of phase drawn from the bodies; its research, rules, pilot and measures). Nothing built.
+- 2026-12-21, the Elder Shoggoth's change of phase (the boss rework programme; `docs/creature_models/shoggoth.md`, Phase):
+  `tools/creatures/creatures/shoggoth_boss_fall.py` (`phase`: the gathering and sag, the shudder, the rearing, the new eyes erupting
+  in two waves, the three mouths torn open with their ichor); `shoggoth_boss_body.py` `NEW_EYES` and `TEARS`/`tear_specs`;
+  `shoggoth_morphs.py` the `tear<i>` morphs; `shoggoth_boss_clips.py` `FIRST_ONLY`/`SECOND_ONLY` and its `@1` clips.
