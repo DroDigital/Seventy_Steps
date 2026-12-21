@@ -1,7 +1,8 @@
 /**
  * 2026-12-20, surface relief (docs/SURFACE_MAPS.md): the texel-scale form a world texture shows to the lantern and the lamps, made beside its
  * colour from the generator's own structure (render/reliefForm.ts, render/reliefMaps.ts) and drawn by the world shader (render/shaders/relief.ts).
- * Off unless switched on (`?relief`, or `on` here). Every kind listed takes it; hide, water and cloth do not, and are drawn as they always were.
+ * Settings › Display › Surface relief turns it on in the game (`SETTINGS.relief`, on); `?relief` or `?relief=0` holds it for a session. Every kind listed
+ * takes it; hide, water and cloth do not, and are drawn as they always were.
  */
 import type { JointRead } from '../render/reliefForm';
 import type { TextureKind } from '../render/textures';
@@ -19,7 +20,7 @@ export interface ReliefTune {
 }
 
 export const SURFACE_RELIEF = {
-  on: false, // the one switch (render/reliefAtlas.ts `setRelief`); `?relief` turns it on
+  on: false, // the switch before the game reads its settings, and in the tests and tools (render/reliefAtlas.ts `setRelief`); main.ts then follows Settings › Display
   budget: 2, // milliseconds of each frame the sets are made in, a row at a time (render/reliefAtlas.ts `reliefTick`), as the chunks are (spec §3D)
   near: [6, 14] as const, // metres from the eye: the relief eases out between these, as the parallax does (shaders/parallax.ts)
   lod: [0.5, 2] as const, // and as a texel falls below a pixel: gone by a quarter of one (mip level 2), so nothing crawls under the dither

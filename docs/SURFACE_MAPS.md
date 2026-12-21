@@ -245,8 +245,80 @@ Held A/B in one session: `window.fxlab.hold(true)`, then off, off, on, off with 
 - **The doubled slab lines in the crypt's floor are on `main`.** The room plan's floor inlays (`render/floorInlay.ts`, slabs drawn a shade darker or paler with polygon offset) are laid on a grid of their own, while the `slab` texture paints its joints on the texture's grid. The two grids do not meet. Hiding the inlays removes the rectangles; parallax and the affine warp are not the cause. Before `slab` gets relief in Phase 4, snap the inlays to the joint grid, or the relief will deepen both sets of lines.
 - **A three.js quirk:** once any `addLayerUpdate` is queued, three uploads only those layers, even on an array's first upload. `reliefAtlas` queues layers only after the first send.
 
-## Phase 4 (not started)
-- Every remaining kind's height from its own structure.
-- Making sets off the frame (sliced or in a worker).
-- The `slab`/inlay grids.
-- The exclusions of D5.
+## Phase 4
+Done in Phase 4 (below): every kind's form, sets made off the frame, the inlays laid on the flags. The exclusions of D5 were lifted for every kind but `hide`, `water` and `cloth`.
+
+---
+
+# Phase 4: every kind (2026-12-20)
+**Order:** the inlays first (the doubled lines), then the making off the frame, then the forms, kind by kind against a contact sheet. **The switch:** Settings › Display › Surface relief, on by default; `?relief=0` or `?relief` overrides it for a session (docs/DECISIONS.md).
+
+## The doubled lines, mended first
+A stone inlay's edge (`render/floorInlay.ts`) is now laid on the `slab` pattern's own joints before it is built (`inlayLay`): an edge within 0.4 m of a joint moves onto it, the nearest edge only and only while the room's edges keep their order; a fillet narrower than 0.3 m is centred on its joint. The joints are read from the pattern (`textures.ts` `psxJoints`) at the material's seed, scale and origin (`siteMaterials.ts`), so the lay follows the texture. `tests/inlays.test.ts` holds that no stone edge in any dungeon is left within reach of a free joint.
+
+## Made off the frame
+Each set's making is a generator that yields after every row (`reliefMaps.ts` `reliefSteps`, `reliefForm.ts` `formSteps`); the atlas makes what waits within `SURFACE_RELIEF.budget` (2 ms) of each frame (`reliefAtlas.ts` `reliefTick`, from main.ts). A layer asked for is filled level at once and reads as no relief until its set is done, so nothing pops darker or lighter while it is made. No step takes more than about 2 ms; `tests/reliefSlices.test.ts` holds that the sliced set equals the whole one and that a tick keeps near its budget. A main-thread slice, not a worker: the demo's prune rules cut the texture modules out of its bundle, and a worker chunk would be built apart from them.
+
+## The forms
+Each procedural kind's height comes from the fields its colour is drawn from, never its paint (`…Form` beside each colour: `textureMasonry`, `textureInterior`, `textureLibrary`, `textureGround`, `textures`). `stone` reads its PS1 pattern by brightness, smoothed and with its painted light taken out; `slab` and `wood` read theirs by the joints that run their length (`ReliefTune.joints`), so a flag's mottle and a plank's knots are not read as hollows. `hide`, `water` and `cloth` take none. The numbers are `SURFACE_RELIEF.kinds`.
+
+| Kind | Height from | Strength | Depth (tx) | Cavity / floor |
+|---|---|---|---|---|
+| cobble | Voronoi dome, gaps | 1 | 2.2 | 0.5 / 0.6 |
+| stone | PS1 brightness, unpainted | 0.8 | 1.8 | 0.35 / 0.6 |
+| slab | PS1 joints, 15% of brightness | 0.8 | 1.6 | 0.35 / 0.6 |
+| brick | faces proud of mortar, wash-outs, spalls | 0.9 | 2 | 0.4 / 0.6 |
+| rock | strata, grain, cracks, pits | 0.9 | 2.4 | 0.45 / 0.6 |
+| tile | each tile off true, grout, chips, a tile gone | 0.7 | 1.2 | 0.35 / 0.65 |
+| plaster | coat, hairlines, lath where it fell | 0.6 | 1.4 | 0.35 / 0.65 |
+| wood | PS1 joints, 20% of brightness | 0.6 | 1 | 0.3 / 0.7 |
+| clapboard | boards as wedges, butt joints | 0.8 | 2.5 | 0.35 / 0.65 |
+| shingle | slates as wedges | 0.8 | 2.2 | 0.4 / 0.6 |
+| panel | frame, margin, bevel, raised field | 0.8 | 2.4 | 0.35 / 0.65 |
+| parquet | blocks and joints | 0.5 | 0.8 | 0.25 / 0.75 |
+| libraryCrest | brass raised, bronze cut in | 0.6 | 1 | 0.3 / 0.7 |
+| libraryRunner | the weave | 0.35 | 0.6 | 0.2 / 0.8 |
+| dirt | ruts, clods, stones | 0.6 | 1.4 | 0.3 / 0.7 |
+| grass | blades, clumps, bare hollows | 0.5 | 1.6 | 0.3 / 0.7 |
+| mud | ruts; standing water one level sheet | 0.5 | 1.4 | 0.3 / 0.7 |
+| rot | the litter of decay | 0.5 | 1.2 | 0.3 / 0.7 |
+| sand | ripples | 0.5 | 1 | 0.15 / 0.85 |
+| snow | drifts | 0.4 | 1.2 | 0.15 / 0.85 |
+| gravel | a dome as high as each stone is big | 0.8 | 2 | 0.45 / 0.6 |
+| leaves | each over the last, curled rims, veins | 0.6 | 1.2 | 0.35 / 0.65 |
+| flesh | veins raised | 0.5 | 1.6 | 0.3 / 0.7 |
+
+## Thresholds
+| # | Threshold | Result | Pass |
+|---|---|---|---|
+| 1 | Off: 0 bytes differ from `main` | WebGL fixture: off, a material with a layer draws as one without (0 bytes), and one without draws the same on or off. In every held still below, off → on → off comes back to 0 bytes (the crypt's torch flicker aside: 0.07–0.08% between any two off frames). | yes |
+| 2 | Base colour RGB identical | `tests/textureParity.test.ts`: every kind × 8 seeds, after the forms were added beside every colour and gravel's and leaves' cell index | yes |
+| 3 | Mean luminance within ±2% | largest −0.47% (Arkham brick wall) | yes |
+| 4 | Colour L1 ≤ 4% | largest 3.09% (the same wall, which fills the frame under a lamp) | yes |
+| 5 | Ambient: no pixel below 0.6 × its indirect share | every kind's floor is 0.6 or more (`SURFACE_RELIEF.kinds`); `tests/surfaceRelief.test.ts` holds each set's cavity at or over its floor and at a mean of 1; the WebGL fixture's sky-only ratio on cobble 0.6 or more | yes |
+| 6 | Per light mean Δ ≤ 1/255 | each set's slopes sum to nothing (`tests/surfaceRelief.test.ts`); the fixture's lantern and lamp means within 1/255. The shader is unchanged since Phase 3. | yes |
+| 7 | Moon: differs only by cavity | the fixture: the moon alone and the sky alone change 0 bytes with slopes only | yes |
+
+**Stills** (held A/B in one session, 1280×720, deep night; `offA` vs `on`):
+
+| View | Arguments | Pixels changed | Luminance | L1 | Max Δ |
+|---|---|---|---|---|---|
+| Arkham, brick wall under a lamp | `arkham:372:266:1.6:376:273.5:1.8` | 12.87% | −0.47% | 3.09% | 30 |
+| Arkham, the same house's roof | `arkham:369:259:2.2:375:274:5.5` | 0.18% | +0.01% | 0.02% | 19 |
+| Dunwich field, moon | `dunwich:200:200:1.7:208:210:0` | 0.47% | 0.00% | 0.07% | 16 |
+| College Street kerb | `hub:291:181:1.4:286:175:0` | 3.30% | +0.12% | 0.53% | 26 |
+| Library, reading room | `library/reading` `in` | 1.36% | +0.08% | 0.20% | 61 |
+| Witch House, parlour | `witch_house/parlour` `in` | 2.11% | +0.01% | 0.26% | 30 |
+| Rue d'Auseil, lodging | `rue_dauseil/lodging` `in` | 0.61% | +0.33% | 0.16% | 18 |
+| Curwen's crypt | `curwen_catacombs/crypt` `in` | 3.24% | +0.07% | 0.44% | 105 |
+
+**What it looks like:** still subtle, and only near a light. Brick shows its mortar sunk and its faces catching the lamp; cobbles read rounder; the crypt's flags show one joint line each where the inlays used to double them. The roof and the moonlit field barely change: the roof is about 16 m off, past the 14 m fade, and the moon takes no slopes (D2). No relief crawls at a distance: the stills hold none past the fade, and the footprint fade takes it out before a texel falls under a quarter of a pixel.
+
+## Cost
+- **Making a set** (Node, ms, colour / set): cobble 24/39, stone 11/12, slab 9/12, brick 32/21, rock 33/35, tile 72/47, plaster 33/38, wood 9/12, clapboard 16/11, shingle 11/11, panel 17/11, parquet 14/13, crest 12/13, runner 10/11, dirt 24/32, grass 23/28, mud 23/31, rot 17/25, sand 23/31, snow 19/26, gravel 16/19, leaves 11/15, flesh 25/27. Gravel's set was 88 ms before the cell index.
+- **Made off the frame:** 2 ms a frame, no step over about 2 ms. A new game's first place asks for 27 layers, about 0.7 s of making: some 6 s at 60 fps, through which a surface not yet made reads as switched off. Nothing stalls a frame.
+- **VRAM:** 85 KiB a layer; 2.67 MiB at a new game's first place (room for 32 layers), doubling as needed.
+- **Samplers and uniforms:** unchanged since Phase 3: 13 samplers at most (12 on `main`), 203 uniform vectors.
+- **Shader:** unchanged since Phase 3, about +12% at worst on SwiftShader with the switch on, and about +4% off.
+- **`?bench`:** BENCH_LINE
+- **Hardware GPU:** still unmeasured. The setting turns it off where it costs.

@@ -79,6 +79,7 @@ export const SETTINGS = {
   brightness: [0.9, 1.9, 0.05, 1], // 100% is the old 85% look; higher values lift the dark
   font: [0, 1, 1, 0], // 0: IM Fell English; 1: EB Garamond
   uiScale: [0.75, 1.5, 0.05, 1], // × the scale the window's height gives (ui/uiScale.ts; round 12)
+  relief: [0, 1, 1, 1], // 2026-12-20: 0: the textures show no surface relief to the lantern and the lamps (render/reliefAtlas.ts; docs/SURFACE_MAPS.md), the frame as it was before it
   shake: [0, 1, 0.25, 1], // the camera's jolts when struck and at hitstop (round 12)
   rumble: [0, 1, 0.25, 1], // the controller's rumble (2026-11-03: render/rumbleFx.ts); 0: the motors are never driven
   captions: [0.8, 1.6, 0.1, 1], // the size of what is said aloud and shown: cutscene lines, a talk, what is overheard (round 47)
