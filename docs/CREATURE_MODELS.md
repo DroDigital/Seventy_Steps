@@ -175,6 +175,10 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **Phase 12 was on paper** (2026-12-14): Vermont reviewed (docs/CREATURE_REVIEWS.md, "Phase 12 on paper: Vermont", §29 and "For the
   author to decide (Phase 12)") and one sheet written (`whisperer`); every other creature met in Vermont is already a model, and it has
   no allies. The rule of two bodies a boss is in §13. Nothing is built until the author decides.
+- **[Phase 16 is on paper](CREATURE_REVIEWS.md#phase-16-decisions)** (2026-12-21). The Dreamlands follow K’n-yan in the
+  order of play (`regions.ts`, the balance ring). Sixteen sheets cover twelve standard enemies and four horrors, the High
+  Priest with two bodies. The attack tables (§§62–65) include every link and the summon. Eleven decisions are with the
+  author. All sixteen still use their existing sprites and moves.
 - **Phase 15d is built** (2026-12-21): the Black Ziggurat's twins at the horror budget raised for their chains (19,000 / 9,000 / 3,600
   triangles, 1024 px page), redrawn at the author's word from the references they chose (§6): `nug` (Tripo HD `a3`, unrigged, a
   headless pale mass on clawed forelimbs and hooves with a vertical maw, our own 95-bone skeleton, six crown feelers, two eye stalks

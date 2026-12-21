@@ -4217,3 +4217,19 @@ them. The drape test (`tests/modelDrapeBuilt.test.ts`, cloth on its body) is a d
   and came in as before (84,420 points, 78 bones, a 2048 px texture).
 - **A test for the flesh** (`tests/modelMorphs.test.ts`): his four morphs off in every clip of his first phase and on in every clip of
   his second, each coming full on its own frame in the change; the slack and the seeps darken, the sag does not.
+
+### Phase 16 on paper — the Dreamlands (2026-12-21)
+
+- "Phase 16" read as the next realm of the programme (CREATURE_MODELS §15, by realm in the order met). `REALM_RING` lists
+  `dreamlands` last in ring 3, but `regions.ts`, the balance ring (`tests/balanceModel.ts`) and the descent meet it right after
+  K’n-yan, as Phases 13–15 followed `regions.ts`: the Dreamlands now, R’lyeh and Yuggoth after. Logged as review decision 1.
+- Twelve standard enemies and four horrors have sixteen sheets (§§50–65) and a [review](CREATURE_REVIEWS.md#phase-16-decisions).
+  The ghoul is already a model; the allies wait. No generation, game change or approval in this pass.
+- The 95 proposed standard moves keep every power sum and old job and passed a temporary harness for every §10 rule and the
+  rounded shape comparison; the zoog and the wamp get full sets rather than new swarm exceptions (decision 2).
+- The tale is silent on most Dreamlands bodies; where it speaks it wins (the gug’s forked forearms, the bholes bleached and
+  never toothed, the beings of Ib green, Hypnos black-clad and bearded, the High Priest in yellow silk). The High Priest’s
+  second body follows what the tale implies (the moon-beasts’ kind under the silk), not the sprite’s tentacles; for the author.
+- Field notes at odds with or beyond the tales were found for ten standard enemies and Bokrug; corrections are proposed on the
+  sheets, none made.
+- Hypnos (0.27 lives) and the High Priest (0.16) sit far under their `RECALIBRATED` floors (0.454, 0.463): recalibrate as built.
