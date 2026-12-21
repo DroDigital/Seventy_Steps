@@ -2,7 +2,9 @@
  * Setting the picture for the computer (round 46; the ladder is render/autoQuality.ts): on a first launch, with no settings
  * kept and no choice made before, the first seconds are measured and the picture steps down until it runs smoothly. Called
  * once a picture. A player who changes a setting meanwhile is left alone. Where it changed anything, it says so once, and
- * Settings › Display holds what it chose.
+ * Settings › Display holds what it chose. 2026-12-21: while `busy` (the surface relief's sets still being made, a little each
+ * frame: render/reliefAtlas.ts) nothing is measured, and the warm begins again once it is not, so the picture is judged on
+ * the frames it will have and not on those that make them.
  */
 
 import { t } from '../core/i18n';
@@ -28,7 +30,7 @@ export interface AutoQuality {
   tick(now: number): void;
 }
 
-export function createAutoQuality(shell: Shell, stats: FrameStats, tell: (text: string) => void, active: boolean): AutoQuality {
+export function createAutoQuality(shell: Shell, stats: FrameStats, tell: (text: string) => void, active: boolean, busy: () => boolean = () => false): AutoQuality {
   if (!active) return { tick() {} };
   const start = rungOf({ resolution: shell.settings.resolution });
   let rung = start;
@@ -50,7 +52,7 @@ export function createAutoQuality(shell: Shell, stats: FrameStats, tell: (text: 
     tick(now) {
       if (done) return;
       if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return void ((from = 0), stats.clear()); // the page was not showing: nothing was measured, so measure again from the start
-      if (!from) return void ((from = now), stats.clear());
+      if (!from || busy()) return void ((from = now), stats.clear()); // (busy: the warm counts from the making's end)
       const t = (now - from) / 1000;
       if (t < warm) return stats.clear(); // the world is made, and shaders compile, in these seconds
       if (t < warm + QUALITY.measure) return;

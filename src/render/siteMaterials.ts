@@ -24,6 +24,11 @@ const PATTERN_OFFSETS: Partial<Record<SiteTexture, readonly [number, number]>> =
   brick: [3 / 8, 6 / 16], // whole bricks and an even number of courses to keep the running bond
   tile: [3 / 8, 3 / 8], // whole tiles with matching checker colours
 };
+/** The seed every site material draws its texture with, and the scale its UVs take (the planks drawn twice as large): where its joints fall (render/floorInlay.ts). */
+export const SITE_SEED = 8;
+export const siteUvScale = (texture: string): number => (texture === 'wood' ? 0.5 : 1);
+/** Where a dungeon's UVs start (render/siteMeshes.ts): its origin on the texture's grid, so the bricks keep their places. */
+export const siteOrigin = (o: { x: number; z: number }): { x: number; z: number } => ({ x: Math.round(o.x / 2) * 2, z: Math.round(o.z / 2) * 2 });
 const materials = new Map<string, THREE.ShaderMaterial>();
 export const material = (group: Group): THREE.ShaderMaterial => {
   let m = materials.get(group);
@@ -38,9 +43,9 @@ export const material = (group: Group): THREE.ShaderMaterial => {
       : texture === 'faint' ? { texture: 'cloth' as const, emissive: DUNGEON_LIGHT.faint }
       : {
         texture, vary: 0.7, bomb: UNPATTERNED.has(texture), patternOffset: PATTERN_OFFSETS[texture],
-        ...(texture === 'wood' && { uvScale: [0.5, 0.5] as const }),
+        ...(siteUvScale(texture) !== 1 && { uvScale: [siteUvScale(texture), siteUvScale(texture)] as const }),
       };
-    m = createWorldMaterial({ seed: 8, vertexColors: true, vertexSnap: false, finish: polished ? 'polished' : undefined, grime: 'vary' in o ? [0.5, 0] : undefined, ...o, ...(move && { move: true }), ...(tread && { tread: true }) }); // (2026-12-12: a dungeon's walls are streaked with damp; no moss on a floor that never sees the sky)
+    m = createWorldMaterial({ seed: SITE_SEED, vertexColors: true, vertexSnap: false, finish: polished ? 'polished' : undefined, grime: 'vary' in o ? [0.5, 0] : undefined, ...o, ...(move && { move: true }), ...(tread && { tread: true }) }); // (2026-12-12: a dungeon's walls are streaked with damp; no moss on a floor that never sees the sky)
     if (relief) Object.assign(m, { polygonOffset: true, polygonOffsetUnits: -4 }); // Resolve depth ties without pulling trim through a wall at a grazing angle.
     materials.set(group, m);
   }

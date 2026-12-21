@@ -20,7 +20,7 @@ const pct = (v: number): string => `${Math.round(v * 100)}%`;
 const onOff = (v: number): string => t(v > 0.5 ? 'val.on' : 'val.off');
 /** Each setting's name (a key `set.<id>`), and how its value reads. */
 type Slid = Exclude<SettingId, 'language' | 'devRevealed'>;
-const BINARY = new Set<Slid>(['invertY', 'controlTips', 'captionBack', 'gore', 'devConsole', 'reducedMotion']);
+const BINARY = new Set<Slid>(['invertY', 'controlTips', 'captionBack', 'gore', 'devConsole', 'reducedMotion', 'relief']);
 const PAIR_LABELS: Partial<Record<Slid, () => readonly [string, string]>> = {
   minimap: () => [t('val.minimap.turn'), t('val.minimap.north')],
   font: () => ['IM Fell', 'Garamond'],
@@ -34,6 +34,7 @@ const SHOW: Record<Slid, (v: number) => string> = {
   brightness: pct,
   font: (v) => v > 0.5 ? 'EB Garamond' : 'IM Fell English',
   uiScale: (v) => `×${v.toFixed(2)}`,
+  relief: onOff,
   shake: pct,
   rumble: pct,
   minimap: (v) => t(v > 0.5 ? 'val.minimap.north' : 'val.minimap.turn'),
@@ -56,7 +57,7 @@ const SHOW: Record<Slid, (v: number) => string> = {
 const NAME = (id: SettingId): string => t(`set.${id}` as Key);
 /** The settings' tabs, each a few lines that fit the panel, and what each line does (said under the list as it is chosen). */
 const TABS: readonly (readonly [Key, readonly Slid[]])[] = [
-  ['set.tab.display', ['resolution', 'brightness', 'uiScale']],
+  ['set.tab.display', ['resolution', 'brightness', 'uiScale', 'relief']],
   ['set.tab.sound', ['volume', 'music', 'sfx', 'ambience', 'speech']],
   ['set.tab.play', ['sensitivity', 'invertY', 'camera', 'minimap', 'controlTips', 'runLatch']],
   ['set.tab.access', ['font', 'captions', 'captionBack', 'flashes', 'gore', 'shake', 'rumble', 'fxCap', 'reducedMotion']],

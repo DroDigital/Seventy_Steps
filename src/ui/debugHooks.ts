@@ -2,6 +2,7 @@
 
 import type { Variant } from '../data/registry';
 import { UPGRADES, type UpgradeId } from '../data/tuning';
+import { holdRelief, RELIEF_VIEWS, reliefIsOn, reliefStats, setReliefView } from '../render/reliefAtlas';
 import type { WorldScene } from '../render/worldScene';
 import type { Game } from '../systems/components';
 import { resolveCreature } from '../systems/creatures';
@@ -36,6 +37,21 @@ export function spawnHint(creature: string | undefined, variant: Variant | undef
   return [`spawned: ${def.name} (${def.tier.replace(/_/g, ' ')})${veil ? ` · unseen until ${veil}` : ''} · ?bestiary`];
 }
 
+/** Development builds only (2026-12-20, docs/SURFACE_MAPS.md): steps the surface relief through off and its views, and says which. */
+function reliefCycle(): { label: string; run(): void } {
+  const views = ['original', ...RELIEF_VIEWS];
+  let at = reliefIsOn() ? 1 : 0;
+  return {
+    label: `relief view: next (${views.join(', ')})`,
+    run: () => {
+      at = (at + 1) % views.length;
+      holdRelief(at > 0); // held, so the setting does not take it back on the next frame
+      setReliefView(Math.max(0, at - 1));
+      console.info(`relief: ${views[at]} (${reliefStats.made} sets, ${(reliefStats.bytes / 2 ** 20).toFixed(1)} MiB)`);
+    },
+  };
+}
+
 /** Debug controls: sanity, FX cap and insight sliders that drive the game, and upgrade purchases. */
 export function panelOptions(game: Game, settings: Settings, change: (id: SettingId, v: number) => void): PanelOptions {
   return {
@@ -48,6 +64,7 @@ export function panelOptions(game: Game, settings: Settings, change: (id: Settin
         run: () => void buyUpgrade(game, id),
       })),
       { label: '+1000 Echoes', run: () => void (game.player.echoes += 1000) },
+      ...(import.meta.env.DEV ? [reliefCycle()] : []), // (2026-12-20: never in a release or the demo)
     ],
   };
 }

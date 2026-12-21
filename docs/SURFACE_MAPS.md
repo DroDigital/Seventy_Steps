@@ -1,0 +1,324 @@
+# Surface relief maps: Phase 1 audit (2026-12-20)
+
+This audit covers adding height, normal and cavity-AO data to the world's procedural textures. It is read-only: no code was changed. Measurements came from Node (Vitest) and from the running game in Chromium SwiftShader (`?fresh&debug`, 640 × 360) at `53194d4`. File references are `path:line` at that commit.
+
+## Corrections to the brief
+- **Texel density is half what the brief assumed.** The ground has 32 texels per metre, not 64. Terrain UVs advance one unit every 2 m (`render/terrainMesh.ts:26` `TILE = 2`). A 128-texel texture covers two UV units (`render/textures.ts:24` `UV_PER_TEXTURE = 2`), so it repeats every 4 m.
+- **`stone`, `slab` and `wood` draw no procedural structure.** Their texel function returns the procedural texture's *mean colour* multiplied by a 64 × 64 PSX pattern (`render/textures.ts:114-133`). The laid courses in `textureMasonry.ts` (`stone`, `slab`, `wood`) only supply that mean colour. All structure on these three kinds comes from Goblinatron's patterns. Their height must therefore come from the pattern, which is what `packHeight` already does for `stone` and `slab`.
+- **Samplers: 11 in every world program, 12 with a mirror.** Measured in the live game: 19 world programs, at most 12 active samplers (`gl.getActiveUniform`). The 11 are `uMap`–`uMap5`, two moon cascades, the lantern's map and three lamp maps. The mirror adds `uMirrorMap` behind `#ifdef SURF_MIRROR` (`render/shaders/surfaces.ts:10-11`). SwiftShader reports 32 units, but only 16 are guaranteed.
+- **The lamp loop uses one normal for two jobs.** `lampLightGloss` (`render/shaders/common.ts:86-110`) uses `n` for the diffuse facing, for the highlight, *and* for the lamp shadow's normal offset (`lampShadowOf(k, p, n)`, `render/shaders/lampShadow.ts:22-23`). Giving it a perturbed normal means splitting its signature.
+- **Two more surfaces use their own shaders.** The car body (`render/mountAutomobile.ts`) and Azathoth's floor (`render/azathothFloor.ts`) have their own `ShaderMaterial`s. Both are excluded.
+
+## 1. Verification of the brief's facts
+| # | Fact | Verdict and evidence |
+|---|---|---|
+| 1 | No stock PBR; one world `ShaderMaterial` | Confirmed. `createWorldMaterial` is at `render/worldMaterial.ts:259`. Shaders are `WORLD_VERT`/`WORLD_FRAG`, `render/shaders/world.ts`. 36 files call it, and 39 files create their own `ShaderMaterial` (sky, sea, sprites, particles, skyline, the car, Azathoth's floor…). The only stock materials are `MeshBasicMaterial`s: the debris chips' base (`render/debrisMaterial.ts:10`), the sparks, and two hidden caster stand-ins. |
+| 2 | Lighting split | Confirmed, with the lamp correction above. The vertex shader computes moon diffuse `world.ts:201`, ambient + fill `:203`, then `vLight` `:217`, `vMoon` `:221`, `vNormal` `:222`. The fragment shader computes lantern facing `:519` and lamps `:533`; moon visibility `:536` is applied in `:537`; gloss is at `:579-584`. |
+| 3 | 128² RGBA8 `DataTexture`, lazy cache, Nearest, GPU mips, stateless texel functions | Confirmed: `worldMaterial.ts:198-217`, key `kind:seed[:plain]`. `flipY` is left false (`DataTexture` default). There is no `CanvasTexture` anywhere in `src/render` and no GPU-generated surface. Two generators keep module-level memo maps (`psx()` means and quiet starts; `scatter()` in `textureGround.ts:121`), and both are deterministic. |
+| 4 | Height in alpha; parallax; `reliefRay` | Confirmed: `render/relief.ts:6-31` and `render/shaders/parallax.ts`. Parallax runs on slots 1 and 2 only (`uRelief` = base and road), out to 14 m. Measured: alpha is 0–255 for `stone`, `slab` (13–255), `brick` and `cobble`, and 255 everywhere else. |
+| 5 | PSX patterns are the only non-procedural source; models carry face colours | Confirmed: `data/psxDetail.ts`, credited at `data/models/CREDITS.md:361` and in `data/credits.ts`. Models carry no textures of their own (`render/modelKit.ts:1-8`). The patterns' baked light is mild (measured below). |
+| 6 | Colour already carries relief | Confirmed: see §7. |
+| 7 | About 12 of 16 samplers | Confirmed: 11, or 12 with a mirror (measured). |
+| 8 | Coordinates | Confirmed. The affine `uv` is at `:383`; `sampleMap` with pattern offset and bombing at `:308-327`; `tileCopy` (eight copies, turned in 90° steps, offset) at `:301-306`; base with parallax at `:392-394`; edge at `:409`; road `:416-417`; road edge `:420`; patch at `:437` (`uv * 0.9 + (0.31, 0.57)`, gradients × 0.9). Mip choice uses `dFdx(vUv)` (`:384`), not the affine `uv`. |
+| 9 | Scale | Corrected above. The default target is 640 × 360 (`ui/settings.ts:17`; `RENDER` is 400 × 225 × 1.6), with a 66° vertical FOV (`data/tuning.ts:20`). That gives about 0.0032 rad per pixel, so a 3.1 cm texel spans one pixel at about 10 m face-on. On the ground, seen from a standing eye, that distance drops to about 4–5 m. The lantern reaches 8.5 m (`data/tuning.ts:105`). Relief will be legible mostly inside the lantern's and the lamps' pools. |
+| 10 | No skinning, no `uv2`; no vertex displacement | Confirmed. Figures move rigid parts through a bone texture (`FIGURE_SKIN`). |
+
+## 2. Inventory
+Generation time is measured per texture, in Node, after warm-up, as the mean over six seeds of `generateTexture`.
+
+| Kind | Source | Form (becomes height) | Paint only (not height) | Relief now | Used for | Verdict |
+|---|---|---|---|---|---|---|
+| stone | PSX `TEX_Wall_03` × the procedural stone's mean | blocks, joints (pattern luma) | tint, 6% procedural grain | alpha, parallax 0.036 | walls, props, arenas, monuments (277 refs) | **canary** (PSX fallback) |
+| slab | PSX `TEX_Ground_04` | flags, joints | tint, grain | alpha, parallax 0.022 | floors, flags | eligible |
+| wood | PSX `TEX_Planks_01` | planks, seams, grain | tint | none | props, dungeon parts, floors | eligible |
+| rock | procedural | strata, cracks, pits | lichen, tone | none | standing stones, features | eligible |
+| cobble | procedural (Voronoi) | sett dome `1-d1·1.4`, gap `d2-d1`, sunk and missing setts | grit, moss, tone | alpha (luma), parallax 0.04 | roads, monuments (road slot) | **canary** |
+| brick | procedural | running bond, washed mortar, spalls | tone, soot, salt | alpha (from bond), parallax 0.018 | houses, monuments | eligible |
+| clapboard | procedural | laps (`fy`), butt joints | peel, streak, **painted lap shadow** | none | house walls | eligible, gentle |
+| shingle | procedural | slate rows, gaps | moss, tone, **painted lower-edge shade** | none | roofs | eligible |
+| plaster | procedural | cracks, fallen patches to the lath, slats | stains | none | dungeon walls | eligible, gentle |
+| panel | procedural | panels, stiles, rails | grain streak, **bevel painted lit from top-left** | none | dungeon walls | eligible: the height is the panel; the painted bevel stays |
+| tile | procedural (laid) | tiles, grout, chips, cracks, missing tiles | glaze tones, crazing, grime, wear | none | dungeon floors | **excluded** in the first rollout (glazed, as in the 2026-12-16 list) |
+| parquet | procedural | boards, seams | grain tone | none | library floor | **excluded** (polished; a smooth control in the roughness test) |
+| libraryCrest | procedural | engraved rings | brass tones | none | floor inlay | **excluded** (brass inlay) |
+| libraryRunner | procedural | weave | lozenges | none | floor runner | **excluded** (woven cloth; #423's weave dominated) |
+| grass | procedural | clumps, blades, hollows | specks, tone | none | ground (bombed) | eligible, gentle (the near grass mostly covers it) |
+| dirt | procedural | clods, hollows, small stones | tone, **painted stone shadow on +u** | none | ground (bombed) | **canary** |
+| mud | procedural | ruts, clods | standing water (should stay flat) | none | ground | eligible |
+| rot | procedural | blots, fine grain | spores | none | ground | eligible, gentle |
+| sand | procedural | wind ripples | drift, grain | none | ground | eligible |
+| snow | procedural | drifts, crust | glitter | none | ground | eligible, gentle |
+| gravel | procedural (scatter) | each stone's dome | tones, **painted side light** | none | ground, roads | eligible |
+| leaves | procedural (scatter) | overlapping leaves, veins | tones | none | ground | eligible |
+| flesh | procedural | veins, meat | sheen | none | flesh walls | eligible, gentle |
+| water | procedural | ripples | — | none | shore ground | **excluded** (water) |
+| hide | procedural | — | mottle | none | the draft horse | **excluded** (a creature's material) |
+| cloth | procedural | folds | patches | none | figures; neutral base for glass and panes | **excluded** in the first rollout |
+
+Generation time per kind (Node, ms): stone 8.4, slab 8.9, wood 8.6, cloth 2.1, rot 17, flesh 26, hide 19, water 18, grass 25, mud 24, sand 24, snow 17, cobble 24, brick 33, clapboard 16, shingle 11, rock 34, dirt 25, gravel 82, leaves 68, plaster 33, panel 18, tile 75, parquet 15, libraryCrest 12, libraryRunner 10.
+
+**Other 3D texture paths, all excluded:** the foliage atlas (`worldMaterial.ts:222`), the creature and critter sprite atlases (`creatureViews.ts`, `fauna.ts`), the particle masks and flames (`markAtlas.ts`, `flames.ts`), the sea (`sea.ts`, `seaMask.ts`), data fields that are not surfaces (`trample.ts`, `mistCurrent.ts`, `figureBones.ts`), figures (`figureModels.ts`), the car body, Azathoth's floor, the skyline, decals, and the debris chips.
+
+**Measured in the hub:** 43 world `kind:seed` sets referenced by 2,501 materials, plus 15 sprite atlases and the foliage atlas. 63 textures are in memory in all.
+
+## 3. The revert, and how this design differs
+**What #423 did** (`47964f4`, `bb99c3b`, merged `84e5f66`; reverted by `182feb0` in #424):
+- It added `shaders/pbr.ts` (about 250 lines) behind a `PBR` define.
+- It derived a grain normal and roughness from mathematical noise on three world planes. That grain was unrelated to the texture's drawn structure. A per-mesh grain axis came from vertex covariance (`grainAxis.ts`, 6 bytes per vertex).
+- **It replaced the shading model.** Direct light became GGX + Smith + Schlick with a gamma-2 approximation, for the lantern, the lamps, *and the moon*. The moon, which is otherwise per-vertex Lambert, was re-lit per pixel: `col += grainShare * (reflected - warm + (moon - tex * vMoon) * visibility)`. The floor streak and the gloss lobes were removed under the grain.
+- It applied to every stone, wood, metal and fabric surface by material class, up to the footprint fade.
+- Measured: 5.2% of the pixels of the university view changed, mostly lamplight on the cobbles. The SwiftShader frame cost rose by 11–22% (218 → 265 ms and 260 → 289 ms in the two runs logged).
+
+**What "too broadly" meant:**
+1. The whole world's response to light changed: a new BRDF, a per-pixel moon, and new specular shapes. It was not just relief being added.
+2. The relief was generic noise. It did not line up with the joints and planks drawn in the colour. The first pass even moved them, and the cloth weave dominated.
+3. It reached the moonlit far field, where the vertex-lit look lives.
+
+**How this design differs:**
+- **Same shading model.** The existing Lambert facing terms and Blinn lobes stay; only the normal fed to them changes.
+- **Relief from each texture's own texels.** It registers with the drawn colour at the same texel grid, filter and wobble.
+- **Light intensity only, never masks** (§5).
+- **Mean-preserving.** Each slot carries a correction constant. Ambient-only renders don't change unless cavity is on.
+- **Opt-in by kind, canaries first.** Nothing changes for an un-opted kind, byte for byte.
+- **Confined to the lantern and lamp pools by default.** It fades by footprint. Whether the moon takes any relief is a decision (D2).
+
+## 4. Storage options
+| | Samplers | VRAM | Taps added per slot sample | Quality | Notes |
+|---|---|---|---|---|---|
+| **A**: derive in the shader from an alpha height, extended to every eligible kind | +0 | +0 | 4 (central differences) + 1 for cavity from a coarser mip | 8-bit height, so slopes come out in 1/255 steps (fine at these relief depths); multi-scale costs more taps | Simplest. The parallax already reads this alpha. Worst ground pixel: about 8 slot samples × 5 = 40 taps |
+| **B**: one `DataArrayTexture` of derived data, one layer per `kind:seed` | +1 (12 or 13 of 16) | 85 KiB per layer with mips; 3.7 MiB for the hub's 43; about 17 MiB at 200 | 1 | Float on the CPU, multi-scale, wrapped exactly | Layers are made lazily with `addLayerUpdate` (three r186). Growing past capacity re-creates the array (doubling, so rare). Each slot's layer index is a uniform |
+| **C**: companion textures for `uMap` and `uMap2` only | +2 (13 or 14) | as B | 1 | as B | The patch and both edge slots get no relief, so it fades wherever a patch or border blends over |
+
+**Recommendation: B, storing slopes rather than normals.** Each layer's RGBA8 holds:
+- **RG:** the height slope (dh/du, dh/dv), signed, scaled per kind;
+- **B:** cavity;
+- **A:** height, a copy kept for the debug view; the parallax keeps reading the colour's alpha.
+
+Slopes average linearly, so the GPU's box mipmaps of a slope are the slope of the averaged height: there is no renormalisation problem. Slopes also blend linearly across slots with the colour's own masks, which is the correct way to blend bump. In the shader, the UV-space slope becomes a surface gradient through the same screen-space cotangent frame `reliefRay` builds (Mikkelsen's surface-gradient bump mapping). That needs no tangents, and it handles mirrored UVs, non-uniform scale, moving parts and wobble. **A** is the fallback if you want zero added samplers and VRAM.
+
+## 5. Where each term enters the shader
+- **Sampling.** Beside each colour sample, sample the derived data at the identical coordinates and gradients:
+  - base `:394` (through a `sampleSlope` that mirrors `sampleMap`, including the pattern-offset blend and `tileCopy`);
+  - edge `:409`;
+  - road `:417` at `roadUv`;
+  - road edge `:420`;
+  - patch `:437` (same transform, gradients × 0.9).
+
+  For a turned `tileCopy`, rotate the slope back by `transpose(turn)` before blending. Blend with the same weights as the colour: `vEdge`, `on * (1 - gone)`, `dirt * 0.6` toward the base's slope, and `pm`. `gone` (missing cobbles) takes the earth's slope.
+- **Two normals.** At `:467`, `n` stays geometric. A new `nb = normalize(n - strength * surfaceGradient)` is formed beside it.
+- **`nb` feeds intensity only:**
+  - lantern facing `:519`;
+  - lamp facing and highlight, with `lampLightGloss` split to take `n` for `lampShadowOf` and `nb` for `face`/`streak` (`common.ts:86-110`);
+  - floor streak `:534`;
+  - moon and lantern gloss `:582-583`.
+- **`n` stays for everything that masks or biases:** grime `:493`, the coat (`:496-508`), puddles, wet and shine (`:470-490`), `floorish` `:528`, `lanternLit` `:526`, `moonLit` `:536`, rim and arch-rim `:541`/`:547`, the surface tag written to the target's alpha, and fog.
+- **Mean preservation.** Divide each lit term's facing by the slot-blended mean of `nb·n` over the tile. This is one constant per layer (`E[1/√(1+s²|g|²)]`), computed on the CPU at strength `s` and passed with the layer index.
+- **Cavity.** Rewrite `:537` as `lit = (vLight - vMoon) * mix(1.0, cav, (1.0 - uEmissive)) + vMoon * … + lamp`. Cavity never multiplies `vMoon`, `lamp`, emissive, or the `warm` path that `keepWhole` (`:556-557`) takes.
+- **Optional moon factor (D2).** Multiply the `vMoon` share by `clamp(max(dot(nb, L), 0) / max(dot(n, L), 0.05), 0, 2)`, mean-corrected as above. It is mostly sub-pixel beyond about 10 m, so it is distance-faded like the parallax (6–14 m).
+- **Cost gate.** Skip the derived samples entirely where `falloff == 0`, no lamp reaches (`outsideLamps`), and the moon factor is off or the point is beyond 14 m. The effect then costs nothing outside the pools.
+- **No new defines.** A uniform per slot (layer index, strength, correction) gates it, so the 19 world programs stay 19.
+
+## 6. Filtering
+- **Texel-faceted, recommended (D3).** Sample the derived array with the colour's filter (Nearest / NearestMipmapNearest). Each lit texel then reads as a flat facet on the same grid as its colour. It wobbles and snaps exactly as the colour does, so it adds no new shimmer, and it suits the PS1 look. Filtered slopes would draw smooth gradients across crisp texels, which is a different look.
+- **Footprint fade.** Strength × `1 - smoothstep(0.5, 2.0, lod)`, where `lod = log2(max(|gx|, |gy|) · 128)`. Detail stops when a texel falls below about a quarter of a pixel, so it doesn't crawl under the 4 × 4 dither. Add the parallax's distance fade (6–14 m) as a ceiling.
+- **Slopes are stored per UV unit,** so a box-mipped level still means the same thing.
+
+## 7. Double-counting
+**What already darkens:**
+- painted joints, cracks and gaps in nearly every generator (for example `stone` joints at 0.6 × charcoal, `cobble` gaps, `brick` mortar);
+- `surfaceDetail.ts`'s relief, bevel and grain, baked into the RGB of every kind;
+- painted directional light: `panel`'s bevel lit from the top-left, `gravel` lit from one side, `dirt`'s stone shadows on +u, `clapboard` and `shingle` lower-edge shade;
+- the PSX patterns' baked light, which is mild: on `stone`'s horizontal joints the texels two below are 7% brighter than those two above, left and right are symmetric, and `slab` and `wood` are within 3%;
+- SSAO at 0.75 m radius and up to 0.85 strength (`data/fxTuning.ts:125`);
+- `groundContact` at prop feet, and `shaders/contact.ts` toward the moon and the lantern.
+
+**The plan:**
+- Cavity scales only the indirect share, with a floor of **0.6**. Its blur radius stays under 4 texels (about 12 cm), so it works at texel scale, well below SSAO's 0.75 m.
+- Per kind, cavity strength goes down where the colour is already dark in the same texel. The CPU multiplies it by the texel's luma against the tile mean, so a painted joint doesn't darken twice.
+- Height comes from form only. Painted shadows and bevels are never read as height, so the dynamic light and a painted bevel can at worst disagree; they never double.
+- `panel` keeps its painted bevel. Its height is the raised panel, so lamplight from below lights the panel's lower lip while the paint still says top-left. Judge this at Phase 4.
+
+## 8. Measurement plan
+**Baselines.** These are taken first in Phase 2 from untouched `main`, with the commit recorded. Each still is taken twice (the 2026-12-16 runs differed at 0.14% between identical renders).
+
+**Fixed views.** Exact arguments are recorded in this file when pinned.
+| View | Tool | Conditions |
+|---|---|---|
+| V1: the university's cobbled street under lamps (the 2026-12-16 view) | `node tools/town_shots.mjs <out> uni:<region>:x:z:h:tx:tz:th` | deep night, clear |
+| V2: a `stone`-walled dungeon room | `node tools/room_shots.mjs <out> --views in,back <dungeon>/<room>` (chosen with `tools/dungeon_map.mjs`) | lantern only |
+| V3: a `dirt` or `grass` field | `town_shots.mjs` | moonlight, and again in rain (`window.game` weather) |
+| V4: the WebGL fixture | `tests/renderRoughness.ts`, extended with planes and spheres per light | each light alone, dry and wet |
+
+**Thresholds (proposed, D4):**
+1. **Feature off:** 0 bytes differ from `main` in V1–V4.
+2. **Base colour:** RGB hashes of every kind × 8 seeds are identical.
+3. **Brightness:** mean luminance of each still, on against off, within ±2%.
+4. **Colour spread:** palette-index histogram L1 distance ≤ 4%.
+5. **Ambient:** V4 ambient-only Δ = 0 with cavity off. With cavity on, no pixel goes below 0.6 × its original indirect share.
+6. **Per light, in V4:** mean signed Δ ≤ 1/255, with the maximum Δ reported.
+7. **Moon:** with the moon factor off, a frame lit by the moon alone differs only by cavity.
+
+## 9. Cost
+- **CPU.** Colour generation already costs 2–82 ms per texture (measured above). A derived set reuses the structural terms, then runs three scales of central differences and a separable two-pass blur over 16,384 texels: estimated 3–10 ms, to be measured in Phase 2. That adds about 0.2–0.4 s for the hub's 43 sets. **Recommendation:** generate synchronously on first use inside `createTexture`, as the colour is. The colour is the larger cost, so no worker is needed. If streaming hitches show in F3, slice it.
+- **GPU.** One tap per slot sample (at most about 8 on bombed ground) plus the cotangent frame `reliefRay` already computes. Only inside the pools.
+- **Programs and samplers.** No new program variants; +1 sampler; about 17 MiB VRAM at 200 layers.
+- **Timing.** Compare `?bench` against `main`, on the same machine, in one run. SwiftShader timings are relative only: hardware GPU cost was never measured, before or now.
+
+## 10. Canaries and tuning
+- **Canaries:**
+  - **`cobble`:** procedural, on the road slot, already has height in alpha, and has parallax. Its height comes from the Voronoi dome and gap, not from luma.
+  - **`stone`:** the PSX fallback, on walls; height from the pattern's luma after an edge-preserving smooth.
+  - **`dirt`:** bombed `ORGANIC` ground, so it tests the turned copies.
+
+Default tuning, in a `src/data/` table keyed by `TextureKind`:
+| Kind | normalStrength | cavity | cavityFloor | bevel (texels) | invertHeight | parallax | exclude |
+|---|---|---|---|---|---|---|---|
+| cobble | 1.0 | 0.5 | 0.6 | 1.5 | no | existing 0.04 | no |
+| stone | 0.8 | 0.35 (painted joints) | 0.6 | 1.0 | no | existing 0.036 | no |
+| dirt | 0.6 | 0.3 | 0.7 | 2.0 | no | none | no |
+| *others* | — | — | — | — | — | — | yes, until Phase 4 |
+
+## Decisions needed
+- **D1: storage.** B, one slope/cavity array texture (+1 sampler, about 4–17 MiB), recommended. Or A, derived in the shader from alpha (+0, more taps).
+- **D2: the moon.** Relief under the lantern and lamps only (recommended for the canaries, the least change of mood). Or also a mean-corrected per-pixel factor on the vertex moon, faded by 14 m.
+- **D3: look.** Texel-faceted (nearest), recommended. Or filtered, smooth relief.
+- **D4: thresholds.** The §8 list as proposed, or your numbers.
+- **D5: scope.** Canaries `cobble`, `stone`, `dirt`; first-rollout exclusions `tile`, `parquet`, `libraryCrest`, `libraryRunner`, `cloth`, `water`, `hide`.
+
+---
+
+# Phase 2–3: the canaries (2026-12-20)
+**Decisions taken** (asked to choose; also in docs/DECISIONS.md): D1 = B (one array texture), D2 = the lantern and lamps only, D3 = texel-faceted and nearest, D4 = the §8 thresholds, D5 = `cobble`, `stone`, `dirt`. **The switch is off by default.** Turn it on with `?relief` or, under `?debug`, `window.relief.set(true)`.
+
+## What was built
+- **`render/reliefForm.ts`** (pure): each canary's height from its structural terms, never its paint:
+  - `cobble`: the Voronoi dome and gap of `cobbleForm`.
+  - `dirt`: `dirtForm`'s ruts, clods and stones.
+  - `stone`: the PSX pattern's luma after an edge-preserving smooth, with the paint taken out.
+- **`render/reliefMaps.ts`** (pure): wrapped central differences summed over three scales give the slopes; a separable wrapped blur gives the cavity, normalised to a tile mean of 1 with its floor. Float throughout.
+- **`render/reliefAtlas.ts`**: one `DataArrayTexture` (RG slopes, B cavity, A height), its layers made on first use and cached per `kind:seed`.
+- **`shaders/relief.ts`** + `world.ts`: sampled at the colour's exact coordinates through bombing, the pattern offset, patches and road edges.
+  - The perturbed normal (the unnormalised `n − gradient`, mean-preserving) reaches only lantern facing, lamp diffuse and gloss, lantern gloss and the floor streak.
+  - The cavity scales only the indirect share (the vertex light less the moon and the anomaly glow).
+  - Both fade with footprint (lod 0.5–2) and distance (6–14 m).
+- **Tunables:** `data/surfaceRelief.ts`.
+- **Debug views** (normals only, cavity only, split): `?debug` H panel `reliefCycle`, DEV only, absent from the release bundle (checked).
+
+## Thresholds
+| # | Threshold | Result | Pass |
+|---|---|---|---|
+| 1 | Off: 0 bytes differ from `main` | WebGL fixture: 12 renders byte-identical (main vs branch: cobble, road with bomb/patch/edges, dirt, stone, stoneOffset, brick; dry and wet). In the game, held A/B off→on→off restores exactly; across separate sessions main vs off is at run-to-run noise. | yes |
+| 2 | Base colour RGB identical | `tests/textureParity.test.ts`: every kind × 8 seeds, plus `packHeight` for stone, slab, brick, cobble | yes |
+| 3 | Mean luminance within ±2% | largest +0.09% (V2 crypt-in) | yes |
+| 4 | Colour L1 ≤ 4% | largest 1.17% (V1c) | yes |
+| 5 | Ambient: no pixel below 0.6 × its indirect share | ambient-only on/off ratio 0.627–1.082 on cobble (floor 0.6); slopes-only ambient changes 0 bytes | yes |
+| 6 | Per light mean Δ ≤ 1/255 | lantern +0.50/255 (max 51), lamp +0.42/255 (max 46) | yes |
+| 7 | Moon: differs only by cavity | slopes-only layer under the moon alone: 0 bytes changed | yes |
+
+**Orientation** (fixture, a stud's crown brighter on its lit side): floor 100/100, wall 100/100, the four turned copies 112/112, 109/110, 111/111, 113/114.
+
+## Stills
+Held A/B in one session: `window.fxlab.hold(true)`, then off, off, on, off with `window.relief.set()`. Separate sessions differ in 14–25% of pixels from frame noise alone, so they cannot measure this. At 1280×720, deep night:
+
+| View | Arguments | Pixels changed | Luminance | L1 | Max Δ |
+|---|---|---|---|---|---|
+| V1b College Street kerb | `hub:291:181:1.4:286:175:0` | 1.93% | +0.08% | 0.26% | 32 |
+| V1c College Street lamp | `hub:284:179:1.6:279:174:0` | 4.11% | +0.05% | 1.17% | 36 |
+| V2 crypt, in | `curwen_catacombs/crypt` `in` | 1.00% | +0.09% | 0.22% | 78 |
+| V2 crypt, back | `back` | 0.77% | +0.03% | 0.20% | 79 |
+| V3 Dunwich field, moon | `dunwich:200:200:1.7:208:210:0` | 0.09% | 0.00% | 0.03% | 21 |
+| V3 the same, rain | `--rain` | 0.02% | 0.00% | 0.01% | 15 |
+
+**What it looks like:** subtle. Cobbles gain a lit rim toward the lantern and lamp and deeper joints. Moonlit fields barely change, as D2 meant. In the off still, offA and offB differ by 0% (the crypt by 0.01–0.05%, from torch flicker).
+
+## Cost
+- **Making a set:** 11–50 ms each in Node, 11–55 ms in the browser; the Phase 1 estimate was 3–10 ms. The hub's first switch-on made 7 sets in 134 ms; each crypt layer took 39–48 ms. This is made on the frame that first needs it, so slice it or move it to a worker before Phase 4 brings in every kind.
+- **VRAM:** 1.33 MiB at the first capacity of 16 layers (85 KiB a layer), doubling as needed.
+- **Programs:** 19 world programs with the switch on or off; no new variants.
+- **Samplers and uniforms:** samplers 13 at most in use (12 on `main`). The world shader declares 203 uniform vectors and 13 samplers, held at ≤ 224 and ≤ 16 by `tests/lanternShafts.test.ts`.
+- **Shader** (SwiftShader, 320×180 full coverage, alternating): about +12% with the switch on at worst. The switch off costs about +4% against `main`, near run-to-run spread.
+- **In the game** at 1280×720, held frames: within noise.
+- **`?bench`:** cannot resolve the difference here. Under SwiftShader at 640×360 every row reads 1 fps with the switch off and on. The worst frames are 861–1630 ms off and 888–1864 ms on, and the two ranges overlap. Run it on a hardware GPU before Phase 4.
+- **Relative only:** SwiftShader numbers compare to each other, not to hardware; hardware GPU cost is still unmeasured.
+
+## Found on the way (not this work)
+- **The doubled slab lines in the crypt's floor are on `main`.** The room plan's floor inlays (`render/floorInlay.ts`, slabs drawn a shade darker or paler with polygon offset) are laid on a grid of their own, while the `slab` texture paints its joints on the texture's grid. The two grids do not meet. Hiding the inlays removes the rectangles; parallax and the affine warp are not the cause. Before `slab` gets relief in Phase 4, snap the inlays to the joint grid, or the relief will deepen both sets of lines.
+- **A three.js quirk:** once any `addLayerUpdate` is queued, three uploads only those layers, even on an array's first upload. `reliefAtlas` queues layers only after the first send.
+
+## Phase 4
+Done in Phase 4 (below): every kind's form, sets made off the frame, the inlays laid on the flags. The exclusions of D5 were lifted for every kind but `hide`, `water` and `cloth`.
+
+---
+
+# Phase 4: every kind (2026-12-20)
+**Order:** the inlays first (the doubled lines), then the making off the frame, then the forms, kind by kind against a contact sheet. **The switch:** Settings › Display › Surface relief, on by default; `?relief=0` or `?relief` overrides it for a session (docs/DECISIONS.md).
+
+## The doubled lines, mended first
+A stone inlay's edge (`render/floorInlay.ts`) is now laid on the `slab` pattern's own joints before it is built (`inlayLay`): an edge within 0.4 m of a joint moves onto it, the nearest edge only and only while the room's edges keep their order; a fillet narrower than 0.3 m is centred on its joint. The joints are read from the pattern (`textures.ts` `psxJoints`) at the material's seed, scale and origin (`siteMaterials.ts`), so the lay follows the texture. `tests/inlays.test.ts` holds that no stone edge in any dungeon is left within reach of a free joint.
+
+## Made off the frame
+Each set's making is a generator that yields after every row (`reliefMaps.ts` `reliefSteps`, `reliefForm.ts` `formSteps`); the atlas makes what waits within `SURFACE_RELIEF.budget` (2 ms) of each frame (`reliefAtlas.ts` `reliefTick`, from main.ts). A layer asked for is filled level at once and reads as no relief until its set is done, so nothing pops darker or lighter while it is made. No step takes more than about 2 ms; `tests/reliefSlices.test.ts` holds that the sliced set equals the whole one and that a tick keeps near its budget. A main-thread slice, not a worker: the demo's prune rules cut the texture modules out of its bundle, and a worker chunk would be built apart from them.
+
+## The forms
+Each procedural kind's height comes from the fields its colour is drawn from, never its paint (`…Form` beside each colour: `textureMasonry`, `textureInterior`, `textureLibrary`, `textureGround`, `textures`). `stone` reads its PS1 pattern by brightness, smoothed and with its painted light taken out; `slab` and `wood` read theirs by the joints that run their length (`ReliefTune.joints`), so a flag's mottle and a plank's knots are not read as hollows. `hide`, `water` and `cloth` take none. The numbers are `SURFACE_RELIEF.kinds`.
+
+| Kind | Height from | Strength | Depth (tx) | Cavity / floor |
+|---|---|---|---|---|
+| cobble | Voronoi dome, gaps | 1 | 2.2 | 0.5 / 0.6 |
+| stone | PS1 brightness, unpainted | 0.8 | 1.8 | 0.35 / 0.6 |
+| slab | PS1 joints, 15% of brightness | 0.8 | 1.6 | 0.35 / 0.6 |
+| brick | faces proud of mortar, wash-outs, spalls | 0.9 | 2 | 0.4 / 0.6 |
+| rock | strata, grain, cracks, pits | 0.9 | 2.4 | 0.45 / 0.6 |
+| tile | each tile off true, grout, chips, a tile gone | 0.7 | 1.2 | 0.35 / 0.65 |
+| plaster | coat, hairlines, lath where it fell | 0.6 | 1.4 | 0.35 / 0.65 |
+| wood | PS1 joints, 20% of brightness | 0.6 | 1 | 0.3 / 0.7 |
+| clapboard | boards as wedges, butt joints | 0.8 | 2.5 | 0.35 / 0.65 |
+| shingle | slates as wedges | 0.8 | 2.2 | 0.4 / 0.6 |
+| panel | frame, margin, bevel, raised field | 0.8 | 2.4 | 0.35 / 0.65 |
+| parquet | blocks and joints | 0.5 | 0.8 | 0.25 / 0.75 |
+| libraryCrest | brass raised, bronze cut in | 0.6 | 1 | 0.3 / 0.7 |
+| libraryRunner | the weave | 0.35 | 0.6 | 0.2 / 0.8 |
+| dirt | ruts, clods, stones | 0.6 | 1.4 | 0.3 / 0.7 |
+| grass | blades, clumps, bare hollows | 0.5 | 1.6 | 0.3 / 0.7 |
+| mud | ruts; standing water one level sheet | 0.5 | 1.4 | 0.3 / 0.7 |
+| rot | the litter of decay | 0.5 | 1.2 | 0.3 / 0.7 |
+| sand | ripples | 0.5 | 1 | 0.15 / 0.85 |
+| snow | drifts | 0.4 | 1.2 | 0.15 / 0.85 |
+| gravel | a dome as high as each stone is big | 0.8 | 2 | 0.45 / 0.6 |
+| leaves | each over the last, curled rims, veins | 0.6 | 1.2 | 0.35 / 0.65 |
+| flesh | veins raised | 0.5 | 1.6 | 0.3 / 0.7 |
+
+## Thresholds
+| # | Threshold | Result | Pass |
+|---|---|---|---|
+| 1 | Off: 0 bytes differ from `main` | WebGL fixture: off, a material with a layer draws as one without (0 bytes), and one without draws the same on or off. In every held still below, off → on → off comes back to 0 bytes (the crypt's torch flicker aside: 0.07–0.08% between any two off frames). | yes |
+| 2 | Base colour RGB identical | `tests/textureParity.test.ts`: every kind × 8 seeds, after the forms were added beside every colour and gravel's and leaves' cell index | yes |
+| 3 | Mean luminance within ±2% | largest −0.47% (Arkham brick wall) | yes |
+| 4 | Colour L1 ≤ 4% | largest 3.09% (the same wall, which fills the frame under a lamp) | yes |
+| 5 | Ambient: no pixel below 0.6 × its indirect share | every kind's floor is 0.6 or more (`SURFACE_RELIEF.kinds`); `tests/surfaceRelief.test.ts` holds each set's cavity at or over its floor and at a mean of 1; the WebGL fixture's sky-only ratio on cobble 0.6 or more | yes |
+| 6 | Per light mean Δ ≤ 1/255 | each set's slopes sum to nothing (`tests/surfaceRelief.test.ts`); the fixture's lantern and lamp means within 1/255. The shader is unchanged since Phase 3. | yes |
+| 7 | Moon: differs only by cavity | the fixture: the moon alone and the sky alone change 0 bytes with slopes only | yes |
+
+**Stills** (held A/B in one session, 1280×720, deep night; `offA` vs `on`):
+
+| View | Arguments | Pixels changed | Luminance | L1 | Max Δ |
+|---|---|---|---|---|---|
+| Arkham, brick wall under a lamp | `arkham:372:266:1.6:376:273.5:1.8` | 12.87% | −0.47% | 3.09% | 30 |
+| Arkham, the same house's roof | `arkham:369:259:2.2:375:274:5.5` | 0.18% | +0.01% | 0.02% | 19 |
+| Dunwich field, moon | `dunwich:200:200:1.7:208:210:0` | 0.47% | 0.00% | 0.07% | 16 |
+| College Street kerb | `hub:291:181:1.4:286:175:0` | 3.30% | +0.12% | 0.53% | 26 |
+| Library, reading room | `library/reading` `in` | 1.36% | +0.08% | 0.20% | 61 |
+| Witch House, parlour | `witch_house/parlour` `in` | 2.11% | +0.01% | 0.26% | 30 |
+| Rue d'Auseil, lodging | `rue_dauseil/lodging` `in` | 0.61% | +0.33% | 0.16% | 18 |
+| Curwen's crypt | `curwen_catacombs/crypt` `in` | 3.24% | +0.07% | 0.44% | 105 |
+
+**What it looks like:** still subtle, and only near a light. Brick shows its mortar sunk and its faces catching the lamp; cobbles read rounder; the crypt's flags show one joint line each where the inlays used to double them. The roof and the moonlit field barely change: the roof is about 16 m off, past the 14 m fade, and the moon takes no slopes (D2). No relief crawls at a distance: the stills hold none past the fade, and the footprint fade takes it out before a texel falls under a quarter of a pixel.
+
+## Cost
+- **Making a set** (Node, ms, colour / set): cobble 24/39, stone 11/12, slab 9/12, brick 32/21, rock 33/35, tile 72/47, plaster 33/38, wood 9/12, clapboard 16/11, shingle 11/11, panel 17/11, parquet 14/13, crest 12/13, runner 10/11, dirt 24/32, grass 23/28, mud 23/31, rot 17/25, sand 23/31, snow 19/26, gravel 16/19, leaves 11/15, flesh 25/27. Gravel's set was 88 ms before the cell index.
+- **Made off the frame:** 2 ms a frame, no step over about 2 ms. A new game's first place asks for 27 layers, about 0.7 s of making: some 6 s at 60 fps, through which a surface not yet made reads as switched off. Nothing stalls a frame.
+- **VRAM:** 85 KiB a layer; 2.67 MiB at a new game's first place (room for 32 layers), doubling as needed.
+- **Samplers and uniforms:** unchanged since Phase 3: 13 samplers at most (12 on `main`), 203 uniform vectors.
+- **Shader:** unchanged since Phase 3, about +12% at worst on SwiftShader with the switch on, and about +4% off.
+- **`?bench`:** cannot resolve it here, as in Phase 3. Under SwiftShader at 640×360 every row reads 1 fps with the relief off and on; the worst frames are 907–1663 ms off and 834–1897 ms on, and the two ranges overlap. At 1 fps the sets are barely made during a run (2 ms a frame), so it measures the shader's sampling more than the relief itself.
+- **Hardware GPU:** still unmeasured. The setting turns it off where it costs.

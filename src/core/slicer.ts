@@ -42,3 +42,11 @@ export function createSlicer(now: () => number): Slicer {
     },
   };
 }
+
+/** A job run to its end at once, its value returned (what a sliced job gives when it cannot wait: a test, a still, a tool). */
+export function drain<T>(job: Iterator<unknown, T>): T {
+  for (;;) {
+    const step = job.next();
+    if (step.done) return step.value;
+  }
+}
