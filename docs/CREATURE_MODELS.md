@@ -175,6 +175,13 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **Phase 12 was on paper** (2026-12-14): Vermont reviewed (docs/CREATURE_REVIEWS.md, "Phase 12 on paper: Vermont", §29 and "For the
   author to decide (Phase 12)") and one sheet written (`whisperer`); every other creature met in Vermont is already a model, and it has
   no allies. The rule of two bodies a boss is in §13. Nothing is built until the author decides.
+- **Phase 15d is built** (2026-12-21): the Black Ziggurat's twins at the horror budget raised for their chains (19,000 / 9,000 / 3,600
+  triangles, 1024 px page), redrawn at the author's word from the references they chose (§6): `nug` (Tripo HD `a3`, unrigged, a
+  headless pale mass on clawed forelimbs and hooves with a vertical maw, our own 95-bone skeleton, six crown feelers, two eye stalks
+  and four hung tentacles each dressed in a part generated on its own, 20 clips, `nug_*`) and `yeb` (Tripo HD `a2`, unrigged, a
+  floating black pod of two ridged plates over a red cleft and one eye, 85 bones, four supports and two lashes, a trunk and six
+  whips each dressed in a part of its own, 19 clips, `yeb_*`), each `check.py` clean. The pair was measured as one fight and no
+  number changed (docs/DECISIONS.md). Phase 15 is built.
 - **Phase 15c is built** (2026-12-18, redrawn the same day from the reference synthesis, §6): K’n-yan, the two gods, at the horror
   budget (14,000 / 7,000 / 3,000 triangles, 1024 px page): `yig` (a winged serpent-man on a coil, the author's override of review
   decision 5: the Tripo HD torso part `p1` and the a4's wings joined in one distance field to a coil built in code, 37 bones, 21

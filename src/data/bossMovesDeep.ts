@@ -8,13 +8,16 @@ import { link, own, type OwnTable } from './bossMoveKit';
 
 export const DEEP_MOVES = {
   yeb: {
-    yeb_tendrils: own('tentacle_burst', { windup: 34, arc: [180, -180] }, 'Its tendrils sweep all the way round. Be beyond them, or roll through.'),
-    yeb_ichor: own('spit', { windup: 34, bolts: { count: 2, spread: 16 }, pool: { radius: 1.1 } }, 'Two gouts of ichor, high. Move as they rise, and keep off the pools.'),
-    yeb_veil: own('darkness', { windup: 30, follow: 'yeb_grope' }, 'It puts out the light and gropes for you in the dark. Roll as the light dies.'),
-    yeb_grope: link('tentacle_burst', { windup: 18, arc: [90, -90], reach: 2.6, power: 0.9 }),
-    yeb_flames: own('conflagration', { windup: 40, marks: { spokes: 5, count: 10, delay: 32 } }, 'Fire runs out of it along five lines. Stand in the dark between them.'),
-    yeb_bog: own('pool', { windup: 28, pool: { radius: 2.4, life: 240, power: 0.35 } }, 'The ground under you turns to burning bog. Get out of it.'),
-    yeb_embers: own('mortar', { bolts: { count: 6, spread: 100 } }, 'Six embers thrown high and wide. Leave where they fall.'),
+    // §49 reshapes (2026-12-21, Phase 15d; k = 2.579): the sweep one contact of `lashR` round the whole body 4.00/0.85 m and picked
+    // within 4.85 m, the veil picked from 3 to 5.80 m so its groping follow-up (`lashL` fanned across the front, 4.80/1.00 m) reaches
+    // where it was chosen, the bog picked no further than 14 m; the gouts and the embers leave the `lip` inside the cleft
+    yeb_tendrils: own('tentacle_burst', { windup: 34, arc: [180, -180], reach: 1.551, radius: 0.33, range: [0, 1.881], by: 'lashR' }, 'Its tendrils sweep all the way round. Be beyond them, or roll through.'),
+    yeb_ichor: own('spit', { windup: 34, bolts: { count: 2, spread: 16, at: [0, 3.13, 0.97] }, pool: { radius: 1.1 }, by: 'cleft', from: 'lip' }, 'Two gouts of ichor, high. Move as they rise, and keep off the pools.'),
+    yeb_veil: own('darkness', { windup: 30, follow: 'yeb_grope', range: [1.163, 2.249], by: 'plates' }, 'It puts out the light and gropes for you in the dark. Roll as the light dies.'),
+    yeb_grope: link('tentacle_burst', { windup: 18, arc: [90, -90], reach: 1.861, radius: 0.388, power: 0.9, by: 'lashL' }),
+    yeb_flames: own('conflagration', { windup: 40, marks: { spokes: 5, count: 10, delay: 32 }, by: 'supports' }, 'Fire runs out of it along five lines. Stand in the dark between them.'),
+    yeb_bog: own('pool', { windup: 28, pool: { radius: 2.4, life: 240, power: 0.35 }, range: [2, 5.429], by: 'lashR' }, 'The ground under you turns to burning bog. Get out of it.'),
+    yeb_embers: own('mortar', { bolts: { count: 6, spread: 100, at: [0, 3.42, 0.79] }, by: 'cleft', from: 'lip' }, 'Six embers thrown high and wide. Leave where they fall.'),
   },
   yig: {
     yig_fangs: own('bite', { windup: 20, reach: 1.4, lunge: 1, by: 'head' }, 'The Father of Serpents bites quick and far. Guard it, or stand off.'),
@@ -39,14 +42,17 @@ export const DEEP_MOVES = {
     tsath_gulp_burst: link('vortex_burst', { windup: 16, radius: 4, by: 'jaw' }),
   },
   nug: {
-    nug_maw: own('bite', { windup: 24, reach: 1.5, radius: 0.7 }, 'Its maw is wide and slow to close. Step back out of it.'),
-    nug_pound: own('slam', { windup: 28, recovery: 18, power: 0.8, follow: 'nug_pound_2' }, 'It pounds twice, the second harder and further. Roll the first, and roll again.'),
-    nug_pound_2: link('slam', { windup: 26, reach: 2, radius: 0.9 }),
-    nug_drone: own('roar', { windup: 30, active: 30, sanity: 0.8 }, 'A long drone takes the mind slowly. Steady yourself before it ends.'),
-    nug_rumble: own('quake', { windup: 30, wave: { speed: 8.5, width: 0.9, reach: 14 } }, 'A quick, thin ring runs out through the ground. Roll it as it reaches you.'),
-    nug_roll: own('charge', { active: 20, lunge: 7, radius: 1.1 }, 'It rolls its bulk at you. Step aside at the last.'),
-    nug_burst: own('aoe_ring', { windup: 38, radius: 3.2 }, 'It bursts outward all about. Be beyond it, or roll as it breaks.'),
-    nug_boils: own('eruption', { windup: 32, marks: { pattern: 'rain', count: 7, ring: [0, 6], delay: 44, radius: 1.4 } }, 'Boils burst on the ground about you, one after another. Keep moving between them.'),
+    // §48 reshapes (2026-12-21, Phase 15d; k = 2.579, s = 1.606): the maw pitched forward 2.85/1.15 m, the short pound before the left
+    // foot 2.80/1.10, the long one rolled through behind the right fist 3.65/1.30, the roll led by the right shoulder 2.60/1.65 and picked
+    // from 8 to 15.4 m, the burst `tight` to 5.14 m, the rumble picked no further than its ring runs (22.48 m)
+    nug_maw: own('bite', { windup: 24, reach: 1.105, radius: 0.446, range: [0, 1.784], by: 'maw' }, 'Its maw is wide and slow to close. Step back out of it.'),
+    nug_pound: own('slam', { windup: 28, recovery: 18, power: 0.8, reach: 1.086, radius: 0.427, range: [0, 1.648], follow: 'nug_pound_2', by: 'fistL' }, 'It pounds twice, the second harder and further. Roll the first, and roll again.'),
+    nug_pound_2: link('slam', { windup: 26, reach: 1.415, radius: 0.504, by: 'fistR' }),
+    nug_drone: own('roar', { windup: 30, active: 30, sanity: 0.8, by: 'maw', from: 'throat' }, 'A long drone takes the mind slowly. Steady yourself before it ends.'),
+    nug_rumble: own('quake', { windup: 30, wave: { speed: 8.5, width: 0.9, reach: 14 }, range: [0, 8.717], by: 'rump' }, 'A quick, thin ring runs out through the ground. Roll it as it reaches you.'),
+    nug_roll: own('charge', { active: 20, lunge: 7, reach: 1.008, radius: 0.64, range: [3.102, 5.971], by: 'shoulderR' }, 'It rolls its bulk at you. Step aside at the last.'),
+    nug_burst: own('aoe_ring', { windup: 38, radius: 3.2, tight: true, range: [0, 1.993], by: 'folds' }, 'It bursts outward all about. Be beyond it, or roll as it breaks.'),
+    nug_boils: own('eruption', { windup: 32, marks: { pattern: 'rain', count: 7, ring: [0, 6], delay: 44, radius: 1.4 }, by: 'back' }, 'Boils burst on the ground about you, one after another. Keep moving between them.'),
   },
   bokrug: {
     bokrug_jaws: own('bite', { windup: 22, reach: 1.6, arc: [30, -30] }, "The water-lizard's jaws snap wide. Guard, or stand off."),

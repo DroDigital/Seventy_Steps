@@ -4256,6 +4256,13 @@ beats and phase thresholds. Each new standard attack needs its own lesson, as de
   HD `a3`, unrigged, the bat ears a part generated on its own, our own 36-bone seated skeleton, the mouth cut and the tongue's chain
   stowed in it). Each is at the horror budget, with the review's performers (`by`, `from`) and reshapes (§46, §47) on its blows, and
   every articulated part moving through every clip (CREATURE_MODELS §8). Their summons were built in 15b. 15d waits.
+- **15d is built** (`"start phase 15d"`, 2026-12-21): `nug` and `yeb` as 3D models (Tripo HD `a3` and `a2`, unrigged, each with
+  its added parts generated on their own: Nug's feelers, eye stalks and hung tentacles, Yeb's six limbs, trunk and whips), redrawn
+  at the author's word from the five black-and-white references they chose (each sheet's Reference synthesis); Yeb floats on its
+  supports. Decision 7: built to today's frames (§48's and §49's reshapes were already in the data), measured as one fight at the
+  site and in the test arena (1.93 lives at the site, 2.21 in the arena, both falling in every run, against 2.20 before), and a
+  shared pause and break between the two tried and not kept (it lengthened the fight to 2.74 lives with Yeb unfelled in two runs).
+  No twin's damage was raised (docs/DECISIONS.md, 2026-12-21).
 
 ## Phase 15 sources
 

@@ -86,12 +86,14 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
   {
     id: 'nug', name: 'Nug', source: 'The Mound', regions: ['kn_yan'], canonLooks: false,
     sprite: { silhouette: 'blob', palette: 'pallid', scale: 7, eyes: 3, body: [0.83, 0.28] }, // drawn again in round 92: a hulking form 5.8 m high and 4 m across (the heap it was stood 3.3 m), struck as high as its crown and 2.0 m either side of its middle (a blob's capsule is 4.9 m by 2.5), its blows still scaled by a blob's 4.9 m
+    model: { asset: 'nug', over: 1.17 }, // the pale twin: a hunched ivory-pink mass on two clawed forelimbs and folded hind legs, a vertical maw down its front, feelers on its crown, hung tentacles and eye stalks (docs/creature_models/nug.md, 2026-12-21, Phase 15d)
     ...scripted('boss', phases(ph(1, { nug_maw: 2, nug_pound: 2, nug_drone: 1, nug_rumble: 1 }), ph(0.5, { nug_pound: 2, nug_roll: 1, nug_drone: 1, nug_burst: 1, nug_boils: 1 }, { hooks: ['darkness'] }))),
     stats: st(4500, 1100, 49, 2.4, 5, 12), drops: { echoes: 9000 }, insightOnSight: 3, // (2026-11-29 calibration: damage 65 to 49)
   },
   {
     id: 'yeb', name: 'Yeb', source: 'The Mound', regions: ['kn_yan'], canonLooks: false,
     sprite: { silhouette: 'blob', palette: 'charcoal', scale: 7, eyes: 1, tentacles: 6, body: [0.78, 0.24] }, // drawn again in round 92: a narrow form on long legs, 5.5 m high and 3.4 m across, struck as high as its crest and 1.7 m either side of its middle (a blob's capsule is 4.9 m by 2.5), its blows still scaled by a blob's 4.9 m
+    model: { asset: 'yeb', over: 0.3 }, // the black twin: a tall ridged pod of two plates over a red cleft with one eye, afloat on four thorned supports, two lashes and a skirt of whips below (docs/creature_models/yeb.md, 2026-12-21, Phase 15d)
     ...scripted('boss', phases(ph(1, { yeb_tendrils: 2, yeb_ichor: 2, yeb_veil: 1, yeb_flames: 1 }), ph(0.5, { yeb_tendrils: 2, yeb_bog: 1, yeb_flames: 1, yeb_ichor: 1, yeb_embers: 1 }, { hooks: ['darkness'] }))),
     stats: st(4200, 1100, 69, 2.4, 5, 12), drops: { echoes: 9000 }, insightOnSight: 3, // (2026-11-29 calibration: damage 84 to 69)
   },

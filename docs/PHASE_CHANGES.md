@@ -70,6 +70,7 @@ A row is done when its `phase` clip meets all five. Blood is `data/gore.ts`'s; "
 | The Martin's Beach horror | 120 | ichor | |
 | Medusa | 120 | dark | |
 | Mother Hydra | 150 | ichor | 2026-12-20 (rework): she hunches and clutches herself, shuddering harder and harder, her back straining (a wet stretching of hide); four eel-headed necks tear out of her back and flanks one after another, each on its own beat with a tearing and ichor at its root, each throwing her from it and lashing up once it is whole; then she rises taller with the arms flung wide and the crest and the gills stood out, and the necks hiss together under her own cry. Nothing is swapped: the necks lie drawn into her body until each breaks out, and stay out through every clip of her second phase |
+| Nug | 130 | black | 2026-12-21 (Phase 15d): a convulsion runs up the mass from the hips to the crown, the folds and the back's knots clenching after it, the side folds splitting in black blood; the maw folds almost shut over the ridge, the throat crushed small, while the feelers and eye stalks draw in; it holds drawn in, shuddering, and lets itself out only part of the way (`snd_clench`, `snd_out`) |
 | The Shoggoth (`shoggoth_boss`) | 90 | black | |
 | The Shunned House entity | 96 | pale | |
 | Simon Orne | 120 | red | |
@@ -79,6 +80,7 @@ A row is done when its `phase` clip meets all five. Blood is `data/gore.ts`'s; "
 | The Unnamable | 96 | black | |
 | Tsathoggua | 110 | black | |
 | The Whisperer (and `whisperer_eldritch`) | 200 | pale | 2026-12-20 (rework 3): the change is a change of body, shown on both at once (below, "A change of body"): the gown heaves and splits, the Mi-Go's ellipsoid comes up through the hood and the waxen face falls, the great nippers burst out and fling the hands off, the lesser limbs crack out, it rears and its wings snap open over the chair, and it lifts out of the sagging gown and comes forward on the wing with its buzzing cry |
+| Yeb | 130 | black | 2026-12-21 (Phase 15d): a shudder runs up the pod from its root, the supports' claws gripping; both plates fold down and in over the eye, the pincers crossing before the shrinking cleft, the crests bowed, the lashes drawn in; it holds folded, shuddering, then lifts and lets the plates part again only a little (`snd_fold`, `snd_open`). Nothing is wounded: no blood |
 | Yig | 120 | red | |
 
 The order: the rework list first, each brought to the standard as it is reworked (Charles le Sorcier, the Whisperer, the Flying Polyp,

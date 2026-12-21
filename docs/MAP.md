@@ -413,3 +413,15 @@ New work adds its line here, not to CLAUDE.md.
   `flying_polyp_boss_clips.py` carries the split into the second phase. See `docs/creature_models/flying_polyp.md`.
 - 2026-12-21, the effects rework planned (`docs/FX_FIDELITY.md`: the phase after the enemy models and their weight pass, before the
   rebalance; blows, warnings and changes of phase drawn from the bodies; its research, rules, pilot and measures). Nothing built.
+- 2026-12-21, K’n-yan's twins at the Black Ziggurat (Phase 15d; `docs/creature_models/{nug,yeb}.md`): `tools/creatures/chain_tubes.py`
+  (a creature's chains, each from its root's joints, dressed in a Tripo part by `tube_dress.py` and told apart from the body:
+  `Dressed`), `chain_arc.py` (a chain reached to a point as one even bend: `arc`, `lay`); `tube_dress.py` `largest` and `root`
+  (a part's biggest piece kept, its root end chosen); `tools/creatures/creatures/nug*.py` (Tripo HD gen `a3`, unrigged; `_body` closes
+  and weights it, the lips, throat, folds and knots; `_tentacles` the six crown feelers, two eye stalks and four hung tentacles on
+  chains, dressed in the parts `p1` and `p2`; `nug.py` the 95-bone skeleton, the wrists' limits and the ridge kept off the ground,
+  `_clear`; `_clips`, `_blows`, `_fall`, `_writhe` the chains' motion over every clip, `_paint`) and `yeb*.py` (Tripo HD gen `a2`,
+  unrigged; `_body` closes it and lifts it to float; `_limbs` the four supports, two lashes, trunk and six whips on chains, dressed
+  in the parts `p1`, `r1` and `p3`, the supports' and lashes' bows, `support_pole` and `lash_pole`; `yeb.py` the 85-bone skeleton;
+  `_clips`, `_blows`, `_fall`, `_writhe`, `_paint`); the volleys' `at` on `yeb_ichor` and `yeb_embers` in `data/bossMovesDeep.ts`;
+  `does: 'arrive'` in both scenes of `data/cutscenesDeep.ts`; their feet in `data/creatureSteps.ts` `OWN_STEP`, their phase sounds in
+  `data/creatureFoley.ts`; baked hurt shapes `src/data/hurt/shapes/{nug,yeb}.ts`.
