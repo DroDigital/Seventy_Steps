@@ -8,6 +8,8 @@ of the right now and then working (the "certain motions of her right hand"); her
 waver. She walks short-stepped in a man's overcoat too long for her, the skirts swung by her knees (drape.py); she hurries rather
 than runs, the coat gathered in her left hand. Two clips the game lays over whatever plays (render/models/modelPlayer.ts): `speak`,
 her jaw to his recorded lines, and `phase`, in ephraim_waite_fall.py. Her blows are in _blows.py, her stagger, fall and coming in _fall.py.
+His second phase (2026-12-21) is old Ephraim's carriage in her (ephraim_waite.CARRIED): what both phases play is made again for it
+(`<clip>@1`), stooped, the hands hooked, his face in hers, and he walks as an old man: shorter, heavier steps, the head nodding on each.
 """
 
 from __future__ import annotations
@@ -80,6 +82,25 @@ walk = gaitkit.gait('walk', 60, 1.02, {'L': gaitkit.Foot(0.0, 0.64, lift=0.05, s
                     _walk_carriage)
 
 
+def _old_walk_carriage(u, ch, swing):
+    """His walk in her (his second phase): an old man's, each step come down on heavily, the hips rolling over it, the stooped trunk and
+    the thrust head nodding on each, the hooked hands swinging little."""
+    a = tau * u
+    ch.add('hips', (0.016 * sin(a - 0.5), -0.032 + 0.016 * cos(2 * (a - 0.3 * tau)), 0.0))
+    ch.add('hips_rot', (0.0, -5.0 * cos(a), 3.5 * sin(a - 0.5)))
+    ch.add('spine', (1.2 * cos(2 * (a - 0.3 * tau)), 3.0 * cos(a), -1.5 * sin(a - 0.5)))
+    ch.add('chest', (1.8 * cos(2 * (a - 0.33 * tau)), 3.5 * cos(a), -1.2 * sin(a - 0.5)))
+    ch.add('neck', (1.0 * cos(2 * (a - 0.36 * tau)), 0.0, 0.0))
+    ch.add('head', (-2.0 * cos(2 * (a - 0.38 * tau)), -2.5 * cos(a), 1.0 * sin(a - 0.5)))  # (the nod: the head kept on what it glares at)
+    ch.add('hangL', swung('L', -7.0 * cos(a), 4.0))
+    ch.add('hangR', swung('R', 7.0 * cos(a), 4.0))
+
+
+old_walk = gaitkit.gait('walk', 68, 0.86, {'L': gaitkit.Foot(0.0, 0.66, lift=0.035, strike=12, push=24, flat=0.16, rise=0.62, yaw=-7),
+                                           'R': gaitkit.Foot(0.5, 0.66, lift=0.035, strike=12, push=24, flat=0.16, rise=0.62, yaw=-7)},
+                        _old_walk_carriage)
+
+
 def _run_carriage(u, ch, swing):
     a = tau * u
     ch.add('hips', (0.01 * sin(a - 0.4), -0.06 + 0.024 * cos(2 * (a - 0.27 * tau)), 0.02))
@@ -133,9 +154,33 @@ def speak(sk, mod):
     return c
 
 
+def staged(make, k, named=False):
+    """A clip maker for his phase `k` (his module's STAGE: the carriage, the hands, the face), the clip told its phase on every frame as
+    it is solved (`staging`, its first layer); `named`, it is that phase's own clip (`<clip>@k`: src/data/modelStages.ts)."""
+    def made(sk, mod):
+        was = mod.STAGE[0]
+        mod.STAGE[0] = k
+        try:
+            c = make(sk, mod)
+        finally:
+            mod.STAGE[0] = was
+        c.layers.insert(0, mod.staging)
+        if named:
+            c.name = f'{c.name}@{k}'
+        return c
+    made.__name__ = getattr(make, '__name__', 'clip')
+    return made
+
+
 def clips(sk, mod):
-    carried = [idle(sk, mod)] + [make(sk, mod) for make in (walk, run, turn, hurt_front, hurt_back, hurt_left, hurt_right)]
+    """Her clips: what both his phases play made for each (`<clip>@1`: his carriage in her); what only one of them plays made for it (his
+    module's STAGES); and the change between them (ephraim_waite_fall.phase)."""
     import ephraim_waite_blows as blows
     import ephraim_waite_fall as fall
-    more = [make(sk, mod) for make in (*fall.made(), *blows.blows())]
-    return carried + more + [speak(sk, mod)]
+    import ephraim_waite_knock as knock
+    both = (idle, run, turn, hurt_front, hurt_back, hurt_left, hurt_right, fall.stagger, blows.ephraim_stare, blows.ephraim_storm,
+            blows.ephraim_hold, *knock.blows())
+    out = [staged(make, 0)(sk, mod) for make in (*both, walk, fall.arrive, fall.phase, speak)]
+    out += [staged(make, 1, True)(sk, mod) for make in (*both, old_walk)]
+    out += [staged(make, 1)(sk, mod) for make in (fall.death, blows.ephraim_drawn, blows.ephraim_drawn_out)]
+    return out

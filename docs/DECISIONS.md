@@ -4087,3 +4087,33 @@ them. The drape test (`tests/modelDrapeBuilt.test.ts`, cloth on its body) is a d
   down the file also use; caught when the build made 35 clips, not 31.
 - **Remade from Tripo's files**: the build cache was gone, so the body (the 2026-12-17 export) was fetched again and the tentacle
   exported again from its model (both listed on the sheet). Each came in as before, with the same counts.
+
+## Ephraim Waite's exchange (2026-12-21, the boss rework programme; docs/creature_models/ephraim_waite.md, Phase)
+
+- **The exchange made visible, in the body she has.** The tale has old Ephraim's soul take Asenath's body ("old Ephraim's soul glaring
+  out of that she-devil's eyes"), so nothing new is grown: her carriage, her hands and her face become his. Her first phase keeps
+  Asenath's upright carriage; his second carries her stooped (the hips 2.5 cm lower and 1.2 cm back, the spine, chest and neck bent
+  6, 10 and 5 degrees, the head lifted 13 out of it to glare), the arms hung a little bent and before the thighs, the hands hooked (the fingers 62
+  degrees closed, the thumb 34, the wrists turned in), and his walk is an old man's (`old_walk`: a slower cycle, 68 frames to her 60, shorter
+  strides, the feet lifted 3.5 cm to her 5, a shuffle).
+- **His face as four morphs on hers** (`ephraim_waite_face.py`): the eyes narrowed to a glare (the upper lids down, the lower up), the
+  brow knit and lowered, the mouth pressed thin with its corners pulled down, and the cheeks hollowed. Each comes up on its own beat in
+  the change and stays on through his phase (`base` keys them at the stage's value). They are small (3 to 7 mm), as a face changes.
+- **No blood.** The exchange wounds nothing (PHASE_CHANGES.md: blood only where the change wounds).
+- **Stage clips.** What both phases play (idle, run, turn, the hurts, the stagger, the stare, the storm, the hold, the knock and its
+  rakes) is built in each carriage (`@1`); the walk, his coming, the phase and his speech are hers alone and built once in her first
+  stage; the death and the drawing are his second's alone and built once in it.
+- **The storm's raised hand in the stoop.** Built in his carriage, the right forearm turned 86 degrees in a frame (the gate's limit is
+  75): the hand set as high over the head as in hers was at the arm's full reach from a lower, forward shoulder, and the solver flipped
+  the elbow. In his stage the hand is raised 10 cm lower and 12 cm further forward.
+- **The temples.** Her hands were first set 10 cm out from the middle of her head, which is narrower than the head with its hair
+  (10 to 11 cm a side at the temples, measured on the mesh): they sank into its crown. They are now set on its sides (12.5 cm out), the
+  palms turned in flat against it (the wrist bent 42 degrees from the forearm, within what it can do) and the elbows before her face.
+- **Remade from Tripo's files**: the build cache was gone, so the body was exported again from its rigged model (listed on the sheet)
+  and came in as before (83,040 points, 78 bones, a 2048 px texture).
+- **The temples, and the break.** At the break her head first turned 22 degrees into her own left forearm while the other hand stayed
+  in the air where her head had been; now the head is thrown back (14 degrees) and only a little aside, and her hands are flung off it
+  on the cry before they claw down.
+- **A test for the face** (`tests/modelMorphs.test.ts`): she is added to the bodies that carry morphs, and her face is checked off in
+  every clip of her phase and on in every clip of his, so his second phase can never drop back to Asenath's face.
+

@@ -60,7 +60,7 @@ A row is done when its `phase` clip meets all five. Blood is `data/gore.ts`'s; "
 | Dr Muñoz | 96 | dark | |
 | The Dunwich Horror | 120 | tar | |
 | Edward Hutchinson | 120 | red | |
-| Ephraim Waite | 110 | red | |
+| Ephraim Waite | 110 | red | 2026-12-21 (the rework programme): the exchange made visible: Asenath is struck rigid with a gasp, clutches her temples as a shudder builds up her spine, and on the break flings her hands off her head with a cry that roughens into his; then old Ephraim settles into her bone by bone, stooping from the hips up to the head thrust out to glare, his face (glare, knit brow, set mouth, hollow cheeks) coming up in hers and her hands hooking into his grip. He keeps the stoop, the hooked hands, his face and an old man's walk through his second phase. No blood |
 | Father Dagon | 150 | ichor | 2026-12-20 (the rework programme): the rising of the tale: hunched over his flank, the scales split along both sides and the ichor runs; he heaves up out of the flood to his height, the sail's spines snap erect down his back, the gill covers rip open, and he gives three measured calls |
 | The Flying Polyp (`flying_polyp_boss`) | 92 | black | 2026-12-20 (rework 4): it shudders and draws the air in, two lower throats tear open one after the other in black blood, the lids above them peel back as the wind rises, and the new throats take up the whistle |
 | The Haunter of the Dark | 110 | none | |

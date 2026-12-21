@@ -66,7 +66,7 @@ describe('a soft body', () => {
   });
 
   it('a body without morphs reads none and its poses weigh none', () => {
-    for (const f of readdirSync(DIR).filter((f) => f.endsWith('.s7m') && !['being_from_beyond.s7m', 'the_unnamable.s7m', 'haunter_of_the_dark.s7m', 'innsmouth_hybrid.s7m', 'shunned_house_entity.s7m', 'wilbur_whateley.s7m', 'charles_le_sorcier.s7m', 'father_dagon.s7m', 'dunwich_horror.s7m', 'whisperer.s7m', 'whisperer_eldritch.s7m', 'shoggoth.s7m', 'shoggoth_boss.s7m', 'yithian.s7m', 'flying_polyp.s7m', 'flying_polyp_boss.s7m', 'colossus_pyramids.s7m', 'formless_spawn.s7m', 'mother_hydra.s7m'].includes(f))) { // (the soft bodies, the hybrid's lantern put away once thrown, Wilbur Whateley's feelers put away and his coat burst, the Dunwich Horror's jelly, the Whisperer's shiver and its gown emptied, the Shoggoths' quiver, pods, maw and pustules, the Yithian's basal glide and elastic cone, the Flying Polyps' elastic shimmer, the Colossus's sand heave and crumble, the Formless Spawn's four lobes, and Mother Hydra's four necks put away in her back until she changes: tests/motherHydra.test.ts)
+    for (const f of readdirSync(DIR).filter((f) => f.endsWith('.s7m') && !['being_from_beyond.s7m', 'the_unnamable.s7m', 'haunter_of_the_dark.s7m', 'innsmouth_hybrid.s7m', 'shunned_house_entity.s7m', 'wilbur_whateley.s7m', 'charles_le_sorcier.s7m', 'father_dagon.s7m', 'dunwich_horror.s7m', 'whisperer.s7m', 'whisperer_eldritch.s7m', 'shoggoth.s7m', 'shoggoth_boss.s7m', 'yithian.s7m', 'flying_polyp.s7m', 'flying_polyp_boss.s7m', 'colossus_pyramids.s7m', 'formless_spawn.s7m', 'mother_hydra.s7m', 'ephraim_waite.s7m'].includes(f))) { // (the soft bodies, the hybrid's lantern put away once thrown, Wilbur Whateley's feelers put away and his coat burst, the Dunwich Horror's jelly, the Whisperer's shiver and its gown emptied, the Shoggoths' quiver, pods, maw and pustules, the Yithian's basal glide and elastic cone, the Flying Polyps' elastic shimmer, the Colossus's sand heave and crumble, the Formless Spawn's four lobes, Mother Hydra's four necks put away in her back until she changes: tests/motherHydra.test.ts, and old Ephraim's face come up in Asenath's: below)
       const m = read(f.slice(0, -4));
       expect(morphNames(m)).toEqual([]);
       expect(morphOffsets(m, 0)).toEqual([]);
@@ -94,5 +94,24 @@ describe('a soft body', () => {
       sampleClip(clip, f, pose);
       expect(pose.morph[0]).toBe(0);
     }
+  });
+
+  it("brings old Ephraim's face up in Asenath's in the change of phase, and keeps it through his second phase alone", () => {
+    const m = read('ephraim_waite');
+    expect(morphNames(m)).toEqual(['brow', 'glare', 'mouth', 'gaunt']);
+    const pose = createPose(m.bones.length);
+    const his = (name: string) => name.endsWith('@1') || ['death', 'ephraim_drawn', 'ephraim_drawn_out'].includes(name);
+    for (const [name, clip] of m.clips) {
+      if (name === 'phase') continue;
+      for (const f of [0, clip.frames / 2, clip.frames]) {
+        sampleClip(clip, f, pose);
+        for (const w of pose.morph.slice(0, 4)) expect(w, `${name} at ${f}`).toBeCloseTo(his(name) ? 1 : 0, 3);
+      }
+    }
+    const phase = m.clips.get('phase')!;
+    sampleClip(phase, 0, pose);
+    expect([...pose.morph].every((w) => w === 0)).toBe(true);
+    sampleClip(phase, phase.frames, pose);
+    for (const w of pose.morph.slice(0, 4)) expect(w).toBeCloseTo(1, 3);
   });
 });

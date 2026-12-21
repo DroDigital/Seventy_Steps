@@ -423,3 +423,7 @@ New work adds its line here, not to CLAUDE.md.
   `tools/creatures/creatures/shoggoth_boss_fall.py` (`phase`: the gathering and sag, the shudder, the rearing, the new eyes erupting
   in two waves, the three mouths torn open with their ichor); `shoggoth_boss_body.py` `NEW_EYES` and `TEARS`/`tear_specs`;
   `shoggoth_morphs.py` the `tear<i>` morphs; `shoggoth_boss_clips.py` `FIRST_ONLY`/`SECOND_ONLY` and its `@1` clips.
+- 2026-12-21, Ephraim Waite's change of phase (the boss rework programme; `docs/creature_models/ephraim_waite.md`, Phase):
+  `tools/creatures/creatures/ephraim_waite_face.py` (old Ephraim's face on Asenath's, four morphs: the glare, the knit brow, the set
+  mouth, the hollow cheeks); `ephraim_waite.py` `CARRIED`/`STAGES`/`HUNG`/`HANDS` (each phase's carriage, hang and grip) and
+  `staging`; `ephraim_waite_fall.py` `phase` (the exchange); `ephraim_waite_clips.py` `old_walk`, `staged` and its `@1` clips.

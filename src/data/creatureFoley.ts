@@ -92,4 +92,11 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     tear: far('shoggothTear'),
     settle: near('shoggothSettle'),
   },
+  ephraim_waite: { // (the boss rework programme, his `phase`: Asenath struck rigid with a gasp, her cry roughening into his on the break, her spine creaking into his stoop, the knuckles cracking as her hands hook into his grip, and his rasping breath)
+    gasp: near('ephraimGasp'),
+    exchange: far('ephraimExchange'),
+    creak: near('ephraimCreak'),
+    knuckle: near('ephraimKnuckle'),
+    rasp: near('ephraimRasp'),
+  },
 };
