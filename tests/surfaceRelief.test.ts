@@ -151,11 +151,19 @@ describe('surface relief sets (2026-12-20)', () => {
     expect(patternForm('stone').height.length).toBe(PSX_SIZE * PSX_SIZE);
   });
 
-  it('is quick to make: a set in well under the time its colour takes', () => {
+  // timed against the colour on the same machine, not in milliseconds: a CI runner under the audit's load is slower than any bound set here
+  // (2026-12-21: tile's 47 ms here was 69 there). A set takes 0.6–2.2 times its colour (the PS1 kinds the most: their colour is quick).
+  it('is quick to make: a set in no more than three times the time its colour takes', () => {
+    const colourMs = (kind: TextureKind, seed: number): number => {
+      const start = performance.now();
+      generateTexture(kind, seed);
+      return performance.now() - start;
+    };
     for (const kind of KINDS) {
       set(kind, 1);
       const ms = Math.min(...[2, 3, 4].map((seed) => set(kind, seed).ms));
-      expect(ms, kind).toBeLessThan(60);
+      const colour = Math.min(...[2, 3, 4].map((seed) => colourMs(kind, seed)));
+      expect(ms, kind).toBeLessThan(3 * colour + 8); // (a few milliseconds over, for the kinds whose colour is quickest)
     }
   });
 });
