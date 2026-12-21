@@ -12,27 +12,31 @@ import { createWorldMaterial, worldUniforms as u } from '../src/render/worldMate
 const N = TEXTURE_SIZE;
 const SIZE = 384;
 
-/** Studs four by four a tile: their form's set, and a grey colour with a blue mark at each crown. */
-function studs(): { colour: THREE.DataTexture; layer: readonly [number, number] } {
+/**
+ * Studs four by four a tile (or, `pits`, hollows): their form's set, and a grey colour with a blue mark at each crown (or each hollow's floor).
+ * `deep`: the parallax's depth (metres) the layer is given (2026-12-21).
+ */
+function studs(pits = false, deep = 0): { colour: THREE.DataTexture; layer: readonly [number, number, number] } {
   const h = new Float32Array(N * N);
   const pixels = new Uint8Array(N * N * 4);
   for (let y = 0; y < N; y++) {
     for (let x = 0; x < N; x++) {
       const [fx, fy] = [((x + 0.5) / N) * 4, ((y + 0.5) / N) * 4];
       const r = Math.hypot(fx - Math.floor(fx) - 0.5, fy - Math.floor(fy) - 0.5) / 4; // tile units
-      h[y * N + x] = r < 0.09 ? Math.sqrt(1 - (r / 0.09) ** 2) : 0;
+      const dome = r < 0.09 ? Math.sqrt(1 - (r / 0.09) ** 2) : 0;
+      h[y * N + x] = pits ? 1 - dome : dome;
       const mark = r < 0.03;
       pixels.set(mark ? [50, 50, 230, 255] : [128, 128, 128, 255], (y * N + x) * 4);
     }
   }
-  const set = deriveRelief(h, N, { strength: 1, depth: 8, range: 1, cavity: 0, floor: 1, bevel: 1, scales: [1, 0, 0], invert: false });
+  const set = deriveRelief(h, N, { strength: 1, depth: 8, range: 1, cavity: 0, floor: 1, bevel: 1, scales: [1, 0, 0], invert: false, deep });
   const colour = new THREE.DataTexture(pixels, N, N);
   colour.magFilter = THREE.NearestFilter;
   colour.minFilter = THREE.NearestMipmapNearestFilter;
   colour.wrapS = colour.wrapT = THREE.RepeatWrapping;
   colour.generateMipmaps = true;
   colour.needsUpdate = true;
-  return { colour, layer: reliefLayerFrom('test:studs', set.data, set.scale) };
+  return { colour, layer: reliefLayerFrom(`test:${pits ? 'pits' : 'studs'}:${deep}`, set.data, set.scale, deep) };
 }
 
 export function renderRelief() {
@@ -88,15 +92,15 @@ export function renderRelief() {
     m.uniforms.uGloss.value.set(0, 1, 0);
     return m;
   };
-  const withSlot = (m: THREE.ShaderMaterial, slot: readonly [number, number] | null): THREE.ShaderMaterial => {
-    const s = new Float32Array([-1, 0, -1, 0, -1, 0, -1, 0, -1, 0]);
+  const withSlot = (m: THREE.ShaderMaterial, slot: readonly [number, number, number] | null): THREE.ShaderMaterial => {
+    const s = new Float32Array([-1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0]);
     if (slot) s.set(slot, 0);
     m.uniforms.uReliefSlot.value = s;
     return m;
   };
 
   /** The crowns' marks, each as the middle of its own blot of blue pixels; a blot cut by a turned copy's blend or the frame's edge is left out. */
-  const crowns = (marks: Uint8Array): number[] => {
+  const crowns = (marks: Uint8Array, least = 30, most = 70): number[] => {
     const blue = (i: number): boolean => marks[i * 4 + 2] > marks[i * 4] * 2 && marks[i * 4 + 2] > 90;
     const seen = new Uint8Array(SIZE * SIZE);
     const found: number[] = [];
@@ -118,7 +122,7 @@ export function renderRelief() {
           stack.push(j);
         }
       }
-      if (!edge && n >= 30 && n <= 70) found.push(Math.round(sy / n) * SIZE + Math.round(sx / n));
+      if (!edge && n >= least && n <= most) found.push(Math.round(sy / n) * SIZE + Math.round(sx / n));
     }
     return found;
   };
@@ -146,7 +150,90 @@ export function renderRelief() {
     return { studs: found.length, right, wrong };
   };
 
+  /**
+   * 2026-12-21, the parallax: hollows looked at aslant from +z, 45 degrees down. Each hollow's floor is seen where the eye's ray meets it, so its
+   * mark moves on the screen toward the eye by the depth (the slant is 1 to 1): the marks' shift in pixels, along the screen's way toward the eye.
+   */
+  const aslant = () => {
+    const pits = studs(true, 0.1);
+    const pitMaterial = (deep: boolean): THREE.ShaderMaterial => {
+      const m = withSlot(studMaterial(false), deep ? pits.layer : [pits.layer[0], pits.layer[1], 0]);
+      m.uniforms.uMap.value = pits.colour;
+      return m;
+    };
+    const at = new THREE.Vector3(0, 0, 0);
+    mesh.position.copy(at);
+    mesh.rotation.set(-Math.PI / 2, 0, 0);
+    mesh.scale.set(1, 2, 1); // (long enough down the screen to fill it, looked at aslant)
+    camera.position.set(0, 6, 6);
+    camera.up.set(0, 1, 0);
+    camera.lookAt(at);
+    camera.updateMatrixWorld();
+    u.uCamPos.value.copy(camera.position);
+    lights({ ambient: 0.8 });
+    mesh.material = pitMaterial(false);
+    const flat = crowns(pixels(), 20, 120);
+    mesh.material = pitMaterial(true);
+    const deep = crowns(pixels(), 20, 120);
+    mesh.scale.set(1, 1, 1);
+    // the way toward the eye on the screen: a step along +z, projected
+    const [a, b] = [new THREE.Vector3(0, 0, 0).project(camera), new THREE.Vector3(0, 0, 0.1).project(camera)];
+    const way = new THREE.Vector2((b.x - a.x) * SIZE / 2, (b.y - a.y) * SIZE / 2);
+    const expected = way.length(); // 0.1 m of depth at a slant of 1 to 1: 0.1 m along the face
+    way.normalize();
+    const shifts: number[] = [];
+    for (const i of deep) {
+      const [x, y] = [i % SIZE, Math.floor(i / SIZE)];
+      let best = Infinity;
+      let shift = 0;
+      for (const j of flat) {
+        const [dx, dy] = [x - (j % SIZE), y - Math.floor(j / SIZE)];
+        if (dx * dx + dy * dy < best) [best, shift] = [dx * dx + dy * dy, dx * way.x + dy * way.y]; // (y: rows read from the bottom, as the screen's)
+      }
+      if (best < 16 * 16) shifts.push(shift);
+    }
+    return { marks: deep.length, matched: shifts.length, expected, shifts };
+  };
+
+  /**
+   * 2026-12-21, the shadow: studs looked at square on from high above, the moon 35 degrees up on their +x side. With the parallax, the flat floor
+   * just past each stud's -x rim lies in the stud's shadow (out to about 3 cm of it, at this height and depth), darker than the same studs' slopes
+   * alone leave it; the floor just past its +x rim, toward the moon, is not (the next stud's shadow begins some 9 cm further on). Only the studs
+   * within a metre of the eye's foot are read, where the eye looks within 7 degrees of square on and its own parallax moves the floor by a pixel at most.
+   */
+  const shadowed = () => {
+    const deep = studs(false, 0.08);
+    const studAt = (withDeep: boolean | null): THREE.ShaderMaterial =>
+      withSlot(studMaterial(false), withDeep === null ? null : withDeep ? deep.layer : [deep.layer[0], deep.layer[1], 0]);
+    place(true, new THREE.Vector3(0, 0, 0));
+    camera.position.set(0, 9, 0);
+    camera.updateMatrixWorld();
+    u.uCamPos.value.copy(camera.position);
+    lights({ ambient: 0.8 });
+    mesh.material = studAt(null);
+    const found = crowns(pixels()).filter((i) => Math.hypot((i % SIZE) - SIZE / 2, Math.floor(i / SIZE) - SIZE / 2) < 64);
+    const sun = u.uLightDir.value.clone();
+    u.uLightDir.value.set(1, Math.tan((35 * Math.PI) / 180), 0).normalize();
+    lights({ moon: 1.5 });
+    mesh.material = studAt(true);
+    const lit = pixels();
+    mesh.material = studAt(false);
+    const plain = pixels();
+    u.uLightDir.value.copy(sun);
+    let [away, toward, count] = [0, 0, 0];
+    for (const i of found) {
+      for (const d of [12, 13]) { // (a stud's rim is 11.5 pixels from its crown)
+        away += luma(lit, i - d) - luma(plain, i - d);
+        toward += luma(lit, i + d) - luma(plain, i + d);
+        count++;
+      }
+    }
+    return { studs: found.length, away: away / count, toward: toward / count, floor: found.reduce((n, i) => n + luma(plain, i + 12) + luma(plain, i - 12), 0) / (2 * found.length) };
+  };
+
   setRelief(true);
+  const parallax = aslant();
+  const shadow = shadowed();
   const orientation = {
     floor: facing(true, false, new THREE.Vector3(0, 0, 0)),
     wall: facing(false, false, new THREE.Vector3(0, 0, 0)),
@@ -187,8 +274,10 @@ export function renderRelief() {
   };
 
   lights({ ambient: 0.6 });
-  const skyOff = render(withRelief, false);
-  const skyOn = render(withRelief, true);
+  const level = reliefSlot('cobble', 1, () => generateTexture('cobble', 1))!;
+  const cavityOnly = withSlot(cobble(), [level[0], level[1], 0]); // (no parallax: the sky's light is read pixel against pixel)
+  const skyOff = render(cavityOnly, false);
+  const skyOn = render(cavityOnly, true);
   let [least, most, total] = [Infinity, 0, 0];
   for (let i = 0; i < SIZE * SIZE; i++) {
     const [a, b] = [luma(skyOn, i), luma(skyOff, i)];
@@ -206,5 +295,5 @@ export function renderRelief() {
   };
   const light = { ambient: perLight({ ambient: 0.6 }), moon: perLight({ moon: 0.9 }), lantern: perLight({ lantern: 1.2 }), lamp: perLight({ lamp: 1 }) };
   setRelief(false);
-  return { orientation, switched, sky, light };
+  return { orientation, switched, sky, light, parallax, shadow };
 }

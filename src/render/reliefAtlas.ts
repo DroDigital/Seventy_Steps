@@ -4,7 +4,7 @@
  * the layer is promised at once and made, from the colour's own structure (render/reliefMaps.ts), only while the relief is switched on:
  * switched off, nothing is made and nothing is sent to the GPU but a texel. The array doubles when it is full.
  * Switched on, a set is made a row at a time within a few milliseconds of each frame (`reliefTick`, main.ts), never all at once on the frame
- * a material is made or the switch is thrown; until it is ready its layer is level (slopes 128, cavity 128, form 0) and draws as no relief.
+ * a material is made or the switch is thrown; until it is ready its layer is level (slopes 128, cavity 128, form 255: all at the top, so the parallax moves nothing) and draws as no relief.
  */
 import * as THREE from 'three';
 import { SURFACE_RELIEF } from '../data/surfaceRelief';
@@ -24,7 +24,7 @@ function arrayTexture(data: Uint8Array, depth: number): THREE.DataArrayTexture {
   return tex;
 }
 
-const blank = new THREE.DataArrayTexture(new Uint8Array([128, 128, 128, 0]), 1, 1, 1);
+const blank = new THREE.DataArrayTexture(new Uint8Array([128, 128, 128, 255]), 1, 1, 1);
 blank.name = 'relief:none';
 blank.needsUpdate = true;
 
@@ -37,7 +37,7 @@ export const reliefUniforms = {
 type Job = Generator<void, Omit<ReliefSet, 'ms'> | null>;
 interface Layer { kind: TextureKind; seed: number; colour: () => Uint8Array; made: boolean; queued: boolean; job?: Job; spent: number }
 
-const LEVEL = [128, 128, 128, 0]; // a layer not yet made: no slope, a cavity of exactly 1, no form
+const LEVEL = [128, 128, 128, 255]; // a layer not yet made: no slope, a cavity of exactly 1, the form level at its top (2026-12-21: 0 would sink the whole face by the parallax's depth)
 const layers: Layer[] = [];
 const queue: number[] = []; // the layers asked for and not yet made, oldest first
 const byKey = new Map<string, number>();
@@ -129,10 +129,11 @@ export function reliefFinish(): number {
 }
 
 /**
- * The layer of `kind` with `seed` and the slope a byte of 1 means there, times the kind's strength; or null where the kind takes no relief.
+ * The layer of `kind` with `seed`, the slope a byte of 1 means there, times the kind's strength, and its parallax's depth in metres (the world
+ * shader's `uReliefSlot`); or null where the kind takes no relief.
  * `colour` gives the texture's own pixels, read only when the set is made.
  */
-export function reliefSlot(kind: TextureKind, seed: number, colour: () => Uint8Array): readonly [layer: number, scale: number] | null {
+export function reliefSlot(kind: TextureKind, seed: number, colour: () => Uint8Array): readonly [layer: number, scale: number, deep: number] | null {
   const tune = SURFACE_RELIEF.kinds[kind];
   if (!tune) return null;
   const key = `${kind}:${seed}`;
@@ -144,11 +145,11 @@ export function reliefSlot(kind: TextureKind, seed: number, colour: () => Uint8A
     reliefStats.layers = layers.length;
   }
   if (on) want(i);
-  return [i, tune.range * tune.strength];
+  return [i, tune.range * tune.strength, tune.deep];
 }
 
 /** A layer of bytes made elsewhere (a WebGL fixture's studs: tests/renderRelief.ts), and its slot, as `reliefSlot` gives one. */
-export function reliefLayerFrom(key: string, bytes: Uint8Array, scale: number): readonly [layer: number, scale: number] {
+export function reliefLayerFrom(key: string, bytes: Uint8Array, scale: number, deep = 0): readonly [layer: number, scale: number, deep: number] {
   let i = byKey.get(key);
   if (i === undefined) {
     i = layers.length;
@@ -156,7 +157,7 @@ export function reliefLayerFrom(key: string, bytes: Uint8Array, scale: number): 
     byKey.set(key, i);
   }
   put(i, bytes);
-  return [i, scale];
+  return [i, scale, deep];
 }
 
 /** Switch the relief on or off for every world material at once; on, the sets promised so far are queued, to be made over the next frames. */
@@ -182,7 +183,7 @@ export function holdRelief(value: boolean | null): void {
 export const reliefHeld = (): boolean | null => held;
 
 /** Development builds only (ui/debugHooks.ts): what the world shader shows of the relief. */
-export const RELIEF_VIEWS = ['full', 'normals only', 'cavity only', 'height', 'cavity', 'normals'] as const;
+export const RELIEF_VIEWS = ['full', 'normals only', 'cavity only', 'self-shadow', 'cavity', 'normals'] as const;
 export function setReliefView(view: number): void {
   reliefUniforms.uReliefOn.value.y = view;
 }

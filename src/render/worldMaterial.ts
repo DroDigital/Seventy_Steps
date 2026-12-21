@@ -277,12 +277,12 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
     });
   }
   const relief = solid && !o.bomb ? RELIEF[o.texture] ?? 0 : 0;
-  // 2026-12-20: each slot's surface relief (render/reliefAtlas.ts): its layer and the slope a byte means, or -1 where it has none
-  const reliefSlots = new Float32Array([-1, 0, -1, 0, -1, 0, -1, 0, -1, 0]);
+  // 2026-12-20: each slot's surface relief (render/reliefAtlas.ts): its layer, the slope a byte means and its parallax's depth, or -1 where it has none
+  const reliefSlots = new Float32Array([-1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0]);
   if (solid && !o.tread && !o.wake && !o.sway && !o.gloss && !o.neutralCloth && finish !== 'polished' && finish !== 'metal') {
     [o.texture, o.texture2, o.texture3, o.texture4, o.texture5].forEach((kind, i) => {
       const slot = kind && reliefSlot(kind, o.seed ?? 1, () => map(kind).image.data as Uint8Array);
-      if (slot) reliefSlots.set(slot, i * 2);
+      if (slot) reliefSlots.set(slot, i * 4);
     });
   }
   const roadRelief = solid && o.texture2 ? RELIEF[o.texture2] ?? 0 : 0;

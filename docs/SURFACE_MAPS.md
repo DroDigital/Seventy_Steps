@@ -322,3 +322,69 @@ Each procedural kind's height comes from the fields its colour is drawn from, ne
 - **Shader:** unchanged since Phase 3, about +12% at worst on SwiftShader with the switch on, and about +4% off.
 - **`?bench`:** cannot resolve it here, as in Phase 3. Under SwiftShader at 640×360 every row reads 1 fps with the relief off and on; the worst frames are 907–1663 ms off and 834–1897 ms on, and the two ranges overlap. At 1 fps the sets are barely made during a run (2 ms a frame), so it measures the shader's sampling more than the relief itself.
 - **Hardware GPU:** still unmeasured. The setting turns it off where it costs.
+
+---
+
+# The parallax (2026-12-21)
+**Why:** asked after Phase 4: "the creases just look a little darker but not actually going into the material". The relief turned a normal and darkened the hollows, and that was all. The old colour-alpha parallax (`render/relief.ts`) moved only two slots by about 2 cm, faded out within 14 m and below a cosine of 0.25, and its shift was clamped to 0.045 of a tile. A joint looked painted at any angle you would stand at.
+
+## What was built
+- **The eye's ray marched into the form** (`shaders/relief.ts` `reliefMarch`).
+  - Every map slot (base, road, road edge, patch) carries the depth of its kind (`SURFACE_RELIEF.kinds.<kind>.deep`, metres from the form's lowest to its highest) beside its layer (`uReliefSlot`, a `vec4` each).
+  - The uv the eye's ray crosses per metre of depth comes from the screen derivatives of the uv and the world point (`reliefRays`), so no tangents are needed and the four turned copies of bombing are marched in their own frames (`world.ts` `tileCopy`).
+  - The march is a linear search over the atlas's form (A, 1 = high) with one interpolation between the last two steps. It takes 10 to 40 steps, about one and a half per texel of the ray's length, and the ray is held to 16 texels.
+  - The colour and the relief are read where the ray meets the form, so a joint's far wall hides its floor and a flag stands proud.
+- **The key light's ray from there** (the same march, rising: 10 steps, up to 24 texels).
+  - The key light is the lantern, the lamps and the moon, summed as directions weighted by how much of each reaches the point (`reliefKeyLight`).
+  - Where a crest stands over the ray, the key light's share falls (`rel.w`). That share scales the lantern's facing, the lamps' light and gloss, the floor streak and, now, the moon.
+- **The slopes in full.**
+  - The lantern, the lamps and the moon each take the Lambert ratio of the turned normal to the face's own: `1 − dot(grad, L) / max(dot(n, L), 0.25)`, held to 0..2.5.
+  - A wall lit along its face then shows its joints, where a halved normal had left them faint.
+  - The moon now takes slopes (D2 widened): moonlit cobbles and flags were the flattest thing on screen.
+- **The forms deepened where a joint is the point.**
+  - `slab`'s joints are flat-floored slots 2.2 texels wide (`joints.floor`), and each flag leans a little on its own (`joints.tilt`, hashed per cell: `reliefForm.ts` `cellOf`, `leanOf`), so neighbouring flags catch the light apart.
+  - `wood`'s boards the same, more gently.
+- **The fades loosened.**
+  - The parallax eases in between cosines of 0.035 and 0.12: none along the face itself, where it would smear.
+  - It eases out between 12 and 26 m.
+  - The slopes now ease out between 9 and 20 m (was 6–14 m), and by a texel's area on screen, not its longest side, which a glancing look stretches (`lod` 0.75–2.5).
+- **An unmade layer gives none.** The level layer, and a layer before its set is made, is `[128, 128, 128, 255]`: the form at its top, so the ray meets it at once.
+- **Off is unchanged.** With the relief off, the old parallax (`shaders/parallax.ts`) is drawn as before, and the frame is still `main`'s.
+
+## Thresholds
+| # | Threshold | Result | Pass |
+|---|---|---|---|
+| 1 | Off: 0 bytes differ from `main` | the WebGL fixture's off cases unchanged; the old parallax keeps its own path when off | yes |
+| 2 | Base colour RGB identical | `tests/textureParity.test.ts` unchanged (the colour is read at the moved uv, never altered) | yes |
+| 3 | Mean luminance within ±2% | the crypt's three views: −0.33%, +1.08%, +0.15% (off → on, held) | yes |
+| 4 | Colour L1 ≤ 4% | 4.86%, 4.33%, 2.63%: two views over it | **relaxed** |
+| 5 | Ambient: no pixel below 0.6 × its indirect share | the cavity is unchanged; the sky-only fixture (relief with no depth) still 0.6 or more | yes |
+| 6 | Per light mean Δ ≤ 1/255 | **now ≤ 2/255**, and each light must change more than 10% of the pixels it lights (the fixture: moon, lantern, lamp) | relaxed |
+| 7 | Moon: differs only by cavity | **withdrawn**: the moon takes the slopes and the self-shadow now | — |
+
+Thresholds 4, 6 and 7 held the relief subtle, which is what was found wanting. Threshold 4 measures how far the frame's colours move, and a joint that truly sinks moves them; luminance (3) is the one that still guards against a darker or lighter world.
+
+**New fixture checks** (`tests/surfaceReliefWebGL.test.ts`, `tests/renderRelief.ts`):
+- **Parallax.** Hollows seen aslant move toward the eye by the amount the depth and the view give: at least 40 marks matched, 95% of them shifted the right way, and the median within 0.6–1.4 × the expected shift.
+- **Self-shadow.** Studs under a moon at 35° each darken the floor on their far side (by more than a quarter of the floor's light) and leave the near side within 8%.
+
+## Stills
+Curwen's crypt, held A/B in one session at 1280×720, ×2.5 gain (`window.relief.set`), off → on:
+
+| View | Arguments | Pixels changed (`main` → now) | Mean |Δ| luminance (`main` → now) |
+|---|---|---|---|
+| Third person, the flags | `p:0:-7:2.6:0:-1:0` | 4.84% → 31.26% | 0.79 → 8.24 |
+| Along the wall | `p:4:-6:1.7:5.6:6:1.6` | 4.37% → 17.77% | 0.61 → 3.37 |
+| Toward the torches | `p:1:0:2.2:5:4:0` | (`main` on only) → 19.00% | → 4.57 |
+
+**What it looks like:**
+- The flags stand proud, and their joints sink with a lit far wall and a shadowed near lip.
+- A low look along the floor shows the joints as grooves, not lines.
+- Toward a torch, the lit rims are bright: the strongest the relief gets.
+
+## Cost
+- **Held frames in the game** (SwiftShader, 1280×720, the crypt; off → on): `main` +3% to +6%; now +10% to +17%. The march is the cost: up to 40 steps on the base and the patch, more on a road with its edge.
+- **Samplers:** unchanged, 13 at most.
+- **Uniforms:** `uReliefSlot` is five `vec4`s, where it was five `vec2`s, each of which already took a vector.
+- **Making the sets:** unchanged.
+- **Hardware GPU:** still unmeasured. The setting turns all of it off.

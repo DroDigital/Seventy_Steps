@@ -23,7 +23,7 @@ describe('surface relief made off the frame (2026-12-20)', () => {
     expect(reliefStats.made).toBe(made); // asked for, not made on the frame that asked
 
     const level = layerOf(slot[0]);
-    for (let o = 0; o < LAYER; o += 4) expect([level[o], level[o + 1], level[o + 2], level[o + 3]]).toEqual([128, 128, 128, 0]);
+    for (let o = 0; o < LAYER; o += 4) expect([level[o], level[o + 1], level[o + 2], level[o + 3]]).toEqual([128, 128, 128, 255]); // (the form at its top: the parallax moves nothing)
 
     const budget = 1;
     const ticks: number[] = [];
