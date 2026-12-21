@@ -24,8 +24,10 @@ HL_REST = tuple(float(v) for v in bd.WRIST_L)
 HR_REST = tuple(float(v) for v in bd.WRIST_R)
 FL_REST = (1.66, 0.95, -4.09)
 FR_REST = (-1.66, 0.95, -4.09)
-EL_POLE = (2.46, 4.35, 0.62)
-ER_POLE = (-2.46, 4.35, 0.62)
+# The solver projects a direction perpendicular to the shoulder-to-wrist line.
+# Let the elbow fold behind it, with enough outward clearance for the ribs.
+EL_POLE = (.38, 0.0, -1.0)
+ER_POLE = (-.38, 0.0, -1.0)
 KL_POLE = (1.54, 2.50, -5.40)
 KR_POLE = (-1.54, 2.50, -5.40)
 
