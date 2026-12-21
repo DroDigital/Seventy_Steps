@@ -300,7 +300,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const struck = isForm(model) ? null : gore.body(d.id, model); // (a form is not struck: steel goes through it)
       boneMatrices(model, struck ? gore.flinch(struck, model, pose, place.yaw, dt) : pose, place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)
       skinTexels(model, s, place, rows, o + SKIN_HEADER * 4);
-      batch.fur?.(row, lod, body.fur ??= createFurState(model.bones.length), s.wp, dt, scale);
+      if (!__DEMO__) batch.fur?.(row, lod, body.fur ??= createFurState(model.bones.length), s.wp, dt, scale);
       MODEL_STEPS.own.add(d.id);
       if (kind === 'carried') layContacts(model, heard, mats, { id: d.id, yaw: place.yaw, scale, time }); // a hand, a hoof or a foot come down: its print, its dust, its ring on the water and its sound are there (modelSteps.ts)
       layMarks(model, heard, mats, { id: d.id, yaw: place.yaw, scale, time }, blood); // its own sounds and its blood, wherever its clips mark them (modelMarks.ts)

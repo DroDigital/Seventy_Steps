@@ -151,7 +151,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
   const veil = veils ? level(veils.lod, 0, veils, dress(true, pageTexture(model, veilPage(model), filter))) : null; // (every level of detail wears them)
   const all = veil ? [...levels, veil] : levels;
   // Line segments share the skin's page and bones. Only a live body supplies a row of springs.
-  const fur = model.id === 'colossus_pyramids' ? (() => {
+  const fur = !__DEMO__ && model.id === 'colossus_pyramids' ? (() => {
     const width = model.bones.length;
     const data = new Float32Array(width * capacity * 4);
     const motion = new THREE.DataTexture(data, width, capacity, THREE.RGBAFormat, THREE.FloatType);
