@@ -1,3 +1,4 @@
+import { SURFACE_RELIEF } from '../../data/surfaceRelief';
 import { LAMP_SHADOW_GLSL } from './lampShadow';
 import { WINDOW_LIGHT_GLSL as WINDOW_SPILL_GLSL } from './windowLight';
 
@@ -83,7 +84,23 @@ vec3 lampLight(vec3 p, vec3 n, float facing) {
  * `power` how tight the streak is; the streaks share the diffuse ceiling so overlapping torches never burn the floor white.
  */
 export const LAMPS_GLOSS_GLSL = /* glsl */ `
-vec3 lampLightGloss(vec3 p, vec3 n, vec3 nl, vec3 nh, float facing, vec3 eye, float power, out vec3 streak) { // (nl, nh: the normals the light and its streak fall by, which a texture's relief may turn: shaders/relief.ts; n: the face's own, for the shadow)
+// 2026-12-21 (surface relief, the review: shaders/relief.ts): the share of a light at \`dir\` a facet of the relief takes against the flat face
+// \`n\`. \`nt\` is the face's normal less the slope, unnormalised: its length is the facet's area over the face's, so the facet takes the light of
+// its patch of the face and a tile takes in all what the flat face would (but what Lambert's law clips). Each side is lifted by the light that
+// wraps about (data/surfaceRelief.ts \`wrap\`) and one is taken over the other; above 1 the share eases toward \`most\` (a face turned full to
+// the light over the flat face) and never passes it, so no facet outshines a face that looks into the light. Exactly 1 where nt is n (a face
+// with no relief keeps its light to the bit).
+float turnedShare(vec3 n, vec3 nt, vec3 dir, float most) {
+  if (nt == n) return 1.0;
+  float r =(max(dot(nt, dir), 0.0) + ${SURFACE_RELIEF.wrap.toFixed(3)}) / (max(dot(n, dir), 0.0) + ${SURFACE_RELIEF.wrap.toFixed(3)});
+  if (r > 1.0) {
+    float room = max(most - 1.0, 1e-4);
+    r = 1.0 + room * (1.0 - exp((1.0 - r) / room));
+  }
+  return r;
+}
+
+vec3 lampLightGloss(vec3 p, vec3 n, vec3 nl, vec3 nh, float facing, vec3 eye, float power, out vec3 streak) { // (nl, nh: the relief's facet, unnormalised for its light and normalised for its streak: shaders/relief.ts; n: the face's own, for the shadow)
   vec3 sum = vec3(0.0);
   streak = vec3(0.0);
   if (outsideLamps(p)) return sum;
@@ -97,7 +114,8 @@ vec3 lampLightGloss(vec3 p, vec3 n, vec3 nl, vec3 nh, float facing, vec3 eye, fl
     float x2 = x * x;
     float win = 1.0 - x2 * x2;
     vec3 dir = to / max(d, 0.001);
-    float face = mix(1.0, max(dot(nl, dir), 0.0), facing);
+    float face = mix(1.0, max(dot(n, dir), 0.0), facing);
+    face *= turnedShare(n, nl, dir, 1.0 / max(face, 0.001)); // (2026-12-21, the review: the relief's facet, bounded; the turned normal in the facing alone let a joint's wall take more than a wall facing the lamp)
     float sh = 1.0;
     float slot = uLampSlot[i];
     if (slot > -0.5) sh = lampShadowOf(int(slot + 0.5), p, n);

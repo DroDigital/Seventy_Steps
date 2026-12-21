@@ -388,3 +388,71 @@ Curwen's crypt, held A/B in one session at 1280×720, ×2.5 gain (`window.relief
 - **Uniforms:** `uReliefSlot` is five `vec4`s, where it was five `vec2`s, each of which already took a vector.
 - **Making the sets:** unchanged.
 - **Hardware GPU:** still unmeasured. The setting turns all of it off.
+
+# The review (2026-12-21)
+**Why:** asked after the parallax: "Review the update again and make it look even better in every way". Stills of every material, light, weather and angle (held A/B in one session each), and the shaders read line by line.
+
+## What was found
+- **A glowing seam.** In the Outsider's nave, a joint's wall facing the lantern took up to 2.5 times the flat wall's light: more than any wall facing the lantern, a bright line at every joint. The lamps took the turned normal in their facing alone, unbounded.
+- **Joints like piping.** The crypt's joints caught the highlight on their floors and on the facets' rims, so they read as raised rims, not grooves.
+- **Dashes on the Library's runner.** The parallax moved a 4 mm pile, less than a texel, and stirred the weave into dashes.
+- **Flat brick, alike setts.** Each brick's face was flat, and every sett a dome like the next.
+- **Ghosts.** Where the ground's turned copies cross-fade, each copy marched its own way, so both showed at once, one beside the other.
+- **Pools of sky** (found while this was being done). With water in every kind's hollows, the low view in the rain stood pale pools in the leaf litter and turf, 31% brighter there than with no relief.
+- **The far faces took the near faces' steps**, counted in texels of the full-size tile, when the mip they read has a quarter or fewer of them.
+
+## What was done
+- **Each light bounded** (`shaders/common.ts` `turnedShare`).
+  - The facet is `n − gradient`, unnormalised, so a tile takes in what the flat face would.
+  - Its light over the flat face's, both lifted by `wrap` (0.15), eases toward what a face turned full to the light takes, and never passes it.
+  - The lantern, the lamps and the moon all take it, and it is exactly 1 where there is no relief.
+- **Highlights toward the crests** (`gloss`: from 0.3 of the form, whole at 0.75), the moon's glint on the facets as the lantern's.
+- **Water where the ground holds it.**
+  - In rain, a realm's damp, a road's ruts or a drowned hall, the hollows fill to `water` (0.25 of the form at the wettest), times the kind's `pool` (`data/surfaceRelief.ts`).
+  - The water is a puddle: flat, darker by 0.3, a mirror to the post pass, ringing under the rain.
+  - What is laid or hard holds it whole: cobble, stone, slab, brick, rock, tile, mud, flesh. Wood and dirt hold 0.6 of it, rot 0.5.
+  - Turf, leaf litter, sand, gravel and snow drink it.
+- **The hollows filled first.** A road's drifted dirt fills its joints to 0.85 of the form at the dirtiest, the setts' tops clean. A realm's coat lies in the hollows first, its crests showing through (`coat`).
+- **Layers meeting by their forms** (`shaders/relief.ts`).
+  - Where two layers meet, the higher form shows over a band `blend` (0.12) deep. This applies to the ground's turned copies, a road's ragged edge (setts standing out of the turf), a patch (in the ground's hollows first) and a region's border.
+  - Two copies of one layer compare their forms as they stand (`heightShare`).
+  - Two layers compare each about its own mean (`heightShareAbout`), read from the atlas's last mip: one texel, made by the GPU as the layer is.
+- **The Library's runner** has no parallax (`deep` 0); its slopes and cavity stay.
+- **The march's steps** are counted in texels of the mip the form is read at: from 6 to 40 into the form, from 3 to 10 toward the light.
+- **The forms** (`textureMasonry.ts`).
+  - A brick's face is pillowed and leans a little its own way, and a few are spalled.
+  - A sett is tilted its own way, one in seven sunk lower, its top pitted.
+  - The colours are unchanged to the byte.
+
+## Thresholds
+| # | Threshold | Result | Pass |
+|---|---|---|---|
+| 1 | Off: 0 bytes differ | the fixture's off and no-layer cases unchanged | yes |
+| 2 | Base colour RGB identical | `tests/textureParity.test.ts` unchanged | yes |
+| 3 | Mean luminance within ±2% | held stills, off → on: the hub's low view +0.5% dry, +0.2% in the rain; the cobbles in the rain +0.8%; Dunwich +0.5% | yes |
+| 6 | Per light mean Δ ≤ 2/255 | **within 1/255 again**: moon −0.33, lantern −0.65, lamp +0.10; each changes 84–96% of what it lights | yes |
+| new | No lit pixel past a face turned full to the light | 0 of 139,854 read (22,669 with the bound taken away); the most 1.022 of the ceiling | yes |
+| new | Water at a pit's floor, none where the ground drinks it | in a drowned hall's damp a pit's floor is a mirror (alpha 235, against 240.6 dry); the same pits in a kind that drinks it 240.6; the floor between them unchanged | yes |
+| new | Two layers meeting at an even share keep half each | 0.495, one form lying 0.35 higher than the other (0.954 compared as they stand) | yes |
+
+One lean is left. Leaf litter is bare between its leaves, and turf is not, so their forms are shaped unlike each other. Compared about their means (0.525 and 0.503), the litter still shows a little more than its share where the two meet: in the hub's low view its fringe is 10% brighter, as leaves lit by the lantern where a brown smear was. The frame moves 0.5% and the ground 0.9%.
+
+## Stills
+Held A/B in one session each, at 1280×720 (SwiftShader):
+- **The nave's seam:** the bright line along each joint is now a lit lip, as on the wall beside it.
+- **The crypt, low:** the joints read as sunk grooves, the flags' rims lit and their floors dark.
+- **The Library, low:** the runner is clean (its yellow rails are the room's own, in the picture with no relief too).
+- **The wall:** each brick pillowed, a few chipped, leaning apart.
+- **The cobbles:** each sett tilted its own way; at the road's ragged edge the setts stand out of the turf.
+- **The rain:**
+  - The setts' joints hold water that mirrors the sky, as the game's own puddles do.
+  - The leaf litter and turf beside the road hold none: the low view +0.2% over no relief, where it was +31%.
+
+## Cost
+- **Held frames** (SwiftShader, the sum over fifteen views, off → on): +8.3% at the parallax, +7.9% now. A single view moves ±15–25% between identical runs, so only the sum is read.
+  - The bound, the gloss and the water are a few operations each.
+  - Where layers meet, each reads its mean once from the atlas's last mip: up to four taps of one texel.
+  - The far faces march fewer steps.
+- **Uniforms:** unchanged. A slot's `pool` rides in `uReliefSlot`'s fourth component, which was 0.
+- **Samplers:** unchanged.
+- **Hardware GPU:** still unmeasured. Settings › Display › Surface relief turns it all off.

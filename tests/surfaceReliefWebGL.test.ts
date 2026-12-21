@@ -6,6 +6,7 @@ import { SURFACE_RELIEF } from '../src/data/surfaceRelief';
 import type { renderRelief } from './renderRelief';
 
 // 2026-12-20, surface relief (docs/SURFACE_MAPS.md §8, V4): the world shader in WebGL, the relief on and off. As surfaceRoughnessWebGL.test.ts.
+const SIZE_READ = 384 * 384 * 0.3; // (the fixture's pixels the bound reads: most of the frame)
 const chrome = process.env.CHROME_BIN || ['/usr/bin/google-chrome', '/usr/bin/chromium', chromium.executablePath()].find(p => existsSync(p));
 
 it.skipIf(!chrome && !process.env.CI)('faces each relief toward its light, changes nothing switched off, keeps every light\'s mean, sinks a hollow and shades beside a crest in WebGL', async () => {
@@ -56,6 +57,21 @@ it.skipIf(!chrome && !process.env.CI)('faces each relief toward its light, chang
     expect(r.shadow.studs).toBeGreaterThanOrEqual(10);
     expect(r.shadow.away).toBeLessThan(-0.25 * r.shadow.floor);
     expect(Math.abs(r.shadow.toward)).toBeLessThan(0.08 * r.shadow.floor);
+    // 2026-12-21, the review: no pixel the relief lights takes more than a face turned full to the light would (an 8-bit pixel to within 2)
+    expect(r.bound.read).toBeGreaterThan(SIZE_READ);
+    expect(r.bound.over).toBe(0);
+    expect(r.bound.most).toBeLessThanOrEqual(1.03);
+    // and in a drowned hall's damp the pits' floors stand full of water, a mirror whole (alpha 0.92), the floor about them no wetter than the
+    // damp alone makes it
+    expect(r.water.pits).toBeGreaterThan(80);
+    expect(r.water.floor).toBeLessThanOrEqual(0.92 * 255 + 1);
+    expect(r.water.floorPlain - r.water.floor).toBeGreaterThan(2);
+    expect(Math.abs(r.water.between - r.water.betweenPlain)).toBeLessThan(0.5);
+    // where the ground drinks it (turf, litter, sand: data/surfaceRelief.ts pool), the same pits hold none
+    expect(Math.abs(r.water.floorDrunk - r.water.floorPlain)).toBeLessThan(0.5);
+    // two grounds meeting at an even share each keep about half of it, though one's form lies 0.35 higher than the other's
+    expect(r.even.read).toBeGreaterThan(SIZE_READ);
+    expect(Math.abs(r.even.share - 0.5)).toBeLessThan(0.06);
   } finally {
     await browser.close();
   }

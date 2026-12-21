@@ -128,12 +128,15 @@ export function reliefFinish(): number {
   return finished;
 }
 
+/** A map slot's relief as the world shader's `uReliefSlot` holds it (one `vec4`). */
+export type ReliefSlot = readonly [layer: number, scale: number, deep: number, pool: number];
+
 /**
- * The layer of `kind` with `seed`, the slope a byte of 1 means there, times the kind's strength, and its parallax's depth in metres (the world
- * shader's `uReliefSlot`); or null where the kind takes no relief.
+ * The layer of `kind` with `seed`, the slope a byte of 1 means there, times the kind's strength, its parallax's depth in metres, and the share
+ * of the wettest level its hollows hold water to (2026-12-21, the review: data/surfaceRelief.ts `pool`); or null where the kind takes no relief.
  * `colour` gives the texture's own pixels, read only when the set is made.
  */
-export function reliefSlot(kind: TextureKind, seed: number, colour: () => Uint8Array): readonly [layer: number, scale: number, deep: number] | null {
+export function reliefSlot(kind: TextureKind, seed: number, colour: () => Uint8Array): ReliefSlot | null {
   const tune = SURFACE_RELIEF.kinds[kind];
   if (!tune) return null;
   const key = `${kind}:${seed}`;
@@ -145,11 +148,11 @@ export function reliefSlot(kind: TextureKind, seed: number, colour: () => Uint8A
     reliefStats.layers = layers.length;
   }
   if (on) want(i);
-  return [i, tune.range * tune.strength, tune.deep];
+  return [i, tune.range * tune.strength, tune.deep, tune.pool ?? 0];
 }
 
-/** A layer of bytes made elsewhere (a WebGL fixture's studs: tests/renderRelief.ts), and its slot, as `reliefSlot` gives one. */
-export function reliefLayerFrom(key: string, bytes: Uint8Array, scale: number, deep = 0): readonly [layer: number, scale: number, deep: number] {
+/** A layer of bytes made elsewhere (a WebGL fixture's studs: tests/renderRelief.ts), and its slot, as `reliefSlot` gives one (its hollows hold water as laid stone's). */
+export function reliefLayerFrom(key: string, bytes: Uint8Array, scale: number, deep = 0, pool = 1): ReliefSlot {
   let i = byKey.get(key);
   if (i === undefined) {
     i = layers.length;
@@ -157,7 +160,7 @@ export function reliefLayerFrom(key: string, bytes: Uint8Array, scale: number, d
     byKey.set(key, i);
   }
   put(i, bytes);
-  return [i, scale, deep];
+  return [i, scale, deep, pool];
 }
 
 /** Switch the relief on or off for every world material at once; on, the sets promised so far are queued, to be made over the next frames. */

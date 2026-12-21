@@ -4,7 +4,7 @@
  * a wall and the ground's turned copies; a cobbled floor shows what the relief does to each light's mean.
  */
 import * as THREE from 'three';
-import { reliefFinish, reliefLayerFrom, reliefSlot, setRelief } from '../src/render/reliefAtlas';
+import { reliefFinish, reliefLayerFrom, reliefSlot, setRelief, type ReliefSlot } from '../src/render/reliefAtlas';
 import { deriveRelief, reliefSet } from '../src/render/reliefMaps';
 import { generateTexture, TEXTURE_SIZE } from '../src/render/textures';
 import { createWorldMaterial, worldUniforms as u } from '../src/render/worldMaterial';
@@ -16,7 +16,7 @@ const SIZE = 384;
  * Studs four by four a tile (or, `pits`, hollows): their form's set, and a grey colour with a blue mark at each crown (or each hollow's floor).
  * `deep`: the parallax's depth (metres) the layer is given (2026-12-21).
  */
-function studs(pits = false, deep = 0): { colour: THREE.DataTexture; layer: readonly [number, number, number] } {
+function studs(pits = false, deep = 0): { colour: THREE.DataTexture; layer: ReliefSlot } {
   const h = new Float32Array(N * N);
   const pixels = new Uint8Array(N * N * 4);
   for (let y = 0; y < N; y++) {
@@ -92,7 +92,7 @@ export function renderRelief() {
     m.uniforms.uGloss.value.set(0, 1, 0);
     return m;
   };
-  const withSlot = (m: THREE.ShaderMaterial, slot: readonly [number, number, number] | null): THREE.ShaderMaterial => {
+  const withSlot = (m: THREE.ShaderMaterial, slot: ReliefSlot | null): THREE.ShaderMaterial => {
     const s = new Float32Array([-1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0]);
     if (slot) s.set(slot, 0);
     m.uniforms.uReliefSlot.value = s;
@@ -157,7 +157,7 @@ export function renderRelief() {
   const aslant = () => {
     const pits = studs(true, 0.1);
     const pitMaterial = (deep: boolean): THREE.ShaderMaterial => {
-      const m = withSlot(studMaterial(false), deep ? pits.layer : [pits.layer[0], pits.layer[1], 0]);
+      const m = withSlot(studMaterial(false), deep ? pits.layer : [pits.layer[0], pits.layer[1], 0, pits.layer[3]]);
       m.uniforms.uMap.value = pits.colour;
       return m;
     };
@@ -204,7 +204,7 @@ export function renderRelief() {
   const shadowed = () => {
     const deep = studs(false, 0.08);
     const studAt = (withDeep: boolean | null): THREE.ShaderMaterial =>
-      withSlot(studMaterial(false), withDeep === null ? null : withDeep ? deep.layer : [deep.layer[0], deep.layer[1], 0]);
+      withSlot(studMaterial(false), withDeep === null ? null : withDeep ? deep.layer : [deep.layer[0], deep.layer[1], 0, deep.layer[3]]);
     place(true, new THREE.Vector3(0, 0, 0));
     camera.position.set(0, 9, 0);
     camera.updateMatrixWorld();
@@ -231,7 +231,137 @@ export function renderRelief() {
     return { studs: found.length, away: away / count, toward: toward / count, floor: found.reduce((n, i) => n + luma(plain, i + 12) + luma(plain, i - 12), 0) / (2 * found.length) };
   };
 
+  /**
+   * 2026-12-21, the review: no facet outshines a face turned full to the light. Studs on a floor, the lantern alone and low on their +x side,
+   * no sheen: each pixel with the relief takes at most what the flat floor there takes over its own facing (mix(1, n·L, uLanternFacing)), which
+   * is what a face turned to the lantern would take. A ratio held only at 2.5 lit the studs' near flanks far past it (a joint's wall glowed).
+   */
+  const bounded = () => {
+    const at = new THREE.Vector3(0, 0, 0);
+    place(true, at);
+    const sheen = u.uSheen.value.x;
+    u.uSheen.value.x = 0;
+    lights({ lantern: 1.6 });
+    mesh.material = withSlot(studMaterial(false), layer);
+    const lit = pixels();
+    mesh.material = withSlot(studMaterial(false), null);
+    const plain = pixels();
+    u.uSheen.value.x = sheen;
+    const lamp = u.uLanternPos.value;
+    let [read, over, most] = [0, 0, 0];
+    for (let y = 0; y < SIZE; y++) {
+      for (let x = 0; x < SIZE; x++) {
+        const i = y * SIZE + x;
+        const p = new THREE.Vector3(at.x - 3 + ((x + 0.5) / SIZE) * 6, 0, at.z + 3 - ((y + 0.5) / SIZE) * 6); // (rows from the screen's foot, which is +z)
+        const up = lamp.clone().sub(p).normalize().y;
+        const ceiling = luma(plain, i) / (1 + (Math.max(up, 0) - 1) * u.uLanternFacing.value);
+        if (luma(plain, i) < 8 || ceiling > 250) continue; // (too dark to read a ratio, or a white the 8 bits clip)
+        read++;
+        if (ceiling >= 48) most = Math.max(most, luma(lit, i) / ceiling); // (where a step of the 8 bits is 2% or less)
+        if (luma(lit, i) > ceiling + 2) over++;
+      }
+    }
+    return { read, over, most };
+  };
+
+  /**
+   * 2026-12-21, the review: in the wet, water stands in the form's hollows to a level, still and a mirror (told to the post pass in the alpha:
+   * 1 none, 0.92 a mirror whole). Pits on a floor in a drowned hall's damp (uDamp 1): with the relief, each pit's floor is a mirror whole; the
+   * floor between the pits is what the damp alone makes it, as with no relief.
+   */
+  const standing = () => {
+    const pits = studs(true);
+    const pitAt = (on: boolean): THREE.ShaderMaterial => {
+      const m = withSlot(studMaterial(false), on ? pits.layer : null);
+      m.uniforms.uMap.value = pits.colour;
+      return m;
+    };
+    place(true, new THREE.Vector3(0, 0, 0));
+    lights({ ambient: 0.8 });
+    mesh.material = pitAt(false);
+    const floors = crowns(pixels());
+    const between = floors.map((i) => i + 16); // (the pits are 32 pixels apart)
+    u.uDamp.value = 1;
+    mesh.material = pitAt(true);
+    const wet = pixels();
+    mesh.material = withSlot(pitAt(false), [pits.layer[0], pits.layer[1], pits.layer[2], 0]); // the same pits in a kind that drinks the water (data/surfaceRelief.ts pool)
+    const dry = pixels();
+    mesh.material = pitAt(false);
+    const plain = pixels();
+    u.uDamp.value = 0;
+    const alpha = (d: Uint8Array, at: number[]): number => at.reduce((n, i) => n + d[i * 4 + 3], 0) / Math.max(1, at.length);
+    return { pits: floors.length, floor: alpha(wet, floors), floorPlain: alpha(plain, floors), floorDrunk: alpha(dry, floors), between: alpha(wet, between), betweenPlain: alpha(plain, between) };
+  };
+
+  /**
+   * 2026-12-21, the review: two grounds meeting by their forms (relief.ts heightShareAbout) each keep their share where they meet, whatever
+   * the height their forms lie at as a whole. A dark ground and a pale one, the pale one's form lying 0.35 higher, meet at an even share
+   * (aEdge 0.5) under the sky's light alone: the pale one's share of the picture, read against each drawn whole, is about a half (compared
+   * as they stand, not each about its mean, the higher took 0.95 of it).
+   */
+  const evenly = () => {
+    const ground = (lie: number, seed: number, grey: number) => {
+      const h = new Float32Array(N * N);
+      const pixels = new Uint8Array(N * N * 4);
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          const k = Math.sin(Math.floor(x / 4) * 12.9898 + Math.floor(y / 4) * 78.233 + seed) * 43758.5453;
+          h[y * N + x] = lie + 0.5 * (k - Math.floor(k) - 0.5); // cells of four texels, each a height within a quarter of where the ground lies
+          pixels.set([grey, grey, grey, 255], (y * N + x) * 4);
+        }
+      }
+      const set = deriveRelief(h, N, { strength: 1, depth: 2, range: 1, cavity: 0, floor: 1, bevel: 1, scales: [1, 0, 0], invert: false, deep: 0 });
+      const colour = new THREE.DataTexture(pixels, N, N);
+      colour.magFilter = THREE.NearestFilter;
+      colour.minFilter = THREE.NearestMipmapNearestFilter;
+      colour.wrapS = colour.wrapT = THREE.RepeatWrapping;
+      colour.generateMipmaps = true;
+      colour.needsUpdate = true;
+      return { colour, slot: reliefLayerFrom(`test:ground:${lie}:${seed}`, set.data, set.scale, 0, 0) };
+    };
+    const [low, high] = [ground(0.3, 1.7, 40), ground(0.65, 5.3, 220)];
+    const edged = (share: number): THREE.PlaneGeometry => {
+      const g = new THREE.PlaneGeometry(6, 6);
+      g.setAttribute('aEdge', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(share), 1));
+      return g;
+    };
+    const material = (): THREE.ShaderMaterial => {
+      const m = createWorldMaterial({ texture: 'stone', texture4: 'stone', uvScale: [6, 6] });
+      m.uniforms.uMap.value = low.colour;
+      m.uniforms.uMap4.value = high.colour;
+      m.uniforms.uRelief.value.set(0, 0);
+      m.uniforms.uGlossVariation.value.fill(0);
+      m.uniforms.uGloss.value.set(0, 1, 0);
+      const s = new Float32Array([-1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0]);
+      s.set(low.slot, 0);
+      s.set(high.slot, 12);
+      m.uniforms.uReliefSlot.value = s;
+      return m;
+    };
+    place(true, new THREE.Vector3(0, 0, 0));
+    lights({ ambient: 0.8 });
+    const plane = mesh.geometry;
+    mesh.material = material();
+    const at = (share: number): Uint8Array => {
+      mesh.geometry = edged(share);
+      return pixels();
+    };
+    const [dark, pale, met] = [at(0), at(1), at(0.5)];
+    mesh.geometry = plane;
+    let [sum, read] = [0, 0];
+    for (let i = 0; i < SIZE * SIZE; i++) {
+      const span = luma(pale, i) - luma(dark, i);
+      if (span < 40) continue;
+      sum += (luma(met, i) - luma(dark, i)) / span;
+      read++;
+    }
+    return { read, share: sum / Math.max(1, read) };
+  };
+
   setRelief(true);
+  const bound = bounded();
+  const water = standing();
+  const even = evenly();
   const parallax = aslant();
   const shadow = shadowed();
   const orientation = {
@@ -275,7 +405,7 @@ export function renderRelief() {
 
   lights({ ambient: 0.6 });
   const level = reliefSlot('cobble', 1, () => generateTexture('cobble', 1))!;
-  const cavityOnly = withSlot(cobble(), [level[0], level[1], 0]); // (no parallax: the sky's light is read pixel against pixel)
+  const cavityOnly = withSlot(cobble(), [level[0], level[1], 0, level[3]]); // (no parallax: the sky's light is read pixel against pixel)
   const skyOff = render(cavityOnly, false);
   const skyOn = render(cavityOnly, true);
   let [least, most, total] = [Infinity, 0, 0];
@@ -295,5 +425,5 @@ export function renderRelief() {
   };
   const light = { ambient: perLight({ ambient: 0.6 }), moon: perLight({ moon: 0.9 }), lantern: perLight({ lantern: 1.2 }), lamp: perLight({ lamp: 1 }) };
   setRelief(false);
-  return { orientation, switched, sky, light, parallax, shadow };
+  return { orientation, switched, sky, light, parallax, shadow, bound, water, even };
 }

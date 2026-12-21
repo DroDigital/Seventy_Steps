@@ -1,9 +1,13 @@
 /**
  * 2026-12-20, surface relief (docs/SURFACE_MAPS.md): the world shader's reading of a texture's relief set (render/reliefAtlas.ts), sampled
  * beside its colour at the colour's own coordinates and blended by the colour's own masks.
- *  - The slope turns the normal the moon, the lantern and the lamps light a face by (`nl`, unnormalised; 2026-12-21: each light takes it as
- *    the ratio of the turned face's light to the flat face's, so a slope turned from the light is dark in it, at the light's full weight)
- *    and their highlights (`nh`); the weather, the coat, every shadow's offset and every mask keep the face's own normal.
+ *  - The slope turns the normal the moon, the lantern and the lamps light a face by (`nl`, unnormalised: a tile keeps its mean; 2026-12-21:
+ *    each light takes it as the ratio of the turned facet's light to the flat face's, so a slope turned from the light is dark in it, at the
+ *    light's full weight; the review: no facet past a face turned full to the light, shaders/common.ts turnedShare) and their highlights
+ *    (`nh`); the weather, the coat, every shadow's offset and every mask keep the face's own normal.
+ *  - 2026-12-21, the review: the form the eye sees also parts the layers that meet (a road's edge, a patch, a region's border, the ground's
+ *    turned copies: the higher shows, `heightShare`), takes a highlight only toward its crests, and in the wet holds water in its hollows
+ *    to a level (`fillShare`: a puddle, flat and a mirror), as a road's joints hold its drifted dirt.
  *  - The cavity scales only the sky's and the mist's share of the light (vLight less the moon's), never a light, never what shines of itself.
  *  - 2026-12-21, the parallax: the uv is moved to where the eye's ray truly meets the form (`reliefMarch`), the colour and the slopes read
  *    there, so a joint sinks into the stone and, at a glancing look, the near face of a flag hides the joint's floor; and from that point the
@@ -109,10 +113,11 @@ vec3 reliefMarch(vec4 slot, vec2 uv, vec2 gx, vec2 gy, vec2 eye, vec2 key) {
   vec2 ray = eye * deep; // the uv the ray moves from the top of the form to its floor
   float span = length(ray) * ${TEXTURE_SIZE.toFixed(1)};
   if (span > ${D.reach.toFixed(1)}) ray *= ${D.reach.toFixed(1)} / span;
+  float texel = max(max(length(gx), length(gy)) * ${TEXTURE_SIZE.toFixed(1)}, 1.0); // (2026-12-21, the review) the tile's texels to one of the mip the form is read at: a step finer than it finds nothing more
   float before = 1.0 - reliefForm(slot.x, uv, gx, gy); // how far under the top the form lies where the ray enters
   float t = before; // how far down the ray met the form, in shares of the depth (looked at square on, where it enters)
   if (span >= 0.2 && before > 0.0) {
-    float n = clamp(ceil(min(span, ${D.reach.toFixed(1)}) * 1.5), ${D.steps[0].toFixed(1)}, ${D.steps[1].toFixed(1)});
+    float n = clamp(ceil(min(span, ${D.reach.toFixed(1)}) * 1.5 / texel), ${D.steps[0].toFixed(1)}, ${D.steps[1].toFixed(1)});
     float dt = 1.0 / n;
     t = 1.0;
     for (int i = 1; i <= ${D.steps[1]}; i++) {
@@ -133,20 +138,60 @@ vec3 reliefMarch(vec4 slot, vec2 uv, vec2 gx, vec2 gy, vec2 eye, vec2 key) {
     float upSpan = length(up) * t * ${TEXTURE_SIZE.toFixed(1)};
     if (upSpan > ${D.shadow.reach.toFixed(1)}) up *= ${D.shadow.reach.toFixed(1)} / upSpan;
     float shade = 0.0;
+    float sn = clamp(ceil(min(upSpan, ${D.shadow.reach.toFixed(1)}) * 1.5 / texel), 3.0, ${D.shadow.steps.toFixed(1)}); // (counted as the eye's ray's are)
     for (int j = 1; j <= ${D.shadow.steps}; j++) {
-      float s = t * float(j) / ${D.shadow.steps.toFixed(1)};
+      float s = t * float(j) / sn;
       float over = (t - s) - (1.0 - reliefForm(slot.x, hit + up * s, gx, gy)); // the form standing over the light's ray here, in shares of the depth
-      shade = max(shade, over * (1.0 - float(j - 1) / ${D.shadow.steps.toFixed(1)})); // a crest near casts a hard edge, one far a soft
+      shade = max(shade, over * (1.0 - float(j - 1) / sn)); // a crest near casts a hard edge, one far a soft
+      if (float(j) >= sn) break;
     }
     lit = 1.0 - clamp(shade * ${D.shadow.soft.toFixed(1)}, 0.0, 1.0);
   }
   return vec3(hit, lit);
 }
 
-// 2026-12-21: what a light at \`dir\` gives this pixel for its relief: the turned face's light over the flat face's (the flat face's own
-// reckoned at no less than a glancing 0.25, so a light along the face cannot blow it up), and the key light's shadow
-float reliefLight(vec3 n, vec3 grad, vec3 dir, float lit) {
-  return clamp(1.0 - dot(grad, dir) / max(dot(n, dir), 0.25), 0.0, 2.5) * lit;
+// 2026-12-21: what a light at \`dir\` gives this pixel for its relief, against the flat face's: the facet's (\`nl\`, n less the slope) light over
+// the flat face's (shaders/common.ts turnedShare; the review: never past \`most\`, a face turned full to the light, where a ratio held only at
+// 2.5 lit a joint's wall half as much again as any wall and drew a glowing seam), and the key light's shadow
+float reliefLight(vec3 n, vec3 nl, vec3 dir, float most, float lit) {
+  return turnedShare(n, nl, dir, most) * lit;
+}
+
+// 2026-12-21, the review: where two layers meet at b's share \`w\`, the share of b by how far b's form stands over a's (\`d\`, shares of the
+// form) at the point the eye sees: the higher shows, over a band \`blend\` deep, and w alone settles it at either end; eased in by the
+// relief's own share (reliefK)
+float heightPart(float w, float d) {
+  if (reliefK <= 0.0) return w;
+  return mix(w, smoothstep(-${f(SURFACE_RELIEF.blend)}, ${f(SURFACE_RELIEF.blend)}, d + (2.0 * w - 1.0) * ${f(1 + SURFACE_RELIEF.blend)}), reliefK);
+}
+
+// two copies of one layer by their forms (ha, hb: 0..1, -1 a layer with none): the ground's turned copies part along their own forms where a
+// cross-fade showed both at once (a ghost, once the parallax moved each its own way)
+float heightShare(float w, float ha, float hb) {
+  return min(ha, hb) < 0.0 ? w : heightPart(w, hb - ha);
+}
+
+// two layers by their forms, each about its own mean (ma, mb: reliefMean), so neither takes more of the ground than its share because its
+// form lies higher as a whole (the review: a dirt patch's form lies a fifth lower than the grass's, and the turf ate it): a stone of the road
+// stands out of the turf at its edge, a patch fills the ground's hollows first
+float heightShareAbout(float w, float ha, float ma, float hb, float mb) {
+  return min(ha, hb) < 0.0 ? w : heightPart(w, (hb - mb) - (ha - ma));
+}
+
+// a slot's form averaged over its tile: the array's last mip, one texel (a layer not yet made is level at its top, 1; a slot with none, 1, as
+// formMix counts it)
+float reliefMean(vec4 slot) {
+  return slot.x > -0.5 ? textureLod(uReliefMaps, vec3(0.5, 0.5, slot.x), ${Math.log2(TEXTURE_SIZE).toFixed(1)}).a : 1.0;
+}
+
+// how much of a form a matter filling its hollows to \`level\` (a share of the form) covers at \`h\`: all below the level, none above
+float fillShare(float level, float h) {
+  return 1.0 - smoothstep(level - ${f(SURFACE_RELIEF.blend)}, level, h);
+}
+
+// the form where two layers blend at \`w\` (-1: neither has one; a layer with none lies at its top)
+float formMix(float a, float b, float w) {
+  return max(a, b) < 0.0 ? -1.0 : mix(a < 0.0 ? 1.0 : a, b < 0.0 ? 1.0 : b, w);
 }
 `;
 
