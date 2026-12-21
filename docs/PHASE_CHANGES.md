@@ -90,3 +90,10 @@ The 92-frame change opens the lower mouths one after the other in black blood. T
 and stay open from then on. The tale's whistling from both sides of the passage suggested the extra throats.
 Its sounds (`CLIP_SOUNDS.flying_polyp`): the air drawn in (frame 2), the first throat split (30), the second torn (38), the
 black blood (34 and 51), the lids (50), and the throats whistling together at the wind's height (57); the old cry stays on 34.
+
+### The Colossus Beneath the Pyramids
+
+Across 96 frames the feeding hands catch the ground in succession. The lowered head trembles, then the god
+rears and the much larger jaws open. The left paw rises as the sand falls away. The lifted head, open jaw
+and longer reach of the feelers carry into the second phase. The hide stays whole, so there is no blood.
+The strain starts at 4, the hooks click at 24, 35 and 46, the throat calls at 42 and sand falls at 53.
