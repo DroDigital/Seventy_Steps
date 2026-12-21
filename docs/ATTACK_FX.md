@@ -2,6 +2,7 @@
 
 How a horror's blows look, sound and feel (round 51). Everything here is render side: it reads the simulation's
 events and moves and never writes to it. The blows themselves (their windows, reach, damage) are unchanged.
+The rework planned for after the enemy models, which redraws all of this from the bodies: docs/FX_FIDELITY.md.
 
 ## The idea
 

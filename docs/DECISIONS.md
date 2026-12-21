@@ -3783,6 +3783,26 @@ The author: "he should completely transform into the monster that the references
   about 60% for Father Dagon's call), though the abrupt attack is there. The prompt is the handed one, so rather than prompt again
   the set plays them at 0.80 to 0.88 of their pitch (the lowest set before was 0.82). The author may hear it and ask for another take.
 
+## The effects rework planned, after the enemy models (2026-12-21)
+- **The author** (2026-12-20): "Following the completion of all enemy modeling, please initiate a subsequent phase dedicated to
+  substantially improving/reworking the visual fidelity of attack effect visualizers and indicators for enemies and bosses, as well
+  as supplementary effects such as phase transition visual effects." Planned in docs/FX_FIDELITY.md, with its research (Riot's
+  style guide, Gil Herrera on VFX as design, Kubodera on readability, the accessibility guidelines). Nothing of it is built now.
+- **Its place: after the weight pass, before the rebalance.** The effects follow the bodies and their blows' frames, and the
+  weight pass changes the great bodies' windups and adds their landings' dust. The rebalance's bands and the author's play test
+  should be judged with the warnings the game will ship. The author may reorder it. The allies' models stay where the author puts
+  them, as for the rebalance.
+- **What the code shows the models have left behind:**
+  - The effects follow the move data, not the body: a swing's streaks are turned through its arc at its reach, and a cast gathers
+    at a share of the body's height. No effect reads the performer and origin that §9's tables give every blow.
+  - A horror's swing leaves no trail in the air.
+  - A warning fills over the whole windup (`frame / window[0]`, `telegraphs.ts`), so a held blow's last frames read differently.
+    That is against the rebalance's rule that every windup's last 20 frames read the same, so the rework times the warnings back
+    from the blow.
+  - A change of phase draws the same burst for every horror, all in one instant, under a body that changes over seconds.
+- **A pilot first** (suggested: Father Dagon), judged by the author before the rest, as each model was.
+- **Optional, the author decides:** a strength setting for the warnings.
+
 ## Mother Hydra reworked: a sea matron on eight tendrils, four necks at half her life (2026-12-20, rework 4; docs/creature_models/mother_hydra.md, Rework)
 
 The author: today's Hydra reads as "a pale near-twin of Dagon: a deep-one humanoid with a fish face"; the pictures show "a sea matron

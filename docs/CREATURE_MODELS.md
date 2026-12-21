@@ -3,7 +3,8 @@
 A programme, begun 2026-11-29: every adversary becomes a 3D model, the seven allies last. This file holds the standing
 Brief (the author's words, unchanged), then what each phase adds under it: the formats, the measures, the treatments
 table, each creature's sheet, the proof. The pipeline is `tools/creatures/`; the game's side is `src/render/models/`.
-When the programme is done, the rebalance follows it (docs/REBALANCE.md, the author's brief of 2026-12-19); until then a
+When the programme is done, the effects rework follows it (docs/FX_FIDELITY.md, the author's brief of 2026-12-20), after the
+weight pass (docs/BOSS_WEIGHT.md), and then the rebalance (docs/REBALANCE.md, the author's brief of 2026-12-19); until then a
 model's fight is held to today's bands, by the §8 rule.
 
 Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-paper-phase-1) ·
