@@ -320,5 +320,5 @@ Each procedural kind's height comes from the fields its colour is drawn from, ne
 - **VRAM:** 85 KiB a layer; 2.67 MiB at a new game's first place (room for 32 layers), doubling as needed.
 - **Samplers and uniforms:** unchanged since Phase 3: 13 samplers at most (12 on `main`), 203 uniform vectors.
 - **Shader:** unchanged since Phase 3, about +12% at worst on SwiftShader with the switch on, and about +4% off.
-- **`?bench`:** BENCH_LINE
+- **`?bench`:** cannot resolve it here, as in Phase 3. Under SwiftShader at 640×360 every row reads 1 fps with the relief off and on; the worst frames are 907–1663 ms off and 834–1897 ms on, and the two ranges overlap. At 1 fps the sets are barely made during a run (2 ms a frame), so it measures the shader's sampling more than the relief itself.
 - **Hardware GPU:** still unmeasured. The setting turns it off where it costs.
