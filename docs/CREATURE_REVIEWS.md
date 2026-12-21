@@ -4281,3 +4281,232 @@ are listed under “Invented, fitting” on each sheet.
 - H. P. Lovecraft, [The Whisperer in Darkness](https://www.hplovecraft.com/writings/texts/fiction/wid.aspx), the account
   of N’kai (§47). Hazel Heald and H. P. Lovecraft, [Out of the Aeons](https://www.hplovecraft.com/writings/texts/fiction/oa.aspx),
   T’yog’s proposed allies (§§46, 48–49).
+
+# Phase 16 on paper — the Dreamlands
+
+[Standing brief](CREATURE_MODELS.md#brief-holds-for-every-phase) · [Decisions requested](#phase-16-decisions) · [Sources](#phase-16-sources)
+
+**Review, 2026-12-21.** After K’n-yan the open world’s order (`regions.ts`, and ring 3 of `tests/balanceModel.ts`, “down the
+stair and through the waking world’s gates”) comes to `dreamlands`, ahead of R’lyeh and Yuggoth (decision 1). The realm has
+twelve hostile roster entries still drawn as sprites and four horrors: Hypnos, the High Priest Not to Be Described, Bokrug
+and the Great Ones. The ghoul is already a model; the allies (Nodens, the cats of Ulthar, Pickman, Nasht and Kaman-Thah)
+wait for the end of the programme. I propose seventeen model files: one body each, and the High Priest’s second.
+
+## Where the bodies have to work
+
+| Place | Encounters to check |
+|---|---|
+| Open country, density 1.9 | Zoog 3; ghoul, ghast and Man of Leng 2; the other nine 1 each. The `moon_party` wanderers are two Moon-beasts. Check zoogs and ghasts in packs, and the gug and shantak among trees. |
+| Places and monuments | Zoogs’ Council (eight zoogs), Barzai’s Last Ledge (ghoul, ghast), Ngranek’s Carved Face (being of Ib, gnorri), Celephaïs’ Onyx Stair (Man of Leng, Moon-beast, shantak), Moon-beasts’ Quay (Moon-beast, night-gaunt), Wamps’ Fen (wamp, gnorri); Thon and Thal, the Palace of Seventy Delights, the Sixteen-Sided Temple and the Winged Lions of Sarkomand. |
+| Ulthar to Kadath | Cat in the cats’ lane, zoogs at the temple, docks and road, Moon-beast and Man of Leng on the wharf, galleys and Dylath-Leen, the High Priest in `leng` with a Man of Leng, two Men in the monastery, gug and ghasts on the steps of Zin and in the city of the gugs, ghasts in Koth, the Great Ones in `kadath` (sealed). Test the gug’s forearms in the vaults and the shantak indoors. |
+| The sculptor’s studio | Zoogs, a cat and two gnorri on the way up; Hypnos in `studio`, a wide room. |
+| The Shores of Ib | Bokrug alone at (840,800), radius 24 m. See [§64](#64-bokrug). |
+| The Slumber Stairs and beyond | The stairs mix zoog, night-gaunt, ghast, wamps, Man of Leng, being of Ib and Moon-beast. Night-gaunts, dholes, shantaks, Moon-beasts and cats also appear in the cloud summit, the piping dark, the spheres and the beyond, and in the summons of Nyarlathotep and Yog-Sothoth. |
+
+Sources in `src/data/` include `regions.ts`, `sites.ts`, `wanderers.ts`, `dungeons*.ts`, `monuments*.ts`, `pois*.ts`,
+`arenas*.ts`, `entities/{lesser,greater,named,greatOldOnes}.ts` and `bestiaryNotes.ts`.
+
+## Reading the sheets
+
+The sheets give the tale’s words, the atlas frames, the rig, the parts, the motion, the field note and the proposed moves, in
+the form of [Phase 15](#reading-the-sheets); every rule there holds here. Frames index `public/creatures/reviewed/index.json`
+from zero (front, left, back, right at rest, then the second and last front attack; **m** mirrors). **H / R / aim** are the
+live capsule; `k = max(1, reachOf / 1.9)`. Budgets: 5,000 / 2,500 / 1,150 triangles, one 256 px page and ≤128 bones per
+standard body; 14,000 / 6,800 / 3,000, 1024 px and ≤256 bones per horror. Unrigged Tripo HD bases, four weights, nearest
+filtering, no added eye lights. Every added part the tale asks for (the gug’s forearms, the ears of Ib and of the Great Ones,
+the gnorri’s fins and beard, the shantak’s and night-gaunt’s wings, the moon-beast’s feelers) is a Tripo part, joined and
+moved in code. No generations or downloads in this review. Names of new parts, moves and shot forms are proposals.
+
+## Standard enemies, §10
+
+| § | Sheet | Current shared moves | Current → proposed |
+|---|---|---|---:|
+| 50 | [Ghast](creature_models/ghast.md) | bite, lunge, combo | 5.30 → 5.30 |
+| 51 | [Zoog](creature_models/zoog.md) | bite | 0.90 → 0.90 |
+| 52 | [Night-gaunt](creature_models/night_gaunt.md) | grab, dive | 3.00 → 3.00 |
+| 53 | [Moon-beast](creature_models/moon_beast.md) | tentacle_burst, slam | 2.80 → 2.80 |
+| 54 | [Man of Leng](creature_models/man_of_leng.md) | sweep, lunge, combo | 5.40 → 5.40 |
+| 55 | [Cat from Saturn](creature_models/cat_from_saturn.md) | bite, lunge | 2.20 → 2.20 |
+| 56 | [Wamp](creature_models/wamp.md) | bite | 0.90 → 0.90 |
+| 57 | [Gnorri](creature_models/gnorri.md) | sweep, spit, combo | 4.80 → 4.80 |
+| 58 | [Being of Ib](creature_models/being_of_ib.md) | bite, spit, combo | 4.70 → 4.70 |
+| 59 | [Gug](creature_models/gug.md) | slam, seize, sweep | 4.00 → 4.00 |
+| 60 | [Dhole](creature_models/dhole.md) | bite, slam, spit | 3.20 → 3.20 |
+| 61 | [Shantak](creature_models/shantak.md) | dive, bite, charge | 4.00 → 4.00 |
+
+Read the proposed attacks as in [Phase 15](#standard-enemies-10): wind-up / active / recovery at 60 Hz, power counted once
+per link, `mind` against the creature’s own sanity damage. Every set keeps its old jobs (the bases above), has two close
+blows and a chain from zero distance, two far attacks over the whole far bracket and two choices at every 0.05 m out to it;
+missiles stay at or under 13 m/s with a 40-frame audible tell. The zoog and the wamp are not swarms: each has a full set
+(decision 2). For the gug, dhole and shantak the sheets give the data’s reach and radius; the game scales them by `k`.
+
+## Horror attacks, §9
+
+**How measured.** `tools/creatures/export_data.mjs` for `hypnos high_priest bokrug great_ones`, then `attackRange` with
+`reachOf` and the phase weights in `entities/{named,greatOldOnes}.ts`. Sources are `bossMovesDream.ts` (Hypnos, the High
+Priest), `bossMovesDeep.ts` (Bokrug, the Great Ones), `attacks.ts`, `bossPace.ts` and `bossPunish.ts`. W/A/R are the
+compiled frames; **pick** the current selection bracket in metres; weights in phase order, a dash for a compulsory link.
+Contact, release and the 2.5 m segment rule as in [Phase 15](#horror-attacks-9). Numbers in a verdict are proposed
+world-space targets before the player’s 0.40 m hurt radius.
+
+## 62. Hypnos
+
+[Body and shots](creature_models/hypnos.md) · phase two below 50% HP
+
+The tale’s Hypnos is a slight black-clad man with a beard and black luminous eyes, and a marble bust at the end; the sprite
+is a grey-suited, beardless man with violet eyes and a halo (decision 6). Every blow already has a source in the tale.
+
+| Blow · weight | W/A/R · pick | Live shape | Performer, source and verdict |
+|---|---|---|---|
+| `hypnos_eyes` · 1/1 | 28/22/40 · 0–21.79 | gaze, mind 5 | **Keep.** The `eyes` open wide, “immense, sunken, and wildly luminous black eyes”; paint, not light. |
+| `hypnos_drift` · 1/1 | 26/1/20 · 6.54–32.68 | teleport | **Keep.** In the dreams “my friend was always far ahead”: he is gone and nearer. |
+| `hypnos_poppy` · link | 30/6/41 · — | ring hit 0/2.61/0.62 | **Re-stage.** Poppies shed from the `crown` of the brow as he comes, the bust’s “poppy-crowned”. |
+| `hypnos_slumber` · 1/0 | 46/1/55 · 0–17.43 | two banks, radius 2.71, 300 frames | **Re-stage.** The dream’s “viscous, uncouth clouds or vapours”, breathed from the `mouth`. |
+| `hypnos_crown` · 1/0 | 44/1/57 · 0–19.61 | six stars in a ring, 3.13–3.55 m | **Re-stage.** Corona Borealis, “whose scintillant semicircle of stars”, raised by both `hands`. A half-ring would need a new pattern: not proposed. |
+| `hypnos_hours` · 1/0 | 46/1/57 · 0–19.61 | four wedges of twelve spokes, 2.51–14.61 m | **Keep.** “Clocks—time—space—infinity”: the hours go round the floor. |
+| `hypnos_ray` · 0/1 | 44/1/12 · 5.45–23.97 | beam, 109 damage | **Re-stage.** “A shaft of horrible red-gold light”: it falls on his `head` first, then from the `brow` at you. |
+| `hypnos_ray_2` · link | 32/1/46 · — | beam, 54 damage | **Keep.** The shaft again. |
+| `hypnos_circle` · 0/1 | 46/56/42 · 3.27–16.34 | beam swept 130° to −130°, 12.53 m | **Keep.** The same red-gold shaft turned round him. |
+| `hypnos_abyss` · 0/2 | 22/54/1 · 3.27–11.98 | pull 3.2 m/s, 13.07 m | **Re-stage.** “The chasm of sleep”: the room leans toward him as he closes his eyes. |
+| `hypnos_abyss_burst` · link | 14/6/51 · — | ring hit 0/4.38/0.62 | **Keep.** He wakes. |
+
+## 63. The High Priest Not to Be Described
+
+[Body and shots](creature_models/high_priest.md) · Men of Leng called in phases one and two · second body below 50% HP
+
+Lumpish, in yellow silk figured with red, a yellow silk mask, an ivory flute in silk-covered greyish-white paws, a domed crypt
+with a pit and six altars, and no light but the merchant’s lamp. The sprite’s blue-grey hood and gold mask go; the second
+body is the silk slipped (decision 7).
+
+| Blow · weight | W/A/R · pick | Live shape | Performer, source and verdict |
+|---|---|---|---|
+| `priest_flute` · 2/0/0 | 40/1/12 · 4.55–20.46 | one bolt at 13 m/s, radius 0.36 | **Keep.** The ivory `flute` rises in silk-covered paws; the note leaves its end at the mask’s hem. |
+| `priest_flute_2` · link | 18/1/46 · — | two bolts, 30°, 12 m/s | **Keep.** The second phrase. |
+| `priest_veil` · 1/1/1 | 30/1/20 · 6.82–34.11 | teleport | **Keep.** “The stealthy padding of shapeless paws”: it goes into the dark and is beside you. |
+| `priest_silk` · link | 31/6/41 · — | ring hit 0/2.5/0.65 | **Re-stage.** The `hem` of the silk swings out as it rises. |
+| `summon` · 1/1/0 | 40/1/40 · 4.55–34.11 | one Man of Leng | **Keep.** Leng’s people worship the “slippery greyish-white blasphemies” as gods; signs of the paws call one. |
+| `priest_mask` · 1/2/2 | 32/22/40 · 0–22.74 | gaze, mind 7 | **Keep.** The yellow `mask` turns on you and something moves beneath it. |
+| `priest_monastery` · 1/0/0 | 46/1/57 · 0–22.74 | three pillar marks, 0–9.6 m | **Re-stage.** Stones drop from the crypt’s carved dome at its pillars’ feet. |
+| `priest_fan` · 0/1/0 | 48/1/46 · 3.41–15.92 | five bolts, 76°, 11 m/s | **Re-stage.** A run of five notes from the `flute`. |
+| `priest_incense` · 0/1/0 | 46/1/55 · 0–18.19 | two banks, radius 2.99, mind 3 | **Re-stage.** No incense in the tale: “the stench of the malodorous place”, from under the robe. |
+| `priest_lamp` · 0/0/2 | 50/1/14 · 5.68–25.01 | beam, 122 damage | **Re-stage.** The merchant’s “curious lamp”, the one light in the dark of phase three, held up in both `paws`. |
+| `priest_lamp_2` · link | 36/1/46 · — | beam, 96 damage | **Re-stage.** The lamp again. |
+| `priest_sweep` · 0/0/2 | 46/44/42 · 3.41–17.05 | beam swept −60° to 100°, 17.06 m | **Re-stage.** The lamp swung round the crypt. |
+| `priest_void` · 0/0/1 | 26/54/1 · 3.41–12.51 | pull 4 m/s, 11.37 m | **Re-stage.** The “gaping circular pit”: it stoops over the pit’s lip and the air pours down past it. |
+| `priest_void_burst` · link | 10/6/51 · — | ring hit 0/3.41/0.65 | **Re-stage.** What comes back up the pit. |
+
+## 64. Bokrug
+
+[Body and shots](creature_models/bokrug.md) · phase two below 50% HP
+
+The tale shows only the idol and the lake: a sea-green water-lizard, lights under the water, the rock Akurion submerged, the
+marshy shore. The head and the tail must cover the 4.17 m reach.
+
+| Blow · weight | W/A/R · pick | Live shape | Performer, source and verdict |
+|---|---|---|---|
+| `bokrug_jaws` · 2/2 | 36/5/38 · 0–4.69 | hit 4.17/1.17/1.30, 30° to −30°, travel 0.97 | **Keep.** The long `head` snaps out on the neck; head and neck cover the segment from the body. |
+| `bokrug_lunge` · 1/1 | 47/16/10 · 10.42–26.05 | hit 3.13/2.08/1.30, travel 12.91 | **Re-stage.** A belly-low crawling rush, “crawled only the detestable green water-lizard”, `belly` and `head` first. |
+| `bokrug_thrash` · link | 18/6/38 · — | hit 4.17/1.30/1.30, 140° to −140° | **Re-stage.** The `tail` comes round behind it as it stops; the tail covers the segment. |
+| `bokrug_mire` · 1/0 | 35/1/38 · 5.21–23.45 | pool radius 3.55, 300 frames | **Re-stage.** The “marshy shore” wells up where it slaps a `forefootR` down. |
+| `bokrug_flood` · 1/1 | 50/1/50 · 0–41.68 | surge 10.13 m/s, 2.7 wide, lane half 8.1 | **Keep.** The lake rises, as over Akurion. |
+| `bokrug_doom` · 0/1 | 30/58/1 · 7.82–28.66 | pull 3 m/s, 33.87 m | **Re-stage.** “Lights beneath the waters of the lake” gather round it as the water draws in. |
+| `bokrug_doom_burst` · link | 18/6/48 · — | ring hit 0/7.42/1.30 | **Keep.** The doom. |
+
+## 65. The Great Ones
+
+[Body and shots](creature_models/great_ones.md) · phase two below 50% HP, with hidden platforms
+
+The mild gods of earth: the face of Ngranek, crowned and haloed, dancing on Hatheg-Kla and leaving in ships of cloud. Their
+two close blows reach 4.0 and 4.5 m from a 0.6 m body; I propose bringing them to the dancer’s limbs.
+
+| Blow · weight | W/A/R · pick | Live shape | Performer, source and verdict |
+|---|---|---|---|
+| `greatones_stamp` · 2/2 | 39/5/44 · 0–6 | hit 4.0/2.25/1.30 | **Reshape.** “The gods that leap and howl in the moonlight”: a dancing leap that lands on `footR`. Centre 2.4 m, radius 1.6 m, travel 1.6 m; the pick stays 0–6. |
+| `greatones_reap` · 2/1 | 35/6/38 · 0–5.5 | hit 4.5/1.25/1.30, 120° to −120° | **Reshape.** The dancer’s arm, `handR`, swings round with a step. Centre 2.4 m, radius 1.25 m, travel 1.0 m; pick 0–4.5. |
+| `greatones_cloud` · 1/1 | 30/1/20 · 15–75 | teleport | **Re-stage.** “Their ships of cloud”: pale vapour gathers at the `hem` and it is gone. |
+| `greatones_descent` · link | 41/10/43 · — | hit 2.5/2.5/1.30, travel 4.74 | **Re-stage.** It comes down out of the cloud in a leap. |
+| `greatones_dance` · 1/0 | 44/1/54 · 0–35 | six marks in four rows, 2.37–15.02 m | **Keep.** “They dance reminiscently on the summit”: the rows are the dance. |
+| `greatones_stars` · 0/1 | 44/1/54 · 0–45 | six stars falling, 0–12.65 m | **Re-stage.** “There is terror in the sky, for upon the moon hath sunk an eclipse”: the sky darkens before the stars fall. |
+| `greatones_glance` · 0/1 | 48/44/40 · 7.5–37.5 | beam swept 60° to −60°, 31.62 m | **Re-stage.** “Stern and terrible shone that face”: from the long narrow `eyes`, lit as the sunset lit Ngranek. |
+
+## What to check when built
+
+| Boss | Current solo seconds | Current solo lives | Floor on joining `RECALIBRATED` |
+|---|---:|---:|---:|
+| Hypnos | 62 | 0.27 | 0.454 |
+| High Priest | 72 | 0.16 | 0.463 |
+| Bokrug | 112 | 0.53 | 0.485 |
+| The Great Ones | 85 | 0.62 | 0.489 |
+
+The first two columns are the rounded rows of `BALANCE.md` at the standing (rows 25, 27, 32 and 33); the last applies
+`tests/balance.test.ts`’s rank formula to the 47 entries. None of the four is yet in `RECALIBRATED`. Hypnos and the High
+Priest are far under their floors and must be recalibrated as they are modelled (decision 10); Bokrug and the Great Ones
+are above theirs, and the reshapes in §65 must keep the Great Ones there. Keep the wind-up floors, the 38-frame final
+recovery, `BOSS.blowMost` and the escape after stagger. Run `BALANCE_WRITE=1 npm run audit` after the bosses, with
+`npm run check`, `npm run check:demo`, the model checks and the §13 proof.
+
+At build time give each attack its `by` part and `from` anchor, and paint the edges for both display modes. Each new
+standard attack needs its lesson under UNMADE in the four languages, and the cries the sheets name: a croak for the wamp;
+none for the being of Ib (“without voice”) or the gug (“gugs have no voice”), whose sounds become body sounds.
+
+**Paper checks.** Matched the sixteen forms to the reviewed atlas and the game export. Checked the 39 boss rows against the
+compiled windows, hit spheres, travel, picks and phase weights. Checked the 95 proposed standard moves, links included, in
+a temporary harness against the library and the existing attacks with the rounded shape comparison of
+`tests/bossMovesets.test.ts`, `leastFoeWindup`, the far-attack floors and cycle, the old jobs, the power sums and two
+choices at 0.05 m intervals. Quotations were checked against the texts. These are design checks: no mesh, strike, motion,
+light, performance, sound or feel in play has been accepted.
+
+## Phase 16 decisions
+
+I recommend the following for the build. The sixteen sheets and the 39 rows above are proposals. **Fifteen keeps,
+twenty-two re-stagings, two reshapes, no replacements or cuts.** Keep the existing sounds but those named, the deaths,
+arrival beats and phase thresholds.
+
+1. **Take the Dreamlands now.** `regions.ts` and the balance ring meet it after K’n-yan, before R’lyeh and Yuggoth, and
+   the descent leads to it. `REALM_RING` lists it last in its ring; the order of play is what the programme follows.
+2. **Give the zoog and the wamp full sets.** Both are small and bite once today. Seven and six attacks at their current
+   power keep them light; the alternative, a third and fourth §10 exception, the test does not allow without your word.
+3. **Bodies by the tale where the sprite differs.** The ghast’s kangaroo legs; the man of Leng’s two horns under the
+   turban and hooves in short shoes; the gug’s forked forearms and an unlit vertical mouth; the dhole bleached and
+   toothless; the being of Ib’s curious ears; the gnorri’s beard; rime on the shantak’s wings. Where the tale is silent the
+   sprite stands (the wamp’s eight legs, the cat’s black coat and violet eyes, the gnorri’s face-plate).
+4. **Correct the field notes and one gore.** Adopt the proposed notes for the ghast, Moon-beast, Man of Leng, cat, wamp,
+   gnorri, being of Ib, gug, dhole, shantak and Bokrug (each sheet; Bokrug’s: *the great water-lizard, whose sea-green
+   idol the beings of Ib danced before; Sarnath slew them, took the idol and kept a rite in detestation of Bokrug a
+   thousand years, until DOOM came to Sarnath*). The zoog, night-gaunt, Hypnos, High Priest and Great Ones notes hold. The
+   Moon-beast bleeds ichor, not pale sap (“stinking green ichor”).
+5. **Adopt the twelve standard movesets at current power.** Test packs of zoogs, wamps and ghasts, and the Men of Leng beside
+   the High Priest, before any change of power.
+6. **Build Hypnos as the tale’s friend.** Slight, black-clad, bearded, the dream’s youthful face, black luminous eyes; no
+   halo or violet. At 50% the hair and beard go white, a repaint of the one body. The alternative is the sprite’s figure.
+7. **Two bodies for the High Priest.** Yellow silk figured with red and a yellow silk mask. The second body is the silk
+   slipped from greyish-white paws over a wriggling bulk of the moon-beasts’ kind, the mask kept on; no tentacles. The
+   tale implies what it is and never shows it; the alternative is the sprite’s six-tentacled blob.
+8. **Crown and halo the Great Ones, and reshape two blows.** A crown and a thin unlit halo in place of the sprite’s horns,
+   the face of Ngranek, and the stamp and reap of §65 brought to the dancer’s limbs.
+9. **The bhole’s name.** The texts read spell it *bhole*. I recommend showing “Bhole” in the four languages and keeping the
+   id `dhole`; the alternative keeps “Dhole”.
+10. **Recalibrate Hypnos and the High Priest as they are built.** Both join `RECALIBRATED` and are raised to their floors
+    (0.454 and 0.463 lives); Bokrug and the Great Ones are measured again and kept above theirs.
+11. **Work in four groups.** 16a — ghast, zoog, night-gaunt, Moon-beast, Man of Leng, cat. 16b — wamp, gnorri, being of
+    Ib, gug, dhole, shantak. 16c — Hypnos and the High Priest (the Men of Leng and the Moon-beast’s flute from 16a). 16d —
+    Bokrug and the Great Ones.
+
+## Phase 16 sources
+
+Read in the H. P. Lovecraft Archive on 2026-12-21. The short quotations on the sheets come from these texts. The game’s look,
+powers and deaths are identified separately; the designs inferred where the text is silent are listed under “Invented,
+fitting” on each sheet.
+
+- H. P. Lovecraft, [The Dream-Quest of Unknown Kadath](https://www.hplovecraft.com/writings/texts/fiction/dq.aspx): the
+  zoogs, ghasts, gugs and bholes of the underworld, the night-gaunts, the moon-beasts, their wharf and the Men of Leng, the
+  cats from Saturn, the wamps, the shantaks, the monastery and its high-priest, and the Great Ones and Ngranek (§§50–56,
+  59–61, 63, 65).
+- H. P. Lovecraft, [Through the Gates of the Silver Key](https://www.hplovecraft.com/writings/texts/fiction/tgsk.aspx): the
+  Gnorri of the twilight sea and the bholes of Yaddith (§§57, 60).
+- H. P. Lovecraft, [The Doom that Came to Sarnath](https://www.hplovecraft.com/writings/texts/fiction/ds.aspx): the beings
+  of Ib and Bokrug (§§58, 64).
+- H. P. Lovecraft, [Hypnos](https://www.hplovecraft.com/writings/texts/fiction/hy.aspx): the friend, the dreams and the
+  bust (§62).
+- H. P. Lovecraft, [The Other Gods](https://www.hplovecraft.com/writings/texts/fiction/og.aspx): the gods of earth on
+  Hatheg-Kla (§65).
