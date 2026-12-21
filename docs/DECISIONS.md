@@ -3803,6 +3803,23 @@ The author: "he should completely transform into the monster that the references
 - **A pilot first** (suggested: Father Dagon), judged by the author before the rest, as each model was.
 - **Optional, the author decides:** a strength setting for the warnings.
 
+## A warning only where the body cannot give one (2026-12-21)
+- **The author:** "Not every attack will be preceded by a warning; notifications will be reserved exclusively for events that
+  players cannot anticipate or time, such as tentacles emerging from the ground or sanity-based attacks, etc." Written into the
+  effects rework's plan (docs/FX_FIDELITY.md, rule 3 and its section 5). Nothing changes in the game before that phase.
+- **Kept:** what comes out of the ground or from anywhere but the body (eruptions, a lob's landing and its pool, what falls from
+  the sky); the mind struck (a sanity attack, a gaze); a reach the body does not show (a vortex's pull, a quake's band far from
+  the body); a ranged blow from outside the picture, by its sound (§10). **Gone:** a swing's arc, a slam's disc, a charge's lane,
+  the lines of bolts, volleys and beams, and a sweeping beam's arc: the body shows each of them.
+- **The grab's sign goes too.** Its crimson flare and the `danger` alert are warnings on a blow the body shows; the grab is to
+  read from its reach and its own sound. A quiet foe's glint before a heavy blow goes for the same reason.
+- **Withdrawn from the plan:** the glint on every striking part (it would have warned every blow) and the warnings' strength
+  setting (with so few warnings left, there is little to scale).
+- **Stays:** a caster's gathering at its hand or mouth and a quake's racing ring: they are the blow's own matter, seen on the body
+  or as it travels, not marks laid for the player.
+- **For the models still being made:** a note under docs/CREATURE_MODELS.md §9 says each horror's windup must now read on its own,
+  as §10 already asks of the standard enemies.
+
 ## Mother Hydra reworked: a sea matron on eight tendrils, four necks at half her life (2026-12-20, rework 4; docs/creature_models/mother_hydra.md, Rework)
 
 The author: today's Hydra reads as "a pale near-twin of Dagon: a deep-one humanoid with a fish face"; the pictures show "a sea matron

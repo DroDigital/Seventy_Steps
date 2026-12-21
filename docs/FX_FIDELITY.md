@@ -9,9 +9,10 @@ file is the plan, the research behind it, and the rules that will hold it.
 
 **Why here in the order.** The effects follow the bodies and the frames of their blows, so they are drawn once both are final. The
 weight pass lengthens the great bodies' windups and adds a landing's shake, dust and sound; this phase builds on those and does not
-make them again. The rebalance comes after it, because a fight is only as fair as its warnings are legible. The bands, and the
-author's own play of three bosses, should be judged with the warnings the game will ship. The warnings are timed back from the
-blow (the frames before it lands), so the rebalance's delays and feints need no change to any effect.
+make them again. The rebalance comes after it, because a fight is only as fair as its tells are legible, and this phase moves most
+of them from the ground to the body. The bands, and the author's own play of three bosses, should be judged with the tells the
+game will ship. The warnings that remain are timed back from the blow (the frames before it lands), so the rebalance's delays
+and feints need no change to any effect.
 
 ## What the games and their artists say (the research, 2026-12-21)
 
@@ -28,16 +29,17 @@ from accessibility guidelines. The sources are listed at the end.
 3. **Fast, then it lingers.** A burst that grows quickly and then slows lets the player see its final size: "the slower, lingering
    motion after the rapid expansion offers players enough time to register the final size" (Gil Herrera). The anatomy of our blows
    is in docs/REBALANCE.md, 2: the signal and the attack take at least 20 frames, and the live hit 2 to 4.
-4. **One sign, one meaning, and never colour alone.** Kubodera (Death's Gambit): "if they glow red, the expected outcome should
-   always be the same". Sekiro's 危 and its sound warn of a blow that needs its own answer. Players read the sound more surely than
-   the sign, and some say the sign hides the body's motion. Gil Herrera describes a growing circle on the attacker as "a consistent,
-   legible element that can inform the players on the parry timing of any enemy". The game accessibility guidelines and Xbox's
-   guideline 103 agree: no essential information is carried by a fixed colour alone. Colour backs up a shape, a pattern or a symbol.
-5. **A change of phase is a cue.** New patterns are "usually triggered through phase changes after the player has chunked a portion
+4. **The body warns; a sign is the exception.** In the soulslikes a blow is read from the body: its pose's silhouette, its sound
+   and sometimes a light (docs/REBALANCE.md, 2). Sekiro adds one sign, its 危 and a sound, for the blows that need their own
+   answer. Players read the sound more surely than the sign, and some say the sign hides the body's motion.
+5. **One sign, one meaning, and never colour alone.** Kubodera (Death's Gambit): "if they glow red, the expected outcome should
+   always be the same". The game accessibility guidelines and Xbox's guideline 103 agree: no essential information is carried by
+   a fixed colour alone. Colour backs up a shape, a pattern or a symbol.
+6. **A change of phase is a cue.** New patterns are "usually triggered through phase changes after the player has chunked a portion
    of a boss fight" (Kubodera). Each change is announced clearly; Morgott's line "signifies a phase change". FromSoftware hid a
    change of body under a cutscene when it had to (the Nameless King). Our rule is stricter: shown, never swapped
    (docs/PHASE_CHANGES.md).
-6. **The retro picture.** The people who rebuild the PS1's look use a low internal resolution, few colours with dithering,
+7. **The retro picture.** The people who rebuild the PS1's look use a low internal resolution, few colours with dithering,
    additive light and camera-facing sprites. The game already has each of these: a low-resolution picture (400 × 225 times the
    resolution setting, 600 × 338 by default), dithered particles and decals, and the post pass's 4×4 Bayer dither and palette.
    The new effects keep to them and do not reach for smooth modern blends.
@@ -50,8 +52,10 @@ docs/ATTACK_FX.md describes all of it. In short:
   `beams.ts`) and its signature (18 forms and 6 motions, `data/attackSignatures.ts` → `render/fxForms.ts`, held to `BUDGET`).
 - **The warnings** are decals on the ground (`render/decals.ts`, up to 256): a disc, a sector, a lane, a ring or a swirl. Each has a
   bright edge, a dark outline, a hatched promise of the whole shape from the first frame, and a fill that grows. `INDICATOR`
-  (`data/fxTuning.ts`) keeps them quiet. Only the horrors draw them. A grab flares crimson about the head as it begins, and a
-  warning sounds (`combatFx.ts`, `audio/foley.ts`). A caster's matter gathers over its last 28 frames (`windup.ts`).
+  (`data/fxTuning.ts`) keeps them quiet. Only the horrors draw them. A grab flares crimson about the head as it begins, and the
+  `danger` alert sounds (`combatFx.ts`, `audio/foley.ts`). A quiet foe's slow, heavy blow glints before it falls (`foeStrike.ts`).
+  A caster's matter gathers over its last 28 frames (`windup.ts`). Some creatures' own tell sounds play as a blow begins
+  (`audio/foley.ts` `tellSound`).
 - **Every other creature** draws one quiet mark of its own (`render/foeFx.ts`, `data/foeBlows.ts`, round 90). A crowd is thinned
   (`foeCrowd.ts`).
 - **The pools and the camera**: 4,096 dithered particles (`render/particles.ts`, shapes in `shaders/particleMasks.ts`). 12 lamps,
@@ -69,13 +73,17 @@ docs/ATTACK_FX.md describes all of it. In short:
 
 ## What the models have left behind (read from the code; step 1 measures it)
 
-The effects were drawn for painted sprites (rounds 51 to 109). The bodies are now models, and every blow has a performer and an
-origin on the body (docs/CREATURE_MODELS.md §9). The effects know neither:
-- **They follow the data, not the body.** A swing's streaks leave from a point turned through its arc at its reach (`meleeFx.ts`). A
-  cast gathers at a share of the body's height (`attackFx.ts` `bodyAt`). Neither is where the claw, the mouth or the casting hand
-  actually is.
+The effects were drawn for painted sprites (rounds 51 to 109), when the picture could not show which part struck. The bodies are
+now models, and every blow has a performer and an origin on the body (docs/CREATURE_MODELS.md §9). They are named in the move
+files' notes and the modules' `LOOSES` anchors, but in no field the effects read. What that leaves:
+- **Every horror's blow is warned on the ground**, though the body now shows most of them: a swing's arc, a slam's disc, a
+  charge's lane, a bolt's and a beam's line (`telegraphs.ts`). A grab is warned too (the flare and the alert), and so is a quiet
+  foe's heavy blow (the glint).
+- **The effects follow the data, not the body.** A swing's streaks leave from a point turned through its arc at its reach
+  (`meleeFx.ts`). A cast gathers at a share of the body's height (`attackFx.ts` `bodyAt`). Neither is where the claw, the mouth
+  or the casting hand actually is.
 - **A horror's swing leaves nothing in the air.** Only the investigator's weapon does.
-- **The warning's clock is the whole windup.** A mark fills by `frame / window[0]` (`telegraphs.ts`), so a held or delayed blow fills
+- **A warning's clock is the whole windup.** A mark fills by `frame / window[0]` (`telegraphs.ts`), so a held or delayed blow fills
   more slowly and its last frames read differently. That breaks the rebalance's rule that every windup's last 20 frames read the
   same.
 - **A change of phase is drawn the same for every horror**, all in the instant `BossPhase` fires. The body under it takes one to
@@ -96,27 +104,40 @@ origin on the body (docs/CREATURE_MODELS.md §9). The effects know neither:
   rework may not fall below.
 
 ### 2. The rules the rework holds
-1. **Clarity before the theme.** Every warning reads on any ground in the game's light. The theme is what a blow is made of, never
-   what hides it. The hottest, brightest point of an effect is the part to avoid; its matter and its signature come second and
-   stay smaller.
-2. **From the body.** An effect leaves from the part that performs the blow and follows that part's real path. Each blow names its
-   performer and its origin in its model's recipe, as a bone and a point on it, taken from §9's tables (render data only). A swing's
-   trail is the ribbon its striking part draws (the investigator's `swingTrails.ts`, made general). A cast gathers at its mouth or
-   hand, and its bolt leaves from there. A mark on the ground follows what the body did: a slam's crater is where the fists landed.
-3. **The warning's clock is the blow's.** A mark shows its whole shape from the first frame and fills slowly while the blow is
-   held. Its last 20 frames before the first live frame read the same for every blow of every creature: the edge closes in and
-   brightens, and the striking part glints once as they begin. A delay is a hold before those frames, never inside them
-   (docs/REBALANCE.md). The live frames flash, and the mark is gone when they end.
-4. **One sign, one meaning, never colour alone.** A blow that no guard stops (a grab, a pool) has one sign for every creature, a
-   shape and a sound. Today's crimson flare about the head is brought to this rule and held off the body, so its motion can still
-   be seen. The danger hue is backed by the edge's shape and pattern (the hatching, a lane's chevrons), so a player who cannot tell
-   the hues apart reads the same warning.
-5. **Loud by weight.** An effect's size, its light and how long it holds follow the blow's danger (its damage at the standing, and
-   its reach). A fight's heaviest blow is its loudest, and a quick jab is a glint. Fast, then lingering: a burst grows quickly and
-   then slows, so its final size is seen.
-6. **Quiet where there are many.** Round 90 holds: a creature that is not a horror draws one mark of its own, at higher fidelity
+1. **Clarity before the theme.** No effect hides a body's windup, which is now the only warning most blows give, and every kept
+   warning reads on any ground in the game's light. The theme is what a blow is made of, never what hides it. The hottest,
+   brightest point of an effect is the part to avoid; its matter and its signature come second and stay smaller.
+2. **From the body.** An effect leaves from the part that performs the blow and follows that part's real path. Each blow's
+   performer and origin, which §9 asks for as fields beside `of`, become render data the effects read: a bone and a point on it.
+   A swing's trail is the ribbon its striking part draws (the investigator's `swingTrails.ts`, made general). A cast gathers at
+   its mouth or hand, and its bolt leaves from there. A mark on the ground follows what the body did: a slam's crater is where the
+   fists landed.
+3. **A warning only where the body cannot give one.** The author, 2026-12-21: "Not every attack will be preceded by a warning;
+   notifications will be reserved exclusively for events that players cannot anticipate or time, such as tentacles emerging from
+   the ground or sanity-based attacks, etc." A blow the body shows has no warning: a swing, a slam, a bite, a charge, a grab, or a
+   bolt or beam cast by a body in view. Its tell is the body's windup and its own sound, which the models carry
+   (docs/CREATURE_MODELS.md §10: "Tells stay honest and learnable"). A warning is drawn only for what the player cannot see coming
+   or time:
+   - what comes out of the ground or from anywhere but the body: tentacles, roots or spikes erupting, a lob's landing and the pool
+     it spreads, what falls from the sky onto the investigator;
+   - the mind struck: a sanity attack, a gaze;
+   - a reach the body does not show: a vortex's pull, a quake's band far from the body;
+   - a ranged blow from outside the picture, announced by its sound (§10).
+
+   The list is kept in data and held by a test (step 8).
+4. **A kept warning's clock is the blow's.** It shows its whole shape from the first frame and fills slowly while the blow is
+   held. Its last 20 frames before the first live frame read the same for every warning of every creature: the edge closes in
+   and brightens. A delay is a hold before those frames, never inside them (docs/REBALANCE.md). The live frames flash, and the
+   mark is gone when they end.
+5. **One sign, one meaning, never colour alone.** Each kind of kept warning (the ground opening, the mind struck, an unseen
+   reach) has one look for every creature. It is backed by its shape and pattern (the hatching, a lane's chevrons), so a player
+   who cannot tell the hues apart reads the same warning.
+6. **Loud by weight.** An effect's size, its light and how long it holds follow the blow's danger (its damage at the standing, and
+   its reach). A fight's heaviest blow is its loudest, and a quick jab's effect is small. Fast, then lingering: a burst grows
+   quickly and then slows, so its final size is seen.
+7. **Quiet where there are many.** Round 90 holds: a creature that is not a horror draws one mark of its own, at higher fidelity
    rather than in greater number. The crowd's budget (`foeCrowd.ts`) is shared as it is today.
-7. **Drawn as the game draws.** Dithered, never sorted; display sRGB; every material a `ShaderMaterial`, the world's on
+8. **Drawn as the game draws.** Dithered, never sorted; display sRGB; every material a `ShaderMaterial`, the world's on
    `worldUniforms`; lit by the twelve lamps; the lifted floors kept (`tests/attackLook.test.ts`). No texture or sprite files: masks
    are made in code (`particleMasks.ts`, `data/markAtlas.ts`).
 
@@ -133,19 +154,34 @@ before the others follow in batches by band.
   ground's own matter (chips on stone, sand on sand, spray on the sea). A dust ring sized by the weight pass's heft, and debris that
   lands and lies. The scar stays as it does today, its cracks cooling (`groundFx.ts`).
 - **Casts from their origin.** The gathering happens at the mouth, hand or organ that casts. The bolt leaves from it, a beam's root
-  sits on it (`beams.ts`), and the signature's forms come out of it.
+  sits on it (`beams.ts`), and the signature's forms come out of it. The gathering is the body's own tell, not a warning, so it
+  stays.
 - **The signature kept.** Each horror keeps its element, form, motion and accent (`tests/attackSignatures.test.ts`). They are drawn
   finer, not traded for new ones.
 
 ### 5. The warnings
-- **The decals redrawn.** A crisper edge at the low resolution, the hatching as the read that needs no colour, a brighter front to
-  the fill, and the commit read of rule 3. Each kind (disc, sector, lane, ring, swirl, a bolt's line, a beam's arc, a gaze's line)
-  is checked for how it reads at the default resolution and at the auto-quality ladder's lowest rung (docs/PERFORMANCE.md).
-- **The glint.** The striking part glints at the commit, the same for every creature.
-- **The quiet foes.** A foe's body still gives its own tell (foes draw no ground marks). It gains the glint, and a heavy blow keeps
-  its mark in miniature, as round 90 made it.
-- **The unguardable sign** of rule 4, with its sound kept.
-- **A strength setting** for the warnings (optional; the author decides): Settings › Accessibility, from full to today's quiet.
+Today's warnings, sorted by rule 3:
+
+| Today (`telegraphs.ts`, `combatFx.ts`, `foeStrike.ts`) | In the rework | Why |
+|---|---|---|
+| a swing's arc, a slam's disc, a charge's lane | gone | the body shows them |
+| a bolt's or a straight volley's line, a beam's line, a sweeping beam's arc | gone | cast by a body in view: a bolt is seen in flight, a sweep as it sweeps |
+| a grab's crimson flare and its `danger` alert | gone | the body's reach shows it; the creature's own sound stays |
+| a quiet foe's glint before a slow, heavy blow | gone | the body shows it |
+| an eruption's mark (tentacles, roots or spikes from the ground) | kept | nothing of the body shows where or when |
+| a lob's landing, and the circle its pool spreads in | kept | where it lands and how far it spreads cannot be read from the throw |
+| a quake's band, a vortex's reach and the blast at its heart | kept | a reach the body does not show |
+| a gaze's line, a sanity attack | kept | the mind is struck with nothing to see |
+
+A quake's racing ring is the blow itself, seen as it travels, and stays as its effect. So does a caster's gathering (step 4).
+
+- **The kept warnings redrawn.** A crisper edge at the low resolution, the hatching as the read that needs no colour, a brighter
+  front to the fill, and the commit read of rule 4. Each kind is checked for how it reads at the default resolution and at the
+  auto-quality ladder's lowest rung (docs/PERFORMANCE.md).
+- **The body as the tell.** Step 1 also photographs every blow that loses its warning and checks that its windup reads on its own,
+  on both grounds and in both lights: the pose, the side the blow comes from, its sound. A blow whose windup does not read goes back
+  to its model's clip (§10), never to a warning.
+- **The quiet foes** draw no warnings at all. Their marks are what a blow leaves, not what it promises.
 
 ### 6. The changes of phase
 - **Each horror's own, keyed to its clip.** The effects follow the `phase` clip as its sounds and blood do. `fx_<cue>` markers
@@ -172,9 +208,10 @@ before the others follow in batches by band.
 - The busiest fights measured in step 1 keep the bench's smooth verdict: 55 fps on average, with a 1% low of 40 (docs/PERFORMANCE.md).
 
 ### 8. Done when
-- Every horror's blows, every quiet foe's marks and every change of phase meet the seven rules in step 1's table, photographed again.
+- Every horror's blows, every quiet foe's marks and every change of phase meet the eight rules in step 1's table, photographed again.
 - Tests show that:
-  - the last 20 frames of the warning are the same for every blow;
+  - no blow the body shows draws a warning, and every kept warning is of a kind rule 3 lists;
+  - the last 20 frames of every kept warning are the same;
   - every blow's performer and origin is a bone of its model;
   - every `fx_` marker is a cue of its horror's;
   - the floors and the signatures are still distinct;
@@ -187,7 +224,7 @@ before the others follow in batches by band.
 - Clarity first, the focal point, loudness by weight: [League of Legends VFX style guide (PDF), Riot Games, 2017](https://nexus.leagueoflegends.com/wp-content/uploads/2017/10/VFX_Styleguide_final_public_hidpjqwx7lqyx0pjj3ss.pdf);
   [Behind the scenes of VFX updates, Riot Games](https://www.leagueoflegends.com/en-gb/news/dev/dev-behind-the-scenes-of-vfx-updates/);
   [Clarity in League, Riot Games](https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/).
-- Shape, colour, contrast, timing and the parry circle: [Antonio Gil Herrera, VFX as game design tools: the ludology of VFX in God of War: Ragnarök and Halo Infinite, Game Developer, 2024](https://www.gamedeveloper.com/design/vfx-as-game-design-tools-the-ludology-of-vfx-in-god-of-war-ragnarok-and-halo-infinite).
+- Shape, colour, contrast and timing: [Antonio Gil Herrera, VFX as game design tools: the ludology of VFX in God of War: Ragnarök and Halo Infinite, Game Developer, 2024](https://www.gamedeveloper.com/design/vfx-as-game-design-tools-the-ludology-of-vfx-in-god-of-war-ragnarok-and-halo-infinite).
 - Readability, one sign for one meaning, Sekiro's sign, cues at a change of phase: [Alex Kubodera, Designing for Difficulty: Readability in ARPGs, Game Developer, 2022](https://www.gamedeveloper.com/blogs/designing-for-difficulty-readability-in-arpgs).
 - Players on Sekiro's sign and its sound: [Steam discussion](https://steamcommunity.com/app/814380/discussions/0/1771511442689734855);
   [Nexus Mods forum](https://forums.nexusmods.com/topic/7510946-mod-request-coloured-kanji-for-sweepthrust-attacks).
