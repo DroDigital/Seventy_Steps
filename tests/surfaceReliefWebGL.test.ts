@@ -72,6 +72,15 @@ it.skipIf(!chrome && !process.env.CI)('faces each relief toward its light, chang
     // two grounds meeting at an even share each keep about half of it, though one's form lies 0.35 higher than the other's
     expect(r.even.read).toBeGreaterThan(SIZE_READ);
     expect(Math.abs(r.even.share - 0.5)).toBeLessThan(0.06);
+    // 2026-12-21, the review's second look (Codex): a lamp kept from the floor (its glass facing away) moves none of the moon's shadows, to the
+    // bit (weighed by its distance and colour alone, it moved 8,774 pixels), though it lights the floor once its glass is turned to it
+    expect(r.hidden.behind).toBe(0);
+    expect(r.hidden.shining).toBeGreaterThan(SIZE_READ);
+    // and where a ridge keeps the moon from the plateau, it keeps the moon's glint from it too (without the key light's share it shone there,
+    // 178 of 255), while the glint shows where the moon reaches
+    expect(r.glint.dark).toBeGreaterThan(2000);
+    expect(r.glint.darkMost).toBeLessThanOrEqual(1);
+    expect(r.glint.openMost).toBeGreaterThan(100);
   } finally {
     await browser.close();
   }

@@ -100,7 +100,22 @@ float turnedShare(vec3 n, vec3 nt, vec3 dir, float most) {
   return r;
 }
 
-vec3 lampLightGloss(vec3 p, vec3 n, vec3 nl, vec3 nh, float facing, vec3 eye, float power, out vec3 streak) { // (nl, nh: the relief's facet, unnormalised for its light and normalised for its streak: shaders/relief.ts; n: the face's own, for the shadow)
+// 2026-12-21 (the review's second look): what of each lamp the solid between lets reach a point (its shadow map's share; 1 for a lamp with
+// none), looked up once a pixel by lampShades, so the relief's key light weighs the lamps by it before the lighting (shaders/relief.ts
+// reliefKeyLight) and lampLightGloss lights by the same, with no second look through the lamps' maps. Call it first, with the point and the
+// face's normal lampLightGloss takes: it is set for every lamp that reaches the point.
+float lampShade[${LAMP_SLOTS}];
+void lampShades(vec3 p, vec3 n) {
+  bool away = outsideLamps(p);
+  for (int i = 0; i < ${LAMP_SLOTS}; i++) {
+    lampShade[i] = 1.0;
+    vec4 l = uLamps[i];
+    float slot = uLampSlot[i];
+    if (!away && slot > -0.5 && l.w > 0.0 && length(l.xyz - p) < l.w) lampShade[i] = lampShadowOf(int(slot + 0.5), p, n); // (as lampLightGloss reaches a lamp: in its range)
+  }
+}
+
+vec3 lampLightGloss(vec3 p, vec3 n, vec3 nl, vec3 nh, float facing, vec3 eye, float power, out vec3 streak) { // (nl, nh: the relief's facet, unnormalised for its light and normalised for its streak: shaders/relief.ts; n: the face's own, for the shadow; lampShades(p, n) first)
   vec3 sum = vec3(0.0);
   streak = vec3(0.0);
   if (outsideLamps(p)) return sum;
@@ -116,9 +131,7 @@ vec3 lampLightGloss(vec3 p, vec3 n, vec3 nl, vec3 nh, float facing, vec3 eye, fl
     vec3 dir = to / max(d, 0.001);
     float face = mix(1.0, max(dot(n, dir), 0.0), facing);
     face *= turnedShare(n, nl, dir, 1.0 / max(face, 0.001)); // (2026-12-21, the review: the relief's facet, bounded; the turned normal in the facing alone let a joint's wall take more than a wall facing the lamp)
-    float sh = 1.0;
-    float slot = uLampSlot[i];
-    if (slot > -0.5) sh = lampShadowOf(int(slot + 0.5), p, n);
+    float sh = lampShade[i]; // (what stands between a point and a lamp takes its light, round 35: lampShades)
     vec3 c = uLampColors[i] * win * win / (1.0 + uLanternDecay * d * d) * sh * windowLight(i, p) * windowLightAt(p, l.xyz, uLampWindows[i]);
     sum += c * face;
     streak += c * pow(max(dot(nh, normalize(dir + eye)), 0.0), power);

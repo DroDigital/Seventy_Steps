@@ -424,6 +424,11 @@ Curwen's crypt, held A/B in one session at 1280×720, ×2.5 gain (`window.relief
   - A sett is tilted its own way, one in seven sunk lower, its top pitted.
   - The colours are unchanged to the byte.
 
+## A second look (Codex's review)
+- **The key light weighs only what reaches the point.** The self-shadow is marched toward one key light, the lights summed by direction. Each was weighed by its falloff and colour alone, so a torch behind a wall, or a lit window on a house's far side, could turn the shadows of the lights that do reach. Each light is now weighed as the lighting takes it: the face's turn to it, its shadow map (lantern, moon, each lamp), a window's glass and opening, and the lamps' ceiling. In the fixture a lamp whose glass faces away from the floor moved 8,774 pixels of the moon's shadows; it moves none now.
+- **No glint where the form keeps the light off.** The moon's and the lantern's glints now take the self-shadow, as the lamps' and the floor's streak already did. A plateau in a ridge's shadow glinted at 178 of 255 with its diffuse light gone; it shows nothing now.
+- **Cost:** none added. The moon's, the lantern's and the lamps' shadow lookups moved ahead of the relief and are read once; the key light reads the lamps' shadows from `lampShade`.
+
 ## Thresholds
 | # | Threshold | Result | Pass |
 |---|---|---|---|

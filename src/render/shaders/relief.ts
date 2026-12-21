@@ -58,12 +58,18 @@ vec3 reliefGradient(vec3 n, vec2 gx, vec2 gy, vec3 dpx, vec3 dpy, vec2 s) {
 }
 
 // 2026-12-21: the way the light here mostly comes from, each light weighed by how much of it reaches this point: the lantern, the lamps
-// and the moon (a sum of directions: two lights either side of a point share out its shadows)
-vec3 reliefKeyLight() {
+// and the moon (a sum of directions: two lights either side of a point share out its shadows). The review's second look: each weighed as
+// the lighting weighs it, by its falloff, the face's turn to it and what of it the solid between lets reach the point (the lantern's and the
+// moon's shadows, given: \`lantern\`, \`moon\`; each lamp's map, lampShades, and a window's glass and opening), the lamps' sum eased as
+// lampLightGloss eases it, so a light kept from here (a torch behind a wall, a window shining the other way) steers none of the shadows of
+// the lights that do reach it. \`n\`: the face's normal; \`facing\`: how much a lamp's light goes by the face's turn to it (lampLightGloss's).
+vec3 reliefKeyLight(vec3 n, float lantern, float moon, float facing) {
   vec3 to = uLanternPos - vWorld;
   float d = length(to);
-  vec3 key = to / max(d, 0.001) * lanternFalloff(d) * dot(uLanternColor, vec3(0.3, 0.5, 0.2));
+  vec3 dir = to / max(d, 0.001);
+  vec3 key = dir * lanternFalloff(d) * mix(1.0, max(dot(n, dir), 0.0), uLanternFacing) * lantern * dot(uLanternColor, vec3(0.3, 0.5, 0.2));
   if (!outsideLamps(vWorld)) {
+    vec3 lamps = vec3(0.0), sum = vec3(0.0);
     for (int i = 0; i < ${LAMP_SLOTS}; i++) {
       vec4 l = uLamps[i];
       if (l.w <= 0.0) continue;
@@ -73,10 +79,15 @@ vec3 reliefKeyLight() {
       float x = dl / l.w;
       float x2 = x * x;
       float win = 1.0 - x2 * x2;
-      key += tl / max(dl, 0.001) * win * win / (1.0 + uLanternDecay * dl * dl) * dot(uLampColors[i], vec3(0.3, 0.5, 0.2));
+      vec3 dirL = tl / max(dl, 0.001);
+      vec3 c = uLampColors[i] * (win * win / (1.0 + uLanternDecay * dl * dl) * mix(1.0, max(dot(n, dirL), 0.0), facing)
+        * lampShade[i] * windowLight(i, vWorld) * windowLightAt(vWorld, l.xyz, uLampWindows[i]));
+      sum += c;
+      lamps += dirL * dot(c, vec3(0.3, 0.5, 0.2));
     }
+    key += lamps / (1.0 + 0.55 * max(max(sum.r, sum.g), sum.b));
   }
-  return key + uLightDir * dot(vMoon, vec3(0.3, 0.5, 0.2));
+  return key + uLightDir * dot(vMoon, vec3(0.3, 0.5, 0.2)) * moon;
 }
 
 // the eye's and the key light's rays as uv along the face (the inverse of the surface gradient, as shaders/parallax.ts reliefRay), and how

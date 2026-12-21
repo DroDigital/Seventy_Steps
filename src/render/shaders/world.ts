@@ -437,12 +437,27 @@ void main() {
 #ifdef FOLIAGE
   vec4 leaf = textureGrad(uMap, uv, gx, gy);
   foliageCut(leaf.a);
+#endif
+  // 2026-12-21 (the review's second look): what of each light the solid between lets reach this point, looked up once and here, before the
+  // relief's key light weighs the lights by it (shaders/relief.ts reliefKeyLight) and the lighting below takes them
+  vec3 toLamp = uLanternPos - vWorld;
+  float ld = length(toLamp);
+  vec3 n = normalize(vNormal);
+  float self = uCharacter > 1.5 ? 1.0 : 0.0;
+  float character = min(uCharacter, 1.0);
+  float falloff = lanternFalloff(ld);
+  float lanternVis = 1.0;
+  if (falloff > 0.0) lanternVis = mix(1.0, lanternLit(vWorld, n), uLShadow.x * (1.0 - self)) * lanternSlab(vWorld); // what stands between a point and the lantern takes its light (round 34), the seat back of a rig among it (round 57)
+  float moonVis = moonLit(vWorld, n, max(dot(n, uLightDir), 0.0)); // shared by diffuse light and gloss
+  lampShades(vWorld, n); // and the lamps' (shaders/common.ts)
+#ifdef FOLIAGE
   vec3 tex = uBomb < 0.5 && uPatternOffset == vec2(0.0) ? leaf.rgb : sampleMap(uMap, uv, gx, gy, vec4(-1.0, 0.0, 0.0, 0.0), vec2(0.0), vec2(0.0), slotRel, slotH);
 #else
   relief = uReliefOn.x > 0.0 && max(max(max(uReliefSlot[0].x, uReliefSlot[1].x), max(uReliefSlot[2].x, uReliefSlot[3].x)), uReliefSlot[4].x) > -0.5;
   if (relief) {
     reliefK = reliefShare(gx, gy);
-    if (max(max(max(uReliefSlot[0].z, uReliefSlot[1].z), max(uReliefSlot[2].z, uReliefSlot[3].z)), uReliefSlot[4].z) > 0.0) reliefRays(gx, gy, dpx, dpy, reliefKeyLight()); // 2026-12-21: the parallax over the relief's own form
+    if (max(max(max(uReliefSlot[0].z, uReliefSlot[1].z), max(uReliefSlot[2].z, uReliefSlot[3].z)), uReliefSlot[4].z) > 0.0) // 2026-12-21: the parallax over the relief's own form
+      reliefRays(gx, gy, dpx, dpy, reliefKeyLight(n, lanternVis, 1.0 - (1.0 - moonVis) * uShadow.x, 0.92 * (1.0 - character))); // (each light as the lighting below takes it)
   }
   // the colour's alpha as a height (render/relief.ts), the parallax of before: where the relief's own does not reach a slot
   bool oldBase = uRelief.x > 0.0 && !(relief && uReliefSlot[0].z > 0.0);
@@ -540,8 +555,8 @@ void main() {
     }
   }
   if (uVary > 0.0) {
-    float n = 0.45 * vnoise(vWorld.xz * 0.018 + 2.0) + 0.35 * vnoise(vWorld.xz * 0.06) + 0.2 * vnoise(vWorld.xz * 0.3 + 5.0);
-    tex *= 1.0 + uVary * (n - 0.5) * 0.9;
+    float vn = 0.45 * vnoise(vWorld.xz * 0.018 + 2.0) + 0.35 * vnoise(vWorld.xz * 0.06) + 0.2 * vnoise(vWorld.xz * 0.3 + 5.0);
+    tex *= 1.0 + uVary * (vn - 0.5) * 0.9;
     tex *= 1.0 + uVary * vec3(0.16, 0.02, -0.18) * (vnoise(vWorld.xz * 0.012 + 40.0) - 0.5); // drier and warmer here, damper and cooler there: no field is one colour
   }
 #ifdef SHORE
@@ -558,13 +573,6 @@ void main() {
     }
   }
 #endif
-  // The lantern, per pixel: a smooth pool, brightest at the investigator. Characters take a fixed
-  // share of it (no N·L, like sprites), so their values hold as they turn; the investigator takes less
-  // of their own, which hangs at their hip, and whatever lights them is held below uSelfMax, so their
-  // face never outshines the flame they carry (its own light is emissive, so never held).
-  vec3 toLamp = uLanternPos - vWorld;
-  float ld = length(toLamp);
-  vec3 n = normalize(vNormal);
   vec3 nl = n, nh = n; // 2026-12-20: the relief's facet (shaders/relief.ts): its normal unnormalised, n less the slope, which the lantern, the lamps and the moon light it by (a tile keeps its mean; 2026-12-21, the review: each light's share bounded, common.ts turnedShare), and normalised, which their highlights fall by
   float cav = 1.0;
   vec3 grad = vec3(0.0); // (the slope as a gradient on the face: nl is n less it)
@@ -644,12 +652,11 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
   float facing = mix(1.0, max(dot(n, toLamp / max(ld, 0.001)), 0.0), uLanternFacing);
   if (relief) facing *= reliefLight(n, nl, toLamp / max(ld, 0.001), 1.0 / max(facing, 0.001), keyLit); // 2026-12-21: the relief at the lantern's full weight, its slopes and its shadows (the review: no facet past a face turned full to it)
 #endif
-  float self = uCharacter > 1.5 ? 1.0 : 0.0;
+  // The lantern, per pixel: a smooth pool, brightest at the investigator. Characters take a fixed
+  // share of it (no N·L, like sprites), so their values hold as they turn; the investigator takes less
+  // of their own, which hangs at their hip, and whatever lights them is held below uSelfMax, so their
+  // face never outshines the flame they carry (its own light is emissive, so never held).
   float share = uCharacterLight * mix(1.0, uLanternSelf, self);
-  float character = min(uCharacter, 1.0);
-  float falloff = lanternFalloff(ld);
-  float lanternVis = 1.0;
-  if (falloff > 0.0) lanternVis = mix(1.0, lanternLit(vWorld, n), uLShadow.x * (1.0 - self)) * lanternSlab(vWorld); // what stands between a point and the lantern takes its light (round 34), the seat back of a rig among it (round 57)
   vec3 lamp = uLanternColor * falloff * mix(facing, share, character) * lanternVis;
   float floorish = smoothstep(0.55, 0.9, n.y) * (1.0 - uEmissive) * (1.0 - character); // damp stone, up where the light falls on it, catches it in a streak (round 39)
   vec3 streak = vec3(0.0);
@@ -660,7 +667,6 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
   if (floorish > 0.01 && falloff > 0.0) streak += 0.4 * uLanternColor * falloff * lanternVis * pow(max(dot(nh, normalize(toLamp / max(ld, 0.001) + toEye)), 0.0), uSheen.y * tightness);
   streak *= keyLit * formGloss; // (a hollow in a crest's shadow catches no highlight; the review: nor a joint's floor)
   lamp *= (1.0 - uEmissive) * vTint;
-  float moonVis = moonLit(vWorld, n, max(dot(n, uLightDir), 0.0)); // shared by diffuse light and gloss
   vec3 lit = vLight - vMoon * (1.0 - moonVis) * uShadow.x + lamp; // what stands between a point and the moon takes the moon's light
   if (relief) lit += vMoon * (1.0 - (1.0 - moonVis) * uShadow.x) * (reliefLight(n, nl, uLightDir, 1.0 / max(dot(n, uLightDir), 0.05), keyLit) - 1.0); // 2026-12-21: and its relief takes the moon's as the lantern's
   if (reliefK > 0.0) lit -= (vLight - vMoon - vGlow) * (1.0 - cav); // a hollow keeps less of the sky's and the mist's light, a crest a little more (shaders/relief.ts)
@@ -708,8 +714,8 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
   float glossy = (uGloss.x + 0.3 * wet * (1.0 - character)) * (1.0 - uEmissive); // 2026-12-12: a highlight on any face by what it is made of, and on every face in the wet (shaders/material.ts)
   if (glossy > 0.004) {
     float power = (uGloss.x > 0.004 ? uGloss.y : 26.0) * tightness;
-    vec3 spec = uLightColor * glossAt(nh, uLightDir, toEye, power) * moonVis * 1.4 * formGloss; // (2026-12-21, the review: the moon's glint on the facets too)
-    if (falloff > 0.0) spec += uLanternColor * falloff * lanternVis * glossAt(nh, toLamp / max(ld, 0.001), toEye, power) * (1.0 - self) * formGloss;
+    vec3 spec = uLightColor * glossAt(nh, uLightDir, toEye, power) * moonVis * 1.4 * formGloss * keyLit; // (2026-12-21, the review: the moon's glint on the facets too; its second look: none where a crest keeps the light from them, as the lamps' and the floor's streak)
+    if (falloff > 0.0) spec += uLanternColor * falloff * lanternVis * glossAt(nh, toLamp / max(ld, 0.001), toEye, power) * (1.0 - self) * formGloss * keyLit;
     spec += streak * (1.0 - floorish); // the lamps' (a floor has its streak above)
     col += spec * glossy * mix(vec3(1.0), tex * vTint * 2.4, uGloss.z);
   }
