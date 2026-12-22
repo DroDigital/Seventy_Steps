@@ -112,7 +112,7 @@ export const ES_POISMORE: StoryTable = {
   },
   dream_wamp_fen: {
     "The Wamps' Fen": "La ciénaga de los wamps",
-    "Pale, hairless things on thick legs, nesting in a drowned temple's upper floor.": "Cosas pálidas y lampiñas sobre patas gruesas, que anidan en la planta alta de un templo ahogado.",
+    "Low brown things on webbed feet, nesting in a drowned temple's upper floor.": "Cosas bajas y pardas de pies palmeados, que anidan en la planta alta de un templo ahogado.",
   },
   dream_sleepers_hollow: {
     "Kuranes' Hollow": "La hondonada de Kuranes",

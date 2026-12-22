@@ -121,11 +121,11 @@ function quake(g: Game, id: Entity, w: WaveDef): void {
   if (w.lane) { // the tidal surge: a wall toward the target, along the line from the horror to it
     const to = c.transform.get(targetOf(g, id))?.pos;
     const yaw = to ? Math.atan2(to.x - from.x, to.z - from.z) : c.transform.get(id)!.yaw;
-    lane = { dx: Math.sin(yaw), dz: Math.cos(yaw), half: w.lane.half, push: w.lane.push };
+    lane = { dx: Math.sin(yaw), dz: Math.cos(yaw), half: w.lane.half, push: w.lane.push, ...(w.lane.look && { look: w.lane.look }) };
   }
   const faction = c.combatant.get(id)?.faction ?? 'enemy';
   c.wave.set(e, { owner: id, faction, enemyScale: faction === 'enemy' ? (c.phantom.has(id) ? 0 : foeDamage(g, id)) : undefined, r, speed: w.speed / SIM.hz, width: w.width, reach: w.reach + r, damage: w.damage, poise: w.poise, struck: [], ...(lane && { lane }) });
-  g.events.emit('Quaked', { at: { ...pos }, by: id, ...(lane && { lane: true }) });
+  g.events.emit('Quaked', { at: { ...pos }, by: id, ...(lane && { lane: lane.look ?? 'water' }) });
 }
 
 /** The ring runs on a step; whatever its band passes over is struck once (a wall, whatever stands in its breadth). */

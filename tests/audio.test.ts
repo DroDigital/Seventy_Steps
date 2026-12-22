@@ -54,12 +54,14 @@ describe('sound data', () => {
     expect((DRONES as Record<string, unknown>).sanity).toBeUndefined();
   });
 
-  it('gives the polyps their whistling and the shoggoth its piping; night-gaunts are silent; allies keep quiet', () => {
+  it('gives the polyps their whistling and the shoggoth its piping; night-gaunts, gugs, the beings of Ib and the star-spawn are silent; allies keep quiet', () => {
     expect(voiceOf(getEntity('flying_polyp')!)).toBe(VOICES.whistle);
     expect(voiceOf(getEntity('shoggoth')!)).toBe(VOICES.tekeli);
     expect(voiceOf(getEntity('night_gaunt')!)).toBeNull();
     expect(voiceOf(getEntity('nodens')!)).toBeNull();
-    expect(voiceOf(getEntity('gug')!)).toBe(VOICES.bellow); // a greater entry without its own voice
+    for (const id of ['gug', 'being_of_ib']) expect(voiceOf(getEntity(id)!), id).toBeNull(); // ("gugs have no voice", "without voice": 2026-12-21, Phase 16b)
+    expect(voiceOf(getEntity('star_spawn')!)).toBeNull(); // ("Their mode of speech was transmitted thought": 2026-12-21, Phase 17a)
+    expect(voiceOf(getEntity('thousand_young')!)).toBe(VOICES.bellow); // a greater entry without its own voice
     expect(ENTITIES.filter((d) => voiceOf(d)).length).toBeGreaterThan(90);
   });
 

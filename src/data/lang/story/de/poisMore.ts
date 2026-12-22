@@ -112,7 +112,7 @@ export const DE_POISMORE: StoryTable = {
   },
   dream_wamp_fen: {
     "The Wamps' Fen": "Das Moor der Wamps",
-    "Pale, hairless things on thick legs, nesting in a drowned temple's upper floor.": "Bleiche, haarlose Dinge auf dicken Beinen, die im oberen Geschoss eines ertrunkenen Tempels nisten.",
+    "Low brown things on webbed feet, nesting in a drowned temple's upper floor.": "Niedrige, braune Dinge auf Schwimmfüßen, die im oberen Geschoss eines ertrunkenen Tempels nisten.",
   },
   dream_sleepers_hollow: {
     "Kuranes' Hollow": "Kuranes' Mulde",

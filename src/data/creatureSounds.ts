@@ -6,7 +6,7 @@
  * investigator, its cry when struck and its cry as it dies, all at its own pitch (lower for the bigger
  * and the older); and its blows may sound their own way (`attacks`) over the attack library's
  * (ATTACK_SOUNDS), a blow from afar announced as it begins (`tells`). Where a call is left out, the voice's synthesised recipe stays (the pipers' pipes,
- * the viol, the polyps' whistle). Creatures that are silent stay so: they give no cry, and only their blows may sound (the night-gaunt's). No two enemies share all four cries.
+ * the viol, the polyps' whistle). Creatures that are silent stay so: they give no cry, and only their blows may sound (the night-gaunt's, the gug's, the being of Ib's). No two enemies share all four cries.
  */
 
 import type { SampleSetId } from './samples';
@@ -70,8 +70,16 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   dagon_priest: s('chant', 'gargle', 'hurtMan', 'dieBreath', 0.8, 0.92,
     { order_paw: 'swipe', order_hop: 'thud', order_sleeves: 'gust', order_bow: 'crunch', order_call: 'gurgle', order_chant: 'choral', order_rite: 'splat' },
     { order_call: 'chains', order_chant: 'chant', order_rite: 'whisper' }),
-  gnorri: s('frog', 'croak', 'gargle', 'dieSlime', 0.65, 0.8),
-  being_of_ib: s('croak', 'gargle', 'frog', 'dieSlime', 0.6, 0.7),
+  // (2026-12-21, Phase 16b, its own blows: the fin's swipe, the boom of the block set, the surge's thud, the building's smack, chop and
+  // crunch, the brine's spit and a grunt as the stone leaves its hands; the brine gurgles up first, the stone is heard drawn off the floor)
+  gnorri: s('frog', 'croak', 'gargle', 'dieSlime', 0.65, 0.8,
+    { gnorri_fin: 'swipe', gnorri_set: 'boom', gnorri_surge: 'thud', gnorri_build: 'smack', gnorri_build_2: 'chop', gnorri_build_3: 'crunch', gnorri_brine: 'spit', gnorri_stone: 'grunt' },
+    { gnorri_brine: 'gurgle', gnorri_stone: 'stepStone' }),
+  // (2026-12-21, Phase 16b: "without voice", so it has no cries; only its blows sound, by what they move: the lips' smack, the platter's
+  // clang, the soft body's flesh and slime, the feet's splat, the flame's hiss and the mist's breath; the flame is heard to catch, the mist to well up)
+  being_of_ib: { pitch: [0.75, 0.9],
+    attacks: { ib_lips: 'smack', ib_platter: 'clang', ib_lurch: 'flesh', ib_dance: 'swipe', ib_dance_2: 'slime', ib_dance_3: 'splat', ib_flame: 'hiss', ib_mist: 'gust' },
+    tells: { ib_flame: 'match', ib_mist: 'gurgle' } },
   // (2026-12-21, Phase 16a, its own blows: the fore paw's wet slap, the feelers' slime, the boom of the swell, the pole's stab, thud and
   // crunch, the javelin's swipe and the flute's wail; the javelin is heard lifted with a creak, the piping begins in a whisper)
   moon_beast: s('frog', 'troll', 'squeal', 'dieSlime', 0.5, 0.62,
@@ -177,7 +185,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   cat_from_saturn: s('yowl', 'snarl', 'yelp', 'dieMid', 1.1, 1.25,
     { saturn_bite: 'snap', saturn_pin: 'smack', saturn_spring: 'gust', saturn_rake: 'swipe', saturn_rake_2: 'rip', saturn_rake_3: 'thud', saturn_yowl: 'yowl', saturn_stare: 'hiss' },
     { saturn_yowl: 'snarl', saturn_stare: 'growl' }),
-  wamp: s('yelp', 'snarl', 'squeal', 'dieBreath', 0.85, 1),
+  // (2026-12-21, Phase 16b, its own blows: the jaws' snap, the web's splat, the hop's thud, the gnawing's rip, flesh and crunch, the swipe
+  // that flings the muck and the croak itself, which is its call now; the muck is heard scooped up, the croak fills the throat first)
+  wamp: s('croak', 'snarl', 'squeal', 'dieBreath', 0.95, 1.1,
+    { wamp_snap: 'snap', wamp_slap: 'splat', wamp_hop: 'thud', wamp_gnaw: 'rip', wamp_gnaw_2: 'flesh', wamp_gnaw_3: 'crunch', wamp_muck: 'swipe', wamp_croak: 'croak' },
+    { wamp_muck: 'stepDirt', wamp_croak: 'gurgle' }),
   // (2026-12-07, Phase 10, its own blows: the beak's snap, the beat of the wings as it flops down, the swipe of the webbed feet and the
   // whip of the wing come round, the thud of the swoop, the splat of the retch and the shriek itself; the retch is heard rising in the
   // gullet, the shriek begins as a crow's caw)
@@ -222,9 +234,24 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   flying_polyp: s(undefined, 'gust', 'slime', 'dieSlime', 0.7, 0.85,
     { polyp_gust: 'gust', polyp_snare: 'slime', polyp_flail: 'whip', polyp_flail_2: 'swipe', polyp_stamp: 'thud', polyp_squall: 'bellow', polyp_pipe: 'wail', polyp_wind: 'gust', polyp_grip: 'slime', polyp_lash: 'whip', polyp_gale: 'gust', polyp_gale_burst: 'boom', polyp_burst: 'splat', polyp_whistle: 'wail' },
     { polyp_gust: 'gust', polyp_squall: 'hiss', polyp_pipe: 'wail', polyp_gale: 'gust', polyp_whistle: 'wail' }),
-  gug: s('troll', 'bellow', 'roar', 'dieBig', 0.55, 0.65),
-  dhole: s('rumble', 'dragon', 'slime', 'dieBig', 0.9, 1, { spit: 'spit', bite: 'roar' }),
-  shantak: s('raven', 'shriek', 'bat', 'dieBig', 0.5, 0.6),
+  // (2026-12-21, Phase 16b: "gugs have no voice", so it has no cries; only its blows sound, by what they move: the talons' swipe, the pounding's
+  // boom, the rip of the seizing and the crunch of the upright mouth, the stone's thud, the flesh of the working face; the stone is heard torn
+  // out of the ground, the face begins with a creak)
+  gug: { pitch: [0.55, 0.65],
+    attacks: { gug_talons: 'swipe', gug_fists: 'boom', gug_seize: 'rip', gug_jaws: 'crunch', gug_stone: 'thud', gug_grimace: 'flesh' },
+    tells: { gug_stone: 'rumble', gug_grimace: 'creak' } },
+  // (2026-12-21, Phase 16b, its own blows; known "only by dim rumour, from the rustling they make amongst mountains of bones and the slimy
+  // touch they have": it rattles through bones where it went about with a rumble and a dragon's roar, and its blows are slime, a boom, flesh, a
+  // smack, a splat, the spat slime and the thud as it goes under; the slime gurgles up first, the ridge begins in the bones' rattle)
+  dhole: s('rattle', 'rumble', 'slime', 'dieBig', 0.7, 0.85,
+    { dhole_maw: 'slime', dhole_length: 'boom', dhole_writhe: 'flesh', dhole_writhe_2: 'smack', dhole_writhe_3: 'splat', dhole_slime: 'spit', dhole_tunnel: 'thud' },
+    { dhole_slime: 'gurgle', dhole_tunnel: 'rattle' }),
+  // (2026-12-21, Phase 16b, its own blows; "tittering hilariously", "fly screaming": it titters where it croaked as a raven, and its blows are the
+  // teeth's snap, the wings' gust, the stoop's thud, the whip of the skim, the head's swipe, smack and crunch, the scream and the click of the
+  // rime; the scream begins in a titter, the rime in a beat of the wings)
+  shantak: s('cackle', 'shriek', 'bat', 'dieBig', 0.5, 0.6,
+    { shantak_bite: 'snap', shantak_buffet: 'gust', shantak_stoop: 'thud', shantak_skim: 'whip', shantak_toss: 'swipe', shantak_toss_2: 'smack', shantak_toss_3: 'crunch', shantak_scream: 'shriek', shantak_nitre: 'click' },
+    { shantak_scream: 'cackle', shantak_nitre: 'wings' }),
   // (2026-12-18, Phase 15b, its own blows: the flick's wet whip, the fold's sucking slime, the crest's rush and the far end's plop, the spat
   // bead and the tearing thread; the bead bubbles up first, the thread hisses as the lobe narrows)
   formless_spawn: s('slime', 'gargle', 'slime', 'dieSlime', 0.6, 0.75,

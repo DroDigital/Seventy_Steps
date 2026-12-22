@@ -395,6 +395,64 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     saturn_yowl: mine('cat_from_saturn', 'swirl', 'bloom', 'mote'), // the long yowl
     saturn_stare: mine('cat_from_saturn', 'eye', 'pulse', 'mote'), // the violet eyes
   },
+  wamp: { // (2026-12-21, Phase 16b)
+    wamp_snap: mine('wamp', 'jaws', 'snap', 'none'), // the wide jaws' click
+    wamp_slap: mine('wamp', 'splat', 'settle', 'dust'), // the web's wet print
+    wamp_hop: mine('wamp', 'dash', 'drag', 'dust'), // the hop's track
+    wamp_gnaw: mine('wamp', 'jaws', 'drag', 'none'), // the jaws worrying one way
+    wamp_gnaw_2: mine('wamp', 'jaws', 'flutter', 'none'), // and the other
+    wamp_gnaw_3: mine('wamp', 'jaws', 'pulse', 'dust'), // the late tear
+    wamp_muck: mine('wamp', 'splat', 'bloom', 'dust'), // the clod of grave-muck where it bursts
+    wamp_croak: mine('wamp', 'swirl', 'bloom', 'none'), // the croak
+  },
+  gnorri: { // (2026-12-21, Phase 16b)
+    gnorri_fin: mine('gnorri', 'crescent', 'drag', 'brine'), // the fin's edge, cutting across
+    gnorri_set: mine('gnorri', 'ripple', 'settle', 'dust'), // both palms setting a block
+    gnorri_surge: mine('gnorri', 'dash', 'drag', 'brine'), // the surge, shoulders low
+    gnorri_build: mine('gnorri', 'splat', 'snap', 'brine'), // a hand's slap
+    gnorri_build_2: mine('gnorri', 'splat', 'drag', 'brine'), // the other hand's
+    gnorri_build_3: mine('gnorri', 'ripple', 'pulse', 'dust'), // both palms driving the stone home
+    gnorri_brine: mine('gnorri', 'splat', 'bloom', 'brine', 'ripple'), // the brine: the creature's own line, as it was drawn
+    gnorri_stone: mine('gnorri', 'ripple', 'snap', 'dust'), // the stone of its labyrinth striking
+  },
+  being_of_ib: { // (2026-12-21, Phase 16b)
+    ib_lips: mine('being_of_ib', 'splat', 'snap', 'none'), // the flabby lips' wet smack
+    ib_platter: mine('being_of_ib', 'ripple', 'settle', 'ember'), // the platter coming down flat, sparks off its flame
+    ib_lurch: mine('being_of_ib', 'splat', 'bloom', 'ichor'), // the soft body falling
+    ib_dance: mine('being_of_ib', 'crescent', 'flutter', 'none'), // a paw's swing
+    ib_dance_2: mine('being_of_ib', 'crescent', 'drag', 'none'), // and back
+    ib_dance_3: mine('being_of_ib', 'ripple', 'pulse', 'none'), // both soft feet stamping
+    ib_flame: mine('being_of_ib', 'plume', 'bloom', 'ember'), // the uncouth flame, burning where it lands
+    ib_mist: mine('being_of_ib', 'plume', 'settle', 'spore'), // the mist: the creature's own line, as it was drawn
+  },
+  gug: { // (2026-12-21, Phase 16b)
+    gug_talons: mine('gug', 'rake', 'drag', 'none'), // two paws' talons across
+    gug_fists: mine('gug', 'ripple', 'pulse', 'dust'), // two paws pounding the ground: the creature's own line, as it was drawn
+    gug_seize: mine('gug', 'jaws', 'settle', 'none'), // two paws closing
+    gug_jaws: mine('gug', 'jaws', 'snap', 'none'), // the upright mouth, side to side
+    gug_stone: mine('gug', 'ripple', 'snap', 'dust'), // the standing stone striking
+    gug_grimace: mine('gug', 'eye', 'pulse', 'none'), // the face that is its speech
+  },
+  dhole: { // (2026-12-21, Phase 16b; it has no teeth, so no blow of its own leaves their mark)
+    dhole_maw: mine('dhole', 'splat', 'snap', 'ichor'), // the blunt end's wet suck
+    dhole_length: mine('dhole', 'ripple', 'settle', 'dust'), // the slippery length falling
+    dhole_writhe: mine('dhole', 'lash', 'drag', 'none'), // the wriggle, convex
+    dhole_writhe_2: mine('dhole', 'lash', 'flutter', 'none'), // and concave
+    dhole_writhe_3: mine('dhole', 'splat', 'settle', 'dust'), // the nuzzling, soft and heavy
+    dhole_slime: mine('dhole', 'splat', 'bloom', 'ichor'), // the slime where it bursts
+    dhole_tunnel: mine('dhole', 'ripple', 'drag', 'dust'), // the ridge of earth going under you
+  },
+  shantak: { // (2026-12-21, Phase 16b)
+    shantak_bite: mine('shantak', 'jaws', 'snap', 'none'), // the horse's teeth
+    shantak_buffet: mine('shantak', 'crescent', 'flutter', 'dust'), // both wings' gust
+    shantak_stoop: mine('shantak', 'ripple', 'settle', 'dust'), // the clawed feet landing
+    shantak_skim: mine('shantak', 'dash', 'drag', 'none'), // the low skim, chest first
+    shantak_toss: mine('shantak', 'crescent', 'drag', 'none'), // the long head tossed
+    shantak_toss_2: mine('shantak', 'crescent', 'snap', 'none'), // and back
+    shantak_toss_3: mine('shantak', 'jaws', 'pulse', 'none'), // the late bite
+    shantak_scream: mine('shantak', 'swirl', 'bloom', 'none'), // the scream
+    shantak_nitre: mine('shantak', 'glint', 'snap', 'none'), // rime and nitre: the three shards are the frost, and shed no more of it
+  },
   rat_swarm: { rats_devour: mine('rat_swarm', 'dash', 'flutter', 'down') }, // (2026-12-02, Phase 3) its one blow is its creature's line: nips, fluttering, fur
   moon_bog_wraith: { // (2026-12-02, Phase 3)
     wraith_pipes: mine('moon_bog_wraith', 'plume', 'bloom', 'frost', 'swirl'), // the piping: the creature's own line, bog-mist and moonlight

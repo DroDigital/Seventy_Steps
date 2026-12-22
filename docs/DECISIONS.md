@@ -4429,3 +4429,214 @@ Decisions 1–11 of Phase 16 adopted as written (the author). What the data side
 - The moon-beast's hop eases its push in (`moon_beast_clips.py`, the push a squared sine): a sine's own start pitched the trunk
   forward at its fastest at once, and the short fore limbs swung about 37° in one frame at a run's pace, a jump the gait test reads
   as a stride started over (`tests/creatureModels.test.ts`). Walk and run rebuilt, the hurt shape baked again.
+
+### Phase 16b — the wamp, the gnorri, the being of Ib, the gug, the bhole, the shantak (2026-12-21)
+
+The second half of Phase 16's standard bodies (decision 11), under the same decisions 1–11. What the data side needed beyond them:
+
+- **Their own blows** (decisions 2 and 5): the wamp's, the gnorri's and the being of Ib's in `data/foeMovesLesser.ts` (`wamp_*`,
+  `gnorri_*`, `ib_*`), the gug's, the bhole's and the shantak's in `data/foeMovesGreater.ts` (`gug_*`, `dhole_*`, `shantak_*`), with
+  their looks in `data/foeBlows.ts`, sounds in `data/creatureSounds.ts` and lessons in de/fr/es.
+- **The greater three's distances are the sheets' divided by their size** (3.0, 1.58, 1.7: `sizeFactor`): the engine multiplies a
+  blow's range by it, and the sheets give the metres a player sees.
+- **The bhole's ridge of earth** (`dhole_tunnel`) is the tidal surge's lane, narrow (0.55 m either side) and of earth: a wave's lane
+  now has a look (`LaneLook`, `data/moves.ts`), the mounds are `render/ridgeView.ts`, its rumble `render/audio/attackAudio.ts`. As
+  the surge, it cannot be guarded: its lesson says to step off the line. `tests/ridgeView.test.ts`.
+- **The being of Ib's green mist** is a bank of cloud with a look of its own (`CloudLook` `mist`): it takes the mind, not the flesh.
+- **Two are silent** (`voice: 'silent'`): the gug ("gugs have no voice", its face works instead) and the being of Ib ("without
+  voice"). Their blows sound; they never cry. The bhole's sounds are bones, earth and slime, no longer a dragon's roar.
+- **Six things thrown have a form of their own** (`data/shotForms.ts`): the wamp's `muck` (a clod of
+  its graveyard), the gnorri's `meander` (a block of its "singular labyrinths", a meander cut round it), the being of Ib's
+  `flame` off its platter, the gug's `menhir` (they "once reared stone circles"), the bhole's `slime`, the shantak's `nitre`.
+  `spawn` and `grub`, which no creature throws any more, are gone.
+- **Five throws have a colour of their own** (`SHOTS` `hues`), as seen in flight by moon. In its caster's light a bright, pale thing goes to the
+  grade's highlight, a cream, and flew as a lamp: the gug's and the gnorri's stones are stone-grey, the bhole's slime bleached, the
+  gnorri's brine a dull sea-green, the shantak's nitre a dull frost-blue. For the same cause the slime's lumps, the menhir's crown and the
+  brine's bubbles are drawn plain and no longer pale. The flash, the trail and the burst stay the caster's.
+- **The being of Ib's flame is warm** (`ib_flame`'s own hue): it is the fire that burned on the platters before Bokrug, and in
+  the tier's colour it read as magic.
+- **The bhole is shown as "Bhole"** in all four languages (decision 9), and "bholes" in the documents; its id stays `dhole`.
+- **The gnorri's source** is "Through the Gates of the Silver Key", where they are told of; it was given as the Dream-Quest.
+- **The effect tests lend a foe the library's blow they look at** (`tests/foeFx.test.ts` `rig`), so they no longer have to be
+  pointed at another creature each time one gets its own blows. `tests/hitFlashes.test.ts` strikes with the gug's own
+  pounding, and `tests/tombGases.test.ts` names the green mist among the banks that carry a look.
+
+#### The wamp
+
+- Tripo HD, two pieces made apart and both unrigged: a toad's trunk and head (`a3`, 3 of 5) and one webbed leg (`leg-p2`, 2 of 5), on
+  our own 56-bone skeleton. The trunk's own six clawed legs are cut off as a field, and its few fangs: neither the tale nor the
+  frames give it teeth. The one leg is drawn out over a knee above the back and laid eight times, the pairs differing in size,
+  bearing and hand. The eight are the sprite's: the tale says only "web-footed" and does not count them.
+- Each leg is collapsed to its budget after it is bent: a straight column collapses to long splinters that break at the knee.
+- A web never enters the ground and never bends more than 66° from its shin; it peels, cups, spreads and slaps, never as a plate.
+- The snap has a tell of its own (low, the head laid over on its cheek): staged as the gnaw is, the two could not be told apart.
+- The croak's sac is the throat bone's own scale and no morph. `wamp_muck` leaves the left web (`at: [0.34, 0.67, 0.63]`).
+- It has its own tread (`OWN_STEP`): the small wet smack of a web, eight soles, at most eight heard a second.
+- The Wamps' Fen told of "pale, hairless things on thick legs"; it now says "low brown things on webbed feet", in all four languages.
+
+#### The gnorri
+
+- Tripo HD, three pieces, each kept at its first try and none rigged: the body `a1`, the beard, and one webbed fan set on both
+  forearms; on our own 55-bone skeleton. Its longest spikes are pared; the crest and the back's fin are the body's own.
+- Its mouth is opened in code. The prompt asked for it shut, and Tripo left the jaw a hollow horseshoe of bone: a slit is cut and skin
+  laid between the jaw's two sides. It opens 37° as it spews.
+- It lays its palms and makes no fists: it sets stone. Its tells said "fists" and say "palms" now, in all four languages.
+- The block it throws is a prop made in code in the shape of the game's own `meander`, drawn up out of the ground. It leaves from its
+  own middle (`at: [-0.34, 1.12, 1.16]`), 42 cm before the palm, so that the shot starts where the block stood.
+- The beard, the back's fin and the fans are swung by a small simulation baked into every clip. The beard is `CLOTH`; the fans are in
+  `LOOSE_PARTS` (their thin rays brush a thigh and the flank).
+- By moon its teal went electric blue and its bony face blew out to white, so its hide is greener, its bone duller and the whole laid
+  at 0.86 of full (`gnorri_paint.py` `LEVEL`).
+- Touches left, by the author's rule of a graze: the right forearm on the head in `gnorri_build_2` and `gnorri_build_3` (5.1 cm, three
+  or four frames), a hand and the block on the head in `gnorri_stone` (5.0 and 4.0, four and six frames), the left hand on the head
+  and the chest in `gnorri_build_2` (3.4 and 3.3).
+
+#### The being of Ib
+
+- Tripo HD, three pieces: the body `a2`, its thorny strands and elf's ears opened away in the field and the rest smoothed ("soft as
+  jelly"); the scallop ears of a second take, `a3`, one ear mirrored; and the golden platter. On our own 53-bone skeleton, with 13
+  morphs for the jelly's ripple and the lips.
+- The platter has the eight stones Tripo made, not the sheet's five: four rubies, four diamonds; the rubies came magenta and are painted red.
+- It bears the platter always but in the run, `ib_lurch` and `ib_mist`, where a morph (`stowed`) presses it away into the belly.
+- The platter's fire is three tongues on bones of their own, made in code: it is fire, not a part of the creature, and nothing in the
+  game draws a standing flame on a body's anchor. It leans as the dish tips, leaves with `ib_flame`'s bolt (`at: [0, 1.03, 0.97]`), grows
+  back, and goes out when the dish falls at its death.
+- The paws are solved from where the dish is, palms under it; no wrist bends past 70°, and none turns past 92° from thumb-up, which palms
+  under a dish need.
+- Its green holds little blue and its flesh is laid at 0.80 of full (`being_of_ib_paint.py` `LAKE`, `MIST`, `LEVEL`): as first painted, the
+  moon turned it to ice and its crown to white, where the tale has it "as green as the lake".
+- `ib_dance_3` hops twice round after the dish and leaps onto both feet: a spin on the feet crossed the legs.
+- Touches left, by the author's rule of a graze: the dish on a thigh in `ib_lips` (3.3 cm), a paw on the lips in `ib_lurch` and
+  `ib_mist` (2.7, 3.6), a forearm on a raised thigh in `ib_dance` (5.1, four frames), an arm on a leg in `ib_dance_3` (3.4).
+
+#### The gug
+
+- Tripo HD, three pieces, none rigged: the trunk, legs and great arms (`a2`, which came as a great ape), the head (`p3`, the third take) and
+  one clawed forearm (`p1`) laid four times, two to an arm; on our own 66-bone skeleton. The ape's head and forearms are cut away on a
+  distance field, its elbows straightened so that the great arm is long and what forks from it short, and the four melted in at the forks.
+- The two paws of a pair are each other's mirror: they face as two hands do, can shut palm to palm, and bear weight on their knuckles. A
+  pair is keyed as one hand (where its middle is, how far the palms turn to each other) and the solver finds both forearms.
+- Tripo's paw had two stray talons out of its back and curled the others over it. The strays are cut, the fingers spread, and its best talon
+  set in every finger, hooked toward the palm. Its four great fangs stand where it put them, with smaller ones along both edges.
+- The face never rests, in any clip: "gugs have no voice, but talk by means of facial expression". `gug_grimace` is that speech made a blow.
+- The game wounds at 1.3 m at most and the gug's shoulders stand at 4.5: every blow bows it down to you. The rake is told high, both paws
+  spread beside the head at 6 m before they come round low, so that it cannot be taken for the pounding.
+- It creeps on four sets of knuckles, as the great apes go, and lopes when hurried ("the creeping gug"; the gait invented, fitting).
+- The standing stone it throws is a prop made in code in the shape of the game's own `menhir`, torn out of the ground by the left pair and
+  loosed from between their palms (`at: [0.94, 2.91, 2.99]`). It is 2.1 m long, as its hit sphere is wide, and flies at that size
+  (`shotShapes.ts` `FLIGHT`): it was drawn 3.7 m long in the air.
+- No part is said to be loose or soft. No wrist bends past 69° or turns past 76° but in the death (81°).
+- For the author's eye: the head's size (1.2 m) against "large as a barrel", the going on knuckles, the rake's high tell.
+
+#### The bhole
+
+- Tripo HD `a3` (3 of 5; the first two came with eyes, teeth or a face), unrigged, on 30 bones along one line. It came as two
+  shells nothing joined, a column and a closed ring: both are bent along one 10 m line, as a rope is laid, and blended where one
+  gives over to the other. The ring's creases read as segments, so they are let down to a third.
+- It has no limb, joint or footfall mark. A clip says which way the length points at six places (`dhole_reach.py` finds the pose),
+  and it lies on the ground and on its own coil at the thickness it is swollen to there.
+- "Alternately convex and concave with wriggling": four waves of morphs run the swelling and the pinching along it in every clip,
+  with six lumps for what it swallows or brings up, the mouth, three lobes of the lip and a slack shape for the dead.
+- `dhole_tunnel` drives the end into the earth inside its own coil from frame 22, and the tail beats the ground on 48 as the ridge
+  starts. Going, the coil unwinds and trails half sunk. Dying, it folds over its coil and sinks whole into the burrow by 80.
+- The coil is full round the front so that a blade from ahead meets it: thinner, the cane's light blow passed over it. Onto its low
+  tail side a blade is brought down ("A blow brought down onto the bhole's ring", below).
+- Its page is laid at two thirds of the white it was first painted (`dhole_paint.py` `LEVEL`), a little more where it is wet: at paper
+  white (its middle 0.76, where the snow-white Beast in the Cave's is 0.47) the moon blew it out to a lamp with no folds on it.
+- Every part is in `SOFT_PARTS`: it is boneless and gives where it lies on itself. The thin end of the tail is in `LOOSE_PARTS`.
+  `build/dhole/reach.json` must be thrown away after any change to its body or line: it went stale twice.
+
+#### The shantak
+
+- Tripo HD `a1` (the first take, whole), unrigged, on our own 60-bone skeleton. Its wings came 4.2 m across, a bird's on a body
+  heavier than any bird's: each is grown in code about its root, eased in over the shoulder, to 7.1 m (8.5 m at the widest of a beat).
+- It has no `fliesIn`, so the game always holds it 2.5 m up and plays `fly` for standing, going and turning. `idle`, `walk`, `run`
+  and `turn` are true clips of the ground all the same, for a body the game sets down; nothing does today.
+- It hangs 1.95 m under the hover point (`HANG`), so its jaws, feet, breast and wings reach the blows' spheres (their middles 1.3 m
+  up).
+- What strikes falls on the wings' downbeat, and the beat never stops. A volley leaves from one point, so `shantak_nitre` claps both
+  wingtips together there on frame 48 (`at: [0, 2.8, 2.44]`).
+- Its folded web lies on itself between two fingers, as a bat's does: `SOFT_PARTS` names both wings. The death falls through the
+  hover to the ground, onto its breast, the left wing open.
+- Invented, fitting: the bat's make of the wings, the clap, a titter once a round, the cocked head, the gargoyle's fold.
+
+#### How hard they press, measured (2026-12-21)
+
+Decision 5 asks for the packs to be tested before any change of power. "At current power" is the programme's rule since Phase 15a:
+a set's blows weigh in all what the shared blows weighed (`tests/foeMovesetBudgets.ts` `WEIGHS`). More blows share the weight, so
+each is lighter and a minute costs less. A standing investigator, one minute, the mean of four seeds (`tests/foeAfar.test.ts`'s way):
+
+| | damage, shared blows | damage, its own | mind, shared | mind, its own |
+|---|---|---|---|---|
+| wamp, alone / four | 347 / 715 | 54 / 129 | 29 / 31 | 22 / 30 |
+| zoog, alone / four (16a) | 243 / 1004 | 24 / 78 | 25 / 28 | 22 / 36 |
+| ghast, alone / four (16a) | 1225 / 2502 | 752 / 1319 | 62 / 66 | 55 / 59 |
+| gnorri | 831 | 176 | 18 | 18 |
+| being of Ib | 831 | 183 | 36 | 31 |
+| gug | 1022 | 765 | 112 | 101 |
+| bhole | 1688 | 894 | 158 | 152 |
+| shantak | 470 | 270 | 78 | 81 |
+
+- **No power was changed.** Phase 15's sets measured the same way lose 39 to 57% (`formless_spawn`, `ym_bhi`, `gyaa_yothn`); the wamp
+  and the zoog, which had one bite each, lose 82 to 92%. Raising those two is the author's to decide.
+- **The gnorri and the being of Ib lose most against one who stands still.** Both are skirmishers: they hold a ring of 2.5 to 5 m and strike
+  what reaches from there (the surge or lurch, and what they throw); their close blows come when their prey steps in. Against the
+  bot, which does, they lose about half.
+- **Yog-Sothoth's damage is 25, from 22** (`data/entities/outerGods.ts`). Its second phase calls a bhole, whose own blows cost the
+  balance bot 139 a fight where the shared ones cost 323, and the fight sank to 0.37 lives, under its floor of 0.4. A horror's servants
+  are the weather and not the fight (2026-11-29), so the god carries the difference: 0.47 lives over twelve starts, where it was
+  0.49, and 0.61 at the table's three.
+- **`docs/BALANCE.md` is measured again.** It was last written on 2026-12-19, so most rows that moved were moved by the reworks since (Father
+  Dagon, Mother Hydra, Nug and Yeb), not by this phase.
+
+#### Every living flyer had vanished (2026-12-21)
+
+- **The fault was Phase 16a's.** Its last change eased a flyer's bob out as it dies (`render/creatureViews.ts`); for one that lives, the time
+  since its death was minus infinity and the bob infinite, so it was drawn at no place at all, model or sprite. From that change until this
+  one nobody could see a living night-gaunt, shantak, Haunter of the Dark, Brother of Light, the Whisperer's winged body, or a Mi-Go on
+  Yuggoth; they still fought. 16a's checks could not show it: its pictures were drawn outside the game.
+- **It is `hoverLift` now** (`render/aloft.ts`), and `tests/aloft.test.ts` asks of every creature that hovers that it is drawn within 0.2 m of
+  its hover while it lives, that it bobs, and that the bob dies out without a leap. The test fails on the old sum.
+- **`tools/creature_shots.mjs` works again on a busy machine.** It pressed `h` to hide the debug panel; a key is a gesture, and a gesture wakes
+  the whole sound engine, which decoded gigabytes while the tool waited (this, not the server, stopped 16a's pictures). It hides the panel
+  with the rest now: six views in 45 seconds. A flyer is photographed at its hover; no copy of the tool is needed for one. In a throw the
+  investigator stands 9 m before the thrower: he stood behind it, and what it threw flew backwards over its shoulder in the picture.
+
+#### Phase 16a's bodies, seen by moon at last (2026-12-22)
+
+16a's proofs were drawn outside the game. Photographed in it with this phase's six, five stand as they are (the ghast, the zoog, the
+night-gaunt, the man of Leng, the cat from Saturn; the tone share of 0.2 is right for the ghast and the zoog). The moon-beast did not:
+
+- **It glared like a lamp**, as the bhole did: its hide is laid at 0.70 of full (`moon_beast_paint.py` `LEVEL`), greyish-white again.
+- **It went powder blue**: it has the tone share of 0.2 (`creatureFx.ts` `MODEL_TONE_SHARE`), as the ghast and the zoog.
+- **It had a slit in its belly in every clip**, and a notch beside it. The slit was a pinhole in the closed body, on the smoothest skin it
+  has: faces there shared an edge three at a time, and Blender's collapse leaves such an edge alone, so it outlived every reduction. The
+  notch was a small T of a fold that five thousand triangles cannot draw. Both are smoothed away in the field as the eye mounds are
+  (`moon_beast_body.py` `DIMPLES`), and the body rebuilt whole. Other Tripo bodies have such edges too, but in folds, between fingers and
+  in gills, where nothing shows.
+- **It still wore what was smoothed away.** The eye mounds were gone from its shape and their sockets were on its page, and dark creases
+  where the slit and the fold had been. Plain hide is painted over them all (`moon_beast_paint.py` `_forgotten`): it has no eyes.
+- **Its pole and its javelin were scraps.** Both are the man of Leng's spear, which as generated is so full of pinholes that a collapse to
+  sixty triangles left fifty-one of them loose: in the game, a broken line of dashes. The spear is closed under one skin first
+  (`moon_beast_parts.py` `SPEAR_VOXEL`), as the man of Leng's own is. Every other shipped model was counted for such scraps: no other
+  prop is broken so. What small loose pieces there are belong there: the gug's teeth, the gnorri's beard, Wilbur Whateley's score of feelers.
+
+#### A blow brought down onto the bhole's ring (2026-12-22)
+
+- `tests/combatFixes.test.ts` found a blow that passed 5.7 cm over the bhole. Struck from sixteen sides with every blow the investigator
+  has, 54 of 448 went over the low side of its ring. A blow is lowered to the top of the body it is aimed at (`combat.ts` `aimAt`), and
+  the bhole's top is its raised end, 3.9 m up.
+- **A blow that would pass over a body in `LOW_LYING` comes down to the knee** (`data/hurt/policy.ts`, `combat.ts` `bladeGap`): 0.25 m, the
+  height below which no blow has ever dropped. The bhole is the only one named; none of the 448 misses it now.
+- **A rule for every body was measured and refused**: it moved the hits on some forty creatures, bosses among them.
+- Found by the same count and left as they are: the Martin's Beach horror (39 of 448), Yeb (10), Nug (1). Everyone else: none.
+
+#### What the tests were taught (Phase 16b)
+
+- `tests/modelMorphs.test.ts`: the bhole, the being of Ib, the gnorri and the gug have morphs, and the message names them.
+- `tests/combatFixes.test.ts` measures a blow as the game does (`bladeGap`), and strikes this phase's six from sixteen sides each.
+- `tests/foeFx.test.ts` allows a creature's blows 110 particles, and the shantak's shed 112: its nitre glints and sheds no frost now (100).
+- `tests/hurtShapes.test.ts`: the wedge fitted to a sprite is tried on the Venusian man-lizard: the wamp, which stood for it, has a body now.
+- `tests/shotLook.test.ts` asked that every thrown form fly at more than 1 of its sphere's radius to a unit, which the long menhir need not. It
+  asks what that stood for: that a thing thrown is drawn at least as long as the sphere it strikes with is wide (63 forms, 1.06 the least).
+- `tests/demoLeak.test.ts` found the bhole's name in the demo, through `LOW_LYING`: the table is empty there, as the other tables are.

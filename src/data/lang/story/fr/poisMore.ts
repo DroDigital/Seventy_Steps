@@ -112,7 +112,7 @@ export const FR_POISMORE: StoryTable = {
   },
   dream_wamp_fen: {
     "The Wamps' Fen": "Le Marais des Wamps",
-    "Pale, hairless things on thick legs, nesting in a drowned temple's upper floor.": "Des choses pâles et glabres sur des pattes épaisses, nichées à l'étage d'un temple noyé.",
+    "Low brown things on webbed feet, nesting in a drowned temple's upper floor.": "Des choses basses et brunes aux pieds palmés, nichées à l'étage d'un temple noyé.",
   },
   dream_sleepers_hollow: {
     "Kuranes' Hollow": "Le Creux de Kuranes",

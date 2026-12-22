@@ -471,4 +471,30 @@ New work adds its line here, not to CLAUDE.md.
   voxel-shelled; `_hold` held-shaft wrists within a man's limits, passive hands carried; `_clips`, `_blows`, `_throws`, `_fall`,
   `_paint`); `cat_from_saturn*.py` (32 bones; `_body` turns the head back and straightens the forequarters; `_clips` the walk,
   gallop and step-turn, `_blows`, `_fall`, `_paint` the black coat, violet eyes); `src/data/hurt/shapes/<id>.ts` for each.
-  The flyers' hover bob stills over half a second once they die (`render/creatureViews.ts`).
+  The flyers' hover bob stills over half a second once they die (`render/aloft.ts` `hoverLift`).
+- 2026-12-21, the Dreamlands, part 2 (Phase 16b; `docs/creature_models/{wamp,gnorri,being_of_ib,gug,dhole,shantak}.md`):
+  their own blows `wamp_*`, `gnorri_*`, `ib_*` in `data/foeMovesLesser.ts` and `gug_*`, `dhole_*`, `shantak_*` in
+  `data/foeMovesGreater.ts`, their looks in `data/foeBlows.ts`; `render/ridgeView.ts` (the ridge of earth the bhole sends down a
+  lane: `LaneLook` in `data/moves.ts`); the green `mist` (`CloudLook`, `render/matterLook.ts`); the shot forms `muck`, `meander`,
+  `flame`, `menhir`, `slime` and `nitre` (`data/shotForms.ts`, `render/shotShapes*.ts`).
+  Their models: `tools/creatures/creatures/wamp*.py` (56 bones: a toad's trunk and eight copies of one webbed leg, both Tripo's;
+  `_body` cuts its own six legs and its fangs off in the field and slings it; `_legs` bends and lays the eight; `_solve` two-bone
+  legs, the webs kept out of the ground; `_clips` the scuttle, the frog-hop and the ripple turn; `_blows`, `_far` the muck and the
+  croak, `_fall`, `_paint`); `gnorri*.py` (55 bones; `_body` pares the longest spikes, opens the mouth and weights by region,
+  `_parts` the Tripo beard on three strands and the one fan on three rays, set twice, `_rig`, `_poses` the hands turned by where
+  the palm must face, within a wrist's limits, `_steps` the feet's prints and the hands kept out of the ground, `_dress` beard, fin
+  and fans swung by a simulation baked in, `_block` the stone it throws, `_clips`, `_blows`, `_chain`, `_throws`, `_fall`,
+  `_paint`); `being_of_ib*.py` (53 bones; `_body` softens the Tripo body and grafts the scallop ears, `_platter` the dish and its
+  three flames, `_hold` the paws under it and the wrists' limits, `_jelly` the morphs and their ripple, `_skin`, `_paint`, `_kit`,
+  `_clips`, `_blows`, `_dance`, `_fall`); `gug*.py` (66 bones; `_body` lays the Tripo trunk, head and one forearm four times,
+  `_paw` spreads its fingers and sets its talons, `_field` joins them as one skin, `_reduce` its budget, `_face` the fangs and the
+  pink eyes, `_skin` its bones and weights, `_solve` the forked arms and the head, `_life` the pose it is carried in and the face
+  that is its speech, `_gait` on four paws, `_clips`, `_blows`, `_far` the grimace and the throw, `_stone` the standing stone,
+  `_fall`, `_paint`); `dhole*.py` (30 bones along one line, no joint; `_body` lays Tripo's ring and column along it as one skin,
+  `_rig` the line and its bones, laid over the ground and its own coil, `_morphs` the running swells, lumps, mouth and lip,
+  `_reach` the pose finder, `_clips`, `_blows`, `_fall`, `_paint`); `shantak*.py` (60 bones; `_rig` its joints and the growing of
+  its wings, `_body` region weights, `_solve` channels into bones, `_kit` the carried pose, the beat and what it does to the body,
+  `_ground` idle, walk, run and turn, `_clips` `fly` and the flinches, `_blows`, `_far` the scream and the nitre, `_fall` the
+  stagger and the death, `_paint` slate scales, webs and rime); `src/data/hurt/shapes/<id>.ts` for each. A flyer's hover and its
+  bob are `hoverLift` (`render/aloft.ts`). A blow that would pass over a body that lies low (`LOW_LYING`, `data/hurt/policy.ts`:
+  the bhole) is brought down onto it (`bladeGap`, `systems/combat.ts`).

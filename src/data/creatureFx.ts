@@ -97,6 +97,13 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   beast_in_the_cave: 0.2, // snow-white skin and colder white hair: stays a dead white by moon rather than glowing blue (2026-12-18, Phase 15b)
   child_of_yig: 0.24, // tan and brown blotched scales, the pale belly: stays a warm snake brown by moon rather than grey-purple (2026-12-18, Phase 15b)
   ghast: 0.2, // pale dead-grey hide on dark hooves: stays a dead grey by moon rather than glowing blue-white (2026-12-21, Phase 16a)
+  moon_beast: 0.2, // greyish-white slippery hide, pink feelers: stays the tale's greyish white by moon rather than powder blue (2026-12-22, Phase 16b)
+  shantak: 0.2, // slate-black scales and near-black webs under white rime: by moon it washed to violet all over (2026-12-21, Phase 16b)
+  dhole: 0.2, // bleached grey-white, wet: a dead white by moon rather than glowing blue (2026-12-21, Phase 16b)
+  being_of_ib: 0.2, // lake-green flesh, red lips and a gold platter: stays green by moon rather than greying to lilac (2026-12-21, Phase 16b)
+  gnorri: 0.2, // sea-green hide and a bone-pale face: stays green by moon rather than greying to lilac (2026-12-22, Phase 16b)
+  gug: 0.2, // coarse black-brown fur, yellow fangs and pink eyes: stays a dark fur by moon rather than washing violet (2026-12-22, Phase 16b)
+  wamp: 0.2, // earth-brown hide and orange-brown webs: stays brown by moon, as the zoog (2026-12-21, Phase 16b)
   zoog: 0.2, // slick dark brown hide and amber eyes: stays brown by moon rather than sinking to black-violet beside its rust sprite (2026-12-21, Phase 16a)
 };
 

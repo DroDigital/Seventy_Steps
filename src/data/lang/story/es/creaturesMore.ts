@@ -22,17 +22,17 @@ export const ES_CREATURESMORE: StoryTable = {
   gug: {
     "Gug": "Gug",
     "The Dream-Quest of Unknown Kadath": "La búsqueda onírica de la desconocida Kadath",
-    "The giants of the Dreamlands' under-vaults: hairy, long-armed, with a mouth that splits upward. They were put out of the upper world for an offence no one will name.": "Los gigantes de las bóvedas subterráneas de las Tierras del Sueño: peludos, de brazos largos, con una boca que se abre hacia arriba. Los expulsaron del mundo de arriba por una ofensa que nadie quiere nombrar.",
+    "The gugs, hairy and gigantic, once reared stone circles in the enchanted wood, until an abomination of theirs reached the ears of earth's gods and they were banished to the caverns below. Their mouths open from crown to chin. They have no voice.": "Los gugs, peludos y gigantescos, alzaron antaño círculos de piedra en el Bosque Encantado, hasta que una de sus abominaciones llegó a oídos de los dioses de la tierra y fueron desterrados a las cavernas de abajo. Sus bocas se abren de la coronilla al mentón. No tienen voz.",
   },
   dhole: {
-    "Dhole": "Dhole",
+    "Bhole": "Bhole",
     "The Dream-Quest of Unknown Kadath": "La búsqueda onírica de la desconocida Kadath",
-    "A worm as wide as a house out of the deeps below the Dreamlands, rising through the earth and leaving nothing standing above it.": "Un gusano tan ancho como una casa, salido de las profundidades bajo las Tierras del Sueño, que asciende a través de la tierra y no deja nada en pie sobre él.",
+    "No one has seen a bhole or guessed what it may be like. It is known by the rustling it makes among the bones of Pnath and the slimy touch it has when it wriggles past: a great slippery length, bleached and viscous.": "Nadie ha visto un bhole ni ha adivinado cómo puede ser. Se le conoce por el rumor que hace entre los huesos de Pnath y por su roce baboso cuando pasa retorciéndose: una gran longitud resbaladiza, descolorida y viscosa.",
   },
   shantak: {
     "Shantak": "Shantak",
     "The Dream-Quest of Unknown Kadath": "La búsqueda onírica de la desconocida Kadath",
-    "A horse-headed, scaly, bat-winged bird the size of an elephant, ridden by the Men of Leng. Light drives it off. It does not care for a lamp.": "Un ave escamosa con cabeza de caballo y alas de murciélago, del tamaño de un elefante, que montan los hombres de Leng. La luz lo ahuyenta. No le gustan las lámparas.",
+    "Larger than elephants, scaly, with heads like a horse's, and the rime and nitre of the nether pits still cling to their wings. They nest on the peaks between Leng and Inganok. They fear the night-gaunts.": "Más grandes que elefantes, escamosos, con cabezas como de caballo, y aún llevan pegados a las alas la escarcha y el nitro de los pozos inferiores. Anidan en los picos entre Leng e Inganok. Temen a los descarnados nocturnos.",
   },
   formless_spawn: {
     "Formless Spawn of Tsathoggua": "Engendro informe de Tsathoggua",

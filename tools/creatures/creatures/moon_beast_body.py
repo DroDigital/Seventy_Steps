@@ -21,6 +21,9 @@ GROWN = 1.56  # the crown (data/bodies.ts: H)
 VOXEL = 0.012  # the grid the closed body is drawn on again (a finger is about four of it across)
 EYES = ((0.245, 1.34, 0.31), (-0.245, 1.34, 0.31))  # the two mounds Tripo gave it, each in its ring of a socket
 PARE = {'inner': 0.11, 'outer': 0.19, 'blur': 0.055}  # smoothed wholly within `inner` of a mound, not at all past `outer`; metres
+# A pinhole in the smooth of its belly and a small T of a fold beside it: the collapse left a slit at the one and a notch at the other.
+DIMPLES = ((-0.13, 0.68, 0.31), (-0.02, 0.725, 0.32), (0.07, 0.735, 0.315))
+CLOSE = {'inner': 0.06, 'outer': 0.13}  # smoothed as the mounds are, over less
 SHAPE = 'v1'
 _BODY, _SHAPED = [], []
 
@@ -33,23 +36,24 @@ def made():
 
 
 def _edit(f, g):
-    """The field smoothed over each eye mound and its socket: blurred there (a mound stands out of the head, a socket is cut into it;
-    a blur takes both back to the head's own curve), the blur blended in by the distance from the mound."""
+    """The field smoothed over each eye mound and its socket, and over the belly's pinhole and fold: blurred there (a mound stands out
+    of the head, a socket is cut into it; a blur takes both back to the head's own curve), the blur blended in by the distance."""
     from scipy import ndimage
     lo, hi = g.min(0), g.max(0)
     n = tuple(int(round(v)) + 1 for v in (hi - lo) / VOXEL)
     sm = ndimage.gaussian_filter(np.asarray(f, np.float32).reshape(n), PARE['blur'] / VOXEL).ravel()
     w = np.zeros(len(g))
-    for eye in EYES:
-        d = np.linalg.norm(g - np.asarray(eye), axis=1)
-        w = np.maximum(w, rs.smooth(PARE['outer'], PARE['inner'], d))
+    for spots, over in ((EYES, PARE), (DIMPLES, CLOSE)):
+        for spot in spots:
+            d = np.linalg.norm(g - np.asarray(spot), axis=1)
+            w = np.maximum(w, rs.smooth(over['outer'], over['inner'], d))
     return f + (sm - f) * w
 
 
 def shaped():
     """The body to build on: grown, closed, its eyes smoothed away (points, quads; cached in build/moon_beast)."""
     if not _SHAPED:
-        _SHAPED.append(tripo_shaped.shaped('moon_beast', made(), VOXEL, _edit, (SHAPE, EYES, tuple(PARE.items()))))
+        _SHAPED.append(tripo_shaped.shaped('moon_beast', made(), VOXEL, _edit, (SHAPE, EYES, tuple(PARE.items()), DIMPLES, tuple(CLOSE.items()))))
     return _SHAPED[0]
 
 

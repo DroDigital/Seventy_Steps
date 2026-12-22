@@ -5,7 +5,7 @@
  */
 
 import * as THREE from 'three';
-import { around, ball, BODY, DARK, FLAP, gem, HOT, PALE, part, plate, ring, rock, rod, slab, solid } from './shotKit';
+import { around, ball, BODY, BREATHE, DARK, FLAP, gem, HOT, PALE, part, plate, ring, rock, rod, slab, solid } from './shotKit';
 
 /** Yog-Sothoth's "congeries of iridescent globes": five that cling, no two of a size. */
 export const globes = (): THREE.BufferGeometry =>
@@ -118,6 +118,39 @@ export const fieldstone = (): THREE.BufferGeometry =>
     rock(0.32, PALE, [0.2, 0.52, 0.15], [1.3, 0.45, 1.1], 59, 0.3),
     rock(0.26, DARK, [-0.5, -0.3, -0.35], [1, 1, 1], 61),
     gem(0.16, HOT, [0.55, -0.1, 0.45], [1, 0.7, 1]),
+  ]);
+
+/** A stone of the circles the gugs once reared (2026-12-21, Phase 16b; the throw invented, fitting): tall and rough, its crown broken, an old
+ * mark cut in its face, the earth it was torn from on its foot. */
+export const menhir = (): THREE.BufferGeometry =>
+  solid([
+    rock(0.62, BODY, [0, 0, 0], [0.85, 1.75, 0.6], 79, 0.2),
+    rock(0.36, BODY, [0.1, 0.72, 0.1], [0.9, 0.8, 0.7], 83),
+    slab(0.5, 0.06, 0.06, HOT, [0, 0.15, 0.4], [0, 0, 0.35]),
+    rock(0.34, DARK, [0, -1, 0], [1.3, 0.6, 1.1], 89, 0.35),
+    ball(0.12, DARK, [0.4, -1.2, 0.2]),
+  ]);
+
+/** The rime and nitre off a shantak's wing (2026-12-21, Phase 16b; the throw invented, fitting): a thin flake of crust, needles standing out of it. */
+export const nitre = (): THREE.BufferGeometry =>
+  solid([
+    slab(0.9, 0.12, 1.4, PALE, [0, 0, 0], [0, 0.2, 0.1]),
+    gem(0.42, HOT, [0, 0.3, 0.3], [0.28, 1.2, 0.28], [0.3, 0, 0.2]),
+    gem(0.36, PALE, [0.32, 0.28, -0.2], [0.28, 1.1, 0.28], [-0.2, 0, -0.4]),
+    gem(0.32, BODY, [-0.3, 0.24, -0.38], [0.3, 1.1, 0.3], [-0.4, 0, 0.5]),
+    gem(0.34, PALE, [0.1, -0.26, 0.45], [0.28, 1.1, 0.28], [0.5, 0, 0.1]),
+    rock(0.22, DARK, [-0.15, -0.1, -0.55], [1.2, 0.6, 1], 97),
+  ]);
+
+/** The uncouth flame of an Ib platter (2026-12-21, Phase 16b): a tongue of fire tipped out whole, its heart ahead, its points streaming behind. */
+export const flame = (): THREE.BufferGeometry =>
+  solid([
+    ball(0.5, HOT, [0, 0, 0.55], [0.9, 0.9, 1.1], BREATHE),
+    ball(0.62, BODY, [0, 0.05, 0.15], [0.95, 0.95, 1.35], BREATHE),
+    gem(0.5, BODY, [0.16, 0.22, -0.75], [0.55, 0.55, 1.6], [0.2, 0.1, 0]),
+    gem(0.4, PALE, [-0.22, 0.1, -0.6], [0.5, 0.5, 1.7], [0.1, -0.2, 0]),
+    gem(0.3, BODY, [0.02, -0.18, -0.95], [0.5, 0.5, 1.5]),
+    ball(0.12, PALE, [0.2, 0.4, -1.45]),
   ]);
 
 /** A Flying Polyp's whistling wind-shear (Phase 14b): a spiraling ribbon-vortex of compressed pale mist-slate air and suction rings. */

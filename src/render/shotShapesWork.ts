@@ -148,6 +148,20 @@ export const tablet = (): THREE.BufferGeometry =>
     gem(0.2, PALE, [0.45, 0.95, 0], [1, 0.7, 0.6]),
   ]);
 
+/** A block of the Gnorri's "singular labyrinths" (2026-12-21, Phase 16b; the throw invented, fitting): squared sea-stone, the labyrinth itself cut
+ * small on its face as a square spiral, weed on one corner. */
+export const meander = (): THREE.BufferGeometry =>
+  solid([
+    slab(1.3, 1, 1.5, BODY),
+    slab(0.95, 0.08, 0.13, PALE, [0, 0.53, 0.52]),
+    slab(0.13, 0.08, 1.04, PALE, [0.42, 0.53, 0]),
+    slab(0.82, 0.08, 0.13, PALE, [0.06, 0.53, -0.46]),
+    slab(0.13, 0.08, 0.66, PALE, [-0.3, 0.53, -0.17]),
+    slab(0.45, 0.08, 0.13, PALE, [-0.1, 0.53, 0.1]),
+    ball(0.09, HOT, [0.1, 0.57, 0.1]),
+    rock(0.26, DARK, [-0.6, -0.4, 0.6], [1.2, 0.7, 1], 73),
+  ]);
+
 /** The reanimated dead's stone (2026-12-02): a block of the old wall, mortar left on two faces, a corner broken off and its dark bed showing. */
 export const masonry = (): THREE.BufferGeometry =>
   solid([

@@ -4331,7 +4331,7 @@ moved in code. No generations or downloads in this review. Names of new parts, m
 | 57 | [Gnorri](creature_models/gnorri.md) | sweep, spit, combo | 4.80 → 4.80 |
 | 58 | [Being of Ib](creature_models/being_of_ib.md) | bite, spit, combo | 4.70 → 4.70 |
 | 59 | [Gug](creature_models/gug.md) | slam, seize, sweep | 4.00 → 4.00 |
-| 60 | [Dhole](creature_models/dhole.md) | bite, slam, spit | 3.20 → 3.20 |
+| 60 | [Bhole](creature_models/dhole.md) | bite, slam, spit | 3.20 → 3.20 |
 | 61 | [Shantak](creature_models/shantak.md) | dive, bite, charge | 4.00 → 4.00 |
 
 Read the proposed attacks as in [Phase 15](#standard-enemies-10): wind-up / active / recovery at 60 Hz, power counted once

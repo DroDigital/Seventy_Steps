@@ -19,6 +19,7 @@ import { createMeleeFx } from './meleeFx';
 import type { Particles } from './particles';
 import { createStrikeArms } from './strikeArms';
 import { createStrikeTentacles } from './strikeTentacles';
+import { createRidgeView } from './ridgeView';
 import { createRifts } from './rifts';
 import { createSurgeView } from './surgeView';
 import { createTelegraphs } from './telegraphs';
@@ -39,6 +40,7 @@ export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, 
   const arms = createStrikeArms(scene, g); // the webbed arms of Mother Hydra's children, breaking the water (2026-12-07)
   const rifts = createRifts(scene, g);
   const surge = createSurgeView(scene, g, particles); // the wall of water of a tidal surge
+  const ridge = createRidgeView(scene, g, particles); // the ridge of earth a bhole sends out (2026-12-21, Phase 16b)
   const melee = createMeleeFx(g, particles, ground);
   const foes = createFoeFx(g, particles, ground); // round 90: every creature that is not a horror draws its blow quietly, in a mark of its own
   const fog = createFogGates(g, particles);
@@ -55,6 +57,7 @@ export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, 
       arms.update(time);
       rifts.update(time, camera);
       surge.update(alpha);
+      ridge.update(alpha, time);
       melee.update(alpha);
       foes.update(alpha);
       fog.update(time);

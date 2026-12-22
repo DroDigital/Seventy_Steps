@@ -88,6 +88,13 @@ before the breast, under the snout, the head held up over it (bowed, its jowls s
 `_pole_3`), `_javelin` (loosed from the right paw), `_flute` is in `src/data/foeMovesLesser.ts`. Severed: the head and the fore
 paws, each on the killing cut. It makes no sound.
 
+Seen by moon in the running game on 2026-12-22 (Phase 16b; its proofs of 16a were drawn offline) it glared like a lamp: its hide
+is now laid at 0.70 of full (`_paint.py` `LEVEL`), greyish-white again, and toned less than the realm (0.2), or it went powder
+blue. A pinhole and a small fold in the smooth of its belly, which the reduction left as a slit and a notch in every clip, are
+smoothed away as the eye mounds are (`_body.py` `DIMPLES`); what Tripo had painted of the eyes' sockets and of those creases is
+plain hide now (`_paint.py` `_forgotten`). The pole and the javelin were a broken line of scraps: the spear they are laid from
+is closed under one skin first (`_parts.py` `SPEAR_VOXEL`).
+
 ### Tripo
 
 Three generations of five, and the feelers' part in one try. **Built: `s16-moon_beast-a2-20261221`**, task

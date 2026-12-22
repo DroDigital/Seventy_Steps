@@ -4,7 +4,7 @@
  * all read it, so a conflagration is orange under every horror that kindles one. Render only.
  */
 
-import type { MarkLook } from '../data/moves';
+import type { CloudLook, MarkLook } from '../data/moves';
 import { ELEMENTS } from './fxKit';
 import type { AttackLook } from './attackLook';
 import type { Rgb } from './palette';
@@ -42,8 +42,9 @@ export function matterLook(base: AttackLook, k: MarkLook | undefined): AttackLoo
 export const matterElement = (base: AttackLook, k: MarkLook | undefined) => ELEMENTS[matterLook(base, k).motif];
 
 /** Each kind of cloud's colours: its billows at birth and at death, and the motes that drift in it. */
-export const CLOUDS: Readonly<Record<'toxic' | 'dream' | 'miasma', { billow: readonly [Rgb, Rgb]; mote: Rgb }>> = {
+export const CLOUDS: Readonly<Record<'toxic' | 'dream' | CloudLook, { billow: readonly [Rgb, Rgb]; mote: Rgb }>> = {
   toxic: { billow: [[0.66, 0.8, 0.2], [0.28, 0.4, 0.1]], mote: [0.9, 1, 0.45] },
   dream: { billow: [[0.56, 0.38, 0.88], [0.18, 0.12, 0.38]], mote: [0.92, 0.84, 1] },
   miasma: { billow: [[0.47, 0.48, 0.45], [0.2, 0.2, 0.19]], mote: [0.6, 0.61, 0.58] }, // (2026-12-06) a bank that names it its `look`: grey air, nothing added (the Voice in the Tomb's "miasmal gases")
+  mist: { billow: [[0.42, 0.62, 0.46], [0.16, 0.27, 0.2]], mote: [0.62, 0.78, 0.62] }, // (2026-12-21, Phase 16b) the being of Ib's: "as green as the lake and the mists that rise above it"
 };

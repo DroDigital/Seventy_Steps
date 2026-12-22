@@ -57,7 +57,9 @@ describe('shot looks', () => {
     expect(shotLook('deep_one').form).toBe('gout'); // (2026-12-07: its gout of sea-water, as its Mother's)
     expect(shotLook('serpent_man').form).toBe('fang');
     expect(shotLook('serpent_man', true).form).toBe('venom');
-    expect(shotLook('dhole', true).form).toBe('grub');
+    expect(shotLook('dhole', true).form).toBe('slime');
+    expect(shotLook('gnorri').form).toBe('meander'); // (2026-12-21, Phase 16b: a stone of its labyrinth, and its brine)
+    expect(shotLook('gnorri', true).form).toBe('bubbles');
     expect(shotLook(undefined).form).toBe('shard');
   });
 
@@ -90,7 +92,7 @@ describe('shot bodies', () => {
       expect(seen.get(key), `${form} is another form`).toBeUndefined();
       seen.set(key, form);
       const flight = FLIGHT[form];
-      expect(flight.size).toBeGreaterThan(1);
+      expect((Math.max(size.x, size.y, size.z) * flight.size) / 2, `${form}: drawn at least as long as the sphere it strikes with is wide`).toBeGreaterThan(1);
       expect(flight.rate).toBeGreaterThanOrEqual(0);
     }
   });

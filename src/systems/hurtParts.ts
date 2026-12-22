@@ -14,6 +14,7 @@
 import type { Entity } from '../core/ecs';
 import { segSegDist2, type V3 } from '../core/geom';
 import { HURT_DATA } from '../data/hurt';
+import { LOW_LYING } from '../data/hurt/policy';
 import { staged } from '../data/modelStages';
 import { capsulesAt, hurtFrame, readShape, type HurtClip, type HurtShape } from '../data/hurt/shape';
 import { SIM } from '../data/tuning';
@@ -130,6 +131,12 @@ export function partsGap(g: Game, e: Entity, a: V3, b: V3, reach = 0): number | 
     gap = Math.min(gap, Math.max(0, Math.sqrt(segSegDist2(a, b, P, Q)) - p.caps[o + 6]));
   }
   return gap;
+}
+
+/** Whether it lies low before one and rises behind (data/hurt/policy.ts `LOW_LYING`): its top says nothing of what a blow passes over. */
+export function liesLow(g: Game, e: Entity): boolean {
+  const asset = g.ecs.c.body.get(e)?.hurt;
+  return asset !== undefined && LOW_LYING[asset] !== undefined;
 }
 
 /** The top of its body as it is posed now (the world's y); null for a body with no shape. */

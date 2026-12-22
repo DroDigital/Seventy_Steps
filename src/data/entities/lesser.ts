@@ -75,14 +75,15 @@ export const LESSER = tier('lesser', [
   },
   {
     id: 'wamp', name: 'Wamp', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'slumber_stairs'], canonLooks: false,
-    sprite: { silhouette: 'quadruped', palette: 'rust', scale: 1.3, eyes: 2, limbs: 8 },
-    behavior: { archetype: 'pack_hunter', attacks: ['bite'] },
+    sprite: { silhouette: 'quadruped', palette: 'rust', scale: 1.3, eyes: 2, limbs: 8 }, model: { asset: 'wamp' }, // a toad's low trunk slung between eight arched legs, each on its web (docs/creature_models/wamp.md, 2026-12-21, Phase 16b)
+    behavior: { archetype: 'pack_hunter', attacks: ['wamp_snap', 'wamp_slap', 'wamp_hop', 'wamp_gnaw', 'wamp_muck', 'wamp_croak'] }, // its own blows (2026-12-21, Phase 16b)
     stats: st(100, 12, 12, 4, 0.2, 1), drops: { echoes: 50 }, insightOnSight: 0,
   },
   {
-    id: 'gnorri', name: 'Gnorri', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands'], canonLooks: false,
+    id: 'gnorri', name: 'Gnorri', source: 'Through the Gates of the Silver Key', regions: ['dreamlands'], canonLooks: false,
     sprite: { silhouette: 'hunched', palette: 'sea', scale: 2, eyes: 2, tentacles: 3 },
-    behavior: { archetype: 'skirmisher', attacks: ['sweep', 'spit', 'combo'] },
+    model: { asset: 'gnorri' }, // the bearded and finny builder, its blows laid as courses of masonry (docs/creature_models/gnorri.md, 2026-12-21, Phase 16b)
+    behavior: { archetype: 'skirmisher', attacks: ['gnorri_fin', 'gnorri_set', 'gnorri_surge', 'gnorri_build', 'gnorri_brine', 'gnorri_stone'] }, // its own blows (2026-12-21, Phase 16b)
     stats: st(140, 30, 18, 3.4, 0.2, 1), drops: { echoes: 60 }, insightOnSight: 0,
   },
   {
@@ -152,9 +153,9 @@ export const LESSER = tier('lesser', [
     stats: st(120, 30, 14, 3.2, 0.8, 5), resist: ['slash', 'blunt'], weak: ['light'], drops: { echoes: 80 }, insightOnSight: 0,
   },
   {
-    id: 'being_of_ib', name: 'Being of Ib', source: 'The Doom that Came to Sarnath', regions: ['dreamlands', 'slumber_stairs'], canonLooks: true,
-    sprite: { silhouette: 'hunched', palette: 'mold', scale: 2, eyes: 2 },
-    behavior: { archetype: 'skirmisher', attacks: ['bite', 'spit', 'combo'] },
+    id: 'being_of_ib', name: 'Being of Ib', source: 'The Doom that Came to Sarnath', regions: ['dreamlands', 'slumber_stairs'], canonLooks: true, voice: 'silent', // ("without voice": 2026-12-21, Phase 16b)
+    sprite: { silhouette: 'hunched', palette: 'mold', scale: 2, eyes: 2 }, model: { asset: 'being_of_ib' }, // lake-green, soft as jelly, a golden platter of uncouth flame borne on its paws (docs/creature_models/being_of_ib.md, 2026-12-21, Phase 16b)
+    behavior: { archetype: 'skirmisher', attacks: ['ib_lips', 'ib_platter', 'ib_lurch', 'ib_dance', 'ib_flame', 'ib_mist'] }, // its own blows (2026-12-21, Phase 16b)
     stats: st(130, 30, 18, 3.6, 0.3, 2), drops: { echoes: 60 }, insightOnSight: 0,
   },
   {

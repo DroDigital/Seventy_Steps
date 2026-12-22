@@ -4,7 +4,7 @@
  */
 
 import * as THREE from 'three';
-import { around, ball, BODY, BREATHE, DARK, FLAP, gem, HOT, PALE, part, ring, rod, slab, SNAKE, solid } from './shotKit';
+import { around, ball, BODY, BREATHE, DARK, FLAP, gem, HOT, PALE, part, ring, rock, rod, slab, SNAKE, solid } from './shotKit';
 
 const sphere = (r: number): THREE.SphereGeometry => new THREE.SphereGeometry(r, 7, 5);
 
@@ -76,22 +76,13 @@ export const ichor = (): THREE.BufferGeometry =>
 /** Three bubbles of brine that cling, each with its glint. */
 export const bubbles = (): THREE.BufferGeometry =>
   solid([
-    ball(0.75, PALE, [0, 0, 0], [1, 1, 1], BREATHE),
+    ball(0.75, BODY, [0, 0, 0], [1, 1, 1], BREATHE),
     ball(0.5, BODY, [0.8, 0.45, 0.1], [1, 1, 1], BREATHE),
     ball(0.42, BODY, [-0.6, 0.6, -0.15], [1, 1, 1], BREATHE),
     ball(0.17, HOT, [0.28, 0.42, 0.5]),
     ball(0.12, HOT, [0.95, 0.7, 0.36]),
     ball(0.1, HOT, [-0.45, 0.86, 0.1]),
   ]);
-
-/** The Ib-folk's spawn: a clot of eggs, each with its dark nucleus turned outward. */
-export const spawn = (): THREE.BufferGeometry => {
-  const at: [number, number, number][] = [[0, 0, 0], [0.62, 0, 0.15], [-0.62, 0.05, 0.1], [0.3, 0.55, -0.2], [-0.3, 0.55, 0.2], [0.3, -0.55, 0.15], [-0.3, -0.55, -0.15]];
-  return solid(at.flatMap(([x, y, z]) => {
-    const n = Math.hypot(x, y, z + 1.2);
-    return [ball(0.4, PALE, [x, y, z], [1, 1, 1], BREATHE), ball(0.18, DARK, [x + (x / n) * 0.3, y + (y / n) * 0.3, z + ((z + 1.2) / n) * 0.3])];
-  }));
-};
 
 /** Tsathoggua's spawn: a black blob that puts out and draws in its stubs, with one bright bubble of ichor in it. */
 export const ooze = (): THREE.BufferGeometry =>
@@ -110,12 +101,28 @@ export const eyeglob = (): THREE.BufferGeometry =>
     slab(1.1, 0.1, 0.25, DARK, [0, -0.05, 0.9]),
   ]);
 
-/** The dhole's grub: pale rings that squirm, and a dark mouth. */
-export const grub = (): THREE.BufferGeometry =>
+/** A rope of the bhole's slime (2026-12-21, Phase 16b): "bleached, viscous", one sagging lump drawing the next out after it in threads. */
+export const slime = (): THREE.BufferGeometry =>
   solid([
-    ...([[0.55, 1.0], [0.66, 0.45], [0.68, -0.15], [0.58, -0.7], [0.4, -1.2]] as const).map(([r, z], i) => ball(r, i % 2 ? BODY : PALE, [0, 0, z], [1, 1, 0.85], SNAKE)),
-    ring(0.3, 0.1, DARK, [0, 0, 1.3]),
-    ball(0.18, HOT, [0, 0, 1.2]),
+    ball(0.62, BODY, [0, 0, 0.55], [1.05, 0.8, 1.1], BREATHE),
+    rod(0.2, 0.32, 0.7, PALE, [0, -0.04, -0.05], [0, 0, 0], SNAKE),
+    ball(0.4, BODY, [0.05, -0.08, -0.5], [0.9, 0.8, 1.25], SNAKE),
+    rod(0.07, 0.2, 0.6, PALE, [0.02, -0.06, -1], [0, 0, 0], SNAKE),
+    ball(0.22, BODY, [0, 0, -1.4], [0.9, 0.9, 1.2], SNAKE),
+    ball(0.14, HOT, [-0.25, 0.28, 0.85]),
+    ball(0.16, BODY, [0.42, -0.35, 0.3]),
+  ]);
+
+/** A wamp's clod of the graveyard (2026-12-21, Phase 16b; invented, fitting): black wet earth slumping apart, a finger bone standing out of it. */
+export const muck = (): THREE.BufferGeometry =>
+  solid([
+    rock(0.72, DARK, [0, 0, 0.2], [1.1, 0.78, 1.15], 67, 0.3),
+    ball(0.42, BODY, [-0.3, 0.2, 0.4], [1.1, 0.6, 1], BREATHE),
+    rod(0.07, 0.05, 0.75, PALE, [0.4, 0.42, 0.35], [-0.7, 0.5, 0]),
+    ball(0.1, PALE, [0.58, 0.68, 0.62]),
+    rock(0.3, DARK, [0.1, -0.2, -0.75], [0.9, 0.8, 1.2], 71),
+    ball(0.15, BODY, [-0.1, 0.05, -1.2]),
+    ball(0.08, HOT, [0.2, 0.3, 0.85]),
   ]);
 
 /** Yig's snake: a diamond-backed body, head first, a forked tongue's worth of fang, the tail lashing. */

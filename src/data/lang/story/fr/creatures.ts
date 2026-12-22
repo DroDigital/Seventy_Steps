@@ -69,12 +69,12 @@ export const FR_CREATURES: StoryTable = {
   wamp: {
     "Wamp": "Wamp",
     "The Dream-Quest of Unknown Kadath": "La Quête onirique de Kadath l'inconnue",
-    "No one who describes a wamp agrees on its shape. All agree that it hunts the lanes beyond the Enchanted Wood and that it is quick.": "Personne de ceux qui décrivent un wamp ne s'accorde sur sa forme. Tous s'accordent à dire qu'il chasse sur les sentiers au-delà du Bois enchanté et qu'il est rapide.",
+    "Web-footed, spawned in dead cities. The ghouls of the waking world leave the graveyards of upper dreamland to the wamps. No one who describes one agrees on its shape.": "Aux pieds palmés, engendrés dans les cités mortes. Les goules du monde de l'éveil laissent aux wamps les cimetières du haut pays des rêves. Aucun de ceux qui en décrivent un ne s'accorde sur sa forme.",
   },
   gnorri: {
     "Gnorri": "Gnorri",
-    "The Dream-Quest of Unknown Kadath": "La Quête onirique de Kadath l'inconnue",
-    "The Gnorri build labyrinths under the sea and dislike the sun, and ask nothing of anyone. The ones that wander ashore want something.": "Les Gnorri bâtissent des labyrinthes sous la mer, n'aiment pas le soleil et ne demandent rien à personne. Ceux qui errent sur le rivage veulent quelque chose.",
+    "Through the Gates of the Silver Key": "À travers les portes de la Clé d'argent",
+    "The bearded and finny Gnorri build their singular labyrinths in the twilight sea under the glass cliffs of Ilek-Vad. The ones that wander ashore want something.": "Les Gnorri, barbus et pourvus de nageoires, bâtissent leurs singuliers labyrinthes dans la mer crépusculaire, sous les falaises de verre d'Ilek-Vad. Ceux qui errent sur le rivage veulent quelque chose.",
   },
   serpent_man: {
     "Serpent Man of Valusia": "Homme-serpent de Valusie",
@@ -129,7 +129,7 @@ export const FR_CREATURES: StoryTable = {
   being_of_ib: {
     "Being of Ib": "Être d'Ib",
     "The Doom that Came to Sarnath": "La Malédiction de Sarnath",
-    "Grey, bulging-eyed, froglike and mute: the dead city of Sarnath was built where they lived. They do not remember Sarnath. They have not forgotten it.": "Gris, aux yeux saillants, semblables à des grenouilles et muets : la cité morte de Sarnath fut bâtie là où ils vivaient. Ils ne se souviennent pas de Sarnath. Ils ne l'ont pas oubliée.",
+    "Green as the lake of Ib, with bulging eyes, pouting flabby lips and curious ears, and without voice. They came down from the moon in a mist. Sarnath was built where they lived.": "Verts comme le lac d'Ib, aux yeux saillants, aux lèvres flasques et boudeuses, aux oreilles curieuses, et sans voix. Ils descendirent de la lune dans une brume. Sarnath fut bâtie là où ils vivaient.",
   },
   nameless_city_reptile: {
     "Nameless City Reptile": "Reptile de la Cité sans nom",
