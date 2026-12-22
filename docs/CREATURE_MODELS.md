@@ -182,6 +182,16 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   104-bone skeleton; one arm `p2` set four times, one leg `p2` twelve times, the comb and the box `p1`, its spikes the
   man-lizard’s tentacle; seven morphs, 17 clips, `yekub_*`), each `check.py` clean and photographed by moon, by lantern and in the
   open world. No power was changed. 18b (Rhan-Tegoth and his throne) and 18c (Hastur) wait.
+- **Phase 16d is built** (2026-12-22): the Dreamlands, part 4, the last two horrors of Phase 16, at the horror's budget
+  (14,000 / 6,800 / 3,000 triangles, 1024 px page): `bokrug` (Tripo HD `a3`, unrigged, its muzzle widened, its head and tail
+  grown and its own sail cut away; the fin `p1` and four fronds of the lake-weed `p1` Tripo parts of their own; our own 79
+  bones, four morphs, a second page he wakes to, 32 clips, `bokrug_*`) and `great_ones` (Tripo HD `a1` on the joints of
+  Tripo's biped rig, the feet of `a2`, the face of Ngranek `head-p2` in place of its own, the crown, the halo and the mantle
+  `p1`; 131 bones, five morphs, 33 clips, `greatones_*`), each `check.py` clean. The Great One's stamp and reap are brought to
+  its limbs (decision 8); both stand above their floors as they were (decision 10). Raised for every creature with it: a page
+  cut where its maker says (`charted`, `STRETCH`, §12), eyelids, lips and fingers as kits, shells cut and sewn, what gathers in
+  the air and over the sky as a blow winds up, and a look that leaves the eyes (docs/MAP.md). Sheets
+  `docs/creature_models/bokrug.md` and `great_ones.md`. Still open for the author's eye: docs/DECISIONS.md, "Phase 16d".
 - **Phase 16c is built** (2026-12-22): the Dreamlands, part 3, two named horrors as three models at the horror's budget
   (14,000 / 6,800 / 3,000 triangles, 1024 px page): `hypnos` (Tripo HD `a1` on the joints of Tripo's biped rig, its head `p2`
   and its poppy `p1` Tripo parts of their own; the hands Tripo's, on a finer grid, the lips opened, the poppies laid as a
@@ -203,7 +213,7 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   2.5 m hover, `shantak_*`), all unrigged by Tripo and each `check.py` clean. All twelve of Phase 16's standard bodies were
   photographed by moon in the running game: the moon-beast was repaired, and every living flyer, which 16a's last change had made
   invisible, is drawn again. No power was changed; what the author may want to raise is in docs/DECISIONS.md ("How hard they press,
-  measured"). 16d waits.
+  measured").
 - **Phase 16a is built** (2026-12-21): the Dreamlands, part 1, at the standard budget (5,000 / 2,500 / 1,150 triangles, 256 px
   page), each with its own moveset (decision 5): `ghast` (Tripo HD `a4`, unrigged, a hopper on the tale's kangaroo legs, our own
   22-bone skeleton, 18 clips, `ghast_*`), `zoog` (Tripo HD `a1`, unrigged, its tail cut in code, our own 23-bone skeleton, 19 clips,
@@ -716,6 +726,11 @@ moonlight, lantern light and mist.
 (Amended 2026-12-19, the author: "remove the texels cap rule". The page's density is no longer held within double of its median:
 `DENSITY` gives a part as many texels as it is worth, a face many and a broad wing few; check.py reports the spread. A triangle's
 pull, its texels stretched one way more than the other, is still held under 2.)
+(Added 2026-12-22, Phase 16d: a creature may say how its own skin is cut for the page. `charted(points, tris, part)` in its
+module gives the first cuts within a part, by where they lie (a web's two sides, a trunk down its middle, a skirt in gores);
+`STRETCH` how much stretch its charts bear before they are cut again; and `laid` in it a rule of the creature's own for one
+chart: a ribbon by its length and breadth, or `None`, Blender's own unwrap let be, as a face kept whole from ear to ear.
+`uv_charts.py`, `mesh_alt.py`.)
 (Amended 2026-12-03, §3: in place of "its sprite's creature at 25 m", it is its tale's creature, every word of the tale on
 its look and movement answered, and it reads at 400×225 at 25 m. The sprite stays beside it in the block-out and the proof
 for the author to compare; it need not look like it. The ghoul was accepted under the old words and stays.)
@@ -792,10 +807,10 @@ rest pose.
 | `plan` | jointed, winged, limbed, serpent, soft, swarm, colossus or form | jointed (the ghoul, the reanimated corpse, the cultist, the troglodyte) |
 | `height`, `radius` | the capsule it was built to (data/bodies.ts; a test compares them) | yes |
 | `bones[]` | name, parent, rest translation, rotation, scale; at most 128 (256 for a horror or a colossus; 64 and 128 until 2026-12-12) | yes |
-| `anchors[]` | a named point on a bone: eyes, muzzle, palms, hooves; later a bolt's origin (§9) | yes |
+| `anchors[]` | a named point on a bone: eyes, muzzle, palms, hooves; later a bolt's origin (§9) | yes (a look that sweeps leaves by `eyes`: 2026-12-22, `BEAM_GAZES`) |
 | `parts[]` | a named set of bones with capsules: what performs a blow, what is struck, where it severs (§9, §11) | names and capsules written, unread |
 | `lods[]` | three meshes: position int16 in the box, normal int8, uv uint16, occlusion uint8, four bone indices and four weights uint8, part uint8; indices uint16 | yes |
-| `pages[]` | a texture as one byte a texel into a palette of at most 256 colours whose alpha is how much the texel is lit of itself; a colossus has two, picked by a vertex's page | one page; a second that no variant wears, which one morph turns the skin to texel by texel (2026-12-22, Hypnos's white hair: `turn`, its page, its morph, where on the rest pose it begins and how far it runs) |
+| `pages[]` | a texture as one byte a texel into a palette of at most 256 colours whose alpha is how much the texel is lit of itself; a colossus has two, picked by a vertex's page | one page; a second that no variant wears, which one morph turns the skin to texel by texel (2026-12-22, Hypnos's white hair and Bokrug's waking: `turn`, its page, its morph, where on the rest pose it begins and how far it runs) |
 | `skins{}` | which pages a variant wears (`base`, `eldritch`): same mesh, same clips (a variant or a phase whose body is unlike its creature's names a file of its own instead: 2026-12-14, §13) | yes |
 | `clips[]` | name, frames at 60 Hz, loop, `stride` (metres a cycle, or radians for a turn), markers, and tracks | yes |
 | a track | one bone's rotation (always), translation (root, and bones that stretch) or scale (soft bodies): key frames uint16 and values int16, key-reduced to a tolerance | rotation, translation; a morph's weight (2026-12-03, the Being: kind `morph`, its `bone` the morph's index); a bone's own swell (2026-12-12, kind `scale`: about its joint along its rest axes, not handed to its children; a body that has one carries four texels a bone, `SKIN_SCALES`; `tools/creatures/scales.py`) |
@@ -804,7 +819,7 @@ rest pose.
 | `spine` | a serpent: the bones in order with their lengths; the game lays them along the path the head has covered, the clip keys the head and the wave | no |
 | `members` | a swarm: how many, how far they scatter, each one's phase; every member is an instance of the same small model in the same batch | yes (the rats, 2026-12-03: `count`, `spread`, `length`, `lead`, `slots` of place, heap and phase; `render/models/modelSwarm.ts`) |
 | `form` | the bodiless: no mesh (`lods` empty), a list of layers with the same skeleton, clips and markers, so its blows keep their timing: `ribbons` (strips of rows of two skinned points, each with its veil and how far along; one draw for every creature of the model), `light` (cards and halos at bones, lit of themselves), `matter` (motes shed at the ribbons' tips, a budget), `distortion` (the veil's shimmer, in its own vertex stage: no full-screen pass); `formHit` beside `selfHit`, what `tools/creatures/formhit.py` found (2026-12-03) | yes (the moon-bog wraith, docs/creature_models/moon_bog_wraith.md) |
-| `lined` | the insides of its garments are drawn too, dark: silk with nobody to be seen in it, where the sky showed through a slit (2026-12-22; a module's `LINED`) | yes (the High Priest's first body) |
+| `lined` | the insides of its garments are drawn too, dark: silk with nobody to be seen in it, where the sky showed through a slit (2026-12-22; a module's `LINED`) | yes (the High Priest's first body, the Great One) |
 | `selfHit` | what the gate found (2026-12-03, `tools/creatures/selfhit.py`): its version and depth, the deepest any part lies in another on any frame, every pair past the depth by clip and frame, and the digest of the blob it was measured on; `tests/modelSelfHit.test.ts` holds it | yes |
 
 How each plan uses it:

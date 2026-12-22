@@ -101,7 +101,7 @@ export const DE_CREATURESLAST: StoryTable = {
   bokrug: {
     "Bokrug": "Bokrug",
     "The Doom that Came to Sarnath": "Das Verhängnis, das über Sarnath kam",
-    "Bokrug, the great water-lizard of Ilarnek, whom the people of Sarnath killed and mocked, and whose children took back the city on an old night of the moon.": "Bokrug, die große Wassereidechse von Ilarnek, die das Volk von Sarnath tötete und verhöhnte und deren Kinder die Stadt in einer alten Mondnacht zurücknahmen.",
+    "Bokrug, the great water-lizard, whose sea-green idol the beings of Ib danced before. Sarnath slew them, took the idol, and kept a rite in detestation of Bokrug a thousand years, until DOOM came to Sarnath.": "Bokrug, die große Wassereidechse, vor deren meergrünem Götzenbild die Wesen aus Ib tanzten. Sarnath erschlug sie, nahm das Götzenbild und beging tausend Jahre lang einen Ritus zur Verabscheuung Bokrugs, bis das VERHÄNGNIS über Sarnath kam.",
     "The great water-lizard of Ib": "Die große Wassereidechse von Ib",
     "The water-lizard is avenged no more. Sarnath’s doom is done.": "Die Wassereidechse ist nicht länger zu rächen. Das Verhängnis über Sarnath ist vollbracht.",
   },

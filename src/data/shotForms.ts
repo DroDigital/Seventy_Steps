@@ -85,7 +85,7 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   yithian_archivist: one('helix'),
   flying_polyp: one('squall'), // compressed twisting air-shear loosed from its whistling siphon ("control and military use of great winds"; 2026-12-17, Phase 14b)
   venusian_man_lizard: { ...one('blowdart'), hues: { eryx_dart: [0.46, 0.52, 0.3] } }, // "swords and poison darts": a thin sliver of wood, its head wet and green, a tuft of down behind (2026-12-22, Phase 18a: it was a shard of the crystal they pray to and never use)
-  great_ones: one('crag'), // gods of the earth throw its stone
+  great_ones: { ...one('crag'), hues: { greatones_glance: [1, 0.5, 0.22] } }, // gods of the earth throw its stone; their look is the sunset's fire on Ngranek (2026-12-22, Phase 16d)
   // what a sorcerer made or kept
   wilbur_whateley: one('page'), // a leaf torn from the Necronomicon
   joseph_curwen: one('flask'), // an alembic of the Essential Saltes

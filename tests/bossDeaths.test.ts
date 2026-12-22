@@ -97,17 +97,25 @@ describe('each horror\'s own death (data/bossDeaths.ts)', () => {
     for (const k of ['medusa_gorgon', 'wilbur_whateley']) expect(goreOf(k)[0]).not.toBe('none');
   });
 
-  it('sets one into stone before it goes, Hypnos, who was found a marble head; the shader is told him alone (2026-12-22, Phase 16c)', () => {
-    expect(DEATH_KEYS.filter((k) => DEATHS[k].body.sets)).toEqual(['hypnos']);
-    const { first, tint, tintBy, order } = DEATHS.hypnos.body;
+  it('sets three into stone before they go: Bokrug into his idol, the Great Ones as the face on Ngranek, and Hypnos, who was found a marble head (2026-12-22, Phases 16c and 16d)', () => {
+    const SET = ['bokrug', 'great_ones', 'hypnos'];
+    expect(DEATH_KEYS.filter((k) => DEATHS[k].body.sets).sort()).toEqual(SET);
+    for (const k of SET) {
+      expect(DEATHS[k].body.first, `${k} has the time to set before it goes`).toBeGreaterThanOrEqual(0.4);
+      expect(DEATHS[k].body.tintBy, k).toBe(1);
+    }
+    const idol = DEATHS.bokrug.body.tint!;
+    expect(idol[1], 'the sea-green stone of Ib').toBeGreaterThan(idol[2]);
+    expect(idol[2]).toBeGreaterThan(idol[0]);
+    const face = DEATHS.great_ones.body.tint!;
+    expect(Math.max(...face) - Math.min(...face), 'the grey stone of Ngranek').toBeLessThan(0.06);
+    const { tint, order } = DEATHS.hypnos.body;
     expect(order).toBe('feet'); // (from the feet up, the face last)
-    expect(first).toBeGreaterThanOrEqual(0.4); // (it has the time to set before it goes)
-    expect(tintBy).toBe(1);
     expect(Math.max(...tint!) - Math.min(...tint!), 'stone, no colour').toBeLessThan(0.06);
     for (const v of tint!) [expect(v, 'white where it is lit').toBeGreaterThan(0.4), expect(v, 'its folds and its face not burnt away').toBeLessThan(0.6)];
     expect(getEntity('hypnos')!.model!.keeps).toContain('head'); // ("a godlike head of such marble as only old Hellas could yield")
     const table = /DEATH_SETS\[\d+\] = float\[\d+\]\(([^)]*)\)/.exec(DEATH_TABLES_GLSL)![1].split(',').map(Number);
-    expect(table).toEqual(DEATH_KEYS.map((k) => (k === 'hypnos' ? 1 : 0)));
+    expect(table).toEqual(DEATH_KEYS.map((k) => (SET.includes(k) ? 1 : 0)));
   });
 
   it('moves its whole picture as its move says: in at the start, whole at the end, a tremble that dies away', () => {

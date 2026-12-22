@@ -44,12 +44,22 @@ def signed(Q, N, points, far=None):
     out = np.empty(len(points), np.float32)
     for a in range(0, len(points), 400000):
         q = points[a:a + 400000]
-        d, i = tree.query(q, k=4, distance_upper_bound=np.inf if far is None else far)
+        d, i = tree.query(q, k=4, distance_upper_bound=np.inf if far is None else far, workers=-1)  # (every core: the same answers)
         miss = ~np.isfinite(d[:, 0])
         i = np.where(np.isfinite(d), i, 0)
         side = np.einsum('nkd,nkd->nk', q[:, None, :] - Q[i], N[i]).mean(1)
         out[a:a + 400000] = np.where(miss, far if far is not None else 0.0, np.sign(side) * np.where(miss, 0.0, d[:, 0]))
     return out
+
+
+def filled(f, shape, far):
+    """`signed` over a whole grid (in `grid`'s order), measured no farther than `far`: the far cells the shell shuts in given as inside."""
+    from scipy.ndimage import label
+    F = np.asarray(f, np.float32).reshape(shape).copy()
+    away = F >= far * 0.999
+    marks, _ = label(away)
+    F[away & (marks != marks[0, 0, 0])] = -far
+    return F.reshape(-1)
 
 
 def grid(lo, shape, step):

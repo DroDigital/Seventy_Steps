@@ -24,6 +24,7 @@ import { FALLEN, MATTER, matterLook } from './matterLook';
 import { FLASH_LIGHTS } from '../data/fxTuning';
 import { flashLight } from './flashLights';
 import { burst, charge, column, ELEMENTS, flash, glow, impact, trail, whiteOf } from './fxKit';
+import { gazeAt, landsOf, type PointOf } from './gazes';
 import type { GroundFx } from './groundFx';
 import type { Particles } from './particles';
 import { GATHER, releaseFrame } from './windup';
@@ -37,8 +38,10 @@ export interface AttackFx {
 
 const rand = (a: number, b: number): number => a + (b - a) * Math.random();
 const FAR = 90; // metres beyond which an effect is not drawn: it could not be seen
+const GAZE = 0.55; // how wide about its eyes a look's light gathers, metres
 
-export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): AttackFx {
+/** `eyes`: where a body drawn as its model has its eyes now (render/gazes.ts). */
+export function createAttackFx(g: Game, fx: Particles, ground: GroundFx, eyes: PointOf = () => undefined): AttackFx {
   const c = g.ecs.c;
   const whoIs = (id: number): string | undefined => creatureOf(g, id)?.id;
   const near = (p: V3, range = FAR): boolean => {
@@ -260,7 +263,8 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
         if (rel !== undefined && a.frame < rel && a.frame >= rel - GATHER && tick % 2 === 0) {
           const { look, el } = def.shot || def.sweep ? beamStyle(id) : style(id);
           const r = Math.min(4, Math.max(0.9, (c.body.get(id)?.radius ?? 0.5) * 1.2));
-          charge(fx, el, bodyAt(id, def.effect?.kind === 'gaze' ? 0.95 : 0.85)!, r, 1 - (rel - a.frame) / GATHER, look);
+          const eye = def.sweep && gazeAt(g, id, eyes); // (a look's light gathers at the eyes it leaves by, no wider than the face)
+          charge(fx, el, eye || bodyAt(id, def.effect?.kind === 'gaze' ? 0.95 : 0.85)!, eye ? GAZE : r, 1 - (rel - a.frame) / GATHER, look);
         }
         const ef = def.effect;
         if (ef?.kind === 'gaze' && a.frame >= ef.window[0] && a.frame < ef.window[1]) gazing(id);
@@ -284,7 +288,7 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
             const { to, from } = beamLine(g, id, sw, a.frame + alpha, arm);
             fx.spawn({ x: to.x, y: to.y + 0.3, z: to.z, life: 0.12, size: 1 + sw.width, grow: 1.3, color: look.core, glow: true, shape: 'wisp', alpha: 0.9 });
             for (let i = 0; i < 3; i++) fx.spawn({ x: to.x, y: to.y + 0.2, z: to.z, vx: rand(-3, 3), vy: rand(1.5, 5), vz: rand(-3, 3), life: rand(0.3, 0.7), size: rand(0.1, 0.2), color: look.core, colorEnd: look.line, glow: true, shape: el.glint ?? 'spark', gravity: 7, spin: 8, hold: 0.3 });
-            if (arm === 0) fx.spawn({ x: from.x, y: from.y, z: from.z, life: 0.1, size: 0.9 + sw.width, grow: 1.2, color: look.core, glow: true, shape: 'wisp', alpha: 0.8 });
+            if (arm === 0 && !landsOf(g, id)) fx.spawn({ x: from.x, y: from.y, z: from.z, life: 0.1, size: 0.9 + sw.width, grow: 1.2, color: look.core, glow: true, shape: 'wisp', alpha: 0.8 }); // (a look has no flare in the middle of its body)
             if ((a.frame - sw.window[0]) % 5 === 0) ground.scar({ x: to.x, y: g.world.ground(to.x, to.z), z: to.z }, 0.9 + sw.width, look.line, whoIs(id), 1.6);
           }
         }

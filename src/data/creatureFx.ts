@@ -76,6 +76,7 @@ export const FAR_READ: Readonly<Record<string, FarRead>> = {
   rat_swarm: { from: 4, to: 12, sheen: 1.15, glow: 0, marks: 0 }, // the grey-tipped backs (2026-12-04: the frames' red eyes are gone, lit of nothing in the tale)
   being_from_beyond: { from: 7, to: 20, sheen: 0.6, glow: 0, marks: 0 }, // its wet skin catching the light (2026-12-04: its lit motes and the drops at its threads' ends are gone: the tale gives it no light)
   high_priest_eldritch: { from: 10, to: 22, sheen: 0, glow: 0, marks: 40, halos: { prefix: 'flame', rgb: [1, 0.62, 0.24], size: 0.16 } }, // the merchant's "small clay lamp", lit in its last phase: the flame's own light about it, and none until it burns (2026-12-22, Phase 16c)
+  great_ones: { from: 10, to: 22, sheen: 0, glow: 0, marks: 40, halos: { prefix: 'glow', rgb: [1, 0.5, 0.22], size: 0.2 } }, // "that face that the sunset lit with fire": its eyes, alight for its glance alone (2026-12-22, Phase 16d)
 };
 
 /**
@@ -108,6 +109,8 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   venusian_man_lizard: 0.08, // frog-green hide and a yellow-green belly: by moon it washed to a grey white (2026-12-22, Phase 18a)
   yekubian: 0.2, // pale grey rings, a purple-rimmed disc and crimson spikes: the share of most pale bodies (three were tried by moon and differed little; 2026-12-22, Phase 18a)
   hypnos: 0.2, // a pale face and paler hands on black: by moon the realm's colour turned them turquoise (2026-12-22, Phase 16c)
+  bokrug: 0.2, // sea-green stone, then a wet green hide: by moon the idol of Ib greyed to a pale lilac (2026-12-22, Phase 16d)
+  great_ones: 0.2, // a warm pale stone skin, an ochre sash, old gold and a dusk-violet hem: each keeps its own colour by moon (2026-12-22, Phase 16d)
   zoog: 0.2, // slick dark brown hide and amber eyes: stays brown by moon rather than sinking to black-violet beside its rust sprite (2026-12-21, Phase 16a)
 };
 

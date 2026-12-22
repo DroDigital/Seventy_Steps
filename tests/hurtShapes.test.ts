@@ -137,7 +137,7 @@ describe('the baked shape is the model, posed', () => {
           });
         }
       }
-      expect(d.tol, id).toBeCloseTo(0.02 * Math.max(1, model.height / 2), 3); // 2 cm for a body up to two metres, in proportion for a taller one
+      expect(Math.abs(d.tol - 0.02 * Math.max(1, model.height / 2)), id).toBeLessThanOrEqual(0.0005 + 1e-9); // (the bake writes it to the millimetre: Bokrug's 49.5 mm stands on the half) 2 cm for a body up to two metres, in proportion for a taller one
       expect(worst, `${id}: ${worst.toFixed(3)} m off its model`).toBeLessThanOrEqual(d.tol * 1.5); // (the bake holds every half frame; between two the bones turn and the stored ends go straight: 3 cm in all for a body up to two metres)
     }
   });
@@ -339,7 +339,7 @@ describe('a blade meets a foe only where its body is', () => {
     }
   });
 
-  it('a body is struck by the cane from where its capsule lets the investigator stand: ahead of it, standing or walking, with a tenth of a metre to spare (2026-12-19: Yig, built 0.55 m behind his capsule\'s middle, could not be)', () => {
+  it('a body is struck by the cane from where its capsule lets the investigator stand: ahead of it, standing or walking, in each phase it has a stance of its own for, with a tenth of a metre to spare (2026-12-19: Yig, built 0.55 m behind his capsule\'s middle, could not be)', () => {
     // (docs/CREATURE_MODELS.md §8: a model or a clip that leaves its body out of the blade's reach is refitted, `SHIFT` in tools/creatures/build.py;
     // a colossus is stood among its legs, stance.ts, and is not judged from its capsule. Its flanks are not judged here: the body push is round)
     const hit = PLAYER_MOVES.light1.hit!;
@@ -348,13 +348,15 @@ describe('a blade meets a foe only where its body is', () => {
       if (hasStance(g, e)) continue;
       const [tr, b] = [g.ecs.c.transform.get(e)!, g.ecs.c.body.get(e)!];
       const [sin, cos, stand] = [Math.sin(tr.yaw), Math.cos(tr.yaw), b.radius + PLAYER.radius];
-      for (const walking of [false, true]) {
+      const later = [1, 2, 3].filter((n) => shapeOf(b)!.clips.has(`idle@${n}`)); // (2026-12-22: Bokrug, who lifts his head away from the front of his ground as he wakes)
+      for (const [stage, walking] of [0, ...later].flatMap((n) => [[n, false], [n, true]] as const)) {
+        if (stage) Object.assign(g.ecs.c.fight.get(e)!, { phase: stage, frames: 5000, phasedAt: 0 });
         tr.prev = walking ? { x: tr.pos.x - sin * 0.02, y: tr.pos.y, z: tr.pos.z - cos * 0.02 } : { ...tr.pos }; // (out of a move its walk's mean pose, hurtParts.ts)
         const me = { x: tr.pos.x + sin * stand, y: tr.pos.y, z: tr.pos.z + cos * stand };
         const root = { x: me.x, y: me.y + hit.height, z: me.z };
         const tip = { x: me.x - sin * hit.reach, y: root.y, z: me.z - cos * hit.reach };
         const gap = partsGap(g, e, aimAt(g, e, me.y, root), aimAt(g, e, me.y, tip))!;
-        expect(gap - hit.radius, `${id} ${walking ? 'walking' : 'standing'}: the cane's light blow falls ${(gap - hit.radius).toFixed(2)} m short`).toBeLessThanOrEqual(-0.1);
+        expect(gap - hit.radius, `${id} ${walking ? 'walking' : 'standing'}${stage ? ` in phase ${stage + 1}` : ''}: the cane's light blow falls ${(gap - hit.radius).toFixed(2)} m short`).toBeLessThanOrEqual(-0.1);
       }
     }
   });

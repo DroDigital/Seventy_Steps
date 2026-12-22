@@ -71,9 +71,11 @@ def _split(P, T, y, corner, ahead):
     return np.array(pts), np.array(tris), sorted(on | set(new.values()))
 
 
-def parted(P, T):
-    """The head's mesh with the lips cut apart along their line and the pocket sewn in behind them."""
-    y, corner = line()
+def parted(P, T, y=None, corner=None, lip=lip, deep=DEEP, half=HALF, apart=APART):
+    """The head's mesh with the lips cut apart along their line and the pocket sewn in behind them: Hypnos's, or another's by the line of
+    its own lips (the Great One's: great_ones_mouth.py)."""
+    if y is None:
+        y, corner = line()
     pts, tris, on = _split(P, T, y, corner, lip(0.0) - 0.05)
     path = np.array(on)[np.argsort(pts[on, 0])]
     keep = [path[0]]
@@ -89,8 +91,8 @@ def parted(P, T):
     low = {}
     for k in mid:  # the lower lip's own copy of each point of the line; the upper keeps the first
         low[k] = len(pts)
-        pts.append(pts[k] - [0.0, APART, 0.0])
-        pts[k] = pts[k] + [0.0, APART, 0.0]
+        pts.append(pts[k] - [0.0, apart, 0.0])
+        pts[k] = pts[k] + [0.0, apart, 0.0]
     pts = np.array(pts)
     centre = pts[tris].mean(1)[:, 1]
     for t in np.nonzero(np.isin(tris, mid).any(1))[0]:
@@ -98,9 +100,9 @@ def parted(P, T):
             tris[t] = [low.get(v, v) for v in tris[t]]
     n = len(path)
     x = pts[path, 0]
-    back = lip(0.0) - DEEP
-    roof = np.stack([x * 0.82, np.full(n, y + HALF), np.minimum(pts[path, 2] - 0.006, back + 0.006 * np.abs(np.linspace(-1, 1, n)))], 1)
-    floor = roof * [1.0, 0.0, 1.0] + [0.0, y - HALF, 0.0]
+    back = lip(0.0) - deep
+    roof = np.stack([x * 0.82, np.full(n, y + half), np.minimum(pts[path, 2] - 0.006, back + 0.006 * np.abs(np.linspace(-1, 1, n)))], 1)
+    floor = roof * [1.0, 0.0, 1.0] + [0.0, y - half, 0.0]
     r0 = len(pts)
     f0 = r0 + n
     pts = np.concatenate([pts, roof, floor])
