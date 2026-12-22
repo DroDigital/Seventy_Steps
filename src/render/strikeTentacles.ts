@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import type { Game } from '../systems/components';
 import { attackLook } from './attackLook';
+import { risesItself } from './models/modelRisen';
 import type { Rgb } from './palette';
 import { createTubeGeometry } from './tentacleMesh';
 import { centreline, radius } from './tentacleShape';
@@ -60,6 +61,7 @@ export function createStrikeTentacles(scene: THREE.Scene, g: Game): StrikeTentac
 
   g.events.on('Erupted', ({ at, radius: r, by, look }) => {
     if (look !== 'tentacle' && look !== 'rift') return;
+    if (look === 'tentacle' && risesItself(g, by)) return; // (a body drawn as its model may send up an arm of its own)
     const mesh = meshFor();
     if (!mesh) return;
     const l = attackLook(g, by);

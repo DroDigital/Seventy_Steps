@@ -1,6 +1,6 @@
 # 66. Star-spawn
 
-[Phase 17 review](../CREATURE_REVIEWS.md#phase-17-decisions) · `star_spawn` · greater · `brute` · design for review
+[Phase 17 review](../CREATURE_REVIEWS.md#phase-17-decisions) · `star_spawn` · greater · `brute` · built (Phase 17a, 2026-12-22)
 
 [At the Mountains of Madness](https://www.hplovecraft.com/writings/texts/fiction/mm.aspx): “Another race—a land race of beings
 shaped like octopi and probably corresponding to the fabulous pre-human spawn of Cthulhu—soon began filtering down from cosmic
@@ -25,13 +25,13 @@ of the city is heard as “a voice that was not a voice; a chaotic sensation whi
 **H / R / aim** 4.180 / 1.144 / 2.508 m. 1,000 HP, 150 poise, damage 40, speed 3 m/s, aura 2.5, sanity damage 8. The two great
 arms plant in turn and haul, and the coil rolls after them: about 3.2 m a stride, 64 frames a cycle at 3 m/s, the planted ends
 still on the stone. At rest the mantle breathes, the siphon opens and shuts, the feelers stir and each eye turns by itself. It
-turns with three plants of the great arms, the coil dragged round after. **It carries itself under 3.3 m at rest and on the
+turns with three plants of the great arms, the coil dragged round after. **It carries itself under 3.4 m at rest and on the
 move**, because the doors of Risen R’lyeh are 3.2 m wide with a lintel at 3.4 m, and rears to its 4.18 m when it sees you and
 in its blows. About 110 bones: ten to a front arm, eight to a side arm, seven to each hind arm, ten feelers of three, the
 mantle, the head, eyes and lids, beak and siphon.
 
-Cap both front arms and one side arm for a killing cut (`gore.ts`: sever, ichor). The cut piece crawls a little way back
-toward the body before it lies still (picture only). On death the pressure goes out of the mantle, the great arms slide apart
+Cap both front arms and one side arm for a killing cut (`gore.ts`: sever, ichor). The cut piece falls limp and crawls back
+to where the body lies before it goes (picture only). On death the pressure goes out of the mantle, the great arms slide apart
 and it settles flat over its own coil. **How it is heard:** no cry. Suckers leaving wet stone, the drag of the coil, the
 breath of the siphon, the slap of the mantle; and for the dream a pulse so low that it is felt before it is heard.
 
@@ -52,7 +52,7 @@ Far bracket 4.4–19.8 m (k 2.2). Total power **4.20**. Every opening wind-up is
 | `spawn_seize` · grab | 38/6/42 | 0.95 | Both front `arms` open wide and close on you, toward the beak. No guard stops it: be gone as they open. |
 | `spawn_coil` · tentacle_burst | 36/10/10 | 0.50 | The side and hind `arms` uncoil one after another round it, from its left to its right… |
 | `spawn_coil_2` · tentacle_burst (link) | 20/12/34 | 0.55 | …and all come back the other way, reaching further. Roll through the first, be outside the second. |
-| `spawn_reach` · tentacle_rise | 46/1/40 | 0.35 | `armL` thins and pours itself down a joint of the stones. One mark (radius 1.63 m) follows your feet at 3.4 m/s, holds for 30 frames, and the arm swells up through it. Walk on, then roll as it holds. |
+| `spawn_reach` · tentacle_rise | 46/1/118 | 0.35 | `armL` thins and pours itself down a joint of the stones. One mark (radius 1.63 m) follows your feet at 3.4 m/s, holds for 30 frames, and the arm swells up through it and closes round the spot. Roll as it holds, then go in and strike: the arm is still under the stones. |
 | `spawn_dream` · roar | 54/24/34 | 0 | It goes still. Dark bands crawl over the mantle, the bars of its eyes widen, and a thought leaves the `brow` (mind 0.45). A wall only dulls it. Get out of its reach, or strike. |
 
 ### First contact targets
@@ -139,7 +139,7 @@ camp’s body wins, in the posture both share (decision 2 puts the choice to the
   (calebcleveland, tohdraws, HrvojeSilic). It makes no cry. All of it keeps moving and changing but the two eyes, which hold
   still on you.
 
-Draft Tripo prompt for the star-spawn (nothing is generated until the author has chosen the body)
+Draft Tripo prompt for the star-spawn (sent as `a1`; what was built came of a second, below)
 
 > One huge octopus-like monster that walks on land, hulking, seen whole from the front. An enormous swollen ridged mantle
 > thrown up and back like a hump behind a broad heavy brow carried low and forward, no neck. Two very large lidded octopus
@@ -151,3 +151,134 @@ Draft Tripo prompt for the star-spawn (nothing is generated until the author has
 >
 > Parts: one long tapering octopus arm with two rows of suckers, straight, laid along each of the four hind arms and the
 > feelers.
+
+## Tripo
+
+Text to model, family `hd`, `v3.5-20261108`, textured, **unrigged**. Two generations of the five allowed for the body, two of
+the three for its one part.
+
+- `s17-star_spawn-a1-20261221` (task `01a29acf-2441-709f-91e1-68f2eac694db`), the draft prompt above word for word: it came on
+  thick clawed feet, with clawed hands. Set aside.
+- `s17-star_spawn-a2-20261221` (task `01a29ad2-b1c1-75e2-911b-155826ccff4f`, model `01a29ad4-83fb-78ed-876d-18f45c2b8883`, GLB
+  export `01a29ad4-a12a-7021-9321-c48472a96aa8`), reworded so that it is an octopus first and nothing else. **Kept.** The
+  prompt, sent exactly:
+
+> A gigantic monstrous octopus standing on dry land, the anatomy of a real octopus and of nothing else, seen whole from the
+> front. An enormous swollen mantle, a great wrinkled sack with long raised ridges, is thrown up and back behind the head like a
+> hump. In front of it and below it a broad heavy octopus head is carried low and forward, with two very large octopus eyes set
+> wide apart at its sides under thick wrinkled lids, each eye amber with a black horizontal bar for a pupil. Smooth boneless
+> tentacles grow from under the head. The two front tentacles are gigantic, as thick as tree trunks where they leave the head,
+> held wide apart, coming straight down to the ground like two pillars and tapering all the way to a thin tip that lies curled
+> flat on the ground in front, with two rows of pale round suckers down the inner side. Two thinner tentacles are held out at the
+> left and right, clear of the body. Two short tentacles trail on the ground behind. A thick curtain of short thin feelers hangs
+> down between the two front tentacles and hides a beak. Wet, sticky, wrinkled grey-green skin, a pale stripe down the middle of
+> the crown, cream undersides and suckers. Symmetrical, front-facing, every tentacle clearly separated from the others with empty
+> space between them. Dark, menacing, realistic.
+
+  Negative prompt: `claws, talons, nails, fingers, toes, hands, feet, paws, hooves, legs, knees, elbows, human, humanoid, torso,
+  chest, shoulders, neck, wings, teeth, fangs, horns, spikes, shell, extra eyes, stone base, pedestal, water, cartoon, cute, toy,
+  chibi`
+
+- **The arm** `p1` (`s17-star_spawn-arm-p1-20261221`, task `01a29ad2-dd29-71ba-b888-8def540e2844`): bent, with a great claw at
+  its end. Set aside.
+- **The arm** `p1r1` (`s17-star_spawn-arm-p1r1-20261221`, task `01a29ad6-51b8-749d-9ecf-9015cf5ba248`, model
+  `01a29ad7-0fe0-7779-a832-260050d259b5`, export `01a29ad8-1a73-710f-9916-993c73c39e2d`). **Kept**; past two thirds of its
+  length it wore a pale plate like a shell, which is not used. The prompt:
+
+> A single long octopus arm laid out straight along its length, thick at the root and tapering steadily to a thin soft tip. Wet,
+> wrinkled grey-green octopus skin with low warts along its upper side; smooth cream flesh along its underside with two even rows
+> of round pale suckers, large near the root and tiny near the tip. Soft boneless muscle. The root end cut off flat. No base, no
+> ground. Lovecraftian horror, realistic, isolated object.
+
+  Negative prompt: `claw, talon, hook, nail, horn, tooth, bone, thorns, spikes, shell, armour plates, head, eyes, mouth, curled,
+  coil, spiral, second tentacle, several tentacles, stone base, pedestal, stand, cartoon, cute, toy`
+
+## Built (Phase 17a, 2026-12-22)
+
+Built and drawn under `?models` and `?spawn=star_spawn`: 6,280 / 2,800 / 1,400 triangles on one 256 px page (the standard floor is
+5,000: eight arms must stay round while they roll up), 28 texels to the metre, 108 bones, 18 clips, nine morphs, 1.08 MB. In the
+game it stands beside its sprite as the tale's octopus beside a man in an octopus' mask, by moon and by lantern
+([star_spawn_turn_moon.png](star_spawn_turn_moon.png)).
+
+**Its body** is Tripo's `a2`: the head and the mantle are its own, its six arms are cut away where they leave it
+(`star_spawn_source.py`), and the one arm made alone is laid eight times along lines of ours and joined to it as one skin with no
+seam (`star_spawn_flesh.py`). The mantle came as a globe: it is drawn out behind, given long uneven ridges and hung, its end sunk,
+heavy below and lolling to one side, so that from behind it is a wet sack and not a ball. The two eyes, which came unequal, are
+evened and enlarged. The eyes, their lids, the beak and the ten feelers are made by hand (`star_spawn_body.py`). Each arm wears
+even rings (`star_spawn_mesh.py`) and is one strip of the page, with its two rows of suckers painted afresh so that they stay
+round (`star_spawn_uv.py`, `star_spawn_paint.py`). The mantle, which came bluer and smoother than the arms, is brought to their
+grey-green, mottled pale and dark, with broken wet lines along its ridges.
+
+**Its skeleton** is its own: the knot of flesh the arms grow from, the head low before it, the mantle in three bones, the siphon's
+two openings, eyes that turn, lids that shut, a beak, ten feelers of three bones, and eight arms: ten bones to each great arm, eight
+to a side arm, seven to each of the four behind. An arm has no joint. It is posed as one curve of its own length that comes out of
+the body, bows, meets the ground and lies along it with its suckers down, its end rolled up (`star_spawn_arms.py`).
+
+**How it goes.** The great arms plant in turn and haul, 2.3 m a cycle at a walk and 3.2 m at a run; the side arms step between them
+and the four behind drag. Its skin stands no higher than 3.33 m at rest or on the move. At
+rest it is never still: the mantle breathes, the siphon opens and shuts, each eye goes its own way, and one after another the ends
+of four arms uncurl along the stones, lift with their suckers to the air, and are laid down again. The first time it makes you out
+it stops, rises to over four metres with both great arms off the stones and both eyes on you, breathes out, and only then comes
+(`sight`, 84 frames; strike it and it stops). It rises once to a hunt: not again when it finds you after losing you.
+
+**Where it is tight, it squeezes** (asked by the author, 2026-12-22: “octopuses can actually squeeze through tight passages
+irl”; so the tale has its god, who “gropingly squeezed Its gelatinous green immensity through the black doorway”). Its body in
+the game stands 4.18 m high and the lintels of Risen R’lyeh are at 3.4 m, so until then it was stopped at its own doorways. It
+now goes wherever a body 1.5 m wide and 2.3 m high would, and is not slowed. It feels the walls about it: the great arms come in
+and go through first, its crown bows, its bag is laid back and pressed, the other arms close behind it like a fan, and on the
+far side each is drawn through to its end before it spreads again. What a blade can strike takes the same room as what is seen.
+An arm it lifts to strike swings free, so it can stand in a doorway and coil out of it at you. From lane to lane of Risen
+R’lyeh, wherever in the doorway it goes and at any step of its walk or its run, no arm passes more than a hand’s breadth into
+the stone (9 cm at the most; [star_spawn_squeeze.png](star_spawn_squeeze.png); `systems/squeeze.ts`,
+`render/models/modelSqueeze.ts`, `tests/squeeze.test.ts`).
+
+**Its blows**, each held in the game’s hit sphere on every open frame (`check.py`): `spawn_lash` from the right arm; `spawn_fall`
+the head and mantle let go from the full height onto the place before it, both great arms slapping down beside; `spawn_seize` both
+great arms opened wide and shut like a pincer on what stands before the bared beak, as the blow lands; `spawn_coil` and
+`spawn_coil_2` every arm thrown out in turn round it and back; `spawn_reach` the left arm laid along the paving, thinned and poured
+down a joint, a swell running down it just before it comes up; `spawn_dream` gone still, four bands of ridges crawling dark over the
+mantle and the head toward the brow. What comes up out of the paving is its own left arm in its own skin, 0.72 of its size: it
+breaks the stones between you and it with the wound, closes round the spot in a coil with its suckers inward, and is gone before the
+arm is drawn out at the body (`render/models/modelRisen.ts`).
+
+**Struck**, the blow runs through it as through a full skin: the head is thrown back almost a metre (as far aside from a flank), the
+bag quakes after it, the lids shut on that side, and the arms on the side it was hit tear loose and are set down again. By its own
+shape every blow the investigator has meets it from all sixteen sides, at rest and through all its blows
+(`tests/starSpawn.test.ts`).
+
+**Its fall.** The siphon blows out, the eyes roll up, the great arms slide apart and it goes down over its own coil while the bag of
+the mantle empties and spreads (the morph `sag`). A killing cut takes either great arm or the left side arm. What is cut does not
+fall stiff as every other creature's limb does: it drops limp, lies along the stones, and when the body is all but gone it draws
+itself back to where that lay, its cut end first, in pulls, winds itself up there and goes, three seconds or so after the cut
+(`CREEPS` in `data/gore.ts`, `render/models/modelLimp.ts`).
+
+**Its colours** are held to the tale’s green by moon (`MODEL_TONE_SHARE`), and its eyes give no light of their own (`MODEL_EYES`).
+**Its sounds:** the arms’ ends coming down wet, the suckers letting go of the stone as an arm is lifted, the siphon’s breath, the
+emptied bag coming down; no cry. **It is struck** by its own shape: 101 capsules in thirteen clips (`data/hurt/shapes/star_spawn.ts`).
+
+`check.py` is clean. It notes one thing in the death alone, which may (advisory): the right hind arm lies up to 4 cm into the right
+side arm as the body comes down on both. Guard break and parried borrow the stagger.
+
+## What I could not judge
+
+Its sounds by ear: they are the library's own, chosen and timed by its frames. Its fight in the hand: I have it from pictures,
+the short videos and the tests, not at sixty frames a second with a controller; the same is true of being hunted by it from room
+to room. Risen R’lyeh is so dark that I lit it for the photographs of the doorway. Where a doorway opens straight on a hall, an
+arm may pass a little further into the jamb than it does from lane to lane: 14 cm, or 22 where it runs through 0.4 m to one side
+of the middle; and in a test gap only 1.7 m wide, 18 cm at a walk and 37 at a run. In a photograph the game holds the picture
+one whole frame ahead of the simulation (for every creature), so in the strike sheet an arm stands one frame past the wires
+drawn over it.
+
+## Proof sheets (in the running game)
+
+- [star_spawn_turn_moon.png](star_spawn_turn_moon.png), [star_spawn_turn_lantern.png](star_spawn_turn_lantern.png): beside its
+  sprite from six sides, by moonlight and by the lantern
+- [star_spawn_motion.png](star_spawn_motion.png): the idle, the sighting (22, 44 and 66 of 84), the walk, the run, the turn, the
+  stagger, the four hurts, the death (16, 34 and 52 of 80, and its last pose)
+- [star_spawn_strike.png](star_spawn_strike.png): each blow at the frame it strikes, with its volumes: green, the shape it is struck
+  by; red, what wounds
+- [star_spawn_blows.png](star_spawn_blows.png): each blow as the investigator sees it, four frames of each
+- [star_spawn_squeeze.png](star_spawn_squeeze.png): above, it comes through a doorway of Risen R’lyeh after the investigator, lit
+  brighter than the game’s; below, through a test wall whose opening is 1.7 by 2.5 m, narrower and lower than itself
+- [star_spawn_cut.png](star_spawn_cut.png): a killing cut takes the left great arm; it falls, lies, comes home and goes (frames from
+  the blow, sixty a second)

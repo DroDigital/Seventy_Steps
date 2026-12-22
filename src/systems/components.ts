@@ -7,7 +7,7 @@ import type { Rng } from '../core/rng';
 import type { HiddenPieceDef, Place } from '../data/arena';
 import type { MoveSet } from '../data/moves';
 import type { BrainDef } from '../data/archetypes';
-import type { AssemblyRecipe, Tier } from '../data/schema';
+import type { AssemblyRecipe, Squeeze, Tier } from '../data/schema';
 import type { DifficultyId, LevelId, UpgradeId } from '../data/tuning';
 import type { WeaponId } from '../data/weapons';
 import type { Collider, CollisionWorld } from '../world/colliders';
@@ -42,6 +42,7 @@ export interface Body {
   assembly?: AssemblyRecipe; // a colossus's shape: its hurt zones follow it (hurt.ts)
   post?: number; // (2026-12-14) the yaw a body held at its post (its model's `posted`) is drawn and struck at, whichever way it faces (creatures.ts)
   hurt?: string; // its model's file: where that model's baked parts are, it is struck (hurtParts.ts), not along its capsule or its zones
+  squeeze?: Squeeze; // a body with no bones in it: what it gives to the walls about it (squeeze.ts)
 }
 
 /** Desired locomotion, written by the player controller or a brain and read by movement. */
@@ -126,6 +127,7 @@ export interface Brain {
   usedAt?: Record<string, number>; // ...the frame each was struck...
   learnt?: Record<string, number>; // ...and how each has fared on the investigator in this fight, -1..1; all three forgotten when its fight resets
   joined?: boolean; // an ally that has fallen in beside the investigator (its notice said once: round 19)
+  rearing?: number; // frames it has left to stand risen at the sight of its quarry (its `rears`: brain.ts)
 }
 
 export interface Drop {

@@ -4272,12 +4272,78 @@ the file, because Phase 16’s next group writes there and whichever comes secon
   is. The thought begins in a low pulse (`rumble`) and lands in a whisper.
 - **What it deals falls.** The powers still sum to 4.20, over seven blows where there were three: none is above 1.25 (they were
   1.2 to 1.6), and every opening blow begins later, 34 to 54 frames in where they had 28 to 30 (`docs/BOSS_WEIGHT.md`). In one
-  minute against one who stands still, met from 8 m (`tests/foeAfar.test.ts`), its blows deal 753 where the old three dealt 1236
-  (−39%), and the mind loses 158 where it lost 170 (−7%).
-- **Cthulhu calls two of them**, so his fight moves with theirs, before he is touched: 109 s and 0.61 lives where it was 96 s and
-  0.57, inside the band [0.4, 1]. `docs/BALANCE.md` is not written again until the programme’s list is done (2026-12-19).
+  minute against one who stands still, met from 8 m (`tests/foeAfar.test.ts`), its blows deal 743 where the old three dealt 1236
+  (−40%), and the mind loses 156 where it lost 170 (−8%).
+- **Cthulhu calls two of them**, so his fight moves with theirs, before he is touched: 103 s and 0.50 lives where it was 96 s and
+  0.57, inside the band [0.4, 1]. His own numbers wait for 17c, which recalibrates him (decision 12). `docs/BALANCE.md` is measured
+  again, as Phase 16b did: only his two rows moved.
 - **Its field note** (decision 10) is the sheet’s, in four languages.
 - The tests that leaned on it as a creature still on the library’s blows now lean on the Yekubian (`tests/foeMovesets.test.ts`).
+
+What the model side decided (2026-12-22), `tools/creatures/creatures/star_spawn*.py`:
+
+- **The prompt was reworded once.** The sheet's own words brought an octopus on clawed feet with clawed hands (`a1`); the second
+  (`a2`) says "the anatomy of a real octopus and of nothing else" and refuses every limb by name. Two generations of five; the arm
+  came right at its first retry.
+- **Its body is Tripo's and its eight arms are one Tripo arm.** An arm made standing cannot be unrolled along the ground, so the
+  body's own six are cut away where they leave it and the one arm made alone is laid eight times along lines of ours, joined to the
+  body as distance fields: one skin, no seam. The mantle came as a globe, "a ball on legs" from behind: it is drawn out, ridged and
+  hung like a sack in code. The two eyes are evened (the download's differ by a seventh) and enlarged, their sockets filled. The
+  feelers, the eyes, the lids and the beak are made by hand.
+- **6,280 triangles where the standard floor is 5,000** (then 2,800 and 1,400): eight arms that must stay round while they roll up,
+  each on even rings, because the usual collapse leaves a straight arm in slivers that fold when it bends. Hence the pipeline's two
+  new hooks, `few` (a creature's own decimation: `build.py`) and the unwrap way `own` (`mesh_alt.py`), used by it alone.
+- **It is painted darker than it looks.** By moon its crown takes the light square, and an underside thrown up does too: at the
+  sheet's cream both burnt to white. The arms' hide is brought down to 0.80 of what it was, the body's to 0.64, and the cream, the
+  ochre, the suckers and the crown's stripe are darkened with them. The mantle, which came bluer and as smooth as paint, is brought
+  to the arms' grey-green and mottled.
+- **It rears once to a hunt** (`params.rears`: 84 frames, `systems/brain.ts`): as it first makes you out it stands and rises to its
+  whole height, its face to you, before it comes (its act `sight`). A blow ends it, and it does not rear again when it finds one it
+  had lost; gone home and roused anew, it does. No other creature has the setting.
+- **`spawn_reach` rests 118 frames, not 40.** At 40 it would walk off while its arm was still under the paving. The longer rest is the
+  opening its tip now teaches: roll as the mark holds, then go in while the arm is away.
+- **What comes up is its own arm** (`render/models/modelRisen.ts`, `RISEN_ARMS` in `data/creatureFx.ts`). The game's marked ground sent
+  up the deep's dark tentacle, 7.4 m of it out of a creature 4.18 m tall. Now the model's own left arm, thinned to 0.72, breaks the
+  stones beside the spot with the wound, closes round whoever stands there and is gone before the arm is drawn out at the body.
+  Picture alone: the hit is the mark's, as before. Drawn as its sprite it still sends up the dark one.
+- **The thought's bands are darkened past one** (`SHADES` 1.9, as Dr Muñoz's stains are at 1.8): at one, on a mottled hide, they read as
+  shadow, and they are the thought's only warning in the body.
+- **Its flinches are large**: a head thrown almost a metre and the arms on that side torn loose. At half that a blow into so much
+  flesh was hardly seen.
+- **What is cut from it falls limp and creeps home** (`CREEPS` in `data/gore.ts`, 1.5 m a second; `render/models/modelLimp.ts`). It was
+  first the stiff piece every creature drops, slid toward the body, and still photographs said it worked. They were wrong: the lab
+  does not draw what it skips, so a piece kept the state of the last picture, while in play it went with its body 80 frames after the
+  cut, before it had crawled anywhere. It is now a cord of its own joints that falls, lies, follows its own cut end home and winds up
+  there, and only then goes; filmed at every fourth frame. The sheet had it lie still a little way back. Picture alone.
+- **Two older faults of severed pieces mended on the way.** A model with a swelling bone keeps sixteen numbers a bone and the pieces
+  were laid out for eight, so what was cut from the flying polyp, the gug, the hybrid mummy, the man of Leng, the Nameless City's
+  reptile, the shoggoth and the wamp came out as a tangle; they now keep their shape (`tests/modelGore.test.ts` fails on the old
+  layout). And the last few texels of a piece hung in the air once its body's death was over; they go with it now.
+- **Its turn is timed for three radians a second**, the brute's own rate: a cycle of 1.35 radians in 96 frames, its ends hardly
+  rolled, since a longer cycle flung a joint 67 degrees between two pictures.
+- **Its sounds are the library's** (`CLIP_SOUNDS.star_spawn`): the suckers letting go of the stone as an arm is lifted, the siphon's
+  breath, the emptied bag coming down. No new recording.
+- **Every blow the investigator has meets it from every side**, by its new shape: 448 blows and sides in each of 22 poses, none passes
+  over the low arms (`tests/starSpawn.test.ts`).
+- **It squeezes** (asked by the author, 2026-12-22: “octopuses can actually squeeze through tight passages irl”; the tale's god
+  “gropingly squeezed Its gelatinous green immensity through the black doorway”). Its body in the game stands 4.18 m high and the
+  lintels of Risen R'lyeh are at 3.4 m, so it was stopped at its own doorways. A lower body would have let it through stiff, its
+  arms five metres wide in an opening of 3.2. Instead a creature's entry may say what it can be pressed to (`squeeze`: for it 1.5 m
+  wide and 2.3 m high), and the walls turn its arms in about their roots and press its bulk, over whatever clip it is in: no clip
+  was made for it and the model was not rebuilt. What is struck and what is drawn follow one rule (`systems/squeezeLimbs.ts`). Of
+  the turns that lay an arm clear it takes the one it can be let out to from straight behind it (or before it) without crossing the
+  stone: so an arm is drawn through a doorway to its end before it spreads. (The least turn that was clear threw it out through the
+  jamb, 30 cm deep.) It is not slowed: a hunter held up at every door is no hunter. An arm lifted in a blow is left to swing,
+  through a wall if one is there, so that its blows are the same in a doorway as in the open. Sent after one who stood beyond, it
+  passes the 30 doorways of Risen R'lyeh that a Deep One passes; the other four, a barred shortcut and the gate of Mu, stop both.
+- **Two others stand taller than their own doorways and are left as they are, for the author:** the gug (5.70 m, posted on the steps
+  of Zin and in its city) and the bhole (`dhole`, 3.94 m, on the second flight in the Rue d'Auseil and in the spheres of the
+  Ultimate Void). Tried in the same way, neither passes any doorway of those rooms, where a ghast and a ghoul pass all but the
+  bosses' gates: each hunts in its own room and stops at the door. They have bones, so this rule is not for them.
+- **The lab's drawn volumes hold 12,288 lines, not 4,096** (`ui/fxVolumes.ts`): the capsules of so many arms used them up before the
+  blow's own sphere was drawn.
+- **Left alone:** `tripo_field.signed` may give a wrong sign where `far` is given and fewer than four neighbours lie within it (its
+  lines 48 and 49 count the first point of the shell in their place). Only Yig's body calls it so, and it was judged as it stands.
 
 ### Phase 16a — the ghast, the zoog, the night-gaunt, the moon-beast, the man of Leng, the cat from Saturn (2026-12-21)
 

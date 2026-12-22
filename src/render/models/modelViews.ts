@@ -17,6 +17,7 @@ import type { EntityDef } from '../../data/schema';
 import { moveDef } from '../../systems/actions';
 import { hoverOf, type Game } from '../../systems/components';
 import { stooped } from '../../systems/hurt';
+import { roomOf } from '../../systems/squeeze';
 import type { Look } from '../creatureLook';
 import { drawnMatter, modelMatter } from '../creatureMatter';
 import { WRONGNESS } from '../eldritch';
@@ -36,6 +37,8 @@ import { MODELS, MODEL_LOD, showsModel } from './modelSwitch';
 import { fillShown, showBody, unseenOf } from './modelShows';
 import { createModelGore } from './modelGore';
 import { createModelRemains, keptParts, splitRemains } from './modelRemains';
+import { createRisenArms } from './modelRisen';
+import { createPress, type Press } from './modelSqueeze';
 import { createModelHusks } from './modelHusk';
 import { hasVeils, isForm } from './formRibbons';
 import { createFormViews } from './formViews';
@@ -51,6 +54,7 @@ const CAPACITY = 24; // creatures of one model and skin drawn at once
 const REACTIONS = new Set(['stagger', 'guardBreak', 'parried']);
 export { MODEL_LOD };
 const GONE_FROM = 0.5; // the share of its death at which a fallen body begins to go, texel by texel
+const SPENT = 0.85; // so far gone, a body no longer drawn is past its death
 
 export interface ModelDraw {
   id: Entity;
@@ -89,7 +93,7 @@ export interface ModelViews {
   readonly stats: { drawn: number; triangles: number; markers: number; playing: Map<Entity, ModelPlayer['state']> };
 }
 
-interface Body { fur?: FurState; player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; shown?: Float32Array; caps?: Float32Array; head?: { x: number; y: number; z: number }; swarm?: SwarmBody }
+interface Body { fur?: FurState; player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; shown?: Float32Array; caps?: Float32Array; head?: { x: number; y: number; z: number }; swarm?: SwarmBody; press?: Press }
 const HEAD = new Float32Array(16); // a row's first four texels, as the body being drawn has them
 
 export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number, reach?: number) => void, blood?: Blood): ModelViews {
@@ -113,6 +117,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
   const gore = createModelGore(g, blood, (id) => bodies.has(id)); // what is struck and cut (docs/CREATURE_MODELS.md §11)
   const remains = createModelRemains(); // what a death leaves behind (`model.keeps`)
   const husks = createModelHusks(); // what a change of phase leaves where the first body sat (`model.husk`)
+  const risen = createRisenArms(g); // an arm of its own come up out of its marked ground (modelRisen.ts)
   const forms = createFormViews(g, halo, blood?.fx); // the bodiless' layers
   const at = { x: 0, y: 0, z: 0 };
   const heard: string[] = []; // the markers the body being drawn has just passed
@@ -250,6 +255,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const rise = (d.look.appear ?? 1) < 1 ? d.look.sink * 0.6 : 0; // a great body of earth or sea comes up out of the ground as it comes into view (render/bossArrival.ts), as far down as its picture began
       const [px, py, pz] = [d.x + (d.look.drift?.x ?? 0) * across, d.y + ((d.look.lift ?? 0) - rise) * model.height * scale, d.z + (d.look.drift?.z ?? 0) * across];
       HEAD[12] = px; HEAD[13] = py; HEAD[14] = pz; HEAD[15] = d.wade; // (the sea it wades in, + 10000: render/bodyGround.ts)
+      risen.own(d.id, d.cid, model, recipe.skin ?? 'base', scale, HEAD);
       let s = scratch.get(model);
       if (!s) scratch.set(model, (s = createScratch(model.bones.length)));
       if (mats.length < model.bones.length * 12) mats = new Float32Array(model.bones.length * 12);
@@ -296,6 +302,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const rows = batch.rows;
       rows.set(HEAD, o);
       const place = { x: px, y: py, z: pz, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, scale };
+      if (d.def.squeeze) pose = (body.press ??= createPress(model, d.def.squeeze)).lay(pose, roomOf(g.ecs.c.body.get(d.id)), kind === 'attack', scale, dt); // a body with no bones gives to the walls about it (modelSqueeze.ts)
       if (MODELS.volumes) body.caps = capsulesNow(model, mats, scale);
       const struck = isForm(model) ? null : gore.body(d.id, model); // (a form is not struck: steel goes through it)
       boneMatrices(model, struck ? gore.flinch(struck, model, pose, place.yaw, dt) : pose, place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)
@@ -332,17 +339,21 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       return true;
     },
     end() {
-      stats.drawn += remains.draw((model, skin, x, y, z) => { // what deaths have left, held once their deaths are over
+      const rowAt = (model: CreatureModel, skin: string, x: number, y: number, z: number): { rows: Float32Array; o: number } | null => {
         const batch = batchOf(model, skin, 'lesser');
         const far = Math.hypot(x - eye.x, y - eye.y, z - eye.z) / Math.max(0.25, MODELS.detail);
         const row = batch.put(far < MODEL_LOD[0] ? 0 : far < MODEL_LOD[1] ? 1 : 2);
         return row < 0 ? null : { rows: batch.rows, o: row * batch.stride };
-      });
+      };
+      stats.drawn += remains.draw(rowAt) + risen.draw(time, rowAt); // what deaths have left, held once their deaths are over; what of a body has come up
       gore.pieces(time, frame, (model, skin) => {
         const batch = batchOf(model, skin, 'lesser');
         const row = batch.put(0);
         return row < 0 ? null : { rows: batch.rows, o: row * batch.stride };
-      }, (owner) => bodies.get(owner));
+      }, (owner) => {
+        const body = bodies.get(owner);
+        return body && body.dissolve > SPENT && body.at < time ? undefined : body; // (its death is over and it is drawn no more: the last of its pieces go with the last of it)
+      });
       for (const b of batches.values()) {
         b.finish();
         stats.triangles += b.triangles;
@@ -353,6 +364,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       gore.forget(live);
       forms.forget(live);
       remains.forget(live);
+      risen.forget(live);
       husks.forget(live);
     },
   };

@@ -21,6 +21,8 @@ import { SIM } from '../data/tuning';
 import { moveDef } from './actions';
 import { hoverOf, type Body, type Game } from './components';
 import { stooped } from './hurt';
+import { roomOf } from './squeeze';
+import { pressCaps } from './squeezeLimbs';
 
 const shapes = new Map<string, HurtShape | null>();
 
@@ -41,6 +43,7 @@ export function shapeOf(body: Body | undefined): HurtShape | null {
 }
 
 const REACTIONS = new Set(['stagger', 'guardBreak', 'parried']);
+const inBlow = (move: string | null | undefined): boolean => !!move && move !== 'death' && move !== 'evade' && !REACTIONS.has(move);
 
 /** Which clip of its shape a body is in now, and at which of the clip's frames. */
 export function hurtPose(g: Game, e: Entity, s: HurtShape): { clip: HurtClip; name: string; frame: number } {
@@ -67,11 +70,10 @@ export function hurtPose(g: Game, e: Entity, s: HurtShape): { clip: HurtClip; na
   const name = find(a.move) ? a.move : s.borrows[a.move] ?? (REACTIONS.has(a.move) ? 'stagger' : '');
   const clip = find(name);
   if (!clip) return standing();
-  const attack = a.move !== 'death' && !REACTIONS.has(a.move);
-  return { clip, name, frame: attack ? hurtFrame(clip, a.frame, def.frames, def.hit?.window) : (a.frame / Math.max(1, def.frames)) * clip.frames };
+  return { clip, name, frame: inBlow(a.move) ? hurtFrame(clip, a.frame, def.frames, def.hit?.window) : (a.frame / Math.max(1, def.frames)) * clip.frames };
 }
 
-interface Posed { caps: Float32Array; n: number; frame: number; clip: HurtClip | null; at: number; x: number; y: number; z: number; yaw: number; scale: number; top: number }
+interface Posed { caps: Float32Array; n: number; frame: number; felt: number; clip: HurtClip | null; at: number; x: number; y: number; z: number; yaw: number; scale: number; top: number }
 const posed = new WeakMap<Body, Posed>();
 
 /**
@@ -87,10 +89,13 @@ export function partsNow(g: Game, e: Entity): Posed | null {
   const scale = body.height / s.height;
   const y0 = tr.pos.y + hoverOf(g.ecs.c.brain.get(e)); // (2026-12-08) a hovering body's parts stand where it is drawn (render/creatureViews.ts), not on the ground under it
   let p = posed.get(body);
-  if (!p || p.n !== s.radius.length) posed.set(body, (p = { caps: new Float32Array(s.radius.length * 7), n: s.radius.length, frame: -1, clip: null, at: -1, x: 0, y: 0, z: 0, yaw: 0, scale: 0, top: 0 }));
+  if (!p || p.n !== s.radius.length) posed.set(body, (p = { caps: new Float32Array(s.radius.length * 7), n: s.radius.length, frame: -1, felt: 0, clip: null, at: -1, x: 0, y: 0, z: 0, yaw: 0, scale: 0, top: 0 }));
   const yaw = body.post ?? tr.yaw; // (2026-12-14) a body held at its post is struck where it is drawn: at its post's yaw (its head's turn to its facing is the picture's alone)
-  if (p.clip === clip && p.at === frame && p.x === tr.pos.x && p.y === y0 && p.z === tr.pos.z && p.yaw === yaw && p.scale === scale) return p;
+  const room = roomOf(body); // (2026-12-22) the walls about a body with no bones in it (squeeze.ts)
+  const felt = room?.felt ?? 0;
+  if (p.clip === clip && p.at === frame && p.felt === felt && p.x === tr.pos.x && p.y === y0 && p.z === tr.pos.z && p.yaw === yaw && p.scale === scale) return p;
   capsulesAt(s, clip, frame, p.caps);
+  if (room) pressCaps(s, body.squeeze!, p.caps, room, inBlow(g.ecs.c.actor.get(e)?.move), scale);
   const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
   let top = -Infinity;
   for (let i = 0; i < p.n; i++) {
@@ -104,7 +109,7 @@ export function partsNow(g: Game, e: Entity): Posed | null {
     p.caps[o + 6] *= scale;
     top = Math.max(top, p.caps[o + 1] + p.caps[o + 6], p.caps[o + 4] + p.caps[o + 6]);
   }
-  Object.assign(p, { clip, at: frame, x: tr.pos.x, y: y0, z: tr.pos.z, yaw, scale, top });
+  Object.assign(p, { clip, at: frame, felt, x: tr.pos.x, y: y0, z: tr.pos.z, yaw, scale, top });
   return p;
 }
 

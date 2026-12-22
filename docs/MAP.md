@@ -455,6 +455,20 @@ New work adds its line here, not to CLAUDE.md.
   cover the standard bodies. `docs/creature_models/{hypnos,high_priest,bokrug,great_ones}.md` cover the horrors.
 - 2026-12-21, Phase 17 on paper, Mu and R’lyeh. [The review](CREATURE_REVIEWS.md#phase-17-decisions) covers §§66–68, the
   star-spawn’s moveset and the two gods’ attack tables. The sheets are `docs/creature_models/{star_spawn,ghatanothoa,cthulhu}.md`.
+- 2026-12-22, the star-spawn (Phase 17a; `docs/creature_models/star_spawn.md`): its own blows `spawn_*` in `data/foeMovesGreater.ts`.
+  Its model: `tools/creatures/creatures/star_spawn*.py` (108 bones: `_source` the Tripo body and where its own arms are cut, `_flesh`
+  the body and one Tripo arm laid eight times as one skin, `_mesh` the arms' even rings (the hook `few` in `build.py`), `_uv` its page
+  (the unwrap way `own` in `mesh_alt.py`), `_body` the trunk, eyes, lids, beak, feelers and weights, `_arms` an arm posed as one curve
+  of its own length and laid on the ground, `_clips` the carried pose and the loops, `_blows` with the rearing `sight`, `_fall`,
+  `_morphs` the thought's bands, the pouring arm and the emptied bag, `_paint`). In the game: `params.rears` (it stands and rises the
+  first time it sees you: `data/schema.ts`, `systems/brain.ts`, `Brain.rearing`); `render/models/modelRisen.ts` and `RISEN_ARMS` in
+  `data/creatureFx.ts` (its own arm come up out of its marked ground, in place of `render/strikeTentacles.ts`); `CREEPS` in
+  `data/gore.ts` and `render/models/modelLimp.ts` (what is cut from it falls limp, a cord of its own joints, and crawls home before it
+  goes; `modelGore.ts` throws and draws it); `CLIP_SOUNDS.star_spawn`. A body with no bones gives to the walls about it: `squeeze` in its
+  entry (`data/schema.ts` `Squeeze`), its numbers in `data/squeezeTuning.ts`, `systems/squeeze.ts` (what stands about it, and how it goes
+  through what is narrower than itself: `movement.ts` calls it), `systems/squeezeLimbs.ts` (how its arms and its bulk lie there:
+  `hurtParts.ts`), `render/models/modelSqueeze.ts` (the same, drawn over any clip). Tests:
+  `tests/{starSpawn,modelRisen,modelLimp,squeeze}.test.ts`.
 - 2026-12-21, the Dreamlands, part 1 (Phase 16a; `docs/creature_models/{ghast,zoog,night_gaunt,moon_beast,man_of_leng,cat_from_saturn}.md`):
   `tools/creatures/region_skin.py` (an unrigged body's weights by regions: each region a mask, its bones and a falloff along their
   segments, shares between neighbours, and the points no region claims given to the nearest bone), `tools/creatures/tripo_shaped.py`

@@ -105,6 +105,23 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   gug: 0.2, // coarse black-brown fur, yellow fangs and pink eyes: stays a dark fur by moon rather than washing violet (2026-12-22, Phase 16b)
   wamp: 0.2, // earth-brown hide and orange-brown webs: stays brown by moon, as the zoog (2026-12-21, Phase 16b)
   zoog: 0.2, // slick dark brown hide and amber eyes: stays brown by moon rather than sinking to black-violet beside its rust sprite (2026-12-21, Phase 16a)
+  star_spawn: 0.24, // grey-green octopus skin, cream undersides: stays a wet green by moon rather than washing blue (2026-12-22, Phase 17a)
+};
+
+/**
+ * By creature drawn as its model: the arm of its own that comes up out of its marked ground (a mark with the look `tentacle`, data/moves.ts:
+ * render/models/modelRisen.ts), in place of the deep's dark tentacle (render/strikeTentacles.ts). The star-spawn (2026-12-22): one arm
+ * thins and pours down between the stones, so what comes up under you is that arm, thinned; it is gone again before the arm is drawn out
+ * of the paving at its body (`spawn_reach`, tools/creatures/creatures/star_spawn_blows.py).
+ */
+export interface RisenArm {
+  part: string; // the model's part that comes up; its tip the anchor `<part>_tip`
+  tall: number; // metres of it above the stones at its height
+  thin: number; // its thickness and its length against its own
+  life: readonly [up: number, held: number, down: number]; // seconds
+}
+export const RISEN_ARMS: Readonly<Record<string, RisenArm>> = __DEMO__ ? {} : {
+  star_spawn: { part: 'armL', tall: 2.4, thin: 0.72, life: [0.09, 0.31, 0.13] },
 };
 
 /**
@@ -130,6 +147,7 @@ export const MODEL_EYES: Readonly<Record<string, readonly [r: number, g: number,
     yithian: null, // "three great dark eyes" — glossy obsidian-black irises without emissive glow ("The Shadow out of Time"; 2026-12-17, Phase 14a)
     flying_polyp: null, // "their senses did not include that of sight" — strictly eyeless half-polypous entity, zero glow (2026-12-17, Phase 14b)
     colossus_pyramids: null, // deep-set archaic subterranean Sphinx eyes with zero glow and zero halo ring ("Under the Pyramids"; 2026-12-17, Phase 14b)
+    star_spawn: null, // octopus eyes, amber with a black bar: the tale gives them no light ("At the Mountains of Madness"; 2026-12-22, Phase 17a)
   }),
 };
 

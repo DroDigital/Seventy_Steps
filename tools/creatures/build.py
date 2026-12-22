@@ -61,6 +61,8 @@ def build_mesh(mod, work, alt=None):
     extra_tris = getattr(mod, 'EXTRA_TRIS', 0)
     if 'mesh' in alt:
         body_p, body_t = mesh_alt.decimate(alt['mesh'], points, quads, mod.TRIS[0] - extra_tris, sk, clay, smooth=2)
+    elif hasattr(mod, 'few'):  # a body whose module lays its triangles itself (hoses that must bend: star_spawn_mesh.py)
+        body_p, body_t = mod.few(mod.TRIS[0] - extra_tris)
     elif hasattr(mod, 'spare'):  # more of the budget where the eye goes (a face, the fingers): the creature names the points (mesh_ops.decimate)
         owner = _weigh(sk, points, clay, quads)[2]
         body_p, body_t = mesh_ops.decimate(points, quads, mod.TRIS[0] - extra_tris, smooth=2, spare=mod.spare(sk, points, owner),

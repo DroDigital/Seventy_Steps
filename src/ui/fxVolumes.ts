@@ -18,7 +18,7 @@ const RING = 16;
 
 export function createFxVolumes(game: Game, scene: THREE.Scene, eye: THREE.Camera, target: () => Entity | undefined, parts: (id: Entity) => Float32Array | undefined): { on: boolean } {
   const state = { on: false };
-  const most = 4096;
+  const most = 12288; // lines: a body of a hundred capsules and as many parts takes seven thousand, and its blow's sphere is drawn after them (2026-12-22)
   const [pos, col] = [new Float32Array(most * 6), new Float32Array(most * 6)];
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));

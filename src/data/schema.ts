@@ -238,6 +238,7 @@ export interface ArchetypeParams {
   turnRate: number; // rad/s
   evade: number; // 0..1: chance it slips a blow winding up close by (bossArena.ts)
   roam: number; // metres: idle in the open world, it ambles about its post this far (round 18: roam.ts; 0 keeps it still)
+  rears: number; // frames it stands and rises to its height as it first makes out its quarry, unless struck (its model's clip `sight`; 2026-12-22, Phase 17a; 0: it comes at once)
 }
 
 export interface Behavior {
@@ -277,6 +278,19 @@ export interface BossScript {
   joins?: { with: string; below: number }; // waits hidden until the boss `with` falls below this share of its health, then joins it (round 17: Brown Jenkin)
 }
 
+/**
+ * A body with no bones in it (2026-12-22, Phase 17a; systems/squeeze.ts): it goes through a gap narrower and lower than itself, as an
+ * octopus does, its arms drawn in clear of the walls and its bag pressed down under what hangs over it. The arms are its model's parts.
+ */
+export interface Squeeze {
+  radius: number; // metres: half the breadth it can be pressed to...
+  height: number; // ...and the height
+  ahead: readonly string[]; // the arms it sends on before it
+  behind: readonly (readonly string[])[]; // and those that trail after it, the outermost first
+  bulk: readonly [trunk: string, head: string, bag: string]; // what of it is pressed
+  crowns: readonly string[]; // the highest of its head and of its bag: its model's anchors
+}
+
 export interface EntityDef {
   id: string;
   name: string;
@@ -288,6 +302,7 @@ export interface EntityDef {
   sprite?: SpriteRecipe;
   assembly?: AssemblyRecipe;
   model?: ModelRecipe;
+  squeeze?: Squeeze;
   behavior: Behavior;
   stats: Stats;
   resist?: readonly DamageType[];

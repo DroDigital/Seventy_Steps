@@ -277,3 +277,8 @@ Universal License"; no credit is required). The author's painted frames (public/
   sheet's prompt (text to model, task 01a29a5e-d33a-7ea1-b801-17eab24120af, gen `a1`, GLB export
   01a29a63-1308-7b1e-87ae-dd45e733b0f6; not rigged by Tripo); its wings grown, its skeleton, weights, clips, blows, paint and hurt
   bake made in this repository (docs/creature_models/shantak.md).
+- `star_spawn.s7m` (Phase 17a, 2026-12-22): the octopus that walks generated with Tripo AI on the author's account from its sheet's
+  prompt (text to model, task 01a29ad2-b1c1-75e2-911b-155826ccff4f, gen `a2`; not rigged by Tripo); its eight arms are one arm
+  generated on its own (task 01a29ad6-51b8-749d-9ecf-9015cf5ba248) and laid eight times. The joining of the two, the eyes, lids, beak
+  and feelers, the skeleton, weights, clips, blows, morphs, paint and hurt bake made in this repository
+  (docs/creature_models/star_spawn.md).

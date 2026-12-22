@@ -78,5 +78,6 @@ export const OWN_STEP: Readonly<Record<string, { set: SampleSetId; gain: number;
     albino_penguin: { set: 'smack', gain: 0.45, pitch: 0.72, feet: { hind: 2, fore: 0, walk: 0.24, run: 0.36, soft: true } }, // broad webbed feet slapping snow and cavern stone ("occasional penguin tracks"; 2026-12-16, Phase 13a)
     nug: { set: 'flesh', gain: 2.2, pitch: 0.5, feet: { hind: 2, fore: 2, walk: 0.31, run: 0.5, soft: true } }, // the pale twin's model goes on its knuckles and folded hind legs, a wet weight of flesh (2026-12-21, Phase 15d; its sprite is a blob, which has none)
     yeb: { set: 'click', gain: 2, pitch: 0.55, feet: { hind: 2, fore: 2, walk: 0.35, run: 0.55 } }, // the black twin's model steps its four thorned supports, talons on stone (2026-12-21, Phase 15d)
+    star_spawn: { set: 'slime', gain: 2.3, pitch: 0.5, feet: { hind: 2, fore: 4, walk: 0.6, run: 0.9, soft: true }, gap: 0.16 }, // the model's great arms, side arms and hind ones laid down and pulled off wet stone in turn (2026-12-22, Phase 17a; its sprite is a cephalopod, which has none)
   }),
 };

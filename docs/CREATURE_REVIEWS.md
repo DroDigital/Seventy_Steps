@@ -4699,6 +4699,9 @@ ten reshapes, no replacements or cuts.** Keep the recorded lines, the deaths, th
 
 - **Decision** (2026-12-21): “Accepted”: all thirteen adopted as written, built in the three groups of decision 13, one a
   message.
+- **17a is built** (2026-12-22): `star_spawn` (Tripo HD `a2`, unrigged, its eight arms one Tripo arm laid eight times, our own
+  108-bone skeleton), with its seven attacks at power 4.20, no cry and its corrected field note (decisions 2, 3 and 10). Its sheet’s
+  “Built” says how; 17b and 17c wait.
 
 ## Phase 17 sources
 

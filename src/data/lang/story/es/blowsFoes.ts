@@ -123,7 +123,7 @@ export const ES_BLOWSFOES: StoryTable = {
     "It rears on its coil to its full height and lets its whole mantle fall on you. Roll aside as it tips.": "Se yergue sobre su ovillo en toda su altura y deja caer sobre vosotros el manto entero. Rodad a un lado cuando se vuelque.",
     "Both great arms open wide to gather you to its beak. No guard holds them; be gone as they open.": "Sus dos grandes brazos se abren de par en par para llevaros a su pico. Ningún bloqueo los detiene; alejaos en cuanto se abran.",
     "Its lesser arms uncoil round it in turn, then all sweep back further out. Roll the first; be clear of the second.": "Sus brazos menores se desenrollan uno tras otro a su alrededor y luego vuelven todos, más lejos. Rodad ante el primero; alejaos del segundo.",
-    "One arm thins and pours down between the stones, to come up under your feet. Walk on, and roll as the mark holds.": "Un brazo se adelgaza y se cuela entre las piedras para salir bajo vuestros pies. Seguid andando, y rodad cuando la marca se detenga.",
+    "One arm thins and pours down between the stones, to come up under your feet. Roll as the mark holds, then go in.": "Un brazo se adelgaza y se cuela entre las piedras para salir bajo vuestros pies. Rodad cuando la marca se detenga, luego acercaos.",
     "It goes still, dark bands crawl over its skin, and a thought strikes your mind. Get out of its reach, or strike it.": "Se queda inmóvil, unas franjas oscuras le recorren la piel y un pensamiento golpea vuestra mente. Salid de su alcance, o golpeadlo.",
   },
   thousand_young: { // (2026-12-08, Phase 11)

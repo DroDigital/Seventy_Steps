@@ -200,11 +200,17 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   order of play (`regions.ts`, the balance ring). Sixteen sheets cover twelve standard enemies and four horrors, the High
   Priest with two bodies. The attack tables (§§62–65) include every link and the summon. Eleven decisions are with the
   author. All sixteen still use their existing sprites and moves.
+- **Phase 17a is built** (2026-12-22): the star-spawn, at the standard budget raised for its eight arms (6,280 / 2,800 / 1,400
+  triangles, 256 px page): `star_spawn` (Tripo HD `a2`, unrigged, and one Tripo arm laid eight times as one skin with it, our own
+  108-bone skeleton whose arms are posed as curves of their own length, 18 clips, nine morphs, `spawn_*`), `check.py` clean, seen by
+  moon and by lantern in the running game. It rises to its whole height once, when it first makes you out; the arm it pours into the
+  paving comes up at your feet in its own skin; what is cut from it falls limp and crawls home; and it squeezes through doorways lower
+  than itself, as an octopus does (docs/DECISIONS.md).
 - **[Phase 17 is on paper](CREATURE_REVIEWS.md#phase-17-decisions)** (2026-12-21). Mu and R’lyeh follow the Dreamlands in the
   order of play, reviewed beside Phase 16 on a branch of their own. Three sheets cover the star-spawn, Ghatanothoa and
   Cthulhu, each read from pictures by thirty artists or more, and Cthulhu’s from Lovecraft’s own two drawings as well. The
   attack tables (§§67–68) include every link. The author has adopted all thirteen decisions as written. It is built in three
-  groups (decision 13): 17a, the star-spawn, is under way; 17b and 17c wait.
+  groups (decision 13): 17a, the star-spawn, is built; 17b, Ghatanothoa, and 17c, Cthulhu, wait for the author’s word.
 - **Phase 15d is built** (2026-12-21): the Black Ziggurat's twins at the horror budget raised for their chains (19,000 / 9,000 / 3,600
   triangles, 1024 px page), redrawn at the author's word from the references they chose (§6): `nug` (Tripo HD `a3`, unrigged, a
   headless pale mass on clawed forelimbs and hooves with a vertical maw, our own 95-bone skeleton, six crown feelers, two eye stalks
@@ -800,6 +806,10 @@ How each plan uses it:
   cannot slide; a strike keys the first bones over the trail.
 - **Soft** (shoggoths, the formless spawn, the Being from Beyond): a few bones for mass and reach, `morphs` for the
   surface's change and the world shader's own displacement (`writhe`, already there) for what never rests.
+- **No bones at all** (the star-spawn, 2026-12-22): its entry's `squeeze` (`data/schema.ts`) says what it can be pressed to, which arms
+  it sends before it and which trail. The walls about it then turn its arms in and press its bulk, over whatever clip it is in, by one
+  rule for what is struck (`systems/squeeze.ts`, `systems/squeezeLimbs.ts`) and what is drawn (`render/models/modelSqueeze.ts`): no clip
+  is made for it.
 - **Swarm** (rats, Yig's snakes): `members`. One draw for all of them; the swarm's capsule is the simulation's, the
   members only fill it.
 - **Colossus** (Dagon, Hydra, Cthulhu): 256 bones (128 until 2026-12-12), two pages, parts whose capsules become the hurt zones (§9), the
@@ -1497,7 +1507,9 @@ events and moves are only read.
   the blood `data/gore.ts` gives it.
 - **A blade's killing cut** takes the part it crossed with all that hangs from it (a heavy blow the limb nearer its root). On the
   body that part is drawn at its joint, a stump of raw meat closing on a pale core; the piece is the model's own mesh once more,
-  everything else drawn at that joint, thrown along the blow, tumbling, bouncing once and lying. Both ends bleed (`blood.ts`), and
+  everything else drawn at that joint, thrown along the blow, tumbling, bouncing once and lying. (Since 2026-12-22 a limb with no
+  bone in it may fall limp instead, and draw itself back to its body before it goes: `CREEPS` in `data/gore.ts`, `modelLimp.ts`;
+  the star-spawn's do.) Both ends bleed (`blood.ts`), and
   the pools are laid as the sprite's were. As render/gore.ts has it, only the investigator's blade parts a body; a companion's
   cuts the flesh.
 - **Budgets**: six pieces at once; a piece goes as its body goes; drops and pools through round 113's own budgets.

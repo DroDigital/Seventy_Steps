@@ -123,7 +123,7 @@ export const DE_BLOWSFOES: StoryTable = {
     "It rears on its coil to its full height and lets its whole mantle fall on you. Roll aside as it tips.": "Sie bäumt sich auf ihrem Knäuel zu voller Höhe auf und lässt den ganzen Mantel auf euch fallen. Rollt zur Seite, sobald sie kippt.",
     "Both great arms open wide to gather you to its beak. No guard holds them; be gone as they open.": "Beide großen Arme öffnen sich weit, um euch an ihren Schnabel zu ziehen. Kein Block hält sie; seid fort, wenn sie sich öffnen.",
     "Its lesser arms uncoil round it in turn, then all sweep back further out. Roll the first; be clear of the second.": "Ihre kleineren Arme entrollen sich nacheinander rings um sie, dann fegen alle weiter außen zurück. Rollt durch den ersten Schlag; seid beim zweiten außer Reichweite.",
-    "One arm thins and pours down between the stones, to come up under your feet. Walk on, and roll as the mark holds.": "Ein Arm wird dünn und rinnt zwischen die Steine hinab, um unter euren Füßen hervorzukommen. Geht weiter, und rollt, wenn das Mal innehält.",
+    "One arm thins and pours down between the stones, to come up under your feet. Roll as the mark holds, then go in.": "Ein Arm wird dünn und rinnt zwischen die Steine hinab, um unter euren Füßen hervorzukommen. Rollt, wenn das Mal innehält, dann geht hin.",
     "It goes still, dark bands crawl over its skin, and a thought strikes your mind. Get out of its reach, or strike it.": "Sie erstarrt, dunkle Bänder kriechen über ihre Haut, und ein Gedanke trifft euren Geist. Verlasst ihre Reichweite, oder schlagt zu.",
   },
   thousand_young: { // (2026-12-08, Phase 11)

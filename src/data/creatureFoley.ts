@@ -116,4 +116,10 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     seep: near('munozSeep'),
     rattle: near('munozRattle'),
   },
+  star_spawn: { // (2026-12-22, Phase 17a, no cry: its suckers letting go of the stone as it lifts its arms, its siphon's breath, soft at rest and loud as it rises or dies, and the emptied bag coming down)
+    peel: near('slime', 0.8),
+    sigh: near('gust', 0.35),
+    breath: near('gust', 0.9),
+    slap: far('splat', 1.3),
+  },
 };
