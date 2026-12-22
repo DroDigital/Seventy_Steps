@@ -86,4 +86,4 @@ it.skipIf(!chrome && !process.env.CI)('faces each relief toward its light, chang
   } finally {
     await browser.close();
   }
-}, 120_000);
+}, 600_000); // (compiled on the CPU, as nearReliefWebGL.test.ts says: 30 to 78 s on CI)
