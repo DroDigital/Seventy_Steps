@@ -101,4 +101,7 @@ it.skipIf(!chrome && !process.env.CI)('notches a wall\'s corner at its joints, o
   } finally {
     await browser.close();
   }
-}, 180_000);
+// Nearly all of its time is the software renderer compiling the world shader on the CPU, once for each of the eight pipelines the fixture draws
+// with (68 s alone, 75 to 111 s among CI's other tests): on a slow runner it passed 180 s and failed by the clock, not the code (2026-12-22). The
+// limit is there to end a hang, not to time the machine.
+}, 600_000);

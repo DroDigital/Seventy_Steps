@@ -1562,3 +1562,10 @@ and WakingA, whose workers were stopped by a usage limit, as they stood, then ag
 - What lay behind another face of its own mesh was not drawn wherever the two were nearer than a joint is deep, though one saw in between them from the side: 332 m² over the 28 dungeons and 3 chunks of each realm, most in the Stairs of Slumber. A line of sight is tried now, sixteen ways and at two heights; 16 m² are left, gaps of a centimetre seen from further than it looks.
 - The simple rule, to hide only what is touched, was not taken: 1,700 m² are closed all round, most of it the masonry of the Stairs, and its stones would have gone shallow in patches.
 - The first build of the line of sight gathered all along a face for each of its patches: a second for one long wall in the Stairs. What is about the patch is enough: 102 to 115 ms for a place there read from nothing, where it was 96 to 124 without it.
+
+## 2026-12-22, CI: the shader tests given room for a slow runner
+
+- *Creature integration checks* #1118 failed by the clock, not the code: `tests/nearReliefWebGL.test.ts` ran past its 180 s. Beside it `ngPlus`, which draws nothing, took 341 s where it takes 116 to 179: the runner was two to three times slower than it is as a rule, and the same tree had passed as #1117 (102 s). Held here to one core shared with another process, it took 198 s and passed.
+- Nearly all of that test's time (57 s of 63 here) is the software renderer compiling the world shader for eight pipelines, 3.5 to 10.5 s each. No two are the same: one-sided, two-sided, tinted and swaying, flat and displaced. To drop one is to stop testing it, so none was dropped.
+- Its limit is 600 s now, `surfaceReliefWebGL`'s too (78 s of its 120 that day), and `fireClear`'s 120 s (26.5 of the default 30). A limit is there to end a hang; how fast the game runs is measured elsewhere (`?bench`).
+- *Release builds* #277 and #278 (1.9.8 for itch.io, the game and the demo) failed on GitHub's side: no macOS machine was free within its 15 minutes, so the mac job never began. Nothing was changed for it: re-run only the failed job, so that the Mac's build is of the same commit as the other two.
