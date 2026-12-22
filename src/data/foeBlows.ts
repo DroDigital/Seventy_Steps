@@ -398,11 +398,11 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
   },
   gnorri: { // (2026-12-21, Phase 16b)
     gnorri_fin: mine('gnorri', 'crescent', 'drag', 'brine'), // the fin's edge, cutting across
-    gnorri_set: mine('gnorri', 'ripple', 'settle', 'dust'), // both fists setting a block
+    gnorri_set: mine('gnorri', 'ripple', 'settle', 'dust'), // both palms setting a block
     gnorri_surge: mine('gnorri', 'dash', 'drag', 'brine'), // the surge, shoulders low
     gnorri_build: mine('gnorri', 'splat', 'snap', 'brine'), // a hand's slap
     gnorri_build_2: mine('gnorri', 'splat', 'drag', 'brine'), // the other hand's
-    gnorri_build_3: mine('gnorri', 'ripple', 'pulse', 'dust'), // both fists driving the stone home
+    gnorri_build_3: mine('gnorri', 'ripple', 'pulse', 'dust'), // both palms driving the stone home
     gnorri_brine: mine('gnorri', 'splat', 'bloom', 'brine', 'ripple'), // the brine: the creature's own line, as it was drawn
     gnorri_stone: mine('gnorri', 'ripple', 'snap', 'dust'), // the stone of its labyrinth striking
   },
@@ -442,7 +442,7 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     shantak_toss_2: mine('shantak', 'crescent', 'snap', 'none'), // and back
     shantak_toss_3: mine('shantak', 'jaws', 'pulse', 'none'), // the late bite
     shantak_scream: mine('shantak', 'swirl', 'bloom', 'none'), // the scream
-    shantak_nitre: mine('shantak', 'glint', 'snap', 'frost'), // rime and nitre
+    shantak_nitre: mine('shantak', 'glint', 'snap', 'none'), // rime and nitre: the three shards are the frost, and shed no more of it
   },
   rat_swarm: { rats_devour: mine('rat_swarm', 'dash', 'flutter', 'down') }, // (2026-12-02, Phase 3) its one blow is its creature's line: nips, fluttering, fur
   moon_bog_wraith: { // (2026-12-02, Phase 3)

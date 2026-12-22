@@ -74,6 +74,7 @@ export const OWN_STEP: Readonly<Record<string, { set: SampleSetId; gain: number;
   black_man: { set: 'click', gain: 1.6, pitch: 0.9 },
   ...(__DEMO__ ? {} : {
     dunwich_horror: { set: 'slime', gain: 2.6, pitch: 0.42, feet: { hind: 4, fore: 0, walk: 0.4, run: 0.8, soft: true }, gap: 0.42 }, // (none in the demo, which has no Horror)
+    wamp: { set: 'smack', gain: 0.3, pitch: 1.05, feet: { hind: 4, fore: 4, walk: 0.11, run: 0.4, soft: true }, gap: 0.12 }, // "web-footed": eight small webs slapping in a quick scuttle, at most eight heard a second (2026-12-21, Phase 16b)
     albino_penguin: { set: 'smack', gain: 0.45, pitch: 0.72, feet: { hind: 2, fore: 0, walk: 0.24, run: 0.36, soft: true } }, // broad webbed feet slapping snow and cavern stone ("occasional penguin tracks"; 2026-12-16, Phase 13a)
     nug: { set: 'flesh', gain: 2.2, pitch: 0.5, feet: { hind: 2, fore: 2, walk: 0.31, run: 0.5, soft: true } }, // the pale twin's model goes on its knuckles and folded hind legs, a wet weight of flesh (2026-12-21, Phase 15d; its sprite is a blob, which has none)
     yeb: { set: 'click', gain: 2, pitch: 0.55, feet: { hind: 2, fore: 2, walk: 0.35, run: 0.55 } }, // the black twin's model steps its four thorned supports, talons on stone (2026-12-21, Phase 15d)

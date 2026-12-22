@@ -76,7 +76,7 @@ export const ichor = (): THREE.BufferGeometry =>
 /** Three bubbles of brine that cling, each with its glint. */
 export const bubbles = (): THREE.BufferGeometry =>
   solid([
-    ball(0.75, PALE, [0, 0, 0], [1, 1, 1], BREATHE),
+    ball(0.75, BODY, [0, 0, 0], [1, 1, 1], BREATHE),
     ball(0.5, BODY, [0.8, 0.45, 0.1], [1, 1, 1], BREATHE),
     ball(0.42, BODY, [-0.6, 0.6, -0.15], [1, 1, 1], BREATHE),
     ball(0.17, HOT, [0.28, 0.42, 0.5]),
@@ -104,11 +104,11 @@ export const eyeglob = (): THREE.BufferGeometry =>
 /** A rope of the bhole's slime (2026-12-21, Phase 16b): "bleached, viscous", one sagging lump drawing the next out after it in threads. */
 export const slime = (): THREE.BufferGeometry =>
   solid([
-    ball(0.62, PALE, [0, 0, 0.55], [1.05, 0.8, 1.1], BREATHE),
-    rod(0.2, 0.32, 0.7, BODY, [0, -0.04, -0.05], [0, 0, 0], SNAKE),
-    ball(0.4, PALE, [0.05, -0.08, -0.5], [0.9, 0.8, 1.25], SNAKE),
-    rod(0.07, 0.2, 0.6, BODY, [0.02, -0.06, -1], [0, 0, 0], SNAKE),
-    ball(0.22, PALE, [0, 0, -1.4], [0.9, 0.9, 1.2], SNAKE),
+    ball(0.62, BODY, [0, 0, 0.55], [1.05, 0.8, 1.1], BREATHE),
+    rod(0.2, 0.32, 0.7, PALE, [0, -0.04, -0.05], [0, 0, 0], SNAKE),
+    ball(0.4, BODY, [0.05, -0.08, -0.5], [0.9, 0.8, 1.25], SNAKE),
+    rod(0.07, 0.2, 0.6, PALE, [0.02, -0.06, -1], [0, 0, 0], SNAKE),
+    ball(0.22, BODY, [0, 0, -1.4], [0.9, 0.9, 1.2], SNAKE),
     ball(0.14, HOT, [-0.25, 0.28, 0.85]),
     ball(0.16, BODY, [0.42, -0.35, 0.3]),
   ]);

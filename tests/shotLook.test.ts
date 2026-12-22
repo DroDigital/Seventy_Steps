@@ -92,7 +92,7 @@ describe('shot bodies', () => {
       expect(seen.get(key), `${form} is another form`).toBeUndefined();
       seen.set(key, form);
       const flight = FLIGHT[form];
-      expect(flight.size).toBeGreaterThan(1);
+      expect((Math.max(size.x, size.y, size.z) * flight.size) / 2, `${form}: drawn at least as long as the sphere it strikes with is wide`).toBeGreaterThan(1);
       expect(flight.rate).toBeGreaterThanOrEqual(0);
     }
   });

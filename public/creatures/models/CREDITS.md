@@ -246,3 +246,34 @@ Universal License"; no credit is required). The author's painted frames (public/
   01a2991e-76c7-7f40-be82-cb1940deb366); its spear and torch are parts generated on their own (tasks
   01a298f2-2053-7ab1-b72e-a4ee39b84c2c, 01a298f2-23d4-7a86-b864-1edb067da061). The jaw, the robe's cloth, the weights' mending,
   clips, blows, paint and hurt bake made in this repository (docs/creature_models/man_of_leng.md).
+- `wamp.s7m` (Phase 16b, 2026-12-21): the web-footed wamp, its trunk and its one webbed leg generated apart with Tripo AI on the
+  author's account from its sheet's prompts (text to model; trunk task 01a29a6d-4db8-7478-b7b5-cd7cdf0101c3, gen `a3`, GLB export
+  01a29a70-a5ce-7c64-a6ce-a8d5ce17f1d5; leg task 01a29a6d-5128-7725-b1ef-55e1f4e75184, part `p2`, GLB export
+  01a29a70-a787-7e4a-9af7-5afa6175422b; neither rigged by Tripo); the leg laid eight times, the skeleton, weights, clips, blows,
+  paint and hurt bake made in this repository (docs/creature_models/wamp.md).
+- `gnorri.s7m` (Phase 16b, 2026-12-21): the bearded, finny gnorri, its body, its beard and the fan of its forearms generated with
+  Tripo AI on the author's account from its sheet's prompts (text to model; body task 01a29a5e-6537-7012-9915-068538c98953, gen
+  `a1`; beard task 01a29a63-51a6-7df3-a2c8-769d39723cdc, part `p1`, GLB export 01a29a6a-c269-7c31-ac5d-1c9b9e4b6d29; fan task
+  01a29a64-9cec-706a-8b84-4c39b7624382, part `p1`, GLB export 01a29a6a-c440-7af3-a6f0-4724134c906c; none rigged by Tripo); its
+  longest spikes pared, its mouth opened, the stone it throws, its skeleton, weights, morphs, clips, blows, paint and hurt bake
+  made in this repository (docs/creature_models/gnorri.md).
+- `being_of_ib.s7m` (Phase 16b, 2026-12-21): the lake-green being of Ib, its body, its ears and its golden platter generated with
+  Tripo AI on the author's account from its sheet's prompts (text to model; body task 01a29a63-0517-7578-89b9-c82a1031da44, gen
+  `a2`, GLB export 01a29a6a-ba35-7aeb-a389-5175d652b248; ears cut from task 01a29a6d-5492-704a-8bf8-fd291e346172, gen `a3`, GLB
+  export 01a29a70-a935-786a-a468-c33a9a6fed49; platter task 01a29a63-4e38-7a6a-9050-ab67d72b6b44, part `p1`, GLB export
+  01a29a6a-c0c1-7834-8dc3-f98cb7d431c0; none rigged by Tripo); the platter's flames, the skeleton, weights, morphs, clips, blows,
+  paint and hurt bake made in this repository (docs/creature_models/being_of_ib.md).
+- `gug.s7m` (Phase 16b, 2026-12-21): the black-furred gug, its body, its head and its clawed forearm generated with Tripo AI on the
+  author's account from its sheet's prompts (text to model; body task 01a29a63-08b2-78f2-bb0b-c0bc8d0eb7dd, gen `a2`, GLB export
+  01a29a6a-bbd9-7582-a8f4-5ec3f52674b2; head task 01a29a75-9f28-792a-8f49-4987453da829, part `p3`, GLB export
+  01a29a7a-fa13-7c1c-94d8-77b954ef2f62; forearm task 01a29a63-4b03-7378-ab65-5939c55da66c, part `p1`, GLB export
+  01a29a6a-bf20-7a06-8095-1dc634f76e96; none rigged by Tripo); the forearm laid four times, the stone it throws, its skeleton,
+  weights, morph, clips, blows, paint and hurt bake made in this repository (docs/creature_models/gug.md).
+- `dhole.s7m` (Phase 16b, 2026-12-21): the bleached bhole generated with Tripo AI on the author's account from its sheet's prompt
+  (text to model, task 01a29a6a-fda5-71d7-b657-e6a3007c9bf4, gen `a3`, GLB export 01a29a6d-c161-7b6b-a026-6a006fe8c97f; not rigged
+  by Tripo); its two shells laid along one line, its skeleton, weights, morphs, clips, blows, paint and hurt bake made in this
+  repository (docs/creature_models/dhole.md).
+- `shantak.s7m` (Phase 16b, 2026-12-21): the horse-headed winged horror generated with Tripo AI on the author's account from its
+  sheet's prompt (text to model, task 01a29a5e-d33a-7ea1-b801-17eab24120af, gen `a1`, GLB export
+  01a29a63-1308-7b1e-87ae-dd45e733b0f6; not rigged by Tripo); its wings grown, its skeleton, weights, clips, blows, paint and hurt
+  bake made in this repository (docs/creature_models/shantak.md).

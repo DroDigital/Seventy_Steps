@@ -283,10 +283,10 @@ export const ES_BLOWSFOES: StoryTable = {
   },
   gnorri: { // (2026-12-21, Phase 16b)
     "The fin of its forearm cuts across from its right. Guard it, or step back a pace.": "La aleta de su antebrazo corta desde su derecha. Bloquéala, o da un paso atrás.",
-    "Both fists lift together, then come down as if setting a block of stone. Roll aside while they rise.": "Ambos puños se alzan a la vez y caen como si asentaran un bloque de piedra. Rueda a un lado mientras suben.",
+    "Both palms lift together, then come down as if setting a block of stone. Roll aside while they rise.": "Ambas palmas se alzan a la vez y caen como si asentaran un bloque de piedra. Rueda a un lado mientras suben.",
     "It leans, then drives at you shoulders low with the weight of a sea. Roll aside on the lean.": "Se inclina y se lanza contra ti, bajos los hombros, con el peso de un mar. Rueda a un lado cuando se incline.",
-    "One hand slaps a stone in place, the other another, then both fists drive it home. Guard twice, roll the last.": "Una mano asienta una piedra, la otra otra, y luego ambos puños la encajan. Bloquea dos veces y rueda ante el último golpe.",
-    "Both fists drive the last stone home, a breath late. Roll them, then strike.": "Ambos puños encajan la última piedra con un instante de retraso. Rueda ante ellos y luego golpea.",
+    "One hand slaps a stone in place, the other another, then both palms drive it home. Guard twice, roll the last.": "Una mano asienta una piedra, la otra otra, y luego ambas palmas la encajan. Bloquea dos veces y rueda ante el último golpe.",
+    "Both palms drive the last stone home, a breath late. Roll them, then strike.": "Ambas palmas encajan la última piedra con un instante de retraso. Rueda ante ellas y luego golpea.",
     "Its head throws back, then it spews brine that lies in a slick. Leave the slick.": "Echa la cabeza atrás y vomita salmuera, que queda en un charco. Sal del charco.",
     "Its arms heave up a stone of its labyrinth and throw it flat. Step aside on the heave.": "Sus brazos levantan una piedra de su laberinto y la lanzan plana. Hazte a un lado cuando la levanten.",
   },

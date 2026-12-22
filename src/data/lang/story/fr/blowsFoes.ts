@@ -283,10 +283,10 @@ export const FR_BLOWSFOES: StoryTable = {
   },
   gnorri: { // (2026-12-21, Phase 16b)
     "The fin of its forearm cuts across from its right. Guard it, or step back a pace.": "L'aileron de son avant-bras tranche depuis sa droite. Parez-le, ou reculez d'un pas.",
-    "Both fists lift together, then come down as if setting a block of stone. Roll aside while they rise.": "Les deux poings se lèvent ensemble, puis retombent comme pour poser un bloc de pierre. Roulez de côté pendant qu'ils montent.",
+    "Both palms lift together, then come down as if setting a block of stone. Roll aside while they rise.": "Les deux paumes se lèvent ensemble, puis retombent comme pour poser un bloc de pierre. Roulez de côté pendant qu'elles montent.",
     "It leans, then drives at you shoulders low with the weight of a sea. Roll aside on the lean.": "Il se penche, puis fonce sur vous, épaules basses, avec le poids d'une mer. Roulez de côté quand il se penche.",
-    "One hand slaps a stone in place, the other another, then both fists drive it home. Guard twice, roll the last.": "Une main pose une pierre, l'autre une autre, puis les deux poings l'enfoncent. Parez deux fois, roulez sous le dernier coup.",
-    "Both fists drive the last stone home, a breath late. Roll them, then strike.": "Les deux poings enfoncent la dernière pierre, un souffle en retard. Roulez dessous, puis frappez.",
+    "One hand slaps a stone in place, the other another, then both palms drive it home. Guard twice, roll the last.": "Une main pose une pierre, l'autre une autre, puis les deux paumes l'enfoncent. Parez deux fois, roulez sous le dernier coup.",
+    "Both palms drive the last stone home, a breath late. Roll them, then strike.": "Les deux paumes enfoncent la dernière pierre, un souffle en retard. Roulez dessous, puis frappez.",
     "Its head throws back, then it spews brine that lies in a slick. Leave the slick.": "Il rejette la tête en arrière, puis vomit une saumure qui reste en flaque. Quittez la flaque.",
     "Its arms heave up a stone of its labyrinth and throw it flat. Step aside on the heave.": "Ses bras soulèvent une pierre de son labyrinthe et la lancent à plat. Écartez-vous quand ils la soulèvent.",
   },

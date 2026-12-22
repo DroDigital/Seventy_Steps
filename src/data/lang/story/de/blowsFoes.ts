@@ -283,10 +283,10 @@ export const DE_BLOWSFOES: StoryTable = {
   },
   gnorri: { // (2026-12-21, Phase 16b)
     "The fin of its forearm cuts across from its right. Guard it, or step back a pace.": "Die Flosse seines Unterarms schneidet von seiner Rechten herüber. Blockt sie, oder tretet einen Schritt zurück.",
-    "Both fists lift together, then come down as if setting a block of stone. Roll aside while they rise.": "Beide Fäuste heben sich zugleich und fallen, als setzten sie einen Steinblock. Rollt beiseite, solange sie steigen.",
+    "Both palms lift together, then come down as if setting a block of stone. Roll aside while they rise.": "Beide Handflächen heben sich zugleich und fallen, als setzten sie einen Steinblock. Rollt beiseite, solange sie steigen.",
     "It leans, then drives at you shoulders low with the weight of a sea. Roll aside on the lean.": "Es lehnt sich vor, dann stürmt es mit tiefen Schultern und der Wucht eines Meeres an. Rollt beiseite, wenn es sich lehnt.",
-    "One hand slaps a stone in place, the other another, then both fists drive it home. Guard twice, roll the last.": "Eine Hand setzt einen Stein, die andere den nächsten, dann rammen ihn beide Fäuste fest. Blockt zweimal, rollt beim letzten.",
-    "Both fists drive the last stone home, a breath late. Roll them, then strike.": "Beide Fäuste rammen den letzten Stein fest, einen Atemzug verspätet. Rollt vor ihnen weg, dann schlagt zu.",
+    "One hand slaps a stone in place, the other another, then both palms drive it home. Guard twice, roll the last.": "Eine Hand setzt einen Stein, die andere den nächsten, dann rammen ihn beide Handflächen fest. Blockt zweimal, rollt beim letzten.",
+    "Both palms drive the last stone home, a breath late. Roll them, then strike.": "Beide Handflächen rammen den letzten Stein fest, einen Atemzug verspätet. Rollt vor ihnen weg, dann schlagt zu.",
     "Its head throws back, then it spews brine that lies in a slick. Leave the slick.": "Es wirft den Kopf zurück, dann speit es Salzlake, die als Lache liegen bleibt. Verlasst die Lache.",
     "Its arms heave up a stone of its labyrinth and throw it flat. Step aside on the heave.": "Seine Arme wuchten einen Stein seines Labyrinths hoch und werfen ihn flach. Tretet beiseite, wenn sie wuchten.",
   },

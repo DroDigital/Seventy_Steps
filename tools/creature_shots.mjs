@@ -7,7 +7,7 @@
  *   node tools/creature_shots.mjs <out dir> <creature> clip <name> [--frames 0,10,20] [--view q34]   a clip's frames
  *   node tools/creature_shots.mjs <out dir> <creature> video <name|move> [--view q34] [--seconds 3]   an .mp4 (needs ffmpeg), the model beside the sprite
  *   --world: the same pictures in the open world (the university's grounds at the game's start: its mist, its moon's and lantern's shadows) instead of the arena
- *   strike <its move> [--frames 22,25,28] [--view q34]   the simulation's move at the frames it strikes on (with --volumes: its hit volume over the model; --marks: the lens on the ground it marked, and frames past the move's end counted from its start)
+ *   strike <its move> [--frames 22,25,28] [--view q34]   the simulation's move at the frames it strikes on (what it throws flies at the investigator, who then stands 9 m before it; with --volumes: its hit volume over the model; --marks: the lens on the ground it marked, and frames past the move's end counted from its start)
  *   cut <the investigator's move> [--kill] [--frames 2,8,18] [--view q34] [--wide]   he strikes it: so many frames after the blow lands
  *   --h, --aim: the lens's height and where it looks (metres): lower for a small body
  *   --gap 14 --dist 30 --dists 20,40,80: a colossus: the two stood further apart, the lens further off (2026-12-07)
@@ -51,8 +51,7 @@ if (dual !== null) await page.evaluate((d) => { window.models.switch.dual = d; }
 if (args.includes('--whole')) await page.evaluate(() => { window.models.switch.whole = true; }); // a body never seen whole (render/models/modelShows.ts), drawn whole: for its sheet's pictures alone
 await page.waitForTimeout(world ? 9000 : 4000);
 if (world) { await page.keyboard.press('Enter'); await page.waitForTimeout(1500); } // the wake is skipped
-await page.keyboard.press('h');
-await page.evaluate(() => document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = 'hidden')));
+await page.evaluate(() => document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = 'hidden'))); // (the debug panel with them, not by its key `h`: a key is a gesture, and a gesture wakes the whole sound engine, gigabytes of it: 2026-12-21)
 
 const stage = await page.evaluate(async ({ creature, variant, scale, bright, world, sanity }) => {
   const { worldUniforms } = await import('/src/render/worldMaterial.ts');
@@ -78,7 +77,11 @@ const stage = await page.evaluate(async ({ creature, variant, scale, bright, wor
   const at = c.transform.get(model).pos;
   const sprite = spawnCreature(g, creature, { x: at.x, y: at.y, z: at.z, yaw: 0 }, variant || undefined);
   window.creatures.models.sprites.add(sprite);
+  const flies = (br) => (br.hover ?? br.def.params.hover) > 0;
+  const minds = new Map([model, sprite].map((id) => [id, c.brain.get(id)]).filter(([, br]) => flies(br))); // their minds are taken, so they stand; a flyer's is still given to who asks for it by name, so that it is drawn at its hover (not a burrower's: it would lie hidden) (2026-12-21)
   for (const id of [model, sprite]) { c.brain.delete(id); c.health.get(id).hp = c.health.get(id).max = 1e9; }
+  const mindOf = c.brain.get.bind(c.brain);
+  c.brain.get = (id) => mindOf(id) ?? minds.get(id);
   for (const [id, m] of c.model) if (id !== model && id !== sprite && id !== g.player.id && m.startsWith('creature:')) c.transform.get(id).pos = { x: 500, y: 0, z: 500 };
   const me = c.transform.get(g.player.id);
   window.__stage = { model, sprite, me: g.player.id, x: me.pos.x, y: me.pos.y, z: me.pos.z };
@@ -228,7 +231,8 @@ if (mode === 'blockout') {
 }
 if (mode === 'strike') { // the simulation's own move, stepped to the frames it strikes on (or --frames): with --volumes, what wounds drawn over what is seen to strike
   const view = flag('--view', 'q34');
-  await place(X, Z, YAW, GAP, light === 'lantern' ? [-0.4, -3.6] : far, VIEWS[view]);
+  const throws = await page.evaluate((what) => !!window.game.ecs.c.actor.get(window.__stage.model).moves[what]?.volley, what);
+  await place(X, Z, YAW, GAP, light === 'lantern' ? [-0.4, -3.6] : throws ? [9, -GAP / 2] : far, VIEWS[view]); // (what is thrown flies at him: he stands before the thrower, or it would leave over its shoulder)
   await settle();
   const frames = await page.evaluate(async ({ what, asked }) => {
     const { startMove } = await import('/src/systems/actions.ts');

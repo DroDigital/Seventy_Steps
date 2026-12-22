@@ -10,9 +10,10 @@ bones are the module's: one at the foot (`snout`) and a fan of seven, one up the
 that lean its way (`feeler_weights`), so the mass trembles in sectors and opens and closes as a fan.
 
 The pole and the javelin are the man of Leng's spear (Tripo AI, the man of Leng's sheet: part `spear`), read here and never changed:
-collapsed to a few dozen triangles, laid along +z and grown to each one's length; the flute is a small pipe made in code (a prop, not
-an organ: docs/CREATURE_MODELS.md §13 asks Tripo for organs). Each rides one bone of its own under a paw (extras: rigid), and each is
-put away into the paw that holds it by a morph while it is not in use (moon_beast.MORPHS, HIDES). Its left is +x, it faces +z; metres.
+closed under one skin, collapsed to a few dozen triangles, laid along +z and grown to each one's length; the flute is a small pipe
+made in code (a prop, not an organ: docs/CREATURE_MODELS.md §13 asks Tripo for organs). Each rides one bone of its own under a paw
+(extras: rigid), and each is put away into the paw that holds it by a morph while it is not in use (moon_beast.MORPHS, HIDES). Its
+left is +x, it faces +z; metres.
 """
 
 from __future__ import annotations
@@ -49,15 +50,19 @@ def source():
     return _FEEL[0]
 
 
-def _collapsed(name, body, target):
-    """A part collapsed to `target` triangles in its own frame (points, tris), cached in the body's folder."""
-    key = hashlib.sha1(f'{name}:{target}:{len(body.P)}:{body.k:.6f}'.encode()).hexdigest()[:10]
+def _collapsed(name, body, target, voxel=None):
+    """A part collapsed to `target` triangles in its own frame (points, tris), cached in the body's folder; one closed skin of `voxel`'s
+    grain laid over it first, if given."""
+    grain = '' if voxel is None else f':{voxel}'
+    key = hashlib.sha1(f'{name}:{target}:{len(body.P)}:{body.k:.6f}{grain}'.encode()).hexdigest()[:10]
     path = os.path.join(WORK, f'{name}_{key}.npz')
     if os.path.exists(path):
         d = np.load(path)
         return d['P'], d['T']
+    import mesh_close
     import mesh_ops
-    P, T = mesh_ops.decimate(body.P, body.T, target)
+    P, T = (body.P, body.T) if voxel is None else mesh_close.largest_closed(body.P, body.T, voxel)
+    P, T = mesh_ops.decimate(P, T, target)
     os.makedirs(WORK, exist_ok=True)
     np.savez(path, P=P, T=T)
     return P, T
@@ -114,6 +119,7 @@ def feeler_weights(names, points):
 
 # The props: the spear's mesh, collapsed and laid along +z, its middle at the origin (length one).
 SPEAR_TRIS = 60
+SPEAR_VOXEL = 0.01  # the skin closed over it first: as generated it is so full of pinholes that sixty triangles were scraps (2026-12-22)
 POLE = {'length': 2.0, 'grip': 0.18}  # the pole: its length, and where the right paw holds it, from the butt (a share of its length)
 JAVELIN = {'length': 1.05, 'grip': 0.4}
 FLUTE = {'length': 0.36, 'r': (0.016, 0.026), 'sides': 6}  # the pipe: its length, its radius at the mouth and at the bell
@@ -123,7 +129,7 @@ def spear():
     """The spear laid along +z, its middle at the origin, one long: (points, tris)."""
     if not _SPEAR:
         body = tripo.Body('man_of_leng_spear', 1.0)
-        P, T = _collapsed('spear', body, SPEAR_TRIS)
+        P, T = _collapsed('spear', body, SPEAR_TRIS, SPEAR_VOXEL)
         c = P.mean(0)
         u, s, vt = np.linalg.svd(P - c, full_matrices=False)
         a = vt[0] / np.linalg.norm(vt[0])

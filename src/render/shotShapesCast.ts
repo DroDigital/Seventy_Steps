@@ -120,12 +120,12 @@ export const fieldstone = (): THREE.BufferGeometry =>
     gem(0.16, HOT, [0.55, -0.1, 0.45], [1, 0.7, 1]),
   ]);
 
-/** A stone of the circles the gugs once reared (2026-12-21, Phase 16b; the throw invented, fitting): tall and rough, lichen on its crown, an old
+/** A stone of the circles the gugs once reared (2026-12-21, Phase 16b; the throw invented, fitting): tall and rough, its crown broken, an old
  * mark cut in its face, the earth it was torn from on its foot. */
 export const menhir = (): THREE.BufferGeometry =>
   solid([
     rock(0.62, BODY, [0, 0, 0], [0.85, 1.75, 0.6], 79, 0.2),
-    rock(0.36, PALE, [0.1, 0.72, 0.1], [0.9, 0.8, 0.7], 83),
+    rock(0.36, BODY, [0.1, 0.72, 0.1], [0.9, 0.8, 0.7], 83),
     slab(0.5, 0.06, 0.06, HOT, [0, 0.15, 0.4], [0, 0, 0.35]),
     rock(0.34, DARK, [0, -1, 0], [1.3, 0.6, 1.1], 89, 0.35),
     ball(0.12, DARK, [0.4, -1.2, 0.2]),

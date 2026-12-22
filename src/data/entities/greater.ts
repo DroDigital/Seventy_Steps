@@ -54,18 +54,20 @@ export const GREATER = tier('greater', [
   {
     id: 'gug', name: 'Gug', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands'], canonLooks: true, voice: 'silent', // ("gugs have no voice, but talk by means of facial expression": 2026-12-21, Phase 16b)
     sprite: { silhouette: 'giant', palette: 'charcoal', scale: 6, eyes: 2, limbs: 4 },
+    model: { asset: 'gug' }, // black-furred, two paws to an arm, the mouth from crown to chin (docs/creature_models/gug.md, 2026-12-21, Phase 16b)
     behavior: { archetype: 'brute', attacks: ['gug_talons', 'gug_fists', 'gug_seize', 'gug_stone', 'gug_grimace'] }, // its own blows (2026-12-21, Phase 16b); round 46: a grab it can be guarded against, and less damage (34, was 44) and health (900, was 1100): it was the strongest brute of its tier
     stats: st(900, 200, 34, 3, 1.5, 5), drops: { echoes: 900 }, insightOnSight: 0,
   },
   {
     id: 'dhole', name: 'Bhole', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'beyond', 'piping_dark', 'spheres'], canonLooks: true,
     sprite: { silhouette: 'serpent', palette: 'pallid', scale: 6, eyes: 0, body: [0.65625, 0.25] }, // 3.9375 m painted idle height, with its established 1.5 m radius
+    model: { asset: 'dhole' }, // one bleached length out of its own coil, swelling and pinching all along (docs/creature_models/dhole.md, 2026-12-21, Phase 16b)
     behavior: { archetype: 'burrower', attacks: ['dhole_maw', 'dhole_length', 'dhole_writhe', 'dhole_slime', 'dhole_tunnel'] }, // its own blows (2026-12-21, Phase 16b)
     stats: st(1200, 220, 46, 3.4, 2, 6), drops: { echoes: 1000 }, insightOnSight: 0,
   },
   {
     id: 'shantak', name: 'Shantak', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'cloud_summit'], canonLooks: true,
-    sprite: { silhouette: 'winged', palette: 'stone', scale: 4.6, eyes: 2, wings: 2 },
+    sprite: { silhouette: 'winged', palette: 'stone', scale: 4.6, eyes: 2, wings: 2 }, model: { asset: 'shantak' }, // horse-headed and scaled, the rime on its wings, hung under a heavy beat (docs/creature_models/shantak.md, 2026-12-21, Phase 16b)
     behavior: { archetype: 'flyer_swoop', attacks: ['shantak_bite', 'shantak_buffet', 'shantak_stoop', 'shantak_skim', 'shantak_toss', 'shantak_scream', 'shantak_nitre'] }, // its own blows (2026-12-21, Phase 16b)
     stats: st(500, 90, 26, 6, 1, 4), weak: ['light'], drops: { echoes: 500 }, insightOnSight: 0,
   },
