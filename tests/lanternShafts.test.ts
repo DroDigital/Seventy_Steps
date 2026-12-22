@@ -58,14 +58,14 @@ describe("the lantern's shafts in the mist (round 116)", () => {
   // declares is counted, whatever define would leave it out, with the three three.js declares for it (viewMatrix, cameraPosition,
   // isOrthographic): an upper bound of what any of its programs holds.
   it('the world shader holds no more uniform vectors and samplers than every WebGL2 device gives a fragment shader (224 and 16)', () => {
-    const slots: Record<string, number> = { float: 1, int: 1, bool: 1, vec2: 1, vec3: 1, vec4: 1, mat2: 2, mat3: 3, mat4: 4, sampler2D: 0, sampler2DShadow: 0, sampler2DArray: 0 };
+    const slots: Record<string, number> = { float: 1, int: 1, uint: 1, bool: 1, vec2: 1, vec3: 1, vec4: 1, mat2: 2, mat3: 3, mat4: 4, sampler2D: 0, sampler2DShadow: 0, sampler2DArray: 0, usampler2D: 0 };
     const seen = new Map<string, [string, number]>();
     for (const m of WORLD_FRAG.matchAll(/uniform\s+(?:(?:lowp|mediump|highp)\s+)?(\w+)\s+(\w+)(?:\[(\d+)\])?\s*;/g)) seen.set(m[2], [m[1], m[3] === undefined ? 1 : Number(m[3])]);
     let [vectors, samplers] = [4 + 1 + 1, 0];
     for (const [name, [type, size]] of seen) {
       expect(slots[type], `${type} ${name}`).toBeDefined();
       vectors += slots[type] * size;
-      if (type.startsWith('sampler')) samplers += size;
+      if (type.includes('sampler')) samplers += size; // (2026-12-22: the near field's three among them, whole numbers: shaders/displace.ts)
     }
     expect(WORLD_FRAG.match(/\buniform\b/g)!.length).toBeGreaterThanOrEqual(seen.size); // (the count found every declaration)
     expect(seen.has('uReliefMaps')).toBe(true);

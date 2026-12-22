@@ -102,13 +102,16 @@ export function renderNear() {
     clock += 5;
     if (near) void field.finish(camera.position, camera, clock); // (no worker: done as it returns)
     else field.clear();
+    return grab();
+  };
+  /** The scene as the game's pipeline draws it: the patches first, then the world, which lights them. */
+  const draw = (): void => {
+    camera.updateMatrixWorld();
+    field.draw(renderer, camera, SIZE, SIZE);
     renderer.render(scene, camera);
-    const data = new Uint8Array(SIZE * SIZE * 4);
-    renderer.readRenderTargetPixels(target, 0, 0, SIZE, SIZE, data);
-    return data;
   };
   const grab = (): Uint8Array => {
-    renderer.render(scene, camera);
+    draw();
     const data = new Uint8Array(SIZE * SIZE * 4);
     renderer.readRenderTargetPixels(target, 0, 0, SIZE, SIZE, data);
     return data;
@@ -212,8 +215,11 @@ export function renderNear() {
     const patches = nearStats.patches;
     look([-1.5, 1.4, 1.2], [-1.2, 1.2, -3]);
     const on = grab();
+    field.draw(renderer, camera, SIZE, SIZE);
     field.group.visible = false;
-    const without = grab();
+    renderer.render(scene, camera);
+    const without = new Uint8Array(SIZE * SIZE * 4);
+    renderer.readRenderTargetPixels(target, 0, 0, SIZE, SIZE, without);
     field.group.visible = true;
     field.clear();
     const off = grab();
@@ -366,6 +372,13 @@ export function renderNear() {
   look([-2.5, 1.5, 0.3], [0, 1.5, 0]);
   const flatHere = frame(false);
   const cutHere = frame(true);
+  // for another eye (the sea's mirror, a hall's: render/pipeline.ts) every face is flat and whole, and the picture after it as before
+  const picture = new Uint8Array(SIZE * SIZE * 4);
+  field.aside(true);
+  renderer.render(scene, camera);
+  renderer.readRenderTargetPixels(target, 0, 0, SIZE, SIZE, picture);
+  field.aside(false);
+  const aside = { vsFlat: differ(picture, flatHere) / 4, after: differ(grab(), cutHere) / 4 };
   wall.position.set(0.3, 0, 0.2);
   wall.updateMatrixWorld();
   field.tick(camera.position, camera, clock + 0.1);
@@ -382,5 +395,17 @@ export function renderNear() {
   const offPlain = grab();
   const moved = { cut: differ(cutHere, flatHere) / 4, movedVsFlat: differ(after, flatMoved) / 4, offVsPlain: differ(offAfter, offPlain) / 4 };
   u.uSnap.value = 0;
-  return { notched, coarse, holes, turned, walked, twoSided, warped, flatWarp, listed, mirrored, behind, blown, moved, radius: SURFACE_RELIEF.displace.radius };
+  // the textures each program reads: a graphics card need give a fragment shader no more than sixteen, and Apple's give no more
+  const gl = renderer.getContext() as WebGL2RenderingContext;
+  const samplers = new Set<number>([gl.SAMPLER_2D, gl.SAMPLER_2D_SHADOW, gl.SAMPLER_2D_ARRAY, gl.UNSIGNED_INT_SAMPLER_2D]);
+  const textures = renderer.info.programs!.map((p) => {
+    const program = (p as unknown as { program: WebGLProgram }).program;
+    let count = 0;
+    for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) {
+      const { type, size } = gl.getActiveUniform(program, i)!;
+      if (samplers.has(type)) count += size;
+    }
+    return { name: p.name, count };
+  });
+  return { aside, textures, notched, coarse, holes, turned, walked, twoSided, warped, flatWarp, listed, mirrored, behind, blown, moved, radius: SURFACE_RELIEF.displace.radius };
 }

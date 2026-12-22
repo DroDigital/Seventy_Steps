@@ -1569,3 +1569,12 @@ and WakingA, whose workers were stopped by a usage limit, as they stood, then ag
 - Nearly all of that test's time (57 s of 63 here) is the software renderer compiling the world shader for eight pipelines, 3.5 to 10.5 s each. No two are the same: one-sided, two-sided, tinted and swaying, flat and displaced. To drop one is to stop testing it, so none was dropped.
 - Its limit is 600 s now, `surfaceReliefWebGL`'s too (78 s of its 120 that day), and `fireClear`'s 120 s (26.5 of the default 30). A limit is there to end a hang; how fast the game runs is measured elsewhere (`?bench`).
 - *Release builds* #277 and #278 (1.9.8 for itch.io, the game and the demo) failed on GitHub's side: no macOS machine was free within its 15 minutes, so the mac job never began. Nothing was changed for it: re-run only the failed job, so that the Mac's build is of the same commit as the other two.
+
+## 2026-12-22, the displaced faces drawn at a third of their cost (docs/SURFACE_MAPS.md, "What a frame of it costs")
+
+- Asked: "The game got from 40-60fps to 20-25fps, please fix the performance without compromising quality." Two causes, both counted: half to two thirds of the near patches were off the screen and ran their vertex stage all the same, and what was seen, in triangles smaller than a pixel's block, was lit three and a half times over by the heaviest shader there is.
+- The patches the camera sees are found each frame (`render/nearSight.ts`) and drawn to targets that say only what each pixel shows; the world shader then lights each pixel once. The displacement, its reach and its grids are the same.
+- A shorter reach or coarser grids would have been the simple way, and would have shown. Neither was touched. A grid no finer than a pixel as seen would save a further 15 to 25 % on faces seen steeply: left, since depth seen from the side is what was asked for.
+- The sea's mirror and a hall's show the flat faces: at half the picture's size and less a joint's depth is under a pixel.
+- A picket too thin to be cut no longer has the PS1 wobble within 10 m, as nothing else there has.
+- The cost was misjudged when the field was built: a software renderer's 20 % was given beside the triangles, and the triangles were what mattered. What a graphics card makes of this has to be read on one.
