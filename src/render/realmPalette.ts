@@ -1,16 +1,17 @@
 /**
- * A realm's grade and its 64-colour palette (playtest round 32; data/looks.ts). The grade is a
+ * A realm's grade and its palette (playtest round 32; data/looks.ts): 64 colours of its own and (2026-12-22) 27 of fire that every realm shares. The grade is a
  * gradient map: the picture's brightness picks a colour along four stops (ink, shade, mid, high), each
  * normalised to its own brightness, so a pixel keeps its light and takes the realm's colour; the post
  * shader mirrors `gradeTint`. The palette the picture is quantised to is built from the same grade,
  * the realm's two accent hues (each as it comes out of the grade), the lantern's warm steps (2026-12-12:
  * three graded as before and five of its own, graded only by the share lamplight no longer keeps,
  * `HDR.keep`), a step of each accent as the lantern lights it, the anomaly colours and four steps of its
- * mist. Pure.
+ * mist; the colours of fire are eight steps of a flame's own ramp and nineteen of what a flame lights. Pure.
  */
 
 import type { Look } from '../data/looks';
 import { HDR } from '../data/fxTuning';
+import { flameColour } from './flameRamp';
 import { ANOMALY, luma, mixRgb, scaleRgb, type Rgb } from './palette';
 
 /** Brightness at which each of the grade's four stops is whole (the post shader's smoothsteps run between them). */
@@ -53,11 +54,46 @@ const EMBER: Rgb = [1, 0.72, 0.44];
 export const ANOMALY_FROM = RAMP_STEPS + 2 * ACCENT_STEPS.length + FAR_STEPS.length + LANTERN_STEPS.length + 2 * LIT_STEPS.length;
 export const ANOMALY_TO = ANOMALY_FROM + 3 * 5;
 
+/** The heats of a flame the picture has a colour for. */
+const FLAME_STEPS = [0.09, 0.19, 0.3, 0.42, 0.53, 0.65, 0.79, 0.95] as const;
+/**
+ * What flames light (2026-12-22): the nineteen colours that bring wood, brick, cloth, gilt, stone, plaster and mud, under a fire, a torch, a lamp and the lantern
+ * at every strength, nearest to what they should be, over all the realms at once (chosen by measure, greedily and then settled, in OKLab, beside what a realm's
+ * own colours already serve). Without them a parquet by a brazier snapped to the one lit accent, scarlet, and its dimmer edge to the cold ramp's mauve, and the
+ * patch jumped about as the flame wavered; a red carpet by a torch snapped, in Arkham, Pnakotus, K'n-yan and the Dreamlands, to Eldritch Magenta itself.
+ */
+const FIRELIT: readonly Rgb[] = [
+  [0.063, 0.039, 0.044], [0.147, 0.1, 0.09], [0.219, 0.102, 0.093], [0.337, 0.118, 0.114], [0.285, 0.164, 0.123], [0.358, 0.199, 0.137], [0.462, 0.136, 0.141], [0.452, 0.243, 0.152], [0.629, 0.159, 0.155],
+  [0.432, 0.338, 0.236], [0.5, 0.41, 0.31], [0.545, 0.28, 0.18], [0.535, 0.355, 0.213], [0.644, 0.319, 0.193], [0.592, 0.419, 0.259], [0.707, 0.403, 0.219], [0.743, 0.521, 0.311], [0.88, 0.49, 0.3], [0.801, 0.625, 0.418],
+];
+/** Where the colours of fire begin in a palette (they run to its end), and how much dearer they are to match than the realm's own (squared, weighted) for a grey pixel, less the warmer it is (`FIRE_EASE` a unit of red over blue): so the moonlit night keeps its realm's colours, and what a flame lit has fire's. */
+export const FIRE_FROM = ANOMALY_TO + MIST_STEPS.length;
+export const FIRE_DEAR = 0.0025;
+export const FIRE_EASE = 3.5;
+/** How much dearer an anomaly's colour is (round 32: a warm pool on cold snow once snapped to green and pink). */
+export const ANOMALY_DEAR = 0.006;
+
+/** The place in `palette` of what the post pass shows `c` as, before its grain (shaders/post.ts `quantize`, whose twin this is). */
+export function matched(palette: readonly Rgb[], c: Rgb): number {
+  let [best, least] = [0, Infinity];
+  const dear = FIRE_DEAR * Math.max(0, 1 - FIRE_EASE * (c[0] - c[2]));
+  const n = c[0] > c[2] ? palette.length : FIRE_FROM; // (every colour of fire is warm: a cold pixel looks no farther than the realm's own)
+  for (let i = 0; i < n; i++) {
+    const q = palette[i];
+    const d = 0.3 * (c[0] - q[0]) ** 2 + 0.5 * (c[1] - q[1]) ** 2 + 0.2 * (c[2] - q[2]) ** 2 + (i >= FIRE_FROM ? dear : i >= ANOMALY_FROM && i < ANOMALY_TO ? ANOMALY_DEAR : 0);
+    if (d < least) [best, least] = [i, d];
+  }
+  return best;
+}
+
+/** The post shader's numbers of the palette. */
+export const PALETTE_DEFINES = { ANOMALY_FROM, ANOMALY_TO, FIRE_FROM, ANOMALY_DEAR: ANOMALY_DEAR.toFixed(5), FIRE_DEAR: FIRE_DEAR.toFixed(5), FIRE_EASE: FIRE_EASE.toFixed(3) } as const;
+
 const clamp = (c: Rgb): Rgb => [Math.min(c[0], 1), Math.min(c[1], 1), Math.min(c[2], 1)];
 const atLuma = (c: Rgb, l: number): Rgb => scaleRgb(c, l / Math.max(luma(c), 0.05));
 
 /**
- * At most 64 colours: the graded ramp, each accent as it comes out of the grade, the lamplight's own colours, the anomalies' ramps, the mist's steps.
+ * The graded ramp, each accent as it comes out of the grade, the lamplight's own colours, the anomalies' ramps, the mist's steps (64 in all), and then fire's.
  * 2026-12-12: a lamp's light keeps its own colour through the grade (shaders/lightKeep.ts), so the picture needs colours for it to land on: the
  * lantern has five steps of its own (warmer at the rim of its pool, its flame's colour at the middle, almost none of the grade in them) and
  * each accent one as lamplight shows it (the realm's brick, ivy or moss under a warm light). Three graded steps of the lantern's hue stay for
@@ -83,5 +119,7 @@ export function buildRealmPalette(look: Look): Rgb[] {
   }
   for (const a of Object.values(ANOMALY)) out.push(scaleRgb(a, 0.5), scaleRgb(a, 0.75), a, mixRgb(a, WHITE, 0.35), mixRgb(a, WHITE, 0.65));
   for (const k of MIST_STEPS) out.push(clamp(scaleRgb(look.mist, k)));
+  for (const heat of FLAME_STEPS) out.push(flameColour('warm', heat));
+  out.push(...FIRELIT);
   return out;
 }

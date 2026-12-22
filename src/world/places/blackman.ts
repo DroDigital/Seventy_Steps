@@ -39,7 +39,7 @@ export const blackman: ExtraFn = (c, h) => {
   c.built('bm_pyre', pyre[0], pyre[1], { face: 'in', s: 1.15 });
   c.built('bm_cauldron', pot[0], pot[1], { face: 'in' });
   // the book on the white stone (the set's, its top at 1.9 m), open toward the middle, a leaf of it lifting
-  c.built('bm_book', -R * 0.58, 0, { face: 'in', y: 1.126 * 1.7 + 0.01, walk: true, s: 1.25 });
+  c.built('bm_book', -R * 0.58, 0, { face: 'in', y: 1.126 * 1.7 - 0.18, walk: true, s: 1.25 }); // (on the altar's bed, a hand's breadth lower than its rim)
 
   // the rows on the island: every stone at its stride along its line, none in the ford's landing, none where two rows cross on a stone already stood
   let n = 0;

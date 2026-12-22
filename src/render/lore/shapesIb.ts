@@ -9,7 +9,6 @@
 import * as THREE from 'three';
 import type { Prop } from '../../world/props';
 import { loft } from '../bodyKit';
-import { fireSpot } from '../fireSpot';
 import { tileUv, tint } from '../meshKit';
 import { moving, type Move } from '../motion';
 import { mixRgb, scaleRgb, type Rgb } from '../palette';
@@ -53,7 +52,7 @@ export function ibBeing(p: Prop): Piece[] {
     { mat: 'metal', geo: moving(fuse(dish).scale(k, k, k), move) },
     { mat: 'glow', geo: moving(fuse(lights).scale(k, k, k), move) },
   ];
-  if (p.set?.lit) out.push({ mat: 'glow', ...fireSpot(p.set.lit, [0, 1.4 * k, 0.9 * k], 0.5) });
+  if (p.set?.lit) out.push({ mat: 'glow', light: p.set.lit, at: [0, 1.5 * k, 0.9 * k], flame: 0 }); // (what glows in it is its own: a torch's flame was drawn inside it)
   return out;
 }
 

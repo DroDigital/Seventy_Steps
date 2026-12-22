@@ -50,7 +50,7 @@ uniform vec2 uChar; // a character (alpha 0.75: render/shaders/world.ts and spri
 uniform float uQuantize;
 uniform float uDither;
 uniform float uGamma; // inverse of the scaled brightness setting: below 1 lifts the dark
-uniform vec3 uPalette[PALETTE_SIZE];
+uniform highp sampler2D tPalette; // the realm's colours in a row (2026-12-22: they were uniforms, and with fire's own there are more of them than a device must hold)
 ${TONE_GLSL}
 ${FOG_GLSL}
 ${LIGHTING_GLSL}
@@ -166,15 +166,19 @@ float bayer4(vec2 p) {
 
 vec3 quantize(vec3 c, vec2 cell) {
   c += bayer4(cell) * uDither;
-  vec3 best = uPalette[0];
+  vec3 best = vec3(0.0);
+  float dear = FIRE_DEAR * max(0.0, 1.0 - FIRE_EASE * (c.r - c.b)); // (its twin in code is matched, in realmPalette.ts)
+  int n = c.r > c.b ? PALETTE_SIZE : FIRE_FROM; // every colour of fire is warm: a cold pixel looks no farther than its realm's own
   float bestD = 1e9;
-  for (int i = 0; i < PALETTE_SIZE; i++) {
-    vec3 d = c - uPalette[i];
+  for (int i = 0; i < n; i++) {
+    vec3 q = texelFetch(tPalette, ivec2(i, 0), 0).rgb;
+    vec3 d = c - q;
     float dist = dot(d * d, vec3(0.3, 0.5, 0.2));
-    if (i >= ANOMALY_FROM && i < ANOMALY_TO) dist += 0.006; // an anomaly's colour is matched only by a pixel nearly its own (a warm pool on cold snow once snapped to green and pink)
+    if (i >= FIRE_FROM) dist += dear; // fire's colours are for what a flame lit, not for the moonlit night
+    else if (i >= ANOMALY_FROM && i < ANOMALY_TO) dist += ANOMALY_DEAR; // an anomaly's colour is matched only by a pixel nearly its own (a warm pool on cold snow once snapped to green and pink)
     if (dist < bestD) {
       bestD = dist;
-      best = uPalette[i];
+      best = q;
     }
   }
   return best;
@@ -265,7 +269,7 @@ void main() {
   vec4 fog = fogAlong(p, uFogAir.w > 0.0 ? fogJitter : jitter);
   vec3 lit = vec3(a.r, b.g, e.b);
   bool wet = !person && centre.a < 0.995 && uWetMirror.x > 0.0;
-  if (depth < 0.99999 && (wet || -p.z < max(uAo.z, uContact.w))) {
+  if (depth < 0.99999 && centre.a < 1.5 && (wet || -p.z < max(uAo.z, uContact.w))) { // (a flame, marked 2, is light and no surface: nothing about it darkens it)
     vec3 n = contactNormal(uv, p);
     vec4 indirect = indirectLight(uv, p, n, jitter, person);
     float crease = indirect.a;

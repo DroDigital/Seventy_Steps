@@ -12,12 +12,15 @@
  */
 
 import * as THREE from 'three';
+import { soft } from '../roomLedger';
 import type { RoomOwnFn, RoomCtx } from '../roomOwn';
 import type { Rgb } from '../palette';
 import { scaleRgb } from '../palette';
 import { cube, frame, limb, rnd, stand, type Frame, type G } from './deepKit';
 import { petrified, tulu } from './deepFigures';
-import { FACE, TOP, beyond, clearOfWays, crown, freeOf, plinth, stump, wallSpots, type Sky } from './deepSkyline';
+import { FACE, beyond, clearOfWays, crown, freeOf, plinth, post, takeSpot, wallSpots, type Sky } from './deepSkyline';
+import { wallFoot } from '../ruinTops';
+import { onTop } from '../ruinWay';
 
 const GREEN: Rgb = [0.4, 0.52, 0.44];
 const SLIME: Rgb = [0.16, 0.26, 0.17];
@@ -33,19 +36,19 @@ function weed(x: RoomCtx, f: Frame, n: number, seed: number): void {
     const fwd = side === 'f' ? -1 : 0;
     const top = 2.7; // (under the lowest a fallen wall stands: it clings to the face wherever the wall is)
     const len = 1 + rnd(k, 3) * 1.5;
-    const [ox, oz] = [u + inward * (FACE + 0.16), v + fwd * (FACE + 0.16)]; // just proud of the wall's inner face
+    const [ox, oz] = [u + inward * (FACE + 0.02), v + fwd * (FACE + 0.02)]; // rooted in the wall's inner face, its foot hanging clear of it
     const m = { pivot: [ox, top, oz] as const, axis: (side === 'f' ? [1, 0, 0] : [0, 0, 1]) as readonly [number, number, number], swing: 0.03, rate: 0.5 + rnd(k, 4) * 0.3, phase: k * 1.3 };
     const strands: G[] = [];
     for (let j = 0; j < 3; j++) {
       const sx = ox + (side === 'f' ? (j - 1) * 0.22 : 0);
       const sz = oz + (side === 'f' ? 0 : (j - 1) * 0.22);
-      strands.push(limb([sx, top + 0.1, sz], [sx + inward * 0.12, top - len * (0.7 + j * 0.15), sz + fwd * 0.12], 0.07, 0.025, j % 2 ? WEED : SLIME, 5));
+      strands.push(limb([sx, top + 0.1, sz], [sx + inward * 0.26, top - len * (0.7 + j * 0.15), sz + fwd * 0.26], 0.07, 0.025, j % 2 ? WEED : SLIME, 5));
     }
-    f.put('cloth', strands, m);
+    f.put('cloth', strands.map(soft), m);
   }
 }
 
-/** A lintel lying crooked from wall to wall across the room at `z`: its ends on stumps of the walls, its line tipped as no plumb allows. */
+/** A lintel lying crooked from wall to wall across the room at `z`: its ends on piers of the walls, its line tipped as no plumb allows. */
 function crooked(x: RoomCtx, f: Frame, z0: number, k: number): void {
   const h = f.half;
   const [y0, y1] = [6.3 + rnd(k, 1) * 0.6, 8.6 + rnd(k, 2) * 2.4];
@@ -55,19 +58,24 @@ function crooked(x: RoomCtx, f: Frame, z0: number, k: number): void {
   const z = [0, 2, -2, 4, -4, 6, -6].map((d) => z0 + d).find((t) => Math.abs(t) < h - 2 && Math.abs(t + skew) < h - 2
     && clearOfWays(x, -h * sx, t) && clearOfWays(x, h * sx, t + skew));
   if (z === undefined) return;
-  f.put('wall', [...stump(x, -h * sx, z, GREEN), ...stump(x, h * sx, z + skew, GREEN)]);
   const len = Math.hypot(2 * h, y1 - y0, skew);
-  const block = cube(len + 1.2, 1.3, 1.5, 0, 0, 0, scaleRgb(GREEN, 0.9));
-  block.rotateZ(Math.atan2(y1 - y0, 2 * h) * sx).rotateY(-Math.atan2(skew, 2 * h) * sx).rotateX((rnd(k, 5) - 0.5) * 0.4).translate(0, (y0 + y1) / 2 + 0.3, z + skew / 2);
-  f.put('wall', block);
-  f.put('trim', cube(0.9, 1.6, 0.08, sx * (rnd(k, 6) - 0.5) * h, (y0 + y1) / 2 - 0.6, z + skew / 2 - 0.79, SLIME)); // the ooze hung from its underside
+  for (const [e, y] of [[-1, y0], [1, y1]] as const) { // a broken pier under each end, from the wall as it stands (2026-12-22: it lay across the air over the walls)
+    const [u, v] = [e * h * sx, e < 0 ? z : z + skew];
+    const foot = wallFoot(x, u, v, 0.45) - 0.16;
+    takeSpot(x, u, v);
+    f.put('wall', onTop(post(0.86, foot, y + 0.05, u, v, scaleRgb(GREEN, 0.82))));
+  }
+  const place = (g: G): G => g.rotateZ(Math.atan2(y1 - y0, 2 * h) * sx).rotateY(-Math.atan2(skew, 2 * h) * sx).rotateX((rnd(k, 5) - 0.5) * 0.4).translate(0, (y0 + y1) / 2 + 0.3, z + skew / 2);
+  f.put('wall', place(cube(len + 1.2, 1.3, 1.5, 0, 0, 0, scaleRgb(GREEN, 0.9))));
+  f.put('trim', place(cube(0.9, 1.6, 0.08, sx * (rnd(k, 6) - 0.5) * h, -0.9, -0.77, SLIME))); // the ooze hung from its underside, tipped as it is
 }
 
 /** The squid-dragon in low relief on the far wall, below where a ruin's wall may have fallen: about `s` of its idol's height. */
-function relief(f: Frame, u: number, s: number): void {
+function relief(x: RoomCtx, f: Frame, u: number, s: number): void {
+  if (!u && !clearOfWays(x, 0, f.half)) { relief(x, f, -4.4, s * 0.94); relief(x, f, 4.4, s * 0.94); return; } // (2026-12-22: carved across a doorway, and lost to it all but its wings)
   const fig = tulu(scaleRgb(GREEN, 0.82), PALE, 7);
   const sz = 0.05;
-  const z = f.half - FACE + 0.04 - 2.6 * sz * s; // its back in the wall, its front proud of it
+  const z = f.half - FACE + 0.01 - 2.6 * sz * s; // its back in the wall, its front proud of it (its wings too, thin as they are)
   const at = (g: G): G => g.scale(s, s, s * sz).rotateY(Math.PI).translate(u, 0.25, z);
   f.put('trim', fig.stone.map(at));
   f.put('glow', fig.glow.map(at));
@@ -141,11 +149,13 @@ function mu(x: RoomCtx): void {
   }
   // the fortress of the old masonry either side of the pit: stepped blocks, windowless
   for (const s of [-1, 1]) for (let t = 0; t < 4; t++) f.put('wall', cube(9 - t * 1.6, 5 + (t === 3 ? 3 : 0), 9 - t * 1.6, s * 16, 6.6 + t * 5 + (t === 3 ? 1.5 : 0) + 2.5 - 0.3, h + 9 + t * 0.4, scaleRgb(GREEN, 0.62 + t * 0.06)));
-  // the petrified, along both side walls and either side of the way in, each on a stump of the wall, flinching from the door
+  // the petrified, along both side walls and either side of the way in, each on the wall as it stands, flinching from the door
   for (const { u, v, side, k } of wallSpots(x, f, 'lrn', 4.2, 17)) {
     const yaw = side === 'n' ? 0 : Math.atan2(-u, h - v); // facing the door: they look toward it and turn from it
     const man = petrified([0.5, 0.48, 0.44], rnd(k, 9));
-    f.put('wall', [...stump(x, u, v, GREEN), cube(1.0, 0.3, 1.0, u, TOP + 0.15, v, scaleRgb(GREEN, 0.7)), ...man.map((g) => stand(g, u, TOP + 0.3, v, yaw + Math.PI, 1.05))]);
+    const y = wallFoot(x, u, v, 0.5);
+    takeSpot(x, u, v);
+    f.put('wall', [post(0.86, y, y + 0.3, u, v, scaleRgb(GREEN, 0.7)), ...man.map((g) => stand(g, u, y + 0.3, v, yaw + Math.PI, 1.05))].map(onTop));
   }
   crown(x, f, { ...STONE, tall: [6, 14], walls: 'f', every: 7 }, 21);
   beyond(x, f, { ...FAR, walls: 'lr' }, 6, 4, 18, 23);
@@ -157,19 +167,20 @@ export const RLYEH_ROOMS: Readonly<Record<string, RoomOwnFn>> = {
   'risen_rlyeh/shore': ruin({ tall: [1.5, 6] }, 4, shore),
   'risen_rlyeh/tide_pools': ruin({ tall: [1.5, 5] }, 3, shore),
   'risen_rlyeh/drowned_stair': ruin({ tall: [2, 6] }, 2, shore),
-  'risen_rlyeh/sunken_court': ruin({ tall: [3, 9] }, 4, (x, f) => { weed(x, f, 10, 5); relief(f, 0, 0.26); }),
+  'risen_rlyeh/sunken_court': ruin({ tall: [3, 9] }, 4, (x, f) => { weed(x, f, 10, 5); relief(x, f, 0, 0.26); }),
   'risen_rlyeh/angles': ruin({ tall: [3, 9] }, 3, (x, f) => { crooked(x, f, -3, 1); crooked(x, f, 4, 2); }),
-  'risen_rlyeh/crypts': ruin({ tall: [2, 6] }, 2, (_x, f) => relief(f, 0, 0.27)),
-  'risen_rlyeh/star_tomb': ruin({ tall: [2, 7] }, 2, (_x, f) => { relief(f, -3.5, 0.24); relief(f, 3.5, 0.24); }),
+  'risen_rlyeh/crypts': ruin({ tall: [2, 6] }, 2, (x, f) => relief(x, f, 0, 0.27)),
+  'risen_rlyeh/star_tomb': ruin({ tall: [2, 7] }, 2, (x, f) => { relief(x, f, -3.5, 0.24); relief(x, f, 3.5, 0.24); }),
   'risen_rlyeh/monolith': ruin({ tall: [3, 8] }, 2, (x, f) => {
       if (!freeOf(x, 0, f.half + 14, 8)) return;
       plinth(f, 16, 12, scaleRgb(GREEN, 0.75));
-      const m = cube(7, 34, 4.5, 0, 0, 0, scaleRgb(GREEN, 0.9)).rotateZ(0.09).rotateX(-0.07).translate(1.2, 6.2 + 16.6, f.half + 7);
+      const lean = (g: G): G => g.rotateZ(0.09).rotateX(-0.07).translate(1.2, 6.2 + 16.6, f.half + 7);
+      const m = lean(cube(7, 34, 4.5, 0, 0, 0, scaleRgb(GREEN, 0.9)));
       f.put('wall', [m, cube(5.2, 7, 3.6, 0, 0, 0, scaleRgb(GREEN, 0.8)).rotateZ(-0.2).rotateY(0.4).translate(-1.4, 6.6 + 34 + 2.2, f.half + 8.4)]); // the monolith, a lesser block askew on its crown
-      for (let i = 0; i < 5; i++) f.put('trim', cube(0.6 + rnd(i, 7), 9 + rnd(i, 8) * 12, 0.1, 0, 0, 0, SLIME).rotateZ(0.09).rotateX(-0.07).translate(-1.6 + i * 1.3, 6.6 + 9 + rnd(i, 9) * 9, f.half + 4.7 - i * 0.003));
+      for (let i = 0; i < 5; i++) f.put('trim', lean(cube(0.6 + rnd(i, 7), 9 + rnd(i, 8) * 12, 0.1, -2.6 + i * 1.3, -7 + rnd(i, 9) * 9, -2.28 - i * 0.003, SLIME))); // the slime down its face, leaning as it leans
     }),
   'risen_rlyeh/wrong': ruin({ tall: [4, 12], wide: 1.4 }, 6, (x, f) => crooked(x, f, 0, 9)),
-  'risen_rlyeh/reliquary': ruin({ tall: [2, 7] }, 2, (_x, f) => relief(f, 0, 0.25)),
+  'risen_rlyeh/reliquary': ruin({ tall: [2, 7] }, 2, (x, f) => relief(x, f, 0, 0.25)),
   'risen_rlyeh/climb': ruin({ tall: [2, 6] }, 2),
   'risen_rlyeh/vestibule': ruin({ tall: [3, 10], every: 4.5 }, 2, (x, f) => crooked(x, f, 1, 4)),
   'risen_rlyeh/angled_gallery': ruin({ tall: [2, 7] }, 2, (x, f) => crooked(x, f, 0, 5)),

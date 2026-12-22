@@ -37,6 +37,8 @@ export interface Prop {
   civic?: Civic; // a town's named building (2026-11-28, world/civics.ts): what a house carries besides, or how a steeple stands
   form?: string; // flora: a specific form of the library (render/floraKit.ts), instead of the realm's weighted draw
   tint?: readonly [number, number, number]; // flora: optional bark/foliage colour lean (burned, blasted, wet)
+  built?: boolean; // it stands on a floor that was built (a dungeon's): drawn where it is planned, not a hand's breadth in the ground (2026-12-22, world/propDrop.ts)
+  laid?: boolean; // it is paving, its face a hand's breadth proud of what it is laid on (world/walkOver.ts): drawn where it is planned too, and over the ground however far off (render/propMeshes.ts)
   ground?: number; // metres off the final terrain surface under it: arenaPlace snaps y to the levelled/sloped ground after pads are laid
   set?: SetLook; // a piece of an arena's set: which, and how it is dressed (round 61)
 }
@@ -218,7 +220,7 @@ export function colliderReach(p: Prop): number {
 // The foot of a built wall can be wider than its shaft. The longitudinal
 // overlap at each join is already in p.w and must not extend into a gate.
 const WALL_FOOT: Readonly<Record<string, number>> = {
-  house_ashlar: 1.1, house_dam: 1.3, house_spill: 1.3, house_cliff: 1.2,
+  house_ashlar: 1.1, house_dam: 1.3, house_spill: 1.36, house_cliff: 1.2,
   house_hedge: 1.1, house_slabs: 1.02, house_kerb: 1.22, work_wall: 1.12,
 };
 

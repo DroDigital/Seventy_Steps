@@ -38,7 +38,7 @@ function pendant(r: RoomLayout, kit: DungeonKit, v: number, size: number): Dress
   return [
     { kind: 'cloth', kit, geo: mergeGeometries(metal) },
     { kind: 'glow', kit, geo: glass },
-    { kind: 'glow', kit, light: { x, y: y - 0.21, z, kind: 'fire', flame: 0.21, halo: 0.87, haloGain: 0.29, mendsSanity: false } },
+    { kind: 'glow', kit, light: { x, y: y - 0.21, z, kind: 'fire', flame: 0, halo: 0.87, haloGain: 0.29, mendsSanity: false } }, // (its glass is what shines: a camp fire's flames were drawn inside it, 2026-12-22)
   ];
 }
 

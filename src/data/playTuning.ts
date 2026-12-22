@@ -250,10 +250,10 @@ export const LIGHTS = {
   paneHalo: 1.05, // metres: a lit window's glow, on its glass and the wall about it (2026-12-12: it was 0.55, the glass alone: a lit room warms its own wall now) (round 13; the window kind's halo was a ball before the wall)
   flameReach: 70, // metres: the farthest a flame's pixels are drawn (round 79: render/flames.ts; beyond it the halo is all that is seen of a fire)
   flames: {
-    torch: { height: 0.5, base: -0.2, count: 1, spread: 0 }, // a flame: its height, how far under the light it stands, how many of them make the fire and how far about it
-    lamp: { height: 0.22, base: -0.1, count: 1, spread: 0 },
-    fire: { height: 1.05, base: -0.45, count: 4, spread: 0.28 },
-  } as Partial<Record<LightKind, { height: number; base: number; count: number; spread: number }>>,
+    torch: { height: 0.5, base: -0.2, count: 1, spread: 0, bed: 0.062, heap: 0.7 }, // a flame: its height, how far under the light it stands, how many of them make the fire and how far about it; and (2026-12-22, render/emberBed.ts) how far its coals reach and how high they are heaped, a share of that
+    lamp: { height: 0.22, base: -0.1, count: 1, spread: 0, bed: 0, heap: 0 },
+    fire: { height: 1.05, base: -0.45, count: 4, spread: 0.21, bed: 0.36, heap: 0.2 },
+  } as Record<'torch' | 'lamp' | 'fire', { height: number; base: number; count: number; spread: number; bed: number; heap: number }> & Partial<Record<LightKind, { height: number; base: number; count: number; spread: number; bed: number; heap: number }>>,
   sight: { perFrame: 10, pull: 0.1, lift: 0.4, rise: 12, fall: 16, forget: 1 }, // what the eye sees of them (render/lightSight.ts, round 37): lights looked at a frame, the metres before a light and above it that the ray is sent to, the share's ease in and out (a second), and the seconds out of reach before one starts afresh
   lantern: { color: [1, 0.82, 0.58] as Vec3, halo: 0.34, haloGain: 0.6 }, // the investigator's own, which lights by its own rules (lantern.ts)
   kinds: {

@@ -42,12 +42,14 @@ export const IMPACT = {
   finisher: 3, // frames more hitstop for a blow that kills or lands as a riposte
 };
 
-/** Flasks of lamp oil (round 29): the glass in flight, its trail, the burst where it lands and the fire it leaves. Render only. */
+/** Flasks of lamp oil (round 29; 2026-12-22: their fire is the book's, render/fireBook.ts): the glass in flight, its trail, the burst where it lands and the fire it leaves. Render only. */
 export const FLASK = {
-  trail: { embers: 34, smoke: 16 }, // particles a second behind a flask in flight
-  burst: { fire: 40, ring: 24, shards: 16, smoke: 9, flash: 0.35 }, // particles at a landing; seconds of its flash
-  fire: { tongues: 10, embers: 1.6, smoke: 0.5, glow: 2.2, fade: 0.25 }, // a burning pool: tongues, embers and smoke a second per m²; its halo (× its radius); the last share of its life it dies down in
-  colour: { flame: [1, 0.55, 0.16], core: [1, 0.86, 0.45], glass: [0.5, 0.62, 0.5], smoke: [0.26, 0.24, 0.22] } as const,
+  trail: { embers: 30, smoke: 7, rag: 0.5 }, // particles a second behind a flask in flight; metres of the flame at its neck
+  burst: { tall: 1.7, skirts: 8, drops: 30, shards: 16, smoke: 7, flash: 0.3 }, // at a landing: the body of fire thrown up (× the pool's radius) and how many smaller ones are flung out about it; burning drops, glass, smoke; seconds of its flash
+  pool: { perM2: 2.6, tall: [0.55, 1.3], runs: 0.3, grows: 0.18, dies: 1.3, embers: 0.9, smoke: 0.32 }, // the oil burning: flames a m²; metres tall at the rim and in the middle; seconds it takes to run out, a flame to stand up, the rim to go out before its end; embers and smoke a second a m²
+  light: { height: 0.9, burst: 1.5, power: 0.85 }, // its light: metres over the ground, and how much of a camp fire's it gives as it goes up and as it burns
+  burnt: { reach: 1.12, seconds: 14, cools: 5 }, // the ground it leaves: × its radius; seconds until the mark has gone, and until its last ember has
+  colour: { flame: [1, 0.55, 0.16], core: [1, 0.86, 0.45], glass: [0.5, 0.62, 0.5] } as const,
   capacity: 8, // flasks drawn at once
 };
 

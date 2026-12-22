@@ -10,9 +10,11 @@
 
 import type { RoomOwnFn } from '../roomOwn';
 import type { Rgb } from '../palette';
-import { ball, cube, cyl, frame, hoop, limb, rnd, stand, type Frame } from './deepKit';
+import { ball, cube, cyl, frame, hoop, lathe, limb, rnd, stand, type Frame } from './deepKit';
 import { serpent, toad, tulu } from './deepFigures';
-import { FACE, TOP, beyond, crown, plinth, stump, type Sky } from './deepSkyline';
+import { ASKEW, FACE, beyond, crown, pier, plinth, takeSpot, type Sky } from './deepSkyline';
+import { TOP, wallFoot } from '../ruinTops';
+import { onTop } from '../ruinWay';
 import type { RoomCtx } from '../roomOwn';
 
 const GOLD: Rgb = [1.25, 0.9, 0.3];
@@ -24,21 +26,21 @@ const CITY: Sky = { form: 'spire', stone: [0.72, 0.78, 0.95], cap: GOLD, lamp: B
 const YOTH: Sky = { form: 'fang', stone: [0.7, 0.42, 0.36], lamp: RED, tall: [2, 9], every: 3.4, lamps: 0.25 };
 const NKAI: Sky = { form: 'fang', stone: [0.26, 0.26, 0.3], tall: [3, 12], every: 3.2 };
 
-/** A lamp of the blue fire on a chain across the room at `z`, from stumps of the walls, swinging a little. */
+/** A lamp of the blue fire on a chain across the room at `z`, from piers of the walls, swinging a little. */
 function chainLamp(x: RoomCtx, f: Frame, z: number, y: number, k: number): void {
   const m = { pivot: [0, y + 1.2, z] as const, axis: [0, 0, 1] as const, swing: 0.05, rate: 0.7 + (k % 3) * 0.13, phase: k * 1.7 };
-  f.put('wall', [...stump(x, -f.half, z, [0.7, 0.76, 0.95]), ...stump(x, f.half, z, [0.7, 0.76, 0.95])]);
+  f.put('wall', [...pier(x, -f.half, z, [0.7, 0.76, 0.95], 0.6), ...pier(x, f.half, z, [0.7, 0.76, 0.95], 0.6)]);
   f.put('trim', limb([-f.half, TOP, z], [0, y + 1.2, z], 0.03, 0.03, [0.5, 0.4, 0.2], 4));
   f.put('trim', limb([f.half, TOP, z], [0, y + 1.2, z], 0.03, 0.03, [0.5, 0.4, 0.2], 4));
-  f.put('wall', [cyl(0.03, 0.03, 0.9, 0, y + 0.3, z, GOLD, 4), hoop(0.3, 0.05, 0, y + 0.3, z, GOLD, 10), cyl(0.2, 0.3, 0.12, 0, y - 0.3, z, GOLD, 8)], m);
+  f.put('wall', [cyl(0.03, 0.03, 0.9, 0, y + 0.3, z, GOLD, 4), hoop(0.3, 0.05, 0, y + 0.3, z, GOLD, 10), cyl(0.2, 0.3, 0.12, 0, y - 0.3, z, GOLD, 8), ...[0, 1, 2].map((j) => limb([0, y + 1.05, z], [Math.cos(j * 2.094) * 0.3, y + 0.3, z + Math.sin(j * 2.094) * 0.3], 0.012, 0.012, GOLD, 4))], m); // (its ring hung on three wires)
   f.put('glow', ball(0.26, 0, y, z, BLUE, 1), m);
 }
 
-/** A great arch of gold-banded stone over the way, its feet on stumps of the side walls. */
+/** A great arch of gold-banded stone over the way, its feet on piers of the side walls. */
 function arch(x: RoomCtx, f: Frame, z: number, rise: number, c: Rgb): void {
   const n = 12;
   const span = f.half;
-  f.put('wall', [...stump(x, -span, z, c), ...stump(x, span, z, c)]);
+  f.put('wall', [...pier(x, -span, z, c), ...pier(x, span, z, c)]);
   for (let i = 0; i < n; i++) {
     const [a, b] = [(i / n) * Math.PI, ((i + 1) / n) * Math.PI];
     f.put('wall', limb([-Math.cos(a) * span, TOP - 0.1 + Math.sin(a) * rise, z], [-Math.cos(b) * span, TOP - 0.1 + Math.sin(b) * rise, z], 0.45, 0.45, i % 3 === 1 ? GOLD : c, 6));
@@ -101,17 +103,21 @@ function temple(x: RoomCtx): void {
   f.put('glow', idol.glow.map((g) => stand(g, 0, 6.6, h + 3.6, Math.PI, 1.05)));
   for (const s of [-1, 1]) {
     const yig = serpent([0.5, 0.62, 0.4], [1.2, 0.9, 0.2]);
-    f.put('wall', [cube(0.6, TOP + 0.1, 3.4, s * h, (TOP + 0.1) / 2, 2, GOLD), ...yig.stone.map((g) => stand(g, s * h, TOP + 0.05, 2, -s * Math.PI / 2, 0.62))]); // on a pier of gold in the wall
-    f.put('glow', yig.glow.map((g) => stand(g, s * h, TOP + 0.05, 2, -s * Math.PI / 2, 0.62)));
+    f.put('wall', [cube(0.6, TOP + 0.1, 3.1, s * h, (TOP + 0.1) / 2, 3.4, GOLD), ...yig.stone.map((g) => stand(g, s * h, TOP + 0.05, 3.4, -s * Math.PI / 2, 0.62))]); // on a pier of gold in the wall (2026-12-22: beside the doorway: it stood half across it)
+    f.put('glow', yig.glow.map((g) => stand(g, s * h, TOP + 0.05, 3.4, -s * Math.PI / 2, 0.62)));
+    takeSpot(x, s * h, 3.4);
   }
   crown(x, f, { ...CITY, walls: 'n', tall: [4, 9] }, 3);
-  for (const s of [-1, 1]) for (const z of [-5.5, -2.5, 5, 7.3]) f.put('wall', [...stump(x, s * h, z, [0.7, 0.76, 0.95]), stand(cyl(0.5, 0.2, 3.4, 0, 0, 0, GOLD, 6), s * h, TOP - 0.05, z)]); // gold finials along the side walls, on stumps
+  for (const s of [-1, 1]) for (const z of [-6.6, -4.6, 6, 7.3]) { // gold finials along the side walls, clear of the piers the lamps' chains hang from
+    f.put('wall', onTop(stand(cyl(0.5, 0.2, 3.4, 0, 0, 0, GOLD, 6), s * h, wallFoot(x, s * h, z, 0.45) - 0.03, z, ASKEW)));
+    takeSpot(x, s * h, z);
+  }
   chainLamp(x, f, -3, 4.4, 1);
   chainLamp(x, f, 3.5, 4.4, 2);
   for (const s of [-1, 1]) { // gold braziers on the plinth either side of the image: its gold is seen by fire
     const bx = s * 3.3;
-    f.put('wall', [cyl(0.25, 0.35, 0.9, bx, 6.6 + 0.45, h + 1.4, GOLD, 8), cyl(0.7, 0.3, 0.4, bx, 6.6 + 1.1, h + 1.4, GOLD, 10)]);
-    f.light('fire', bx, 6.6 + 1.6, h + 1.4, 0.8);
+    f.put('wall', [cyl(0.36, 0.2, 0.8, bx, 6.6 + 0.45, h + 1.4, GOLD, 12), lathe([[0.14, 0], [0.34, 0.06], [0.58, 0.24], [0.67, 0.4], [0.72, 0.43], [0.7, 0.47], [0.62, 0.44], [0.54, 0.3], [0, 0.2]], bx, 6.6 + 1.08, h + 1.4, GOLD, 18)]); // (2026-12-22: the bowls right way up: they were stood on their rims, the fire over them)
+    f.bowl(bx, 6.6 + 1.52, h + 1.4, 0.57);
   }
 }
 

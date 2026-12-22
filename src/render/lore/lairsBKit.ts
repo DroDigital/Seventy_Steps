@@ -85,7 +85,7 @@ export function arch(half: number, y0: number, rise: number, t: number, deep: nu
   for (let k = 0; k < n; k++) {
     const [a0, a1] = [Math.PI - (k / n) * Math.PI, Math.PI - ((k + 1) / n) * Math.PI];
     const [p, q] = [[Math.cos(a0) * half, y0 + Math.sin(a0) * rise], [Math.cos(a1) * half, y0 + Math.sin(a1) * rise]];
-    const g = bar([p[0]!, p[1]!, 0], [q[0]!, q[1]!, 0], t, deep, k % 2 ? c : mul(c, 0.9));
+    const g = bar([p[0]!, p[1]!, 0], [q[0]!, q[1]!, 0], t, deep + (k % 2 ? 0 : 0.012), k % 2 ? c : mul(c, 0.9)); // (each other stone a little proud: at their joints they cross)
     if (ry) g.rotateY(ry);
     out.push(g.translate(x, 0, z));
   }

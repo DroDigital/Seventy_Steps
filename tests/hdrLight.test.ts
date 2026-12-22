@@ -8,7 +8,7 @@ import { LOOKS } from '../src/data/looks';
 import { FX, HDR, LANTERN, LIGHTING } from '../src/data/tuning';
 import { BLOOM_LEVELS, bloomSize } from '../src/render/bloom';
 import { createPostPass } from '../src/render/postPass';
-import { buildRealmPalette, gradeTint, gradeTints } from '../src/render/realmPalette';
+import { buildRealmPalette, FIRE_FROM, gradeTint, gradeTints } from '../src/render/realmPalette';
 import { BLOOM_BRIGHT_FRAG, BLOOM_DOWN_FRAG, BLOOM_UP_FRAG } from '../src/render/shaders/bloom';
 import { anomalyNear, keptLight, keptWhole, LIGHT_KEEP_GLSL } from '../src/render/shaders/lightKeep';
 import { POST_FRAG } from '../src/render/shaders/post';
@@ -200,9 +200,10 @@ describe('the bloom is a pyramid of the picture\'s brightest', () => {
 });
 
 describe('the palette has colours for lamplight to land on', () => {
-  it('is 64 colours in every realm, and in every realm some of them are warm', () => {
+  it('is 64 colours of its own in every realm, some of them warm, and the fires\' after them', () => {
     for (const [id, look] of Object.entries(LOOKS)) {
-      const palette = buildRealmPalette(look);
+      expect(buildRealmPalette(look).length, id).toBeGreaterThan(FIRE_FROM);
+      const palette = buildRealmPalette(look).slice(0, FIRE_FROM);
       expect(palette.length, id).toBe(64);
       const warm = palette.filter((c) => lum(c) > 0.05 && c[0] > c[2] * 1.3 && c[0] >= c[1]);
       expect(warm.length, id).toBeGreaterThanOrEqual(5); // the lantern's own ramp, at the least

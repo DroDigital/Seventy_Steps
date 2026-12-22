@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import type { Prop } from '../../world/props';
 import { hull, loft } from '../bodyKit';
-import { fireSpot } from '../fireSpot';
+import { bowlFire, fireSpot } from '../fireSpot';
 import { tint } from '../meshKit';
 import { moving } from '../motion';
 import { ANOMALY, mixRgb, scaleRgb, type Rgb } from '../palette';
@@ -126,7 +126,7 @@ export const sphinx: ShapeFn = (p) => {
   const [kx, ky, kz] = [p.w / 13, p.h / 31, p.d / 33];
   for (const s of [-1, 1]) {
     pieces.push({ mat: 'metal', geo: solid([f(turned([[0.5, 0], [0.7, 0.5], [1.5, 1.3], [1.6, 1.5], [1.2, 1.36]], 10, BRONZE).translate(s * 9.5, 6.1, 21))]) });
-    pieces.push({ mat: 'glow', ...fireSpot('fire', [s * 9.5 * kx, 7.5 * ky, 21 * kz], 2) });
+    pieces.push({ mat: 'glow', ...bowlFire('fire', [s * 9.5 * kx, 7.56 * ky, 21 * kz], 1.24 * Math.min(kx, kz), 3) });
   }
   return pieces;
 };
@@ -226,7 +226,7 @@ export const censer: ShapeFn = (p) => {
   return [
     { mat: 'stone', geo: solid([slab(0.7, 0.6, 2.6, 0, h - 0.3, -0.9, c), slab(0.5, 0.5, 0.9, 0, h - 0.75, -1.6, scaleRgb(c, 0.85), 0, 0.5)]) },
     { mat: 'metal', geo: moving(solid(hung, { metres: 0.8 }), move) },
-    { mat: 'glow', geo: moving(solid([ember]), move), ...fireSpot('fire', [0, 1.4, 0], 0.7) },
+    { mat: 'glow', geo: moving(solid([ember]), move), light: 'fire', at: [0, 1.25, 0], flame: 0 }, // (an ember glowing under its lid: no flame stands in a censer)
   ];
 };
 

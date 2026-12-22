@@ -10,6 +10,7 @@ export const KITS: Readonly<Record<string, SetKit>> = {
   mun_engine: { w: 3.2, d: 1.3, h: 4.6 },
   mun_bath: { w: 1.05, d: 0.55, h: 1.15 },
   mun_coil: { w: 1.6, d: 0.3, h: 4.2 },
+  mun_pipes: { w: 0.84, d: 0.3, h: 2.9 },
   mun_desk: { w: 0.95, d: 0.5, h: 1.3 },
   mun_boiler: { w: 0.9, d: 0.9, h: 3.0, round: true },
   mun_coal: { w: 1.3, d: 1.0, h: 0.7, walk: true },

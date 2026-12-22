@@ -8,14 +8,12 @@
  * pixel flame's, flames.ts, and no cone of one is built). Pure but for the geometry it makes.
  */
 
-import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { box } from './meshKit';
-import type { Rgb } from './palette';
+import type * as THREE from 'three';
+import { TORCH_OUT, torchBody } from './fireBodies';
 import type { LightSpot } from './worldLights';
 
-const IRON: Rgb = [0.3, 0.29, 0.3];
 const HEIGHT = 1.95; // metres above the floor: the flame stands a little over a man's head
+const FLAME = 0.22; // metres over that its light stands (the flame's foot 0.2 under it: LIGHTS.flames.torch)
 const SPAN = [4, 14] as const; // the nearest and the farthest apart two torches stand along a wall
 export const EDGE = 1.2; // metres from the end of a stretch of wall (a doorway's jamb, a corner) that a torch keeps
 
@@ -42,22 +40,17 @@ export interface SconceSite {
   floor: number; // the floor of the room it lights
 }
 
-/** The bracket of one torch, and its light (the flame in its cup is the pixel flame's). */
-export function sconce(s: SconceSite, thick: number): { iron: THREE.BufferGeometry; light: LightSpot } {
-  const off = s.across * (thick / 2 + 0.13); // where the bracket's flame stands out from: 13 cm off the wall's face
-  const [px, pz] = s.alongX ? [s.x, s.z + off] : [s.x + off, s.z];
+/** What a torch hangs by, kept beside its light for what may have to move it (torchWay.ts): its bracket's geometry, the point of its wall's face behind it, which way that looks, and the other places along its wall it could hang at, the nearest first, each as a move from where it is. */
+export interface Bracket { parts: readonly THREE.BufferGeometry[]; face: [x: number, z: number]; out: [x: number, z: number]; others: () => [dx: number, dy: number, dz: number][] }
+const BRACKETS = new WeakMap<LightSpot, Bracket>();
+export const bracketOf = (light: LightSpot): Bracket | undefined => BRACKETS.get(light);
+export const keepBracket = (light: LightSpot, b: Bracket): void => void BRACKETS.set(light, b);
+
+/** One torch: its bracket, the brand that stands in it (render/fireBodies.ts), and its light (its flame is flames.ts's, on the brand's head). */
+export function sconce(s: SconceSite, thick: number): { iron: THREE.BufferGeometry; brand: THREE.BufferGeometry; light: LightSpot } {
   const y = s.floor + HEIGHT;
-  const out = (k: number): [number, number] => (s.alongX ? [0, s.across * k] : [s.across * k, 0]);
-  const [ox, oz] = out(0.1);
-  const [bx, bz] = out(0.03 - 0.13); // the plate's middle: 3 cm off the face, so it lies on the wall (round 117: it hung 10 cm off it, in the air)
-  const [ax, az] = out(0.195 - 0.13); // the arm runs from the plate out to the cup
-  const plate = box(s.alongX ? 0.18 : 0.06, 0.34, s.alongX ? 0.06 : 0.18, px + bx, y, pz + bz, IRON);
-  const arm = box(s.alongX ? 0.05 : 0.27, 0.05, s.alongX ? 0.27 : 0.05, px + ax, y - 0.1, pz + az, IRON);
-  const cup = box(0.15, 0.09, 0.15, px + ox * 2, y - 0.04, pz + oz * 2, IRON);
-  const [fx, fz] = [px + ox * 2, pz + oz * 2];
-  for (const g of [plate, arm, cup]) if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]);
-  return {
-    iron: mergeGeometries([plate, arm, cup]),
-    light: { x: fx, y: y + 0.22, z: fz, kind: 'torch' },
-  };
+  const [ox, oz] = s.alongX ? [0, s.across] : [s.across, 0]; // out of the wall
+  const body = torchBody(Math.abs(Math.sin(s.x * 12.9898 + s.z * 78.233) * 43.7) % 1, Math.atan2(ox, oz), s.x + (ox * thick) / 2, y + FLAME - 0.2, s.z + (oz * thick) / 2);
+  const out = thick / 2 + TORCH_OUT;
+  return { ...body, light: { x: s.x + ox * out, y: y + FLAME, z: s.z + oz * out, kind: 'torch' } };
 }

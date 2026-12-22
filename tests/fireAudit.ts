@@ -1,0 +1,95 @@
+/**
+ * Where every flame stands (2026-12-22): for each flame of a light (render/fireSeat.ts), what lies right under its foot and what is drawn across it, by a ray down
+ * and a ray up its middle through the triangles about it. A flame that hangs over its bowl, burns under it or inside its stone is a fault.
+ */
+import * as THREE from 'three';
+import { bedOf, burnsAt, footOf, layFlames } from '../src/render/fireSeat';
+import { lightSeed } from '../src/render/stairLights';
+import type { LightSpot } from '../src/render/worldLights';
+import type { Soup } from './planeAudit';
+
+export interface FireFault { how: 'hangs' | 'covered'; burns: string; by: number; at: readonly [number, number, number]; light: LightSpot }
+
+/** Of the triangles of `soups` near one of `spots` (within `about` metres of it), looked up by the metre of ground they lie over: the heights at which they cross a vertical, between `lo` and `hi`; and how near one comes to a point. */
+function columns(soups: readonly Soup[], spots: readonly { x: number; z: number; about: number }[]): { crossings: (x: number, z: number, lo: number, hi: number) => number[]; nearest: (x: number, y: number, z: number) => number } {
+  const key = (i: number, k: number): number => i * 65536 + k;
+  const cells = new Map<number, { p: Float64Array; i: number }[]>();
+  for (const s of spots) for (let i = -s.about; i <= s.about; i++) for (let k = -s.about; k <= s.about; k++) cells.set(key(Math.floor(s.x) + i, Math.floor(s.z) + k), []);
+  const [x0, x1] = [Math.min(...spots.map((s) => s.x - s.about - 1)), Math.max(...spots.map((s) => s.x + s.about + 1))];
+  for (const { p } of soups) {
+    for (let i = 0; i < p.length; i += 9) {
+      const [lx, hx] = [Math.min(p[i]!, p[i + 3]!, p[i + 6]!), Math.max(p[i]!, p[i + 3]!, p[i + 6]!)];
+      if (hx < x0 || lx > x1) continue;
+      const [lz, hz] = [Math.min(p[i + 2]!, p[i + 5]!, p[i + 8]!), Math.max(p[i + 2]!, p[i + 5]!, p[i + 8]!)];
+      for (let a = Math.floor(lx); a <= Math.floor(hx); a++) for (let b = Math.floor(lz); b <= Math.floor(hz); b++) cells.get(key(a, b))?.push({ p, i });
+    }
+  }
+  const nearest = (x: number, y: number, z: number): number => {
+    let best = Infinity;
+    const tri = new THREE.Triangle();
+    const [at, to] = [new THREE.Vector3(x, y, z), new THREE.Vector3()];
+    for (const { p, i } of cells.get(key(Math.floor(x), Math.floor(z))) ?? []) {
+      tri.a.fromArray(p, i);
+      tri.b.fromArray(p, i + 3);
+      tri.c.fromArray(p, i + 6);
+      best = Math.min(best, tri.closestPointToPoint(at, to).distanceTo(at));
+    }
+    return best;
+  };
+  const crossings = (x: number, z: number, lo: number, hi: number): number[] => {
+    const out: number[] = [];
+    for (const { p, i } of cells.get(key(Math.floor(x), Math.floor(z))) ?? []) {
+      const [ax, az, bx, bz, cx, cz] = [p[i]!, p[i + 2]!, p[i + 3]!, p[i + 5]!, p[i + 6]!, p[i + 8]!];
+      const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+      if (Math.abs(d) < 1e-12) continue;
+      const u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d;
+      const v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d;
+      if (u < -1e-9 || v < -1e-9 || u + v > 1 + 1e-9) continue;
+      const y = u * p[i + 1]! + v * p[i + 4]! + (1 - u - v) * p[i + 7]!;
+      if (y >= lo && y <= hi) out.push(y);
+    }
+    return out;
+  };
+  return { crossings, nearest };
+}
+
+/** The flames of `spots` that nothing holds, or that something is drawn across. */
+export function fireFaults(spots: readonly LightSpot[], soups: readonly Soup[]): FireFault[] {
+  const faults: FireFault[] = [];
+  if (!spots.length) return faults;
+  const { crossings, nearest } = columns(soups, spots.flatMap((s) => [{ x: s.x, z: s.z, about: Math.ceil(1.4 * bedOf(s).reach) + 1 }, ...(s.wicks ?? []).map(([x, , z]) => ({ x, z, about: 1 }))]));
+  for (const light of spots) {
+    const burns = burnsAt(light);
+    if (!burns) continue;
+    const bed = bedOf(light);
+    let first = true;
+    layFlames(light, light.flame ?? 1, lightSeed(light), (x, y, z, h, form) => {
+      const main = first;
+      first = false;
+      if (burns === 'hearth' && !main && form === 'torch') return true; // (the flames about a hearth's middle lie on its coals)
+      if (burns === 'torch' && light.wicks) { // a tongue licks out of what burns, a leaning log's flank as well as a crack in the ground: it is at it, and about it
+        const off = nearest(x, y, z);
+        if (off > 0.13) faults.push({ how: 'hangs', burns, by: off, at: [x, y, z], light });
+        return true;
+      }
+      const slack = Math.max(0.045, 0.09 * h);
+      // (a wick, a crack between two stones or a coal's edge is thinner than a ray: five down, and the best of them)
+      const spread = form === 'wick' ? 0.012 : 0.03;
+      const under = [[0, 0], [spread, 0], [-spread, 0], [0, spread], [0, -spread]].flatMap(([dx, dz]) => crossings(x + dx!, z + dz!, y - 3, y + slack));
+      const foot = bed.reach > 0 ? y - 0.12 * bed.reach : y; // (what a hearth stands on is its coals)
+      const gap = foot - Math.max(foot - 3, ...under);
+      // coals heaped level with a bowl's rim are held by it, however deep the bowl is under them
+      const held = bed.reach > 0 && [...Array(12).keys()].filter((k) => {
+        const a = (k / 12) * Math.PI * 2 + 0.05;
+        return [0.9, 1.05, 1.2, 1.35].some((r) => crossings(x + Math.cos(a) * bed.reach * r, z + Math.sin(a) * bed.reach * r, foot - 0.05 - 0.15 * bed.reach, foot + 0.6 * bed.reach + 0.1).length > 0);
+      }).length >= 9;
+      if (gap > slack && !held) faults.push({ how: 'hangs', burns, by: gap, at: [x, y, z], light });
+      if (form !== 'wick') {
+        const lid = Math.min(...crossings(x + 0.003, z + 0.002, y + slack, y + 0.6 * h));
+        if (Number.isFinite(lid)) faults.push({ how: 'covered', burns, by: lid - footOf(light), at: [x, y, z], light });
+      }
+      return true;
+    });
+  }
+  return faults;
+}

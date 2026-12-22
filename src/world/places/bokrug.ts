@@ -16,6 +16,7 @@
 import { HOUSE, type House } from '../../data/arenaHouses';
 import type { PlaceFn } from '../enclosurePlace';
 import type { Court, Put, Run } from '../placeKit';
+import { within } from './common';
 import { bed, shaped, SURFACE, type PoolSpec } from './water';
 
 const MARBLE: Put = { tint: [0.62, 0.74, 0.68], keep: 0.4 };
@@ -59,7 +60,7 @@ export const bokrug: PlaceFn = (c: Court, h: House) => {
     c.add('tp_tower_bot', G - 0.6, side * tower, { ...MARBLE, face: 'front' });
     c.add('tp_tower_top', G - 0.6, side * tower, { ...MARBLE, face: 'front', y: 7.68, s: 1.1 });
     c.add('px_brazier', G - 0.6, side * tower, { y: 13.5, s: 1.6, tint: [0.3, 0.34, 0.32], keep: 0.4, lit: 'torch', walk: true });
-    c.add('tp_flag_moon', G - 4.3, side * tower, { y: 3.4, face: 'in', s: 1.7, walk: true });
+    c.add('tp_flag_moon', G - 2, side * tower, { y: 3.4, face: 'back', s: 1.7, walk: true }); // (2026-12-22: on the tower's face; it hung two metres before it)
   }
 
   // the arcade down both sides of the quay: three bays of two storeys of round arches, whole in places, broken in others, flags laid before them; where it ends at the water a column broken at its foot
@@ -85,7 +86,7 @@ export const bokrug: PlaceFn = (c: Court, h: House) => {
   c.add('nt_menhir_b', -53, 14, { ...GREY, tint: [0.4, 0.42, 0.42], y: bedY, s: 4.4, turn: 35 });
   for (const [a, cc, s] of [[-45, 19, 2.6], [-58, 22, 3.2], [-60, 9, 2.2], [-49, 6, 1.8]] as const) c.add('nt_stone_flat', a, cc, { ...GREY, tint: [0.4, 0.42, 0.42], y: bedY, s, turn: a * 29 });
   for (const [a, cc, id, s] of SUNK) c.add(id, a, cc, { ...GREY, dye: glyph, y: bedY - (id === 'px_monolith' ? 0.35 : 0.2), s, turn: (a * 37 + cc * 11) % 360 });
-  for (let i = 0; i < 22; i++) c.add('nt_lily', -34 - ((i * 7) % 41), -26 + ((i * 17) % 53), { y: surfY + 0.05, keep: 0.5, tint: [0.2, 0.34, 0.3], jitter: 0.5, s: 1.2 + (i % 3) * 0.3, walk: true, face: 'front', turn: i * 53 });
+  for (let i = 0; i < 22; i++) if (!within(c, -34 - ((i * 7) % 41), -26 + ((i * 17) % 53), 0.2)) c.add('nt_lily', -34 - ((i * 7) % 41), -26 + ((i * 17) % 53), { y: surfY + 0.05, keep: 0.5, tint: [0.2, 0.34, 0.3], jitter: 0.5, s: 1.2 + (i % 3) * 0.3, walk: true, face: 'front', turn: i * 53 });
 
   // the beings of Ib (2026-12-12, render/lore/shapesIb.ts): "green voiceless things with bulging eyes, pouting, flabby lips, and curious ears", standing to the thigh in the still water
   // where Ib was, each swaying or turning slowly where it stands, a golden platter set with rubies and diamonds in its paws and an uncouth flame in it; five of the flames light the water
@@ -109,7 +110,6 @@ export const bokrug: PlaceFn = (c: Court, h: House) => {
     }
   });
   for (const [a, cc, id] of [[J - 2, 40, 'tp_vase_3'], [J - 2, -40, 'tp_vase_2'], [G - 6, 6.6, 'tp_vase_1'], [G - 6, -6.6, 'tp_vase_3']] as const) c.add(id, a, cc, { ...MOSS, s: 1.4, jitter: 0.2 });
-  for (const [a, cc] of [[J + 1.6, -9], [J + 1.6, 9]] as const) c.add('tp_flag_stars', a, cc, { y: 0.03, face: 'front', s: 1.3, walk: true, jitter: 0.1 });
 
   // Sarnath over the sea-wall: palace fronts, the dome of Zokkar's gardens and two lesser domes, tower-like temples, the greatest in the middle
   const far = -B - 6;

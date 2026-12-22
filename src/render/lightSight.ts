@@ -15,14 +15,15 @@
 
 import type { V3 } from '../core/geom';
 import { LIGHTS } from '../data/tuning';
-import { raycast, type Collider, type CollisionWorld } from '../world/colliders';
+import { raycast, sameCollider, type Collider, type CollisionWorld } from '../world/colliders';
 
 /** The lights where a wall, a tent or another building may come between them and the eye. */
 const LOOKED_AT: ReadonlySet<string> = new Set(['torch', 'fire', 'window']);
 const opaque = (c: Collider): boolean => !c.lightPass;
 
 export interface Sighted {
-  s: { x: number; y: number; z: number; kind: string };
+  /** `held`: the solids it burns within, if it does (worldLights.ts `LightSpot`). */
+  s: { x: number; y: number; z: number; kind: string; held?: readonly Collider[] };
   /** The share of the light that shows (0..1): set by `update`. */
   v: number;
 }
@@ -43,13 +44,15 @@ interface State {
  * Whether a light at `s` shows from `eye`: looking at a point a hand's breadth before it and a little above it (a fire's
  * flame stands over the ring of stones its embers lie in; a torch's flame, over its bracket), so what a light stands in
  * or against does not hide it from the side it is on, while a wall between it and the eye does. Null when the eye is in
- * something (a camera pressed into a wall: what was seen stands).
+ * something (a camera pressed into a wall: what was seen stands). A solid the fire itself burns within never hides it (2026-12-22): the world holds a pyre, a sphinx with a
+ * bowl in its paws, or the shaft of a column over its broad foot as one block, and their fires, and a censer hung by the shaft, stood within it, seen from nowhere.
  */
-export function clearOf(w: CollisionWorld, eye: V3, s: V3, pull: number, lift: number): boolean | null {
+export function clearOf(w: CollisionWorld, eye: V3, s: V3 & { held?: readonly Collider[] }, pull: number, lift: number): boolean | null {
   const d = Math.hypot(eye.x - s.x, eye.y - s.y, eye.z - s.z);
   const k = d > 1e-6 ? Math.min(pull, d * 0.5) / d : 0;
   const to = { x: s.x + (eye.x - s.x) * k, y: s.y + (eye.y - s.y) * k + lift, z: s.z + (eye.z - s.z) * k };
-  const hit = raycast(w, eye, to, opaque);
+  const { held } = s;
+  const hit = raycast(w, eye, to, held ? (c) => opaque(c) && !held.some((h) => sameCollider(c, h)) : opaque);
   if (hit >= 1) return true;
   return hit * Math.hypot(to.x - eye.x, to.y - eye.y, to.z - eye.z) < 0.1 ? null : false;
 }

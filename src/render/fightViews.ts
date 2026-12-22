@@ -33,11 +33,7 @@ export interface FightViews {
 const flat = (radius: number, segments = 24): THREE.BufferGeometry =>
   new THREE.RingGeometry(0.05, radius, segments, Math.max(1, Math.ceil(radius / 1.5))).rotateX(-Math.PI / 2);
 
-function pool(radius: number, fire = false, ink?: Rgb, motif = 0): THREE.Mesh {
-  if (fire) { // burning lamp oil (round 12): bright, and it crawls
-    const geo = tint(flat(radius), [1, 0.52, 0.2]); // flame, not bone: the grade pales a dull colour to grey
-    return new THREE.Mesh(geo, createWorldMaterial({ texture: 'cloth', uvScale: [radius * 2, radius * 2], uvScroll: [0.4, 0.7], emissive: 1, vertexColors: true }));
-  }
+function pool(radius: number, ink?: Rgb, motif = 0): THREE.Mesh {
   const skin = AOE_SKIN[motif] ?? AOE_SKIN[0]!;
   const geo = tint(flat(radius), ink ?? scaleRgb(mixRgb(BASE.rust, BASE.seaGrey, 0.5), 0.9));
   return new THREE.Mesh(geo, createWorldMaterial({ texture: skin.texture, uvScale: [radius, radius], uvScroll: skin.scroll, emissive: skin.emissive, vertexColors: true }));
@@ -162,20 +158,15 @@ export function createFightViews(scene: THREE.Scene, g: Game): FightViews {
   function sync(): void {
     const c = g.ecs.c;
     for (const [id, h] of c.hazard) {
-      if (views.has(id) || h.cloud) continue; // (a cloud is billows of particles, render/matterFx.ts, not a pool)
+      if (views.has(id) || h.cloud || h.fire) continue; // (a cloud is billows of particles, render/matterFx.ts, and burning oil is fire on burnt ground, render/flaskFx.ts: neither is a pool)
       const p = c.transform.get(id)!.pos;
       const who = creatureOf(g, h.owner)?.id;
       const look = aoeLook(who);
       const ink = isThemed(who) ? mixRgb(attackLook(g, h.owner).danger, BASE.bone, 0.2) : undefined; // (the lifted colour: a pool that hurts is a pool that is seen)
-      const mesh = pool(h.radius, h.fire, ink, look.motif);
-      mesh.userData.life0 = Math.max(1, h.life);
+      const mesh = pool(h.radius, ink, look.motif);
       mesh.position.set(p.x, p.y + 0.05, p.z);
       scene.add(mesh);
       views.set(id, mesh);
-    }
-    for (const [id, h] of c.hazard) { // burning oil dwindles as it is spent (round 29)
-      const v = views.get(id);
-      if (h.fire && v) v.scale.setScalar(0.5 + 0.5 * Math.min(1, h.life / (v.userData.life0 * 0.3)));
     }
     for (const [id, prop] of c.prop) {
       if (views.has(id)) continue;

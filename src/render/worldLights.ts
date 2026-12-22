@@ -16,9 +16,13 @@ import { LIGHTS, SANITY, type LightDef, type LightKind } from '../data/tuning';
 import type { CollisionWorld } from '../world/colliders';
 import { HEARTH } from '../data/lightSounds';
 import { beginHeard, pushHeard } from './audio/heardLights';
+import { createEmberBeds } from './emberBed';
+import { bedOf, burnsAt, type Burns, footOf, heartOf, layFlames } from './fireSeat';
 import { createFlames } from './flames';
 import { createHalos } from './halos';
 import { layFlashes } from './flashLights';
+import { kindled } from './looseFires';
+import type { Collider } from '../world/colliders';
 import { createLightSight } from './lightSight';
 import { lampTint } from './lampTint';
 import { paneLit } from './paneLife';
@@ -42,6 +46,11 @@ export interface LightSpot {
   pane?: number; // a lit window's seed: put out now and then, dimmed as someone passes (paneLife.ts; round 18)
   seat?: number; // the distance of its pixel flame's foot from the light (negative, under it), where its kind's `base` does not say
   stairs?: number; // on the Stairs of Slumber's descent, the share of it this light stands at: dimmed by its depth, its flame burning lower, and liable to gutter as the mind fails (render/stairLights.ts; rounds 105, 120)
+  burns?: Burns; // what burns here where its kind does not say: a bowl of coals lit as a torch is, a candle's wick (render/fireSeat.ts)
+  wicks?: readonly (readonly [number, number, number, number?])[]; // each of its small flames' foot, in the world: a candelabrum's candles, one light among them (the fourth number: how tall it is beside its fellows)
+  held?: readonly Collider[]; // the solids it stands within, its own thing's or another's the world holds as one block (a pyre, a bowl in an idol's lap, a censer by a column's shaft and over its foot): they neither hide the light (lightSight.ts) nor shut it in (lampShadows.ts)
+  bed?: number; // how wide its fire and its coals lie, as a share of what a fire of its size does (a narrow basket's, a great bowl's; 0: no coals)
+  power?: number; // how much of its light it gives now (1): a pool of oil that has flared up, or is burning out (render/looseFires.ts)
   flame?: number; // the size of its pixel flame, as a multiple of its kind's (`LIGHTS.flames`; round 87, from the cone it replaced: a great brazier burns higher than a candle)
 }
 
@@ -75,6 +84,7 @@ export interface WorldLights {
 
 const MAX_HALOS = 400;
 const MAX_FLAMES = 640;
+const MAX_BEDS = 160;
 
 /** A light spot in reach: how far from the investigator (or the eye), and how much of it shows. */
 export interface Lit {
@@ -112,6 +122,8 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
   const batch = createHalos(MAX_HALOS, LIGHTS.haloFog, true);
   const halos = batch.mesh;
   const flameBatch = createFlames(MAX_FLAMES);
+  const beds = createEmberBeds(MAX_BEDS);
+  flameBatch.mesh.add(beds.mesh); // (drawn with the solids, before any flame)
   const sight = createLightSight(world);
   const haloSight = createLightSight(world);
   const near: { s: LightSpot; d: number; v: number }[] = []; // in reach of the investigator, nearest first
@@ -156,14 +168,14 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
     update(eye, time, lantern, at = eye, lanternCover = 0) {
       near.length = 0;
       visible.length = 0;
-      for (const list of spots.values()) {
-        for (const s of list) {
-          const d = Math.hypot(s.x - at.x, s.y - at.y, s.z - at.z);
-          if (d < LIGHTS.haloReach) near.push({ s, d, v: 1 });
-          const hd = Math.hypot(s.x - eye.x, s.y - eye.y, s.z - eye.z);
-          if (hd < LIGHTS.haloReach) visible.push({ s, d: hd, v: 1 });
-        }
-      }
+      const consider = (s: LightSpot): void => {
+        const d = Math.hypot(s.x - at.x, s.y - at.y, s.z - at.z);
+        if (d < LIGHTS.haloReach) near.push({ s, d, v: 1 });
+        const hd = Math.hypot(s.x - eye.x, s.y - eye.y, s.z - eye.z);
+        if (hd < LIGHTS.haloReach) visible.push({ s, d: hd, v: 1 });
+      };
+      for (const list of spots.values()) for (const s of list) consider(s);
+      for (const s of kindled()) consider(s); // (what burns for a while and belongs to no place: a spilt flask's oil)
       near.sort((a, b) => a.d - b.d);
       sight.update(near, at, time);
       visible.sort((a, b) => a.d - b.d);
@@ -201,14 +213,14 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
           if (d > 1e-6) planes[i].set(dx / d, 0, dz / d, -(dx * g.x + dz * g.z) / d);
         }
         const paneGain = n.s.pane === undefined ? 1 : paneLit(n.s.pane, time);
-        if (n.s.kind === 'torch' || n.s.kind === 'fire' || n.s.kind === 'lamp') casters.push({ slot: i, x: n.s.x, y: n.s.y, z: n.s.z, key: `${n.s.x.toFixed(2)},${n.s.y.toFixed(2)},${n.s.z.toFixed(2)}` });
+        if (n.s.kind === 'torch' || n.s.kind === 'fire' || n.s.kind === 'lamp') casters.push({ slot: i, x: n.s.x, y: n.s.y, z: n.s.z, key: `${n.s.x.toFixed(2)},${n.s.y.toFixed(2)},${n.s.z.toFixed(2)}`, held: n.s.held });
         if (n.s.kind === 'window' && n.s.glass && paneGain > 0.03) {
           const dx = n.s.x - n.s.glass.x, dz = n.s.z - n.s.glass.z;
           const offset = Math.hypot(dx, dz);
           if (offset > 1e-4) casters.push({ slot: i, x: n.s.x, y: n.s.y, z: n.s.z, key: `${n.s.x.toFixed(2)},${n.s.y.toFixed(2)},${n.s.z.toFixed(2)}`, aim: { x: dx / offset, y: -0.6, z: dz / offset } });
         }
         const hue = lampTint(n.s.kind); // 2026-12-12: the realm's own lamplight (render/lampTint.ts)
-        colors[i].set(k.color[0] * hue[0], k.color[1] * hue[1], k.color[2] * hue[2]).multiplyScalar(k.strength * scale * scale * weight * n.v * waver(n.s, k.flicker, time) * paneGain * stairDim(n.s) * guttered(n.s, time));
+        colors[i].set(k.color[0] * hue[0], k.color[1] * hue[1], k.color[2] * hue[2]).multiplyScalar(k.strength * scale * scale * weight * n.v * waver(n.s, k.flicker, time) * paneGain * stairDim(n.s) * guttered(n.s, time) * (n.s.power ?? 1));
       }
       const flashes = layFlashes(lamps, colors, casters, time, at); // a shot, a blow, a bolt in flight take the farthest slots for their moment (round 83)
       for (let k = 0; k < flashes; k++) planes[LAMP_SLOTS - 1 - k].set(0, 0, 0, 0); // (all round: no window's glass to clip a flash against)
@@ -236,29 +248,24 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
           if (face > 0 && !batch.put(s.glass.x, s.glass.y, s.glass.z, LIGHTS.paneHalo, glow, k.haloGain * face)) break;
           continue;
         }
-        if (!batch.put(s.x, s.y, s.z, s.halo ?? k.halo, glow, (s.haloGain ?? k.haloGain) * v * waver(s, k.flicker, time) * stairDim(s) * guttered(s, time))) break;
+        if (!batch.put(s.x, heartOf(s), s.z, s.halo ?? k.halo, glow, (s.haloGain ?? k.haloGain) * v * waver(s, k.flicker, time) * stairDim(s) * guttered(s, time) * (s.power ?? 1))) break;
       }
       batch.end();
-      flameBatch.begin();
+      flameBatch.begin(eye);
+      beds.begin();
       for (const { s, d, v } of visible) {
-        const f = LIGHTS.flames[s.kind];
-        if (!f || v <= 0.02 || d > LIGHTS.flameReach) continue;
+        if (!burnsAt(s) || v <= 0.02 || d > LIGHTS.flameReach) continue;
         const seed = lightSeed(s); // its own beat, turn and ground
         const low = guttered(s, time); // (round 116: a passing front bows it down and dims it)
         const gain = v * stairDim(s) * (0.8 + 0.2 * Math.min(1.2, waver(s, LIGHTS.kinds[s.kind].flicker, time))) * low;
-        let full = false;
-        const size = (s.flame ?? 1) * (0.4 + 0.6 * low) * stairFlame(s);
-        const foot = s.y + (s.seat ?? f.base * (s.flame ?? 1)); // bow in place, never lift off the fuel
-        for (let i = 0; i < f.count && !full; i++) {
-          // A tall central plume draws the shorter flames around it inward.
-          const a = (seed + i / Math.max(1, f.count - 1)) * Math.PI * 2;
-          const spread = i === 0 ? 0 : f.spread * size * 0.78;
-          const h = f.height * size * (i === 0 ? 1.2 : 0.59 + 0.43 * ((seed * 7 + i * 0.37) % 1));
-          full = !flameBatch.put(s.x + Math.cos(a) * spread, foot, s.z + Math.sin(a) * spread, h, (seed * 3 + i * 0.27) % 1, (seed * 11 + i) % 2 < 1 ? 1 : -1, 'warm', gain);
-        }
+        const size = (s.flame ?? 1) * (0.4 + 0.6 * low) * stairFlame(s); // (it bows in place: its foot never lifts off the fuel)
+        const bed = bedOf(s);
+        if (bed.reach > 0) beds.put(s.x, footOf(s) - 0.12 * bed.reach, s.z, bed.reach, bed.heap, seed, 'warm', gain);
+        const full = !layFlames(s, size, seed, (x, y, z, height, form, own) => flameBatch.put(x, y, z, height, own, (own * 11) % 2 < 1 ? 1 : -1, 'warm', gain, form));
         if (full) break;
       }
       flameBatch.end();
+      beds.end();
     },
   };
 }

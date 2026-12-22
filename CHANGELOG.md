@@ -3,6 +3,15 @@
 The game was made in numbered rounds (every judgment call is in [`docs/DECISIONS.md`](docs/DECISIONS.md)); this lists what a
 player would notice, newest first. Versions before 1.0 were never released.
 
+## Unreleased
+
+- **Rooms are furnished without collisions.** In the University Library and every other dungeon, windows no longer cut through bookcases and doorways, pictures and cases no longer hang in one another, and a torch is no longer hung through a painting or a door frame.
+- **Nothing hangs in the air.** The stones that floated over the Library's doors are at the foot of the wall where they fell, and so is everything else that hung on nothing, in the dungeons, the horrors' courts, the monuments and the towns.
+- **Every doorway has a threshold.** Where two floors met in a ruled line under a door there is a sill now: worn stone, a saddle of boards, or trodden earth with stones bedded in it.
+- **Flickering surfaces are gone.** The frames of the secret doorways, the foot of the bookcases, carpets, and some hundreds of other places where two surfaces lay in one.
+- **Fire is fire.** Torches, braziers, camp fires, hearths, lamps and candles burn with flames that were simulated for the game: they climb, curl, tear off and flicker, over a bed of glowing coals, in brackets and bowls remade to hold them, and their light on wood and stone has its own colours.
+- **What was hidden is in view.** The horrors' courts have the paving they were always meant to have, their towers' fires show, and a good many stones, bones, mushrooms and rails that lay under the ground stand on it.
+
 ## 1.5.0
 
 - **The whole game in German, French and Spanish.** Until now only the menus, the hints and the HUD were translated. Now everything you read is: what every person says and mutters, every quest, tome, note and letter, every place's and creature's name, the bestiary, the secrets of the land, what is read when you fall and under the veil, the cutscenes' captions and what the horrors say, the endings, the Elder Sign's menu, the map, the arms, the shop, the ending card, the achievements and the credits. The voices stay in English, with their words shown in your language.

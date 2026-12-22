@@ -20,6 +20,11 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/player/playerIndex.ts', decl: 'PLAYER_WALK_TIP', shape: 'properties', keep: kept('weapons') },
   // the set pieces that burn (data/burns.ts, 2026-11-27): those the demo stands, a model or a built piece
   { file: 'src/data/burns.ts', decl: 'BURNING_MODEL_IDS', shape: 'elements', by: 'self', keep: (id) => models(id) || setKits(id) },
+  // the models with faces of two colours in one plane (render/modelTwins.ts, 2026-12-22)
+  { file: 'src/render/modelTwins.ts', decl: 'TWINNED_IDS', shape: 'elements', by: 'self', keep: models },
+  // the models mended as they are read, and those whose colours were read as the wrong stuff (render/modelMends.ts, 2026-12-22)
+  { file: 'src/render/modelMends.ts', decl: 'MENDS', shape: 'properties', keep: models },
+  { file: 'src/render/modelMends.ts', decl: 'MATTER', shape: 'properties', keep: models },
 ];
 
 export const rest: readonly string[] = [];

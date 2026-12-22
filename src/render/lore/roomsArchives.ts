@@ -17,14 +17,13 @@ const band = (y: number, h: number, c: Rgb): Geo => turned([[2.76, 0], [2.81, 0]
 const SIDES: readonly Side[] = ['u+', 'u-', 'v+', 'v-'];
 const KNOB: Rgb = [0.62, 0.58, 0.44];
 
-/** The walls' courses of curved-topped blocks, `bay` metres a block, where the walls are clear; with `cases`, a bank of the record cases stood in each block's panel ("rectangular vaults of rustless metal"), shallow, as a wall's own. */
-function courses(p: Pen, c: Rgb, bay: number, seed: number, cases = false): void {
+/** The walls' courses of curved-topped blocks, `about` so many metres a block, where the walls are clear; with `cases`, a bank of the record cases stood in each block's panel ("rectangular vaults of rustless metal"), shallow, as a wall's own. */
+function courses(p: Pen, c: Rgb, about: number, seed: number, cases = false): void {
   const tall = Math.min(p.h - 0.5, 5.2);
   for (const side of SIDES) {
-    for (let s = -p.inner + bay / 2 + 0.3, k = 0; s <= p.inner - bay / 2 - 0.3; s += bay, k++) {
-      if (!p.free(side, s, bay / 2 - 0.1)) continue;
+    for (const [k, { s, w: bay }] of p.bays(side, about, 0, tall, 0.48).entries()) { // (2026-12-22: each free stretch filled from end to end; they stood at places counted from the corner, half in the buttresses)
       const tone = 0.9 + 0.2 * hsh(k, seed);
-      const g: Geo[] = [arched(bay - 0.2, tall, 0.1, mul(c, 1.1 * tone)).translate(0, 0, 0.05), arched(bay - 0.7, tall - 0.5, 0.18, mul(c, 0.8 * tone)).translate(0, 0.1, 0.09)]; // the block and the panel within it
+      const g: Geo[] = [arched(bay - 0.21, tall, 0.1, mul(c, 1.1 * tone)).translate(0, 0, 0.055), arched(bay - 0.71, tall - 0.5, 0.18, mul(c, 0.8 * tone)).translate(0, 0.1, 0.095)]; // the block and the panel within it
       const glyphs = 5 + Math.floor(hsh(seed, k) * 4);
       const gy = cases ? 2.6 : 2.1; // (over the cases, where they stand in it)
       for (let q = 0; q < glyphs; q++) { // a line of the hieroglyphs across it

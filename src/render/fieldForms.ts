@@ -77,7 +77,7 @@ function slabs(p: Prop, rng: Rng, c: Rgb, look: PropLook): Piece[] {
   for (let x = -p.w; x < p.w - 0.2; ) {
     const l = Math.min(0.5 + 0.5 * rng(), p.w - x);
     const h = p.h * (0.8 + 0.7 * rng());
-    parts.push(tileUv(box(l - 0.06, h + 0.3, p.d * 1.2, 0, (h + 0.3) / 2 - 0.3, 0, scaleRgb(c, 0.8 + 0.3 * rng())), l, h).rotateX((rng() - 0.5) * 0.2).translate(x + l / 2, 0, 0));
+    parts.push(tileUv(box(l - 0.06, h + 0.3, p.d * (1.1 + 0.2 * ((h * 7.3) % 1)), 0, (h + 0.3) / 2 - 0.3, 0, scaleRgb(c, 0.8 + 0.3 * rng())), l, h).rotateX((rng() - 0.5) * 0.2).translate(x + l / 2, 0, 0));
     x += l;
   }
   return [{ mat: 'stone', geo: topCoat(join(parts), look.top, look.topShare * 0.6) }];
@@ -98,11 +98,11 @@ export function wallOf(form: WallForm, p: Prop, rng: Rng, c: Rgb, look: PropLook
 
 const PAINT: Rgb = [0.8, 0.78, 0.72];
 
-/** Posts along the fence, `every` metres apart, each leaning by up to `lean`; their xs. */
+/** Posts along the fence, `every` metres apart, each leaning by up to `lean`; their xs. The first is a slighter one (2026-12-22): two lengths of a fence that meet each have a post there, and alike they shared their faces. */
 function posts(p: Prop, rng: Rng, every: number, h: number, r: number, c: Rgb, lean: number, parts: THREE.BufferGeometry[]): number[] {
   const n = Math.max(2, Math.round((p.w * 2) / every) + 1);
   const xs = Array.from({ length: n }, (_, k) => -p.w + (2 * p.w * k) / (n - 1));
-  for (const x of xs) parts.push(cyl(r, r * 0.85, h * (0.95 + 0.1 * rng()) + 0.25, 4, c).translate(0, -0.25, 0).rotateY(Math.PI / 4).rotateZ((rng() - 0.5) * lean).rotateX((rng() - 0.5) * lean).translate(x, 0, 0)); // (2026-12-12: the cylinder's own UVs, a tile every two metres; they were scaled again by 0.15 and by half, the grain drawn fifteen times too coarse)
+  for (const [k, x] of xs.entries()) parts.push(cyl(r * (k ? 1 : 0.8), r * (k ? 0.85 : 0.68), h * (0.95 + 0.1 * rng()) + 0.25, 4, c).translate(0, -0.25, 0).rotateY(Math.PI / 4).rotateZ((rng() - 0.5) * lean).rotateX((rng() - 0.5) * lean).translate(x, 0, 0)); // (2026-12-12: the cylinder's own UVs, a tile every two metres; they were scaled again by 0.15 and by half, the grain drawn fifteen times too coarse)
   return xs;
 }
 
@@ -118,7 +118,7 @@ function rails(p: Prop, rng: Rng, bark: Rgb, broken: boolean): Piece[] {
       if (fate < 0.3) continue; // gone
       const [ya, yb] = fate < 0.55 ? [p.h * t, 0.06] : [p.h * t + (rng() - 0.5) * 0.05, p.h * t + (rng() - 0.5) * 0.05]; // one end fallen to the ground
       const len = Math.hypot(b - a, yb - ya);
-      parts.push(tileUv(box(len + 0.12, 0.09, 0.05, 0, 0, 0, scaleRgb(bark, 1.05 + 0.2 * rng())), len + 0.12, 0.3).rotateZ(Math.atan2(yb - ya, b - a)).translate((a + b) / 2, (ya + yb) / 2, 0.072));
+      parts.push(tileUv(box(len + 0.12, 0.09, 0.05, 0, 0, 0, scaleRgb(bark, 1.05 + 0.2 * rng())), len + 0.12, 0.3).rotateZ(Math.atan2(yb - ya, b - a)).translate((a + b) / 2, (ya + yb) / 2, 0.072 + (k % 2) * 0.018 + (p.seed % 3) * 0.006)); // (2026-12-22: a bay's rails lap the next bay's at the post they share, one over the other)
     }
   }
   return [{ mat: 'wood', geo: join(parts) }];

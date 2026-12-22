@@ -16,6 +16,7 @@ import { BONE, blob, DARK, IRON, place, round, wb, type Frame, type Out, type Wa
 import { scaleRgb, type Rgb } from './palette';
 import { onWall } from './furnitureKit';
 import { tint } from './meshKit';
+import { soft, type RoomLedger } from './roomLedger';
 import { doorsOn, slab, stroke, wallOf, type Side } from './roomWalls';
 
 /** The extra groups a hall's walls draw into, beside a furniture's. */
@@ -104,7 +105,7 @@ const DECO: Record<Deco, (x: Ctx) => void> = {
     out.cloth.push(slab(w, y, s, R - 0.005, 1.66, 0.07, 0.2, 1.1, GILT), slab(w, y, s, R - 0.005, 1.66, 0.07, 0.26, 3.9, GILT), slab(w, y, s, R - 0.01, 0.5, 0.08, 0.3, 4.12, GILT));
   },
   drapes({ w, y, s, glow, put, out, open }) {
-    const top = open ? 2.6 : 5.6;
+    const top = open ? 2.6 : 5.15; // (2026-12-22: under a hall's cornice and its modillions; hung to 5.6, they stood in the Outsider's and he lost them)
     const cloth = put.colour ?? scaleRgb(glow, 0.5);
     for (let k = 0; k < 9; k++) out.cloth.push(slab(w, y, s - 1.2 + k * 0.3, k % 2 ? 0.2 : 0.12, 0.32, 0.1, top - 0.1, 0.1, scaleRgb(cloth, k % 2 ? 1 : 0.72)));
     out.wall.push(slab(w, y, s, 0.25, 2.8, 0.08, 0.08, top, IRON));
@@ -122,14 +123,14 @@ const DECO: Record<Deco, (x: Ctx) => void> = {
   charts({ w, y, s, rng, out }) { // sea charts pinned up, their coasts inked
     for (const k of [-0.65, 0.65]) {
       const [cs, lo] = [s + k, 1.5 + rng() * 0.3];
-      out.cloth.push(slab(w, y, cs, 0.03, 1.1, 0.03, 0.8, lo, PAPER));
+      out.cloth.push(slab(w, y, cs + 0.013, 0.03, 1.1, 0.03, 0.8, lo, PAPER)); // (off the round centimetres the wall's posts stand at)
       for (let j = 0; j < 4; j++) out.trim.push(stroke(w, y, cs - 0.4 + j * 0.2, lo + 0.2 + rng() * 0.4, cs - 0.2 + j * 0.2, lo + 0.2 + rng() * 0.4, 0.06, 0.03, 0.02, [0.24, 0.28, 0.36]));
     }
   },
   papers({ w, y, s, rng, out }) {
     for (let k = 0; k < 7; k++) {
       const [ps, py, tilt] = [s - 1.1 + rng() * 2.2, 1.2 + rng() * 1.8, (rng() - 0.5) * 0.4];
-      out.cloth.push(stroke(w, y, ps - tilt * 0.2, py, ps + tilt * 0.2, py + 0.36, 0.03 + k * 0.004, 0.28, 0.02, scaleRgb(PAPER, 0.85 + rng() * 0.2)));
+      out.cloth.push(stroke(w, y, ps - tilt * 0.2, py, ps + tilt * 0.2, py + 0.36, 0.035 + (k % 4) * 0.01, 0.28, 0.02, scaleRgb(PAPER, 0.85 + rng() * 0.2))); // (each on those under it, and between the wall's own depths)
     }
   },
   slant({ w, y, s, out, open }) { // timbers braced against a wall that leans
@@ -178,8 +179,24 @@ function farPiece(kind: FarPiece, w: Wall, y: number, c: Rgb, glow: Rgb, out: Ha
 /** The slots along a wall, metres from its middle: between a great hall's buttresses (at ±8 and ±16), or every eight metres. */
 const slots = (r: RoomLayout): number[] => (r.size === 3 ? [-20, -12, -4, 4, 12, 20] : [-4, 4]);
 
-/** What a boss hall's lore builds on its walls, into `out`; `avoid` are the torches and the set's pieces, which keep their places. */
-export function hallWalls(d: DungeonLayout, r: RoomLayout, lore: HallLore, c: Rgb, open: boolean, avoid: readonly Spot[], out: HallOut): void {
+/** Metres along the wall a thing may stand from its slot, still between the same two buttresses, where something of the hall's own builder has the slot itself (2026-12-22: it was let go, and a hall lost most of its niches). */
+const SHIFTS = [0, 0.8, -0.8, 1.6, -1.6, 2.2, -2.2] as const;
+
+const empty = (): HallOut => ({ wall: [], wood: [], beam: [], polishedWood: [], trim: [], glow: [], cloth: [], shine: [], faint: [] });
+
+/** What a boss hall's lore builds on its walls, into `out`; `avoid` are the torches and the set's pieces, which keep their places, and `ledger` what the hall's own builder laid: a piece that would stand in it is let go. */
+export function hallWalls(d: DungeonLayout, r: RoomLayout, lore: HallLore, c: Rgb, open: boolean, avoid: readonly Spot[], into: HallOut, ledger?: RoomLedger): void {
+  const stand = (build: (out: HallOut) => void, grows = false): boolean => {
+    const out = empty();
+    build(out);
+    if (ledger?.meets(Object.values(out).flat(), grows)) return false;
+    for (const key of Object.keys(out) as (keyof HallOut)[]) {
+      const laid = grows ? out[key].map(soft) : out[key];
+      ledger?.add(laid, true);
+      into[key].push(...laid);
+    }
+    return true;
+  };
   const inner = r.half - DUNGEON.wall / 2;
   const free = (w: Wall, side: Side, s: number, half: number): boolean => {
     if (doorsOn(d, r, side).some((o) => Math.abs(o - s) < DUNGEON.door / 2 + half + 0.4)) return false;
@@ -192,16 +209,19 @@ export function hallWalls(d: DungeonLayout, r: RoomLayout, lore: HallLore, c: Rg
       const w = wallOf(r, side, inner);
       slots(r).forEach((s, k) => {
         const key = `${side}${s}`;
-        if (k % (put.every ?? 1) !== 0 || taken.has(key) || !free(w, side, s, 1.3)) return;
-        taken.add(key);
-        const x: Ctx = { w, y: r.level, s, c, glow: lore.glow, put, out, rng: createRng(Math.round((s + 40) * 977 + k * 31 + side.charCodeAt(1)) >>> 0), open };
-        if (put.what in DECO) DECO[put.what as Deco](x);
-        else place(put.what as WallItem, { wall: w, s, y: r.level, c, rng: x.rng, out });
+        if (k % (put.every ?? 1) !== 0 || taken.has(key)) return;
+        const stood = SHIFTS.some((shift) => free(w, side, s + shift, 1.3) && stand((out) => {
+          const x: Ctx = { w, y: r.level, s: s + shift, c, glow: lore.glow, put, out, rng: createRng(Math.round((s + 40) * 977 + k * 31 + side.charCodeAt(1)) >>> 0), open };
+          if (put.what in DECO) DECO[put.what as Deco](x);
+          else place(put.what as WallItem, { wall: w, s: s + shift, y: r.level, c, rng: x.rng, out });
+        }, put.what === 'roots')); // (roots come down over whatever the wall bears)
+        if (stood) taken.add(key);
       });
     }
   }
   if (lore.far) {
     const w = wallOf(r, 'v+', inner);
-    if (free(w, 'v+', 0, 2.2)) farPiece(lore.far, w, r.level, c, lore.glow, out);
+    const far = lore.far;
+    if (free(w, 'v+', 0, 2.2)) stand((out) => farPiece(far, w, r.level, c, lore.glow, out));
   }
 }

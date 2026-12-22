@@ -24,7 +24,7 @@ export interface ModelInfo {
   round: boolean; // a standing thing: its footprint a circle, else a box
   tris: number;
   solids?: readonly Solid[]; // what a body cannot walk through (a doorway, an arch or a colonnade is boxes about its opening); absent: its footprint as one shape
-  anchors?: readonly (readonly [number, number, number])[]; // where a flame or a light sits in it (a torch's bowl, a brazier's coals), in its own frame
+  anchors?: readonly (readonly [number, number, number, number])[]; // where its fire burns, in its own frame (a brazier's coals, a candle's top), and (2026-12-22) how wide a bed of coals it holds there: 0 for a wick
 }
 
 export const MODEL_INFO: Readonly<Record<string, ModelInfo>> = { ...KENNEY_INFO, ...BOSS_INFO, ...GATE_INFO, ...WEB_INFO };

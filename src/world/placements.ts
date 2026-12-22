@@ -261,6 +261,7 @@ function build(): WorldLayout {
       const [caches, boxed] = [echoCaches(def), roundCaches(def)];
       for (const r of layout.rooms) decor.push(...furnish(w, region, def.id, r, sign, gate, spawn, parts, caches.get(r.def.id), boxed.get(r.def.id)));
       editInPlace(`dungeon:${def.id}`, decor); // (the world editor's edits: round 110)
+      for (const d of decor) d.built = true; // (2026-12-22: on a floor, not in the ground: world/propDrop.ts)
       for (const d of decor) propCollide(d, collide);
       const first = layout.rooms[0];
       const on = first && layout.rooms.find((r) => r.def.from === first.def.id); // the way on: a sealed entrance's own axis faced its back wall (round 12)

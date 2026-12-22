@@ -56,6 +56,27 @@ describe('the lamps cast shadows (round 35)', () => {
     expect(scene.overrideMaterial).toBeNull();
   });
 
+  it('draws the shadows of a fire from beyond the thing that holds it, which would seal it in (2026-12-22)', () => {
+    const shadows = createLampShadows();
+    shadows.enabled = true;
+    const pyre = { kind: 'cylinder', x: 0, z: 0, radius: 1.5, y0: -0.5, y1: 7 } as const;
+    const sphinx = { kind: 'obox', x: 40, z: 0, hx: 13, hz: 33, yaw: 0.4, y0: -0.5, y1: 31 } as const;
+    shadows.update([{ ...lamp(0, 0), held: [pyre] }, { ...lamp(1, 40), held: [sphinx] }, lamp(2, 6)], 0.1);
+    const nears: number[] = [];
+    const renderer = {
+      getRenderTarget: () => null,
+      setRenderTarget: () => undefined,
+      clear: () => nears.push(Infinity),
+      render: (_scene: THREE.Scene, camera: THREE.PerspectiveCamera) => nears.push(camera.near),
+    } as unknown as THREE.WebGLRenderer;
+    for (let i = 0; i < 2; i++) shadows.render(renderer, new THREE.Scene(), { x: 9, y: 0.4, z: 0 });
+    expect(nears.some((n) => n > 1.45 && n < 1.9), `${nears}`).toBe(true); // the pyre's: past its timber
+    expect(nears).toContain(LAMP_SHADOWS.near); // the lamp that nothing holds, as before
+    expect(nears).toContain(Infinity); // the sphinx reaches beyond its light: no shadow of it is drawn at all
+    const info = worldUniforms.uLSInfo.value as THREE.Vector4[];
+    expect(info.map((v) => v.x).some((x) => x > 1.45 && x < 1.9)).toBe(true); // and the shader reads the depths by the lens they were drawn through
+  });
+
   it('a lamp keeps its map while it is among the nearest, the nearest few get one, and its shadow comes in over time', () => {
     const s = createLampShadows();
     s.enabled = true;

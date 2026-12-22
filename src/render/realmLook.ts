@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { LOOKS, lookOf, type Look } from '../data/looks';
 import { DUNGEON_LIGHT, NIGHT_DARK, SKY, type Vec3 } from '../data/tuning';
 import type { FxParams, FxState } from './fx';
-import type { PostPass } from './postPass';
+import { layPalette, type PostPass } from './postPass';
 import { createCoatLayer } from './coat';
 import { LAMP_TINT } from './lampTint';
 import { applyRealmLens } from './realmLens';
@@ -104,7 +104,7 @@ export function createRealmLook(post: PostPass): RealmLook {
     for (const [v, t] of [[u.uInk, tints[0]], [u.uShade, tints[1]], [u.uMid, tints[2]], [u.uHigh, tints[3]]] as const) v.value.set(t[0], t[1], t[2]);
     tints.forEach((t, i) => worldUniforms.uSpriteTints.value[i].set(t[0], t[1], t[2])); // and the creatures drawn on take it too (round 83)
     if (!built || apart(eased, built) > 0.003) {
-      u.uPalette.value.set(buildRealmPalette(eased).flat());
+      layPalette(u.tPalette.value, buildRealmPalette(eased));
       built = eased;
     }
     worldUniforms.uFogColor.value.set(...now.haze);

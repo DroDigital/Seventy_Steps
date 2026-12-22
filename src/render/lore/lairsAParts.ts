@@ -89,17 +89,17 @@ export function pipeRun(F: Frame, inner: number, s0: number, s1: number, y: numb
   const n = Math.max(1, Math.round(len / 2.4));
   for (let i = 0; i <= n; i++) {
     const s = s0 + ((s1 - s0) * i) / n;
-    F('wall', bx(0.06, 0.06, inner - z + 0.02, s, y, (z + inner) / 2, IRON), lying(r * 1.35, 0.08, s + 0.12, y, z, k(c, 0.8), 'x', 8));
+    F('wall', bx(0.06, 0.06, inner - z + 0.02, s, y, (z + inner) / 2, IRON), lying(r * 1.35, 0.08, s + Math.sign(s1 - s0) * (i < n ? 0.12 : -0.12), y, z, k(c, 0.8), 'x', 8)); // (the last on the pipe too, not past its end)
   }
   if (o.frost) {
     const ice: G[] = [];
     const m = Math.round(len * o.frost);
     for (let i = 0; i < m; i++) {
       const s = Math.min(s0, s1) + rnd(o.seed ?? 1, i) * len;
-      ice.push(spike(0.035 + 0.03 * rnd(o.seed ?? 1, i + 50), 0.18 + 0.5 * rnd(o.seed ?? 1, i + 90), s, y - r * 0.8, z, k([0.72, 0.86, 0.94], 0.5 + 0.3 * rnd(o.seed ?? 1, i + 7))));
+      ice.push(spike(0.035 + 0.03 * rnd(o.seed ?? 1, i + 50), 0.18 + 0.5 * rnd(o.seed ?? 1, i + 90), s, y - r * 0.8, z, k([0.72, 0.86, 0.94], 0.5 + 0.3 * rnd(o.seed ?? 1, i + 7)), 4 + (i % 3)));
     }
     if (ice.length) F('faint', merged(ice));
-    F('faint', lying(r * 1.08, len * 0.999, mid, y + r * 0.18, z, k([0.72, 0.86, 0.94], 0.55), 'x', 8)); // the rime along its top
+    F('faint', lying(r * 1.16, len * 0.999, mid, y + r * 0.12, z, k([0.72, 0.86, 0.94], 0.55), 'x', 8)); // the rime along its top
   }
 }
 
@@ -119,13 +119,13 @@ export function bones(F: Frame, x: number, z: number, r: number, seed: number, s
     const [a, d, t] = [rnd(seed, i) * Math.PI * 2, rnd(seed, i + 30) * r, rnd(seed, i + 60) * Math.PI];
     const [px, pz] = [x + Math.cos(a) * d, z + Math.sin(a) * d];
     const len = 0.25 + 0.3 * rnd(seed, i + 90);
-    const h = 0.05 + 0.12 * rnd(seed, i + 120) * (1 - d / (r + 0.01));
-    parts.push(tube([px - Math.cos(t) * len / 2, h, pz - Math.sin(t) * len / 2], [px + Math.cos(t) * len / 2, h + 0.06 * rnd(seed, i + 3), pz + Math.sin(t) * len / 2], 0.022, k(tone, 0.75 + 0.3 * rnd(seed, i + 5)), 4));
-    if (i % 3 === 0) parts.push(sp(0.035, px + Math.cos(t) * len / 2, h + 0.02, pz + Math.sin(t) * len / 2, tone, 1, 1, 1, 5));
+    const h = 0.022 + 0.16 * rnd(seed, i + 120) * (1 - d / (r + 0.01)); // one end on the floor, the other propped up on the heap (2026-12-22: some lay on the air)
+    parts.push(tube([px - Math.cos(t) * len / 2, 0.022, pz - Math.sin(t) * len / 2], [px + Math.cos(t) * len / 2, h, pz + Math.sin(t) * len / 2], 0.022, k(tone, 0.75 + 0.3 * rnd(seed, i + 5)), 4));
+    if (i % 3 === 0) parts.push(sp(0.035, px + Math.cos(t) * len / 2, h, pz + Math.sin(t) * len / 2, tone, 1, 1, 1, 5));
   }
   for (let i = 0; i < skulls; i++) {
     const [a, d] = [rnd(seed, i + 200) * Math.PI * 2, rnd(seed, i + 230) * r * 0.6];
-    parts.push(...skull(x + Math.cos(a) * d, 0.1 + 0.08 * rnd(seed, i + 260), z + Math.sin(a) * d, rnd(seed, i + 290) * 6.28, tone));
+    parts.push(...skull(x + Math.cos(a) * d, 0.1 + 0.02 * rnd(seed, i + 260), z + Math.sin(a) * d, rnd(seed, i + 290) * 6.28, tone));
   }
   F('wall', merged(parts));
 }

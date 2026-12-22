@@ -46,7 +46,7 @@ export const nyarlathotep: PlaceFn = (c: Court, h: House) => {
   for (const a of [G + 6, G - 4.6, G - 10, G - 15.4]) {
     for (const side of [1, -1]) {
       const cc = side * LANE;
-      c.built('nya_slave', a, cc, { face: side > 0 ? 'right' : 'left', size: [1.1, 0.9, 2.1 * GIANT], tint: [0.07, 0.06, 0.065], lit: 'torch', flame: a < G ? 1.4 : 1 }); // (render/lore/placesENyarlathotep.ts: his torch-helmet, wand, silk and trumpet)
+      c.built('nya_slave', a, cc, { y: -0.08, face: side > 0 ? 'right' : 'left', size: [1.1, 0.9, 2.1 * GIANT], tint: [0.07, 0.06, 0.065], lit: 'torch', flame: a < G ? 1.4 : 1 }); // (render/lore/placesENyarlathotep.ts: his torch-helmet, wand, silk and trumpet)
       c.emit({ at: [a, cc - side * 2.6], y: [6.2, 6.6], r: 0.3, rate: 0.5, life: [1.6, 2.6], size: [0.45, 0.7], colour: [0.86, 0.88, 1], alpha: 0.85, rise: 0.9, drift: 0.3, shape: 'note', glow: true, reach: 110 }); // the trumpet's note
       if (a < G) c.emit({ at: [a, cc], y: [6.8, 7.4], r: 0.4, rate: 1.4, life: [3, 5], size: [0.7, 1.2], grow: 2.2, colour: [0.5, 0.46, 0.56], alpha: 0.22, rise: 1.1, drift: 0.35, shape: 'wisp', reach: 110 }); // the balsams' fume
     }

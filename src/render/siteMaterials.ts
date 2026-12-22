@@ -11,7 +11,7 @@ import { createWorldMaterial } from './worldMaterial';
 
 type SiteTexture = KitTexture | FloorArt | 'cloth';
 /** A material group. The `+` suffix brings attached detail forward at depth ties. */
-type Still = 'polishedWood+' | KitTexture | 'glow' | 'faint' | `${SiteTexture | 'glow' | 'faint'}+`;
+type Still = 'polishedWood+' | 'iron+' | KitTexture | 'glow' | 'faint' | `${SiteTexture | 'glow' | 'faint'}+`;
 /** ...and the `~` suffix is what moves of itself (2026-12-12; render/motion.ts), a mesh of its own; the `^` suffix what a foot presses, a cushion of moss (2026-12-15; the world shader's TREAD block). */
 export type Group = Still | `${Still}~` | `${Still}^`;
 
@@ -38,14 +38,15 @@ export const material = (group: Group): THREE.ShaderMaterial => {
     const still = move || tread ? group.slice(0, -1) : group;
     const relief = still.endsWith('+');
     const polished = still === 'polishedWood+';
-    const texture = polished ? 'wood' : (relief ? still.slice(0, -1) : still) as SiteTexture | 'glow' | 'faint';
+    const iron = still === 'iron+'; // forged: no pattern of its own, and it glints (2026-12-22)
+    const texture = polished ? 'wood' : iron ? 'cloth' : (relief ? still.slice(0, -1) : still) as SiteTexture | 'glow' | 'faint';
     const o = texture === 'glow' ? { texture: 'cloth' as const, emissive: 1 }
       : texture === 'faint' ? { texture: 'cloth' as const, emissive: DUNGEON_LIGHT.faint }
       : {
         texture, vary: 0.7, bomb: UNPATTERNED.has(texture), patternOffset: PATTERN_OFFSETS[texture],
         ...(siteUvScale(texture) !== 1 && { uvScale: [siteUvScale(texture), siteUvScale(texture)] as const }),
       };
-    m = createWorldMaterial({ seed: SITE_SEED, vertexColors: true, vertexSnap: false, finish: polished ? 'polished' : undefined, grime: 'vary' in o ? [0.5, 0] : undefined, ...o, ...(move && { move: true }), ...(tread && { tread: true }) }); // (2026-12-12: a dungeon's walls are streaked with damp; no moss on a floor that never sees the sky)
+    m = createWorldMaterial({ seed: SITE_SEED, vertexColors: true, vertexSnap: false, finish: polished ? 'polished' : iron ? 'metal' : undefined, neutralCloth: iron || undefined, grime: 'vary' in o ? [0.5, 0] : undefined, ...o, ...(move && { move: true }), ...(tread && { tread: true }) }); // (2026-12-12: a dungeon's walls are streaked with damp; no moss on a floor that never sees the sky)
     if (relief) Object.assign(m, { polygonOffset: true, polygonOffsetUnits: -4 }); // Resolve depth ties without pulling trim through a wall at a grazing angle.
     materials.set(group, m);
   }

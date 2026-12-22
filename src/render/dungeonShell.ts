@@ -19,6 +19,7 @@ import { floorRange, kitOfRoom, type DungeonLayout, type RoomLayout } from '../w
 import { MOUND_BAND, MOUND_FOOT, type BoxPart, type Part } from '../world/dungeonParts';
 import { bankEnds, grounded, outerFace, sweeps, type BankEnd } from '../world/moundBanks';
 import { DIRS } from '../world/worldMap';
+import { cutAway, type CutBox } from './cutAway';
 import { box, tileUv, tint } from './meshKit';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
 import { crownStones, portal, turfOf } from './shellBarrow';
@@ -30,6 +31,7 @@ import type { Group } from './siteMeshes';
 export interface ShellPiece {
   texture: Group;
   geo: THREE.BufferGeometry;
+  within?: true; // seen from inside: a roof's beams
 }
 
 const DARK_WOOD: Rgb = [0.42, 0.36, 0.3];
@@ -187,8 +189,29 @@ function beams(r: RoomLayout): THREE.BufferGeometry[] {
   return out;
 }
 
-/** What a dungeon wears outside, and its beams within. */
+/** Metres into the wall before a room that what stands outside it stops. */
+const BURIED = 0.06;
+
+/** What a room is within: its floor to the middle of its ceiling, between its walls' faces and a little into them. */
+function insideOf(r: RoomLayout): CutBox {
+  const half = r.half - DUNGEON.wall / 2 + BURIED;
+  return { min: [r.x - half, floorRange(r)[0] - 0.02, r.z - half], max: [r.x + half, top(r) + 0.2, r.z + half] };
+}
+
+/**
+ * What a dungeon wears outside, and its beams within. (2026-12-22: nothing of the outside shows in a room. A room's roof, attic wall and
+ * dressings run on past its walls' faces, over a room beside it as low as itself; where that one is taller, the roof stood out of its wall
+ * by up to a metre, and the attic wall lay in the wall's own face and flickered there. All of it is cut away where a room is.)
+ */
 export function dungeonShell(d: DungeonLayout, parts: readonly Part[], tone: (kit: DungeonKit) => Rgb): ShellPiece[] {
+  const rooms = d.rooms.map(insideOf);
+  return worn(d, parts, tone).flatMap((s) => {
+    const geo = s.within ? s.geo : cutAway(s.geo, rooms);
+    return geo ? [geo === s.geo ? s : { ...s, geo }] : [];
+  });
+}
+
+function worn(d: DungeonLayout, parts: readonly Part[], tone: (kit: DungeonKit) => Rgb): ShellPiece[] {
   const out: ShellPiece[] = [];
   const seed = Math.abs(Math.round(d.origin.x * 3 + d.origin.z * 7));
   const region = getRegion(d.region);
@@ -200,7 +223,7 @@ export function dungeonShell(d: DungeonLayout, parts: readonly Part[], tone: (ki
   let entrance = true; // the first house room above the ground (the entrance's, as the rooms are listed) bears the tower
   for (const r of d.rooms) {
     const kit = kitOfRoom(d, r);
-    if (kit.roof === 'beams') out.push(...beams(r).map((geo) => ({ texture: 'wood' as const, geo })));
+    if (kit.roof === 'beams') out.push(...beams(r).map((geo) => ({ texture: 'wood' as const, geo, within: true as const })));
     if (kit.shell === 'mound' && kit.roof !== 'open') {
       out.push({ texture: turf.texture, geo: cap(r, turf.tint, seed) });
       if (top(r) + RIM > d.base) out.push(...crownStones(r, top(r), (x, z) => capHeight(r, x, z, seed), earth(kit), crowns, seed));

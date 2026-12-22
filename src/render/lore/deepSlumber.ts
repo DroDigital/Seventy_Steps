@@ -16,20 +16,16 @@ import { ball, cube, cyl, frame, lathe, limb, rnd, type Frame, type G } from './
 import { clearOfWays } from './deepSkyline';
 
 const BRONZE: Rgb = [0.62, 0.46, 0.24];
-const FLAME: Rgb = [1.2, 0.8, 0.42];
 const ROOT: Rgb = [0.3, 0.24, 0.2];
 const FUNGUS: Rgb = [0.72, 0.9, 0.95]; // the wood's cold phosphor, a bluish white (no anomaly hue)
 
-/** A lamp of bronze on a chain from the vault, swinging a little, lit. */
+/** A lamp of bronze on a chain from the vault, lit. (2026-12-22: it hangs still: it swung, and its flame was an egg of light beside a second flame that did not.) */
 function lamp(x: RoomCtx, f: Frame, u: number, v: number, k: number): void {
   const top = x.top - x.floor;
-  const pivot: [number, number, number] = [u, top, v];
-  const m = { pivot, axis: [1, 0, 0.3] as const, swing: 0.04, rate: 0.55 + k * 0.07, phase: k * 1.9 };
   f.put('wall', cube(0.36, 0.08, 0.36, u, top - 0.04, v, scaleRgb(BRONZE, 0.7))); // its hook-plate on the vault
-  f.put('wall', [limb(pivot, [u, top - 1.9, v], 0.025, 0.025, scaleRgb(BRONZE, 0.6), 4), lathe([[0.04, 0], [0.26, 0.08], [0.34, 0.22], [0.2, 0.3], [0.12, 0.32]], u, top - 2.3, v, BRONZE, 10)], m);
-  for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2; f.put('wall', limb([u, top - 1.9, v], [u + Math.cos(a) * 0.28, top - 2.06, v + Math.sin(a) * 0.28], 0.015, 0.015, scaleRgb(BRONZE, 0.6), 3), m); }
-  f.put('glow', ball(0.1, u, top - 1.94, v, FLAME, 1, [1, 1.6, 1]), m);
-  f.light('fire', u, top - 2.1, v, 0.3); // (a dungeon's flames are torches and fires: tests/worldLights.test.ts)
+  f.put('wall', [limb([u, top, v], [u, top - 1.5, v], 0.025, 0.025, scaleRgb(BRONZE, 0.6), 4), lathe([[0.04, 0], [0.26, 0.08], [0.34, 0.22], [0.2, 0.3], [0.13, 0.32], [0.11, 0.3], [0, 0.27]], u, top - 2.3, v, BRONZE, 16), cyl(0.045, 0.028, 0.09, u, top - 2.04, v, scaleRgb(BRONZE, 0.45), 8)]);
+  for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2 + k; f.put('wall', limb([u, top - 1.5, v], [u + Math.cos(a) * 0.31, top - 2.06, v + Math.sin(a) * 0.31], 0.015, 0.015, scaleRgb(BRONZE, 0.6), 4)); }
+  f.light('fire', u, top - 1.8, v, { burns: 'wick', flame: 1.15, seat: -0.16 }); // (a dungeon's flames are torches and fires: tests/worldLights.test.ts)
 }
 
 /** The winged disc of the priests' temple over the way on, cut in low relief on the far wall above its lintel. */
@@ -50,7 +46,7 @@ function censer(x: RoomCtx, f: Frame, u: number, v: number, k: number): void {
   const m = { pivot, axis: [1, 0, 0] as const, swing: 0.1, rate: 0.7 + k * 0.05, phase: k * 2.3 };
   f.put('wall', cube(0.4, 0.08, 0.4, u, top - 0.04, v, scaleRgb(BRONZE, 0.6)));
   f.put('wall', [limb(pivot, [u, 2.9, v], 0.03, 0.03, scaleRgb(BRONZE, 0.55), 4), lathe([[0.05, 0], [0.3, 0.12], [0.34, 0.36], [0.28, 0.42], [0.16, 0.6], [0.04, 0.72]], u, 2.2, v, BRONZE, 10)], m);
-  f.put('glow', ball(0.13, u, 2.6, v, [1.2, 0.5, 0.2], 1, [1.3, 0.7, 1.3]), m);
+  f.put('glow', ball(0.2, u, 2.6, v, [1.2, 0.5, 0.2], 1, [1.5, 0.6, 1.5]), m); // its coals, filling the bowl
 }
 
 /** A bearded face crowned with the pshent cut huge in the rock of the far wall: about 4.4 m from beard to crown. */
@@ -87,7 +83,7 @@ function wood(x: RoomCtx, f: Frame): void {
     for (let j = 1; j <= 5; j++) {
       const y = top - (top - low) * (j / 5);
       const p: [number, number, number] = [u + nu * r * 0.6 + (side === 0 ? (rnd(k, j) - 0.5) * 0.9 : 0), y, v + nv * r * 0.6 + (side === 0 ? 0 : (rnd(k, j) - 0.5) * 0.9)];
-      parts.push(limb(prev, p, r * (1 - (j - 1) * 0.15), r * (1 - j * 0.15), scaleRgb(ROOT, 0.85 + rnd(k, j + 9) * 0.3), 5));
+      parts.push(limb(prev, p, r * (1 - (j - 1) * 0.15), r * (1 - j * 0.15), scaleRgb(ROOT, 0.85 + rnd(k, 9) * 0.3), 5 + (i % 2))); // (one root, one shade: two lengths of it meet in one plane)
       prev = p;
     }
     f.put('wood', parts);

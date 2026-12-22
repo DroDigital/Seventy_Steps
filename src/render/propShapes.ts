@@ -23,6 +23,7 @@ import { fenceOf, wallOf } from './fieldForms';
 import { ruinOf } from './ruinForms';
 import { setPieces } from './setShapes';
 import { steeplePieces } from './steepleShape';
+import type { Burns } from './fireSeat';
 import { box, tileUv, tint } from './meshKit';
 import { cyl, join, lump, stem, topCoat } from './propKit';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
@@ -41,6 +42,9 @@ export interface Piece {
   at?: readonly [number, number, number]; // ...from here in the prop's frame (else from its middle: a piece with no geometry must say)
   flame?: number; // the pixel flame of a fire, torch or lamp here, this many times the size its kind has (render/worldLights.ts; default 1)
   seat?: number; // and its foot this far from the light (under it, negative), where its kind's `base` does not say
+  burns?: Burns; // what burns here, where its kind of light does not say; how wide it lies; and each of its wicks, in the prop's frame (render/fireSeat.ts)
+  bed?: number;
+  wicks?: readonly (readonly [number, number, number, number?])[];
   glass?: readonly [number, number, number]; // a window's pane: its glow sits there, seen only from before it (worldLights.ts)
   pane?: number; // a lit window's seed: who lives behind it (paneLife.ts; round 18)
   smoke?: readonly (readonly [number, number, number])[]; // the tops of the chimneys this piece is, in the prop's frame: smoke goes up from them (chimneys.ts; round 34)
@@ -127,6 +131,7 @@ function lamp(p: Prop): Piece[] {
     cyl(LAMP_POST.collarR, LAMP_POST.collarR, LAMP_POST.collarH, 12, IRON).translate(0, p.h * LAMP_POST.collarAt, 0), // a collar
     box(0.6, 0.04, 0.04, 0, p.h - 0.35, 0, IRON), // the lamplighter's ladder bar
     quad(0.2, 0.13, 0.05, p.h + 0.02, IRON), // the lantern's seat...
+    tint(new THREE.CylinderGeometry(0.018, 0.045, 0.1, 8).translate(0, p.h + 0.09, 0), IRON), // ...its burner...
     quad(0.33, 0.2, 0.16, p.h + 0.55, IRON), // ...its cap...
     tint(new THREE.ConeGeometry(0.24, 0.24, 4).rotateY(Math.PI / 4).translate(0, p.h + 0.75, 0), IRON),
     tint(new THREE.SphereGeometry(0.05, 14, 10).translate(0, p.h + 0.9, 0), IRON), // ...and finial

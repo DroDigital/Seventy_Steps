@@ -113,7 +113,7 @@ const THINGS: Record<RoofThing, (x: Ctx) => void> = {
       const swing = { pivot: [p.x, top, p.z] as const, axis: [Math.cos(a * 3.1), 0, Math.sin(a * 3.1)] as const, swing: 0.1 + rng() * 0.12, rate: 1.1 + rng() * 0.9, phase: rng() * 6.28 }; // 2026-12-12: each on its string, as the tale has them answer him
       out.trim.push(moving(drop(r, u, v, top, len, 0.02, ROPE), swing));
       out.wall.push(moving(tint(new THREE.CylinderGeometry(0.05, 0.05, 0.12, 8).translate(p.x, y - 0.06, p.z), [0.2, 0.3, 0.24]), swing), moving(tint(new THREE.CylinderGeometry(0.13, 0.13, 0.3, 16).translate(p.x, y - 0.27, p.z), [0.16, 0.26, 0.2]), swing));
-      out.wall.push(moving(tint(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 12).translate(p.x, y - 0.36, p.z), [0.42, 0.42, 0.44]), swing));
+      out.wall.push(moving(tint(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 12).translate(p.x, y - 0.41, p.z), [0.42, 0.42, 0.44]), swing)); // (its lead lies on its bottom, seen through the glass)
     }
   },
   icicles({ r, top, floor, out, rng }) {
@@ -122,7 +122,7 @@ const THINGS: Record<RoofThing, (x: Ctx) => void> = {
       const [pu, pv] = rng() > 0.5 ? [u, v] : [v, u];
       const len = Math.min(0.3 + rng() * 1.1, top - floor - LOWEST);
       const p = roomPoint(r, pu, pv);
-      out.wall.push(tint(new THREE.CylinderGeometry(0.06 + rng() * 0.05, 0.01, len, 8).translate(p.x, top - 0.65 - len / 2, p.z), [0.82, 0.88, 0.94]));
+      out.wall.push(tint(new THREE.CylinderGeometry(0.06 + rng() * 0.05, 0.01, len, 8).translate(p.x, top + 0.02 - len / 2, p.z), [0.82, 0.88, 0.94])); // (from the ceiling itself: 2026-12-22, they hung 65 cm under it)
     }
   },
   ropes({ r, top, floor, out, rng }) {

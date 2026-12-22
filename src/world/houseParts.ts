@@ -36,6 +36,12 @@ export function tower(h: House, y: number, x: number, z: number, yaw: number, he
   return { kind: 'set', x, y, z, w: half, d: half, h: height, yaw, seed, set: look };
 }
 
+/** The towers a wall carries at its intervals, less any that would stand in one placed by hand (`named`: a corner's, the gate's two) or within a pace of it (2026-12-22: the reservoir's corners and a balefire of the Black River's stood one tower inside another). */
+export function apartTowers(props: readonly Prop[], named: readonly Prop[]): Prop[] {
+  const near = (p: Prop): boolean => named.some((q) => Math.hypot(p.x - q.x, p.z - q.z) < 1.5 * (p.w + q.w));
+  return props.filter((p) => !(p.set?.id.startsWith('house_tower') && near(p)));
+}
+
 /**
  * The gate: a hidden piece (data/arena.ts) whose seal stands until the investigator comes near, and then opens (round 69: it no longer waits on the horror being found; round 76: its leaves are its
  * horror's, data/gateStyles.ts). `front`: the way out of the gate, which says which way the wall runs (along x at a gate that faces north or

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { FLAME_ATLAS, FLAME_CELLS, PUFF_CELLS } from '../src/data/flameAtlas';
 import { LIGHTS } from '../src/data/tuning';
 import { createFireLife } from '../src/render/fireLife';
-import { createFlames, flameAtlasTexture, FLAME_HUES } from '../src/render/flames';
+import { createFlames, flameAtlasTexture, FLAME_HUES, FLAME_MARK } from '../src/render/flames';
 import type { ParticleSpec, Particles } from '../src/render/particles';
 import { PARTICLE_SHAPES } from '../src/render/particles';
 import { worldUniforms } from '../src/render/worldMaterial';
@@ -64,6 +64,21 @@ describe('the flame flipbook (round 79: a free pixel animation, baked by tools/f
 });
 
 describe('a batch of flames', () => {
+  it('is drawn from the farthest to the nearest as the eye sees them, each with all that is its own', () => {
+    const f = createFlames(4);
+    f.begin({ x: 0, y: 1, z: 0 });
+    f.put(0, 0, 2, 0.5, 0.1, 1, 'warm', 1, 'torch', 0.4, [1, 0, 0]);
+    f.put(0, 0, 9, 0.7, 0.2, -1, 'cold', 0.8, 'hearth');
+    f.put(0, 0, -5, 0.6, 0.3, 1, 'warm', 1);
+    f.end();
+    const of = (name: string): THREE.InstancedBufferAttribute => (f.mesh.geometry as THREE.InstancedBufferGeometry).getAttribute(name) as THREE.InstancedBufferAttribute;
+    expect([0, 1, 2].map((i) => of('aFlame').getZ(i))).toEqual([9, -5, 2]);
+    expect([0, 1, 2].map((i) => +of('aFlame').getW(i).toFixed(3))).toEqual([0.7, 0.6, 0.5]);
+    expect([0, 1, 2].map((i) => +of('aBeat').getX(i).toFixed(3))).toEqual([0.2, 0.3, 0.1]);
+    expect([0, 1, 2].map((i) => +of('aForm').getY(i).toFixed(3))).toEqual([-1, -1, 0.4]);
+    expect([0, 1, 2].map((i) => [of('aAxis').getX(i), of('aAxis').getY(i), of('aAxis').getZ(i)])).toEqual([[0, 1, 0], [0, 1, 0], [1, 0, 0]]); // (up, but for the one thrown sideways)
+  });
+
   it('fills between begin and end, and says when it is full', () => {
     const f = createFlames(3);
     f.begin();
@@ -78,14 +93,21 @@ describe('a batch of flames', () => {
     expect((f.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount).toBe(0);
   });
 
-  it('writes its own surface tag with its own depth, so the post pass never mirrors wet ground or grades a person into it', () => {
-    const m = createFlames(1).mesh.material as THREE.ShaderMaterial;
+  it('adds its light to what it stands before, and lays its own mark and depth over its body in a draw of its own (2026-12-22), so the post pass never mirrors wet ground, shades a corner or grades a person into it', () => {
+    const { mesh } = createFlames(1);
+    const light = mesh.material as THREE.ShaderMaterial;
+    expect(light.depthWrite).toBe(false);
+    expect(light.transparent).toBe(true);
+    const stamp = mesh.children[0] as THREE.Mesh;
+    expect(stamp.geometry).toBe(mesh.geometry); // the very same flames
+    expect(stamp.renderOrder).toBeGreaterThan(mesh.renderOrder);
+    const m = stamp.material as THREE.ShaderMaterial;
     expect(m.depthWrite).toBe(true);
+    expect(m.fragmentShader).toContain(`gl_FragColor = vec4(0.0, 0.0, 0.0, ${FLAME_MARK.toFixed(1)});`);
     expect(m.blending).toBe(THREE.CustomBlending);
-    expect(m.blendEquationAlpha).toBe(THREE.AddEquation);
-    expect(m.blendSrcAlpha).toBe(THREE.OneFactor); // the flame's alpha (1: dry, in the palette, no person)...
-    expect(m.blendDstAlpha).toBe(THREE.ZeroFactor); // ...in place of the tag of what it stands before
-    expect(m.fragmentShader).toMatch(/gl_FragColor = vec4\([^;]*, 1\.0\);/);
+    expect([m.blendSrc, m.blendDst]).toEqual([THREE.ZeroFactor, THREE.OneFactor]); // its colour is left as it is...
+    expect([m.blendSrcAlpha, m.blendDstAlpha]).toEqual([THREE.OneFactor, THREE.ZeroFactor]); // ...and its mark stands in place of what was marked behind it
+    expect(FLAME_MARK).toBeGreaterThan(1); // no matter's, no person's, no wet ground's
   });
 });
 
@@ -113,16 +135,18 @@ describe('the flames of the world lights', () => {
     lights.add(1, [fire]);
     const a = lights.flames.geometry.getAttribute('aFlame');
     const eye = new THREE.Vector3();
+    const tallest = (): number => Array.from({ length: f.count }, (_, i) => i).reduce((t, i) => (a.getW(i) > a.getW(t) ? i : t), 0); // (they lie from the farthest to the nearest)
     lights.update(eye, 0, null);
-    const height = a.getW(0);
+    const height = a.getW(tallest());
     lights.add(1, [{ ...fire, stairs: 1 }]);
     lights.update(eye, 1, null);
-    expect(a.getW(0)).toBeLessThan(height);
-    expect(a.getX(0)).toBe(fire.x);
-    expect(a.getZ(0)).toBe(fire.z);
+    const mid = tallest();
+    expect(a.getW(mid)).toBeLessThan(height);
+    expect(a.getX(mid)).toBe(fire.x);
+    expect(a.getZ(mid)).toBe(fire.z);
     for (let i = 0; i < f.count; i++) {
       expect(a.getY(i)).toBeCloseTo(fire.y + f.base * fire.flame);
-      if (i) expect(a.getW(i)).toBeLessThan(a.getW(0));
+      if (i !== mid) expect(a.getW(i)).toBeLessThan(a.getW(mid));
     }
   });
 

@@ -14,7 +14,7 @@ import { loadFlora } from '../src/render/floraData';
 import { housePieces } from '../src/render/houseMesh';
 import { loadModels } from '../src/render/modelKit';
 import { PERCH, perchOf } from '../src/render/perches';
-import { PROP_DROP } from '../src/render/propMeshes';
+import { PROP_DROP } from '../src/world/propDrop';
 import { propPieces } from '../src/render/propShapes';
 import { settleOnLand } from '../src/render/propSettle';
 import { nestsOf, PERCH_UP, type Nest } from '../src/world/haunts';

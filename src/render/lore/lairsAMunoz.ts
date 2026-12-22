@@ -6,9 +6,12 @@
  * "where a terrible little pool had accumulated". The set pieces (`SHAPES`) and the rooms' own builders (`ROOMS`). Render only.
  */
 
+import { fireMouth } from '../fireBodies';
+import { bowlFire } from '../fireSpot';
+import { soft } from '../roomLedger';
 import { wallWash } from '../wallWash';
 import type { RoomOwnFn } from '../roomOwn';
-import { BRASS, ICE, IRON, MAHOGANY, OAK, RUST, SOOT, bx, chain, cone, cy, disc, gather, k, lathe, lit, loc, lying, merged, mix, mover, ring, rnd, sp, spike, tube, arms, spans, stairAt, type G, type Loc } from './lairsAKit';
+import { BRASS, ICE, IRON, MAHOGANY, OAK, RUST, SOOT, bx, chain, cone, cy, disc, gather, k, lathe, lit, loc, lying, merged, mix, mover, ring, rnd, sp, spike, tube, arms, spans, stairAt, type G, type Loc, hangsAt } from './lairsAKit';
 import { blot, censer, cornice, pendant, picture, pipeRun, valve } from './lairsAParts';
 import type { ShapeFn } from './types';
 import type { Rgb } from '../palette';
@@ -41,11 +44,11 @@ const engine: ShapeFn = (p) => {
   for (const y of [0.9, 1.9, 2.9]) tank.push(ring(0.61 * s, 0.035 * s, 1.0 * s, y * s, -0.5 * s, k(iron, 0.7), 'y', 16));
   tank.push(tube([1.0 * s, 3.9 * s, -0.5 * s], [1.0 * s, 4.45 * s, -0.5 * s], 0.09 * s, mix(iron, RIME, 0.7), 8), tube([1.0 * s, 4.45 * s, -0.5 * s], [3.05 * s, 4.45 * s, -0.5 * s], 0.09 * s, mix(iron, RIME, 0.7), 8), tube([2.3 * s, 1.65 * s, 0.1 * s], [2.3 * s, 4.45 * s, -0.5 * s], 0.06 * s, mix(iron, RIME, 0.5), 6));
   tank.push(lying(0.2 * s, 0.1 * s, 1.0 * s, 2.3 * s, 0.13 * s, BRASS, 'z', 12)); // its gauge
-  const rime: G[] = [sp(0.62 * s, 1.0 * s, 3.66 * s, -0.5 * s, k(RIME, 0.5), 1, 0.42, 1, 12), lying(0.1 * s, 2.0 * s, 2.02 * s, 4.47 * s, -0.5 * s, k(RIME, 0.5), 'x', 8), disc(0.17 * s, 1.0 * s, 2.3 * s, 0.19 * s, [0.6, 0.6, 0.5]).rotateX(Math.PI / 2).translate(0, 2.3 * s + 0.19 * s, 0.19 * s - 2.3 * s)];
+  const rime: G[] = [sp(0.62 * s, 1.0 * s, 3.66 * s, -0.5 * s, k(RIME, 0.5), 1, 0.42, 1, 12), lying(0.118 * s, 2.0 * s, 2.02 * s, 4.462 * s, -0.5 * s, k(RIME, 0.5), 'x', 8), disc(0.17 * s, 1.0 * s, 2.3 * s, 0.19 * s, [0.6, 0.6, 0.5]).rotateX(Math.PI / 2).translate(0, 2.3 * s + 0.19 * s, 0.19 * s - 2.3 * s)];
   rime.pop(); // (the gauge's face is laid below, turned to the front)
   rime.push(disc(0.17 * s, 0, 0, 0, [0.62, 0.62, 0.52]).rotateX(Math.PI / 2).translate(1.0 * s, 2.3 * s, 0.19 * s));
   for (let i = 0; i < 9; i++) rime.push(spike(0.04 * s, (0.2 + 0.45 * rnd(p.seed, i)) * s, (1.2 + i * 0.21) * s, 4.4 * s, -0.5 * s, k(RIME, 0.42 + 0.2 * rnd(p.seed, i + 9))));
-  const wheel: G[] = [ring(fr, 0.13 * s, fx, fy, fz, k(iron, 1.2), 'z', 28), lying(0.26 * s, 0.3 * s, fx, fy, fz, iron, 'z', 10), bx(0.5 * s, 0.34 * s, 0.22 * s, fx, fy + fr - 0.2 * s, fz, k(iron, 0.7))];
+  const wheel: G[] = [ring(fr, 0.13 * s, fx, fy, fz, k(iron, 1.2), 'z', 28), lying(0.26 * s, 0.3 * s, fx, fy, fz, iron, 'z', 10), bx(0.5 * s, 0.34 * s, 0.28 * s, fx, fy + fr - 0.2 * s, fz, k(iron, 0.7))];
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
     wheel.push(tube([fx, fy, fz], [fx + Math.cos(a) * fr, fy + Math.sin(a) * fr, fz], 0.06 * s, k(iron, 1.1), 5));
@@ -87,7 +90,7 @@ const bath: ShapeFn = (p) => {
 /** A bank of the plant's coils on its iron rack: the pipe doubling back on itself a dozen times, white with rime, hung with icicles. */
 const coil: ShapeFn = (p) => {
   const [w, h] = [p.w, p.h];
-  const frame: G[] = [bx(0.1, h, 0.14, -w + 0.05, h / 2, 0, IRON), bx(0.1, h, 0.14, w - 0.05, h / 2, 0, IRON), bx(w * 2, 0.1, 0.14, 0, h - 0.05, 0, IRON), bx(w * 2, 0.12, 0.2, 0, 0.06, 0, k(IRON, 0.8))];
+  const frame: G[] = [bx(0.1, h, 0.14, -w + 0.05, h / 2, 0, IRON), bx(0.1, h, 0.14, w - 0.05, h / 2, 0, IRON), bx(w * 2, 0.1, 0.14, 0, h - 0.05, 0, IRON), bx(w * 2 + 0.04, 0.12, 0.2, 0, 0.06, 0, k(IRON, 0.8))];
   const pipe: G[] = [];
   const n = Math.floor((h - 0.7) / 0.3);
   for (let i = 0; i < n; i++) {
@@ -100,6 +103,42 @@ const coil: ShapeFn = (p) => {
   return gather({ metal: frame, glow: pipe });
 };
 
+/**
+ * A stand of the plant's pipes (2026-12-22: in place of a kit's loose pipes, which had stood in the room as they lay on their maker's
+ * sheet, one above another in the air): two risers bolted to the floor and joined over by a bend, the cross-pipe between them with its
+ * valve and wheel, a gauge, and the return that goes down again beside; rimed toward the top, where the cold runs, and hung with ice.
+ */
+const standpipe: ShapeFn = (p) => {
+  const s = p.h / 2.9;
+  const [a, r, iron] = [0.42 * s, 0.1 * s, k(IRON, 1.15)];
+  const top = p.h - a - r;
+  const cold = (y: number): Rgb => mix(iron, RIME, 0.12 + 0.45 * Math.min(1, y / p.h));
+  const flange = (x: number, y: number, thick = 0.05): G => cy(r * 1.6, r * 1.6, thick * s, x, y, 0, k(cold(y), 0.85), 12);
+  const bolts = (x: number, y: number): G[] => Array.from({ length: 6 }, (_, i) => cy(0.014 * s, 0.014 * s, 0.075 * s, x + Math.cos(i * 1.047) * r * 1.34, y - 0.012 * s, Math.sin(i * 1.047) * r * 1.34, k(iron, 0.7), 5));
+  const metal: G[] = [ring(a, r, 0, top, 0, cold(p.h), 'z', 14, Math.PI)];
+  for (const e of [-1, 1]) {
+    metal.push(tube([e * a, 0, 0], [e * a, 0.6 * s, 0], r, cold(0.3), 12), tube([e * a, 0.6 * s, 0], [e * a, 1.7 * s, 0], r, cold(1.2), 12), tube([e * a, 1.7 * s, 0], [e * a, top, 0], r, cold(2.2), 12));
+    for (const y of [0, 0.56 * s, top - 0.06 * s]) metal.push(flange(e * a, y), ...bolts(e * a, y));
+  }
+  const [cross, turn] = [1.15 * s, 0.34 * s]; // the cross-pipe's height, and how far before it the valve's wheel stands
+  metal.push(lying(r * 0.72, a * 2, 0, cross, 0, cold(cross), 'x', 10), sp(r * 1.35, 0, cross, 0, k(cold(cross), 0.9), 1, 1, 1, 10), tube([0, cross, 0], [0, cross, turn], 0.022 * s, BRASS, 6), lying(r * 0.7, 0.1 * s, 0, cross, r * 1.35, k(iron, 0.85), 'z', 10));
+  for (const e of [-1, 1]) metal.push(lying(r * 1.2, 0.05 * s, e * 0.2 * s, cross, 0, k(cold(cross), 0.8), 'x', 12));
+  const wheel: G[] = [ring(0.15 * s, 0.02 * s, 0, cross, turn, [0.5, 0.16, 0.12], 'z', 16)];
+  for (let i = 0; i < 3; i++) wheel.push(tube([Math.cos(i * 1.047) * -0.15 * s, cross + Math.sin(i * 1.047) * -0.15 * s, turn], [Math.cos(i * 1.047) * 0.15 * s, cross + Math.sin(i * 1.047) * 0.15 * s, turn], 0.013 * s, [0.45, 0.15, 0.11], 5));
+  metal.push(...wheel);
+  const out = a + 0.3 * s; // the return, out from the right riser and down
+  metal.push(lying(r * 0.7, out - a, (out + a) / 2, 0.86 * s, 0, cold(0.9), 'x', 10), sp(r * 0.86, out, 0.86 * s, 0, cold(0.9), 1, 1, 1, 10), tube([out, 0, 0], [out, 0.86 * s, 0], r * 0.7, cold(0.4), 10), cy(r * 1.15, r * 1.15, 0.045 * s, out, 0, 0, k(iron, 0.85), 10));
+  metal.push(lying(0.035 * s, 0.2 * s, -a, 1.95 * s, 0.12 * s, k(BRASS, 0.8), 'z', 6), lying(0.12 * s, 0.07 * s, -a, 1.95 * s, 0.22 * s, BRASS, 'z', 14)); // its gauge
+  const pale: G[] = [disc(0.1 * s, 0, 0, 0, [0.6, 0.6, 0.52]).rotateX(Math.PI / 2).translate(-a, 1.95 * s, 0.258 * s)];
+  const ice: G[] = [];
+  for (let i = 0; i < 9; i++) {
+    const t = 0.35 + (i / 8) * 2.45; // about the bend
+    ice.push(spike(0.026 * s, (0.1 + 0.2 * rnd(p.seed, i)) * s, Math.cos(t) * a, top + Math.sin(t) * a - r * 0.8, 0, k(RIME, 0.4 + 0.18 * rnd(p.seed, i + 20))));
+    if (rnd(p.seed, i + 40) > 0.35) ice.push(spike(0.02 * s, (0.07 + 0.14 * rnd(p.seed, i + 50)) * s, (rnd(p.seed, i + 60) * 2 - 1) * a * 0.85, cross - r * 0.55, 0, k(RIME, 0.36 + 0.16 * rnd(p.seed, i + 70))));
+  }
+  return gather({ metal, stone: pale, glow: ice });
+};
+
 /** His desk: mahogany, a green-shaded lamp, the paper "hideously smeared", and the little pool. */
 const desk: ShapeFn = (p) => {
   const s = p.w / 0.95;
@@ -109,7 +148,7 @@ const desk: ShapeFn = (p) => {
   const shade = cone(0.2 * s, 0.16 * s, -0.6 * s, 1.2 * s, -0.15 * s, [0.12, 0.3, 0.2], 10);
   const paper: G[] = [bx(0.3 * s, 0.012, 0.22 * s, 0.1 * s, 0.82 * s, 0.05 * s, [0.8, 0.77, 0.66]).rotateY(0.2), bx(0.3 * s, 0.012, 0.22 * s, 0.34 * s, 0.825 * s, -0.2 * s, [0.74, 0.7, 0.6])];
   const pool = blot(0.24 * s, 0.22 * s, 0.84 * s, 0.1 * s, [0.07, 0.06, 0.05], p.seed + 3, true, 0.4);
-  return gather({ wood, metal: brass, cloth: [shade], stone: paper, trim: [pool], glow: [sp(0.05 * s, -0.6 * s, 1.2 * s, -0.15 * s, [0.95, 0.8, 0.5], 1, 1, 1, 6)] }, [lit('lamp', -0.6 * s, 1.16 * s, -0.15 * s, 0.5)]);
+  return gather({ wood, metal: brass, cloth: [shade], stone: paper, trim: [pool], glow: [sp(0.05 * s, -0.6 * s, 1.2 * s, -0.15 * s, [0.95, 0.8, 0.5], 1, 1, 1, 6)] }, [lit('lamp', -0.6 * s, 1.16 * s, -0.15 * s, 0)]); // (an electric lamp: no flame stands in it)
 };
 
 /** A heap of coal tipped from the street chute: lumps on a black drift, a shovel left in it. */
@@ -130,13 +169,21 @@ const boiler: ShapeFn = (p) => {
   const [r, h] = [p.w, p.h];
   const body: G[] = [cy(r * 0.95, r * 0.9, h * 0.62, 0, 0.1, 0, k(IRON, 1.05), 14), sp(r * 0.9, 0, h * 0.62 + 0.1, 0, IRON, 1, 0.45, 1, 14), cy(r, r, 0.1, 0, 0, 0, k(IRON, 0.7), 14)];
   for (const y of [0.35, 0.62 * h * 0.5, 0.62 * h - 0.1]) body.push(ring(r * 0.94, 0.04, 0, y, 0, k(IRON, 0.75), 'y', 18));
-  body.push(tube([0, h * 0.8, 0], [0, h, 0], r * 0.22, k(RUST, 0.7), 10), bx(0.7, 0.62, 0.14, 0, 0.72, r * 0.93, k(IRON, 0.8)), bx(0.5, 0.2, 0.12, 0, 0.24, r * 0.95, k(IRON, 0.7)));
-  body.push(bx(0.5, 0.5, 0.05, 0.42, 0.72, r * 0.93 + 0.25, IRON).rotateY(0)); // the door, ajar
-  const fire: G[] = [bx(0.46, 0.4, 0.04, 0, 0.72, r * 0.93 + 0.08, [0.95, 0.42, 0.12]), bx(0.4, 0.1, 0.04, 0, 0.24, r * 0.95 + 0.07, [0.6, 0.2, 0.06])];
-  return gather({ metal: body, glow: fire }, [lit('fire', 0, 0.85, r + 0.25, 0.45)]);
+  body.push(tube([0, h * 0.62 + 0.1, 0], [0, h, 0], r * 0.22, k(RUST, 0.7), 10));
+  // the throat of its firebox, standing out of the drum with the mouth in it (2026-12-22: the mouth was a panel of orange on a plate), the ash pit under it, and the door ajar on its hinge
+  const [back, face] = [r * 0.93, r * 0.93 + 0.3];
+  const deep = face - back;
+  for (const e of [-1, 1]) body.push(bx(0.09, 0.62, deep, e * 0.295, 0.72, (back + face) / 2, k(IRON, 0.8)));
+  body.push(bx(0.5, 0.11, deep, 0, 0.975, (back + face) / 2, k(IRON, 0.8)), bx(0.5, 0.1, deep, 0, 0.46, (back + face) / 2, k(IRON, 0.8)), bx(0.74, 0.04, 0.05, 0, 0.49, face + 0.02, k(IRON, 0.7)));
+  for (const e of [-1, 1]) body.push(bx(0.05, 0.2, deep - 0.06, e * 0.225, 0.24, (back + face) / 2 - 0.03, k(IRON, 0.7)));
+  for (const y of [0.155, 0.325]) body.push(bx(0.5, 0.03, deep - 0.06, 0, y, (back + face) / 2 - 0.03, k(IRON, 0.7)));
+  for (let i = 0; i < 5; i++) body.push(bx(0.022, 0.14, 0.022, -0.16 + i * 0.08, 0.24, face - 0.09, k(IRON, 0.6))); // the grate's ends, over the ash
+  body.push(bx(0.5, 0.5, 0.05, 0.25, 0, 0, IRON).rotateY(-1.1).translate(0.27, 0.72, face + 0.03));
+  const fire: G[] = [fireMouth(0.486, 0.396, deep - 0.05).translate(0, 0.517, face - 0.006), fireMouth(0.386, 0.126, deep - 0.12).translate(0, 0.177, face - 0.075)]; // (set in by a few millimetres: no wall of it in the plane of the iron about it)
+  return gather({ metal: body, glow: fire }, [{ mat: 'glow', ...bowlFire('fire', [0, 0.56, face - 0.15], 0.15, 0.36, 0.85) }]);
 };
 
-export const SHAPES: Readonly<Record<string, ShapeFn>> = { mun_engine: engine, mun_bath: bath, mun_coil: coil, mun_desk: desk, mun_boiler: boiler, mun_coal: coalHeap };
+export const SHAPES: Readonly<Record<string, ShapeFn>> = { mun_engine: engine, mun_bath: bath, mun_coil: coil, mun_pipes: standpipe, mun_desk: desk, mun_boiler: boiler, mun_coal: coalHeap };
 
 /**
  * Rime crept up a wall from its foot (2026-12-14, asked: the frost had grown as glowing snowflakes, stars of fern a metre or more across,
@@ -170,7 +217,7 @@ function frost(F: ReturnType<Loc['to']>, inner: number, a: number, b: number, fo
       stroke(sx, sy, sx + Math.sin(lean + side * 0.7) * bl, sy + Math.cos(lean + side * 0.7) * bl, 0.035, shade * 0.85);
     }
   }
-  if (parts.length) F('faint', merged(parts));
+  if (parts.length) F('faint', soft(merged(parts)));
 }
 
 /** The cold room: the plant across the far wall under its bloom of frost, the mains overhead, censers, the bath, and the trail to the desk. */
@@ -214,7 +261,7 @@ const cold: RoomOwnFn = (x) => {
   L.add('trim', blot(1.8, -19.5, 0.03, 2.5, [0.1, 0.11, 0.12], 4.4, true, 0.3)); // the melt about the bath
   // his study's corner: the sumptuous hangings and the old paintings, out of the cold's reach
   const right = L.to('right');
-  for (const [at, w, h, yy] of [[-17, 1.5, 1.1, 2.6], [-13.6, 1.0, 1.5, 2.7], [-10.4, 1.7, 1.2, 2.5]] as const) picture(right, L.inner, at, yy, w, h, [0.12, 0.1, 0.08]);
+  for (const [at, w, h, yy] of [[-17, 1.5, 1.1, 2.6], [-13.6, 1.0, 1.5, 2.7], [-10.4, 1.7, 1.2, 2.5]] as const) if (hangsAt(x, 'right', at, w + 0.2, yy - h / 2 - 0.1, yy + h / 2 + 0.1)) picture(right, L.inner, at, yy, w, h, [0.12, 0.1, 0.08]); // (2026-12-22: none behind the door he keeps there)
   for (const at of [-20.6, -7.2]) right('cloth', hanging(at, L.inner, L.H, 2.2, HANGING, at));
 };
 
@@ -298,7 +345,7 @@ const parlour: RoomOwnFn = (x) => {
     const F = L.to(s);
     const paper: G[] = [];
     for (let i = -11; i <= 11; i++) if (!L.open[s] || Math.abs(i * 0.62) > 2.1) paper.push(bx(0.2, L.H - 2.7, 0.015, i * 0.62, 1.1 + (L.H - 2.7) / 2, L.inner - 0.012, i % 2 ? [0.42, 0.2, 0.2] : [0.5, 0.44, 0.3]));
-    F('trim', merged(paper));
+    F('trim', soft(merged(paper)));
     const e = L.inner - 0.5;
     for (const [a, b] of L.open[s] ? [[-e, -2.2], [2.2, e]] : [[-e, e]]) F('trim', bx(b! - a!, 0.09, 0.07, (a! + b!) / 2, 1.05, L.inner - 0.035, k(OAK, 1.1))); // the dado's rail, broken at a doorway
   }
@@ -361,7 +408,7 @@ const coal: RoomOwnFn = (x) => {
     for (let i = 0; i < 26; i++) {
       const [a, d] = [rnd(seed, i) * 6.28, Math.sqrt(rnd(seed, i + 30)) * r];
       const sz = 0.14 + 0.12 * rnd(seed, i + 60);
-      parts.push(bx(sz, sz * 0.8, sz, 0, 0, 0, k(SOOT, 0.8 + 0.9 * rnd(seed, i + 90))).rotateY(a).rotateX(0.5).translate(u + Math.cos(a) * d, sz * 0.3 + 0.32 * (1 - d / r), v + Math.sin(a) * d));
+      parts.push(bx(sz, sz * 0.8, sz, 0, 0, 0, k(SOOT, 0.8 + 0.9 * rnd(seed, i + 90))).rotateY(a).rotateX(0.2 + 0.7 * rnd(seed, i + 120)).translate(u + Math.cos(a) * d, sz * 0.25 + 0.324 * r * Math.sqrt(Math.max(0, 1 - (d / (0.9 * r)) ** 2)), v + Math.sin(a) * d)); // (on the heap under it, whose own roundness it follows)
     }
     parts.push(sp(r * 0.9, u, 0, v, k(SOOT, 0.9), 1, 0.36, 1, 9));
     L.add('wall', merged(parts));
@@ -387,7 +434,7 @@ const backHall: RoomOwnFn = (x) => {
     for (let i = 0; i < 6; i++) {
       const bxx = mid - 1.05 + i * 0.42;
       w.F('trim', tube([bxx, 3.55, w.z - 0.06], [bxx, 3.35, w.z - 0.2], 0.008, BRASS, 3));
-      w.F.mov('trim', { pivot: [bxx, 3.35, w.z - 0.2], axis: [0, 0, 1], swing: 0.06 + 0.04 * (i % 3), rate: 2.2 + 0.4 * i, phase: i }, lathe([[0.02, 0], [0.09, 0.02], [0.07, 0.1], [0.02, 0.14]], bxx, 3.12, w.z - 0.2, BRASS, 8));
+      w.F.mov('trim', { pivot: [bxx, 3.35, w.z - 0.2], axis: [0, 0, 1], swing: 0.06 + 0.04 * (i % 3), rate: 2.2 + 0.4 * i, phase: i }, lathe([[0.02, 0], [0.09, 0.02], [0.07, 0.1], [0.02, 0.14]], bxx, 3.21, w.z - 0.2, BRASS, 8));
     }
   }
   for (const s0 of ws) frost(s0.F, s0.z, s0.a, s0.b, () => 0, 1.2, 6, s0.a * 3.3, L.H);

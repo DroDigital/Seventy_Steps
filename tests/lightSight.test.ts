@@ -57,6 +57,15 @@ describe('what the eye can see of a light', () => {
     expect(clearOf(world({ kind: 'cylinder', x: 5, z: 0, radius: 0.5, y0: 0, y1: 3 }), { x: 0, y: 1.7, z: 0 }, { x: 5, y: 0.45, z: 0 }, LIGHTS.sight.pull, LIGHTS.sight.lift)).toBe(false); // not behind a post
   });
 
+  it('a fire is not hidden by the thing that holds it (2026-12-22: the pyres stood sealed in their own timber, and lit nothing), but is by what stands between', () => {
+    const pyre = { kind: 'cylinder', x: 5, z: 0, radius: 1.5, y0: -0.5, y1: 7 } as const;
+    const fire = { x: 5.4, y: 1.4, z: -0.3 };
+    const [from, sight] = [{ x: 0, y: 1.7, z: 0 }, LIGHTS.sight];
+    expect(clearOf(world(pyre), from, fire, sight.pull, sight.lift)).toBe(false);
+    expect(clearOf(world({ ...pyre }), from, { ...fire, held: [pyre] }, sight.pull, sight.lift)).toBe(true); // (the world's own copy of its solid)
+    expect(clearOf(world(pyre, { ...pyre, x: 2, radius: 0.4 }), from, { ...fire, held: [pyre] }, sight.pull, sight.lift)).toBe(false); // a post before it
+  });
+
   it('the ground hides a fire too', () => {
     const hill: CollisionWorld = { colliders: [], off: new Set(), ground: (x) => (x > 3 && x < 7 ? 6 : 0), contain: () => undefined };
     const near = [lightAt(10, 1.2, 0, 'fire')];

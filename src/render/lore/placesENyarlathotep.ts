@@ -12,6 +12,7 @@
 
 import * as THREE from 'three';
 import type { Prop } from '../../world/props';
+import { bowlFire } from '../fireSpot';
 import { insideOut, tileUv, tint } from '../meshKit';
 import { moving } from '../motion';
 import type { Rgb } from '../palette';
@@ -95,7 +96,7 @@ export function nyaSlave(p: Prop): Piece[] {
     { mat: 'glow', geo: merged(wand) },
     { mat: 'stone', geo: moving(merged(arm), blow) },
     { mat: 'metal', geo: moving(merged(horn), blow) },
-    { mat: 'glow', light: p.set?.lit ?? 'torch', at: [0, 8.7 * u, 0.04 * u], flame: p.set?.flame ?? 1.3 },
+    { mat: 'glow', ...bowlFire(p.set?.lit ?? 'torch', [0, 8.63 * u, 0.04 * u], 0.52 * u) }, // (the bowl on his helmet full of fire: it was one torch's flame over the middle of it)
   ];
 }
 
@@ -165,6 +166,6 @@ export function nyaPharaoh(p: Prop): Piece[] {
     { mat: 'metal', geo: merged([...metal, ...beard.slice(1)]) },
     { mat: 'trim', geo: merged(eyes) },
     { mat: 'glow', geo: merged(crown) },
-    { mat: 'glow', light: 'lamp', at: [0, cy + 1.2 * u, 0.4 * u], halo: 2.6 * u, haloGain: 0.55 },
+    { mat: 'glow', light: 'lamp', at: [0, cy + 1.2 * u, 0.4 * u], flame: 0, halo: 2.6 * u, haloGain: 0.55 }, // the crown's own light: no flame
   ];
 }

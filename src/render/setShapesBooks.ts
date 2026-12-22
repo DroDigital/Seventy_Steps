@@ -32,17 +32,18 @@ function spines(parts: THREE.BufferGeometry[], rng: Rng, x0: number, x1: number,
 function cased(p: Prop, rows: number): SolidPiece[] {
   const [rng, c, plinth] = [createRng(p.seed), woodOf(p), 0.12];
   const [w2, d2] = [p.w * 2, p.d * 2];
-  const frame: THREE.BufferGeometry[] = [
-    box(0.05, p.h, d2, -p.w + 0.025, p.h / 2, 0, c), box(0.05, p.h, d2, p.w - 0.025, p.h / 2, 0, c),
-    box(w2, p.h, 0.03, 0, p.h / 2, -p.d + 0.015, scaleRgb(c, 0.8)),
+  const side = p.h - plinth - 0.05;
+  const frame: THREE.BufferGeometry[] = [ // (2026-12-22: joined as a case is, its sides and back stood between a plinth and a top that lap them: flush, each board's face lay in the next one's plane and the two fought)
+    ...[-1, 1].map((e) => box(0.05, side, d2 - 0.03, e * (p.w - 0.04), plinth + side / 2, 0, c)),
+    box(w2 - 0.13, side, 0.03, 0, plinth + side / 2, -p.d + 0.035, scaleRgb(c, 0.8)),
     box(w2, 0.05, d2, 0, p.h - 0.025, 0, c), box(w2, plinth, d2, 0, plinth / 2, 0, scaleRgb(c, 0.9)),
   ];
   const books: THREE.BufferGeometry[] = [];
   const gap = (p.h - plinth - 0.05) / rows;
   for (let r = 0; r < rows; r++) {
     const y = plinth + r * gap;
-    frame.push(box(w2 - 0.1, 0.03, d2 - 0.04, 0, y + 0.015, 0.01, c));
-    spines(books, rng, -p.w + 0.07, p.w - 0.07, y + 0.03, gap - 0.07, d2 - 0.06, p.d - 0.03);
+    frame.push(box(w2 - 0.13, 0.03, d2 - 0.08, 0, y + 0.015, 0.01, c));
+    spines(books, rng, -p.w + 0.075, p.w - 0.075, y + 0.03, gap - 0.07, d2 - 0.09, p.d - 0.04);
   }
   return [{ mat: 'wood', geo: merged(frame) }, { mat: 'cloth', geo: merged(books) }];
 }
@@ -65,10 +66,14 @@ export function bookshelf(p: Prop): SolidPiece[] {
 export function bookpile(p: Prop): SolidPiece[] {
   const [rng, n] = [createRng(p.seed), 5 + (p.seed % 3)];
   const books: THREE.BufferGeometry[] = [];
+  const laid: [number, number, number][] = []; // where each lies, and how high its cover is
   for (let i = 0; i < n; i++) {
     const [bw, bh, bd] = [0.22 + rng() * 0.12, 0.04 + rng() * 0.03, 0.15 + rng() * 0.1];
-    const layer = Math.floor(i / 2);
-    books.push(box(bw, bh, bd, 0, 0, 0, scaleRgb(SPINES[Math.floor(rng() * SPINES.length)]!, 0.7 + 0.4 * rng())).rotateY(rng() * Math.PI).translate((rng() - 0.5) * p.w, layer * 0.07 + bh / 2, (rng() - 0.5) * p.d));
+    const book = box(bw, bh, bd, 0, 0, 0, scaleRgb(SPINES[Math.floor(rng() * SPINES.length)]!, 0.7 + 0.4 * rng())).rotateY(rng() * Math.PI);
+    const [u, v] = [rng() - 0.5, rng() - 0.5];
+    const [x, z, y] = i < 2 ? [u * p.w, v * p.d, 0] : [laid[i - 2]![0] + u * 0.16, laid[i - 2]![1] + v * 0.12, laid[i - 2]![2]]; // two on the floor, each after on the one before last (2026-12-22: some lay on the air)
+    books.push(book.translate(x, y + bh / 2, z));
+    laid.push([x, z, y + bh]);
   }
   return [{ mat: 'cloth', geo: merged(books) }];
 }

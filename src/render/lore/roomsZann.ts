@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { tint } from '../meshKit';
 import type { Rgb } from '../palette';
+import { soft } from '../roomLedger';
 import type { RoomOwnFn } from '../roomOwn';
 import { ball, bar, bx, cy, ends, face, IRON, laneWalls, locOf, mix, mul, PAPER, plank, strand, wallFree, type Geo, type Loc, type Side } from './lairsBKit';
 import { alongWall, flightOf, wallRail } from './flightLairsB';
@@ -27,10 +28,10 @@ const disc = (r: number, t: number, x: number, y: number, z: number, c: Rgb, seg
 
 /** Bare boards laid up a wall from the floor to `top`, between `x0` and `x1` (a wall's frame), with their seams and a batten. */
 function boardWall(x0: number, x1: number, top: number, k: number): { wood: Geo[]; beam: Geo[] } {
-  const wood: Geo[] = [bx(x1 - x0, top, 0.04, (x0 + x1) / 2, top / 2, 0.03, BOARDS)];
+  const wood: Geo[] = [bx(x1 - x0 - 0.014, top, 0.04, (x0 + x1) / 2, top / 2, 0.035, BOARDS)];
   const beam: Geo[] = [];
-  for (let s = x0 + 0.28; s < x1 - 0.1; s += 0.28) beam.push(bx(0.02, top - 0.05, 0.02, s, top / 2, 0.06, mul(BOARDS, 0.55 + ((Math.round(s * 7) + k) % 3) * 0.1)));
-  beam.push(bx(x1 - x0, 0.14, 0.05, (x0 + x1) / 2, 0.07, 0.07, mul(BOARDS, 0.7)));
+  for (let s = x0 + 0.286; s < x1 - 0.1; s += 0.28) beam.push(bx(0.02, top - 0.05, 0.02, s, top / 2, 0.065, mul(BOARDS, 0.55 + ((Math.round(s * 7) + k) % 3) * 0.1)));
+  beam.push(bx(x1 - x0 - 0.014, 0.14, 0.05, (x0 + x1) / 2, 0.07, 0.07, mul(BOARDS, 0.7)));
   return { wood, beam };
 }
 
@@ -97,8 +98,8 @@ const garret: RoomOwnFn = (x) => {
     // Opened inward a third of the way, and swinging there.
     L.sway('wood', { ...swing }, ...leaf.map((g) => g.translate(-hinge[0], 0, -hinge[2]).rotateY(e * 1.1).translate(hinge[0], 0, hinge[2])));
     const s = e * (hw + 0.9);
-    L.add('trim', far.g(bar([s - 1.2, hi + 0.35, 0.42], [s + 1.2, hi + 0.35, 0.42], 0.05, 0.05, IRON)));
-    L.sway('cloth', { pivot: far.p(s, hi + 0.33, 0.42), axis: [1, 0, 0.2 * e], swing: 0.09, rate: 1.3 + e * 0.2, phase: e }, ...[0, 1, 2].map((j) => far.g(bx(0.55, hi - 0.4, 0.08, s + (j - 1) * 0.45, (hi + 0.3) / 2 + 0.1, 0.36 + j * 0.06, mix([0.32, 0.12, 0.1], [0.22, 0.1, 0.1], j % 2)))));
+    L.add('trim', far.g(bar([s - 1.2, hi + 0.35, 0.42], [s + 1.2, hi + 0.35, 0.42], 0.05, 0.05, IRON)), ...[-1.1, 1.1].map((o) => far.g(bar([s + o, hi + 0.35, 0], [s + o, hi + 0.35, 0.42], 0.04, 0.04, IRON)))); // its rod, on two brackets from the wall
+    L.sway('cloth', { pivot: far.p(s, hi + 0.33, 0.42), axis: [1, 0, 0.2 * e], swing: 0.09, rate: 1.3 + e * 0.2, phase: e }, ...[0, 1, 2].map((j) => far.g(bx(0.55, hi - 0.4, 0.08, s + (j - 1) * 0.45, (hi + 0.3) / 2 + 0.1, 0.375 + j * 0.06, mix([0.32, 0.12, 0.1], [0.22, 0.1, 0.1], j % 2)))));
   }
   L.light('sigil', ...(far.p(0, mid, 1.2) as [number, number, number]), { halo: 0.9 });
   // His candle on its bracket by the window, guttering.
@@ -116,10 +117,11 @@ const garret: RoomOwnFn = (x) => {
 function houseFront(L: Loc, w: ReturnType<typeof face>, s: number, wide: number, k: number): void {
   const stone: Rgb = mix([0.56, 0.52, 0.46], [0.46, 0.44, 0.42], k % 3 / 2);
   const lean = ((k * 7) % 5 - 2) * 0.05;
-  L.add('wall', w.g(bx(wide - 0.06, 3.0, 0.1, s, 1.5, 0.05, stone)));
-  L.add('wall', w.g(bx(wide - 0.06, 2.6, 0.5, s, 4.4, 0.55 + Math.abs(lean) * 4, mul(stone, 0.92), 0, lean, 0))); // the overhang
-  L.add('beam', w.g(bx(wide, 0.18, 0.9, s, 3.02, 0.45, [0.26, 0.2, 0.15])));
-  for (const off of [-0.32, 0.32]) L.add('beam', w.g(bar([s + off * wide, 2.2, 0.06], [s + off * wide, 2.95, 0.7], 0.12, 0.12, [0.26, 0.2, 0.15])));
+  L.add('wall', w.g(bx(wide - 0.06, 3.22, 0.1, s, 1.61, 0.05, stone)));
+  L.add('wall', w.g(bx(wide - 0.06, 2.5, 0.83 + Math.abs(lean) * 4, s, 4.52, 0.385 + Math.abs(lean) * 2, mul(stone, 0.92), 0, lean, 0))); // the overhang (2026-12-22: over the doorways' lintels: a hand lower, those by a lane's end were taken out to clear its doorway and their windows left on the air)
+  L.add('beam', w.g(bx(wide, 0.18, 0.9, s, 3.31, 0.45, [0.26, 0.2, 0.15]))); // (2026-12-22: and the beam under it, and its braces, which by a lane's end are short ones, clear of the way through)
+  const byDoor = Math.abs(s) + 0.4 * wide > L.half - 1.75;
+  for (const off of [-0.32, 0.32]) L.add('beam', w.g(byDoor ? bar([s + off * wide, 2.86, 0.06], [s + off * wide, 3.2, 0.3], 0.12, 0.12, [0.26, 0.2, 0.15]) : bar([s + off * wide, 2.48, 0.06], [s + off * wide, 3.23, 0.7], 0.12, 0.12, [0.26, 0.2, 0.15])));
   if (k % 2) {
     L.add('wood', w.g(bx(0.9, 2.1, 0.06, s, 1.05, 0.1, [0.24, 0.18, 0.14])));
     L.add('trim', w.g(bx(0.06, 0.06, 0.04, s + 0.3, 1.0, 0.14, IRON)));
@@ -128,7 +130,7 @@ function houseFront(L: Loc, w: ReturnType<typeof face>, s: number, wide: number,
     for (const e of [-1, 1]) L.add('wood', w.g(bx(0.36, 1.0, 0.04, s + e * 0.55, 1.7, 0.13, mix([0.3, 0.32, 0.26], [0.36, 0.26, 0.2], k % 2))));
   }
   const lit = k % 5 === 2;
-  L.add(lit ? 'glow' : 'trim', w.g(bx(0.6, 0.9, 0.03, s, 4.3, 0.84 + Math.abs(lean) * 4, lit ? [0.86, 0.64, 0.36] : [0.04, 0.04, 0.05])));
+  L.add(lit ? 'glow' : 'trim', w.g(bx(0.6, 0.9, 0.05, s, 4.3, 0.815 + Math.abs(lean) * 4, lit ? [0.86, 0.64, 0.36] : [0.04, 0.04, 0.05])));
   if (lit) L.light('window', ...(w.p(s, 4.3, 1.4) as [number, number, number]));
 }
 
@@ -143,7 +145,7 @@ const corridor = (dress: (L: Loc, w: ReturnType<typeof face>, k: number) => void
 const street = corridor((L, w, k) => {
   const stone: Rgb = [0.36, 0.36, 0.38];
   L.add('wall', w.g(bx(4.0, 5.6, 0.3, 0, 2.8, 0.15, stone)));
-  for (let j = 0; j < 7; j++) L.add('wall', w.g(bx(4.0, 0.04, 0.33, 0, 0.6 + j * 0.75, 0.16, mul(stone, 0.7))));
+  for (let j = 0; j < 7; j++) L.add('wall', w.g(bx(3.98, 0.04, 0.33, 0, 0.6 + j * 0.75, 0.16, mul(stone, 0.7))));
   for (let j = 0; j < 18; j++) L.add('cloth', w.g(cy(0.25 + (j % 3) * 0.08, 0.2, 0.08, -1.7 + (j % 6) * 0.7, 3.2 + Math.floor(j / 6) * 0.8 + ((j + k) % 2) * 0.2, 0.32, [0.12, 0.18, 0.12], 7).rotateX(0)));
 }, (L, w, x0, x1, k) => {
   for (let s = x0 + 0.1, j = 0; s < x1 - 0.8; j++) {
@@ -159,7 +161,7 @@ const lodging = corridor((L, w, k) => {
   L.add('wood', w.g(bx(1.2, 2.3, 0.06, 0, 1.15, 0.05, [0.3, 0.22, 0.16])), w.g(bx(1.5, 0.12, 0.1, 0, 2.36, 0.06, [0.24, 0.18, 0.13])));
   L.add('cloth', w.g(bx(0.16, 0.12, 0.02, 0, 1.8, 0.09, [0.7, 0.62, 0.36])), w.g(bx(0.03, 0.08, 0.02, -0.03 + (k % 2) * 0.05, 1.8, 0.1, [0.1, 0.08, 0.06])));
 }, (L, w, x0, x1) => {
-  for (let s = x0 + 0.3; s < x1 - 0.3; s += 0.9) L.add('trim', w.g(bx(0.5, 0.7, 0.02, s, 2.4 + Math.sin(s * 3) * 0.3, 0.03, [0.5, 0.42, 0.32], 0, 0, Math.sin(s * 5) * 0.2)));
+  for (let s = x0 + 0.3; s < x1 - 0.3; s += 0.9) L.add('trim', soft(w.g(bx(0.5, 0.7, 0.02, s, 2.4 + Math.sin(s * 3) * 0.3, 0.03, [0.5, 0.42, 0.32], 0, 0, Math.sin(s * 5) * 0.2))));
   L.add('trim', w.g(bar([(x0 + x1) / 2, 2.2, 0.03], [(x0 + x1) / 2, 2.25, 0.3], 0.03, 0.03, IRON)));
 });
 
@@ -177,12 +179,13 @@ const flight = (pages: number): RoomOwnFn => (x) => {
     L.add('wood', bar([a, F.y(wall.v(a)) + 0.1, 0.02], [b, F.y(wall.v(b)) + 0.1, 0.02], 0.24, 0.06, [0.2, 0.15, 0.12]));
     alongWall(F, wall, 0.75, (s, y, k) => {
       const hang = 0.8 + ((k * 5) % 4) * 0.35;
-      if (k % 3 !== 2) L.add('trim', wall.w.g(bx(0.5, hang, 0.02, s, y + 4.6 - hang / 2, 0.035, mix([0.52, 0.46, 0.34], [0.42, 0.4, 0.3], (k % 4) / 3), 0, 0, ((k % 5) - 2) * 0.04)));
-      if (k % 4 === 1) L.add('trim', wall.w.g(bx(0.34, 0.5, 0.02, s, y + 4.6 - hang - 0.1, 0.06, mul([0.52, 0.46, 0.34], 0.8), 0, -0.35, 0.2)));
+      if (k % 3 !== 2) L.add('trim', soft(wall.w.g(bx(0.5, hang, 0.02, s, y + 4.6 - hang / 2, 0.035, mix([0.52, 0.46, 0.34], [0.42, 0.4, 0.3], (k % 4) / 3), 0, 0, ((k % 5) - 2) * 0.04))));
+      if (k % 4 === 1) L.add('trim', soft(wall.w.g(bx(0.34, 0.5, 0.02, s, y + 4.6 - hang - 0.1, 0.06, mul([0.52, 0.46, 0.34], 0.8), 0, -0.35, 0.2))));
     }, 0.3);
     alongWall(F, wall, 15 / Math.max(1, pages), (s, y, k) => {
       const yy = y + 1.4 + ((k * 7) % 5) * 0.4;
       L.sway('cloth', { pivot: wall.w.p(s, yy + 0.2, 0.04), axis: [1, 0, 0], swing: 0.12, rate: 1.4 + (k % 4) * 0.3, phase: k * 1.3 }, wall.w.g(bx(0.3, 0.4, 0.008, s, yy, 0.05, mix(PAPER, [0.7, 0.66, 0.54], k % 2), 0, 0, ((k % 3) - 1) * 0.12)));
+      L.add('trim', wall.w.g(bx(0.02, 0.02, 0.07, s, yy + 0.17, 0.035, IRON))); // the nail it is on
       for (let j = 0; j < 4; j++) L.sway('trim', { pivot: wall.w.p(s, yy + 0.2, 0.04), axis: [1, 0, 0], swing: 0.12, rate: 1.4 + (k % 4) * 0.3, phase: k * 1.3 }, wall.w.g(bx(0.24, 0.006, 0.006, s, yy + 0.1 - j * 0.07, 0.058, [0.2, 0.18, 0.16], 0, 0, ((k % 3) - 1) * 0.12)));
     }, 1.2);
   }
@@ -198,8 +201,8 @@ const lodgingHall: RoomOwnFn = (x) => {
     for (const s of [-3.6, 0, 3.6]) {
       if (!wallFree(x, side, s - 0.9, s + 0.9)) continue;
       if ((k + 1) % 3) {
-        L.add('wood', w.g(bx(1.05, 2.2, 0.06, s, 1.1, 0.05, [0.3, 0.22, 0.16])), w.g(bx(1.3, 0.12, 0.1, s, 2.26, 0.06, [0.24, 0.18, 0.13])));
-        L.add('cloth', w.g(bx(0.14, 0.1, 0.02, s, 1.75, 0.09, [0.7, 0.62, 0.36])), w.g(bx(0.03, 0.07, 0.02, s - 0.03 + (k % 2) * 0.06, 1.75, 0.1, [0.1, 0.08, 0.06])));
+        L.add('wood', w.g(bx(1.05, 2.2, 0.06, s, 1.1, 0.055, [0.3, 0.22, 0.16])), w.g(bx(1.3, 0.12, 0.1, s, 2.26, 0.065, [0.24, 0.18, 0.13])));
+        L.add('cloth', w.g(bx(0.14, 0.1, 0.02, s, 1.75, 0.095, [0.7, 0.62, 0.36])), w.g(bx(0.03, 0.07, 0.02, s - 0.03 + (k % 2) * 0.06, 1.75, 0.105, [0.1, 0.08, 0.06])));
         L.add('trim', w.g(ball(0.035, s + 0.38, 1.05, 0.12, BRASS_DULL, 1, 0)));
       } else if (k % 2) {
         L.add('trim', w.g(bx(0.7, 0.9, 0.03, s, 1.9, 0.03, [0.2, 0.16, 0.12])), w.g(bx(0.56, 0.74, 0.02, s, 1.9, 0.05, [0.5, 0.46, 0.38])), w.g(bx(0.4, 0.26, 0.02, s, 1.82, 0.06, [0.24, 0.3, 0.32])));
@@ -216,7 +219,7 @@ const lodgingHall: RoomOwnFn = (x) => {
     }
   }
   const y = L.h - 1.4;
-  L.add('trim', bar([-6.9, y, -1.5], [6.9, y, 1.5], 0.02, 0.02, ROPE_DULL));
+  L.add('trim', bar([-7.5, y, -1.63], [7.5, y, 1.63], 0.02, 0.02, ROPE_DULL)); // from wall to wall
   for (let j = 0; j < 7; j++) {
     const t = (j + 0.5) / 7;
     const [u, v] = [-6.9 + 13.8 * t, -1.5 + 3 * t];

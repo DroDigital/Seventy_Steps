@@ -15,7 +15,9 @@ import { box, tint } from '../meshKit';
 import { carryMove, isMoving, moving, type Move } from '../motion';
 import type { Rgb } from '../palette';
 import type { Piece, PropMat } from '../propShapes';
+import { soft } from '../roomLedger';
 import type { RoomCtx } from '../roomOwn';
+import { mayHang, standsOn } from '../wallRuns';
 import type { LightSpot } from '../worldLights';
 
 export type G = THREE.BufferGeometry;
@@ -107,6 +109,8 @@ export interface Frame {
   /** A geometry of the frame given a motion about a pivot of the frame. */
   mov(group: Group, m: Move, ...geos: G[]): void;
   light(kind: LightKind, x: number, y: number, z: number, o?: Partial<Omit<LightSpot, 'x' | 'y' | 'z' | 'kind'>>): void;
+  /** Whether a torch of the room hangs within `gap` of a place of the frame. */
+  torch(x: number, z: number, gap: number): boolean;
 }
 
 export interface Loc {
@@ -139,11 +143,16 @@ export function loc(x: RoomCtx): Loc {
       return g;
     };
     const f = ((group: Group, ...geos: G[]) => { for (const g of geos) x.out[group].push(place(g.index ? g.toNonIndexed() : g)); }) as Frame;
-    f.mov = (group, m, ...geos) => void x.out[group].push(place(moving(merged(geos), m)));
+    f.mov = (group, m, ...geos) => { const g = place(moving(merged(geos), m)); x.out[group].push(geos.some((q) => q.userData.soft) ? soft(g) : g); };
     f.light = (kind, lx, ly, lz, opt) => {
       const [c, s] = [Math.cos(turn), Math.sin(turn)];
       const p = x.at(lx * c + lz * s, -lx * s + lz * c);
       x.light(kind, p.x, x.floor + ly, p.z, opt);
+    };
+    f.torch = (lx, lz, gap) => {
+      const [c, s] = [Math.cos(turn), Math.sin(turn)];
+      const p = x.at(lx * c + lz * s, -lx * s + lz * c);
+      return x.avoid.some((a) => !a.prop && Math.hypot(a.x - p.x, a.z - p.z) < gap);
     };
     return f;
   };
@@ -191,3 +200,10 @@ export function spans(L: Loc): Span[] {
   const door = 2.2;
   return SIDES.flatMap((side) => (L.open[side] ? [{ F: L.to(side), z: L.inner, a: -e, b: -door, side }, { F: L.to(side), z: L.inner, a: door, b: e, side }] : [{ F: L.to(side), z: L.inner, a: -e, b: e, side }]));
 }
+
+/** Each side as the walls' own runs name it (wallRuns.ts), and which way the frame that looks at it runs along that. */
+const WALL: Record<Side, readonly ['u+' | 'u-' | 'v+' | 'v-', 1 | -1]> = { far: ['v+', 1], right: ['u+', -1], entry: ['v-', -1], left: ['u-', 1] };
+/** Whether a thing `w` wide may hang at `at` (x of the frame that looks at the wall) between `lo` and `hi` metres over the floor. */
+export const hangsAt = (x: RoomCtx, side: Side, at: number, w: number, lo: number, hi: number): boolean => mayHang(x, WALL[side][0], at * WALL[side][1], w, lo, hi);
+/** How high the set's pieces that stand at a wall reach, from `a` to `b` along it (x of the frame that looks at it). */
+export const stoodOver = (x: RoomCtx, side: Side, a: number, b: number): number => (WALL[side][1] > 0 ? standsOn(x, WALL[side][0], a, b) : standsOn(x, WALL[side][0], -b, -a));
