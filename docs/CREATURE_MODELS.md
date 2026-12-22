@@ -175,6 +175,13 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **Phase 12 was on paper** (2026-12-14): Vermont reviewed (docs/CREATURE_REVIEWS.md, "Phase 12 on paper: Vermont", §29 and "For the
   author to decide (Phase 12)") and one sheet written (`whisperer`); every other creature met in Vermont is already a model, and it has
   no allies. The rule of two bodies a boss is in §13. Nothing is built until the author decides.
+- **Phase 18a is built** (2026-12-22): Yuggoth, part 1, two standard enemies at the standard budget (5,000 / 2,500 / 1,150
+  triangles, 256 px page), each with its own moveset (decision 4): `venusian_man_lizard` (Tripo HD `a3`, rigged by Tripo as every
+  biped is; its stump `p1` and its snout `p1` joined to it as one skin, one tentacle `p1` dressed on four chains, the sword `p2`,
+  the dart tube and the pouch `p1`, 62 bones, 17 clips, `eryx_*`) and `yekubian` (Tripo HD `a2`, unrigged, bent in an L on our own
+  104-bone skeleton; one arm `p2` set four times, one leg `p2` twelve times, the comb and the box `p1`, its spikes the
+  man-lizard’s tentacle; seven morphs, 17 clips, `yekub_*`), each `check.py` clean and photographed by moon, by lantern and in the
+  open world. No power was changed. 18b (Rhan-Tegoth and his throne) and 18c (Hastur) wait.
 - **Phase 16c is built** (2026-12-22): the Dreamlands, part 3, two named horrors as three models at the horror's budget
   (14,000 / 6,800 / 3,000 triangles, 1024 px page): `hypnos` (Tripo HD `a1` on the joints of Tripo's biped rig, its head `p2`
   and its poppy `p1` Tripo parts of their own; the hands Tripo's, on a finer grid, the lips opened, the poppies laid as a
@@ -218,6 +225,10 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   floating black pod of two ridged plates over a red cleft and one eye, 85 bones, four supports and two lashes, a trunk and six
   whips each dressed in a part of its own, 19 clips, `yeb_*`), each `check.py` clean. The pair was measured as one fight and no
   number changed (docs/DECISIONS.md). Phase 15 is built.
+- **[Phase 18 is on paper](CREATURE_REVIEWS.md#phase-18-decisions)** (2026-12-22). Yuggoth follows Mu and R’lyeh in the order
+  of play, and was reviewed beside Phases 16 and 17 on a branch of its own. Four sheets cover the Venusian man-lizard, the
+  Yekubian, Rhan-Tegoth and Hastur. The attack tables (§§71–72) include every link, and the proposed blows were fought with
+  in a scratch copy of the game. Its thirteen decisions were accepted as written the same day, and Phase 18a followed.
 - **Phase 15c is built** (2026-12-18, redrawn the same day from the reference synthesis, §6): K’n-yan, the two gods, at the horror
   budget (14,000 / 7,000 / 3,000 triangles, 1024 px page): `yig` (a winged serpent-man on a coil, the author's override of review
   decision 5: the Tripo HD torso part `p1` and the a4's wings joined in one distance field to a coil built in code, 37 bones, 21
@@ -1505,9 +1516,10 @@ events and moves are only read.
   the blood `data/gore.ts` gives it.
 - **A blade's killing cut** takes the part it crossed with all that hangs from it (a heavy blow the limb nearer its root). On the
   body that part is drawn at its joint, a stump of raw meat closing on a pale core; the piece is the model's own mesh once more,
-  everything else drawn at that joint, thrown along the blow, tumbling, bouncing once and lying. Both ends bleed (`blood.ts`), and
-  the pools are laid as the sprite's were. As render/gore.ts has it, only the investigator's blade parts a body; a companion's
-  cuts the flesh.
+  everything else drawn at that joint, thrown along the blow, turning over as it falls and on the ground until it lies there
+  (`modelLie.ts`, 2026-12-22; before, it bounced once and lay as it was, and long ones stood on an end or sank). Both ends bleed
+  (`blood.ts`), and the pools are laid as the sprite's were. As render/gore.ts has it, only the investigator's blade parts a body;
+  a companion's cuts the flesh.
 - **Budgets**: six pieces at once; a piece goes as its body goes; drops and pools through round 113's own budgets.
   Settings › Accessibility › Gore off: no wound, no cut, no piece, no pool.
 - **The clips' foot contacts** lay its prints where each hand and hoof comes down (`render/models/modelSteps.ts`,

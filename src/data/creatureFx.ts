@@ -105,6 +105,8 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   gnorri: 0.2, // sea-green hide and a bone-pale face: stays green by moon rather than greying to lilac (2026-12-22, Phase 16b)
   gug: 0.2, // coarse black-brown fur, yellow fangs and pink eyes: stays a dark fur by moon rather than washing violet (2026-12-22, Phase 16b)
   wamp: 0.2, // earth-brown hide and orange-brown webs: stays brown by moon, as the zoog (2026-12-21, Phase 16b)
+  venusian_man_lizard: 0.08, // frog-green hide and a yellow-green belly: by moon it washed to a grey white (2026-12-22, Phase 18a)
+  yekubian: 0.2, // pale grey rings, a purple-rimmed disc and crimson spikes: the share of most pale bodies (three were tried by moon and differed little; 2026-12-22, Phase 18a)
   hypnos: 0.2, // a pale face and paler hands on black: by moon the realm's colour turned them turquoise (2026-12-22, Phase 16c)
   zoog: 0.2, // slick dark brown hide and amber eyes: stays brown by moon rather than sinking to black-violet beside its rust sprite (2026-12-21, Phase 16a)
 };

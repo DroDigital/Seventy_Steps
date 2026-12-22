@@ -81,7 +81,8 @@ export const GREATER = tier('greater', [
   {
     id: 'yekubian', name: 'Yekubian', source: 'The Challenge from Beyond', regions: ['beyond', 'yuggoth', 'pale_lattice', 'court_centre'], canonLooks: true,
     sprite: { silhouette: 'serpent', palette: 'pallid', scale: 3.6, eyes: 1, limbs: 10, glow: 'purple' },
-    behavior: { archetype: 'mind_thief', attacks: ['projectile', 'gaze', 'grab'] },
+    model: { asset: 'yekubian', over: 0.1 }, // a pale grey worm of the tale's own size, reared at a man's height (the feelers of its disc a hand above it), its red spikes about its neck (docs/creature_models/yekubian.md, 2026-12-22, Phase 18a)
+    behavior: { archetype: 'mind_thief', attacks: ['yekub_rake', 'yekub_clasp', 'yekub_topple', 'yekub_spark', 'yekub_mirror'] }, // its own blows (2026-12-22, Phase 18a: data/foeMovesGreater.ts)
     stats: st(650, 80, 26, 3, 2, 8), drops: { echoes: 650 }, insightOnSight: 0,
   },
   {

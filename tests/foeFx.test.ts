@@ -337,7 +337,7 @@ describe('a caster draws a few motes and a mark, not a storm (round 90)', () => 
     const attack = createAttackFx(g, particles, ground);
     const foes = createFoeFx(g, particles, ground);
     const a = c.actor.get(foe)!;
-    startMove(a, 'projectile');
+    startMove(a, 'eryx_dart'); // (its own bolt since 2026-12-22, Phase 18a)
     let bolts = 0;
     const length = moveDef(a)!.frames + 90;
     for (let f = 0; f < length; f++) {
