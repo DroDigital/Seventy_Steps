@@ -486,6 +486,7 @@ Held A/B in one session each, at 1280×720 (SwiftShader):
 - **No further in than there is room** (`displaceRoom.ts`, 2026-12-22; below).
 - **The flat faces give way to the patches** (`aNearCut`, `uNearRelief`). They are cut away inside the reach and the patches past it. Toward the rim the form eases out, and both are drawn over the last 25 cm, where neither is displaced. Two meshes of one geometry (a room's door frames) are cut both or neither, but for one whose box lies wholly past the reach: it is drawn flat there either way.
 - **What moves is flat.** A mesh that moves, changes or goes is dropped at once and drawn flat, and taken again once it has stood still 0.4 s. It then sinks to its depth over 0.35 s. What is only hidden is kept, and none of its patches is drawn until it is shown, even where its first picture comes meanwhile.
+- **Only what is seen, and each pixel lit once** (2026-12-22; "What a frame of it costs", below).
 - **A texel on a steep side is blended** into those beside it, from a slope of 0.4 to 0.7 (`flank`). Crisp, it hung down a joint's side as a tooth. What is face keeps its texels crisp: three quarters of a brick's lies under 0.36.
 - **The parallax is gone.** With the relief on, no uv is moved. The key light's ray is still marched for the form's own shadow. With it off, the old colour-alpha parallax is drawn as on `main`.
 - **Brick's joints deepened,** from 3.5 cm of form to 5.5. A brick's joints lie at a quarter of its form and not at its floor, so 3.5 sank them only 2.8 cm, in bricks half a metre long. They now lie 4.4 cm deep, as the stone's do (4.3).
@@ -502,7 +503,7 @@ Held A/B in one session each, at 1280×720 (SwiftShader):
 | The sky's light alone: what the slopes change | none | 0 pixels |
 
 ## Cost
-Measured in the game on a software renderer, 640 × 360, the reach its whole 10 m. What a graphics card makes of it can't be told here: the triangles and draws can.
+Measured in the game on a software renderer, 640 × 360, the reach its whole 10 m. What a graphics card makes of it can't be told here: the triangles and draws can. The triangles are those cut for each place, all of them drawn at first; what is drawn of them since is in the next section.
 
 | View | Patches | Their triangles | Their draws | The whole frame |
 |---|---|---|---|---|
@@ -525,6 +526,53 @@ Walked, with nothing drawn, so the near field's own work alone is timed:
 - The first look at a new place: it is read in 0.2 to 0.8 s and cut in 0.1 to 0.25 s, in the worker, and spreads out from the eye at 20 m a second. The worst frame while a dungeon first loads is 10 ms, 2 to 3 ms after.
 - Memory: the table's 16 MB on the GPU, and as much again in the page and in the worker.
 - Settings › Display › Surface relief off takes all of it away: the worker is let go and the table thrown.
+
+## What a frame of it costs (2026-12-22)
+**Why:** asked: "The game got from 40-60fps to 20-25fps, please fix the performance without compromising quality." The table above says why it could: millions of triangles. A software renderer had shown only a fifth more a frame in an open place, and that was taken for the cost of it. It is not one: a graphics card pays for small triangles in ways a processor hides.
+
+**What was found** (seven views, the patches of each taken out and counted):
+- Of a picture's patches 45 to 69 % were outside the screen, and each still ran the heavy vertex stage in every frame: a picture is cut for a cone 30° wider than the view, so that turning shows no hole.
+- What was seen was lit 3.2 to 3.6 times over. A card shades in blocks of two by two pixels, and a triangle smaller than a block pays for the whole of it, with the heaviest shader in the game. Each point carried some thirty numbers to it besides.
+
+**What is done instead:**
+- **Which patches the camera sees is found each frame** (`nearSight.ts`, 0.2 to 1.3 ms here), and those alone are given to the GPU. The room round the edge of the view is kept for turning, and costs nothing while it is not seen.
+- **The patches are drawn first to two targets of the field's own** (`draw`, called by `render/pipeline.ts` just before the picture), which say of each pixel only which patch it shows and where on it. That shader does next to nothing, so small triangles are cheap.
+- **Then each pixel is lit, once.** A rectangle for each material, about what is seen of it, runs the world shader over its own pixels, and finds from the table what the vertex stage used to hand on (`nearResolve`). It is drawn before the world, so what lies behind is not lit at all.
+- **A flat face that gives way to a patch is parted by a branch** (`nearLeft`) and not discarded and then run on with: some cards light a discarded pixel to its end.
+- **In the sea's mirror and a hall's the faces are flat** (`aside`): those pictures are half the size and less, where a joint's depth is under a pixel. This and a thin picket's grain (below) are all that is not drawn as it was.
+
+**The picture is as it was.** Fourteen views were drawn by the old code and the new with the same camera, clock and lights. Between two pictures of the old code alone 0 to 7 % of the pixels differ, by what moves.
+
+| View | Old against new | Old against old |
+|---|---|---|
+| House corner, Arkham | 0.49 % | 0.51 % |
+| Doorway, Red Hook vaults | 4.22 % | 4.00 % |
+| Floor, Red Hook vaults | 6.78 % | 6.61 % |
+| Nave, Starry Wisdom | 0.17 % | 0.01 % |
+| Barrel, wood | 0.27 % | 0.01 % |
+| Shore by Y'ha-nthlei, a house in the water | 0.21 % | 0.00 % |
+| Before the mirror, the Waite house | 5.62 % | 0.26 % |
+| Fence, Arkham | 7.01 % | 0.09 % |
+| The same, two things off | 0.18 % | 0.10 % |
+
+(Pixels more than 2 of 255 apart.) Before the mirror all that differs is in the glass: the investigator's own reflection, which had moved, and the grain of the floor. The two things are why the round pickets differ. The damp's streaks run along a face by its normal times the place in the world, so on what is round each pixel falls on another number of the noise, before as now: the speckle is as strong and otherwise dealt. And a picket too thin to be cut was one large patch, whose grain the PS1 wobble moved by up to a texel: it is mapped truly, as the rest of the field is.
+
+**What it costs now** (640 × 360, the software renderer; the field's own share is the frame with it less the frame without):
+
+| View | Patches seen, of all | Triangles, before | Now | The field's share, before | Now |
+|---|---|---|---|---|---|
+| House corner, Arkham | 1,804 of 3,206 | 1,314,496 | 731,864 | 1.1 s | 0.3 to 0.5 s |
+| Doorway, Red Hook vaults | 1,806 of 5,896 | 2,302,702 | 799,354 | | |
+| Floor, Red Hook vaults | 1,503 of 5,859 | 2,877,212 | 736,716 | 1.2 to 1.4 s | 0.3 to 0.5 s |
+| Nave, Starry Wisdom | 2,905 of 5,720 | 1,895,964 | 849,152 | | |
+| Trunk, Dunwich | 4,243 of 6,955 | | 603,972 | 1.3 to 1.7 s | 0.4 to 0.5 s |
+| Shore by Y'ha-nthlei | 750 of 4,902 | 3,357,484, and again in the sea | 617,352 | | |
+
+- By the sea the whole frame went from 7,353,343 triangles to 1,188,773: the reflection had drawn the field a second time.
+- The relief on the flat faces, without the field, is 0 to 3 % of a frame there.
+- The seconds are a processor's, playing a graphics card. What a card gains has to be read on one (F3).
+- **Left as it is:** a grid no finer than a pixel *as seen* (a floor running away from the eye has its points closer than that). It would save 15 to 25 % of the triangles, on the faces seen steeply, for which all of this was asked.
+- `?debug` `window.near.stats`: `seen`, `drawn` (their triangles), `lit` (materials) and `seeMs` are the last frame's; `patches` and `triangles` the whole picture's.
 
 ## No further in than there is room (2026-12-22)
 **Why:** the first build sank a face by its form whatever lay right behind it. Where that was nearer than the form is deep, it came through the joints. In Innsmouth a barrel's hoop, two centimetres before its staves, was chewed to pieces, the setts hung in rags over a deck buried a centimetre under them, and a stone panel on the boards had a ragged rim.

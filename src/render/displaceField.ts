@@ -10,26 +10,36 @@
  *  - A mesh that moves, changes or goes is dropped at once (its owner's texel, in the table's first row, which is written here alone) and drawn
  *    flat; it is taken again once it has stood still. One that is only hidden keeps its patches, drawn by none until it is shown.
  *  - The field spreads out from the eye as it is first drawn; a mesh that joins it later grows to its depth.
- *  - One draw for each material and grid; nothing of it casts a shadow (it is only on layer 0: the flat faces cast theirs).
+ *  - 2026-12-22, `draw`, before the picture's own drawing (render/pipeline.ts): of the picture's patches those the camera sees (nearSight.ts) are
+ *    drawn, one draw for each material and grid, to two targets of the field's own, which say of each pixel only which patch it shows and where
+ *    on it; in the scene stands a rectangle for each material, about what is seen of it, and the world shader lights each of its pixels once.
+ *  - Nothing of it casts a shadow (it is only on layer 0: the flat faces cast theirs), and it is not drawn in the sea's mirror or a hall's
+ *    (`aside`), a picture a half the size and less, where a joint's depth is under a pixel: the flat faces are, whole.
  */
 import * as THREE from 'three';
 import { SURFACE_RELIEF } from '../data/surfaceRelief';
 import type { DisplaceSource } from './displaceMesh';
 import { SHAPES, TABLE_WIDTH, shapeSides } from './displaceTess';
 import { createNearEngine, type NearEngine, type NearPicture, type NearTold } from './nearEngine';
+import { SIGHT, newSight, readPatch, seePatches, setSight } from './nearSight';
 import { NEAR_NONE, nearUniforms, tableTexture } from './nearUniforms';
 import type { FromWorker, ToWorker } from './nearWorker';
 import { reliefUniforms } from './reliefAtlas';
+import { NEAR_SHADE_VERT, NEAR_TOLD_FRAG } from './shaders/displace';
 
 const D = SURFACE_RELIEF.displace;
 const RAD = Math.PI / 180;
 const ROW = TABLE_WIDTH * 4;
 const BAND = 8; // the cells across a strip of a grid's triangles, so that the GPU still has the last row's points at hand
 const IDLE = 60; // pictures a draw may go unused before it is let go
+const NOTHING = new Uint32Array(4);
+const FAR = new Float32Array([1]);
+const box = new Float64Array(4);
 
 /** What the field draws and what it has cost (`?debug` `window.near.stats`). */
 export const nearStats = {
   on: false, threaded: false, patches: 0, triangles: 0, draws: 0, meshes: 0, reach: 0, whole: false, // the picture on show
+  seen: 0, drawn: 0, lit: 0, seeMs: 0, // of its patches those the camera saw in the last frame, their triangles, the materials they were lit with, and how long finding them took
   known: 0, read: 0, cells: 0, short: 0, rows: 0, // the meshes told of and read, their cells in the table, those with more creases near than they may carry, the table's rows in use
   chooseMs: 0, lagMs: 0, tickMs: 0, tickMost: 0, pictures: 0, // how long the last picture took to choose and to come, the last frame's work here and the most of any, the pictures so far
 };
@@ -47,7 +57,6 @@ export function viewOf(camera: THREE.Camera): { axis: THREE.Vector3; half: numbe
   return { axis: camera.getWorldDirection(new THREE.Vector3()), half, behind: D.view.near / Math.sin(half) };
 }
 
-const nearMaterials = new WeakMap<THREE.ShaderMaterial, THREE.ShaderMaterial>();
 const grids = new Map<number, THREE.BufferGeometry>();
 const ones = new WeakMap<THREE.BufferGeometry, THREE.BufferAttribute>();
 
@@ -72,22 +81,39 @@ export function gridOf(shape: number): THREE.BufferGeometry {
   return g;
 }
 
-/** The material the near field draws a material's faces with: its very uniforms (shared, not copied), its look, and the near field's vertex stage. */
-export function nearMaterial(src: THREE.ShaderMaterial): THREE.ShaderMaterial {
+/** The two materials the near field draws a material's faces with, both by its very uniforms (each shared, not copied: whatever eases one eases all three) and a few of their own. */
+export interface NearMaterial {
+  told: THREE.ShaderMaterial; // the patches, to the targets that say what each pixel shows
+  lit: THREE.ShaderMaterial; // and those pixels in the picture, in the material's own look
+}
+const nearMaterials = new WeakMap<THREE.ShaderMaterial, NearMaterial>();
+
+/** What every `lit` material reads: the targets as they were last drawn. */
+const TOLD = { uNearTold: { value: null as THREE.Texture | null }, uNearBeside: { value: null as THREE.Texture | null } };
+
+export function nearMaterial(src: THREE.ShaderMaterial): NearMaterial {
   let m = nearMaterials.get(src);
   if (m) return m;
-  m = new THREE.ShaderMaterial();
-  THREE.Material.prototype.copy.call(m, src);
-  m.uniforms = src.uniforms;
-  m.vertexShader = src.vertexShader;
-  m.fragmentShader = src.fragmentShader;
-  const defines: Record<string, string> = { ...(src.defines as Record<string, string>), NEAR_RELIEF: '' };
+  const uNearId = { value: 0 };
+  const has = (src.defines ?? {}) as Record<string, string>;
+  const told = new THREE.ShaderMaterial({
+    name: `${src.name}:near`, vertexShader: src.vertexShader, fragmentShader: NEAR_TOLD_FRAG, glslVersion: THREE.GLSL3, side: src.side, blending: THREE.NoBlending,
+    uniforms: { ...src.uniforms, uNearId, uNearLaid: { value: new THREE.Vector2(src.polygonOffsetFactor, src.polygonOffsetUnits) } },
+    defines: { NEAR_RELIEF: '', ...('SWAY' in has && { SWAY: '' }), ...(src.uniforms.uNearOn?.value > 0.5 && { NEAR_FADES: '' }), ...(src.polygonOffset && { NEAR_LAID: '' }) }, // (those its vertex stage is made by, and no others: a few programs draw every material's)
+  });
+  const lit = new THREE.ShaderMaterial();
+  THREE.Material.prototype.copy.call(lit, src);
+  lit.side = THREE.FrontSide;
+  lit.polygonOffset = false;
+  lit.uniforms = { ...src.uniforms, ...TOLD, uNearId, uNearRect: { value: new THREE.Vector4() } };
+  lit.vertexShader = NEAR_SHADE_VERT;
+  lit.fragmentShader = src.fragmentShader;
+  const defines: Record<string, string> = { ...has, NEAR_SHADE: '' };
   delete defines.NEAR_CUT;
-  m.defines = defines;
-  m.name = `${src.name}:near`;
-  nearMaterials.set(src, m);
-  const made = m;
-  src.addEventListener('dispose', () => made.dispose());
+  lit.defines = defines;
+  lit.name = `${src.name}:lit`;
+  nearMaterials.set(src, (m = { told, lit }));
+  src.addEventListener('dispose', () => (told.dispose(), lit.dispose()));
   return m;
 }
 
@@ -99,10 +125,25 @@ function patchMesh(material: THREE.ShaderMaterial, shape: number, room: number):
   g.setAttribute('position', base.attributes.position);
   g.setAttribute('nearCell', cellsOf(room));
   g.instanceCount = 0;
-  const mesh = new THREE.Mesh(g, material);
-  mesh.matrixAutoUpdate = false;
-  mesh.frustumCulled = false; // (what it draws is chosen for the view already, and given up patch by patch)
+  return still(new THREE.Mesh(g, material));
+}
+
+const RECT = new THREE.BufferGeometry();
+RECT.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0], 3));
+RECT.setIndex([0, 1, 2, 0, 2, 3]);
+
+/** The rectangle of the picture a material's pixels are lit in. */
+function litMesh(material: THREE.ShaderMaterial): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> {
+  const mesh = still(new THREE.Mesh(RECT, material));
   mesh.renderOrder = -1; // before the world behind it, after the sky
+  mesh.visible = false; // (until something is seen of it)
+  return mesh;
+}
+
+/** A mesh with no place of its own, drawn wherever the camera looks (what is drawn of it is chosen for the view already). */
+function still<T extends THREE.Mesh>(mesh: T): T {
+  mesh.matrixAutoUpdate = false;
+  mesh.frustumCulled = false;
   return mesh;
 }
 
@@ -182,6 +223,13 @@ function sameMatrix(a: ArrayLike<number>, b: ArrayLike<number>): boolean {
   return true;
 }
 
+/** How far a failing mind's warp may have a point over that lies within `reach` of the eye (shaders/common.ts `displace`: metres). */
+function warpOf(u: THREE.ShaderMaterial['uniforms'], reach: number): number {
+  if (!(u.uDisplace.value > 0)) return 0;
+  const w = THREE.MathUtils.smoothstep(reach, u.uDispSafe.value, u.uDispFull.value) * u.uDisplace.value;
+  return w * (1.5 * u.uDispAmp.value + u.uLean.value * (reach + 2) ** 2 + u.uTwist.value * reach);
+}
+
 /** Whether a mesh is in the scene, and is shown with all above it. */
 function standing(o: THREE.Object3D, root: THREE.Object3D): { there: boolean; shown: boolean } {
   let shown = true;
@@ -217,10 +265,16 @@ interface Known {
   shown: boolean; // whether it is shown, with all above it
 }
 
+/** The patches of one material and grid: all the picture has of them, and in the mesh those the camera sees. */
 interface Draw {
   mesh: THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial>;
+  material: THREE.ShaderMaterial; // the one they stand in for
+  triangles: number; // a patch's
   room: number;
   idle: number;
+  count: number;
+  cells: Uint32Array;
+  facts: Float32Array; // what is asked of each to find whether it is seen (nearSight.ts)
 }
 
 export interface NearField {
@@ -230,11 +284,20 @@ export interface NearField {
   clear(): void;
   /** Everything about `eye` displaced at once, whatever it costs, and resolved when it is (the photo tools, the tests; with no worker, by the time this returns). */
   finish(eye: THREE.Vector3, camera: THREE.Camera, now: number): Promise<void>;
+  /** The patches the camera sees drawn for a picture of this size, so that the scene, drawn next with the same camera, lights them (render/pipeline.ts). */
+  draw(renderer: THREE.WebGLRenderer, camera: THREE.Camera, width: number, height: number): void;
+  /** Which patches the camera sees found, and each material's rectangle about them (`draw`'s first half): how many. */
+  see(camera: THREE.Camera): number;
+  /** While the scene is drawn for another eye (true): every face flat and whole. */
+  aside(on: boolean): void;
   /** Whether the field is drawn (`?debug` `window.near.hold`: the same frame with and without it); it is unless held off. */
   hold(on: boolean): void;
   /** Lets the worker go. */
   dispose(): void;
+  /** What stands in the scene: a rectangle for each material whose patches are drawn. */
   readonly group: THREE.Group;
+  /** The patches, drawn by `draw` alone. */
+  readonly patches: THREE.Scene;
 }
 
 export interface NearFieldOptions {
@@ -248,6 +311,12 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
   group.name = 'near field';
   group.matrixAutoUpdate = false;
   scene.add(group);
+  const patches = new THREE.Scene();
+  patches.name = 'near field patches';
+  patches.matrixWorldAutoUpdate = false;
+  const lit = new Map<THREE.ShaderMaterial, THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>>();
+  const sight = newSight();
+  let target: THREE.WebGLRenderTarget | null = null; // what each pixel shows, and what lies beside it
 
   // the engine, in its worker or here
   let worker: Worker | null = null;
@@ -277,6 +346,7 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
   const draws = new Map<number, Draw>();
   const cut = new Set<THREE.BufferGeometry>();
 
+  let pictures = 0;
   let looks = 0;
   let look: { eye: THREE.Vector3; axis: THREE.Vector3 | null; half: number; size: number; at: number } | null = null;
   let picture: { eye: THREE.Vector3; reach: number } | null = null;
@@ -286,6 +356,7 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
   const walk: THREE.Object3D[] = []; // what a look through the scene has still to come to
   let last = 0;
   let held = false;
+  let apart = false; // (the scene drawn for another eye)
 
   const off = (): boolean => reliefUniforms.uReliefOn.value.x <= 0;
 
@@ -381,7 +452,7 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
     for (let i = 0; i < a.count; i++) k.box.expandByPoint(p.fromBufferAttribute(a, i).applyMatrix4(k.mesh.matrixWorld));
     return k.box;
   }
-  /** Whether a mesh comes within the picture's reach, where its flat faces would be left out were its geometry cut (shaders/displace.ts NEAR_DISCARD_GLSL): asked of what shares one that is. */
+  /** Whether a mesh comes within the picture's reach, where its flat faces would be left out were its geometry cut (shaders/displace.ts NEAR_LEFT_GLSL): asked of what shares one that is. */
   const inReach = (k: Known): boolean => !!picture && boxOf(k).distanceToPoint(picture.eye) < picture.reach * shareOf(k.material) - D.overlap;
 
   function forget(k: Known): void {
@@ -451,14 +522,15 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
     }
   }
 
-  /** A material's near program asked for. */
+  /** A material's near programs asked for. */
   function ask(material: THREE.ShaderMaterial): void {
-    const o = patchMesh(nearMaterial(material), 0, 1);
+    const m = nearMaterial(material);
+    const o = patchMesh(m.told, 0, 1);
     const done = (): void => (compiled.set(material, true), o.geometry.setIndex(null), o.geometry.dispose()) as unknown as void;
-    compiled.set(material, options.compile!(o).then(done, done));
+    compiled.set(material, options.compile!(new THREE.Group().add(o, Object.assign(litMesh(m.lit), { visible: true }))).then(done, done));
   }
 
-  /** Whether a material's near program is ready to draw with; it is asked for the first time this is, one a frame (each takes some milliseconds to put together). */
+  /** Whether a material's near programs are ready to draw with; it is asked for the first time this is, one a frame (each takes some milliseconds to put together). */
   function ready(material: THREE.ShaderMaterial): boolean {
     if (!options.compile) return true;
     const c = compiled.get(material);
@@ -522,7 +594,7 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
 
   function dropDraw(id: number, d: Draw): void {
     draws.delete(id);
-    group.remove(d.mesh);
+    patches.remove(d.mesh);
     d.mesh.geometry.setIndex(null); // (its grid is every draw's of that shape: kept)
     d.mesh.geometry.deleteAttribute('position');
     d.mesh.geometry.dispose();
@@ -544,22 +616,33 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
       if (!d || d.room < count) {
         const room = Math.ceil(count * 1.5) + 8;
         if (d) dropDraw(id, d);
-        draws.set(id, (d = { mesh: patchMesh(nearMaterial(materials[material]), shape, room), room, idle: 0 }));
-        d.mesh.name = `near ${materials[material].name || 'world'} ${shapeSides(shape).join('x')}`;
-        group.add(d.mesh);
+        const [a, b] = shapeSides(shape), src = materials[material], m = nearMaterial(src);
+        draws.set(id, (d = { mesh: patchMesh(m.told, shape, room), material: src, triangles: 2 * a * b, room, idle: 0, count, cells, facts: new Float32Array(room * SIGHT) }));
+        d.mesh.name = `near ${src.name || 'world'} ${a}x${b}`;
+        patches.add(d.mesh);
+        if (!lit.has(src)) {
+          const mesh = litMesh(m.lit);
+          mesh.name = `near ${src.name || 'world'}`;
+          lit.set(src, mesh);
+          group.add(mesh);
+        }
       }
-      const a = d.mesh.geometry.attributes.nearCell as THREE.InstancedBufferAttribute;
-      (a.array as Uint32Array).set(cells);
-      a.clearUpdateRanges();
-      a.addUpdateRange(0, cells.length);
-      a.needsUpdate = true;
-      d.mesh.geometry.instanceCount = count;
-      d.mesh.visible = true;
       d.idle = 0;
+      d.count = count;
+      d.cells = cells;
+      const sways = 'SWAY' in (d.material.defines ?? {});
+      for (let i = 0; i < count; i++) readPatch(data, floats, cells[i * 2], sways, d.facts, i * SIGHT);
     }
     for (const [id, d] of draws) if (!seen.has(id)) {
-      d.mesh.visible = false;
+      d.count = 0;
       if (++d.idle > IDLE) dropDraw(id, d);
+    }
+    if (++pictures % IDLE === 0) { // the rectangles of materials no draw is left of
+      const drawn = new Set([...draws.values()].map((d) => d.material));
+      for (const [src, mesh] of lit) if (!drawn.has(src)) {
+        lit.delete(src);
+        group.remove(mesh);
+      }
     }
 
     // whose faces they are: a geometry two meshes share is cut for both or for neither, but for one that stands wholly past the reach, which is
@@ -596,8 +679,8 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
     nearUniforms.uNearStep.value.set(D.spacing[1] * p.look.coarse, D.ridge * p.look.coarse);
     if (cone) nearUniforms.uNearCone.value.set(eye[0] - cone.apex[0], eye[1] - cone.apex[1], eye[2] - cone.apex[2], cone.half);
     else nearUniforms.uNearCone.value.set(0, 0, 0, 10);
-    const { patches, triangles, cells, short, rows, read, chooseMs } = p.stats;
-    Object.assign(nearStats, { patches, triangles, draws: seen.size, meshes: drawn.size, whole: p.whole, cells, short, rows, read, chooseMs, pictures: nearStats.pictures + 1, ...(p.look.n === looks && look && { lagMs: Math.max(now - look.at, 0) * 1000 }) });
+    const { triangles, cells, short, rows, read, chooseMs } = p.stats;
+    Object.assign(nearStats, { patches: p.stats.patches, triangles, draws: seen.size, meshes: drawn.size, whole: p.whole, cells, short, rows, read, chooseMs, pictures: nearStats.pictures + 1, ...(p.look.n === looks && look && { lagMs: Math.max(now - look.at, 0) * 1000 }) });
   }
 
   /** What the worker has said, in the order it said it: rows into the table, `most` at the most, and the last picture whose rows are all there shown. */
@@ -631,19 +714,73 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
   function settle(dt: number): void {
     if (picture) {
       spread = Math.min(spread + dt * D.spread, picture.reach);
-      nearUniforms.uNearRelief.value.set(picture.eye.x, picture.eye.y, picture.eye.z, held ? 0 : spread);
+      nearUniforms.uNearRelief.value.set(picture.eye.x, picture.eye.y, picture.eye.z, held || apart ? 0 : spread);
       nearStats.reach = spread;
       for (const k of byKey.values()) if (k.drawn && k.shown && k.sunk < 1) sink(k, Math.min(k.sunk + dt / D.grow, 1));
     }
-    group.visible = !held;
+    group.visible = !held && !apart;
     if (dirty.size === 0 || !texture) return;
     texture.clearUpdateRanges(); // (one a row: a range over two is refused; `dirty` is emptied as they are sent)
     if (dirty.size < D.rows / 2) for (const r of dirty) texture.addUpdateRange(r * ROW, ROW);
     texture.needsUpdate = true;
   }
 
+  function see(camera: THREE.Camera): number {
+    const t0 = performance.now();
+    for (const mesh of lit.values()) mesh.visible = false;
+    let [seen, triangles, id] = [0, 0, 0];
+    if (picture && !held) {
+      const at = camera.matrixWorld.elements;
+      setSight(sight, camera.projectionMatrix.elements, camera.matrixWorldInverse.elements, at[12], at[13], at[14]);
+      for (const d of draws.values()) {
+        const { uniforms } = d.material, mesh = lit.get(d.material)!;
+        const rect = mesh.material.uniforms.uNearRect.value as THREE.Vector4;
+        if (mesh.visible) rect.toArray(box);
+        else box.set([1, 1, -1, -1]);
+        sight.wind = uniforms.uWind.value;
+        sight.warp = warpOf(uniforms, picture.reach + 1);
+        const a = d.mesh.geometry.attributes.nearCell as THREE.InstancedBufferAttribute;
+        const n = seePatches(sight, d.cells, d.facts, d.count, floats, d.material.side === THREE.FrontSide, a.array as Uint32Array, box);
+        d.mesh.geometry.instanceCount = n;
+        d.mesh.visible = n > 0;
+        if (n === 0) continue;
+        a.clearUpdateRanges();
+        a.addUpdateRange(0, n * 2);
+        a.needsUpdate = true;
+        rect.fromArray(box);
+        if (!mesh.visible) mesh.material.uniforms.uNearId.value = ++id; // (its number in this frame alone)
+        mesh.visible = true;
+        seen += n;
+        triangles += n * d.triangles;
+      }
+    } else for (const d of draws.values()) d.mesh.visible = false;
+    Object.assign(nearStats, { seen, drawn: triangles, lit: id, seeMs: performance.now() - t0 });
+    return seen;
+  }
+
+  function draw(renderer: THREE.WebGLRenderer, camera: THREE.Camera, width: number, height: number): void {
+    if (see(camera) === 0) return;
+    if (!target) {
+      target = new THREE.WebGLRenderTarget(width, height, { count: 2, format: THREE.RGBAIntegerFormat, type: THREE.UnsignedIntType, internalFormat: 'RGBA32UI', minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthBuffer: true });
+      [TOLD.uNearTold.value, TOLD.uNearBeside.value] = target.textures;
+    }
+    target.setSize(width, height);
+    const [was, clears] = [renderer.getRenderTarget(), renderer.autoClear];
+    renderer.setRenderTarget(target);
+    const gl = renderer.getContext() as WebGL2RenderingContext;
+    gl.clearBufferuiv(gl.COLOR, 0, NOTHING);
+    gl.clearBufferuiv(gl.COLOR, 1, NOTHING);
+    gl.clearBufferfv(gl.DEPTH, 0, FAR);
+    renderer.autoClear = false;
+    renderer.render(patches, camera);
+    renderer.autoClear = clears;
+    renderer.setRenderTarget(was);
+  }
+
   function clear(): void {
     for (const [id, d] of [...draws]) dropDraw(id, d);
+    lit.clear();
+    group.clear();
     for (const g of [...cut]) setCut(g, false);
     known.clear();
     byKey.clear();
@@ -659,7 +796,7 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
     nearUniforms.uNearRelief.value.set(0, 0, 0, 0);
     nearUniforms.uNearCone.value.set(0, 0, 0, 10);
     nearUniforms.uNearData.value = NEAR_NONE;
-    Object.assign(nearStats, { on: false, patches: 0, triangles: 0, draws: 0, meshes: 0, reach: 0, whole: false, known: 0, read: 0, cells: 0, short: 0, rows: 0 });
+    Object.assign(nearStats, { on: false, patches: 0, triangles: 0, draws: 0, seen: 0, drawn: 0, lit: 0, meshes: 0, reach: 0, whole: false, known: 0, read: 0, cells: 0, short: 0, rows: 0 });
     if (data.length > 0 && !off()) begin(threaded);
     else {
       worker?.terminate();
@@ -720,8 +857,16 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
 
   return {
     group,
+    patches,
     clear,
     finish,
+    see,
+    draw,
+    aside(on) {
+      apart = on;
+      nearUniforms.uNearRelief.value.w = held || apart ? 0 : spread;
+      group.visible = !held && !apart;
+    },
     tick(eye, camera, now) {
       if (!start()) return;
       const t0 = performance.now();
@@ -747,8 +892,9 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
     dispose() {
       letWorkerGo();
       clear();
+      target?.dispose();
+      target = null;
       scene.remove(group);
     },
   };
-
 }

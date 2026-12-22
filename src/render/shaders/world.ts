@@ -26,14 +26,12 @@ import { FILL_VERT, MATERIAL_FRAG, MATERIAL_UNIFORMS } from './material';
 import { MOVE_APPLY_GLSL, MOVE_GLSL } from '../motion';
 import { TONE_GLSL } from './tone';
 import { LIGHT_KEEP_GLSL } from './lightKeep';
-import { NEAR_CUT_FRAG, NEAR_CUT_VERT, NEAR_DISCARD_GLSL, NEAR_SOFT_GLSL, NEAR_UNIFORMS, NEAR_VERT, TILE_GLSL } from './displace';
+import { BAYER_GLSL, NEAR_CUT_FRAG, NEAR_CUT_VERT, NEAR_LEFT_GLSL, NEAR_SHADE_GLSL, NEAR_SOFT_GLSL, NEAR_UNIFORMS, NEAR_VERT, TILE_GLSL } from './displace';
 
 export { LAMP_SLOTS, LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL, SPACE_GLSL } from './common';
 
-export const WORLD_VERT = /* glsl */ `
-${SPACE_GLSL}
-uniform vec3 uLightDir;
-uniform vec3 uLightColor;
+/** What lights a point whoever lights it: the vertex stage a face's corners, the near field each of its pixels (shaders/displace.ts nearResolve). */
+const GOURAUD_UNIFORMS = /* glsl */ `
 uniform vec3 uAmbient;
 uniform vec2 uHemi;
 uniform vec3 uGlowPos;
@@ -41,9 +39,31 @@ uniform vec3 uGlowColor;
 uniform float uGlowRange;
 uniform float uFogNear;
 uniform float uFogFar;
-uniform float uEmissive;
 uniform vec2 uUvScale;
 uniform vec2 uUvScroll;
+`;
+/** The light on a point at \`at\` that faces \`wn\`, the moon's share of it \`moon\`, by its own colour: vLight, vMoon, vGlow and vTint. */
+const GOURAUD_GLSL = /* glsl */ `
+void gouraud(vec3 wn, vec3 at, vec3 moon, vec3 tint) {
+  vec3 light = uAmbient * mix(uHemi.x, uHemi.y, 0.5 + 0.5 * wn.y) + moon + moonFill(wn); // (the fill: the moon's light out of the lit mist, on every face, cooler; shaders/material.ts) // a hemisphere's ambient: the sky's on what faces up, the dark ground's on what faces down (round 39)
+  vec3 toGlow = uGlowPos - at;
+  float gd = length(toGlow);
+  float fall = clamp(1.0 - gd / uGlowRange, 0.0, 1.0);
+  vec3 glow = uGlowColor * fall * fall * (0.35 + 0.65 * max(dot(wn, toGlow / max(gd, 0.001)), 0.0));
+  light += glow;
+  vTint = tint;
+  vLight = mix(light, vec3(1.0), uEmissive) * tint;
+  vMoon = moon * (1.0 - uEmissive) * tint;
+  vGlow = glow * (1.0 - uEmissive) * tint;
+}
+`;
+
+export const WORLD_VERT = /* glsl */ `
+${SPACE_GLSL}
+uniform vec3 uLightDir;
+uniform vec3 uLightColor;
+uniform float uEmissive;
+${GOURAUD_UNIFORMS}
 ${MATERIAL_UNIFORMS}
 ${FILL_VERT}
 
@@ -137,14 +157,17 @@ varying vec3 vNormal;
 varying float vFog;
 varying float vSplat;
 varying float vEdge;
-
+${GOURAUD_GLSL}
 #ifdef FIGURE_SKIN
 ${FIGURE_SKIN_VERT}
 #endif
-void main() {
 #ifdef NEAR_RELIEF
-  nearSetup(); // 2026-12-21: a point of the near field's patch, displaced (shaders/displace.ts)
-#endif
+void main() { // 2026-12-21: a point of the near field's patch, displaced, and carried as its flat face is blown and warped (shaders/displace.ts)
+  nearSetup();
+  gl_Position = projectionMatrix * (viewMatrix * vec4(nearPosition + nearCarried(), 1.0));
+}
+#else
+void main() {
   vLocal = position / max(uBodyScale, 0.001);
 #ifdef FIGURE_SKIN
 ${FIGURE_SKIN_PLACE}
@@ -163,9 +186,6 @@ ${MOVE_APPLY_GLSL}
   wn = normalize(mat3(modelMatrix * instanceMatrix) * normal);
 #endif
   vWorld = wp.xyz;
-#ifdef NEAR_RELIEF
-  vWorld = nearFlat; // (lit, shadowed and patterned where the flat face is: the form's own slopes and shadow do the rest)
-#endif
 #ifdef NEAR_CUT
   vNearCut = aNearCut;
 #endif
@@ -179,9 +199,7 @@ ${MOVE_APPLY_GLSL}
   vec3 root = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; // round 116: the near field's clumps sink into the ground toward its edge, where the chunks' own cover goes on (render/nearGrass.ts)
   wp.xyz = root + (wp.xyz - root) * (1.0 - smoothstep(NEAR_FIELD * 0.7, NEAR_FIELD, length(root.xz - uBodies[0].xz)));
 #endif
-#ifndef NEAR_RELIEF
-  wp.xyz = swayed(wp.xyz, position, aSway, aWind, wn, gusted); // after vWorld: lit and shadowed where it stands, drawn where the wind has it (a patch of the near field is carried as its flat face is, below)
-#endif
+  wp.xyz = swayed(wp.xyz, position, aSway, aWind, wn, gusted); // after vWorld: lit and shadowed where it stands, drawn where the wind has it
 #endif
   float treadDark = 0.0;
 #ifdef TREAD
@@ -207,16 +225,12 @@ ${MOVE_APPLY_GLSL}
 #ifdef FOLIAGE
   vWorld = wp.xyz; // round 125: a leaf is lit and shadowed where the wind has it, as its shadow is cast (render/foliageShadow.ts)
 #endif
-#ifdef NEAR_RELIEF
-  wp.xyz += nearCarried(); // (as the flat face there is blown and warped, at its corners: shaders/displace.ts)
-#else
   wp.xyz = displace(wp.xyz);
-#endif
 
   vec4 vp = viewMatrix * wp;
   vec4 clip = projectionMatrix * vp;
-#if !defined(NO_VERTEX_SNAP) && !defined(NEAR_RELIEF)
-  clip = snap(clip); // (not the near field's fine grid: a point snapped to the screen's pixels would tear its centimetres apart)
+#ifndef NO_VERTEX_SNAP
+  clip = snap(clip);
 #endif
   gl_Position = clip;
 
@@ -229,12 +243,6 @@ ${MOVE_APPLY_GLSL}
 #else
   vec3 moon = uLightColor * max(dot(wn, uLightDir), 0.0);
 #endif
-  vec3 light = uAmbient * mix(uHemi.x, uHemi.y, 0.5 + 0.5 * wn.y) + moon + moonFill(wn); // (the fill: the moon's light out of the lit mist, on every face, cooler; shaders/material.ts) // a hemisphere's ambient: the sky's on what faces up, the dark ground's on what faces down (round 39)
-  vec3 toGlow = uGlowPos - wp.xyz;
-  float gd = length(toGlow);
-  float fall = clamp(1.0 - gd / uGlowRange, 0.0, 1.0);
-  vec3 glow = uGlowColor * fall * fall * (0.35 + 0.65 * max(dot(wn, toGlow / max(gd, 0.001)), 0.0));
-  light += glow;
   vec3 tint = vec3(1.0);
 #ifdef USE_COLOR
   tint = color;
@@ -243,18 +251,16 @@ ${MOVE_APPLY_GLSL}
   tint *= instanceColor; // (round 116: each clump of the near field its own green)
 #endif
   tint *= 1.0 - treadDark; // (2026-12-15: crushed moss shows darker)
-  vTint = tint;
-  vLight = mix(light, vec3(1.0), uEmissive) * tint;
-#if defined(SWAY) && !defined(NEAR_RELIEF)
+  gouraud(wn, wp.xyz, moon, tint);
+#ifdef SWAY
   vLight *= 1.0 + ${WIND.sheen.toFixed(3)} * gusted * aWind.z; // round 125: a leaf or a blade bowed by a gust catches the moon (a silver wave over a field)
 #endif
-  vMoon = moon * (1.0 - uEmissive) * tint;
-  vGlow = glow * (1.0 - uEmissive) * tint;
   vNormal = wn;
   vSplat = aSplat;
   vEdge = aEdge;
   vFog = clamp((-vp.z - uFogNear) / max(uFogFar - uFogNear, 0.001), 0.0, 1.0);
 }
+#endif
 `;
 
 export const WORLD_FRAG = /* glsl */ `
@@ -303,17 +309,22 @@ uniform vec4 uCoatLine; // ...the stain's line (metres), how it thins above it, 
 uniform vec4 uStep[${FOOT_RINGS.slots}]; // round 80: where and when a boot last landed (x, z, the time, its strength): a ring in a puddle (render/bodyPush.ts)
 uniform float uHasMap3; uniform vec2 uPatch; // 1: uMap3 is laid over the ground in patches of the land's own noise, from uPatch.x, softly over uPatch.y (round 32: a field is not one ground)
 
-varying vec2 vUv;
-varying vec3 vUvw;
-varying vec3 vLight;
-varying vec3 vMoon;
-varying vec3 vGlow;
-varying vec3 vTint;
-varying vec3 vWorld;
-varying vec3 vNormal;
-varying float vFog;
-varying float vSplat;
-varying float vEdge;
+#ifdef NEAR_SHADE
+#define FROM_VERTEX // (2026-12-22: the near field's pixels find these themselves: shaders/displace.ts nearResolve)
+#else
+#define FROM_VERTEX varying
+#endif
+FROM_VERTEX vec2 vUv;
+FROM_VERTEX vec3 vUvw;
+FROM_VERTEX vec3 vLight;
+FROM_VERTEX vec3 vMoon;
+FROM_VERTEX vec3 vGlow;
+FROM_VERTEX vec3 vTint;
+FROM_VERTEX vec3 vWorld;
+FROM_VERTEX vec3 vNormal;
+FROM_VERTEX float vFog;
+FROM_VERTEX float vSplat;
+FROM_VERTEX float vEdge;
 uniform vec3 uLightDir;
 ${LANTERN_GLSL}
 ${LAMPS_GLSL}
@@ -403,6 +414,9 @@ vec3 sampleMap(sampler2D map, vec2 uv, vec2 gx, vec2 gy, vec4 slot, vec2 key, ou
 // within uAffine texels of the true mapping: far faces keep their wobble, but a large face up close
 // only shivers instead of shearing and swelling as the view turns.
 vec2 affineUv(vec2 texels) {
+#ifdef NEAR_SHADE
+  return vUv; // (the near field's fine patches are mapped truly)
+#endif
   vec2 off = (vUvw.xy / vUvw.z - vUv) * texels;
   float len = length(off);
   float allow = uAffine;
@@ -435,7 +449,7 @@ uniform float uClipY;
 uniform vec2 uWindDir; // round 125: where the wind blows to (render/windField.ts)
 uniform vec3 uNearFade; // within .y metres of the eye a freestanding prop dithers away, gone within .x; nothing facing up more than .z (2026-11-03)
 uniform float uNearOn;
-const float BAYER4[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+${BAYER_GLSL}
 #ifdef FOLIAGE
 ${FOLIAGE_FRAG}
 #endif
@@ -452,20 +466,46 @@ float glossShift(vec3 tex, vec2 profile) {
   return profile.y * clamp((value - profile.x) * 10.0, -1.0, 1.0);
 }
 
+#ifdef NEAR_SHADE
+${GOURAUD_UNIFORMS}
+${FILL_VERT}
+${GOURAUD_GLSL}
+#endif
+${NEAR_LEFT_GLSL}
+${NEAR_SHADE_GLSL}
+#if defined(NEAR_SHADE) || defined(NEAR_CUT)
+void lit();
 void main() {
-${NEAR_DISCARD_GLSL}
+#ifdef NEAR_SHADE
+  bool left = !nearResolve() || nearLeft();
+#else
+  bool left = nearLeft();
+#endif
+  if (left) discard;
+  else lit();
+}
+void lit() {
+#else
+void main() {
+#endif
   if (vWorld.y < uClipY) discard; // under the sea's surface, in the mirrored scene (reflection.ts; round 35)
+#ifndef NEAR_SHADE
   if (uNearOn > 0.5 && vNormal.y < uNearFade.z) { // a prop right before the lens: an ordered dither, thinner the nearer (NEAR_FADE)
     float keep = (distance(cameraPosition, vWorld) - uNearFade.x) / (uNearFade.y - uNearFade.x);
-    ivec2 cell = ivec2(mod(gl_FragCoord.xy, 4.0));
-    if (keep < 1.0 && keep < (BAYER4[cell.x + cell.y * 4] + 0.5) / 16.0) discard;
+    if (keep < 1.0 && keep < bayerAt(gl_FragCoord.xy)) discard;
   }
+#endif
   vec2 uv = affineUv(vec2(textureSize(uMap, 0)));
+#if defined(NEAR_SHADE) || defined(NEAR_CUT)
+  vec2 gx = nearUvX, gy = nearUvY; // (shaders/displace.ts)
+  vec3 dpx = nearWorldX, dpy = nearWorldY;
+#ifdef NEAR_SHADE
+  nearFlank(dpx, dpy, nearSinks); // on a form's flank a texel is blended into those beside it
+#endif
+#else
   vec2 gx = dFdx(vUv);
   vec2 gy = dFdy(vUv);
   vec3 dpx = dFdx(vWorld), dpy = dFdy(vWorld); // (for the relief's gradient: taken here, in uniform flow, as gx and gy are)
-#ifdef NEAR_RELIEF
-  nearFlank(dpx, dpy); // (shaders/displace.ts: on a form's flank a texel is blended into those beside it)
 #endif
   vec2 ray = vec2(0.0);
   vec4 rel = RELIEF_NONE, slotRel; // 2026-12-20: the relief the colour's slots blend to (shaders/relief.ts): slope, cavity, the key light's share (2026-12-21)

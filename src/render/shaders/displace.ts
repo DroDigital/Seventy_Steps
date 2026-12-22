@@ -12,13 +12,14 @@
  *    from every face; near a ridge, a point standing out of the neighbour's displaced face is drawn back to that face, along its own face or,
  *    on a crease, along the crease. Beside an open edge or a seam (a pin) nothing moves; toward the field's rim, and the edge of the view it
  *    was cut for, the form eases out, where the flat faces take over (`aNearCut`).
- *  - A patch wholly out of the view, or turned well away from the eye, is given up at its corners.
+ *  - 2026-12-22, each pixel lit once: the patches are drawn to targets of the field's own, telling of each pixel only which patch it shows and
+ *    where on it (NEAR_TOLD_FRAG), and the world shader then lights the picture from that, once a pixel (\`NEAR_SHADE\`: nearResolve). Drawn
+ *    straight into the picture, triangles of a pixel or two had the whole of that shader run three and four times a pixel, and thirty
+ *    numbers a point handed on to it. Which patches the camera sees is found before they are drawn (render/displaceField.ts \`draw\`).
  *  - What sways (a tree's bark) is carried by the wind as its flat face is: that goes at its own corners alone, and straight between them.
  *  - What is lit, shadowed and patterned is the flat face (vWorld): the form's own slopes, cavity and shadow are read as ever.
  */
-import { BLAST } from '../../data/groundSkin';
 import { SURFACE_RELIEF } from '../../data/surfaceRelief';
-import { WIND } from '../../data/windTuning';
 import { LEAN_MOST } from '../displaceMesh';
 import { TEXTURE_SIZE } from '../textures';
 import { CORNER_TEXELS, FOREIGN, HEAD_TEXELS, LADDER, TABLE_WIDTH } from '../displaceTess';
@@ -42,6 +43,15 @@ vec2 tileOff(float i) { return TILE_OFF[int(clamp(i, 0.0, 9.0))]; }
 mat2 tileTurn(float i) {
   float r = mod(i, 4.0);
   return r < 1.0 ? mat2(1.0, 0.0, 0.0, 1.0) : r < 2.0 ? mat2(0.0, 1.0, -1.0, 0.0) : r < 3.0 ? mat2(-1.0, 0.0, 0.0, -1.0) : mat2(0.0, -1.0, 1.0, 0.0);
+}
+`;
+
+/** An ordered dither's threshold at a pixel (0..1): what is thinned before the lens is thinned alike by the world shader and the near field. */
+export const BAYER_GLSL = /* glsl */ `
+const float BAYER4[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+float bayerAt(vec2 pixel) {
+  ivec2 cell = ivec2(mod(pixel, 4.0));
+  return (BAYER4[cell.x + cell.y * 4] + 0.5) / 16.0;
 }
 `;
 
@@ -76,24 +86,37 @@ varying float vNearCut;
 `;
 
 /**
- * The fragment's own test, first in main: each face drawn by one of the two, both over the rim's few centimetres and the cone's edge. A
+ * The fragment's own test, before anything is lit: each face drawn by one of the two, both over the rim's few centimetres and the cone's edge. A
  * one-sided face the eye stood more than \`back\` behind as the field was cut has no patch (displaceTess.ts \`choose\`): its flat face is drawn
  * there, should the eye have come round before it since, as through a doorway before the field is cut again. Its plane is the one the
  * cut found, from the derivatives (the side the eye sees: a one-sided face is drawn from its front alone), held a few centimetres to the
  * flat face's side so that no face is left with neither.
+ * 2026-12-22: what is not drawn is parted from what is by a branch, not discarded and then run on with: some GPUs run a discarded pixel to its
+ * end, which was the whole of the lighting for every flat face about the eye. The derivatives are taken before it, where every pixel is run.
  */
-export const NEAR_DISCARD_GLSL = /* glsl */ `
-#ifdef NEAR_RELIEF
-  if (distance(vWorld, uNearRelief.xyz) > uNearRelief.w * uNearReach || nearAngle(vWorld) > uNearCone.w) discard;
-#elif defined(NEAR_CUT)
-#if !defined(DOUBLE_SIDED) && !defined(FLIP_SIDED)
-  vec3 nearPlane = cross(dFdx(vWorld), dFdy(vWorld));
-  nearPlane *= dot(nearPlane, cameraPosition - vWorld) < 0.0 ? -1.0 : 1.0;
-  bool nearPatched = dot(uNearRelief.xyz - vWorld, normalize(nearPlane)) > ${f(-D.back + D.backSlack)};
+export const NEAR_LEFT_GLSL = /* glsl */ `
+#if defined(NEAR_SHADE) || defined(NEAR_CUT)
+vec2 nearUvX, nearUvY; // the derivatives of vUv and vWorld, across and up
+vec3 nearWorldX, nearWorldY;
+
+// whether the other of the two draws the pixel
+bool nearLeft() {
+#ifdef NEAR_SHADE
+  return distance(vWorld, uNearRelief.xyz) > uNearRelief.w * uNearReach || nearAngle(vWorld) > uNearCone.w;
 #else
-  bool nearPatched = true;
+  nearUvX = dFdx(vUv);
+  nearUvY = dFdy(vUv);
+  nearWorldX = dFdx(vWorld);
+  nearWorldY = dFdy(vWorld);
+  if (vNearCut < 0.5) return false;
+#if !defined(DOUBLE_SIDED) && !defined(FLIP_SIDED)
+  vec3 plane = cross(nearWorldX, nearWorldY);
+  plane *= dot(plane, cameraPosition - vWorld) < 0.0 ? -1.0 : 1.0;
+  if (dot(uNearRelief.xyz - vWorld, normalize(plane)) <= ${f(-D.back + D.backSlack)}) return false; // (it has no patch)
 #endif
-  if (vNearCut > 0.5 && nearPatched && distance(vWorld, uNearRelief.xyz) < uNearRelief.w * uNearReach - ${f(D.overlap)} && nearAngle(vWorld) < uNearCone.w - ${rad(V.overlap)}) discard;
+  return distance(vWorld, uNearRelief.xyz) < uNearRelief.w * uNearReach - ${f(D.overlap)} && nearAngle(vWorld) < uNearCone.w - ${rad(V.overlap)};
+#endif
+}
 #endif
 `;
 
@@ -104,17 +127,15 @@ export const NEAR_DISCARD_GLSL = /* glsl */ `
  * lies flat, and every face the near field does not draw, keeps its texels whole.
  */
 export const NEAR_SOFT_GLSL = /* glsl */ `
-#ifdef NEAR_RELIEF
-varying float vNearSink; // how far the point has gone into the face (metres)
+#ifdef NEAR_SHADE
 float nearSoft = 0.0; // how much of a texel is blended into its neighbours here: 0 none, 1 from middle to middle
 
-// by how steeply the form goes into the face here: its rise over the flat face's own run (dpx, dpy: vWorld's derivatives)
-void nearFlank(vec3 dpx, vec3 dpy) {
-  float sx = dFdx(vNearSink), sy = dFdy(vNearSink);
+// by how steeply the form goes into the face here: its rise (\`sinks\`: how much deeper a pixel on, across and up) over the flat face's own run (dpx, dpy: vWorld's derivatives)
+void nearFlank(vec3 dpx, vec3 dpy, vec2 sinks) {
   vec3 face = cross(dpx, dpy);
   float area = max(length(face), 1e-12);
   face /= area;
-  nearSoft = smoothstep(${f(D.flank[0])}, ${f(D.flank[1])}, length(cross(dpy, face) * sx + cross(face, dpx) * sy) / area);
+  nearSoft = smoothstep(${f(D.flank[0])}, ${f(D.flank[1])}, length(cross(dpy, face) * sinks.x + cross(face, dpx) * sinks.y) / area);
 }
 
 // the four texels about \`uv\` at the mip the gradients ask for, and how they share it (x, y); w: the mip
@@ -146,13 +167,29 @@ vec4 texelAt(highp sampler2DArray map, vec3 uv, vec2 gx, vec2 gy) {
 #endif
 `;
 
+/** Both stages' reading of the table. */
+const NEAR_TABLE_GLSL = /* glsl */ `
+// the table (render/displaceTess.ts), ${TABLE_WIDTH} texels a row, a float by its bits
+uniform highp usampler2D uNearData;
+
+uvec4 nearTexel(int i) { return texelFetch(uNearData, ivec2(i % ${TABLE_WIDTH}, i / ${TABLE_WIDTH}), 0); }
+
+// a normal from its octahedron (displaceTess.ts packNormal)
+vec3 nearDirection(uint w) {
+  vec2 o = vec2(float(w & 0xffffu), float(w >> 16)) / 32767.0 - 1.0;
+  vec3 n = vec3(o, 1.0 - abs(o.x) - abs(o.y));
+  if (n.z < 0.0) n.xy = (1.0 - abs(o.yx)) * vec2(o.x < 0.0 ? -1.0 : 1.0, o.y < 0.0 ? -1.0 : 1.0);
+  return normalize(n);
+}
+`;
+
 /**
- * The vertex stage's near field, placed after the world shader's attributes: `nearSetup()` is called first in main, and `position`,
- * `normal`, `uv`, `color`, `aSplat` and `aEdge` read its point from then on.
+ * The vertex stage's near field, placed after the world shader's attributes: `nearSetup()` is all its main does but to place the
+ * point: where on its patch it stands goes on to NEAR_TOLD_FRAG, and nothing else.
  */
 export const NEAR_VERT = /* glsl */ `
 #ifdef NEAR_RELIEF
-uniform highp usampler2D uNearData; // the table (render/displaceTess.ts), ${TABLE_WIDTH} texels a row, a float by its bits
+${NEAR_TABLE_GLSL}
 uniform vec2 uNearStep; // metres between the points of the grids for each metre from the eye: on a face, and along a ridge
 uniform sampler2D uMap;
 uniform sampler2D uMap3;
@@ -170,23 +207,20 @@ const int NEAR_LADDER[${LADDER.length}] = int[${LADDER.length}](${LADDER.join(',
 ${NOISE_GLSL}
 ${RELIEF_SHARED_GLSL}
 ${TILE_GLSL}
-vec3 nearPosition, nearNormal, nearColor, nearFlat;
+vec3 nearPosition, nearNormal, nearFlat;
 vec2 nearUv;
 float nearSplat, nearEdge, nearDens; // (the density by its logarithm)
 float nearRoom; // how much of its form's depth the point may go in, by what lies right behind it (render/displaceRoom.ts)
 uvec4 nearOwn[4]; // its face's own corners: where they stand, and what the wind does with them (displaceMesh.ts packBend)
-varying float vNearSink; // how far the point goes into the face (the fragment stage's nearFlank)
+varying vec2 vNearBlock; // its block, by its column and its row (whole numbers both: not a flat number, for which some drivers write every grid's index anew at each draw)
+varying vec3 vNearShare; // where on the patch the point is: the shares its second, third and fourth corner have of it, the rest its first's
+varying float vNearSink; // how far it goes into the face
+#ifdef NEAR_FADES
+varying float vNearKeep; // how much of it is drawn so near the lens (shaders/world.ts uNearFade)
+uniform vec3 uNearFade;
+#endif
 
-uvec4 nearTexel(int i) { return texelFetch(uNearData, ivec2(i % ${TABLE_WIDTH}, i / ${TABLE_WIDTH}), 0); }
 vec4 nearFloats(int i) { return uintBitsToFloat(nearTexel(i)); }
-
-// a normal from its octahedron (displaceTess.ts packNormal)
-vec3 nearDirection(uint w) {
-  vec2 o = vec2(float(w & 0xffffu), float(w >> 16)) / 32767.0 - 1.0;
-  vec3 n = vec3(o, 1.0 - abs(o.x) - abs(o.y));
-  if (n.z < 0.0) n.xy = (1.0 - abs(o.yx)) * vec2(o.x < 0.0 ? -1.0 : 1.0, o.y < 0.0 ? -1.0 : 1.0);
-  return normalize(n);
-}
 
 // the block's \`k\`-th crease or pin: two in its head, the rest four a texel past its corners
 uint nearRef(int block, uvec4 head, int k) {
@@ -206,7 +240,6 @@ void nearAdd(int block, int k, uvec4 c, float w) {
   nearFlat += uintBitsToFloat(c.xyz) * w;
   nearNormal += nearDirection(c.w) * w;
   nearUv += uintBitsToFloat(d.xy) * w;
-  nearColor += vec3(float(d.z & 511u), float((d.z >> 9) & 511u), float((d.z >> 18) & 511u)) * (exp2(float(d.z >> 27) - 16.0) / 512.0) * w;
   vec4 shares = vec4(d.w & 255u, (d.w >> 8) & 255u, (d.w >> 16) & 255u, d.w >> 24) / 255.0; // (displaceTess.ts packShares)
   nearSplat += shares.x * w;
   nearEdge += shares.y * w;
@@ -336,30 +369,6 @@ float nearLean(uint bend) { // a corner's lean at a gust's height (metres)
 }
 #endif
 
-// whether none of the patch can be seen: all four corners past one side of the picture, or the eye well behind both its triangles (12 cm: more than any form sinks)
-bool nearUnseen(vec3 q0, vec3 q1, vec3 q2, vec3 q3) {
-  mat4 m = projectionMatrix * viewMatrix;
-  mat4 c = transpose(m * mat4(vec4(q0, 1.0), vec4(q1, 1.0), vec4(q2, 1.0), vec4(q3, 1.0))); // (its columns: the corners' x, y, z and w)
-  float loose = 0.12;
-#ifdef SWAY
-  float lean = 0.0, bough = 0.0; // (and as far as a wind, a body or a blast can have the face's corners: shaders/world.ts swayed)
-  for (int k = 0; k < 4; k++) {
-    lean = max(lean, nearLean(nearOwn[k].w));
-    bough = max(bough, float((nearOwn[k].w >> 16) & 255u) / 255.0);
-  }
-  loose += abs(uWind) * (lean * ${f(WIND.calm + WIND.push + WIND.ring.share + WIND.across.share)} + bough * ${f(WIND.branch.reach * (WIND.branch.calm + WIND.branch.push) * 1.35)}) + min(lean * ${f(6.25 * (0.8 + 0.85 + 0.85) + BLAST.bend)}, ${f(0.55 + 0.9 * 0.85 + BLAST.most)});
-#endif
-  vec2 slack = loose * (abs(vec2(projectionMatrix[0][0], projectionMatrix[1][1])) + 1.0);
-  if (all(greaterThan(c[0] - c[3], vec4(slack.x))) || all(greaterThan(-c[0] - c[3], vec4(slack.x))) || all(greaterThan(c[1] - c[3], vec4(slack.y))) || all(greaterThan(-c[1] - c[3], vec4(slack.y)))) return true;
-#if !defined(DOUBLE_SIDED) && !defined(FLIP_SIDED)
-  vec3 a = cross(q1 - q0, q2 - q0), b = cross(q2 - q0, q3 - q0), e = cameraPosition - 0.25 * (q0 + q1 + q2 + q3);
-  float s = -${f(D.away)} * length(e);
-  return dot(a, e) <= s * length(a) && dot(b, e) <= s * length(b);
-#else
-  return false;
-#endif
-}
-
 // how far a corner of the flat face is carried from where it stands: by the wind if it sways (shaders/world.ts swayed; what the wind does with
 // it is packed in the texel's last number: displaceMesh.ts packBend), then by a failing mind's warp (shaders/common.ts displace)
 vec3 nearGone(uvec4 corner) {
@@ -392,10 +401,15 @@ vec3 nearCarried() {
 void nearSetup() {
   reliefK = 1.0;
   nearPosition = vec3(0.0, -1e5, 0.0); // (nothing drawn, if it is given up here)
-  nearFlat = nearNormal = nearColor = vec3(0.0);
+  nearFlat = nearNormal = vec3(0.0);
   nearUv = vec2(0.0);
+  vNearShare = vec3(0.0);
+#ifdef NEAR_FADES
+  vNearKeep = 1.0;
+#endif
   nearSplat = nearEdge = nearDens = nearRoom = vNearSink = 0.0;
   int block = int(nearCell.x);
+  vNearBlock = vec2(block % ${TABLE_WIDTH}, block / ${TABLE_WIDTH});
   uvec4 head = nearTexel(block);
   int face = int(head.y & 0x7fffffffu), next = (head.y >> 31) != 0u ? ${CORNER_TEXELS} : 1; // (a face of one patch that stands still: that patch's own corners)
 #ifndef SWAY
@@ -406,7 +420,7 @@ void nearSetup() {
   uvec4 c[4];
   for (int k = 0; k < 4; k++) c[k] = nearTexel(block + ${HEAD_TEXELS} + ${CORNER_TEXELS} * k);
   vec3 q0 = uintBitsToFloat(c[0].xyz), q1 = uintBitsToFloat(c[1].xyz), q2 = uintBitsToFloat(c[2].xyz), q3 = uintBitsToFloat(c[3].xyz);
-  if (sunk <= 0.0 || nearUnseen(q0, q1, q2, q3)) return;
+  if (sunk <= 0.0) return;
 
   // the point of the flat face
   int i = int(position.x + 0.5), j = int(position.y + 0.5), sizes = int(position.z + 0.5);
@@ -427,6 +441,7 @@ void nearSetup() {
     float t = float((2 * s * ne + n) / (2 * n)) / float(ne);
     nearAdd(block, a, c[a], 1.0 - t);
     nearAdd(block, b, c[b], t);
+    vNearShare = mix(vec3(a == 1, a == 2, a == 3), vec3(b == 1, b == 2, b == 3), t);
   } else {
     float u = float(i) / float(A), v = float(j) / float(B);
     if (turn == 1) {
@@ -436,9 +451,13 @@ void nearSetup() {
     }
     vec4 w = u >= v ? vec4(1.0 - u, u - v, v, 0.0) : vec4(1.0 - v, 0.0, u, v - u); // the triangle the flat face has there
     if (q0 == q1 || q1 == q2 || q2 == q3 || q3 == q0) w = vec4((1.0 - u) * (1.0 - v), u * (1.0 - v), u * v, (1.0 - u) * v); // (of three corners)
+    vNearShare = w.yzw;
     for (int k = 0; k < 4; k++) if (w[k] > 0.0) nearAdd(block, k, c[k], w[k]);
   }
   nearNormal = normalize(nearNormal);
+#ifdef NEAR_FADES
+  if (nearNormal.y < uNearFade.z) vNearKeep = (distance(cameraPosition, nearFlat) - uNearFade.x) / (uNearFade.y - uNearFade.x);
+#endif
   vec3 p = nearFlat;
   nearPosition = p;
   if ((head.x >> 28) != 0u) return; // still: too thin or too round for its form to be cut into it
@@ -523,11 +542,124 @@ void nearSetup() {
   nearPosition = p + x;
   vNearSink = -dot(x, nearNormal);
 }
-#define position nearPosition
-#define normal nearNormal
-#define uv nearUv
-#define color nearColor
-#define aSplat nearSplat
-#define aEdge nearEdge
+#endif
+`;
+
+/** The bits of a pixel's first number that say its patch's block in the table; those above them, its material's (0: no patch is seen there). */
+export const NEAR_BLOCK_BITS = 20;
+
+/**
+ * What the patches tell of each pixel, in two targets of four whole numbers (render/displaceField.ts): the patch it shows and whose material that
+ * has; where on the patch it is, by its corners' shares of it; how much deeper into the face the pixels beside it go; its depth; and how those
+ * shares change to the pixels beside it.
+ * NEAR_LAID: a material laid on another (three's polygonOffset, \`uNearLaid\` its factor and units), whose depth is moved here as the GPU
+ * moves a flat face's: whether a fragment is shown its depth before or after that is not said.
+ */
+export const NEAR_TOLD_FRAG = /* glsl */ `
+varying vec2 vNearBlock;
+varying vec3 vNearShare;
+varying float vNearSink;
+uniform uint uNearId;
+uniform vec2 uNearLaid;
+layout(location = 0) out highp uvec4 told;
+layout(location = 1) out highp uvec4 beside;
+#ifdef NEAR_FADES
+varying float vNearKeep;
+${BAYER_GLSL}
+#endif
+void main() {
+#ifdef NEAR_FADES
+  if (vNearKeep < 1.0 && vNearKeep < bayerAt(gl_FragCoord.xy)) discard;
+#endif
+  float z = gl_FragCoord.z;
+#ifdef NEAR_LAID
+  z += uNearLaid.x * max(abs(dFdx(z)), abs(dFdy(z))) + uNearLaid.y / 16777216.0;
+  gl_FragDepth = z;
+#endif
+  uint block = uint(vNearBlock.x + 0.5) + uint(vNearBlock.y + 0.5) * ${TABLE_WIDTH}u;
+  vec3 across = dFdx(vNearShare), up = dFdy(vNearShare);
+  told = uvec4(block | (uNearId << ${NEAR_BLOCK_BITS}u), packUnorm2x16(vNearShare.xy), packHalf2x16(vec2(dFdx(vNearSink), dFdy(vNearSink))), floatBitsToUint(z));
+  beside = uvec4(packHalf2x16(vec2(across.x, up.x)), packHalf2x16(vec2(across.y, up.y)), packHalf2x16(vec2(across.z, up.z)), packUnorm2x16(vNearShare.zz));
+}
+`;
+
+/** The picture lit from that: a rectangle about what is seen of a material's patches (its corners, of the picture's -1..1). */
+export const NEAR_SHADE_VERT = /* glsl */ `
+uniform vec4 uNearRect;
+varying vec2 vNearLens; // what the camera makes a depth of
+void main() {
+  gl_Position = vec4(mix(uNearRect.xy, uNearRect.zw, position.xy), 0.0, 1.0);
+  vNearLens = vec2(projectionMatrix[2][2], projectionMatrix[3][2]);
+}
+`;
+
+/**
+ * The fragment stage's near field: \`nearResolve()\`, called first in main, finds the pixel's patch and gives the names the vertex stage hands
+ * a flat face's pixel (vUv, vWorld and the rest, here no varyings: \`FROM_VERTEX\` in shaders/world.ts) what they are there, and the
+ * derivatives the shader takes of them; false: the pixel is another material's, or no patch is seen there, and it is left alone (asked before
+ * the rest is run, not discarded in its midst: what is discarded some GPUs run to the end all the same).
+ */
+export const NEAR_SHADE_GLSL = /* glsl */ `
+#ifdef NEAR_SHADE
+${NEAR_TABLE_GLSL}
+uniform highp usampler2D uNearTold;
+uniform highp usampler2D uNearBeside;
+uniform uint uNearId;
+varying vec2 vNearLens;
+vec2 nearSinks;
+
+bool nearResolve() {
+  ivec2 pixel = ivec2(gl_FragCoord.xy);
+  uvec4 told = texelFetch(uNearTold, pixel, 0);
+  gl_FragDepth = uintBitsToFloat(told.w);
+  if (told.x >> ${NEAR_BLOCK_BITS}u != uNearId) return false;
+  uvec4 beside = texelFetch(uNearBeside, pixel, 0);
+  vec2 d1 = unpackHalf2x16(beside.x), d2 = unpackHalf2x16(beside.y), d3 = unpackHalf2x16(beside.z);
+  vec4 w = vec4(0.0, unpackUnorm2x16(told.y), unpackUnorm2x16(beside.w).x); // each corner's share of the pixel, and how it changes across and up
+  vec4 across = vec4(-d1.x - d2.x - d3.x, d1.x, d2.x, d3.x), up = vec4(-d1.y - d2.y - d3.y, d1.y, d2.y, d3.y);
+  w.x = 1.0 - w.y - w.z - w.w;
+  nearSinks = unpackHalf2x16(told.z);
+
+  int block = int(told.x & ${(1 << NEAR_BLOCK_BITS) - 1}u);
+  bool still = (nearTexel(block).x >> 28) != 0u;
+  float moon = 0.0;
+  vWorld = vNormal = nearWorldX = nearWorldY = vec3(0.0);
+  vec3 tint = vec3(0.0);
+  vUv = nearUvX = nearUvY = vec2(0.0);
+  vSplat = vEdge = 0.0;
+  vLocal = vec3(0.0); // (a body's alone, and none is drawn here)
+  for (int k = 0; k < 4; k++) {
+    uvec4 c = nearTexel(block + ${HEAD_TEXELS} + ${CORNER_TEXELS} * k), d = nearTexel(block + ${HEAD_TEXELS + 1} + ${CORNER_TEXELS} * k);
+    vec3 p = uintBitsToFloat(c.xyz), n = nearDirection(c.w);
+    vec2 uv = uintBitsToFloat(d.xy);
+    vWorld += p * w[k];
+    nearWorldX += p * across[k];
+    nearWorldY += p * up[k];
+    vUv += uv * w[k];
+    nearUvX += uv * across[k];
+    nearUvY += uv * up[k];
+    vNormal += n * w[k];
+    moon += max(dot(n, uLightDir), 0.0) * w[k];
+    tint += vec3(float(d.z & 511u), float((d.z >> 9) & 511u), float((d.z >> 18) & 511u)) * (exp2(float(d.z >> 27) - 16.0) / 512.0) * w[k]; // (displaceTess.ts packColour)
+    vSplat += float(d.w & 255u) / 255.0 * w[k]; // (packShares)
+    vEdge += float((d.w >> 8) & 255u) / 255.0 * w[k];
+  }
+  vec3 facing = vNormal;
+  vNormal = normalize(vNormal);
+  if (!still) { // (what is too thin or too round to be cut into is lit as its flat face is: at its corners, and evenly between them)
+    facing = vNormal;
+    moon = max(dot(vNormal, uLightDir), 0.0);
+  }
+  vUv = vUv * uUvScale + uUvScroll * uTime; // (as the vertex stage hands a flat face's on)
+  nearUvX *= uUvScale;
+  nearUvY *= uUvScale;
+#ifndef USE_COLOR
+  tint = vec3(1.0);
+#endif
+  gouraud(facing, vWorld, uLightColor * moon, tint);
+  float ahead = vNearLens.y / (gl_FragDepth * 2.0 - 1.0 + vNearLens.x); // (metres before the camera)
+  vFog = clamp((ahead - uFogNear) / max(uFogFar - uFogNear, 0.001), 0.0, 1.0);
+  return true;
+}
 #endif
 `;

@@ -94,6 +94,11 @@ it.skipIf(!chrome && !process.env.CI)('notches a wall\'s corner at its joints, o
       expect(v.back, v.name).toBeLessThanOrEqual(v.deep + 2);
       expect(v.notched, v.name).toBeGreaterThan(0.1);
     }
+    // drawn for a mirror's eye the wall is flat and whole, to the bit, and the picture after it is notched as before
+    expect(r.aside).toEqual({ vsFlat: 0, after: 0 });
+    // and no program reads more textures than every graphics card allows
+    expect(r.textures.some((p) => p.name.endsWith(':lit'))).toBe(true);
+    for (const p of r.textures) expect(p.count, p.name).toBeLessThanOrEqual(16);
     // moved after it was cut, the wall is drawn whole and flat at once, to the bit; the relief switched off, the field is gone at the next frame
     expect(r.moved.cut).toBeGreaterThan(100);
     expect(r.moved.movedVsFlat).toBe(0);
