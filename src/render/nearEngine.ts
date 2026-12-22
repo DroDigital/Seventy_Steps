@@ -9,11 +9,15 @@
  *    with the table's rows they are read from: a picture (`NearPicture`), whole in itself. It reaches as far as every mesh in it has been
  *    cut; a mesh far behind the rest is left out of it, drawn flat, until it is ready.
  *  - A mesh's rows are written over only once the last picture handed over draws none of them.
+ *  - 2026-12-22: a face is cut knowing how much room there is behind it (displaceRoom.ts), so what stands about a mesh is read before the mesh
+ *    is cut; where a mesh that is read later, or that goes, changes what another's cut was made by, that one is cut anew, and what is drawn of
+ *    it stands until it is.
  */
 import { analyseMesh, type DisplaceAnalysis, type DisplaceSource } from './displaceMesh';
+import { createRooms, type RoomTuning } from './displaceRoom';
 import { SHAPES, choose, cutFace, faceDist, facesNear, mergeShapes, newCells, newList, newTable, release, shapeSides, type NearCells, type NearList, type NearTable, type NearTuning, type NearView } from './displaceTess';
 
-export interface NearEngineTuning extends NearTuning {
+export interface NearEngineTuning extends NearTuning, RoomTuning {
   ahead: number;
   again: number;
   lag: number;
@@ -22,7 +26,7 @@ export interface NearEngineTuning extends NearTuning {
   back: number;
 }
 
-/** A mesh as the engine is told of it: its number, the texel that says how far it is sunk, its material, the share of the reach it is displaced to, whether both sides of its faces are drawn, and the ball it fills. */
+/** A mesh as the engine is told of it: its number, the texel that says how far it is sunk, its material, the share of the reach it is displaced to (0: never, it only holds back what is before it), whether both sides of its faces are drawn, and the ball it fills. */
 export interface NearMesh {
   key: number;
   slot: number;
@@ -82,6 +86,7 @@ interface Entry {
   d: number; // from the eye
   own: Gather | null;
   next: (Gather & { i: number }) | null; // being cut
+  anew: boolean; // to be cut again whole: what is about it is not as it was when it was
   shown: NearCells | null; // what the last picture draws of it
 }
 
@@ -95,6 +100,7 @@ const CUT = 24; // and cells cut
 
 export function createNearEngine(t: NearEngineTuning): NearEngine {
   const table = newTable(t.rows);
+  const rooms = createRooms(t);
   const entries = new Map<number, Entry>();
   let order: Entry[] = []; // the nearest first
   let look: NearLook | null = null;
@@ -121,7 +127,7 @@ export function createNearEngine(t: NearEngineTuning): NearEngine {
   function told(m: NearTold): void {
     resting = false;
     if (m.kind === 'mesh') {
-      const e: Entry = { mesh: m.mesh, src: m.src, job: null, A: null, d: Infinity, own: null, next: null, shown: null };
+      const e: Entry = { mesh: m.mesh, src: m.src, job: null, A: null, d: Infinity, own: null, next: null, anew: false, shown: null };
       entries.set(m.mesh.key, e);
       order.push(e);
       sort();
@@ -135,16 +141,28 @@ export function createNearEngine(t: NearEngineTuning): NearEngine {
       if (e.own) letGo(e, e.own.cells);
       if (e.shown || job) stale = true;
       job = null; // (it may have taken this one's cells already)
+      if (e.A) again(rooms.remove(m.key));
     } else if (m.kind === 'look') {
       look = m.look;
       stale = true;
     }
   }
 
-  /** The faces of a mesh about the eye found, to be cut; into rows of their own again where it has many more in the table than are near and the table runs short. */
+  /** The meshes whose cut is no longer right for what is about them, to be cut anew. */
+  function again(keys: number[]): void {
+    for (const key of keys) {
+      const e = entries.get(key)!;
+      if (e.next && e.next.cells !== e.own?.cells) letGo(e, e.next.cells);
+      e.next = null;
+      e.anew = e.own !== null;
+    }
+  }
+
+  /** The faces of a mesh about the eye found, to be cut; into rows of their own again where it is cut anew, or has many more in the table than are near and the table runs short. */
   function begin(e: Entry, eye: readonly [number, number, number], radius: number): void {
     const old = e.own;
-    const cells = !old || (table.free.length < t.rows / 4 && old.cells.count > 2 * old.count) ? newCells(e.A!, e.mesh.slot) : old.cells;
+    const cells = !old || e.anew || (table.free.length < t.rows / 4 && old.cells.count > 2 * old.count) ? newCells(e.A!, e.mesh.slot) : old.cells;
+    e.anew = false;
     e.next = { cells, at: eye, asked: radius, radius, faces: facesNear(e.A!, eye[0], eye[1], eye[2], radius), count: 0, i: 0 };
   }
 
@@ -166,7 +184,7 @@ export function createNearEngine(t: NearEngineTuning): NearEngine {
     for (let n = 0; n < CUT && g.i < g.faces.length; g.i++) {
       const f = g.faces[g.i];
       if (g.cells.first[f] < 0) {
-        if (!cutFace(g.cells, f, table, t)) {
+        if (!cutFace(g.cells, f, table, t, rooms.of(e.mesh.key, f))) {
           if (spare(e)) return;
           g.radius = Math.min(faceDist(e.A!, f, g.at[0], g.at[1], g.at[2]), g.radius); // full: as far as it was cut
           g.faces = g.faces.subarray(0, g.i);
@@ -184,25 +202,34 @@ export function createNearEngine(t: NearEngineTuning): NearEngine {
     if (look && e.d < e.mesh.share * look.reach && (e.shown !== g.cells || reached < look.reach)) stale = true; // (gathered again as a matter of course, the last picture stands)
   }
 
+  /** A mesh read, a piece of it. */
+  function readSome(e: Entry): void {
+    e.job ??= analyseMesh(e.src!);
+    const r = e.job.next();
+    if (!r.done) return;
+    e.A = r.value;
+    e.job = e.src = null;
+    if (look) e.d = boxDist(e.A.box, look.eye);
+    read++;
+    again(rooms.add(e.mesh.key, e.A, e.mesh.twoSided));
+  }
+
   /** One piece of what is to be made ready; false: nothing is. */
   function prepare(): boolean {
     for (const e of order) {
       if (!e.A) {
-        e.job ??= analyseMesh(e.src!);
-        const r = e.job.next();
-        if (r.done) {
-          e.A = r.value;
-          e.job = e.src = null;
-          if (look) e.d = boxDist(e.A.box, look.eye);
-          read++;
-        }
+        readSome(e);
         return true;
       }
-      if (!look) continue;
+      if (!look || e.mesh.share === 0) continue;
       const radius = e.mesh.share * look.reach + t.ahead;
       if (e.d > radius) continue;
       if (!e.next) {
-        if (e.own && e.own.asked >= radius && dist(e.own.at, look.eye) <= t.again) continue;
+        if (e.own && !e.anew && e.own.asked >= radius && dist(e.own.at, look.eye) <= t.again) continue;
+        for (const x of order) if (!x.A && x.d <= radius && boxDist(e.A.box, x.mesh.ball) <= x.mesh.ball[3] + t.room.over) { // (what stands about it first, so that it is cut once)
+          readSome(x);
+          return true;
+        }
         begin(e, look.eye, radius);
       }
       cutSome(e);

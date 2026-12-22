@@ -293,7 +293,8 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
   const roadRelief = solid && o.texture2 ? RELIEF[o.texture2] ?? 0 : 0;
   // 2026-12-21: a face with a form, drawn by the near field up close as patches displaced by it (render/displaceField.ts): not what moves
   // of itself, sways, is pressed, placed by instance or is a body
-  const near = reliefSlots.some((x, i) => i % 4 === 2 && x > 0) && !o.move && !o.figure && !o.foliage && !o.panes && !o.sway && !o.tread && !o.wake && !o.instanced && !o.field && !o.surface;
+  const stands = !o.move && !o.figure && !o.character && !o.foliage && !o.sway && !o.tread && !o.instanced && !o.field;
+  const near = reliefSlots.some((x, i) => i % 4 === 2 && x > 0) && stands && !o.panes && !o.wake && !o.surface;
   const material = new THREE.ShaderMaterial({
     uniforms: {
       ...worldUniforms,
@@ -340,7 +341,7 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
   if (near) {
     material.userData.nearRelief = true;
     (material.defaultAttributeValues as Record<string, number[]>).aNearCut = [0]; // (a mesh the near field has not taken: drawn whole, whatever a location held before)
-  }
+  } else if (stands) material.userData.nearHolds = true; // (flat up close too, a pane, a rug, iron: what is right before it goes in no further than it: render/displaceRoom.ts)
   if (o.opacity !== undefined && o.opacity < 1) {
     Object.assign(material, {
       transparent: true, depthWrite: false, side: o.surface ? THREE.FrontSide : THREE.DoubleSide, forceSinglePass: true, // (a model's thin shells are baked with both faces)

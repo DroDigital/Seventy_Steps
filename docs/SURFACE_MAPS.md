@@ -474,12 +474,13 @@ Held A/B in one session each, at 1280×720 (SwiftShader):
 - **Where faces meet** (`displaceMesh.ts`, read once a mesh).
   - Two faces at an angle are joined where their sunk planes cross, so a joint runs round a corner and cuts it back.
   - A seam and an open edge are held still, and so is a piece too thin or too round for its form (a board's edge, a rod).
-  - A stain or an inlay laid on another face goes in with it.
+  - A sheet laid on another face (a stain, an inlay) is not pinned at its rim. Laid by the same uv it goes in with what it lies on; by another it lies flat on it.
 - **Patches, not a finer world** (`displaceTess.ts`).
   - A face is cut once into cells of half a metre at most, kept in a table on the GPU (2,048 × 512 texels of 16 bytes: 16 MB).
   - Each look then only says how finely each cell is drawn: a point every 6 mm for each metre from the eye (about two pixels), every 3.2 mm along a corner (one). The counts come from a short ladder, so a view takes few draws.
   - Two cells meet at the very same points whatever their grids, so no crack opens between them.
 - **Off the frame** (`nearEngine.ts` in a worker, `nearWorker.ts`). Reading and cutting a street takes the better part of a second. It is done ahead of the eye, the nearest first; the scene's side (`displaceField.ts`) takes each finished picture whole, in one frame. Where there is no worker the same work is done 2 ms a frame.
+- **No further in than there is room** (`displaceRoom.ts`, 2026-12-22; below).
 - **The flat faces give way to the patches** (`aNearCut`, `uNearRelief`). They are cut away inside the reach and the patches past it. Toward the rim the form eases out, and both are drawn over the last 25 cm, where neither is displaced.
 - **What moves is flat.** A mesh that moves, changes or goes is dropped at once and drawn flat, and taken again once it has stood still 0.4 s. It then sinks to its depth over 0.35 s.
 - **A texel on a steep side is blended** into those beside it, from a slope of 0.4 to 0.7 (`flank`). Crisp, it hung down a joint's side as a tooth. What is face keeps its texels crisp: three quarters of a brick's lies under 0.36.
@@ -522,11 +523,45 @@ Walked, with nothing drawn, so the near field's own work alone is timed:
 - Memory: the table's 16 MB on the GPU, and as much again in the page and in the worker.
 - Settings › Display › Surface relief off takes all of it away: the worker is let go and the table thrown.
 
+## No further in than there is room (2026-12-22)
+**Why:** the first build sank a face by its form whatever lay right behind it. Where that was nearer than the form is deep, it came through the joints. In Innsmouth a barrel's hoop, two centimetres before its staves, was chewed to pieces, the setts hung in rags over a deck buried a centimetre under them, and a stone panel on the boards had a ragged rim.
+
+- **The rule** (`displaceRoom.ts`; `displace.room` in `data/surfaceRelief.ts`): a face goes in no more than 85% of the way to the nearest surface behind it.
+  - The way is measured at the corners of a face's patches and kept in the table, a byte a corner. The vertex stage takes that share of the depth (`nearRoom`).
+  - Surfaces within 6 degrees of level are measured to the plane behind, so it is exact between the corners too. From 6 to 20 degrees the nearest point counts as well. What crosses more steeply holds nothing: only a strip along the crossing is as near.
+  - Where faces meet, a point has the least room of theirs, so no crack opens.
+- **In step, nothing is held.** Two surfaces of one form whose uv read the same texel, or whole tiles from it (a brick frame 2 cm before a brick wall), have their joints in the same places and stay as far apart as they were.
+- **A sheet laid in another's very plane** lies flat on it, unless the two go in step.
+- **What has no form holds too** (`userData.nearHolds`: a pane, a rug, iron, a glow). The engine reads it and never cuts or draws it. What moves, sways or is a body holds nothing.
+- **What is buried is not drawn.** A patch that lies whole under the ground, or under one smooth surface of its own mesh, is left out, and holds nothing over it. Another mesh never buries a thing: it may be hidden by itself, and the hole would be seen.
+- **What stands about a mesh is read before the mesh is cut.** Where one comes later, or the ground over a thing goes, what it changes is cut again, and its last patches stand until then.
+
+Measured on the game's own meshes, every patch sampled at its middle. "Comes through" is where a joint is deeper than the way to what is drawn behind it, the two within 20 degrees of level:
+
+| Where | Displaced | Comes through, before → now | By more than 1 cm | Buried, not drawn |
+|---|---|---|---|---|
+| The 28 dungeons and the land under them | 3,453,000 m² | 21,080 → 88 m² | 12,903 → 21 m² | 2,729 m² |
+| The 20 open arenas | 1,228,000 m² | 2,698 → 170 m² | 2,081 → 46 m² | 5,158 m² |
+| 95 chunks, the busiest of every realm | 560,000 m² | 2,246 → 252 m² | 1,715 → 135 m² | 793 m² |
+
+- What is left is mostly ring walls and round towers whose sections run into each other at 15 and 18 degrees: a joint is 2 cm past in a strip along the crossing, the same stone on both. The rest is small lumpy stones folded over themselves, and faces meant to be one plane that rounding sets half a millimetre apart.
+- Held in part: 3.2% of the dungeons' surface, 0.9% of the arenas', 2.5% of the chunks'. The rest is as deep as it was.
+
+What the engine does in the worker, without the rule and with it (Node, the code warm; three runs with it):
+
+| Place | First load | A look while walking, mean | The longest look | The longest step |
+|---|---|---|---|---|
+| House corner, Arkham | 252 → 295 to 319 ms | 4.3 → 2.9 to 4.8 ms | 12 to 30 ms | 4 to 6 ms |
+| Red Hook vaults | 613 → 571 to 814 ms | 7.4 → 6.9 to 10.0 ms | 25 to 31 ms | 6 to 10 ms |
+
+**Still wood** takes part since the same day (`propMeshes.ts`). A fence, a crate, a cart, a barrel's staves and a porch shared one material with the trees' trunks, and what the wind bends has no form. What stands still is now a batch of its own.
+
 ## What it leaves
 - Past the reach the faces are flat, and so is what the eye turns to within a frame or two of turning, eased in.
 - Fine mortar away from corners is coarser than its texels at 6 m and more: the grids are two pixels there, one along a corner.
 - Seams in the uv and open edges stand unsunk for 3 cm. Trim and dressed stone sink only as far as they stand out (9 and 24 mm).
-- What sways, moves, is pressed down, is drawn as instances, or is a body or a leaf stays flat, slopes and shadow only.
+- What moves of itself (a turning wheel, a swinging sign) and what is drawn as instances has the slopes and the form's shadow, and stays flat. What sways or is pressed down, a body and a leaf have no form at all, as before.
+- A tree's bark is among what sways: its trunk bends in the wind with its crown.
 - A smaller picture has a shorter reach and coarser grids, in proportion to its rows.
 
 `?debug`: `window.near` (`stats`; `hold(false)` shows the flat faces, `hold(true)` the displaced; `finish()` makes the whole field at once and says when; `clear()` begins it again). Tests: `displaceMesh` (what a mesh is made of), `nearEngine` (that every point two cells share is one point, for grids of any fineness, and that a picture taken in steps is the one taken at once), `nearField` (the scene's side: what is taken, dropped, cut and grown) and `nearReliefWebGL` (drawn: the notches of an edge, no pixel seen through, off the same to the bit).

@@ -5,6 +5,8 @@
  *  - What the patches are is worked out off the frame (nearEngine.ts, in a worker: nearWorker.ts): it is told of the meshes about the eye,
  *    their arrays copied one a frame, and where the eye is each time it has moved a step or turned; it hands back the table's rows and a
  *    picture, the patches of one look, which takes the last one's place whole, in one frame.
+ *  - What stands still and has no form (`userData.nearHolds`: a pane, a rug, iron) is told of too, and never drawn by it: what lies right before
+ *    it goes in no further than it (displaceRoom.ts).
  *  - A mesh that moves, changes or goes is dropped at once (its owner's texel, in the table's first row, which is written here alone) and drawn
  *    flat; it is taken again once it has stood still. One that is only hidden keeps its patches, drawn by none until it is shown.
  *  - The field spreads out from the eye as it is first drawn; a mesh that joins it later grows to its depth.
@@ -118,7 +120,7 @@ function plain(attr: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, s
   return out;
 }
 
-/** A mesh's arrays as the analysis reads them, its draw range alone; null where it has no normals or uv. */
+/** A mesh's arrays as the analysis reads them, its draw range alone (where its material has no form, where it is alone); null where it has no normals or uv. */
 export function sourceOf(mesh: THREE.Mesh, material: THREE.ShaderMaterial): DisplaceSource | null {
   const g = mesh.geometry;
   const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv;
@@ -130,21 +132,28 @@ export function sourceOf(mesh: THREE.Mesh, material: THREE.ShaderMaterial): Disp
     const all = index ?? Uint32Array.from({ length: p.count }, (_, i) => i);
     index = Uint32Array.prototype.slice.call(all, range.start, Math.min(all.length, range.start + range.count));
   }
-  const slots = material.uniforms.uReliefSlot.value as Float32Array;
-  let deep = 0;
-  for (let i = 0; i < slots.length; i += 4) if (slots[i] >= 0) deep = Math.max(deep, slots[i + 2]);
+  const { uReliefSlot, uUvScale, uUvScroll, uPatternOffset, uBomb } = material.uniforms;
+  const slots = uReliefSlot.value as Float32Array;
+  let deep = 0, forms = 0;
+  for (let i = 0; i < slots.length; i += 4) if (slots[i] >= 0) {
+    deep = Math.max(deep, slots[i + 2]);
+    forms++;
+  }
+  const tile = (uUvScale.value as THREE.Vector2).toArray();
   return {
     position: plain(p, 3),
     normal: plain(n, 3),
     uv: plain(uv, 2),
-    color: color && material.vertexColors ? plain(color, color.itemSize) : null,
+    color: forms > 0 && color && material.vertexColors ? plain(color, color.itemSize) : null,
     colorSize: color?.itemSize,
-    splat: g.attributes.aSplat ? plain(g.attributes.aSplat, 1) : null,
-    edge: g.attributes.aEdge ? plain(g.attributes.aEdge, 1) : null,
+    splat: forms > 0 && g.attributes.aSplat ? plain(g.attributes.aSplat, 1) : null,
+    edge: forms > 0 && g.attributes.aEdge ? plain(g.attributes.aEdge, 1) : null,
     index,
     matrix: Float64Array.from(mesh.matrixWorld.elements),
     deep,
     laid: material.polygonOffset,
+    form: forms === 1 && slots[0] >= 0 ? [slots[0], slots[2], ...tile, ...(uUvScroll.value as THREE.Vector2).toArray(), ...(uPatternOffset.value as THREE.Vector2).toArray(), uBomb.value].join() : null,
+    tile,
   };
 }
 
@@ -186,9 +195,10 @@ export function materialOf(mesh: THREE.Mesh): THREE.ShaderMaterial | null {
   return (Array.isArray(m) ? (m.length === 1 ? m[0] : null) : m) as THREE.ShaderMaterial | null;
 }
 
-/** A mesh with a form that the field has seen near the eye, as it was then. */
+/** A mesh with a form that the field has seen near the eye, as it was then; or a `flat` one, without, that only holds back what is before it. */
 interface Known {
   mesh: THREE.Mesh;
+  flat: boolean;
   geometry: THREE.BufferGeometry;
   material: THREE.ShaderMaterial;
   matrix: Float64Array;
@@ -196,7 +206,7 @@ interface Known {
   since: number; // when it was first seen so (seconds)
   at: THREE.Sphere; // the ball it fills
   distance: number;
-  key: number; // its number, once the engine has been told of it (0: not yet; -1: it never will be), and its texel in the table's first row
+  key: number; // its number, once the engine has been told of it (0: not yet; -1: it never will be), and its texel in the table's first row (-1: none)
   slot: number;
   drawn: boolean; // whether the picture on show draws it, and how far it has grown to its depth
   sunk: number;
@@ -368,24 +378,25 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
     if (k.drawn) flatten(k.geometry);
     byKey.delete(k.key);
     forgotten++;
-    leaving.push({ slot: k.slot, after: forgotten });
+    if (!k.flat) leaving.push({ slot: k.slot, after: forgotten });
     tell({ kind: 'forget', key: k.key });
   }
 
   const changed = (k: Known): boolean => k.mesh.geometry !== k.geometry || materialOf(k.mesh) !== k.material || versionOf(k.geometry) !== k.version || !sameMatrix(k.matrix, k.mesh.matrixWorld.elements);
 
-  /** A mesh with a form noted, if it comes within reading distance of the eye. */
+  /** A mesh with a form noted, or one that stands still without, if it comes within reading distance of the eye. */
   function note(mesh: THREE.Mesh, eye: THREE.Vector3, since: number): void {
     const material = materialOf(mesh);
-    if (!material?.userData?.nearRelief || (mesh as unknown as THREE.InstancedMesh).isInstancedMesh || (mesh as unknown as THREE.SkinnedMesh).isSkinnedMesh) return;
+    const flat = !material?.userData?.nearRelief;
+    if (!material || (flat && !material.userData?.nearHolds) || (mesh as unknown as THREE.InstancedMesh).isInstancedMesh || (mesh as unknown as THREE.SkinnedMesh).isSkinnedMesh) return;
     const geometry = mesh.geometry;
     if (!geometry.boundingSphere) geometry.computeBoundingSphere();
     const at = geometry.boundingSphere!.clone().applyMatrix4(mesh.matrixWorld);
     const distance = Math.max(at.distanceToPoint(eye), 0);
     if (distance > D.radius + D.read) return;
-    const k: Known = { mesh, geometry, material, matrix: Float64Array.from(mesh.matrixWorld.elements), version: versionOf(geometry), since, at, distance, key: 0, slot: -1, drawn: false, sunk: 0 };
+    const k: Known = { mesh, flat, geometry, material, matrix: Float64Array.from(mesh.matrixWorld.elements), version: versionOf(geometry), since, at, distance, key: 0, slot: -1, drawn: false, sunk: 0 };
     known.set(mesh, k);
-    if (cut.has(geometry) && inReach(k)) flatten(geometry); // (it would be drawn with holes)
+    if (!flat && cut.has(geometry) && inReach(k)) flatten(geometry); // (it would be drawn with holes)
   }
 
   /** What has moved, changed or gone since the last frame dropped; what is hidden drawn by none of its patches until it is shown. */
@@ -394,7 +405,7 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
       const { there, shown } = standing(k.mesh, scene);
       if (!there || changed(k)) {
         forget(k);
-        if (there) note(k.mesh, eye, now); // (at once: whatever shares its geometry must not be cut while it is drawn flat)
+        if (there && !k.flat) note(k.mesh, eye, now); // (at once: whatever shares its geometry must not be cut while it is drawn flat)
       } else if (k.drawn && (floats[k.slot * 4] > 0) !== shown) {
         floats[k.slot * 4] = shown ? k.sunk : 0;
         dirty.add(0);
@@ -449,8 +460,8 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
   function tellNext(now: number): boolean {
     if (!sending) {
       let k: Known | null = null;
-      for (const x of known.values()) if (x.key === 0 && now - x.since >= D.settle && (!k || x.distance < k.distance) && ready(x.material)) k = x;
-      if (!k || slots.length === 0) return false;
+      for (const x of known.values()) if (x.key === 0 && now - x.since >= D.settle && (!k || x.distance < k.distance) && (x.flat || ready(x.material))) k = x;
+      if (!k || (!k.flat && slots.length === 0)) return false;
       const src = sourceOf(k.mesh, k.material);
       if (!src) { // (nothing to displace it by: never asked after again)
         k.key = -1;
@@ -464,16 +475,16 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
     const { k, buffers } = sending;
     sending = null;
     k.key = ++keys;
-    k.slot = slots.pop()!;
     byKey.set(k.key, k);
-    sink(k, 0);
-    let material = numbers.get(k.material);
-    if (material === undefined) {
-      numbers.set(k.material, (material = materials.length));
-      materials.push(k.material);
+    let material = -1;
+    if (!k.flat) {
+      k.slot = slots.pop()!;
+      sink(k, 0);
+      material = numbers.get(k.material) ?? materials.push(k.material) - 1;
+      numbers.set(k.material, material);
     }
     const c = k.at.center;
-    tell({ kind: 'mesh', src: r.value, mesh: { key: k.key, slot: k.slot, material, share: shareOf(k.material), twoSided: k.material.side !== THREE.FrontSide, ball: [c.x, c.y, c.z, k.at.radius] } }, buffers);
+    tell({ kind: 'mesh', src: r.value, mesh: { key: k.key, slot: k.slot, material, share: k.flat ? 0 : shareOf(k.material), twoSided: k.material.side !== THREE.FrontSide, ball: [c.x, c.y, c.z, k.at.radius] } }, buffers);
     return true;
   }
 
@@ -545,7 +556,7 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
       if (k) drawn.add(k);
     }
     for (const k of known.values()) {
-      if (drawn.has(k) || !inReach(k)) continue;
+      if (k.flat || drawn.has(k) || !inReach(k)) continue;
       for (const o of drawn) if (o.geometry === k.geometry) drawn.delete(o);
     }
     for (const k of byKey.values()) if (k.drawn && !drawn.has(k)) flatten(k.geometry);
@@ -659,7 +670,7 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
     scan(eye, camera, now, () => false);
     for (const k of known.values()) k.since = now - D.settle - 1; // (what is there has stood still long enough)
     if (options.compile) {
-      const materials = new Set([...known.values()].map((k) => k.material));
+      const materials = new Set([...known.values()].filter((k) => !k.flat).map((k) => k.material));
       for (const m of materials) if (!compiled.has(m)) ask(m);
       const waits = [...materials].map((m) => compiled.get(m)).filter((c) => c !== true);
       if (waits.length > 0) await Promise.all(waits);

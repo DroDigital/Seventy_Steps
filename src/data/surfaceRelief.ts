@@ -48,6 +48,10 @@ export const SURFACE_RELIEF = {
     ridge: 0.0032, // the same along a ridge (a wall's corner, a jamb), which is seen against what lies behind it: a pixel
     band: 0.1, // metres from a ridge a point may be held to its neighbour's face (the deepest form of all is 8 cm), and the form is read finer
     pinWidth: 0.03, // metres from an open edge or a seam over which the displacement eases in
+    // 2026-12-22, what lies right behind a face (render/displaceRoom.ts): the share of the way to it the face goes in at the most (the rest for
+    // what is met between two corners of a patch), the degrees two faces may be turned from each other for one to hold the other, those they are near level
+    // within (the way measured to the plane behind and not to its nearest point), and the metres over a buried patch what buries it may lie
+    room: { share: 0.85, turn: 20, level: 6, over: 0.3 },
     creases: 16, // the most creases a patch carries, and pins
     pins: 16,
     flank: [0.4, 0.7] as const, // how steeply (rise over run) a form goes into its face where a texel begins to blend into those beside it, and blends from middle to middle: crisp, a texel hangs down a flank as a tooth; what is face and not flank (a brick's: 0.36 and under for three quarters of it) keeps its texels crisp

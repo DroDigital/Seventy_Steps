@@ -6,7 +6,7 @@
  *  - Every edge two triangles meet at but do not share is a crease (two faces at an angle, as a wall's corner or a jamb: displaced, they are
  *    joined where their displaced planes cross) or, where the faces are near level with each other or folded back on themselves, a seam;
  *    an edge only one triangle has is open. Seams and open edges are pinned: nothing beside them moves; but for a sheet laid on another
- *    surface (a stain on a wall, an inlay), all of whose rim is open: it goes in with what it lies on, whose pattern is its own.
+ *    surface (a stain on a wall, an inlay), all of whose rim is open: laid by the same uv it goes in with what it lies on (render/displaceRoom.ts).
  *  - A region too thin for its form to be cut into it (a board's edge, a rod) is still: nothing of it moves, and its creases are pins.
  *  - Its triangles paired into faces of four sides where two make one (render/displaceTess.ts cuts them into rectangles: a long thin strip
  *    cut as two triangles would be as fine across as along); each side of a face says how finely it is cut: as the face, as a ridge (the
@@ -27,6 +27,9 @@ export interface DisplaceSource {
   matrix?: ArrayLike<number> | null;
   deep?: number;
   laid?: boolean;
+  /** The form its uv reads and how it reads it (null: more than one, or none to be told by), and how many of its tiles a uv of one is, each way: two faces of one form go in alike where their uv are alike. */
+  form?: string | null;
+  tile?: readonly [number, number];
 }
 
 /** How a side of a face is cut: as finely as the face, as a ridge, or as one straight line. */
@@ -46,7 +49,14 @@ export interface Grid {
 }
 
 export interface DisplaceAnalysis {
-  /** Welded vertices: world position, normal, uv, road share, border share, uv per metre. */
+  /** The source's own word on it: how far its form sinks at the most, whether it is laid on another surface, whether it is the ground (what has roads: `splat`), what its uv reads. */
+  deep: number;
+  laid: boolean;
+  ground: boolean;
+  form: string | null;
+  tile: readonly [number, number];
+  /** Welded vertices: which place each stands at (a number for all that stand there, whatever they look like), world position, normal, uv, road share, border share, uv per metre. */
+  place: Int32Array;
   pos: Float32Array;
   nrm: Float32Array;
   uv: Float32Array;
@@ -613,6 +623,7 @@ export function* analyseMesh(src: DisplaceSource, segPad = 0.12): Generator<void
     }
   }
   return {
+    deep, laid: !!src.laid, ground: !!src.splat, form: src.form ?? null, tile: src.tile ?? [1, 1], place: shapePos.slice(),
     pos, nrm, uv, splat, edge: edgeShare, dens, color: rgb, count: nf, faces: faces.slice(0, nf * 4), orig: orig.slice(0, nf * 4), region: region.slice(0, nf), still: still.slice(0, nf), sides: sides.slice(0, nf * 4),
     planes: planes.slice(0, nf * 8), ball: ball.slice(0, nf * 4), creases: creaseData, creaseRegions: Int32Array.from(creaseRegions), pins: pinData, faceGrid, creaseGrid, pinGrid, box,
   };

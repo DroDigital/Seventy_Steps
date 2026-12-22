@@ -1,12 +1,14 @@
 import * as THREE from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { REGIONS } from '../src/data/regions';
 import { SURFACE_RELIEF } from '../src/data/surfaceRelief';
 import { createNearField, gridOf, nearStats, sourceOf, viewOf, type NearField } from '../src/render/displaceField';
 import { SHAPES, shapeSides } from '../src/render/displaceTess';
 import { nearUniforms } from '../src/render/nearUniforms';
-import { propMaterial } from '../src/render/propMeshes';
+import { propJob, propMaterial } from '../src/render/propMeshes';
 import { reliefFinish, setRelief } from '../src/render/reliefAtlas';
-import { createWorldMaterial } from '../src/render/worldMaterial';
+import { createTexture, createWorldMaterial } from '../src/render/worldMaterial';
+import type { Prop } from '../src/world/props';
 
 // 2026-12-21, the surface displaced up close (docs/SURFACE_MAPS.md): the scene's side of the near field (render/displaceField.ts), with no
 // GPU: which meshes it takes, and when their flat faces are cut away for its patches. Its picture is nearReliefWebGL.test.ts's.
@@ -78,6 +80,28 @@ describe('the near field\'s side of the scene', () => {
     w.draw();
     expect(nearStats.patches).toBe(0);
     expect([moving, many, caster].map(isCut)).toEqual([false, false, false]);
+  });
+
+  it('is told of what stands still and has no form, never of what moves, sways or is a body, and leaves it as it is', () => {
+    const says = (o: Partial<Parameters<typeof createWorldMaterial>[0]>): unknown => {
+      const { nearRelief, nearHolds } = createWorldMaterial({ texture: 'cloth', seed: 1, ...o }).userData;
+      return nearRelief ? 'drawn' : nearHolds ? 'holds' : 'neither';
+    };
+    expect([{ texture: 'stone' as const }, { emissive: 1 }, { panes: true }, { texture: 'stone' as const, finish: 'metal' as const }, { surface: 'glass' as const }].map(says)).toEqual(['drawn', 'holds', 'holds', 'holds', 'holds']);
+    expect([{ emissive: 1, move: true }, { sway: true }, { character: 'player' as const }, { foliage: true }, { instanced: true }].map(says)).toEqual(['neither', 'neither', 'neither', 'neither', 'neither']);
+
+    const pane = plane(createWorldMaterial({ texture: 'cloth', seed: 1, emissive: 1 })), wall = plane();
+    wall.position.z = 0.02;
+    const w = world(wall, pane);
+    w.draw();
+    expect([wall, pane].map(isCut)).toEqual([true, false]);
+    expect([nearStats.known, nearStats.meshes]).toEqual([2, 1]);
+    pane.position.x = 1; // (it moves: dropped, and told of again once it has stood)
+    w.tick(0.01);
+    expect([nearStats.known, nearStats.meshes, isCut(wall)]).toEqual([1, 1, true]);
+    for (let i = 0; i < 12; i++) w.tick();
+    expect(nearStats.known).toBe(2);
+    expect([wall, pane].map(isCut)).toEqual([true, false]);
   });
 
   it('draws a mesh flat again at once when it moves, goes or is changed, and takes it again once it has stood still', () => {
@@ -239,5 +263,28 @@ describe('what the near field draws with', () => {
       expect(deep(propMaterial(m, true))).toBe(deep(propMaterial(m)));
     }
     expect(deep(propMaterial('stone'))).toBeCloseTo(SURFACE_RELIEF.kinds.stone!.deep, 6);
+  });
+
+  it('a prop\'s wood that stands still, and never what the wind bends: each in a mesh of its own, nothing lost between them', () => {
+    const prop = (kind: Prop['kind'], w: number, d: number, h: number, x: number): Prop => ({ kind, x, y: 0, z: 0, w, d, h, yaw: 0.4, seed: 3 });
+    const fence = prop('fence', 3, 0.12, 1.2, 0), tree = prop('tree', 0.4, 0.4, 8, 9), home = prop('house', 8, 7, 6, 24);
+    const woods = (...props: Prop[]): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>[] => {
+      let meshes: THREE.Mesh[] = [];
+      for (const _ of propJob(props, REGIONS[0], (m) => (meshes = m))) { /* finish the job */ }
+      return (meshes as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>[]).filter((m) => m.material.uniforms?.uMap?.value === createTexture('wood', 6));
+    };
+    const sways = (m: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>): boolean => 'SWAY' in m.material.defines;
+    const count = (m: THREE.Mesh): number => m.geometry.index!.count;
+    const [rails, trunk, both] = [woods(fence), woods(tree), woods(fence, tree)];
+    expect(rails.map(sways)).toEqual([false]);
+    expect(rails[0].material.userData.nearRelief).toBeTruthy();
+    expect(trunk.map(sways)).toEqual([true]);
+    expect(trunk[0].material.userData.nearRelief).toBeFalsy();
+    expect(Math.max(...trunk[0].geometry.getAttribute('aSway').array)).toBeGreaterThan(0.05);
+    expect(both.map((m) => [sways(m), count(m)]).sort()).toEqual([[false, count(rails[0])], [true, count(trunk[0])]]);
+    const timber = woods(home);
+    expect(timber.length).toBeGreaterThan(0);
+    expect(timber.some(sways)).toBe(false);
+    expect(timber.every((m) => m.material.userData.nearRelief)).toBe(true);
   });
 });

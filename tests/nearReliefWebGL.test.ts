@@ -71,6 +71,16 @@ it.skipIf(!chrome && !process.env.CI)('notches a wall\'s corner at its joints, o
     expect(r.mirrored.patches).toBeGreaterThan(0);
     expect(r.mirrored.notches).toBeGreaterThan(0.15);
     expect(r.mirrored.notches).toBeLessThan(0.45);
+    // a panel close before a pane, or before a wall out of step with it: none of what is behind it seen through its joints, as it is of a
+    // thing the field cannot be told of
+    expect(r.behind.map((v) => v.meshes)).toEqual([1, 1, 2]); // (the pane is told of and never drawn by the field)
+    for (const v of r.behind) {
+      expect(v.patches).toBeGreaterThan(0);
+      expect(v.shown).toBeGreaterThan(20_000);
+      expect(v.flat).toBe(0);
+    }
+    expect(r.behind[0].seen).toBeGreaterThan(5000);
+    expect(r.behind.slice(1).map((v) => v.seen)).toEqual([0, 0]);
     // moved after it was cut, the wall is drawn whole and flat at once, to the bit; the relief switched off, the field is gone at the next frame
     expect(r.moved.cut).toBeGreaterThan(100);
     expect(r.moved.movedVsFlat).toBe(0);

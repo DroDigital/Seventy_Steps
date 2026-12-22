@@ -168,6 +168,7 @@ ${TILE_GLSL}
 vec3 nearPosition, nearNormal, nearColor, nearFlat;
 vec2 nearUv;
 float nearSplat, nearEdge, nearDens; // (the density by its logarithm)
+float nearRoom; // how much of its form's depth the point may go in, by what lies right behind it (render/displaceRoom.ts)
 uint nearFace; // where the table has its face's own corners
 varying float vNearSink; // how far the point goes into the face (the fragment stage's nearFlank)
 
@@ -201,9 +202,11 @@ void nearAdd(int block, int k, uvec4 c, float w) {
   nearNormal += nearDirection(c.w) * w;
   nearUv += uintBitsToFloat(d.xy) * w;
   nearColor += vec3(float(d.z & 511u), float((d.z >> 9) & 511u), float((d.z >> 18) & 511u)) * (exp2(float(d.z >> 27) - 16.0) / 512.0) * w;
-  nearSplat += float(d.w & 2047u) / 2047.0 * w;
-  nearEdge += float((d.w >> 11) & 2047u) / 2047.0 * w;
-  nearDens += (float(d.w >> 22) * ${f(12 / 1023)} - 6.0) * w;
+  vec4 shares = vec4(d.w & 255u, (d.w >> 8) & 255u, (d.w >> 16) & 255u, d.w >> 24) / 255.0; // (displaceTess.ts packShares)
+  nearSplat += shares.x * w;
+  nearEdge += shares.y * w;
+  nearDens += (shares.z * 12.0 - 6.0) * w;
+  nearRoom += shares.w * w;
 }
 
 // a form's texels at \`level\`, wrapped and filtered between the four about \`uv\`
@@ -357,7 +360,7 @@ void nearSetup() {
   nearPosition = vec3(0.0, -1e5, 0.0); // (nothing drawn, if it is given up here)
   nearFlat = nearNormal = nearColor = vec3(0.0);
   nearUv = vec2(0.0);
-  nearSplat = nearEdge = nearDens = vNearSink = 0.0;
+  nearSplat = nearEdge = nearDens = nearRoom = vNearSink = 0.0;
   int block = int(nearCell.x);
   uvec4 head = nearTexel(block);
   nearFace = head.y;
@@ -405,6 +408,7 @@ void nearSetup() {
   float away = distance(p, uNearRelief.xyz), reach = uNearRelief.w * uNearReach;
   float hold = sunk * (1.0 - smoothstep(reach * ${f(1 - D.fade)} - ${f(D.overlap)}, reach - ${f(D.overlap)}, away)); // eased out toward the rim
   hold *= 1.0 - smoothstep(uNearCone.w - ${rad(V.overlap + V.fade)}, uNearCone.w - ${rad(V.overlap)}, nearAngle(p)); // and toward the view's edge
+  hold *= nearRoom; // 2026-12-22: and no further than what lies right behind it
   int creases = int((head.x >> 16) & 63u), refs = creases + int((head.x >> 22) & 63u);
   float faceStep = clamp(${f(D.spacing[1])} * away, ${f(D.spacing[0])}, ${f(D.spacing[2])}), ridgeStep = clamp(${f(D.ridge)} * away, ${f(D.spacing[0])}, ${f(D.spacing[2])});
   // the creases and pins near the patch: the planes of those creases it lies on, the ridges it lies near, how far a pin holds it

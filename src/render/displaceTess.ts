@@ -13,6 +13,7 @@
  *  - A point on a side is taken along it from its lesser end (`lexLess`), so the two cells beside it reach the same numbers.
  */
 import { CREASE_FLOATS, SIDE_FACE, SIDE_RIDGE, cellKey, lexLess, type DisplaceAnalysis, type Grid } from './displaceMesh';
+import type { FaceRoom } from './displaceRoom';
 
 export interface NearTuning {
   patch: number; // the longest side of a cell
@@ -37,7 +38,7 @@ const UP = Uint8Array.from({ length: 33 }, (_, n) => LADDER.findIndex((x) => x >
  * The table (RGBA32UI, four numbers a texel, a float by its bits). Its first row is the owners': a texel a mesh, how far its faces are sunk
  * (1: whole; 0: it has moved or gone, and none of it is drawn). A cell's block is its head (its owner, how many creases and pins it carries,
  * whether it is still; where its face's own corners stand, for the warp the flat face takes there; then the first two creases and pins), its
- * corners two texels each (where it is and its normal; its uv, colour and shares), then the rest of its creases and pins four a texel, each
+ * corners two texels each (where it is and its normal; its uv, colour, shares and how far it may go in), then the rest of its creases and pins four a texel, each
  * a crease's or a pin's own first texel, a crease's side in the top bits.
  */
 export const TABLE_WIDTH = 2048;
@@ -194,8 +195,8 @@ function segSegDist(s: ArrayLike<number>, p: number, q: number, t: ArrayLike<num
   return Math.sqrt(x * x + y * y + z * z);
 }
 
-// a face's grid of points: where, normal, uv, road share, border share, density, colour
-const PT = 14;
+// a face's grid of points: where, normal, uv, road share, border share, density, colour, how much of its form's depth it may go in
+const PT = 15;
 let points = new Float32Array(64 * PT);
 const corners = new Float64Array(12); // the cell in hand
 const at4 = new Int32Array(4);
@@ -269,11 +270,14 @@ export function packColour(r: number, g: number, b: number): number {
   return (Math.round(Math.max(r, 0) * s) | (Math.round(Math.max(g, 0) * s) << 9) | (Math.round(Math.max(b, 0) * s) << 18) | ((e + 16) << 27)) >>> 0;
 }
 
-/** The road's and the border's shares (0..1, eleven bits each) and the density (ten, by its logarithm). */
-export function packShares(splat: number, edge: number, dens: number): number {
-  const c = (x: number): number => Math.min(Math.max(x, 0), 1);
-  return (Math.round(c(splat) * 2047) | (Math.round(c(edge) * 2047) << 11) | (Math.round(c((Math.log2(Math.max(dens, 1e-6)) + 6) / 12) * 1023) << 22)) >>> 0;
+/** The road's and the border's shares, the density (by its logarithm) and how much of its form's depth the point may go in (never more than it is told), a byte each. */
+export function packShares(splat: number, edge: number, dens: number, room = 1): number {
+  const c = (x: number): number => Math.min(Math.max(x, 0), 1) * 255;
+  return (Math.round(c(splat)) | (Math.round(c(edge)) << 8) | (Math.round(c((Math.log2(Math.max(dens, 1e-6)) + 6) / 12)) << 16) | (Math.floor(c(room) + 1e-6) << 24)) >>> 0;
 }
+
+/** The last of them. */
+export const roomOf = (shares: number): number => (shares >>> 24) / 255;
 
 const stamps = { crease: new Int32Array(0), pin: new Int32Array(0), now: 0 };
 interface Found { id: number; d: number; side: number }
@@ -310,16 +314,14 @@ function cellDist(s: Float32Array, a: number, b: number): number {
 const TOUCH = 0.002; // metres: a crease this near a cell passes through its rim
 const nearest = (list: Found[], most: number): Found[] => (list.length > most ? list.sort((p, q) => p.d - q.d).slice(0, most) : list).sort((p, q) => p.id - q.id); // (in an order of their own, so two cells beside each other take them in the same)
 
-/** Face `f` cut into its cells, written into the table and kept in `C`; false where the table has no room. */
-export function cutFace(C: NearCells, f: number, table: NearTable, t: NearTuning): boolean {
-  const A = C.A;
+/** Face `f`'s grid of points, into `points`: how many cells it has along its first side and along its second. */
+function lay(A: DisplaceAnalysis, f: number, patch: number): [number, number] {
   const p = A.pos;
-  const still = A.still[f] === 1;
   const triangle = A.faces[f * 4 + 3] === A.faces[f * 4];
   // how many pieces each side is cut into, by its own length alone
   const pieces = (a: number, b: number): number => {
     const s0 = A.faces[f * 4 + a] * 3, s1 = A.faces[f * 4 + b] * 3;
-    return Math.max(Math.ceil(Math.sqrt((p[s0] - p[s1]) ** 2 + (p[s0 + 1] - p[s1 + 1]) ** 2 + (p[s0 + 2] - p[s1 + 2]) ** 2) / t.patch - 1e-4), 1);
+    return Math.max(Math.ceil(Math.sqrt((p[s0] - p[s1]) ** 2 + (p[s0 + 1] - p[s1 + 1]) ** 2 + (p[s0 + 2] - p[s1 + 2]) ** 2) / patch - 1e-4), 1);
   };
   const m = [pieces(0, 1), pieces(1, 2), pieces(2, 3), pieces(3, 0)];
   const [U, V] = [Math.max(m[0], m[2]), Math.max(m[1], m[3])];
@@ -337,6 +339,43 @@ export function cutFace(C: NearCells, f: number, table: NearTable, t: NearTuning
         else if (u >= v) weigh(A, f, o, 0, 1 - u, 1, u - v, 2, v); // the triangle the source had there, so the surface is the flat face's own
         else weigh(A, f, o, 0, 1 - v, 2, u, 3, v - u);
       }
+      points[o + 14] = 1;
+    }
+  }
+  return [U, V];
+}
+
+/** Where the corners of a face's cells stand, row by row, three numbers each: for whoever must know before it is cut (displaceRoom.ts). */
+export function layOut(A: DisplaceAnalysis, f: number, t: { patch: number }): { U: number; V: number; at: Float32Array } {
+  const [U, V] = lay(A, f, t.patch);
+  const at = new Float32Array((U + 1) * (V + 1) * 3);
+  for (let k = 0; k < at.length / 3; k++) for (let c = 0; c < 3; c++) at[k * 3 + c] = points[k * PT + c];
+  return { U, V, at };
+}
+
+/** Face `f` cut into its cells, written into the table and kept in `C`, as far as what is about it lets it (`room`; null: as if nothing were); false where the table has no room. */
+export function cutFace(C: NearCells, f: number, table: NearTable, t: NearTuning, room: FaceRoom | null = null): boolean {
+  const A = C.A;
+  const p = A.pos;
+  const still = A.still[f] === 1;
+  const [U, V] = lay(A, f, t.patch);
+  const buried = room?.buried ?? null;
+  if (buried?.every((x) => x === 1)) {
+    C.first[f] = C.count;
+    C.many[f] = 0;
+    return true;
+  }
+  if (room?.share) {
+    for (let j = 0; j <= V; j++) {
+      for (let i = 0; i <= U; i++) {
+        const o = (j * (U + 1) + i) * PT;
+        let where = j === 0 ? 4 : i === U ? 5 : j === V ? 6 : i === 0 ? 7 : 8;
+        if (where < 8) for (let k = 0; k < 4; k++) { // (a point of a finer side drawn to the end of a coarser is the corner itself)
+          const s = A.faces[f * 4 + k] * 3;
+          if (points[o] === p[s] && points[o + 1] === p[s + 1] && points[o + 2] === p[s + 2]) where = k;
+        }
+        points[o + 14] = room.share(points[o], points[o + 1], points[o + 2], where);
+      }
     }
   }
   let face = -1;
@@ -349,6 +388,7 @@ export function cutFace(C: NearCells, f: number, table: NearTable, t: NearTuning
   C.many[f] = 0;
   for (let j = 0; j < V; j++) {
     for (let i = 0; i < U; i++) {
+      if (buried?.[j * U + i]) continue;
       at4[0] = (j * (U + 1) + i) * PT;
       at4[1] = at4[0] + PT;
       at4[2] = at4[1] + (U + 1) * PT;
@@ -439,7 +479,7 @@ function cutCell(C: NearCells, f: number, face: number, kinds: number, still: bo
     w[e + 4] = q[o + 6];
     w[e + 5] = q[o + 7];
     u[e + 6] = packColour(q[o + 11], q[o + 12], q[o + 13]);
-    u[e + 7] = packShares(q[o + 8], q[o + 9], q[o + 10]);
+    u[e + 7] = packShares(q[o + 8], q[o + 9], q[o + 10], q[o + 14]);
   }
   if (C.count === C.block.length) grow(C);
   const c = C.count++;

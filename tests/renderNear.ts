@@ -10,6 +10,9 @@
  *  - `walked`, `twoSided`: chosen from behind a face and walked round before it: one-sided it has no patches and is drawn flat, two-sided it has.
  *  - `warped`: a failing mind's warp at its worst, across the field's rim: nothing seen through, and the patches where the flat wall is.
  *  - `listed`, `mirrored`: a wall whose material sits in a list of one (render/streamCulling.ts), and one mirrored by its matrix: displaced too.
+ *  - `behind`: a panel a centimetre and a half before a green pane of no form, and before a green wall of the panel's own but out of step with
+ *    it, both smaller than the panel: its grooves are three times as deep, and none of the green is seen through them (render/displaceRoom.ts);
+ *    before a green thing the field is not told of, it is.
  *  - `moved`: the wall moved after it was cut: drawn whole and flat at once, to the bit; and the relief switched off: the same.
  */
 import * as THREE from 'three';
@@ -271,6 +274,39 @@ export function renderNear() {
   const mirrored = { patches: nearStats.patches, notches: mirroredRows / (high - low + 1) };
   wall.scale.set(1, 1, 1);
 
+  // a panel right before something green
+  wall.visible = false;
+  const sheet = (size: number, z: number, m: THREE.Material, shift = 0): THREE.Mesh => {
+    const g = new THREE.PlaneGeometry(size, size);
+    const uv = g.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * size, uv.getY(i) * size + shift);
+    g.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: uv.count }, () => [0, 1, 0]).flat(), 3));
+    const mesh = new THREE.Mesh(g, m);
+    mesh.position.z = z;
+    return mesh;
+  };
+  const green = createWorldMaterial({ texture: 'stone', uvScale: [1, 1], vertexColors: true });
+  Object.assign(green.uniforms, { uMap: material.uniforms.uMap, uRelief: material.uniforms.uRelief, uReliefSlot: material.uniforms.uReliefSlot, uNearReach: material.uniforms.uNearReach });
+  const panel = sheet(2, 0, material);
+  const backs = [new THREE.MeshBasicMaterial({ color: 0x00ff00 }), createWorldMaterial({ texture: 'cloth', vertexColors: true, emissive: 1 }), green].map((m) => sheet(1.6, -0.015, m, 0.25));
+  const greens = (d: Uint8Array): number => {
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 1] > 40 && d[i + 1] > 2 * d[i] && d[i + 1] > 2 * d[i + 2]) n++;
+    return n;
+  };
+  const behind = backs.map((back) => {
+    scene.add(panel, back);
+    look([0.5, 0.35, 1.3], [0, 0, 0]);
+    const off = frame(false);
+    const on = frame(true);
+    const { meshes, patches } = nearStats;
+    scene.remove(panel);
+    const shown = greens(frame(false));
+    scene.remove(back);
+    return { meshes, patches, shown, flat: greens(off), seen: greens(on) };
+  });
+  wall.visible = true;
+
   // moved after it was cut: whole and flat at once (its patches dropped by their owner's texel, its faces no longer cut)
   look([-2.5, 1.5, 0.3], [0, 1.5, 0]);
   const flatHere = frame(false);
@@ -291,5 +327,5 @@ export function renderNear() {
   const offPlain = grab();
   const moved = { cut: differ(cutHere, flatHere) / 4, movedVsFlat: differ(after, flatMoved) / 4, offVsPlain: differ(offAfter, offPlain) / 4 };
   u.uSnap.value = 0;
-  return { notched, holes, turned, walked, twoSided, warped, flatWarp, listed, mirrored, moved, radius: SURFACE_RELIEF.displace.radius };
+  return { notched, holes, turned, walked, twoSided, warped, flatWarp, listed, mirrored, behind, moved, radius: SURFACE_RELIEF.displace.radius };
 }
