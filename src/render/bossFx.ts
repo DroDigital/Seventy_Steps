@@ -5,15 +5,16 @@
  */
 
 import type * as THREE from 'three';
-import type { V3 } from '../core/geom';
 import type { Game } from '../systems/components';
 import { createAttackFx } from './attackFx';
 import { createAzathothFloor } from './azathothFloor';
 import { createBeams, type Beams } from './beams';
+import { createBlowAir } from './blowAir';
 import { createDecals } from './decals';
 import { createFlaskFx } from './flaskFx';
 import { createFogGates } from './fogGates';
 import { createFoeFx } from './foeFx';
+import type { PointOf } from './gazes';
 import type { GroundFx } from './groundFx';
 import { createMatterFx } from './matterFx';
 import { createMeleeFx } from './meleeFx';
@@ -31,12 +32,13 @@ export interface BossFx {
   beams: Beams;
 }
 
-/** `head`: where a body drawn as its model has its head now (a light that falls on one: beams.ts). */
-export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, ground: GroundFx, head?: (id: number) => Readonly<V3> | undefined): BossFx {
+/** `head`, `eyes`: where a body drawn as its model has its head and its eyes now (a light that falls on one, a look that leaves by the others: beams.ts). */
+export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, ground: GroundFx, head?: PointOf, eyes?: PointOf): BossFx {
   const telegraphs = createTelegraphs(g, createDecals(scene), ground);
   const floor = createAzathothFloor(scene, g);
-  const beams = createBeams(scene, g, head);
-  const fx = createAttackFx(g, particles, ground);
+  const beams = createBeams(scene, g, head, eyes);
+  const fx = createAttackFx(g, particles, ground, eyes);
+  const air = createBlowAir(g, particles); // what comes in to a horror as a blow of its winds up: vapour, lights under the water (2026-12-22, Phase 16d)
   const matter = createMatterFx(g, particles, ground, beams); // round 70: falling stars, lightning, flame and clouds
   const tentacles = createStrikeTentacles(scene, g); // the tentacles that rise from marked ground
   const arms = createStrikeArms(scene, g); // the webbed arms of Mother Hydra's children, breaking the water (2026-12-07)
@@ -54,6 +56,7 @@ export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, 
       telegraphs.update(alpha, time);
       beams.update(alpha, time, camera);
       fx.update(alpha);
+      air.update();
       matter.update(alpha);
       tentacles.update(time);
       arms.update(time);

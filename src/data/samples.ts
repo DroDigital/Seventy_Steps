@@ -140,6 +140,13 @@ export const SAMPLE_SETS = {
   priestLamp: set(takes('priest_lamp', 1), 0.6, [0.96, 1.04]),
   priestLick: set(takes('priest_lick', 2), 0.7, [0.94, 1.06]),
   priestBlaze: set(takes('priest_blaze', 1), 0.55, [0.96, 1.04]),
+  // Bokrug's waking and the Great Ones' change (2026-12-22, Phase 16d; the same): the stone of him straining and cracking across, the bellow he wakes on, his fin going up web by web; the wind of the sky under the dancer's gown, and its howl
+  bokrugStrain: set(takes('bokrug_strain', 1), 0.85, [0.93, 1.02]),
+  bokrugCrack: set(takes('bokrug_crack', 1), 1, [0.94, 1.03]),
+  bokrugBellow: set(takes('bokrug_bellow', 1), 0.85, [0.95, 1.02]),
+  bokrugFin: set(takes('bokrug_fin', 1), 0.8, [0.97, 1.03]),
+  greatGust: set(takes('great_gust', 1), 0.6, [0.96, 1.04]),
+  greatHowl: set(takes('great_howl', 1), 0.6, [0.98, 1.03]),
   // creatures, a family to a set (round 20: data/creatureSounds.ts says whose is whose): calls, cries when struck, and dying
   troll: set(takes('troll', 3), 0.4, [0.85, 1.1]),
   beast: set(takes('beast', 4), 0.55, [0.85, 1.1]),

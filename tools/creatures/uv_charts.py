@@ -76,15 +76,18 @@ def _slim(bpy, obj):
     bpy.ops.uv.unwrap(method='MINIMUM_STRETCH', fill_holes=False, correct_aspect=True, margin=0.001, iterations=30)
 
 
-def _flatten(points, tris, chart, seams, opened, session, each=False):
+def _flatten(points, tris, chart, seams, opened, session, each=False, laid=None):
     """Every chart laid flat by the minimum-stretch unwrap. Where Blender gives one up it now and then gives up all (no numbers at
     all), and an operator after that fails: `each` lays every chart on its own instead (the same unwrap, island by island), and only
-    one it cannot lay is left without numbers, to be cut again."""
+    one it cannot lay is left without numbers, to be cut again. `laid` ({chart: its rule}): those a creature lays by a rule of its own."""
     if not each:
         return session(points, tris, _slim, seams=seams)
     out = np.full((len(tris), 3, 2), np.nan)
     for c in range(int(chart.max()) + 1):
         of = np.nonzero(chart == c)[0]
+        if laid and laid.get(c):
+            out[of] = laid[c](points[tris[of]].reshape(-1, 3)).reshape(-1, 3, 2)
+            continue
         used, local = np.unique(tris[of], return_inverse=True)
         sub = local.reshape(-1, 3)
         probe = _object(points[used], sub)
@@ -97,9 +100,11 @@ def _flatten(points, tris, chart, seams, opened, session, each=False):
     return out
 
 
-def unwrap(points, tris, part, boost=None, rounds=14, least=4, low=0.62, high=1.8, pull=1.7, toward=None):
+def unwrap(points, tris, part, boost=None, rounds=14, least=4, low=0.62, high=1.8, pull=1.7, toward=None, laid=None):
     """The corners' UVs (unpacked). `part`: a label for each triangle, the charts to begin from. `toward` ({label: a direction}):
-    the parts that are tubes, opened along the side they face (uv_seams.py) so each lies flat whole."""
+    the parts that are tubes, opened along the side they face (uv_seams.py) so each lies flat whole. `laid` ({label: a rule, points ->
+    their places on the flat}): charts laid by a rule of the creature's own and let be however they stretch, as a ribbon by its length and
+    breadth, whose ruffles would else cut it to bits. A rule of None is Blender's own unwrap, let be too: a face kept whole."""
     from mesh_alt import _uv_session
     probe = _object(points, tris)
     mesh_edges = [tuple(sorted(e.vertices[:])) for e in probe.data.edges]
@@ -117,7 +122,9 @@ def unwrap(points, tris, part, boost=None, rounds=14, least=4, low=0.62, high=1.
     freed = False
     for turn in range(rounds):
         seams = np.array([len(edge_tris[e]) != 2 or chart[edge_tris[e][0]] != chart[edge_tris[e][1]] or e in opened for e in mesh_edges], bool)
-        cuv = _flatten(points, tris, chart, seams, opened, _uv_session, each=bool(toward))
+        mostly = [int(np.bincount(part[chart == c]).argmax()) for c in range(int(chart.max()) + 1)] if laid else []
+        let = {c: laid[label] for c, label in enumerate(mostly) if label in laid}
+        cuv = _flatten(points, tris, chart, seams, opened, _uv_session, each=bool(toward), laid=let)
         a3, density, aniso = _stretch(points, tris, cuv)
         cut, off = [], np.zeros(len(tris), bool)
         broken = ~np.isfinite(cuv).all(axis=(1, 2))  # a chart Blender's unwrap could not solve is left with no place on the page: cut it again
@@ -127,7 +134,7 @@ def unwrap(points, tris, part, boost=None, rounds=14, least=4, low=0.62, high=1.
                 cut.append(c)
                 off[of] = True
                 continue
-            if len(of) < 2:
+            if len(of) < 2 or c in let:
                 continue
             order = np.argsort(density[of])
             median = density[of][order][np.searchsorted(np.cumsum(a3[of][order]), a3[of].sum() / 2)]
@@ -147,6 +154,7 @@ def unwrap(points, tris, part, boost=None, rounds=14, least=4, low=0.62, high=1.
             break
         if turn >= rounds - 2:  # what no cut has mended: the few triangles still stretched are set free, each a chart of its own
             chart[off] = int(chart.max()) + 1 + np.arange(int(off.sum()))
+            chart = np.unique(chart, return_inverse=True)[1]  # (a chart all set free leaves no number empty behind it)
             freed = True
             continue
         nxt = int(chart.max()) + 1

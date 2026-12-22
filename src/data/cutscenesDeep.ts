@@ -50,6 +50,7 @@ export const DEEP: Readonly<Record<string, Maker>> = {
       shot({ dur: 2.4, yaw: to(-30, -12), dist: to(2.8, 2.2), up: to(0.55, 0.65), look: to(0.65, 0.75), fov: to(48, 42), roll: to(2, -2), body: true, sway: 0.3 }),
     ], [
       { at: 0.1, fade: 'green', over: 0.3, caption: 'The lake of Ib has gone perfectly still.', hold: 2.8, set: 'gurgle', gain: 0.5, pitch: 0.6 },
+      { at: 0.1, does: 'arrive' }, // his model lies as his idol lay, its head down; the head comes up on the croak and he draws himself up on the long call (tools/creatures/creatures/bokrug_fall.py)
       { at: 0.4, fade: 'clear', over: 1.8, burst: { kind: 'brine', on: 'target', count: 34 } },
       { at: 1.9, set: 'croak', gain: 0.7, pitch: 0.4, sound: 'splash', burst: { kind: 'spores', on: 'target', count: 24 } },
       { at: 3.3, caption: 'Something very old is coming up through the green.', hold: 2.6, set: 'whale', gain: 0.6, pitch: 0.55, shake: 0.12 },
@@ -78,6 +79,7 @@ export const DEEP: Readonly<Record<string, Maker>> = {
       shot({ dur: 2.4, yaw: to(-30, -12), dist: to(2, 1.7), up: to(0.5, 0.7), look: to(0.75, 0.85), fov: to(50, 42), body: true, sway: 0.15 }),
     ], [
       { at: 0.1, fade: 'gold', over: 0.5, set: 'choral', gain: 0.6, pitch: 0.6 },
+      { at: 0.1, does: 'arrive' }, // its model stands with its back half turned, dances a slow turn on the bell and stops, its face on you, on the last note (tools/creatures/creatures/great_ones_fall.py)
       { at: 0.6, fade: 'clear', over: 2, set: 'bell', gain: 0.5, pitch: 0.5, burst: { kind: 'motes', on: 'target', count: 32 } },
       { at: 3.2, sound: 'sight', gain: 0.5, shake: 0.12 },
       named(5.7, name, epithet),

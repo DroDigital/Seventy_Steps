@@ -225,7 +225,10 @@ def unwrap(alt, points, tris, boost=None, gutter=2.0 / 256, body=None):
         names = list(mod.PARTS)
         of_bone = np.array([next((i for i, n in enumerate(names) if b in mod.PARTS[n]), len(names)) for b in sk.names])
         toward = {names.index(n): way for n, way in getattr(mod, 'SEAMS', {}).items()}  # (a creature's tubes, opened along the side it names)
-        cuv = uv_charts.unwrap(points, tris, np.sort(of_bone[owner][tris], 1)[:, 1], boost, toward=toward or None)
+        part = np.sort(of_bone[owner][tris], 1)[:, 1]
+        if hasattr(mod, 'charted'):  # a creature's own first cuts within its parts: a web's two sides, a ribbon's (labels past its parts')
+            part = mod.charted(points, tris, part)
+        cuv = uv_charts.unwrap(points, tris, part, boost, toward=toward or None, **getattr(mod, 'STRETCH', {}))  # (and how much stretch it bears: uv_charts.py)
     elif how == 'zeeks':
         def zeeks(bpy, obj):
             bpy.ops.object.mode_set(mode='OBJECT')

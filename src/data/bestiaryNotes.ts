@@ -90,7 +90,7 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   ghatanothoa: 'Ghatanothoa on Mount Yaddith-Gho: the thing whose sight turns flesh to stone and leaves the brain alive in it. Priests hid in the mountain\'s cave to cover their faces.',
   rhan_tegoth: 'Rhan-Tegoth, the Horror in the Museum: a pallid, six-limbed, ruffed thing on a black throne in a wax museum, fed on blood.',
   yig: 'Yig, the Father of Serpents, merciful to snakes and unkind to those who harm them. The plains tribes say he is the god of the grass, and he does not forget.',
-  bokrug: 'Bokrug, the great water-lizard of Ilarnek, whom the people of Sarnath killed and mocked, and whose children took back the city on an old night of the moon.',
+  bokrug: 'Bokrug, the great water-lizard, whose sea-green idol the beings of Ib danced before. Sarnath slew them, took the idol, and kept a rite in detestation of Bokrug a thousand years, until DOOM came to Sarnath.', // (2026-12-22, Phase 16 decision 4: the tale's note)
   nug: 'Nug and Yeb, twin gods from the pits of Yoth, spawned of Yog-Sothoth. Nug wears the dark. All it asks is that its sleep go undisturbed.',
   yeb: "Yeb is Nug's brother, or something larger than a brother. The people of Tsath do not pray to him. They sweep before his door.",
   great_ones: 'The gods of Earth, who dwell on Kadath: weak, and mild, and gone, who left a few strange things to guard the door.',

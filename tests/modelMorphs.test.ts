@@ -19,6 +19,29 @@ const read = (id: string): CreatureModel => {
 };
 const being = read('being_from_beyond');
 
+/** A morph a change of phase lays on for good: nought in every clip of the first phase, whole in those of the second (`later` and all named `@1`), and never back within the change. */
+const keptFrom = (m: CreatureModel, morph: number, later: readonly string[], acts: readonly string[] = ['phase']): void => {
+  const pose = createPose(m.bones.length);
+  const weight = (clip: ModelClip, f: number): number => {
+    sampleClip(clip, f, pose);
+    return pose.morph[morph];
+  };
+  for (const [name, clip] of m.clips) {
+    if (acts.includes(name)) continue;
+    const kept = name.endsWith('@1') || later.includes(name);
+    for (const f of [0, clip.frames / 2, clip.frames]) expect(weight(clip, f), `${name} at ${f}`).toBeCloseTo(kept ? 1 : 0, 3);
+  }
+  const phase = m.clips.get('phase')!;
+  let last = 0;
+  for (let f = 0; f <= phase.frames; f++) {
+    const w = weight(phase, f);
+    expect(w, `never back, at ${f}`).toBeGreaterThanOrEqual(last - 1e-3);
+    last = w;
+  }
+  expect(weight(phase, 0)).toBe(0);
+  expect(last).toBeCloseTo(1, 3);
+};
+
 describe('a soft body', () => {
   it('keeps its morph weights in the last texels of a row\'s state, after the parts and the wounds', () => {
     expect(SKIN_PARTS.at + Math.ceil(SKIN_PARTS.most / 4)).toBe(SKIN_WOUNDS.at);
@@ -67,7 +90,7 @@ describe('a soft body', () => {
   });
 
   it('a body without morphs reads none and its poses weigh none', () => {
-    for (const f of readdirSync(DIR).filter((f) => f.endsWith('.s7m') && !['being_from_beyond.s7m', 'the_unnamable.s7m', 'haunter_of_the_dark.s7m', 'innsmouth_hybrid.s7m', 'shunned_house_entity.s7m', 'wilbur_whateley.s7m', 'charles_le_sorcier.s7m', 'father_dagon.s7m', 'dunwich_horror.s7m', 'whisperer.s7m', 'whisperer_eldritch.s7m', 'shoggoth.s7m', 'shoggoth_boss.s7m', 'yithian.s7m', 'flying_polyp.s7m', 'flying_polyp_boss.s7m', 'colossus_pyramids.s7m', 'formless_spawn.s7m', 'mother_hydra.s7m', 'ephraim_waite.s7m', 'dr_munoz.s7m', 'moon_beast.s7m', 'dhole.s7m', 'being_of_ib.s7m', 'gnorri.s7m', 'gug.s7m', 'hypnos.s7m', 'high_priest_eldritch.s7m', 'yekubian.s7m'].includes(f))) { // (the soft bodies, the hybrid's lantern put away once thrown, Wilbur Whateley's feelers put away and his coat burst, the Dunwich Horror's jelly, the Whisperer's shiver and its gown emptied, the Shoggoths' quiver, pods, maw and pustules, the Yithian's basal glide and elastic cone, the Flying Polyps' elastic shimmer, the Colossus's sand heave and crumble, the Formless Spawn's four lobes, Mother Hydra's four necks put away in her back until she changes: tests/motherHydra.test.ts, old Ephraim's face come up in Asenath's, Dr Muñoz's flesh given way: below, the moon-beast's swell and its pole, javelin and flute put away in its paws, the bhole's running waves, its lumps and its lip, the being of Ib's jelly, its lips and its platter put away, the gnorri's breath, its throat and its block, and the gug's standing stone, 2026-12-21; Hypnos's face, his hair that whitens and his poppies, and the slipped priest's flesh, 2026-12-22)
+    for (const f of readdirSync(DIR).filter((f) => f.endsWith('.s7m') && !['being_from_beyond.s7m', 'the_unnamable.s7m', 'haunter_of_the_dark.s7m', 'innsmouth_hybrid.s7m', 'shunned_house_entity.s7m', 'wilbur_whateley.s7m', 'charles_le_sorcier.s7m', 'father_dagon.s7m', 'dunwich_horror.s7m', 'whisperer.s7m', 'whisperer_eldritch.s7m', 'shoggoth.s7m', 'shoggoth_boss.s7m', 'yithian.s7m', 'flying_polyp.s7m', 'flying_polyp_boss.s7m', 'colossus_pyramids.s7m', 'formless_spawn.s7m', 'mother_hydra.s7m', 'ephraim_waite.s7m', 'dr_munoz.s7m', 'moon_beast.s7m', 'dhole.s7m', 'being_of_ib.s7m', 'gnorri.s7m', 'gug.s7m', 'hypnos.s7m', 'high_priest_eldritch.s7m', 'yekubian.s7m', 'bokrug.s7m', 'great_ones.s7m'].includes(f))) { // (the soft bodies, the hybrid's lantern put away once thrown, Wilbur Whateley's feelers put away and his coat burst, the Dunwich Horror's jelly, the Whisperer's shiver and its gown emptied, the Shoggoths' quiver, pods, maw and pustules, the Yithian's basal glide and elastic cone, the Flying Polyps' elastic shimmer, the Colossus's sand heave and crumble, the Formless Spawn's four lobes, Mother Hydra's four necks put away in her back until she changes: tests/motherHydra.test.ts, old Ephraim's face come up in Asenath's, Dr Muñoz's flesh given way: below, the moon-beast's swell and its pole, javelin and flute put away in its paws, the bhole's running waves, its lumps and its lip, the being of Ib's jelly, its lips and its platter put away, the gnorri's breath, its throat and its block, and the gug's standing stone, 2026-12-21; Hypnos's face, his hair that whitens and his poppies, and the slipped priest's flesh, 2026-12-22)
       const m = read(f.slice(0, -4));
       expect(morphNames(m)).toEqual([]);
       expect(morphOffsets(m, 0)).toEqual([]);
@@ -124,25 +147,7 @@ describe('a soft body', () => {
     expect(Object.values(m.skins).flat()).not.toContain(turn.page);
     expect(turn.from[3], 'it has some way to run').toBeGreaterThan(0.05);
     expect(turn.from[1], 'from somewhere on his head').toBeGreaterThan(m.height * 0.8);
-    const pose = createPose(m.bones.length);
-    const white = (clip: ModelClip, f: number): number => {
-      sampleClip(clip, f, pose);
-      return pose.morph[turn.morph];
-    };
-    for (const [name, clip] of m.clips) {
-      if (name === 'phase') continue;
-      const his = name.endsWith('@1') || ['hypnos_ray', 'hypnos_ray_2', 'hypnos_circle', 'hypnos_abyss', 'hypnos_abyss_burst'].includes(name) || (name === 'death' && m.clips.has('death@1') === false);
-      for (const f of [0, clip.frames / 2, clip.frames]) expect(white(clip, f), `${name} at ${f}`).toBeCloseTo(his ? 1 : 0, 3);
-    }
-    const phase = m.clips.get('phase')!;
-    let last = 0;
-    for (let f = 0; f <= phase.frames; f++) {
-      const w = white(phase, f);
-      expect(w, `never back, at ${f}`).toBeGreaterThanOrEqual(last - 1e-3);
-      last = w;
-    }
-    expect(white(phase, 0)).toBe(0);
-    expect(last).toBeCloseTo(1, 3);
+    keptFrom(m, turn.morph, ['hypnos_ray', 'hypnos_ray_2', 'hypnos_circle', 'hypnos_abyss', 'hypnos_abyss_burst', ...(m.clips.has('death@1') ? [] : ['death'])]);
     expect(morphTurn(being), 'a body with no second page').toBeNull();
   });
 
@@ -165,6 +170,50 @@ describe('a soft body', () => {
       expect(w, `frame ${f}`).toBeCloseTo(pose.morph[hair], 1);
     }
     expect(drawn(1), 'and stays so').toBeCloseTo(1, 3);
+  });
+
+  it('wakes Bokrug out of his stone in the change of phase, from the jaws back, on a second page; he is woken through his second phase alone, and is stone again as he falls (2026-12-22, Phase 16d)', () => {
+    const m = read('bokrug');
+    const turn = morphTurn(m)!;
+    expect(morphNames(m)[turn.morph]).toBe('wake');
+    expect(Object.values(m.skins).flat()).not.toContain(turn.page);
+    expect(turn.from[2], 'from his jaws').toBeGreaterThan(m.radius);
+    expect(turn.from[3], 'to the end of his tail').toBeGreaterThan(turn.from[2] * 2);
+    keptFrom(m, turn.morph, ['bokrug_doom', 'bokrug_doom_burst'], ['phase', 'death']);
+    const [death, pose] = [m.clips.get('death')!, createPose(m.bones.length)];
+    sampleClip(death, 0, pose);
+    expect(pose.morph[turn.morph]).toBeCloseTo(1, 3);
+    sampleClip(death, death.frames, pose);
+    expect(pose.morph[turn.morph]).toBeCloseTo(0, 3);
+  });
+
+  it('turns the Great One stern in the change of phase and keeps it so; it falls with its eyes shut; and they are lit in the glance alone (2026-12-22, Phase 16d)', () => {
+    const m = read('great_ones');
+    const [stern, lids] = ['stern', 'lids'].map((name) => morphNames(m).indexOf(name));
+    const pose = createPose(m.bones.length);
+    for (const [name, clip] of m.clips) {
+      const [first, last] = [0, clip.frames].map((f) => {
+        sampleClip(clip, f, pose);
+        return pose.morph[stern];
+      });
+      const second = name.endsWith('@1') || ['greatones_stars', 'greatones_glance'].includes(name);
+      expect([first, last], name).toEqual(name === 'phase' ? [0, expect.closeTo(1, 3)] : name === 'death' ? [expect.closeTo(1, 3), expect.closeTo(0, 3)] : [expect.closeTo(second ? 1 : 0, 3), expect.closeTo(second ? 1 : 0, 3)]);
+    }
+    sampleClip(m.clips.get('death')!, m.clips.get('death')!.frames, pose);
+    expect(pose.morph[lids]).toBeCloseTo(1, 3);
+    const lights = ['lightL', 'lightR'].map((name) => m.bones.findIndex((b) => b.name === name));
+    const lit = (clip: ModelClip): number => {
+      let most = 0;
+      for (let f = 0; f <= clip.frames; f++) {
+        sampleClip(clip, f, pose);
+        for (const b of lights) most = Math.max(most, pose.scl[b * 3]);
+      }
+      return most;
+    };
+    for (const [name, clip] of m.clips) {
+      if (name === 'greatones_glance') expect(lit(clip), name).toBeGreaterThan(0.9);
+      else expect(lit(clip), name).toBeLessThan(0.01);
+    }
   });
 
   it("lets Dr Muñoz's flesh give way in the change of phase, each morph on its own beat, and keeps it through his second phase alone; only the slackening and the seeping darken his skin", () => {

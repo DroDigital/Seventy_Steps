@@ -13,7 +13,8 @@ units (hypnos_body: 0 at the neck's cut, 1 at the top of the locks), from measur
     breath   the coat's breast lifted by a breath
 
 An eye's opening is held by two curves (LOWER, UPPER: heights by how far across), its ball by a square fit (BALL). A lid is no row of
-points, the edge between lid and ball runs through triangles: so a lid's fall is a stretching of the whole socket, evenly, up to the brow.
+points, the edge between lid and ball runs through triangles: so a lid's fall is a stretching of the whole socket, evenly, up to the brow
+(lids.py).
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ import hypnos_body as made
 import hypnos_crown as crown
 import hypnos_hair as hair
 import hypnos_mouth
+from lids import Eye
 
 smooth = made.smooth
 
@@ -38,11 +40,6 @@ THICK = 0.0065  # how far a lid stands over the ball
 MOUTH = hypnos_mouth.LINE
 CORNER = hypnos_mouth.CORNER
 _KEPT = {}
-
-
-def _ball(x, y):
-    a, b = x - 0.135, y - 0.56
-    return BALL[0] + BALL[1] * a + BALL[2] * b + BALL[3] * a * a + BALL[4] * b * b + BALL[5] * a * b
 
 
 def _front(x, y):
@@ -88,22 +85,13 @@ def _socket(u):
     return smooth(0.062, 0.084, a) * smooth(0.206, 0.186, a) * (u[:, 2] > 0.2) * (u[:, 1] > BELOW) * (u[:, 1] < ABOVE)
 
 
+EYE = Eye(ACROSS, LOWER, UPPER, BALL, (0.135, 0.56), ABOVE, BELOW, _front, THICK, rim=(0.004, 0.006, 0.002, 0.006), back=(0.002, 0.02, 0.002, 0.012))
+
+
 def _lidded(u, low, high):
     """The socket's points moved so that the opening's edges stand at `low` and `high` (functions of the edges as they are):
-    their new heights and how far ahead they stand."""
-    a, y = np.abs(u[:, 0]), u[:, 1]
-    yl, yu = np.interp(a, ACROSS, LOWER), np.interp(a, ACROSS, UPPER)
-    to_l, to_u = low(yl, yu), high(yl, yu)
-    above = to_u + (y - yu) * (ABOVE - to_u) / (ABOVE - yu)
-    between = to_l + (y - yl) * (to_u - to_l) / (yu - yl)
-    under = BELOW + (y - BELOW) * (to_l - BELOW) / (yl - BELOW)
-    new = np.where(y > yu, above, np.where(y > yl, between, under))
-    lid = np.maximum(smooth(yu - 0.004, yu + 0.006, y), smooth(yl + 0.002, yl - 0.006, y))  # (0 the ball, 1 the skin about it)
-    over = _ball(a, new)
-    kept = _front(a, new) + np.minimum(u[:, 2] - _front(a, y), 0.0)
-    rejoin = np.maximum(smooth(yu - 0.002, yu + 0.02, new), smooth(yl + 0.002, yl - 0.012, new))
-    skin = np.maximum(over + THICK, kept) * rejoin + (over + THICK) * (1.0 - rejoin)
-    return new, over + (skin - over) * lid
+    their new heights and how far ahead they stand (lids.py)."""
+    return EYE.lidded(np.abs(u[:, 0]), u[:, 1], u[:, 2], low, high)
 
 
 def lids(p, n, bones, w):

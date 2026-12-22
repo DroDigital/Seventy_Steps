@@ -315,3 +315,21 @@ Universal License"; no credit is required). The author's painted frames (public/
   01a29e6a-b378-73a0-a2b4-f18ef18731d1; box task 01a29e61-7d5f-7e15-8436-2fc1a10aa51f, part `p1`, GLB export
   01a29e64-897d-7650-8184-b3fddcb46a0a; its spikes and fringe the man-lizard's tentacle above; none rigged by Tripo), its joining,
   skeleton, weights, morphs, clips, blows, paint and hurt bake made in this repository (docs/creature_models/yekubian.md).
+- `bokrug.s7m` (Phase 16d, 2026-12-22): the great water-lizard of Ib, its body, the webbed fin of its back and the lake-weed it
+  wears generated with Tripo AI on the author's account from its sheet's prompts (text to model; body task
+  01a29e3d-802a-7237-ba1f-bdf69ab6abc7, gen `a3`, GLB export 01a29e40-b65f-7773-986d-156dfc9d2c0d; fin task
+  01a29e43-6195-7469-b48c-85981b274908, part `p1`, GLB export 01a29e4c-8ff3-75ea-b398-6a811d48eef9; weed task
+  01a29e35-685b-720d-ad1c-81308488d2f8, part `p1`, GLB export 01a29e3a-41f5-786f-baed-287da1f2ba1d; none rigged by Tripo); the fin
+  thinned and its web closed, the weed's fronds cut apart and laid, the second page of its waking, the skeleton, weights, morphs,
+  clips, blows, paint and hurt bake made in this repository (docs/creature_models/bokrug.md).
+- `great_ones.s7m` (Phase 16d, 2026-12-22): one of the gods of earth, the gowned body, the legs, the head, the crown, the halo and
+  the mantle generated with Tripo AI on the author's account from its sheet's prompts (text to model; body task
+  01a29e35-1760-76aa-83c3-47631b53b659, gen `a1`, rigged by Tripo as a biped (task 01a29e3a-3cb7-7c32-897a-c8bb461081ef, GLB
+  export 01a29e3e-5b22-7152-be39-075f37a4f456); legs from the body of task 01a29e35-c17a-74e3-8872-a9441fb3a85e, gen `a2`, rigged
+  (task 01a29e3a-3f55-73a6-9192-865578b5944e, GLB export 01a29e3d-ccb7-7881-986b-7c72a2f981b2); head task
+  01a29e3a-3868-7379-b614-fb711b535f1d, part `p2`, GLB export 01a29e3c-9b90-7347-b41a-2b45fc50e4e2; crown task
+  01a29e35-6d0f-78b3-a64f-adf1f08ede97, part `p1`, GLB export 01a29e3a-43b8-7b66-9fbe-767d1cfbe8d8; halo task
+  01a29e35-7091-7e93-9bd1-f6ef7bffd05f, part `p1`, GLB export 01a29e3a-4574-7b2d-9414-f228caf3250d; mantle and sash task
+  01a29e35-7416-7129-ae93-8f725afe149b, part `p1`, GLB export 01a29e3a-471c-72a7-8d79-f727d20abdb5); the parts joined to one body,
+  the long hair cut into its locks, the skeleton, weights, morphs, clips, blows, paint and hurt bake made in this repository
+  (docs/creature_models/great_ones.md).

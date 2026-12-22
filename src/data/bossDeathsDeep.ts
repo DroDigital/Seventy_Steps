@@ -57,7 +57,7 @@ export const DEEP_DEATHS: Readonly<Record<string, BossDeath>> = {
   },
   bokrug: {
     lore: 'The Doom that Came to Sarnath: Bokrug, the great water-lizard of Ib, whose sea-green stone idol the men of Sarnath carried off; on the night of their feast the doom came, and only the mist and the lake were left. He sets into the sea-green stone of his idol and goes down into the still lake as its mist comes up.',
-    body: { order: 'top', motion: 'none', first: 0.55, rim: [0.5, 0.62, 0.55], tint: [0.36, 0.5, 0.42], tintBy: 1 },
+    body: { order: 'top', motion: 'none', first: 0.55, rim: [0.5, 0.62, 0.55], tint: [0.36, 0.5, 0.42], tintBy: 1, sets: true },
     move: { y: -0.8, ease: 'in', from: 0.5 },
     cues: [{ at: 0.3, set: 'crunch', gain: 0.6, pitch: 0.6 }, { at: 0.45, until: 0.95, stream: 'lake_mist', n: 34 }, { at: 0.55, ring: [0.6, 0.7, 0.68], to: 6, life: 1.8 }, { at: 0.6, set: 'gurgle', gain: 0.6, pitch: 0.6 }],
   },
@@ -75,7 +75,7 @@ export const DEEP_DEATHS: Readonly<Record<string, BossDeath>> = {
   },
   great_ones: {
     lore: 'The Dream-Quest of Unknown Kadath and The Other Gods: the mild and feeble gods of earth, who dance in the clouds on the high peaks and flee from men, their faces as the face carved on Ngranek. They set as that face is set, into grey stone, and the cloud they dance in comes down over the stone and carries them back to Kadath.',
-    body: { order: 'even', motion: 'rise', strength: 0.8, first: 0.5, rim: [0.86, 0.86, 0.9], tint: [0.36, 0.36, 0.38], tintBy: 1 },
+    body: { order: 'even', motion: 'rise', strength: 0.8, first: 0.5, rim: [0.86, 0.86, 0.9], tint: [0.36, 0.36, 0.38], tintBy: 1, sets: true },
     move: { y: 0.3, ease: 'in', from: 0.55 },
     cues: [{ at: 0.05, set: 'choral', gain: 0.6, pitch: 0.8 }, { at: 0.35, set: 'crunch', gain: 0.5, pitch: 0.7 }, { at: 0.5, until: 0.98, stream: 'cloud', n: 30 }],
   },

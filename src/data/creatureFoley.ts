@@ -131,4 +131,14 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     grope: near('priestGrope'),
     lamp: near('priestLamp'),
   },
+  bokrug: { // (Phase 16d, his `phase`: the stone he has lain in straining over him and cracking across, the bellow he wakes on, and the great fin going up web after web)
+    strain: near('bokrugStrain'),
+    crack: far('bokrugCrack'),
+    bellow: far('bokrugBellow'),
+    fin: near('bokrugFin'),
+  },
+  great_ones: { // (Phase 16d, its `phase`, "I am falling into the sky!": the wind that gathers up its gown, and the howl it is torn off the ground with)
+    gust: near('greatGust'),
+    howl: far('greatHowl'),
+  },
 };

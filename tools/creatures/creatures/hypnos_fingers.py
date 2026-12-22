@@ -25,28 +25,28 @@ BACK = (-30.0, -34.0, -6.0)  # how far each joint may be straightened past the r
 _HINGES = {}
 
 
-def bones(s):
-    return [f'{b}{s}' for f in hypnos_hands.FINGERS.values() for b in f]
+def bones(s, hand=hypnos_hands):
+    return [f'{b}{s}' for f in hand.FINGERS.values() for b in f]
 
 
-def add(sk):
+def add(sk, hand=hypnos_hands):
     for s in 'LR':
-        for f, names in hypnos_hands.FINGERS.items():
-            pts = hypnos_hands.line(f)
+        for f, names in hand.FINGERS.items():
+            pts = hand.line(f)
             for k, name in enumerate(names):
                 sk.bone(name + s, 'hand' + s if k == 0 else names[k - 1] + s, biped.side(pts[k], s), biped.side(pts[k + 1], s))
 
 
-def _hinges(sk, palm_at):
+def _hinges(sk, palm_at, hand):
     """Each finger bone's hinge (across the finger and the way the palm faces) and each knuckle's fan (about the palm's own way)."""
     if id(sk) not in _HINGES:
         out = {}
         for s in 'LR':
             palm = np.array(biped.side(palm_at, s))
             palm /= np.linalg.norm(palm)
-            mid = np.mean([biped.side(hypnos_hands.JOINTS[f][0], s) for f in FOUR], 0)
-            for f in hypnos_hands.FINGERS:
-                pts = [np.array(biped.side(p, s)) for p in hypnos_hands.line(f)]
+            mid = np.mean([biped.side(hand.JOINTS[f][0], s) for f in FOUR], 0)
+            for f in hand.FINGERS:
+                pts = [np.array(biped.side(p, s)) for p in hand.line(f)]
                 for k in range(3):
                     along = pts[k + 1] - pts[k]
                     axis = np.cross(along / np.linalg.norm(along), palm)
@@ -56,8 +56,8 @@ def _hinges(sk, palm_at):
     return _HINGES[id(sk)]
 
 
-def solve(sk, ch, rot, palm):
-    h = _hinges(sk, palm)
+def solve(sk, ch, rot, palm, hand=hypnos_hands):
+    h = _hinges(sk, palm, hand)
     for s in 'LR':
         curl, thumb = float(ch.v('curl' + s, (0.0,))[0]), float(ch.v('thumb' + s, (0.0,))[0])
         own = np.asarray(ch.v('fingers' + s, np.zeros(4)), float)

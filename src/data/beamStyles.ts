@@ -49,3 +49,10 @@ export interface BeamFall {
  * appeared from the black northeast corner a shaft of horrible red-gold light … which streamed only upon the recumbent head of the troubled sleeper".
  */
 export const BEAM_FALLS: Readonly<Record<string, BeamFall>> = __DEMO__ ? {} : { hypnos: { east: 11.5, up: 11, north: 11.5, width: 0.42, after: 5 } }; // (from past his room's walls, so that no end of it is seen; none in the demo, which has not Hypnos)
+
+/**
+ * By roster id (2026-12-22, Phase 16d): a sweeping beam that is a look. It comes down out of the caster's eyes in rays on to the line it sweeps (which
+ * runs at a man's breast, from the caster's own axis), and is drawn along that line only from where the nearest of them falls: how far out each
+ * does, metres. The Great Ones' glance: "Stern and terrible shone that face that the sunset lit with fire."
+ */
+export const BEAM_GAZES: Readonly<Record<string, readonly number[]>> = __DEMO__ ? {} : { great_ones: [1.3, 3.4, 6.4, 10.5, 16] };
