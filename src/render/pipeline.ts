@@ -13,6 +13,7 @@ import { FX, LIGHTING, RENDER, SETTINGS } from '../data/tuning';
 import { createBloom } from './bloom';
 import { createLanternShadow, type LanternShadow } from './lanternShadow';
 import { createLampShadows, type LampShadows } from './lampShadows';
+import type { NearField } from './displaceField';
 import { createMirrorView, type MirrorView } from './mirrorView';
 import { createReflection, type Reflection } from './reflection';
 import { createMoonShadow, type MoonShadow } from './moonShadow';
@@ -46,6 +47,8 @@ export interface Pipeline {
   render(scene: THREE.Scene, camera: THREE.Camera, shadowAt?: { x: number; y: number; z: number } | null, moon?: boolean): void;
   /** The particles' batch, drawn after the world and softened where they meet it (round 113: render/softParticles.ts); none: drawn with the world. */
   softParticles(mesh: THREE.Mesh | undefined): void;
+  /** The faces near the eye displaced (2026-12-22: render/displaceField.ts): what the camera sees of them drawn before the world is, for it to light. */
+  nearField(field: NearField): void;
   /** Starts compiling every shader the scene and the post pass need; resolves once they can be drawn without a stall. */
   compile(scene: THREE.Scene, camera: THREE.Camera): Promise<void>;
   /** The same for what draws `o` alone, whatever scene it comes to stand in (three's lights and fog are used by none; 2026-12-21: the near field's programs, render/displaceField.ts). */
@@ -85,6 +88,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   post.uniforms.tBloomWide.value = bloom.wide;
   const softDepth = createSoftDepth(target.depthTexture!, RENDER.width, RENDER.height); // the world's depth for the particles to meet softly (round 113)
   let soft: THREE.Mesh | null = null;
+  let near: NearField | null = null;
   const picture = new THREE.WebGLRenderTarget(RENDER.width, RENDER.height, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: false }); // what the post pass draws, at the low-res size (the last pass filters it bilinearly where two of its pixels share a screen pixel)
   const present = createPresent(picture.texture);
   const canvasSize = new THREE.Vector2(RENDER.width, RENDER.height);
@@ -112,8 +116,10 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       lantern.render(renderer, scene, camera, shadowAt ?? shadow.focus);
       lamps.enabled = !!shadowAt;
       lamps.render(renderer, scene, shadowAt ?? shadow.focus);
+      near?.aside(true);
       reflection.render(renderer, scene, camera);
       mirror.render(renderer, scene, camera);
+      near?.aside(false);
       const pu = post.uniforms;
       pu.uContact.value.x = shadowAt ? LIGHTING.contact.strength : 0; // fine shadows go with the shadows (round 113)
       camera.updateMatrixWorld();
@@ -123,6 +129,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       pu.uProjInv.value.copy(camera.projectionMatrixInverse);
       pu.uProj.value.copy(camera.projectionMatrix);
       pu.uView.value.copy(camera.matrixWorldInverse);
+      near?.draw(renderer, camera, target.width, target.height);
       renderer.setRenderTarget(target);
       if (soft) drawSoft(renderer, target, softDepth, soft, camera, () => renderer.render(scene, camera));
       else renderer.render(scene, camera);
@@ -162,6 +169,9 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     prepare: (o, camera) => renderer.compileAsync(o, camera).then(() => use(o)),
     softParticles(mesh) {
       soft = mesh ?? null;
+    },
+    nearField(field) {
+      near = field;
     },
     async warm(scene, camera) {
       await compile(scene, camera);

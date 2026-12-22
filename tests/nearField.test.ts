@@ -61,13 +61,17 @@ describe('the near field\'s side of the scene', () => {
     expect([wall, far, listed, glow].map(isCut)).toEqual([true, false, true, false]);
     expect(nearStats.meshes).toBe(2);
     expect(nearStats.patches).toBeGreaterThan(0);
-    expect(field!.group.children.length).toBe(nearStats.draws);
-    for (const m of field!.group.children as THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial>[]) {
-      expect(m.material.uniforms).toBe(stone.uniforms); // (shared, not copied: whatever eases them eases both)
-      expect(m.material.defines).toHaveProperty('NEAR_RELIEF');
+    const drawn = field!.patches.children as THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial>[];
+    const lit = field!.group.children as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>[];
+    expect(drawn.length).toBe(nearStats.draws);
+    expect(lit.length).toBe(1); // (one material: its pixels are lit in one draw, however many its grids)
+    for (const m of [...drawn, ...lit]) {
+      for (const [name, u] of Object.entries(stone.uniforms)) expect(m.material.uniforms[name]).toBe(u); // (each shared, not copied: whatever eases them eases all)
       expect(m.material.defines).not.toHaveProperty('NEAR_CUT');
       expect(m.layers.mask).toBe(1); // (no shadow map's layer: the flat faces cast theirs)
     }
+    for (const m of drawn) expect(m.material.defines).toHaveProperty('NEAR_RELIEF');
+    for (const m of lit) expect(m.material.defines).toHaveProperty('NEAR_SHADE');
     expect(stone.defines).toHaveProperty('NEAR_CUT');
   });
 
@@ -276,6 +280,64 @@ describe('the near field\'s side of the scene', () => {
     setRelief(false);
     w.tick(0.02);
     expect([isCut(wall), isCut(late), nearStats.on, field!.group.children.length]).toEqual([false, false, false, 0]);
+  });
+
+  it('gives the GPU the patches the camera sees and no others, each frame anew; none while the scene is drawn for another eye', () => {
+    const walls = [0, 1, 2, 3].map((i) => { // a room about the eye
+      const m = plane();
+      m.position.set([0, 2, 0, -2][i], 0, [1, 3, 5, 3][i]);
+      m.rotation.y = (-i * Math.PI) / 2;
+      return m;
+    });
+    const w = world(...walls);
+    w.draw();
+    const given = (): Set<number> => { // the blocks of the patches given to be drawn
+      const out = new Set<number>();
+      for (const m of field!.patches.children as THREE.Mesh<THREE.InstancedBufferGeometry>[]) {
+        if (!m.visible) continue;
+        const a = m.geometry.attributes.nearCell.array;
+        for (let i = 0; i < m.geometry.instanceCount; i++) out.add(a[i * 2]);
+      }
+      return out;
+    };
+    const table = new Float32Array((nearUniforms.uNearData.value.image.data as unknown as Uint32Array).buffer);
+    const all = nearStats.patches;
+    for (const turn of [0, 5, 11, -8]) { // (turned less than it takes for the patches to be chosen again)
+      w.camera.rotation.y = (turn * Math.PI) / 180;
+      w.tick(0.01);
+      const n = field!.see(w.camera), blocks = given();
+      expect([n, nearStats.seen, nearStats.patches]).toEqual([blocks.size, blocks.size, all]);
+      expect(n).toBeLessThan(all * 0.6);
+      const clip = new THREE.Matrix4().multiplyMatrices(w.camera.projectionMatrix, w.camera.matrixWorldInverse);
+      let whole = 0;
+      for (const block of blocks) {
+        const corners = [0, 1, 2, 3].map((k) => new THREE.Vector4(...table.subarray((block + 1 + 2 * k) * 4, (block + 1 + 2 * k) * 4 + 3), 1).applyMatrix4(clip));
+        if (corners.every((c) => Math.abs(c.x) <= c.w && Math.abs(c.y) <= c.w)) whole++;
+        expect(corners.some((c) => Math.abs(c.x) <= c.w * 1.6 + 0.5)).toBe(true); // (none far to one side)
+      }
+      expect(whole).toBeGreaterThan(20);
+      const { x, y, z, w: h } = (field!.group.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>).material.uniforms.uNearRect.value as THREE.Vector4;
+      expect([x, y, z, h]).toEqual([-1, -1, 1, 1]); // (a wall fills the picture)
+    }
+    const reach = nearUniforms.uNearRelief.value.w;
+    expect(reach).toBeGreaterThan(0);
+    field!.aside(true);
+    expect([nearUniforms.uNearRelief.value.w, field!.group.visible]).toEqual([0, false]);
+    field!.aside(false);
+    expect([nearUniforms.uNearRelief.value.w, field!.group.visible]).toEqual([reach, true]);
+    field!.hold(false);
+    expect([field!.see(w.camera), given().size]).toEqual([0, 0]);
+  });
+
+  it('draws nothing of a mesh that is hidden, nor lights a pixel for it', () => {
+    const wall = plane();
+    const w = world(wall);
+    w.draw();
+    expect(field!.see(w.camera)).toBeGreaterThan(0);
+    wall.visible = false;
+    w.tick(0.02);
+    expect(field!.see(w.camera)).toBe(0);
+    expect(field!.group.children.map((m) => m.visible)).toEqual([false]);
   });
 
   it('chooses for a cone that holds the whole picture and all that is near the eye', () => {
