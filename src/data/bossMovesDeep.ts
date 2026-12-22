@@ -97,14 +97,18 @@ export const DEEP_MOVES = {
     cthulhu_drown_burst: link('vortex_burst', { windup: 22, radius: 4.4 }),
   },
   ghatanothoa: {
-    ghatan_stare: own('gaze', { windup: 40, active: 30 }, "The god's own look, long and heavy. Break its sight behind a monolith."),
-    ghatan_tentacles: own('tentacle_burst', { windup: 38, arc: [180, -180], reach: 2.4 }, 'Its tentacles sweep all the way round, slowly. Be beyond them, or roll.'),
-    ghatan_crush: own('slam', { windup: 38, reach: 1.8, radius: 1.4 }, 'It brings down its whole mass. Roll aside as it falls.'),
-    ghatan_tremor: own('quake', { windup: 38, wave: { speed: 5, width: 2, reach: 12 } }, 'A broad, slow ring runs out of the mountain. Roll through it.'),
-    ghatan_lava: own('conflagration', { windup: 46, marks: { spokes: 6, ring: [3, 12], leaves: { radius: 1.35, life: 180, tick: 24, power: 0.16 } } }, 'Lava runs out of Yaddith-Gho along six lines. Stand in the dark between them.'),
-    ghatan_rise: own('tentacle_rise', { marks: { count: 2, seek: { speed: 3.8, lock: 30 } } }, 'Two tentacles creep after you, slowly, then hold. Roll as they hold.'),
-    ghatan_roar: own('roar', { windup: 22, active: 28 }, 'Its roar shakes the mountain and the mind. Steady yourself.'),
-    ghatan_vents: own('eruption', { windup: 30, marks: { pattern: 'rain', look: 'flame', count: 6, ring: [0, 7], delay: 44, leaves: { radius: 1.2, life: 150, tick: 30, power: 0.12 } } }, 'Vents burst about you and burn on. Keep off the marks, and the fire after.'),
+    // §67 reshapes (2026-12-22, Phase 17b; k = 10.526, s = 3.244, its hall's ring 23 m): the lash a wave run round the sixteen tentacles of its
+    // skirt, each its own share, 10.38/4.22 m; the crush the front of its mass heaved up and let down 7.79/6.16 m, both warned of for as long as a
+    // body of 20 m takes (docs/BOSS_WEIGHT.md) and picked no further than they reach; the lava's two rings 11.19 and 17.36 m out, so that all
+    // twelve marks land inside the hall; the vents within 11.68 m of you. What it looses leaves an eye, the trunk's mouth or its foot
+    ghatan_stare: own('gaze', { windup: 40, active: 30, by: 'eyes', from: 'gaze' }, "The god's own look, long and heavy. Break its sight behind a monolith."),
+    ghatan_tentacles: own('tentacle_burst', { windup: 72, active: 24, recovery: 40, arc: [180, -180], reach: 3.2, radius: 1.3, range: [0, 1.4], tight: true, by: 'skirt' }, 'Its tentacles sweep all the way round, slowly. Be beyond them, or roll.'),
+    ghatan_crush: own('slam', { windup: 84, active: 5, recovery: 44, reach: 2.4, radius: 1.9, range: [0, 1.35], tight: true, by: 'mass' }, 'It brings down its whole mass. Roll aside as it falls.'),
+    ghatan_tremor: own('quake', { windup: 38, wave: { speed: 5, width: 2, reach: 12 }, by: 'mass' }, 'A broad, slow ring runs out of the mountain. Roll through it.'),
+    ghatan_lava: own('conflagration', { windup: 46, marks: { spokes: 6, ring: [1.6, 3.5], leaves: { radius: 1.35, life: 180, tick: 24, power: 0.16 } }, by: 'mass' }, 'Lava runs out of Yaddith-Gho along six lines. Stand in the dark between them.'),
+    ghatan_rise: own('tentacle_rise', { marks: { count: 2, seek: { speed: 3.8, lock: 30 } }, by: 'roots' }, 'Two tentacles creep after you, slowly, then hold. Roll as they hold.'),
+    ghatan_roar: own('roar', { windup: 22, active: 28, by: 'trunk', from: 'mouth' }, 'Its roar shakes the mountain and the mind. Steady yourself.'),
+    ghatan_vents: own('eruption', { windup: 30, marks: { pattern: 'rain', look: 'flame', count: 6, radius: 1.35, ring: [0, 3.6], delay: 44, leaves: { radius: 1, life: 150, tick: 30, power: 0.12 } }, by: 'mass' }, 'Vents burst about you and burn on. Keep off the marks, and the fire after.'),
   },
   hastur: {
     hastur_name: own('roar', { windup: 28, active: 18, range: [0, 16] }, 'His name, spoken, takes the mind. Steady yourself.'),

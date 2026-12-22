@@ -87,7 +87,7 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   mother_hydra: "Mother Hydra. Old Zadok named her once: the children 'shud never die, but go back to the Mother Hydra an' Father Dagon what we all come from onct.' She is of their kind, and vast.",
   hastur: 'Hastur the Unspeakable, He Who Is Not To Be Named, in the black lake beside Carcosa. His name must not be said three times. It is easy to hear it said twice.',
   tsathoggua: 'The toad-god of Zhothaqquah, dozing in black N\'kai beneath K\'n-yan. He is not cruel, and he is not kind, and the ones he eats have not asked for kindness.',
-  ghatanothoa: 'Ghatanothoa on Mount Yaddith-Gho: the thing whose sight turns flesh to stone and leaves the brain alive in it. Priests hid in the mountain\'s cave to cover their faces.',
+  ghatanothoa: 'Ghatanothoa, the Dark God in the crypts under the fortress on Yaddith-Gho. Sight of it, or of its image, turns the flesh to stone and leather and leaves the brain alive within. None dared climb: its priests kept their altars near the mountain\'s base.',
   rhan_tegoth: 'Rhan-Tegoth, the Horror in the Museum: a pallid, six-limbed, ruffed thing on a black throne in a wax museum, fed on blood.',
   yig: 'Yig, the Father of Serpents, merciful to snakes and unkind to those who harm them. The plains tribes say he is the god of the grass, and he does not forget.',
   bokrug: 'Bokrug, the great water-lizard of Ilarnek, whom the people of Sarnath killed and mocked, and whose children took back the city on an old night of the moon.',

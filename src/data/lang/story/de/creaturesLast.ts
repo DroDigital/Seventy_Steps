@@ -80,7 +80,7 @@ export const DE_CREATURESLAST: StoryTable = {
   ghatanothoa: {
     "Ghatanothoa": "Ghatanothoa",
     "Out of the Aeons": "Aus den Äonen",
-    "Ghatanothoa on Mount Yaddith-Gho: the thing whose sight turns flesh to stone and leaves the brain alive in it. Priests hid in the mountain's cave to cover their faces.": "Ghatanothoa auf dem Berg Yaddith-Gho: das Ding, dessen Anblick Fleisch zu Stein werden lässt und das Gehirn darin am Leben lässt. Priester verbargen sich in der Höhle des Berges, um ihre Gesichter zu bedecken.",
+    "Ghatanothoa, the Dark God in the crypts under the fortress on Yaddith-Gho. Sight of it, or of its image, turns the flesh to stone and leather and leaves the brain alive within. None dared climb: its priests kept their altars near the mountain's base.": "Ghatanothoa, der Dunkle Gott in den Krypten unter der Festung auf dem Yaddith-Gho. Wer ihn oder sein Bild erblickt, dessen Fleisch wird zu Stein und Leder, und das Gehirn lebt darin weiter. Niemand wagte den Aufstieg: Seine Priester hielten ihre Altäre nahe dem Fuß des Berges.",
     "Whose gaze is stone": "Dessen Blick Stein ist",
     "No one was turned to stone by its sight today. Mu is quiet.": "Niemand wurde heute von seinem Anblick zu Stein. Mu ist still.",
   },

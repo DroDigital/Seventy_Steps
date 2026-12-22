@@ -469,6 +469,8 @@ New work adds its line here, not to CLAUDE.md.
   through what is narrower than itself: `movement.ts` calls it), `systems/squeezeLimbs.ts` (how its arms and its bulk lie there:
   `hurtParts.ts`), `render/models/modelSqueeze.ts` (the same, drawn over any clip). Tests:
   `tests/{starSpawn,modelRisen,modelLimp,squeeze}.test.ts`.
+- 2026-12-22, Ghatanothoa (Phase 17b; `docs/creature_models/ghatanothoa.md`): his reshaped blows `ghatan_*` in `data/bossMovesDeep.ts`,
+  held to his hall by `tests/ghatanothoa.test.ts`.
 - 2026-12-21, the Dreamlands, part 1 (Phase 16a; `docs/creature_models/{ghast,zoog,night_gaunt,moon_beast,man_of_leng,cat_from_saturn}.md`):
   `tools/creatures/region_skin.py` (an unrigged body's weights by regions: each region a mask, its bones and a falloff along their
   segments, shares between neighbours, and the points no region claims given to the nearest bone), `tools/creatures/tripo_shaped.py`

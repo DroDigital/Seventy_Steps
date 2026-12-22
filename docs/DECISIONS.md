@@ -4345,6 +4345,20 @@ What the model side decided (2026-12-22), `tools/creatures/creatures/star_spawn*
 - **Left alone:** `tripo_field.signed` may give a wrong sign where `far` is given and fewer than four neighbours lie within it (its
   lines 48 and 49 count the first point of the shell in their place). Only Yig's body calls it so, and it was judged as it stands.
 
+### Phase 17b — Ghatanothoa (2026-12-22)
+
+Built on the author's word ("start 17b"), by decisions 4, 8, 9, 10 and 12 of Phase 17. What the data side needed:
+
+- **The four reshapes and the wind-ups** (decisions 8 and 9) are the review's figures in `data/bossMovesDeep.ts`: the lash 72 frames
+  and 14.60 m, the crush 84 and 13.95 m, the lava's rings within the hall, the vents within 11.68 m. The damages stand. All eight
+  blows now name the part that makes them (`by`) and, where something leaves the body, the place it leaves from (`from`).
+- **The lash still runs from behind it, past its right, round its front and back**, in 24 frames where it had 12: a tentacle every
+  22.5 degrees, each striking only its own share of the ground.
+- **Measured before he joins `RECALIBRATED`** (`tests/balance.test.ts`'s own bot): 208 s and 0.73 lives with the new shapes, where he
+  stood at 231 s and 0.75. The final numbers wait for his body, since the bot strikes what a body leaves within reach.
+- **His field note** (decision 10) is the sheet's, in four languages.
+- `tests/ghatanothoa.test.ts` holds the shapes to his hall: every mark of the lava inside it, no gap between the body and its blows.
+
 ### Phase 16a — the ghast, the zoog, the night-gaunt, the moon-beast, the man of Leng, the cat from Saturn (2026-12-21)
 
 Decisions 1–11 of Phase 16 adopted as written (the author). What the data side needed beyond them:
