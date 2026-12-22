@@ -13,6 +13,8 @@
  *  - `behind`: a panel a centimetre and a half before a green pane of no form, and before a green wall of the panel's own but out of step with
  *    it, both smaller than the panel: its grooves are three times as deep, and none of the green is seen through them (render/displaceRoom.ts);
  *    before a green thing the field is not told of, it is.
+ *  - `blown`: a trunk that sways, grooved like the wall, in a gale, in a gale with a blast's front on it and a mind failing, and blown into a
+ *    picture it stands outside of: its patches where the wind has the flat trunk, notched like it.
  *  - `moved`: the wall moved after it was cut: drawn whole and flat at once, to the bit; and the relief switched off: the same.
  */
 import * as THREE from 'three';
@@ -307,6 +309,52 @@ export function renderNear() {
   });
   wall.visible = true;
 
+  // a trunk that sways: half a metre broad, three high in steps of half a metre, its crown leaning 0.3 m at a gust's height, a bough's own sway up its left side
+  wall.visible = false;
+  const bark = createWorldMaterial({ texture: 'bark', sway: true });
+  Object.assign(bark.uniforms, { uMap: material.uniforms.uMap, uRelief: material.uniforms.uRelief, uReliefSlot: material.uniforms.uReliefSlot, uNearReach: material.uniforms.uNearReach });
+  const stem = new THREE.BoxGeometry(0.5, HIGH, 0.5, 1, 6, 1).translate(0, HIGH / 2, 0);
+  {
+    const at = stem.attributes.position, n = stem.attributes.normal;
+    for (let i = 0; i < at.count; i++) stem.attributes.uv.setXY(i, Math.abs(n.getX(i)) > 0.5 ? at.getZ(i) : at.getX(i), Math.abs(n.getY(i)) > 0.5 ? at.getZ(i) : at.getY(i));
+    const high = (i: number): number => at.getY(i) / HIGH;
+    stem.setAttribute('aSway', new THREE.Float32BufferAttribute(Array.from({ length: at.count }, (_, i) => 0.3 * high(i) ** 2), 1));
+    stem.setAttribute('aWind', new THREE.BufferAttribute(Uint8Array.from({ length: at.count * 4 }, (_, k) => [90, at.getX(k >> 2) < 0 ? 40 * high(k >> 2) : 0, 0, 170][k % 4]), 4, true));
+  }
+  const trunk = new THREE.Mesh(stem, bark);
+  scene.add(trunk);
+  const outline = (d: Uint8Array): [number, number][] => Array.from({ length: SIZE }, (_, row) => [edgeLeft(d, row), edge(d, row)] as [number, number]);
+  const blown = ([
+    ['a gale', [0.4, 1.5, 4.2], [0, 1.5, 0], 0, 0],
+    ['a blast, a failing mind', [0.4, 1.5, 4.2], [0, 1.5, 0], 1, 1],
+    ['into the picture', [1.6, 2.4, 3], [1.6, 2.4, 0], 0, 0], // (its left side 0.26 m past the trunk where that stands)
+  ] as [string, [number, number, number], [number, number, number], number, number][]).map(([name, eye, at, blast, warp]) => {
+    look(eye, at);
+    u.uTime.value = 5;
+    u.uWind.value = 0;
+    const rest = outline(frame(false));
+    u.uWind.value = 3;
+    u.uWindDir.value.set(1, 0);
+    u.uBlastCount.value = blast;
+    u.uBlasts.value[0].set(-3, 0, 5 - 3 / 16, 1); // (its front on the trunk: data/groundSkin.ts BLAST.speed)
+    u.uDisplace.value = warp;
+    const off = outline(frame(false));
+    const { patches } = (frame(true), nearStats);
+    const on = outline(grab());
+    u.uDisplace.value = u.uBlastCount.value = u.uWind.value = u.uTime.value = 0;
+    const rows = off.map(([l, r], row) => ({ l, r, row })).filter((x) => x.r >= 0).slice(2, -2); // (not its very tip, a corner a pixel or two wide)
+    return {
+      name, patches, rows: rows.length,
+      blown: Math.max(...rows.map(({ r, row }) => Math.abs(r - rest[row][1]))), // pixels the wind has it over from where it stands
+      apart: Math.max(...rows.map(({ l, r, row }) => Math.max(l - on[row][0], on[row][1] - r))), // past the flat trunk's outline
+      back: Math.max(...rows.map(({ l, r, row }) => Math.max(on[row][1] < 0 ? 0 : on[row][0] - l, r - on[row][1]))), // and in from it (a row with none of it: just out of the picture)
+      deep: (DEEP * focal) / (eye[2] - 0.25),
+      notched: rows.filter(({ r, row }) => r - on[row][1] >= (0.5 * DEEP * focal) / eye[2]).length / rows.length,
+    };
+  });
+  scene.remove(trunk);
+  wall.visible = true;
+
   // moved after it was cut: whole and flat at once (its patches dropped by their owner's texel, its faces no longer cut)
   look([-2.5, 1.5, 0.3], [0, 1.5, 0]);
   const flatHere = frame(false);
@@ -327,5 +375,5 @@ export function renderNear() {
   const offPlain = grab();
   const moved = { cut: differ(cutHere, flatHere) / 4, movedVsFlat: differ(after, flatMoved) / 4, offVsPlain: differ(offAfter, offPlain) / 4 };
   u.uSnap.value = 0;
-  return { notched, holes, turned, walked, twoSided, warped, flatWarp, listed, mirrored, behind, moved, radius: SURFACE_RELIEF.displace.radius };
+  return { notched, holes, turned, walked, twoSided, warped, flatWarp, listed, mirrored, behind, blown, moved, radius: SURFACE_RELIEF.displace.radius };
 }

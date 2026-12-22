@@ -25,6 +25,7 @@ const RGB: Record<TextureKind, string> = {
   shingle: 'add4b2215b746e29', rock: '410aa22486303ce0', dirt: '38ce9e2fae589dee', gravel: '4af34cc2beeb8921', leaves: '443e77739c2887f5',
   plaster: '7c47e2ba5df4a2f6', panel: '9ea6488e13feddbd', tile: 'c83e959e8649cdcd', parquet: 'cc13965d9f56f53e',
   libraryCrest: 'e35c73da767ee084', libraryRunner: '7e503f6dd5048851',
+  bark: 'c984a77b7838cec7', // (2026-12-22: what grows wore the planks' `wood` until then)
 };
 
 /** And the whole RGBA of the kinds whose alpha holds the parallax's height (render/relief.ts packHeight), which stays as it was. */

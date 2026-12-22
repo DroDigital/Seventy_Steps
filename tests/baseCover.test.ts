@@ -33,11 +33,11 @@ describe('the plants and roots where things meet the ground (round 54)', () => {
 
   it('stands plants and pebbles about the bases, and roots about the trees', () => {
     expect(cover.foliage?.getAttribute('position').count ?? 0).toBeGreaterThan(100);
-    expect(cover.wood?.getAttribute('position').count ?? 0).toBeGreaterThan(0);
+    expect(cover.bark?.getAttribute('position').count ?? 0).toBeGreaterThan(0);
     const trees = props.filter((p) => p.kind === 'tree' || p.kind === 'pine' || p.kind === 'stump').length;
-    const roots = (cover.wood?.getAttribute('position').count ?? 0) / 9; // three triangles, both faces of each on its three corners (round 116: indexed), to a root
+    const roots = (cover.bark?.getAttribute('position').count ?? 0) / 9; // three triangles to a root, three corners to each
     expect(roots).toBeGreaterThanOrEqual(trees * GROUND_CONTACT.cover.roots * 0.5);
-    expect(cover.wood?.getAttribute('aSway')).toBeDefined(); // the wood material bends, so what merges with it must carry the attribute
+    expect(cover.bark?.getAttribute('aSway')).toBeDefined(); // the bark material bends, so what merges with it must carry the attribute
     expect(cover.foliage?.getAttribute('aSway')).toBeDefined();
   });
 
@@ -55,6 +55,6 @@ describe('the plants and roots where things meet the ground (round 54)', () => {
   it('is the same each time it is made', () => {
     const again = build(cx, cz);
     expect(again.foliage!.getAttribute('position').count).toBe(cover.foliage!.getAttribute('position').count);
-    expect(again.wood!.getAttribute('position').array).toEqual(cover.wood!.getAttribute('position').array);
+    expect(again.bark!.getAttribute('position').array).toEqual(cover.bark!.getAttribute('position').array);
   });
 });

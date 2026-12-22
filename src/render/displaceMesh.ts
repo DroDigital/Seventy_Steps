@@ -23,6 +23,9 @@ export interface DisplaceSource {
   colorSize?: number;
   splat?: ArrayLike<number> | null;
   edge?: ArrayLike<number> | null;
+  /** What the wind bends: each vertex's lean at a gust's height (metres) and its own wind, four bytes (render/windKit.ts). */
+  sway?: ArrayLike<number> | null;
+  wind?: ArrayLike<number> | null;
   index?: ArrayLike<number> | null;
   matrix?: ArrayLike<number> | null;
   deep?: number;
@@ -65,13 +68,16 @@ export interface DisplaceAnalysis {
   dens: Float32Array;
   /** The source's colours (rgb, by its own vertex), or null. */
   color: Float32Array | null;
+  /** What the wind does with each of the source's vertices (`packBend`), or null: it stands still. */
+  bend: Uint32Array | null;
   /** Faces, four welded vertices each, their front the way the GPU finds it (a triangle's last corner is its first again), and four source vertices (for the colour). */
   count: number;
   faces: Uint32Array;
   orig: Uint32Array;
-  /** Each face's region, whether that is still, how each of its sides 0-1, 1-2, 2-3 and 3-0 is cut. */
+  /** Each face's region, whether that is still, how much of the form's depth it may go in by how tightly it goes round, how each of its sides 0-1, 1-2, 2-3 and 3-0 is cut. */
   region: Int32Array;
   still: Uint8Array;
+  most: Float32Array;
   sides: Uint8Array;
   /** The planes of a face's two triangles, facing its front (n, then how far along n they lie), and the ball it fills (centre, radius). */
   planes: Float32Array;
@@ -99,7 +105,8 @@ const CREASE_MIN = Math.cos((30 * Math.PI) / 180); // flatter than this: a seam
 const CREASE_MAX = Math.cos((150 * Math.PI) / 180); // folded back further: a seam
 const FOLD_MIN = Math.cos((25 * Math.PI) / 180); // two triangles folded further than this are no one face
 const STILL_WIDTH = 0.04; // metres: a region less wide than this, or than twice its form's depth, is still
-const STILL_ROUND = 0.5; // and one rounder than this over its form's depth (a rod: 1 / its radius)
+const GIRTH = 0.2; // what goes round (a limb, a post) is cut no deeper than this share of the radius it has there: a bough's bark is thinner than its trunk's
+const STILL_DEPTH = 0.005; // metres: and a region that would go in less than this by its radius on the whole, a twig, is still
 const STEP = 4096; // vertices or triangles read before the job yields
 const KEY = 2 ** 22; // (an edge's number under its length, sorted as one)
 
@@ -115,6 +122,20 @@ export function lexLess(ax: number, ay: number, az: number, bx: number, by: numb
 /** A grid cell's key (cells wrap every 1024: a far collision only finds one more thing to test). */
 export function cellKey(ix: number, iy: number, iz: number): number {
   return ((ix + 512) & 1023) * 1048576 + ((iy + 512) & 1023) * 1024 + ((iz + 512) & 1023);
+}
+
+/** The most a point's lean may be, as it is packed (metres). */
+export const LEAN_MOST = 0.5;
+
+/** What the wind does with a point in 32 bits: its lean at a gust's height (a byte of its square root: near a trunk's foot it is a millimetre), then the bytes of its plant's phase, its bough's reach and its bough's phase (what flutters, a leaf, has no form to be cut by). */
+export function packBend(lean: number, plant: number, reach: number, bough: number): number {
+  return (Math.round(Math.sqrt(Math.min(Math.max(lean, 0), LEAN_MOST) / LEAN_MOST) * 255) | (plant << 8) | (reach << 16) | (bough << 24)) >>> 0;
+}
+
+function bends(sway: ArrayLike<number>, wind: ArrayLike<number> | null, count: number): Uint32Array {
+  const out = new Uint32Array(count);
+  for (let v = 0; v < count; v++) out[v] = wind ? packBend(sway[v], wind[v * 4], wind[v * 4 + 1], wind[v * 4 + 3]) : packBend(sway[v], 0, 0, 0);
+  return out;
 }
 
 const newGrid = (size: number): Grid => ({ size, heads: new Map(), id: [], next: [] });
@@ -459,7 +480,8 @@ export function* analyseMesh(src: DisplaceSource, segPad = 0.12): Generator<void
   }
   const stillRegion = new Uint8Array(nt);
   const thin = Math.max(STILL_WIDTH, 2 * deep);
-  for (let t = 0; t < nt; t++) if (regionOf[t] === t && (2 * area[t] < thin * rim[t] || round[t] * deep > STILL_ROUND * area[t])) stillRegion[t] = 1;
+  const girth = (t: number): number => (round[t] > 0 ? (GIRTH * area[t]) / round[t] : Infinity); // (metres it might go in, by its radius on the whole)
+  for (let t = 0; t < nt; t++) if (regionOf[t] === t && (2 * area[t] < thin * rim[t] || girth(t) < Math.min(STILL_DEPTH, 2 * GIRTH * deep))) stillRegion[t] = 1;
   yield;
 
   // the creases and the pins, how each side is cut, and the edges two triangles may be paired over
@@ -516,11 +538,14 @@ export function* analyseMesh(src: DisplaceSource, segPad = 0.12): Generator<void
   const color = src.color ?? null;
   const cs = src.colorSize ?? 3;
   const sameColour = (a: number, b: number): boolean => !color || a === b || (Math.abs(color[a * cs] - color[b * cs]) < 0.02 && Math.abs(color[a * cs + 1] - color[b * cs + 1]) < 0.02 && Math.abs(color[a * cs + 2] - color[b * cs + 2]) < 0.02);
+  const bend = src.sway ? bends(src.sway, src.wind ?? null, count) : null;
+  const sameBend = (a: number, b: number): boolean => !bend || bend[a] === bend[b];
   const used = new Uint8Array(nt);
   const faces = new Uint32Array(nt * 4);
   const orig = new Uint32Array(nt * 4);
   const region = ints(nt);
   const still = new Uint8Array(nt);
+  const most = new Float32Array(nt);
   const sides = new Uint8Array(nt * 4);
   const planes = new Float32Array(nt * 8);
   const ball = new Float32Array(nt * 4);
@@ -533,6 +558,16 @@ export function* analyseMesh(src: DisplaceSource, segPad = 0.12): Generator<void
     planes[o + 1] = tn[t * 3 + 1];
     planes[o + 2] = tn[t * 3 + 2];
     planes[o + 3] = tn[t * 3] * pos[a] + tn[t * 3 + 1] * pos[a + 1] + tn[t * 3 + 2] * pos[a + 2];
+  };
+  /** How tightly face `f` goes round: one over its radius, the tightest its normals part along any of its sides (none: it is flat, or hollow). */
+  const tightness = (f: number): number => {
+    let most = 0;
+    for (let k = 0; k < 4; k++) {
+      const a = faces[f * 4 + k] * 3, b = faces[f * 4 + ((k + 1) & 3)] * 3;
+      const x = pos[b] - pos[a], y = pos[b + 1] - pos[a + 1], z = pos[b + 2] - pos[a + 2];
+      if (a !== b) most = Math.max(most, ((nrm[b] - nrm[a]) * x + (nrm[b + 1] - nrm[a + 1]) * y + (nrm[b + 2] - nrm[a + 2]) * z) / (x * x + y * y + z * z));
+    }
+    return most;
   };
   const hs = [0, 0, 0, 0];
   const addFace = (h0: number, h1: number, h2: number, h3: number, t0: number, t1: number): void => { // the sides that begin at its corners (h3 < 0: a triangle)
@@ -558,6 +593,7 @@ export function* analyseMesh(src: DisplaceSource, segPad = 0.12): Generator<void
     if (h3 < 0) sides[f * 4 + 3] = SIDE_STRAIGHT; // (a triangle's last side is a point)
     region[f] = regionOf[t0];
     still[f] = stillRegion[region[f]];
+    most[f] = Math.min(GIRTH / (tightness(f) * deep), 1);
     plane(t0, f * 8);
     plane(t1, f * 8 + 4);
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2;
@@ -586,7 +622,7 @@ export function* analyseMesh(src: DisplaceSource, segPad = 0.12): Generator<void
     const t = (h / 3) | 0, u = (g / 3) | 0;
     if (used[t] || used[u] || t === u || tris[h] !== tris[nextSide(g)]) continue; // (the two wound one way about: their sides run against each other)
     const h1 = nextSide(h), h2 = nextSide(h1), g1 = nextSide(g), g2 = nextSide(g1);
-    if (convexPair(pos, uv, tris, tn, h, t, u, h2, g2) && sameColour(from[h], from[g1]) && sameColour(from[h1], from[g])) {
+    if (convexPair(pos, uv, tris, tn, h, t, u, h2, g2) && sameColour(from[h], from[g1]) && sameColour(from[h1], from[g]) && sameBend(from[h], from[g1]) && sameBend(from[h1], from[g])) {
       used[t] = used[u] = 1;
       addFace(g1, g2, h1, h2, u, t); // x, u's far corner, y, t's far corner
     }
@@ -624,7 +660,7 @@ export function* analyseMesh(src: DisplaceSource, segPad = 0.12): Generator<void
   }
   return {
     deep, laid: !!src.laid, ground: !!src.splat, form: src.form ?? null, tile: src.tile ?? [1, 1], place: shapePos.slice(),
-    pos, nrm, uv, splat, edge: edgeShare, dens, color: rgb, count: nf, faces: faces.slice(0, nf * 4), orig: orig.slice(0, nf * 4), region: region.slice(0, nf), still: still.slice(0, nf), sides: sides.slice(0, nf * 4),
+    pos, nrm, uv, splat, edge: edgeShare, dens, color: rgb, bend, count: nf, faces: faces.slice(0, nf * 4), orig: orig.slice(0, nf * 4), region: region.slice(0, nf), still: still.slice(0, nf), most: most.slice(0, nf), sides: sides.slice(0, nf * 4),
     planes: planes.slice(0, nf * 8), ball: ball.slice(0, nf * 4), creases: creaseData, creaseRegions: Int32Array.from(creaseRegions), pins: pinData, faceGrid, creaseGrid, pinGrid, box,
   };
 }

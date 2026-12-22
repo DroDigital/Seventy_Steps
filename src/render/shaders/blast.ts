@@ -50,13 +50,13 @@ float blastMist(vec2 p, float now) {
 }
 `;
 
-/** The world shader's bending (inside its SWAY block, after the wind and the bodies): `wp` the vertex, `aSway` its sway. */
+/** The world shader's bending (inside its `swayed`, after the wind and the bodies): `wp` the point, `sway` its lean. */
 export const BLAST_BEND_GLSL = /* glsl */ `
   vec3 blast = blastAt(wp.xz, uTime);
   if (blast.z > 0.001) { // round 116: a blast's front bends what sways away from its heart as it passes, and lays the grass down for the moment
-    vec2 bend = blast.xy * aSway * ${f(BLAST.bend)};
+    vec2 bend = blast.xy * sway * ${f(BLAST.bend)};
     float bent = length(bend);
     wp.xz += bend * min(1.0, ${f(BLAST.most)} / max(bent, 1e-4));
-    if (aSway > 0.002 && aSway < 0.12) wp.y -= aSway * 6.25 * ${f(BLAST.flatten)} * min(blast.z, 1.0);
+    if (sway > 0.002 && sway < 0.12) wp.y -= sway * 6.25 * ${f(BLAST.flatten)} * min(blast.z, 1.0);
   }
 `;

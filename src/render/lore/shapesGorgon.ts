@@ -387,10 +387,10 @@ export const oak: ShapeFn = (p) => {
   const wood: THREE.BufferGeometry[] = [];
   const beards: { geo: THREE.BufferGeometry; move: { pivot: V3; axis: V3; swing: number; rate: number; phase: number } }[] = [];
   const T = 3.2 + rng(1) * 0.8;
-  wood.push(tube([[0, -0.4, 0], [0.1, 1.4, 0.05], [-0.05, T, 0.1], [0.05, T + 0.8, 0]], (t) => 1.15 - t * 0.35, 12, c, { steps: 10 }));
+  wood.push(tube([[0, -0.4, 0], [0.1, 1.4, 0.05], [-0.05, T, 0.1], [0.05, T + 0.8, 0]], (t) => 1.15 - t * 0.35, 12, c, { steps: 10, along: true }));
   for (let k = 0; k < 7; k++) { // buttresses into the ground
     const a = (k / 7) * Math.PI * 2 + rng(k + 3);
-    wood.push(tube([[Math.cos(a) * 0.6, 1.3, Math.sin(a) * 0.6], [Math.cos(a) * 1.4, 0.3, Math.sin(a) * 1.4], [Math.cos(a) * 1.9, -0.3, Math.sin(a) * 1.9]], (t) => 0.5 * (1 - t * 0.8), 6, c, { steps: 6 }));
+    wood.push(tube([[Math.cos(a) * 0.6, 1.3, Math.sin(a) * 0.6], [Math.cos(a) * 1.4, 0.3, Math.sin(a) * 1.4], [Math.cos(a) * 1.9, -0.3, Math.sin(a) * 1.9]], (t) => 0.5 * (1 - t * 0.8), 6, c, { steps: 6, along: true }));
   }
   const limbs = 6;
   for (let k = 0; k < limbs; k++) {
@@ -400,14 +400,14 @@ export const oak: ShapeFn = (p) => {
     const y0 = T - 0.6 + rng(k + 40) * 1.4;
     const droop = 0.6 + rng(k + 50) * 1.2;
     const path: V3[] = [[dx * 0.3, y0, dz * 0.3], [dx * reach * 0.3, y0 + 1.1, dz * reach * 0.3], [dx * reach * 0.6, y0 + 1.3 - droop, dz * reach * 0.6], [dx * reach * 0.85, y0 + 1.1 - droop * 0.8, dz * reach * 0.85], [dx * reach, y0 + 2.4 - droop * 0.4, dz * reach]];
-    wood.push(tube(path, (t) => 0.62 * (1 - t * 0.82), 8, scaleRgb(c, 0.95 + rng(k) * 0.1), { steps: 16 }));
+    wood.push(tube(path, (t) => 0.62 * (1 - t * 0.82), 8, scaleRgb(c, 0.95 + rng(k) * 0.1), { steps: 16, along: true }));
     const curve = new THREE.CatmullRomCurve3(path.map((q) => new THREE.Vector3(...q)));
     for (let j = 0; j < 4; j++) { // branches off it, turned up and out
       const t = 0.3 + j * 0.17;
       const q = curve.getPoint(t);
       const b = a + (j % 2 ? 0.7 : -0.7) + rng(k * 10 + j) * 0.4;
       const len = 2 + rng(k * 10 + j + 5) * 2.4;
-      wood.push(tube([[q.x, q.y, q.z], [q.x + Math.cos(b) * len * 0.5, q.y + len * 0.45, q.z + Math.sin(b) * len * 0.5], [q.x + Math.cos(b) * len, q.y + len * 0.6, q.z + Math.sin(b) * len]], (u) => 0.2 * (1 - u * 0.85), 5, c, { steps: 6 }));
+      wood.push(tube([[q.x, q.y, q.z], [q.x + Math.cos(b) * len * 0.5, q.y + len * 0.45, q.z + Math.sin(b) * len * 0.5], [q.x + Math.cos(b) * len, q.y + len * 0.6, q.z + Math.sin(b) * len]], (u) => 0.2 * (1 - u * 0.85), 5, c, { steps: 6, along: true }));
     }
     for (let j = 0; j < 9; j++) { // its moss, hung from points along it
       const t = 0.22 + (j / 9) * 0.75;
@@ -422,7 +422,7 @@ export const oak: ShapeFn = (p) => {
     }
   }
   return [
-    { mat: 'wood', geo: solid(wood, { metres: 1.6 }) },
+    { mat: 'bark', geo: solid(wood, { own: true }) },
     { mat: 'cloth', geo: movers(beards, 1) },
   ];
 };

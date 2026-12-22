@@ -265,26 +265,40 @@ describe('what the near field draws with', () => {
     expect(deep(propMaterial('stone'))).toBeCloseTo(SURFACE_RELIEF.kinds.stone!.deep, 6);
   });
 
-  it('a prop\'s wood that stands still, and never what the wind bends: each in a mesh of its own, nothing lost between them', () => {
+  it('sawn wood that stands still and a tree\'s bark that the wind bends, each displaced; the wind\'s hold on the bark read with it', () => {
     const prop = (kind: Prop['kind'], w: number, d: number, h: number, x: number): Prop => ({ kind, x, y: 0, z: 0, w, d, h, yaw: 0.4, seed: 3 });
     const fence = prop('fence', 3, 0.12, 1.2, 0), tree = prop('tree', 0.4, 0.4, 8, 9), home = prop('house', 8, 7, 6, 24);
-    const woods = (...props: Prop[]): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>[] => {
+    const made = (kind: 'wood' | 'bark', ...props: Prop[]): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>[] => {
       let meshes: THREE.Mesh[] = [];
       for (const _ of propJob(props, REGIONS[0], (m) => (meshes = m))) { /* finish the job */ }
-      return (meshes as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>[]).filter((m) => m.material.uniforms?.uMap?.value === createTexture('wood', 6));
+      return (meshes as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>[]).filter((m) => m.material.uniforms?.uMap?.value === createTexture(kind, 6));
     };
     const sways = (m: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>): boolean => 'SWAY' in m.material.defines;
-    const count = (m: THREE.Mesh): number => m.geometry.index!.count;
-    const [rails, trunk, both] = [woods(fence), woods(tree), woods(fence, tree)];
+    const [rails, trunk] = [made('wood', fence, tree), made('bark', fence, tree)];
     expect(rails.map(sways)).toEqual([false]);
     expect(rails[0].material.userData.nearRelief).toBeTruthy();
     expect(trunk.map(sways)).toEqual([true]);
-    expect(trunk[0].material.userData.nearRelief).toBeFalsy();
-    expect(Math.max(...trunk[0].geometry.getAttribute('aSway').array)).toBeGreaterThan(0.05);
-    expect(both.map((m) => [sways(m), count(m)]).sort()).toEqual([[false, count(rails[0])], [true, count(trunk[0])]]);
-    const timber = woods(home);
+    expect(trunk[0].material.userData.nearRelief).toBeTruthy();
+    const { aSway, aWind } = trunk[0].geometry.attributes;
+    expect(Math.max(...aSway.array)).toBeGreaterThan(0.05);
+    const [still, bent] = [rails[0], trunk[0]].map((m) => sourceOf(m, m.material)!);
+    expect([still.sway, still.wind]).toEqual([null, null]);
+    expect(bent.sway).toEqual(aSway.array);
+    expect(bent.wind).toEqual(aWind.array); // (its bytes, not the shares the shader has of them)
+    const timber = made('wood', home);
     expect(timber.length).toBeGreaterThan(0);
     expect(timber.some(sways)).toBe(false);
     expect(timber.every((m) => m.material.userData.nearRelief)).toBe(true);
+    expect(made('bark', home)).toEqual([]);
+  });
+
+  it('no leaf, blade or cloth in the wind, which are too thin to have a form', () => {
+    for (const m of ['leaf', 'foliage', 'cloth'] as const) {
+      const mat = propMaterial(m);
+      expect('SWAY' in mat.defines).toBe(true);
+      expect((mat.uniforms.uReliefSlot.value as Float32Array)[0]).toBe(-1);
+      expect(mat.userData.nearRelief).toBeFalsy();
+      expect(mat.userData.nearHolds).toBeFalsy(); // (nor does it hold back what stands before it: it is not where it stood)
+    }
   });
 });

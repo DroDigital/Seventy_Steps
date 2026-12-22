@@ -80,7 +80,7 @@ describe('the flora library (round 125)', () => {
           const top = Math.max(...all.map((v) => v.y));
           expect(top / p.p.h, `${form} ${nth} top`).toBeGreaterThan(0.95);
           expect(top / p.p.h, `${form} ${nth} top`).toBeLessThan(1.05);
-          const trunk = parts.find((q) => q.mat === 'wood')!;
+          const trunk = parts.find((q) => q.mat === 'bark')!;
           const m = floraFor(kind, form, p.p.seed)!;
           const fork = (m.info.fork * p.p.h) / m.info.h; // (the limbs leave the trunk from its axis there: below it is the trunk alone)
           // A trunk's points are still in the wind (a bough's or a twig's drooping past it are not). A leaning trunk's rings are neither about the
@@ -121,7 +121,7 @@ describe('the flora library (round 125)', () => {
           const { p, parts } = piecesOf(kind, key, form, nth);
           const leaves = parts.find((q) => q.mat === 'foliage');
           if (!p || !leaves) continue;
-          const wood = along(parts.find((q) => q.mat === 'wood')!.geo);
+          const wood = along(parts.find((q) => q.mat === 'bark')!.geo);
           const corners = points(leaves.geo);
           let far = 0;
           for (let k = 0; k + 3 < corners.length; k += 4) {
@@ -157,7 +157,7 @@ describe('the flora library (round 125)', () => {
 
   it('gives every point its wind: a trunk\'s foot still, the boughs reaching, the leaves\' free corners fluttering', () => {
     const { parts } = piecesOf('tree', 'trees', 'oak');
-    const wood = parts.find((q) => q.mat === 'wood')!.geo;
+    const wood = parts.find((q) => q.mat === 'bark')!.geo;
     const leaves = parts.find((q) => q.mat === 'foliage')!.geo;
     for (const g of [wood, leaves]) {
       expect(g.getAttribute('aWind').itemSize).toBe(4);

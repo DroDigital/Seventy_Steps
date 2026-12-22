@@ -483,20 +483,25 @@ export function createRooms(t: RoomTuning): Rooms {
       const places = [0, 1, 2, 3].map((k) => A.place[A.faces[f * 4 + k]]);
       const at = places.map((p) => face.subarray(from[p], from[p + 1]));
       let any = false;
-      for (const list of at) for (const x of list) if (under(b, x)) any = true;
+      for (const list of at) for (const x of list) if (A.most[x] < 1 || under(b, x)) any = true;
       if (!any) return gone && { buried: gone, share: null };
-      const holds: (Float64Array[] | undefined)[] = [];
-      const held = (where: number): Float64Array[] => (holds[where] ??= (where === 8 ? [f] : where < 4 ? [...at[where]] : [...at[where - 4]].filter((x) => at[(where - 3) % 4].includes(x))).map((x) => under(b, x)).filter((x) => x !== null));
+      const holds: ({ most: number; by: Float64Array[] } | undefined)[] = []; // (the least their girths let them go in, and what lies behind them)
+      const held = (where: number): { most: number; by: Float64Array[] } => {
+        if (holds[where]) return holds[where];
+        const those = where === 8 ? [f] : where < 4 ? [...at[where]] : [...at[where - 4]].filter((x) => at[(where - 3) % 4].includes(x));
+        return (holds[where] = { most: Math.min(...those.map((x) => A.most[x])), by: those.map((x) => under(b, x)).filter((x) => x !== null) });
+      };
       return {
         buried: gone,
         share(x, y, z, where) {
+          const { most, by } = held(where);
           let room = Infinity;
-          for (const u of held(where)) for (let i = 0; i < u.length; i += HELD) {
+          for (const u of by) for (let i = 0; i < u.length; i += HELD) {
             const dx = Math.max(u[i + 5] - x, 0, x - u[i + 8]), dy = Math.max(u[i + 6] - y, 0, y - u[i + 9]), dz = Math.max(u[i + 7] - z, 0, z - u[i + 10]);
             if (dx * dx + dy * dy + dz * dz > NEAR * NEAR) continue;
             room = Math.min(room, Math.max(u[i + 4], u[i] * x + u[i + 1] * y + u[i + 2] * z - u[i + 3], 0));
           }
-          return Math.min((share * room) / A.deep, 1);
+          return Math.min((share * room) / A.deep, most);
         },
       };
     },

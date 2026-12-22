@@ -51,7 +51,6 @@ attribute float aSplat; // the second ground texture's share (roads, paths); 0 w
 attribute float aEdge; // the share of the region beside's ground, toward the border between two regions; 0 where a mesh has none (round 55)
 ${NEAR_UNIFORMS}
 ${NEAR_CUT_VERT}
-${NEAR_VERT}
 #if defined(SWAY) || defined(TREAD)
 uniform vec4 uBodies[${BODY_PUSH.slots}]; // round 80: x, feet y, z and radius of the bodies the grass parts for (render/bodyPush.ts)
 uniform sampler2D uTrample; // and the lane of stems laid down where one has gone, 64 x 64 texels wrapped (render/trample.ts)
@@ -70,7 +69,46 @@ attribute float aSway; // metres this vertex is blown at the height of a gust: n
 uniform float uWind;
 ${WIND_GLSL}
 ${BLAST_GLSL}
+// Where the wind has a point of what sways that stands at \`at\`: \`from\` is its place in its own mesh, \`sway\` how far it leans at a gust's
+// height, \`wind\` its own (shaders/wind.ts), \`facing\` its normal; the gust on it is told back.
+vec3 swayed(vec3 at, vec3 from, float sway, vec4 wind, vec3 facing, out float gust) {
+  vec4 wp = vec4(at, 1.0);
+  wp.xyz += windMove(wp.xyz, sway, wind, facing, uWind, gust); // round 125: gust fronts down the realm's wind, the trunk's lean and swing, each bough's own sway, each leaf's shiver (shaders/wind.ts)
+  if (sway > 0.002) { // round 80: the grass parts for a body going through it, and lies where one has gone (a trunk's foot and a stone have no sway: they stand)
+    float blade = sway * 6.25; // the height of this vertex above its foot, near enough (a blade's tip is blown 0.16 of its length)
+    vec2 away = vec2(0.0);
+    float bent = 0.0;
+    for (int i = 0; i < ${BODY_PUSH.slots}; i++) {
+      vec4 b = uBodies[i];
+      vec2 d = wp.xz - b.xz;
+      float r = length(d);
+      float k = (1.0 - smoothstep(b.w * 0.5, b.w * 2.2 + 0.01, r)) * (1.0 - smoothstep(0.9, 1.7, wp.y - b.y)); // near the body, and low: the boughs above its head stand still
+      away += d / max(r, 0.05) * k;
+      bent = max(bent, k);
+    }
+    wp.xz += away * min(blade * 0.8, 0.55);
+    float laid = 0.0;
+    vec2 tc = wp.xz * uTrampleBox.z;
+    vec2 off = abs(floor(tc) - uTrampleBox.xy);
+    float edge = max(off.x, off.y);
+    if (edge < uTrampleBox.w) {
+      vec2 tu = tc / 64.0;
+      float f = textureLod(uTrample, tu, 0.0).r * (1.0 - smoothstep(uTrampleBox.w - 5.0, uTrampleBox.w - 1.0, edge)) * (1.0 - smoothstep(1.4, 2.4, wp.y - uBodies[0].y)); // (not a tree's crown or a banner overhead: only what grows near the ground the investigator stands on)
+      if (f > 0.02) {
+        vec2 grad = vec2(textureLod(uTrample, tu + vec2(1.0 / 64.0, 0.0), 0.0).r - textureLod(uTrample, tu - vec2(1.0 / 64.0, 0.0), 0.0).r, textureLod(uTrample, tu + vec2(0.0, 1.0 / 64.0), 0.0).r - textureLod(uTrample, tu - vec2(0.0, 1.0 / 64.0), 0.0).r);
+        float a = fract(sin(dot(from.xz, vec2(12.9898, 78.233))) * 43758.5453) * 6.2832;
+        vec2 dir = normalize(-grad * 5.0 + 0.45 * vec2(cos(a), sin(a)) + 1e-4); // away from the lane's middle, and where it has none, every which way
+        wp.xz += dir * min(blade, 0.9) * 0.85 * f;
+        laid = f;
+      }
+    }
+    wp.y -= blade * min(0.5 * bent + 0.7 * laid, 0.85);
+  }
+${BLAST_BEND_GLSL}
+  return wp.xyz;
+}
 #endif
+${NEAR_VERT}
 #ifdef TREAD
 attribute vec4 aTread; // 2026-12-15: a cushion of moss's height at this point (x; w 2) (render/dungeonGreeble.ts)
 #endif
@@ -141,38 +179,9 @@ ${MOVE_APPLY_GLSL}
   vec3 root = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; // round 116: the near field's clumps sink into the ground toward its edge, where the chunks' own cover goes on (render/nearGrass.ts)
   wp.xyz = root + (wp.xyz - root) * (1.0 - smoothstep(NEAR_FIELD * 0.7, NEAR_FIELD, length(root.xz - uBodies[0].xz)));
 #endif
-  wp.xyz += windMove(wp.xyz, aSway, aWind, wn, uWind, gusted); // round 125: gust fronts down the realm's wind, the trunk's lean and swing, each bough's own sway, each leaf's shiver (shaders/wind.ts); after vWorld: lit and shadowed where it stands, drawn where the wind has it
-  if (aSway > 0.002) { // round 80: the grass parts for a body going through it, and lies where one has gone (a trunk's foot and a stone have no sway: they stand)
-    float blade = aSway * 6.25; // the height of this vertex above its foot, near enough (a blade's tip is blown 0.16 of its length)
-    vec2 away = vec2(0.0);
-    float bent = 0.0;
-    for (int i = 0; i < ${BODY_PUSH.slots}; i++) {
-      vec4 b = uBodies[i];
-      vec2 d = wp.xz - b.xz;
-      float r = length(d);
-      float k = (1.0 - smoothstep(b.w * 0.5, b.w * 2.2 + 0.01, r)) * (1.0 - smoothstep(0.9, 1.7, wp.y - b.y)); // near the body, and low: the boughs above its head stand still
-      away += d / max(r, 0.05) * k;
-      bent = max(bent, k);
-    }
-    wp.xz += away * min(blade * 0.8, 0.55);
-    float laid = 0.0;
-    vec2 tc = wp.xz * uTrampleBox.z;
-    vec2 off = abs(floor(tc) - uTrampleBox.xy);
-    float edge = max(off.x, off.y);
-    if (edge < uTrampleBox.w) {
-      vec2 tu = tc / 64.0;
-      float f = textureLod(uTrample, tu, 0.0).r * (1.0 - smoothstep(uTrampleBox.w - 5.0, uTrampleBox.w - 1.0, edge)) * (1.0 - smoothstep(1.4, 2.4, wp.y - uBodies[0].y)); // (not a tree's crown or a banner overhead: only what grows near the ground the investigator stands on)
-      if (f > 0.02) {
-        vec2 grad = vec2(textureLod(uTrample, tu + vec2(1.0 / 64.0, 0.0), 0.0).r - textureLod(uTrample, tu - vec2(1.0 / 64.0, 0.0), 0.0).r, textureLod(uTrample, tu + vec2(0.0, 1.0 / 64.0), 0.0).r - textureLod(uTrample, tu - vec2(0.0, 1.0 / 64.0), 0.0).r);
-        float a = fract(sin(dot(position.xz, vec2(12.9898, 78.233))) * 43758.5453) * 6.2832;
-        vec2 dir = normalize(-grad * 5.0 + 0.45 * vec2(cos(a), sin(a)) + 1e-4); // away from the lane's middle, and where it has none, every which way
-        wp.xz += dir * min(blade, 0.9) * 0.85 * f;
-        laid = f;
-      }
-    }
-    wp.y -= blade * min(0.5 * bent + 0.7 * laid, 0.85);
-  }
-${BLAST_BEND_GLSL}
+#ifndef NEAR_RELIEF
+  wp.xyz = swayed(wp.xyz, position, aSway, aWind, wn, gusted); // after vWorld: lit and shadowed where it stands, drawn where the wind has it (a patch of the near field is carried as its flat face is, below)
+#endif
 #endif
   float treadDark = 0.0;
 #ifdef TREAD
@@ -199,7 +208,7 @@ ${BLAST_BEND_GLSL}
   vWorld = wp.xyz; // round 125: a leaf is lit and shadowed where the wind has it, as its shadow is cast (render/foliageShadow.ts)
 #endif
 #ifdef NEAR_RELIEF
-  wp.xyz += nearWarp(); // (as the flat face there is warped, at its corners: shaders/displace.ts)
+  wp.xyz += nearCarried(); // (as the flat face there is blown and warped, at its corners: shaders/displace.ts)
 #else
   wp.xyz = displace(wp.xyz);
 #endif
@@ -236,7 +245,7 @@ ${BLAST_BEND_GLSL}
   tint *= 1.0 - treadDark; // (2026-12-15: crushed moss shows darker)
   vTint = tint;
   vLight = mix(light, vec3(1.0), uEmissive) * tint;
-#ifdef SWAY
+#if defined(SWAY) && !defined(NEAR_RELIEF)
   vLight *= 1.0 + ${WIND.sheen.toFixed(3)} * gusted * aWind.z; // round 125: a leaf or a blade bowed by a gust catches the moon (a silver wave over a field)
 #endif
   vMoon = moon * (1.0 - uEmissive) * tint;

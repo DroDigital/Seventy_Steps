@@ -154,7 +154,7 @@ export function hornTree(p: Prop): Piece[] {
     let [x, yy, z, a, b] = [0, y, 0, yaw, lean];
     for (let seg = 0; seg < 3; seg++) {
       const l = len / (seg + 1.4);
-      const g = tint(tileUv(new THREE.CylinderGeometry(r * 0.6, r, l, 8).translate(0, l / 2, 0), 1, l), BARK).rotateX(b).rotateY(a).translate(x, yy, z);
+      const g = tint(tileUv(new THREE.CylinderGeometry(r * 0.6, r, l, 8).translate(0, l / 2, 0), Math.PI * r * 1.6, l), BARK).rotateX(b).rotateY(a).translate(x, yy, z);
       out.push(g);
       [x, yy, z] = [x + Math.sin(a) * Math.sin(b) * l, yy + Math.cos(b) * l, z + Math.cos(a) * Math.sin(b) * l];
       a += seg % 2 ? 0.5 : -0.5; // forks
@@ -163,7 +163,7 @@ export function hornTree(p: Prop): Piece[] {
     }
     return out;
   };
-  const parts = [tint(tileUv(new THREE.CylinderGeometry(p.w * 0.5, p.w * 1.6, 0.8, 14).translate(0, 0.4, 0), 2, 1), scaleRgb(BARK, 0.8)), tint(tileUv(new THREE.CylinderGeometry(p.w * 0.35, p.w * 0.55, h * 0.75, 14, 4).translate(0, 0.8 + h * 0.375, 0), 2, h), BARK)];
+  const parts = [tint(tileUv(new THREE.CylinderGeometry(p.w * 0.5, p.w * 1.6, 0.8, 14).translate(0, 0.4, 0), Math.PI * p.w * 2.1, 0.8), scaleRgb(BARK, 0.8)), tint(tileUv(new THREE.CylinderGeometry(p.w * 0.35, p.w * 0.55, h * 0.75, 14, 4).translate(0, 0.8 + h * 0.375, 0), Math.PI * p.w * 0.9, h * 0.75), BARK)];
   for (let k = 0; k < 7; k++) parts.push(...limb(h * 0.4, p.w * 0.28, k * 2.4 + p.seed * 0.001, 0.5 + 0.25 * (k % 3), h * (0.55 + 0.05 * k)));
-  return [{ mat: 'wood', geo: merged(parts) }];
+  return [{ mat: 'bark', geo: merged(parts) }];
 }

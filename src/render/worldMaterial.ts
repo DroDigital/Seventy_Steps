@@ -243,7 +243,7 @@ export function foliageTexture(): THREE.DataTexture {
 // without a highlight stay matte. Stone and cloth can still catch rain.
 const VARIATION: Partial<Record<TextureKind | 'metal', number>> = {
   stone: 0.06, slab: 0.06, rock: 0.06, brick: 0.06, cobble: 0.06, gravel: 0.06, shingle: 0.06,
-  wood: 0.08, clapboard: 0.08, panel: 0.08, metal: 0.10, cloth: 0.04, libraryRunner: 0.04,
+  wood: 0.08, bark: 0.08, clapboard: 0.08, panel: 0.08, metal: 0.10, cloth: 0.04, libraryRunner: 0.04,
 };
 
 // Centre the variation on each actual seeded texture so mip filtering returns
@@ -282,7 +282,8 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
   const relief = solid && !o.bomb ? RELIEF[o.texture] ?? 0 : 0;
   // 2026-12-20: each slot's surface relief (render/reliefAtlas.ts): its layer, the slope a byte means and its form's depth, or -1 where it has none
   const reliefSlots = new Float32Array([-1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0]);
-  if (solid && !o.tread && !o.wake && !o.sway && !o.gloss && !o.neutralCloth && finish !== 'polished' && finish !== 'metal') {
+  const blades = o.sway && o.texture === 'grass'; // leaves and grass: a tint and no ground
+  if (solid && !o.tread && !o.wake && !blades && !o.gloss && !o.neutralCloth && finish !== 'polished' && finish !== 'metal') {
     [o.texture, o.texture2, o.texture3, o.texture4, o.texture5].forEach((kind, i) => {
       const slot = kind && reliefSlot(kind, o.seed ?? 1, () => map(kind).image.data as Uint8Array);
       if (!slot) return;
@@ -292,9 +293,10 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
   }
   const roadRelief = solid && o.texture2 ? RELIEF[o.texture2] ?? 0 : 0;
   // 2026-12-21: a face with a form, drawn by the near field up close as patches displaced by it (render/displaceField.ts): not what moves
-  // of itself, sways, is pressed, placed by instance or is a body
-  const stands = !o.move && !o.figure && !o.character && !o.foliage && !o.sway && !o.tread && !o.instanced && !o.field;
-  const near = reliefSlots.some((x, i) => i % 4 === 2 && x > 0) && stands && !o.panes && !o.wake && !o.surface;
+  // of itself, is pressed, placed by instance or is a body; what sways (2026-12-22: a tree's bark) goes with the wind as its flat face does
+  const placed = !o.move && !o.figure && !o.character && !o.foliage && !o.tread && !o.instanced && !o.field;
+  const stands = placed && !o.sway;
+  const near = reliefSlots.some((x, i) => i % 4 === 2 && x > 0) && placed && !o.panes && !o.wake && !o.surface;
   const material = new THREE.ShaderMaterial({
     uniforms: {
       ...worldUniforms,

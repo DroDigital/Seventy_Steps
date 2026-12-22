@@ -13,9 +13,13 @@
  *    on a crease, along the crease. Beside an open edge or a seam (a pin) nothing moves; toward the field's rim, and the edge of the view it
  *    was cut for, the form eases out, where the flat faces take over (`aNearCut`).
  *  - A patch wholly out of the view, or turned well away from the eye, is given up at its corners.
+ *  - What sways (a tree's bark) is carried by the wind as its flat face is: that goes at its own corners alone, and straight between them.
  *  - What is lit, shadowed and patterned is the flat face (vWorld): the form's own slopes, cavity and shadow are read as ever.
  */
+import { BLAST } from '../../data/groundSkin';
 import { SURFACE_RELIEF } from '../../data/surfaceRelief';
+import { WIND } from '../../data/windTuning';
+import { LEAN_MOST } from '../displaceMesh';
 import { TEXTURE_SIZE } from '../textures';
 import { CORNER_TEXELS, FOREIGN, HEAD_TEXELS, LADDER, TABLE_WIDTH } from '../displaceTess';
 import { NOISE_GLSL } from './common';
@@ -169,7 +173,7 @@ vec3 nearPosition, nearNormal, nearColor, nearFlat;
 vec2 nearUv;
 float nearSplat, nearEdge, nearDens; // (the density by its logarithm)
 float nearRoom; // how much of its form's depth the point may go in, by what lies right behind it (render/displaceRoom.ts)
-uint nearFace; // where the table has its face's own corners
+uvec4 nearOwn[4]; // its face's own corners: where they stand, and what the wind does with them (displaceMesh.ts packBend)
 varying float vNearSink; // how far the point goes into the face (the fragment stage's nearFlank)
 
 uvec4 nearTexel(int i) { return texelFetch(uNearData, ivec2(i % ${TABLE_WIDTH}, i / ${TABLE_WIDTH}), 0); }
@@ -324,11 +328,27 @@ vec3 nearMeet(vec3 d, vec3 o, vec3 b) {
   return vec3(dot(c0, b), dot(c1, b), dot(c2, b)) / (d.x * c0.x + o.x * c0.y + o.y * c0.z);
 }
 
+#ifdef SWAY
+float nearLean(uint bend) { // a corner's lean at a gust's height (metres)
+  float q = float(bend & 255u) / 255.0;
+  return q * q * ${f(LEAN_MOST)};
+}
+#endif
+
 // whether none of the patch can be seen: all four corners past one side of the picture, or the eye well behind both its triangles (12 cm: more than any form sinks)
 bool nearUnseen(vec3 q0, vec3 q1, vec3 q2, vec3 q3) {
   mat4 m = projectionMatrix * viewMatrix;
   mat4 c = transpose(m * mat4(vec4(q0, 1.0), vec4(q1, 1.0), vec4(q2, 1.0), vec4(q3, 1.0))); // (its columns: the corners' x, y, z and w)
-  vec2 slack = 0.12 * (abs(vec2(projectionMatrix[0][0], projectionMatrix[1][1])) + 1.0);
+  float loose = 0.12;
+#ifdef SWAY
+  float lean = 0.0, bough = 0.0; // (and as far as a wind, a body or a blast can have the face's corners: shaders/world.ts swayed)
+  for (int k = 0; k < 4; k++) {
+    lean = max(lean, nearLean(nearOwn[k].w));
+    bough = max(bough, float((nearOwn[k].w >> 16) & 255u) / 255.0);
+  }
+  loose += abs(uWind) * (lean * ${f(WIND.calm + WIND.push + WIND.ring.share + WIND.across.share)} + bough * ${f(WIND.branch.reach * (WIND.branch.calm + WIND.branch.push) * 1.35)}) + min(lean * ${f(6.25 * (0.8 + 0.85 + 0.85) + BLAST.bend)}, ${f(0.55 + 0.9 * 0.85 + BLAST.most)});
+#endif
+  vec2 slack = loose * (abs(vec2(projectionMatrix[0][0], projectionMatrix[1][1])) + 1.0);
   if (all(greaterThan(c[0] - c[3], vec4(slack.x))) || all(greaterThan(-c[0] - c[3], vec4(slack.x))) || all(greaterThan(c[1] - c[3], vec4(slack.y))) || all(greaterThan(-c[1] - c[3], vec4(slack.y)))) return true;
 #if !defined(DOUBLE_SIDED) && !defined(FLIP_SIDED)
   vec3 a = cross(q1 - q0, q2 - q0), b = cross(q2 - q0, q3 - q0), e = cameraPosition - 0.25 * (q0 + q1 + q2 + q3);
@@ -339,20 +359,33 @@ bool nearUnseen(vec3 q0, vec3 q1, vec3 q2, vec3 q3) {
 #endif
 }
 
-// how far a failing mind's warp (shaders/common.ts displace) carries the flat face where the point is: the face is warped at its own corners
-// alone and straight between them, and its patches go with it
-vec3 nearWarp() {
+// how far a corner of the flat face is carried from where it stands: by the wind if it sways (shaders/world.ts swayed; what the wind does with
+// it is packed in the texel's last number: displaceMesh.ts packBend), then by a failing mind's warp (shaders/common.ts displace)
+vec3 nearGone(uvec4 corner) {
+  vec3 a = uintBitsToFloat(corner.xyz), p = a;
+#ifdef SWAY
+  float gust;
+  p = swayed(a, a, nearLean(corner.w), vec4((corner.w >> 8) & 255u, (corner.w >> 16) & 255u, 0u, corner.w >> 24) / 255.0, nearNormal, gust);
+#endif
+  if (uDisplace > 0.0) p = displace(p);
+  return p - a;
+}
+
+// how far the flat face is carried where the point is: the face goes at its own corners alone and straight between them, and its patches go with it
+vec3 nearCarried() {
+#ifndef SWAY
   if (uDisplace <= 0.0) return vec3(0.0);
-  int at = int(nearFace & 0x7fffffffu), next = (nearFace >> 31) != 0u ? ${CORNER_TEXELS} : 1; // (a face of one patch: that patch's own corners)
-  vec3 a = nearFloats(at).xyz, b = nearFloats(at + next).xyz, c = nearFloats(at + 2 * next).xyz, d = nearFloats(at + 3 * next).xyz;
+#endif
+  uvec4 ta = nearOwn[0], tb = nearOwn[1], tc = nearOwn[2], td = nearOwn[3];
+  vec3 a = uintBitsToFloat(ta.xyz), b = uintBitsToFloat(tb.xyz), c = uintBitsToFloat(tc.xyz), d = uintBitsToFloat(td.xyz);
   vec3 e = b - a, f = c - a, p = nearFlat - a;
   if (d != a && dot(cross(e, f), cross(p, f)) < 0.0) { // over the diagonal from its first corner to its third: its other triangle
-    b = d;
+    tb = td;
     e = d - a;
   }
   float ee = dot(e, e), ef = dot(e, f), ff = dot(f, f), pe = dot(p, e), pf = dot(p, f);
   float k = max(ee * ff - ef * ef, 1e-12), v = (pe * ff - pf * ef) / k, w = (pf * ee - pe * ef) / k;
-  return (displace(a) - a) * (1.0 - v - w) + (displace(b) - b) * v + (displace(c) - c) * w;
+  return nearGone(ta) * (1.0 - v - w) + nearGone(tb) * v + nearGone(tc) * w;
 }
 
 void nearSetup() {
@@ -363,7 +396,11 @@ void nearSetup() {
   nearSplat = nearEdge = nearDens = nearRoom = vNearSink = 0.0;
   int block = int(nearCell.x);
   uvec4 head = nearTexel(block);
-  nearFace = head.y;
+  int face = int(head.y & 0x7fffffffu), next = (head.y >> 31) != 0u ? ${CORNER_TEXELS} : 1; // (a face of one patch that stands still: that patch's own corners)
+#ifndef SWAY
+  if (uDisplace > 0.0)
+#endif
+  for (int k = 0; k < 4; k++) nearOwn[k] = nearTexel(face + k * next);
   float sunk = nearFloats(int(head.x & 0xffffu)).x; // how far its mesh's faces are sunk: 0 once it has moved or gone since it was cut
   uvec4 c[4];
   for (int k = 0; k < 4; k++) c[k] = nearTexel(block + ${HEAD_TEXELS} + ${CORNER_TEXELS} * k);

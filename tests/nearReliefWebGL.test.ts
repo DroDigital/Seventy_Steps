@@ -81,6 +81,15 @@ it.skipIf(!chrome && !process.env.CI)('notches a wall\'s corner at its joints, o
     }
     expect(r.behind[0].seen).toBeGreaterThan(5000);
     expect(r.behind.slice(1).map((v) => v.seen)).toEqual([0, 0]);
+    // a trunk that sways: carried by the wind (a blast, a failing mind's warp) with the flat trunk it stands in for, and notched all the same
+    for (const v of r.blown) {
+      expect(v.patches, v.name).toBeGreaterThan(0);
+      expect(v.rows, v.name).toBeGreaterThan(100);
+      expect(v.blown, v.name).toBeGreaterThan(40);
+      expect(v.apart, v.name).toBeLessThanOrEqual(1);
+      expect(v.back, v.name).toBeLessThanOrEqual(v.deep + 2);
+      expect(v.notched, v.name).toBeGreaterThan(0.1);
+    }
     // moved after it was cut, the wall is drawn whole and flat at once, to the bit; the relief switched off, the field is gone at the next frame
     expect(r.moved.cut).toBeGreaterThan(100);
     expect(r.moved.movedVsFlat).toBe(0);

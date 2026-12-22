@@ -34,12 +34,26 @@ function mesh(key: number, sheets: { at: Vec; u: Vec; v: Vec; n?: number; m?: nu
       index.push(o, o + 1, o + n + 2, o, o + n + 2, o + n + 1);
     }
   }
+  return tell(key, box, { position: Float32Array.from(position), normal: Float32Array.from(normal), uv: Float32Array.from(uv), index: Uint32Array.from(index), deep, laid, form, splat: ground ? new Float32Array(position.length / 3) : null }, share, twoSided);
+}
+
+function tell(key: number, box: THREE.Box3, src: DisplaceSource, share = 1, twoSided = false): NearTold {
   const ball = box.getBoundingSphere(new THREE.Sphere());
-  const src: DisplaceSource = {
-    position: Float32Array.from(position), normal: Float32Array.from(normal), uv: Float32Array.from(uv), index: Uint32Array.from(index), deep, laid, form,
-    splat: ground ? new Float32Array(position.length / 3) : null,
-  };
   return { kind: 'mesh', src, mesh: { key, slot: key, material: 0, share, twoSided, ball: [ball.center.x, ball.center.y, ball.center.z, ball.radius] } };
+}
+
+/** A limb: a tube of radius `r`, two metres long, about the upright axis at `x`; `within`: and another of its mesh inside it, of that radius, as where a bough leaves its trunk; `tip`: its radius at its upper end. */
+function limb(key: number, r: number, x: number, deep: number, within?: number, tip = r): NearTold {
+  const position: number[] = [], normal: number[] = [], uv: number[] = [], index: number[] = [];
+  for (const [top, foot] of within ? [[tip, r], [within, within]] : [[tip, r]]) {
+    const g = new THREE.CylinderGeometry(top, foot, 2, 12, tip === r ? 1 : 8, true).translate(x, 0, 0), first = position.length / 3;
+    position.push(...g.getAttribute('position').array);
+    normal.push(...g.getAttribute('normal').array);
+    uv.push(...g.getAttribute('uv').array);
+    index.push(...Array.from(g.index!.array, (i) => first + i));
+  }
+  const box = new THREE.Box3().setFromArray(position);
+  return tell(key, box, { position: Float32Array.from(position), normal: Float32Array.from(normal), uv: Float32Array.from(uv), index: Uint32Array.from(index), deep });
 }
 
 const look = (n: number, eye: Vec): NearTold => ({ kind: 'look', look: { n, eye, reach: SURFACE_RELIEF.displace.radius, coarse: 1, cone: null } });
@@ -89,6 +103,45 @@ const panel = (z: number, w = 1.2, x = -0.6) => ({ at: [x, -0.6, z] as Vec, u: [
 const share = (gap: number, deep: number): number => (D.room.share * gap) / deep;
 
 describe('how far a face may go in', () => {
+  it('what goes round, no more than a fifth of its radius: a bough\'s bark is thinner than its trunk\'s', () => {
+    const e = createNearEngine(D);
+    e.told(look(1, [0, 0, 2]));
+    e.told(limb(1, 0.4, -0.6, 0.05));
+    e.told(limb(2, 0.1, 0.6, 0.05));
+    const p = rest(e);
+    expect(new Set(rooms(patches(e, p, 1)))).toEqual(new Set([1]));
+    const bough = rooms(patches(e, p, 2));
+    expect(bough.length).toBeGreaterThan(0);
+    for (const r of bough) expect(Math.abs(r * 0.05 - 0.02)).toBeLessThan(0.002);
+  });
+
+  it('and by the radius it has there, where it narrows, all the patches that meet at a point agreeing', () => {
+    const e = createNearEngine(D);
+    e.told(look(1, [0, 0, 2]));
+    e.told(limb(1, 0.3, 0, 0.05, undefined, 0.03));
+    const all = patches(e, rest(e), 1);
+    agree(all);
+    for (const c of all.flat()) {
+      const r = 0.165 - 0.135 * c.at[1]; // (0.03 at its tip, a metre up, and 0.3 at its foot)
+      expect(c.room * 0.05, `${c.at}`).toBeLessThan(0.2 * r + 0.0005);
+      expect(c.room * 0.05, `${c.at}`).toBeGreaterThan(Math.min(0.2 * (r - 0.135 / 4), 0.05) * 0.95 - 0.0005); // (and by no less than its radius a ring further on)
+    }
+    expect(Math.min(...rooms(all))).toBeLessThan(0.15);
+    expect(Math.max(...rooms(all))).toBe(1);
+  });
+
+  it('and is drawn whole, whatever of its own mesh lies right behind it: where a bough leaves its trunk', () => {
+    const side = (a: Vec, b: Vec, c: Vec): number => new THREE.Triangle(new THREE.Vector3(...a), new THREE.Vector3(...b), new THREE.Vector3(...c)).getArea();
+    const area = (within?: number): number => {
+      const e = createNearEngine(D);
+      e.told(look(1, [0, 0, 2]));
+      e.told(limb(1, 0.1, 0, 0.05, within));
+      return patches(e, rest(e), 1).reduce((sum, [a, b, c, d]) => sum + side(a.at, b.at, c.at) + side(a.at, c.at, d.at), 0);
+    };
+    expect(area()).toBeCloseTo(12 * 2 * 0.1 * Math.sin(Math.PI / 12) * 2, 4);
+    expect(area(0.07)).toBeCloseTo(area(), 4); // (the one within is buried: it adds nothing)
+  });
+
   it('no further than what lies right behind it, in whatever order the two are told of; what has nothing behind it as deep as its form', () => {
     for (const order of [[1, 2], [2, 1]]) {
       const e = createNearEngine(D);

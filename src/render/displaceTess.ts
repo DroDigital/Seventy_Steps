@@ -47,7 +47,7 @@ export const CORNER_TEXELS = 2;
 /** A crease's texels: its ends (a, whether a ridge; b, the two regions it joins), each side's normal and density, each side's uv at a and b. */
 export const CREASE_TEXELS = CREASE_FLOATS / 4;
 export const PIN_TEXELS = 2;
-/** A face's corners, a texel each, for the cells it is cut into; a face of one cell has them in that cell's block (this bit, and every other texel). */
+/** A face's corners, a texel each (where it stands, and what the wind does with it: displaceMesh.ts `packBend`), for the cells it is cut into; a face of one cell that stands still has them in that cell's block (this bit, and every other texel). */
 export const FACE_TEXELS = 4;
 export const FACE_IN_BLOCK = 0x80000000;
 /** A crease beside a cell whose region it does not bound: read only for a point on a crease the two share an end or a side of. */
@@ -198,6 +198,7 @@ function segSegDist(s: ArrayLike<number>, p: number, q: number, t: ArrayLike<num
 // a face's grid of points: where, normal, uv, road share, border share, density, colour, how much of its form's depth it may go in
 const PT = 15;
 let points = new Float32Array(64 * PT);
+let others = new Float32Array(64 * PT); // and that of a face laid out for whoever asks (`layOut`)
 const corners = new Float64Array(12); // the cell in hand
 const at4 = new Int32Array(4);
 
@@ -345,11 +346,17 @@ function lay(A: DisplaceAnalysis, f: number, patch: number): [number, number] {
   return [U, V];
 }
 
-/** Where the corners of a face's cells stand, row by row, three numbers each: for whoever must know before it is cut (displaceRoom.ts). */
+/**
+ * Where the corners of a face's cells stand, row by row, three numbers each: for whoever must know before it is cut (displaceRoom.ts). It is
+ * asked for in the midst of another face's cut too, of what lies behind that one, so it is laid out in a scratch of its own (2026-12-22: in the
+ * same one, the face being cut went on with the other's points, and was drawn as shreds or not at all).
+ */
 export function layOut(A: DisplaceAnalysis, f: number, t: { patch: number }): { U: number; V: number; at: Float32Array } {
+  [points, others] = [others, points];
   const [U, V] = lay(A, f, t.patch);
   const at = new Float32Array((U + 1) * (V + 1) * 3);
   for (let k = 0; k < at.length / 3; k++) for (let c = 0; c < 3; c++) at[k * 3 + c] = points[k * PT + c];
+  [points, others] = [others, points];
   return { U, V, at };
 }
 
@@ -379,10 +386,13 @@ export function cutFace(C: NearCells, f: number, table: NearTable, t: NearTuning
     }
   }
   let face = -1;
-  if (U * V > 1) {
+  if (U * V > 1 || A.bend) {
     face = take(C, table, FACE_TEXELS);
     if (face < 0) return false;
-    for (let k = 0; k < 4; k++) for (let c = 0; c < 3; c++) table.f[(face + k) * 4 + c] = p[A.faces[f * 4 + k] * 3 + c];
+    for (let k = 0; k < 4; k++) {
+      for (let c = 0; c < 3; c++) table.f[(face + k) * 4 + c] = p[A.faces[f * 4 + k] * 3 + c];
+      table.u[(face + k) * 4 + 3] = A.bend ? A.bend[A.orig[f * 4 + k]] : 0;
+    }
   }
   C.first[f] = C.count;
   C.many[f] = 0;

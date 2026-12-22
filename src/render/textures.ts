@@ -11,6 +11,7 @@ import { fbm } from '../core/noise';
 import { hash2 } from '../core/rng';
 import { PSX_DETAIL, PSX_SIZE } from '../data/psxDetail';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
+import { bark } from './textureBark';
 import { dirt, grass, gravel, leaves, mud, rot, sand, snow } from './textureGround';
 import { panel, plaster, tile } from './textureInterior';
 import { brick, clapboard, cobble, shingle, slab, stone, wood, type TexelFn } from './textureMasonry';
@@ -24,6 +25,7 @@ export const TEXTURE_KINDS = [
   'stone', 'slab', 'wood', 'rot', 'flesh', 'hide', 'water', 'cloth', 'grass', 'mud', 'sand', 'snow', 'cobble', 'brick', 'clapboard', 'shingle', 'rock', 'dirt', 'gravel', 'leaves',
   'plaster', 'panel', 'tile', // (2026-11-29: the dungeons' insides, textureInterior.ts)
   'parquet', 'libraryCrest', 'libraryRunner',
+  'bark', // (2026-12-22: what grows, textureBark.ts)
 ] as const;
 export type TextureKind = (typeof TEXTURE_KINDS)[number];
 
@@ -207,7 +209,7 @@ function psx(base: TexelFn, pattern: string): TexelFn {
 const TEXELS: Record<TextureKind, TexelFn> = {
   stone: psx(stone, PSX_KINDS.stone!), slab: psx(slab, PSX_KINDS.slab!), wood: psx(wood, PSX_KINDS.wood!),
   rot, flesh, hide, water, cloth, grass, mud, sand, snow, cobble, brick, clapboard, shingle, rock, dirt, gravel, leaves, plaster, panel, tile,
-  parquet, libraryCrest, libraryRunner,
+  parquet, libraryCrest, libraryRunner, bark,
 };
 
 const to8 = (x: number): number => Math.round(Math.min(1, Math.max(0, x)) * 255);
@@ -215,7 +217,7 @@ const to8 = (x: number): number => Math.round(Math.min(1, Math.max(0, x)) * 255)
 /** A material's grain follows its own structure; everything else retains the general treatment. */
 const DETAIL_PROFILE: Partial<Record<TextureKind, SurfaceDetailProfile>> = {
   stone: 'stone', slab: 'stone', rock: 'stone', cobble: 'stone', brick: 'stone', shingle: 'stone', gravel: 'stone',
-  wood: 'wood', panel: 'wood', clapboard: 'woodAcross', tile: 'stone', snow: 'snow', cloth: 'cloth', hide: 'hide', water: 'water',
+  wood: 'wood', bark: 'wood', panel: 'wood', clapboard: 'woodAcross', tile: 'stone', snow: 'snow', cloth: 'cloth', hide: 'hide', water: 'water',
   libraryRunner: 'cloth',
 };
 

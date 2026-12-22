@@ -260,7 +260,7 @@ A stone inlay's edge (`render/floorInlay.ts`) is now laid on the `slab` pattern'
 Each set's making is a generator that yields after every row (`reliefMaps.ts` `reliefSteps`, `reliefForm.ts` `formSteps`); the atlas makes what waits within `SURFACE_RELIEF.budget` (2 ms) of each frame (`reliefAtlas.ts` `reliefTick`, from main.ts). A layer asked for is filled level at once and reads as no relief until its set is done, so nothing pops darker or lighter while it is made. No step takes more than about 2 ms; `tests/reliefSlices.test.ts` holds that the sliced set equals the whole one and that a tick keeps near its budget. A main-thread slice, not a worker: the demo's prune rules cut the texture modules out of its bundle, and a worker chunk would be built apart from them.
 
 ## The forms
-Each procedural kind's height comes from the fields its colour is drawn from, never its paint (`…Form` beside each colour: `textureMasonry`, `textureInterior`, `textureLibrary`, `textureGround`, `textures`). `stone` reads its PS1 pattern by brightness, smoothed and with its painted light taken out; `slab` and `wood` read theirs by the joints that run their length (`ReliefTune.joints`), so a flag's mottle and a plank's knots are not read as hollows. `hide`, `water` and `cloth` take none. The numbers are `SURFACE_RELIEF.kinds`.
+Each procedural kind's height comes from the fields its colour is drawn from, never its paint (`…Form` beside each colour: `textureMasonry`, `textureInterior`, `textureLibrary`, `textureGround`, `textureBark`, `textures`). `stone` reads its PS1 pattern by brightness, smoothed and with its painted light taken out; `slab` and `wood` read theirs by the joints that run their length (`ReliefTune.joints`), so a flag's mottle and a plank's knots are not read as hollows. `hide`, `water` and `cloth` take none. The numbers are `SURFACE_RELIEF.kinds`.
 
 | Kind | Height from | Strength | Depth (tx) | Cavity / floor |
 |---|---|---|---|---|
@@ -272,6 +272,7 @@ Each procedural kind's height comes from the fields its colour is drawn from, ne
 | tile | each tile off true, grout, chips, a tile gone | 0.7 | 1.2 | 0.35 / 0.65 |
 | plaster | coat, hairlines, lath where it fell | 0.6 | 1.4 | 0.35 / 0.65 |
 | wood | PS1 joints, 20% of brightness | 0.6 | 1 | 0.3 / 0.7 |
+| bark | plates, each as proud as it is, the furrows and breaks between | 0.9 | 2 | 0.45 / 0.6 |
 | clapboard | boards as wedges, butt joints | 0.8 | 2.5 | 0.35 / 0.65 |
 | shingle | slates as wedges | 0.8 | 2.2 | 0.4 / 0.6 |
 | panel | frame, margin, bevel, raised field | 0.8 | 2.4 | 0.35 / 0.65 |
@@ -473,7 +474,8 @@ Held A/B in one session each, at 1280×720 (SwiftShader):
   - What is lit, shadowed and patterned is still the flat face (`vWorld`). The slopes, the cavity and the form's own shadow go on as they were.
 - **Where faces meet** (`displaceMesh.ts`, read once a mesh).
   - Two faces at an angle are joined where their sunk planes cross, so a joint runs round a corner and cuts it back.
-  - A seam and an open edge are held still, and so is a piece too thin or too round for its form (a board's edge, a rod).
+  - A seam and an open edge are held still, and so is a piece too thin for its form (a board's edge, a rod).
+  - What goes round (a limb, a post) goes in by a fifth of the radius it has there at the most (`GIRTH`, 2026-12-22).
   - A sheet laid on another face (a stain, an inlay) is not pinned at its rim. Laid by the same uv it goes in with what it lies on; by another it lies flat on it.
 - **Patches, not a finer world** (`displaceTess.ts`).
   - A face is cut once into cells of half a metre at most, kept in a table on the GPU (2,048 × 512 texels of 16 bytes: 16 MB).
@@ -554,14 +556,29 @@ What the engine does in the worker, without the rule and with it (Node, the code
 | House corner, Arkham | 252 → 295 to 319 ms | 4.3 → 2.9 to 4.8 ms | 12 to 30 ms | 4 to 6 ms |
 | Red Hook vaults | 613 → 571 to 814 ms | 7.4 → 6.9 to 10.0 ms | 25 to 31 ms | 6 to 10 ms |
 
-**Still wood** takes part since the same day (`propMeshes.ts`). A fence, a crate, a cart, a barrel's staves and a porch shared one material with the trees' trunks, and what the wind bends has no form. What stands still is now a batch of its own.
+## Wood and bark (2026-12-22)
+**A texture of its own.** The trees wore the planks' (`wood`). Its joints run straight up a trunk, and sunk 1.2 cm the pictures of them on and off were alike. What grows now wears `bark` (`render/textureBark.ts`):
+- Long plates some 9 cm wide, between furrows that wander, meet and part again, 5 cm deep on a trunk half a metre through and thicker, less on a thinner limb. Breaks cross them every 25 cm or so, at a slant, each ridge's at its own height.
+- A furrow that runs up a round trunk is hardly seen from the side: 4 cm wide, it takes under a millimetre off the outline, for the next ridge stands before it. So each plate stands out by its own measure and lifts at its lower end. On a trunk 60 cm through, the outline comes and goes by up to 4 cm.
+- Its colour is the planks' on the average (89, 65, 55), so no wood is darker or lighter than it was.
+- It is on every tree, conifer and growing bush, their roots, fallen logs and stumps, the grove's and the horned tree, the gallows oak and the Gorgon's. What was sawn or broken through is the planks' still: a stump's top, a log's ends (`propKit.ts` `flankAndEnds`).
+- It runs straight along each limb at one size on every tree, a metre and a half to a repeat (85 texels to a metre). The library's own UVs were its rings' girths in metres as modelled: the lines drifted round a narrowing trunk, and one fitted to a wide collider had them twice as broad as long. `floraData.ts` `straighten` lays them anew as a model is read, and `floraKit.ts` by the metre as it stands.
+
+**Sawn wood.** Fences, crates, carts, barrels and porches shared one material with the trunks, which the wind bends, and so had no form. Now `wood` bends in no wind and is sunk like any wall.
+
+**In the wind.** What sways has a form too, but for grass and leaves (`worldMaterial.ts`). The wind moves a trunk in the vertex stage, at the flat faces' own corners and straight between them, so its patches must go exactly as those corners do.
+- What the wind does with each corner (its lean, its plant's phase, its bough's reach and phase) is packed in 32 bits (`displaceMesh.ts` `packBend`), in the number a face's own corners had to spare in the table.
+- The wind, the bodies' parting, the trodden lane and a blast are one function of the world shader (`swayed`). The flat vertices call it with their attributes, and a patch with its face's three corners (`nearCarried`), as it already took a failing mind's warp.
+- Two triangles are one face only where the wind treats the corners they share alike.
+- A twig thinner than 5 cm stays as it was.
+
+**What it costs.** The busiest woods of Dunwich, the Dreamlands and the Black Wood (Node, in the worker): 0.4 to 0.8 s to read the first time, 4 to 8 ms a look on a walk of 12 m, the reach 10 m throughout; 1.2 to 1.6 million triangles in 8,000 to 11,200 patches at the most, all round the eye. The table is under a third full.
 
 ## What it leaves
 - Past the reach the faces are flat, and so is what the eye turns to within a frame or two of turning, eased in.
 - Fine mortar away from corners is coarser than its texels at 6 m and more: the grids are two pixels there, one along a corner.
 - Seams in the uv and open edges stand unsunk for 3 cm. Trim and dressed stone sink only as far as they stand out (9 and 24 mm).
-- What moves of itself (a turning wheel, a swinging sign) and what is drawn as instances has the slopes and the form's shadow, and stays flat. What sways or is pressed down, a body and a leaf have no form at all, as before.
-- A tree's bark is among what sways: its trunk bends in the wind with its crown.
+- What moves of itself (a turning wheel, a swinging sign) and what is drawn as instances has the slopes and the form's shadow, and stays flat. What is pressed down, a body, a blade and a leaf have no form at all, as before.
 - A smaller picture has a shorter reach and coarser grids, in proportion to its rows.
 
 `?debug`: `window.near` (`stats`; `hold(false)` shows the flat faces, `hold(true)` the displaced; `finish()` makes the whole field at once and says when; `clear()` begins it again). Tests: `displaceMesh` (what a mesh is made of), `nearEngine` (that every point two cells share is one point, for grids of any fineness, and that a picture taken in steps is the one taken at once), `nearField` (the scene's side: what is taken, dropped, cut and grown) and `nearReliefWebGL` (drawn: the notches of an edge, no pixel seen through, off the same to the bit).

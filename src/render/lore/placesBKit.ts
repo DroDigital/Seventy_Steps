@@ -38,15 +38,17 @@ export function planar(geo: THREE.BufferGeometry, metres = 2, flat = false): THR
   return g;
 }
 
-/** Many tinted parts as one geometry, unindexed, its texture laid by `planar`. `flat`: every face shaded as a plane (cut stone, boards). */
-export function solid(parts: readonly THREE.BufferGeometry[], o: { metres?: number; flat?: boolean } = {}): THREE.BufferGeometry {
+/** Many tinted parts as one geometry, unindexed, its texture laid by `planar`. `flat`: every face shaded as a plane (cut stone, boards). `own`: each part's own texture kept (a tree's bark, which runs along its limbs). */
+export function solid(parts: readonly THREE.BufferGeometry[], o: { metres?: number; flat?: boolean; own?: boolean } = {}): THREE.BufferGeometry {
+  const kept = ['position', 'normal', 'color', ...(o.own ? ['uv'] : [])];
   const clean = parts.map((p) => {
     const g = p.index ? p.toNonIndexed() : p;
-    for (const name of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(name)) g.deleteAttribute(name);
+    for (const name of Object.keys(g.attributes)) if (!kept.includes(name)) g.deleteAttribute(name);
     if (!g.getAttribute('normal')) g.computeVertexNormals();
     return g;
   });
-  return planar(mergeGeometries(clean), o.metres ?? 2, o.flat ?? false);
+  const all = mergeGeometries(clean);
+  return o.own ? all : planar(all, o.metres ?? 2, o.flat ?? false);
 }
 
 /** A tinted box, its middle at (x, y, z), turned `yaw` about the upright and tipped `pitch` about its own x before it is moved there. */
@@ -88,8 +90,9 @@ export function fluted(r0: number, r1: number, h: number, y0: number, flutes: nu
 /**
  * A tube swept through `path` (a smooth curve through the points), `sides` round, its radius `r(t)` along it (t 0..1), closed at both
  * ends (to a point where the radius goes to nothing). `flat` < 1 squashes its section across the path's own side (a ribbon, a blade).
+ * `along`: with a texture of its own that runs along it, two metres to a repeat, and draws in with its girth (`solid`'s `own`).
  */
-export function tube(path: readonly V3[], r: number | ((t: number) => number), sides: number, c: Rgb, o: { steps?: number; flat?: number; tension?: number } = {}): THREE.BufferGeometry {
+export function tube(path: readonly V3[], r: number | ((t: number) => number), sides: number, c: Rgb, o: { steps?: number; flat?: number; tension?: number; along?: boolean } = {}): THREE.BufferGeometry {
   const curve = new THREE.CatmullRomCurve3(path.map((p) => new THREE.Vector3(p[0], p[1], p[2])), false, 'catmullrom', o.tension ?? 0.5);
   const steps = o.steps ?? Math.max(4, path.length * 4);
   const rad = typeof r === 'number' ? () => r : r;
@@ -145,6 +148,18 @@ export function tube(path: readonly V3[], r: number | ((t: number) => number), s
     nor[i] = seg.x; nor[i + 1] = seg.y; nor[i + 2] = seg.z;
   }
   g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  if (o.along) { // a corner for each above, in their order
+    const radii = pts.map((_, i) => Math.max(rad(i / steps), 1e-4));
+    const round = (Math.PI * radii.reduce((s, x) => s + x, 0)) / radii.length;
+    const far = [0];
+    for (let i = 1; i <= steps; i++) far.push(far[i - 1]! + pts[i]!.distanceTo(pts[i - 1]!) / 2);
+    const uv: number[] = [];
+    const u = (k: number): number => (k / sides) * round;
+    for (let i = 0; i < steps; i++) for (let k = 0; k < sides; k++) uv.push(u(k), far[i]!, u(k + 1), far[i]!, u(k + 1), far[i + 1]!, u(k), far[i]!, u(k + 1), far[i + 1]!, u(k), far[i + 1]!);
+    const [foot, head] = [-radii[0]! / 2, far[steps]! + radii[steps]! / 2];
+    for (let k = 0; k < sides; k++) uv.push(u(k + 0.5), foot, u(k + 1), 0, u(k), 0, u(k + 0.5), head, u(k), far[steps]!, u(k + 1), far[steps]!);
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  }
   return ensureOutward(tint(g, c));
 }
 
@@ -164,9 +179,10 @@ function ensureOutward(g: THREE.BufferGeometry): THREE.BufferGeometry {
     const arr = pos.array as Float32Array;
     const na = nor.array as Float32Array;
     const col = g.getAttribute('color')?.array as Float32Array | undefined;
-    for (let i = 0; i < pos.count; i += 3) for (const buf of [arr, na, col]) {
+    const uv = g.getAttribute('uv')?.array as Float32Array | undefined;
+    for (let i = 0; i < pos.count; i += 3) for (const [buf, n] of [[arr, 3], [na, 3], [col, 3], [uv, 2]] as const) {
       if (!buf) continue;
-      for (let k = 0; k < 3; k++) [buf[(i + 1) * 3 + k], buf[(i + 2) * 3 + k]] = [buf[(i + 2) * 3 + k]!, buf[(i + 1) * 3 + k]!];
+      for (let k = 0; k < n; k++) [buf[(i + 1) * n + k], buf[(i + 2) * n + k]] = [buf[(i + 2) * n + k]!, buf[(i + 1) * n + k]!];
     }
   }
   return g;

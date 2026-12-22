@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { SURFACE_RELIEF } from '../src/data/surfaceRelief';
-import { CREASE_FLOATS, SIDE_FACE, SIDE_RIDGE, SIDE_STRAIGHT, analyseMesh, lexLess, type DisplaceAnalysis, type DisplaceSource } from '../src/render/displaceMesh';
-import { CORNER_TEXELS, CREASE_TEXELS, FOREIGN, HEAD_TEXELS, LADDER, SHAPES, choose, cutFace, facesNear, mergeShapes, newCells, newList, newTable, packColour, packNormal, release, shapeSides, type NearCells, type NearTable, type NearView } from '../src/render/displaceTess';
+import { CREASE_FLOATS, LEAN_MOST, SIDE_FACE, SIDE_RIDGE, SIDE_STRAIGHT, analyseMesh, lexLess, packBend, type DisplaceAnalysis, type DisplaceSource } from '../src/render/displaceMesh';
+import { CORNER_TEXELS, CREASE_TEXELS, FOREIGN, HEAD_TEXELS, LADDER, SHAPES, choose, cutFace, facesNear, layOut, mergeShapes, newCells, newList, newTable, packColour, packNormal, release, shapeSides, type NearCells, type NearTable, type NearView } from '../src/render/displaceTess';
 
 // 2026-12-21, the surface displaced up close (docs/SURFACE_MAPS.md): a mesh read for the near field (render/displaceMesh.ts) and its
 // faces near the eye cut into patches (render/displaceTess.ts), as the vertex stage (render/shaders/displace.ts) reads them.
@@ -42,7 +42,7 @@ const creasesOf = (A: DisplaceAnalysis): number[][] => Array.from({ length: A.cr
 const pinsOf = (A: DisplaceAnalysis): number[][] => Array.from({ length: A.pins.length / 6 }, (_, i) => Array.from(A.pins.subarray(i * 6, i * 6 + 6)));
 const dot = (a: ArrayLike<number>, b: ArrayLike<number>): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-interface Patch { grid: [number, number]; corners: number[][]; sides: number[]; owner: number; creases: number[]; pins: number[]; still: boolean }
+interface Patch { at: number; grid: [number, number]; corners: number[][]; sides: number[]; owner: number; creases: number[]; pins: number[]; still: boolean }
 
 /** The patches about an eye, each read back from the table as the vertex stage reads it. */
 function cut(A: DisplaceAnalysis, eye: Vec, { owner = 1, view = null, reach = D.radius, table = newTable(64) }: { owner?: number; view?: NearView | null; reach?: number; table?: NearTable } = {}): { patches: Patch[]; table: NearTable; cells: NearCells } {
@@ -59,6 +59,7 @@ function cut(A: DisplaceAnalysis, eye: Vec, { owner = 1, view = null, reach = D.
     const ref = (k: number): number => u[k < 2 ? at * 4 + 2 + k : (at + HEAD_TEXELS + 4 * CORNER_TEXELS) * 4 + k - 2];
     const [a, b] = shapeSides(list.shape[i]);
     patches.push({
+      at,
       grid: code >>> 16 ? [b, a] : [a, b],
       corners: [0, 1, 2, 3].map((k) => Array.from(f.subarray((at + HEAD_TEXELS + k * CORNER_TEXELS) * 4, (at + HEAD_TEXELS + k * CORNER_TEXELS) * 4 + 3))),
       sides: [0, 1, 2, 3].map((k) => LADDER[(code >> (4 * k)) & 15]),
@@ -116,6 +117,14 @@ describe('the near field\'s reading of a mesh', () => {
     expect(analyse(plain, { ...apart, color: Array(18).fill(1) }).count).toBe(1);
   });
 
+  it('nor two whose shared corners the wind takes apart', () => {
+    const g = quads({ at: [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], n: [0, 0, 1], uv: [[0, 0], [1, 0], [1, 1], [0, 1]] }).toNonIndexed(); // (each triangle its own three)
+    const wind = new Uint8Array(24).fill(9);
+    expect(analyse(g, { sway: new Float32Array(6).fill(0.1), wind }).count).toBe(1);
+    wind[0] = 200; // (the first of them: a corner the two share)
+    expect(analyse(g, { sway: new Float32Array(6).fill(0.1), wind }).count).toBe(2);
+  });
+
   it('pins a sheet\'s open edges and the seam where its uv parts; two faces that meet in a hollow make a crease that is no ridge', () => {
     const plane = analyse(new THREE.PlaneGeometry(2, 2, 2, 2));
     expect(plane.creases.length).toBe(0);
@@ -152,10 +161,32 @@ describe('the near field\'s reading of a mesh', () => {
     expect(board.creases.length).toBe(0);
     expect(pinsOf(board).length).toBe(8); // (each broad face's four sides)
     for (let f = 0; f < board.count; f++) for (let k = 0; k < 4; k++) expect(board.sides[f * 4 + k]).toBe(SIDE_STRAIGHT);
-    const rod = analyse(new THREE.CylinderGeometry(0.04, 0.04, 2, 12, 1, true), { deep: 0.03 });
-    expect(rod.still.every((s) => s === 1)).toBe(true);
-    const column = analyse(new THREE.CylinderGeometry(0.5, 0.5, 2, 12, 1, true), { deep: 0.03 });
-    expect(column.still.every((s) => s === 0)).toBe(true);
+    const limb = (r: number): ReturnType<typeof analyse> => analyse(new THREE.CylinderGeometry(r, r, 2, 12, 1, true), { deep: 0.05 });
+    expect(limb(0.02).still.every((s) => s === 1)).toBe(true); // (a rod)
+    for (const r of [0.05, 0.1, 0.5]) expect(limb(r).still.every((s) => s === 0)).toBe(true);
+  });
+
+  it('lets what goes round go in by a fifth of the radius it has there, a bough as far as it may, a column as deep as its form is', () => {
+    const deep = 0.05;
+    const corner = (A: DisplaceAnalysis, f: number, k: number): ArrayLike<number> => A.pos.subarray(A.faces[f * 4 + (k & 3)] * 3, A.faces[f * 4 + (k & 3)] * 3 + 3);
+    const least = (A: DisplaceAnalysis, f: number): number => { // the radius of the tightest of its sides that go round
+      const round = [0, 1, 2, 3].map((k) => [corner(A, f, k), corner(A, f, k + 1)]).filter(([a, b]) => Math.abs(a[1] - b[1]) < 1e-4 && Math.hypot(a[0] - b[0], a[2] - b[2]) > 1e-4);
+      return Math.min(...round.map(([a]) => Math.hypot(a[0], a[2])));
+    };
+    const tall = (A: DisplaceAnalysis, f: number): number => { const y = [0, 1, 2, 3].map((k) => corner(A, f, k)[1]); return Math.max(...y) - Math.min(...y); };
+    const fifth = (A: DisplaceAnalysis): void => { for (let f = 0; f < A.count; f++) expect(Math.abs(A.most[f] - Math.min((0.2 * least(A, f)) / deep, 1)), `${least(A, f)}`).toBeLessThan(0.01); };
+    for (const r of [0.05, 0.1, 0.5]) fifth(analyse(new THREE.CylinderGeometry(r, r, 2, 12, 1, true), { deep }));
+    const bough = analyse(new THREE.CylinderGeometry(0.03, 0.3, 3, 12, 9, true), { deep }); // (thin at its tip and stout at its foot)
+    fifth(bough);
+    expect(Math.min(...bough.most)).toBeLessThan(0.15);
+    expect(Math.max(...bough.most)).toBe(1);
+    // a shaft goes in as deep as it is, whatever rounds beside it: a moulding at its foot and its head, one smooth surface with it
+    const column = analyse(new THREE.LatheGeometry([[0.3, 0], [0.36, 0.02], [0.36, 0.06], [0.3, 0.08], [0.3, 2.9], [0.36, 2.92], [0.36, 2.96], [0.3, 3]].map(([x, y]) => new THREE.Vector2(x, y)), 24), { deep });
+    const shaft = Array.from({ length: column.count }, (_, f) => f).filter((f) => tall(column, f) > 1);
+    expect(shaft.length).toBeGreaterThan(20);
+    for (const f of shaft) expect(column.most[f]).toBe(1);
+    expect(Math.min(...column.most)).toBeLessThan(0.5);
+    expect(Array.from(analyse(new THREE.BoxGeometry(1, 1, 1), { deep }).most)).toEqual([1, 1, 1, 1, 1, 1]); // (what is flat has no girth, whatever its corners)
   });
 
   it('carries normals into the world by the inverse transpose, and turns a mirrored mesh\'s triangles over as three draws them', () => {
@@ -213,6 +244,31 @@ describe('the near field\'s patches', () => {
     expect(patches.some((p) => p.creases.length >= 3)).toBe(true); // (a corner's)
   });
 
+  it('name the corners of the flat face they are cut from, and what the wind does with each, where the mesh sways; one of a face of one patch too', () => {
+    const g = new THREE.BoxGeometry(0.4, 3, 0.4, 1, 7, 1);
+    const pos = g.attributes.position.array, n = pos.length / 3;
+    const first = (x: number, y: number, z: number): number => Array.from({ length: n }, (_, i) => i).find((i) => pos[i * 3] === x && pos[i * 3 + 1] === y && pos[i * 3 + 2] === z)!;
+    const place = Array.from({ length: n }, (_, i) => first(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2])); // (one wind at a place, whichever face)
+    const sway = Float32Array.from(place, (i) => 0.03 * (pos[i * 3 + 1] + 1.5)), wind = Uint8Array.from(place.flatMap((i) => [i * 37, i * 11, 0, i * 53].map((x) => x % 256)));
+    const { patches, table, cells } = cut(analyse(g, { sway, wind }), [0, 0, 2]);
+    expect(patches.length).toBeGreaterThan(7);
+    const single = Array.from(cells.many).filter((c) => c === 1).length;
+    expect(single).toBeGreaterThan(0);
+    for (const p of patches) {
+      const face = table.u[p.at * 4 + 1];
+      expect(face >>> 31).toBe(0); // (a list of its own, never the patch's corners)
+      const own = [0, 1, 2, 3].map((k) => table.f.subarray((face + k) * 4, (face + k) * 4 + 3));
+      own.forEach((q, k) => {
+        const i = first(q[0], q[1], q[2]);
+        expect(table.u[(face + k) * 4 + 3]).toBe(packBend(sway[i], wind[i * 4], wind[i * 4 + 1], wind[i * 4 + 3]));
+      });
+      for (const c of p.corners) for (let a = 0; a < 3; a++) { // (and the patch lies within that face)
+        expect(c[a]).toBeGreaterThanOrEqual(Math.min(...own.map((q) => q[a])) - 1e-6);
+        expect(c[a]).toBeLessThanOrEqual(Math.max(...own.map((q) => q[a])) + 1e-6);
+      }
+    }
+  });
+
   it('reach no further than they are asked to along a long wall', () => {
     const A = analyse(new THREE.PlaneGeometry(40, 3));
     expect(cut(A, [0, 0, 60]).patches.length).toBe(0);
@@ -261,6 +317,22 @@ describe('the near field\'s patches', () => {
     expect(Array.from(mergeShapes(shapes, 0))).toEqual(Array.from({ length: SHAPES }, (_, s) => s));
   });
 
+  it('are cut the same whatever faces are laid out for whoever is asked, meanwhile, how far each may go in', () => {
+    const A = analyse(new THREE.BoxGeometry(1.4, 1.1, 3).translate(0, 0, -1));
+    const [alone, asked] = [newTable(8), newTable(8)];
+    const [one, two] = [newCells(A, 1), newCells(A, 1)];
+    for (let f = 0; f < A.count; f++) {
+      const share = (): number => {
+        for (let g = 0; g < A.count; g++) layOut(A, g, D); // (as displaceRoom.ts does, of what lies behind: of more points than the face has, and of fewer)
+        return 1;
+      };
+      expect(cutFace(one, f, alone, D)).toBe(true);
+      expect(cutFace(two, f, asked, D, { buried: null, share })).toBe(true);
+    }
+    expect(Array.from(two.many)).toEqual(Array.from(one.many));
+    expect(asked.u).toEqual(alone.u);
+  });
+
   it('take rows of the table of their own, give them back, and say so when it has none left', () => {
     const A = analyse(new THREE.BoxGeometry(6, 6, 6));
     const table = newTable(64);
@@ -273,6 +345,15 @@ describe('the near field\'s patches', () => {
     expect(new Set(table.free).size).toBe(63);
     const small = newTable(2), few = newCells(A, 1);
     expect(Array.from(facesNear(A, 0, 0, 3.5, D.radius)).map((f) => cutFace(few, f, small, D))).toContain(false);
+  });
+
+  it('keep a lean within two millimetres, none exactly none, and the wind\'s bytes whole', () => {
+    const lean = (w: number): number => ((w & 255) / 255) ** 2 * LEAN_MOST; // (shaders/displace.ts nearLean)
+    for (let x = 0; x <= LEAN_MOST; x += 0.0007) expect(Math.abs(lean(packBend(x, 0, 0, 0)) - x)).toBeLessThan(0.002);
+    expect(packBend(0, 0, 0, 0)).toBe(0);
+    expect(Math.abs(lean(packBend(0.004, 0, 0, 0)) - 0.004)).toBeLessThan(2e-4); // (a trunk's at the height of a face)
+    const w = packBend(LEAN_MOST * 3, 255, 128, 200);
+    expect([w >>> 0 === w, w & 255, (w >>> 8) & 255, (w >>> 16) & 255, w >>> 24]).toEqual([true, 255, 255, 128, 200]);
   });
 
   it('keep a normal\'s axes exact and a colour within a hundredth, brighter than white too', () => {

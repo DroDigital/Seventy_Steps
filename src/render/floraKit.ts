@@ -2,7 +2,7 @@
  * Round 125, a library plant (render/floraData.ts) laid as a prop: one of its form's variants by the prop's seed, stood as tall as the
  * prop, its trunk's foot as thick as the prop's collider (the fit eases out by its first fork, so a crown keeps its own shape), its
  * crown a little wider or narrower, a wind-bent pine turned to its realm's wind, coloured in its realm's look (render/floraColours.ts)
- * times its baked light, snow on what faces up where the realm is cold. Its bark is `wood`, its leaves `foliage` (the leaf atlas cut
+ * times its baked light, snow on what faces up where the realm is cold. Its bark is `bark` (render/textureBark.ts), its leaves `foliage` (the leaf atlas cut
  * out, drawn on both sides: render/propMeshes.ts); every point carries its lean (aSway, by height, as round 34's) and its own wind
  * (aWind: render/windKit.ts).
  */
@@ -104,7 +104,8 @@ export function floraGeometry(m: FloraModel, fit: Fit, pal: Palette, phase: numb
       shade(w.slot[i], w.light[i], nor[i * 3 + 1], pal, tone, snow, col, i * 3);
       wind.set([p8, Math.round(w.reach[i] * 255), 0, Math.round(w.phase[i] * 255)], i * 4);
     }
-    out.wood = geometry(pos, nor, col, Float32Array.from(w.uv), wind, w.index, fit);
+    const uv = w.uv.map((x, i) => (x * (i % 2 ? fit.sy : fit.sx * (i < m.trunk * 2 ? fit.trunk : 1))) / 2); // 2026-12-22: by the metre as it stands, two to a unit as every piece's are (meshKit.ts `tileUv`), so its bark is as coarse on every tree
+    out.wood = geometry(pos, nor, col, uv, wind, w.index, fit);
   }
   const leafPts = (m.leaf?.light.length ?? 0) + (m.cards?.n ?? 0) * 4;
   if (!leafPts) return out;
@@ -171,7 +172,7 @@ export function floraProp(kind: 'tree' | 'pine' | 'bush', form: string, p: Prop,
   }
   const g = floraGeometry(m, fit, pal, rng(), 0.92 + 0.16 * rng(), !!look.snow);
   const out: Piece[] = [];
-  if (g.wood) out.push({ mat: 'wood', geo: g.wood });
+  if (g.wood) out.push({ mat: 'bark', geo: g.wood });
   if (g.foliage) out.push({ mat: 'foliage', geo: g.foliage });
   return out;
 }

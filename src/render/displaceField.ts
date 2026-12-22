@@ -140,6 +140,7 @@ export function sourceOf(mesh: THREE.Mesh, material: THREE.ShaderMaterial): Disp
     forms++;
   }
   const tile = (uUvScale.value as THREE.Vector2).toArray();
+  const { aSway, aWind } = 'SWAY' in (material.defines ?? {}) ? g.attributes : ({} as typeof g.attributes); // (what the wind bends its flat faces by; its bytes as they are)
   return {
     position: plain(p, 3),
     normal: plain(n, 3),
@@ -148,6 +149,8 @@ export function sourceOf(mesh: THREE.Mesh, material: THREE.ShaderMaterial): Disp
     colorSize: color?.itemSize,
     splat: forms > 0 && g.attributes.aSplat ? plain(g.attributes.aSplat, 1) : null,
     edge: forms > 0 && g.attributes.aEdge ? plain(g.attributes.aEdge, 1) : null,
+    sway: aSway ? plain(aSway, 1) : null,
+    wind: aSway && aWind ? (aWind.array as ArrayLike<number>) : null,
     index,
     matrix: Float64Array.from(mesh.matrixWorld.elements),
     deep,
@@ -161,7 +164,7 @@ export function sourceOf(mesh: THREE.Mesh, material: THREE.ShaderMaterial): Disp
 function* copied(src: DisplaceSource, buffers: ArrayBuffer[] | null): Generator<void, DisplaceSource> {
   if (!buffers) return src;
   const out: DisplaceSource = { ...src };
-  for (const key of ['position', 'normal', 'uv', 'color', 'splat', 'edge', 'index'] as const) {
+  for (const key of ['position', 'normal', 'uv', 'color', 'splat', 'edge', 'sway', 'wind', 'index'] as const) {
     const a = src[key];
     if (!a) continue;
     const b = ArrayBuffer.isView(a) ? (a as Float32Array<ArrayBuffer>).slice() : Float32Array.from(a);

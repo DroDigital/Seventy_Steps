@@ -94,11 +94,11 @@ export function grove(p: Prop): Piece[] {
   const n = Math.max(3, Math.round(L / 1.2));
   for (let i = 0; i < n; i++) {
     const [x, h, r] = [-L / 2 + (i + 0.5) * (L / n), H * (0.7 + 0.3 * rnd(p.seed, i)), T * (0.2 + 0.08 * rnd(p.seed, i + 5))];
-    trunks.push(tint(tileUv(new THREE.CylinderGeometry(r * 0.7, r * 1.2, h, 12).translate(x, h / 2, (rnd(p.seed, i + 2) - 0.5) * T * 0.3), 1, h), scaleRgb(bark, 0.8 + 0.4 * rnd(p.seed, i + 1))));
+    trunks.push(tint(tileUv(new THREE.CylinderGeometry(r * 0.7, r * 1.2, h, 12).translate(x, h / 2, (rnd(p.seed, i + 2) - 0.5) * T * 0.3), Math.PI * r * 1.9, h), scaleRgb(bark, 0.8 + 0.4 * rnd(p.seed, i + 1))));
     for (const s of [-1, 1]) trunks.push(box(r * 0.7, h * 0.34, r * 0.7, x + s * r * 1.4, h * 0.9, 0, bark).rotateZ(-s * 0.5)); // the fork's two horns
     leaf.push(tint(new THREE.IcosahedronGeometry(T * 0.55, 0).scale(1.2, 0.8, 1).translate(x, h * 0.95, 0), scaleRgb([0.2, 0.28, 0.2], 0.5)));
   }
-  return [{ mat: 'wood', geo: merged(trunks) }, { mat: 'leaf', geo: merged(leaf) }];
+  return [{ mat: 'bark', geo: merged(trunks) }, { mat: 'leaf', geo: merged(leaf) }];
 }
 
 /** A colonnade: a plinth wall, columns in front of it and an entablature over them, some of them broken short. */
