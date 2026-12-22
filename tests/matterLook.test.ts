@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import type { MarkLook } from '../src/data/moves';
 import { ELEMENTS } from '../src/render/fxKit';
 import { lookOf } from '../src/render/attackLook';
-import { CLOUDS, MATTER, matterLook } from '../src/render/matterLook';
+import { CLOUDS, FALLEN, MATTER, matterLook } from '../src/render/matterLook';
 import { upAt, lifespan } from '../src/render/strikeTentacles';
 import { wallGeometry } from '../src/render/surgeView';
 
-const LOOKS: readonly MarkLook[] = ['tentacle', 'star', 'flame', 'bolt', 'rift', 'rubble'];
+const LOOKS: readonly MarkLook[] = ['tentacle', 'star', 'flame', 'bolt', 'rift', 'rubble', 'stone', 'arms'];
 
 describe('the matter of the new attacks (round 70)', () => {
   it('names an element, a colour and a recorded sound for every look of marked ground', () => {
@@ -25,6 +25,15 @@ describe('the matter of the new attacks (round 70)', () => {
     for (const k of ['star', 'flame', 'bolt'] as const) expect(matterLook(cthulhu, k).danger, k).toEqual(matterLook(hastur, k).danger);
     expect(matterLook(cthulhu, 'flame').danger[0]).toBeGreaterThan(matterLook(cthulhu, 'flame').danger[2]); // orange, not blue
     expect(matterLook(cthulhu, 'flame').motif).toBe('flame');
+  });
+
+  it('makes what falls and breaks of plain matter: brick is red, stone is grey and comes in larger pieces (2026-12-22, Phase 16c)', () => {
+    const [brick, stone] = [MATTER.rubble.colours!.ring!, MATTER.stone.colours!.ring!];
+    expect(brick[0] - brick[2]).toBeGreaterThan(0.2);
+    expect(Math.max(...stone) - Math.min(...stone)).toBeLessThan(0.08);
+    expect(FALLEN.stone![0]).toBeGreaterThan(FALLEN.rubble![0]);
+    for (const k of LOOKS) if (k !== 'rubble' && k !== 'stone') expect(FALLEN[k], k).toBeUndefined();
+    expect(MATTER.stone.dull).toBe(true);
   });
 
   it('gives the two clouds colours of their own', () => {

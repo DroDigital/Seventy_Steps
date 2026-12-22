@@ -154,7 +154,7 @@ export const WAKING_DEATHS: Readonly<Record<string, BossDeath>> = {
   },
   hypnos: {
     lore: 'Hypnos: the friend who sought what sleep holds was found at the last a bust of marble, a godlike head, with the word HYPNOS on its pedestal. He sets into white marble from the feet up, the face last; then the rest falls away in chips, and the bust is what is left.',
-    body: { order: 'feet', motion: 'none', first: 0.55, rim: [0.82, 0.81, 0.76], tint: [0.88, 0.87, 0.82], tintBy: 1 },
+    body: { order: 'feet', motion: 'none', first: 0.55, rim: [0.5, 0.49, 0.46], tint: [0.5, 0.49, 0.46], tintBy: 1, sets: true },
     cues: [{ at: 0, set: 'whisper', gain: 0.5, pitch: 1.2 }, { at: 0.4, set: 'crunch', gain: 0.5, pitch: 1.3 }, { at: 0.58, until: 0.95, stream: 'marble', n: 40 }, { at: 0.95, scar: [0.8, 0.79, 0.74], r: 1, life: 30 }],
   },
   the_outsider: {

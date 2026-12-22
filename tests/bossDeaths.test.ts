@@ -20,6 +20,7 @@ import { createGore } from '../src/render/gore';
 import { createGroundFx } from '../src/render/groundFx';
 import { PARTICLE_SHAPES, type ParticleSpec } from '../src/render/particles';
 import { CAST_FRAG } from '../src/render/shaders/castSprite';
+import { DEATH_TABLES_GLSL } from '../src/render/shaders/deathFx';
 import { SPRITE_FRAG } from '../src/render/shaders/sprite';
 import { startMove } from '../src/systems/actions';
 import { spawnCreature } from '../src/systems/creatures';
@@ -94,6 +95,19 @@ describe('each horror\'s own death (data/bossDeaths.ts)', () => {
   it('cuts and pools only those whose tale is a blade or a tearing: Wilbur, torn by the dog, and the Gorgon, by the machete', () => {
     expect(DEATH_KEYS.filter((k) => DEATHS[k].gore).sort()).toEqual(['medusa_gorgon', 'wilbur_whateley']);
     for (const k of ['medusa_gorgon', 'wilbur_whateley']) expect(goreOf(k)[0]).not.toBe('none');
+  });
+
+  it('sets one into stone before it goes, Hypnos, who was found a marble head; the shader is told him alone (2026-12-22, Phase 16c)', () => {
+    expect(DEATH_KEYS.filter((k) => DEATHS[k].body.sets)).toEqual(['hypnos']);
+    const { first, tint, tintBy, order } = DEATHS.hypnos.body;
+    expect(order).toBe('feet'); // (from the feet up, the face last)
+    expect(first).toBeGreaterThanOrEqual(0.4); // (it has the time to set before it goes)
+    expect(tintBy).toBe(1);
+    expect(Math.max(...tint!) - Math.min(...tint!), 'stone, no colour').toBeLessThan(0.06);
+    for (const v of tint!) [expect(v, 'white where it is lit').toBeGreaterThan(0.4), expect(v, 'its folds and its face not burnt away').toBeLessThan(0.6)];
+    expect(getEntity('hypnos')!.model!.keeps).toContain('head'); // ("a godlike head of such marble as only old Hellas could yield")
+    const table = /DEATH_SETS\[\d+\] = float\[\d+\]\(([^)]*)\)/.exec(DEATH_TABLES_GLSL)![1].split(',').map(Number);
+    expect(table).toEqual(DEATH_KEYS.map((k) => (k === 'hypnos' ? 1 : 0)));
   });
 
   it('moves its whole picture as its move says: in at the start, whole at the end, a tremble that dies away', () => {

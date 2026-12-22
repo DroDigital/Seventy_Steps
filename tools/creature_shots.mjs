@@ -12,6 +12,8 @@
  *   --h, --aim: the lens's height and where it looks (metres): lower for a small body
  *   --gap 14 --dist 30 --dists 20,40,80: a colossus: the two stood further apart, the lens further off (2026-12-07)
  *   --sanity 10: the investigator's mind held there (a creature only a sunken mind sees, `hidden`, is then drawn; its distortion stays off)
+ *   --realm dreamlands [--roof]: the arena in that realm's own colours and light (data/looks.ts), under a roof with --roof: a blow's light goes through the realm's palette, and the arena's is the hub's (2026-12-22)
+ *   --phase 2: its fight held in its third phase (0 is the first): a body whose later phases have clips of their own (`idle@1`, `phase@2`: data/modelStages.ts) strikes with them (2026-12-22)
  *   options: --volumes (the fight's volumes drawn over the model)   --variant eldritch   --scale 1 (x 400x225; 2: the 2x setting)   --filter bilinear   --dual 0 (bends blended as matrices)   --whole (a body never seen whole drawn whole)   --url http://127.0.0.1:5173   --bright 0.1
  *
  * Every picture is the game's own low-resolution frame after its post pass (`pipeline.shot()`), enlarged by whole pixels.
@@ -45,6 +47,9 @@ const filter = flag('--filter', '');
 const dual = args.includes('--dual') ? Number(flag('--dual', '1')) : null; // how far a bend is blended as dual quaternions (the game's own share unless said)
 const world = args.includes('--world');
 const sanity = args.includes('--sanity') ? Number(flag('--sanity', '10')) : null;
+const phase = Number(flag('--phase', '0'));
+const realm = flag('--realm', '');
+const roof = args.includes('--roof');
 await page.goto(world ? `${base}/?fresh&debug&models${filter ? `=${filter}` : ''}` : `${base}/?spawn=${creature}${variant ? `&variant=${variant}` : ''}&debug${filter ? `&models=${filter}` : ''}`);
 await page.waitForFunction(() => window.game && window.camera && window.scene && window.fxlab, null, { timeout: 240000 });
 if (dual !== null) await page.evaluate((d) => { window.models.switch.dual = d; }, dual);
@@ -53,7 +58,17 @@ await page.waitForTimeout(world ? 9000 : 4000);
 if (world) { await page.keyboard.press('Enter'); await page.waitForTimeout(1500); } // the wake is skipped
 await page.evaluate(() => document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = 'hidden'))); // (the debug panel with them, not by its key `h`: a key is a gesture, and a gesture wakes the whole sound engine, gigabytes of it: 2026-12-21)
 
-const stage = await page.evaluate(async ({ creature, variant, scale, bright, world, sanity }) => {
+if (realm) {
+  await page.evaluate(async ({ realm, roof }) => {
+    const { indoors } = await import('/src/render/realmLook.ts');
+    const { looks } = window.look;
+    if (!looks[realm]) throw new Error(`no realm ${realm}: ${Object.keys(looks).join(', ')}`);
+    Object.assign(looks.hub, roof ? indoors(looks[realm]) : looks[realm]); // (the arena is drawn in the hub's)
+    window.look.snap();
+  }, { realm, roof });
+}
+
+const stage = await page.evaluate(async ({ creature, variant, scale, bright, world, sanity, phase }) => {
   const { worldUniforms } = await import('/src/render/worldMaterial.ts');
   const { spawnCreature } = await import('/src/systems/creatures.ts');
   const g = window.game;
@@ -80,16 +95,19 @@ const stage = await page.evaluate(async ({ creature, variant, scale, bright, wor
   const flies = (br) => (br.hover ?? br.def.params.hover) > 0;
   const minds = new Map([model, sprite].map((id) => [id, c.brain.get(id)]).filter(([, br]) => flies(br))); // their minds are taken, so they stand; a flyer's is still given to who asks for it by name, so that it is drawn at its hover (not a burrower's: it would lie hidden) (2026-12-21)
   for (const id of [model, sprite]) { c.brain.delete(id); c.health.get(id).hp = c.health.get(id).max = 1e9; }
+  if (phase && !c.fight.has(model)) throw new Error(`${creature} fights in no phases: --phase is for a boss`);
   const mindOf = c.brain.get.bind(c.brain);
   c.brain.get = (id) => mindOf(id) ?? minds.get(id);
   for (const [id, m] of c.model) if (id !== model && id !== sprite && id !== g.player.id && m.startsWith('creature:')) c.transform.get(id).pos = { x: 500, y: 0, z: 500 };
   const me = c.transform.get(g.player.id);
   window.__stage = { model, sprite, me: g.player.id, x: me.pos.x, y: me.pos.y, z: me.pos.z };
   window.fxlab.hold(true);
+  window.fxlab.skip(8); // (a boss met its man as it was spawned: its arrival, laid over whatever it does, is let play out first: 2026-12-22)
+  if (phase) for (const id of [model, sprite]) Object.assign(c.fight.get(id), { phase, phasedAt: undefined }); // (only now: with its mind taken its fight was given up and begun again (systems/bossFight.ts `resetFight`), and stays where it is put; its change long over, so no act of it is laid over what is photographed)
   if (sanity !== null) { g.mind.sanity = sanity; setInterval(() => { g.mind.sanity = sanity; }, 16); } // (its band follows by the game's own hysteresis)
   if (bright) setInterval(() => worldUniforms.uAmbient.value.addScalar(bright), 16); // (the game sets the ambient anew each frame: the light asked for is added after it)
   return window.__stage;
-}, { creature, variant, scale, bright, world, sanity });
+}, { creature, variant, scale, bright, world, sanity, phase });
 
 /** Stands the two `gap` metres apart about (x, z), facing `yaw`, side by side as a lens at `bearing` round from their front sees them (the model on its left); the investigator `aside` metres off (near: his lantern lights them). */
 const place = (x, z, yaw, gap, aside, bearing = 0) => page.evaluate(({ x, z, yaw, gap, aside, bearing }) => {

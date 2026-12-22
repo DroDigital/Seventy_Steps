@@ -1,15 +1,17 @@
 /**
  * The built robes hung as cloth (render/models/modelDrape.ts; tools/creatures/drape.py): every model that wears one, played through
  * each of its clips with its cloth solved as the game solves it, keeps its legs inside the cloth (pressing it no further than the baked
- * clips may).
+ * clips' own gate lets them: selfHitGate.ts).
  */
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { clipBase } from '../src/data/modelStages';
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
 import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip } from '../src/render/models/modelPose';
+import { constant, names } from './selfHitGate';
 
 const along = (a: number[], b: number[], t: number): number[] => a.map((v, i) => v + (b[i] - v) * t);
 /** How near a point comes to the segment a-b. */
@@ -25,9 +27,13 @@ const robed = readdirSync(DIR).filter((f) => f.endsWith('.s7m')).map((f) => {
   return parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
 }).filter((m) => m.drapes.length);
 
-// as the baked clips' gate (tools/creatures/selfhit.py, hitsay.py): a limb may press cloth 4 cm (CLOTH_DEPTH), and past it only on a frame or two
-// and no more than twice as deep, too brief and shallow to be seen in play (BRIEF, BRIEF_DEPTH; the author, 2026-12-06)
-const [PRESS, BRIEF, BRIEF_DEPTH] = [0.04, 2, 2];
+// as the baked clips' gate judges them (tools/creatures/hitsay.py `brief`): a limb may press cloth 4 cm, and past it only too briefly and
+// shallowly to be seen in play, or so little deeper that it but grazes it, however long (the author, 2026-12-21: "a graze or brief touch
+// should never count as a hit"; until 2026-12-22 the gate's first rule was held here, two frames and twice as deep)
+const PRESS = constant('CLOTH_DEPTH');
+const unseen = (deep: number, past: number): boolean =>
+  deep <= PRESS * constant('GRAZE_DEPTH') || (past <= constant('BRIEF') && deep <= PRESS * constant('BRIEF_DEPTH'));
+const SAID = [...names('ADVISORY'), ...names('OPENS')]; // (a death and a change of phase are said there, and not held)
 
 /** On frame after frame of `clip` at 60 a second, how deep any leg comes into the cloth at the most (metres), and on how many frames it
  * comes in past PRESS. */
@@ -63,14 +69,16 @@ function deepest(m: CreatureModel, clip: string): { deep: number; past: number }
 }
 
 describe('the built robes hung as cloth', () => {
-  it('wear one: Keziah Mason, the Black Man, Charles le Sorcier, the priest of Dagon, Ephraim Waite in the coat of Asenath, Simon Orne in his coat, Edward Hutchinson in his cloak (2026-12-07), the Terrible Old Man in his long coat (2026-12-07), Joseph Curwen in his blue coat (2026-12-08), Dr Muñoz in his coat (2026-12-09), the Gorgon of Medusa\'s Coil in her gown (2026-12-11), Wilbur Whateley in his long coat (2026-12-12), the K’n-yan dweller in his patterned robe (2026-12-18), the man of Leng in his robe (2026-12-21)', () => {
-    expect(robed.map((m) => m.id).sort()).toEqual(['black_man', 'charles_le_sorcier', 'dagon_priest', 'dr_munoz', 'edward_hutchinson', 'ephraim_waite', 'joseph_curwen', 'keziah_mason', 'kn_yan_dweller', 'man_of_leng', 'medusa_gorgon', 'simon_orne', 'terrible_old_man', 'wilbur_whateley']);
+  it('wear one: Keziah Mason, the Black Man, Charles le Sorcier, the priest of Dagon, Ephraim Waite in the coat of Asenath, Simon Orne in his coat, Edward Hutchinson in his cloak (2026-12-07), the Terrible Old Man in his long coat (2026-12-07), Joseph Curwen in his blue coat (2026-12-08), Dr Muñoz in his coat (2026-12-09), the Gorgon of Medusa\'s Coil in her gown (2026-12-11), Wilbur Whateley in his long coat (2026-12-12), the K’n-yan dweller in his patterned robe (2026-12-18), the man of Leng in his robe (2026-12-21), the High Priest Not to Be Described in his silk and Hypnos in his long black coat (2026-12-22)', () => {
+    expect(robed.map((m) => m.id).sort()).toEqual(['black_man', 'charles_le_sorcier', 'dagon_priest', 'dr_munoz', 'edward_hutchinson', 'ephraim_waite', 'high_priest', 'hypnos', 'joseph_curwen', 'keziah_mason', 'kn_yan_dweller', 'man_of_leng', 'medusa_gorgon', 'simon_orne', 'terrible_old_man', 'wilbur_whateley']);
   });
   for (const m of robed) it(`${m.id}: no leg comes through the cloth in any clip (but for where it lies on the hips, or too briefly to see)`, () => {
+    const through: string[] = [];
     for (const clip of m.clips.keys()) {
+      if (SAID.includes(clipBase(clip))) continue;
       const { deep, past } = deepest(m, clip);
-      expect(deep, `${m.id} ${clip}: the deepest`).toBeLessThanOrEqual(past ? PRESS * BRIEF_DEPTH : PRESS);
-      expect(past, `${m.id} ${clip}: frames past ${PRESS * 100} cm`).toBeLessThanOrEqual(BRIEF);
+      if (!unseen(deep, past)) through.push(`${clip}: ${(deep * 100).toFixed(1)} cm at the deepest, past ${PRESS * 100} cm on ${past} frames`);
     }
+    expect(through).toEqual([]);
   });
 });

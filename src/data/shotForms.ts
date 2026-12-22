@@ -14,7 +14,7 @@ export const SHOT_FORMS = [
   // flesh, ichor, slime
   'ooze', 'eyeglob', 'viper', 'fang', 'venom', 'hand', 'pod', 'bone',
   // eyes and faces
-  'eyeball', 'trilobe', 'mask', 'lens',
+  'eyeball', 'trilobe', 'lens',
   // the cast and the conjured
   'globes', 'pentastar', 'helix', 'flare', 'crystal', 'crag',
   // things a sorcerer made or kept
@@ -22,7 +22,7 @@ export const SHOT_FORMS = [
   // what a standard enemy throws (2026-12-02, Phase 3: its own blows, data/foeMovesLesser.ts)
   'masonry', 'cranium', 'lantern', 'carrion', 'loam', 'ichor', 'ice', 'blister', 'sandstone', 'canopic', 'squall', 'lozenge', 'paving', 'splinter', 'fieldstone', 'javelin', 'muck', 'meander', 'flame', 'menhir', 'slime', 'nitre',
   // shapes of the night
-  'crescent', 'note', 'ripple', 'panpipe', 'ankh', 'poppy', 'sign', 'tablet',
+  'crescent', 'note', 'ripple', 'skirl', 'panpipe', 'ankh', 'poppy', 'sign', 'tablet',
 ] as const;
 export type ShotForm = (typeof SHOT_FORMS)[number];
 
@@ -30,7 +30,7 @@ export interface ShotChoice {
   bolt?: ShotForm; // a bolt, a fan or a barrage
   lob?: ShotForm; // spit, which falls in an arc and spreads where it lands
   moves?: Readonly<Record<string, ShotForm>>; // a blow that throws something else: by the move it was loosed in (2026-12-07)
-  hues?: Readonly<Record<string, readonly [number, number, number]>>; // a blow whose light is its own colour, by move (display sRGB, 0..1; 2026-12-07)
+  hues?: Readonly<Record<string, readonly [number, number, number]>>; // a blow whose light is its own colour, by move (display sRGB, 0..1; 2026-12-07); a beam's too (render/attackLook.ts `beamLook`, 2026-12-22)
 }
 
 const one = (f: ShotForm): ShotChoice => ({ bolt: f, lob: f });
@@ -77,7 +77,6 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   // eyes, faces, skulls
   ephraim_waite: one('eyeball'), // the eyes that stared out of Asenath's face
   haunter_of_the_dark: one('trilobe'), // the three-lobed burning eye
-  high_priest: one('mask'), // the yellow silk mask he is never without
   yekubian: one('lens'), // the crystal lens through which the Yekubians reach over the gulf
   // the cast and the conjured
   yog_sothoth: one('globes'), // "a congeries of iridescent globes"
@@ -101,8 +100,9 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   lilith: one('crescent'), // the Black Moon
   zann_window_thing: one('note'), // a note of the viol that held it back
   daemon_pipers: one('panpipe'), // the reeds the flute-players pipe on
+  high_priest: { ...one('skirl'), hues: { priest_lamp: [1, 0.78, 0.42], priest_lamp_2: [1, 0.78, 0.42], priest_sweep: [1, 0.78, 0.42] } }, // "certain loathsome sounds from beneath its flowing yellow mask": a note of the ivory flute, writhing; its beams a lamp's flame (2026-12-22, Phase 16c: it was the mask, which it is never without)
   nyarlathotep: one('ankh'), // the Black Pharaoh's crux ansata
-  hypnos: one('poppy'), // sleep's flower
+  hypnos: { ...one('poppy'), hues: { hypnos_ray: [0.93, 0.42, 0.16], hypnos_ray_2: [0.93, 0.42, 0.16], hypnos_circle: [0.93, 0.42, 0.16] } }, // sleep's flower; his beams the "shaft of horrible red-gold light" (2026-12-22, Phase 16c)
   hastur: one('sign'), // the Yellow Sign, a triskele turning
   ancient_ones: one('tablet'), // a slab of the Ancients' cyclopean masonry, a seal burning on it
 };

@@ -79,14 +79,14 @@ export function flash(fx: Particles, e: Element, at: V3, radius: number, look: A
   signature(fx, look, 'flash', { x: at.x, y, z: at.z }, radius);
 }
 
-/** A burst of the element's matter flung out of `at`, from a few metres' radius to a colossus's. */
-export function burst(fx: Particles, e: Element, at: V3, radius: number, look: AttackLook, strength = 1, lit = true): void {
+/** A burst of the element's matter flung out of `at`, from a few metres' radius to a colossus's; `dull`, it opens without a flash (stone that breaks). */
+export function burst(fx: Particles, e: Element, at: V3, radius: number, look: AttackLook, strength = 1, lit = true, dull = false): void {
   const power = strength * look.punch;
   const c = colorOf(e, look);
   const end = endOf(e, look, c);
   const size = chunkSize(radius);
   const rest = groundUnder(fx, at) + 0.02; // what falls lies on the ground under it
-  flash(fx, e, at, radius * 0.5, look, 0.4, lit);
+  if (!dull) flash(fx, e, at, radius * 0.5, look, 0.4, lit);
   const crown = Math.round((8 + radius * 3.5) * power);
   for (let i = 0; i < crown; i++) {
     const a = (i / crown) * tau + rand(-0.2, 0.2);

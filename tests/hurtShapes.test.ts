@@ -14,7 +14,7 @@ import { segSegDist2, type V3 } from '../src/core/geom';
 import { HURT_DATA } from '../src/data/hurt';
 import { CAPSULE_MODELS, CAPSULE_PLANS, MEAN_CLIPS, PICTURE_CLIPS } from '../src/data/hurt/policy';
 import { assetOwner, OWN_ASSET } from '../src/data/modelAssets';
-import { clipBase } from '../src/data/modelStages';
+import { clipBase, clipStage, staged } from '../src/data/modelStages';
 import { capsulesAt, farBones, HURT_BAKE, hurtFrame, JOINED } from '../src/data/hurt/shape';
 import { PLAYER_MOVES } from '../src/data/moves';
 import { COMBAT, PLAYER } from '../src/data/tuning';
@@ -224,16 +224,25 @@ describe('the simulation reads the picture\'s clip and frame', () => {
     expect(swapped, 'Wilbur Whateley changes at his act').toContain('wilbur_whateley');
     for (const id of swapped) {
       const [model, s] = [modelOf(id), hurtShape(id)!];
-      expect(s.swap, id).toBe(model.clips.get('phase')!.markers.swap![0]);
+      const act = [...model.clips.values()].find((c) => clipBase(c.name) === 'phase' && c.markers.swap)!;
+      expect(s.swap, id).toBe(act.markers.swap![0]);
+      const stage = Math.max(1, clipStage(act.name)); // the phase it opens: the second, or a later one whose own act it is (`phase@2`: 2026-12-22, the High Priest's lamp)
       const { g, e } = held(id, null);
       const f = g.ecs.c.fight.get(e);
       expect(f, `${id} fights in phases`).toBeDefined();
-      Object.assign(f!, { phase: 1, frames: 500, phasedAt: 500 });
-      const later = s.clips.get('idle@1')!;
-      expect(later, `${id} has an idle of its second phase`).toBeDefined();
-      for (const [after, clip] of [[0, s.clips.get('idle')], [s.swap! - 1, s.clips.get('idle')], [s.swap!, later], [s.swap! + 200, later]] as const) {
+      Object.assign(f!, { phase: stage, frames: 500, phasedAt: 500 });
+      const later = s.clips.get(`idle@${stage}`)!;
+      const before = staged((n) => s.clips.get(n), 'idle', stage - 1);
+      expect(later, `${id} has an idle of the phase it opens`).toBeDefined();
+      for (const [after, clip] of [[0, before], [s.swap! - 1, before], [s.swap!, later], [s.swap! + 200, later]] as const) {
         f!.frames = 500 + after;
-        expect(hurtPose(g, e, s).clip === clip, `${id} ${after} frames into its second phase`).toBe(true);
+        expect(hurtPose(g, e, s).clip === clip, `${id} ${after} frames into its phase ${stage + 1}`).toBe(true);
+      }
+      const opening = { move: 'priest_slip', frames: 190, untouched: 150 };
+      f!.stood = { x: 0, z: 0, yaw: 0, frames: 500, opening }; // (2026-12-22) entered at once with the phase before, whose own new body an opening move holds: its act waits for that
+      for (const [after, clip] of [[190, before], [190 + s.swap! - 1, before], [190 + s.swap!, later]] as const) {
+        f!.frames = 500 + after;
+        expect(hurtPose(g, e, s).clip === clip, `${id} ${after} frames into both its phases`).toBe(true);
       }
     }
   });

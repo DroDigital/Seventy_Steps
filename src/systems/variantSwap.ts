@@ -16,9 +16,11 @@ import { atOrBelow } from './sanity';
 export function syncVariant(g: Game, id: Entity): void {
   const s = g.ecs.c.swap.get(id);
   if (!s) return;
+  const byPhase = !!getEntity(s.id)?.variantByPhase; // (one whose variant is its fight's later body shows it by its phase alone)
+  if (byPhase && (g.ecs.c.health.get(id)?.hp ?? 1) <= 0) return; // (2026-12-22) and dies, and lies, in the body its fight ended in, however the mind turns meanwhile
   const fight = g.ecs.c.fight.get(id);
   const revealed = fight?.engaged && fight.script.phases[fight.phase]?.eldritch;
-  const eldritch = !!revealed || (!getEntity(s.id)?.variantByPhase && atOrBelow(g.mind, 'fractured')); // (one whose variant is its fight's later body shows it by its phase alone)
+  const eldritch = !!revealed || (!byPhase && atOrBelow(g.mind, 'fractured'));
   if (eldritch === s.eldritch) return;
   s.eldritch = eldritch;
   morph(g, id, s.id, eldritch ? 'eldritch' : undefined);

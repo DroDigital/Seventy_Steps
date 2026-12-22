@@ -14,7 +14,7 @@ import { LAMPS_GLOSS_GLSL, LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL, SPACE_GLSL } fr
 import { ELDRITCH_FRAG, ELDRITCH_VERT } from './eldritch';
 import { SHADOW_GLSL } from './shadow';
 import { FORM_FRAG, FORM_VERT } from './formRibbon';
-import { SKIN_FRAG_APPLY, SKIN_FRAG_HEAD, SKIN_VERT } from './skin';
+import { SKIN_FRAG_APPLY, SKIN_FRAG_HEAD, SKIN_FRAG_LINED, SKIN_FRAG_TURN, SKIN_VERT } from './skin';
 import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT } from './figureSkin';
 import { SPRITE_GRADE_GLSL } from './spriteGrade';
 import { WADE_GLSL } from './bodyMatter';
@@ -268,6 +268,7 @@ ${ELDRITCH_FRAG}
 #ifdef CREATURE_MODEL
 ${SPRITE_GRADE_GLSL}
 ${WADE_GLSL}
+${SKIN_FRAG_TURN}
 #ifdef CREATURE_FORM
 ${FORM_FRAG}
 #endif
@@ -370,6 +371,16 @@ void main() {
 #endif
 #ifdef CREATURE_MODEL
   vec4 tex4 = textureGrad(uMap, uv, gx, gy); // (its alpha: how far a texel is lit of itself)
+#ifdef SKIN_TURN
+  if (skinTurned(floor(uv * vec2(textureSize(uMap, 0))))) {
+    tex4 = textureGrad(uTurn, uv, gx, gy);
+    tex = tex4.rgb;
+  }
+#endif
+  if (vBody.z != 0.0) { // dying: some set into stone (shaders/deathModel.ts deathSet)
+    deathSet(tex4, vRest, floor(uv * vec2(textureSize(uMap, 0))), vBody.z, uBodyScale);
+    tex = tex4.rgb;
+  }
 #endif
   if (uHasMap4 > 0.5 && vEdge > 0.003) tex = mix(tex, sampleMap(uMap4, uv, gx, gy), vEdge);
   if (uHasMap2 > 0.5 && vSplat > 0.01) {
@@ -408,7 +419,7 @@ void main() {
   vec3 toLamp = uLanternPos - vWorld;
   float ld = length(toLamp);
   vec3 n = normalize(vNormal);
-  float pud = 0.0; // rain has soaked the ground: all that stands under the sky is darker for it, and flat ground holds puddles in the heaviest (round 34)
+${SKIN_FRAG_LINED}  float pud = 0.0; // rain has soaked the ground: all that stands under the sky is darker for it, and flat ground holds puddles in the heaviest (round 34)
   if (uWet > 0.01 && uEmissive < 0.5 && uCharacter < 0.5) {
     float pn = 0.55 * vnoise(vWorld.xz * 0.19 + 7.0) + 0.3 * vnoise(vWorld.xz * 0.55 + 1.0) + 0.15 * vnoise(vWorld.xz * 1.7);
     float thr = 0.78 - 0.17 * uWet; // they shrink as the ground dries, and are not there in a light rain

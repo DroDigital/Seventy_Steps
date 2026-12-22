@@ -353,3 +353,13 @@ export function pointOn(matrices: Float32Array, from: number, bone: number, at: 
   out.y = matrices[o + 4] * at[0] + matrices[o + 5] * at[1] + matrices[o + 6] * at[2] + matrices[o + 7];
   out.z = matrices[o + 8] * at[0] + matrices[o + 9] * at[1] + matrices[o + 10] * at[2] + matrices[o + 11];
 }
+
+/** How large a bone is now in the world against its rest, from the same matrices: nought for one drawn in to nothing (a lamp's flame not yet lit). */
+export function sizeOf(matrices: Float32Array, from: number, bone: number): number {
+  const m = matrices;
+  const o = from + bone * 12;
+  const x = m[o + 5] * m[o + 10] - m[o + 6] * m[o + 9];
+  const y = m[o + 4] * m[o + 10] - m[o + 6] * m[o + 8];
+  const z = m[o + 4] * m[o + 9] - m[o + 5] * m[o + 8];
+  return Math.cbrt(Math.abs(m[o] * x - m[o + 1] * y + m[o + 2] * z));
+}

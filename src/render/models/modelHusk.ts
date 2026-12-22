@@ -1,10 +1,11 @@
 /**
  * What a body leaves where it sat when its fight's change of phase gives it another (2026-12-19, the Whisperer: the gown, the waxen
  * face and the hands in Akeley's chair, torn open as the Mi-Go comes out of them). A recipe marked `husk` (data/schema.ts) is that
- * first body: from the change on, while the creature is drawn as its later body, the first is still drawn at its post, playing its
- * own `phase` clip from the frame of the change (the later body's opening move runs on the same frames: docs/PHASE_CHANGES.md) and
+ * first body: from the change on, while the creature is drawn as its later body, the first is still drawn at its post (where one that
+ * walks stood when it changed: the High Priest, whose cape and sleeves are left on the floor), playing its own `phase` clip from the frame of the change (the later body's opening move runs on the same frames: docs/PHASE_CHANGES.md) and
  * held at that clip's last frame after. Its `gore_` markers are passed as the frames go by (its `snd_` ones are the later body's to
- * mark). modelViews.ts writes the row and hands it to the remains (modelRemains.ts), so what is left stays when the creature dies.
+ * mark). modelViews.ts writes the row and holds it (modelRemains.ts), so what is left stays when the creature dies, beside what its later
+ * body leaves.
  * Pure: no Three.js.
  */
 

@@ -3,7 +3,7 @@
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
 import type { CloudLook, LaneLook, MarkLook, PoolDef } from '../data/moves';
-import type { ArenaChange, BossScript, RealityHook } from '../data/schema';
+import type { ArenaChange, BossScript, PhaseOpening, RealityHook } from '../data/schema';
 import type { Collider } from '../world/colliders';
 
 /** Where a boss holds its fight: a circle. */
@@ -38,6 +38,7 @@ export interface Fight {
   script: BossScript;
   phase: number; // index into script.phases
   phasedAt?: number; // (2026-12-13) `frames` when it entered that phase
+  stood?: { x: number; z: number; yaw: number; frames: number; opening: PhaseOpening }; // (2026-12-22) where its body stood, how it faced and when (`frames`), as a phase gave it another, and the move that one opened with: what the first leaves is left there (`model.husk`, data/schema.ts)
   engaged: boolean;
   veiled?: boolean; // the fog has closed about the ring behind the investigator (round 12): no leaving until one of them falls
   arena: ArenaCircle;

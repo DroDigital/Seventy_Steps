@@ -193,16 +193,6 @@ export const trilobe = (): THREE.BufferGeometry =>
     ring(0.98, 0.05, HOT, [0, 0, 0.12], [0, 0, 0.5]),
   ]);
 
-/** The High Priest's yellow mask: a long oval of silk, two dark eyes lit from behind, a slit of a mouth, tatters hanging. */
-export const mask = (): THREE.BufferGeometry =>
-  solid([
-    ball(1, BODY, [0, 0, 0], [0.8, 1, 0.38]),
-    ...[-1, 1].flatMap((s) => [ball(0.22, DARK, [s * 0.3, 0.22, 0.34], [1, 1.25, 0.5]), ball(0.07, HOT, [s * 0.3, 0.22, 0.43])]),
-    slab(0.5, 0.08, 0.1, DARK, [0, -0.42, 0.34]),
-    slab(0.1, 0.5, 0.2, DARK, [0, -0.05, 0.37]),
-    ...[-0.3, 0, 0.3].map((x) => slab(0.1, 0.55, 0.06, PALE, [x, -1.1, 0], [0, 0, 0], FLAP)),
-  ]);
-
 /** The ghoul's thrown bone (2026-12-02): a thigh bone, a knuckle of two knobs at each end, a crack in the shaft and a clod of the grave's dirt on it. */
 export const bone = (): THREE.BufferGeometry =>
   solid([

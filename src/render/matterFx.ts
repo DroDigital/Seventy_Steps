@@ -13,7 +13,7 @@ import type { Beams } from './beams';
 import { burst, column, ELEMENTS, flash } from './fxKit';
 import type { GroundFx } from './groundFx';
 import { boltPath } from './lightningPath';
-import { CLOUDS, matterLook } from './matterLook';
+import { CLOUDS, FALLEN, matterLook } from './matterLook';
 import type { Rgb } from './palette';
 import type { Particles } from './particles';
 
@@ -33,20 +33,21 @@ export function createMatterFx(g: Game, fx: Particles, ground: GroundFx, beams: 
   g.events.on('Erupted', ({ at, radius, by, look: kind }) => {
     if (!kind || kind === 'tentacle' || kind === 'arms') return;
     const look = matterLook(attackLook(g, by), kind);
+    const pieces = FALLEN[kind];
     if (kind === 'star') {
       flash(fx, ELEMENTS.star, at, radius * 1.5, look, 0.8);
       for (let i = 0; i < 10; i++) fx.spawn({ x: at.x, y: at.y + 0.3, z: at.z, vx: rand(-5, 5), vy: rand(2, 7), vz: rand(-5, 5), life: rand(0.4, 0.8), size: rand(0.12, 0.26), color: look.core, colorEnd: look.ember, glow: true, shape: 'spark', gravity: 9, hold: 0.3 });
     } else if (kind === 'flame') {
       column(fx, ELEMENTS.flame, at, radius * 0.7, 3.4, look);
-    } else if (kind === 'rubble') { // what fell breaks on the floor: pieces thrown low, and the plaster's dust standing over them
+    } else if (pieces) { // what fell breaks on the floor: pieces thrown low, and its dust standing over them
       for (let i = 0; i < 10; i++) fx.spawn({ x: at.x + rand(-0.6, 0.6) * radius, y: at.y + 0.25, z: at.z + rand(-0.6, 0.6) * radius, vx: rand(-0.6, 0.6), vy: rand(0.3, 1.1), vz: rand(-0.6, 0.6), life: rand(0.9, 1.6), size: radius * rand(0.5, 0.9), grow: 1.2, color: look.core, colorEnd: look.ember, shape: 'wisp', alpha: 0.45, drag: 1.5 });
-      for (let i = 0; i < 12; i++) fx.spawn({ x: at.x + rand(-0.5, 0.5) * radius, y: at.y + 0.1, z: at.z + rand(-0.5, 0.5) * radius, vx: rand(-3, 3), vy: rand(1.5, 4), vz: rand(-3, 3), gravity: 14, life: rand(0.4, 0.8), size: rand(0.14, 0.3), color: i % 3 ? look.ring : look.core, colorEnd: look.ring, shape: 'shard', spin: rand(-9, 9), hold: 0.8 }); // the pieces, bounding
+      for (let i = 0; i < 12; i++) fx.spawn({ x: at.x + rand(-0.5, 0.5) * radius, y: at.y + 0.1, z: at.z + rand(-0.5, 0.5) * radius, vx: rand(-3, 3), vy: rand(1.5, 4), vz: rand(-3, 3), gravity: 14, life: rand(0.4, 0.8), size: rand(0.65 * pieces[0], 0.7 * pieces[1]), color: i % 3 ? look.ring : look.core, colorEnd: look.ring, shape: 'shard', spin: rand(-9, 9), hold: 0.8 }); // the pieces, bounding
     } else if (kind === 'bolt') {
       const top = { x: at.x + rand(-3, 3), y: at.y + 70, z: at.z + rand(-3, 3) };
       beams.bolt(boltPath(top, at, Math.random, { segments: 14, sway: 5, forks: 2 }), 0.35, 0.4, look.line, WHITE);
       flash(fx, ELEMENTS.star, at, radius * 1.8, look, 0.9);
     }
-    ground.scar(at, radius * 1.1, kind === 'flame' || kind === 'rubble' ? look.ember : look.line, whoIs(by), kind === 'star' ? 14 : 9);
+    ground.scar(at, radius * 1.1, kind === 'flame' || pieces ? look.ember : look.line, whoIs(by), kind === 'star' ? 14 : 9);
   });
 
   g.events.on('Clouded', ({ at, by, kind, look: as }) => {
@@ -72,13 +73,14 @@ export function createMatterFx(g: Game, fx: Particles, ground: GroundFx, beams: 
         fx.spawn({ x: p.x + ox, y: p.y + h, z: p.z + oz, vx: -ox * 60 / h * 0.4, vy: -75, vz: -oz * 60 / h * 0.4, life: 0.12, size: 0.5, color: look.core, colorEnd: look.line, glow: true, shape: 'streak', stretch: 0.2, hold: 0.5 });
         if (tick.n % 2 === 0) fx.spawn({ x: p.x + ox, y: p.y + h, z: p.z + oz, vx: rand(-1, 1), vy: rand(-2, 1), vz: rand(-1, 1), life: 0.35, size: 0.2, color: look.line, colorEnd: look.ember, glow: true, shape: 'spark', hold: 0.2 });
       }
-      for (const [e, mk] of c.mark) { // bricks and plaster come down their last third of a second, with the dust that falls before them
-        if (mk.look !== 'rubble' || mk.delay > 24 || mk.delay <= 0) continue;
+      for (const [e, mk] of c.mark) { // bricks and plaster, or blocks of a dome, come down their last third of a second, with the dust that falls before them
+        const pieces = mk.look && FALLEN[mk.look];
+        if (!pieces || mk.delay > 24 || mk.delay <= 0) continue;
         const p = c.transform.get(e)?.pos;
         if (!p || !near(p)) continue;
-        const look = matterLook(attackLook(g, mk.owner), 'rubble');
+        const look = matterLook(attackLook(g, mk.owner), mk.look);
         const [h, r] = [mk.delay * 0.2, mk.radius * 0.6]; // 12 m/s
-        for (let i = 0; i < 3; i++) fx.spawn({ x: p.x + rand(-r, r), y: p.y + h + rand(-0.4, 0.4), z: p.z + rand(-r, r), vx: 0, vy: -12, vz: 0, life: 0.1, size: rand(0.22, 0.42), color: (tick.n + i) % 3 ? look.ring : look.core, colorEnd: look.ring, shape: 'shard', spin: rand(-9, 9), hold: 0.8 });
+        for (let i = 0; i < 3; i++) fx.spawn({ x: p.x + rand(-r, r), y: p.y + h + rand(-0.4, 0.4), z: p.z + rand(-r, r), vx: 0, vy: -12, vz: 0, life: 0.1, size: rand(...pieces), color: (tick.n + i) % 3 ? look.ring : look.core, colorEnd: look.ring, shape: 'shard', spin: rand(-9, 9), hold: 0.8 });
         if (tick.n % 2 === 0) fx.spawn({ x: p.x + rand(-r, r), y: p.y + h + 0.5, z: p.z + rand(-r, r), vx: 0, vy: -3, vz: 0, life: 0.5, size: 0.5, color: look.core, colorEnd: look.ember, shape: 'wisp', alpha: 0.25 });
       }
       for (const [e, h] of c.hazard) {

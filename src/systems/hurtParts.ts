@@ -20,6 +20,7 @@ import { capsulesAt, hurtFrame, readShape, type HurtClip, type HurtShape } from 
 import { SIM } from '../data/tuning';
 import { moveDef } from './actions';
 import { hoverOf, type Body, type Game } from './components';
+import { actBegins } from './fightPhase';
 import { stooped } from './hurt';
 import { roomOf } from './squeeze';
 import { pressCaps } from './squeezeLimbs';
@@ -51,7 +52,7 @@ export function hurtPose(g: Game, e: Entity, s: HurtShape): { clip: HurtClip; na
   const a = c.actor.get(e);
   const def = a ? moveDef(a) : undefined;
   const fight = c.fight.get(e);
-  const acting = fight && fight.phase > 0 && s.swap !== undefined && fight.phasedAt !== undefined && fight.frames - fight.phasedAt < s.swap; // (2026-12-13) its `phase` act still under way: struck as the picture has it, in the phase before, till the act's `swap`
+  const acting = fight && fight.phase > 0 && s.swap !== undefined && fight.phasedAt !== undefined && fight.frames - actBegins(fight) < s.swap; // (2026-12-13) its `phase` act still under way: struck as the picture has it, in the phase before, till the act's `swap`
   const stage = fight ? fight.phase - (acting ? 1 : 0) : 0; // (2026-12-12) its fight's phase: a model with clips for a later one is struck as they pose it (data/modelStages.ts)
   const find = (name: string): HurtClip | undefined => staged((n) => s.clips.get(n), name, stage);
   const at = (name: string, frame = 0): { clip: HurtClip; name: string; frame: number } | undefined => {

@@ -284,8 +284,37 @@ uniform float uBodyScale; // its height in the rest pose
 ${DEATH_MODEL_FRAG}
 `;
 
+/** A second page the skin goes over to as a morph is weighed (`SKIN_TURN`, the morph's index; tools/creatures/build.py `TURN`,
+ * render/models/modelMorphs.ts morphTurn): from one place on either side of it outward, lock by lock and texel by texel, till at the
+ * morph's full weight all of it is that page (Hypnos, whose hair and beard whiten before the eye). After NOISE_GLSL. */
+export const SKIN_FRAG_TURN = /* glsl */ `
+#ifdef SKIN_TURN
+uniform sampler2D uTurn;
+uniform vec4 uTurnFrom; // where it begins in the rest pose (either side alike), and how far it has to run
+bool skinTurned(vec2 texel) {
+  float w = texelFetch(uBones, ivec2(${SKIN_MORPH.at} + SKIN_TURN / 4, int(vRow + 0.5)), 0)[SKIN_TURN % 4];
+  if (w <= 0.0 || w >= 0.999) return w > 0.5;
+  float far = min(distance(vec3(abs(vRest.x), vRest.yz), uTurnFrom.xyz) / uTurnFrom.w, 1.0);
+  float lock = vnoise(vec2(atan(vRest.z, vRest.x) * 9.0, vRest.y * 14.0));
+  return 0.6 * far + 0.28 * lock + 0.12 * hash12(texel * 0.47 + 2.7) < w;
+}
+#endif
+`;
+
+/** The inside of a garment nobody is seen in (`SKIN_LINED`; tools/creatures/build.py `LINED`), once `n` is made: it faces the other way.
+ * Without it the far side of an empty robe was not there, and the sky showed through every slit of the near one. */
+export const SKIN_FRAG_LINED = /* glsl */ `
+#ifdef SKIN_LINED
+  if (!gl_FrontFacing) n = -n;
+#endif
+`;
+const LINING = 0.35; // how much of its light reaches in there
+
 /** After the lit colour `col` is made: `tex4` is the texel with its alpha (how far it is lit of itself), `lit` the light on it, `lanternLuma` the lantern's light there, `n` the normal, `toEye`; WADE_GLSL before it. */
 export const SKIN_FRAG_APPLY = /* glsl */ `
+#ifdef SKIN_LINED
+  if (!gl_FrontFacing) col *= ${LINING.toFixed(2)};
+#endif
   {
     float lightOn = clamp(dot(col, vec3(0.333)) / max(dot(tex4.rgb, vec3(0.333)), 0.04), 0.1, 1.0); // how lit this texel is, for what is laid over it after its realm's tone (blood keeps its own colour: never an anomaly hue)
     int woundRow = int(vRow + 0.5);

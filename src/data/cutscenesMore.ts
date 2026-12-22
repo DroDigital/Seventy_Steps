@@ -64,9 +64,11 @@ export const MORE: Readonly<Record<string, Maker>> = {
       shot({ dur: 3, yaw: to(14, 4), dist: to(2.6, 2), up: to(0.75, 0.8), look: to(0.8, 0.85), fov: to(44, 36), roll: to(-2, 3), body: true, sway: 0.15, ease: 'glide' }),
       shot({ dur: 2.4, yaw: to(-40, -20), dist: to(2.2, 1.8), up: to(0.3, 0.45), look: to(0.5, 0.7), fov: to(54, 48), body: true, sway: 0.3 }),
     ], [
-      { at: 0.2, fade: 'gold', over: 0.4, set: 'chant', gain: 0.5, pitch: 0.6 },
+      { at: 0.2, fade: 'gold', over: 0.4 },
+      { at: 0.2, does: 'arrive' }, // the lump under the silk raises its flute into the hanging mask and pipes; the silk slips a trifle from one paw, and is drawn over it again (tools/creatures/creatures/high_priest_fall.py)
       { at: 0.6, fade: 'clear', over: 1.4, caption: 'The piping comes from behind the mask.', hold: 2.4 },
-      { at: 3.6, caption: 'Do not ask what the silk hides.', hold: 2.4, set: 'whisper', gain: 0.7, pitch: 0.7 },
+      { at: 1.1, set: 'priestPiping', gain: 0.7 }, // (2026-12-22: it was a chant, and its voice a whisper: "these toad-things had no voices")
+      { at: 3.6, caption: 'Do not ask what the silk hides.', hold: 2.4, set: 'priestBare', gain: 0.8 },
       named(5.6, name, epithet),
     ]),
 

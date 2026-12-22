@@ -91,6 +91,20 @@ float deathModelOrder(int k, vec2 p, vec2 px, float cell, float t, float seed) {
   return t; // even
 }
 
+/** A body that sets into what it turns to (data/bossDeaths.ts \`sets\`): over the first share of its going its paint becomes it from the
+ * feet up, before any light falls on it, its own light and dark kept faintly. What its death leaves sets with it: a row that is never gone
+ * is told how far the rest is by a number under nought (render/models/modelRemains.ts). */
+void deathSet(inout vec4 paint, vec3 rest, vec2 texel, float s0, float h) {
+  if (uDeath < 0.0 || s0 == 0.0) return;
+  int k = int(uDeath + 0.5);
+  if (DEATH_SETS[k] < 0.5) return;
+  float risen = abs(s0) / max(DEATH_BODY[k].w, 0.05);
+  float at = 0.84 * clamp(rest.y / h, 0.0, 1.0) + 0.12 * dNoise(vec2(atan(rest.z, rest.x) * 3.0, rest.y * 9.0 / h)) + 0.04 * dHash(texel);
+  if (at >= risen) return;
+  float lum = max(dot(paint.rgb, vec3(0.299, 0.587, 0.114)), 0.004);
+  paint = vec4(DEATH_TINT[k].rgb * (0.56 + 0.44 * clamp(0.5 + 0.2 * log2(lum / 0.1), 0.0, 1.0)), 0.0);
+}
+
 /** False where its own death has taken the texel at \`texel\` (of its page), lying at \`rest\` in the rest pose of a body \`h\` high whose
  * art's texel is \`art\` metres; what is left takes on its tint first, and at its edge the death's own rim (lit of itself, or by its light). */
 bool deathModelKeep(inout vec3 col, vec3 rest, vec2 texel, float s0, float h, float art, float seed, float time) {
@@ -98,7 +112,7 @@ bool deathModelKeep(inout vec3 col, vec3 rest, vec2 texel, float s0, float h, fl
   vec4 body = DEATH_BODY[k];
   vec4 tint = DEATH_TINT[k];
   float lum = dot(col, vec3(0.299, 0.587, 0.114));
-  float turned = tint.w * (body.w > 0.01 ? smoothstep(0.0, body.w, s0) : s0);
+  float turned = DEATH_SETS[k] > 0.5 ? 0.0 : tint.w * (body.w > 0.01 ? smoothstep(0.0, body.w, s0) : s0); // (one that sets has it as its paint: deathSet)
   col = mix(col, tint.rgb * clamp(lum * 1.5, 0.0, 1.1), turned);
   float s = deathGoing(s0, body);
   if (s <= 0.0) return true;

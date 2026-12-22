@@ -14,7 +14,8 @@ const enemies = voiced.filter((d) => d.tier !== 'ally');
 /** Every attack a creature may use: its own, each phase of its script, and the links their chains run on into. */
 const attacksOf = (id: string): Set<string> => {
   const d = getEntity(id)!;
-  const ids = new Set<string>([...d.behavior.attacks, ...(d.bossScript?.phases.flatMap((p) => p.attacks.map((a) => a.id)) ?? []), ...(d.bossVariant?.behavior?.attacks ?? [])]);
+  const scripts = [d.bossScript, d.eldritchVariant?.bossScript, d.bossVariant?.bossScript]; // (a second body fights by its own: 2026-12-22, the High Priest's)
+  const ids = new Set<string>([...d.behavior.attacks, ...scripts.flatMap((s) => s?.phases.flatMap((p) => p.attacks.map((a) => a.id)) ?? []), ...(d.bossVariant?.behavior?.attacks ?? [])]);
   for (const a of [...ids]) for (let f = ATTACKS[a as AttackId]?.follow; f && !ids.has(f); f = ATTACKS[f].follow) ids.add(f);
   return ids;
 };

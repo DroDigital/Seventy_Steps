@@ -175,6 +175,17 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **Phase 12 was on paper** (2026-12-14): Vermont reviewed (docs/CREATURE_REVIEWS.md, "Phase 12 on paper: Vermont", §29 and "For the
   author to decide (Phase 12)") and one sheet written (`whisperer`); every other creature met in Vermont is already a model, and it has
   no allies. The rule of two bodies a boss is in §13. Nothing is built until the author decides.
+- **Phase 16c is built** (2026-12-22): the Dreamlands, part 3, two named horrors as three models at the horror's budget
+  (14,000 / 6,800 / 3,000 triangles, 1024 px page): `hypnos` (Tripo HD `a1` on the joints of Tripo's biped rig, its head `p2`
+  and its poppy `p1` Tripo parts of their own; the hands Tripo's, on a finer grid, the lips opened, the poppies laid as a
+  crown; 106 bones, nine morphs, a second page his hair and beard whiten to, 39 clips, `hypnos_*`); `high_priest` (Tripo HD
+  `a1`, unrigged, its one shell cut into five garments hung as cloth, the flute `p1`, 111 bones, 20 clips) and its second
+  body `high_priest_eldritch` (the bulk and paws of Tripo HD `a4` under the first body's own silk and mask, the lamp `p2`, 66
+  bones, ten morphs, 32 clips; `priest_*`), each `check.py` clean. Both are raised to their floors (decision 10). Raised for
+  every creature with it: a second page a morph turns the skin to, a death that sets into stone, a light a creature carries,
+  a phase that `settles`, what a walking horror sheds left where it stood (§8, docs/PHASE_CHANGES.md), and a self-hit pass
+  many times quicker (§12). Sheets `docs/creature_models/hypnos.md` and `high_priest.md`. Still open for the author's eye:
+  docs/DECISIONS.md, "Phase 16c".
 - **Phase 16b is built** (2026-12-22): the Dreamlands, part 2, at the standard budget (5,000 / 2,500 / 1,150 triangles, 256 px
   page), each with its own moveset (decision 5): `wamp` (a Tripo HD toad's trunk `a3` and one webbed leg `p2` laid eight times, our
   own 56-bone skeleton, 18 clips, `wamp_*`), `gnorri` (Tripo HD `a1`, its beard and its forearms' fans Tripo parts of their own,
@@ -185,7 +196,7 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   2.5 m hover, `shantak_*`), all unrigged by Tripo and each `check.py` clean. All twelve of Phase 16's standard bodies were
   photographed by moon in the running game: the moon-beast was repaired, and every living flyer, which 16a's last change had made
   invisible, is drawn again. No power was changed; what the author may want to raise is in docs/DECISIONS.md ("How hard they press,
-  measured"). 16c (Hypnos and the High Priest) and 16d wait.
+  measured"). 16d waits.
 - **Phase 16a is built** (2026-12-21): the Dreamlands, part 1, at the standard budget (5,000 / 2,500 / 1,150 triangles, 256 px
   page), each with its own moveset (decision 5): `ghast` (Tripo HD `a4`, unrigged, a hopper on the tale's kangaroo legs, our own
   22-bone skeleton, 18 clips, `ghast_*`), `zoog` (Tripo HD `a1`, unrigged, its tail cut in code, our own 23-bone skeleton, 19 clips,
@@ -473,7 +484,8 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
   be classified as failed checks"). A graze is a note however long it lasts: a pair never deeper than 1.6 times its limit (4 cm
   skin on skin; `GRAZE_DEPTH`; the author, 2026-12-21: "a graze or brief touch should never count as a hit"). The chains of one soft part (`SOFT_PARTS`: feelers, tentacles) may press each other up to 4 cm
   (`SOFT_DEPTH`), and a `death` is measured and said but never fails (`ADVISORY`; the author, 2026-12-12); nor does a change of
-  phase, a model's `phase` clip (the author, 2026-12-20: "when phase change the self-hit is not a problem"). What a creature names loose
+  phase, a model's `phase` clip (the author, 2026-12-20: "when phase change the self-hit is not a problem"), nor a later stage's own of
+  either (`phase@2`, `death@1`), nor the move a second body opens its phase with (`OPENS`; 2026-12-22). What a creature names loose
   (`LOOSE_PARTS`: a score of thin feelers, whose passing into the body is not seen in play) is said by the build and never fails (the
   author, 2026-12-19: "don't get hung up on clipping things that are unnoticeable anyway like the feelers"). A long garment is closed all round and hung as cloth (2026-12-06, the author: "I don't like
   that all the robes are split and you can see through them, they should have a cloth-simulation"): one robe from the hips to the hem on eight columns of two
@@ -533,7 +545,7 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
     behind**: its recipe's `keeps` (data/schema.ts `ModelRecipe`) names them; while it dies they are drawn apart from what goes
     (a second row of the same batch, `render/models/modelRemains.ts`: posed by the death clip at the body's own place, never
     gone and never moved by the death; hidden in the dying row by the part table's "drawn wholly away", `skinGhost`), and once
-    the death is over the last of them drawn are held there until the creature leaves the world, its room left. No shader,
+    the death is over they are held there, posed as the death ends (`settle`, 2026-12-22), until the creature leaves the world, its room left. No shader,
     format or tool changed; a model whose recipe keeps nothing dies as it did (none of the 39 built does).
     `tests/modelRemains.test.ts` holds it. Cost: one more row a dying or fallen body that keeps parts. Its sprite, drawn with
     the switch off, dies as before.
@@ -783,7 +795,7 @@ rest pose.
 | `anchors[]` | a named point on a bone: eyes, muzzle, palms, hooves; later a bolt's origin (§9) | yes |
 | `parts[]` | a named set of bones with capsules: what performs a blow, what is struck, where it severs (§9, §11) | names and capsules written, unread |
 | `lods[]` | three meshes: position int16 in the box, normal int8, uv uint16, occlusion uint8, four bone indices and four weights uint8, part uint8; indices uint16 | yes |
-| `pages[]` | a texture as one byte a texel into a palette of at most 256 colours whose alpha is how much the texel is lit of itself; a colossus has two, picked by a vertex's page | one page |
+| `pages[]` | a texture as one byte a texel into a palette of at most 256 colours whose alpha is how much the texel is lit of itself; a colossus has two, picked by a vertex's page | one page; a second that no variant wears, which one morph turns the skin to texel by texel (2026-12-22, Hypnos's white hair: `turn`, its page, its morph, where on the rest pose it begins and how far it runs) |
 | `skins{}` | which pages a variant wears (`base`, `eldritch`): same mesh, same clips (a variant or a phase whose body is unlike its creature's names a file of its own instead: 2026-12-14, §13) | yes |
 | `clips[]` | name, frames at 60 Hz, loop, `stride` (metres a cycle, or radians for a turn), markers, and tracks | yes |
 | a track | one bone's rotation (always), translation (root, and bones that stretch) or scale (soft bodies): key frames uint16 and values int16, key-reduced to a tolerance | rotation, translation; a morph's weight (2026-12-03, the Being: kind `morph`, its `bone` the morph's index); a bone's own swell (2026-12-12, kind `scale`: about its joint along its rest axes, not handed to its children; a body that has one carries four texels a bone, `SKIN_SCALES`; `tools/creatures/scales.py`) |
@@ -792,6 +804,7 @@ rest pose.
 | `spine` | a serpent: the bones in order with their lengths; the game lays them along the path the head has covered, the clip keys the head and the wave | no |
 | `members` | a swarm: how many, how far they scatter, each one's phase; every member is an instance of the same small model in the same batch | yes (the rats, 2026-12-03: `count`, `spread`, `length`, `lead`, `slots` of place, heap and phase; `render/models/modelSwarm.ts`) |
 | `form` | the bodiless: no mesh (`lods` empty), a list of layers with the same skeleton, clips and markers, so its blows keep their timing: `ribbons` (strips of rows of two skinned points, each with its veil and how far along; one draw for every creature of the model), `light` (cards and halos at bones, lit of themselves), `matter` (motes shed at the ribbons' tips, a budget), `distortion` (the veil's shimmer, in its own vertex stage: no full-screen pass); `formHit` beside `selfHit`, what `tools/creatures/formhit.py` found (2026-12-03) | yes (the moon-bog wraith, docs/creature_models/moon_bog_wraith.md) |
+| `lined` | the insides of its garments are drawn too, dark: silk with nobody to be seen in it, where the sky showed through a slit (2026-12-22; a module's `LINED`) | yes (the High Priest's first body) |
 | `selfHit` | what the gate found (2026-12-03, `tools/creatures/selfhit.py`): its version and depth, the deepest any part lies in another on any frame, every pair past the depth by clip and frame, and the digest of the blob it was measured on; `tests/modelSelfHit.test.ts` holds it | yes |
 
 How each plan uses it:
@@ -927,7 +940,7 @@ a phase's number says when it is due, because nothing made yet needs it.
 | wading: the sea across the body, the wavering under it, rings | **Carried (Phase 3)**: the sea's surface cuts a body by depth, as it cuts the world; under it the body wavers aside by whole texels of its drawn art in the vertex stage and takes the water's colour, with a line of foam where it meets it, by the picture's own GLSL (`WADE_GLSL`, `WAVER_GLSL` in shaders/bodyMatter.ts). Its rings spread where each hand or foot comes down in the sea (its clips' contacts), not from its middle. No foe stands in the sea in the world as it is, picture or model (docs/DECISIONS.md, 2026-12-02), so it was shown there with that hold lifted for the shot: `creature_models/p3_treat_wade.png`. |
 | rain: the hide darker; drops on the head | The wet hide is **carried** (the world's own, for a character). Drops on the head: **carried (Phase 3)**, on its own head (its first head anchor: the ghoul's brow), not a billboard's top. The combat arena has no weather, so it was shown there with rain lent to the picture for the shot: `creature_models/p3_treat_rain.png`. |
 | the realm's matter on what faces up (snow, sand, soot) | **Carried** (the world's coat on a character). |
-| the eldritch variant | **Carried**: a skin of the same mesh and clips; a cold rim at its edges by the way they turn from the eye; the tier's wrongness through the world's own `writhe`. |
+| the eldritch variant | **Carried**: a skin of the same mesh and clips; a cold rim at its edges by the way they turn from the eye (none on a body whose own colour it would falsify: `MODEL_RIM`, `data/creatureFx.ts`; 2026-12-22, the High Priest's greyish-white hide); the tier's wrongness through the world's own `writhe`. |
 | the hallucination's glitch (a phantom, a decoy) | **Carried**: bands of the body slip aside and snap back, at the picture's cadence, in the vertex stage. A failing mind's small slips of a real creature (`uMind`): **carried (Phase 3)**, by the picture's own numbers (`MIND_SLIP` in data/creatureFx.ts): eight bands of its height, each now and then slid a texel or two of its drawn art (3.4 cm for the ghoul) across the lens, in the vertex stage (`creature_models/p3_treat_mind.png`: two beats, and what slipped). |
 | the hidden layer's fade, the stalker's shimmer | **Carried** as an ordered dither of the whole body. The dissolve between a sprite's views is **retired**: a body turns. On a `form` the fade thins the same dither its veils are drawn by, and the phantom's slips move its ribbons as they move a mesh. |
 | a boss's arrival | **Carried (Phase 4)**: its coming into view is the same dither, and its scene may bid its body act (`does`, told by `BodyAct`: the Hound throws its head back for its howl; render/cinema.ts). Rising out of the ground is for the great bodies (a lathe, a mound), none of them a model yet: **Phase 8**. |

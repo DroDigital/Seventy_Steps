@@ -70,11 +70,12 @@ export interface FarRead {
   sheen: number; // the light on it caught along its back and its edges, as a coat's pale tips catch the moon: a share of that light laid over
   glow: number; // its lit points' light blurred over the body they lie in, as the eye blurs points of light far off: a share of `halos.rgb`
   marks: number; // metres out to which its lit texels and the halos at its lights keep their light (in place of LIGHT.eyes' 22; 0: those)
-  halos?: { prefix: string; rgb: readonly [number, number, number]; size: number }; // the anchors that wear a halo (`eye` for eyes), its colour, metres across
+  halos?: { prefix: string; rgb: readonly [number, number, number]; size: number }; // the anchors that wear a halo (`eye` for eyes), its colour, metres across: as wide and as bright as the anchor's bone stands (a flame not lit has none)
 }
 export const FAR_READ: Readonly<Record<string, FarRead>> = {
   rat_swarm: { from: 4, to: 12, sheen: 1.15, glow: 0, marks: 0 }, // the grey-tipped backs (2026-12-04: the frames' red eyes are gone, lit of nothing in the tale)
   being_from_beyond: { from: 7, to: 20, sheen: 0.6, glow: 0, marks: 0 }, // its wet skin catching the light (2026-12-04: its lit motes and the drops at its threads' ends are gone: the tale gives it no light)
+  high_priest_eldritch: { from: 10, to: 22, sheen: 0, glow: 0, marks: 40, halos: { prefix: 'flame', rgb: [1, 0.62, 0.24], size: 0.16 } }, // the merchant's "small clay lamp", lit in its last phase: the flame's own light about it, and none until it burns (2026-12-22, Phase 16c)
 };
 
 /**
@@ -104,6 +105,7 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   gnorri: 0.2, // sea-green hide and a bone-pale face: stays green by moon rather than greying to lilac (2026-12-22, Phase 16b)
   gug: 0.2, // coarse black-brown fur, yellow fangs and pink eyes: stays a dark fur by moon rather than washing violet (2026-12-22, Phase 16b)
   wamp: 0.2, // earth-brown hide and orange-brown webs: stays brown by moon, as the zoog (2026-12-21, Phase 16b)
+  hypnos: 0.2, // a pale face and paler hands on black: by moon the realm's colour turned them turquoise (2026-12-22, Phase 16c)
   zoog: 0.2, // slick dark brown hide and amber eyes: stays brown by moon rather than sinking to black-violet beside its rust sprite (2026-12-21, Phase 16a)
   star_spawn: 0.24, // grey-green octopus skin, cream undersides: stays a wet green by moon rather than washing blue (2026-12-22, Phase 17a)
 };
@@ -123,6 +125,13 @@ export interface RisenArm {
 export const RISEN_ARMS: Readonly<Record<string, RisenArm>> = __DEMO__ ? {} : {
   star_spawn: { part: 'armL', tall: 2.4, thin: 0.72, life: [0.09, 0.31, 0.13] },
 };
+
+/**
+ * By model: how much of an eldritch form's cold rim lies on it (shaders/skin.ts `uModelRim`; 1 where it is not named). The High Priest's
+ * second body (2026-12-22): its hide is the tale's "greyish-white", which the rim's violet turned to lavender, and it comes out of the
+ * first one's silk in mid-fight, so what both of them wear and bare must not change colour on that frame.
+ */
+export const MODEL_RIM: Readonly<Record<string, number>> = __DEMO__ ? {} : { high_priest_eldritch: 0 }; // (none in the demo, which has no such priest)
 
 /**
  * By model: how far a body's edge goes to smoke (shaders/skin.ts `uSmoke`): where its skin turns from the eye it is torn away in

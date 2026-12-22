@@ -5,6 +5,7 @@
  */
 
 import type * as THREE from 'three';
+import type { V3 } from '../core/geom';
 import type { Game } from '../systems/components';
 import { createAttackFx } from './attackFx';
 import { createAzathothFloor } from './azathothFloor';
@@ -30,10 +31,11 @@ export interface BossFx {
   beams: Beams;
 }
 
-export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, ground: GroundFx): BossFx {
+/** `head`: where a body drawn as its model has its head now (a light that falls on one: beams.ts). */
+export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, ground: GroundFx, head?: (id: number) => Readonly<V3> | undefined): BossFx {
   const telegraphs = createTelegraphs(g, createDecals(scene), ground);
   const floor = createAzathothFloor(scene, g);
-  const beams = createBeams(scene, g);
+  const beams = createBeams(scene, g, head);
   const fx = createAttackFx(g, particles, ground);
   const matter = createMatterFx(g, particles, ground, beams); // round 70: falling stars, lightning, flame and clouds
   const tentacles = createStrikeTentacles(scene, g); // the tentacles that rise from marked ground

@@ -16,7 +16,7 @@ nothing in its way.
 
 - On the first journey bosses keep their authored maximum health at every level, and their damage is fixed: 0.3% for each level a person has bought when they meet it (the standing below), whatever levels the one who comes has (2026-11-29: the horrors do not scale with the player's level). Boss health rises on later journeys, capped at NG+7. **Boss health** is the maximum in that run.
 - Every horror is calibrated to one band of challenge at its standing, rising by when it is met (about 0.3 lives for the first to 0.75 for the last, a little more for the great fights, with eight doses; 2026-11-29: with ten, every fight from the twentieth on is 8 to 16% lighter, and Cthulhu was lifted to stay in its band).
-- No horror is easy (2026-12-05, the soulslike's contract): one recalibrated as it is modelled costs at least 0.35 lives for the first met, rising to 0.55 for the last, at its standing, and gives no pause in its pattern to heal in (Dr. Muñoz, The Hound, Charles le Sorcier, The Outsider, Keziah Mason, Brown Jenkin, The Black Man, The Colossus Beneath the Pyramids).
+- No horror is easy (2026-12-05, the soulslike's contract): one recalibrated as it is modelled costs at least 0.35 lives for the first met, rising to 0.55 for the last, at its standing, and gives no pause in its pattern to heal in (Dr. Muñoz, The Hound, Charles le Sorcier, The Outsider, Keziah Mason, Brown Jenkin, The Black Man, The Colossus Beneath the Pyramids, Hypnos, High Priest Not to Be Described).
 - No true combos (2026-12-04, `systems/escape.ts`, in place of 2026-11-29's mercy after any blow): a foe's blow that staggers the investigator lets no other land until the stagger is over and 18 frames more; a blow that only hurts buys nothing.
 - **Seconds** is how long the boss took with this bot's choices; actual players' fight times will differ.
 - **Lives** is the damage taken against the health a person has there and the Reagent they carry there (4 doses of 40% at the start, a vial more as the horrors fall, to 10):
@@ -56,9 +56,9 @@ nothing in its way.
 | 22 | The Horror at Martin's Beach | 14/7/13 | 5 | 3700 | 75 | 750 | 384 | 9 | 0.42 | 0 |
 | 23 | Father Dagon | 12/6/11 | 5 | 1200 | 48 | 412 | 352 | 10 | 0.23 | 0 |
 | 24 | Mother Hydra | 12/6/11 | 5 | 2100 | 49 | 525 | 352 | 10 | 0.30 | 0 |
-| 25 | Hypnos | 15/7/15 | 5 | 2900 | 62 | 537 | 400 | 10 | 0.27 | 0 |
+| 25 | Hypnos | 15/7/15 | 5 | 3400 | 68 | 913 | 400 | 10 | 0.46 | 0 |
 | 26 | The Colossus Beneath the Pyramids | 17/8/16 | 5 | 3950 | 76 | 1252 | 432 | 10 | 0.58 | 0 |
-| 27 | High Priest Not to Be Described | 18/9/18 | 5 | 5000 | 72 | 354 | 448 | 10 | 0.16 | 0 |
+| 27 | High Priest Not to Be Described | 18/9/18 | 5 | 4300 | 71 | 1089 | 448 | 10 | 0.49 | 0 |
 | 28 | Yig | 17/8/16 | 5 | 2900 | 115 | 1814 | 432 | 10 | 0.84 | 0 |
 | 29 | Yeb | 17/8/16 | 5 | 4200 | 103 | 1253 | 432 | 10 | 0.58 | 0 |
 | 30 | Tsathoggua | 17/8/16 | 5 | 4350 | 107 | 875 | 432 | 10 | 0.41 | 0 |
@@ -113,9 +113,9 @@ The same bot, from 9 starts (6 to 14 metres off), with every level bought (30 Vi
 | 22 | The Horror at Martin's Beach | 30/30/30 | 10 | 3700 | 28 | 207 | 640 | 9 | 0.07 | 0 |
 | 23 | Father Dagon | 30/30/30 | 10 | 1200 | 9 | 63 | 640 | 10 | 0.02 | 0 |
 | 24 | Mother Hydra | 30/30/30 | 10 | 2100 | 13 | 179 | 640 | 10 | 0.06 | 0 |
-| 25 | Hypnos | 30/30/30 | 10 | 2900 | 36 | 370 | 640 | 10 | 0.12 | 0 |
+| 25 | Hypnos | 30/30/30 | 10 | 3400 | 47 | 734 | 640 | 10 | 0.23 | 0 |
 | 26 | The Colossus Beneath the Pyramids | 30/30/30 | 10 | 3950 | 33 | 655 | 640 | 10 | 0.20 | 0 |
-| 27 | High Priest Not to Be Described | 30/30/30 | 10 | 5000 | 35 | 117 | 640 | 10 | 0.04 | 0 |
+| 27 | High Priest Not to Be Described | 30/30/30 | 10 | 4300 | 34 | 606 | 640 | 10 | 0.19 | 0 |
 | 28 | Yig | 30/30/30 | 10 | 2900 | 20 | 358 | 640 | 10 | 0.11 | 0 |
 | 29 | Yeb | 30/30/30 | 10 | 4200 | 33 | 504 | 640 | 10 | 0.16 | 0 |
 | 30 | Tsathoggua | 30/30/30 | 10 | 4350 | 44 | 376 | 640 | 10 | 0.12 | 0 |

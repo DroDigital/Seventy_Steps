@@ -52,7 +52,7 @@ describe("what a model's death leaves behind", () => {
     expect([...dying.subarray(stride + PARTS, stride + PARTS + 5)]).toEqual([-1, 0, -1, -1.5, 0]); // the kept wholly away from what goes
     for (let i = 0; i < dying.length; i++) if (i < stride + PARTS || i >= stride + PARTS + 5) expect(dying[i], `float ${i}`).toBe(before[i]); // and nothing else of it touched
     expect([...left.subarray(PARTS, PARTS + 5)]).toEqual([0, -1, 2, -1, -1]); // the remains: the kept as they were (a cut part stays cut), the rest wholly away
-    expect([left[0], left[1], left[2], left[12], left[13], left[14]]).toEqual([0, 0, 0, 1, 2, 3]); // no flash, never gone, where it fell
+    expect([left[0], left[1], left[2], left[12], left[13], left[14]]).toEqual([0, 0, -before[stride + 2], 1, 2, 3]); // no flash, never gone (how far the rest is, under nought: what sets into stone sets with it), where it fell
     for (let i = 0; i < stride; i++) if (![0, 2, 12, 13, 14].includes(i) && (i < PARTS || i >= PARTS + 5)) expect(left[i], `float ${i}`).toBe(before[stride + i]); // its bones, tone and wounds the dying row's
   });
 
@@ -79,6 +79,32 @@ describe("what a model's death leaves behind", () => {
     r.hold(8, ghoul, 'base', Float32Array.from([1, 2, 3, 4]), 0, 0, 0);
     r.drop(8);
     expect(draw(), 'drawn again as itself').toBe(0);
+  });
+
+  it('lies as its death ends, though a hitch took the last of the fall: posed so once, when no dying row comes any more', () => {
+    const r = createModelRemains();
+    const settled: number[] = [];
+    const drawn: number[][] = [];
+    const draw = (): number => r.draw(() => {
+      const rows = new Float32Array(4);
+      drawn.push(rows as unknown as number[]);
+      return { rows, o: 0 };
+    }, (id, model, row) => {
+      settled.push(id);
+      expect(model).toBe(ghoul);
+      row[3] = 9; // (where the last of it falls)
+    });
+    r.hold(7, ghoul, 'base', Float32Array.from([1, 2, 3, 4]), 0, 0, 0);
+    draw();
+    expect(settled, 'its dying row was drawn this frame').toEqual([]);
+    draw();
+    draw();
+    expect(settled).toEqual([7]);
+    expect(drawn.map((rows) => [...rows])).toEqual([[1, 2, 3, 9], [1, 2, 3, 9]]);
+    r.hold(7, ghoul, 'base', Float32Array.from([5, 6, 7, 8]), 0, 0, 0); // it dies again
+    draw();
+    draw();
+    expect(settled).toEqual([7, 7]);
   });
 
   it('names only parts its model has; and a model whose recipe keeps nothing dies as it did', () => {

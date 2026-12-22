@@ -116,6 +116,21 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     seep: near('munozSeep'),
     rattle: near('munozRattle'),
   },
+  hypnos: { // (Phase 16c, his `phase`: the sleeper's deep breath, the gasp as he starts awake, his hair and beard withering white, and the clock that was not theirs striking far off)
+    breath: near('hypnosBreath'),
+    gasp: far('hypnosGasp'),
+    wither: near('hypnosWither'),
+    clock: far('hypnosClock'),
+  },
+  high_priest: { // (Phase 16c, its silk slipping, on `priest_slip`: the silk straining over what swells in it, a paw bared, the robes sliding down in a heap, the bulk heaving up and its paws set down; and the merchant's lamp, groped for in the silk and lit, `phase@2`)
+    strain: near('priestStrain'),
+    bare: near('priestBare'),
+    slide: far('priestSlide'),
+    heave: far('priestHeave'),
+    paws: far('priestPaws'),
+    grope: near('priestGrope'),
+    lamp: near('priestLamp'),
+  },
   star_spawn: { // (2026-12-22, Phase 17a, no cry: its suckers letting go of the stone as it lifts its arms, its siphon's breath, soft at rest and loud as it rises or dies, and the emptied bag coming down)
     peel: near('slime', 0.8),
     sigh: near('gust', 0.35),

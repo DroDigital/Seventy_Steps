@@ -14,16 +14,17 @@
 export const FORMS = ['tendrils', 'bubbles', 'runes', 'eyes', 'arcs', 'fangs', 'feathers', 'swarm', 'crystals', 'petals', 'void', 'prism', 'sand', 'chains', 'hands', 'notes', 'cinders', 'motes'] as const;
 export type Form = (typeof FORMS)[number];
 
-export const MOTIONS = ['fountain', 'spiral', 'implode', 'rain', 'orbit', 'scatter'] as const;
+export const MOTIONS = ['fountain', 'spiral', 'implode', 'rain', 'shed', 'orbit', 'scatter'] as const;
 export type Motion = (typeof MOTIONS)[number];
 
 export interface Signature {
   form: Form;
   motion: Motion;
   accent: number; // 0xrrggbb: the light the form is drawn in (a common foe's whole palette is drawn from it: render/attackLook.ts)
+  own?: number; // 0xrrggbb: the things' own colour, where they are matter and no light (Hypnos's petals): drawn as it is under the moon and the lantern, and kept through the realm's grade (render/particles.ts `own`)
 }
 
-const sig = (form: Form, motion: Motion, accent: number): Signature => ({ form, motion, accent });
+const sig = (form: Form, motion: Motion, accent: number, own?: number): Signature => ({ form, motion, accent, ...(own !== undefined && { own }) });
 
 /** The horrors (by element, as aoeLook.ts assigns it). */
 const HORRORS: Readonly<Record<string, Signature>> = {
@@ -35,8 +36,8 @@ const HORRORS: Readonly<Record<string, Signature>> = {
   hastur: sig('runes', 'orbit', 0xffe060), black_man: sig('void', 'implode', 0xff3060), simon_orne: sig('sand', 'rain', 0xbff0e0), high_priest: sig('cinders', 'spiral', 0xffd070), umr_at_tawil: sig('prism', 'orbit', 0xa0d0ff), zkauba: sig('arcs', 'scatter', 0xc0e8ff),
   // stain
   tsathoggua: sig('bubbles', 'implode', 0xd09060), yeb: sig('hands', 'spiral', 0x90a0e0), ephraim_waite: sig('eyes', 'orbit', 0xe090b0), the_hound: sig('fangs', 'scatter', 0xff8040), lilith: sig('petals', 'spiral', 0xff6090),
-  // eye
-  ghatanothoa: sig('crystals', 'implode', 0xe8dcb0), haunter_of_the_dark: sig('void', 'orbit', 0x8c8cff), zann_window_thing: sig('notes', 'spiral', 0xb4a4ff), hypnos: sig('petals', 'rain', 0x88a8ff), other_gods: sig('eyes', 'scatter', 0xe868e8), nyarlathotep: sig('sand', 'spiral', 0xffc060),
+  // eye (Hypnos's petals are his poppies', as red as the crown he sheds them from: 2026-12-22, Phase 16c; they were the blue of his dream, and rained from the sky)
+  ghatanothoa: sig('crystals', 'implode', 0xe8dcb0), haunter_of_the_dark: sig('void', 'orbit', 0x8c8cff), zann_window_thing: sig('notes', 'spiral', 0xb4a4ff), hypnos: sig('petals', 'shed', 0xe8503c, 0xa01420), other_gods: sig('eyes', 'scatter', 0xe868e8), nyarlathotep: sig('sand', 'spiral', 0xffc060),
   // coil
   yig: sig('fangs', 'spiral', 0xd8e060), medusa_gorgon: sig('crystals', 'fountain', 0xb8e898), daemon_pipers: sig('notes', 'orbit', 0xff88c8),
   // spore
