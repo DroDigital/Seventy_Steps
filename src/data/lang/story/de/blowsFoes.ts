@@ -333,4 +333,18 @@ export const DE_BLOWSFOES: StoryTable = {
     "Its head lifts in a scream that takes the mind. Close in, or break its sight.": "Sein Kopf hebt sich zu einem Schrei, der den Geist raubt. Rückt heran, oder brecht seine Sicht.",
     "Its wings snap and shake off three shards of rime and nitre. Step between them.": "Seine Schwingen knallen und schütteln drei Splitter aus Reif und Salpeter ab. Tretet zwischen sie.",
   },
+  venusian_man_lizard: { // (2026-12-22, Phase 18a)
+    "The sword comes straight from the hip. Guard it, or step off its line.": "Das Schwert kommt gerade aus der Hüfte. Blockt es, oder tretet aus seiner Linie.",
+    "The sword goes back past its right shoulder, then all the way across. Roll through it as it comes.": "Das Schwert geht hinter seine rechte Schulter zurück, dann ganz herüber. Rollt hindurch, wenn es kommt.",
+    "It treads on you as on a weed, one sucker foot and then the other. Guard the first; roll the second.": "Er tritt auf euch wie auf ein Unkraut, erst ein Saugfuß, dann der andere. Blockt den ersten, rollt beim zweiten.",
+    "It makes no cry. When the tube comes up to its mouth, step off the line of it.": "Er gibt keinen Laut. Wenn das Rohr an seinen Mund kommt, tretet aus dessen Linie.",
+    "The tentacles on its breast sway: it is laughing at you, and it takes the mind. Break the sight of it.": "Die Tentakel an seiner Brust wiegen sich: Er lacht euch aus, und das raubt den Geist. Brecht den Blick darauf.",
+  },
+  yekubian: { // (2026-12-22, Phase 18a)
+    "One fore leg rakes across, quick and light. Guard it.": "Ein Vorderbein harkt quer herüber, schnell und leicht. Blockt es.",
+    "Its fore legs open to clasp you to it, and no guard holds them. Roll away as they open.": "Seine Vorderbeine öffnen sich, um euch an sich zu drücken, und kein Block hält sie. Rollt weg, wenn sie aufgehen.",
+    "It rears and lets its raised length fall on you, and its tail comes round after. Roll aside, then roll the tail.": "Er bäumt sich auf und fällt auf euch herab, dann schwingt der Schwanz herum. Rollt beiseite, dann vor dem Schwanz.",
+    "Harp strings, plucked, and a thread of blue lightning out of its metal box. Step off the line.": "Gezupfte Harfensaiten, dann ein Faden blauer Blitz aus seinem Metallkasten. Tretet aus der Linie.",
+    "It turns the mirror of its box on you, and what you see there is not yourself. Break the sight of it.": "Er wendet euch den Spiegel seines Kastens zu, und was ihr darin seht, seid nicht ihr. Brecht den Blick darauf.",
+  },
 };

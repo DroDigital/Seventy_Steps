@@ -144,7 +144,7 @@ export const ES_CREATURES: StoryTable = {
   venusian_man_lizard: {
     "Venusian Man-Lizard": "Hombre lagarto venusiano",
     "In the Walls of Eryx": "En los muros de Eryx",
-    "A thing of Venus, if the walls of Eryx are to be believed: a reptile with a man's bearing, speaking in the mind, doing quiet harm with a cold glass look.": "Una cosa de Venus, si hay que creer a los muros de Eryx: un reptil con porte de hombre, que habla en la mente y hace daño en silencio con una fría mirada vidriosa.",
+    "A man-lizard of Venus: a flat head, green skin like a frog's, stumps that end in suckers. They build, they pray to crystals, and they fight with swords and poison darts. When the tentacles on its breast sway, it is laughing.": "Un hombre lagarto de Venus: la cabeza plana, la piel verde como la de una rana, muñones que acaban en ventosas. Construyen, rezan a los cristales y pelean con espadas y dardos envenenados. Cuando se mecen los tentáculos de su pecho, es que se ríe.",
   },
   beast_in_the_cave: {
     "The Beast in the Cave": "La bestia en la cueva",

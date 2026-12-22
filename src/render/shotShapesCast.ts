@@ -5,7 +5,7 @@
  */
 
 import * as THREE from 'three';
-import { around, ball, BODY, BREATHE, DARK, FLAP, gem, HOT, PALE, part, plate, ring, rock, rod, slab, solid } from './shotKit';
+import { around, ball, BODY, BREATHE, DARK, FLAP, gem, HOT, limb, PALE, part, plate, ring, rock, rod, slab, solid } from './shotKit';
 
 /** Yog-Sothoth's "congeries of iridescent globes": five that cling, no two of a size. */
 export const globes = (): THREE.BufferGeometry =>
@@ -48,14 +48,17 @@ export const flare = (): THREE.BufferGeometry =>
     ball(0.42, HOT),
   ]);
 
-/** A cluster of crystals, as in the walls of Eryx: three long prisms, no two alike. */
-export const crystal = (): THREE.BufferGeometry =>
-  solid([
-    gem(1, PALE, [0, 0, 0], [0.36, 0.36, 1.45]),
-    gem(1, BODY, [0.2, 0.1, 0.1], [0.3, 0.3, 1.2], [0.5, 0.4, 0]),
-    gem(1, PALE, [-0.2, -0.1, -0.1], [0.28, 0.28, 1.1], [-0.4, 0.5, 0.5]),
-    ball(0.22, HOT),
+/** The Yekubian's lightning (2026-12-22, Phase 18a: the cubes' "threads of sapphire lightnings", lent to its box): one jagged thread, white where it
+ * runs and blue where it forks, thinning to nothing behind; it rolls fast about its line, so no two moments of it are alike. */
+export const spark = (): THREE.BufferGeometry => {
+  const line: [number, number, number][] = [[0, 0, 1.4], [0.2, 0.11, 1], [-0.17, -0.06, 0.62], [0.26, -0.2, 0.2], [-0.12, 0.2, -0.16], [0.16, 0.06, -0.6], [-0.06, -0.12, -0.98], [0.02, 0, -1.4]];
+  const forks: [number, [number, number, number]][] = [[1, [0.62, 0.3, 0.5]], [3, [0.6, -0.62, -0.28]], [4, [-0.6, 0.5, -0.6]], [5, [0.5, 0.36, -1.02]]];
+  return solid([
+    ...line.slice(1).map((p, i) => limb(line[i], p, 0.075 - 0.007 * i, 0.068 - 0.007 * i, i % 3 === 2 ? PALE : HOT)),
+    ...forks.map(([i, to]) => limb(line[i], to, 0.05, 0.008, BODY)),
+    gem(0.15, HOT, line[0], [0.8, 0.8, 1.8]),
   ]);
+};
 
 /** A gods' stone: a rough boulder with a second and a third knocked against it. */
 export const crag = (): THREE.BufferGeometry => solid([rock(0.85, BODY, [0, 0, 0], [1.1, 0.85, 1], 3), rock(0.5, PALE, [0.55, 0.35, 0.2], [1, 1, 1], 7), rock(0.4, DARK, [-0.5, -0.3, 0.3], [1, 1, 1], 11)]);

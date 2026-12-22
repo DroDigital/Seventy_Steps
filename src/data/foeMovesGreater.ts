@@ -190,4 +190,19 @@ export const GREATER_FOE_MOVES = {
     shantak_scream: own('roar', { windup: 50, active: 40, recovery: 34, range: [3, 10], sanity: 0.6, by: 'head', from: 'mouth' }, 'Its head lifts in a scream that takes the mind. Close in, or break its sight.'),
     shantak_nitre: own('projectile_fan', { windup: 48, active: 1, recovery: 42, power: 0.1, poise: 0.1, range: [3, 10], bolts: { count: 3, spread: 40, speed: 9, radius: 0.24, at: [0, 2.8, 2.44] }, by: 'wings', from: 'wingtips' }, 'Its wings snap and shake off three shards of rime and nitre. Step between them.'),
   },
+  // The Yekubian ("The Challenge from Beyond", Lovecraft's part: "a gigantic, pale-grey worm or centipede, as large around as a man and twice
+  // as long, with a disc-like, apparently eyeless, cilia-fringed head bearing a purple central orifice", "the legs, or at least two pairs of
+  // them, serving as arms", "a fan-shaped tail of some grey membrane", "a metal box of bizarre proportions and glassy, mirror-like surfaces";
+  // Howard's: one "reared and toppled"; docs/creature_models/yekubian.md, decided 2026-12-22, Phase 18a). A fore leg rakes (`yekub_rake`),
+  // the front pair clasps (`yekub_clasp`), the raised half falls and the tail comes round after it (`yekub_topple`, `_2`); from afar a thread
+  // of lightning leaves its box (`yekub_spark`: the cubes' "threads of sapphire lightnings"), and it turns the box's mirror on you
+  // (`yekub_mirror`), which takes the mind. It has no eye and no throat: nothing looks at you, and nothing cries.
+  yekubian: {
+    yekub_rake: own('sweep', { windup: 22, active: 6, recovery: 22, power: 0.3, poise: 0.4, range: [0, 3], reach: 1.35, radius: 0.42, height: 0.6, arc: [60, -30], lunge: 0.9, by: 'armR' }, 'One fore leg rakes across, quick and light. Guard it.'),
+    yekub_clasp: own('grab', { windup: 38, active: 6, recovery: 42, power: 0.7, poise: 0.6, range: [0, 1.9], reach: 1.15, radius: 0.55, height: 0.6, arc: [35, -35], lunge: 0.3, by: 'arms' }, 'Its fore legs open to clasp you to it, and no guard holds them. Roll away as they open.'),
+    yekub_topple: own('slam', { windup: 34, active: 6, recovery: 10, power: 0.3, poise: 0.8, range: [0, 3], reach: 1.45, radius: 0.6, height: 0.25, arc: [0, 0], lunge: 0.8, follow: 'yekub_topple_2', by: 'forebody' }, 'It rears and lets its raised length fall on you, and its tail comes round after. Roll aside, then roll the tail.'),
+    yekub_topple_2: link('sweep', { windup: 26, active: 14, recovery: 38, power: 0.4, poise: 0.7, reach: 1.55, radius: 0.5, height: 0.25, arc: [-110, 40], lunge: 0, by: 'tail' }),
+    yekub_spark: own('projectile', { windup: 48, active: 1, recovery: 40, power: 0.6, poise: 0.3, range: [3, 18], bolts: { speed: 12, radius: 0.22, at: [0, 1.1, 1.2] }, by: 'box', from: 'face' }, 'Harp strings, plucked, and a thread of blue lightning out of its metal box. Step off the line.'),
+    yekub_mirror: own('gaze', { windup: 50, active: 26, recovery: 32, range: [3, 18], sanity: 0.5, by: 'box', from: 'face' }, 'It turns the mirror of its box on you, and what you see there is not yourself. Break the sight of it.'),
+  },
 } as const satisfies OwnTable;

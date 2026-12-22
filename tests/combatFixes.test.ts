@@ -28,12 +28,12 @@ describe('playtest round 7: combat', () => {
     }
   });
 
-  it('and the six of Phase 16b from every side, standing as near as their bodies let one: the bhole\'s low tail side too', () => {
+  it('and the six of Phase 16b and the two of Phase 18a from every side, standing as near as their bodies let one: the bhole\'s low tail side too', () => {
     const g = createGame();
     const blows: HitDef[] = [PLAYER_MOVES as MoveSet, ...Object.values(WEAPONS).map((w) => w.moves as MoveSet)].flatMap((set) => Object.values(set).flatMap((m) => m.hit ?? []));
     expect(blows.length).toBeGreaterThan(20);
     const feet = { x: 0, y: 0, z: 0 };
-    for (const id of ['wamp', 'gnorri', 'being_of_ib', 'gug', 'dhole', 'shantak']) {
+    for (const id of ['wamp', 'gnorri', 'being_of_ib', 'gug', 'dhole', 'shantak', 'venusian_man_lizard', 'yekubian']) {
       const probe = spawnCreature(g, id, { x: 0, z: 30, yaw: 0 })!;
       const away = g.ecs.c.body.get(probe)!.radius + 0.4;
       g.ecs.despawn(probe);

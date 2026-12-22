@@ -301,3 +301,22 @@ Universal License"; no credit is required). The author's painted frames (public/
   generated on its own (task 01a29ad6-51b8-749d-9ecf-9015cf5ba248) and laid eight times. The joining of the two, the eyes, lids, beak
   and feelers, the skeleton, weights, clips, blows, morphs, paint and hurt bake made in this repository
   (docs/creature_models/star_spawn.md).
+- `venusian_man_lizard.s7m` (Phase 18a, 2026-12-22): the Venusian man-lizard, its body, stump, snout, tentacle, sword, dart tube and
+  pouch generated with Tripo AI on the author's account from the sheet's prompts (text to model; body task
+  01a29e67-52ed-738d-a9f3-b5bbed3aad59, gen `a3`, GLB export 01a29e6a-b019-7292-9fc8-36f3c4e2f34a, rigged by Tripo on its biped rig,
+  task 01a29e75-db30-722c-86f2-01817bc2ebfd, GLB export 01a29e7a-7cd4-7032-8a40-65a30b072225; stump task
+  01a29e6c-8b34-75bf-83a5-8e5b0805be96, part `p1`, GLB export 01a29e6e-6f11-74fc-a443-5667e0133114; snout task
+  01a29e6c-8ec2-7c6f-b5e1-50ce173bd04a, part `p1`, GLB export 01a29e6e-70a9-7c6e-8719-024343af4228; tentacle task
+  01a29e5c-d542-7be1-8a5f-76d92bbc1257, part `p1`, GLB export 01a29e5e-aae7-7c99-8173-4469502ec48d; sword task
+  01a29e67-5d5e-7eb5-b696-5a0a6b2fc06e, part `p2`, GLB export 01a29e6a-b532-7065-b656-2ace4c83c0f2; tube task
+  01a29e61-753a-73fc-8f67-5097bc435c8c, part `p1`, GLB export 01a29e64-8628-7da0-b89a-e78a024481d6; pouch task
+  01a29e61-79f4-7c88-ae82-f12dc8c1fbe2, part `p1`, GLB export 01a29e64-87cf-76c3-9ab0-642f691894d8); the parts' joining to the body,
+  skeleton, weights, clips, blows, paint and hurt bake made in this repository (docs/creature_models/venusian_man_lizard.md).
+- `yekubian.s7m` (Phase 18a, 2026-12-22): the Yekubian, its trunk, arm, leg, comb and box generated with Tripo AI on the author's
+  account from the sheet's prompts (text to model; body task 01a29e60-9d5c-76fb-9d61-bfe45432ea62, gen `a2`, GLB export
+  01a29e64-7d81-78e0-b47c-c78975f1ea9a; arm task 01a29e60-a47f-72c7-8cd7-7b43a0c40007, part `p2`, GLB export
+  01a29e64-80e6-78f7-a5ed-7dc006de4d7f, set four times; leg task 01a29e60-a7f6-7e2b-97e9-8b27afc80e3c, part `p2`, GLB export
+  01a29e64-8295-7ed1-8f0e-d0d5ffa0962f, set twelve times; comb task 01a29e67-59df-7b2a-ac06-3b866e568470, part `p1`, GLB export
+  01a29e6a-b378-73a0-a2b4-f18ef18731d1; box task 01a29e61-7d5f-7e15-8436-2fc1a10aa51f, part `p1`, GLB export
+  01a29e64-897d-7650-8184-b3fddcb46a0a; its spikes and fringe the man-lizard's tentacle above; none rigged by Tripo), its joining,
+  skeleton, weights, morphs, clips, blows, paint and hurt bake made in this repository (docs/creature_models/yekubian.md).

@@ -160,15 +160,15 @@ describe('sanity drains', () => {
     g.ecs.c.brain.delete(gazer);
     g.ecs.c.dread.get(gazer)!.aura = 0;
     g.mind.seen.add('yekubian'); // no first-sight shock
-    const gaze = g.ecs.c.actor.get(gazer)!.moves.gaze.sanity!;
+    const gaze = g.ecs.c.actor.get(gazer)!.moves.yekub_mirror.sanity!; // (its own gaze since 2026-12-22, Phase 18a)
     expect(gaze.sight).toBe(true);
     place(g, gazer, -8, -2, 0);
     place(g, g.player.id, -8, 4, Math.PI);
-    startMove(g.ecs.c.actor.get(gazer)!, 'gaze');
+    startMove(g.ecs.c.actor.get(gazer)!, 'yekub_mirror');
     steps(g, 80);
     expect(g.mind.sanity).toBe(100);
     place(g, g.player.id, -4, 4, Math.PI);
-    startMove(g.ecs.c.actor.get(gazer)!, 'gaze');
+    startMove(g.ecs.c.actor.get(gazer)!, 'yekub_mirror');
     steps(g, 80);
     expect(g.mind.sanity).toBeCloseTo(100 - gaze.amount * blowWeight('greater'), 5);
   });

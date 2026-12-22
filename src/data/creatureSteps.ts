@@ -75,6 +75,8 @@ export const OWN_STEP: Readonly<Record<string, { set: SampleSetId; gain: number;
   ...(__DEMO__ ? {} : {
     dunwich_horror: { set: 'slime', gain: 2.6, pitch: 0.42, feet: { hind: 4, fore: 0, walk: 0.4, run: 0.8, soft: true }, gap: 0.42 }, // (none in the demo, which has no Horror)
     wamp: { set: 'smack', gain: 0.3, pitch: 1.05, feet: { hind: 4, fore: 4, walk: 0.11, run: 0.4, soft: true }, gap: 0.12 }, // "web-footed": eight small webs slapping in a quick scuttle, at most eight heard a second (2026-12-21, Phase 16b)
+    venusian_man_lizard: { set: 'smack', gain: 0.5, pitch: 0.7, feet: { hind: 2, fore: 0, walk: 0.56, run: 1.06, soft: true } }, // "the suction discs on its stumps": each pulled wet off the ground (2026-12-22, Phase 18a)
+    yekubian: { set: 'click', gain: 0.5, pitch: 1.25, feet: { hind: 6, fore: 0, walk: 0.44, run: 0.53 }, gap: 0.07 }, // "glided on its rear pairs of legs": the dry patter of twelve hard claws, at most one heard in four frames (2026-12-22, Phase 18a)
     albino_penguin: { set: 'smack', gain: 0.45, pitch: 0.72, feet: { hind: 2, fore: 0, walk: 0.24, run: 0.36, soft: true } }, // broad webbed feet slapping snow and cavern stone ("occasional penguin tracks"; 2026-12-16, Phase 13a)
     nug: { set: 'flesh', gain: 2.2, pitch: 0.5, feet: { hind: 2, fore: 2, walk: 0.31, run: 0.5, soft: true } }, // the pale twin's model goes on its knuckles and folded hind legs, a wet weight of flesh (2026-12-21, Phase 15d; its sprite is a blob, which has none)
     high_priest: { set: 'flesh', gain: 1.4, pitch: 0.62, feet: { hind: 2, fore: 0, walk: 0.34, run: 0.6, soft: true } }, // "the stealthy padding of shapeless paws on the stones behind him", under the silk and out of it (2026-12-22, Phase 16c)

@@ -60,6 +60,8 @@ describe('shot looks', () => {
     expect(shotLook('dhole', true).form).toBe('slime');
     expect(shotLook('gnorri').form).toBe('meander'); // (2026-12-21, Phase 16b: a stone of its labyrinth, and its brine)
     expect(shotLook('gnorri', true).form).toBe('bubbles');
+    expect(shotLook('venusian_man_lizard').form).toBe('blowdart'); // (2026-12-22, Phase 18a: its poison dart, and a thread of the cubes' lightning)
+    expect(shotLook('yekubian').form).toBe('spark');
     expect(shotLook(undefined).form).toBe('shard');
   });
 

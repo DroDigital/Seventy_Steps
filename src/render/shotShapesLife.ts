@@ -223,15 +223,6 @@ export const cranium = (): THREE.BufferGeometry =>
     ...[-0.45, -0.1, 0.25].map((z) => slab(0.06, 0.08, 0.3, DARK, [0.3, 0.42, z], [0, 0, 0.5])),
   ]);
 
-/** The Yekubians' lens: a disc of faceted glass in a rim, a bright point at its middle, four studs. */
-export const lens = (): THREE.BufferGeometry =>
-  solid([
-    ball(1, PALE, [0, 0, 0], [1, 1, 0.22]),
-    ring(1, 0.12, BODY, [0, 0, 0], [0, 0, 0], [1, 1, 1], 10),
-    ball(0.3, HOT, [0, 0, 0.18]),
-    ...around(4, (a) => gem(0.14, BODY, [Math.cos(a) * 1.05, Math.sin(a) * 1.05, 0])),
-  ]);
-
 /** The Shoggoth's slime-blister (2026-12-17, Phase 13b): a viscous tar bladder of fused bubbles with two greenish eye-pustules and a puckered orifice, trailing oily drops. */
 export const blister = (): THREE.BufferGeometry =>
   solid([

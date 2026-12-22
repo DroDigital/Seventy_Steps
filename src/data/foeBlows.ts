@@ -117,14 +117,14 @@ export const FOE_BLOWS: Readonly<Record<string, FoeBlow>> = {
   // Pnakotus, Eryx, Greenland, the Mountains and the stars
   nameless_city_reptile: blow('jaws', 'drag', 'dust', [0xf0eec5, 0x8db262, 0x23574a]), // a fanged desert reptile, bite and lunge: jaws dragged, dust; desert olive to deep teal
   hybrid_mummy: blow('ripple', 'settle', 'dust', [0xeef0c5, 0xc29d5d, 0x572324]), // a sand-and-gold mummy under the pyramids, slam and grab: a ripple settling, dust; gold to oxide
-  venusian_man_lizard: blow('lash', 'drag', 'none', [0xdff0c5, 0x65a36d, 0x234757], 'glint'), // a lizard of Eryx's crystal walls, a tail's sweep and a bolt: a lash, a glint at the wound; fern green to deep cyan
+  venusian_man_lizard: blow('lash', 'drag', 'none', [0xdff0c5, 0x65a36d, 0x234757], 'glint'), // Eryx's man-lizard (its own blows since 2026-12-22, OWN_BLOWS): the breast tentacles' lash, a glint of its blade at the wound; fern green to deep cyan
   albino_penguin: blow('crescent', 'flutter', 'down', [0xd5def0, 0xa4b9bd, 0x2e3366]), // blind, white, a flipper's slap: a crescent, fluttering, down; snow to midnight
   gnoph_keh: blow('rake', 'drag', 'frost', [0xc5f0e0, 0x63a9c7, 0x2a2357]), // the hairy white horror of the ice, sweep and bite: a rake dragged, frost; glacier cyan to indigo
   mi_go: blow('swirl', 'pulse', 'spore', [0xe3c5f0, 0xc280aa, 0x3a2459], 'dash'), // winged fungi of Yuggoth, bolt, grab and a beam: a swirl in two beats, spores, a tick; pale orchid to violet
   yithian: blow('glint', 'drag', 'mote', [0xc5dff0, 0x7b76cc, 0x4a2357], 'swirl'), // the Great Race's cone, bolt, beam and sweep: a glint dragged, a swirl at the wound, motes; periwinkle to violet
   yithian_archivist: blow('eye', 'bloom', 'mote', [0xd3c5f0, 0xbd79b7, 0x57232b], 'glint'), // ally; the archivist's gaze and bolt: an eye blooming, a glint, motes; orchid to wine
   algol_light_being: blow('glint', 'pulse', 'ember', [0xffffff, 0xbad0ff, 0x243a66]), // ally; the Brother of Light, its one blow the burning beam (2026-12-06: the bolt cut; "white, plain light": the whitest path the drift rule allows, white to a barely cooler white to dusk, so its beam's line is 0xe7efff and its core whiter): a glint pulsing, embers
-  yekubian: blow('eye', 'pulse', 'mote', [0xc5e1f0, 0x7770c2, 0x234e57]), // a mind from Yekub, bolt, gaze and grab: an eye in two beats, motes; periwinkle to deep teal
+  yekubian: blow('eye', 'pulse', 'mote', [0xc5e1f0, 0x7770c2, 0x234e57]), // a mind from Yekub (its own blows since 2026-12-22, OWN_BLOWS, none of them an eye: it has none), an eye in two beats, motes; periwinkle to deep teal
   being_from_beyond: blow('plume', 'pulse', 'ichor', [0xf0c5cf, 0xaf78c2, 0x232b57]), // "semi-fluid" ink: a cloud of it spreading in two beats, dark beads; the resonator's orchid to blue (2026-12-04: its filaments and the eye at the wound are gone, which its tale never gave it)
 };
 
@@ -452,6 +452,22 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     shantak_toss_3: mine('shantak', 'jaws', 'pulse', 'none'), // the late bite
     shantak_scream: mine('shantak', 'swirl', 'bloom', 'none'), // the scream
     shantak_nitre: mine('shantak', 'glint', 'snap', 'none'), // rime and nitre: the three shards are the frost, and shed no more of it
+  },
+  venusian_man_lizard: { // (2026-12-22, Phase 18a)
+    eryx_thrust: mine('venusian_man_lizard', 'dash', 'snap', 'none', 'glint'), // the sword's point, straight in
+    eryx_cut: mine('venusian_man_lizard', 'crescent', 'drag', 'none', 'glint'), // the sword's edge, all the way across
+    eryx_tread: mine('venusian_man_lizard', 'ripple', 'bloom', 'brine'), // a sucker foot stamped down, the wet pressed out
+    eryx_tread_2: mine('venusian_man_lizard', 'splat', 'settle', 'brine'), // the other, with its whole weight
+    eryx_dart: mine('venusian_man_lizard', 'dash', 'snap', 'ichor'), // the dart's one stitch, a drop off its wet head
+    eryx_mirth: mine('venusian_man_lizard', 'lash', 'flutter', 'none'), // four tentacles swaying: its laugh
+  },
+  yekubian: { // (2026-12-22, Phase 18a; it has no eye, so no blow of its own leaves that mark)
+    yekub_rake: mine('yekubian', 'rake', 'snap', 'none'), // one fore leg's claws
+    yekub_clasp: mine('yekubian', 'jaws', 'drag', 'ichor'), // the front pair closing
+    yekub_topple: mine('yekubian', 'ripple', 'settle', 'dust'), // the raised length falling
+    yekub_topple_2: mine('yekubian', 'crescent', 'drag', 'dust'), // the tail's fan coming round
+    yekub_spark: mine('yekubian', 'glint', 'snap', 'mote'), // the thread of lightning
+    yekub_mirror: mine('yekubian', 'glint', 'pulse', 'mote'), // the mirror, flashed twice
   },
   rat_swarm: { rats_devour: mine('rat_swarm', 'dash', 'flutter', 'down') }, // (2026-12-02, Phase 3) its one blow is its creature's line: nips, fluttering, fur
   moon_bog_wraith: { // (2026-12-02, Phase 3)

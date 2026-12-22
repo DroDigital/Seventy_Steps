@@ -42,7 +42,7 @@ export const FR_CREATURESMORE: StoryTable = {
   yekubian: {
     "Yekubian": "Yékubien",
     "The Challenge from Beyond": "Le Défi de l'au-delà",
-    "A being from the planet Yekub, who understood the human body better than its owner did, and spoke through the hum of the lamp.": "Un être de la planète Yekub, qui comprenait le corps humain mieux que son propriétaire, et parlait par le bourdonnement de la lampe.",
+    "A worm of Yekub, grey, man-thick and twice a man's length, that sends crystal cubes across the stars to trade its mind for whatever looks into them. It speaks with the red spikes about its neck. It never could manage a man's body.": "Un ver de Yekub, gris, gros comme un homme et long comme deux, qui envoie des cubes de cristal à travers les étoiles pour échanger son esprit contre celui de qui y plonge le regard. Il parle avec les pointes rouges qui entourent son cou. Il n'a jamais su se servir du corps d'un homme.",
   },
   being_from_beyond: {
     "Being from Beyond": "Être de l'au-delà",

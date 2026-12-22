@@ -3,7 +3,7 @@
  * met against the model's parts as the bones have them: the part it meets flinches along the blow, a wound stays where it landed
  * (a sphere in the rest pose, so it rides the skin), and a blade's killing cut takes off what it crossed at that part's joint,
  * with all that hangs from it. What is taken off is the model's own mesh once more, every other part drawn at the joint it was
- * cut from (shaders/skin.ts), falling as a body of its own; both ends bleed (render/blood.ts). In the fight only a part no blow
+ * cut from (shaders/skin.ts), falling as a body of its own until it lies (modelLie.ts); both ends bleed (render/blood.ts). In the fight only a part no blow
  * of its own uses comes off (`sever: 'any'`). A limb with no bone in it falls limp and draws itself back (modelLimp.ts). Settings › Accessibility › Gore governs it all (GORE_SETTING).
  */
 
@@ -14,6 +14,7 @@ import { GORE_SETTING, type Blood } from '../blood';
 import { SKIN_BONE, SKIN_HEADER, SKIN_PARTS, SKIN_WOUNDS } from '../shaders/skin';
 import { BLOW_CODE, createBlowReader, type Blow } from './modelBlows';
 import type { CreatureModel } from './modelFormat';
+import { cutLoose, fall, floorUnder, type Falling } from './modelLie';
 import { cordGone, cordOf, layCord, stepCord, type Cord } from './modelLimp';
 import { partJoints, partNear, restOf, restWay } from './modelParts';
 import { carryTexels, copyPose, createPose, pointOn, swells, type Pose } from './modelPose';
@@ -38,11 +39,10 @@ export interface GoreBody {
   pooled: boolean;
 }
 
-interface Piece {
+interface Piece extends Falling {
   owner: Entity; model: CreatureModel; skin: string; root: number;
   texels: Float32Array; head: Float32Array; table: Float32Array; // its bones as they were, its state, its part table
-  pivot: [number, number, number]; off: [number, number, number]; vel: [number, number, number];
-  axis: [number, number, number]; angle: number; rate: number; clear: number; born: number; landed: boolean; bounced: boolean; dripped: number;
+  pivot: [number, number, number]; born: number; dripped: number;
   cord: Cord | null; creep: number; // limp, it draws itself back to its body at so many metres a second (data/gore.ts CREEPS); null: it falls stiff, and lies
 }
 
@@ -98,17 +98,15 @@ export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Ent
     const speed = (GORE_FX.speed[0] + Math.random() * (GORE_FX.speed[1] - GORE_FX.speed[0])) * heavy * tear;
     const level = Math.hypot(blow.dx, blow.dz) || 1;
     const [ux, uz] = [blow.dx / level, blow.dz / level];
-    const thrown = {
-      vel: [ux * speed, (MODEL_GORE.lift[0] + Math.random() * (MODEL_GORE.lift[1] - MODEL_GORE.lift[0])) * heavy * tear * tear, uz * speed] as Piece['vel'],
-      axis: [uz, 0, -ux] as Piece['axis'], rate: MODEL_GORE.spin[0] + Math.random() * (MODEL_GORE.spin[1] - MODEL_GORE.spin[0]),
-    };
+    const vel: Falling['vel'] = [ux * speed, (MODEL_GORE.lift[0] + Math.random() * (MODEL_GORE.lift[1] - MODEL_GORE.lift[0])) * heavy * tear * tear, uz * speed];
+    const spin = MODEL_GORE.spin[0] + Math.random() * (MODEL_GORE.spin[1] - MODEL_GORE.spin[0]);
     if (pieces.length >= MODEL_GORE.pieces) pieces.shift();
     pieces.push({
       owner: c.id, model: c.model, skin: c.skin, root: part, table,
       texels: c.rows.slice(c.o + SKIN_HEADER * 4, c.o + SKIN_HEADER * 4 + row), head: c.rows.slice(c.o, c.o + 16),
-      pivot: [P.x - place[0], P.y - place[1], P.z - place[2]], off: [0, 0, 0], ...thrown, angle: 0,
-      clear: (c.model.parts[part].capsules[0]?.[7] ?? 0.08) * c.scale, born: c.time, landed: false, bounced: false, dripped: c.time,
-      creep, cord: creep > 0 ? cordOf(c.model, part, c.mats, place, c.scale, thrown) : null,
+      pivot: [P.x - place[0], P.y - place[1], P.z - place[2]], born: c.time, dripped: c.time,
+      ...cutLoose(c.model, c.mats, c.scale, j, P, [ux, uz], vel, spin, floorUnder((x, z) => g.world.ground(x, z), P, place[0], place[2])),
+      creep, cord: creep > 0 ? cordOf(c.model, part, c.mats, place, c.scale, { vel, axis: [uz, 0, -ux], rate: spin }) : null,
     });
     const kind = blood?.kindOf(c.id) ?? 'none';
     blood?.gush(P, { x: ux, z: uz }, kind, 0.5 + 0.5 * c.scale, c.time);
@@ -122,18 +120,13 @@ export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Ent
     blood?.spray(at, { x: -vx, z: -vz }, blood.kindOf(p.owner), 2, 1.1, time);
   };
 
-  /** A stiff piece in the air: it turns over as it falls, and comes down once more before it lies. */
+  /** A stiff piece on its way: it turns over as it falls, and on the ground until it lies there (modelLie.ts). */
   const tumble = (p: Piece, time: number, dt: number): void => {
-    p.vel[1] -= 9.8 * dt;
-    for (let k = 0; k < 3; k++) p.off[k] += p.vel[k] * dt;
-    p.angle += p.rate * dt;
-    const at = { x: p.head[12] + p.pivot[0] + p.off[0], y: p.head[13] + p.pivot[1] + p.off[1], z: p.head[14] + p.pivot[2] + p.off[2] };
-    const ground = g.world.ground(at.x, at.z) + p.clear;
+    const [x, y, z] = [p.head[12] + p.pivot[0], p.head[13] + p.pivot[1], p.head[14] + p.pivot[2]];
+    fall(p, dt, (ax, az) => g.world.ground(x + ax, z + az) - y);
+    const at = { x: x + p.off[0], y: y + p.off[1], z: z + p.off[2] };
     bleed(p, at, p.vel[0], p.vel[2], time);
-    if (at.y > ground || p.vel[1] >= 0) return;
-    p.off[1] += ground - at.y;
-    if (!p.bounced) [p.bounced, p.vel[0], p.vel[1], p.vel[2], p.rate] = [true, p.vel[0] * 0.45, -p.vel[1] * 0.22, p.vel[2] * 0.45, p.rate * 0.4];
-    else { p.landed = true; blood?.pool(at.x, at.z, blood.kindOf(p.owner), GORE_FX.poolSize[0] * 0.6, time); }
+    if (p.landed) blood?.pool(at.x, at.z, blood.kindOf(p.owner), GORE_FX.poolSize[0] * 0.6, time);
   };
 
   /** A limp one: it falls, lies, and draws itself back to its body, wherever that is by then, or where it last was (modelLimp.ts). */

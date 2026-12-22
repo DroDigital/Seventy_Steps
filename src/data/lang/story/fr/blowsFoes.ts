@@ -333,4 +333,18 @@ export const FR_BLOWSFOES: StoryTable = {
     "Its head lifts in a scream that takes the mind. Close in, or break its sight.": "Sa tête se lève dans un cri qui prend l'esprit. Approchez, ou rompez sa vue.",
     "Its wings snap and shake off three shards of rime and nitre. Step between them.": "Ses ailes claquent et secouent trois éclats de givre et de nitre. Passez entre eux.",
   },
+  venusian_man_lizard: { // (2026-12-22, Phase 18a)
+    "The sword comes straight from the hip. Guard it, or step off its line.": "L'épée part droit de la hanche. Parez-la, ou sortez de sa ligne.",
+    "The sword goes back past its right shoulder, then all the way across. Roll through it as it comes.": "L'épée recule derrière son épaule droite, puis balaie tout l'espace. Roulez au travers quand elle vient.",
+    "It treads on you as on a weed, one sucker foot and then the other. Guard the first; roll the second.": "Il vous piétine comme une mauvaise herbe, une ventouse puis l'autre. Parez la première, roulez à la seconde.",
+    "It makes no cry. When the tube comes up to its mouth, step off the line of it.": "Il ne pousse aucun cri. Quand le tube monte à sa bouche, sortez de sa ligne.",
+    "The tentacles on its breast sway: it is laughing at you, and it takes the mind. Break the sight of it.": "Les tentacules de sa poitrine se balancent : il rit de vous, et cela prend l'esprit. Rompez la vue.",
+  },
+  yekubian: { // (2026-12-22, Phase 18a)
+    "One fore leg rakes across, quick and light. Guard it.": "Une patte de devant griffe en travers, vive et légère. Parez-la.",
+    "Its fore legs open to clasp you to it, and no guard holds them. Roll away as they open.": "Ses pattes de devant s'ouvrent pour vous serrer contre lui, et nulle garde ne les tient. Roulez quand elles s'ouvrent.",
+    "It rears and lets its raised length fall on you, and its tail comes round after. Roll aside, then roll the tail.": "Il se dresse et s'abat sur vous de toute sa hauteur, puis sa queue balaie. Roulez de côté, puis roulez sous la queue.",
+    "Harp strings, plucked, and a thread of blue lightning out of its metal box. Step off the line.": "Des cordes de harpe, pincées, puis un fil d'éclair bleu hors de sa boîte de métal. Sortez de la ligne.",
+    "It turns the mirror of its box on you, and what you see there is not yourself. Break the sight of it.": "Il tourne vers vous le miroir de sa boîte, et ce que vous y voyez n'est pas vous. Rompez la vue.",
+  },
 };

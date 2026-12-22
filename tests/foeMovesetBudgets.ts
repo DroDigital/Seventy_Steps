@@ -47,6 +47,8 @@ export const WAS: Readonly<Record<string, readonly LibraryId[]>> = {
   gug: ['slam', 'seize', 'sweep'], // (2026-12-21, Phase 16b)
   dhole: ['bite', 'slam', 'spit'], // (2026-12-21, Phase 16b)
   shantak: ['dive', 'bite', 'charge'], // (2026-12-21, Phase 16b)
+  venusian_man_lizard: ['projectile', 'sweep'], // (2026-12-22, Phase 18a)
+  yekubian: ['projectile', 'gaze', 'grab'], // (2026-12-22, Phase 18a)
 };
 
 /**
@@ -97,6 +99,8 @@ export const WEIGHS: Readonly<Record<string, number>> = {
   gug: 4, // its slam, seize and sweep had 4 (2026-12-21, Phase 16b: its sheet; the standing stone and the grimace are new jobs)
   dhole: 3.2, // its bite, slam and spit had 3.2 (2026-12-21, Phase 16b: its sheet; the writhe and the tunnel are new jobs)
   shantak: 4, // its dive, bite and charge had 4 (2026-12-21, Phase 16b: its sheet; the buffet, the toss, the scream and the nitre are new jobs)
+  venusian_man_lizard: 1.9, // its bolt and sweep had 1.9 (2026-12-22, Phase 18a: its sheet; the thrust, the tread and the laugh are new jobs)
+  yekubian: 2.3, // its bolt, gaze and grab had 2.3 (2026-12-22, Phase 18a: its sheet; the rake and the topple with its tail are new jobs)
 };
 
 /**
