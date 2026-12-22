@@ -183,7 +183,7 @@ def main():
             print(f'  NOTE {name}: {len(unseen)} pairs with a loose part pass in (LOOSE_PARTS: unseen in play, not a fault)')
         pairs = {k: r for k, r in pairs.items() if not set(k) & loose}
         lines = hitsay.say(name, pairs, cloth, soft)
-        if name in hitsay.ADVISORY:  # (a death, a change of phase: its worst frames said, no fault)
+        if hitsay.said(name):  # (a death, a change of phase: its worst frames said, no fault)
             print('  NOTE nothing inside, advisory: ' + '\n       '.join(lines))
             continue
         say(not hitsay.fails(name, pairs, cloth, soft), 'nothing inside: ' + '\n       '.join(lines))

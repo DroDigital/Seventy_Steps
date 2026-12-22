@@ -15,12 +15,15 @@ interface Matter {
   colours?: Partial<Pick<AttackLook, 'danger' | 'line' | 'ring' | 'core' | 'ember'>>;
   sound: string; // a recorded set (data/samples.ts) laid under the burst
   gain: number;
+  dull?: true; // it breaks without a flash: plain matter, and nothing of the horror's own light in it
 }
 
 const FLAME: Rgb = [1, 0.5, 0.12];
 const GOLD: Rgb = [1, 0.86, 0.5];
 const BRICK: Rgb = [0.5, 0.24, 0.17];
 const PLASTER: Rgb = [0.82, 0.78, 0.7];
+const STONE: Rgb = [0.35, 0.35, 0.34];
+const STONE_DUST: Rgb = [0.55, 0.55, 0.54];
 
 export const MATTER: Readonly<Record<MarkLook, Matter>> = {
   tentacle: { motif: 'root', sound: 'slime', gain: 0.55 },
@@ -29,8 +32,12 @@ export const MATTER: Readonly<Record<MarkLook, Matter>> = {
   star: { motif: 'star', colours: { danger: GOLD, line: GOLD, ring: [1, 0.95, 0.75], core: [1, 1, 0.92], ember: [0.5, 0.3, 0.1] }, sound: 'strike', gain: 0.5 },
   flame: { motif: 'flame', colours: { danger: FLAME, line: [1, 0.78, 0.3], ring: [1, 0.62, 0.2], core: [1, 0.96, 0.75], ember: [0.5, 0.1, 0.02] }, sound: 'gust', gain: 0.5 },
   rubble: { motif: 'ash', colours: { danger: PLASTER, line: PLASTER, ring: BRICK, core: PLASTER, ember: [0.3, 0.27, 0.24] }, sound: 'rattle', gain: 0.6 }, // "loose bricks and plaster" ("The Unnamable", 2026-12-06): no light of its own
+  stone: { motif: 'ash', colours: { danger: PLASTER, line: PLASTER, ring: STONE, core: STONE_DUST, ember: [0.25, 0.25, 0.24] }, sound: 'rattle', gain: 0.75, dull: true }, // (2026-12-22, Phase 16c) blocks out of the carved dome over the High Priest's pit: grey, its dust with them
   bolt: { motif: 'star', colours: { danger: STORM_LOOK.danger, line: STORM_LOOK.line, ring: STORM_LOOK.ring, core: STORM_LOOK.core, ember: STORM_LOOK.ember }, sound: 'thunder', gain: 0.6 },
 };
+
+/** What falls onto its mark and breaks there: how large its pieces are, metres. It lights nothing. */
+export const FALLEN: Readonly<Partial<Record<MarkLook, readonly [number, number]>>> = { rubble: [0.22, 0.42], stone: [0.34, 0.66] };
 
 /** `base` (the horror's look) as this ground would have it: its element and, but for a tentacle's, its colours. */
 export function matterLook(base: AttackLook, k: MarkLook | undefined): AttackLook {

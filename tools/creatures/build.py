@@ -275,9 +275,16 @@ def main():
         import paint
         pages = paint.pages(mod, sk, lods, work, redo='paint' in redo)
         meta['pages'] = [s7m.page_block(blob, name, pal, tex) for name, pal, tex in pages]
-        meta['skins'] = {name: [i] for i, (name, _, _) in enumerate(pages)}
-        if getattr(mod, 'OWN_MATTER', False):  # its page's own colour (paint.matter): what the game tones it from, not its sprite's, and what its wounds throw
-            meta['matter'] = paint.matter(lods[0], *pages[0][1:])
+        turn = getattr(mod, 'TURN', None)  # a page a morph turns the skin to ({page, morph, from, reach}): painted as a skin is, but no variant's (modelMorphs.ts morphTurn)
+        meta['skins'] = {name: [i] for i, (name, _, _) in enumerate(pages) if not turn or name != turn['page']}
+        if turn:
+            assert turn['morph'] in mod.MORPHS, 'TURN names a morph it has not'
+            meta['turn'] = {**turn, 'page': [name for name, _, _ in pages].index(turn['page'])}
+        own = getattr(mod, 'OWN_MATTER', False)  # its page's own colour (paint.matter): what the game tones it from, not its sprite's, and what its wounds throw
+        if own:  # (or a colour it names: two bodies that share a cloth are toned alike, high_priest_cloth.MATTER)
+            meta['matter'] = paint.matter(lods[0], *pages[0][1:]) if own is True else [round(float(v), 3) for v in own]
+        if getattr(mod, 'LINED', False):  # garments with nobody to be seen in them: their insides are drawn too (shaders/skin.ts SKIN_LINED)
+            meta['lined'] = True
 
     if veiled:
         ribs, _ = formveil.block(mod, sk, blob, meta, a.grey, work, log)
@@ -322,8 +329,8 @@ def main():
     if a.module:
         open(os.path.join(work, 'model.ts'), 'w').write(s7m.as_module(data, 'MODEL'))
     json.dump({k: v for k, v in meta.items() if k not in ('lods', 'pages', 'clips')}, open(os.path.join(work, 'meta.json'), 'w'), indent=1)
-    for name in hitsay.ADVISORY:  # (said, its worst frames with it, but no fault)
-        lines = hitsay.say(name, hit.get(name, {}), cloth, soft) if name in hit else []
+    for name in filter(hitsay.said, hit):  # (said, its worst frames with it, but no fault)
+        lines = hitsay.say(name, hit[name], cloth, soft)
         if len(lines) > 1:
             print('\n'.join('  NOTE ' + line for line in lines), flush=True)
     if meta['selfHit']['faults']:

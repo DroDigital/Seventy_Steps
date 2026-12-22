@@ -32,6 +32,13 @@ export function morphShades(model: CreatureModel): [number, number, number, numb
   return out.some((v) => v > 0) ? out : null;
 }
 
+/** A page of its own that one of its morphs turns the skin to, no skin of any variant (tools/creatures/build.py `TURN`; shaders/skin.ts
+ * SKIN_FRAG_TURN): which page, which morph, and where on the rest pose the turn begins and how far it runs; null for a body with none. */
+export function morphTurn(model: CreatureModel): { page: number; morph: number; from: [number, number, number, number] } | null {
+  const t = model.meta.turn as { page: number; morph: string; from: [number, number, number]; reach: number } | undefined;
+  return t ? { page: t.page, morph: morphNames(model).indexOf(t.morph), from: [...t.from, t.reach] } : null;
+}
+
 /** Each morph's offset of every vertex of level `lod` (metres, three floats a vertex); none for a body without morphs. */
 export function morphOffsets(model: CreatureModel, lod: number): Float32Array[] {
   const level = model.lods[lod];

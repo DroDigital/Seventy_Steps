@@ -57,6 +57,24 @@ describe('particles v2 (round 51)', () => {
     expect(m[32 + 12]! - 9).toBeLessThan(8 * 0.25); // drag held it short of the free flight
   });
 
+  it("marks a creature's own things as its own, and draws nothing more while there are none (2026-12-22)", () => {
+    const { fx, batch, attr, camera } = rig();
+    const marks = batch.children[0] as THREE.InstancedMesh;
+    fx.spawn({ ...base, glow: true });
+    fx.update(0, camera);
+    expect(marks.visible).toBe(false);
+    fx.spawn({ ...base, x: 3, shape: 'petal', own: true, life: 0.2 });
+    fx.update(0.05, camera);
+    expect(marks.visible).toBe(true);
+    expect(marks.count).toBe(batch.count);
+    expect(marks.instanceMatrix).toBe(batch.instanceMatrix); // the same places, so the mark lies on the thing
+    expect((marks.material as THREE.ShaderMaterial).uniforms).toBe((batch.material as THREE.ShaderMaterial).uniforms); // and thinned by the same depth
+    expect([attr('aGlow').getX(0), attr('aGlow').getX(1)]).toEqual([1, -1]);
+    for (let t = 0.1; t < 0.5; t += 0.05) fx.update(t, camera);
+    expect(batch.count).toBe(1);
+    expect(marks.visible).toBe(false); // the petal has gone
+  });
+
   it('keeps to its capacity, dropping the oldest', () => {
     const { fx, batch, camera } = rig();
     for (let i = 0; i < CAPACITY + 200; i++) fx.spawn({ ...base, x: i, life: 5 });

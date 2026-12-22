@@ -7,8 +7,9 @@
  * own blending; a model's own `settle` (meta) lets each bone take longer over a start or a stop: Yig's coil unwinds as he sets off. A horror's acts are laid over whatever plays (2026-12-04): a clip once through as its phase changes or its arrival
  * bids (`act`), and its `speak` loop by its voice's loudness (`voice`, render/bossPresence.ts). A model with clips for a later phase of
  * its fight plays them from that phase on (data/modelStages.ts), the change laid on by the phase's act at its `swap` marker: before it
- * the act adds what it does from its first frame, after it what it has yet to do to its last. Pure but for its buffers: no Three.js,
- * and the simulation is read by the caller (modelViews.ts).
+ * the act adds what it does from its first frame, after it what it has yet to do to its last, and what the old clips and the new stand
+ * apart by beyond that is taken up as any change of clip is. Pure but for its buffers: no Three.js, and the simulation is read by the
+ * caller (modelViews.ts).
  */
 
 import { clipBase, staged } from '../../data/modelStages';
@@ -59,8 +60,9 @@ export interface ModelPlayer {
   update(input: PlayInput, marker?: (name: string) => void): Pose;
   /** A wound from `side`: its flinch begins. */
   hurt(side: HurtSide, time: number): void;
-  /** An act of its own (`phase`, `howl`): its clip once through, laid over whatever plays; nothing if it has no such clip. */
-  act(name: string, time: number): void;
+  /** An act of its own (`phase`, `howl`): its clip once through, laid over whatever plays; nothing if it has no such clip. `stage`: the phase
+   * whose clip it is (as a rule the one it plays now): a change of phase is the act of the phase it opens, before its clips are gone over to. */
+  act(name: string, time: number, stage?: number): void;
   /** What is playing, for the debug read-out. */
   readonly state: { clip: string; frame: number; walk: number; run: number; turn: number; act: { clip: string; frame: number } | null };
 }
@@ -160,8 +162,8 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
       const c = clip(`hurt_${side}`);
       if (c) flinch = { clip: c, at: time };
     },
-    act(name, time) {
-      const c = clip(name);
+    act(name, time, stage = shown) {
+      const c = staged(own, name, stage);
       if (c) acting = { clip: c, at: time, swapped: false, heard: -1 };
     },
     update(input, marker) {
@@ -238,7 +240,16 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
       }
       state.frame = frame; state.walk = wWalk; state.run = wRun; state.turn = wTurn;
       const fresh = time - drawnAt > MODEL_PLAY.stale;
-      if (quiet) key = now; // (the act carries the pose across: a blend toward the old clips would lay the change on twice)
+      if (quiet) { // (the act carries the pose across: a blend from the pose last drawn would lay the change on twice. What is left is how far the old clips had strayed from the pose the act began in: a hand held half a metre out jumped home in a frame, 2026-12-22, Hypnos)
+        if (!fresh) {
+          sampleClip(acting!.clip, acting!.heard, from);
+          sampleClip(acting!.clip, acting!.clip.frames, layer);
+          layPose(last, from, layer, 1); // the pose last drawn, as it would be with all of the act done: in the new clips' own terms
+          copyPose(last, before);
+          take(time, dt, false);
+        }
+        key = now;
+      }
       if (!fresh && (now !== key || (!now.startsWith('carried') && frame < lastFrame - 1))) take(time, dt, now.startsWith('carried') && key.startsWith('carried')); // a new move, or the same begun again
       else if (fresh) blendAt = -Infinity;
       key = now;
@@ -285,7 +296,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
         const age = time - acting.at;
         const f = age * 60;
         if (f >= acting.clip.frames || input.kind === 'death') acting = null;
-        else {
+        else if (f >= 0) { // (told before its time, it waits for it)
           state.act = { clip: acting.clip.name, frame: f };
           if (marker && f > acting.heard) passed(acting.clip, acting.heard, f, marker); // (2026-12-19: its sounds and its blood, on its own frames: modelMarks.ts)
           acting.heard = f;

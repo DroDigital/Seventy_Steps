@@ -8,7 +8,7 @@ tests/modelSelfHit.test.ts holds every shipped model to that record; check.py na
 Bones REACH joints apart or nearer (or kin) bend into each other at a joint: a crease is the skinning's, and a point is not measured
 against the skin of its own bone's neighbours. Inside is told by the winding number of the skin it is measured against (the solid angle
 its faces subtend, Jacobson et al. 2013), the openings left where the neighbours were taken away closed by a fan from each one's middle:
-a hole, a seam welded shut or a sheet drawn both ways (the rags) does not mislead it.
+a hole, a seam welded shut or a sheet drawn both ways (the rags) does not mislead it. It is summed quickly in winding.py.
 
 A morph a creature names as putting points away (`HIDES`, lod['hides']: Wilbur Whateley's feelers stowed under his buttoned coat) takes
 the points it moves out of the measure on every frame it weighs half or more: what is not drawn passes through nothing.
@@ -23,9 +23,9 @@ import hashlib
 import os
 
 import numpy as np
-from scipy.spatial import cKDTree
 
 from rig import qmul, qrot
+from winding import Knots
 
 VERSION = 1
 DEPTH = 0.025  # metres: skin may press into skin this deep (a hand laid on a thigh), no deeper; 1.5 cm until 2026-12-13 (the author: under a pixel at the default 640 x 360, 8 m off)
@@ -34,7 +34,7 @@ SOFT_DEPTH = 0.04  # metres: the chains of one soft part (a creature's SOFT_PART
 REACH = 2  # bones this many joints apart or nearer are neighbours at a joint
 MARGIN = 0.08  # how far about a point the skin it may be inside is sought: more than DEPTH and the skin's longest edge
 OWN = 0.1  # a bone that weighs this much on a point is one of its own
-GROUPS, PAIRS, SLACK = 8, 200_000, 1e-9  # how the pairs are sought and held (_near): none of them changes what is measured
+PAIRS, SLACK = 200_000, 1e-9  # how the pairs are sought and held (_near): neither changes what is measured
 
 
 def _apart(sk):
@@ -91,7 +91,7 @@ class Body:
         own[np.arange(n), self.bone] = True
         face_own = own[self.tris[:, 0]] | own[self.tris[:, 1]] | own[self.tris[:, 2]]
         self.far = ((_apart(sk) <= REACH).astype(np.float32) @ face_own.T.astype(np.float32)) == 0  # (bones, faces): what a bone's points are measured against
-        self.rims = {int(b): _rims(self.tris[self.far[b]]) for b in np.unique(self.bone)}
+        self.knots = Knots(self.tris, self.rest, self.far, {int(b): _rims(self.tris[self.far[b]]) for b in np.unique(self.bone)})
 
 
 def _rims(tris):
@@ -164,18 +164,6 @@ def hidden(body, weights):
     return gone if gone.any() else None
 
 
-def _winding(p, tri):
-    """The winding number of a skin about each point: 1 inside it where it is closed, 0 outside (each face's solid angle summed)."""
-    out = np.zeros(len(p))
-    for lo in range(0, len(p), 64):
-        a, b, c = (tri[None, :, k] - p[lo:lo + 64, None] for k in range(3))
-        la, lb, lc = (np.linalg.norm(x, axis=2) for x in (a, b, c))
-        det = np.einsum('pfi,pfi->pf', a, np.cross(b, c))
-        den = la * lb * lc + np.einsum('pfi,pfi->pf', a, b) * lc + np.einsum('pfi,pfi->pf', a, c) * lb + np.einsum('pfi,pfi->pf', b, c) * la
-        out[lo:lo + 64] = (2 * np.arctan2(det, den)).sum(1) / (4 * np.pi)
-    return out
-
-
 def _closest(p, a, b, c):
     """The nearest point of each triangle to each point (Ericson's regions: a corner, an edge, the face)."""
     def dot(u, v):
@@ -202,21 +190,20 @@ def _closest(p, a, b, c):
 
 def _near(body, p, tri):
     """Each point's nearest face of the skin it is measured against, where that is within MARGIN: (points, faces, how far), by point.
-    A face nearer a point than MARGIN has its middle within MARGIN and its own reach of it, so faces are sought in groups of like size,
-    each to its own group's reach (2026-12-05: before, every face was sought to the largest face's reach, a fifth of a metre on a body
-    whose faces are mostly 4 cm, and the pairs of a horror's frame ran to gigabytes), and the pairs are measured PAIRS at a time."""
+    A face nearer a point than MARGIN has its middle within MARGIN and its own reach of it, and one whose nearest corner of all could not
+    come nearer than another's middle is not measured. The pairs are measured PAIRS at a time."""
     cen = tri.mean(1)
     rad = np.linalg.norm(tri - cen[:, None], axis=2).max(1)
-    points, got = cKDTree(p), []
-    for group in np.array_split(np.argsort(rad, kind='stable'), GROUPS):
-        if len(group):
-            m = points.sparse_distance_matrix(cKDTree(cen[group]), MARGIN + float(rad[group].max()) + SLACK, output_type='ndarray')
-            vi, fi = m['i'].astype(np.int64), group[m['j']]
-            keep = (m['v'] <= MARGIN + rad[fi] + SLACK) & body.far[body.bone[vi], fi]
-            if body.gone is not None:  # (what a morph has put away is neither measured nor measured against)
-                keep &= ~body.gone[vi] & ~body.gone[body.tris[fi]].any(1)
-            got.append((vi[keep], fi[keep]))
-    vi, fi = (np.concatenate([g[k] for g in got]) for k in (0, 1)) if got else (np.zeros(0, np.int64),) * 2
+    vi, fi = body.knots.near(p, body.bone, cen, rad, MARGIN + SLACK)
+    mid = np.linalg.norm(p[vi] - cen[fi], axis=1)
+    keep = mid <= MARGIN + rad[fi] + SLACK
+    if body.gone is not None:  # (what a morph has put away is neither measured nor measured against)
+        keep &= ~body.gone[vi] & ~body.gone[body.tris[fi]].any(1)
+    vi, fi, mid = vi[keep], fi[keep], mid[keep]
+    most = np.full(len(p), np.inf)  # no further than the nearest middle
+    np.minimum.at(most, vi, mid)
+    keep = mid - rad[fi] <= most[vi] + SLACK
+    vi, fi = vi[keep], fi[keep]
     order = np.lexsort((fi, vi))
     vi, fi = vi[order], fi[order]
     starts = np.r_[np.nonzero(np.r_[True, vi[1:] != vi[:-1]])[0], len(vi)] if len(vi) else np.zeros(1, int)  # where each point's faces begin
@@ -242,13 +229,7 @@ def depths(body, p):
     vi, fi, dist = _near(body, p, tri)
     if not len(vi):
         return out, inside
-    deep = np.zeros(len(vi), bool)
-    for b in np.unique(body.bone[vi]):
-        mine = body.bone[vi] == b
-        caps = [np.stack([p[e[:, 1]], p[e[:, 0]], np.repeat(p[np.unique(e)].mean(0)[None], len(e), 0)], 1) for e in body.rims[int(b)]]
-        against = body.far[b] if body.gone is None else body.far[b] & ~body.gone[body.tris].any(1)
-        skin_ = np.concatenate([tri[against], *caps]) if caps else tri[against]
-        deep[mine] = _winding(p[vi[mine]], skin_) > 0.5
+    deep = body.knots.inside(p, body.tris, vi, body.bone[vi], None if body.gone is None else body.gone[body.tris].any(1))
     out[vi[deep]] = dist[deep]
     inside[vi[deep]] = body.part[body.tris[fi[deep], 0]]
     return out, inside

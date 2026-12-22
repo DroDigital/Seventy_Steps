@@ -277,3 +277,22 @@ Universal License"; no credit is required). The author's painted frames (public/
   sheet's prompt (text to model, task 01a29a5e-d33a-7ea1-b801-17eab24120af, gen `a1`, GLB export
   01a29a63-1308-7b1e-87ae-dd45e733b0f6; not rigged by Tripo); its wings grown, its skeleton, weights, clips, blows, paint and hurt
   bake made in this repository (docs/creature_models/shantak.md).
+- `hypnos.s7m` (Phase 16c, 2026-12-22): the dreamer's friend, Hypnos, his body, his head and the poppies of his crown generated with
+  Tripo AI on the author's account from his sheet's prompts (text to model; body task 01a29c60-8a36-77d8-b8c4-ba42b2bdedcc, gen `a1`,
+  rigged by Tripo as a biped (task 01a29c64-22ab-75f3-b7cd-0faac5c5ee6a, GLB export 01a29c66-b8b7-7941-82bd-736fde1f6e82); head task
+  01a29c66-a5f5-76e0-95c4-3fd184153313, part `p2`, GLB export 01a29c69-8195-7771-8153-bb76ae26a238; poppy task
+  01a29c61-4da8-7560-b8b2-a3f8b1557c0b, part `p1`, GLB export 01a29c64-5bd5-7631-9f1d-21bf0a4b79c5); the poppies laid as a crown, the
+  second page of his whitened hair, the skeleton, weights, morphs, clips, blows, paint and hurt bake made in this repository
+  (docs/creature_models/hypnos.md).
+- `high_priest.s7m` (Phase 16c, 2026-12-22): the High Priest Not to Be Described in its robe, the silk-robed body and the ivory flute
+  generated with Tripo AI on the author's account from the sheet's prompts (text to model; body task
+  01a29c60-ad56-7291-aa5f-9b0c334b8587, gen `a1`, GLB export 01a29c64-5870-7ebe-8c36-bb21321ad90d; flute task
+  01a29c61-50fa-7689-89b5-b82845a1f918, part `p1`, GLB export 01a29c64-5a27-79db-9508-37f7185b71b9; neither rigged by Tripo), and the
+  one bare paw the second body's below; the cloth cut into its pieces, the skeleton, weights, clips, blows, paint and hurt bake made in
+  this repository (docs/creature_models/high_priest.md).
+- `high_priest_eldritch.s7m` (Phase 16c, 2026-12-22): the same with the silk slipped from it, the pale bulk and its paws, the ivory
+  flute and the clay lamp generated with Tripo AI on the author's account from the sheet's prompts (text to model; body task
+  01a29c6e-7cc3-7684-b1a5-3c305adf3f05, gen `a4`, GLB export 01a29c71-6d56-7b78-a092-7f287188ca1a; lamp task
+  01a29c64-1ddf-73c1-8434-8efad90ec14a, part `p2`, GLB export 01a29c67-864e-7ce0-ba04-cd8d159a3c20; the flute the first body's, task
+  01a29c61-50fa-7689-89b5-b82845a1f918; none rigged by Tripo), its mask and its slid silk the first body's; the skeleton, weights,
+  clips, blows, paint and hurt bake made in this repository (docs/creature_models/high_priest.md).

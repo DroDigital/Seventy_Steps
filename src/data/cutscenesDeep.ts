@@ -90,7 +90,8 @@ export const DEEP: Readonly<Record<string, Maker>> = {
       shot({ dur: 2.8, yaw: to(16, 4), dist: to(2.2, 1.6), up: to(0.78, 0.84), look: to(0.84, 0.9), fov: to(42, 34), roll: to(-2, 2), body: true, sway: 0.1, ease: 'glide' }),
       shot({ dur: 2.4, yaw: to(-34, -16), dist: to(2.6, 2), up: to(0.3, 0.5), look: to(0.55, 0.7), fov: to(54, 46), body: true, sway: 0.2 }),
     ], [
-      { at: 0.2, fade: 'black', over: 1.3, set: 'whisper', gain: 0.5, pitch: 0.55 },
+      { at: 0.2, fade: 'black', over: 1.3, set: 'hypnosBreath', gain: 0.8 }, // "the deep, steady, sinister breathing of my friend on the couch"
+      { at: 0.2, does: 'arrive' }, // his model stands asleep, breathing low, and his eyes open as the picture's do (tools/creatures/creatures/hypnos_fall.py)
       { at: 1.6, fade: 'clear', over: 1.6, set: 'bell', gain: 0.5, pitch: 0.45, burst: { kind: 'eyes', on: 'target', count: 18 } },
       { at: 3.6, burst: { kind: 'motes', on: 'target', count: 14 } },
       named(5.7, name, epithet),

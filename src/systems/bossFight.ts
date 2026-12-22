@@ -52,10 +52,16 @@ function enterPhase(g: Game, e: Entity, f: Fight, i: number): void {
   refreshBrain(g, e, f);
   const opening = f.script.phases[i].opening;
   const a = g.ecs.c.actor.get(e);
-  if (opening && a && g.ecs.c.model.get(e) !== was) startMove(a, opening.move); // (2026-12-19) the phase changed its body: the new one is held in its own first move (the Mi-Go unfolding out of the gown)
+  if (opening && a && g.ecs.c.model.get(e) !== was) {
+    startMove(a, opening.move); // (2026-12-19) the phase changed its body: the new one is held in its own first move (the Mi-Go unfolding out of the gown)
+    const { pos, yaw } = g.ecs.c.transform.get(e)!;
+    f.stood = { x: pos.x, z: pos.z, yaw, frames: f.frames, opening };
+  }
   const po = g.ecs.c.poise.get(e);
   if (po && i > 0) po.value = po.max; // a new phase shrugs off the stagger
   const ph = f.script.phases[i];
+  const br = g.ecs.c.brain.get(e);
+  if (br && ph.settles) br.cooldown = Math.max(br.cooldown, ph.settles); // (2026-12-22) its change is seen before it strikes again
   if (ph.arenaChange && !f.changes.has(ph.arenaChange)) {
     f.changes.add(ph.arenaChange);
     applyChange(g, e, f, ph.arenaChange);
@@ -85,7 +91,7 @@ function clearArena(g: Game, f: Fight): void {
 export function resetFight(g: Game, e: Entity, f: Fight): void {
   if (f.engaged) SIGNATURES[f.id]?.reset?.(g, e, f);
   clearArena(g, f);
-  Object.assign(f, { engaged: false, frames: 0, phase: 0, phasedAt: undefined, sig: {}, veiled: false });
+  Object.assign(f, { engaged: false, frames: 0, phase: 0, phasedAt: undefined, stood: undefined, sig: {}, veiled: false });
   syncVariant(g, e);
   refreshBrain(g, e, f);
   const h = g.ecs.c.health.get(e);

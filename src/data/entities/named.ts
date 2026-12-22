@@ -10,6 +10,11 @@ import { ph, phases, scripted, st, tier } from './kit';
 /** The Whisperer's second body, the Mi-Go on its wings (2026-12-19): what it strikes with, in either of its script's phases. */
 const MI_GO = { whisperer_buzz: 2, whisperer_shear: 2, whisperer_seize: 1, whisperer_stoop: 1, summon: 1 } as const;
 
+/** The High Priest's blows (2026-12-22): robed, his flute under the mask; the silk slipped, on his paws; and with the merchant's lamp in the dark. */
+const ROBED = { priest_flute: 2, priest_veil: 1, summon: 1, priest_mask: 1, priest_monastery: 1 } as const;
+const SLIPPED = { priest_mask: 1, priest_fan: 2, priest_veil: 2, summon: 1, priest_incense: 1 } as const;
+const LAMPLIT = { priest_lamp: 2, priest_mask: 1, priest_veil: 1, priest_sweep: 2, priest_void: 1 } as const;
+
 export const NAMED = tier('named', [
   {
     id: 'colour_out_of_space', name: 'The Colour Out of Space', source: 'The Colour Out of Space', regions: ['arkham'], canonLooks: false,
@@ -141,14 +146,21 @@ export const NAMED = tier('named', [
   },
   {
     id: 'high_priest', name: 'High Priest Not to Be Described', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands'], canonLooks: true,
-    sprite: { silhouette: 'robed', palette: 'sand', scale: 2.4, eyes: 0, gear: ['mask'] },
-    ...scripted('boss', phases(
-      ph(1, { priest_flute: 2, priest_veil: 1, summon: 1, priest_mask: 1, priest_monastery: 1 }, { summons: ['man_of_leng'] }),
-      ph(0.5, { priest_mask: 2, priest_fan: 1, priest_veil: 1, summon: 1, priest_incense: 1 }, { summons: ['man_of_leng'], hooks: ['camera_warp'], eldritch: true }),
-      ph(0.2, { priest_lamp: 2, priest_mask: 2, priest_veil: 1, priest_sweep: 2, priest_void: 1 }, { hooks: ['darkness'], eldritch: true }),
-    ), { range: [5, 12], strafe: 0.3 }),
-    stats: st(5000, 220, 83, 3, 3, 10), drops: { echoes: 3500 }, insightOnSight: 2, // (2026-11-29 calibration: health 4700 to 5000, damage 73 to 83; a fight past its 90 seconds shortened)
-    eldritchVariant: { sprite: { silhouette: 'blob', tentacles: 6, body: [0.7, 0.23] } }, // its true form stands as tall as a blob does and half as wide: a metre of air either side of the drawn body (round 56)
+    sprite: { silhouette: 'robed', palette: 'sand', scale: 2.4, eyes: 0, gear: ['mask'], body: [0.9, 0.25] }, // (Phase 16c: 0.6 m round, the lump of silk; 0.48 before)
+    model: { asset: 'high_priest', husk: true, keeps: ['robe', 'cape', 'sleeveL', 'sleeveR', 'mask', 'flute'] }, // the lump under the yellow silk figured with red, the mask flowing to its belly, the carven ivory flute in its covered paws; at the change its cape and its sleeves are what stays on the floor (docs/creature_models/high_priest.md)
+    // (2026-12-22, Phase 16c) robed is its first phase alone; under half its health the silk slips from the paws and the moon-beast under it comes out, the mask kept on (its eldritch variant, shown by that phase and never by a failing mind alone); from the change the fight follows the variant's own script below, so the later phases written here are never fought (they keep the first body's list whole)
+    ...scripted('boss', phases(ph(1, ROBED, { summons: ['man_of_leng'] }), ph(0.5, ROBED, { summons: ['man_of_leng'], hooks: ['camera_warp'], eldritch: true }), ph(0.2, ROBED, { hooks: ['darkness'], eldritch: true })), { range: [5, 12], strafe: 0.3 }),
+    stats: st(4300, 220, 88, 3, 3, 10), drops: { echoes: 3500 }, insightOnSight: 2, // (2026-11-29 calibration: health 4700 to 5000, damage 73 to 83; a fight past its 90 seconds shortened) (2026-12-22, recalibrated: health 5000 to 4300, damage 83 to 88, its blows struck at arm's length too and its stare half as often: 0.18 lives to 0.53, in 75 seconds)
+    variantByPhase: true,
+    eldritchVariant: {
+      sprite: { silhouette: 'blob', tentacles: 6, body: [0.95, 0.285] }, // (Phase 16c: its capsule, 2.28 m by 0.68, a great pale bulk come up out of the robe; its blows keep a blob's reach, 1.68 m)
+      model: { asset: 'high_priest_eldritch', husk: false, keeps: ['robe', 'mask', 'flute', 'lamp'] }, // greyish-white, slick, of the moon-beasts' kind, the silk heaped round its haunches; at its fall the silk and the mask are left empty, and the flute
+      ...scripted('boss', phases(
+        ph(1, SLIPPED, { summons: ['man_of_leng'], eldritch: true }),
+        ph(0.5, SLIPPED, { summons: ['man_of_leng'], hooks: ['camera_warp'], eldritch: true, opening: { move: 'priest_slip', frames: 190, untouched: 150, advance: { window: [132, 176], distance: 1.4 } } }),
+        ph(0.2, LAMPLIT, { hooks: ['darkness'], eldritch: true, settles: 80 }),
+      ), { range: [5, 12], strafe: 0.3 }),
+    },
   },
   {
     id: 'colossus_pyramids', name: 'The Colossus Beneath the Pyramids', source: 'Under the Pyramids', regions: ['pnakotus'], canonLooks: true,
@@ -183,8 +195,9 @@ export const NAMED = tier('named', [
   {
     id: 'hypnos', name: 'Hypnos', source: 'Hypnos', regions: ['dreamlands'], canonLooks: true,
     sprite: { silhouette: 'humanoid', palette: 'bone', scale: 2.3, eyes: 2, glow: 'purple', gear: ['halo'] },
-    ...scripted('mind_thief', phases(ph(1, { hypnos_eyes: 1, hypnos_drift: 1, hypnos_slumber: 1, hypnos_crown: 1, hypnos_hours: 1 }, { hooks: ['time_skip'] }), ph(0.5, { hypnos_eyes: 1, hypnos_ray: 1, hypnos_drift: 1, hypnos_circle: 1, hypnos_abyss: 2 }, { hooks: ['time_skip', 'camera_warp'] }))),
-    stats: st(2900, 140, 74, 3.4, 3, 10), drops: { echoes: 2000 }, insightOnSight: 2, // (round 83: health 1300 to 1900 and damage 48 to 60, as far as his vortex may go: with his skips no longer taking the time from a person he fell in 23 seconds and cost 0.13 lives, where he had cost 0.30) (2026-11-29 calibration: health 3450 to 2900, damage 68 to 74)
+    model: { asset: 'hypnos', keeps: ['head', 'crown'] }, // the tale's friend: slight, black-clad, bearded, marble-browed, black-eyed, poppies in his hair; at half his health his hair whitens; the head is the bust that is left (docs/creature_models/hypnos.md)
+    ...scripted('mind_thief', phases(ph(1, { hypnos_eyes: 1, hypnos_drift: 2, hypnos_slumber: 1, hypnos_crown: 1, hypnos_hours: 1 }, { hooks: ['time_skip'] }), ph(0.5, { hypnos_eyes: 1, hypnos_ray: 2, hypnos_drift: 1, hypnos_circle: 1, hypnos_abyss: 2 }, { hooks: ['time_skip', 'camera_warp'], settles: 120 }))),
+    stats: st(3400, 140, 98, 3.4, 3, 10), drops: { echoes: 2000 }, insightOnSight: 2, // (round 83: health 1300 to 1900 and damage 48 to 60, as far as his vortex may go: with his skips no longer taking the time from a person he fell in 23 seconds and cost 0.13 lives, where he had cost 0.30) (2026-11-29 calibration: health 3450 to 2900, damage 68 to 74) (2026-12-22, recalibrated: health 2900 to 3400, damage 74 to 98, his blows struck at arm's length too: 0.26 lives to 0.69, in 86 seconds)
   },
   {
     id: 'the_outsider', name: 'The Outsider', source: 'The Outsider', regions: ['hub'], canonLooks: true,

@@ -278,14 +278,24 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   lilith: s('shriek', 'cackle', 'yelp', 'dieBreath', 1.05, 1.15),
   zann_window_thing: s(undefined, 'gust', 'bat', 'dieBig', 0.55, 0.65),
   voice_in_the_tomb: s('whisper', 'wail', 'shriek', 'dieBreath', 0.55, 0.65),
-  high_priest: s('choral', 'chant', 'hurtMan', 'dieMan', 0.7, 0.8),
+  // (2026-12-22, Phase 16c: "these toad-things had no voices", so where it called as a choir, chanted and cried out as a man it now pipes on its
+  // carven flute, and only its wet flesh is heard when it is struck; its blows are the flute's note, the silk's gust, and the clay lamp's flame
+  // spat out and swung round; the run of five is piped before it flies, a shrill note brings the stones down, the pit's air is heard before it pulls)
+  high_priest: s('priestPiping', 'priestShrill', 'slime', 'dieSlime', 0.92, 1.02,
+    { priest_flute: 'priestNote', priest_flute_2: 'priestNote', priest_fan: 'priestNote', priest_silk: 'gust', priest_lamp: 'priestLick', priest_lamp_2: 'priestLick', priest_sweep: 'priestBlaze', priest_void_burst: 'boom' },
+    { priest_fan: 'priestPiping', priest_monastery: 'priestShrill', priest_incense: 'gurgle', priest_void: 'gust' }),
   colossus_pyramids: s('rumble', 'troll', 'dragon', 'dieBig', 0.5, 0.6,
     { colossus_paw: 'thud', colossus_grasp: 'crunch', colossus_lumber: 'boom', colossus_sands: 'rumble', colossus_hammer: 'boom', colossus_jaws: 'snap', colossus_heave: 'boom', colossus_dunes: 'rumble', colossus_columns: 'thud' }),
   martins_beach_horror: s('whale', 'gargle', 'frog', 'dieBig', 0.55, 0.65),
   dr_munoz: s('whisper', 'growlMan', 'hurtMan', 'dieMan', 1, 1.1),
   charles_le_sorcier: s('chant', 'cackle', 'hurtMan', 'dieBreath', 0.95, 1.05),
   medusa_gorgon: s('rattle', 'shriek', 'hiss', 'dieBreath', 0.78, 0.88),
-  hypnos: s('whisper', 'choral', 'wail', 'dieBreath', 0.72, 0.82),
+  // (2026-12-22, Phase 16c, his blows: the poppies shed in a gust, the burst of what the abyss gives back; the sleeper's deep breath before the
+  // vapours leave his lips, "a clock strike somewhere" before the hours close in, and the "low and damnably insistent whine from very far away"
+  // before the red-gold shaft falls)
+  hypnos: s('whisper', 'choral', 'wail', 'dieBreath', 0.72, 0.82,
+    { hypnos_poppy: 'gust', hypnos_abyss_burst: 'boom' },
+    { hypnos_slumber: 'hypnosBreath', hypnos_hours: 'hypnosClock', hypnos_ray: 'hypnosWhine', hypnos_circle: 'hypnosWhine' }),
   the_outsider: s('zombie', 'wail', 'shriek', 'dieMan', 0.7, 0.8),
   terrible_old_man: s('cackle', 'growlMan', 'hurtMan', 'dieBreath', 0.65, 0.75),
   zkauba: s('chant', 'roar', 'hurtMan', 'dieMid', 0.72, 0.82),

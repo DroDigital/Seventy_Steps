@@ -9,6 +9,7 @@ import { attackRange } from '../data/attacks';
 import { isFoeBlow } from '../data/bossMoves';
 import { bandOf, PUNISH } from '../data/bossPunish';
 import type { AttackId, BossScript, EntityDef } from '../data/schema';
+import type { Fight } from './fightTypes';
 
 /** The weighted attacks a creature fights with in `phase` of its script (clamped); without one, its own attacks evenly. */
 export function phaseAttacks(def: EntityDef, phase = 0, script = def.bossScript): readonly { id: AttackId; weight: number }[] {
@@ -24,6 +25,9 @@ export function phaseBrain(def: EntityDef, phase: number, height: number, extra:
   const band = (script ?? def.bossScript) && bandOf(def.id); // the first horrors step aside from fewer of the investigator's blows (round 83)
   return band && brain.params.evade ? { ...brain, params: { ...brain.params, evade: brain.params.evade * PUNISH[band].evade } } : brain;
 }
+
+/** When the act of a fight's change of phase (its model's `phase` clip) begins, in the fight's `frames`: as it entered the phase; or, where an opening move still holds the body a phase gave it (two phases entered at once), as that ends. */
+export const actBegins = (f: Pick<Fight, 'phasedAt' | 'stood'>): number => Math.max(f.phasedAt ?? 0, f.stood ? f.stood.frames + f.stood.opening.frames : 0);
 
 /** The phase a boss at this health fraction has reached: the deepest whose `hpBelow` it has fallen under. */
 export function phaseAt(script: BossScript | undefined, fraction: number): number {

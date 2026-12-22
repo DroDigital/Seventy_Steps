@@ -264,7 +264,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const finale = __DEMO__ ? null : createFinaleLook(scene);
   const portals = createPortalViews(scene, game, particles); // round 60: the gates' veils, walked through
   const ground = createGroundFx(); // what blows and bolts leave on the ground and send along it, shared by the horrors' attacks and the storm's (round 51, 52)
-  const bossFx = createBossFx(scene, game, particles, ground);
+  const bossFx = createBossFx(scene, game, particles, ground, (id) => creatures.models.head(id));
   const shadows = createShadows(scene, game, creatures.painted);
   const look = createRealmLook(pipeline.post); // round 32: each realm's own colours
   const sky = createSky(look);

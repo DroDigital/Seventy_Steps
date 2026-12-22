@@ -71,7 +71,7 @@ export const indoorsAt = (g: Game, x: number, y: number, z: number): boolean => 
 export const strideAt = stepLength;
 
 /** The frame a creature's attack lands, its bolt leaves or its roar begins: where its own sound is heard (round 20). */
-export const strikeFrame = (def: MoveDef): number | undefined => def.hit?.window[0] ?? def.volley?.frame ?? def.pool?.frame ?? def.marks?.frame ?? def.wave?.frame ?? def.cloud?.frame ?? def.sanity?.window[0];
+export const strikeFrame = (def: MoveDef): number | undefined => def.hit?.window[0] ?? def.volley?.frame ?? def.pool?.frame ?? def.marks?.frame ?? def.wave?.frame ?? def.cloud?.frame ?? def.sanity?.window[0] ?? def.shot?.frame ?? def.sweep?.window[0]; // (2026-12-22: a beam's too, the merchant's lamp's; the Yithian's had been named and never heard)
 
 /** How the attack `move` of creature `rosterId` sounds as it lands: the creature's own, else the attack library's, else nothing beyond the whoosh. */
 export function attackSound(rosterId: string | undefined, move: string): AttackSound | undefined {

@@ -23,6 +23,7 @@ interface PhaseExtras {
   arena?: ArenaChange;
   eldritch?: boolean;
   opening?: PhaseOpening;
+  settles?: number;
 }
 
 type Weights = Partial<Record<AttackId, number>>;
@@ -37,6 +38,7 @@ export function ph(hpBelow: number, weights: Weights, x: PhaseExtras = {}): Boss
     ...(x.arena && { arenaChange: x.arena }),
     ...(x.eldritch && { eldritch: true }),
     ...(x.opening && { opening: x.opening }),
+    ...(x.settles && { settles: x.settles }),
   };
 }
 

@@ -5,7 +5,7 @@ once, then a clip's number on a line, and answers with that clip's pairs on a li
 code on the same frames, compared whole against the pass as it was: docs/DECISIONS.md, 2026-12-05). How many workers: the cores, no more than the clips,
 and no more than fit in the memory given (SELFHIT_GB, 10 by default, and what the machine has free), a worker counted at WORKER_GB;
 SELFHIT_JOBS says it outright (1: no workers, the clips one after another in this process). A worker that fails gives its clips back
-and they are measured here.
+and they are measured here; the workers of a build that is stopped stop with it.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORKER_GB = 0.8  # a worker's peak, measured at a horror's 14,000 triangles (docs/DECISIONS.md, 2026-12-05), with room
@@ -98,8 +99,17 @@ def _feed(path, todo, done):
         w.kill()
 
 
+def _end_with(parent):
+    """This worker ends when the build it works for does, not at the end of its clip (2026-12-22: those of stopped builds held the cores
+    for a quarter of an hour)."""
+    while os.getppid() == parent:
+        time.sleep(2)
+    os._exit(1)
+
+
 def _work(path):
     """A worker: the body once, then a clip's pairs for each number read."""
+    threading.Thread(target=_end_with, args=(os.getppid(),), daemon=True).start()
     sys.path.insert(0, HERE)
     import selfhit
     d = pickle.load(open(path, 'rb'))

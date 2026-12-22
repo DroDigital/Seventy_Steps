@@ -16,7 +16,7 @@ import { targetOf } from '../systems/specials';
 import { blowOrigin } from '../systems/strikes';
 import { creatureOf } from '../systems/creatures';
 import { aoeLook } from './aoeLook';
-import { attackLook } from './attackLook';
+import { attackLook, beamLook } from './attackLook';
 import { CLOUDS, matterLook } from './matterLook';
 import type { Decals } from './decals';
 import type { GroundFx } from './groundFx';
@@ -41,7 +41,8 @@ export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Tel
   /** What one boss's move shows at this frame. */
   function show(id: Entity, def: MoveDef, frame: number, alpha: number): void {
     decals.style(aoeLook(creatureOf(g, id)?.id));
-    const { danger: DANGER, ring: RING, mind: MIND, line: LINE } = attackLook(g, id); // (lifted: a mark in near black on a dark floor is not seen)
+    const { danger: DANGER, ring: RING, mind: MIND, line } = attackLook(g, id); // (lifted: a mark in near black on a dark floor is not seen)
+    const LINE = def.shot || def.sweep ? beamLook(g, id).line : line; // (a beam's line in the beam's own light)
     const p = lerp(id, alpha)!;
     const tr = c.transform.get(id)!;
     const yaw = tr.prevYaw + (tr.yaw - tr.prevYaw) * alpha;

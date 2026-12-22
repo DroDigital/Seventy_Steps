@@ -54,13 +54,14 @@ describe('the creatures that have a model', () => {
   });
 
   it("a far read (FAR_READ) is a model's, leaves it as it is near, and haloes anchors it has", () => {
-    for (const [id, far] of Object.entries(FAR_READ)) {
-      const m = models.get(id);
-      expect(m, `${id} has a model`).toBeDefined();
+    const drawn = new Set(withModel.flatMap((d) => assetsOf(d)));
+    for (const [id, far] of Object.entries(FAR_READ)) { // (2026-12-22, Phase 16c: by the model's own name, so a body a creature changes into may have one the first has not: the High Priest's lamp)
+      expect(drawn.has(id), `${id} is a model some creature is drawn as`).toBe(true);
+      const m = models.get(id) ?? read(id);
       expect(far.from, 'nothing changes within a few metres').toBeGreaterThanOrEqual(3);
       expect(far.to).toBeGreaterThan(far.from);
       if (far.glow > 0 || far.halos) expect(far.marks, 'its lights carry further than LIGHT.eyes, or it would not be needed').toBeGreaterThan(22);
-      if (far.halos) expect(m!.anchors.some((a) => a.name.startsWith(far.halos!.prefix)), `${id} has ${far.halos.prefix} anchors`).toBe(true);
+      if (far.halos) expect(m.anchors.some((a) => a.name.startsWith(far.halos!.prefix)), `${id} has ${far.halos.prefix} anchors`).toBe(true);
     }
   });
 

@@ -71,6 +71,31 @@ describe('every creature\'s attacks are its own (round 60: "make it very distinc
     }
   });
 
+  it('Hypnos sheds his poppies from the crown on his brow, and they fall about him as far as the ring goes (2026-12-22, Phase 16c)', () => {
+    const { fx, got } = collect();
+    signature(fx, lookOf('hypnos'), 'burst', at, 2.6);
+    expect(got.length).toBeGreaterThan(4);
+    for (const p of got) {
+      expect(p.shape).toBe('petal');
+      expect(Math.hypot(p.x - at.x, p.z - at.z)).toBeLessThan(0.4); // off his head, not out of the sky
+      expect(p.y - at.y).toBeGreaterThan(1.5);
+      expect(p.y - at.y).toBeLessThan(2.2);
+      expect(p.vy).toBeLessThan(0);
+      expect(Math.hypot(p.vx!, p.vz!)).toBeGreaterThan(1);
+      expect(p.glow, 'a petal gives no light').toBe(false);
+      expect(p.color![0], 'as dark a red as the crown it falls from').toBeLessThan(0.7);
+      expect(p.color![0]).toBeGreaterThan(3 * p.color![1]);
+    }
+    got.length = 0;
+    fx.ground = () => at.y;
+    signature(fx, lookOf('hypnos'), 'land', { ...at, y: at.y + 1.35 }, 2.6, { x: 0, z: 1 }); // (struck at a man's breast, they fall from the same height)
+    expect(got.length).toBeGreaterThan(0);
+    for (const p of got) {
+      expect(p.y - at.y).toBeGreaterThan(1.5);
+      expect(p.y - at.y).toBeLessThan(2.2);
+    }
+  });
+
   it('sheds no more than its budget at any moment, one thing a bolt\'s step, and a colossus\'s burst stays in the element\'s bounds', () => {
     for (const form of FORMS) {
       const look = { ...lookOf('deep_one'), sig: { form, motion: 'fountain' as const, accent: 0xffffff } };

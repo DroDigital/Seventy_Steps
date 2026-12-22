@@ -8,7 +8,7 @@
  */
 
 import * as THREE from 'three';
-import { BREATH, FAR_READ, SMOKE_EDGE } from '../../data/creatureFx';
+import { BREATH, FAR_READ, MODEL_RIM, SMOKE_EDGE } from '../../data/creatureFx';
 import { CAST } from '../../data/fxTuning';
 import { BLOOD, goreOf } from '../../data/gore';
 import { castSilhouettes } from '../silhouetteCasters';
@@ -20,7 +20,7 @@ import { furGeometry, type FurState } from './colossusFur';
 import { createWorldMaterial } from '../worldMaterial';
 import { formOf, hasVeils, isForm, veilPage, type FormLaid } from './formRibbons';
 import type { CreatureModel, ModelLod } from './modelFormat';
-import { MORPHS_OWN, morphNames, morphOffsets, morphShades, morphTexels } from './modelMorphs';
+import { MORPHS_OWN, morphNames, morphOffsets, morphShades, morphTexels, morphTurn } from './modelMorphs';
 import { swells } from './modelPose';
 import { partJoints } from './modelParts';
 import { MODELS, type ModelFilter } from './modelSwitch';
@@ -97,7 +97,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     const m = createWorldMaterial({ texture: 'flesh', vertexColors: true, character: 'creature', skinned: true, form: ribbons, coat: !ribbons, uvScale: [UV_PER_TEXTURE, UV_PER_TEXTURE], eldritch: wrong, bodyScale: model.height });
     m.uniforms.uMap.value = map;
     m.uniforms.uBones.value = bones;
-    m.uniforms.uModelRim.value = skin === 'eldritch' ? 1 : 0;
+    m.uniforms.uModelRim.value = skin === 'eldritch' ? MODEL_RIM[model.id] ?? 1 : 0;
     m.uniforms.uSmoke.value = SMOKE_EDGE[model.id] ?? 0; // an edge of smoke (data/creatureFx.ts)
     const breath = BREATH[model.id]; // the colour its parts change as it breathes (data/creatureFx.ts)
     if (breath) (m.uniforms.uBreath.value as THREE.Vector3).set(partBits(model, breath.tinge), partBits(model, breath.rings), breath.hertz);
@@ -136,6 +136,16 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
   if (shades) { // its morphs darken the skin they move (shaders/skin.ts SKIN_SHADE: the drawn body's alone, not its shadow's)
     material.defines = { ...material.defines, SKIN_SHADE: '' };
     material.uniforms.uMorphShade = { value: new THREE.Vector4(...shades) };
+  }
+  const turn = morphTurn(model);
+  if (turn) { // a second page one of its morphs turns the skin to (shaders/skin.ts SKIN_FRAG_TURN)
+    material.defines = { ...material.defines, SKIN_TURN: String(turn.morph) };
+    material.uniforms.uTurn = { value: pageTexture(model, turn.page, filter) };
+    material.uniforms.uTurnFrom = { value: new THREE.Vector4(...turn.from) };
+  }
+  if (model.meta.lined) { // garments with nobody in them: their insides are drawn too (shaders/skin.ts SKIN_LINED)
+    material.side = THREE.DoubleSide;
+    material.defines = { ...material.defines, SKIN_LINED: '' };
   }
   const cast = new THREE.ShaderMaterial({
     uniforms: { uBones: { value: bones }, uSkinDual: { value: 1 }, uJoint: { value: joints }, uTime: material.uniforms.uTime, uDeath: material.uniforms.uDeath, uBodyScale: material.uniforms.uBodyScale, uCamPos: material.uniforms.uCamPos, uPage: { value: new THREE.Vector2(page.image.width, page.image.height) }, uCastLeast: { value: 1 - CAST.least }, ...extra },
