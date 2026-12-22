@@ -1548,3 +1548,9 @@ and WakingA, whose workers were stopped by a usage limit, as they stood, then ag
 - Found in the desktop shell's first picture: the corner was flat, though its patches were drawn. The sets were made 2 ms a frame under the loading veil too, where nothing is drawn, so it lifted with 26 of 28 still to make. The last came 9 to 10 s later, and until then every joint was level.
 - While the veil covers they now have as much of a frame as the chunks have. That alone left 6 to 8 for after the lift, so what still waits is made at once beside `ensureNear`, just before it. The veil stays about 0.3 s longer.
 - The veil does not otherwise wait for them, and its line still counts the chunks alone: by the time those stand, most are made.
+
+## 2026-12-22, surface relief: two findings of the review mended (docs/SURFACE_MAPS.md)
+
+- A face held back by what stood behind it stayed shallow after that had gone, for as long as the eye stayed near: its hold was struck out, but a face once cut is used as it is. `displaceRoom.ts` `remove` now names every mesh that something let go, as `add` names what it holds, and the engine cuts them again. The test that was to show it never took anything away.
+- Its cost, on walks of 60 to 130 m through Arkham, Dunwich, Vermont and the Dreamlands: not one cut more near the eye, as long a look with it as without (5.5 to 5.9 ms in Dunwich), the reach 10 m throughout.
+- A mesh hidden after it was noted and before its first picture was drawn by its patches for one frame: only what was already drawn was asked whether it is shown. Every mesh known is asked now, and its depth is written as 0 while it is hidden, wherever it is written (`displaceField.ts` `sink`).

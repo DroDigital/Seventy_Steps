@@ -159,7 +159,29 @@ describe('how far a face may go in', () => {
     }
   });
 
-  it('is held again where what lay behind it has gone, once it is cut again; and by nothing further off than its form is deep', () => {
+  it('goes in whole again once what lay behind it has gone, or as far as what is still there lets it, though the eye stands where it stood', () => {
+    const e = createNearEngine(D);
+    e.told(look(1, [0, 0, 2]));
+    e.told(mesh(1, [WALL], { deep: 0.055 }));
+    e.told(mesh(2, [panel(0.03)]));
+    e.told(mesh(3, [panel(0.01)], { share: 0 })); // (a rug hung between the two, never drawn itself)
+    const most = (p: NearPicture): number => Math.max(...rooms(patches(e, p, 2)));
+    const least = (p: NearPicture): number => Math.min(...rooms(patches(e, p, 2)));
+    const within = (p: NearPicture, gap: number): void => {
+      expect(most(p)).toBeLessThanOrEqual(share(gap, 0.05));
+      expect(least(p)).toBeGreaterThan(share(gap, 0.05) - 0.01);
+    };
+    within(rest(e), 0.02);
+    e.told({ kind: 'forget', key: 3 });
+    within(rest(e), 0.03);
+    e.told({ kind: 'forget', key: 1 });
+    const p = rest(e);
+    expect([least(p), most(p)]).toEqual([1, 1]);
+    e.told(look(2, [0, 0, 2])); // (a picture more, and the rows of the cuts before are given back)
+    expect(rest(e).stats.rows).toBe(1);
+  });
+
+  it('is held by nothing further off than its form is deep', () => {
     const e = createNearEngine(D);
     e.told(look(1, [0, 0, 2]));
     e.told(mesh(2, [panel(0.09)]));

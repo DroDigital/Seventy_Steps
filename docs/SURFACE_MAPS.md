@@ -484,7 +484,7 @@ Held A/B in one session each, at 1280×720 (SwiftShader):
 - **Off the frame** (`nearEngine.ts` in a worker, `nearWorker.ts`). Reading and cutting a street takes the better part of a second. It is done ahead of the eye, the nearest first; the scene's side (`displaceField.ts`) takes each finished picture whole, in one frame. Where there is no worker the same work is done 2 ms a frame.
 - **No further in than there is room** (`displaceRoom.ts`, 2026-12-22; below).
 - **The flat faces give way to the patches** (`aNearCut`, `uNearRelief`). They are cut away inside the reach and the patches past it. Toward the rim the form eases out, and both are drawn over the last 25 cm, where neither is displaced.
-- **What moves is flat.** A mesh that moves, changes or goes is dropped at once and drawn flat, and taken again once it has stood still 0.4 s. It then sinks to its depth over 0.35 s.
+- **What moves is flat.** A mesh that moves, changes or goes is dropped at once and drawn flat, and taken again once it has stood still 0.4 s. It then sinks to its depth over 0.35 s. What is only hidden is kept, and none of its patches is drawn until it is shown, even where its first picture comes meanwhile.
 - **A texel on a steep side is blended** into those beside it, from a slope of 0.4 to 0.7 (`flank`). Crisp, it hung down a joint's side as a tooth. What is face keeps its texels crisp: three quarters of a brick's lies under 0.36.
 - **The parallax is gone.** With the relief on, no uv is moved. The key light's ray is still marched for the form's own shadow. With it off, the old colour-alpha parallax is drawn as on `main`.
 - **Brick's joints deepened,** from 3.5 cm of form to 5.5. A brick's joints lie at a quarter of its form and not at its floor, so 3.5 sank them only 2.8 cm, in bricks half a metre long. They now lie 4.4 cm deep, as the stone's do (4.3).
@@ -536,7 +536,7 @@ Walked, with nothing drawn, so the near field's own work alone is timed:
 - **A sheet laid in another's very plane** lies flat on it, unless the two go in step.
 - **What has no form holds too** (`userData.nearHolds`: a pane, a rug, iron, a glow). The engine reads it and never cuts or draws it. What moves, sways or is a body holds nothing.
 - **What is buried is not drawn.** A patch that lies whole under the ground, or under one smooth surface of its own mesh, is left out, and holds nothing over it. Another mesh never buries a thing: it may be hidden by itself, and the hole would be seen.
-- **What stands about a mesh is read before the mesh is cut.** Where one comes later, or the ground over a thing goes, what it changes is cut again, and its last patches stand until then.
+- **What stands about a mesh is read before the mesh is cut.** Where one comes later, or goes, what it changes is cut again, and its last patches stand until then: a panel whose backing has gone goes in whole again.
 
 Measured on the game's own meshes, every patch sampled at its middle. "Comes through" is where a joint is deeper than the way to what is drawn behind it, the two within 20 degrees of level:
 

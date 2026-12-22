@@ -213,6 +213,7 @@ interface Known {
   slot: number;
   drawn: boolean; // whether the picture on show draws it, and how far it has grown to its depth
   sunk: number;
+  shown: boolean; // whether it is shown, with all above it
 }
 
 interface Draw {
@@ -341,10 +342,10 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
     else worker!.postMessage(m satisfies ToWorker, transfer);
   }
 
-  /** How far a mesh's faces are sunk, for its patches to read. */
+  /** How far a mesh's faces are sunk, for its patches to read: 0, and none of them is drawn, while it is hidden. */
   function sink(k: Known, by: number): void {
     k.sunk = by;
-    floats[k.slot * 4] = by;
+    floats[k.slot * 4] = k.shown ? by : 0;
     dirty.add(0);
   }
 
@@ -397,7 +398,7 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
     const at = geometry.boundingSphere!.clone().applyMatrix4(mesh.matrixWorld);
     const distance = Math.max(at.distanceToPoint(eye), 0);
     if (distance > D.radius + D.read) return;
-    const k: Known = { mesh, flat, geometry, material, matrix: Float64Array.from(mesh.matrixWorld.elements), version: versionOf(geometry), since, at, distance, key: 0, slot: -1, drawn: false, sunk: 0 };
+    const k: Known = { mesh, flat, geometry, material, matrix: Float64Array.from(mesh.matrixWorld.elements), version: versionOf(geometry), since, at, distance, key: 0, slot: -1, drawn: false, sunk: 0, shown: standing(mesh, scene).shown };
     known.set(mesh, k);
     if (!flat && cut.has(geometry) && inReach(k)) flatten(geometry); // (it would be drawn with holes)
   }
@@ -409,9 +410,9 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
       if (!there || changed(k)) {
         forget(k);
         if (there && !k.flat) note(k.mesh, eye, now); // (at once: whatever shares its geometry must not be cut while it is drawn flat)
-      } else if (k.drawn && (floats[k.slot * 4] > 0) !== shown) {
-        floats[k.slot * 4] = shown ? k.sunk : 0;
-        dirty.add(0);
+      } else if (k.shown !== shown) {
+        k.shown = shown; // (known of every mesh, drawn yet or not: a picture may come to draw one that is hidden)
+        if (k.drawn) sink(k, k.sunk);
       }
     }
   }
@@ -612,7 +613,7 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
       spread = Math.min(spread + dt * D.spread, picture.reach);
       nearUniforms.uNearRelief.value.set(picture.eye.x, picture.eye.y, picture.eye.z, held ? 0 : spread);
       nearStats.reach = spread;
-      for (const k of byKey.values()) if (k.drawn && k.sunk < 1 && floats[k.slot * 4] > 0) sink(k, Math.min(k.sunk + dt / D.grow, 1));
+      for (const k of byKey.values()) if (k.drawn && k.shown && k.sunk < 1) sink(k, Math.min(k.sunk + dt / D.grow, 1));
     }
     group.visible = !held;
     if (dirty.size === 0 || !texture) return;

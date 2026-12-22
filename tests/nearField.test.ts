@@ -133,6 +133,27 @@ describe('the near field\'s side of the scene', () => {
     expect([isCut(wall), ...sunk(1)]).toEqual([true, 1]);
   });
 
+  it('draws nothing of a mesh that is hidden when its first picture comes, by none of its patches until it is shown', () => {
+    const wall = plane(), slab = plane();
+    slab.position.x = -4;
+    for (const m of [wall, slab]) m.geometry.computeBoundingSphere(); // (so that both are noted by the first tick, however slow)
+    const w = world(wall, slab);
+    w.tick();
+    slab.visible = false;
+    const seen: number[] = [];
+    for (let i = 0; i < 100 && seen.length < 10; i++) {
+      w.tick();
+      if (isCut(slab)) seen.push(sunk(2)[1]);
+    }
+    expect(seen).toEqual(new Array(10).fill(0));
+    expect(sunk(1)).toEqual([1]);
+    w.draw(); // (nor when all about the eye is displaced at once)
+    expect(sunk(2)).toEqual([1, 0]);
+    slab.visible = true;
+    w.tick(0.02);
+    expect(sunk(2)).toEqual([1, 1]);
+  });
+
   it('cuts a geometry two meshes share for both of them or for neither', () => {
     const shared = new THREE.PlaneGeometry(4, 3);
     const a = plane(stone, shared), b = plane(stone, shared);

@@ -463,11 +463,13 @@ export function createRooms(t: RoomTuning): Rooms {
             changed.add(x.key);
           }
         }
-        for (const [f, was] of o.under) { // (what it held is let go once it is cut again)
+        for (const [f, was] of o.under) {
           if (!was) continue;
           const left: number[] = [];
           for (let i = 0; i < was.length; i += HELD) if (was[i + HELD - 1] !== key) left.push(...was.subarray(i, i + HELD));
-          if (left.length < was.length) o.under.set(f, left.length > 0 ? Float64Array.from(left) : null);
+          if (left.length === was.length) continue;
+          o.under.set(f, left.length > 0 ? Float64Array.from(left) : null);
+          changed.add(o.key); // (what it held goes in as far as it may now: a face once cut is not cut again of itself)
         }
       }
       return [...changed];
