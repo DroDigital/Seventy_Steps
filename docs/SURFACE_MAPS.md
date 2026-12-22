@@ -257,10 +257,10 @@ Done in Phase 4 (below): every kind's form, sets made off the frame, the inlays 
 A stone inlay's edge (`render/floorInlay.ts`) is now laid on the `slab` pattern's own joints before it is built (`inlayLay`): an edge within 0.4 m of a joint moves onto it, the nearest edge only and only while the room's edges keep their order; a fillet narrower than 0.3 m is centred on its joint. The joints are read from the pattern (`textures.ts` `psxJoints`) at the material's seed, scale and origin (`siteMaterials.ts`), so the lay follows the texture. `tests/inlays.test.ts` holds that no stone edge in any dungeon is left within reach of a free joint.
 
 ## Made off the frame
-Each set's making is a generator that yields after every row (`reliefMaps.ts` `reliefSteps`, `reliefForm.ts` `formSteps`); the atlas makes what waits within `SURFACE_RELIEF.budget` (2 ms) of each frame (`reliefAtlas.ts` `reliefTick`, from main.ts). A layer asked for is filled level at once and reads as no relief until its set is done, so nothing pops darker or lighter while it is made. No step takes more than about 2 ms; `tests/reliefSlices.test.ts` holds that the sliced set equals the whole one and that a tick keeps near its budget. A main-thread slice, not a worker: the demo's prune rules cut the texture modules out of its bundle, and a worker chunk would be built apart from them.
+Each set's making is a generator that yields after every row (`reliefMaps.ts` `reliefSteps`, `reliefForm.ts` `formSteps`); the atlas makes what waits within `SURFACE_RELIEF.budget` (2 ms) of each frame (`reliefAtlas.ts` `reliefTick`, from main.ts). While the loading veil covers the screen it has as much of a frame as the chunks have (`ui/journeys.ts` `budget`, 24 ms), and what still waits is made at once with the near chunks, just before the veil lifts (`reliefFinish`; 2026-12-22). A layer asked for is filled level at once and reads as no relief until its set is done, so nothing pops darker or lighter while it is made. No step takes more than about 2 ms; `tests/reliefSlices.test.ts` holds that the sliced set equals the whole one and that a tick keeps near its budget. A main-thread slice, not a worker: the demo's prune rules cut the texture modules out of its bundle, and a worker chunk would be built apart from them.
 
 ## The forms
-Each procedural kind's height comes from the fields its colour is drawn from, never its paint (`…Form` beside each colour: `textureMasonry`, `textureInterior`, `textureLibrary`, `textureGround`, `textures`). `stone` reads its PS1 pattern by brightness, smoothed and with its painted light taken out; `slab` and `wood` read theirs by the joints that run their length (`ReliefTune.joints`), so a flag's mottle and a plank's knots are not read as hollows. `hide`, `water` and `cloth` take none. The numbers are `SURFACE_RELIEF.kinds`.
+Each procedural kind's height comes from the fields its colour is drawn from, never its paint (`…Form` beside each colour: `textureMasonry`, `textureInterior`, `textureLibrary`, `textureGround`, `textureBark`, `textures`). `stone` reads its PS1 pattern by brightness, smoothed and with its painted light taken out; `slab` and `wood` read theirs by the joints that run their length (`ReliefTune.joints`), so a flag's mottle and a plank's knots are not read as hollows. `hide`, `water` and `cloth` take none. The numbers are `SURFACE_RELIEF.kinds`.
 
 | Kind | Height from | Strength | Depth (tx) | Cavity / floor |
 |---|---|---|---|---|
@@ -272,6 +272,7 @@ Each procedural kind's height comes from the fields its colour is drawn from, ne
 | tile | each tile off true, grout, chips, a tile gone | 0.7 | 1.2 | 0.35 / 0.65 |
 | plaster | coat, hairlines, lath where it fell | 0.6 | 1.4 | 0.35 / 0.65 |
 | wood | PS1 joints, 20% of brightness | 0.6 | 1 | 0.3 / 0.7 |
+| bark | plates, each as proud as it is, the furrows and breaks between | 0.9 | 2 | 0.45 / 0.6 |
 | clapboard | boards as wedges, butt joints | 0.8 | 2.5 | 0.35 / 0.65 |
 | shingle | slates as wedges | 0.8 | 2.2 | 0.4 / 0.6 |
 | panel | frame, margin, bevel, raised field | 0.8 | 2.4 | 0.35 / 0.65 |
@@ -316,7 +317,7 @@ Each procedural kind's height comes from the fields its colour is drawn from, ne
 
 ## Cost
 - **Making a set** (Node, ms, colour / set): cobble 24/39, stone 11/12, slab 9/12, brick 32/21, rock 33/35, tile 72/47, plaster 33/38, wood 9/12, clapboard 16/11, shingle 11/11, panel 17/11, parquet 14/13, crest 12/13, runner 10/11, dirt 24/32, grass 23/28, mud 23/31, rot 17/25, sand 23/31, snow 19/26, gravel 16/19, leaves 11/15, flesh 25/27. Gravel's set was 88 ms before the cell index.
-- **Made off the frame:** 2 ms a frame, no step over about 2 ms. A new game's first place asks for 27 layers, about 0.7 s of making: some 6 s at 60 fps, through which a surface not yet made reads as switched off. Nothing stalls a frame.
+- **Made off the frame:** 2 ms a frame, no step over about 2 ms. A new game's first place asks for 28 layers, about 0.7 s of making, all of it done when the loading veil lifts (2026-12-22). It lifted with 26 of the 28 still to make, and the ground stayed flat for 9 to 10 s more. The veil stays about 0.3 s longer for it (5.1 to 5.4 s in Chromium here, with nothing drawn or compiled). What is asked for later, as far chunks are built, is made 2 ms a frame, before one is near enough to see it.
 - **VRAM:** 85 KiB a layer; 2.67 MiB at a new game's first place (room for 32 layers), doubling as needed.
 - **Samplers and uniforms:** unchanged since Phase 3: 13 samplers at most (12 on `main`), 203 uniform vectors.
 - **Shader:** unchanged since Phase 3, about +12% at worst on SwiftShader with the switch on, and about +4% off.
@@ -461,3 +462,125 @@ Held A/B in one session each, at 1280×720 (SwiftShader):
 - **Uniforms:** unchanged. A slot's `pool` rides in `uReliefSlot`'s fourth component, which was 0.
 - **Samplers:** unchanged.
 - **Hardware GPU:** still unmeasured. Settings › Display › Surface relief turns it all off.
+
+# The faces displaced up close (2026-12-21)
+**Why:** asked after the review, with two pictures of straight edges seen steeply (a brick house's corner in Arkham, a dungeon doorway's jamb): "It's still flat". Depth and height should be "visually apparent from the sides", on every texture. Asked too was whether the parallax should stay, since it "appears to increase the thickness of the creases". Both were right. A parallax moves the picture on a flat face, so the face's edge stays a ruled line from every side; and far off, where a joint is a pixel or two, moving the uv only widened it.
+
+## What was built
+- **Near the eye, every face with a form is truly sunk by it** (`shaders/displace.ts`).
+  - Within 10 m it is drawn again as patches of fine grids, each point moved into the face by the form (a kind's `deep`, metres). A joint is a groove, and a corner, a jamb or a kerb shows its notches against what lies behind it.
+  - The faces only sink: nothing stands out of its collider, or of the wall as it was.
+  - The form is read as the colour is: the road, the border, the patches and the ground's turned copies, blended by the same shares.
+  - What is lit, shadowed and patterned is still the flat face (`vWorld`). The slopes, the cavity and the form's own shadow go on as they were.
+- **Where faces meet** (`displaceMesh.ts`, read once a mesh).
+  - Two faces at an angle are joined where their sunk planes cross, so a joint runs round a corner and cuts it back.
+  - A seam and an open edge are held still, and so is a piece too thin for its form (a board's edge, a rod).
+  - What goes round (a limb, a post) goes in by a fifth of the radius it has there at the most (`GIRTH`, 2026-12-22).
+  - A sheet laid on another face (a stain, an inlay) is not pinned at its rim. Laid by the same uv it goes in with what it lies on; by another it lies flat on it.
+- **Patches, not a finer world** (`displaceTess.ts`).
+  - A face is cut once into cells of half a metre at most, kept in a table on the GPU (2,048 × 512 texels of 16 bytes: 16 MB).
+  - Each look then only says how finely each cell is drawn: a point every 6 mm for each metre from the eye (about two pixels), every 3.2 mm along a corner (one). The counts come from a short ladder, so a view takes few draws.
+  - The vertex stage reads the form at the mip that spacing can carry, and is told the spacing with the picture (`uNearStep`): a picture of fewer rows has coarser grids.
+  - Two cells meet at the very same points whatever their grids, so no crack opens between them.
+- **Off the frame** (`nearEngine.ts` in a worker, `nearWorker.ts`). Reading and cutting a street takes the better part of a second. It is done ahead of the eye, the nearest first; the scene's side (`displaceField.ts`) takes each finished picture whole, in one frame. Where there is no worker the same work is done 2 ms a frame.
+- **No further in than there is room** (`displaceRoom.ts`, 2026-12-22; below).
+- **The flat faces give way to the patches** (`aNearCut`, `uNearRelief`). They are cut away inside the reach and the patches past it. Toward the rim the form eases out, and both are drawn over the last 25 cm, where neither is displaced. Two meshes of one geometry (a room's door frames) are cut both or neither, but for one whose box lies wholly past the reach: it is drawn flat there either way.
+- **What moves is flat.** A mesh that moves, changes or goes is dropped at once and drawn flat, and taken again once it has stood still 0.4 s. It then sinks to its depth over 0.35 s. What is only hidden is kept, and none of its patches is drawn until it is shown, even where its first picture comes meanwhile.
+- **A texel on a steep side is blended** into those beside it, from a slope of 0.4 to 0.7 (`flank`). Crisp, it hung down a joint's side as a tooth. What is face keeps its texels crisp: three quarters of a brick's lies under 0.36.
+- **The parallax is gone.** With the relief on, no uv is moved. The key light's ray is still marched for the form's own shadow. With it off, the old colour-alpha parallax is drawn as on `main`.
+- **Brick's joints deepened,** from 3.5 cm of form to 5.5. A brick's joints lie at a quarter of its form and not at its floor, so 3.5 sank them only 2.8 cm, in bricks half a metre long. They now lie 4.4 cm deep, as the stone's do (4.3).
+
+## Thresholds
+| What | Bound | Measured |
+|---|---|---|
+| Relief off: the picture as `main` drew it | the same to the bit | 0 pixels |
+| Relief on: a uv moved by a parallax, a form or none | none, to the bit | 0 pixels |
+| The base textures' colours (`tests/textureParity.test.ts`) | unchanged | unchanged |
+| A corner seen side on: how deep a joint cuts it | most of 8.4 px (a 4 cm form) | 0 at a crest to 9 at a joint |
+| Pixels seen through, in five views and walking | 0 | 0 |
+| What a mesh that moved leaves behind | the flat face, to the bit | 0 pixels |
+| The sky's light alone: what the slopes change | none | 0 pixels |
+
+## Cost
+Measured in the game on a software renderer, 640 × 360, the reach its whole 10 m. What a graphics card makes of it can't be told here: the triangles and draws can.
+
+| View | Patches | Their triangles | Their draws | The whole frame |
+|---|---|---|---|---|
+| House corner, Arkham | 3,216 | 1,319,584 | 58 | 1,874,779 in 242 draws |
+| The same, two metres from it | 3,993 | 1,905,416 | 64 | 2,216,056 in 223 |
+| Street, Arkham | 1,847 | 596,008 | 26 | 1,125,984 in 256 |
+| Open ground, Arkham | 1,867 | 663,336 | 28 | 1,628,697 in 263 |
+| Doorway, Red Hook vaults | 5,896 | 2,352,288 | 58 | 3,209,542 in 276 |
+| Floor, Red Hook vaults | 5,859 | 2,877,212 | 55 | 3,770,541 in 279 |
+
+Walked, with nothing drawn, so the near field's own work alone is timed:
+
+| Walk | Reach | A look's answer comes after (median / most) | Work in a frame (median / 95 % / most) | Triangles (median / most) |
+|---|---|---|---|---|
+| Arkham, 30 m at a walk | 10 m throughout | 19.8 / 35.9 ms | 0.1 / 2.1 / 2.8 ms | 843,090 / 967,184 |
+| Arkham, 30 m at a sprint | 10 m throughout | 18.8 / 28.7 ms | 0.2 / 2.2 / 2.7 ms | 815,082 / 952,568 |
+| Red Hook vaults, 20 m at a walk | 10 m throughout | 18.8 / 35.5 ms | 0.1 / 2.1 / 2.9 ms | 2,127,452 / 3,182,372 |
+| Out of the vaults, 20 m at a sprint | 10 m throughout | 22.2 / 40.9 ms | 0.3 / 2.3 / 2.5 ms | 847,186 / 904,364 |
+
+- The first look at a new place: it is read in 0.2 to 0.8 s and cut in 0.1 to 0.25 s, in the worker, and spreads out from the eye at 20 m a second. The worst frame while a dungeon first loads is 10 ms, 2 to 3 ms after.
+- Memory: the table's 16 MB on the GPU, and as much again in the page and in the worker.
+- Settings › Display › Surface relief off takes all of it away: the worker is let go and the table thrown.
+
+## No further in than there is room (2026-12-22)
+**Why:** the first build sank a face by its form whatever lay right behind it. Where that was nearer than the form is deep, it came through the joints. In Innsmouth a barrel's hoop, two centimetres before its staves, was chewed to pieces, the setts hung in rags over a deck buried a centimetre under them, and a stone panel on the boards had a ragged rim.
+
+- **The rule** (`displaceRoom.ts`; `displace.room` in `data/surfaceRelief.ts`): a face goes in no more than 85% of the way to the nearest surface behind it.
+  - The way is measured at the corners of a face's patches and kept in the table, a byte a corner. The vertex stage takes that share of the depth (`nearRoom`).
+  - Surfaces within 6 degrees of level are measured to the plane behind, so it is exact between the corners too. From 6 to 20 degrees the nearest point counts as well. What crosses more steeply holds nothing: only a strip along the crossing is as near.
+  - Where faces meet, a point has the least room of theirs, so no crack opens.
+- **In step, nothing is held.** Two surfaces of one form whose uv read the same texel, or whole tiles from it (a brick frame 2 cm before a brick wall), have their joints in the same places and stay as far apart as they were.
+- **A sheet laid in another's very plane** lies flat on it, unless the two go in step.
+- **What has no form holds too** (`userData.nearHolds`: a pane, a rug, iron, a glow). The engine reads it and never cuts or draws it. What moves, sways or is a body holds nothing.
+- **What is buried is not drawn.** A patch that lies whole under the ground, or under one smooth surface of its own mesh, is left out, and holds nothing over it. Another mesh never buries a thing: it may be hidden by itself, and the hole would be seen.
+  - Its own mesh buries only what no one sees into from the side: what it touches (within 2 mm), or stands on closed all round. From the middle of the patch a line of sight goes out sixteen ways, a hair over it and half way up the gap, twelve times as far as the gap is wide (past that one sees in at less than five degrees). Where one gets out from under what is over it, past nothing that stands in the way, the patch is drawn.
+- **What stands about a mesh is read before the mesh is cut.** Where one comes later, or goes, what it changes is cut again, and its last patches stand until then: a panel whose backing has gone goes in whole again.
+
+Measured on the game's own meshes, every patch sampled at its middle. "Comes through" is where a joint is deeper than the way to what is drawn behind it, the two within 20 degrees of level:
+
+| Where | Displaced | Comes through, before → now | By more than 1 cm | Buried, not drawn |
+|---|---|---|---|---|
+| The 28 dungeons and the land under them | 3,453,000 m² | 21,080 → 88 m² | 12,903 → 21 m² | 2,729 m² |
+| The 20 open arenas | 1,228,000 m² | 2,698 → 170 m² | 2,081 → 46 m² | 5,158 m² |
+| 95 chunks, the busiest of every realm | 560,000 m² | 2,246 → 252 m² | 1,715 → 135 m² | 793 m² |
+
+- What is left is mostly ring walls and round towers whose sections run into each other at 15 and 18 degrees: a joint is 2 cm past in a strip along the crossing, the same stone on both. The rest is small lumpy stones folded over themselves, and faces meant to be one plane that rounding sets half a millimetre apart.
+- Held in part: 3.2% of the dungeons' surface, 0.9% of the arenas', 2.5% of the chunks'. The rest is as deep as it was.
+
+What the engine does in the worker, without the rule and with it (Node, the code warm; three runs with it):
+
+| Place | First load | A look while walking, mean | The longest look | The longest step |
+|---|---|---|---|---|
+| House corner, Arkham | 252 → 295 to 319 ms | 4.3 → 2.9 to 4.8 ms | 12 to 30 ms | 4 to 6 ms |
+| Red Hook vaults | 613 → 571 to 814 ms | 7.4 → 6.9 to 10.0 ms | 25 to 31 ms | 6 to 10 ms |
+
+## Wood and bark (2026-12-22)
+**A texture of its own.** The trees wore the planks' (`wood`). Its joints run straight up a trunk, and sunk 1.2 cm the pictures of them on and off were alike. What grows now wears `bark` (`render/textureBark.ts`):
+- Long plates some 9 cm wide, between furrows that wander, meet and part again, 5 cm deep on a trunk half a metre through and thicker, less on a thinner limb. Breaks cross them every 25 cm or so, at a slant, each ridge's at its own height.
+- A furrow that runs up a round trunk is hardly seen from the side: 4 cm wide, it takes under a millimetre off the outline, for the next ridge stands before it. So each plate stands out by its own measure and lifts at its lower end. On a trunk 60 cm through, the outline comes and goes by up to 4 cm.
+- Its colour is the planks' on the average (89, 65, 55), so no wood is darker or lighter than it was. It is worn with the relief off too: that, and sawn wood that stands still in the wind, is all that then differs from before.
+- It is on every tree, conifer and growing bush, their roots, fallen logs and stumps, the grove's and the horned tree, the gallows oak and the Gorgon's. What was sawn or broken through is the planks' still: a stump's top, a log's ends (`propKit.ts` `flankAndEnds`).
+- It runs straight along each limb at one size on every tree, a metre and a half to a repeat (85 texels to a metre). The library's own UVs were its rings' girths in metres as modelled: the lines drifted round a narrowing trunk, and one fitted to a wide collider had them twice as broad as long. `floraData.ts` `straighten` lays them anew as a model is read, and `floraKit.ts` by the metre as it stands.
+
+**Sawn wood.** Fences, crates, carts, barrels and porches shared one material with the trunks, which the wind bends, and so had no form. Now `wood` bends in no wind and is sunk like any wall.
+
+**In the wind.** What sways has a form too, but for grass and leaves (`worldMaterial.ts`). The wind moves a trunk in the vertex stage, at the flat faces' own corners and straight between them, so its patches must go exactly as those corners do.
+- What the wind does with each corner (its lean, its plant's phase, its bough's reach and phase) is packed in 32 bits (`displaceMesh.ts` `packBend`), in the number a face's own corners had to spare in the table.
+- The wind, the bodies' parting, the trodden lane and a blast are one function of the world shader (`swayed`). The flat vertices call it with their attributes, and a patch with its face's three corners (`nearCarried`), as it already took a failing mind's warp.
+- Two triangles are one face only where the wind treats the corners they share alike.
+- A twig thinner than 5 cm stays as it was.
+
+**What it costs.** The busiest woods of Dunwich, the Dreamlands and the Black Wood (Node, in the worker): 0.4 to 0.8 s to read the first time, 4 to 8 ms a look on a walk of 12 m, the reach 10 m throughout; 1.2 to 1.6 million triangles in 8,000 to 11,200 patches at the most, all round the eye. The table is under a third full.
+
+## What it leaves
+- Past the reach the faces are flat, and so is what the eye turns to within a frame or two of turning, eased in.
+- Fine mortar away from corners is coarser than its texels at 6 m and more: the grids are two pixels there, one along a corner.
+- Seams in the uv and open edges stand unsunk for 3 cm. Trim and dressed stone sink only as far as they stand out (9 and 24 mm).
+- What moves of itself (a turning wheel, a swinging sign) and what is drawn as instances has the slopes and the form's shadow, and stays flat. What is pressed down, a body, a blade and a leaf have no form at all, as before.
+- A smaller picture has a shorter reach and coarser grids, in proportion to its rows.
+
+`?debug`: `window.near` (`stats`; `hold(false)` shows the flat faces, `hold(true)` the displaced; `finish()` makes the whole field at once and says when; `clear()` begins it again). Tests: `displaceMesh` (what a mesh is made of), `nearEngine` (that every point two cells share is one point, for grids of any fineness, and that a picture taken in steps is the one taken at once), `nearField` (the scene's side: what is taken, dropped, cut and grown) and `nearReliefWebGL` (drawn: the notches of an edge, no pixel seen through, off the same to the bit).

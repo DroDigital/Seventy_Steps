@@ -34,22 +34,25 @@ function around(c: Contact, a: number, out: number): [number, number] {
   return [c.x + lx * k + lz * s, c.z - lx * s + lz * k];
 }
 
-/** A root: a flat wedge flaring from the trunk's side, high against it and gone into the earth at its tip. */
+/** A root: a wedge flaring from the trunk's side, high against it and gone into the earth at its tip, its bark running out along it. */
 function root(b: Builder, x: number, y: number, z: number, a: number, r0: number, len: number, w: number): void {
   const [dx, dz] = [Math.cos(a), Math.sin(a)];
   const [nx, nz] = [-dz, dx];
   const foot = [x + dx * r0 * 0.8, z + dz * r0 * 0.8];
   const tip = [x + dx * (r0 + len), y - 0.04, z + dz * (r0 + len)];
   const [dark, light] = [shade(BARK, 0.7), BARK];
-  b.tri([foot[0] - nx * w, y + 0.34, foot[1] - nz * w], [foot[0] + nx * w, y + 0.34, foot[1] + nz * w], tip, light, light, dark);
-  b.tri([foot[0] - nx * w, y + 0.34, foot[1] - nz * w], [foot[0] - nx * w * 0.2, y + 0.02, foot[1] - nz * w * 0.2], tip, light, dark, dark);
-  b.tri([foot[0] + nx * w, y + 0.34, foot[1] + nz * w], [foot[0] + nx * w * 0.2, y + 0.02, foot[1] + nz * w * 0.2], tip, light, dark, dark);
+  const top = (s: number): number[] => [foot[0] + nx * w * s, y + 0.34, foot[1] + nz * w * s];
+  const low = (s: number): number[] => [foot[0] + nx * w * 0.2 * s, y + 0.02, foot[1] + nz * w * 0.2 * s];
+  const [u, end] = [w / 2, [0, (len + r0 * 0.2) / 2] as const]; // (two metres to a repeat)
+  b.face(top(-1), top(1), tip, light, light, dark, [0, 0, 0], [[-u, 0], [u, 0], end]);
+  b.face(top(-1), tip, low(-1), light, dark, dark, [0, 0, 0], [[-u, 0], end, [-u - 0.16, 0]]);
+  b.face(top(1), low(1), tip, light, dark, dark, [0, 0, 0], [[u, 0], [u + 0.16, 0], end]);
 }
 
-/** The chunk's base cover as a geometry per material (foliage: plants; stone: pebbles; wood: roots), built a few props at a time. */
+/** The chunk's base cover as a geometry per material (foliage: plants; stone: pebbles; bark: roots), built a few props at a time. */
 export function* baseCoverJob(props: readonly Prop[], region: RegionDef, roads: readonly RoadSeg[], done: (cover: Partial<Record<PropMat, THREE.BufferGeometry>>) => void, walls: readonly Contact[] = []): Generator<void, void> {
   const cover = COVER[region.biome.texture];
-  const [leaf, stone, wood] = [new Builder(true), new Builder(), new Builder(true, true)]; // (the roots are wood, which culls: both windings)
+  const [leaf, stone, bark] = [new Builder(true), new Builder(), new Builder(true)];
   const own = region.id in REGION_COVER;
   const lush = Math.min(2, Math.sqrt(CLIMATES[region.id]?.cover ?? 1)); // round 116: thicker where the realm grows thicker (data/foliage.ts)
   if (cover.mix.length) {
@@ -78,7 +81,7 @@ export function* baseCoverJob(props: readonly Prop[], region: RegionDef, roads: 
         for (let k = 0; k < roots; k++) {
           const a = ((k + 0.5 * rng()) / roots) * Math.PI * 2;
           const y = usable(p.x + Math.cos(a) * c.hx, p.z + Math.sin(a) * c.hx);
-          if (y !== null) root(wood, p.x, y, p.z, a, c.hx, 0.5 + 0.6 * rng(), 0.07 + 0.08 * rng());
+          if (y !== null) root(bark, p.x, y, p.z, a, c.hx, 0.5 + 0.6 * rng(), 0.07 + 0.08 * rng());
         }
       }
       if (++spent % BATCH === 0) yield;
@@ -103,10 +106,10 @@ export function* baseCoverJob(props: readonly Prop[], region: RegionDef, roads: 
     }
   }
   const out: Partial<Record<PropMat, THREE.BufferGeometry>> = {};
-  const [lg, sg, wg] = [leaf.geometry(), stone.geometry(), wood.geometry()];
+  const [lg, sg, bg] = [leaf.geometry(), stone.geometry(), bark.geometry()];
   if (lg) out.foliage = lg; // round 125: what grows, cut out of the leaf atlas
   if (sg) out.stone = sg;
-  if (wg) out.wood = wg;
+  if (bg) out.bark = bg;
   done(out);
 }
 

@@ -162,6 +162,7 @@ export const MATERIAL = {
     metal: [0.85, 34, 0.75], // iron and brass: a tight glint, in the metal's colour
     hide: [0.26, 7, 0.35], // worn leather: broad and soft
     wood: [0.1, 14, 0.2], // damp grain
+    bark: [0.1, 14, 0.2],
     clapboard: [0.12, 16, 0.1], // old paint
     panel: [0.14, 18, 0.2],
     shingle: [0.2, 20, 0], // slate under the moon
@@ -171,7 +172,7 @@ export const MATERIAL = {
   } as Readonly<Record<string, readonly [number, number, number]>>, // (stone, rock, brick, slab, cobble, plaster and cloth: none. Stone is rough and drinks the light)
   // weathering by what a face is made of: rain's streaks down what stands upright, moss on its ledges
   grime: {
-    stone: [0.8, 0.55], rock: [0.5, 0.7], slab: [0.7, 0.5], cobble: [0.5, 0.6], brick: [1, 0.4], clapboard: [1, 0.15], shingle: [0.6, 0.45], wood: [0.6, 0.2], plaster: [0.9, 0],
+    stone: [0.8, 0.55], rock: [0.5, 0.7], slab: [0.7, 0.5], cobble: [0.5, 0.6], brick: [1, 0.4], clapboard: [1, 0.15], shingle: [0.6, 0.45], wood: [0.6, 0.2], bark: [0.6, 0.2], plaster: [0.9, 0],
   } as Readonly<Record<string, readonly [number, number]>>,
   // a realm's roads: cobbles gone, dirt drifted in, water standing in the hollows, how ragged the edge is (0..1 each; a realm not named takes `road`)
   road: [0.35, 0.5, 0.3, 0.3] as const,

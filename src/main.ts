@@ -88,6 +88,7 @@ import { HINTS, panelOptions, playerStats, spawnHint, worldStats } from './ui/de
 import { createCinemaUi } from './ui/cinemaUi';
 import { createDebugPanel } from './ui/debugPanel';
 import { holdRelief, reliefFinish, reliefHeld, reliefIsOn, reliefStats, reliefTick, setRelief, setReliefView } from './render/reliefAtlas';
+import { createNearField, nearStats } from './render/displaceField';
 import { createEndingCard, NEW_GAME_FLAG } from './ui/endingCard';
 import { createDemoEnd } from './ui/demoEnd';
 import { createHud } from './ui/hud';
@@ -210,6 +211,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const journeys = createJourneys(game, veil, () => {
     const p = game.ecs.c.transform.get(game.player.id)!.pos;
     world?.ensureNear(p.x, p.z);
+    reliefFinish(); // 2026-12-22: and the forms of what stands there, or its faces would be flat until theirs came
     graphicsStage('the world warming');
     return pipeline.warm(scene, camera).then(nextFrame);
   }); // before the veil lifts, once near chunks stand and the GPU has caught up
@@ -291,6 +293,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const hurt = createHurtFx(game);
   const rumble = createRumbleFx(game); // the game felt in the hands: a pad's motors (2026-11-03)
   const camera = new PerspectiveCamera(RENDER.fovDeg, RENDER.width / RENDER.height, RENDER.near, RENDER.far);
+  const nearField = createNearField(scene, { compile: (o) => pipeline.prepare(o, camera), rows: () => worldUniforms.uRes.value.y }); // 2026-12-21: the faces near the eye displaced by their forms (render/displaceField.ts)
+  const nearEye = new Vector3(); // (where the picture is drawn from: the photo tools put their own eye there, camera.getWorldPosition)
   const input = createInput(canvas, () => !menuOpen());
   const dialogue = createDialogue(game);
   const shop = createShopMenu(game);
@@ -323,7 +327,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   worldUniforms.uGlowRange.value = LIGHT.echoGlowRange;
   const noGlow = new Vector3(0, -1e4, 0);
   if (debug) Object.assign(window, { coop });
-  if (debug) Object.assign(window, { game, world, audio: shell.engine, life, cinema, pipeline, sky, scene, camera, settings, look, mist, creatures, notes, tomes, relief: { set: holdRelief, on: reliefIsOn, view: setReliefView, stats: reliefStats, finish: reliefFinish } });
+  if (debug) Object.assign(window, { game, world, audio: shell.engine, life, cinema, pipeline, sky, scene, camera, settings, look, mist, creatures, notes, tomes, relief: { set: holdRelief, on: reliefIsOn, view: setReliefView, stats: reliefStats, finish: reliefFinish }, near: { stats: nearStats, finish: () => nearField.finish(camera.getWorldPosition(nearEye), camera, performance.now() / 1000), clear: nearField.clear, hold: nearField.hold, group: nearField.group } });
   if (debug) installGameEvidence(game, creatures);
   setCameraMode(game.camera, cameraModeOf(settings.camera)); // the look chosen in Settings › Play (round 77)
   placeCamera(camera, game, 1);
@@ -471,7 +475,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         applyLens(camera, cinema.lensFov(lens.fovDeg), lens.skew);
         const reliefWanted = reliefHeld() ?? settings.relief > 0.5; // 2026-12-20: Settings › Display › Surface relief, unless the session holds it (render/reliefAtlas.ts `holdRelief`)
         if (reliefWanted !== reliefIsOn()) setRelief(reliefWanted);
-        reliefTick(); // the surface relief's sets, made a little each frame while it is on (render/reliefAtlas.ts)
+        reliefTick(veil.covered ? journeys.budget : undefined); // the surface relief's sets, made a little each frame while it is on, and under the veil as much as the chunks are (render/reliefAtlas.ts)
+        nearField.tick(camera.getWorldPosition(nearEye), camera, performance.now() / 1000); // and the faces near the eye displaced by them (render/displaceField.ts)
         updateWorldUniforms(fx, time, cinema.active || free ? camera.position : nearLens(camera, game), views.glow ?? noGlow, pipeline.size);
         updatePostUniforms(pipeline.post, fx, time, pipeline.size);
         if (!veil.covered) (pipeline.render(scene, camera, world ? at : null, !enclosed), photo.after(), worldDrawn()); // nothing shows under the veil: its frames go to the making

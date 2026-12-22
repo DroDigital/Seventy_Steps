@@ -9,6 +9,7 @@
  */
 import { drain } from '../core/slicer';
 import { PSX_SIZE } from '../data/psxDetail';
+import { barkForm } from './textureBark';
 import { dirtForm, grassForm, gravelForm, leavesForm, mudForm, rotForm, sandForm, snowForm } from './textureGround';
 import { panelForm, plasterForm, tileForm } from './textureInterior';
 import { libraryCrestForm, libraryRunnerForm, parquetForm } from './textureLibrary';
@@ -20,7 +21,7 @@ type Form = (u: number, v: number, seed: number) => number;
 const FORMS: Partial<Record<TextureKind, Form>> = {
   cobble: cobbleForm, brick: brickForm, clapboard: clapboardForm, shingle: shingleForm, rock: rockForm, flesh: fleshForm,
   plaster: plasterForm, panel: panelForm, tile: tileForm, parquet: parquetForm, libraryCrest: libraryCrestForm, libraryRunner: libraryRunnerForm,
-  dirt: dirtForm, grass: grassForm, mud: mudForm, rot: rotForm, sand: sandForm, snow: snowForm, gravel: gravelForm, leaves: leavesForm,
+  dirt: dirtForm, grass: grassForm, mud: mudForm, rot: rotForm, sand: sandForm, snow: snowForm, gravel: gravelForm, leaves: leavesForm, bark: barkForm,
 };
 
 /** Which kinds have a form to read. */

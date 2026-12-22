@@ -5,7 +5,7 @@
  *  - B: its cavity, the share of the sky's and the mist's light a texel keeps, times 128 (so 128 is exactly 1): lower in a hollow than about it,
  *    less where the colour is already dark there (a painted joint is not darkened twice), never under the floor, and averaging 1 over the tile
  *    so a wall keeps its brightness;
- *  - A: the form itself, 0..1 (for the debug view; the parallax still reads the colour's alpha).
+ *  - A: the form itself, 0..1, 1 its top (how far a face is sunk up close, shaders/displace.ts, and what its shadow is cast by, shaders/relief.ts).
  * Slopes, not normals: a box-filtered mip of a slope is the slope of the averaged form, and slopes blend as the colour's masks blend them.
  * Everything wraps about the tile's edges. Pure: no Three.js. A set is made a row at a time (`reliefSteps` yields after each), so the atlas
  * can make it over a few frames (render/reliefAtlas.ts `reliefTick`); `reliefSet` makes one at once.

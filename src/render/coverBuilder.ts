@@ -51,10 +51,10 @@ export class Builder {
     if (this.both) this.index.push(j, i, k);
   }
 
-  /** Round 116: a triangle seen from its front only (wound counter-clockwise as seen), for the closed lumps of the undergrowth. */
-  face(a: V, b: V, c: V, ca: Rgb, cb: Rgb, cc: Rgb, sway: readonly [number, number, number] = [0, 0, 0]): void {
+  /** Round 116: a triangle seen from its front only (wound counter-clockwise as seen), for the closed lumps of the undergrowth. `uv`: its corners' places in a texture of its own (a root's bark), not in the leaf atlas. */
+  face(a: V, b: V, c: V, ca: Rgb, cb: Rgb, cc: Rgb, sway: readonly [number, number, number] = [0, 0, 0], uv?: readonly (readonly [number, number])[]): void {
     const phase = hashAt(a[0], a[2]);
-    this.index.push(this.corner(a, ca, sway[0], undefined, 0, phase), this.corner(b, cb, sway[1], undefined, 0, phase), this.corner(c, cc, sway[2], undefined, 0, phase));
+    this.index.push(this.corner(a, ca, sway[0], uv?.[0], 0, phase), this.corner(b, cb, sway[1], uv?.[1], 0, phase), this.corner(c, cc, sway[2], uv?.[2], 0, phase));
   }
 
   /**
@@ -80,7 +80,7 @@ export class Builder {
       this.nor.push(n.getX(i), n.getY(i), n.getZ(i));
       this.col.push(c.getX(i), c.getY(i), c.getZ(i));
       if (atlas) this.uv.push(uv.getX(i), uv.getY(i));
-      else this.uv.push(...cellUv('solid', fract(uv.getX(i) * 0.25), fract(uv.getY(i) * 0.25)));
+      else this.uv.push(...cellUv('solid', fract(uv.getX(i) * 0.5), fract(uv.getY(i) * 0.5)));
       this.sway.push(s ? s.getX(i) : 0);
       const wa = w?.array as Uint8Array | undefined;
       if (wa) this.wind.push(wa[i * 4], wa[i * 4 + 1], wa[i * 4 + 2], wa[i * 4 + 3]);

@@ -37,7 +37,7 @@ function stacked(p: Prop, rng: Rng, look: PropLook, bark: Rgb, o: { tiers: numbe
     boughs.push(tier(r, p.h * o.tall, p.h * (o.from + o.step * t), c, rng, look, o.seg, off, 0));
   }
   boughs.push(tier(p.h * o.spread * 0.18, p.h * 0.1, p.h * 0.93, c, rng, look, 4)); // the leader standing out of the top tier
-  return [{ mat: 'wood', geo: trunk }, { mat: 'leaf', geo: join(boughs) }];
+  return [{ mat: 'bark', geo: trunk }, { mat: 'leaf', geo: join(boughs) }];
 }
 
 /** A pine bent by the wind: its trunk leaning, its boughs all swept to the lee side. */
@@ -52,7 +52,7 @@ function windswept(p: Prop, rng: Rng, look: PropLook, bark: Rgb): Piece[] {
     const r = p.h * 0.18 * (1 - t * 0.5);
     boughs.push(tier(r, p.h * 0.12, y, scaleRgb(look.needles, 0.95), rng, look, 6, x + r * 0.6, 0).scale(1, 1, 0.7));
   }
-  return [{ mat: 'wood', geo: trunk }, { mat: 'leaf', geo: join(boughs) }];
+  return [{ mat: 'bark', geo: trunk }, { mat: 'leaf', geo: join(boughs) }];
 }
 
 /** A dead conifer: a grey trunk with the stubs of its boughs, its top snapped, a last tuft or two of needles. */
@@ -65,7 +65,7 @@ function snag(p: Prop, rng: Rng, look: PropLook, bark: Rgb): Piece[] {
     wood.push(limb(0.4 + rng() * 0.9 * (1 - k / 12), p.w * 0.22, k * 2.4 + rng(), 1.6 + rng() * 0.4, grey, 0.4).translate(0, y, 0));
   }
   const tufts = rng() < 0.5 ? [tier(p.h * 0.08, p.h * 0.1, h * 0.55, scaleRgb(look.needles, 0.75), rng, look, 5, 0, 0)] : [];
-  return tufts.length ? [{ mat: 'wood', geo: join(wood) }, { mat: 'leaf', geo: join(tufts) }] : [{ mat: 'wood', geo: join(wood) }];
+  return tufts.length ? [{ mat: 'bark', geo: join(wood) }, { mat: 'leaf', geo: join(tufts) }] : [{ mat: 'bark', geo: join(wood) }];
 }
 
 /**
@@ -78,7 +78,7 @@ function cypress(p: Prop, rng: Rng, look: PropLook, bark: Rgb): Piece[] {
   const shape: [number, number][] = [[0, 0.12], [0.5, 0.12], [0.85, 0.24], [1, 0.38], [0.92, 0.54], [0.7, 0.7], [0.42, 0.84], [0.16, 0.95], [0, 1]];
   const lathe = new THREE.LatheGeometry(shape.map(([k, t]) => new THREE.Vector2(k * r, t * p.h)), 9);
   const body = shadeBelow(roughen(tint(tileUv(lathe, Math.PI * r * 2, p.h), scaleRgb(look.needles, 0.85)), 0.14, rng() * 100, [0, 0, 0], true), 0.3);
-  return [{ mat: 'wood', geo: trunk }, { mat: 'leaf', geo: look.snow ? topCoat(body, SNOW, 0.3) : body }];
+  return [{ mat: 'bark', geo: trunk }, { mat: 'leaf', geo: look.snow ? topCoat(body, SNOW, 0.3) : body }];
 }
 
 /** A conifer of `form`, of the realm's look. */

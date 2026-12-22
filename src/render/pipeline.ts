@@ -48,6 +48,8 @@ export interface Pipeline {
   softParticles(mesh: THREE.Mesh | undefined): void;
   /** Starts compiling every shader the scene and the post pass need; resolves once they can be drawn without a stall. */
   compile(scene: THREE.Scene, camera: THREE.Camera): Promise<void>;
+  /** The same for what draws `o` alone, whatever scene it comes to stand in (three's lights and fog are used by none; 2026-12-21: the near field's programs, render/displaceField.ts). */
+  prepare(o: THREE.Object3D, camera: THREE.Camera): Promise<void>;
   /** Compiles, then draws a frame (sending the GPU what the scene holds), so the next one shown comes at once. */
   warm(scene: THREE.Scene, camera: THREE.Camera): Promise<void>;
   /** The last frame's low-res picture as the world drew it, before the post pass: RGBA bytes, rows from the bottom (the glitch hunts read it: round 21). */
@@ -134,13 +136,13 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     renderer.render(present.scene, present.camera);
   };
   /** Every program is also taken into use (its uniforms read) once compiled: that waits on the GPU, and would stall the first frame that draws it. */
+  const use = (root: THREE.Object3D): void =>
+    root.traverse((o) => {
+      for (const m of [(o as Partial<THREE.Mesh>).material ?? []].flat()) (renderer.properties.get(m) as { currentProgram?: THREE.WebGLProgram }).currentProgram?.getUniforms();
+    });
   const compile = async (scene: THREE.Scene, camera: THREE.Camera): Promise<void> => {
     await Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(post.scene, post.camera), renderer.compileAsync(present.scene, present.camera), renderer.compileAsync(castSilhouettes.scene, camera)]); // (round 94: the foes' shapes in the shadow maps too)
-    for (const root of [scene, post.scene, present.scene, castSilhouettes.scene]) {
-      root.traverse((o) => {
-        for (const m of [(o as Partial<THREE.Mesh>).material ?? []].flat()) (renderer.properties.get(m) as { currentProgram?: THREE.WebGLProgram }).currentProgram?.getUniforms();
-      });
-    }
+    for (const root of [scene, post.scene, present.scene, castSilhouettes.scene]) use(root);
   };
 
   return {
@@ -157,6 +159,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     },
     render,
     compile,
+    prepare: (o, camera) => renderer.compileAsync(o, camera).then(() => use(o)),
     softParticles(mesh) {
       soft = mesh ?? null;
     },

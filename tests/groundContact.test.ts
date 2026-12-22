@@ -61,7 +61,7 @@ describe('where things meet the ground (round 54)', () => {
   it('every kind of prop that stands solid casts the moon\'s shadow onto the terrain', async () => {
     const src = await import('node:fs').then((fs) => fs.readFileSync('src/render/propMeshes.ts', 'utf8'));
     const casts = /const CASTS[^\[]*\[([^\]]*)\]/.exec(src)?.[1] ?? '';
-    for (const mat of ['stone', 'wood', 'leaf', 'clapboard', 'brick', 'shingle']) expect(casts, mat).toContain(`'${mat}'`); // trees (wood, leaf), rocks (stone), houses (clapboard, brick, shingle)
+    for (const mat of ['stone', 'wood', 'bark', 'leaf', 'clapboard', 'brick', 'shingle']) expect(casts, mat).toContain(`'${mat}'`); // trees (bark, leaf), fences (wood), rocks (stone), houses (clapboard, brick, shingle)
   });
 
   it('the terrain about a house is darker than the open ground, in its vertices', () => {
