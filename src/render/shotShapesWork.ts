@@ -61,10 +61,10 @@ export const javelin = (): THREE.BufferGeometry =>
  * tuft of down behind to stop the tube. */
 export const blowdart = (): THREE.BufferGeometry =>
   solid([
-    rod(0.07, 0.055, 2.1, DARK, [0, 0, -0.1]),
-    rod(0.075, 0.012, 0.62, BODY, [0, 0, 1.2]),
-    ball(0.085, PALE, [0, 0, 0.94], [1, 1, 1.7]),
-    rod(0.19, 0.07, 0.42, PALE, [0, 0, -1.24], [0, 0, 0], 0, 7),
+    rod(0.1, 0.08, 2.1, DARK, [0, 0, -0.1]),
+    rod(0.13, 0.02, 0.62, BODY, [0, 0, 1.2]),
+    ball(0.15, BODY, [0, 0, 0.94], [1, 1, 1.5]),
+    rod(0.27, 0.09, 0.42, PALE, [0, 0, -1.24], [0, 0, 0], 0, 7),
   ]);
 
 /** Lilith's Black Moon: a crescent blade, its horns tipped with light. */

@@ -331,6 +331,22 @@ export function skinTexels(model: CreatureModel, s: PoseScratch, place: Placemen
   });
 }
 
+/** One bone's texels (`skinTexels`: `step` numbers from `k`) carried whole into `out` at `at`: turned by the `i`th quaternion of `turn` about the `i`th point of `hinge`, which goes to the `i`th of `to`; its own swell as it was. */
+export function carryTexels(texels: Float32Array, k: number, step: number, out: Float32Array, at: number, turn: ArrayLike<number>, hinge: ArrayLike<number>, to: ArrayLike<number>, i = 0): void {
+  const [rx, ry, rz, rw] = [turn[i * 4], turn[i * 4 + 1], turn[i * 4 + 2], turn[i * 4 + 3]];
+  const [qx, qy, qz, qw] = [texels[k], texels[k + 1], texels[k + 2], texels[k + 3]];
+  out[at] = rw * qx + rx * qw + ry * qz - rz * qy;
+  out[at + 1] = rw * qy - rx * qz + ry * qw + rz * qx;
+  out[at + 2] = rw * qz + rx * qy - ry * qx + rz * qw;
+  out[at + 3] = rw * qw - rx * qx - ry * qy - rz * qz;
+  const [x, y, z] = [texels[k + 4] - hinge[i * 3], texels[k + 5] - hinge[i * 3 + 1], texels[k + 6] - hinge[i * 3 + 2]];
+  const [cx, cy, cz] = [ry * z - rz * y + rw * x, rz * x - rx * z + rw * y, rx * y - ry * x + rw * z];
+  out[at + 4] = x + 2 * (ry * cz - rz * cy) + to[i * 3];
+  out[at + 5] = y + 2 * (rz * cx - rx * cz) + to[i * 3 + 1];
+  out[at + 6] = z + 2 * (rx * cy - ry * cx) + to[i * 3 + 2];
+  for (let j = 7; j < step; j++) out[at + j] = texels[k + j];
+}
+
 export function pointOn(matrices: Float32Array, from: number, bone: number, at: readonly [number, number, number], out: { x: number; y: number; z: number }): void {
   const o = from + bone * 12;
   out.x = matrices[o] * at[0] + matrices[o + 1] * at[1] + matrices[o + 2] * at[2] + matrices[o + 3];

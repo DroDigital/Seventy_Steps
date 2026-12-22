@@ -4268,6 +4268,84 @@ All thirteen decisions of Phase 18 adopted as written (the author: “Accept all
 - **Tests that leaned on their shared blows** lean on their own now (`foeFx`, `sanity`), and the list of creatures still on
   the library’s blows is down to the albino penguin and the star-spawn (`foeMovesets`).
 
+#### The man-lizard
+
+- **The body is Tripo's third** (HD `a3`, rigged by Tripo as every biped is), the first two of the wrong animal: a prompt that
+  said “lizard” or “tapir” brought one, tail, trunk and all. One more prompt was refused by Tripo's content check and made nothing.
+  Stump, snout, tentacle, sword, tube and pouch are Tripo parts of their own; the stumps and the snout are joined to the body as one
+  skin, in place of the frog's feet and the stub of a nose it came with.
+- **The leap is its `evade`.** The sheet wanted one hop as it first sees you; the game has no clip for that moment.
+- **Two blows corrected when two of them were fought at once.** The thrust's step carries it onto one who stands nearer than 1.5 m
+  and the point goes past him, so it is no longer chosen there (`range` from 1.4, 1.52 m at its size; it was from 0): the cut and the
+  treads are. The cut, begun as soon as it is in reach, fell 17 cm short of one who stood still: its step is 1.0 (0.8 before). No
+  power, wind-up or lesson changed.
+- **A tentacle holds the sword while both hands are on the tube**, since the tube takes two hands and the sword has no sheath.
+  In the tale they do no more than brush flies away “with its limbs or tentacles”; some of the sheet's artists have them hold things.
+- **The strap that carries the tube and the pouch is ours, and painted on**: the tale gives it nothing to wear, and does not say
+  where the sword and the darts are kept.
+- **In the cut its palm is up, not down** as the sheet had it: the blade comes across from its right, and an edge leads only so.
+- **For the dart the right palm cradles the tube and the left closes on it from the side**, thumb toward the lips, where the sheet
+  had a palm on either side: so each hand follows on from its forearm within what a wrist can do.
+- **Its arms are carried wide**: hands that hung straight went through the thighs.
+- **It laughs with one fist shaken**, from the tale's crowd: “a few of them clumsily imitating it with their greenish upper limbs”.
+  The laugh wounds the mind and no more (decision 2).
+- **The sword and the tube fall from it as it dies.**
+- **A killing blow across the trunk takes nothing off it**, as the serpent man's: the blade has to cross an arm or the neck.
+- **Its page is painted dark and takes 0.08 of the realm's blue** (`MODEL_TONE_SHARE`): at the usual share its greens went grey white.
+  The tentacles are pale beneath: raised to talk they turn that side to one, and neither moon nor sky lights it.
+- **The dart is drawn 0.45 m long**, well over a dart's size: any shorter, it was not seen to come. What it strikes is unchanged.
+- **Its footfall is a wet smack of its own** (`OWN_STEP`), for the suckers.
+- **Its idle was made fuller after it was measured**: its head had gone 7.6 cm in six seconds. It nods twice now (“sometimes nodding
+  their heads”) and sways from stump to stump.
+
+#### The Yekubian
+
+- **The body is Tripo's second** (HD `a2`), the first a hooded cobra on roots. It came bent in a C with its comb on the hollow side,
+  so it is straightened on its own middle line and bent again the right way, and its comb is a part of its own, laid twice.
+- **Its red spikes and the feelers of its disc are the man-lizard's tentacle.** The spike was asked for three times and came as a
+  slotted lance, a blade and a centipede of plates; the tentacle is what the tale asks for, long, thin, round and flexible.
+- **The hand came with five digits**, and the sheet asks for three long claws and a thumb: the thin fifth is cut away.
+- **The disc is duller than the hide.** As pale as the rest it burnt white by the lantern, with the hole a pupil in it, and read as an
+  eyeball: the one thing it has not got. It is a greyer, pinker skin now, drawn in to the hole in folds.
+- **The box is dark polished steel**, with a broken night sky in its plates. Painted as bright as the tale has it, it shone by moon
+  like a lamp.
+- **The comb's ripple and the hole's opening are shapes of the skin** (seven), not bones; `tests/modelMorphs.test.ts` names it among
+  the bodies that have such shapes.
+- **The feelers stand up to 0.1 m over what the game strikes** (`model.over`): decision 3 has it reared to 1.8 m, and the disc is.
+- **Spikes and feelers are loose parts** to the self-hit gate, and the soft lengths of the trunk soft ones: where they brush is not
+  seen in play.
+- **It steps with a dry patter of its own** (`OWN_STEP`), twelve hard points one after another.
+- **A killing cut takes the raised half or an arm**, whichever the blade crosses. The first was how the fault below was found.
+- **Its tail and the passages it is met in.** It reaches 2.5 m behind the bend, and the hive's passages are 4 m wide. Stood straight
+  across one, in the game, its fan goes into the wall, which hides it (a wall is a metre thick), as the far longer tails of the dhole
+  and of Yig do. Nothing was changed for it.
+
+#### What a killing cut takes off, on any body
+
+- **It lies on the ground now** (`render/models/modelLie.ts`). The Yekubian's raised half, cut off, was drawn torn to shreds: a piece
+  is drawn from its bones frozen as they were at the cut, and a body whose bones swell keeps four texels a bone where the piece was
+  read as two. Eighteen pieces of nine bodies were drawn so: these two, the flying polyp, the gug, the hybrid mummy, the man of
+  Leng, the Nameless City's reptile, the shoggoth and the wamp. And long pieces of nearly every body a blade parts stood on an end
+  or sank into the floor: a piece was one point that bounced once, and kept the lean it had.
+- **The rule**: a piece falls as one solid body in the upright plane of the blow, meets the ground along the whole of its own outline,
+  turns over what it lands on and stops where it lies. On a slope it lies along the slope; where a limb has gone through a room's wall
+  the ground is the room's floor, not the hill outside it. The same on a slow machine and a fast one.
+- `tests/modelLie.test.ts` drops every piece of all 43 bodies on level and sloping ground (336 falls): more than three in four lie
+  within a second and a half, the slowest, a shantak's wing, in 4.4.
+- **Phase 17 changes the same code** for the star-spawn's limbs that crawl back. Whichever comes second keeps both: its pieces take
+  their fall from `cutLoose`, and the limp limbs that `CREEPS` names stay out of `tests/modelLie.test.ts`, being held by its own test.
+
+#### What the tests and the tools were taught (Phase 18a)
+
+- `tests/hurtShapes.test.ts` strikes Zkauba as its body with no baked shape: the man-lizard, which it used, has one.
+- `tests/combatFixes.test.ts` strikes both of them from sixteen sides, to know that a cane meets each wherever one stands.
+- `tools/creature_shots.mjs … strike` drew its first picture of a blow in the pose before the blow: the picture eases into a move from
+  the first frame it draws of it, and it had drawn none. It draws the blow's first frame before it steps on.
+- `tools/creature_shots.mjs … cut` stepped from one picture to the next with nothing drawn between, and what falls, bleeds or dies
+  moves on a tenth of a second at most from one drawing to the next: a piece cut off hung in the air. It draws as it goes. (The
+  pictures of cuts taken before today show their pieces less fallen than the game does.)
+- `fxlab.volumes` stopped at 4,096 lines, and a body of a hundred capsules took them all, so the sphere that wounds was not drawn.
+
 ### Phase 16 on paper — the Dreamlands (2026-12-21)
 
 - "Phase 16" read as the next realm of the programme (CREATURE_MODELS §15, by realm in the order met). `REALM_RING` lists

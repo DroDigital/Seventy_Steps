@@ -453,6 +453,19 @@ New work adds its line here, not to CLAUDE.md.
 - 2026-12-22, Phase 18a, the man-lizard’s and the Yekubian’s own blows: `data/foeMovesLesser.ts` (`eryx_*`),
   `data/foeMovesGreater.ts` (`yekub_*`); what they send, `blowdart` and `spark`: `data/shotForms.ts`, `render/shotShapesWork.ts`
   and `shotShapesCast.ts`.
+  Their models: `tools/creatures/creatures/venusian_man_lizard*.py` (62 bones; `_body` lets Tripo’s arms down, draws its belly in
+  and joins the stumps and, with `_snout`, the snout to it as one skin; `_tentacles` one Tripo tentacle on four chains; `_arms` the
+  sword, the tube and the pouch, and who holds which when; `_hold` the wrists, within what a wrist can do; `_blade` the sword arm
+  led by its blade; `_talk` the tentacles’ speech, laid over every clip; `_steps` a stump that stays where it was set; `_clips`,
+  `_blows`, `_far` the dart and the laugh, `_fall`, `_skin`, `_paint`); `yekubian*.py` (104 bones; `_body` the Tripo trunk laid
+  straight and bent in an L, `_whole` every piece joined to it: `_limbs` one Tripo arm four times and one leg twelve, `_crest` the
+  comb, `_ring` the spikes and the fringe, `_box`; `_even` slivers turned after the collapse; `_rig` its bones, `_solve` channels
+  into bones, `_ways` the ways a blow is keyed by, `_life` what never rests in it, `_morphs` the comb’s ripple and the orifice,
+  `_gait`, `_clips`, `_blows`, `_whirl` the tail that follows the topple, `_far` the spark and the mirror, `_fall`, `_paint`);
+  `src/data/hurt/shapes/<id>.ts` for each.
+  What a killing cut takes off any model, falling until it lies: `render/models/modelLie.ts` (pure: one solid body in the upright
+  plane of the blow; `cutLoose`, `fall`, `floorUnder`), called by `modelGore.ts`; `tests/modelLie.test.ts` holds every body a blade
+  parts to it.
 - 2026-12-22, Phase 18 on paper, Yuggoth. [The review](CREATURE_REVIEWS.md#phase-18-decisions) covers §§69–72, the movesets
   of the man-lizard and the Yekubian and the attack tables of Rhan-Tegoth and Hastur. The sheets are
   `docs/creature_models/{venusian_man_lizard,yekubian,rhan_tegoth,hastur}.md`.

@@ -256,11 +256,14 @@ if (mode === 'strike') { // the simulation's own move, stepped to the frames it 
     const { startMove } = await import('/src/systems/actions.ts');
     const a = window.game.ecs.c.actor.get(window.__stage.model);
     startMove(a, what);
+    window.fxlab.skip(1 / 60);
+    window.__stage.steps = 1;
     const d = a.moves[what];
     if (asked) return asked.split(',').map(Number);
     const [w0, w1] = d.hit?.window ?? d.sanity?.window ?? [d.volley?.frame ?? Math.round(d.frames / 2), (d.volley?.frame ?? Math.round(d.frames / 2)) + 4];
     return [w0, Math.round((w0 + w1) / 2), w1];
   }, { what, asked: args.includes('--frames') ? flag('--frames', '') : null });
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))); // (its first frame drawn: the picture eases into a blow from the frame it first draws of it, so with none drawn yet the first photograph was of the body as it stood before)
   for (const f of frames) {
     const at = await page.evaluate((f) => {
       const c = window.game.ecs.c, s = window.__stage;
@@ -298,9 +301,10 @@ if (mode === 'cut') { // the investigator strikes it with `what` (light1, heavy1
     return hit;
   }, { what, kill: args.includes('--kill') });
   console.log(`${what}: ${landed ?? 'did not land'}`);
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))); // (the frame it lands on, drawn: what it cuts is cut as the body then stood)
   let at = 0;
   for (const f of after) {
-    await page.evaluate((n) => window.fxlab.skip(n / 60), f - at);
+    await page.evaluate((n) => window.fxlab.advance(n / 60), f - at); // (drawn as it goes: from one drawing to the next the picture's own clock moves on a tenth of a second at most, so between two photographs far apart what was cut off hung in the air)
     at = f;
     await page.waitForTimeout(260);
     await grab(`cut_${what}${args.includes('--kill') ? '_kill' : ''}_${view}_${String(f).padStart(3, '0')}`, args.includes('--wide') ? undefined : [0.2, 0.08, 0.6, 0.84]);
