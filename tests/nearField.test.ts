@@ -188,13 +188,59 @@ describe('the near field\'s side of the scene', () => {
     expect(isCut(a)).toBe(true);
   });
 
+  it('keeps one displaced as the eye goes about between it and another with its geometry, the other just past the reach or in it, still or moving', () => {
+    const shared = new THREE.PlaneGeometry(1.2, 2.4);
+    const near = plane(stone, shared), far = plane(stone, shared);
+    far.position.z = 11.3; // (two doors of one look, as a room's two ends have them)
+    const w = world(near, far);
+    const cut = [1, 1.5, 2, 3, 4, 5, 5.5].map((z) => {
+      w.camera.position.z = z;
+      w.draw();
+      return [z, isCut(near), nearStats.meshes];
+    });
+    expect(cut).toEqual(cut.map(([z]) => [z, true, 11.3 - (z as number) < D.radius ? 2 : 1]));
+    w.camera.position.z = 2;
+    w.draw();
+    const depths: number[] = [];
+    for (let z = 2; z > 0.6; z -= 0.1) { // (walked toward the near one, the far one left behind)
+      w.camera.position.z = z;
+      w.tick(0.05);
+      depths.push(Math.max(...sunk(2)));
+    }
+    expect([nearStats.meshes, new Set(depths)]).toEqual([1, new Set([1])]);
+    for (let i = 0; i < 12; i++) { // (the far one opens)
+      far.rotation.y += 0.1;
+      w.tick(0.05);
+      expect([i, isCut(near)]).toEqual([i, true]);
+    }
+  });
+
+  it('tells the shader how far apart the points of the patches it draws stand, coarser in a small picture', () => {
+    setRelief(true);
+    reliefFinish();
+    const scene = new THREE.Scene().add(plane());
+    const camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 200);
+    camera.position.z = 3;
+    scene.updateMatrixWorld(true);
+    camera.updateMatrixWorld(true);
+    let rows = D.picture;
+    field = createNearField(scene, { threaded: false, rows: () => rows });
+    const steps = [D.picture, D.picture / 2, D.picture * 3, D.picture / 4].map((n) => {
+      rows = n;
+      void field!.finish(camera.position, camera, (clock += 5));
+      return nearUniforms.uNearStep.value.toArray();
+    });
+    const [face, ridge] = [D.spacing[1], D.ridge];
+    expect(steps).toEqual([[face, ridge], [face * 2, ridge * 2], [face, ridge], [face * 4, ridge * 4]]);
+  });
+
   it('cuts one of two that share a geometry where the other stands past what its shallow form is drawn to', () => {
     const wood = createWorldMaterial({ texture: 'wood', seed: 1 });
     const share = wood.uniforms.uNearReach.value as number;
     expect(share).toBeLessThan(0.7);
     const shared = new THREE.PlaneGeometry(4, 3);
     const a = plane(wood, shared), b = plane(wood, shared);
-    b.position.z = 3 - D.radius * share - 2.2 - 2.5; // (from the eye at z 3, by the ball it fills: within the field's reach, past this material's and two metres more)
+    b.position.z = 3 - D.radius * share - 0.1; // (from the eye at z 3: within the field's reach, past this material's)
     const w = world(a, b);
     w.draw();
     expect(isCut(a)).toBe(true);

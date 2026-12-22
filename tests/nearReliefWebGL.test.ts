@@ -39,6 +39,10 @@ it.skipIf(!chrome && !process.env.CI)('notches a wall\'s corner at its joints, o
     expect(level).toBeGreaterThan(0.35);
     expect(Math.max(...back)).toBeLessThanOrEqual(expected + 2);
     expect(r.notched.stats.patches).toBeGreaterThan(0);
+    // told that the points stand further apart, the shader reads the form as much coarser, and the edge is smoother for it (3.7 pixels of spread to 2.9)
+    const mean = (list: number[]): number => list.reduce((a, b) => a + b, 0) / list.length;
+    const spread = (list: number[]): number => Math.sqrt(mean(list.map((x) => (x - mean(list)) ** 2)));
+    expect(spread(r.coarse)).toBeLessThan(spread(back) * 0.9);
     // from every side, across the field's rim and up close: nothing seen through the wall
     for (const v of r.holes) {
       expect(v.patches, v.name).toBeGreaterThan(0);

@@ -9,8 +9,8 @@
  *  - Nor does what goes in step with it: a frame two centimetres before a wall of the same bricks, laid by the same uv, has its joints where the
  *    wall has its own, and stays two centimetres before it however far the two go in.
  *  - What is buried is not drawn: a patch the ground lies over whole (the land's end of a wharf's deck, a centimetre under the setts), or a face
- *    of its own mesh, so that what lies over it is as deep there as anywhere. No other mesh buries a thing: it may be hidden, or fade before the
- *    lens, and the hole would be seen.
+ *    of its own mesh, so that what lies over it is as deep there as anywhere; but not where one sees in between the two from the side, as behind a
+ *    panel hung clear of its wall. No other mesh buries a thing: it may be hidden, or fade before the lens, and the hole would be seen.
  *  - Two surfaces in one plane say nothing of which is the nearer, and hold nothing; but where one is laid on the other (its material is drawn
  *    nearer at a depth tie) it has no room at all, and lies flat on it, unless they go in step.
  */
@@ -55,6 +55,9 @@ const APART = 0.0005; // metres: two surfaces nearer than this lie in one plane
 const AREA = 1e-4; // square metres: what meets a face by less only touches it
 const NEAR = 0.75; // metres: over the longest way across a patch, so that whatever lies behind any of it is known to all its corners
 const STEP = 1 / 96; // of a tile: what two uv may differ by and still read one form (a texel is 1 / 128 of it)
+const HAIR = 0.002; // metres: a gap no one sees into (a pixel of the picture half a metre off)
+const DEEP = 12; // times as far as a gap is wide one may look into it from the side: from there on it is seen at less than five degrees
+const WAYS = 16; // the ways one may look in from
 const HELD = 12; // the numbers of a hold: the plane behind (n, d, each by how it is turned to the face), its least, the box where they face each other, whose it is
 
 // a polygon in a face's own plane (x, y) with its height over it (h), and the one it is cut from
@@ -213,6 +216,48 @@ function putLid(id: number, reach: number): void {
   lid.box.push(x0, y0, x1, y1);
 }
 
+// a line of sight into a gap from the side: how high over the face in hand it runs, a hair or half way up the gap; what of the face's mesh stands in its
+// way, as lines in the face's plane (x0, y0, x1, y1); and what is over it, however it is turned, as polygons there (x, y), and where each ends among them
+interface Sight { h: number; shut: number[]; over: number[]; end: number[] }
+const sights: Sight[] = [HAIR, 0].map((h) => ({ h, shut: [], over: [], end: [] }));
+
+/** Whether one sees in from the side as far as (x, y): out from there nothing stands in the way, and what is over it ends, within `far` metres. */
+function seenInto(x: number, y: number, far: number, { shut, over, end: ends }: Sight): boolean {
+  for (let w = 0; w < WAYS; w++) {
+    const a = ((w + 0.3) * 2 * Math.PI) / WAYS, dx = Math.cos(a), dy = Math.sin(a); // (turned a little: along no wall)
+    let end = far;
+    for (let i = 0; i < shut.length; i += 4) {
+      const ex = shut[i + 2] - shut[i], ey = shut[i + 3] - shut[i + 1], ox = shut[i] - x, oy = shut[i + 1] - y;
+      const d = dx * ey - dy * ex;
+      if (Math.abs(d) < 1e-12) continue;
+      const along = (ox * ey - oy * ex) / d, at = (ox * dy - oy * dx) / d;
+      if (along >= 0 && along < end && at >= -1e-6 && at <= 1 + 1e-6) end = along;
+    }
+    // how far what is over it goes on that way without a gap
+    let under = 0;
+    for (let on = true; on && under < end - HAIR;) {
+      on = false;
+      for (let l = 0, from = 0; l < ends.length; from = ends[l++]) {
+        let [t0, t1] = [0, end];
+        for (let i = ends[l] - 2, j = from; j < ends[l] && t0 < t1; i = j, j += 2) {
+          const nx = over[i + 1] - over[j + 1], ny = over[j] - over[i]; // (inward: its corners go about it from the face's front)
+          const s = nx * (x - over[i]) + ny * (y - over[i + 1]), v = nx * dx + ny * dy;
+          if (Math.abs(v) < 1e-12) {
+            if (s < 0) t1 = -1;
+          } else if (v > 0) t0 = Math.max(t0, -s / v);
+          else t1 = Math.min(t1, -s / v);
+        }
+        if (t0 <= under + HAIR && t1 > under + 1e-6) {
+          under = t1;
+          on = true;
+        }
+      }
+    }
+    if (under < end - HAIR) return true;
+  }
+  return false;
+}
+
 export function createRooms(t: RoomTuning): Rooms {
   const bodies = new Map<number, Body>();
   const { share, over } = t.room;
@@ -344,9 +389,50 @@ export function createRooms(t: RoomTuning): Rooms {
     return u;
   }
 
+  /** What of a mesh stands on the plane in hand and what is over it, within `far` metres of its point (x, y), into `sights`: a hair over it, and at `half`. */
+  function stands(b: Body, x: number, y: number, far: number, half: number): void {
+    const { ball, faces, pos, faceGrid: { heads, id, next } } = b.A;
+    const now = ++looked, c = [0, 1, 2].map((k) => O[k] + X[k] * x + Y[k] * y);
+    sights[1].h = half;
+    for (const l of sights) l.shut.length = l.over.length = l.end.length = 0;
+    const lo = c.map((v, k) => Math.floor(Math.max(v - far, b.A.box[k]) / FACE_CELL)), hi = c.map((v, k) => Math.floor(Math.min(v + far, b.A.box[k + 3]) / FACE_CELL));
+    for (let i = lo[0]; i <= hi[0]; i++) for (let j = lo[1]; j <= hi[1]; j++) for (let k = lo[2]; k <= hi[2]; k++) {
+      for (let e = heads.get(cellKey(i, j, k)) ?? -1; e >= 0; e = next[e]) {
+        const h = id[e];
+        if (b.seen[h] === now) continue;
+        b.seen[h] = now;
+        const dx = ball[h * 4] - c[0], dy = ball[h * 4 + 1] - c[1], dz = ball[h * 4 + 2] - c[2], r = ball[h * 4 + 3];
+        const up = dx * Z[0] + dy * Z[1] + dz * Z[2];
+        if (up < HAIR - r || up > over + r || dx * dx + dy * dy + dz * dz - up * up > (far + r) ** 2) continue;
+        for (let q = 0; q < (faces[h * 4 + 3] === faces[h * 4] ? 1 : 2); q++) {
+          count = 0;
+          corner(pos, faces[h * 4] * 3);
+          corner(pos, faces[h * 4 + 1 + q] * 3);
+          corner(pos, faces[h * 4 + 2 + q] * 3);
+          for (const l of sights) for (let u = 2, v = 0; v < 3; u = v++) {
+            if (ph[u] >= l.h === ph[v] >= l.h) continue;
+            const s = (l.h - ph[u]) / (ph[v] - ph[u]);
+            l.shut.push(px[u] + (px[v] - px[u]) * s, py[u] + (py[v] - py[u]) * s);
+          }
+          keep(0, 0, -1, over);
+          for (const l of sights) { // (the higher last: it is cut from what the lower left)
+            keep(0, 0, 1, -l.h);
+            if (count === 0 || area() < 1e-8) break; // (its back, or its edge)
+            for (let u = 0; u < count; u++) l.over.push(px[u], py[u]);
+            l.end.push(l.over.length);
+          }
+        }
+      }
+    }
+  }
+
   const lids: number[] = [];
   const lies = (b: Body, c: Body): boolean => (c === b || c.A.ground) && !c.A.laid;
-  /** Which cells of face `g` of `b` one smooth surface, the ground's or another of its own mesh, lies over whole, near enough that they would be seen through its joints. */
+  /**
+   * Which cells of face `g` of `b` one smooth surface, the ground's or another of its own mesh, lies over whole, near enough that they would be
+   * seen through its joints. One of its own mesh hides none that is seen from the side, in the gap between the two (2026-12-22: a wall four
+   * centimetres behind a panel of its mesh was not drawn, nor its flat face): it touches it, or stands on it closed all round.
+   */
   function covered(b: Body, g: number): Uint8Array | null {
     const A = b.A;
     if (!b.hides || A.laid) return null;
@@ -377,7 +463,7 @@ export function createRooms(t: RoomTuning): Rooms {
     const { U, V, at } = layOut(A, g, t);
     const out = new Uint8Array(U * V);
     let any = false;
-    const sums = new Map<number, number>();
+    const sums = new Map<number, number>(), tops = new Map<number, [least: number, most: number]>();
     for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) {
       const o = (j * (U + 1) + i) * 3;
       outline(at, o, o + 3, o + (U + 2) * 3, o + (U + 1) * 3);
@@ -394,6 +480,7 @@ export function createRooms(t: RoomTuning): Rooms {
       const whole = area();
       if (whole <= 0) continue; // (drawn together to a line: none)
       sums.clear();
+      tops.clear();
       let near = false;
       for (let l = 0, from = 0; l < lid.end.length; from = lid.end[l++]) {
         const w = l * 4;
@@ -406,11 +493,26 @@ export function createRooms(t: RoomTuning): Rooms {
         }
         within();
         if (count === 0) continue;
-        for (let s = 0; s < count; s++) if (ph[s] < lid.reach[l]) near = true;
+        let [low, high] = tops.get(lid.id[l]) ?? [Infinity, 0];
+        for (let s = 0; s < count; s++) {
+          if (ph[s] < lid.reach[l]) near = true;
+          low = Math.min(low, ph[s]);
+          high = Math.max(high, ph[s]);
+        }
+        tops.set(lid.id[l], [low, high]);
         sums.set(lid.id[l], (sums.get(lid.id[l]) ?? 0) + area());
       }
       if (!near) continue;
-      for (const s of sums.values()) if (s > whole * 0.999) out[j * U + i] = 1;
+      for (const [id, s] of sums) {
+        if (s <= whole * 0.999) continue;
+        const [low, high] = tops.get(id)!;
+        if (id % 2 === 0 && high > HAIR) {
+          const x = (rim.x[0] + rim.x[1] + rim.x[2] + rim.x[3]) / 4, y = (rim.y[0] + rim.y[1] + rim.y[2] + rim.y[3]) / 4, far = DEEP * high + Math.hypot(x1 - x0, y1 - y0) / 2;
+          stands(b, x, y, far, Math.max((low + high) / 4, HAIR)); // (half way up to the lid over its middle)
+          if (sights.some((l) => seenInto(x, y, far, l))) continue;
+        }
+        out[j * U + i] = 1;
+      }
       any ||= out[j * U + i] === 1;
     }
     return any ? out : null;

@@ -208,6 +208,7 @@ interface Known {
   version: number;
   since: number; // when it was first seen so (seconds)
   at: THREE.Sphere; // the ball it fills
+  box: THREE.Box3 | null; // and the box, once it has been asked after
   distance: number;
   key: number; // its number, once the engine has been told of it (0: not yet; -1: it never will be), and its texel in the table's first row (-1: none)
   slot: number;
@@ -372,8 +373,16 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
   }
 
   const shareOf = (m: THREE.ShaderMaterial): number => m.uniforms.uNearReach.value as number;
-  /** Whether a mesh comes within the picture's reach, where its flat faces would be left out were its geometry cut (two metres more: its distance is as old as the last look through the scene). */
-  const inReach = (k: Known): boolean => !!picture && k.distance <= picture.reach * shareOf(k.material) + 2;
+  /** The box a mesh fills in the world, to the point: its ball holds a door's frame a metre and more past its posts. */
+  function boxOf(k: Known): THREE.Box3 {
+    if (k.box) return k.box;
+    const a = k.geometry.attributes.position, p = new THREE.Vector3();
+    k.box = new THREE.Box3();
+    for (let i = 0; i < a.count; i++) k.box.expandByPoint(p.fromBufferAttribute(a, i).applyMatrix4(k.mesh.matrixWorld));
+    return k.box;
+  }
+  /** Whether a mesh comes within the picture's reach, where its flat faces would be left out were its geometry cut (shaders/displace.ts NEAR_DISCARD_GLSL): asked of what shares one that is. */
+  const inReach = (k: Known): boolean => !!picture && boxOf(k).distanceToPoint(picture.eye) < picture.reach * shareOf(k.material) - D.overlap;
 
   function forget(k: Known): void {
     known.delete(k.mesh);
@@ -398,7 +407,7 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
     const at = geometry.boundingSphere!.clone().applyMatrix4(mesh.matrixWorld);
     const distance = Math.max(at.distanceToPoint(eye), 0);
     if (distance > D.radius + D.read) return;
-    const k: Known = { mesh, flat, geometry, material, matrix: Float64Array.from(mesh.matrixWorld.elements), version: versionOf(geometry), since, at, distance, key: 0, slot: -1, drawn: false, sunk: 0, shown: standing(mesh, scene).shown };
+    const k: Known = { mesh, flat, geometry, material, matrix: Float64Array.from(mesh.matrixWorld.elements), version: versionOf(geometry), since, at, box: null, distance, key: 0, slot: -1, drawn: false, sunk: 0, shown: standing(mesh, scene).shown };
     known.set(mesh, k);
     if (!flat && cut.has(geometry) && inReach(k)) flatten(geometry); // (it would be drawn with holes)
   }
@@ -553,17 +562,27 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
       if (++d.idle > IDLE) dropDraw(id, d);
     }
 
-    // whose faces they are: a geometry two meshes share is cut for both or for neither
+    // whose faces they are: a geometry two meshes share is cut for both or for neither, but for one that stands wholly past the reach, which is
+    // drawn flat there either way
     const drawn = new Set<Known>();
     for (const m of p.meshes) {
       const k = byKey.get(m.key);
       if (k) drawn.add(k);
     }
+    const shared = new Set<THREE.BufferGeometry>();
+    for (const k of drawn) shared.add(k.geometry);
     for (const k of known.values()) {
-      if (k.flat || drawn.has(k) || !inReach(k)) continue;
+      if (k.flat || drawn.has(k) || !shared.has(k.geometry) || !inReach(k)) continue;
       for (const o of drawn) if (o.geometry === k.geometry) drawn.delete(o);
+      shared.delete(k.geometry);
     }
-    for (const k of byKey.values()) if (k.drawn && !drawn.has(k)) flatten(k.geometry);
+    for (const k of byKey.values()) if (k.drawn && !drawn.has(k)) {
+      if (!shared.has(k.geometry)) flatten(k.geometry);
+      else { // (the eye has left it behind: the others with its geometry stay as deep as they are)
+        k.drawn = false;
+        sink(k, 0);
+      }
+    }
     for (const m of p.meshes) {
       const k = byKey.get(m.key);
       if (!k || !drawn.has(k) || k.drawn) continue;
@@ -574,6 +593,7 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
     while (leaving.length > 0 && leaving[0].after <= p.forgotten) slots.push(leaving.shift()!.slot);
 
     nearUniforms.uNearData.value = texture!;
+    nearUniforms.uNearStep.value.set(D.spacing[1] * p.look.coarse, D.ridge * p.look.coarse);
     if (cone) nearUniforms.uNearCone.value.set(eye[0] - cone.apex[0], eye[1] - cone.apex[1], eye[2] - cone.apex[2], cone.half);
     else nearUniforms.uNearCone.value.set(0, 0, 0, 10);
     const { patches, triangles, cells, short, rows, read, chooseMs } = p.stats;

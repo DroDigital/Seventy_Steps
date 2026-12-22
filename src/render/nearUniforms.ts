@@ -28,5 +28,6 @@ export const NEAR_NONE = tableTexture(new Uint32Array(4), 1, 1, 'near:none');
 export const nearUniforms = {
   uNearRelief: { value: new THREE.Vector4(0, 0, 0, 0) },
   uNearCone: { value: new THREE.Vector4(0, 0, 0, 10) }, // the view they were cut for: its axis times how far its apex stands behind the eye, its half angle (radians; more than pi: all about the eye)
+  uNearStep: { value: new THREE.Vector2(SURFACE_RELIEF.displace.spacing[1], SURFACE_RELIEF.displace.ridge) }, // metres between the patches' points for each metre from the eye, on a face and along a ridge: more in a small picture (nearEngine.ts `choosing`)
   uNearData: { value: NEAR_NONE },
 };

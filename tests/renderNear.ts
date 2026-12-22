@@ -4,6 +4,7 @@
  * wall's bed joints; seen with the near field and without it.
  *  - `notched`: the corner looked at along one face from just before it, the other face turned away: its edge against the sky, straight
  *    without the field, cut back at each groove with it (the user's house corner, 2026-12-21).
+ *  - `coarse`: how far that edge is cut back where the patches' points are said to stand as far apart as they ever do (far off in a small picture).
  *  - `holes`: the corner from five sides, the field's rim among them, and turned after it was cut: nothing seen through where the plain
  *    wall stands.
  *  - `turned`: the patches chosen looking one way and the eye turned past the cone they were chosen for: nothing seen through at its edge.
@@ -138,6 +139,12 @@ export function renderNear() {
   const [low, high] = [Math.max(Math.ceil(project(0.1)), 2), Math.min(Math.floor(project(HIGH - 0.1)), SIZE - 3)];
   for (let row = low; row <= high; row++) rows.push({ row, plain: edge(plain, row), cut: edge(cut, row) });
   const focal = SIZE / 2 / Math.tan((FOV / 2) * (Math.PI / 180));
+  // the same patches told that their points stand as far apart as they ever do (12 cm, over a groove and a half): the form read by that much coarser, its grooves smoothed out
+  const step = u.uNearStep.value.clone();
+  u.uNearStep.value.multiplyScalar(40);
+  const smooth = grab();
+  u.uNearStep.value.copy(step);
+  const coarse = rows.map((x) => x.plain - edge(smooth, x.row));
   const notched = { rows, expected: (DEEP * focal) / Math.hypot(2.5, 0.3), stats };
 
   // nothing seen through: from outside the corner, along each face (across the field's rim), from above and from close by
@@ -375,5 +382,5 @@ export function renderNear() {
   const offPlain = grab();
   const moved = { cut: differ(cutHere, flatHere) / 4, movedVsFlat: differ(after, flatMoved) / 4, offVsPlain: differ(offAfter, offPlain) / 4 };
   u.uSnap.value = 0;
-  return { notched, holes, turned, walked, twoSided, warped, flatWarp, listed, mirrored, behind, blown, moved, radius: SURFACE_RELIEF.displace.radius };
+  return { notched, coarse, holes, turned, walked, twoSided, warped, flatWarp, listed, mirrored, behind, blown, moved, radius: SURFACE_RELIEF.displace.radius };
 }

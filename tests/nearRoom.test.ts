@@ -42,11 +42,11 @@ function tell(key: number, box: THREE.Box3, src: DisplaceSource, share = 1, twoS
   return { kind: 'mesh', src, mesh: { key, slot: key, material: 0, share, twoSided, ball: [ball.center.x, ball.center.y, ball.center.z, ball.radius] } };
 }
 
-/** A limb: a tube of radius `r`, two metres long, about the upright axis at `x`; `within`: and another of its mesh inside it, of that radius, as where a bough leaves its trunk; `tip`: its radius at its upper end. */
+/** A limb: a tube of radius `r`, two metres long, about the upright axis at `x`; `within`: and another of its mesh inside it, of that radius and shorter, as where a bough leaves its trunk; `tip`: its radius at its upper end. */
 function limb(key: number, r: number, x: number, deep: number, within?: number, tip = r): NearTold {
   const position: number[] = [], normal: number[] = [], uv: number[] = [], index: number[] = [];
-  for (const [top, foot] of within ? [[tip, r], [within, within]] : [[tip, r]]) {
-    const g = new THREE.CylinderGeometry(top, foot, 2, 12, tip === r ? 1 : 8, true).translate(x, 0, 0), first = position.length / 3;
+  for (const [top, foot, long] of within ? [[tip, r, 2], [within, within, 0.9]] : [[tip, r, 2]]) {
+    const g = new THREE.CylinderGeometry(top, foot, long, 12, tip === r ? 1 : 8, true).translate(x, 0, 0), first = position.length / 3;
     position.push(...g.getAttribute('position').array);
     normal.push(...g.getAttribute('normal').array);
     uv.push(...g.getAttribute('uv').array);
@@ -100,6 +100,15 @@ function agree(list: Corner[][]): void {
 
 const WALL = { at: [-3, -1.5, 0] as Vec, u: [6, 0, 0] as Vec, v: [0, 3, 0] as Vec };
 const panel = (z: number, w = 1.2, x = -0.6) => ({ at: [x, -0.6, z] as Vec, u: [w, 0, 0] as Vec, v: [0, 1.2, 0] as Vec });
+/** The same with its sides, each from its rim down to `foot` over the wall: a slab standing on it, closed all round but at `open`. */
+const slab = (z: number, w = 1.2, x = -0.6, { foot = 0, open = '' } = {}): ReturnType<typeof panel>[] => {
+  const h = z - foot;
+  const sides: [string, Vec, Vec, Vec][] = [
+    ['left', [x, -0.6, foot], [0, 0, h], [0, 1.2, 0]], ['right', [x + w, -0.6, z], [0, 0, -h], [0, 1.2, 0]],
+    ['foot', [x, -0.6, foot], [w, 0, 0], [0, 0, h]], ['top', [x, 0.6, z], [w, 0, 0], [0, 0, -h]],
+  ];
+  return [panel(z, w, x), ...sides.filter(([name]) => name !== open).map(([, at, u, v]) => ({ at, u, v }))];
+};
 const share = (gap: number, deep: number): number => (D.room.share * gap) / deep;
 
 describe('how far a face may go in', () => {
@@ -316,27 +325,63 @@ describe('what is buried', () => {
     expect(held(then)).toEqual([by(0.015)]);
   });
 
+  /** Of a wall's patches those wholly under what stands from `x` to `x + w` before it. */
+  const beneath = (list: Corner[][], w: number, x: number): Corner[][] => list.filter((c) => c.every((k) => k.at[2] < 0.0005 && k.at[0] >= x - 1e-6 && k.at[0] <= x + w + 1e-6 && Math.abs(k.at[1]) <= 0.6));
+
+  it('but where one sees in behind what lies over it, from the side: it is drawn there, and what is over it goes in no further than it lets it', () => {
+    const all = (sheets: ReturnType<typeof slab>, wall = [WALL]): Corner[][] => {
+      const e = createNearEngine(D);
+      e.told(look(1, [0, 0, 2]));
+      e.told(mesh(1, [...wall, ...sheets]));
+      return patches(e, rest(e), 1);
+    };
+    const [w, x] = [2, -1];
+    const bare = beneath(all([]), w, x).length;
+    expect(bare).toBe(8);
+    expect(beneath(all(slab(0.04, w, x)), w, x)).toEqual([]); // (closed all round: hidden)
+    for (const open of [[panel(0.04, w, x)], slab(0.04, w, x, { foot: 0.01 })]) { // (four centimetres clear of the wall; one clear of it)
+      const list = all(open);
+      expect(beneath(list, w, x).length).toBe(bare);
+      const front = rooms(list.filter((c) => c.every((k) => k.at[2] > 0.0395)));
+      expect(front.length).toBeGreaterThan(0);
+      expect(Math.max(...front)).toBeLessThanOrEqual(share(0.04, 0.05));
+    }
+    // over a curb that stands on the wall under it, half as high as the gap
+    expect(beneath(all([panel(0.05, w, x), ...slab(0.02, w, x).slice(1)]), w, x).length).toBe(bare);
+    // past the wall's own next face, which turns a little toward the panel
+    const bent: typeof WALL[] = [{ ...WALL, u: [3.95, 0, 0] }, { at: [0.95, -1.5, 0], u: [1.5, 0, 0.02], v: [0, 3, 0] }];
+    expect(beneath(all(slab(0.05, w, x), bent), w, x)).toEqual([]);
+    expect(beneath(all(slab(0.05, w, x, { open: 'right' }), bent), w, x).filter((c) => Math.min(...c.map((k) => k.at[0])) > 0.4).length).toBe(2);
+    // open at one end: seen in as far as one looks, and no further
+    const end = beneath(all(slab(0.02, 4, -2, { open: 'right' })), 4, -2);
+    expect(end.some((c) => Math.max(...c.map((k) => k.at[0])) > 1.9)).toBe(true);
+    expect(end.filter((c) => Math.min(...c.map((k) => k.at[0])) < 1)).toEqual([]);
+    // through the slit between two that stand side by side
+    const pair = beneath(all([...slab(0.04, 0.97, -1, { open: 'right' }), ...slab(0.04, 0.97, 0.03, { open: 'left' })]), 4, -2);
+    for (const side of [-1, 1]) expect(pair.some((c) => c.every((k) => k.at[0] * side >= -1e-6 && k.at[0] * side <= 0.5))).toBe(true);
+    // and by a hair's breadth, no one does
+    expect(beneath(all([panel(0.0015, w, x)]), w, x)).toEqual([]);
+  });
+
   it('in a mesh of its own a face over another hides it; one of another mesh, which may be hidden by itself, never does', () => {
     const e = createNearEngine(D);
     e.told(look(1, [0, 0, 2]));
-    e.told(mesh(1, [WALL, panel(0.01, 2, -1)]));
+    e.told(mesh(1, [WALL, ...slab(0.01, 2, -1)]));
     const one = patches(e, rest(e), 1);
-    const front = one.filter((c) => c[0].at[2] > 0.005), back = one.filter((c) => c[0].at[2] < 0.005);
-    const inside = back.filter((c) => c.every((k) => Math.abs(k.at[0]) <= 1 && Math.abs(k.at[1]) <= 0.6));
-    expect(inside).toEqual([]);
-    expect(front.length).toBeGreaterThan(0);
+    expect(beneath(one, 2, -1)).toEqual([]);
+    expect(one.filter((c) => c.every((k) => k.at[2] > 0.0095)).length).toBeGreaterThan(0);
     const f = createNearEngine(D);
     f.told(look(1, [0, 0, 2]));
     f.told(mesh(1, [WALL]));
     const alone = patches(f, rest(f), 1).length;
-    f.told(mesh(2, [panel(0.01, 2, -1)]));
+    f.told(mesh(2, slab(0.01, 2, -1)));
     expect(patches(f, rest(f), 1).length).toBe(alone);
   });
 
   it('only where nothing of it is seen: not through a gap between two that lie over it, nor what is drawn from both sides', () => {
     const e = createNearEngine(D);
     e.told(look(1, [0, 0, 2]));
-    e.told(mesh(1, [WALL, panel(0.01, 0.98, -1), panel(0.01, 0.98, 0.02)])); // (4 cm between them)
+    e.told(mesh(1, [WALL, ...slab(0.01, 0.98, -1), ...slab(0.01, 0.98, 0.02)])); // (4 cm between them)
     const back = patches(e, rest(e), 1).filter((c) => c[0].at[2] < 0.005);
     for (const y of [-0.5, 0, 0.5]) expect(back.some((c) => Math.min(...c.map((k) => k.at[0])) <= 0 && Math.max(...c.map((k) => k.at[0])) >= 0 && Math.min(...c.map((k) => k.at[1])) <= y && Math.max(...c.map((k) => k.at[1])) >= y)).toBe(true);
     const f = createNearEngine(D);

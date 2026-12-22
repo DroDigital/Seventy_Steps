@@ -153,6 +153,7 @@ vec4 texelAt(highp sampler2DArray map, vec3 uv, vec2 gx, vec2 gy) {
 export const NEAR_VERT = /* glsl */ `
 #ifdef NEAR_RELIEF
 uniform highp usampler2D uNearData; // the table (render/displaceTess.ts), ${TABLE_WIDTH} texels a row, a float by its bits
+uniform vec2 uNearStep; // metres between the points of the grids for each metre from the eye: on a face, and along a ridge
 uniform sampler2D uMap;
 uniform sampler2D uMap3;
 uniform sampler2D uMap4;
@@ -447,7 +448,7 @@ void nearSetup() {
   hold *= 1.0 - smoothstep(uNearCone.w - ${rad(V.overlap + V.fade)}, uNearCone.w - ${rad(V.overlap)}, nearAngle(p)); // and toward the view's edge
   hold *= nearRoom; // 2026-12-22: and no further than what lies right behind it
   int creases = int((head.x >> 16) & 63u), refs = creases + int((head.x >> 22) & 63u);
-  float faceStep = clamp(${f(D.spacing[1])} * away, ${f(D.spacing[0])}, ${f(D.spacing[2])}), ridgeStep = clamp(${f(D.ridge)} * away, ${f(D.spacing[0])}, ${f(D.spacing[2])});
+  float faceStep = clamp(uNearStep.x * away, ${f(D.spacing[0])}, ${f(D.spacing[2])}), ridgeStep = clamp(uNearStep.y * away, ${f(D.spacing[0])}, ${f(D.spacing[2])}); // (the grid's own, so that the form is read as finely as it can carry)
   // the creases and pins near the patch: the planes of those creases it lies on, the ridges it lies near, how far a pin holds it
   vec3 diagonal = vec3(0.0), across = vec3(0.0), sum = vec3(0.0), along = vec3(0.0);
   float deepest = 0.0, ridge = ${f(D.band)};
