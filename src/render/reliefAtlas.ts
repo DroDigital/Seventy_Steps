@@ -4,7 +4,8 @@
  * the layer is promised at once and made, from the colour's own structure (render/reliefMaps.ts), only while the relief is switched on:
  * switched off, nothing is made and nothing is sent to the GPU but a texel. The array doubles when it is full.
  * Switched on, a set is made a row at a time within a few milliseconds of each frame (`reliefTick`, main.ts), never all at once on the frame
- * a material is made or the switch is thrown; until it is ready its layer is level (slopes 128, cavity 128, form 255: all at the top, so nothing is sunk) and draws as no relief.
+ * a material is made or the switch is thrown (2026-12-22: under the loading veil it has more of the frame, and what still waits is made before
+ * the veil lifts, `reliefFinish`, so the world is not flat for its first seconds); until it is ready its layer is level (slopes 128, cavity 128, form 255: all at the top, so nothing is sunk) and draws as no relief.
  */
 import * as THREE from 'three';
 import { SURFACE_RELIEF } from '../data/surfaceRelief';
@@ -121,7 +122,7 @@ export function reliefTick(budget: number = SURFACE_RELIEF.budget): number {
   return finished;
 }
 
-/** Makes every set waiting now, outside any budget (a test, a still); the sets finished. */
+/** Makes every set waiting now, outside any budget (a test, a still, the end of a wait under the veil); the sets finished. */
 export function reliefFinish(): number {
   let finished = 0;
   while (on && queue.length > 0) if (step()) finished++;

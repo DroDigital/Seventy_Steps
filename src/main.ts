@@ -211,6 +211,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const journeys = createJourneys(game, veil, () => {
     const p = game.ecs.c.transform.get(game.player.id)!.pos;
     world?.ensureNear(p.x, p.z);
+    reliefFinish(); // 2026-12-22: and the forms of what stands there, or its faces would be flat until theirs came
     graphicsStage('the world warming');
     return pipeline.warm(scene, camera).then(nextFrame);
   }); // before the veil lifts, once near chunks stand and the GPU has caught up
@@ -474,7 +475,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         applyLens(camera, cinema.lensFov(lens.fovDeg), lens.skew);
         const reliefWanted = reliefHeld() ?? settings.relief > 0.5; // 2026-12-20: Settings › Display › Surface relief, unless the session holds it (render/reliefAtlas.ts `holdRelief`)
         if (reliefWanted !== reliefIsOn()) setRelief(reliefWanted);
-        reliefTick(); // the surface relief's sets, made a little each frame while it is on (render/reliefAtlas.ts)
+        reliefTick(veil.covered ? journeys.budget : undefined); // the surface relief's sets, made a little each frame while it is on, and under the veil as much as the chunks are (render/reliefAtlas.ts)
         nearField.tick(camera.getWorldPosition(nearEye), camera, performance.now() / 1000); // and the faces near the eye displaced by them (render/displaceField.ts)
         updateWorldUniforms(fx, time, cinema.active || free ? camera.position : nearLens(camera, game), views.glow ?? noGlow, pipeline.size);
         updatePostUniforms(pipeline.post, fx, time, pipeline.size);

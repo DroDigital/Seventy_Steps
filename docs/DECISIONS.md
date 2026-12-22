@@ -1542,3 +1542,9 @@ and WakingA, whose workers were stopped by a usage limit, as they stood, then ag
 - The wind, the bodies the grass parts for, the trodden lane and a blast were written out in the vertex stage. They are now one function there (`swayed`), and the flat face and its patch call the same one.
 - Grass and leaves keep no form. They are cards with a drawing cut out of them, thinner than any joint.
 - A twig is too thin to sink and is drawn as a patch all the same, a quarter to nearly half of a wood's faces. Leaving them to the flat faces would spare their reading and nothing that shows, for a rule about which parts of a tree belong together.
+
+## 2026-12-22, surface relief: the forms are made before the world shows (docs/SURFACE_MAPS.md)
+
+- Found in the desktop shell's first picture: the corner was flat, though its patches were drawn. The sets were made 2 ms a frame under the loading veil too, where nothing is drawn, so it lifted with 26 of 28 still to make. The last came 9 to 10 s later, and until then every joint was level.
+- While the veil covers they now have as much of a frame as the chunks have. That alone left 6 to 8 for after the lift, so what still waits is made at once beside `ensureNear`, just before it. The veil stays about 0.3 s longer.
+- The veil does not otherwise wait for them, and its line still counts the chunks alone: by the time those stand, most are made.

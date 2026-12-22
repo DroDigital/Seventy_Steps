@@ -36,7 +36,7 @@ export interface Journeys {
   update(pending: number): void;
   readonly still: boolean; // the world waits (no step this frame)
   readonly busy: boolean; // a journey, an arrival or a fall is under way (the pause menu keeps out of it)
-  readonly budget: number; // ms of chunk building this frame
+  readonly budget: number; // ms of chunk building this frame (and, under the veil, as many for the surface relief's sets: main.ts)
 }
 
 const HOLD_MS = [900, 4000] as const; // under the veil after a jump, from its first drawn frame: at least (the sign shows), and at most while chunks build

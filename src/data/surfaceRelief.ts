@@ -23,7 +23,7 @@ export interface ReliefTune {
 
 export const SURFACE_RELIEF = {
   on: false, // the switch before the game reads its settings, and in the tests and tools (render/reliefAtlas.ts `setRelief`); main.ts then follows Settings › Display
-  budget: 2, // milliseconds of each frame the sets are made in, a row at a time (render/reliefAtlas.ts `reliefTick`), as the chunks are (spec §3D)
+  budget: 2, // milliseconds of each frame the sets are made in, a row at a time (render/reliefAtlas.ts `reliefTick`), as the chunks are (spec §3D); under the loading veil, the chunks' share there
   near: [9, 20] as const, // metres from the eye: the slopes and the cavity ease out between these (2026-12-21: from [6, 14], which left the floor before the camera flat)
   lod: [0.75, 2.5] as const, // and as a texel falls below a pixel, by the texel's area on the screen (2026-12-21: no longer its longest side, which a glancing look stretches)
   // 2026-12-21: the key light's ray from where the form lies under the face, tested against it (render/shaders/relief.ts reliefMarch), so a crest throws

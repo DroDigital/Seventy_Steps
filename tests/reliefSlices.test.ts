@@ -53,6 +53,7 @@ describe('surface relief made off the frame (2026-12-20)', () => {
     setRelief(false);
     const slot = reliefSlot('dirt', 9, () => generateTexture('dirt', 9))!;
     expect(reliefTick(100)).toBe(0);
+    expect(reliefFinish()).toBe(0); // (asked at the end of every wait under the veil, whatever the setting)
     expect(reliefStats.pending).toBe(0);
     setRelief(true);
     expect(reliefStats.pending).toBe(1);
