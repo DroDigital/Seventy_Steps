@@ -2,10 +2,11 @@
  * The character of each caster's beam (round 69: asked for attacks "visually distinct ... aligned with each boss's thematic identity
  * and lore"). Every beam was two ribbons with a hot core, one picture in many colours; now the pattern drawn in the ribbon is the
  * caster's own (render/beams.ts, shader): a braid of two strands, running beads, a crackle, a slow wave, bands of colour, a flame's
- * tongue, dashes of ice, a dark core with a bright rim. Data only: no Three.js.
+ * tongue, dashes of ice, a dark core with a bright rim, a still hard-edged shaft. The light a beam is drawn in is its caster's, or the
+ * blow's own (data/shotForms.ts `hues`). Data only: no Three.js.
  */
 
-export const BEAM_PATTERNS = ['plain', 'braid', 'beads', 'arc', 'wave', 'prism', 'flame', 'frost', 'void', 'fracture'] as const;
+export const BEAM_PATTERNS = ['plain', 'braid', 'beads', 'arc', 'wave', 'prism', 'flame', 'frost', 'void', 'fracture', 'shaft'] as const;
 export type BeamPattern = (typeof BEAM_PATTERNS)[number];
 
 /** By roster id (a beam, a sweeping beam). A creature not named keeps the plain ribbon. */
@@ -21,7 +22,7 @@ export const BEAM_STYLES: Readonly<Record<string, BeamPattern>> = {
   zann_window_thing: 'beads', // notes, one after another
   great_ones: 'beads',
   whisperer: 'plain', // the lens machine's two glass lenses: light, nothing added (2026-12-14, Phase 12: the scan is the lens's, not the voice's ripple)
-  hypnos: 'wave', // sleep's slow drift
+  hypnos: 'shaft', // "a shaft of horrible red-gold light … which bore with it no glow to disperse the darkness" (2026-12-22, Phase 16c: it was the wave)
   ancient_ones: 'wave',
   joseph_curwen: 'flame', // the alchemist's fire
   charles_le_sorcier: 'flame',
@@ -31,5 +32,20 @@ export const BEAM_STYLES: Readonly<Record<string, BeamPattern>> = {
   mi_go: 'arc',
   nyarlathotep: 'arc', // "electrical" wonders
   black_man: 'void', // darkness with a bright rim
-  high_priest: 'void', // what the silk mask hides
+  high_priest: 'flame', // the merchant's "small clay lamp", the one light in its dark (2026-12-22, Phase 16c: it was the void)
 };
+
+/** A light that comes to a caster before its beam goes out of it. */
+export interface BeamFall {
+  east: number; // metres from the caster's head to where it comes from
+  up: number;
+  north: number;
+  width: number; // metres
+  after: number; // the frame of the wind-up it begins to fall on
+}
+
+/**
+ * By roster id (2026-12-22, Phase 16c): while the beam winds up, and all through a sweep, its light falls on the caster's own head. Hypnos: "there
+ * appeared from the black northeast corner a shaft of horrible red-gold light … which streamed only upon the recumbent head of the troubled sleeper".
+ */
+export const BEAM_FALLS: Readonly<Record<string, BeamFall>> = __DEMO__ ? {} : { hypnos: { east: 11.5, up: 11, north: 11.5, width: 0.42, after: 5 } }; // (from past his room's walls, so that no end of it is seen; none in the demo, which has not Hypnos)

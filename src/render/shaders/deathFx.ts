@@ -27,6 +27,7 @@ ${table('vec4', 'DEATH_BODY', (d) => v4([DEATH_ORDERS.indexOf(d.body.order), DEA
 ${table('vec4', 'DEATH_RIM', (d) => v4([...d.body.rim, d.body.lit ? 1 : 0]))}
 ${table('vec4', 'DEATH_TINT', (d) => v4([...(d.body.tint ?? [0, 0, 0]), d.body.tint ? (d.body.tintBy ?? 1) : 0]))}
 ${table('float', 'DEATH_DIR', (d) => f(d.body.dir ?? 0))}
+${table('float', 'DEATH_SETS', (d) => f(d.body.sets ? 1 : 0))}
 /** How far through its going a body is once its tint has come: 0..1. */
 float deathGoing(float s, vec4 body) { return clamp((s - body.w) / max(1.0 - body.w, 0.05), 0.0, 1.0); }
 `;

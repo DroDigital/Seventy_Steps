@@ -208,7 +208,7 @@ export interface ModelRecipe {
   approved?: boolean; // (2026-12-04) the author has approved it: the game draws it as its model by default, its sprite only with `?models=off` (render/models/modelSwitch.ts)
   posted?: boolean; // (2026-12-14) held at its post: drawn and struck at the yaw it was set down at, never turned; what its model's `track` names comes round to its facing within its arc (the Whisperer in its chair; render/models/modelTrack.ts)
   still?: boolean; rooted?: boolean; // (2026-12-05) still: its face never moves, its lines play with no `speak` clip (the Black Man); (2026-12-06) rooted: a place, not a body, drawn as it lies, never turned to its prey (the Voice in the Tomb)
-  husk?: boolean; // (2026-12-19) left where it sat when its fight's change of phase gives it another body: drawn on at its post, playing its own `phase` clip, then held (render/models/modelHusk.ts; the Whisperer's gown torn open in the chair)
+  husk?: boolean; // (2026-12-19) left where it was when its fight's change of phase gives it another body: drawn on at its post, or where one that walks stood (`Fight.stood`), playing its own `phase` clip, then held (render/models/modelHusk.ts; the Whisperer's gown torn open in the chair, the High Priest's cape and sleeves on the floor)
   keeps?: readonly string[]; // (2026-12-14) the parts its death leaves behind, by name: posed by its death clip, never gone, held at its last pose until its room is left (render/models/modelRemains.ts; the Whisperer's chair, gown, face and hands)
 }
 
@@ -256,6 +256,7 @@ export interface BossPhase {
   eldritch?: boolean; // this phase reveals the eldritch variant regardless of the investigator's sanity
   asset?: string; // (2026-12-14) the model this phase draws and is struck as, a body of its own (`<id>_phase<k>`: data/modelAssets.ts); its creature's otherwise
   opening?: PhaseOpening;
+  settles?: number; // (2026-12-22) frames, the least it waits before its next blow as this phase begins, while its change is seen: a lamp brought out before it is used (the High Priest)
 }
 
 /**

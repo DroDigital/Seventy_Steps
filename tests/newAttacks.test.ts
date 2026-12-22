@@ -183,8 +183,8 @@ describe('the new attacks, played', () => {
 });
 
 describe('the new attacks, given to the horrors that they belong to', () => {
-  const users = (id: AttackId): string[] => // each horror's blow its own since 2026-11-24, built on the library's
-    ENTITIES.filter((e) => (e.bossScript ?? e.bossVariant?.bossScript)?.phases.some((p) => p.attacks.some((a) => baseOf(a.id) === id))).map((e) => e.id);
+  const users = (id: AttackId): string[] => // each horror's blow its own since 2026-11-24, built on the library's; a second body's script is its horror's too (the High Priest's, 2026-12-22)
+    ENTITIES.filter((e) => [e.bossScript ?? e.bossVariant?.bossScript, e.eldritchVariant?.bossScript].some((s) => s?.phases.some((p) => p.attacks.some((a) => baseOf(a.id) === id)))).map((e) => e.id);
 
   it('are each some horrors\' own: at least two, and the tales\' own horrors in them', () => {
     for (const id of NEW) expect(users(id).length, id).toBeGreaterThanOrEqual(2);

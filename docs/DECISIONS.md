@@ -4595,3 +4595,254 @@ night-gaunt, the man of Leng, the cat from Saturn; the tone share of 0.2 is righ
 - `tests/shotLook.test.ts` asked that every thrown form fly at more than 1 of its sphere's radius to a unit, which the long menhir need not. It
   asks what that stood for: that a thing thrown is drawn at least as long as the sphere it strikes with is wide (63 forms, 1.06 the least).
 - `tests/demoLeak.test.ts` found the bhole's name in the demo, through `LOW_LYING`: the table is empty there, as the other tables are.
+
+### Phase 16c — Hypnos and the High Priest Not to Be Described (2026-12-22)
+
+The first two of Phase 16's four horrors (decision 11): three models, Hypnos and the priest's two bodies (decisions 6 and 7). What the
+data, the shared code and the sounds needed beyond the decisions:
+
+#### The priest's two bodies are one fight
+
+- **The second body comes with its phase and never sooner** (`variantByPhase`, as the Whisperer's). A failing mind used to show the sprite's
+  eldritch frames early; the silk slips once, before one's eyes. `tests/highPriestPhase.test.ts` asks for that now.
+- **One silk, worn by both** (`high_priest_cloth.py`, `high_priest_mask.py`, `high_priest_props.py`): robe, cape, sleeves, mask and flute are
+  cut from the one Tripo robe. A morph moves a surface and leaves its shading as it was, and a robe slid from shoulders to haunches by one
+  was lit as if it still hung. So the robe is two meshes of the same points, worn on the first body and lying on the second.
+- **One silk is toned as one colour** (`OWN_MATTER` may name a colour, `high_priest_cloth.MATTER`): a model is toned from its own page's mean, and
+  the second body's, half greyish-white hide, would have drawn the same silk paler on the frame the bodies change.
+- **Its silk is laid darker than Tripo made it, by one rule for both bodies** (`high_priest_cloth.laid`), and so is its hide. In the
+  Dreamlands' light the mask burnt like a lamp and a lit forelimb went white: the palest silk is laid at 0.52 of its brightness and turned
+  back to yellow ("a yellow silken mask"), the hide at 0.62 of the moon-beasts' grey. (The mask was tried at seven mixes in the running game,
+  by lantern and by moon: at 0.62 its folds were still lost within three metres of the lantern, and darker without more gold it went khaki by
+  moon.) The gold and the dark red are as they were made. The bare paw of the first body is painted by the second's numbers, so it keeps its
+  colour on the frame it goes over. The robe slid down about the second is laid a tenth brighter than the same silk hanging (`SLID`): its low
+  folds catch less light. Measured in the running game on the frames either side of the change-over (111 and 112): a third brighter, it
+  stepped up by 13% there, at a tenth by 4%.
+- **The bared paw keeps its grey over the hand-over** (`APART`, `MODEL_RIM`). Two faults of the shared code were seen on that one frame. A page's
+  palette is cut from the whole page, and a paw that is three parts in a hundred of a yellow one got no grey and went yellow: a module may
+  now set a part's colours apart (`tools/creatures/paint.py`). And every eldritch variant wears a cold violet rim (`uModelRim`), which made
+  the tale's "greyish-white" hide lavender: it is off for this body alone (`data/creatureFx.ts`). The other second bodies keep theirs.
+- **Its silk is lined** (`LINED` in the module, `meta.lined`, `SKIN_LINED`). No body draws its insides, and there is nobody to be seen in the
+  first one's silk: from the side the night sky stood in a slit at its nape, between the mask's fold and the cape. Its insides are drawn now,
+  at a third of their light, for this one body (the second has flesh behind its cloth).
+- **The hand-over is spread over the change** (`high_priest_change.py`, the one table of beats both bodies are keyed to): the mask, the flute
+  and the bared paw on frame 78, while nothing moves; the robe on 112, while everything does. All of it on one frame read as a cut.
+- **What a boss that walks sheds lies where it stood** (`Fight.stood`). The Whisperer sits at his post and his gown was left there; the
+  priest walks, and would have left its cape and sleeves at its post, metres away.
+- **What it sheds is shed once, and stays** (an independent reading of the code found both faults, before the priest was drawn). The heap was
+  timed from the last phase entered, so the lamp's phase would have stood the empty robe up to slip again: it is timed from the change of
+  body. And it was held as "the remains" of its creature, as what a death leaves is, so the dead priest's own silk, mask, flute and lamp
+  would have gone with its last frame: the two are held apart (`render/models/modelViews.ts` `sheds`; `tests/modelHusk.test.ts`).
+- **It dies in the body its fight ended in** (`systems/variantSwap.ts`). A death ends the fight, so a mind that mended as it fell (a relic's mercy
+  for the kill, a draught of laudanum) gave it back its first body; the Whisperer's too, since 2026-12-19.
+- **Its capsules**: 2.16 m high by 0.60 round robed (0.48 before), 2.28 m by 0.68 slipped (as wide as
+  its model's bulk and still within a third of its sprite's, which the game draws until the model is approved). Its blows reach as they did.
+- **The first body's script is its first phase's blows in all three phases.** From the change the fight follows the second body's own script,
+  so three tests that read only a horror's first script now read both (`creatureSounds`, `beamStyles`, `newAttacks`).
+
+#### A change of phase and what follows it
+
+- **A phase's act is the act of the phase it opens.** `phase@2` could never play: the clip was looked up for the phase being left.
+  Tsathoggua has had a third-phase act since it was built, and it is seen now for the first time. The hurt bake reads its `swap` from it.
+- **A phase may say how long it `settles`** (`BossPhase.settles`, frames, counted while it stands free): the least it waits before its next
+  blow. The priest could loose its lamp's beam before the lamp was out of its robe (80 frames), and Hypnos his ray while his hair still
+  whitened (120). Nothing else uses it.
+- **Two phases entered at once** (a wounded boss that gave up the chase and is met again) play one after the other: the lamp's act waits
+  for the slip to end (`systems/fightPhase.ts` `actBegins`, for what is seen and for what a blow strikes), and so does the darkness of the
+  last phase (`hooksOf`).
+- **The frame on which a later phase's clips take over does not jump** (`render/models/modelPlayer.ts`). The act lays the change across at its
+  `swap` mark, but how far the old idle had strayed from the pose the act began in was dropped there: a hand of Hypnos could go half a metre
+  in that frame, a joint of Mother Hydra a metre. It is eased out as any change of clip is (0.15 s), for all thirteen bodies that change so.
+
+#### Hypnos's hair, and his death
+
+- **He has a second page** (`TURN`, `meta.turn`, `morphTurn`, `SKIN_TURN`), the one exception to one page a creature. Decision 6 asks for "a
+  repaint of the one body", before the eye: a morph's weight turns the skin to the white page texel by texel, lock by lock, from the
+  temples outward. A tint could not: black hair holds no light to lift. The page costs its bytes and one more texture read, for him alone.
+- **He sets into marble before he goes** (`sets`, `DEATH_SETS`, `deathSet`): the tint of a horror's death dims with its art, and black cloth
+  stayed black. One that `sets` takes the stone as its paint, from the feet up, before any light falls on it; what his death leaves, the
+  head, sets with him. His sprite takes the tint as every other does. The stone is laid at half its white (0.5): at 0.88 the lit body and the
+  head left of it were one featureless glare.
+- **What a death leaves lies as the death ends** (`settle`, `render/models/modelRemains.ts`), for every creature that leaves something. It was
+  held as it was last drawn, so a hitch at the moment of the fall left his head hanging in the air where the last frame had it.
+- **His poppies are worn from the first** ("poppy-crowned"), and the ring of `hypnos_poppy` is shed from them.
+- **His marble is laid at 0.55 of the light Tripo gave it, his white hair at 0.59.** By the investigator's lantern at 2.6 m a paler face burnt
+  to plain white with a glow about it, and its black eyes, moustache and beard were lost: tried at five levels in the running game, by moon
+  and by lantern, in both phases. By moon the realm's colour turned the same skin turquoise: `MODEL_TONE_SHARE` 0.2, as the other pale
+  bodies of the Dreamlands.
+
+#### How Hypnos was made (docs/creature_models/hypnos.md)
+
+- **Three Tripo pieces, one man**: the body, the head and a poppy. The first head was an icon's and was set aside. The coat came open down the
+  front and is lapped shut. Fingers, lips and poppy are drawn again from Tripo's own surface; nothing of him is modelled.
+- **Two men in one body** (`<clip>@1`). Until 50% he is the sleeper: upright, and his face never stirs. From then he is the hunted man, bent, who
+  starts and looks up at the sky.
+- **The change breaks at once.** Asleep, lips shut, while something takes him; at frame 60 eyes and mouth fly open and no cry comes. The white
+  runs from the temples from 64 to 114, and the cheeks sink from 68 to 108. Its `swap` stands at 100, where he stoops over his hands as the
+  hunted man does. Without one his second phase's clips took over on the first frame, and he stood white-haired and bent twice over before
+  anything had touched him: seen in the running game alone, since a drawing of the clip is right.
+- **His brow is brought down to the light's own line**: 1.37 m for the ray, which the game looses at 1.35, and 1.08 for the sweep's 1.0. In the
+  sweep he is stepped round under it, one foot always on the ground.
+- **What is left of him is the bust.** The head tips off the neck as the body goes and stands upright by frame 78, poppy-crowned.
+- **His arms are kept off his own head, breast and legs where the poses are made** (`hypnos_room.py`), not clip by clip.
+- **The rims of his lids are marble like the face**: brighter, they stood as a pale jagged line round the black eyes.
+- **His coat's ring stretches to 0.4 between its columns** (`DRAPE`, as the Gorgon's gown and Wilbur Whateley's coat; a robe's is 0.25). It is
+  short and narrow: a knee that lifted one column of it drew the next two across under him as he ran, 9 cm through the leg.
+- **In the sweep the foot that pushes him round is set down behind him, under his hips** (`hypnos_light.py` `Pivot`). Beside him it lifted the
+  thigh level with the ground, 91° from hips already bowed, and out through the front of the coat; it lifts 78° now and stays within.
+
+#### How the priest's first body was made (docs/creature_models/high_priest.md)
+
+- **A clip keys what is under the silk, never the silk** (`high_priest_robed_ring.py`, `high_priest_robed_lay.py`). The robe hangs on every frame
+  from its breath, two lumps that go round it, four thrusts from within and its pads; the mask and the cape are let down until they touch.
+  The game's own swing has only the hem.
+- **The silk is cut into what it wears.** Tripo gave one closed shell, and at the change the cape and the sleeves fall from what wore them: they
+  are five garments now, closed behind with the same silk. The thumbs of the covered paws are drawn in ("shapeless paws").
+- **Its arms have no bones.** They draw out by a quarter at most, and the flute is brought to a paw that still cannot reach it.
+- **Silk that lies on the same silk is told so** (`WORN`, both sleeves in `LOOSE_PARTS`): a mitten's edge sinks between two folds of the robe where
+  a paw rests on the breast. The mask's fall, the cape and the flute are still measured on every frame.
+- **What has gone to the other body lies under the ground, its joints apart**, drawn to nothing. Gathered in one point it cost the self-hit measure
+  40 s a frame. The husk marks no `swap`: from the change on, the body that is struck is the second. `stagger@1` is the heap it leaves, held.
+- **It runs let down a little**: a fold of the robe drawn out straight springs as it gives.
+
+#### How the priest's second body was made (docs/creature_models/high_priest.md)
+
+- **It is put together from two of Tripo's bodies.** Four tries were made (the sheet lists them), and none was right whole: the first three had a
+  man's hands, and one of them eyeholes in the mask and one a bare face. The bulk and the paws are the fourth's; the silk and the mask are the
+  first body's own, so that the one robe is seen to come off the one priest. The bared paw of the first body is this one's as well.
+- **What Tripo put under its veil is cut away**: a snout and two bead eyes. A blunt slope fills the mask, so nothing of a face can ever show.
+- **A hill with no bones to be seen.** The trunk bends over seven lengths, a limb draws out to 1.44 of its own, and it swells, draws in and ripples
+  by morphs: the moon-beasts "could expand and contract at will".
+- **It hauls itself as a bull seal does**: a paw, the breast, the haunch, the silk last. With the lamp in its right paw the left hauls alone.
+- **It gives way before its own paws** (`high_priest_eldritch_gives.py`). Where a paw, or what it holds, would be pressed into the breast, the hill
+  sways back, so a thrust brings its weight on only as far as the lamp goes out before it. It is soft from end to end (`SOFT_PARTS`).
+- **The mask hangs by its own weight over what is beneath it** (`_hang`), read from the hide on every frame, and lies along the floor where the head
+  goes down to it.
+- **The slid robe is a ring of ten folds, a bone each**, dragged after the haunch and borne out by it where it comes back through the ring
+  (`_girt`). It is laid twice, as it slips and as it rests, and a morph goes between them. The bulk lies in it and leans over it (`LOOSE_PARTS`).
+- **It takes the lamp out of its own robe, by feel, in the dark**, and lays the flute away there. In the tale the lamp is the merchant's.
+- **The robe's shade is taken out of the hide's page** (`_shade`): it was baked as the body was built, and stayed as a dark band across the rump
+  when the haunch came up out of the silk.
+- **Its hide is laid near the moon-beast's, darker** (0.62 of Tripo's light). By the investigator's lantern at 3 to 5 m Phase 16b's moon-beast burns
+  almost white where this one keeps its form; its page was not touched here.
+
+#### The light of a blow
+
+- **A beam is drawn in its own blow's light** (`beamLook`, the shots' own `hues` table): the shaft red-gold, the lamp a flame. They were their
+  casters' blue and gold. Its warning line, its flash and its sweep read the same.
+- **Hypnos's beam is a still shaft** (`BEAM_STYLES` `shaft`) with a hard edge, no aura and no light about it: "a shaft which bore with it no glow
+  to disperse the darkness, but which streamed only upon the recumbent head". It falls on his own head from the north-east first
+  (`BEAM_FALLS`), and all through the sweep, and lights that head alone; then it goes out of his brow.
+- **It keeps its red gold through any realm's grade**, marked in the picture as a creature is: the Dreamlands' 64 colours, where he is met, would
+  draw it a grey brown, the arena's salmon. Red at its edges and gold at its heart, it is as wide as what it strikes, and opens to that from
+  a brow's width. Only what is seen leaves his brow (`beams.ts` `source`): the line a blow is judged by still runs from the body's axis, to the
+  same end. The colours of both horrors' blows were judged in the Dreamlands' own look, `tools/creature_shots.mjs --realm dreamlands --roof`.
+- **The priest's beam is a flame** (it was the void). A beam still leaves the body's axis at 1.35 m, so the lamp is held on that line; laying a
+  beam's root on what looses it is the effects rework's (docs/FX_FIDELITY.md).
+- **The lamp gives light** (`FAR_READ.high_priest_eldritch`, `data/creatureFx.ts`): the merchant's "small clay lamp" is the one flame in the dark of
+  its last phase, and at the game's size a painted flame was an ochre speck. A halo stands at the flame's own anchor, as wide and as bright
+  as the flame's bone is grown (`sizeOf`, `render/models/modelPose.ts`), so there is none until it is lit. No eye has a light on either horror.
+- **A note of the loathsome flute is a shot of its own**, `skirl`. `note` is Zann's, and no two horrors share a form. The `mask` it threw is gone:
+  it is never without it.
+- **Hypnos's petals are his poppies'**: they fall from the crown on his brow, not out of the sky (a new way of throwing, `shed`,
+  `render/fxForms.ts`), in the crown's own dark red, lit as it is (`own`, `data/attackSignatures.ts`). A signature's colour is lifted until it
+  reads as a light, and a red so lifted is salmon. No realm's 64 colours hold a poppy's red either (the nearest was the anomaly's magenta), so
+  what is a creature's own is marked in the picture as the creature is and keeps its colour (`own`, `render/particles.ts`: a second draw of
+  those particles, and only while there are any). A creature's own matter is drawn at its true size, more of it for a wider blow and none of
+  it larger (`MATTER`, `render/fxForms.ts`): his petals grew with the blow to ovals a third of a metre wide. The priest's stench is grey
+  miasma, not a dream's violet, and one bank that wells out from under its silk (3.2 m) where it was two that rose on your side of it (2.8 m).
+  The stones of the crypt's dome are stones (`look: 'stone'`): grey blocks half as large again as the Unnamable's bricks (`rubble`), with
+  their dust, and no flash as they break (`MATTER.stone.dull`). His bricks are as they were.
+- **Four hints say what is seen now**, in the four languages: the shaft that falls on him and then on you, five notes of the flute, the stench from
+  under his robe, and the pit he stoops over (this boss's hints say "he"; the tale says "it").
+
+#### How hard they press, measured (decision 10)
+
+- **Damage was not what they lacked.** The balance bot fights close, as most people do, and both were casters whose blows began 3 to 6 m off:
+  within arm's length the priest had its stare and the falling stones, and stared twenty times a fight. That took 105 of a mind's 100 and
+  almost no health, which is what the log of 2026-12-05 warned of ("what the bot cannot see: the mind").
+- **Their own blows are struck at arm's length too** (`range` on ten of them, `data/bossMovesDream.ts`), and the stare is chosen half as often:
+  Hypnos's drift and the red-gold shaft weigh 2, the priest's veil and its run of five 2 in its second body, its stare 1. Since both are in
+  `RECALIBRATED`, a teleport lands within reach of the blow it runs into: the silk bursts beside you and not five metres off.
+- **Measured** with the balance bot at the standing a person meets them with. "Now" is thirty-six fights (the table's three starts, twelve
+  bots); "before" is the six of the first look, their pause to heal already taken away as it is from everyone in `RECALIBRATED` (with it, the table
+  read 0.26 lives in 60 s and 0.21 in 71 s):
+
+  | | lives | floor | seconds | sanity its stare takes | health | damage | heaviest blow |
+  |---|---|---|---|---|---|---|---|
+  | Hypnos before | 0.26 | 0.454 | 51 | 40 | 2900 | 74 | 28% |
+  | Hypnos now | 0.69 | 0.454 | 86 | 38 | 3400 | 98 | 37% |
+  | High Priest before | 0.18 | 0.463 | 86 | 105 | 5000 | 83 | 23% |
+  | High Priest now | 0.53 | 0.463 | 75 | 21 | 4300 | 88 | 25% |
+
+  The priest's health is less because its two changes of body and the blows it now strikes lengthen the fight.
+- **The floor is held on the table's own three fights** (0.46 and 0.49), and for Hypnos those are the light end: his thirty-six run from 0.27 to
+  1.40. His damage was 94 until his last file (the coat's wider ring, the foot set down behind him): a new body sends the bot another way
+  through the fight, and the same three fell from 0.54 to 0.44 lives while the mean of many held. **So it is 98, and nothing else would do**: at
+  97 the three miss the floor, and at 99 the abyss's burst passes the 60% no blow may take (`BOSS.blowMost`, `tests/oneHit.test.ts`: on Deep
+  Slumber, with a mind Unmoored and the costliest relic). For the later rebalance: he stands between two rules with no room, and the
+  burst's own power (1.5) is what to lower first.
+
+#### What they sound like
+
+- **Nineteen recordings made with ElevenLabs' sound effects** on the author's paid plan (`public/audio/CREDITS.md`), two takes a prompt, chosen by
+  measurement (level, peak, where the loudest instant falls, how much lies under 150 Hz). Three prompts were reworded once; the two paws set
+  down are two takes laid 0.11 s apart; the licks of flame are high-passed at 90 Hz.
+- **The priest has no voice** ("these toad-things had no voices"). It chanted, called as a choir and cried out as a man; now it pipes, and only its
+  wet flesh is heard when it is struck. Its steps are its own padding, soft and heavy, in both bodies.
+- **Hypnos's scene and blows** have the tale's sounds: his sleeping breath, the gasp, a clock that was not theirs, the whine from the north-east.
+- **A beam's own sound falls on its first frame** (`strikeFrame`). The Yithian's had been named and never heard; it is now.
+- **Both arrivals** have an act of their own (`does: 'arrive'`), and the priest's chant and both whispers in them are gone.
+
+#### For the later rebalance: Phase 16b's sets against one who fights back (2026-12-22)
+
+The author (2026-12-22): "all the enemies will get a a rebalance in a later phase any way so it doesn't really matter". So no standard enemy's
+power is asked about before it. Measured for that phase: damage a minute, the shared blows and then their own, the mean of eight seeds, against
+an investigator who moves and strikes back:
+
+| | shared | its own | |
+|---|---|---|---|
+| wamp, alone / four | 116 / 373 | 18 / 73 | −85% / −80% |
+| zoog, alone / four | 126 / 532 | 16 / 64 | −88% / −88% |
+| gnorri | 484 | 261 | −46% |
+| being of Ib | 477 | 318 | −33% |
+
+Against one who rolls from half their blows the losses are the same (−89%, −89%, −41%, −39%).
+
+#### Found on the way
+
+- **A yellow silk went blue in patches.** A form drawn in its own colours is turned by no angle at all, and in JavaScript the sine of minus nought
+  is minus nought, which a software renderer's `atan` takes for half a turn. `toneOf` (`render/spriteTone.ts`) gives a plain nought now. Any
+  creature held as drawn could have met it, on such a machine.
+- **The self-hit gate is quick on a close-fitting coat** (`tools/creatures/winding.py`). Hypnos's whole build would have measured for more than an
+  hour: nearly every point of a body in a long coat lies near another part, and for each the solid angle of all 14,000 faces was summed.
+  Faces lie in knots of ten now, and a knot more than three of its radii off is one sum (Barill et al. 2018); a point within 0.1 of the half
+  that decides is summed whole, as before. The same knots find the faces near a point. On 142 frames of six bodies the depth, the part and
+  the pairs are the old measure's to the last digit, thirteen times sooner on Hypnos and three on the priest. `VERSION` stays 1: the
+  measure is the same.
+- **The workers of a build that is stopped stop with it** (`hitpool.py`). They went on to the end of their clip, a quarter of an hour, four at a
+  time, and slowed whatever was built next.
+- **A touch in a change of phase or a fall is only said, whichever stage of the fight the clip is for** (`hitsay.said`: `phase@2`, `death@1`), as the
+  author ruled for `phase` and `death` (2026-12-20). The priest's lamp and Hypnos's marble were read as faults for the mark in their names.
+  So is the move a second body opens its phase with (`hitsay.OPENS`: `priest_slip`, `whisperer_unfold`), the same change seen from the body
+  that comes out of it; `tests/modelSelfHit.test.ts` holds that list to the phases' own `opening`.
+- **A picture of a boss waits for its arrival to end** (`tools/creature_shots.mjs`). A scene's `arrive` is laid over whatever the body does for its
+  whole length, five seconds, and the priest stood at a different height in every picture of one blow.
+- **The demo's cut takes `FAR_READ`'s lines too**: until the priest's all of them were the demo's own creatures'.
+
+#### What the tests were taught (Phase 16c)
+
+- **A horror's second script is read as its first is**: `creatureSounds`, `beamStyles` and `newAttacks` read the `eldritchVariant`'s blows too (the
+  priest's later phases are fought from there).
+- `tests/bossDeath.test.ts` takes a horror from whole to its last breath in one blow, so it comes through every phase at once: the test waits
+  for the longest change of all of them before it strikes again, not only the last one's.
+- `tests/hurtShapes.test.ts` finds the `swap` of whichever change of phase has one (`phase@2`), as the bake does.
+- `tests/tombGases.test.ts` names the priest's stench among the grey banks.
+- **The hung cloth is held to the self-hit gate's own rule** (`tests/modelDrapeBuilt.test.ts`), read from its source by `tests/selfHitGate.ts` as
+  `modelSelfHit` reads it. It still had the gate's first rule, two frames and twice as deep, from before the author's "a graze or brief touch
+  should never count as a hit" (2026-12-21): a death and a change of phase are said there, not held, and a graze passes however long.
+- **New**: `tests/highPriestBodies.test.ts` (the two bodies as one creature: moves, parts, sounds, the frame they change on, the lamp after the
+  slip), and in older files the shaft that falls on Hypnos's head (`beamStyles`), a horror that sets into stone (`bossDeaths`), acts told before
+  their time (`modelActs`), hair that whitens (`modelMorphs`), stone that breaks without a flash (`fxKit`, `matterLook`).
+- **Every body with clips for a later phase says where that phase's act lays them on**, and that frame does not jump (`modelActs`); Hypnos's hair is
+  as white as the act has it on every frame he is drawn (`modelMorphs`, through the player and not the clip alone).

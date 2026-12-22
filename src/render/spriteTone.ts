@@ -77,7 +77,8 @@ export function toneOf(form: Rgb, realm: Rgb, share: number, cross = false): Ton
   const turn = apart * share * own * (1 - held) * (1 - far);
   const lift = 1 + (Math.min(BOOST_MOST, Math.max(1, 1 + (relRealm / Math.max(0.02, relForm) - 1) * share)) - 1) * (1 - held);
   const fade = share * far; // the share of its own colour given over to the realm's
-  return { cos: Math.cos(turn), sin: Math.sin(turn), boost: (1 + (lift - 1) * (1 - far)) * (1 - fade), fill: relRealm * (share * (1 - own) * FILL + fade) };
+  const sin = Math.sin(turn) || 0; // (never a negative zero: a software renderer's atan takes one for half a turn, and a form held as drawn, a yellow silk, went blue in patches)
+  return { cos: Math.cos(turn), sin, boost: (1 + (lift - 1) * (1 - far)) * (1 - fade), fill: relRealm * (share * (1 - own) * FILL + fade) };
 }
 
 /** The newly drawn Azathoth keeps its approved palette in every realm; other forms use the usual measured grading (`cross`: a model's, toneOf). */

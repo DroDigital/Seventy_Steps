@@ -116,4 +116,19 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     seep: near('munozSeep'),
     rattle: near('munozRattle'),
   },
+  hypnos: { // (Phase 16c, his `phase`: the sleeper's deep breath, the gasp as he starts awake, his hair and beard withering white, and the clock that was not theirs striking far off)
+    breath: near('hypnosBreath'),
+    gasp: far('hypnosGasp'),
+    wither: near('hypnosWither'),
+    clock: far('hypnosClock'),
+  },
+  high_priest: { // (Phase 16c, its silk slipping, on `priest_slip`: the silk straining over what swells in it, a paw bared, the robes sliding down in a heap, the bulk heaving up and its paws set down; and the merchant's lamp, groped for in the silk and lit, `phase@2`)
+    strain: near('priestStrain'),
+    bare: near('priestBare'),
+    slide: far('priestSlide'),
+    heave: far('priestHeave'),
+    paws: far('priestPaws'),
+    grope: near('priestGrope'),
+    lamp: near('priestLamp'),
+  },
 };

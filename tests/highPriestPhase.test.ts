@@ -7,11 +7,14 @@ import type { SpriteAtlas } from '../src/render/sprites/atlas';
 import type { ReviewedManifest } from '../src/render/sprites/reviewed';
 import { fightSystem, resetFight } from '../src/systems/bossFight';
 import { bodyOf } from '../src/systems/creatures';
+import { actBegins } from '../src/systems/fightPhase';
 import { createWorldGame } from '../src/systems/game';
+import { hooksOf } from '../src/systems/reality';
 import { setSanity } from '../src/systems/sanity';
 import { parseSave, snapshot } from '../src/systems/save';
 import { worldLayout } from '../src/world/placements';
 import { bossGame, calm, engage } from './bossHelpers';
+import { place, steps } from './helpers';
 import { goTo, record, run, slay } from './worldHelpers';
 
 const pack = JSON.parse(readFileSync('public/creatures/reviewed/index.json', 'utf8')) as ReviewedManifest;
@@ -58,7 +61,7 @@ describe('the High Priest reveals its true form in phase two', () => {
     }
   });
 
-  it('stays revealed when sanity recovers, and resumes sanity swaps after a reset', () => {
+  it('stays revealed whatever the mind does, and a failing mind alone never shows it: its second body is the silk slipped, and comes with its phase (2026-12-22, Phase 16c)', () => {
     const b = bossGame('high_priest');
     const { g, boss, fight } = b;
     engage(b);
@@ -72,12 +75,94 @@ describe('the High Priest reveals its true form in phase two', () => {
     resetFight(g, boss, fight);
     expect(g.ecs.c.model.get(boss)).toBe('creature:high_priest');
     expect(h.hp / h.max).toBeCloseTo(0.49);
-    setSanity(g, 20);
-    expect(g.ecs.c.model.get(boss)).toBe(model);
-    setSanity(g, 100);
-    expect(g.ecs.c.model.get(boss)).toBe('creature:high_priest');
+    for (const sanity of [20, 100]) {
+      setSanity(g, sanity);
+      expect(g.ecs.c.model.get(boss)).toBe('creature:high_priest');
+    }
     engage(b);
     expect(fight.phase).toBe(1);
+    expect(g.ecs.c.model.get(boss)).toBe(model);
+  });
+
+  it('leaves what it sheds where it stood when it changed, since it walks, and comes forward out of it; a fight given up forgets the place (2026-12-22, Phase 16c)', () => {
+    const b = bossGame('high_priest');
+    const { g, boss, fight } = b;
+    const opening = variantOf(getEntity('high_priest')!, 'eldritch')!.bossScript!.phases[1].opening!;
+    engage(b);
+    expect(fight.stood).toBeUndefined();
+    const tr = g.ecs.c.transform.get(boss)!;
+    place(g, boss, tr.pos.x + 3, tr.pos.z, 0.7); // (off its post)
+    const at = { x: tr.pos.x, z: tr.pos.z, yaw: tr.yaw };
+    const h = g.ecs.c.health.get(boss)!;
+    h.hp = h.max * 0.49;
+    fightSystem(g);
+    expect(g.ecs.c.actor.get(boss)!.move).toBe(opening.move);
+    const left = { ...at, frames: fight.frames, opening };
+    expect(fight.stood).toEqual(left);
+    steps(g, opening.frames - 2);
+    expect(Math.hypot(tr.pos.x - at.x, tr.pos.z - at.z)).toBeGreaterThan(opening.advance!.distance * 0.8);
+    h.hp = h.max * 0.19;
+    fightSystem(g);
+    expect(fight.phase).toBe(2);
+    expect(fight.stood, 'its last phase changes no body').toEqual(left);
+    resetFight(g, boss, fight);
+    expect(fight.stood).toBeUndefined();
+  });
+
+  it('brings its lamp out before it uses it: no blow begins until the last phase has settled, though its brain was ready', () => {
+    const settles = variantOf(getEntity('high_priest')!, 'eldritch')!.bossScript!.phases[2].settles!;
+    for (const seed of [1, 2, 3, 4]) {
+      const b = bossGame('high_priest');
+      const { g, boss, fight } = b;
+      engage(b);
+      const h = g.ecs.c.health.get(boss)!;
+      h.hp = h.max * 0.49;
+      fightSystem(g);
+      steps(g, 190 + seed * 7);
+      Object.assign(g.ecs.c.actor.get(boss)!, { move: null, frame: 0 });
+      g.ecs.c.brain.get(boss)!.cooldown = 0;
+      h.hp = h.max * 0.19;
+      fightSystem(g);
+      expect(fight.phase).toBe(2);
+      let waited = 0;
+      while (g.ecs.c.actor.get(boss)!.move === null && waited < 600) {
+        steps(g, 1);
+        waited++;
+      }
+      expect(waited, `seed ${seed}`).toBeGreaterThanOrEqual(settles - 1);
+      expect(waited, `seed ${seed}`).toBeLessThan(600);
+    }
+  });
+
+  it('met again under a fifth of its health, slips its silk before the light fails and before its lamp is brought out (2026-12-22)', () => {
+    const b = bossGame('high_priest');
+    const { g, boss, fight } = b;
+    const h = g.ecs.c.health.get(boss)!;
+    h.hp = h.max * 0.19;
+    engage(b);
+    calm(b);
+    const opening = variantOf(getEntity('high_priest')!, 'eldritch')!.bossScript!.phases[1].opening!;
+    expect([fight.phase, g.ecs.c.actor.get(boss)!.move]).toEqual([2, opening.move]);
+    expect(actBegins(fight), 'its lamp, as the slip ends').toBe(fight.stood!.frames + opening.frames);
+    expect(hooksOf(fight)).toEqual([]);
+    steps(g, opening.untouched);
+    expect(hooksOf(fight)).toEqual(['darkness']);
+  });
+
+  it('dies in the body its fight ended in, though the mind mends as it falls (2026-12-22)', () => {
+    const b = bossGame('high_priest');
+    const { g, boss, fight } = b;
+    engage(b);
+    calm(b);
+    const h = g.ecs.c.health.get(boss)!;
+    h.hp = h.max * 0.49;
+    fightSystem(g);
+    setSanity(g, 20);
+    expect(g.ecs.c.model.get(boss)).toBe(model);
+    h.hp = 0;
+    g.events.emit('Died', { entity: boss, killer: g.player.id, at: { ...g.ecs.c.transform.get(boss)!.pos } });
+    expect(fight.engaged).toBe(false);
+    setSanity(g, 100); // (a relic's mercy for the kill, a draught of laudanum)
     expect(g.ecs.c.model.get(boss)).toBe(model);
   });
 

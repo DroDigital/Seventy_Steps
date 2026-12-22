@@ -5,7 +5,7 @@
  */
 
 import * as THREE from 'three';
-import { around, ball, BODY, BREATHE, DARK, FLAP, gem, HOT, limb, PALE, plate, ring, rock, rod, slab, solid } from './shotKit';
+import { around, ball, BODY, BREATHE, DARK, FLAP, gem, HOT, limb, PALE, part, plate, ring, rock, rod, slab, SNAKE, solid } from './shotKit';
 
 /** Hutchinson's chain: two iron links, one turned on the other, rimed with frost. */
 export const chainlink = (): THREE.BufferGeometry =>
@@ -95,6 +95,21 @@ export const ripple = (): THREE.BufferGeometry =>
     ring(0.36, 0.08, BODY, [0, 0, -0.5], [0, 0, 0], [1, 1, 1], 8),
     ball(0.16, HOT, [0, 0, -0.85]),
   ]);
+
+/** The High Priest's flute (2026-12-22, Phase 16c): a loathsome note, a sour thread that writhes as it flies, four warped rings of it strung unevenly along it, none round and none square to it, and a bright wet head. */
+export const skirl = (): THREE.BufferGeometry => {
+  const along = (t: number): [number, number, number] => [0.3 * Math.sin(t * 6 + 0.4) * (0.45 + 0.55 * t), 0.24 * Math.cos(t * 4.6), 1.2 - 2.6 * t];
+  const warped = (t: number, big: number, small: number, tone: number, rot: [number, number, number], sc: [number, number, number]): THREE.BufferGeometry =>
+    part(new THREE.TorusGeometry(big, small, 4, 9), tone, { at: along(t), rot, sc, move: SNAKE });
+  return solid([
+    ball(0.19, HOT, along(0), [1, 0.8, 1.5], SNAKE),
+    ...Array.from({ length: 8 }, (_, i) => limb(along(i / 8), along((i + 1) / 8), 0.13 - 0.013 * i, 0.117 - 0.013 * i, i % 2 ? BODY : PALE, SNAKE)),
+    warped(0.12, 0.8, 0.1, PALE, [0.4, -0.25, 0.3], [1, 0.78, 1]),
+    warped(0.36, 0.42, 0.09, BODY, [-0.55, 0.3, 0], [0.8, 1.2, 1]),
+    warped(0.54, 0.6, 0.08, BODY, [0.3, 0.6, 0.8], [1.15, 0.66, 1]),
+    warped(0.8, 0.27, 0.06, DARK, [-0.3, -0.5, 0.4], [1.25, 0.8, 1]),
+  ]);
+};
 
 /** The Daemon Pipers' reeds: five pipes tied in a raft, each mouth lit. */
 export const panpipe = (): THREE.BufferGeometry =>

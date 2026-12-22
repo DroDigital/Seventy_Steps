@@ -30,9 +30,9 @@ function risen(id: 'tomb_gases' | 'toxic_cloud') {
 }
 
 describe("the Voice in the Tomb's gases", () => {
-  it('are a bank that rises over its maker and is drawn grey (with the Haunter\'s foetor, 2026-12-07, the Dunwich Horror\'s, 2026-12-13, the Whisperer\'s odour, 2026-12-14, and the being of Ib\'s green mist, 2026-12-21): every other cloud is as it was', () => {
+  it('are a bank that rises over its maker and is drawn grey (with the Haunter\'s foetor, 2026-12-07, the Dunwich Horror\'s, 2026-12-13, the Whisperer\'s odour, 2026-12-14, the being of Ib\'s green mist, 2026-12-21, and the High Priest\'s stench, 2026-12-22): every other cloud is as it was', () => {
     const marked = ATTACK_IDS.filter((id) => ATTACKS[id].cloud?.over || ATTACKS[id].cloud?.look);
-    expect([...marked].sort()).toEqual(['dunwich_foetor', 'haunter_foetor', 'ib_mist', 'tomb_gases', 'whisperer_odour']);
+    expect([...marked].sort()).toEqual(['dunwich_foetor', 'haunter_foetor', 'ib_mist', 'priest_incense', 'tomb_gases', 'whisperer_odour']);
     expect(CLOUDS.toxic).toEqual({ billow: [[0.66, 0.8, 0.2], [0.28, 0.4, 0.1]], mote: [0.9, 1, 0.45] });
     expect(CLOUDS.dream).toEqual({ billow: [[0.56, 0.38, 0.88], [0.18, 0.12, 0.38]], mote: [0.92, 0.84, 1] });
     for (const rgb of [...CLOUDS.miasma.billow, CLOUDS.miasma.mote]) expect(Math.max(...rgb) - Math.min(...rgb), 'grey: nothing added').toBeLessThan(0.04);

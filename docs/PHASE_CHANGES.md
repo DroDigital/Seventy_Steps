@@ -24,8 +24,18 @@ docs/CREATURE_MODELS.md §8; this page is how it is met and which bosses meet it
    And it bleeds only where the change wounds it (the author, 2026-12-20: "only contain blood when it's logical. Like with the
    whisperer or Wilbur"): a part bursting out through the flesh, a skin splitting, a throat torn open. A body that only rises, unfolds,
    swells or sheds its covering does not bleed. The Gore setting governs it.
-6. **Held.** `tests/creatureFoley.test.ts`: every marked sound is its creature's and its files are there, every marked blood comes out of
-   one of its bones, and an act's markers are heard on its own frames.
+6. **Given its time.** Where a phase fights with something its act brings out, or the act would be lost under a blow, the phase
+   says how long it `settles` (`data/schema.ts`, 2026-12-22): the frames it stands free before its next blow. The High Priest's
+   lamp is lit first (80); Hypnos's hair whitens first (120). A phase with an act of its own names its clip `phase@<k>`
+   (`phase@2`: the priest's lamp brought out, Tsathoggua drawn high on its haunches).
+7. **Laid on where it says.** A model with clips of its own for the new phase (`idle@1`, `data/modelStages.ts`) marks in that phase's act the
+   frame they take over on (`swap`; 2026-12-22). Until then the old phase's clips play under the act, and that phase's body is struck; after
+   it the new one's. Left out, they take over on the first frame and the act does the change a second time over a body already changed
+   (Hypnos stood white-haired before anything had touched him). Set it where the act stands nearest to the new carriage; what is still
+   apart is eased out over 0.15 s.
+8. **Held.** `tests/creatureFoley.test.ts`: every marked sound is its creature's and its files are there, every marked blood comes out of
+   one of its bones, and an act's markers are heard on its own frames. `tests/modelActs.test.ts`: every such model has its `swap`, and
+   nothing jumps on that frame.
 
 ## A change of body
 
@@ -37,8 +47,15 @@ standard is met by two clips of one length on one table of beats, and no model i
   its length, the frames no blow finds it, and how far it comes forward at its end);
 - that move's clip begins as nothing, in the place the first body sits (every bone swollen from nought: `SCALES`), and unfolds out of
   it; it carries the change's `snd_` markers and its own `gore_` ones;
-- the first body stays drawn where it sat (`model.husk`, `render/models/modelHusk.ts`), playing its own `phase` clip on the same
-  frames (torn open, emptied), then held at that clip's end, and kept as the fight's remains; its clip carries `gore_` markers only.
+- the first body stays drawn where it sat, or where one that walks stood when it changed (`Fight.stood`) (`model.husk`,
+  `render/models/modelHusk.ts`), playing its own `phase` clip on the same frames (torn open, emptied), then held at that clip's
+  end, and kept as the fight's remains; its clip carries `gore_` markers only.
+
+The High Priest (2026-12-22) changes so too, and shows how much two bodies may share: one silk is cut into the same pieces for
+both, and what the first holds goes over to the second a piece at a time, each on a frame where both have it in the same place
+(the mask, the flute and the bared paw in the stillness before the silk goes; the robe in the midst of its slide). The one table
+of beats is a module of its own (`tools/creatures/creatures/high_priest_change.py`), and `tests/highPriestBodies.test.ts` holds
+both bodies to it.
 
 A change of phase does not hold the self-hit gate (the author, 2026-12-20: "when phase change the self-hit is not a problem"): a
 model's `phase` clip is measured and said, as its `death` is, and is not fitted to the gate (`tools/creatures/hitsay.py` `ADVISORY`).
@@ -64,6 +81,8 @@ A row is done when its `phase` clip meets all five. Blood is `data/gore.ts`'s; "
 | Father Dagon | 150 | ichor | 2026-12-20 (the rework programme): the rising of the tale: hunched over his flank, the scales split along both sides and the ichor runs; he heaves up out of the flood to his height, the sail's spines snap erect down his back, the gill covers rip open, and he gives three measured calls |
 | The Flying Polyp (`flying_polyp_boss`) | 92 | black | 2026-12-20 (rework 4): it shudders and draws the air in, two lower throats tear open one after the other in black blood, the lids above them peel back as the wind rises, and the new throats take up the whistle |
 | The Haunter of the Dark | 110 | none | |
+| The High Priest Not to Be Described (and `high_priest_eldritch`) | 190 | none | 2026-12-22 (Phase 16c): a change of body, shown on both at once: the piping stops and a shudder climbs under the silk, which strains three times over something larger; the sleeve draws back from one greyish-white paw and he holds quite still; then the cape and the sleeves slide off behind him, the robe sinks from the shoulders to the haunches, and the bulk heaves up out of it, the mask still on, and comes down on its paws. At 20% it puts the flute away, gropes under the silk and brings out a small clay lamp, lit (`phase@2`, 120 frames). Nothing tears, so nothing bleeds |
+| Hypnos | 150 | none | 2026-12-22 (Phase 16c): the breath he has slept through the fight with stops; his eyes come open and his lips part as for a scream; white creeps from the temples through hair and beard, lock by lock, while the cheeks hollow and the wrinkles form; a clock strikes, not theirs, and he is an old man bowed under his poppies for the rest of the fight. No wound, so no blood |
 | Joseph Curwen | 120 | dust | |
 | Keziah Mason | 96 | red | |
 | Lilith | 120 | dark | 2026-12-21 (the rework programme): her unveiling: she hugs herself with the wings drawn shut tight behind her; on the break the wings open over her in overlapping beats (the shoulders, the elbows, the fingers spreading, the membrane snapped taut) as she rises bone by bone to her full height, the arms flung wide and the head thrown back, tittering; her second phase keeps the tall, open carriage. No blood: nothing tears |

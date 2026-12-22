@@ -171,7 +171,9 @@ try {
       inside = Math.max(inside, near);
     }
     const data = packValues(out);
-    const swap = model.meta.stages ? model.clips.get('phase')?.markers.swap?.[0] : undefined;
+    const acts = model.meta.stages ? [...model.clips.values()].filter((c) => clipBase(c.name) === 'phase' && c.markers.swap) : [];
+    if (acts.length > 1) throw new Error(`${id}: ${acts.map((c) => c.name).join(' and ')} both mark a swap, and a shape holds one`);
+    const swap = acts[0]?.markers.swap[0]; // (2026-12-22: it may be a later phase's own act, `phase@2`: the High Priest's lamp lit)
     if (unpackValues(data, out.length).some((v, i) => v !== out[i])) throw new Error(`${id}: its numbers do not read back as they were written`);
     write(id, {
       ...head, reach: Math.ceil(reach * 100) / 100, inside: Math.round(inside * 100) / 100, parts: model.parts.map((p) => p.name), caps: live.map((i) => [caps[i].part, Math.round(caps[i].c[7] * 1000) / 1000]),

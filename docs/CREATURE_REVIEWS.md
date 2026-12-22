@@ -4370,6 +4370,10 @@ is a grey-suited, beardless man with violet eyes and a halo (decision 6). Every 
 | `hypnos_abyss` · 0/2 | 22/54/1 · 3.27–11.98 | pull 3.2 m/s, 13.07 m | **Re-stage.** “The chasm of sleep”: the room leans toward him as he closes his eyes. |
 | `hypnos_abyss_burst` · link | 14/6/51 · — | ring hit 0/4.38/0.62 | **Keep.** He wakes. |
 
+**As built** (2026-12-22, Phase 16c, recalibrated by decision 10): the drift, the ray, the circle and the abyss are picked from 0 m up to
+their longest; the drift weighs 2 in phase one and the ray 2 in phase two; 3,400 HP, damage 98. Both beams are a still red-gold shaft that
+falls on his own head from the north-east first (docs/DECISIONS.md, “Phase 16c”).
+
 ## 63. The High Priest Not to Be Described
 
 [Body and shots](creature_models/high_priest.md) · Men of Leng called in phases one and two · second body below 50% HP
@@ -4394,6 +4398,11 @@ body is the silk slipped (decision 7).
 | `priest_sweep` · 0/0/2 | 46/44/42 · 3.41–17.05 | beam swept −60° to 100°, 17.06 m | **Re-stage.** The lamp swung round the crypt. |
 | `priest_void` · 0/0/1 | 26/54/1 · 3.41–12.51 | pull 4 m/s, 11.37 m | **Re-stage.** The “gaping circular pit”: it stoops over the pit’s lip and the air pours down past it. |
 | `priest_void_burst` · link | 10/6/51 · — | ring hit 0/3.41/0.65 | **Re-stage.** What comes back up the pit. |
+
+**As built** (2026-12-22, Phase 16c, recalibrated by decision 10): the veil, the lamp, the sweep and the pit are picked from 0 m up to their
+longest, the flute and the run of five from 1.7 m; the weights are flute 2/0/0, veil 1/2/1, summon 1/1/0, mask 1/1/1, monastery 1/0/0, fan
+0/2/0, incense 0/1/0, lamp 0/0/2, sweep 0/0/2, pit 0/0/1; 4,300 HP, damage 88. Its notes are a shot of their own, its beams a lamp's flame, its
+stench one grey bank from under the silk and its stones stones (docs/DECISIONS.md, “Phase 16c”).
 
 ## 64. Bokrug
 

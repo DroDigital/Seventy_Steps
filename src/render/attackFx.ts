@@ -13,12 +13,13 @@
  */
 
 import type { V3 } from '../core/geom';
+import { BEAM_STYLES } from '../data/beamStyles';
 import { moveDef } from '../systems/actions';
 import { isAbsent, type Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
 import { beamLine, blowOrigin } from '../systems/strikes';
-import { attackLook, isQuiet } from './attackLook';
-import { matterLook } from './matterLook';
+import { attackLook, beamLook, isQuiet } from './attackLook';
+import { FALLEN, MATTER, matterLook } from './matterLook';
 
 import { FLASH_LIGHTS } from '../data/fxTuning';
 import { flashLight } from './flashLights';
@@ -53,6 +54,11 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
     const look = attackLook(g, id);
     return { look, el: ELEMENTS[look.motif], lit: foe(id) };
   };
+  /** ...and of the beam it fires in the blow it is in: in that blow's light, and lighting nothing about it where the beam is a shaft (data/beamStyles.ts). */
+  const beamStyle = (id: number) => {
+    const look = beamLook(g, id);
+    return { look, el: ELEMENTS[look.motif], lit: foe(id) && BEAM_STYLES[whoIs(id) ?? ''] !== 'shaft' };
+  };
 
   g.events.on('BoltLoosed', ({ owner, at, vel, fire, conjured }) => {
     if (fire || !near(at) || isQuiet(g, owner)) return; // (a creature that is not a horror draws its own: foeFx.ts)
@@ -81,7 +87,7 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
 
   g.events.on('Shot', ({ shooter, from, to }) => { // a horror's beam: a flare at its source, a burst where it ends
     if (shooter === g.player.id || !near(from) || isQuiet(g, shooter)) return;
-    const { look, el, lit } = style(shooter);
+    const { look, el, lit } = beamStyle(shooter);
     const [dx, dz] = [to.x - from.x, to.z - from.z];
     const len = Math.hypot(dx, dz) || 1;
     flash(fx, el, from, 0.9, look, 0, lit);
@@ -97,7 +103,7 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
   g.events.on('Erupted', ({ at, radius, by, look: kind }) => { // (round 70: ground with a look is flame, a star, a bolt or a tentacle, whoever strikes it)
     if (isQuiet(g, by)) return; // (a creature that is not a horror draws its own: foeCast.ts, 2026-12-07)
     const look = matterLook(attackLook(g, by), kind);
-    burst(fx, ELEMENTS[look.motif], at, radius, look, crowd(by), foe(by) && kind !== 'rubble'); // (fallen brick lights nothing)
+    burst(fx, ELEMENTS[look.motif], at, radius, look, crowd(by), foe(by) && !(kind && FALLEN[kind]), !!kind && MATTER[kind].dull); // (fallen brick and stone light nothing)
     ground.scar(at, radius * 1.1, look.line, whoIs(by), 10);
     ground.shock(at, radius * 0.5, radius * 2.4, look.ring, whoIs(by), 0.5, 0.9 + radius * 0.2);
   });
@@ -252,7 +258,7 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
         if (!body || !near(body)) continue;
         const rel = releaseFrame(def);
         if (rel !== undefined && a.frame < rel && a.frame >= rel - GATHER && tick % 2 === 0) {
-          const { look, el } = style(id);
+          const { look, el } = def.shot || def.sweep ? beamStyle(id) : style(id);
           const r = Math.min(4, Math.max(0.9, (c.body.get(id)?.radius ?? 0.5) * 1.2));
           charge(fx, el, bodyAt(id, def.effect?.kind === 'gaze' ? 0.95 : 0.85)!, r, 1 - (rel - a.frame) / GATHER, look);
         }
@@ -273,7 +279,7 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
         }
         const sw = def.sweep;
         if (sw && a.frame >= sw.window[0] && a.frame < sw.window[1]) {
-          const { look, el } = style(id);
+          const { look, el } = beamStyle(id);
           for (let arm = 0; arm < (sw.arms ?? 1); arm++) {
             const { to, from } = beamLine(g, id, sw, a.frame + alpha, arm);
             fx.spawn({ x: to.x, y: to.y + 0.3, z: to.z, life: 0.12, size: 1 + sw.width, grow: 1.3, color: look.core, glow: true, shape: 'wisp', alpha: 0.9 });

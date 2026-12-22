@@ -6,9 +6,10 @@
  * play (`BRIEF`, `BRIEF_DEPTH`: a note, 2026-12-06), or a graze however long (`GRAZE_DEPTH`; the author, 2026-12-21: "a graze or brief
  * touch should never count as a hit"). A creature's `death` is measured and its worst frames said, but nothing in it fails
  * (`ADVISORY`, kept apart as `advisory`), and so is its change of phase, `phase` (the author, 2026-12-20: "when phase change the
- * self-hit is not a problem"); the chains of one soft part (`SOFT_PARTS`) may press each other as deep as cloth gives
- * (`SOFT_DEPTH`): both the author's, 2026-12-12. What a creature names loose (`LOOSE_PARTS`: a score of thin feelers) is said by the
- * build where it passes in, never a fault, for it is not seen in play (the author, 2026-12-19); the parts so named are its own.
+ * self-hit is not a problem"), a later stage's own (`phase@2`) and the move a second body opens its phase with (`OPENS`) with them;
+ * the chains of one soft part (`SOFT_PARTS`) may press each other as deep as cloth gives (`SOFT_DEPTH`): both the author's,
+ * 2026-12-12. What a creature names loose (`LOOSE_PARTS`: a score of thin feelers) is said by the build where it passes in, never a
+ * fault, for it is not seen in play (the author, 2026-12-19); the parts so named are its own.
  */
 
 import { createHash } from 'node:crypto';
@@ -16,11 +17,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { clipBase } from '../src/data/modelStages';
+import { ENTITIES, variantOf } from '../src/data/registry';
+import { constant, names } from './selfHitGate';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const DIR = join(ROOT, 'public', 'creatures', 'models');
-const GATE = ['selfhit.py', 'hitsay.py'].map((f) => readFileSync(join(ROOT, 'tools', 'creatures', f), 'utf8')).join('\n'); // (the measure; what it is judged as)
-const constant = (name: string): number => Number(new RegExp(`^${name} = ([0-9.]+)`, 'm').exec(GATE)?.[1]);
 
 interface Give { parts: string[]; depth: number; worst: number }
 interface SelfHit { version: number; depth: number; worst: number; faults: unknown[]; digest: string; cloth?: Give; soft?: Give; advisory?: unknown[][]; loose?: string[] }
@@ -42,8 +44,14 @@ describe('no creature passes through its own body', () => {
     expect(constant('CLOTH_DEPTH'), 'cloth gives, but no further than a fold of it (docs/CREATURE_MODELS.md, Brief: motion)').toBeLessThanOrEqual(0.05);
     expect(constant('SOFT_DEPTH'), 'a soft part\'s chains give each other no more than cloth gives').toBeLessThanOrEqual(constant('CLOTH_DEPTH'));
     expect(constant('GRAZE_DEPTH'), 'a graze, however long, lies no deeper than a brief touch may').toBeLessThanOrEqual(constant('BRIEF_DEPTH'));
-    expect(/^ADVISORY = \('death', 'phase'\)/m.test(GATE), 'only a death (2026-12-12) and a change of phase (2026-12-20) are said and not held').toBe(true);
+    expect(names('ADVISORY'), 'only a death (2026-12-12) and a change of phase (2026-12-20) are said and not held').toEqual(['death', 'phase']);
     expect(files.length).toBeGreaterThan(0);
+  });
+
+  it('what it says and does not hold of a second body is the move its phase opens with, and no other', () => {
+    const forms = ENTITIES.flatMap((def) => [def, variantOf(def, 'eldritch'), variantOf(def, 'boss')]);
+    const opens = forms.flatMap((def) => def?.bossScript?.phases ?? []).flatMap((phase) => phase.opening?.move ?? []);
+    expect(names('OPENS').sort()).toEqual([...new Set(opens)].sort());
   });
 
   it.each(files)('%s was measured on its own bytes by the gate as it stands, and is clear', (file) => {
@@ -65,6 +73,6 @@ describe('no creature passes through its own body', () => {
       expect(hit!.soft.depth).toBe(constant('SOFT_DEPTH'));
       expect(hit!.soft.worst).toBeLessThanOrEqual(hit!.soft.depth * brief);
     }
-    for (const row of hit!.advisory ?? []) expect(['death', 'phase'], 'only a death and a change of phase are said and not held').toContain(row[0]);
+    for (const row of hit!.advisory ?? []) expect([...names('ADVISORY'), ...names('OPENS')], 'only a death and a change of phase, whichever stage\'s, are said and not held').toContain(clipBase(String(row[0])));
   });
 });

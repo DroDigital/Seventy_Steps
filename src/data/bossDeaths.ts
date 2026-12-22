@@ -42,6 +42,7 @@ export interface DeathBody {
   lit?: boolean; // the edge shines of itself (embers, light), not by the light it stands in (dust, slime)
   tint?: Rgb; // what the body turns to as it goes, its own light and dark kept
   tintBy?: number; // how far (1)
+  sets?: boolean; // a model sets into what it turns to from its feet up over the `first` share, as its paint before any light falls on it, so that black cloth sets into white stone, and what its death leaves sets with it (Hypnos, 2026-12-22); its picture takes the tint as every other does
 }
 
 export interface DeathMove {
