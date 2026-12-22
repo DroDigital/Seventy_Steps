@@ -14,13 +14,13 @@ export const SHOT_FORMS = [
   // flesh, ichor, slime
   'ooze', 'eyeglob', 'viper', 'fang', 'venom', 'hand', 'pod', 'bone',
   // eyes and faces
-  'eyeball', 'trilobe', 'lens',
+  'eyeball', 'trilobe',
   // the cast and the conjured
-  'globes', 'pentastar', 'helix', 'flare', 'crystal', 'crag',
+  'globes', 'pentastar', 'helix', 'flare', 'crag',
   // things a sorcerer made or kept
   'page', 'flask', 'phial', 'urn', 'salts', 'chainlink', 'coin', 'key', 'brand',
   // what a standard enemy throws (2026-12-02, Phase 3: its own blows, data/foeMovesLesser.ts)
-  'masonry', 'cranium', 'lantern', 'carrion', 'loam', 'ichor', 'ice', 'blister', 'sandstone', 'canopic', 'squall', 'lozenge', 'paving', 'splinter', 'fieldstone', 'javelin', 'muck', 'meander', 'flame', 'menhir', 'slime', 'nitre',
+  'masonry', 'cranium', 'lantern', 'carrion', 'loam', 'ichor', 'ice', 'blister', 'sandstone', 'canopic', 'squall', 'lozenge', 'paving', 'splinter', 'fieldstone', 'javelin', 'muck', 'meander', 'flame', 'menhir', 'slime', 'nitre', 'blowdart', 'spark',
   // shapes of the night
   'crescent', 'note', 'ripple', 'skirl', 'panpipe', 'ankh', 'poppy', 'sign', 'tablet',
 ] as const;
@@ -77,14 +77,14 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   // eyes, faces, skulls
   ephraim_waite: one('eyeball'), // the eyes that stared out of Asenath's face
   haunter_of_the_dark: one('trilobe'), // the three-lobed burning eye
-  yekubian: one('lens'), // the crystal lens through which the Yekubians reach over the gulf
+  yekubian: { ...one('spark'), hues: { yekub_spark: [0.42, 0.62, 0.98] } }, // the cubes' "threads of sapphire lightnings", out of its metal box: one jagged thread of it (2026-12-22, Phase 18a: it was a lens, which the tale has not)
   // the cast and the conjured
   yog_sothoth: one('globes'), // "a congeries of iridescent globes"
   elder_thing: one('pentastar'), // the five-pointed head
   yithian: one('helix'), // the Great Race's tubular weapons: a coil of lightning
   yithian_archivist: one('helix'),
   flying_polyp: one('squall'), // compressed twisting air-shear loosed from its whistling siphon ("control and military use of great winds"; 2026-12-17, Phase 14b)
-  venusian_man_lizard: one('crystal'), // the crystal walls of Eryx
+  venusian_man_lizard: { ...one('blowdart'), hues: { eryx_dart: [0.46, 0.52, 0.3] } }, // "swords and poison darts": a thin sliver of wood, its head wet and green, a tuft of down behind (2026-12-22, Phase 18a: it was a shard of the crystal they pray to and never use)
   great_ones: one('crag'), // gods of the earth throw its stone
   // what a sorcerer made or kept
   wilbur_whateley: one('page'), // a leaf torn from the Necronomicon

@@ -32,7 +32,7 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   being_of_ib: 'Green as the lake of Ib, with bulging eyes, pouting flabby lips and curious ears, and without voice. They came down from the moon in a mist. Sarnath was built where they lived.', // (2026-12-21, Phase 16 decision 4: the tale's note)
   nameless_city_reptile: 'A crawling thing of the Nameless City, scaly, patient, as old as the desert. It lies in the low passages and moves only when you have gone in too far to turn.',
   hybrid_mummy: "Under the pyramid, in the black chambers: a man's body and a beast's head, wrapped, rising from a niche. Not dead, not alive, and not stopped by a door.",
-  venusian_man_lizard: 'A thing of Venus, if the walls of Eryx are to be believed: a reptile with a man\'s bearing, speaking in the mind, doing quiet harm with a cold glass look.',
+  venusian_man_lizard: 'A man-lizard of Venus: a flat head, green skin like a frog\'s, stumps that end in suckers. They build, they pray to crystals, and they fight with swords and poison darts. When the tentacles on its breast sway, it is laughing.', // (2026-12-22, Phase 18 decision 11: the tale's note)
   beast_in_the_cave: "What a guide led a boy toward in the dark of the great cave: white, blind, human in its gait. It is, in its way, still a man.",
   child_of_yig: 'Yig\'s children are many, and small, and they follow the scent of anyone who has hurt a snake. They are far better than you at finding you.',
   albino_penguin: 'A blind white bird that wanders the dark galleries beneath the ice, going toward the sound of its own feet. Miserable things. Their ancestors were bred.',
@@ -48,7 +48,7 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   dhole: 'No one has seen a bhole or guessed what it may be like. It is known by the rustling it makes among the bones of Pnath and the slimy touch it has when it wriggles past: a great slippery length, bleached and viscous.', // (2026-12-21, Phase 16 decision 4: the tale's note)
   shantak: 'Larger than elephants, scaly, with heads like a horse\'s, and the rime and nitre of the nether pits still cling to their wings. They nest on the peaks between Leng and Inganok. They fear the night-gaunts.', // (2026-12-21, Phase 16 decision 4: the tale's note)
   formless_spawn: "Tsathoggua's spawn: a black mass that spreads and draws back, taking its shape from the last thing it ate. Fire is the one thing it prefers not to.",
-  yekubian: 'A being from the planet Yekub, who understood the human body better than its owner did, and spoke through the hum of the lamp.',
+  yekubian: 'A worm of Yekub, grey, man-thick and twice a man\'s length, that sends crystal cubes across the stars to trade its mind for whatever looks into them. It speaks with the red spikes about its neck. It never could manage a man\'s body.', // (2026-12-22, Phase 18 decision 11: the tale's note)
   being_from_beyond: 'What Tillinghast\'s resonator brought into sight: an inky jelly afloat at a man\'s chest, never still, quivering, launching its whole mass at what it devours. It is seen only by a mind that cannot rest.',
   thousand_young: "The Thousand Young of the Black Goat: black, rubbery, cloven-footed, ropy with tentacles. They are the Goat's brood, and the woods' answer to the farmer who cuts a tree.",
   // The named

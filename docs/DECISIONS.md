@@ -4250,6 +4250,24 @@ them. The drape test (`tests/modelDrapeBuilt.test.ts`, cloth on its body) is a d
   Corrections are proposed, none made.
 - The man-lizards’ darts are poisoned in the tale. The game has no poison, so it is seen on the dart’s head and does nothing.
 
+### Phase 18a — the Venusian man-lizard, the Yekubian (2026-12-22)
+
+All thirteen decisions of Phase 18 adopted as written (the author: “Accept all thirteen decisions as written and start Phase
+18a”). What the data side needed beyond them:
+
+- **Their own blows** (decision 4): the two tables of the sheets are in `data/foeMovesLesser.ts` (`eryx_*`) and
+  `data/foeMovesGreater.ts` (`yekub_*`), with their lines in `data/foeBlows.ts`, their sounds in `data/creatureSounds.ts`,
+  their lessons in de/fr/es and their lists in `entities/`. Power sums unchanged (1.90 and 2.30).
+- **The man-lizard has no voice** (`voice: 'silent'`), and like the night-gaunt’s its blows still sound. The Yekubian clicks,
+  rattles and chatters with its spikes instead of chanting.
+- **Two shot forms gone, two new.** Nobody else threw the `crystal` or the `lens`, and neither is in its tale (a man-lizard
+  would not throw what it prays to; a Yekubian sends its cubes across the stars, not a lens). A `blowdart` (a thin sliver, its
+  head wet and green, a tuft of down behind) and a `spark` (one jagged thread of the cubes’ “sapphire lightnings”) take their
+  place. Both keep hues of their own: in its caster’s light a pale missile goes cream, as the dhole’s slime did.
+- **The Yekubian leaves no eye where it wounds**, since it has none; its line in the shared table keeps its colours.
+- **Tests that leaned on their shared blows** lean on their own now (`foeFx`, `sanity`), and the list of creatures still on
+  the library’s blows is down to the albino penguin and the star-spawn (`foeMovesets`).
+
 ### Phase 16 on paper — the Dreamlands (2026-12-21)
 
 - "Phase 16" read as the next realm of the programme (CREATURE_MODELS §15, by realm in the order met). `REALM_RING` lists

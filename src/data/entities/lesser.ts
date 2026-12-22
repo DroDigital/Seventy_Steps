@@ -173,9 +173,9 @@ export const LESSER = tier('lesser', [
     stats: st(260, 46, 26, 2.6, 0.4, 2), weak: ['fire'], drops: { echoes: 100 }, insightOnSight: 0,
   },
   {
-    id: 'venusian_man_lizard', name: 'Venusian Man-Lizard', source: 'In the Walls of Eryx', regions: ['yuggoth'], canonLooks: true,
+    id: 'venusian_man_lizard', name: 'Venusian Man-Lizard', source: 'In the Walls of Eryx', regions: ['yuggoth'], canonLooks: true, voice: 'silent',
     sprite: { silhouette: 'humanoid', palette: 'mold', scale: 2.3, eyes: 2, tentacles: 4 },
-    behavior: { archetype: 'caster', attacks: ['projectile', 'sweep'] },
+    behavior: { archetype: 'caster', attacks: ['eryx_thrust', 'eryx_cut', 'eryx_tread', 'eryx_dart', 'eryx_mirth'] }, // its own blows (2026-12-22, Phase 18a: data/foeMovesLesser.ts)
     stats: st(170, 34, 24, 3.4, 0.2, 2), drops: { echoes: 80 }, insightOnSight: 0,
   },
   {

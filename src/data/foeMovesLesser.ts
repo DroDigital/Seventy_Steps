@@ -428,4 +428,18 @@ export const LESSER_FOE_MOVES = {
     ib_flame: own('spit', { windup: 46, active: 1, recovery: 38, power: 0.4, poise: 0.2, range: [3, 10], bolts: { speed: 8, radius: 0.3, lob: true, at: [0, 1.03, 0.97] }, pool: { radius: 1.2, life: 200, tick: 30, power: 0.12 }, by: 'platter', from: 'flame' }, 'The platter tips its uncouth flame at you, and it burns where it lands. Leave the fire.'),
     ib_mist: own('dream_cloud', { windup: 50, active: 1, recovery: 46, range: [3, 10], cloud: { count: 1, radius: 2.4, life: 300, mind: 0.25, look: 'mist' }, by: 'head', from: 'mouth' }, 'A green mist breathes from its lips and drifts after you, and it takes the mind. Walk out of it.'),
   },
+  // The man-lizard of Venus ("In the Walls of Eryx": "only the flat head and the green, slimy, frog-like skin carrying out the idea. They
+  // walked erect on their odd, thick stumps, and their suction-discs made curious noises in the mud", "four long, ropy pectoral tentacles";
+  // no "skill except building—and using swords and poison darts"; "gesturing, leaping, and laughing with their tentacles";
+  // docs/creature_models/venusian_man_lizard.md, decided 2026-12-22, Phase 18a). The sword goes straight in (`eryx_thrust`) and all the way
+  // across (`eryx_cut`), and it treads on you, one sucker foot and then the other (`eryx_tread`, `_2`); from afar it blows a dart without a
+  // cry (`eryx_dart`), and its tentacles laugh at you, which takes the mind (`eryx_mirth`). The tentacles strike nobody.
+  venusian_man_lizard: {
+    eryx_thrust: own('bite', { windup: 24, active: 5, recovery: 24, power: 0.25, poise: 0.3, range: [0, 3], reach: 1.5, radius: 0.32, height: 0.6, arc: [0, 0], lunge: 0.9, by: 'sword' }, 'The sword comes straight from the hip. Guard it, or step off its line.'),
+    eryx_cut: own('sweep', { windup: 34, active: 8, recovery: 34, power: 0.5, poise: 0.8, range: [0, 3], reach: 1.35, radius: 0.5, height: 0.55, arc: [95, -40], lunge: 0.8, by: 'sword' }, 'The sword goes back past its right shoulder, then all the way across. Roll through it as it comes.'),
+    eryx_tread: own('slam', { windup: 24, active: 5, recovery: 8, power: 0.15, poise: 0.4, range: [0, 2], reach: 0.75, radius: 0.42, height: 0.12, arc: [0, 0], lunge: 0.5, follow: 'eryx_tread_2', by: 'footR' }, 'It treads on you as on a weed, one sucker foot and then the other. Guard the first; roll the second.'),
+    eryx_tread_2: link('slam', { windup: 28, active: 5, recovery: 36, power: 0.25, poise: 0.7, reach: 0.85, radius: 0.5, height: 0.12, arc: [0, 0], lunge: 0.6, by: 'footL' }),
+    eryx_dart: own('projectile', { windup: 46, active: 1, recovery: 40, power: 0.75, poise: 0.3, range: [3, 18], bolts: { speed: 13, radius: 0.15, at: [0, 1.75, 1.3] }, by: 'tube', from: 'muzzle' }, 'It makes no cry. When the tube comes up to its mouth, step off the line of it.'),
+    eryx_mirth: own('gaze', { windup: 48, active: 28, recovery: 30, range: [3, 18], sanity: 0.5, by: 'tentacles', from: 'breast' }, 'The tentacles on its breast sway: it is laughing at you, and it takes the mind. Break the sight of it.'),
+  },
 } as const satisfies OwnTable;

@@ -221,7 +221,7 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **[Phase 18 is on paper](CREATURE_REVIEWS.md#phase-18-decisions)** (2026-12-22). Yuggoth follows Mu and R’lyeh in the order
   of play, and was reviewed beside Phases 16 and 17 on a branch of its own. Four sheets cover the Venusian man-lizard, the
   Yekubian, Rhan-Tegoth and Hastur. The attack tables (§§71–72) include every link, and the proposed blows were fought with
-  in a scratch copy of the game. Thirteen decisions are with the author. All four still use their existing sprites and moves.
+  in a scratch copy of the game. Its thirteen decisions were accepted as written the same day, and Phase 18a (the man-lizard and the Yekubian) is begun.
 - **Phase 15c is built** (2026-12-18, redrawn the same day from the reference synthesis, §6): K’n-yan, the two gods, at the horror
   budget (14,000 / 7,000 / 3,000 triangles, 1024 px page): `yig` (a winged serpent-man on a coil, the author's override of review
   decision 5: the Tripo HD torso part `p1` and the a4's wings joined in one distance field to a coil built in code, 37 bones, 21

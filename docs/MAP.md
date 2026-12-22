@@ -450,6 +450,9 @@ New work adds its line here, not to CLAUDE.md.
   `render/models/modelMorphs.ts`, `SKIN_SHADE`/`uMorphShade` in `render/shaders/skin.ts` (set in `modelBatch.ts`), its colour
   `MORPH_SHADE` in `data/creatureFx.ts`. A blood that seeps without gushing: `seep_<bone>` markers, `SEEP_MARK`/`MARK_SEEP` in
   `render/models/modelMarks.ts`. His five sounds (`public/audio/sfx/munoz_*`, ElevenLabs; `CLIP_SOUNDS.dr_munoz`).
+- 2026-12-22, Phase 18a, the man-lizard’s and the Yekubian’s own blows: `data/foeMovesLesser.ts` (`eryx_*`),
+  `data/foeMovesGreater.ts` (`yekub_*`); what they send, `blowdart` and `spark`: `data/shotForms.ts`, `render/shotShapesWork.ts`
+  and `shotShapesCast.ts`.
 - 2026-12-22, Phase 18 on paper, Yuggoth. [The review](CREATURE_REVIEWS.md#phase-18-decisions) covers §§69–72, the movesets
   of the man-lizard and the Yekubian and the attack tables of Rhan-Tegoth and Hastur. The sheets are
   `docs/creature_models/{venusian_man_lizard,yekubian,rhan_tegoth,hastur}.md`.

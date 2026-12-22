@@ -171,7 +171,12 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   nameless_city_reptile: s('rattle', 'hiss', 'squeal', 'dieBreath', 0.7, 0.8,
     { nameless_snap: 'snap', nameless_tail: 'whip', nameless_rush: 'thud', nameless_rend: 'rip', nameless_rend_2: 'slash', nameless_rend_3: 'crunch', nameless_shard: 'grunt', nameless_hiss: 'hiss' },
     { nameless_shard: 'stepDirt', nameless_hiss: 'rattle' }),
-  venusian_man_lizard: s('hiss', 'rattle', 'frog', 'dieMid', 0.85, 0.95, { projectile: 'spit' }),
+  // (2026-12-22, Phase 18a: "The sly devils hadn't made a sound", so it has no cries; only its blows sound, by what they move: the sword's
+  // stab and swipe, the sucker's smack and the splat of its whole weight, the dart's puff, the wet slap of the tentacles laughing; the dart
+  // is heard clicked into its tube, the laugh begins with a smack on its own breast)
+  venusian_man_lizard: { pitch: [0.85, 0.95],
+    attacks: { eryx_thrust: 'stab', eryx_cut: 'swipe', eryx_tread: 'smack', eryx_tread_2: 'splat', eryx_dart: 'spit', eryx_mirth: 'slime' },
+    tells: { eryx_dart: 'click', eryx_mirth: 'smack' } },
   // (2026-12-18, Phase 15a, its own blows: the nip's snap, the brow's thud, the scale rasp of the weave and the teeth's click on its return, the
   // spat venom and the whispered fang; the venom is warned by a wet hiss, the fang by a gathering whine)
   serpent_man: s('rattle', 'hiss', 'hiss', 'dieBreath', 0.9, 1,
@@ -251,7 +256,12 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   formless_spawn: s('slime', 'gargle', 'slime', 'dieSlime', 0.6, 0.75,
     { nkai_flick: 'whip', nkai_fold: 'slime', nkai_crest: 'splat', nkai_crest_2: 'smack', nkai_glob: 'spit', nkai_thread: 'rip' },
     { nkai_glob: 'gurgle', nkai_thread: 'hiss' }),
-  yekubian: s('chant', 'wail', 'shriek', 'dieMid', 0.6, 0.7),
+  // (2026-12-22, Phase 18a, its own voice and blows: "from the twistings of these came clicking, twanging sounds in measured, deliberate
+  // rhythms": the red spikes click over, rattle as it sees you and chatter as it is struck; the claws' swipe, the clasp's snap, the raised
+  // length's bodyfall and the fan's whip, the lightning's zap and the mirror's charge; the spark is told by the spikes, the mirror by a click)
+  yekubian: s('click', 'rattle', 'chatter', 'dieSlime', 0.6, 0.7,
+    { yekub_rake: 'swipe', yekub_clasp: 'snap', yekub_topple: 'bodyfall', yekub_topple_2: 'whip', yekub_spark: 'zap', yekub_mirror: 'charge' },
+    { yekub_spark: 'rattle', yekub_mirror: 'click' }),
   being_from_beyond: s('wail', 'shriek', 'bat', 'dieSlime', 1.1, 1.3, { being_devour: 'slime', being_quiver: 'whip' }), // (2026-12-02, its own blows)
   // (2026-12-08, Phase 11, its own blows, all invented: the maw's snap, the tentacles' whip, the hoof's thud and the rearing crash's boom,
   // the charge, the retch's spit and the Goat's bray; the retch is heard as a wet heave in the throat, the bray as a growl drawn in first)

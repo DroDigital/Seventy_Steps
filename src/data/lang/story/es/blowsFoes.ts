@@ -325,4 +325,18 @@ export const ES_BLOWSFOES: StoryTable = {
     "Its head lifts in a scream that takes the mind. Close in, or break its sight.": "Alza la cabeza en un grito que se lleva la mente. Acércate, o rompe su línea de visión.",
     "Its wings snap and shake off three shards of rime and nitre. Step between them.": "Sus alas restallan y se sacuden tres esquirlas de escarcha y nitro. Pasa entre ellas.",
   },
+  venusian_man_lizard: { // (2026-12-22, Phase 18a)
+    "The sword comes straight from the hip. Guard it, or step off its line.": "La espada sale recta de la cadera. Bloqueadla, o salid de su línea.",
+    "The sword goes back past its right shoulder, then all the way across. Roll through it as it comes.": "La espada retrocede tras su hombro derecho y luego cruza de lado a lado. Rodad a través cuando venga.",
+    "It treads on you as on a weed, one sucker foot and then the other. Guard the first; roll the second.": "Os pisa como a una mala hierba, una ventosa y luego la otra. Bloquead la primera y rodad ante la segunda.",
+    "It makes no cry. When the tube comes up to its mouth, step off the line of it.": "No lanza ningún grito. Cuando el tubo suba a su boca, salid de su línea.",
+    "The tentacles on its breast sway: it is laughing at you, and it takes the mind. Break the sight of it.": "Los tentáculos de su pecho se mecen: se ríe de vosotros, y eso roba la mente. Romped la visión.",
+  },
+  yekubian: { // (2026-12-22, Phase 18a)
+    "One fore leg rakes across, quick and light. Guard it.": "Una pata delantera araña de través, rápida y ligera. Bloqueadla.",
+    "Its fore legs open to clasp you to it, and no guard holds them. Roll away as they open.": "Sus patas delanteras se abren para estrecharos contra él, y ninguna guardia las detiene. Rodad cuando se abran.",
+    "It rears and lets its raised length fall on you, and its tail comes round after. Roll aside, then roll the tail.": "Se yergue y se deja caer sobre vosotros, y luego gira la cola. Rodad a un lado, y rodad de nuevo ante la cola.",
+    "Harp strings, plucked, and a thread of blue lightning out of its metal box. Step off the line.": "Cuerdas de arpa, pulsadas, y un hilo de rayo azul que sale de su caja de metal. Salid de la línea.",
+    "It turns the mirror of its box on you, and what you see there is not yourself. Break the sight of it.": "Vuelve hacia vosotros el espejo de su caja, y lo que veis en él no sois vosotros. Romped la visión.",
+  },
 };

@@ -4487,6 +4487,13 @@ thresholds.
     (0.493 and 0.507 lives).
 13. **Work in three groups.** 18a — the man-lizard and the Yekubian. 18b — Rhan-Tegoth and his throne. 18c — Hastur.
 
+## Decided (2026-12-22, Phase 18)
+
+- **Decision**: `"Accept all thirteen decisions as written and start Phase 18a"`: all thirteen recommendations above are
+  adopted as written, and the work goes in the three groups of decision 13. **18a** (`venusian_man_lizard`, `yekubian`) is
+  begun: their own attacks, sounds, corrected notes and lessons are in the game, and their models follow. 18b and 18c wait to
+  be asked for; until then Rhan-Tegoth and Hastur keep their sprites, blows, notes and lessons.
+
 ## Phase 18 sources
 
 Read on 2026-12-22, in the H. P. Lovecraft Archive but for the last two, which are at Project Gutenberg. The short quotations
