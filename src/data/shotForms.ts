@@ -12,7 +12,7 @@ export const SHOT_FORMS = [
   // the sea
   'fish', 'conch', 'bubbles', 'gout',
   // flesh, ichor, slime
-  'spawn', 'ooze', 'eyeglob', 'grub', 'viper', 'fang', 'venom', 'hand', 'pod', 'bone',
+  'ooze', 'eyeglob', 'viper', 'fang', 'venom', 'hand', 'pod', 'bone',
   // eyes and faces
   'eyeball', 'trilobe', 'mask', 'lens',
   // the cast and the conjured
@@ -20,7 +20,7 @@ export const SHOT_FORMS = [
   // things a sorcerer made or kept
   'page', 'flask', 'phial', 'urn', 'salts', 'chainlink', 'coin', 'key', 'brand',
   // what a standard enemy throws (2026-12-02, Phase 3: its own blows, data/foeMovesLesser.ts)
-  'masonry', 'cranium', 'lantern', 'carrion', 'loam', 'ichor', 'ice', 'blister', 'sandstone', 'canopic', 'squall', 'lozenge', 'paving', 'splinter', 'fieldstone', 'javelin',
+  'masonry', 'cranium', 'lantern', 'carrion', 'loam', 'ichor', 'ice', 'blister', 'sandstone', 'canopic', 'squall', 'lozenge', 'paving', 'splinter', 'fieldstone', 'javelin', 'muck', 'meander', 'flame', 'menhir', 'slime', 'nitre',
   // shapes of the night
   'crescent', 'note', 'ripple', 'panpipe', 'ankh', 'poppy', 'sign', 'tablet',
 ] as const;
@@ -43,14 +43,17 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   // the sea (Innsmouth, the Dream-Quest)
   deep_one: one('gout'), // sea-water from the wide mouth, as its Mother's (2026-12-07, Phase 9: invented, kin to hers)
   tritons: one('conch'), // Nodens' tritons blow conches; here the shell is flung
-  gnorri: one('bubbles'), // brine and froth, three bubbles of it that cling
+  gnorri: { bolt: 'meander', lob: 'bubbles', hues: { gnorri_stone: [0.38, 0.49, 0.41], gnorri_brine: [0.4, 0.55, 0.44] } }, // a block of its "singular labyrinths", a meander cut round it (2026-12-21, Phase 16b; the throw invented, fitting), and brine and froth, three bubbles of it that cling: stone and sea-water in their own dull colours, since in their caster's light they flew as lamps (as the bhole's slime and the gug's stone)
   mother_hydra: one('gout'), // sea-water from her wide mouth: a gout of it, foam at its head and drops strung out behind (2026-12-07: it was a tangle of kelp and tendrils, which the tale has not)
   // the slime and the flesh
-  being_of_ib: one('spawn'), // the batrachian Ib-folk: a clot of spawn, each egg with its dark eye
+  being_of_ib: { ...one('flame'), hues: { ib_flame: [0.98, 0.7, 0.32] } }, // "golden platters set with rubies and diamonds containing uncouth flames": a tongue of the platter's flame, tipped out (2026-12-21, Phase 16b: it was a clot of spawn, which the tale has not)
   formless_spawn: one('ooze'), // Tsathoggua's spawn: a black blob that puts out and draws in its stubs
   shoggoth: one('blister'), // "slime-spewing protoplasm" ("At the Mountains of Madness"): a glistening black slime-blister veined with green eye-pustules (2026-12-17, Phase 13b)
   tsathoggua: one('eyeglob'), // the toad-god: a fat black glob with two eyes on its brow
-  dhole: one('grub'), // the bleached burrowing worm: a ringed grub, wriggling
+  dhole: { ...one('slime'), hues: { dhole_slime: [0.68, 0.68, 0.6] } }, // "bleached, viscous": a rope of its slime, slung off the blunt end (2026-12-21, Phase 16b: it was a ringed grub, which the tale has not)
+  wamp: one('muck'), // a clod of the graveyard it feeds in, a finger bone in it, flung off a web (2026-12-21, Phase 16b; invented, fitting)
+  gug: { ...one('menhir'), hues: { gug_stone: [0.52, 0.49, 0.43] } }, // they "once reared stone circles": one of the stones, earth on its foot (2026-12-21, Phase 16b; the throw invented, fitting)
+  shantak: { ...one('nitre'), hues: { shantak_nitre: [0.22, 0.32, 0.46] } }, // "the rime and nitre of the nether pits" on its wings: a flake of it, needled with crystals; a dull frost-blue, since the grade turns what is bright and pale to cream and it glared like a lamp (2026-12-21, Phase 16b; the throw invented, fitting)
   yig: one('viper'), // father of serpents: a diamond-backed snake, loosed head first
   serpent_man: { bolt: 'fang', lob: 'venom' }, // Valusia's serpent-men: a curved fang with its bead of venom, and the venom spat
   kn_yan_dweller: one('lozenge'), // "unvocal radiations of thought" ("The Mound"): a narrow gold lozenge cut as the robe's trim, the thought made visible (2026-12-18, Phase 15a; invented, fitting)

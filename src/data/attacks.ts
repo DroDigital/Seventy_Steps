@@ -12,7 +12,7 @@ import type { OwnSpec } from './bossMoveKit';
 import { leastWindup, pacedMarks } from './bossPace';
 import { leastFoeWindup } from './foePace';
 import { recoveryFor, type PunishBand } from './bossPunish';
-import type { CloudDef, EffectKind, MarkLook, MarkPattern, MoveDef, Spot } from './moves';
+import type { CloudDef, EffectKind, LaneLook, MarkLook, MarkPattern, MoveDef, Spot } from './moves';
 import type { AttackId, LibraryId, Stats } from './schema';
 
 export interface AttackDef {
@@ -40,7 +40,7 @@ export interface AttackDef {
   sanity?: number; // sanity damage = sanity × stats.sanityDamage, over the active frames
   effect?: EffectKind;
   marks?: { count: number; ring: readonly [number, number]; delay: number; stagger: number; radius: number; pattern?: MarkPattern; look?: MarkLook; spokes?: number; rings?: number; turns?: number; seek?: { speed: number; lock: number }; leaves?: { radius: number; life: number; tick: number; power: number } }; // the eruption (see MarksDef)
-  wave?: { speed: number; width: number; reach: number; lane?: { half: number; push: number } }; // the quake (see WaveDef)
+  wave?: { speed: number; width: number; reach: number; lane?: { half: number; push: number; look?: LaneLook } }; // the quake (see WaveDef)
   cloud?: Pick<CloudDef, 'count' | 'radius' | 'life' | 'tick' | 'mind' | 'drift' | 'kind' | 'blind' | 'over' | 'look'> & { power: number }; // round 70: clouds that rise and drift after the target (see CloudDef)
   sweep?: { arc: readonly [number, number]; length: number; width: number; arms?: number; blind?: boolean; heart?: boolean }; // a sweeping beam; a blind sweep does not track its target; `heart` (2026-12-06): it stands at the heart of the fight, the Colour's well, not at the body
   barrage?: { arms: number; every: number; spin: number; speed: number; radius: number }; // over the active frames
@@ -228,7 +228,7 @@ export function compileAttack(id: AttackId, stats: Stats, height: number, band?:
     move.marks = { frame: a.windup, ...marks, ring: [a.marks.ring[0] * s, a.marks.ring[1] * s], radius: a.marks.radius * s, damage, poise, ...(leaves && { leaves: { radius: leaves.radius * s, life: leaves.life, tick: leaves.tick, damage: Math.max(1, Math.round(leaves.power * stats.damage)), ...(fire && { fire }) } }) };
   } else if (a.wave?.lane) { // a wall of water keeps near the pace of a person: not the colossus's, which a ring may race at
     const w = Math.min(s, SURGE_MOST);
-    move.wave = { frame: a.windup, speed: a.wave.speed * w, width: a.wave.width * w, reach: a.wave.reach, damage, poise, lane: { half: a.wave.lane.half * w, push: a.wave.lane.push } };
+    move.wave = { frame: a.windup, speed: a.wave.speed * w, width: a.wave.width * w, reach: a.wave.reach, damage, poise, lane: { half: a.wave.lane.half * w, push: a.wave.lane.push, ...(a.wave.lane.look && { look: a.wave.lane.look }) } };
   } else if (a.wave) move.wave = { frame: a.windup, speed: a.wave.speed * s, width: a.wave.width * s, reach: a.wave.reach * s, damage, poise };
   else if (cloud) move.cloud = cloud;
   else if (a.sweep) move.sweep = { window: active, arc: a.sweep.arc, length: a.sweep.length * s, width: a.sweep.width * s, damage, poise, ...(a.sweep.arms && { arms: a.sweep.arms }), ...(a.sweep.heart && { heart: true }) };

@@ -22,7 +22,7 @@ import { relicScale } from './relics';
 import { damageScale } from './sanity';
 import { absorb } from './stamina';
 import { refreshStoops, zoneGap } from './hurt';
-import { partsGap, partsTop } from './hurtParts';
+import { liesLow, partsGap, partsTop } from './hurtParts';
 import { beyondReach, live, targetsOf } from './targets';
 import { asSeat, coopTakes, creditOf, isPilot, pilotOf } from './seats';
 import { escaping, ward } from './escape';
@@ -186,6 +186,7 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
 }
 
 const SHOVE_FRAMES = 12;
+const KNEE = 0.25; // metres over the ground the attacker stands on: no blow comes down lower
 
 /** Pushes a body `metres` straight away from `from`, over a few frames (movement.ts moves it). */
 export function shove(g: Game, target: Entity, from: V3, metres: number): void {
@@ -204,7 +205,23 @@ export function shove(g: Game, target: Entity, from: V3, metres: number): void {
  */
 export function aimAt(g: Game, target: Entity, feet: number, s: V3): V3 {
   const top = (partsTop(g, target) ?? g.ecs.c.transform.get(target)!.pos.y + g.ecs.c.body.get(target)!.height) - 0.1; // (the top of its body as it is posed, where its parts are known)
-  return s.y > top ? { ...s, y: Math.max(feet + 0.25, top) } : s;
+  return s.y > top ? { ...s, y: Math.max(feet + KNEE, top) } : s;
+}
+
+/**
+ * How near `t` a blow swung from `from` comes as its middle goes from `s0` to `s1`: the tip's own sweep, and for a long limb, a
+ * thrust's whole line or a body struck only where its parts are (hurtParts.ts) the whole blade, from the hand out (a small body
+ * stands inside the arc the tip draws). A blow that would pass over a body that lies low is brought down to the knee.
+ */
+export function bladeGap(g: Game, t: Entity, from: V3, hit: HitDef, s0: V3, s1: V3): ReturnType<typeof capsuleGap2> {
+  const tip = capsuleGap2(g, t, aimAt(g, t, from.y, s0), aimAt(g, t, from.y, s1), hit.radius);
+  if (!(hit.reach > COMBAT.limb || hit.thrust || partsTop(g, t) !== null)) return tip;
+  const hand = { x: from.x, y: s1.y, z: from.z };
+  const swept = capsuleGap2(g, t, aimAt(g, t, from.y, hand), aimAt(g, t, from.y, s1), hit.radius);
+  const best = swept.gap2 < tip.gap2 ? swept : tip;
+  if (best.gap2 <= (hit.radius + best.radius) ** 2 || !liesLow(g, t)) return best;
+  const knee = from.y + KNEE;
+  return capsuleGap2(g, t, { ...hand, y: knee }, { ...s1, y: knee }, hit.radius);
 }
 
 export function meleeSystem(g: Game): void {
@@ -219,13 +236,9 @@ export function meleeSystem(g: Game): void {
     if (k === 0) g.events.emit('Swung', { entity: id, at: { ...tr.pos }, yaw: tr.yaw });
     const s0 = hitCentre(tr.pos, tr.yaw, hit, k / n);
     const s1 = hitCentre(tr.pos, tr.yaw, hit, (k + 1) / n);
-    const far = hit.reach > COMBAT.limb || hit.thrust ? { x: tr.pos.x, y: s1.y, z: tr.pos.z } : null; // a long limb, or a thrust's whole line, swept from the body out
     for (const t of live(g, targetsOf(g, id))) {
       if (a.hits.has(t)) continue;
-      const root = far ?? (partsTop(g, t) !== null ? { x: tr.pos.x, y: s1.y, z: tr.pos.z } : null); // a body struck only where its parts are (hurtParts.ts) is met by the whole blade, from the hand out: a small one stands inside the arc its tip draws
-      const tip = capsuleGap2(g, t, aimAt(g, t, tr.pos.y, s0), aimAt(g, t, tr.pos.y, s1), hit.radius);
-      const swept = root ? capsuleGap2(g, t, aimAt(g, t, tr.pos.y, root), aimAt(g, t, tr.pos.y, s1), hit.radius) : tip;
-      const best = swept.gap2 < tip.gap2 ? swept : tip;
+      const best = bladeGap(g, t, tr.pos, hit, s0, s1);
       if (best.gap2 > (hit.radius + best.radius) ** 2 || walled(g, id, t, s1.y)) continue; // (a wall stops the blow: it is tried again next frame, from where the swinger then stands)
       a.hits.add(t);
       const crit = backstab(g, id, t);

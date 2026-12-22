@@ -6,7 +6,7 @@
  */
 import { ALOFT, HOP } from '../data/tuning';
 import { moveDef } from '../systems/actions';
-import type { Actor, Brain, Mover } from '../systems/components';
+import { hoverOf, type Actor, type Brain, type Mover } from '../systems/components';
 
 const smooth = (x: number): number => x * x * (3 - 2 * x);
 
@@ -29,4 +29,13 @@ export function hopLift(br: Brain | undefined, m: Mover | undefined, time: numbe
   const n = Math.floor(phase / Math.PI);
   const up = Math.sin(phase);
   return n % 2 === 0 && up > 0 ? HOP.height * (0.6 + 0.4 * Math.abs(Math.sin(n * 2.3 + id))) * up : 0; // (every other half-beat a hop: the rest it walks)
+}
+
+/** (2026-12-21) How high a creature that flies where it is (`hoverOf`) is drawn, bobbing on its wings; `dead` seconds since it died, none while it lives: its
+ * bob eases out then, since its death falls to the ground (the night-gaunt), where a bob would lift and sink the body. */
+export function hoverLift(br: Brain | undefined, time: number, id: number, dead?: number): number {
+  const hover = hoverOf(br);
+  if (hover <= 0) return 0;
+  const bob = dead === undefined ? 1 : Math.max(0, 1 - dead / 0.5);
+  return hover + 0.2 * Math.sin(time * 2 + id) * bob;
 }

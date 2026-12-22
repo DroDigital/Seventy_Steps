@@ -145,7 +145,7 @@ export const FR_DOCUMENTSMORE: StoryTable = {
   "The Tally of the Terraces": {
     "The Tally of the Terraces": "Le Compte des terrasses",
     "Etched on a thin plate of alien metal from five-sunned Yaddith, with Carter’s hurried gloss in the margin.": "Gravé sur une mince plaque d'un métal étranger venu de Yaddith aux cinq soleils, avec la glose hâtive de Carter dans la marge.",
-    "Zkauba, wizard of the dying terraces, fought the burrowing dholes for centuries before another traveller’s mind slipped into his body through the Silver Key. He has never forgiven the theft of his flesh.": "Zkauba, sorcier des terrasses mourantes, combattit pendant des siècles les dholes fouisseurs avant que l'esprit d'un autre voyageur ne se glisse dans son corps par la Clé d'argent. Il n'a jamais pardonné le vol de sa chair.",
+    "Zkauba, wizard of the dying terraces, fought the burrowing bholes for centuries before another traveller’s mind slipped into his body through the Silver Key. He has never forgiven the theft of his flesh.": "Zkauba, sorcier des terrasses mourantes, combattit pendant des siècles les bholes fouisseurs avant que l'esprit d'un autre voyageur ne se glisse dans son corps par la Clé d'argent. Il n'a jamais pardonné le vol de sa chair.",
   },
   "A Choirmaster’s Instruction": {
     "A Choirmaster’s Instruction": "La Consigne d'un maître de chœur",

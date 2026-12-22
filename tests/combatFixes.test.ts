@@ -3,7 +3,7 @@ import { PLAYER_MOVES, type HitDef, type MoveSet } from '../src/data/moves';
 import { ZONES } from '../src/data/bossTuning';
 import { ENTITIES } from '../src/data/registry';
 import { WEAPONS } from '../src/data/weapons';
-import { aimAt, capsuleGap2, hitCentre } from '../src/systems/combat';
+import { aimAt, bladeGap, hitCentre } from '../src/systems/combat';
 import { spawnCreature } from '../src/systems/creatures';
 import { createGame } from '../src/systems/game';
 import { conjure } from '../src/systems/hallucinations';
@@ -19,13 +19,35 @@ describe('playtest round 7: combat', () => {
       const feet = { x: 0, y: 0, z: 0 };
       for (const hit of blows) {
         const reach = Math.min(...[0, 0.25, 0.5, 0.75].map((p) => {
-          const [s0, s1] = [hitCentre(feet, 0, hit, p), hitCentre(feet, 0, hit, p + 0.25)];
-          const { gap2, radius } = capsuleGap2(g, e, aimAt(g, e, 0, s0), aimAt(g, e, 0, s1));
+          const { gap2, radius } = bladeGap(g, e, feet, hit, hitCentre(feet, 0, hit, p), hitCentre(feet, 0, hit, p + 0.25)); // (as the game meets it: 2026-12-22)
           return Math.sqrt(gap2) - radius - hit.radius;
         }));
         expect(reach, `${d.id}`).toBeLessThanOrEqual(0);
       }
       g.ecs.despawn(e);
+    }
+  });
+
+  it('and the six of Phase 16b from every side, standing as near as their bodies let one: the bhole\'s low tail side too', () => {
+    const g = createGame();
+    const blows: HitDef[] = [PLAYER_MOVES as MoveSet, ...Object.values(WEAPONS).map((w) => w.moves as MoveSet)].flatMap((set) => Object.values(set).flatMap((m) => m.hit ?? []));
+    expect(blows.length).toBeGreaterThan(20);
+    const feet = { x: 0, y: 0, z: 0 };
+    for (const id of ['wamp', 'gnorri', 'being_of_ib', 'gug', 'dhole', 'shantak']) {
+      const probe = spawnCreature(g, id, { x: 0, z: 30, yaw: 0 })!;
+      const away = g.ecs.c.body.get(probe)!.radius + 0.4;
+      g.ecs.despawn(probe);
+      for (let side = 0; side < 16; side++) {
+        const e = spawnCreature(g, id, { x: 0, z: away, yaw: Math.PI + (side * Math.PI) / 8 })!;
+        for (const hit of blows) {
+          const reach = Math.min(...[0, 0.25, 0.5, 0.75].map((p) => {
+            const { gap2, radius } = bladeGap(g, e, feet, hit, hitCentre(feet, 0, hit, p), hitCentre(feet, 0, hit, p + 0.25));
+            return Math.sqrt(gap2) - radius - hit.radius;
+          }));
+          expect(reach, `${id} from side ${side} of 16`).toBeLessThanOrEqual(0);
+        }
+        g.ecs.despawn(e);
+      }
     }
   });
 

@@ -16,6 +16,14 @@ export const CAPSULE_MODELS: Readonly<Record<string, string>> = {
   the_unnamable: 'never seen whole: a part shows only as it strikes, and what stands there otherwise is a shimmer the capsule stands for',
 };
 
+/**
+ * By model, and why: a body that lies low before one and rises behind. A blow is brought down to a short body's top, and this one's top
+ * is far over the part it passes: so a blow that would go over all of it comes down to the knee (systems/combat.ts `bladeGap`).
+ */
+export const LOW_LYING: Readonly<Record<string, string>> = __DEMO__ ? {} : { // (none in the demo, which has no bhole)
+  dhole: 'its raised end stands 3.9 m up, and what lies before the investigator is the ring it rises out of: 1 m tall at its foot, 0.9 in front, falling to the thin end round its tail side (2026-12-22, Phase 16b)',
+};
+
 /** Clips the simulation never plays a body through: the picture lays them over whatever plays, or steps them by its own clock. */
 export const PICTURE_CLIPS: readonly string[] = ['turn', 'hurt_front', 'hurt_back', 'hurt_left', 'hurt_right', 'speak'];
 

@@ -17,7 +17,7 @@ import type { Variant } from '../data/registry';
 import { BOSS_PRESENCE, CAST } from '../data/fxTuning';
 import { REVIEWED_GLINTS, REVIEWED_MATTER } from '../data/reviewedLook';
 import { FEEDBACK, SIM } from '../data/tuning';
-import { aloftLift, hopLift } from './aloft';
+import { aloftLift, hopLift, hoverLift } from './aloft';
 import { hoverOf, isUnroused, type Game } from '../systems/components';
 import { MODEL_PREFIX, resolveCreature } from '../systems/creatures';
 import { stooped } from '../systems/hurt';
@@ -140,9 +140,8 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
   const drop = (asm: Assembly & { echoes: Assembly[]; lean: number }): void => void scene.remove(asm.root, ...asm.echoes.map((e) => e.root));
   const hitAt = new Map<Entity, number>();
   g.events.on('Hit', (e) => void (e.outcome !== 'dodged' && hitAt.set(e.target, g.frame / SIM.hz)));
-  const diedAt = new Map<Entity, number>(); // (2026-12-21) a flyer's bob eases out as it dies: its death falls to the ground (the night-gaunt), where a bob would lift and sink the body
+  const diedAt = new Map<Entity, number>(); // (2026-12-21) when each died: a flyer's bob eases out then (aloft.ts hoverLift)
   g.events.on('Died', (e) => void diedAt.set(e.entity, g.frame / SIM.hz));
-  const bobOf = (id: Entity): number => Math.max(0, 1 - (g.frame / SIM.hz - (diedAt.get(id) ?? Infinity)) / 0.5);
   const m4 = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const right = new THREE.Vector3();
@@ -221,7 +220,8 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
         const look = lookOf(g, id, beat, { ...(direction && clips.get(key) ? clipCounts(clips.get(key)!, direction) : {}), ...stoops.known(bow) }, bow?.age, bow?.rise, arrival, walked);
         const gone = fx.gone(id, def, model, look, time); // (told of every creature, hidden or not: a hidden one rises when it shows)
         const hover = hoverOf(g.ecs.c.brain.get(id));
-        const y = tr.prev.y + (tr.pos.y - tr.prev.y) * alpha + (hover > 0 ? hover + 0.2 * Math.sin(time * 2 + id) * bobOf(id) : 0) + aloftLift(g.ecs.c.actor.get(id), alpha) + hopLift(g.ecs.c.brain.get(id), g.ecs.c.mover.get(id), time, id); // (and up in the air through a blow's `aloft`, or hopping where it cannot fly: aloft.ts)
+        const died = diedAt.get(id);
+        const y = tr.prev.y + (tr.pos.y - tr.prev.y) * alpha + hoverLift(g.ecs.c.brain.get(id), time, id, died === undefined ? undefined : g.frame / SIM.hz - died) + aloftLift(g.ecs.c.actor.get(id), alpha) + hopLift(g.ecs.c.brain.get(id), g.ecs.c.mover.get(id), time, id); // (and up in the air through a blow's `aloft`, or hopping where it cannot fly: aloft.ts)
         const flash = FEEDBACK.flashLevel * Math.max(0, 1 - (time - (hitAt.get(id) ?? -Infinity)) / FEEDBACK.flashSeconds);
         const [voice, deep] = [presence.voice(id, time), presence.deep(id)]; // a horror's voice and how far into its fight it is, worn by its picture (round 83)
         const post = g.ecs.c.body.get(id)?.post; // (2026-12-14) a body held at its post: drawn at it, its head turned to its facing (render/models/modelTrack.ts)

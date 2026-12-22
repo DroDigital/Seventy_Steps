@@ -10,9 +10,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRng } from '../src/core/rng';
 import { emptyInput } from '../src/core/input';
 import { BOSS_ATTACK_THEME } from '../src/data/bossAttackTheme';
+import { compileAttack } from '../src/data/attacks';
 import { FOE_BLOWS, MARKS, type FoeBlow, type Mark } from '../src/data/foeBlows';
 import { FLASH_LIGHTS, FOE_FX } from '../src/data/fxTuning';
-import { ENTITIES } from '../src/data/registry';
+import { ENTITIES, getEntity } from '../src/data/registry';
 import { isQuiet, isThemed } from '../src/render/attackLook';
 import { createAttackFx } from '../src/render/attackFx';
 import { createFoeFx } from '../src/render/foeFx';
@@ -22,7 +23,7 @@ import { createMeleeFx, strengthOf, TELL } from '../src/render/meleeFx';
 import type { ParticleSpec, Particles } from '../src/render/particles';
 import { moveDef, startMove } from '../src/systems/actions';
 import { createGame, stepGame } from '../src/systems/game';
-import { spawnCreature } from '../src/systems/creatures';
+import { reachOf, spawnCreature } from '../src/systems/creatures';
 import type { Entity } from '../src/core/ecs';
 import { fxAudit } from './bossFxHelpers';
 import { place } from './helpers';
@@ -37,11 +38,18 @@ const SHAPE_OF: Readonly<Record<Mark, string | null>> = {
 const HUES: FoeBlow['hues'] = [0xf0e4a0, 0x4c90e8, 0x20305c];
 const blowOf = (mark: Mark): FoeBlow => ({ mark, tempo: 'snap', matter: 'none', hues: HUES });
 
+/** The library's blows these tests strike with. A foe that has not got one is lent it (2026-12-21, Phase 16b: nearly all of them fight with their
+ * own now, data/foeMoves.ts; what is held here is the picture of a blow, whoever's it is). */
+const STRUCK = ['slam', 'sweep', 'bite'] as const;
+
 function rig(creature: string, blow?: FoeBlow) {
   const g = createGame({ creature });
   const c = g.ecs.c;
   const foe = [...c.actor.keys()].find((k) => k !== g.player.id && c.dread.has(k))!;
   c.brain.delete(foe);
+  const actor = c.actor.get(foe)!;
+  const def = getEntity(creature)!;
+  for (const id of STRUCK) if (!actor.moves[id]) actor.moves = { ...actor.moves, [id]: compileAttack(id, def.stats, reachOf(def)) };
   const at = c.transform.get(foe)!.pos;
   place(g, g.player.id, at.x, at.z + 6, Math.PI); // (the arena stands them twenty-five metres apart: a fight is closer)
   const spawned: ParticleSpec[] = [];
@@ -112,7 +120,7 @@ describe('a horror\'s blows are as they were, and every other creature\'s are qu
   });
 
   it('a lower-tier foe\'s slam draws a thin ripple and its own mark, at most the budget, with no scar, no lit arc and no flash, and the one small, short light of a foe\'s blow', () => {
-    for (const creature of ['hybrid_mummy', 'gug', 'dhole']) { // (2026-12-21, Phase 16a: the moon-beast's blows are its own now)
+    for (const creature of ['hybrid_mummy', 'gug', 'dhole']) {
       vi.mocked(flashLight).mockClear();
       const { c, foe, spawned, decals, swing, update, settle } = rig(creature, blowOf('rake'));
       const slam = Object.keys(c.actor.get(foe)!.moves).find((m) => m === 'slam' || m.endsWith('_slam')) ?? 'tentacle_burst';
@@ -155,7 +163,7 @@ describe('a horror\'s blows are as they were, and every other creature\'s are qu
     expect(bite.spawned.filter((p) => p.shape !== 'crescent' && p.shape !== 'trace').every((p) => p.shape === 'wisp'), 'spores rise').toBe(true);
     expect(bite.spawned.filter((p) => p.shape === 'trace').length, 'and a faint wake behind its lunge').toBeLessThanOrEqual(FOE_FX.wake.pieces);
     expect(bite.spawned.length).toBeLessThanOrEqual(FOE_FX.strike.marks + FOE_FX.strike.thrustSpecks + FOE_FX.wake.pieces + 1); // (the stamp, its specks and the wake)
-    const sweep = rig('gnorri', { mark: 'crescent', tempo: 'drag', matter: 'brine', hues: HUES }); // (2026-12-07: the deep one's blows are its own now; 2026-12-21, Phase 16a: and the man of Leng's)
+    const sweep = rig('gnorri', { mark: 'crescent', tempo: 'drag', matter: 'brine', hues: HUES });
     sweep.swing(sweep.foe, 'sweep');
     sweep.update();
     expect(sweep.spawned, 'a sweep is laid along its tip as it goes, a stroke at a time').toHaveLength(1);
@@ -232,7 +240,7 @@ describe('the faults the review found (round 90)', () => {
   });
 
   it('a sweep that is not a stroke stamps its mark once even if the picture never saw the middle of the blow', () => {
-    const { g, c, foe, spawned, swing, update, settle } = rig('gnorri', blowOf('swirl')); // (2026-12-21, Phase 16a: the man of Leng's blows are its own now)
+    const { g, c, foe, spawned, swing, update, settle } = rig('gnorri', blowOf('swirl'));
     swing(foe, 'sweep');
     update();
     const a = c.actor.get(foe)!;
@@ -301,7 +309,7 @@ describe('a slow heavy blow glints once before it falls (round 59, now the mark 
       seen.settle();
       expect(seen.spawned, `first seen at ${first}`).toHaveLength(0);
     }
-    const quick = rig('being_of_ib', blowOf('rake')); // (2026-12-21, Phase 16a: the zoog's blows are its own now)
+    const quick = rig('being_of_ib', blowOf('rake'));
     const q = quick.c.actor.get(quick.foe)!;
     startMove(q, 'bite');
     for (let f = 0; f < moveDef(q)!.hit!.window[0]; f++) {

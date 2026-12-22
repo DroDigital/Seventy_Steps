@@ -175,6 +175,17 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **Phase 12 was on paper** (2026-12-14): Vermont reviewed (docs/CREATURE_REVIEWS.md, "Phase 12 on paper: Vermont", §29 and "For the
   author to decide (Phase 12)") and one sheet written (`whisperer`); every other creature met in Vermont is already a model, and it has
   no allies. The rule of two bodies a boss is in §13. Nothing is built until the author decides.
+- **Phase 16b is built** (2026-12-22): the Dreamlands, part 2, at the standard budget (5,000 / 2,500 / 1,150 triangles, 256 px
+  page), each with its own moveset (decision 5): `wamp` (a Tripo HD toad's trunk `a3` and one webbed leg `p2` laid eight times, our
+  own 56-bone skeleton, 18 clips, `wamp_*`), `gnorri` (Tripo HD `a1`, its beard and its forearms' fans Tripo parts of their own,
+  its mouth opened in code, 55 bones, three morphs, 19 clips, `gnorri_*`), `being_of_ib` (Tripo HD `a2`, the ears of `a3` and the
+  platter `p1`, 53 bones, 13 morphs, 19 clips, `ib_*`), `gug` (Tripo HD `a2`, the split head `p3` and one clawed forearm `p1` laid
+  four times, 66 bones, 16 clips, `gug_*`), `dhole`, shown as "Bhole" (Tripo HD `a3` laid along one line, 30 bones and no joint, 16
+  morphs, 17 clips, `dhole_*`) and `shantak` (Tripo HD `a1`, its wings grown to 7.1 m, 60 bones, 20 clips, hung 1.95 m under its
+  2.5 m hover, `shantak_*`), all unrigged by Tripo and each `check.py` clean. All twelve of Phase 16's standard bodies were
+  photographed by moon in the running game: the moon-beast was repaired, and every living flyer, which 16a's last change had made
+  invisible, is drawn again. No power was changed; what the author may want to raise is in docs/DECISIONS.md ("How hard they press,
+  measured"). 16c (Hypnos and the High Priest) and 16d wait.
 - **Phase 16a is built** (2026-12-21): the Dreamlands, part 1, at the standard budget (5,000 / 2,500 / 1,150 triangles, 256 px
   page), each with its own moveset (decision 5): `ghast` (Tripo HD `a4`, unrigged, a hopper on the tale's kangaroo legs, our own
   22-bone skeleton, 18 clips, `ghast_*`), `zoog` (Tripo HD `a1`, unrigged, its tail cut in code, our own 23-bone skeleton, 19 clips,
@@ -183,8 +194,8 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   seven bones, our own 32-bone skeleton, five morphs, 18 clips, `moonbeast_*`), `man_of_leng` (Tripo HD `a4` rigged biped, 47
   bones, 19 clips, the robe's cloth, the spear and torch Tripo parts, `leng_*`) and `cat_from_saturn` (Tripo HD `a3`, unrigged, the
   head turned back to the front in code, our own 32-bone skeleton, 18 clips, `saturn_*`), each `check.py` clean; the gate's brief
-  touch may now lie 7.5 cm deep (docs/DECISIONS.md). The dev server was down for the proofs: they are `check.py` drawings, and the
-  in-game shots by moon, and the tone of the ghast and the zoog (`MODEL_TONE_SHARE` 0.2 each, unmeasured), wait. 16b waits.
+  touch may now lie 7.5 cm deep (docs/DECISIONS.md). Its proofs are `check.py` drawings; the six were seen by moon in the game with
+  Phase 16b.
 - **[Phase 16 is on paper](CREATURE_REVIEWS.md#phase-16-decisions)** (2026-12-21). The Dreamlands follow K’n-yan in the
   order of play (`regions.ts`, the balance ring). Sixteen sheets cover twelve standard enemies and four horrors, the High
   Priest with two bodies. The attack tables (§§62–65) include every link and the summon. Eleven decisions are with the
