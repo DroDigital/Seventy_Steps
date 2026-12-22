@@ -4218,6 +4218,38 @@ them. The drape test (`tests/modelDrapeBuilt.test.ts`, cloth on its body) is a d
 - **A test for the flesh** (`tests/modelMorphs.test.ts`): his four morphs off in every clip of his first phase and on in every clip of
   his second, each coming full on its own frame in the change; the slack and the seeps darken, the sag does not.
 
+### Phase 18 on paper — Yuggoth (2026-12-22)
+
+- "Phase 18" read as the next realm of the programme after Mu and R’lyeh (CREATURE_MODELS §15, `regions.ts`), and opened as
+  every phase since the thirteenth has been: on paper, for the author to decide. The author asked for a branch and a pull
+  request of its own, clear of the models under way (Phases 16 and 17). So this pass adds four sheets and a
+  [review](CREATURE_REVIEWS.md#phase-18-decisions), which stands before Phase 16’s in its file because Phase 17’s is at the
+  end; keeps its lines in the shared documents apart from where the other two write theirs; and changes nothing in the game.
+  It is made from the campaign’s trunk, not from `main`, which does not have the later phases yet.
+- The Venusian man-lizard, the Yekubian, Rhan-Tegoth and Hastur have sheets (§§69–72). The realm’s two other foes are already
+  models; it has no ally.
+- **The brief’s ten references could not be found for the Yekubian.** Pictures by six artists were all there were (eleven
+  searches on DeviantArt; ArtStation has none). Its anatomy was studied from photographs of lampreys, velvet worms,
+  centipedes and fan worms instead, and the tale describes it nearly part by part. The others have eleven artists (the
+  man-lizard), 20 (Rhan-Tegoth) and 23 (Hastur).
+- Where the pictures and the tale differ the tale wins: no tentacles on Hastur, to whom two artists in three give them, and
+  Rhan-Tegoth dark and furred with mouths. Hastur’s hood is empty until 50%, as the sprite has it (`canonLooks: false`); the
+  face that comes up in it is the King’s “Pallid Mask”, which is no mask.
+- Distances found wrong by measuring, to be mended in the build: four blows are chosen from farther than they can touch
+  (Rhan-Tegoth’s charge and pounding, Hastur’s light of Hali and star); the King’s tatters are chosen for someone at his
+  feet, whom none of the marks comes near; and in his last phase nothing Hastur can choose within 11.4 m touches the body.
+- **Both horrors were fought with the reshapes in a scratch copy** (in `RECALIBRATED`, today’s health and damage, twelve
+  fights each, all won): Rhan-Tegoth 98 s and 0.67 lives where it was 96 s and 0.56, Hastur 165 s and 0.59 where it was 165 s
+  and 0.51. The table’s own three fights give 0.56 and 0.74 against floors of 0.493 and 0.507.
+- **For the later rebalance:** with blows of their own the two standard enemies keep their power (1.90 and 2.30) and hurt
+  less. Against an investigator who stands still for a minute (`tests/foeAfar.test.ts`), damage: the man-lizard 374 → 144,
+  the Yekubian 184 → 128; taken from the mind: 31.2 → 28.2 and 108.7 → 91.0.
+- Three field notes say what the tales do not: a man-lizard that speaks in the mind, a Yekubian that knows a man’s body and
+  speaks through the lamp, a pallid Rhan-Tegoth on a black throne. So do four lessons under UNMADE: suckers in Rhan-Tegoth’s
+  palms, his hum, his rising off a throne that stands 22 m behind him, and a star’s light that comes down from the sky.
+  Corrections are proposed, none made.
+- The man-lizards’ darts are poisoned in the tale. The game has no poison, so it is seen on the dart’s head and does nothing.
+
 ### Phase 16 on paper — the Dreamlands (2026-12-21)
 
 - "Phase 16" read as the next realm of the programme (CREATURE_MODELS §15, by realm in the order met). `REALM_RING` lists

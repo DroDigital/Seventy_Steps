@@ -4282,6 +4282,233 @@ are listed under “Invented, fitting” on each sheet.
   of N’kai (§47). Hazel Heald and H. P. Lovecraft, [Out of the Aeons](https://www.hplovecraft.com/writings/texts/fiction/oa.aspx),
   T’yog’s proposed allies (§§46, 48–49).
 
+# Phase 18 on paper — Yuggoth
+
+[Standing brief](CREATURE_MODELS.md#brief-holds-for-every-phase) · [Decisions requested](#phase-18-decisions) · [Sources](#phase-18-sources)
+
+**Review, 2026-12-22.** After Mu and R’lyeh the open world’s order (`regions.ts`) comes to `yuggoth`. It was reviewed while
+Phases 16 and 17 are being built, on a branch of its own, so that none of the three waits for another (decision 1). The realm
+has two standard enemies still drawn as sprites, the Venusian man-lizard and the Yekubian, and two horrors, Rhan-Tegoth and
+Hastur. The Mi-Go and the being from beyond that share its ground are models already, and it has no ally. I propose four
+model files, one body each, and one throne.
+
+## Where the bodies have to work
+
+| Place | Encounters to check |
+|---|---|
+| Open country, density 1.8 | Mi-Go 3, man-lizard 2, being from beyond 2, Yekubian 1; no wanderers. Check two man-lizards at once, and the Yekubian’s 3.6 m over broken ground. |
+| Places and monuments | The Winged Ones’ Roost has both among six. Man-lizards at the Ring of Fungi and the Bridge over the Pitch; Yekubians at the Tower of Black Tiers. |
+| Mi-Go Cities | Man-lizard in `pits` and `conduit`, two in `spore_field`. Yekubian in `black_tower` and in `hive`, a corridor 4 m wide; doors are 3.2 m wide with a lintel at 3.4 m. It has 2 m of body behind its bend: turn it in the corridor and take it through the doors. |
+| Other realms | Of the four only the Yekubian: open country in `beyond` (2), `pale_lattice` and `court_centre` (1 each); the Ultimate Void (`first_gate`, and in wait in `lattice`); the Rue d’Auseil (`street`, `lodging`, and in wait in `landlord`); seven more secrets and monuments. |
+| The hall of the cylinders | Rhan-Tegoth alone in `cylinders`, a hall 48 m across with a ring 23 m in radius, five pillars down each side 16 m from the middle, walls 6 m high and a throne against the far one. See [§71](#71-rhan-tegoth). |
+| The Gates of Carcosa | Hastur at (340,384), ring 26 m, on the stage of a theatre. He is also called up anywhere in Yuggoth, 12 m in front of the investigator, and then fights in a ring of 26 m laid about that spot. See [§72](#72-hastur). |
+
+Sources in `src/data/` include `regions.ts`, `sites.ts`, `dungeonsFar.ts`, `lairs.ts`, `poisBeyond.ts`,
+`monuments{Deep,Dream}.ts`, `hallLore.ts`, `arenaHousesBeyond.ts`, `entities/{lesser,greater,greatOldOnes}.ts` and
+`bestiaryNotes.ts`.
+
+## Reading the sheets
+
+The sheets give the tale’s words, the atlas frames, the rig, the parts, the motion, the field note, the pictures studied and
+the proposed moves, in the form of [Phase 15](#reading-the-sheets); every rule there holds here. Frames index
+`public/creatures/reviewed/index.json` from zero (front, left, back, right at rest, then the second and last front attack;
+**m** mirrors). **H / R / aim** are the live capsule; `k = max(1, reachOf / 1.9)`. Budgets: 5,000 / 2,500 / 1,150 triangles,
+one 256 px page and ≤128 bones for each standard enemy; 17,000 / 8,200 / 3,500 for Rhan-Tegoth and 18,000 / 8,700 / 3,700 for
+Hastur, one 1024 px page and ≤256 bones each. Unrigged Tripo HD bases, four weights, nearest filtering, no added eye lights.
+
+**The pictures.** For each of the four, pictures were looked for and studied as the brief asks (§6). Eleven artists clearly
+show the man-lizard, 20 Rhan-Tegoth and 23 Hastur. **For the Yekubian only six were to be found, four short of the brief’s
+ten**; it was studied beside photographs of the living animals it is made of, and the tale’s own description is unusually
+exact. Each sheet names the pictures that settled the design, says what was kept from whom, and gives the prompt drawn from
+them. The pictures stay in the scratchpad. Nothing was generated in this review. Names of new parts, moves and shot forms are
+proposals.
+
+## Standard enemies, §10
+
+| § | Sheet | Current shared moves | Current → proposed |
+|---|---|---|---:|
+| 69 | [Venusian man-lizard](creature_models/venusian_man_lizard.md) | projectile, sweep | 1.90 → 1.90 |
+| 70 | [Yekubian](creature_models/yekubian.md) | projectile, gaze, grab | 2.30 → 2.30 |
+
+Read the proposed attacks as in [Phase 15](#standard-enemies-10): wind-up / active / recovery at 60 Hz, power counted once
+per link, `mind` against the creature’s own sanity damage. Each set keeps its old jobs (the bases above). Each has a quick
+close blow, a heavy one and a chain from zero distance, two far attacks over the whole far bracket and two choices at every
+0.05 m out to it. In both, one far attack flies and the other takes the mind of whoever can be seen. They warn for 46 to 50
+frames, and the two that fly are heard first: a click for the dart, plucked strings for the lightning. The sheets give the
+data’s reach and radius; the game scales them by `k`.
+
+## Horror attacks, §9
+
+**How measured.** The moves of `rhan_tegoth` and `hastur` as the game compiles them from `bossMovesDeep.ts`, `attacks.ts`,
+`bossPace.ts` and `bossPunish.ts`, with `attackRange` and `reachOf` and the phase weights in `entities/greatOldOnes.ts`.
+W/A/R are the compiled frames; **pick** the current selection bracket in metres; weights in phase order, a dash for a
+compulsory link. Contact, release and the 2.5 m segment rule as in [Phase 15](#horror-attacks-9). Numbers in a verdict are
+proposed world-space targets before the player’s 0.40 m hurt radius: reach/radius, then the edge the two make together.
+
+**Size against room.** The direct blows of both fit their rings. What is wrong is the distance some blows are chosen at. The
+charge is chosen from as far as 15.8 m and can touch nobody past 12.4 m; the ring of the pounding from 17.4 m, and it dies at
+15.3 m; the light of Hali from 56.8 m, and it is 35 m long; the star from 83 m, and it carries 50.6 m. Close to, it is the
+other way about: in his last phase Hastur has nothing for anyone within 11.4 m of him but what takes the mind. Rhan-Tegoth in
+his first phase has nothing past 3.8 m and walks at you. That is left as it is: he is at his meal.
+
+**Weight.** `docs/BOSS_WEIGHT.md` asks 28 frames of wind-up from a body 3 m tall and 44 from one of 7.2 m, and lets their
+mass move no faster than about 13 and 20 m/s, the end of a limb about twice that. Rhan-Tegoth winds up long enough, but his
+claws go at 64, 50 and 33 m/s. Hastur’s mantle, taken round whole as it is today, would go at about 172 m/s.
+
+**Warnings.** By the author’s rule of 2026-12-21 (`docs/FX_FIDELITY.md`, rule 3) a warning stays only where the body cannot
+give one. Here it stays for Rhan-Tegoth’s trumpet and for Hastur’s name, Sign, clouds and walls of tatters. The ring of the
+pounding and the light of Hali are seen as they travel. The eight direct blows and the star will have none, so each of their
+wind-ups must read from the body alone.
+
+## 71. Rhan-Tegoth
+
+[Body and shots](creature_models/rhan_tegoth.md) · phase two below 50% HP
+
+The tale describes him closely and hardly shows him move: one paw comes through a door. His blows are made from that, from
+what is heard behind the door, and from the pose he is set up in. Two of his lessons tell of things the tale has not got,
+suckers in his palms and a hum. No weight changes.
+
+| Blow · weight | W/A/R · pick | Live shape | Performer, source and verdict |
+|---|---|---|---|
+| `rhan_suckers` · 2/2 | 35/6/43 · 0–2.84 | hit 2.37/0.79/1.30, 40° to −40°, no guard | **Reshape.** The front `limbs` open and press you to the fur: “sucked it dry with a million mouths”. Active 10, which takes the claws from 33 to 20 m/s. New lesson. |
+| `rhan_proboscis` · 2/1 | 33/5/38 · 0–2.84 | hit 3.00/0.47/1.30, 10° to −10°, travels 0.75 | **Reshape.** A “foot-long” `proboscis` does not reach 3 m from his middle. The whole head goes with it: 2.13/0.47 and 1.51 m of travel, which touch as far as today’s to 0.1 m. |
+| `rhan_claws` · 1/0 | 32/6/38 · 0–3.47 | hit 2.05/0.79/1.30, 90° to −90° | **Reshape.** Both `foreclaws` go across like a scythe: “long, sinuous limbs”. 80° to −80° over 14 active frames (25 m/s), pick 0–3.16. |
+| `rhan_feast` · 1/0 | 33/6/6 · 0–3.79 | hit 2.05/0.79/1.30, 70° to −70°, travels 1.01 | **Reshape.** `foreclawR`, 60° to −45° over 10 active frames (23 m/s). |
+| `rhan_feast_2` · link | 18/6/8 · — | hit 2.05/0.79/1.30, −70° to 70°, travels 0.75 | **Reshape.** `foreclawL` the other way, −45° to 60° over 10. |
+| `rhan_feast_3` · link | 30/5/43 · — | hit 3.16/0.63/1.20 | **Reshape.** The `proboscis` again, and the head behind it: 2.13/0.63 and 1.26 m of travel. |
+| `rhan_throne` · 0/1 | 44/18/43 · 6.32–15.79 | hit 1.89/1.26/1.30, travels 8.80 | **Reshape.** “starting forward”: the whole `body`, on all six. The same ground over 30 active frames (22 to 15 m/s), pick 6.32–11.84. He is not on his throne when he does it: new lesson. |
+| `rhan_hum` · 0/1 | 28/18/38 · 0–18.95 | mind 12, no sight needed | **Re-stage.** He does not hum: “a sudden baying, trumpeting noise” out of the lifted `head`. New lesson. |
+| `rhan_stomp` · 0/1 | 32/1/45 · 0–17.37 | ring 9.42 m/s, 1.51 wide, to 13.82 m from his rim | **Reshape.** Both `forepaws` go up and come down: “pounding like the strokes of a battering-ram”. Wind-up 40, so that they are seen to go up; pick 0–15.00. |
+
+## 72. Hastur
+
+[Body and shots](creature_models/hastur.md) · phases at 50% and 20% HP · called up by the third naming
+
+No tale gives him a body or a blow. Most of these are a line of Chambers’s made into something that hurts, so the question
+for each is whether a mantle with nobody in it can be seen to do it. One weight changes: the tatters are chosen in the last
+phase too.
+
+| Blow · weight | W/A/R · pick | Live shape | Performer, source and verdict |
+|---|---|---|---|
+| `hastur_name` · 2/0/2 | 28/18/38 · 0–60.63 | mind 16, no sight needed | **Keep.** The `hood` leans out over you and the name is said, in his whisper. |
+| `hastur_tatters` · 1/2/0 | 40/18/41 · 0–13.26 | hit 9.85/2.65/1.30, 150° to −150° | **Reshape.** A wave runs round the `mantle` and each strip flicks out in its turn: “Where flap the tatters of the King”. 6.23/1.75, edge 7.98; wind-up 48, active 30, pick 0–8.34; weight 1/2/1. |
+| `hastur_sign` · 2/2/2 | 36/26/38 · 0–75.79 | gaze, mind 8, needs sight | **Keep.** He lifts the `sign` from his breast and holds it out to you on his palm: “Have you found the Yellow Sign?” |
+| `hastur_hali` · 1/0/1 | 46/44/40 · 11.37–56.84 | light sweeping −90° to 90°, 35.04 long, 1.17 wide | **Reshape.** Both `hands` draw it round, palms leading: “the lake of Hali, thin and blank”. Pick 0–34.11, from his feet to the end of the light. |
+| `hastur_mask` · 0/1/0 | 40/1/30 · 15.16–113.68 | darkness, then `hastur_sign` | **Re-stage.** The dark in the `hood` comes out over the whole place, the pale face last to go under it: “I wear no mask.” Then only the Sign. |
+| `hastur_carcosa` · 0/1/1 | 46/1/52 · 0–60.63 | two clouds that follow, radius 3.78, mind 4.8, 360 frames | **Keep.** They roll out from under the `hem`: “the cloud waves break”. |
+| `hastur_king` · 0/1/0 | 36/1/52 · 0–75.79 | twenty-four marks round the ring’s edge, radius 2.34, the last 148 frames after they are laid | **Reshape.** He lifts both `sleeves` and the shadow of the tatters runs round the walls. No mark comes within 20.7 m of the middle, so he no longer spends it on someone at his feet: pick from 11.37. |
+| `hastur_star` · 0/0/1 | 56/1/43 · 18.95–83.37 | light 50.61 long | **Reshape.** It pours level out of the open mantle, from the `breast`: “the radiance increasing, increasing, poured over me in waves of flame”. Pick 5.68–49.26. Its lesson has it fall from the sky: new lesson. |
+| `hastur_stride` · 0/0/1 | 34/1/20 · 20–113.68 | gone, then beside you, then `hastur_name` | **Re-stage.** The mantle sinks empty into its own `hem`, and is lifted up full in front of you. |
+
+## What to check when built
+
+| Boss | Current solo seconds | Current solo lives | Floor on joining `RECALIBRATED` |
+|---|---:|---:|---:|
+| Rhan-Tegoth | 96 | 0.50 | 0.493 |
+| Hastur | 171 | 0.63 | 0.507 |
+
+The first two columns are the rounded rows of `BALANCE.md` at the standing (rows 34 and 37); the last applies
+`tests/balance.test.ts`’s rank formula to the 47 entries. Neither is yet in `RECALIBRATED`, and Rhan-Tegoth stands barely
+above his floor. **The twelve reshapes were fought in a scratch copy**, with both in `RECALIBRATED` and today’s health and
+damage. The table’s three fights gave Rhan-Tegoth 101 s and 0.56 lives and Hastur 172 s and 0.74; twelve fights each gave 98
+s and 0.67, 165 s and 0.59, all won. So neither should need new numbers (decision 12). Run `BALANCE_WRITE=1 npm run audit`
+after the bosses, with `npm run check`, `npm run check:demo`, the model checks and the §13 proof.
+
+- **Tests and tables that change.** Both standard enemies leave `SHARED_STILL` in `tests/foeMovesets.test.ts` and enter
+  `tests/foeMovesetBudgets.ts`; with the star-spawn gone too, only the albino penguin still fights with shared blows. Three
+  tests name what goes: `foeFx.test.ts` starts the man-lizard’s `projectile`, `sanity.test.ts` the Yekubian’s `gaze`, and
+  `hurtShapes.test.ts` takes the man-lizard for a creature with no model. In `creatureSounds.ts` the man-lizard becomes a
+  creature with no cry and the Yekubian loses its chant. Both horrors join `SOLID` in `tests/hurtShapes.test.ts`.
+- **The two standard enemies hurt less.** Against an investigator who stands still for a minute, met 8 m off, the man-lizard
+  does 144 damage with blows of its own where it did 374 with the shared ones, and the Yekubian 128 where it did 184
+  (`tests/foeAfar.test.ts`); what they take from the mind falls by 10 and 16%. Their power is unchanged. It is logged in
+  `docs/DECISIONS.md` for the later rebalance of every enemy.
+- **Rhan-Tegoth’s full hands.** Through the whole first half the central pair holds the hide. Look at it in every clip of
+  that half, beside the front pair in the embrace above all, and look at the hall with the hide gone after 50%.
+- **The throne is shared.** `render/hallWalls.ts` draws one throne for him and for the High Priest, whose is to stay as it
+  is. His must be a kind of its own.
+- **Hastur in the open.** Fight him where he was called as well as on his stage: on a slope, among fungus, beside the pitch.
+  The trailing strips and the crawling hem must lie on the ground there. `LINED`, a third phase’s act (`phase@2`) and a phase
+  that waits before its next blow (`settles`) came with Phase 16c, and he will want all three.
+- **Every blow.** Give each of the 18 its `by` part and `from` anchor (none has one today). Until the effects rework the game
+  still draws every blow’s edge on the ground: redraw it to the new shape, and photograph the direct blows without it as
+  well. The ten new openings and the four corrected lessons need their words under UNMADE, and the three corrected notes
+  theirs, in the four languages. Neither horror is done until its body is heard (`docs/BOSS_WEIGHT.md`); each sheet lists
+  what it needs.
+
+**Paper checks.** Matched the four forms to the reviewed atlas and the game export. Checked the 18 boss rows against the
+compiled windows, hit spheres, marks, picks and phase weights. Wrote the twelve proposed standard attacks and the twelve
+reshapes into a scratch copy of the game and ran its own tests there: the moveset, pace, distance and damage-a-minute tests,
+then the whole everyday set. What failed there: `foeFx` and `sanity`, named above; the languages, which have no words yet for
+the new lessons; one lesson that was too long and has been shortened; and the packing tests, whose folders the copy has not
+got. Nothing else did. The same moves passed the moveset tests beside Phases 16c and 17b. Quotations were checked against the
+texts, and the pictures in the sheets’ tables were looked at again beside what is said of them. These are design checks: no
+mesh, strike, motion, light, performance, sound or feel in play has been accepted.
+
+## Phase 18 decisions
+
+I recommend the following for the build. The four sheets and the 18 rows above are proposals. **Three keeps, three
+re-stagings, twelve reshapes, no replacements or cuts.** Keep the recorded lines, the deaths, the arrival beats and the phase
+thresholds.
+
+1. **Take Yuggoth now, beside Phases 16 and 17.** `regions.ts` meets it next, and only documents change here. The builds will
+   share a few files (`foeMoves*.ts`, `foeBlows.ts`, `creatureSounds.ts`, `SHARED_STILL`, `BALANCE.md`): whichever group
+   comes second merges the trunk first.
+2. **Build the man-lizard by the tale.** Frog-green all over, stumps on suckers, four breast tentacles that talk and laugh
+   and strike nobody, no tail, a sword and a dart tube. Give every one of them the short tapir’s snout that the tale gives to
+   one: it tells them from any other lizard-man at a glance. The alternative keeps the sprite’s plain flat head.
+3. **Build the Yekubian at the tale’s size.** As thick as a man and 3.6 m long, reared to 1.8 m, where the picture stands at
+   3 m. The game already strikes it at 1.8 m; only the picture is taller. Eyeless, with the red spikes it speaks by, and the
+   mirrored box in its second pair of arms. The alternative scales the body to the picture’s 3 m.
+4. **Give both their own attacks at their current power, and take away their cries.** Six for each: five to choose from and a
+   link. Today the man-lizard has a beast’s cry and the Yekubian a human chant. The tales give the one silence and the other
+   clicks and twangs. The alternative keeps the voices.
+5. **Build Rhan-Tegoth by the tale.** Dark, furred all over with small mouths, six limbs alike, locks, gills, a short
+   proboscis. The sprite is tan and thorned, with a trunk to the floor. The alternative keeps its colours.
+6. **Let him still be at his meal when you come.** In the first half he crouches over a flat dry hide held by the central
+   pair; at 50% he wrings it out, flings it away and comes at you on all six. No blood, no face on it, nothing to know it by.
+   The alternative has his hands empty throughout: at 50% he only rears and every mouth opens.
+7. **Give him the ivory throne.** Carved, his own size, on the far wall, in place of a dark stone seat 1.6 m wide. It is made
+   in code, as that seat is: it is a prop, and the rule of parts from Tripo is for organs. The alternative leaves the hall as
+   it is.
+8. **Keep Hastur’s hood empty, and put a face in it at 50%.** Then at 20% he opens the mantle. The alternative keeps the hood
+   empty to the end.
+9. **Give him a hem of tatters and no tentacles.** The sprite has them and so do about two in three of the artists, but no
+   source does. The alternative keeps them.
+10. **Adopt the twelve reshapes, and the tatters in Hastur’s last phase.** Set the new wind-ups, 40 and 48 frames, before any
+    clip is keyed. The damages stay as they are.
+11. **Correct three field notes and four lessons.** The man-lizard’s, the Yekubian’s and Rhan-Tegoth’s notes, as worded on
+    their sheets; Hastur’s holds. The lessons are those of the embrace, the charge, the trumpet and the star:
+    - “Its claws open to press you to its million mouths. Roll away the moment they open.”
+    - “It starts forward and comes at you on all six. Step aside at the last.”
+    - “It bays like a trumpet, and the mind goes with it. Steady yourself.”
+    - “The mantle opens, and Aldebaran’s light pours straight out of it at you. Do not be there.”
+12. **Both horrors join `RECALIBRATED` as they are built,** with today’s health and damage, and are kept above their floors
+    (0.493 and 0.507 lives).
+13. **Work in three groups.** 18a — the man-lizard and the Yekubian. 18b — Rhan-Tegoth and his throne. 18c — Hastur.
+
+## Phase 18 sources
+
+Read on 2026-12-22, in the H. P. Lovecraft Archive but for the last two, which are at Project Gutenberg. The short quotations
+on the sheets come from these texts. The game’s look, powers and deaths are identified separately; the designs inferred where
+the text is silent are listed under “Invented, fitting” on each sheet. The pictures are credited on the sheets, with their
+links.
+
+- H. P. Lovecraft and Kenneth Sterling, [In the Walls of Eryx](https://www.hplovecraft.com/writings/texts/fiction/iwe.aspx):
+  the man-lizards of Venus (§69).
+- C. L. Moore, A. Merritt, H. P. Lovecraft, Robert E. Howard and Frank Belknap Long, [The Challenge from
+  Beyond](https://www.hplovecraft.com/writings/texts/fiction/cb.aspx): the worms of Yekub, their cubes and their box (§70).
+- H. P. Lovecraft for Hazel Heald, [The Horror in the Museum](https://www.hplovecraft.com/writings/texts/fiction/hm.aspx):
+  Rhan-Tegoth, his throne and what he holds (§71).
+- H. P. Lovecraft, [The Whisperer in Darkness](https://www.hplovecraft.com/writings/texts/fiction/wid.aspx): Yuggoth, and
+  Hastur’s name (§72).
+- H. P. Lovecraft, [Fungi from Yuggoth](https://www.hplovecraft.com/writings/texts/poetry/p289.aspx) and [Supernatural Horror
+  in Literature](https://www.hplovecraft.com/writings/texts/essays/shil.aspx): the realm, and what he says of Chambers (§72).
+- Robert W. Chambers, [The King in Yellow](https://www.gutenberg.org/cache/epub/8492/pg8492.txt): the King, his tatters, the
+  Mask, the Sign, the lake and the towers (§72).
+- Ambrose Bierce, [Can Such Things Be?](https://www.gutenberg.org/cache/epub/4366/pg4366.txt): Hastur the god of shepherds,
+  in “Haïta the Shepherd” (§72).
+
 # Phase 16 on paper — the Dreamlands
 
 [Standing brief](CREATURE_MODELS.md#brief-holds-for-every-phase) · [Decisions requested](#phase-16-decisions) · [Sources](#phase-16-sources)

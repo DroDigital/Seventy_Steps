@@ -450,6 +450,9 @@ New work adds its line here, not to CLAUDE.md.
   `render/models/modelMorphs.ts`, `SKIN_SHADE`/`uMorphShade` in `render/shaders/skin.ts` (set in `modelBatch.ts`), its colour
   `MORPH_SHADE` in `data/creatureFx.ts`. A blood that seeps without gushing: `seep_<bone>` markers, `SEEP_MARK`/`MARK_SEEP` in
   `render/models/modelMarks.ts`. His five sounds (`public/audio/sfx/munoz_*`, ElevenLabs; `CLIP_SOUNDS.dr_munoz`).
+- 2026-12-22, Phase 18 on paper, Yuggoth. [The review](CREATURE_REVIEWS.md#phase-18-decisions) covers §§69–72, the movesets
+  of the man-lizard and the Yekubian and the attack tables of Rhan-Tegoth and Hastur. The sheets are
+  `docs/creature_models/{venusian_man_lizard,yekubian,rhan_tegoth,hastur}.md`.
 - 2026-12-21, Phase 16 on paper, the Dreamlands. [The review](CREATURE_REVIEWS.md#phase-16-decisions) covers §§50–65, the
   twelve standard movesets and the four boss tables.
   `docs/creature_models/{ghast,zoog,night_gaunt,moon_beast,man_of_leng,cat_from_saturn,wamp,gnorri,being_of_ib,gug,dhole,shantak}.md`
