@@ -845,38 +845,42 @@ export const mosaic = builtFace('mosaic', (seed) => {
   return settle(t, [0.36, 0.348, 0.312], 0.7, 0.2);
 });
 
-/** What the Elder Signs are cut from: grey-green soapstone with a mottle of its own, worn round by more hands than ours, set over with small five-pointed stars and the dots that were their maker's writing, veined and furred with lichen. */
+/**
+ * What the Elder Signs are cut from: grey-green soapstone, one stone stood on end longer ago than the town about it. Pecked to its shape, the pecking
+ * all but worn away; long hollows down it where the rain has run, a flake or two gone from its face with the stone paler under them, a few cracks
+ * going the way it stands, lichen in the lee. Nothing is cut in it but the sign (2026-12-23: small stars all over it, and dots, looked cheap).
+ */
 export const starstone = builtFace('starstone', (seed) => {
-  const [fine, mid, broad, warp] = [field(80, 80, 3), field(22, 22, 3), field(6, 6, 3), field(5, 7, 4)];
+  const [fine, mid, broad, run, thread, flakes] = [field(80, 80, 3), field(22, 22, 3), field(6, 6, 3), field(11, 2, 3), field(40, 4, 2), field(8, 6, 4)];
   const r = drawsOf(seed, 350);
-  const t = bed((q, i, x, y) => {
-    const mottle = smooth(0.62, 0.8, mid[i]);
-    const vein = 1 - smooth(0, 0.035, Math.abs(((x * 0.4 + y) / 60 + 2.4 * warp[i]) % 1 - 0.5));
+  const t = bed((q, i) => {
+    const hollow = smooth(0.5, 0.98, run[i]);
+    const channel = smooth(0.74, 0.98, at(thread, i, 30, 70)) * (0.35 + 0.65 * hollow);
+    const gone = smooth(0.93, 0.942, at(flakes, i, 90, 40)); // a flake off: its edge sharp, its floor flat
+    const lip = smooth(0.912, 0.93, at(flakes, i, 90, 40)) - gone;
     const pit = 0.5 * smooth(0.965, 0.99, at(fine, i, 40, 90));
-    set(q, i, mixRgb(mixRgb([0.35, 0.385, 0.36], [0.27, 0.325, 0.3], mottle), [0.5, 0.53, 0.49], 0.6 * vein), (0.86 + 0.24 * (fine[i] - 0.5) + 0.3 * (broad[i] - 0.5)) * (1 - 0.3 * pit), 0.58 + 0.12 * (broad[i] - 0.5) + 0.08 * (mid[i] - 0.5) + 0.04 * (fine[i] - 0.5) - 0.12 * pit);
+    const c = mixRgb(mixRgb([0.345, 0.368, 0.348], [0.31, 0.352, 0.33], broad[i]), [0.4, 0.425, 0.395], 0.6 * gone);
+    set(q, i, c, (0.98 + 0.13 * (fine[i] - 0.5) + 0.07 * (mid[i] - 0.5) + 0.16 * (broad[i] - 0.5)) * (1 - 0.16 * hollow) * (1 - 0.14 * channel) * (1 + 0.12 * lip) * (1 - 0.18 * pit),
+      0.66 + 0.07 * (broad[i] - 0.5) + 0.05 * (mid[i] - 0.5) + 0.025 * (fine[i] - 0.5) - 0.2 * hollow - 0.1 * channel - 0.16 * gone - 0.04 * pit);
   });
-  const star = (x: number, y: number, s: number, turn: number, k: number): void => about(x, y, s + 1.5, (i, dx, dy) => {
-    const q = Math.hypot(dx, dy);
-    const a = Math.abs((((Math.atan2(dy, dx) + turn) / TAU * 5) % 1 + 1) % 1 - 0.5) * 2; // 1 along an arm, 0 between two
-    const rim = (s * 0.42) / Math.max(0.42, Math.cos((1 - a) * (Math.PI / 5)) - 0 + (0.42 - 1) * power(a, 0.8));
-    const cutIn = Math.max(line(q - rim, 1.1), 0.35 * (q < rim ? 1 : 0)); // its outline cut deep, its field sunk a little
-    if (cutIn <= 0) return;
-    shade(t, i, lerp(1, k, cutIn));
-    t.h[i] -= 0.2 * cutIn;
-  });
-  for (let k = 0; k < 9; k++) { // one to each of nine places, none over another
-    const [x, y, s] = [((k % 3) + 0.25 + 0.5 * r(k, 1)) * (N / 3), (Math.floor(k / 3) + 0.25 + 0.5 * r(k, 2)) * (N / 3), 11 + 8 * r(k, 3)];
-    star(x, y, s, r(k, 4) * TAU, 0.42);
-    for (let g = 0; g < 15; g++) { // the dots about it, in fives
-      const [a, q] = [((g % 5) / 5) * TAU + r(k, 4) * TAU + (Math.floor(g / 5) - 1) * 0.16, s + 5 + 3 * Math.floor(g / 5)];
-      about(x + Math.cos(a) * q, y + Math.sin(a) * q, 1.4, (i, dx, dy) => { const c = 1 - smooth(0.6, 1.3, Math.hypot(dx, dy)); shade(t, i, 1 - 0.5 * c); t.h[i] -= 0.16 * c; });
-    }
+  for (let s = 0; s < 2400; s++) { // the pecking, where the weather has left it
+    const i = texel(r(s, 1) * N, r(s, 2) * N);
+    const left = 1 - smooth(0.35, 0.8, run[i]);
+    if (r(s, 3) > left) continue;
+    shade(t, i, 0.93);
+    shade(t, (i & ~255) | ((i + 1) & 255), 1.06);
+    t.h[i] -= 0.02; // (shallow: a deeper one threw a shadow as long as a hand down the side the moon grazes)
   }
-  for (let k = 0; k < 6; k++) crack(t, r(k, 20) * N, r(k, 21) * N, r(k, 22) * TAU, 40 + 40 * r(k, 23), k + 3500, 0.16, undefined, 0.4, 0.5);
-  for (let i = 0; i < N * N; i++) stain(t, i, [0.17, 0.2, 0.17], 0.4 * smooth(0.7, 0.96, at(broad, i, 100, 20)));
-  for (let k = 0; k < 10; k++) drip(t, r(k, 30) * N, r(k, 31) * N, 30 + 60 * r(k, 32), 4 + 4 * r(k, 33), [0.18, 0.21, 0.18], 0.42, k + 1500);
-  for (let k = 0; k < 26; k++) lichen(t, r(k, 40) * N, r(k, 41) * N, 2 + 6 * r(k, 42) ** 2, r(k, 43) < 0.65 ? [0.5, 0.53, 0.45] : [0.47, 0.4, 0.21], k + 1600);
-  moss(t, seed, 351, 420, [1, 3], MOSS, 0.6, (i) => t.h[i] < 0.46);
+  for (let k = 0; k < 4; k++) crack(t, r(k, 20) * N, r(k, 21) * N, (k % 2 ? 1 : -1) * (Math.PI / 2 + 0.7 * (r(k, 22) - 0.5)), 60 + 60 * r(k, 23), k + 3500, 0.2, undefined, 0.45, 0.45);
+  for (let k = 0; k < 14; k++) drip(t, r(k, 30) * N, r(k, 31) * N, 50 + 90 * r(k, 32), 3 + 4 * r(k, 33), [0.2, 0.225, 0.2], 0.34, k + 1500);
+  const crumb = field(56, 56, 3);
+  for (let i = 0; i < N * N; i++) { // lichen: a thin crust that gathers in patches and breaks up at their edges, never a spot by itself
+    const patch = smooth(0.8, 0.98, at(flakes, i, 200, 120)) * (1 - smooth(0.6, 0.95, run[i]));
+    const crust = smooth(0.95 - 0.75 * patch, 1.08 - 0.75 * patch, crumb[i]) * smooth(0, 0.25, patch);
+    if (crust <= 0) continue;
+    stain(t, i, mixRgb([0.435, 0.46, 0.41], [0.41, 0.385, 0.3], smooth(0.75, 0.95, at(broad, i, 60, 150))), 0.5 * crust);
+    t.h[i] += 0.03 * crust;
+  }
   return settle(t, [0.338, 0.357, 0.351], 1.3, 0.5);
 });
 

@@ -31,7 +31,7 @@ const RGB: Record<TextureKind, string> = {
   flag: '5c8371bc54b9bfab', cyclops: '35e1bcc073a66ddb', lattice: '977c36712463acd5', lava: 'a0906440096bcbde', fungus: '953174c95d11ece0',
   sinew: 'e568af725ccc70ec', mere: '35e9b96aa21e3d34', crag: 'e954359922bf9090', setts: '3a09fe3637329ccf',
   // (2026-12-23: and all that is built, stone to flesh above, drawn anew, render/textureBuilt.ts, with what one place alone is built of, texturePlaces.ts)
-  rubble: '41e69b047a4c10a4', basalt: 'a952136c3ae8f649', octa: 'dab1712d40cc2445', elder: 'f84382ffd1b40e4b', frieze: '1f18c57313f13207', onyx: '8a882fb258729358', drowned: 'ae96cf2bb47cd6a2', obsidian: '37daa4f530b29b88', mycel: '45ddbb91d1f45d8a', paper: 'd1bd57ad06f1fabf', boards: '28dc1b450e2397a3', marble: '0c67aeaa491022de', tomette: '1d9814a7d14089a8', encaustic: '2f02c128440f5d09', mosaic: '9e957569ef4e9f97', starstone: '37fbc67556ba1761', hewn: '8565479b564688b3', bone: '337139da15086be8',
+  rubble: '41e69b047a4c10a4', basalt: 'a952136c3ae8f649', octa: 'dab1712d40cc2445', elder: 'f84382ffd1b40e4b', frieze: '1f18c57313f13207', onyx: '8a882fb258729358', drowned: 'ae96cf2bb47cd6a2', obsidian: '37daa4f530b29b88', mycel: '45ddbb91d1f45d8a', paper: 'd1bd57ad06f1fabf', boards: '28dc1b450e2397a3', marble: '0c67aeaa491022de', tomette: '1d9814a7d14089a8', encaustic: '2f02c128440f5d09', mosaic: '9e957569ef4e9f97', starstone: 'aa4ae8c20526a5ec', hewn: '8565479b564688b3', bone: '337139da15086be8',
   rosette: 'ccaf9d291e8a87ae', keyed: 'c8c44cac70f43bad', wrack: '4e1217cc8a4118c3',
 };
 
