@@ -258,6 +258,7 @@ export interface BossPhase {
   asset?: string; // (2026-12-14) the model this phase draws and is struck as, a body of its own (`<id>_phase<k>`: data/modelAssets.ts); its creature's otherwise
   opening?: PhaseOpening;
   settles?: number; // (2026-12-22) frames, the least it waits before its next blow as this phase begins, while its change is seen: a lamp brought out before it is used (the High Priest)
+  breaksOff?: boolean; // (2026-12-22) the blow it is in is broken off as this phase begins, and it stands up out of its stoop: a body that changes its whole carriage cannot finish a blow it began in the old one (Ghatanothoa)
 }
 
 /**

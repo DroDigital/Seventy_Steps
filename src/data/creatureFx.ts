@@ -110,22 +110,27 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   hypnos: 0.2, // a pale face and paler hands on black: by moon the realm's colour turned them turquoise (2026-12-22, Phase 16c)
   zoog: 0.2, // slick dark brown hide and amber eyes: stays brown by moon rather than sinking to black-violet beside its rust sprite (2026-12-21, Phase 16a)
   star_spawn: 0.24, // grey-green octopus skin, cream undersides: stays a wet green by moon rather than washing blue (2026-12-22, Phase 17a)
+  ghatanothoa: 0.2, // slate-grey wrinkled hide, plum in the folds, mauve at the tentacles' ends: stays a dead slate and plum by moon rather than washing violet all over (2026-12-22, Phase 17b)
 };
 
 /**
  * By creature drawn as its model: the arm of its own that comes up out of its marked ground (a mark with the look `tentacle`, data/moves.ts:
  * render/models/modelRisen.ts), in place of the deep's dark tentacle (render/strikeTentacles.ts). The star-spawn (2026-12-22): one arm
  * thins and pours down between the stones, so what comes up under you is that arm, thinned; it is gone again before the arm is drawn out
- * of the paving at its body (`spawn_reach`, tools/creatures/creatures/star_spawn_blows.py).
+ * of the paving at its body (`spawn_reach`, tools/creatures/creatures/star_spawn_blows.py). Ghatanothoa (2026-12-22): from half its life it
+ * carries the front four of its tentacles down through the floor, and `ghatan_rise` rams them deeper: two of them come up, one to a mark.
  */
 export interface RisenArm {
-  part: string; // the model's part that comes up; its tip the anchor `<part>_tip`
+  parts: readonly string[]; // the model's parts that come up, each while the ones before it are up; the tip of each the anchor `<part>_tip`
   tall: number; // metres of it above the stones at its height
   thin: number; // its thickness and its length against its own
   life: readonly [up: number, held: number, down: number]; // seconds
+  beside: number; // metres from the spot's middle that it breaks the stones, and that its coil closes to
+  open: number; // metres its curve is wide of, as it comes up
 }
 export const RISEN_ARMS: Readonly<Record<string, RisenArm>> = __DEMO__ ? {} : {
-  star_spawn: { part: 'armL', tall: 2.4, thin: 0.72, life: [0.09, 0.31, 0.13] },
+  star_spawn: { parts: ['armL'], tall: 2.4, thin: 0.72, life: [0.09, 0.31, 0.13], beside: 0.62, open: 2.4 },
+  ghatanothoa: { parts: ['rootL2', 'rootR2'], tall: 6.6, thin: 0.92, life: [0.26, 0.5, 0.35], beside: 1.6, open: 6 }, // (its right one is 7.64 m long: thinned, 7.03, so that its root stays under the stones)
 };
 
 /**
@@ -159,6 +164,7 @@ export const MODEL_EYES: Readonly<Record<string, readonly [r: number, g: number,
     flying_polyp: null, // "their senses did not include that of sight" — strictly eyeless half-polypous entity, zero glow (2026-12-17, Phase 14b)
     colossus_pyramids: null, // deep-set archaic subterranean Sphinx eyes with zero glow and zero halo ring ("Under the Pyramids"; 2026-12-17, Phase 14b)
     star_spawn: null, // octopus eyes, amber with a black bar: the tale gives them no light ("At the Mountains of Madness"; 2026-12-22, Phase 17a)
+    ghatanothoa: null, // "octopus-eyed": three, dull yellow with a black bar; the tale gives them no light ("Out of the Aeons"; 2026-12-22, Phase 17b)
   }),
 };
 

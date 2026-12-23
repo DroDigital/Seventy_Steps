@@ -112,6 +112,9 @@ export const worldUniforms = {
   uBlasts: { value: Array.from({ length: BLAST.slots }, () => new THREE.Vector4(0, 0, -1e4, 0)) }, // round 116: the blasts' waves, x, z, when, how strong (render/blastWaves.ts, shaders/blast.ts)
   uTrample: { value: trample.texture }, // the field of laid-down stems (render/trample.ts)...
   uTrampleBox: { value: new THREE.Vector4(0, 0, 1, 0) }, // ...the cell at its centre, 1 / the cell's metres, the half-width in cells (0: none)
+  uEmber: { value: new THREE.Vector3() }, // the fire baked into the stones about it, as it burns now (shaders/emberLight.ts, render/yaddithGho/embers.ts)
+  uPit: { value: new THREE.Vector4() }, // and where it is, for the bodies about it
+  uPitLight: { value: new THREE.Vector2(1, 0) },
   uStep: { value: Array.from({ length: FOOT_RINGS.slots }, () => new THREE.Vector4(0, 0, -100, 0)) }, // x, z, the time a boot landed, its strength
 };
 
@@ -147,6 +150,9 @@ export interface WorldMaterialOptions {
   form?: boolean; // and of the bodiless plan: its ribbons, both faces, there by their veils (shaders/formRibbon.ts)
   skinned?: boolean; // a creature's model (docs/CREATURE_MODELS.md): placed by its bones from the `uBones` texture, many drawn at once, each with a row of its own state (shaders/skin.ts)
   figure?: boolean; // 2026-12-06: a figure's skin (the investigator, the people): its vertices placed by its joints from its own `uBones` (render/figureSkin.ts, shaders/figureSkin.ts); the fragment stage is as any figure's
+  baked?: boolean; // lit by fires baked into its corners, the `aGlow` attribute (shaders/emberLight.ts; 2026-12-22)
+  carving?: THREE.DataTexture; // a relief on its faces: a picture of heights over the whole of its UVs (0..1), and how deep it is cut, in its own texels
+  carvedBy?: number;
   nearFade?: boolean; // a freestanding thing: dithered away right before the lens (NEAR_FADE; 2026-11-03). Never the ground, a dungeon's shell, a body or glass
 }
 
@@ -229,6 +235,7 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
       uGhost: { value: 0 },
       ...(o.skinned && { uBones: { value: null as THREE.Texture | null }, uModelRim: { value: 0 }, uSmoke: { value: 0 }, uBreath: { value: new THREE.Vector3() }, uDeath: { value: -1 }, uFarRead: { value: new THREE.Vector4(1e4, 2e4, 0, 0) }, uFarMarks: { value: 0 }, uFarGlow: { value: new THREE.Vector3() }, uSkinDual: { value: 1 }, uJoint: { value: [] as THREE.Vector4[] }, uGore: { value: new THREE.Color(0.42, 0.05, 0.05) } }),
       ...(o.figure && { uBones: { value: null as THREE.Texture | null } }),
+      ...(o.carving && { uCarving: { value: o.carving }, uCarvedBy: { value: o.carvedBy ?? 4 } }),
       uCoatOn: { value: (o.coat ?? coatable(o)) ? 1 : 0 },
       uNearOn: { value: o.nearFade && !o.character && (o.opacity ?? 1) >= 1 && !o.surface ? 1 : 0 },
     },
@@ -236,7 +243,7 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
     fragmentShader: WORLD_FRAG,
     vertexColors: o.vertexColors ?? false,
     side: o.foliage || o.form ? THREE.DoubleSide : THREE.FrontSide,
-    defines: { ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.sway && { SWAY: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }), ...(o.skinned && { CREATURE_MODEL: '' }), ...(o.figure && !o.skinned && { FIGURE_SKIN: '' }), ...(o.form && { CREATURE_FORM: '' }) },
+    defines: { ...(o.baked && { BAKED_GLOW: '' }), ...(o.carving && { CARVED: '' }), ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.sway && { SWAY: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }), ...(o.skinned && { CREATURE_MODEL: '' }), ...(o.figure && !o.skinned && { FIGURE_SKIN: '' }), ...(o.form && { CREATURE_FORM: '' }) },
   });
   if (o.opacity !== undefined && o.opacity < 1) {
     Object.assign(material, {

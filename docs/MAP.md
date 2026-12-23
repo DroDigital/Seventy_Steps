@@ -477,9 +477,9 @@ New work adds its line here, not to CLAUDE.md.
   star-spawn’s moveset and the two gods’ attack tables. The sheets are `docs/creature_models/{star_spawn,ghatanothoa,cthulhu}.md`.
 - 2026-12-22, the star-spawn (Phase 17a; `docs/creature_models/star_spawn.md`): its own blows `spawn_*` in `data/foeMovesGreater.ts`.
   Its model: `tools/creatures/creatures/star_spawn*.py` (108 bones: `_source` the Tripo body and where its own arms are cut, `_flesh`
-  the body and one Tripo arm laid eight times as one skin, `_mesh` the arms' even rings (the hook `few` in `build.py`), `_uv` its page
-  (the unwrap way `own` in `mesh_alt.py`), `_body` the trunk, eyes, lids, beak, feelers and weights, `_arms` an arm posed as one curve
-  of its own length and laid on the ground, `_clips` the carried pose and the loops, `_blows` with the rearing `sight`, `_fall`,
+  the body and one Tripo arm laid eight times as one skin, `_uv` its page (the unwrap way `own` in `mesh_alt.py`), `_body` the trunk,
+  eyes, lids, beak, feelers and weights, `_arms` an arm posed as one curve of its own length and laid on the ground, `_clips` the
+  carried pose and the loops, `_blows` with the rearing `sight`, `_fall`,
   `_morphs` the thought's bands, the pouring arm and the emptied bag, `_paint`). In the game: `params.rears` (it stands and rises the
   first time it sees you: `data/schema.ts`, `systems/brain.ts`, `Brain.rearing`); `render/models/modelRisen.ts` and `RISEN_ARMS` in
   `data/creatureFx.ts` (its own arm come up out of its marked ground, in place of `render/strikeTentacles.ts`); `CREEPS` in
@@ -489,8 +489,29 @@ New work adds its line here, not to CLAUDE.md.
   through what is narrower than itself: `movement.ts` calls it), `systems/squeezeLimbs.ts` (how its arms and its bulk lie there:
   `hurtParts.ts`), `render/models/modelSqueeze.ts` (the same, drawn over any clip). Tests:
   `tests/{starSpawn,modelRisen,modelLimp,squeeze}.test.ts`.
+- 2026-12-22, a body that goes on hoses (the star-spawn's arms, Ghatanothoa's skirt and trunk), in `tools/creatures/`: `hose.py` (a
+  limb posed as one curve of its own length, its underside on the ground), `hose_keys.py` (what its clips are keyed with),
+  `hose_apart.py` (hoses kept out of one another and off the body in every pose), `one_skin.py` (a limb made alone laid on a body as one
+  skin with it), `hose_mesh.py` (its even rings: the hook `few` in `build.py`), `own_charts.py` (its page laid out by its own hand).
 - 2026-12-22, Ghatanothoa (Phase 17b; `docs/creature_models/ghatanothoa.md`): his reshaped blows `ghatan_*` in `data/bossMovesDeep.ts`,
-  held to his hall by `tests/ghatanothoa.test.ts`.
+  held to his hall by `tests/ghatanothoa.test.ts`, his model's own promises with them. His model:
+  `tools/creatures/creatures/ghatanothoa*.py` (173 bones: `_source` the Tripo heap and what is cut from it, `_limbs` where the sixteen
+  tentacles and the trunk leave it, `_flesh` all of it as one skin, `_pieces` the eyes, their bars and lids, the trunk's lip and teeth,
+  `_body` the weights, `_uv`, `_paint`, `_trunk` the shapes the trunk is laid in, `_pose` a frame's channels to its bones and how it is
+  carried in each phase, `_clips` the loops, `_blows`, `_fall` with the arrival and the change of phase). In the game: a stoop that takes
+  its own time and an arrival that is a rising out of the floor (`stoopSeconds`, `risesOnItsOwn` in `render/models/modelPlayer.ts`; the
+  second read by `modelViews.ts`), its own two arms come up out of its marked ground (`RISEN_ARMS`), `CLIP_SOUNDS.ghatanothoa`.
+- 2026-12-22, a petrifying gaze as it is seen (asked by the author; `docs/creature_models/ghatanothoa.md`): `data/stoneGaze.ts` (its
+  numbers), `render/stoneGaze.ts` (laid each frame from the rule, `systems/reality.ts` `petrify`), `render/gazeRound.ts` (what stands in
+  his way, as wedges of shade on a round of bearings), `render/shaders/stoneGaze.ts` (the light, its shafts, the stare's three beams and the
+  stone that closes over sight, a chunk of the post pass), `render/figureStone.ts` and `render/shaders/figureStone.ts` (the investigator
+  turned to stone, and the posture they are left in); `tests/stoneGaze.test.ts`.
+- 2026-12-22, Ghatanothoa's hall, the crypt on Yaddith-Gho (asked by the author): `data/yaddithGho.ts` (its measures and the tale's words),
+  `data/hallLooks.ts` (the look, mist, air and most dark of a boss's hall that has its own), `render/yaddithGho/`: `crypt` (which room it is),
+  `cryptMeshes` and `hall` (it as meshes, for `siteMeshes.ts`), `floorPlan`, `floor` and `voronoi` (flags and burning joints), `walls`,
+  `doorway` and `mason` (basalt prisms; the fire's light baked into them), `carving`, `reliefs` and `carvings` (pictures cut by code), `sculpt`
+  and `petrified` (the people of stone), `standingStone` (the five of `arenaChanges.ts`), `embers`, `cryptFx` and `materials` (the fire, and
+  how it answers him), `lava` (what his fires leave on it); `render/shaders/emberLight.ts`; `render/setShapesCrypt.ts` (its pieces drawn anywhere else); `tests/yaddithGho.test.ts`.
 - 2026-12-21, the Dreamlands, part 1 (Phase 16a; `docs/creature_models/{ghast,zoog,night_gaunt,moon_beast,man_of_leng,cat_from_saturn}.md`):
   `tools/creatures/region_skin.py` (an unrigged body's weights by regions: each region a mask, its bones and a falloff along their
   segments, shares between neighbours, and the points no region claims given to the nearest bone), `tools/creatures/tripo_shaped.py`

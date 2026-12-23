@@ -67,7 +67,7 @@ def _arm(q, a):
     """An arm's hide and underside: `a`, its places on the arms (star_spawn_flesh.on_arm)."""
     n = np.array([arms.kind(x)['n'] for x in arms.NAMES])[a[:, 0].astype(int)]
     along, turn, girths = a[:, 1] / n, a[:, 4], a[:, 5]
-    raw = flesh.on_pattern(flesh.relief()[1], girths, turn)
+    raw = flesh.RELIEF.at(flesh.RELIEF.colour, girths, turn)
     under = np.abs(turn - 0.5)  # (0 the middle of the suckered side, 0.5 the middle of its back)
     lum = np.clip(tp.luma(raw) / np.where(under > 0.24, 0.42, 0.17), 0.35, 1.7)
     back = _mix(raw * ARM, HIDE * ARM * (0.32 + 0.68 * lum)[:, None], PULL + 0.1)

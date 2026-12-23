@@ -301,6 +301,11 @@ Universal License"; no credit is required). The author's painted frames (public/
   generated on its own (task 01a29ad6-51b8-749d-9ecf-9015cf5ba248) and laid eight times. The joining of the two, the eyes, lids, beak
   and feelers, the skeleton, weights, clips, blows, morphs, paint and hurt bake made in this repository
   (docs/creature_models/star_spawn.md).
+- `ghatanothoa.s7m` (Phase 17b, 2026-12-22): the heap generated with Tripo AI on the author's account from its sheet's prompt (text to
+  model, task 01a29dbb-ff9c-7973-a9a6-8333270c1cf7, gen `a2`; not rigged by Tripo); its trunk and its tentacle each generated alone
+  (tasks 01a29db7-4c41-72b7-8e6e-80795f6604c2 and 01a29dbc-0569-79e3-85fc-9336b0fbd891), the tentacle laid sixteen times. The joining
+  of the three, the eyes, bars and lids, the trunk's lip and teeth, the skeleton, weights, clips, blows, paint and hurt bake made in this
+  repository (docs/creature_models/ghatanothoa.md).
 - `venusian_man_lizard.s7m` (Phase 18a, 2026-12-22): the Venusian man-lizard, its body, stump, snout, tentacle, sword, dart tube and
   pouch generated with Tripo AI on the author's account from the sheet's prompts (text to model; body task
   01a29e67-52ed-738d-a9f3-b5bbed3aad59, gen `a3`, GLB export 01a29e6a-b019-7292-9fc8-36f3c4e2f34a, rigged by Tripo on its biped rig,

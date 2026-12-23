@@ -137,4 +137,15 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     breath: near('gust', 0.9),
     slap: far('splat', 1.3),
   },
+  ghatanothoa: { // (2026-12-22, Phase 17b: the grind of its hide over stone, the wet click of a lid, its skirt let go of the floor, its tentacles' lash and slap, the whole heap of it let down; and the trunk's long breath before its roar)
+    grind: near('moundGrind', 0.9),
+    lid: near('moundLid'),
+    suck: near('slime', 1.1),
+    lash: far('neckLash'),
+    slap: far('splat', 1.5),
+    strain: far('fleshStrain', 1.2),
+    crush: far('moundCrush'),
+    breath: far('trunkBreath'),
+    roar: far('trunkRoar'),
+  },
 };

@@ -3,18 +3,20 @@
  * specks of the realm the investigator stands in (ash, leaves, diamond dust, spores, sand, notes) are born about them on a ring, more
  * toward where the camera looks, and drift with the realm's wind rolled by the same gusts the grass bends in. The leaves fall
  * where trees stand, the mist's wisps follow its thickness and the Fog setting, rain washes the dry ones from the air, and a mind
- * far gone sees what falls rise. Under a roof, in a cutscene's close shot (nothing is born near the lens) and within a court that
- * has an air of its own, nothing. Render only: it reads the simulation and writes none of it.
+ * far gone sees what falls rise. Under a roof, in a cutscene's close shot (nothing is born near the lens) and within a court or a
+ * boss's hall that has an air of its own, nothing. Render only: it reads the simulation and writes none of it.
  */
 
 import type * as THREE from 'three';
 import { AIR_FIELD, AIR_FIELDS, type AirLayer } from '../data/airFields';
 import { FOGS } from '../data/fogs';
+import { HALL_LOOKS } from '../data/hallLooks';
 import { WORLD } from '../data/tuning';
 import { darkOf, phaseOf } from '../systems/clock';
 import type { Game } from '../systems/components';
 import { madnessOf } from '../systems/sanity';
 import { worldLayout } from '../world/placements';
+import { hallAt } from '../world/terrain';
 import { gustAt, KINDS, toneOf } from './airKinds';
 import { FEEL } from './feel';
 import type { Rgb } from './palette';
@@ -68,6 +70,7 @@ export function createAmbientAir(g: Game, particles: Particles): AmbientAir {
       tones = field.map((l) => toneOf(region, l));
     }
     if (withAir.some((a) => Math.hypot(a.x - me.x, a.z - me.z) < a.radius + AIR_FIELD.stand)) return; // a court with an air of its own keeps it
+    if (HALL_LOOKS[hallAt(me.x, me.z) ?? '']?.air) return; // and so does a hall (the sea's bubbles do not rise in the burning crypt)
     const wind = FOGS[region]?.wind ?? FOGS.hub!.wind;
     const w = ow.weather;
     const f = { dark: darkOf(phaseOf(time)), mist: MIST.thickness / 0.05, gust: gustAt(worldUniforms.uTime.value, me.x, me.z), rain: w && (w.kind === 'rain' || w.kind === 'storm') ? w.amount : 0, shake: FEEL.shake };

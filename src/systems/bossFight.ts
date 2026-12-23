@@ -13,9 +13,9 @@ import type { Entity } from '../core/ecs';
 import { assetAt } from '../data/modelAssets';
 import { BOSS } from '../data/tuning';
 import { applyChange, clearProps, removeProp } from './arenaChanges';
-import { startMove } from './actions';
+import { callOff, startMove } from './actions';
 import { holdInVeil } from './bossArena';
-import type { ArenaCircle, Fight, Game } from './components';
+import type { Actor, ArenaCircle, Fight, Game } from './components';
 import { defOf } from './creatures';
 import { phaseAt, phaseBrain } from './fightPhase';
 import { SIGNATURES } from './signatures';
@@ -44,6 +44,12 @@ export function refreshBrain(g: Game, e: Entity, f: Fight): void {
   if (def && body && br) br.def = phaseBrain(def, f.phase, body.reach ?? body.height, SIGNATURES[f.id]?.extra?.(g, e, f), f.script);
 }
 
+/** The blow it is in is broken off where it stands, and it is up out of its stoop: its change takes the whole of its body (data/schema.ts `breaksOff`). */
+function breakOff(g: Game, a: Actor | undefined, f: Fight): void {
+  if (a?.move && a.move !== 'death') callOff(a);
+  f.stoopUntil = g.frame;
+}
+
 function enterPhase(g: Game, e: Entity, f: Fight, i: number): void {
   f.phase = i;
   f.phasedAt = f.frames;
@@ -62,6 +68,7 @@ function enterPhase(g: Game, e: Entity, f: Fight, i: number): void {
   const ph = f.script.phases[i];
   const br = g.ecs.c.brain.get(e);
   if (br && ph.settles) br.cooldown = Math.max(br.cooldown, ph.settles); // (2026-12-22) its change is seen before it strikes again
+  if (ph.breaksOff) breakOff(g, a, f);
   if (ph.arenaChange && !f.changes.has(ph.arenaChange)) {
     f.changes.add(ph.arenaChange);
     applyChange(g, e, f, ph.arenaChange);

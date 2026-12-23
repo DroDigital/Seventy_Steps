@@ -4487,6 +4487,87 @@ Built on the author's word ("start 17b"), by decisions 4, 8, 9, 10 and 12 of Pha
 - **His field note** (decision 10) is the sheet's, in four languages.
 - `tests/ghatanothoa.test.ts` holds the shapes to his hall: every mark of the lava inside it, no gap between the body and its blows.
 
+What the model side decided (2026-12-22), `tools/creatures/creatures/ghatanothoa*.py`:
+
+- **The prompt was reworded once.** The sheet's own words brought an octopus standing on its arms, a small round head with two eyes
+  high in it and no trunk (`a1`). The second (`a2`) says that it is a hill first, that the heap is all of it, and refuses a head and a
+  neck by name. Two generations of five; the trunk came right at once, the tentacle at its first retry.
+- **The heap is Tripo's, its limbs are two Tripo limbs.** Its own stump of a trunk, two orange lumps beside it and its fringe of short
+  root ends are cut away; one trunk made alone is laid where the stump was and one tentacle made alone is laid sixteen times, joined as
+  distance fields, one skin with no seam. The eyes, the bars of their pupils, the lids and the trunk's mouth are made by hand, each on
+  bones of its own, since the stare is played by them. No mouth but the trunk's, as decided.
+- **20,202 triangles, above the horror's floor of 14,000** (9,500 and 3,999 after): seventeen limbs that must stay round while they roll
+  up, as the star-spawn's eight. One 1024 px page, 24 texels to the metre, the least of any model yet: it is the largest thing drawn
+  close, and a second page was not worth the megabytes for hide.
+- **What the star-spawn's arms were made with is now shared** (`hose.py`, `hose_keys.py`, `one_skin.py`, `hose_mesh.py`,
+  `own_charts.py`), taken out of its own files. Its model was not rebuilt: rebuilt it comes out a few keys of one clip different, all under
+  half a degree, so the committed file stays.
+- **Limbs that lie side by side are kept apart by a pass of their own** (`hose_apart.py`). Sixteen tentacles with no joint cross each
+  other at the least roll of the heap, and no hand keys that away for 4,336 frames. Every pose goes through it: a limb is pushed off its
+  neighbours and off the heap, on the side it grows on, and brought back to its own length. It depends on the pose alone, so loops
+  close and nothing jumps.
+- **In its second phase it walks with the four front arms down through the floor.** The sheet sends them down at half its life and has
+  them come up under you, so they cannot lie on the paving while it goes. As it walks each is drawn up out of its own hole, carried on
+  and let in again.
+- **Its trunk is wound about its brow in the lash and the crush**, and torn aside before the change. Coiled across the front, as the
+  first phase carries it, it lies where the skirt rolls up and where the front comes down.
+- **It comes up out of the floor of itself.** Every other horror is raised and faded in by the game as its scene begins. Its scene opens
+  on black for two thirds of a second instead, and the clip brings it up: the ends of the skirt first, then the heap, blind. The clip says so
+  with a marker (`rises`), and then the game's own rising and fading are not laid over it. The arrival was made by letting it down
+  through the floor and running that backward, which is why no arm comes up through the heap.
+- **Its stoop takes its own time.** A colossus bows its head to a blade in 0.3 s and lifts it in 0.55. Its face has more than two metres to
+  fall, so that would have been a drop at twice what gravity gives. A model whose `stoop` says how long (`down`, `up`) is now bowed
+  at that pace: 0.7 s and 1.0 s for it, no other has the marks, and what is struck follows what is drawn.
+- **Two of its own arms come up in turn** (`RISEN_ARMS` takes several parts now): one to each of the blow’s two marks, six and a half metres of each,
+  in place of the deep's dark tentacle. Picture alone.
+- **The capsules cry fault and the skin does not.** The rough capsule pass calls the masses of one heap, which stand inside one another,
+  hundreds of faults. The gate on the skin itself, which is the one that decides, passes all 31 clips. The death alone is said: as the
+  heap goes down into itself it sinks an eye on two of its own arms for some frames.
+- **It turns by wider steps than it walks.** Laid down where they were lifted, sixteen tentacles would have been dragged over the stone as
+  the heap turned over them.
+- **Its underside is pressed flat to the floor** where the skin of the joined skirt hung a few centimetres under it.
+- **An act may be of the whole body** (`render/models/modelPlayer.ts`): its change of phase, laid over whatever it was at, showed the lash's
+  arms through the change's own as a jagged star. Such an act now takes the body whole, and the blow it was in is broken off as the phase
+  begins (`breaksOff`, `systems/bossFight.ts`), so nothing is struck by an arm that is not drawn. The phase settles for 170 frames, and what is
+  drawn under the change turns to the second phase at frame 130 (`swap`), where the trunk hides it.
+- **An act was laid on again at every start and stop, in every creature** (found filming his change; `render/models/modelPlayer.ts`). A body
+  that set off or stood still during its phase's act or its howl took up, in the blend, how far it was off the pose last *drawn*, which had
+  the act in it, and the act was then laid over that as well: twice as far for a third of a second, and further at each start and stop after.
+  Held to one spot for the camera, he folded flat, turned inside out and left through the ceiling. A blend is now taken off the pose
+  under the act (and under a flinch, a stoop and its words), and only a death, which drops them all at once, off what was drawn.
+  `tests/modelActs.test.ts` holds it for every horror: with the old blend it fails for twenty-one of them.
+- **His blows throw up chips of stone** (`own`, `data/attackSignatures.ts`), small and lit as the floor is. They threw plates of cream light up to
+  two metres across, which in his dark hall were the brightest things in the picture.
+- **An act bid on a scene's first frame waits for its body.** The arrival's was lost when the body had not yet been drawn.
+- **The arrival has a second shot** from inside the ring, so that no standing stone comes between the lens and the opening of its eyes.
+- **Its eyes have a wet sheen** (`data/creatureFx.ts`), so that they read as eyes by the lantern before they are lit.
+- **Two shared tests learnt a thing each.** The texel bound of `tests/creatureModels.test.ts` counts from a body's own height, since the
+  largest page yet lies on the largest body; and `tests/hurtShapes.test.ts` holds him solid to his rim, as it does the Dunwich Horror.
+- **Its health is 5800, from 6050.** With the reshaped blows and the baked shape 6050 cost the bot 0.88 lives in 240 s; 5800 costs 0.80 in
+  219, the nearest to the 0.75 and 231 it stood at. Each figure is three fights and moves by a tenth of a life from one health to the
+  next, so it is no finer than that. It joins `RECALIBRATED`.
+
+The gaze and the hall, both asked by the author the same day; `docs/creature_models/ghatanothoa.md` tells what they are now:
+
+- **The gaze shows the rule and changes nothing of it.** The first try was a finer version of what was there. It could not say the one
+  thing a player has to know: where he sees. So his sight became a light, and the shadows the way out of it. The wedges of shade are
+  taken from the colliders the rule itself is stopped by, and a test holds the two together.
+- **It is as strong as it is because it was too faint.** At a quarter of a full light the hall looked the same seen and unseen.
+- **Eleven other creatures' gazes stay as they were.** They cost sanity and are over in a moment; his alone turns to stone. If theirs
+  should look as his does, that is a matter of its own.
+- **The pyramid and the two fire bowls are gone** (`data/arenaStyles.ts`). The pyramid was a solid block of 10.6 m that shut off the far
+  side of the hall and swallowed the first of the five standing stones. The trap-door that stands in its place, between two of the
+  stones, leaves the whole floor open.
+- **A hall's great piece keeps off only the places the room really uses** (`world/hallSet.ts`), no longer off every place some hall might.
+  Every other hall's dressing was compared before and after: none changed.
+- **His fire on the ground is lava** (`render/yaddithGho/lava.ts`), not the burning oil every other line of fire leaves. Picture alone: where
+  it hurts, how much and how long are as they were. Oil in the lantern's light is as pale for the others who leave it (Yeb, Joseph Curwen,
+  the investigator's own flasks); I did not touch theirs.
+- **A hall may have a look of its own** (`data/hallLooks.ts`): grade, sky, mist, air and the most of the night's dark it lies in. His is the
+  first. Under the open sky in the deep of the night, where a new game begins, it was nearly black.
+- **The people of stone and the crypt's masonry are made in code**, as every mesh but the listed ones is: no new asset.
+- **None of it is in the demo**, which has neither the realm nor the god.
+
 ### Phase 16a — the ghast, the zoog, the night-gaunt, the moon-beast, the man of Leng, the cat from Saturn (2026-12-21)
 
 Decisions 1–11 of Phase 16 adopted as written (the author). What the data side needed beyond them:

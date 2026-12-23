@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import numpy as np
 
+import one_skin
 import star_spawn_arms as arms
 import star_spawn_flesh as flesh
 from region_skin import smooth
@@ -125,7 +126,7 @@ def trunk_shares(points):
     a, b = np.array([0.0125, 0.50, -0.02]), np.array([0.0125, 0.80, -0.46])
     t = np.clip(((q - a) @ (b - a)) / ((b - a) @ (b - a)), 0.0, 1.0) * 3.0
     out = {'head': h, 'body': 1.0 - m - h, **{f'mantle{k}': np.zeros(len(q)) for k in range(3)}}
-    for bone, w in flesh._basis(t, 3):
+    for bone, w in one_skin.basis(t, 3):
         for k in range(3):
             out[f'mantle{k}'] += np.where(bone == k, w, 0.0) * m
     for s in 'LR':
@@ -150,7 +151,7 @@ def weights(names, points):
     for k, a in enumerate(arms.NAMES):
         share = smooth(*ROOTED, off - out[:, k]) * near[:, k]
         left -= share
-        for bone, x in flesh._basis(each[k][:, 1], arms.kind(a)['n']):
+        for bone, x in one_skin.basis(each[k][:, 1], arms.kind(a)['n']):
             np.add.at(w, (np.arange(len(p)), np.array([col[b] for b in arms.bones(a)])[bone]), x * share)
     for b, x in trunk_shares(p).items():
         w[:, col[b]] += x * left

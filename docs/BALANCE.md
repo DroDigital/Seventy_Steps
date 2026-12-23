@@ -16,7 +16,7 @@ nothing in its way.
 
 - On the first journey bosses keep their authored maximum health at every level, and their damage is fixed: 0.3% for each level a person has bought when they meet it (the standing below), whatever levels the one who comes has (2026-11-29: the horrors do not scale with the player's level). Boss health rises on later journeys, capped at NG+7. **Boss health** is the maximum in that run.
 - Every horror is calibrated to one band of challenge at its standing, rising by when it is met (about 0.3 lives for the first to 0.75 for the last, a little more for the great fights, with eight doses; 2026-11-29: with ten, every fight from the twentieth on is 8 to 16% lighter, and Cthulhu was lifted to stay in its band).
-- No horror is easy (2026-12-05, the soulslike's contract): one recalibrated as it is modelled costs at least 0.35 lives for the first met, rising to 0.55 for the last, at its standing, and gives no pause in its pattern to heal in (Dr. Muñoz, The Hound, Charles le Sorcier, The Outsider, Keziah Mason, Brown Jenkin, The Black Man, The Colossus Beneath the Pyramids, Hypnos, High Priest Not to Be Described).
+- No horror is easy (2026-12-05, the soulslike's contract): one recalibrated as it is modelled costs at least 0.35 lives for the first met, rising to 0.55 for the last, at its standing, and gives no pause in its pattern to heal in (Dr. Muñoz, The Hound, Charles le Sorcier, The Outsider, Keziah Mason, Brown Jenkin, The Black Man, The Colossus Beneath the Pyramids, Hypnos, High Priest Not to Be Described, Ghatanothoa).
 - No true combos (2026-12-04, `systems/escape.ts`, in place of 2026-11-29's mercy after any blow): a foe's blow that staggers the investigator lets no other land until the stagger is over and 18 frames more; a blow that only hurts buys nothing.
 - **Seconds** is how long the boss took with this bot's choices; actual players' fight times will differ.
 - **Lives** is the damage taken against the health a person has there and the Reagent they carry there (4 doses of 40% at the start, a vial more as the horrors fall, to 10):
@@ -66,8 +66,8 @@ nothing in its way.
 | 32 | Bokrug | 17/8/16 | 5 | 4550 | 112 | 1153 | 432 | 10 | 0.53 | 0 |
 | 33 | The Great Ones | 17/8/16 | 5 | 4650 | 85 | 1330 | 432 | 10 | 0.62 | 0 |
 | 34 | Rhan-Tegoth | 17/8/16 | 5 | 5100 | 96 | 1089 | 432 | 10 | 0.50 | 0 |
-| 35 | Cthulhu | 17/8/16 | 5 | 6050 | 103 | 1088 | 432 | 10 | 0.50 | 0 |
-| 36 | Ghatanothoa | 17/8/16 | 5 | 6050 | 231 | 1623 | 432 | 10 | 0.75 | 0 |
+| 35 | Ghatanothoa | 17/8/16 | 5 | 5800 | 219 | 1724 | 432 | 10 | 0.80 | 0 |
+| 36 | Cthulhu | 17/8/16 | 5 | 6050 | 103 | 1088 | 432 | 10 | 0.50 | 0 |
 | 37 | Hastur | 17/8/16 | 5 | 7700 | 171 | 1350 | 432 | 10 | 0.63 | 0 |
 | 38 | Zkauba the Wizard | 19/9/19 | 5 | 4150 | 122 | 1158 | 464 | 10 | 0.50 | 0 |
 | 39 | The Thing Beyond Erich Zann's Window | 20/9/19 | 5 | 5500 | 87 | 1192 | 480 | 10 | 0.50 | 0 |
@@ -123,8 +123,8 @@ The same bot, from 9 starts (6 to 14 metres off), with every level bought (30 Vi
 | 32 | Bokrug | 30/30/30 | 10 | 4550 | 45 | 674 | 640 | 10 | 0.21 | 0 |
 | 33 | The Great Ones | 30/30/30 | 10 | 4650 | 37 | 724 | 640 | 10 | 0.23 | 0 |
 | 34 | Rhan-Tegoth | 30/30/30 | 10 | 5100 | 40 | 573 | 640 | 10 | 0.18 | 0 |
-| 35 | Cthulhu | 30/30/30 | 10 | 6050 | 56 | 652 | 640 | 10 | 0.20 | 0 |
-| 36 | Ghatanothoa | 30/30/30 | 10 | 6050 | 82 | 478 | 640 | 10 | 0.15 | 0 |
+| 35 | Ghatanothoa | 30/30/30 | 10 | 5800 | 78 | 467 | 640 | 10 | 0.15 | 0 |
+| 36 | Cthulhu | 30/30/30 | 10 | 6050 | 56 | 652 | 640 | 10 | 0.20 | 0 |
 | 37 | Hastur | 30/30/30 | 10 | 7700 | 62 | 897 | 640 | 10 | 0.28 | 0 |
 | 38 | Zkauba the Wizard | 30/30/30 | 10 | 4150 | 42 | 548 | 640 | 10 | 0.17 | 0 |
 | 39 | The Thing Beyond Erich Zann's Window | 30/30/30 | 10 | 5500 | 40 | 595 | 640 | 10 | 0.19 | 0 |

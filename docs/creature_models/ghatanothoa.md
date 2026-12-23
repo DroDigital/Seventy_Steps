@@ -1,6 +1,6 @@
 # 67. Ghatanothoa
 
-[Phase 17 attack review](../CREATURE_REVIEWS.md#67-ghatanothoa) · `ghatanothoa` · great old one · design for review
+[Phase 17 attack review](../CREATURE_REVIEWS.md#67-ghatanothoa) · `ghatanothoa` · great old one · built (Phase 17b, 2026-12-22)
 
 [Out of the Aeons](https://www.hplovecraft.com/writings/texts/fiction/oa.aspx), by H. P. Lovecraft and Hazel Heald, gives it
 in one line, from a man who saw its image: “gigantic—tentacled—proboscidian—octopus-eyed—semi-amorphous—plastic—partly
@@ -23,8 +23,9 @@ victim was turned to stone and leather on the outside, while the brain within re
 ## Body, contact and motion
 
 **H / R / aim** 20.000 / 6.000 / 6.000 m, `k` 10.53 (√k 3.24). 6,050 HP, 3,000 poise, damage 56, speed 1.5 m/s, aura 9, sanity
-damage 18. The mound is about 12 m across and 11 m high, the trunk 15 m long. About 150 bones: seven to each tentacle,
-eighteen in the trunk and its mouth, nine for the eyes and lids, the rest in the mass, which swells and sags.
+damage 18. As built, the mound is about 12 m across and 10.6 m high and the trunk 18.5 m long, on 173 bones: eight to each
+tentacle, eighteen in the trunk and its lip, twelve for the eyes, their bars and their lids, the rest in the mass, which swells
+and sags.
 
 It goes as a slug goes, and it waddles: the mass rolls over the skirt from side to side, the tentacles on one side hauling
 while the others push, about 5.5 m of ground in 3.7 s, the natural time for a body of its size. Turning, the eyes reach you
@@ -35,14 +36,16 @@ trunk’s end feels at the air. Connect `eyes`, `skirt`, `mass`, `trunk` and `ro
   m up in the middle of its body. With the face slung low in front and the eyes at that height, whatever hides them from you
   hides you from them. The tomb’s five monoliths are 7 m tall.
 - **Solid to its rim.** No part is named for a leg, so nobody stands inside it. The skirt must fill the whole 6 m of the
-  capsule, and it joins `SOLID` in `tests/hurtShapes.test.ts`.
+  capsule, and it is in `SOLID` in `tests/hurtShapes.test.ts`.
 - **After each blow it sags** and stays down while it recovers: the trunk and the eyes come to between 2 and 4 m, a blade’s
   reach.
 
-On a killing blow it severs dark matter (`gore.ts`): cap the trunk and four tentacles of the skirt.
+Nothing is cut from it. Its death is its own (`bossDeathsDeep.ts`), and a blade parts only those whose tale has a blade or a tearing in it;
+the draft of this sheet had the trunk and four tentacles capped for a cut.
 
-**How it is heard:** the mountain’s rumble, as now. Under it the grind of coils over stone, the wet click of a lid, the suck
-of the skirt leaving the floor, and in the second phase the trunk’s long breath before its roar.
+**How it is heard:** the mountain’s rumble, as now. Under it the grind of its hide over stone, the wet click of a lid, the suck
+of the skirt leaving the floor, the whole heap of it coming down, and in the second phase the trunk’s long breath before its
+roar.
 
 Current note: “Priests hid in the mountain’s cave to cover their faces” is not in the tale, where the temple stands “near the
 mountain’s base, for none dared climb”. Proposed: *Ghatanothoa, the Dark God in the crypts under the fortress on Yaddith-Gho.
@@ -143,3 +146,217 @@ Draft Tripo prompt for Ghatanothoa (nothing is generated until the author has de
 > Parts: one very long tapering trunk, straight, ringed and wrinkled, scaled along its back, flaring at the end into a round
 > mouth of small teeth; one thick root-like tentacle, straight, with small scales above and pale suckers below, laid along
 > each chain of the skirt.
+
+  Negative prompt: `legs, feet, paws, claws, talons, toes, arms, hands, fingers, wings, horns, spikes, antlers, ears, tusks,
+  mouth, teeth, fangs, tongue, beak, neck, human, humanoid, elephant, fur, hair, armour, stone base, pedestal, ground, water,
+  cartoon, cute, toy, chibi`
+
+## Tripo
+
+Text to model, family `hd`, `v3.5-20261108`, textured, **unrigged**. Two generations of the five allowed for the mound; of the
+three allowed for each part, one for the trunk and two for the tentacle.
+
+- `s17-ghatanothoa-a1-20261222` (task `01a29db7-48dc-7377-8d13-e0e481d9dd9e`), the draft prompt above word for word: an octopus
+  standing up on its arms, with a small round head on a pinched neck, two eyes high in it and no trunk. Set aside.
+- `s17-ghatanothoa-a2-20261222` (task `01a29dbb-ff9c-7973-a9a6-8333270c1cf7`, model `01a29dbe-11d6-78a9-9cf0-e45d32d7887e`, GLB
+  export `01a29dbf-6e61-775c-a253-62b5b2acf7eb`), reworded so that it is a hill first. **Kept**: a broad heap with no head and no
+  neck, three heavy-lidded eyes in a row low in front, a short trunk above the middle one, some three dozen scaled root ends. The
+  prompt, sent exactly:
+
+> A monstrous living hill of flesh, seen whole from the front: one huge low dome-shaped heap, twice as wide as it is tall,
+> sagging and slumping under its own weight, its grey hide hanging in thick heavy folds and covered all over with deep wrinkles
+> like the skin of an ancient elephant. It has no head and no neck: the heap is all of it. Low down in the front of the heap, side
+> by side in one row, three enormous round bulging eyes sit deep in heavy wrinkled eyelids, each eye yellowish white with one
+> black horizontal bar for a pupil. Directly above the middle eye one single enormous ringed and wrinkled trunk juts out forward,
+> cut off short and flat like a tree stump. All round the bottom edge of the heap a thick fringe of fat tapering root-like
+> tentacles spreads out flat over the ground in every direction, their upper sides covered with small overlapping scales. Slate
+> grey and dark plum, the ends of the tentacles paler mauve. Symmetrical. Ancient, dark, menacing, realistic.
+
+  Negative prompt: `round skull, separate head, neck, tall cone, tower, two eyes, small eyes, squid, standing upright, legs,
+  feet, paws, claws, talons, toes, arms, hands, fingers, wings, horns, spikes, antlers, ears, tusks, mouth, teeth, fangs, tongue,
+  beak, human, humanoid, fur, hair, armour, stone base, pedestal, water, cartoon, cute, toy, chibi`
+
+- **The trunk** `p1` (`s17-ghatanothoa-trunk-p1-20261222`, task `01a29db7-4c41-72b7-8e6e-80795f6604c2`, model
+  `01a29db8-1265-7435-ba96-5042f392344d`, export `01a29db8-3002-7d25-97eb-a0c09c1f1e47`). **Kept**: straight, ringed and wrinkled.
+  The prompt:
+
+> One very long tapering monstrous trunk laid out perfectly straight along its length, like the trunk of a gigantic ancient
+> beast: a thick heavy tube of flesh, ringed all the way along with deep uneven folds and wrinkles, thick at the root and
+> narrowing steadily, then flaring at the far end into a round open mouth set with a ring of small blunt teeth, dark red inside. A
+> band of small overlapping scales runs along the whole length of its back; the underside is bare and wrinkled. The root end cut
+> off flat. Colour: slate grey and dark plum. No base, no ground. Lovecraftian horror, realistic, isolated object.
+
+  Negative prompt: `head, eyes, face, body, legs, claws, fins, horns, spikes, thorns, tusks, elephant, snake, worm coil, curled,
+  coil, spiral, second trunk, several tentacles, suckers, tongue, long fangs, stone base, pedestal, stand, cartoon, cute, toy`
+
+- **The tentacle** `p1` (`s17-ghatanothoa-root-p1-20261222`, task `01a29db8-31a9-7c01-909c-bc0596cc2850`): bent, with a slug's
+  head at its end, knobs and no suckers. Set aside. The prompt:
+
+> One single thick root-like tentacle of a gigantic ancient sea monster, laid out perfectly straight along its length, very
+> thick and heavy at the root and tapering steadily to a blunt soft tip. Small overlapping reptile scales cover its upper side,
+> with deep wrinkled folds of skin between them; the smooth pale underside carries two even rows of round pale suckers, large near
+> the root and small near the tip. Soft boneless muscle. The root end cut off flat. Colour: slate grey and dark plum, paler mauve
+> toward the tip. No base, no ground. Lovecraftian horror, realistic, isolated object.
+
+  Negative prompt: `claw, talon, hook, nail, horn, tooth, bone, thorns, spikes, shell, armour plates, head, eyes, mouth, snake,
+  curled, coil, spiral, second tentacle, several tentacles, stone base, pedestal, stand, cartoon, cute, toy`
+
+- **The tentacle** `p1r1` (`s17-ghatanothoa-root-p1r1-20261222`, task `01a29dbc-0569-79e3-85fc-9336b0fbd891`, model
+  `01a29dbd-3ee7-7884-98ce-d08c00743993`, export `01a29dbd-66f6-785d-8ed9-051145cc76f6`). **Kept**: straight, overlapping scales
+  above, two rows of round pale suckers below. The prompt:
+
+> A single long octopus arm laid out straight along its length, very thick at the root and tapering steadily to a blunt soft
+> tip. Its upper side is covered with rows of small flat overlapping scales, dark slate grey and plum, with a few deep wrinkles
+> across it; smooth pale mauve flesh along its underside with two even rows of round pale suckers, large near the root and small
+> near the tip. Soft boneless muscle. The root end cut off flat. No base, no ground. Lovecraftian horror, realistic, isolated
+> object.
+
+  Negative prompt: `claw, talon, hook, nail, horn, tooth, bone, thorns, spikes, warts, pustules, beads, shell, armour plates,
+  head, eyes, mouth, curled, bent, coil, spiral, second tentacle, several tentacles, stone base, pedestal, stand, cartoon, cute,
+  toy`
+
+
+## Built (Phase 17b, 2026-12-22)
+
+Built and drawn under `?models` and `?spawn=ghatanothoa`: 20,202 / 9,500 / 3,999 triangles on one 1024 px page, 24 texels to
+the metre, 173 bones, 31 clips, 4.3 MB. In the game it stands beside its sprite as the tale's “gigantic—tentacled—
+proboscidian—octopus-eyed” heap, by moon and by lantern ([ghatanothoa_turn_moon.png](ghatanothoa_turn_moon.png)).
+
+**Its body** is Tripo's `a2`: the heap, its folds and its three sockets are its own. Its stump of a trunk, two orange lumps
+beside it and its fringe of short root ends are cut away (`ghatanothoa_source.py`), and one trunk and one tentacle, each made
+alone, are laid where they were: the trunk once, the tentacle sixteen times, a tentacle to every 22.5 degrees, the front four the
+thickest. All of it is joined as one skin with no seam (`ghatanothoa_flesh.py`). The three balls, the bars of their pupils, their
+heavy lids, and the trunk's lip, throat and blunt teeth are made by hand (`ghatanothoa_pieces.py`). The heap's page is Tripo's
+own hide with the baked light taken out of it; its cracks, the tentacles' scales and suckers and the trunk's rings are painted
+afresh, so that they keep their shape at any girth (`ghatanothoa_paint.py`).
+
+**Its skeleton** is its own: five masses one on another that lean, slide, swell and sag; eight lobes in the flanks; the face with
+the eyes; and seventeen hoses with no joint in them. Each tentacle is posed as one curve of its own length that comes out from
+under the heap, bears on the ground with its suckers down and runs on, curling (`tools/creatures/hose.py`). The trunk is laid in
+a shape, along a line from its root to its mouth. Every frame of every clip then goes through one more pass that keeps all
+seventeen off one another and off the heap, each on its own side of its neighbours (`tools/creatures/hose_apart.py`).
+
+**How it is carried.** Until half its life is gone the trunk lies coiled from its brow round one eye and across the front, its
+mouth near the ground. After that it stands reared to the full twenty metres, bowed over at the end, and the four tentacles in
+front are down through the floor. They never come out again for long: it walks with them by drawing each up its own hole, over, and
+in again. At rest it breathes from the ground up, the lids shut and open one at a time, each eye goes its own way, one tentacle
+after another uncurls and feels about, and the trunk's end feels at the air.
+
+**How it goes.** It waddles: the heap rolls over its skirt from side to side, and the tentacles of the side it has come off are
+peeled up, carried on and laid down ahead while those it lies on haul. 5.5 m to a cycle of 3.7 s at a walk. The tentacles turn it
+round on the spot one after another, and the heap is dragged after them.
+
+**Its blows**, each on its move's frames, what strikes held in the game's hit sphere on every open frame (`check.py`):
+
+- `ghatan_stare`: everything stops. The lids sink, then draw back past their rims, the left, the right and the middle one last;
+  the bars widen; nothing of it moves while it looks.
+- `ghatan_tentacles`: the skirt lets go of the ground all round and rolls up against the heap, the trunk swung aside and wound
+  about its brow out of the way; then the sixteen are flung out in turn round it, from behind by its right, 24 frames for the round.
+- `ghatan_crush`: the front of it is heaved four metres off the ground, six tentacles hanging from it like a curtain; it hangs;
+  it is let go.
+- `ghatan_tremor`: lifted a metre on the whole skirt and dropped where it stands.
+- `ghatan_lava`: the skirt goes out straight all round and takes hold, and it bears down, shuddering, until the rock runs.
+- `ghatan_rise` (second phase): the four that are down through the floor are hauled up by half and rammed down again, and two of
+  them come up under you in their own skin, six and a half metres high, one to a mark (`RISEN_ARMS`).
+- `ghatan_roar` (second phase): the trunk is drawn down on itself as the heap fills, thrown up straight, and sounds.
+- `ghatan_vents` (second phase): a short heave and a slam, and the stones break about it.
+
+After each it sags, and the game mixes in its slump: the eyes come down from 5.8 m to 3.2 and the trunk's mouth
+to 2.2 (1.4 to 2.0 in the second phase), a blade's reach. It goes down in 0.7 s and rises in 1.0, where every other colossus takes 0.3 and 0.55: its face has more than two metres to
+fall (`stoop`'s own marks, `render/models/modelPlayer.ts` `stoopSeconds`).
+
+**It comes up out of the floor.** Its scene opens on black. The ends of the skirt come up out of the paving one after another, feel
+about and lay hold; the heap wells up between them, blind, its trunk wound about its brow; it settles, the trunk slips down its
+flank and round to the front; and the lids are drawn back, the left, the right, the middle one last, before the white flash. The
+model does all of it, so the game's own rising and fading in are not laid over it (`rises`).
+
+**At half its life** (214 frames, docs/PHASE_CHANGES.md) it draws itself in, shut-eyed, and a shudder climbs it and grows; the trunk
+is torn from about its eye and swung up aside; the four arms in front rear up before its face and are driven down through the floor
+one after another; as they go in the trunk goes up over it with its long breath and its roar, and the lids are dragged wide. Nothing
+wounds it, so it does not bleed. The act has the whole body to itself (`whole`), and the blow it was in is broken off as the phase
+begins (`breaksOff`), so no arm is in two places at once and none strikes that is not drawn.
+
+**Its fall.** It heaves up once, wide-eyed. The left eye shuts, the right, and the middle one last; the heap goes down into itself;
+the trunk leans, comes over, and falls the length of itself across the front of it on the scene's second rumble. The scene then
+takes it down into the fortress in rubble and dust, as before. No blow parts it: its death is its own.
+
+**Its sounds.** Five were made for it with ElevenLabs (`public/audio/CREDITS.md`): the whole heap coming down, its hide dragged
+over stone, a wet lid, the trunk's long breath, and its roar. The rest are the library's. They are marked on its clips' own frames.
+
+**It is struck** by its own shape: 162 capsules in 25 clips (`data/hurt/shapes/ghatanothoa.ts`), solid to its rim: nobody
+stands inside it.
+
+**Weight** (docs/BOSS_WEIGHT.md). The heap itself never moves faster than 25 m/s (in the change of phase; 23 in the crush, 10 in the
+lash) but in the dark before it has come up; a body of its height may go at 33.6. The ends of the tentacles go faster than that in
+the lash (81 to 87 m/s), the crush of the second phase (109), the stagger (95) and the change (119), and so does the trunk's mouth as it
+is swung aside: whips' ends, which the rule lets go.
+
+**Its standing.** Health 5800 (it was 6050), damage as it was: the balance bot spends 0.80 lives and 219 seconds on it at the level it is
+first met (0.75 and 231 before Phase 17b), above its floor of 0.502.
+
+## His gaze and his hall (2026-12-22, both asked by the author)
+
+**The gaze** (“make the gaze effect look way better”). It was a grey sheet over the whole picture with black lines wandering on it, thicker
+the nearer to stone. The rule stands as it was (`systems/reality.ts` `petrify`: stone after eight seconds in his sight, and it wears off out
+of it). What is seen is now the rule itself (`data/stoneGaze.ts`, `render/stoneGaze.ts`, `render/shaders/stoneGaze.ts`):
+
+- **His sight is a light** with one source, the very point the rule looks from. It falls over all that he can see and stops at whatever
+  stands in its way, so the long shadows of the standing stones are the safe ground, and one can read it on the floor. What lies in it
+  goes pale as ash; the shadows keep their colours, and so does fire. The dust shows it as shafts between the stones.
+- **His stare** is three beams, one from each eye as its lid lifts, that meet on the investigator. Behind a stone they stop at the stone and
+  feel about for whoever went there. The flash, the ring and the sparks of every other creature's gaze are not laid over his.
+- **The investigator turns to stone** from the boots up, grey and cracked, shedding flakes, and out of his sight the stone goes down again.
+- **Their own sight sets.** From a sixth of the way on, a skin of cracked stone closes in from the edges of the picture; the middle stays
+  open until the last.
+- **Wholly stone**, the skin shuts, and opens again on what is left: the investigator on their knees, claw-like hands before the face, as
+  the mummy of the tale was found.
+
+`tests/stoneGaze.test.ts` holds the light to the rule: over the whole hall, from four of his places, the two disagree on fewer than one
+place in eighty, all of them at a shadow's soft edge. It is the same under the sprite, whose eyes are taken to stand before the picture.
+
+**The hall** (“make the whole boss room look better as well”). It was the realm's common hall with a stepped pyramid in the middle and
+two fire bowls. It is now the crypt of the tale (`data/yaddithGho.ts` has its measures and the tale's own words, `render/yaddithGho/` draws it):
+
+- **The walls** are the “prehistoric Cyclopean masonry found on certain Pacific islands”: basalt prisms laid crosswise, course on course,
+  as at Nan Madol (below), broken at the top. Between their piers hang eleven panels (“on the walls were carvings so hideous”) of three
+  subjects: the god over the people of K'naa, his looks falling on them; the mountain with the fortress on it and the trap-door under it;
+  T'yog climbing with his scroll. The signs about them are in no hand anyone reads.
+- **The floor** is flags of every shape about the ring he burst up through, and the fire of the mountain burns in the joints. It is roused
+  as he is: it flares for the lava, the vents and the tremor, and sinks when he falls.
+- **What his lines of fire and his vents leave burning** is lava, drawn with the fire under the floor: a crust that parts over white heat,
+  its front the hottest, going black as it is spent. It was burning oil, which takes the lantern's light on top of its own, and on pale
+  flags about the investigator it was beige.
+- **The trap-door of stone, “pushed upward to permit the emergence of some object from below”**, leans where it was thrown, its carved face to
+  the hall, on a heap of broken prisms. It hides one as the standing stones do.
+- **The five standing stones** are basalt too, carved, bleached on the side he has looked at and dark on the side one hides behind.
+- **Those he has looked at** stand about the walls in five postures, and T'yog crouches in the far corner with the cylinder of the scroll,
+  “a sort of dull neutral grey”.
+- **The light** is the fire's, warm and from below, against a cold sky; the hall never lies in more than 0.62 of the night's dark, so the
+  fight can be read at any hour. Ash comes down and embers rise; the sea's bubbles, which the realm has in its air, stay out.
+
+What one bumps into is what one sees: `tests/yaddithGho.test.ts` walks a body against every stone of it.
+
+References for the masonry: [Nan Madol, National Park Service](https://www.nps.gov/places/nan-madol.htm);
+[Nan Madol, Smithsonian Magazine](https://www.smithsonianmag.com/history/nan-madol-the-city-built-on-coral-reefs-147288758/);
+[Nan Madol, Smarthistory](https://smarthistory.org/?p=31902);
+[Nan Madol, University of Oregon](https://darkwing.uoregon.edu/~mspp/crrduck/FSM-arch/NanMa.htm).
+
+## What I could not judge
+
+His sounds by ear: five were made for him and I chose among the takes by their measured level, length and spectrum, not by hearing them. His
+fight in the hand: I have it from pictures, short films, the tests and the balance bot, not at sixty frames a second with a
+controller. How the gaze feels over a whole fight belongs with that: whether eight seconds in a light one can see is still
+the dread it was when nothing said where he looked. In the game's own camera, close to him, his crown and at times his eyes are
+above the picture, as with every body of his height. Of his roar one then sees only the heap fill and sink: the trunk
+that sounds is over the picture, and the ear must tell it. The frame's cost I know by count alone: the hall with him in it is 122 draw
+calls (the spec allows 150) and 704,000 triangles, shadows included. I have no graphics card to time it on.
+
+## Proof sheets (in the running game)
+
+- [ghatanothoa_strike.png](ghatanothoa_strike.png): each blow at the frame it strikes, with its volumes: green, the shape he is struck by;
+  red, what wounds
+- [ghatanothoa_phase.png](ghatanothoa_phase.png): the change at half his life, and his fall
+- [ghatanothoa_gaze.png](ghatanothoa_gaze.png): the gaze as it was and as it is
+- [ghatanothoa_hall.png](ghatanothoa_hall.png): the hall as it was and as it is
+
+Still to be photographed: beside his sprite by moon and by lantern, his motion, his blows as the investigator sees them, his arrival.

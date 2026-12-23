@@ -205,7 +205,7 @@ game it stands beside its sprite as the tale's octopus beside a man in an octopu
 seam (`star_spawn_flesh.py`). The mantle came as a globe: it is drawn out behind, given long uneven ridges and hung, its end sunk,
 heavy below and lolling to one side, so that from behind it is a wet sack and not a ball. The two eyes, which came unequal, are
 evened and enlarged. The eyes, their lids, the beak and the ten feelers are made by hand (`star_spawn_body.py`). Each arm wears
-even rings (`star_spawn_mesh.py`) and is one strip of the page, with its two rows of suckers painted afresh so that they stay
+even rings (`hose_mesh.py`) and is one strip of the page, with its two rows of suckers painted afresh so that they stay
 round (`star_spawn_uv.py`, `star_spawn_paint.py`). The mantle, which came bluer and smoother than the arms, is brought to their
 grey-green, mottled pale and dark, with broken wet lines along its ridges.
 

@@ -36,6 +36,7 @@ SKINS = ['base']
 VIEW = (6.6, (0.0, 1.7, 0.4))
 DENSITY = {'eyeL': 2.6, 'eyeR': 2.6, 'lidL': 1.3, 'lidR': 1.3, 'head': 1.35}
 WAYS = {'unwrap': 'own'}  # each arm one strip, the body in a few large pieces (star_spawn_uv.py)
+RINGS = {arms.FRONT: (9, 3.0), arms.SIDE: (6, 2.6), arms.HIND: (6, 2.6), arms.TAIL: (6, 2.6)}  # points to a ring of an arm, and rings to a bone
 
 LINKS = [f'feel{i}_{k}' for i in range(made_by.FEELERS) for k in range(made_by.LINKS)]
 ARM_BONES = [b for a in arms.NAMES for b in arms.bones(a)]
@@ -133,9 +134,10 @@ def clay():
 
 
 def few(target):
-    """Its triangles, laid by its own hand: even rings on the arms, the body collapsed, more kept of the lids and the brow about them."""
-    import star_spawn_mesh
-    return star_spawn_mesh.few(target, lambda p: 0.3 * (np.min([np.linalg.norm(p - flesh.eye(s), axis=1) for s in 'LR'], 0) < 0.34))
+    """Its triangles, laid by its own hand (hose_mesh.py): even rings on the arms, the body collapsed, more kept of the lids and the brow about them."""
+    import hose_mesh
+    return hose_mesh.few(flesh.limbs(), flesh.shaped(), flesh.off_body, lambda a: RINGS[a[:-1]], target,
+                         lambda p: 0.3 * (np.min([np.linalg.norm(p - flesh.eye(s), axis=1) for s in 'LR'], 0) < 0.34))
 
 
 ANCHORS = {  # a named point on a bone, in the rest pose

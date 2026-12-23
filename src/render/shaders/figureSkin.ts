@@ -9,7 +9,7 @@
 import { SKIN_BLEND, SKIN_HEADER, SKIN_PARTS } from './skin';
 
 export const FIGURE_SKIN_VERT = /* glsl */ `
-#ifdef FIGURE_EYES
+#ifdef FIGURE_BIND
 varying vec3 vBind;
 #endif
 uniform highp sampler2D uBones;
@@ -21,7 +21,7 @@ ${SKIN_BLEND}
 
 /** The vertex in the figure's frame, then the world: `wp`, `wn` as the rigid path declares them. */
 export const FIGURE_SKIN_PLACE = /* glsl */ `
-#ifdef FIGURE_EYES
+#ifdef FIGURE_BIND
   vBind = position;
 #endif
   vec3 figureAt, figureNormal;

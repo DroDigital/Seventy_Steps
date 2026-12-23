@@ -2,6 +2,7 @@
  * An arm of a body's own come up out of its marked ground (2026-12-22, Phase 17a; render/models/modelRisen.ts, data/creatureFx.ts
  * RISEN_ARMS): the star-spawn's `spawn_reach` pours one arm down between the stones, so what comes up is that arm, whole and in its own
  * skin, beside whoever stands on the spot and closing round them, never through them; it is gone before the arm is drawn out at its body.
+ * Ghatanothoa (Phase 17b) carries his down through the floor for good, and sends up another to each mark.
  */
 
 import { readFileSync } from 'node:fs';
@@ -10,8 +11,8 @@ import { describe, expect, it } from 'vitest';
 import { RISEN_ARMS } from '../src/data/creatureFx';
 import { ENTITIES } from '../src/data/registry';
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
-import { createScratch } from '../src/render/models/modelPose';
-import { createRisenArms, poseRisen, RISEN, risenLife, risenUp, risesItself } from '../src/render/models/modelRisen';
+import { boneMatrices, createPose, createScratch, pointOn, sampleClip } from '../src/render/models/modelPose';
+import { createRisenArms, poseRisen, risenLife, risenUp, risesItself } from '../src/render/models/modelRisen';
 import { MODEL_STEPS } from '../src/render/models/modelSteps';
 import { SKIN_BONE, SKIN_HEADER, SKIN_MORPH, SKIN_PARTS } from '../src/render/shaders/skin';
 import type { Game } from '../src/systems/components';
@@ -21,17 +22,33 @@ const read = (id: string): CreatureModel => {
   const b = readFileSync(join(__dirname, '..', 'public', 'creatures', 'models', `${id}.s7m`));
   return parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
 };
-const arms = Object.entries(RISEN_ARMS).map(([id, arm]) => ({ id, arm, model: read(id) }));
+const arms = Object.entries(RISEN_ARMS).flatMap(([id, arm]) => {
+  const model = read(id);
+  return arm.parts.map((part) => ({ id, arm, part, model }));
+});
 const SPOT = { x: 5, y: 2, z: -3 };
 
 /** The joints of the arm (and its tip) `age` seconds after it broke the stones at SPOT, its body toward `toward`. */
-function line({ arm, model }: (typeof arms)[number], age: number, toward = 0.7, way = 1): [number, number, number][] {
-  const part = model.parts.findIndex((p) => p.name === arm.part);
+function line({ arm, part: name, model }: (typeof arms)[number], age: number, toward = 0.7, way = 1): [number, number, number][] {
+  const part = model.parts.findIndex((p) => p.name === name);
   const s = createScratch(model.bones.length);
   poseRisen(model, part, arm, age, SPOT, toward, way, 1, s);
   return model.parts[part].bones.map((b) => [s.wp[b * 3], s.wp[b * 3 + 1], s.wp[b * 3 + 2]]);
 }
 const from = (p: readonly number[]): number => Math.hypot(p[0] - SPOT.x, p[2] - SPOT.z);
+
+/** Whether its end is under the floor as it is carried in its fight's second phase: gone down through it for good. */
+function carriedDown({ part, model }: (typeof arms)[number]): boolean {
+  const idle = model.clips.get('idle@1');
+  if (!idle) return false;
+  const [pose, s, mats] = [createPose(model.bones.length), createScratch(model.bones.length), new Float32Array(model.bones.length * 12)];
+  sampleClip(idle, 0, pose);
+  boneMatrices(model, pose, { x: 0, y: 0, z: 0, yaw: 0, scale: 1 }, s, mats, 0);
+  const tip = model.anchors.find((n) => n.name === `${part}_tip`)!;
+  const at = { x: 0, y: 0, z: 0 };
+  pointOn(mats, 0, tip.bone, tip.at, at);
+  return at.y < 0;
+}
 
 /** A game in which one body, drawn as its model, may be the author of a mark. */
 function world(id: string): { g: Game; burst: (look?: string) => void } {
@@ -44,16 +61,17 @@ function world(id: string): { g: Game; burst: (look?: string) => void } {
 }
 
 describe('an arm come up out of marked ground', () => {
-  it('is an arm its creature has, thinner than its own, and gone before the move that sent it is over', () => {
+  it('is an arm its creature has, thinner than its own, and gone before the move that sent it is over, unless it is down through the floor for good', () => {
     expect(arms.length).toBeGreaterThan(0);
-    for (const { id, arm, model } of arms) {
-      expect(model.parts.some((p) => p.name === arm.part), id).toBe(true);
-      expect(model.anchors.some((n) => n.name === `${arm.part}_tip`), id).toBe(true);
+    for (const a of arms) {
+      const { id, arm, part, model } = a;
+      expect(model.parts.some((p) => p.name === part), id).toBe(true);
+      expect(model.anchors.some((n) => n.name === `${part}_tip`), id).toBe(true);
       expect(arm.thin, id).toBeLessThan(1);
       expect(arm.tall, id).toBeLessThan(model.height);
       const sent = Object.entries(toCombatant(ENTITIES.find((d) => d.id === id)!).moves).filter(([, m]) => m.marks?.look === 'tentacle');
       expect(sent.length, id).toBeGreaterThan(0);
-      for (const [name, m] of sent) expect(m.marks!.frame + m.marks!.delay + risenLife(arm) * 60, name).toBeLessThan(m.frames - 8);
+      for (const [name, m] of sent) expect(carriedDown(a) || m.marks!.frame + m.marks!.delay + risenLife(arm) * 60 < m.frames - 8, `${name}: ${part}`).toBe(true);
     }
   });
 
@@ -63,7 +81,7 @@ describe('an arm come up out of marked ground', () => {
       expect(risenUp(a.arm, 0)).toBe(0);
       expect(risenUp(a.arm, a.arm.life[0])).toBe(1);
       expect(top(0), a.id).toBeLessThan(0);
-      expect(top(a.arm.life[0]), a.id).toBeGreaterThan(1.6);
+      expect(top(a.arm.life[0]), a.id).toBeGreaterThan((a.arm.tall * 2) / 3);
       expect(top(risenLife(a.arm)), a.id).toBeLessThan(0);
       for (let f = 0; f <= risenLife(a.arm) * 60; f++) expect(line(a, f / 60)[0][1], `${a.id}: its root stays under the stones, frame ${f}`).toBeLessThan(SPOT.y);
     }
@@ -71,7 +89,7 @@ describe('an arm come up out of marked ground', () => {
 
   it('keeps its length, breaks the stones beside the spot on its body’s side, and closes round it without ever going through it', () => {
     for (const a of arms) for (const way of [1, -1]) {
-      const rest = a.model.parts.find((p) => p.name === a.arm.part)!.bones.map((b) => a.model.bones[b].at);
+      const rest = a.model.parts.find((p) => p.name === a.part)!.bones.map((b) => a.model.bones[b].at);
       let round = 0;
       for (let f = 0; f <= risenLife(a.arm) * 60; f++) {
         const p = line(a, f / 60, 0.7, way);
@@ -80,7 +98,7 @@ describe('an arm come up out of marked ground', () => {
           expect(Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1], p[i][2] - p[i - 1][2]), `${a.id} joint ${i}, frame ${f}`).toBeCloseTo(own * a.arm.thin, 4);
         }
         expect(Math.atan2(p[0][0] - SPOT.x, p[0][2] - SPOT.z)).toBeCloseTo(0.7, 5);
-        for (const q of p) expect(from(q), `${a.id}: clear of whoever stands there, frame ${f}`).toBeGreaterThan(0.3);
+        for (const q of p) expect(from(q), `${a.id}: clear of whoever stands there, frame ${f}`).toBeGreaterThan(0.48 * a.arm.beside);
         let turned = 0;
         for (let i = 1; i < p.length; i++) {
           const [b0, b1] = [Math.atan2(p[i - 1][0] - SPOT.x, p[i - 1][2] - SPOT.z), Math.atan2(p[i][0] - SPOT.x, p[i][2] - SPOT.z)];
@@ -89,13 +107,13 @@ describe('an arm come up out of marked ground', () => {
         round = Math.max(round, turned * way);
       }
       expect(round, `${a.id}: how far round the spot it closes`).toBeGreaterThan(2.4);
-      expect(from(line(a, a.arm.life[0], 0.7, way)[0])).toBeCloseTo(RISEN.beside, 5);
+      expect(from(line(a, a.arm.life[0], 0.7, way)[0])).toBeCloseTo(a.arm.beside, 5);
     }
   });
 
   it('its bones never snap from frame to frame', () => {
     for (const a of arms) {
-      const part = a.model.parts.findIndex((p) => p.name === a.arm.part);
+      const part = a.model.parts.findIndex((p) => p.name === a.part);
       const [was, now] = [createScratch(a.model.bones.length), createScratch(a.model.bones.length)];
       for (let f = 1; f <= risenLife(a.arm) * 60; f++) {
         poseRisen(a.model, part, a.arm, (f - 1) / 60, SPOT, 0.7, 1, 1, was);
@@ -109,7 +127,7 @@ describe('an arm come up out of marked ground', () => {
   });
 
   it('is drawn in a row of its own, every other part at the arm’s joint, in its body’s light; and only for a body drawn as its model', () => {
-    for (const { id, arm, model } of arms) {
+    for (const { id, arm, part: name, model } of arms.filter((a) => a.part === a.arm.parts[0])) {
       const { g, burst } = world(id);
       const risen = createRisenArms(g);
       const stride = (SKIN_HEADER + model.bones.length * SKIN_BONE.swollen) * 4;
@@ -128,7 +146,7 @@ describe('an arm come up out of marked ground', () => {
         burst();
         expect(risen.draw(1, put)).toBe(1);
         expect(risen.draw(1.2, put)).toBe(1);
-        const part = model.parts.findIndex((p) => p.name === arm.part);
+        const part = model.parts.findIndex((p) => p.name === name);
         model.parts.forEach((_, p) => expect(rows[SKIN_PARTS.at * 4 + p]).toBe(p === part ? 0 : part + 1));
         expect([rows[0], rows[4], rows[5], rows[12], rows[13], rows[14]]).toEqual([0, 5, 6, SPOT.x, SPOT.y, SPOT.z]);
         for (let i = SKIN_MORPH.at * 4; i < SKIN_HEADER * 4; i++) expect(rows[i]).toBe(0);
@@ -137,6 +155,28 @@ describe('an arm come up out of marked ground', () => {
         burst();
         risen.forget(new Set());
         expect(risen.draw(3, put), 'its body gone from the world').toBe(0);
+      } finally {
+        MODEL_STEPS.own.delete(7);
+      }
+    }
+  });
+
+  it('one that has several sends up another to each mark while the first is up', () => {
+    for (const { id, arm, model } of arms.filter((a) => a.part === a.arm.parts[0] && a.arm.parts.length > 1)) {
+      const { g, burst } = world(id);
+      const risen = createRisenArms(g);
+      const drawn: Float32Array[] = [];
+      const put = (): { rows: Float32Array; o: number } => {
+        drawn.push(new Float32Array((SKIN_HEADER + model.bones.length * SKIN_BONE.swollen) * 4));
+        return { rows: drawn[drawn.length - 1], o: 0 };
+      };
+      risen.own(7, id, model, 'base', 1, new Float32Array(16));
+      MODEL_STEPS.own.add(7);
+      try {
+        for (const _ of arm.parts) burst();
+        expect(risen.draw(1, put), id).toBe(arm.parts.length);
+        const up = drawn.map((rows) => model.parts.findIndex((_, p) => rows[SKIN_PARTS.at * 4 + p] === 0));
+        expect(up.map((p) => model.parts[p].name).sort(), id).toEqual([...arm.parts].sort());
       } finally {
         MODEL_STEPS.own.delete(7);
       }

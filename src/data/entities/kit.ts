@@ -24,6 +24,7 @@ interface PhaseExtras {
   eldritch?: boolean;
   opening?: PhaseOpening;
   settles?: number;
+  breaksOff?: boolean;
 }
 
 type Weights = Partial<Record<AttackId, number>>;
@@ -39,6 +40,7 @@ export function ph(hpBelow: number, weights: Weights, x: PhaseExtras = {}): Boss
     ...(x.eldritch && { eldritch: true }),
     ...(x.opening && { opening: x.opening }),
     ...(x.settles && { settles: x.settles }),
+    ...(x.breaksOff && { breaksOff: true }),
   };
 }
 

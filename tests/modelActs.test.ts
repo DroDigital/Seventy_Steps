@@ -14,9 +14,10 @@ import { assetsOf } from '../src/data/modelAssets';
 import { clipBase, clipStage, staged } from '../src/data/modelStages';
 import { ENTITIES } from '../src/data/registry';
 import { BOSS_SAY } from '../src/data/speechBosses';
-import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
+import { parseModel, type CreatureModel, type ModelClip } from '../src/render/models/modelFormat';
 import { loadCreatureModels } from '../src/render/models/modelLoad';
-import { createModelPlayer, type PlayInput } from '../src/render/models/modelPlayer';
+import { createModelPlayer, MODEL_PLAY, wholeSeconds, type PlayInput } from '../src/render/models/modelPlayer';
+import { createPose, sampleClip } from '../src/render/models/modelPose';
 import { MODELS } from '../src/render/models/modelSwitch';
 import { createModelViews, type ModelDraw } from '../src/render/models/modelViews';
 import type { Look } from '../src/render/creatureLook';
@@ -30,6 +31,12 @@ const read = (asset: string): CreatureModel => {
 const horrors = ENTITIES.filter((d) => d.model && d.bossScript);
 const idle = (time: number, voice = 0): PlayInput => ({ time, dt: 1 / 60, kind: 'carried', move: null, frame: 0, frames: 1, travelled: 0, turned: 0, seed: 0.3, voice });
 const apart = (a: Float32Array, b: Float32Array): number => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+/** The degrees between a bone's turn in one pose and in another. */
+const between = (a: Float32Array, b: Float32Array, bone: number): number => {
+  const o = bone * 4;
+  const along = a[o] * b[o] + a[o + 1] * b[o + 1] + a[o + 2] * b[o + 2] + a[o + 3] * b[o + 3];
+  return (2 * Math.acos(Math.min(1, Math.abs(along))) * 180) / Math.PI;
+};
 
 describe("a horror's acts on its model", () => {
   it('there is a horror with a model to hold to it', () => expect(horrors.length).toBeGreaterThan(0));
@@ -52,6 +59,30 @@ describe("a horror's acts on its model", () => {
     for (const beat of arrivalOf(id, d.name, undefined)?.beats ?? []) if (beat.does) expect(m.clips.has(beat.does), `${id}'s arrival bids it ${beat.does}`).toBe(true);
   });
 
+  it.each(horrors.map((d) => [d.id, d] as const))("%s's acts add to a body that starts and stops only what they add to one that stands (2026-12-22: each start and stop laid the act on again)", (id, d) => {
+    const m = read(d.model!.asset);
+    /** One player with the act and one without, at the same gait: what the act adds to a bone's place (metres) and its turn (degrees). */
+    const pair = (act: ModelClip, fitful: boolean): ((time: number, f: number) => { slid: Float32Array; turned: number[] }) => {
+      const [free, acting] = [createModelPlayer(m), createModelPlayer(m)];
+      const stage = Math.max(1, clipStage(act.name));
+      for (const p of [free, acting]) p.update({ ...idle(1 - 1 / 60), stage: stage - 1 });
+      acting.act(clipBase(act.name), 1, stage);
+      return (time, f) => {
+        const [without, along] = [free, acting].map((p) => p.update({ ...idle(time), stage, travelled: fitful && f % 6 < 3 ? 0.1 : 0 }));
+        return { slid: along.pos.map((v, i) => v - without.pos[i]), turned: m.bones.map((_, b) => between(along.rot, without.rot, b)) };
+      };
+    };
+    for (const act of m.clips.values()) {
+      if (!['phase', 'howl'].includes(clipBase(act.name)) || wholeSeconds(act) > 0 || act.markers.swap) continue; // (what these add is off the pose they begin in or end in: the next test's)
+      const [stands, sets] = [pair(act, false), pair(act, true)];
+      for (let f = 1; f < act.frames; f++) {
+        const [one, other] = [stands(1 + f / 60, f), sets(1 + f / 60, f)];
+        expect(apart(one.slid, other.slid), `${id}'s ${act.name}, frame ${f}: metres a bone is slid`).toBeLessThan(1e-3 * m.height);
+        expect(Math.max(...one.turned.map((v, b) => Math.abs(v - other.turned[b]))), `${id}'s ${act.name}, frame ${f}: degrees a bone is turned`).toBeLessThan(0.5);
+      }
+    }
+  });
+
   it.each(horrors.map((d) => [d.id, d] as const))("%s's acts are laid over what it plays, and let go of after", (id, d) => {
     const m = read(d.model!.asset);
     const [still, acting] = [createModelPlayer(m), createModelPlayer(m)];
@@ -61,10 +92,10 @@ describe("a horror's acts on its model", () => {
     if (act) {
       acting.act(act, time);
       let most = 0;
-      const frames = m.clips.get(act)!.frames;
+      const { frames } = m.clips.get(act)!;
       for (let f = 0; f < frames; f++) { time += 1 / 60; most = Math.max(most, apart(acting.update(idle(time)).rot, still.update(idle(time)).rot)); }
       expect(most, `${id}'s ${act} is seen`).toBeGreaterThan(0.05);
-      for (let f = 0; f < 3; f++) { time += 1 / 60; acting.update(idle(time)); still.update(idle(time)); }
+      for (let f = 0; f < 3 + Math.ceil(wholeSeconds(m.clips.get(act)!) * 60); f++) { time += 1 / 60; acting.update(idle(time)); still.update(idle(time)); }
       expect(apart(acting.update(idle((time += 1 / 60))).rot, still.update(idle(time)).rot), `${id} lets go of its ${act}`).toBeLessThan(1e-4);
     }
     if (m.clips.has('speak')) {
@@ -73,6 +104,52 @@ describe("a horror's acts on its model", () => {
       expect(most, `${id}'s words move it`).toBeGreaterThan(0.02);
       for (let f = 0; f < 3; f++) { time += 1 / 60; acting.update(idle(time, 0)); still.update(idle(time)); }
       expect(apart(acting.update(idle((time += 1 / 60), 0)).rot, still.update(idle(time)).rot), `${id} silent is as it was`).toBeLessThan(1e-4);
+    }
+  });
+});
+
+describe('an act of the whole body (2026-12-22: Ghatanothoa rears out of the floor, and what its idle curls is not curled twice)', () => {
+  const whole = [...new Set(horrors.flatMap((d) => assetsOf(d)))].flatMap((asset) => {
+    const m = read(asset);
+    return [...m.clips.values()].filter((c) => wholeSeconds(c) > 0).map((c) => [`${asset} ${c.name}`, m, c] as const);
+  });
+
+  it('there is one', () => expect(whole.map(([name]) => name)).toContain('ghatanothoa phase'));
+
+  it.each(whole)("%s has it: once what played has given way, every bone stands where the act's own clip has it, wherever in its idle or its blow it was begun; and into it and out of it no bone goes much quicker than the clip's own", (_, m, c) => {
+    const least = Math.ceil(wholeSeconds(c) * 60);
+    expect(least, 'it has the body to itself for a while').toBeLessThan(c.frames);
+    const lifted = c.frames - MODEL_PLAY.act[1] * 60; // (from here on it is taken off again)
+    const stage = clipBase(c.name) === 'phase' ? Math.max(1, clipStage(c.name)) : 0; // the phase its fight is in from the act's first frame on
+    const [was, own] = [createPose(m.bones.length), createPose(m.bones.length)];
+    const blow = [...m.clips.keys()].find((k) => k.endsWith('_crush')) ?? 'idle';
+    for (const [start, before] of [[1, null], [4.3, null], [7.7, blow]] as const) {
+      const p = createModelPlayer(m);
+      let time = start;
+      let acts = false;
+      const step = (frame: number | null): Float32Array => {
+        time += 1 / 60;
+        if (!before || frame === null) return p.update({ ...idle(time), stage: acts ? stage : 0 }).rot;
+        return p.update({ ...idle(time), kind: 'attack', move: before, frame, frames: m.clips.get(before)!.frames }).rot;
+      };
+      let last = step(before ? 60 : null).slice();
+      for (let f = 1; f < 10; f++) last = step(before ? 60 + f : null).slice();
+      p.act(clipBase(c.name), time, stage);
+      acts = true;
+      for (let f = 1; f < c.frames + 2 * least; f++) {
+        const now = step(null);
+        const playing = f < c.frames;
+        sampleClip(c, Math.min(f - 1, c.frames), was);
+        sampleClip(c, Math.min(f, c.frames), own);
+        for (let i = 0; i < m.bones.length; i++) {
+          const at = `from ${start} s, frame ${f}, ${m.bones[i].name}`;
+          if (f >= least && f <= lifted) expect(between(now, own.rot, i), `${at}: degrees off the act's clip`).toBeLessThan(2);
+          expect(between(now, last, i) - (playing ? between(own.rot, was.rot, i) : 0), `${at}: degrees in one frame beyond the clip's own`).toBeLessThan(20);
+        }
+        last = now.slice();
+      }
+      const free = createModelPlayer(m).update({ ...idle(time), stage }).rot;
+      for (let i = 0; i < m.bones.length; i++) expect(between(last, free, i), `from ${start} s, ${m.bones[i].name}: and it is as if it had never been`).toBeLessThan(1);
     }
   });
 });

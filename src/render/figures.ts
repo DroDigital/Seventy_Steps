@@ -23,6 +23,7 @@ import { isGateFrame } from '../data/gateFrames';
 import { gateFrame } from './gateFrames';
 import { createWorldMaterial } from './worldMaterial';
 import type { FigureSkin } from './figureSkin';
+import { takesStone } from './figureStone';
 import { echoFigure } from './echoFigure';
 import { ammoFigure, cacheFigure, keepsakeFigure, oilFigure, shardCacheFigure } from './groundPickups';
 
@@ -149,6 +150,7 @@ export function skeleton(rig: Rig, f: Frame): Figure {
 /** A figure's own world material, so a hit flash lights only this figure; `figure`: for its skin, placed by its joints (figureSkin.ts). */
 export function partMaterial(fig: Figure, texture: TextureKind, emissive = 0, figure = false): THREE.ShaderMaterial {
   const material = createWorldMaterial({ texture, uvScale: [0.5, 0.5], emissive, vertexColors: true, character: fig.character, coat: fig.character === 'creature' ? true : undefined, ...(figure && { figure }) }); // (the people take the realm's matter on what faces up, in the world shader: round 83)
+  if (fig.character === 'player' && !emissive) takesStone(material); // (a gaze can turn them to it, but not the flame they carry)
   fig.materials.push(material);
   return material;
 }

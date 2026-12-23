@@ -3,20 +3,21 @@ The star-spawn's eight arms (docs/creature_models/star_spawn.md: "an octopus tha
 no feet. The two in front are thick as trunks and bear its weight"): where each leaves the body, how long and how thick it is, the line
 it rests along, and how it is laid in a pose.
 
-An arm has no joint to bend at, so it is posed as one curve of its own length (`curve`): it leaves the body one way, bows out as far as
-its length asks, comes to a point (`P`: where it bears on the ground, or where it reaches) going another way, and what is left of it runs
-on from there, curling. Its bones are then laid along that curve, their turn about it carried on from the body and brought round so that
-the suckers lie on the ground where the arm does (`lay`). Left +x, ahead +z; metres. The solver of a frame is `solve`, read by
-star_spawn.py; the flesh laid on the arms is star_spawn_flesh.py's.
+An arm has no joint to bend at, so it is posed as one curve of its own length and its bones laid along it, the suckers down where it lies
+on the ground (tools/creatures/hose.py). Left +x, ahead +z; metres. The solver of a frame is `solve`, read by star_spawn.py; the flesh laid
+on the arms is star_spawn_flesh.py's.
 """
 
 from __future__ import annotations
 
+from functools import partial
 from math import cos, radians, sin
 
 import numpy as np
 
-from rig import between, qinv, qmul, qrot, quat
+import hose
+from hose import UP, floored, hung, unit  # noqa: F401  (star_spawn*.py read them here, with the rest of what lays an arm)
+from rig import qrot
 
 FRONT, SIDE, HIND, TAIL = 'arm', 'side', 'hind', 'tail'
 NAMES = tuple(k + s for k in (FRONT, SIDE, HIND, TAIL) for s in 'RL')
@@ -37,9 +38,6 @@ KIND = {
 }
 # How each arm curls from where it bears to its tip as it is carried (radians a metre there and at its tip): outward, away from the middle.
 CURL = {FRONT: (0.5, 3.6), SIDE: (0.4, 3.6), HIND: (0.3, 4.6), TAIL: (-0.3, -4.0)}
-DOWN = np.array([0.0, -1.0, 0.0])
-UP = np.array([0.0, 1.0, 0.0])
-
 
 def kind(name):
     return KIND[name[:-1]]
@@ -76,89 +74,10 @@ def out(name, how='out'):
     return v / np.linalg.norm(v)
 
 
-def unit(v):
-    v = np.asarray(v, float)
-    n = float(np.linalg.norm(v))
-    return v / n if n > 1e-9 else np.array([0.0, 0.0, 1.0])
-
-
-_U = np.linspace(0.0, 1.0, 41)
-_H = np.stack([2 * _U ** 3 - 3 * _U ** 2 + 1, _U ** 3 - 2 * _U ** 2 + _U, -2 * _U ** 3 + 3 * _U ** 2, _U ** 3 - _U ** 2], 1)
-_B = 16.0 * _U ** 2 * (1.0 - _U) ** 2  # a bow that leaves both ends as they were
-
-
-def _bearing(a, s, p, t, length, bow, pull):
-    """The curve from `a` (going `s`) to `p` (going `t`), `length` long: the slack taken up by a bow toward `bow`; drawn straighter where
-    there is none to spare, and cut short of `p` where it cannot reach."""
-    chord = p - a
-    far = float(np.linalg.norm(chord))
-    if far > 0.995 * length:
-        p = a + chord * (0.995 * length / far)
-    line = lambda m, b: _H[:, :1] * a + _H[:, 2:3] * p + m * (_H[:, 1:2] * s + _H[:, 3:4] * t) + (b * _B)[:, None] * bow  # noqa: E731
-    size = lambda q: float(np.linalg.norm(np.diff(q, axis=0), axis=1).sum())  # noqa: E731
-    m = pull * length
-    if size(line(m, 0.0)) > length:
-        lo, hi = 0.0, m
-        for _ in range(18):
-            mid = 0.5 * (lo + hi)
-            lo, hi = (mid, hi) if size(line(mid, 0.0)) < length else (lo, mid)
-        return line(lo, 0.0)
-    lo, hi = 0.0, length
-    for _ in range(18):
-        mid = 0.5 * (lo + hi)
-        lo, hi = (mid, hi) if size(line(m, mid)) < length else (lo, mid)
-    return line(m, lo)
-
-
-def curve(name, a, s, p, t, at, bow, curl, normal, lie):
-    """An arm's joints (n + 1), root first: from `a` going `s` to `p` going `t` by `at` of its length, bowed toward `bow`; then on, curling
-    about `normal` at `curl[0]` radians a metre where it leaves `p` and `curl[1]` at its tip. `lie` (0..1): how far it lies on the ground
-    from there, sinking as it thins."""
-    k = kind(name)
-    n, whole = k['n'], k['length']
-    used = at * whole
-    q = _bearing(a, s, p, t, used, bow, k['pull'])
-    run = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
-    left = whole - used
-    if left > 1e-6:
-        m = 28
-        r = np.linspace(0.0, left, m + 1)[1:]
-        mid = r - 0.5 * left / m
-        turn = curl[0] * mid + (curl[1] - curl[0]) * mid * mid / (2.0 * left)
-        flat = unit(t - normal * float(t @ normal)) if lie > 0.0 else t
-        flat = unit(t + (flat - t) * lie)
-        across = np.cross(normal, flat)
-        way = np.cos(turn)[:, None] * flat + np.sin(turn)[:, None] * across
-        steps = way * (left / m)
-        g = girth(name, np.concatenate([[used], used + r]) / whole)
-        steps[:, 1] += lie * np.diff(g)
-        q = np.concatenate([q, q[-1] + np.cumsum(steps, axis=0)])
-        run = np.concatenate([run, run[-1] + r])
-    s_at = np.linspace(0.0, whole, n + 1)
-    return np.stack([np.interp(s_at, run, q[:, i]) for i in range(3)], 1)
-
-
-def _held(joints, a, step, at):
-    """Where the arm's bones, each `step` long, have come to by `at` of the arm (its joints as the curve has them only say which way)."""
-    d = np.diff(joints, axis=0)
-    d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9)
-    f = at * len(d)
-    i = min(int(f), len(d) - 1)
-    return a + step * (d[:i].sum(0) + (f - i) * d[i]), d
-
-
 def ways(name, a, s, p, t, at, bow, curl, normal, lie, tries=3):
-    """The way each bone points (n, 3), the point `p` met by the bones themselves and not only by the curve (in so many `tries`)."""
-    step = kind(name)['length'] / kind(name)['n']
-    goal = np.array(p, float)
-    for _ in range(tries):
-        d = curve(name, a, s, goal, t, at, bow, curl, normal, lie)
-        here, d = _held(d, a, step, at)
-        miss = p - here
-        if float(miss @ miss) < 1e-7:
-            break
-        goal = goal + miss
-    return d, float(np.linalg.norm(p - here))
+    """The way each bone of an arm points, and how far short of `p` they fall (hose.ways)."""
+    k = kind(name)
+    return hose.ways(k['n'], k['length'], k['pull'], partial(girth, name), a, s, p, t, at, bow, curl, normal, lie, tries)
 
 
 # --- at rest ---
@@ -203,88 +122,19 @@ def rest(name):
 
 def under(name, i):
     """The side of bone `i` the suckers are on, at rest."""
-    j = rest(name)
-    d = unit(j[i + 1] - j[i])
-    v = DOWN - d * float(DOWN @ d)
-    if np.linalg.norm(v) < 0.2:  # (a bone standing on end: the side toward the body)
-        inward = -(j[i] * [1.0, 0.0, 1.0])
-        v = inward - d * float(inward @ d)
-    return unit(v)
+    return hose.under(rest(name), i)
 
 
 # --- in a pose ---
 
 def lay(name, d, up_q, lie, roll, at):
-    """Each bone's turn (local, by its parent's) for the ways `d`: carried on from the body one to the next, and turned about the arm so that
-    where it bears its suckers are down (`lie` of the way), `roll` degrees more by its tip."""
-    j = rest(name)
-    n = len(d)
-    qs, prev = [], up_q
-    for i in range(n):
-        q = qmul(between(qrot(prev, unit(j[i + 1] - j[i])), d[i]), prev)
-        qs.append(q)
-        prev = q
-    k = min(int(at * n + 0.5), n - 1)
-    turn = 0.0
-    if lie > 0.0:
-        w = qrot(qs[k], under(name, k))
-        want = DOWN - d[k] * float(DOWN @ d[k])
-        if np.linalg.norm(want) > 0.05:
-            want = unit(want)
-            turn = float(np.arctan2(np.cross(w, want) @ d[k], w @ want)) * lie
-    res, up = {}, up_q
-    for i, b in enumerate(bones(name)):
-        share = min(1.0, (i + 0.5) / max(k, 1))
-        q = qmul(quat(d[i], np.degrees(turn * share) + roll * (i + 0.5) / n), qs[i])
-        res[b] = qmul(qinv(up), q)
-        up = q
-    return res
+    """Each bone's turn for the ways `d` (hose.lay)."""
+    return dict(zip(bones(name), hose.lay(rest(name), d, up_q, lie, roll, at)))
 
 
 def thrown(name, yaw, tilt):
-    """An arm thrown through the air: the way each bone goes, from the bearing (degrees to its left of ahead) and the height (degrees up) at
-    its root, its middle and its end."""
-    n = kind(name)['n']
-    u = (np.arange(n) + 0.5) / n
-    w = np.stack([(1 - u) * (1 - 2 * u), 4 * u * (1 - u), u * (2 * u - 1)], 1)
-    a, b = np.radians(w @ np.asarray(yaw, float)), np.radians(w @ np.asarray(tilt, float))
-    return np.stack([np.sin(a) * np.cos(b), np.sin(b), np.cos(a) * np.cos(b)], 1)
-
-
-def floored(d, start, step, low):
-    """The ways `d` of an arm's links, each `step` long, from `start`: whatever would pass under the ground is laid along it instead, the
-    deeper it would have gone the more the way the first link goes. `low`: the least height of each link's far end."""
-    d, y = np.array(d, float), float(start[1])
-    first = float(np.arctan2(d[0, 0], d[0, 2]))
-    for i in range(len(d)):
-        least = (low[i] - y) / step
-        if d[i, 1] < least:
-            goes = float(np.arctan2(d[i, 0], d[i, 2]))
-            k = min(1.0, (least - d[i, 1]) / 0.6) * (1.0 - float(np.hypot(d[i, 0], d[i, 2])) ** 2)
-            goes += (3.0 - 2.0 * k) * k * k * float(np.arctan2(np.sin(first - goes), np.cos(first - goes)))
-            up = float(np.clip(least, -1.0, 1.0))
-            d[i] = np.array([np.sin(goes), 0.0, np.cos(goes)]) * np.sqrt(1.0 - up * up) + UP * up
-        y += step * d[i, 1]
-    return d
-
-
-FEELS = 0.5  # of a link's length above the ground: where what hangs begins to give to it
-
-
-def hung(d, start, step, low, lean):
-    """`floored`, for what hangs plumb and so has hardly a way of its own to lie: it goes ahead or back as it hangs and always out toward `lean`
-    (level), so that one swept from back to front goes round by its side; and it begins to before it touches: nothing snaps over."""
-    d, y = np.array(d, float), float(start[1])
-    for i in range(len(d)):
-        least = (low[i] - y) / step
-        near = max(0.0, FEELS - abs(d[i, 1] - least)) / FEELS
-        up = float(np.clip(max(d[i, 1], least) + near * near * FEELS / 4.0, -1.0, 1.0))
-        far = float(np.sqrt(1.0 - up * up))
-        give = min(1.0, (up - d[i, 1]) / 0.25)
-        level = (1.0 - give) * d[i] * [1.0, 0.0, 1.0] + give * far * unit(d[i] * [0.5, 0.0, 2.0] + lean)
-        d[i] = unit(level + 1e-6 * np.asarray(lean)) * far + UP * up
-        y += step * d[i, 1]
-    return d
+    """An arm thrown through the air: the way each bone goes (hose.thrown)."""
+    return hose.thrown(kind(name)['n'], yaw, tilt)
 
 
 def base():

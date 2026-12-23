@@ -261,7 +261,7 @@ describe('the creatures that have a model', () => {
         const c = [qy * p[2] - qz * p[1] + qw * p[0], qz * p[0] - qx * p[2] + qw * p[1], qx * p[1] - qy * p[0] + qw * p[2]];
         const turned = [p[0] + 2 * (qy * c[2] - qz * c[1]), p[1] + 2 * (qz * c[0] - qx * c[2]), p[2] + 2 * (qx * c[1] - qy * c[0])];
         expect(Math.hypot(place.x + tx + size * turned[0] - by.x, place.y + ty + size * turned[1] - by.y, place.z + tz + size * turned[2] - by.z), `${id} ${m.bones[b].name}`).toBeLessThan(2e-3);
-        expect(Math.hypot(tx, ty, tz), 'measured from the body, not from the world').toBeLessThan(Math.max(10, m.box[4] * 2)); // (a colossus's own bones lie further from its feet than 10 m)
+        expect(Math.hypot(tx, ty, tz), 'measured from the body, not from the world').toBeLessThan(Math.max(10, m.box[4] * 2, m.height * 2)); // (a colossus's own bones lie further from its feet than 10 m; and a bone turned right about carries its origin twice as far off as it stands itself, as the end of Ghatanothoa's trunk does, twenty metres up: 2026-12-22)
       }
     }
   });

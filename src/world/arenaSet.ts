@@ -158,7 +158,7 @@ function flank(p: Prop, spot: Spot): void {
 }
 
 /** An arena's set: its props, in the order its puts name them. `taken` (a hall's: its walls, pillars and doorways) turns away a piece that would stand where something is. */
-export function arenaSet(set: ArenaSet, s: SetSite, taken?: (p: Prop) => boolean): Prop[] {
+export function arenaSet(set: ArenaSet, s: SetSite, taken?: (p: Prop, piece: Piece) => boolean): Prop[] {
   const rng = createRng((hash2(Math.round(s.x), Math.round(s.z), WORLD.seed + 61) * 4294967296) >>> 0);
   const kept: { p: Prop; join: boolean }[] = [];
   const out: Prop[] = [];
@@ -167,7 +167,7 @@ export function arenaSet(set: ArenaSet, s: SetSite, taken?: (p: Prop) => boolean
       const p = prop(piece, spot, s.y, yawOf(layoutFace(where), spot, s, rng), rng);
       if (!p) continue;
       if ('lane' in where && spot.side) flank(p, spot);
-      if (taken?.(p)) continue;
+      if (taken?.(p, piece)) continue;
       if (propColliders(p).length) {
         if (blocks(p, s, !!piece.heart)) continue;
         const join = !!piece.join;

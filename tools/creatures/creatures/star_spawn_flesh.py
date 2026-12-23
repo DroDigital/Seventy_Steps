@@ -9,11 +9,11 @@ far along it and how far round (`on_arm`), and how far it is from the body's own
 
 from __future__ import annotations
 
-import hashlib
-import os
+from functools import partial
 
 import numpy as np
 
+import one_skin
 import sdf
 import star_spawn_arms as arms
 import star_spawn_source as source
@@ -24,8 +24,6 @@ SHAPE = 'v11'  # (bumped when the making changes: the kept body is made again)
 GROWN = 3.80  # how high the download is grown: let down on its arms it is carried under 3.3 m, and rears to 4.18
 MIDDLE = 0.0125  # its middle across, in its own size
 VOXEL = 0.026
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WORK = os.path.join(HERE, 'build', source.ID)
 
 EYES = {'L': ((0.1009, 0.7127, 0.1818), 0.0458), 'R': ((-0.0651, 0.7042, 0.1945), 0.0396)}  # each ball in the download: centre, radius
 BALL = 0.210  # metres: the balls it is given, its lids and brow drawn out about them (it was made with smaller ones, not of a size)
@@ -39,7 +37,7 @@ UNDER = np.radians(76.0)  # where the middle of the suckered side lies round the
 PATTERN = (0.06, 0.62)  # the stretch of that arm whose relief is clean (its tip is another thing's)
 REPEAT = 11.3  # that stretch's length in the arm's own girths
 
-_MADE, _TREES = {}, {}
+_MADE = {}
 
 
 def grown(q):
@@ -129,182 +127,38 @@ def _drawn(P, T):
     return q
 
 
-def _kept(name, key, make):
-    """Arrays kept in the work folder under a key of what made them."""
-    path = os.path.join(WORK, f'{name}_{hashlib.sha1(repr(key).encode()).hexdigest()[:12]}.npz')
-    if os.path.exists(path):
-        d = np.load(path)
-        return [d[k] for k in d.files]
-    out = make()
-    np.savez(path, *out)
-    return out
+# --- the arm made alone, unrolled, and the arms on their rest lines ---
 
-
-# --- the arm made alone, unrolled ---
-
-def relief():
-    """The generated arm unrolled: how far its skin stands from its own girth (A, U), its colour (A, U, 3), and the first again with its
-    suckers smoothed away (they are finer than the mesh: the page has them); its root at column 0, the middle of its suckered side at
-    row A / 2."""
-    if 'relief' not in _MADE:
-        _MADE['relief'] = _kept('relief', ('v3', UNDER), _unroll)
-    return _MADE['relief']
-
-
-def _unroll(U=200, A=72):
-    from scipy.ndimage import distance_transform_edt, gaussian_filter
+def _tube():
     from tube_dress import Tube
-    t = Tube('star_spawn_arm', 0.185, light=30000, cut=0.14, root=np.array([0, 0.1, -0.5]))
-    a = (np.arctan2(t.y, t.x) - UNDER + np.pi) % (2 * np.pi)
-    ui, ai = np.clip((t.u * U).astype(int), 0, U - 1), (a / (2 * np.pi) * A).astype(int) % A
-    n, high, col = np.zeros((A, U)), np.zeros((A, U)), np.zeros((A, U, 3))
-    np.add.at(n, (ai, ui), 1)
-    np.add.at(high, (ai, ui), t.r / np.maximum(t.own_girth(t.u), 1e-4))
-    np.add.at(col, (ai, ui), t.colour(t.P))
-    near = distance_transform_edt(np.concatenate([n] * 3, 0) == 0, return_distances=False, return_indices=True)
-    whole = lambda m: np.concatenate([m] * 3, 0)[near[0], near[1]][A:2 * A]  # noqa: E731
-    high, col = whole(high / np.maximum(n, 1)), whole(col / np.maximum(n, 1)[..., None])
-    high = high / gaussian_filter(high, (A, 6), mode=('wrap', 'nearest'))  # (its own bends taken out: the relief alone)
-    wide = lambda a, u: gaussian_filter(high, (a, u), mode=('wrap', 'nearest'))  # noqa: E731
-    return [wide(0.6, 0.6), col, wide(3.5, 5.0)]
+    return Tube('star_spawn_arm', 0.185, light=30000, cut=0.14, root=np.array([0, 0.1, -0.5]))
 
 
-def _pattern(phase, round_):
-    """Where on the unrolled arm a point lies: `phase` in girths along, `round_` in turns from the middle of its back (0..1)."""
-    from numpy import interp
-    f = np.abs((phase / REPEAT + 1.0) % 2.0 - 1.0)  # (there and back again: no seam where the stretch is used twice)
-    u = PATTERN[0] + (PATTERN[1] - PATTERN[0]) * interp(f, (0, 1), (0, 1))
-    return u, round_ % 1.0
+RELIEF = one_skin.Relief(source.ID, ('v3', UNDER), _tube, UNDER, PATTERN, REPEAT)  # its ridges, its warts, its two rows of suckers (the page has them: they are finer than the mesh)
 
 
-def on_pattern(field, phase, round_):
-    """A field of the unrolled arm (A, U[, 3]) read there, smoothly."""
-    A, U = field.shape[:2]
-    u, r = _pattern(phase, round_)
-    x, y = u * U - 0.5, r * A - 0.5
-    x0, y0 = np.clip(np.floor(x).astype(int), 0, U - 2), np.floor(y).astype(int)
-    fx, fy = x - x0, y - y0
-    if field.ndim == 3:
-        fx, fy = fx[:, None], fy[:, None]
-    a, b = field[y0 % A, x0], field[y0 % A, x0 + 1]
-    c, d = field[(y0 + 1) % A, x0], field[(y0 + 1) % A, x0 + 1]
-    return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy
+def _deep(t):
+    """How much of the relief an arm keeps: less of it toward the tip, where it would be finer than the mesh."""
+    return 0.85 * smooth(1.0, 0.75, t)
 
 
-# --- the arms on their rest lines ---
-
-FINE = 24  # points of an arm's curve to a bone
-
-
-def spline(joints, m=FINE):
-    """The curve an arm's skin keeps as its bones turn (a quadratic B-spline of its joints, as `share` weights it): points, t in bones."""
-    n = len(joints) - 1
-    t = np.linspace(0.0, n, n * m + 1)
-    out = np.zeros((len(t), 3))
-    for b, w in _basis(t, n):
-        d = joints[b + 1] - joints[b]
-        out += w[:, None] * (joints[b] + (t - b)[:, None] * d)
-    return out, t
-
-
-def _basis(t, n):
-    """The three bones a place `t` along an arm rides, each with its weight: [(bone (N,), weight (N,))]."""
-    i = np.clip(np.floor(t).astype(int), 0, n - 1)
-    f = np.clip(t - i, 0.0, 1.0)
-    before, after = 0.5 * (1 - f) ** 2, 0.5 * f ** 2
-    before[i == 0], after[i == n - 1] = 0.0, 0.0
-    return [(np.maximum(i - 1, 0), before), (i, 1.0 - before - after), (np.minimum(i + 1, n - 1), after)]
-
-
-def _lines():
-    """Every arm's curve at rest, with the way its suckers face and how many girths of skin lie behind it, and one tree of them all."""
-    if 'tree' not in _TREES:
-        from scipy.spatial import cKDTree
-        P, own_arm, T, down, way, gone = [], [], [], [], [], []
-        for k, a in enumerate(arms.NAMES):
-            j = arms.rest(a)
-            n = len(j) - 1
-            c, t = spline(j)
-            d = np.gradient(c, axis=0)
-            d /= np.linalg.norm(d, axis=1, keepdims=True)
-            u = np.array([arms.under(a, i) for i in range(n)])
-            v = sum(w[:, None] * u[b] for b, w in _basis(t, n))
-            v -= d * (v * d).sum(1, keepdims=True)
-            v /= np.linalg.norm(v, axis=1, keepdims=True)
-            g = arms.girth(a, t / n)
-            step = arms.kind(a)['length'] / n * np.gradient(t)
-            P.append(c), T.append(t), down.append(v), way.append(d)
-            own_arm.append(np.full(len(c), k))
-            gone.append(np.cumsum(step / g))
-        _TREES['line'] = [np.concatenate(x) for x in (P, own_arm, T, down, way, gone)]
-        _TREES['tree'] = cKDTree(_TREES['line'][0])
-    return _TREES['tree'], _TREES['line']
-
-
-def _near(points, k=None):
-    """For each point, its place about the arm `k` (or the nearest by skin): arm, t in bones, distance from the arm's middle, girth there,
-    turns round it from the middle of its back, girths along it."""
-    _, (P, own_arm, T, down, way, gone) = _lines()
-    p = np.asarray(points, float)
-    best = None
-    for a in (range(len(arms.NAMES)) if k is None else (k,)):
-        on = own_arm == a
-        if ('t', a) not in _TREES:
-            from scipy.spatial import cKDTree
-            _TREES['t', a] = (cKDTree(P[on]), np.flatnonzero(on))
-        t_, idx = _TREES['t', a]
-        i = idx[t_.query(p, workers=-1)[1]]
-        off = p - P[i]
-        along = (off * way[i]).sum(1)  # (between two points of the curve: the rest of the way to the foot of the perpendicular)
-        ends = (T[i] <= 0.0) | (T[i] >= arms.kind(arms.NAMES[a])['n'])
-        off = off - np.where(ends, 0.0, along)[:, None] * way[i]
-        n = arms.kind(arms.NAMES[a])['n']
-        step = arms.kind(arms.NAMES[a])['length'] / n
-        t = np.clip(T[i] + np.where(ends, 0.0, along) / step, 0.0, n)
-        r = np.linalg.norm(off, axis=1)
-        g = arms.girth(arms.NAMES[a], t / n)
-        side = np.cross(way[i], down[i])
-        turn = np.arctan2((off * side).sum(1), (off * down[i]).sum(1)) / (2 * np.pi) + 0.5
-        got = np.stack([np.full(len(p), float(a)), t, r, g, turn, gone[i]], 1)
-        if best is None:
-            best = got
-        else:
-            better = got[:, 2] - got[:, 3] < best[:, 2] - best[:, 3]
-            best[better] = got[better]
-    return best
+def limbs():
+    """The eight arms at rest (one_skin.Limbs)."""
+    if 'limbs' not in _MADE:
+        _MADE['limbs'] = one_skin.Limbs([one_skin.Limb(a, arms.rest(a), arms.kind(a)['length'], partial(arms.girth, a), RELIEF, _deep) for a in arms.NAMES])
+    return _MADE['limbs']
 
 
 def on_arm(points, k=None):
     """(arm, t in bones, how far outside its skin, girth, turns round from its back, girths along) for each point."""
-    b = _near(points, k)
-    out = b.copy()
-    out[:, 2] = b[:, 2] - b[:, 3] * _relief_at(b)
-    return out
-
-
-def _relief_at(b):
-    n = np.array([arms.kind(a)['n'] for a in arms.NAMES])[b[:, 0].astype(int)]
-    deep = 0.85 * smooth(1.0, 0.75, b[:, 1] / n)  # (less of it toward the tip, where it would be finer than the mesh)
-    return 1.0 + deep * (np.clip(on_pattern(relief()[2], b[:, 5], b[:, 4]), 0.72, 1.30) - 1.0)
+    return limbs().on(points, k)
 
 
 # --- the body made one ---
 
-def _signed(Q, N, points, far):
-    """tripo_field.signed on every core, and a point deep inside told from one far outside (`far` either way)."""
-    from scipy.spatial import cKDTree
-    tree = _TREES.setdefault(('q', len(Q)), None) or cKDTree(Q)
-    _TREES['q', len(Q)] = tree
-    d, i = tree.query(points, k=4, distance_upper_bound=far, workers=-1)
-    miss, found = ~np.isfinite(d[:, 0]), np.isfinite(d)
-    i = np.where(found, i, 0)
-    side = (np.einsum('nkd,nkd->nk', points[:, None, :] - Q[i], N[i]) * found).sum(1)
-    return np.where(miss, far, np.sign(side) * np.where(miss, 0.0, d[:, 0]))
-
-
 def _trunk():
     """The download closed, its arms and its own eyes cut away: the points of its skin and their normals, triangles."""
-    return _kept('trunk', (SHAPE, GROWN, VOXEL, BALL, BAG, HANGS, RIDGES, RIDGE, KNOT, CHIN), _cut)
+    return one_skin.kept(source.ID, 'trunk', (SHAPE, GROWN, VOXEL, BALL, BAG, HANGS, RIDGES, RIDGE, KNOT, CHIN), _cut)
 
 
 def _cut():
@@ -315,7 +169,7 @@ def _cut():
     lo = np.array([-1.30, 0.95, -1.95])
     n = tuple(np.ceil((np.array([1.30, 4.05, 1.25]) - lo) / v).astype(int))
     g = tripo_field.grid(lo, n, v)
-    f = _signed(Q, N, g, 0.10)
+    f = one_skin.signed(Q, N, g, 0.10)
     solid = binary_fill_holes(np.pad((f < 0).reshape(n), 1))[1:-1, 1:-1, 1:-1].ravel()
     f = np.where(solid & (f > 0), -0.10, f)
     for line, r in source.tubes():
@@ -334,7 +188,7 @@ def _cut():
 def off_body(points, far=0.9):
     """How far each point is outside the body's own skin (its arms not counted), negative inside."""
     P, N, _ = _trunk()
-    return _signed(P, N, np.asarray(points, float), far)
+    return one_skin.signed(P, N, np.asarray(points, float), far)
 
 
 def shaped():
@@ -342,7 +196,7 @@ def shaped():
     if 'skin' not in _MADE:
         key = (SHAPE, GROWN, VOXEL, KNOT, CHIN, WEB, JOIN, BALL, BAG, HANGS, RIDGES, RIDGE, EASE, STOP, tuple(np.round(np.concatenate([arms.rest(a) for a in arms.NAMES]), 4).ravel()),
                tuple(tuple(k['girth']) + (k['taper'],) for k in arms.KIND.values()))
-        _MADE['skin'] = _kept('skin', key, _joined)
+        _MADE['skin'] = one_skin.kept(source.ID, 'skin', key, _joined)
     return _MADE['skin']
 
 
@@ -361,7 +215,7 @@ def _joined():
     hi = np.maximum(ends.max(0) + 0.45, P.max(0) + 0.15)
     lo[1] = -0.10
     n = np.ceil((hi - lo) / v).astype(int) + 1
-    limbs = np.full(tuple(n), 0.5, np.float32)
+    tubes = np.full(tuple(n), 0.5, np.float32)
     for k, a in enumerate(arms.NAMES):  # the arms, each on the grid about it
         j = arms.rest(a)
         r = arms.kind(a)['girth'][0] * 1.35 + WEB
@@ -369,87 +223,36 @@ def _joined():
         i1 = np.clip(np.ceil((j.max(0) + r - lo) / v).astype(int) + 1, 1, n)
         q = tripo_field.grid(lo + v * i0, i1 - i0, v)
         d = on_arm(q, k)[:, 2].astype(np.float32).reshape(tuple(i1 - i0))
-        box = limbs[i0[0]:i1[0], i0[1]:i1[1], i0[2]:i1[2]]
+        box = tubes[i0[0]:i1[0], i0[1]:i1[1], i0[2]:i1[2]]
         box[...] = sdf.smin(box, d, WEB)
     i0 = np.clip(np.floor((P.min(0) - 0.35 - lo) / v).astype(int), 0, n - 1)
     i1 = np.clip(np.ceil((P.max(0) + 0.35 - lo) / v).astype(int) + 1, 1, n)
     q = tripo_field.grid(lo + v * i0, i1 - i0, v)
     m = tuple(i1 - i0)
-    f = _signed(P, N, q, 0.25).reshape(m)
+    f = one_skin.signed(P, N, q, 0.25).reshape(m)
     solid = binary_fill_holes(np.pad(f < 0, 1))[1:-1, 1:-1, 1:-1]
     f = np.where(solid & (f > 0), -0.25, f).astype(np.float32)
-    whole = limbs.copy()
+    whole = tubes.copy()
     box = whole[i0[0]:i1[0], i0[1]:i1[1], i0[2]:i1[2]]
     box[...] = sdf.smin(box, f, JOIN)
     for s in 'LR':  # (the sockets Tripo left run back into the head and meet there: flesh behind each ball)
         back = np.linalg.norm(q - (eye(s) - 0.10 * _ahead(s)), axis=1) - (BALL + 0.05)
         box[...] = sdf.smin(box, back.reshape(m).astype(np.float32), 0.03)
-    box[...] = _stopped(box)
+    box[...] = one_skin.stopped(box, VOXEL, STOP)
     for s in 'LR':  # the balls taken out of their lids
         c, r = eye(s), BALL
         near = (np.linalg.norm(q - c, axis=1) - (r + 0.012)).reshape(m).astype(np.float32)
         box[...] = -sdf.smin(-box, near, 0.01)
-    pts, quads = tripo_field.largest(*sdf.surface_nets(_unpinched(whole), lo, v))
+    pts, quads = tripo_field.largest(*sdf.surface_nets(one_skin.unpinched(whole), lo, v))
     return [_eased(pts, quads), quads]
 
 
 STOP = 3  # voxels: a gap narrower than twice this between two folds is flesh
-
-
-def _stopped(f):
-    """The field with its cracks and the holes that run through its folds stopped: no page and no collapse can carry them."""
-    from scipy.ndimage import distance_transform_edt
-    solid = np.pad(f < 0, STOP + 1)
-    grown_ = distance_transform_edt(~solid) <= STOP
-    shut = distance_transform_edt(grown_) > STOP
-    k = STOP + 1
-    new = shut[k:-k, k:-k, k:-k] & (f >= 0)
-    return np.where(new, -0.35 * VOXEL, f).astype(np.float32)
-
-
-def _unpinched(f, least=0.002):
-    """The field with no square of four corners that is in, out, in, out: two sheets of the skin would meet there along one edge, which
-    neither unwraps nor collapses. The corner nearest the skin changes sides."""
-    f = f.copy()
-    for _ in range(12):
-        changed = 0
-        for a, b in ((0, 1), (0, 2), (1, 2)):
-            at = lambda i, j: tuple(slice(i if x == a else j if x == b else 0, (i if x == a else j if x == b else 0) - 1 or None) if x in (a, b) else slice(None) for x in range(3))  # noqa: E731,B023
-            q = np.stack([f[at(0, 0)], f[at(0, 1)], f[at(1, 1)], f[at(1, 0)]])
-            s = q < 0
-            bad = np.argwhere((s[0] == s[2]) & (s[1] == s[3]) & (s[0] != s[1]))
-            if not len(bad):
-                continue
-            changed += len(bad)
-            vals = q[:, bad[:, 0], bad[:, 1], bad[:, 2]]
-            who = np.abs(vals).argmin(0)
-            step = np.array([(0, 0), (0, 1), (1, 1), (1, 0)])[who]
-            to = bad.copy()
-            to[:, a] += step[:, 0]
-            to[:, b] += step[:, 1]
-            to = np.unique(to, axis=0)
-            i = tuple(to.T)
-            f[i] = np.where(f[i] < 0, least, -least)
-        if not changed:
-            return f
-    return f
-
-
 EASE = (45, 0.25)  # rounds of easing, and the metres about an eye that keep their edges
 
 
 def _eased(P, F):
-    """The skin with what is finer than its mesh will be eased out of it (Taubin's two steps: it does not shrink), the lids left sharp."""
-    from scipy.sparse import coo_matrix
+    """The skin with what is finer than its mesh will be eased out of it, the lids left sharp."""
     rounds, keep = EASE
-    a, b = F.ravel(), np.roll(F, -1, 1).ravel()
-    A = coo_matrix((np.ones(2 * len(a)), (np.r_[a, b], np.r_[b, a])), shape=(len(P), len(P))).tocsr()
-    A.data[:] = 1.0
-    deg = np.asarray(A.sum(1)).ravel()[:, None]
     near = np.min([np.linalg.norm(P - eye(s), axis=1) for s in 'LR'], 0)
-    on = smooth(keep, keep + 0.25, near)[:, None]
-    P = P.copy()
-    for _ in range(rounds):
-        for step in (0.5, -0.53):
-            P += step * on * ((A @ P) / deg - P)
-    return P
+    return one_skin.eased(P, F, rounds, smooth(keep, keep + 0.25, near))

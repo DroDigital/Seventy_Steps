@@ -10,12 +10,14 @@
 import * as THREE from 'three';
 import type { Entity } from '../core/ecs';
 import { FLASK } from '../data/fxTuning';
+import { CRYPT } from '../data/yaddithGho';
 import type { Game } from '../systems/components';
 import { createHalos } from './halos';
 import { partGeometry } from './playerParts';
 import { tint } from './meshKit';
 import type { Particles } from './particles';
 import { createWorldMaterial } from './worldMaterial';
+import { leavesLava } from './yaddithGho/lava';
 
 const rgb = (c: readonly number[], k = 1): [number, number, number] => [c[0] * k, c[1] * k, c[2] * k];
 const mix = (a: readonly number[], b: readonly number[], t: number): [number, number, number] => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -38,7 +40,7 @@ export function createFlaskFx(scene: THREE.Scene, g: Game, particles: Particles)
   }
   const halos = createHalos(24, 0.5);
   scene.add(halos.mesh);
-  const seen = new Map<Entity, { life0: number }>(); // fire pools already burst
+  const seen = new Map<Entity, { life0: number; lava: boolean }>(); // fire pools already burst (`lava`: a fire of rock, that flames less and does not smoke)
   const flashes: { x: number; y: number; z: number; r: number; t0: number }[] = [];
   let last = -1;
   let seed = 13;
@@ -110,12 +112,13 @@ export function createFlaskFx(scene: THREE.Scene, g: Game, particles: Particles)
         if (!p) continue;
         let s = seen.get(id);
         if (!s) {
-          seen.set(id, (s = { life0: Math.max(1, h.life) }));
+          seen.set(id, (s = { life0: Math.max(1, h.life), lava: !__DEMO__ && leavesLava(g, h.owner) }));
           burst(p.x, p.y, p.z, h.radius, time);
         }
         const dying = Math.min(1, h.life / (s.life0 * FLASK.fire.fade)); // 1 while it burns fully, falling to 0 as the oil is spent
         const area = h.radius * h.radius;
-        for (let k = dt * FLASK.fire.tongues * area * dying; k > 0; k--) {
+        const flames = !__DEMO__ && s.lava ? CRYPT.lava.flames : 1;
+        for (let k = dt * FLASK.fire.tongues * flames * area * dying; k > 0; k--) {
           if (k < 1 && rand() >= k) continue;
           const [a, d] = [rand() * Math.PI * 2, Math.sqrt(rand()) * h.radius * 0.95];
           const x = p.x + Math.cos(a) * d;
@@ -123,7 +126,7 @@ export function createFlaskFx(scene: THREE.Scene, g: Game, particles: Particles)
           flame(x, p.y + 0.1, z, spread(0.15), 1.2 + rand() * 1.3 - d * 0.1, spread(0.15), (0.75 + rand() * 0.7) * (1 - 0.4 * (d / h.radius)), 0.5 + rand() * 0.4);
         }
         for (let k = dt * FLASK.fire.embers * area * dying; k > 0; k--) if (k >= 1 || rand() < k) particles.spawn({ x: p.x + spread(h.radius * 0.8), y: p.y + 0.3, z: p.z + spread(h.radius * 0.8), vx: spread(0.5), vy: 1.6 + rand() * 1.8, vz: spread(0.5), life: 0.8 + rand() * 0.7, size: 0.1, grow: 0.3, color: rgb(FLASK.colour.core), alpha: 1, glow: true, drag: 0.8 });
-        for (let k = dt * FLASK.fire.smoke * area; k > 0; k--) if (k >= 1 || rand() < k) smoke(p.x + spread(h.radius * 0.6), p.y + 0.8, p.z + spread(h.radius * 0.6), 0.3, 1.1 + rand() * 0.6);
+        for (let k = s.lava ? 0 : dt * FLASK.fire.smoke * area; k > 0; k--) if (k >= 1 || rand() < k) smoke(p.x + spread(h.radius * 0.6), p.y + 0.8, p.z + spread(h.radius * 0.6), 0.3, 1.1 + rand() * 0.6);
         const flicker = 0.85 + 0.15 * Math.sin(time * 17 + id) * Math.sin(time * 7.3 + id * 2);
         halos.put(p.x, p.y + 0.6, p.z, h.radius * FLASK.fire.glow * flicker, FLASK.colour.flame, 0.6 * dying * flicker);
       }

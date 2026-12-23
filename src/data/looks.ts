@@ -14,7 +14,7 @@ import type { Vec3 } from './tuning';
 
 type Hex = `#${string}`;
 
-interface LookDef {
+export interface LookDef {
   grade: readonly [ink: Hex, shade: Hex, mid: Hex, high: Hex];
   native: number; // 0..1: the share of its own colour a pixel keeps through the grade
   accents: readonly [Hex, Hex];
@@ -48,7 +48,7 @@ export const hex = (s: string): Vec3 => {
 const scale = (c: Vec3, k: number): Vec3 => [c[0] * k, c[1] * k, c[2] * k];
 const mix = (a: Vec3, b: Vec3, t: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
-function look(d: LookDef): Look {
+export function look(d: LookDef): Look {
   const [horizon, zenith] = [hex(d.sky[0]), hex(d.sky[1])];
   const moon = hex(d.moon[0]);
   return {

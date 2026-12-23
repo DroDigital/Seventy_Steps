@@ -76,7 +76,7 @@ export function createEyeAdapt(post: PostPass, g: Game): EyeAdapt {
         const at = g.ecs.c.transform.get(g.player.id)?.pos;
         lit = at && g.overworld ? clamp(g.lit?.(at) ?? 0) : 0;
       }
-      const taken = Math.max(u.uFaint.value.x * 2, u.uFaint.value.y, u.uFade.value, u.uStone.value); // what a wound, a faint, a fall or a gaze has done to the picture's edge
+      const taken = Math.max(u.uFaint.value.x * 2, u.uFaint.value.y, u.uFade.value, u.uCrust.value); // what a wound, a faint, a fall or a gaze has done to the picture's edge
       const goal = allowed(g, enclosed, taken);
       amount += (goal - amount) * (1 - Math.exp(-dt / (goal < amount ? 0.35 : EYE.calm))); // goes quickly, returns slowly
       pool = ease(pool, poolOf(lit), dt);

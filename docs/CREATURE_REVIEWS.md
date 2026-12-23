@@ -4945,7 +4945,10 @@ ten reshapes, no replacements or cuts.** Keep the recorded lines, the deaths, th
   message.
 - **17a is built** (2026-12-22): `star_spawn` (Tripo HD `a2`, unrigged, its eight arms one Tripo arm laid eight times, our own
   108-bone skeleton), with its seven attacks at power 4.20, no cry and its corrected field note (decisions 2, 3 and 10). Its sheet’s
-  “Built” says how; 17b and 17c wait.
+  “Built” says how.
+- **17b is built** (2026-12-22): `ghatanothoa` (Tripo HD `a2`, unrigged, with one Tripo trunk and one Tripo tentacle laid sixteen
+  times, our own 173-bone skeleton), with its four reshaped blows, its longer wind-ups and its corrected field note (decisions 4, 8, 9 and
+  10), solid to its rim, and recalibrated (decision 12). Its sheet’s “Built” says how; 17c waits.
 
 ## Phase 17 sources
 

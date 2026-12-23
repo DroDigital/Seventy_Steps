@@ -32,7 +32,7 @@ import { createFurState, type FurState } from './colossusFur';
 import { createModelBatch, type ModelBatch } from './modelBatch';
 import type { CreatureModel } from './modelFormat';
 import { loadedModel, loadedModels } from './modelLoad';
-import { createModelPlayer, type HurtSide, type ModelPlayer, type MoveKind, type PlayInput } from './modelPlayer';
+import { createModelPlayer, risesOnItsOwn, type HurtSide, type ModelPlayer, type MoveKind, type PlayInput } from './modelPlayer';
 import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, sizeOf, skinTexels, type ChainState, type Placement, type Pose, type PoseScratch } from './modelPose';
 import { MODELS, MODEL_LOD, showsModel } from './modelSwitch';
 import { fillShown, showBody, unseenOf } from './modelShows';
@@ -46,7 +46,7 @@ import { createFormViews } from './formViews';
 import { capsulesNow } from './modelParts';
 import { layMarks } from './modelMarks';
 import { layContacts, MODEL_STEPS } from './modelSteps';
-import { artTexel, headOf } from './modelWeather';
+import { artTexel, gazeOf, headOf } from './modelWeather';
 import { swarmOf } from './modelSwarm';
 import { createSwarmBody, drawSwarm, type SwarmBody } from './modelSwarmViews';
 import type { Blood } from '../blood';
@@ -87,6 +87,8 @@ export interface ModelViews {
   capsules(id: Entity): Float32Array | undefined;
   /** The top of the head of creature `id` in the world, as last drawn as its model: where the rain breaks on it. */
   head(id: Entity): Readonly<{ x: number; y: number; z: number }> | undefined;
+  /** Where a gazer's own eyes are in the world, left, right, middle, as last drawn as its model (one with three: render/stoneGaze.ts). */
+  eyes(id: Entity): readonly Readonly<{ x: number; y: number; z: number }>[] | undefined;
   /** For the proof's pictures (tools/creature_shots.mjs): creatures drawn as their sprite though the switch is on, and creatures held at a frame of a clip. */
   readonly sprites: Set<Entity>;
   readonly pins: Map<Entity, { clip: string; frame: number }>;
@@ -94,7 +96,7 @@ export interface ModelViews {
   readonly stats: { drawn: number; triangles: number; markers: number; playing: Map<Entity, ModelPlayer['state']> };
 }
 
-interface Body { fur?: FurState; player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; shown?: Float32Array; caps?: Float32Array; head?: { x: number; y: number; z: number }; swarm?: SwarmBody; press?: Press; fell?: { input: PlayInput; place: Placement } }
+interface Body { fur?: FurState; player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; shown?: Float32Array; caps?: Float32Array; gaze?: { x: number; y: number; z: number }[]; head?: { x: number; y: number; z: number }; swarm?: SwarmBody; press?: Press; fell?: { input: PlayInput; place: Placement } }
 const HEAD = new Float32Array(16); // a row's first four texels, as the body being drawn has them
 const LIT = new Float32Array(3); // the colour of a light it carries, as far as that light burns now
 
@@ -141,7 +143,12 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     const fight = g.ecs.c.fight.get(entity);
     if (phase > 0 && fight) bodies.get(entity)?.player.act('phase', actsAt(fight), phase);
   });
-  g.events.on('BodyAct', ({ entity, act }) => bodies.get(entity)?.player.act(act, time)); // what a scene bids it do (data/cutscenes.ts `does`: the Hound's howl)
+  const bidden = new Map<Entity, { act: string; at: number }>(); // what a body was bid before it was first drawn
+  g.events.on('BodyAct', ({ entity, act }) => { // what a scene bids it do (data/cutscenes.ts `does`: the Hound's howl)
+    const body = bodies.get(entity);
+    if (body) body.player.act(act, time);
+    else bidden.set(entity, { act, at: time }); // (2026-12-22: Ghatanothoa comes up out of the floor as his scene opens, and it may open on the frame he is made: the act was lost, and he stood there whole)
+  });
 
   /** The first body of creature `d`, where its fight's change of phase has left it behind (its recipe's `husk`) and it is drawn as another, `model`. */
   const left = (d: ModelDraw, model: CreatureModel, fight: Fight | undefined): CreatureModel | undefined => {
@@ -210,6 +217,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     size: (id) => sizes.get(id),
     capsules: (id) => bodies.get(id)?.caps,
     head: (id) => (sizes.has(id) ? bodies.get(id)?.head : undefined), // (only one drawn as its model this frame)
+    eyes: (id) => (sizes.has(id) ? bodies.get(id)?.gaze : undefined),
     begin(now, camera) {
       frame = Math.min(0.1, Math.max(0, now - time));
       time = now;
@@ -230,6 +238,9 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       if (!body || body.model !== model) {
         bodies.set(d.id, (body = { player: createModelPlayer(model), chains: createChains(model, (d.id * 0.6180339887) % 1), model, x: d.x, z: d.z, yaw: d.yaw, at: -Infinity, seen: true, ghost: 0, dissolve: 0, swarm: spec ? createSwarmBody(model, spec, d.x, d.z, d.yaw, (d.id * 0.6180339887) % 1) : undefined }));
         if (fight && fight.phase > 0 && fight.phasedAt !== undefined) body.player.act('phase', actsAt(fight), fight.phase); // a phase's act begun in the body it leaves goes on in the new one (an act long over is let go at once)
+        const bid = bidden.get(d.id);
+        if (bid) body.player.act(bid.act, bid.at);
+        bidden.delete(d.id);
       }
       body.seen = true;
       const dt = Math.min(0.1, Math.max(0, time - body.at));
@@ -265,7 +276,8 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const batch = batchOf(model, recipe.skin ?? 'base', d.def.tier);
       const lodAt = (x: number, y: number, z: number): number => { const far = Math.hypot(x - eye.x, y - eye.y, z - eye.z) / Math.max(0.25, MODELS.detail); return far < MODEL_LOD[0] ? 0 : far < MODEL_LOD[1] ? 1 : 2; };
       const dissolve = d.look.dissolve === undefined ? 0 : Math.min(1, Math.max(0, (d.look.dissolve - GONE_FROM) / (1 - GONE_FROM)));
-      HEAD[0] = d.flash; HEAD[1] = 1 - Math.min(1, Math.max(0, d.look.opacity * (d.look.appear ?? 1))); HEAD[2] = dissolve; HEAD[3] = d.weird;
+      const appear = risesOnItsOwn(model, body.player.state.act) ? 1 : d.look.appear ?? 1; // how far a horror just roused has come into view (render/bossArrival.ts)
+      HEAD[0] = d.flash; HEAD[1] = 1 - Math.min(1, Math.max(0, d.look.opacity * appear)); HEAD[2] = dissolve; HEAD[3] = d.weird;
       const seen = 1 - HEAD[1]; // how far it is there to be seen at all, as its look has it
       const unseen = unseenOf(model); // a body never seen whole: a shimmer, and the parts its clips show (modelShows.ts)
       if (unseen) HEAD[1] = MODELS.whole ? 0 : showBody(unseen, (body.shown ??= new Float32Array(model.parts.length)), [pin ?? body.player.state, pin ? null : body.player.state.act], pin ? Infinity : dt, HEAD[1]);
@@ -278,7 +290,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const scale = bodyOf(d.def).height / model.height; // a model is built to its creature's capsule (data/bodies.ts): 1, but for a variant that stands taller than its base
       HEAD[8] = model.height * scale; HEAD[9] = d.y; HEAD[10] = (d.id * 12.9898) % 6.2832; HEAD[11] = artTexel(d.def, model.height * scale); // (the step its slips and its wavering under the water take)
       const across = (model.box[3] - model.box[0]) * 0.62 * scale; // (a horror's own death moves the whole of it, as its picture: data/bossDeaths.ts, render/creatureLook.ts)
-      const rise = (d.look.appear ?? 1) < 1 ? d.look.sink * 0.6 : 0; // a great body of earth or sea comes up out of the ground as it comes into view (render/bossArrival.ts), as far down as its picture began
+      const rise = appear < 1 ? d.look.sink * 0.6 : 0; // a great body of earth or sea comes up out of the ground as it comes into view (render/bossArrival.ts), as far down as its picture began
       const [px, py, pz] = [d.x + (d.look.drift?.x ?? 0) * across, d.y + ((d.look.lift ?? 0) - rise) * model.height * scale, d.z + (d.look.drift?.z ?? 0) * across];
       HEAD[12] = px; HEAD[13] = py; HEAD[14] = pz; HEAD[15] = d.wade; // (the sea it wades in, + 10000: render/bodyGround.ts)
       risen.own(d.id, d.cid, model, recipe.skin ?? 'base', scale, HEAD);
@@ -346,6 +358,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       layMarks(model, heard, mats, { id: d.id, yaw: place.yaw, scale, time }, blood); // its own sounds and its blood, wherever its clips mark them (modelMarks.ts)
       heard.length = 0;
       body.head = headOf(model, mats, body.head); // where the rain breaks on it (render/bodyWeather.ts)
+      body.gaze = gazeOf(model, mats, body.gaze); // where a gaze that is bent on the investigator comes from (render/stoneGaze.ts)
       if (struck) {
         gore.settle(struck, { id: d.id, model, skin: recipe.skin ?? 'base', key, mats, scale, rows, o, time, dissolve: d.look.dissolve ?? 0 });
         gore.fill(struck, rows, o);
@@ -394,6 +407,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     },
     forget(live) {
       for (const id of bodies.keys()) if (!live.has(id)) (bodies.delete(id), stats.playing.delete(id), MODEL_STEPS.own.delete(id));
+      for (const id of bidden.keys()) if (!live.has(id)) bidden.delete(id);
       gore.forget(live);
       forms.forget(live);
       remains.forget(live);

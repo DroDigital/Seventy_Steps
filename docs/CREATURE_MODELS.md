@@ -224,11 +224,18 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   moon and by lantern in the running game. It rises to its whole height once, when it first makes you out; the arm it pours into the
   paving comes up at your feet in its own skin; what is cut from it falls limp and crawls home; and it squeezes through doorways lower
   than itself, as an octopus does (docs/DECISIONS.md).
+- **Phase 17b is built** (2026-12-22): Ghatanothoa, at the horror budget raised for its seventeen limbs (20,202 / 9,500 / 3,999
+  triangles, 1024 px page): `ghatanothoa` (Tripo HD `a2`, unrigged, one Tripo tentacle laid sixteen times and one Tripo trunk as one
+  skin with it, our own 173-bone skeleton, 31 clips, `ghatan_*`), `check.py` clean, seen by moon and by lantern in the running game. Its
+  scene opens on black and it comes up out of the floor of itself, blind, and opens its eyes one after another; from half its life its
+  trunk stands reared and its four front arms are down through the floor, two of which come up under you in their own skin; and it bows to
+  a blade at the pace so much flesh would fall. It is recalibrated (docs/DECISIONS.md). At the author’s word his gaze and his hall were made
+  anew with him: his sheet’s last sections.
 - **[Phase 17 is on paper](CREATURE_REVIEWS.md#phase-17-decisions)** (2026-12-21). Mu and R’lyeh follow the Dreamlands in the
   order of play, reviewed beside Phase 16 on a branch of their own. Three sheets cover the star-spawn, Ghatanothoa and
   Cthulhu, each read from pictures by thirty artists or more, and Cthulhu’s from Lovecraft’s own two drawings as well. The
   attack tables (§§67–68) include every link. The author has adopted all thirteen decisions as written. It is built in three
-  groups (decision 13): 17a, the star-spawn, is built; 17b, Ghatanothoa, and 17c, Cthulhu, wait for the author’s word.
+  groups (decision 13): 17a, the star-spawn, and 17b, Ghatanothoa, are built; 17c, Cthulhu, waits for the author’s word.
 - **Phase 15d is built** (2026-12-21): the Black Ziggurat's twins at the horror budget raised for their chains (19,000 / 9,000 / 3,600
   triangles, 1024 px page), redrawn at the author's word from the references they chose (§6): `nug` (Tripo HD `a3`, unrigged, a
   headless pale mass on clawed forelimbs and hooves with a vertical maw, our own 95-bone skeleton, six crown feelers, two eye stalks

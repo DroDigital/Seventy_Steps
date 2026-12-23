@@ -1,16 +1,18 @@
 /**
  * Draws what boss fights put into the world (spec §3E): bolts (boltViews.ts), pools
  * as sickly discs on the ground, the arenas' props (a lamp: its post, and while it is lit its flame
- * and a faint circle of light where a light-bound boss burns; a monolith of Mu; the Alert, riding
- * the flood; Shub-Niggurath's spawning roots; Yog-Sothoth's floating spheres), the flood's water,
- * and under hidden_platforms the void over its floor with the platforms the enlightened see.
+ * and a faint circle of light where a light-bound boss burns; a standing stone of Mu, which is
+ * yaddithGho/standingStone.ts; the Alert, riding the flood; Shub-Niggurath's spawning roots;
+ * Yog-Sothoth's floating spheres), the flood's water, and under hidden_platforms the void over its
+ * floor with the platforms the enlightened see.
  * Bolts, pools and props have models starting with `fx:`. Read-only on the simulation.
  */
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Entity } from '../core/ecs';
-import { BOSS, REALITY, YOG } from '../data/tuning';
+import type { V3, XZ } from '../core/geom';
+import { REALITY, YOG } from '../data/tuning';
 import { engagedFights } from '../systems/bossFight';
 import type { Fight, Game, Prop } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
@@ -18,9 +20,11 @@ import { hooksOf, platformsOf, platformsShown } from '../systems/reality';
 import { AOE_SKIN, aoeLook } from './aoeLook';
 import { attackLook, isThemed } from './attackLook';
 import { createBoltViews } from './boltViews';
-import { box, tileUv, tint } from './meshKit';
+import { box, tint } from './meshKit';
 import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import { createWorldMaterial } from './worldMaterial';
+import { coolLava, lavaPool, leavesLava } from './yaddithGho/lava';
+import { standingStone } from './yaddithGho/standingStone';
 
 export const FX_PREFIX = 'fx:';
 
@@ -70,16 +74,6 @@ function abyss(f: Fight): THREE.Group {
   return root;
 }
 
-/** A standing stone of Mu: dark, banded with faint glyphs. */
-function monolith(): THREE.Group {
-  const [w, h] = BOSS.monolith;
-  const root = new THREE.Group();
-  root.add(new THREE.Mesh(tileUv(box(w, h, w, 0, h / 2, 0, scaleRgb(BASE.charcoal, 2.2), 0.5), w, h), createWorldMaterial({ texture: 'stone', seed: 9, vertexColors: true })));
-  const bands = [1.2, 2.6, 4.4, 6.1].map((y) => box(w + 0.1, 0.1, w + 0.1, 0, y, 0, ANOMALY.purple)); // 5 cm proud: nearer, the PS1's snapping sank them into the stone (round 19)
-  root.add(new THREE.Mesh(mergeGeometries(bands), createWorldMaterial({ texture: 'stone', emissive: 0.8, vertexColors: true })));
-  return root;
-}
-
 /** The Alert: a steam yacht's hull, cabin, funnel and mast, bows toward +z. */
 function ship(): THREE.Group {
   const wood = scaleRgb(mixRgb(BASE.bone, BASE.rust, 0.45), 1.1); // weathered white paint, pale enough to find in the dark
@@ -113,7 +107,8 @@ function sphere(): THREE.Group {
   return root;
 }
 
-const PROPS: Record<Prop['kind'], () => THREE.Group> = { lamp, monolith, ship, root, sphere };
+/** What each kind of prop is drawn as; `at` its place, `heart` the fight's own. */
+const PROPS: Record<Prop['kind'], (at: V3, heart: XZ) => THREE.Group> = { lamp, monolith: __DEMO__ ? () => new THREE.Group() : standingStone, ship, root, sphere };
 
 export function createFightViews(scene: THREE.Scene, g: Game): FightViews {
   const voids = new Map<Fight, THREE.Group>();
@@ -132,7 +127,7 @@ export function createFightViews(scene: THREE.Scene, g: Game): FightViews {
       const who = creatureOf(g, h.owner)?.id;
       const look = aoeLook(who);
       const ink = isThemed(who) ? mixRgb(attackLook(g, h.owner).danger, BASE.bone, 0.2) : undefined; // (the lifted colour: a pool that hurts is a pool that is seen)
-      const mesh = pool(h.radius, h.fire, ink, look.motif);
+      const mesh = !__DEMO__ && h.fire && leavesLava(g, h.owner) ? lavaPool(h.radius) : pool(h.radius, h.fire, ink, look.motif);
       mesh.userData.life0 = Math.max(1, h.life);
       mesh.position.set(p.x, p.y + 0.05, p.z);
       scene.add(mesh);
@@ -140,11 +135,13 @@ export function createFightViews(scene: THREE.Scene, g: Game): FightViews {
     }
     for (const [id, h] of c.hazard) { // burning oil dwindles as it is spent (round 29)
       const v = views.get(id);
-      if (h.fire && v) v.scale.setScalar(0.5 + 0.5 * Math.min(1, h.life / (v.userData.life0 * 0.3)));
+      if (!__DEMO__ && v?.name === 'lava') coolLava(v, h.life / v.userData.life0);
+      else if (h.fire && v) v.scale.setScalar(0.5 + 0.5 * Math.min(1, h.life / (v.userData.life0 * 0.3)));
     }
     for (const [id, prop] of c.prop) {
       if (views.has(id)) continue;
-      const root = PROPS[prop.kind]();
+      const at = c.transform.get(id)!.pos;
+      const root = PROPS[prop.kind](at, c.fight.get(prop.owner)?.arena ?? at);
       scene.add(root);
       views.set(id, root);
     }

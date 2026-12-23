@@ -3,8 +3,8 @@
  * down between the stones, to come up under your feet"). Where a mark with the look `tentacle` bursts and its creature is drawn as its
  * model, what comes up is that model's own arm in its own skin, thinned as it went down, every other part drawn away at its joint as a
  * severed piece's is (shaders/skin.ts): thrust up out of the paving between the spot and its body, it leans over and closes round the
- * spot in a coil, its suckers inward, on whoever stands there or on nothing, and is drawn down again. Which arm, how tall and for how
- * long: data/creatureFx.ts RISEN_ARMS. Every other horror's marked ground sends up the deep's dark tentacle (render/strikeTentacles.ts).
+ * spot in a coil, its suckers inward, on whoever stands there or on nothing, and is drawn down again. Which arm, how tall, how wide and
+ * for how long: data/creatureFx.ts RISEN_ARMS. Every other horror's marked ground sends up the deep's dark tentacle (render/strikeTentacles.ts).
  * Read-only on the simulation. No Three.js.
  */
 
@@ -19,12 +19,10 @@ import { MODEL_STEPS } from './modelSteps';
 
 /** How it closes (the shape of the motion; its size and its life are the creature's, RISEN_ARMS). */
 export const RISEN = {
-  beside: 0.62, // metres from the spot's middle that it breaks the stones, and that its coil closes to
-  open: 2.4, // metres its curve is wide of, as it comes up
   lean: 1.05, // radians it leans over from the upright, past its first third
   end: 0.4, // how much closer its end curls than the rest, a share
-  trail: 0.09, // seconds its end lags its root
-  neck: [0.55, 0.7] as const, // its girth where the stones pinch it, and over how many metres above them it swells out again
+  trail: 1, // how far its end lags its root, against the time it takes to come up
+  neck: [0.55, 0.7 / 2.4] as const, // its girth where the stones pinch it, and over how much of its height above them it swells out again
 };
 
 /** The arm of its own that body `id` sends up, if it is drawn as its model and has one. */
@@ -97,22 +95,22 @@ export function poseRisen(model: CreatureModel, part: number, arm: RisenArm, age
   const [up, held, down] = arm.life;
   const tall = arm.tall * scale;
   let along = tall * risenUp(arm, age) - limb.whole * arm.thin * scale; // how far up its line each joint is, from its root's: below nothing, under the stones
-  const p: V = [at.x + Math.sin(toward) * RISEN.beside * scale, at.y + Math.min(0, along), at.z + Math.cos(toward) * RISEN.beside * scale];
+  const p: V = [at.x + Math.sin(toward) * arm.beside * scale, at.y + Math.min(0, along), at.z + Math.cos(toward) * arm.beside * scale];
   let round = toward + way * (Math.PI / 2); // the way it leans: at first past the spot, not at it
   limb.bones.forEach((b, i) => {
     const step = limb.lengths[i] * arm.thin * scale;
     const from = Math.max(0, along) / tall;
-    const lag = age - from * RISEN.trail;
+    const lag = age - from * RISEN.trail * up;
     const loose = smooth((lag - up - held) / down); // (it opens again as it goes)
     const lean = RISEN.lean * smooth(from * 3) * smooth((lag - up * 0.3) / (up + held * 0.2)) * (1 - 0.7 * loose);
     const shut = smooth((lag - up * 0.5) / (held * 0.6)) * (1 - loose);
-    const wide = (RISEN.open + (RISEN.beside - RISEN.open) * shut) * (1 - RISEN.end * from * shut) * scale;
+    const wide = (arm.open + (arm.beside - arm.open) * shut) * (1 - RISEN.end * from * shut) * scale;
     const turn = (way * Math.sin(lean) * step) / wide; // (round the spot: on a curve that wide, as far as it goes along the ground)
     const [sl, cl, sy, cy] = [Math.sin(lean), Math.cos(lean), Math.sin(round + turn / 2), Math.cos(round + turn / 2)];
     const t: V = [sl * sy, cl, sl * cy];
     turnFrame(limb.ways[i], limb.backs[i], t, [-way * cy, 0, way * sy], s.wq, b * 4); // (its back outward, its suckers to the spot)
     s.wp.set(p, b * 3);
-    s.ws.fill(arm.thin * (RISEN.neck[0] + (1 - RISEN.neck[0]) * smooth(along / (RISEN.neck[1] * scale))), b * 3, b * 3 + 3);
+    s.ws.fill(arm.thin * (RISEN.neck[0] + (1 - RISEN.neck[0]) * smooth(along / (RISEN.neck[1] * tall))), b * 3, b * 3 + 3);
     along += step;
     round += turn;
     for (let k = 0; k < 3; k++) p[k] += t[k] * step;
@@ -132,7 +130,7 @@ export function poseRisen(model: CreatureModel, part: number, arm: RisenArm, age
 }
 
 interface Owner { model: CreatureModel; skin: string; scale: number; head: Float32Array }
-interface Rising { by: Entity; arm: RisenArm; x: number; y: number; z: number; toward: number; way: number; born: number }
+interface Rising { by: Entity; arm: RisenArm; name: string; x: number; y: number; z: number; toward: number; way: number; born: number }
 
 export interface RisenArms {
   /** How body `id`, creature `cid`, is drawn now: its row's first four texels (its tone, how far it is there to be seen), for an arm of it that comes up. */
@@ -150,7 +148,8 @@ export function createRisenArms(g: Game): RisenArms {
     const arm = look === 'tentacle' ? risesItself(g, by) : undefined;
     const me = g.ecs.c.transform.get(by)?.pos;
     if (!arm || !me) return;
-    live.push({ by, arm, x: at.x, y: at.y, z: at.z, toward: Math.atan2(me.x - at.x, me.z - at.z), way: Math.random() < 0.5 ? 1 : -1, born: NaN });
+    const name = arm.parts.find((p) => !live.some((r) => r.by === by && r.name === p)) ?? arm.parts[0]; // (one that is not up already)
+    live.push({ by, arm, name, x: at.x, y: at.y, z: at.z, toward: Math.atan2(me.x - at.x, me.z - at.z), way: Math.random() < 0.5 ? 1 : -1, born: NaN });
   });
   return {
     own(id, cid, model, skin, scale, head) {
@@ -165,7 +164,7 @@ export function createRisenArms(g: Game): RisenArms {
         const r = live[i];
         if (Number.isNaN(r.born)) r.born = time;
         const [o, age] = [owners.get(r.by), time - r.born];
-        const part = o ? o.model.parts.findIndex((p) => p.name === r.arm.part) : -1;
+        const part = o ? o.model.parts.findIndex((p) => p.name === r.name) : -1;
         if (!o || part < 0 || age >= risenLife(r.arm)) {
           live.splice(i, 1);
           continue;

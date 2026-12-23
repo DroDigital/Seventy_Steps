@@ -40,7 +40,7 @@ const modelOf = (id: string): CreatureModel => {
 };
 const shaped = files.filter((id) => !HURT_DATA[id]?.keep);
 /** Colossi with no room among their legs (2026-12-13): the Dunwich Horror's egg hangs low over two dozen legs "like hogsheads" packed side by side, its trunks about them, so nothing is clear within its band. */
-const SOLID = ['dunwich_horror'];
+const SOLID = ['dunwich_horror', 'ghatanothoa'];
 
 /** The parts a morph puts away (the meta's `hides`), as the bake reads them: [morph's index, the capsules hidden, the capsule they are drawn into]. */
 function hidesOf(model: CreatureModel): [number, number[], number][] {

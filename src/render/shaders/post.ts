@@ -4,12 +4,13 @@
  * vignette on the side a blow came from, near death (round 23) a dark red edge that swells with the
  * heart and a colour that drains, and (round 22) a failing mind's soft focus at the edges of sight. It renders at the low-res size; the browser upscales the canvas nearest-neighbour. Scene alpha below 0.5 marks a hue outside the palette (the Colour Out of
  * Space), which is neither graded nor quantised. Round 16: volumetric fog (fog.ts) lies between the lens
- * and the scene, marched against the scene's depth.
+ * and the scene, marched against the scene's depth. 2026-12-22: a petrifying gaze is a light with shadows, and plates of stone (stoneGaze.ts).
  */
 
 import { FOG_GLSL } from './fog';
 import { CONTACT_GLSL } from './contact';
 import { LIGHTING_GLSL } from './lighting';
+import { STONE_GAZE_GLSL } from './stoneGaze';
 import { WET_REFLECT_GLSL } from './wetReflect';
 
 export const POST_VERT = /* glsl */ `
@@ -41,7 +42,6 @@ uniform vec3 uHigh;
 uniform vec4 uHurt; // the investigator's recent wound: x strength, yz the screen direction it came from
 uniform vec2 uFaint; // near death: x how red the edge of the picture is, y how much of its colour the picture has lost
 uniform float uFade; // a fall into the dark (round 54): 0..1 to black, the edges first
-uniform float uStone; // a petrifying gaze (round 25): 0..1 to stone, which the colour drains to, the edges close in grey, and past half the picture cracks
 uniform float uBlur; // low-res pixels the edges blur by
 uniform vec3 uAnomalyHues;
 uniform vec2 uChar; // a character (alpha 0.75: render/shaders/world.ts and sprite.ts; round 34) keeps its own colours: x the share of the realm's grade it takes, y the levels each colour is quantised to
@@ -110,8 +110,6 @@ vec3 faint(vec3 col, vec2 uv) {
   return mix(col, vec3(0.3, 0.02, 0.03) * (0.4 + l), clamp(uFaint.x * edge, 0.0, 0.75));
 }
 
-// 2a'. Turning to stone (round 25: the gaze was a bar and then death): the colour drains to the grey of stone, the
-// edges close in pale, and past half the picture cracks, so it is a rule the eye learns and not a surprise.
 float hash21(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
   p += dot(p, p + 45.32);
@@ -130,23 +128,7 @@ vec3 plunge(vec3 col, vec2 uv) {
   return col * (1.0 - dark * dark * (3.0 - 2.0 * dark));
 }
 
-vec3 stone(vec3 col, vec2 uv) {
-  if (uStone <= 0.0) return col;
-  float l = dot(col, LUMA);
-  vec3 grey = vec3(0.56, 0.55, 0.52) * (0.35 + 0.9 * l);
-  col = mix(col, grey, clamp(uStone * 1.15, 0.0, 1.0));
-  vec2 c = (uv - 0.5) * vec2(1.0, 0.8);
-  float edge = smoothstep(0.85 - 0.7 * uStone, 1.05 - 0.45 * uStone, length(c) * 1.6);
-  col = mix(col, vec3(0.62, 0.61, 0.58) * (0.5 + l), clamp(edge * uStone, 0.0, 0.8));
-  vec2 w = uv * vec2(9.0, 6.0) + 3.1;
-  w += 0.45 * vec2(vnoise(w * 2.3), vnoise(w * 2.3 + 7.7)); // bent, so the lines fork and kink instead of looping
-  float ridge = 1.0 - abs(vnoise(w) * 2.0 - 1.0); // a line wandering across the picture...
-  float fine = 1.0 - abs(vnoise(vec2(w.y * 1.9 + 11.0, w.x * 2.1)) * 2.0 - 1.0); // ...and a finer one across it
-  float crack = max(smoothstep(0.965, 0.992, ridge), 0.8 * smoothstep(0.972, 0.994, fine));
-  crack *= smoothstep(0.45, 0.62, uStone) * (0.35 + 0.65 * smoothstep(0.1, 0.6, length(c)));
-  return mix(col, vec3(0.04, 0.04, 0.05), clamp(crack, 0.0, 0.9));
-}
-
+${STONE_GAZE_GLSL}
 // 2b. A failing mind (round 22): the edges of sight lose their focus (never the middle of the picture).
 float edgeOf(vec2 uv) {
   return smoothstep(0.28, 0.78, length((uv - 0.5) * vec2(1.0, 0.82)) * 1.45);
@@ -260,8 +242,17 @@ void main() {
     lit = mix(lit, mirrored.rgb, mirrored.a);
   }
   lit += bloomAt(uv); // and what shines spills over what is about it
-  vec3 col = pow(plunge(stone(faint(hurt(lit * fog.a + fog.rgb, uv), uv), uv), uv) * vignette((cell + 0.5) / uRes), vec3(uGamma));
-  if (uQuantize > 0.5) col = person ? posterize(col, cell) : quantize(col, cell);
+  vec3 gazed = vec3(0.0);
+  if (uGaze.x > 0.0) { // a petrifying gaze: his sight is a light, stopped by what stands in it (2026-12-22: shaders/stoneGaze.ts)
+    float deep = texture(tDepth, uv).x;
+    vec3 ray = (uCamWorld * vec4(contactView(uv, min(deep, 0.99995)), 1.0)).xyz - uCamPos;
+    if (deep < 0.9999) lit = gazeLight(lit, uv, uCamPos + ray, person);
+    gazed = gazeShafts(ray, bayer4(cell) + 0.5) + gazeBeams(ray, dot(lit, LUMA));
+  }
+  vec3 seen = faint(hurt(lit * fog.a + fog.rgb + gazed, uv), uv);
+  bool stone = crusted(seen, uv); // the plates of stone over the edges of sight, whoever stands behind them: they are the lens's own, and keep their grey as a body keeps its colours
+  vec3 col = pow(plunge(seen, uv) * vignette((cell + 0.5) / uRes), vec3(uGamma));
+  if (uQuantize > 0.5) col = person || stone ? posterize(col, cell) : quantize(col, cell);
   gl_FragColor = vec4(col, 1.0);
 }
 `;

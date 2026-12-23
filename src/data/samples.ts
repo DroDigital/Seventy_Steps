@@ -140,6 +140,12 @@ export const SAMPLE_SETS = {
   priestLamp: set(takes('priest_lamp', 1), 0.6, [0.96, 1.04]),
   priestLick: set(takes('priest_lick', 2), 0.7, [0.94, 1.06]),
   priestBlaze: set(takes('priest_blaze', 1), 0.55, [0.96, 1.04]),
+  // a mountain of flesh on stone: the whole heap of it let down, its hide dragged over the paving, the wet click of a lid as wide as a man is tall, the breath drawn up a trunk as long as a tree and its bellow ("Out of the Aeons"; 2026-12-22, ElevenLabs sound effects, played low: the takes came back bright)
+  moundCrush: set(takes('mound_crush', 3), 0.95, [0.56, 0.66]),
+  moundGrind: set(takes('mound_grind', 2), 0.7, [0.62, 0.74]),
+  moundLid: set(takes('mound_lid', 2), 0.7, [0.5, 0.6]),
+  trunkBreath: set(takes('trunk_breath', 2), 0.7, [0.72, 0.82]),
+  trunkRoar: set(takes('trunk_roar', 2), 0.95, [0.7, 0.78]),
   // creatures, a family to a set (round 20: data/creatureSounds.ts says whose is whose): calls, cries when struck, and dying
   troll: set(takes('troll', 3), 0.4, [0.85, 1.1]),
   beast: set(takes('beast', 4), 0.55, [0.85, 1.1]),

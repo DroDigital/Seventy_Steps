@@ -55,11 +55,12 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
   {
     id: 'ghatanothoa', name: 'Ghatanothoa', source: 'Out of the Aeons', regions: ['rlyeh'], canonLooks: true,
     assembly: { body: 'lathe', palette: 'charcoal', scale: 20, tentacles: 8, eyes: 4 },
+    model: { asset: 'ghatanothoa' }, // a mountain of grey wrinkled flesh with no head to it, on a skirt of scaled tentacles and no feet: three low octopus' eyes under heavy lids, and one long ringed trunk with its mouth at the end (docs/creature_models/ghatanothoa.md, 2026-12-22, Phase 17b)
     ...scripted('boss', phases(
       ph(1, { ghatan_stare: 2, ghatan_tentacles: 2, ghatan_crush: 1, ghatan_tremor: 1, ghatan_lava: 1 }, { hooks: ['petrify_buildup'], arena: 'monoliths' }),
-      ph(0.5, { ghatan_stare: 2, ghatan_tentacles: 1, ghatan_rise: 1, ghatan_crush: 1, ghatan_roar: 1, ghatan_lava: 1, ghatan_vents: 1 }, { hooks: ['petrify_buildup', 'camera_warp'] }),
+      ph(0.5, { ghatan_stare: 2, ghatan_tentacles: 1, ghatan_rise: 1, ghatan_crush: 1, ghatan_roar: 1, ghatan_lava: 1, ghatan_vents: 1 }, { hooks: ['petrify_buildup', 'camera_warp'], settles: 170, breaksOff: true }), // (its four front arms are through the floor and its trunk is up before it strikes again, and a blow begun with the trunk coiled is not struck with it reared: docs/PHASE_CHANGES.md 6)
     )),
-    stats: st(6050, 3000, 56, 1.5, 9, 18), drops: { echoes: 20000 }, insightOnSight: 4, // (round 97: health 3600 to 4850, its highest in the tables) (round 60: damage 90, which cost the balance bot 1.29 lives where a person first meets it) (2026-11-29 calibration: damage 52 to 56)
+    stats: st(5800, 3000, 56, 1.5, 9, 18), drops: { echoes: 20000 }, insightOnSight: 4, // (2026-12-22, Phase 17b: health 6050 to 5800, since its reshaped blows and its baked shape had made it a longer and a dearer fight than it was) (round 97: health 3600 to 4850, its highest in the tables) (round 60: damage 90, which cost the balance bot 1.29 lives where a person first meets it) (2026-11-29 calibration: damage 52 to 56)
   },
   {
     id: 'rhan_tegoth', name: 'Rhan-Tegoth', source: 'The Horror in the Museum', regions: ['yuggoth'], canonLooks: true,

@@ -16,6 +16,8 @@ import { SHADOW_GLSL } from './shadow';
 import { FORM_FRAG, FORM_VERT } from './formRibbon';
 import { SKIN_FRAG_APPLY, SKIN_FRAG_HEAD, SKIN_FRAG_LINED, SKIN_FRAG_TURN, SKIN_VERT } from './skin';
 import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT } from './figureSkin';
+import { CARVED_FRAG, EMBER_FRAG, EMBER_FRAG_HEAD, EMBER_VERT, EMBER_VERT_HEAD } from './emberLight';
+import { FIGURE_STONE_FRAG, FIGURE_STONE_HEAD, FIGURE_STONE_LIT } from './figureStone';
 import { SPRITE_GRADE_GLSL } from './spriteGrade';
 import { WADE_GLSL } from './bodyMatter';
 import { SURFACE_APPLY, SURFACE_UNIFORMS } from './surfaces';
@@ -61,6 +63,7 @@ attribute vec2 aPaneUv; // and where on its glass a point is, 0..1 (round 35)
 varying vec2 vPaneUv;
 varying float vPane;
 #endif
+${EMBER_VERT_HEAD}
 ${ELDRITCH_VERT}
 #ifdef FOLIAGE
 ${FOLIAGE_VERT}
@@ -196,6 +199,7 @@ ${BLAST_BEND_GLSL}
 #endif
   vMoon = moon * (1.0 - uEmissive) * tint;
   vNormal = wn;
+${EMBER_VERT}
   vSplat = aSplat;
   vEdge = aEdge;
   vFog = clamp((-vp.z - uFogNear) / max(uFogFar - uFogNear, 0.001), 0.0, 1.0);
@@ -203,11 +207,14 @@ ${BLAST_BEND_GLSL}
 `;
 
 export const WORLD_FRAG = /* glsl */ `
-#ifdef FIGURE_EYES
+#ifdef FIGURE_BIND
 varying vec3 vBind;
+#endif
+#ifdef FIGURE_EYES
 uniform vec4 uEyes;
 uniform float uBlink;
 #endif
+${FIGURE_STONE_HEAD}
 uniform sampler2D uMap;
 uniform sampler2D uMap2;
 uniform sampler2D uMap3;
@@ -265,6 +272,7 @@ ${LAMPS_GLOSS_GLSL}
 ${NOISE_GLSL}
 ${SHADOW_GLSL}
 ${ELDRITCH_FRAG}
+${EMBER_FRAG_HEAD}
 #ifdef CREATURE_MODEL
 ${SPRITE_GRADE_GLSL}
 ${WADE_GLSL}
@@ -369,6 +377,7 @@ void main() {
     tex = mix(tex, mix(tex, vec3(0.46, 0.30, 0.22), 0.75) * (0.50 + 0.50 * crease), cover);
   }
 #endif
+${FIGURE_STONE_FRAG}
 #ifdef CREATURE_MODEL
   vec4 tex4 = textureGrad(uMap, uv, gx, gy); // (its alpha: how far a texel is lit of itself)
 #ifdef SKIN_TURN
@@ -419,6 +428,7 @@ void main() {
   vec3 toLamp = uLanternPos - vWorld;
   float ld = length(toLamp);
   vec3 n = normalize(vNormal);
+${CARVED_FRAG}
 ${SKIN_FRAG_LINED}  float pud = 0.0; // rain has soaked the ground: all that stands under the sky is darker for it, and flat ground holds puddles in the heaviest (round 34)
   if (uWet > 0.01 && uEmissive < 0.5 && uCharacter < 0.5) {
     float pn = 0.55 * vnoise(vWorld.xz * 0.19 + 7.0) + 0.3 * vnoise(vWorld.xz * 0.55 + 1.0) + 0.15 * vnoise(vWorld.xz * 1.7);
@@ -482,6 +492,7 @@ ${SKIN_FRAG_LINED}  float pud = 0.0; // rain has soaked the ground: all that sta
   lamp *= (1.0 - uEmissive) * vTint;
   vec3 lit = vLight - vMoon * (1.0 - moonLit(vWorld, n, max(dot(n, uLightDir), 0.0))) * uShadow.x + lamp; // what stands between a point and the moon takes the moon's light
   lit += uCoatCol * coated * 0.14;
+${EMBER_FRAG}
   if (character > 0.5 && uEmissive < 0.5) {
     // Cool moonlight rim on shoulders/hat brim + warm hip-lantern up-bounce on coat folds so the investigator never merges into dark houses.
     float rim = pow(1.0 - max(dot(n, toEye), 0.0), 2.4) * (0.45 + 0.55 * max(n.y, 0.0));
@@ -493,6 +504,7 @@ ${SKIN_FRAG_LINED}  float pud = 0.0; // rain has soaked the ground: all that sta
     float archRim = pow(1.0 - max(dot(n, toEye), 0.0), 3.0) * smoothstep(-0.1, 0.65, n.y);
     lit += (uFogColor * 0.16 + uLightColor * 0.08) * archRim;
   }
+${FIGURE_STONE_LIT}
   float peak = max(max(lit.r, lit.g), max(lit.b, 0.001));
   lit *= mix(1.0, min(1.0, uSelfMax / peak), self * max(1.0 - uEmissive, 0.0));
   tex = mix(tex, vec3(1.0), 0.6 * uEmissive); // a lit thing shines through its texture

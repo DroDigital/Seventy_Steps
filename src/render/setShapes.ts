@@ -14,6 +14,7 @@ import { LANTERN_MODELS } from '../world/lanternModels';
 import { ashlar, colonnade, crystal, dam, cliff, grove, hedge, kerb, slabs as slabWall, spill, terrace } from './setShapesHouse';
 import { gatehouse, keep } from './setShapesKeep';
 import { bookcase, bookcaseLow, bookpile, bookshelf } from './setShapesBooks';
+import { petrified, trapdoor } from './setShapesCrypt';
 import { cylinderShelf } from './setShapesYuggoth';
 import { banner, idol, meteor, pipes } from './setShapesRelic';
 import { hornTree, skullPole, totem } from './setShapesRite';
@@ -37,6 +38,7 @@ const KITS: Readonly<Record<string, (p: Prop, c: Rgb) => Piece[]>> = {
   pylon, sphinx, trilith, ziggurat, slab, hexped, idol, pipes, banner, meteor,
   cleft, priest, vent, // round 122: the Cavern of Flame's flame and its priests' effigies; round 123: the fissures fire breaks out of
   bookcase, bookcase_low: bookcaseLow, bookshelf, bookpile, // round 79: a reading room's furniture
+  ...(__DEMO__ ? {} : { petrified, tyog: petrified, trapdoor }), // 2026-12-22: the crypt on Yaddith-Gho's, which the demo has not
   cylinder_shelf: cylinderShelf, // 2026-12-14: the Outer Ones' brain cylinders, three to a high shelf (Akeley's study)
   house_ashlar: ashlar, house_dam: dam, house_cliff: cliff, house_grove: grove, house_colonnade: colonnade, house_hedge: hedge, house_slabs: slabWall, house_crystal: crystal, house_terrace: terrace, // round 63: the walls of a house, and its towers
   house_tower_square: towerSquare, house_tower_round: towerRound, house_tower_spire: towerSpire, house_tower_horn: towerHorn,

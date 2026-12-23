@@ -113,7 +113,7 @@ const walking = (g: Game): boolean => {
 };
 
 /** Calls the move off; a chain begins afresh after it. */
-function callOff(a: Actor): void {
+export function callOff(a: Actor): void {
   Object.assign(a, { move: null, frame: 0, last: null });
   a.hits.clear();
 }
