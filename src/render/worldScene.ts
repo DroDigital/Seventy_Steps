@@ -28,6 +28,7 @@ import { arenaJob, dungeonJob } from './siteMeshes';
 import { laidMaterial, terrainJob } from './terrainMesh';
 import type { LightSpot, WorldLights } from './worldLights';
 import { createSea } from './sea';
+import { createWaterMap } from './waterMap';
 import { streamCulling } from './streamCulling';
 
 export interface WorldScene {
@@ -79,6 +80,7 @@ export function createWorldScene(lights?: WorldLights): WorldScene {
   const sea = createSea(worldLayout().dungeons.flatMap((d) => d.layout.rooms.map((r) => r.rect))); // waves stop at each room's walls
   sea.group.name = 'sea'; // the mirrored scene leaves it out (reflection.ts)
   scene.add(sea.group);
+  const waters = createWaterMap(sea); // where water lies, for the mist
   // The ground a coast is laid with has a shader of its own (LAID_GROUND), and no coast is near where a game begins: one face of it stands far under the world,
   // never drawn, so that it is compiled with all the rest behind the veil and not at the first sight of the sea (2026-12-23).
   const ahead = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3)), laidMaterial({ texture: 'rock', over: 'sand', patches: 0 }));
@@ -213,6 +215,7 @@ export function createWorldScene(lights?: WorldLights): WorldScene {
         }
       }
       sea.update(x, z);
+      waters.update(x, z);
       slicer.run(budgetMs);
     },
     get loaded() {

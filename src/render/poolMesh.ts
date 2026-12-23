@@ -1,21 +1,44 @@
 /**
- * The water of a court's pool (round 75; world/enclosure.ts `Pool`): a sheet at the pool's surface laid over the outline of the ground that
- * was sunk for it and a little past it, where the rising bank hides its edge, in cells small enough that the lantern's pool of light shows on
- * it. Its colour is the water's, paler toward the bank where it frets, in streaks that run with the current; its texture runs the way the
- * water does. Render only.
+ * The water of a court's pool (round 75; world/enclosure.ts `Pool`) and of the river about an island: a sheet at the water's surface laid over
+ * the outline of the ground that was sunk for it and a little past it, where the rising bank hides its edge. 2026-12-23 (docs/WATER.md): it is
+ * lit as water (shaders/waterSheet.ts), so all its cells carry is its tint, the way it runs, how far in from the waterline and how deep each
+ * point of it is; the foam and the streaks its colours held are the shader's. Render only.
  */
 
 import * as THREE from 'three';
-import type { Pool } from '../world/enclosure';
+import type { Living, Pool } from '../world/enclosure';
 import { polygonFootprint } from '../world/sitePads';
-import { createWorldMaterial } from './worldMaterial';
+import { createSheetMaterial } from './waterSheet';
+import { laySheets } from './waterSheets';
+import type { Rgb } from './palette';
 
 const CELL = 1.1; // metres
-const SPEED = 0.9; // m/s, the water's texture if the pool says nothing of its current
-const TILE = 6; // metres to the texture's repeat
-const EDGE = 1.7; // metres of foam within the waterline
+const RIVER = { cell: 1.5, speed: 0.9, water: [0.15, 0.2, 0.26] as Rgb, foam: [0.52, 0.58, 0.62] as Rgb }; // black water, a little cold, and paler than the dark about it: it has to be seen from the ford
 
-export function poolMesh(p: Pool): THREE.Mesh {
+export type River = Extract<Living, { kind: 'river' }>;
+/** How deep the water is at a point `d` metres from the pool's outline (negative within): the bed's height is asked of `ground` where it is known. */
+type Ground = (x: number, z: number) => number;
+
+/** The attributes of a level sheet: every vertex's place, tint and water. */
+function sheet(pos: number[], tint: Rgb, water: number[], index: number[]): THREE.BufferGeometry {
+  const geo = new THREE.BufferGeometry();
+  const col = new Float32Array(pos.length);
+  for (let i = 0; i < col.length; i++) col[i] = tint[i % 3]!;
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.setAttribute('aWater', new THREE.BufferAttribute(new Float32Array(water), 4));
+  geo.setIndex(index);
+  return geo;
+}
+
+function named(name: string, geo: THREE.BufferGeometry, material: THREE.Material): THREE.Mesh {
+  const mesh = new THREE.Mesh(geo, material);
+  mesh.frustumCulled = false;
+  mesh.name = name;
+  return mesh;
+}
+
+export function poolMesh(p: Pool, ground?: Ground): THREE.Mesh {
   const fp = polygonFootprint(p.pts);
   const past = p.bank + CELL; // the sheet runs past the outline by the bank's width, and a cell
   const { x0, z0, x1, z1 } = fp.bounds;
@@ -23,20 +46,17 @@ export function poolMesh(p: Pool): THREE.Mesh {
   const d = new Float32Array(nx * nz);
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) d[j * nx + i] = fp.dist(x0 - past + i * CELL, z0 - past + j * CELL);
   const keep = new Int32Array(nx * nz).fill(-1);
-  const [pos, uv, col, index] = [[] as number[], [] as number[], [] as number[], [] as number[]];
-  const flow = p.flow ?? { x: SPEED, z: 0 };
-  const speed = Math.hypot(flow.x, flow.z) || SPEED;
-  const dir = { x: flow.x / speed, z: flow.z / speed };
+  const [pos, water, index] = [[] as number[], [] as number[], [] as number[]];
+  const flow = p.flow ?? { x: 0, z: 0 };
+  const line = p.bank * 0.64; // metres past the outline at which the bank, eased up to the level, comes through the surface (SURFACE of its depth under it, world/places/water.ts)
   const vertex = (i: number, j: number): number => {
     const k = j * nx + i;
     if (keep[k]! >= 0) return keep[k]!;
     const [x, z] = [x0 - past + i * CELL, z0 - past + j * CELL];
-    const near = Math.max(0, Math.min(1, 1 - (p.bank * 0.7 - d[k]!) / EDGE)); // foam where the surface meets the bank
-    const edge = near * (0.65 + 0.35 * Math.sin(x * 0.9 + z * 1.3));
-    const streak = 0.85 + 0.15 * Math.sin((x * dir.x + z * dir.z) * 0.37 + ((x * dir.z - z * dir.x) % 3) * 2.1);
+    const deep = ground ? p.y - ground(x, z) : 0.8 * Math.min(1, Math.max(-1, (line - d[k]!) / p.bank));
+    const still = Math.min(1, Math.max(0, (line - d[k]!) / 2)); // (the current is slack at its bank)
     pos.push(x, p.y, z);
-    uv.push((x * dir.x + z * dir.z) / TILE, (x * dir.z - z * dir.x) / TILE);
-    for (let c = 0; c < 3; c++) col.push(p.tint[c]! * streak * (1 - edge) + p.foam[c]! * edge);
+    water.push(flow.x * still, flow.z * still, line - d[k]!, deep);
     return (keep[k] = pos.length / 3 - 1);
   };
   for (let j = 0; j < nz - 1; j++) {
@@ -47,16 +67,34 @@ export function poolMesh(p: Pool): THREE.Mesh {
       index.push(a, c, b, b, c, e);
     }
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
-  geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2));
-  geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(col), 3));
-  geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); // (the sheet is level: a vertex with no normal lights as black)
-  geo.setIndex(index);
-  const material = createWorldMaterial({ texture: 'water', uvScroll: [(p.flow ? speed : SPEED * 0.3) / TILE, 0], emissive: 0.3 + (p.glow ?? 0) * 0.5, vertexColors: true });
-  material.side = THREE.DoubleSide; // (seen from above whichever way the cells were wound)
-  const mesh = new THREE.Mesh(geo, material);
-  mesh.frustumCulled = false;
-  mesh.name = 'pool';
+  const mesh = named('pool', sheet(pos, p.tint as Rgb, water, index), createSheetMaterial({ foam: p.foam as Rgb, glow: p.glow }));
+  laySheets(mesh, [{ y: p.y, bounds: { x0: x0 - line, z0: z0 - line, x1: x1 + line, z1: z1 + line }, dist: (x, z) => fp.dist(x, z) - line, mirrors: true }]);
+  return mesh;
+}
+
+/** The river's water: an annulus between `inner` and `outer`, a sheet at `level` under the land, left open at the ford (its kerbs), running round it. */
+export function riverMesh(r: River, ground?: Ground): THREE.Mesh {
+  const rings = Math.max(2, Math.ceil((r.outer - r.inner) / RIVER.cell));
+  const mid = (r.inner + r.outer) / 2;
+  const open = Math.asin(Math.min(0.95, r.ford / 2 / mid)); // the angle the ford takes out of it, at its middle
+  const [from, span] = [Math.atan2(r.front.z, r.front.x) + open, Math.PI * 2 - 2 * open];
+  const around = Math.max(8, Math.ceil((span * mid) / RIVER.cell));
+  const [pos, water, index] = [[] as number[], [] as number[], [] as number[]];
+  const y = r.y - r.level;
+  for (let j = 0; j <= rings; j++) {
+    for (let i = 0; i <= around; i++) {
+      const [rad, th] = [r.inner + ((r.outer - r.inner) * j) / rings, from + (span * i) / around];
+      const [x, z] = [r.x + Math.cos(th) * rad, r.z + Math.sin(th) * rad];
+      const edge = Math.min(rad - r.inner, r.outer - rad);
+      const fast = RIVER.speed * (0.45 + 0.55 * Math.min(1, edge / 3)); // slack along its kerbs
+      const k = j * (around + 1) + i;
+      pos.push(x, y, z);
+      water.push(-Math.sin(th) * fast, Math.cos(th) * fast, edge, Math.max(0.15, ground ? y - ground(x, z) : 1));
+      if (i < around && j < rings) index.push(k, k + around + 1, k + 1, k + 1, k + around + 1, k + around + 2);
+    }
+  }
+  const mesh = named('river', sheet(pos, RIVER.water, water, index), createSheetMaterial({ foam: RIVER.foam }));
+  const box = { x0: r.x - r.outer, z0: r.z - r.outer, x1: r.x + r.outer, z1: r.z + r.outer };
+  laySheets(mesh, [{ y, bounds: box, dist: (x, z) => Math.abs(Math.hypot(x - r.x, z - r.z) - mid) - (r.outer - r.inner) / 2, mirrors: true }]);
   return mesh;
 }

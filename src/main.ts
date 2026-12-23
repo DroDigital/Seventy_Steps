@@ -269,7 +269,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const combatFx = createCombatFx(game, particles, () => views.muzzle);
   const hoofFx = createHoofFx(game, particles, scene); // round 50: the dust, spray and sparks of a ride, on the gait's own footfalls
   const impactFx = createImpactFx(game, particles); // round 20: the weight of the investigator's blows
-  const bodyWeather = createBodyWeather(game, particles, marks, creatures.figure, creatures.painted); // round 113: rain on the creatures, rings where they wade
+  const bodyWeather = createBodyWeather(game, particles, creatures.figure, creatures.painted); // round 113: rain on the creatures, rings where they wade
   const echoFx = createEchoFx(game, particles, audio); // round 20: a slain foe's Echoes leave the body and are drawn into the investigator
   const lootTake = createLootTake(scene, game, { particles, audio }); // 2026-12-10: a find taken up lifts, turns and is drawn in
   const cinema = createCinema(game, createCinemaUi(), audio, particles, { enabled: () => true, rise: views.rise, figure: creatures.figure }); // round 20: wake, arrivals, falls, endings
@@ -359,6 +359,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
 
   building = false;
   let waterNow = false;
+  const probed = { x: Infinity, z: Infinity }; // where that was last asked: a journey asks again at once
   let heldAt = 0; // when a talk or a menu last held the investigator
   let wasPaused = false;
   startLoop(
@@ -438,7 +439,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         placeLantern(game, alpha);
         if (game.player.mount.active && views.flame) worldUniforms.uLanternPos.value.copy(views.flame);
         lights.update(camera.position, time, views.flame, { x: at.x, y: at.y + 1.25, z: at.z }, 1 - (1 - views.flameCover(camera.position)) * lantern); // (a flame gone dark has no halo)
-        pipeline.reflection.enabled = !!world && (probes++ % 30 === 0 ? (waterNow = waterAbout(game.world.ground, camera.position.x, camera.position.z)) : waterNow); // mirrored only where the sea is about (round 35)
+        pipeline.reflection.enabled = !!world && (probes++ % 30 === 0 || Math.hypot(camera.position.x - probed.x, camera.position.z - probed.z) > 8 ? (Object.assign(probed, { x: camera.position.x, z: camera.position.z }), (waterNow = waterAbout(game.world.ground, camera.position.x, camera.position.z))) : waterNow); // mirrored only where the sea is about (round 35)
         pipeline.lamps.enabled = !!world;
         worldUniforms.uRelight.value = 1; // the horrors' bodies lit over their folds (shaders/sprite.ts)
         const lampsDt = lampAt < 0 ? 1 / SIM.hz : Math.min(0.1, Math.max(0, time - lampAt)); // eased on the render clock, as the moon's shafts are (moonShafts.ts), not at a fixed 1/60

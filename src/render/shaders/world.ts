@@ -845,14 +845,28 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
   }
   if (pud > 0.01) { // a puddle throws back the lamps, the sky and the moon at a glancing look, and rings where the drops fall
     vec3 v = normalize(cameraPosition - vWorld);
-    float mirror = (0.1 + 0.9 * pow(1.0 - max(v.y, 0.0), 4.0)) * 0.6;
-    float glint = pow(max(dot(reflect(-v, vec3(0.0, 1.0, 0.0)), uLightDir), 0.0), 24.0);
-    vec2 cell = floor(vWorld.xz * 1.6);
-    float t = uTime * 0.8 + hash12(cell) * 3.0, beat = floor(t), age = fract(t); // a drop in a cell's turn, not in every turn, and each time elsewhere in it
-    vec2 drop = (cell + 0.2 + 0.6 * vec2(hash12(cell + beat * 7.3), hash12(cell + beat * 3.7 + 9.0))) / 1.6;
-    float ring = min(1.0, uWet * 3.0) * step(0.4, hash12(cell * 1.7 + beat * 5.1)) * smoothstep(0.1, 0.0, abs(length(vWorld.xz - drop) * 1.6 - age * 0.5)) * (1.0 - age);
+    // 2026-12-23 (docs/WATER.md): its face is never quite still, and what the drops do to it bends what it throws back: the lantern lies in it as a broken gleam (it was a flat wash), and rings open in two sizes.
+    vec2 rip = 0.035 * vec2(sin(vWorld.x * 5.1 + vWorld.z * 2.3 + uTime * 2.1), sin(vWorld.z * 6.3 - vWorld.x * 1.7 - uTime * 1.7));
+    float ring = 0.0;
+    float falling = min(1.0, uWet * 3.0);
+    for (int k = 0; k < 2; k++) {
+      float size = k == 0 ? 1.6 : 3.1;
+      vec2 cell = floor(vWorld.xz * size + float(k) * 5.7);
+      float t = uTime * (k == 0 ? 0.8 : 1.3) + hash12(cell) * 3.0, beat = floor(t), age = fract(t); // a drop in a cell's turn, not in every turn, and each time elsewhere in it
+      vec2 to = vWorld.xz * size + float(k) * 5.7 - (cell + 0.2 + 0.6 * vec2(hash12(cell + beat * 7.3), hash12(cell + beat * 3.7 + 9.0)));
+      float d = length(to);
+      float wave = falling * step(0.4, hash12(cell * 1.7 + beat * 5.1)) * smoothstep(0.1, 0.0, abs(d - age * 0.5)) * (1.0 - age);
+      ring += wave * (k == 0 ? 1.0 : 0.6);
+      rip += to / max(d, 0.001) * wave * 0.35;
+    }
+    vec3 face = normalize(vec3(-rip.x, 1.0, -rip.y));
+    vec3 back = reflect(-v, face);
+    float mirror = (0.1 + 0.9 * pow(1.0 - max(dot(v, face), 0.0), 4.0)) * 0.6;
+    float toMoon = max(dot(back, uLightDir), 0.0);
+    float glint = pow(toMoon, 24.0) + 2.0 * pow(toMoon, 220.0);
     col = mix(col, uFogColor * vec3(0.8, 0.9, 1.0) + uLightColor * glint * 1.5, mirror * pud);
-    col += (lamp * 1.1 + vec3(0.2, 0.22, 0.25) * ring) * pud;
+    float gleam = falloff > 0.0 ? pow(max(dot(back, toLamp / max(ld, 0.001)), 0.0), 70.0) : 0.0;
+    col += (lamp * 0.75 + uLanternColor * falloff * lanternVis * gleam * 1.6 + vec3(0.2, 0.22, 0.25) * ring) * pud;
     col += (vec3(0.18, 0.2, 0.23) + lamp * 2.2) * footRings(vWorld.xz) * pud; // round 80: the puddle rings where a boot has landed, lit by the lantern it stands in (only in a puddle: soaked ground does not ring, 2026-12-11)
   }
 #ifdef PANES

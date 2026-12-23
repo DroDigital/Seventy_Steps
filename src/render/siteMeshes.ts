@@ -57,6 +57,8 @@ import type { LightSpot } from './worldLights';
 import { hangTorches, wallContext, wallRun, type WallContext } from './wallTorches';
 import { crowdedTorch } from './torchSpacing';
 import { material, type Group } from './siteMaterials';
+import { waterDisc } from './waterSheet';
+import { boxSheet, laySheets, type WaterSheet } from './waterSheets';
 import { isMoving } from './motion';
 import { isTread, siteOrigin } from './siteMaterials';
 export type { Group } from './siteMaterials';
@@ -65,8 +67,9 @@ const STONE: Rgb = [0.9, 0.9, 0.88];
 const WOOD: Rgb = [0.75, 0.7, 0.62];
 const PER_STEP = 12;
 const SLAB = 0.3; // a floor slab's depth (world/dungeonParts.ts)
+const WELL_WATER = 0.4; // metres of water over a well's floor
 
-type Kind = 'wall' | 'floor' | 'wood' | 'glow' | 'trim' | 'beam' | 'iron' | 'polishedWood' | 'shine' | 'faint' | 'glassware' | InlayKind;
+type Kind = 'wall' | 'floor' | 'wood' | 'glow' | 'trim' | 'beam' | 'iron' | 'polishedWood' | 'shine' | 'faint' | 'glassware' | 'pool' | InlayKind;
 type Built = { kind: Kind; geo?: THREE.BufferGeometry; light?: LightSpot }; // a flame is a light too (worldLights.ts), and a light alone (round 87: the pixel flame, flames.ts, is its picture)
 type Origin = { x: number; z: number };
 const DARK_WOOD: Rgb = [0.42, 0.36, 0.3];
@@ -81,6 +84,7 @@ function textureOf(k: Kind, kit: DungeonKit): Group {
     case 'iron': return 'iron+';
     case 'polishedWood': return 'polishedWood+';
     case 'shine': return 'glow+';
+    case 'pool': return 'pool+'; // (2026-12-23: water stands a few centimetres over the floor it wets, and is drawn nearer at a depth tie too)
     case 'faint': return 'faint+'; // (2026-12-14: a room's faint light lies on what it lights, nitre, rime, a web: drawn nearer at a depth tie, as relief is; tests/dungeonView)
     case 'cloth':
     case 'libraryCrest':
@@ -299,7 +303,7 @@ function inward(g: THREE.BufferGeometry): THREE.BufferGeometry {
 
 /**
  * A well: a stone curb knee-high above its floor, and the shaft. With a `bottom` the shaft goes down to it (a dungeon's well: its floor is cut away
- * where it stands, round 55): the wall of it darkens as it sinks, band by band, to a floor of black water far below, so that it reads as
+ * where it stands, round 55): the wall of it darkens as it sinks, band by band, to a black floor under water far below (`wellWater`), so that it reads as
  * a hole and not a bowl of stone. Without one (the open world's, on the ground) it is a pan a hand's breadth deep. The curb has its inner face
  * all the way down (round 19: without it, the floor beyond and whatever stood there showed through the far side of the rim).
  */
@@ -319,15 +323,18 @@ export function well(x: number, z: number, radius: number, top: number, c: Rgb, 
     const to = Math.min(b, depth);
     return tint(tileUv(inward(new THREE.CylinderGeometry(r, r, to - a, 10, 1, true)).translate(x, top - (a + to) / 2, z), Math.PI * 2 * radius, to - a), scaleRgb(c, light));
   });
-  const water = tint(new THREE.CircleGeometry(r, 10).rotateZ(turn).rotateX(-Math.PI / 2).translate(x, bottom + 0.05, z), scaleRgb(c, 0.02));
-  return [rim, lip, ...walls, water];
+  const floor = tint(new THREE.CircleGeometry(r, 10).rotateZ(turn).rotateX(-Math.PI / 2).translate(x, bottom + 0.05, z), scaleRgb(c, 0.02));
+  return [rim, lip, ...walls, floor];
 }
+
+/** The water at the foot of a dungeon's well (2026-12-23; it was the black floor alone): a hand over it, for what light falls down the shaft to tremble on. */
+export const wellWater = (x: number, z: number, radius: number, bottom: number): THREE.BufferGeometry => waterDisc(radius - 0.33, x, bottom + WELL_WATER, z, [0.05, 0.075, 0.08], 2);
 
 function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: Ctx, placed: LightSpot[], walls: readonly BoxPart[], form: PillarForm, room: RoomLayout, motif?: WallMotif, hang: Part = p): Built[] { // (hang: the same part as the torches see it, wallDetail)
   if (p.look === 'inlay') return [floorInlay(p, c, kit, at, room, ctx.lay)];
   if (p.shape === 'cyl') {
     if (p.look === 'none') return []; // the foot of the hill over it (world/hillParts.ts)
-    if (p.look === 'rim') return well(p.x, p.z, p.radius, p.y1, c, p.y0).map((geo) => ({ kind: 'wall', geo }));
+    if (p.look === 'rim') return [...well(p.x, p.z, p.radius, p.y1, c, p.y0).map((geo): Built => ({ kind: 'wall', geo })), { kind: 'pool', geo: wellWater(p.x, p.z, p.radius, p.y0) }];
     return pillarPieces(form, p, c); // (round 108: each dungeon's, or its boss hall's, own form)
   }
   const [w, h, d] = [p.max.x - p.min.x, p.max.y - p.min.y, p.max.z - p.min.z];
@@ -368,6 +375,13 @@ function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: Ctx, pl
   }
 }
 
+/** A room's water as the mist and the mirror know it (render/waterSheets.ts): the box of its geometry. A well's foot is too far down for either. */
+function standing(geo: THREE.BufferGeometry): WaterSheet {
+  geo.computeBoundingBox();
+  const { min, max } = geo.boundingBox!;
+  return boxSheet({ x0: min.x, z0: min.z, x1: max.x, z1: max.z }, max.y, Math.min(max.x - min.x, max.z - min.z) > DUNGEON.well * 2 + 0.5);
+}
+
 /** Merges geometry by material into meshes, one a step. */
 function* meshes(groups: Map<Group, THREE.BufferGeometry[]>): Generator<void, THREE.Mesh[]> {
   const out: THREE.Mesh[] = [];
@@ -375,6 +389,7 @@ function* meshes(groups: Map<Group, THREE.BufferGeometry[]>): Generator<void, TH
     if (!g.length) continue;
     const mesh = new THREE.Mesh(g.some((x) => !x.index) ? mergeFlat(g) : mergeGeometries(g), material(t)); // the shell's pieces carry no index
     if (t.startsWith('glassware')) mesh.renderOrder = 2; // (what is clear over what is solid, as a set piece's: propMeshes.ts)
+    if (t === 'pool+') laySheets(mesh, g.map(standing));
     if (t.endsWith('~')) mesh.frustumCulled = false; // (a moving mesh's points are not where its box says)
     out.push(mesh);
     yield;
