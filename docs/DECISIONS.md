@@ -1607,3 +1607,11 @@ and WakingA, whose workers were stopped by a usage limit, as they stood, then ag
 - The dark behind the name lifts with the bars, so that no mark on the ground is dimmed once blows can fall. A skip, another scene or the investigator's death takes the words at once, by a short fade: UNMADE stands alone.
 - Spoken lines were cut by the same (nineteen lost a part of their fade, the Haunter's fall most of a second), and are mended by the same.
 - `tests/greatWords.test.ts`.
+
+## 2026-12-23, a tree's trunk is one trunk past its fork (docs/FLORA.md)
+
+- Reported, with a picture: "the treetrunk looks wrong". Just under its fork the trunk ended in a ragged collar and a thinner, smoother one stood up out of it.
+- The collar was in the model. A trunk that parts was drawn as a tube cut off level where it does, with stems a fifth thinner stood in it. All eighteen parted models had it; the sinking of the bark up close only made it more ragged. The trunk now runs on up the stem that leads it, and the others start down inside it. The skeletons are the same, so every bough and leaf is where it was.
+- A second fault stood at the same height, on every tree and not the parted ones alone: the fit of a trunk to its collider stopped dead under the fork. A stout model on a thin collider was up to two and a half times thicker just above it (apple, great oak, blasted), a slender one on a stout collider fell to two fifths (birch). Each piece of wood is fitted about its own middle line now, and evenly up the tree.
+- A tree on a thin collider therefore has thinner boughs than it had, and one on a stout collider a stouter upper trunk. The other way, to widen the colliders to the models, would have changed where a body may walk between the trees.
+- Its lean is kept as grown above a body's height. Below it a thinned trunk still leans the less, as before, so that it stands in its collider.
