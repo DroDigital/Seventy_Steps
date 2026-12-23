@@ -51,7 +51,7 @@ export const cthulhu: PlaceFn = (c: Court, h: House) => {
   const [bedY, surfY] = [bed(LAGOON), -LAGOON.depth * SURFACE];
   // eight walls, none of them at a right angle to the next; the front's middle is the gate
   const pts: [number, number][] = [[G, 0], [G, 46], [40, 70], [-20, 66], [-62, 40], [-70, -12], [-48, -60], [10, -68], [G, -46]];
-  wallAbout(c, 'px_slab', pts, gate, { ...SLAB, s: 2, lap: 0.8 });
+  wallAbout(c, 'px_slab', pts, h.gate.width / 2 + 4.4, { ...SLAB, s: 2, lap: 0.8 }); // (2026-12-22: from the piers' outer faces, half a metre lapped: it ran through them, and their glyphs were inside it)
 
   // the gate's flanking cyclopean piers and outer obelisks, and one at each corner the wall turns most
   for (const side of [-1, 1]) {
@@ -89,7 +89,7 @@ export const cthulhu: PlaceFn = (c: Court, h: House) => {
   // the Great Door at the back on its raised platform: a doorway between two jambs of coursed blocks under a lintel, one leaf shut in it, bas-reliefs on the jambs, a threshold of broad steps
   c.built('rly_door', DOOR, 0, { face: 'in', size: [13.8, 2.8, 27], y: UP, tint: SLAB.tint }); // (2026-12-12: the one great leaf, carved with the squid-dragon, balanced and given inward at the top, green light in its seams, weed down its lintel; render/lore/shapesRlyeh.ts)
   for (const side of [-1, 1]) c.built('rly_block', DOOR - 1, side * 21, { face: 'in', turn: side * 8, size: [5, 4, 19 + side * 3], y: UP - 0.6, tint: SLAB.tint }); // the citadel's first courses either side of the door
-  c.add('tp_stairs', -53.4 + 1.7, 0, { ...SLAB, face: 'front', turn: 180, stretch: [8, UP / 2.76, 0.7], walk: true });
+  c.add('tp_stairs', -53.4 + 1.7, 0, { ...SLAB, face: 'front', turn: 180, stretch: [8, UP / 2.76, 0.7], walk: true, bank: true });
 
   // the lagoon: a quay of bollards about its bank, steps going down into it on the court's side, an anchor, a hull sunk to its ribs, lilies on the water, and the boat the men landed in
   for (let k = 0; k < 12; k++) {
@@ -110,7 +110,7 @@ export const cthulhu: PlaceFn = (c: Court, h: House) => {
     for (const k of [-1, 0, 1]) {
       const [wa, wc] = [a + (k * 3.4 + (i % 2)) * Math.cos(turn * 0.0175), cc + k * 3.1 * (i % 2 ? 1 : -1)];
       const sz = 1.5 + ((i + k + 1) % 3) * 0.3;
-      if (k === 0) c.flora('bush', wa, wc, { form: i % 2 ? 'tendril' : 'scrub', h: 1.2 * sz, r: 1.0 * sz, y: -0.05, tint: WEED.tint, turn: i * 50 + k * 70 });
+      if (k === 0) c.flora('bush', wa, wc, { form: i % 2 ? 'tendril' : 'scrub', h: 1.2 * sz, r: 1.0 * sz, y: 1.12 * s - 0.3, tint: WEED.tint, turn: i * 50 + k * 70 });
       else c.add('nt_reed', wa, wc, { ...WEED, s: sz, y: -0.05, ground: true, turn: i * 50 + k * 70 });
     }
   }

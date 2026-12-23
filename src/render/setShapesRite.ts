@@ -94,7 +94,8 @@ export function totem(p: Prop): Piece[] {
     for (const e of [-1, 1]) {
       for (let f = 0; f < 3; f++) {
         const len = rBase * (2.6 - f * 0.45);
-        const feather = tileUv(box(len, tierH * 0.22, rBase * 0.22, 0, 0, 0, scaleRgb(BARK, 1.16 - f * 0.1)), len, 0.3)
+        const feather = tileUv(box(len, tierH * 0.22, rBase * (0.24 - f * 0.05), 0, 0, 0, // (2026-12-22: each thinner than the one over it: they lap, and their faces were one plane)
+          scaleRgb(BARK, 1.16 - f * 0.1)), len, 0.3)
           .rotateZ(e * (0.28 - f * 0.08))
           .translate(e * (rBase * 0.5 + len * 0.45), topY + tierH * (0.36 - f * 0.18), 0);
         wood.push(feather);

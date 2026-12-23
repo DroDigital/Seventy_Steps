@@ -17,6 +17,7 @@ import { dismissMount, moveMounted } from './mounts';
 import { portalVeil } from './mountPortal';
 import { footprintClear } from './mountGround';
 import { fallStep, grounded, heldAt } from './drops';
+import { stopAtRock } from './rockWall';
 
 export function movementSystem(g: Game, dt: number): void {
   const { transform, body, mover, actor, shove } = g.ecs.c;
@@ -76,6 +77,7 @@ export function movementSystem(g: Game, dt: number): void {
     }
     const jumped = Math.hypot(tr.pos.x - wasX, tr.pos.z - wasZ) > 3; // set down elsewhere (a teleport): not a step off a ledge
     if (jumped) grounded(g, id);
+    else stopAtRock(g, { x: wasX, y: wasY, z: wasZ }, tr.pos); // (2026-12-22: the coast's rock is not walked up)
     const x = tr.pos.x, z = tr.pos.z;
     const floor = g.world.ground(x, z);
     tr.pos.y = jumped ? floor : heldAt(g, id, wasY, tr.pos, floor); // round 127: over a ledge's drop the body keeps its height...

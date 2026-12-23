@@ -28,7 +28,7 @@ The demo's realms are the university, Arkham and the Blasted Heath. Their border
 3. **Tree shaking.** In the demo, a module of `src/` that nothing the demo reaches uses is dropped, except the entry points
    `main.ts` and `boot.ts` (`DEMO_BUILD` in `tools/demo/config.ts`). There are no sourcemaps: a map names every module.
 4. **Files.** `public/` is not copied. `demoShip` (`tools/demo/assets.ts`) names what ships: the interface's fonts and the
-   title's theme; the realm and boss tracks the keep lists name; every recorded sound (the sample sets name them whole); the
+   title's theme; the realm and boss tracks the keep lists name; every recorded sound but the motor car's (the sample sets name them whole); the
    voice clips whose words the bundle holds (a clip is `clipOf(speaker, words)`, `src/data/speech.ts`), with the voice index
    cut down to them; and the creature art in `tools/demo/art/`. Every CREDITS.md of the full game is left out, since their
    texts name what it holds; the fonts' licence texts ship with the fonts.
@@ -78,13 +78,14 @@ markers name the module.
   `npm run check:demo` in CI, and verify `dist/edition.json` equals `"demo"` in both `desktop/main.js` (`--smoke-test`)
   and `tools/itch_push.mjs`.
 - **The Morgan line about Dunwich** (`src/data/npcs.ts`) is gated out of the demo, so its recording is not shipped either.
-- **Every recorded sound ships.** The sample sets name their sounds whole, and none of them is part of the story.
+- **Every recorded sound ships** but the motor car's (`FULL_SOUNDS` in `tools/demo/assets.ts`): the demo has no car. The sample sets name their sounds whole, and none of them is part of the story.
 - **The demo's cultist is named "Cultist"** (`DEMO_NAMES` in `pack_art.py`; `src/data/entities/lesser.ts`).
 - **`archives` and `cylinders` are in the engine's words** (`leak/vocabulary.ts`). The full game's dungeon of `archives` is cut
   from the data, but the word is in the Special Elite licence text the demo ships. `cylinders` is a wall item the engine draws
   (`render/loreItems`), and the dungeon of that id is cut by its own rule.
-- **The one CC BY work the demo ships** is Goblinatron's PSX Dungeon: five pieces (`pd_*`) and the surface patterns of
-  `psxDetail`. Its author is named on the credits page (`src/data/credits.ts`), which both editions show. The licence link and
-  the changes are in `src/data/models/CREDITS.md`, which neither edition ships. Adding them to the credits page is a follow-up.
+- **The CC BY works the demo ships** are five pieces of Goblinatron's PSX Dungeon (`pd_*`) and five of BlenderVoyage's graveyard
+  (`gy_wall`, `gy_grave`, `gy_stone_*`). Both authors are named on the credits page (`src/data/credits.ts`), which both editions
+  show. The licence links and the changes are in `src/data/models/CREDITS.md`, which neither edition ships. Adding them to the
+  credits page is a follow-up.
 - **The intro's narrator is a library voice** (*Finley - Articulate Anchor*, `narrator:intro`). The full game casts it too, and
   the demo ships its clips. `public/voice/CREDITS.md` says its licence is to be checked before the game is sold.

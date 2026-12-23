@@ -7,7 +7,8 @@ import {
 import { ENGINE_START, ENGINE_STOP, EXHAUST_POP, carBrake, gearShift } from '../src/data/carSounds';
 import type { Sound } from '../src/data/sounds';
 import { SAMPLE_LEVELS } from '../src/data/sampleLevels';
-import { SAMPLE_SETS } from '../src/data/samples';
+import { SAMPLE_SETS, type SampleSet } from '../src/data/samples';
+import { HOOF_FALLS, HOOF_TAKE } from '../src/data/rideTuning';
 import { createFoley } from '../src/render/audio/foley';
 import { GEARS, SILENT_BED, bedTargets, engineNote, type BedTargets } from '../src/render/audio/mountBed';
 import { createMountAudio } from '../src/render/audio/mountAudio';
@@ -18,9 +19,9 @@ import { cyclesFor, touchdowns } from '../src/systems/mountGait';
 import { render } from './soundRender';
 
 interface Heard { key: string; sound: Sound; gain: number; level: number; pan?: number; pitch?: number; at?: V3 | null } // `gain` as asked for; `level` the ride's share of it, made by the audio after a recording's own clamp
-interface Layered { set: unknown; gain?: number; pan?: number; pitch?: number }
+interface Layered { set: unknown; gain?: number; pan?: number; pitch?: number; lowpass?: number }
 
-function ride(id: MountId) {
+function ride(id: MountId, recorded = true) {
   const g = createGame();
   Object.assign(g.player.mount, { selected: id, active: id, automobileOwned: true, chariotOwned: true, speed: 0, phase: 0 });
   const heard: Heard[] = [];
@@ -29,7 +30,7 @@ function ride(id: MountId) {
   const audio = createMountAudio(
     g,
     (key, sound, o) => (heard.push({ key, sound, gain: (o?.gain ?? 1) * (o?.level ?? 1), level: o?.level ?? 1, pan: o?.pan, pitch: o?.pitch, at: o?.at }), true),
-    { play: (set: unknown, o: Layered = {} as Layered) => (layered.push({ ...o, set }), true) } as unknown as Pick<Sampler, 'play'>,
+    { play: (set: unknown, o: Layered = {} as Layered) => (recorded && layered.push({ ...o, set }), recorded) } as unknown as Pick<Sampler, 'play'>,
     { set: (t) => beds.push(t) },
   );
   const pos = g.ecs.c.transform.get(g.player.id)!.pos;
@@ -111,16 +112,23 @@ describe('mounts, heard (round 50)', () => {
     expect(Math.max(...by(2).map((h) => h.pitch ?? 1))).toBeLessThan(Math.min(...by(0).map((h) => h.pitch ?? 1)));
   });
 
-  it("the included horse's hooves have a recorded footfall beneath them, pitched down; the skeletons' and the car's do not", () => {
+  it("the included horse's hooves are a shod horse's, recorded, at their own pitch, the code's beat a share beneath them; the skeletons' and the car's are not", () => {
     const grey = ride('grey');
     grey.advance(180, MOUNT_TRAVERSAL.cruise);
     expect(grey.layered.length).toBeGreaterThan(5);
     for (const l of grey.layered) {
       expect(Object.values(SAMPLE_SETS)).toContain(l.set);
-      expect(l.pitch!).toBeLessThan(0.95);
-      expect(l.pitch!).toBeGreaterThan(0.55);
-      expect(l.gain!).toBeGreaterThan(0.3);
+      expect(l.pitch!).toBeLessThan(1.1); // (until 2026-12-23 it was a boot's, slowed to 0.55..0.95)
+      expect(l.pitch!).toBeGreaterThan(0.75);
+      expect(l.gain!).toBeGreaterThan(0.1);
+      expect(l.gain!).toBeLessThan(1);
     }
+    expect(grey.layered.every((l) => l.set === SAMPLE_SETS.hoofHard)).toBe(true); // (this ride has no land under it: stone)
+    const alone = ride('grey', false); // (where the recording has not loaded the code's beat is whole)
+    alone.advance(180, MOUNT_TRAVERSAL.cruise);
+    const mean = (hs: Heard[]): number => hs.reduce((s, h) => s + h.gain, 0) / hs.length;
+    expect(hooves(alone.heard).length).toBeGreaterThan(5);
+    expect(mean(hooves(grey.heard)) / mean(hooves(alone.heard))).toBeCloseTo(HOOF_TAKE.under, 1);
     for (const id of ['chariot', 'automobile'] as const) {
       const r = ride(id);
       r.advance(180, MOUNT_TRAVERSAL.cruise);
@@ -206,12 +214,23 @@ describe('a ride is present in the mix, not a hush (round 50: the first set was 
       for (const h of r.heard) if (!loudest.has(h.key) || h.gain > loudest.get(h.key)!.gain) loudest.set(h.key, h);
       expect(loudest.size).toBeGreaterThan(id === 'automobile' ? 1 : 3);
       for (const [key, h] of loudest) {
-        const out = rms(h.sound, h.gain);
+        const out = rms(h.sound, h.gain / (id === 'grey' && key.includes(':hoof:') ? HOOF_TAKE.under : 1)); // (as it is heard alone; the recorded hoof, below, is as loud)
         expect(out.rms, key).toBeGreaterThan(/:(trace|creak|whisper)$/.test(key) ? -38 : -31); // the harness and the breath are asides, not blows
         expect(out.rms, key).toBeLessThan(-19);
         expect(out.peak, key).toBeLessThan(0);
         expect(out.sec, key).toBeLessThan(1.3);
       }
+    }
+  });
+
+
+  it('a recorded hoof is as loud as the beat it stands before, on every ground: between -33 and -19 dBFS rms at a gallop', () => {
+    for (const [kind, fall] of Object.entries(HOOF_FALLS)) {
+      const set: SampleSet = SAMPLE_SETS[fall.set];
+      const levels = set.files.map((f) => SAMPLE_LEVELS[`sfx/${f}`]!.rms);
+      const db = levels.reduce((s, v) => s + v, 0) / levels.length + 20 * Math.log10(set.gain * MOUNT_MIX.hoofTake * MOUNT_MIX.level * fall.gain);
+      expect(db, `${kind} ${db.toFixed(1)}`).toBeLessThan(-19);
+      expect(db, `${kind} ${db.toFixed(1)}`).toBeGreaterThan(kind === 'water' ? -39 : -33); // (in the shallows the code's splash leads, nearly whole, and this is the spray on it)
     }
   });
 

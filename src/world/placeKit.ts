@@ -6,7 +6,7 @@
  * Deterministic from where the arena stands. Pure: no Three.js.
  */
 
-import { walkedThrough, walkOver } from './walkOver';
+import { walkedThrough, standsInstead, walkOver } from './walkOver';
 import type { XZ } from '../core/geom';
 import { createRng, hash2, type Rng } from '../core/rng';
 import { isWallModel, MODEL_INFO } from '../data/models/index';
@@ -15,7 +15,7 @@ import type { EnclosureSite } from './enclosure';
 import type { Emit } from './placeEmit';
 import type { Glow } from '../data/arenaSets';
 import { SET_KITS } from '../data/setKits';
-import type { Dye, Prop, SetLook, Stuff } from './props';
+import type { Dye, FireHue, Prop, SetLook, Stuff } from './props';
 import type { LightKind } from '../data/tuning';
 
 /** Which way a piece's front (+z) looks. */
@@ -36,11 +36,13 @@ export interface Put {
   keep?: number; // how much of the model's own colour it keeps (0..1)
   dye?: Dye;
   lit?: LightKind; // a flame at each of the model's anchors
+  hue?: FireHue; // the colour it burns in, where that is not fire's own
   flame?: number; // its size
   walk?: boolean; // walked over: no collider
   round?: boolean;
   jitter?: number; // metres it is moved at random, and a few degrees turned
   ground?: boolean; // snap y to the final terrain surface under it (with `y` as offset) once the arena's pads are laid
+  bank?: boolean; // a flight of steps up a bank the place raised: walked over, and drawn where it is planned (2026-12-22: the Great Door's were sunk under its platform, as steps on the level are)
 }
 
 /** How a piece built in code is set (2026-12-12; render/lore/shapes*.ts draws it, data/lore/kits*.ts or `size` says how big it is). */
@@ -54,6 +56,7 @@ export interface BuiltPut {
   tint?: readonly [number, number, number];
   glow?: Glow; // which anomaly colour it glows in
   lit?: LightKind;
+  hue?: FireHue;
   flame?: number;
   walk?: boolean; // overhead or underfoot: no collider
   round?: boolean; // its collider a cylinder of radius `w` (else its kit's)
@@ -146,15 +149,17 @@ export function makeCourt(s: EnclosureSite): Court {
     const j = o.jitter ?? 0;
     const [dx, dz] = j ? [(rng() - 0.5) * 2 * j, (rng() - 0.5) * 2 * j] : [0, 0];
     const yaw = (o.yaw ?? yawAt(at, o.face ?? 'in')) + (o.turn ?? 0) * RAD + (j ? (rng() - 0.5) * 0.3 : 0);
-    const over = o.walk ? walkOver(id, ((info.x1 - info.x0) / 2) * sx, ((info.z1 - info.z0) / 2) * sz, (info.y1 - info.y0) * sy, (o.y ?? 0) - (o.floor ?? 0)) : { drop: 0, walk: false }; // (2026-11-27: no leg sunk in a piece walked over)
+    const [hw, hd] = [((info.x1 - info.x0) / 2) * sx, ((info.z1 - info.z0) / 2) * sz];
+    const asked: ReturnType<typeof walkOver> = o.bank ? { drop: 0, walk: true, laid: true } : o.walk ? walkOver(id, hw, hd, (info.y1 - info.y0) * sy, (o.y ?? 0) - (o.floor ?? 0)) : { drop: 0, walk: false }; // (2026-11-27: no leg sunk in a piece walked over)
+    const over = !asked.laid && standsInstead(asked.drop, a, c, Math.max(hw, hd) + j, s.radius) ? { drop: 0, walk: false } : asked;
     const look: SetLook = {
       id, scale: k, round: o.round ?? info.round, walk: o.walk && over.walk,
       ...(st[0] !== 1 || st[1] !== 1 || st[2] !== 1 ? { stretch: st } : {}),
       ...(o.tint && { tint: o.tint }), ...(o.keep !== undefined && { keep: o.keep }), ...(o.dye && { dye: o.dye }),
-      ...(o.lit && { lit: o.lit }), ...(o.flame && { flame: o.flame }),
+      ...(o.lit && { lit: o.lit }), ...(o.hue && { hue: o.hue }), ...(o.flame && { flame: o.flame }),
     };
     const off = (o.y ?? 0) + over.drop;
-    const prop: Prop = { kind: 'set', x: at.x + dx, y: s.y + off, z: at.z + dz, w: ((info.x1 - info.x0) / 2) * sx, d: ((info.z1 - info.z0) / 2) * sz, h: (info.y1 - info.y0) * sy, yaw, seed: seed++, ...(o.ground && { ground: off }), set: look };
+    const prop: Prop = { kind: 'set', x: at.x + dx, y: s.y + off, z: at.z + dz, w: ((info.x1 - info.x0) / 2) * sx, d: ((info.z1 - info.z0) / 2) * sz, h: (info.y1 - info.y0) * sy, yaw, seed: seed++, ...(o.ground && { ground: off }), set: look, ...(over.laid && { laid: true }) };
     props.push(prop);
     return prop;
   };
@@ -170,7 +175,7 @@ export function makeCourt(s: EnclosureSite): Court {
     const walk = asked && walkedThrough(id, w, d, h, o.y ?? 0); // (2026-12-14, asked: every piece as solid as it is drawn)
     const look: SetLook = {
       id, scale: k, round: o.round ?? kit?.round ?? false, walk,
-      ...(o.tint && { tint: o.tint }), ...(o.glow && { glow: o.glow }), ...(o.lit && { lit: o.lit }), ...(o.flame && { flame: o.flame }),
+      ...(o.tint && { tint: o.tint }), ...(o.glow && { glow: o.glow }), ...(o.lit && { lit: o.lit }), ...(o.hue && { hue: o.hue }), ...(o.flame && { flame: o.flame }),
       ...(o.v !== undefined && { v: o.v }), ...(o.stuff && { stuff: o.stuff }), ...(o.dye && { dye: o.dye }),
     };
     const off = o.y ?? 0;
@@ -218,9 +223,9 @@ export function makeCourt(s: EnclosureSite): Court {
       const [a, c] = [(at.x - s.x) * f.x + (at.z - s.z) * f.z, (at.x - s.x) * l.x + (at.z - s.z) * l.z];
       const yaw = o.yaw ?? Math.atan2(toward.x * sign(o.face), toward.z * sign(o.face));
       const piece = add(id, a, c, { ...o, yaw, length: step + (o.lap ?? 0.15), height: o.height });
-      // The collision boxes overlap. Straight wall panels share a render seam at the midpoint.
+      // The collision boxes overlap. What is laid straight on shares a render seam at the midpoint (2026-12-22: rails, beams and floors too, not walls alone: their ends lay over each other in one plane).
       const along = Math.cos(piece.yaw) * dx - Math.sin(piece.yaw) * dz;
-      if (n > 1 && piece.w > step / 2 && isWallModel(id) && !o.jitter && Math.abs(along) > 1 - 1e-6) {
+      if (n > 1 && piece.w > step / 2 && (isWallModel(id) || o.lap === undefined) && !o.jitter && Math.abs(along) > 1 - 1e-6) {
         const index = along > 0 ? i : n - 1 - i;
         piece.set!.wallSpan = { min: index === 0 ? -piece.w : -step / 2, max: index === n - 1 ? piece.w : step / 2 };
       }

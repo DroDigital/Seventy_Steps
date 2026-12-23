@@ -11,6 +11,7 @@ export interface SetKit {
   h: number;
   round?: boolean;
   walk?: boolean; // flat, laid on the ground: no collider
+  room?: boolean; // walked over, but no other piece of the set lies across it, nor it across them
   foot?: number; // a round one that stands on less than it spreads: its collider's radius (a banner's pole under its cloth)
 }
 
@@ -31,10 +32,11 @@ const OLD_KITS: Readonly<Record<string, SetKit>> = {
   cleft: { w: 1.4, d: 1.4, h: 0.9, round: true }, // round 122: the Cavern of Flame's rift and its flame (render/setShapesDream.ts): its lip a collider, so none walks into the fire
   priest: { w: 0.95, d: 1.25, h: 4.5 }, // round 122: an effigy of Nasht or Kaman-Thah, seated, bearded, in the pshent
   vent: { w: 0.9, d: 0.6, h: 0.35 }, // round 123: a fissure in the cavern's floor that fire breaks out of: its lips a collider
+  bones_laid: { w: 0.95, d: 0.5, h: 0.3, walk: true, room: true }, // 2026-12-22: a dead man's bones as he fell (render/setShapesBones.ts)
   bookcase: { w: 0.65, d: 0.28, h: 2.5 }, // round 79: a reading room's furniture, built (render/setShapesBooks.ts)
   bookcase_low: { w: 0.65, d: 0.26, h: 1.1 },
   bookshelf: { w: 0.9, d: 0.16, h: 0.4, walk: true }, // on a wall, high: no collider
-  bookpile: { w: 0.55, d: 0.45, h: 0.4, walk: true },
+  bookpile: { w: 0.55, d: 0.45, h: 0.28, walk: true }, // (2026-12-22: as high as its books lie, four at most on one another: given 40 cm, it was sunk to the ankle and its lowest books lay under the floor)
 };
 
 /** Every built piece's size: the older ones above and the lore pass's (2026-12-12; data/lore/kits*.ts). */

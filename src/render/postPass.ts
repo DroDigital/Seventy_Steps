@@ -5,16 +5,18 @@ import { mistNoise } from './mistNoise';
 import { flowTexture } from './mistCurrent';
 import { LOOKS } from '../data/looks';
 import { LANTERN_SHAFT, SHAFT } from '../data/mistLight';
-import { brightnessGamma, FOG, FX, LIGHT, LIGHTING } from '../data/tuning';
+import { brightnessGamma, FOG, FX, HDR, LIGHT, LIGHTING } from '../data/tuning';
 import type { FxParams } from './fx';
 import { ANOMALY_HUES } from './palette';
-import { ANOMALY_FROM, ANOMALY_TO, buildRealmPalette, gradeTints } from './realmPalette';
+import type { Rgb } from './palette';
+import { buildRealmPalette, gradeTints, PALETTE_DEFINES } from './realmPalette';
 import { WAKE_SLOTS } from './shaders/fog';
 import { POST_FRAG, POST_VERT } from './shaders/post';
 import { LAMP_SLOTS } from './shaders/world';
+import { WATER_MAP } from './waterMap';
 import { worldUniforms } from './worldMaterial';
 
-function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, palette: Float32Array) {
+function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, palette: THREE.DataTexture) {
   const w = worldUniforms; // the lantern and the lamps, shared: they light the mist as they light the world
   const [ink, shade, mid, high] = gradeTints(LOOKS.hub); // until a realm's own is laid (render/realmLook.ts)
   return {
@@ -23,6 +25,8 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     tMist: { value: mistNoise() },
     tFlow: { value: flowTexture() },
     uFlow: { value: new THREE.Vector4(0, 0, 0, 0) },
+    tWaterMap: { value: WATER_MAP.texture }, // where water lies, which the mist is thin over (render/waterMap.ts; 2026-12-23)
+    uWaterMap: WATER_MAP.window,
     uProjInv: { value: new THREE.Matrix4() },
     uCamWorld: { value: new THREE.Matrix4() },
     uCamPos: { value: new THREE.Vector3() },
@@ -31,7 +35,6 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uMoonDir: { value: new THREE.Vector3(...LIGHT.nightMoonDir).normalize() }, // the sky's moon (sky.ts)
     uFogColor: { value: new THREE.Vector3() },
     uFogDrift: { value: new THREE.Vector3() },
-    uFogFar: { value: FOG.far },
     uFlameCavern: { value: new THREE.Vector3() },
     uFogGlow: { value: FOG.glow },
     uFogLantern: { value: FOG.lantern },
@@ -105,8 +108,22 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uQuantize: { value: 0 },
     uDither: { value: 0 },
     uGamma: { value: brightnessGamma(1) }, // the default brightness until the first frame
-    uPalette: { value: palette },
+    tPalette: { value: palette },
   };
+}
+
+/** A palette as the post shader reads it: its colours in a row, as floats. */
+function paletteTexture(palette: readonly Rgb[]): THREE.DataTexture {
+  const t = new THREE.DataTexture(new Float32Array(palette.length * 4), palette.length, 1, THREE.RGBAFormat, THREE.FloatType); // (nearest, and no smaller copies: a DataTexture's own ways)
+  layPalette(t, palette);
+  return t;
+}
+
+/** Lays another palette of as many colours in its place. */
+export function layPalette(t: THREE.DataTexture, palette: readonly Rgb[]): void {
+  const data = t.image.data as unknown as Float32Array;
+  palette.forEach((c, i) => data.set([c[0], c[1], c[2], 1], i * 4));
+  t.needsUpdate = true;
 }
 
 export interface PostPass {
@@ -117,9 +134,9 @@ export interface PostPass {
 
 export function createPostPass(source: THREE.Texture, depth: THREE.Texture | null = null): PostPass {
   const palette = buildRealmPalette(LOOKS.hub);
-  const uniforms = createUniforms(source, depth, new Float32Array(palette.flat()));
+  const uniforms = createUniforms(source, depth, paletteTexture(palette));
   const material = new THREE.ShaderMaterial({
-    defines: { PALETTE_SIZE: palette.length, ANOMALY_FROM, ANOMALY_TO, FOG_STEPS: FOG.steps, FOG_TAIL_STEPS: FOG.tailSteps, SHAFT_STEPS: SHAFT.steps, LANTERN_SHAFT_STEPS: LANTERN_SHAFT.steps, LANTERN_SHAFT_LEAST: LANTERN_SHAFT.least.toFixed(4) },
+    defines: { PALETTE_SIZE: palette.length, ...PALETTE_DEFINES, KEEP_MOST: HDR.keepMost.toFixed(2), FOG_STEPS: FOG.steps, FOG_TAIL_STEPS: FOG.tailSteps, SHAFT_STEPS: SHAFT.steps, LANTERN_SHAFT_STEPS: LANTERN_SHAFT.steps, LANTERN_SHAFT_LEAST: LANTERN_SHAFT.least.toFixed(4) },
     uniforms,
     vertexShader: POST_VERT,
     fragmentShader: POST_FRAG,

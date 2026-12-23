@@ -11,6 +11,7 @@ import { applyCaptions } from './captions';
 import { DECK } from '../data/tuning';
 import { desktop } from './desktop';
 import { KEYS_KEY, keyLayout, parseKeys } from '../core/bindings';
+import { watchKeyboard } from '../core/keyPrint';
 import { CLASS_GAIN, UI } from '../data/foleySounds';
 import { createDrones, type Drones } from '../render/audio/drones';
 import { createAudioEngine, type AudioEngine } from '../render/audio/engine';
@@ -59,6 +60,7 @@ export function createShell(): Shell {
   } catch {
     // No storage: the default keys.
   }
+  watchKeyboard(); // what the player's board prints on its keys (core/keyPrint.ts)
   applySerif(settings.font > 0.5);
   applyUiScale(settings.uiScale);
   applyCaptions(settings.captions, settings.captionBack > 0.5);

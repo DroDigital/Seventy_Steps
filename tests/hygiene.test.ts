@@ -67,6 +67,12 @@ describe('the rules the code is written by (2026-12-08)', () => {
     expect(guilty).toEqual([]);
   });
 
+  it('nothing that shines adds to the alpha of the picture, which says what each pixel is (2026-12-23: a glow over a wall made a flame of it, and the Elder Signs glowed orange)', () => {
+    // THREE.AdditiveBlending adds alpha to alpha as it adds light to light: render/blend.ts `ADDED` leaves the picture's as it is
+    const guilty = src.filter((f) => /\bAdditiveBlending\b/.test(textOf(f).replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''))).map(rel);
+    expect(guilty).toEqual([]);
+  });
+
   it('the fixed order of the systems in stepGame is pinned: a change to it is a change to the simulation, and must be made on purpose', () => {
     const source = readFileSync('src/systems/game.ts', 'utf8');
     const from = source.indexOf('{', source.indexOf('export function stepGame')); // its body, not its name

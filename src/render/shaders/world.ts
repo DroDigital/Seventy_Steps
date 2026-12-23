@@ -7,7 +7,7 @@ import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT, PLAYER_EYES_FRAG, UNDER_COAT_PLACE
  * (shaders/eldritch.ts).
  */
 
-import { FIGURE_LIFE, GLYPH_WAKE, HDR } from '../../data/fxTuning';
+import { FIGURE_LIFE, GLOW_FORM, GLYPH_WAKE, HDR } from '../../data/fxTuning';
 import { WIND } from '../../data/windTuning';
 import { BODY_PUSH, FOOT_RINGS } from '../../data/groundSkin';
 import { MOSS } from '../../data/groundSkin';
@@ -157,6 +157,9 @@ varying vec3 vNormal;
 varying float vFog;
 varying float vSplat;
 varying float vEdge;
+#ifdef FOLIAGE
+varying float vCard; // 2026-12-23: 1 on a crown's leaf cards, which thin out as they turn edge on (shaders/foliage.ts)
+#endif
 ${GOURAUD_GLSL}
 #ifdef FIGURE_SKIN
 ${FIGURE_SKIN_VERT}
@@ -178,12 +181,14 @@ ${MOVE_APPLY_GLSL}
   vec4 wp = modelMatrix * vec4(uEldritch > 0.0 ? writhe(pos, nrm) : pos, 1.0);
   vec3 wn = normalize(mat3(modelMatrix) * nrm);
 #else
-  vec4 wp = modelMatrix * vec4(uEldritch > 0.0 ? writhe(position, normal) : position, 1.0); // (render/mountKit.ts patches this text and the next line's)
+  vec4 wp = modelMatrix * vec4(uEldritch > 0.0 ? writhe(position, normal) : position, 1.0);
   vec3 wn = normalize(mat3(modelMatrix) * normal);
 #endif
 #if defined(USE_INSTANCING) && defined(WORLD_INSTANCED)
-  wp = modelMatrix * instanceMatrix * vec4(position, 1.0); // round 116: a mesh whose instances the shader places (the near field's grass, render/nearGrass.ts; a flask in flight, flaskFx.ts); a horse's instanced bones apply their own (mountKit.ts)
-  wn = normalize(mat3(modelMatrix * instanceMatrix) * normal);
+  vLocal = (instanceMatrix * vec4(position, 1.0)).xyz / max(uBodyScale, 0.001); // round 116: a mesh whose instances the shader places (the near field's grass, render/nearGrass.ts; a flask in flight, flaskFx.ts; 2026-12-23: a horse's bones, mountKit.ts, which rewrote this text for themselves)
+  wp = modelMatrix * instanceMatrix * vec4(position, 1.0);
+  mat3 im = mat3(instanceMatrix);
+  wn = normalize(mat3(modelMatrix) * (im * (normal / vec3(dot(im[0], im[0]), dot(im[1], im[1]), dot(im[2], im[2]))))); // (a bone is stretched along its length alone)
 #endif
   vWorld = wp.xyz;
 #ifdef NEAR_CUT
@@ -223,6 +228,11 @@ ${MOVE_APPLY_GLSL}
   vWorld = wp.xyz;
 #endif
 #ifdef FOLIAGE
+#ifdef SWAY
+  vCard = aWind.y > 0.0 && aWind.z > 0.25 ? 1.0 : 0.0; // (what hangs on a bough and flutters: render/floraKit.ts)
+#else
+  vCard = 0.0;
+#endif
   vWorld = wp.xyz; // round 125: a leaf is lit and shadowed where the wind has it, as its shadow is cast (render/foliageShadow.ts)
 #endif
   wp.xyz = displace(wp.xyz);
@@ -295,6 +305,9 @@ uniform float uWakeGlow;
 uniform float uEmissive;
 uniform float uVary; // world-space tone variation (0: none)
 uniform float uBomb; // 1: organic ground never repeats (sampleMap)
+#ifdef LAID_GROUND
+uniform vec2 uLaid; // 2026-12-22: what uMap2 and uMap5 are here is no road but a ground laid over this one by vSplat (a beach, a realm across a corner): 1, it never repeats; and how this ground's patches give way to it: below 0 as to a beach, 0 or 1 as uPatchFade does toward a border
+#endif
 uniform vec2 uPatternOffset; // shift in texture repeats that keeps the pattern's joints aligned
 uniform float uHasMap2; // 1: uMap2 blends in by vSplat (roads)
 uniform float uSeaLevel;
@@ -302,7 +315,7 @@ uniform float uWet; // how soaked the ground is, 0..1 (weather.ts; round 34)
 uniform float uDamp; // round 113: how wet a drowned hall's floor stands, 0..1 (render/wetSheen.ts)
 uniform vec3 uLightColor;
 uniform vec2 uSheen;
-uniform float uCoatOn; // 1: this material takes the realm's coat (render/worldMaterial.ts: what is a prop of stone, wood or cloth)
+uniform float uCoatOn; // how much of the realm's coat this material takes: 1 all, less what is walked on, 0 none (render/worldMaterial.ts: what is a prop of stone, wood or cloth)
 uniform vec3 uCoatCol; // round 80: what lies on the stones of the realm (data/coats.ts, render/coat.ts): the matter on what faces up and into the wind...
 uniform vec3 uCoatStain; // ...what a stained surface's colour is multiplied by...
 uniform vec4 uCoatA; // ...how much of what faces up, what faces the wind and what lies below the line it covers; and how much of it there is now (0: none)
@@ -326,6 +339,9 @@ FROM_VERTEX vec3 vNormal;
 FROM_VERTEX float vFog;
 FROM_VERTEX float vSplat;
 FROM_VERTEX float vEdge;
+#ifdef FOLIAGE
+FROM_VERTEX float vCard;
+#endif
 uniform vec3 uLightDir;
 ${LANTERN_GLSL}
 ${LAMPS_GLSL}
@@ -369,11 +385,12 @@ vec3 tileCopy(sampler2D map, vec2 uv, vec2 gx, vec2 gy, float i, vec4 slot, vec2
 // and the key light's share its form lets through (2026-12-21: all of it where the form's shadow does not reach); \`key\`: the key light's
 // ray (shaders/relief.ts reliefRays) in this slot's uv; \`form\` (2026-12-21, the review): the form the eye sees, -1 where the slot has none. Two copies
 // blended are parted by their forms (heightShare): the higher shows, so the two are never seen at once, each moved its own way
+float bombed; // 1: what is sampled now is organic (uBomb, or a laid ground's own)
 vec3 sampleMap(sampler2D map, vec2 uv, vec2 gx, vec2 gy, vec4 slot, vec2 key, out vec4 rel, out float form) {
   rel = RELIEF_NONE;
   form = -1.0;
   bool bump = slot.x > -0.5 && reliefK > 0.0;
-  if (uBomb < 0.5) {
+  if (bombed < 0.5) {
     vec3 m = reliefMarch(slot, uv, gx, gy, key);
     vec3 base = texelAt(map, m.xy, gx, gy).rgb;
     if (bump) {
@@ -508,6 +525,7 @@ void main() {
   vec2 gy = dFdy(vUv);
   vec3 dpx = dFdx(vWorld), dpy = dFdy(vWorld); // (for the relief's gradient: taken here, in uniform flow, as gx and gy are)
 #endif
+  bombed = uBomb;
   vec2 ray = vec2(0.0);
   vec4 rel = RELIEF_NONE, slotRel; // 2026-12-20: the relief the colour's slots blend to (shaders/relief.ts): slope, cavity, the key light's share (2026-12-21)
   float relH = -1.0, slotH; // 2026-12-21, the review: and the form the eye sees there (-1: none), by which the slots meet and water stands
@@ -515,7 +533,7 @@ void main() {
   bool relief = false, oldRoad = false;
 #ifdef FOLIAGE
   vec4 leaf = textureGrad(uMap, uv, gx, gy);
-  foliageCut(leaf.a);
+  foliageCut(leaf.a * foliageEdge(dpx, dpy, vWorld, vCard));
 #endif
   // 2026-12-21 (the review's second look): what of each light the solid between lets reach this point, looked up once and here, before the
   // relief's key light weighs the lights by it (shaders/relief.ts reliefKeyLight) and the lighting below takes them
@@ -547,6 +565,9 @@ void main() {
   if (reliefK > 0.0) relMean = reliefMean(uReliefSlot[0]);
   relPool = uReliefSlot[0].w;
 #endif
+#ifdef MOUNT_PAGE
+  float pageGloss = textureGrad(uMap, baseUv, gx, gy).a;
+#endif
 #ifdef PLAYER_EYES
   ${PLAYER_EYES_FRAG}
 #elif defined(FIGURE_EYES)
@@ -571,6 +592,36 @@ void main() {
     shift = mix(shift, glossShift(beside, uGlossVariation[3]), e);
   }
   float rut = 0.0; // water standing in a road's hollows (uRoad.z), rain or no rain
+#ifdef LAID_GROUND
+  if (vSplat > 0.003) { // 2026-12-22: a ground laid over this one, met by their forms as the grounds of two regions are (and the same where each comes to nothing)
+    bombed = uLaid.x;
+    vec4 overRel, besideRel;
+    float overH, besideH;
+    vec3 over = sampleMap(uMap2, uv, gx, gy, uReliefSlot[1], reliefKey, overRel, overH);
+    float overMean = reliefK > 0.0 ? reliefMean(uReliefSlot[1]) : 1.0, overPool = uReliefSlot[1].w, overShift = glossShift(over, uGlossVariation[1]);
+    if (uHasMap5 > 0.5 && vEdge > 0.003) {
+      vec3 beside = sampleMap(uMap5, uv, gx, gy, uReliefSlot[4], reliefKey, besideRel, besideH);
+      float besideMean = reliefK > 0.0 ? reliefMean(uReliefSlot[4]) : 1.0;
+      float e = heightShareAbout(vEdge, overH, overMean, besideH, besideMean);
+      over = mix(over, beside, e);
+      if (relief) overRel = mix(overRel, besideRel, e);
+      overH = formMix(overH, besideH, e);
+      overMean = mix(overMean, besideMean, e);
+      overPool = mix(overPool, uReliefSlot[4].w, e);
+      overShift = mix(overShift, glossShift(beside, uGlossVariation[4]), e);
+    }
+    float lay = heightShareAbout(vSplat, relH, relMean, overH, overMean);
+    tex = mix(tex, over, lay);
+    if (relief) rel = mix(rel, overRel, lay);
+    relH = formMix(relH, overH, lay);
+    relMean = mix(relMean, overMean, lay);
+    relPool = mix(relPool, overPool, lay);
+    shift = mix(shift, overShift, lay);
+    bombed = uBomb;
+  }
+  float underPatch = uLaid.y < 0.0 ? 1.0 - smoothstep(0.1, 0.5, vSplat) : 1.0 - uLaid.y * 4.0 * vSplat * (1.0 - vSplat);
+#else
+  float underPatch = 1.0 - smoothstep(0.1, 0.5, vSplat);
   if (uHasMap2 > 0.5 && vSplat > 0.01) {
     float edge = vSplat + 0.35 * (vnoise(vWorld.xz * 0.9) - 0.5) + uRoad.w * (vnoise(vWorld.xz * 2.9 + 4.0) - 0.5) * (1.0 - smoothstep(0.6, 1.0, vSplat)); // a ragged edge: bays of turf into the paving, tongues of it out
     vec3 roadAt = oldRoad ? vec3(parallaxUv(uMap2, uv, ray * uRelief.y, gx, gy), 1.0) : reliefMarch(uReliefSlot[1], uv, gx, gy, reliefKey);
@@ -621,8 +672,9 @@ void main() {
     tex *= 1.0 - 0.22 * gone;
     rut = uRoad.z * on * smoothstep(0.66, 0.74, 0.55 * worn + 0.45 * vnoise(vWorld.xz * 0.6 + 77.0));
   }
+#endif
   if (uHasMap3 > 0.5) {
-    float pn = 0.5 * vnoise(vWorld.xz * 0.045 + 17.0) + 0.3 * vnoise(vWorld.xz * 0.13 + 3.0) + 0.2 * vnoise(vWorld.xz * 0.5), pm = smoothstep(uPatch.x, uPatch.x + uPatch.y, pn) * (1.0 - smoothstep(0.1, 0.5, vSplat)) * (1.0 - uPatchFade * 4.0 * vEdge * (1.0 - vEdge)); // never over a road; and fading out toward a border (the same in whichever region's chunk: vEdge and its complement give one 4e(1-e))
+    float pn = 0.5 * vnoise(vWorld.xz * 0.045 + 17.0) + 0.3 * vnoise(vWorld.xz * 0.13 + 3.0) + 0.2 * vnoise(vWorld.xz * 0.5), pm = smoothstep(uPatch.x, uPatch.x + uPatch.y, pn) * underPatch * (1.0 - uPatchFade * 4.0 * vEdge * (1.0 - vEdge)); // never over a road; and fading out toward a border (the same in whichever region's chunk: vEdge and its complement give one 4e(1-e))
     if (pm > 0.01) {
       vec3 patchTex = sampleMap(uMap3, uv * 0.9 + vec2(0.31, 0.57), gx * 0.9, gy * 0.9, uReliefSlot[2], reliefKey * 0.9, slotRel, slotH);
       pm = heightShareAbout(pm, relH, relMean, slotH, reliefK > 0.0 ? reliefMean(uReliefSlot[2]) : 1.0); // (2026-12-21, the review: a patch lies in the ground's hollows first)
@@ -710,7 +762,7 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
     float cap = uCoatA.x * smoothstep(0.4, 0.75, n.y + (cn - 0.5) * 0.7);
     float windward = max(dot(n.xz, -uWindDir), 0.0) * (1.0 - n.y); // faces turned into the wind the grass leans from (round 125: the realm's own)
     float film = uCoatA.y * smoothstep(0.2, 0.55, windward + (cn - 0.5) * 0.8);
-    float cover = clamp(max(cap, film), 0.0, 1.0) * uCoatA.w;
+    float cover = clamp(max(cap, film), 0.0, 1.0) * uCoatA.w * uCoatOn;
     if (relH >= 0.0) cover = mix(cover, fillShare(min(cover * ${SURFACE_RELIEF.coat.level.toFixed(3)}, ${(1 + SURFACE_RELIEF.blend).toFixed(3)}), relH), reliefK * ${SURFACE_RELIEF.coat.share.toFixed(3)}); // (2026-12-21, the review: it lies in the relief's hollows first, the crests showing through: shaders/relief.ts fillShare)
     tex = mix(tex, uCoatCol * (0.95 + 0.7 * dot(tex, vec3(0.333))), cover); // (the stone's own light and dark still show through a little)
     float above = vWorld.y + (cn - 0.5) * uCoatLine.z - uCoatLine.x; // metres above the stain's line, wandering
@@ -774,6 +826,10 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
   col *= 1.0 + ${(HDR.emit.pane - 1).toFixed(3)} * smoothstep(0.7, 1.0, uEmissive); // a lit window is brighter than the wall it shines on (the picture holds more than white: HDR)
 #else
   col *= 1.0 + ${(HDR.emit.lit - 1).toFixed(3)} * smoothstep(0.7, 1.0, uEmissive); // and whatever else shines of itself: a lamp's glass, a rune, a flame's wick
+  if (uEmissive > 0.7 && uCharacter < 0.5) { // 2026-12-23: and has a body (GLOW_FORM): every face of it was as bright as the next, and a ball of light a disc of one colour
+    float into = max(abs(dot(n, normalize(cameraPosition - vWorld))), ${GLOW_FORM.lies.toFixed(3)} * n.y);
+    col *= mix(1.0, mix(${GLOW_FORM.rim.toFixed(3)}, 1.0, smoothstep(0.0, ${GLOW_FORM.whole.toFixed(3)}, into)), smoothstep(0.7, 1.0, uEmissive));
+  }
 #endif
 #ifdef WAKE
   { // 2026-12-14: a carved glyph wakes as the lantern nears and pulses, a wave climbing it, in its own hue (data/fxTuning GLYPH_WAKE)
@@ -791,23 +847,42 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
     col += streak * gloss * floorish * min(vTint.r + vTint.g + vTint.b, 1.5) * 0.45;
   }
   float glossy = (uGloss.x + 0.3 * wet * (1.0 - character)) * (1.0 - uEmissive); // 2026-12-12: a highlight on any face by what it is made of, and on every face in the wet (shaders/material.ts)
+  float glint = 1.0 - self; // the investigator's own cloth keeps no glint of the flame they carry
+#ifdef MOUNT_PAGE
+  glossy = uGloss.x * pageGloss; // a mount's page says texel by texel what shines (render/mountModels.ts): brass and enamel, not hair or oak
+  glint = 0.7;
+#endif
   if (glossy > 0.004) {
     float power = (uGloss.x > 0.004 ? uGloss.y : 26.0) * tightness;
     vec3 spec = uLightColor * glossAt(nh, uLightDir, toEye, power) * moonVis * 1.4 * formGloss * keyLit; // (2026-12-21, the review: the moon's glint on the facets too; its second look: none where a crest keeps the light from them, as the lamps' and the floor's streak)
-    if (falloff > 0.0) spec += uLanternColor * falloff * lanternVis * glossAt(nh, toLamp / max(ld, 0.001), toEye, power) * (1.0 - self) * formGloss * keyLit;
+    if (falloff > 0.0) spec += uLanternColor * falloff * lanternVis * glossAt(nh, toLamp / max(ld, 0.001), toEye, power) * glint * formGloss * keyLit;
     spec += streak * (1.0 - floorish); // the lamps' (a floor has its streak above)
     col += spec * glossy * mix(vec3(1.0), tex * vTint * 2.4, uGloss.z);
   }
   if (pud > 0.01) { // a puddle throws back the lamps, the sky and the moon at a glancing look, and rings where the drops fall
     vec3 v = normalize(cameraPosition - vWorld);
-    float mirror = (0.1 + 0.9 * pow(1.0 - max(v.y, 0.0), 4.0)) * 0.6;
-    float glint = pow(max(dot(reflect(-v, vec3(0.0, 1.0, 0.0)), uLightDir), 0.0), 24.0);
-    vec2 cell = floor(vWorld.xz * 1.6);
-    float t = uTime * 0.8 + hash12(cell) * 3.0, beat = floor(t), age = fract(t); // a drop in a cell's turn, not in every turn, and each time elsewhere in it
-    vec2 drop = (cell + 0.2 + 0.6 * vec2(hash12(cell + beat * 7.3), hash12(cell + beat * 3.7 + 9.0))) / 1.6;
-    float ring = min(1.0, uWet * 3.0) * step(0.4, hash12(cell * 1.7 + beat * 5.1)) * smoothstep(0.1, 0.0, abs(length(vWorld.xz - drop) * 1.6 - age * 0.5)) * (1.0 - age);
+    // 2026-12-23 (docs/WATER.md): its face is never quite still, and what the drops do to it bends what it throws back: the lantern lies in it as a broken gleam (it was a flat wash), and rings open in two sizes.
+    vec2 rip = 0.035 * vec2(sin(vWorld.x * 5.1 + vWorld.z * 2.3 + uTime * 2.1), sin(vWorld.z * 6.3 - vWorld.x * 1.7 - uTime * 1.7));
+    float ring = 0.0;
+    float falling = min(1.0, uWet * 3.0);
+    for (int k = 0; k < 2; k++) {
+      float size = k == 0 ? 1.6 : 3.1;
+      vec2 cell = floor(vWorld.xz * size + float(k) * 5.7);
+      float t = uTime * (k == 0 ? 0.8 : 1.3) + hash12(cell) * 3.0, beat = floor(t), age = fract(t); // a drop in a cell's turn, not in every turn, and each time elsewhere in it
+      vec2 to = vWorld.xz * size + float(k) * 5.7 - (cell + 0.2 + 0.6 * vec2(hash12(cell + beat * 7.3), hash12(cell + beat * 3.7 + 9.0)));
+      float d = length(to);
+      float wave = falling * step(0.4, hash12(cell * 1.7 + beat * 5.1)) * smoothstep(0.1, 0.0, abs(d - age * 0.5)) * (1.0 - age);
+      ring += wave * (k == 0 ? 1.0 : 0.6);
+      rip += to / max(d, 0.001) * wave * 0.35;
+    }
+    vec3 face = normalize(vec3(-rip.x, 1.0, -rip.y));
+    vec3 back = reflect(-v, face);
+    float mirror = (0.1 + 0.9 * pow(1.0 - max(dot(v, face), 0.0), 4.0)) * 0.6;
+    float toMoon = max(dot(back, uLightDir), 0.0);
+    float glint = pow(toMoon, 24.0) + 2.0 * pow(toMoon, 220.0);
     col = mix(col, uFogColor * vec3(0.8, 0.9, 1.0) + uLightColor * glint * 1.5, mirror * pud);
-    col += (lamp * 1.1 + vec3(0.2, 0.22, 0.25) * ring) * pud;
+    float gleam = falloff > 0.0 ? pow(max(dot(back, toLamp / max(ld, 0.001)), 0.0), 70.0) : 0.0;
+    col += (lamp * 0.75 + uLanternColor * falloff * lanternVis * gleam * 1.6 + vec3(0.2, 0.22, 0.25) * ring) * pud;
     col += (vec3(0.18, 0.2, 0.23) + lamp * 2.2) * footRings(vWorld.xz) * pud; // round 80: the puddle rings where a boot has landed, lit by the lantern it stands in (only in a puddle: soaked ground does not ring, 2026-12-11)
   }
 #ifdef PANES
@@ -827,7 +902,7 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
     col = mix(col, min(lit, vec3(1.2)) * vec3(0.9, 0.95, 0.93) * 1.1, clamp(foam, 0.0, 0.7));
   }
 #endif
-  float alpha = uCharacter > 0.5 && uMarkCharacters > 0.5 ? 0.75 : uOpacity;
+  float alpha = uCharacter > 0.5 && uMarkCharacters > 0.5 && uOpacity > 0.99 ? 0.75 : uOpacity; // (a character's mark is for what is solid: a lamp's clear glass on a rig was three quarters solid by it, 2026-12-23)
 ${SURFACE_APPLY}
 ${import.meta.env.DEV ? RELIEF_VIEW_GLSL : ''}
   if (alpha > 0.999) alpha -= 0.08 * clamp(shine, 0.0, 1.0); // (0.92..1: a surface; below 0.9 a character, below 0.5 the Colour)

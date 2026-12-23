@@ -42,7 +42,8 @@ import { applyGrasp, setFinaleHand } from './finalePose';
 import { createWorldMaterial } from './worldMaterial';
 import { FEEL } from './feel';
 import { createMountViews } from './mountViews';
-import { lightFlame } from './lantern';
+import { wickFlame } from './lantern';
+import { burnMatch } from './matchFlame';
 import { lanternGain } from './lanternLife';
 import { isPilot, pilotOf } from '../systems/seats';
 import { newBearing, quicker, stepBearing, stepKneel, type Bearing } from './playerBearing';
@@ -165,7 +166,8 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
   function draw(id: Entity, v: View, alpha: number, time: number): void {
     const tr = g.ecs.c.transform.get(id);
     const f = v.figure;
-    f.root.visible = !!tr && !g.ecs.c.dead.has(id);
+    const aboard = !!g.coop?.aboard && id === g.coop.seat.id && !!g.player.mount.active; // riding along (local co-op): out of the world's reach, and seen on the mount
+    f.root.visible = !!tr && (aboard || !g.ecs.c.dead.has(id));
     if (!tr || !f.root.visible) return;
     const person = g.ecs.c.npc.has(id);
     const a = g.ecs.c.actor.get(id);
@@ -273,16 +275,17 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       f.gun.visible = drawn;
       if (f.holstered) f.holstered.visible = !drawn;
     }
-    let cushion: number | undefined; // what he sits on, driving
-    const foot = falling || (id === g.player.id && g.player.mount.active) ? undefined : f.root.position.y; // the ground his lantern comes down on: none in a fall or aboard
+    let cushion: number | undefined; // what they sit on, aboard
+    const foot = falling || (id === g.player.id ? g.player.mount.active : aboard) ? undefined : f.root.position.y; // the ground his lantern comes down on: none in a fall or aboard
     if (id === g.player.id) (cushion = mounts.place(f, time, dt, alpha), swingLantern(f, v.swing, time, !!a && a.hitstop > 0, foot));
-    else if (pilot) swingLantern(f, v.swing, time, !!a && a.hitstop > 0, foot); // (a companion's lantern swings as it goes, unlit: the light is the investigator's) // (round 116: the lantern swung from how his belt truly moves)
+    else if (pilot) (cushion = mounts.mate(f, time, aboard), swingLantern(f, v.swing, time, !!a && a.hitstop > 0, foot)); // (a companion's lantern swings as it goes, unlit: the light is the investigator's) // (round 116: the lantern swung from how his belt truly moves)
     v.cloth?.(time, !!a && a.hitstop > 0, sheltered, cushion);
     const flash = isPilot(g, id) ? 0 : FEEDBACK.flashLevel * Math.max(0, 1 - since / FEEDBACK.flashSeconds); // the investigator never blinks (hurtFx.ts)
     for (const m of f.materials) m.uniforms.uEmissive.value = (m.userData.emissive as number) + flash;
+    if (f.props?.match && pilot) burnMatch(v, f.props.match, move === 'kindle' ? poseFrame : null);
     if (f.rig === 'echo') glow = glowAt.set(f.root.position.x, f.root.position.y + FEEDBACK.echoGlowHeight, f.root.position.z);
     if (f.flame && id === g.player.id) flame = f.flame.getWorldPosition(flameAt); // posed: it tumbles with a roll
-    if (f.flameMesh && pilot) lightFlame(f.flameMesh, lanternGain(g, alpha)); // (a companion's flame burns as the investigator's does)
+    if (f.flameMesh && pilot) wickFlame(f.flameMesh, lanternGain(g, alpha), id === g.player.id ? 0.37 : 0.71); // (a companion's flame burns as the investigator's does)
     if (f.flash && id === g.player.id) muzzle = f.flash.getWorldPosition(muzzleAt); // the barrel's tip, wherever the arm has it
     if (person) {
       const me = g.ecs.c.transform.get(g.player.id);

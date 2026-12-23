@@ -138,18 +138,43 @@ export const envelope: ShapeFn = (p) => {
   return out;
 };
 
+/** A band turned about z: its section a rectangle from `r0` to `r1` out and `d` to either side, each of its four faces flat and its corners sharp. */
+function band(r0: number, r1: number, d: number, c: Rgb): THREE.BufferGeometry {
+  const at: readonly (readonly [number, number])[] = [[r1, -d], [r1, d], [r0, d], [r0, -d], [r1, -d]];
+  return merged([0, 1, 2, 3].map((i) => tint(tileUv(new THREE.LatheGeometry([at[i]!, at[i + 1]!].map(([r, y]) => new THREE.Vector2(r, y)), 96).rotateX(Math.PI / 2), 6.28 * r1, Math.max(d * 2, 0.2)), i === 0 || i === 2 ? c : scaleRgb(c, 0.85))));
+}
+
+/**
+ * The ring of light the envelope stands in (2026-12-23: it was a bare hoop of light of twenty sides, and the envelope's own hoops turned through it): two bands of the
+ * toughened metal, a tube of light held between them, twelve clamps astride, their studs lit. `p.w` its radius, `p.h` twice that, `p.d` half its breadth. It stands on
+ * edge, its foot sunk in the envelope's step.
+ */
+export const ringOfLight: ShapeFn = (p) => {
+  const [R, D] = [p.w, p.d];
+  const c = metalOf(p, 0.8);
+  const metal: THREE.BufferGeometry[] = [band(R - 0.16, R, D, c), band(R - 0.5, R - 0.38, D * 0.8, scaleRgb(c, 0.9))];
+  const lit: THREE.BufferGeometry[] = [tint(new THREE.TorusGeometry(R - 0.27, 0.085, 10, 120).scale(1, 1, (D * 0.62) / 0.085), LIGHT)];
+  for (let k = 0; k < 12; k++) {
+    const turn = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.translate(0, R - 0.26, 0).rotateZ((k / 12) * Math.PI * 2 + Math.PI / 12);
+    metal.push(turn(tint(tileUv(new THREE.BoxGeometry(0.34, 0.66, D * 2.3), 0.34, 0.66), scaleRgb(DARK_METAL, 1.15))), turn(tint(tileUv(new THREE.BoxGeometry(0.2, 0.42, D * 2.62), 0.2, 0.42), scaleRgb(DARK_METAL, 1.5))));
+    for (const side of [-1, 1]) lit.push(turn(tint(new THREE.SphereGeometry(0.05, 12, 8).translate(0, 0, side * D * 1.31), scaleRgb(LIGHT, 0.9))));
+  }
+  const up = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.translate(0, R, 0);
+  return [{ mat: 'metal', geo: up(merged(metal)) }, { mat: 'glow', geo: up(merged(lit)) }];
+};
+
 /** A floating cylinder: plain metal, round-ended, a seam of pale light about its middle; it turns on its axis and rides the air. Stood aloft by its place; `v` 1 lies over on its side. */
 export const cylinder: ShapeFn = (p) => {
   const [r, H] = [p.w, p.h];
   const c = metalOf(p, 0.95);
   const len = H - r * 2;
   const body: THREE.BufferGeometry[] = [
-    tint(tileUv(new THREE.CylinderGeometry(r, r, len, 14, 1).translate(0, 0, 0), r * 6, len), c),
-    tint(tileUv(new THREE.SphereGeometry(r, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, len / 2, 0), 2, 1), scaleRgb(c, 0.92)),
-    tint(tileUv(new THREE.SphereGeometry(r, 14, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).translate(0, -len / 2, 0), 2, 1), scaleRgb(c, 0.8)),
+    tint(tileUv(new THREE.CylinderGeometry(r, r, len, 32, 1).translate(0, 0, 0), r * 6, len), c),
+    tint(tileUv(new THREE.SphereGeometry(r, 32, 10, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, len / 2, 0), 2, 1), scaleRgb(c, 0.92)),
+    tint(tileUv(new THREE.SphereGeometry(r, 32, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).translate(0, -len / 2, 0), 2, 1), scaleRgb(c, 0.8)),
   ];
-  for (const y of [-len * 0.3, len * 0.3]) body.push(tint(tileUv(new THREE.CylinderGeometry(r * 1.04, r * 1.04, 0.14, 14, 1).translate(0, y, 0), 2, 1), scaleRgb(DARK_METAL, 1.2)));
-  const seam = tint(tileUv(new THREE.CylinderGeometry(r * 1.02, r * 1.02, 0.07, 14, 1, true), 2, 1), ICE);
+  for (const y of [-len * 0.3, len * 0.3]) body.push(tint(tileUv(new THREE.CylinderGeometry(r * 1.04, r * 1.04, 0.14, 32, 1).translate(0, y, 0), 2, 1), scaleRgb(DARK_METAL, 1.2)));
+  const seam = tint(tileUv(new THREE.CylinderGeometry(r * 1.02, r * 1.02, 0.07, 32, 1, true), 2, 1), ICE);
   const tilt = p.set?.v === 1 ? 1.2 : 0.06 + 0.1 * rnd(p.seed, 1);
   const lift = Math.abs(Math.cos(tilt)) * (H / 2) + Math.abs(Math.sin(tilt)) * r;
   const axis: V3 = [Math.sin(tilt), Math.cos(tilt), 0];
@@ -168,11 +193,11 @@ export const tablets: ShapeFn = (p) => {
   const frame: THREE.BufferGeometry[] = [];
   const leaves: THREE.BufferGeometry[] = [];
   const lit: THREE.BufferGeometry[] = [];
-  for (const e of [-1, 1]) for (const f of [-1, 1]) frame.push(tint(tileUv(new THREE.BoxGeometry(0.12, H, 0.12).translate(e * (W - 0.06), H / 2, f * (D - 0.06)), 0.2, H), scaleRgb(DARK_METAL, 1.3)));
+  for (const e of [-1, 1]) for (const f of [-1, 1]) frame.push(tint(tileUv(new THREE.BoxGeometry(0.12, H - 0.04, 0.12).translate(e * (W - 0.06), (H - 0.04) / 2, f * (D - 0.06)), 0.2, H), scaleRgb(DARK_METAL, 1.3)));
   const tiers = 3;
   for (let t = 0; t < tiers; t++) {
     const y = 0.25 + (t * (H - 0.3)) / tiers;
-    frame.push(tint(tileUv(new THREE.BoxGeometry(W * 2, 0.08, D * 2).translate(0, y, 0), W * 2, D * 2), scaleRgb(DARK_METAL, 1.1)));
+    frame.push(tint(tileUv(new THREE.BoxGeometry(W * 2 - 0.04, 0.08, D * 2 - 0.04).translate(0, y, 0), W * 2, D * 2), scaleRgb(DARK_METAL, 1.1)));
     const room = (H - 0.3) / tiers - 0.16;
     const count = Math.floor((W * 2 - 0.3) / 0.11);
     for (let k = 0; k < count; k++) {
@@ -189,4 +214,4 @@ export const tablets: ShapeFn = (p) => {
   return out;
 };
 
-export const YADDITH: Readonly<Record<string, ShapeFn>> = { yad_bhole: bhole, yad_envelope: envelope, yad_cylinder: cylinder, yad_tablets: tablets };
+export const YADDITH: Readonly<Record<string, ShapeFn>> = { yad_bhole: bhole, yad_envelope: envelope, yad_ring: ringOfLight, yad_cylinder: cylinder, yad_tablets: tablets };

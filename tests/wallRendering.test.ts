@@ -1,6 +1,7 @@
 import { Matrix4, Vector3, type Mesh, type ShaderMaterial } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { House } from '../src/data/arenaHouses';
+import { kitOf } from '../src/data/kits';
 import { REGIONS } from '../src/data/regions';
 import { roomPoint } from '../src/world/dungeonKit';
 import { resolveCapsule } from '../src/world/colliders';
@@ -86,7 +87,7 @@ describe('visible wall geometry', () => {
       const distance = eye.distanceTo(jamb);
       const hits = grid.cast(eye, jamb.sub(eye).normalize(), distance + 0.01)
         .filter((hit) => hit.front && Math.abs(hit.t - distance) < 0.01);
-      expect(hits.map(({ face }) => face.tex)).toEqual(['stone']);
+      expect(hits.map(({ face }) => face.tex)).toEqual([kitOf('alchemist_cellars').wall]);
     }
   });
 
@@ -100,7 +101,7 @@ describe('visible wall geometry', () => {
     const target = new Vector3().fromArray(hit);
     const distance = eye.distanceTo(target);
     const hits = grid.cast(eye, target.sub(eye).normalize(), distance + 0.01)
-      .filter((hit) => hit.front && hit.face.tex === 'slab' && hit.face.tag.includes(':wall') && Math.abs(hit.t - distance) < 0.01);
+      .filter((hit) => hit.front && hit.face.tex === kitOf('elder_city').wall && hit.face.tag.includes(':wall') && Math.abs(hit.t - distance) < 0.01);
     expect(hits).toHaveLength(1);
   });
 

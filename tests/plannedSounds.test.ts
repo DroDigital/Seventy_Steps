@@ -37,7 +37,7 @@ describe('the recordings the game is ready for (data/plannedSounds.ts; round 40)
         if (kind === 'hands') expect(name in HANDS, key).toBe(true);
         else if (kind === 'act') expect(name in ACTS, key).toBe(true);
         else if (kind === 'mist') expect(['pass', 'close'], key).toContain(name);
-        else if (kind === 'mount') expect(key, key).toMatch(/^mount:grey:[a-z]+$/); // (that the ride plays each is held by tests/mountAudio.test.ts)
+        else if (kind === 'mount') expect(key, key).toMatch(/^mount:(grey|automobile):[a-z]+$/); // (that the ride plays each is held by tests/mountAudio.test.ts)
         else if (kind === 'atk') { // a horror's blow, by its element (round 59): a recipe attackAudio.ts plays under that key
           const [, what, motif] = key.split(':');
           expect(['land', 'burst', 'loose'], key).toContain(what);
@@ -83,9 +83,9 @@ describe('the recordings the game is ready for (data/plannedSounds.ts; round 40)
     }
   });
 
-  it('a horse\'s voice stands alone in front of its recipe, and every other recording keeps a third of its recipe beneath it (round 59)', () => {
-    const horse = PLANNED.filter((p) => p.for.every((k) => k.startsWith('mount:')));
-    expect(horse.map((p) => p.id).sort()).toEqual(['horseBlow', 'horseHarness', 'horseSnort', 'horseWhicker', 'horseWhinny']);
+  it('a horse\'s voice, a wagon\'s knock and a motor car\'s crank stand alone in front of their recipes, and every other recording keeps a third of its recipe beneath it (round 59)', () => {
+    const horse = PLANNED.filter((p) => p.for.every((k) => k.startsWith('mount:'))); // (and so do the wagon's and the motor car's: 2026-12-23)
+    expect(horse.map((p) => p.id).sort()).toEqual(['carBrake', 'carPop', 'carShift', 'carStart', 'carStop', 'horseBlow', 'horseHarness', 'horseSnort', 'horseWhicker', 'horseWhinny', 'wagonCreak', 'wagonKnock', 'wagonRattle']);
     for (const p of horse) {
       expect(p.under, p.id).toBe(0);
       expect(recipeShare(p.id, true), p.id).toBe(0); // a synthesised nicker under a real whinny would only muddy it

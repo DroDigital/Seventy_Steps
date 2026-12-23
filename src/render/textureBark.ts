@@ -8,7 +8,7 @@
 import { fbm } from '../core/noise';
 import { hash2 } from '../core/rng';
 import { scaleRgb, type Rgb } from './palette';
-import type { TexelFn } from './textureMasonry';
+import type { TexelFn } from './textures';
 
 /** Its colour, which is the planks' on the average, so that a trunk is as dark as it was. */
 const BASE: Rgb = [0.399, 0.293, 0.247];

@@ -18,15 +18,73 @@ export function tileUv(geo: THREE.BufferGeometry, width: number, height: number,
  * over its whole length). `origin` keeps the numbers small, for the affine mapping's precision.
  */
 export function worldUv(geo: THREE.BufferGeometry, origin: { x: number; z: number }, metres = 2): THREE.BufferGeometry {
-  const [pos, normal, uv] = [geo.getAttribute('position'), geo.getAttribute('normal'), geo.getAttribute('uv')];
+  const plane = planes(geo); // (first: it may give the geometry more vertices)
+  const [pos, uv] = [geo.getAttribute('position'), geo.getAttribute('uv')];
   for (let i = 0; i < uv.count; i++) {
-    const [nx, ny, nz] = [Math.abs(normal.getX(i)), Math.abs(normal.getY(i)), Math.abs(normal.getZ(i))];
     const [x, y, z] = [(pos.getX(i) - origin.x) / metres, pos.getY(i) / metres, (pos.getZ(i) - origin.z) / metres];
-    if (ny >= nx && ny >= nz) uv.setXY(i, x, z);
-    else if (nx >= nz) uv.setXY(i, z, y);
+    if (plane[i] === 1) uv.setXY(i, x, z);
+    else if (plane[i] === 0) uv.setXY(i, z, y);
     else uv.setXY(i, x, y);
   }
+  uv.needsUpdate = true;
   return geo;
+}
+
+/** The axis a normal lies most along: 0 x, 1 y, 2 z. A tie goes one way whatever the rounding (2026-12-23: the two halves of an octagon's slant face had gone two ways). */
+function planeOf(nx: number, ny: number, nz: number): 0 | 1 | 2 {
+  const [x, y, z] = [Math.abs(nx) + 1e-3, Math.abs(ny) + 2e-3, Math.abs(nz)];
+  return y >= x && y >= z ? 1 : x >= z ? 0 : 2;
+}
+
+/**
+ * Which plane each vertex of a geometry is laid in, one for all three of a triangle (2026-12-23: chosen a vertex at a time, a slant face of the Elder City's cones had a
+ * corner laid by x beside one laid by z, and forty courses squeezed across it). A vertex that two triangles would lay two ways is parted in two.
+ */
+function planes(geo: THREE.BufferGeometry): number[] {
+  const [pos, normal] = [geo.getAttribute('position'), geo.getAttribute('normal')];
+  let index = geo.getIndex();
+  if (index && index.array instanceof Uint16Array && pos.count * 2 > 65535) geo.setIndex((index = new THREE.BufferAttribute(new Uint32Array(index.array), 1)));
+  const count = pos.count;
+  const [nor, step] = [normal.array, normal.itemSize]; // (read straight from the array: every wall of a dungeon passes here)
+  const plane: number[] = new Array<number>(count);
+  for (let i = 0, k = 0; i < count; i++, k += step) plane[i] = planeOf(nor[k], nor[k + 1], nor[k + 2]);
+  const parted = new Map<number, number>();
+  const from: number[] = [];
+  const n = index ? index.count : count;
+  const tri = [0, 0, 0];
+  for (let t = 0; t + 2 < n; t += 3) {
+    for (let k = 0; k < 3; k++) tri[k] = index ? index.getX(t + k) : t + k;
+    const [a, b, c] = tri;
+    if (plane[a] === plane[b] && plane[b] === plane[c]) continue;
+    const sum = (axis: number): number => nor[a * step + axis] + nor[b * step + axis] + nor[c * step + axis];
+    const p = planeOf(sum(0), sum(1), sum(2));
+    for (let k = 0; k < 3; k++) {
+      const v = tri[k];
+      if (plane[v] === p) continue;
+      if (!index) {
+        plane[v] = p;
+        continue;
+      }
+      let w = parted.get(v * 3 + p);
+      if (w === undefined) {
+        parted.set(v * 3 + p, (w = count + from.length));
+        from.push(v);
+        plane.push(p);
+      }
+      index.setX(t + k, w);
+    }
+  }
+  if (from.length) {
+    for (const name of Object.keys(geo.attributes)) {
+      const a = geo.getAttribute(name) as THREE.BufferAttribute;
+      const array = new (a.array.constructor as Float32ArrayConstructor)(a.array.length + from.length * a.itemSize);
+      array.set(a.array);
+      from.forEach((v, k) => array.set(a.array.subarray(v * a.itemSize, (v + 1) * a.itemSize), a.array.length + k * a.itemSize));
+      geo.setAttribute(name, new THREE.BufferAttribute(array, a.itemSize, a.normalized));
+    }
+    index!.needsUpdate = true;
+  }
+  return plane;
 }
 
 /** Paints every vertex one colour (multiplied into the texture by world materials with vertexColors). */

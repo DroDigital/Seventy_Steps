@@ -66,9 +66,9 @@ export function azaVortex(p: Prop): Piece[] {
   for (let k = 0; k < 7; k++) arm(outer, 7, R1, (k / 7) * Math.PI * 2, 2.2, eye + 1, top + (k % 3) * 1.6, 1.5 + R1 * 0.075, p.seed + k);
   for (let k = 0; k < 5; k++) arm(inner, 2.5, R1 * 0.34, (k / 5) * Math.PI * 2 + 0.4, 2.6, eye - 1.5, eye + 3, 1.2 + R1 * 0.02, p.seed + 20 + k);
   // the throat: a funnel hanging from the eye toward the fight, wound with its own threads
-  const throat = new THREE.LatheGeometry([[0.25, eye - 9], [1.2, eye - 7], [2.6, eye - 4], [4.4, eye - 1], [6.6, eye + 1.2]].map(([r, y]) => new THREE.Vector2(r, y)), 28);
-  inner.push(paintAll(throat, (pt) => mix(VOID, DIM, 0.3 + 0.3 * Math.sin(Math.atan2(pt.z, pt.x) * 5 + pt.y * 0.9))));
-  inner.push(paintAll(new THREE.LatheGeometry([[6.6, eye + 1.21], [4.4, eye - 0.99], [2.6, eye - 3.99], [1.2, eye - 6.99], [0.25, eye - 8.99]].map(([r, y]) => new THREE.Vector2(r * 0.985, y)), 28), () => VOID)); // (its inside: seen from under)
+  const side = new THREE.SplineCurve([[0.25, eye - 9], [1.2, eye - 7], [2.6, eye - 4], [4.4, eye - 1], [6.6, eye + 1.2]].map(([r, y]) => new THREE.Vector2(r, y))).getPoints(28);
+  inner.push(paintAll(new THREE.LatheGeometry(side, 72), (pt) => mix(VOID, DIM, 0.3 + 0.3 * Math.sin(Math.atan2(pt.z, pt.x) * 5 + pt.y * 0.9))));
+  inner.push(paintAll(new THREE.LatheGeometry(side.map((q) => new THREE.Vector2(q.x * 0.985, q.y + 0.01)).reverse(), 72), () => VOID)); // (its inside: seen from under)
   for (let k = 0; k < 3; k++) inner.push(sweep(Array.from({ length: 60 }, (_, i) => { const t = i / 59; const y = eye - 8.6 + t * 9.6; const r = 0.4 + 6.3 * t ** 1.6 + 0.08; const a = k * 2.094 + t * 7; return [Math.cos(a) * r, y, Math.sin(a) * r] as const; }), () => 0.07, 4, (t) => mix(DIM, EDGE, 0.4 + 0.5 * t)));
   return [
     { mat: 'glow', geo: moving(merged(outer), { pivot: [0, 0, 0], spin: -0.032 }) },

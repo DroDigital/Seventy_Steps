@@ -88,8 +88,11 @@ function decode(id: string, d: PlayerClipData): Clip {
   return { id, frames: d.frames, loop: d.loop, marks: d.marks, drawn: !!d.drawn, props: d.props ?? [], n, step: d.step ?? 1, stride: d.stride ?? 0, stance: d.stance ?? 0, both: !!d.both, bare: !!d.bare, rest, tracks, body };
 }
 
-/** The clip a move is played from: the one made for the weapon he has where there is one, else the move's own. */
-export const clipOf = (weapon: string, move: string): Clip | undefined => playerClip(`${weapon}.${move}`) ?? playerClip(move);
+/** The clip a move is played from: the one made for the weapon he has where there is one, else the move's own; but a door's bar (`unbar`) is worked as a lamp is lit. */
+export function clipOf(weapon: string, move: string): Clip | undefined {
+  const own = move === 'unbar' ? 'kindle' : move;
+  return playerClip(`${weapon}.${own}`) ?? playerClip(own);
+}
 
 /** The clip with this id, or undefined if it has not been made (then the figure is posed by hand: poses.ts). */
 export function playerClip(id: string): Clip | undefined {

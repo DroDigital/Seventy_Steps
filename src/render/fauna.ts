@@ -15,7 +15,8 @@ import type { VoiceId } from '../data/voices';
 import type { Game } from '../systems/components';
 import { calmOf } from '../systems/omens';
 import { nestsOf, type Nest } from '../world/haunts';
-import { chunkKey, chunkOf, regionOfChunk } from '../world/worldMap';
+import { chunkContent } from '../world/chunks';
+import { chunkKey, chunkOf } from '../world/worldMap';
 import { birth, gait, live, passing, startle, type Life } from './critterLife';
 import { createHalos } from './halos';
 import { perchOf } from './perches';
@@ -95,7 +96,8 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
   };
   /** A chunk's small lives: its nests', and, where the horrors of the region are gone, more (round 26: life comes back as they fall). */
   const lived = (cx: number, cz: number): Life[] => {
-    const region = regionOfChunk(cx, cz)?.id;
+    const here = chunkContent(cx, cz);
+    const region = (here.region ?? here.coast)?.id;
     const bases = nestsOf(cx, cz);
     const more = Math.round(bases.length * 0.7 * calmOf(g, g.overworld?.region ?? null));
     const pairs = [...bases.map((base) => ({ base, twin: false })), ...bases.slice(0, more).map((base) => ({ base, twin: true }))];

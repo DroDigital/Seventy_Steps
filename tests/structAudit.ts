@@ -95,6 +95,12 @@ function touch(a: Island, b: Island, gap: number): boolean {
   return a.points.some((p) => wb.containsPoint(p)) || b.points.some((p) => wa.containsPoint(p));
 }
 
+/** Whether any of these colours is less than none (2026-12-23): the picture is kept in floats, so such a one takes away the light of what glows before it. */
+export function lessThanNone(color: { readonly array: ArrayLike<number> }): boolean {
+  for (let i = 0; i < color.array.length; i++) if (color.array[i]! < 0) return true;
+  return false;
+}
+
 /** What is structurally wrong with a thing built of `parts`, standing on y = 0 in its own frame. */
 export function auditStructure(parts: readonly StructPart[], { loose = LOOSE, gap = 0.06, plain = PLAIN, floor = 0, wall = false }: StructOptions = {}): StructFinding[] {
   const found: StructFinding[] = [];
@@ -111,6 +117,7 @@ export function auditStructure(parts: readonly StructPart[], { loose = LOOSE, ga
     for (const name of ['position', 'normal', 'uv', 'color']) {
       const a = g.getAttribute(name);
       if (a && !Array.prototype.every.call(a.array, Number.isFinite)) say('nan', `${part.tag}: ${name} not a number`);
+      if (a && name === 'color' && lessThanNone(a)) say('nan', `${part.tag}: a colour less than none`);
     }
     const [normal, uv] = [g.getAttribute('normal') as THREE.BufferAttribute | undefined, g.getAttribute('uv') as THREE.BufferAttribute | undefined];
     const index = g.getIndex();

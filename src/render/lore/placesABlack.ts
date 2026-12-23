@@ -10,6 +10,8 @@
 import * as THREE from 'three';
 import { createRng } from '../../core/rng';
 import type { Prop } from '../../world/props';
+import { pyreFire } from '../fireBodies';
+import { bowlFire, candleFire } from '../fireSpot';
 import { tint } from '../meshKit';
 import { mixRgb, scaleRgb, type Rgb } from '../palette';
 import { lump } from '../propKit';
@@ -39,22 +41,18 @@ export function bmPyre(p: Prop): Piece[] {
     logs.push(across ? rod([-len / 2, y, off], [len / 2, y, off], 0.11, mixRgb(LOG, CHAR, 0.4 + 0.4 * R(i)), 6) : rod([off, y, -len / 2], [off, y, len / 2], 0.11, mixRgb(LOG, CHAR, 0.4 + 0.4 * R(i + 9)), 6));
   }
   const apex: [number, number, number] = [(R(40) - 0.5) * 0.3, h * 0.97, (R(41) - 0.5) * 0.3];
+  const stack: [[number, number, number], [number, number, number]][] = [];
   for (let i = 0; i < 22; i++) { // the stack: logs leaned in to the apex, charred toward their feet
     const a = (i / 22) * Math.PI * 2 + (R(i + 50) - 0.5) * 0.25;
     const foot: [number, number, number] = [Math.cos(a) * r * (0.72 + 0.16 * R(i + 60)), 0.2, Math.sin(a) * r * (0.72 + 0.16 * R(i + 60))];
     const top = [apex[0] + Math.cos(a) * 0.25, apex[1] - R(i + 70) * h * 0.25, apex[2] + Math.sin(a) * 0.25];
     const g = rod(foot, top, 0.12 + 0.05 * R(i + 80), mixRgb(LOG, CHAR, 0.3), 6, 0.08);
+    stack.push([foot, [top[0]!, top[1]!, top[2]!]]);
     logs.push(shadeLow(g, h * 0.5, 0.35));
   }
   logs.push(rod([0, 0, 0], apex, 0.16, scaleRgb(LOG, 0.8), 6, 0.06)); // the pole the stack is built about
-  const flames: Piece[] = [
-    { mat: 'glow', light: 'fire', at: [0, 1.1, 0], flame: 3.2, halo: 2.4, haloGain: 0.9 },
-    { mat: 'glow', light: 'fire', at: [0.4, h * 0.45, -0.3], flame: 2.2 },
-    { mat: 'glow', light: 'fire', at: [-0.3, h * 0.68, 0.2], flame: 1.5 },
-  ];
-  // the embers in its heart, seen between the logs
-  const embers = [tint(new THREE.CircleGeometry(r * 0.62, 12).rotateX(-Math.PI / 2).translate(0, 0.06, 0), [1, 0.42, 0.14])];
-  return [...gather({ wood: logs, rock: stones }), ...gather({ glow: embers }), ...flames];
+  const flames = pyreFire(h, r * 0.6, stack, p.seed, { halo: 2.4, haloGain: 0.9 }, apex).map((f): Piece => ({ mat: 'glow', ...f })); // coals and a flame in its heart, tongues up its sides, its crown
+  return [...gather({ wood: logs, rock: stones }), ...flames];
 }
 
 /** Darkens a part below `y` toward its foot by up to `k` (charred where the fire has had it). */
@@ -100,7 +98,7 @@ export function bmBook(p: Prop): Piece[] {
   return [
     ...gather({ cloth: boards, wood: pages, trim: writing, metal: iron, wax }),
     { mat: 'wood', geo: live([lifting, ...lines], { pivot: [0, 0.025 + thick + 0.012, 0], axis: [0, 0, 1], swing: 0.24, rate: 0.55, phase: 0.8 }) },
-    ...[-1, 1].map((e): Piece => ({ mat: 'glow', light: 'torch', at: [e * w * 1.15, 0.36 + 0.08 * (e + 1) + 0.04, -d * 0.95], flame: 0.35, halo: 0.5, haloGain: 0.5 })),
+    ...[-1, 1].map((e): Piece => ({ mat: 'glow', ...candleFire('torch', [[e * w * 1.15, 0.32 + 0.08 * (e + 1), -d * 0.95]], 0.7, { halo: 0.5, haloGain: 0.5 }) })),
   ];
 }
 
@@ -123,13 +121,11 @@ export function bmCauldron(p: Prop): Piece[] {
     rod([-0.4, hangY + 0.62, 0], [0, hangY + 1.05, 0], 0.016, IRON, 4), rod([0.4, hangY + 0.62, 0], [0, hangY + 1.05, 0], 0.016, IRON, 4),
   ];
   for (const e of [-1, 1]) for (const f of [-1, 1]) swingParts.push(bx(0.08, 0.04, 0.02, e * 0.22, hangY + 0.72 + f * 0.05, 0, IRON)); // its chain's links, at the bail
-  const embers = [tint(new THREE.CircleGeometry(r * 0.45, 10).rotateX(-Math.PI / 2).translate(0, 0.05, 0), [0.95, 0.38, 0.12])];
   const brands: THREE.BufferGeometry[] = [];
   for (let i = 0; i < 5; i++) { const a = i * 1.26; brands.push(rod([Math.cos(a) * r * 0.5, 0.06, Math.sin(a) * r * 0.5], [Math.cos(a) * 0.05, 0.2, Math.sin(a) * 0.05], 0.06, CHAR, 5)); }
   return [
     ...gather({ wood: [...legs, ...brands] }),
-    ...gather({ glow: embers }),
     { mat: 'metal', geo: live(swingParts, { pivot: apex, axis: [1, 0, 0.4], swing: 0.05, rate: 0.6, phase: 2.1 }) },
-    { mat: 'glow', light: 'fire', at: [0, 0.25, 0], flame: 0.8 },
+    { mat: 'glow', ...bowlFire('fire', [0, 0.09, 0], r * 0.4, 0.62, 0.35) }, // coals under it, and a fire that reaches its belly
   ];
 }

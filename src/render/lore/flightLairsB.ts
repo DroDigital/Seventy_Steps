@@ -45,7 +45,8 @@ export function flightOf(x: RoomCtx): Flight {
 export function wallRail(F: Flight, wall: Flight['walls'][number], above: number, out: number, c: Rgb, bracket: Rgb, every = 2.2, thick = 0.07): Geo[] {
   const [a, b] = F.run.map(wall.x).sort((p, q) => p - q) as [number, number];
   const at = (s: number): number => F.y(wall.v(s)) + above;
-  const g: Geo[] = [bar([a, at(a), out], [b, at(b), out], thick, thick, c)];
+  const z = Math.round((out + thick / 2) * 100 - 0.5) / 100 + 0.005 - thick / 2; // (its front at a half-centimetre: the wall's own relief stands at whole ones, render/wallMotifs.ts)
+  const g: Geo[] = [bar([a, at(a), z], [b, at(b), z], thick, thick, c)];
   for (let s = a + 0.4; s < b - 0.2; s += every) g.push(bx(0.04, 0.04, out, s, at(s) - 0.04, out / 2 + 0.002, bracket), bx(0.05, 0.1, 0.03, s, at(s) - 0.06, 0.016, bracket));
   return g.map(wall.w.g);
 }

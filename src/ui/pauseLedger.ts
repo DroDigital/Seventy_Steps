@@ -15,7 +15,7 @@ import type { Band, Game } from '../systems/components';
 import { currentLead } from '../systems/lead';
 import { canLevel, LEVEL_IDS, levelsBought } from '../systems/levels';
 import { slotsOf } from '../systems/relics';
-import { regionAt } from '../world/worldMap';
+import { realmAt } from '../world/worldMap';
 import { HOUR_LABEL } from './hourCards';
 import { BLOOD, GOLD } from './hudKit';
 import { ACCENT, BRIGHT, GOOD, INK, el } from './menuParts';
@@ -49,7 +49,7 @@ export interface PauseLedger {
 export function readPauseLedger(g: Game): PauseLedger {
   const pos = g.ecs.c.transform.get(g.player.id)?.pos;
   const h = g.ecs.c.health.get(g.player.id);
-  const regId = g.overworld?.region ?? (pos ? regionAt(pos.x, pos.z)?.id : undefined);
+  const regId = g.overworld?.region ?? (pos ? realmAt(pos.x, pos.z)?.id : undefined);
   const place = regId ? story(getRegion(regId)?.name ?? regId).toUpperCase() : '';
   const watch = g.overworld ? t(HOUR_LABEL[hourOf(phaseOf(g.frame / SIM.hz))]).toUpperCase() : '';
   const wId = g.player.weapon;

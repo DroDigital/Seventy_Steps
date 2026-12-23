@@ -23,7 +23,7 @@ export type RoofDress = 'ribs' | 'groin' | 'coffers' | 'rafters' | 'stalactites'
 
 /** What stands along a hall's walls (render/dungeonFurniture.ts and, round 108, render/loreItems.ts). */
 export type WallItem =
-  | 'shelves' | 'crate' | 'barrel' | 'coffin' | 'statue' | 'stele' | 'pew' | 'growth' | 'rubble' | 'bones'
+  | 'shelves' | 'crate' | 'barrel' | 'coffin' | 'statue' | 'stele' | 'pew' | 'growth' | 'coral' | 'rubble' | 'bones'
   | 'lectern' | 'ossuary' | 'apparatus' | 'cases' | 'idol' | 'nets' | 'pipes' | 'specimens' | 'slab' | 'cylinders' | 'chains' | 'roots' | 'bust';
 
 export interface DungeonLook {
@@ -32,6 +32,7 @@ export interface DungeonLook {
   roof: RoofDress;
   items?: readonly WallItem[]; // its own kit's halls: else the kit's (render/dungeonFurniture.ts ITEMS)
   tint?: Vec3; // its stone, multiplied
+  grows?: Vec3; // the light of what grows along its walls, else a cold white (2026-12-23; render/growths.ts): never an anomaly's hue
 }
 
 /** The pillars of a room of each kit, wherever its dungeon says nothing (round 122: the Stairs of Slumber's kits have their own, `KIT_LOOKS`). */
@@ -47,7 +48,7 @@ export const DUNGEON_LOOKS: Readonly<Record<string, DungeonLook>> = {
   library: { pillar: 'fluted', frieze: 'dentils', roof: 'coffers', items: ['shelves', 'shelves', 'lectern', 'shelves', 'bust'], tint: [1.04, 1, 0.94] },
   witch_house: { pillar: 'post', frieze: 'none', roof: 'rafters', items: ['shelves', 'crate', 'bones', 'barrel', 'chains'], tint: [0.86, 0.82, 0.8] }, // the old house leans, its timbers black
   sentinel_hill: { pillar: 'menhir', frieze: 'none', roof: 'ribs', items: ['stele', 'rubble', 'bones'], tint: [0.9, 0.92, 0.86] },
-  yhanthlei: { pillar: 'coral', frieze: 'waves', roof: 'stalactites', items: ['growth', 'nets', 'stele', 'growth', 'bones'], tint: [0.88, 0.98, 0.96] },
+  yhanthlei: { pillar: 'coral', frieze: 'waves', roof: 'stalactites', items: ['coral', 'nets', 'stele', 'coral', 'bones'], tint: [0.88, 0.98, 0.96], grows: [0.36, 0.66, 0.8] },
   curwen_catacombs: { pillar: 'square', frieze: 'none', roof: 'groin', items: ['coffin', 'ossuary', 'specimens', 'coffin', 'chains'], tint: [0.94, 0.96, 0.9] }, // nitre-white, and his saltes on the shelves
   starry_wisdom: { pillar: 'cluster', frieze: 'none', roof: 'rafters', items: ['pew', 'pew', 'statue', 'lectern', 'coffin'], tint: [0.9, 0.88, 0.92] },
   akeley: { pillar: 'post', frieze: 'boards', roof: 'ribs', items: ['shelves', 'crate', 'apparatus', 'barrel', 'cylinders'], tint: [0.96, 0.92, 0.86] },
@@ -56,8 +57,8 @@ export const DUNGEON_LOOKS: Readonly<Record<string, DungeonLook>> = {
   tsath: { pillar: 'onyx', frieze: 'none', roof: 'ribs', items: ['idol', 'statue', 'stele'], tint: [0.9, 0.94, 1.06] },
   ulthar_kadath: { pillar: 'onyx', frieze: 'none', roof: 'ribs', items: ['stele', 'statue', 'idol'] },
   // The far realms.
-  risen_rlyeh: { pillar: 'twisted', frieze: 'none', roof: 'ribs', items: ['slab', 'growth', 'slab', 'stele'], tint: [0.9, 0.98, 0.92] },
-  migo_cities: { pillar: 'fungal', frieze: 'none', roof: 'ribs', items: ['growth', 'cylinders', 'growth', 'apparatus'] },
+  risen_rlyeh: { pillar: 'twisted', frieze: 'none', roof: 'ribs', items: ['slab', 'coral', 'slab', 'stele'], tint: [0.9, 0.98, 0.92], grows: [0.4, 0.62, 0.72] },
+  migo_cities: { pillar: 'fungal', frieze: 'none', roof: 'ribs', items: ['growth', 'cylinders', 'growth', 'apparatus'], grows: [0.92, 0.74, 0.67] },
   ultimate_void: { pillar: 'shard', frieze: 'none', roof: 'ribs', items: [] },
   // The lairs.
   munoz_rooms: { pillar: 'pipe', frieze: 'none', roof: 'pipes', items: ['shelves', 'pipes', 'crate', 'pipes'], tint: [0.94, 0.96, 1.02] }, // the refrigerating plant's pipes run through the house

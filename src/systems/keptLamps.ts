@@ -5,12 +5,13 @@
  */
 
 import { getEntity } from '../data/registry';
+import { REALITY } from '../data/tuning';
 import type { Collider } from '../world/colliders';
 import { worldLayout } from '../world/placements';
 import type { Game } from './components';
 
 /** The post's girth and reach, as the fight's lamps have it. */
-export const KEPT_POST = { radius: 0.2, below: 0.5, above: 2.8 };
+export const KEPT_POST = { radius: 0.2, below: 0.5, above: REALITY.lampPost };
 const EVERY = 30; // frames between looks: it changes only when a horror falls or a journey begins
 
 export interface KeptSpot { id: string; x: number; z: number }
@@ -32,7 +33,7 @@ export function keptLampSystem(g: Game): void {
     const c = mine.get(s.id);
     if (want && !c) {
       const y = g.world.ground(s.x, s.z);
-      const post: Collider = { kind: 'cylinder', x: s.x, z: s.z, radius: KEPT_POST.radius, y0: y - KEPT_POST.below, y1: y + KEPT_POST.above };
+      const post: Collider = { kind: 'cylinder', x: s.x, z: s.z, radius: KEPT_POST.radius, y0: y - KEPT_POST.below, y1: y + KEPT_POST.above, stands: true };
       g.world.colliders.push(post);
       mine.set(s.id, post);
     } else if (!want && c) {

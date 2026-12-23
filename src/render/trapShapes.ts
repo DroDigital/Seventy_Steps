@@ -6,7 +6,9 @@
  */
 
 import * as THREE from 'three';
+import { trueUv } from './trueUv';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { flameColour, type FlameHue } from './flameRamp';
 import { box, tint, tileUv } from './meshKit';
 import { scaleRgb, type Rgb } from './palette';
 import { runeFlat } from './wayShapes';
@@ -37,7 +39,7 @@ export function spikes(half: number): THREE.BufferGeometry {
 
 /** A pressure plate: a square of stone a little proud of the floor, its sign cut in it (`sign`: lit by the trap's own colour). */
 export function plate(kind: number): { stone: THREE.BufferGeometry; sign: THREE.BufferGeometry } {
-  const stone = tileUv(merged([box(1.3, 0.05, 1.3, 0, 0.025, 0, scaleRgb(STONE, 0.85)), box(1.1, 0.03, 1.1, 0, 0.06, 0, STONE)]), 1.3, 1.3);
+  const stone = trueUv(tileUv(merged([box(1.3, 0.05, 1.3, 0, 0.025, 0, scaleRgb(STONE, 0.85)), box(1.1, 0.03, 1.1, 0, 0.06, 0, STONE)]), 1.3, 1.3));
   return { stone, sign: runeFlat(kind, 0.7, 0.065, [1, 1, 1]) };
 }
 
@@ -58,20 +60,25 @@ export function pendulum(length: number): THREE.BufferGeometry {
   return merged([rod, blade, hub]);
 }
 
+const THROAT = 0.13; // metres, a nozzle's
+
 /** A beam the pendulums hang from, along x, `length` long. */
 export const beam = (length: number): THREE.BufferGeometry => box(length, 0.22, 0.26, 0, 0, 0, [0.36, 0.3, 0.24]);
 
-/** A bronze nozzle in the wall, its mouth at the origin looking along +z, and its glowing throat. */
-export function nozzle(): { body: THREE.BufferGeometry; throat: THREE.BufferGeometry } {
+/** A bronze nozzle in the wall, its mouth at the origin looking along +z, and its throat, that glows of a fire of `hue`: pale in its middle, an ember at its rim. */
+export function nozzle(hue: FlameHue): { body: THREE.BufferGeometry; throat: THREE.BufferGeometry } {
   const body = merged([tint(new THREE.CylinderGeometry(0.16, 0.24, 0.45, 16).rotateX(Math.PI / 2).translate(0, 0, -0.2), BRONZE), box(0.62, 0.62, 0.08, 0, 0, -0.42, scaleRgb(BRONZE, 0.7))]);
-  return { body, throat: tint(new THREE.CircleGeometry(0.12, 16).translate(0, 0, 0.03), [1, 1, 1]) };
+  const throat = new THREE.RingGeometry(0, THROAT, 16, 4).translate(0, 0, 0.03);
+  const at = throat.getAttribute('position');
+  throat.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: at.count }, (_, i) => flameColour(hue, 0.88 - 0.72 * (Math.hypot(at.getX(i), at.getY(i)) / THROAT))).flat(), 3));
+  return { body, throat };
 }
 
 /** A slab `2 * half` across and its points under it, its underside at the origin; and a chain a metre long (stretched to the ceiling). */
 export function slab(half: number): { stone: THREE.BufferGeometry; chain: THREE.BufferGeometry } {
   const parts = [box(half * 2, 0.55, half * 2, 0, 0.275, 0, scaleRgb(STONE, 0.8))];
   for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) parts.push(tint(new THREE.ConeGeometry(0.11, 0.3, 4).rotateX(Math.PI).translate((i - 1) * half * 0.62, -0.15, (j - 1) * half * 0.62), IRON));
-  return { stone: tileUv(merged(parts), half * 2, 0.6), chain: box(0.06, 1, 0.06, 0, 0.5, 0, IRON) };
+  return { stone: trueUv(tileUv(merged(parts), half * 2, 0.6)), chain: box(0.06, 1, 0.06, 0, 0.5, 0, IRON) };
 }
 
 /** A stone ball `r` across, a little rough. */
@@ -83,7 +90,7 @@ export function ball(r: number): THREE.BufferGeometry {
     p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k);
   }
   g.computeVertexNormals();
-  return tileUv(tint(g, scaleRgb(STONE, 0.85)), r * 3, r * 3);
+  return trueUv(tileUv(tint(g, scaleRgb(STONE, 0.85)), r * 3, r * 3));
 }
 
 /** A vent: a round grille of iron in the floor, and the dark under it. */

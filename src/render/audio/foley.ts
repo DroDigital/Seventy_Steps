@@ -30,6 +30,7 @@ import type { MoveDef } from '../../data/moves';
 import { moveDef } from '../../systems/actions';
 import { isAbsent, type Game } from '../../systems/components';
 import { chunkContent } from '../../world/chunks';
+import { inlandWater } from '../../world/inlandWater';
 import { worldLayout } from '../../world/placements';
 import { segmentDistance } from '../../world/roads';
 import { dungeonRoomAt, inDungeon } from '../../world/terrain';
@@ -52,7 +53,7 @@ const SWING_RANGE = 26; // metres a creature's swing carries
 export function surfaceAt(g: Game, x: number, y: number, z: number): Surface {
   if (!g.overworld) return 'stone';
   if (inDungeon(x, z)) return 'stone'; // (a dungeon's room is dry however far below the sea's level its floor lies; round 122)
-  if (y < WORLD.seaLevel - 0.05) return 'water';
+  if (y < (inlandWater(x, z) ?? WORLD.seaLevel) - 0.05) return 'water';
   const [cx, cz] = [chunkOf(x), chunkOf(z)];
   if (worldLayout().chunk(cx, cz).dungeons.some(({ rect: r }) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1)) return 'stone';
   if (chunkContent(cx, cz).roads.some((s) => segmentDistance(x, z, s.a, s.b) < s.width / 2)) return 'road';

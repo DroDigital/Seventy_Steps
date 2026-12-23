@@ -22,7 +22,7 @@ import type { Game } from '../systems/components';
 import { currentLead } from '../systems/lead';
 import { addMarker, clearMarkers, removeMarker } from '../systems/marker';
 import type { MapPlace } from '../world/mapData';
-import { regionAt } from '../world/worldMap';
+import { realmAt } from '../world/worldMap';
 import { BONE } from './hudKit';
 import { drawBeacon } from './leadMark';
 import { workArt } from './mapArt';
@@ -109,7 +109,7 @@ export function createMapScreen(g: Game, painter: MapPainter, go: (words: string
     const on = markAt(onShow, px, py, 4 * uiScale());
     if (on?.kind === 'marker') return void (on.at && removeMarker(g, on.at));
     const [x, z] = [worldX(view, px), worldZ(view, py)];
-    if (!shown.some((r) => r.id === regionAt(x, z)?.id)) return; // on the shown realm's own ground
+    if (!shown.some((r) => r.id === realmAt(x, z)?.id)) return; // on the shown realm's own ground
     if (addMarker(g, { x, z }) === 'full') g.events.emit('Notice', { text: t('n.markersFull', { n: MARKER.most }) });
   };
   /** Clears every marker, asked for twice: the first press says how many there are, a second within CLEAR_AGAIN ms clears them (round 68; a stray Backspace had lost them all, with nothing said). */

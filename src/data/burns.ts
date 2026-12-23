@@ -20,6 +20,7 @@ export const BURNING_MODELS: ReadonlySet<string> = new Set(BURNING_MODEL_IDS);
 /** Metres kept between a fire and what stands near it. */
 export const FIRE = {
   burns: 1.0, // from a flame to the nearest edge of what burns
+  falls: 2.4, // and this far under it: what drops from a torch falls on the case below (2026-12-22)
   clear: 0.3, // from a brazier to anything else (a statue, a stele: the iron is not in the stone)
   brazier: 0.5, // a brazier's reach, its splayed feet
   half: 1.2, // half the breadth of a thing on a hall's wall (a pew is the widest, 1.3; a case of books 0.95)

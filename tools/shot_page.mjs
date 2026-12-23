@@ -109,6 +109,23 @@ async function begin(browser, base, near, errors) {
   return { browser, page };
 }
 
+/** Waits until the realm's look has eased in (render/realmLook.ts: a picture taken before is graded as the realm photographed last; 2026-12-23): its tints still for three looks at them. */
+async function lookEased(page) {
+  const tints = () => page.evaluate(async () => (await import('/src/render/worldMaterial.ts')).worldUniforms.uSpriteTints.value.map((v) => v.toArray().map((x) => x.toFixed(3)).join()).join(' ')).catch(() => null);
+  const arrived = () => page.evaluate(async () => { // (the game knows which realm it is in by where the investigator stands)
+    const { regionAt } = await import('/src/world/worldMap.ts');
+    const at = window.game.ecs.c.transform.get(window.game.player.id).pos, r = regionAt(at.x, at.z);
+    return !r || !window.game.overworld || window.game.overworld.region === r.id;
+  }).catch(() => true);
+  for (let i = 0; i < 40 && !(await arrived()); i++) await page.waitForTimeout(250);
+  let [was, same] = [await tints(), 0];
+  for (let i = 0; was !== null && same < 3 && i < 60; i++) {
+    await page.waitForTimeout(300);
+    const now = await tints();
+    [was, same] = [now, now === was ? same + 1 : 0];
+  }
+}
+
 /**
  * A view made ready for its picture: blind until the chunks about the eye are made and the view has eased in for `ms`, the
  * interface hidden, then drawn. `gain` multiplies the finished picture. Call `blind(page, true)` before the eye is moved again.
@@ -120,6 +137,7 @@ export async function settle(page, ms, gain = 1) {
     await page.waitForTimeout(250);
   }
   lap('chunks made');
+  await lookEased(page);
   await page.evaluate((g) => {
     document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = 'hidden'));
     if (g !== 1) document.querySelectorAll('canvas').forEach((c) => (c.style.filter = `brightness(${g})`));

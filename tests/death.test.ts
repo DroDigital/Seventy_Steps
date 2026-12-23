@@ -32,7 +32,7 @@ describe('death and Echoes', () => {
     g.ecs.c.health.get(deepOne)!.hp = 1;
     stepGame(g, press('light'));
     steps(g, PLAYER_MOVES.light1.hit!.window[0] + 6);
-    expect(log).toEqual([{ change: 'earned', amount: DEEP_ONE.bounty, total: DEEP_ONE.bounty }]);
+    expect(log).toEqual([{ change: 'earned', amount: DEEP_ONE.bounty, total: DEEP_ONE.bounty, on: 'foe' }]);
     expect(g.ecs.c.actor.get(deepOne)!.move).toBe('death');
     steps(g, DEEP_ONE.moves.death.frames);
     expect(g.ecs.c.dead.has(deepOne)).toBe(true);

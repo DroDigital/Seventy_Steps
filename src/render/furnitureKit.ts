@@ -35,6 +35,7 @@ export interface Frame {
   c: Rgb; // the kit's stone
   rng: Rng;
   out: Out;
+  light?: Rgb; // the light of what grows here, where the place says one (render/growths.ts)
 }
 
 export const DARK: Rgb = [0.34, 0.27, 0.2];

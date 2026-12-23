@@ -17,6 +17,7 @@ import * as THREE from 'three';
 import type { Game } from '../systems/components';
 import { SIGN_CALLS, signCalls, type SignCall } from '../systems/signCalls';
 import { PLINTH } from '../world/shrine';
+import { ADDED } from './blend';
 import { SPACE_GLSL } from './shaders/world';
 import { worldUniforms } from './worldMaterial';
 
@@ -145,7 +146,7 @@ export function createSignCallViews(scene: THREE.Scene, g: Game): SignCallViews 
     if (!m) {
       const mat = new THREE.ShaderMaterial({
         uniforms: { ...worldUniforms, uColor: { value: new THREE.Vector3(...LOOKS[call].color) }, uAlpha: { value: 0 }, uFlow: { value: LOOKS[call].flow }, uTime: { value: 0 } },
-        vertexShader: VERT, fragmentShader: FRAG, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+        vertexShader: VERT, fragmentShader: FRAG, ...ADDED, transparent: true, depthWrite: false, side: THREE.DoubleSide,
       });
       const mesh = new THREE.Mesh(geos.get(call)!, mat);
       mesh.frustumCulled = false;

@@ -58,6 +58,13 @@ export function carryMove(geo: THREE.BufferGeometry, yaw: number, x: number, y: 
   axis.needsUpdate = true;
 }
 
+/** A motion said in a piece's own frame, once the piece is turned by `yaw` and set down at (x, y, z): what `carryMove` does to a geometry's. */
+export function carried(m: Move, yaw: number, x: number, y: number, z: number): Move {
+  const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
+  const [p, a] = [m.pivot, m.axis ?? [0, 1, 0]];
+  return { ...m, pivot: [p[0] * c + p[2] * s + x, p[1] + y, -p[0] * s + p[2] * c + z], axis: [a[0] * c + a[2] * s, a[1], -a[0] * s + a[2] * c] };
+}
+
 /** Where a point of a moving geometry is at `time`, as the shader has it (for a test, or a light that follows). */
 export function movedPoint(p: readonly [number, number, number], m: Move, time: number): [number, number, number] {
   const a = m.axis ?? [0, 1, 0];

@@ -83,8 +83,23 @@ export function weather(g: THREE.BufferGeometry, amount: number, seed: number): 
   return g;
 }
 
+/** A pitched face's texture laid along the slope: its courses level, however the roof is turned (2026-12-23: by where it is on the map, the shingles of every other roof ran up it). */
+function slopeUv(g: THREE.BufferGeometry, metres: number): THREE.BufferGeometry {
+  const [pos, normal, uv] = [g.getAttribute('position'), g.getAttribute('normal'), g.getAttribute('uv')];
+  for (let i = 0; i < pos.count; i++) {
+    const up = normal.getY(i) < 0 ? -1 : 1; // (a face and its other side alike)
+    const [nx, ny, nz] = [normal.getX(i) * up, normal.getY(i) * up, normal.getZ(i) * up];
+    const flat = Math.hypot(nx, nz);
+    if (flat < 0.12 || ny < 0.12) continue; // level, or a wall: as it was
+    const [ax, az] = [nz / flat, -nx / flat]; // along the slope, level
+    const [x, y, z] = [pos.getX(i), pos.getY(i), pos.getZ(i)];
+    uv.setXY(i, (x * ax + z * az) / metres, (y * flat - ((x * nx + z * nz) / flat) * ny) / metres);
+  }
+  return g;
+}
+
 /** Positions of triangles, drawn both ways round, into a geometry with flat normals and world UVs; split and weathered (`mottle`, 0: one flat colour). */
-export function twoSided(tris: number[], c: Rgb, metres = 3, mottle = 0.35): THREE.BufferGeometry {
+export function twoSided(tris: number[], c: Rgb, metres = 2, mottle = 0.35): THREE.BufferGeometry {
   const pos: number[] = [];
   const src = mottle > 0 ? subdivide(tris, 2.4) : tris;
   for (let i = 0; i < src.length; i += 9) {
@@ -95,7 +110,7 @@ export function twoSided(tris: number[], c: Rgb, metres = 3, mottle = 0.35): THR
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
   g.computeVertexNormals();
-  const out = tint(worldUv(g, { x: 0, z: 0 }, metres), c);
+  const out = tint(slopeUv(worldUv(g, { x: 0, z: 0 }, metres), metres), c);
   return mottle > 0 ? weather(out, mottle, Math.round(metres * 17)) : out;
 }
 
@@ -121,35 +136,36 @@ export function roofPieces(s: RoofSpot, form: RoofForm, rise: number): RoofPiece
     roof.push(...at(s.a0 + p.i, p.b, p.y), ...at(s.a1 - q.i, q.b, q.y), ...at(s.a0 + q.i, q.b, q.y));
   }
   const gables: number[] = [];
-  const end = (a: number, sign: 1 | -1, list: number[], cut: boolean): void => {
-    for (let k = 1; k < pts.length - 1; k++) {
-      const [p0, p, q] = [pts[0], pts[k], pts[k + 1]];
-      const off = (pt: typeof p): number => (cut ? a : a + sign * pt.i);
-      list.push(...at(off(p0), p0.b, p0.y), ...at(off(p), p.b, p.y), ...at(off(q), q.b, q.y));
-    }
-  };
   if (hipped(form)) {
-    end(s.a0, 1, roof, false);
-    end(s.a1, -1, roof, false);
+    // a hipped end, slope over slope as the sides are (2026-12-22: a mansard's, whose slopes lie in different planes, had been drawn as one fan from a corner of its eaves: folded in under its own top)
+    for (const [a, sign] of [[s.a0, 1], [s.a1, -1]] as const) for (let k = 0; k < (pts.length - 1) / 2; k++) {
+      const [p, q, r, t] = [pts[k], pts[k + 1], pts[pts.length - 2 - k], pts[pts.length - 1 - k]].map((v) => at(a + sign * v.i, v.b, v.y));
+      roof.push(...p, ...t, ...q);
+      if (pts[k + 1] !== pts[pts.length - 2 - k]) roof.push(...t, ...r, ...q);
+    }
   } else {
     // the gable wall stands at the wall's face, under the slopes: cut at its own place along the ridge, its top where the slopes are
-    end(s.gable0, 1, gables, true);
-    end(s.gable1, -1, gables, true);
+    for (const a of [s.gable0, s.gable1]) for (let k = 1; k < pts.length - 1; k++) for (const p of [pts[0], pts[k], pts[k + 1]]) gables.push(...at(a, p.b, p.y));
   }
   const peak = pts.reduce((m, p) => (p.y > m.y ? p : m), pts[0]);
   const ridge: RoofPieces['ridge'] = form === 'mansard' ? null : [s.a0 + peak.i, s.a1 - peak.i, peak.b, peak.y];
   return { roof, gables, top: s.y0 + rise, ridge };
 }
 
-/** The height of a roof's slope at `b` across it (its section's own), for what stands on it. */
-export function roofHeightAt(s: RoofSpot, form: RoofForm, rise: number, b: number): number {
-  const sec = SECTIONS[form];
-  const u = Math.min(1, Math.max(0, (b - s.b0) / (s.b1 - s.b0)));
-  for (let k = 0; k < sec.length - 1; k++) {
-    const [[u0, v0], [u1, v1]] = [sec[k], sec[k + 1]];
-    if (u <= u1) return s.y0 + rise * (v0 + ((v1 - v0) * (u - u0)) / (u1 - u0 || 1));
-  }
-  return s.y0;
+/** A line's height at `x` along it, by its points in order. */
+const along = (line: readonly (readonly [number, number])[], x: number): number => {
+  const k = Math.min(line.length - 2, Math.max(0, line.findIndex(([at]) => x <= at) - 1));
+  const [[x0, y0], [x1, y1]] = [line[k], line[k + 1]];
+  return y0 + (y1 - y0) * Math.min(1, Math.max(0, (x - x0) / (x1 - x0 || 1)));
+};
+
+/** The height of a roof at `a` along its ridge and `b` across it, for what stands on it: its section's own, and near a hipped end the end's (2026-12-22: a chimney by a hip's end stood on the air over it). */
+export function roofHeightAt(s: RoofSpot, form: RoofForm, rise: number, a: number, b: number): number {
+  const w = s.b1 - s.b0;
+  const across = along(SECTIONS[form], (b - s.b0) / w);
+  if (!hipped(form)) return s.y0 + rise * across;
+  const end = SECTIONS[form].filter(([u]) => u <= 0.5).map(([u, v]) => [Math.min(u * w, (s.a1 - s.a0) * 0.46), v] as const);
+  return s.y0 + rise * Math.min(across, along(end, Math.min(a - s.a0, s.a1 - a)));
 }
 
 /** A square pyramid of `w` across standing on (x, y, z), `h` high: a spire's or a cupola's cap. */

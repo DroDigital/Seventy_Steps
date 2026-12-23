@@ -5,4 +5,6 @@
 
 import type { SetKit } from '../setKits';
 
-export const KITS: Readonly<Record<string, SetKit>> = {};
+export const KITS: Readonly<Record<string, SetKit>> = {
+  nk_fungus: { w: 1, d: 1, h: 1.5, round: true, foot: 0.32 }, // 2026-12-23: N'kai's pale fungus, a troop of toadstools (render/growths.ts `TROOP`): solid at its root, its caps brushed by
+};

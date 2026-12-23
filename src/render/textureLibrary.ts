@@ -2,42 +2,11 @@
 
 import { fbm } from '../core/noise';
 import { hash2 } from '../core/rng';
-import { mixRgb, scaleRgb, type Rgb } from './palette';
-import { ease, edgePx, type TexelFn } from './textureMasonry';
+import { scaleRgb, type Rgb } from './palette';
+import type { TexelFn } from './textures';
 
-const WALNUT: Rgb = [0.65, 0.47, 0.34];
 const BRASS: Rgb = [0.81, 0.66, 0.42];
 const BRONZE: Rgb = [0.53, 0.40, 0.26];
-
-/** Perpendicular four-by-one slats in a running herringbone, with grain turned along each slat. */
-export const parquet: TexelFn = (u, v, seed) => {
-  const [x, y] = [u * 16, v * 16];
-  const [col, row] = [Math.floor(x), Math.floor(y)];
-  const offset = (col - row + 16) % 8;
-  const acrossX = offset < 4;
-  const [left, top] = acrossX ? [col - offset, row] : [col, row - (7 - offset)];
-  const [length, width] = acrossX ? [x - left, y - top] : [y - top, x - left];
-  const board = hash2((left + 16) % 16, (top + 16) % 16, seed);
-  const grain = fbm(length * 0.72 + board * 28, width * 9, seed, 3);
-  const wear = fbm(u * 3, v * 3, seed + 11, 3, 3);
-  const seam = Math.min(edgePx(length / 4, 32), edgePx(width, 8));
-  const edge = seam < 0.6 ? 0.66 : seam < 1.4 ? 0.9 : 1;
-  const wood = mixRgb(WALNUT, [0.74, 0.59, 0.45], wear * 0.45);
-  return scaleRgb(wood, edge * (0.79 + 0.27 * board + 0.21 * grain));
-};
-
-/** The parquet's form, 0..1 (2026-12-20, surface relief: render/reliefForm.ts): each slat as `parquet` lays it, a shade off level of its own, its arrises eased into the seams. */
-export function parquetForm(u: number, v: number, seed: number): number {
-  const [x, y] = [u * 16, v * 16];
-  const [col, row] = [Math.floor(x), Math.floor(y)];
-  const offset = (col - row + 16) % 8;
-  const acrossX = offset < 4;
-  const [left, top] = acrossX ? [col - offset, row] : [col, row - (7 - offset)];
-  const [length, width] = acrossX ? [x - left, y - top] : [y - top, x - left];
-  const seam = Math.min(edgePx(length / 4, 32), edgePx(width, 8));
-  const slat = 0.82 + 0.12 * hash2((left + 16) % 16, (top + 16) % 16, seed + 5);
-  return 0.35 + (slat - 0.35) * ease(0.2, 1.3, seam);
-}
 
 /** An open book engraved in patinated brass, with marks around the rim like an instrument dial. */
 export const libraryCrest: TexelFn = (u, v, seed) => {

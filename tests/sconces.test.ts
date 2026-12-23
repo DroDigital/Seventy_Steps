@@ -36,39 +36,36 @@ describe('the torches of the dungeons (round 30)', () => {
     expect(s.light.kind).toBe('torch');
   });
 
-  it('every dungeon whose kit has flames has torches, each lit above the floor of some room, ', () => {
-    for (const d of worldLayout().dungeons) {
-      const lights: LightSpot[] = [];
-      for (const _ of dungeonPieces(d, lights)) void _; // run the sliced build
-      const rooms = d.layout.rooms;
-      const lowest = Math.min(...rooms.map((r) => Math.min(r.level, r.level + r.rise)));
-      for (const l of lights.filter((x) => x.kind === 'torch')) expect(l.y, `${d.layout.def.id}`).toBeGreaterThan(lowest);
+  // Each dungeon built once, in a case of its own (2026-12-23: all of them in each of two cases of thirty seconds, 27 s of them on a slow day of CI's).
+  const counted = new Map<string, number>();
+  it.each(worldLayout().dungeons.map((d) => [d.layout.def.id, d] as const))('%s: each is lit above the floor of some room and hangs in the open, none inside a wall, a pilaster or a stack of shelves (round 37: 1124 of the 1694 lights stood in one, and glowed through it onto the street)', (id, d) => {
+    const lights: LightSpot[] = [];
+    for (const _ of dungeonPieces(d, lights)) void _; // run the sliced build
+    const mine = lights.filter((x) => x.kind === 'torch');
+    counted.set(id, mine.length);
+    const rooms = d.layout.rooms;
+    const lowest = Math.min(...rooms.map((r) => Math.min(r.level, r.level + r.rise)));
+    for (const l of mine) expect(l.y).toBeGreaterThan(lowest);
+    const walls = d.parts.filter((p) => p.shape === 'box' && p.solid && (p.look === 'wall' || p.look === 'ceiling'));
+    for (const [index, l] of mine.entries()) {
+      for (const other of mine.slice(0, index)) {
+        const delta = { x: l.x - other.x, y: l.y - other.y, z: l.z - other.z };
+        if (Math.hypot(delta.x, delta.y, delta.z) >= 12 - 1e-9) continue;
+        expect(walls.some((p) => p.shape === 'box' && segmentBox(other, delta, p.min, p.max) < 1), 'nearby torches are separated by a wall').toBe(true);
+      }
+      const inside = d.parts.filter((q) => q.shape === 'box' && q.solid && q.look !== 'ceiling' && l.x > q.min.x && l.x < q.max.x && l.z > q.min.z && l.z < q.max.z && l.y > q.min.y && l.y < q.max.y);
+      expect(inside.length, `a torch at ${l.x.toFixed(1)}, ${l.y.toFixed(1)}, ${l.z.toFixed(1)}`).toBe(0);
     }
+    if (id === 'slumber') expect(mine.length).toBeLessThan(rooms.length * 2.5); // the Seventy Steps no longer form a continuous row of light (round 104: 26 rooms, lit mostly by their newels' fires)
+    if (kitOf(id).flames >= 0.2 && kitOf(id).shell !== 'none') expect(mine.length, 'keeps its torches').toBeGreaterThanOrEqual(8);
   }, 30000);
 
-  it('hang in the open, none inside a wall, a pilaster or a stack of shelves (round 37: 1124 of the 1694 lights stood in one, and glowed through it onto the street)', () => {
-    let torches = 0;
-    for (const d of worldLayout().dungeons) {
-      const lights: LightSpot[] = [];
-      for (const _ of dungeonPieces(d, lights)) void _;
-      const mine = lights.filter((x) => x.kind === 'torch');
-      torches += mine.length;
-      const walls = d.parts.filter((p) => p.shape === 'box' && p.solid && (p.look === 'wall' || p.look === 'ceiling'));
-      for (const [index, l] of mine.entries()) {
-        for (const other of mine.slice(0, index)) {
-          const delta = { x: l.x - other.x, y: l.y - other.y, z: l.z - other.z };
-          if (Math.hypot(delta.x, delta.y, delta.z) >= 12 - 1e-9) continue;
-          expect(walls.some((p) => p.shape === 'box' && segmentBox(other, delta, p.min, p.max) < 1), `${d.layout.def.id}: nearby torches are separated by a wall`).toBe(true);
-        }
-        const inside = d.parts.filter((q) => q.shape === 'box' && q.solid && q.look !== 'ceiling' && l.x > q.min.x && l.x < q.max.x && l.z > q.min.z && l.z < q.max.z && l.y > q.min.y && l.y < q.max.y);
-        expect(inside.length, `${d.layout.def.id}: a torch at ${l.x.toFixed(1)}, ${l.y.toFixed(1)}, ${l.z.toFixed(1)}`).toBe(0);
-      }
-      if (d.layout.def.id === 'slumber') expect(mine.length).toBeLessThan(d.layout.rooms.length * 2.5); // the Seventy Steps no longer form a continuous row of light (round 104: 26 rooms, lit mostly by their newels' fires)
-      if (kitOf(d.layout.def.id).flames >= 0.2 && kitOf(d.layout.def.id).shell !== 'none') expect(mine.length, `${d.layout.def.id} keeps its torches`).toBeGreaterThanOrEqual(8);
-    }
+  it('are pools of firelight with darkness between them, over all the dungeons', () => {
+    expect([...counted.keys()].sort()).toEqual(worldLayout().dungeons.map((d) => d.layout.def.id).sort());
+    const torches = [...counted.values()].reduce((n, k) => n + k, 0);
     expect(torches).toBeGreaterThan(100); // dungeons still have pools of firelight
     expect(torches).toBeLessThan(600); // fewer overlapping sconces and more darkness between them
-  }, 30000);
+  });
 
   it('keeps light in the Outsider Crypt hall when a nearby sconce is behind its wall', () => {
     const d = worldLayout().dungeons.find((x) => x.layout.def.id === 'outsider_crypt')!;
@@ -81,5 +78,5 @@ describe('the torches of the dungeons (round 30)', () => {
       const visible = lights.filter((l) => (l.kind === 'torch' || l.kind === 'fire') && Math.hypot(l.x - eye.x, l.y - eye.y, l.z - eye.z) < 16 && clearOf(collision, eye, l, LIGHTS.sight.pull, LIGHTS.sight.lift));
       expect(visible.length, `visible firelight at ${dx},${dz}`).toBeGreaterThan(0);
     }
-  }, 30000);
+  }, 60_000);
 });

@@ -7,6 +7,7 @@
 
 import * as THREE from 'three';
 import { WIND_GLSL } from './shaders/wind';
+import { FOLIAGE_UV } from './textureFoliage';
 import { foliageTexture, worldUniforms } from './worldMaterial';
 
 /** The layer what grows casts from (the investigator's camera does not look at it; its meshes are on layer 0 as well). */
@@ -30,7 +31,7 @@ void main() {
   vec3 wn = normalize(mat3(modelMatrix) * normal);
   float gust;
   wp.xyz += windMove(wp.xyz, aSway, aWind, wn, uWind, gust);
-  vUv = uv * 0.5; // geometry units to the texture's (render/textures.ts UV_PER_TEXTURE)
+  vUv = uv * vec2(${FOLIAGE_UV[0]}, ${FOLIAGE_UV[1]}); // geometry units to the sheet's (render/textureFoliage.ts FOLIAGE_UV)
   gl_Position = projectionMatrix * viewMatrix * wp;
 }`,
     fragmentShader: /* glsl */ `

@@ -51,14 +51,14 @@ export function casing(at: At, style: HouseStyle, trim: Rgb, stone: Rgb): THREE.
   ];
   if (style === 'brick' || style === 'stone') {
     parts.push(at(1.3, 0.26, 0.11, 0, 0.78, 0.015, stone)); // a stone head over the opening, wider than it, 7 cm proud
-    parts.push(at(1.22, 0.1, r + 0.14, 0, -0.69, (0.14 - r) / 2, stone)); // and a stone sill, from the sash out past the wall's face
+    parts.push(at(1.22, 0.1, r + 0.13, 0, -0.69, (0.15 - r) / 2, stone)); // and a stone sill, from the sash out past the wall's face (each sill's back a finger before the sash's: 2026-12-22)
   } else if (style === 'clapboard') {
     parts.push(at(1.21, 0.14, 0.05, 0, 0.72, 0.015, trim), at(1.3, 0.05, 0.13, 0, 0.815, 0.055, trim)); // the head board, and a drip cap over it
     for (const sd of [-1, 1]) parts.push(at(0.12, 1.3, 0.05, sd * 0.535, 0, 0.015, trim)); // the casing boards beside the opening
-    parts.push(at(1.21, 0.08, r + 0.12, 0, -0.68, (0.12 - r) / 2, trim));
+    parts.push(at(1.21, 0.08, r + 0.11, 0, -0.68, (0.13 - r) / 2, trim));
   } else {
     parts.push(at(1.15, 0.16, 0.06, 0, 0.73, 0.02, wood)); // a hovel's rough plank over the hole
-    parts.push(at(1.05, 0.07, r + 0.07, 0, -0.67, (0.07 - r) / 2, wood));
+    parts.push(at(1.05, 0.07, r + 0.06, 0, -0.67, (0.08 - r) / 2, wood));
   }
   return parts;
 }
@@ -117,7 +117,7 @@ export function courses(wx: number, wd: number, h: number, floors: readonly numb
   if (style === 'brick' || style === 'stone') {
     for (let i = 0; i + 1 < floors.length; i++) {
       const [low, high] = [0.4 + h * floors[i] + 0.8, 0.4 + h * floors[i + 1] - 0.76]; // the head of the row below, the sill of the row above
-      if (high - low >= 0.2) out.dressing.push(tileUv(box(wx * 2 + 0.14, 0.16, wd * 2 + 0.14, 0, (low + high) / 2, 0, stone), wx, 0.16));
+      if (high - low >= 0.2) out.dressing.push(tileUv(box(wx * 2 + 0.13, 0.16, wd * 2 + 0.13, 0, (low + high) / 2, 0, stone), wx, 0.16)); // (6.5 cm proud: a mended patch stands 5, a quoin 4.5)
     }
   } else if (style === 'clapboard' && pitched) {
     out.trim.push(box(wx * 2 + 0.1, 0.26, wd * 2 + 0.1, 0, 0.4 + h - 0.4, 0, trim));

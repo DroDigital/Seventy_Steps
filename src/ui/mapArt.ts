@@ -2,18 +2,24 @@
  * The map's art (playtest round 1): each region drawn once as an investigator's survey, north up —
  * its ground shaded by the lie of the land with contour lines and water, then its roads, houses,
  * walls, groves, graves, standing stones, dungeon plans and boss rings. The ground is sampled in
- * slices a frame at a time (workArt), so no frame stalls; the art is kept once drawn.
+ * slices a frame at a time (workArt), so no frame stalls; the art is kept once drawn. 2026-12-22: a sheet is wider than its
+ * realm by `MARGIN` metres a side, which hold the coast past its border (world/coast.ts), going out into the water and gone.
  */
 
+import { HARBOUR } from '../data/coasts';
 import type { GroundTexture, RegionDef } from '../data/regions';
 import { WORLD } from '../data/tuning';
 import { worldLayout } from '../world/placements';
 import type { Prop } from '../world/props';
 import { regionPlan } from '../world/regionPlan';
-import { surface } from '../world/terrain';
-import { regionRect } from '../world/worldMap';
+import { coastPlan } from '../world/coastPlan';
+import { coastOf } from '../world/coast';
+import { HARBOURS, harbourPoint } from '../world/harbours';
+import { strandAt, surface } from '../world/terrain';
+import { chunkOf, nearestLand, rectDistance, regionAt, regionRect, type Rect } from '../world/worldMap';
 
 export const ART_PX = 2; // metres a pixel
+export const MARGIN = WORLD.chunk; // metres a sheet goes on past its realm's border, on every side
 const STEP = 4; // metres between height samples
 const CONTOUR = 6; // metres between contour lines
 
@@ -24,6 +30,14 @@ const GROUND: Readonly<Record<GroundTexture, Rgb>> = {
 };
 const WATER: Rgb = [38, 50, 58];
 const SHORE: Rgb = [92, 104, 104];
+const CLIFF: Rgb = [58, 54, 50];
+const DEEP = 5; // metres of water a coast is seen going down through before the sheet is bare
+
+/** The ground a region's sheet covers: its own, and the margin about it. */
+export function sheetOf(r: RegionDef): Rect {
+  const rc = regionRect(r);
+  return { x0: rc.x0 - MARGIN, z0: rc.z0 - MARGIN, x1: rc.x1 + MARGIN, z1: rc.z1 + MARGIN };
+}
 
 export interface Art {
   canvas: HTMLCanvasElement;
@@ -39,6 +53,8 @@ interface Job extends Art {
   cols: number;
   rows: number;
   row: number; // height rows sampled so far
+  laid: boolean; // its ground and its own marks are on the sheet
+  shores: (readonly [cx: number, cz: number])[]; // the chunks of its coast whose props are still to be drawn
 }
 
 const arts = new Map<string, Job>();
@@ -48,15 +64,28 @@ const queue: Job[] = [];
 export function artOf(r: RegionDef): Art {
   let a = arts.get(r.id);
   if (a) return a;
-  const rc = regionRect(r);
+  const rc = sheetOf(r);
   const canvas = document.createElement('canvas');
   [canvas.width, canvas.height] = [(rc.x1 - rc.x0) / ART_PX, (rc.z1 - rc.z0) / ART_PX];
   const ctx = canvas.getContext('2d')!;
   const [cols, rows] = [(rc.x1 - rc.x0) / STEP, (rc.z1 - rc.z0) / STEP];
-  a = { canvas, region: r, done: false, version: 0, ctx, image: ctx.createImageData(canvas.width, canvas.height), heights: new Float32Array((cols + 1) * (rows + 1)), cols, rows, row: 0 };
+  a = { canvas, region: r, done: false, version: 0, ctx, image: ctx.createImageData(canvas.width, canvas.height), heights: new Float32Array((cols + 1) * (rows + 1)), cols, rows, row: 0, laid: false, shores: shoresOf(r) };
   arts.set(r.id, a);
   queue.push(a);
   return a;
+}
+
+/** The chunks past a region's border that its coast lies in. */
+function shoresOf(r: RegionDef): Job['shores'] {
+  const rc = sheetOf(r);
+  const out: (readonly [number, number])[] = [];
+  for (let cx = chunkOf(rc.x0); cx < chunkOf(rc.x1); cx++) {
+    for (let cz = chunkOf(rc.z0); cz < chunkOf(rc.z1); cz++) {
+      const at = [(cx + 0.5) * WORLD.chunk, (cz + 0.5) * WORLD.chunk] as const;
+      if (!regionAt(...at) && nearestLand(...at)?.region.id === r.id) out.push([cx, cz]);
+    }
+  }
+  return out;
 }
 
 /** Draws queued art for up to `budgetMs`. */
@@ -65,9 +94,13 @@ export function workArt(budgetMs: number): void {
   while (queue.length && performance.now() - t0 < budgetMs) {
     const a = queue[0];
     if (a.row <= a.rows) sampleRow(a);
-    else {
+    else if (!a.laid) {
       a.ctx.putImageData(a.image, 0, 0);
       overlay(a);
+      a.laid = true;
+      a.version++;
+    } else if (a.shores.length) shore(a, ...a.shores.pop()!);
+    else {
       a.done = true;
       a.version++;
       queue.shift();
@@ -82,12 +115,14 @@ const hash = (i: number, j: number): number => {
 
 /** Samples one row of heights and shades the row of cells above it. */
 function sampleRow(a: Job): void {
-  const rc = regionRect(a.region);
+  const rc = sheetOf(a.region);
+  const own = regionRect(a.region);
+  const sand = GROUND[coastOf(a.region.id).beach];
   const j = a.row++;
   const n = a.cols + 1;
   for (let i = 0; i <= a.cols; i++) a.heights[j * n + i] = surface(rc.x0 + i * STEP, rc.z1 - j * STEP);
   if (j === 0) return;
-  const base = GROUND[a.region.biome.texture];
+  const land = GROUND[a.region.biome.texture];
   const k = STEP / ART_PX;
   for (let i = 0; i < a.cols; i++) {
     const [nw, ne, sw, se] = [a.heights[(j - 1) * n + i], a.heights[(j - 1) * n + i + 1], a.heights[j * n + i], a.heights[j * n + i + 1]];
@@ -95,9 +130,17 @@ function sampleRow(a: Job): void {
     const lo = Math.min(nw, ne, sw, se);
     const hi = Math.max(nw, ne, sw, se);
     let c: Rgb;
-    if (hi < WORLD.seaLevel) c = WATER;
+    let seen = 255;
+    const [x, z] = [rc.x0 + (i + 0.5) * STEP, rc.z1 - (j - 0.5) * STEP];
+    const past = rectDistance(own, x, z); // metres out on the sheet's margin: the realm's coast, or nothing
+    const near = past ? nearestLand(x, z) : null;
+    const strand = past ? strandAt(x, z) : null;
+    if (past && (!near || past - near.off > STEP)) [c, seen] = [WATER, 0]; // (a cell of the next realm's is drawn under its own sheet, so no seam shows between the two)
+    else if (hi < WORLD.seaLevel) [c, seen] = [WATER, past ? 255 * Math.max(0, 1 - (WORLD.seaLevel - mean) / DEEP) : 255];
+    else if (strand?.face) c = CLIFF;
     else if (lo < WORLD.seaLevel) c = SHORE;
     else {
+      const base = strand && strand.beach > 0.5 ? sand : land;
       const lit = 1 + 1.4 * ((ne + se - nw - sw) / 2 + (sw + se - nw - ne) / 2) / STEP; // light from the north-west
       const contour = Math.floor(lo / CONTOUR) !== Math.floor(hi / CONTOUR) ? 0.74 : 1;
       const f = Math.min(1.35, Math.max(0.55, lit)) * contour * (0.96 + 0.08 * hash(i, j)) * (1 + Math.max(-0.2, Math.min(0.25, mean / 60)));
@@ -106,7 +149,7 @@ function sampleRow(a: Job): void {
     for (let dy = 0; dy < k; dy++) {
       for (let dx = 0; dx < k; dx++) {
         const p = (((j - 1) * k + dy) * a.image.width + i * k + dx) * 4;
-        [a.image.data[p], a.image.data[p + 1], a.image.data[p + 2], a.image.data[p + 3]] = [c[0], c[1], c[2], 255];
+        [a.image.data[p], a.image.data[p + 1], a.image.data[p + 2], a.image.data[p + 3]] = [c[0], c[1], c[2], seen];
       }
     }
   }
@@ -123,9 +166,15 @@ const PROP_INK: Partial<Record<Prop['kind'], string>> = {
   spire: '#4c5a54', tower: '#2c2a30', cone: '#a8a6a0', pyramid: '#6a7088', block: '#4a4846', globe: '#6a3a8a',
 };
 
+/** The marks of what stands on a chunk of its coast. */
+function shore(a: Job, cx: number, cz: number): void {
+  const rc = sheetOf(a.region);
+  for (const p of coastPlan(cx, cz)?.props ?? []) prop(a.ctx, p, (p.x - rc.x0) / ART_PX, (rc.z1 - p.z) / ART_PX);
+}
+
 function overlay(a: Job): void {
   const { ctx } = a;
-  const rc = regionRect(a.region);
+  const rc = sheetOf(a.region);
   const X = (x: number): number => (x - rc.x0) / ART_PX;
   const Y = (z: number): number => (rc.z1 - z) / ART_PX;
   const plan = regionPlan(a.region);
@@ -135,6 +184,16 @@ function overlay(a: Job): void {
     ctx.lineWidth = Math.max(1.2, road.width / ART_PX);
     ctx.beginPath();
     road.pts.forEach((p, i) => (i ? ctx.lineTo(X(p.x), Y(p.z)) : ctx.moveTo(X(p.x), Y(p.z))));
+    ctx.stroke();
+  }
+  for (const h of HARBOURS) { // its harbours' piers, out over the water
+    if (h.region !== a.region.id) continue;
+    const [from, to] = [harbourPoint(h, -HARBOUR.root, 0), harbourPoint(h, HARBOUR.reach + HARBOUR.pier, 0)];
+    ctx.strokeStyle = h.stone ? '#4b4b52' : '#6a5744';
+    ctx.lineWidth = Math.max(1.5, (2 * HARBOUR.half) / ART_PX);
+    ctx.beginPath();
+    ctx.moveTo(X(from.x), Y(from.z));
+    ctx.lineTo(X(to.x), Y(to.z));
     ctx.stroke();
   }
   const w = worldLayout();

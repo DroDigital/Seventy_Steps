@@ -8,10 +8,11 @@
 
 import { story } from '../core/i18n';
 import type { RegionDef } from '../data/regions';
+import { EXPLORE } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { cellsOf } from '../systems/exploration';
 import { regionRect } from '../world/worldMap';
-import { artOf, type Art } from './mapArt';
+import { ART_PX, artOf, MARGIN, sheetOf, type Art } from './mapArt';
 import { drawMark } from './mapIcons';
 import { stampMark } from './markSprites';
 import { drawLabels, type MapLabel } from './mapLabels';
@@ -133,6 +134,8 @@ function drawChartChrome(ctx: CanvasRenderingContext2D, w: number, h: number): v
   ctx.restore();
 }
 
+const RIM = MARGIN / EXPLORE.cell + 1; // cells about a sheet's own, copied from its edge: a coast is known with the land it is of, and the blur leaves no seam between regions
+
 export function createMapPainter(g: Game): MapPainter {
   const seen = new Map<string, number>(); // region → how often more of it has been seen
   g.events.on('Explored', ({ region }) => void seen.set(region, (seen.get(region) ?? 0) + 1));
@@ -150,7 +153,7 @@ export function createMapPainter(g: Game): MapPainter {
       const canvas = document.createElement('canvas');
       [canvas.width, canvas.height] = [art.canvas.width, art.canvas.height];
       const mask = document.createElement('canvas');
-      [mask.width, mask.height] = [cols + 2, rows + 2]; // a border cell each side, copied from the edge, so the blur leaves no seam between regions
+      [mask.width, mask.height] = [cols + 2 * RIM, rows + 2 * RIM];
       veils.set(r.id, (v = { canvas, mask, art, artVersion: -1, seenVersion: -1 }));
     }
     const now = seen.get(r.id) ?? 0;
@@ -158,21 +161,21 @@ export function createMapPainter(g: Game): MapPainter {
     [v.artVersion, v.seenVersion] = [v.art.version, now];
     const m = v.mask.getContext('2d')!;
     const [mw, mh] = [v.mask.width, v.mask.height];
-    const [cols, rows] = [mw - 2, mh - 2];
+    const [cols, rows] = [mw - 2 * RIM, mh - 2 * RIM];
     const img = m.createImageData(mw, mh);
     for (let y = 0; y < mh; y++) {
-      const iz = Math.min(rows - 1, Math.max(0, rows - y)); // north row first; border rows copy their neighbours
-      for (let x = 0; x < mw; x++) img.data[(y * mw + x) * 4 + 3] = ex[iz * cols + Math.min(cols - 1, Math.max(0, x - 1))] ? 255 : 0;
+      const iz = Math.min(rows - 1, Math.max(0, rows - 1 + RIM - y)); // north row first; the rows about it copy the edge's
+      for (let x = 0; x < mw; x++) img.data[(y * mw + x) * 4 + 3] = ex[iz * cols + Math.min(cols - 1, Math.max(0, x - RIM))] ? 255 : 0;
     }
     m.putImageData(img, 0, 0);
-    const cell = v.canvas.width / cols;
+    const cell = EXPLORE.cell / ART_PX;
     const c = v.canvas.getContext('2d')!;
     c.globalCompositeOperation = 'copy';
     c.drawImage(v.art.canvas, 0, 0);
     c.globalCompositeOperation = 'destination-in';
     c.imageSmoothingEnabled = true;
     c.filter = 'blur(5px)'; // the fog's edge soft, not stepped cell by cell
-    c.drawImage(v.mask, -cell, -cell, v.canvas.width + 2 * cell, v.canvas.height + 2 * cell);
+    c.drawImage(v.mask, MARGIN / ART_PX - RIM * cell, MARGIN / ART_PX - RIM * cell, mw * cell, mh * cell);
     c.filter = 'none';
     c.globalCompositeOperation = 'source-over';
     return v.canvas;
@@ -190,7 +193,7 @@ export function createMapPainter(g: Game): MapPainter {
       const sy = (z: number): number => screenY(view, z);
       ctx.imageSmoothingEnabled = view.scale < 1;
       for (const r of realm) {
-        const rc = regionRect(r);
+        const rc = sheetOf(r);
         const [x0, y0, x1, y1] = [sx(rc.x1), sy(rc.z1), sx(rc.x0), sy(rc.z0)];
         if (x1 < 0 || y1 < 0 || x0 > view.w || y0 > view.h) continue;
         const img = veiled(r);

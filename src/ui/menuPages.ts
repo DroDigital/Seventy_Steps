@@ -12,6 +12,7 @@ import { cameraModeOf } from '../data/cameraModes';
 import { LANGS, type Key } from '../data/lang';
 import { RENDER, SETTINGS } from '../data/tuning';
 import { desktop } from './desktop';
+import { padName } from './glyphs';
 import { actionButton, button, el, footer, slider, tabs, title, toggle, type Page } from './menuKit';
 import { createResolutionSetting } from './resolutionSetting';
 import type { SettingId, Settings } from './settings';
@@ -142,16 +143,14 @@ export function settingsPage(s: Settings, change: (id: SettingId, v: number) => 
 }
 
 const KEYED = (a: Action): string => t(`ctl.${a}` as Key);
-const PAD_OF = (a: Action): string => ({ forward: t('ctl.stick'), back: t('ctl.stick'), left: t('ctl.stick'), right: t('ctl.stick'),
-  dodge: 'B', shoot: 'X', reload: 'D-pad ←', lock: 'R3', heal: 'Y', item: 'D-pad ↓', throw: 'D-pad ↑', interact: 'A', map: 'View', journal: 'Menu', mount: 'L3',
-} as Record<Action, string>)[a];
+const PAD_OF = (a: Action): string => (a === 'forward' || a === 'back' || a === 'left' || a === 'right' ? t('ctl.stick') : padName(a));
 /** What cannot be rebound: the mouse's buttons, looking, and the menus' own keys. */
 export const fixedControls = (): readonly (readonly [string, string, string])[] => [
-  [t('ctl.fixed.attack'), 'LMB / Shift+LMB', 'RB / RT'],
-  [t('ctl.fixed.block'), 'RMB / Shift+RMB', 'LB / LT'],
+  [t('ctl.fixed.attack'), 'LMB / Shift+LMB', `${padName('light')} / ${padName('heavy')}`],
+  [t('ctl.fixed.block'), 'RMB / Shift+RMB', `${padName('block')} / ${padName('parry')}`],
   [t('ctl.fixed.look'), t('ctl.fixed.look.keys'), t('ctl.fixed.look.pad')],
   [t('ctl.fixed.switch'), t('ctl.fixed.switch.keys'), t('ctl.fixed.switch.pad')],
-  [t('ctl.fixed.pause'), 'Esc', 'Menu'],
+  [t('ctl.fixed.pause'), 'Esc', padName('pause')],
 ];
 
 /** The controls tab: the actions with their keys (choose one, then press its new key) beside the pad's, and what is fixed. */

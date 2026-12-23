@@ -90,12 +90,12 @@ export function dressWall(p: BoxPart, ends: readonly [BankEnd, BankEnd], look: H
   const out: ShellPiece[] = [];
   const corner = (e: BankEnd): number => (e === 'corner' ? CLAD : 0);
   const [a0, a1] = [f.a0 - corner(ends[0]), f.a1 + corner(ends[1])];
-  const cladTex = look.clad === 'stone' ? 'stone' : look.clad;
-  out.push({ texture: cladTex, geo: sheet(f, a0, a1, f.y0 - 0.3, f.y1, CLAD, look.cladTint, look.clad === 'clapboard' ? 2 : look.clad === 'wood' ? 3 : 2) });
-  if (look.clad !== 'stone') out.push({ texture: 'stone+', geo: onWall(f, (a0 + a1) / 2, CLAD + 0.08, f.y0 + 0.15, a1 - a0 + 0.3, 0.2, 1.1, [0.5, 0.5, 0.5]) });
+  const cladTex = look.clad;
+  out.push({ texture: cladTex, geo: sheet(f, a0, a1, f.y0 - 0.3, f.y1, CLAD, look.cladTint, 2) });
+  if (look.clad !== 'stone') out.push({ texture: 'hewn+', geo: onWall(f, (a0 + a1) / 2, CLAD + 0.08, f.y0 + 0.15, a1 - a0 + 0.3, 0.2, 1.1, [0.5, 0.5, 0.5]) });
   for (const [e, a] of [[ends[0], f.a0], [ends[1], f.a1]] as const) {
     if (e !== 'corner') continue;
-    out.push({ texture: look.clad === 'stone' || look.clad === 'brick' ? 'stone+' : 'wood+', geo: onWall(f, a, CLAD + 0.05, (f.y0 + f.y1) / 2, 0.42, 0.3, f.y1 - f.y0 + 0.2, look.clad === 'brick' ? [0.7, 0.68, 0.64] : look.trim) });
+    out.push({ texture: look.clad === 'stone' || look.clad === 'brick' ? 'hewn+' : 'wood+', geo: onWall(f, a, CLAD + 0.05, (f.y0 + f.y1) / 2, 0.42, 0.3, f.y1 - f.y0 + 0.2, look.clad === 'brick' ? [0.7, 0.68, 0.64] : look.trim) });
   }
   if (f.y1 - f.y0 < 3.5) return out;
   const rows = f.y1 - f.y0 >= DUNGEON.height - 0.5 ? [f.y0 + 2.2, f.y0 + 4.55] : [f.y0 + 2.2];
@@ -111,7 +111,7 @@ export function dressDoor(p: BoxPart, look: HouseShell, floor: number): ShellPie
   const out: ShellPiece[] = [];
   const mid = (f.a0 + f.a1) / 2;
   const w = f.a1 - f.a0;
-  const cladTex = look.clad === 'stone' ? 'stone' : look.clad;
+  const cladTex = look.clad;
   out.push({ texture: cladTex, geo: sheet(f, f.a0, f.a1, f.y0, f.y1, CLAD, look.cladTint, 2) });
   for (const s of [-1, 1]) out.push({ texture: 'wood+', geo: onWall(f, mid + s * (w / 2 + 0.28), CLAD + 0.12, (floor + f.y0) / 2 + 0.2, 0.42, 0.24, f.y0 - floor + 0.4, look.trim) });
   out.push({ texture: 'wood+', geo: onWall(f, mid, CLAD + 0.45, f.y0 + 0.45, w + 1.5, 0.9, 0.28, scaleRgb(look.trim, 0.9)) });

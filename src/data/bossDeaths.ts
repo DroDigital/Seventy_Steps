@@ -61,6 +61,9 @@ export type DeathCue = At &
   (
     | { burst: MatterId; n: number; where?: Where }
     | { until: number; stream: MatterId; n: number; where?: Where } // `n` over the whole of it, however fast the death plays
+    | { until: number; burning: number } // the body in flames (render/bodyFire.ts), so many times as tall as they are of themselves
+    | { blaze: number } // a body of fire flung out, so many metres (render/foeFire.ts)
+    | { heap: number; seconds: number } // what is left of it burning on where it fell, so many metres about (render/poolFire.ts)
     | { ring: Rgb; to: number; life?: number }
     | { scar: Rgb; r: number; life?: number }
     | { light: Rgb; strength: number; range: number; seconds: number }

@@ -31,7 +31,7 @@ describe('the colossus gate', () => {
     expect(fires).toHaveLength(2);
     expect(flags).toHaveLength(4);
     expect(smoke).toHaveLength(2);
-    for (const f of fires) expect(f.y - pylon.y).toBeCloseTo(31.4, 5);
+    for (const f of fires) expect(f.y - pylon.y).toBeCloseTo(38.6, 5); // on the towers' roofs (2026-12-22: at 31.4 they were shut in under them)
     for (const f of flags) expect(f.y - pylon.y).toBeCloseTo(7, 5);
     for (const s of smoke) expect(s.y[0]).toBeCloseTo(fires[0]!.y - site.y + 1.5, 5);
   });

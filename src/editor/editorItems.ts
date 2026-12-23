@@ -16,8 +16,9 @@ import { originOf, siteAt, siteFace, type PropOrigin } from '../world/edits/edit
 import type { SiteKind, SiteRef } from '../world/edits/editTypes';
 import { worldLayout, type SpawnPoint } from '../world/placements';
 import type { Prop } from '../world/props';
+import { regionPlan } from '../world/regionPlan';
 import { surface } from '../world/terrain';
-import { chunkOf, regionRect, toWorld } from '../world/worldMap';
+import { chunkKey, chunkOf, regionRect, toWorld } from '../world/worldMap';
 
 export type Item =
   | { type: 'prop'; key: string; group: string; region: string; prop: Prop; origin: PropOrigin }
@@ -73,9 +74,10 @@ export function itemsAbout(x: number, z: number, radius: number): Item[] {
   for (let cx = chunkOf(x) - n; cx <= chunkOf(x) + n; cx++) {
     for (let cz = chunkOf(z) - n; cz <= chunkOf(z) + n; cz++) {
       const c = chunkContent(cx, cz);
-      if (c.region) {
-        const group = `region:${c.region.id}`;
-        for (const p of c.props) if (near(p.x, p.z)) out.push(propItem(group, c.region.id, p));
+      const realm = c.region ?? c.coast;
+      if (realm) { // (past the border what the realm's own plan stands there, a pier or a secret's things, and not what the coast grows of itself)
+        const group = `region:${realm.id}`;
+        for (const p of c.region ? c.props : regionPlan(realm).props.get(chunkKey(cx, cz)) ?? []) if (near(p.x, p.z)) out.push(propItem(group, realm.id, p));
       }
       for (const s of c.spawns) if (near(s.at.x, s.at.z) && !ALLY_SITES.has(s.id)) out.push({ type: 'foe', key: foeKey(s), spawn: s });
     }
