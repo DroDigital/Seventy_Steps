@@ -487,6 +487,9 @@ New work adds its line here, not to CLAUDE.md.
   and end, `_paint`); `src/data/hurt/shapes/hastur.ts`; tests/modelSwing.test.ts (his loose ends as the game swings them). A body
   that is nearly all loose cloth: `LOOSE_LEFT` in its module (`firm`, `tools/creatures/selfhit.py`). More than one change of phase in
   a hurt shape: `swaps` (`data/hurt/shape.ts`).
+- 2026-12-23, Phase 19 on paper, Beyond the Gate. [The review](CREATURE_REVIEWS.md#phase-19-decisions) covers §§73–75, the attack
+  tables of Zkauba, the Thing Beyond Erich Zann’s Window and ’Umr at-Tawil. The sheets are
+  `docs/creature_models/{zkauba,zann_window_thing,umr_at_tawil}.md`.
 - 2026-12-22, Phase 18 on paper, Yuggoth. [The review](CREATURE_REVIEWS.md#phase-18-decisions) covers §§69–72, the movesets
   of the man-lizard and the Yekubian and the attack tables of Rhan-Tegoth and Hastur. The sheets are
   `docs/creature_models/{venusian_man_lizard,yekubian,rhan_tegoth,hastur}.md`.

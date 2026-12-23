@@ -244,6 +244,11 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   floating black pod of two ridged plates over a red cleft and one eye, 85 bones, four supports and two lashes, a trunk and six
   whips each dressed in a part of its own, 19 clips, `yeb_*`), each `check.py` clean. The pair was measured as one fight and no
   number changed (docs/DECISIONS.md). Phase 15 is built.
+- **[Phase 19 is on paper](CREATURE_REVIEWS.md#phase-19-decisions)** (2026-12-23). Beyond the Gate follows Yuggoth in the
+  order of play. All its standard enemies are models already. Three sheets cover its horrors: Zkauba the Wizard, the Thing
+  Beyond Erich Zann’s Window and ’Umr at-Tawil. The attack tables (§§73–75) include every link, and the proposed blows were
+  fought with in a scratch copy of the game. Fourteen decisions are with the author. All three still use their existing sprites
+  and moves.
 - **[Phase 18 is on paper](CREATURE_REVIEWS.md#phase-18-decisions)** (2026-12-22). Yuggoth follows Mu and R’lyeh in the order
   of play, and was reviewed beside Phases 16 and 17 on a branch of its own. Four sheets cover the Venusian man-lizard, the
   Yekubian, Rhan-Tegoth and Hastur. The attack tables (§§71–72) include every link, and the proposed blows were fought with

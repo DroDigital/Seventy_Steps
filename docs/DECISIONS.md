@@ -5275,3 +5275,30 @@ Decisions 8–12 of Phase 18, as accepted. What they needed beyond their words:
 - **Loose ends of other bodies that stray far from their clips**, measured on the way with the same yardstick, standing:
   Father Dagon 2.7 m (of 11), the Dunwich Horror 1.5 m (of 9), the Great Ones 0.7 m (of 4.8), Medusa 0.3 m (of 1.8). It may
   be the sway their makers wanted, and they are not this phase’s; nothing in them is changed.
+
+### Phase 19 on paper — Beyond the Gate (2026-12-23)
+
+- “Phase 19” read as the next realm of the programme after Yuggoth (`regions.ts`), and opened as every phase since the
+  thirteenth has been: on paper, for the author to decide. Three sheets (§§73–75) and a
+  [review](CREATURE_REVIEWS.md#phase-19-decisions), which stands before Phase 18’s in its file because Phase 17’s, still on
+  its own branch, is at the end. Nothing in the game is changed.
+- The realm’s five standard foes are models already, and it has no ally. The `ancient_ones` whom ’Umr at-Tawil calls belong to
+  the Pale Lattice, the third realm after this one, and are left to it.
+- **Ten artists who name ’Umr at-Tawil were found, no more** (18 searches); two pictures of Yog-Sothoth veiled with a sphere
+  were studied beside them. Zkauba has twelve artists, the window and its player 20. No picture found shows Zkauba’s disguise.
+- **Where the sprite and the tale differ the tale is proposed**: a key in Zkauba’s claw instead of a staff, four thin arms
+  instead of two thick ones; a window with a frame instead of curtains round a hollow; and for ’Umr the sphere instead of a
+  staff, which the tale gives to his Companions. Nothing of the tale’s caricature in Zkauba’s disguise (the turban, the
+  beard, the false nationality) is carried into a body or a line.
+- Distances found wrong by measuring, to be mended in the build: six blows are chosen from farther than they can touch (the
+  dark before the chord by 29 m), and in their first phases Zkauba has nothing for someone within 3.5 m of him, ’Umr nothing
+  within 5.7 m but his gaze. The claws out of the clock go the whole way round in six frames, 117 m/s.
+- **The three were fought with the proposed blows in a scratch copy** (in `RECALIBRATED`, today’s health and damage; the
+  table’s own three fights, all won): Zkauba 97 s and 0.61 lives where the table has 122 s and 0.50, the Thing 121 s and 0.78
+  where it has 87 s and 0.50, ’Umr 132 s and 0.57 where it has 123 s and 0.50, against floors of 0.511, 0.515 and 0.541.
+- **For the later rebalance:** over twelve fights each the same three give 113 s and 0.76, 89 s and 0.57, 136 s and 0.48, where
+  today’s give 113 s and 0.62, 86 s and 0.50, 123 s and 0.41. ’Umr is the one who stands close to his floor.
+- **The copy’s own tests caught one fault in the proposal.** With the blackout chosen only where its chord can reach, the
+  window was left one blow between 17.7 and 22.1 m, and that one is never played twice running. The shriek was given the
+  whole garret (24.3 m) instead of 17.7.
+- Two field notes and three lessons under UNMADE say what the tales do not. Corrections are proposed, none made.
