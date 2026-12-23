@@ -45,6 +45,9 @@ export const WATER_MIST = {
   low: 0.05, // the share of the low mist that lies over open water
   bank: 0.16, // and of the rolling banks'
   shore: [0.02, 0.8] as const, // metres of water from which it thins, and by which it is as thin as it gets
+  cliff: [1.5, 4] as const, // metres under the land beside it from which the rock at the water is as the water is, and by which it is wholly so
+  beside: 3, // cells of the map: how near that land is
+  foot: 5, // cells: and how near the water
 } as const;
 
 /** Inland water: pools, rivers, what stands in a room, a flood. */
