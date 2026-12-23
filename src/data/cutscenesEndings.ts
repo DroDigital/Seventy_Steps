@@ -60,6 +60,7 @@ export const ENDING_SCENES: Readonly<Record<string, Scene>> = {
     beats: [
       { at: 0.4, fade: 'clear', over: 3.2 },
       ...narrate('seal', NARRATION_AT.seal),
+      { at: 13.1, hand: 'raise' }, // held out open, and the key comes down to it
       { at: atWord('seal', 1, 'close'), act: 'Close your hand', hand: 'close', burst: { kind: 'motes', on: 'player', count: 12 } },
       { at: atWord('seal', 1, 'lets'), hand: 'open', burst: { kind: 'ash', on: 'player', count: 40 }, sound: 'release', gain: 0.8 },
       { at: atWord('seal', 1, 'lets') + 0.55, fade: 'white', over: 0.1, shake: 0.14, hold: 1.6, set: 'boom', gain: 0.55, pitch: 0.55 },

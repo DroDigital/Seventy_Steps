@@ -3,6 +3,7 @@ From CC0 performances (motion/CREDITS.md). In the roll the weapon is held out to
 import numpy as np
 from clipkit import timing
 from clips import blow, stance
+from model_arms import ends
 from motion import maths as M
 from motion.take import AT, SIDES, Played, Take, through, stride
 
@@ -27,6 +28,34 @@ def lift(t, a, b):
     return t.slide(np.stack([0 * need, need, 0 * need], -1))
 
 
+ARMS = 9  # the frame of the roll by which his arms are the performance's
+SHEATH = [(x, -0.92, 0.02 + z) for x, z in ((0.014, 0), (-0.014, 0), (0, 0.014), (0, -0.014))]  # its foot
+
+
+def off_ground(t, w, least=0.008):
+    """Where an end of what he holds would go into the ground, the hand that has it is brought up by as much, over the frames about it."""
+    k = np.hanning(9)[1:-1]
+    for s, far in (('R', ends(w)), *((('L', SHEATH),) if w == 'cane' else ())):
+        for _ in range(2):
+            o, W = t.held(s)[:2]
+            need = np.maximum(least - np.min([o[:, 1] + (W @ np.array(p, float))[:, 1] for p in far], axis=0), 0)
+            need = np.maximum(need, np.convolve(np.pad(need, 3, mode='edge'), k / k.sum(), mode='valid'))
+            t.put_wrist(s, t.wrist_at(s) + np.stack([0 * need, need, 0 * need], -1))
+    return t
+
+
+def swung_clear(t, least=0.09, length=0.92):
+    """The sheath in his left hand turned up by as much as its foot would be in the ground, over the frames about it."""
+    k = np.hanning(13)[1:-1]
+    for _ in range(4):  # (it is held off the wrist, so turning the hand moves it)
+        o, W = t.held('L')[:2]
+        need = np.maximum(least - (o[:, 1] - W[:, 1, 1] * length), 0) / length
+        need = np.maximum(need, np.convolve(np.pad(need, 5, mode='edge'), k / k.sum(), mode='valid'))
+        d = -W[:, :, 1]
+        t.hand['L'] = M.T(t.C) @ M.aligned(d, d + np.stack([0 * need, need, 0 * need], -1)) @ t.C @ t.hand['L']
+    return t
+
+
 def limb(t, s, at, w, blade=None, item='sheath', pole=(-0.6, -0.5, -0.6)):
     """A hand held at `at` in the ribs' own frame by the share `w`, what is in it pointing `blade` there, its wrist easy."""
     at, pole = np.asarray(at, float), M.unit(np.asarray(pole, float))
@@ -40,7 +69,7 @@ def limb(t, s, at, w, blade=None, item='sheath', pole=(-0.6, -0.5, -0.6)):
         one.T = one.C = np.eye(3)[None]
         _, W, g = one.held(s, item)
         F = M.aligned(-W[:, :, 1], d[None]) @ W
-        one.hand[s] = F @ g[:3, :3].T
+        one.hand[s] = F @ M.T(g)
         one.free(s, item)
         k.hand[s] = np.repeat(one.hand[s], t.n, 0)
         k.pole[s] = np.repeat(one.pole[s], t.n, 0)
@@ -65,12 +94,17 @@ def roll(w):
     tuck = M.bump(f, 5, 12, 26, 38)
     t = limb(t, 'R', (-0.02, -0.27, 0.23), M.bump(f, 0, 6, 30, 44), blade=(-1.0, -0.08, 0.22))
     if w == 'cane':
-        t = limb(t, 'L', (-0.03, -0.24, 0.25), M.bump(f, 11, 17, 28, 40), blade=(-1.0, -0.05, 0.25))
+        t = limb(t, 'L', (-0.03, -0.24, 0.25), M.bump(f, 2, 9, 28, 40), blade=(-1.0, -0.05, 0.25))
     t = lift(t, 6, 34)
     path = stride(m)
     # out of the stance he had, and up into it
     s = r.at(np.zeros(n + 1))
+    after = Take.mix(s, t, M.ramp(f, -2, ARMS))
     t = Take.mix(s, t, M.ramp(f, -2, 4))
+    for part in ('clav', 'wrist', 'pole', 'hand'):  # (his arms after the rest of him: the spring is in his legs)
+        for x in SIDES:
+            getattr(t, part)[x] = getattr(after, part)[x]
+    t.hold = after.hold
     e = r.at(np.zeros(n + 1)).slide(path[-1])
     if w == 'rapier':  # the free hand has the furthest to go, out and up behind him: it sets off as soon as the ground lets go of it
         k = t.copy()
@@ -80,8 +114,15 @@ def roll(w):
     t = Take.mix(t, e, M.ramp(f, n - 18, n - 1), legs=0.0)
     home, z1 = r.boots(), path[-1][2]
     t = blow.settle(t, 34, {side: dict(steps=[(a, b, home[side][1][0], home[side][1][1] + z1, home[side][1][2])], out=.12) for side, a, b in (('L', 34, 41), ('R', 39, n - 1))})
-    if w == 'axe':
-        t.both(-0.235, w=np.maximum(M.ramp(f, 4, 0), M.ramp(f, n - 8, n - 2)), pole=(0.5, -0.8, 0.1))  # let go for the fall, and caught again
+    t.settle('R', roll=0.2, quick=2.5, pin=(0, n))
+    if w == 'axe':  # let go for the fall, and caught again
+        k = t.copy().both(-0.235, pole=(0.5, -0.8, 0.1), pin=(0, n)).clasped(-0.235, quick=2.5, pin=(0, n))
+        t = Take.mix(t, k, np.maximum(M.ramp(f, 4, 0), M.ramp(f, n - 8, n - 2)), legs=0.0)
+    if w == 'cane':
+        t.settle('L', roll=0.0, line=0.5, quick=2.5, pin=(0, n))
+    else:
+        t.elbowed('L', quick=2.5, pin=(0, n)).limber('L', flex=(-34.0 - 42.0 * M.bump(f, 8, 11, 15, 19), 42.0))  # (bent right back only while his weight goes over it)
+    off_ground(t, w)
     return Played(m, f'{w}.roll', t, root=path, drawn=False)
 
 
@@ -119,10 +160,12 @@ def backstep(w):
     # the arms go forward as he goes back, and come in
     fly = M.bump(f, 1, 6, 11, 21)
     t.reach('R', np.stack([-0.03 * fly, 0.035 * fly, 0.09 * fly], -1))
+    t.settle('R', quick=1.6, pin=(0, n))
     if w == 'axe':
-        t.both(-0.235, pole=(0.5, -0.8, 0.1))
+        t.both(-0.235, pole=(0.5, -0.8, 0.1), pin=(0, n)).clasped(-0.235, quick=1.6, pin=(0, n))
     else:
         t.reach('L', np.stack([0.05 * fly, 0.06 * fly, 0.10 * fly], -1))
+        t.settle('L', roll=0.0, line=0.5, quick=1.6, pin=(0, n)) if w == 'cane' else t.elbowed('L', quick=1.6, pin=(0, n)).limber('L')
     return Played(m, f'{w}.backstep', t, root=path, drawn=False)
 
 

@@ -7,6 +7,7 @@ strikes, the left's half way on. `stride` is the ground one cycle covers as it i
 from functools import lru_cache
 import numpy as np
 from scipy.interpolate import PchipInterpolator
+import grip as G
 from clipkit import Timing
 from clips import stance as St
 from motion import maths as M
@@ -178,7 +179,7 @@ def legs(gait):
         t = cycle('walk-relaxed', n, 0.02)
         t.shift([(0, (0, 0.012, 0))])
         t.add('spine', (3, 0, 0))
-        return past_lamp(treadmill(bob(even(t, 0.4), 2.5), gait, wide=0.085, clear=0.03))
+        return past_lamp(treadmill(bob(even(t, 0.4), 2.5), gait, wide=0.085, clear=0.03).limber('L'))
     if gait == 'run':
         a, b = cycle('polearm-run', n, 0.045), cycle('sprint', n, 0.03)
         t = Take.mix(a, b, 0.5)
@@ -189,11 +190,11 @@ def legs(gait):
         St.upright(t, 0.12)
         t.shift([(0, (0, 0.02, 0))])
         t.H = level(t, 0.8)
-        return treadmill(bob(even(t), 0.7), gait, wide=0.075, clear=0.07)
+        return treadmill(bob(even(t), 0.7), gait, wide=0.075, clear=0.07).limber('L')
     t = cycle('sprint', n, 0.03)
     St.upright(t, 0.12)
     t.H = level(t, 0.7)
-    return treadmill(bob(even(t), 0.42), gait, wide=0.06, clear=0.09)
+    return treadmill(bob(even(t), 0.42), gait, wide=0.06, clear=0.09).limber('L')
 
 
 LAMP = np.array([0.29, -0.005, 0.02])  # where the lantern hangs from, from his hips in his waist's own frame (frame.py), and the cage's half breadth and how far under that its top is
@@ -229,15 +230,6 @@ def level(t, k):
 
 # ---- what is in his right hand as he goes ----------------------------------------------------------------------------------------------------------------
 
-def aimed(t, az, el, edge=None, sway=(0.0, 0.0), at=0.0, twice=0.0, side='R'):
-    """The weapon carried pointing (az, el), swaying by `sway` degrees once a cycle (furthest at the share `at` of it) and `twice` degrees up and down with each footfall."""
-    v = wave(t.n, (az, el), sway, at)
-    v[:, 1] += twice * np.cos(2 * TAU * (np.arange(t.n) / t.n - 0.12))
-    if edge is not None:
-        v = np.column_stack([v, np.tile(np.asarray(edge, float), (t.n, 1))])
-    return t.aim(v, s=side)
-
-
 def steady(t, k):
     """The ribs' swing against the hips lessened by `k`: a weight on the shoulder or a long blade held out quiets it. The free arm keeps its swing."""
     e = M.euler_of(t.C)
@@ -271,7 +263,8 @@ def low_hand(t, off, swing, blade, at=0.53, pole=(-0.45, -0.15, -0.9), share=0.4
     mid.C = M.euler([(M.euler_of(t.C)[:, 0].mean(), 0, 0)])
     mid.put_wrist('R', mid.shoulder('R') + np.asarray(off, float))
     mid.pole['R'] = np.einsum('nji,nj->ni', mid.C, M.unit(np.array([pole], float)))
-    mid.aim([(0, blade)]).free('R')
+    mid.aim([(0, blade)]).settle('R', roll=0.2)
+    t.hold = np.repeat(mid.hold, n, 0)
     turn = M.T(forearm(mid, 'R')) @ mid.C @ mid.hand['R']
     t.pole['R'] = np.einsum('nji,nj->ni', t.C, np.einsum('nij,j->ni', turned(t, share), np.einsum('ij,j->i', mid.C[0], mid.pole['R'][0])))
     late = np.roll(np.arange(n), int(round(lag * n)))
@@ -281,7 +274,12 @@ def low_hand(t, off, swing, blade, at=0.53, pole=(-0.45, -0.15, -0.9), share=0.4
     dip = give * np.cos(2 * TAU * (np.arange(n) / n - 0.15))
     w = M.euler(np.stack([dip, 0 * dip, 0 * dip], -1)) @ w
     t.hand['R'] = M.T(t.C) @ w
-    return t
+    return t.settle('R', loop=True, elbow=2.0, rest=slant_of(mid))
+
+
+def slant_of(t):
+    """How far below square the weapon lies in his fist at a take's first frame (grip.fist)."""
+    return float(np.degrees(np.arctan2(t.hold[0, 1, 1], -t.hold[0, 2, 1])))
 
 
 def turned(t, share):
@@ -291,35 +289,24 @@ def turned(t, share):
 
 
 def shouldered(t, bounce=1.0):
-    """The axe over his right shoulder, his hand at the haft before his breast; it gives with each footfall."""
+    """The axe over his right shoulder, his hand on the haft before the collarbone with the elbow down under it, the haft let lie back in a slack fist; it gives with each footfall."""
     n = t.n
     steady(t, 0.45)
     p = np.arange(n) / n
     give = bounce * np.cos(2 * TAU * (p - 0.17))
-    at = np.array([-0.085, -0.265, 0.235]) + np.stack([0 * p, -0.006 * give, 0.004 * give], -1)
+    at = np.array([-0.045, -0.085, 0.222]) + np.stack([0 * p, -0.006 * give, 0.004 * give], -1)
     t.wrist['R'] = at
-    t.pole['R'] = np.tile(M.unit(np.array([-0.62, -0.78, -0.1])), (n, 1))
-    d = np.stack([0.02 + 0 * p, 0.79 + 0.045 * give, -0.60 + 0 * p], -1)  # up and back over the shoulder, in the ribs' own frame
-    hold(t, 'R', d, np.tile([0.0, 0.60, 0.79], (n, 1)))
-    return t.easy('R', loop=True, most=60.0)
+    t.pole['R'] = np.tile(M.unit(np.array([-0.35, -0.90, -0.15])), (n, 1))
+    d = np.stack([0.03 + 0 * p, 0.42 + 0.045 * give, -0.905 + 0 * p], -1)  # up and back over the shoulder, in the ribs' own frame
+    t.hold = np.repeat(G.fist(0.0)[None], n, 0)
+    hold(t, 'R', d, np.tile([0.0, 0.905, 0.42], (n, 1)))
+    return t.settle('R', loop=n > 1, line=2.0, slant=(G.TILTS[0], 40.0), rest=0.0)
 
 
 def hold(t, s, way, edge):
     """The weapon turned to run `way` with its edge toward `edge`, both (n, 3) in the ribs' own frame."""
     _, _, g = t.held(s)
-    t.hand[s] = M.look(M.unit(way), M.unit(edge)) @ g[:3, :3].T
-    return t
-
-
-def set_down(t, tip, w):
-    """The sword-cane with its ferrule at `tip` (n, 3), his wrist at `w` or as near it as a stick of that length allows."""
-    for _ in range(3):  # the grip sits a little off the wrist: come to it
-        t.put_wrist('R', w)
-        o = t.held('R')[0]
-        way = tip - o
-        az, el = np.degrees(np.arctan2(-way[:, 0], way[:, 2])), np.degrees(np.arcsin(way[:, 1] / np.linalg.norm(way, axis=1)))
-        t.aim(np.stack([az, el], -1))
-        w = w + (tip - t.blade(0.94)[0])
+    t.hand[s] = M.look(M.unit(way), M.unit(edge)) @ M.T(g)
     return t
 
 
@@ -333,22 +320,20 @@ def stick(t, stride):
     y = 0.012 + 0.055 * np.sin(np.pi * u) ** 1.3
     x = -0.36 - 0.05 * np.sin(np.pi * u)
     tip = np.stack([x, y, z], -1)
-    w = wave(n, (-0.31, 0.0, 0.07), (0.0, 0.0, 0.10), 0.52)
-    L = 0.955
-    d = tip - w
-    w[:, 1] = tip[:, 1] + np.sqrt(np.maximum(L * L - d[:, 0] ** 2 - d[:, 2] ** 2, 0.5))
+    knob = wave(n, (-0.33, 0.0, 0.12), (0.0, 0.0, 0.10), 0.52)
+    L = 0.94 + G.KNOBS['cane']
+    d = tip - knob
+    knob[:, 1] = tip[:, 1] + np.sqrt(np.maximum(L * L - d[:, 0] ** 2 - d[:, 2] ** 2, 0.5))
     t.pole['R'] = np.einsum('nji,j->ni', t.C, M.unit(np.array([-0.55, -0.2, -0.8])))
-    set_down(t, tip, w)
-    t.put_wrist('R', w).free('R', loop=True, most=35.0)
-    return t.put_wrist('R', t.wrist_at('R') + tip - t.blade(0.94)[0]).easy('R', loop=True, most=35.0)  # (the hand rolled about the stick: its tip brought back to its mark)
+    return t.lean_on(tip, knob, loop=True)
 
 
 def cane(t, g):
     if g == 'walk':
         return stick(t, GAITS[g]['stride'])
     if g == 'run':
-        return low_hand(t, (-0.15, -0.485, -0.03), (0.02, 0.012, 0.085), (118, -34), quiet=0.25)
-    return low_hand(t, (-0.16, -0.455, -0.05), (0.03, 0.03, 0.125), (118, -28), quiet=0.3)
+        return low_hand(t, (-0.15, -0.42, 0.08), (0.02, 0.025, 0.095), (30, -10), quiet=0.25)
+    return low_hand(t, (-0.16, -0.39, 0.08), (0.03, 0.05, 0.14), (32, -4), quiet=0.3)
 
 
 def axe(t, g):
@@ -359,23 +344,23 @@ def razor(t, g):
     """So light he swings his arms as he would without it, the blade lying back along his wrist."""
     if g == 'walk':
         return low_hand(t, (-0.09, -0.52, 0.03), (0.0, 0.01, 0.13), (24, -58), share=0.3, follow=1.0, give=0.0)
-    return t.easy('R', loop=True, w=0.7)
+    return t.settle('R', loop=True, roll=0.4, line=0.3)
 
 
 def cutlass(t, g):
     if g == 'walk':
         return low_hand(t, (-0.14, -0.50, 0.02), (0.01, 0.01, 0.09), (66, -36), give=1.5)
     if g == 'run':
-        return low_hand(t, (-0.21, -0.465, -0.04), (0.02, 0.012, 0.075), (100, -24), quiet=0.3)
-    return low_hand(t, (-0.22, -0.435, -0.07), (0.03, 0.03, 0.115), (104, -18), quiet=0.35)
+        return low_hand(t, (-0.23, -0.44, 0.02), (0.02, 0.012, 0.075), (62, -16), quiet=0.3)
+    return low_hand(t, (-0.25, -0.41, 0.01), (0.03, 0.03, 0.115), (66, -10), quiet=0.35)
 
 
 def rapier(t, g):
     if g == 'walk':
         return low_hand(t, (-0.11, -0.52, 0.03), (0.0, 0.01, 0.08), (34, -40), give=1.5)
     if g == 'run':
-        return low_hand(t, (-0.15, -0.485, -0.06), (0.02, 0.012, 0.07), (136, -31), quiet=0.3)
-    return low_hand(t, (-0.16, -0.455, -0.09), (0.02, 0.03, 0.10), (136, -24), quiet=0.35)
+        return low_hand(t, (-0.18, -0.43, 0.05), (0.02, 0.02, 0.08), (40, -14), quiet=0.3)
+    return low_hand(t, (-0.19, -0.40, 0.05), (0.02, 0.04, 0.115), (42, -8), quiet=0.35)
 
 
 ARMS = {'cane': cane, 'axe': axe, 'razor': razor, 'cutlass': cutlass, 'rapier': rapier}
@@ -422,9 +407,7 @@ def stood(w, name, base, n, step, breaths, props=(), drawn=False, both=None, hea
     if head is not None:
         t.H = M.euler(head) @ t.H
     if both is not None:  # where his left hand has hold of it too: how far along it, as what, and the way that elbow goes
-        t.both(both[0], item=both[1], pole=both[2])
-        if both[1] != 'haft':
-            t.clasped(both[1])
+        t.both(both[0], item=both[1], pole=both[2]).clasped(both[0], both[1], loop=True)
     if last is not None:
         last(t)
     m = Timing(w, name, {'frames': n * step})
@@ -460,9 +443,9 @@ def rest(w):
 
     def leant(t):
         """He leans on the cane: it stands where it was set down, and his hand goes with his breath over it."""
-        tip = t.blade(0.94)[0].mean(0)
-        tip[1] = 0.010
-        set_down(t, np.broadcast_to(tip, (t.n, 3)), t.wrist_at('R'))
+        o, W = t.weapon()
+        foot = St.ease('cane').blade(0.94)[0][0]
+        t.lean_on((foot[0], 0.012, foot[2]), o + W @ G.knob(), loop=True)
 
     return stood(w, 'idle', t, n, 6, 3, head=np.stack([nod, look, look * 0.08], -1), last=leant if w == 'cane' else None, sway=1.3, breath=1.0, tip=0.6)
 

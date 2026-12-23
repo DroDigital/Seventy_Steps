@@ -13,8 +13,9 @@ def P(*a, **k):
     return blow.before_him(stance.ready(W), *a, **k)
 
 
-def wielded(t):
-    return t.easy('R', most=60.0).calm('R', 0.2).supple('R').calm('L').loose('L')
+def wielded(m, t, edge=4.0):
+    """The arm put to the blow (motion/wrist.py): the blade as it was keyed while it lands, its edge by `edge`, and joined to what goes before and after."""
+    return t.settle('R', firm=(m.hit0 - 1, m.hit1), edge=edge, quick=1.8, pin=(0, t.n - 1)).elbowed('L', wrist=0.0, quick=2.0, pin=(0, t.n - 1)).loose('L')
 
 
 def light1():
@@ -29,7 +30,7 @@ def light1():
     t = blow.keyed(m, r, [(6, wind), (h0 - 2, drive), (h0 + 1, meet), (h1 + 1, past), (h1 + 6, held)], r, (n - 13, n - 1), {
         'L': dict(steps=[(3, h0, .17, .76, -2, .08), (n - 7, n, 'home')], out=.12),
         'R': dict(heel=[(0, 3), (6, 0), (h0 - 4, 24), (h1 + 2, 30), (n - 11, 24), (n - 8, 0)], steps=[(h0 - 4, h1 + 2, -.19, .18, -30, .035, 10), (n - 10, n - 3, 'home')], out=.15)})
-    return Played(m, 'cutlass.light1', wielded(t))
+    return Played(m, 'cutlass.light1', wielded(m, t))
 
 
 def light2(before=None):
@@ -45,7 +46,7 @@ def light2(before=None):
     t = blow.keyed(m, s, [(6, wind), (h0 - 2, drive), (h0 + 1, meet), (h1 + 1, past), (h1 + 6, held)], r, (n - 13, n - 1), {
         'R': dict(steps=[(3, h0, -.19, .80, -12, .08), (n - 9, n - 2, 'home')], out=.15),
         'L': dict(heel=[(0, 0), (h0 + 1, 30), (n - 13, 26), (n - 10, 0)], pivot=[(0, 0), (3, 8), (h0 + 2, -16), (n - 13, -16), (n - 10, 0)], steps=[(n - 12, n - 4, 'home')], out=.12)})
-    return Played(m, 'cutlass.light2', wielded(t))
+    return Played(m, 'cutlass.light2', wielded(m, t))
 
 
 def light3(before=None):
@@ -62,7 +63,7 @@ def light3(before=None):
     t = blow.keyed(m, s, [(8, wind), (h0 - 3, drive), (h0 + 1, meet), (h1 + 1, past), (h1 + 7, held)], r, (n - 14, n - 1), {
         'L': dict(steps=[(5, h0 + 1, .16, .82, -2, .14), (n - 7, n, 'home')], out=.15),
         'R': dict(heel=[(0, 0), (8, 20), (h0 + 1, 34), (n - 13, 28), (n - 10, 0)], pivot=[(0, 0), (h0, 12), (n - 13, 12), (n - 10, 0)], steps=[(n - 12, n - 4, 'home')], out=.15)})
-    return Played(m, 'cutlass.light3', wielded(t))
+    return Played(m, 'cutlass.light3', wielded(m, t))
 
 
 def heavy1():
@@ -83,7 +84,7 @@ def heavy1():
         'R': dict(steps=[(h0 - 16, h0 - 8, -.02, .62, 170, .10), (h0 - 2, h0 + 5, -.20, .52, 330, .05, 10), (n - 17, n - 8, 'home')], round=360, out=.12,
                   heel=[(0, 3), (h0 - 16, 6), (h0 - 14, 0), (h0 + 5, 0), (h0 + 9, 30), (n - 20, 26), (n - 17, 0)]),
         'L': dict(steps=[(h0 - 9, h0, .15, 1.24, 352, .10), (n - 12, n - 3, 'home')], round=360, out=.15, heel=[(0, 0), (h0 - 14, 14), (h0 - 9, 0)], pivot=[(0, 0), (h0 - 18, 0), (h0 - 9, 120), (h0, 0), (n, 0)])})
-    return Played(m, 'cutlass.heavy1', wielded(t))
+    return Played(m, 'cutlass.heavy1', wielded(m, t))
 
 
 def heavy2(before=None):
@@ -101,7 +102,7 @@ def heavy2(before=None):
     t = blow.keyed(m, s, [(9, gather), (h0 - 12, rear), (h0 - 6, over), (h0 + 1, meet), (h1 + 1, past), (h1 + 8, held)], r, (n - 21, n - 3), {
         'R': dict(steps=[(h0 - 13, h0 + 2, -.20, .98, -20, .34), (n - 17, n - 8, 'home')], heel=[(0, 0), (9, 14), (h0 - 13, 6), (h0 - 11, 0), (h0 + 3, 0), (h0 + 6, 16), (n - 20, 14), (n - 17, 0)], out=.3),
         'L': dict(steps=[(h0 - 12, h0 + 1, .20, 1.22, 8, .30), (n - 12, n - 3, 'home')], heel=[(0, 0), (9, 14), (h0 - 12, 6), (h0 - 10, 0)], out=.3)})
-    return Played(m, 'cutlass.heavy2', wielded(t))
+    return Played(m, 'cutlass.heavy2', wielded(m, t))
 
 
 def build():

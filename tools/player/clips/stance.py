@@ -37,6 +37,8 @@ def wrist(t, side, at, blade=None, edge=None, pole=None):
     """A wrist put at a place in his own axes, the elbow bent toward `pole`; the right hand turned so the weapon points `blade` (az, el), its edge toward `edge` (az, el)."""
     if pole is not None:
         t.pole[side] = np.einsum('nji,nj->ni', t.C, M.unit(np.repeat([np.asarray(pole, float)], t.n, 0)))
+    if side == 'R':
+        t.hold = Take(t.n, t.arm).hold  # (places are keyed for a weapon held as it is keyed: `settle` comes after)
     t.put_wrist(side, np.repeat([np.asarray(at, float)], t.n, 0))
     if blade is not None:
         t.aim([(0, tuple(blade) + (tuple(edge) if edge else ()))], s=side)
@@ -73,8 +75,8 @@ def ready_cane():
     t = upright(from_source('idle-sword', 'cane'), 0.35)
     t.hips = np.array([[-0.01, 0.835, -0.02]])
     boots(t, (-0.17, -0.20, -38), (0.13, 0.21, 4), heelR=6)
-    wrist(t, 'R', (-0.42, 0.95, 0.03), (34, -34), (120, -30), pole=(-0.6, -0.3, -0.7))
-    wrist(t, 'L', (0.27, 1.02, 0.27), (12, 34), pole=(0.8, -0.5, -0.3))
+    wrist(t, 'R', (-0.41, 0.93, 0.05), (26, -20), (120, -30), pole=(-0.6, -0.3, -0.7)).settle('R')
+    wrist(t, 'L', (0.27, 1.02, 0.27), (12, 34), pole=(0.8, -0.5, -0.3)).settle('L', roll=0.0)
     return t
 
 
@@ -83,9 +85,8 @@ def ready_axe():
     t.hips = np.array([[0.0, 0.85, -0.03]])
     t.add('B', (0, -16, 0)).add('spine', (6, -14, 0))
     boots(t, (-0.17, -0.21, -40), (0.14, 0.20, -4), heelR=4)
-    wrist(t, 'R', (-0.34, 1.26, 0.10), (165, 52), (-15, 38), pole=(-0.75, -0.6, -0.2))
-    t.both(-0.235, pole=(0.5, -0.8, 0.1))
-    return t
+    wrist(t, 'R', (-0.34, 1.26, 0.10), (165, 52), (-15, 38), pole=(-0.75, -0.6, -0.2)).settle('R')
+    return t.both(-0.235, pole=(0.5, -0.8, 0.1)).clasped(-0.235)
 
 
 def ready_razor():
@@ -93,7 +94,7 @@ def ready_razor():
     t.hips = np.array([[0.0, 0.85, 0.0]])
     t.add('spine', (8, 0, 0))
     boots(t, (-0.15, -0.20, -32), (0.12, 0.19, 0), heelR=16)
-    wrist(t, 'R', (-0.24, 1.17, 0.17), (28, 34), (20, -50), pole=(-0.7, -0.7, -0.2))
+    wrist(t, 'R', (-0.24, 1.17, 0.17), (28, 34), (20, -50), pole=(-0.7, -0.7, -0.2)).settle('R')
     wrist(t, 'L', (0.13, 1.30, 0.36), pole=(0.55, -0.8, 0.0))
     return t
 
@@ -103,7 +104,7 @@ def ready_cutlass():
     t.hips = np.array([[0.0, 0.85, -0.02]])
     t.add('B', (0, -14, 0)).add('spine', (2, -12, 0))
     boots(t, (-0.20, -0.20, -42), (0.16, 0.22, 2), heelR=3)
-    wrist(t, 'R', (-0.52, 1.33, 0.02), (25, 58), (15, -30), pole=(-0.5, -0.85, -0.2))
+    wrist(t, 'R', (-0.52, 1.33, 0.02), (25, 58), (15, -30), pole=(-0.5, -0.85, -0.2)).settle('R')
     wrist(t, 'L', (0.36, 1.06, 0.22), pole=(0.8, -0.4, -0.5))
     return t
 
@@ -115,8 +116,8 @@ def ready_rapier():
     t.T = M.euler([(2, 54, 0)])
     t.C = M.euler([(4, 60, 0)])
     boots(t, (-0.10, 0.25, 4), (0.09, -0.25, 74), heelL=0, outR=0.0, outL=0.2)
-    wrist(t, 'R', (-0.19, 1.27, 0.47), (-2, 5), (0, -85), pole=(-0.55, -0.8, -0.1))
-    wrist(t, 'L', (0.13, 1.60, -0.40), pole=(0.4, -0.2, -0.9))
+    wrist(t, 'R', (-0.19, 1.25, 0.46), (-2, 14), (0, -76), pole=(-0.55, -0.8, -0.1)).settle('R')
+    wrist(t, 'L', (0.27, 1.59, -0.38), pole=(0.4, -0.7, -0.6))
     return t
 
 
@@ -148,22 +149,21 @@ def guard_cane():
     """The cane whole, in both hands, a bar before his face from high on the right to low on the left."""
     t = low_stance('cane', (0.0, 0.80, 0.0), yaw=(-6, -8, -10), lean=5)
     wrist(t, 'R', (-0.29, 1.43, 0.32), (-82, -22), pole=(-0.8, -0.55, -0.1))
-    t.free('R', most=60.0).both(0.52, item='sheath', pole=(0.7, -0.75, 0.0))
-    return t.clasped('sheath')
+    t.settle('R', roll=0.0).both(0.52, item='sheath', pole=(0.7, -0.75, 0.0))
+    return t.clasped(0.52, 'sheath')
 
 
 def guard_axe():
     """The haft upright before him in both hands, the head over his right eye."""
     t = low_stance('axe', (0.0, 0.80, -0.01), yaw=(-14, -20, -24), lean=5)
-    wrist(t, 'R', (-0.13, 1.30, 0.36), (48, 64), (-10, 20), pole=(-0.8, -0.6, 0.0))
-    t.both(-0.235, pole=(0.7, -0.75, 0.0))
-    return t
+    wrist(t, 'R', (-0.13, 1.30, 0.36), (48, 64), (-10, 20), pole=(-0.8, -0.6, 0.0)).settle('R')
+    return t.both(-0.235, pole=(0.7, -0.75, 0.0)).clasped(-0.235)
 
 
 def guard_razor():
     """The left forearm up before his face, the razor drawn back behind it."""
     t = low_stance('razor', (0.0, 0.79, 0.0), yaw=(-20, -30, -38), lean=9)
-    wrist(t, 'R', (-0.33, 1.13, 0.06), (10, 24), (20, -60), pole=(-0.6, -0.5, -0.6))
+    wrist(t, 'R', (-0.33, 1.13, 0.06), (10, 24), (20, -60), pole=(-0.6, -0.5, -0.6)).settle('R')
     wrist(t, 'L', (0.02, 1.47, 0.36), pole=(0.55, -0.85, 0.1))
     return t
 
@@ -171,7 +171,7 @@ def guard_razor():
 def guard_cutlass():
     """The hilt high at the right and the blade across his brow, the left palm braced behind its point."""
     t = low_stance('cutlass', (0.0, 0.80, -0.02), yaw=(-8, -10, -12), lean=5)
-    wrist(t, 'R', (-0.27, 1.40, 0.35), (-80, 12), (0, 60), pole=(-0.7, -0.7, 0.0))
+    wrist(t, 'R', (-0.27, 1.40, 0.35), (-80, 12), (0, 60), pole=(-0.7, -0.7, 0.0)).settle('R')
     tip = t.blade(0.42)[0][0]
     wrist(t, 'L', (tip[0] + 0.02, tip[1] - 0.06, tip[2] - 0.05), pole=(0.75, -0.65, 0.0))
     return t
@@ -183,20 +183,21 @@ def guard_rapier():
     t.hips = np.array([[0.0, 0.81, -0.05]])
     t.B, t.T, t.C = M.euler([(0, 40, 0)]), M.euler([(2, 42, 0)]), M.euler([(3, 42, 0)])
     boots(t, (-0.10, 0.25, 4), (0.09, -0.25, 74), outR=0.0, outL=0.2)
-    wrist(t, 'R', (-0.16, 1.15, 0.34), (-14, 62), (-5, -30), pole=(-0.65, -0.75, -0.1))
+    wrist(t, 'R', (-0.16, 1.15, 0.34), (-14, 62), (-5, -30), pole=(-0.65, -0.75, -0.1)).settle('R')
     wrist(t, 'L', (0.13, 1.30, 0.19), pole=(0.8, -0.5, -0.4))
     return t
 
 
 def wary_cane():
-    """With a foe before him and no blow struck yet: the cane whole still, laid back along his left hip with that hand about the sheath's mouth and the right on the handle."""
+    """With a foe before him and no blow struck yet: the cane whole still, held low before him in both hands, the right on the handle by his belt and the left ahead of it about the sheath, its
+    foot toward the foe: the one drawn back and the other put forward, it is a blade and a stick."""
     t = ready('cane').copy()
     t.hips = np.array([[-0.005, 0.825, -0.01]])
-    t.B, t.T, t.C = M.euler([(3, -4, 0)]), M.euler([(8, 4, 0)]), M.euler([(12, 10, 0)])
+    t.B, t.T, t.C = M.euler([(3, -8, 0)]), M.euler([(8, -10, 0)]), M.euler([(12, -12, 0)])
     t.H = np.eye(3)[None]
-    wrist(t, 'R', (0.015, 1.075, 0.27), (-152, -24), pole=(-0.75, -0.6, 0.15))
-    t.free('R', most=60.0).both(0.15, item='sheath', pole=(0.75, -0.35, -0.55))
-    return t.clasped('sheath')
+    wrist(t, 'R', (-0.115, 0.995, 0.17), (-30, 14), pole=(-0.75, -0.55, -0.3))
+    t.settle('R', roll=0.0).both(0.24, item='sheath', pole=(0.75, -0.6, -0.2))
+    return t.clasped(0.24, 'sheath')
 
 
 @lru_cache(None)
@@ -237,18 +238,10 @@ def standing(weapon, hips=(0.018, 0.905, 0.0), tilt=3.5):
 
 
 def ease_cane():
-    """Leant a little on his stick, planted out by his right boot."""
+    """Leant a little on his stick, planted out before his right boot, his hand laid over the knob."""
     t = standing('cane', hips=(-0.004, 0.900, 0.0), tilt=1.5)
     t.pole['R'] = np.einsum('nji,nj->ni', t.C, M.unit(np.array([[-0.75, -0.25, -0.6]])))
-    tip, w = np.array([[-0.45, 0.012, 0.27]]), np.array([[-0.32, 0.94, 0.13]])
-    for _ in range(6):
-        t.put_wrist('R', w)
-        way = tip - t.held('R')[0]
-        az, el = np.degrees(np.arctan2(-way[:, 0], way[:, 2])), np.degrees(np.arcsin(way[:, 1] / np.linalg.norm(way, axis=1)))
-        t.aim(np.stack([az, el], -1))
-        w = w + (tip - t.blade(0.94)[0])
-    t.put_wrist('R', w).free('R', most=50.0)
-    return t.put_wrist('R', t.wrist_at('R') + tip - t.blade(0.94)[0]).easy('R', most=50.0)
+    return t.lean_on((-0.43, 0.012, 0.37), (-0.325, 0.95, 0.185))
 
 
 def ease_axe():
@@ -260,22 +253,22 @@ def ease_axe():
 
 def ease_razor():
     t = standing('razor')
-    wrist(t, 'R', (-0.285, 0.965, 0.06), (24, -60), (30, 20), pole=(-0.5, -0.1, -0.9))
-    return t.free('R', most=50.0)
+    wrist(t, 'R', (-0.285, 0.945, 0.04), (20, -40), (200, -50), pole=(-0.5, -0.1, -0.9))
+    return t.settle('R', roll=0.3)
 
 
 def ease_cutlass():
     t = standing('cutlass')
-    wrist(t, 'R', (-0.33, 0.955, 0.05), (48, -48), (60, -70), pole=(-0.6, -0.1, -0.8))
-    return t.free('R', most=50.0)
+    wrist(t, 'R', (-0.33, 0.955, 0.05), (48, -42), (60, -70), pole=(-0.6, -0.1, -0.8))
+    return t.settle('R', roll=0.3)
 
 
 def ease_rapier():
     """The long blade let down before his boot, the left hand at his hip."""
     t = standing('rapier')
-    wrist(t, 'R', (-0.31, 0.975, 0.09), (22, -52), (20, 30), pole=(-0.6, -0.1, -0.8))
+    wrist(t, 'R', (-0.31, 0.940, 0.05), (20, -42), (200, -48), pole=(-0.6, -0.1, -0.8))
     wrist(t, 'L', (0.225, 1.02, 0.035), pole=(0.95, 0.0, -0.3))
-    return t.free('R', most=50.0)
+    return t.settle('R', roll=0.3)
 
 
 EASE = {'cane': ease_cane, 'axe': ease_axe, 'razor': ease_razor, 'cutlass': ease_cutlass, 'rapier': ease_rapier}

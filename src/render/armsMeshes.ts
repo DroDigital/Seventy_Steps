@@ -1,7 +1,7 @@
 /**
- * The investigator's found weapons as geometry (playtest round 4, data/weapons.ts), in the hand's frame: the grip at the wrist, the business end down −y, the edge
- * forward (+z). Round 81: modelled in Blender and baked with him (tools/player/model_arms.py; data/player), so the hand and the rack show the same weapon. The
- * sword-cane's own is in the figure (`cane` and `cane_drawn`).
+ * The investigator's found weapons as geometry (playtest round 4, data/weapons.ts), each in its own frame: the grip on the line (0, y, 0.02), the business end down −y,
+ * the edge +z. In his hand it hangs on the joint `hold` (weaponHold.ts). Modelled in code and baked with him (tools/player/model_arms.py; data/player), so the hand and
+ * the rack show the same weapon. The sword-cane's own is in the figure (`cane` and `cane_drawn`).
  */
 
 import type * as THREE from 'three';

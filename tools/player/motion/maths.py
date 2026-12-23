@@ -64,6 +64,20 @@ def aligned(a, b):
     return from_rotvec(unit(v) * np.arctan2(s, c)[..., None])
 
 
+def along(first, d, last=None):
+    """(n, 3, 3) the frames whose -y is each of `d` (n, 3): the first as near `first` (3, 3) as that allows, and each after it carried on from the one before without a turn about its own line;
+    or, to end as `last` is turned, with the turn that takes shared out evenly over the way."""
+    d = unit(d)
+    out = [np.asarray(first, float)]
+    for v in d:
+        out.append(aligned(-out[-1][None, :, 1], v[None])[0] @ out[-1])
+    out = np.array(out[1:])
+    if last is not None:
+        back = out[-1].T @ last
+        out = out @ euler(np.outer(np.linspace(0, 1, len(out)), [0, np.degrees(np.arctan2(back[0, 2], back[0, 0])), 0]))
+    return out
+
+
 def smooth(u):
     u = np.clip(u, 0.0, 1.0)
     return u * u * (3 - 2 * u)

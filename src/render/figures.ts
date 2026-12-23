@@ -22,6 +22,7 @@ import { isGateFrame } from '../data/gateFrames';
 import { gateFrame } from './gateFrames';
 import { createWorldMaterial } from './worldMaterial';
 import type { FigureSkin } from './figureSkin';
+import type { WeaponHold } from './weaponHold';
 import { echoFigure } from './echoFigure';
 import { ammoFigure, armRackFigure, cacheFigure, keepsakeFigure, oilFigure, shardCacheFigure, vialFigure } from './groundPickups';
 
@@ -50,6 +51,7 @@ export interface Figure {
   clavL?: THREE.Group;
   toeR?: THREE.Group; // ...and a boot bends at the ball of the foot
   toeL?: THREE.Group;
+  hold?: WeaponHold; // the weapon in his right hand hangs on a joint of its own, turned there as his fist or his palm has it (weaponHold.ts)
   skirt: THREE.Group[]; // coat panels hung at the hips, right then left, swinging with the thighs (poses.ts)
   flash: THREE.Object3D | null; // muzzle flash
   gun?: THREE.Object3D; // the investigator's revolver in the hand, shown only while it is drawn (shot or reload)...

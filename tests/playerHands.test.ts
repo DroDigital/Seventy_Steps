@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { PLAYER_GRIP_ALONG, PLAYER_GRIP_CENTRE } from '../src/data/player/playerIndex';
+import { PLAYER_HOLD, PLAYER_KNOBS } from '../src/data/player/playerIndex';
 import { SIM } from '../src/data/tuning';
 import { armedMoves, WEAPON_IDS, type WeaponId } from '../src/data/weapons';
 import { bonesNow } from '../src/render/figureBones';
@@ -27,9 +27,14 @@ const moves = armedMoves('cane');
 const FINGERS = ['index', 'middle', 'ring', 'little'];
 const IDENTITY = new THREE.Quaternion();
 const bone = (f: Figure, name: string) => f.skin!.bones[f.skin!.names.indexOf(name)];
-function action(f: Figure, move: string, frame: number, weapon: WeaponId = 'cane') {
-  pose(f, { ...STILL, weapon, move, def: armedMoves(weapon)[move], frame });
+function action(f: Figure, move: string, frame: number, weapon: WeaponId = 'cane', def = armedMoves(weapon)[move]) {
+  pose(f, { ...STILL, weapon, move, def, frame, fight: 1, draw: 1 });
   f.skin!.grip!();
+}
+/** How far a joint of a finger is from the middle of what is in his right hand, wherever along it. */
+function offGrip(f: Figure, name: string): number {
+  const at = f.hold!.worldToLocal(bone(f, name).getWorldPosition(new THREE.Vector3()));
+  return Math.hypot(at.x, at.z - PLAYER_HOLD.seat[2]);
 }
 /** How far a finger is closed: the turns of its three joints. */
 const curl = (f: Figure, side: string, finger = 'middle') => [0, 1, 2].reduce((s, k) => s + bone(f, finger + side + k).quaternion.angleTo(IDENTITY), 0);
@@ -53,34 +58,44 @@ describe('the investigator’s gloves (render/playerHands.ts)', () => {
   it('closes every finger about each weapon’s grip, and tightens for the blow', () => {
     const f = buildFigure('player');
     for (const weapon of WEAPON_IDS) {
-      const line = new THREE.Vector3(...PLAYER_GRIP_ALONG[weapon]).normalize();
-      const centre = new THREE.Vector3(...PLAYER_GRIP_CENTRE);
       const { hit, frames } = armedMoves(weapon).heavy1;
       const grip = [0, hit!.window[0], frames - 1].map((frame) => {
         action(f, 'heavy1', frame, weapon);
         for (const finger of [...FINGERS, 'thumb']) {
-          const tip = bone(f, `${finger}R${finger === 'thumb' ? 1 : 2}`).getWorldPosition(new THREE.Vector3());
-          const off = f.handR.worldToLocal(tip).sub(centre);
-          expect(off.addScaledVector(line, -off.dot(line)).length(), `${weapon} @${frame}: ${finger} from the grip’s middle`).toBeLessThan(0.042); // (a joint, a finger's half breadth outside a grip 15 mm round)
+          expect(offGrip(f, `${finger}R${finger === 'thumb' ? 1 : 2}`), `${weapon} @${frame}: ${finger} from the grip’s middle`).toBeLessThan(0.042); // (a joint, a finger's half breadth outside a grip 15 mm round)
         }
         return curl(f, 'R');
       });
-      expect(grip[1], weapon).toBeGreaterThan(grip[0] + 0.03);
-      expect(grip[2], weapon).toBeCloseTo(grip[0], 3);
+      action(f, 'heavy1', hit!.window[0], weapon, { ...armedMoves(weapon).heavy1, hit: undefined });
+      expect(grip[1], weapon).toBeGreaterThan(curl(f, 'R') + 0.03); // (than on the same grip were there no blow in it)
+      expect(Math.abs(grip[2] - grip[0]), weapon).toBeLessThan(0.02); // (as the weapon lies a little otherwise in his fist)
     }
+  });
+
+  it('stands at his ease with his palm on the sword-cane’s knob and his fingers down about it, and takes it into his fist to fight', () => {
+    const f = buildFigure('player');
+    const knob = new THREE.Vector3(0, PLAYER_KNOBS.cane, PLAYER_HOLD.seat[2]);
+    const has = (fight: number) => {
+      pose(f, { ...STILL, weapon: 'cane', fight, draw: fight });
+      f.skin!.grip!();
+      f.root.updateMatrixWorld(true);
+      const top = f.handR.worldToLocal(f.hold!.localToWorld(knob.clone()));
+      const tips = FINGERS.map((n) => Math.min(...skinOf(f, `${n}R2`).map((p) => f.hold!.worldToLocal(p).y)));
+      return { palm: top.distanceTo(new THREE.Vector3(...PLAYER_HOLD.palm)), tips };
+    };
+    const [ease, ready] = [has(0), has(1)];
+    expect(ease.palm).toBeLessThan(0.002);
+    for (const y of ease.tips) expect(y).toBeLessThan(PLAYER_KNOBS.cane - 0.012); // (over its top and down its side)
+    expect(ready.palm).toBeGreaterThan(0.04);
   });
 
   it.each([['cane', 'wary'], ['cane', 'guard'], ['axe', 'ready'], ['axe', 'guard']] as const)('has the left hand closed on the %s too, %s', (weapon, how) => {
     const f = buildFigure('player');
-    const line = new THREE.Vector3(...PLAYER_GRIP_ALONG[weapon]).normalize();
-    const centre = new THREE.Vector3(...PLAYER_GRIP_CENTRE);
-    const off = (at: THREE.Vector3): number => (at.sub(centre), at.addScaledVector(line, -at.dot(line)).length());
     for (let time = 0; time < 2; time += 0.25) {
       pose(f, { ...STILL, weapon, fight: 1, draw: 0, guard: how === 'guard', guarding: how === 'guard' ? 1 : 0, time });
       f.skin!.grip!();
       for (const finger of [...FINGERS, 'thumb']) {
-        const tip = bone(f, `${finger}L${finger === 'thumb' ? 1 : 2}`).getWorldPosition(new THREE.Vector3());
-        expect(off(f.handR.worldToLocal(tip)), `${weapon} ${how}, ${time} s: ${finger} from its middle`).toBeLessThan(weapon === 'axe' ? 0.085 : 0.05); // (an axe's haft curves off the line through his right hand)
+        expect(offGrip(f, `${finger}L${finger === 'thumb' ? 1 : 2}`), `${weapon} ${how}, ${time} s: ${finger} from its middle`).toBeLessThan(weapon === 'axe' ? 0.085 : 0.05); // (an axe's haft curves off the line through his right hand)
       }
       expect(curl(f, 'L'), `${weapon} ${how}`).toBeGreaterThan(1.2);
     }

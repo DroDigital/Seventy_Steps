@@ -8,11 +8,11 @@
  */
 
 import * as THREE from 'three';
-import { PLAYER_BELT_OIL, PLAYER_JOINTS, PLAYER_PARTS, type PlayerPart } from '../data/player/playerIndex';
+import { PLAYER_BELT_OIL, PLAYER_PARTS, type PlayerPart } from '../data/player/playerIndex';
 import { PLAYER_BLENDS } from './figureJoints';
 import { skinFigure } from './figureSkin';
 import { part, skeleton, type Figure } from './figures';
-import { hangPlayer, jointOf } from './playerFrame';
+import { BODY_JOINTS, hangPlayer, jointOf } from './playerFrame';
 import { partGeometry } from './playerParts';
 
 /** What `skeleton` wants to know of his frame; his joints are then hung as tools/player/frame.py has them (playerFrame.ts). */
@@ -60,7 +60,7 @@ export function investigator(): Figure {
   oil.quaternion.set(...PLAYER_BELT_OIL.turn);
   f.torso.add(oil);
   f.beltOil = oil;
-  skinFigure(f, body, Object.fromEntries(PLAYER_JOINTS.map((name) => [name, jointOf(f, name)!])), PLAYER_BLENDS, 'investigator');
+  skinFigure(f, body, Object.fromEntries(BODY_JOINTS.map((name) => [name, jointOf(f, name)!])), PLAYER_BLENDS, 'investigator');
   return f;
 }
 

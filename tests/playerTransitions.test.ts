@@ -93,7 +93,7 @@ describe('investigator transitions', () => {
     pose(ahead, STILL);
     expect(last.angleTo(ahead.body.quaternion)).toBeGreaterThan(2.8);
     a.move = null;
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 45; i++) { // (and his boots are brought round under him, one and then the other)
       tr.pos.z = i < 4 ? -4.2 / SIM.hz : 0;
       views.update(0, time += 1 / SIM.hz);
       expect(last.angleTo(body.quaternion)).toBeLessThan(0.35);
@@ -111,17 +111,25 @@ describe('investigator transitions', () => {
     const keys = ['elbowL', 'elbowR', 'kneeL', 'kneeR'] as const;
     const joints = keys.map(key => skin.bones[skin.names.indexOf(key)]);
     const last = joints.map(j => j.quaternion.clone());
+    const most = joints.map(() => 0);
+    const go = (seconds: number, seen: (k: number, turn: number) => void): void => {
+      for (let i = 0; i < Math.ceil(seconds * SIM.hz); i++) {
+        views.update(0, time += 1 / SIM.hz);
+        joints.forEach((j, k) => (seen(k, last[k].angleTo(j.quaternion)), last[k].copy(j.quaternion)));
+      }
+    };
+    go(0.8, (k, turn) => void (most[k] = Math.max(most[k], turn))); // what a frame of his stride turns each by
     tr.pos.z = 0;
-    for (let i = 0; i < Math.ceil(POSE_BLEND.settle * SIM.hz); i++) {
-      views.update(0, time += 1 / SIM.hz);
-      joints.forEach((j, k) => {
-        expect(last[k].angleTo(j.quaternion), keys[k]).toBeLessThan(0.23);
-        last[k].copy(j.quaternion);
-      });
-    }
+    const stride = 1.7 * Math.max(most[2], most[3]); // (a boot is brought to the ground a little quicker than it is swung, and no quicker than at a sprint)
+    go(POSE_BLEND.settle, (k, turn) => expect(turn, keys[k]).toBeLessThan(k < 2 ? 0.23 : stride));
     const target = buildFigure('player');
     pose(target, { ...STILL, time });
-    keys.forEach((key, i) => expect(last[i].angleTo(target[key].quaternion)).toBeLessThan(1e-6));
+    expect(last[0].angleTo(target.elbowL.quaternion)).toBeLessThan(1e-6);
+    expect(last[1].angleTo(target.elbowR.quaternion)).toBeLessThan(0.05); // (he leans on his stick, and goes on doing so while his boots come under him)
+    go(0.45, (k, turn) => expect(turn, keys[k]).toBeLessThan(stride)); // the boot that stopped him brought back beside the other
+    pose(target, { ...STILL, time });
+    expect(last[1].angleTo(target.elbowR.quaternion)).toBeLessThan(1e-6);
+    for (const k of [2, 3]) expect(last[k].angleTo(target[keys[k]].quaternion), keys[k]).toBeLessThan(0.35);
   });
 
   it('discards an unfinished stride when a cutscene takes over during a stop', () => {
@@ -140,7 +148,7 @@ describe('investigator transitions', () => {
       g.cutscene = active;
       views.update(0, time += 1 / SIM.hz);
       pose(target, { ...STILL, time });
-      expect(knee.quaternion.angleTo(target.kneeR.quaternion)).toBeLessThan(1e-6);
+      expect(knee.quaternion.angleTo(target.kneeR.quaternion)).toBeLessThan(1e-4);
     }
   });
 

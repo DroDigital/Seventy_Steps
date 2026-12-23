@@ -104,9 +104,3 @@ def joined(parts):
         own.append(np.full(len(t), i))
         at += len(p)
     return np.concatenate(P), np.concatenate(T), np.concatenate(own)
-
-
-def open_edges(T):
-    e = np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1)
-    _, n = np.unique(e, axis=0, return_counts=True)
-    return int((n == 1).sum()), int((n > 2).sum())

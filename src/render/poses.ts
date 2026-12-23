@@ -13,6 +13,7 @@ import { FALL } from '../data/tuning';
 import type { MoveDef } from '../data/moves';
 import type { Figure } from './figures';
 import { settle, stride, type Ground } from './gait';
+import type { Footing } from './playerFooting';
 import { posePlayer, poseFlash } from './playerPose';
 import { playerBlink, playerGaze } from './playerActing';
 import { restHands } from './figureGrip';
@@ -23,6 +24,7 @@ import { showProps } from './npcProps';
 import { swing } from './swings';
 import { poseEcho } from './echoPose';
 import { poseGroundPickup } from './groundPickups';
+import { fistTurn } from './weaponHold';
 
 export interface PoseInput {
   move: string | null;
@@ -45,6 +47,8 @@ export interface PoseInput {
   fight?: number;
   guarding?: number;
   draw?: number;
+  footing?: Footing; // ...and where his boots stand in the world (playerFooting.ts)
+  offered?: { out: number; closed: number }; // ...and how far his free hand is held out for what is given him (finalePose.ts), and closed on it: 0 to 1
   drop?: { t: number; spin: number; sea?: { since: number; held: number } }; // over an edge: seconds into the fall, and which way it tumbles, 1 head first (round 54); in the sea (round 55): seconds since it met the water (-1 before), and seconds the tentacle has had it
 }
 
@@ -55,11 +59,14 @@ const ease = (t: number): number => {
 };
 const bump = (t: number): number => Math.sin(Math.PI * clamp01(t)); // 0 → 1 → 0
 
+const IN_FIST = 50; // degrees below square: how a weapon lies in his fist where no clip says (a fall)
+
 function rest(f: Figure): void {
   f.body.position.set(0, f.hip, 0);
   f.body.rotation.set(f.hunch, 0, 0, 'YXZ');
   for (const j of [f.torso, f.head, f.armR, f.armL, f.elbowR, f.elbowL, f.handR, f.handL, f.legR, f.legL, f.kneeR, f.kneeL, f.footR, f.footL, ...f.skirt]) j.rotation.set(0, 0, 0, 'YXZ');
   for (const j of [f.chest, f.clavR, f.clavL, f.toeR, f.toeL]) j?.rotation.set(0, 0, 0, 'YXZ');
+  if (f.hold) fistTurn(IN_FIST, f.hold.quaternion);
   f.head.rotation.x = -f.hunch * 0.8; // keep a hunched head looking ahead
   f.lantern?.rotation.set(0, 0, 0);
   f.held = undefined;

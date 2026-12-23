@@ -5,6 +5,7 @@ it, the ribs and the head, and leaves the rest to his stride (src/render/playerP
 A thing is put where it goes by its own shape and not by the hand: the bottle's mouth to his lips, the needle's point to his neck, the match's head into the lamp (`touch`)."""
 from functools import lru_cache
 import numpy as np
+import grip as G
 from clipkit import timing
 from clips import blow, stance
 from motion import maths as M
@@ -42,21 +43,33 @@ def holding(k, item, p, at, aim, pole=(0.75, -0.6, 0.0), roll=None):
     up = np.array([0.0, 1.0, 0.0]) if abs(d[1]) < 0.9 else np.array([0.0, 0.0, 1.0])
     u = M.unit(np.cross(d, up))
     v = np.cross(u, d)
-    best = None
     k.pole['L'] = np.einsum('nji,nj->ni', k.C, M.unit(np.array([pole], float)))
-    g = k.held('L', item)[2]
-    for a in np.radians(np.arange(0, 360, 10) if roll is None else [roll]):
-        t = k.copy()
-        t.hand['L'] = M.T(t.C) @ M.look(d[None], (u * np.cos(a) + v * np.sin(a))[None]) @ g[:3, :3].T
-        for _ in range(2):
-            touch(t, item, p, np.asarray(at, float)[None])
-        t.easy('L', most=70.0)
-        tw, bend = t.strain('L')
-        far = max(0.0, float(np.linalg.norm(t.wrist['L'][0])) - 0.575)
-        cost = (max(0, abs(tw[0]) - 30) / 45) ** 2 + (max(0, bend[0] - 20) / 30) ** 2 + (far / 0.02) ** 2
-        if best is None or cost < best[0]:
-            best = (cost, t)
-    return best[1]
+    a = np.radians(np.arange(0.0, 360, 10) if roll is None else np.array([float(roll)]))
+    t = k.at(np.zeros(len(a)))  # (every roll tried, a frame each)
+    t.hand['L'] = M.T(t.C) @ M.look(np.broadcast_to(d, (len(a), 3)), u * np.cos(a)[:, None] + v * np.sin(a)[:, None]) @ M.T(t.held('L', item)[2])
+    for _ in range(2):
+        touch(t, item, p, np.asarray(at, float)[None])
+    t.easy('L', most=70.0, apart=True)
+    tw, bend = t.strain('L')
+    far = np.maximum(0.0, np.linalg.norm(t.wrist['L'], axis=-1) - 0.575)
+    cost = (np.maximum(0, np.abs(tw) - 30) / 45) ** 2 + (np.maximum(0, bend - 20) / 30) ** 2 + (far / 0.02) ** 2
+    return t.at([float(np.argmin(cost))])
+
+
+def run_on(keys, item):
+    """Keys whose left hand has a round thing: each rolled about the thing's own line to be as near as may be to how the hand was in the key before, so that it goes from the one to the next the
+    short way and never over its own back. (The first and the last, when it has nothing yet, as they are.)"""
+    was = keys[0][1]
+    for _, k in keys[1:-1]:
+        o, W, g = k.held('L', item)
+        m = M.T(k.C @ was.hand['L']) @ W  # (from the hand of the key before, carried round with his ribs)
+        q = (M.T(g) @ m)[0]
+        Wr = W @ M.euler([(0, np.degrees(np.arctan2(q[2, 0] - q[0, 2], q[0, 0] + q[2, 2])), 0)])  # (where the trace of what is between the two is greatest)
+        H, c = Wr @ M.T(g), np.array([0.0, 0.0, 0.02])
+        k.hand['L'] = M.T(k.C) @ H
+        k.put_wrist('L', o + W @ c - Wr @ c - np.einsum('nij,nj->ni', H, k.grasp('L', item)[1]))
+        was = k
+    return keys
 
 
 def bent(base, hips=(0, 0, 0), B=(0, 0, 0), T=(0, 0, 0), C=(0, 0, 0), H=None):
@@ -84,13 +97,14 @@ def turned(base, yaw, lean=0.0, tilt=0.0, hips=None, H=(0, 0, 0), share=(0.45, 0
     return k
 
 
-def taken(t, first, last, item=None):
-    """His left arm's way from its guard to the thing (in his hand by `first`) and back again (from `last`), with nothing in it an elbow or a wrist would not do; `item`, if it may lie in the
-    hand any way round, rolled there as it goes."""
-    t.calm('L').turn('L', 0, first).turn('L', last, t.n - 1)
-    if item:
-        t.rolling('L', item, M.bump(t.t, 0, first, last, t.n - 1)).easy('L', M.bump(t.t, 0, first, last, t.n - 1), most=60.0).calm('L')
-    return t.supple('L', bend=78.0, twist=112.0)
+def taken(t, first, last, item, about=None, roll=0.0, line=1.0, quick=2.0, pin=None, **kw):
+    """His left arm's way from its guard to the thing (in his hand by `first`) and back again (from `last`), as a man's arm goes (motion/wrist.py): the point `about` of the thing where it was
+    keyed, the thing turned about its own line as his wrist likes (`roll`: how dear that is; 0 for a round one) and off it by a little (`line`), and while there is nothing in the hand yet by
+    as much as he will."""
+    n = t.n - 1
+    w = M.bump(t.t, max(0, first - 2), first + 1, last - 1, last + 2)
+    t.calm('L').turn('L', 0, first).turn('L', last, n)
+    return t.settle('L', item=item, hold='kept', about=about, roll=roll * w, line=0.12 + (line - 0.12) * w, elbow=0.6, quick=quick, pin=(0, n) if pin is None else pin, **kw)
 
 
 # ---- the revolver -------------------------------------------------------------------------------------------------------------------------------------
@@ -116,9 +130,9 @@ def shoot(w):
     t.steps('L', st['L'][0], [], out=.12)
     if w == 'axe':
         f = t.t
-        k = t.copy().both(-0.235, pole=(0.5, -0.8, 0.1))
+        k = t.copy().both(-0.235, pole=(0.5, -0.8, 0.1), pin=(0, n)).clasped(-0.235, pin=(0, n))
         t = Take.mix(t, k, np.maximum(M.ramp(f, 2, 0), M.ramp(f, n - 5, n)), legs=0.0)
-    return Played(m, f'{w}.shoot', taken(t, int(np.ceil(first)), last), props=['gun'])
+    return Played(m, f'{w}.shoot', taken(t, int(np.ceil(first)), last, 'gun', about=(0, -0.105, 0.02), roll=0.8, line=0.7, firm=(s, s + 1), edge=2.0), props=['gun'])
 
 
 # ---- thrown -------------------------------------------------------------------------------------------------------------------------------------------
@@ -138,7 +152,10 @@ def throw(w):
     past = F(turned(r, -44, 21, 4, hips=(-0.02, -0.09, 0.15), H=(6, 0, 0)), (-0.13, 1.30, 0.66), (-4, -34), (0.6, -0.8, 0.0))
     over = F(turned(r, -40, 22, 3, hips=(-0.02, -0.10, 0.13), H=(6, 0, 0)), (-0.14, 1.00, 0.44), (20, -70), (0.5, -0.8, 0.0))
     first = 3 if w != 'rapier' else 4
-    t = Take.keyed(n, [(0, r), (first, dip), (8.5 if w != 'rapier' else 9, wind), (v - 4, cock), (v, let), (v + 4, past), (v + 9, over), (n, r)],
+    keys = [(0, r), (first, dip), (8.5 if w != 'rapier' else 9, wind), (v - 4, cock), (v, let), (v + 4, past), (v + 9, over)]
+    if not side:
+        keys.append((n - 7, F(turned(r, -16, 14, 2, hips=(-0.01, -0.07, 0.08), H=(4, 0, 0)), (0.36, 1.10, 0.26), (-20, -40), (0.7, -0.6, -0.4))))  # (round the front of him to where he carries it, behind)
+    t = Take.keyed(n, run_on([*keys, (n, r)], 'flask'),
                    lag={'hips': -1.0, 'B': -1.0, 'T': -0.6, 'C': -0.2, 'H': 0.0, 'R': 0.6, 'L': 0.0, 'hand': 0.8})
     st = r.boots()
     if side:
@@ -150,9 +167,9 @@ def throw(w):
         t.steps('R', (x, z, y), [(6, v - 3, x, z + 0.12, y, .07), (n - 12, n - 3, x, z, y, .04)], out=.05)
         t.steps('L', st['L'][0], [], out=.2, heel=[(0, 0), (v - 1, 24), (v + 5, 36), (n - 13, 28), (n - 4, 0)], pivot=[(0, 0), (v, -30), (v + 8, -36), (n - 3, 0)])
     if w == 'axe':
-        k = t.copy().both(-0.235, pole=(0.5, -0.8, 0.1))
+        k = t.copy().both(-0.235, pole=(0.5, -0.8, 0.1), pin=(0, n)).clasped(-0.235, pin=(0, n))
         t = Take.mix(t, k, np.maximum(M.ramp(f, 2, 0), M.ramp(f, n - 5, n)), legs=0.0)
-    return Played(m, f'{w}.throw', taken(t, first, v + 9, 'flask'), props=['flask'], marks={'volley': v, 'props': v + 1})
+    return Played(m, f'{w}.throw', taken(t, first, v + 9, 'flask', line=0.45, quick=2.5), props=['flask'], marks={'volley': v, 'props': v + 1})
 
 
 def scatter(w):
@@ -175,9 +192,9 @@ def scatter(w):
     rear = 'R' if lead == 'L' else 'L'
     t.steps(rear, st[rear][0], [], out=.2, heel=[(0, 4), (12, 24), (20, 20), (n - 3, 4)])
     if w == 'axe':
-        k = t.copy().both(-0.235, pole=(0.5, -0.8, 0.1))
+        k = t.copy().both(-0.235, pole=(0.5, -0.8, 0.1), pin=(0, n)).clasped(-0.235, pin=(0, n))
         t = Take.mix(t, k, np.maximum(M.ramp(f, 2, 0), M.ramp(f, n - 5, n)), legs=0.0)
-    return Played(m, f'{w}.scatter', taken(t, 6, 19), props=['powder'], marks={'props': 14})
+    return Played(m, f'{w}.scatter', taken(t, 6, 19, 'powder', roll=0.3, line=0.45, quick=2.5), props=['powder'], marks={'props': 14})
 
 
 def kindle(w):
@@ -199,13 +216,13 @@ def kindle(w):
     catch = look(cage, F(bent(down, (0, -0.008, 0)), cage + (0, -0.008, 0), (24, -66), (0.85, -0.2, -0.45)))
     shake = F(turned(r, 4 + sq, 10, -4, hips=(0.01, -0.03, -0.02), H=(4, 0, 0)), (0.52, 0.98, 0.14), (-50, -50), (0.6, -0.4, -0.7))
     first = 4 if w != 'rapier' else 6
-    t = Take.keyed(n, [(0, r), (first, strike0), (first + 3, strike1), (11, flare), (14, flare), (20, bow), (25, catch), (31, shake), (n, r)], lag={'R': 0.6, 'L': 0.0, 'hand': 0.8, 'H': 0.0, 'hips': -0.5, 'B': -0.5})
+    t = Take.keyed(n, run_on([(0, r), (first, strike0), (first + 3, strike1), (11, flare), (14, flare.copy()), (20, bow), (25, catch), (31, shake), (n, r)], 'match'), lag={'R': 0.6, 'L': 0.0, 'hand': 0.8, 'H': 0.0, 'hips': -0.5, 'B': -0.5})
     t.steps('R', r.boots()['R'][0], [], out=.2)
     t.steps('L', r.boots()['L'][0], [], out=.25)
     if w == 'axe':
-        k = t.copy().both(-0.235, pole=(0.5, -0.8, 0.1))
+        k = t.copy().both(-0.235, pole=(0.5, -0.8, 0.1), pin=(0, n)).clasped(-0.235, pin=(0, n))
         t = Take.mix(t, k, np.maximum(M.ramp(f, 2, 0), M.ramp(f, n - 5, n)), legs=0.0)
-    return Played(m, f'{w}.kindle', taken(t, first, 31), props=['match'], marks={'props': 30})
+    return Played(m, f'{w}.kindle', taken(t, first, 31, 'match', about=SPARK, roll=0.0, line=0.5), props=['match'], marks={'props': 30})
 
 
 def _gaze(k, p, most=34.0):
@@ -255,9 +272,9 @@ def drink():
             (17, lips(-22, 34, -5)), (it - 5, lips(-27, 44, -7)), (it - 2, lips(-31, 50, -8)), (it, lips(-26, 46, -5)), (it + 2, lips(-20, 32, -3)),
             (it + 6, H(bent(b, C=(5, -5, 2), H=(12, -11, 5)), (0.20, 1.36, 0.36), (6, -44))), (it + 10, H(bent(b, C=(5, 4, -1), H=(9, 9, -3)), (0.24, 1.15, 0.29), (4, -64))),
             (it + 14, belt(bent(b, C=(3, 2, 0), H=(4, -2, 0)), 'laudanum', grip, -80)), (n, b)]
-    t = Take.keyed(n, keys, lag={k: 0.0 for k in ('hips', 'B', 'T', 'C', 'H', 'R', 'L', 'hand')})
+    t = Take.keyed(n, run_on(keys, 'laudanum'), lag={k: 0.0 for k in ('hips', 'B', 'T', 'C', 'H', 'R', 'L', 'hand')})
     touch(t, 'laudanum', MOUTH, head_point(t, LIPS), M.bump(t.t, 11, 13, it + 2, it + 4))
-    return over_walk('drink', m, t, props=['laudanum'])
+    return over_walk('drink', m, taken(t, 4, it + 14, 'laudanum', about=MOUTH, line=0.8, quick=1.6), props=['laudanum'])
 
 
 def inject():
@@ -278,12 +295,13 @@ def inject():
             (it - 2, neck(-0.012, (4, -8, 7), (5, -20, 20))), (it, neck(-0.016, (6, -8, 8), (9, -21, 21))), (it + 2, neck(-0.008, (-7, -2, 5), (-12, -10, 13))),
             (it + 6, H(bent(b, C=(-9, 4, 2), H=(-17, 5, 4)), (0.44, 1.50, 0.26), (-30, 30))), (it + 11, H(bent(b, C=(9, 2, -1), H=(15, -4, -2)), (0.40, 1.20, 0.26), (-20, -30))),
             (it + 17, belt(bent(b, C=(4, 2, 0), H=(6, 2, 0)), 'syringe', grip, -76)), (n, b)]
-    t = Take.keyed(n, keys, lag={k: 0.0 for k in ('hips', 'B', 'T', 'C', 'H', 'R', 'L', 'hand')})
+    t = Take.keyed(n, run_on(keys, 'syringe'), lag={k: 0.0 for k in ('hips', 'B', 'T', 'C', 'H', 'R', 'L', 'hand')})
     into = np.interp(t.t, [22, 25, it - 2, it, it + 2], [0.05, 0.0, -0.012, -0.016, -0.008])
     aim = way(94, -14)
     touch(t, 'syringe', NEEDLE, head_point(t, VEIN) - aim * into[:, None], M.bump(t.t, 20, 22, it + 2, it + 4))
     f = t.t.astype(float)
     shiver = np.exp(-np.maximum(f - it - 3, 0) / 7.0) * (f > it) * np.sin(2 * np.pi * (f - it) / 4.6)
+    taken(t, 4, it + 17, 'syringe', about=NEEDLE, line=0.8, quick=1.6)
     t.add('C', np.stack([0.9 * shiver, 0 * f, 1.5 * shiver], -1)).add('H', np.stack([1.2 * shiver, 1.8 * shiver, 0 * f], -1))
     return over_walk('inject', m, t, props=['syringe'])
 
@@ -318,7 +336,9 @@ def reload():
     i = np.clip(np.arange(n + 1), 5, it + 13)  # (the game brings his right arm to it from his stride, and gives it back: here it is there from the first)
     for part in ('clav', 'wrist', 'pole', 'hand'):
         getattr(t, part)['R'] = getattr(t, part)['R'][i]
-    return over_walk('reload', m, t.rolling('R').easy('R', most=60.0).calm('R', 0.2).supple('R', bend=66.0, twist=100.0), props=['gun'], both=1)
+    t.hold = np.repeat(G.fist(G.TILT)[None], n + 1, 0)
+    t.settle('R', roll=0.0, line=0.35, quick=1.6)
+    return over_walk('reload', m, taken(t, 5, it + 17, 'gun', about=DRUM, roll=0.6, line=0.7, quick=1.6), props=['gun'], both=1)
 
 
 def build():

@@ -1,11 +1,13 @@
 /**
  * The investigator's joints by name (2026-12-22): the frame of tools/player/frame.py as it is written to `data/player/playerIndex`, laid on the figure `skeleton` builds. He has
- * five more than a person: the ribs, which turn on the waist and carry the head and the collarbones, the collarbones, which carry the arms, and the toes.
+ * six more than a person: the ribs, which turn on the waist and carry the head and the collarbones, the collarbones, which carry the arms, the toes, and the weapon's own in his
+ * right hand (weaponHold.ts), which bears none of his body.
  */
 
 import * as THREE from 'three';
 import { PLAYER_FRAME, PLAYER_JOINTS, type PlayerJoint } from '../data/player/playerIndex';
 import type { Figure } from './figures';
+import { WeaponHold } from './weaponHold';
 
 /** Where each joint is in a pose of his clips (playerClips.ts). */
 export const TRACK = Object.fromEntries(PLAYER_JOINTS.map((n, i) => [n, i])) as Readonly<Record<PlayerJoint, number>>;
@@ -17,10 +19,8 @@ export function jointOf(f: Figure, name: PlayerJoint): THREE.Object3D | undefine
   return f[name];
 }
 
-/** Everything he holds, looks and breathes with: what a guard or a swallow sets while the legs walk on. */
-export const UPPER = (['torso', 'chest', 'head', 'clavR', 'armR', 'elbowR', 'handR', 'clavL', 'armL', 'elbowL', 'handL'] as const).map((n) => TRACK[n]);
-/** What walks: the legs, the boots and the coat's tails (the lantern, which swings of itself, is neither). */
-export const LOWER = (['legR', 'kneeR', 'footR', 'toeR', 'legL', 'kneeL', 'footL', 'toeL', 'skirtR', 'skirtL'] as const).map((n) => TRACK[n]);
+/** The joints his body is skinned to. */
+export const BODY_JOINTS: readonly PlayerJoint[] = PLAYER_JOINTS.filter((n) => n !== 'hold');
 
 /** Hangs a figure's joints as his frame has them, making those a person has not. */
 export function hangPlayer(f: Figure): void {
@@ -28,7 +28,7 @@ export function hangPlayer(f: Figure): void {
     const { on, at } = PLAYER_FRAME[name];
     let j = jointOf(f, name);
     if (!j) {
-      j = new THREE.Group();
+      j = name === 'hold' ? new WeaponHold() : new THREE.Group();
       if (name === 'skirtR') f.skirt[0] = j as THREE.Group;
       else if (name === 'skirtL') f.skirt[1] = j as THREE.Group;
       else (f as unknown as Record<string, THREE.Object3D>)[name] = j;

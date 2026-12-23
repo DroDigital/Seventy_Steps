@@ -38,7 +38,7 @@ import { createPoseBlend, type PoseBlend } from './poseBlend';
 import { applyHitReact, kickByBlow, newHitReact, stepHitReact, type HitReact } from './hitReact';
 import { newSwing, swingLantern, type Swing } from './lanternSwing';
 import { pose } from './poses';
-import { applyGrasp, setFinaleHand } from './finalePose';
+import { graspOf, reachOf, setFinaleHand } from './finalePose';
 import { createWorldMaterial } from './worldMaterial';
 import { FEEL } from './feel';
 import { createMountViews } from './mountViews';
@@ -46,6 +46,7 @@ import { lightFlame } from './lantern';
 import { lanternGain } from './lanternLife';
 import { isPilot, pilotOf } from '../systems/seats';
 import { newBearing, quicker, stepBearing, stepKneel, type Bearing } from './playerBearing';
+import { forget, goTo, newFooting, standFast, type Footing } from './playerFooting';
 
 interface View {
   figure: Figure;
@@ -61,6 +62,7 @@ interface View {
   bearing: Bearing; // the investigator's: at his ease or on guard, the sword-cane drawn or not (playerBearing.ts)
   lead: boolean; // which boot a walk next begins with (2026-11-28: the stride waits at a first step while the figure stands; stridePhase.ts)
   gait?: GaitLife; // the investigator's weight as he goes (2026-11-28, gaitLife.ts)
+  footing?: Footing; // where his boots stand in the world, and his body over them (2026-12-23, playerFooting.ts)
   react: HitReact; // round 116: the springs a blow taken sets rocking (hitReact.ts), and the lantern's live pendulum (lanternSwing.ts)
   swing: Swing;
   cloth: ReturnType<typeof createPlayerCloth>;
@@ -243,8 +245,13 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       });
     }
     const b = v.bearing;
-    pose(f, { move, def, frame: poseFrame, speed, travelX: v.travelX, travelZ: v.travelZ, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root), kneel: v.kneel, act, drop, weapon: pilot?.weapon, hz, back: b.back, fight: b.fight, guarding: b.guarding, draw: b.draw });
-    if (id === g.player.id) (applyGrasp(f.handR), setFinaleHand(f.handR));
+    const footing = pilot ? (v.footing ??= newFooting()) : undefined;
+    if (footing) {
+      goTo(footing, dt, f.root.position.x, f.root.position.z, f.root.rotation.y);
+      if (inCutscene || falling || (id === g.player.id && g.player.mount.active)) forget(footing); // (a scene has him as it poses him; in the air and in the saddle he stands on nothing)
+    }
+    pose(f, { move, def, frame: poseFrame, speed, travelX: v.travelX, travelZ: v.travelZ, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root), kneel: v.kneel, act, drop, weapon: pilot?.weapon, hz, back: b.back, fight: b.fight, guarding: b.guarding, draw: b.draw, footing, offered: id === g.player.id && reachOf() > 0 ? { out: reachOf(), closed: graspOf() } : undefined });
+    if (id === g.player.id) setFinaleHand(f.handL);
     if (f.pipe && f.mouth && isPostLean(v.act) && v.actK > 0.6) { // a smoker at his pipe: the smoke is drawn from it (pipeSmoke.ts)
       f.root.updateMatrixWorld(true);
       const beat = pipeBeat(time + id * 1.7);
@@ -259,7 +266,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       // then carries them to rest by the first active frame of a move.
       if (!move) applyGaitLife(f, life, f.root.rotation.y, speed, v.stride, time);
     }
-    v.blend.apply(time, inCutscene && stopped);
+    v.blend.apply(time, inCutscene && stopped, footing && (() => standFast(f, footing)));
     if (f.rig === 'humanoid') (stepHitReact(v.react, dt), applyHitReact(f, v.react)); // (over the pose and its easing: a spring is its own)
     if (f.arms && pilot) { // the weapon in hand: the sword-cane's blade is out for as long as the fight lasts, its sheath in his other hand or through his belt (playerPose.ts)
       const shown = pilot.weapon === 'cane' && f.held?.drawn ? 'cane_drawn' : pilot.weapon;

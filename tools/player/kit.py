@@ -46,10 +46,6 @@ class Shape:
             v = v @ np.array(m).T
         return Shape(v, self.f, self.c, self.tag, self.g)
 
-    def mirror_x(self):
-        """The shape mirrored across x = 0 (its triangles re-wound)."""
-        return Shape(self.v * np.array([-1, 1, 1]), self.f[:, ::-1], self.c, self.tag, self.g)
-
     def shade(self, k):
         return Shape(self.v, self.f, self.c * k, self.tag, self.g)
 

@@ -21,7 +21,7 @@ const clipFor = (w: string, move: string): Clip => {
   if (!c) throw new Error(`no clip for ${w}'s ${move}`);
   return c;
 };
-const ids = new Set<string>(['cane.sheathe', 'cane.wary', ...WEAPON_IDS.flatMap((w) => [...LOOPS, 'kneel'].map((l) => `${w}.${l}`)), ...moves.map(({ w, move }) => clipFor(w, move).id)]);
+const ids = new Set<string>(['cane.sheathe', 'cane.wary', 'take', ...WEAPON_IDS.flatMap((w) => [...LOOPS, 'kneel'].map((l) => `${w}.${l}`)), ...moves.map(({ w, move }) => clipFor(w, move).id)]);
 
 /** The angle between joint j's rotations in two poses (radians). */
 function turn(a: Float32Array, b: Float32Array, j: number): number {

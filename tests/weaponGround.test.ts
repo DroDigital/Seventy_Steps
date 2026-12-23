@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { PLAYER_GRIP_ENDS } from '../src/data/player/playerIndex';
+import { PLAYER_WEAPON_ENDS } from '../src/data/player/playerIndex';
 import { armedMoves, WEAPON_IDS } from '../src/data/weapons';
 import { buildFigure, type Figure } from '../src/render/figures';
 import type { Ground } from '../src/render/gait';
@@ -13,8 +13,8 @@ import { STILL } from './figureSkinPoses';
 /** The lowest of a weapon's far corners over the ground beneath it, as the figure holds it. */
 function clearance(f: Figure, weapon: string, ground?: Ground): number {
   f.root.updateMatrixWorld(true);
-  return Math.min(...PLAYER_GRIP_ENDS[weapon].map((p) => {
-    const at = f.handR.localToWorld(new THREE.Vector3(...p));
+  return Math.min(...PLAYER_WEAPON_ENDS[weapon].map((p) => {
+    const at = f.hold!.localToWorld(new THREE.Vector3(...p));
     return at.y - (ground?.(at.x, at.z) ?? 0);
   }));
 }

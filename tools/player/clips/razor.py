@@ -19,8 +19,9 @@ def thrust(hips, B, T, C, H, at, L):
     return stance.pose(stance.ready(W), hips, B, T, C, H, R=((at[0], at[1], hips[2] + at[2]), (0, 2), (0, -86), (-0.5, -0.8, 0.0)), L=((hips[0] + L[0], L[1], hips[2] + L[2]), (0.4, -0.2, -0.9)))
 
 
-def wielded(t):
-    return t.easy('R', most=60.0).calm('R', 0.2).supple('R').calm('L').loose('L')
+def wielded(m, t, edge=4.0):
+    """The arm put to the blow (motion/wrist.py): the blade as it was keyed while it lands, its edge by `edge`, and joined to what goes before and after."""
+    return t.settle('R', firm=(m.hit0 - 1, m.hit1), edge=edge, quick=3.0, pin=(0, t.n - 1)).elbowed('L', wrist=0.0, quick=2.0, pin=(0, t.n - 1)).loose('L')
 
 
 def light1():
@@ -34,7 +35,7 @@ def light1():
     t = blow.keyed(m, r, [(4, wind), (h0 + 1, meet), (h1 + 1, past), (h1 + 4, held)], r, (n - 10, n - 1), {
         'L': dict(steps=[(1, h0, .13, .64, -4, .06), (n - 6, n, 'home')], out=.1),
         'R': dict(steps=[(h0 - 3, h1 + 2, -.15, .24, -26, .03, 10), (n - 9, n - 3, 'home')], heel=[(0, 16), (h0 - 3, 30), (h1 + 2, 30), (n - 9, 26), (n - 4, 16)], out=.1)})
-    return Played(m, 'razor.light1', wielded(t))
+    return Played(m, 'razor.light1', wielded(m, t))
 
 
 def light2(before=None):
@@ -49,7 +50,7 @@ def light2(before=None):
     t = blow.keyed(m, s, [(3, wind), (h0 + 1, meet), (h1 + 1, past), (h1 + 4, held)], r, (n - 10, n - 1), {
         'R': dict(steps=[(0, h0, -.15, .66, -8, .06), (n - 8, n - 2, 'home')], heel=[(0, 26), (3, 0), (n - 3, 0), (n, 16)], out=.1),
         'L': dict(heel=[(0, 0), (h0, 26), (n - 11, 22), (n - 8, 0)], pivot=[(0, 0), (h0, 14), (n - 11, 14), (n - 8, 0)], steps=[(n - 10, n - 3, 'home')], out=.12)})
-    return Played(m, 'razor.light2', wielded(t))
+    return Played(m, 'razor.light2', wielded(m, t))
 
 
 def light3(before=None):
@@ -64,7 +65,7 @@ def light3(before=None):
     t = blow.keyed(m, s, [(3, wind), (h0 + 1, meet), (h1 + 1, past), (h1 + 4, held)], r, (n - 10, n - 1), {
         'L': dict(steps=[(0, h0, .14, .66, -4, .06), (n - 6, n, 'home')], out=.1),
         'R': dict(heel=[(0, 0), (h0, 28), (n - 9, 24), (n - 4, 16)], pivot=[(0, 0), (h0, 12), (n - 11, 12), (n - 9, 0)], steps=[(n - 9, n - 3, 'home')], out=.12)})
-    return Played(m, 'razor.light3', wielded(t))
+    return Played(m, 'razor.light3', wielded(m, t))
 
 
 def light4(before=None):
@@ -73,14 +74,15 @@ def light4(before=None):
     h0, h1, n = m.hit0, m.hit1, m.frames
     r = stance.ready(W)
     s = blow.pose_of(before or light3(), 14)
-    wind = P((0.02, 0.77, 0.05), (8, -22, 0), (14, -34, 0), (16, -46, 0), (2, -4, 0), (-.24, 1.08, -.08), (30, 4), pole=BACK, edge=(20, -80), L=((.06, 1.40, .46), (0.6, -0.8, 0.0)))
+    across = P((0.03, 0.765, 0.03), (8, 4, 0), (15, 6, -1), (19, 6, -2), (3, 0, 0), (-.08, 1.05, .42), (-4, -14), pole=OUT, edge=(-10, -80), L=((.22, 1.28, .32), (0.7, -0.6, -0.2)))  # (round the front of him)
+    wind = P((0.02, 0.77, 0.06), (8, -20, 0), (14, -31, 0), (16, -42, 0), (2, -4, 0), (-.30, 1.09, .06), (24, 2), pole=BACK, edge=(20, -80), L=((.06, 1.40, .46), (0.6, -0.8, 0.0)))
     drive = P((0.01, 0.75, 0.54), (10, 4, 0), (16, 4, 0), (18, 2, 2), (2, 0, 0), (-.22, 1.16, .26), (6, 6), pole=BACK, edge=(0, -84), L=((.26, 1.16, .30), (0.7, -0.6, -0.2)))
     out = thrust((-0.01, 0.70, 0.82), (10, 28, 2), (18, 40, 5), (20, 52, 8), (0, 2, 0), (-.04, 1.30, .80), (.46, 1.10, -.10))
     held = thrust((-0.01, 0.70, 0.85), (10, 30, 2), (18, 42, 5), (20, 55, 8), (0, 2, 0), (-.04, 1.27, .80), (.46, 1.12, -.16))
-    t = blow.keyed(m, s, [(5, wind), (h0 - 2, drive), (h0 + 1, out), (h1 + 4, held)], r, (n - 13, n - 1), {
+    t = blow.keyed(m, s, [(2.5, across), (5.5, wind), (h0 - 2, drive), (h0 + 1, out), (h1 + 4, held)], r, (n - 13, n - 1), {
         'R': dict(steps=[(2, h0, -.10, 1.18, -6, .08), (n - 10, n - 2, 'home')], heel=[(0, 24), (4, 0), (n - 3, 0), (n, 16)], out=.1),
         'L': dict(heel=[(0, 0), (h0, 42), (n - 14, 38), (n - 11, 0)], pivot=[(0, 0), (h0, 24), (n - 14, 24), (n - 11, 0)], steps=[(n - 13, n - 5, 'home')], out=.15)})
-    return Played(m, 'razor.light4', wielded(t))
+    return Played(m, 'razor.light4', wielded(m, t))
 
 
 def heavy1():
@@ -96,7 +98,7 @@ def heavy1():
     t = blow.keyed(m, r, [(4, crouch), (h0 - 4, fly), (h0 + 1, out), (h1 + 2, held), (h1 + 7, held)], r, (n - 16, n - 2), {
         'R': dict(steps=[(3, h0 + 1, -.11, far + .38, -6, .30), (n - 10, n - 2, 'home')], heel=[(0, 16), (3, 6), (h0, 0), (n - 3, 0), (n, 16)], out=.1),
         'L': dict(heel=[(0, 0), (4, 12), (h0 + 2, 0), (h0 + 6, 38), (n - 19, 34), (n - 16, 6)], steps=[(5, h0 + 3, .13, far - .52, 26, .26, 20), (n - 16, n - 7, 'home')], out=.15)})
-    return Played(m, 'razor.heavy1', wielded(t))
+    return Played(m, 'razor.heavy1', wielded(m, t))
 
 
 def heavy2(before=None):
@@ -115,7 +117,7 @@ def heavy2(before=None):
     t = blow.wheeled(m, s, [(4, coil), (10, round_), (h0 + 2, meet), (h1 + 1, past), (h1 + 7, held)], turn, go, r, (n - 17, n - 2), {
         'R': dict(steps=[(2, 10, -.10, .10, -190, .08), (h0 - 1, h0 + 4, -.22, .34, -392, .05), (n - 12, n - 4, 'home')], round=-360, heel=[(0, 0), (n - 5, 0), (n, 16)], out=.12),
         'L': dict(heel=[(0, 30), (3, 10), (8, 26), (h0, 0)], pivot=[(0, 0), (3, 0), (9, -110), (h0, 0), (n, 0)], steps=[(9, h0, .14, .84, -346, .10), (n - 9, n - 1, 'home')], round=-360, out=.12)})
-    return Played(m, 'razor.heavy2', wielded(t))
+    return Played(m, 'razor.heavy2', wielded(m, t))
 
 
 def build():

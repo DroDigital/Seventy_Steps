@@ -35,6 +35,10 @@ export function playerPoses(f: Figure, each: (what: string) => void, step = 1): 
       pose(f, { ...STILL, kneel, time: 1, weapon });
       each(`${weapon} kneel ${kneel}`);
     }
+    for (const [out, closed] of [[0.5, 0], [1, 0], [1, 1]] as const) { // his free hand held out for the silver key
+      pose(f, { ...STILL, offered: { out, closed }, time: 1, weapon });
+      each(`${weapon} offered ${out} ${closed}`);
+    }
   }
   for (let t = 0; t < 3; t += 0.1 * step) {
     for (const spin of [-1, 1]) {

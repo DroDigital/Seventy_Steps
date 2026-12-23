@@ -1,7 +1,7 @@
 # The investigator: body, motion, and what he carries
 
-Rebuilt on 2026-12-22 (docs/DECISIONS.md). He is one skinned body on a frame of twenty-three joints, moved by 120 clips made in Python from keyed poses and fifteen CC0 performances, with
-his coat, scarf, hat and lantern moving of themselves. Nothing in `src/data/player/` or `public/people/investigator.s7m` is edited by hand.
+Rebuilt on 2026-12-22 (docs/DECISIONS.md). He is one skinned body on a frame of twenty-three joints, and a twenty-fourth the weapon hangs on in his hand, moved by 121 clips made in Python from keyed poses and fifteen CC0
+performances, with his coat, scarf, hat and lantern moving of themselves and his boots standing where they are set down. Nothing in `src/data/player/` or `public/people/investigator.s7m` is edited by hand.
 
 To look at him: `npm run dev`, then `/tools/people/review.html?live&ids=investigator` (any move, gait, weapon and view), or `?arena&debug` in the game.
 
@@ -23,7 +23,7 @@ Then `npm run check`. `PLAYWRIGHT_MODULE=… node tools/player_shots.mjs <out> t
 `tools/player/frame.py` is the one table of his joints; `bake.py` writes it to `playerIndex.ts` and `src/render/playerFrame.ts` hangs him by it.
 
 - `body` (the pelvis, 0.92 m up; the only joint that also moves), `torso` (the waist), `chest` (the ribs), `head`; for each side `clav`, `arm`, `elbow`, `hand`, `leg`, `knee`, `foot`, `toe`; the two coat
-  joints `skirtR`, `skirtL`; and `lantern`, the hook at his belt.
+  joints `skirtR`, `skirtL`; `lantern`, the hook at his belt; and `hold`, the weapon in his right hand, whose place follows from how it is turned there.
 - Metres; y up, +z ahead, **his right is −x**. A joint at rest has no turn: arms and legs hang straight down. Degrees in the tools are Euler 'YXZ': x pitches forward, y turns to his left, z leans to his right.
 - The ribs turn on the waist and the collarbones on the ribs, so a blow winds up the shoulders past the hips and a reach takes the shoulder with it.
 
@@ -52,9 +52,33 @@ meant to be seen sharper than that.
 
 ## How a hand holds a thing
 
-`grip.py` says where a thing sits in a fist. A weapon is modelled in its own frame, the grip on the line (0, y, 0.02), the business end down −y, its edge +z; the fist closes on a channel across the palm,
-tilted 40° (the rapier 62°), so the weapon leaves it by the thumb. `OFF` has the same for each thing in the left hand. `body/holds.py` then curls every finger until it lies on the thing;
-`src/render/playerHands.ts` goes from one hold to the next a finger at a time.
+A weapon is modelled in its own frame, the grip on the line (0, y, 0.02), the business end down −y, its edge +z. It hangs in his right hand on a joint of its own, `hold`, in one of two ways, or on its way from the
+one to the other (`grip.py`; the same sums in `src/render/weaponHold.ts`):
+
+- **In the fist**, aslant across the palm and out by the thumb, as flat or as square as his wrist likes it: from 12° past square (the axe let lie back over his shoulder) to 58° below it (a thrust).
+- **Under the palm**, his hand laid over the silver knob, the stick free to lean any way: the sword-cane, whole, is the walking-stick it passes for. He kneels so on the cutlass and the axe too.
+
+Until 2026-12-23 a weapon was fast in the hand at one slant, and the wrist did all the rest: with his stick at his ease it was bent sixty to eighty degrees toward the little finger, twice as far as a wrist goes.
+
+`OFF` in `grip.py` has the same for each thing in the left hand, which has one way to hold each. `body/holds.py` curls every finger until it lies on the thing, about a weapon at each of four slants and over
+a knob; `src/render/playerHands.ts` goes between those, and from one hold to the next a finger at a time.
+
+### The wrist, the elbow and the shoulder
+
+A clip keys the weapon, not the hand. `motion/wrist.py` then finds the arm: over all the frames of a clip at once it weighs how far the wrist bends (50° back, 44° to the palm, 15° to the thumb, 27° to the little finger), how
+far the forearm is turned (about 80° either way) and how far the upper arm is rolled in its shoulder against what a man's allow, how quickly the elbow goes, and whether the arm is in his trunk, and moves the elbow, the weapon's
+slant in the fist and, by a few degrees, its line, until all are easy.
+
+```python
+t.settle('R', line=0.5, quick=1.6, pin=ends)     # the arm that has the weapon put to it as a man would put it; pin: frames other clips join on, left as they are
+t.elbowed('L')                                   # an empty hand's elbow swung to where a shoulder can have it, the hand where it was
+t.limber('L', flex=(-34, 42))                    # an empty hand kept to what a wrist does
+```
+
+`python3 -I` a few lines on `wrist.of` (the bends) and `wrist.shouldered` (the roll) says where a clip still asks too much; `tests/playerArms.test.ts` asks it of every move of every weapon as the game plays them. In a blow an arm may
+go some 15% past a man's limit for a few frames, standing or going never.
+
+At run time two poses are never blended joint by joint where an arm is concerned: `src/render/armMix.ts` swings the upper arm the way an arm goes (never through his chest) and mixes the wrist as bends and a turn.
 
 ## The clips
 
@@ -62,7 +86,7 @@ tilted 40° (the rapier 62°), so the weapon leaves it by the thumb. `OFF` has t
 
 - `<weapon>.<move>` for everything he does with his whole body, the roll and the shot too, since he begins it and ends it on guard with the weapon he has;
 - `drink`, `inject`, `reload`: done as he walks on. The game takes the ribs, the head and the arm that does it, and leaves the rest to his stride;
-- `chant`, `helm`: the two rites;
+- `chant`, `helm`: the two rites; `take`: his free hand held out open for the silver key, in the last scene (read by how far it is out: `finalePose.ts`);
 - the loops `<weapon>.idle`, `.ready`, `.guard`, `.walk`, `.run`, `.sprint`, and `cane.wary` (on guard with the sword-cane still whole); `<weapon>.kneel`; `cane.sheathe`.
 
 A clip is a rotation for each joint, and the pelvis's place, on every 60 Hz frame of its move (a loop is kept at a coarser step). Its `marks` name the frames the game acts on: `hit0`, `hit1`, `item`, `shot`, `volley`,
@@ -80,7 +104,7 @@ return Played(m, 'cutlass.light1', t)
 
 or `Take.perform('source name', the source's frame for each of ours)` for a performance. A `Take` (motion/take.py) is a body in the world: where the hips are, how pelvis, waist, ribs and head are turned, where each boot
 stands and which way each knee points, and each wrist, elbow and hand from the ribs. What is done to it: `add` (a turn laid over a part), `shift`, `reach`, `put_wrist`, `aim` (where the weapon points), `both` (two
-hands on one haft), `plant` and `steps` (boots), `mix`, `mirrored`, `cut`, `then`; `easy`, `supple`, `free` and `calm` find the elbow and the wrist an arm would choose. `Played` carries it over the
+hands on one haft), `plant` and `steps` (boots), `mix`, `mirrored`, `cut`, `then`; `easy`, `free` and `calm` find an elbow for a key pose or a small thing taken up (and `settle`, above, the whole arm). `Played` carries it over the
 ground as the game will, brings the hips down to where the legs reach, and solves the joints.
 
 - `stance.py`: how he stands with each weapon, on guard and at ease. Every blow begins from it and ends in it; a chained blow begins from the last one at its `cancel` frame (`blow.pose_of`).
@@ -89,7 +113,8 @@ ground as the game will, brings the hips down to where the legs reach, and solve
 
 ### What to hold to
 
-- **The sword-cane** (the owner's rule): he blocks with the whole cane; a blow or a parry draws the blade; from guard the blade goes straight to the parry. Lowering the guard never brings it back out.
+- **The sword-cane** (the owner's rule): he blocks with the whole cane; a blow or a parry draws the blade; from guard the blade goes straight to the parry. Lowering the guard never brings it back out. At his ease he
+  leans on it, the knob under his palm; with a foe before him and no blow struck he has it whole and low before him in both hands (`cane.wary`); drawn, the sheath is in his left.
 - He is a scholar who has learnt to fight, not a knight. A weapon must be told by his outline alone, from behind, at 100 pixels: the cane low and trailing, the axe over his shoulder in both hands, the razor close behind a raised
   left hand, the cutlass high and broad, the rapier side-on.
 - A blow is wound up, struck and followed through: hips first, then ribs, then arm, and the head on what he strikes. The weapon passes through the hit sphere (`hit.reach` along `hit.arc`) during the hit window.
@@ -101,6 +126,12 @@ ground as the game will, brings the hips down to where the legs reach, and solve
 
 `src/render/playerPose.ts` puts a frame together as a body in space (`playerRig.ts`): the gait by speed and direction (`playerGait.ts`), how far he is on guard, crouched to it, or walking backward (`playerBearing.ts`), an item or
 a guard laid over the ribs and arms, or the move's own clip; then the boots on the ground as it lies, hills and slopes too (`layBoots`), the weapon's far end kept out of it (`weaponGround.ts`), and the joints solved.
+
+**Where his boots stand** (`playerFooting.ts`, 2026-12-23; numbers `FOOTING` in `src/data/gaitTuning.ts`). The simulation starts, turns and stops him in a frame, and his clips have his boots where his root is: so they turned under him as
+he kept his face to a foe, and slid in beneath him as he stopped. Now each boot is kept in the world. One that is down stays where it was set down while he gathers pace or turns over it, and is back in its stride once it is lifted. Standing,
+one that is too far from its place, or turned too far from it, is picked up and set down there, and then the other. Stopping, the boot in the air comes down before him and stops him, his knees give over it, and the other is brought up. His
+hips are carried on a little as he stops and left behind a little as he starts. The legs are solved last of all (`standFast`, after the easing of `poseBlend.ts`), so nothing laid over him moves a boot that stands. Moves, the saddle,
+a scene and a jump of more than 1.2 m are let alone (`forget`). It is a picture: where he is, and when a step is heard, are as they were.
 
 Over that, and render only:
 
@@ -139,6 +170,7 @@ To judge it, look at him in the game's own night (`tools/player_shots.mjs … --
 
 `playerClips` (every move of every weapon has a clip, as long as its move, its markers on the game's frames, beginning and ending on guard, no joint turned implausibly in a frame, loops closed), `playerTransitions` (no hand,
 elbow or point whipped from one move into the next), `playerFootwork` and `gait` (boots do not slide at any speed or in any direction, on the level or a slope), `weaponGround` (nothing he has goes into the ground, whatever he does),
-`playerHands` (fingers lie on what they hold), `playerMotion` (coat, scarf and hat through rolls, stops, pauses and teleports, the same at 30, 60 and 144 pictures a second), `playerPose`, `playerKneel`, `playerWinding`, `bodyMotion`, `travel`,
+`playerHands` (fingers lie on what they hold), `playerArms` (no wrist, forearm or shoulder asked for more than a man's gives, and no arm in his trunk), `playerFooting` (each boot stands where it was set down as he goes, turns and stops, his
+hips never jerked, his boots back in their places within the second), `playerMotion` (coat, scarf and hat through rolls, stops, pauses and teleports, the same at 30, 60 and 144 pictures a second), `playerPose`, `playerKneel`, `playerWinding`, `bodyMotion`, `travel`,
 `figureModels`, `playerLight` (what is turned is shaded round and a blade keeps its ridge; each thing's gloss; the page of forms against his skin), and `figuresWebGL`, which draws him with every weapon and everything he
 drives in a real WebGL context, lights him from either side, and counts the textures a material of his reads (WebGL2 promises sixteen).

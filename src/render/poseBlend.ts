@@ -23,8 +23,8 @@ export const POSE_BLEND = {
 export interface PoseBlend {
   /** Begin a transition if needed. Returns the frame to pose as its target, normally the current move frame. */
   watch(move: string | null, guard: boolean, time: number, frame?: number, weapon?: string, def?: MoveDef, stopped?: boolean): number;
-  /** After posing: lays what is left of the difference over the new pose. */
-  apply(time: number, immediate?: boolean): void;
+  /** After posing: lays what is left of the difference over the new pose. `after` then has the last word on the joints, before they are noted as drawn (the investigator's legs: playerFooting.ts `standFast`). */
+  apply(time: number, immediate?: boolean, after?: () => void): void;
 }
 
 const [off, back, unit] = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()];
@@ -49,7 +49,7 @@ interface Joint {
 
 /** Joints shared by stance transitions. The lantern swings independently. */
 export function poseJoints(f: Figure): THREE.Object3D[] {
-  const own = [f.chest, f.clavR, f.clavL, f.toeR, f.toeL].filter((j) => j !== undefined); // the investigator's
+  const own = [f.chest, f.clavR, f.clavL, f.toeR, f.toeL, f.hold].filter((j) => j !== undefined); // the investigator's
   return [f.body, f.torso, f.head, f.armR, f.armL, f.elbowR, f.elbowL, f.handR, f.handL, f.legR, f.legL, f.kneeR, f.kneeL, f.footR, f.footL, ...f.skirt, ...own];
 }
 
@@ -77,7 +77,7 @@ export function createPoseBlend(f: Figure): PoseBlend {
     list.forEach((j, i) => {
       // Changing the carried weapon affects only its arm. A guard also
       // changes the free arm, chest and head. Keep any leg blend in flight.
-      if (swap && (guarded ? below.has(j) : j !== f.armR && j !== f.elbowR && j !== f.handR)) return;
+      if (swap && (guarded ? below.has(j) : j !== f.armR && j !== f.elbowR && j !== f.handR && j !== f.hold)) return;
       const s = joints[i];
       s.start = drawn;
       unit.copy(j.quaternion).invert();
@@ -99,9 +99,7 @@ export function createPoseBlend(f: Figure): PoseBlend {
   return {
     watch(move, guard, time, frame = 0, weapon, def, stopped = false) {
       const again = move !== null && move === was && frame < frameWas - 0.5; // the same move begun again
-      // If he sets off before settling, take the new stride from the
-      // pose already on screen. A normal start has its own speed ramp.
-      const stopChanged = stopped !== atRest && (stopped || time < hip.start + POSE_BLEND.settle);
+      const stopChanged = stopped !== atRest; // the last stride comes to the stand, and the first is taken from the pose on the screen
       if (move !== was || guard !== guarded || again || weapon !== equipped || stopChanged) {
         pending = time - drawn < POSE_BLEND.stale;
         swap = !stopChanged && move === null && was === null && guard === guarded;
@@ -121,7 +119,7 @@ export function createPoseBlend(f: Figure): PoseBlend {
       // straight into the first active pose over the same windup.
       return parryFromGuard ? Math.max(frame, cue) : frame;
     },
-    apply(time, immediate = false) {
+    apply(time, immediate = false, after) {
       // A cutscene owns the standing pose from its first frame, even if
       // the last stride was already settling. Record that pose as usual.
       if (immediate) {
@@ -135,11 +133,15 @@ export function createPoseBlend(f: Figure): PoseBlend {
         const s = joints[i];
         const x = decayAt(s.decay, now - s.start);
         if (x !== 0) j.quaternion.premultiply(off.setFromAxisAngle(s.axis, x));
-        s.prev.copy(s.last);
-        s.last.copy(j.quaternion);
       });
       const x = decayAt(hip.decay, now - hip.start);
       if (x !== 0) f.body.position.addScaledVector(hip.axis, x);
+      after?.();
+      list.forEach((j, i) => {
+        const s = joints[i];
+        s.prev.copy(s.last);
+        s.last.copy(j.quaternion);
+      });
       hip.prev.copy(hip.last);
       hip.last.copy(f.body.position);
       [before, drawn] = [drawn, time];

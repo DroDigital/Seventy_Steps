@@ -7,6 +7,7 @@
 
 import * as THREE from 'three';
 import { PLAYER_FRAME, type PlayerJoint } from '../data/player/playerIndex';
+import { mixUpperArm, mixWrist } from './armMix';
 import type { Figure } from './figures';
 import type { Ground } from './gait';
 import type { ClipPose } from './playerClips';
@@ -29,9 +30,10 @@ export interface LegPose {
   foot: THREE.Quaternion;
   knee: THREE.Vector3; // which way it points
   toe: number; // radians the toes are bent up
+  aloft: boolean; // swung out before him: it is brought within the leg's reach, and does not draw his hips down (playerFooting.ts)
 }
 
-export const ARMS = ['clavR', 'armR', 'elbowR', 'handR', 'clavL', 'armL', 'elbowL', 'handL'] as const;
+export const ARMS = ['clavR', 'armR', 'elbowR', 'handR', 'clavL', 'armL', 'elbowL', 'handL', 'hold'] as const; // (the last goes with the right hand: how the weapon is turned in it, weaponHold.ts)
 export const LEGS = [['legR', 'kneeR', 'footR', 'toeR', 'skirtR'], ['legL', 'kneeL', 'footL', 'toeL', 'skirtL']] as const;
 const [ARM_TRACK, LEG_TRACK] = [ARMS.map((n) => TRACK[n]), LEGS.map((l) => l.map((n) => TRACK[n]))];
 /** What a leg is read from (`legOf`), the pelvis with it. */
@@ -48,18 +50,27 @@ export interface BodyPose {
   lantern: THREE.Quaternion;
 }
 
-const newLeg = (): LegPose => ({ ankle: new THREE.Vector3(), foot: new THREE.Quaternion(), knee: new THREE.Vector3(0, 0, 1), toe: 0 });
+const newLeg = (): LegPose => ({ ankle: new THREE.Vector3(), foot: new THREE.Quaternion(), knee: new THREE.Vector3(0, 0, 1), toe: 0, aloft: false });
 export const newBody = (): BodyPose => ({
   hips: new THREE.Vector3(0, HIP, 0), body: new THREE.Quaternion(), torso: new THREE.Quaternion(), chest: new THREE.Quaternion(), head: new THREE.Quaternion(),
   arms: new Float32Array(ARMS.length * 4), legs: [newLeg(), newLeg()], lantern: new THREE.Quaternion(),
 });
+
+export function copyLeg(from: LegPose, to: LegPose): LegPose {
+  to.ankle.copy(from.ankle);
+  to.foot.copy(from.foot);
+  to.knee.copy(from.knee);
+  to.toe = from.toe;
+  to.aloft = from.aloft;
+  return to;
+}
 
 /** `to` made the same as `from`. */
 export function copyBody(from: BodyPose, to: BodyPose): BodyPose {
   to.hips.copy(from.hips);
   for (const k of ['body', 'torso', 'chest', 'head', 'lantern'] as const) to[k].copy(from[k]);
   to.arms.set(from.arms);
-  from.legs.forEach((l, i) => (to.legs[i].ankle.copy(l.ankle), to.legs[i].foot.copy(l.foot), to.legs[i].knee.copy(l.knee), (to.legs[i].toe = l.toe)));
+  from.legs.forEach((l, i) => copyLeg(l, to.legs[i]));
   return to;
 }
 
@@ -96,10 +107,15 @@ export function bodyOf(p: ClipPose, out: BodyPose, legs = true): BodyPose {
   return out;
 }
 
-/** `a`'s arms toward `b`'s by `k`: both, or one (0 the right, 1 the left). */
+/** `a`'s arms toward `b`'s by `k`, and what is in his hand: both, or one (0 the right, 1 the left). Each upper arm and each hand goes as an arm does (armMix.ts). */
 export function mixArms(a: BodyPose, b: BodyPose, k: number, side?: 0 | 1): void {
-  const [from, to] = side === undefined ? [0, 8] : [side * 4, side * 4 + 4];
-  for (let i = from; i < to; i++) qa.fromArray(a.arms, i * 4).slerp(qb.fromArray(b.arms, i * 4), k).toArray(a.arms, i * 4);
+  for (let i = 0; i < ARMS.length; i++) {
+    if (side !== undefined && side !== (i >= 4 && i < 8 ? 1 : 0)) continue;
+    qa.fromArray(a.arms, i * 4).normalize();
+    qb.fromArray(b.arms, i * 4).normalize();
+    const part = i < 8 ? i % 4 : 0;
+    (part === 1 ? mixUpperArm(qa, qb, k) : part === 3 ? mixWrist(qa, qb, k) : qa.slerp(qb, k)).toArray(a.arms, i * 4);
+  }
 }
 
 export function mixLeg(a: LegPose, b: LegPose, k: number): void {
@@ -250,10 +266,28 @@ export function layBoots(b: BodyPose, ground?: Ground, go = 0, side = 0, ahead =
     }
     b.hips.y += clamp(0, low, high);
   }
+  reachBoots(b, !!ground, go);
+}
+
+/** A boot in the air brought as near as the leg reaches: how far it was moved, in the figure's frame (null: it is near enough). */
+export function reachIn(b: BodyPose, s: 0 | 1): THREE.Vector3 | null {
+  const short = lacks(b, s);
+  if (short <= 0) return null;
+  vc.copy(HIPS[s]).applyQuaternion(b.body).add(b.hips).sub(b.legs[s].ankle).setLength(short);
+  b.legs[s].ankle.add(vc);
+  return vc;
+}
+
+/** The pelvis let down as far as the longer leg asks to reach its boot, once its heel is up (`grounded`: he stands on something); a boot in the air is brought nearer, and does not draw him down. */
+export function reachBoots(b: BodyPose, grounded: boolean, go = 0): void {
   let need = 0;
   for (const s of [0, 1] as const) {
+    if (b.legs[s].aloft) {
+      reachIn(b, s);
+      continue;
+    }
     let short = lacks(b, s);
-    if (short > 1e-4 && ground) {
+    if (short > 1e-4 && grounded) {
       heelUp(b.legs[s], short);
       const tiptoe = Math.asin(clamp(-va.set(0, 0, 1).applyQuaternion(b.legs[s].foot).y, -1, 1));
       short = lacks(b, s) - go * LEAVES * smoothstep(tiptoe, 0.6, 1); // (a boot up on its toe behind him leaves the ground a little sooner, sooner than it would draw his hips down)
@@ -307,6 +341,11 @@ export function setBody(f: Figure, b: BodyPose): void {
   f.head.quaternion.copy(b.chest).invert().multiply(b.head);
   ARMS.forEach((n, i) => f[n]!.quaternion.fromArray(b.arms, i * 4).normalize());
   f.lantern?.quaternion.copy(b.lantern);
+  setLegs(f, b);
+}
+
+/** His legs alone, from where his hips are to where his boots stand. */
+export function setLegs(f: Figure, b: BodyPose): void {
   setLeg(f, b, 0);
   setLeg(f, b, 1);
 }

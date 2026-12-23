@@ -202,7 +202,8 @@ describe('the shipped people', () => {
     expect(f.holstered!.parent!.name, 'the revolver in its holster').toBe('holster');
     expect(f.holstered!.visible).toBe(true);
     expect(drawn(f.torso), 'what he wears over the coat is his skin: nothing rigid on his body').toHaveLength(0);
-    for (const arm of Object.values(f.arms!)) expect(arm.parent).toBe(f.handR);
+    for (const arm of Object.values(f.arms!)) expect(arm.parent).toBe(f.hold);
+    expect(f.hold!.parent).toBe(f.handR);
     expect(f.gun!.parent).toBe(f.handL);
     expect(f.props!.flask.parent).toBe(f.handL);
     for (const arm of Object.values(f.arms!)) arm.visible = false; // (what is in his right hand is closed upon by both, where both have hold of it)

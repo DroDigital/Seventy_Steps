@@ -37,7 +37,7 @@ def parts(holstered):
     add = lambda *a, **k: out.append(Part(*a, **k))
     add('lantern', 'lantern', 'cloth', 'gear', merge(G.lantern()))
     for wid, (tex, build) in A.WEAPONS.items():
-        add(f'arm_{wid}', 'handR', tex, f'arm:{wid}', grip.in_hand(merge(build()), wid))
+        add(f'arm_{wid}', 'hold', tex, f'arm:{wid}', merge(build()))  # in its own frame, on a joint of its own (grip.py)
     held = lambda pid: placed(grip.off_hand(pid))  # as his left hand holds it
     muzzle = grip.off_hand('gun') @ (0, -0.32, 0.03, 1)
     add('gun', 'handL', 'cloth', 'gun', merge(V.revolver()), **held('gun'))

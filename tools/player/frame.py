@@ -40,6 +40,7 @@ JOINTS = {
     'skirtR': ('body',  (0, 0, 0)),
     'skirtL': ('body',  (0, 0, 0)),
     'lantern': ('torso', (0.29, -0.005, 0.02)),  # what the lantern hangs from at the belt: it swings (clips: lantern.py), its pivot is where the strap ends
+    'hold':   ('handR', (0, 0, 0)),  # the weapon in his right hand (2026-12-23): its turn there is the clip's, its place follows from that turn (grip.place, src/render/weaponHold.ts)
 }
 ORDER = list(JOINTS)  # parents before children
 

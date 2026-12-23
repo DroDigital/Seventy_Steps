@@ -8,6 +8,8 @@ A Take's fields are arrays over its frames. In the clip's world (y up from the f
   ankle, foot, knee, toe          by side: the ankle's place, the boot's turn, which way the knee points, the degrees the toes are bent up
 and in the ribs' own frame, so an arm goes with the ribs as they are bent:
   clav, wrist, pole, hand         by side: the collarbone's turn, the wrist from the shoulder's joint, which way the elbow bends, the hand's turn (its fingers -y, its thumb +z)
+and in the right hand's:
+  hold (n, 3, 3)                  how the weapon is turned in it (grip.py: across the fist, or a knob under the palm); motion/wrist.py settles hand, hold and elbow together
 """
 import copy
 from functools import lru_cache
@@ -20,6 +22,7 @@ import lantern
 import solve as S
 from clipkit import travelled
 from . import maths as M
+from . import wrist
 from .source import Source, rest
 
 SIDES = 'RL'
@@ -30,7 +33,8 @@ BALL = np.array([0.0, -S.SOLE, S.BALL])
 HEEL = np.array([0.0, -S.SOLE, S.HEEL])
 WAIST = 0.65  # how far from the source's second to its third spine bone our ribs' joint lies
 LAG = {'hips': -1.0, 'B': -1.0, 'T': -0.5, 'C': 0.0, 'H': -1.5, 'R': 0.5, 'L': 0.5, 'hand': 1.0}
-COCK = 20.0  # degrees a sword hand is turned back toward its thumb: the source's blade is square to the knuckles, ours leaves the fist forty degrees below that (grip.py); the wrist takes half
+COCK = 20.0  # degrees a sword hand is turned back toward its thumb from the source's, whose blade is square to its knuckles...
+KEYED = {'rapier': 62.0}  # ...ours left the fist so far below square in every clip as it was first keyed (the others 40): the slant their places are reckoned at, before the wrist is settled
 
 
 def bones(side):
@@ -61,6 +65,7 @@ class Take:
         for k in ('wrist', 'pole', 'ankle', 'knee'):
             setattr(self, k, {s: np.zeros((n, 3)) for s in SIDES})
         self.toe = {s: np.zeros(n) for s in SIDES}
+        self.hold = np.repeat(G.fist(KEYED.get(weapon, 40.0))[None], n, 0)
 
     # ---- where a take comes from -------------------------------------------------------------------------------------------------------------------
 
@@ -117,13 +122,15 @@ class Take:
             return np.maximum.accumulate(g + np.arange(len(f)) * 1e-3)
 
         def turns(ms, part):
-            ref = ms[len(ms) // 2]
+            mid = len(ms) // 2
+            ref = ms[mid]
             v = np.array([M.rotvec((ref.T @ m)[None])[0] for m in ms])
-            for i in range(1, len(v)):  # the near way round from the key before
+            for i in [*range(mid + 1, len(v)), *range(mid - 1, -1, -1)]:  # the near way round from the key beside it, out from the middle one (which is where the others are counted from, and
+                by = v[i - 1 if i > mid else i + 1]                       # so must not itself be come to the far way: that is a whole turn between two frames)
                 a = np.linalg.norm(v[i])
                 if a > 1e-6:
                     alt = v[i] * (1 - 2 * np.pi / a)
-                    if np.linalg.norm(alt - v[i - 1]) < np.linalg.norm(v[i] - v[i - 1]):
+                    if np.linalg.norm(alt - by) < np.linalg.norm(v[i] - by):
                         v[i] = alt
             return ref @ M.from_rotvec(M.curve(list(zip(when(part), v)), t))
 
@@ -142,6 +149,7 @@ class Take:
             out.foot[s] = turns([x.foot[s][0] for x in ks], 'hips')
             out.knee[s] = M.unit(places([x.knee[s][0] for x in ks], 'hips'))
             out.toe[s] = places([x.toe[s] for x in ks], 'hips')[:, 0]
+        out.hold = turns([x.hold[0] for x in ks], 'hand')
         return out
 
     # ---- its frames ---------------------------------------------------------------------------------------------------------------------------------
@@ -152,7 +160,7 @@ class Take:
     def _map(self, turns, places, numbers, *others):
         """A take each of whose fields is made of the same field of this one and the `others`: by `turns` for the rotations, `places` for the rest."""
         out = Take(0, self.arm)
-        for k in WHOLE:
+        for k in (*WHOLE, 'hold'):
             setattr(out, k, turns(getattr(self, k), *(getattr(o, k) for o in others)))
         for k in LIMB:
             setattr(out, k, {s: turns(getattr(self, k)[s], *(getattr(o, k)[s] for o in others)) for s in SIDES})
@@ -207,6 +215,7 @@ class Take:
         for k in LIMB + ('wrist', 'pole', 'ankle', 'knee', 'toe'):
             d = getattr(out, k)
             d['R'], d['L'] = d['L'], d['R']
+        out.hold = self.hold.copy()  # (the weapon stays in his right hand)
         return out
 
     # ---- moving it about ----------------------------------------------------------------------------------------------------------------------------
@@ -288,10 +297,17 @@ class Take:
     def head_at(self):
         return self.hips + self.T @ AT['chest'] + self.C @ AT['head']
 
+    def grasp(self, s='R', item='sheath'):
+        """(how it is turned, where its origin is) in the hand's frame, of what a hand has: his weapon in the right, `item` (grip.py `OFF`) in the left."""
+        if s == 'R':
+            return self.hold, G.place(self.hold, self.arm)
+        g = G.off_hand(item)
+        return np.repeat(g[None, :3, :3], self.n, 0), np.repeat(g[None, :3, 3], self.n, 0)
+
     def held(self, s='R', item='sheath'):
-        """(origins, frames, the hold) of what a hand has: his weapon in the right, `item` (grip.py `OFF`) in the left."""
-        H, g = self.C @ self.hand[s], G.of(self.arm) if s == 'R' else G.off_hand(item)
-        return self.wrist_at(s) + H @ g[:3, 3], H @ g[:3, :3], g
+        """(origins, frames, how it is turned in the hand) of what a hand has."""
+        H, (g, at) = self.C @ self.hand[s], self.grasp(s, item)
+        return self.wrist_at(s) + np.einsum('nij,nj->ni', H, at), H @ g, g
 
     def weapon(self):
         """(origins, frames) of the weapon in his right hand."""
@@ -302,6 +318,20 @@ class Take:
         o, W, _ = self.held(s, item)
         d = -W[:, :, 1]
         return o + W[:, :, 2] * 0.02 + d * length, np.degrees(np.arctan2(-d[:, 0], d[:, 2])), np.degrees(np.arcsin(np.clip(d[:, 1], -1, 1)))
+
+    def carry(self, o, W):
+        """The weapon put with its origin at the world places `o` and turned `W`, the right hand going with it as it holds it now."""
+        H = np.asarray(W, float) @ M.T(self.hold)
+        self.hand['R'] = M.T(self.C) @ H
+        return self.put_wrist('R', np.asarray(o, float) - np.einsum('nij,nj->ni', H, G.place(self.hold, self.arm)))
+
+    def lean_on(self, foot, knob, length=0.94, **kw):
+        """The sword-cane, whole, as a stick to lean on (or the cutlass on its point): its foot, `length` down it, at the world places `foot` (n, 3), its knob toward `knob`, under his palm (grip.py)."""
+        foot, knob = (np.broadcast_to(np.asarray(v, float), (self.n, 3)) for v in (foot, knob))
+        W = M.look(M.unit(foot - knob), np.repeat([[0.0, 0.0, -1.0]], self.n, 0))
+        o = foot - np.einsum('nij,j->ni', W, np.array([0.0, -length, 0.02]))
+        self.hold = np.repeat(G.palm()[None], self.n, 0)
+        return self.carry(o, W).settle('R', hold='palm', roll=0.0, **kw)
 
     def put_wrist(self, s, at, w=1.0):
         """The wrist set at the world places `at`, by the share `w`."""
@@ -323,8 +353,20 @@ class Take:
             Fw = M.look(d, edge)
         else:
             Fw = M.aligned(-W[:, :, 1], d) @ W
-        self.hand[s] = M.between(self.hand[s], M.T(self.C) @ Fw @ g[:3, :3].T, w)
+        self.hand[s] = M.between(self.hand[s], M.T(self.C) @ Fw @ M.T(g), w)
         return self
+
+    def settle(self, s='R', **kw):
+        """The arm put to what its hand has as a man would put it (motion/wrist.py)."""
+        return wrist.settle(self, s, **kw)
+
+    def limber(self, s='L', **kw):
+        """An empty hand kept to what a wrist does (motion/wrist.py)."""
+        return wrist.limber(self, s, **kw)
+
+    def elbowed(self, s='L', **kw):
+        """An empty arm's elbow put where a shoulder can have it (motion/wrist.py)."""
+        return wrist.elbowed(self, s, **kw)
 
     # ---- the boots ----------------------------------------------------------------------------------------------------------------------------------
 
@@ -492,9 +534,9 @@ class Take:
 
     # ---- the arms ---------------------------------------------------------------------------------------------------------------------------------------
 
-    def easy(self, s, w=1.0, keep=0.0006, most=100.0, loop=False, pin=None):
+    def easy(self, s, w=1.0, keep=0.0006, most=100.0, loop=False, pin=None, apart=False):
         """The elbow swung about the line from shoulder to wrist to where the hand's turn wrings the wrist least (the forearm's twist, the hand's bend), as near where it was as that
-        allows, not over the shoulder, and without a jump from frame to frame."""
+        allows, not over the shoulder, and without a jump from frame to frame (`apart`: each frame by itself, as poses that do not follow one another)."""
         So, Wa, C = self.shoulder(s), self.wrist_at(s), self.C
         P = np.einsum('nij,nj->ni', C, self.pole[s])
         H = C @ self.hand[s]
@@ -511,10 +553,14 @@ class Take:
             cost[:, k] = (np.maximum(0, np.abs(tw) - 20) / 40) ** 2 + (np.maximum(0, bend - 25) / 30) ** 2 + keep * sw[k] ** 2 + (up / 8) ** 2
         for i in pin or ():  # (frames where it is to be as it was)
             cost[i] += (sw / 4) ** 2
-        a = sw[shortest(cost, sw, 0.003, 15.0, round_=False)]
-        r = 5
-        k = np.hanning(2 * r + 3)[1:-1]
-        a = np.radians(np.convolve(np.pad(a, r, mode='wrap' if loop else 'edge'), k / k.sum(), mode='valid')) * np.broadcast_to(np.asarray(w, float), (self.n,))
+        if apart:
+            a = sw[np.argmin(cost, axis=1)]
+        else:
+            a = sw[shortest(cost, sw, 0.003, 15.0, round_=False)]
+            r = 5
+            k = np.hanning(2 * r + 3)[1:-1]
+            a = np.convolve(np.pad(a, r, mode='wrap' if loop else 'edge'), k / k.sum(), mode='valid')
+        a = np.radians(a) * np.broadcast_to(np.asarray(w, float), (self.n,))
         new = n0 * np.cos(a)[:, None] + m0 * np.sin(a)[:, None]
         self.pole[s] = np.einsum('nji,nj->ni', C, new)
         return self
@@ -528,7 +574,7 @@ class Take:
         best = None
         for a in np.radians(np.arange(0, 360, 10.0)):
             t = self.copy()
-            t.hand[s] = M.T(t.C) @ M.look(d, e * np.cos(a) + side * np.sin(a)) @ g[:3, :3].T
+            t.hand[s] = M.T(t.C) @ M.look(d, e * np.cos(a) + side * np.sin(a)) @ M.T(g)
             t.easy(s, keep=keep, most=most, loop=loop)
             tw, bend = t.strain(s)
             cost = float(((np.maximum(0, np.abs(tw) - 40) / 40) ** 2 + (np.maximum(0, bend - 25) / 25) ** 2).mean() + 0.002 * (1 - np.cos(a)))
@@ -536,40 +582,6 @@ class Take:
                 best = (cost, t)
         self.hand[s], self.pole[s] = best[1].hand[s], best[1].pole[s]
         return self
-
-    def rolling(self, s='R', item='sheath', w=1.0, pace=0.004, most=24.0):
-        """What a hand has rolled about its own line, by the share `w`, to where its wrist is easiest at each frame, and never quickly: as `free`, for a thing whose edge does not matter, where one
-        roll will not do for the whole of a take. The thing stays where it is. (`easy` after it.)"""
-        o, W, g = self.held(s, item)
-        c = np.array([0.0, 0.0, 0.02])
-        line = o + W @ c
-        rolls = np.arange(0, 360, 12.0)
-        S0 = self.shoulder(s)
-        P = np.einsum('nij,nj->ni', self.C, self.pole[s])
-
-        def held(a):
-            Wr = W @ M.euler(np.stack([0 * a, a, 0 * a], -1))
-            H = Wr @ g[:3, :3].T
-            return H, line - np.einsum('nij,j->ni', Wr, c) - np.einsum('nij,j->ni', H, g[:3, 3])
-
-        cost = []
-        for r in rolls:
-            H, at = held(np.full(self.n, r))
-            u = M.unit(at - S0)
-            n0 = M.unit(P - u * (P * u).sum(-1, keepdims=True))
-            least = None
-            for a in np.radians([-50, -25, 0, 25, 50]):
-                E, A, over, n_ = two_bone(S0, at, F.UPPER, F.FORE, n0 * np.cos(a) + np.cross(u, n0) * np.sin(a))
-                tw, bend = wring(arm_frames(S0, E, A, n_)[1], H)
-                k = (tw / 60) ** 2 + (bend / 35) ** 2 + (over / 0.03) ** 2 + 0.25 * a * a
-                least = k if least is None else np.minimum(least, k)
-            back = (r + 180) % 360 - 180
-            cost.append(least + (1 - np.broadcast_to(np.asarray(w, float), (self.n,))) * (back / 10) ** 2)
-        ang = np.degrees(np.unwrap(np.radians(rolls[shortest(np.array(cost).T, rolls, pace, most)])))
-        k = np.exp(-0.5 * (np.arange(-6, 7) / 2.5) ** 2)
-        H, at = held(np.convolve(np.pad(ang, 6, mode='edge'), k / k.sum(), mode='valid'))
-        self.hand[s] = M.T(self.C) @ H
-        return self.put_wrist(s, at)
 
     def strain(self, s):
         """(twist, bend) of the hand on its forearm, degrees a frame."""
@@ -622,60 +634,25 @@ class Take:
         self.hand[s][i] = fore[i] @ M.between(np.repeat(L[a:a + 1], len(i), 0), np.repeat(L[b:b + 1], len(i), 0), k)
         return self
 
-    def loose(self, s, w=1.0, bend=(-14.0, 0.0, 0.0)):
-        """The hand let go slack at the end of its forearm, thumb up, a little `bend` (degrees) in it."""
+    def loose(self, s, w=1.0, bend=(3.0, 0.0, 0.0)):
+        """The hand let go slack at the end of its forearm, thumb up, a little `bend` (degrees: toward the little finger, round, and to the side) in it."""
         So, Wa = self.shoulder(s), self.wrist_at(s)
         E, A, _, n = two_bone(So, Wa, F.UPPER, F.FORE, np.einsum('nij,nj->ni', self.C, self.pole[s]))
         want = M.T(self.C) @ arm_frames(So, E, A, n)[1] @ M.euler([bend])
         self.hand[s] = M.between(self.hand[s], want, w)
         return self
 
-    def supple(self, s='R', bend=62.0, twist=95.0, w=1.0):
-        """The hand turned back on its forearm where it is past what a wrist will do: leant off its line no more than `bend` degrees and turned about it no more than `twist`, coming to either
-        softly. What it holds goes with it: after `easy`, for a weapon whose blade was put where no wrist could have it."""
-        So, Wa = self.shoulder(s), self.wrist_at(s)
-        E, A, _, n = two_bone(So, Wa, F.UPPER, F.FORE, np.einsum('nij,nj->ni', self.C, self.pole[s]))
-        fore = arm_frames(So, E, A, n)[1]
-        L = M.T(fore) @ self.C @ self.hand[s]
-        tw = 2 * np.arctan2(L[:, 0, 2] - L[:, 2, 0], 1 + L[:, 0, 0] + L[:, 1, 1] + L[:, 2, 2])
-        tw = (tw + np.pi) % (2 * np.pi) - np.pi
-        about = lambda a: M.euler(np.stack([0 * a, np.degrees(a), 0 * a], -1))
-        lean = M.rotvec(L @ M.T(about(tw)))
-        size = np.maximum(np.linalg.norm(lean, axis=-1), 1e-9)
-
-        def held(a, most):
-            most = np.radians(most)
-            knee = 0.7 * most
-            return np.where(np.abs(a) < knee, a, np.sign(a) * (knee + (most - knee) * np.tanh((np.abs(a) - knee) / (most - knee))))
-
-        way = np.unwrap(tw)
-        if abs(way[-1] - tw[-1]) > 1:
-            raise ValueError(f'the {s} wrist goes once round: roll what it holds (Take.rolling)')
-        new = M.from_rotvec(lean * (held(size, bend) / size)[:, None]) @ about(held(way, twist))
-        self.hand[s] = M.between(self.hand[s], M.T(self.C) @ fore @ new, w)
-        return self
-
     # ---- both hands ---------------------------------------------------------------------------------------------------------------------------------
 
-    def clasped(self, item='haft', bend=78.0, twist=98.0, ends=None):
-        """After `both`: his left elbow swung to where that wrist is easiest and, where even so it would be wrung, the hand let turn upon what it holds, its palm staying where it is on it.
-        `ends` (the ways his elbow points as the take begins and ends, from his ribs) are kept to there, so one blow takes up the arm as the one before it left it."""
-        pin = None
-        if ends is not None:
-            for way, near in ((ends[0], 1 - M.ramp(self.t, 0, 12)), (ends[1], M.ramp(self.t, self.n - 13, self.n - 1))):
-                self.pole['L'] = M.unit(self.pole['L'] + (way - self.pole['L']) * near[:, None])
-            pin = [0, self.n - 1]
-        self.easy('L', most=110.0, keep=0.0002, pin=pin)
-        at = self.held('L', item)[0].copy()
-        self.supple('L', bend=bend, twist=twist)
-        for _ in range(3):
-            self.put_wrist('L', self.wrist_at('L') + at - self.held('L', item)[0])
-        return self
+    def clasped(self, along, item='haft', **kw):
+        """After `both`: the left arm put to what the two hands share as a man would put it (motion/wrist.py), the hand rolled and slanted upon it as its wrist likes and never off it."""
+        return self.settle('L', item=item, on=along, roll=0.0, slant=(2.0, 55.0), rest={'haft': 25.0}.get(item, 40.0), **kw)
 
-    def both(self, along, w=1.0, item='haft', pole=(0.35, -0.75, -0.2)):
+    def both(self, along, w=1.0, item='haft', pole=(0.35, -0.75, -0.2), pin=()):
         """The left hand on the haft in his right, `along` metres past the right toward the business end (or behind it: less than 0), by the share `w`; turned about the haft as its wrist is
-        easiest, the same way from frame to frame. (His elbow is left at `pole`: `easy` after it.)"""
+        easiest, the same way from frame to frame. (His elbow is left at `pole`: `clasped` after it.) `pin`: frames in which it has hold of it already, left as they are."""
         o, W = self.weapon()
+        had = [(f, self.wrist['L'][f].copy(), self.hand['L'][f].copy(), self.pole['L'][f].copy()) for f in pin]
         d = np.broadcast_to(np.asarray(along, float), (self.n,))
         hold = G.off_hand(item)
         at = o + np.einsum('nij,nj->ni', W, np.stack([np.zeros(self.n), G.SEAT[1] - d, np.zeros(self.n)], -1))
@@ -718,6 +695,8 @@ class Take:
         self.put_wrist('L', at_w, w)
         self.hand['L'] = M.between(self.hand['L'], M.T(self.C) @ H, w)
         self.pole['L'] = M.unit(self.pole['L'] * (1 - w[:, None]) + np.einsum('nji,nj->ni', self.C, P) * w[:, None])
+        for f, wrist_, hand, way in had:
+            self.wrist['L'][f], self.hand['L'][f], self.pole['L'][f] = wrist_, hand, way
         return self
 
     # ---- solved ---------------------------------------------------------------------------------------------------------------------------------------
@@ -790,7 +769,7 @@ class Take:
             over['leg' + s] = ov
             world['leg' + s], world['knee' + s], world['foot' + s] = (hip, Ft), (K, Ft @ Rk), (Ak, self.foot[s])
         o, W = self.weapon()
-        world['weaponR'] = (o, W)
+        world['weaponR'], q['hold'] = (o, W), self.hold
         quat = {j: M.quats(m) for j, m in q.items() if m is not None}
         place = self.hips - root
         poses = [dict({j: v[i] for j, v in quat.items()}, body_pos=place[i], lantern=np.array([1.0, 0, 0, 0])) for i in range(self.n)]

@@ -12,6 +12,7 @@ import { breathe } from './playerActing';
 import type { PoseInput } from './poses';
 import { cadence } from './stridePhase';
 import { clipOf, clipTime, newPose, playerClip, sampleClip, type Clip } from './playerClips';
+import { keepBoots, noteBoots, tread, type Footing } from './playerFooting';
 import { going } from './playerGait';
 import { bodyOf, copyBody, layBoots, mixArms, mixBody, mixUpper, newBody, setBody, stepInto, turnBody, type BodyPose } from './playerRig';
 import { endOf, layWeapon } from './weaponGround';
@@ -27,7 +28,7 @@ export interface Held {
 }
 
 const pose = newPose();
-const [BODY, STANCE, OVER] = [newBody(), newBody(), newBody()];
+const [BODY, STANCE, OVER, REST] = [newBody(), newBody(), newBody(), newBody()];
 
 export interface PlayerInput {
   move: string | null;
@@ -48,6 +49,8 @@ export interface PlayerInput {
   guarding?: number; // 0 to 1: how far his boots have come to the guard's stance
   draw?: number; // 0 to 1: how far the sword-cane's blade is out of its sheath
   kneel?: number; // 0 to 1: kneeling before an Elder Sign
+  footing?: Footing; // where his boots stand in the world (none: where the clip has them)
+  offered?: { out: number; closed: number }; // his free hand held out for what is given him, and closed on it: 0 to 1
 }
 
 /** A clip of his at frame `t`, as a body. */
@@ -88,8 +91,14 @@ function keep(out: BodyPose, over: BodyPose, k: number): void {
   mixUpper(out, over, k);
 }
 
-/** He stands, walks, runs or sprints. */
+/** He stands, walks, runs or sprints, his boots where they stand in the world. */
 function carried(p: PlayerInput, out: BodyPose): void {
+  gait(p, out);
+  if (p.footing) tread(out, p.footing, !(p.speed > 0));
+}
+
+/** The pose of it. */
+function gait(p: PlayerInput, out: BodyPose): void {
   const go = smoothstep(p.speed, 0, 0.35);
   if (go < 1) stand(p, go > 0 ? STANCE : out);
   if (go <= 0) return;
@@ -112,6 +121,16 @@ function sheathe(p: PlayerInput, out: BodyPose): void {
   if (c) mixUpper(out, bodyOf(sampleClip(c, (1 - d) * c.frames, pose), OVER), smoothstep(d, 0, 0.16) * (1 - smoothstep(d, 0.84, 1)));
 }
 
+/** His free hand held out before him, his head bent to it (`take`): his left arm, his head and what his ribs turn with them, whatever he stands with in the other. */
+function offered(k: number, out: BodyPose): void {
+  const c = playerClip('take');
+  if (!c || k <= 0) return;
+  bodyOf(sampleClip(c, 0, pose), REST, false);
+  bodyOf(sampleClip(c, k * c.frames, pose), OVER, false);
+  for (const part of ['torso', 'chest', 'head'] as const) out[part].premultiply(TURN.copy(REST[part]).invert().premultiply(OVER[part]));
+  mixArms(out, OVER, smoothstep(k, 0, 0.35), 1);
+}
+
 /** Resting at an Elder Sign: down on his right knee before the stone, his head bowed, what he carries laid by (`<weapon>.kneel`, its first frame his stand and its last his rest). */
 function kneeling(p: PlayerInput, k: number, out: BodyPose): void {
   const c = playerClip(`${p.weapon}.kneel`);
@@ -131,15 +150,18 @@ const END = new THREE.Vector3();
 function lay(b: BodyPose, p: PlayerInput, go: number, bare = false): void {
   const clear = endOf(b, p.weapon, END).y;
   layBoots(b, p.ground, go, p.travelX, p.travelZ);
+  if (p.footing?.was === 'carried') keepBoots(b, p.footing, go, !!p.ground);
   if (!bare) layWeapon(b, p.weapon, clear, p.ground);
 }
 
 /** The figure standing, walking, running or kneeling, the guard's arms up if it is raised. Returns false if there are no clips for the weapon he has. */
 export function playerStride(f: Figure, p: PlayerInput): boolean {
   if (!playerClip(`${p.weapon}.idle`)) return false;
+  if (f.hold) f.hold.weapon = p.weapon;
   carried(p, BODY);
   if (p.kneel) kneeling(p, p.kneel, BODY);
   else if (!p.guard) sheathe(p, BODY);
+  if (p.offered) offered(p.offered.out, BODY);
   lay(BODY, p, blendAt(p.speed).stride * (1 - (p.kneel ?? 0)));
   setBody(f, BODY);
   const drawn = isDrawn(p) && !p.guard; // (he blocks with the cane whole)
@@ -192,6 +214,7 @@ export function playerMove(f: Figure, p: PlayerInput): boolean {
   if (!p.move || !p.def) return false;
   const clip = clipOf(p.weapon, p.move);
   if (!clip) return false;
+  if (f.hold) f.hold.weapon = p.weapon;
   const t = clipTime(clip, p.def, p.frame);
   if (p.def.walk) walkOn(p, clip, t, BODY);
   else {
@@ -203,6 +226,7 @@ export function playerMove(f: Figure, p: PlayerInput): boolean {
     const k = p.def.hold || from >= end ? 0 : smoothstep(t, from, end);
     if (k > 0) (stand({ ...p, guard: false, guarding: 0 }, STANCE), stepInto(BODY, STANCE, k, smoothstep(t, from, lerp(from, end, LEAVE.hands[p.weapon ?? 'cane'] ?? 0.6))));
   }
+  if (p.footing && !p.def.walk) noteBoots(BODY, p.footing);
   lay(BODY, p, p.def.walk ? blendAt(p.speed).stride : 0, clip.bare);
   setBody(f, BODY);
   const until = clip.marks.props ?? Infinity; // what the hand holds goes at this frame (a flask, once thrown)

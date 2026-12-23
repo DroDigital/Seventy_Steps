@@ -109,7 +109,7 @@ def fallback():
         np.add.at(W, (np.arange(len(W)), far['bi'][:, k]), far['bw'][:, k])
     at = skin(far['pos'], W, [rest[n] @ np.linalg.inv(bind[n]) for n in P.NAMES])
     # each face goes with the joint that carries most of it
-    joints = [j for j in F.ORDER if j != 'lantern']
+    joints = [j for j in F.ORDER if j not in ('lantern', 'hold')]
     J = np.zeros((len(W), len(joints)))
     for i, n in enumerate(P.NAMES):
         J[:, joints.index(owner[n])] += W[:, i]
@@ -166,13 +166,14 @@ def bake_parts():
                 "\nexport const PLAYER_PARTS: readonly PlayerPart[] = [\n" + '\n'.join(index) + '\n];\n'
                 "\n/** Where the oil flask he carries hangs at his belt, in the torso's frame (tools/player/body/gear.py): the same as he throws. */\n"
                 f"export const PLAYER_BELT_OIL = {{ at: {ts_list(oil['at'])}, turn: {ts_list([*oil['turn'][1:], oil['turn'][0]])} }} as const;\n"
-                "\n/** How the right hand holds a weapon (tools/player/grip.py): the middle of the fist, and each weapon's way out of it toward its business end, in the hand's frame. */\n"
-                f"export const PLAYER_GRIP_CENTRE = {ts_list(G.CENTRE)} as const;\n"
-                "export const PLAYER_GRIP_ALONG: Readonly<Record<string, readonly [number, number, number]>> = { "
-                + ', '.join(f"{w}: {ts_list(-G.of(w)[:3, 1])}" for w in ('cane', 'axe', 'razor', 'cutlass', 'rapier')) + " };\n"
-                "/** Each weapon's far end in the hand's frame, the corners that would touch the ground first. */\n"
-                "export const PLAYER_GRIP_ENDS: Readonly<Record<string, readonly (readonly [number, number, number])[]>> = { "
-                + ', '.join(f"{w}: [{', '.join(ts_list((G.of(w) @ np.array([*p, 1.0]))[:3]) for p in A.ends(w))}]" for w in ('cane', 'axe', 'razor', 'cutlass', 'rapier')) + " };\n")
+                "\n/** How the right hand holds a weapon (tools/player/grip.py; src/render/weaponHold.ts does its sums): the middle of the fist in the hand's frame and the point of a weapon's own that is there,\n"
+                " * the middle of a knob under the palm, how far a weapon's line is out of the palm as it leaves the fist and when it is wholly under the palm, and the slants, degrees below square, his fingers are closed at. */\n"
+                f"export const PLAYER_HOLD = {{ centre: {ts_list(G.CENTRE)}, seat: {ts_list(G.SEAT)}, palm: {ts_list(G.PALM)}, share: {ts_list(G.SHARE)}, tilts: {ts_list(G.TILTS)} }} as const;\n"
+                "/** How far up its own line is the point of a weapon that is under his palm as he leans on it. */\n"
+                "export const PLAYER_KNOBS: Readonly<Record<string, number>> = " + num(G.KNOBS) + ";\n"
+                "/** Each weapon's far end in its own frame, the corners that would touch the ground first. */\n"
+                "export const PLAYER_WEAPON_ENDS: Readonly<Record<string, readonly (readonly [number, number, number])[]>> = { "
+                + ', '.join(f"{w}: [{', '.join(ts_list(p) for p in A.ends(w))}]" for w in ('cane', 'axe', 'razor', 'cutlass', 'rapier')) + " };\n")
     with open(os.path.join(OUT, 'playerPack.ts'), 'w') as o:
         o.write(HEAD + '\nexport const PLAYER_PACK: Readonly<Record<string, string>> = {\n' + '\n'.join(packs) + '\n};\n')
     print(f'baked {len(rows)} parts, {tris} triangles of them the body to fall back on')
@@ -225,6 +226,27 @@ def clip_line(c):
     return f"  '{c.id}': {{ frames: {c.frames * int(more.get('step') or 1)}, loop: {'true' if c.loop else 'false'}, marks: {marks}, {extra}data: '{text}' }},"
 
 
+def made_clips(job):
+    """{id: its line in the file} of the clips of some modules, or of those named."""
+    import clips as C
+    out = {}
+    for c in C.all_clips(*job):
+        if c.poses is None:
+            c.solve()
+        out[c.id] = clip_line(c)
+    return out
+
+
+def spread(work, jobs):
+    """The jobs done side by side, a processor each (and each with one thread: numpy's own would only stand in one another's way)."""
+    from concurrent.futures import ProcessPoolExecutor
+    from multiprocessing import get_context
+    for k in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
+        os.environ[k] = '1'
+    with ProcessPoolExecutor(min(len(jobs), os.cpu_count() or 1), mp_context=get_context('spawn')) as pool:
+        yield from pool.map(work, jobs)
+
+
 def bake_clips(only=None):
     import clips as C
     path = os.path.join(OUT, 'playerClips.ts')
@@ -232,10 +254,8 @@ def bake_clips(only=None):
     if only is not None:
         for m in re.finditer(r"^  '([^']+)': \{.*\},$", open(path).read(), re.M):
             lines[m.group(1)] = m.group(0)
-    for c in C.all_clips(only):
-        if c.poses is None:
-            c.solve()
-        lines[c.id] = clip_line(c)
+    for made in ([made_clips((only, None))] if only is not None else spread(made_clips, [(None, [m]) for m in C.MODULES])):
+        lines.update(made)
     with open(path, 'w') as o:
         o.write(HEAD + "\nexport interface PlayerClipData {\n  frames: number; // the move's length in 60 Hz frames (a loop's period)\n  loop: boolean;\n"
                 "  marks: Readonly<Record<string, number>>; // the frames of hit0, hit1, item, shot, volley, parry0, parry1, and props: what the hand holds goes\n"

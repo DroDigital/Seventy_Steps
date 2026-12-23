@@ -3,15 +3,18 @@ boot, a fencer's lunge), and two heavy blows, a cleave from over the head into a
 and finished here."""
 import numpy as np
 from clipkit import timing
-from clips import blow, parries, stance
+from clips import blow, dodges, parries, stance
 from motion import maths as M
 from motion.take import Played, Take
 
 W = 'cane'
 
 
-def wielded(t):
-    return t.easy('R', most=60.0).calm('R', 0.2).supple('R', bend=70.0, twist=100.0)
+def wielded(m, t, edge=4.0):
+    """The arm put to the blow (motion/wrist.py): the blade as it was keyed while it lands, its edge by `edge`, and joined to what goes before and after."""
+    ends = (0, t.n - 1)
+    t.settle('R', firm=(m.hit0 - 1, m.hit1), edge=edge, quick=1.6, pin=ends)
+    return dodges.off_ground(dodges.swung_clear(t).settle('L', roll=0.0, line=0.5, quick=1.6, pin=ends), W)
 
 
 def light1():
@@ -23,7 +26,7 @@ def light1():
     t = blow.between(m, t, r, r, (0, 6), (n - 15, n - 2), {
         'R': dict(steps=[(3, h0, -.20, .80, -8), (n - 12, n - 3, 'home')], out=.15),
         'L': dict(heel=[(0, 0), (6, 8), (h0, 38), (h1 + 6, 34), (n - 9, 26), (n - 6, 0)], pivot=[(4, 0), (h0, 26), (n - 9, 30), (n - 6, 0)], steps=[(n - 9, n - 1, 'home')])})
-    return Played(m, 'cane.light1', wielded(t), drawn=True, props=['sheath'])
+    return Played(m, 'cane.light1', wielded(m, t), drawn=True, props=['sheath'])
 
 
 def light2(before=None):
@@ -36,7 +39,7 @@ def light2(before=None):
     t = blow.between(m, t, s, r, (0, 5), (n - 15, n - 2), {
         'L': dict(steps=[(2, h0, .20, .80, 14), (n - 8, n - 1, 'home')], out=.15),
         'R': dict(heel=[(0, 0), (5, 14), (h0, 40), (h1 + 5, 36), (n - 11, 24), (n - 8, 0)], pivot=[(3, 0), (h0 + 1, -30), (n - 12, -34), (n - 8, 0)], steps=[(n - 11, n - 3, 'home')])})
-    return Played(m, 'cane.light2', wielded(t), drawn=True, props=['sheath'])
+    return Played(m, 'cane.light2', wielded(m, t), drawn=True, props=['sheath'])
 
 
 def light3(before=None):
@@ -61,7 +64,7 @@ def light3(before=None):
     t.steps('R', b['R'][1], [(8, h0 + 1, -0.13, 1.30, -4, .07), (n - 9, n - 1, home['R'][1][0], home['R'][1][1] + z1, home['R'][1][2])], out=.12, heel=[(0, 20), (8, 30), (h0, 0)])
     t.steps('L', b['L'][1], [(n - 20, n - 8, home['L'][1][0], home['L'][1][1] + z1, home['L'][1][2], .09)], out=.2,
             heel=[(0, 0), (9, 0), (h0 + 1, 38), (n - 20, 36), (n - 12, 0)], pivot=[(0, 0), (8, 30), (h0 + 2, 52), (n - 20, 48), (n - 12, 0)])
-    return Played(m, 'cane.light3', wielded(t), drawn=True, props=['sheath'])
+    return Played(m, 'cane.light3', wielded(m, t), drawn=True, props=['sheath'])
 
 
 def heavy1():
@@ -75,7 +78,7 @@ def heavy1():
     t = blow.between(m, t, r, r, (0, 9), (n - 19, n - 2), {
         'R': dict(steps=[(h0 - 11, h0 + 1, -.17, 1.34, -8, .10), (n - 16, n - 6, 'home')], out=.12, heel=[(0, 6), (h0 - 14, 8), (h0 - 11, 0)]),
         'L': dict(heel=[(0, 0), (h0 - 6, 6), (h0 + 2, 40), (n - 16, 36), (n - 11, 0)], pivot=[(0, 0), (h0 - 12, 12), (h0 + 2, 40), (n - 15, 30), (n - 11, 0)], steps=[(n - 12, n - 3, 'home')], out=.15)})
-    return Played(m, 'cane.heavy1', wielded(t), drawn=True, props=['sheath'])
+    return Played(m, 'cane.heavy1', wielded(m, t), drawn=True, props=['sheath'])
 
 
 def heavy2(before=None):
@@ -96,7 +99,7 @@ def heavy2(before=None):
         'R': dict(steps=[(n - 19, n - 8, home['R'][1][0], home['R'][1][1] + z1, home['R'][1][2])], heel=[(0, 36), (n - 19, 36), (n - 12, 0)], out=.12),
         'L': dict(steps=[(n - 9, n - 1, home['L'][1][0], home['L'][1][1] + z1, home['L'][1][2])], out=.12)})
     t.on_ball('R', h0 + 3, n - 20, -24)
-    return Played(m, 'cane.heavy2', wielded(t), drawn=True, props=['sheath'])
+    return Played(m, 'cane.heavy2', wielded(m, t), drawn=True, props=['sheath'])
 
 
 def build():

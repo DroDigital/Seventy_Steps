@@ -183,12 +183,6 @@ def diamond(y, hw, hd, cz, rib=0.0):
     return np.array([[hw, y, cz], [0, y, cz + hd], [-hw, y, cz], [0, y, cz - hd]])
 
 
-def wedge_section(y, back, edge, spine, cz=0.0):
-    """A one-edged blade's section at y: a spine `spine` thick (half) at z = cz + back, falling to its edge at z = cz + edge (forward of the back)."""
-    mid = back + (edge - back) * 0.35
-    return np.array([[spine, y, cz + back], [spine * 0.8, y, cz + mid], [0, y, cz + edge], [-spine * 0.8, y, cz + mid], [-spine, y, cz + back]])
-
-
 def fullered_section(y, back, edge, spine, cz=0.0, groove=1.0):
     """The same with a groove run down each side under the spine, `groove` of its depth."""
     w = edge - back

@@ -2,12 +2,14 @@
 on or lays by (`<weapon>.kneel`, the game reads it by how far down he is), and the two long acts of the last fights, the incantation out of the little black book and his ten seconds at the
 Alert's wheel. What is held in two hands is put together by its own shape, the blade down the middle of its sheath, each hand on the wheel's rim."""
 import numpy as np
+import grip as G
 from clipkit import Timing, timing, LENGTH
 from clips import stance
-from clips.items import bent, turned, way
+from clips.items import run_on, turned, way
 from model_arms import ends
 from motion import maths as M
 from motion.take import AT, SIDES, SIGN, Played, Take, through
+from motion.wrist import MIRROR
 
 WEAPONS = ('cane', 'axe', 'razor', 'cutlass', 'rapier')
 COLLAR = 0.124  # how far down the sword-cane the sheath's mouth is when the blade is home (model_arms.py), and the blade's length to its point
@@ -17,59 +19,70 @@ POINT = 0.90
 # ---- the sword-cane -----------------------------------------------------------------------------------------------------------------------------------
 
 def sheathe():
-    """The blade put away: the mouth of the sheath held at his left hip, the point laid into it from over his shoulder and run home by the half, then the stick, whole again, set down
-    beside his boot."""
-    n, home = 46, 22
+    """The blade put away: the sheath held level before him in the palm of his left hand, its foot out past his thumb, the point laid into its mouth from the right and run home across him by
+    the half, then the stick, whole again, set down beside his boot and his palm come over the knob."""
+    n, home, up = 46, 22, 33
     m = Timing('cane', 'sheathe', {'frames': n})
     r, e = stance.ready('cane'), stance.ease('cane')
     f = np.arange(n + 1.0)
-    to = (-160, -50)  # which way the sheath lies, its foot behind him and down
+    to = (-72, -7)  # which way the sheath lies, its foot out to his left
+    lip = np.array([0.0, 0.0, 0.02])  # the sheath's mouth, in its own frame
 
-    def pair(k, mouth, depth, pole=(-0.75, 0.15, -0.5)):
+    def pair(k, mouth, depth, pole=(-0.6, -0.55, -0.5)):
         """Both hands: the sheath's mouth at a place, the blade `depth` metres down from the hilt at that mouth."""
-        stance.wrist(k, 'L', mouth, to, None, (0.75, -0.35, -0.6))
+        stance.wrist(k, 'L', mouth, to, None, (0.55, -0.8, -0.1))
         o, W, _ = k.held('L', 'sheath')
-        k.put_wrist('L', k.wrist_at('L') + np.array([mouth]) - (o + W @ np.array([0, 0, 0.02])))
+        k.put_wrist('L', k.wrist_at('L') + np.array([mouth]) - (o + W @ lip)).settle('L', hold='kept', roll=0.0, line=0.7, about=lip)
+        o, W, _ = k.held('L', 'sheath')
         k.pole['R'] = np.einsum('nji,nj->ni', k.C, M.unit(np.array([pole], float)))
-        k.aim([(0, to)])
-        o, W = k.weapon()
-        k.put_wrist('R', k.wrist_at('R') + np.array([mouth]) - (o + W @ np.array([0, -depth, 0.02])))
-        return k.free('R')
+        k.hold = G.fist(np.array([20.0]))
+        return k.carry(o + W @ (lip + [0, depth, -0.02]), W).settle('R', roll=0.0, line=4.0)
 
     look = lambda k, h: setattr(k, 'H', M.euler([h])) or k
-    over = pair(look(turned(r, 34, 5, 0, hips=(0, 0.01, 0.0)), (12, 22, 0)), (0.245, 0.99, -0.03), POINT + 0.04)
-    enter = pair(look(turned(r, 34, 6, 0, hips=(0, 0.015, 0.0)), (16, 26, 0)), (0.245, 0.99, -0.03), POINT - 0.03)
-    seat = pair(look(turned(r, 10, 6, 0, hips=(0, 0.03, 0.005)), (14, 14, 0)), (0.21, 1.02, 0.12), COLLAR)
+    over = pair(look(turned(r, -22, 5, 0, hips=(0, 0.01, 0.0)), (12, 8, 0)), (0.20, 1.08, 0.33), POINT + 0.04)
+    enter = pair(look(turned(r, -20, 6, 0, hips=(0, 0.015, 0.0)), (16, 10, 0)), (0.19, 1.08, 0.33), POINT - 0.03)
+    seat = pair(look(turned(r, 6, 6, 0, hips=(0, 0.03, 0.005)), (15, 6, 0)), (0.10, 1.06, 0.34), COLLAR)
     lift = e.copy()
     lift.C, lift.H = M.euler([(5, -8, 0)]), M.euler([(8, -6, 0)])
-    stance.wrist(lift, 'R', (-0.22, 1.10, 0.27), (30, -72), None, (-0.7, -0.5, -0.5))
-    lift.free('R', most=60.0)
+    stance.wrist(lift, 'R', (-0.25, 1.06, 0.27), (30, -74), None, (-0.7, -0.5, -0.5)).settle('R', roll=0.0)
     stance.wrist(lift, 'L', (0.27, 1.02, 0.15), None, None, (0.7, -0.4, -0.6))
-    t = Take.keyed(n, [(0, r), (7, over), (9, enter), (home - 2, seat), (home + 2, seat), (34, lift), (n, e)], lag={k: 0.0 for k in ('hips', 'B', 'T', 'C', 'H', 'R', 'L', 'hand')}).calm('L').turn('L', 0, 7)
+    t = Take.keyed(n, run_on([(0, r), (7, over), (9, enter), (home - 2, seat), (home + 2, seat.copy()), (up, lift), (n, e)], 'sheath'),
+                   lag={k: 0.0 for k in ('hips', 'B', 'T', 'C', 'H', 'R', 'L', 'hand')}).calm('L').turn('L', 0, 7)
+    has = M.ramp(f, home + 4, home)  # (the sheath in his left hand, until it is one stick)
+    t.settle('L', hold='kept', roll=0.0, about=lip, line=0.1 + 0.6 * has, elbow=0.6, quick=2.0, pin=(0, n))
     # the blade kept in the sheath's line from when its point is in until it is home
     w = M.bump(f, 6, 9, home + 1, home + 5)
     depth = np.interp(f, [0, 7, 9, home - 2, n], [POINT + 0.04, POINT + 0.04, POINT - 0.03, COLLAR, COLLAR])
     o, W, _ = t.held('L', 'sheath')
-    d, mouth = -W[:, :, 1], o + W @ np.array([0, 0, 0.02])
-    _, Wr, g = t.held('R')
-    t.hand['R'] = M.between(t.hand['R'], M.T(t.C) @ (M.aligned(-Wr[:, :, 1], d) @ Wr) @ g[:3, :3].T, w)
-    o, Wr = t.weapon()
-    t.put_wrist('R', t.wrist_at('R') + mouth - (o + np.einsum('nij,nj->ni', Wr, np.stack([0 * f, -depth, 0 * f + 0.02], -1))), w)
-    t.easy('R', pin=[0, 1, 2, n - 2, n - 1, n]).calm('R', 0.2)
-    return Played(m, 'cane.sheathe', t, root=np.zeros((n + 1, 3)), props=['sheath'], drawn=True, marks={'props': home})
+    d, mouth = -W[:, :, 1], o + W @ lip
+    o, W = t.weapon()
+    at = o + W @ (0, 0, 0.02)
+    W = M.along(W[0], M.unit(-W[:, :, 1] * (1 - w)[:, None] + d * w[:, None]))
+    at += (mouth - d * depth[:, None] - at) * w[:, None]
+    a = t.copy().carry(at - W @ (0, 0, 0.02), W).cut(0, up).settle('R', roll=0.0, line=1.0 + 60.0 * w[:up + 1], quick=2.0, pin=(0,))
+    # then the whole stick let down to its place on the ground, and his palm come up over the knob of it
+    b = t.cut(up, n)
+    g = f[up:]
+    o, W = a.weapon()
+    foot = lambda o, W: o + W @ (0, -LENGTH['cane'], 0.02)
+    o1, W1 = e.weapon()
+    go = M.ramp(g, up, n - 5)[:, None]
+    at = foot(o, W)[-1] * (1 - go) + foot(o1, W1)[0] * go
+    W = M.along(W[-1], M.unit(-W[-1, :, 1] * (1 - go) - W1[0, :, 1] * go), W1[0])
+    b.hold = M.between(np.repeat(a.hold[-1:], len(g), 0), np.repeat(e.hold, len(g), 0), M.ramp(g, up + 2, n - 1))
+    for k in ('wrist', 'pole', 'hand'):
+        getattr(b, k)['R'][0] = getattr(a, k)['R'][-1]
+    b.carry(at - W @ (0, -LENGTH['cane'], 0.02), W).settle('R', hold='kept', roll=0.0, line=2.0, about=(0, -LENGTH['cane'], 0.02), quick=1.6, pin=(0, len(g) - 1))
+    return Played(m, 'cane.sheathe', a.cut(0, up - 1).then(b), root=np.zeros((n + 1, 3)), props=['sheath'], drawn=True, marks={'props': home})
 
 
 # ---- before an Elder Sign ------------------------------------------------------------------------------------------------------------------------------
 
-def over(k):
-    """His left hand laid over the right fist: the palm down on its knuckles, the fingers closed across them, the forearm in from his left side."""
-    at = k.wrist_at('R') + (k.C @ k.hand['R']) @ np.array([0.0, -0.075, 0.0])
-    fingers = M.unit(np.repeat([[-0.90, -0.34, 0.26]], len(at), 0))
-    thumb = M.unit(np.repeat([[0.10, -0.42, -0.90]], len(at), 0))
-    k.hand['L'] = M.T(k.C) @ M.look(fingers, thumb)
-    k.pole['L'] = np.einsum('nji,nj->ni', k.C, np.repeat([M.unit(np.array([0.8, -0.55, -0.25]))], len(at), 0))
-    k.put_wrist('L', at + np.array([0.0, 0.052, 0.0]) - (k.C @ k.hand['L']) @ np.array([-0.018, -0.070, 0.0]))
-    return k.easy('L')
+BOWS = {'cane': (-0.02, 0.885, 0.46), 'cutlass': (-0.02, 0.725, 0.44), 'axe': (-0.02, 0.955, 0.46)}  # what he stands on the ground and bows over, and where the top of it is from his hips (their height off the ground)
+
+OUT = {'cane': (0.05, 0.02), 'cutlass': (0.08, 0.10), 'axe': (0.05, 0.28)}  # how far up, and out before him, his hand takes it on the way there
+OVER = {'cane': (4, 25), 'cutlass': (5, 22), 'axe': (1, 24)}  # the frames over which his palm goes from the grip to the top of it
+PAST = {'axe': [(0.25, way(-10, 68)), (0.5, way(-20, 0)), (0.75, way(-20, -38))]}  # and by what it points on the way down
 
 
 def foot_of(t, w):
@@ -78,93 +91,109 @@ def foot_of(t, w):
     return np.min([o[:, 1] + (W @ np.array(p, float))[:, 1] for p in ends(w)], axis=0)
 
 
-def within(shoulder, at, soft=0.45, most=0.55):
-    """A hand's way kept within an arm's easy reach of the shoulder it hangs from: past `soft` metres it is held back more and more, and is never `most` away, so an elbow does not snap straight."""
-    d = at - shoulder
-    far = np.linalg.norm(d, axis=1, keepdims=True)
-    held = np.where(far > soft, soft + (most - soft) * np.tanh((far - soft) / (most - soft)), far)
-    return shoulder + d * held / np.maximum(far, 1e-6)
+def laid(t, go):
+    """His left palm brought from where it hangs, by the share `go`, out round the front of his coat to lie over the back of the right hand, its fingers whichever way his wrist likes."""
+    H, own = t.C @ t.hand['L'], G.palm() * MIRROR  # (as if it had there already what it will lie upon)
+    W, at = H @ own, t.wrist_at('L') + H @ (G.PALM * [-1, 1, 1])
+    R = t.C @ t.hand['R']
+    on = t.wrist_at('R') + R @ (0.010, -0.066, 0.0)
+    g = go[:, None]
+    line = M.along(W[0], -W[:, :, 1] * (1 - g) + R[:, :, 0] * g)
+    t.pole['L'] = M.unit(t.pole['L'] * (1 - g) + M.unit(np.array([[0.75, -0.65, 0.0]])) * g)
+    return t.settle('L', thing=(at + (on - at) * g + np.stack([0.2 * go * (1 - go), 0.1 * go * (1 - go), 0.62 * go * (1 - go)], -1), line), hold='palm', roll=0.0, elbow=0.7, quick=1.4, pin=(0, 1, 2))
+
+
+def gripped(t, go, w, under=0.125):
+    """His left hand brought from where it hangs, by the share `go`, out round the front of his coat to close about the shaft `under` the top of what the other's palm is on, its thumb up."""
+    H = t.C @ t.hand['L']
+    own = H @ (G.fist(30.0) * MIRROR)  # (as if it had a stick in it already)
+    o, W = t.weapon()
+    at, on = t.wrist_at('L') + H @ (G.CENTRE * [-1, 1, 1]), o + W @ (G.knob(w) - [0, under, 0])
+    g = go[:, None]
+    line = M.along(own[0], -own[:, :, 1] * (1 - g) + W[:, :, 1] * g)
+    t.pole['L'] = M.unit(t.pole['L'] * (1 - g) + M.unit(np.array([[0.75, -0.65, 0.0]])) * g)
+    return t.settle('L', thing=(at + (on - at) * g + np.stack([0.2 * go * (1 - go), 0.1 * go * (1 - go), 0.5 * go * (1 - go)], -1), line), roll=0.0, elbow=0.8, quick=1.4, slant=(-8.0, 55.0), rest=22.0, pin=(0, 1, 2))
 
 
 def kneel(w):
-    """Down on the right knee: the weapon stood on its point (or the axe on its head) before him, the left hand laid over the right on it, his weight let down upon them both, and last of all his brow
-    bent to them; the razor's hand goes to his thigh, the rapier's down beside it with the point laid to the ground before him, and the other to his knee. Backward, as he gets up, his head comes up first and his hands stay where they are until he is half way up."""
+    """Down on the right knee: the weapon stood on its point (or the axe on its head) before him, his palm on the top of it and the left hand about the shaft under that (over it, on a
+    cutlass), his weight let down upon them, and last of all his brow bent to them; the razor's hand goes to his thigh, the rapier's down beside it with the point laid to the ground before him, and the other to his knee. Backward, as he gets up, his head comes up first and his hands stay where they are until he is half way up."""
     n = 54
     m = Timing(w, 'kneel', {'frames': n})
     f = np.arange(n + 1.0)
-    t = Take.perform('kneel', through([(0, 1), (8, 7), (20, 20), (32, 32), (44, 45), (n, 57)], n), still=True, weapon=w)
     e = stance.ease(w)
-    t.slide((-t.hips[0, 0], 0, -t.hips[0, 2]))
+    body = Take.perform('kneel', through([(0, 1), (8, 7), (20, 20), (32, 32), (44, 45), (n, 57)], n), still=True, weapon=w)
+    body.slide((-body.hips[0, 0], 0, -body.hips[0, 2]))
     down = M.ramp(f, 20, n - 4)
-    t.add('spine', np.stack([9 * down, 0 * down, 0 * down], -1))
-    t.H = M.between(M.between(t.H, M.euler(np.repeat([[9.0, 0.0, 0.0]], n + 1, 0)), 0.8), M.euler(np.repeat([[34.0, 0.0, 0.0]], n + 1, 0)), M.ramp(f, 29, n - 1))
-    last = t.at([n])
-    x, z = last.hips[0, 0], last.hips[0, 2]
-    L = LENGTH[w]
-    by_him = w in ('razor', 'rapier')
-    if by_him:
-        if w == 'razor':
-            stance.wrist(last, 'R', (x - 0.20, 0.60, z + 0.20), (20, -20), (30, 40), (-0.8, 0.0, -0.6))
-        else:
-            at = np.array([x - 0.27, 0.60, z + 0.06])
-            for _ in range(4):
-                stance.wrist(last, 'R', at, (14, -np.degrees(np.arcsin((at[1] - 0.012) / L))), None, (-0.7, -0.2, -0.7))
-                at[1] += 0.012 - float(foot_of(last, w)[0])
-        last.free('R', most=60.0)
-        if w == 'rapier':
-            last.put_wrist('R', last.wrist_at('R') + (0, 0.012 - float(foot_of(last, w)[0]), 0))
-        stance.wrist(last, 'L', (x + 0.12, 0.625, z + 0.40), None, None, (0.8, 0.1, -0.5))
-        last.loose('L', bend=(-6.0, 0.0, 0.0))
+    body.add('spine', np.stack([9 * down, 0 * down, 0 * down], -1))
+    body.H = M.between(M.between(body.H, M.euler(np.repeat([[9.0, 0.0, 0.0]], n + 1, 0)), 0.8), M.euler(np.repeat([[34.0, 0.0, 0.0]], n + 1, 0)), M.ramp(f, 29, n - 1))
+    last = body.at([n])
+    hips = last.hips[0] * [1, 0, 1]
+    every = lambda v: np.repeat(np.asarray(v), n + 1, 0)
+
+    # his arms as they hang while the rest of him begins to go down
+    t = Take.mix(e.at(np.zeros(n + 1)), body, M.ramp(f, -1, 14), legs=M.ramp(f, 0, 14))
+    bows = w in BOWS
+    go = {'R': M.ramp(f, 3, 28), 'L': M.ramp(f, 8, 32)} if bows else {'R': M.ramp(f, 13, 32), 'L': M.ramp(f, 9, 32)}  # when each hand goes to its place, where it stays while he goes down behind it
+    for s in SIDES:
+        t.hand[s], t.pole[s], t.wrist[s] = every(e.hand[s]), every(e.pole[s]), every(e.wrist[s])
+        t.clav[s] = M.between(every(e.clav[s]), every(last.clav[s]), go[s])
+    t.hold = every(e.hold)
+    o, W = t.weapon()
+    at = o + np.einsum('nij,nj->ni', W, G.seat(t.hold, w))
+    g = go['R'][:, None]
+
+    if bows:
+        top = hips + BOWS[w]
+        d = way(-4, -np.degrees(np.arcsin((top[1] - 0.012) / (LENGTH[w] + G.KNOBS[w]))))
+        last.hold = G.palm()[None]
+        stand = M.look(d[None], np.array([[0.0, 0.0, 1.0]]))
+        last.pole['R'] = np.einsum('nji,nj->ni', last.C, M.unit(np.array([[-0.8, -0.62, -0.1]])))
+        last.carry(top - stand @ G.knob(w), stand).settle('R', hold='palm', roll=0.0, elbow=0.4)
+        # the axe lifted off his shoulder and its head let down before him; the others a hand's breadth off the ground and set there
+        past = PAST.get(w, [])
+        lift, out = OUT[w]
+        line = M.curve([(0, -W[0, :, 1]), *past, (1, d)], go['R']) - (W[:, :, 1] - W[0, :, 1]) * (1 - g)
+        W = M.along(W[0], line)
+        at = at + (top - at) * g + np.stack([0 * f, lift + 0 * f, out + 0 * f], -1) * (4 * g * (1 - g))
+        # from his fist to under his palm by way of his fingers, as a hand goes over the top of a post: slid up till it lies along it, and then bent back
+        t.hold = M.along(t.hold[0], M.curve([(0, -t.hold[0, :, 1]), (0.5, (0.30, -0.93, 0.20)), (1, -last.hold[0, :, 1])], M.ramp(f, *OVER[w])))
+        t.pole['R'] = M.unit(t.pole['R'] + (last.pole['R'] - t.pole['R']) * g)
+        put = lambda up: t.carry(at + up - np.einsum('nij,nj->ni', W, G.seat(t.hold, w)), W)
+        put(0.0)
+        for _ in range(2):  # nothing goes through the floor, and it stands on it at the last
+            by = 0.012 - foot_of(t, w)
+            at[:, 1] += np.maximum(by, 0) * (1 - M.ramp(f, 22, 29)) + by * M.ramp(f, 22, 29)
+            put(0.0)
+            t.settle('R', hold='palm' if w == 'cane' else 'kept', roll=0.0, line=1.0 + 3.0 * M.ramp(f, 18, 28), elbow=0.4, quick=1.8, pin=(0, 1, 2))
+            W = t.weapon()[1]
+        laid(t, go['L']) if w == 'cutlass' else gripped(t, go['L'], w)
     else:
-        top = {'cane': 0.90, 'axe': 0.88, 'cutlass': 0.755}[w]
-        at = np.array([x - 0.035, top, z + {'cane': 0.40, 'axe': 0.40, 'cutlass': 0.42}[w]])
-        for _ in range(5):  # its point on the ground before his knee
-            fall = min(top - 0.01, L - 0.004)
-            out = np.sqrt(max(L ** 2 - fall ** 2, 0.0))
-            stance.wrist(last, 'R', at, (-4, -np.degrees(np.arctan2(fall, max(out, 1e-3)))), None, (-0.8, -0.62, -0.1))
-            top += 0.012 - float(foot_of(last, w)[0])
-            at[1] = top
-        last.put_wrist('R', last.wrist_at('R') + (0, 0.012 - float(foot_of(last, w)[0]), 0))
-
-    gone = {'R': (13, 32), 'L': (14, 33)} if by_him else {'R': (3, 27), 'L': (10, 32)}  # when each hand goes to its place
-
-    def whole(last, best=True):
-        k = Take.mix(e.at(np.zeros(n + 1)), t, M.ramp(f, -1, 14), legs=M.ramp(f, 0, 14))
-        for s in SIDES:  # his arms as they hang, and each hand then to its own place in the world, where it stays while the rest of him goes down behind it
-            k.hand[s][:], k.pole[s][:], k.wrist[s][:], k.clav[s][:] = e.hand[s], e.pole[s], e.wrist[s], e.clav[s]
-            go = M.ramp(f, *gone[s])
-            k.clav[s] = M.between(k.clav[s], np.repeat(last.clav[s], n + 1, 0), go)
-            at, to = k.wrist_at(s), last.wrist_at(s)[0]
-            way = at + (to - at) * go[:, None] + np.stack([0 * go, 0.12 * go * (1 - go), 0 * go], -1)
-            k.put_wrist(s, way + (within(k.shoulder(s), way) - way) * M.ramp(f, 0, 14)[:, None])
-            k.hand[s] = M.T(k.C) @ M.between(k.C @ k.hand[s], np.repeat(last.C @ last.hand[s], n + 1, 0), go)
-            pole = M.unit(np.einsum('nij,nj->ni', k.C, k.pole[s]) * (1 - go)[:, None] + (last.C[0] @ last.pole[s][0]) * go[:, None])
-            k.pole[s] = np.einsum('nji,nj->ni', k.C, pole)
-        if w != 'razor':  # it goes round in his fist on its way to the ground, as his wrist likes, and nothing goes through the floor
-            if best:
-                k.rolling('R', w=M.bump(f, 1, 7, 24, 34))
-            low = np.minimum(foot_of(k, w) - 0.012, 0)
-            k.put_wrist('R', k.wrist_at('R') - np.stack([0 * low, low, 0 * low], -1))
-        return k.easy('R', most=70.0, pin=[0, 1, 2]).calm('R', 0.1).calm('L')
-
-    if by_him:
-        t = whole(last)
-    else:  # the weapon rolled in his fist to where neither wrist is wrung on the way or at the end
-        best = None
-        _, W, g = last.held('R')
-        d, edge = -W[:, :, 1], W[:, :, 2]
-        for a in np.radians(np.arange(0, 360, 24.0)):
-            k = last.copy()
-            k.hand['R'] = M.T(k.C) @ M.look(d, edge * np.cos(a) + np.cross(d, edge) * np.sin(a)) @ g[:3, :3].T
-            for _ in range(3):  # (it turns about its own line, which does not go through his wrist)
-                k.easy('R', most=60.0).put_wrist('R', k.wrist_at('R') + (0, 0.012 - float(foot_of(k, w)[0]), 0))
-            over(k)
-            end, k = k, whole(k, False)
-            quick = np.max([np.linalg.norm(M.rotvec(M.T(H[:-1]) @ H[1:]), axis=1).max() for H in (k.C @ k.hand['R'], k.C @ k.hand['L'])])
-            cost = sum(float((np.maximum(0, np.abs(tw) - 60) ** 2).mean() + (np.maximum(0, bend - 45) ** 2).mean()) for tw, bend in (k.strain(s) for s in SIDES)) + 2e4 * max(0.0, quick - 0.12) ** 2
-            if best is None or cost < best[0]:
-                best = (cost, end)
-        t = whole(best[1])
+        if w == 'razor':
+            stance.wrist(last, 'R', hips + (-0.20, 0.60, 0.20), (20, -20), (30, 40), (-0.8, 0.0, -0.6)).settle('R', roll=0.3)
+        else:
+            place = hips + (-0.27, 0.60, 0.06)
+            for _ in range(4):
+                stance.wrist(last, 'R', place, (14, -np.degrees(np.arcsin((place[1] - 0.012) / LENGTH[w]))), None, (-0.7, -0.2, -0.7)).settle('R', roll=0.3)
+                place[1] += 0.012 - float(foot_of(last, w)[0])
+        o1, W1 = last.weapon()
+        W = M.between(W, every(W1), go['R'])
+        at = at + (o1 + W1[0] @ G.SEAT - at) * g + np.stack([0 * f, 0.12 * go['R'] * (1 - go['R']), 0 * f], -1)
+        t.hold = M.between(t.hold, every(last.hold), go['R'])
+        t.pole['R'] = M.unit(t.pole['R'] + (last.pole['R'] - t.pole['R']) * g)
+        t.carry(at - W @ G.SEAT, W)
+        low = np.maximum(0.012 - foot_of(t, w), 0)
+        t.carry(at - W @ G.SEAT + np.stack([0 * low, low, 0 * low], -1), W).settle('R', roll=0.3, quick=1.5, pin=(0, 1, 2))
+        if w == 'rapier':  # (its point on the ground at the last)
+            t.put_wrist('R', t.wrist_at('R') + np.stack([0 * f, (0.012 - foot_of(t, w)) * M.ramp(f, 24, 32), 0 * f], -1))
+        stance.wrist(last, 'L', hips + (0.12, 0.625, 0.40), None, None, (0.8, 0.1, -0.5))
+        last.loose('L', bend=(-6.0, 0.0, 0.0))
+        g = go['L'][:, None]
+        turn = t.C @ t.hand['L']
+        t.put_wrist('L', t.wrist_at('L') * (1 - g) + last.wrist_at('L') * g + np.stack([0 * f, 0.12 * go['L'] * (1 - go['L']), 0 * f], -1))
+        t.hand['L'] = M.T(t.C) @ M.between(turn, every(last.C @ last.hand['L']), go['L'])
+        t.pole['L'] = np.einsum('nji,nj->ni', t.C, M.unit(np.einsum('nij,nj->ni', t.C, t.pole['L']) * (1 - g) + (last.C[0] @ last.pole['L'][0]) * g))
+        t.limber('L')
     return Played(m, f'{w}.kneel', t, root=np.zeros((n + 1, 3)), marks={})
 
 
@@ -210,7 +239,10 @@ def chant():
     b = r.boots()
     t.steps('R', b['R'][0], [(147, 154, -0.17, 0.30, -12, .12, 4), (168, n - 3, *b['R'][0], .05)], out=.2, heel=[(0, 5), (20, 2), (110, 16), (140, 22), (156, 0), (n, 5)])
     t.steps('L', b['L'][0], [], out=.15, heel=[(0, 0), (150, 0), (156, 16), (166, 14), (n - 4, 0)])
-    return Played(m, 'chant', t.easy('R', most=60.0).calm('R', 0.2).supple('R', bend=66.0, twist=100.0), props=['book'])
+    t.settle('R', roll=0.4, line=0.7, quick=1.5, pin=(0, n))
+    has = M.bump(f, 6, 14, n - 12, n - 4)
+    t.settle('L', item='book', hold='kept', roll=1.5 * has, line=0.1 + 1.4 * has, about=(0, -0.095, 0.09), quick=1.5, pin=(0, n))
+    return Played(m, 'chant', t, props=['book'])
 
 
 # ---- at the wheel ------------------------------------------------------------------------------------------------------------------------------------
@@ -260,15 +292,33 @@ def helm():
         fore = M.unit(rim - so + np.array([0.0, 0.22, 0.0]))
         fingers = M.unit(fore - run * (fore * run).sum(-1, keepdims=True))
         t.hand[s] = M.T(t.C) @ M.look(fingers, -run)
-        palm = (t.C @ t.hand[s]) @ np.array([0.012 if s == 'R' else -0.012, -0.076, 0.0])
         t.pole[s] = np.einsum('nji,nj->ni', t.C, np.repeat([M.unit(np.array([SIGN[s] * 0.75, -0.65, -0.1]))], n + 1, 0))
-        t.put_wrist(s, rim - palm)
-        t.easy(s, most=50.0)
+        t.put_wrist(s, rim - (t.C @ t.hand[s]) @ (G.CENTRE * [-SIGN[s] if s == 'R' else -1, 1, 1]))
+        t.settle(s, thing=(rim, M.look(-run, fingers)), roll=0.0, elbow=0.6, quick=1.5, slant=(-10.0, 40.0), rest=18.0)
     t = Take.mix(k, t, at)
     t.steps('R', stance.ease('cane').boots()['R'][0], [(9, 22, -0.24, 0.10, -18, .05), (426, 435, -0.27, 0.12, -20, .035), (518, 527, -0.24, 0.10, -18, .035), (574, 588, *stance.ease('cane').boots()['R'][0], .05)], out=.3)
     t.steps('L', stance.ease('cane').boots()['L'][0], [(3, 16, 0.23, -0.10, 18, .05), (258, 266, 0.26, -0.08, 20, .035), (500, 508, 0.23, -0.10, 18, .035), (566, 580, *stance.ease('cane').boots()['L'][0], .05)], out=.3)
     return Played(m, 'helm', t, bare=1)
 
 
+# ---- what is given him --------------------------------------------------------------------------------------------------------------------------------
+
+def take():
+    """His free hand held out before him, open, the palm up, his head bent to it: the silver key at the last. The game reads it by how far it is out, his left arm, his head and his ribs alone."""
+    n = 30
+    r = stance.ease('cane')
+    k = r.copy()
+    k.shift([(0, (0, -0.004, 0.006))])
+    k.T, k.C, k.H = M.euler([(3, -4, 0)]), M.euler([(7, -9, 0)]), M.euler([(23, 5, 2)])
+    k.put_wrist('L', np.array([[0.185, 1.235, 0.285]]))
+    fingers, up = M.unit(np.array([-0.15, 0.16, 0.90])), np.array([-0.35, 0.85, -0.30])
+    x = -M.unit(up - fingers * (up @ fingers))
+    k.hand['L'] = M.T(k.C) @ np.stack([x, -fingers, np.cross(x, -fingers)], -1)[None]
+    k.pole['L'] = np.einsum('nji,nj->ni', k.C, M.unit(np.array([[0.55, -0.8, -0.25]])))
+    k.elbowed('L')
+    t = Take.keyed(n, [(0, r), (n, k)], lag={'H': 0.0, 'L': 0.0, 'hand': 1.5})
+    return Played(Timing('cane', 'take', {'frames': n}), 'take', t.elbowed('L', pin=(0, n)))
+
+
 def build():
-    return [sheathe(), *(kneel(w) for w in WEAPONS), chant(), helm()]
+    return [sheathe(), *(kneel(w) for w in WEAPONS), chant(), helm(), take()]

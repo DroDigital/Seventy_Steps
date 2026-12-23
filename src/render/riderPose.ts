@@ -10,6 +10,7 @@ import { REINS, slapAt, type ReinState } from '../systems/mountReins';
 import { reach } from './armReach';
 import type { Figure } from './figures';
 import { STEERING } from './mountAutomobile';
+import { fistTurn } from './weaponHold';
 
 /** What the hands are doing: `pull` and `guide` (-1 right to 1 left) as the simulation keeps them, the slap's arms (`lift`, `snap`), and its ripple (`ripple` on the reins, `arrive` when it reaches the bit). */
 export interface RiderCue { pull: number; guide: number; lift: number; snap: number; ripple: number; arrive: number }
@@ -122,6 +123,7 @@ export function poseMountedRider(f: Figure, id: MountId, time: number, speed: nu
   for (const toe of [f.toeR, f.toeL]) toe?.rotation.set(0, 0, 0);
   for (const skirt of f.skirt) skirt.rotation.set(-1.05, 0, 0);
   for (const weapon of Object.values(f.arms ?? {})) weapon.visible = false;
+  if (f.hold) fistTurn(0, f.hold.quaternion); // (a rein and a rim cross the palm square, the thumb uppermost)
   if (f.held) f.held = HANDS_FULL;
   if (f.tucked) f.tucked.visible = false;
   if (f.gun) f.gun.visible = false;

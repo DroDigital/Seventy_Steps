@@ -1,6 +1,7 @@
 """How his hands close on what they hold: the turn of each of a glove's sixteen joints (gloves.py `joints`) for a relaxed hand, an open one, a fist, and one closed on each thing
-the game puts in it, found by letting each finger curl until it lies on the thing (grip.py says where that is). bake.py writes them for src/render/playerHands.ts, which goes
-from one to the next a finger at a time.
+the game puts in it, found by letting each finger curl until it lies on the thing (grip.py says where that is). A weapon lies in his fist at whatever slant his wrist likes best, so
+the fingers are closed on it at four (`grip.TILTS`), and once more over the knob under his palm. bake.py writes them for src/render/playerHands.ts, which goes from one to the
+next a finger at a time.
 """
 import os
 import sys
@@ -52,6 +53,25 @@ class Thing:
         if self.along[2] < 0:
             self.along = -self.along
 
+    def clear(self, a, b):
+        """Metres between the segment a-b and the thing's face."""
+        return gap(a, b, self.at, self.along, self.half) - self.r
+
+
+class Knob:
+    """What a palm lies over (the right hand's frame): a round head of radius `r`, its middle `up` metres back into the palm from `at`, and the stick of radius `stem` going down out of
+    the hand along `along`."""
+
+    def __init__(self, at, along, r, stem, up=0.0):
+        self.along = np.asarray(along, float) / np.linalg.norm(along)
+        self.at, self.r, self.stem = np.asarray(at, float) - self.along * up, r, stem
+
+    def clear(self, a, b):
+        p = a + (b - a) * np.linspace(0, 1, 13)[:, None] - self.at
+        s = p @ self.along
+        off = np.linalg.norm(p - s[:, None] * self.along, axis=1)
+        return min((np.hypot(off, s) - self.r).min(), np.where(s > 0, off - self.stem, np.hypot(off, s) - self.stem).min())
+
 
 def finger(name, palm, thing, close=1.0, spread=0.0, share=0.75, straight=()):
     """The three turns of a finger that closes on `thing`; `share`: how far it curls about the bar rather than square to itself."""
@@ -74,7 +94,7 @@ def finger(name, palm, thing, close=1.0, spread=0.0, share=0.75, straight=()):
         elif thing is not None:
             for ang in np.arange(0, most + 0.01, 1.0):
                 end = at + m @ about(axis, ang) @ lengths[k]
-                if gap(at if k else at + (end - at) * 0.3, end, thing.at, thing.along, thing.half) < thing.r + (G.THICK[name][k] + G.THICK[name][k + 1]) / 2 - SOFT:
+                if thing.clear(at if k else at + (end - at) * 0.3, end) < (G.THICK[name][k] + G.THICK[name][k + 1]) / 2 - SOFT:
                     break
         t = about(axis, ang)
         turns.append(rx(spread) @ t if k == 0 else t)
@@ -109,8 +129,8 @@ def reaching(name, palm, to, bends=(14, 30, 22), spread=0.0):
     return chain(best)
 
 
-def thumb(palm, thing, over=None, along=0.020, tip=None):
-    """The thumb laid over what the fingers hold (`tip`: a point it goes to instead): (its root's turn, its two joints')."""
+def thumb(palm, thing, along=0.020, tip=None, start=None):
+    """The thumb laid over what the fingers hold (`tip`: a point it goes to instead): (its root's turn, its two joints', what it was found at: the `start` for one that is to be near it)."""
     p = [np.array(v) for v in G.DIGITS['thumb']]
     lengths = [p[k + 1] - p[k] for k in range(3)]
     root = palm @ (p[0] - np.array([0, -0.004, 0])) + np.array([0, -0.004, 0])
@@ -130,6 +150,8 @@ def thumb(palm, thing, over=None, along=0.020, tip=None):
         out = 0.35 * (v[:3] @ v[:3]) * 0.01 + 0.0000012 * (v[3] ** 2 + v[4] ** 2)
         out += 0.0004 * (max(0, v[3] - 55) ** 2 + max(0, v[4] - 60) ** 2 + max(0, -v[3] - 5) ** 2 + max(0, -v[4] - 5) ** 2)
         if tip is not None:
+            if isinstance(thing, Knob):
+                out += sum(900 * max(0.0, G.THICK['thumb'][2] - SOFT - thing.clear(u, v2)) ** 2 for u, v2 in ((a, c), (c, e)))
             return out + 400 * ((e - tip) @ (e - tip))
         r = thing.r + G.THICK['thumb'][2] - SOFT
         q = e - thing.at
@@ -141,17 +163,20 @@ def thumb(palm, thing, over=None, along=0.020, tip=None):
         side = off / max(np.linalg.norm(off), 1e-6)
         out += 0.02 * (1 - side @ (want * 0.9 + 0.43 * np.cross(thing.along, want)))  # on the far side of it from the palm
         for u, v2 in ((a, c), (c, e)):
-            out += 900 * max(0.0, r - gap(u, v2, thing.at, thing.along, thing.half)) ** 2
+            out += 900 * max(0.0, G.THICK['thumb'][2] - SOFT - thing.clear(u, v2)) ** 2
         return out
-    best = min((minimize(cost, x0, method='Nelder-Mead', options={'maxiter': 2600, 'xatol': 1e-4, 'fatol': 1e-9}) for x0 in ([0, 0, 0.01, 20, 20], [0.3, 0.2, 0.3, 30, 30], [-0.3, 0.3, 0.5, 20, 30])), key=lambda r: r.fun)
+    starts = ([0, 0, 0.01, 20, 20], [0.3, 0.2, 0.3, 30, 30], [-0.3, 0.3, 0.5, 20, 30]) if start is None else (start,)
+    best = min((minimize(cost, x0, method='Nelder-Mead', options={'maxiter': 2600, 'xatol': 1e-4, 'fatol': 1e-9}) for x0 in starts), key=lambda r: r.fun)
     b, t0, t1, *_ = chain(best.x)
-    return b, t0, t1
+    return b, t0, t1, best.x
 
 
-def closed(palm, thing, close=1.0, straight=(), along=0.020, tip=None, share=0.75, spreads=(3, 1, -1, -3)):
-    out = [palm]
+def closed(palm, thing, close=1.0, straight=(), along=0.020, tip=None, share=0.75, spreads=(3, 1, -1, -3), start=None, found=None):
+    """The whole hand closed on a thing. `start`: how the thumb begins to look for its place; `found`: a list it says there where that was."""
     fingers = [finger(d, palm, thing, close, s, share, straight)[0] for d, s in zip(G.ORDER, spreads)]
-    b, t0, t1 = thumb(palm, thing, along=along, tip=tip)
+    b, t0, t1, x = thumb(palm, thing, along=along, tip=tip, start=start)
+    if found is not None:
+        found.append(x)
     return [palm, b, *[t for f in fingers for t in f], t0, t1]
 
 
@@ -163,12 +188,40 @@ def loose(bends, spread, thumb_at, palm=None):
     return out + [about((0.75, 0.2, 0.6), thumb_at[1]), about((0.75, 0.2, 0.6), thumb_at[2])]
 
 
-PALM = rx(20) @ rz(-10)  # how the right palm lies back from a handle that crosses it, at the wrist
+LAY = rx(grip.LAY[0]) @ rz(grip.LAY[1])  # how a palm lies on what crosses it, at the wrist
 HANDLES = {'cane': 0.0160, 'axe': 0.0155, 'razor': 0.0135, 'cutlass': 0.0145, 'rapier': 0.0140}
+HEADS = {'cane': (0.0300, 0.0190, 0.0), 'cutlass': (0.0190, 0.0170, 0.012), 'axe': (0.0240, 0.0170, 0.004)}  # what is under his palm where he leans on one: its head's radius, the stem's, and how far the head's middle is above grip.KNOBS (model_arms.py)
+
+
+def slanted(name, at, r, along=0.022):
+    """{`name:0..3`}: a hand closed on a round grip lying in it at each of grip.TILTS, the thumb going from the one to the next and not by another way about."""
+    out, found = {}, []
+    order = sorted(range(len(grip.TILTS)), key=lambda i: abs(grip.TILTS[i] - 35))  # (found first where a grip mostly lies, then outward from there)
+    seen = {}
+    for i in order:
+        near = min(seen, key=lambda j: abs(j - i)) if seen else None
+        out[f'{name}:{i}'] = closed(LAY, Thing(at, -grip.fist(grip.TILTS[i])[:, 1], r), along=along, start=None if near is None else seen[near], found=found)
+        seen[i] = found[-1]
+    return {f'{name}:{i}': out[f'{name}:{i}'] for i in range(len(grip.TILTS))}
+
+
+def leaning(w):
+    """A palm over the head of a stick, the fingers let down over the front of it and the thumb along its side."""
+    r, stem, up = HEADS[w]
+    down = -grip.palm()[:, 1]
+    knob = Knob(grip.PALM, down, r, stem, up)
+    side = np.array([0.42, -0.30, 0.86])
+    side = side - down * (side @ down) * 0.5
+    out = closed(LAY, knob, share=0.0, tip=knob.at + side / np.linalg.norm(side) * (r + G.THICK['thumb'][2] - SOFT), spreads=(5, 1, -3, -7))
+    out[11:14] = [rx(-7) @ rz(80), rz(34), rz(20)]  # (the little finger goes by the side of the knob, bent as the one beside it)
+    return out
 
 
 def right():
-    out = {f'grip:{w}': closed(PALM, Thing(grip.CENTRE, -grip.of(w)[:3, 1], r), along=0.030 if w in ('rapier', 'razor') else 0.022) for w, r in HANDLES.items()}
+    out = {}
+    for w, r in HANDLES.items():
+        out.update(slanted(f'grip:{w}', grip.CENTRE, r, along=0.030 if w in ('rapier', 'razor') else 0.022))
+    out.update({f'palm:{w}': leaning(w) for w in HEADS})
     out['fist'] = closed(rz(-8), Thing((0.020, -0.080, 0.0), (0, 0.05, 1), 0.012))
     out['rest'] = loose([(16, 20, 12), (21, 25, 14), (26, 29, 16), (30, 32, 17)], (3, 1, -1, -4), (6, 8, 10))
     out['open'] = loose([(2, 6, 4), (4, 8, 5), (6, 10, 6), (6, 12, 7)], (9, 2, -5, -13), (-8, 0, 2))
@@ -199,8 +252,8 @@ def left():
     out['syringe'] = off('syringe', 0.017, tip=np.array([0.030, -0.052, 0.062]))
     out['flask'] = off('flask', 0.044)
     out['powder'] = off('powder', 0.030)
-    out['haft'] = off('haft', 0.0155, palm=rx(16) @ rz(-10))
-    out['sheath'] = off('sheath', 0.0172, palm=PALM, along=0.022)
+    for item, thick in (('haft', 0.0155), ('sheath', 0.0172)):  # what he takes hold of with both hands, or beats aside with: as slanted in this one as in the other
+        out.update({k: mirrored(v) for k, v in slanted(item, np.asarray(grip.OFF[item]['at'], float) * [-1, 1, 1], thick).items()})
     pinch = np.array([0.034, -0.118, 0.042])
     out['match'] = mirrored([np.eye(3), *closed(np.eye(3), Thing(pinch, (0.1, 0.3, 0.95), 0.006), along=0.0, tip=pinch + [0.004, 0.004, 0.004])[1:]])
     out['book'] = mirrored(loose([(14, 14, 8), (12, 14, 8), (13, 15, 8), (16, 16, 9)], (10, 2, -5, -13), (-10, 2, 4)))

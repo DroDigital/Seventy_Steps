@@ -27,12 +27,18 @@ def arms(k, R=None, L=None, w='cane'):
     return k
 
 
-def again(t, w, keep, back):
-    """An axe let go of by the left hand and caught again, over these frames."""
-    if w != 'axe':
-        return t
-    k = t.copy().both(-0.235, pole=(0.5, -0.8, 0.1))
-    return Take.mix(t, k, np.maximum(M.ramp(t.t, keep + 5, keep), M.ramp(t.t, *back)), legs=0.0)
+def eased(t, w, keep=None, back=None, pin=None, quick=2.0, **kw):
+    """Both arms put to what has befallen them as a man's would go (motion/wrist.py), the first frame and the last as they are (`pin`). An axe is let go of by the left hand by the frame `keep`
+    and caught again over the frames `back`."""
+    n = t.n - 1
+    pin = (0, n) if pin is None else pin
+    t.settle('R', roll=0.4, quick=quick, pin=pin, **kw)
+    if w == 'cane':
+        return t.settle('L', roll=0.0, line=kw.get('line', 0.5), quick=quick, pin=pin)
+    if w == 'axe' and back is not None:
+        k = t.copy().both(-0.235, pole=(0.5, -0.8, 0.1), pin=pin).clasped(-0.235, quick=quick, pin=pin)
+        t = Take.mix(t, k, np.maximum(M.ramp(t.t, keep + 5, keep) if keep is not None else 0, M.ramp(t.t, *back)), legs=0.0)
+    return t.elbowed('L', quick=quick, pin=pin).limber('L')
 
 
 def stagger(w):
@@ -43,13 +49,13 @@ def stagger(w):
     y = float(M.euler_of(r.C)[0, 1])
     lead, rear, (fx, fz, fy), (bx, bz, by) = boots_of(w)
     s = 1 if lead == 'L' else -1
-    hit = arms(turned(r, y - 26 * s, -15, -7 * s, hips=(0.0, -0.02, -0.07), H=(10, 10 * s, -7 * s)), (-18, 0, -26), (-30, 0, 26))
-    fold = arms(turned(r, y - 14 * s, 26, -9 * s, hips=(0.01, -0.095, -0.115), H=(24, 5 * s, -4 * s)), (12, 0, -14), (-12, 0, 10))
+    hit = arms(turned(r, y - 26 * s, -15, -7 * s, hips=(0.0, -0.02, -0.07), H=(10, 10 * s, -7 * s)), (-18, 0, -26), (-30, 0, 26) if s > 0 else (-12, 0, -24))  # (the rapier's rear hand is up already: it falls)
+    fold = arms(turned(r, y - 14 * s, 26, -9 * s, hips=(0.01, -0.095, -0.115), H=(24, 5 * s, -4 * s)), (12, 0, -14), (-12, 0, 10) if s > 0 else (-8, 0, -30))
     catch = arms(turned(r, y - 5 * s, 22, -4 * s, hips=(0.0, -0.085, -0.06), H=(12, 0, 0)), (4, 0, -8), (-6, 0, 6))
     t = Take.keyed(n, [(0, r), (3, hit), (9, fold), (17, catch), (n, r)], lag={'hips': 0.0, 'B': 0.0, 'T': 0.0, 'C': -0.6, 'H': 1.2, 'R': 1.4, 'L': 1.2, 'hand': 1.6})
     t.steps(rear, (bx, bz, by), [(2, 8, bx * 1.12, bz - 0.17, by, .06, 16), (20, 28, bx, bz, by, .05)], out=.3, heel=[(0, 4), (10, 18), (18, 10), (n, 4)])
     t.steps(lead, (fx, fz, fy), [(8, 15, fx, fz - 0.10, fy, .05, 6), (25, 32, fx, fz, fy, .04)], out=.15)
-    return Played(m, f'{w}.stagger', again(t, w, 0, (n - 12, n - 4)), drawn=False)
+    return Played(m, f'{w}.stagger', eased(t, w, 0, (n - 12, n - 4)), drawn=False)
 
 
 def guard_break(w):
@@ -66,11 +72,12 @@ def guard_break(w):
     reel = P((0.0, 0.76, -0.17), (4, -26 * s, 0), (2, -40 * s, -3), (2, -52 * s, -6), (12, 12 * s, -8), R=((-0.55, 1.12, -0.24), (128, 2), (60, -60), (-0.6, -0.5, -0.6)), L=((0.44, 1.16, 0.14), (0.6, -0.7, -0.4)))
     drop = P((0.0, 0.735, -0.10), (12, -14 * s, 0), (24, -16 * s, 0), (34, -18 * s, -3), (28, 4 * s, 0), R=((-0.44, 0.93, 0.06), (70, -22), (90, -60), (-0.7, -0.3, -0.6)), L=((0.24, 0.92, 0.34), (0.8, -0.5, -0.3)))
     pant = P((0.0, 0.755, -0.07), (10, -12 * s, 0), (20, -12 * s, 0), (28, -13 * s, -2), (18, 2 * s, 0), R=((-0.43, 0.96, 0.08), (66, -24), (90, -60), (-0.7, -0.3, -0.6)), L=((0.24, 0.97, 0.33), (0.8, -0.5, -0.3)))
-    t = Take.keyed(n, [(0, g), (2, jolt), (7, burst), (14, reel), (25, drop), (36, pant), (44, bent(pant, (0, -0.012, 0), C=(3, 0, 0))), (52, pant), (n, r)],
+    up = [(n - 12, P((0.0, 0.80, -0.05), (7, -13, 0), (13, -16, 0), (15, -22, 0), (10, 0, 0), R=((-0.29, 1.05, 0.33), (116, 26), (-30, 60), (-0.75, -0.6, -0.1)), L=((0.02, 0.96, 0.42), (0.7, -0.7, 0.0))))] if w == 'axe' else []  # (swung up before him, for the left hand to catch)
+    t = Take.keyed(n, [(0, g), (2, jolt), (7, burst), (14, reel), (25, drop), (36, pant), (44, bent(pant, (0, -0.012, 0), C=(3, 0, 0))), (52 if not up else 50, pant), *up, (n, r)],
                    lag={'hips': 0.0, 'B': 0.0, 'T': 0.0, 'C': 0.0, 'H': 1.5, 'R': 0.0, 'L': 0.8, 'hand': 1.0})
     t.steps(rear, (bx, bz, by), [(2, 8, bx * 1.1, bz - 0.20, by, .07, 16), (17, 24, bx * 1.15, bz - 0.13, by, .06, 14), (50, 59, bx, bz, by, .06)], out=.35, heel=[(0, 4), (10, 20), (27, 26), (48, 20), (n, 4)])
     t.steps(lead, (fx, fz, fy), [(8, 15, fx, fz - 0.20, fy, .06, 8), (57, 65, fx, fz, fy, .05)], out=.2)
-    return Played(m, f'{w}.guardBreak', again(t, w, 0, (n - 26, n - 12)), drawn=False)
+    return Played(m, f'{w}.guardBreak', eased(t, w, 0, (n - 21, n - 10)), drawn=False)
 
 
 def parried(w):
@@ -92,7 +99,7 @@ def parried(w):
                    lag={'hips': 0.0, 'B': 0.4, 'T': 0.2, 'C': 0.0, 'H': 1.5, 'R': -0.6, 'L': 1.5, 'hand': 0.4})
     t.steps(rear, (bx, bz, by), [(4, 11, bx * 1.2, bz - 0.19, by - 12 * s, .08, 16), (20, 27, bx * 1.2, bz - 0.13, by - 6 * s, .05, 12), (70, 79, bx, bz, by, .06)], out=.35, heel=[(0, 10), (13, 14), (30, 24), (68, 20), (n, 4)])
     t.steps(lead, (fx, fz, fy), [(11, 18, fx * 1.1, fz - 0.13, fy, .06, 8), (79, 88, fx, fz, fy, .05)], out=.25)
-    return Played(m, f'{w}.parried', again(t, w, 0, (n - 24, n - 12)), drawn=False)
+    return Played(m, f'{w}.parried', eased(t, w, None, (n - 24, n - 12), pin=(n,)), drawn=False)
 
 
 THICK = {'cane': 0.02, 'axe': 0.03, 'razor': 0.02, 'cutlass': 0.055, 'rapier': 0.06}  # how far a weapon's line is over the ground it lies on: its guard, or its head's cheek
@@ -107,9 +114,9 @@ def lay_down(t, by, s='R', item='sheath', length=0.94, thick=0.02, lies=104):
     head = M.unit((A - E) * [1, 0, 1])
     head[:lies] = head[lies]  # (which way that is means nothing while the forearm is upright)
     flat = M.look(head, np.cross(up, head) * (1.0 if s == 'R' else -1.0))
-    H, g = M.between(t.C @ t.hand[s], flat, by), t.held(s, item)[2]
+    H, (g, off) = M.between(t.C @ t.hand[s], flat, by), t.grasp(s, item)
     for _ in range(4):  # (it is held off the wrist, so turning the hand moves it)
-        o, d = t.wrist_at(s) + H @ g[:3, 3], -(H @ g[:3, :3])[:, :, 1]
+        o, d = t.wrist_at(s) + np.einsum('nij,nj->ni', H, off), -(H @ g)[:, :, 1]
         H = M.aligned(d, d + up * (np.maximum(thick - o[:, 1] - d[:, 1] * length, 0) / length)[:, None]) @ H
     t.hand[s] = M.T(t.C) @ H
     short = np.maximum(thick - t.held(s, item)[0][:, 1], 0)
@@ -148,7 +155,9 @@ def death(w):
         lay_down(t, M.ramp(f, 74, 94), 'L', length=0.92)
     start = r.at(np.zeros(n + 1))
     t = Take.mix(start, t, M.ramp(f, -1, 7), legs=M.ramp(f, 0, 12))
-    return Played(m, f'{w}.death', again(t, w, 0, (n + 40, n + 60)), root=np.zeros((n + 1, 3)), cap=False)
+    fallen = M.ramp(f, 74, 92)  # (what lies on the ground lies as it was laid)
+    t = dodges.off_ground(eased(t, w, pin=(0,), line=0.35 + 4.0 * fallen), w)
+    return Played(m, f'{w}.death', t, root=np.zeros((n + 1, 3)), cap=False)
 
 
 def build():

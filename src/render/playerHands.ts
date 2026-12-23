@@ -1,19 +1,21 @@
 /**
  * The investigator's gloves and sleeves (2026-12-22, the body of public/people/investigator.s7m; render/playerBody.ts): how each hand closes on what it holds, and the bones
  * that carry a sleeve between two joints. The holds themselves are baked (`data/player/playerHands`, tools/player/body/holds.py: every finger curled until it lies on the
- * thing); here one goes into the next a finger at a time, a grip tightens for a blow, an axe's haft is taken hold of as the left palm comes to it, and an empty hand opens,
- * trails and braces with what he does. Additive: the wrists, and all the game reads by them, are the clips'.
+ * thing); here one goes into the next a finger at a time, a weapon's grip is closed on however it lies aslant in the fist (weaponHold.ts) and its knob as it comes under the palm, a
+ * grip tightens for a blow, an axe's haft is taken hold of as the left palm comes to it, and an empty hand opens, trails and braces with what he does. Additive: the wrists, and
+ * all the game reads by them, are the clips'.
  */
 
 import * as THREE from 'three';
 import { wrapAngle } from '../core/geom';
 import { PLAYER_HANDS } from '../data/player/playerHands';
-import { PLAYER_GRIP_ALONG, PLAYER_GRIP_CENTRE } from '../data/player/playerIndex';
+import { PLAYER_HOLD } from '../data/player/playerIndex';
 import type { Figure } from './figures';
 import type { FigureSkin } from './figureSkin';
 import { breathe } from './playerActing';
 import { clipOf } from './playerClips';
 import type { PoseInput } from './poses';
+import { alongOf, betweenTilts, palmShare, slantOf } from './weaponHold';
 
 const { lerp, smoothstep } = THREE.MathUtils;
 const JOINTS = 16; // palm, the thumb's root, three for each finger, the thumb's two
@@ -76,48 +78,81 @@ function lay(joints: readonly THREE.Object3D[], from: readonly THREE.Quaternion[
   for (let i = 0; i < JOINTS; i++) joints[i].quaternion.copy(from[i]).slerp(to[i], k(FINGER[i]));
 }
 
-/** What each hand closes round at the Alert's wheel: its rim is about as thick as a haft. */
-const WHEEL = { R: 'axe', L: 'haft' } as const;
+const newHold = (): THREE.Quaternion[] => Array.from({ length: JOINTS }, () => new THREE.Quaternion());
+const GRIP = { R: newHold(), L: newHold() };
+
+/** A hand closed on a grip that lies `slant` degrees below square in it, and by the share `leant` over a knob under its palm. */
+function closedOn(side: Side, name: string, slant: number, leant = 0, knob = ''): THREE.Quaternion[] {
+  const out = GRIP[side];
+  const [i, j, k] = betweenTilts(slant);
+  const [from, to] = [hold(side, `${name}:${i}`), hold(side, `${name}:${j}`)];
+  for (let n = 0; n < JOINTS; n++) out[n].copy(from[n]).slerp(to[n], k);
+  if (leant > 0 && PLAYER_HANDS[side][knob]) {
+    const over = hold(side, knob);
+    for (let n = 0; n < JOINTS; n++) out[n].slerp(over[n], leant);
+  }
+  return out;
+}
+
+/** What each hand closes round at the Alert's wheel, or on a rein: a rim is about as thick as his stick, or a haft. */
+const WHEEL = { R: 'cane', L: 'haft' } as const;
+const SHEATH = 40; // degrees below square the sheath lies in his left hand (grip.py `OFF`)
 const [palm, haft, line] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
 
 /** Struck from his hold, struck down, or thrown forward on it, his fingers open as the hand goes; and the frame from which they may close on it again. */
 const SPRUNG: Readonly<Record<string, number>> = { guardBreak: 20, stagger: 20, roll: 12, death: Infinity };
 
-/** How far his left hand has hold of what is in his right, 0 to 1, by how near its palm is to it: he lets go of an axe to fall, to throw, to be struck, and takes it up again. */
-function onHaft(f: Figure, weapon: 'axe' | 'cane'): number {
-  for (const h of [f.handR, f.handL]) h.updateWorldMatrix(true, false);
-  const [x, y, z] = PLAYER_GRIP_CENTRE;
-  palm.set(-0.029, y, 0).applyMatrix4(f.handL.matrixWorld);
-  haft.set(x, y, z).applyMatrix4(f.handR.matrixWorld);
-  line.set(...PLAYER_GRIP_ALONG[weapon]).transformDirection(f.handR.matrixWorld);
+/** How far his left hand has hold of what is in his right, 0 to 1, by how near its palm is to it: he lets go of an axe to fall, to throw, to be struck, and takes it up again. `line` is left as the way it runs. */
+function onHaft(f: Figure): number {
+  for (const h of [f.hold!, f.handL]) h.updateWorldMatrix(true, false);
+  palm.set(-0.029, PLAYER_HOLD.centre[1], 0).applyMatrix4(f.handL.matrixWorld);
+  haft.set(...PLAYER_HOLD.seat).applyMatrix4(f.hold!.matrixWorld);
+  line.set(0, -1, 0).transformDirection(f.hold!.matrixWorld);
   palm.sub(haft);
   const along = palm.dot(line);
   if (Math.abs(along) > 0.6) return 0;
   return 1 - smoothstep(palm.addScaledVector(line, -along).length(), 0.012, 0.11);
 }
 
+const back = new THREE.Matrix4();
+/** How far below square what runs along `line` in the world lies in his left hand. */
+function slantInLeft(f: Figure): number {
+  line.transformDirection(back.copy(f.handL.matrixWorld).invert());
+  return slantOf(line.z < 0 ? line.negate() : line);
+}
+
 function rightHand(f: Figure, joints: readonly THREE.Object3D[], p: PoseInput | undefined): void {
   const weapon = f.held?.bare ? WHEEL.R : Object.entries(f.arms ?? {}).find(([, m]) => m.visible)?.[0].replace('_drawn', '');
   const cue = p?.def?.hit?.window ?? p?.def?.parry;
   const squeeze = p && cue ? smoothstep(p.frame, 0, cue[0]) * (1 - smoothstep(p.frame, cue[1], p.def!.frames - 1)) : p?.guard ? 0.5 : 0;
+  const leant = weapon ? palmShare(alongOf(f.hold!.quaternion, line)) : 0;
+  const about = weapon ? closedOn('R', `grip:${weapon}`, slantOf(line), leant, `palm:${weapon}`) : hold('R', 'fist');
   // the grip is eased between blows, the little finger first, and closes from it for the next
-  lay(joints, hold('R', 'rest'), hold('R', weapon ? `grip:${weapon}` : 'fist'), (i) => 0.965 - 0.012 * (i === 4 ? 1 : i) + (0.035 + 0.012 * (i === 4 ? 1 : i)) * squeeze);
+  lay(joints, hold('R', 'rest'), about, (i) => 0.965 - 0.012 * (i === 4 ? 1 : i) + (0.035 + 0.012 * (i === 4 ? 1 : i)) * squeeze);
 }
 
 function leftHand(f: Figure, joints: readonly THREE.Object3D[], p: PoseInput | undefined, armed: boolean): void {
   const release = f.skin?.release;
   // What was thrown is hidden on the frame it is let go: the same hold is kept on both sides of it until the last fingertip has left.
+  if (p?.offered) { // held out open, cupped a little, and closed on what is laid in it
+    const { out, closed } = p.offered;
+    const cupped = (i: number): number => 0.22 + 0.05 * i;
+    for (let i = 0; i < JOINTS; i++) joints[i].quaternion.copy(hold('L', 'open')[i]).slerp(hold('L', 'fist')[i], lerp(cupped(FINGER[i]), 0.86, smoothstep(closed, 0.04 * FINGER[i], 0.8 + 0.04 * FINGER[i])));
+    if (out < 1) for (let i = 0; i < JOINTS; i++) joints[i].quaternion.copy(a.copy(hold('L', 'rest')[i]).slerp(joints[i].quaternion, smoothstep(out, 0, 0.7)));
+    return;
+  }
   const prop = release !== undefined && p?.move ? clipOf(p.weapon ?? 'cane', p.move)?.props[0] : f.held?.props[0];
   const visible = f.gun?.visible ? 'gun' : Object.entries(f.props ?? {}).find(([, m]) => m.visible)?.[0];
   const drawing = !p?.move && (p?.draw ?? 0) > 0 && p?.draw !== 1; // the blade on its way out of the cane, or into it: his hand is on the sheath before they part
   const item = prop ?? visible ?? (f.held?.bare ? WHEEL.L : drawing ? 'sheath' : armed ? undefined : 'fist');
   const rest = hold('L', 'rest');
-  if (!item || !PLAYER_HANDS.L[item]) {
+  const bar = item === 'sheath' ? SHEATH : item === WHEEL.L ? slantOf(alongOf(f.hold!.quaternion, line)) : null; // (both hands lie on a rim or a rein alike)
+  if (!item || (bar === null && !PLAYER_HANDS.L[item])) {
     const open = Array.from({ length: 5 }, (_, i) => openness(p, i));
-    const two = f.arms?.axe?.visible ? 'axe' : f.arms?.cane?.visible ? 'cane' : null; // what he takes in both hands: the axe, and the sword-cane while it is whole
+    const two = f.arms?.axe?.visible ? 'haft' : f.arms?.cane?.visible ? 'sheath' : null; // what he takes in both hands: the axe, and the sword-cane while it is whole
     const torn = p?.move && p.frame < (SPRUNG[p.move] ?? 0) ? Math.max(0, 1 - p.frame / 3) : 1;
-    const on = two ? onHaft(f, two) * torn : 0;
-    const about = hold('L', two === 'cane' ? 'sheath' : 'haft');
+    const on = two ? onHaft(f) * torn : 0;
+    const about = two && on > 0 ? closedOn('L', two, slantInLeft(f)) : rest;
     for (let i = 0; i < JOINTS; i++) {
       const k = open[FINGER[i]];
       joints[i].quaternion.copy(rest[i]).slerp(k < 0 ? hold('L', 'fist')[i] : hold('L', 'open')[i], Math.abs(k));
@@ -125,7 +160,7 @@ function leftHand(f: Figure, joints: readonly THREE.Object3D[], p: PoseInput | u
     }
     return;
   }
-  const held = hold('L', item);
+  const held = bar === null ? hold('L', item) : closedOn('L', item, bar);
   const [frame, def] = [p?.frame ?? 0, p?.move ? p.def : undefined];
   // taken up over the first frames of a move and let go over its last; the sheath is in his hand from the draw on
   const kept = item === 'sheath';

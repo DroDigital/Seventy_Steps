@@ -12,7 +12,7 @@ import { courtPlaces } from '../data/finale';
 import type { SetLook } from '../world/props';
 import { worldLayout } from '../world/placements';
 import { tallMan, type TallMan } from './finaleMan';
-import { crumbleOf, finaleHand, finaleScene, graspOf, stepHand } from './finalePose';
+import { crumbleOf, finaleHand, finaleScene, reachOf, stepHand } from './finalePose';
 import { modelPiecesOf, modelsReady } from './modelKit';
 import type { Rgb } from './palette';
 import type { PropMat } from './propShapes';
@@ -26,8 +26,9 @@ const MAT: Partial<Record<PropMat, WorldMaterialOptions>> = {
   slab: { texture: 'slab', seed: 5, vertexColors: true, vary: 0.4 },
 };
 
-const HOLD = new THREE.Vector3(0.02, -0.05, 0.07);
-const wrist = new THREE.Vector3();
+// the key laid across his open left palm, in the hand's own frame (playerFrame.ts): its shaft along the roots of his fingers, its bow out past his thumb
+const [HOLD, LAID] = [new THREE.Vector3(-0.026, -0.074, -0.1), new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0))];
+const [palm, laid, hung] = [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Quaternion()];
 
 function model(look: SetLook, key: boolean): THREE.Group {
   const g = new THREE.Group();
@@ -88,18 +89,19 @@ export function createFinaleLook(scene: THREE.Scene): FinaleLook {
         clock.rotation.y = at.clock.yaw;
       }
       const hand = finaleHand();
-      const k = graspOf();
       const fall = crumbleOf();
-      if (hand && (k > 0.02 || fall > 0)) {
-        hand.updateWorldMatrix(true, false);
-        wrist.copy(HOLD);
-        hand.localToWorld(wrist);
-        key.position.lerpVectors(hover, wrist, fall > 0 ? 1 : Math.min(1, k));
-        key.quaternion.copy(hand.quaternion);
-        key.rotateX(0.7);
-      } else if (at) {
+      if (at) {
         key.position.copy(hover);
         key.rotation.set(0.22 + Math.sin(time * 0.9) * 0.06, at.key.yaw + Math.sin(time * 0.55) * 0.28, 0.06);
+      }
+      if (hand && reachOf() > 0 && at) { // it comes to him as his hand comes up, and is laid in it
+        hand.updateWorldMatrix(true, false);
+        const k = fall > 0 ? 1 : THREE.MathUtils.smootherstep(reachOf(), 0.1, 1);
+        hand.localToWorld(palm.copy(HOLD));
+        hand.getWorldQuaternion(laid).multiply(LAID);
+        hung.copy(key.quaternion);
+        key.position.lerp(palm, k).y += 0.16 * Math.sin(Math.PI * k);
+        key.quaternion.slerpQuaternions(hung, laid, THREE.MathUtils.smoothstep(k, 0.35, 1));
       }
       key.visible = !!sign && show && fall < 0.98;
       key.scale.setScalar(Math.max(0.001, 1 - fall));

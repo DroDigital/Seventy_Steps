@@ -1,55 +1,83 @@
-"""How the investigator's right hand holds a weapon (2026-12-09): a hammer grip, the haft across the palm, not along the forearm.
+"""How the investigator's right hand holds a weapon. The weapon has a joint of its own in the hand (`hold`, frame.py; 2026-12-23), for a hand does not carry a thing always the one way:
 
-Until now the weapon in his right hand ran on straight from the forearm (the hand's own -y) and he held it at its very end, so an axe was an arm a metre longer
-and a stick's knob sat inside his cuff. Now the fist closes on a channel across the palm's crease, a little below the knuckles of the back of the hand: from the
-heel of the hand (the little finger's side, nearer the wrist) to between the thumb and the index finger, tilted `TILT` degrees below square to the forearm, as a
-hand's oblique grip is. The weapon leaves the fist on the thumb's side; what lies behind the little finger (a pommel, an axe's knob) shows there. Its edge faces the
-knuckles' side, as a punch leads with them: a cut leads with the fist's knuckles and a knuckle-bow or a shell covers them.
+- In the FIST a grip lies aslant across the palm, from between the thumb and the index finger to the heel of the hand, and the weapon leaves it on the thumb's side. How far aslant is
+  the hand's to choose: square across it and past square an axe hangs back over the shoulder (`TILTS[0]`), well down along the palm a blade runs on from the arm in a thrust
+  (`TILTS[-1]`), and between the two is every blow (`TILT`). Its edge faces the knuckles' side: a cut leads with them, and a knuckle-bow or a shell covers them.
+- Under the PALM the sword-cane, whole, is the walking-stick it passes for: the hand laid over the silver knob, the stick going down out of the palm, free to lean in it any way. (So
+  too the cutlass, stood on its point, when he kneels.)
 
-A weapon is still modelled as before (model_arms.py: in its own frame, the grip on the line (0, y, 0.02), the business end down -y, its edge +z), with the middle
-of the fist on it at `SEAT`; `GRIP` places that frame in the hand's. A clip keys the weapon, not the hand (Swing's `blade` and `toward`, Grip's `aim` and `edge`):
-motion/take.py turns the hand so the weapon points where the key says, and swings the elbow so the wrist is wrung as little as it can be.
+Before, the weapon was fast in the hand at one slant, forty degrees below square, and the wrist had to do all the rest: at his ease with his stick, and in most blows, it was bent sixty to
+eighty degrees toward the little finger, twice as far as a wrist goes.
+
+A weapon is modelled in its own frame (model_arms.py): the grip on the line (0, y, 0.02), the business end down -y, its edge +z. `fist` and `palm` are the turns of that frame in the hand's,
+and `place` where its origin then is: the middle of the fist on `SEAT`, or the middle of the knob (`KNOBS`) under the palm at `PALM`, and by degrees between the two as the weapon comes round
+from the one to the other (`share`). src/render/weaponHold.ts does the same sums from the numbers bake.py writes. A clip keys the weapon, not the hand: motion/wrist.py finds the hand.
 """
 import numpy as np
 
-TILT = 40.0  # degrees: the channel below square to the forearm (0: across the palm as a hammer's; 90: on along the forearm, the old hold)
-TILTS = {'rapier': 62.0}  # a rapier lies along the forearm, a finger over its quillon: its point goes where the arm does without the wrist breaking to it
-CENTRE = np.array([0.012, -0.074, 0.0])  # the channel's middle in the hand's frame (wrist at the origin, fingers down -y, palm toward +x, thumb toward +z)
+TILT = 50.0  # degrees: a grip's line in the fist below square to the forearm (0: across the palm as a hammer's; 90: on along the forearm)
+TILTS = (-12.0, 12.0, 35.0, 58.0)  # from past square, a haft let lie back over his shoulder, to the flattest it lies: the fingers' closing is baked at these (body/holds.py)
+LAY = (8.0, -10.0)  # degrees: how the palm lies on what the fist holds, at the wrist: toward the little finger, and back
+CENTRE = np.array([0.012, -0.074, 0.0])  # the middle of the fist in the hand's frame (wrist at the origin, fingers down -y, palm toward +x, thumb toward +z)
 SEAT = np.array([0.0, -0.06, 0.02])  # the same point in a weapon's own frame
+PALM = np.array([0.0475, -0.062, 0.004])  # the middle of the knob under his palm, in the hand's frame...
+KNOBS = {'cane': 0.026, 'cutlass': -0.021, 'axe': 0.218}  # ...and how far up its own line it is: three centimetres under the top of a stick's knob, or of the cutlass's cap or the axe's butt, that he bows over when he kneels
+LEAN = (16.0, 6.0)  # degrees the stick runs off square to the palm as he stands with it: toward the fingers, and toward the thumb
+SHARE = (0.30, 0.85)  # how far the weapon's line is out of the palm (its x in the hand's frame) as it leaves the fist, and when it is wholly under the palm
 
 
-def _rot(tilt=TILT):
-    t = np.radians(tilt)
-    along = np.array([0.0, -np.sin(t), np.cos(t)])  # the weapon's way out of the fist, by the thumb
-    edge = np.array([0.0, -np.cos(t), -np.sin(t)])  # square to it, on the knuckles' side: a cut leads with the fist's knuckles, as a punch does
-    return np.column_stack([np.cross(-along, edge), -along, edge])  # the weapon's axes (x, y, z) in the hand's frame: a turn about x
+def fist(tilt=TILT):
+    """(..., 3, 3) a weapon's axes in the hand's frame, its line `tilt` degrees below square: a turn about x."""
+    t = np.radians(np.asarray(tilt, float))
+    z, o = np.zeros_like(t), np.ones_like(t)
+    along = np.stack([z, -np.sin(t), np.cos(t)], -1)  # the weapon's way out of the fist, by the thumb
+    edge = np.stack([z, -np.cos(t), -np.sin(t)], -1)  # square to it, on the knuckles' side
+    return np.stack([np.cross(-along, edge), -along, edge], -1) + 0 * o[..., None, None]
 
 
-ROT = _rot()
-GRIP = np.eye(4)  # a weapon's frame in the hand's: x_hand = GRIP @ x_weapon
-GRIP[:3, :3] = ROT
-GRIP[:3, 3] = CENTRE - ROT @ SEAT
-ALONG = -ROT[:, 1]  # the channel's direction in the hand's frame, toward the business end
+def palm(fingers=LEAN[0], thumb=LEAN[1]):
+    """(..., 3, 3) the stick's axes in the hand's frame with its knob under the palm, leant by so many degrees toward the fingers and the thumb: come to from the fist the short way."""
+    a, b = np.radians(np.asarray(fingers, float)), np.radians(np.asarray(thumb, float))
+    a, b = np.broadcast_arrays(a, b)
+    size = np.maximum(np.hypot(a, b), 1e-9)
+    d = np.stack([np.cos(size), -np.sin(size) * a / size, np.sin(size) * b / size], -1)
+    base = fist()
+    return _aligned(-base[:, 1], d) @ base
 
 
-def of(weapon):
-    """The frame `weapon` has in the right hand (4 x 4: x_hand = m @ x_weapon)."""
-    if weapon not in TILTS:
-        return GRIP
-    m = np.eye(4)
-    m[:3, :3] = _rot(TILTS[weapon])
-    m[:3, 3] = CENTRE - m[:3, :3] @ SEAT
-    return m
+def _aligned(u, v):
+    """The shortest turns taking the unit vector `u` to `v` (..., 3)."""
+    c = np.cross(np.broadcast_to(u, v.shape), v)
+    w = (u * v).sum(-1)
+    k = np.zeros(v.shape[:-1] + (3, 3))
+    k[..., 0, 1], k[..., 0, 2], k[..., 1, 2] = -c[..., 2], c[..., 1], -c[..., 0]
+    k -= np.swapaxes(k, -1, -2)
+    return np.eye(3) + k + k @ k / (1 + w)[..., None, None]
 
 
-def in_hand(shape, weapon=None):
-    """A Shape modelled in a weapon's own frame, placed in the right hand's (a rotation: the faces keep their winding)."""
-    return placed(shape, of(weapon))
+def share(R):
+    """(...) how much of the hold is the palm's, 0 in the fist and 1 with the knob under it, by which way the weapon runs in the hand."""
+    u = np.clip((-R[..., 0, 1] - SHARE[0]) / (SHARE[1] - SHARE[0]), 0, 1)
+    return u * u * (3 - 2 * u)
 
 
-def placed(shape, m):
-    from kit import Shape
-    return Shape(shape.v @ m[:3, :3].T + m[:3, 3], shape.f, shape.c, shape.tag, shape.g)
+def knob(weapon='cane'):
+    return np.array([0.0, KNOBS.get(weapon, KNOBS['cane']), 0.02])
+
+
+def seat(R, weapon='cane'):
+    """(..., 3) the point of the weapon that is held, in its own frame, turned in the hand by `R`."""
+    return SEAT + (knob(weapon) - SEAT) * share(R)[..., None]
+
+
+def centre(R):
+    """(..., 3) where in the hand that point is."""
+    return CENTRE + (PALM - CENTRE) * share(R)[..., None]
+
+
+def place(R, weapon='cane'):
+    """(..., 3) where a weapon's origin is in the hand's frame, turned there by `R`."""
+    return centre(R) - (R @ seat(R, weapon)[..., None])[..., 0]
 
 
 # What the left hand takes up (2026-12-22): each is modelled as a weapon is, its grip on (0, y, 0.02) and its business end down -y, and lies in the hand as a hand holds such a

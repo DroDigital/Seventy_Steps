@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { PLAYER_CLIPS } from '../src/data/player/playerClips';
-import { PLAYER_GRIP_ALONG, PLAYER_JOINTS } from '../src/data/player/playerIndex';
+import { PLAYER_JOINTS } from '../src/data/player/playerIndex';
 import { armedMoves, WEAPON_IDS } from '../src/data/weapons';
 import { COLUMNS, NODES, POINTS } from '../src/render/coatCloth';
 import { bonesNow } from '../src/render/figureBones';
@@ -257,7 +257,7 @@ describe('weight, follow-through and attention', () => {
     for (const weapon of WEAPON_IDS) {
       const point = Array.from({ length: 16 }, (_, i) => {
         pose(f, { ...STILL, stride: (i * Math.PI) / 8, speed: 6.4, weapon });
-        return new THREE.Vector3(...PLAYER_GRIP_ALONG[weapon]).applyQuaternion(f.handR.getWorldQuaternion(world));
+        return new THREE.Vector3(0, -1, 0).applyQuaternion(f.hold!.getWorldQuaternion(world));
       });
       expect(Math.max(...point.flatMap((a) => point.map((b) => a.angleTo(b)))), weapon).toBeGreaterThan(0.15);
     }
@@ -270,7 +270,7 @@ describe('weight, follow-through and attention', () => {
 
   it('keeps the keyed weapon arc throughout every active hit and parry window', () => {
     const f = buildFigure('player'), raw = newPose(), q = new THREE.Quaternion();
-    const chain = ['body', 'torso', 'chest', 'clavR', 'armR', 'elbowR', 'handR'] as const;
+    const chain = ['body', 'torso', 'chest', 'clavR', 'armR', 'elbowR', 'handR', 'hold'] as const;
     for (const weapon of WEAPON_IDS) {
       for (const [move, def] of Object.entries(armedMoves(weapon))) {
         const window = def.hit?.window ?? def.parry;
@@ -305,7 +305,7 @@ describe('weight, follow-through and attention', () => {
     expect(f.skin!.breathing).toBe(1);
   });
 
-  it('rests with his left hand laid on the fist that holds his weapon, or on his knee if that lies beside him, and it stays there as he breathes', () => {
+  it('rests with his left hand about the shaft his other leans on, or laid on that fist, or on his knee if the weapon lies beside him, and it stays there as he breathes', () => {
     const f = buildFigure('player');
     for (const weapon of WEAPON_IDS) {
       const on = weapon === 'razor' || weapon === 'rapier' ? f.kneeL : f.handR;
@@ -313,7 +313,7 @@ describe('weight, follow-through and attention', () => {
         pose(f, { ...STILL, weapon, time: i / 5, kneel: 1 });
         return on.worldToLocal(at(f.handL));
       });
-      expect(apart[0].length(), weapon).toBeLessThan(0.15);
+      expect(apart[0].length(), weapon).toBeLessThan(on === f.kneeL ? 0.15 : 0.22);
       for (const p of apart) expect(p.distanceTo(apart[0]), weapon).toBeLessThan(0.01);
     }
   });
