@@ -259,7 +259,7 @@ export const EN = {
   'hud.guardBroken': 'GUARD BROKEN',
   'hud.reagent': 'REAGENT',
   'hud.revolver': 'REVOLVER',
-  'hud.oil': 'OIL ×{n}',
+  'hud.oil': 'OIL',
   'hud.insight': 'INSIGHT {n}',
   'hud.echoes': 'ECHOES {n}',
   'hud.echoesRecovered': 'ECHOES RECOVERED  +{n}',
