@@ -3,7 +3,11 @@ import { kitOfRoom } from '../src/world/dungeonKit';
 import type { Dungeon } from '../src/world/placements';
 import { bankEnds, grounded } from '../src/world/moundBanks';
 import { DIRS } from '../src/world/worldMap';
+import { hillWorks } from '../src/render/hillWorks';
+import { MOUTH_SIDE } from '../src/world/hillParts';
+import { beforeMouth, hillOf } from '../src/world/moundHill';
 import { FaceGrid, dungeonFaces, pos } from './rayAudit';
+import { faces } from './depthAudit';
 
 /**
  * What stands out of a mound from outside (round 46: a recording showed the top course of a dungeon's outer wall
@@ -62,12 +66,16 @@ function wallShowing(d: Dungeon, face: { tag: string; n: THREE.Vector3 }, o: THR
   const n = face.n;
   if (Math.abs(n.y) > 0.3 || n.x * out.x + n.z * out.z < 0.7) return null; // an inner face or a jamb, not the wall's outside
   const at = o.clone().addScaledVector(dir, t);
+  if (hillOf(d.layout)?.mouths.some((m) => { const w = beforeMouth(m, at.x, at.z); return Math.abs(w.o) < 1 && Math.abs(w.a) < MOUTH_SIDE[0] + 0.05; })) return null; // beside the doorway, within the porch built before it
   if (at.y < d.layout.base + 0.3) return null; // below the ground: the ground itself is not in the geometry
   return { dungeon: d.layout.rooms[0]?.def.id ?? '?', room: room.def.id, key: `${room.def.id} ${part.outer}`, at: pos(at), rise: at.y - d.layout.base, deg, ends: bankEnds(d.layout, d.parts, part).join('/'), span: `${part.min.x},${part.min.z}..${part.max.x},${part.max.z} y${part.min.y}..${part.max.y}` };
 }
 
 export function auditOutside(d: Dungeon): Outside[] {
-  const grid = new FaceGrid(dungeonFaces(d));
+  const seen = dungeonFaces(d);
+  const hill = hillOf(d.layout);
+  if (hill) for (const [mat, geos] of hillWorks(d.layout, hill).groups) for (const g of geos) for (const f of faces(g, `${mat}:works@shell#-`, 'stone')) seen.push(f); // (2026-12-23: what is built at its way in stands before the wall beside it)
+  const grid = new FaceGrid(seen);
   const found = new Map<string, Outside>();
   for (const from of ring(d, grid.bounds)) {
     for (let a = 0; a < AZIMUTHS; a++) {
