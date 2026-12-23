@@ -26,13 +26,14 @@ vec4 indirectLight(vec2 uv, vec3 p, vec3 n, float jitter, bool person) {
     if (any(lessThan(s, vec2(0.0))) || any(greaterThan(s, vec2(1.0)))) continue;
     float ds = texture(tDepth, s).r;
     if (ds >= 0.99999) continue;
+    vec4 source = texture(tScene, s);
+    if (source.a > 1.5) continue; // a flame: no body stands there, and it lights by its own lamp (render/flames.ts FLAME_MARK)
     vec3 q = contactView(s, ds);
     vec3 delta = q - p;
     float dist = max(length(delta), 0.001);
     float cosine = max(0.0, (dot(n, delta) - 0.012) / dist - 0.06);
     occ += cosine * (1.0 - smoothstep(0.3 * uAo.y, uAo.y, dist));
     if (person || uGi.x <= 0.0 || cosine <= 0.0 || dist >= uGi.y) continue;
-    vec4 source = texture(tScene, s);
     if (source.a < 0.9) continue;
     // Reject a sample hidden by intervening geometry. Perspective-correct midpoint.
     vec3 mid = 0.5 * (p + q);

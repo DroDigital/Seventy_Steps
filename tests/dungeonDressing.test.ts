@@ -16,8 +16,8 @@ describe('the dressing of the dungeons (round 30)', () => {
       expect(a.map((p) => `${p.kind}${p.geo.getAttribute('position').count}`), d.layout.def.id).toEqual(b.map((p) => `${p.kind}${p.geo.getAttribute('position').count}`));
       for (const p of a) {
         // (one expect for a piece's every number, not one for each: 2026-12-14, the round's rooms hold millions of them and an expect each took minutes)
-        expect(Array.from(p.geo.getAttribute('position').array).every(Number.isFinite), `${d.layout.def.id} ${p.kind}`).toBe(true);
         expect(p.geo.getAttribute('color'), `${d.layout.def.id} ${p.kind}`).toBeDefined();
+        for (const name of ['position', 'color']) expect(Array.from(p.geo.getAttribute(name).array).every(Number.isFinite), `${d.layout.def.id} ${p.kind}: a ${name} not a number`).toBe(true);
         expect(p.geo.getAttribute('uv'), `${d.layout.def.id} ${p.kind}`).toBeDefined();
       }
       pieces += a.length;
@@ -25,18 +25,24 @@ describe('the dressing of the dungeons (round 30)', () => {
     expect(pieces).toBeGreaterThan(100);
   }, 60_000);
 
-  it('braziers are fires, one flame to each (the pixel flame of worldLights: no cone of their own, round 87), and only where the kit keeps flames', () => {
-    let fires = 0;
+  it('braziers are fires, one flame to each (the pixel flame of worldLights: no cone of their own, round 87), and only where the kit keeps flames; a hearth and a lamp burn in any room, and mend no mind there', () => {
+    let [fires, lamps] = [0, 0];
     for (const d of worldLayout().dungeons) {
       for (const p of dress(d)) {
         if (!p.light) continue;
-        fires++;
         expect(p.geo, `${d.layout.def.id} brazier`).toBeUndefined();
+        if (p.light.kind === 'lamp') { // (2026-12-23: a room's lanterns and its candles, tests/roomLamps.test.ts: they burn whatever the kit's torches do, and mend no mind)
+          lamps++;
+          expect(p.light.mendsSanity).toBe(false);
+          continue;
+        }
+        fires++;
         expect(p.light.kind).toBe('fire');
-        expect(p.kit.flames).toBeGreaterThanOrEqual(0.3);
+        expect(p.kit.flames >= 0.3 || p.light.mendsSanity === false).toBe(true); // (2026-12-23: a kitchen's hearth in a house that keeps few torches: it was laid, and never burned)
         expect(Object.values(KITS)).toContain(p.kit);
       }
     }
     expect(fires).toBeGreaterThan(0);
+    expect(lamps).toBeGreaterThan(30);
   }, 60_000);
 });

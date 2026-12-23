@@ -7,6 +7,7 @@
  */
 
 import * as THREE from 'three';
+import { globeLamp, stormLantern } from '../lampForms';
 import { tint } from '../meshKit';
 import type { Rgb } from '../palette';
 import type { RoomOwnFn } from '../roomOwn';
@@ -26,17 +27,18 @@ function portrait(s: number, y: number, w: number, fish: number, woman: boolean,
   const ground: Rgb = mix([0.16, 0.14, 0.1], [0.08, 0.12, 0.12], k % 2);
   const skin: Rgb = mix([0.7, 0.58, 0.46], [0.5, 0.58, 0.5], fish);
   const trim: Geo[] = [bx(w, h, 0.03, s, y, 0.03, ground)];
-  trim.push(bx(w * 0.62, h * 0.36, 0.02, s, y - h * 0.3, 0.05, woman ? [0.1, 0.12, 0.16] : [0.06, 0.05, 0.05])); // the dark coat or gown
-  trim.push(bx(w * 0.36 * (1 + fish * 0.18), h * 0.36, 0.02, s, y + h * 0.06, 0.055, skin)); // the face: wider as it goes
-  trim.push(bx(w * 0.12 * (1 - fish * 0.5), h * 0.06, 0.02, s, y - h * 0.11, 0.06, mul(skin, 0.85))); // the chin, receding
-  if (woman) trim.push(bx(w * 0.46, h * 0.44, 0.015, s, y + h * 0.14, 0.05, [0.06, 0.05, 0.04])); // her dark hair behind
-  else trim.push(bx(w * 0.3, h * 0.12, 0.02, s, y - h * 0.06, 0.06, mix([0.5, 0.48, 0.46], [0.3, 0.32, 0.3], fish))); // his beard
-  trim.push(bx(w * 0.16 * (1 + fish), h * 0.012, 0.02, s, y - h * 0.03, 0.068, [0.2, 0.1, 0.1])); // the wide mouth
+  // (2026-12-22: each layer of the paint a centimetre before the last, and all at half-centimetres off the wall: its own relief stands at whole ones)
+  trim.push(bx(w * 0.62, h * 0.36, 0.02, s, y - h * 0.3, 0.055, woman ? [0.1, 0.12, 0.16] : [0.06, 0.05, 0.05])); // the dark coat or gown
+  trim.push(bx(w * 0.36 * (1 + fish * 0.18), h * 0.36, 0.02, s, y + h * 0.06, 0.065, skin)); // the face: wider as it goes
+  trim.push(bx(w * 0.12 * (1 - fish * 0.5), h * 0.06, 0.02, s, y - h * 0.11, 0.075, mul(skin, 0.85))); // the chin, receding
+  if (woman) trim.push(bx(w * 0.46, h * 0.44, 0.02, s, y + h * 0.14, 0.045, [0.06, 0.05, 0.04])); // her dark hair behind
+  else trim.push(bx(w * 0.3, h * 0.12, 0.02, s, y - h * 0.06, 0.085, mix([0.5, 0.48, 0.46], [0.3, 0.32, 0.3], fish))); // his beard
+  trim.push(bx(w * 0.16 * (1 + fish), h * 0.012, 0.02, s, y - h * 0.03, 0.095, [0.2, 0.1, 0.1])); // the wide mouth
   const eye = 0.035 * w * (1 + fish * 1.2);
-  const shine = [ball(eye, s - w * (0.08 + fish * 0.03), y + h * 0.1, 0.07, [0.7, 0.74, 0.62], 1, 1), ball(eye, s + w * (0.08 + fish * 0.03), y + h * 0.1, 0.07, [0.7, 0.74, 0.62], 1, 1)]; // the eyes that never close, pale and starting
-  trim.push(ball(eye * 0.45, s - w * (0.08 + fish * 0.03), y + h * 0.1, 0.07 + eye * 0.8, [0.02, 0.02, 0.02], 1, 0), ball(eye * 0.45, s + w * (0.08 + fish * 0.03), y + h * 0.1, 0.07 + eye * 0.8, [0.02, 0.02, 0.02], 1, 0));
+  const shine = [ball(eye, s - w * (0.08 + fish * 0.03), y + h * 0.1, 0.08, [0.7, 0.74, 0.62], 1, 1), ball(eye, s + w * (0.08 + fish * 0.03), y + h * 0.1, 0.08, [0.7, 0.74, 0.62], 1, 1)]; // the eyes that never close, pale and starting
+  trim.push(ball(eye * 0.45, s - w * (0.08 + fish * 0.03), y + h * 0.1, 0.08 + eye * 0.8, [0.02, 0.02, 0.02], 1, 0), ball(eye * 0.45, s + w * (0.08 + fish * 0.03), y + h * 0.1, 0.08 + eye * 0.8, [0.02, 0.02, 0.02], 1, 0));
   const cloth: Geo[] = [];
-  for (const [x0, y0, x1, y1] of [[-1, -1, 1, -1], [-1, 1, 1, 1], [-1, -1, -1, 1], [1, -1, 1, 1]] as const) cloth.push(plank(s + x0 * w / 2, y + y0 * h / 2, s + x1 * w / 2, y + y1 * h / 2, 0.07, 0.14, GILT, 0.08));
+  for (const [x0, y0, x1, y1] of [[-1, -1, 1, -1], [-1, 1, 1, 1], [-1, -1, -1, 1], [1, -1, 1, 1]] as const) cloth.push(plank(s + x0 * w / 2, y + y0 * h / 2, s + x1 * w / 2, y + y1 * h / 2, 0.075, 0.14, GILT, 0.08));
   return { trim, cloth, shine };
 }
 
@@ -62,8 +64,8 @@ const study: RoomOwnFn = (x) => {
   L.add('wood', ...bars.map(fwd));
   for (const e of [-1, 1]) { // its curtains, heavy and stirring in the draught off the sea
     const s = e * (W / 2 + 0.7);
-    L.add('trim', far.g(bar([-W / 2 - 1.4, hi + 0.42, 0.25], [W / 2 + 1.4, hi + 0.42, 0.25], 0.06, 0.06, BRASS)));
-    L.sway('cloth', { pivot: far.p(s, hi + 0.4, 0.25), axis: [1, 0, 0], swing: 0.025, rate: 0.5, phase: e }, ...[0, 1, 2, 3].map((j) => far.g(bx(0.36, hi - 0.1, 0.1, s + (j - 1.5) * 0.33, (hi + 0.3) / 2 + 0.05, 0.22 + (j % 2) * 0.06, mix([0.18, 0.24, 0.22], [0.12, 0.18, 0.16], j % 2)))));
+    if (e < 0) L.add('trim', far.g(bar([-W / 2 - 1.4, hi + 0.42, 0.25], [W / 2 + 1.4, hi + 0.42, 0.25], 0.06, 0.06, BRASS)), ...[-W / 2 - 1.3, 0, W / 2 + 1.3].map((o) => far.g(bx(0.06, 0.06, 0.25, o, hi + 0.42, 0.125, BRASS)))); // its rod, on three brackets
+    L.sway('cloth', { pivot: far.p(s, hi + 0.4, 0.25), axis: [1, 0, 0], swing: 0.025, rate: 0.5, phase: e }, ...[0, 1, 2, 3].map((j) => far.g(bx(0.36, hi - 0.1, 0.1, s + (j - 1.5) * 0.33, (hi + 0.3) / 2 + 0.05, 0.235 + (j % 2) * 0.06, mix([0.18, 0.24, 0.22], [0.12, 0.18, 0.16], j % 2)))));
   }
   L.light('window', ...(far.p(0, 3, 0.9) as [number, number, number]));
   // The portraits: old Ephraim on the one side, Asenath on the other, larger than life, the eyes pale and staring.
@@ -121,9 +123,8 @@ const parlour: RoomOwnFn = (x) => {
     for (let j = 0; j < 4; j++) L.add('trim', w.g(bx(0.5 + (j % 3) * 0.4, 1.4 + (j % 2) * 0.8, 0.02, -7 + j * 4.3, 1.1 + (j % 3) * 0.6, 0.03, mul(SALT, 0.55)))); // the salt coming through
   }
   const move = { pivot: [0, L.h, 0] as const, axis: [1, 0, 0.3] as const, swing: 0.03, rate: 0.6 };
-  L.sway('trim', move, ...strand(0, L.h, 0, 1.6, BRASS, 0.025, 4), turned([[0.001, 0], [0.24, 0.04], [0.3, 0.12], [0.06, 0.16]], 0, L.h - 1.9, 0, BRASS, 12));
-  L.sway('glow', move, turned([[0.12, 0], [0.16, 0.1], [0.12, 0.3], [0.06, 0.34]], 0, L.h - 1.75, 0, [0.9, 0.86, 0.66], 10));
-  L.light('lamp', 0, L.h - 1.6, 0);
+  L.sway('iron', move, ...strand(0, L.h, 0, 1.4, BRASS, 0.025, 4));
+  x.hang(globeLamp(1.1, [0.9, 0.86, 0.66]), [0, L.h - 1.4, 0], move);
 };
 
 /** The hidden laboratory: shelves of what was kept in spirits, pale shapes in green jars, and her chalked figures. */
@@ -149,17 +150,16 @@ const laboratory: RoomOwnFn = (x) => {
 /** The cellar: its low beams, the coal-chute's mouth, cobwebs, a lantern left on a nail where he dug. */
 const cellar: RoomOwnFn = (x) => {
   const L = locOf(x);
-  for (const v of [-5, 0, 5]) L.add('beam', bx(2 * L.half - 1.2, 0.3, 0.3, 0, L.h - 1.1, v, mul(DARK, 1.3)));
+  for (const v of [-5, 0, 5]) L.add('beam', bx(2 * L.half - 0.96, 0.3, 0.3, 0, L.h - 1.1, v, mul(DARK, 1.3))); // from wall to wall
   for (let k = 0; k < 10; k++) { // cobwebs from the beams, grey sheets
     const [u, v] = [-6 + (k % 5) * 3, k < 5 ? -5 : 5];
-    L.add('faint', bx(1.2, 0.5, 0.01, u, L.h - 1.5, v + 0.17, [0.18, 0.18, 0.18], 0, 0.3, (k % 3) * 0.3));
+    L.add('faint', bx(1.2, 0.6, 0.01, u, L.h - 1.46, v + 0.02, [0.18, 0.18, 0.18], 0, 0.12, (k % 3) * 0.12)); // (their heads in the beam)
   }
   const w = face('far', L.half - 0.5);
   if (wallFree(x, 'far', 3, 6)) L.add('wood', w.g(bar([4.5, 1.0, 0.1], [4.5, 3.4, 1.4], 0.9, 0.06, mul(DARK, 1.5))), w.g(bx(1.0, 0.8, 0.03, 4.5, 4.2, 0.03, [0.01, 0.01, 0.01])));
   const move = { pivot: [3, L.h - 1.25, 0] as const, axis: [1, 0, 0] as const, swing: 0.02, rate: 0.7 };
-  L.sway('trim', move, ...strand(3, L.h - 1.25, 0, 0.7, IRON, 0.02, 2), cy(0.12, 0.09, 0.06, 3, L.h - 2.0, 0, IRON, 8));
-  L.sway('glow', move, cy(0.08, 0.08, 0.2, 3, L.h - 2.2, 0, [1, 0.76, 0.42], 8));
-  L.light('lamp', 3, L.h - 2.1, 0, { flame: 0.5 });
+  L.sway('iron', move, ...strand(3, L.h - 1.25, 0, 0.55, IRON, 0.02, 2));
+  x.hang(stormLantern(), [3, L.h - 1.8, 0], move);
 };
 
 const corridor = (dress: (L: Loc, w: ReturnType<typeof face>, k: number) => void, lanes?: (L: Loc, w: ReturnType<typeof face>, x0: number, x1: number) => void): RoomOwnFn => (x) => {
@@ -204,10 +204,11 @@ const dressing = corridor((L, w, k) => {
     L.add('shine', w.g(bx(0.8, 1.8, 0.02, 0, 1.4, 0.1, [0.16, 0.2, 0.2])));
   }
 }, (L, w, x0, x1) => {
-  for (let s = x0 + 0.6; s < x1 - 0.4; s += 0.9) {
+  for (let s = x0 + 0.6, i = 0; s < x1 - 0.4; s += 0.9, i++) {
+    if (i % 4 === 2) continue; // (2026-12-22: a stretch of bare wall between them, for the wall's own torch: it hung on the coats)
     L.add('trim', w.g(bar([s, 2.1, 0.03], [s, 2.15, 0.22], 0.04, 0.04, BRASS)));
     const foul = Math.round(s * 7) % 3 === 0;
-    L.add('cloth', w.g(bx(0.55, 1.3, 0.12, s, 1.4, 0.16, foul ? [0.14, 0.18, 0.14] : [0.16, 0.15, 0.18])));
+    L.add('cloth', w.g(bx(0.55, 1.38, 0.12, s, 1.44, 0.16, foul ? [0.14, 0.18, 0.14] : [0.16, 0.15, 0.18])));
     if (foul) L.add('trim', w.g(bx(0.3, 0.6, 0.02, s, 0.25, 0.24, [0.06, 0.08, 0.06])));
   }
 });

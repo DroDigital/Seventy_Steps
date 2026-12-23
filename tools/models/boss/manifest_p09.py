@@ -16,7 +16,7 @@ add(
     rn('rn_arch_goth', 'Arch_Gothic', STONE, 450, solids='auto'),
     rn('rn_wall_broken', 'Wall_Broken', STONE, 220, solids='box'),
     rn('rn_bricks', 'Bricks', STONE, 160, solids='box'),
-    rn('rn_torch', 'Torch', None, 0, drop='Fire', anchor_of='Fire', solids='none'),
+    rn('rn_torch', 'Torch', None, 0, drop='Fire', anchors=[(-0.006, 0.63, 0.092, 0.085)], solids='none'),
     rn('rn_flag', 'Flag_Wall', None, 0, solids='none'),
     rn('rn_cart', 'Cart', None, 420, solids='box'),
     rn('rn_barrel', 'Barrel', None, 200, solids='box', round=True),

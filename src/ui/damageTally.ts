@@ -12,6 +12,24 @@ const FADE_MS = 500; // ...then fades
 const CHIP_HOLD_MS = 450; // a bar's lost share waits this long...
 const CHIP_RATE = 0.45; // ...then drains this share of the bar a second
 
+/** A run of amounts added to one number: it holds `hold` ms after the last, then fades over `fade`; what comes after begins another. */
+export interface Run {
+  add(amount: number, now: number): void;
+  /** The run's sum now, and how opaque it is (0: none). */
+  total(now: number): readonly [sum: number, opacity: number];
+}
+
+export function createRun(hold: number, fade: number): Run {
+  let [sum, at] = [0, -Infinity];
+  return {
+    add: (amount, now) => void ([sum, at] = [(now - at < hold + fade ? sum : 0) + amount, now]),
+    total(now) {
+      const age = now - at;
+      return age >= hold + fade ? [0, 0] : [sum, age < hold ? 1 : 1 - (age - hold) / fade];
+    },
+  };
+}
+
 export interface Tally {
   /** The running total on `id` now, and how opaque it is (0: none). */
   total(id: Entity, now: number): readonly [text: string, opacity: number];
@@ -20,24 +38,19 @@ export interface Tally {
 }
 
 export function createTally(g: Game): Tally {
-  const runs = new Map<Entity, { sum: number; at: number }>();
+  const runs = new Map<Entity, Run>();
   const chips = new Map<Entity, { from: number; since: number; seen: number }>(); // the share it drains from, since when
   g.events.on('Hit', ({ attacker, target, damage }) => {
     if (target === g.player.id || damage <= 0 || (attacker !== g.player.id && g.ecs.c.combatant.has(attacker))) return; // player blows and non-combatant hazards (traps, blasts) tally on foe bars
-    const now = performance.now();
-    const r = runs.get(target);
-    runs.set(target, { sum: (r && now - r.at < HOLD_MS + FADE_MS ? r.sum : 0) + damage, at: now });
+    if (!runs.has(target)) runs.set(target, createRun(HOLD_MS, FADE_MS));
+    runs.get(target)!.add(damage, performance.now());
   });
   return {
     total(id, now) {
-      const r = runs.get(id);
-      if (!r) return ['', 0];
-      const age = now - r.at;
-      if (age >= HOLD_MS + FADE_MS) {
-        runs.delete(id);
-        return ['', 0];
-      }
-      return [String(r.sum), age < HOLD_MS ? 1 : 1 - (age - HOLD_MS) / FADE_MS];
+      const [sum, opacity] = runs.get(id)?.total(now) ?? [0, 0];
+      if (opacity > 0) return [String(sum), opacity];
+      runs.delete(id);
+      return ['', 0];
     },
     chip(id, share, now) {
       const c = chips.get(id);

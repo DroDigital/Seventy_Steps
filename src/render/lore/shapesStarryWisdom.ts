@@ -42,13 +42,22 @@ function image(p: Prop): Piece[] {
     out.add('stone', bx(0.14, 1.3, 0.42, e * 0.72, 3.1, 0, mul(dark, 0.95)), bx(0.36, 0.3, 0.1, e * 0.33, 3.74, 0.56, [0.02, 0.02, 0.025])); // the long ears, and the sockets' shadow under the brow
     out.add('stone', bx(0.16, 1.25, 0.1, e * 0.66, 0.78, 0.6, mul(dark, 1.1))); // an arm, in low relief
   }
+  // how far its front and its side stand from its middle at a height, as its trunk, neck and head are cut above (2026-12-22: the patches were set by one measure for each, and stood off it where it draws in)
+  const run = (y: number, y0: number, h: number, a: number, b: number): number => a + (b - a) * Math.min(1, Math.max(0, (y - y0) / h));
+  const faceAt = (y: number): number => (y > 4.03 && y < 4.35 ? 0.73 : y > 2.66 ? run(y, 2.65, 2.2, 0.62, 0.625) : y > 2.35 ? run(y, 2.35, 0.32, 0.45, 0.425) : run(y, 0.45, 1.9, 0.6, 0.5));
+  const sideAt = (y: number): number => (y > 2.66 ? run(y, 2.65, 2.2, 0.675, 0.575) : y > 2.35 ? run(y, 2.35, 0.32, 0.55, 0.5) : run(y, 0.45, 1.9, 0.95, 0.75));
   for (let i = 0; i < 9; i++) { // where the paint and the plaster's skin have fallen away: patches standing a little proud of the black
-    const [y, w] = [0.6 + hsh(s, i * 3 + 2) * 3.9, 0.18 + hsh(s, i * 3 + 3) * 0.34];
-    const side = hsh(s, i * 3 + 4) < 0.5 ? -1 : 1;
-    const head = y > 2.65;
+    const [j, n] = i % 2 ? [(i - 1) / 2, 4] : [i / 2, 5]; // each in a height of its own (2026-12-22: two that overlapped lay in one plane where the image leans)
+    const [y, w] = [0.6 + ((j + hsh(s, i * 3 + 2) * 0.2) / n) * 3.9, 0.18 + hsh(s, i * 3 + 3) * 0.34];
+    const side = i % 2 ? (hsh(s, i * 3 + 4) < 0.5 ? -1 : 1) : (j + (hsh(s, 4) < 0.5 ? 0 : 1)) % 2 ? 1 : -1;
     const pale = mul(PLASTER, 0.7 + 0.4 * hsh(i, 5));
-    if (i % 2) out.add('stone', bx(w, w * (0.7 + hsh(s, i)), 0.04, side * (0.12 + hsh(i, s) * 0.3), y, (head ? 0.62 : 0.56) + (y > 4.0 && y < 4.4 ? 0.16 : 0), pale));
-    else out.add('stone', bx(0.04, w * 1.3, w, side * (head ? 0.6 : 0.79), y > 2.2 && y < 2.7 ? 1.7 : y, (hsh(i, s) - 0.5) * 0.4, pale));
+    if (i % 2) {
+      const tall = Math.min(w * (0.7 + hsh(s, i)), 0.74);
+      out.add('stone', bx(w, tall, 0.04, side * (0.12 + hsh(i, s) * 0.3), y, faceAt(y + tall / 2) + i * 0.003, pale));
+    } else {
+      const foot = y > 2.0 && y < 2.7 ? 1.6 : y;
+      out.add('stone', bx(0.04, w * 1.3, w, side * (sideAt(foot + w * 0.65) + i * 0.003), foot, (hsh(i, s) - 0.5) * 0.4, pale));
+    }
   }
   for (let i = 0; i < 7; i++) out.add('stone', ball(0.07 + hsh(s, 40 + i) * 0.1, (hsh(s, 50 + i) - 0.5) * 2.0, 0.05, 0.95 + hsh(s, 60 + i) * 0.25, mul(PLASTER, 0.6 + 0.3 * hsh(i, 9)), 0.6, 0)); // crumbs before the plinth
   return fit(out.done(), p.w / 1.25, p.h / 5.1, p.d / 0.9);
@@ -65,7 +74,7 @@ function chair(p: Prop): Piece[] {
     out.add('wood', rod([e * 0.36, 1.96, -0.31], [0, 2.38, -0.31], 0.045, c, 4), dr(0.05, 0.005, 0.2, e * 0.34, 2.0, -0.31, mul(c, 1.1), 4)); // the gable's rake, a pinnacle on the post
     out.add('wood', bx(0.05, 1.3, 0.04, e * 0.115, 0.62, -0.31, mul(c, 0.9))); // a mullion of the back
   }
-  out.add('wood', bx(0.62, 1.34, 0.025, 0, 0.6, -0.335, mul(c, 0.62)), bx(0.7, 0.07, 0.07, 0, 1.9, -0.31, c), bx(0.7, 0.07, 0.07, 0, 0.6, -0.31, c)); // the back's panel behind its lights, and its rails
+  out.add('wood', bx(0.62, 1.34, 0.025, 0, 0.6, -0.325, mul(c, 0.62)), bx(0.7, 0.07, 0.07, 0, 1.9, -0.31, c), bx(0.7, 0.07, 0.07, 0, 0.6, -0.31, c)); // the back's panel behind its lights, and its rails
   out.add('wood', dr(0.05, 0.005, 0.24, 0, 2.36, -0.31, mul(c, 1.1), 4)); // the finial
   out.add('cloth', bx(0.6, 0.05, 0.54, 0, 0.6, 0.02, [0.2, 0.07, 0.07])); // what is left of its cushion
   out.add('cloth', bx(0.66, 0.012, 0.5, 0, 0.651, 0.02, mul(WEB, 0.55))); // the dust lying on it
@@ -105,7 +114,7 @@ function altar(p: Prop, c: Rgb): Piece[] {
   }
   // the Shining Trapezohedron: a polyhedron of many irregular faces, nearly black, red-striated; it turns very slowly in its band
   const gem: Geo[] = [ball(0.11, gx, gy, gz, STONE_RED, 1.2, 0)];
-  gem.push(bx(0.014, 0.18, 0.014, gx, gy - 0.09, gz, [0.9, 0.22, 0.16]).rotateZ(0.5), bx(0.19, 0.014, 0.014, gx, gy, gz, [0.9, 0.22, 0.16])); // its striae
+  gem.push(bx(0.014, 0.26, 0.014, 0, -0.13, 0, [0.9, 0.22, 0.16]).rotateZ(0.5).translate(gx, gy, gz), bx(0.19, 0.014, 0.014, gx, gy, gz, [0.9, 0.22, 0.16])); // its striae
   out.move('glow', gem, { pivot: [gx, gy, gz], axis: [0.2, 1, 0.1], spin: 0.12 });
   // the dust of decades on the stone's foot, and the stain the box's metal has left running down the shaft
   out.add('stone', bx(0.04, 0.6, 0.12, 0.38, top - 0.66, 0.1, mul(BOX, 0.32)));
@@ -155,7 +164,7 @@ function organ(p: Prop): Piece[] {
   out.add('wood', bx(4.2, 1.1, 1.3, 0, 0, -0.15, mul(c, 0.85)), bx(4.4, 0.12, 1.4, 0, 1.1, -0.15, c)); // the case's foot and its ledge
   out.add('wood', bx(4.2, 3.5, 0.5, 0, 1.22, -0.55, mul(c, 0.7))); // the case's back, behind the pipes
   out.add('wood', bx(1.6, 0.9, 0.7, 0, 0.4, 0.75, mul(c, 1.1)), bx(1.7, 0.08, 0.8, 0, 1.3, 0.72, c)); // the console, before the case
-  out.add('bone', bx(1.3, 0.04, 0.16, 0, 0.92, 1.08, [0.66, 0.62, 0.5]), bx(1.3, 0.04, 0.14, 0, 1.04, 0.98, [0.62, 0.58, 0.46])); // its two manuals, the ivory gone yellow
+  out.add('bone', bx(1.3, 0.04, 0.16, 0, 0.92, 1.08, [0.66, 0.62, 0.5]), bx(1.3, 0.04, 0.14, 0, 1.04, 1.06, [0.62, 0.58, 0.46])); // its two manuals, the ivory gone yellow
   for (let i = 0; i < 12; i++) {
     const x = -0.7 + (i % 6) * 0.06 + (i >= 6 ? 1.04 : 0);
     out.add('wood', rod([x, 1.42, 0.7], [x, 1.42, 0.82], 0.022, [0.5, 0.42, 0.3], 6)); // its stops, either side of the music desk
@@ -168,11 +177,11 @@ function organ(p: Prop): Piece[] {
       const px = x + (t - 0.5) * 1.15;
       out.add('metal', dr(0.05, 0.05, h, px, 1.22, -0.12, mul(PIPE, 0.85 + 0.25 * hsh(i, x)), 8), taper(0.1, 0.06, 0.01, 0.01, 0.16, px, 1.22 + 0.14, -0.06, [0.05, 0.05, 0.05])); // a pipe, and its mouth
     }
-    out.add('wood', bx(1.3, 0.16, 0.5, x, 1.22 + tall + 0.05, -0.3, mul(c, 1.1)), dr(0.06, 0.005, 0.3, x, 1.22 + tall + 0.2, -0.3, mul(c, 1.1), 4)); // the flat's cornice and its pinnacle
+    out.add('wood', bx(1.28, 0.24, 0.5, x, 1.22 + tall - 0.03, -0.3, mul(c, 1.1)), dr(0.06, 0.005, 0.3, x, 1.22 + tall + 0.2, -0.3, mul(c, 1.1), 4)); // the flat's cornice and its pinnacle
   }
   out.add('cloth', bx(4.1, 0.012, 0.9, 0, 1.235, -0.15, mul(WEB, 0.5))); // the dust lying on the ledge
   const web: Geo[] = [];
-  for (let i = 0; i < 7; i++) web.push(bx(0.5 + hsh(i, p.seed) * 0.4, 0.5 + hsh(p.seed, i) * 1.1, 0.012, -1.9 + i * 0.63, 4.6 - (0.5 + hsh(p.seed, i) * 1.1), 0.12, mul(WEB, 0.8 + 0.3 * hsh(i, 2))));
+  for (let i = 0; i < 7; i++) web.push(bx(0.5 + hsh(i, p.seed) * 0.4, 0.5 + hsh(p.seed, i) * 1.1, 0.012, -1.9 + i * 0.63, 4.6 - (0.5 + hsh(p.seed, i) * 1.1), 0.12 + (i % 2) * 0.016, mul(WEB, 0.8 + 0.3 * hsh(i, 2))));
   out.move('cloth', web, { pivot: [0, 4.6, 0.12], axis: [1, 0, 0], swing: 0.04, rate: 0.5, phase: p.seed * 0.3 });
   return fit(out.done(), p.w / 2.2, p.h / 4.9, p.d / 1.1);
 }

@@ -58,6 +58,19 @@ export function colliderGap(c: Collider, x: number, z: number): number {
   return Math.hypot(Math.max(Math.abs(q.x) - c.hx, 0), Math.max(Math.abs(q.z) - c.hz, 0));
 }
 
+/** Whether a point is inside a collider. */
+export function inCollider(c: Collider, p: V3): boolean {
+  const [y0, y1] = c.kind === 'box' ? [c.min.y, c.max.y] : [c.y0, c.y1];
+  return p.y >= y0 && p.y <= y1 && colliderGap(c, p.x, p.z) === 0;
+}
+
+/** Whether two colliders are one solid, whoever holds which copy of it. */
+export function sameCollider(a: Collider, b: Collider): boolean {
+  if (a === b) return true;
+  if (a.kind === 'box') return b.kind === 'box' && (['x', 'y', 'z'] as const).every((k) => a.min[k] === b.min[k] && a.max[k] === b.max[k]);
+  return a.kind === b.kind && a.x === b.x && a.z === b.z && a.y0 === b.y0 && a.y1 === b.y1;
+}
+
 /** The xz rectangle around a collider, for bucketing. */
 export function colliderBounds(c: Collider): { x0: number; z0: number; x1: number; z1: number } {
   if (c.kind === 'box') return { x0: c.min.x, z0: c.min.z, x1: c.max.x, z1: c.max.z };

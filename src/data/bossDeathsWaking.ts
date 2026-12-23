@@ -68,7 +68,7 @@ export const WAKING_DEATHS: Readonly<Record<string, BossDeath>> = {
     lore: 'The Case of Charles Dexter Ward: Hutchinson lived on as Baron Ferenczy in his castle at Rakus; at the end he was killed and his lair destroyed. Rakus comes down on him: he bursts from the heart out in fire and stone, the air thrown wide, and smoke and a scorch are left.',
     body: { order: 'centre', motion: 'scatter', strength: 2.2, rim: [1, 0.5, 0.15], lit: true, tint: [0.22, 0.18, 0.15], tintBy: 0.6 },
     move: { sx: 1.25, sy: 1.15, ease: 'out', from: 0.06 },
-    cues: [{ at: 0.08, light: [1, 0.6, 0.25], strength: 3, range: 18, seconds: 1.2 }, { at: 0.08, blast: 1 }, { at: 0.08, set: 'boom', gain: 1, pitch: 0.85 }, { at: 0.08, burst: 'embers', n: 40 }, { at: 0.1, burst: 'debris', n: 24 }, { at: 0.12, ring: [1, 0.6, 0.25], to: 8, life: 0.7 }, { at: 0.2, until: 0.95, stream: 'smoke', n: 30 }, { at: 0.5, scar: [0.12, 0.1, 0.09], r: 2.8, life: 30 }],
+    cues: [{ at: 0.08, light: [1, 0.6, 0.25], strength: 3, range: 18, seconds: 1.2 }, { at: 0.08, blast: 1 }, { at: 0.08, set: 'boom', gain: 1, pitch: 0.85 }, { at: 0.08, blaze: 2.6 }, { at: 0.08, burst: 'embers', n: 40 }, { at: 0.1, burst: 'debris', n: 24 }, { at: 0.12, ring: [1, 0.6, 0.25], to: 8, life: 0.7 }, { at: 0.2, until: 0.95, stream: 'smoke', n: 30 }, { at: 0.5, scar: [0.12, 0.1, 0.09], r: 2.8, life: 30 }],
   },
   ephraim_waite: {
     lore: 'The Thing on the Doorstep: Edward killed the body Ephraim wore and buried it in the cellar; Ephraim came back in it, a nearly liquescent thing in Edward\'s clothes, with a note in Edward\'s hand. The body cannot hold him: it slumps in its coat, rotting from the feet up, and leaves the note.',
@@ -141,10 +141,10 @@ export const WAKING_DEATHS: Readonly<Record<string, BossDeath>> = {
     cues: [{ at: 0.02, burst: 'frost', n: 22 }, { at: 0.02, set: 'hiss', gain: 0.6, pitch: 1.3 }, { at: 0.05, until: 0.5, stream: 'cold_breath', n: 22 }, { at: 0.4, until: 0.95, stream: 'slime_dark', n: 30 }, { at: 0.5, set: 'slime', gain: 0.6, pitch: 0.8 }, { at: 0.93, scar: [0.1, 0.09, 0.07], r: 1.2, life: 30 }],
   },
   charles_le_sorcier: {
-    lore: 'The Alchemist: he would have thrown his phial; Antoine flung the torch, the tunic soaked in his trade\'s chemicals took fire, and the body found was blackened and distorted. The torch takes him: he burns where he stands, flames licking up him, and the phial breaks at his feet.',
+    lore: 'The Alchemist: he would have thrown his phial; Antoine flung the torch, the tunic soaked in his trade\'s chemicals took fire, and the body found was blackened and distorted. The torch takes him: he burns where he stands, dark within the fire, and comes down with it; the phial breaks at his feet, and what is left burns on where he fell.',
     body: { order: 'char', motion: 'rise', strength: 0.8, rim: [1, 0.5, 0.15], lit: true, tint: [0.16, 0.13, 0.11], tintBy: 0.8 },
     move: { sy: 0.85, shake: 0.06, ease: 'out' },
-    cues: [{ at: 0, light: [1, 0.62, 0.28], strength: 2.4, range: 12, seconds: 2.4 }, { at: 0, set: 'gust', gain: 0.8, pitch: 0.6 }, { at: 0.02, burst: 'embers', n: 30 }, { at: 0.05, until: 0.85, stream: 'flames', n: 70 }, { at: 0.4, burst: 'glass', n: 8, where: 'feet' }, { at: 0.4, set: 'snap', gain: 0.5, pitch: 1.8 }, { at: 0.5, until: 0.95, stream: 'smoke', n: 20 }],
+    cues: [{ at: 0, light: [1, 0.62, 0.28], strength: 2.4, range: 12, seconds: 2.4 }, { at: 0, set: 'gust', gain: 0.8, pitch: 0.6 }, { at: 0.02, burst: 'embers', n: 30 }, { at: 0.02, until: 1, burning: 1 }, { at: 0.42, heap: 0.55, seconds: 3.2 }, { at: 0.1, until: 0.9, stream: 'embers', n: 26 }, { at: 0.4, burst: 'glass', n: 8, where: 'feet' }, { at: 0.4, set: 'snap', gain: 0.5, pitch: 1.8 }, { at: 0.5, until: 0.95, stream: 'smoke', n: 20 }],
   },
   medusa_gorgon: {
     lore: 'Medusa\'s Coil: Denis killed Marceline with a machete, and her hair lived on: a braid of coarse black hair that coiled about Frank Marsh and killed him. A blade may take her as the machete did; the braid goes on alone, crawling off into the dark, and the rest of her runs down in black strands.',

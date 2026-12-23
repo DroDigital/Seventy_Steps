@@ -178,12 +178,14 @@ ${MOVE_APPLY_GLSL}
   vec4 wp = modelMatrix * vec4(uEldritch > 0.0 ? writhe(pos, nrm) : pos, 1.0);
   vec3 wn = normalize(mat3(modelMatrix) * nrm);
 #else
-  vec4 wp = modelMatrix * vec4(uEldritch > 0.0 ? writhe(position, normal) : position, 1.0); // (render/mountKit.ts patches this text and the next line's)
+  vec4 wp = modelMatrix * vec4(uEldritch > 0.0 ? writhe(position, normal) : position, 1.0);
   vec3 wn = normalize(mat3(modelMatrix) * normal);
 #endif
 #if defined(USE_INSTANCING) && defined(WORLD_INSTANCED)
-  wp = modelMatrix * instanceMatrix * vec4(position, 1.0); // round 116: a mesh whose instances the shader places (the near field's grass, render/nearGrass.ts; a flask in flight, flaskFx.ts); a horse's instanced bones apply their own (mountKit.ts)
-  wn = normalize(mat3(modelMatrix * instanceMatrix) * normal);
+  vLocal = (instanceMatrix * vec4(position, 1.0)).xyz / max(uBodyScale, 0.001); // round 116: a mesh whose instances the shader places (the near field's grass, render/nearGrass.ts; a flask in flight, flaskFx.ts; 2026-12-23: a horse's bones, mountKit.ts, which rewrote this text for themselves)
+  wp = modelMatrix * instanceMatrix * vec4(position, 1.0);
+  mat3 im = mat3(instanceMatrix);
+  wn = normalize(mat3(modelMatrix) * (im * (normal / vec3(dot(im[0], im[0]), dot(im[1], im[1]), dot(im[2], im[2]))))); // (a bone is stretched along its length alone)
 #endif
   vWorld = wp.xyz;
 #ifdef NEAR_CUT
@@ -294,6 +296,9 @@ uniform float uWakeGlow;
 uniform float uEmissive;
 uniform float uVary; // world-space tone variation (0: none)
 uniform float uBomb; // 1: organic ground never repeats (sampleMap)
+#ifdef LAID_GROUND
+uniform vec2 uLaid; // 2026-12-22: what uMap2 and uMap5 are here is no road but a ground laid over this one by vSplat (a beach, a realm across a corner): 1, it never repeats; and how this ground's patches give way to it: below 0 as to a beach, 0 or 1 as uPatchFade does toward a border
+#endif
 uniform vec2 uPatternOffset; // shift in texture repeats that keeps the pattern's joints aligned
 uniform float uHasMap2; // 1: uMap2 blends in by vSplat (roads)
 uniform float uSeaLevel;
@@ -368,11 +373,12 @@ vec3 tileCopy(sampler2D map, vec2 uv, vec2 gx, vec2 gy, float i, vec4 slot, vec2
 // and the key light's share its form lets through (2026-12-21: all of it where the form's shadow does not reach); \`key\`: the key light's
 // ray (shaders/relief.ts reliefRays) in this slot's uv; \`form\` (2026-12-21, the review): the form the eye sees, -1 where the slot has none. Two copies
 // blended are parted by their forms (heightShare): the higher shows, so the two are never seen at once, each moved its own way
+float bombed; // 1: what is sampled now is organic (uBomb, or a laid ground's own)
 vec3 sampleMap(sampler2D map, vec2 uv, vec2 gx, vec2 gy, vec4 slot, vec2 key, out vec4 rel, out float form) {
   rel = RELIEF_NONE;
   form = -1.0;
   bool bump = slot.x > -0.5 && reliefK > 0.0;
-  if (uBomb < 0.5) {
+  if (bombed < 0.5) {
     vec3 m = reliefMarch(slot, uv, gx, gy, key);
     vec3 base = texelAt(map, m.xy, gx, gy).rgb;
     if (bump) {
@@ -507,6 +513,7 @@ void main() {
   vec2 gy = dFdy(vUv);
   vec3 dpx = dFdx(vWorld), dpy = dFdy(vWorld); // (for the relief's gradient: taken here, in uniform flow, as gx and gy are)
 #endif
+  bombed = uBomb;
   vec2 ray = vec2(0.0);
   vec4 rel = RELIEF_NONE, slotRel; // 2026-12-20: the relief the colour's slots blend to (shaders/relief.ts): slope, cavity, the key light's share (2026-12-21)
   float relH = -1.0, slotH; // 2026-12-21, the review: and the form the eye sees there (-1: none), by which the slots meet and water stands
@@ -570,6 +577,36 @@ void main() {
     shift = mix(shift, glossShift(beside, uGlossVariation[3]), e);
   }
   float rut = 0.0; // water standing in a road's hollows (uRoad.z), rain or no rain
+#ifdef LAID_GROUND
+  if (vSplat > 0.003) { // 2026-12-22: a ground laid over this one, met by their forms as the grounds of two regions are (and the same where each comes to nothing)
+    bombed = uLaid.x;
+    vec4 overRel, besideRel;
+    float overH, besideH;
+    vec3 over = sampleMap(uMap2, uv, gx, gy, uReliefSlot[1], reliefKey, overRel, overH);
+    float overMean = reliefK > 0.0 ? reliefMean(uReliefSlot[1]) : 1.0, overPool = uReliefSlot[1].w, overShift = glossShift(over, uGlossVariation[1]);
+    if (uHasMap5 > 0.5 && vEdge > 0.003) {
+      vec3 beside = sampleMap(uMap5, uv, gx, gy, uReliefSlot[4], reliefKey, besideRel, besideH);
+      float besideMean = reliefK > 0.0 ? reliefMean(uReliefSlot[4]) : 1.0;
+      float e = heightShareAbout(vEdge, overH, overMean, besideH, besideMean);
+      over = mix(over, beside, e);
+      if (relief) overRel = mix(overRel, besideRel, e);
+      overH = formMix(overH, besideH, e);
+      overMean = mix(overMean, besideMean, e);
+      overPool = mix(overPool, uReliefSlot[4].w, e);
+      overShift = mix(overShift, glossShift(beside, uGlossVariation[4]), e);
+    }
+    float lay = heightShareAbout(vSplat, relH, relMean, overH, overMean);
+    tex = mix(tex, over, lay);
+    if (relief) rel = mix(rel, overRel, lay);
+    relH = formMix(relH, overH, lay);
+    relMean = mix(relMean, overMean, lay);
+    relPool = mix(relPool, overPool, lay);
+    shift = mix(shift, overShift, lay);
+    bombed = uBomb;
+  }
+  float underPatch = uLaid.y < 0.0 ? 1.0 - smoothstep(0.1, 0.5, vSplat) : 1.0 - uLaid.y * 4.0 * vSplat * (1.0 - vSplat);
+#else
+  float underPatch = 1.0 - smoothstep(0.1, 0.5, vSplat);
   if (uHasMap2 > 0.5 && vSplat > 0.01) {
     float edge = vSplat + 0.35 * (vnoise(vWorld.xz * 0.9) - 0.5) + uRoad.w * (vnoise(vWorld.xz * 2.9 + 4.0) - 0.5) * (1.0 - smoothstep(0.6, 1.0, vSplat)); // a ragged edge: bays of turf into the paving, tongues of it out
     vec3 roadAt = oldRoad ? vec3(parallaxUv(uMap2, uv, ray * uRelief.y, gx, gy), 1.0) : reliefMarch(uReliefSlot[1], uv, gx, gy, reliefKey);
@@ -620,8 +657,9 @@ void main() {
     tex *= 1.0 - 0.22 * gone;
     rut = uRoad.z * on * smoothstep(0.66, 0.74, 0.55 * worn + 0.45 * vnoise(vWorld.xz * 0.6 + 77.0));
   }
+#endif
   if (uHasMap3 > 0.5) {
-    float pn = 0.5 * vnoise(vWorld.xz * 0.045 + 17.0) + 0.3 * vnoise(vWorld.xz * 0.13 + 3.0) + 0.2 * vnoise(vWorld.xz * 0.5), pm = smoothstep(uPatch.x, uPatch.x + uPatch.y, pn) * (1.0 - smoothstep(0.1, 0.5, vSplat)) * (1.0 - uPatchFade * 4.0 * vEdge * (1.0 - vEdge)); // never over a road; and fading out toward a border (the same in whichever region's chunk: vEdge and its complement give one 4e(1-e))
+    float pn = 0.5 * vnoise(vWorld.xz * 0.045 + 17.0) + 0.3 * vnoise(vWorld.xz * 0.13 + 3.0) + 0.2 * vnoise(vWorld.xz * 0.5), pm = smoothstep(uPatch.x, uPatch.x + uPatch.y, pn) * underPatch * (1.0 - uPatchFade * 4.0 * vEdge * (1.0 - vEdge)); // never over a road; and fading out toward a border (the same in whichever region's chunk: vEdge and its complement give one 4e(1-e))
     if (pm > 0.01) {
       vec3 patchTex = sampleMap(uMap3, uv * 0.9 + vec2(0.31, 0.57), gx * 0.9, gy * 0.9, uReliefSlot[2], reliefKey * 0.9, slotRel, slotH);
       pm = heightShareAbout(pm, relH, relMean, slotH, reliefK > 0.0 ? reliefMean(uReliefSlot[2]) : 1.0); // (2026-12-21, the review: a patch lies in the ground's hollows first)
@@ -840,7 +878,7 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
     col = mix(col, min(lit, vec3(1.2)) * vec3(0.9, 0.95, 0.93) * 1.1, clamp(foam, 0.0, 0.7));
   }
 #endif
-  float alpha = uCharacter > 0.5 && uMarkCharacters > 0.5 ? 0.75 : uOpacity;
+  float alpha = uCharacter > 0.5 && uMarkCharacters > 0.5 && uOpacity > 0.99 ? 0.75 : uOpacity; // (a character's mark is for what is solid: a lamp's clear glass on a rig was three quarters solid by it, 2026-12-23)
 ${SURFACE_APPLY}
 ${import.meta.env.DEV ? RELIEF_VIEW_GLSL : ''}
   if (alpha > 0.999) alpha -= 0.08 * clamp(shine, 0.0, 1.0); // (0.92..1: a surface; below 0.9 a character, below 0.5 the Colour)

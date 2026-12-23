@@ -4,7 +4,7 @@ import { SIM, SKY_STRIKE, WORLD } from '../src/data/tuning';
 import { startMove } from '../src/systems/actions';
 import { createWorldGame } from '../src/systems/game';
 import { pendingStrikes, skyStrikeSystem } from '../src/systems/skyStrikes';
-import { dungeonRoomAt } from '../src/world/terrain';
+import { dungeonRoomAt, standable, strandAt } from '../src/world/terrain';
 import { worldLayout } from '../src/world/placements';
 import { place, scriptedGame } from './helpers';
 
@@ -189,15 +189,17 @@ describe('a bolt on the ground, a ring of light before it (round 52)', () => {
     expect(s.g.ecs.c.health.get(s.player)!.hp).toBe(hp);
   });
 
-  it('never marks the shallows or the seabed, however near the coast the investigator stands (round 52)', () => {
+  it('never marks the shallows, the seabed or a cliff\'s face, however near the coast the investigator stands (round 52)', () => {
     const g = createWorldGame();
     const ground = (x: number, z: number): number => g.world.ground(x, z);
     const sea = WORLD.seaLevel + 0.4;
-    const shore = { x: 1024, z: 1024 }; // Innsmouth's seaward corner: land, with the sea close on several sides
-    const wet = Array.from({ length: 16 }, (_, k) => ground(shore.x + Math.sin((k / 16) * Math.PI * 2) * 12, shore.z + Math.cos((k / 16) * Math.PI * 2) * 12)).filter((y) => y <= sea).length;
-    expect(ground(shore.x, shore.z), 'land under the investigator').toBeGreaterThan(sea + 2);
-    expect(wet, 'sea within a strike\'s reach').toBeGreaterThanOrEqual(4);
-    g.overworld!.region = 'innsmouth';
+    const about = (x: number, z: number): [number, number][] => Array.from({ length: 16 }, (_, k) => [x + Math.sin((k / 16) * Math.PI * 2) * 12, z + Math.cos((k / 16) * Math.PI * 2) * 12]);
+    const wet = (x: number, z: number): number => about(x, z).filter(([a, b]) => ground(a, b) <= sea).length;
+    const sheer = (x: number, z: number): number => about(x, z).filter(([a, b]) => strandAt(a, b)?.face).length;
+    let shore: { x: number; z: number } | null = null; // out on R'lyeh's coast (2026-12-23), where the sea is close on several sides and a cliff stands beside
+    for (let x = 975; x < 1020 && !shore; x += 2) for (let z = 2100; z < 2500 && !shore; z += 4) if (standable(x, z) && ground(x, z) > sea + 0.5 && wet(x, z) >= 5 && sheer(x, z) >= 3) shore = { x, z };
+    if (!shore) throw new Error('no such place');
+    g.overworld!.region = 'rlyeh';
     Object.assign(g.overworld!.weather, { kind: 'storm', want: 'storm', amount: 1 });
     const tr = g.ecs.c.transform.get(g.player.id)!;
     tr.pos.x = shore.x;
@@ -210,6 +212,9 @@ describe('a bolt on the ground, a ring of light before it (round 52)', () => {
       skyStrikeSystem(g);
     }
     expect(marked.length).toBeGreaterThan(20);
-    for (const at of marked) expect(at.y, `${at.x},${at.z}`).toBeGreaterThan(sea);
+    for (const at of marked) {
+      expect(at.y, `${at.x},${at.z}`).toBeGreaterThan(sea);
+      expect(standable(at.x, at.z), `${at.x},${at.z}: ground a ring lies on`).toBe(true);
+    }
   });
 });

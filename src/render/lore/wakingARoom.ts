@@ -6,10 +6,14 @@
  */
 
 import { DUNGEON } from '../../data/tuning';
+import { stepTop } from '../../world/abyssStair';
 import { floorRange } from '../../world/dungeonKit';
+import { stepsOf } from '../../world/dungeonParts';
 import type { RoomCtx } from '../roomOwn';
 import { local } from '../roomWalls';
-import type { G } from './wakingAKit';
+import { placesOn } from '../wallRuns';
+import { soft } from '../roomLedger';
+import { fuse, lay, type G } from './wakingAKit';
 
 export type Side = 'u+' | 'u-' | 'v+' | 'v-';
 /** A run of a wall's face: `inner` metres from the room's middle, from `s0` to `s1` along it (in the frame `onSide` stands things by). */
@@ -36,6 +40,12 @@ export function sidePoint(side: Side, inner: number, s: number, d: number): [num
   if (side === 'u+') return [inner - d, s];
   return [-inner + d, -s];
 }
+
+/** Where along a wall's own frame (`onSide`'s `s`) the place `t` of its run is, as render/wallRuns.ts tells runs (u along the far wall and the entry's, v along a side one). */
+export const alongOf = (side: Side, t: number): number => (side === 'v+' || side === 'u-' ? -t : t);
+
+/** The places along the wall `side`, in its frame, where things `width` wide may hang between `lo` and `hi` metres over the floor, clear of its doorways, torches and what stands at it (render/wallRuns.ts). */
+export const hangs = (x: RoomCtx, side: Side, width: number, lo: number, hi: number, gap = 0.8, edge = 0.3): number[] => placesOn(x, side, width, lo, hi, gap, edge).map((t) => alongOf(side, t));
 
 /** The sides of the room with a doorway or a window. */
 export function openSides(x: RoomCtx): Set<Side> {
@@ -95,11 +105,37 @@ export function stops(x: RoomCtx, w: Seg, step: number, edge = 0.8, door = 2.4):
   return out;
 }
 
-/** The height of a stair's steps at `v` over the room's upper floor (0 or less); 0 elsewhere. */
+/** The step of a stair under `v` (2026-12-22): how high its tread is over the room's upper floor (0 or less), and where along the way it begins and ends; the floor itself elsewhere. */
+export function stepAt(x: RoomCtx, v: number): { y: number; v0: number; v1: number } {
+  if (x.r.def.kind !== 'stair') return { y: 0, v0: -x.half, v1: x.half };
+  const n = stepsOf(x.r);
+  const deep = (2 * x.half) / n;
+  const k = Math.min(n - 1, Math.max(0, Math.floor((v + x.half) / deep)));
+  return { y: stepTop(x.r, k, n) - floorRange(x.r)[1], v0: -x.half + deep * k, v1: -x.half + deep * (k + 1) };
+}
+
+/** The height of a stair's steps at `v` over the room's upper floor (0 or less), as the slope they are cut in runs; 0 elsewhere. */
 export function floorAt(x: RoomCtx, v: number): number {
   if (x.r.def.kind !== 'stair') return 0;
   const [lo, hi] = floorRange(x.r);
   const rise = (x.r.def.rise ?? 0) >= 0;
   const t = (v + x.half) / (2 * x.half);
   return (rise ? lo + (hi - lo) * t : hi + (lo - hi) * t) - hi;
+}
+
+/**
+ * Along every free run of wall: `fn` builds a thing in the wall's frame at `s` (x along it, y up, z out of its face) and it is stood there. `yields`: a crust,
+ * a paper, a weed that gives way to whatever else stands at the wall (roomLedger.ts `soft`).
+ */
+export function alongWalls(x: RoomCtx, step: number, fn: (s: number, w: Seg, k: number) => G | null, group: Parameters<typeof lay>[1], o: { edge?: number; door?: number; sides?: readonly Side[]; yields?: boolean } = {}): void {
+  const out: G[] = [];
+  let k = 0;
+  for (const w of wallsOf(x)) {
+    if (o.sides && !o.sides.includes(w.side)) continue;
+    for (const s of stops(x, w, step, o.edge, o.door)) {
+      const g = fn(s, w, k++);
+      if (g) out.push(onSide(g, w.side, w.inner));
+    }
+  }
+  if (out.length) lay(x, group, o.yields ? soft(fuse(out)) : fuse(out));
 }

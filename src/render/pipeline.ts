@@ -20,6 +20,7 @@ import { createMoonShadow, type MoonShadow } from './moonShadow';
 import { createPostPass, type PostPass } from './postPass';
 import { createPresent } from './present';
 import { castSilhouettes } from './silhouetteCasters';
+import { halosIn } from './halos';
 import { createSoftDepth, drawSoft } from './softParticles';
 import { worldUniforms } from './worldMaterial';
 
@@ -134,8 +135,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       pu.uView.value.copy(camera.matrixWorldInverse);
       near?.draw(renderer, camera, target.width, target.height);
       renderer.setRenderTarget(target);
-      if (soft) drawSoft(renderer, target, softDepth, soft, camera, () => renderer.render(scene, camera));
-      else renderer.render(scene, camera);
+      drawSoft(renderer, target, softDepth, [...halosIn(scene), ...(soft ? [soft] : [])], camera, () => renderer.render(scene, camera));
     } finally {
       scene.matrixWorldAutoUpdate = auto;
     }

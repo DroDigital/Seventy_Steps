@@ -51,8 +51,8 @@ function turnAbout(f: Figure, yaw: number): void {
   f.body.position.applyAxisAngle(UP, yaw);
 }
 
-/** The id of the clip a move is made as: by weapon for a blow, a parry or a guard, else by its own name. */
-export const idOf = (weapon: string, move: string): string => (SPECIFIC.test(move) ? `${weapon}.${move}` : move);
+/** The id of the clip a move is made as: by weapon for a blow, a parry or a guard, else by its own name, but for a door's bar, which is worked as a lamp is lit. */
+export const idOf = (weapon: string, move: string): string => (SPECIFIC.test(move) ? `${weapon}.${move}` : move === 'unbar' ? 'kindle' : move);
 
 /** The gaits at this speed and stride, written into `out`; false if the clips are not there. */
 function carried(p: PlayerInput, out: ClipPose): boolean {
@@ -196,7 +196,7 @@ export function playerMove(f: Figure, p: PlayerInput): boolean {
   overlap(f, clip, t);
   const turn = clip.id === 'roll' ? recoverRoll(f, p, t, clip.frames - 1) : 1;
   if (p.rollYaw && p.def.motion?.dir === 'input') turnAbout(f, p.rollYaw * turn);
-  const until = clip.marks.props ?? Infinity; // what the hand holds goes at this frame (a flask, once thrown)
+  const until = p.move === 'unbar' ? -Infinity : clip.marks.props ?? Infinity; // what the hand holds goes at this frame (a flask, once thrown); no match for a door's bar
   held(f, { drawn: clip.drawn, props: t < until ? clip.props : [] });
   if (f.skin?.fitted && Number.isFinite(until)) f.skin.release = t - until;
   if (clip.props.includes('laudanum')) presentBottle(f, t);

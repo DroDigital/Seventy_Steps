@@ -15,6 +15,13 @@ let current = 0;
 /** The language in use, as its place in LANGS (what the Language setting holds). */
 export const locale = (): number => current;
 export const localeId = (): LangId => LANGS[current].id;
+const formats = new Map<LangId, Intl.NumberFormat>();
+/** A count with its thousands parted as the language chosen parts them: 128,450. */
+export function grouped(n: number): string {
+  const id = localeId();
+  if (!formats.has(id)) formats.set(id, new Intl.NumberFormat(id));
+  return formats.get(id)!.format(n);
+}
 
 export function setLocale(i: number): void {
   current = Number.isInteger(i) && i >= 0 && i < LANGS.length ? i : 0;

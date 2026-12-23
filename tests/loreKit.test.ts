@@ -63,7 +63,7 @@ describe('the pieces built in code', () => {
         if (!p.geo) { expect(p.light, `${id}: a piece with neither geometry nor light`).toBeDefined(); continue; }
         const at = p.geo.getAttribute('position');
         expect(at.count, id).toBeGreaterThan(0);
-        expect((at.array as Float32Array).every(Number.isFinite), `${id}: a point not a number`).toBe(true);
+        for (const [name, a] of Object.entries(p.geo.attributes)) expect(Array.from(a.array).every(Number.isFinite), `${id}: a ${name} not a number`).toBe(true); // (2026-12-23: colours too: a furnace's crown had none, and one such pixel spoils the whole bloom)
         expect(p.geo.getAttribute('normal'), `${id}: no normals`).toBeDefined();
         expect(p.geo.getAttribute('color'), `${id}: no colours (tint it)`).toBeDefined();
         expect(p.geo.getAttribute('uv'), `${id}: no uv (tileUv it)`).toBeDefined();

@@ -15,7 +15,7 @@ import { REACTIONS, type MoveDef } from '../data/moves';
 import { REVIEWED_BODY } from '../data/reviewedLook';
 import { capFor, landScale } from '../data/regionPress';
 import { BOSS } from '../data/tuning';
-import { regionAt } from '../world/worldMap';
+import { realmAt } from '../world/worldMap';
 import type { CombatantDef } from '../data/placeholders';
 import { getEntity, variantOf, type Variant } from '../data/registry';
 import type { AssemblyRecipe, AttackId, EntityDef } from '../data/schema';
@@ -111,7 +111,7 @@ export function resolveCreature(id: string, variant?: Variant): EntityDef | unde
 
 /** The land's press on this body: 1 for a boss, and for anything stood off the land or in no harder place than its home. */
 const landOf = (def: EntityDef, at: { x: number; z: number }): number =>
-  def.bossScript ? 1 : landScale(def.regions, regionAt(at.x, at.z)?.id, def.tier, capFor(def.id, def.tier));
+  def.bossScript ? 1 : landScale(def.regions, realmAt(at.x, at.z)?.id, def.tier, capFor(def.id, def.tier));
 
 export const dreadOf = (def: EntityDef, land = 1): Dread => ({
   id: def.id,

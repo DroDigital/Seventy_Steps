@@ -31,7 +31,7 @@ The rule is the boss places' (docs/BOSS_PLACES.md, `src/data/models/CREDITS.md`)
 | 42 Modular Cathedral Kit | SigilsVault | CC0 | `ca_*` (3) | the steeple, the ballroom |
 | 43 Sewers Modular Assets | RotoPoly | CC0 | `sw_*` (6) | Y'ha-nthlei, Curwen's pens, the swamp tomb |
 | 44 Kyle's Mushroom Pack | Kyle Fuji | CC0 | `mu_*` (5) | Nkai, the Mi-Go cities |
-| 45 Poly Haven | Poly Haven | CC0 | `ph_mirror`, `ph_pipes`, `ph_compressor`, `ph_bottle`, `ph_roots` | the ballroom, Lilith, the Waite study, the cold plant (pipes and compressors), the bottle gallery, the cellars |
+| 45 Poly Haven | Poly Haven | CC0 | `ph_mirror`, `ph_compressor`, `ph_bottle`, `ph_roots` | the ballroom, Lilith, the Waite study, the cold plant (its compressors; its pipes are built in code since 2026-12-22, `mun_pipes`), the bottle gallery, the cellars |
 | 46 Lab Assets | MilkAndBanana | CC0 | `lb_*` (7) | Curwen's laboratory, the alchemist's, the Shunned House's cellar |
 | 47 Retro Modular House | Elegant Crow | CC0 | `rh_*` (7) | the lodgings and farmhouses' halls |
 | 48 Modular Cave Kit | Kenney | CC0 | `kc_gate_rock`, `kc_gate_bars` | Nkai and the Elder City's tunnel mouths, Curwen's pens |

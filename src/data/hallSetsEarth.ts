@@ -18,10 +18,10 @@ export const EARTH_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('rh_shutter', wall(0.972, 14, { walls: [0], face: 'wall' }), { hung: true, join: true }), // (the far wall is the slant's: nothing hangs on it)
       put('wa_kez_cot', at(0.9, 262, { face: 90 }), { size: 1.2 }),
       put('wa_kez_table', at(0.88, 100, { face: 270 }), { size: 1.25 }),
-      put('wa_kez_seep', at(0.981, 209.2), { walk: true, lift: 2.9 }), // the violet light where the slant's boards are pried apart (render/lore/wakingAWitch.ts draws the seam)
-      put('wa_kez_seep', at(0.88, 193.1), { walk: true, lift: 2.9 }),
-      put('wa_kez_seep', at(0.88, 166.9), { walk: true, lift: 2.9 }),
-      put('wa_kez_seep', at(0.942, 155.5), { walk: true, lift: 2.9 }),
+      put('wa_kez_seep', at(1.043, 212.8, { face: 0 }), { walk: true, lift: 3.62 }), // the violet light where the slant's boards are pried apart (render/lore/wakingAWitch.ts draws the seam, and the four pairs of boards: on the slant itself, 2026-12-22)
+      put('wa_kez_seep', at(0.8832, 187.07, { face: 0 }), { walk: true, lift: 3.62 }),
+      put('wa_kez_seep', at(0.9599, 155.94, { face: 0 }), { walk: true, lift: 3.62 }),
+      put('wa_kez_seep', at(1.1466, 139.86, { face: 0 }), { walk: true, lift: 3.62 }),
       put('chest', ring(0.93, 3, { arc: [45, 135], face: 'out', jitter: 12 }), { size: [1.1, 1.5] }),
       put('chest', ring(0.93, 2, { arc: [225, 300], face: 'out', jitter: 12 }), { size: [1.1, 1.5] }),
       put('crate', scatter(3, [0.82, 0.97], { arc: [40, 140], face: 'free' }), { size: [1, 1.4] }),
@@ -29,7 +29,7 @@ export const EARTH_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('barrel', scatter(2, [0.84, 0.97], { arc: [60, 140] }), { size: 1.2 }),
       put('barrel', scatter(2, [0.84, 0.97], { arc: [220, 300] }), { size: 1.2 }),
       put('bench', at(0.93, 125, { face: 'in' }), { size: 1.2 }),
-      put('skeleton', at(0.84, 205, { face: 'free' }), { size: 0.9 }),
+      put('bones_laid', at(0.84, 205, { face: 'free' }), {}),
       put('bowl', scatter(3, [0.8, 0.95], { face: 'free' }), { walk: true, size: 1.5 }),
     ],
   },
@@ -44,7 +44,7 @@ export const EARTH_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('wa_sen_embers', at(0.904, 32.4), { walk: true }), // the rim fires that still burn, each in the ring of stones render/lore/wakingASentinel.ts lays there
       put('wa_sen_embers', at(0.904, 130.8), { walk: true }),
       put('wa_sen_embers', at(0.904, 327.6), { walk: true }),
-      put('nt_menhir_a', ring(0.87, 3, { arc: [70, 290], add: 20, jitter: 6 }), { size: 0.7 }), // older, lesser stones within the ring (docs/HALL_MIXES.md's best mix)
+      put('nt_menhir_a', ring(0.87, 3, { arc: [70, 290], jitter: 6 }), { size: 0.7 }), // older, lesser stones within the ring (docs/HALL_MIXES.md's best mix; 2026-12-22: `add` is metres, and had stood them twenty metres off the hill, in the air)
       put('wa_sen_pillar', ring(0.93, 11, { jitter: 4, face: 'in' }), { size: [0.9, 1.08] }),
       put('rocks_tall', scatter(3, [0.9, 1.2], { arc: [70, 290] }), { size: 0.7 }),
     ],
@@ -89,7 +89,7 @@ export const EARTH_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('coffin', at(0.93, 270, { face: 90 }), { size: 1.2 }),
       put('coffin', at(0.93, 90, { face: 270 }), { size: 1.2 }),
       put('barrel', scatter(3, [0.86, 0.97], { arc: [110, 250] }), { size: 1.2 }),
-      put('skeleton', at(0.86, 180, { face: 'free' }), { size: 0.9 }),
+      put('bones_laid', at(0.86, 180, { face: 'free' }), {}),
       put('shovel_dirt', at(0.9, 145, { face: 'free' }), { size: 1.2 }),
       put('chalice', scatter(3, [0.8, 0.94], { face: 'free' }), { walk: true, size: 1.6 }),
     ],

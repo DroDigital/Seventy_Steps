@@ -9,6 +9,7 @@ import type { Entity } from '../core/ecs';
 import { BOSS_AURAS, type BossAuraProfile } from '../data/bossAuras';
 import { isAbsent, isUnseen, type Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
+import { ADDED } from './blend';
 import type { BossPresence } from './bossPresence';
 import { HAZE_FRAG, HAZE_KIND, HAZE_VERT, MOTE_FRAG, MOTE_VERT, MOTION_KIND, SHAPE_KIND } from './shaders/bossAura';
 import { worldUniforms } from './worldMaterial';
@@ -61,7 +62,7 @@ export function createBossAuras(scene: THREE.Scene, g: Game, figure: (id: Entity
     const motes = profile.count <= 0 ? null
       : new THREE.Points(cloud(profile.count), new THREE.ShaderMaterial({
         uniforms, vertexShader: MOTE_VERT, fragmentShader: MOTE_FRAG, transparent: true, depthWrite: false,
-        blending: profile.blend === 'glow' ? THREE.AdditiveBlending : THREE.NormalBlending,
+        ...(profile.blend === 'glow' && ADDED),
       }));
     for (const o of [haze, motes]) if (o) { o.frustumCulled = false; group.add(o); }
     scene.add(group);

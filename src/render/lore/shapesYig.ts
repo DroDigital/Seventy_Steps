@@ -89,13 +89,13 @@ export function yigFather(p: Prop): Piece[] {
     fangs.push(tint(tileUv(new THREE.ConeGeometry(0.2 * k, 1.9 * k, 6).rotateX(Math.PI + 0.22), 1, 1), BONE).translate(s * 0.62 * k, 22.95 * k, 6.5 * k));
     fangs.push(tint(tileUv(new THREE.ConeGeometry(0.11 * k, 0.8 * k, 5).rotateX(Math.PI + 0.1), 1, 1), BONE).translate(s * 0.95 * k, 23.45 * k, 5.4 * k));
   }
-  const tongue = [-1, 1].flatMap((s) => [blade(m([0, 22.5, 6.3]), m([s * 0.12, 22.1, 8.4]), 0.34 * k, 0.26 * k, [1, 0, 0], [0.42, 0.07, 0.08]), blade(m([s * 0.12, 22.1, 8.4]), m([s * 0.7, 21.7, 9.9]), 0.24 * k, 0.03 * k, [1, 0, 0.3 * s], [0.42, 0.07, 0.08])]);
+  const tongue = [-1, 1].flatMap((s) => [blade(m([0, 22.95, 4.1]), m([s * 0.12, 22.1, 8.4]), 0.34 * k, 0.26 * k, [1, 0, 0], [0.42, 0.07, 0.08]), blade(m([s * 0.12, 22.1, 8.4]), m([s * 0.7, 21.7, 9.9]), 0.24 * k, 0.03 * k, [1, 0, 0.3 * s], [0.42, 0.07, 0.08])]);
   const eyes = [-1, 1].map((s) => ball(0.5 * k, s * 1.72 * k, hy + 0.36 * k, hz - 0.35 * k, glowOf(p), [0.6, 1, 1.25]));
   const sway = { pivot: P, axis: [0, 0, 1] as const, swing: 0.055, rate: 0.31, phase: p.seed };
   // the rattle: seven dry buttons on the raised tail
   const [rx, ry, rz] = m(ctrl[0]!);
   const buttons: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 7; i++) buttons.push(ball((0.5 - i * 0.035) * k, rx + i * 0.05 * k, ry + (0.2 + i * 0.52) * k, rz + i * 0.07 * k, scaleRgb(STRAW, 0.92 - (i % 2) * 0.16), [1, 0.62, 0.8], 1));
+  for (let i = 0; i < 7; i++) buttons.push(ball((0.5 - i * 0.035) * k, rx + i * 0.05 * k, ry + (0.2 + i * 0.52 - i * i * 0.022) * k, rz + i * 0.07 * k, scaleRgb(STRAW, 0.92 - (i % 2) * 0.16), [1, 0.62, 0.8], 1));
   const out: Piece[] = [
     { mat: 'stone', geo: fuse(still) },
     { mat: 'stone', geo: moving(fuse(up), sway) },

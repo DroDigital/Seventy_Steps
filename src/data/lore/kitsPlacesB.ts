@@ -16,6 +16,7 @@ export const KITS: Readonly<Record<string, SetKit>> = {
   rv_oak: { w: 10, d: 10, h: 10, round: true, foot: 1.3 }, // a great dead oak, bearded with moss
   // Martin's Beach: render/lore/shapesMartins.ts
   mb_inn: { w: 17, d: 6, h: 20 }, // the Wavecrest Inn
+  mb_crag: { w: 15.2, d: 6.9, h: 7.35 }, // and the crag it stands on
   mb_lifeline: { w: 7, d: 0.8, h: 2.2 }, // the life-line and the men on it
   mb_cradle: { w: 7, d: 2.2, h: 4.2 }, // the floating museum's cradle, come ashore
   // the Black Wood (Shub-Niggurath): render/lore/shapesShub.ts

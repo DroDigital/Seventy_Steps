@@ -172,17 +172,23 @@ export const mask = (): THREE.BufferGeometry =>
     ...[-0.3, 0, 0.3].map((x) => slab(0.1, 0.55, 0.06, PALE, [x, -1.1, 0], [0, 0, 0], FLAP)),
   ]);
 
-/** A skull aflame: cranium, jaw, sockets with a light in each, and fire streaming up from the crown. */
+/** A skull aflame: a long cranium, brow and cheekbones, sockets with a light in each, a row of teeth, the jaw dropped open on the fire within (its flames: render/shotFire.ts). */
 export const skull = (): THREE.BufferGeometry =>
   solid([
-    ball(0.75, PALE, [0, 0.1, 0]),
-    slab(0.62, 0.28, 0.55, PALE, [0, -0.62, 0.12]),
-    ...[-1, 1].flatMap((s) => [ball(0.24, DARK, [s * 0.28, 0.1, 0.62], [1, 1.1, 0.6]), ball(0.11, HOT, [s * 0.28, 0.1, 0.78])]),
-    gem(0.12, DARK, [0, -0.2, 0.74]),
-    slab(0.5, 0.08, 0.06, DARK, [0, -0.5, 0.42]),
-    ball(0.3, HOT, [0, 0.55, -0.8], [0.9, 0.9, 2.1], BREATHE),
-    ball(0.22, BODY, [0.36, 0.42, -0.75], [0.8, 0.8, 1.9], BREATHE),
-    ball(0.22, BODY, [-0.36, 0.42, -0.75], [0.8, 0.8, 1.9], BREATHE),
+    part(new THREE.SphereGeometry(0.72, 9, 7), PALE, { at: [0, 0.2, -0.2], sc: [0.94, 0.95, 1.16] }),
+    slab(0.86, 0.17, 0.24, PALE, [0, 0.33, 0.5], [0.3, 0, 0]), // the brow
+    slab(0.5, 0.42, 0.42, PALE, [0, -0.32, 0.36]), // the face under it
+    ...[-1, 1].flatMap((s) => [
+      limb([s * 0.6, -0.08, 0.02], [s * 0.3, -0.16, 0.56], 0.1, 0.13, PALE), // a cheekbone
+      ball(0.2, DARK, [s * 0.25, 0.1, 0.52], [1.1, 0.95, 0.6]),
+      ball(0.1, HOT, [s * 0.25, 0.1, 0.63]),
+      limb([s * 0.5, -0.2, -0.05], [s * 0.3, -0.92, 0.22], 0.09, 0.08, PALE), // the jaw's two arms
+    ]),
+    gem(0.11, DARK, [0, -0.16, 0.6], [0.8, 1.3, 0.5]),
+    ...[-2, -1, 0, 1, 2].map((k) => slab(0.075, 0.15, 0.08, PALE, [k * 0.098, -0.58, 0.55 - Math.abs(k) * 0.025])), // its teeth
+    slab(0.36, 0.24, 0.3, HOT, [0, -0.68, 0.3]), // what burns in its mouth
+    slab(0.58, 0.15, 0.4, PALE, [0, -0.95, 0.36], [0.22, 0, 0]),
+    ...[-1.5, -0.5, 0.5, 1.5].map((k) => slab(0.075, 0.11, 0.07, PALE, [k * 0.11, -0.86, 0.55 - Math.abs(k) * 0.02], [0.22, 0, 0])),
   ]);
 
 /** The Yekubians' lens: a disc of faceted glass in a rim, a bright point at its middle, four studs. */

@@ -16,7 +16,7 @@ import type { Rgb } from './palette';
 import type { RoomCtx } from './roomOwn';
 import { wash } from './wallWash';
 import { BONE, ball, bar, bx, clear, cy, fuse, hash, lay, rod, type G, type P3 } from './lore/wakingAKit';
-import { doorsAlong, floorAt, onSide, sidePoint, stops, wallsOf } from './lore/wakingARoom';
+import { doorsAlong, floorAt, onSide, sidePoint, stepAt, stops, wallsOf, type Seg } from './lore/wakingARoom';
 
 const MOSS: Rgb = [0.3, 0.36, 0.24];
 const ROOT: Rgb = [0.25, 0.19, 0.14];
@@ -126,9 +126,9 @@ function cushion(g: G): G {
 }
 
 /** Moss on the wall's foot (worked into its stone) and in cushions on the floor before it: a foot presses them (2026-12-15). */
-function moss(s: number, run: number, r: (i: number) => number, o: Out): void {
+function moss(s: number, y: number, run: number, r: (i: number) => number, o: Out): void {
   const rx = Math.min(0.5 + 0.7 * r(1), run - 0.1); // never past the wall's end or a doorway's jamb, where it would hang in the air
-  o.wash.push(wash(rx, 0.35 + 0.3 * r(2), s, 0.18, 0.012, MOSS, Math.round(s * 13 + r(3) * 100), { strength: 0.55, foot: 0.9, rough: 0.7 }));
+  o.wash.push(wash(rx, 0.35 + 0.3 * r(2), s, y + 0.18, 0.012, MOSS, Math.round(s * 13 + r(3) * 100), { strength: 0.55, foot: 0.9, rough: 0.7 }));
   for (let i = 0; i < 2 + Math.floor(r(4) * 3); i++) {
     const rad = 0.05 + 0.1 * r(10 + i);
     o.tread.push(cushion(ball(rad, s + (r(20 + i) - 0.5) * rx * 1.4, rad * 0.22 + LIFT, 0.05 + 0.25 * r(30 + i), [MOSS[0] * (0.85 + 0.3 * r(40 + i)), MOSS[1] * (0.85 + 0.3 * r(40 + i)), MOSS[2]], 0.32, 1)));
@@ -159,6 +159,7 @@ function weeds(s: number, r: (i: number) => number, o: Out): void {
 function fern(s: number, r: (i: number) => number, o: Out): void {
   const [cx, cz] = [s + (r(1) - 0.5) * 0.4, 0.18 + 0.12 * r(2)];
   const n = 5 + Math.floor(r(3) * 4);
+  const fronds: G[] = [];
   for (let i = 0; i < n; i++) {
     const a = (i / n) * 6.28 + r(10 + i) * 0.6;
     const len = 0.22 + 0.2 * r(20 + i);
@@ -168,11 +169,25 @@ function fern(s: number, r: (i: number) => number, o: Out): void {
       const l = len / 3;
       const [nx, ny, nz] = [px + Math.cos(a) * l * Math.cos(rise), py + l * Math.sin(rise), pz + Math.sin(a) * l * Math.cos(rise)];
       const k = 0.8 + 0.3 * r(40 + i) - j * 0.06;
-      o.cloth.push(bar([px, py, pz], [nx, ny, nz], 0.05 * (1 - j * 0.3), [FERN[0] * k, FERN[1] * k, FERN[2] * k], 0.006));
+      fronds.push(bar([px, py, pz], [nx, ny, nz], 0.05 * (1 - j * 0.3), [FERN[0] * k, FERN[1] * k, FERN[2] * k], 0.006));
       [px, py, pz] = [nx, ny, nz];
       rise -= 0.55;
     }
   }
+  o.cloth.push(fuse(fronds)); // (one thing: on a stair it is seated on a step, or left out, whole)
+}
+
+/** Sets a thing of a wall's frame down on the step of the stair it lies over; false for one that lies across the edge of a step, where part of it would hang (2026-12-22: they had been laid along the stair's slope, over and in its steps). */
+function seat(x: RoomCtx, w: Seg, g: G): boolean {
+  g.computeBoundingBox();
+  const { min, max } = g.boundingBox!;
+  const step = stepAt(x, sidePoint(w.side, w.inner, (min.x + max.x) / 2, 0)[1]);
+  if (max.x - min.x > 0.12) for (const s of [min.x, max.x]) {
+    const v = sidePoint(w.side, w.inner, s, 0)[1];
+    if (v < step.v0 || v > step.v1) return false;
+  }
+  g.translate(0, step.y, 0);
+  return true;
 }
 
 /** Lays the room's greebles, if its dungeon has any. */
@@ -200,13 +215,16 @@ export function greeble(x: RoomCtx, hasOwn: boolean): void {
       if (r(201) < g.rubble * 0.45 * thin) rubble(s, r, x.c, parts);
       if (g.shards && r(202) < g.rubble * 0.3 * thin) shards(s, (i) => r(i + 300), SHARDS[g.shards], parts);
       if (g.litter && r(203) < 0.16 * thin) litter(g.litter, s, (i) => r(i + 400), parts);
-      if (g.moss && p < g.moss * 0.35 && run > 0.45) moss(s, run, (i) => r(i + 500), parts);
+      if (g.moss && p < g.moss * 0.35 && run > 0.45) moss(s, stair ? floorAt(x, v) : 0, run, (i) => r(i + 500), parts);
       if (g.fungi && r(204) < g.fungi * 0.3 * thin) fungi(s, (i) => r(i + 600), parts);
       if (g.weeds && r(205) < g.weeds * (near || x.open ? 0.5 : 0.15)) weeds(s, (i) => r(i + 700), parts);
       if (g.ferns && !hasOwn && r(206) < g.ferns * (near || x.open ? 0.4 : 0.06)) fern(s, (i) => r(i + 800), parts);
       if (g.roots && !hasOwn && !stair && !x.open && run > 1 && r(207) < g.roots * 0.22) root(s, top, (i) => r(i + 900), parts);
-      const y = stair ? floorAt(x, v) : 0;
-      for (const key of ['trim', 'wood', 'cloth', 'wash', 'tread'] as const) for (const geo of parts[key]) o[key].push(onSide(geo.translate(0, y, 0), w.side, w.inner));
+      for (const key of ['trim', 'wood', 'cloth', 'tread'] as const) for (const geo of parts[key]) if (!stair || seat(x, w, geo)) {
+        const laid = onSide(geo, w.side, w.inner);
+        if (!x.ledger.under(laid)) o[key].push(laid); // (2026-12-22: none lies half under a chest or grows through its side)
+      }
+      for (const geo of parts.wash) o.wash.push(onSide(geo, w.side, w.inner));
     }
   }
   for (const key of ['trim', 'wood', 'cloth'] as const) if (o[key].length) lay(x, key, fuse(o[key]));

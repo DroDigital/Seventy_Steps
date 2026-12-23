@@ -25,14 +25,14 @@ const SLIME: Rgb = scaleRgb(ANOMALY.green, 0.5); // the green light in the stone
 const DARK: Rgb = [0.015, 0.03, 0.025]; // "a darkness almost material"
 const toneOf = (p: Prop, k = 1): Rgb => scaleRgb(p.set?.tint ? mixRgb(GREEN_STONE, p.set.tint, 0.5) : GREEN_STONE, k);
 
-/** A strand of weed hanging from (x, y, z) down `len`, as a flat ribbon that wavers; it sways about its root. */
-function weed(x: number, y: number, z: number, len: number, seed: number, axis: readonly [number, number, number] = [1, 0, 0]): THREE.BufferGeometry {
+/** A strand of weed hanging from (x, y, z) down `len`, as a flat ribbon that wavers; it sways about its root. `from`: the points of the stone it trails over to there (2026-12-22: it hung a hand's breadth off its block, from nothing). */
+function weed(x: number, y: number, z: number, len: number, seed: number, axis: readonly [number, number, number] = [1, 0, 0], from: readonly V3[] = []): THREE.BufferGeometry {
   const n = 7;
-  const path: V3[] = Array.from({ length: n }, (_, i) => {
+  const path: V3[] = [...from, ...Array.from({ length: n }, (_, i): V3 => {
     const t = i / (n - 1);
     return [x + Math.sin(t * 4 + seed) * 0.22 * t, y - len * t, z + Math.cos(t * 3 + seed * 1.7) * 0.18 * t];
-  });
-  const g = tube(path, [0.06, 0.2, 0.26, 0.24, 0.2, 0.14, 0.03], 5, scaleRgb(WEED, 0.8 + 0.5 * rnd(seed, 1)), 0.3);
+  })];
+  const g = tube(path, [...from.map((_, i) => 0.08 + i * 0.08), from.length ? 0.2 : 0.06, 0.2, 0.26, 0.24, 0.2, 0.14, 0.03], 5, scaleRgb(WEED, 0.8 + 0.5 * rnd(seed, 1)), 0.3);
   return moving(g, { pivot: [x, y, z], axis, swing: 0.07 + 0.05 * rnd(seed, 2), rate: 0.35 + 0.25 * rnd(seed, 3), phase: seed * 1.3 });
 }
 
@@ -110,8 +110,8 @@ export const door: ShapeFn = (p) => {
   const leafStone: THREE.BufferGeometry[] = [wrongBlock(lw, lh, lt, 0, 0, 0, scaleRgb(c, 0.8), { cell: 3.5 })];
   const leafCarved: THREE.BufferGeometry[] = [];
   const face = lt / 2;
-  for (const [y, hh] of [[lh * 0.03, lh * 0.05], [lh * 0.92, lh * 0.05]] as const) leafStone.push(tint(tileUv(new THREE.BoxGeometry(lw, hh, 0.36).translate(0, y + hh / 2, face), lw, hh), scaleRgb(c, 0.98))); // rails across its foot and head
-  for (const e of [-1, 1]) leafStone.push(tint(tileUv(new THREE.BoxGeometry(lw * 0.05, lh * 0.84, 0.36).translate(e * lw * 0.475, lh * 0.5, face), 1, lh), scaleRgb(c, 0.98))); // stiles
+  for (const [y, hh] of [[lh * 0.03, lh * 0.05], [lh * 0.92, lh * 0.05]] as const) leafStone.push(tint(tileUv(new THREE.BoxGeometry(lw - 0.08, hh, 0.36).translate(0, y + hh / 2, face), lw, hh), scaleRgb(c, 0.98))); // rails across its foot and head
+  for (const e of [-1, 1]) leafStone.push(tint(tileUv(new THREE.BoxGeometry(lw * 0.05, lh * 0.84, 0.36).translate(e * (lw * 0.475 - 0.04), lh * 0.5, face), 1, lh), scaleRgb(c, 0.98))); // stiles
   for (const [k, y] of [lh * 0.115, lh * 0.2, lh * 0.8, lh * 0.875].entries()) leafCarved.push(...signs(-lw * 0.43, lw * 0.43, y, lh * 0.045, p.seed + 400 + k * 17, scaleRgb(c, k % 2 ? 0.4 : 1.2), 0.12).map((g) => g.translate(0, 0, face - 0.02)));
   const s = Math.min(lw / 10.5, (lh * 0.52) / 9.4);
   const figure = squidDragon(s, scaleRgb(c, 1.08), p.seed);
@@ -133,7 +133,8 @@ export const door: ShapeFn = (p) => {
   for (let k = 0; k < 11; k++) {
     const x = (k / 10 - 0.5) * W * 1.9;
     const inDoor = Math.abs(x) < open;
-    strands.push({ mat: 'cloth', geo: weed(x, H - lintel + 0.1, D * (inDoor ? 1.02 : 1.04) + 0.15, (inDoor ? 2.5 : 4) + 5 * rnd(p.seed + 70, k), p.seed + k) });
+    const lip = D * (inDoor ? 1.02 : 1.04) + 0.15;
+    strands.push({ mat: 'cloth', geo: weed(x, H - lintel + 0.1, lip, (inDoor ? 2.5 : 4) + 5 * rnd(p.seed + 70, k), p.seed + k, [1, 0, 0], [[x, H - lintel + 0.6, lip - 0.45], [x, H - lintel + 0.4, lip - 0.12]]) });
   }
   return [
     { mat: 'slab', geo: merged(still) },
@@ -221,7 +222,8 @@ export const block: ShapeFn = (p) => {
     const n = 2 + Math.floor(rnd(p.seed, 30) * 3);
     for (let k = 0; k < n; k++) {
       const side = rnd(p.seed, 31 + k) < 0.5 ? 1 : -1;
-      out.push({ mat: 'cloth', geo: weed(lean + (rnd(p.seed, 34 + k) - 0.5) * W * 1.5, H - 0.1, side * (D * 0.9 + 0.3), Math.min(H * 0.6, 2 + 4 * rnd(p.seed, 37 + k)), p.seed + k * 3) });
+      const [x, len] = [lean + (rnd(p.seed, 34 + k) - 0.5) * W * 1.5, Math.min(H * 0.6, 2 + 4 * rnd(p.seed, 37 + k))];
+      out.push({ mat: 'cloth', geo: weed(x, H - 0.2, side * (D * 0.93 + 0.12), len, p.seed + k * 3, [1, 0, 0], [[x, H - 0.04, side * D * 0.55], [x, H + 0.04, side * D * 0.8]]) });
     }
   }
   return out;

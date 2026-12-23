@@ -21,7 +21,7 @@ Lovecraft gave it, and its named buildings and places, each of a kind the world 
 | `manse` | a great house in a fenced garden, a widow's walk on its ridge |
 | `green` | a railed common about a monument, a lamp at each corner, trees |
 | `tower` | a steeple alone: thin towers of basalt, or the round ivied tower of Ulthar's temple |
-| `wharf` | two rows of piles and fallen planks |
+| `wharf` | a harbour (2026-12-23): the way down from the nearest street, a low quay where the coast draws back, and a pier over the water that is walked to its end, its lamp at the head, what is landed on it, a boat beside it (`src/world/harbours.ts`, `piers.ts`, `src/render/pierShapes.ts`) |
 | `cots` | three small houses about a yard |
 
 `src/world/townPlan.ts` lays the named buildings first, then a house on each side of every street a lot at a time (a tree, a bush or a stump behind

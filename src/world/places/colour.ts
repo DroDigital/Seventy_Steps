@@ -75,7 +75,7 @@ export const colour: ExtraFn = (c, h, base) => {
 
   // the pit beside the well (the well is the fight's own, at its heart): scorched earth walked over, and what little is left of the stone
   const pit: readonly [number, number] = [-6.2, -5.4];
-  c.add('wk_crater', pit[0], pit[1], { tint: [0.3, 0.29, 0.33], keep: 0.3, s: 0.72, walk: true });
+  c.add('wk_crater', pit[0], pit[1], { tint: [0.3, 0.29, 0.33], keep: 0.3, s: 0.72, stretch: [1, 0.34, 1], walk: true }); // (2026-12-22: its rim a low bank a foot is lifted over: a metre and more tall, it was sunk till nothing of it showed)
   c.add('wk_meteor', pit[0] + 2.2, pit[1] - 1.6, { s: 0.22, yaw: 0.6, tint: [0.36, 0.3, 0.3], keep: 0.3, walk: true }); // a flake of it, flung out
   c.built('col_stone', pit[0] + 0.2, pit[1] - 0.2, { size: [1.1, 1, 0.3], face: 'in', turn: 30, walk: true }); // what is left of the stone, split and sunk in the pit's floor to the ankle (it is walked over: no collider in the fight), its globules in the break
   c.built('col_shaft', 0, 0, { face: 'front', turn: 20 }); // the well's frame, and the Colour pouring up out of it into the sky (the well's own collider holds it)
