@@ -52,7 +52,7 @@ function plant(b: Builder, rng: Rng, kind: string, form: string, x: number, y: n
   if (!m) return false;
   const sy = h / m.info.h;
   const sx = w === null ? sy * (0.85 + 0.3 * rng()) : w / Math.max(m.info.crown[3], m.info.crown[5], 0.1);
-  const g = floraGeometry(m, { sy, sx, trunk: 1, fork: 0, turn: rng() * Math.PI * 2, height: h }, paletteOf(look, form, Math.floor(rng() * 4)), rng(), 0.85 + 0.25 * rng(), !!look.snow, FLORA_LEAF_GAIN);
+  const g = floraGeometry(m, { sy, sx, trunk: 1, turn: rng() * Math.PI * 2, height: h }, paletteOf(look, form, Math.floor(rng() * 4)), rng(), 0.85 + 0.25 * rng(), !!look.snow, FLORA_LEAF_GAIN);
   if (g.wood) b.merge(g.wood, x, y - 0.05, z, false);
   if (g.foliage) b.merge(g.foliage, x, y - 0.05, z, true);
   g.wood?.dispose();

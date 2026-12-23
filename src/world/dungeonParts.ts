@@ -12,10 +12,10 @@ import { DUNGEON } from '../data/tuning';
 import type { Collider } from './colliders';
 import { floorRange, kitOfRoom, roomPoint, type DungeonLayout, type RoomLayout } from './dungeonKit';
 import { baysOf, cornersOf, inlaysOf, pillarsOf, roomStyle, type Tone } from './roomStyle';
-import { bankEnds, grounded, heaped } from './moundBanks';
 import { ABYSS, abyssSides, isAbyss, stepTop } from './abyssStair';
 import { glowOf, wallParts } from './dungeonWalls';
 import { DIRS } from './worldMap';
+import { hillParts } from './hillParts';
 import { DUNGEON_TRAPS } from '../data/dungeonTraps';
 import { pitFloor, pitHoles } from './pitForms';
 
@@ -212,28 +212,6 @@ function ceiling(d: DungeonLayout, r: RoomLayout, out: Part[]): void {
   out.push(local(r, -r.half, r.half, -r.half, r.half, top - 0.05, top + 0.45, 'ceiling', true)); // solid: the lens stays under it
 }
 
-/** Metres of heaped earth and rock that stand out from a mound's outer walls (render/dungeonShell.ts): feet stop at them. */
-export const MOUND_BAND = 2;
-/** The steep bank reaches this far before its low skirt meets the ground. */
-export const MOUND_FOOT = MOUND_BAND + 1.4;
-
-/** The heaped earth outside a mound-shelled room's outer walls (and round its corners: round 19): an unseen edge that feet cannot climb. */
-function moundBands(d: DungeonLayout, out: Part[]): void {
-  const walls = [...out];
-  for (const p of walls) {
-    if (!grounded(d, p) || kitOfRoom(d, d.rooms[p.room]).shell !== 'mound' || !heaped(d, d.rooms[p.room])) continue; // not a lintel over the way in, nor a room under the land
-    const n = DIRS[p.outer];
-    const [lo, hi] = bankEnds(d, walls, p).map((e) => (e === 'corner' ? MOUND_FOOT : 0));
-    const min = n.z !== 0 ? { ...p.min, x: p.min.x - lo } : { ...p.min, z: p.min.z - lo };
-    const max = n.z !== 0 ? { ...p.max, x: p.max.x + hi } : { ...p.max, z: p.max.z + hi };
-    if (n.x > 0) [min.x, max.x] = [p.max.x, p.max.x + MOUND_FOOT];
-    if (n.x < 0) [min.x, max.x] = [p.min.x - MOUND_FOOT, p.min.x];
-    if (n.z > 0) [min.z, max.z] = [p.max.z, p.max.z + MOUND_FOOT];
-    if (n.z < 0) [min.z, max.z] = [p.min.z - MOUND_FOOT, p.min.z];
-    out.push({ shape: 'box', look: 'none', solid: true, room: p.room, min, max });
-  }
-}
-
 /** Every piece of a dungeon. */
 export function dungeonParts(d: DungeonLayout): DungeonParts {
   const parts: Part[] = [];
@@ -246,7 +224,7 @@ export function dungeonParts(d: DungeonLayout): DungeonParts {
     if (p.shape === 'box' && p.look === 'wall' && d.rooms[p.room].def.kind === 'corridor') p.finish = 'flush';
   }
   wallParts(d, parts, pieces);
-  moundBands(d, parts);
+  hillParts(d, parts);
   for (const p of parts) {
     if (p.shape === 'box' && p.look === 'wall' && p.max.y - p.min.y > 3 && kitOfRoom(d, d.rooms[p.room]).roof === 'open') p.finish = 'ruin';
   }
