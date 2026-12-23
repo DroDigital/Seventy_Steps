@@ -59,16 +59,19 @@ export const hastur: PlaceFn = (c: Court, h: House) => {
   c.add('tp_floor', -47, 0, { ...STONE, face: 'front', y: -0.25, stretch: [17.6 / 2.4, 1, 10 / 2.4] });
   c.add('tp_arch', -41, 0, { ...STONE, face: 'front', s: 4.2 });
   c.add('wk_throne', -36.4, 0, { tint: [0.95, 0.8, 0.38], keep: 0.1, face: 'front', y: 0.25 }); // the King's seat, on the stage floor before the arch (web part, docs/WEB_PARTS.md)
-  c.add('px_ring', -58, -14, { y: 22, s: 2, face: 'front', tint: [0.12, 0.1, 0.16], keep: 0.3, walk: true }); // the black sun the way's omen names, risen over the lake
+  c.built('car_blacksun', -58, -14, { face: 'front', size: [6, 0.6, 12], y: 22.4 }); // the black sun the way's omen names, risen over the lake
   for (const side of [-1, 1]) {
     c.add('tp_flag_eclipse', -37.6, side * 5.3, { ...GHOST, face: 'front', stretch: [3, 3.4, 1], y: 2.4, walk: true });
+    c.add('ms_pole', -37.85, side * 5.3, { ...GHOST, s: 1.5, height: 10.8, face: 'front' }); // (2026-12-22: the mast it hangs from)
     c.add('hs_col_tall', -44.8, side * 6.9, { ...STONE });
     c.add(side > 0 ? 'tp_flag_moon' : 'tp_flag_eclipse', -43.4, side * 6.9, { face: 'front', s: 2.2, stretch: [1, 2.3, 1], y: 6.4, dye: { cloth: [0.9, 0.76, 0.34] }, keep: 0.3, walk: true }); // (the tatters of the King)
     c.add('px_brazier', -35.6, side * 5.7, { y: 0, s: 1.4, tint: [0.4, 0.38, 0.46], keep: 0.4, lit: 'torch' });
   }
   for (const cc of [-5.4, -1.8, 1.8, 5.4]) c.add('hs_col_mid', -49.4, cc, { ...STONE });
+  c.run('tp_beam', [-50.6, -8.4], [-50.6, 8.4], { ...STONE, y: 11, stretch: [1, 0.55, 0.3] }); // (2026-12-22: the beam the curtains hang from)
   for (const [i, cc] of [-3.6, 0, 3.6].entries()) c.add('hs_curtain', -50.6, cc, { ...CLOTH, face: 'front', stretch: [0.22, 0.9 + (i % 2) * 0.1, 1], y: 0.4, walk: true });
-  for (const [i, cc] of [-5.4, -2.7, 2.7, 5.4].entries()) c.add('px_mask', -41, cc, { y: 13.6, s: 2.2 + (i % 2) * 0.5, face: 'front', tint: [0.9, 0.86, 0.72], keep: 0.8, walk: true });
+  // (the masks sit on what is left of the arch's crown, down its broken slope; 2026-12-22: they stood in a level row over it, on nothing)
+  for (const [i, [cc, y]] of ([[-5.4, 12.1], [-2.7, 11.55], [0, 10], [2.7, 7.5]] as const).entries()) c.add('px_mask', -41, cc, { y, s: 2.2 + (i % 2) * 0.5, face: 'front', tint: [0.9, 0.86, 0.72], keep: 0.8, walk: true });
   // the King himself, as the play hangs him over its stage (2026-12-12): two masts and a yard behind the proscenium, and from the yard the Pallid Mask in its hood under a
   // diadem, the yoke of his shoulders and his tatters streaming down behind the arch's opening, scalloped and stirring, the Sign worked in the broadest; nothing in the robe
   c.built('car_king', -47.4, 0, { face: 'front', size: [5.6, 1, 19.5] });
@@ -77,8 +80,9 @@ export const hastur: PlaceFn = (c: Court, h: House) => {
   let n = 0;
   for (const [i, deg] of wedges.entries()) {
     if (i % 3 === 2) continue;
-    for (const r of i % 2 ? [34, 42] : [37.5, 46]) {
-      const [a, cc] = polar(r, deg + ((n++ * 7) % 9) - 4);
+    for (const r of i % 2 ? [35.4, 42] : [37.5, 46]) {
+      const off = ((n++ * 7) % 9) - 4;
+      const [a, cc] = polar(r, deg + (r < 39 ? (off < 0 ? -4.4 + off * 0.5 : 4.4 + off * 0.5) : off)); // (2026-12-22: a wedge's lower tiers part about its middle for the way down: whoever sat there sat on the air)
       c.add('fg_seat', a, cc, { ...GHOST, y: TIER(r), face: 'in', s: 1.1, walk: true });
     }
   }

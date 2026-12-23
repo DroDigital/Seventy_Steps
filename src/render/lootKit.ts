@@ -8,6 +8,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { skeleton, type Figure } from './figures';
 import { groundShade, tint } from './meshKit';
 import { scaleRgb, type Rgb } from './palette';
+import { trueUv } from './trueUv';
 import { createWorldMaterial, type WorldMaterialOptions } from './worldMaterial';
 
 /** A figure with no limbs: a thing that lies where it is put. */
@@ -60,7 +61,7 @@ const MATS: Record<LootMat, WorldMaterialOptions> = {
   wood: { texture: 'wood' },
   metal: { texture: 'cloth', finish: 'metal', neutralCloth: true },
   cloth: { texture: 'cloth' },
-  stone: { texture: 'stone' },
+  stone: { texture: 'hewn' },
   glow: { texture: 'cloth', emissive: 1 },
   glass: { texture: 'cloth', emissive: 0.12, opacity: 0.3, surface: 'glass' },
   liquid: { texture: 'cloth', emissive: 0.55, opacity: 0.7, surface: 'liquid' },
@@ -69,7 +70,9 @@ const MATS: Record<LootMat, WorldMaterialOptions> = {
 /** Adds a piece of `mat` to the figure; `emissive` lifts a solid one toward its own light (a catch of brass, a faint glow). */
 export function put(f: Figure, parent: THREE.Object3D, geo: THREE.BufferGeometry, mat: LootMat, emissive?: number): THREE.Mesh {
   const o = MATS[mat];
-  const material = createWorldMaterial({ ...o, uvScale: [0.5, 0.5], vertexColors: true, emissive: emissive ?? o.emissive ?? 0 });
+  const true1 = mat === 'wood' || mat === 'stone'; // their texture at its size, a chest's boards each out of one plank (render/trueUv.ts)
+  if (true1) trueUv(geo, mat === 'wood' ? 1 : undefined);
+  const material = createWorldMaterial({ ...o, ...(!true1 && { uvScale: [0.5, 0.5] as const }), vertexColors: true, emissive: emissive ?? o.emissive ?? 0 });
   f.materials.push(material);
   const mesh = new THREE.Mesh(geo, material);
   if (mat === 'liquid' || mat === 'glass') mesh.renderOrder = mat === 'liquid' ? 1 : 2; // the glass over what it holds

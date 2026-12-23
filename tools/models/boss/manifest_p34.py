@@ -3,5 +3,5 @@ from manifest import M, add
 import sources as S
 
 add(
-    M('ss_brazier', 'p34/scene.gltf', None, kit='p34', textures=('p34/textures/',), cls=S.METAL, classes={'.': S.METAL}, fit={'height': 1.7}, solids='box', round=True, anchors=[(0.0, 1.55, 0.0)]),
+    M('ss_brazier', 'p34/scene.gltf', None, kit='p34', textures=('p34/textures/',), cls=S.METAL, classes={'.': S.METAL}, fit={'height': 1.7}, solids='box', round=True, anchors=[(-0.07, 1.56, -0.032, 0.1)]),
 )

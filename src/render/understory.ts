@@ -10,7 +10,9 @@ import type { Rng } from '../core/rng';
 import { PIECE_COLORS } from '../data/coverKinds';
 import type { Under } from '../data/foliage';
 import { lookOf, type PropLook } from '../data/propLooks';
-import { COLORS, GAIN, clump, fernAt, shade, type Builder } from './groundCover';
+import { GAIN, shade, type Builder } from './coverBuilder';
+import { COLORS } from './groundCover';
+import { blades, clump, fernAt, strap, toadstool, toadstools, turned, vary } from './plantForms';
 import { floraFor, floraGeometry, FLORA_LEAF_GAIN } from './floraKit';
 import { paletteOf } from './floraColours';
 
@@ -100,14 +102,17 @@ function ferns(b: Builder, rng: Rng, x: number, y: number, z: number): void {
 }
 
 function cattails(b: Builder, rng: Rng, x: number, y: number, z: number): void {
-  for (let i = 0; i < 3 + Math.floor(rng() * 3); i++) clump(b, rng, x + (rng() - 0.5) * 0.9, y, z + (rng() - 0.5) * 0.9, 1.1 + 0.6 * rng(), 0.6, pick(COLORS.reed, rng), 'reeds', 2); // round 125: the atlas's reeds and their heads
   for (let i = 0; i < 3 + Math.floor(rng() * 3); i++) {
-    const [rx, rz] = [x + (rng() - 0.5) * 0.9, z + (rng() - 0.5) * 0.9];
-    const h = 1.1 + 0.6 * rng();
-    const [lx, lz] = [(rng() - 0.5) * 0.25, (rng() - 0.5) * 0.25];
-    const c = pick(COLORS.reed, rng);
-    b.tri([rx - 0.02, y, rz], [rx + 0.02, y, rz], [rx + lx, y + h, rz + lz], shade(c, 0.6), shade(c, 0.6), c, [0, 0, 0.16 * h]);
-    if (rng() < 0.5) lump(b, rng, rx + lx * 0.8, y + h * 0.78, rz + lz * 0.8, 0.03, 0.2, shade([0.42, 0.3, 0.2], GAIN), 0.12 * h); // a brown head
+    const [rx, rz, c] = [x + (rng() - 0.5) * 0.9, z + (rng() - 0.5) * 0.9, pick(COLORS.reed, rng)];
+    clump(b, rng, rx, y, rz, 1.1 + 0.6 * rng(), 0.6, c, 'reeds', 2, 0.2); // round 125: the atlas's reeds and their heads
+    blades(b, rng, rx, y, rz, 4, 1.15, 0.036, 0.16, c);
+  }
+  for (let i = 0; i < 2 + Math.floor(rng() * 3); i++) { // and a few standing clear, a brown head on each, its spike above it
+    const [rx, rz, h] = [x + (rng() - 0.5) * 0.9, z + (rng() - 0.5) * 0.9, 1.2 + 0.6 * rng()];
+    const [lx, lz, sway, phase] = [(rng() - 0.5) * 0.25, (rng() - 0.5) * 0.25, 0.12 * h, rng()];
+    turned(b, rx, y, rz, [[0.012, 0], [0.008, h]], 3, 'stem', (t) => shade(pick(COLORS.reed, () => 0), 0.6 + 0.3 * t), { lean: [lx, lz], sway, phase });
+    const k = 0.76;
+    turned(b, rx + lx * k, y + h * k, rz + lz * k, [[0.004, 0], [0.028, 0.02], [0.03, 0.17], [0, 0.2]], 6, 'stem', (t) => shade([0.42, 0.29, 0.18], GAIN * (0.6 + 0.4 * t)), { sway: sway * k, phase, rigid: true });
   }
 }
 
@@ -123,35 +128,51 @@ function scrub(b: Builder, rng: Rng, x: number, y: number, z: number, look: Prop
 }
 
 function brush(b: Builder, rng: Rng, x: number, y: number, z: number, look: PropLook): void {
-  const c = shade(look.bark, GAIN * 0.85);
-  clump(b, rng, x, y, z, 0.7 + 0.6 * rng(), 0.8 + 0.4 * rng(), shade(c, 1.2), 'bare', 3); // round 125: the atlas's bare twigs, a dead brush's lace
-  for (let i = 0; i < 7 + Math.floor(rng() * 5); i++) {
-    const a = rng() * Math.PI * 2;
-    const len = 0.6 + 0.6 * rng();
-    const mid: V = [x + Math.sin(a) * len * 0.3, y + len * 0.55, z + Math.cos(a) * len * 0.3];
-    b.tri([x - 0.015, y, z], [x + 0.015, y, z], mid, shade(c, 0.6), shade(c, 0.6), c, [0, 0, 0.03]);
-    for (const t of [-0.6, 0.5]) b.tri([mid[0] - 0.01, mid[1], mid[2]], [mid[0] + 0.01, mid[1], mid[2]], [mid[0] + Math.sin(a + t) * len * 0.35, mid[1] + len * 0.4, mid[2] + Math.cos(a + t) * len * 0.35], c, c, shade(c, 1.1), [0.03, 0.03, 0.06]);
+  const c = shade(look.bark, GAIN * 1.1);
+  clump(b, rng, x, y, z, 0.7 + 0.6 * rng(), 0.8 + 0.4 * rng(), c, 'bare', 4, 0.5); // round 125: the atlas's bare twigs, a dead brush's lace
+  const phase = rng();
+  for (let i = 0, n = 5 + Math.floor(rng() * 4); i < n; i++) { // its limbs, crooked, each breaking into twigs
+    const [a, len] = [(i / n) * Math.PI * 2 + rng(), 0.6 + 0.6 * rng()];
+    const [s, co] = [Math.sin(a), Math.cos(a)];
+    const at = (t: number): V => [x + s * len * 0.55 * t + (t % 1 ? (rng() - 0.5) * 0.1 : 0), y - 0.03 + len * t * (1.1 - 0.25 * t), z + co * len * 0.55 * t + (t % 1 ? (rng() - 0.5) * 0.1 : 0)];
+    const pts = [0, 0.35, 0.7, 1].map(at);
+    strap(b, pts, (t) => 0.014 * (1 - 0.7 * t), (t) => shade(c, 0.55 + 0.4 * t), { sway: 0.05, phase: phase + i * 0.1, cell: 'solid' });
+    const h = len * 0.6;
+    b.bent(pts[1], [s * h * 0.5, h, co * h * 0.5], [co * h * 0.4, 0, -s * h * 0.4], [s * h * 0.25, -h * 0.15, co * h * 0.25], 'bare', shade(c, 0.6), shade(c, 1.15), 0.06, 0.5, phase + i * 0.1, [0, 1, 0], { mirror: i % 2 === 0 });
   }
 }
 
+/** A fungus as tall as a man's waist or his shoulder, a troop of its young about its foot; or a spore stalk, its pods up its length and swelling at its head. */
 function stalk(b: Builder, rng: Rng, x: number, y: number, z: number, pods: boolean): void {
   const h = 0.5 + 1.0 * rng();
   const c = pick(pods ? PIECE_COLORS.pod : PIECE_COLORS.cap, rng);
-  stem(b, x, y, z, h, 0.04 + 0.02 * rng(), (rng() - 0.5) * 0.2, (rng() - 0.5) * 0.2, shade(c, 0.85), 0.04);
-  if (pods) for (let i = 0; i < 3 + Math.floor(rng() * 3); i++) lump(b, rng, x + (rng() - 0.5) * 0.12, y + h * (0.3 + 0.7 * rng()), z + (rng() - 0.5) * 0.12, 0.05 + 0.04 * rng(), 0.12, shade(c, 1.1), 0.04);
-  else lump(b, rng, x, y + h, z, 0.2 + 0.22 * rng(), 0.18, shade(c, 1.1), 0.04); // the cap
+  if (!pods) {
+    toadstool(b, rng, x, y, z, h, 0.2 + 0.24 * rng(), shade(c, 1.1), shade(c, 0.85), undefined, 0.03);
+    return toadstools(b, rng, x + (rng() - 0.5) * 0.7, y, z + (rng() - 0.5) * 0.7, shade(c, 1.05), shade(c, 0.85), 1.5);
+  }
+  const [lx, lz, phase, w] = [(rng() - 0.5) * 0.25, (rng() - 0.5) * 0.25, rng(), 0.045 + 0.02 * rng()];
+  turned(b, x, y - 0.03, z, [[w * 1.7, 0], [w, h * 0.2], [w * 1.1, h * 0.55], [w * 0.7, h]], 6, 'stem', (t) => shade(c, 0.55 + 0.4 * t), { lean: [lx, lz], sway: 0.04, phase });
+  const pod = (t: number, a: number, r: number): void => {
+    const [px, pz] = [x + lx * t + Math.cos(a) * (w + r * 0.6) * (t < 1 ? 1 : 0), z + lz * t + Math.sin(a) * (w + r * 0.6) * (t < 1 ? 1 : 0)];
+    turned(b, px, y - 0.03 + h * t - r * 0.7, pz, [[r * 0.25, 0], [r * 0.95, r * 0.55], [r, r * 1.15], [r * 0.55, r * 1.75], [0, r * 1.95]], 7, rng() < 0.5 ? 'warty' : 'cap', (q) => shade(vary(rng, c, 0.04), 0.62 + 0.55 * q), { above: true, sway: 0.04 * t, phase, rigid: true });
+  };
+  pod(1, 0, 0.08 + 0.05 * rng());
+  for (let i = 0, n = 4 + Math.floor(rng() * 4); i < n; i++) pod(0.25 + 0.6 * rng(), i * 2.4 + rng(), 0.035 + 0.045 * rng());
 }
 
 function kelp(b: Builder, rng: Rng, x: number, y: number, z: number): void {
-  for (let i = 0; i < 3 + Math.floor(rng() * 3); i++) {
-    const c = pick(PIECE_COLORS.wrack, rng, 1.1);
-    let [px, py, pz] = [x + (rng() - 0.5) * 0.5, y, z + (rng() - 0.5) * 0.5];
-    const w = 0.05 + 0.03 * rng();
-    for (let s = 0; s < 3; s++) {
-      const [qx, qy, qz] = [px + (rng() - 0.5) * 0.25, py + 0.3 + 0.15 * rng(), pz + (rng() - 0.5) * 0.25];
-      b.tri([px - w, py, pz], [px + w, py, pz], [qx, qy, qz], shade(c, 0.7), shade(c, 0.7), c, [0.04 * s, 0.04 * s, 0.05 * (s + 1)]);
-      [px, py, pz] = [qx, qy, qz];
+  for (let i = 0, n = 4 + Math.floor(rng() * 4); i < n; i++) {
+    const c = pick(PIECE_COLORS.wrack, rng, 1.15);
+    let p: V = [x + (rng() - 0.5) * 0.5, y - 0.03, z + (rng() - 0.5) * 0.5];
+    const [w, a, phase] = [0.045 + 0.035 * rng(), rng() * Math.PI * 2, rng()];
+    const pts: V[] = [p];
+    for (let s = 1, rows = 6, rise = 0.17 + 0.09 * rng(); s <= rows; s++) { // up, wandering, and over at its head
+      const over = s / rows;
+      p = [p[0] + (rng() - 0.5) * 0.1 + Math.sin(a) * over * over * 0.16, p[1] + rise * (1 - 1.15 * over * over), p[2] + (rng() - 0.5) * 0.1 + Math.cos(a) * over * over * 0.16];
+      pts.push(p);
     }
+    strap(b, pts, (t) => w * (0.35 + 1.5 * t) * Math.max(0.12, 1 - t ** 3), (t) => shade(c, 0.6 + 0.6 * t), { sway: 0.2, phase, twist: (rng() - 0.5) * 2.2 });
+    if (rng() < 0.6) turned(b, pts[3][0], pts[3][1], pts[3][2], [[0.006, 0], [0.024, 0.03], [0, 0.065]], 5, 'cap', () => shade(c, 1.2), { sway: 0.06, phase, rigid: true }); // a bladder that held it up
   }
 }
 

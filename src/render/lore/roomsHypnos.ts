@@ -12,6 +12,7 @@ import type { Rgb } from '../palette';
 import type { RoomOwnFn } from '../roomOwn';
 import { arch, archFill, ball, bar, bx, ends, face, GOLD, laneWalls, locOf, MARBLE, mix, mul, turned, wallFree, type Geo, type Loc } from './lairsBKit';
 import { alongWall, flightOf, wallRail } from './flightLairsB';
+import { waterPlane } from '../waterSheet';
 
 const SKY: Rgb = [0.02, 0.025, 0.06];
 const SKY_LOW: Rgb = [0.05, 0.04, 0.07];
@@ -110,7 +111,10 @@ const loggia = corridor((L, w, k) => {
   L.add('wall', ...arch(1.7, 2.6, 1.4, 0.3, 0.3, 0, 0.15, PALE, 11).map(w.g), w.g(bx(0.3, 2.6, 0.3, -1.7, 1.3, 0.15, PALE)), w.g(bx(0.3, 2.6, 0.3, 1.7, 1.3, 0.15, PALE)), w.g(bx(3.6, 1.0, 0.3, 0, 0.5, 0.15, PALE)));
   for (let j = 0; j < 7; j++) L.add('wall', w.g(bx(0.14, 0.7, 0.14, -1.35 + j * 0.45, 1.35, 0.2, PALE)));
   if (k === 0) for (const [sx, sy] of CORONA) L.add('glow', w.g(bx(0.06, 0.06, 0.02, sx * 0.7, 3.0 + sy * 0.5, 0.18, CROWN)));
-  else for (let j = 0; j < 12; j++) L.add('shine', w.g(bx(0.04, 0.04, 0.02, Math.sin(j * 5.3) * 1.3, 2.2 + Math.abs(Math.cos(j * 3.1)) * 1.4, 0.18, mul(STAR, 0.5))));
+  else for (let j = 0; j < 12; j++) {
+    const sx = Math.sin(j * 5.3) * 1.3;
+    L.add('shine', w.g(bx(0.04, 0.04, 0.02, sx, Math.min(2.2 + Math.abs(Math.cos(j * 3.1)) * 1.4, 2.5 + 1.3 * Math.sqrt(1 - (sx / 1.5) ** 2)), 0.18, mul(STAR, 0.5)))); // (within the arch)
+  }
 }, colonnade);
 
 const statues = corridor(niche, colonnade);
@@ -118,8 +122,9 @@ const statues = corridor(niche, colonnade);
 /** A garland of laurel hung in a swag in a wall's frame from (x0, y0) to (x1, y1), sagging `sag` in its middle: leaves as small lumps. */
 function swag(x0: number, y0: number, x1: number, y1: number, sag: number, z: number): Geo[] {
   const out: Geo[] = [];
-  for (let k = 0; k <= 10; k++) {
-    const t = k / 10;
+  const n = Math.max(10, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 0.11)); // (leaf on leaf: 2026-12-22, ten to a swag of three metres hung each by itself)
+  for (let k = 0; k <= n; k++) {
+    const t = k / n;
     out.push(ball(0.09 - Math.abs(t - 0.5) * 0.06, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - Math.sin(t * Math.PI) * sag, z, k % 2 ? [0.2, 0.3, 0.16] : [0.26, 0.36, 0.18], 0.8, 0));
   }
   return out;
@@ -152,10 +157,10 @@ const turret: RoomOwnFn = (x) => {
   for (const wall of F.walls) {
     alongWall(F, wall, 2.4, (s, y, k) => {
       L.add('wall', wall.w.g(bx(0.5, 1.7, 0.3, s - 0.38, y + 2.0, 0.15, mul(PALE, 0.92))), wall.w.g(bx(0.5, 1.7, 0.3, s + 0.38, y + 2.0, 0.15, mul(PALE, 0.92))), wall.w.g(bx(1.26, 0.22, 0.34, s, y + 2.96, 0.17, PALE)), wall.w.g(bx(1.26, 0.18, 0.36, s, y + 1.06, 0.18, PALE)));
-      L.add('faint', wall.w.g(bx(0.26, 1.7, 0.02, s, y + 2.0, 0.14, SKY)));
+      L.add('faint', wall.w.g(bx(0.26, 1.7, 0.02, s, y + 2.0, 0.145, SKY)));
       const head = Math.abs(wall.v(s) - up * L.half) < 2.5 && wall.side === 'right';
-      if (head) for (const [sx, sy] of CORONA) L.add('glow', wall.w.g(bx(0.035, 0.035, 0.02, s + sx * 0.07, y + 2.2 + sy * 0.6, 0.16, CROWN)));
-      else for (let j = 0; j < 1 + (k % 3); j++) L.add('shine', wall.w.g(bx(0.03, 0.03, 0.02, s + (j - 1) * 0.06, y + 1.6 + ((k * 3 + j * 5) % 7) * 0.12, 0.16, mul(STAR, 0.6))));
+      if (head) for (const [sx, sy] of CORONA) L.add('glow', wall.w.g(bx(0.035, 0.035, 0.02, s + sx * 0.07, y + 2.2 + sy * 0.6, 0.165, CROWN)));
+      else for (let j = 0; j < 1 + (k % 3); j++) L.add('shine', wall.w.g(bx(0.03, 0.03, 0.02, s + (j - 1) * 0.06, y + 1.6 + ((k * 3 + j * 5) % 7) * 0.12, 0.165, mul(STAR, 0.6))));
     }, 1.0);
     L.add('wall', ...wallRail(F, wall, 0.9, 0.12, PALE, PALE, 2.4, 0.08));
   }
@@ -202,7 +207,7 @@ const fountain: RoomOwnFn = (x) => {
     if (!wallFree(x, side, -1.2, 1.2)) continue;
     L.add('wall', w.g(turned([[0.2, 0], [0.7, 0.05], [0.78, 0.3], [0.72, 0.34], [0.3, 0.3]], 0, 0.6, 0, mul(MARBLE, 0.9), 16).scale(1, 1, 0.5).translate(0, 0, 0.36)));
     L.add('wall', w.g(bx(0.3, 0.6, 0.2, 0, 0.3, 0.3, PALE)));
-    L.add('faint', w.g(bx(1.1, 0.02, 0.5, 0, 0.925, 0.38, [0.1, 0.16, 0.18])));
+    L.add('pool', w.g(waterPlane(1.1, 0.5, 0, 0.935, 0.38, [0.16, 0.24, 0.26], 0.6)));
     L.add('wall', w.g(tint(new THREE.CylinderGeometry(0.42, 0.46, 0.12, 18).rotateX(Math.PI / 2).translate(0, 2.2, 0.06), PALE)));
     L.add('wall', w.g(ball(0.3, 0, 2.2, 0.14, mul(MARBLE, 0.95), 1.1, 1).scale(1, 1, 0.5).translate(0, 0, 0.06)), w.g(bx(0.16, 0.08, 0.14, 0, 2.02, 0.26, [0.16, 0.16, 0.18])));
     for (let j = 0; j < 6; j++) { const a = (j / 5) * Math.PI; L.add('cloth', w.g(ball(0.08, Math.cos(a) * 0.34, 2.2 + Math.sin(a) * 0.34, 0.2, [0.22, 0.32, 0.18], 0.8, 0))); }
@@ -222,5 +227,5 @@ export const HYPNOS: Readonly<Record<string, RoomOwnFn>> = {
   'sculptor_studio/gallery': medallionHall(false),
   'sculptor_studio/terrace': medallionHall(true),
   'sculptor_studio/fountain': fountain,
-  'sculptor_studio/garden': corridor(niche, (L, w, x0, x1) => { for (let s = x0 + 0.6; s < x1 - 0.2; s += 1.1) L.add('cloth', w.g(ball(0.42, s, 0.42, 0.2, [0.16, 0.26, 0.14], 1.1, 1)), w.g(ball(0.3, s + 0.4, 0.9, 0.16, [0.2, 0.32, 0.16], 1.2, 1))); }),
+  'sculptor_studio/garden': corridor(niche, (L, w, x0, x1) => { for (let s = x0 + 0.6; s < x1 - 0.2; s += 1.1) if (Math.abs(s) < L.half - 2.6) L.add('cloth', w.g(ball(0.42, s, 0.42, 0.2, [0.16, 0.26, 0.14], 1.1, 1)), w.g(ball(0.3, s + 0.4, 0.9, 0.16, [0.2, 0.32, 0.16], 1.2, 1))); }),
 };

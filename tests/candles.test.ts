@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { PLAYER_MOVES } from '../src/data/moves';
 import { candleFor, candlesOf, CANDLE } from '../src/systems/candles';
@@ -8,6 +9,8 @@ import { createWorldGame } from '../src/systems/game';
 import { applySave, parseSave, snapshot } from '../src/systems/save';
 import { ASIDE, propGap, solidGap } from '../src/world/candlePlan';
 import { candleBody } from '../src/render/candleShapes';
+import { createCandleViews } from '../src/render/candleViews';
+import { createLooseFires, putOutLooseFires } from '../src/render/looseFires';
 import { propCollider } from '../src/world/props';
 import { roomAt } from '../src/world/dungeonKit';
 import { gatePlan } from '../src/world/gatePlan';
@@ -82,6 +85,34 @@ describe('the candles before the fog', () => {
   it('every look of a candle is one the shapes make, and each arena\'s set names one that is', () => {
     for (const look of ['cairn', 'skull', 'grave', 'driftwood', 'votive'] as const) expect(candleBody(look).top, look).toBeGreaterThan(0.3);
     for (const c of candlesOf()) expect(['cairn', 'skull', 'grave', 'driftwood', 'votive'], c.id).toContain(c.look);
+  });
+
+  it('burns on its own wick (2026-12-22: the flame of the gravestone\'s and the driftwood\'s stood beside the candle)', () => {
+    for (const look of ['cairn', 'skull', 'grave', 'driftwood', 'votive'] as const) {
+      const { geo, wick } = candleBody(look);
+      const p = geo.getAttribute('position');
+      let top = -Infinity; // of the candle under it, within a finger's breadth
+      for (let i = 0; i < p.count; i++) if (Math.hypot(p.getX(i) - wick[0], p.getZ(i) - wick[2]) < 0.015) top = Math.max(top, p.getY(i));
+      expect(Math.abs(top - wick[1]), look).toBeLessThan(0.012);
+    }
+    const g = createWorldGame();
+    const c = candlesOf()[0];
+    const scene = new THREE.Scene();
+    const [views, fires] = [createCandleViews(scene, g), createLooseFires(scene)];
+    const flames = (scene.children.at(-1) as THREE.Mesh).geometry as THREE.InstancedBufferGeometry;
+    const eye = new THREE.Vector3(c.x + 3, 1.6, c.z);
+    const seen = (time: number): number => {
+      views.update(eye, time, false);
+      fires.update(eye, time);
+      return flames.instanceCount;
+    };
+    expect(seen(1)).toBe(0);
+    g.overworld!.candles.add(c.id);
+    expect(seen(1.1)).toBe(1);
+    const at = flames.getAttribute('aFlame');
+    expect(Math.hypot(at.getX(0) - c.x, at.getZ(0) - c.z)).toBeLessThan(0.2);
+    expect(at.getY(0) - g.world.ground(c.x, c.z)).toBeCloseTo(candleBody(c.look).wick[1], 1);
+    putOutLooseFires();
   });
 
   it('takes the flame when passed, once, and is kept in the save', () => {

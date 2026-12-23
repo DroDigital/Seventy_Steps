@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { createRng } from '../core/rng';
 import type { Prop } from '../world/props';
-import { fireSpot } from './fireSpot';
+import { bowlFire } from './fireSpot';
 import { box, tileUv, tint } from './meshKit';
 import { BASE, mixRgb, scaleRgb } from './palette';
 import { topCoat } from './propKit';
@@ -77,7 +77,7 @@ export function pylon(p: Prop): Piece[] {
   const body = stainBelow(mergedStone(parts), h * 0.22, h * 0.2, scaleRgb(c, 0.55));
   return [
     { mat: 'stone', geo: body },
-    { mat: 'glow', ...fireSpot(p.set?.lit ?? 'fire', [0, top + h * 0.05, 0], Math.min(2, Math.max(0.6, w / 1.2)), top + h * 0.1 + w * 0.5) },
+    { mat: 'glow', ...bowlFire(p.set?.lit ?? 'fire', [0, top + h * 0.0775 + 0.03, 0], Math.min(w, d) * 0.36, Math.min(2, Math.max(0.6, w / 1.2)), top + h * 0.1 + w * 0.5) }, // (2026-12-22: on its charred bed: its foot was under it)
   ];
 }
 

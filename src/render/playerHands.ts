@@ -121,7 +121,13 @@ function slantInLeft(f: Figure): number {
   return slantOf(line.z < 0 ? line.negate() : line);
 }
 
+/** A hand with nothing to do, laid on a thigh. */
+function layOpen(side: Side, joints: readonly THREE.Object3D[]): void {
+  lay(joints, hold(side, 'rest'), hold(side, 'open'), (i) => 0.8 - 0.05 * i);
+}
+
 function rightHand(f: Figure, joints: readonly THREE.Object3D[], p: PoseInput | undefined): void {
+  if (f.held?.idle?.R) return layOpen('R', joints);
   const weapon = f.held?.bare ? WHEEL.R : Object.entries(f.arms ?? {}).find(([, m]) => m.visible)?.[0].replace('_drawn', '');
   const cue = p?.def?.hit?.window ?? p?.def?.parry;
   const squeeze = p && cue ? smoothstep(p.frame, 0, cue[0]) * (1 - smoothstep(p.frame, cue[1], p.def!.frames - 1)) : p?.guard ? 0.5 : 0;
@@ -132,6 +138,7 @@ function rightHand(f: Figure, joints: readonly THREE.Object3D[], p: PoseInput | 
 }
 
 function leftHand(f: Figure, joints: readonly THREE.Object3D[], p: PoseInput | undefined, armed: boolean): void {
+  if (f.held?.idle?.L) return layOpen('L', joints);
   const release = f.skin?.release;
   // What was thrown is hidden on the frame it is let go: the same hold is kept on both sides of it until the last fingertip has left.
   if (p?.offered) { // held out open, cupped a little, and closed on what is laid in it

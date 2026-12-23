@@ -13,7 +13,7 @@ def tp(id, file, classes=SAND, k=K, **kw):
     return M(id, DIR + file + '.obj', kit='p08', classes=classes, fit={'scale': k}, **kw)
 
 add(
-    tp('tp_col_base', 'Pillar_Large_Base', solids='box', round=True),
+    tp('tp_col_base', 'Pillar_Large_Base', solids=[[0, 0, 1.2, 1.2, 0, 0.72], [0, 0, 0.8, 0.8, 0.72, 2.4]], round=True),  # (2026-12-22: the plinth, and the shaft over it: one box as wide as the plinth to its top shut in the censers hung beside the colossus's columns)
     tp('tp_col_mid', 'Pillar_Large_Middle', solids='box', round=True),
     tp('tp_col_top', 'Pillar_Large_Top', solids='none', round=True),
     tp('tp_beam', 'Pillar_Large_Beam', solids='none'),

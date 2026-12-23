@@ -99,7 +99,7 @@ export function nearMaterial(src: THREE.ShaderMaterial): NearMaterial {
   const told = new THREE.ShaderMaterial({
     name: `${src.name}:near`, vertexShader: src.vertexShader, fragmentShader: NEAR_TOLD_FRAG, glslVersion: THREE.GLSL3, side: src.side, blending: THREE.NoBlending,
     uniforms: { ...src.uniforms, uNearId, uNearLaid: { value: new THREE.Vector2(src.polygonOffsetFactor, src.polygonOffsetUnits) } },
-    defines: { NEAR_RELIEF: '', ...('SWAY' in has && { SWAY: '' }), ...(src.uniforms.uNearOn?.value > 0.5 && { NEAR_FADES: '' }), ...(src.polygonOffset && { NEAR_LAID: '' }) }, // (those its vertex stage is made by, and no others: a few programs draw every material's)
+    defines: { NEAR_RELIEF: '', ...('SWAY' in has && { SWAY: '' }), ...('LAID_GROUND' in has && { LAID_GROUND: '' }), ...(src.uniforms.uNearOn?.value > 0.5 && { NEAR_FADES: '' }), ...(src.polygonOffset && { NEAR_LAID: '' }) }, // (those its vertex stage is made by, and no others: a few programs draw every material's)
   });
   const lit = new THREE.ShaderMaterial();
   THREE.Material.prototype.copy.call(lit, src);

@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { CHUNK_CRITTERS, CRITTERS, FAUNA as HAUNTS, SKY_VISITORS } from '../src/data/fauna';
 import { getEntity } from '../src/data/registry';
 import { REGIONS } from '../src/data/regions';
-import { FAUNA, LIGHTNING } from '../src/data/tuning';
+import { FAUNA, LIGHTNING, WORLD } from '../src/data/tuning';
 import { birth, live, passing, startle, type Life } from '../src/render/critterLife';
 import { flicker } from '../src/render/lightning';
 import { critterAtlas } from '../src/render/sprites/critters';
 import { nestsOf, type Nest } from '../src/world/haunts';
 import { inDungeon, surface } from '../src/world/terrain';
-import { chunkOf, regionRect } from '../src/world/worldMap';
+import { chunkOf, regionOfChunk, regionRect } from '../src/world/worldMap';
 
 /** Every nest of a region's chunks. */
 function nestsIn(regionId: string): Nest[] {
@@ -43,6 +43,16 @@ describe('the small lives (round 18: data/fauna.ts, world/haunts.ts, render/crit
     const [cx, cz] = [chunkOf(arkham.x0) + 3, chunkOf(arkham.z0) + 3];
     expect(nestsOf(cx, cz)).toBe(nestsOf(cx, cz));
     for (let dx = 0; dx < 8; dx++) expect(nestsOf(cx + dx, cz).length).toBeLessThanOrEqual(CHUNK_CRITTERS);
+  });
+
+  it('goes on over the coast and the harbours: gulls on Innsmouth\'s strand and piles, over the water and never in it (2026-12-23)', () => {
+    const r = regionRect(REGIONS.find((x) => x.id === 'innsmouth')!);
+    const out: Nest[] = [];
+    for (let cx = chunkOf(r.x0) - 1; cx <= chunkOf(r.x1); cx++) for (let cz = chunkOf(r.z0) - 1; cz <= chunkOf(r.z1); cz++) if (!regionOfChunk(cx, cz)) out.push(...nestsOf(cx, cz));
+    const gulls = out.filter((n) => n.critter === 'gull');
+    expect(gulls.length).toBeGreaterThan(3);
+    expect(gulls.some((n) => n.on?.set?.id === 'work_pile'), 'one on a pile').toBe(true);
+    for (const n of out) expect(n.y, `a ${n.critter} at ${n.x.toFixed(1)},${n.z.toFixed(1)}`).toBeGreaterThan(WORLD.seaLevel + 0.35);
   });
 
   it('a crow sits until the investigator comes near, then takes wing away from them, climbing, and is gone; it comes back only once they are well away', () => {

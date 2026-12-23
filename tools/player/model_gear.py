@@ -37,7 +37,7 @@ def trim(shape, hue=GILT):
 
 
 def lantern():
-    """A vented travelling lamp with a folded rim, curved guards and glints along the chimney."""
+    """A vented travelling lamp with a folded rim, curved guards and glints along the chimney, to the ring at its top."""
     s = []
     def spun(profile, bands):
         shine = {id(INK): .30, id(OXIDE): .62, id(PATINA): .78, id(GILT): .92}
@@ -63,10 +63,16 @@ def lantern():
             s.append(tube([(sign*.037*k,-.0553*k,.048) for k in (-1,0,1)], .0017, OXIDE, n=6).glossy(.7).turn(ry=i*np.pi/2))
         s.append(box(.012,.008,.003,0,.080,.055,INK).turn(ry=i*np.pi/2))
     s.append(torus(.024,.0036,0,.143,0,GILT,n=22,m=8).glossy(BRIGHTWORK))
+    return [piece.move(y=FLAME_Y) for piece in s]
+
+
+def chain():
+    """The four links it hangs by: a part of its own, put away while the lantern stands on a seat (src/render/mountSeats.ts)."""
+    s = []
     for i,axis in enumerate(('x','z','x','z')):
         link = torus(.0086,.0022,0,0,0,NICKEL if i%2 else PATINA,axis=axis,n=14,m=6).glossy(BRIGHTWORK if i%2 else .78)
-        s.append(link.scale(1,1.50,1).move(y=.175+i*.021))
-    return [piece.move(y=FLAME_Y) for piece in s]
+        s.append(link.scale(1,1.50,1).move(y=FLAME_Y+.175+i*.021))
+    return s
 
 
 def flame():

@@ -18,5 +18,5 @@ add(
     px('px_helix', 'helix', args={'height': 10.0, 'radius': 0.9}, solids='box', round=True),
     px('px_shard', 'shard', args={'height': 6.0}, solids='box'),
     px('px_barrel', 'barrel', args={'height': 6.0, 'radius': 1.4}, solids='box', round=True),
-    px('px_star', 'star', args={'radius': 4.0, 'thick': 0.5}, solids='box'),
+    px('px_star', 'star', args={'radius': 4.0, 'thick': 0.5}, solids=[(0, 0, 3.804, 0.5, 0, 7.236)]),
 )

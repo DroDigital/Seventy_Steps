@@ -75,7 +75,7 @@ export const orne: PlaceFn = (c: Court, h: House) => {
   c.run('iron_fence', [f1, g0], [f1, g1], { s: 1.2, face: 'front' });
   c.run('iron_fence', [f0, g1], [f1, g1], { s: 1.2, face: 'front' });
   c.run('iron_fence', [f0, g0], [f1 - 4.4, g0], { s: 1.2, face: 'front' });
-  c.add('iron_gate', f1 - 2.2, g0, { s: 1.4, face: 'front', turn: 90, walk: true }); // (the gate stands open in its gap: a body walks through, never shut in)
+  c.add('iron_gate', f1 - 4.3, g0 + 1.6, { s: 1.4, face: 'front' }); // (the gate stands open on the fence's end, swung in: a body walks through, never shut in; 2026-12-22: it was set across the gap to be walked through, and so sunk to its finials)
   // the open grave and what was in it, by the chapel
   c.add('gy_grave', -B + 14, 14, { yaw: 0.4, walk: true });
   c.add('gy_coffin', -B + 14.4, 14.2, { yaw: 0.4 + 0.15, walk: true, y: 0.05 });
@@ -88,7 +88,7 @@ export const orne: PlaceFn = (c: Court, h: House) => {
   c.add('bn_skull_pyramid', -B + 12.8, -S + 13.2, { face: 'in', s: 1.4, walk: true });
   const altar = -(c.R + 3.4);
   c.add('altar_stone', altar, 0, { face: 'in', s: 1.25 });
-  for (const cc of [-0.6, 0.6]) c.add('candles', altar, cc, { y: 1.4, s: 1.4, lit: 'torch', walk: true, face: 'in' });
+  for (const cc of [-0.6, 0.6]) c.add('candles', altar, cc, { y: 1.27, s: 1.4, lit: 'torch', walk: true, face: 'in' });
   // the jars of lead in their two kinds, a rank on a trestle either side of the altar: the tall Custodes to the left, the squat Materia to the right
   for (const side of [-1, 1]) {
     c.built('orn_rack', altar - 0.4, side * 5.9, { face: 'in', v: side > 0 ? 0 : 1, s: 1.05 }); // the shelves of the Salts, each under its word
@@ -101,15 +101,15 @@ export const orne: PlaceFn = (c: Court, h: House) => {
   }
   c.add('rn_cart', -17.2, -20.4, { yaw: 2.5, s: 1.05, tint: [0.36, 0.32, 0.3], keep: 0.4 });
   c.add('gy_coffin', -17.2, -20.4, { yaw: 2.5 + 1.5708, y: 1.05, s: 0.9 });
-  for (const [i, id] of (['gy_stone_1', 'gy_stone_7', 'grave_broken'] as const).entries()) c.add(id, -19.6 - i * 0.45, -18.2 + i * 0.3, { yaw: 0.9 + i * 0.12, walk: true, y: 0.25 });
+  for (const [i, id] of (['gy_stone_1', 'gy_stone_7', 'grave_broken'] as const).entries()) c.add(id, -19.6 - i * 0.45, -18.2 + i * 0.3, { yaw: 0.9 + i * 0.12, walk: true, y: 0.12 });
   c.add('lantern', -15.4, -22.8, { s: 2.4, lit: 'lamp', round: true });
   // the hanging tree of Salem over the night's work, its limb out toward the gate and three ropes from it, turning in no wind
   c.built('orn_gallows', -B + 7, -21, { face: 'left', s: 1.1 });
-  c.add('chalice', altar, 0, { y: 1.4, s: 1.6, walk: true, face: 'in' });
+  c.add('chalice', altar, 0, { y: 1.34, s: 1.6, walk: true, face: 'in' });
   // dug up and not put back (web parts, docs/WEB_PARTS.md): coffins half out of the ground, one of the dead risen at the back, crosses by the chapel's path, a candelabrum either side of the altar
-  for (const [a, cc, yaw] of [[-B + 14, -12, 0.5], [-B + 13.4, -19.5, 2.4], [-B + 13, 27, 1.1]] as const) c.add('wk_coffin', a, cc, { yaw, y: -0.3, tint: [0.4, 0.34, 0.3], keep: 0.5 });
+  for (const [a, cc, yaw] of [[-B + 14, -12, 0.5], [-B + 13.4, -19.5, 2.4], [-B + 13, 27, 1.1]] as const) c.add('wk_coffin', a, cc, { yaw, y: 0.02, tint: [0.4, 0.34, 0.3], keep: 0.5 });
   c.add('wk_crypt', -B + 5.2, 22, { face: 'in', s: 0.85, tint: [0.55, 0.55, 0.58], keep: 0.4 }); // a mausoleum by the chapel
-  c.add('wk_skeleton', -B + 9.5, -24, { face: 'in', turn: 30, tint: [0.78, 0.74, 0.66], keep: 0.5 });
+  c.built('bones_laid', -B + 11.4, -15.6, { face: 'in', turn: 30, walk: true }); // (2026-12-22: laid by the coffin it came out of; it was a toy's skeleton, upright, its parts apart in the air)
   for (const side of [-1, 1]) {
     c.add('wk_cross', -B + 13, side * 11.4, { face: 'front', turn: side * 12, tint: [0.5, 0.5, 0.52], keep: 0.4 });
     c.add('wk_candelabrum', altar, side * 2.5, { face: 'in', lit: 'torch', flame: 0.45, s: 1.1 });

@@ -260,7 +260,9 @@ A stone inlay's edge (`render/floorInlay.ts`) is now laid on the `slab` pattern'
 Each set's making is a generator that yields after every row (`reliefMaps.ts` `reliefSteps`, `reliefForm.ts` `formSteps`); the atlas makes what waits within `SURFACE_RELIEF.budget` (2 ms) of each frame (`reliefAtlas.ts` `reliefTick`, from main.ts). While the loading veil covers the screen it has as much of a frame as the chunks have (`ui/journeys.ts` `budget`, 24 ms), and what still waits is made at once with the near chunks, just before the veil lifts (`reliefFinish`; 2026-12-22). A layer asked for is filled level at once and reads as no relief until its set is done, so nothing pops darker or lighter while it is made. No step takes more than about 2 ms; `tests/reliefSlices.test.ts` holds that the sliced set equals the whole one and that a tick keeps near its budget. A main-thread slice, not a worker: the demo's prune rules cut the texture modules out of its bundle, and a worker chunk would be built apart from them.
 
 ## The forms
-Each procedural kind's height comes from the fields its colour is drawn from, never its paint (`…Form` beside each colour: `textureMasonry`, `textureInterior`, `textureLibrary`, `textureGround`, `textureBark`, `textures`). `stone` reads its PS1 pattern by brightness, smoothed and with its painted light taken out; `slab` and `wood` read theirs by the joints that run their length (`ReliefTune.joints`), so a flag's mottle and a plank's knots are not read as hollows. `hide`, `water` and `cloth` take none. The numbers are `SURFACE_RELIEF.kinds`.
+Each kind's height comes from the fields its colour is drawn from, never its paint. What is painted a tile at a time lays its height down with its colour (`render/builtPaint.ts`, `render/groundPaint.ts`: a `GroundTile`'s `h`), and the Library's inlays and the bark have a `…Form` beside theirs.
+
+**2026-12-23: the built kinds were painted anew** (`render/textureBuilt.ts`: stone, slab, wood, brick, cobble, rock, plaster, panel, tile, parquet, clapboard, shingle, flesh; `render/texturePlaces.ts`: twenty-one more, each what one place alone is built of), at 256 texels to the tile. `stone`, `slab` and `wood` read no PS1 pattern now: their joints, chips, cracks and grain are drawn, and are where the height says. A floor's square joints are given by the painting (`FLAG`), so an inlay is still laid on them (`render/floorInlay.ts`). The rows below that name the PS1 patterns, and the audit above, are as they were on 2026-12-20; the numbers in force are `SURFACE_RELIEF.kinds`. That a texture's colour lies on its own form is held by `tests/reliefRegister.test.ts` (every kind, laid over its form at each offset of up to four texels). What shines faintly (`emissive` to 0.3, `SHEEN` in `render/worldMaterial.ts`: a hidden door's frame, a bridge, a floating step) has the relief too now: only what is a light has none.
 
 | Kind | Height from | Strength | Depth (tx) | Cavity / floor |
 |---|---|---|---|---|
@@ -632,3 +634,32 @@ What the engine does in the worker, without the rule and with it (Node, the code
 - A smaller picture has a shorter reach and coarser grids, in proportion to its rows.
 
 `?debug`: `window.near` (`stats`; `hold(false)` shows the flat faces, `hold(true)` the displaced; `finish()` makes the whole field at once and says when; `clear()` begins it again). Tests: `displaceMesh` (what a mesh is made of), `nearEngine` (that every point two cells share is one point, for grids of any fineness, and that a picture taken in steps is the one taken at once), `nearField` (the scene's side: what is taken, dropped, cut and grown) `nearReliefWebGL` (drawn: the notches of an edge, no pixel seen through, off the same to the bit) and `nearPlaceWebGL` (drawn: each point of a wall where the flat wall has it, on a card that cannot unpack sixteen-bit shares too).
+
+# The open land's grounds painted anew (2026-12-23)
+
+The eight natural grounds (grass, dirt, mud, rot, sand, snow, gravel, leaves) are 256 texels a side, 64 to the metre, twice a wall's, and are
+painted thing over thing (`render/groundPaint.ts`): the soil, then every blade, stone, leaf and flake on it, each laying its colour and its
+height at once. So the colour and the form the relief reads are one picture. The relief's own sets stay at 128: `heightAt` gives the mean of the
+four texels a form's texel covers.
+
+Ten realms' open land was drawn with what was made for something else: a room's flags, a wall's stone, a creature's flesh, the sea's
+water. `render/groundFaces.ts` gives each a ground of its own (`render/textureGroundFar.ts`), and every road of cobbles its setts:
+
+| Face | Where | What it is |
+| --- | --- | --- |
+| `flag` | K'n-yan, the Piping Dark, slab roads | great flags in courses, dished, chipped, cracked, moss in their joints |
+| `cyclops` | R'lyeh | faces of green stone that meet at no right angle, slime and barnacles |
+| `lattice` | the Pale Lattice | six-sided plates of clouded crystal, each cut with a figure of its own |
+| `lava` | the Court at the Centre | black glass that ran and cooled in ropes, cracked in plates, ash in the cracks |
+| `fungus` | Yuggoth | bracket upon bracket of fungus over black grit, threads through the soil |
+| `sinew` | the Black Wood | sinew in bands, membrane between, veins and roots over it |
+| `mere` | the Beyond, the Gate of Spheres | still black water, rings meeting rings, a net of thin light |
+| `crag` | the Cloud Summit | rock split by frost into shards, snow in the clefts |
+| `setts` | every cobbled road and town | setts in rough courses, domed by wheels, some sunk or gone |
+
+A realm's ground in `data/regions.ts` keeps its name, so what it sounds like, what it prints and what grows on it are as they were.
+
+Snow's mean is 0.72 of what it was: the land's tints are doubled for grounds half as pale, so the lantern had burnt it to plain white.
+
+The atlas and the seventeen grounds take 0.7 s and 0.06 to 0.2 s each to paint, so they are painted in a worker while the title stands
+(`render/groundWorker.ts`, `groundWarm.ts`); what is wanted before it comes is painted where it is wanted, as before.

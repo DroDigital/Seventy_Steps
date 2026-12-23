@@ -47,7 +47,10 @@ export const martins: PlaceFn = (c: Court, h: House) => {
   // a raised platform at each corner: a lookout on two, the derrick on one, the mast on another
   const corner = (a: number, cc: number): void => { c.add('ms_platform', a, cc, { ...CONCRETE, s: 1.8, face: 'front' }); };
   for (const [a, cc] of [[G - 4.6, S - 4.6], [G - 4.6, -S + 4.6], [-B + 4.6, S - 4.6], [-B + 4.6, -S + 4.6]] as const) corner(a, cc);
-  c.add('ms_shack', G - 4.6, S - 4.6, { ...BOARD, y: 3.6, s: 0.62, face: 'in', lit: 'lamp' });
+  const hut: readonly [number, number] = [G - 4.6, S - 4.6];
+  c.add('ms_shack', ...hut, { ...BOARD, y: 3.6, s: 0.62, face: 'in' });
+  const out = Math.hypot(...hut);
+  c.add('lantern', hut[0] - (hut[0] * 3.3 + hut[1] * 0.95) / out, hut[1] - (hut[1] * 3.3 - hut[0] * 0.95) / out, { y: 3.6, s: 1.8, lit: 'lamp', round: true }); // the lookout's lamp, on the boards by the door (2026-12-22: its flame stood on the ridge of the roof)
   c.add('ms_shack', -B + 4.6, -S + 4.6, { ...BOARD, y: 3.6, s: 0.62, face: 'in' });
   c.add('px_derrick', -32.6, 0, { s: 1.1, face: 'out', tint: [0.4, 0.34, 0.3], keep: 0.3 }); // at the causeway's head, its jib over the basin
   c.add('px_mast', -B + 4.6, S - 4.6, { y: 3.6, s: 1.3, tint: [0.44, 0.4, 0.36], keep: 0.4 });
@@ -68,14 +71,17 @@ export const martins: PlaceFn = (c: Court, h: House) => {
     c.run('ms_rail', [G - 2, side * 3.1], [c.R + 3, side * 3.1], { y: 1.2, walk: true, face: 'front', tint: [0.44, 0.4, 0.36], keep: 0.4 });
     let n = 0;
     for (let a = G - 2; a >= c.R + 3; a -= 4) {
-      c.add('ms_rail_post', a, side * 3.1, { walk: true, face: 'front', tint: [0.44, 0.4, 0.36], keep: 0.4 });
+      c.add('ms_rail_post', a, side * 3.1, { face: 'front', tint: [0.44, 0.4, 0.36], keep: 0.4 });
       if (n++ % 2 === 0) { c.add('ms_pole', a, side * 3.4, { s: 1.3, face: 'front', tint: [0.36, 0.33, 0.3], keep: 0.4 }); c.add('lantern', a, side * 3.4, { y: 4.4, s: 1.6, lit: 'lamp', round: true }); }
     }
   }
 
   // the causeway across the basin: planks on piles to the derrick at its head, a rail either side, piles standing out of the water beside it
   for (let a = -29.2; a > -33.6; a -= 1.9) for (const side of [-1, 1]) c.add('mp_deck', a, side * 1.05, { walk: true, y: 0.1, face: 'front', stretch: [0.95, 1, 1], tint: [0.4, 0.38, 0.36], keep: 0.5 });
-  for (const side of [-1, 1]) c.run('ms_rail', [-28.8, side * 2.3], [-33.4, side * 2.3], { y: 1.0, walk: true, face: 'front', tint: [0.44, 0.4, 0.36], keep: 0.4 });
+  for (const side of [-1, 1]) {
+    c.run('ms_rail', [-28.8, side * 2.3], [-33.4, side * 2.3], { y: 1.0, walk: true, face: 'front', tint: [0.44, 0.4, 0.36], keep: 0.4 });
+    for (const a of [-28.9, -31.1, -33.3]) c.add('ms_rail_post', a, side * 2.3, { height: 1.25, face: 'front', tint: [0.44, 0.4, 0.36], keep: 0.4 }); // (2026-12-22: the posts it runs on, set in the causeway's bank)
+  }
   for (const [a, cc, t] of [[-30.4, -5, 0.2], [-32.6, 6.4, 1.1], [-30, 9.6, 2.3], [-33.2, -11.8, 0.6], [-30.8, 15, 1.7], [-33, 3.6, 2.9]] as const) c.add('mp_frame', a, cc, { y: bedY, s: 0.8, walk: true, turn: t * 57, tint: [0.36, 0.34, 0.32], keep: 0.5 });
 
   // what the sea left and the men: a hull on its ribs in the shallows with a rowboat and a canoe afloat, an anchor against the sea wall, barrels, pallets, a stack of barricades for a breakwater
@@ -88,10 +94,15 @@ export const martins: PlaceFn = (c: Court, h: House) => {
 
   // the cliff-perched Wavecrest Inn: a long house of pale boards on a rock beyond the back corner, seen over the sea wall, two of its lamps lit
   const inn: readonly [number, number] = [-B - 11, S - 9];
-  // (2026-12-12: the inn built in code, render/lore/shapesMartins.ts: three storeys of white boards, its tower and its two piazzas, a few windows lit; on a cliff of the rocks)
-  for (const [da, dc, s, yaw] of [[0, 0, 2.3, 0.4], [3.6, -11.4, 1.9, 2.1], [-2, 9.6, 2.1, 1.2], [5, 6, 1.6, 3.3], [-5.4, -6, 2, 4.4], [3, -5, 1.8, 5.1]] as const) c.add(da % 2 ? 'rocks_sand_b' : 'rocks_sand_a', inn[0] + da, inn[1] + dc, { s, yaw, tint: [0.5, 0.5, 0.46], keep: 0.4 });
-  c.built('mb_inn', inn[0] - 1, inn[1] - 1, { face: 'in', y: 7.2, s: 0.8 });
-  for (const side of [-1, 1]) c.add('lantern', inn[0] + 6.2, inn[1] + side * 6.2 - 3, { y: 7.4, s: 2, lit: 'lamp', round: true });
+  // (2026-12-12: the inn built in code, render/lore/shapesMartins.ts: three storeys of white boards, its tower and its two piazzas, a few windows lit; 2026-12-22: on a crag of its own,
+  // `mb_crag`, as long as it is, with rocks fallen about its foot: it stood on the shoulder of one rock, and most of it on nothing)
+  const [ia, ic] = [inn[0] - 1, inn[1] - 1];
+  const far = Math.hypot(ia, ic);
+  const by = (x: number, z: number): readonly [number, number] => [ia - (z * ia + x * -ic) / far, ic - (z * ic + x * ia) / far]; // (a place in the inn's own frame: along its front, and out from it toward the court)
+  c.built('mb_crag', ...by(1.9, 1.8), { yaw: c.yawAt(c.put(ia, ic), 'in'), tint: [0.44, 0.43, 0.4] });
+  for (const [x, z, s, yaw, id] of [[-17.6, 3.4, 1.05, 0.4, 'rocks_sand_a'], [19, 4.6, 1.25, 2.1, 'rocks_sand_b'], [-7.4, 10.8, 0.8, 1.2, 'rocks_sand_b'], [9.4, 11, 0.7, 3.3, 'rocks_sand_a'], [-14.4, 1.4, 1.1, 4.4, 'rocks_sand_a'], [6, -8.6, 1.2, 5.1, 'rocks_sand_b']] as const) c.add(id, ...by(x, z), { s, yaw, tint: [0.44, 0.43, 0.4], keep: 0.2 });
+  c.built('mb_inn', ia, ic, { face: 'in', y: 7.2, s: 0.8 });
+  for (const side of [-1, 1]) c.add('lantern', ...by(side * 3.4, 7.2), { y: 7.35, s: 2, lit: 'lamp', round: true });
 
   // the beach: bathing tents in a row before the cottages, benches turned to the water, the life-guards' post and the rope down the sand to where it went under, the placard and the moorings at the wharf's foot, fish left by the tide all one way
   for (const a of [-10.5, -6, -1.5]) c.add('tent', a, 27.6, { tint: [0.66, 0.64, 0.6], keep: 0.3, face: 'right', jitter: 0.2 });
@@ -103,7 +114,7 @@ export const martins: PlaceFn = (c: Court, h: House) => {
   c.built('mb_cradle', -27.2, -19, { face: 'front', turn: 6 });
   c.add('signpost', -27.2, -5.2, { ...BOARD, face: 'front', s: 1.2, ground: true });
   for (const side of [-1, 1]) c.add('px_bollard', -28.1, side * 3.4, { ...SALTED, ground: true });
-  for (const [a, cc] of [[-26.6, -8.8], [-27.2, -1.2], [-26.4, 4.6], [-26.8, 15.6], [-25.8, 18.4]] as const) c.add('fish', a, cc, { yaw: c.yawAt(c.put(a, cc), 'back') + 0.3, s: 1.1, walk: true });
+  for (const [a, cc] of [[-26.6, -8.8], [-27.2, -1.2], [-26.4, 4.6], [-26.8, 15.6], [-25.8, 17]] as const) c.add('fish', a, cc, { yaw: c.yawAt(c.put(a, cc), 'back') + 0.3, s: 1.1, walk: true });
   c.add('px_anchor', -B + 1.6, 22.6, { face: 'front', s: 1.5, y: 0 });
   c.add('px_anchor', G - 2.6, S - 12, { face: 'front', s: 1.1, turn: 40 });
   for (const [a, cc] of [[-27, 24.5], [-26, 25.6], [-24.5, 25], [18, -29.6], [19.4, -29]] as const) c.add('ms_barrel', a, cc, { jitter: 0.25, s: 1.1, ...SALTED });

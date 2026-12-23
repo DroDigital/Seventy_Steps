@@ -24,7 +24,7 @@ export function riderCue(r: ReinState, ahead = 0): RiderCue {
 
 const smooth = (t: number): number => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
 
-/** Where each mount seats him, in the frame of the seat's own marker: the cushion's top, and where on the boards his boots are set. */
+/** Where each mount built in code seats him, in the frame of the seat's own marker: the cushion's top, and where on the boards his boots are set. (The modelled ones say theirs: mountSeats.ts `Holds`.) */
 const COACH = { top: 0.55, floor: 0.12, ahead: 0.46, toes: 0 };
 export const SEATS: Record<MountId, { top: number; floor: number; ahead: number; toes: number }> = {
   chariot: COACH,
@@ -73,8 +73,8 @@ function putBoot(f: Figure, side: 1 | -1, y: number, z: number, pitch: number, t
 }
 const clamp = (x: number): number => Math.min(1, Math.max(-1, x));
 
-/** A seated driver with bent knees, hands on the reins or the wheel (turned `wheel` radians), weight braced through acceleration and turns. */
-export function poseMountedRider(f: Figure, id: MountId, time: number, speed: number, turn = 0, cue: RiderCue = CALM, cycle = 0, wheel = 0): void {
+/** A seated driver with bent knees, hands on the reins or the wheel (turned `wheel` radians), weight braced through acceleration and turns; `top`: how high the cushion is. */
+export function poseMountedRider(f: Figure, id: MountId, time: number, speed: number, turn = 0, cue: RiderCue = CALM, cycle = 0, wheel = 0, top = SEATS[id].top): void {
   const moving = Math.min(1, Math.max(0, speed) / 3), reins = id !== 'automobile';
   const steer = Math.max(-1, Math.min(1, turn));
   const run = reins ? smooth((speed - 7.2) / 3) : 0; // a gallop: leaning into it
@@ -92,7 +92,7 @@ export function poseMountedRider(f: Figure, id: MountId, time: number, speed: nu
     : 0.13 + 0.05 * carSpeed; // at the wheel, and a little more forward at speed in the motor car
   const seat = SEATS[id];
   const tip = (reins ? -0.1 : -0.06) + moving * 0.03 - 0.05 * pull; // his hips: rolled back a little, as anyone sits
-  f.body.position.set(0, seat.top + SITS + liftSeat, 0);
+  f.body.position.set(0, top + SITS + liftSeat, 0);
   f.body.rotation.set(tip, 0, -steer * (reins ? 0.025 : 0.055 * (0.35 + 0.65 * moving)));
   f.torso.rotation.set(breath * 0.6 + lean + 0.02 * give, steer * (reins ? 0.03 : 0.07), !reins ? -steer * 0.03 : 0);
   if (f.chest) f.chest.rotation.set(0.06 + breath * 0.6 + 0.45 * lean + 0.012 * give, steer * (reins ? 0.03 : 0.06), !reins ? -steer * 0.02 : 0);
@@ -120,6 +120,14 @@ export function poseMountedRider(f: Figure, id: MountId, time: number, speed: nu
     }
     putHand(f, side);
   }
+  aboard(f);
+}
+
+/** What his hands hold as he drives: the reins or the rim, and no weapon (playerHands.ts closes them on it). */
+const HANDS_FULL = { drawn: false, props: [], bare: true };
+
+/** What is so of anyone who sits on a mount: feet flat, the skirts over the lap, and no weapon in hand or through the belt. */
+export function aboard(f: Figure): void {
   for (const toe of [f.toeR, f.toeL]) toe?.rotation.set(0, 0, 0);
   for (const skirt of f.skirt) skirt.rotation.set(-1.05, 0, 0);
   for (const weapon of Object.values(f.arms ?? {})) weapon.visible = false;
@@ -129,6 +137,3 @@ export function poseMountedRider(f: Figure, id: MountId, time: number, speed: nu
   if (f.gun) f.gun.visible = false;
   if (f.flash) f.flash.visible = false;
 }
-
-/** What his hands hold as he drives: the reins or the rim, and no weapon (playerHands.ts closes them on it). */
-const HANDS_FULL = { drawn: false, props: [], bare: true };

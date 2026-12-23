@@ -38,7 +38,7 @@ export const yog: PlaceFn = (c: Court, h: House) => {
     const [p, q] = [verts[k]!, verts[(k + 1) % 7]!];
     const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
     const count = Math.round(len / 4.4);
-    for (let i = 0; i <= count; i++) {
+    for (let i = 0; i < count; i++) { // (2026-12-22: the last of a side is the first of the next: at every corner two stood one in the other)
       const t = i / count;
       const [a, cc] = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
       if (Math.abs(a - G) < 0.5 && Math.abs(cc) < hw + 5.5) continue; // the gate, and the prism either side of it, which is set by hand
@@ -50,7 +50,7 @@ export const yog: PlaceFn = (c: Court, h: House) => {
   // a crystal at each corner of the walls, standing over them: the back's the tallest
   for (const [k, [a, cc]] of verts.entries()) c.add('px_shard', a * 0.95, cc * 0.95, { ...CRYSTAL, height: 17 + 12 * (bearing(Math.atan2(cc, a)) / Math.PI) ** 2 + (k % 3) * 2, s: 1.5, keep: 0.6, face: 'in', turn: k * 51 });
   // and crystal grown at the walls' feet outside, at the corners that are not the gate's (the same matter as the walls; the game's, as they are)
-  for (const [k, [a, cc]] of verts.entries()) if (k > 0 && k < verts.length - 1) c.add(k % 2 ? 'wk_crystal' : 'wk_crystals', a * 1.12, cc * 1.12, { ...CRYSTAL, s: 0.9 + (k % 3) * 0.15, keep: 0.6, face: 'out', turn: k * 37 });
+  for (const [k, [a, cc]] of verts.entries()) if (k > 0 && k < verts.length - 1) c.add(k % 2 ? 'wk_crystal' : 'wk_crystals', a * 1.12, cc * 1.12, { ...CRYSTAL, dye: { glow: [0.34, 0.46, 0.66] }, s: 0.9 + (k % 3) * 0.15, keep: 0.1, face: 'out', turn: k * 37 });
   // the armillaries either side of the way in, rings turned about one another
   for (const side of [-1, 1]) c.add('px_armillary', G - 12, side * 12, { tint: [0.72, 0.76, 1], keep: 0.7, s: 0.9, turn: side * 30 });
 

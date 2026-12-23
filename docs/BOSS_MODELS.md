@@ -9,24 +9,24 @@ By chilly_durango; licence CC0.
 
 | game id | source | size (m) | triangles | stood by |
 |---|---|---|---|---|
-| `fh_wall` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Wall A Plain) | 2.0 × 3.5 × 0.5 | 20 | colour, hutchinson |
+| `fh_wall` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Wall A Plain) | 2.0 × 3.5 × 0.5 | 20 | colour, hutchinson, yig |
 | `fh_wall_door` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Wall A Door) | 2.0 × 3.5 × 0.5 | 44 | colour, hutchinson |
 | `fh_wall_win` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Wall A Window Small) | 2.0 × 3.5 × 0.5 | 40 | colour |
 | `fh_wall_winl` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Wall A Window Large) | 2.0 × 3.5 × 0.5 | 40 | hutchinson |
 | `fh_wall_thin` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Wall C) | 2.0 × 3.5 × 0.2 | 20 | colour |
-| `fh_roof_c` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Wall Roof 45 Center) | 2.0 × 1.0 × 0.3 | 8 | colour, gorgon |
-| `fh_hearth` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Fireplace) | 1.2 × 2.2 × 0.6 | 60 | colour, hutchinson |
+| `fh_roof_c` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Wall Roof 45 Center) | 2.0 × 1.0 × 0.3 | 8 | colour |
+| `fh_hearth` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Fireplace) | 1.2 × 2.2 × 0.6 | 60 | akeley/parlour, colour, hutchinson |
 | `fh_beam` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Beam Long) | 2.0 × 0.2 × 0.1 | 12 | colour |
 | `fh_beam_lean` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Beam Long) | 1.9 × 1.1 × 0.1 | 12 | colour, gorgon |
 | `fh_beam_drop` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Beam Long) | 1.1 × 1.9 × 0.1 | 12 | colour, gorgon |
-| `fh_post` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Post Long) | 0.2 × 2.5 × 0.2 | 12 | colour |
-| `fh_floor` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Floor Thick) | 1.0 × 0.1 × 1.0 | 12 | colour, hutchinson |
+| `fh_post` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Post Long) | 0.2 × 2.5 × 0.2 | 12 | colour, hutchinson |
+| `fh_floor` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Floor Thick) | 1.0 × 0.1 × 1.0 | 12 | colour, gorgon, hutchinson, yig |
 | `fh_table` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Table Large) | 1.0 × 0.7 × 1.5 | 52 | colour, hutchinson |
 | `fh_bed` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Bed Double) | 1.8 × 0.6 × 1.7 | 93 | colour |
 | `fh_trunk` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Trunk) | 0.8 × 0.5 × 0.5 | 64 | colour |
 | `fh_crate` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Crate) | 0.5 × 0.5 × 0.5 | 126 | colour |
-| `fh_stove` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Stove) | 0.3 × 2.1 × 0.5 | 149 | colour, hutchinson |
-| `fh_shelf` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Bookshelf) | 1.0 × 1.7 × 0.3 | 140 | colour, hutchinson |
+| `fh_stove` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Stove) | 0.3 × 2.1 × 0.5 | 149 | akeley/kitchen, colour, hutchinson |
+| `fh_shelf` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Bookshelf) | 1.0 × 1.7 × 0.3 | 140 | akeley/kitchen, akeley/parlour, colour, hutchinson, waite_house/laboratory |
 | `fh_pane` | 3D Retro Medieval Fantasy Kit/3D Retro Medieval Fantasy Kit.blend (Window Large) | 1.8 × 0.3 × 0.9 | 183 | hutchinson |
 
 ## Pack 02: Nature Kit
@@ -35,17 +35,16 @@ By Kenney; licence CC0.
 
 | game id | source | size (m) | triangles | stood by |
 |---|---|---|---|---|
-| `nt_menhir_a` | Models/GLTF format/stone_tallE.glb | 2.7 × 5.2 × 3.1 | 38 | blackman |
-| `nt_menhir_b` | Models/GLTF format/stone_tallB.glb | 3.8 × 4.4 × 3.8 | 172 | blackman |
-| `nt_menhir_c` | Models/GLTF format/stone_tallH.glb | 2.3 × 5.8 × 2.7 | 78 | blackman |
-| `nt_menhir_d` | Models/GLTF format/stone_tallD.glb | 2.1 × 3.6 × 2.2 | 38 | blackman |
-| `nt_stone_flat` | Models/GLTF format/stone_largeD.glb | 1.9 × 1.0 × 1.8 | 80 | blackman |
-| `nt_canoe` | Models/GLTF format/canoe.glb | 1.1 × 0.7 × 4.2 | 200 | blackman, martins |
-| `nt_log` | Models/GLTF format/log_large.glb | 3.4 × 1.4 × 1.9 | 96 | blackman, colour |
-| `nt_stump` | Models/GLTF format/stump_oldTall.glb | 0.9 × 1.6 × 0.9 | 120 | colour |
-| `nt_reed` | Models/GLTF format/plant_flatTall.glb | 1.5 × 1.6 × 1.5 | 32 | blackman, bokrug |
+| `nt_menhir_a` | Models/GLTF format/stone_tallE.glb | 2.7 × 5.2 × 3.1 | 38 | blackman, bokrug, dunwich_horror, yog |
+| `nt_menhir_b` | Models/GLTF format/stone_tallB.glb | 3.8 × 4.4 × 3.8 | 172 | blackman, bokrug, yog |
+| `nt_menhir_c` | Models/GLTF format/stone_tallH.glb | 2.3 × 5.8 × 2.7 | 78 | blackman, bokrug, yog |
+| `nt_menhir_d` | Models/GLTF format/stone_tallD.glb | 2.1 × 3.6 × 2.2 | 38 | blackman, bokrug, yog |
+| `nt_stone_flat` | Models/GLTF format/stone_largeD.glb | 1.9 × 1.0 × 1.8 | 80 | blackman, bokrug, yog |
+| `nt_canoe` | Models/GLTF format/canoe.glb | 1.1 × 0.7 × 4.2 | 200 | cthulhu, martins |
+| `nt_log` | Models/GLTF format/log_large.glb | 3.4 × 1.4 × 1.9 | 96 | blackman, colour, hutchinson |
+| `nt_stump` | Models/GLTF format/stump_oldTall.glb | 0.9 × 1.6 × 0.9 | 120 | blackman, colour |
+| `nt_reed` | Models/GLTF format/plant_flatTall.glb | 1.5 × 1.6 × 1.5 | 32 | blackman, bokrug, cthulhu |
 | `nt_lily` | Models/GLTF format/lily_large.glb | 1.2 × 0.4 × 1.4 | 86 | blackman, bokrug, cthulhu |
-| `nt_bush` | Models/GLTF format/plant_bushLarge.glb | 2.2 × 1.4 × 1.9 | 60 | bokrug |
 
 ## Pack 03: Ultimate Stylized Nature
 
@@ -53,7 +52,6 @@ By Quaternius; licence CC0.
 
 | game id | source | size (m) | triangles | stood by |
 |---|---|---|---|---|
-| `st_maple_3` | Quaternius-Ultimate-Stylized-Nature-source/Ultimate Stylized Nature/AllModels.blend (MapleTree_3) | 8.3 × 7.0 × 6.5 | 899 | shub |
 | `st_rock_1` | Quaternius-Ultimate-Stylized-Nature-source/Ultimate Stylized Nature/AllModels.blend (Rock_1) | 0.7 × 1.1 × 0.9 | 160 | othergods |
 | `st_rock_3` | Quaternius-Ultimate-Stylized-Nature-source/Ultimate Stylized Nature/AllModels.blend (Rock_3) | 0.8 × 1.3 × 0.9 | 200 | othergods |
 | `st_rock_4` | Quaternius-Ultimate-Stylized-Nature-source/Ultimate Stylized Nature/AllModels.blend (Rock_4) | 0.9 × 2.2 × 0.8 | 200 | othergods |
@@ -65,17 +63,17 @@ By chilly_durango; licence CC0.
 
 | game id | source | size (m) | triangles | stood by |
 |---|---|---|---|---|
-| `ms_shack` | Shack A.blend (Shack A) | 5.4 × 4.6 × 9.4 | 36 | martins |
-| `ms_leanto` | Leanto B.blend (Leanto B) | 4.9 × 4.5 × 9.4 | 24 | martins |
+| `ms_shack` | Shack A.blend (Shack A) | 5.4 × 4.6 × 9.4 | 36 | colour, martins |
+| `ms_leanto` | Leanto B.blend (Leanto B) | 4.9 × 4.5 × 9.4 | 24 | colour, martins |
 | `ms_shed_a` | Large Shed A.blend | 8.8 × 6.2 × 14.3 | 268 | martins |
 | `ms_shed_b` | Large Shed B.blend | 8.8 × 5.5 × 14.3 | 252 | martins |
-| `ms_rail` | Handrail.blend (Handrail) | 2.0 × 0.1 × 0.1 | 6 | martins |
+| `ms_rail` | Handrail.blend (Handrail) | 2.0 × 0.1 × 0.1 | 6 | colour, martins |
 | `ms_rail_post` | Handrail.blend (Handrail Post) | 0.1 × 1.5 × 0.1 | 10 | martins |
-| `ms_pallet` | Pallet.blend (instance_0) | 1.2 × 0.1 × 1.6 | 32 | martins |
+| `ms_pallet` | Pallet.blend (instance_0) | 1.2 × 0.1 × 1.6 | 32 | gorgon, martins |
 | `ms_barrel` | Barrel.blend (Barrel) | 1.0 × 1.2 × 0.9 | 20 | martins |
 | `ms_barricade` | Concrete Barricade.blend (SketchUp) | 3.2 × 1.6 × 0.8 | 18 | martins |
-| `ms_platform` | Concrete Ramps.blend (Square Platform) | 5.0 × 2.0 × 5.0 | 12 | martins |
-| `ms_pole` | Chainlink Fence.blend (Pole) | 0.2 × 3.5 × 0.2 | 12 | martins |
+| `ms_platform` | Concrete Ramps.blend (Square Platform) | 5.0 × 2.0 × 5.0 | 12 | colour, martins |
+| `ms_pole` | Chainlink Fence.blend (Pole) | 0.2 × 3.5 × 0.2 | 12 | colossus, hastur, martins |
 
 ## Pack 05: PSX Style Modular Low Poly Graveyard (Free)
 
@@ -83,7 +81,7 @@ By BlenderVoyage; licence CC BY 4.0.
 
 | game id | source | size (m) | triangles | stood by |
 |---|---|---|---|---|
-| `gy_wall` | HalloweenGraveyardFreeVersion.fbx (Wall) | 4.0 × 1.1 × 0.4 | 198 | orne |
+| `gy_wall` | HalloweenGraveyardFreeVersion.fbx (Wall) | 4.0 × 1.1 × 0.4 | 198 | colour, orne |
 | `gy_pillar` | HalloweenGraveyardFreeVersion.fbx (WallCornerPillar) | 0.3 × 1.5 × 0.5 | 56 | orne |
 | `gy_rail` | HalloweenGraveyardFreeVersion.fbx (Railing) | 4.7 × 0.9 × 0.2 | 402 | orne |
 | `gy_stone_1` | HalloweenGraveyardFreeVersion.fbx (Tombstone1) | 0.9 × 1.2 × 0.3 | 70 | orne |
@@ -92,8 +90,6 @@ By BlenderVoyage; licence CC BY 4.0.
 | `gy_coffin` | HalloweenGraveyardFreeVersion.fbx (Coffin1) | 0.9 × 0.4 × 2.1 | 44 | orne |
 | `gy_coffin_lid` | HalloweenGraveyardFreeVersion.fbx (CoffinLid1) | 0.9 × 0.0 × 2.1 | 68 | orne |
 | `gy_grave` | HalloweenGraveyardFreeVersion.fbx (DirtGrave) | 0.9 × 0.2 × 2.2 | 84 | orne |
-| `gy_tree_1` | HalloweenGraveyardFreeVersion.fbx (DeadTree1) | 3.4 × 3.6 × 4.0 | 370 | orne |
-| `gy_tree_2` | HalloweenGraveyardFreeVersion.fbx (DeadTree2) | 6.0 × 4.5 × 5.7 | 392 | orne |
 | `gy_flag` | HalloweenGraveyardFreeVersion.fbx (Floor_Road) | 4.0 × 0.0 × 4.0 | 2 | orne |
 
 ## Pack 06: PSX Style Low Poly Modular Castle
@@ -105,8 +101,8 @@ By BlenderVoyage; licence CC BY 4.0.
 | `cs_wall` | gltf/PSX_Modular_Castle.glb (Wall) | 3.0 × 4.5 × 2.0 | 38 | hutchinson |
 | `cs_tower_corner` | gltf/PSX_Modular_Castle.glb (Tower1_\(Corner\)) | 4.4 × 6.8 × 4.4 | 372 | hutchinson |
 | `cs_tower` | gltf/PSX_Modular_Castle.glb (Tower2) | 4.4 × 6.8 × 4.4 | 378 | hutchinson |
-| `cs_temple` | gltf/PSX_Modular_Castle.glb (Temple) | 7.0 × 7.9 × 7.0 | 1349 | orne |
-| `cs_temple_tower` | gltf/PSX_Modular_Castle.glb (Temple_Tower) | 3.2 × 12.3 × 3.2 | 1136 | orne |
+| `cs_temple` | gltf/PSX_Modular_Castle.glb (Temple) | 7.0 × 7.9 × 7.0 | 1349 | bokrug, orne |
+| `cs_temple_tower` | gltf/PSX_Modular_Castle.glb (Temple_Tower) | 3.2 × 12.3 × 3.2 | 1136 | bokrug, hastur, hutchinson, orne |
 
 ## Pack 08: Modular Temple Pack
 
@@ -114,31 +110,31 @@ By Fertile Soil Productions; licence CC0.
 
 | game id | source | size (m) | triangles | stood by |
 |---|---|---|---|---|
-| `tp_col_base` | Modular Temple/Pillar_Large_Base.obj | 2.4 × 2.4 × 2.4 | 112 | bokrug, common, pipers |
-| `tp_col_mid` | Modular Temple/Pillar_Large_Middle.obj | 1.4 × 2.4 × 1.4 | 76 | bokrug, common |
-| `tp_col_top` | Modular Temple/Pillar_Large_Top.obj | 2.4 × 2.8 × 2.4 | 128 | common |
-| `tp_beam` | Modular Temple/Pillar_Large_Beam.obj | 2.4 × 1.4 × 1.4 | 76 | colossus, gorgon, nug, yig |
-| `tp_arch` | Modular Temple/Pillar_Large_Arch.obj | 3.1 × 3.1 × 1.4 | 196 | hastur, nug, nyarlathotep |
-| `tp_wall_mid` | Modular Temple/Wall_Straight_Middle.obj | 2.4 × 2.4 × 0.5 | 12 | azathoth, bokrug, colossus, gorgon, hastur, nug, nyarlathotep |
+| `tp_col_base` | Modular Temple/Pillar_Large_Base.obj | 2.4 × 2.4 × 2.4 | 112 | bokrug, colossus, common, nyarlathotep, pipers |
+| `tp_col_mid` | Modular Temple/Pillar_Large_Middle.obj | 1.4 × 2.4 × 1.4 | 76 | bokrug, colossus, common |
+| `tp_col_top` | Modular Temple/Pillar_Large_Top.obj | 2.4 × 2.8 × 2.4 | 128 | colossus, common |
+| `tp_beam` | Modular Temple/Pillar_Large_Beam.obj | 2.4 × 1.4 × 1.4 | 76 | colossus, hastur, nug, yig |
+| `tp_arch` | Modular Temple/Pillar_Large_Arch.obj | 3.1 × 3.1 × 1.4 | 196 | hastur, nug |
+| `tp_wall_mid` | Modular Temple/Wall_Straight_Middle.obj | 2.4 × 2.4 × 0.5 | 12 | azathoth, bokrug, colossus, gorgon, hastur, hutchinson, nug, nyarlathotep |
 | `tp_wall_win` | Modular Temple/Wall_Straight_Window_Tall.obj | 2.4 × 4.8 × 0.5 | 76 | gorgon |
-| `tp_doorway` | Modular Temple/Wall_Straight_Doorway_Large.obj | 5.3 × 7.2 × 1.0 | 184 | colossus, cthulhu, nug |
-| `tp_door_leaf` | Modular Temple/Wall_Straight_Door_Large.obj | 3.8 × 6.5 × 0.4 | 552 | cthulhu |
-| `tp_door_sun` | Modular Temple/Wall_Straight_Door_Sun.obj | 1.9 × 3.8 × 0.7 | 452 | colossus, cthulhu |
-| `tp_door_moon` | Modular Temple/Wall_Straight_Door_Moon.obj | 1.9 × 3.8 × 0.7 | 448 | colossus, cthulhu |
-| `tp_tower_bot` | Modular Temple/Tower_Bottom.obj | 7.2 × 7.7 × 7.2 | 726 | bokrug, hastur, nug |
-| `tp_tower_top` | Modular Temple/Tower_Top.obj | 5.3 × 5.3 × 4.8 | 80 | bokrug, hastur, nug |
-| `tp_stairs` | Modular Temple/Stairs_Steps_Straight.obj | 1.9 × 2.8 × 4.8 | 132 | bokrug, cthulhu, gorgon |
-| `tp_floor` | Modular Temple/Floor_Normal_Square.obj | 2.4 × 0.5 × 2.4 | 12 | bokrug, gorgon, hastur, nug, nyarlathotep, yig, yog |
+| `tp_doorway` | Modular Temple/Wall_Straight_Doorway_Large.obj | 5.3 × 7.2 × 1.0 | 184 | colossus, gorgon, nug |
+| `tp_door_leaf` | Modular Temple/Wall_Straight_Door_Large.obj | 3.8 × 6.5 × 0.4 | 552 | - |
+| `tp_door_sun` | Modular Temple/Wall_Straight_Door_Sun.obj | 1.9 × 3.8 × 0.7 | 452 | colossus |
+| `tp_door_moon` | Modular Temple/Wall_Straight_Door_Moon.obj | 1.9 × 3.8 × 0.7 | 448 | colossus |
+| `tp_tower_bot` | Modular Temple/Tower_Bottom.obj | 7.2 × 7.7 × 7.2 | 726 | bokrug, nug |
+| `tp_tower_top` | Modular Temple/Tower_Top.obj | 5.3 × 5.3 × 4.8 | 80 | bokrug, nug |
+| `tp_stairs` | Modular Temple/Stairs_Steps_Straight.obj | 1.9 × 2.8 × 4.8 | 132 | bokrug, colossus, cthulhu |
+| `tp_floor` | Modular Temple/Floor_Normal_Square.obj | 2.4 × 0.5 × 2.4 | 12 | bokrug, cthulhu, gorgon, hastur, nug, nyarlathotep, othergods, yig, yog |
 | `tp_floor_ruin_1` | Modular Temple/Floor_Ruined_Straight_1.obj | 2.4 × 0.5 × 1.6 | 242 | bokrug |
 | `tp_floor_ruin_2` | Modular Temple/Floor_Ruined_Corner_Inner_1.obj | 2.4 × 0.5 × 2.4 | 272 | bokrug |
-| `tp_rubble_1` | Modular Temple/Prop_Rubble_1.obj | 1.5 × 0.5 × 1.3 | 114 | bokrug |
-| `tp_rubble_2` | Modular Temple/Prop_Rubble_2.obj | 1.0 × 0.4 × 0.9 | 128 | gorgon, nug |
-| `tp_vase_1` | Modular Temple/Prop_Vase_1.obj | 0.5 × 1.1 × 0.5 | 192 | bokrug, gorgon |
+| `tp_rubble_1` | Modular Temple/Prop_Rubble_1.obj | 1.5 × 0.5 × 1.3 | 114 | bokrug, voice_in_the_tomb |
+| `tp_rubble_2` | Modular Temple/Prop_Rubble_2.obj | 1.0 × 0.4 × 0.9 | 128 | gorgon, nug, voice_in_the_tomb |
+| `tp_vase_1` | Modular Temple/Prop_Vase_1.obj | 0.5 × 1.1 × 0.5 | 192 | bokrug, colossus, gorgon, orne |
 | `tp_vase_2` | Modular Temple/Prop_Vase_2.obj | 0.9 × 1.2 × 0.7 | 312 | bokrug, colossus, gorgon |
-| `tp_vase_3` | Modular Temple/Prop_Vase_3.obj | 1.0 × 1.2 × 1.0 | 332 | bokrug, colossus, gorgon |
+| `tp_vase_3` | Modular Temple/Prop_Vase_3.obj | 1.0 × 1.2 × 1.0 | 332 | bokrug, colossus, gorgon, orne |
 | `tp_flag_sun` | Modular Temple/Prop_Flag_Sun.obj | 1.3 × 2.4 × 0.2 | 286 | colossus |
 | `tp_flag_moon` | Modular Temple/Prop_Flag_Moon.obj | 1.3 × 2.4 × 0.2 | 284 | bokrug, colossus, hastur |
-| `tp_flag_stars` | Modular Temple/Prop_Flag_Stars.obj | 1.3 × 2.4 × 0.2 | 350 | bokrug, colossus, nug, yig |
+| `tp_flag_stars` | Modular Temple/Prop_Flag_Stars.obj | 1.3 × 2.4 × 0.2 | 350 | colossus, nug, yig |
 | `tp_flag_eclipse` | Modular Temple/Prop_Flag_Eclipse.obj | 1.3 × 2.4 × 0.2 | 338 | colossus, hastur, nug |
 
 ## Pack 09: Ultimate Modular Ruins
@@ -152,8 +148,8 @@ By Quaternius; licence CC0.
 | `rn_bricks` | Ultimate-Modular-Ruins-Pack---Aug-2021-dev/FBX/Bricks.fbx | 1.8 × 0.5 × 1.6 | 160 | colour |
 | `rn_torch` | Ultimate-Modular-Ruins-Pack---Aug-2021-dev/FBX/Torch.fbx | 0.3 × 0.8 × 0.4 | 344 | hutchinson |
 | `rn_flag` | Ultimate-Modular-Ruins-Pack---Aug-2021-dev/FBX/Flag_Wall.fbx | 0.9 × 2.0 × 0.3 | 204 | hutchinson |
-| `rn_cart` | Ultimate-Modular-Ruins-Pack---Aug-2021-dev/FBX/Cart.fbx | 3.3 × 1.4 × 2.8 | 420 | colour, hutchinson, yig |
-| `rn_barrel` | Ultimate-Modular-Ruins-Pack---Aug-2021-dev/FBX/Barrel.fbx | 0.8 × 1.1 × 0.8 | 200 | colour, hutchinson, yig |
+| `rn_cart` | Ultimate-Modular-Ruins-Pack---Aug-2021-dev/FBX/Cart.fbx | 3.3 × 1.4 × 2.8 | 420 | akeley/barn, colour, hutchinson, orne, yig |
+| `rn_barrel` | Ultimate-Modular-Ruins-Pack---Aug-2021-dev/FBX/Barrel.fbx | 0.8 × 1.1 × 0.8 | 200 | colour, gorgon, hutchinson, yig |
 
 ## Pack 13: Human Basemeshes
 
@@ -161,10 +157,10 @@ By pistachio; licence CC0.
 
 | game id | source | size (m) | triangles | stood by |
 |---|---|---|---|---|
-| `fg_dance_a` | Human Basemeshes.blend (basemesh_male) | 0.7 × 2.6 × 0.6 | 529 | azathoth |
-| `fg_dance_b` | Human Basemeshes.blend (basemesh_male) | 1.1 × 2.6 × 0.8 | 621 | azathoth |
-| `fg_dance_c` | Human Basemeshes.blend (basemesh_male) | 0.7 × 2.6 × 0.8 | 620 | azathoth |
-| `fg_dance_d` | Human Basemeshes.blend (basemesh_male) | 0.3 × 2.6 × 0.3 | 501 | azathoth |
+| `fg_dance_a` | Human Basemeshes.blend (basemesh_male) | 0.7 × 2.6 × 0.6 | 529 | azathoth, pipers |
+| `fg_dance_b` | Human Basemeshes.blend (basemesh_male) | 1.1 × 2.6 × 0.8 | 621 | azathoth, pipers |
+| `fg_dance_c` | Human Basemeshes.blend (basemesh_male) | 0.7 × 2.6 × 0.8 | 620 | azathoth, pipers |
+| `fg_dance_d` | Human Basemeshes.blend (basemesh_male) | 0.3 × 2.6 × 0.3 | 501 | azathoth, pipers |
 | `fg_seat` | Human Basemeshes.blend (basemesh_male) | 1.2 × 2.0 × 1.6 | 700 | hastur, nyarlathotep |
 
 ## Pack 15: 3D dungeon debris: skull and bones
@@ -173,11 +169,11 @@ By Paul Wortmann; licence CC0.
 
 | game id | source | size (m) | triangles | stood by |
 |---|---|---|---|---|
-| `bn_pile_skull` | dungeon_debris_-_skull_and_bones_2/dungeon_skull_bone_debris_2.blend (bone pile with skull) | 1.3 × 0.9 × 1.3 | 420 | nug, pipers, yig |
-| `bn_ribcage` | dungeon_debris_-_skull_and_bones_2/dungeon_skull_bone_debris_2.blend (ribcage) | 0.8 × 0.6 × 1.1 | 900 | pipers, yig |
-| `bn_spine` | dungeon_debris_-_skull_and_bones_2/dungeon_skull_bone_debris_2.blend (spine) | 0.5 × 0.3 × 1.8 | 1099 | yig |
-| `bn_leg` | dungeon_debris_-_skull_and_bones_2/dungeon_skull_bone_debris_2.blend (leg) | 0.6 × 0.3 × 1.5 | 200 | yig |
-| `bn_skull_pyramid` | dungeon_debris_-_skull_and_bones_2/dungeon_skull_bone_debris_1.blend (Skull.003_Skull.005) | 1.2 × 1.0 × 1.2 | 450 | nug |
+| `bn_pile_skull` | dungeon_debris_-_skull_and_bones_2/dungeon_skull_bone_debris_2.blend (bone pile with skull) | 1.3 × 0.9 × 1.3 | 420 | nug, orne, pipers, yig |
+| `bn_ribcage` | dungeon_debris_-_skull_and_bones_2/dungeon_skull_bone_debris_2.blend (ribcage) | 0.8 × 0.6 × 1.1 | 900 | blackman, colour, orne, pipers, whateley_farm/barn, wilbur_whateley, yig |
+| `bn_spine` | dungeon_debris_-_skull_and_bones_2/dungeon_skull_bone_debris_2.blend (spine) | 0.5 × 0.3 × 1.8 | 1099 | orne, yig |
+| `bn_leg` | dungeon_debris_-_skull_and_bones_2/dungeon_skull_bone_debris_2.blend (leg) | 0.6 × 0.3 × 1.5 | 200 | orne, yig |
+| `bn_skull_pyramid` | dungeon_debris_-_skull_and_bones_2/dungeon_skull_bone_debris_1.blend (Skull.003_Skull.005) | 1.2 × 1.0 × 1.2 | 450 | nug, orne |
 
 ## Pack 16: Hexagon Kit
 
@@ -187,7 +183,7 @@ By Kenney; licence CC0.
 |---|---|---|---|---|
 | `hx_tile` | Models/FBX format/stone.fbx (stone) | 8.0 × 0.3 × 9.2 | 32 | ancients |
 | `hx_hill` | Models/FBX format/stone-hill.fbx (stone_hill) | 8.0 × 5.1 × 9.2 | 134 | othergods |
-| `hx_mountain` | Models/FBX format/stone-mountain.fbx (stone_mountain) | 8.0 × 8.7 × 9.2 | 210 | othergods |
+| `hx_mountain` | Models/FBX format/stone-mountain.fbx (stone_mountain) | 8.0 × 8.7 × 9.2 | 210 | hutchinson, othergods |
 | `hx_rocks` | Models/FBX format/stone-rocks.fbx (stone_rocks) | 8.0 × 3.2 × 9.2 | 268 | othergods |
 | `hx_tower` | Models/FBX format/building-tower.fbx (building_tower) | 8.0 × 8.2 × 9.2 | 528 | othergods |
 
@@ -199,9 +195,9 @@ By bobjh; licence CC BY 4.0.
 |---|---|---|---|---|
 | `bs_low` | basalt_columns/columns.blend (basalt_columns) | 8.0 × 2.9 × 7.4 | 483 | ancients |
 | `bs_mid` | basalt_columns/columns.blend (basalt_columns2) | 8.0 × 4.9 × 7.4 | 484 | ancients |
-| `bs_a` | basalt_columns/columns.blend (basalt_columns3) | 4.5 × 4.9 × 6.7 | 134 | ancients |
-| `bs_b` | basalt_columns/columns.blend (basalt_columns4) | 4.5 × 5.7 × 4.5 | 82 | ancients |
-| `bs_c` | basalt_columns/columns.blend (basalt_columns5) | 4.5 × 4.5 × 6.8 | 134 | ancients |
+| `bs_a` | basalt_columns/columns.blend (basalt_columns3) | 4.5 × 4.9 × 6.7 | 134 | ancients, nug |
+| `bs_b` | basalt_columns/columns.blend (basalt_columns4) | 4.5 × 5.7 × 4.5 | 82 | ancients, nug |
+| `bs_c` | basalt_columns/columns.blend (basalt_columns5) | 4.5 × 4.5 × 6.8 | 134 | ancients, nug |
 
 ## Pack 18: Dungeon Pack 1.1 (Free)
 
@@ -209,7 +205,7 @@ By Kay Lousberg; licence CC0.
 
 | game id | source | size (m) | triangles | stood by |
 |---|---|---|---|---|
-| `dg_stairs_wide` | KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx/stairs_wide.fbx (stairs_wide) | 7.0 × 5.1 × 4.0 | 358 | ancients |
+| `dg_stairs_wide` | KayKit_Dungeon_Pack_1.1_FREE/Assets/fbx/stairs_wide.fbx (stairs_wide) | 7.0 × 5.1 × 4.0 | 358 | ancients, hutchinson |
 
 ## Pack 19: Dead trees (Low-poly)
 
@@ -217,12 +213,12 @@ By Goth Scarecrow; licence CC0.
 
 | game id | source | size (m) | triangles | stood by |
 |---|---|---|---|---|
-| `gt_dead_3` | Deadtrees.glb (^Deadtree3$) | 5.0 × 10.0 × 6.1 | 900 | colour, shub |
-| `gt_dead_4` | Deadtrees.glb (^Deadtree4$) | 5.6 × 10.0 × 4.0 | 900 | colour, shub |
-| `gt_dead_5` | Deadtrees.glb (^Deadtree5$) | 4.5 × 10.0 × 6.5 | 900 | colour, shub |
-| `gt_dead_6` | Deadtrees.glb (^Deadtree6$) | 3.9 × 10.0 × 6.5 | 900 | blackman, shub |
-| `gt_dead_8` | Deadtrees.glb (^DeadTree8$) | 3.0 × 10.0 × 3.3 | 540 | blackman |
-| `gt_dead_9` | Deadtrees.glb (^Deadtree9$) | 5.7 × 10.0 × 5.5 | 486 | blackman |
+| `gt_dead_3` | Deadtrees.glb (^Deadtree3$) | 5.0 × 10.0 × 6.1 | 900 | shub |
+| `gt_dead_4` | Deadtrees.glb (^Deadtree4$) | 5.6 × 10.0 × 4.0 | 900 | shub |
+| `gt_dead_5` | Deadtrees.glb (^Deadtree5$) | 4.5 × 10.0 × 6.5 | 900 | shub |
+| `gt_dead_6` | Deadtrees.glb (^Deadtree6$) | 3.9 × 10.0 × 6.5 | 900 | shub |
+| `gt_dead_8` | Deadtrees.glb (^DeadTree8$) | 3.0 × 10.0 × 3.3 | 540 | - |
+| `gt_dead_9` | Deadtrees.glb (^Deadtree9$) | 5.7 × 10.0 × 5.5 | 486 | - |
 
 ## Pack 20: Alien buildings extension pack
 
@@ -235,7 +231,7 @@ By rubberduck; licence CC0.
 | `ay_bastion` | alien_buildings.blend (^alien_tower2$) | 12.2 × 20.0 × 12.2 | 468 | zkauba |
 | `ay_passage` | alien_buildings.blend (^alien_corridor$) | 24.0 × 5.6 × 6.3 | 638 | zkauba |
 | `ay_portal` | alien_buildings.blend (^alien_gate$) | 14.0 × 13.9 × 1.2 | 604 | zkauba |
-| `ay_dome` | alien_buildings.blend (^alien_base3$) | 9.5 × 12.0 × 9.5 | 278 | zkauba |
+| `ay_dome` | alien_buildings.blend (^alien_base3$) | 9.5 × 12.0 × 9.5 | 278 | bokrug, zkauba |
 | `ay_gantry` | alien_buildings.blend (^alien_base8$) | 10.7 × 14.0 × 13.9 | 810 | zkauba |
 | `ay_tower` | alien_buildings.blend (^alien_tower$) | 12.0 × 40.0 × 10.9 | 1158 | zkauba |
 | `ay_antenna` | alien_buildings.blend (^alien_antenna$) | 9.0 × 7.3 × 8.0 | 260 | zkauba |
@@ -263,8 +259,8 @@ By Marin PETTE; licence CC BY 4.0.
 | game id | source | size (m) | triangles | stood by |
 |---|---|---|---|---|
 | `hs_cavea` | scene.gltf (Gradins.*|Marches.*) | 18.0 × 7.5 × 21.6 | 1143 | hastur |
-| `hs_col_tall` | scene.gltf (Cylinder\.000_0) | 2.5 × 17.6 × 2.6 | 220 | hastur |
-| `hs_col_mid` | scene.gltf (Cylinder\.004_0) | 1.8 × 12.5 × 1.8 | 200 | hastur |
+| `hs_col_tall` | scene.gltf (Cylinder\.000_0) | 2.5 × 17.6 × 2.6 | 220 | hastur, pipers |
+| `hs_col_mid` | scene.gltf (Cylinder\.004_0) | 1.8 × 12.5 × 1.8 | 200 | gorgon, hastur |
 
 ## Pack 23: Wajia Flute
 
@@ -281,7 +277,7 @@ By Bruno Macchioni; licence CC BY 4.0.
 
 | game id | source | size (m) | triangles | stood by |
 |---|---|---|---|---|
-| `eg_pylon` | scene.gltf (Material.*) | 85.0 × 40.2 × 12.4 | 1360 | colossus |
+| `eg_pylon` | scene.gltf (Material.*) | 85.0 × 40.2 × 12.4 | 1360 | colossus, nyarlathotep |
 
 ## Pack 25: Low Poly Black Castle
 
@@ -315,7 +311,7 @@ By Bl4ckGh0st; licence CC BY 4.0.
 |---|---|---|---|---|
 | `tr_statue_a` | scene.gltf (Stone_Statue_PoseA_M_Stone1_0) | 1.0 × 2.1 × 1.0 | 900 | gorgon |
 | `tr_statue_b` | scene.gltf (Stone_Statue_PoseB_M_Stone1_0) | 1.5 × 2.1 × 0.6 | 899 | gorgon |
-| `tr_statue_c` | scene.gltf (Stone_Statue_PoseC_M_Stone1_0) | 0.8 × 2.1 × 0.7 | 899 | gorgon |
+| `tr_statue_c` | scene.gltf (Stone_Statue_PoseC_M_Stone1_0) | 0.8 × 2.1 × 0.7 | 899 | gorgon, nyarlathotep |
 | `tr_statue_d` | scene.gltf (Stone_Statue_PoseD_M_Stone1_0) | 0.6 × 2.1 × 1.1 | 900 | gorgon |
 | `tr_statue_e` | scene.gltf (Stone_Statue_M_Stone1_0) | 1.6 × 2.1 × 0.5 | 900 | gorgon |
 | `tr_pillar_tall` | scene.gltf (Stone_Pillar_Tall_M_Stone2_0) | 0.8 × 7.0 × 0.8 | 74 | gorgon |
@@ -350,7 +346,7 @@ By andrewriddle; licence CC BY 4.0.
 
 | game id | source | size (m) | triangles | stood by |
 |---|---|---|---|---|
-| `wf_barn` | scene.gltf | 11.0 × 6.0 × 8.3 | 1499 | wilbur_whateley |
+| `wf_barn` | scene.gltf | 11.0 × 6.0 × 8.3 | 1499 | colour |
 
 ## Pack 32: Armillary sphere
 
@@ -366,7 +362,7 @@ By Mad_Lobster_Workshop; licence CC BY 4.0.
 
 | game id | source | size (m) | triangles | stood by |
 |---|---|---|---|---|
-| `mg_jar` | scene.gltf | 0.8 × 1.2 × 1.0 | 1256 | rhan_tegoth, whisperer |
+| `mg_jar` | scene.gltf | 0.8 × 1.2 × 1.0 | 1256 | rhan_tegoth |
 
 ## Pack 34: Brazier
 
@@ -374,7 +370,7 @@ By Jochon; licence CC BY 4.0.
 
 | game id | source | size (m) | triangles | stood by |
 |---|---|---|---|---|
-| `ss_brazier` | scene.gltf | 0.7 × 1.7 × 0.7 | 2152 | slumber/cavern, slumber/deeper, slumber/threshold |
+| `ss_brazier` | scene.gltf | 0.7 × 1.7 × 0.7 | 2152 | slumber/deeper |
 
 ## Pack 35: Coral
 
@@ -438,8 +434,8 @@ By SigilsVault; licence CC0.
 | game id | source | size (m) | triangles | stood by |
 |---|---|---|---|---|
 | `ca_column` | glb/column_01.glb | 0.4 × 5.4 × 0.4 | 290 | the_outsider |
-| `ca_column_small` | glb/column_small_01.glb | 0.6 × 3.0 × 0.6 | 242 | haunter_of_the_dark |
-| `ca_railing` | glb/railing_01.glb | 2.4 × 0.3 × 0.1 | 60 | haunter_of_the_dark |
+| `ca_column_small` | glb/column_small_01.glb | 0.6 × 3.0 × 0.6 | 242 | starry_wisdom/nave |
+| `ca_railing` | glb/railing_01.glb | 2.4 × 0.3 × 0.1 | 60 | starry_wisdom/loft |
 
 ## Pack 43: Sewers Modular Assets
 
@@ -448,7 +444,7 @@ By RotoPoly; licence CC0.
 | game id | source | size (m) | triangles | stood by |
 |---|---|---|---|---|
 | `sw_pipe_big` | gltf/big_pipe_01.gltf | 0.6 × 3.4 × 0.6 | 224 | father_dagon |
-| `sw_pipe_huge` | gltf/huge_pipe.gltf | 2.3 × 2.4 × 2.2 | 440 | voice_in_the_tomb |
+| `sw_pipe_huge` | gltf/huge_pipe.gltf | 2.3 × 2.4 × 2.2 | 440 | zkauba |
 | `sw_grille` | gltf/metal_bars_with_door.gltf | 3.3 × 4.5 × 0.1 | 548 | father_dagon, joseph_curwen |
 | `sw_bars` | gltf/metal_bars.gltf | 3.1 × 4.5 × 0.1 | 432 | father_dagon |
 | `sw_support` | gltf/support_03.gltf | 0.9 × 3.6 × 0.4 | 60 | father_dagon |
@@ -460,11 +456,10 @@ By Kyle Fuji; licence CC0.
 
 | game id | source | size (m) | triangles | stood by |
 |---|---|---|---|---|
-| `mu_bracket` | Models/Turkey Tails/turkey_tail_3.glb | 1.1 × 0.4 × 1.8 | 102 | tsathoggua |
+| `mu_bracket` | Models/Turkey Tails/turkey_tail_3.glb | 1.1 × 0.4 × 1.8 | 102 | shunned_house_entity, tsathoggua |
 | `mu_reishi` | Models/Reishis/reishi_4.glb | 1.3 × 0.6 × 2.1 | 102 | rhan_tegoth, tsathoggua |
-| `mu_oyster` | Models/Oysters Blue/oyster_blue_1.glb | 0.9 × 1.0 × 0.9 | 80 | rhan_tegoth, tsathoggua |
+| `mu_oyster` | Models/Oysters Blue/oyster_blue_1.glb | 0.9 × 1.0 × 0.9 | 80 | rhan_tegoth, shunned_house_entity, tsathoggua |
 | `mu_morel` | Models/Morels/morel_1.glb | 0.4 × 0.8 × 0.4 | 80 | tsathoggua |
-| `mu_lantern` | Models/Jack o' Lanterns/jack_o_lantern_3.glb | 0.9 × 0.7 × 1.0 | 112 | tsathoggua |
 
 ## Pack 45: Poly Haven: mirror, pipes, compressor, bottle, roots
 
@@ -472,9 +467,8 @@ By Poly Haven; licence CC0.
 
 | game id | source | size (m) | triangles | stood by |
 |---|---|---|---|---|
-| `ph_mirror` | ornate_mirror_01/ornate_mirror_01_1k.gltf | 2.1 × 3.2 × 0.1 | 1100 | ephraim_waite, lilith, the_outsider |
-| `ph_pipes` | modular_industrial_pipes_01/modular_industrial_pipes_01_1k.gltf | 1.9 × 2.6 × 0.4 | 2491 | dr_munoz |
-| `ph_bottle` | wine_bottles_01/wine_bottles_01_1k.gltf (wine_bottles_01_burgundy) | 0.2 × 0.9 × 0.2 | 420 | terrible_old_man |
+| `ph_mirror` | ornate_mirror_01/ornate_mirror_01_1k.gltf | 2.1 × 3.2 × 0.1 | 1100 | ephraim_waite, lilith |
+| `ph_bottle` | wine_bottles_01/wine_bottles_01_1k.gltf (wine_bottles_01_burgundy) | 0.2 × 0.9 × 0.2 | 420 | old_man_house/front_hall, terrible_old_man, waite_house/laboratory |
 | `ph_compressor` | old_military_compressor/old_military_compressor_1k.gltf | 0.9 × 1.7 × 2.4 | 1104 | dr_munoz |
 | `ph_roots` | pine_roots/pine_roots_1k.gltf | 2.6 × 0.2 × 2.8 | 2821 | shunned_house_entity, the_unnamable, voice_in_the_tomb |
 
@@ -500,10 +494,10 @@ By Elegant Crow; licence CC0.
 |---|---|---|---|---|
 | `rh_boarded_door` | house/models/misc/door_planks/planks_single_door.fbx | 1.6 × 2.1 × 0.0 | 60 | wilbur_whateley |
 | `rh_boarded_window` | house/models/misc/window_planks/planks_double_window.fbx | 2.2 × 1.7 × 0.0 | 48 | keziah_mason, the_unnamable |
-| `rh_shutter` | house/models/misc/window_shutters/shutters_double_closed_01.fbx | 2.0 × 2.0 × 0.2 | 24 | keziah_mason, terrible_old_man, whisperer |
+| `rh_shutter` | house/models/misc/window_shutters/shutters_double_closed_01.fbx | 2.0 × 2.0 × 0.2 | 24 | gorgon, keziah_mason, terrible_old_man, whisperer |
 | `rh_plank` | house/models/misc/loose_planks/plank_loose_01.fbx | 1.4 × 0.3 × 0.1 | 12 | keziah_mason, the_unnamable, whisperer |
-| `rh_window` | house/models/windows/double_windows/window_double_02.fbx | 2.6 × 2.6 × 0.2 | 56 | ephraim_waite, whisperer, zann_window_thing |
-| `rh_door` | house/models/doors/single_doors/door_single_03.fbx | 1.9 × 2.8 × 0.2 | 40 | dr_munoz, ephraim_waite |
+| `rh_window` | house/models/windows/double_windows/window_double_02.fbx | 2.6 × 2.6 × 0.2 | 56 | whisperer |
+| `rh_door` | house/models/doors/single_doors/door_single_03.fbx | 1.9 × 2.8 × 0.2 | 40 | dr_munoz |
 | `rh_stair` | house/models/misc/stairs/stair_medium_01.fbx | 2.0 × 3.2 × 1.0 | 304 | shunned_house_entity |
 
 ## Pack 48: Modular Cave Kit
@@ -512,7 +506,7 @@ By Kenney; licence CC0.
 
 | game id | source | size (m) | triangles | stood by |
 |---|---|---|---|---|
-| `kc_gate_rock` | glb/gate-rock.glb | 5.0 × 5.1 × 3.1 | 360 | shoggoth, tsathoggua |
+| `kc_gate_rock` | glb/gate-rock.glb | 5.0 × 5.1 × 3.1 | 360 | shoggoth, shub, tsathoggua |
 | `kc_gate_bars` | glb/gate-metal-bars.glb | 4.4 × 4.4 × 1.4 | 720 | joseph_curwen |
 
 ## Pack 49: Retro Fantasy Kit
@@ -571,41 +565,40 @@ By davdadams; licence CC BY 4.0.
 | game id | source | size (m) | triangles | stood by |
 |---|---|---|---|---|
 | `px_rod` | `proc:rod` | 0.9 × 12.0 × 0.9 | 120 | hutchinson, nyarlathotep |
-| `px_chimney` | `proc:chimney` | 2.7 × 9.1 × 2.7 | 48 | colour, gorgon, hutchinson |
-| `px_obelisk` | `proc:obelisk` | 2.6 × 12.0 × 2.6 | 42 | azathoth, colossus, cthulhu, nug, nyarlathotep, othergods, yog, zkauba |
+| `px_chimney` | `proc:chimney` | 2.7 × 9.1 × 2.7 | 48 | colour, gorgon, hutchinson, yig |
+| `px_obelisk` | `proc:obelisk` | 2.6 × 12.0 × 2.6 | 42 | azathoth, colossus, cthulhu, nug, nyarlathotep, yog, zkauba |
 | `px_obelisk_s` | `proc:obelisk` | 1.4 × 5.0 × 1.4 | 42 | nug |
 | `px_fang` | `proc:fang` | 1.0 × 3.0 × 1.8 | 72 | yig |
 | `px_fang_big` | `proc:fang` | 2.2 × 7.1 × 4.5 | 72 | yig |
-| `px_mask` | `proc:mask` | 0.6 × 1.7 × 0.3 | 144 | hastur, nyarlathotep, yig |
+| `px_mask` | `proc:mask` | 0.6 × 1.7 × 0.3 | 144 | hastur, yig |
 | `px_trough` | `proc:trough` | 4.0 × 0.5 × 1.2 | 50 | nug |
-| `px_bollard` | `proc:bollard` | 0.7 × 1.1 × 0.7 | 80 | cthulhu |
-| `px_sphere` | `proc:sphere` | 2.0 × 2.0 × 1.9 | 100 | azathoth, othergods, yig, yog |
-| `px_ring` | `proc:ring` | 6.4 × 6.4 × 0.4 | 252 | othergods, yog |
-| `px_hull` | `proc:hull` | 10.1 × 3.3 × 3.1 | 1140 | cthulhu, martins |
+| `px_bollard` | `proc:bollard` | 0.7 × 1.1 × 0.7 | 80 | cthulhu, martins |
+| `px_sphere` | `proc:sphere` | 2.0 × 2.0 × 2.0 | 1368 | azathoth, yig, zkauba |
+| `px_hull` | `proc:hull` | 10.1 × 3.3 × 3.1 | 1140 | cthulhu, martins, othergods |
 | `px_mast` | `proc:mast` | 4.5 × 9.0 × 0.9 | 84 | martins |
-| `px_derrick` | `proc:derrick` | 2.1 × 8.0 × 6.0 | 108 | martins |
-| `px_anchor` | `proc:anchor` | 2.0 × 2.7 × 0.3 | 126 | cthulhu, martins |
-| `px_dune` | `proc:dune` | 12.0 × 3.0 × 8.0 | 132 | colossus, yig |
-| `px_well` | `proc:well` | 2.5 × 3.2 × 2.0 | 212 | colour |
-| `px_brazier` | `proc:brazier` | 0.9 × 1.6 × 0.9 | 152 | bokrug, colossus, hastur, nug, nyarlathotep, yig |
+| `px_derrick` | `proc:derrick` | 2.1 × 8.0 × 6.0 | 108 | hutchinson, martins |
+| `px_anchor` | `proc:anchor` | 2.0 × 2.7 × 0.3 | 126 | cthulhu, martins, terrible_old_man |
+| `px_dune` | `proc:dune` | 12.0 × 3.0 × 8.0 | 132 | colossus, cthulhu, gorgon, yig |
+| `px_well` | `proc:well` | 2.5 × 3.2 × 2.0 | 212 | colour, hutchinson |
+| `px_brazier` | `proc:brazier` | 0.9 × 1.2 × 0.9 | 1724 | blackman, bokrug, colossus, hastur, hutchinson, nug, nyarlathotep, yig |
 | `px_hedge` | `proc:hedge` | 5.0 × 9.1 × 5.0 | 798 | shub |
-| `px_pod` | `proc:pod` | 0.9 × 1.9 × 0.9 | 104 | shub |
-| `px_root` | `proc:root` | 9.0 × 4.1 × 1.9 | 204 | shub |
+| `px_pod` | `proc:pod` | 1.0 × 1.9 × 1.0 | 1086 | shub |
+| `px_root` | `proc:root` | 9.0 × 4.1 × 1.9 | 204 | shub, zkauba |
 | `px_serpent` | `proc:serpent` | 8.4 × 4.4 × 4.3 | 384 | yig |
 | `px_slab` | `proc:slab` | 5.0 × 7.0 × 2.4 | 108 | cthulhu |
 | `px_prism` | `proc:prism` | 3.0 × 6.0 × 2.6 | 60 | ancients, yog |
 | `px_collar` | `proc:collar` | 2.4 × 0.4 × 2.4 | 240 | pipers |
-| `px_monolith` | `proc:monolith` | 3.3 × 12.0 × 1.9 | 102 | othergods |
+| `px_monolith` | `proc:monolith` | 3.3 × 12.0 × 1.9 | 102 | azathoth, bokrug, cthulhu, othergods, zkauba |
 | `px_cairn` | `proc:cairn` | 1.5 × 2.1 × 1.4 | 140 | othergods |
-| `px_spire` | `proc:spire` | 2.7 × 14.0 × 2.8 | 130 | othergods |
-| `px_dais` | `proc:dais` | 10.0 × 0.9 × 8.7 | 72 | othergods |
+| `px_spire` | `proc:spire` | 2.7 × 14.0 × 2.8 | 130 | azathoth, othergods, zkauba |
+| `px_dais` | `proc:dais` | 10.0 × 0.9 × 8.7 | 72 | ancients, othergods, zkauba |
 | `px_panpipe` | `proc:panpipe` | 3.5 × 8.5 × 0.5 | 440 | pipers |
-| `px_drum` | `proc:drum` | 3.6 × 3.0 × 3.6 | 268 | azathoth, pipers |
+| `px_drum` | `proc:drum` | 3.6 × 3.0 × 3.6 | 268 | azathoth, yig |
 | `px_chimes` | `proc:chimes` | 4.5 × 6.1 × 0.3 | 296 | pipers |
-| `px_armillary` | `proc:armillary` | 6.2 × 7.0 × 5.4 | 760 | yog |
-| `px_globes` | `proc:globes` | 4.6 × 3.8 × 3.8 | 448 | azathoth, yog |
-| `px_helix` | `proc:helix` | 2.7 × 10.1 × 2.7 | 416 | yog |
-| `px_shard` | `proc:shard` | 1.5 × 6.1 × 1.0 | 180 | yog |
+| `px_armillary` | `proc:armillary` | 6.2 × 7.0 × 5.4 | 5284 | yog |
+| `px_globes` | `proc:globes` | 4.7 × 3.8 × 3.9 | 7616 | azathoth |
+| `px_helix` | `proc:helix` | 2.7 × 10.1 × 2.7 | 3948 | yog |
+| `px_shard` | `proc:shard` | 1.5 × 6.1 × 1.0 | 180 | othergods, yog, zkauba |
 | `px_barrel` | `proc:barrel` | 3.3 × 6.8 × 3.2 | 486 | ancients |
-| `px_star` | `proc:star` | 7.6 × 7.2 × 1.1 | 100 | ancients |
+| `px_star` | `proc:star` | 7.6 × 7.2 × 1.4 | 120 | ancients |
 

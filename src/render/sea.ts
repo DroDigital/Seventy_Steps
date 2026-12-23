@@ -17,6 +17,7 @@ import type { Rect } from '../world/worldMap';
 import { seaRoomMask } from './seaMask';
 import { RIPPLES } from './seaRipples';
 import { SEA_FRAG, SEA_VERT } from './shaders/sea';
+import { wavesTexture } from './waterWaves';
 import { worldUniforms } from './worldMaterial';
 
 /** How hard the wind drives the sea: 1 as it lies, raised by weather and by the realm (worldLife.ts). */
@@ -51,6 +52,10 @@ export interface Sea {
   readonly group: THREE.Group;
   /** Keeps the rings under (x, z), each on whole cells of its own. */
   update(x: number, z: number): void;
+  /** Metres of sea over (x, z), as the shader has it (negative on land); past the seabed's window, as at its edge. */
+  depthAt(x: number, z: number): number;
+  /** Whether the seabed's window has been filled. */
+  readonly ready: boolean;
 }
 
 export function createSea(rooms: readonly Rect[] = []): Sea {
@@ -67,6 +72,7 @@ export function createSea(rooms: readonly Rect[] = []): Sea {
       uSeaMask: { value: mask.texture },
       uSeaMaskBounds: { value: mask.bounds },
       uRipples: RIPPLES,
+      uWaves: { value: wavesTexture() },
       uSeabed: { value: bedTexture },
       uSeabedWin: { value: new THREE.Vector4(0, 0, bed.size, bed.cell) },
       uSeabedOn: { value: 0 },
@@ -94,6 +100,13 @@ export function createSea(rooms: readonly Rect[] = []): Sea {
   });
   return {
     group,
+    depthAt(x, z) { // (past the window its edge goes on)
+      const within = (v: number, o: number): number => Math.min((o + bed.size - 1.5) * bed.cell, Math.max((o + 0.5) * bed.cell, v));
+      return WORLD.seaLevel - bed.at(within(x, bed.origin.x), within(z, bed.origin.z), WORLD.seaFloor);
+    },
+    get ready() {
+      return bed.ready;
+    },
     update(x, z) {
       if (bed.update(x, z)) {
         bedTexture.needsUpdate = true;

@@ -7,9 +7,11 @@
  * trails from the tunnel's mouth across the floor. Nothing here has a collider. Render only.
  */
 
+import { tint } from '../meshKit';
 import type { RoomOwnFn } from '../roomOwn';
 import type { Rgb } from '../palette';
 import type { Side } from '../roomWalls';
+import { trail } from '../spill';
 import { star } from './shapesElderCity';
 import { ball, bx, dr, hsh, mul, pen, type Geo, type Pen } from './wakingBKit';
 
@@ -44,18 +46,15 @@ function bandModule(w: number, y0: number, y1: number, k: number, c: Rgb, seed: 
 
 /** The bands of carving round a room's walls, where they are clear of doorways and of what stands against them. */
 function bands(p: Pen, c: Rgb, seed: number): void {
-  const w = 1.7;
   const rows: [number, number][] = [[1.1, 2.3], [2.85, 4.05]];
   for (const side of SIDES) {
-    for (let s = -p.inner + 1.2, k = 0; s <= p.inner - 1.2; s += w, k++) {
-      if (!p.free(side, s, w / 2)) continue;
-      const g: Geo[] = [];
-      for (const [i, [y0, y1]] of rows.entries()) {
-        g.push(bx(w + 0.01, 0.1, 0.1, 0, y0 - 0.12, 0.05, mul(c, 1.08)), bx(w + 0.01, 0.1, 0.1, 0, y1 + 0.02, 0.05, mul(c, 1.08))); // the plain borders
+    for (const [i, [y0, y1]] of rows.entries()) { // (2026-12-22: each band over all of its wall that is free at its own height: the higher ran no further than the lower, which the slabs and the buttresses stop)
+      for (const [k, { s, w }] of p.bays(side, 1.7, y0 - 0.15, i ? 4.9 : y1 + 0.15).entries()) {
+        const g: Geo[] = [bx(w + 0.01, 0.1, 0.1, 0, y0 - 0.12, 0.05, mul(c, 1.08)), bx(w + 0.01, 0.1, 0.1, 0, y1 + 0.02, 0.05, mul(c, 1.08))]; // the plain borders
         g.push(...bandModule(w, y0, y1, k + i, mul(c, 0.95 + 0.1 * hsh(k, i)), seed + i * 17));
+        if (i) for (let q = 0; q < 4; q++) g.push(bx(0.24, 0.24, 0.05, 0, -0.12, 0.025, mul(c, 1.05)).rotateZ(Math.PI / 4).translate(-w / 2 + (q + 0.5) * (w / 4), 4.67, 0)); // the arabesque's lozenges, higher
+        p.put('trim', ...g.map((q) => p.onWall(side, q, s)));
       }
-      for (let q = 0; q < 4; q++) g.push(bx(0.24, 0.24, 0.05, 0, -0.12, 0.025, mul(c, 1.05)).rotateZ(Math.PI / 4).translate(-w / 2 + (q + 0.5) * (w / 4), 4.67, 0)); // the arabesque's lozenges, higher
-      p.put('trim', ...g.map((q) => p.onWall(side, q, s)));
     }
   }
 }
@@ -111,17 +110,16 @@ function city(p: Pen, side: Side, n: number, from: number, to: number, seed: num
   if (g.length) p.put('wall', ...g);
 }
 
-/** The shoggoth's trail: black slime spread from (u0, v0) to (u1, v1), pooled, glistening; laid three centimetres proud of the floor. */
+/** The shoggoth's trail: black slime spread from (u0, v0) to (u1, v1), narrowing as it goes, glistening: one skin of it over the floor and its inlays (2026-12-22: render/spill.ts; its discs lay in the inlays' face and in one another's). */
 function slimeTrail(p: Pen, u0: number, v0: number, u1: number, v1: number, seed: number): void {
   const len = Math.hypot(u1 - u0, v1 - v0);
-  const g: Geo[] = [];
-  for (let t = 0; t < len; t += 1.1) {
-    const f = t / len;
-    const w = 2.6 - 1.6 * f + hsh(t, seed) * 0.8;
-    const [u, v] = [u0 + (u1 - u0) * f + (hsh(seed, t) - 0.5) * 1.2, v0 + (v1 - v0) * f + (hsh(t + 3, seed) - 0.5) * 1.2];
-    g.push(dr(w / 2, w / 2, 0.03 + 0.004 * (Math.round(t / 1.1) % 3), u, 0, v, SLIME, 12).scale(1, 1, 0.8));
+  const [du, dv] = [(u1 - u0) / len, (v1 - v0) / len];
+  const line: [number, number, number][] = [];
+  for (let t = 0; t <= len; t += 0.7) {
+    const off = 0.6 * Math.sin(t * 0.55 + seed * 1.7); // it wanders
+    line.push([u0 + du * t - dv * off, v0 + dv * t + du * off, (2.6 - (1.6 * t) / len + 0.6 * hsh(Math.round(t), seed)) / 2]);
   }
-  p.put('shine', ...g);
+  p.put('shine', tint(trail(line, 0.055), SLIME));
 }
 
 /** The hall of the abyss: the bands round its walls, the city over three of them, the slime from the tunnel's mouth. */

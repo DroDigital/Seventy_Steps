@@ -20,8 +20,8 @@ import { createWorldMaterial, type WorldMaterialOptions } from './worldMaterial'
 
 const STONE: Rgb = [0.56, 0.53, 0.5];
 const MAT: Partial<Record<PropMat, WorldMaterialOptions>> = {
-  stone: { texture: 'stone', seed: 6, vertexColors: true, vary: 0.45 },
-  wood: { texture: 'wood', seed: 6, uvScale: [0.5, 0.5], vertexColors: true, vary: 0.35 },
+  stone: { texture: 'hewn', seed: 6, vertexColors: true, vary: 0.45 },
+  wood: { texture: 'wood', seed: 6, vertexColors: true, vary: 0.35 },
   metal: { texture: 'cloth', seed: 8, vertexColors: true, vary: 0.12, emissive: 0.2 },
   slab: { texture: 'slab', seed: 5, vertexColors: true, vary: 0.4 },
 };

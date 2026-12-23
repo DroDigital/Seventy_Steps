@@ -12,7 +12,9 @@ import type { Vec3 } from './tuning';
 /** Textures a kit may use (a subset of render/textures.ts's kinds). */
 export type KitTexture = 'stone' | 'slab' | 'wood' | 'rot' | 'flesh' | 'brick' | 'rock' | 'cobble' | 'mud' | 'shingle'
   | 'clapboard' | 'grass' | 'sand' | 'snow' | 'dirt' | 'gravel' | 'leaves' // (2026-11-29: these seven only outside, on a house's facing and a barrow's turf: render/dungeonShell.ts)
-  | 'plaster' | 'panel' | 'tile' | 'parquet'; // indoors, a dungeon's own skin (data/dungeonSkins.ts)
+  | 'plaster' | 'panel' | 'tile' | 'parquet' // indoors, a dungeon's own skin (data/dungeonSkins.ts)
+  // 2026-12-23, what one place alone is built of (render/texturePlaces.ts), and two of the far realms' grounds (textureGroundFar.ts)
+  | 'hewn' | 'rubble' | 'basalt' | 'octa' | 'elder' | 'frieze' | 'onyx' | 'drowned' | 'obsidian' | 'mycel' | 'paper' | 'boards' | 'marble' | 'tomette' | 'encaustic' | 'mosaic' | 'rosette' | 'keyed' | 'wrack' | 'cyclops' | 'fungus';
 
 /** What a dungeon sounds like inside (render/audio/gameAudio.ts): open ruins keep the region's own ambience. */
 export type KitSound = 'cave' | 'house' | 'drowned' | 'open';
@@ -28,6 +30,7 @@ export interface DungeonKit {
   roof: 'vault' | 'beams' | 'open'; // a ceiling of the wall's stone, of boards on dark beams, or the sky (ruins)
   sound: KitSound;
   shell: 'mound' | 'building' | 'none'; // outside: earth and rock heaped over it, a building's roof, or bare ruins
+  banked?: boolean; // an open room the hill is heaped about, to its walls' broken tops (2026-12-23: world/moundHill.ts; Sentinel Hill was a box of rock walls in a field)
   below?: string; // (a KitId) the kit of rooms sunk below the entrance (a house's cellar is not of boards)
   gloom: number; // round 58: how dark its roofed rooms are kept, 0..1 (world/gloom.ts: DUNGEON_LIGHT): the lantern is what is walked by in a crypt, a cellar and a mine; a library, a church and a marble hall have their candles
 }
@@ -42,13 +45,13 @@ export const KITS = {
   brick: { wall: 'brick', floor: 'cobble', tone: [0.8, 0.7, 0.64], mix: 0.35, trim: 'masonry', flames: 0.3, roof: 'vault', sound: 'cave', shell: 'mound', gloom: 0.85 },
   crypt: { wall: 'stone', floor: 'slab', tone: [0.66, 0.7, 0.66], mix: 0.45, trim: 'masonry', flames: 0.25, roof: 'vault', sound: 'cave', shell: 'mound', gloom: 0.92 },
   church: { wall: 'stone', floor: 'slab', tone: [0.6, 0.6, 0.62], mix: 0.45, trim: 'masonry', flames: 0.4, roof: 'beams', sound: 'house', shell: 'building', below: 'crypt', gloom: 0.72 },
-  marble: { wall: 'stone', floor: 'slab', tone: [0.9, 0.86, 0.8], mix: 0.3, trim: 'masonry', flames: 0.5, roof: 'vault', sound: 'house', shell: 'building', gloom: 0.62 },
-  hill: { wall: 'rock', floor: 'mud', tone: [0.64, 0.66, 0.6], mix: 0.5, trim: 'none', flames: 0, roof: 'open', sound: 'open', shell: 'none', gloom: 0.5 },
-  drowned: { wall: 'rot', floor: 'slab', tone: [0.52, 0.64, 0.6], mix: 0.65, trim: 'none', flames: 0, roof: 'vault', sound: 'drowned', shell: 'mound', gloom: 0.9 },
-  sunken: { wall: 'rot', floor: 'slab', tone: [0.52, 0.64, 0.6], mix: 0.65, trim: 'none', flames: 0, roof: 'open', sound: 'open', shell: 'none', gloom: 0.5 }, // the drowned temple, its vault fallen (round 24: Dagon and Hydra stood fifteen metres tall, and the vault's slab, six up, pushed them out through the wall; round 61: they are eleven and ten and a half)
-  elder: { wall: 'slab', floor: 'slab', tone: [0.84, 0.86, 0.88], mix: 0.5, trim: 'none', flames: 0, roof: 'open', sound: 'open', shell: 'none', gloom: 0.5 },
-  basalt: { wall: 'rock', floor: 'slab', tone: [0.42, 0.42, 0.47], mix: 0.65, trim: 'masonry', flames: 0, roof: 'vault', sound: 'cave', shell: 'mound', gloom: 0.9 },
-  tsath: { wall: 'stone', floor: 'cobble', tone: [0.55, 0.6, 0.74], mix: 0.55, trim: 'masonry', flames: 0.5, roof: 'open', sound: 'open', shell: 'none', gloom: 0.5 },
+  marble: { wall: 'marble', floor: 'marble', tone: [0.9, 0.86, 0.8], mix: 0.3, trim: 'masonry', flames: 0.5, roof: 'vault', sound: 'house', shell: 'building', gloom: 0.62 },
+  hill: { wall: 'rock', floor: 'mud', tone: [0.64, 0.66, 0.6], mix: 0.5, trim: 'none', flames: 0, roof: 'open', sound: 'open', shell: 'none', banked: true, gloom: 0.5 },
+  drowned: { wall: 'drowned', floor: 'wrack', tone: [0.52, 0.64, 0.6], mix: 0.65, trim: 'none', flames: 0, roof: 'vault', sound: 'drowned', shell: 'mound', gloom: 0.9 },
+  sunken: { wall: 'drowned', floor: 'wrack', tone: [0.52, 0.64, 0.6], mix: 0.65, trim: 'none', flames: 0, roof: 'open', sound: 'open', shell: 'none', banked: true, gloom: 0.5 }, // the drowned temple, its vault fallen (round 24: Dagon and Hydra stood fifteen metres tall, and the vault's slab, six up, pushed them out through the wall; round 61: they are eleven and ten and a half)
+  elder: { wall: 'elder', floor: 'rosette', tone: [0.84, 0.86, 0.88], mix: 0.5, trim: 'none', flames: 0, roof: 'open', sound: 'open', shell: 'none', gloom: 0.5 },
+  basalt: { wall: 'basalt', floor: 'octa', tone: [0.42, 0.42, 0.47], mix: 0.65, trim: 'masonry', flames: 0, roof: 'vault', sound: 'cave', shell: 'mound', gloom: 0.9 },
+  tsath: { wall: 'frieze', floor: 'keyed', tone: [0.55, 0.6, 0.74], mix: 0.55, trim: 'masonry', flames: 0.5, roof: 'open', sound: 'open', shell: 'none', gloom: 0.5 },
   dream: { wall: 'stone', floor: 'slab', tone: [0.92, 0.82, 0.66], mix: 0.4, trim: 'masonry', flames: 0.4, roof: 'vault', sound: 'cave', shell: 'mound', gloom: 0.62 },
   // Round 104, the Stairs of Slumber by depth: the light slumber's warm stone, the Cavern of Flame's fire-reddened rock, then the seven
   // hundred steps going grey and violet, and below the span bluer and darker still, their walls' torches fewer as the newels' fires take over.
@@ -58,10 +61,10 @@ export const KITS = {
   dreamflame: { wall: 'rock', floor: 'slab', tone: [0.98, 0.74, 0.56], mix: 0.45, trim: 'none', flames: 0, roof: 'vault', sound: 'cave', shell: 'mound', gloom: 0.4 },
   dreamdeep: { wall: 'stone', floor: 'slab', tone: [0.72, 0.66, 0.82], mix: 0.5, trim: 'masonry', flames: 0.3, roof: 'vault', sound: 'cave', shell: 'mound', gloom: 0.82 },
   dreamabyss: { wall: 'rock', floor: 'slab', tone: [0.54, 0.58, 0.76], mix: 0.6, trim: 'masonry', flames: 0.3, roof: 'vault', sound: 'cave', shell: 'mound', gloom: 0.9 },
-  onyx: { wall: 'slab', floor: 'cobble', tone: [0.4, 0.4, 0.46], mix: 0.65, trim: 'masonry', flames: 0.35, roof: 'open', sound: 'open', shell: 'none', gloom: 0.5 },
-  cyclopean: { wall: 'slab', floor: 'rock', tone: [0.44, 0.54, 0.5], mix: 0.7, trim: 'none', flames: 0, roof: 'open', sound: 'open', shell: 'none', gloom: 0.5 },
-  fungoid: { wall: 'flesh', floor: 'rot', tone: [0.56, 0.5, 0.56], mix: 0.6, trim: 'none', flames: 0, roof: 'open', sound: 'open', shell: 'none', gloom: 0.5 },
-  void: { wall: 'slab', floor: 'slab', tone: [0.24, 0.24, 0.3], mix: 0.8, trim: 'none', flames: 0, roof: 'open', sound: 'open', shell: 'none', gloom: 0.5 },
+  onyx: { wall: 'onyx', floor: 'marble', tone: [0.4, 0.4, 0.46], mix: 0.65, trim: 'masonry', flames: 0.35, roof: 'open', sound: 'open', shell: 'none', gloom: 0.5 },
+  cyclopean: { wall: 'cyclops', floor: 'cyclops', tone: [0.44, 0.54, 0.5], mix: 0.7, trim: 'none', flames: 0, roof: 'open', sound: 'open', shell: 'none', gloom: 0.5 },
+  fungoid: { wall: 'mycel', floor: 'fungus', tone: [0.56, 0.5, 0.56], mix: 0.6, trim: 'none', flames: 0, roof: 'open', sound: 'open', shell: 'none', gloom: 0.5 },
+  void: { wall: 'obsidian', floor: 'obsidian', tone: [0.24, 0.24, 0.3], mix: 0.8, trim: 'none', flames: 0, roof: 'open', sound: 'open', shell: 'none', gloom: 0.5 },
 } satisfies Record<string, DungeonKit>;
 
 export type KitId = keyof typeof KITS;

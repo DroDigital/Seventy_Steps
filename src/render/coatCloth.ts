@@ -62,6 +62,20 @@ export interface CoatFrame {
   fall: readonly [number, number, number];
   wind: readonly [number, number, number];
   time: number;
+  seat?: CoatSeat; // when he sits; `floor` is then the cushion
+}
+
+/** How his coat lies as he sits: its front along his thighs, its tails under him, and what is past the seat's front edge falling before his shins. */
+export interface CoatSeat {
+  /** How much of each node lies along his thighs (0 to 1), and so falls ahead as well as down. */
+  lap: Float32Array;
+  /** 1: it is under him, and his legs do not put it out... */
+  under: Uint8Array;
+  /** ...and how firmly he sits on it, or it lies in the crease of his lap (0 to 1): held where the cut has it. */
+  sat: Float32Array;
+  /** The front edge: a point of it, and the way ahead (x, z); and how far under the cushion the cloth may fall past it. */
+  edge: [number, number, number, number];
+  drop: number;
 }
 
 /** A cloth cut to `rest` (each node's place as he stands: xyz by sheet, column, node; his hips' middle at x = z = 0). */
@@ -142,18 +156,20 @@ function shove(p: Float32Array, a: number, deep: number): void {
   }
 }
 
-function constrain(c: CoatCloth, fall: readonly [number, number, number]): void {
+function constrain(c: CoatCloth, fall: readonly [number, number, number], seat?: CoatSeat): void {
   const { p, down, across, home } = c;
   const [fx, fy, fz] = fall;
   for (let i = 0; i < POINTS; i++) {
     const k = i % NODES;
     if (k + 1 < NODES) {
       const a = 3 * i;
-      const short = COAT.droop[k] * down[i] - ((p[a + 3] - p[a]) * fx + (p[a + 4] - p[a + 1]) * fy + (p[a + 5] - p[a + 2]) * fz);
+      const lap = seat ? seat.lap[i + 1] : 0, one = lap ? 1 / Math.sqrt(1 + lap * lap) : 1; // (in his lap it falls ahead as well as down, and never back over itself)
+      const x = (fx + (lap && lap * seat!.edge[2])) * one, y = fy * one, z = (fz + (lap && lap * seat!.edge[3])) * one;
+      const short = COAT.droop[k] * down[i] - ((p[a + 3] - p[a]) * x + (p[a + 4] - p[a + 1]) * y + (p[a + 5] - p[a + 2]) * z);
       if (short > 0) {
-        p[a + 3] += fx * short;
-        p[a + 4] += fy * short;
-        p[a + 5] += fz * short;
+        p[a + 3] += x * short;
+        p[a + 4] += y * short;
+        p[a + 5] += z * short;
       }
       hold(p, i, i + 1, k ? 1 : 0, down[i], down[i], 1);
     }
@@ -176,14 +192,15 @@ function constrain(c: CoatCloth, fall: readonly [number, number, number]): void 
       p[a + 1] -= y * back;
       p[a + 2] -= z * back;
     }
+    if (seat?.sat[i]) for (let n = 0; n < 3; n++) p[a + n] += (target[a + n] - p[a + n]) * seat.sat[i];
     // out of the legs: every node, and the cloth half-way to the next one down and across
-    if (caught[i]) continue;
+    if (caught[i] || seat?.under[i]) continue;
     const hx = home[2 * i], hz = home[2 * i + 1];
     const into = outOf(p[a], p[a + 1], p[a + 2], hx, hz);
     if (into) shove(p, a, into);
     for (let to = 0; to < 2; to++) {
       const j = to ? i + NODES : i + 1;
-      if ((to ? !across[i] : k + 1 === NODES) || caught[j]) continue;
+      if ((to ? !across[i] : k + 1 === NODES) || caught[j] || seat?.under[j]) continue;
       const b = 3 * j;
       const deep = outOf((p[a] + p[b]) / 2, (p[a + 1] + p[b + 1]) / 2, (p[a + 2] + p[b + 2]) / 2, (hx + home[2 * j]) / 2, (hz + home[2 * j + 1]) / 2);
       if (!deep) continue;
@@ -192,6 +209,9 @@ function constrain(c: CoatCloth, fall: readonly [number, number, number]): void 
     }
   }
 }
+
+/** Metres a node is past the seat's front edge. */
+const ahead = ({ edge }: CoatSeat, p: Float32Array, a: number): number => (p[a] - edge[0]) * edge[2] + (p[a + 2] - edge[1]) * edge[3];
 
 /** The cloth put where the cut has it, at rest and out of the legs: after a jump, or for a picture of one moment. */
 export function dropCoat(c: CoatCloth, f: CoatFrame): void {
@@ -207,6 +227,7 @@ export function dropCoat(c: CoatCloth, f: CoatFrame): void {
 /** One frame of `dt` seconds. */
 export function stepCoat(c: CoatCloth, f: CoatFrame, dt: number, calm = 1): void {
   const { p, v, pin, hips } = c;
+  const { seat } = f;
   const steps = Math.max(1, Math.ceil(dt * COAT.hz - 1e-6));
   const h = dt / steps;
   // the hips' own speed: the sides' second nodes, right and left
@@ -263,18 +284,33 @@ export function stepCoat(c: CoatCloth, f: CoatFrame, dt: number, calm = 1): void
       p[a + 2] += h * nz;
     }
     for (let i = 0; i < POINTS; i++) {
-      const deep = i % NODES ? outOf(p[3 * i], p[3 * i + 1], p[3 * i + 2], c.home[2 * i], c.home[2 * i + 1]) : 0;
+      const deep = i % NODES && !seat?.under[i] ? outOf(p[3 * i], p[3 * i + 1], p[3 * i + 2], c.home[2 * i], c.home[2 * i + 1]) : 0;
       caught[i] = deep > COAT.deep ? 1 : 0;
-      for (let k = 0; caught[i] && k < COAT.passes; k++) shove(p, 3 * i, deep);
+      if (!caught[i]) continue;
+      const a = 3 * i;
+      if (seat) { // (a seated leg is still about his hips: what speed the fold has into it, it loses, or it would fall there for ever and be put back as often)
+        const far = push[0] * push[0] + push[1] * push[1] + push[2] * push[2] + 1e-9;
+        const into = Math.min(0, ((p[a] - before[a] - vx * h) * push[0] + (p[a + 1] - before[a + 1] - vy * h) * push[1] + (p[a + 2] - before[a + 2] - vz * h) * push[2]) / far);
+        for (let n = 0; n < 3; n++) p[a + n] -= push[n] * into;
+      }
+      for (let k = 0; k < COAT.passes; k++) shove(p, a, deep);
     }
-    for (let pass = 0; pass < COAT.passes; pass++) constrain(c, f.fall);
+    for (let pass = 0; pass < COAT.passes; pass++) constrain(c, f.fall, seat);
     for (let i = 0; i < POINTS; i++) {
       const a = 3 * i;
       if (!(i % NODES)) continue;
       if (p[a + 1] < f.floor) {
-        p[a + 1] = f.floor;
-        p[a] += (before[a] - p[a]) * COAT.rub;
-        p[a + 2] += (before[a + 2] - p[a + 2]) * COAT.rub;
+        const past = seat ? ahead(seat, p, a) : 0;
+        if (seat && (past > p[a + 1] - f.floor || ahead(seat, target, a) > 0)) { // before the seat, nearer to coming out there than up through the cushion, or cut to hang there
+          const over = Math.min(0, Math.max(past, -COAT.through));
+          p[a] -= over * seat.edge[2];
+          p[a + 2] -= over * seat.edge[3];
+          p[a + 1] = Math.max(p[a + 1], f.floor - seat.drop);
+        } else {
+          p[a + 1] = f.floor;
+          p[a] += (before[a] - p[a]) * COAT.rub;
+          p[a + 2] += (before[a + 2] - p[a + 2]) * COAT.rub;
+        }
       }
       v[a] = (p[a] - before[a]) / h;
       v[a + 1] = (p[a + 1] - before[a + 1]) / h;

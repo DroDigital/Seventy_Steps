@@ -74,6 +74,7 @@ export const PLAYER_PARTS: readonly PlayerPart[] = [
   { id: 'arm_razor', joint: 'hold', group: 'arm:razor', tex: 'cloth', glow: 0 },
   { id: 'flame', joint: 'lantern', group: 'flame', tex: 'cloth', glow: 1, at: [0, -0.25, 0] },
   { id: 'flash', joint: 'handL', group: 'flash', tex: 'flesh', glow: 1, at: [-0.0125, -0.322, 0.048] },
+  { id: 'chain', joint: 'lantern', group: 'gear', tex: 'cloth', glow: 0 },
   { id: 'lantern', joint: 'lantern', group: 'gear', tex: 'cloth', glow: 0 },
   { id: 'gun', joint: 'handL', group: 'gun', tex: 'cloth', glow: 0, at: [-0.0125, -0.002, 0.018] },
   { id: 'holstered', joint: 'torso', group: 'holstered', tex: 'cloth', glow: 0, at: [0.1255, 0.2191, 0.1872], turn: [0.07772, -0.4167, 0.06951, 0.903] },

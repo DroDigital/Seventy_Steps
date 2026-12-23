@@ -5,9 +5,10 @@
  */
 
 import * as THREE from 'three';
+import { candleStub, censerPot, shadedLamp } from '../lampForms';
 import { tint } from '../meshKit';
 import type { Rgb } from '../palette';
-import { BONE, BRASS, GILT, IRON, bx, chain, cone, cy, k, lying, merged, mix, ring, rnd, sp, spike, tube, type Frame, type G, type Loc, type Side } from './lairsAKit';
+import { BONE, GILT, IRON, bx, chain, k, lying, merged, mix, ring, rnd, sp, spike, tube, type Frame, type G, type Loc, type Side } from './lairsAKit';
 
 /** An irregular blot lying flat at `y`, facing up (a stain, a pool, a patch of mould) or down (a stain on a ceiling). */
 export function blot(r: number, x: number, y: number, z: number, c: Rgb, seed: number, up = true, rough = 0.35, sx = 1, sz = 1): G {
@@ -20,25 +21,19 @@ export function blot(r: number, x: number, y: number, z: number, c: Rgb, seed: n
   return tint(g.rotateX(up ? -Math.PI / 2 : Math.PI / 2).scale(sx, 1, sz).translate(x, y, z), c);
 }
 
-/** A lamp on a chain from the roof, swaying: an iron cap, a shade, its glass lit. The light stands where it hangs at rest. */
-export function pendant(F: Frame, x: number, z: number, top: number, drop: number, o: { shade?: Rgb; glass?: Rgb; phase?: number; swing?: number } = {}): void {
-  const y = top - drop;
+/** A lamp on a chain from the roof, swaying: a flame in its chimney under an iron shade, `drop` metres under the roof. */
+export function pendant(F: Frame, x: number, z: number, top: number, drop: number, o: { shade?: Rgb; phase?: number; swing?: number } = {}): void {
   const m = { pivot: [x, top, z] as const, axis: [0.4, 0, 1] as const, swing: o.swing ?? 0.045, rate: 0.9, phase: o.phase ?? 0 };
-  F.mov('trim', m, chain(x, top, z, drop - 0.3), cone(0.26, 0.2, x, y + 0.12, z, o.shade ?? IRON, 8), cy(0.05, 0.05, 0.12, x, y + 0.3, z, IRON, 6));
-  F.mov('glow', m, sp(0.1, x, y + 0.08, z, o.glass ?? [0.95, 0.78, 0.48], 1, 1.25, 1, 6));
+  F.mov('iron', m, chain(x, top, z, drop - 0.5));
+  F.hang(shadedLamp(1.1, o.shade ?? IRON), x, top - drop + 0.5, z, m);
 }
 
-/** A censer on three chains, swinging slow: a brass bowl, its pierced lid, the ember's glow through it. */
+/** A censer on three chains, swinging slow: a brass bowl of coals under its pierced lid (2026-12-23: they were a lump of light shut in it, that no one saw). */
 export function censer(F: Frame, x: number, z: number, top: number, drop: number, phase: number): void {
   const y = top - drop;
   const m = { pivot: [x, top, z] as const, axis: [1, 0, 0.3] as const, swing: 0.09, rate: 0.7, phase };
-  const parts: G[] = [sp(0.2, x, y, z, BRASS, 1, 0.8, 1, 8), cone(0.17, 0.26, x, y + 0.1, z, k(BRASS, 0.8), 8), ring(0.2, 0.02, x, y + 0.06, z, k(BRASS, 1.2), 'y', 10)];
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * Math.PI * 2;
-    parts.push(tube([x + Math.sin(a) * 0.19, y + 0.08, z + Math.cos(a) * 0.19], [x, y + 0.7, z], 0.012, IRON, 4));
-  }
-  F.mov('trim', m, chain(x, top, z, drop - 0.7), ...parts);
-  F.mov('glow', m, sp(0.07, x, y + 0.12, z, [0.9, 0.42, 0.16], 1, 0.6, 1, 6));
+  F.mov('iron', m, chain(x, top, z, drop - 0.7));
+  F.hang(censerPot(), x, y + 0.7, z, m);
 }
 
 /** A cobweb across a corner under the roof: a fan of threads from the corner out along both walls, and the sag between. */
@@ -80,8 +75,8 @@ export function cornice(L: Loc, c: Rgb, rail = true): void {
   }
 }
 
-/** A run of pipe along the wall the frame looks at, from `s0` to `s1` at height `y`, `d` off the wall, on brackets; frosted with icicles if asked. */
-export function pipeRun(F: Frame, inner: number, s0: number, s1: number, y: number, r: number, c: Rgb, o: { d?: number; frost?: number; seed?: number } = {}): void {
+/** A run of pipe along the wall the frame looks at, from `s0` to `s1` at height `y`, `d` off the wall, on brackets; frosted with icicles if asked, but none over a flame (`warm`: where one burns under it). */
+export function pipeRun(F: Frame, inner: number, s0: number, s1: number, y: number, r: number, c: Rgb, o: { d?: number; frost?: number; seed?: number; warm?: number } = {}): void {
   const z = inner - (o.d ?? 0.25);
   const len = Math.abs(s1 - s0);
   const mid = (s0 + s1) / 2;
@@ -89,17 +84,18 @@ export function pipeRun(F: Frame, inner: number, s0: number, s1: number, y: numb
   const n = Math.max(1, Math.round(len / 2.4));
   for (let i = 0; i <= n; i++) {
     const s = s0 + ((s1 - s0) * i) / n;
-    F('wall', bx(0.06, 0.06, inner - z + 0.02, s, y, (z + inner) / 2, IRON), lying(r * 1.35, 0.08, s + 0.12, y, z, k(c, 0.8), 'x', 8));
+    F('wall', bx(0.06, 0.06, inner - z + 0.02, s, y, (z + inner) / 2, IRON), lying(r * 1.35, 0.08, s + Math.sign(s1 - s0) * (i < n ? 0.12 : -0.12), y, z, k(c, 0.8), 'x', 8)); // (the last on the pipe too, not past its end)
   }
   if (o.frost) {
     const ice: G[] = [];
     const m = Math.round(len * o.frost);
     for (let i = 0; i < m; i++) {
       const s = Math.min(s0, s1) + rnd(o.seed ?? 1, i) * len;
-      ice.push(spike(0.035 + 0.03 * rnd(o.seed ?? 1, i + 50), 0.18 + 0.5 * rnd(o.seed ?? 1, i + 90), s, y - r * 0.8, z, k([0.72, 0.86, 0.94], 0.5 + 0.3 * rnd(o.seed ?? 1, i + 7))));
+      if (o.warm !== undefined && Math.abs(s - o.warm) < 0.35) continue;
+      ice.push(spike(0.035 + 0.03 * rnd(o.seed ?? 1, i + 50), 0.18 + 0.5 * rnd(o.seed ?? 1, i + 90), s, y - r * 0.8, z, k([0.72, 0.86, 0.94], 0.5 + 0.3 * rnd(o.seed ?? 1, i + 7)), 4 + (i % 3)));
     }
     if (ice.length) F('faint', merged(ice));
-    F('faint', lying(r * 1.08, len * 0.999, mid, y + r * 0.18, z, k([0.72, 0.86, 0.94], 0.55), 'x', 8)); // the rime along its top
+    F('faint', lying(r * 1.16, len * 0.999, mid, y + r * 0.12, z, k([0.72, 0.86, 0.94], 0.55), 'x', 8)); // the rime along its top
   }
 }
 
@@ -119,13 +115,13 @@ export function bones(F: Frame, x: number, z: number, r: number, seed: number, s
     const [a, d, t] = [rnd(seed, i) * Math.PI * 2, rnd(seed, i + 30) * r, rnd(seed, i + 60) * Math.PI];
     const [px, pz] = [x + Math.cos(a) * d, z + Math.sin(a) * d];
     const len = 0.25 + 0.3 * rnd(seed, i + 90);
-    const h = 0.05 + 0.12 * rnd(seed, i + 120) * (1 - d / (r + 0.01));
-    parts.push(tube([px - Math.cos(t) * len / 2, h, pz - Math.sin(t) * len / 2], [px + Math.cos(t) * len / 2, h + 0.06 * rnd(seed, i + 3), pz + Math.sin(t) * len / 2], 0.022, k(tone, 0.75 + 0.3 * rnd(seed, i + 5)), 4));
-    if (i % 3 === 0) parts.push(sp(0.035, px + Math.cos(t) * len / 2, h + 0.02, pz + Math.sin(t) * len / 2, tone, 1, 1, 1, 5));
+    const h = 0.022 + 0.16 * rnd(seed, i + 120) * (1 - d / (r + 0.01)); // one end on the floor, the other propped up on the heap (2026-12-22: some lay on the air)
+    parts.push(tube([px - Math.cos(t) * len / 2, 0.022, pz - Math.sin(t) * len / 2], [px + Math.cos(t) * len / 2, h, pz + Math.sin(t) * len / 2], 0.022, k(tone, 0.75 + 0.3 * rnd(seed, i + 5)), 4));
+    if (i % 3 === 0) parts.push(sp(0.035, px + Math.cos(t) * len / 2, h, pz + Math.sin(t) * len / 2, tone, 1, 1, 1, 5));
   }
   for (let i = 0; i < skulls; i++) {
     const [a, d] = [rnd(seed, i + 200) * Math.PI * 2, rnd(seed, i + 230) * r * 0.6];
-    parts.push(...skull(x + Math.cos(a) * d, 0.1 + 0.08 * rnd(seed, i + 260), z + Math.sin(a) * d, rnd(seed, i + 290) * 6.28, tone));
+    parts.push(...skull(x + Math.cos(a) * d, 0.1 + 0.02 * rnd(seed, i + 260), z + Math.sin(a) * d, rnd(seed, i + 290) * 6.28, tone));
   }
   F('wall', merged(parts));
 }
@@ -137,10 +133,9 @@ export function skull(x: number, y: number, z: number, yaw: number, tone: Rgb = 
   return g.map((p) => p.rotateY(yaw).translate(x, y, z));
 }
 
-/** A candle on whatever is at (x, y, z): a wax stub and the glow of its flame (a room's own pieces give no light: the kit's sconces light a room). */
+/** A candle's stub on whatever is at (x, y, z), alight, and what light it gives. */
 export function candle(F: Frame, x: number, y: number, z: number, h: number): void {
-  F('wall', cy(0.028, 0.024, h, x, y, z, [0.86, 0.82, 0.68], 6));
-  F('glow', sp(0.022, x, y + h + 0.03, z, [1, 0.8, 0.45], 1, 1.7, 1, 5));
+  F.hang(candleStub(h, 0.028), x, y, z);
 }
 
 /** A shackle hung on a wall by its chain, swinging a little: for the wall the frame looks at. */

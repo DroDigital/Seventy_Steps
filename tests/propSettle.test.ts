@@ -127,6 +127,36 @@ describe('a prop on a slope meets the land (render/propSettle.ts)', () => {
     });
   }
 
+  // 2026-12-23: the points went down and their places in the texture did not, so on a steep hillside a house's one course of footing stones was drawn three metres tall.
+  it('lays the texture on down a foot it lowers, at the size it had', () => {
+    const ground = slope(0.5);
+    const p = standing('house', 11, ground);
+    const before = placedPieces(p);
+    const after = before.map((g) => g.clone());
+    expect(settleOnLand(after, p, ground)).toBeGreaterThan(1);
+    const rise = (g: THREE.BufferGeometry, i: number, j: number): [number, number] => {
+      const [q, uv] = [g.getAttribute('position'), g.getAttribute('uv')];
+      return [Math.abs(q.getY(i) - q.getY(j)), Math.hypot(uv.getX(i) - uv.getX(j), uv.getY(i) - uv.getY(j))];
+    };
+    let drawnOut = 0;
+    for (const [k, g] of after.entries()) {
+      const [q, was, index] = [g.getAttribute('position'), before[k].getAttribute('position'), g.getIndex()];
+      const n = index ? index.count : q.count;
+      for (let t = 0; t + 2 < n; t += 3) {
+        const tri = [t, t + 1, t + 2].map((i) => (index ? index.getX(i) : i));
+        for (const [i, j] of [[tri[0], tri[1]], [tri[1], tri[2]], [tri[2], tri[0]]]) {
+          if (Math.hypot(q.getX(i) - q.getX(j), q.getZ(i) - q.getZ(j)) > 1e-3) continue; // (an edge straight up a face, one end of it lowered)
+          if ((q.getY(i) === was.getY(i)) === (q.getY(j) === was.getY(j))) continue;
+          const [[h0, u0], [h1, u1]] = [rise(before[k], i, j), rise(g, i, j)];
+          if (h0 < 0.05 || u0 < 1e-3) continue;
+          drawnOut++;
+          expect(h1 / u1 / (h0 / u0)).toBeCloseTo(1, 2);
+        }
+      }
+    }
+    expect(drawnOut).toBeGreaterThan(4);
+  });
+
   for (const kind of ['wall', 'fence', 'log'] as const) {
     it(`${kind}: follows the land along its length, its foot in the ground`, () => {
       const ground = slope(0.22);

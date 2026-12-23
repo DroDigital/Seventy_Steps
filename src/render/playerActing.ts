@@ -12,7 +12,7 @@ const glance = (t: number) => Math.sin(t * 0.67) * smoothstep(Math.cos(t * 1.19 
  * cylinder or wick during close work. Offsets in bind-space metres. */
 export function playerGaze(p: PoseInput, gaze: THREE.Vector2) {
   if (p.move && p.def) {
-    const near = p.move === 'chant' || p.move === 'reload' || p.move === 'kindle';
+    const near = p.move === 'chant' || p.move === 'reload' || p.move === 'kindle' || p.move === 'unbar';
     const weight = smoothstep(p.frame, 0, 7) * (1 - smoothstep(p.frame, p.def.frames - 8, p.def.frames - 1));
     return gaze.set(0, near ? -0.003 * weight : 0);
   }

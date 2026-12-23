@@ -4,13 +4,15 @@
  * fading less than the fog does, so lights glow through the dark as lights should, and fading out
  * close to the lens. The world's
  * lamps wear them (worldLights.ts), and so do creatures' eyes (creatureViews.ts). One instanced batch
- * each: fill it with `put` between `begin` and `end` every frame.
+ * each: fill it with `put` between `begin` and `end` every frame. In the game's own picture they are drawn after the world
+ * (2026-12-23: softParticles.ts): each pixel has the share of the glow, a ball of its radius, that is before what stands there.
  */
 
 import * as THREE from 'three';
 import { HDR } from '../data/fxTuning';
 import { LIGHT_KEEP_GLSL } from './shaders/lightKeep';
 import { TONE_GLSL } from './shaders/tone';
+import { SOFT_GLSL } from './softParticles';
 import { worldUniforms } from './worldMaterial';
 
 const HALO_VERT = /* glsl */ `
@@ -19,13 +21,19 @@ attribute vec3 aHaloColor;
 uniform float uFogNear;
 uniform float uFogFar;
 uniform float uHaloFog;
+uniform float uSoft;
 varying vec2 vQ;
 varying vec3 vCol;
+varying vec2 vBall; // how far from the lens its middle is, and its radius, metres
 void main() {
   vec4 mv = viewMatrix * vec4(aHalo.xyz, 1.0);
   float d = length(mv.xyz);
-  mv.xyz *= max(0.0, 1.0 - aHalo.w * 0.8 / max(d, 0.001));
-  mv.xy += position.xy * aHalo.w * 2.0;
+  vBall = vec2(-mv.z, aHalo.w);
+  // Drawn so far toward the eye; before all of its ball where the depth behind it is known, and no larger for that.
+  float hard = max(0.0, 1.0 - aHalo.w * 0.8 / max(d, 0.001));
+  float near01 = uSoft > 0.0 ? max(0.0, 1.0 - aHalo.w / max(d, 0.001)) : hard;
+  mv.xyz *= near01;
+  mv.xy += position.xy * aHalo.w * 2.0 * near01 / max(hard, 0.001);
   gl_Position = projectionMatrix * mv;
   vQ = position.xy * 2.0;
   float fog = clamp((d - uFogNear) / max(uFogFar - uFogNear, 0.001), 0.0, 1.0);
@@ -37,8 +45,11 @@ void main() {
 `;
 
 const HALO_FRAG = /* glsl */ `
+#include <packing>
 varying vec2 vQ;
 varying vec3 vCol;
+varying vec2 vBall;
+${SOFT_GLSL}
 #ifdef LIGHT
 ${TONE_GLSL}
 ${LIGHT_KEEP_GLSL}
@@ -48,6 +59,7 @@ void main() {
   if (r >= 1.0) discard;
   float a = 1.0 - r;
   float glow = pow(a, 2.5) * 0.85 + pow(a, 6.0) * 0.35;
+  if (uSoft > 0.0) glow *= clamp((sceneMetres() - vBall.x) / max(vBall.y * sqrt(1.0 - r * r), 0.001) + 1.0, 0.0, 1.0); // all of it before what stands no nearer than the light, none where that is nearer than the ball
 #ifdef LIGHT
   vec3 lit = vCol * glow * ${HDR.emit.halo.toFixed(2)}; // 2026-12-12: a lamp's glow is brighter than what it lights, and keeps its own colour through the realm's grade (shaders/lightKeep.ts)
   gl_FragColor = vec4(keepWhole(vec3(0.0), lit, 0.0), 1.0);
@@ -67,6 +79,21 @@ export interface Halos {
   end(): void;
 }
 
+const batches = new Set<WeakRef<THREE.Mesh>>();
+/** The batches of halos that are seen in `scene`, for the draw that follows the world's (softParticles.ts). */
+export function halosIn(scene: THREE.Object3D): THREE.Mesh[] {
+  const out: THREE.Mesh[] = [];
+  for (const ref of batches) {
+    const mesh = ref.deref();
+    if (!mesh) batches.delete(ref);
+    if (!mesh || !(mesh.geometry as THREE.InstancedBufferGeometry).instanceCount) continue;
+    let [top, seen]: [THREE.Object3D, boolean] = [mesh, mesh.visible];
+    while (seen && top.parent) seen = (top = top.parent).visible;
+    if (seen && top === scene) out.push(mesh);
+  }
+  return out;
+}
+
 /** `fog`: the share of the fog the halos fade by (1: as much as the world); `light`: these are the glow of lamps, fires and windows, brighter than white at their middle and proof against the realm's grade (worldLights.ts). */
 export function createHalos(capacity: number, fog: number, light = false): Halos {
   const geo = new THREE.InstancedBufferGeometry();
@@ -80,7 +107,7 @@ export function createHalos(capacity: number, fog: number, light = false): Halos
   geo.instanceCount = 0;
   const material = new THREE.ShaderMaterial({
     defines: light ? { LIGHT: 1 } : {},
-    uniforms: { uFogNear: worldUniforms.uFogNear, uFogFar: worldUniforms.uFogFar, uHaloFog: { value: fog }, uSpriteTints: worldUniforms.uSpriteTints, uGradeShare: worldUniforms.uGradeShare },
+    uniforms: { uFogNear: worldUniforms.uFogNear, uFogFar: worldUniforms.uFogFar, uHaloFog: { value: fog }, uSpriteTints: worldUniforms.uSpriteTints, uGradeShare: worldUniforms.uGradeShare, uSoftDepth: { value: null }, uSoft: { value: 0 } },
     vertexShader: HALO_VERT,
     fragmentShader: HALO_FRAG,
     blending: THREE.CustomBlending,
@@ -94,6 +121,8 @@ export function createHalos(capacity: number, fog: number, light = false): Halos
   });
   const mesh = new THREE.Mesh(geo, material);
   mesh.frustumCulled = false;
+  mesh.renderOrder = 4; // over the flames (flames.ts): a flame hides what is behind it as it is drawn, and its own glow is not that
+  batches.add(new WeakRef(mesh));
   let count = 0;
   return {
     mesh,

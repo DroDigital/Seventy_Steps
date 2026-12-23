@@ -14,6 +14,7 @@ import { createHalos, type Halos } from './halos';
 import { box, tint } from './meshKit';
 import { MountBuilder, group, panel, rod, tube, type CoachWheel, type Point } from './mountKit';
 import { BASE, mixRgb, type Rgb } from './palette';
+import { rigFlame, type RigFlame } from './rigLamps';
 import { worldUniforms } from './worldMaterial';
 import type { CarPose } from './automobileMotion';
 
@@ -40,14 +41,12 @@ const CAR_COLORS = {
   sidewall: [0.22, 0.215, 0.21] as Rgb,
   plate: [0.76, 0.72, 0.62] as Rgb,
   lampGlow: [1.28, 1.06, 0.72] as Rgb,
-  cowlGlow: [1.16, 0.78, 0.36] as Rgb,
   tailGlow: [1.15, 0.14, 0.1] as Rgb,
   dialFace: [0.82, 0.76, 0.64] as Rgb,
 };
 
-const HALO_HEAD: Rgb = [1.0, 0.86, 0.56];
-const HALO_COWL: Rgb = [1.0, 0.68, 0.3];
-const HALO_TAIL: Rgb = [1.0, 0.14, 0.1];
+export const HALO_HEAD: Rgb = [1.0, 0.86, 0.56];
+export const HALO_TAIL: Rgb = [1.0, 0.14, 0.1];
 
 /** The steering wheel, square on its column: its middle in the car's frame and (`at`) in the driver's seat's, how far from upright it leans, and its rim. */
 const [WHEEL_AT, SEAT_AT] = [[0.26, 1.4, 0.28], [0.26, 0.64, -0.18]] as const;
@@ -66,6 +65,7 @@ export interface AutomobileArt {
   tieRod: THREE.Group;
   beamMaterial: THREE.ShaderMaterial;
   halos: Halos;
+  flames: RigFlame[];
   updateLights(pose: CarPose, ghost: number): void;
 }
 
@@ -400,26 +400,26 @@ function acetyleneHeadlamp(side: -1 | 1): { solid: THREE.BufferGeometry[]; lens:
   return { solid, lens };
 }
 
-/** Graceful 1914 brass side cowl oil lantern mounted beside the firewall/windscreen base. */
-function cowlLantern(side: -1 | 1): { solid: THREE.BufferGeometry[]; lens: THREE.BufferGeometry[] } {
-  const x = side * 0.66;
-  const y = 1.48;
-  const z = 0.43;
-  const solid: THREE.BufferGeometry[] = [
-    rod([side * 0.58, y - 0.06, z], [x, y - 0.05, z], 0.013, CAR_COLORS.iron),
-    tint(new THREE.CylinderGeometry(0.055, 0.048, 0.045, 8).translate(x, y - 0.075, z), CAR_COLORS.brassDark),
-    tint(new THREE.CylinderGeometry(0.058, 0.058, 0.025, 8).translate(x, y + 0.075, z), CAR_COLORS.brassHi),
-    tint(new THREE.ConeGeometry(0.052, 0.05, 8).translate(x, y + 0.11, z), CAR_COLORS.brass),
-    ...[-1, 1].map((s) => rod([x + s * 0.044, y - 0.055, z + 0.02], [x + s * 0.044, y + 0.065, z + 0.02], 0.008, CAR_COLORS.brass)),
-  ];
-  const lens = [
-    tint(new THREE.CylinderGeometry(0.042, 0.042, 0.1, 10).translate(x, y, z), CAR_COLORS.cowlGlow),
-  ];
-  return { solid, lens };
+/** Graceful 1914 brass side cowl oil lantern mounted beside the firewall/windscreen base: a cylinder of clear glass, its burner and the flame on its wick (2026-12-23: a block of light stood in it). */
+function cowlLantern(b: MountBuilder, parent: THREE.Object3D, side: -1 | 1): RigFlame {
+  const at = group(parent, side * 0.66, 1.48, 0.43);
+  at.name = 'cowl-lantern';
+  b.add(at, [
+    rod([side * -0.08, -0.06, 0], [0, -0.05, 0], 0.013, CAR_COLORS.iron),
+    tint(new THREE.CylinderGeometry(0.055, 0.048, 0.045, 10).translate(0, -0.075, 0), CAR_COLORS.brassDark),
+    tint(new THREE.CylinderGeometry(0.012, 0.026, 0.022, 8).translate(0, -0.042, 0), CAR_COLORS.brass), // the burner, on the font
+    tint(new THREE.CylinderGeometry(0.058, 0.058, 0.02, 10).translate(0, 0.1, 0), CAR_COLORS.brassHi),
+    tint(new THREE.ConeGeometry(0.052, 0.05, 10).translate(0, 0.135, 0), CAR_COLORS.brass),
+    tint(new THREE.SphereGeometry(0.012, 6, 4).translate(0, 0.163, 0), CAR_COLORS.brassHi),
+    ...[0, 1, 2].map((i) => { const a = i * 2.094 + (side > 0 ? 2.6 : 3.68); return rod([Math.sin(a) * 0.051, -0.055, Math.cos(a) * 0.051], [Math.sin(a) * 0.051, 0.095, Math.cos(a) * 0.051], 0.006, CAR_COLORS.brass); }),
+  ]);
+  b.addGlass(at, [tint(new THREE.CylinderGeometry(0.04, 0.044, 0.145, 12, 1, true).translate(0, 0.02, 0), [0.88, 0.86, 0.78])]);
+  return rigFlame(group(at, 0, -0.031, 0), 0.36, 0.3, 'warm', side);
 }
 
 /** Soft volumetric acetylene headlamp light cones shader (additive, distance-faded, ghost-aware). */
-function createHeadlightBeams(parent: THREE.Object3D): THREE.ShaderMaterial {
+/** The light that stands in the mist before the two headlamps at `lamps` (in `parent`'s frame), `mouth` wide at the glass. */
+export function headlightBeams(parent: THREE.Object3D, lamps: readonly { x: number; y: number; z: number }[] = [{ x: -0.55, y: 1.12, z: 1.63 }, { x: 0.55, y: 1.12, z: 1.63 }], mouth = 0.13): THREE.ShaderMaterial {
   const mat = new THREE.ShaderMaterial({
     uniforms: {
       uGhost: { value: 0 },
@@ -471,11 +471,11 @@ function createHeadlightBeams(parent: THREE.Object3D): THREE.ShaderMaterial {
     blendDstAlpha: THREE.OneFactor,
   });
   const cones: THREE.BufferGeometry[] = [];
-  for (const side of [-1, 1]) {
-    // Open cone expanding from lamp lens (r=0.13) out 4.1m forward to r=1.08, angled slightly downward onto road
-    const g = new THREE.CylinderGeometry(0.13, 1.05, 4.1, 14, 1, true);
+  for (const lamp of lamps) {
+    // Open cone expanding from the lens out 4.1 m forward, angled slightly downward onto the road
+    const g = new THREE.CylinderGeometry(mouth, 1.05, 4.1, 14, 1, true);
     g.rotateX(-Math.PI / 2 - 0.065);
-    g.translate(side * 0.55, 0.98, 3.68);
+    g.translate(lamp.x, lamp.y - 0.14, lamp.z + 2.05);
     cones.push(g);
   }
   const merged = cones[0]!;
@@ -527,6 +527,7 @@ export function automobileArt(b: MountBuilder, root: THREE.Group): AutomobileArt
 
   const coachwork: THREE.BufferGeometry[] = [];
   const glowingLenses: THREE.BufferGeometry[] = [];
+  const flames: RigFlame[] = []; // its cowl lanterns' (rigLamps.ts)
 
   // ---- 1. Chassis Frame Rails, Axles, Leaf Springs, Differential, Engine Sump & Exhaust ----
   for (const side of [-1, 1] as const) {
@@ -702,9 +703,7 @@ export function automobileArt(b: MountBuilder, root: THREE.Group): AutomobileArt
     const hl = acetyleneHeadlamp(side);
     coachwork.push(...hl.solid);
     glowingLenses.push(...hl.lens);
-    const cl = cowlLantern(side);
-    coachwork.push(...cl.solid);
-    glowingLenses.push(...cl.lens);
+    flames.push(cowlLantern(b, body, side));
   }
   // Split two-piece brass & steel touring windscreen (cleanly open glass so sightlines stay crisp)
   coachwork.push(
@@ -946,7 +945,7 @@ export function automobileArt(b: MountBuilder, root: THREE.Group): AutomobileArt
   ]);
 
   // ---- 14. Volumetric Acetylene Headlamp Cones & Additive Lamp Halos ----
-  const beamMaterial = createHeadlightBeams(body);
+  const beamMaterial = headlightBeams(body);
   const halos = createHalos(6, 0.5);
   halos.mesh.name = 'automobile-lamp-halos';
   root.add(halos.mesh);
@@ -954,8 +953,6 @@ export function automobileArt(b: MountBuilder, root: THREE.Group): AutomobileArt
   const haloAnchors = {
     headL: group(body, 0.55, 1.12, 1.67),
     headR: group(body, -0.55, 1.12, 1.67),
-    cowlL: group(body, 0.66, 1.48, 0.47),
-    cowlR: group(body, -0.66, 1.48, 0.47),
     tail: group(body, 0.62, 0.96, -1.74),
   };
   const worldPt = new THREE.Vector3();
@@ -976,6 +973,7 @@ export function automobileArt(b: MountBuilder, root: THREE.Group): AutomobileArt
     tieRod,
     beamMaterial,
     halos,
+    flames,
     updateLights(pose, ghost) {
       const fade = Math.max(0, Math.min(1, 1 - ghost));
       beamMaterial.uniforms.uGhost.value = ghost;
@@ -989,8 +987,6 @@ export function automobileArt(b: MountBuilder, root: THREE.Group): AutomobileArt
         };
         put(haloAnchors.headL, 0.42, HALO_HEAD, 0.72 * pose.lampFlicker);
         put(haloAnchors.headR, 0.42, HALO_HEAD, 0.72 * pose.lampFlicker);
-        put(haloAnchors.cowlL, 0.16, HALO_COWL, 0.36 * pose.lampFlicker);
-        put(haloAnchors.cowlR, 0.16, HALO_COWL, 0.36 * pose.lampFlicker);
         put(haloAnchors.tail, 0.18 + pose.brake * 0.09, HALO_TAIL, pose.tailGain);
       }
       halos.end();

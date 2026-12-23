@@ -9,20 +9,23 @@
  * and a pass over the colliders about it; one that ought to go is gone in a tenth of a second. Windows are checked too:
  * a lit pane behind a building must not light the street before its dark windows. A street lamp and an Elder Sign
  * (which stands among its own stones) are hidden by nothing but the land, which the depth test knows: they are not
- * looked at. With no world to look through everything
+ * looked at; a lamp that hangs in a room is (`walled`, 2026-12-23). With no world to look through everything
  * shows. Pure: no Three.js.
  */
 
 import type { V3 } from '../core/geom';
 import { LIGHTS } from '../data/tuning';
-import { raycast, type Collider, type CollisionWorld } from '../world/colliders';
+import { raycast, sameCollider, type Collider, type CollisionWorld } from '../world/colliders';
 
 /** The lights where a wall, a tent or another building may come between them and the eye. */
 const LOOKED_AT: ReadonlySet<string> = new Set(['torch', 'fire', 'window']);
-const opaque = (c: Collider): boolean => !c.lightPass;
+/** What hides a light: a wall, a house, a rise of ground. What only stands in the place does not (2026-12-23): a hall's own torches went out, and the light they lay on its walls, whenever one of its pillars or statues
+ *  came between them and the eye; the flame itself is behind such a thing or not by the depth of the picture, and its light falls past it. */
+const opaque = (c: Collider): boolean => !c.lightPass && !c.stands;
 
 export interface Sighted {
-  s: { x: number; y: number; z: number; kind: string };
+  /** `held`: the solids it burns within, if it does, and `on`, those it burns on the head of (worldLights.ts `LightSpot`). */
+  s: { x: number; y: number; z: number; kind: string; held?: readonly Collider[]; on?: readonly Collider[]; walled?: true };
   /** The share of the light that shows (0..1): set by `update`. */
   v: number;
 }
@@ -43,13 +46,17 @@ interface State {
  * Whether a light at `s` shows from `eye`: looking at a point a hand's breadth before it and a little above it (a fire's
  * flame stands over the ring of stones its embers lie in; a torch's flame, over its bracket), so what a light stands in
  * or against does not hide it from the side it is on, while a wall between it and the eye does. Null when the eye is in
- * something (a camera pressed into a wall: what was seen stands).
+ * something (a camera pressed into a wall: what was seen stands). A solid the fire itself burns within never hides it (2026-12-22): the world holds a pyre, a sphinx with a
+ * bowl in its paws, or the shaft of a column over its broad foot as one block, and their fires, and a censer hung by the shaft, stood within it, seen from nowhere.
+ * Nor does the one it burns on (2026-12-23): of a fire on a tower's head the court below sees the flames over the edge, and the ray, sent to their foot, was cut by it.
  */
-export function clearOf(w: CollisionWorld, eye: V3, s: V3, pull: number, lift: number): boolean | null {
+export function clearOf(w: CollisionWorld, eye: V3, s: V3 & { held?: readonly Collider[]; on?: readonly Collider[] }, pull: number, lift: number): boolean | null {
   const d = Math.hypot(eye.x - s.x, eye.y - s.y, eye.z - s.z);
   const k = d > 1e-6 ? Math.min(pull, d * 0.5) / d : 0;
   const to = { x: s.x + (eye.x - s.x) * k, y: s.y + (eye.y - s.y) * k + lift, z: s.z + (eye.z - s.z) * k };
-  const hit = raycast(w, eye, to, opaque);
+  const { held, on } = s;
+  const own = (c: Collider): boolean => !!(held?.some((h) => sameCollider(c, h)) || on?.some((h) => sameCollider(c, h)));
+  const hit = raycast(w, eye, to, held || on ? (c) => opaque(c) && !own(c) : opaque);
   if (hit >= 1) return true;
   return hit * Math.hypot(to.x - eye.x, to.y - eye.y, to.z - eye.z) < 0.1 ? null : false;
 }
@@ -68,7 +75,7 @@ export function createLightSight(world: () => CollisionWorld | null): LightSight
       let picks = 0;
       held.length = near.length;
       near.forEach((n, i) => {
-        const open = !w || !LOOKED_AT.has(n.s.kind);
+        const open = !w || !(LOOKED_AT.has(n.s.kind) || n.s.walled);
         let st = states.get(n.s);
         if (!st || time - st.listed > forget) states.set(n.s, (st = { goal: open ? 1 : 0, value: open ? 1 : 0, looked: -Infinity, listed: time }));
         st.listed = time;

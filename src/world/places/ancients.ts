@@ -38,7 +38,7 @@ export const ancients: PlaceFn = (c: Court, h: House) => {
       const t = i / n;
       const [a, cc] = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
       if (k === 0 && Math.abs(cc) < gate + 2.2) continue;
-      c.add('px_prism', a, cc, { ...PALE, s: 1.6, height: i === 0 ? CORNER[k]! : 7.2, face: 'in', turn: 30 });
+      c.add('px_prism', a, cc, { ...PALE, s: 1.6, height: i === 0 ? CORNER[k]! : 7.2, y: (i % 2) * 0.05, face: 'in', turn: 30 }); // (2026-12-22: every other a finger higher: they lap, and their feet's tops were one plane)
     }
   }
   for (const side of [-1, 1]) c.add('px_prism', G, side * (h.gate.width / 2 + 2.4), { ...PALE, s: 1.6, height: 10.6, face: 'front' }); // tall flanking prisms framing the 9 m gate
@@ -96,17 +96,17 @@ export const ancients: PlaceFn = (c: Court, h: House) => {
   }
   for (const side of [-1, 1]) {
     c.add('px_barrel', Math.cos(1.9) * (circ + 3.4), side * Math.sin(1.9) * (circ + 3.4), { tint: [0.42, 0.46, 0.44], keep: 0.7, s: 0.9, turn: side * 31 });
-    c.add('px_star', G + 17.5, side * 17, { ...PALE, face: 'front', s: 1.1 });
+    c.add('px_star', G + 17.5, side * 17, { ...PALE, dye: { glow: [0.16, 0.16, 0.3] }, face: 'front', s: 1.1 });
   }
   // the avenue from the gate: pairs of prisms, tiles down its middle, basalt standing beyond them
   for (let i = 0; i < 4; i++) {
     const a = G + 6 + i * 5;
     for (const side of [-1, 1]) c.add('px_prism', a, side * 6.4, { ...PALE, s: 1.1, height: 5.6 - i * 0.5, face: 'front', turn: 30 });
-    c.add('hx_tile', a, 0, { ...PALE, face: 'front', y: -0.18, walk: true, s: 0.7 });
+    c.add('hx_tile', a + 1.5, 0, { ...PALE, face: 'front', y: -0.18, walk: true, s: 0.7 }); // (from the threshold's last step on: 2026-12-22, the first lay through two of them)
   }
   for (const side of [-1, 1]) c.add('bs_b', G + 22, side * 11, { ...BASALT, face: 'front', turn: side * 30, s: 1.4 });
   // the threshold: broad steps (pack 18's) laid across the way in at the gate, walked over, so the entrance is aligned to the stair
-  c.add('dg_stairs_wide', G + 2.2, 0, { ...PALE, face: 'front', walk: true, s: 1.0, y: -0.1, height: 0.7 });
+  c.add('dg_stairs_wide', G + 2.2, 0, { ...PALE, face: 'front', walk: true, bank: true, s: 1.0, y: -0.1, height: 0.7 });
 
   // the cloudy floor, the stilled motes, the sphere's pulse, and what rises out of the Gate
   c.emit({ at: [0, 0], y: [0.1, 1.4], r: G - 6, rate: 8, life: [6, 10], size: [3, 5.5], grow: 1.4, colour: [0.8, 0.82, 0.9], alpha: 0.13, drift: 0.3, flow: { x: 0.3, z: 0.2 }, shape: 'wisp', reach: 120 });

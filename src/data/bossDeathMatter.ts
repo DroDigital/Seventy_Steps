@@ -61,11 +61,10 @@ export const MATTER = {
   salts: m({ color: [[0.56, 0.6, 0.66], [0.5, 0.54, 0.6]], size: [0.03, 0.06], life: [2.5, 4], rise: [-0.3, 0.2], out: 0.25, spread: 0.6, gravity: 2.5, floor: true, hold: 0.7 }),
   salts_pit: m({ color: [[0.5, 0.53, 0.52], [0.6, 0.62, 0.6]], size: [0.04, 0.08], life: [2, 3.5], rise: [-0.2, 0.3], out: 0.3, spread: 0.7, gravity: 3, floor: true, hold: 0.7 }),
   letters: m({ color: [[0.14, 0.12, 0.1], [0.22, 0.2, 0.17]], shape: 'rune', size: [0.1, 0.16], life: [1.4, 2.4], rise: [-0.3, 0.2], out: 0.4, spread: 0.6, gravity: 1.2, drag: 1.4, spin: 2, floor: true }),
-  // fire: embers, a castle's stones, smoke, a torch's flames, the glass of a phial
+  // fire: embers, a castle's stones, smoke, the glass of a phial (the flames themselves are the game's own: the cues `burning` and `blaze`)
   embers: m({ color: [[1, 0.5, 0.15], [0.9, 0.3, 0.1], [1, 0.7, 0.3]], end: [0.2, 0.08, 0.04], shape: 'spark', size: [0.06, 0.11], life: [1.4, 2.8], rise: [1, 3], out: 1.8, glow: true, gravity: -0.3, drag: 0.4 }),
   debris: m({ color: [[0.42, 0.38, 0.33], [0.32, 0.29, 0.26]], shape: 'shard', size: [0.1, 0.22], life: [2, 3], rise: [2, 5], out: 5, gravity: 12, floor: true, spin: 7, hold: 0.7 }),
   smoke: m({ color: [[0.18, 0.17, 0.18], [0.28, 0.27, 0.28]], shape: 'puff', size: [0.4, 0.8], life: [3, 5], rise: [0.6, 1.3], out: 0.4, spread: 0.6, alpha: 0.45, grow: 2.8 }),
-  flames: m({ color: [[1, 0.62, 0.22], [1, 0.42, 0.12]], end: [0.3, 0.1, 0.05], shape: 'spark', size: [0.1, 0.2], life: [0.4, 0.9], rise: [1.4, 3], out: 0.4, spread: 0.7, glow: true, gravity: -1, grow: 0.2 }),
   glass: m({ color: [[0.86, 0.92, 0.96], [0.7, 0.8, 0.86]], shape: 'shard', size: [0.04, 0.09], life: [2, 3.5], rise: [0.8, 2.2], out: 1.6, gravity: 10, floor: true, spin: 9, hold: 0.7 }),
   glass_glints: m({ color: [[0.9, 0.95, 1]], shape: 'spark', size: [0.05, 0.08], life: [0.4, 0.8], rise: [0, 0.3], out: 0.2, spread: 0.8, glow: true }),
   // the rotting and the cold: the body that could not hold, the note, the frost, the breath

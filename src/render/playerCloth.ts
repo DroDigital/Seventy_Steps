@@ -4,7 +4,7 @@
  * is thrown out by a stride. Render only, and one for each figure: called once a frame, after he is posed, eased and placed.
  */
 import * as THREE from 'three';
-import { COAT, COLUMNS, createCoat, dropCoat, LEG, NODES, stepCoat, type CoatFrame } from './coatCloth';
+import { COAT, COLUMNS, createCoat, dropCoat, LEG, NODES, POINTS, stepCoat, type CoatFrame, type CoatSeat } from './coatCloth';
 import type { Figure } from './figures';
 
 const { clamp, smoothstep } = THREE.MathUtils;
@@ -24,6 +24,13 @@ const LEGS = (['R', 'L'] as const).flatMap((s) => [
   { from: `knee${s}`, ahead0: 0.018, r0: 0.092, to: `foot${s}`, ahead1: -0.004, r1: 0.066 },
 ] as const);
 
+/** His coat as he sits. */
+const SAT = {
+  tails: [0, 0.3, 0.8, 1, 1], // how far each node behind and beside him goes round with his thighs, from the belt down
+  over: 0.118, // metres the front lies over the middle of a thigh
+  edge: 0.22, // how far before his hips the seat ends...
+  drop: 0.42, // ...and how far under it the hem may hang there
+};
 const [point, moved, along, hipsDown, axis] = [v(), v(), v(), v(), v()];
 const swing = new THREE.Quaternion();
 const turn = new THREE.Euler();
@@ -49,7 +56,7 @@ interface Hung {
   lay(drive: THREE.Vector3, h: number): void;
 }
 
-/** One solver per actor. Call once after pose blending and placement, never per draw call. `floor`: what lies under him, when it is not the ground at his feet. */
+/** One solver per actor. Call once after pose blending and placement, never per draw call. `floor`: what he sits on, when he does. */
 export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, sheltered?: boolean, floor?: number) => void) | undefined {
   const skin = f.skin;
   const coat = skin?.coat;
@@ -61,6 +68,17 @@ export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, 
   const wind: [number, number, number] = [0, 0, 0];
   const fall: [number, number, number] = [0, -1, 0];
   const frame: CoatFrame = { cut, legs, floor: 0, fall, wind, time: 0 };
+  // sat down, his skirts go with his thighs: the front lies along them and over the knees; the tails come round under them, and he sits on them
+  const front = Float32Array.from({ length: POINTS }, (_, i) => smoothstep(cloth.home[2 * i + 1], 0.05, 0.75));
+  const tails = Uint8Array.from({ length: POINTS }, (_, i) => Number(i % NODES > 1 && cloth.home[2 * i + 1] < -0.3));
+  const lies = Float32Array.from({ length: POINTS }, (_, i) => (i % NODES > 1 ? Math.max(front[i], SAT.tails[i % NODES]) : 0));
+  const seat: CoatSeat = {
+    lap: new Float32Array(POINTS),
+    under: new Uint8Array(POINTS),
+    sat: new Float32Array(POINTS),
+    edge: [0, 0, 0, 1],
+    drop: SAT.drop,
+  };
 
   const hung = (name: string, loft: Hung['loft'], lay: (s: Hung, drive: THREE.Vector3, h: number) => void): Hung => {
     const joint = bone(name);
@@ -106,11 +124,37 @@ export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, 
   const [drive, down, origin, inverse] = [v(), v(), v(), new THREE.Quaternion()];
   let [timeWas, measured, frozen] = [-Infinity, false, false];
 
+  const level = [0, 0]; // how far each thigh, right and left, has come up from hanging to lying on a seat
+  const within = [new THREE.Matrix4(), new THREE.Matrix4()]; // from the world into each thigh's frame
   /** Where the cut has the cloth, and where his legs are, now. */
-  function measure(): void {
+  function measure(seated: boolean): void {
     f.root.updateWorldMatrix(true, true);
     const { rest } = coat!;
-    for (let i = 0; i < rest.length; i += 3) point.fromArray(rest, i).applyMatrix4((i / 3) % 5 ? f.body.matrixWorld : f.torso.matrixWorld).toArray(cut, i); // (the top row goes with the belt)
+    if (seated)
+      [f.legR, f.legL].forEach((leg, s) => {
+        level[s] = 1 - smoothstep(-along.set(0, -1, 0).applyQuaternion(leg.quaternion).y, 0.4, 0.95);
+        within[s].copy(leg.matrixWorld).invert();
+      });
+    for (let i = 0; i < POINTS; i++) {
+      const k = i % NODES;
+      point.fromArray(rest, 3 * i);
+      if (seated && k) {
+        const s = i < POINTS / 2 ? 0 : 1, leg = s ? f.legL : f.legR;
+        const laid = front[i] * level[s];
+        point.sub(leg.position);
+        const across = point.x;
+        point.applyQuaternion(swing.identity().slerp(leg.quaternion, SAT.tails[k] * (1 - laid)));
+        if (laid) { // from the belt on to the top of the thigh, and on along it, each length its own
+          moved.fromArray(cut, 3 * (i - k)).applyMatrix4(within[s]);
+          const high = moved.z - SAT.over, first = cloth.down[i - k];
+          let y = moved.y - Math.sqrt(Math.max(0, first * first - high * high));
+          for (let j = i - k + 1; j < i; j++) y -= cloth.down[j];
+          point.lerp(moved.set(across, y, Math.max(SAT.over, moved.z - first)).applyQuaternion(leg.quaternion), laid);
+        }
+        point.add(leg.position);
+      }
+      point.applyMatrix4(k ? f.body.matrixWorld : f.torso.matrixWorld).toArray(cut, 3 * i); // (the top row goes with the belt)
+    }
     const hips = f.body.matrixWorld.elements;
     hipsDown.set(-hips[4], -hips[5], -hips[6]).normalize();
     // upright it falls down; heels over head the turn he is in throws it along his legs, or it would hang about his ears and be about his waist when he is up again
@@ -137,7 +181,21 @@ export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, 
       frozen = true;
       return;
     }
-    measure();
+    measure(floor !== undefined);
+    frame.seat = floor === undefined ? undefined : seat;
+    if (frame.seat) {
+      const m = f.root.matrixWorld.elements, flat = Math.hypot(m[8], m[10]) || 1;
+      const [ax, az] = [m[8] / flat, m[10] / flat];
+      const hips = f.body.matrixWorld.elements;
+      seat.edge = [hips[12] + ax * SAT.edge, hips[14] + az * SAT.edge, ax, az];
+      for (let i = 0; i < POINTS; i++) { // (taken up little by little as he comes down on them, and let go as he gets up)
+        const up = level[i < POINTS / 2 ? 0 : 1];
+        seat.lap[i] = lies[i] * up;
+        seat.under[i] = Number(tails[i] * up > 0.5);
+        if (i % NODES === 2) seat.sat[i] = tails[i] * up ** 6;
+        else if (i % NODES === 1 && front[i] > 0.5) seat.sat[i] = up ** 6; // (and the crease of his lap)
+      }
+    }
     frame.floor = (floor ?? f.root.matrixWorld.elements[13]) + 0.012;
     frame.time = time;
     wind[0] = sheltered ? 0 : 0.5 * Math.sin(1.1 * time) + 0.22 * Math.sin(2.7 * time + 1);

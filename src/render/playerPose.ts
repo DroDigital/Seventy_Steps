@@ -229,7 +229,7 @@ export function playerMove(f: Figure, p: PlayerInput): boolean {
   if (p.footing && !p.def.walk) noteBoots(BODY, p.footing);
   lay(BODY, p, p.def.walk ? blendAt(p.speed).stride : 0, clip.bare);
   setBody(f, BODY);
-  const until = clip.marks.props ?? Infinity; // what the hand holds goes at this frame (a flask, once thrown)
+  const until = p.move === 'unbar' ? -Infinity : clip.marks.props ?? Infinity; // what the hand holds goes at this frame (a flask, once thrown); no match for a door's bar
   const drawn = !clip.bare && (clip.drawn || isDrawn(p));
   const own = clip.props.length > 0;
   f.held = { drawn, props: own ? (t < until ? clip.props : []) : drawn ? ['sheath'] : [], tucked: (drawn && own && !clip.props.includes('sheath')) || (clip.bare && isDrawn(p)), bare: clip.bare };

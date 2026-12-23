@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FILLET, floorJoints, inlayLay, NEAR, nearestJoint, SNAP, type Lay } from '../src/render/floorInlay';
+import { formField } from '../src/render/reliefForm';
 import { siteOrigin, SITE_SEED } from '../src/render/siteMaterials';
-import { psxJoints } from '../src/render/textures';
 import { kitOfRoom } from '../src/world/dungeonKit';
 import { roomStyle } from '../src/world/roomStyle';
 import { worldLayout } from '../src/world/placements';
@@ -47,13 +47,20 @@ describe('floor inlays', () => {
  * laid on the flags' joints where they fall near one (render/floorInlay.ts inlayLay), so no edge runs a hand's breadth from a joint.
  */
 describe('floor inlays on the flags', () => {
-  it('finds the slab\'s joints a metre apart each way', () => {
-    const { x, y } = psxJoints('slab', SITE_SEED);
-    expect(x.length).toBe(4);
-    expect(y.length).toBe(4);
-    for (const lines of [x, y]) for (let i = 1; i < lines.length; i++) expect(lines[i] - lines[i - 1]).toBe(32);
-    expect(psxJoints('stone', SITE_SEED).x).toEqual([]); // (its heads are staggered: no joint runs the pattern's height)
-    expect(psxJoints('cobble', SITE_SEED)).toEqual({ x: [], y: [] });
+  it('finds the slab\'s joints a metre apart each way, and the great flags\' two', () => {
+    for (const [kind, metres] of [['slab', 1], ['octa', 2], ['rosette', 2]] as const) {
+      const { x, z } = floorJoints(kind, { x: 0, z: 0 });
+      const form = formField(kind, SITE_SEED)!; // (and they are where the floor is painted low: 128 texels to four metres)
+      const n = Math.sqrt(form.length);
+      const mean = form.reduce((a, b) => a + b, 0) / form.length;
+      const line = (at: number, along: boolean): number => Array.from({ length: n }, (_, k) => (along ? form[k * n + (at % n)] : form[(at % n) * n + k])).reduce((a, b) => a + b, 0) / n;
+      for (const [lines, along] of [[x.at, true], [z.at, false]] as const) {
+        expect(lines.length).toBe(4 / metres);
+        for (let i = 1; i < lines.length; i++) expect(lines[i] - lines[i - 1]).toBe(32 * metres);
+        for (const at of lines) expect(Math.min(line(at, along), line((at + n - 1) % n, along)), `${kind} ${at}`).toBeLessThan(mean);
+      }
+    }
+    for (const kind of ['stone', 'cobble', 'marble'] as const) expect(floorJoints(kind, { x: 0, z: 0 }).x.at).toEqual([]); // (no joint runs the tile's height, or none is a metre from the next)
   });
 
   /**

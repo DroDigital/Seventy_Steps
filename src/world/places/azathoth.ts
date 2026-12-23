@@ -64,7 +64,7 @@ export const azathoth: PlaceFn = (c: Court, h: House) => {
     if (!throne(t0)) c.add('px_obelisk', a0, c0, { ...BLACK, s: 0.62, height: 6.5 + (k % 3), turn: k * 37 });
     const [a1, c1, t1] = at(c.R + 10.4);
     if (!throne(t1)) {
-      if (k === 0 || k === ARMS - 1) c.add('px_globes', a1, c1, { tint: [0.34, 0.3, 0.6], keep: 0.8, s: 1.5, round: true, turn: k * 61 }); // (the two arms nearest the way in: a mass of dark light)
+      if (k === 0 || k === ARMS - 1) c.add('px_globes', a1, c1, { tint: [0.38, 0.21, 0.56], keep: 0.8, s: 1.5, round: true, turn: k * 61 }); // (the two arms nearest the way in: a mass of dark light)
       else { c.add('px_drum', a1, c1, { tint: [0.3, 0.26, 0.34], keep: 0.5, s: 2.1 }); drums.push([a1, c1]); }
     }
     for (const [i, rad] of [wall + 5, wall + 10.2, wall + 15.5].entries()) { // beyond the wall: twisted spires, rising as the arm goes out
@@ -84,7 +84,7 @@ export const azathoth: PlaceFn = (c: Court, h: House) => {
   c.built('aza_seams', 0, 0, { face: 'front', size: [wall + 15.5, c.R + 5, 1.3] });
   // a bubbling mass either side of the throne's steps, and the two drums that keep the way in
   for (const side of [-1, 1]) {
-    c.add('px_globes', seat + 7.6, side * 9.6, { tint: [0.34, 0.3, 0.6], keep: 0.8, s: 1.2, round: true, turn: side * 61 });
+    c.add('px_globes', seat + 7.6, side * 9.6, { tint: [0.38, 0.21, 0.56], keep: 0.8, s: 1.2, round: true, turn: side * 61 });
     c.add('px_drum', G - 8, side * 8.5, { tint: [0.3, 0.26, 0.34], keep: 0.5, s: 1.5, face: 'front' });
     drums.push([G - 8, side * 8.5]);
   }

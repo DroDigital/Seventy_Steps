@@ -201,6 +201,12 @@ uniform float uHasMap5;
 uniform float uPatchFade;
 uniform vec2 uPatch;
 uniform float uBomb;
+#ifdef LAID_GROUND
+uniform sampler2D uMap2;
+uniform sampler2D uMap5;
+uniform vec2 uLaid;
+#endif
+float bombed; // (shaders/world.ts sampleMap)
 uniform vec2 uPatternOffset;
 attribute uvec2 nearCell; // the patch's block in the table; each side's count (four bits each, by the ladder), then whether its grid is turned a quarter
 const int NEAR_LADDER[${LADDER.length}] = int[${LADDER.length}](${LADDER.join(', ')});
@@ -274,7 +280,7 @@ float nearForm(float layer, vec2 uv, float lod) {
 vec2 nearSampled(sampler2D map, vec2 uv, vec4 slot, float lod, vec3 p) {
   if (slot.x < -0.5) return vec2(-1.0, 0.0);
   float h;
-  if (uBomb < 0.5) {
+  if (bombed < 0.5) {
     h = nearForm(slot.x, uv, lod);
     if (uPatternOffset != vec2(0.0)) {
       float ho = nearForm(slot.x, uv + uPatternOffset, lod);
@@ -301,6 +307,7 @@ vec2 nearPlain(vec4 slot, vec2 uv, float lod) {
 // patches; \`uv\` the mesh's own, \`dens\`: its uv a metre (the logarithm), by which the form is read at a grid of \`spacing\` metres
 float nearSink(vec3 p, vec2 uv, float dens, float spacing, float splat, float edge) {
   uv = uv * uUvScale + uUvScroll * uTime; // (as the vertex stage hands the fragment its uv)
+  bombed = uBomb;
   float lod = clamp(log2(spacing * 0.5 * (uUvScale.x + uUvScale.y) * ${TEXTURE_SIZE.toFixed(1)}) + dens, 0.0, ${(Math.log2(TEXTURE_SIZE) - 0.001).toFixed(3)});
   vec2 at = nearSampled(uMap, uv, uReliefSlot[0], lod, p);
   float relH = at.x, sink = at.y, relMean = reliefMean(uReliefSlot[0]);
@@ -312,6 +319,27 @@ float nearSink(vec3 p, vec2 uv, float dens, float spacing, float splat, float ed
     relMean = mix(relMean, bm, e);
     sink = mix(sink, b.y, e);
   }
+#ifdef LAID_GROUND
+  if (splat > 0.003) {
+    bombed = uLaid.x;
+    vec2 r = nearSampled(uMap2, uv, uReliefSlot[1], lod, p);
+    float rm = reliefMean(uReliefSlot[1]);
+    if (uHasMap5 > 0.5 && edge > 0.003) {
+      vec2 b = nearSampled(uMap5, uv, uReliefSlot[4], lod, p);
+      float bm = reliefMean(uReliefSlot[4]);
+      float e = heightShareAbout(edge, r.x, rm, b.x, bm);
+      r = vec2(formMix(r.x, b.x, e), mix(r.y, b.y, e));
+      rm = mix(rm, bm, e);
+    }
+    float lay = heightShareAbout(splat, relH, relMean, r.x, rm);
+    relH = formMix(relH, r.x, lay);
+    relMean = mix(relMean, rm, lay);
+    sink = mix(sink, r.y, lay);
+    bombed = uBomb;
+  }
+  float underPatch = uLaid.y < 0.0 ? 1.0 - smoothstep(0.1, 0.5, splat) : 1.0 - uLaid.y * 4.0 * splat * (1.0 - splat);
+#else
+  float underPatch = 1.0 - smoothstep(0.1, 0.5, splat);
   if (uHasMap2 > 0.5 && splat > 0.01) {
     float rim = splat + 0.35 * (vnoise(p.xz * 0.9) - 0.5) + uRoad.w * (vnoise(p.xz * 2.9 + 4.0) - 0.5) * (1.0 - smoothstep(0.6, 1.0, splat));
     vec2 r = nearPlain(uReliefSlot[1], uv, lod);
@@ -330,9 +358,10 @@ float nearSink(vec3 p, vec2 uv, float dens, float spacing, float splat, float ed
     relMean = mix(relMean, rm, lay);
     sink = mix(sink, r.y, lay);
   }
+#endif
   if (uHasMap3 > 0.5) {
     float pn = 0.5 * vnoise(p.xz * 0.045 + 17.0) + 0.3 * vnoise(p.xz * 0.13 + 3.0) + 0.2 * vnoise(p.xz * 0.5);
-    float pm = smoothstep(uPatch.x, uPatch.x + uPatch.y, pn) * (1.0 - smoothstep(0.1, 0.5, splat)) * (1.0 - uPatchFade * 4.0 * edge * (1.0 - edge));
+    float pm = smoothstep(uPatch.x, uPatch.x + uPatch.y, pn) * underPatch * (1.0 - uPatchFade * 4.0 * edge * (1.0 - edge));
     if (pm > 0.01) {
       vec2 b = nearSampled(uMap3, uv * 0.9 + vec2(0.31, 0.57), uReliefSlot[2], max(lod - 0.152, 0.0), p);
       sink = mix(sink, b.y, heightShareAbout(pm, relH, relMean, b.x, reliefMean(uReliefSlot[2])));

@@ -76,8 +76,8 @@ function layCoat(coat: CoatRig, restFrames: readonly THREE.Matrix4[]): void {
       }
 }
 
-/** The file's parts the coat lies over (tools/player/body/build.py `PIECES`): his trousers' two legs, above the knee, and their seat; and the first of what lies over the coat. */
-const UNDER = [2, 3, 4], OVER = 13;
+/** The file's parts the coat lies over (tools/player/body/build.py `PIECES`): his trousers' two legs, above the knee, and their seat; the skirts' linings; and the first of what lies over the coat. */
+const UNDER = [2, 3, 4], LINING = [9, 10], OVER = 13;
 
 function geometry(level: ModelLod, hip: number): THREE.BufferGeometry {
   const geo = new THREE.BufferGeometry();
@@ -90,6 +90,7 @@ function geometry(level: ModelLod, hip: number): THREE.BufferGeometry {
   const under = new Float32Array(level.verts);
   for (let v = 0; v < level.verts; v++) {
     if (UNDER.includes(level.part[v])) under[v] = THREE.MathUtils.smoothstep(level.pos[3 * v + 1], 0.47, 0.56);
+    else if (LINING.includes(level.part[v])) under[v] = 0.4; // (24 mm: where the skirts are crushed, on a seat or under a knee, their lining does not come through them)
     else if (level.part[v] >= OVER) under[v] = -0.2; // (a strap a few millimetres thick: drawn as if 12 mm nearer, or the coat's coarser faces would show through it)
   }
   geo.setAttribute('aUnder', new THREE.BufferAttribute(under, 1));

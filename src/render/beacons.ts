@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { SURVEY } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { worldLayout } from '../world/placements';
+import { ADDED } from './blend';
 
 const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
 const FRAG = `uniform vec3 uColor; uniform float uAlpha; uniform float uTime; varying vec2 vUv;
@@ -42,7 +43,7 @@ export function createBeacons(scene: THREE.Scene, g: Game): Beacons {
     const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({
       uniforms: { uColor: { value: new THREE.Vector3(0.74, 0.62, 1) }, uAlpha: alpha, uTime },
       vertexShader: VERT, fragmentShader: FRAG,
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      transparent: true, depthWrite: false, ...ADDED, side: THREE.DoubleSide,
     }));
     mesh.position.set(s.x, s.y - 1, s.z);
     mesh.visible = false;

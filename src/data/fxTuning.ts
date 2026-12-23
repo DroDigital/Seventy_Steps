@@ -42,12 +42,52 @@ export const IMPACT = {
   finisher: 3, // frames more hitstop for a blow that kills or lands as a riposte
 };
 
-/** Flasks of lamp oil (round 29): the glass in flight, its trail, the burst where it lands and the fire it leaves. Render only. */
+/** The fire of a horror's blow (render/foeFire.ts; 2026-12-22), metres: a burst's (its body and its skirts by the blow's radius), what stands up out of a mark, and a bolt's splash. */
+export const BLOW_FIRE = {
+  burst: { tall: 1.2, least: 1.2, most: 7, skirts: 3, perM: 1.6, skirt: [0.4, 0.72], fling: 1.4 }, // of the radius: how tall, how many skirts more a metre, how fast they run out; shares of its height
+  pillar: { perM: 2.4, most: 9, within: 0.16 }, // flames a metre of radius; the tallest; seconds within which they all stand
+  splash: { least: 0.8, tall: 1.6, most: 2.6, about: 3 }, // its height, by the bolt's radius; how many are thrown back
+} as const satisfies Record<string, Record<string, number | readonly [number, number]>>;
+/** The flames of a shot that burns (render/shotFire.ts; 2026-12-23), in its own size: a shot is some two units long. */
+export const SHOT_FIRE = {
+  about: [[90, 2.5], [38, 2.1], [142, 2.1], [-14, 1.8], [194, 1.8], [240, 1.5], [300, 1.5]], // the licks about it: which way each stands off the line it flies (degrees; 90: above it), and how tall
+  wide: 1.3, // how wide those are drawn
+  from: [0.2, 0.45], // how far behind its nose they all begin: a share of its length, and the most
+  mantle: { over: 1.6, least: 1.1, tail: 2, slender: 2.2, fills: 0.8 }, // the one body of flame it flies in: how much broader than it is, the narrowest, how far that outreaches its back, but no longer than so many of its breadths; the share of its picture it fills
+  body: { dark: 0.2, lit: 1.3, heart: 1.9 }, // how much of its own colour the body keeps away from them, how brightly they light it, and how hot its heart is
+} as const;
+/** A jet of fire (render/fireJet.ts; 2026-12-23): a trap's nozzle, a sorcerer's beam, of the book's own `jet` seen along its length. */
+export const FIRE_JET = {
+  body: 0.72, // the share of its picture's breadth it fills where it is broadest...
+  burns: 0.9, // ...and of its height it burns over
+  over: 1.1, // a picture is so much longer than what is left of the jet...
+  slender: 4.2, // ...but no more than so many of the jet's breadths: a longer one is of several, each begun along the way of the last
+  every: 0.3, // from the beginning of one to the next, a share of its height
+  least: 0.5, // the shortest there is, a share of the first
+  fades: 0.26, // the share of a picture over which one begun along the way comes in
+  rise: 0.3, // how far its end is lifted by its own heat, a share of its length
+  balls: { every: 1.3, least: 3, most: 9, fills: 0.74, first: 0.3 }, // as it is seen by whoever stands in its way: a ball of it to so many of its breadths, how many, the share of its picture one fills, and how great the first is
+  gain: 1.1,
+} as const;
+/** A body that burns (render/bodyFire.ts; 2026-12-23): the Alchemist's, as he dies. */
+export const BODY_FIRE = {
+  great: [[0, 1.75], [0.62, 1.3], [-0.66, 1.4]], // the tall ones behind it, that it stands dark within: to its side (1: half its breadth), and how tall, a share of its height
+  licks: 10, // the lesser ones: at its edges, and before its feet
+  tall: [0.5, 0.8], // how tall those stand at its shoulders and at its feet
+  climbs: 0.3, // the share of its burning the fire takes to run up it...
+  takes: 0.12, // ...and each flame to stand whole
+  low: 0.32, // how much of a flame's height is left it when nothing is left of the body
+  sinks: 0.14, // the last share of the burning, over which it goes out
+  light: { power: 1.1, halo: 1.7 }, // of a camp fire's; metres of its glow about a body a metre tall
+} as const;
+/** Flasks of lamp oil (round 29; 2026-12-22: their fire is the book's, render/fireBook.ts): the glass in flight, its trail, the burst where it lands and the fire it leaves. Render only. */
 export const FLASK = {
-  trail: { embers: 34, smoke: 16 }, // particles a second behind a flask in flight
-  burst: { fire: 40, ring: 24, shards: 16, smoke: 9, flash: 0.35 }, // particles at a landing; seconds of its flash
-  fire: { tongues: 10, embers: 1.6, smoke: 0.5, glow: 2.2, fade: 0.25 }, // a burning pool: tongues, embers and smoke a second per m²; its halo (× its radius); the last share of its life it dies down in
-  colour: { flame: [1, 0.55, 0.16], core: [1, 0.86, 0.45], glass: [0.5, 0.62, 0.5], smoke: [0.26, 0.24, 0.22] } as const,
+  trail: { embers: 30, smoke: 7, rag: 0.5 }, // particles a second behind a flask in flight; metres of the flame at its neck
+  burst: { tall: 1.7, skirts: 8, drops: 30, shards: 16, smoke: 7, flash: 0.3 }, // at a landing: the body of fire thrown up (× the pool's radius) and how many smaller ones are flung out about it; burning drops, glass, smoke; seconds of its flash
+  pool: { perM2: 2.6, whole: 1.9, tall: [0.55, 1.3], runs: 0.3, grows: 0.18, dies: 1.3, embers: 0.9, smoke: 0.32 }, // the oil burning (and a horror's fire that burns on where it stood): flames a m² up to a pool of `whole` metres' radius (a wider one's are as many, and larger); metres tall at the rim and in the middle; seconds it takes to run out, a flame to stand up, the rim to go out before its end; embers and smoke a second a m²
+  light: { height: 0.9, burst: 1.5, power: 0.85 }, // its light: metres over the ground, and how much of a camp fire's it gives as it goes up and as it burns
+  burnt: { reach: 1.12, seconds: 14, cools: 5 }, // the ground it leaves: × its radius; seconds until the mark has gone, and until its last ember has
+  colour: { flame: [1, 0.55, 0.16], core: [1, 0.86, 0.45], glass: [0.5, 0.62, 0.5] } as const,
   capacity: 8, // flasks drawn at once
 };
 
@@ -169,6 +209,12 @@ export const PLAYER_LIGHT = {
 };
 
 /**
+ * The body of what shines of itself (2026-12-23): it is as bright as its colour where it is looked straight into, and `rim` of that at its edge, where there is less of it behind; `whole`: how
+ * nearly it must face the eye to be seen whole. What lies on the ground is seen aslant from a man's height and keeps `lies` of a face turned to the eye, or a floor's glyphs would dim ahead.
+ */
+export const GLOW_FORM = { rim: 0.4, whole: 0.8, lies: 0.75 };
+
+/**
  * How the night shows what the world is made of (2026-12-12; render/shaders/material.ts, docs/DECISIONS.md): the moon's fill on every face, each
  * material's own answer to a light, its weathering, and the roads' wear.
  */
@@ -186,10 +232,31 @@ export const MATERIAL = {
     tile: [0.22, 30, 0],
     parquet: [0.2, 24, 0.2],
     water: [0.5, 40, 0],
+    mere: [0.5, 40, 0], // (2026-12-23: the grounds of render/textureGroundFar.ts)
+    lava: [0.34, 26, 0], // black glass
+    cyclops: [0.2, 22, 0], // never dry
+    // (2026-12-23: what one place alone is built of, render/texturePlaces.ts)
+    obsidian: [0.4, 30, 0],
+    onyx: [0.3, 34, 0], // polished
+    marble: [0.16, 26, 0],
+    octa: [0.1, 18, 0], // worn by a hundred and fifty million years of feet
+    keyed: [0.12, 20, 0],
+    wrack: [0.34, 24, 0], // wet
+    encaustic: [0.2, 28, 0],
+    mosaic: [0.24, 30, 0],
+    tomette: [0.12, 18, 0.2], // waxed
+    boards: [0.05, 12, 0.2],
+    drowned: [0.34, 24, 0], // wet
+    mycel: [0.24, 14, 0], // slick
+    fungus: [0.16, 12, 0],
+    bone: [0.08, 14, 0],
+    starstone: [0.1, 16, 0], // soapstone
   } as Readonly<Record<string, readonly [number, number, number]>>, // (stone, rock, brick, slab, cobble, plaster and cloth: none. Stone is rough and drinks the light)
   // weathering by what a face is made of: rain's streaks down what stands upright, moss on its ledges
   grime: {
-    stone: [0.8, 0.55], rock: [0.5, 0.7], slab: [0.7, 0.5], cobble: [0.5, 0.6], brick: [1, 0.4], clapboard: [1, 0.15], shingle: [0.6, 0.45], wood: [0.6, 0.2], bark: [0.6, 0.2], plaster: [0.9, 0],
+    stone: [0.8, 0.55], rock: [0.5, 0.7], slab: [0.7, 0.5], cobble: [0.5, 0.6], setts: [0.5, 0.6], brick: [1, 0.4], clapboard: [1, 0.15], shingle: [0.6, 0.45], wood: [0.6, 0.2], boards: [0.8, 0.25],
+    hewn: [0.7, 0.55], rubble: [0.7, 0.6], basalt: [0.6, 0.35], elder: [0.7, 0.4], frieze: [0.6, 0.35], onyx: [0.3, 0.15], drowned: [0.5, 0.6], wrack: [0.3, 0.6], marble: [0.5, 0.25], starstone: [0.35, 0.35], bone: [0.5, 0.2],
+    bark: [0.6, 0.2], plaster: [0.9, 0],
   } as Readonly<Record<string, readonly [number, number]>>,
   // a realm's roads: cobbles gone, dirt drifted in, water standing in the hollows, how ragged the edge is (0..1 each; a realm not named takes `road`)
   road: [0.35, 0.5, 0.3, 0.3] as const,

@@ -86,6 +86,11 @@ export function swingLantern(f: Figure, s: Swing, time: number, still = false, f
   const yaw = Math.atan2(fwd.x, fwd.z);
   const dt = time - s.time;
   s.time = time;
+  if (f.lantern.userData.stands) { // (on a bench beside whoever rides: mountSeats.ts)
+    s.seen = s.x = s.z = s.vx = s.vz = 0;
+    f.lantern.quaternion.copy(torso.invert()).multiply(f.root.getWorldQuaternion(hang));
+    return;
+  }
   if (still && s.seen > 0) stepSwing(s, 0, 0, Math.min(Math.max(dt, 0), 0.1)); // (held: it swings on, and the shaking pivot is not followed, so nothing is thrown when the blow lets go)
   else if (!(dt > 0) || dt > 0.1 || s.seen === 0 || pivot.distanceTo(s.at) > LANTERN_SWING.leap) {
     s.seen = 1; // (a first frame, a journey or a stall: where it is, no speed known)

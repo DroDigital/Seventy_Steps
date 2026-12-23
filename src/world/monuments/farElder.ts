@@ -129,9 +129,9 @@ export function pylonAvenue(k: Kit): void {
   row([20, 7.4], [-2, 7.4], 5, (a, c) => k.built('work_colossus', a, c, [2.2, 2.6, 8.4], { v: 0, face: 270 }));
   row([20, -7.4], [-2, -7.4], 5, (a, c) => k.built('work_colossus', a, c, [2.2, 2.6, 8.4], { v: 0, face: 90 }));
   k.wall('house_cliff', [-10, 19], [-10, -19], 13, 5, { glow: k.spec.glow });
-  for (const c of [-9, -3, 3, 9]) { // the low doors, a metre high, and the dark in them
-    k.built('work_wall', -7.3, c, [1.5, 0.3, 1.1], { face: 0, walk: true, tint: [0.05, 0.05, 0.06] });
-    k.built('work_lintel', -7.2, c, [1.9, 0.4, 0.6], { y: 1.1, walk: true, face: 0, glow: k.spec.glow });
+  for (const c of [-9, -3, 3, 9]) { // the low doors, a metre high, and the dark in them (2026-12-22: a hand proud of the cliff's foot; they lay in its face, and flickered through it)
+    k.built('work_wall', -7.2, c, [1.5, 0.3, 1.1], { face: 0, walk: true, tint: [0.05, 0.05, 0.06] });
+    k.built('work_lintel', -7.1, c, [1.9, 0.4, 0.6], { y: 1.1, walk: true, face: 0, glow: k.spec.glow });
   }
   for (const s of [-1, 1]) {
     k.wall('house_cliff', [-10, s * 19], [-2, s * 22], 7, 3, {});
@@ -157,7 +157,7 @@ export function sealedGate(k: Kit): void {
   k.built('work_wall', -8, 0, [5.7, 1.6, 5.4], { y: 9.6, walk: true, face: 0, v: 3 }); // the wall carried over the door
   k.built('work_lintel', -6.5, 0, [5.9, 0.5, 1.4], { y: 8.8, walk: true, face: 0, glow: k.spec.glow ?? 'green' });
   k.built('work_wall', -8.4, 0, [5.5, 0.5, 9.2], { face: 0, stuff: 'metal', tint: [0.3, 0.34, 0.4] }); // the door, a single leaf of their metal
-  for (const c of [-3.6, -1.2, 1.2, 3.6]) k.model('pd_chain', -7.6, c, { s: 2.5, walk: true, face: 0, keep: 0.6 });
+  for (const c of [-3.6, -1.2, 1.2, 3.6]) k.model('pd_chain', -7.6, c, { y: 0.4, s: 2.5, walk: true, face: 0, keep: 0.6 }); // (2026-12-22: hung before the door: with no height given they were taken for clutter and sunk nine metres)
   k.mound([[2, 7], [2, -7], [-6.4, -7], [-6.4, 7]], 1, 2.4);
   edgeStair(k, 2, 2.4, 1, 0, 8);
   k.built('work_floor', -5.4, 0, [3.4, 0.5, 0.2], { y: 1, walk: true, face: 0, lit: 'sigil' });

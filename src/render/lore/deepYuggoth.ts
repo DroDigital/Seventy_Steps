@@ -14,7 +14,9 @@ import type { Rgb } from '../palette';
 import { scaleRgb } from '../palette';
 import { ball, cube, cyl, frame, lathe, limb, rnd, stand, type Frame, type G } from './deepKit';
 import { throne } from './deepFigures';
-import { TOP, beyond, crown, freeOf, plinth, stump, wallSpots, type Sky } from './deepSkyline';
+import { beyond, crown, freeOf, nearStand, pier, plinth, wallSpots, type Sky } from './deepSkyline';
+import { TOP } from '../ruinTops';
+import { onTop } from '../ruinWay';
 
 const BLACK: Rgb = [0.2, 0.18, 0.23];
 const METAL: Rgb = [0.66, 0.68, 0.72];
@@ -27,7 +29,7 @@ const FAR: Sky = { ...TIERS, tall: [22, 46], wide: 3.4 };
 /** One of the cylinders, a foot high but drawn half a metre so it reads at a distance: its three sockets toward +z. */
 function cylinder(x: number, y: number, z: number, k: number, out: { wall: G[]; glow: G[] }, s = 1): void {
   out.wall.push(cyl(0.17 * s, 0.17 * s, 0.5 * s, x, y, z, scaleRgb(METAL, 0.9 + rnd(k, 1) * 0.2), 8), cyl(0.18 * s, 0.18 * s, 0.05 * s, x, y + 0.5 * s, z, scaleRgb(METAL, 0.7), 8));
-  for (let i = 0; i < 3; i++) if (rnd(k, 2 + i) < 0.7) out.glow.push(ball(0.035 * s, x + (i - 1) * 0.08 * s, y + 0.3 * s, z + 0.165 * s, SOCKET, 0));
+  for (let i = 0; i < 3; i++) if (rnd(k, 2 + i) < 0.7) out.glow.push(ball(0.035 * s, x + (i - 1) * 0.08 * s, y + 0.3 * s, z + 0.165 * s, SOCKET, 1));
 }
 
 /** A cyclopean bridge of the elder race across the sky over the room at `z`: its piers beyond both side walls, its arch over the room. */
@@ -64,11 +66,11 @@ function stalks(x: RoomCtx, f: Frame, n: number, seed: number): void {
   }
 }
 
-/** Pipes along the tops of the walls on their stumps, a glowing seam in each: the Outer Ones' conduits. */
+/** Pipes along the tops of the walls, level on their piers, a glowing seam in each: the Outer Ones' conduits. */
 function conduits(x: RoomCtx, f: Frame): void {
   const seed = x.r.index + 11;
-  const spots = wallSpots(x, f, 'lr', 4, seed);
-  for (const { u, v } of spots) f.put('wall', [...stump(x, u, v, BLACK), cube(1.1, 0.5, 1.1, u, TOP + 0.25, v, scaleRgb(BLACK, 0.8))]);
+  const spots = wallSpots(x, f, 'lr', 4, seed).filter(({ u, v }) => !nearStand(x, u, v, 1.8)); // (2026-12-22: clear of the towers' heads that stand on the same walls)
+  for (const { u, v } of spots) f.put('wall', [...pier(x, u, v, BLACK, 0.86), cube(1.1, 0.5, 1.1, u, TOP + 0.25, v, scaleRgb(BLACK, 0.8))].map(onTop));
   for (const s of [-1, 1]) {
     const u = s * f.half;
     const row = spots.filter((p) => Math.abs(p.u - u) < 0.01);
@@ -79,14 +81,14 @@ function conduits(x: RoomCtx, f: Frame): void {
   }
 }
 
-/** The surgery's apparatus: a gantry across the room on stumps of its walls, and from it lenses and probing arms hung over the floor, turning slowly. */
+/** The surgery's apparatus: a gantry across the room on piers of its walls, and from it lenses and probing arms hung over the floor, turning slowly. */
 function apparatus(x: RoomCtx, f: Frame): void {
   const h = f.half;
   for (const z of [-2.6, 2.6]) {
-    f.put('wall', [...stump(x, -h, z, BLACK), ...stump(x, h, z, BLACK)]);
+    f.put('wall', [...pier(x, -h, z, BLACK, 0.7), ...pier(x, h, z, BLACK, 0.7)]);
     f.put('wall', cube(2 * h + 0.5, 0.6, 0.6, 0, TOP + 0.25, z, scaleRgb(METAL, 0.55)));
   }
-  f.put('wall', cube(0.7, 0.5, 6, 0, 6.2, 0, scaleRgb(METAL, 0.6))); // the carriage between them
+  f.put('wall', [cube(0.7, 0.5, 6, 0, 6.2, 0, scaleRgb(METAL, 0.6)), cube(5.6, 0.34, 0.44, 0, 6.22, 0, scaleRgb(METAL, 0.52))]); // the carriage between them, and the beam across it that its arms ride on
   for (const [ux, k] of [[-2.4, 1], [0, 2], [2.4, 3]] as const) {
     const top: [number, number, number] = [ux, 6.0, 0];
     const parts: G[] = [limb(top, [ux, 4.4, 0], 0.07, 0.06, METAL, 6), ball(0.16, ux, 4.4, 0, scaleRgb(METAL, 0.8), 1), limb([ux, 4.4, 0], [ux + 0.7, 3.7, 0.4], 0.06, 0.04, METAL, 6), limb([ux, 4.4, 0], [ux - 0.5, 3.6, -0.5], 0.06, 0.04, METAL, 6), cyl(0.22, 0.16, 0.36, ux, 3.9, 0, scaleRgb(METAL, 0.7), 10)];

@@ -6,6 +6,8 @@
  * given to one action is taken from any other that had it, which gets the first one's old key.
  */
 
+import { printedOn } from './keyPrint';
+
 export const ACTIONS = ['forward', 'back', 'left', 'right', 'dodge', 'shoot', 'reload', 'lock', 'heal', 'item', 'throw', 'interact', 'map', 'journal', 'mount'] as const;
 export type Action = (typeof ACTIONS)[number];
 export type KeyLayout = Record<Action, string>;
@@ -68,8 +70,10 @@ export function parseKeys(json: string | null): KeyLayout {
   return out;
 }
 
-/** The name a key is shown by: `KeyE` → E, `Digit1` → 1, `ShiftLeft` → Shift. */
+/** The name a key is shown by: what the board in use prints on it (keyPrint.ts), else `KeyE` → E, `Digit1` → 1, `ShiftLeft` → Shift. */
 export function keyName(code: string): string {
+  const print = printedOn(code);
+  if (print) return print;
   if (code.startsWith('Key')) return code.slice(3);
   if (code.startsWith('Digit')) return code.slice(5);
   if (code.startsWith('Numpad')) return `Num ${code.slice(6)}`;

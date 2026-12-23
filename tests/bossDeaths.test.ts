@@ -5,7 +5,7 @@
  * and a blade's cut parts only those whose tale is one of a blade or a tearing.
  */
 import { describe, expect, it } from 'vitest';
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import { DEATHS, DEATH_KEYS, DEATH_MOTIONS, DEATH_ORDERS, DEATH_STYLE_BASE, deathKey, deathMoveAt, deathOf, deathStyleOf, type DeathCue } from '../src/data/bossDeaths';
 import { MATTER } from '../src/data/bossDeathMatter';
 import { FX_STYLE } from '../src/data/creatureFx';
@@ -18,6 +18,7 @@ import { createCreatureFx } from '../src/render/creatureFx';
 import { lookOf } from '../src/render/creatureLook';
 import { createGore } from '../src/render/gore';
 import { createGroundFx } from '../src/render/groundFx';
+import { createLooseFires, kindled, putOutLooseFires } from '../src/render/looseFires';
 import { PARTICLE_SHAPES, type ParticleSpec } from '../src/render/particles';
 import { CAST_FRAG } from '../src/render/shaders/castSprite';
 import { SPRITE_FRAG } from '../src/render/shaders/sprite';
@@ -68,8 +69,10 @@ describe('each horror\'s own death (data/bossDeaths.ts)', () => {
       for (const c of d.cues) {
         expect(cueAt(c), key).toBeGreaterThanOrEqual(0);
         expect(cueAt(c), key).toBeLessThanOrEqual(1);
-        if ('until' in c) [expect(c.until, key).toBeGreaterThan(c.at), expect(c.until, key).toBeLessThanOrEqual(1), expect(c.n, key).toBeGreaterThan(0)];
-        if ('stream' in c) expect(MATTER[c.stream], key).toBeDefined();
+        if ('until' in c) [expect(c.until, key).toBeGreaterThan(c.at), expect(c.until, key).toBeLessThanOrEqual(1)];
+        if ('stream' in c) [expect(MATTER[c.stream], key).toBeDefined(), expect(c.n, key).toBeGreaterThan(0)];
+        if ('burning' in c) expect(c.burning, key).toBeGreaterThan(0);
+        if ('blaze' in c) expect(c.blaze, key).toBeGreaterThan(0);
         if ('burst' in c) expect(MATTER[c.burst], key).toBeDefined();
         if ('set' in c) expect(SAMPLE_SETS[c.set], `${key} ${c.set}`).toBeDefined();
         if ('sting' in c) expect(STINGERS[c.sting], `${key} ${c.sting}`).toBeDefined();
@@ -165,6 +168,7 @@ describe('what it lets loose (render/bossDeathFx.ts)', () => {
     const deaths = createBossDeathFx(g, {
       particles: { spawn: (p) => void spawned.push(p), update: () => undefined },
       ground,
+      pools: { heap: () => undefined },
       beams: { bolt: () => void bolts++ } as never,
       audio: { sample: (s) => void sounds.push(s), stinger: (s) => void sounds.push(`!${s}`) },
       figure: () => ({ bottom: 0, top: 2.2 }),
@@ -206,6 +210,36 @@ describe('what it lets loose (render/bossDeathFx.ts)', () => {
     play(plain, 'deep_one', 2);
     expect(plain.spawned).toEqual([]);
     expect(plain.sounds).toEqual([]);
+  });
+});
+
+describe('a body that burns, picture by picture (2026-12-23)', () => {
+  it('burns in every picture, also in one drawn before its death has gone a frame further', () => {
+    const scene = new THREE.Scene();
+    const fires = createLooseFires(scene);
+    const flames = (): number => ((scene.children[0] as THREE.Mesh).geometry as THREE.InstancedBufferGeometry).instanceCount;
+    const g = createGame();
+    const heaps: number[][] = [];
+    const deaths = createBossDeathFx(g, {
+      particles: { spawn: () => undefined, update: () => undefined }, ground: createGroundFx(), pools: { heap: (at, radius, seconds) => void heaps.push([at.x, at.z, radius, seconds]) }, beams: { bolt: () => undefined } as never,
+      audio: { sample: () => undefined, stinger: () => undefined }, figure: () => ({ bottom: 0, top: 2.2 }), painted: new Map(),
+    });
+    const camera = { matrixWorld: { elements: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] } } as unknown as THREE.Camera;
+    const a = g.ecs.c.actor.get(spawnCreature(g, 'charles_le_sorcier', { x: 3, z: 3, yaw: 0 })!)!;
+    startMove(a, 'death');
+    const burning = DEATHS.charles_le_sorcier!.cues.find((c) => 'burning' in c) as Extract<DeathCue, { burning: number }>;
+    a.frame = Math.round(a.moves.death.frames * (burning.at + burning.until) * 0.5);
+    const seen = [0, 1, 2].map((i) => { // three pictures of one frame: a screen of 180 Hz, or a held game
+      deaths.update(i / 180, camera);
+      fires.update({ x: 0, y: 1.6, z: 0 }, i / 180);
+      return flames();
+    });
+    expect(seen[0]).toBeGreaterThan(5);
+    expect(seen).toEqual([seen[0], seen[0], seen[0]]);
+    expect([...kindled()], 'and gives its light').toHaveLength(1);
+    expect(heaps, 'and what is left of him burns where he stood, once').toHaveLength(1);
+    expect(Math.hypot(heaps[0]![0]! - 3, heaps[0]![1]! - 3)).toBeLessThan(1);
+    putOutLooseFires();
   });
 });
 

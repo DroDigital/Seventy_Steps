@@ -7,11 +7,12 @@
  * Render only.
  */
 
-import { fitWallPatch } from '../wallWash';
+import { fitWallPatch, wallWash } from '../wallWash';
 import type { RoomOwnFn } from '../roomOwn';
 import type { Rgb } from '../palette';
 import { BONE, IRON, OAK, bx, chain, cone, cy, gather, k, lathe, loc, lying, merged, rnd, sp, tube, spans, stairAt, type G, type Frame, type Loc, type V3 } from './lairsAKit';
-import { blot, bones, skull, wallBlot } from './lairsAParts';
+import { bones, skull, wallBlot } from './lairsAParts';
+import { waterBlot, waterCross } from '../waterSheet';
 import type { ShapeFn } from './types';
 
 const SLIME: Rgb = [0.24, 0.3, 0.18];
@@ -57,7 +58,7 @@ const breach: ShapeFn = (p) => {
   const [w, d, h] = [p.w, p.d, p.h];
   const stone: G[] = [];
   const st = (c: number) => k([0.36, 0.38, 0.32], c);
-  stone.push(bx(w * 2, 0.4, 0.8, 0, 0.2, -d + 0.4, st(0.8)), bx(0.9, h * 0.85, d * 1.6, -w + 0.45, h * 0.425, 0, st(0.9)), bx(0.9, h * 0.6, d * 1.6, w - 0.45, h * 0.3, 0, st(0.85)));
+  stone.push(bx(w * 2 - 0.04, 0.4, 0.8, 0, 0.2, -d + 0.4, st(0.8)), bx(0.9, h * 0.85, d * 1.6, -w + 0.45, h * 0.425, 0, st(0.9)), bx(0.9, h * 0.6, d * 1.6, w - 0.45, h * 0.3, 0, st(0.85)));
   stone.push(bx(w * 2 + 0.4, 0.7, d * 1.8, 0, 0, 0, st(0.75)).rotateZ(0.06).translate(0, h * 0.85 + 0.25, 0)); // the lintel, cracked and sunk at one end
   for (let i = 0; i < 8; i++) stone.push(bx(0.7 + 0.5 * rnd(p.seed, i), 0.4 + 0.3 * rnd(p.seed, i + 4), 0.6 + 0.4 * rnd(p.seed, i + 8), (rnd(p.seed, i + 12) - 0.5) * w * 2.4, 0.2 + 0.15 * (i % 2), d * (0.5 + 0.6 * rnd(p.seed, i + 16)), st(0.7 + 0.3 * rnd(p.seed, i + 20))).rotateY(rnd(p.seed, i + 24) - 0.5));
   // the black: a shaft going down under the lintel, steps worn into its lip
@@ -80,7 +81,7 @@ const slab: ShapeFn = (p) => {
   const [w, d, h] = [p.w, p.d, p.h];
   const stone = [bx(w * 2, h, d * 2, 0, h / 2, 0, k([0.46, 0.46, 0.42], 0.9)).rotateX(-0.18).translate(0, 0, -0.2)];
   const lichen: G[] = [];
-  for (let i = 0; i < 7; i++) lichen.push(wallBlot(0.15 + 0.2 * rnd(p.seed, i), (rnd(p.seed, i + 3) - 0.5) * w * 1.6, h * 0.15 + h * 0.75 * rnd(p.seed, i + 6), -d - 0.01, k(LICHEN, 0.7 + 0.3 * rnd(p.seed, i + 9)), p.seed + i).rotateY(Math.PI).rotateX(-0.18).translate(0, 0, -0.2));
+  for (let i = 0; i < 7; i++) lichen.push(wallBlot(0.15 + 0.2 * rnd(p.seed, i), (rnd(p.seed, i + 3) - 0.5) * w * 1.6, h * 0.15 + h * 0.75 * rnd(p.seed, i + 6), -d - 0.01 - 0.004 * i, k(LICHEN, 0.7 + 0.3 * rnd(p.seed, i + 9)), p.seed + i).rotateY(Math.PI).rotateX(-0.18).translate(0, 0, -0.2));
   const bar = [tube([w * 0.8, 0, d + 0.6], [w * 0.5, 1.0, d + 0.1], 0.025, IRON, 5)];
   return gather({ stone, leaf: lichen, metal: bar });
 };
@@ -102,11 +103,12 @@ function beards(F: Frame, top: number, pts: readonly (readonly [number, number])
 
 /** Slime and damp down a wall: the water's line, green-black blots, a weep. */
 function damp(F: Frame, z: number, a: number, b: number, line: number, seed: number): void {
-  const g: G[] = [bx(b - a, 0.06, 0.015, (a + b) / 2, line, z - 0.008, k(SLIME, 0.7))];
+  const g: G[] = [];
   for (let i = 0; i < Math.max(2, Math.round((b - a) / 2.5)); i++) {
-    const patch = wallBlot(0.4 + 0.6 * rnd(seed, i), a + (b - a) * rnd(seed, i + 3), line - 0.4 - 0.4 * rnd(seed, i + 6), z - 0.012, k(SLIME, 0.6 + 0.4 * rnd(seed, i + 9)), seed + i, 0.5, 1.3, 1.1);
-    g.push(fitWallPatch(patch, a, b));
+    const r = 0.4 + 0.6 * rnd(seed, i);
+    g.push(fitWallPatch(wallWash(r * 1.5, r * 1.2, a + (b - a) * rnd(seed, i + 3), line - 0.4 - 0.4 * rnd(seed, i + 6), z - 0.016, k(SLIME, 0.6 + 0.4 * rnd(seed, i + 9)), seed + i, { strength: 0.85, foot: 0.4, rough: 0.7 }), a, b));
   }
+  F('trim', bx(b - a, 0.06, 0.05, (a + b) / 2, line, z - 0.022, k(SLIME, 0.7))); // the scum the water left at its line
   F('trim', merged(g));
 }
 
@@ -119,13 +121,13 @@ const vault: RoomOwnFn = (x) => {
     for (let at = sp0.a + 1.5; at < sp0.b - 1.5; at += 3.4) { // the loculi of the old families, their slabs cracked or gone
       const gone = rnd(at, sp0.side.length) > 0.6;
       sp0.F('trim', bx(2.2, 0.9, 0.03, at, 2.6, sp0.z - 0.015, gone ? [0.02, 0.02, 0.02] : k([0.42, 0.42, 0.38], 0.8)));
-      sp0.F('trim', bx(2.4, 0.1, 0.12, at, 3.1, sp0.z - 0.06, k(x.c, 0.7)), bx(2.4, 0.1, 0.12, at, 2.1, sp0.z - 0.06, k(x.c, 0.7)));
-      if (gone) sp0.F('wall', ...skull(at, 2.32, sp0.z - 0.3, Math.PI, BONE, 0.9));
+      sp0.F('trim', bx(2.4, 0.1, 0.12, at, 3.1, sp0.z - 0.06, k(x.c, 0.7)), bx(2.4, 0.1, gone ? 0.28 : 0.12, at, 2.1, sp0.z - (gone ? 0.14 : 0.06), k(x.c, 0.7)));
+      if (gone) sp0.F('wall', ...skull(at, 2.25, sp0.z - 0.15, Math.PI, BONE, 0.9)); // on the sill of the open one (2026-12-22: it hung a hand before it)
     }
   }
   beards(L.add, H, [[-15, -12], [-8, 4], [-17, 14], [6, -16], [14, -4], [9, 11], [17, 18], [0, -6], [-4, 17], [19, 2]], 4.4);
   // black water standing in the low places
-  for (const [u, v, r] of [[-12, -6, 3.5], [10, 6, 2.6], [-4, 14, 2.2], [15, -14, 3]] as const) L.add('trim', blot(r, u, 0.025, v, WATER, u + v, true, 0.35, 1.4, 1));
+  for (const [u, v, r] of [[-12, -6, 3.5], [10, 6, 2.6], [-4, 14, 2.2], [15, -14, 3]] as const) L.add('pool', waterBlot(r, u, 0.03, v, WATER, u + v, 0.5, 1.4, 1));
   // the wire, run in from the stair's door on the near wall along the floor, past the lantern, to the breach at the left wall's foot (data/hallSetsLairs.ts)
   L.add('trim', wire([[-1.5, 0.02, -L.half], [-1.8, 0.02, -18], [-4, 0.02, -11], [-9, 0.02, -6], [-13.5, 0.02, -2.6], [-15.4, 0.03, -0.6], [-16.2, 0.03, 0]]));
 };
@@ -135,7 +137,7 @@ const slabRoom: RoomOwnFn = (x) => {
   const L = loc(x);
   const weeds: G[] = [];
   for (let i = 0; i < 70; i++) {
-    const [u, v] = [(rnd(1.1, i) - 0.5) * 3.6, (rnd(2.2, i) - 0.5) * 14];
+    const [u, v] = [(rnd(1.1, i) - 0.5) * 3.6, (rnd(2.2, i) - 0.5) * 12.2];
     weeds.push(tube([u, 0, v], [u + (rnd(3.3, i) - 0.5) * 0.3, 0.2 + 0.5 * rnd(4.4, i), v + (rnd(5.5, i) - 0.5) * 0.3], 0.012, k([0.32, 0.36, 0.2], 0.7 + 0.5 * rnd(6.6, i)), 3, 0.003));
   }
   L.add('cloth', merged(weeds));
@@ -149,12 +151,13 @@ const reeds: RoomOwnFn = (x) => {
   const g: G[] = [];
   for (let i = 0; i < 90; i++) {
     const [u, v] = [(rnd(7.1, i) - 0.5) * 14, (rnd(8.2, i) - 0.5) * 14];
-    if (Math.abs(u) > 2 && Math.abs(v) > 2) continue;
-    g.push(tube([u, 0, v], [u + (rnd(9.3, i) - 0.5) * 0.2, 0.8 + 1.0 * rnd(1.4, i), v], 0.015, k([0.4, 0.42, 0.24], 0.6 + 0.4 * rnd(2.5, i)), 3, 0.004));
-    if (i % 4 === 0) g.push(cy(0.03, 0.03, 0.22, u, 1.4 + 0.3 * rnd(1.4, i), v, [0.3, 0.2, 0.12], 5));
+    if (Math.abs(u) > 2 && Math.abs(v) > 2 || Math.max(Math.abs(u), Math.abs(v)) > 6.1) continue; // (in the lanes, and out of the ways through)
+    const [tip, high] = [u + (rnd(9.3, i) - 0.5) * 0.2, 0.8 + 1.0 * rnd(1.4, i)];
+    g.push(tube([u, 0, v], [tip, high, v], 0.015, k([0.4, 0.42, 0.24], 0.6 + 0.4 * rnd(2.5, i)), 3, 0.004));
+    if (i % 4 === 0) g.push(cy(0.03, 0.03, 0.22, tip, high - 0.08, v, [0.3, 0.2, 0.12], 5)); // its head at its own tip (2026-12-22: over the short ones it hung in the air)
   }
   L.add('cloth', merged(g));
-  for (const [u, v] of [[0, -4], [0, 4], [4, 0], [-4, 0]] as const) L.add('trim', blot(1.3, u, 0.025, v, WATER, u * 3 + v, true, 0.35));
+  for (const [u, v] of [[0, -4], [0, 4], [4, 0], [-4, 0]] as const) L.add('pool', waterBlot(1.3, u, 0.03, v, WATER, u * 3 + v, 0.4));
   for (const w of spans(L)) damp(w.F, w.z, w.a, w.b, 0.8, w.a + 3);
 };
 
@@ -171,7 +174,7 @@ const tombRoom = (seed: number, bonesToo = false): RoomOwnFn => (x) => {
 /** The flooded way: the black water across the floor, the moss on its walls down to the water's line. */
 const flooded: RoomOwnFn = (x) => {
   const L = loc(x);
-  L.add('trim', bx(3.9, 0.02, 15.6, 0, 0.02, 0, WATER), bx(15.6, 0.02, 3.9, 0, 0.035, 0, k(WATER, 1.1)));
+  L.add('pool', waterCross(3.9, 15.6, 0.035, WATER, 0.6));
   for (const w of spans(L)) damp(w.F, w.z, w.a, w.b, 0.5, w.a + 11);
   beards(L.add, L.H, [[0, -5], [0, 5], [5, 0]], 6.2);
 };

@@ -9,30 +9,45 @@ import { movementSystem } from '../src/systems/movement';
 import { npcEntity, talk } from '../src/systems/npcs';
 import { populationSystem } from '../src/systems/population';
 import { hasLineOfSight, resolveCapsule } from '../src/world/colliders';
-import { kitOfRoom, roomPoint } from '../src/world/dungeonKit';
+import { roomPoint } from '../src/world/dungeonKit';
 import { grounded, outerFace } from '../src/world/moundBanks';
+import { beforeMouth, cutAt, hillOf, hillOver } from '../src/world/moundHill';
 import { worldLayout } from '../src/world/placements';
 import { createWorldCollision } from '../src/world/worldCollision';
-import { DIRS } from '../src/world/worldMap';
+import { DIRS, rectDistance } from '../src/world/worldMap';
 
 const world = createWorldCollision();
 
 describe('the outside of a dungeon stops feet', () => {
-  it('the steep mound shell is outside the walking boundary, on every exposed wall', () => {
+  it('no one walks in under a hill: from the land toward every wall it lies against, a body is held out where it has begun to rise', () => {
     let checked = 0;
-    for (const d of worldLayout().dungeons) for (const p of d.parts) {
-      if (!grounded(d.layout, p) || kitOfRoom(d.layout, d.layout.rooms[p.room]).shell !== 'mound') continue;
-      const n = DIRS[p.outer];
-      const face = outerFace(p);
-      const centre = { x: (p.min.x + p.max.x) / 2, z: (p.min.z + p.max.z) / 2 };
-      const at = { ...centre, x: n.x ? face + n.x * 2.4 : centre.x, z: n.z ? face + n.z * 2.4 : centre.z };
-      const pos = { ...at, y: world.ground(at.x, at.z) };
-      resolveCapsule(world, pos, PLAYER.radius, PLAYER.height);
-      const out = (pos.x - at.x) * n.x + (pos.z - at.z) * n.z;
-      expect(out, `${d.layout.def.id}/${d.layout.rooms[p.room].def.id}/${p.outer}`).toBeGreaterThan(0.5);
-      checked++;
+    for (const d of worldLayout().dungeons) {
+      const h = hillOf(d.layout);
+      if (!h) continue;
+      for (const p of d.parts) {
+        if (!grounded(d.layout, p)) continue;
+        const n = DIRS[p.outer];
+        const face = outerFace(p);
+        for (const along of [0.25, 0.5, 0.75]) {
+          const [x, z] = [p.min.x + (p.max.x - p.min.x) * along, p.min.z + (p.max.z - p.min.z) * along];
+          const at = (out: number) => ({ x: n.x ? face + n.x * out : x, z: n.z ? face + n.z * out : z });
+          let from = 0;
+          while (from < 24 && hillOver([d], at(from).x, at(from).z) > 0) from += 0.5;
+          if (from < 2 || from >= 24 || d.layout.rooms.some((r) => rectDistance(r.rect, at(from).x, at(from).z) < 1)) continue; // no hill before this wall, or another room beyond it
+          if (h.mouths.some((m) => { const w = beforeMouth(m, at(from).x, at(from).z); return w.o > 0 && w.o < 16 && Math.abs(w.a) < cutAt(w.o) + 1; })) continue; // the way in
+          const pos = { ...at(from + 1.5), y: 0 };
+          for (let k = 0; k < 200; k++) { // at a run, a frame at a time
+            pos.x -= n.x * 0.12;
+            pos.z -= n.z * 0.12;
+            pos.y = world.ground(pos.x, pos.z);
+            resolveCapsule(world, pos, PLAYER.radius, PLAYER.height);
+          }
+          expect(hillOver([d], pos.x, pos.z), `${d.layout.def.id}/${d.layout.rooms[p.room].def.id}/${p.outer} at ${pos.x.toFixed(1)}, ${pos.z.toFixed(1)}`).toBeLessThan(2.2);
+          checked++;
+        }
+      }
     }
-    expect(checked).toBeGreaterThan(100);
+    expect(checked).toBeGreaterThan(150);
   });
 
   it('the added boundary leaves every outside doorway open to feet and eyes', () => {

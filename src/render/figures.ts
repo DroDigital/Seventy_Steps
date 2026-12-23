@@ -59,7 +59,7 @@ export interface Figure {
   holstered?: THREE.Object3D; // ...and its grip in the holster the rest of the time (actorViews.ts; round 22)
   arms?: Record<string, THREE.Object3D>; // the investigator's weapons in hand, one shown at a time (actorViews.ts); the sword-cane has two, `cane` and `cane_drawn`
   props?: Record<string, THREE.Object3D>; // what the off-hand takes up for a move, shown while it does (flask, laudanum, syringe, powder, match, book; poses.ts)
-  held?: { drawn: boolean; props: readonly string[]; tucked?: boolean; bare?: boolean }; // what the investigator holds: the sword-cane's blade drawn, the off-hand's prop, the cane's sheath put through his belt while that hand is wanted, the weapon laid by while both are (playerPose.ts; actorViews.ts shows them)
+  held?: { drawn: boolean; props: readonly string[]; tucked?: boolean; bare?: boolean; idle?: { L?: boolean; R?: boolean } }; // what the investigator holds: the sword-cane's blade drawn, the off-hand's prop, the cane's sheath put through his belt while that hand is wanted, the weapon laid by while both are (playerPose.ts; actorViews.ts shows them); `idle`: a hand that has nothing to do, laid open (mountSeats.ts)
   tucked?: THREE.Object3D; // the sheath there
   lantern?: THREE.Object3D; // the investigator's lantern, hung from the belt: a joint of its own that swings (clips baked from Blender: playerClips.ts); the flame and its cage are its children
   flame?: THREE.Object3D; // the investigator's lantern flame: its halo hangs here (worldLights.ts)
@@ -171,8 +171,8 @@ export function skeleton(rig: Rig, f: Frame): Figure {
 }
 
 /** A figure's own world material, so a hit flash lights only this figure; `figure`: for its skin, placed by its joints (figureSkin.ts). */
-export function partMaterial(fig: Figure, texture: TextureKind, emissive = 0, figure = false, wake = 0): THREE.ShaderMaterial {
-  const material = createWorldMaterial({ texture, uvScale: [0.5, 0.5], emissive, ...(wake && { wake }), vertexColors: true, character: fig.character, faced: fig.character === 'player', coat: fig.character === 'creature' ? true : undefined, ...(figure && { figure }) }); // (the people take the realm's matter on what faces up, in the world shader: round 83)
+export function partMaterial(fig: Figure, texture: TextureKind, emissive = 0, figure = false, wake = 0, scale = 0.5): THREE.ShaderMaterial {
+  const material = createWorldMaterial({ texture, uvScale: [scale, scale], emissive, ...(wake && { wake }), vertexColors: true, character: fig.character, faced: fig.character === 'player', coat: fig.character === 'creature' ? true : undefined, ...(figure && { figure }) }); // (the people take the realm's matter on what faces up, in the world shader: round 83)
   fig.materials.push(material);
   return material;
 }
@@ -233,7 +233,7 @@ function tome(): Figure {
 /** A gate to another realm: a frame in the look of where it leads (round 104: gateFrames.ts; the veil between its jambs is portalViews.ts's: round 60). */
 function gate(theme: string): Figure {
   const f = skeleton('prop', { hip: 0, shoulder: [0, 0], hipX: 0, neck: [0, 0] });
-  for (const p of gateFrame(isGateFrame(theme) ? theme : 'miskatonic')) f.body.add(new THREE.Mesh(p.geo.clone(), partMaterial(f, p.texture, p.emissive, false, p.wake)));
+  for (const p of gateFrame(isGateFrame(theme) ? theme : 'miskatonic')) f.body.add(new THREE.Mesh(p.geo.clone(), partMaterial(f, p.texture, p.emissive, false, p.wake, 1)));
   return f;
 }
 

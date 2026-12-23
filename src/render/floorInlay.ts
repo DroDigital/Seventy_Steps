@@ -13,8 +13,10 @@ import type { BoxPart, Part } from '../world/dungeonParts';
 import { DIRS } from '../world/worldMap';
 import { tint, worldUv } from './meshKit';
 import { scaleRgb, type Rgb } from './palette';
-import { SITE_SEED, siteUvScale } from './siteMaterials';
-import { psxJoints, TEXTURE_SIZE, UV_PER_TEXTURE, type TextureKind } from './textures';
+import { SITE_SEED } from './siteMaterials';
+import { FLAG } from './textureBuilt';
+import { startOf } from './builtPaint';
+import { TEXTURE_SIZE, texelsOf, UV_PER_TEXTURE, type TextureKind } from './textures';
 
 export type FloorArt = 'libraryCrest' | 'libraryRunner';
 export type InlayKind = 'inlay' | 'cloth' | FloorArt;
@@ -55,11 +57,17 @@ export const FILLET = 0.3; // metres
 /** Where the floor's joints lie along one axis in the world: metres from `origin` (the site's UV origin), each 4 m of texture alike. */
 export interface JointLines { origin: number; metres: number; at: readonly number[] } // metres: one texel; at: the joints, in texels (0..128)
 
+/** The floors laid square, a joint of theirs running the whole tile each way, and how many texels apart: a metre, or two where the flags are great ones (render/textureBuilt.ts, texturePlaces.ts). */
+const SQUARE: Partial<Record<TextureKind, number>> = { slab: FLAG, octa: 2 * FLAG, rosette: 2 * FLAG };
+
 /** The joints of `texture` as a site draws it, along x (world x) and z (world z) from `at`; none where its flags are not laid square. */
 export function floorJoints(texture: TextureKind, at: { x: number; z: number }): { x: JointLines; z: JointLines } {
-  const metres = (2 * UV_PER_TEXTURE) / TEXTURE_SIZE / siteUvScale(texture); // (worldUv: a UV unit to 2 m)
-  const { x, y } = psxJoints(texture, SITE_SEED);
-  return { x: { origin: at.x, metres, at: x }, z: { origin: at.z, metres, at: y } };
+  const metres = (2 * UV_PER_TEXTURE) / TEXTURE_SIZE; // (worldUv: a UV unit to 2 m)
+  const n = texelsOf(texture);
+  const pitch = SQUARE[texture] ?? 0;
+  const lines = (start: number): number[] => (pitch ? Array.from({ length: n / pitch }, (_, k) => ((((k * pitch - start) % n) + n) % n) * (TEXTURE_SIZE / n)).sort((a, b) => a - b) : []);
+  const [sx, sy] = startOf(SITE_SEED);
+  return { x: { origin: at.x, metres, at: lines(sx) }, z: { origin: at.z, metres, at: lines(sy) } };
 }
 
 /** The joint nearest `c`, in the world, or null where none runs along this axis. */
@@ -257,6 +265,9 @@ function artworkUv(g: THREE.BufferGeometry, r: RoomLayout, x: number, z: number,
   }
 }
 
+/** How far a rug or a gilt band lies over the stone inlays it crosses: level with them, the two fought (2026-12-22). */
+const CLOTH_OVER = 0.005;
+
 /** The inlay `p` in the colours of its kit, or in the Library's own patterned materials. */
 export function floorInlay(p: Part, c: Rgb, kit: DungeonKit, at: { x: number; z: number }, room: RoomLayout, lay: Lay = UNLAID): { kind: InlayKind; geo: THREE.BufferGeometry } {
   const tone = p.tone ?? 'dark';
@@ -267,9 +278,10 @@ export function floorInlay(p: Part, c: Rgb, kit: DungeonKit, at: { x: number; z:
   const [x, z] = p.shape === 'cyl' ? [p.x + laid.dx, p.z + laid.dz] : [(x0 + x1) / 2, (z0 + z1) / 2]; // (a disc moves with its room's composition)
   const [w, d] = p.shape === 'cyl' ? [2 * p.radius, 2 * p.radius] : [x1 - x0, z1 - z0];
   const inner = p.shape === 'cyl' ? p.inner ?? (art ? 0 : 0.05) : 0;
+  const top = (p.shape === 'cyl' ? p.y1 : p.max.y) + (tone === 'rug' || tone === 'gilt' ? CLOTH_OVER : 0);
   const flat = (p.shape === 'cyl'
-    ? new THREE.RingGeometry(inner, p.radius, Math.max(16, Math.round(p.radius * (art ? 12 : 6))), Math.max(1, Math.ceil(p.radius - inner))).translate(x, -z, p.y1)
-    : new THREE.PlaneGeometry(w, d, Math.max(1, Math.ceil(w)), Math.max(1, Math.ceil(d))).translate(x, -z, p.max.y)).rotateX(-Math.PI / 2);
+    ? new THREE.RingGeometry(inner, p.radius, Math.max(16, Math.round(p.radius * (art ? 12 : 6))), Math.max(1, Math.ceil(p.radius - inner))).translate(x, -z, top)
+    : new THREE.PlaneGeometry(w, d, Math.max(1, Math.ceil(w)), Math.max(1, Math.ceil(d))).translate(x, -z, top)).rotateX(-Math.PI / 2);
   if (art) {
     const alongX = DIRS[room.axis].x !== 0;
     artworkUv(flat, room, x, z, alongX ? d : w, alongX ? w : d);

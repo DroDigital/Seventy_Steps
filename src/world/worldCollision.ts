@@ -1,13 +1,19 @@
 /**
  * The open world's collision (spec §3D): feet on the world ground, colliders looked up by chunk
  * (props, sites, dungeon walls), and the edge of the land: no walking into the sea or the abyss.
+ * 2026-12-22: the land goes on past its border to a brink or a beach (world/coast.ts), and so do the bodies on it: what
+ * keeps them is where their feet may stand, not the border's line, or a foe would stop dead on open grass.
  * Pure: no Three.js.
  */
 
 import { chunkContent } from './chunks';
 import { pushOutOfRect, type Collider, type CollisionWorld } from './colliders';
-import { ground } from './terrain';
-import { chunkOf, chunkRect, walkableChunk } from './worldMap';
+import { deckAt, deckBeside } from './harbours';
+import { ground, standable } from './terrain';
+import { chunkOf, chunkRect, nearestLand, regionAt, walkableChunk } from './worldMap';
+
+const CLEAR = 0.6; // metres a body keeps from a brink and from the water, or its own radius if that is less
+const BACK = 0.2; // metres at a time it is brought back toward the land by
 
 export function createWorldCollision(): CollisionWorld {
   return {
@@ -22,6 +28,25 @@ export function createWorldCollision(): CollisionWorld {
       return out;
     },
     contain(pos, r) {
+      if (regionAt(pos.x, pos.z)) return;
+      const deck = deckAt(pos.x, pos.z) !== null || !standable(pos.x, pos.z) ? deckBeside(pos.x, pos.z, CLEAR, Math.min(r, CLEAR)) : null;
+      if (deck) { // on a pier, or a step off one: back to its boards (2026-12-23)
+        [pos.x, pos.z] = [deck.x, deck.z];
+        return;
+      }
+      const land = nearestLand(pos.x, pos.z);
+      if (land) { // on the coast: to the last of the ground between it and the land that a body can stand on
+        const [ox, oz] = [(pos.x - land.x) / land.off, (pos.z - land.z) / land.off];
+        const clear = Math.min(r, CLEAR);
+        for (let d = land.off; d > 0; d -= BACK) {
+          const [x, z] = [land.x + ox * d, land.z + oz * d];
+          if (!standable(x, z) || !standable(x + ox * clear, z + oz * clear)) continue;
+          if (d < land.off) [pos.x, pos.z] = [x, z];
+          return;
+        }
+        [pos.x, pos.z] = [land.x - ox * 0.01, land.z - oz * 0.01];
+        return;
+      }
       const [cx, cz] = [chunkOf(pos.x), chunkOf(pos.z)];
       for (let dx = -1; dx <= 1; dx++) {
         for (let dz = -1; dz <= 1; dz++) {

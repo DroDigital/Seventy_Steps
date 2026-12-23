@@ -5,10 +5,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import { LOOKS } from '../src/data/looks';
-import { FX, HDR, LANTERN, LIGHTING } from '../src/data/tuning';
+import { FX, HDR, LANTERN, LIGHTING, LIGHTS } from '../src/data/tuning';
 import { BLOOM_LEVELS, bloomSize } from '../src/render/bloom';
 import { createPostPass } from '../src/render/postPass';
-import { buildRealmPalette, gradeTint, gradeTints } from '../src/render/realmPalette';
+import { buildRealmPalette, FIRE_FROM, gradeTint, gradeTints, matched } from '../src/render/realmPalette';
 import { BLOOM_BRIGHT_FRAG, BLOOM_DOWN_FRAG, BLOOM_UP_FRAG } from '../src/render/shaders/bloom';
 import { anomalyNear, keptLight, keptWhole, LIGHT_KEEP_GLSL } from '../src/render/shaders/lightKeep';
 import { POST_FRAG } from '../src/render/shaders/post';
@@ -200,12 +200,38 @@ describe('the bloom is a pyramid of the picture\'s brightest', () => {
 });
 
 describe('the palette has colours for lamplight to land on', () => {
-  it('is 64 colours in every realm, and in every realm some of them are warm', () => {
+  it('is 64 colours of its own in every realm, some of them warm, and the fires\' after them', () => {
     for (const [id, look] of Object.entries(LOOKS)) {
-      const palette = buildRealmPalette(look);
+      expect(buildRealmPalette(look).length, id).toBeGreaterThan(FIRE_FROM);
+      const palette = buildRealmPalette(look).slice(0, FIRE_FROM);
       expect(palette.length, id).toBe(64);
       const warm = palette.filter((c) => lum(c) > 0.05 && c[0] > c[2] * 1.3 && c[0] >= c[1]);
       expect(warm.length, id).toBeGreaterThanOrEqual(5); // the lantern's own ramp, at the least
+    }
+  });
+
+  /**
+   * 2026-12-23: between the lantern's steps at 0.16 and 0.3 the nearest colour a palette had was an accent's lit one, grass or brick by
+   * lamplight, so stone wore a green ring about every torch of Miskatonic, R'lyeh and Innsmouth, and green patches at the lantern's edge.
+   */
+  it('shows plain stone as stone all the way out from a flame, in no accent\'s colour', () => {
+    const lights = [LANTERN.color, LIGHTS.kinds.torch.color, LIGHTS.kinds.lamp.color, LIGHTS.kinds.fire.color] as const;
+    const stones: readonly Rgb[] = [[1, 1, 1], [0.93, 1, 1.06], [1.06, 1, 0.92]];
+    const lean = (c: Rgb): Rgb => scale([c[0] - c[1], c[1] - c[2], 0], 1 / lum(c)); // red over green and green over blue, for its brightness
+    for (const [id, look] of Object.entries(LOOKS)) {
+      const [palette, tints, share] = [buildRealmPalette(look), gradeTints(look), (1 - look.native) * (1 - HDR.keep)];
+      const wrong = new Map<string, number>();
+      let all = 0;
+      for (const light of lights) for (const stone of stones) for (let l = 0.14; l < 0.5; l += 0.005) {
+        const lit = times(light, stone);
+        const c = graded(scale(lit, l / lum(lit)), share, (x) => gradeTint(tints, x));
+        const shown = palette[matched(palette, c)]!;
+        const [a, b] = [lean(c), lean(shown)];
+        all++;
+        if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.4) wrong.set(shown.map((v) => Math.round(v * 255)).join(), (wrong.get(shown.map((v) => Math.round(v * 255)).join()) ?? 0) + 1);
+      }
+      const share3 = [...wrong.values()].reduce((x, y) => x + y, 0) / all;
+      expect(share3, `${id}: ${[...wrong].map(([k, n]) => `${k} (${n})`).join('  ')}`).toBeLessThan(0.02);
     }
   });
 });

@@ -15,7 +15,8 @@ import type { PropKind } from '../data/regions';
 import { SET_KITS } from '../data/setKits';
 import { WORLD } from '../data/tuning';
 import { reach } from './arenaDecor';
-import { colliderReach, laidThrough, markGhost, markRaised, propAt, propColliders, type Prop } from './props';
+import { carryMarks, colliderReach, laidThrough, markGhost, markRaised, propAt, propColliders, type Prop } from './props';
+import { grown, meets, nearestFree } from './standClear';
 
 export interface SetSite {
   x: number;
@@ -35,6 +36,9 @@ export const SET_RULES = {
   laneTo: 1.9,
   margin: 0.5, // metres a lane's piece stands clear of the way beyond its own breadth
   well: 2.75, // a well at the heart
+  edge: 0.98, // share of the radius a thing moved clear of another stays within...
+  apart: 0.06, // ...and the metres it is then from every other
+  vast: 3, // half the breadth past which a piece is a place's ground or its sky, not a thing on its floor
 } as const;
 
 const DEG = Math.PI / 180;
@@ -121,11 +125,12 @@ function prop(piece: Piece, spot: Spot, y: number, yaw: number, rng: Rng): Prop 
   if (!info && !kit) return null;
   const [w, d, h] = piece.dims ?? (info ? [(info.x1 - info.x0) / 2, (info.z1 - info.z0) / 2, info.y1 - info.y0] : [kit.w, kit.d, kit.h]);
   const round = info?.round ?? kit?.round ?? false;
-  const over = piece.walk ?? kit?.walk ? walkOver(piece.of, w * k, d * k, h * k, lift) : { drop: 0, walk: false }; // (2026-11-27: no leg sunk in a piece walked over: world/walkOver.ts)
+  const over: ReturnType<typeof walkOver> = piece.walk ?? kit?.walk ? walkOver(piece.of, w * k, d * k, h * k, lift) : { drop: 0, walk: false }; // (2026-11-27: no leg sunk in a piece walked over: world/walkOver.ts)
   const walk = over.walk && (piece.walk ?? kit?.walk ?? false);
   const out: Prop = {
     kind: 'set', x: spot.x, y: ground + lift + over.drop, z: spot.z, w: w * k, d: d * k, h: h * k, yaw, seed: Math.floor(rng() * 1e6),
     set: { id: piece.of, scale: k, tint: piece.tint, keep: piece.keep, round, walk, hung: piece.hung, wax: piece.wax, glow: piece.glow, lit: piece.lit },
+    ...(walk && over.laid && { laid: true }),
   };
   if (!walk && (piece.walk ?? kit?.walk) && Math.abs(lift) > WALK_OVER.laid) markRaised(out); // (2026-12-14: a raised piece in a body's way is solid now, walkOver.ts; laid out as it was)
   return out;
@@ -159,11 +164,12 @@ function flank(p: Prop, spot: Spot): void {
   p.z += Math.cos(spot.th) * d;
 }
 
-/** An arena's set: its props, in the order its puts name them. `taken` (a hall's: its walls, pillars and doorways) turns away a piece that would stand where something is. */
-export function arenaSet(set: ArenaSet, s: SetSite, taken?: (p: Prop, reach?: number) => boolean): Prop[] {
+/** An arena's set: its props, in the order its puts name them. `taken` (a hall's: its walls, pillars and doorways) turns away a piece that would stand where something is; `about` is what stands there already. */
+export function arenaSet(set: ArenaSet, s: SetSite, taken?: (p: Prop, reach?: number) => boolean, about: readonly Prop[] = []): Prop[] {
   const rng = createRng((hash2(Math.round(s.x), Math.round(s.z), WORLD.seed + 61) * 4294967296) >>> 0);
   const kept: { p: Prop; join: boolean }[] = [];
   const out: Prop[] = [];
+  const hearts = new Set<Prop>();
   for (const { piece, where } of byPriority(set.puts)) {
     for (const spot of spots(where, s, rng)) {
       const p = prop(piece, spot, s.y, yawOf(layoutFace(where), spot, s, rng), rng);
@@ -179,9 +185,33 @@ export function arenaSet(set: ArenaSet, s: SetSite, taken?: (p: Prop, reach?: nu
         const join = !!piece.join;
         if (kept.some((o) => !(join && o.join) && Math.hypot(o.p.x - p.x, o.p.z - p.z) - reach(o.p) - reach(p) < SET_RULES.gap)) continue;
         kept.push({ p, join });
+      } else if (p.set && SET_KITS[p.set.id]?.room) { // (2026-12-22: walked over, and given room all the same: a dead man does not lie through a crate)
+        const across = (o: Prop): number => (SET_KITS[o.set?.id ?? '']?.room ? Math.hypot(o.w, o.d) : reach(o));
+        if (blocks(p, s, false, Math.hypot(p.w, p.d)) || out.some((o) => across(o) > 0 && Math.hypot(o.x - p.x, o.z - p.z) < across(o) + Math.hypot(p.w, p.d))) continue;
       }
       out.push(p);
+      if (piece.heart) hearts.add(p);
     }
+  }
+  return apart(out, hearts, about, (q) => {
+    if (taken?.(q) || Math.hypot(q.x - s.x, q.z - s.z) > s.radius * SET_RULES.edge) return false;
+    if (!propColliders(q).length) return true;
+    const k = colliderReach(q);
+    return !taken?.(q, k) && !blocks(q, s, false, k) && kept.every((o) => Math.hypot(o.p.x - q.x, o.p.z - q.z) - reach(o.p) - k >= SET_RULES.gap);
+  });
+}
+
+/** The set with none of its lesser things (what is walked over, and the models once walked through) standing in another: each that does is moved to the nearest free ground, or left out (2026-12-22: standClear.ts). */
+function apart(laid: readonly Prop[], hearts: ReadonlySet<Prop>, about: readonly Prop[], mayStand: (p: Prop) => boolean): Prop[] {
+  const out: Prop[] = [...laid];
+  for (const p of laid) {
+    if (hearts.has(p) || p.set?.hung || p.set?.lit || Math.max(p.w, p.d) > SET_RULES.vast || (propColliders(p).length && !laidThrough(p))) continue;
+    const at = out.indexOf(p);
+    const others = [...out, ...about].filter((o) => o !== p && !(grown(o) && grown(p)));
+    const met = others.find((o) => meets(p, o));
+    if (!met) continue;
+    const place = nearestFree(p, met, (q, x, z) => carryMarks(q, { ...q, x, z }), (q) => mayStand(q) && !others.some((o) => meets(q, o, SET_RULES.apart)));
+    out.splice(at, 1, ...(place ? [place] : []));
   }
   return out;
 }

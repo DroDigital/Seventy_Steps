@@ -6,13 +6,15 @@
  * rooms' own builders (`ROOMS`). Render only.
  */
 
-import { fitWallPatch } from '../wallWash';
+import { candleFire } from '../fireSpot';
+import type { Piece } from '../propShapes';
+import { fitWallPatch, wallWash } from '../wallWash';
 import * as THREE from 'three';
 import type { RoomOwnFn } from '../roomOwn';
 import type { Rgb } from '../palette';
 import { tint } from '../meshKit';
 import { BONE, GILT, IRON, OAK, SOOT, bx, chain, cone, cy, disc, gather, k, lathe, loc, lying, merged, ring, rnd, sp, spike, tube, laneWalls, laneEnds, stairAt, spans, type G, type Frame, type Loc } from './lairsAKit';
-import { blot, bones, candle, cobweb, picture, skull, wallBlot } from './lairsAParts';
+import { blot, bones, candle, cobweb, picture, skull } from './lairsAParts';
 import type { ShapeFn } from './types';
 
 const GOLD: Rgb = [0.86, 0.68, 0.3];
@@ -65,16 +67,15 @@ const arch: ShapeFn = (p) => {
   // its backing of black wood behind the glass, and the glass: one plane, for the mirror (render/mirrorView.ts) to find
   const back = flat(archShape(gw + 0.12, gy0 - 0.05, gy1), [0.06, 0.05, 0.05], -0.06);
   const glass = flat(archShape(gw, gy0, gy1), [0.5, 0.5, 0.52], 0.02);
-  // a sconce on each pilaster's face, its candle guttered to a glow (the candelabra beside the arch give its light)
+  // a sconce on each pilaster's face, a candle's end alight in it (the candelabra beside the arch give its light)
   const sconce: G[] = [];
-  const ember: G[] = [];
   for (const e of [-1, 1]) {
     const x = e * (gw / 2 + 0.32 * s);
     sconce.push(tube([x, 2.5 * s, 0.25 * s], [x, 2.65 * s, 0.6 * s], 0.025, GOLD, 5), cy(0.09, 0.06, 0.05, x, 2.65 * s, 0.6 * s, GOLD, 8));
-    ember.push(sp(0.03, x, 2.68 * s + 0.14, 0.6 * s, [1, 0.72, 0.4], 1, 1.6, 1, 5));
   }
   const wax = [-1, 1].map((e) => cy(0.035, 0.03, 0.22, e * (gw / 2 + 0.32 * s), 2.68 * s, 0.6 * s, [0.9, 0.86, 0.72], 6));
-  return gather({ metal: [...gold, ...sconce], wood: [back], wax, glow: ember }, [{ mat: 'mirror', geo: glass }]);
+  const alight = [-1, 1].map((e): Piece => ({ mat: 'glow', ...candleFire('lamp', [[e * (gw / 2 + 0.32 * s), 2.68 * s + 0.22, 0.6 * s]], 0.55, { halo: 0.4, haloGain: 0.4 }), power: 0 }));
+  return gather({ metal: [...gold, ...sconce], wood: [back], wax }, [{ mat: 'mirror', geo: glass }, ...alight]);
 };
 
 /** The banquet the revellers fled: its cloth, the candelabra still burning, goblets thrown down, a chair on its back. */
@@ -89,7 +90,7 @@ const feast: ShapeFn = (p) => {
   for (const z of [-0.22, 0.22]) wood.push(tube([cx - 0.03, 0.5, z], [cx - 0.48, 0.5, z], 0.025, k(OAK, 0.85), 5), tube([cx - 0.03, 0.04, z], [cx - 0.48, 0.04, z], 0.025, k(OAK, 0.85), 5)); // its legs in the air
   const cloth: G[] = [bx(w * 2 + 0.2, 0.02, d * 2 + 0.2, 0, h + 0.01, 0, LINEN), bx(w * 2 + 0.2, 0.45, 0.02, 0, h - 0.22, d + 0.1, k(LINEN, 0.92)), bx(w * 2 + 0.2, 0.45, 0.02, 0, h - 0.22, -d - 0.1, k(LINEN, 0.92))];
   const gilt: G[] = [];
-  const lights: { mat: 'glow'; light: 'fire'; at: readonly [number, number, number]; flame: number }[] = [];
+  const lights: Piece[] = [];
   for (const x of [-w * 0.55, w * 0.55]) {
     gilt.push(lathe([[0.14, 0], [0.04, 0.05], [0.03, 0.5], [0.05, 0.55]], x, h + 0.02, 0, GOLD, 8));
     for (let i = 0; i < 5; i++) {
@@ -98,13 +99,13 @@ const feast: ShapeFn = (p) => {
       if (i) gilt.push(tube([x, h + 0.55, 0], [lx, h + 0.62, lz], 0.015, GOLD, 4));
       gilt.push(cy(0.04, 0.035, 0.04, lx, h + 0.6, lz, GOLD, 6));
     }
-    lights.push({ mat: 'glow', light: 'fire', at: [x, h + 0.95, 0], flame: 0.3 }); // its five candles: a fire's four flames about its arms
   }
   const wax: G[] = [];
   for (const x of [-w * 0.55, w * 0.55]) for (let i = 0; i < 5; i++) {
     const a = (i / 5) * Math.PI * 2;
     const [lx, lz] = i === 0 ? [x, 0] : [x + Math.cos(a) * 0.22, Math.sin(a) * 0.22];
     wax.push(cy(0.022, 0.02, 0.16 + 0.05 * rnd(p.seed, i), lx, h + 0.64, lz, [0.92, 0.88, 0.76], 6));
+    if (i === 0) lights.push({ mat: 'glow', ...candleFire('fire', [0, 1, 2, 3, 4].map((j) => { const b = (j / 5) * Math.PI * 2; const out = j ? 0.22 : 0; return [x + Math.cos(b) * out, h + 0.8 + 0.05 * rnd(p.seed, j), Math.sin(b) * out] as const; })) }); // a flame on each of its five
   }
   for (let i = 0; i < 7; i++) { // goblets and plates, some thrown down
     const x = -w * 0.85 + i * w * 0.28;
@@ -126,11 +127,12 @@ const candelabrum: ShapeFn = (p) => {
   const pts: [number, number][] = [[0, 0]];
   for (let i = 1; i <= 3; i++) pts.push([-i * 0.18 * s, 0], [i * 0.18 * s, 0]);
   for (const [x] of pts) {
-    if (x !== 0) gilt.push(tube([0, 1.6 * s, 0], [x, 1.68 * s + Math.abs(x) * 0.6, 0], 0.018 * s, GOLD, 4), tube([x, 1.68 * s + Math.abs(x) * 0.6, 0], [x, 1.85 * s, 0], 0.018 * s, GOLD, 4));
+    if (x === 0) gilt.push(tube([0, 1.7 * s, 0], [0, 1.86 * s, 0], 0.022 * s, GOLD, 5));
+    else gilt.push(tube([0, 1.6 * s, 0], [x, 1.68 * s + Math.abs(x) * 0.6, 0], 0.018 * s, GOLD, 4), tube([x, 1.68 * s + Math.abs(x) * 0.6, 0], [x, 1.85 * s, 0], 0.018 * s, GOLD, 4));
     gilt.push(cy(0.045 * s, 0.03 * s, 0.05 * s, x, 1.85 * s, 0, GOLD, 6));
     wax.push(cy(0.022 * s, 0.02 * s, 0.25 * s, x, 1.9 * s, 0, [0.92, 0.88, 0.76], 6));
   }
-  return gather({ metal: gilt, wax }, [{ mat: 'glow', light: 'fire', at: [0, 2.3 * s, 0], flame: 0.4 }]);
+  return gather({ metal: gilt, wax }, [{ mat: 'glow', ...candleFire('fire', pts.map(([x]) => [x, 2.15 * s, 0] as const), 0.66) }]);
 };
 
 export const SHAPES: Readonly<Record<string, ShapeFn>> = { out_arch: arch, out_feast: feast, out_candelabrum: candelabrum };
@@ -138,15 +140,16 @@ export const SHAPES: Readonly<Record<string, ShapeFn>> = { out_arch: arch, out_f
 /** Roots of the terrible trees broken through a wall the frame looks at, and down from the vault: knotted, forked, hanging. */
 function roots(F: Frame, z: number, a: number, b: number, top: number, seed: number, n = 6): void {
   const g: G[] = [];
+  [a, b] = [a + 0.12, b - 0.12]; // (their own thickness within the run)
   for (let i = 0; i < n; i++) {
     let [x, y] = [a + (b - a) * rnd(seed, i), top - 0.2 - 1.2 * rnd(seed, i + 10)];
     let r = 0.07 + 0.06 * rnd(seed, i + 20);
     let zz = z - 0.05;
     for (let j = 0; j < 5; j++) {
-      const [nx, ny, nz] = [x + (rnd(seed, i * 7 + j) - 0.5) * 0.8, y - 0.5 - 0.5 * rnd(seed, i * 3 + j), Math.max(zz - 0.2 - 0.25 * rnd(seed, i + j * 9), z - 1.2)];
+      const [nx, ny, nz] = [Math.min(b, Math.max(a, x + (rnd(seed, i * 7 + j) - 0.5) * 0.8)), y - 0.5 - 0.5 * rnd(seed, i * 3 + j), Math.max(zz - 0.2 - 0.25 * rnd(seed, i + j * 9), z - 1.2)];
       if (ny < 0.4) break;
       g.push(tube([x, y, zz], [nx, ny, nz], r, k(ROOT, 0.8 + 0.4 * rnd(seed, i + j)), 5, r * 0.75));
-      if (j === 1) g.push(tube([nx, ny, nz], [nx + 0.6 * (rnd(seed, i + 40) - 0.5), ny - 0.6, nz + 0.1], r * 0.5, ROOT, 4, r * 0.2));
+      if (j === 1) g.push(tube([nx, ny, nz], [Math.min(b, Math.max(a, nx + 0.6 * (rnd(seed, i + 40) - 0.5))), ny - 0.6, nz + 0.1], r * 0.5, ROOT, 4, r * 0.2));
       [x, y, zz, r] = [nx, ny, nz, r * 0.75];
     }
   }
@@ -157,8 +160,8 @@ function roots(F: Frame, z: number, a: number, b: number, top: number, seed: num
 function mould(F: Frame, z: number, a: number, b: number, top: number, seed: number, n = 5): void {
   const g: G[] = [];
   for (let i = 0; i < n; i++) {
-    const patch = wallBlot(0.4 + 0.8 * rnd(seed, i), a + (b - a) * rnd(seed, i + 5), 0.4 + (top - 1) * rnd(seed, i + 9), z - 0.015, k(MOULD, 0.6 + 0.5 * rnd(seed, i + 2)), seed + i, 0.45, 1.3, 0.9);
-    g.push(fitWallPatch(patch, a, b));
+    const r = 0.4 + 0.8 * rnd(seed, i);
+    g.push(fitWallPatch(wallWash(r * 1.5, r * 1.1, a + (b - a) * rnd(seed, i + 5), 0.4 + (top - 1) * rnd(seed, i + 9), z - 0.015, k(MOULD, 0.6 + 0.5 * rnd(seed, i + 2)), seed + i, { strength: 0.85, rough: 0.7 }), a, b));
   }
   F('trim', merged(g));
 }
@@ -198,7 +201,7 @@ const mirror: RoomOwnFn = (x) => {
     const curtain: G[] = [];
     for (let i = 0; i < 6; i++) curtain.push(bx(0.26, 3.9, 0.08 + 0.05 * (i % 2), at - 1.6 - i * 0.24, 2.6, L.inner - 0.3 - 0.04 * (i % 2), k(DAMASK, 0.8 + 0.25 * (i % 2))));
     ent.mov('cloth', { pivot: [at - 2.2, 4.6, L.inner - 0.3], axis: [0, 0, 1], swing: 0.05, rate: 0.7, phase: at }, ...curtain);
-    ent('trim', lying(0.04, 3.6, at - 0.6, 4.62, L.inner - 0.3, GILT, 'x', 6));
+    ent('trim', lying(0.04, 3.6, at - 0.6, 4.62, L.inner - 0.3, GILT, 'x', 6), ...[-2.2, 1].map((o) => bx(0.06, 0.06, 0.32, at + o, 4.62, L.inner - 0.15, GILT))); // on its two brackets
   }
   // fans, masks and gloves dropped as they fled, and wine spilt across the floor
   const drop: G[] = [];
@@ -208,7 +211,7 @@ const mirror: RoomOwnFn = (x) => {
     const kind = i % 3;
     if (kind === 0) drop.push(cone(0.22, 0.02, 0, 0, 0, [0.84, 0.8, 0.7], 8).scale(1, 1, 0.5).rotateY(rnd(3.3, i) * 6).translate(u, 0.035, v)); // a fan
     else if (kind === 1) drop.push(sp(0.11, u, 0.04, v, [0.9, 0.86, 0.8], 1.3, 0.25, 1, 8)); // a mask
-    else drop.push(bx(0.08, 0.02, 0.22, u, 0.035, v, [0.86, 0.84, 0.8]).rotateY(rnd(1.1, i))); // a glove
+    else drop.push(bx(0.08, 0.04, 0.22, 0, 0.034, 0, [0.86, 0.84, 0.8]).rotateY(rnd(1.1, i) * 3).translate(u, 0, v)); // a glove
   }
   L.add('cloth', merged(drop));
   for (let i = 0; i < 5; i++) L.add('trim', blot(0.4 + 0.4 * rnd(2.2, i), (rnd(9.9, i) - 0.5) * 30, 0.03, (rnd(4.4, i) - 0.5) * 30, [0.3, 0.05, 0.06], 50 + i));
@@ -237,12 +240,13 @@ const nave: RoomOwnFn = (x) => {
   const L = loc(x);
   for (const w of laneWalls(L)) {
     for (let at = w.a + 1; at < w.b - 0.6; at += 2.6) {
+      if (Math.abs(at) > L.half - 2.1) continue; // (2026-12-22: the last by the doorway stood in the way through it, and lost its body to that)
       const g: G[] = [bx(0.9, 0.15, 0.35, at, 0.8, 1.82, k(x.c, 0.8)), bx(0.95, 0.12, 0.32, at, 3.4, 1.84, k(x.c, 0.8)), cy(0.2, 0.26, 1.6, at, 0.88, 1.7, k(x.c, 1.05), 8), sp(0.15, at, 2.67, 1.7, k(MOULD, 1.3), 1, 1.2, 1, 6)];
       w.F('wall', ...g);
     }
     mould(w.F, 2, w.a, w.b, L.H, w.a * 2 + 9, 3);
   }
-  const lamp: G[] = [chain(0, L.H, 0, 2.0), lathe([[0.02, 0], [0.22, 0.05], [0.26, 0.2], [0.18, 0.3]], 0, L.H - 2.35, 0, k(IRON, 1.3), 10)];
+  const lamp: G[] = [chain(0, L.H, 0, 2.3), lathe([[0.02, 0], [0.22, 0.05], [0.26, 0.2], [0.18, 0.3]], 0, L.H - 2.35, 0, k(IRON, 1.3), 10)];
   L.add.mov('trim', { pivot: [0, L.H, 0], axis: [1, 0, 0], swing: 0.03, rate: 0.5 }, ...lamp);
 };
 
@@ -280,6 +284,7 @@ const catacomb: RoomOwnFn = (x) => {
   const L = loc(x);
   for (const w of laneWalls(L)) {
     for (const y of [0.5, 1.5, 2.5]) for (let at = w.a + 0.6; at < w.b - 1.2; at += 1.8) {
+      if (y > 1 && w.F.torch(at + 0.6, 1.9, 1.1)) continue; // (2026-12-22: one gaped behind a torch's iron)
       w.F('trim', bx(1.4, 0.7, 0.02, at + 0.6, y + 0.35, 1.98, [0.03, 0.03, 0.03]));
       w.F('trim', bx(1.6, 0.08, 0.1, at + 0.6, y + 0.74, 1.95, k(x.c, 0.75)));
       if (rnd(at, y) > 0.55) w.F('wall', ...skull(at + 0.6, y + 0.12, 1.92, Math.PI, BONE, 0.9));
@@ -340,7 +345,7 @@ const cloister: RoomOwnFn = (x) => {
         w.F('trim', bx(0.3, 0.3, 0.22, at + 1.2 + Math.cos(a) * 1.05, 3.2 + Math.sin(a) * 1.05, 1.89, k(x.c, 0.85)));
       }
     }
-    roots(w.F, 2, w.a, w.b, L.H, w.a * 5 + 2, 3);
+    roots(w.F, 2, Math.max(w.a, 0.4 - L.half + 1.5), Math.min(w.b, L.half - 1.9), L.H, w.a * 5 + 2, 3); // (none down in the way through a doorway)
   }
 };
 
@@ -361,9 +366,9 @@ const door: RoomOwnFn = (x) => {
   for (const w of laneWalls(L)) {
     const mid = (w.a + w.b) / 2;
     const tap: G[] = [];
-    for (let i = 0; i < 8; i++) tap.push(bx(0.3, 2.6 - 1.4 * rnd(mid, i), 0.03, mid - 1.05 + i * 0.3, 4.4 - (2.6 - 1.4 * rnd(mid, i)) / 2, 1.9, k([0.3, 0.24, 0.2], 0.7 + 0.4 * rnd(mid + 1, i))));
+    for (let i = 0; i < 8; i++) tap.push(bx(0.3, 2.6 - 1.4 * rnd(mid, i), 0.03, mid - 1.05 + i * 0.3, 4.5 - (2.6 - 1.4 * rnd(mid, i)) / 2, 1.9, k([0.3, 0.24, 0.2], 0.7 + 0.4 * rnd(mid + 1, i))));
     w.F.mov('cloth', { pivot: [mid, 4.5, 1.9], axis: [0, 0, 1], swing: 0.02, rate: 0.5, phase: mid }, ...tap);
-    w.F('trim', lying(0.04, 2.6, mid, 4.5, 1.88, IRON, 'x', 6));
+    w.F('trim', lying(0.04, 2.6, mid, 4.5, 1.88, IRON, 'x', 6), ...[-1.15, 1.15].map((o) => bx(0.05, 0.05, 0.16, mid + o, 4.5, 1.95, IRON)));
     mould(w.F, 2, w.a, w.b, L.H, mid * 3, 4);
   }
 };

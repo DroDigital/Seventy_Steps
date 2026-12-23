@@ -9,14 +9,14 @@ import * as THREE from 'three';
 import { createRng } from '../core/rng';
 import { GROUND_CONTACT as G } from '../data/fxTuning';
 import type { RegionDef } from '../data/regions';
-import { WORLD } from '../data/tuning';
 import { contactsOf, type Contact } from '../world/groundContact';
 import type { Prop } from '../world/props';
 import { roadShare, type RoadSeg } from '../world/regionPlan';
-import { inDungeon, surface } from '../world/terrain';
+import { inDungeon, lieAt } from '../world/terrain';
 import { REGION_COVER } from '../data/coverKinds';
 import { CLIMATES } from '../data/foliage';
 import { regionPiece } from './coverPieces';
+import { lookOf } from '../data/propLooks';
 import { Builder, COVER, GAIN, plantAt, shade, type Kind } from './groundCover';
 import type { PropMat } from './propShapes';
 
@@ -54,6 +54,7 @@ export function* baseCoverJob(props: readonly Prop[], region: RegionDef, roads: 
   const cover = COVER[region.biome.texture];
   const [leaf, stone, bark] = [new Builder(true), new Builder(), new Builder(true)];
   const own = region.id in REGION_COVER;
+  const look = lookOf(region.id);
   const lush = Math.min(2, Math.sqrt(CLIMATES[region.id]?.cover ?? 1)); // round 116: thicker where the realm grows thicker (data/foliage.ts)
   if (cover.mix.length) {
     let spent = 0;
@@ -63,8 +64,8 @@ export function* baseCoverJob(props: readonly Prop[], region: RegionDef, roads: 
       const rng = createRng(p.seed * 31 + 7);
       const usable = (x: number, z: number): number | null => {
         if (roadShare(roads, x, z) > 0.05 || inDungeon(x, z)) return null;
-        const y = surface(x, z);
-        return y < WORLD.seaLevel ? null : y;
+        const lie = lieAt(x, z);
+        return lie && lie.strand < 0.5 ? lie.y : null;
       };
       const n = Math.max(3, Math.min(Math.round(14 * lush), Math.round(G.cover.tufts * c.reach * (1 + Math.min(c.hx, c.hz)) * lush)));
       for (let k = 0; k < n; k++) {
@@ -74,7 +75,7 @@ export function* baseCoverJob(props: readonly Prop[], region: RegionDef, roads: 
         let roll = rng();
         const kind: Kind = cover.mix.find(([, w]) => (roll -= w) < 0)?.[0] ?? 'pebble';
         if (own && regionPiece(region.id, rng(), leaf, stone, rng, x, y, z)) continue; // round 80: weed and bone lie against a wall as they do on open ground
-        plantAt(kind, leaf, stone, rng, x, y, z);
+        plantAt(kind, leaf, stone, rng, x, y, z, look);
       }
       if (ROOTED.has(p.kind) && c.round) {
         const roots = G.cover.roots + Math.floor(rng() * 3);
@@ -95,12 +96,12 @@ export function* baseCoverJob(props: readonly Prop[], region: RegionDef, roads: 
         const out = 0.06 + rng() * rng() * c.reach * 0.7;
         const [x, z] = along < 2 * c.hx ? [c.x - c.hx + along, c.z + (rng() < 0.5 ? -1 : 1) * (c.hz + out)] : [c.x + (rng() < 0.5 ? -1 : 1) * (c.hx + out), c.z - c.hz + (along - 2 * c.hx)]; // a side as long as it is: the long sides' 2hx, the ends' 2hz (Codex's review of PR #338: the ends ran twice past the footprint)
         if (roadShare(roads, x, z) > 0.05 || inDungeon(x, z)) continue;
-        const y = surface(x, z);
-        if (y < WORLD.seaLevel) continue;
+        const y = lieAt(x, z)?.y;
+        if (y === undefined) continue;
         let roll = rng();
         const kind: Kind = cover.mix.find(([, w]) => (roll -= w) < 0)?.[0] ?? 'pebble';
         if (own && regionPiece(region.id, rng(), leaf, stone, rng, x, y, z)) continue;
-        plantAt(kind, leaf, stone, rng, x, y, z);
+        plantAt(kind, leaf, stone, rng, x, y, z, look);
       }
       if (k % 8 === 7) yield;
     }

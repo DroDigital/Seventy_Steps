@@ -29,12 +29,10 @@ const grown = (kind: 'tree' | 'pine' | 'bush' | 'stump' | 'log'): { what: string
   }));
 
 describe('the texture of what grows', () => {
-  it('has the planks\' colour on the average: a trunk is as dark, and as brown, as it was', () => {
-    const mean = (kind: 'bark' | 'wood'): number[] => {
-      const px = generateTexture(kind, SEED);
-      return [0, 1, 2].map((c) => { let s = 0; for (let i = c; i < px.length; i += 4) s += px[i]; return s / (N * N); });
-    };
-    const [now, was] = [mean('bark'), mean('wood')];
+  it('has the colour on the average of the planks it was first drawn as: a trunk is as dark, and as brown, as it was', () => {
+    const px = generateTexture('bark', SEED);
+    const now = [0, 1, 2].map((c) => { let s = 0; for (let i = c; i < px.length; i += 4) s += px[i]; return s / (px.length / 4); });
+    const was = [89.06, 65.36, 55.23]; // (2026-12-23: the planks as they were until all that is built was painted anew, a tenth lighter; no trunk was touched)
     for (const c of [0, 1, 2]) expect(Math.abs(now[c] - was[c])).toBeLessThan(1);
   });
 

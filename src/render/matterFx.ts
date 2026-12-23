@@ -10,6 +10,7 @@ import type { Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
 import { attackLook } from './attackLook';
 import type { Beams } from './beams';
+import type { BurntGround } from './burntGround';
 import { burst, column, ELEMENTS, flash } from './fxKit';
 import type { GroundFx } from './groundFx';
 import { boltPath } from './lightningPath';
@@ -23,10 +24,11 @@ const rand = (a: number, b: number): number => a + (b - a) * Math.random();
 const PUFF = { toxic: 'spore', dream: 'star' } as const;
 
 export interface MatterFx {
-  update(alpha: number): void;
+  update(alpha: number, time: number): void;
 }
 
-export function createMatterFx(g: Game, fx: Particles, ground: GroundFx, beams: Beams): MatterFx {
+export function createMatterFx(g: Game, fx: Particles, ground: GroundFx, beams: Beams, burnt: BurntGround): MatterFx {
+  const tick = { n: 0, time: 0 };
   const c = g.ecs.c;
   const whoIs = (id: number): string | undefined => creatureOf(g, id)?.id;
 
@@ -37,13 +39,15 @@ export function createMatterFx(g: Game, fx: Particles, ground: GroundFx, beams: 
       flash(fx, ELEMENTS.star, at, radius * 1.5, look, 0.8);
       for (let i = 0; i < 10; i++) fx.spawn({ x: at.x, y: at.y + 0.3, z: at.z, vx: rand(-5, 5), vy: rand(2, 7), vz: rand(-5, 5), life: rand(0.4, 0.8), size: rand(0.12, 0.26), color: look.core, colorEnd: look.ember, glow: true, shape: 'spark', gravity: 9, hold: 0.3 });
     } else if (kind === 'flame') {
-      column(fx, ELEMENTS.flame, at, radius * 0.7, 3.4, look);
+      column(fx, ELEMENTS.flame, at, radius * 0.7, 2.4 + radius, look);
+      burnt.scorch({ ...at, y: g.world.ground(at.x, at.z) }, radius * 1.15, 0.9, tick.time, { seconds: 9, cools: 3.5 });
+      return;
     } else if (kind === 'bolt') {
       const top = { x: at.x + rand(-3, 3), y: at.y + 70, z: at.z + rand(-3, 3) };
       beams.bolt(boltPath(top, at, Math.random, { segments: 14, sway: 5, forks: 2 }), 0.35, 0.4, look.line, WHITE);
       flash(fx, ELEMENTS.star, at, radius * 1.8, look, 0.9);
     }
-    ground.scar(at, radius * 1.1, kind === 'flame' ? look.ember : look.line, whoIs(by), kind === 'star' ? 14 : 9);
+    ground.scar(at, radius * 1.1, look.line, whoIs(by), kind === 'star' ? 14 : 9);
   });
 
   g.events.on('Clouded', ({ at, by, kind }) => {
@@ -52,10 +56,10 @@ export function createMatterFx(g: Game, fx: Particles, ground: GroundFx, beams: 
     burst(fx, ELEMENTS[PUFF[kind]], at, 2.4, { ...look, line: p.billow[0], ring: p.billow[1], danger: p.billow[0] }, 0.8);
   });
 
-  const tick = { n: 0 };
   return {
-    update() {
+    update(_alpha, time) {
       tick.n++;
+      tick.time = time;
       const me = c.transform.get(g.player.id)?.pos;
       const near = (p: V3, range = 80): boolean => !me || Math.hypot(p.x - me.x, p.z - me.z) < range;
       for (const [e, mk] of c.mark) { // a star comes down its last half-second on a slant, a streak of gold with sparks behind it

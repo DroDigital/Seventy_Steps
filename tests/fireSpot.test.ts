@@ -19,6 +19,7 @@ import { sconce } from '../src/render/sconces';
 import { setPieces } from '../src/render/setShapes';
 import type { LightSpot } from '../src/render/worldLights';
 import { setPiece } from '../src/world/arenaSet';
+import { propDrop } from '../src/world/propDrop';
 import { propColliders, type Prop } from '../src/world/props';
 
 beforeAll(loadModels);
@@ -58,8 +59,8 @@ describe('a fire is a light and its pixel flame, no cone (round 87)', () => {
 
   it('a sconce is iron and a light; a brazier iron and the place of its fire', () => {
     const s = sconce({ x: 10, z: 20, across: 1, alongX: true, floor: 3 }, 1);
-    expect(Object.keys(s).sort()).toEqual(['iron', 'light']);
-    expect(s.iron.getAttribute('position').count).toBeGreaterThan(0);
+    expect(Object.keys(s).sort()).toEqual(['brand', 'iron', 'light']); // (2026-12-22: and the brand that stands in it)
+    for (const g of [s.iron, s.brand]) expect(g.getAttribute('position').count).toBeGreaterThan(0);
     expect(s.light.kind).toBe('torch');
     const b = brazier(4, 5, 2);
     expect(Object.keys(b).sort()).toEqual(['at', 'iron']);
@@ -113,8 +114,9 @@ describe('a fire with no cone is seen from as far as the cone\'s was (round 87)'
     const [sx, sy] = [p.set!.scale ?? 1, p.set!.scale ?? 1];
     const [, ay] = MODEL_INFO.px_brazier.anchors![0]!;
     expect(spots).toHaveLength(1);
-    expect(spots[0].y).toBeCloseTo(p.y - 0.15 + ay * sy + 0.3, 6); // (the cone's foot and its width: as before)
-    expect(spots[0].y + spots[0].seat!).toBeCloseTo(p.y - 0.15 + ay * sy, 6); // the flame's foot in the bowl
+    const foot = p.y - propDrop(p) + ay * sy;
+    expect(Math.abs(spots[0].y - foot - 0.3)).toBeLessThan(0.01); // (the cone's foot and its width: as before; a model's own foot stands a hair off its floor)
+    expect(Math.abs(spots[0].y + spots[0].seat! - foot)).toBeLessThan(0.01); // the flame's foot in the bowl
     expect(sx).toBe(1);
   });
 

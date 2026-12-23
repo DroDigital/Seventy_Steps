@@ -9,8 +9,14 @@
  * (`ROOMS`). Render only.
  */
 
+import { DUNGEON } from '../../data/tuning';
+import { candleFire } from '../fireSpot';
+import { tuft } from '../growths';
+import { stormLantern } from '../lampForms';
 import { fitWallPatch, wallWash } from '../wallWash';
+import { soft } from '../roomLedger';
 import type { RoomOwnFn } from '../roomOwn';
+import { stepAt } from './wakingARoom';
 import type { Rgb } from '../palette';
 import { IRON, OAK, BRASS, bx, chain, cone, cy, gather, k, lathe, loc, lying, merged, rnd, sp, spike, tube, spans, type G, type Frame, type Loc } from './lairsAKit';
 import { blot, cobweb, picture } from './lairsAParts';
@@ -70,13 +76,17 @@ const vigil: ShapeFn = (p) => {
     cloth.push(c(bx(0.5, 0.02, 0.45, 0, 0.42, 0, CANVAS)), c(bx(0.5, 0.4, 0.02, 0, 0.68, 0.22, CANVAS)));
   }
   wood.push(bx(0.06, 0.4, 1.9, -w + 0.4, 0.2, -d * 0.1, k(OAK, 0.9)), bx(0.06, 0.4, 1.9, -w + 1.1, 0.2, -d * 0.1, k(OAK, 0.9)));
-  cloth.push(bx(0.76, 0.06, 1.9, -w + 0.75, 0.42, -d * 0.1, CANVAS), bx(0.7, 0.12, 0.5, -w + 0.75, 0.5, -d * 0.1 - 0.6, k([0.4, 0.34, 0.3], 1)), bx(0.74, 0.08, 1.0, -w + 0.75, 0.48, -d * 0.1 + 0.3, [0.32, 0.26, 0.22])); // its blanket and pillow
+  cloth.push(bx(0.72, 0.06, 1.86, -w + 0.75, 0.42, -d * 0.1, CANVAS), bx(0.66, 0.12, 0.5, -w + 0.75, 0.5, -d * 0.1 - 0.6, k([0.4, 0.34, 0.3], 1)), bx(0.78, 0.08, 1.0, -w + 0.75, 0.48, -d * 0.1 + 0.3, [0.32, 0.26, 0.22])); // its blanket and pillow
   // the flame-throwers: a pair of tanks on their straps, the hose, the lance, stood against the wall's way
   for (const x of [w - 0.4, w - 1.0]) {
-    metal.push(cy(0.13, 0.13, 0.7, x - 0.1, 0.1, -d + 0.35, KHAKI, 10), cy(0.13, 0.13, 0.7, x + 0.18, 0.1, -d + 0.35, KHAKI, 10), sp(0.13, x - 0.1, 0.8, -d + 0.35, KHAKI, 1, 0.5, 1, 8), sp(0.13, x + 0.18, 0.8, -d + 0.35, KHAKI, 1, 0.5, 1, 8));
+    metal.push(cy(0.13, 0.13, 0.8, x - 0.1, 0, -d + 0.35, KHAKI, 10), cy(0.13, 0.13, 0.8, x + 0.18, 0, -d + 0.35, KHAKI, 10), sp(0.13, x - 0.1, 0.8, -d + 0.35, KHAKI, 1, 0.5, 1, 8), sp(0.13, x + 0.18, 0.8, -d + 0.35, KHAKI, 1, 0.5, 1, 8));
     metal.push(tube([x + 0.04, 0.2, -d + 0.5], [x + 0.25, 0.05, -d + 0.9], 0.03, [0.14, 0.13, 0.12], 5), tube([x + 0.25, 0.05, -d + 0.9], [x + 0.1, 1.1, -d + 0.55], 0.025, k(IRON, 1.3), 5));
   }
-  return gather({ wood, metal, cloth, glassware: [tube0], glow: [glowTube] }, [{ mat: 'glow', light: 'torch', at: [-1.4, 1.3, -0.2], flame: 0.5 }]);
+  // the lamp they sat by, on the table's near corner: its font, its burner and its chimney (2026-12-22: its flame hung in the air over a chair)
+  const [lx, lz] = [-0.46, 0.2];
+  metal.push(lathe([[0.075, 0], [0.08, 0.015], [0.03, 0.035], [0.06, 0.07], [0.062, 0.11], [0.022, 0.13], [0.03, 0.15], [0.012, 0.16]], lx, 0.775, lz, BRASS, 12));
+  const chimney = lathe([[0.03, 0], [0.045, 0.05], [0.03, 0.12], [0.022, 0.24]], lx, 0.925, lz, [0.86, 0.88, 0.84], 12);
+  return gather({ wood, metal, cloth, glassware: [tube0, chimney], glow: [glowTube] }, [{ mat: 'glow', ...candleFire('torch', [[lx, 0.935, lz]], 0.5) }]);
 };
 
 /** Six carboys of the acid in their wicker, one on its side and empty, their stoppers out. */
@@ -117,26 +127,17 @@ const pit: ShapeFn = (p) => {
   return gather({ stone: [...earth, ...hole], wax: jelly, glow: veins, wood: tools, metal: iron });
 };
 
-/** White fungi in a clump: caps on their pale stalks, a little lit. */
-function fungi(x: number, z: number, n: number, seed: number, y = 0, s = 1): G[] {
-  const g: G[] = [];
-  for (let i = 0; i < n; i++) {
-    const [a, r] = [rnd(seed, i) * 6.28, 0.35 * s * Math.sqrt(rnd(seed, i + 20))];
-    const hh = (0.08 + 0.22 * rnd(seed, i + 40)) * s;
-    const [fx, fz] = [x + Math.cos(a) * r, z + Math.sin(a) * r];
-    g.push(cy(0.015 * s, 0.012 * s, hh, fx, y, fz, k(FUNGUS, 0.9), 5), sp((0.04 + 0.05 * rnd(seed, i + 60)) * s, fx, y + hh, fz, k(FUNGUS, 0.85 + 0.2 * rnd(seed, i + 80)), 1, 0.45, 1, 6));
-  }
-  return g;
-}
+/** White fungi in a clump, a little lit (render/growths.ts): `n` about (x, z), no further than `deep` along z, the depth of a step. */
+const fungi = (x: number, z: number, n: number, seed: number, y = 0, s = 1, deep = Infinity): G[] => tuft(x, z, n, seed, FUNGUS, y, s, deep);
 
 const fungusClump: ShapeFn = (p) => gather({ glow: fungi(0, 0, 22, p.seed, 0, p.w / 0.5) });
 
 export const SHAPES: Readonly<Record<string, ShapeFn>> = { shn_form: form, shn_vigil: vigil, shn_carboys: carboys, shn_pit: pit, shn_fungi: fungusClump };
 
 /** Fungi along a wall's foot and nitre on its brick. */
-function wallFoot(F: Frame, z: number, a: number, b: number, seed: number): void {
+function wallFoot(F: Frame, z: number, a: number, b: number, seed: number, grown = true): void {
   const g: G[] = [];
-  for (let at = a + 0.6; at < b - 0.3; at += 1.4 + rnd(seed, at)) g.push(...fungi(at, z - 0.35, 5 + Math.round(5 * rnd(seed, at + 3)), seed + at, 0, 0.8));
+  if (grown) for (let at = a + 0.6; at < b - 0.3; at += 1.4 + rnd(seed, at)) g.push(...fungi(at, z - 0.35, 5 + Math.round(5 * rnd(seed, at + 3)), seed + at, 0, 0.8));
   if (g.length) F('glow', merged(g));
   const n: G[] = [];
   for (let i = 0; i < Math.max(2, Math.round((b - a) / 2.5)); i++) {
@@ -168,9 +169,9 @@ const cellar: RoomOwnFn = (x) => {
   // the earth floor: damp patches, the trodden way to the hearth
   for (let i = 0; i < 9; i++) L.add('trim', blot(1 + 1.8 * rnd(6.1, i), (rnd(1.6, i) - 0.5) * 38, 0.02, (rnd(2.7, i) - 0.5) * 38, k(EARTH, 0.6), 60 + i, true, 0.45, 1.3, 0.9));
   // hanging from the joists: a lantern of the vigil on its nail
-  const lamp = [tube([3, H - 0.26, -6], [3, H - 0.8, -6], 0.01, IRON, 3), bx(0.2, 0.3, 0.2, 3, H - 0.98, -6, k(IRON, 0.8)), cone(0.17, 0.14, 3, H - 0.83, -6, k(IRON, 0.7), 4)];
-  L.add.mov('trim', { pivot: [3, H - 0.26, -6], axis: [1, 0, 0.2], swing: 0.03, rate: 0.6 }, ...lamp);
-  L.add.mov('glow', { pivot: [3, H - 0.26, -6], axis: [1, 0, 0.2], swing: 0.03, rate: 0.6 }, sp(0.06, 3, H - 0.98, -6, [1, 0.82, 0.5], 1, 1.4, 1, 6));
+  const sway = { pivot: [3, H - 0.26, -6], axis: [1, 0, 0.2], swing: 0.03, rate: 0.6 } as const;
+  L.add.mov('iron', sway, tube([3, H - 0.26, -6], [3, H - 0.7, -6], 0.008, IRON, 4));
+  L.add.hang(stormLantern(1.1), 3, H - 0.7, -6, sway);
 };
 
 /** A room of the house above: its panelling, its paper, the house's damp coming through. */
@@ -179,9 +180,9 @@ const roomAbove = (seed: number, pictures = false): RoomOwnFn => (x) => {
   for (const w of spans(L)) {
     const n = Math.max(1, Math.floor((w.b - w.a) / 0.9));
     const g: G[] = [];
-    for (let i = 0; i < n; i++) g.push(bx((w.b - w.a) / n - 0.08, 0.7, 0.04, w.a + ((i + 0.5) * (w.b - w.a)) / n, 0.5, w.z - 0.04, k(PANEL, 0.85 + 0.15 * (i % 2)))); // the dado's fielded panels
-    g.push(bx(w.b - w.a, 0.08, 0.08, (w.a + w.b) / 2, 0.92, w.z - 0.04, k(PANEL, 0.7)), bx(w.b - w.a, 0.2, 0.12, (w.a + w.b) / 2, L.H - 0.1, w.z - 0.06, k(PANEL, 0.75)));
-    w.F('trim', merged(g));
+    for (let i = 0; i < n; i++) g.push(bx((w.b - w.a) / n - 0.058, 0.7, 0.04, w.a + ((i + 0.5) * (w.b - w.a)) / n, 0.5, w.z - 0.045, k(PANEL, 0.85 + 0.15 * (i % 2)))); // the dado's fielded panels
+    g.push(bx(w.b - w.a, 0.08, 0.08, (w.a + w.b) / 2, 0.92, w.z - 0.045, k(PANEL, 0.7)), bx(w.b - w.a, 0.2, 0.12, (w.a + w.b) / 2, L.H - 0.1, w.z - 0.065, k(PANEL, 0.75)));
+    w.F('trim', soft(merged(g)));
     const damp: G[] = [];
     for (let i = 0; i < Math.max(1, Math.round((w.b - w.a) / 4)); i++) {
       const r = 0.6 + 0.6 * rnd(seed, i + w.a);
@@ -197,8 +198,14 @@ const roomAbove = (seed: number, pictures = false): RoomOwnFn => (x) => {
 /** The nitre passage and the grave: the fungi thicker, the nitre over all, a stain's yellow on the earth. */
 const nitreRoom = (seed: number): RoomOwnFn => (x) => {
   const L = loc(x);
-  for (const w of spans(L)) wallFoot(w.F, w.z, w.a, w.b, seed + w.a);
-  L.add('trim', blot(1.2, 0, 0.02, 0, k(VAPOUR, 0.4), seed, true, 0.5, 1, 1.4));
+  const stair = x.r.def.kind === 'stair';
+  for (const w of spans(L)) wallFoot(w.F, w.z, w.a, w.b, seed + w.a, !stair);
+  if (!stair) L.add('trim', blot(1.2, 0, 0.02, 0, k(VAPOUR, 0.4), seed, true, 0.5, 1, 1.4));
+  else for (const e of [-1, 1]) for (let v = -L.half + 0.7; v < L.half - 0.6; v += 1 + rnd(seed, v * e)) { // on a stair they grow on its steps, along the wall (2026-12-22: they were laid level with its head, in the air over all below it)
+    const step = stepAt(x, v);
+    const deep = (step.v1 - step.v0) / 2 - 0.06;
+    L.add('glow', merged(fungi(e * (DUNGEON.stairLane / 2 - 0.32), (step.v0 + step.v1) / 2, 5 + Math.round(4 * rnd(seed, v + e)), seed + v * e, step.y, 0.8, deep)));
+  }
 };
 
 /** The grave's pit room: fungi about the brink, nitre on every wall, a rope let down. */

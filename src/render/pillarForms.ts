@@ -9,6 +9,7 @@
  */
 
 import * as THREE from 'three';
+import { trueUv } from './trueUv';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash2 } from '../core/rng';
 import type { PillarForm } from '../data/dungeonLooks';
@@ -30,9 +31,9 @@ type Out = Record<PillarKind, THREE.BufferGeometry[]>;
 
 /** A cylinder from `y0` up `h`, its radii `bottom` and `top`, at (x, z). */
 const cyl = (bottom: number, top: number, h: number, sides: number, x: number, y0: number, z: number, c: Rgb): THREE.BufferGeometry =>
-  tint(tileUv(new THREE.CylinderGeometry(top, bottom, h, sides, Math.max(1, Math.ceil(h / 1.5))).translate(x, y0 + h / 2, z), Math.PI * (top + bottom), h), c);
+  tint(trueUv(tileUv(new THREE.CylinderGeometry(top, bottom, h, sides, Math.max(1, Math.ceil(h / 1.5))).translate(x, y0 + h / 2, z), Math.PI * (top + bottom), h)), c);
 const cube = (w: number, h: number, d: number, x: number, y0: number, z: number, c: Rgb, yaw = 0): THREE.BufferGeometry =>
-  tint(tileUv(new THREE.BoxGeometry(w, h, d, 1, Math.max(1, Math.ceil(h / 1.5)), 1).rotateY(yaw).translate(x, y0 + h / 2, z), Math.max(w, d), h), c);
+  tint(trueUv(tileUv(new THREE.BoxGeometry(w, h, d, 1, Math.max(1, Math.ceil(h / 1.5)), 1).rotateY(yaw).translate(x, y0 + h / 2, z), Math.max(w, d), h)), c);
 const lump = (r: number, x: number, y: number, z: number, c: Rgb, squash = 0.8): THREE.BufferGeometry => tint(new THREE.IcosahedronGeometry(r, 1).scale(1, squash, 1).translate(x, y, z), c);
 
 /** Each form, drawn into `o` about (x, z) from `y0` to `y1`, its collider's radius `r`, its stone `c`; `k` a number of its own, 0..1. */
@@ -125,7 +126,7 @@ const FORMS: Record<PillarForm, (o: Out, x: number, z: number, y0: number, y1: n
   menhir(o, x, z, y0, y1, r, c, k) {
     const h = (y1 - y0) * (0.72 + 0.28 * k);
     const g = new THREE.CylinderGeometry(r * 0.55, r * 1.1, h, 5, 3).rotateY(k * 3).rotateZ((k - 0.5) * 0.1).translate(x, y0 + h / 2 - 0.15, z);
-    o.wall.push(tint(tileUv(g, r * 5, h), scaleRgb(c, 0.85 + 0.1 * k)));
+    o.wall.push(tint(trueUv(tileUv(g, r * 5, h)), scaleRgb(c, 0.85 + 0.1 * k)));
     for (let i = 0; i < 3; i++) o.wall.push(lump(0.18 + 0.1 * ((i + k * 3) % 1), x + Math.cos(i * 2.1 + k) * r * 1.2, y0 + 0.05, z + Math.sin(i * 2.1 + k) * r * 1.2, scaleRgb(c, 0.7), 0.5));
   },
   stalagmite(o, x, z, y0, y1, r, c, k) {
@@ -197,7 +198,7 @@ const FORMS: Record<PillarForm, (o: Out, x: number, z: number, y0: number, y1: n
     for (let i = 0; i < 3; i++) { // three pieces, apart, as if what held them together had let go
       const [a, b] = [y0 + h * cuts[i] + (i ? 0.18 : 0), y0 + h * cuts[i + 1] - 0.18];
       const g = new THREE.CylinderGeometry(r * (0.55 + 0.1 * i), r * (0.8 - 0.1 * i), b - a, 4).rotateY(k * 2 + i * 0.4).rotateX((i - 1) * 0.05).translate(x, (a + b) / 2, z);
-      o.wall.push(tint(tileUv(g, r * 3, b - a), scaleRgb(glass, 1 + 0.1 * i)));
+      o.wall.push(tint(trueUv(tileUv(g, r * 3, b - a)), scaleRgb(glass, 1 + 0.1 * i)));
       o.glow.push(cyl(0.05, 0.05, 0.12, 4, x, b + 0.02, z, [0.5, 0.58, 0.85]));
     }
   },

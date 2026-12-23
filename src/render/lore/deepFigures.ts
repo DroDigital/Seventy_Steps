@@ -73,7 +73,7 @@ export function tulu(c: Rgb, eye: Rgb, seed = 3): Figure {
     const [x0, len] = [Math.sin(a) * 1.25, 2.6 + rnd(seed, k) * 2.2];
     stone.push(limb([x0, 6.9, 0.3 + Math.cos(a) * 1.3], [x0 * 1.5 + (rnd(seed, k + 20) - 0.5) * 0.8, 6.9 - len, 1.7 + Math.cos(a) * 0.9 + rnd(seed, k + 40) * 0.6], 0.34, 0.07, k % 2 ? c : pale, 6));
   }
-  return { stone, glow: [-1, 1].map((s) => ball(0.2, s * 0.8, 7.9, 1.75, eye, 0, [1.3, 0.6, 0.6])) };
+  return { stone, glow: [-1, 1].map((s) => ball(0.2, s * 0.8, 7.9, 1.75, eye, 1, [1.3, 0.6, 0.6])) };
 }
 
 /** A serpent coiled, its hood raised: about 5.2 m. */
@@ -85,14 +85,14 @@ export function serpent(c: Rgb, eye: Rgb): Figure {
     const t = i / 46;
     const a = t * Math.PI * 6.2;
     const r = 2.1 * (1 - t * 0.72);
-    const p: [number, number, number] = t < 0.8 ? [Math.cos(a) * r, 0.5 + t * 2.4, Math.sin(a) * r] : [Math.cos(a) * r * (1 - (t - 0.8) * 4), 2.42 + (t - 0.8) * 12, Math.sin(a) * r * (1 - (t - 0.8) * 4) + (t - 0.8) * 2];
+    const p: [number, number, number] = t < 0.8 ? [Math.cos(a) * r, 0.36 + t * 2.4, Math.sin(a) * r] : [Math.cos(a) * r * (1 - (t - 0.8) * 4), 2.28 + (t - 0.8) * 12, Math.sin(a) * r * (1 - (t - 0.8) * 4) + (t - 0.8) * 2];
     if (prev) stone.push(limb(prev, p, 0.5 - t * 0.14, 0.5 - (t + 0.02) * 0.14, i % 2 ? c : pale, 7));
     stone.push(ball(0.5 - t * 0.14, p[0], p[1], p[2], c, 0));
     prev = p;
   }
   const [hx, hy, hz] = prev!;
   stone.push(ball(0.75, hx, hy + 0.1, hz - 0.1, c, 1, [1.5, 1.1, 0.35]), ball(0.42, hx, hy + 0.45, hz + 0.45, pale, 1, [0.9, 0.7, 1.5])); // the hood and the head
-  return { stone, glow: [-1, 1].map((s) => ball(0.07, hx + s * 0.2, hy + 0.55, hz + 0.9, eye, 0)) };
+  return { stone, glow: [-1, 1].map((s) => ball(0.07, hx + s * 0.2, hy + 0.55, hz + 0.9, eye, 1)) };
 }
 
 /** A throne no one sits in: a seat between arms, its back a slab `h` high. About 3.2 m broad at `h` 9. */
@@ -120,7 +120,8 @@ export function petrified(c: Rgb, pose: number): G[] {
   const sh = hip + 0.58; // the shoulders
   out.push(
     limb([0, hip - 0.05, 0], [0, sh, -0.12 + lean * 0.3], 0.19, 0.21, dark, 7), // the trunk, flinching back
-    ball(0.12, 0, sh + 0.2, -0.16 + lean * 0.3, c, 1, [0.9, 1.1, 1]), // the head, turned away
+    limb([0, sh - 0.05, -0.12 + lean * 0.3], [0, sh + 0.14, -0.155 + lean * 0.3], 0.075, 0.06, c, 6),
+    ball(0.12, 0, sh + 0.2, -0.16 + lean * 0.3, c, 1, [0.9, 1.1, 1]), // the head on its neck, turned away
     limb([0.2, sh, -0.1], [0.3, sh + 0.2, 0.18], 0.07, 0.06, c, 5), limb([0.3, sh + 0.2, 0.18], [0, sh + 0.26, 0.08], 0.06, 0.05, c, 5), // an arm over the eyes
     limb([-0.2, sh, -0.1], [-0.42, sh - 0.3 + pose * 0.5, 0.2], 0.07, 0.06, c, 5), limb([-0.42, sh - 0.3 + pose * 0.5, 0.2], [-0.5, sh - 0.1 + pose * 0.6, 0.48], 0.06, 0.05, c, 5), // the other warding it off
     cyl(0.34, 0.3, 0.06, 0, 0, 0, dark, 8), // the stone it has become one with

@@ -16,13 +16,12 @@ export const LAIR_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('mun_bath', at(0.86, 265, { face: 'in' }), { heart: true }),
       put('mun_desk', at(0.858, 98.7, { face: 'in' }), { heart: true }),
       put('rh_door', wall(0.972, 16, { walls: [90], face: 'wall' }), { hung: true, join: true, size: 1.1 }), // a lodging room's door (round 79)
-      put('ph_pipes', ring(0.95, 6, { arc: [60, 300] }), { size: 1.3, tint: [0.55, 0.64, 0.7], keep: 0.2 }), // the cold plant's pipes, rimed (round 79: Poly Haven, CC0)
+      put('mun_pipes', ring(0.95, 6, { arc: [60, 300] }), { size: [1, 1.15] }), // the cold plant's standpipes, rimed (2026-12-22: Poly Haven's kit of pipes, which stood here since round 79, is a sheet of loose parts: they hung in the air)
       put('ph_compressor', at(0.86, 40, { mirror: true, face: 'in' }), { size: 1.3, tint: [0.55, 0.64, 0.7], keep: 0.35 }), // the cold plant's compressors (round 79: Poly Haven's old military compressor, CC0)
-      put('pipes', ring(0.93, 6, { arc: [60, 300] }), { size: 0.45 }),
+      put('wk_tank', scatter(6, [0.85, 0.89], { arc: [55, 85], face: 'free' }), { size: 0.5, tint: [0.55, 0.64, 0.7], keep: 0.3 }), // the cold plant's own tank (web part, docs/WEB_PARTS.md; 2026-12-08: the first hall a web part stands in)
       put('crate', scatter(3, [0.82, 0.97], { arc: [50, 310], face: 'free' }), { size: [1, 1.4] }),
       put('barrel', scatter(3, [0.84, 0.97], { arc: [80, 280] }), { size: 1.2 }),
       put('urn', scatter(4, [0.8, 0.96], { face: 'free' }), { size: 1.2, tint: [0.62, 0.7, 0.74] }),
-      put('wk_tank', scatter(6, [0.85, 0.89], { arc: [55, 85], face: 'free' }), { size: 0.5, tint: [0.55, 0.64, 0.7], keep: 0.3 }), // the cold plant's own tank (web part, docs/WEB_PARTS.md; 2026-12-08: the first hall a web part stands in)
     ],
   },
   // Charles Le Sorcier's laboratory: alchemist's vessels everywhere, a chalice and a bowl, a coffin and a skeleton.
@@ -43,7 +42,7 @@ export const LAIR_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('altar_stone', at(0.92, 310, { face: 'in' }), { size: 1 }),
       put('barrel', scatter(3, [0.86, 0.97], { arc: [90, 270] }), { size: 1.2 }),
       put('coffin', at(0.93, 270, { face: 90 }), { size: 1.2 }),
-      put('skeleton', at(0.9, 300, { face: 'free' }), { size: 0.9 }),
+      put('bones_laid', at(0.9, 300, { face: 'free' }), {}),
       put('chalice', scatter(3, [0.8, 0.94], { face: 'free' }), { walk: true, size: 1.6 }),
       put('bowl', scatter(3, [0.8, 0.94], { face: 'free' }), { walk: true, size: 1.5 }),
     ],
@@ -64,7 +63,7 @@ export const LAIR_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('coffin', at(0.93, 40, { mirror: true, face: 'free' }), { size: 1.2 }),
       put('iron_gate', at(0.95, 230, { face: 90 })),
       put('grave_broken', at(0.88, 20, { face: 'free' })), put('grave_broken', at(0.88, 340, { face: 'free' })), // (2026-12-14, the merge: a scatter of three found no room among the hall's new pieces; two set either side of the way in)
-      put('skeleton', at(0.88, 110, { face: 'free' }), { size: 0.9 }),
+      put('bones_laid', at(0.88, 110, { face: 'free' }), {}),
     ],
   },
   // The Hound's ossuary: coffins in their rows, bones, vessels, crosses, a chest with a jade amulet in it, benches.
@@ -79,7 +78,7 @@ export const LAIR_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('pd_debris', scatter(4, [0.8, 0.96], { face: 'free' }), { walk: true, size: 1.5 }),
       put('pd_spikes', scatter(2, [0.86, 0.97], { arc: [90, 270], face: 'free' }), { walk: true, size: 1.2 }),
       put('coffin', ring(0.92, 6, { arc: [60, 300], face: 'out' }), { size: 1.2 }),
-      put('skeleton', scatter(4, [0.82, 0.97], { face: 'free' }), { size: 0.9 }),
+      put('bones_laid', scatter(4, [0.82, 0.97], { face: 'free' }), {}),
       put('urn', scatter(5, [0.82, 0.97], { face: 'free' }), { size: 1.2 }),
       put('cross', at(0.95, 260, { face: 'in' }), { size: 1.2 }),
       put('grave_cross', scatter(3, [0.86, 0.97], { arc: [70, 290], face: 'free' })),
@@ -144,7 +143,7 @@ export const LAIR_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('mu_oyster', scatter(4, [0.85, 0.95], { face: 'free' }), { size: 1.6, tint: [0.78, 0.8, 0.7] }),
       put('shovel_dirt', at(0.9, 130, { face: 'free' }), { size: 1.3 }),
       put('wall_ruin', at(0.95, 240, { face: 'in' }), { size: 0.9 }),
-      put('log', at(0.9, 90, { face: 'free' }), { size: 0.9 }),
+      put('log', at(0.9, 324, { face: 'wall' }), { size: 0.9 }), // (2026-12-22: by the way in, where nothing else lies; it lay in the fungus of the side wall)
     ],
   },
   // Suydam's shrine behind the onyx quay ("The Horror at Red Hook"): the carven golden pedestal before the great arch where the avenues of night
@@ -186,7 +185,7 @@ export const LAIR_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('rh_boarded_door', wall(0.972, 14, { walls: [90, 270], face: 'wall' }), { hung: true, join: true, size: 1.5 }), // the boarded stalls (round 79)
       put('kf_pulley', scatter(2, [0.84, 0.96], { face: 'free' }), { walk: true, size: 1.6 }), // the hay pulley
       put('kf_barrels', scatter(3, [0.84, 0.97], { arc: [80, 280], face: 'free' }), { size: 1.4 }),
-      put('wf_barn', at(0.82, 150, { face: 'in' }), { heart: true, size: 0.52, keep: 0.5 }), // the barn's own timbers, enlarged about the loft (round 79: andrewriddle's, CC BY)
+      put('lb_pen', at(0.82, 150, { face: 'in' }), { heart: true }), // the pen the twin was kept in, burst (2026-12-22: a whole small barn had stood here since round 79)
       put('lb_ooze', scatter(9, [0.25, 0.95], { face: 'free' }), { heart: true, walk: true, size: [0.8, 1.6] }), // where the twin went
       put('lb_folios', scatter(7, [0.82, 0.96], { arc: [130, 230], face: 'free' }), { walk: true, size: [1, 1.4] }), // Old Whateley's books
       put('lb_splinters', at(0.92, 180, { side: 4.2, mirror: true, face: 'free' }), { heart: true }), // the boards it burst out through, and the storm's light through the hole
@@ -240,11 +239,11 @@ export const LAIR_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('lb_washstand', at(0.95, 250, { face: 'in' }), { size: 1.1 }),
       put('bookcase', at(0.130, 180, { side: 20.5, face: 90 })),
       put('lb_sheets', scatter(12, [0.3, 0.95], { face: 'free' }), { walk: true, heart: true, size: [0.9, 1.3] }), // his sheets of music, blown about
-      put('bookpile', scatter(4, [0.8, 0.96], { face: 'free' }), { walk: true, size: 1.6 }),
+      put('bookpile', scatter(8, [0.8, 0.96], { face: 'free' }), { walk: true }),
       put('chest', ring(0.93, 2, { arc: [110, 230], face: 'out' }), { size: [1.1, 1.4] }),
       put('crate', scatter(3, [0.82, 0.97], { arc: [50, 310], face: 'free' }), { size: [1, 1.3] }),
       put('iron_fence_broken', at(0.904, 325, { face: 'in' })), // the stairhead's rail, broken
-      put('skeleton', at(0.86, 200, { face: 'free' }), { size: 0.9 }),
+      put('bones_laid', at(0.86, 200, { face: 'free' }), {}),
       put('bowl', scatter(2, [0.8, 0.94], { face: 'free' }), { walk: true, size: 1.5 }),
     ],
   },

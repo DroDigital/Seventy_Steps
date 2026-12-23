@@ -23,6 +23,7 @@ export interface MountState {
   chariotOwned: boolean;
   speed: number;
   yawRate: number; // rad/s, to the left positive: the turn the rig is in (the horse leads it: render/draftHorse)
+  risen: boolean[]; // which of its wheels are up on a knee-high thing (systems/mountJolts.ts)
   jam: number; // frames it has wanted to turn and could not (systems/mountMotion.ts: after a few it is backed off the obstacle)
   phase: number; // gait cycles ridden since the summon, by distance (systems/mountGait.ts): the picture and the hoofbeats both count from it
   cooldownUntil: number;
@@ -30,7 +31,7 @@ export interface MountState {
   idleToss: HorseToss | null; // transient presentation cue shared by the horse's head and its harness sound; never saved
 }
 
-export const createMountState = (): MountState => ({ selected: FREE_MOUNT, active: null, automobileOwned: false, chariotOwned: false, speed: 0, yawRate: 0, jam: 0, phase: 0, cooldownUntil: 0, reins: createReins(), idleToss: null });
+export const createMountState = (): MountState => ({ selected: FREE_MOUNT, active: null, automobileOwned: false, chariotOwned: false, speed: 0, yawRate: 0, risen: [], jam: 0, phase: 0, cooldownUntil: 0, reins: createReins(), idleToss: null });
 export const mountUnlocked = (g: Game): boolean => isDone(g, MOUNT_QUEST);
 
 function dlcOwned(g: Game, id: MountId): boolean {
@@ -99,7 +100,7 @@ export function toggleMount(g: Game): boolean {
     return false;
   }
   const p = g.player;
-  Object.assign(p.mount, { active: p.mount.selected, speed: 0, yawRate: 0, jam: 0, phase: 0, reins: createReins(), idleToss: null });
+  Object.assign(p.mount, { active: p.mount.selected, speed: 0, yawRate: 0, risen: [], jam: 0, phase: 0, reins: createReins(), idleToss: null });
   p.buffer = createBuffer(); // no pre-summon dodge or attack may start while riding
   p.listening = p.kneeling = null;
   p.dodgeHeld = -1;

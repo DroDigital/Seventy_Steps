@@ -82,8 +82,9 @@ describe('the dungeons\' props and the arenas\' built pieces (round 117)', () =>
   it('builds every built set piece sound', () => {
     for (const [id, k] of Object.entries(SET_KITS)) for (let seed = 1; seed <= 8; seed++) {
       const p = { kind: 'set', x: 0, y: 0, z: 0, w: k.w, d: k.d, h: k.h, yaw: 0, seed, set: { id, scale: 1, round: !!k.round, glow: 'green', lit: 'fire' } } as unknown as Prop;
-      const pieces = solids(setPieces(p, C));
-      expect(pieces.length, id).toBeGreaterThan(0);
+      const made = setPieces(p, C);
+      expect(made.length, id).toBeGreaterThan(0); // (a body, or a fire alone: the Colour's flames along a ridge that is the house's own)
+      const pieces = solids(made);
       // (one expect for a piece's every point, not one for each: 2026-12-14, the places' pieces hold millions)
       for (const q of pieces) expect(points(q.geo).every((v) => Number.isFinite(v.x + v.y + v.z)), id).toBe(true);
     }

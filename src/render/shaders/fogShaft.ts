@@ -2,6 +2,7 @@
  * that hides the scene catches the moonlight. Both shadow cascades are shared with the surfaces. */
 import { MOON_MAPS } from './moonMaps';
 import { FORMATION } from '../../data/fogBanks';
+import { FOG } from '../../data/playTuning';
 
 export const SHAFT_GLSL = /* glsl */ `
 ${MOON_MAPS}
@@ -23,7 +24,7 @@ float moonReaches(vec3 p) {
 
 // RGB is accumulated radiance, alpha the transmittance for the scene behind it.
 vec4 shaftAlong(vec3 dir, float len, float jitter) {
-  float reach = min(len, uFogFar);
+  float reach = min(len, ${FOG.far.toFixed(1)}); // (the march's reach: a constant, 2026-12-23, which leaves its uniform's place for the water map's)
   float start = mix(uFogStart.x, 1.15, uFlow.w);
   float span = max(0.0, reach - start);
   float edge = start;

@@ -33,7 +33,7 @@ function ride(id: MountId) {
       audio.update(1 / 60, frame / 60);
     }
   };
-  return { heard, stepped, mount, advance };
+  return { g, heard, stepped, mount, advance };
 }
 const ARRIVAL = /:(settle|greet)$/;
 
@@ -103,7 +103,7 @@ describe('a horse standing at its harness (round 59)', () => {
     expect(tosses).toBeLessThan(all / 3);
   });
 
-  it('a horse that is called, ridden, slapped and hauled up plays every recipe that a recording stands in front of, and each recording has its recipe to fall back on', () => {
+  it('a horse that is called, ridden, slapped and hauled up, and a car driven and stopped, play every recipe that a recording stands in front of, and each recording has its recipe to fall back on', () => {
     const r = ride('grey');
     r.advance(60 * 60 * 10, 0); // ten minutes at its harness
     for (let i = 0; i < 30; i++) { r.mount.reins.struck++; r.advance(60, 0); } // slapped: it answers now and then
@@ -111,6 +111,18 @@ describe('a horse standing at its harness (round 59)', () => {
     r.mount.reins.haltSpeed = MOUNT_TRAVERSAL.gallop;
     r.advance(60, 0);
     r.advance(60 * 20, MOUNT_TRAVERSAL.gallop); // and a gallop: its snort
+    const log = { at: { x: 0, y: 0, z: 0 }, force: 0.7, ahead: 0.5, side: 1 };
+    r.g.events.emit('MountJolt', log); // (over a log)
+    r.advance(2, MOUNT_TRAVERSAL.gallop);
+    const c = ride('automobile');
+    for (let i = 0; i < 180; i++) c.advance(1, Math.min(MOUNT_TRAVERSAL.gallop, i * 0.12)); // through its gears
+    c.advance(60 * 5, MOUNT_TRAVERSAL.gallop);
+    c.g.events.emit('MountJolt', log);
+    for (let v = MOUNT_TRAVERSAL.gallop; v > 0; v -= 0.25) c.advance(1, v); // lifted off, and stopped
+    c.advance(60, 0);
+    c.mount.active = null;
+    c.advance(2, 0);
+    r.heard.push(...c.heard);
     const heard = new Set(r.heard.map((h) => h.key));
     const recorded = Object.keys(RECORDED_FOR).filter((k) => k.startsWith('mount:'));
     expect(recorded.length).toBe(PLANNED.filter((p) => p.for[0].startsWith('mount:')).reduce((n, p) => n + p.for.length, 0));

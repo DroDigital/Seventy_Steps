@@ -11,7 +11,7 @@
 import { distXZ, type XZ } from '../core/geom';
 import { allRealms } from '../world/mapData';
 import { worldLayout } from '../world/placements';
-import { regionAt, type Rect } from '../world/worldMap';
+import { realmAt, type Rect } from '../world/worldMap';
 import { descentOpen } from './checkpoints';
 import type { Game } from './components';
 
@@ -26,7 +26,7 @@ export function placeKey(p: XZ): string {
   const pocket = sealed.find((d) => d.rooms.some((r) => inside(r, p)));
   if (pocket) return `sealed:${pocket.id}`;
   realms ??= new Map(allRealms().flatMap((rs, i) => rs.map((r) => [r.id, i] as const)));
-  const realm = realms.get(regionAt(p.x, p.z)?.id ?? '');
+  const realm = realms.get(realmAt(p.x, p.z)?.id ?? '');
   return realm === undefined ? '' : `realm:${realm}`;
 }
 

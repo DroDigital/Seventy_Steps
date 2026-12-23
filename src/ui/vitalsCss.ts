@@ -141,6 +141,12 @@ export function buildVitalsCss(): string {
 .v-rule-gem{width:4px;height:4px;flex:none;transform:rotate(45deg);background:rgba(168,147,95,.32);border:1px solid rgba(218,198,146,.76);box-shadow:0 0 4px rgba(0,0,0,.85)}
 .v-rule-line{flex:1;height:1px;background:linear-gradient(90deg,rgba(202,179,122,.64),rgba(168,147,95,.2) 68%,transparent)}
 .v-pips{margin-left:43px}
+/* 2026-12-23: the key a row calls for (Reagent when health is low, a reload when the cylinder is empty), as the mind's line boxes Laudanum's */
+.v-call{display:inline-flex;align-items:center;justify-content:center;margin-left:2px;padding:0 5.5px;min-width:17px;box-sizing:border-box;white-space:nowrap;border-radius:2px;border:1px solid rgba(232,128,104,.7);background:linear-gradient(180deg,rgba(30,12,9,.88),rgba(13,6,5,.92));box-shadow:inset 0 1px 0 rgba(255,222,208,.2),0 1px 3px rgba(0,0,0,.84);color:#fadfd4;font-size:10px;letter-spacing:.4px;line-height:1.45;animation:v-lamp 1.6s ease-in-out infinite}
+/* A move asked for with no breath left: the vial is washed red for a moment (vitals.refuseBreath) */
+.v-wash{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;background:linear-gradient(180deg,#f0826a 0%,#c2442f 55%,#6e1c12 100%)}
+/* What builds up in a horror's fight (its gaze, stone) stands under the rows, however many there are */
+.v-buildup{display:none;width:214px;margin:8px 0 0 44px;font-size:10.5px;letter-spacing:1.8px}
 
 @keyframes v-fluid{from{background-position:0 0}to{background-position:128px 0}}
 @keyframes v-seep{from{background-position:0 0}to{background-position:144px 0}}
@@ -154,5 +160,5 @@ export function buildVitalsCss(): string {
 @keyframes v-gaze{0%,100%{transform:translate(0,0)}22%{transform:translate(.45px,-.25px)}50%{transform:translate(-.5px,.2px)}76%{transform:translate(.25px,.3px)}}
 @keyframes v-eye-pulse{0%,100%{filter:brightness(1)}16%{filter:brightness(1.18)}32%{filter:brightness(1.03)}46%{filter:brightness(1.12)}}
 @keyframes v-lamp{0%,100%{opacity:.74}50%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.v-fill::before,.v-bezel,.v-eye-ring,.v-trough-decay,.v-hp-bleed,.v-iris-wrap,.v-clasp-eye,.v-mend-mark{animation:none!important}}`;
+@media (prefers-reduced-motion:reduce){.v-fill::before,.v-bezel,.v-eye-ring,.v-trough-decay,.v-hp-bleed,.v-iris-wrap,.v-clasp-eye,.v-mend-mark,.v-call{animation:none!important}}`;
 }

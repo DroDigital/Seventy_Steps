@@ -12,8 +12,10 @@ export interface BoxCollider {
   kind: 'box';
   min: V3;
   max: V3;
-  lightPass?: boolean; // a coarse movement proxy for an open lantern cage, not an opaque light blocker
+  lightPass?: boolean; // a coarse movement proxy for an open lantern cage or a window's bars, not an opaque light blocker
+  stands?: boolean; // it only stands in its place, as a pillar, a statue or a tree does, and parts it from no other, as a wall does: a light beyond it still shows (render/lightSight.ts)
   fall?: boolean; // a drop: the investigator falls through; everyone else is still pushed out
+  low?: boolean; // knee-high: a mount goes over it (2026-12-23), a body on foot does not
 }
 
 export interface CylinderCollider {
@@ -24,7 +26,9 @@ export interface CylinderCollider {
   y0: number;
   y1: number;
   lightPass?: boolean;
+  stands?: boolean;
   fall?: boolean;
+  low?: boolean;
 }
 
 /** A box turned about the vertical axis: walls, fences and houses at any angle. */
@@ -38,7 +42,9 @@ export interface OrientedBoxCollider {
   y0: number;
   y1: number;
   lightPass?: boolean;
+  stands?: boolean;
   fall?: boolean;
+  low?: boolean;
 }
 
 export type Collider = BoxCollider | CylinderCollider | OrientedBoxCollider;
@@ -56,6 +62,19 @@ export function colliderGap(c: Collider, x: number, z: number): number {
   if (c.kind === 'box') return Math.hypot(Math.max(c.min.x - x, 0, x - c.max.x), Math.max(c.min.z - z, 0, z - c.max.z));
   const q = toBoxFrame(c, x, z);
   return Math.hypot(Math.max(Math.abs(q.x) - c.hx, 0), Math.max(Math.abs(q.z) - c.hz, 0));
+}
+
+/** Whether a point is inside a collider. */
+export function inCollider(c: Collider, p: V3): boolean {
+  const [y0, y1] = c.kind === 'box' ? [c.min.y, c.max.y] : [c.y0, c.y1];
+  return p.y >= y0 && p.y <= y1 && colliderGap(c, p.x, p.z) === 0;
+}
+
+/** Whether two colliders are one solid, whoever holds which copy of it. */
+export function sameCollider(a: Collider, b: Collider): boolean {
+  if (a === b) return true;
+  if (a.kind === 'box') return b.kind === 'box' && (['x', 'y', 'z'] as const).every((k) => a.min[k] === b.min[k] && a.max[k] === b.max[k]);
+  return a.kind === b.kind && a.x === b.x && a.z === b.z && a.y0 === b.y0 && a.y1 === b.y1;
 }
 
 /** The xz rectangle around a collider, for bucketing. */
@@ -110,8 +129,9 @@ const NONE: readonly Collider[] = [];
 
 const GROUND_STEPS = 12;
 
-function pushOut(w: CollisionWorld, list: readonly Collider[], pos: V3, r: number, h: number, openEdge: boolean): void {
+function pushOut(w: CollisionWorld, list: readonly Collider[], pos: V3, r: number, h: number, openEdge: boolean, over: boolean): void {
   for (const c of list) {
+    if (over && c.low) continue;
     if (c.kind === 'box') {
       if (pos.x < c.min.x - r || pos.x > c.max.x + r || pos.z < c.min.z - r || pos.z > c.max.z + r) continue;
       if (pos.y + h <= c.min.y || pos.y >= c.max.y || w.off.has(c) || (openEdge && c.fall)) continue;
@@ -151,11 +171,11 @@ function pushOut(w: CollisionWorld, list: readonly Collider[], pos: V3, r: numbe
 /**
  * Pushes a standing capsule (feet at `pos`, radius `r`, height `h`) out of every collider and back onto
  * walkable ground. `openEdge` is the investigator in the open world: pits, bridge gaps, the shore and the
- * land's edge are walked onto, and the fall system takes them over there (a well has a wall, which stops them).
+ * land's edge are walked onto, and the fall system takes them over there (a well has a wall, which stops them). `over` is a mount, which knee-high things do not stop.
  */
-export function resolveCapsule(w: CollisionWorld, pos: V3, r: number, h: number, openEdge = false): void {
-  pushOut(w, w.colliders, pos, r, h, openEdge);
-  pushOut(w, w.near?.(pos.x - r, pos.z - r, pos.x + r, pos.z + r) ?? NONE, pos, r, h, openEdge);
+export function resolveCapsule(w: CollisionWorld, pos: V3, r: number, h: number, openEdge = false, over = false): void {
+  pushOut(w, w.colliders, pos, r, h, openEdge, over);
+  pushOut(w, w.near?.(pos.x - r, pos.z - r, pos.x + r, pos.z + r) ?? NONE, pos, r, h, openEdge, over);
   if (!openEdge) w.contain(pos, r);
 }
 

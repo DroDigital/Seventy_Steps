@@ -50,7 +50,7 @@ function farmhouse(c: Court, rear: number, front: number, half: number): number 
     last = cc;
   }
   c.add('fh_beam', mid, (first + last) / 2, { ...WOOD, face: 'front', length: first - last + 1.2, stretch: [1, 1.5, 3], y: top + 1.12 * k - 0.35 });
-  c.built('col_ridge', mid, (first + last) / 2, { face: 'front', size: [(first - last + 1.2) / 2, 0.15, 0.8], y: top + 1.12 * k - 0.05, walk: true }); // the Colour's fire along the ridge pole
+  c.built('col_ridge', mid, (first + last) / 2, { face: 'front', size: [(first - last + 1.2) / 2, 0.15, 0.8], y: top + 1.12 * k + 0.01, walk: true }); // the Colour's fire along the ridge pole
   c.add('px_chimney', mid, 1.2, { height: 14.5, tint: [0.62, 0.6, 0.58], keep: 0.15 });
   c.add('fh_hearth', mid + 1.6, 1.2, { face: 'front', tint: [0.62, 0.58, 0.55], keep: 0.2, s: 1.4 });
   c.add('fh_beam_lean', mid - 0.4, -4.4, { ...WOOD, face: 'front', s: 2.4, turn: 12 });
@@ -75,7 +75,7 @@ export const colour: ExtraFn = (c, h, base) => {
 
   // the pit beside the well (the well is the fight's own, at its heart): scorched earth walked over, and what little is left of the stone
   const pit: readonly [number, number] = [-6.2, -5.4];
-  c.add('wk_crater', pit[0], pit[1], { tint: [0.3, 0.29, 0.33], keep: 0.3, s: 0.72, walk: true });
+  c.add('wk_crater', pit[0], pit[1], { tint: [0.3, 0.29, 0.33], keep: 0.3, s: 0.72, stretch: [1, 0.34, 1], walk: true }); // (2026-12-22: its rim a low bank a foot is lifted over: a metre and more tall, it was sunk till nothing of it showed)
   c.add('wk_meteor', pit[0] + 2.2, pit[1] - 1.6, { s: 0.22, yaw: 0.6, tint: [0.36, 0.3, 0.3], keep: 0.3, walk: true }); // a flake of it, flung out
   c.built('col_stone', pit[0] + 0.2, pit[1] - 0.2, { size: [1.1, 1, 0.3], face: 'in', turn: 30, walk: true }); // what is left of the stone, split and sunk in the pit's floor to the ankle (it is walked over: no collider in the fight), its globules in the break
   c.built('col_shaft', 0, 0, { face: 'front', turn: 20 }); // the well's frame, and the Colour pouring up out of it into the sky (the well's own collider holds it)
@@ -87,7 +87,7 @@ export const colour: ExtraFn = (c, h, base) => {
   const [ba, bc, bs] = [26, 31.4, 1.6];
   c.add('wf_barn', ba, bc, { tint: [0.5, 0.48, 0.48], keep: 0.4, face: 'right', s: bs });
   c.add('ms_platform', ba, bc, { face: 'right', stretch: [1.9, 1.3, 2.1], tint: [0.07, 0.07, 0.08], keep: 0 });
-  c.built('col_ridge', ba, bc, { face: 'right', size: [5.2 * bs, 0.15, 0.9], y: 6.05 * bs - 0.05, walk: true }); // and along the barn's
+  c.built('col_ridge', ba, bc, { face: 'front', size: [4 * bs, 0.15, 0.9], y: 6.05 * bs - 0.1, walk: true }); // and along the barn's (2026-12-23: it lay across it, its ends in the air five metres over the roof's slopes)
   const yard = bc - 4.135 * bs - 0.2; // the barn's front
   const pen = ba - 8.4; // the cow yard's fence: rails from the barn's corner, then a few boards still up
   for (const y of [0.6, 1.1]) c.run('ms_rail', [pen, yard], [pen, yard - 8.5], { ...BRITTLE, y, stretch: [1, 2, 2], walk: true });
