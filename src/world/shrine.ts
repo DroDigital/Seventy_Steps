@@ -81,10 +81,10 @@ export function shrineColliders(x: number, y: number, z: number, yaw: number, st
   const [s, c] = [Math.abs(Math.sin(yaw)), Math.abs(Math.cos(yaw))];
   const box = (w: number, d: number, y0: number, y1: number): Collider => {
     const [hx, hz] = [(c * w + s * d) / 2, (s * w + c * d) / 2];
-    return { kind: 'box', min: { x: x - hx, y: y0, z: z - hz }, max: { x: x + hx, y: y1, z: z + hz } };
+    return { kind: 'box', min: { x: x - hx, y: y0, z: z - hz }, max: { x: x + hx, y: y1, z: z + hz }, stands: true };
   };
   const [w, , d] = SHRINE.steps[0];
   const out = [box(w, d, y - 0.3, y + PLINTH), box(SHRINE.stone.base, SHRINE.stone.depth, y - 0.3, y + PLINTH + SHRINE.stone.height)];
-  for (const i of stones) out.push({ kind: 'cylinder', ...stoneAt(i, x, z, yaw), y0: y - 0.3, y1: y + SHRINE.lesser[i][3] });
+  for (const i of stones) out.push({ kind: 'cylinder', ...stoneAt(i, x, z, yaw), y0: y - 0.3, y1: y + SHRINE.lesser[i][3], stands: true });
   return out;
 }

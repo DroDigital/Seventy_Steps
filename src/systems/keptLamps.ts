@@ -33,7 +33,7 @@ export function keptLampSystem(g: Game): void {
     const c = mine.get(s.id);
     if (want && !c) {
       const y = g.world.ground(s.x, s.z);
-      const post: Collider = { kind: 'cylinder', x: s.x, z: s.z, radius: KEPT_POST.radius, y0: y - KEPT_POST.below, y1: y + KEPT_POST.above };
+      const post: Collider = { kind: 'cylinder', x: s.x, z: s.z, radius: KEPT_POST.radius, y0: y - KEPT_POST.below, y1: y + KEPT_POST.above, stands: true };
       g.world.colliders.push(post);
       mine.set(s.id, post);
     } else if (!want && c) {

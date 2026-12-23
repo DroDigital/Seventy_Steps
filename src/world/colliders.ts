@@ -12,7 +12,8 @@ export interface BoxCollider {
   kind: 'box';
   min: V3;
   max: V3;
-  lightPass?: boolean; // a coarse movement proxy for an open lantern cage, not an opaque light blocker
+  lightPass?: boolean; // a coarse movement proxy for an open lantern cage or a window's bars, not an opaque light blocker
+  stands?: boolean; // it only stands in its place, as a pillar, a statue or a tree does, and parts it from no other, as a wall does: a light beyond it still shows (render/lightSight.ts)
   fall?: boolean; // a drop: the investigator falls through; everyone else is still pushed out
 }
 
@@ -24,6 +25,7 @@ export interface CylinderCollider {
   y0: number;
   y1: number;
   lightPass?: boolean;
+  stands?: boolean;
   fall?: boolean;
 }
 
@@ -38,6 +40,7 @@ export interface OrientedBoxCollider {
   y0: number;
   y1: number;
   lightPass?: boolean;
+  stands?: boolean;
   fall?: boolean;
 }
 

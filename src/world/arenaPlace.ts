@@ -20,12 +20,12 @@ import { editInPlace } from './edits/editApply';
 import type { Collider } from './colliders';
 import { landHeight } from './land';
 import type { SpawnPoint, WorldLayout } from './placements';
-import { propColliders, type Prop } from './props';
+import { propColliders, standing, type Prop } from './props';
 import { flattenPad, type Pad } from './sitePads';
 
 /** A dressing prop's collider into the world (fires have none). */
 export function propCollide(p: Prop, collide: (c: Collider) => void): void {
-  for (const c of propColliders(p)) collide(c);
+  for (const c of standing(p, propColliders(p))) collide(c);
 }
 
 /** The level ground an arena without a house asks of the land: beyond its ring, fading out over `blend`. */
@@ -79,8 +79,8 @@ export function placeArena(w: WorldLayout, region: RegionDef, p: XZ, a: ArenaSit
     const t = (k / n) * Math.PI * 2;
     return { x: p.x + Math.cos(t) * ring, z: p.z + Math.sin(t) * ring, radius: 0.7, height: 2.5 + 3 * hash2(k, n, WORLD.seed) };
   });
-  for (const s of stones) collide({ kind: 'cylinder', x: s.x, z: s.z, radius: s.radius, y0: y - 0.3, y1: y + s.height });
-  if (a.well) collide({ kind: 'cylinder', x: p.x, z: p.z, radius: 2.75, y0: y - 12, y1: y + 0.9 });
+  for (const s of stones) collide({ kind: 'cylinder', x: s.x, z: s.z, radius: s.radius, y0: y - 0.3, y1: y + s.height, stands: true });
+  if (a.well) collide({ kind: 'cylinder', x: p.x, z: p.z, radius: 2.75, y0: y - 12, y1: y + 0.9, stands: true });
   w.arenas.push({ region: region.id, x: p.x, z: p.z, y, radius: a.radius, well: !!a.well, bosses: a.bosses, stones, decor, front, ground: set?.ground, air: set?.air, candle: set?.candle, house });
   // The floor the fight is held on (2026-12-14, asked for: no unseen wall inside the seen ones): the whole court to its wall's middle line,
   // where its colliders stop a body first, and the gate's opening holds it; with no house, its ring of stones.

@@ -207,9 +207,19 @@ export function propWalls(p: Prop): Collider[] {
 
 /** The colliders the world holds for a prop (round 112): a house's walls and its wing, bay and porch posts; any other prop its one collider, as before round 110 (a model's boxes are the planner's: `propColliders`). */
 export function worldColliders(p: Prop): Collider[] {
-  if (p.kind === 'house' || p.kind === 'cone' || p.kind === 'block') return propColliders(p);
+  if (p.kind === 'house' || p.kind === 'cone' || p.kind === 'block') return standing(p, propColliders(p));
   const c = propCollider(p);
-  return c ? [c] : [];
+  return c ? standing(p, [c]) : [];
+}
+
+/** How broad a thing may be for the light to fall past it, metres from its middle, and how deep for its breadth: what is flatter is a piece of a wall, however short. */
+const PASSED = { reach: 3.6, depth: 0.4 } as const;
+
+/** Solids of a prop as the world holds them: each that only stands in its place, as a column, a statue, a tree or a boulder does, and parts it from no other, as a wall or a house does, says so (colliders.ts `stands`). */
+export function standing(p: Prop, solids: readonly Collider[]): Collider[] {
+  if (p.kind === 'house') return [...solids];
+  const passed = (c: Collider): boolean => (c.kind === 'cylinder' ? c.radius <= PASSED.reach : c.kind === 'obox' && Math.hypot(c.hx, c.hz) <= PASSED.reach && Math.min(c.hx, c.hz) >= PASSED.depth * Math.max(c.hx, c.hz));
+  return solids.map((c) => (passed(c) ? { ...c, stands: true } : c));
 }
 
 /** How far a prop's colliders reach from its centre (0 when it has none): half the box that holds them. */

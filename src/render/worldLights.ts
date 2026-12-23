@@ -52,6 +52,7 @@ export interface LightSpot {
   burns?: Burns; // what burns here where its kind does not say: a bowl of coals lit as a torch is, a candle's wick (render/fireSeat.ts)
   wicks?: readonly (readonly [number, number, number, number?])[]; // each of its small flames' foot, in the world: a candelabrum's candles, one light among them (the fourth number: how tall it is beside its fellows)
   held?: readonly Collider[]; // the solids it stands within, its own thing's or another's the world holds as one block (a pyre, a bowl in an idol's lap, a censer by a column's shaft and over its foot): they neither hide the light (lightSight.ts) nor shut it in (lampShadows.ts)
+  on?: readonly Collider[]; // the solids whose head it burns on, a tower's: they shade what is under them and hide nothing of it, for its flames stand over their edge (2026-12-23, lightSight.ts)
   bed?: number; // how wide its fire and its coals lie, as a share of what a fire of its size does (a narrow basket's, a great bowl's; 0: no coals)
   leans?: readonly [number, number, number]; // the way its flames go, of length 1, where that is not up: out of a carven daemon's mouth
   hue?: FlameHue; // the colour its fire burns in, and lights with, where that is not the common one: Tsath's blue, an engine's flare
