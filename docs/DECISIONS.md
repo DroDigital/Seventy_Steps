@@ -1627,4 +1627,4 @@ Asked: "improve the HUD". No more was said, so it was photographed in ten states
 - **How near a level is.** Only a mark said that a level was within reach, and nothing said how far off it was. A thin line under the Echoes fills toward the cheapest level left to buy, turns green with the mark, and is gone when every level is bought. The count's thousands are parted as the language parts them (`grouped`); the menus' prices are left as they are.
 - **The quiet walk gives way to a count that changes.** The bars rest at three tenths when nothing threatens, so what was picked up was written where it could not be read. A change of anything carried, or a press refused, brings them back for their seven seconds.
 - Left alone: how dim the quiet walk is, the minimap, the quest line, the plates over foes and the horror's bar, which read well in the pictures.
-- `tests/hudAnswers.test.ts`.
+- `tests/hudAnswers.test.ts`; `tests/buttonNames.test.ts` holds every button a prompt names, on each kind of pad and on the keyboard as it is bound, to the one the input reads.
