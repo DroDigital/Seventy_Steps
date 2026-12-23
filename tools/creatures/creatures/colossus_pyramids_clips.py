@@ -262,23 +262,6 @@ def death():
     return c.layer(alive(n, .35, ends=n)).layer(apply_swells(n, ends=n))
 
 
-def act(name: str, frames: int, roar: float):
-    c = Clip(name, frames, base=REST)
-    c.key(0, **REST)
-    c.key(frames * .18, 'smooth', hips=(-.15, -.22, -.09), chest=(3, -3, 2),
-          handL=(HL_REST[0] + .12, HL_REST[1] + .64, HL_REST[2] + .12))
-    c.key(frames * 0.35, 'smooth', hips=(0.0, -0.10, 0.0), chest=(-8.0 * roar, 0.0, 0.0),
-          neck=(-12.0 * roar, 0.0, 0.0), head=(-18.0 * roar, 0.0, 0.0), jaw=(34.0, 0.0, 0.0),
-          handL=(HL_REST[0], HL_REST[1] + 0.90, HL_REST[2] + 0.40),
-          handR=(HR_REST[0], HR_REST[1] + 0.90, HR_REST[2] + 0.40),
-          morph_heave=0.65, t_extL=0.95, t_extR=0.95, paw_snapL=0.85, paw_snapR=0.85, paw_fanL=0.8, paw_fanR=0.8)
-    c.key(frames * .57, 'smooth', handL=HL_REST, hips=(.13, -.18, .07))
-    c.key(frames * 0.72, 'smooth', handR=HR_REST, hips=(0.0, -0.10, 0.0), chest=(4.0, 0.0, 0.0),
-          head=(4.0, 0.0, 0.0), jaw=(12.0, 0.0, 0.0), morph_heave=0.25, t_extL=0.45, t_extR=0.45)
-    c.key(frames, 'smooth', **REST)
-    return c.layer(alive(frames, 0.75, ends=frames)).layer(apply_swells(frames, ends=frames))
-
-
 def stoop():
     """Recovery stoop: Colossus bows chest, neck, and Sphinx head down low between grounded forepaws."""
     n = 120
@@ -345,12 +328,13 @@ def carriage(clip, stage):
 
 
 def clips(sk):
+    import colossus_pyramids_arrive as come
     import colossus_pyramids_blows as blows
     import colossus_pyramids as model
     out = [carriage(reveal(), 0)]
     for stage in (0, 1):
         for c in [idle(), gait(False), gait(True), turn(), stoop(), *[hurt(s) for s in ('front', 'back', 'left', 'right')],
-                  stagger(), death(), act('arrive', 110, .8), *blows.clips()]:
+                  stagger(), death(), come.arrive(REST, HL_REST, HR_REST, alive, apply_swells), *blows.clips()]:
             if c.name in model.STAGES:
                 if not stage:
                     continue

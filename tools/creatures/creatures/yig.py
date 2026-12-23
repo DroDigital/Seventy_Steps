@@ -258,7 +258,10 @@ CARRY = {}
 
 
 def solve(sk, ch):
-    return limbs(sk).solve(sk, ch)
+    rot, pos, said = limbs(sk).solve(sk, ch)
+    if 'root_at' in ch:  # (all of him carried: up out of the ground, at his arrival)
+        pos['root'] = ch.v('root_at')
+    return rot, pos, said
 
 
 def clips(sk):

@@ -17,6 +17,11 @@ each needs and the doc that explains it.
 - `node tools/creatures/hurt_bake.mjs <id> [more] | --all | --check` (2026-12-07): bakes a creature model's hurt shape (each part's
   capsules through every clip) into `src/data/hurt/shapes/<id>.ts`; rerun after every `build.py` of that creature (`npm run check`
   fails on a stale bake); `--check` only names the stale ones. It prints how far each colossus's parts stand inside its capsule.
+- `python3 -I tools/creatures/reclip.py <id> --clips arrive [--dry] [--no-hit] [--sheet out.png [--frames 0,40,80] [--views q34,front] [--span 4]]`
+  (2026-12-23): solves the named clips of a creature's module and writes them into its shipped `.s7m`, new or in the place of the old; the skin, the
+  pages and every other clip keep their bytes, so a creature whose Tripo body is not in the repository can be given a clip. Holds them to the seams and the
+  self-hit pass; `--dry` writes nothing. `--prove idle,phase` solves clips the file already has and says how far they lie from it. Then
+  `hurt_bake.mjs <id>` and `check.py <id>`. Not for a bodiless one (`form`: `build.py`).
 - The self-hit pass faster to iterate on (2026-12-11, docs/CREATURE_MODELS.md "Foreseen by capsules"): `python3 -I
   tools/creatures/capcheck.py <id> [--clip name ...] [--frames 0,9,18|10-40] [--work <dir>]` solves the clips itself (across the
   cores; `SOLVE_JOBS=<n>`) and measures every frame by capsules, each pair the self-hit pass would measure, in seconds: the pairs of

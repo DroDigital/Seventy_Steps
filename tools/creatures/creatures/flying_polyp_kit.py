@@ -701,7 +701,8 @@ def aim_pod_pose(sk, wq_parent, wp_parent, spec, target_body: np.ndarray, ext: f
 
     pts = [root_world]
     cum_len = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(rest, axis=0), axis=1))])
-    max_y = height * 0.94
+    base = sk.index('base')
+    max_y = height * 0.94 + max(0.0, float(wp_parent[base][1] - sk.head[base][1]) - 0.1)  # (a body borne up off the ground takes its own top with it)
     for k in range(1, n + 1):
         t = k / n
         arc = sin(pi * t)

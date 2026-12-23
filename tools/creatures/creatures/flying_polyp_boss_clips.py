@@ -13,6 +13,7 @@ from math import cos, pi, sin, tau
 from keykit import Clip
 from motion import wander
 
+import flying_polyp_boss_arrive as come
 import flying_polyp_boss_body as bd
 import flying_polyp_kit as kit
 
@@ -139,19 +140,6 @@ def death():
           podL0_ext=0.35, podR0_ext=0.35, podL2_ext=0.35, podR2_ext=0.35, veil_flare=0.4)
     c.key(n, 'smooth', base_at=(0.0, -0.18, 0.0), core=(5.0, 0.0, 0.0), morph_sink=1.0, veil_flare=0.0)
     return c.layer(_swells())
-
-
-def act(name: str, frames: int, pitch: float):
-    c = Clip(name, frames, base=REST)
-    c.key(0, **REST)
-    c.key(frames * 0.32, 'smooth', core=(-6.0 * pitch, 0.0, 0.0), morph_swell=0.42, veil_flare=0.8,
-          podL0_ext=0.55, podR0_ext=0.55, podL1_ext=0.50, podR1_ext=0.50,
-          podL0_aim=(1.6, 3.9, 1.8), podR0_aim=(-1.6, 3.9, 1.8),
-          podL1_aim=(2.2, 3.1, 1.2), podR1_aim=(-2.2, 3.1, 1.2),
-          vort_spin=24.0, vort_out=0.8)
-    c.key(frames * 0.68, 'smooth', core=(6.0 * pitch, 0.0, 0.0), morph_sink=0.18, veil_flare=0.65, vort_spin=-18.0)
-    c.key(frames, 'smooth', **REST)
-    return c.layer(alive(frames, 0.9, ends=frames)).layer(_swells())
 
 
 # --- §9 Boss Moveset Clips ---
@@ -305,10 +293,7 @@ SHOWS = {
         ('mass', 4, 22, 68, 92, 0.90),
         *[('pod' + s, 10, 26, 56, 82, 0.92) for s in ('L0', 'R0', 'L1', 'R1')],
     ],
-    'arrive': [
-        ('mass', 6, 26, 76, 104, 0.88),
-        *[('pod' + s, 14, 34, 68, 94, 0.85) for s in ('L0', 'R0', 'L1', 'R1')],
-    ],
+    'arrive': come.SHOWS,
     'polyp_wind': [('mass', 6, 18, 46, 68, 0.90)],
     'polyp_grip': [
         ('mass', 8, 22, 64, 86, 0.90),
@@ -330,6 +315,8 @@ SHOWS = {
         *[('pod' + s, 6, 18, 52, 74, 1.0) for s in ('L0', 'R0', 'L2', 'R2')],
     ],
 }
+
+LAPSES = {'arrive': come.LAPSES}  # when nothing of it is to be seen at all (render/models/modelShows.ts)
 
 
 def phase():
@@ -411,7 +398,7 @@ def clips(sk):
                 stagger(), polyp_wind(), polyp_grip(), polyp_lash()]
 
     gale, end = polyp_gale()
-    first = common() + [act('arrive', 104, -.7), gale, polyp_gale_burst(end), phase()]
+    first = common() + [come.arrive(REST, alive, _swells), gale, polyp_gale_burst(end), phase()]
     late = common() + [death(), polyp_burst(), polyp_whistle()]
     return [moving(c) for c in first] + [moving(c, True) for c in late]
 

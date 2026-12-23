@@ -209,7 +209,8 @@ ropes afloat, swinging after the hips each a little late), `run` (36: long and l
 behind her, still afloat),
 `turn` (44: the eyes go round first and the body after), four hurts (24 each: jarred from her stillness, the head snapped, the ropes
 whipped after it), `stagger` (34: the head thrown back and the lips parted, the ropes flung up, and she composes herself), `death` (80,
-below), `arrive` (160: composed, her eyes on you, the coils tightening as she speaks), `phase` (120: the ten ropes, afloat, rise higher and
+below), `arrive` (384, 2026-12-23; `medusa_gorgon_arrive.py`: turned from you, a hand held out to the ropes as to a beast; her face comes round and the eyes are on you as the picture goes gold, for "she came within an ace of
+completely hypnotising me"; she sways and the ropes after her; on the last hiss they tighten about her head), `phase` (120: the ten ropes, afloat, rise higher and
 part about her head like a hood, the drift moving along them, and sink again), `speak` (60, a loop the game lays over what plays while she speaks: the jaw
 small and slow), and her eight blows. `guardBreak` and `parried` play `stagger`, `evade` plays `run` (`BORROWS`). Her jaw moves in
 `speak`, `arrive`, `phase` and `death` (`tests/cinemaMore.test.ts`: she speaks).

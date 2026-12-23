@@ -5624,3 +5624,34 @@ Decisions 8–12 of Phase 18, as accepted. What they needed beyond their words:
   stove in, and his last phase ran 80 seconds instead of ten. His own court (48 m) is wide enough and her berth there is where it was.
 - **He never loses a lit ship.** Backed out over the ring's edge she was past what his eyes keep, and after his grace the fight reset under her crew.
 - **His row**: 0.67 lives at his first journey (0.63 before), 0.20 at the cap (0.19).
+
+## 2026-12-23: seventeen arrivals (asked for: "complete all 12 and also Hastur, Yig, Nug, Yeb and Bokrug")
+
+Every boss with a 3D model and an arrival scene of its own now does something in it. Five had a clip that no scene played (the Colossus, Medusa, the
+Whisperer, Wilbur Whateley, the Polyp Swarm), seven had none (Keziah Mason, the Colour, the Black Man, the Outsider, Doctor Muñoz, Charles le Sorcier, the
+Elder Shoggoth), and five were brought nearer their sources. What each does, and which of it is the tale's, is on its sheet; the quotations were
+checked against the stories' texts at hplovecraft.com.
+
+- **The scenes keep their sounds, their captions and their lengths**, and all but four their shots: the bodies are keyed to them, not the other way about.
+  Keziah Mason, Medusa, the Black Man and Doctor Muñoz were first seen from behind the investigator, twenty metres off, where a body of a man's size is
+  a few pixels high and what it did was lost. Keziah's and Medusa's first shots are now near them (the investigator is in their last ones); the other
+  two's cut in after a second.
+- **The Whisperer's clip is as it was** (one stiff nod): in the tale he never moves, and that is the clue. Only its scene had not bid it.
+- **What is invented is said to be.** Lovecraft never describes Nug, Yeb or Yig's coming, only names Hastur, and gives Bokrug as an idol. Nug and Yeb come up
+  out of the ground because they are worshipped under it; each looks to where the other stands in the arena (Yeb is on Nug's right). Hastur's tatters
+  and his Sign are Robert W. Chambers's. Bokrug is half buried, as his idol was found.
+- **Written into the shipped models** (`tools/creatures/reclip.py`), not built again: their Tripo bodies are not in the repository, and building again would
+  have changed bytes nobody asked to have changed. Only the clips differ. The Colour, which is code alone, was built.
+- **What passes into what under the ground is not measured** (`selfhit.py` `BURIED`, 5 cm down): a body folded to come up out of the earth is folded into
+  itself, and nobody can see it. The rule only lets more through, so the pass keeps its version and every kept result stands.
+- **The Polyp Swarm is not drawn at all in a lapse** (`unseen.lapses` in the model, a clip's frames `from`, `to`; `render/models/modelShows.ts`): "temporary lapses of
+  visibility". Its shimmer when unseen in the fight is as it was: this is only for the frames a clip names.
+- **A boss's decoys wait for its arrival to be over** (`systems/realityTricks.ts`): the Polyp Swarm's first stood in plain sight while the caption said there was
+  nothing there. It holds for every boss with the `decoys` hook.
+- **Into an act of the whole body no bone takes longer than the act gives it** (`render/models/modelPlayer.ts`): a model's `settle`, by which Yig's coil unwinds as he
+  sets off, was laid over his arrival too, and his tail came in late.
+- **The Whisperer nods where he can be seen to**: his clip was timed to his first words, when the lens is still behind the investigator; the scene bids it
+  as the lens is on his face.
+- **Nug's skin draws out into a web under a raised fist.** It does the same in its `nug_pound`: the weights of the shipped body, which this did not touch. The
+  arrival keeps the fists low.
+
