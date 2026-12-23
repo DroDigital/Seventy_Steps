@@ -39,8 +39,8 @@ const modelOf = (id: string): CreatureModel => {
   return parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
 };
 const shaped = files.filter((id) => !HURT_DATA[id]?.keep);
-/** Colossi with no room among their legs (2026-12-13): the Dunwich Horror's egg hangs low over two dozen legs "like hogsheads" packed side by side, its trunks about them, so nothing is clear within its band. */
-const SOLID = ['dunwich_horror'];
+/** Colossi with no room among their legs (2026-12-13): the Dunwich Horror's egg hangs low over two dozen legs "like hogsheads" packed side by side, its trunks about them, so nothing is clear within its band. Rhan-Tegoth's globe hangs as low between his six limbs, and the hide he feeds on under it (2026-12-22). */
+const SOLID = ['dunwich_horror', 'rhan_tegoth'];
 
 /** The parts a morph puts away (the meta's `hides`), as the bake reads them: [morph's index, the capsules hidden, the capsule they are drawn into]. */
 function hidesOf(model: CreatureModel): [number, number[], number][] {

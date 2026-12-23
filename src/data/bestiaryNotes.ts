@@ -88,7 +88,7 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   hastur: 'Hastur the Unspeakable, He Who Is Not To Be Named, in the black lake beside Carcosa. His name must not be said three times. It is easy to hear it said twice.',
   tsathoggua: 'The toad-god of Zhothaqquah, dozing in black N\'kai beneath K\'n-yan. He is not cruel, and he is not kind, and the ones he eats have not asked for kindness.',
   ghatanothoa: 'Ghatanothoa on Mount Yaddith-Gho: the thing whose sight turns flesh to stone and leaves the brain alive in it. Priests hid in the mountain\'s cave to cover their faces.',
-  rhan_tegoth: 'Rhan-Tegoth, the Horror in the Museum: a pallid, six-limbed, ruffed thing on a black throne in a wax museum, fed on blood.',
+  rhan_tegoth: 'Rhan-Tegoth, the Horror in the Museum: ten feet high even crouched, six-limbed, its whole dark hide a fur of little mouths. It came from the warm seas of Yuggoth, and it starts forward from an ivory throne when it has been fed.',
   yig: 'Yig, the Father of Serpents, merciful to snakes and unkind to those who harm them. The plains tribes say he is the god of the grass, and he does not forget.',
   bokrug: 'Bokrug, the great water-lizard, whose sea-green idol the beings of Ib danced before. Sarnath slew them, took the idol, and kept a rite in detestation of Bokrug a thousand years, until DOOM came to Sarnath.', // (2026-12-22, Phase 16 decision 4: the tale's note)
   nug: 'Nug and Yeb, twin gods from the pits of Yoth, spawned of Yog-Sothoth. Nug wears the dark. All it asks is that its sleep go undisturbed.',

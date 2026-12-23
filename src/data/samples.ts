@@ -147,6 +147,21 @@ export const SAMPLE_SETS = {
   bokrugFin: set(takes('bokrug_fin', 1), 0.8, [0.97, 1.03]),
   greatGust: set(takes('great_gust', 1), 0.6, [0.96, 1.04]),
   greatHowl: set(takes('great_howl', 1), 0.6, [0.98, 1.03]),
+  // Rhan-Tegoth's (2026-12-22, Phase 18b; ElevenLabs sound effects): the low cracked baying down his proboscis, the gurgle he idles with and the bark he
+  // gives when struck; many small mouths feeding, one of them alone, the dry hide wrung, cracking, flung down and falling to flakes; the breath he fills
+  // himself with, a sniff at the air, and a claw snapping shut
+  rhanTrumpet: set(takes('rhan_trumpet', 2), 0.62, [0.8, 0.88]),
+  rhanMoan: set(takes('rhan_moan', 2), 0.5, [0.85, 0.98]),
+  rhanHurt: set(takes('rhan_hurt', 2), 0.45, [0.72, 0.86]),
+  rhanDrink: set(takes('rhan_drink', 1), 0.6, [0.92, 1.08]),
+  rhanSuck: set(takes('rhan_suck', 2), 0.6, [0.85, 1.1]),
+  rhanWring: set(takes('rhan_wring', 2), 0.75, [0.9, 1.05]),
+  rhanCrack: set(takes('rhan_crack', 1), 0.75, [0.88, 1.08]),
+  rhanFlop: set(takes('rhan_flop', 1), 0.8, [0.86, 1]),
+  rhanCrumble: set(takes('rhan_crumble', 1), 0.7, [0.92, 1.05]),
+  rhanFill: set(takes('rhan_fill', 1), 0.7, [0.88, 0.98]),
+  rhanSniff: set(takes('rhan_sniff', 2), 0.4, [0.78, 0.95]),
+  rhanSnap: set(takes('rhan_snap', 2), 0.6, [0.8, 0.95]),
   // creatures, a family to a set (round 20: data/creatureSounds.ts says whose is whose): calls, cries when struck, and dying
   troll: set(takes('troll', 3), 0.4, [0.85, 1.1]),
   beast: set(takes('beast', 4), 0.55, [0.85, 1.1]),

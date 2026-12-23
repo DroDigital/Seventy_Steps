@@ -82,6 +82,7 @@ export const OWN_STEP: Readonly<Record<string, { set: SampleSetId; gain: number;
     high_priest: { set: 'flesh', gain: 1.4, pitch: 0.62, feet: { hind: 2, fore: 0, walk: 0.34, run: 0.6, soft: true } }, // "the stealthy padding of shapeless paws on the stones behind him", under the silk and out of it (2026-12-22, Phase 16c)
     bokrug: { set: 'smack', gain: 2.4, pitch: 0.5 }, // a great water-lizard's broad webbed feet, wet from the lake, slapped down one after another (2026-12-22, Phase 16d)
     great_ones: { set: 'smack', gain: 0.7, pitch: 0.88 }, // a dancer's bare soles, light on the onyx, where its height would have it tread like a giant (2026-12-22, Phase 16d)
+    rhan_tegoth: { set: 'smack', gain: 0.7, pitch: 0.5, feet: { hind: 2, fore: 4, walk: 0.3, run: 0.62, soft: true }, gap: 0.08 }, // wet paws on stone, six of them, each heavy as a man (2026-12-22, Phase 18b)
     yeb: { set: 'click', gain: 2, pitch: 0.55, feet: { hind: 2, fore: 2, walk: 0.35, run: 0.55 } }, // the black twin's model steps its four thorned supports, talons on stone (2026-12-21, Phase 15d)
   }),
 };

@@ -87,7 +87,7 @@ export const FR_CREATURESLAST: StoryTable = {
   rhan_tegoth: {
     "Rhan-Tegoth": "Rhan-Tegoth",
     "The Horror in the Museum": "L'Horreur dans le musée",
-    "Rhan-Tegoth, the Horror in the Museum: a pallid, six-limbed, ruffed thing on a black throne in a wax museum, fed on blood.": "Rhan-Tegoth, l'Horreur dans le musée : une chose blafarde, à six membres et à collerette, sur un trône noir dans un musée de cire, nourrie de sang.",
+    "Rhan-Tegoth, the Horror in the Museum: ten feet high even crouched, six-limbed, its whole dark hide a fur of little mouths. It came from the warm seas of Yuggoth, and it starts forward from an ivory throne when it has been fed.": "Rhan-Tegoth, l'Horreur dans le musée : dix pieds de haut même accroupi, six membres, et tout son cuir sombre n'est qu'une fourrure de petites bouches. Il vint des mers chaudes de Yuggoth, et il s'élance d'un trône d'ivoire quand on l'a nourri.",
     "He woke in a wax museum": "Il s'éveilla dans un musée de cire",
     "Back on its ivory throne, it waits for a feeding that will not come.": "De retour sur son trône d'ivoire, il attend un repas qui ne viendra pas.",
   },

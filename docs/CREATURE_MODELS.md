@@ -181,7 +181,12 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   the dart tube and the pouch `p1`, 62 bones, 17 clips, `eryx_*`) and `yekubian` (Tripo HD `a2`, unrigged, bent in an L on our own
   104-bone skeleton; one arm `p2` set four times, one leg `p2` twelve times, the comb and the box `p1`, its spikes the
   man-lizard’s tentacle; seven morphs, 17 clips, `yekub_*`), each `check.py` clean and photographed by moon, by lantern and in the
-  open world. No power was changed. 18b (Rhan-Tegoth and his throne) and 18c (Hastur) wait.
+  open world. No power was changed.
+- **Phase 18b is built** (2026-12-22): Yuggoth, part 2, `rhan_tegoth` (17,000 / 8,200 / 3,500 triangles, 1024 px page) and the ivory
+  throne of his hall (`src/render/ivoryThrone.ts`, in code). His torso, head, limb `p1` set six times, claw `p1` six times, lock
+  eight times, tuft and hide are Tripo HD parts made alone, unrigged, on our own 107-bone skeleton; each of the 702 hairs of his coat
+  is a filament of the one tuft; ten morphs, 32 clips, `rhan_*`; `check.py` clean, photographed by moon, by lantern and in his
+  hall. No damage was changed. 18c (Hastur) waits.
 - **Phase 16d is built** (2026-12-22): the Dreamlands, part 4, the last two horrors of Phase 16, at the horror's budget
   (14,000 / 6,800 / 3,000 triangles, 1024 px page): `bokrug` (Tripo HD `a3`, unrigged, its muzzle widened, its head and tail
   grown and its own sail cut away; the fin `p1` and four fronds of the lake-weed `p1` Tripo parts of their own; our own 79

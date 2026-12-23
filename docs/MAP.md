@@ -466,6 +466,17 @@ New work adds its line here, not to CLAUDE.md.
   What a killing cut takes off any model, falling until it lies: `render/models/modelLie.ts` (pure: one solid body in the upright
   plane of the blow; `cutLoose`, `fall`, `floorUnder`), called by `modelGore.ts`; `tests/modelLie.test.ts` holds every body a blade
   parts to it.
+- 2026-12-22, Phase 18b, Rhan-Tegoth: his reshaped blows in `data/bossMovesDeep.ts`; his throne, `src/render/ivoryThrone.ts`
+  (`ivoryThroneOn`: the steps, the seat, nine tusks and what is carved on them), which `hallWalls.ts` builds where `hallLore.ts` has
+  `far: 'ivory'`; his sounds, `public/audio/sfx/rhan_*` (`samples.ts`, `creatureSounds.ts`, `CLIP_SOUNDS.rhan_tegoth`).
+  His model: `tools/creatures/creatures/rhan_tegoth*.py` (107 bones; `_pieces` the globe, the head, its eyes and gills cut from
+  Tripo’s; `_tubes` a limb, a lock or a filament drawn out straight and laid along any line; `_limbs` one limb and claw six times,
+  one lock eight and the hide; `_fur` the filaments; `_whole` all of it joined, with `twins` and `lighter`; `_arc` the curve of a
+  limb, one for the rest pose and every frame; `_rig`, `_solve` channels into bones; `_morphs` the fur’s waves, the gills, the lids,
+  the hide wrung; `_life` how he is carried in each half and what never rests; `_ways` the ways a blow is keyed by; `_gait`,
+  `_clips`, `_blows`, `_feast` the three in a row, `_fed` the second half’s, `_fall`, `_phase` his arrival and the wringing;
+  `_paint`); `src/data/hurt/shapes/rhan_tegoth.ts`. A piece laid many times has one place on the page: `twins` in a creature’s
+  module, `shared` in `tools/creatures/mesh_alt.py`; a body that thins its own far levels: `lighter` in its module (`build.py`).
 - 2026-12-22, Phase 18 on paper, Yuggoth. [The review](CREATURE_REVIEWS.md#phase-18-decisions) covers §§69–72, the movesets
   of the man-lizard and the Yekubian and the attack tables of Rhan-Tegoth and Hastur. The sheets are
   `docs/creature_models/{venusian_man_lizard,yekubian,rhan_tegoth,hastur}.md`.

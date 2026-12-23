@@ -333,3 +333,13 @@ Universal License"; no credit is required). The author's painted frames (public/
   01a29e35-7416-7129-ae93-8f725afe149b, part `p1`, GLB export 01a29e3a-471c-72a7-8d79-f727d20abdb5); the parts joined to one body,
   the long hair cut into its locks, the skeleton, weights, morphs, clips, blows, paint and hurt bake made in this repository
   (docs/creature_models/great_ones.md).
+- `rhan_tegoth.s7m` (Phase 18b, 2026-12-22): Rhan-Tegoth, his torso, head, limb, claw, lock, tuft of fur and hide generated with
+  Tripo AI on the author's account from the sheet's prompts (text to model; body task 01a29fc0-360f-780a-be4d-66d140657b95, gen `a1`,
+  GLB export 01a29fc1-b805-7124-b2a9-21a1a8afa025, its globe alone; head task 01a29fc5-3cfa-7747-9c51-a28a62c533e1, part `p1`, GLB
+  export 01a29fc8-0d04-7656-a58e-935109497988; limb task 01a29fc0-5500-71e1-bc92-358a0753b0a1, part `p1`, GLB export
+  01a29fc1-e583-7dc6-99d0-5d8a26ebf8a4, set six times; claw task 01a29fc2-e539-7140-abd3-e84d23723128, part `p1`, GLB export
+  01a29fc4-603b-7706-80c1-27ac0418d94f, set six times; lock task 01a29fc1-e871-769f-8a22-e7debecf6408, part `p1`, GLB export
+  01a29fc3-2250-70c6-b912-0ad0fb454911, set eight times; tuft task 01a29fc1-ebf2-77c7-b784-e50fc5602f45, part `p1`, GLB export
+  01a29fc3-23f8-7c60-b9d8-71e83b633ce2; hide task 01a29fc3-3ec3-749d-9907-35882b9a50b4, part `p1`, GLB export
+  01a29fc5-5432-752c-87e1-6676a2955538; none rigged by Tripo), their joining, skeleton, weights, morphs, clips, blows, paint and hurt
+  bake made in this repository (docs/creature_models/rhan_tegoth.md).
