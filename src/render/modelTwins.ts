@@ -9,7 +9,7 @@
 const TWINNED_IDS: readonly string[] = [
   'ay_hangar', 'crypt_small', 'cu_curtains', 'eg_pylon', 'flag_pirate', 'gate_alien_l', 'gate_iron_l', 'gate_iron_r', 'gate_timber_frame',
   'gate_timber_l', 'gate_timber_r', 'hc_castle', 'kf_pulley', 'lb_florence', 'lb_reagent', 'lb_round', 'mg_case', 'mg_jar', 'ms_shed_a', 'ms_shed_b',
-  'og_gramophone', 'ph_bottle', 'ph_mirror', 'ph_roots', 'px_armillary', 'px_drum', 'px_dune', 'px_fang', 'px_fang_big', 'px_hedge', 'px_hull',
+  'og_gramophone', 'ph_bottle', 'ph_mirror', 'ph_roots', 'px_drum', 'px_dune', 'px_hedge',
   'px_mast', 'px_prism', 'px_trough', 'px_well', 'rn_cart', 'rocks_sand_a', 'rocks_sand_b', 'rocks_tall', 'shovel_dirt', 'sw_bars', 'sw_grille',
   'sw_pipe_huge', 'tp_col_base', 'tp_doorway', 'uv_hourglass', 'wf_barn', 'wk_crypt', 'wk_crystal', 'wk_keeper', 'wk_statue', 'wk_throne', 'wreck',
 ];

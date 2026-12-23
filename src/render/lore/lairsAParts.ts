@@ -75,8 +75,8 @@ export function cornice(L: Loc, c: Rgb, rail = true): void {
   }
 }
 
-/** A run of pipe along the wall the frame looks at, from `s0` to `s1` at height `y`, `d` off the wall, on brackets; frosted with icicles if asked. */
-export function pipeRun(F: Frame, inner: number, s0: number, s1: number, y: number, r: number, c: Rgb, o: { d?: number; frost?: number; seed?: number } = {}): void {
+/** A run of pipe along the wall the frame looks at, from `s0` to `s1` at height `y`, `d` off the wall, on brackets; frosted with icicles if asked, but none over a flame (`warm`: where one burns under it). */
+export function pipeRun(F: Frame, inner: number, s0: number, s1: number, y: number, r: number, c: Rgb, o: { d?: number; frost?: number; seed?: number; warm?: number } = {}): void {
   const z = inner - (o.d ?? 0.25);
   const len = Math.abs(s1 - s0);
   const mid = (s0 + s1) / 2;
@@ -91,6 +91,7 @@ export function pipeRun(F: Frame, inner: number, s0: number, s1: number, y: numb
     const m = Math.round(len * o.frost);
     for (let i = 0; i < m; i++) {
       const s = Math.min(s0, s1) + rnd(o.seed ?? 1, i) * len;
+      if (o.warm !== undefined && Math.abs(s - o.warm) < 0.35) continue;
       ice.push(spike(0.035 + 0.03 * rnd(o.seed ?? 1, i + 50), 0.18 + 0.5 * rnd(o.seed ?? 1, i + 90), s, y - r * 0.8, z, k([0.72, 0.86, 0.94], 0.5 + 0.3 * rnd(o.seed ?? 1, i + 7)), 4 + (i % 3)));
     }
     if (ice.length) F('faint', merged(ice));

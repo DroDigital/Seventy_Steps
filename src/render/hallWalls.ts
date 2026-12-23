@@ -87,7 +87,7 @@ function niche({ w, y, s, c, glow, put, out, lit }: Ctx): void {
       out.wall.push(wb(f, 0, 0.25, 0.4, 0.24, 0.3, lo, scaleRgb(c, 1.1)), blob(f, 0, 0.25, 0.17, lo + 0.48, scaleRgb(c, 1.15), 1.25));
       break;
     case 'jar':
-      out.faint.push(round(f, 0, 0.25, 0.17, 0.5, lo, scaleRgb(glow, 0.7), 8)); // faintly lit by what floats in it (2026-11-25: as the specimens' jars, loreItems.ts)
+      out.faint.push(round(f, 0, 0.25, 0.17, 0.5, lo, scaleRgb(glow, 0.7), 16)); // faintly lit by what floats in it (2026-11-25: as the specimens' jars, loreItems.ts)
       break;
     case 'candle':
       hangLamp(out, lit, candleStub(0.26, 0.05), [w.at(s, 0.25).x, y + lo, w.at(s, 0.25).z]); // (2026-12-23: alight: it was a lump of glow)
@@ -220,7 +220,7 @@ export function hallWalls(d: DungeonLayout, r: RoomLayout, lore: HallLore, c: Rg
         const stood = SHIFTS.some((shift) => free(w, side, s + shift, 1.3) && stand((out, lit) => {
           const x: Ctx = { w, y: r.level, s: s + shift, c, glow: lore.glow, put, out, lit, rng: createRng(Math.round((s + 40) * 977 + k * 31 + side.charCodeAt(1)) >>> 0), open };
           if (put.what in DECO) DECO[put.what as Deco](x);
-          else place(put.what as WallItem, { wall: w, s: s + shift, y: r.level, c, rng: x.rng, out });
+          else place(put.what as WallItem, { wall: w, s: s + shift, y: r.level, c, rng: x.rng, out, light: lore.glow });
         }, put.what === 'roots')); // (roots come down over whatever the wall bears)
         if (stood) taken.add(key);
       });

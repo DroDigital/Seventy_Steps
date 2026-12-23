@@ -139,7 +139,7 @@ describe('a flame\'s ramp', () => {
         last = l;
       }
       const body = flameColour(hue, 0.5);
-      expect(body[0] > Math.max(body[1], body[2]), hue).toBe(hue === 'warm');
+      expect(body[0] > 1.3 * Math.max(body[1], body[2]), hue).toBe(hue === 'warm'); // (a magenta one is as blue as it is red)
     }
   });
 });

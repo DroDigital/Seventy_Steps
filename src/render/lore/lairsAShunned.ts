@@ -11,6 +11,7 @@
 
 import { DUNGEON } from '../../data/tuning';
 import { candleFire } from '../fireSpot';
+import { tuft } from '../growths';
 import { stormLantern } from '../lampForms';
 import { fitWallPatch, wallWash } from '../wallWash';
 import { soft } from '../roomLedger';
@@ -126,17 +127,8 @@ const pit: ShapeFn = (p) => {
   return gather({ stone: [...earth, ...hole], wax: jelly, glow: veins, wood: tools, metal: iron });
 };
 
-/** White fungi in a clump: caps on their pale stalks, a little lit. */
-function fungi(x: number, z: number, n: number, seed: number, y = 0, s = 1, deep = Infinity): G[] {
-  const g: G[] = [];
-  for (let i = 0; i < n; i++) {
-    const [a, r] = [rnd(seed, i) * 6.28, 0.35 * s * Math.sqrt(rnd(seed, i + 20))];
-    const hh = (0.08 + 0.22 * rnd(seed, i + 40)) * s;
-    const [fx, fz] = [x + Math.cos(a) * r, z + Math.max(-deep, Math.min(deep, Math.sin(a) * r))]; // (no further than `deep` along z: the depth of a step)
-    g.push(cy(0.015 * s, 0.012 * s, hh, fx, y, fz, k(FUNGUS, 0.9), 5), sp((0.04 + 0.05 * rnd(seed, i + 60)) * s, fx, y + hh, fz, k(FUNGUS, 0.85 + 0.2 * rnd(seed, i + 80)), 1, 0.45, 1, 6));
-  }
-  return g;
-}
+/** White fungi in a clump, a little lit (render/growths.ts): `n` about (x, z), no further than `deep` along z, the depth of a step. */
+const fungi = (x: number, z: number, n: number, seed: number, y = 0, s = 1, deep = Infinity): G[] => tuft(x, z, n, seed, FUNGUS, y, s, deep);
 
 const fungusClump: ShapeFn = (p) => gather({ glow: fungi(0, 0, 22, p.seed, 0, p.w / 0.5) });
 

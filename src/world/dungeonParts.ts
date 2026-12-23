@@ -34,6 +34,7 @@ export interface BoxPart {
   room: number; // the room it belongs to (its kit decides its look; round 13)
   finish?: 'ruin' | 'flush'; // undressed faces, either broken at the top or flush with a corridor lane
   outer?: Dir; // a wall with nothing beyond it on this side: the dungeon's outside face
+  stands?: true; // a buttress: it stands in its room and parts it from no other (colliders.ts)
   tone?: Tone; // an inlay's stone or cloth (roomStyle.ts; round 32)
 }
 
@@ -62,11 +63,12 @@ export interface DungeonParts {
 const dropped = (p: Part): { fall: true } | Record<string, never> => (p.fall ? { fall: true } : {});
 
 export function partCollider(p: Part): Collider {
-  if (p.shape === 'cyl') return { kind: 'cylinder', x: p.x, z: p.z, radius: p.radius, y0: p.y0, y1: p.y1, ...dropped(p) };
+  const stands = p.look === 'pillar' || (p.shape === 'box' && p.stands) ? { stands: true } : p.look === 'grate' ? { lightPass: true } : {}; // (a light beyond it still shows, and falls between a window's bars: colliders.ts)
+  if (p.shape === 'cyl') return { kind: 'cylinder', x: p.x, z: p.z, radius: p.radius, y0: p.y0, y1: p.y1, ...stands, ...dropped(p) };
   const { min, max } = p;
   // Extend the dressed faces only. The ends still stop exactly at the doorway.
   const [w, d] = [max.x - min.x, max.z - min.z];
-  if (p.finish || p.look !== 'wall' || max.y - min.y < 2 || Math.max(w, d) < 2) return { kind: 'box', min, max, ...dropped(p) };
+  if (p.finish || p.look !== 'wall' || max.y - min.y < 2 || Math.max(w, d) < 2) return { kind: 'box', min, max, ...stands, ...dropped(p) };
   const dx = w < d ? DUNGEON.relief : 0;
   const dz = d <= w ? DUNGEON.relief : 0;
   return { kind: 'box', min: { ...min, x: min.x - dx, z: min.z - dz }, max: { ...max, x: max.x + dx, z: max.z + dz }, ...dropped(p) };
@@ -103,7 +105,8 @@ function roomParts(d: DungeonLayout, r: RoomLayout, out: Part[], pieces: HiddenP
         const p = roomPoint(r, u, v);
         out.push({ shape: 'cyl', look: 'pillar', x: p.x, z: p.z, radius, y0: L, y1: L + H - 0.6, solid: true, room: r.index });
       }
-      for (const [u0, u1, v0, v1] of [...cornersOf(plan, r, spots), ...baysOf(plan, r)]) block(u0, u1, v0, v1); // a cross-shaped hall's corners, a buttressed hall's bays
+      for (const [u0, u1, v0, v1] of cornersOf(plan, r, spots)) block(u0, u1, v0, v1); // a cross-shaped hall's corners
+      for (const [u0, u1, v0, v1] of baysOf(plan, r)) out.push({ ...local(r, u0, u1, v0, v1, lo - 0.2, hi + H, 'wall', true), stands: true }); // a buttressed hall's bays
       break;
     }
     case 'corridor': {

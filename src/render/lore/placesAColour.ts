@@ -11,6 +11,8 @@ import * as THREE from 'three';
 import { createRng } from '../../core/rng';
 import type { Prop } from '../../world/props';
 import { tint } from '../meshKit';
+import { tongues, type Wick } from '../fireSpot';
+import type { Move } from '../motion';
 import { mixRgb, scaleRgb, type Rgb } from '../palette';
 import { lump, roots, stem } from '../propKit';
 import type { Piece } from '../propShapes';
@@ -21,6 +23,12 @@ const ASH: Rgb = [0.56, 0.55, 0.58];
 const COLOUR: Rgb = [0.95, 0.32, 0.8];
 const DEEP: Rgb = [0.5, 0.16, 0.78];
 const PALE: Rgb = [0.86, 0.72, 1];
+
+/** Tongues of the Colour's fire from `feet`, `size` times a torch's: hundreds of them, so they light nothing (`power`); what they tip carries them with it (`swings`). */
+function foulFlames(feet: readonly Wick[], size: number, glow: { halo: number; haloGain: number }, swings?: Move): Piece {
+  const mean = (k: 0 | 1 | 2): number => feet.reduce((sum, f) => sum + f[k], 0) / feet.length;
+  return { mat: 'glow', ...tongues('lamp', feet, size, [mean(0), mean(1) + 0.2 * size, mean(2)]), hue: 'magenta', power: 0, ...glow, ...(swings && { swings }) };
+}
 
 const along = (a: readonly number[], yaw: number, pitch: number, len: number): [number, number, number] => [a[0]! + Math.sin(yaw) * Math.sin(pitch) * len, a[1]! + Math.cos(pitch) * len, a[2]! + Math.cos(yaw) * Math.sin(pitch) * len];
 
@@ -44,7 +52,8 @@ export function colTree(p: Prop): Piece[] {
   const n = 4 + Math.floor(R(4) * 3);
   const bough = (from: readonly number[], yaw: number, reach: number, k: number): void => {
     // the bough: fingers of twig clawing up from the limb's end, each crooked once, a tongue of the Colour at every tip
-    const [twigs, tips]: THREE.BufferGeometry[][] = [[], []];
+    const twigs: THREE.BufferGeometry[] = [];
+    const tips: Wick[] = [];
     const fingers = 3 + Math.floor(R(k * 13 + 7) * 2.99);
     for (let f = 0; f < fingers; f++) {
       const fy = yaw + (f - (fingers - 1) / 2) * 0.62 + (R(k * 17 + f) - 0.5) * 0.4;
@@ -56,13 +65,13 @@ export function colTree(p: Prop): Piece[] {
       if (R(k * 31 + f) < 0.6) { // a spur off the knee
         const spur = along(knee, fy + (R(k * 37 + f) < 0.5 ? 1.1 : -1.1), 0.5, len * 0.3);
         twigs.push(stem(knee, spur, r0 * 0.09, r0 * 0.04, 4, pale));
-        tips.push(tint(new THREE.OctahedronGeometry(h * 0.011, 0).scale(0.7, 2.6, 0.7).translate(spur[0], spur[1] + h * 0.02, spur[2]), mixRgb(COLOUR, DEEP, R(k * 41 + f))));
+        tips.push([spur[0], spur[1] - 0.01, spur[2], 0.55 + 0.25 * R(k * 41 + f)]);
       }
-      tips.push(tint(new THREE.OctahedronGeometry(h * 0.015, 0).scale(0.7, 3, 0.7).translate(tip[0], tip[1] + h * 0.03, tip[2]), mixRgb(COLOUR, R(k * 43 + f) < 0.25 ? PALE : DEEP, 0.5 * R(k * 47 + f))));
+      tips.push([tip[0], tip[1] - 0.01, tip[2], 0.8 + 0.4 * R(k * 43 + f)]);
     }
     const quick = R(k * 53 + 1) < 0.5; // half of them tremble, half heave
     const m = { pivot: [from[0]!, from[1]!, from[2]!] as const, axis: [Math.cos(yaw), 0, -Math.sin(yaw)] as const, swing: quick ? 0.03 + 0.03 * R(k * 59) : 0.07 + 0.07 * R(k * 61), rate: quick ? 3.2 + 2 * R(k * 67) : 0.8 + 0.8 * R(k * 71), phase: R(k * 73) * 6.283 };
-    out.push({ mat: 'wood', geo: live(twigs, m) }, { mat: 'glow', geo: live(tips, m) });
+    out.push({ mat: 'wood', geo: live(twigs, m) }, foulFlames(tips, h * 0.15, { halo: h * 0.14, haloGain: 0.3 }, m));
   };
   for (let k = 0; k < n; k++) {
     const yaw = (k / n) * Math.PI * 2 + (R(k * 3 + 11) - 0.5) * 0.7;
@@ -78,7 +87,7 @@ export function colTree(p: Prop): Piece[] {
   wood.push(stem(p2, top, r0 * 0.6, r0 * 0.3, 6, bark));
   bough(top, R(141) * 6.283, h * 0.2, 9);
   out.unshift({ mat: 'wood', geo: still(wood) });
-  if ((p.set?.scale ?? 1) >= 1.3) out.push({ mat: 'glow', light: 'sigil', at: [lean[0], h * 0.82, lean[1]], halo: 0.7, haloGain: 0.5 }); // the great ones light the dust about them
+  if ((p.set?.scale ?? 1) >= 1.3) out.push({ mat: 'glow', light: 'sigil', at: [lean[0], h * 0.82, lean[1]], hue: 'magenta', haloGain: 0 }); // the great ones light the dust about them (the flames are what is seen to burn: its own glow was a violet dot by the trunk)
   return out;
 }
 
@@ -175,19 +184,13 @@ export function colStone(p: Prop): Piece[] {
 }
 
 /**
- * "The ridgepoles of house, barn and sheds" in the Colour's fire, as the orchard's boughs were: tongues of it along a ridge from -w to w,
- * leaning and flickering a little, never still all at once (three groups, each its own phase).
+ * "The ridgepoles of house, barn and sheds" in the Colour's fire, as the orchard's boughs were: it runs along a ridge from -w to w, tongue by tongue, high and low. Its own foot (y 0) is
+ * the top of the ridge.
  */
 export function colRidge(p: Prop): Piece[] {
   const w = p.w;
   const h = Math.max(0.3, p.h);
-  const groups: THREE.BufferGeometry[][] = [[], [], []];
-  const n = Math.max(4, Math.round(w * 2.6));
-  for (let i = 0; i <= n; i++) {
-    const x = -w + (i * w * 2) / n + (rnd(p.seed, i) - 0.5) * 0.2;
-    const tall = h * (0.5 + 0.5 * rnd(p.seed, i + 40));
-    const c = mixRgb(COLOUR, rnd(p.seed, i + 80) < 0.3 ? PALE : DEEP, 0.55 * rnd(p.seed, i + 120));
-    groups[i % 3]!.push(tint(new THREE.OctahedronGeometry(0.07, 0).scale(1, tall / 0.14, 1).translate(x, tall / 2, (rnd(p.seed, i + 160) - 0.5) * 0.08), c));
-  }
-  return groups.filter((g) => g.length).map((g, k): Piece => ({ mat: 'glow', geo: live(g, { pivot: [0, 0, 0], bob: 0.06, bobRate: 1.7 + k * 0.4, phase: k * 2.1 }) }));
+  const n = Math.max(4, Math.round((w * 2) / 0.3));
+  const feet = Array.from({ length: n + 1 }, (_, i): Wick => [-w + (i * w * 2) / n + (i % n && (rnd(p.seed, i) - 0.5) * 0.16), -0.02, (rnd(p.seed, i + 160) - 0.5) * 0.08, 0.45 + 0.75 * rnd(p.seed, i + 40)]);
+  return Array.from({ length: Math.ceil(feet.length / 6) }, (_, k) => foulFlames(feet.slice(k * 6, k * 6 + 6), h * 2.8, { halo: 1.4, haloGain: 0.3 })); // (a glow to each stretch of it)
 }

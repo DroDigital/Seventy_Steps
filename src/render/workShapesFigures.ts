@@ -97,12 +97,12 @@ export function workHorn(p: Prop): Piece[] {
   const pts = [[R * 0.05, 0], [R * 0.08, L * 0.3], [R * 0.16, L * 0.55], [R * 0.34, L * 0.76], [R * 0.66, L * 0.92], [R, L]].map(([x, y]) => new THREE.Vector2(x, y));
   const lift = 0.42;
   const place = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.rotateX(Math.PI / 2 - lift).translate(0, R * 0.5 + 1.2, -L * 0.46);
-  const horn = place(tint(new THREE.LatheGeometry(pts, 28), BRONZE));
-  const dark = place(insideOut(tint(new THREE.LatheGeometry(pts.map((q) => new THREE.Vector2(q.x * 0.96, q.y * 0.995)), 28), DARK))); // its inside, seen down the mouth (2026-12-12: its normals turned inward with its faces; mirrored, it was lit as the outside is)
+  const horn = place(tint(new THREE.LatheGeometry(pts, 72), BRONZE));
+  const dark = place(insideOut(tint(new THREE.LatheGeometry(pts.map((q) => new THREE.Vector2(q.x * 0.96, q.y * 0.995)), 72), DARK))); // its inside, seen down the mouth (2026-12-12: its normals turned inward with its faces; mirrored, it was lit as the outside is)
   const frame: THREE.BufferGeometry[] = [];
   for (const z of [-L * 0.3, L * 0.12]) for (const s of [-1, 1]) frame.push(stem([s * R * 0.7, 0, z], [0, R * 0.5 + 1.2 + (z + L * 0.46) * Math.sin(lift) - 0.2, z], 0.24, 0.2, 12, TIMBER));
   const g: Groups = { metal: [horn, dark], wood: frame };
-  if (p.set?.glow) g.glow = [place(tint(new THREE.TorusGeometry(R * 0.98, 0.08, 8, 28).rotateX(Math.PI / 2).translate(0, L, 0), glowOf(p)))];
+  if (p.set?.glow) g.glow = [place(tint(new THREE.TorusGeometry(R * 0.98, 0.08, 10, 96).rotateX(Math.PI / 2).translate(0, L, 0), glowOf(p)))];
   return gather(g);
 }
 

@@ -34,6 +34,7 @@ const STONE: Rgb = [0.86, 0.86, 0.84];
 /** The stone of a region's props: the pale stone leaned toward the ground (the arenas' gates are stood in it too, render/gateViews.ts). */
 export const regionStone = (region: RegionDef): Rgb => mixRgb(STONE, region.biome.tint, 0.5);
 const BUDGET = 8; // prop weight per slice (a house weighs 4)
+const HEAD_UNDER = 1.5; // metres: how far under a fire the head of the thing it burns on may lie (a tower's, under its brazier)
 
 const OPTIONS: Record<PropMat, WorldMaterialOptions> = {
   stone: { texture: 'stone', seed: 6, vertexColors: true, vary: 0.6 },
@@ -169,7 +170,9 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
     for (const p of props) {
       if (Math.max(Math.abs(p.x - l.x), Math.abs(p.z - l.z)) > Math.hypot(p.w, p.d) * 1.5) continue;
       for (const solid of [propCollider(p), ...propColliders(p)]) { // (the open land holds a thing as its one solid, a court as its boxes)
-        if (solid && inCollider(solid, l) && !l.held?.some((h) => sameCollider(h, solid))) l.held = [...(l.held ?? []), solid];
+        if (!solid) continue;
+        const how = inCollider(solid, l) ? 'held' : inCollider(solid, { ...l, y: l.y - HEAD_UNDER }) ? 'on' : null; // (or on the head of one: a tower's fire)
+        if (how && !l[how]?.some((h) => sameCollider(h, solid))) l[how] = [...(l[how] ?? []), solid];
       }
     }
   }
