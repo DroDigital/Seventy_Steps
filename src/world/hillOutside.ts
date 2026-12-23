@@ -25,6 +25,9 @@ const lie = (h: Hill | null, x: number, z: number): { y: number; steep: number }
   return { y: riseAt(h, x, z), steep: Math.hypot(smoothRise(h, x + e, z) - smoothRise(h, x - e, z), smoothRise(h, x, z + e) - smoothRise(h, x, z - e)) / (2 * e) };
 };
 
+/** The lowest ground, over the base, about a thing of radius `r` at (x, z). */
+const lowest = (h: Hill, x: number, z: number, r: number): number => Math.min(...Array.from({ length: 8 }, (_, k) => lie(h, x + Math.cos((k * Math.PI) / 4) * r, z + Math.sin((k * Math.PI) / 4) * r).y));
+
 /** How low a boulder of radius `r` at (x, z) is bedded: by the lowest ground about it, so its underside is in the earth all round; null where the slope would lay it bare or bury it. */
 function bedded(h: Hill, x: number, z: number, r: number, tall: number): number | null {
   let [lo, hi] = [Infinity, -Infinity];
@@ -92,7 +95,9 @@ export function hillOutside(d: DungeonLayout, region: RegionDef): Prop[] {
     const r = Math.max(m.x1, m.z1) * s;
     if (!free(x, z, r + 0.3)) continue;
     const yaw = (rng() < 0.7 ? 0 : Math.PI / 2) + (rng() - 0.5) * 0.5;
-    out.push({ kind: 'set', x, y: d.base + g.y - 0.08 - 0.25 * g.steep * r, z, w: m.x1 * s, d: m.z1 * s, h: m.y1 * s, yaw, seed: Math.floor(rng() * 1e6), set: { id, scale: s, tint: look.tint, keep: 0.5, round: m.round } });
+    const low = lowest(h, x, z, r); // bedded by the lowest ground under it (2026-12-23: the lower stones of a heap hung a foot over the slope)
+    if (g.y - low > m.y1 * s * 0.4) continue;
+    out.push({ kind: 'set', x, y: d.base + Math.min(g.y - 0.08, low - 0.02), z, w: m.x1 * s, d: m.z1 * s, h: m.y1 * s, yaw, seed: Math.floor(rng() * 1e6), set: { id, scale: s, tint: look.tint, keep: 0.5, round: m.round } });
     taken.push({ x, z, r: r + 0.3 });
     n++;
   }

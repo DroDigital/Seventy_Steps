@@ -46,13 +46,13 @@ function morris(p: Prop): Piece[] {
     out.add('wood', bx(0.14, 0.05, 0.8, e * 0.34, 0.62, 0, mul(oak, 1.15))); // its broad flat arm
     for (let i = 0; i < 4; i++) out.add('wood', bx(0.03, 0.26, 0.05, e * 0.34, 0.33, -0.24 + i * 0.16, oak)); // the slats under it
   }
-  out.add('wood', bx(0.68, 0.08, 0.66, 0, 0.3, 0, oak), bx(0.74, 0.08, 0.06, 0, 0.36, 0.33, oak)); // its seat's frame
-  const back = [bx(0.62, 0.9, 0.06, 0, 0, 0, oak), bx(0.62, 0.8, 0.12, 0, 0.05, 0.08, [0.36, 0.22, 0.16])]; // the back and its cushion, reclined about the rod behind it
+  out.add('wood', bx(0.68, 0.08, 0.66, 0, 0.3, 0, oak), bx(0.75, 0.08, 0.06, 0, 0.36, 0.33, oak)); // its seat's frame
+  const back = [bx(0.62, 0.9, 0.06, 0, 0, 0, oak), bx(0.6, 0.8, 0.12, 0, 0.05, 0.08, [0.36, 0.22, 0.16])]; // the back and its cushion, reclined about the rod behind it
   out.add('wood', back[0]!.rotateX(-0.42).translate(0, 0.4, -0.3)); out.add('cloth', back[1]!.rotateX(-0.42).translate(0, 0.4, -0.3));
   out.add('wood', rod([-0.4, 0.62, -0.42], [0.4, 0.62, -0.42], 0.02, mul(oak, 0.8), 6)); // the rod the back is set by
   out.add('cloth', bx(0.6, 0.12, 0.6, 0, 0.38, 0.02, [0.36, 0.22, 0.16])); // the seat's cushion
   // the dressing-gown, slumped as a man was in it, empty
-  out.add('cloth', taper(0.56, 0.32, 0.4, 0.22, 0.52, 0, 0.5, -0.12, GOWN, 0, -0.1).rotateX(-0.35), bx(0.5, 0.14, 0.5, 0, 0.5, 0.06, mul(GOWN, 0.9)), bx(0.36, 0.08, 0.32, 0, 0.3, 0.42, mul(GOWN, 0.85)).rotateX(0.9).translate(0, 0.32, 0.2));
+  out.add('cloth', taper(0.56, 0.32, 0.4, 0.22, 0.52, 0, 0.5, -0.12, GOWN, 0, -0.1).rotateX(-0.35), bx(0.5, 0.14, 0.5, 0, 0.5, 0.06, mul(GOWN, 0.9)), bx(0.36, 0.08, 0.32, 0, -0.04, 0, mul(GOWN, 0.85)).rotateX(0.9).translate(0, 0.32, 0.42)); // its skirt over the seat's edge
   out.add('cloth', bx(0.1, 0.06, 0.42, -0.3, 0.68, 0.06, mul(GOWN, 0.95)), bx(0.1, 0.06, 0.42, 0.3, 0.68, 0.06, mul(GOWN, 0.95))); // its sleeves along the arms
   // the face, a hollow mask fallen on the gown's lap, and the hands at the ends of the sleeves
   out.add('wax', ball(0.1, 0.02, 0.66, 0.18, WAX, 1.25, 1).scale(1, 1, 0.45).translate(0, 0, 0.1), bx(0.025, 0.05, 0.02, 0.02, 0.69, 0.235, mul(WAX, 0.85)));
@@ -69,10 +69,10 @@ function shelf(p: Prop): Piece[] {
   const out = new Parts();
   const w = 1.5;
   for (const e of [-1, 1]) out.add('wood', bx(0.06, 2.4, 0.34, e * (w - 0.03), 0, 0, mul(PINE, 0.85)));
-  out.add('wood', bx(w * 2, 2.36, 0.03, 0, 0.02, -0.16, mul(PINE, 0.55)));
+  out.add('wood', bx(w * 2 - 0.1, 2.36, 0.03, 0, 0.02, -0.14, mul(PINE, 0.55))); // (its back let in between its sides)
   for (let k = 0; k < 4; k++) {
     const y = 0.3 + k * 0.56;
-    out.add('wood', bx(w * 2 - 0.1, 0.04, 0.32, 0, y, 0, PINE));
+    out.add('wood', bx(w * 2 - 0.1, 0.04, 0.29, 0, y, 0.015, PINE));
     for (let i = 0; i < 9; i++) {
       if (hsh(p.seed + k, i) < 0.12) continue; // a place empty
       cylinder(out, -w + 0.2 + i * 0.32, y + 0.04, -0.01, 0.85, hsh(i, p.seed + k) < 0.3);
@@ -96,8 +96,8 @@ function machine(p: Prop): Piece[] {
   out.add('metal', dr(0.32, 0.22, 0.06, 0, 0, 0, [0.3, 0.26, 0.2], 16).rotateX(Math.PI / 2).translate(-0.42, 1.08, -0.3), rod([-0.42, 1.08, -0.27], [-0.42, 1.0, -0.22], 0.02, [0.2, 0.2, 0.2], 5)); // the sounding-board, standing behind it
   // the box with its lens on a jointed arm, turned to look out
   out.add('metal', bx(0.28, 0.22, 0.24, 0.42, 0.83, 0.02, [0.24, 0.22, 0.2]), rod([0.42, 1.05, 0.02], [0.46, 1.32, 0.08], 0.018, [0.3, 0.3, 0.3], 5), rod([0.46, 1.32, 0.08], [0.46, 1.36, 0.2], 0.018, [0.3, 0.3, 0.3], 5));
-  out.add('metal', dr(0.06, 0.06, 0.08, 0, 0, 0, [0.2, 0.2, 0.2], 12).rotateX(Math.PI / 2).translate(0.46, 1.36, 0.26));
-  out.add('glassware', dr(0.045, 0.045, 0.01, 0, 0, 0, LENS, 12).rotateX(Math.PI / 2).translate(0.46, 1.36, 0.305));
+  out.add('metal', dr(0.06, 0.06, 0.08, 0, 0, 0, [0.2, 0.2, 0.2], 12).rotateX(Math.PI / 2).translate(0.46, 1.36, 0.19));
+  out.add('glassware', dr(0.045, 0.045, 0.01, 0, 0, 0, LENS, 12).rotateX(Math.PI / 2).translate(0.46, 1.36, 0.268));
   // the cylinder it serves, and the leads from its sockets to each machine
   cylinder(out, 0.05, 0.83, 0.12, 1, true);
   out.add('metal', sagRod([0.05, 1.04, 0.24], [-0.2, 0.9, 0.12], 0.06, 0.008, [0.1, 0.1, 0.1]), sagRod([0.1, 0.94, 0.24], [0.32, 0.9, 0.1], 0.04, 0.008, [0.1, 0.1, 0.1]));

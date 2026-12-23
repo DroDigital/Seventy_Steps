@@ -6,13 +6,14 @@ import {
   IntervalValue, ParticleSystem, PiecewiseBezier, SizeOverLife, Vector3, Vector4,
 } from 'three.quarks';
 import type { V3 } from '../core/geom';
+import { ADDED } from './blend';
 
 export function createDebrisSparks(scene: THREE.Scene, count: number) {
   const batch = new BatchedRenderer();
   batch.name = 'Impact sparks';
   batch.visible = false;
   scene.add(batch);
-  const material = new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+  const material = new THREE.MeshBasicMaterial({ transparent: true, ...ADDED, depthWrite: false });
   const systems = Array.from({ length: count }, () => {
     const sparks = new ParticleSystem({
       duration: 0.1, looping: false, worldSpace: true, autoDestroy: false,
@@ -35,6 +36,7 @@ export function createDebrisSparks(scene: THREE.Scene, count: number) {
     sparks.stop();
     return sparks;
   });
+  batch.traverse((o) => { if (o instanceof THREE.Mesh) for (const m of [o.material].flat()) Object.assign(m, ADDED); }); // (the library draws them with a material of its own, and does not take the alpha's part over)
   let next = 0;
   let left = 0;
   return {

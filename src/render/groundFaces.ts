@@ -27,3 +27,5 @@ const REALM: Readonly<Record<string, Readonly<Partial<Record<TextureKind, Textur
 export const groundFace = (region: string | null | undefined, kind: TextureKind): TextureKind => REALM[region ?? '']?.[kind] ?? kind;
 /** What a road or an arena's floor of `kind` is drawn with. */
 export const laidFace = (kind: TextureKind): TextureKind => LAID[kind] ?? kind;
+/** What a strand of `kind` is drawn with (data/coasts.ts): a shore of slab is bare rock the sea has worn, and nothing anyone laid. */
+export const strandFace = (region: string, kind: TextureKind): TextureKind => (kind === 'slab' ? (REALM[region]?.slab === 'lattice' ? 'lattice' : 'crag') : kind);

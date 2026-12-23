@@ -1,6 +1,6 @@
 /**
  * 2026-12-15, a perched critter sits on what is drawn (data/fauna.ts, world/haunts.ts). The haunts set a bird or a cat up on its prop
- * by the prop's planned height, but the prop is drawn otherwise: every piece stands `PROP_DROP` under its plan (propMeshes.ts), a
+ * by the prop's planned height, but the prop is drawn otherwise: every piece stands a hand under its plan (world/propDrop.ts), a
  * stone's or a cross's top is rounded or narrower than its box, a house's roof runs higher than the plan, and a tree's limbs are
  * where the flora library grew them. So a crow stood 15 cm over a headstone, 30 over a rock, 40 over a cross, sat inside a roof, or
  * on the air beside a bough. Here a perch is carried onto the drawn prop: the highest face under it that faces up by the normals
@@ -11,11 +11,11 @@
 import * as THREE from 'three';
 import { CRITTERS } from '../data/fauna';
 import { PERCH_UP, type Nest } from '../world/haunts';
+import { propDrop } from '../world/propDrop';
 import type { Prop } from '../world/props';
 import { surface } from '../world/terrain';
 import { isMoving } from './motion';
 import { housePieces } from './houseMesh';
-import { PROP_DROP } from './propMeshes';
 import { propPieces, type PropMat } from './propShapes';
 import { SETTLE, settleOnLand } from './propSettle';
 
@@ -45,7 +45,7 @@ function drawnOf(n: Nest, region: string | undefined): Drawn {
   const p = n.on!;
   const pieces = p.kind === 'house' ? housePieces(p, GREY, region) : propPieces(p, GREY, region);
   const keep = pieces.map((q) => (q.geo && !NO_SEAT.has(q.mat) && !isMoving(q.geo) ? { mat: q.mat, geo: q.geo } : undefined));
-  const put = keep.map((q) => q?.geo.rotateY(p.yaw).translate(p.x, p.y - PROP_DROP, p.z));
+  const put = keep.map((q) => q?.geo.rotateY(p.yaw).translate(p.x, p.y - propDrop(p), p.z));
   if (SETTLE[p.kind] === 'drape') settleOnLand(put, p, surface); // a draped wall rides the land; a rigid prop's settling moves only its foot, never a seat
   const [pts, up, leaf]: number[][] = [[], [], []];
   const [n0, n1, n2] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];

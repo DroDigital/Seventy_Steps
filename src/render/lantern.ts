@@ -1,10 +1,11 @@
 /** The night of the arena and the open world: a dim low moon, a faint cold ambient, and the investigator's lantern. */
 
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import { wrapAngle } from '../core/geom';
 import { LANTERN, LIGHT, LIGHTING } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { lanternGain } from './lanternLife';
+import { standFire } from './looseFires';
 import { worldUniforms } from './worldMaterial';
 
 /** Switches the shared world light from the look test's moonlight to night: a dim low moon, and the lantern. */
@@ -39,4 +40,16 @@ export function lightFlame(mesh: THREE.Mesh, gain: number): void {
   mesh.visible = gain > 0.02;
   mesh.scale.setScalar(0.45 + 0.55 * gain);
   (mesh.material as THREE.ShaderMaterial).uniforms.uEmissive.value = gain;
+}
+
+const WICK = { under: 0.062, tall: 0.2 } as const; // metres the wick is under the middle of the light; and the flame's height on it, burning whole
+const wick = new THREE.Vector3();
+
+/** The flame on the lantern's wick at `gain` of its light (2026-12-23): a lamp's, as every lamp's of the game (render/looseFires.ts), said anew for each picture, in place of the still teardrop the lantern was baked with. */
+export function wickFlame(mesh: THREE.Mesh, gain: number, own: number): void {
+  lightFlame(mesh, gain);
+  if (!mesh.visible) return;
+  mesh.visible = false;
+  mesh.getWorldPosition(wick);
+  standFire(wick.x, wick.y - WICK.under, wick.z, WICK.tall * (0.4 + 0.6 * gain), { form: 'wick', own, gain: 0.5 + 0.5 * gain });
 }

@@ -8,6 +8,7 @@
  */
 
 import { FORMATION } from '../../data/fogBanks';
+import { WATER_MIST } from '../../data/waterTuning';
 
 const f = (n: number): string => n.toFixed(4);
 
@@ -50,7 +51,7 @@ float formations(vec3 p, float t, vec2 push, float clear, out float light) {
       float heart = smoothstep(uBank.z, uBank.z + 0.28, cover);
       float top = uBank.y * (0.3 + 0.7 * heart);
       float edge = up + (billow - 0.5) * top * 0.7;
-      float b = uBank.x * mask * (1.0 - smoothstep(top * 0.55, top, edge)) * (0.3 + 1.4 * roll);
+      float b = uBank.x * mask * (1.0 - smoothstep(top * 0.55, top, edge)) * (0.3 + 1.4 * roll) * mix(1.0, ${f(WATER_MIST.bank)}, waterShare(p.xz)); // (2026-12-23: thinner over open water; not on the CPU, which asks only where the investigator stands)
       d += b;
       lit += b * mix(0.62, 1.22, smoothstep(top * 0.3, top, edge)) * (0.72 + 0.5 * roll);
     }

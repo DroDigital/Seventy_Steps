@@ -15,7 +15,6 @@ import * as THREE from 'three';
 import { CLIMATES } from '../data/foliage';
 import { lookOf } from '../data/propLooks';
 import type { GroundTexture, RegionDef } from '../data/regions';
-import { WORLD } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { chunkContent } from '../world/chunks';
 import { contactsOf, edgeDistance, type Contact } from '../world/groundContact';
@@ -24,7 +23,7 @@ import { worldLayout } from '../world/placements';
 import { roadShare, type RoadSeg } from '../world/regionPlan';
 import type { Pad } from '../world/sitePads';
 import { padDistance } from '../world/sitePads';
-import { inDungeon, surface } from '../world/terrain';
+import { inDungeon, lieAt } from '../world/terrain';
 import { chunkKey, chunkOf } from '../world/worldMap';
 import { Builder, COLORS, GAIN, GRASS_LEAN, shade } from './groundCover';
 import { blades, clump } from './plantForms';
@@ -127,7 +126,7 @@ export function createNearGrass(scene: THREE.Scene, g: Game): NearGrass {
     if (!gr) {
       if (grounds.size > 24) grounds.clear();
       const c = chunkContent(chunkOf(x), chunkOf(z));
-      grounds.set(key, (gr = { region: c.region ?? null, roads: c.roads, pads: worldLayout().chunk(chunkOf(x), chunkOf(z)).pads.filter((p) => !p.grows), solid: contactsOf(c.props) }));
+      grounds.set(key, (gr = { region: c.region ?? c.coast ?? null, roads: c.roads, pads: worldLayout().chunk(chunkOf(x), chunkOf(z)).pads.filter((p) => !p.grows), solid: contactsOf(c.props) }));
     }
     return gr;
   };
@@ -141,14 +140,14 @@ export function createNearGrass(scene: THREE.Scene, g: Game): NearGrass {
     const climate = gr.region ? CLIMATES[gr.region.id] : undefined;
     const texture = gr.region && (gr.region.biome.patch && patchAt(x, z) ? gr.region.biome.patch : gr.region.biome.texture);
     const ground = texture ? NEAR_GROUND[texture] : undefined;
-    const y = ground && climate?.near && cellHash(wi, wj, 3) < climate.near * ground.share ? surface(x, z) : -Infinity;
-    if (!ground || !gr.region || y < WORLD.seaLevel || roadShare(gr.roads, x, z) > 0.05 || inDungeon(x, z) || gr.pads.some((p) => padDistance(p, x, z) < 1) || gr.solid.some((c) => edgeDistance(c, x, z) < 0.1)) {
+    const lie = ground && climate?.near && cellHash(wi, wj, 3) < climate.near * ground.share ? lieAt(x, z) : null; // (2026-12-22: over the coast too, giving way to its strand)
+    if (!ground || !gr.region || !lie || lie.strand > 0.15 + 0.4 * cellHash(wi, wj, 10) || roadShare(gr.roads, x, z) > 0.05 || inDungeon(x, z) || gr.pads.some((p) => padDistance(p, x, z) < 1) || gr.solid.some((c) => edgeDistance(c, x, z) < 0.1)) {
       matrices[s * 16 + 15] = 0;
       return;
     }
     const w = 0.8 + 0.5 * cellHash(wi, wj, 6);
     size.set(w, ground.tall * (0.7 + 0.6 * cellHash(wi, wj, 5)), w);
-    m4.compose(at.set(x, y - 0.02, z), q.setFromAxisAngle(up, cellHash(wi, wj, 4) * Math.PI * 2), size).toArray(matrices, s * 16);
+    m4.compose(at.set(x, lie.y - 0.02, z), q.setFromAxisAngle(up, cellHash(wi, wj, 4) * Math.PI * 2), size).toArray(matrices, s * 16);
     const own = ground.kind === 'reed' ? COLORS.reed : ground.kind === 'dry' ? COLORS.dry : cellHash(wi, wj, 7) < 0.6 ? COLORS.tuft : COLORS.tallgrass;
     const base = own[Math.floor(cellHash(wi, wj, 8) * own.length)];
     const green = lookOf(gr.region.id).needles; // (leaned a third toward the realm's own green, so its grass belongs to its trees)

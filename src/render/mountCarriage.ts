@@ -9,16 +9,19 @@ import { DRAFT_HITCH, DRAFT_PLACE, draftHorse, type DraftHorse } from './draftHo
 import { spectralHorse, type SpectralHorse } from './mountHorse';
 import { chariotFittings, type SideLamp } from './chariotFittings';
 import { SEAT_BACK } from './lanternCover';
+import type { RigFlame } from './rigLamps';
 
 export interface CarriageArt {
   body: THREE.Group; wheels: CoachWheel[]; horses: SpectralHorse[]; draft: DraftHorse | null;
   seat: THREE.Object3D; reins: THREE.Mesh; reinsPosition: THREE.BufferAttribute;
   lamps: SideLamp[]; // the plain chariot's lanterns, swinging on their hooks
+  flames: RigFlame[]; // what burns in its lamps (rigLamps.ts)
 }
 export function carriageArt(b: MountBuilder, root: THREE.Group, plain = false): CarriageArt {
   const paint = plain ? C.plainWood : C.black;
   const body = group(root), wheels = [-1, 1].flatMap(side => [wheel(b, root, side * 0.96, -1.16, 0.72, false), wheel(b, root, side * 0.91, 0.52, 0.51, false, true)]);
   body.name = plain ? 'plain-chariot' : 'gothic-mourning-coach';
+  const flames: RigFlame[] = [];
   const wood: THREE.BufferGeometry[] = [
     panel(1.54, 0.2, 2.52, 0, 0.72, -0.59, paint), panel(1.64, 0.09, 2.64, 0, 0.81, -0.59, C.iron),
     panel(1.5, plain ? 0.46 : 0.68, 0.13, 0, plain ? 1.05 : 1.18, -1.82, paint), panel(1.59, 0.055, 0.18, 0, plain ? 1.3 : 1.54, -1.82, C.brass),
@@ -44,12 +47,14 @@ export function carriageArt(b: MountBuilder, root: THREE.Group, plain = false): 
     if (!plain) {
       for (const zz of [-1.4, -0.9]) wood.push(tube([[side * 0.797, 1.1, zz - 0.18], [side * 0.805, 1.3, zz - 0.08], [side * 0.805, 1.28, zz + 0.09], [side * 0.797, 1.1, zz + 0.18]], 0.013, C.brass));
       wood.push(tube([[side * 0.6, 0.92, -1.8], [side * 0.6, 0.55, -1.55], [side * 0.6, 0.48, -1.1], [side * 0.6, 0.78, -0.66]], 0.035, C.iron));
-      coachLamp(b, body, side * 0.79, 1.72, 0.27, true);
+      flames.push(coachLamp(b, body, side * 0.79, 1.98, 0.27, true)); // (hung before the post, from a bracket's end)
+      wood.push(rod([side * 0.71, 1.985, -0.4], [side * 0.79, 1.985, 0.27], 0.014, C.iron));
     }
   }
   wood.push(rod([-1.0, 0.67, -1.16], [1.0, 0.67, -1.16], 0.06, C.iron), rod([-0.92, 0.46, 0.52], [0.92, 0.46, 0.52], 0.05, C.iron));
   b.add(body, wood, 'wood');
   const lamps = plain ? chariotFittings(b, body, paint) : [];
+  flames.push(...lamps.map((l) => l.flame));
   const roof: THREE.BufferGeometry[] = [panel(1.74, 0.13, 1.71, 0, 2.67, -1.07, paint), panel(1.54, 0.12, 1.58, 0, 2.79, -1.07, C.iron), panel(0.17, 0.2, 1.45, 0, 2.87, -1.07, paint)];
   // Scalloped curtains leave the side windows and seated investigator readable. The plain coach has none.
   if (!plain) for (const side of [-1, 1]) {
@@ -77,5 +82,5 @@ export function carriageArt(b: MountBuilder, root: THREE.Group, plain = false): 
   const normals = new Float32Array(positions.length); for (let i = 1; i < normals.length; i += 3) normals[i] = 1;
   reingeo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
   const reins = new THREE.Mesh(reingeo, b.material()); reins.frustumCulled = false; root.add(reins);
-  return { body, wheels, horses, draft, seat, reins, reinsPosition: reingeo.getAttribute('position') as THREE.BufferAttribute, lamps };
+  return { body, wheels, horses, draft, seat, reins, reinsPosition: reingeo.getAttribute('position') as THREE.BufferAttribute, lamps, flames };
 }

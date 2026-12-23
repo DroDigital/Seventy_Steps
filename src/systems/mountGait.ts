@@ -23,12 +23,13 @@ const GALLOP: Legs = [0.62, 0.48, 0.14, 0]; // four beats and a flight: the hind
 interface Key { speed: number; length: number; duty: number; offsets: Legs; kind: GaitKind }
 /** The speeds below were set for a full gallop of 18 m/s (round 50); they follow the mounts' gallop as it is changed (round 55: 10.5). */
 export const gaitScale = MOUNT_TRAVERSAL.gallop / 18;
-/** Metres a cycle covers and the share of it a foot is down, at the speed each gait settles into. */
+/** Metres a cycle covers and the share of it a foot is down, at the speed each gait settles into (2026-12-23: shorter, a heavy horse's own strides
+ *  at these speeds; those of the 18 m/s gallop had stayed, longer than its legs reach and at two thirds of a horse's beat). */
 const KEYS: readonly Key[] = [
-  { speed: 1.5 * gaitScale, length: 1.8, duty: 0.64, offsets: WALK, kind: 'walk' },
-  { speed: 5.5 * gaitScale, length: 3.2, duty: 0.46, offsets: TROT, kind: 'trot' },
-  { speed: 10 * gaitScale, length: 4.4, duty: 0.32, offsets: CANTER, kind: 'canter' },
-  { speed: 17 * gaitScale, length: 5.4, duty: 0.26, offsets: GALLOP, kind: 'gallop' },
+  { speed: 1.5 * gaitScale, length: 1.5, duty: 0.62, offsets: WALK, kind: 'walk' },
+  { speed: 5.5 * gaitScale, length: 2.5, duty: 0.4, offsets: TROT, kind: 'trot' },
+  { speed: 10 * gaitScale, length: 3.5, duty: 0.3, offsets: CANTER, kind: 'canter' },
+  { speed: 17 * gaitScale, length: 4.8, duty: 0.23, offsets: GALLOP, kind: 'gallop' },
 ];
 
 /** Below this a mount stands. */
@@ -48,6 +49,8 @@ export interface Gait {
   offsets: Legs;
   /** 0 at a walk to 1 at the full gallop: how far the whole body is stretched out. */
   stretch: number;
+  /** How much of each gait this one is, [walk, trot, canter, gallop], summing to 1. */
+  mix: Legs;
 }
 
 /** The gait at `speed`: its numbers blended between two neighbours (a foot's footfall moves the short way round the cycle). */
@@ -61,7 +64,10 @@ export function gaitAt(speed: number): Gait {
   const t = a === b || s <= a.speed ? 0 : s >= b.speed ? 1 : smooth((s - a.speed) / (b.speed - a.speed));
   const offsets = a.offsets.map((o, k) => frac(o + wrapHalf(b.offsets[k] - o) * t)) as unknown as Legs;
   const kind: GaitKind = s < STAND_SPEED ? 'stand' : (t < 0.5 ? a : b).kind;
-  return { kind, length: a.length + (b.length - a.length) * t, duty: a.duty + (b.duty - a.duty) * t, offsets, stretch: Math.min(1, Math.max(0, (s - KEYS[0].speed) / (KEYS[last].speed - KEYS[0].speed))) };
+  const share = [0, 0, 0, 0];
+  share[i] += 1 - t;
+  share[Math.min(last, i + 1)] += t;
+  return { mix: share as unknown as Legs, kind, length: a.length + (b.length - a.length) * t, duty: a.duty + (b.duty - a.duty) * t, offsets, stretch: Math.min(1, Math.max(0, (s - KEYS[0].speed) / (KEYS[last].speed - KEYS[0].speed))) };
 }
 
 /** Metres one gait cycle covers at `speed`. */

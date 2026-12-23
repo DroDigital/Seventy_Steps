@@ -52,6 +52,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/render/groundFaces.ts', decl: 'REALM', shape: 'properties', keep: regions }, // (2026-12-23: the ground each realm's open land wears)
   { file: 'src/render/localStone.ts', decl: 'REALM', shape: 'properties', keep: regions }, // (2026-12-23: what each realm's stone is, and each horror's place's)
   { file: 'src/render/localStone.ts', decl: 'PLACE', shape: 'properties', keep: kept('bosses') },
+  { file: 'src/data/coasts.ts', decl: 'COASTS', shape: 'properties', keep: regions }, // (2026-12-22: the land's edge in the way of each realm)
   { file: 'src/data/acoustics.ts', decl: 'REGION_SPACE', shape: 'properties', keep: regions },
   { file: 'src/data/ambienceRoles.ts', decl: 'BED_ROLE', shape: 'properties', keep: regions },
   { file: 'src/data/horizonLife.ts', decl: 'LAMPS', shape: 'elements', by: { prop: 'region' }, keep: regions },

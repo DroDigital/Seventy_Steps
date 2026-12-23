@@ -4,8 +4,9 @@
  * tufts of grass and October leaf litter on New England turf, reeds on the Innsmouth mud, dry grass
  * on sand, pebbles on stone and snow, nodules on Yuggoth's flesh — never on a road, a site or a
  * dungeon floor. Seeded by the chunk, so it is the same each visit. Blades are lit as the ground is
- * (their normals face up), so the cover sits in the ground's light. Nothing collides with it. 2026-12-23: every piece built anew out of
- * render/plantForms.ts, in its realm's own green.
+ * (their normals face up), so the cover sits in the ground's light. Nothing collides with it.
+ * 2026-12-22: and on over the coast past the land's border, thinning into what its strand is strewn with (render/strandCover.ts).
+ * 2026-12-23: every piece built anew out of render/plantForms.ts, in its realm's own green.
  */
 
 import * as THREE from 'three';
@@ -14,15 +15,17 @@ import type { GroundTexture, RegionDef } from '../data/regions';
 import { WORLD } from '../data/tuning';
 import { worldLayout } from '../world/placements';
 import { roadShare, type RoadSeg } from '../world/regionPlan';
-import { inDungeon, surface } from '../world/terrain';
+import { coastOf } from '../world/coast';
+import { inDungeon, lieAt } from '../world/terrain';
 import { padDistance } from '../world/sitePads';
-import { chunkKey } from '../world/worldMap';
+import { chunkKey, walkableChunk } from '../world/worldMap';
 import { REGION_COVER } from '../data/coverKinds';
 import { CLIMATES } from '../data/foliage';
 import { lookOf, type PropLook } from '../data/propLooks';
 import { contactsOf, edgeDistance } from '../world/groundContact';
 import type { Prop } from '../world/props';
 import { regionPiece } from './coverPieces';
+import { strandPiece } from './strandCover';
 import type { PropMat } from './propShapes';
 import { underAt } from './understory';
 
@@ -120,6 +123,7 @@ export function* groundCoverJob(cx: number, cz: number, region: RegionDef, roads
   const [leaf, stone] = [new Builder(true), new Builder()];
   const own = region.id in REGION_COVER;
   const count = Math.round(cover.count * (climate?.cover ?? 1));
+  const [past, coast] = [!walkableChunk(cx, cz), coastOf(region.id)]; // past the land's border
   for (let k = 0; k < count; k++) {
     if (k % SLICE === SLICE - 1) yield;
     const [x, z] = [(cx + rng()) * WORLD.chunk, (cz + rng()) * WORLD.chunk];
@@ -127,8 +131,13 @@ export function* groundCoverJob(cx: number, cz: number, region: RegionDef, roads
     const kind = cover.mix.find(([, w]) => (roll -= w) < 0)?.[0] ?? 'pebble';
     if (roadShare(roads, x, z) > 0.05 || inDungeon(x, z)) continue;
     if (pads.some((p) => padDistance(p, x, z) < 1) || !clear(x, z, 0.05)) continue; // (round 116: not inside a house, a wall or a stone)
-    const y = surface(x, z);
-    if (y < WORLD.seaLevel) continue;
+    const lie = lieAt(x, z);
+    if (!lie) continue;
+    const y = lie.y;
+    if (past && rng() < lie.strand * 1.4 - 0.2) {
+      strandPiece(coast, lie.strand, stone, rng, x, y, z);
+      continue;
+    }
     if (own && regionPiece(region.id, rng(), leaf, stone, rng, x, y, z)) continue; // round 80: the region's own litter in place of a share of the ground's (data/coverKinds.ts)
     plantAt(kind, leaf, stone, rng, x, y, z, look);
   }
@@ -138,8 +147,9 @@ export function* groundCoverJob(cx: number, cz: number, region: RegionDef, roads
     let roll = under();
     const kind = climate.kinds.find(([, w]) => (roll -= w) < 0)?.[0] ?? climate.kinds[0][0];
     if (roadShare(roads, x, z) > 0.02 || inDungeon(x, z) || pads.some((p) => padDistance(p, x, z) < 2.5) || !clear(x, z, 0.6)) continue;
-    const y = surface(x, z);
-    if (y < WORLD.seaLevel + 0.1) continue;
+    const lie = lieAt(x, z);
+    if (!lie || lie.y < WORLD.seaLevel + 0.1 || lie.strand > 0.25) continue;
+    const y = lie.y;
     underAt(kind, region.id, leaf, under, x, y, z);
     if (k % 8 === 7) yield;
   }

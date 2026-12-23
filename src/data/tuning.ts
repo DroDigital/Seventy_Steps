@@ -306,7 +306,6 @@ export const WORLD = {
   blend: 32, // neighbouring regions' terrain blends across this band
   seaLevel: -2,
   seaFloor: -9,
-  coast: 24, // beyond the land's edge the ground sinks to the sea floor over this distance
   discover: 6, // an Elder Sign is found this close
   reach: 3.2, // pass a gate or talk with someone this close
   signReach: 5.2, // rest at an Elder Sign this close: the point they rise at (4.75 m out) is within it (playtest round 12)

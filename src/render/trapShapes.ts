@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { trueUv } from './trueUv';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { flameColour, type FlameHue } from './flameRamp';
 import { box, tint, tileUv } from './meshKit';
 import { scaleRgb, type Rgb } from './palette';
 import { runeFlat } from './wayShapes';
@@ -59,13 +60,18 @@ export function pendulum(length: number): THREE.BufferGeometry {
   return merged([rod, blade, hub]);
 }
 
+const THROAT = 0.13; // metres, a nozzle's
+
 /** A beam the pendulums hang from, along x, `length` long. */
 export const beam = (length: number): THREE.BufferGeometry => box(length, 0.22, 0.26, 0, 0, 0, [0.36, 0.3, 0.24]);
 
-/** A bronze nozzle in the wall, its mouth at the origin looking along +z, and its glowing throat. */
-export function nozzle(): { body: THREE.BufferGeometry; throat: THREE.BufferGeometry } {
+/** A bronze nozzle in the wall, its mouth at the origin looking along +z, and its throat, that glows of a fire of `hue`: pale in its middle, an ember at its rim. */
+export function nozzle(hue: FlameHue): { body: THREE.BufferGeometry; throat: THREE.BufferGeometry } {
   const body = merged([tint(new THREE.CylinderGeometry(0.16, 0.24, 0.45, 16).rotateX(Math.PI / 2).translate(0, 0, -0.2), BRONZE), box(0.62, 0.62, 0.08, 0, 0, -0.42, scaleRgb(BRONZE, 0.7))]);
-  return { body, throat: tint(new THREE.CircleGeometry(0.12, 16).translate(0, 0, 0.03), [1, 1, 1]) };
+  const throat = new THREE.RingGeometry(0, THROAT, 16, 4).translate(0, 0, 0.03);
+  const at = throat.getAttribute('position');
+  throat.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: at.count }, (_, i) => flameColour(hue, 0.88 - 0.72 * (Math.hypot(at.getX(i), at.getY(i)) / THROAT))).flat(), 3));
+  return { body, throat };
 }
 
 /** A slab `2 * half` across and its points under it, its underside at the origin; and a chain a metre long (stretched to the ceiling). */

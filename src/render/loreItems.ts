@@ -8,9 +8,10 @@
 
 import * as THREE from 'three';
 import type { WallItem } from '../data/dungeonLooks';
-import { blob, BONE, DARK, IRON, round, wb, type Frame } from './furnitureKit';
+import { blob, BONE, DARK, IRON, onWall, round, wb, type Frame } from './furnitureKit';
 import { bookcase } from './kitItems';
 import { tint } from './meshKit';
+import { stem } from './propKit';
 import { stroke } from './roomWalls';
 import { scaleRgb, type Rgb } from './palette';
 
@@ -53,7 +54,7 @@ export const LORE_ITEMS: Readonly<Record<LoreItem, (f: Frame) => void>> = {
     const dark = scaleRgb(f.c, 0.62);
     f.out.wall.push(wb(f, 0, 0.5, 1.0, 0.9, 0.7, 0, scaleRgb(f.c, 0.85)), tint(blob(f, 0, 0.5, 0.55, 1.15, dark, 0.7), dark)); // a squat thing on a plinth, broad and low
     for (const s of [-0.22, 0.22]) f.out.wall.push(blob(f, s, 0.9, 0.12, 1.42, scaleRgb(dark, 1.25), 0.7));
-    f.out.wall.push(blob(f, -0.4, 0.75, 0.16, 0.85, dark, 0.6), blob(f, 0.4, 0.75, 0.16, 0.85, dark, 0.6));
+    f.out.wall.push(blob(f, -0.4, 0.75, 0.16, 0.77, dark, 0.6), blob(f, 0.4, 0.75, 0.16, 0.77, dark, 0.6)); // its forefeet, on the plinth
   },
   nets(f) {
     for (let k = 0; k <= 6; k++) f.out.beam.push(strand(f, -1.1 + k * 0.37, 2.4, -1.0 + k * 0.33 + Math.sin(k) * 0.08, 0.6, 0.08, 0.035, NET)); // the net hung from its pegs, sagging
@@ -70,7 +71,7 @@ export const LORE_ITEMS: Readonly<Record<LoreItem, (f: Frame) => void>> = {
   },
   specimens(f) {
     f.out.wood.push(wb(f, 0, 0.25, 2.0, 0.44, 0.06, 0.9, DARK), wb(f, 0, 0.25, 2.0, 0.44, 0.06, 1.7, DARK));
-    f.out.beam.push(wb(f, 0, 0.06, 2.0, 0.1, 2.2, 0, scaleRgb(DARK, 0.8))); // its back, against the wall: relief
+    f.out.beam.push(wb(f, 0, 0.0975, 2.0, 0.195, 2.2, 0, scaleRgb(DARK, 0.8))); // its back, over whatever the wall is dressed with
     for (const [row, y] of [[0, 0.96], [1, 1.76]]) for (let k = 0; k < 5; k++) { // jars, faintly lit by what floats in them (2026-11-25: wholly self-lit, they stood out of the dark across a hall)
       const s = -0.76 + k * 0.38;
       f.out.faint.push(round(f, s, 0.26, 0.13, 0.36, y, scaleRgb(FLUID[(k + row) % FLUID.length], 0.8), 16));
@@ -86,7 +87,7 @@ export const LORE_ITEMS: Readonly<Record<LoreItem, (f: Frame) => void>> = {
   },
   cylinders(f) {
     f.out.wall.push(wb(f, 0, 0.3, 2.2, 0.6, 0.08, 0.9, IRON), wb(f, 0, 0.3, 2.2, 0.6, 0.08, 1.9, IRON));
-    f.out.trim.push(wb(f, 0, 0.04, 2.2, 0.08, 2.4, 0, scaleRgb(IRON, 0.8))); // its back, against the wall: relief
+    f.out.trim.push(wb(f, 0, 0.0975, 2.21, 0.195, 2.4, 0, scaleRgb(IRON, 0.8))); // its back, over whatever the wall is dressed with
     for (const y of [0.98, 1.98]) for (let k = 0; k < 4; k++) { // the bright metal cans of the brains, each with its three sockets
       const s = -0.75 + k * 0.5;
       f.out.wall.push(round(f, s, 0.32, 0.16, 0.44, y, [0.66, 0.68, 0.7], 16));
@@ -96,10 +97,10 @@ export const LORE_ITEMS: Readonly<Record<LoreItem, (f: Frame) => void>> = {
   chains(f) {
     for (const s of [-0.7, 0.2, 0.9]) {
       const low = 1.0 + f.rng() * 1.0;
-      for (let y = 3.6; y > low; y -= 0.16) f.out.trim.push(wb(f, s, 0.1, (Math.round(y / 0.16) % 2 ? 0.1 : 0.04), 0.06, 0.14, y - 0.14, IRON)); // its links, turned in turn
-      f.out.wall.push(wb(f, s, 0.12, 0.26, 0.1, 0.1, low - 0.12, scaleRgb(IRON, 1.2))); // and a shackle at its end
+      for (let y = 3.6; y > low; y -= 0.16) f.out.trim.push(wb(f, s, 0.215, (Math.round(y / 0.16) % 2 ? 0.1 : 0.04), 0.06, 0.14, y - 0.14, IRON)); // its links, turned in turn
+      f.out.wall.push(wb(f, s, 0.225, 0.26, 0.1, 0.1, low - 0.12, scaleRgb(IRON, 1.2))); // and a shackle at its end
     }
-    f.out.trim.push(wb(f, 0.1, 0.06, 2.0, 0.12, 0.14, 3.6, scaleRgb(IRON, 0.9))); // the bar they hang from, against the wall: relief
+    f.out.trim.push(wb(f, 0.1, 0.1225, 2.0, 0.245, 0.14, 3.6, scaleRgb(IRON, 0.9))); // the bar they hang from, let into the wall and out over what dresses it
   },
   roots(f) {
     for (let k = 0; k < 6; k++) { // roots come through the wall from above, and down it to the floor
@@ -107,7 +108,7 @@ export const LORE_ITEMS: Readonly<Record<LoreItem, (f: Frame) => void>> = {
       let [y, at] = [5.4, s];
       for (let j = 0; j < 4; j++) {
         const [ny, nat] = [y - 0.9 - f.rng() * 0.6, at + (f.rng() - 0.5) * 0.6];
-        f.out.beam.push(strand(f, at, y, nat, ny, 0.1 + j * 0.03, 0.09 - j * 0.015, scaleRgb(ROOT, 0.9 + f.rng() * 0.3)));
+        f.out.beam.push(onWall(f, stem([at, y, j ? 0.08 + j * 0.03 : 0.04], [nat, ny, 0.11 + j * 0.03], 0.05 - j * 0.008, 0.042 - j * 0.008, 5 + (k % 3), scaleRgb(ROOT, 0.9 + f.rng() * 0.3)), 0, 0)); // (2026-12-22: round, each length on from the last: flat strips, a step out at every joint, they fought where two crossed)
         [y, at] = [ny, nat];
         if (y < 0.6) break;
       }

@@ -2,7 +2,8 @@
  * Soft particles (round 113): dust, smoke, sparks and a blow's matter were cut off hard where they met the ground or a wall, a straight
  * edge across a cloud. The world is drawn first without them, its depth copied into a small texture they can read (the target's own
  * depth cannot be read while it is drawn into), and they are drawn after over it, each pixel thinning out (by the dither the particles
- * already use) as the surface behind it comes within `PARTICLE_SOFT` metres. Render only.
+ * already use) as the surface behind it comes within `PARTICLE_SOFT` metres. The halos of lights (render/halos.ts; 2026-12-23) are drawn there
+ * too, for the same reason: a flat disc was cut in a hard line by whatever stood in its glow. Render only.
  */
 
 import * as THREE from 'three';
@@ -21,14 +22,16 @@ void main() {
 }
 `;
 
-/** The particles' side: how far behind each pixel the scene stands. Needs `#include <packing>` before it, and gives `softShare`. */
+/** The particles' side: how far behind each pixel the scene stands. Needs `#include <packing>` before it, and gives `softShare`, and `sceneMetres`, how far from the lens the world stands there. */
 export const SOFT_GLSL = /* glsl */ `
 uniform sampler2D uSoftDepth;
 uniform float uSoft; // metres over which a particle thins out before what stands behind it (0: drawn hard)
+float sceneMetres() {
+  return unpackRGBAToDepth(texture(uSoftDepth, gl_FragCoord.xy / vec2(textureSize(uSoftDepth, 0)))) * 1000.0;
+}
 float softShare(float metres) {
   if (uSoft <= 0.0) return 1.0;
-  vec2 uv = gl_FragCoord.xy / vec2(textureSize(uSoftDepth, 0));
-  float behind = unpackRGBAToDepth(texture(uSoftDepth, uv)) * 1000.0 - metres;
+  float behind = sceneMetres() - metres;
   return clamp(behind / uSoft, 0.0, 1.0);
 }
 `;
@@ -71,20 +74,31 @@ export function createSoftDepth(depth: THREE.DepthTexture, w: number, h: number)
   };
 }
 
-/** Draws `soft` (the particles) over what `render` drew into `target`, thinned where they meet it; `render` draws the rest without them. */
-export function drawSoft(renderer: THREE.WebGLRenderer, target: THREE.WebGLRenderTarget, depth: SoftDepth, soft: THREE.Mesh, camera: THREE.Camera, render: () => void): void {
-  const material = soft.material as THREE.ShaderMaterial;
-  const was = soft.visible;
-  soft.visible = false;
+const stage = new THREE.Scene(); // holds the soft things for their own draw alone: each keeps its place in the world's scene
+stage.matrixWorldAutoUpdate = false;
+
+/** Draws `soft` (the lights' halos, then the particles) over what `render` drew into `target`, thinned where they meet it; `render` draws the rest without them. */
+export function drawSoft(renderer: THREE.WebGLRenderer, target: THREE.WebGLRenderTarget, depth: SoftDepth, soft: readonly THREE.Mesh[], camera: THREE.Camera, render: () => void): void {
+  const shown = soft.filter((m) => m.visible);
+  for (const m of shown) m.visible = false;
   render();
-  soft.visible = was;
-  if (!was) return;
+  for (const m of shown) m.visible = true;
+  if (!shown.length) return;
   depth.copy(renderer, camera);
-  material.uniforms.uSoftDepth.value = depth.texture;
-  material.uniforms.uSoft.value = PARTICLE_SOFT;
+  const softly = (metres: number): void => {
+    for (const m of shown) {
+      const { uniforms } = m.material as THREE.ShaderMaterial;
+      uniforms.uSoftDepth!.value = depth.texture;
+      uniforms.uSoft!.value = metres;
+    }
+  };
+  softly(PARTICLE_SOFT);
   renderer.setRenderTarget(target);
   const clear = renderer.autoClear;
   renderer.autoClear = false;
-  renderer.render(soft, camera);
+  stage.children = shown;
+  renderer.render(stage, camera);
+  stage.children = [];
   renderer.autoClear = clear;
+  softly(0); // (a mirror's picture, and the sea's, have no such depth of their own)
 }

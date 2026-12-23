@@ -11,12 +11,14 @@
 import * as THREE from 'three';
 import type { Prop } from '../../world/props';
 import type { Rgb } from '../palette';
+import { candleFire } from '../fireSpot';
 import type { Piece } from '../propShapes';
 import type { RoomCtx, RoomOwnFn } from '../roomOwn';
 import type { ShapeFn } from './types';
 import { BONE, CHALK, IRON, OAK, PAPER, SOOT, TIMBER, ball, bar, bx, chain, cy, fuse, hash, lay, moved, rod, rough, turn, turned, type G, type P3 } from './wakingAKit';
-import { onSide, stops, wallsOf, type Seg } from './wakingARoom';
+import { alongWalls, onSide, stops, wallsOf } from './wakingARoom';
 import { tint } from '../meshKit';
+import { soft } from '../roomLedger';
 import { wash } from '../wallWash';
 import { tornPaper } from './tornPaper';
 
@@ -62,7 +64,7 @@ function garretSlant(x: RoomCtx): void {
     if (kept.some((k) => Math.abs(k - u) < 0.75)) continue; // no stud across a hole or where the boards are pried off
     const bow = (hash(u, 3) - 0.5) * 0.05;
     lay(x, 'beam', onSlant(tint(new THREE.BoxGeometry(0.16, slantLen - 0.05, 0.14).translate(u, slantLen / 2, -0.07 + bow), TIMBER)));
-    lay(x, 'beam', onCeiling(tint(new THREE.BoxGeometry(0.16, ceilLen, 0.16).translate(u, ceilLen / 2, 0.08), [0.24, 0.19, 0.15])));
+    lay(x, 'beam', onCeiling(tint(new THREE.BoxGeometry(0.18, ceilLen, 0.16).translate(u, ceilLen / 2, 0.08), [0.24, 0.19, 0.15])));
   }
   // the plate where they meet, and the sill on the floor
   lay(x, 'beam', bar([-W, SLANT.high - 0.05, SLANT.top + 0.12], [W, SLANT.high - 0.05, SLANT.top + 0.12], 0.26, [0.2, 0.16, 0.12]));
@@ -71,8 +73,8 @@ function garretSlant(x: RoomCtx): void {
   for (let k = 0; k < 9; k++) {
     const [cx, ct, w, h] = [-W + 3 + hash(k, 7) * (2 * W - 6), 0.9 + hash(k, 8) * 3, 0.9 + hash(k, 9) * 1.4, 0.5 + hash(k, 10) * 0.8];
     const laths: G[] = [];
-    for (let j = 0; j < Math.floor(h / 0.09); j++) laths.push(tint(new THREE.BoxGeometry(w * (0.8 + hash(k, j) * 0.3), 0.035, 0.02).translate(cx + (hash(j, k) - 0.5) * 0.15, ct + j * 0.09, -0.135), LATH));
-    laths.push(tint(new THREE.BoxGeometry(w + 0.1, h + 0.1, 0.01).translate(cx, ct + h / 2 - 0.05, -0.122), BLACK));
+    for (let j = 0; j < Math.floor(h / 0.09); j++) laths.push(tint(new THREE.BoxGeometry(w * (0.8 + hash(k, j) * 0.3), 0.035, 0.02).translate(cx + (hash(j, k) - 0.5) * 0.15, ct + j * 0.09, -0.02), LATH));
+    laths.push(tint(new THREE.BoxGeometry(w + 0.1, h + 0.1, 0.01).translate(cx, ct + h / 2 - 0.05, -0.003 - 0.006 * (k % 2)), BLACK)); // (on the plaster itself, behind the studs)
     lay(x, 'beam', onSlant(fuse(laths)));
   }
   // the crack at the crushed angle, the violet light leaking from the shut space behind, brightest where the boards are pried apart
@@ -81,17 +83,17 @@ function garretSlant(x: RoomCtx): void {
   const crackY = (u: number): number => slantLen - 0.46 - Math.sin(u * 0.7) * 0.05 - hash(Math.round(u * 3), 22) * 0.06; // (just under the plate, which would hide it)
   for (let u = -W + 0.8; u < W - 0.8; u += 0.35) {
     const open = 0.012 + Math.max(0, Math.sin(u * 0.31 + 1.2)) * 0.022;
-    seam.push(bar([u, crackY(u), -0.165], [u + 0.35, crackY(u + 0.35), -0.165], open, VIOLET));
+    seam.push(bar([u, crackY(u), -0.018], [u + 0.35, crackY(u + 0.35), -0.018], open, VIOLET));
   }
-  for (let u = -W + 1; u < W - 1; u += 2.5) wash.push(tint(new THREE.BoxGeometry(2.5, 0.34, 0.01).translate(u + 1.25, slantLen - 0.5, -0.158), VIOLET_DIM));
+  for (let u = -W + 1; u < W - 1; u += 2.5) wash.push(tint(new THREE.BoxGeometry(2.5, 0.34, 0.01).translate(u + 1.25, slantLen - 0.5, -0.01), VIOLET_DIM)); // (both on the plaster, the studs before them)
   lay(x, 'shine', onSlant(fuse(seam)));
   lay(x, 'glow', onSlant(fuse(wash)));
   for (const [u, w] of [[-13, 1.4], [-2.5, 2.2], [9, 1.1], [17, 0.8]] as const) {
     const t = slantLen - 0.9;
-    lay(x, 'glow', onSlant(tint(new THREE.BoxGeometry(w, 0.5, 0.02).translate(u, t, -0.15), VIOLET_DIM)));
+    lay(x, 'glow', onSlant(tint(new THREE.BoxGeometry(w, 0.5, 0.02).translate(u, t, -0.012), VIOLET_DIM)));
     lay(x, 'beam', onSlant(fuse([ // the two boards pried off it, hanging by a nail
-      turn(tint(new THREE.BoxGeometry(w * 0.6, 0.12, 0.03).translate(u - w * 0.2, t + 0.1, -0.19), TIMBER), [u - w * 0.5, t + 0.1, -0.19], 0, 0, -0.5),
-      turn(tint(new THREE.BoxGeometry(w * 0.5, 0.11, 0.03).translate(u + w * 0.25, t - 0.12, -0.2), TIMBER), [u + w * 0.5, t - 0.12, -0.2], 0, 0, 0.7),
+      turn(tint(new THREE.BoxGeometry(w * 0.6, 0.12, 0.03).translate(u - w * 0.2, t + 0.1, -0.045), TIMBER), [u - w * 0.5, t + 0.1, -0.045], 0, 0, -0.5),
+      turn(tint(new THREE.BoxGeometry(w * 0.5, 0.11, 0.03).translate(u + w * 0.25, t - 0.12, -0.08), TIMBER), [u + w * 0.5, t - 0.12, -0.08], 0, 0, 0.7),
     ])));
   } // (their light is the hall set's wa_kez_seep, data/hallSetsEarth.ts: a dressing's light must be a fire)
   // Brown Jenkin's rat-hole at the slant's foot, gnawed ragged, violet in its depth; the tin over the ones stopped up
@@ -100,15 +102,15 @@ function garretSlant(x: RoomCtx): void {
       const ring: G[] = [];
       for (let k = 0; k < 14; k++) {
         const a = (k / 14) * Math.PI;
-        ring.push(tint(new THREE.BoxGeometry(0.09, 0.07 + hash(k, 31) * 0.06, 0.05).translate(Math.cos(a) * 0.36, Math.sin(a) * 0.3 + 0.05, -0.17), [0.16, 0.12, 0.09]));
+        ring.push(tint(new THREE.BoxGeometry(0.09, 0.07 + hash(k, 31) * 0.06, 0.05).translate(Math.cos(a) * 0.36, Math.sin(a) * 0.3 + 0.05, -0.02), [0.16, 0.12, 0.09]));
       }
       lay(x, 'beam', onSlant(fuse(ring.map((g) => g.translate(u, 0, 0)))));
-      lay(x, 'trim', onSlant(tint(new THREE.CircleGeometry(0.34, 12, 0, Math.PI).scale(1, 0.95, 1).rotateY(Math.PI).translate(u, 0.05, -0.15), BLACK)));
-      lay(x, 'faint', onSlant(tint(new THREE.CircleGeometry(0.16, 10, 0, Math.PI).rotateY(Math.PI).translate(u, 0.05, -0.12), VIOLET_DIM)));
+      lay(x, 'trim', onSlant(tint(new THREE.CircleGeometry(0.34, 12, 0, Math.PI).scale(1, 0.95, 1).rotateY(Math.PI).translate(u, 0.05, -0.008), BLACK)));
+      lay(x, 'faint', onSlant(tint(new THREE.CircleGeometry(0.16, 10, 0, Math.PI).rotateY(Math.PI).translate(u, 0.05, -0.016), VIOLET_DIM)));
     } else {
-      const tin = tint(new THREE.BoxGeometry(0.34, 0.26, 0.015).translate(u, 0.22, -0.13), [0.4, 0.4, 0.42]);
+      const tin = tint(new THREE.BoxGeometry(0.34, 0.26, 0.015).translate(u, 0.22, -0.012), [0.4, 0.4, 0.42]);
       const nails: G[] = [tin];
-      for (const [a, b] of [[-0.14, 0.1], [0.14, 0.1], [-0.14, 0.34], [0.14, 0.34]] as const) nails.push(tint(new THREE.BoxGeometry(0.025, 0.025, 0.02).translate(u + a, b, -0.145), IRON));
+      for (const [a, b] of [[-0.14, 0.1], [0.14, 0.1], [-0.14, 0.34], [0.14, 0.34]] as const) nails.push(tint(new THREE.BoxGeometry(0.025, 0.025, 0.02).translate(u + a, b, -0.024), IRON));
       lay(x, 'trim', onSlant(fuse(nails)));
     }
   }
@@ -140,7 +142,7 @@ function garretBones(x: RoomCtx): void {
       const [u, v] = [u0 + (hash(k, u0) - 0.5) * 2.4, 22.25 - hash(k, u0 + 1) * 1.1];
       const a = hash(k, u0 + 2) * Math.PI;
       const len = 0.14 + hash(k, u0 + 3) * 0.22;
-      parts.push(rod([u - Math.cos(a) * len, 0.04 + hash(k, 5) * 0.12, v - Math.sin(a) * len], [u + Math.cos(a) * len, 0.04 + hash(k, 6) * 0.1, v + Math.sin(a) * len], 0.022, 0.018, 5, BONE));
+      parts.push(rod([u - Math.cos(a) * len, 0.022, v - Math.sin(a) * len], [u + Math.cos(a) * len, 0.022 + hash(k, 6) * 0.12, v + Math.sin(a) * len], 0.022, 0.018, 5, BONE)); // one end on the boards, the other propped on the heap
     }
     parts.push(ball(0.085, u0 + 0.4, 0.09, 21.7, BONE, 1.1), ball(0.07, u0 - 0.8, 0.07, 22.4, [0.72, 0.68, 0.58], 1.05));
   }
@@ -187,7 +189,7 @@ function garretDream(x: RoomCtx): void {
   put(fuse(bubbles), [-7.8, 4.1, 12.9], { spin: 0.14, bob: 0.25 });
 }
 
-/** The garret's roof: the collar beams and ridge of the old gambrel over the flat of it, and the loft's trap nailed shut. */
+/** The garret's roof: the collar beams and purlins of the old gambrel over the flat of it (its ridge is the dressing's own, render/dungeonRoofs.ts), and the loft's trap nailed shut. */
 function garretRoof(x: RoomCtx): void {
   const H = x.top - x.floor;
   const W = x.half - 0.5;
@@ -195,7 +197,6 @@ function garretRoof(x: RoomCtx): void {
     const sag = 0.06 + hash(v, 71) * 0.08;
     lay(x, 'beam', fuse([bar([-W, H - 0.35, v], [0, H - 0.35 - sag, v], 0.26, TIMBER, 0.3), bar([0, H - 0.35 - sag, v], [W, H - 0.35, v], 0.26, TIMBER, 0.3)]));
   }
-  lay(x, 'beam', bar([0, H - 0.12, -x.half + 0.5], [0, H - 0.12, SLANT.ceilFrom], 0.3, [0.22, 0.17, 0.13], 0.22));
   for (const s of [-1, 1]) lay(x, 'beam', bar([s * 8, H - 0.12, -x.half + 0.5], [s * 8, H - 0.12, SLANT.ceilFrom], 0.22, [0.24, 0.19, 0.15], 0.2));
   // the loft's trap, boarded over with planks nailed across: the loft "sealed" as the tale says
   const trap: G[] = [bx(2, 0.04, 1.6, -11, H - 0.1, -6, [0.14, 0.11, 0.09])];
@@ -239,20 +240,6 @@ const garret: RoomOwnFn = (x) => {
 
 // ---------------------------------------------------------------- the house below
 
-/** Along every free run of wall: `fn` builds a thing in the wall's frame at `s` (x along it, y up, z out of its face); it is stood there. */
-function alongWalls(x: RoomCtx, step: number, fn: (s: number, w: Seg, k: number) => G | null, group: Parameters<typeof lay>[1], o: { edge?: number; door?: number; sides?: readonly Seg['side'][] } = {}): void {
-  const out: G[] = [];
-  let k = 0;
-  for (const w of wallsOf(x)) {
-    if (o.sides && !o.sides.includes(w.side)) continue;
-    for (const s of stops(x, w, step, o.edge, o.door)) {
-      const g = fn(s, w, k++);
-      if (g) out.push(onSide(g, w.side, w.inner));
-    }
-  }
-  if (out.length) lay(x, group, fuse(out));
-}
-
 /** The joists of an old house's ceiling, sagging, and its webs. */
 function joists(x: RoomCtx, tone: Rgb = TIMBER): void {
   const H = x.top - x.floor;
@@ -276,10 +263,13 @@ function mouldering(x: RoomCtx, paper: Rgb = WALLPAPER): void {
     const torn = tornPaper(s, 0.7 + hash(k, s) * 0.9, 2.9 + hash(s, k) * 0.8, 1 + Math.floor(hash(k, 5, x.r.x) * 2.4), hash(s, k, 7) * 100, tone);
     backs.push(onSide(torn.back, w.side, w.inner));
     return torn.sheet;
-  }, 'paper', { edge: 1.3 });
-  if (backs.length) lay(x, 'cloth', fuse(backs));
-  // (2026-12-23: the damp had been black discs of nine sides: a wash takes the plaster's own face, render/wallWash.ts)
-  alongWalls(x, 3.1, (s, _w, k) => (hash(k, s, 3) < 0.5 ? null : wash(0.7 + hash(s, k) * 0.7, 0.9 + hash(s, k) * 0.8, s, 4.1 + hash(k, 2) * 0.7, 0.03, [0.24, 0.2, 0.14], k + s, { strength: 0.62, foot: -0.4, rough: 0.8 })), 'trim', { edge: 1.5 });
+  }, 'paper', { edge: 1.3, yields: true });
+  if (backs.length) lay(x, 'cloth', soft(fuse(backs)));
+  for (const w of wallsOf(x)) for (const [k, s] of stops(x, w, 3.1, 1.2).entries()) { // (2026-12-22: the damp worked into the wall: it was a dark disc three centimetres before it, behind every beam and band)
+    if (hash(k, s, 3) < 0.5) continue;
+    const r = 0.4 + hash(s, k) * 0.6;
+    lay(x, 'trim', onSide(wash(r * 1.1, r * 1.5, s, 4.2 + hash(k, 2) * 0.7, 0.015, [0.12, 0.1, 0.08], Math.round(s * 10) + k + Math.round(x.r.z), { strength: 0.62 }), w.side, w.inner));
+  }
 }
 
 /** A crucifix on a nail, and a holy picture in its dark frame: the lodgers were Catholic, and Joe Mazurewicz gave Gilman his. */
@@ -330,7 +320,8 @@ function kitchen(x: RoomCtx): void {
   const H = x.top - x.floor;
   for (let k = 0; k < 5; k++) {
     const u = -1 + k * 0.5;
-    lay(x, 'trim', moved(fuse([bar([u, H - 0.6, 0], [u, H - 1.2, 0], 0.02, IRON), cy(0.16, 0.16, 0.08, 10, u, H - 1.38, 0, [0.22, 0.2, 0.2]), bar([u, H - 1.34, 0.16], [u, H - 1.34, 0.42], 0.03, IRON)]), { pivot: [u, H - 0.6, 0], axis: [1, 0, 0], swing: 0.03, rate: 0.6, phase: k }));
+    lay(x, 'trim', moved(fuse([bar([u, H - 0.6, 0], [u, H - 0.8, 0], 0.02, IRON), bar([u, H - 0.78, 0], [u, H - 1.1, 0], 0.03, IRON), tint(new THREE.CylinderGeometry(0.16, 0.13, 0.07, 12).rotateX(Math.PI / 2).translate(u, H - 1.24, 0), [0.22, 0.2, 0.2])]), // hung by its handle (2026-12-22: it hung a hand under its hook)
+      { pivot: [u, H - 0.6, 0], axis: [1, 0, 0], swing: 0.03, rate: 0.6, phase: k }));
   }
   lay(x, 'beam', bar([-1.4, x.top - x.floor - 0.6, 0], [1.4, x.top - x.floor - 0.6, 0], 0.06, IRON));
   for (const s of [-1.3, 1.3]) lay(x, 'beam', chain(s, H - 0.05, 0, 0.55, IRON, 0.1));
@@ -341,9 +332,9 @@ function closet(x: RoomCtx): void {
   alongWalls(x, 1.6, (s, _w, k) => {
     const g: G[] = [];
     for (let j = 0; j < 5; j++) {
-      const [a, len, y] = [hash(j, k) * Math.PI, 0.4 + hash(k, j) * 0.7, 1 + hash(j * 3, k) * 2.4];
-      g.push(tint(new THREE.BoxGeometry(len, 0.025, 0.01).rotateZ(a).translate(s + (hash(k, j * 2) - 0.5) * 1.2, y, 0.035), CHALK));
-      g.push(bx(0.02, 0.02, 0.06, s + Math.cos(a) * len * 0.5, y + Math.sin(a) * len * 0.5, 0.02, IRON));
+      const [a, len, y, at] = [hash(j, k) * Math.PI, 0.4 + hash(k, j) * 0.7, 1 + hash(j * 3, k) * 2.4, s + (hash(k, j * 2) - 0.5) * 1.2];
+      g.push(tint(new THREE.BoxGeometry(len, 0.025, 0.05).rotateZ(a).translate(at, y, 0.03), CHALK)); // (over the paper that peels there, and over a wainscot: as deep as the wall behind it, 2026-12-22, for it stood out from the plaster on nothing)
+      g.push(bx(0.02, 0.02, 0.075, at + Math.cos(a) * len * 0.5, y + Math.sin(a) * len * 0.5, 0.03, IRON));
     }
     return fuse(g);
   }, 'shine', { edge: 0.6 });
@@ -363,7 +354,7 @@ function burrow(x: RoomCtx): void {
   const parts: G[] = [];
   const W = x.half - 1.2;
   for (const [u, v] of [[-W + 0.6, W - 0.6], [W - 0.8, -W + 1], [W - 0.5, W - 0.4]] as const) {
-    for (let k = 0; k < 18; k++) parts.push(turn(tint(new THREE.BoxGeometry(0.2 + hash(k, u) * 0.3, 0.01, 0.06 + hash(u, k) * 0.1), hash(k, v) > 0.5 ? PAPER : [0.36, 0.3, 0.26]).translate(u + (hash(k, 1) - 0.5) * 1.4, 0.03 + k * 0.012, v + (hash(k, 2) - 0.5) * 1.4), [u, 0.05, v], 0, hash(k, 3) * 3, 0.1));
+    for (let k = 0; k < 18; k++) parts.push(turn(tint(new THREE.BoxGeometry(0.2 + hash(k, u) * 0.3, 0.01, 0.06 + hash(u, k) * 0.1), hash(k, v) > 0.5 ? PAPER : [0.36, 0.3, 0.26]).translate(u + (hash(k, 1) - 0.5) * (1.4 - k * 0.07), 0.03 + k * 0.012, v + (hash(k, 2) - 0.5) * (1.4 - k * 0.07)), [u, 0.05, v], 0, hash(k, 3) * 3, 0.1));
     for (let k = 0; k < 8; k++) parts.push(rod([u + (hash(k, 4) - 0.5), 0.05, v + (hash(k, 5) - 0.5)], [u + (hash(k, 6) - 0.5), 0.07, v + (hash(k, 7) - 0.5)], 0.015, 0.012, 4, BONE));
   }
   lay(x, 'cloth', fuse(parts));
@@ -399,8 +390,12 @@ function table(p: Prop): Piece[] {
   const top = bx(w * 2, 0.06, d * 2, 0, h - 0.06, 0, [0.32, 0.24, 0.17]);
   const rail = fuse([bx(w * 2 - 0.2, 0.1, 0.04, 0, h - 0.16, d - 0.1, [0.24, 0.18, 0.13]), bx(w * 2 - 0.2, 0.1, 0.04, 0, h - 0.16, -d + 0.1, [0.24, 0.18, 0.13])]);
   const papers: G[] = [];
-  for (let k = 0; k < 7; k++) papers.push(turn(bx(0.21, 0.004 + k * 0.001, 0.28, -w * 0.45 + hash(k, p.seed) * w * 0.7, h, (hash(p.seed, k) - 0.5) * d, [PAPER[0] * (0.85 + hash(k, 2) * 0.15), PAPER[1] * 0.9, PAPER[2] * 0.85]), [0, h, 0], 0, hash(k, 3) * 1.4, 0));
-  papers.push(fuse([bx(0.34, 0.03, 0.24, w * 0.15, h, d * 0.25, [0.3, 0.12, 0.1]), bx(0.32, 0.035, 0.22, w * 0.15, h + 0.002, d * 0.25, PAPER)])); // a book open
+  for (let k = 0; k < 7; k++) { // in three heaps, each sheet on the one under it
+    const [heap, on] = [k % 3, Math.floor(k / 3)];
+    const [hx, hz] = [-w * 0.62 + heap * w * 0.36 + hash(heap, p.seed) * 0.08, (heap === 1 ? -0.42 : 0.3) * d];
+    papers.push(turn(bx(0.21, 0.006, 0.28, hx, h + on * 0.006, hz, [PAPER[0] * (0.85 + hash(k, 2) * 0.15), PAPER[1] * 0.9, PAPER[2] * 0.85]), [hx, h, hz], 0, hash(k, 3) * 1.4, 0));
+  }
+  papers.push(fuse([bx(0.34, 0.03, 0.24, w * 0.15, h, d * 0.25, [0.3, 0.12, 0.1]), bx(0.32, 0.036, 0.22, w * 0.15, h, d * 0.25, PAPER)])); // a book open
   // the spiky image: a ridged barrel on end, five arms about its middle, a star at its crown and at its foot
   const ix = w * 0.55;
   const img: G[] = [turned([[0, 0], [0.04, 0.005], [0.055, 0.04], [0.06, 0.1], [0.055, 0.16], [0.04, 0.2], [0, 0.205]], 10, ix, h + 0.03, 0, [0.5, 0.44, 0.34])];
@@ -439,8 +434,9 @@ function lamp(p: Prop): Piece[] {
   const back = -p.d;
   const iron = fuse([bx(0.08 * k, 0.18 * k, 0.03 * k, 0, 0, back + 0.015 * k, IRON), bar([0, 0.09 * k, back + 0.02 * k], [0, 0.13 * k, back + 0.3 * k], 0.022 * k, IRON), bar([0, 0.02 * k, back + 0.02 * k], [0, 0.11 * k, back + 0.2 * k], 0.016 * k, IRON), cy(0.07 * k, 0.07 * k, 0.012 * k, 10, 0, 0.13 * k, back + 0.31 * k, IRON)]);
   const font = turned([[0, 0], [0.06 * k, 0.005 * k], [0.075 * k, 0.04 * k], [0.05 * k, 0.08 * k], [0.02 * k, 0.09 * k], [0, 0.09 * k]], 10, 0, 0.14 * k, back + 0.31 * k, [0.52, 0.42, 0.24]);
-  const chimney = turned([[0, 0], [0.03 * k, 0], [0.055 * k, 0.06 * k], [0.05 * k, 0.12 * k], [0.028 * k, 0.2 * k], [0.026 * k, 0.26 * k], [0, 0.26 * k]], 10, 0, 0.23 * k, back + 0.31 * k, [0.92, 0.82, 0.6]);
-  return [g2p(iron, 'metal'), g2p(font, 'metal'), g2p(chimney, 'glow'), { mat: 'glow', light: 'lamp', at: [0, 0.3 * k, back + 0.31 * k], halo: 0.5, haloGain: 0.45 }];
+  const chimney = turned([[0.03 * k, 0], [0.055 * k, 0.06 * k], [0.05 * k, 0.12 * k], [0.028 * k, 0.2 * k], [0.026 * k, 0.26 * k]], 12, 0, 0.235 * k, back + 0.31 * k, [0.88, 0.86, 0.78]); // clear glass, open at its head: one sees the flame on its wick (2026-12-23: it was a solid light)
+  const burner = turned([[0.034 * k, 0], [0.036 * k, 0.012 * k], [0.012 * k, 0.018 * k], [0.01 * k, 0.03 * k], [0, 0.03 * k]], 10, 0, 0.225 * k, back + 0.31 * k, [0.62, 0.48, 0.26]);
+  return [g2p(iron, 'metal'), g2p(fuse([font, burner]), 'metal'), g2p(chimney, 'glassware'), { mat: 'glow', ...candleFire('lamp', [[0, 0.257 * k, back + 0.31 * k]], 0.7, { halo: 0.5, haloGain: 0.45 }) }];
 }
 
 /** Dombrowski's shelf on the wall, its back to it (-z): the icon over it, the red votive glass burning before it. */
@@ -449,16 +445,18 @@ function votive(p: Prop): Piece[] {
   const back = -p.d;
   const wood = fuse([bx(1.2 * k, 0.05 * k, 0.28 * k, 0, 0.3 * k, back + 0.14 * k, OAK), bx(0.05 * k, 0.2 * k, 0.2 * k, -0.5 * k, 0.1 * k, back + 0.1 * k, OAK), bx(0.05 * k, 0.2 * k, 0.2 * k, 0.5 * k, 0.1 * k, back + 0.1 * k, OAK)]);
   const ikon = fuse([bx(0.34 * k, 0.44 * k, 0.03 * k, 0, 0.62 * k, back + 0.03 * k, [0.62, 0.48, 0.2]), bx(0.28 * k, 0.38 * k, 0.012 * k, 0, 0.62 * k, back + 0.05 * k, [0.24, 0.2, 0.3]), ball(0.06 * k, 0, 0.7 * k, back + 0.06 * k, [0.66, 0.52, 0.26], 1.2), bx(0.1 * k, 0.16 * k, 0.01 * k, 0, 0.55 * k, back + 0.06 * k, [0.3, 0.12, 0.1])]);
-  const glass = cy(0.045 * k, 0.04 * k, 0.1 * k, 10, 0.18 * k, 0.325 * k, back + 0.15 * k, [0.78, 0.16, 0.12]);
+  const cup = turned([[0.034 * k, 0], [0.044 * k, 0.02 * k], [0.05 * k, 0.1 * k], [0.048 * k, 0.14 * k]], 12, 0.18 * k, 0.325 * k, back + 0.15 * k, [0.95, 0.2, 0.14]); // red glass, its flame seen in it over the wax it has reddened
+  const wax = turned([[0, 0], [0.032 * k, 0], [0.041 * k, 0.02 * k], [0.043 * k, 0.042 * k], [0, 0.044 * k]], 12, 0.18 * k, 0.327 * k, back + 0.15 * k, [0.7, 0.13, 0.09]);
   const beads = fuse([0, 1, 2, 3].map((j) => ball(0.012 * k, -0.25 * k + j * 0.03 * k, 0.34 * k, back + 0.12 * k, [0.34, 0.26, 0.2], 1, 0)));
-  return [g2p(wood, 'wood'), g2p(fuse([ikon, beads]), 'trim'), g2p(glass, 'glow'), { mat: 'glow', light: 'lamp', at: [0.18 * k, 0.42 * k, back + 0.15 * k], flame: 0.4, halo: 0.35, haloGain: 0.5 }];
+  return [g2p(wood, 'wood'), g2p(fuse([ikon, beads]), 'trim'), g2p(cup, 'glassware'), g2p(wax, 'glow'), { mat: 'glow', ...candleFire('lamp', [[0.18 * k, 0.373 * k, back + 0.15 * k]], 0.45, { halo: 0.35, haloGain: 0.5 }) }];
 }
 
 /** The violet light where the slant meets the wall, through a board pried from the seam (the seam itself is the garret's own, built in its
  * room): the lath's end sprung loose and the sliver of violet behind it. */
 function seep(): Piece[] {
-  const lath = fuse([tint(new THREE.BoxGeometry(0.6, 0.035, 0.02).rotateZ(0.22).translate(0.05, 0.16, 0.035), SOOT), bx(0.04, 0.04, 0.025, -0.24, 0.05, 0.02, IRON)]);
-  const sliver = bx(0.5, 0.018, 0.01, 0, 0.1, 0.008, [0.44, 0.26, 0.66]);
+  const lean = (g: G): G => g.translate(0, -0.1, 0).rotateX(Math.atan2(SLANT.foot - SLANT.top, SLANT.high)).translate(0, 0.1, 0); // (2026-12-22: laid on the slant as it leans; they stood upright a metre before it)
+  const lath = lean(fuse([tint(new THREE.BoxGeometry(0.6, 0.035, 0.02).rotateZ(0.22).translate(0.05, 0.16, 0.035), SOOT), bx(0.04, 0.04, 0.025, -0.24, 0.05, 0.02, IRON)]));
+  const sliver = lean(bx(0.5, 0.018, 0.01, 0, 0.1, 0.008, [0.44, 0.26, 0.66]));
   return [g2p(lath, 'wood'), g2p(sliver, 'glow'), { mat: 'glow', light: 'sigil', at: [0, 0.1, 0], halo: 1.6, haloGain: 0.35 }];
 }
 

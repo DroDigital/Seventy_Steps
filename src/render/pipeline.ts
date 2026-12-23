@@ -20,6 +20,7 @@ import { createMoonShadow, type MoonShadow } from './moonShadow';
 import { createPostPass, type PostPass } from './postPass';
 import { createPresent } from './present';
 import { castSilhouettes } from './silhouetteCasters';
+import { halosIn } from './halos';
 import { createSoftDepth, drawSoft } from './softParticles';
 import { worldUniforms } from './worldMaterial';
 
@@ -118,7 +119,10 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       lamps.render(renderer, scene, shadowAt ?? shadow.focus);
       near?.aside(true);
       reflection.render(renderer, scene, camera);
+      const watered = worldUniforms.uReflectOn.value; // (the water's picture is the eye's: a hall's mirror, which sees from another place, does without it)
+      worldUniforms.uReflectOn.value = 0;
       mirror.render(renderer, scene, camera);
+      worldUniforms.uReflectOn.value = watered;
       near?.aside(false);
       const pu = post.uniforms;
       pu.uContact.value.x = shadowAt ? LIGHTING.contact.strength : 0; // fine shadows go with the shadows (round 113)
@@ -131,8 +135,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       pu.uView.value.copy(camera.matrixWorldInverse);
       near?.draw(renderer, camera, target.width, target.height);
       renderer.setRenderTarget(target);
-      if (soft) drawSoft(renderer, target, softDepth, soft, camera, () => renderer.render(scene, camera));
-      else renderer.render(scene, camera);
+      drawSoft(renderer, target, softDepth, [...halosIn(scene), ...(soft ? [soft] : [])], camera, () => renderer.render(scene, camera));
     } finally {
       scene.matrixWorldAutoUpdate = auto;
     }

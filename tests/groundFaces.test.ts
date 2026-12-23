@@ -4,9 +4,10 @@
  * painted in the worker is what would have been painted here.
  */
 import { describe, expect, it } from 'vitest';
+import { COASTS } from '../src/data/coasts';
 import { LANDLESS, REGIONS } from '../src/data/regions';
 import { REGION_LAYOUTS } from '../src/data/regionFeatures';
-import { groundFace, laidFace } from '../src/render/groundFaces';
+import { groundFace, laidFace, strandFace } from '../src/render/groundFaces';
 import { GROUND_SIZE, keepTile, painted, tileOf } from '../src/render/groundPaint';
 import '../src/render/textureGround';
 import { texelsOf, type TextureKind } from '../src/render/textures';
@@ -26,6 +27,14 @@ describe("the open land's grounds", () => {
     for (const r of OPEN) {
       const road = laidFace((REGION_LAYOUTS[r.id] ?? REGION_LAYOUTS.hub).road);
       expect(painted(), `${r.id}: ${road}`).toContain(road);
+    }
+  });
+
+  it('every realm\'s strand is one too, and none is paved: nobody laid a floor in the sea', () => {
+    for (const [id, coast] of Object.entries(COASTS)) {
+      const strand = strandFace(id, coast.beach);
+      expect(painted(), `${id}: ${strand}`).toContain(strand);
+      expect(strand, id).not.toBe('flag');
     }
   });
 

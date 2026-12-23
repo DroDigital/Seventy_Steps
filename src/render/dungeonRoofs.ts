@@ -21,11 +21,11 @@ type Origin = { x: number; z: number };
 const IRON: Rgb = [0.3, 0.31, 0.33];
 const ROOT: Rgb = [0.28, 0.22, 0.17];
 
-/** A beam from room-local (u0, v0) to (u1, v1) at height `y`, `w` wide and `h` deep, its ends `dy` apart in height. */
+/** A beam from room-local (u0, v0) to (u1, v1) at height `y`, `w` wide and `h` deep, its ends `dy` apart in height (2026-12-22: and as long as that makes it: a raking strut stopped short of its post). */
 function beam(r: RoomLayout, u0: number, v0: number, u1: number, v1: number, y: number, w: number, h: number, c: Rgb, at: Origin, dy = 0): THREE.BufferGeometry {
   const [a, b] = [roomPoint(r, u0, v0), roomPoint(r, u1, v1)];
   const len = Math.hypot(b.x - a.x, b.z - a.z);
-  const g = new THREE.BoxGeometry(w, h, len).rotateX(-Math.atan2(dy, len)).rotateY(Math.atan2(b.x - a.x, b.z - a.z)).translate((a.x + b.x) / 2, y + dy / 2, (a.z + b.z) / 2);
+  const g = new THREE.BoxGeometry(w, h, Math.hypot(len, dy)).rotateX(-Math.atan2(dy, len)).rotateY(Math.atan2(b.x - a.x, b.z - a.z)).translate((a.x + b.x) / 2, y + dy / 2, (a.z + b.z) / 2);
   return worldUv(tint(g, c), at);
 }
 
@@ -35,9 +35,14 @@ const hang = (r: RoomLayout, u: number, v: number, top: number, len: number, rad
   return tint(new THREE.CylinderGeometry(rad, 0.02, len, sides).translate(p.x, top - len / 2 + 0.05, p.z), c);
 };
 
+/** Where a corridor's roof timbers and ribs cross its lanes, from its middle along each arm (2026-12-22: they stood across the whole room every four metres, and those at two lay along the walls of the lanes that cross it, half in the stone, over whatever hung there). */
+const LANE_ROWS = [-6, -3.4, 3.4, 6] as const;
+/** Half the reach of a timber over a lane: into the wall at each side. */
+const LANE_HALF = DUNGEON.lane / 2 + 0.12;
+
 /** The ribs or joists of round 30: across the room every few metres, and a ridge along it. */
 function ribs(r: RoomLayout, kit: DungeonKit, c: Rgb, at: Origin, out: Out, top: number): void {
-  const [span, step, depth, drop] = kit.roof === 'vault' ? [r.half - 0.1, r.size === 3 ? 6 : 4, 0.5, 0.6] : [r.half - 0.1, 2.5, 0.28, 0.42];
+  const [span, step, depth, drop] = kit.roof === 'vault' ? [r.half - 0.1, r.size === 3 ? 6 : 4, 0.53, 0.6] : [r.half - 0.1, 2.5, 0.28, 0.42];
   const alongX = DIRS[r.axis].x !== 0;
   const put = (u: number, v: number, du: number, dv: number, h: number, y: number, col: Rgb, to: THREE.BufferGeometry[]): void => {
     const p = roomPoint(r, u, v);
@@ -45,12 +50,16 @@ function ribs(r: RoomLayout, kit: DungeonKit, c: Rgb, at: Origin, out: Out, top:
   };
   const col = kit.roof === 'vault' ? scaleRgb(c, 0.95) : scaleRgb(c, 0.5);
   const to = kit.roof === 'vault' ? out.trim : out.beam;
-  for (let v = -r.half + step / 2; v < r.half; v += step) put(0, v, span * 2, depth, drop, top - drop / 2, col, to);
-  put(0, 0, depth * 0.8, r.half * 2 - 0.2, drop * 0.7, top - (drop * 0.7) / 2, col, to);
+  if (r.def.kind === 'corridor' && kit.roof === 'vault') {
+    for (const s of LANE_ROWS) { put(0, s, LANE_HALF * 2, depth, drop, top - drop / 2, col, to); put(s, 0, depth, LANE_HALF * 2, drop, top - drop / 2, col, to); }
+    put(0, 0, r.half * 2 - 0.2, depth * 0.8, drop * 0.7, top - (drop * 0.7) / 2, col, to);
+  } else for (let v = -r.half + step / 2; v < r.half; v += step) put(0, v, span * 2, depth, drop, top - drop / 2, col, to);
+  put(0, 0, depth * 0.8, r.half * 2 - 0.2, drop * 0.7, top - (drop * 0.7) / 2 - 0.004, col, to);
 }
 
-/** Under a roofed room's ceiling, as its dungeon dresses it. */
-export function roofDress(dress: RoofDress, r: RoomLayout, kit: DungeonKit, c: Rgb, at: Origin, out: Out, rng: Rng): void {
+/** Under a roofed room's ceiling, as its dungeon dresses it. `raised` are its doorways a storey up its walls (a ledge's, a drop's), in the room's frame: no truss's tie crosses before one at the height of a face. */
+export function roofDress(dress: RoofDress, r: RoomLayout, kit: DungeonKit, c: Rgb, at: Origin, out: Out, rng: Rng, raised: readonly (readonly [number, number])[] = []): void {
+  const before = (u: number, v: number): boolean => raised.some(([a, b]) => (Math.abs(a) > Math.abs(b) ? Math.abs(u) > 3 && Math.sign(u) === Math.sign(a) : Math.abs(v) > 3 && Math.sign(v) === Math.sign(b)));
   const top = floorRange(r)[1] + DUNGEON.height - 0.05;
   const h = r.half - 0.1;
   const vault = kit.roof === 'vault';
@@ -83,7 +92,18 @@ export function roofDress(dress: RoofDress, r: RoomLayout, kit: DungeonKit, c: R
     case 'rafters': { // trusses across: a tie beam low under the ceiling, its king post, and two raking struts up from its ends
       const step = r.size === 3 ? 6 : 4;
       const tie = top - 1.7;
+      if (r.def.kind === 'corridor') { // a short truss over each lane
+        for (const s of LANE_ROWS) for (const over of [true, false]) {
+          if (before(over ? 0 : s, over ? s : 0)) continue;
+          const [q, mid] = [(a: number, b: number, y: number, w: number, d: number, k: number, dy = 0) => (over ? beam(r, a, s, b, s, y, w, d, scaleRgb(wood, k), at, dy) : beam(r, s, a, s, b, y, w, d, scaleRgb(wood, k), at, dy)), over ? roomPoint(r, 0, s) : roomPoint(r, s, 0)];
+          out.beam.push(q(-LANE_HALF, LANE_HALF, tie, 0.26, 0.28, 1), q(-LANE_HALF + 0.1, -0.12, tie + 0.14, 0.18, 0.2, 0.9, 1.4), q(LANE_HALF - 0.1, 0.12, tie + 0.14, 0.18, 0.2, 0.9, 1.4));
+          out.beam.push(worldUv(box(0.22, 1.6, 0.22, mid.x, tie + 0.85, mid.z, scaleRgb(wood, 0.85)), at));
+        }
+        out.beam.push(beam(r, 0, -h, 0, h, top - 0.15, 0.3, 0.3, scaleRgb(wood, 0.8), at), beam(r, -h, 0, h, 0, top - 0.15, 0.28, 0.28, scaleRgb(wood, 0.8), at));
+        return;
+      }
       for (let v = -h + step / 2; v < h; v += step) {
+        if (before(0, v)) continue;
         out.beam.push(beam(r, -h, v, h, v, tie, 0.3, 0.32, wood, at));
         out.beam.push(beam(r, -h + 0.2, v, -0.2, v, tie + 0.16, 0.22, 0.24, scaleRgb(wood, 0.9), at, 1.4), beam(r, h - 0.2, v, 0.2, v, tie + 0.16, 0.22, 0.24, scaleRgb(wood, 0.9), at, 1.4));
         const p = roomPoint(r, 0, v);

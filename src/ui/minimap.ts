@@ -13,7 +13,7 @@ import type { Game } from '../systems/components';
 import { currentLead } from '../systems/lead';
 import { markersHere } from '../systems/marker';
 import { realmOf } from '../world/mapData';
-import { regionAt } from '../world/worldMap';
+import { realmAt } from '../world/worldMap';
 import { BONE, el, GOLD, setText } from './hudKit';
 import { HOUR_LABEL } from './hourCards';
 import { beaconPlace, drawBeacon } from './leadMark';
@@ -102,7 +102,7 @@ export function createMinimap(g: Game, root: HTMLElement, painter: MapPainter, n
       workArt(ART_MS);
       if (tick++ % 2) return; // thirty times a second is plenty
       const p = g.ecs.c.transform.get(g.player.id)!.pos;
-      const region = g.overworld.region ?? regionAt(p.x, p.z)?.id;
+      const region = g.overworld.region ?? realmAt(p.x, p.z)?.id;
       if (!region) return;
       const view = { cx: p.x, cz: p.z, scale: SIZE / 2 / EXPLORE.minimap, w: SIZE, h: SIZE };
       const yaw = minimapYaw(g, northUp()); // yaw 0 looks north; turning right lessens it

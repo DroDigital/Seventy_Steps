@@ -11,7 +11,7 @@ import { levelsOf } from '../systems/levels';
 import { peekSave, slotKey, SLOTS, type SaveStore } from '../systems/save';
 import { newerSave } from '../systems/saveVersion';
 import { playTime } from '../systems/tally';
-import { regionAt } from '../world/worldMap';
+import { realmAt } from '../world/worldMap';
 
 /** What a slot holds: its line, and whether this build can load it (a newer build's save is kept, not read: round 47; one that is damaged with no backup to mend it from is shown, not shown as empty: 2026-12-08). */
 export interface SlotLine {
@@ -27,7 +27,7 @@ export function slotLine(store: SaveStore | null, slot: number): SlotLine | null
     if (raw === null) return null; // empty
     return { line: newerSave(raw) ? t('slot.newer') : t('slot.unreadable'), loads: false };
   }
-  const realm = regionAt(s.at.x, s.at.z)?.name;
+  const realm = realmAt(s.at.x, s.at.z)?.name;
   const where = realm ? story(realm) : t('slot.dream');
   const journey = s.cycle ? `  ·  ${t('slot.journey', { n: s.cycle + 1 })}` : '';
   const hard = isDifficulty(s.difficulty) && s.difficulty !== DEFAULT_DIFFICULTY ? `  ·  ${t(`diff.${s.difficulty}.name` as Key).toLowerCase()}` : ''; // the one it was begun at (round 38)

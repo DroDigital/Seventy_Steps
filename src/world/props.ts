@@ -37,6 +37,8 @@ export interface Prop {
   civic?: Civic; // a town's named building (2026-11-28, world/civics.ts): what a house carries besides, or how a steeple stands
   form?: string; // flora: a specific form of the library (render/floraKit.ts), instead of the realm's weighted draw
   tint?: readonly [number, number, number]; // flora: optional bark/foliage colour lean (burned, blasted, wet)
+  built?: boolean; // it stands on a floor that was built (a dungeon's): drawn where it is planned, not a hand's breadth in the ground (2026-12-22, world/propDrop.ts)
+  laid?: boolean; // it is paving, its face a hand's breadth proud of what it is laid on (world/walkOver.ts): drawn where it is planned too, and over the ground however far off (render/propMeshes.ts)
   ground?: number; // metres off the final terrain surface under it: arenaPlace snaps y to the levelled/sloped ground after pads are laid
   set?: SetLook; // a piece of an arena's set: which, and how it is dressed (round 61)
 }
@@ -47,6 +49,9 @@ export interface Prop {
  * is a round tower of ivied stone.
  */
 export type Civic = 'nave' | 'portico' | 'cupola' | 'walk' | 'stack' | 'spire' | 'broken' | 'holed' | 'round';
+
+/** The colours a fire may burn in beside its own: blue, a sick green, violet. */
+export type FireHue = 'cold' | 'sickly' | 'violet';
 
 /** A piece of an arena's set (a baked model, data/models, or a built one) placed as a prop: its scale (1: as baked), a colour it leans toward, and how much of its own it keeps (0..1). */
 export interface SetLook {
@@ -60,6 +65,7 @@ export interface SetLook {
   wax?: boolean; // a figure of wax: its stone, bone, cloth and wood drawn as wax (round 79)
   glow?: Glow; // a built piece's glow
   lit?: LightKind; // a flame in its lantern housing, or at the top of other pieces
+  hue?: FireHue; // the colour its fire burns in, where that is not fire's own (render/flameRamp.ts)
   rod?: number; // a lightning rod's mast on its top, this many metres (a keep, a gatehouse: round 67)
   drop?: number; // metres it reaches below its foot (a river's kerb, down to the bed: round 68)
   wallSpan?: WallSpan; // render bounds for neighbouring enclosure sections that share an overlapping collider
@@ -218,23 +224,28 @@ export function colliderReach(p: Prop): number {
 // The foot of a built wall can be wider than its shaft. The longitudinal
 // overlap at each join is already in p.w and must not extend into a gate.
 const WALL_FOOT: Readonly<Record<string, number>> = {
-  house_ashlar: 1.1, house_dam: 1.3, house_spill: 1.3, house_cliff: 1.2,
+  house_ashlar: 1.1, house_dam: 1.3, house_spill: 1.36, house_cliff: 1.2,
   house_hedge: 1.1, house_slabs: 1.02, house_kerb: 1.22, work_wall: 1.12,
 };
+
+/** Knee-high things a mount rolls or steps over (2026-12-23): stumps, fallen logs, small stones, and an arena's or a monument's own small litter. */
+const LOW = 0.82;
+const isLow = (p: Prop): boolean => p.h <= LOW && (p.kind === 'stump' || p.kind === 'log' || p.kind === 'rock' || (p.kind === 'set' && p.h <= 0.6 && Math.max(p.w, p.d) <= 1.6));
 
 /** The prop's collider, or null for what is walked through (bushes, fire pits). */
 export function propCollider(p: Prop): Collider | null {
   if (OPEN.has(p.kind) || (p.kind === 'set' && (!p.set || p.set.walk))) return null;
   const light = p.kind === 'set' && p.set && LANTERN_MODELS[p.set.id] ? { lightPass: true } : {};
+  const low = isLow(p) ? { low: true } : {};
   if (p.kind === 'set' && p.set?.round) {
     const foot = SET_KITS[p.set.id]?.foot; // (2026-12-12: a piece that stands on less than it spreads, a banner's pole, is solid where it stands)
-    return { kind: 'cylinder', x: p.x, z: p.z, radius: foot ? foot * (p.set.scale ?? 1) : Math.max(p.w, p.d), y0: p.y - 0.5, y1: p.y + p.h, ...light };
+    return { kind: 'cylinder', x: p.x, z: p.z, radius: foot ? foot * (p.set.scale ?? 1) : Math.max(p.w, p.d), y0: p.y - 0.5, y1: p.y + p.h, ...light, ...low };
   }
   if (ROUND.has(p.kind)) {
     const radius = p.kind === 'rock' ? p.w * 0.8 : p.kind === 'lamp' || p.kind === 'cross' ? 0.18 : p.w + 0.05;
-    return { kind: 'cylinder', x: p.x, z: p.z, radius, y0: p.y - 0.5, y1: p.y + p.h };
+    return { kind: 'cylinder', x: p.x, z: p.z, radius, y0: p.y - 0.5, y1: p.y + p.h, ...low };
   }
   const depth = p.set?.id === 'work_wall' && p.set.v === 1 ? 1.34 : WALL_FOOT[p.set?.id ?? ''] ?? 1;
   const below = Math.max(0.5, p.set?.drop ?? 0);
-  return { kind: 'obox', x: p.x, z: p.z, hx: p.w, hz: p.d * depth, yaw: p.yaw, y0: p.y - below, y1: p.y + p.h + (p.kind === 'house' ? p.w : 0), ...light };
+  return { kind: 'obox', x: p.x, z: p.z, hx: p.w, hz: p.d * depth, yaw: p.yaw, y0: p.y - below, y1: p.y + p.h + (p.kind === 'house' ? p.w : 0), ...light, ...low };
 }

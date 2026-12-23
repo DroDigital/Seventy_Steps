@@ -4,7 +4,7 @@ import { BOSS_JOURNEY_DAMAGE, BOSS_JOURNEY_HEALTH, CREATURE_JOURNEY, JOURNEY_CUR
 import { getEntity } from '../data/registry';
 import { REGIONS } from '../data/regions';
 import { NEW_GAME_PLUS } from '../data/tuning';
-import { regionAt, regionRect } from '../world/worldMap';
+import { realmAt, regionRect } from '../world/worldMap';
 
 export interface JourneyScale { health: number; damage: number }
 export interface JourneyHome { profile: JourneyProfile; encounter?: string; servant?: boolean; creature?: string }
@@ -23,7 +23,7 @@ export function regionProfile(region: string | undefined, at?: XZ): JourneyProfi
 }
 
 export function homeProfile(at: XZ, id: string, world: boolean, placedRegion?: string): JourneyProfile {
-  const region = placedRegion ?? (world ? regionAt(at.x, at.z)?.id : getEntity(id)?.regions[0]);
+  const region = placedRegion ?? (world ? realmAt(at.x, at.z)?.id : getEntity(id)?.regions[0]);
   return regionProfile(region, world ? at : undefined);
 }
 

@@ -18,9 +18,9 @@ const OFF = 1.4; // how many times too large or too small a face's texture is be
 const NARROW = 1.2; // metres: a piece of wood narrower than this has its grain along it
 const TO_UV = UV_PER_TEXTURE / N; // a texel in UV units
 
-/** The boards a piece may be cut from, in UV units, widest first. */
+/** The boards a piece may be cut from, in UV units (the middle and the breadth of each, the middle and the length), the largest first. */
 const boards = new Map<number, readonly { u: number; w: number; v: number; h: number }[]>();
-function boardsOf(seed: number): readonly { u: number; w: number; v: number; h: number }[] {
+export function boardsOf(seed: number): readonly { u: number; w: number; v: number; h: number }[] {
   let b = boards.get(seed);
   if (!b) {
     const [sx, sy] = startOf(seed);
@@ -31,6 +31,13 @@ function boardsOf(seed: number): readonly { u: number; w: number; v: number; h: 
   }
   return b;
 }
+
+/**
+ * Whether a board is half a tile long. The materials lay a second copy of the wood over the first, half a tile along (render/textures.ts
+ * PATTERN_SHIFT), and there alone no plank of either copy ends within it: elsewhere a rail cut from one board showed the butt of another.
+ */
+const HALF = { h: UV_PER_TEXTURE / 2 - 6 * TO_UV };
+export const half = (b: { h: number }): boolean => Math.abs(b.h - HALF.h) < 1e-6;
 
 /** Which vertices of `geo` hang together as one face: an id for each. Vertices are joined by the triangles they share, and, in a geometry with no index, by lying at one point under one normal. */
 function facesOf(geo: THREE.BufferGeometry): Int32Array {
@@ -155,7 +162,9 @@ export function layTrue(geo: THREE.BufferGeometry, grain?: number): number {
       const h = hash2(Math.round((f.x / f.count) * 50), Math.round(((f.y + 3 * f.z) / f.count) * 50), 611);
       if (across <= widest || (round && across * METRES < NARROW)) { // out of one board: one of those it fits on, the longer first
         const fit = list.filter((b) => b.w >= Math.min(across, widest) && b.h >= Math.min(along, 0.8));
-        const b = fit.length ? fit[Math.floor(h * fit.length)] : list[0];
+        const clear = along <= HALF.h ? fit.filter(half) : []; // (and out of one no plank of the texture's second copy ends in, where it is no longer than they are)
+        const from = clear.length ? clear : fit;
+        const b = from.length ? from[Math.floor(h * from.length)] : list[0];
         const squeeze = Math.min(1, b.w / across);
         if (turn) sv *= squeeze;
         else su *= squeeze;

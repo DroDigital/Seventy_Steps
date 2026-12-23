@@ -46,7 +46,7 @@ export const colossus: PlaceFn = (c: Court, h: House) => {
   const gate = h.gate.width / 2 + 0.7;
   // The doorway's threshold is 6.3 m up the mesh and the lintel 18.74 m (the middle under the threshold is empty). A set piece is drawn 0.15 m into the ground, so this lands the threshold on the court the gate stands on. The fires and banners come down with the mesh.
   const DROP = 6.3 - 0.15;
-  const [foot, crown] = [33, 31.4 - DROP]; // the towers reach 33 m either side of the gate's middle; the fires sit 31.4 m up the mesh
+  const [foot, crown] = [33, 38.6 - DROP]; // the towers reach 33 m either side of the gate's middle; the fires stand on their roofs, 38.6 m up the mesh (2026-12-22: they stood at 31.4, shut in under them)
   const wall: Put = { ...SAND, stretch: [1, 1, 2.6], height: 9 };
 
   // the wall, and the pylon that stands in its front
@@ -59,6 +59,7 @@ export const colossus: PlaceFn = (c: Court, h: House) => {
   for (const side of [-1, 1]) {
     c.add('px_brazier', G, side * 19, { y: crown, s: 2.6, lit: 'fire', round: true });
     for (let i = 0; i < 2; i++) c.add(FLAGS[(i + (side > 0 ? 2 : 0)) % 4]!, G + 5.6, side * (12 + i * 14), { y: 7 - DROP, s: 3.4, face: 'front', walk: true });
+    for (const cc of [12, 26]) c.add('ms_pole', G + 5.35, side * cc, { s: 2, height: 9.6, face: 'front' }); // and the masts they hang from, before the pylon's leaning face (2026-12-22: they hung on nothing)
     c.add('px_obelisk', G + 9, side * (gate + 9), { ...WORN, s: 1.0 });
   }
 
@@ -120,7 +121,7 @@ export const colossus: PlaceFn = (c: Court, h: House) => {
     c.built('col_bearer', -B + 6.4 + i * 3.6, side * 7.2, { face: 'back', v, ...(i % 2 === 1 && { lit: 'torch' as const }), tint: [0.32, 0.3, 0.27] });
   }
   // censers hung on their chains from brackets let into the columns' inner faces
-  for (const side of [-1, 1]) for (const [i, [a]] of rows.entries()) if (!((side > 0 && i === 1) || (side < 0 && i === 3))) c.built('col_censer', a, side * (at - 2.8), { face: side > 0 ? 'right' : 'left', size: [0.7, 0.7, 7.5] });
+  for (const side of [-1, 1]) for (const [i, [a]] of rows.entries()) if (!((side > 0 && i === 1) || (side < 0 && i === 3))) c.built('col_censer', a, side * (at - 2.8), { y: 2.5, face: side > 0 ? 'right' : 'left', size: [0.7, 0.7, 7.5] }); // (2026-12-22: over the plinths: hung to the ground, their bowls were inside them)
 
   // the sand: drifts in the corners, against the walls and across the way in from the desert
   const drifts: readonly (readonly [number, number, number, number, number])[] = [

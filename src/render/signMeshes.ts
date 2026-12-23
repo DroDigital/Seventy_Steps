@@ -3,7 +3,7 @@
  * laid out by world/shrine.ts; a gate's frame is gateFrames.ts's since round 104). The shrine is its weathered stones; Lovecraft's branch-like
  * sign carved on both faces of the standing stone; the soft glow about each stroke and the ring of
  * runes on the ground, drawn by signViews.ts's glow shader (an `aQ` attribute says where a point lies
- * against its stroke, or around and across the ring); and candles on the plinth with their flames.
+ * against its stroke, or around and across the ring); and the candles on the plinth.
  * Carved faces look along +z.
  */
 
@@ -28,7 +28,6 @@ const GLYPH_FOOT = 0.6; // the stem's foot above the standing stone's
 export const GLOW_REACH = 0.27; // metres the glow spreads from a stroke
 const ROCK: Rgb = scaleRgb(mixRgb(BASE.bone, BASE.seaGrey, 0.4), 1.5);
 const WAX: Rgb = scaleRgb(BASE.bone, 1.05);
-const FLAME: Rgb = [1, 0.8, 0.5];
 
 /**
  * A standing stone from `y0`: `base` wide at its foot narrowing to `top` at its crown, `h` high and
@@ -102,6 +101,19 @@ function runeRing(segments = 72): THREE.BufferGeometry {
 
 /** Candles on the upper step before the stone: x, z, height. */
 const CANDLES = [[-0.62, 0.42, 0.2], [-0.5, 0.5, 0.12], [0.6, 0.46, 0.24], [0.73, 0.38, 0.1]] as const;
+/** Where their flames stand, in the shrine's own frame (render/signViews.ts lays them: 2026-12-23, they were four eight-sided lumps). */
+export const CANDLE_WICKS: readonly (readonly [x: number, y: number, z: number])[] = CANDLES.map(([x, z, h]) => [x, PLINTH + h, z] as const);
+/** One of them, burnt some way down: run wax about its foot and a drip down its side, a hollow at its head and the wick in it. */
+function candle([x, z, h]: readonly [number, number, number], i: number): THREE.BufferGeometry[] {
+  const turned = (points: readonly (readonly [number, number])[], c: Rgb): THREE.BufferGeometry => tint(new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), 9), c);
+  const a = 1.3 + i * 2.1; // the side it ran down
+  const run = h * (0.35 + 0.12 * i);
+  return [
+    turned([[0, 0], [0.062, 0], [0.05, 0.012], [0.036, 0.022], [0.031, h * 0.92], [0.024, h], [0.014, h - 0.008], [0, h - 0.01]], WAX),
+    tint(new THREE.CylinderGeometry(0.006, 0.012, run, 5).translate(Math.sin(a) * 0.031, h * 0.94 - run / 2, Math.cos(a) * 0.031), scaleRgb(WAX, 1.05)),
+    tint(new THREE.CylinderGeometry(0.0035, 0.0045, 0.022, 4).translate(0, h, 0), [0.1, 0.08, 0.07]),
+  ].map((g) => g.translate(x, PLINTH, z));
+}
 
 export interface ShrineGeometry {
   stone: THREE.BufferGeometry; // plinth, standing stone and lesser stones (rock)
@@ -109,7 +121,6 @@ export interface ShrineGeometry {
   glow: THREE.BufferGeometry; // about each stroke (aQ)
   runes: THREE.BufferGeometry; // the ring on the ground (aQ)
   wax: THREE.BufferGeometry;
-  flames: THREE.BufferGeometry;
 }
 
 /** The shrine's pieces, each built once: the merged stone is put together per set of lesser stones. */
@@ -141,8 +152,7 @@ function shrineParts(): ShrineParts {
     glyph: mergeGeometries([carved(1, PLINTH + GLYPH_FOOT, face), carved(-1, PLINTH + GLYPH_FOOT, face)]),
     glow: glowRibbons(PLINTH + GLYPH_FOOT, depth / 2 + 0.07), // just before the strokes
     runes: runeRing(),
-    wax: mergeGeometries(CANDLES.map(([x, z, h]) => tint(new THREE.CylinderGeometry(0.03, 0.036, h, 8).translate(x, PLINTH + h / 2, z), WAX))),
-    flames: mergeGeometries(CANDLES.map(([x, z, h]) => tint(new THREE.OctahedronGeometry(0.035, 0).scale(0.8, 1.6, 0.8).translate(x, PLINTH + h + 0.05, z), FLAME))),
+    wax: mergeGeometries(CANDLES.flatMap(candle)),
   });
 }
 
@@ -155,7 +165,7 @@ export function shrineGeometry(raised: readonly number[] = ALL_STONES): ShrineGe
   const key = raised.join(',');
   let stone = stones.get(key);
   if (!stone) stones.set(key, (stone = trueUv(mergeGeometries([...p.steps, p.standing, ...raised.map((i) => p.lesser[i])]))));
-  return { stone, glyph: p.glyph, glow: p.glow, runes: p.runes, wax: p.wax, flames: p.flames };
+  return { stone, glyph: p.glyph, glow: p.glow, runes: p.runes, wax: p.wax };
 }
 
 /** The arena's Elder Sign (no plinth): a standing stone and the sign carved on one face (`side` 1: +z). */

@@ -13,8 +13,12 @@ import { tint, worldUv } from '../meshKit';
 import { moving, type Move } from '../motion';
 import type { Rgb } from '../palette';
 import type { Piece, PropMat } from '../propShapes';
+import { baysOf, cornersOf, roomStyle } from '../../world/roomStyle';
+import { soft } from '../roomLedger';
 import type { RoomCtx } from '../roomOwn';
 import { doorsOn, type Side } from '../roomWalls';
+import { freeOn, type Run } from '../wallRuns';
+import { openSides } from './wakingARoom';
 
 export type Geo = THREE.BufferGeometry;
 export type Group = keyof HallOut;
@@ -113,6 +117,12 @@ export interface Pen {
   wallAt(side: Side, s: number, d?: number): [u: number, v: number];
   /** Whether `s` along a wall is clear of its doorways, the room's torches and its set's pieces for `half` metres to either side. */
   free(side: Side, s: number, half: number): boolean;
+  /** Where along a wall things `width` wide stand or hang between `lo` and `hi` metres over the floor, `gap` between two: as many as its free stretches take, each stretch's spread evenly in it. */
+  places(side: Side, width: number, lo: number, hi: number, gap: number): number[];
+  /** A wall's free stretches between two heights, each cut into bays of about `width` from end to end (none under `least` of it). */
+  bays(side: Side, width: number, lo: number, hi: number, least?: number): { s: number; w: number }[];
+  /** Whether nothing the room is set with stands against that stretch of the wall (its doorways not asked). */
+  clear(side: Side, s: number, half: number): boolean;
   light(kind: LightKind, u: number, y: number, v: number, o?: Parameters<RoomCtx['light']>[4]): void;
 }
 
@@ -127,27 +137,64 @@ export function pen(x: RoomCtx): Pen {
     const k = side.endsWith('+') ? 1 : -1;
     return side[0] === 'u' ? [k * (inner - d), s] : [s, k * (inner - d)];
   };
+  const plan = x.r.def.kind === 'hall' ? roomStyle(x.d, x.r) : null;
+  const bays = plan ? [...cornersOf(plan, x.r, []), ...baysOf(plan, x.r)] : [];
+  const open = openSides(x);
+  /** Whether solid stone stands where a thing would hang: a buttress or a filled corner, or a corridor's arm that is walled off (2026-12-22: a window hung in the stone). */
+  const stoneAt = (side: Side, s: number, half: number): boolean => {
+    if (x.r.def.kind === 'corridor' && Math.abs(s) > 2) return !open.has(side[0] === 'u' ? (s > 0 ? 'v+' : 'v-') : s > 0 ? 'u+' : 'u-');
+    return bays.some(([u0, u1, v0, v1]) => {
+      const [across, a, b] = side === 'u+' ? [u1, v0, v1] : side === 'u-' ? [-u0, v0, v1] : side === 'v+' ? [v1, u0, u1] : [-v0, u0, u1];
+      return across > inner && s + half + 0.35 > a && s - half - 0.35 < b;
+    });
+  };
+  const clear = (side: Side, s: number, half: number): boolean => {
+    const [u, v] = wallAt(side, s, 0.5);
+    const p = x.at(u, v);
+    return x.avoid.every((a) => Math.hypot(a.x - p.x, a.z - p.z) > a.r + half + 0.2);
+  };
+  const free = (side: Side, s: number, half: number): boolean => !doorsOn(x.d, x.r, side).some((at) => Math.abs(at - s) < 1.6 + half + 0.4) && !stoneAt(side, s, half) && clear(side, s, half);
+  /** The free stretches of a wall: a hall's as render/wallRuns.ts reads them, a corridor's walked along, as its arms are open or walled off. */
+  const runs = (side: Side, lo: number, hi: number): Run[] => {
+    if (x.r.def.kind !== 'corridor') return freeOn(x, side, lo, hi, 0.2);
+    const out: Run[] = [];
+    const end = x.half - 0.7;
+    for (let s = -end; s <= end; s += 0.1) {
+      if (!free(side, s, 0.05)) continue;
+      const last = out[out.length - 1];
+      if (last && s - last[1] < 0.15) last[1] = s;
+      else out.push([s, s]);
+    }
+    return out;
+  };
   return {
     x, inner, yaw, h: x.top - x.floor,
     put: (group, ...g) => void x.out[group].push(...g.map(world)),
     move(group, g, m) {
       const geo = world(Array.isArray(g) ? one(g) : (g as Geo));
+      const yields = geo.userData.soft as boolean | undefined;
       const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
       const [px, py, pz] = m.pivot;
       const a = m.axis ?? [0, 1, 0];
-      x.out[group].push(moving(geo, { ...m, pivot: [px * c + pz * s + o.x, py + x.floor, -px * s + pz * c + o.z], axis: [a[0] * c + a[2] * s, a[1], -a[0] * s + a[2] * c] }));
+      const swung = moving(geo, { ...m, pivot: [px * c + pz * s + o.x, py + x.floor, -px * s + pz * c + o.z], axis: [a[0] * c + a[2] * s, a[1], -a[0] * s + a[2] * c] });
+      x.out[group].push(yields ? soft(swung) : swung);
     },
     wallAt,
     onWall(side, g, s, d = 0, y = 0) {
       const [u, v] = wallAt(side, s, d);
       return g.rotateY(TURN[side]).translate(u, y, v);
     },
-    free(side, s, half) {
-      if (doorsOn(x.d, x.r, side).some((at) => Math.abs(at - s) < 1.6 + half + 0.4)) return false;
-      const [u, v] = wallAt(side, s, 0.5);
-      const p = x.at(u, v);
-      return x.avoid.every((a) => Math.hypot(a.x - p.x, a.z - p.z) > a.r + half + 0.2);
-    },
+    free,
+    places: (side, width, lo, hi, gap) => runs(side, lo, hi).flatMap(([a, b]) => {
+      const n = Math.floor((b - a + gap) / (width + gap));
+      return Array.from({ length: n }, (_, k) => a + ((b - a) / n) * (k + 0.5));
+    }),
+    bays: (side, width, lo, hi, least = 0.7) => runs(side, lo, hi).flatMap(([a, b]) => {
+      const n = Math.max(1, Math.round((b - a) / width));
+      const w = (b - a) / n;
+      return w < width * least ? [] : Array.from({ length: n }, (_, k) => ({ s: a + w * (k + 0.5), w }));
+    }),
+    clear,
     light(kind, u, y, v, opt) {
       const p = x.at(u, v);
       x.light(kind, p.x, x.floor + y, p.z, opt);
@@ -164,10 +211,10 @@ export function veil(p: Pen, u: number, v: number, top: number, w: number, len: 
   for (let k = 0; k < n; k++) {
     const t = (k + 0.5) / n;
     const l = len * (0.35 + 0.65 * Math.sin(t * Math.PI) * (0.6 + 0.4 * hsh(seed, k)));
-    parts.push(bx(w / n + 0.01, l, 0.012, (t - 0.5) * w, -l, 0, mul(c, 0.75 + 0.4 * hsh(k, seed))));
+    parts.push(bx(w / n + 0.01, l, 0.012, (t - 0.5) * w, -l, (k % 2) * 0.02, mul(c, 0.75 + 0.4 * hsh(k, seed)))); // (strip over strip, no two that meet in one plane)
   }
   const g = set(one(parts), u, top, v, turn);
-  p.move('cloth', g, { pivot: [u, top, v], axis: [Math.cos(turn), 0, -Math.sin(turn)], swing: 0.05 + 0.04 * hsh(seed, 9), rate: 0.5 + 0.4 * hsh(seed, 3), phase: seed * 1.7 });
+  p.move('cloth', soft(g), { pivot: [u, top, v], axis: [Math.cos(turn), 0, -Math.sin(turn)], swing: 0.05 + 0.04 * hsh(seed, 9), rate: 0.5 + 0.4 * hsh(seed, 3), phase: seed * 1.7 });
 }
 
 /** A rope of cobweb (or a cable) sagging from `a` to `b`, swinging about the line between its ends. */

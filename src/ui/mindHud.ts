@@ -14,7 +14,7 @@ import type { Band, Game } from '../systems/components';
 import { atOrBelow, bandIndex } from '../systems/sanity';
 import { glyph } from './glyphs';
 import { gauge } from './gauges';
-import { BONE, el, setStyle, setText } from './hudKit';
+import { BONE, el, flinch, setStyle, setText } from './hudKit';
 
 export const MAGENTA = '#b04a82'; // (the HUD's health bar glows in it while the Unmoored mind wears the body away)
 /** The bar and the band's name, from clear water to magenta (round 32: they were bone, bone, purple and magenta, and the bar was one of three of a colour). */
@@ -28,6 +28,8 @@ const BAND_FILLS: Record<Band, string> = {
 
 export interface MindHud {
   update(now: number): void;
+  /** Laudanum was asked for and there is none: its count flinches. */
+  refuse(): void;
 }
 
 /** Whether the investigator should be told to drink: the mind has Fractured, a dose is left, and none is being drunk. */
@@ -105,6 +107,7 @@ export function createMindHud(g: Game, vitals: HTMLElement, say: (text: string) 
   g.events.on('Hit', (e) => e.target === g.player.id && g.ecs.c.phantom.has(e.attacker) && once('phantom', 'mind.phantomWhat'));
 
   return {
+    refuse: () => flinch(laudWrap),
     update(now) {
       const m = g.mind;
       const pct = (100 * m.sanity) / SANITY.max;
@@ -146,7 +149,7 @@ export function createMindHud(g: Game, vitals: HTMLElement, say: (text: string) 
       setText(laudName, idx > 0 ? fullLaud.slice(0, idx).trim() : fullLaud);
       setText(laudNum, idx > 0 ? fullLaud.slice(idx) : '');
       setStyle(laudWrap, 'color', call ? '#eb92c0' : BONE);
-      setStyle(laudWrap, 'opacity', call ? (0.86 + 0.14 * Math.sin(now / 280)).toFixed(2) : '0.86');
+      setStyle(laudWrap, 'opacity', call ? (0.86 + 0.14 * Math.sin(now / 280)).toFixed(2) : g.player.laudanum > 0 ? '0.86' : '0.5'); // (none left: it rests dimmer, as a spent dose is hollow)
     },
   };
 }

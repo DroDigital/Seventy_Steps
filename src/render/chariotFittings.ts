@@ -8,9 +8,10 @@ import * as THREE from 'three';
 import { MOUNT_COLORS as C, MountBuilder, coachLamp, group, orb, panel, ring, rod, tube } from './mountKit';
 import { createSway, stepSway, type Sway } from './lanternSway';
 import type { Rgb } from './palette';
+import type { RigFlame } from './rigLamps';
 
-/** A lantern on its hook: `pivot` is where the ring meets the hook, and what swings hangs from it. */
-export interface SideLamp { pivot: THREE.Group; sway: Sway; seed: number }
+/** A lantern on its hook: `pivot` is where the ring meets the hook, and what swings hangs from it, its flame with it. */
+export interface SideLamp { pivot: THREE.Group; sway: Sway; seed: number; flame: RigFlame }
 /** What the ride does to them, as the mount's update knows it. */
 export interface LampRide { dt: number; time: number; cycle: number; accel: number; lateral: number; speed: number; pitch: number; roll: number }
 
@@ -56,8 +57,8 @@ export function chariotFittings(b: MountBuilder, body: THREE.Object3D, paint: Rg
     );
     const pivot = group(body, side * LAMP_AT.x, LAMP_AT.y, LAMP_AT.z);
     pivot.name = 'side-lantern';
-    coachLamp(b, pivot, 0, -0.26, 0, false); // the lantern hangs below the hook by its own loop
-    lamps.push({ pivot, sway: createSway(), seed: side * 1.7 + 3 });
+    const flame = coachLamp(b, pivot, 0, 0, 0, false); // the lantern hangs below the hook by its own loop
+    lamps.push({ pivot, sway: createSway(), seed: side * 1.7 + 3, flame });
   }
   b.add(body, pieces, 'wood');
   return lamps;

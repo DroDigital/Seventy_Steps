@@ -6,7 +6,9 @@
  * `MOUNT_MIX` (data/mountSounds.ts). Render only.
  */
 
+import type { GroundKind } from '../world/groundKind';
 import type { Ground } from './mountSounds';
+import type { SampleSetId } from './samples';
 
 /**
  * The ear settles into a long, steady ride (the footsteps' way, data/footSounds.ts `settle`): after `after` seconds of riding at one pace
@@ -37,6 +39,88 @@ export const RIDE_WHEELS = {
   ceiling: { dirt: 1300, road: 1600, stone: 1900, water: 1500 } as Readonly<Record<Ground, number>>,
   wet: 0.4, // the wash a soaked ground lays under the grit, at full soak (render/wetness.ts)
 } as const;
+
+/**
+ * 2026-12-23 (asked: "improve the sound design of both mounts dramatically"): the wheels are recordings of real ones (tools/mount_sounds.py,
+ * public/audio/amb/ride_*) once they have loaded, the code's grit kept at `grit` of its level beneath them and whole until then. A recording
+ * is read between `rate` of its own speed, not as far as the grit is (a wagon read at half speed is a landslide, at double a toy). The
+ * wagon's on earth and on what is hard; the shallows' for both; the car's tyres on dry ground stay the grit. `brush`: grass and dead
+ * leaves going by under either.
+ */
+export const RIDE_LOOPS = {
+  wood: { dirt: 'ride_wagon_soft', road: 'ride_wagon_hard', stone: 'ride_wagon_hard', water: 'ride_ford' } as Readonly<Record<Ground, string>>,
+  tyre: { water: 'ride_ford' } as Readonly<Partial<Record<Ground, string>>>,
+  brush: 'ride_brush',
+  level: 0.8, // a recording's gain where the grit's is 1
+  grit: 0.35,
+  rate: [0.74, 1.1] as const,
+} as const;
+
+/** What each ground does to the wheels, by its own name (world/groundKind.ts): the ceiling and the gain it leaves them of its surface's (snow and sand swallow them, gravel is bright), and how much of the brush is heard. */
+export const WHEEL_FEEL: Readonly<Partial<Record<GroundKind, { ceiling: number; gain: number; brush?: number }>>> = {
+  snow: { ceiling: 0.45, gain: 0.75, brush: 0.25 },
+  sand: { ceiling: 0.6, gain: 0.85, brush: 0.2 },
+  mud: { ceiling: 0.7, gain: 0.95 },
+  rot: { ceiling: 0.65, gain: 0.85, brush: 0.15 },
+  flesh: { ceiling: 0.5, gain: 0.8 },
+  grass: { ceiling: 0.8, gain: 0.85, brush: 0.75 },
+  leaves: { ceiling: 0.9, gain: 0.85, brush: 1 },
+  gravel: { ceiling: 1.25, gain: 1.15 },
+  boards: { ceiling: 0.75, gain: 1.2 },
+};
+
+/**
+ * The motor car's engine, recorded (public/audio/amb/ride_engine*): each loop is a real engine's own explosions laid closer together, by the
+ * firings a second it holds (tools/mount_sounds.py `FIRINGS`, which must agree). Between two of them both are read at the note asked for and
+ * crossed (render/audio/carEngine.ts `engineBlend`). `synth`: what is kept of the code's firings under them, for the weight a small
+ * microphone lost; `open`: how much wider the throat stands for the recording; `level`: its gain where the code's is 1. `caught`: the
+ * seconds after the crank between which the running engine comes in under the recording of its start.
+ */
+export const ENGINE_LOOPS = {
+  files: [['ride_engine22', 21.6], ['ride_engine34', 34], ['ride_engine50', 50], ['ride_engine74', 74]] as const,
+  synth: 0.36,
+  open: 1.6,
+  level: 2.3,
+  caught: [1.1, 2.5] as const,
+} as const;
+
+/** A hoof's fall on a ground: the recording, its share of the hoof's level, its pitch and its ceiling (Hz, at a gallop; a walk's is lower), and what the ground adds (a boot's own recording of it, deeper: snow packed, sand thrown). */
+export interface HoofFall {
+  set: SampleSetId;
+  gain: number;
+  pitch: number;
+  lowpass: number;
+  over?: { set: SampleSetId; gain: number; pitch: number; lowpass: number };
+}
+/** 2026-12-23: a shod horse recorded on each ground (tools/mount_sounds.py), where one boot's four recordings pitched down served them all. */
+export const HOOF_FALLS: Readonly<Record<GroundKind, HoofFall>> = {
+  stone: { set: 'hoofHard', gain: 0.95, pitch: 1, lowpass: 3800 },
+  slab: { set: 'hoofHard', gain: 0.95, pitch: 0.97, lowpass: 3400 },
+  cobble: { set: 'hoofHard', gain: 1, pitch: 1.04, lowpass: 3800 },
+  boards: { set: 'hoofRoad', gain: 1.05, pitch: 0.84, lowpass: 1700 }, // hollow under them
+  road: { set: 'hoofRoad', gain: 1, pitch: 1, lowpass: 2800 },
+  dirt: { set: 'hoofSoft', gain: 1, pitch: 1, lowpass: 2200 },
+  grass: { set: 'hoofSoft', gain: 0.95, pitch: 0.96, lowpass: 1700 },
+  leaves: { set: 'hoofSoft', gain: 0.85, pitch: 0.97, lowpass: 1700, over: { set: 'stepLeaves', gain: 0.55, pitch: 0.82, lowpass: 2600 } },
+  mud: { set: 'hoofMud', gain: 0.95, pitch: 0.94, lowpass: 2300 },
+  gravel: { set: 'hoofGravel', gain: 0.95, pitch: 0.97, lowpass: 3000 },
+  sand: { set: 'hoofSoft', gain: 0.8, pitch: 0.92, lowpass: 900, over: { set: 'stepSand', gain: 1.1, pitch: 0.8, lowpass: 2000 } },
+  snow: { set: 'hoofSoft', gain: 0.75, pitch: 0.9, lowpass: 800, over: { set: 'stepSnow', gain: 1.2, pitch: 0.8, lowpass: 2400 } },
+  flesh: { set: 'hoofMud', gain: 0.9, pitch: 0.8, lowpass: 1200 },
+  rot: { set: 'hoofMud', gain: 0.9, pitch: 0.86, lowpass: 1500 },
+  water: { set: 'stepWater', gain: 1.05, pitch: 0.82, lowpass: 2600 },
+};
+/** What is kept of the code's hoofbeat under a recorded one (its weight), whole in the shallows, whose recording is a boot's; how much of the ceiling a walk keeps; and how far each beat strays from it. */
+export const HOOF_TAKE = { under: 0.3, water: 0.8, walk: 0.55, tilt: [0.75, 1.2] as const, late: 0.006 } as const;
+
+/**
+ * The rig over its road (2026-12-23): a knock is a stone the picture's wheel goes over (render/rigSprings.ts), its hind wheel a wheelbase
+ * behind and softer (`hind`), and a knee-high thing gone over (systems/mountJolts.ts) is that and all that is loose on it shaken, `gap` s
+ * apart at the least (both wheels of an axle meet a log at once). The timber creaks when it is loaded, not by a clock: coming round, pulled
+ * away or hauled in, on a slope, jolted (`load`: rad/s, m/s², metres a metre); on a long straight it waits `wait` s for that, then
+ * gives a small one of its own at `idle` of the level.
+ */
+export const RIDE_ROAD = { hind: 0.6, gap: 0.09, load: { turn: 0.35, accel: 1.6, slope: 0.09 }, wait: 3, idle: 0.6 } as const;
 
 /** How hard each foot strikes in its gait: the leading fore of a canter or gallop the heaviest and its first hind the lightest; two feet landing together are a flam, the second a frame behind and softer; each beat strays `stray` dB, and on soft ground a few fall soft. */
 export const HOOF_FEEL = { lead: 1.15, first: 0.86, flam: 0.62, stray: 1.5, soft: { share: 0.1, gain: 0.6 } } as const;

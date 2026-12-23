@@ -248,19 +248,20 @@ export const LIGHTS = {
   haloReach: 120, // metres: the farthest a halo is drawn (round 32: was 75; a town's windows are seen lit from across the fields)
   haloFog: 0.55, // halos pierce the fog: they fade by only this share of it
   paneHalo: 1.05, // metres: a lit window's glow, on its glass and the wall about it (2026-12-12: it was 0.55, the glass alone: a lit room warms its own wall now) (round 13; the window kind's halo was a ball before the wall)
+  sway: { fire: 0.05, torch: 0.028 } as Partial<Record<LightKind, number>>, // metres a flame's light sways about its place, and the shadows it throws with it (2026-12-22: render/flameLight.ts)
   flameReach: 70, // metres: the farthest a flame's pixels are drawn (round 79: render/flames.ts; beyond it the halo is all that is seen of a fire)
   flames: {
-    torch: { height: 0.5, base: -0.2, count: 1, spread: 0 }, // a flame: its height, how far under the light it stands, how many of them make the fire and how far about it
-    lamp: { height: 0.22, base: -0.1, count: 1, spread: 0 },
-    fire: { height: 1.05, base: -0.45, count: 4, spread: 0.28 },
-  } as Partial<Record<LightKind, { height: number; base: number; count: number; spread: number }>>,
+    torch: { height: 0.5, base: -0.2, count: 1, spread: 0, bed: 0.062, heap: 0.7 }, // a flame: its height, how far under the light it stands, how many of them make the fire and how far about it; and (2026-12-22, render/emberBed.ts) how far its coals reach and how high they are heaped, a share of that
+    lamp: { height: 0.22, base: -0.1, count: 1, spread: 0, bed: 0, heap: 0 },
+    fire: { height: 1.05, base: -0.45, count: 4, spread: 0.21, bed: 0.36, heap: 0.2 },
+  } as Record<'torch' | 'lamp' | 'fire', { height: number; base: number; count: number; spread: number; bed: number; heap: number }> & Partial<Record<LightKind, { height: number; base: number; count: number; spread: number; bed: number; heap: number }>>,
   sight: { perFrame: 10, pull: 0.1, lift: 0.4, rise: 12, fall: 16, forget: 1 }, // what the eye sees of them (render/lightSight.ts, round 37): lights looked at a frame, the metres before a light and above it that the ray is sent to, the share's ease in and out (a second), and the seconds out of reach before one starts afresh
   lantern: { color: [1, 0.82, 0.58] as Vec3, halo: 0.34, haloGain: 0.6 }, // the investigator's own, which lights by its own rules (lantern.ts)
   kinds: {
     lamp: { color: [1, 0.8, 0.52], strength: 2.6, range: 11, halo: 1.4, haloGain: 0.8, flicker: 0.03 }, // a pool about six metres across under a lamp three and a half up, and the walls about it
     window: { color: [1, 0.76, 0.48], strength: 1.1, range: 6.5, halo: 0.9, haloGain: 0.44, flicker: 0 }, // a warm patch on the wall and ground before it
-    fire: { color: [1, 0.66, 0.36], strength: 1.8, range: 9, halo: 1.1, haloGain: 0.45, flicker: 0.2 },
-    torch: { color: [1, 0.72, 0.42], strength: 1.1, range: 6.5, halo: 0.65, haloGain: 0.4, flicker: 0.1 }, // local warm pools, with dark stone between sconces
+    fire: { color: [1, 0.66, 0.36], strength: 1.8, range: 9, halo: 1.1, haloGain: 0.45, flicker: 0.24 },
+    torch: { color: [1, 0.72, 0.42], strength: 1.1, range: 6.5, halo: 0.65, haloGain: 0.4, flicker: 0.17 }, // local warm pools, with dark stone between sconces
     // A lit Elder Sign: a pale violet light, too grey to count as an anomaly hue, so madness's colour
     // isolation never floods its ground (playtest round 12); its halo and carving keep Cosmic Purple.
     sigil: { color: [0.8, 0.72, 1], strength: 1.1, range: 8, halo: 1.3, haloGain: 0.3, haloColor: [0.62, 0.26, 1], flicker: 0 },
@@ -412,6 +413,7 @@ export const FALL = {
  */
 export const WATER = {
   gravity: 9.81, // m/s²: in the air above the water it falls as a body does (a pit's drop is the game's own, FALL.gravity)
+  thrown: 3.4, // m/s: how fast at the least it goes off a ledge of the cliff it strikes on the way down
   entryKeep: 0.42, // the share of its fall's speed it keeps on meeting the water (the rest is the water's: a body does not plunge on at a walk's speed)
   entryAcross: 0.38, // ...and of its run-up
   afloat: 1.0, // metres: how deep the feet hang when it floats, chest-deep: the lungs' air holds a body up there...

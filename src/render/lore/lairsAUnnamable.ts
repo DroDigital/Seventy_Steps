@@ -6,12 +6,13 @@
  * own builders (`ROOMS`). Render only.
  */
 
+import { soft } from '../roomLedger';
 import { fitWallPatch, wallWash } from '../wallWash';
 import type { RoomOwnFn } from '../roomOwn';
 import { moving } from '../motion';
 import type { Rgb } from '../palette';
 import { BONE, IRON, OAK, SOOT, bx, chain, cone, cy, gather, k, lathe, loc, lying, merged, rnd, sp, spike, tube, laneWalls, laneEnds, spans, stairAt, type G, type Frame, type Loc } from './lairsAKit';
-import { blot, cobweb, picture, skull, wallBlot } from './lairsAParts';
+import { blot, cobweb, picture, skull } from './lairsAParts';
 import { tornPaper } from './tornPaper';
 import type { ShapeFn } from './types';
 
@@ -84,7 +85,7 @@ export const SHAPES: Readonly<Record<string, ShapeFn>> = { unn_window: window, u
 /** What is left of the paper on the wall the frame looks at, coming off its silvered boards (render/lore/tornPaper.ts; 2026-12-23: it had been flat boxes). */
 function peel(F: Frame, z: number, a: number, b: number, H: number, seed: number, n = 5): void {
   const [sheets, backs]: [G[], G[]] = [[], []];
-  const still: G[] = [];
+  const bare: G[] = []; // the boards laid bare behind them
   for (let i = 0; i < n; i++) {
     const lengths = 1 + Math.floor(rnd(seed, i + 3) * 2.4);
     const reach = lengths * 0.25 + 0.2;
@@ -93,39 +94,38 @@ function peel(F: Frame, z: number, a: number, b: number, H: number, seed: number
       const torn = tornPaper(-x, 0.8 + 1.0 * rnd(seed, i + 10), Math.min(H - 0.4, 3 + 1.2 * rnd(seed, i + 20)), lengths, seed * 3 + i * 5.3, k(PAPERTONE, 0.8 + 0.2 * rnd(seed, i + 4)));
       for (const [g, to] of [[torn.sheet, sheets], [torn.back, backs]] as const) to.push(g.rotateY(Math.PI).translate(0, 0, z)); // (this frame looks at its wall: out of it is -z)
     }
-    still.push(fitWallPatch(wallBlot(0.4 + 0.3 * rnd(seed, i + 30), x + 0.2, H - 1.1 - 1.2 * rnd(seed, i + 10), z - 0.012, k(SILVER, 0.6), seed + i, 0.4, 1, 1.6), a, b));
+    const r = 0.4 + 0.3 * rnd(seed, i + 30);
+    bare.push(fitWallPatch(wallWash(r * 1.15, r * 1.8, x + 0.2, H - 1.1 - 1.2 * rnd(seed, i + 10), z - 0.016, k(SILVER, 0.6), seed + i, { strength: 0.95, rough: 0.6 }), a, b));
   }
   if (sheets.length) {
-    F('paper', merged(sheets));
-    F('cloth', merged(backs));
+    F('paper', soft(merged(sheets)));
+    F('cloth', soft(merged(backs)));
   }
-  F('trim', merged(still));
+  F('trim', merged(bare));
 }
 
 /** The attic: the gable's boards rising over the far wall, the roof's rafters and collar beams, dust, wasps' nests and cobweb in sheets, the papers, the old trunks' clutter. */
 const attic: RoomOwnFn = (x) => {
   const L = loc(x);
   const H = L.H;
-  // the roof's frame: rafters from the side walls up to a ridge over the room's middle, collar beams across, hung with cobweb
+  // the roof's frame: rafters from the side walls up to the ridge over the room's middle (the ridge is the dressing's own, render/dungeonRoofs.ts), the collar beams the dressing's ties, hung with cobweb (2026-12-22: it had beams of its own, each inside a tie)
   const wood: G[] = [];
   for (let v = -21; v <= 21; v += 3) {
     for (const e of [-1, 1]) if (!(e > 0 && v === 0)) wood.push(tube([e * L.inner, 1.4, v], [e * 2, H - 0.25, v], 0.14, k(SILVER, 0.6 + 0.1 * (v % 2 === 0 ? 1 : 0)), 4));
-    if ((v + 21) % 6 === 0) wood.push(bx(L.inner * 2 * 0.62, 0.22, 0.2, 0, H - 1.6, v, k(SILVER, 0.55)));
   }
-  wood.push(bx(0.3, 0.3, L.inner * 2, 0, H - 0.18, 0, k(SILVER, 0.5))); // the ridge
   for (const e of [-1, 1]) wood.push(bx(0.24, 0.24, L.inner * 2, e * 12, H - 2.6, 0, k(SILVER, 0.55))); // the purlins
   L.add('beam', merged(wood));
   // the far gable: boards over the wall (the window is a dormer in the right wall, data/hallSetsLairs.ts: the far wall's middle is the gate's)
   const far = L.to('far');
   const boards: G[] = [];
-  for (let i = -22; i <= 22; i++) boards.push(bx(1.0, H - 0.2, 0.05, i * 1.04, H / 2, L.inner - 0.04, k(SILVER, 0.5 + 0.25 * rnd(i, 4.4))));
+  for (let i = -22; i <= 22; i++) boards.push(bx(1.0, H - 0.2, 0.05, i * 1.04, H / 2, L.inner, k(SILVER, 0.5 + 0.25 * rnd(i, 4.4)))); // (2.5 cm proud: the papers pinned on that wall hang before them)
   far('trim', merged(boards));
   // cobweb in sheets along the rafters and in the corners
   for (const [sx, sz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]] as const) cobweb(L.add, sx * L.inner, sz * L.inner, H, (-sx) as 1 | -1, (-sz) as 1 | -1, 2.4, sx * 5 + sz);
   const sheets: G[] = [];
   for (let i = 0; i < 9; i++) {
-    const [u, v] = [(rnd(1.4, i) - 0.5) * 30, -21 + 3 * Math.floor(rnd(2.6, i) * 15)];
-    sheets.push(bx(2.2, 0.6, 0.01, u, H - 1.95, v, [0.4, 0.4, 0.38]), tube([u - 1.1, H - 1.65, v], [u + 1.1, H - 2.25, v], 0.005, [0.5, 0.5, 0.48], 3));
+    const [u, v] = [(rnd(1.4, i) - 0.5) * 30, -L.half + 3.1 + 6 * Math.floor(rnd(2.6, i) * 8) + (i - 4) * 0.012]; // (each from under a tie; two along one hang apart)
+    sheets.push(bx(2.2, 0.6, 0.01, u, H - 1.95, v, [0.4, 0.4, 0.38]), tube([u - 1.1, H - 1.65, v], [u + 1.1, H - 2.25, v], 0.02, [0.5, 0.5, 0.48], 4));
   }
   L.add('faint', merged(sheets));
   // wasps' nests under the purlins, grey paper lanterns
@@ -171,7 +171,7 @@ const parlourOf = (seed: number, picture0 = true): RoomOwnFn => (x) => {
   L.add('beam', merged(lath));
   L.add('trim', blot(1.6, -1.5, H - 0.025, -1.5, [0.2, 0.18, 0.16], seed, false, 0.4));
   const rubble: G[] = [];
-  for (let i = 0; i < 16; i++) rubble.push(bx(0.2 + 0.2 * rnd(seed, i), 0.03, 0.15 + 0.2 * rnd(seed, i + 3), -1.5 + (rnd(seed, i + 6) - 0.5) * 2.8, 0.03, -1.5 + (rnd(seed, i + 9) - 0.5) * 2.8, [0.66, 0.64, 0.6]).rotateY(rnd(seed, i + 12) * 3));
+  for (let i = 0; i < 16; i++) rubble.push(bx(0.2 + 0.2 * rnd(seed, i), 0.05, 0.15 + 0.2 * rnd(seed, i + 3), 0, 0.03, 0, [0.66, 0.64, 0.6]).rotateY(rnd(seed, i + 12) * 3).translate(-1.5 + (rnd(seed, i + 6) - 0.5) * 2.8, 0.004 * (i % 3), -1.5 + (rnd(seed, i + 9) - 0.5) * 2.8)); // (2026-12-22: each turned where it lies, under its hole, and over the rug, not in its face)
   L.add('trim', merged(rubble)); // (2026-12-14: flat on the floor, relief: as the wall's own stone it fought the boards, tests/dungeonView)
   if (x.r.def.kind === 'hall') cobweb(L.add, L.inner, L.inner, H, -1, -1, 1.3, seed);
 };
@@ -229,6 +229,7 @@ const cellar: RoomOwnFn = (x) => {
     const g: G[] = [];
     for (let i = 0; i < 4; i++) {
       const [x0, y0] = [-5 + 10 * rnd(s.length, i), L.H - 0.4 - 1.5 * rnd(i, s.length)];
+      if (L.open[s] && x0 > -2.4 && x0 < 1.9) continue; // (none down across a doorway)
       g.push(tube([x0, y0, L.inner - 0.05], [x0 + 0.5, y0 - 1.6, L.inner - 0.7], 0.12, [0.28, 0.22, 0.16], 5, 0.06), tube([x0 + 0.5, y0 - 1.6, L.inner - 0.7], [x0 + 0.2, 0.1, L.inner - 1.1], 0.06, [0.28, 0.22, 0.16], 5, 0.02));
     }
     F('wood', merged(g));

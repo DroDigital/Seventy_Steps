@@ -145,6 +145,9 @@ const BUILD: Record<Piece, (b: Builder, rng: Rng, x: number, y: number, z: numbe
 /** What is drawn with what grows (into the leaf builder; a root, the weed and the pods lie there unblown); the rest is stone. */
 const LEAFY: ReadonlySet<Piece> = new Set(['cap', 'root', 'wrack', 'pod', 'coral']);
 
+/** One piece of a kind laid at (x, y, z), whatever region it is of (a strand's weed: strandCover.ts). */
+export const layPiece = (piece: Piece, b: Builder, rng: Rng, x: number, y: number, z: number): void => BUILD[piece](b, rng, x, y, z);
+
 /** The region's own piece for `roll` (0..1) laid at (x, y, z): into `leaf` (the fungus) or `stone`; false when the roll is for the ground's own cover. */
 export function regionPiece(region: string, roll: number, leaf: Builder, stone: Builder, rng: Rng, x: number, y: number, z: number): boolean {
   const piece = pieceOf(region, roll);

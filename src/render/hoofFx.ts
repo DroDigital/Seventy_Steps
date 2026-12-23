@@ -1,5 +1,5 @@
 /**
- * What a ride throws up (round 50): a puff of dust where each hoof comes down (the gait's own footfalls, the frames the
+ * What a ride throws up and leaves behind it (round 50; the wheels' tracks and their dust: wheelTracks.ts, wheelDust.ts): a puff of dust where each hoof comes down (the gait's own footfalls, the frames the
  * hoofbeats are heard on), a spray where it strikes the shallows, a spark from an iron shoe on stone at the gallop, a violet ember
  * from a skeleton's bone; the wheels of every mount kick a thin dust of their own on loose ground. Render only: read from the
  * simulation's mount state, so the dust, the sound and the picture's feet are one gait.
@@ -7,11 +7,17 @@
 import type { V3 } from '../core/geom';
 import type { Game } from '../systems/components';
 import { gaitAt, hoofWeight, touchdowns } from '../systems/mountGait';
+import type * as THREE from 'three';
+import { TRACKS } from '../data/trackTuning';
+import { groundAt } from '../world/groundKind';
 import { surfaceAt, type Surface } from './audio/foley';
 import { DRAFT_PLACE } from './draftHorse';
 import { LEGS } from './horseLegs';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Particles } from './particles';
+import { ROLLING } from './rolling';
+import { raisedBy } from './wheelDust';
+import { createWheelTracks, trackOn } from './wheelTracks';
 import { wetness } from './wetness';
 
 const DIRT: Rgb = mixRgb(BASE.rust, BASE.seaGrey, 0.55);
@@ -27,10 +33,12 @@ export interface HoofFx {
   update(time: number): void;
 }
 
-export function createHoofFx(g: Game, fx: Particles): HoofFx {
+export function createHoofFx(g: Game, fx: Particles, scene?: THREE.Scene): HoofFx {
+  let [wetUntil, now, road, rolled, seen] = [-1, 0, 0, 0, 0]; // when the wheels are dry again, the second drawn, metres ridden and those told in dust, the last contacts seen
+  const groundOf = (x: number, z: number) => groundAt(g, x, g.world.ground(x, z), z);
+  const tracks = scene && createWheelTracks(scene, (x, z) => g.world.ground(x, z), (x, z) => trackOn(groundOf(x, z), wetness.value, (wetUntil - now) / TRACKS.dripping.seconds));
   let was = 0;
   let before = -1;
-  let metres = 0;
   let exhaustTimer = 0;
   let lastSpeed = 0;
   const where = (at: V3, yaw: number, x: number, z: number): V3 => {
@@ -53,11 +61,11 @@ export function createHoofFx(g: Game, fx: Particles): HoofFx {
   };
   const puffExhaust = (at: V3, yaw: number, speed: number, rich: boolean): void => {
     const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
-    const pipe = where(at, yaw, 0.46, -1.75);
+    const pipe = where(at, yaw, -0.31, -1.5);
     const back = 1.1 + speed * 0.22;
     fx.spawn({
       x: pipe.x,
-      y: pipe.y + 0.36,
+      y: pipe.y + 0.5,
       z: pipe.z,
       vx: -s * back + rand(-0.28, 0.28),
       vy: rand(0.35, 0.75) + (rich ? 0.25 : 0),
@@ -73,14 +81,15 @@ export function createHoofFx(g: Game, fx: Particles): HoofFx {
 
   return { update(time) {
     const dt = before < 0 ? 0 : Math.min(0.25, Math.max(0, time - before));
-    before = time;
+    before = now = time;
+    tracks?.update(time, road);
     const mount = g.player.mount;
     const tr = g.ecs.c.transform.get(g.player.id);
     if (!mount.active || !tr || g.ecs.c.dead.has(g.player.id) || dt === 0) {
       was = mount.phase;
-      metres = 0;
       exhaustTimer = 0;
       lastSpeed = 0;
+      tracks?.roll([], time, road);
       return;
     }
     const id = mount.active;
@@ -101,7 +110,9 @@ export function createHoofFx(g: Game, fx: Particles): HoofFx {
       const gait = gaitAt(speed);
       for (const horse of horses) for (const leg of touchdowns(was + horse.d, mount.phase + horse.d, speed)) {
         const plan = LEGS[leg];
-        const p = where(tr.pos, tr.yaw, horse.x + plan.hip[0], horse.z + plan.hip[2] + (plan.front ? 0.04 : 0) + Math.min(1.5, gait.duty * gait.length) / 2);
+        const shoe = id === 'grey' ? ROLLING.hooves[leg] : undefined; // the very hoof that is seen to land
+        if (shoe) tracks?.stamp(shoe.x, shoe.z, ROLLING.yaw, time, road);
+        const p = shoe ? { x: shoe.x, y: g.world.ground(shoe.x, shoe.z), z: shoe.z } : where(tr.pos, tr.yaw, horse.x + plan.hip[0], horse.z + plan.hip[2] + (plan.front ? 0.04 : 0) + Math.min(1.5, gait.duty * gait.length) / 2);
         if (id === 'chariot') fx.spawn({ x: p.x, y: p.y + 0.1, z: p.z, vx: rand(-0.4, 0.4), vy: rand(0.5, 1.1), vz: rand(-0.4, 0.4), life: rand(0.5, 0.9), size: 0.16, grow: 0.5, color: EMBER, glow: true, alpha: 0.7, drag: 1.5 });
         else {
           kick(p, surface, weight);
@@ -110,11 +121,17 @@ export function createHoofFx(g: Game, fx: Particles): HoofFx {
       }
     }
     was = mount.phase;
-    metres += speed * dt;
-    if (metres > 0.7 && speed > 4 && surface !== 'stone') { // the wheels: a thin dust behind each rear wheel
-      metres = 0;
-      const rearX = id === 'automobile' ? 0.88 : 0.95;
-      for (const side of [-1, 1]) kick(where(tr.pos, tr.yaw, side * rearX, -1.16), surface, weight, 0.5);
+    road += speed * dt;
+    if (ROLLING.serial === seen || !ROLLING.wheels.length) return; // (nothing drawn since: no wheel has a place)
+    seen = ROLLING.serial;
+    tracks?.roll(ROLLING.wheels, time, road);
+    if (road - rolled < 0.35) return;
+    const gone = Math.min(1.5, road - rolled);
+    rolled = road;
+    for (const w of ROLLING.wheels) {
+      const ground = groundOf(w.x, w.z);
+      if (ground === 'water') wetUntil = time + TRACKS.dripping.seconds;
+      for (const spec of raisedBy(w, ground, { yaw: ROLLING.yaw, speed, lateral: speed * mount.yawRate, brake: ROLLING.brake, wet: wetness.value }, gone, Math.random)) fx.spawn(spec);
     }
   } };
 }

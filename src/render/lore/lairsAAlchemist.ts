@@ -6,6 +6,8 @@
  * set pieces (`SHAPES`) and the rooms' own builders (`ROOMS`). Render only.
  */
 
+import { fireMouth } from '../fireBodies';
+import { bowlFire, candleFire } from '../fireSpot';
 import { fitWallPatch, wallWash } from '../wallWash';
 import * as THREE from 'three';
 import type { RoomOwnFn } from '../roomOwn';
@@ -18,7 +20,6 @@ import type { ShapeFn } from './types';
 const COPPER: Rgb = [0.62, 0.36, 0.22];
 const VERDIGRIS: Rgb = [0.34, 0.5, 0.42];
 const BRICK: Rgb = [0.5, 0.3, 0.22];
-const EMBER: Rgb = [1, 0.5, 0.16];
 const ELIXIR: Rgb = [0.92, 0.7, 0.26]; // the draught: amber, as the phial he threw
 const PARCH: Rgb = [0.78, 0.7, 0.52];
 const HERB: Rgb = [0.36, 0.38, 0.2];
@@ -28,16 +29,35 @@ const HERALD: Rgb = [0.46, 0.12, 0.1]; // the counts' gules
 const athanor: ShapeFn = (p) => {
   const s = p.h / 6.3;
   const [w, d] = [1.1 * s, 1.0 * s]; // the tower's own breadth: the box it is fitted to holds its receiver and bellows too
-  const brick: G[] = [bx(w * 2, 1.6 * s, d * 2, 0, 0.8 * s, 0, BRICK)];
+  // its base: hollow at the front, where its mouth is an arch cut through the brick into the fire's chamber, with the ash pit under it (2026-12-22: both were panels of light laid on the brick)
+  const [deep, face] = [0.62 * s, d - 0.12 * s]; // (the chamber's own depth, and the back of the brick front it is seen through)
+  const front = new THREE.Shape([[-w, 0], [w, 0], [w, 1.6 * s], [-w, 1.6 * s]].map(([x, y]) => new THREE.Vector2(x, y)));
+  const cut = (x: number, y0: number, y1: number, rise: number): void => {
+    const hole = new THREE.Path();
+    hole.moveTo(-x, y0);
+    hole.lineTo(-x, y1);
+    if (rise > 0) hole.absellipse(0, y1, x, rise, Math.PI, 0, true);
+    else hole.lineTo(x, y1);
+    hole.lineTo(x, y0);
+    hole.closePath();
+    front.holes.push(hole);
+  };
+  cut(0.43 * s, 0.37 * s, 1.1 * s, 0.34 * s);
+  cut(0.34 * s, 0.08 * s, 0.27 * s, 0);
+  const wall = new THREE.ExtrudeGeometry(front, { depth: d - face, bevelEnabled: false, curveSegments: 12 }).translate(0, 0, face);
+  const uv = wall.getAttribute('uv');
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 2, uv.getY(i) / 2); // (metres to the brick's own two)
+  const brick: G[] = [tint(wall, BRICK), bx(w * 2, 1.6 * s, face - deep + d, 0, 0.8 * s, (face - deep - d) / 2, BRICK)];
+  for (const e of [-1, 1]) brick.push(bx(w - 0.5 * s, 1.6 * s, deep, e * (w + 0.5 * s) / 2, 0.8 * s, face - deep / 2, BRICK));
   brick.push(lathe([[w * 0.9, 0], [w * 0.88, 2.2 * s], [w * 0.78, 2.6 * s], [w * 0.55, 3.2 * s], [w * 0.3, 3.5 * s], [0.02, 3.55 * s]], 0, 1.6 * s, 0, k(BRICK, 1.08), 14));
   for (let i = 0; i < 7; i++) brick.push(ring(w * (0.9 - 0.004 * i), 0.035, 0, (1.8 + i * 0.3) * s, 0, k(BRICK, 0.7), 'y', 16)); // its courses
   brick.push(bx(w * 2 + 0.16, 0.14, d * 2 + 0.16, 0, 1.62 * s, 0, k(BRICK, 0.8)));
   const iron: G[] = [ring(w * 0.92, 0.06, 0, 2.2 * s, 0, IRON, 'y', 18), ring(w * 0.92, 0.06, 0, 1.75 * s, 0, IRON, 'y', 18)];
   // the mouth: an arch on the front, its iron door hung open on one hinge, an ash pit below
-  const mouth: G[] = [bx(0.9 * s, 0.8 * s, 0.06, 0, 0.75 * s, d + 0.01, [1, 0.62, 0.22]), sp(0.45 * s, 0, 1.15 * s, d - 0.02, [1, 0.56, 0.18], 1, 0.55, 0.12, 10), bx(0.9 * s, 0.3 * s, 0.06, 0, 0.2 * s, d + 0.01, [0.55, 0.18, 0.06])];
+  const mouth: G[] = [fireMouth(0.98 * s, 1.18 * s, deep - 0.02).translate(0, 0.36 * s, face + 0.002), fireMouth(0.8 * s, 0.24 * s, deep * 0.6).translate(0, 0.055 * s, face + 0.002)];
   for (let i = 0; i < 9; i++) iron.push(bx(0.2 * s, 0.12 * s, 0.1, Math.cos((i / 8) * Math.PI) * 0.56 * s, 1.15 * s + Math.sin((i / 8) * Math.PI) * 0.56 * s, d + 0.04, k(BRICK, 0.6)));
   iron.push(bx(0.08, 1.1 * s, 0.05, -0.56 * s, 0.75 * s, d + 0.05, IRON), bx(0.08, 1.1 * s, 0.05, 0.56 * s, 0.75 * s, d + 0.05, IRON));
-  iron.push(bx(0.84 * s, 0.9 * s, 0.05, 0.98 * s, 0.82 * s, d + 0.42, k(IRON, 0.8)).rotateY(0)); // the door, swung open
+  iron.push(bx(0.84 * s, 0.9 * s, 0.05, 0.42 * s, 0, 0, k(IRON, 0.8)).rotateY(-1.05).translate(0.56 * s, 0.82 * s, d + 0.07)); // the door, swung open on its hinge
   // the alembic: its cucurbit sunk in the dome, the head, the beak down to a receiver on its trivet
   const top = 1.6 * s + 3.55 * s;
   const copper: G[] = [lathe([[0.02, 0], [0.42, 0.06], [0.5, 0.3], [0.34, 0.6], [0.16, 0.72], [0.14, 0.95]], 0, top - 0.2, 0, COPPER, 14).scale(s, s, s).translate(0, top * (1 - s) + (s - 1) * 0.2, 0)];
@@ -49,20 +69,19 @@ const athanor: ShapeFn = (p) => {
   iron.push(cy(0.32, 0.3, 0.04, w + 0.95, 0.9 * s, 0.3, IRON, 10));
   for (let i = 0; i < 3; i++) iron.push(tube([w + 0.95 + Math.cos(i * 2.1) * 0.3, 0.92 * s, 0.3 + Math.sin(i * 2.1) * 0.3], [w + 0.95 + Math.cos(i * 2.1) * 0.42, 0, 0.3 + Math.sin(i * 2.1) * 0.42], 0.02, IRON, 4));
   // the bellows on the left, the flue up from the dome's crown to the vault
-  const wood: G[] = [bx(0.5, 0.08, 1.1, -w - 0.4, 0.62 * s, 0.2, OAK).rotateZ(0.1), bx(0.5, 0.08, 1.1, -w - 0.4, 0.9 * s, 0.2, OAK).rotateZ(-0.1), bx(0.06, 0.06, 0.8, -w - 0.4, 0.95 * s, -0.6, OAK)];
+  const wood: G[] = [bx(0.5, 0.08, 1.1, 0, 0, 0, OAK).rotateZ(0.1).translate(-w - 0.4, 0.62 * s, 0.2), bx(0.5, 0.08, 1.1, 0, 0, 0, OAK).rotateZ(-0.1).translate(-w - 0.4, 0.9 * s, 0.2), bx(0.06, 0.06, 0.8, -w - 0.4, 0.95 * s, -0.6, OAK), ...[-0.3, 0.6].flatMap((z) => [-0.2, 0.2].map((x) => bx(0.06, 0.6 * s, 0.06, -w - 0.4 + x, 0.3 * s, z, OAK)))]; // on its frame
   const leather: G[] = [bx(0.48, 0.24, 1.0, -w - 0.4, 0.76 * s, 0.2, [0.32, 0.22, 0.14])];
   iron.push(tube([-w - 0.4, 0.76 * s, 0.75], [-w * 0.85, 0.8 * s, d * 0.6], 0.04, IRON, 5));
   const flue = [tube([0, top - 0.25, -d * 0.4], [0, Math.max(p.h, 5.9), -d * 0.4], 0.24 * s, k(SOOT, 1.6), 10)]; // up into the vault
-  const coals: G[] = [];
-  for (let i = 0; i < 10; i++) coals.push(sp(0.07 * s, (rnd(p.seed, i) - 0.5) * 0.8 * s, 0.4 * s, d - 0.05 + rnd(p.seed, i + 9) * 0.2, k(EMBER, 0.7 + 0.3 * rnd(p.seed, i + 3)), 1, 0.6, 1, 5));
-  return gather({ brick, metal: [...iron, ...copper, ...flue], glassware: glass, liquid: liquor, wood, cloth: leather, glow: [...mouth, ...coals] }, [lit('fire', 0, 0.9 * s, d + 0.35, 1.1)]);
+  iron.push(bx(1.1 * s, 0.07 * s, 0.42 * s, 0, 0.33 * s, d + 0.2 * s, k(IRON, 0.9))); // the sill its coals are raked out on
+  return gather({ brick, metal: [...iron, ...copper, ...flue], glassware: glass, liquid: liquor, wood, cloth: leather, glow: mouth }, [{ mat: 'glow', ...bowlFire('fire', [0, 0.41 * s, d - 0.1 * s], 0.27 * s, 0.85 * s, 0.9 * s) }]); // (2026-12-22: in its mouth, on its coals: it stood in the air before them)
 };
 
 /** The great table: oak on trestles, the gold heaped on it shining yellow, phials, the open book, a skull, a candle. */
 const table: ShapeFn = (p) => {
   const [w, d, h] = [p.w, p.d, p.h * 0.75];
   const wood: G[] = [bx(w * 2, 0.1, d * 2, 0, h - 0.05, 0, OAK)];
-  for (const e of [-1, 1]) wood.push(bx(0.12, h - 0.1, d * 1.6, e * (w - 0.35), (h - 0.1) / 2, 0, k(OAK, 0.8)), bx(0.12, 0.12, d * 1.9, e * (w - 0.35), 0.15, 0, k(OAK, 0.7)));
+  for (const e of [-1, 1]) wood.push(bx(0.12, h - 0.1, d * 1.6, e * (w - 0.35), (h - 0.1) / 2, 0, k(OAK, 0.8)), bx(0.14, 0.12, d * 1.9, e * (w - 0.35), 0.15, 0, k(OAK, 0.7)));
   wood.push(bx(w * 1.5, 0.08, 0.08, 0, 0.4, 0, k(OAK, 0.7)));
   const gold: G[] = [];
   const heap = (x: number, z: number, r: number, hh: number, seed: number): void => {
@@ -88,7 +107,7 @@ const table: ShapeFn = (p) => {
   const bone = skull(-w * 0.8, h + 0.1, d * 0.3, 0.6);
   return gather({ wood, metal: gold, glassware: glass, liquid, cloth: book.slice(0, 1), stone: book.slice(1), bone }, [
     { mat: 'wax', geo: cy(0.04, 0.035, 0.22, -w * 0.78, h, -d * 0.4, [0.86, 0.8, 0.62], 8) },
-    { mat: 'glow', light: 'torch', at: [-w * 0.78, h + 0.28, -d * 0.4], flame: 0.35 },
+    { mat: 'glow', ...candleFire('torch', [[-w * 0.78, h + 0.22, -d * 0.4]]) },
   ]);
 };
 
@@ -125,7 +144,7 @@ function nitre(F: Frame, z: number, a: number, b: number, seed: number, n = 6, t
 /** A bunch of herbs hung head down on a cord from the vault, swaying. */
 function herbs(F: Frame, x: number, z: number, top: number, drop: number, phase: number): void {
   const parts: G[] = [tube([x, top, z], [x, top - drop, z], 0.008, [0.5, 0.44, 0.3], 3)];
-  for (let i = 0; i < 7; i++) parts.push(cone(0.06, 0.45, x + Math.cos(i) * 0.06, top - drop - 0.45, z + Math.sin(i) * 0.06, k(HERB, 0.8 + 0.3 * (i % 3) / 2), 5).rotateZ(0));
+  for (let i = 0; i < 7; i++) parts.push(cone(0.06 + i * 0.002, 0.5, 0, 0, 0, k(HERB, 0.8 + 0.3 * (i % 3) / 2), 5).rotateY(i * 1.9).translate(x + Math.cos(i * 0.9) * 0.035, top - drop - 0.45 - i * 0.012, z + Math.sin(i * 0.9) * 0.035)); // tied by their stalks at the cord's end, each turned its own way (2026-12-22: alike, their facets lay in one plane)
   F.mov('cloth', { pivot: [x, top, z], axis: [1, 0, 0.4], swing: 0.06, rate: 0.6, phase }, ...parts);
 }
 
@@ -137,17 +156,18 @@ const laboratory: RoomOwnFn = (x) => {
   const [cu, cv, cy0] = [0, -4, H - 1.6];
   const hide: Rgb = [0.3, 0.32, 0.22];
   const croc: G[] = [sp(0.42, cu, cy0, cv, hide, 1, 0.55, 3.2, 10), sp(0.26, cu, cy0 - 0.02, cv + 1.6, k(hide, 0.95), 1, 0.5, 2.4, 8), cone(0.2, 2.6, 0, 0, 0, k(hide, 0.9), 8).rotateX(-Math.PI / 2).translate(cu, cy0, cv - 1.25)];
-  for (let i = 0; i < 12; i++) croc.push(cone(0.05, 0.12, cu, cy0 + 0.18, cv - 1.0 + i * 0.22, k(hide, 0.7), 4)); // the ridge of its scutes
+  const back = (dz: number, r: number, sy: number, long: number): number => r * sy * Math.sqrt(Math.max(0, 1 - (dz / (r * long)) ** 2)); // how high its hide is over its middle
+  for (let i = 0; i < 12; i++) croc.push(cone(0.05, 0.12, cu, cy0 - 0.03 + Math.max(back(-1.0 + i * 0.22, 0.42, 0.55, 3.2), back(-2.6 + i * 0.22, 0.26, 0.5, 2.4) - 0.02), cv - 1.0 + i * 0.22, k(hide, 0.7), 4)); // the ridge of its scutes, down its back and over its head
   for (const [lx, lz] of [[-1, 0.8], [1, 0.8], [-1, -0.7], [1, -0.7]] as const) croc.push(tube([cu + lx * 0.3, cy0 - 0.1, cv + lz], [cu + lx * 0.6, cy0 - 0.4, cv + lz + 0.15], 0.07, k(hide, 0.85), 5));
   croc.push(bx(0.4, 0.04, 0.6, cu, cy0 - 0.12, cv + 2.3, [0.7, 0.66, 0.56])); // its teeth's pale line
   const m = { pivot: [cu, H, cv] as const, axis: [1, 0, 0] as const, swing: 0.03, rate: 0.45, phase: 0.8 };
   L.add.mov('wall', m, ...croc, chain(cu, H, cv - 1.0, 1.3), chain(cu, H, cv + 1.0, 1.35));
   // the armillary sphere: its rings about the earth, turning slow, hung over the far half
   const [au, av, ay] = [6, 9, H - 2.3];
-  const arm: G[] = [ring(0.9, 0.025, 0, 0, 0, BRASS, 'x', 24), ring(0.9, 0.025, 0, 0, 0, BRASS, 'z', 24), ring(0.9, 0.03, 0, 0, 0, k(BRASS, 1.15), 'y', 24), ring(0.8, 0.02, 0, 0, 0, k(BRASS, 0.9), 'y', 24).rotateX(0.41), tube([0, -1.1, 0], [0, 1.1, 0], 0.015, BRASS, 4).rotateZ(0.41)];
+  const arm: G[] = [ring(0.9, 0.025, 0, 0, 0, BRASS, 'x', 24), ring(0.9, 0.025, 0, 0, 0, BRASS, 'z', 24), ring(0.9, 0.03, 0, 0, 0, k(BRASS, 1.15), 'y', 24), ring(0.872, 0.02, 0, 0, 0, k(BRASS, 0.9), 'y', 24).rotateX(0.41), tube([0, -1.1, 0], [0, 1.1, 0], 0.015, BRASS, 4).rotateZ(0.41)];
   arm.push(sp(0.18, 0, 0, 0, [0.4, 0.5, 0.56], 1, 1, 1, 8));
   L.add.mov('trim', { pivot: [au, ay, av], axis: [0.2, 1, 0], spin: 0.12 }, ...arm.map((g) => g.translate(au, ay, av)));
-  L.add('trim', chain(au, H, av, 1.2, BRASS));
+  L.add('trim', chain(au, H, av, 1.42, BRASS));
   // herbs in rows from the beams of the near half
   for (let i = 0; i < 14; i++) herbs(L.add, -16 + (i % 7) * 5.3 + (i > 6 ? 2.4 : 0), i > 6 ? -14 : -18, H, 0.6 + 0.4 * rnd(3.3, i), i * 0.9);
   // the work painted on the far wall: the circle of the seven planets and the serpent eating its tail, in red earth and chalk
@@ -223,7 +243,7 @@ const cellarway: RoomOwnFn = (x) => {
     const mid = (w.a + w.b) / 2;
     w.F('trim', ring(0.1, 0.025, mid, 1.6, 1.88, IRON, 'z', 8), bx(0.12, 0.12, 0.08, mid, 1.72, 1.96, IRON));
     const beard: G[] = [];
-    for (let i = 0; i < 10; i++) beard.push(spike(0.04, 0.2 + 0.5 * rnd(w.a, i), w.a + (w.b - w.a) * rnd(w.b, i), L.H - 0.2, 1.9, k(NITRE, 0.55)));
+    for (let i = 0; i < 10; i++) beard.push(spike(0.04, 0.2 + 0.5 * rnd(w.a, i), w.a + (w.b - w.a) * rnd(w.b, i), L.H - 0.02, 1.97, k(NITRE, 0.55)));
     w.F('faint', merged(beard));
   }
 };
@@ -258,7 +278,7 @@ const dungeon: RoomOwnFn = (x) => {
     const a = (i / 8) * Math.PI * 2;
     cage.push(tube([Math.cos(a) * 0.45, H - 4.0, Math.sin(a) * 0.45], [Math.cos(a) * 0.45, H - 2.4, Math.sin(a) * 0.45], 0.018, IRON, 4), tube([Math.cos(a) * 0.45, H - 2.4, Math.sin(a) * 0.45], [0, H - 2.0, 0], 0.015, IRON, 4));
   }
-  cage.push(chain(0, H, 0, 2.0), ...skull(0.1, H - 3.85, 0.05, 1.2), tube([-0.2, H - 3.95, 0.1], [0.25, H - 3.9, -0.2], 0.025, BONE, 4), tube([0.1, H - 3.3, 0], [0.05, H - 3.9, 0.1], 0.03, k(BONE, 0.9), 4));
+  cage.push(chain(0, H, 0, 2.0), ...skull(0.1, H - 3.91, 0.05, 1.2), tube([-0.2, H - 3.99, 0.1], [0.25, H - 3.96, -0.2], 0.025, BONE, 4), tube([0.32, H - 3.4, 0.24], [0.05, H - 3.99, 0.1], 0.03, k(BONE, 0.9), 4)); // on the cage's floor, a thigh-bone leant at its bars
   L.add.mov('trim', { pivot: [0, H, 0], axis: [1, 0, 0.5], swing: 0.04, rate: 0.55 }, ...cage);
   const grate: G[] = [bx(1.4, 0.05, 1.4, 0, 0.03, 0, k(IRON, 0.7))];
   L.add('trim', ...grate);

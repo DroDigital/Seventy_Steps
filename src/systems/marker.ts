@@ -11,11 +11,12 @@ import { t } from '../core/i18n';
 import type { RegionDef } from '../data/regions';
 import { MARKER } from '../data/tuning';
 import { realmOf } from '../world/mapData';
-import { regionAt } from '../world/worldMap';
+import { standable } from '../world/terrain';
+import { realmAt } from '../world/worldMap';
 import type { Game } from './components';
 
-/** Whether `at` lies on a realm's ground (a marker on the black beyond the edge of the world is no marker). */
-export const markable = (at: XZ): boolean => !!regionAt(at.x, at.z);
+/** Whether `at` lies on a realm's ground or its coast's (a marker in the sea, on the black beyond the edge of the world, is no marker). */
+export const markable = (at: XZ): boolean => standable(at.x, at.z);
 
 /** Adds a marker at `at`: 'added', 'full' when `MARKER.most` stand already, or 'refused' for a place that is no ground, or no overworld. */
 export function addMarker(g: Pick<Game, 'overworld'>, at: XZ): 'added' | 'full' | 'refused' {
@@ -47,7 +48,7 @@ export function markersIn(g: Pick<Game, 'overworld'>, realm: readonly RegionDef[
   const ms = g.overworld?.markers;
   if (!ms?.length || !realm.length) return [];
   return ms.filter((m) => {
-    const theirs = regionAt(m.x, m.z);
+    const theirs = realmAt(m.x, m.z);
     return !!theirs && realm.some((r) => r.id === theirs.id);
   });
 }
@@ -56,7 +57,7 @@ export function markersIn(g: Pick<Game, 'overworld'>, realm: readonly RegionDef[
 export function markersHere(g: Pick<Game, 'overworld' | 'ecs' | 'player'>): XZ[] {
   if (!g.overworld?.markers.length) return [];
   const pos = g.ecs.c.transform.get(g.player.id)!.pos;
-  const mine = regionAt(pos.x, pos.z);
+  const mine = realmAt(pos.x, pos.z);
   return mine ? markersIn(g, realmOf(mine.id)) : [];
 }
 

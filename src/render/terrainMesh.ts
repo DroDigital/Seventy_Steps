@@ -3,12 +3,16 @@
  * a metre so the lantern's vertex-lit pool stays round, textured and tinted by its region, with
  * holes where dungeon rooms lay their own floors, and its roads' texture blended in along them (a
  * per-vertex share, aSplat). Built a few rows at a time (a sliced job).
+ * 2026-12-22: a chunk past the land's border is drawn in the ground of the land it goes on from (it took that of whichever realm near it was
+ * named first, and the ground changed along the border's line), its beach laid over it as a road is, and the cells of its cliffs are cliffMesh.ts's;
+ * and a chunk where four realms meet is drawn in three parts, that at the corner with the ground of all four.
  */
 
 import * as THREE from 'three';
 import { fbm } from '../core/noise';
 import { REGION_LAYOUTS, type RoadTexture } from '../data/regionFeatures';
 import type { RegionDef } from '../data/regions';
+import { coastOf } from '../world/coast';
 import { chunkContent } from '../world/chunks';
 import { roadShare } from '../world/regionPlan';
 import { GROUND_CONTACT, MATERIAL } from '../data/fxTuning';
@@ -17,11 +21,13 @@ import { groundMark, type ArenaGround } from '../world/arenaGround';
 import { monumentGrounds } from '../world/monumentPlan';
 import { contactsNearChunkJob, markAt, type Contact } from '../world/groundContact';
 import { worldLayout } from '../world/placements';
-import { inDungeon, surface } from '../world/terrain';
-import { edgeShare, neighbourOf } from '../world/regionBlend';
-import { regionOfChunk, regionsNearChunk } from '../world/worldMap';
+import { inDungeon, strandAt, surface } from '../world/terrain';
+import { besideOf, reaches, sharesAt } from '../world/regionBlend';
+import { landChunk, regionOfChunk } from '../world/worldMap';
+import { CLIFF_BANK, CLIFF_LIP, cliffJob } from './cliffMesh';
+import { mixRgb, type Rgb } from './palette';
 import { localStone } from './localStone';
-import { groundFace, laidFace } from './groundFaces';
+import { groundFace, laidFace, strandFace } from './groundFaces';
 import type { TextureKind } from './textures';
 import { createWorldMaterial } from './worldMaterial';
 
@@ -51,19 +57,54 @@ export function groundMaterial(texture: TextureKind, road: RoadTexture | Texture
   return m;
 }
 
-/** Builds the chunk's terrain; `done` receives the mesh, or null when it all lies under the sea. */
+/** Grounds laid over one another with no road among them (2026-12-22): a coast's, a cliff's, and those of four realms about a corner. */
+export interface Laid {
+  texture: TextureKind;
+  patch?: TextureKind;
+  over: TextureKind; // laid over it by aSplat: its beach, or the ground of the realm across a line of z
+  beside?: { texture: TextureKind; over: TextureKind; patch?: TextureKind }; // the same two of the realm across a line of x, by aEdge
+  patches: number; // how its patches give way to what is laid over it: -1 as to a beach; 0 or 1 as toward a border whose other side has the same patches, or others
+  vary?: number;
+}
+
+export function laidMaterial(g: Laid): THREE.ShaderMaterial {
+  const { texture, patch, over, beside } = g;
+  const [texture4, texture5] = [beside && beside.texture !== texture ? beside.texture : undefined, beside && beside.over !== over ? beside.over : undefined];
+  const fade = !!beside && beside.patch !== patch;
+  const key = `laid|${texture}|${patch ?? ''}|${over}|${texture4 ?? ''}|${texture5 ?? ''}|${fade ? 'fade' : ''}|${g.patches}|${g.vary ?? ''}`;
+  let m = materials.get(key);
+  if (!m) materials.set(key, (m = createWorldMaterial({ texture, texture2: over, texture3: patch, texture4, texture5, patchFade: fade, laid: { bomb: ORGANIC.has(over), patches: g.patches }, vertexColors: true, vary: g.vary ?? 0.9, bomb: ORGANIC.has(texture), shore: true })));
+  return m;
+}
+
+const roadOf = (r: RegionDef): TextureKind => laidFace((REGION_LAYOUTS[r.id] ?? REGION_LAYOUTS.hub).road);
+const NEITHER = [0, 0] as const;
+interface Marked { k: number; tint: Rgb } // the ground of an arena, over the land's
+const bilinear = (c: readonly Rgb[], e: number, s: number): Rgb => mixRgb(mixRgb(c[0]!, c[1]!, e), mixRgb(c[2]!, c[3]!, e), s);
+
+/** Builds the chunk's terrain; `done` receives each of its meshes, or null when it all lies under the sea. */
 export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | null) => void): Generator<void, void> {
-  const region = regionOfChunk(cx, cz) ?? regionsNearChunk(cx, cz, WORLD.coast)[0];
-  if (!region) return done(null);
+  const land = landChunk(cx, cz);
+  if (!land) return done(null);
+  const region = regionOfChunk(...land)!;
+  const past = !regionOfChunk(cx, cz); // past the land's border: its coast
   const s = WORLD.meshCell;
   const n = WORLD.chunk / s;
   const w = n + 3; // a one-vertex border for the normals
   const [x0, z0] = [cx * WORLD.chunk, cz * WORLD.chunk];
   const h = new Float32Array(w * w);
+  const kinds = new Uint8Array(past ? w * w : 0); // of a coast: 1 a cliff's face, 2 the bed of the sea before one
+  const beach = new Float32Array(past ? w * w : 0);
+  const rows = past ? 2 : ROWS_PER_STEP; // (a coast is dearer to ask for)
   let top = -Infinity;
   for (let j = 0; j < w; j++) {
-    for (let i = 0; i < w; i++) top = Math.max(top, (h[j * w + i] = surface(x0 + (i - 1) * s, z0 + (j - 1) * s)));
-    if (j % ROWS_PER_STEP === ROWS_PER_STEP - 1) yield;
+    for (let i = 0; i < w; i++) {
+      const [x, z] = [x0 + (i - 1) * s, z0 + (j - 1) * s];
+      const st = past ? strandAt(x, z) : null;
+      if (st) [kinds[j * w + i], beach[j * w + i]] = [st.face ? 1 : st.foot ? 2 : 0, st.beach];
+      top = Math.max(top, (h[j * w + i] = st ? st.y : surface(x, z)));
+    }
+    if (j % rows === rows - 1) yield;
   }
   if (top < WORLD.seaLevel - 0.5) return done(null);
   const count = (n + 1) * (n + 1);
@@ -74,8 +115,13 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
   const splat = new Float32Array(count);
   const edge = new Float32Array(count);
   const roads = chunkContent(cx, cz).roads;
-  const beside = neighbourOf(cx, cz);
+  const beside = besideOf(cx, cz);
+  const [first, second] = [(beside.x ?? beside.z)?.region ?? region, (beside.x && beside.z)?.region ?? region];
+  const across = beside.corner ?? first; // over the corner, where there is one
+  const four = [region, first, second, across] as const;
+  const [tints, sands] = [four.map((r) => r.biome.tint), four.map((r) => coastOf(r.id).sand)];
   const ownTint = region.biome.tint;
+  const over = past ? null : new Float32Array(beside.corner ? count : 0); // at a corner, the share of the realm across the line of z
   let blended = false;
   const reachOf = (a: ArenaGround): number => a.radius + (a.spec.reach ?? 10);
   const arenas: ArenaGround[] = worldLayout().arenas.flatMap((a) => (a.ground && Math.hypot(a.x - (x0 + WORLD.chunk / 2), a.z - (z0 + WORLD.chunk / 2)) < reachOf({ ...a, front: a.front, spec: a.ground }) + WORLD.chunk * 0.71 ? [{ x: a.x, z: a.z, radius: a.radius, front: a.front, spec: a.ground }] : []));
@@ -84,70 +130,119 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
   let contacts: Contact[] = []; // what stands on this ground: its foot is darkened and turned to earth (world/groundContact.ts)
   yield* contactsNearChunkJob(cx, cz, (c) => (contacts = c));
   const earth = GROUND_CONTACT.earth;
-  const at = (i: number, j: number): number => h[(j + 1) * w + (i + 1)];
+  const at = (i: number, j: number): number => h[(j + 1) * w + (i + 1)]!;
+  const kindAt = (i: number, j: number): number => (past ? kinds[(j + 1) * w + (i + 1)]! : 0);
+  /** How steep the ground is between two corners either side of one: across it, but on its own side alone where the other is over a cliff's brink or its foot. */
+  const slope = (i: number, j: number, di: number, dj: number): number => {
+    const [k, ka, kb] = [kindAt(i, j), kindAt(i - di, j - dj), kindAt(i + di, j + dj)];
+    if (ka === kb || k === 1) return (at(i + di, j + dj) - at(i - di, j - dj)) / (2 * s);
+    return ka === k ? (at(i, j) - at(i - di, j - dj)) / s : (at(i + di, j + dj) - at(i, j)) / s;
+  };
+  /** The colour of the ground at a point, `sand` of it beach: its realm's, those beside it by their shares, and the marks of what stands on it. */
+  const ground = (x: number, z: number, sand: number, [e, across]: readonly [number, number], arena: Marked | null): Rgb => {
+    let k = GAIN * (0.62 + 0.38 * fbm(x * 0.15, z * 0.15, 99, 2)) * (arena?.k ?? 1);
+    let tint: Rgb = e > 0 || across > 0 ? bilinear(tints, e, across) : (arena?.tint ?? ownTint);
+    if (sand > 0) tint = mixRgb(tint, bilinear(sands, e, across), sand);
+    const mark = contacts.length ? markAt(contacts, x, z) : null;
+    if (mark && (mark.dark > 0 || mark.soil > 0)) {
+      k *= 1 - GROUND_CONTACT.dark * mark.dark;
+      tint = mixRgb(tint, earth, GROUND_CONTACT.soil * mark.soil);
+    }
+    return [tint[0] * k, tint[1] * k, tint[2] * k];
+  };
   for (let j = 0, v = 0; j <= n; j++) {
     for (let i = 0; i <= n; i++, v++) {
       const [x, z] = [x0 + i * s, z0 + j * s];
       pos.set([x, at(i, j), z], v * 3);
-      const dx = (at(i + 1, j) - at(i - 1, j)) / (2 * s);
-      const dz = (at(i, j + 1) - at(i, j - 1)) / (2 * s);
+      const [dx, dz] = [slope(i, j, 1, 0), slope(i, j, 0, 1)];
       const len = Math.hypot(dx, 1, dz);
       nor.set([-dx / len, 1 / len, -dz / len], v * 3);
       uv.set([x / TILE, z / TILE], v * 2);
-      let k = GAIN * (0.62 + 0.38 * fbm(x * 0.15, z * 0.15, 99, 2));
-      let tint = ownTint;
+      let arena = null as Marked | null;
       let share = 0;
       for (const a of arenas) { // an arena's ground: its colour and rings of dark and light over the land's, its texture in the road's place
         const m = groundMark(a, x, z);
         if (!m || m.share <= share) continue;
         share = m.share;
-        k *= 1 + (m.k - 1) * m.share;
-        const t = m.tint ?? tint;
-        tint = [ownTint[0] + (t[0] - ownTint[0]) * m.share, ownTint[1] + (t[1] - ownTint[1]) * m.share, ownTint[2] + (t[2] - ownTint[2]) * m.share];
+        arena = { k: (arena?.k ?? 1) * (1 + (m.k - 1) * m.share), tint: mixRgb(ownTint, m.tint ?? arena?.tint ?? ownTint, m.share) };
       }
-      if (beside) { // beside another region: its ground and its tint come in over the last of this one's, in a band the noise makes uneven
-        const share = edgeShare(region, beside, x, z, 2 * fbm(x * 0.06, z * 0.06, 71, 2) - 1);
-        if (share > 0) {
-          edge[v] = share;
-          blended = true;
-          const o = beside.region.biome.tint;
-          tint = [ownTint[0] + (o[0] - ownTint[0]) * share, ownTint[1] + (o[1] - ownTint[1]) * share, ownTint[2] + (o[2] - ownTint[2]) * share];
-        }
-      }
-      const mark = contacts.length ? markAt(contacts, x, z) : null;
-      if (!mark || (mark.dark <= 0 && mark.soil <= 0)) col.set([tint[0] * k, tint[1] * k, tint[2] * k], v * 3);
-      else {
-        k *= 1 - GROUND_CONTACT.dark * mark.dark;
-        const e = GROUND_CONTACT.soil * mark.soil;
-        col.set([(tint[0] + (earth[0] - tint[0]) * e) * k, (tint[1] + (earth[1] - tint[1]) * e) * k, (tint[2] + (earth[2] - tint[2]) * e) * k], v * 3);
-      }
-      splat[v] = floor ? Math.max(roadShare(roads, x, z), share) : roadShare(roads, x, z);
+      const shares = beside.x || beside.z ? sharesAt(beside, x, z) : NEITHER; // beside another region: its ground and its tint come in over the last of this one's, in a band the noise makes uneven
+      edge[v] = shares[0];
+      if (shares[0] > 0) blended = true;
+      const sand = past ? beach[(j + 1) * w + (i + 1)]! : 0;
+      col.set(ground(x, z, sand, shares, arena), v * 3);
+      splat[v] = past ? sand : floor ? Math.max(roadShare(roads, x, z), share) : roadShare(roads, x, z);
+      if (over?.length) over[v] = shares[1];
     }
     if (j % ROWS_PER_STEP === ROWS_PER_STEP - 1) yield;
   }
-  const index: number[] = [];
-  const sunk = WORLD.seaLevel - 1;
+  const sunk = WORLD.seaLevel - 1; // a cell whose corners are all under this is drowned, and not drawn
+  const landward = [regionOfChunk(cx - 1, cz), regionOfChunk(cx + 1, cz), regionOfChunk(cx, cz - 1), regionOfChunk(cx, cz + 1)]; // (the land's own cells are the terrain's, however steep)
+  /** Whether a cell of the coast is a cliff's: a corner of it on its face, its brink and its foot in the one cell, or steeper than turf or sand would lie. */
+  const rock = (i: number, j: number): boolean => {
+    if (!past || landward[i < 0 ? 0 : i >= n ? 1 : j < 0 ? 2 : j >= n ? 3 : -1]) return false;
+    const [a, b, c, d] = [kindAt(i, j), kindAt(i + 1, j), kindAt(i, j + 1), kindAt(i + 1, j + 1)];
+    const y = [at(i, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)];
+    if (Math.max(...y) < sunk) return false;
+    if (a === 1 || b === 1 || c === 1 || d === 1) return true;
+    const fall = Math.max(...y) - Math.min(...y);
+    return fall > ((a || b || c || d) ? CLIFF_LIP : CLIFF_BANK);
+  };
+  const parts: number[][] = [[], [], []]; // the cells beside no realm or the first of them; beside the second; and at the corner of four
+  const cliffs: [number, number][] = [];
   for (let j = 0; j < n; j++) {
     for (let i = 0; i < n; i++) {
       if (Math.max(at(i, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)) < sunk) continue; // drowned: the sea covers it
-      if (inDungeon(x0 + (i + 0.5) * s, z0 + (j + 0.5) * s)) continue; // the room lays its own floor
+      if (rock(i, j)) {
+        cliffs.push([i, j]);
+        continue;
+      }
+      const [mx, mz] = [x0 + (i + 0.5) * s, z0 + (j + 0.5) * s];
+      if (inDungeon(mx, mz)) continue; // the room lays its own floor
       const a = j * (n + 1) + i;
       const [b, c, d] = [a + 1, a + n + 1, a + n + 2];
-      index.push(a, c, b, b, c, d);
+      parts[beside.corner && reaches(beside.z, mx, mz) ? (reaches(beside.x, mx, mz) ? 2 : 1) : 0]!.push(a, c, b, b, c, d);
     }
     if (j % (ROWS_PER_STEP * 2) === ROWS_PER_STEP * 2 - 1) yield;
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  geo.setAttribute('aSplat', new THREE.BufferAttribute(splat, 1));
-  geo.setAttribute('aEdge', new THREE.BufferAttribute(edge, 1));
-  geo.setIndex(index);
-  geo.computeBoundingSphere();
+  const [position, normal, uvs, color] = [new THREE.BufferAttribute(pos, 3), new THREE.BufferAttribute(nor, 3), new THREE.BufferAttribute(uv, 2), new THREE.BufferAttribute(col, 3)];
+  const part = (index: number[], aSplat: Float32Array, aEdge: Float32Array, material: () => THREE.ShaderMaterial): void => {
+    if (!index.length) return;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', position);
+    geo.setAttribute('normal', normal);
+    geo.setAttribute('uv', uvs);
+    geo.setAttribute('color', color);
+    geo.setAttribute('aSplat', new THREE.BufferAttribute(aSplat, 1));
+    geo.setAttribute('aEdge', new THREE.BufferAttribute(aEdge, 1));
+    geo.setIndex(index);
+    geo.computeBoundingSphere();
+    done(new THREE.Mesh(geo, material()));
+  };
   // 2026-12-23: each drawn with the ground painted for it (render/groundFaces.ts)
-  const [face, laid] = [(r: RegionDef, k: TextureKind): TextureKind => groundFace(r.id, k), (r: RegionDef): TextureKind => laidFace((REGION_LAYOUTS[r.id] ?? REGION_LAYOUTS.hub).road)];
-  const patchOf = (r: RegionDef): TextureKind | undefined => r.biome.patch && face(r, r.biome.patch);
-  done(new THREE.Mesh(geo, groundMaterial(face(region, region.biome.texture), floor ? (localStone(region.id, arenas[0].x, arenas[0].z).floor ?? laidFace(floor as TextureKind)) : laid(region), patchOf(region), blended ? { texture: face(beside!.region, beside!.region.biome.texture), road: laid(beside!.region), patch: patchOf(beside!.region) } : undefined, floor ? null : region.id)));
+  const face = (r: RegionDef): TextureKind => groundFace(r.id, r.biome.texture);
+  const patchOf = (r: RegionDef): TextureKind | undefined => r.biome.patch && groundFace(r.id, r.biome.patch);
+  const [texture, patch] = [face(region), patchOf(region)];
+  if (past) {
+    const sandOf = (r: RegionDef): TextureKind => strandFace(r.id, coastOf(r.id).beach);
+    part(parts[0]!, splat, edge, () => laidMaterial({ texture, patch, over: sandOf(region), beside: blended ? { texture: face(first), over: sandOf(first), patch: patchOf(first) } : undefined, patches: -1 }));
+    if (cliffs.length) {
+      yield;
+      const corner = (i: number, j: number): readonly [number, number, number] => [nor[(j * (n + 1) + i) * 3]!, nor[(j * (n + 1) + i) * 3 + 1]!, nor[(j * (n + 1) + i) * 3 + 2]!];
+      const stone = four.map((r) => coastOf(r.id).rock);
+      yield* cliffJob({
+        x0, z0, cells: cliffs, rock, normal: corner, beds: coastOf(region.id).beds,
+        ground: (x, z, sand) => ground(x, z, sand, beside.x || beside.z ? sharesAt(beside, x, z) : NEITHER, null),
+        stone: (x, z) => (beside.x || beside.z ? bilinear(stone, ...sharesAt(beside, x, z)) : stone[0]!),
+        material: () => laidMaterial({ texture: 'rock', over: texture, beside: { texture: sandOf(region), over: texture }, patches: 0, vary: 0.6 }),
+      }, done);
+    }
+    return;
+  }
+  const besideAs = (r: RegionDef): Beside => ({ texture: face(r), road: roadOf(r), patch: patchOf(r) });
+  const lay = floor ? (localStone(region.id, arenas[0]!.x, arenas[0]!.z).floor ?? laidFace(floor as TextureKind)) : roadOf(region);
+  part(parts[0]!, splat, edge, () => groundMaterial(texture, lay, patch, blended ? besideAs(first) : undefined, floor ? null : region.id));
+  if (!over?.length) return;
+  part(parts[1]!, splat, over, () => groundMaterial(texture, lay, patch, besideAs(second), floor ? null : region.id));
+  part(parts[2]!, over, edge, () => laidMaterial({ texture, patch, over: face(second), beside: { texture: face(first), over: face(across), patch: patchOf(first) }, patches: patchOf(second) === patch ? 0 : 1 }));
 }

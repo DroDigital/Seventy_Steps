@@ -60,7 +60,6 @@ function house(c: Court, cols: number, front: number, wide: number, B: number): 
   // Marceline's hair, out of an upper window by the door and down over the porch in coils, its ends lifting
   c.built('rv_hair', front + 2.3, 4.4, { face: 'front' });
   c.add('rh_shutter', -B + 1.3, 0, { tint: [0.1, 0.08, 0.12], keep: 0.1, face: 'front', s: 1.25, y: 8.5 });
-  c.add('rh_window', -B + 0.9, 0, { ...BURNT, face: 'front', s: 1.5, y: 11.2 });
 }
 
 export const gorgon: PlaceFn = (c: Court, h: House) => {

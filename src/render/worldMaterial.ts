@@ -69,6 +69,7 @@ export const worldUniforms = {
   uClipY: { value: -1e9 }, // nothing below this height is drawn (the mirrored scene under the sea's surface: reflection.ts; round 35)
   uReflect: { value: null as THREE.Texture | null }, // the scene mirrored in the sea, and whether it is there
   uReflectOn: { value: 0 },
+  uReflectLevel: { value: WORLD.seaLevel }, // 2026-12-23: the height of the water it is mirrored in: the sea's, or an inland water's (reflection.ts)
   uMirrorMap: { value: null as THREE.Texture | null }, // the room drawn from behind the mirror nearest, the matrix to it, its plane, and whether it is drawn (mirrorView.ts; round 79)
   uMirrorMat: { value: new THREE.Matrix4() },
   uMirrorPlane: { value: new THREE.Vector4(0, 1, 0, 0) },
@@ -156,6 +157,7 @@ export interface WorldMaterialOptions {
   texture3?: TextureKind; // a third laid over the ground in patches of world-space noise (shaders/world.ts; round 32)
   texture4?: TextureKind; // the ground of the region beside, blended in by the geometry's aEdge toward their border (terrainMesh.ts; round 55)
   texture5?: TextureKind; // its road's, cross-faded with `texture2` by the same share, where the two regions' roads differ
+  laid?: { bomb: boolean; patches: number }; // 2026-12-22: `texture2` and `texture5` are no roads but grounds laid over this one by aSplat (a beach, or the region across a corner): organic or not, and how this ground's patches give way to them (-1 as to a beach; 0 or 1 as `patchFade` does)
   patchFade?: boolean; // `texture3`'s patches fade out toward that border (where the region beside has other patches)
   patch?: readonly [begin: number, soft: number]; // where those patches begin in the noise (0.5 is the middle of it) and how soft their edge is
   eldritch?: number; // 0..1: how far the body refuses to hold its shape (shaders/eldritch.ts)
@@ -263,6 +265,8 @@ function meanValue(map: THREE.DataTexture): number {
 }
 
 const SHEEN = 0.3; // what glows no more than this is stone with a sheen on it (a hidden bridge, a floating step) and keeps its relief; what glows more is a light
+/** What is clear and wet: a flask, a jar, a lamp's chimney (round 79; shaders/surfaces.ts). */
+export const CLEAR_GLASS = { texture: 'cloth', emissive: 0.1, opacity: 0.28, surface: 'glass' } as const satisfies WorldMaterialOptions;
 
 /** `userData.emissive` keeps the base emissive level, so hit flashes can add to it and fade back. */
 export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMaterial {
@@ -321,6 +325,7 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
       uPatch: { value: new THREE.Vector2(...(o.patch ?? [0.54, 0.08])) },
       uVary: { value: o.vary ?? 0 },
       uBomb: { value: o.bomb ? 1 : 0 },
+      ...(o.laid && { uLaid: { value: new THREE.Vector2(o.laid.bomb ? 1 : 0, o.laid.patches) } }),
       uPatternOffset: { value: new THREE.Vector2(...(o.patternOffset ?? [0, 0])) },
       uUvScale: { value: new THREE.Vector2(su, sv) },
       uUvScroll: { value: new THREE.Vector2(du, dv) },
@@ -342,7 +347,7 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
     fragmentShader: WORLD_FRAG,
     vertexColors: o.vertexColors ?? false,
     side: o.foliage ? THREE.DoubleSide : THREE.FrontSide,
-    defines: { ...(o.figure && { FIGURE_SKIN: '' }), ...(o.vertexSnap === false && { NO_VERTEX_SNAP: '' }), ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.sway && { SWAY: '' }), ...(o.move && { MOVE: '' }), ...(o.tread && { TREAD: '' }), ...(o.wake && { WAKE: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }), ...(near && { NEAR_CUT: '' }) },
+    defines: { ...(o.figure && { FIGURE_SKIN: '' }), ...(o.vertexSnap === false && { NO_VERTEX_SNAP: '' }), ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.laid && { LAID_GROUND: '' }), ...(o.sway && { SWAY: '' }), ...(o.move && { MOVE: '' }), ...(o.tread && { TREAD: '' }), ...(o.wake && { WAKE: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }), ...(near && { NEAR_CUT: '' }) },
   });
   if (near) {
     material.userData.nearRelief = true;

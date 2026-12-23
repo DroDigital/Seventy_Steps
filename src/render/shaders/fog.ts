@@ -15,6 +15,7 @@
 import { MIST_NOISE_GLSL } from '../mistNoise';
 import { FOG } from '../../data/playTuning';
 import { LIVING } from '../../data/mistLight';
+import { WATER_MIST } from '../../data/waterTuning';
 import { SHAFT_GLSL } from './fogShaft';
 import { FOG_BANKS_GLSL } from './fogBanks';
 import { FOG_LANTERN_GLSL } from './fogLantern';
@@ -35,7 +36,6 @@ uniform vec4 uFogAir; // the thin haze: density per metre, metres it thins over;
 uniform vec3 uFogColor; // the mist's own tint
 uniform vec3 uMoonDir; // toward the moon
 uniform vec3 uFogDrift; // how far the wind has carried it (x, z metres), and time
-uniform float uFogFar; // metres the march reaches
 uniform vec2 uFogStart; // metres from the lens where the mist begins to gather, and where it is whole: the ground about the investigator stays crisp
 uniform float uFogLantern; // how strongly the investigator's own lantern shines in it (the lamps' is uFogGlow)
 uniform vec3 uFlameCavern; // centre xz and half-width of the great fire's cavern, zero anywhere else (a GLSL comment ships in the bundle: no place's name here, the demo's leak check reads it)
@@ -55,6 +55,12 @@ ${FOG_LANTERN_GLSL}
 ${BLAST_GLSL}
 
 ${MIST_NOISE_GLSL}
+uniform sampler2D tWaterMap; // where water lies about the investigator, 1 over it (render/waterMap.ts; 2026-12-23)
+uniform vec4 uWaterMap; // where the map begins (x, z), 1 / its span, and whether there is any
+// The mist lies thin over water, which it hid: the share of open water under p.
+float waterShare(vec2 p) {
+  return uWaterMap.w > 0.0 ? textureLod(tWaterMap, (p - uWaterMap.xy) * uWaterMap.z, 0.0).r : 0.0;
+}
 ${FOG_BANKS_GLSL}
 uniform sampler2D tFlow; // horizontal velocity, dye density, fluid mask
 uniform vec4 uFlow; // left, bottom, inverse span, active
@@ -120,6 +126,7 @@ float fogDensity(vec3 p, float t, float stepLen, float moon, out float silver, o
     return form;
   }
   low *= 1.0 - wake.x;
+  if (low > 1e-4) low *= mix(1.0, ${WATER_MIST.low.toFixed(3)}, waterShare(p.xz));
   if (low > 1e-4) low *= blastMist(p.xz, uFogDrift.z); // (round 116: a blast's wave throws it out of its ring: blast.ts)
   if (low > 1e-4) {
     vec2 wind = uFogDrift.xy + push * 0.65;
@@ -213,7 +220,7 @@ vec3 glowAlong(vec3 o, vec3 d, float len, vec3 c, vec3 col, float range, float k
   float along = (atan(s1 * q) - atan(s0 * q)) / sqrt(k * a);
   vec3 near = o + d * clamp(t0, 0.0, len);
   float up = max(near.y - uFog.z, 0.0);
-  float thick = uFog.x * exp(-up / uFog.y) * cavernMist(near) + uFogAir.x * exp(-up / uFogAir.y);
+  float thick = uFog.x * exp(-up / uFog.y) * cavernMist(near) * mix(1.0, ${WATER_MIST.low.toFixed(3)}, waterShare(near.xz)) + uFogAir.x * exp(-up / uFogAir.y);
   // Ragged edges in the pool of light, steady at its bright core.
   vec3 drift = near - vec3(uFogDrift.x, 0.0, uFogDrift.y);
   float veil = fogNoise(drift * vec3(0.34, 1.35, 0.34) + uFogDrift.z * 0.035);

@@ -26,7 +26,18 @@ export function column(c: Court, a: number, cc: number, courses: number, o: Put 
   y += h('tp_col_base');
   for (let i = 0; i < courses; i++) { c.add('tp_col_mid', a, cc, { ...o, y }); y += h('tp_col_mid'); }
   c.add('tp_col_top', a, cc, { ...o, y, walk: true });
-  return y + (MODEL_INFO.tp_col_top!.y1 - 2.4) * k - base;
+  return y + h('tp_col_top') - base; // (2026-12-22: the top of its abacus: it was given a course too low, and all that was set on a column stood inside its capital, the courts' eighteen braziers among them)
+}
+
+/** Whether (a, cc) lies within something the court has already stood, `by` metres and more inside its sides (2026-12-22: what is strewn by a rule, a lily, a mushroom, a boulder, is not stood where it would be swallowed). */
+export function within(c: Court, a: number, cc: number, by = 0): boolean {
+  const at = c.put(a, cc);
+  return c.props.some((p) => {
+    if (p.kind !== 'set' || p.set?.walk) return false;
+    const [dx, dz, cs, sn] = [at.x - p.x, at.z - p.z, Math.cos(p.yaw), Math.sin(p.yaw)];
+    const [u, v] = [dx * cs - dz * sn, dx * sn + dz * cs];
+    return p.set?.round ? Math.hypot(u, v) < p.w - by : Math.abs(u) < p.w - by && Math.abs(v) < (p.d || p.w) - by;
+  });
 }
 
 /** A closed outline of `n` points about the fight's middle whose radius is `r(angle)`, the angle in radians from the front: the first point is the front's, (r(0), 0), where the gate stands. */
