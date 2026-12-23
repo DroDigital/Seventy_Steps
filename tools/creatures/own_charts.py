@@ -94,3 +94,43 @@ def flat(p, t, way, about):
     far = np.arccos(np.clip(d @ way, -1.0, 1.0))
     out *= (far * r / np.maximum(np.linalg.norm(out, axis=1), 1e-9))[:, None]
     return out[local]
+
+
+def relaxed(p, t, flat_, rounds=60):
+    """The places on the flat `flat_` (N, 2) of a small piece's points, moved till each of its triangles is as near its own shape as the
+    others let it be (as rigid as possible: every triangle turned to its best, then all of them fitted at once, over and over)."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.linalg import factorized
+    p, t, u = np.asarray(p, float), np.asarray(t, int), np.array(flat_, float)
+    e1, e2 = p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]
+    x = e1 / np.maximum(np.linalg.norm(e1, axis=1, keepdims=True), 1e-9)
+    n = np.cross(e1, e2)
+    double = np.maximum(np.linalg.norm(n, axis=1), 1e-9)
+    y = np.cross(n / double[:, None], x)
+    own = np.stack([np.zeros((len(t), 2)), np.stack([(e1 * x).sum(1), (e1 * y).sum(1)], 1), np.stack([(e2 * x).sum(1), (e2 * y).sum(1)], 1)], 1)  # each triangle flat
+    f1, f2 = u[t[:, 1]] - u[t[:, 0]], u[t[:, 2]] - u[t[:, 0]]
+    turned = (f1[:, 0] * f2[:, 1] - f1[:, 1] * f2[:, 0]).sum() < 0
+    if turned:
+        own[..., 1] *= -1.0
+    rows, cols, vals, pairs = [], [], [], []
+    for a, b, c in ((0, 1, 2), (1, 2, 0), (2, 0, 1)):  # (the edge a b, weighted by the angle over it)
+        v, w = own[:, a] - own[:, c], own[:, b] - own[:, c]
+        k = np.clip((v * w).sum(1) / double, 0.05, 20.0)
+        pairs.append((a, b, k))
+        for i, j, q in ((a, a, k), (b, b, k), (a, b, -k), (b, a, -k)):
+            rows.append(t[:, i]), cols.append(t[:, j]), vals.append(q)
+    size = len(p)
+    solve = factorized((coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(size, size)) + coo_matrix((np.full(size, 1e-7), (range(size), range(size))), shape=(size, size))).tocsc())
+    for _ in range(rounds):
+        s = np.zeros((len(t), 2, 2))
+        for a, b, k in pairs:
+            s += k[:, None, None] * np.einsum('ti,tj->tij', own[:, a] - own[:, b], u[t[:, a]] - u[t[:, b]])
+        turn = np.arctan2(s[:, 0, 1] - s[:, 1, 0], s[:, 0, 0] + s[:, 1, 1])
+        r = np.stack([np.stack([np.cos(turn), -np.sin(turn)], 1), np.stack([np.sin(turn), np.cos(turn)], 1)], 1)
+        right = 1e-7 * u
+        for a, b, k in pairs:
+            d = k[:, None] * np.einsum('tij,tj->ti', r, own[:, a] - own[:, b])
+            np.add.at(right, t[:, a], d)
+            np.add.at(right, t[:, b], -d)
+        u = np.stack([solve(right[:, 0]), solve(right[:, 1])], 1)
+    return u

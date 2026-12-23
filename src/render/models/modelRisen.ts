@@ -4,7 +4,7 @@
  * model, what comes up is that model's own arm in its own skin, thinned as it went down, every other part drawn away at its joint as a
  * severed piece's is (shaders/skin.ts): thrust up out of the paving between the spot and its body, it leans over and closes round the
  * spot in a coil, its suckers inward, on whoever stands there or on nothing, and is drawn down again. Which arm, how tall, how wide and
- * for how long: data/creatureFx.ts RISEN_ARMS. Every other horror's marked ground sends up the deep's dark tentacle (render/strikeTentacles.ts).
+ * for how long: data/creatureFx.ts RISEN_ARMS. Cthulhu's are not his but his spawn's, six to a mark (2026-12-23, `of`, `many`). Every other horror's marked ground sends up the deep's dark tentacle (render/strikeTentacles.ts).
  * Read-only on the simulation. No Three.js.
  */
 
@@ -12,8 +12,10 @@ import type { Entity } from '../../core/ecs';
 import { RISEN_ARMS, type RisenArm } from '../../data/creatureFx';
 import type { Game } from '../../systems/components';
 import { creatureOf } from '../../systems/creatures';
+import { getEntity } from '../../data/registry';
 import { SKIN_HEADER, SKIN_PARTS } from '../shaders/skin';
 import type { CreatureModel } from './modelFormat';
+import { loadedModel } from './modelLoad';
 import { createScratch, skinTexels, type PoseScratch } from './modelPose';
 import { MODEL_STEPS } from './modelSteps';
 
@@ -25,9 +27,10 @@ export const RISEN = {
   neck: [0.55, 0.7 / 2.4] as const, // its girth where the stones pinch it, and over how much of its height above them it swells out again
 };
 
-/** The arm of its own that body `id` sends up, if it is drawn as its model and has one. */
+/** The arm of its own that body `id` sends up, if it is drawn as its model and has one (or another's, whose model is there to be drawn). */
 export function risesItself(g: Game, id: Entity): RisenArm | undefined {
-  return MODEL_STEPS.own.has(id) ? RISEN_ARMS[creatureOf(g, id)?.id ?? ''] : undefined;
+  const arm = MODEL_STEPS.own.has(id) ? RISEN_ARMS[creatureOf(g, id)?.id ?? ''] : undefined;
+  return arm?.of && !loadedModel(getEntity(arm.of)?.model?.asset ?? '') ? undefined : arm;
 }
 
 export const risenLife = (arm: RisenArm): number => arm.life[0] + arm.life[1] + arm.life[2];
@@ -130,10 +133,10 @@ export function poseRisen(model: CreatureModel, part: number, arm: RisenArm, age
 }
 
 interface Owner { model: CreatureModel; skin: string; scale: number; head: Float32Array }
-interface Rising { by: Entity; arm: RisenArm; name: string; x: number; y: number; z: number; toward: number; way: number; born: number }
+interface Rising { by: Entity; arm: RisenArm; name: string; x: number; y: number; z: number; toward: number; way: number; after: number; born: number }
 
 export interface RisenArms {
-  /** How body `id`, creature `cid`, is drawn now: its row's first four texels (its tone, how far it is there to be seen), for an arm of it that comes up. */
+  /** How body `id`, creature `cid`, is drawn now: its row's first four texels (its tone, how far it is there to be seen), for an arm of it that comes up; or how the creature is whose arms it sends up. */
   own(id: Entity, cid: string, model: CreatureModel, skin: string, scale: number, head: Float32Array): void;
   /** Draws each arm that is up into a row `put` gives (null: none left); how many it drew. */
   draw(time: number, put: (model: CreatureModel, skin: string, x: number, y: number, z: number) => { rows: Float32Array; o: number } | null): number;
@@ -148,8 +151,11 @@ export function createRisenArms(g: Game): RisenArms {
     const arm = look === 'tentacle' ? risesItself(g, by) : undefined;
     const me = g.ecs.c.transform.get(by)?.pos;
     if (!arm || !me) return;
-    const name = arm.parts.find((p) => !live.some((r) => r.by === by && r.name === p)) ?? arm.parts[0]; // (one that is not up already)
-    live.push({ by, arm, name, x: at.x, y: at.y, z: at.z, toward: Math.atan2(me.x - at.x, me.z - at.z), way: Math.random() < 0.5 ? 1 : -1, born: NaN });
+    const [toward, way, many] = [Math.atan2(me.x - at.x, me.z - at.z), Math.random() < 0.5 ? 1 : -1, arm.many ?? 1];
+    for (let k = 0; k < many; k++) { // (all that come up to one mark go round it the one way, so none crosses another)
+      const name = many > 1 ? arm.parts[k % arm.parts.length] : arm.parts.find((p) => !live.some((r) => r.by === by && r.name === p)) ?? arm.parts[0]; // (one that is not up already)
+      live.push({ by, arm, name, x: at.x, y: at.y, z: at.z, toward: toward + (k * 2 * Math.PI) / many, way, after: k * (arm.after ?? 0), born: NaN });
+    }
   });
   return {
     own(id, cid, model, skin, scale, head) {
@@ -162,13 +168,14 @@ export function createRisenArms(g: Game): RisenArms {
       let n = 0;
       for (let i = live.length - 1; i >= 0; i--) {
         const r = live[i];
-        if (Number.isNaN(r.born)) r.born = time;
+        if (Number.isNaN(r.born)) r.born = time + r.after;
         const [o, age] = [owners.get(r.by), time - r.born];
         const part = o ? o.model.parts.findIndex((p) => p.name === r.name) : -1;
         if (!o || part < 0 || age >= risenLife(r.arm)) {
           live.splice(i, 1);
           continue;
         }
+        if (age < 0) continue; // (its turn has not come)
         const row = put(o.model, o.skin, r.x, r.y, r.z);
         if (!row) continue;
         if (!scratch || scratch.wq.length !== o.model.bones.length * 4) scratch = createScratch(o.model.bones.length);

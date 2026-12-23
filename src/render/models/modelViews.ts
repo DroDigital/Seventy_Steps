@@ -22,7 +22,7 @@ import { roomOf } from '../../systems/squeeze';
 import type { Look } from '../creatureLook';
 import { drawnMatter, modelMatter } from '../creatureMatter';
 import { WRONGNESS } from '../eldritch';
-import { FAR_READ, MODEL_EYES, MODEL_TONE_SHARE } from '../../data/creatureFx';
+import { FAR_READ, MODEL_EYES, MODEL_TONE_SHARE, RISEN_ARMS } from '../../data/creatureFx';
 import { SIM } from '../../data/tuning';
 import { SKIN_HEADER, SKIN_MORPH } from '../shaders/skin';
 import { spriteKey } from '../sprites/atlas';
@@ -198,6 +198,20 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     sheds.hold(d.id, was, recipe.skin ?? 'base', batch.rows.subarray(o, o + batch.stride), x, y, z); // (it stays when what came out of it dies)
     stats.drawn++;
   };
+  /** Whose arms `d` sends up, if they are another creature's (data/creatureFx.ts RISEN_ARMS `of`): drawn in that one's skin and colour, at its size, seen as far as `d` is (HEAD). Whether they are. */
+  const LENT = new Float32Array(HEAD.length);
+  const lend = (d: ModelDraw): boolean => {
+    const def = getEntity(RISEN_ARMS[d.cid]?.of ?? '');
+    const model = def?.model && loadedModel(def.model.asset);
+    if (!def?.model || !model) return false;
+    const [key, scale] = [spriteKey(def.id, undefined), bodyOf(def).height / model.height];
+    const tone = toneForForm(key, modelMatter(model.meta) ?? REVIEWED_MATTER[key] ?? d.realm, d.realm, (worldUniforms.uSpriteGrade.value as number) * d.sky * (MODEL_TONE_SHARE[def.id] ?? 1), true);
+    LENT.set(HEAD);
+    LENT[4] = tone.cos; LENT[5] = tone.sin; LENT[6] = tone.boost; LENT[7] = tone.fill;
+    LENT[8] = model.height * scale; LENT[11] = artTexel(def, model.height * scale);
+    risen.own(d.id, d.cid, model, def.model.skin ?? 'base', scale, LENT);
+    return true;
+  };
   /** What a death leaves, posed as that death ends (modelRemains.ts): held as it was last drawn, a head hung in the air where a hitch had taken the last of its fall (2026-12-22, Hypnos). */
   const settle = (id: Entity, model: CreatureModel, row: Float32Array): void => {
     const body = bodies.get(id);
@@ -296,7 +310,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const rise = appear < 1 ? d.look.sink * 0.6 : 0; // a great body of earth or sea comes up out of the ground as it comes into view (render/bossArrival.ts), as far down as its picture began
       const [px, py, pz] = [d.x + (d.look.drift?.x ?? 0) * across, d.y + ((d.look.lift ?? 0) - rise) * model.height * scale, d.z + (d.look.drift?.z ?? 0) * across];
       HEAD[12] = px; HEAD[13] = py; HEAD[14] = pz; HEAD[15] = d.wade; // (the sea it wades in, + 10000: render/bodyGround.ts)
-      risen.own(d.id, d.cid, model, recipe.skin ?? 'base', scale, HEAD);
+      if (!lend(d)) risen.own(d.id, d.cid, model, recipe.skin ?? 'base', scale, HEAD);
       let s = scratch.get(model);
       if (!s) scratch.set(model, (s = createScratch(model.bones.length)));
       if (mats.length < model.bones.length * 12) mats = new Float32Array(model.bones.length * 12);

@@ -245,16 +245,18 @@ FEELS = 0.5  # of a link's length above the ground: where what hangs begins to g
 
 def hung(d, start, step, low, lean):
     """`floored`, for what hangs plumb and so has hardly a way of its own to lie: it goes ahead or back as it hangs and always out toward `lean`
-    (level), so that one swept from back to front goes round by its side; and it begins to before it touches: nothing snaps over."""
+    (level), so that one swept from back to front goes round by its side; and it begins to before it touches: nothing snaps over. `step`:
+    a link's length, or each one's; so with `lean`."""
     d, y = np.array(d, float), float(start[1])
+    step, lean = np.broadcast_to(step, len(d)), np.broadcast_to(lean, d.shape)
     for i in range(len(d)):
-        least = (low[i] - y) / step
+        least = (low[i] - y) / step[i]
         near = max(0.0, FEELS - abs(d[i, 1] - least)) / FEELS
         up = float(np.clip(max(d[i, 1], least) + near * near * FEELS / 4.0, -1.0, 1.0))
         far = float(np.sqrt(1.0 - up * up))
         give = min(1.0, (up - d[i, 1]) / 0.25)
-        level = (1.0 - give) * d[i] * [1.0, 0.0, 1.0] + give * far * unit(d[i] * [0.5, 0.0, 2.0] + lean)
-        d[i] = unit(level + 1e-6 * np.asarray(lean)) * far + UP * up
-        y += step * d[i, 1]
+        level = (1.0 - give) * d[i] * [1.0, 0.0, 1.0] + give * far * unit(d[i] * [0.5, 0.0, 2.0] + lean[i])
+        d[i] = unit(level + 1e-6 * lean[i]) * far + UP * up
+        y += step[i] * d[i, 1]
     return d
 

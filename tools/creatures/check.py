@@ -79,14 +79,16 @@ def main():
         import scales
         sc = scales.of(mod, sk, clip, clip.frames + 1)  # (its bones' own swells: None for a creature that names none)
         # The weld and the open rims depend on the rest mesh alone, even for a morphing skin.
-        body = selfhit.Body(sk, lod, list(mod.PARTS))
+        own = selfhit.own_measure(mod)  # (a colossus is measured brought down to a man)
+        small_sk, small, _ = selfhit.brought_down(sk, lod, [], own)
+        body = selfhit.Body(small_sk, small, list(mod.PARTS))
         for i, f in enumerate(frames):
             mats = sk.skin_matrices({n: rot[f, j] for j, n in enumerate(sk.names)}, {n: pos[f, j] for j, n in enumerate(sk.names)}, None if sc is None else sc[f])
             rest = lod['pos'] + sum(w[f, m] * o for m, o in enumerate(lod['morphs'])) if soft else lod['pos']
             posed = sk.skin(rest, lod['bi'], lod['bw'], mats)
             nrm = mesh_ops.normals(posed, lod['tris'])
             shade = preview.lambert(nrm) * lod['ao'][:, None]
-            deep = selfhit.inside(sk, lod, list(mod.PARTS), rot[f], pos[f], None if w is None else w[f], None if sc is None else sc[f], body=body)
+            deep = own * selfhit.inside(small_sk, small, list(mod.PARTS), rot[f], pos[f] / own, None if w is None else w[f], None if sc is None else sc[f], body=body)
             for j, v in enumerate(views):
                 if a.look:
                     x, y, z, span = (float(n) for n in a.look.split(','))
@@ -176,7 +178,7 @@ def main():
         import formcheck as veilcheck
         veilcheck.crossings(work, mod, sk, mod.ribbons(sk), say)
     cloth, soft = tuple(getattr(mod, 'CLOTH', ())), tuple(getattr(mod, 'SOFT_PARTS', ()))
-    for name, pairs in ([] if form else selfhit.measure_kept(work, sk, lod, list(mod.PARTS), posed, cloth=cloth, soft=soft).items()):  # nothing passes through its own body (§12)
+    for name, pairs in ([] if form else selfhit.measure_kept(work, sk, lod, list(mod.PARTS), posed, cloth=cloth, soft=soft, own=selfhit.own_measure(mod)).items()):  # nothing passes through its own body (§12)
         loose = set(getattr(mod, 'LOOSE_PARTS', ()))  # (2026-12-20: said and left out, as build.py does; before, this called them faults)
         unseen = [k for k, r in pairs.items() if set(k) & loose and r[0] > selfhit.limit(k, cloth, soft)]
         if unseen:

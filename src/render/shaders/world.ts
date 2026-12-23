@@ -41,6 +41,9 @@ uniform float uFogNear;
 uniform float uFogFar;
 #ifndef CREATURE_MODEL
 uniform float uEmissive;
+#else
+uniform vec3 uNightSky; // what it takes of the night's sky and of its moon over what the stones do (render/nightRead.ts)
+uniform vec3 uNightMoon;
 #endif
 uniform vec2 uUvScale;
 uniform vec2 uUvScroll;
@@ -172,12 +175,12 @@ ${BLAST_BEND_GLSL}
 #ifdef FOLIAGE
   vec3 moon = foliageMoon(wn, wp.xyz); // round 125: wrapped about the crown, and through it against the moon (shaders/foliage.ts)
 #elif defined(CREATURE_MODEL)
-  vec3 moon = uLightColor * (0.42 + 0.58 * max(dot(wn, uLightDir), 0.0)) * 0.85; // a creature is read by the moon from any side, as its picture was (shaders/bodyLight.ts), with the form the moon's side gives it
+  vec3 moon = (uLightColor + uNightMoon) * (0.42 + 0.58 * max(dot(wn, uLightDir), 0.0)) * 0.85; // a creature is read by the moon from any side, as its picture was (shaders/bodyLight.ts), with the form the moon's side gives it
 #else
   vec3 moon = uLightColor * max(dot(wn, uLightDir), 0.0);
 #endif
 #ifdef CREATURE_MODEL
-  vec3 light = uAmbient * (0.82 + 0.34 * (0.5 + 0.5 * wn.y)) + moon; // a creature's own ambient, as its picture took it: nearly whole below, a little more above (data/bodyLight.ts: sky)
+  vec3 light = (uAmbient + uNightSky) * (0.82 + 0.34 * (0.5 + 0.5 * wn.y)) + moon; // a creature's own ambient, as its picture took it: nearly whole below, a little more above (data/bodyLight.ts: sky)
 #else
   vec3 light = uAmbient * mix(uHemi.x, uHemi.y, 0.5 + 0.5 * wn.y) + moon; // a hemisphere's ambient: the sky's on what faces up, the dark ground's on what faces down (round 39)
 #endif

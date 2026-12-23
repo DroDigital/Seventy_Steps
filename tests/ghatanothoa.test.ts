@@ -178,9 +178,9 @@ describe('Ghatanothoa on its model', () => {
     expect(risesOnItsOwn(MODEL, { clip: 'arrive', frame: 60 })).toBe(true);
     expect(risesOnItsOwn(MODEL, { clip: 'phase', frame: 60 })).toBe(false);
     expect(risesOnItsOwn(MODEL, null)).toBe(false);
-    const others = ENTITIES.filter((d) => d.model && d.id !== DEF.id).map((d) => read(d.model!.asset)).filter((m) => m.clips.has('arrive'));
+    const others = ENTITIES.filter((d) => d.model && d.id !== DEF.id && d.id !== 'cthulhu').map((d) => read(d.model!.asset)).filter((m) => m.clips.has('arrive'));
     expect(others.length).toBeGreaterThan(0);
-    for (const m of others) expect(risesOnItsOwn(m, { clip: 'arrive', frame: 60 })).toBe(false); // (theirs are brought up by the picture: render/bossArrival.ts)
+    for (const m of others) expect(risesOnItsOwn(m, { clip: 'arrive', frame: 60 })).toBe(false); // (theirs are brought up by the picture: render/bossArrival.ts; but for Cthulhu's, who gropes up through his door)
   });
 
   it('comes up so however late its body is made: what a scene bids it on its first frame waits for it to be drawn', async () => {

@@ -246,11 +246,17 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   trunk stands reared and its four front arms are down through the floor, two of which come up under you in their own skin; and it bows to
   a blade at the pace so much flesh would fall. It is recalibrated (docs/DECISIONS.md). At the author’s word his gaze and his hall were made
   anew with him: his sheet’s last sections.
+- **Phase 17c is built** (2026-12-23): Cthulhu, at the colossus budget raised for his feelers, claws, wings and weed (34,000 / 20,000 /
+  14,000 triangles, one 2048 px page): `cthulhu` (Tripo HD `a5`, made from a turnaround of a concept picture the author liked, unrigged;
+  twelve feelers, his weed and his barnacles made here; his wings read off a picture; our own 244-bone skeleton, 56 clips, `cthulhu_*`),
+  seen by moon and by lantern in the running game. One may walk in under him; he gropes up out of his court, a claw first; his wings
+  open at 66%, and two star-spawn come out from between his feet; at 33% he goes down through the court to his trunk; and the *Alert*
+  bursts him. He is recalibrated (docs/DECISIONS.md).
 - **[Phase 17 is on paper](CREATURE_REVIEWS.md#phase-17-decisions)** (2026-12-21). Mu and R’lyeh follow the Dreamlands in the
   order of play, reviewed beside Phase 16 on a branch of their own. Three sheets cover the star-spawn, Ghatanothoa and
   Cthulhu, each read from pictures by thirty artists or more, and Cthulhu’s from Lovecraft’s own two drawings as well. The
   attack tables (§§67–68) include every link. The author has adopted all thirteen decisions as written. It is built in three
-  groups (decision 13): 17a, the star-spawn, and 17b, Ghatanothoa, are built; 17c, Cthulhu, waits for the author’s word.
+  groups (decision 13), all built: 17a, the star-spawn, 17b, Ghatanothoa, and 17c, Cthulhu.
 - **Phase 15d is built** (2026-12-21): the Black Ziggurat's twins at the horror budget raised for their chains (19,000 / 9,000 / 3,600
   triangles, 1024 px page), redrawn at the author's word from the references they chose (§6): `nug` (Tripo HD `a3`, unrigged, a
   headless pale mass on clawed forelimbs and hooves with a vertical maw, our own 95-bone skeleton, six crown feelers, two eye stalks
@@ -520,7 +526,9 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
   phase, a model's `phase` clip (the author, 2026-12-20: "when phase change the self-hit is not a problem"), nor a later stage's own of
   either (`phase@2`, `death@1`), nor the move a second body opens its phase with (`OPENS`; 2026-12-22). What a creature names loose
   (`LOOSE_PARTS`: a score of thin feelers, whose passing into the body is not seen in play) is said by the build and never fails (the
-  author, 2026-12-19: "don't get hung up on clipping things that are unnoticeable anyway like the feelers"). A long garment is closed all round and hung as cloth (2026-12-06, the author: "I don't like
+  author, 2026-12-19: "don't get hung up on clipping things that are unnoticeable anyway like the feelers"). A colossus of 30 m or more
+  may ask to be held to all of this in its own measure (`OWN_MEASURE`; 2026-12-23): it is brought down to a man's height to be measured, so that
+  each limit lies as deep in it as in him; what can be seen to pass through is mended by pose first. A long garment is closed all round and hung as cloth (2026-12-06, the author: "I don't like
   that all the robes are split and you can see through them, they should have a cloth-simulation"): one robe from the hips to the hem on eight columns of two
   bones, each point of it riding its two nearest columns (tools/creatures/drape.py), never panels that part; in the game a cloth
   solver hangs the columns each frame, springs toward the clip, falling, held together round the ring, out of the legs' and feet's

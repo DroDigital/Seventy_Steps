@@ -2,15 +2,17 @@
  * An arm of a body's own come up out of its marked ground (2026-12-22, Phase 17a; render/models/modelRisen.ts, data/creatureFx.ts
  * RISEN_ARMS): the star-spawn's `spawn_reach` pours one arm down between the stones, so what comes up is that arm, whole and in its own
  * skin, beside whoever stands on the spot and closing round them, never through them; it is gone before the arm is drawn out at its body.
- * Ghatanothoa (Phase 17b) carries his down through the floor for good, and sends up another to each mark.
+ * Ghatanothoa (Phase 17b) carries his down through the floor for good, and sends up another to each mark. Cthulhu (Phase 17c) sends up his
+ * spawn's, a ring of them to each mark.
  */
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { RISEN_ARMS } from '../src/data/creatureFx';
 import { ENTITIES } from '../src/data/registry';
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
+import { loadCreatureModels } from '../src/render/models/modelLoad';
 import { boneMatrices, createPose, createScratch, pointOn, sampleClip } from '../src/render/models/modelPose';
 import { createRisenArms, poseRisen, risenLife, risenUp, risesItself } from '../src/render/models/modelRisen';
 import { MODEL_STEPS } from '../src/render/models/modelSteps';
@@ -23,7 +25,7 @@ const read = (id: string): CreatureModel => {
   return parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
 };
 const arms = Object.entries(RISEN_ARMS).flatMap(([id, arm]) => {
-  const model = read(id);
+  const model = read(arm.of ?? id);
   return arm.parts.map((part) => ({ id, arm, part, model }));
 });
 const SPOT = { x: 5, y: 2, z: -3 };
@@ -61,6 +63,12 @@ function world(id: string): { g: Game; burst: (look?: string) => void } {
 }
 
 describe('an arm come up out of marked ground', () => {
+  beforeAll(async () => { // (whose arms another sends up must be there to be drawn)
+    vi.stubGlobal('fetch', async (url: string) => new Response(new Uint8Array(readFileSync(join(__dirname, '..', 'public', 'creatures', 'models', String(url).split('/').pop()!)))));
+    await loadCreatureModels(Object.values(RISEN_ARMS).flatMap((a) => (a.of ? [a.of] : [])));
+    vi.unstubAllGlobals();
+  });
+
   it('is an arm its creature has, thinner than its own, and gone before the move that sent it is over, unless it is down through the floor for good', () => {
     expect(arms.length).toBeGreaterThan(0);
     for (const a of arms) {
@@ -71,7 +79,7 @@ describe('an arm come up out of marked ground', () => {
       expect(arm.tall, id).toBeLessThan(model.height);
       const sent = Object.entries(toCombatant(ENTITIES.find((d) => d.id === id)!).moves).filter(([, m]) => m.marks?.look === 'tentacle');
       expect(sent.length, id).toBeGreaterThan(0);
-      for (const [name, m] of sent) expect(carriedDown(a) || m.marks!.frame + m.marks!.delay + risenLife(arm) * 60 < m.frames - 8, `${name}: ${part}`).toBe(true);
+      for (const [name, m] of sent) expect(arm.of !== undefined || carriedDown(a) || m.marks!.frame + m.marks!.delay + risenLife(arm) * 60 < m.frames - 8, `${name}: ${part}`).toBe(true);
     }
   });
 
@@ -106,7 +114,7 @@ describe('an arm come up out of marked ground', () => {
         }
         round = Math.max(round, turned * way);
       }
-      expect(round, `${a.id}: how far round the spot it closes`).toBeGreaterThan(2.4);
+      expect(round * (a.arm.many ?? 1), `${a.id}: how far round the spot it closes (or all that come up to it do)`).toBeGreaterThan(2.4);
       expect(from(line(a, a.arm.life[0], 0.7, way)[0])).toBeCloseTo(a.arm.beside, 5);
     }
   });
@@ -145,13 +153,13 @@ describe('an arm come up out of marked ground', () => {
         expect(risen.draw(1, put), 'another look').toBe(0);
         burst();
         expect(risen.draw(1, put)).toBe(1);
-        expect(risen.draw(1.2, put)).toBe(1);
+        expect(risen.draw(1.2, put)).toBe(arm.many ?? 1);
         const part = model.parts.findIndex((p) => p.name === name);
         model.parts.forEach((_, p) => expect(rows[SKIN_PARTS.at * 4 + p]).toBe(p === part ? 0 : part + 1));
         expect([rows[0], rows[4], rows[5], rows[12], rows[13], rows[14]]).toEqual([0, 5, 6, SPOT.x, SPOT.y, SPOT.z]);
         for (let i = SKIN_MORPH.at * 4; i < SKIN_HEADER * 4; i++) expect(rows[i]).toBe(0);
         expect(rows.every(Number.isFinite)).toBe(true);
-        expect(risen.draw(1 + risenLife(arm) + 0.01, put)).toBe(0);
+        expect(risen.draw(1 + risenLife(arm) + (arm.many ?? 1) * (arm.after ?? 0) + 0.01, put)).toBe(0);
         burst();
         risen.forget(new Set());
         expect(risen.draw(3, put), 'its body gone from the world').toBe(0);
@@ -162,7 +170,7 @@ describe('an arm come up out of marked ground', () => {
   });
 
   it('one that has several sends up another to each mark while the first is up', () => {
-    for (const { id, arm, model } of arms.filter((a) => a.part === a.arm.parts[0] && a.arm.parts.length > 1)) {
+    for (const { id, arm, model } of arms.filter((a) => a.part === a.arm.parts[0] && a.arm.parts.length > 1 && !a.arm.many)) {
       const { g, burst } = world(id);
       const risen = createRisenArms(g);
       const drawn: Float32Array[] = [];
@@ -180,6 +188,37 @@ describe('an arm come up out of marked ground', () => {
       } finally {
         MODEL_STEPS.own.delete(7);
       }
+    }
+  });
+
+  it('a ring of them goes round its mark the one way, and none passes through another', () => {
+    const rings = arms.filter((a) => a.part === a.arm.parts[0] && a.arm.many);
+    expect(rings.map((a) => a.id)).toEqual(['cthulhu']);
+    for (const { id, arm, model } of rings) {
+      const one = (k: number, age: number): [number, number, number][] => line({ id, arm, model, part: arm.parts[k % arm.parts.length] }, age - k * arm.after!, 0.7 + (k * 2 * Math.PI) / arm.many!, 1);
+      let least = Infinity;
+      for (let f = 0; f <= (risenLife(arm) + arm.many! * arm.after!) * 60; f += 2) {
+        for (let k = 0; k < arm.many!; k++) {
+          const [a, b] = [one(k, f / 60), one((k + 1) % arm.many!, f / 60)].map((l) => l.filter((p) => p[1] > SPOT.y)); // (above the stones)
+          for (const p of a) for (const q of b) least = Math.min(least, Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]));
+        }
+      }
+      expect(least, `${id}: metres between two of them at their nearest`).toBeGreaterThan(0.45);
+    }
+  });
+
+  it('sends up nothing of another’s whose model is not there: the deep’s tentacle rises', () => {
+    const { g } = world('cthulhu');
+    MODEL_STEPS.own.add(7);
+    const arm = RISEN_ARMS.cthulhu as { of?: string };
+    const of = arm.of;
+    try {
+      expect(risesItself(g, 7)).toBe(arm);
+      arm.of = 'no_such_creature';
+      expect(risesItself(g, 7)).toBeUndefined();
+    } finally {
+      arm.of = of;
+      MODEL_STEPS.own.delete(7);
     }
   });
 });

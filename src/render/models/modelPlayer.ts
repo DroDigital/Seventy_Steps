@@ -80,6 +80,7 @@ export const stoopSeconds = ({ markers }: ModelClip): readonly [down: number, up
 ];
 
 /** Whether what it plays brings the body up out of the ground of itself (an arrival marked `rises`): the picture's own rising and coming into view (render/bossArrival.ts) are then not laid over it. */
+const comesUp = (clip: ModelClip): boolean => clip.markers.rises !== undefined;
 export const risesOnItsOwn = (model: CreatureModel, act: ModelPlayer['state']['act']): boolean =>
   act?.clip === 'arrive' && model.clips.get('arrive')?.markers.rises !== undefined;
 
@@ -202,6 +203,10 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
           ({ idle, walk, run, turn, fly, speak, stoop } = loops());
         }
       }
+      // (2026-12-23, Cthulhu) one that comes up out of the ground is its clip's own pose to its last frame, not laid over another: laid over the pose it begins in, sunk, he went under at its end and shot up
+      // again. A blow or anything else begun before it is over (its scene skipped) takes up from where it has got to.
+      const cut = acting && comesUp(acting.clip) && input.kind !== 'carried' ? leaves : 0;
+      if (cut) acting = null;
       const under = acting && wholeSeconds(acting.clip) > 0 && time >= acting.at && (time - acting.at) * 60 < acting.clip.frames ? acting : null; // an act of the whole body, under way
       let now: string;
       let frame = 0;
@@ -220,9 +225,11 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
         const was = cycle;
         cycle += stepped;
         const flying = input.aloft && fly;
-        if (under && !flying) sampleClip(under.clip, under.swapped ? under.clip.frames : 0, target); // (2026-12-22, Ghatanothoa's change) it stands in the pose the act goes from, so that no limb idly curling is curled twice; a step and a turn go on under it
+        const risen = under && comesUp(under.clip);
+        if (risen) sampleClip(under.clip, (time - under.at) * 60, target);
+        else if (under && !flying) sampleClip(under.clip, under.swapped ? under.clip.frames : 0, target); // (2026-12-22, Ghatanothoa's change) it stands in the pose the act goes from, so that no limb idly curling is curled twice; a step and a turn go on under it
         else sampleClip(flying || idle, (time * MODEL_PLAY.idleRate + input.seed * 2.5) * 60, target);
-        if (flying) [wWalk, wRun, wTurn] = [0, 0, 0]; // (its wings carry it: no gait is laid over the beat)
+        if (flying || risen) [wWalk, wRun, wTurn] = [0, 0, 0]; // (its wings carry it: no gait is laid over the beat; nor over what is still half under the ground)
         if (wTurn > 0.01 && turn && !flying) {
           turnCycle += input.turned / (turn.stride || 1);
           sampleClip(turn, (((turnCycle % 1) + 1) % 1) * turn.frames, mixed);
@@ -275,7 +282,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
         }
         key = now;
       }
-      const slow = now.startsWith('carried') && now.endsWith(WHOLE) !== key.endsWith(WHOLE) ? leaves : 0; // into an act of the whole body from wherever it stood, or out of it
+      const slow = now.startsWith('carried') && now.endsWith(WHOLE) !== key.endsWith(WHOLE) ? leaves : cut; // into an act of the whole body from wherever it stood, or out of it
       if (!fresh && (now !== key || (!now.startsWith('carried') && frame < lastFrame - 1))) take(time, dt, now.startsWith('carried') && key.startsWith('carried'), slow, input.kind === 'death'); // a new move, or the same begun again
       else if (fresh) blendAt = -Infinity;
       key = now;
@@ -329,9 +336,11 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
           state.act = { clip: acting.clip.name, frame: f };
           if (marker && f > acting.heard) passed(acting.clip, acting.heard, f, marker); // (2026-12-19: its sounds and its blood, on its own frames: modelMarks.ts)
           acting.heard = f;
-          sampleClip(acting.clip, acting.swapped ? acting.clip.frames : 0, from); // (laid over the new phase's clips, what it adds is what it has yet to do)
-          sampleClip(acting.clip, f, layer);
-          layPose(out, from, layer, Math.min(1, age / MODEL_PLAY.act[0], (acting.clip.frames - f) / 60 / MODEL_PLAY.act[1]));
+          if (!comesUp(acting.clip)) {
+            sampleClip(acting.clip, acting.swapped ? acting.clip.frames : 0, from); // (laid over the new phase's clips, what it adds is what it has yet to do)
+            sampleClip(acting.clip, f, layer);
+            layPose(out, from, layer, Math.min(1, age / MODEL_PLAY.act[0], (acting.clip.frames - f) / 60 / MODEL_PLAY.act[1]));
+          }
         }
       }
       const voice = speak && input.kind !== 'death' ? input.voice ?? 0 : 0;

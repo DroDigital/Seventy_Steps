@@ -32,8 +32,8 @@ export interface RealmLook {
   snap(): void;
 }
 
-/** The night's light as this realm lays it, before the darkness hook (render/realityFx.ts) takes some away. */
-export const night = { ambient: new THREE.Vector3(), moon: new THREE.Vector3() };
+/** The night's light as this realm lays it, before the darkness hook (render/realityFx.ts) takes some away; and how deep the night is laid under the open sky (0..1; none under a roof: render/nightRead.ts). */
+export const night = { ambient: new THREE.Vector3(), moon: new THREE.Vector3(), open: 0 };
 
 const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
 const lerp3 = (a: Vec3, b: Vec3, k: number): Vec3 => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
@@ -93,6 +93,7 @@ export function createRealmLook(post: PostPass): RealmLook {
   let eased = lookOf(null); // the realm's look, eased from realm to realm
   let now = eased; // and as the night leaves it
   let dark = 0; // the night's darkness as laid, eased (a door's threshold is not a step in the light)
+  let bare = 1; // how far the sky is open overhead, eased with it
   let built: Look | null = null;
   let want = eased;
   let at: readonly [region: string | null, enclosed: boolean, hall: string | null] = [null, false, null];
@@ -112,6 +113,7 @@ export function createRealmLook(post: PostPass): RealmLook {
     worldUniforms.uFogColor.value.set(...now.haze);
     night.ambient.set(...now.ambient);
     night.moon.set(...now.moon);
+    night.open = dark * bare;
   };
   publish();
   return {
@@ -131,7 +133,10 @@ export function createRealmLook(post: PostPass): RealmLook {
       want = lookAt(...at);
       eased = dt >= 1e9 ? want : easeLook(eased, want, Math.min(1, dt / SKY.fade));
       const most = Math.min(deep, (hall && HALL_LOOKS[hall]?.dark) || 1);
-      dark = dt >= 1e9 ? most : dark + (most - dark) * Math.min(1, dt * DUNGEON_LIGHT.ease);
+      const over = enclosed ? 0 : 1;
+      const step = dt >= 1e9 ? 1 : Math.min(1, dt * DUNGEON_LIGHT.ease);
+      dark += (most - dark) * step;
+      bare += (over - bare) * step;
       publish();
       coat.update(region, enclosed, dt);
     },

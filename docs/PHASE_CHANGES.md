@@ -77,6 +77,7 @@ A row is done when its `phase` clip meets all five. Blood is `data/gore.ts`'s; "
 | The Colossus of the Pyramids | 96 | dark | |
 | The Colour out of Space | 96 | none | |
 | The thing in Curwen's pit | 120 | dark | |
+| Cthulhu | 228 and 198 | none | 2026-12-23 (Phase 17c): at 66% he goes down on his claws and a shudder runs down his back and grows; the folded wings come away from it with a wet peeling, stand up over him, and are let out finger by finger as he rises to his height, the skins filling with a crack; he leans over, and two star-spawn come out from between his feet. At 33% (`phase@2`) the court goes from under him: he drops, catches at the stones, one claw and then the other, and is drawn down through them to his trunk, his claws dragging last; the water shuts over, and he heaves himself up on them again. His second phase keeps the wings open and his third is sunk; both break off the blow he was in, and he strikes nothing until they are done. Nothing has wounded him, so nothing bleeds |
 | Dr Muñoz | 150 | dark | 2026-12-21: the pump fails: he clutches himself and staggers back, a shudder breaks in a choked cry, he sags, and rises by will into a bowed, laboured carriage as his face sags, his skin slackens and darkens, and his dark blood seeps at the collar and cuffs |
 | The Dunwich Horror | 120 | tar | |
 | Edward Hutchinson | 120 | red | |

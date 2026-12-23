@@ -176,6 +176,9 @@ def _frames(mod, sk, clip, push, fix=None, hands=None, tips=None):
                 rot[f, b] = -rot[f, b]
     if push:
         push.settle(rot, loop=clip.loop)
+    if getattr(mod, 'EASED', None):
+        import easeturns
+        easeturns.ease(mod, sk, rot, clip.loop)
     notes |= {f'{clip.name}: {limb} is {short * 100:.1f} cm out of reach at its worst (frame {f})' for limb, (short, f) in worst.items()}
     if clip.loop:
         gap = np.abs(rot[-1] - rot[0]).max()
@@ -215,20 +218,26 @@ def qa(mod, sk, clip, rot, pos):
 
 
 def reduce(times_all, values, error, tol):
-    """The fewest keys whose interpolation stays within `tol` of every sample: the ends, then the worst frame until none is over."""
+    """The fewest keys whose interpolation stays within `tol` of every sample: the ends, then the worst frame until none is over. (A key
+    changes only the stretch it falls in: each other stretch's worst frame is remembered, not measured again.)"""
+    def worst(a, b):
+        most, at = 0.0, -1
+        for f in range(a + 1, b):
+            e = error(values[a], values[b], (f - a) / (b - a), values[f])
+            if e > most:
+                most, at = e, f
+        return most, at
+
     keep = [0, len(values) - 1]
+    found = [worst(*keep)]
     while True:
-        worst, at = 0.0, -1
-        for a, b in zip(keep, keep[1:]):
-            if b - a < 2:
-                continue
-            for f in range(a + 1, b):
-                e = error(values[a], values[b], (f - a) / (b - a), values[f])
-                if e > worst:
-                    worst, at = e, f
-        if worst <= tol or at < 0:
+        k = max(range(len(found)), key=lambda i: found[i][0])  # (the first of equals)
+        most, at = found[k]
+        if most <= tol or at < 0:
             return keep
-        keep = sorted(keep + [at])
+        a, b = keep[k], keep[k + 1]
+        keep.insert(k + 1, at)
+        found[k:k + 1] = [worst(a, at), worst(at, b)]
 
 
 def _rot_error(a, b, t, true):

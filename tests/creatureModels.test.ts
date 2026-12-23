@@ -164,7 +164,7 @@ describe('the creatures that have a model', () => {
     const [a, b, first] = [createPose(n), createPose(n), createPose(n)];
     const turn = (p: Float32Array, q: Float32Array, j: number): number => 2 * Math.acos(Math.min(1, Math.abs(p[j * 4] * q[j * 4] + p[j * 4 + 1] * q[j * 4 + 1] + p[j * 4 + 2] * q[j * 4 + 2] + p[j * 4 + 3] * q[j * 4 + 3])));
     const carried = (k: number, into: ReturnType<typeof createPose>) => sampleClip(m.clips.get(k ? `stagger@${k}` : 'stagger') ?? m.clips.get('stagger')!, 0, into); // the carried pose every one-shot leaves from, in each phase of its own look (src/data/modelStages.ts)
-    const ends = (name: string): readonly [number, number] => (name.includes('@') ? [clipStage(name), clipStage(name)] : m.stages[name] ?? [0, 0]);
+    const ends = (name: string): readonly [number, number] => m.stages[name] ?? [clipStage(name), clipStage(name)]; // (a later phase's own act, `phase@2`, says it goes from one to the next)
     for (const clip of m.clips.values()) {
       for (let f = 0; f < clip.frames; f++) {
         sampleClip(clip, f, a);

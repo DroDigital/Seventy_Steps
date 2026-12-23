@@ -4959,7 +4959,11 @@ ten reshapes, no replacements or cuts.** Keep the recorded lines, the deaths, th
   “Built” says how.
 - **17b is built** (2026-12-22): `ghatanothoa` (Tripo HD `a2`, unrigged, with one Tripo trunk and one Tripo tentacle laid sixteen
   times, our own 173-bone skeleton), with its four reshaped blows, its longer wind-ups and its corrected field note (decisions 4, 8, 9 and
-  10), solid to its rim, and recalibrated (decision 12). Its sheet’s “Built” says how; 17c waits.
+  10), solid to its rim, and recalibrated (decision 12). Its sheet’s “Built” says how.
+- **17c is built** (2026-12-23): `cthulhu` (Tripo HD `a5` from a turnaround of a concept picture, unrigged, our own 244-bone skeleton), with
+  his reshaped blows and longer wind-ups (decisions 8 and 9), one body for his three phases (decision 7), open ground between his legs
+  (decision 6), two star-spawn that come out from there, the *Alert*’s burst, and recalibrated (decision 12). The sprite is no reference
+  for his look, at the author’s word. His sheet’s “Built” says how.
 
 ## Phase 17 sources
 

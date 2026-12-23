@@ -66,9 +66,10 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
   cthulhu: (name, epithet) =>
     scene('cthulhu', [
       behind(4.2, to(180, 172), to(2.4, 3.2), to(0.5, 0.9), to(0.04, 0.95), to(70, 62), { sway: 0.15 }),
-      shot({ dur: 3.4, yaw: to(70, 35), dist: to(1.0, 1.2), up: to(0.5, 0.7), look: to(0.75, 0.9), fov: to(58, 48), body: true, sway: 0.15 }),
+      shot({ dur: 3.4, yaw: to(52, 20), dist: to(1.0, 1.1), up: to(0.3, 0.42), look: to(0.36, 0.6), fov: to(60, 50), body: true, sway: 0.15 }), // (from before him and low, his face over the edge of it: from his flank it was his back)
       shot({ dur: 3, on: 'player', aim: 'other', yaw: to(135, 160), dist: to(3.6, 5), up: to(2, 3), look: to(0.5, 0.6), fov: to(62, 68), sway: 0.4 }),
     ], [
+      { at: 0, does: 'arrive' }, // his model gropes up out of the court where he stands: a claw over the edge, the other, the feelers, and the bulk squeezed up after them; he is drawn up as he is named (tools/creatures/creatures/cthulhu_fall.py)
       { at: 0.3, caption: 'The angles are wrong.', hold: 2, shake: 0.2 },
       { at: 2.1, set: 'boom', gain: 1, pitch: 0.5, shake: 0.5, hold: 2.5, caption: 'The great door opens.' },
       { at: 4.6, set: 'whale', gain: 0.9, pitch: 0.55 },

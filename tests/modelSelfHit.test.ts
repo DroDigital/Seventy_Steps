@@ -9,7 +9,8 @@
  * self-hit is not a problem"), a later stage's own (`phase@2`) and the move a second body opens its phase with (`OPENS`) with them;
  * the chains of one soft part (`SOFT_PARTS`) may press each other as deep as cloth gives (`SOFT_DEPTH`): both the author's,
  * 2026-12-12. What a creature names loose (`LOOSE_PARTS`: a score of thin feelers) is said by the build where it passes in, never a
- * fault, for it is not seen in play (the author, 2026-12-19); the parts so named are its own.
+ * fault, for it is not seen in play (the author, 2026-12-19); the parts so named are its own. A colossus (`COLOSSAL` metres or more) may
+ * be measured by its own height (`own`, 2026-12-23): brought down to a man's, so that the same limits lie as deep in it as in him.
  */
 
 import { createHash } from 'node:crypto';
@@ -25,10 +26,10 @@ const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const DIR = join(ROOT, 'public', 'creatures', 'models');
 
 interface Give { parts: string[]; depth: number; worst: number }
-interface SelfHit { version: number; depth: number; worst: number; faults: unknown[]; digest: string; cloth?: Give; soft?: Give; advisory?: unknown[][]; loose?: string[] }
+interface SelfHit { version: number; depth: number; worst: number; faults: unknown[]; digest: string; cloth?: Give; soft?: Give; advisory?: unknown[][]; loose?: string[]; own?: number }
 
 /** The container's meta and the blob after it (tools/creatures/s7m.py `pack`: magic, version, the meta's length, the meta, the blob). */
-function open(bytes: Buffer): { meta: { selfHit?: SelfHit; parts?: { name: string }[] }; blob: Buffer } {
+function open(bytes: Buffer): { meta: { height: number; selfHit?: SelfHit; parts?: { name: string }[] }; blob: Buffer } {
   expect(bytes.subarray(0, 4).toString('latin1')).toBe('S7CM');
   const length = bytes.readUInt32LE(8);
   return { meta: JSON.parse(bytes.subarray(12, 12 + length).toString('utf8')), blob: bytes.subarray(12 + length) };
@@ -65,6 +66,10 @@ describe('no creature passes through its own body', () => {
     for (const name of hit!.loose ?? []) expect((meta.parts ?? []).map((p) => p.name), `${file}: its loose part ${name} is one of its parts`).toContain(name);
     const brief = constant('BRIEF_DEPTH'); // (past its limit only for a few frames, too short and shallow to be seen in play: a note)
     expect(hit!.worst).toBeLessThanOrEqual(hit!.depth * brief);
+    if (hit!.own !== undefined) { // a colossus brought down to a man's height to be measured: every limit as deep in him as in a man, and no deeper
+      expect(meta.height, 'only a colossus is measured by his own height').toBeGreaterThanOrEqual(constant('COLOSSAL'));
+      expect(hit!.own).toBeCloseTo(meta.height / constant('MAN'), 3);
+    }
     if (hit!.cloth) { // what it names as cloth, a limb may press as far as the gate lets cloth give, and no further
       expect(hit!.cloth.depth).toBe(constant('CLOTH_DEPTH'));
       expect(hit!.cloth.worst).toBeLessThanOrEqual(hit!.cloth.depth * brief);

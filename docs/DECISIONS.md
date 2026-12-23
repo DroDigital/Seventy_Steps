@@ -4635,6 +4635,109 @@ The gaze and the hall, both asked by the author the same day; `docs/creature_mod
 - **The people of stone and the crypt's masonry are made in code**, as every mesh but the listed ones is: no new asset.
 - **None of it is in the demo**, which has neither the realm nor the god.
 
+### Phase 17c — Cthulhu (2026-12-23)
+
+Built on the author's word ("start 17c"), by decisions 5, 6, 7, 8, 9 and 12 of Phase 17. What the data side needed:
+
+- **The reshapes and the wind-ups** are the review's figures in `data/bossMovesDeep.ts`; the damages stand. Every blow names the part that
+  makes it (`by`) and, where something leaves the body, the place it leaves from.
+- **The two star-spawn come when there is room for them** (`calls`, `data/schema.ts`; `answerCall`, `systems/bossFight.ts`): 176 frames into
+  his change, when he has risen off the ground he let them out over. They were set down inside his body and thrown out to its rim in one frame.
+- **The Alert's ram is a move of its own** (`burst`), no longer his stagger. It wounds, so his flesh's spring answers it as it does the others.
+- **Both his changes break off the blow he was in** (`breaksOff`), as Ghatanothoa's does, and he strikes nothing until they are done.
+
+What the model side decided, `tools/creatures/creatures/cthulhu*.py`:
+
+- **His look comes from a picture.** Four bodies asked for in words came back a fat man or a toad (the author, on the third: "This looks bad
+  and not like a menacing Cthulhu at all"). The sheet leant on the sprite, and that is what the words had been trying to be; the author:
+  "dont take reference from the 2d sprite". So a concept was made from the tale first, the author liked it ("especially the overgrown details
+  and long tentacles"), a bare turnaround was made of it, and the body from that. All five generations a body may have are used.
+- **What makes him old is hung on him**: twelve feelers to his ankles, six curtains of weed a side, crusts of barnacles, moss between. The weed
+  and the feelers have bones of their own and come after him.
+- **The concept's tail was left out.** The tale gives him none.
+- **He gives way to himself** (`cthulhu_apart.py`). A forearm as thick as a thigh cannot pass one, and his folded wing-tips lay two metres inside his back.
+  Over a whole clip at once his knees and elbows turn about the line from hip to ankle and shoulder to wrist (hands and feet stay where
+  they were put, so no blow strikes elsewhere), his flanks are pressed in and the gathered fingers of his wings lift off him: the least that will do.
+  The low keys of his surge, his rise and his fall were set back on his haunches first, for no turn of a knee gets a thigh out of a belly that sits on it.
+- **He stoops as the idol sits**: hips back over his heels, knees up beside him, the feelers down between them ("The Call of Cthulhu": "squatted evilly").
+- **A folded wing's skin is gathered to its last finger** (a morph, `tuck`): it had stayed stretched to his flank and ran through him.
+- **The skin in the fold of an armpit or a groin is a little the limb's own** (`CREASE`, `cthulhu_body.py`), and his flank is kin to his shoulder: a
+  hump-backed body carries its arms so low that the flank's skin meets the arm's, as a man's breast does, and the gate took it for another part's.
+- **A colossus is held to the self-hit gate in his own measure** (`OWN_MEASURE`, `selfhit.own_measure`): brought down from 40 m to a man's 1.75 and
+  measured there, so no limit of the gate has changed and each lies as deep in him as in a man (2.5 cm is 57 cm of him). In a man's own
+  metres it would ask two heaps of his flesh to lie within a five-hundredth of a thigh of each other. Only a body of 30 m or more may ask
+  for it, and the model's record says so (`own`; `tests/modelSelfHit.test.ts`). Before it was let, all that could be seen was mended by
+  pose: his forearms through his thighs, his claws through his sunken face, his wings through his shins.
+- **His falls are each one fall** (`dropped`, `cthulhu_blows.py`). Keyed halfway, his claw stopped in the air and came down the rest at 215 m/s, and his
+  whole body at 59; docs/BOSS_WEIGHT.md allows a mass his size 47. They gather speed from the top and keep it: his trunk at 30 to 36 m/s in every blow.
+  (`weight.mjs` still names the lash, the fall and the burst: it takes the middle bone of all, and more than half of his are feelers and weed, which the rule exempts.)
+- **His idle is steadier than it was first made.** His face swung his feelers 6 m from where the game holds them to be while he stands
+  (one shape for the whole loop: `MEAN_CLIPS`), so a blade would have met air; now 4 at the furthest, three quarters of him within 2.
+- **Five digits on a hand, not four.** The sheet's four were the sprite's; the concept has a thumb.
+- **His wings are read off a picture** (`cthulhu_wings.py`): cut out along their torn edge, the web laid flat, the four fingers' bones laid where
+  the picture has them. Asked for as a body, a wing came with a hand on it.
+- **They are seen from the first**, folded and hanging behind him, where the sheet had them flat on his back "as small as a deformity": the concept
+  has them, and hidden they would have had to grow. At 66% they are opened finger by finger.
+- **His feelers are twelve hoses beside the skin, not of it.** Joined as one skin they closed into a beard. Each is laid as one curve of its
+  own length (`hose.py`), hangs, lies along the ground or is flung, and is kept out of the floor or let under it as he goes.
+- **What hangs may turn suddenly, so its turns are shared out** (`EASED`, `tools/creatures/easeturns.py`): where one way to lie gives over to another
+  a tip was curled the other way on the next frame. No bone named there turns more than 38 degrees a frame, evenly before and after, so that
+  nothing comes late. A creature opts in by name; only he has.
+- **Two changes of body in one fight** needed three small things of the kit: `phase@2` goes from his second stage to his third, which the maker's
+  `STAGES` table now says to the seams and the test as well as to the game; the frame a struck shape turns to the next stage's is kept for each
+  change (`swap`, one or a list by phase: `data/hurt/shape.ts`); and `hung` takes a step and a lean for each link.
+- **His trunk is a part named `stalk`**, so that sunk to the breast it is what stands in the ground and keeps the investigator off, by the rule of
+  Mother Hydra's tendrils (`systems/stance.ts`); standing, it is out of anyone's way.
+- **34,000 / 20,000 / 14,000 triangles, above the colossus's 30,000 / 14,000 / 6,000**: twelve round feelers, forty claws and digits, two torn webs and
+  the weed are 14,000 before the body has any, and he is seen whole from far off, where the last must still have them.
+- **One page of 2048 px**, the largest yet: about 21 texels to the metre.
+- **A small piece's page is laid out by its own shape** (`relaxed`, `tools/creatures/own_charts.py`): his weed, his lids and the sides of his wing-bones were
+  pulled more than twice one way.
+- **The kit's three slowest steps were made to finish sooner, with the same answers** (each compared with what it was, on his own body): the self-hit
+  measure asks a tree which faces lie near a point and not every point of every knot (`winding.py`: a tenth of the time),
+  the thinning of keys measures again only the stretch a new key falls in (`keykit.py`, four times faster), and the capsule pass takes a clip to
+  a core (`capcheck.py`). And where thousands of points are near enough to be asked whether they lie inside, one speaks for all beside it that no
+  skin can part it from (`spoken_for`: a tenth are asked, the answers the same). On a body of 34,000 triangles and 9,376 frames it is the difference
+  between three hours and three quarters of one.
+
+What the fight decided:
+
+- **His health is 2800, from 6050.** It was set when a blade could wound him anywhere in a cylinder 24 m across. It now finds him where he is, on
+  one swing in three for the bot, and the two star-spawn stand by him for half his second phase: at 6050 he cost it 276 s and 1.7 lives, past every
+  bound. At 2800 he costs 117 s and 0.63 (nine other fights: 135 and 0.78), among the Great Old Ones' own. His damage and poise are the review's.
+  He joins `RECALIBRATED`, at a floor of 0.498.
+- **The balance bot steps to a leg** (`UNDER`, `tests/botHelpers.ts`). It walks to a boss's middle, which under a body this wide is empty air 1.7 m from
+  either shin, and stood there swinging at nothing. Out of reach and beneath a body, it now turns to the nearest part, as a person does.
+- **The surge, the fall, the rise and the drowning name the paws or the breast as what performs them** (`by`): his trunk is `stalk`, and he has no part called `mass`.
+- **Two tests were taught, none let off**: the stance test clears the arena's pillars for every colossus (he found no place to stand among them and was thrown
+  12 m), and the struck shape's looks for the lowest part of a body where it took the last one named for a foot.
+- **The struck shape's bake poses each half frame once** for all the capsules, not once for each (`hurt_bake.mjs`): his 237 took more than five
+  minutes and take 18 seconds; three others baked again came out byte for byte the same.
+- **The last of the gate was mended in his gaits**: walking, each claw is set down 0.6 m further in, and running 1.4 m further out, so that a forearm
+  clears the shin it passes; a thigh and a shin have a capsule more, counted only against a forearm and a hand. His wings beat 0.6 m lower and the left
+  four frames after the right, not six: the wrist met the hit sphere on every frame but one.
+- **He is 32 m to the crown, not 40.** The capsule is 40; the idol stoops, and a body that only the arms and wings fill the top of reads greater than one
+  that stands up straight in it.
+
+What was seen in his court, and mended:
+
+- **He came up twice.** His scene brought him out of the ground and, as it ended, he sank and shot up again, since the rising was laid over his standing
+  as any act is and let go of by degrees. An act that brings a body up (`rises`) is now that body's whole pose, and struck short (the scene skipped)
+  it goes on from where he has got to, in half a second (`render/models/modelPlayer.ts`).
+- **He was nearly black.** The open world's night is kept dark by the author's wish, and he stands far beyond the lantern: his hide fell to the colour
+  of the sky. He takes more of the same sky and moon than the stones do, and his spawn beside him half as much (`NIGHT_READ`, `data/creatureFx.ts`). His court, its mist and every other creature are as they were.
+  The extra goes with the darkness it makes up for (`render/nightRead.ts`). Laid the same at every hour, as it was at first, it left him white in the arena,
+  at dusk, before dawn and in every flash of R'lyeh's lightning; under a roof there is none, so the star-spawn in its rooms is as 17a left it.
+- **His scene's second shot is from before him and low**, as his face comes over the edge; it had been from behind his shoulder, on his wing.
+- **He was gone two seconds into his own end.** His clip draws him down and the death's `move`, made for a picture that is one drawing, took him 44 m further. A
+  death may name another move for a body drawn as its model (`modelMove`, `data/bossDeaths.ts`): 16 m, late, which is what his clip leaves to do.
+  The scene is from before his face now; it had been behind him and outside the court's wall. It is dark 0.6 s sooner, by when his body is taken away.
+- **What answers his `cthulhu_rise` is his hordes**: six arms of star-spawn break the stones all round each mark and close on it (`RISEN_ARMS`: `of`, `many`,
+  `after`). The review: "the arms of his hordes come up out of the green slimy vaults under the court". A bare black root had stood there.
+- **The flood is as it was.** Its water hardly reads under the mist; brighter, all of him that was under it went flat and pale. It is shared by four
+  other fights and wants a piece of work of its own, as does the surge's wave (`render/surgeView.ts`), which reads plainly and has a crude zigzag for a crest.
+- **`creature_shots.mjs --alone`** photographs him without the arena's floor and pillars, which are smaller than he is.
+
 ### Phase 16a — the ghast, the zoog, the night-gaunt, the moon-beast, the man of Leng, the cat from Saturn (2026-12-21)
 
 Decisions 1–11 of Phase 16 adopted as written (the author). What the data side needed beyond them:

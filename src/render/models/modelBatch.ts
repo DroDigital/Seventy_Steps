@@ -17,6 +17,7 @@ import { MORPH_ROW, SKIN_BONE, SKIN_HEADER, SKIN_PARTS } from '../shaders/skin';
 import { SKIN_CAST_FRAG, SKIN_CAST_VERT } from '../shaders/skinCast';
 import { UV_PER_TEXTURE } from '../textures';
 import { furGeometry, type FurState } from './colossusFur';
+import { layNightRead } from '../nightRead';
 import { createWorldMaterial } from '../worldMaterial';
 import { formOf, hasVeils, isForm, veilPage, type FormLaid } from './formRibbons';
 import type { CreatureModel, ModelLod } from './modelFormat';
@@ -232,6 +233,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
       }
       if (used > 0) bones.needsUpdate = true;
       material.uniforms.uSkinDual.value = cast.uniforms.uSkinDual.value = MODELS.dual;
+      layNightRead(model.id, material.uniforms.uNightSky.value, material.uniforms.uNightMoon.value); // a body beyond any lantern
       if (veil) (veil.mesh.material as THREE.ShaderMaterial).uniforms.uSkinDual.value = MODELS.dual;
     },
   };

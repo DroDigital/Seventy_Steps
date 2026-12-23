@@ -56,7 +56,7 @@ describe('the great old ones (spec §3E)', () => {
     const { g, boss, fight } = b;
     engage(b);
     calm(b);
-    g.ecs.c.health.get(boss)!.hp = 1000;
+    g.ecs.c.health.get(boss)!.hp = g.ecs.c.health.get(boss)!.max * 0.3; // (his last third)
     steps(g, 1);
     const ship = fight.props.find((p) => g.ecs.c.prop.get(p)!.kind === 'ship')!;
     const at = g.ecs.c.transform.get(ship)!.pos;
@@ -76,7 +76,7 @@ describe('the great old ones (spec §3E)', () => {
     const { g, boss, fight } = b;
     engage(b);
     calm(b);
-    g.ecs.c.health.get(boss)!.hp = 1000;
+    g.ecs.c.health.get(boss)!.hp = g.ecs.c.health.get(boss)!.max * 0.3; // (his last third)
     steps(g, 1);
     expect(fight.phase).toBe(2);
     const ship = fight.props.find((p) => g.ecs.c.prop.get(p)!.kind === 'ship')!;

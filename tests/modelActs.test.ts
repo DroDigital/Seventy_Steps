@@ -194,23 +194,23 @@ describe('a change of phase is the act of the phase it opens (2026-12-22)', () =
   it('and the frame they take over on does not jump, wherever in its idle the change found it: what the old clips and the new stand apart by is eased out (a hand of Hypnos moved half a metre in it)', () => {
     for (const asset of new Set(horrors.flatMap((d) => assetsOf(d)))) {
       const m = read(asset);
-      const act = [...m.clips.values()].find((c) => clipBase(c.name) === 'phase' && c.markers.swap);
-      if (!act) continue;
-      const stage = Math.max(1, clipStage(act.name));
-      const swap = act.markers.swap[0];
-      const later: CreatureModel = { ...m, clips: new Map([...m.clips, [act.name, { ...act, markers: { ...act.markers, swap: [swap + 1] } }]]) }; // the same body, changed a frame after
-      for (const start of [1, 4.3, 7.7]) {
-        const both = [createModelPlayer(m), createModelPlayer(later)];
-        let time = start;
-        const drawn = (phase: number): Float32Array[] => {
-          time += 1 / 60;
-          return both.map((p) => p.update({ ...idle(time), stage: phase }).rot);
-        };
-        for (let f = 0; f < 10; f++) drawn(stage - 1);
-        for (const p of both) p.act('phase', time - 1e-4, stage);
-        for (let f = 1; f < swap; f++) drawn(stage);
-        const [changed, still] = drawn(stage);
-        expect(apart(changed, still), `${asset} on frame ${swap} of ${act.name}`).toBeLessThan(0.06);
+      for (const act of [...m.clips.values()].filter((c) => clipBase(c.name) === 'phase' && c.markers.swap)) { // (2026-12-23: each phase's own, Cthulhu's two)
+        const stage = Math.max(1, clipStage(act.name));
+        const swap = act.markers.swap[0];
+        const later: CreatureModel = { ...m, clips: new Map([...m.clips, [act.name, { ...act, markers: { ...act.markers, swap: [swap + 1] } }]]) }; // the same body, changed a frame after
+        for (const start of [1, 4.3, 7.7]) {
+          const both = [createModelPlayer(m), createModelPlayer(later)];
+          let time = start;
+          const drawn = (phase: number): Float32Array[] => {
+            time += 1 / 60;
+            return both.map((p) => p.update({ ...idle(time), stage: phase }).rot);
+          };
+          for (let f = 0; f < 10; f++) drawn(stage - 1);
+          for (const p of both) p.act('phase', time - 1e-4, stage);
+          for (let f = 1; f < swap; f++) drawn(stage);
+          const [changed, still] = drawn(stage);
+          expect(apart(changed, still), `${asset} on frame ${swap} of ${act.name}`).toBeLessThan(0.06);
+        }
       }
     }
   });

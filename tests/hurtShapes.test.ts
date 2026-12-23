@@ -15,7 +15,7 @@ import { HURT_DATA } from '../src/data/hurt';
 import { CAPSULE_MODELS, CAPSULE_PLANS, MEAN_CLIPS, PICTURE_CLIPS } from '../src/data/hurt/policy';
 import { assetOwner, OWN_ASSET } from '../src/data/modelAssets';
 import { clipBase, clipStage, staged } from '../src/data/modelStages';
-import { capsulesAt, farBones, HURT_BAKE, hurtFrame, JOINED } from '../src/data/hurt/shape';
+import { capsulesAt, farBones, HURT_BAKE, hurtFrame, JOINED, swapAt } from '../src/data/hurt/shape';
 import { PLAYER_MOVES } from '../src/data/moves';
 import { COMBAT, PLAYER } from '../src/data/tuning';
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
@@ -224,25 +224,27 @@ describe('the simulation reads the picture\'s clip and frame', () => {
     expect(swapped, 'Wilbur Whateley changes at his act').toContain('wilbur_whateley');
     for (const id of swapped) {
       const [model, s] = [modelOf(id), hurtShape(id)!];
-      const act = [...model.clips.values()].find((c) => clipBase(c.name) === 'phase' && c.markers.swap)!;
-      expect(s.swap, id).toBe(act.markers.swap![0]);
-      const stage = Math.max(1, clipStage(act.name)); // the phase it opens: the second, or a later one whose own act it is (`phase@2`: 2026-12-22, the High Priest's lamp)
-      const { g, e } = held(id, null);
-      const f = g.ecs.c.fight.get(e);
-      expect(f, `${id} fights in phases`).toBeDefined();
-      Object.assign(f!, { phase: stage, frames: 500, phasedAt: 500 });
-      const later = s.clips.get(`idle@${stage}`)!;
-      const before = staged((n) => s.clips.get(n), 'idle', stage - 1);
-      expect(later, `${id} has an idle of the phase it opens`).toBeDefined();
-      for (const [after, clip] of [[0, before], [s.swap! - 1, before], [s.swap!, later], [s.swap! + 200, later]] as const) {
-        f!.frames = 500 + after;
-        expect(hurtPose(g, e, s).clip === clip, `${id} ${after} frames into its phase ${stage + 1}`).toBe(true);
-      }
-      const opening = { move: 'priest_slip', frames: 190, untouched: 150 };
-      f!.stood = { x: 0, z: 0, yaw: 0, frames: 500, opening }; // (2026-12-22) entered at once with the phase before, whose own new body an opening move holds: its act waits for that
-      for (const [after, clip] of [[190, before], [190 + s.swap! - 1, before], [190 + s.swap!, later]] as const) {
-        f!.frames = 500 + after;
-        expect(hurtPose(g, e, s).clip === clip, `${id} ${after} frames into both its phases`).toBe(true);
+      for (const act of [...model.clips.values()].filter((c) => clipBase(c.name) === 'phase' && c.markers.swap)) { // (2026-12-23: each phase's own, Cthulhu's two)
+        const swap = act.markers.swap![0];
+        const stage = Math.max(1, clipStage(act.name)); // the phase it opens: the second, or a later one whose own act it is (`phase@2`: 2026-12-22, the High Priest's lamp)
+        expect(swapAt(s, stage), `${id}, ${act.name}`).toBe(swap);
+        const { g, e } = held(id, null);
+        const f = g.ecs.c.fight.get(e);
+        expect(f, `${id} fights in phases`).toBeDefined();
+        Object.assign(f!, { phase: stage, frames: 500, phasedAt: 500 });
+        const later = s.clips.get(`idle@${stage}`)!;
+        const before = staged((n) => s.clips.get(n), 'idle', stage - 1);
+        expect(later, `${id} has an idle of the phase it opens`).toBeDefined();
+        for (const [after, clip] of [[0, before], [swap - 1, before], [swap, later], [swap + 200, later]] as const) {
+          f!.frames = 500 + after;
+          expect(hurtPose(g, e, s).clip === clip, `${id} ${after} frames into its phase ${stage + 1}`).toBe(true);
+        }
+        const opening = { move: 'priest_slip', frames: 190, untouched: 150 };
+        f!.stood = { x: 0, z: 0, yaw: 0, frames: 500, opening }; // (2026-12-22) entered at once with the phase before, whose own new body an opening move holds: its act waits for that
+        for (const [after, clip] of [[190, before], [190 + swap - 1, before], [190 + swap, later]] as const) {
+          f!.frames = 500 + after;
+          expect(hurtPose(g, e, s).clip === clip, `${id} ${after} frames into both its phases`).toBe(true);
+        }
       }
     }
   });
@@ -334,7 +336,8 @@ describe('a blade meets a foe only where its body is', () => {
         expect(gapAt(g, e, p), id).toBeGreaterThan(0.4);
       }
       const parts = partsNow(g, e)!;
-      const foot = { x: parts.caps[parts.n * 7 - 7], y: tr.pos.y, z: parts.caps[parts.n * 7 - 5] };
+      const low = Array.from({ length: parts.n }, (_, i) => i * 7).reduce((a, b) => (parts.caps[b + 1] - parts.caps[b + 6] < parts.caps[a + 1] - parts.caps[a + 6] ? b : a)); // what of it is lowest: a foot, whichever part is named last
+      const foot = { x: parts.caps[low], y: tr.pos.y, z: parts.caps[low + 2] };
       expect(partsGapXZ(g, e, foot, 2), id).toBe(0);
     }
   });

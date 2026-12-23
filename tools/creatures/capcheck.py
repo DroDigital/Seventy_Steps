@@ -21,6 +21,7 @@ import importlib
 import os
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, 'creatures')]
@@ -30,7 +31,7 @@ import numpy as np  # noqa: E402
 import capfit  # noqa: E402
 import capgeo  # noqa: E402
 from hitsay import BRIEF, BRIEF_DEPTH, GRAZE_DEPTH  # noqa: E402
-from selfhit import OWN, REACH, _apart, limit  # noqa: E402
+from selfhit import OWN, REACH, _apart, limit, own_measure  # noqa: E402
 
 TRIGGER = 0.5  # a pair is flagged past this share of its limit (calibrated: docs/DECISIONS.md, 2026-12-11)
 DEEP = 3.0  # past this many times its limit, on more than BRIEF frames, a fault is deep (build.py --stop)
@@ -42,8 +43,8 @@ class Pairs:
     self-hit pass measures against the other bone (`seen`): the pass does not measure a point against skin that a bone jointed to it
     weighs on, so the root of a wing that its shoulder weighs on is not measured against a feeler on the head two joints from it."""
 
-    def __init__(self, sk, caps, parts, cloth=(), lod=None):
-        self.sk, self.cloth = sk, tuple(cloth)
+    def __init__(self, sk, caps, parts, cloth=(), lod=None, own=1.0):
+        self.sk, self.cloth, self.own = sk, tuple(cloth), own
         self.bone = np.array([c[0] for c in caps], int)
         self.a = np.array([c[1] for c in caps], float).reshape(-1, 3)
         self.b = np.array([c[2] for c in caps], float).reshape(-1, 3)
@@ -80,7 +81,7 @@ class Pairs:
         """Each pair's depth on each frame (F, P): its overlap past what it overlaps at rest (`chunk` frames at a time)."""
         wq, wp = capgeo.world_frames(self.sk, rot, pos)
         A, B = capgeo.carry(self.sk, self.bone, self.a, self.b, wq, wp)
-        return np.concatenate([self.overlap(A[k:k + chunk], B[k:k + chunk]) for k in range(0, len(A), chunk)]) - self.rest
+        return (np.concatenate([self.overlap(A[k:k + chunk], B[k:k + chunk]) for k in range(0, len(A), chunk)]) - self.rest) / self.own  # (in the gate's metres: selfhit.own_measure)
 
 
 def seen(sk, far, pairs, lod):
@@ -173,8 +174,9 @@ def check(mod, sk, caps, lod, clips, cloth=(), frames=None, log=print):
     """Every clip measured and said: ({clip: pairs}, the clips with a deep fault). `caps`: the parts' capsules {bone: [a, b, r]}."""
     t = time.time()
     got, said = capfit.gather(mod, sk, caps, lod)
-    pairs = Pairs(sk, got, mod.PARTS, cloth, lod)
-    result = {c[0]: measure(pairs, c, frames) for c in clips}
+    pairs = Pairs(sk, got, mod.PARTS, cloth, lod, own_measure(mod))
+    with ThreadPoolExecutor(os.cpu_count() or 1) as pool:  # (a clip to a core: what takes the time is numpy's, which lets the others run)
+        result = dict(zip([c[0] for c in clips], pool.map(lambda c: measure(pairs, c, frames), clips)))
     log(f'  capsules: {len(got)} ({", ".join(f"{n} {w}" for w, n in said.items() if n)}), {len(pairs.i)} pairs, '
         f'{sum(len(c[1]) for c in clips)} frames, {time.time() - t:.1f} s')
     for name, p in result.items():

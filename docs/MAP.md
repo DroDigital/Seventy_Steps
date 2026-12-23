@@ -512,6 +512,23 @@ New work adds its line here, not to CLAUDE.md.
   carried in each phase, `_clips` the loops, `_blows`, `_fall` with the arrival and the change of phase). In the game: a stoop that takes
   its own time and an arrival that is a rising out of the floor (`stoopSeconds`, `risesOnItsOwn` in `render/models/modelPlayer.ts`; the
   second read by `modelViews.ts`), its own two arms come up out of its marked ground (`RISEN_ARMS`), `CLIP_SOUNDS.ghatanothoa`.
+- 2026-12-23, Cthulhu (Phase 17c; `docs/creature_models/cthulhu.md`): his reshaped blows `cthulhu_*` in `data/bossMovesDeep.ts`, his two
+  star-spawn when he has risen off them (`calls` in `data/schema.ts`, `answerCall` in `systems/bossFight.ts`), the *Alert*'s `burst`
+  (`systems/signatures/cthulhu.ts`), `CLIP_SOUNDS.cthulhu`; `tests/cthulhu.test.ts`. His model: `tools/creatures/creatures/cthulhu*.py`
+  (244 bones: `_source` the Tripo body and what is cut from it, `_flesh` his skin, `_limbs` and `_feelers` the twelve hoses, `_wings` the
+  picture of a wing made a wing, `_weed`, `_eyes`, `_burst` what he bursts into, `_pieces` all that is laid beside the skin, `_body` the
+  weights, `_uv`, `_paint`, `_morphs`; `_pose` a frame's channels to his bones and how he is carried in each phase, `_feel` how the feelers
+  hang, lie and are flung, `_fold` the wings, `_apart` what gives way so that he does not pass through himself, `_life` breath and weight; `_clips` the loops, `_blows`, `_fall` with the arrival, the two
+  changes, the burst and the death).
+- 2026-12-23, for any creature, in `tools/creatures/`: `easeturns.py` (a sudden turn of what hangs shared out over the frames about it: `EASED`)
+  and `relaxed` in `own_charts.py` (a small piece's page laid out by its own shape); a colossus held to the self-hit gate in his own measure
+  (`OWN_MEASURE`, `own_measure` in `selfhit.py`); a body that changes twice in one fight (`STAGES` read
+  by `seams.py`, `swap` by phase in `data/hurt/shape.ts` and `hurt_bake.mjs`).
+- 2026-12-23, for any creature, in the game: an act that brings a body up out of the ground of itself (`rises` in its clip) is its whole pose, and
+  one struck short goes on from there (`comesUp`, `render/models/modelPlayer.ts`); a body beyond the lantern may take more of the night's sky
+  and moon (`NIGHT_READ`, `data/creatureFx.ts`; `render/nightRead.ts`, which follows the hour; `tests/nightRead.test.ts`); and marked ground may send up a ring of another
+  creature's arms (`of`, `many`, `after` in `RISEN_ARMS`; `render/models/modelRisen.ts`, `lend` in `modelViews.ts`; `tests/modelRisen.test.ts`);
+  and a death may move a body drawn as its model otherwise than its picture (`modelMove`, `data/bossDeaths.ts`).
 - 2026-12-22, a petrifying gaze as it is seen (asked by the author; `docs/creature_models/ghatanothoa.md`): `data/stoneGaze.ts` (its
   numbers), `render/stoneGaze.ts` (laid each frame from the rule, `systems/reality.ts` `petrify`), `render/gazeRound.ts` (what stands in
   his way, as wedges of shade on a round of bearings), `render/shaders/stoneGaze.ts` (the light, its shafts, the stare's three beams and the
