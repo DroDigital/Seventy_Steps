@@ -208,4 +208,20 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     sink: far('hasturSink'),
     rise: far('hasturRise'),
   },
+  zkauba: { // (Phase 19a: the clock he carries nowhere to be seen, very quiet, about him; at his arrival its door, the wax gone sideways and put straight, and the key; on `zkauba_unmask` the hush, the wax, a mitten dropped, the claw coming on out of the sleeve, the ribs under the coat, its seams, the mask on the ground, the clothes falling in a heap, the rattle he comes down into his own shape with and the key turned over)
+    tick: near('zkaubaClock', 0.3),
+    joint: near('click', 0.5), // (the second body's, at each step)
+    clock: far('zkaubaClock'),
+    wax: near('eyelidPeel', 0.7),
+    buzz: near('zkaubaBuzz'),
+    hush: near('zkaubaBuzz', 0.7),
+    mitten: near('hasturDry', 0.6),
+    reach: near('zkaubaRattle', 0.6),
+    ribs: near('coatStrain', 0.8),
+    seams: far('zkaubaSeams'),
+    mask: far('zkaubaMask'),
+    heap: far('hasturSink', 0.6),
+    rattle: far('zkaubaRattle', 1.1),
+    key: far('zkaubaKey'),
+  },
 };

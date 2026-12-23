@@ -4355,14 +4355,14 @@ fly instead (decision 4).
 | Blow · weight | W/A/R · pick | Live shape | Performer, source and verdict |
 |---|---|---|---|
 | `zkauba_spell` · 2/0 | 36/1/38 · 4.65–20.94 | 2 bolts, 4° apart, radius 0.27, 13 m/s | **Reshape.** The `key` is turned as in a lock and two signs go off it: “weaving spells”. Pick 0–20.94, so that he answers someone at his feet. |
-| `zkauba_rays` · 1/2 | 46/1/10 · 5.82–25.59 | light 25.88 long | **Keep.** The `key` is levelled in both upper claws: “Bands and rays of colour utterly foreign to any spectrum of our universe”. |
+| `zkauba_rays` · 1/2 | 46/1/10 · 5.82–25.59 | light 25.88 long | **Keep.** The `key` is levelled in his right upper claw, the left (`clawL`) under it: “Bands and rays of colour utterly foreign to any spectrum of our universe”. |
 | `zkauba_rays_2` · link | 28/1/40 · — | light 30.20 long | **Keep.** The same again; the claws only shift their hold. |
-| `zkauba_clock` · 1/1 | 32/1/20 · 6.98–34.89 | gone, then beside you, then `zkauba_hands` | **Re-stage.** The `clock` stands behind him; he “entered the coffin-shaped case and pulled the door shut after” him. It is beside you, and the door is opening. New lesson. |
-| `zkauba_hands` · link | 29/6/33 · — | hit 1.86/0.58/1.30, 180° to −180° | **Reshape.** `clawUR` and then `clawsLow` come round out of the case: a half circle before it, 90° to −90°, over 18 active frames (20 m/s). |
-| `zkauba_prism` · 1/0 | 42/1/46 · 3.49–17.45 | 4 bolts across 72°, one glance off a wall | **Keep.** He drops to a squat, as the tale has him “squatted on his prism”, and fans the `clawUL` across. |
+| `zkauba_clock` · 1/1 | 32/1/20 · 0–34.89 (6.98 as accepted) | gone, then beside you, then `zkauba_hands` | **Re-stage.** The `clock` stands behind him; he “entered the coffin-shaped case and pulled the door shut after” him. It is beside you, and the door is opening. New lesson. |
+| `zkauba_hands` · link | 29/6/33 · — | hit 1.86/0.58/1.30, 180° to −180° | **Reshape.** `clawR`, the key in it, comes round out of the case on a straight arm: 84° to −72° before it, over 18 active frames (18 m/s). The lower claws follow and strike nothing. |
+| `zkauba_prism` · 1/0 | 42/1/46 · 3.49–17.45 | 4 bolts across 72°, one glance off a wall | **Keep.** He drops to a squat, as the tale has him “squatted on his prism”, and fans the `clawL` across. |
 | `zkauba_fan` · 0/1 | 44/1/40 · 3.49–16.28 | 6 bolts across 70° | **Keep.** All four claws are flung open. |
-| `zkauba_sweep` · 0/1 | 46/44/35 · 3.49–17.45 | two lights back to back, 60° to −60°, 15.10 long, 0.75 wide | **Reshape.** One from the `key`, one from `clawUL`, his arms out straight and his whole body turning between them. Pick 0–14.54. |
-| `zkauba_suns` · 0/1 | 44/1/50 · 0–20.94 | 5 marks within 9.71, radius 1.94, one every 11 frames, 48 to fall | **Keep.** He lifts all four claws to the “five multi-coloured suns”, and a light of each colour comes down. |
+| `zkauba_sweep` · 0/2 (0/1 as accepted) | 46/44/35 · 3.49–17.45 | two lights back to back, 60° to −60°, 15.10 long, 0.75 wide | **Reshape.** One from the `key`, one from `clawL`, his arms out straight and his whole body turning between them. Pick 0–14.54. |
+| `zkauba_suns` · 0/2 (0/1 as accepted) | 44/1/50 · 0–20.94 | 5 marks within 9.71, radius 1.94, one every 11 frames, 48 to fall | **Keep.** He lifts all four claws to the “five multi-coloured suns”, and a light of each colour comes down. |
 
 ## 74. The Thing Beyond Erich Zann’s Window
 
@@ -4488,6 +4488,13 @@ thresholds.
 13. **All three join `RECALIBRATED` as they are built,** with today’s health and damage, and are kept above their floors (0.511,
     0.515 and 0.541 lives).
 14. **Work in three groups.** 19a — Zkauba, both bodies and the clock. 19b — the window and Erich Zann. 19c — ’Umr at-Tawil.
+
+## Decided (2026-12-23, Phase 19)
+
+- **Decision**: `"Accept all fourteen decisions as written and start Phase 19a"`: all fourteen recommendations above are
+  adopted as written, and the work goes in the three groups of decision 14. **19a** (`zkauba`, both bodies and the clock) is
+  built. 19b and 19c wait to be asked for; until then the Thing Beyond Erich Zann’s Window and ’Umr at-Tawil keep their
+  sprites, blows, notes and lessons.
 
 ## Phase 19 sources
 

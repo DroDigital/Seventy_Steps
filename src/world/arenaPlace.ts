@@ -61,7 +61,7 @@ export function placeArena(w: WorldLayout, region: RegionDef, p: XZ, a: ArenaSit
   const spread = Math.min(8, a.radius / 3);
   a.bosses.forEach((id, k) => {
     const dx = (k - (a.bosses.length - 1) / 2) * spread;
-    const at = { x: p.x + dx, z: p.z + (a.well ? a.radius / 2 : 0), yaw: Math.PI };
+    const at = { x: p.x + dx, z: p.z + (a.well ? a.radius / 2 : 0), yaw: Math.atan2(front.x, front.z) }; // (it waits facing its gate: tests/bossFacing.test.ts)
     spawn({ id: `boss:${id}`, entity: id, variant: a.variant, region: region.id, at, unique: true, arena: { x: p.x, z: p.z, radius: a.radius } });
   });
 }

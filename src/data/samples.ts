@@ -192,6 +192,17 @@ export const SAMPLE_SETS = {
   hasturMoan: set(takes('hastur_wind', 2), 0.6, [1.38, 1.58]),
   hasturStruck: set(takes('hastur_struck', 2), 0.6, [1.4, 1.58]),
   hasturFall: set(takes('hastur_sink', 2), 0.75, [1.42, 1.58]),
+  // Zkauba's (2026-12-23, Phase 19a; the same): the buzz under the muffler and the hollow rattle under it, the hurt broken off, the clock that keeps no
+  // time (its ticks laid so that no two are as far apart), and of his change the coat's seams, the waxen mask on the stone, the key turned and the
+  // clock's door
+  zkaubaBuzz: set(takes('zkauba_buzz', 2), 0.42, [0.9, 1.08]),
+  zkaubaRattle: set(takes('zkauba_rattle', 2), 0.55, [0.88, 1.06]),
+  zkaubaStruck: set(takes('zkauba_struck', 2), 0.42, [0.9, 1.06]),
+  zkaubaClock: set(takes('zkauba_clock', 2), 0.6, [0.86, 1.02]),
+  zkaubaSeams: set(takes('zkauba_seams', 2), 0.75, [0.88, 1.02]),
+  zkaubaKey: set(takes('zkauba_key', 2), 0.62, [0.9, 1.06]),
+  zkaubaMask: set(takes('zkauba_mask', 1), 0.6, [0.94, 1.04]),
+  zkaubaDoor: set(takes('zkauba_door', 2), 0.62, [0.86, 0.98]),
   // creatures, a family to a set (round 20: data/creatureSounds.ts says whose is whose): calls, cries when struck, and dying
   troll: set(takes('troll', 3), 0.4, [0.85, 1.1]),
   beast: set(takes('beast', 4), 0.55, [0.85, 1.1]),

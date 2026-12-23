@@ -80,7 +80,7 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   hypnos: 'Hypnos, the god of sleep, who haunts a sculptor and his friend. The friend died of the dreams, and the sculptor will not say who he was. There is a face in the marble that is the sculptor\'s.',
   the_outsider: 'A thing out of a vault beneath a decayed castle, rotted, ghoulish, climbed up at last to the lit world. It is what the mirror shows when the mirror is true.',
   terrible_old_man: 'The Terrible Old Man of Kingsport keeps a shelf of bottles with lead pendulums that swing without wind. Three burglars tried his house. The bottles had not been swinging for fun.',
-  zkauba: 'Zkauba of Yaddith, a wizard who has pursued Carter through a hundred bodies, and whose temper is not improved by being outwitted.',
+  zkauba: 'Zkauba of Yaddith, clawed and tapir-snouted, a wizard whose spells keep the bholes in their burrows. Randolph Carter woke one day inside him, and neither has forgiven it. Among men he wears a waxen mask.',
   // The great old ones
   cthulhu: 'Cthulhu waits in R\'lyeh, in the house of the dead one. Dreaming; not dead. The stars come right every so often, and it is easier than anyone expects to wake it.',
   father_dagon: 'Father Dagon: the vast thing from the deeps that the Marshes worship, who will rise out of Devil Reef when the stars are right to raise the sleepers.',

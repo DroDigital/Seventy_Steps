@@ -38,7 +38,7 @@ export const DE_CREATURESLAST: StoryTable = {
   zkauba: {
     "Zkauba the Wizard": "Zkauba der Zauberer",
     "Through the Gates of the Silver Key": "Durch die Tore des Silbernen Schlüssels",
-    "Zkauba of Yaddith, a wizard who has pursued Carter through a hundred bodies, and whose temper is not improved by being outwitted.": "Zkauba aus Yaddith, ein Zauberer, der Carter durch hundert Körper verfolgt hat und dessen Laune sich nicht bessert, wenn man ihn überlistet.",
+    "Zkauba of Yaddith, clawed and tapir-snouted, a wizard whose spells keep the bholes in their burrows. Randolph Carter woke one day inside him, and neither has forgiven it. Among men he wears a waxen mask.": "Zkauba aus Yaddith, mit Klauen und Tapirschnauze, ein Zauberer, dessen Sprüche die Bholes in ihren Gängen halten. Randolph Carter erwachte eines Tages in ihm, und keiner von beiden hat es verziehen. Unter Menschen trägt er eine Maske aus Wachs.",
     "The wizard of Yaddith": "Der Zauberer von Yaddith",
     "Yaddith’s wizard is shaken out of the borrowed flesh.": "Der Zauberer von Yaddith wird aus dem entliehenen Fleisch geschüttelt.",
   },

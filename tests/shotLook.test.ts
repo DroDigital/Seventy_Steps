@@ -65,6 +65,13 @@ describe('shot looks', () => {
     expect(shotLook(undefined).form).toBe('shard');
   });
 
+  it("looses Zkauba's signs in turn: the ones cut in his key, no two in a row the same (2026-12-23)", () => {
+    const forms = [0, 1, 2, 3, 4, 5].map((n) => shotLook('zkauba', false, 'zkauba_fan', n).form);
+    expect(new Set(forms).size).toBe(3);
+    for (let i = 1; i < forms.length; i++) expect(forms[i]).not.toBe(forms[i - 1]);
+    expect(shotLook('hastur', false, null, 5).form, 'who has one shape keeps it').toBe(shotLook('hastur').form);
+  });
+
   it('has no cone left among the shots', () => {
     expect([...SHOT_FORMS]).not.toContain('dart');
     for (const form of SHOT_FORMS) expect(SHAPES[form]().type).not.toBe('ConeGeometry');

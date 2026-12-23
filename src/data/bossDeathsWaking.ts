@@ -171,7 +171,8 @@ export const WAKING_DEATHS: Readonly<Record<string, BossDeath>> = {
   zkauba: {
     lore: 'Through the Gates of the Silver Key: Zkauba, wizard of Yaddith, in whose clawed body Carter came back as the Swami Chandraputra to the room of the coffin-shaped clock that told no earthly time, and went from it by the clock (the end is the Swami\'s; from its hints). He steps back into the clock\'s tall dark, the door shuts on him, the ticking stops.',
     body: { order: 'doors', motion: 'narrow', rim: [0.55, 0.45, 0.25], tint: [0.1, 0.09, 0.08], tintBy: 0.4 },
-    cues: [{ at: 0.05, set: 'click', gain: 0.6, pitch: 0.9 }, { at: 0.25, set: 'click', gain: 0.55, pitch: 0.9 }, { at: 0.45, set: 'click', gain: 0.5, pitch: 0.9 }, { at: 0.65, set: 'creak', gain: 0.6 }, { at: 0.92, set: 'thud', gain: 0.6, pitch: 0.7 }, { at: 0.93, burst: 'dust', n: 10, where: 'feet' }],
+    gore: true, // (2026-12-23, Phase 19a: the clothes a part at a time and two of four thin arms are what a blade may take of him, and what is under them is pale; docs/creature_models/zkauba.md)
+    cues: [{ at: 0.05, set: 'click', gain: 0.6, pitch: 0.9 }, { at: 0.25, set: 'click', gain: 0.55, pitch: 0.9 }, { at: 0.45, set: 'click', gain: 0.5, pitch: 0.9 }, { at: 0.65, set: 'zkaubaDoor', gain: 0.7 }, { at: 0.92, set: 'thud', gain: 0.6, pitch: 0.7 }, { at: 0.93, burst: 'dust', n: 10, where: 'feet' }],
   },
   voice_in_the_tomb: {
     lore: 'The tale of the tomb in the swamp (its title names a man the demo does not hold): Warren went down into the tomb, and up the telephone wire came at last a voice that was not his, deep, hollow, gelatinous, remote: "You fool, Warren is dead!" It says its last up the wire and goes back down where it came from, drawn line by line into the dark under the slab.',

@@ -157,7 +157,7 @@ export const DE_BLOWSMORE: StoryTable = {
   zkauba: {
     "Two bolts, almost one. Step well off their line.": "Zwei Geschosse, fast eines. Tretet weit aus ihrer Bahn.",
     "Two rays of Yaddith, one after the other. Move, then move again.": "Zwei Strahlen von Yaddith, einer nach dem anderen. Bewegt euch, dann bewegt euch wieder.",
-    "The clock strikes and he is beside you, its hands sweeping round. Roll through them.": "Die Uhr schlägt, und er ist neben euch, ihre Zeiger fegen herum. Rollt durch sie hindurch.",
+    "The clock opens beside you, and his claws come round out of it. Roll through them.": "Die Uhr öffnet sich neben euch, und seine Klauen kommen aus ihr herum. Rollt durch sie hindurch.",
     "Four bolts fan out and glance once off the walls. Watch the walls.": "Vier Geschosse fächern sich auf und gleiten einmal von den Wänden ab. Achtet auf die Wände.",
     "Six bolts in a wide fan. Stand in a gap.": "Sechs Geschosse in einem weiten Fächer. Stellt euch in eine Lücke.",
     "Two rays sweep at once, back to back. Roll through the one that reaches you.": "Zwei Strahlen fegen zugleich, Rücken an Rücken. Rollt durch den, der euch erreicht.",

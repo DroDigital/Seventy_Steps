@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { startMove } from '../src/systems/actions';
 import { loose } from '../src/systems/projectiles';
+import type { Variant } from '../src/data/registry';
 import { steps } from './helpers';
 import { bossGame, calm, engage } from './bossHelpers';
 
-function watch(id: string) {
-  const b = bossGame(id, undefined, 8);
+function watch(id: string, variant?: Variant) {
+  const b = bossGame(id, variant, 8);
   engage(b);
   calm(b);
   const log: { type: string; data: Record<string, unknown> }[] = [];
@@ -16,8 +17,8 @@ function watch(id: string) {
 
 describe('the events the effects of a blow keep to (round 51)', () => {
   it('a volley is loosed once for each bolt, and each lands exactly once: on a body, the world, or spent', () => {
-    const w = watch('zkauba');
-    startMove(w.act, 'zkauba_fan'); // its own fan of six (Keziah's, the test's first, was cut on 2026-12-05: she throws nothing)
+    const w = watch('zkauba', 'eldritch'); // (out of his clothes: in them he has no fan, Phase 19a)
+    startMove(w.act, 'zkauba_fan'); // his own fan of six (Keziah's, the test's first, was cut on 2026-12-05: she throws nothing)
     steps(w.g, 200);
     const loosed = w.of('BoltLoosed');
     const landed = w.of('BoltLanded');

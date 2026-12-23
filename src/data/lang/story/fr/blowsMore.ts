@@ -157,7 +157,7 @@ export const FR_BLOWSMORE: StoryTable = {
   zkauba: {
     "Two bolts, almost one. Step well off their line.": "Deux traits, presque un seul. Écartez-vous bien de leur ligne.",
     "Two rays of Yaddith, one after the other. Move, then move again.": "Deux rayons de Yaddith, l'un après l'autre. Bougez, puis bougez encore.",
-    "The clock strikes and he is beside you, its hands sweeping round. Roll through them.": "L'horloge sonne et il est à côté de vous, ses aiguilles balayant autour. Roulez au travers.",
+    "The clock opens beside you, and his claws come round out of it. Roll through them.": "L'horloge s'ouvre à côté de vous, et ses griffes en sortent en balayant. Roulez au travers.",
     "Four bolts fan out and glance once off the walls. Watch the walls.": "Quatre traits s'éventent et ricochent une fois sur les murs. Surveillez les murs.",
     "Six bolts in a wide fan. Stand in a gap.": "Six traits en un large éventail. Placez-vous dans un espace.",
     "Two rays sweep at once, back to back. Roll through the one that reaches you.": "Deux rayons balaient à la fois, dos à dos. Roulez à travers celui qui vous atteint.",

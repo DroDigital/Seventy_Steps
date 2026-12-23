@@ -15,6 +15,10 @@ const ROBED = { priest_flute: 2, priest_veil: 1, summon: 1, priest_mask: 1, prie
 const SLIPPED = { priest_mask: 1, priest_fan: 2, priest_veil: 2, summon: 1, priest_incense: 1 } as const;
 const LAMPLIT = { priest_lamp: 2, priest_mask: 1, priest_veil: 1, priest_sweep: 2, priest_void: 1 } as const;
 
+/** Zkauba's blows (2026-12-23): in the waxen mask and the loose costume; and out of them, with all four claws. */
+const DISGUISED = { zkauba_spell: 2, zkauba_rays: 1, zkauba_clock: 1, zkauba_prism: 1 } as const;
+const UNMASKED = { zkauba_rays: 2, zkauba_fan: 1, zkauba_clock: 1, zkauba_sweep: 2, zkauba_suns: 2 } as const; // (the turning rays and the five suns twice as often as the rest: 2026-12-23, his floor)
+
 export const NAMED = tier('named', [
   {
     id: 'colour_out_of_space', name: 'The Colour Out of Space', source: 'The Colour Out of Space', regions: ['arkham'], canonLooks: false,
@@ -213,8 +217,18 @@ export const NAMED = tier('named', [
   },
   {
     id: 'zkauba', name: 'Zkauba the Wizard', source: 'Through the Gates of the Silver Key', regions: ['beyond'], canonLooks: true,
-    sprite: { silhouette: 'hunched', palette: 'stone', scale: 2.6, eyes: 2, glow: 'purple', gear: ['staff'], body: [0.703125, 0.22] }, // 1.83 m to the crown, not a hunched figure's 2.2 (round 57)
-    ...scripted('caster', phases(ph(1, { zkauba_spell: 2, zkauba_rays: 1, zkauba_clock: 1, zkauba_prism: 1 }), ph(0.5, { zkauba_rays: 2, zkauba_fan: 1, zkauba_clock: 1, zkauba_sweep: 1, zkauba_suns: 1 }, { hooks: ['arena_reconnect'] }))),
+    sprite: { silhouette: 'hunched', palette: 'stone', scale: 2.6, eyes: 2, glow: 'purple', body: [0.703125, 0.22] }, // 1.83 m to the crown, not a hunched figure's 2.2 (round 57); no staff (Phase 19a: the tale gives him none, only the Silver Key)
+    model: { asset: 'zkauba', still: true, husk: true, keeps: ['coat', 'legL', 'legR', 'sleeveL', 'sleeveR', 'mittenL', 'mittenR', 'hat', 'mask', 'muffler', 'clock'] }, // "a waxen mask and loose costume enabling him to pass among men as a human being of a sort", white mittens, the Silver Key; at the change it falls empty and stays (docs/creature_models/zkauba.md)
+    // (2026-12-23, Phase 19a) disguised is his first phase alone; under half his health the wax comes loose, the seams go, and the wizard of Yaddith stands up out of the clothes (his eldritch variant, shown by that phase and never by a failing mind alone); from the change the fight follows the variant's own script below, so the later phase written here is never fought (it keeps the first body's list whole)
+    ...scripted('caster', phases(ph(1, DISGUISED), ph(0.5, DISGUISED, { hooks: ['arena_reconnect'], eldritch: true }))),
     stats: st(4150, 160, 64, 3.4, 2.5, 9), drops: { echoes: 2200 }, insightOnSight: 2, // (round 97: health 2250 to 2850, its highest in the tables) (2026-11-29 calibration: damage 84 to 64)
+    variantByPhase: true,
+    eldritchVariant: {
+      model: { asset: 'zkauba_eldritch', husk: false, keeps: ['key', 'clock'] }, // "rugose, partly squamous, and curiously articulated in a fashion mainly insect-like": four thin arms, a tapir's snout, the key in his right upper claw; he dies into his clock
+      ...scripted('caster', phases(
+        ph(1, UNMASKED, { eldritch: true }),
+        ph(0.5, UNMASKED, { hooks: ['arena_reconnect'], eldritch: true, opening: { move: 'zkauba_unmask', frames: 190, untouched: 150, advance: { window: [150, 176], distance: 0.6 } } }),
+      )),
+    },
   },
 ]);

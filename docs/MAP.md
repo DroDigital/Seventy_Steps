@@ -490,6 +490,18 @@ New work adds its line here, not to CLAUDE.md.
 - 2026-12-23, Phase 19 on paper, Beyond the Gate. [The review](CREATURE_REVIEWS.md#phase-19-decisions) covers §§73–75, the attack
   tables of Zkauba, the Thing Beyond Erich Zann’s Window and ’Umr at-Tawil. The sheets are
   `docs/creature_models/{zkauba,zann_window_thing,umr_at_tawil}.md`.
+- 2026-12-23, Phase 19a, Zkauba: his reshaped blows in `data/bossMovesLast.ts`; his sounds, `public/audio/sfx/zkauba_*` (`samples.ts`,
+  `creatureSounds.ts`, `creatureFoley.ts`). His two models: `tools/creatures/creatures/zkauba*.py` (`zkauba` in the costume, 73 bones;
+  `zkauba_eldritch` out of it, 75; for both, `_pieces` what Tripo made, `_props` claws, limbs and key, `_clock` the clock, `_solve`
+  channels into bones, `_hold` how the key is held and feet step, `_kit` the clock that comes and goes, `_change` the beats of the
+  unmasking, `_paint`; for the first, `_dress` the clothes cut into what falls apart, `_rig`, `_life`, `_blows`, `_fall` his arrival, the
+  empty clothes and his end; for the second, `_flesh` trunk, head and snout joined, `_eldritch_rig`, `_eldritch_life`, `_eldritch_blows`,
+  `_eldritch_fall`); `src/data/hurt/shapes/zkauba{,_eldritch}.ts`; tests/zkaubaBodies.test.ts. A body laid from many closed pieces,
+  thinned piece by piece for its far levels: `tools/creatures/shelled.py`. A scene that shows another of a creature’s bodies for a
+  moment: `glimpse` (`data/cutscenes.ts`, event `BodyGlimpse`, `render/models/modelGlimpse.ts`). Bolts of several shapes, taken in
+  turn: `among` (`data/shotForms.ts`). The shadow under a body stands where its clip has it (`stands`, `render/shadows.ts`). A
+  form with no drawing of its own wears its creature’s: `drawnKey`, `render/sprites/atlas.ts`. A horror
+  waits facing its gate: `world/arenaPlace.ts`, tests/bossFacing.test.ts.
 - 2026-12-22, Phase 18 on paper, Yuggoth. [The review](CREATURE_REVIEWS.md#phase-18-decisions) covers §§69–72, the movesets
   of the man-lizard and the Yekubian and the attack tables of Rhan-Tegoth and Hastur. The sheets are
   `docs/creature_models/{venusian_man_lizard,yekubian,rhan_tegoth,hastur}.md`.

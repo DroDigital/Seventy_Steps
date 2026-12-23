@@ -19,6 +19,7 @@ import type { StingerId } from './sounds';
 import { DEEP_DEATHS } from './bossDeathsDeep';
 import { WAKING_DEATHS } from './bossDeathsWaking';
 import type { MatterId } from './bossDeathMatter';
+import { OWN_ASSET } from './modelAssets';
 
 type Rgb = readonly [number, number, number];
 
@@ -86,9 +87,11 @@ export const DEATHS: Readonly<Record<string, BossDeath>> = { ...WAKING_DEATHS, .
 /** Their order in the shader's tables. */
 export const DEATH_KEYS: readonly string[] = Object.keys(DEATHS).sort();
 
-/** The key of the death a picture `key` (`id` or `id#variant`) dies, if it has one of its own: an eldritch form dies as its horror does, a boss version of a common creature only as itself. */
+/** The key of the death a picture `key` (`id` or `id#variant`, or a form's own file `id_variant`) dies, if it has one of its own: an eldritch form dies as its horror does, a boss version of a common creature only as itself. */
 export function deathKey(key: string): string | undefined {
   if (DEATHS[key]) return key;
+  const file = OWN_ASSET.exec(key); // (a second body asks by its model's file: until 2026-12-23 it was not found, and went as no horror does)
+  if (file) return deathKey(`${file[1]}#${file[2]}`);
   const [id, variant] = key.split('#');
   return variant && variant !== 'boss' && DEATHS[id] ? id : undefined;
 }

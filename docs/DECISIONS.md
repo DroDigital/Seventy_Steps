@@ -5652,6 +5652,73 @@ Decisions 8–12 of Phase 18, as accepted. What they needed beyond their words:
   whole garret (24.3 m) instead of 17.7.
 - Two field notes and three lessons under UNMADE say what the tales do not. Corrections are proposed, none made.
 
+### Phase 19a — Zkauba (2026-12-23)
+
+Decisions 2–4 and 11–14 of Phase 19, as accepted. What they needed beyond their words:
+
+#### His fight and his lesson
+
+- **His blows reshaped as §73 has them**, no damage changed: the two bolts are picked from nought, so that someone at his feet is
+  answered; his claw comes round out of the clock over 18 active frames; the turning rays are picked only where they reach. The
+  table is in `data/bossMovesLast.ts`. The clock’s lesson and his field note are corrected in four languages.
+- **The claw goes from 84° to −72°**, not 90° to −90°: that is as far as an arm on a shoulder goes round without the body going
+  with it. The lower claws follow it and strike nothing: a second hit in the same swing would have been new power.
+- **He steps out of the clock 0.31 m behind his own place.** The game puts him beside you and the clock has to stand somewhere.
+- **He joins `RECALIBRATED`** with today’s health and damage, and is kept above his floor of 0.511 lives (0.57 lives in 117
+  seconds, `docs/BALANCE.md`; before his new blows, 0.50 in 122).
+- **Two things are not as §73’s table had them, and the second is only for that floor.** As proposed, his blows measured 0.46 lives
+  in the finished bodies and failed `tests/balance.test.ts`. (1) His clock may be stepped into from any distance (pick 0–34.89, was
+  6.98–34.89), as Hypnos’s and the High Priest’s steps to your side may: picked only from 7 m it was hardly used, and the claws out
+  of the clock landed once a fight; from any distance, seven to ten times. (2) The turning rays and the five suns are twice as
+  likely in the second body (weight 2, was 1).
+- **For the rebalance: that figure is weak.** It is three fights, and they swing. Eleven settings were tried and the one kept was
+  chosen after seeing them; three of the eleven cleared the floor. Over twenty fights each, all of them cost between 0.48 and 0.63
+  lives: as proposed 0.60 in 99 seconds, as kept 0.55 in 106. So he is not shown to be harder than as proposed, only to clear the
+  table’s three. Over twenty, every setting but one is above the floor.
+- **What he throws is no longer his key.** Three of its signs are cut out of light and taken in turn. His rays were lightning and
+  are the bands of the five suns.
+
+#### His two bodies
+
+- **There is nobody in the costume but his claws and his eyes.** It was generated empty, and is only clothes, wax and mittens over
+  his own small dark head. A man’s body under it would have had to be hidden again at the change.
+- **The clock is in both models**, on bones of its own, drawn to nothing until it is wanted. It has no capsules: it is wood. While it
+  had them, shut about his middle and unseen, it took the blows meant for him.
+- **One generated talon and one length of limb are laid many times**: three talons to a claw, two claws in the costume and four out
+  of it, and every segment of four arms and two legs. The first whole bodies came as skeletons with a crest, so trunk, head,
+  snout, limb and claw were made alone.
+- **Filled out until he read at ten metres.** Thin as the tale has him he looked a skeleton there: the waist, shins, arms and talons
+  are thicker, the snout blunter and the hide calmer than they were drawn.
+- **The wax and the mittens are lit a little of themselves** (`PALLOR`). On his own dark Terraces, by a lantern, there was no face.
+- **What a killing cut takes:** a mitten of the costume; of the wizard, a lower arm at the middle joint, as the sheet has it, or the
+  upper right with the key. The third is mine: every cut from before him meets an upper claw first, and with the lower two alone
+  nothing would ever have come off. The upper left stays on, for it shuts the clock’s door. A cut claw lies still (the sheet had it
+  go on opening and shutting for a second).
+- **Felled in the costume he goes into his clock and only the clothes fall.** The recorded death speaks of the clock alone. The key
+  he drops and the shut clock are what the second body leaves.
+- **Loose clothes and the clock are left out of the self-hit measure** (`LOOSE_LEFT`), as Hastur’s cloth was.
+
+#### What the game learned
+
+- **A scene may show another of a creature’s bodies for a moment** (`glimpse`): behind the first flash of his arrival the wizard
+  stands where the man was, for a third of a second. Only where he is drawn as a model.
+- **A horror waits facing its gate** (`world/arenaPlace.ts`, `tests/bossFacing.test.ts`). It was always turned the same way of the
+  compass, so nine of them (the Black Man, Bokrug, the Colour, the daemon pipers, Edward Hutchinson, the thing at Martin’s Beach, Nug
+  and Yeb, Simon Orne, Zkauba) stood side-on or with their backs to whoever came in, and their arrivals were filmed so.
+- **A second body bleeds and dies as its horror does.** `goreOf` and `deathKey` were asked by the model’s file name, `<id>_eldritch`,
+  and did not know it: the High Priest’s, the Whisperer’s and Zkauba’s second bodies bled the default red and went without their
+  own deaths. All three were photographed as they fall now.
+- **A severed piece has landed only if it lies at the angle it has after the step** (`modelLie.ts`). Asked before it, one throw in
+  five left the Thousand Young’s head resting on its end, about to topple. `tests/modelLie.test.ts` throws it every way.
+- **The shadow under a body stands where its clip has it**, not at its place in the fight: he steps back into his clock, and his
+  shadow stayed out.
+- **A form with no drawing wears its creature’s** (`drawnKey`, `render/sprites/atlas.ts`; `tests/reviewedCreatureAssets.test.ts`).
+  Zkauba’s second body was only ever made as a model, so with the models off, as the game is until he is approved, nothing at all
+  was drawn of him from half his life on. `npm run check` found it; every photograph had been taken with the models on.
+- **His face is `still`**: the wax does not move to his words.
+- `tools/creatures/shelled.py`: a body laid from many closed pieces is thinned piece by piece for its far levels, and no point of a
+  piece may leave that piece’s own bounds. The hat had grown four centimetres in the distance.
+
 ## 2026-12-23: seventeen arrivals (asked for: "complete all 12 and also Hastur, Yig, Nug, Yeb and Bokrug")
 
 Every boss with a 3D model and an arrival scene of its own now does something in it. Five had a clip that no scene played (the Colossus, Medusa, the

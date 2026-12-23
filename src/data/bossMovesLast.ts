@@ -9,16 +9,21 @@
 import { link, own, type OwnTable } from './bossMoveKit';
 
 export const LAST_MOVES = {
+  // (2026-12-23, Phase 19a, with his two models: docs/creature_models/zkauba.md) the Silver Key turned as in a lock, his claws, the coffin-shaped
+  // clock and Yaddith's suns. He answers someone at his feet (`zkauba_spell`, picked from nought, and the clock, as Hypnos and the High Priest
+  // come to your side from any distance); his step is into his clock and out of it
+  // beside you, and his claws come round out of its door, the half circle before it (they went all the way round him); the turning rays are
+  // picked where they reach.
   zkauba: {
-    zkauba_spell: own('projectile', { windup: 36, bolts: { count: 2, spread: 4, radius: 0.25 } }, 'Two bolts, almost one. Step well off their line.'),
-    zkauba_rays: own('beam', { windup: 46, recovery: 10, follow: 'zkauba_rays_2' }, 'Two rays of Yaddith, one after the other. Move, then move again.'),
-    zkauba_rays_2: link('beam', { windup: 28, shot: 28, power: 0.8 }),
-    zkauba_clock: own('teleport', { windup: 32, follow: 'zkauba_hands' }, 'The clock strikes and he is beside you, its hands sweeping round. Roll through them.'),
-    zkauba_hands: link('sweep', { windup: 16, arc: [180, -180], reach: 1.6, power: 0.8 }),
-    zkauba_prism: own('rebound', { bolts: { count: 4, spread: 72, bounces: 1 } }, 'Four bolts fan out and glance once off the walls. Watch the walls.'),
-    zkauba_fan: own('projectile_fan', { windup: 44, bolts: { count: 6, spread: 70, speed: 12 } }, 'Six bolts in a wide fan. Stand in a gap.'),
-    zkauba_sweep: own('sweep_beam', { sweep: { arms: 2, arc: [60, -60], length: 14 } }, 'Two rays sweep at once, back to back. Roll through the one that reaches you.'),
-    zkauba_suns: own('starfall', { marks: { count: 5, ring: [0, 9], stagger: 11, radius: 1.8 } }, 'The five suns of Yaddith fall, slowly, one by one. Step off each mark.'),
+    zkauba_spell: own('projectile', { windup: 36, range: [0, 18], bolts: { count: 2, spread: 4, radius: 0.25 }, by: 'key', from: 'key' }, 'Two bolts, almost one. Step well off their line.'),
+    zkauba_rays: own('beam', { windup: 46, recovery: 10, follow: 'zkauba_rays_2', by: 'key', from: 'key' }, 'Two rays of Yaddith, one after the other. Move, then move again.'),
+    zkauba_rays_2: link('beam', { windup: 28, shot: 28, power: 0.8, by: 'key', from: 'key' }),
+    zkauba_clock: own('teleport', { windup: 32, range: [0, 30], follow: 'zkauba_hands', by: 'clock', from: 'clock' }, 'The clock opens beside you, and his claws come round out of it. Roll through them.'),
+    zkauba_hands: link('sweep', { windup: 16, active: 18, arc: [84, -72], reach: 1.6, power: 0.8, by: 'clawR', from: 'clawR' }),
+    zkauba_prism: own('rebound', { bolts: { count: 4, spread: 72, bounces: 1 }, by: 'clawL', from: 'clawL' }, 'Four bolts fan out and glance once off the walls. Watch the walls.'),
+    zkauba_fan: own('projectile_fan', { windup: 44, bolts: { count: 6, spread: 70, speed: 12 }, by: 'claws', from: 'key' }, 'Six bolts in a wide fan. Stand in a gap.'),
+    zkauba_sweep: own('sweep_beam', { range: [0, 12.5], sweep: { arms: 2, arc: [60, -60], length: 14 }, by: 'key', from: 'key' }, 'Two rays sweep at once, back to back. Roll through the one that reaches you.'),
+    zkauba_suns: own('starfall', { marks: { count: 5, ring: [0, 9], stagger: 11, radius: 1.8 }, by: 'claws', from: 'key' }, 'The five suns of Yaddith fall, slowly, one by one. Step off each mark.'),
   },
   zann_window_thing: {
     zann_gale: own('wind_push', { windup: 24, arc: [180, -180], reach: 3, push: 3 }, 'The wind from the window blows out all round. Guard it.'),

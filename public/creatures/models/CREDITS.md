@@ -363,3 +363,23 @@ Universal License"; no credit is required). The author's painted frames (public/
   01a2a06b-4445-71c4-8326-aaa5440d30cc, part `p1`, GLB export 01a2a06c-c99d-7dda-87df-a81782415cbc; none rigged by Tripo), their
   cutting and joining, the Sign on the clasp, skeleton, weights, morphs, clips, blows, paint and hurt bake made in this
   repository (docs/creature_models/hastur.md).
+- `zkauba.s7m` (Phase 19a, 2026-12-23): Zkauba in his disguise, the suit of clothes, wax mask, hat, muffler, mitten, claw,
+  Silver Key, clock and clock hand generated with Tripo AI on the author's account from the sheet's prompts (text to model;
+  clothes task 01a2a3ea-54e2-73af-add4-bbff95306341, gen `a1`, GLB export 01a2a3ec-8cf0-7718-99e5-20afaeb2ec76; mask task
+  01a2a3ea-dcc8-79be-9154-53f78a85def6, part `p1`, GLB export 01a2a3ee-262c-7d92-b4a8-5302825add6b; hat task
+  01a2a3ea-e034-7c69-9754-79ec946210e4, part `p1`, GLB export 01a2a3ee-27cf-75b9-a702-dced551ddd9d; muffler task
+  01a2a3eb-d520-788e-b10f-517afd19e443, part `p1`, GLB export 01a2a3ef-1587-7f0f-932f-0d5d6f78a8d9; mitten task
+  01a2a3ef-b1f8-7cbe-9cbb-a35c6261bcaf, part `p2`, GLB export 01a2a3f2-ebe7-7d32-85f6-bca2e229dd20, set twice; claw task
+  01a2a3f9-eb0e-728d-ad79-947670e20185, part `p3`, GLB export 01a2a3fe-2aba-7402-8715-3c9e95c18236, its better talon laid many
+  times; key task 01a2a3ea-8d61-7066-ac43-132e84dfaf02, part `p1`, GLB export 01a2a3ec-ac42-71da-9828-d326cd5a511e; clock task
+  01a2a3f2-e828-7465-aea5-5ca29d8a6524, gen `a3`, GLB export 01a2a3f5-eb39-7592-9882-40714edf9092; clock hand task
+  01a2a3ef-b57a-7048-828e-c1bfdea825da, part `p1`, GLB export 01a2a3f2-edbf-7d52-9e01-cbf02213a3c1, laid four times; the
+  head of `zkauba_eldritch.s7m`, below, made small behind the mask; none rigged by Tripo), their cutting and joining, skeleton, weights, clips, blows, paint and hurt bake made in this repository
+  (docs/creature_models/zkauba.md).
+- `zkauba_eldritch.s7m` (Phase 19a, 2026-12-23): Zkauba of Yaddith, the trunk, head, snout and limb segment generated the same
+  way (trunk task 01a2a3f2-dbc9-78f3-a02b-c34b094d44a1, gen `a3`, GLB export 01a2a3f5-cad8-76c4-a7ad-d6f1117c3719; head task
+  01a2a3ea-e751-70fa-9b05-fd654cd57473, part `p1`, GLB export 01a2a3ec-adf6-7526-87a9-be620005a6cc; snout task
+  01a2a3f6-d47c-7a67-8d7b-ae8ac7acc37a, part `p1`, GLB export 01a2a3fa-9f19-7ca7-9343-44b5e1a75de1; limb segment task
+  01a2a3f5-c749-71e6-a38c-2c69ff0267a8, part `p2`, GLB export 01a2a3f8-d2b9-746c-8f96-ce5f7bf74468, laid for every segment of
+  six limbs) with the claw, the key, the clock and the clock hand of `zkauba.s7m`; none rigged by Tripo; their cutting and
+  joining, skeleton, weights, clips, blows, paint and hurt bake made in this repository (docs/creature_models/zkauba.md).

@@ -314,7 +314,12 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
     { hypnos_slumber: 'hypnosBreath', hypnos_hours: 'hypnosClock', hypnos_ray: 'hypnosWhine', hypnos_circle: 'hypnosWhine' }),
   the_outsider: s('zombie', 'wail', 'shriek', 'dieMan', 0.7, 0.8),
   terrible_old_man: s('cackle', 'growlMan', 'hurtMan', 'dieBreath', 0.65, 0.75),
-  zkauba: s('chant', 'roar', 'hurtMan', 'dieMid', 0.72, 0.82),
+  // (2026-12-23, Phase 19a, his own voice, "queerly alien … as if it caused the vocal apparatus some difficulty", "a buzzing sound": no man's cry and no
+  // roar. He buzzes under the muffler as he goes about, rattles hollow as he turns on you, and is struck and felled in the same shell; the key is heard
+  // to turn as each thing leaves it, and his clock before he goes into it)
+  zkauba: s('zkaubaBuzz', 'zkaubaRattle', 'zkaubaStruck', 'zkaubaRattle', 0.92, 1.04,
+    { zkauba_spell: 'zkaubaKey', zkauba_rays: 'zkaubaKey', zkauba_rays_2: 'zkaubaKey', zkauba_fan: 'zkaubaKey', zkauba_sweep: 'zkaubaKey', zkauba_suns: 'zkaubaKey', zkauba_prism: 'zkaubaRattle' },
+    { zkauba_clock: 'zkaubaClock', zkauba_suns: 'zkaubaRattle' }),
   // The great old ones
   cthulhu: s('whale', 'dragon', 'roar', 'dieBig', 0.4, 0.5, { tentacle_burst: 'slime' }),
   father_dagon: s('rumble', 'whale', 'gargle', 'dieBig', 0.62, 0.72),

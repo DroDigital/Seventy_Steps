@@ -43,7 +43,7 @@ import { worldUniforms } from './worldMaterial';
 import { createCreatureGlow } from './creatureGlow';
 import { createModelViews, type ModelViews } from './models/modelViews';
 import { createBossPresence, type BossPresence } from './bossPresence';
-import { CELL, spriteKey, type SpriteAtlas } from './sprites/atlas';
+import { CELL, drawnKey, spriteKey, type SpriteAtlas } from './sprites/atlas';
 import { spriteBatch, reviewedTextures } from './sprites/batch';
 import { SELF_LIT } from '../data/bodyLight';
 import { clipCounts, resolveDirectionalClip, spriteDirection, type DirectionalClip, type SpriteAction, type SpriteDirection } from './sprites/directional';
@@ -69,6 +69,8 @@ export interface CreatureViews {
   readonly presence: BossPresence;
   /** How wide each creature is drawn this frame, in metres: its blob shadow (shadows.ts) is as wide. */
   readonly painted: ReadonlyMap<Entity, number>;
+  /** Where each creature drawn as its model stands this frame, as its clip has moved it: its blob shadow lies there. */
+  readonly stands: ReadonlyMap<Entity, { x: number; z: number }>;
   /** The creatures' models, where the switch shows them (docs/CREATURE_MODELS.md): what was drawn, for the debug read-out. */
   readonly models: ModelViews;
   /** Where the creature's drawing stands, in metres above its feet (with a flyer's hover), for one drawn from the reviewed art; undefined for any other. */
@@ -93,6 +95,7 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
   const clips = new Map(Object.entries(art?.manifest.entities ?? {}).map(([key, entity]) => [key, reviewedClips(entity, key)]));
   const stoops = createStoops(g, art?.manifest);
   const painted = new Map<Entity, number>();
+  const stands = new Map<Entity, { x: number; z: number }>();
   const directions = new Map<Entity, SpriteDirection>();
   const debug: CreatureFrame[] = [];
   const fx = createCreatureFx(g); // how far gone each picture is, how worn, where it was struck (round 83)
@@ -171,6 +174,7 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
     debugFrames: () => debug,
     presence,
     painted,
+    stands,
     models,
     figure(id) {
       const body = models.size(id);
@@ -178,7 +182,7 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
       const model = g.ecs.c.model.get(id);
       if (!model?.startsWith(MODEL_PREFIX)) return undefined;
       const [cid, variant] = model.slice(MODEL_PREFIX.length).split('#') as [string, Variant | undefined];
-      const span = spans.get(spriteKey(cid, variant));
+      const span = spans.get(drawnKey(cid, variant, (key) => spans.has(key)));
       const hover = hoverOf(g.ecs.c.brain.get(id));
       return span && { bottom: span.bottom + hover, top: span.top + hover, rows: span.rows };
     },
@@ -193,6 +197,7 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
       lens = camera.position;
       models.begin(time, camera);
       painted.clear();
+      stands.clear();
       const from = g.ecs.c.transform.get(g.player.id)?.pos ?? { x: 0, z: 0 };
       let n = 0;
       counts.fill(0);
@@ -207,7 +212,7 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
         if (!def || !tr) continue;
         seen.add(id);
         const arrival = arrivals.of(id, isUnroused(g, id), time, g.ecs.c.body.get(id)?.height ?? 2, risesOut(def.assembly?.body));
-        const key = spriteKey(cid, variant);
+        const key = drawnKey(cid, variant, (k) => spans.has(k));
         const entry = art?.manifest.entities[key];
         const bow = entry ? stoops.of(id, key, time) : undefined;
         const beat = time + phaseOf(id); // its own place in its cycles: a pack does not step as one (round 83)
@@ -229,6 +234,7 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
           roofSeen.add(id);
           const drawn = models.size(id);
           painted.set(id, drawn?.across ?? 1);
+          if (drawn?.stands) stands.set(id, drawn.stands);
           if (drawn && deep > 0 && gone.amount < 0.5) glow.halo(x, y + drawn.top / 2, z, drawn.top * BOSS_PRESENCE.halo.size, attackLook(g, id).line, BOSS_PRESENCE.halo.gain * deep * look.opacity * (look.appear ?? 1)); // as its picture's: the colour of its blows about it, deeper by phase (2026-12-04)
           continue;
         }

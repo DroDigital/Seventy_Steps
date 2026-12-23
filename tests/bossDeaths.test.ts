@@ -88,13 +88,16 @@ describe('each horror\'s own death (data/bossDeaths.ts)', () => {
     expect(deathKey('shoggoth')).toBeUndefined();
     expect(deathKey('shoggoth#eldritch')).toBeUndefined();
     expect(deathKey('deep_one')).toBeUndefined();
+    for (const id of ['whisperer', 'high_priest', 'zkauba']) expect(deathKey(`${id}_eldritch`), `${id}'s second body, by its model's file (2026-12-23)`).toBe(id);
+    expect(deathKey('shoggoth_boss')).toBe('shoggoth#boss');
+    expect(deathKey('serpent_man_eldritch')).toBeUndefined();
     DEATH_KEYS.forEach((k, i) => expect(deathStyleOf(k)).toBe(DEATH_STYLE_BASE + i));
     expect(DEATH_STYLE_BASE).toBeGreaterThan(Math.max(...Object.values(FX_STYLE)));
   });
 
-  it('cuts and pools only those whose tale is a blade or a tearing: Wilbur, torn by the dog, and the Gorgon, by the machete', () => {
-    expect(DEATH_KEYS.filter((k) => DEATHS[k].gore).sort()).toEqual(['medusa_gorgon', 'wilbur_whateley']);
-    for (const k of ['medusa_gorgon', 'wilbur_whateley']) expect(goreOf(k)[0]).not.toBe('none');
+  it('cuts and pools only those whose tale is a blade or a tearing, Wilbur, torn by the dog, and the Gorgon, by the machete; and Zkauba, whose thin arms a blade takes as he goes to his clock (2026-12-23, Phase 19a)', () => {
+    expect(DEATH_KEYS.filter((k) => DEATHS[k].gore).sort()).toEqual(['medusa_gorgon', 'wilbur_whateley', 'zkauba']);
+    for (const k of ['medusa_gorgon', 'wilbur_whateley', 'zkauba']) expect(goreOf(k)[0]).not.toBe('none');
   });
 
   it('sets three into stone before they go: Bokrug into his idol, the Great Ones as the face on Ngranek, and Hypnos, who was found a marble head (2026-12-22, Phases 16c and 16d)', () => {

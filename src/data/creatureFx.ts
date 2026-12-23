@@ -119,6 +119,8 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   yekubian: 0.2, // pale grey rings, a purple-rimmed disc and crimson spikes: the share of most pale bodies (three were tried by moon and differed little; 2026-12-22, Phase 18a)
   rhan_tegoth: 0.2, // a dark wet brown hide, black claws and striped locks: stays brown-black by moon rather than greying to lavender (2026-12-22, Phase 18b)
   hastur: 0.2, // a dull old yellow going brown and black: stays yellow by moon rather than greying (2026-12-23, Phase 18c)
+  zkauba: 0.2, // near-black cloth, candle-yellow wax and off-white mittens: each keeps its own colour by moon (2026-12-23, Phase 19a)
+  zkauba_eldritch: 0.2, // a grey wrinkled hide and black claws: stays grey by moon rather than turning blue (2026-12-23, Phase 19a)
   hypnos: 0.2, // a pale face and paler hands on black: by moon the realm's colour turned them turquoise (2026-12-22, Phase 16c)
   bokrug: 0.2, // sea-green stone, then a wet green hide: by moon the idol of Ib greyed to a pale lilac (2026-12-22, Phase 16d)
   great_ones: 0.2, // a warm pale stone skin, an ochre sash, old gold and a dusk-violet hem: each keeps its own colour by moon (2026-12-22, Phase 16d)
@@ -159,7 +161,7 @@ export const RISEN_ARMS: Readonly<Record<string, RisenArm>> = __DEMO__ ? {} : {
  * second body (2026-12-22): its hide is the tale's "greyish-white", which the rim's violet turned to lavender, and it comes out of the
  * first one's silk in mid-fight, so what both of them wear and bare must not change colour on that frame.
  */
-export const MODEL_RIM: Readonly<Record<string, number>> = __DEMO__ ? {} : { high_priest_eldritch: 0 }; // (none in the demo, which has no such priest)
+export const MODEL_RIM: Readonly<Record<string, number>> = __DEMO__ ? {} : { high_priest_eldritch: 0, zkauba_eldritch: 0 }; // (none in the demo, which has no such priest; Zkauba comes out of his coat in mid-fight in the same way: 2026-12-23)
 
 /**
  * By model: how far a body's edge goes to smoke (shaders/skin.ts `uSmoke`): where its skin turns from the eye it is torn away in
