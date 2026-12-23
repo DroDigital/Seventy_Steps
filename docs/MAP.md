@@ -466,6 +466,17 @@ New work adds its line here, not to CLAUDE.md.
   What a killing cut takes off any model, falling until it lies: `render/models/modelLie.ts` (pure: one solid body in the upright
   plane of the blow; `cutLoose`, `fall`, `floorUnder`), called by `modelGore.ts`; `tests/modelLie.test.ts` holds every body a blade
   parts to it.
+- 2026-12-22, Phase 18b, Rhan-Tegoth: his reshaped blows in `data/bossMovesDeep.ts`; his throne, `src/render/ivoryThrone.ts`
+  (`ivoryThroneOn`: the steps, the seat, nine tusks and what is carved on them), which `hallWalls.ts` builds where `hallLore.ts` has
+  `far: 'ivory'`; his sounds, `public/audio/sfx/rhan_*` (`samples.ts`, `creatureSounds.ts`, `CLIP_SOUNDS.rhan_tegoth`).
+  His model: `tools/creatures/creatures/rhan_tegoth*.py` (107 bones; `_pieces` the globe, the head, its eyes and gills cut from
+  Tripo’s; `_tubes` a limb, a lock or a filament drawn out straight and laid along any line; `_limbs` one limb and claw six times,
+  one lock eight and the hide; `_fur` the filaments; `_whole` all of it joined, with `twins` and `lighter`; `_arc` the curve of a
+  limb, one for the rest pose and every frame; `_rig`, `_solve` channels into bones; `_morphs` the fur’s waves, the gills, the lids,
+  the hide wrung; `_life` how he is carried in each half and what never rests; `_ways` the ways a blow is keyed by; `_gait`,
+  `_clips`, `_blows`, `_feast` the three in a row, `_fed` the second half’s, `_fall`, `_phase` his arrival and the wringing;
+  `_paint`); `src/data/hurt/shapes/rhan_tegoth.ts`. A piece laid many times has one place on the page: `twins` in a creature’s
+  module, `shared` in `tools/creatures/mesh_alt.py`; a body that thins its own far levels: `lighter` in its module (`build.py`).
 - 2026-12-22, Phase 18 on paper, Yuggoth. [The review](CREATURE_REVIEWS.md#phase-18-decisions) covers §§69–72, the movesets
   of the man-lizard and the Yekubian and the attack tables of Rhan-Tegoth and Hastur. The sheets are
   `docs/creature_models/{venusian_man_lizard,yekubian,rhan_tegoth,hastur}.md`.
@@ -586,4 +597,23 @@ New work adds its line here, not to CLAUDE.md.
   `_limb` (a bull seal's forelimbs), `_veil` (the mask on the new head), `_slid` (the robe down about its haunches), `_girt` and
   `_hang` (robe and mask borne out by the bulk), `_join`, `_flesh` (it swells, draws in and ripples), `_gives` (it gives way
   before its own paws), `_kit` (the words it is keyed in), `_clips`, `_blows`, `_lamp`, `_fall`, `_paint`, `_shade`;
+  `src/data/hurt/shapes/<id>.ts` for each.
+- 2026-12-22, Bokrug and the Great Ones (Phase 16d; `docs/creature_models/{bokrug,great_ones}.md`): what a horror's blow gathers as it
+  winds up, `data/blowAir.ts` (`BLOW_STREAMS`, `BLOW_ECLIPSES`: Bokrug's lights under the lake, the vapour at a Great One's hem, the
+  eclipse before its stars), drawn by `render/blowAir.ts` (from `render/bossFx.ts`) and `render/eclipse.ts` (last in `render/atm/sky.ts`);
+  a sweep that is a look, `BEAM_GAZES` (`data/beamStyles.ts`), its rays from the eyes to the line it sweeps (`render/gazes.ts`,
+  `render/beams.ts`; `eyesOf`, `render/models/modelWeather.ts`); `tests/blowAir.test.ts`. Both arrive, change and fall by acts of their own
+  (`arrive`, `phase`, `death`) with six sounds (`public/audio/sfx/{bokrug,great}_*`, ElevenLabs; `data/creatureFoley.ts`), and both fall
+  into stone (`sets`, `data/bossDeathsDeep.ts`). Shared tools of `tools/creatures/`: `mesh_sew.py` (a part cut away clean and its rim
+  sewn to another's, or capped), `lids.py` (an eye's lids on a head made in one skin), `tripo_field.py` `filled` and
+  `tripo_shaped.py` `far` (a great body on a fine grid), and a page cut where its maker says (`charted` and `STRETCH` in a creature's
+  module, `laid` in `uv_charts.py`, `mesh_alt.py`); in `creatures/`, `hypnos_fingers.py` and `hypnos_mouth.py` serve any hand and any
+  shut mouth.
+  The models, in `tools/creatures/creatures/`: `bokrug*.py` (his bones; `_body` Tripo's lizard shaped and joined with the fin and the
+  weed, `_fin` its spines and web, `_weed` four fronds laid as wet weed lies, `_skin`, `_charts`, `_morphs` the throat, the breath,
+  the eyes and the waking, `_paint` the idol's page and the god's, `_ways` how eleven metres of him are keyed, `_clips`, `_blows`,
+  `_fall` stagger, coming, waking and end); `great_ones*.py` (its bones; `_body` two dancers and the face of Ngranek made one, `_shells`
+  the list of all it is made of, `_cloth` gown, mantle and sash, `_hair` seven locks and the lobes of its ears, `_regalia` crown and
+  halo, `_hands`, `_mouth` its shut lips cut, `_face` the shapes, `_skin`, `_air` what hangs plumb and what streams up, `_feet` it stands on
+  the balls of its feet, `_charts`, `_paint`, `_ways`, `_clips`, `_blows`, `_fall` wounds, coming, change and end);
   `src/data/hurt/shapes/<id>.ts` for each.

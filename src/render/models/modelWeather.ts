@@ -1,6 +1,6 @@
 /**
  * What a body drawn as its model gives the rain and how far its picture steps (2026-12-02, docs/CREATURE_MODELS.md "Treatments"):
- * the top of its head, where the rain breaks on it (render/bodyWeather.ts), from its own anchors rather than a billboard's top; and a
+ * the top of its head, where the rain breaks on it (render/bodyWeather.ts), and its eyes, from its own anchors rather than a billboard's top; and a
  * texel of the art it was drawn in, in metres, which a failing mind's slips and the wavering under the sea move it by, as they moved its
  * picture by whole texels (shaders/skin.ts, data/creatureFx.ts MIND_SLIP). Pure: no Three.js.
  */
@@ -46,5 +46,14 @@ export function gazeOf(model: CreatureModel, mats: Float32Array, out?: { x: numb
   if (!three) return undefined;
   const at = out ?? three.map(() => ({ x: 0, y: 0, z: 0 }));
   three.forEach((a, i) => pointOn(mats, 0, a.bone, a.at, at[i]));
+  return at;
+}
+
+/** Where a body drawn as `model` has its eyes now, between the two: undefined for a model with no such anchor (a look leaves from there: render/gazes.ts). */
+export function eyesOf(model: CreatureModel, mats: Float32Array, out?: { x: number; y: number; z: number }): { x: number; y: number; z: number } | undefined {
+  const a = model.anchors.find((n) => n.name === 'eyes');
+  if (!a) return undefined;
+  const at = out ?? { x: 0, y: 0, z: 0 };
+  pointOn(mats, 0, a.bone, a.at, at);
   return at;
 }

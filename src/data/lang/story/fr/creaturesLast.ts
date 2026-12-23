@@ -87,7 +87,7 @@ export const FR_CREATURESLAST: StoryTable = {
   rhan_tegoth: {
     "Rhan-Tegoth": "Rhan-Tegoth",
     "The Horror in the Museum": "L'Horreur dans le musée",
-    "Rhan-Tegoth, the Horror in the Museum: a pallid, six-limbed, ruffed thing on a black throne in a wax museum, fed on blood.": "Rhan-Tegoth, l'Horreur dans le musée : une chose blafarde, à six membres et à collerette, sur un trône noir dans un musée de cire, nourrie de sang.",
+    "Rhan-Tegoth, the Horror in the Museum: ten feet high even crouched, six-limbed, its whole dark hide a fur of little mouths. It came from the warm seas of Yuggoth, and it starts forward from an ivory throne when it has been fed.": "Rhan-Tegoth, l'Horreur dans le musée : dix pieds de haut même accroupi, six membres, et tout son cuir sombre n'est qu'une fourrure de petites bouches. Il vint des mers chaudes de Yuggoth, et il s'élance d'un trône d'ivoire quand on l'a nourri.",
     "He woke in a wax museum": "Il s'éveilla dans un musée de cire",
     "Back on its ivory throne, it waits for a feeding that will not come.": "De retour sur son trône d'ivoire, il attend un repas qui ne viendra pas.",
   },
@@ -101,7 +101,7 @@ export const FR_CREATURESLAST: StoryTable = {
   bokrug: {
     "Bokrug": "Bokrug",
     "The Doom that Came to Sarnath": "La Malédiction de Sarnath",
-    "Bokrug, the great water-lizard of Ilarnek, whom the people of Sarnath killed and mocked, and whose children took back the city on an old night of the moon.": "Bokrug, le grand lézard aquatique d'Ilarnek, que le peuple de Sarnath tua et railla, et dont les enfants reprirent la cité par une vieille nuit de lune.",
+    "Bokrug, the great water-lizard, whose sea-green idol the beings of Ib danced before. Sarnath slew them, took the idol, and kept a rite in detestation of Bokrug a thousand years, until DOOM came to Sarnath.": "Bokrug, le grand lézard aquatique, devant l'idole vert de mer duquel dansaient les êtres d'Ib. Sarnath les massacra, prit l'idole et célébra mille ans durant un rite d'exécration de Bokrug, jusqu'à ce que la MALÉDICTION frappe Sarnath.",
     "The great water-lizard of Ib": "Le grand lézard aquatique d'Ib",
     "The water-lizard is avenged no more. Sarnath’s doom is done.": "Le lézard aquatique ne sera plus vengé. La malédiction de Sarnath est accomplie.",
   },

@@ -148,4 +148,29 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     breath: far('trunkBreath'),
     roar: far('trunkRoar'),
   },
+  bokrug: { // (Phase 16d, his `phase`: the stone he has lain in straining over him and cracking across, the bellow he wakes on, and the great fin going up web after web)
+    strain: near('bokrugStrain'),
+    crack: far('bokrugCrack'),
+    bellow: far('bokrugBellow'),
+    fin: near('bokrugFin'),
+  },
+  great_ones: { // (Phase 16d, its `phase`, "I am falling into the sky!": the wind that gathers up its gown, and the howl it is torn off the ground with)
+    gust: near('greatGust'),
+    howl: far('greatHowl'),
+  },
+  rhan_tegoth: { // (Phase 18b: at his arrival the small mouths at their meal, the lids opening, the breath he draws and his sniffing toward you; in his `phase` the mouths fastening as one, the hide wrung and cracking, the breath, the trumpet on the break, the hide flung down and gone to flakes, and his weight coming onto six feet)
+    drink: near('rhanDrink'),
+    suck: near('rhanSuck', 0.7), // (at rest over his meal, and what the embrace takes)
+    lids: near('polypLids', 0.7),
+    draw: near('rhanFill', 0.7),
+    sniff: near('rhanSniff'),
+    fasten: far('rhanDrink', 1.1),
+    wring: far('rhanWring'),
+    crack: far('rhanCrack'),
+    fill: far('rhanFill'),
+    trumpet: far('rhanTrumpet'),
+    flop: far('rhanFlop'),
+    crumble: near('rhanCrumble'),
+    heave: far('priestHeave'),
+  },
 };

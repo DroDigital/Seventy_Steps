@@ -4346,6 +4346,68 @@ All thirteen decisions of Phase 18 adopted as written (the author: “Accept all
   pictures of cuts taken before today show their pieces less fallen than the game does.)
 - `fxlab.volumes` stopped at 4,096 lines, and a body of a hundred capsules took them all, so the sphere that wounds was not drawn.
 
+### Phase 18b — Rhan-Tegoth and his throne (2026-12-22)
+
+Decisions 1, 5–7 and 10–12 of Phase 18, as accepted. What they needed beyond their words:
+
+#### His fight, his note and his place
+
+- **Seven of his nine blows reshaped as §71 has them**, no damage changed: the embrace held open ten frames, the proboscis no
+  longer than it is, the sweeps spread over 14, 10 and 10 frames, the charge over 30, the pounding wound up 40. The table is
+  in `data/bossMovesDeep.ts`; his note and three lessons (the embrace, the charge, the trumpet) are corrected in four
+  languages.
+- **He joins `RECALIBRATED`** with today's health and damage, and is kept above his floor of 0.493 lives: his fight costs the
+  test's fighter 0.57 lives, where it cost 0.50.
+- **The block at the far side of his hall is gone** (`arenaStyles.ts`): it stood before the far wall, in front of the throne.
+- **The throne is a piece of the wall, as the dark seat was**, and only drawn: 4 m wide and 5 m high. The High Priest keeps
+  the dark seat. His hall is the darkest of the realm's, and unlit ivory was not to be seen across it, so it has a little
+  light of its own (`out.faint`).
+
+#### His body
+
+- **Every piece is Tripo's and was made alone**: the great globe of the first body it made, a head, one limb, one claw, one
+  lock, one tuft of the fur, one hide. All six limbs are the one limb, all eight locks the one lock, and each of the 702
+  hairs of his coat is a filament of that tuft. The skeleton, 107 bones, is ours.
+- **The head has one great fold of gill a side**, not the three asked for; the fold is laid twice more behind it, on the
+  globe, which is what the tale's "lateral system" looks like from the side.
+- **The proboscis is his head's own**, as long as half the head: "foot-long" on a body of ten feet. It stretches in the stab.
+- **The limb's paw came with three fingers**, so it is cut away and a crab's claw made alone stands there.
+- **His colours were found by two lights.** At the words' own colours he was a toy by the lantern: a white striped trunk, a
+  zebra's locks, round startled eyes. Near black, he was not to be made out in his own hall. He is a wet brown between the
+  two, his eyes clouded and sunk a third under their rims.
+- **On his flanks the hairs lie flat and a little longer.** Standing straight out, as on his back, they were seen end on from
+  the side and he looked bald there.
+- **A killing cut takes nothing off him.** The sheet had it take the proboscis, a front limb or a lock. But his recorded
+  death turns him whole to the wax he was taken for, decision 10 keeps the deaths, and a horror that dies its own death is
+  parted by a blade only where that death says so (`gore` in `data/bossDeathsDeep.ts`; `tests/modelGore.test.ts`).
+- **The hide has creases, stains and holes, and nothing else.** No face, no hand, no blood (decision 6).
+
+#### How he moves
+
+- **A limb is a rope with a spine in it**: five bones of one length, the bend shared over all the joints, so that no frame
+  shows an elbow.
+- **He sets his front pair wide while the central pair is between it and him.** As first keyed, each front limb walked
+  through the central one beside it, and in the sweeps through his own cheek: eleven clips. The central pair hangs lower now,
+  slung under his breast, the front pair stands 12 cm wider, the sweeps go under his chin and the other front claw steps out
+  of their way.
+- **Loose parts** to the self-hit gate: his fur, his locks and the hide he holds. Soft ones: the globe and the head.
+- **The three blows in a row are one motion** keyed from end to end and cut in three, so that each goes on where the last
+  left off.
+
+#### His sounds
+
+- **Nineteen recordings made for him** with ElevenLabs (credited in `public/audio/CREDITS.md`): wet paws, sniffing, the small
+  mouths, the hide wrung, a cracked trumpet. The library's troll and its bellow are gone from him. Chosen from their
+  pictures, not by ear.
+
+#### What the tests and the tools were taught (Phase 18b)
+
+- `tools/creatures/mesh_alt.py` `shared`: a body that lays one piece many times (`twins`) gives it one place on the page.
+- `tools/creatures/build.py`: a body may thin its own far levels (`lighter`). Blender's collapse made shreds of 702 hairs;
+  his coat loses whole hairs instead, and those that stay grow thicker.
+- `tests/hurtShapes.test.ts` has him solid to his rim, beside the Dunwich Horror; `tests/modelMorphs.test.ts` and
+  `modelActs.test.ts` name him among the bodies they look at.
+
 ### Phase 16 on paper — the Dreamlands (2026-12-21)
 
 - "Phase 16" read as the next realm of the programme (CREATURE_MODELS §15, by realm in the order met). `REALM_RING` lists
@@ -5180,3 +5242,144 @@ Against one who rolls from half their blows the losses are the same (−89%, −
   their time (`modelActs`), hair that whitens (`modelMorphs`), stone that breaks without a flash (`fxKit`, `matterLook`).
 - **Every body with clips for a later phase says where that phase's act lays them on**, and that frame does not jump (`modelActs`); Hypnos's hair is
   as white as the act has it on every frame he is drawn (`modelMorphs`, through the player and not the clip alone).
+
+
+### Phase 16d — Bokrug and the Great Ones (2026-12-22)
+
+The last two of Phase 16's four horrors (decision 11), a model each. (The message that began this phase read "start 16c", after 16c was merged and 16d
+was named as the next: it was taken for 16d, and that was said at once.) What the data, the shared code and the sounds needed beyond the decisions,
+and what was invented where the tales are silent:
+
+#### Bokrug is his own idol, walking (docs/creature_models/bokrug.md)
+
+- **Idol, god, idol.** The tale shows no living Bokrug, only "a sea-green stone idol chiselled in the likeness of Bokrug, the great water-lizard". So
+  the first half of the fight is against that idol: blank-eyed, flat along the ground, the fin laid. At half his life the living colour runs back off
+  his jaws over the stone, he goes high on his forelegs and the fin stands up. His death lays him down as his idol lay, and the game sets him in
+  sea-green stone (`sets`, `data/bossDeathsDeep.ts`).
+- **He has a second page** (`TURN`), the second creature with one after Hypnos: a tint could not bring wet hide out of carved stone. It costs its
+  bytes and one more texture read, for him alone.
+- **The arena keeps its small lit idol of Ib.** It is the arena's own (`data/arenaSetsEarth.ts`), and now a likeness of who comes.
+- **His beard is lake-weed, a Tripo part**: "an exceedingly ancient idol coated with seaweed". Five of the twenty-one pictures studied gave him
+  tentacles, for which the tale has no word. Four fronds of one generated bunch are straightened, pressed and cut to ruffled strips.
+- **His fin is a Tripo part of its own**; the stiff sail and the chin's feelers that came with the body are cut away. Three takes were made and the
+  first is the one used, thinned, with its net of strings closed and its ten spines' heights drawn again.
+- **Changed from what was generated**: the muzzle widened and blunted to the loose broad mouth the tale gives the beings of Ib who danced before him,
+  the blank eyes made to bulge as theirs do, the head grown 1.22 times, the tail made half as long again and deeper, so that head and tail cover the
+  4.17 m his blows reach. Tripo's painted light is taken out of the hide.
+- **Invented, to fit** (he does nothing in the tale): the staging of all seven blows, the coming, the waking and the fall; a newt's walk and a
+  lizard's trot; the woken god's blotches, clay-yellow belly, rust-edged fin and slit eyes, which are a newt's. His eyes are not lit.
+- **His field note is the tale's now** (decision 4), in four languages. The old one made him Ilarnek's, killed by Sarnath and avenged by children; he
+  is the idol the beings of Ib danced before, which Sarnath took, and the doom that came after a thousand years.
+- **The woken trot was changed for a touch that was no graze**: a forearm and a shin passed 5 cm into each other on seven frames of every stride. His
+  hind knees are turned out clear of the elbows before them.
+- **His palest colours are laid darker than they were painted**: by the investigator's lantern the stone and the throat burnt to plain white.
+
+#### A Great One is a dancer (docs/creature_models/great_ones.md; decision 8)
+
+- **The face is Ngranek's, the body a dancer's.** "Those long narrow eyes and long-lobed ears, and that thin nose and pointed chin" (The Dream-Quest
+  of Unknown Kadath) on one of those who "dance reminiscently on the summit under a clear moon" (The Other Gods). It is neither man nor woman.
+- **It must not read as an image of any living faith**: the crown is a band with spires like the crags of its mountain, the halo a thin plain ring
+  that gives no light, and there is no veil, no beard, no topknot, and in no clip are both arms held out straight to its sides.
+- **At half its life the sky takes hold of it, and keeps it.** Decision 8 asks for the crown and the halo, and the phase already opened the hidden
+  platforms under you: "I am falling into the sky!" is Barzai's own cry in the tale. From then all that hangs on it streams upward, its feet are off
+  the ground, and its face has "grown stern".
+- **Six generated pieces are one body**: the gowned dancer; the shins and feet of a barefoot one; the face; crown, halo and mantle. All that is code
+  is where they are cut and laid.
+- **Changed from what was generated**: the breast flattened, the forearms and the hands made longer, the neck shortened; two strands of each long ear
+  lobe grown into one; the left ear given the right one's colours; the hairline drawn again; the gown flared and its hem lifted off the feet; the
+  mantle's sleeves left off; the halo laid evenly along its own outline; the crown closed to one shell; the lips, shut in one skin, cut apart with a
+  dark pocket behind.
+- **Invented, to fit**: every blow as a figure of its dance; the crown afloat a hand above its hair in the second phase; that it stands always on the
+  balls of its feet; the two locks before its shoulders, which rise as the sprite's horns stood; the ring of the old dance it makes as it waits, and
+  its leaps from foot to foot ("will prance and jump with antique mirth").
+- **Its skin and gown were darkened twice** after pictures in the running game: by the moon, and by the lantern, a paler stone burnt to white.
+
+#### The stamp and the reap (decision 8)
+
+- **Brought to its limbs as §65 proposes**: both land 2.4 m before it (they were 4.0 and 4.5 m), the stamp 1.6 m wide with 1.6 m of travel, the reap
+  1.25 m with 1.0 m. The reap is picked within 4.5 m, the stamp within 6 as before.
+- **The travel costs each its warning**: a body that carries itself is told a frame longer for every metre (`PACE.lunge`, `data/bossPace.ts`). So the
+  stamp's 39/5/44 frames are 41/5/44 and the reap's 35/6/38 are 36/6/38, and the clips are keyed to these. The stamp's harm is as it was; the reap's
+  comes to 63 for 62, for a blow told longer is let weigh a little more (`quickWeight`, the same file).
+
+#### What gathers for a blow, and a look (render only)
+
+- **Three of the re-stagings are told by the air and not by the body**, so three moves have a line in a new table (`data/blowAir.ts`), each beside the
+  tale's words for it. Nothing of a blow's judgement is touched: no reach, frame or number.
+- **Lights come in to Bokrug under the lake** as he draws the doom ("weird lights were seen over the lake", "strange lights on the water"): pale
+  green, low over the water, from 12.5 m round, with a light kept up beneath him.
+- **Vapour gathers at a Great One's hem** before it goes, stands where it was and is there where it comes ("casting pale vapours over the slopes"). It
+  is laid grey, not white: at a paler first try, several puffs deep, the Dreamlands' colours burnt it to yellow.
+- **The moon and the sky go dark before the stars fall** (`render/eclipse.ts`): "upon the moon hath sunk an eclipse foretold in no books of men or of
+  earth's gods". The dark comes by the blow's own frames, holds until its last star has landed, and passes in 1.5 s. It leaves the stars and the
+  investigator's lantern; the first try hid the god too, and was eased.
+- **They are laid by the move's own frames, not by how often the screen is drawn**, so a slowed or stepped fight looks as a full-speed one does.
+- **The glance leaves its eyes** (`BEAM_GAZES`, `render/gazes.ts`): "Stern and terrible shone that face that the sunset lit with fire". A beam is
+  judged along a line a metre over the ground from the caster's own axis, three metres under these eyes. So five rays come down from the eyes to that
+  line, the nearest 1.3 m out, and the line is lit from there on; no light leaves the gown. Its colour is the sunset's, and its eyes are lit for that
+  one blow (`FAR_READ`); they are dark at every other time.
+- **The gold ring of light as it comes out of its cloud is every teleport's** and was left for the effects rework (docs/FX_FIDELITY.md).
+
+#### How hard they press, measured (decision 10)
+
+- **Both stay out of `RECALIBRATED`, and neither health nor damage was turned.** The balance bot at the standing a person meets them with, thirty-six
+  fights (the table's three starts, twelve bots); "before" is the same on the data and the bodies of the last merge. The Great Ones' are let off the
+  false floor (`waive`, as the table does):
+
+  | | lives | floor | seconds | health | damage | heaviest blow |
+  |---|---|---|---|---|---|---|
+  | Bokrug before | 0.53 | 0.485 | 94 | 4550 | 56 | 19% |
+  | Bokrug now | 0.60 | 0.485 | 104 | 4550 | 56 | 19% |
+  | the Great Ones before | 0.59 | 0.489 | 84 | 4650 | 56 | 21% |
+  | the Great Ones now | 0.58 | 0.489 | 84 | 4650 | 56 | 21% |
+
+- **Woken, Bokrug stands 0.6 m further forward** (`ONWARD`, `tools/creatures/creatures/bokrug.py`). First he rose where the idol lay. The ground he
+  keeps others off is a circle of 2.7 m, and the idol's low head fills the front of it; with the head lifted, his claws stood three quarters of a
+  metre within its edge, and his breast over them. Of the bot's swings in his second phase 35% landed where 76% had, a fight took 151 s and 0.87
+  lives, and a person would have cut the same air. Now he comes forward as he wakes, a step of every foot, and his claws stand at that edge: 63% land,
+  a blow from straight before him with 0.85 m to spare (it was 0.25; most horrors give about a metre). His poses and his blows are as they were.
+- `tests/hurtShapes.test.ts` held only a creature's first stance to the blade's reach. It holds every phase's now.
+
+#### What they sound like
+
+- **Every sound they had is kept**: decision 11 keeps all but those the reviews name, and §64 and §65 name none.
+- **Six recordings are new, for the two changes of phase alone** (ElevenLabs' sound effects, on the author's paid plan; two takes a prompt, chosen by
+  measurement; `public/audio/CREDITS.md`): the stone straining, its crack, the bellow he wakes on and the fin going up; the wind that gathers under
+  the gown, and the howl.
+- **Their steps are their own** (`OWN_STEP`): Bokrug's a broad wet slap, the Great One's a bare sole, light, where its height would have had it tread
+  as a giant does.
+
+#### The tools, raised for every creature
+
+- **A page may be cut where its maker says** (`charted`, `STRETCH`, `laid`; `uv_charts.py`, `mesh_alt.py`). A hide of warts, and a gown of folds, were
+  cut by the way their faces turn into many small scraps, each with its lost border. Bokrug's hide now lies in 145 pieces, and 49% of his page is
+  used.
+- **A mesh may be cut and sewn** (`mesh_sew.py`), and a great body measured on a fine grid near its surface only (`tripo_field.py` `filled`,
+  `tripo_shaped.py` `far`): Bokrug's eleven metres at three centimetres.
+- **Hypnos's fingers, lips and eyelids serve any body** (`hypnos_fingers.py`, `hypnos_mouth.py`, `lids.py`). His own file is as it was.
+
+#### A fault of the engine, mended
+
+- **A struck part's spring is reckoned in steps of a sixtieth** (`MODEL_GORE.step`, `render/models/modelGore.ts`). Taken in one step however long, it
+  grew without end under thirteen drawn frames a second, so that on a slow machine a creature struck in its trunk was spun over. It was so for every
+  model, and was found in the photographs of Bokrug's fall, which the camera draws rarely. At sixty frames a second nothing is changed.
+  `tests/modelGore.test.ts` holds it.
+
+#### Left as they are, for the author's eye
+
+- **Loose parts** (`LOOSE_PARTS`; the author: "those selfhits are not even noticable, so leave them and keep it as a decision."): Bokrug's `weed`,
+  which lies on the hide it is set in, and his `fin`, laid along his back in folds; the Great One's `mantle`, `sash`, `hair`, `crown` and `halo`.
+- **Seen only from within a hand's breadth**: a slight difference of tone at the corner of the Great One's jaw before each lobe, the mantle's front
+  edge as a thin sliver over its right shoulder, and a pale fleck on the gown under the sash's end.
+- **Close to the lantern the set stone still burns pale.** Its paint is within a tenth of the idol's own; it is the lantern's light on it.
+- **The six sounds were judged by their waveform and spectrum**, not heard in the game.
+
+#### What the tests were taught (Phase 16d)
+
+- `tests/hurtShapes.test.ts` allows the half millimetre that the bake's rounding makes: Bokrug's tolerance is 49.5 mm and is written to the
+  millimetre.
+- **Both idles were made longer** (the dancer's 640 frames, the god's 560), so that the Great One is, for most of the time, where its blows are
+  judged: the same test holds that, and a dance that never comes to rest did not pass it.
+- `tests/modelMorphs.test.ts` holds that he is woken in his second phase alone and stone again as he falls, and that its face is stern from the change
+  on and its eyes lit in the glance alone; `bossDeaths` that three horrors set into stone; `modelActs` and `modelDrapeBuilt` name both.
+- **New**: `tests/blowAir.test.ts` (streams, the eclipse, and the look that leaves the eyes).

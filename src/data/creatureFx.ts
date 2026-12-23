@@ -76,6 +76,7 @@ export const FAR_READ: Readonly<Record<string, FarRead>> = {
   rat_swarm: { from: 4, to: 12, sheen: 1.15, glow: 0, marks: 0 }, // the grey-tipped backs (2026-12-04: the frames' red eyes are gone, lit of nothing in the tale)
   being_from_beyond: { from: 7, to: 20, sheen: 0.6, glow: 0, marks: 0 }, // its wet skin catching the light (2026-12-04: its lit motes and the drops at its threads' ends are gone: the tale gives it no light)
   high_priest_eldritch: { from: 10, to: 22, sheen: 0, glow: 0, marks: 40, halos: { prefix: 'flame', rgb: [1, 0.62, 0.24], size: 0.16 } }, // the merchant's "small clay lamp", lit in its last phase: the flame's own light about it, and none until it burns (2026-12-22, Phase 16c)
+  great_ones: { from: 10, to: 22, sheen: 0, glow: 0, marks: 40, halos: { prefix: 'glow', rgb: [1, 0.5, 0.22], size: 0.2 } }, // "that face that the sunset lit with fire": its eyes, alight for its glance alone (2026-12-22, Phase 16d)
 };
 
 /**
@@ -107,7 +108,10 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   wamp: 0.2, // earth-brown hide and orange-brown webs: stays brown by moon, as the zoog (2026-12-21, Phase 16b)
   venusian_man_lizard: 0.08, // frog-green hide and a yellow-green belly: by moon it washed to a grey white (2026-12-22, Phase 18a)
   yekubian: 0.2, // pale grey rings, a purple-rimmed disc and crimson spikes: the share of most pale bodies (three were tried by moon and differed little; 2026-12-22, Phase 18a)
+  rhan_tegoth: 0.2, // a dark wet brown hide, black claws and striped locks: stays brown-black by moon rather than greying to lavender (2026-12-22, Phase 18b)
   hypnos: 0.2, // a pale face and paler hands on black: by moon the realm's colour turned them turquoise (2026-12-22, Phase 16c)
+  bokrug: 0.2, // sea-green stone, then a wet green hide: by moon the idol of Ib greyed to a pale lilac (2026-12-22, Phase 16d)
+  great_ones: 0.2, // a warm pale stone skin, an ochre sash, old gold and a dusk-violet hem: each keeps its own colour by moon (2026-12-22, Phase 16d)
   zoog: 0.2, // slick dark brown hide and amber eyes: stays brown by moon rather than sinking to black-violet beside its rust sprite (2026-12-21, Phase 16a)
   star_spawn: 0.24, // grey-green octopus skin, cream undersides: stays a wet green by moon rather than washing blue (2026-12-22, Phase 17a)
   ghatanothoa: 0.2, // slate-grey wrinkled hide, plum in the folds, mauve at the tentacles' ends: stays a dead slate and plum by moon rather than washing violet all over (2026-12-22, Phase 17b)

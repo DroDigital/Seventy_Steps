@@ -28,6 +28,7 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 import high_priest_cloth as cloth  # noqa: E402
 import high_priest_mask as mask  # noqa: E402
 import high_priest_robed_room as room  # noqa: E402
+from mesh_sew import clipped  # noqa: E402,F401 (high_priest_robed_paw.py takes it from here)
 from region_skin import segment, smooth  # noqa: E402
 
 SHEETS = ('mask', 'cape', 'sleeveL', 'sleeveR', 'robe', 'under', 'wallL', 'wallR', 'lining', 'yoke')  # the first five in the order of cloth.PIECES
@@ -208,31 +209,6 @@ def _normals(p, t):
     for i in range(3):
         np.add.at(n, t[:, i], fn)
     return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
-
-
-def clipped(p, t, g, more=()):
-    """The part of a mesh where `g`, a number a point, is above nought, cut clean through its triangles: points, triangles, then each of
-    `more` (arrays a point) carried along."""
-    into = g[t] > 0.0
-    count = into.sum(1)
-    odd = np.where(count == 1, into.argmax(1), (~into).argmax(1))  # the corner that lies alone on its side
-    turned = np.stack([t[np.arange(len(t)), (odd + k) % 3] for k in range(3)], 1)
-    one, two = turned[count == 1], turned[count == 2]
-    edges = np.concatenate([one[:, [0, 1]], one[:, [0, 2]], two[:, [0, 1]], two[:, [0, 2]]])
-    pairs, back = np.unique(np.sort(edges, 1), axis=0, return_inverse=True)
-    ga, gb = g[pairs[:, 0]], g[pairs[:, 1]]
-    f = np.clip(ga / np.where(np.abs(ga - gb) < 1e-12, 1e-12, ga - gb), 0.0, 1.0)
-    new = back.reshape(-1) + len(p)
-    k, m = len(one), len(two)
-    ab1, ac1, ab2, ac2 = new[:k], new[k:2 * k], new[2 * k:2 * k + m], new[2 * k + m:]
-    tris = np.concatenate([t[count == 3], np.stack([one[:, 0], ab1, ac1], 1), np.stack([ab2, two[:, 1], two[:, 2]], 1), np.stack([ab2, two[:, 2], ac2], 1)])
-    used, local = np.unique(tris, return_inverse=True)
-    out = [local.reshape(-1, 3)]
-    for a in (p, *more):
-        a = np.asarray(a, float)
-        cut = a[pairs[:, 0]] + (a[pairs[:, 1]] - a[pairs[:, 0]]) * (f[:, None] if a.ndim > 1 else f)
-        out.append(np.concatenate([a, cut])[used])
-    return (out[1], out[0], *out[2:])
 
 
 def _whole(p, t, least=0.03):

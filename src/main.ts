@@ -265,7 +265,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const finale = __DEMO__ ? null : createFinaleLook(scene);
   const portals = createPortalViews(scene, game, particles); // round 60: the gates' veils, walked through
   const ground = createGroundFx(); // what blows and bolts leave on the ground and send along it, shared by the horrors' attacks and the storm's (round 51, 52)
-  const bossFx = createBossFx(scene, game, particles, ground, (id) => creatures.models.head(id));
+  const bossFx = createBossFx(scene, game, particles, ground, (id) => creatures.models.head(id), (id) => creatures.models.eyes(id));
   const shadows = createShadows(scene, game, creatures.painted);
   const look = createRealmLook(pipeline.post); // round 32: each realm's own colours
   const sky = createSky(look);
@@ -278,7 +278,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const deaths = createBossDeathFx(game, { particles, ground, beams: bossFx.beams, lightning: life.lightning, audio, figure: creatures.figure, painted: creatures.painted }); // each horror's own death, as it goes (data/bossDeaths.ts)
   scene.add(sky.mesh);
   const hurt = createHurtFx(game);
-  const gaze = createStoneGaze(game, particles, (id) => creatures.models.eyes(id)); // 2026-12-22: Ghatanothoa's sight is a light the stones cast shadows in
+  const gaze = createStoneGaze(game, particles, (id) => creatures.models.gaze(id)); // 2026-12-22: Ghatanothoa's sight is a light the stones cast shadows in
   const rumble = createRumbleFx(game); // the game felt in the hands: a pad's motors (2026-11-03)
   const camera = new PerspectiveCamera(RENDER.fovDeg, RENDER.width / RENDER.height, RENDER.near, RENDER.far);
   const input = createInput(canvas, () => !menuOpen());

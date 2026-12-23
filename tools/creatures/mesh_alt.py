@@ -215,6 +215,22 @@ def _seams(edges, tris, cuv, tol=1e-5):
     return np.array([e in cut for e in edges], bool)
 
 
+def shared(alt, points, tris, twins, boost=None, body=None):
+    """The unwrap of a body that lays one piece many times (Rhan-Tegoth's limbs, locks and fur: Phase 18b): only the triangles that are their
+    own twin are laid on the page, and each copy takes the place of the one it copies. `twins`: (that triangle for each, which of its
+    corners each corner is), the module's `twins`."""
+    which, corner = twins
+    own = np.flatnonzero(which == np.arange(len(tris)))
+    used, local = np.unique(tris[own], return_inverse=True)
+    mod, sk, clay, fixed = body
+    _, t, cuv = unwrap(alt, points[used], local.reshape(-1, 3), None if boost is None else boost[own], body=(mod, sk, clay, fixed[used]))
+    assert (t == local.reshape(-1, 3)).all(), 'the unwrap reordered the mesh'
+    at = np.full(len(tris), -1)
+    at[own] = np.arange(len(own))
+    print(f'  page: {len(own)} of {len(tris)} triangles have a place of their own', flush=True)
+    return points, tris, cuv[at[which][:, None], corner]
+
+
 def unwrap(alt, points, tris, boost=None, gutter=2.0 / 256, body=None):
     """The corners' UVs by the ways `alt` names; what it does not name is done as mesh_ops does it."""
     how = alt.get('unwrap', 'smart66')
@@ -226,7 +242,10 @@ def unwrap(alt, points, tris, boost=None, gutter=2.0 / 256, body=None):
         names = list(mod.PARTS)
         of_bone = np.array([next((i for i, n in enumerate(names) if b in mod.PARTS[n]), len(names)) for b in sk.names])
         toward = {names.index(n): way for n, way in getattr(mod, 'SEAMS', {}).items()}  # (a creature's tubes, opened along the side it names)
-        cuv = uv_charts.unwrap(points, tris, np.sort(of_bone[owner][tris], 1)[:, 1], boost, toward=toward or None)
+        part = np.sort(of_bone[owner][tris], 1)[:, 1]
+        if hasattr(mod, 'charted'):  # a creature's own first cuts within its parts: a web's two sides, a ribbon's (labels past its parts')
+            part = mod.charted(points, tris, part)
+        cuv = uv_charts.unwrap(points, tris, part, boost, toward=toward or None, **getattr(mod, 'STRETCH', {}))  # (and how much stretch it bears: uv_charts.py)
     elif how == 'own':  # the creature's own charts, its corners' places in metres (a body of tubes laid out as they were made: star_spawn_uv.py)
         cuv = body[0].unwrap(points, tris)
     elif how == 'zeeks':

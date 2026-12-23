@@ -14,7 +14,7 @@ import { CREEPS, goreOf } from '../src/data/gore';
 import { SKIN_BONE, SKIN_HEADER, SKIN_PARTS, SKIN_WOUNDS } from '../src/render/shaders/skin';
 import type { Blow } from '../src/render/models/modelBlows';
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
-import { createModelGore } from '../src/render/models/modelGore';
+import { MODEL_GORE, createModelGore } from '../src/render/models/modelGore';
 import { LIMP } from '../src/render/models/modelLimp';
 import { isForm } from '../src/render/models/formRibbons';
 import { swarmOf } from '../src/render/models/modelSwarm';
@@ -76,6 +76,28 @@ describe('a model as a body that is struck and cut', () => {
           expect(Math.hypot(back.x - mid[0], back.y - mid[1], back.z - mid[2]), `${id} ${p.name}`).toBeLessThan(1e-3);
         }
       });
+    }
+  });
+
+  it('however rarely it is drawn, a thrown part goes no further and comes back (2026-12-22: under thirteen draws a second its spring grew without end, and a body struck in its trunk was spun over)', () => {
+    const [id, m] = [...struck][0];
+    const gore = createModelGore(fakeGame, undefined, () => true);
+    const pose = createPose(m.bones.length);
+    const thrown = (draws: number): { most: number; left: number } => {
+      const body = gore.body(draws, m);
+      body.kick = { bone: 0, ax: 1, ay: 0, az: 0, angle: 0, speed: MODEL_GORE.kick[1] };
+      let most = 0;
+      for (let f = 0; f < 1.5 * draws; f++) {
+        gore.flinch(body, m, pose, 0, 1 / draws);
+        most = Math.max(most, Math.abs(body.kick.angle));
+      }
+      return { most, left: Math.abs(body.kick.angle) };
+    };
+    const asDrawn = thrown(60).most;
+    for (const draws of [30, 20, 12, 10]) { // (a tenth of a second is the longest step a view takes: render/models/modelViews.ts)
+      const { most, left } = thrown(draws);
+      expect(most, `${id} at ${draws} draws a second`).toBeLessThan(asDrawn * 1.15);
+      expect(left, `${id} at ${draws} draws a second, after a second and a half`).toBeLessThan(0.01);
     }
   });
 

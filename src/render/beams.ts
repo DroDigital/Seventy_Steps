@@ -3,8 +3,8 @@
  * horror's beam as it fires, as camera-facing ribbons along their segments. Each is two ribbons: a wide
  * aura that crawls and breathes, and the beam itself with a hot core that holds steady in the horror's
  * own light (`attackLook` `beamLook`); energy runs out along it from its source, and its edge is ragged. Hypnos's is
- * a still shaft with no aura, and falls on his own head before he looses it from his brow (`BEAM_FALLS`, `source`). The
- * ends' flares and the scorch it draws on the ground are `attackFx`'s. Dithered, self-lit. Driven by
+ * a still shaft with no aura, and falls on his own head before he looses it from his brow (`BEAM_FALLS`, `source`); a Great
+ * One's is a look, and comes down out of its eyes on to the line it sweeps (`BEAM_GAZES`, `looking`). The ends' flares and the scorch it draws on the ground are `attackFx`'s. Dithered, self-lit. Driven by
  * the sweeping moves and the Shot event. Read-only on the simulation.
  */
 
@@ -19,6 +19,7 @@ import { beamLine } from '../systems/strikes';
 import { beamLook } from './attackLook';
 import { FEEL } from './feel';
 import { flashLight } from './flashLights';
+import { gazeAt, landsOf, type PointOf } from './gazes';
 import { flicker } from './lightning';
 import type { BoltPath } from './lightningPath';
 import type { Rgb } from './palette';
@@ -31,6 +32,7 @@ const SHAFT = BEAM_PATTERNS.indexOf('shaft');
 const MOUTH = { width: 0.3, opens: 2.4, steps: 4, below: 0.1, ahead: 0.14 }; // a shaft, solid to its edge, leaves a brow no wider than the brow: metres across there, metres on to its full width, and the ribbons that takes; and the brow, below the top of the head and ahead of it
 const SHOT = { wide: 1.5, shaft: 0.75 }; // how wide a fired beam is drawn: most of it a glow that falls away, but a shaft's is all light, so it is as wide as what it strikes
 const FALL = { opens: 12, closes: 8, light: 1.3, reach: 0.95, before: 0.4 }; // the light that falls on its caster: frames to open and to close, and the lamp that lights the head alone (its strength, its range, how far before the head it hangs, metres)
+const LOOK = { eye: 0.12, wide: 0.55, light: 0.62 }; // a look's rays: metres across at the eyes and where they come down, and their share of the beam's light
 const SCREEN = 0.012; // the least width of a beam, as a share of its distance: it keeps its width on the screen far off, as a bolt of lightning does
 
 export interface Beams {
@@ -127,8 +129,8 @@ void main() {
 }
 `;
 
-/** `head`: where a body drawn as its model has its head now (render/models/modelViews.ts); any other's is told by its height. */
-export function createBeams(scene: THREE.Scene, g: Game, head: (id: number) => Readonly<V3> | undefined = () => undefined): Beams {
+/** `head`, `eyes`: where a body drawn as its model has its head and its eyes now (render/models/modelViews.ts); any other's are told by its height. */
+export function createBeams(scene: THREE.Scene, g: Game, head: PointOf = () => undefined, eyes: PointOf = () => undefined): Beams {
   const geo = new THREE.BufferGeometry();
   const pos = new THREE.BufferAttribute(new Float32Array(CAPACITY * 4 * 3), 3).setUsage(THREE.DynamicDrawUsage);
   const col = new THREE.BufferAttribute(new Float32Array(CAPACITY * 4 * 4), 4).setUsage(THREE.DynamicDrawUsage);
@@ -223,6 +225,19 @@ export function createBeams(scene: THREE.Scene, g: Game, head: (id: number) => R
     }
     if (opens < length) ribbon(from, b, width, look.line, look.core, alpha, mix, hot, pat);
   };
+  /** The rays of a look, out of the eyes of `id` to where on its line each comes down, and where the nearest does: the line's light begins there. */
+  const looking = (id: number, from: V3, to: V3, look: { line: Rgb; core: Rgb }, alpha: number): V3 => {
+    const at = gazeAt(g, id, eyes);
+    const lands = landsOf(g, id);
+    if (!at || !lands) return from;
+    const length = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z) || 1;
+    const on = (far: number): V3 => {
+      const k = Math.min(1, far / length);
+      return { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, z: from.z + (to.z - from.z) * k };
+    };
+    for (const [i, far] of lands.entries()) if (i === 0 || far < length) ribbon(at, on(far), LOOK.wide, look.line, look.core, alpha * LOOK.light, 0.4, 0.12, 0, LOOK.eye); // (whole threads of light, whatever runs along the line)
+    return on(lands[0]!);
+  };
   /** How wide a beam is drawn: its own width, or at a distance the width that keeps it on the screen (from the nearer of its ends, and its middle). */
   const seen = (a: V3, b: V3, width: number): number => {
     const near = Math.min(...[a, b, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 }].map((p) => Math.hypot(p.x - eye.x, p.y - eye.y, p.z - eye.z)));
@@ -265,7 +280,9 @@ export function createBeams(scene: THREE.Scene, g: Game, head: (id: number) => R
         for (let arm = 0; arm < (sw.arms ?? 1); arm++) {
           const { from, to } = beamLine(g, id, sw, a.frame + alpha, arm);
           const pat = patternOf(id);
-          leaving(source(id, from, to, pat), to, seen(from, to, (1.05 * sw.width + 0.6) * (0.35 + 0.65 * into)), beamLook(g, id), flicker, 0.4, 0.12, pat);
+          const look = beamLook(g, id);
+          const out = looking(id, source(id, from, to, pat), to, look, flicker * into);
+          leaving(out, to, seen(from, to, (1.05 * sw.width + 0.6) * (0.35 + 0.65 * into)), look, flicker, 0.4, 0.12, pat);
         }
       }
       for (let i = flashes.length - 1; i >= 0; i--) {

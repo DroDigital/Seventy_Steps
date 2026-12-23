@@ -88,7 +88,10 @@ def build_mesh(mod, work, alt=None):
         owner[fixed >= 0] = fixed[fixed >= 0]
         per_bone = np.array([mod.DENSITY.get(n, 1.0) for n in sk.names])
         boost = per_bone[owner][T].mean(1)
-    P2, T2, corner_uv = mesh_alt.unwrap(alt, P, T, boost=boost, body=(mod, sk, clay, fixed)) if 'unwrap' in alt or 'pack' in alt else mesh_ops.unwrap(P, T, boost=boost)
+    if hasattr(mod, 'twins'):  # one piece laid many times has one place on the page (mesh_alt.shared)
+        P2, T2, corner_uv = mesh_alt.shared(alt, P, T, mod.twins(P, T), boost=boost, body=(mod, sk, clay, fixed))
+    else:
+        P2, T2, corner_uv = mesh_alt.unwrap(alt, P, T, boost=boost, body=(mod, sk, clay, fixed)) if 'unwrap' in alt or 'pack' in alt else mesh_ops.unwrap(P, T, boost=boost)
     assert len(P2) == len(P) and (T2 == T).all(), 'the unwrap reordered the mesh'
     nb = len(body_t)
     part_of_bone = np.zeros(len(sk.names), np.uint8)
@@ -100,8 +103,11 @@ def build_mesh(mod, work, alt=None):
             p, tris, cuv = P, T, corner_uv
             fix, two = fixed, np.concatenate(blend_of)
         else:
-            bp, bt, buv = mesh_ops.lighter(body_p, body_t, corner_uv[:nb], target - extra_tris,
-                                           level not in getattr(mod, 'ACROSS_SEAMS', ()), level in getattr(mod, 'CLOSED', ()))
+            if hasattr(mod, 'lighter'):  # a body that thins its own far levels (Rhan-Tegoth's fur, a strand at a time)
+                bp, bt, buv = mod.lighter(level, body_p, body_t, corner_uv[:nb], target - extra_tris)
+            else:
+                bp, bt, buv = mesh_ops.lighter(body_p, body_t, corner_uv[:nb], target - extra_tris,
+                                               level not in getattr(mod, 'ACROSS_SEAMS', ()), level in getattr(mod, 'CLOSED', ()))
             p = np.concatenate([bp] + all_p[1:])
             shift = len(bp) - len(body_p)
             tris = np.concatenate([bt] + [t + shift for t in all_t[1:]])

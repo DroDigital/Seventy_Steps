@@ -23,12 +23,13 @@ def ellipsoid(q, centre, half):
     return (np.linalg.norm((q - c) / h, axis=1) - 1.0) * h.min()
 
 
-def shaped(work, body, voxel, edit, key, pad=(0.0, 0.0, 0.0)):
+def shaped(work, body, voxel, edit, key, pad=(0.0, 0.0, 0.0), far=None, stand=True):
     """`body` (tripo.Body, grown) closed at `voxel`, its field edited by `edit(f, g)` (f: (N,) signed distances on the grid points g,
     returns the new f), drawn again: (points, quads). `key`: what else made it (bumped when the edit changes); `pad`: room on the grid
-    past the body's box for what the edit adds."""
+    past the body's box for what the edit adds; `far`: how far from the surface its distance is measured (tripo_field.signed), for a
+    great body on a fine grid; `stand`: set on the ground (a part that belongs higher on a body is not)."""
     import sdf
-    tag = hashlib.sha1(repr((key, voxel, body.P.shape, float(body.k), tuple(pad))).encode()).hexdigest()[:12]
+    tag = hashlib.sha1(repr((key, voxel, body.P.shape, float(body.k), tuple(pad), *(() if far is None else (far, 'filled')))).encode()).hexdigest()[:12]
     path = os.path.join(HERE, 'build', work, f'shaped_{tag}.npz')
     if os.path.exists(path):
         d = np.load(path)
@@ -43,9 +44,13 @@ def shaped(work, body, voxel, edit, key, pad=(0.0, 0.0, 0.0)):
     lo, hi = Q.min(0) - 3 * voxel - np.asarray(pad), Q.max(0) + 3 * voxel + np.asarray(pad)
     n = tuple(np.ceil((hi - lo) / voxel).astype(int) + 1)
     g = tripo_field.grid(lo, n, voxel)
-    f = edit(tripo_field.signed(Q, N, g), g)
+    f = tripo_field.signed(Q, N, g, far)
+    if far is not None:
+        f = tripo_field.filled(f, n, far)
+    f = edit(f, g)
     pts, quads = sdf.surface_nets(np.asarray(f, np.float32).reshape(n), lo, voxel)
     pts, quads = tripo_field.largest(pts, quads)
-    pts[:, 1] -= max(0.0, pts[:, 1].min())
+    if stand:
+        pts[:, 1] -= max(0.0, pts[:, 1].min())
     np.savez(path, P=pts, Q=quads)
     return pts, quads

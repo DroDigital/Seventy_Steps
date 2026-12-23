@@ -64,8 +64,8 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
   },
   {
     id: 'rhan_tegoth', name: 'Rhan-Tegoth', source: 'The Horror in the Museum', regions: ['yuggoth'], canonLooks: true,
-    sprite: { silhouette: 'toad', palette: 'bone', scale: 5, eyes: 3, limbs: 6, body: [0.6, 0.3] }, // as wide as its crouch is drawn, not a toad's 1.8 m (round 56)
-    ...scripted('boss', phases(ph(1, { rhan_suckers: 2, rhan_proboscis: 2, rhan_claws: 1, rhan_feast: 1 }), ph(0.5, { rhan_suckers: 2, rhan_proboscis: 1, rhan_throne: 1, rhan_hum: 1, rhan_stomp: 1 }, { hooks: ['camera_warp'] }))),
+    sprite: { silhouette: 'toad', palette: 'bone', scale: 5, eyes: 3, limbs: 6, body: [0.6, 0.3] }, model: { asset: 'rhan_tegoth', over: 0.4 }, // as wide as its crouch is drawn, not a toad's 1.8 m (round 56). Its model: a globe of a head with three fishy eyes on a black-furred trunk of six limbs alike, still at its meal in the first half (2026-12-22, Phase 18b)
+    ...scripted('boss', phases(ph(1, { rhan_suckers: 2, rhan_proboscis: 2, rhan_claws: 1, rhan_feast: 1 }), ph(0.5, { rhan_suckers: 2, rhan_proboscis: 1, rhan_throne: 1, rhan_hum: 1, rhan_stomp: 1 }, { hooks: ['camera_warp'], settles: 130 }))), // (its hide is wrung out, flung away and gone to flakes before it comes on)
     stats: st(5100, 1000, 54, 3, 5, 12), drops: { echoes: 9000 }, insightOnSight: 3, // (2026-11-29 calibration: damage 73 to 54)
   },
   {
@@ -78,10 +78,11 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
   {
     id: 'bokrug', name: 'Bokrug', source: 'The Doom that Came to Sarnath', regions: ['dreamlands'], canonLooks: false,
     sprite: { silhouette: 'quadruped', palette: 'sea', scale: 9, eyes: 2 },
+    model: { asset: 'bokrug', over: 0.32 }, // the sea-green idol of Ib, walking: a great water-lizard hung with lake-weed, whose stone goes out of it at half its life and whose fin stands up (docs/creature_models/bokrug.md, 2026-12-22, Phase 16d)
     // round 46: too hard in almost every way. Its first phase has no flood (the drag on the feet); its second keeps the flood alone, with no
     // summoning and no camera warp (the view swaying over its charges). Health, damage and the sanity it drains come down into the band of
     // Rhan-Tegoth and Nug.
-    ...scripted('boss', phases(ph(1, { bokrug_jaws: 2, bokrug_lunge: 1, bokrug_mire: 1, bokrug_flood: 1 }), ph(0.5, { bokrug_lunge: 1, bokrug_jaws: 2, bokrug_flood: 1, bokrug_doom: 1 }, { hooks: ['flood'] }))),
+    ...scripted('boss', phases(ph(1, { bokrug_jaws: 2, bokrug_lunge: 1, bokrug_mire: 1, bokrug_flood: 1 }), ph(0.5, { bokrug_lunge: 1, bokrug_jaws: 2, bokrug_flood: 1, bokrug_doom: 1 }, { hooks: ['flood'], settles: 120 }))),
     stats: st(4550, 1400, 56, 3, 5, 8), drops: { echoes: 12000 }, insightOnSight: 3, // (2026-11-29 calibration: damage 73 to 56)
   },
   {
@@ -101,7 +102,8 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
   {
     id: 'great_ones', name: 'The Great Ones', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands'], canonLooks: true,
     sprite: { silhouette: 'giant', palette: 'stone', scale: 5, eyes: 2, limbs: 2, body: [0.84375, 0.12] }, // a tall slim figure, 0.6 across, not a giant's 1.0 (round 56), struck no higher than the crown is drawn: 4.2 m (round 57)
-    ...scripted('boss', phases(ph(1, { greatones_stamp: 2, greatones_reap: 2, greatones_cloud: 1, greatones_dance: 1 }), ph(0.5, { greatones_stamp: 2, greatones_reap: 1, greatones_cloud: 1, greatones_stars: 1, greatones_glance: 1 }, { hooks: ['hidden_platforms'] }))),
+    model: { asset: 'great_ones', over: 0.57 }, // a tall thin dancer with the face carved on Ngranek, crowned and haloed; at half its life the sky takes hold of it (docs/creature_models/great_ones.md, 2026-12-22, Phase 16d)
+    ...scripted('boss', phases(ph(1, { greatones_stamp: 2, greatones_reap: 2, greatones_cloud: 1, greatones_dance: 1 }), ph(0.5, { greatones_stamp: 2, greatones_reap: 1, greatones_cloud: 1, greatones_stars: 1, greatones_glance: 1 }, { hooks: ['hidden_platforms'], settles: 120 }))),
     stats: st(4650, 1200, 56, 3.4, 4, 10), drops: { echoes: 10000 }, insightOnSight: 3, // (round 60: damage 70, which cost the balance bot 1.00 lives where a person first meets it) (2026-11-29 calibration: damage 68 to 56)
   },
 ]);

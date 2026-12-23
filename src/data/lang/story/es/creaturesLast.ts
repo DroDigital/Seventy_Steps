@@ -87,7 +87,7 @@ export const ES_CREATURESLAST: StoryTable = {
   rhan_tegoth: {
     "Rhan-Tegoth": "Rhan-Tegoth",
     "The Horror in the Museum": "El horror del museo",
-    "Rhan-Tegoth, the Horror in the Museum: a pallid, six-limbed, ruffed thing on a black throne in a wax museum, fed on blood.": "Rhan-Tegoth, el Horror del Museo: una cosa pálida, de seis miembros y con gorguera, sobre un trono negro en un museo de cera, alimentada con sangre.",
+    "Rhan-Tegoth, the Horror in the Museum: ten feet high even crouched, six-limbed, its whole dark hide a fur of little mouths. It came from the warm seas of Yuggoth, and it starts forward from an ivory throne when it has been fed.": "Rhan-Tegoth, el Horror del Museo: diez pies de alto aun agazapado, de seis miembros, y toda su piel oscura un pelaje de bocas diminutas. Vino de los mares cálidos de Yuggoth, y se lanza desde un trono de marfil cuando lo han alimentado.",
     "He woke in a wax museum": "Despertó en un museo de cera",
     "Back on its ivory throne, it waits for a feeding that will not come.": "De vuelta en su trono de marfil, espera una comida que no llegará.",
   },
@@ -101,7 +101,7 @@ export const ES_CREATURESLAST: StoryTable = {
   bokrug: {
     "Bokrug": "Bokrug",
     "The Doom that Came to Sarnath": "La maldición que cayó sobre Sarnath",
-    "Bokrug, the great water-lizard of Ilarnek, whom the people of Sarnath killed and mocked, and whose children took back the city on an old night of the moon.": "Bokrug, el gran lagarto de agua de Ilarnek, al que el pueblo de Sarnath mató y escarneció, y cuyos hijos recuperaron la ciudad en una vieja noche de luna.",
+    "Bokrug, the great water-lizard, whose sea-green idol the beings of Ib danced before. Sarnath slew them, took the idol, and kept a rite in detestation of Bokrug a thousand years, until DOOM came to Sarnath.": "Bokrug, el gran lagarto de agua, ante cuyo ídolo verde mar danzaban los seres de Ib. Sarnath los mató, se llevó el ídolo y celebró durante mil años un rito de aborrecimiento a Bokrug, hasta que la MALDICIÓN cayó sobre Sarnath.",
     "The great water-lizard of Ib": "El gran lagarto de agua de Ib",
     "The water-lizard is avenged no more. Sarnath’s doom is done.": "El lagarto de agua ya no será vengado. La maldición de Sarnath se ha cumplido.",
   },

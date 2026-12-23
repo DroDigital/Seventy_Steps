@@ -4492,8 +4492,9 @@ thresholds.
 - **Decision**: `"Accept all thirteen decisions as written and start Phase 18a"`: all thirteen recommendations above are
   adopted as written, and the work goes in the three groups of decision 13. **18a is built** (2026-12-22): the
   `venusian_man_lizard` and the `yekubian` as 3D models, with their own attacks, sounds, notes and lessons
-  (docs/DECISIONS.md, “Phase 18a”). 18b and 18c wait to be asked for; until then Rhan-Tegoth and Hastur keep their sprites,
-  blows, notes and lessons.
+  (docs/DECISIONS.md, “Phase 18a”). **18b is built** (2026-12-22), as decisions 1, 5–7 and 10–12 have it: `rhan_tegoth` as a 3D
+  model at his meal and fed, his blows, note, lessons and sounds, and the ivory throne (“Phase 18b”). 18c waits to be asked for;
+  until then Hastur keeps his sprite, blows, note and lessons.
 
 ## Phase 18 sources
 
@@ -4656,6 +4657,11 @@ marshy shore. The head and the tail must cover the 4.17 m reach.
 | `bokrug_doom` · 0/1 | 30/58/1 · 7.82–28.66 | pull 3 m/s, 33.87 m | **Re-stage.** “Lights beneath the waters of the lake” gather round it as the water draws in. |
 | `bokrug_doom_burst` · link | 18/6/48 · — | ring hit 0/7.42/1.30 | **Keep.** The doom. |
 
+**As built** (2026-12-22, Phase 16d): no number of his is changed. He is his own idol, blank-eyed and belly to the ground, until half his
+life; then the stone's colour runs back off him and he goes high on his forelegs with the fin standing, 0.6 m further forward on the ground
+he keeps, so that a blade finds him there. Pale green lights come in to him under the water as he draws the doom (docs/DECISIONS.md, “Phase
+16d”).
+
 ## 65. The Great Ones
 
 [Body and shots](creature_models/great_ones.md) · phase two below 50% HP, with hidden platforms
@@ -4672,6 +4678,11 @@ two close blows reach 4.0 and 4.5 m from a 0.6 m body; I propose bringing them t
 | `greatones_dance` · 1/0 | 44/1/54 · 0–35 | six marks in four rows, 2.37–15.02 m | **Keep.** “They dance reminiscently on the summit”: the rows are the dance. |
 | `greatones_stars` · 0/1 | 44/1/54 · 0–45 | six stars falling, 0–12.65 m | **Re-stage.** “There is terror in the sky, for upon the moon hath sunk an eclipse”: the sky darkens before the stars fall. |
 | `greatones_glance` · 0/1 | 48/44/40 · 7.5–37.5 | beam swept 60° to −60°, 31.62 m | **Re-stage.** “Stern and terrible shone that face”: from the long narrow `eyes`, lit as the sunset lit Ngranek. |
+
+**As built** (2026-12-22, Phase 16d): the stamp is 41/5/44, centre 2.4 m, radius 1.6 m, travel 1.6 m, picked 0–6; the reap 36/6/38, centre
+2.4 m, radius 1.25 m, travel 1.0 m, picked 0–4.5; their power and every other blow's numbers are as they were. From half its life the sky
+has hold of it, and it does the same figures let fall and plucked up again. Vapour gathers at its hem for the cloud, the moon and the sky go
+dark before the stars, and the glance leaves its eyes in the sunset's colour (docs/DECISIONS.md, “Phase 16d”).
 
 ## What to check when built
 

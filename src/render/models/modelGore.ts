@@ -24,6 +24,7 @@ export const MODEL_GORE = {
   near: 0.45, // a path further than this from every part marks nothing
   kick: [3.2, 4.8] as const, // how fast the struck part is thrown, rad/s: a blow, a heavy one
   spring: [190, 17] as const, // and how it comes back: stiffness, damping
+  step: 1 / 60, // ...reckoned in steps no longer than this (s), however long ago it was drawn
   ear: 0.2, // the chance a cut about the head takes a part no blow uses (2026-12-02: one in five, not two)
   pieces: 6, // severed pieces drawn at once
   spin: [5, 9] as const, // a piece's tumble, rad/s
@@ -150,8 +151,11 @@ export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Ent
     flinch(b, model, pose, yaw, dt) {
       const k = b.kick;
       if (k.bone < 0 || (Math.abs(k.angle) < 1e-3 && Math.abs(k.speed) < 1e-2)) return pose;
-      k.speed += (-MODEL_GORE.spring[0] * k.angle - MODEL_GORE.spring[1] * k.speed) * dt;
-      k.angle += k.speed * dt;
+      for (let left = dt; left > 1e-6; left -= MODEL_GORE.step) { // (2026-12-22: in one step of a tenth of a second it grew without end, and on a slow machine a struck body spun)
+        const h = Math.min(left, MODEL_GORE.step);
+        k.speed += (-MODEL_GORE.spring[0] * k.angle - MODEL_GORE.spring[1] * k.speed) * h;
+        k.angle += k.speed * h;
+      }
       if (!flinched.has(model)) flinched.set(model, createPose(model.bones.length));
       const out = flinched.get(model)!;
       copyPose(pose, out);

@@ -87,7 +87,7 @@ export const DE_CREATURESLAST: StoryTable = {
   rhan_tegoth: {
     "Rhan-Tegoth": "Rhan-Tegoth",
     "The Horror in the Museum": "Das Grauen im Museum",
-    "Rhan-Tegoth, the Horror in the Museum: a pallid, six-limbed, ruffed thing on a black throne in a wax museum, fed on blood.": "Rhan-Tegoth, das Grauen im Museum: ein bleiches, sechsgliedriges Ding mit Halskrause auf einem schwarzen Thron in einem Wachsfigurenkabinett, mit Blut gefüttert.",
+    "Rhan-Tegoth, the Horror in the Museum: ten feet high even crouched, six-limbed, its whole dark hide a fur of little mouths. It came from the warm seas of Yuggoth, and it starts forward from an ivory throne when it has been fed.": "Rhan-Tegoth, das Grauen im Museum: selbst kauernd zehn Fuß hoch, sechsgliedrig, die ganze dunkle Haut ein Pelz aus kleinen Mündern. Es kam aus den warmen Meeren Yuggoths, und es fährt von einem elfenbeinernen Thron auf, wenn es gefüttert wurde.",
     "He woke in a wax museum": "Er erwachte in einem Wachsfigurenkabinett",
     "Back on its ivory throne, it waits for a feeding that will not come.": "Zurück auf seinem elfenbeinernen Thron wartet es auf eine Fütterung, die nicht kommen wird.",
   },
@@ -101,7 +101,7 @@ export const DE_CREATURESLAST: StoryTable = {
   bokrug: {
     "Bokrug": "Bokrug",
     "The Doom that Came to Sarnath": "Das Verhängnis, das über Sarnath kam",
-    "Bokrug, the great water-lizard of Ilarnek, whom the people of Sarnath killed and mocked, and whose children took back the city on an old night of the moon.": "Bokrug, die große Wassereidechse von Ilarnek, die das Volk von Sarnath tötete und verhöhnte und deren Kinder die Stadt in einer alten Mondnacht zurücknahmen.",
+    "Bokrug, the great water-lizard, whose sea-green idol the beings of Ib danced before. Sarnath slew them, took the idol, and kept a rite in detestation of Bokrug a thousand years, until DOOM came to Sarnath.": "Bokrug, die große Wassereidechse, vor deren meergrünem Götzenbild die Wesen aus Ib tanzten. Sarnath erschlug sie, nahm das Götzenbild und beging tausend Jahre lang einen Ritus zur Verabscheuung Bokrugs, bis das VERHÄNGNIS über Sarnath kam.",
     "The great water-lizard of Ib": "Die große Wassereidechse von Ib",
     "The water-lizard is avenged no more. Sarnath’s doom is done.": "Die Wassereidechse ist nicht länger zu rächen. Das Verhängnis über Sarnath ist vollbracht.",
   },

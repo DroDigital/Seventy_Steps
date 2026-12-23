@@ -114,12 +114,12 @@ export const DE_BLOWSMORE: StoryTable = {
     "Its gaze sweeps a narrow arc, very far. Get out of its arc, or roll through.": "Sein Blick fegt einen schmalen Bogen, sehr weit. Geht aus seinem Bogen, oder rollt hindurch.",
   },
   rhan_tegoth: {
-    "Its hands have suckers at the palms, and they reach. Roll away the moment they open.": "Seine Hände haben Saugnäpfe in den Handflächen, und sie greifen. Rollt weg, sobald sie sich öffnen.",
+    "Its claws open to press you to its million mouths. Roll away the moment they open.": "Seine Klauen öffnen sich, um euch an seine Million Münder zu pressen. Rollt weg, sobald sie sich öffnen.",
     "The proboscis darts out far and narrow. Step aside of it.": "Der Rüssel schnellt weit und schmal hervor. Tretet zur Seite.",
     "Its claws sweep before it. Roll through, toward it.": "Seine Klauen fegen vor ihm her. Rollt hindurch, auf es zu.",
     "Claw, claw, and the proboscis. Guard the claws; roll the last.": "Klaue, Klaue und der Rüssel. Blockt die Klauen; rollt beim letzten.",
-    "It rises off its throne and comes at you. Step aside at the last.": "Es erhebt sich von seinem Thron und kommt auf euch zu. Tretet im letzten Augenblick beiseite.",
-    "It hums, and the mind goes with it. Steady yourself.": "Es summt, und der Geist geht mit. Fasst euch.",
+    "It starts forward and comes at you on all six. Step aside at the last.": "Es fährt vor und kommt auf allen sechsen auf euch zu. Tretet im letzten Augenblick beiseite.",
+    "It bays like a trumpet, and the mind goes with it. Steady yourself.": "Es bellt wie eine Trompete, und der Geist geht mit. Fasst euch.",
     "A ring runs out from where it stamps. Roll through it.": "Ein Ring läuft von dort aus, wo es stampft. Rollt hindurch.",
   },
   cthulhu: {
