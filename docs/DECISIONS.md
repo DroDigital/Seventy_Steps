@@ -1644,3 +1644,13 @@ Asked: "improve the HUD". No more was said, so it was photographed in ten states
 - **The quiet walk gives way to a count that changes.** The bars rest at three tenths when nothing threatens, so what was picked up was written where it could not be read. A change of anything carried, or a press refused, brings them back for their seven seconds.
 - Left alone: how dim the quiet walk is, the minimap, the quest line, the plates over foes and the horror's bar, which read well in the pictures.
 - `tests/hudAnswers.test.ts`; `tests/buttonNames.test.ts` holds every button a prompt names, on each kind of pad and on the keyboard as it is bound, to the one the input reads.
+
+## 2026-12-23, every key and button by the name printed on it
+
+Asked: "did you make sure the key indicators show the correct key for each input (e.g. controller, etc.)?", and yes to mending what the check found. The HUD's own rows were right on every pad and on the keyboard as bound: each button shown was pressed in the running game and did what it said. These were not:
+
+- **A keyboard that is not a US one.** Keys are bound by their place, which keeps the hand's shape on every board, but were named as a US board prints them: a French player was told to walk with WASD (their ZQSD) and to lock on with Q (their A). `core/keyPrint.ts` knows what the board in use prints: asked of the browser where it tells (`navigator.keyboard.getLayoutMap`: Chromium, and so the desktop shell), asked again when the window is come back to, and learned from the keys as they are pressed where it does not (Firefox, Safari). Nothing is bound differently. A digit is called by its digit (a French board gives its sign unshifted, and prints both), and a board of another script keeps the Latin letters it prints beside its own.
+- **A PS4 pad's Share** was called Create, the PS5 pad's name for it: `ps4` is a family of its own.
+- **The Xbox pad's names written in by hand** where a prompt should have asked: the map's row of keys and its key's tab, the realms' row, the Controls page's column, the companion's page (in four languages). They ask now. `ui/glyphs.ts` has one table, what each maker prints in each place (`padButton`), and the acts name their button in it. `tests/buttonNames.test.ts` holds the acts to what the input reads.
+- Left: "D-pad" is English in every language, and a pad that hides its maker (many 8BitDo pads say they are an Xbox one) is named as what it says it is.
+- `tests/keyPrint.test.ts`, `tests/buttonNames.test.ts`, `tests/padFamily.test.ts`.

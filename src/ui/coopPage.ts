@@ -8,7 +8,7 @@ import { story, t } from '../core/i18n';
 import { WEAPONS } from '../data/weapons';
 import type { Game } from '../systems/components';
 import type { CoopSession } from './coopSession';
-import { fill } from './glyphs';
+import { fill, fillPad } from './glyphs';
 import { GOLD } from './hudKit';
 import { elderAstrolabeSvg } from './menuFx';
 import type { Page } from './menuKit';
@@ -34,10 +34,10 @@ export function coopPage(g: Game, coop: CoopSession, back: () => void): Page {
         if (g.coop) text(`${t('coop.tag')}  ·  ${story(WEAPONS[g.coop.seat.weapon].name)}`, `font-size:12px;letter-spacing:2px;color:${GOLD}`);
         button(list, t('coop.dismiss'), () => (coop.dismiss(), back()));
       } else if (coop.state === 'waiting') {
-        text(coop.free > 0 ? t('coop.waiting') : t('coop.noPad'), `letter-spacing:1.2px;color:${BRIGHT}`); // (no button to choose: the second controller's A must not choose it; Back cancels)
+        text(coop.free > 0 ? fillPad(t('coop.waiting'), coop.family) : t('coop.noPad'), `letter-spacing:1.2px;color:${BRIGHT}`); // (no button to choose: the second controller's A must not choose it; Back cancels)
       } else button(list, t('coop.call'), () => coop.call());
       heading(p, t('coop.controls')).style.margin = '16px 24px 8px';
-      text(t('coop.controlsLine'), `font-size:13px;color:${INK}cc`);
+      text(fillPad(t('coop.controlsLine'), coop.family), `font-size:13px;color:${INK}cc`);
       text(t('coop.harder'), `font-size:12.5px;color:${INK}96;font-style:italic`);
       footer(p, '', page.back);
     },

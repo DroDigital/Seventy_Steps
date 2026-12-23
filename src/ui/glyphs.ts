@@ -1,7 +1,9 @@
 /**
  * Button names for the device in hand (playtest round 12: every prompt and hint said E, T, Space or
  * Esc even with a pad in hand). With keyboard and mouse a prompt names the key the player bound
- * (core/bindings.ts); with a pad, the standard layout's buttons as Steam shows them (A, B, RB…).
+ * (core/bindings.ts), as their board prints it (core/keyPrint.ts); with a pad, the standard layout's buttons as its maker prints
+ * them. Every name of a button on the screen comes from here (2026-12-23: the map, the Controls page and the companion's page had
+ * the Xbox pad's written into them).
  * Texts carry `{action}` tokens that `fill` replaces.
  */
 
@@ -9,37 +11,34 @@ import { t } from '../core/i18n';
 import { keyLayout, keyName } from '../core/bindings';
 import { deviceInUse } from '../core/device';
 import { padFamily, type PadFamily } from '../core/padFamily';
+import type { PadButtonName } from '../core/padMap';
 import { padInHand } from '../core/pads';
 
 export type Act = 'move' | 'look' | 'light' | 'heavy' | 'block' | 'parry' | 'dodge' | 'shoot' | 'reload' | 'lock' | 'heal' | 'item' | 'throw' | 'interact' | 'map' | 'journal' | 'mount' | 'pause' | 'back';
 
-const PAD: Readonly<Record<Act, string>> = {
-  move: 'the left stick',
-  look: 'the right stick',
-  light: 'RB',
-  heavy: 'RT',
-  block: 'LB',
-  parry: 'LT',
-  dodge: 'B',
-  shoot: 'X',
-  reload: 'D-pad ←',
-  lock: 'R3',
-  heal: 'Y',
-  item: 'D-pad ↓',
-  throw: 'D-pad ↑',
-  interact: 'A',
-  mount: 'L3',
-  map: 'View',
-  journal: 'Menu', // the pad has no button to spare: the pause menu holds it
-  pause: 'Menu',
-  back: 'B',
+type Printed = Readonly<Record<PadButtonName, string>>;
+const XBOX: Printed = { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', select: 'View', start: 'Menu', l3: 'L3', r3: 'R3', up: 'D-pad ↑', down: 'D-pad ↓', left: 'D-pad ←', right: 'D-pad →' };
+const SONY: Printed = { ...XBOX, a: '✕', b: '○', x: '□', y: '△', lb: 'L1', rb: 'R1', lt: 'L2', rt: 'R2', select: 'Create', start: 'Options' };
+/** What each maker prints on the button in each place (round 47; the standard layout numbers them by place, so an act stays on the same one). */
+const PRINTED: Readonly<Record<PadFamily, Printed>> = {
+  xbox: XBOX,
+  playstation: SONY,
+  ps4: { ...SONY, select: 'Share' },
+  nintendo: { ...XBOX, a: 'B', b: 'A', x: 'Y', y: 'X', lb: 'L', rb: 'R', lt: 'ZL', rt: 'ZR', select: '−', start: '+' },
+};
+/** The button of each act (core/input.ts reads them so; tests/buttonNames.test.ts holds the two to each other). */
+const BUTTON_OF: Readonly<Record<Exclude<Act, 'move' | 'look'>, PadButtonName>> = {
+  light: 'rb', heavy: 'rt', block: 'lb', parry: 'lt', dodge: 'b', shoot: 'x', reload: 'left', lock: 'r3', heal: 'y', item: 'down', throw: 'up', interact: 'a', mount: 'l3',
+  map: 'select',
+  journal: 'start', // the pad has no button to spare: the pause menu holds it
+  pause: 'start',
+  back: 'b',
 };
 
-/** The same buttons as Sony and Nintendo print them (round 47): the standard layout numbers them by place, so the act stays on the same button. */
-const FAMILY: Readonly<Record<Exclude<PadFamily, 'xbox'>, Partial<Record<Act, string>>>> = {
-  playstation: { light: 'R1', heavy: 'R2', block: 'L1', parry: 'L2', dodge: '○', shoot: '□', heal: '△', interact: '✕', map: 'Create', journal: 'Options', pause: 'Options', back: '○' },
-  nintendo: { light: 'R', heavy: 'ZR', block: 'L', parry: 'ZL', dodge: 'A', shoot: 'Y', heal: 'X', interact: 'B', map: '−', journal: '+', pause: '+', back: 'A' },
-};
+/** What is printed on a button of the pad in hand, or of a `family`. */
+export const padButton = (button: PadButtonName, family: PadFamily = padFamily(padInHand())): string => PRINTED[family][button];
+
+const isAct = (name: string): name is Act => name === 'move' || name === 'look' || name in BUTTON_OF;
 
 /** What the keyboard and mouse call an act. */
 function keysName(act: Act): string {
@@ -69,10 +68,13 @@ function keysName(act: Act): string {
 export function padName(act: Act, family: PadFamily = padFamily(padInHand())): string {
   if (act === 'move') return t('pad.moveStick');
   if (act === 'look') return t('pad.lookStick');
-  return (family !== 'xbox' && FAMILY[family][act]) || PAD[act];
+  return padButton(BUTTON_OF[act], family);
 }
 export const glyph = (act: Act): string => (deviceInUse() === 'pad' ? padName(act) : keysName(act));
 
+/** `text` with each `{act}` replaced by its button's name on a pad of the `family` given (the one in hand if none is), whatever device is in hand (a companion's controller). */
+export const fillPad = (text: string, family?: PadFamily): string => text.replace(/\{(\w+)\}/g, (m, act: string) => (isAct(act) ? padName(act, family) : m));
+
 /** `text` with each `{act}` replaced by its button's name (in capitals for a line in capitals). */
 export const fill = (text: string, upper = false): string =>
-  text.replace(/\{(\w+)\}/g, (m, act: string) => (act in PAD ? (upper ? glyph(act as Act).toUpperCase() : glyph(act as Act)) : m));
+  text.replace(/\{(\w+)\}/g, (m, act: string) => (isAct(act) ? (upper ? glyph(act).toUpperCase() : glyph(act)) : m));
