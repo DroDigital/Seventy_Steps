@@ -12,7 +12,8 @@ describe('the arena flood', () => {
     const water = scene.getObjectByName('flood') as THREE.Mesh;
     const material = water.material as THREE.ShaderMaterial;
     expect(REALITY.floodOpacity).toBeLessThan(1);
-    expect(material.uniforms.uOpacity!.value).toBe(REALITY.floodOpacity);
+    expect(material.uniforms.uCover!.value).toBe(REALITY.floodOpacity);
+    expect(material.fragmentShader).toMatch(/shows = min\(shows, uCover\);[^\n]*\n\s*gl_FragColor = vec4\([^\n]*, shows\);/); // the last word on how much it hides
     expect(material.transparent).toBe(true);
     expect(material.depthWrite).toBe(false);
   });

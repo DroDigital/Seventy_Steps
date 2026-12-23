@@ -23,6 +23,8 @@ import { box, tileUv, tint } from './meshKit';
 import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import { cyl, join } from './propKit';
 import { IRON, LANTERN_WICK, streetLantern } from './streetLantern';
+import { createSheetMaterial, waterDisc } from './waterSheet';
+import { laySheets } from './waterSheets';
 import { createWorldMaterial } from './worldMaterial';
 import { keptLampSpots } from '../systems/keptLamps';
 
@@ -35,6 +37,8 @@ export interface FightViews {
 /** A flat disc in rings about 1.5 m apart, so the vertex-lit lantern pool shows on it. */
 const flat = (radius: number, segments = 24): THREE.BufferGeometry =>
   new THREE.RingGeometry(0.05, radius, segments, Math.max(1, Math.ceil(radius / 1.5))).rotateX(-Math.PI / 2);
+
+const FLOOD: Rgb = [0.13, 0.23, 0.25];
 
 function pool(radius: number, ink?: Rgb, motif = 0): THREE.Mesh {
   const skin = AOE_SKIN[motif] ?? AOE_SKIN[0]!;
@@ -164,10 +168,11 @@ const PROPS: Record<Prop['kind'], () => THREE.Group> = { lamp, monolith, ship, r
 export function createFightViews(scene: THREE.Scene, g: Game): FightViews {
   const voids = new Map<Fight, THREE.Group>();
   const bolts = createBoltViews(scene, g);
-  const water = new THREE.Mesh(flat(1, 64), createWorldMaterial({ texture: 'water', uvScale: [12, 12], uvScroll: [0.03, 0.02], emissive: 0.1, opacity: REALITY.floodOpacity })); // (see-through: the telegraphs on the ground beneath show in it, where an opaque sheet hid them)
+  const water = new THREE.Mesh(waterDisc(1, 0, 0, 0, FLOOD, REALITY.floodDepth, 64), createSheetMaterial({ cover: REALITY.floodOpacity })); // (see-through: the telegraphs on the ground beneath show in it, where an opaque sheet hid them)
   water.visible = false;
   water.name = 'flood';
   scene.add(water);
+  let drained: (() => void) | null = null; // while it stands, the mist lies thin over it (render/waterSheets.ts)
   const views = new Map<Entity, THREE.Object3D>();
   const kept = keptLamps(scene);
 
@@ -240,9 +245,19 @@ export function createFightViews(scene: THREE.Scene, g: Game): FightViews {
         water.position.set(r.floodAt.x, r.floodAt.y - 0.1 + REALITY.floodDepth * r.flood, r.floodAt.z);
         if (water.userData.radius !== r.floodAt.radius) {
           water.geometry.dispose();
-          water.geometry = flat(r.floodAt.radius + 2, 64); // built to size: scaling would stretch its rings apart
+          water.geometry = waterDisc(r.floodAt.radius + 2, 0, 0, 0, FLOOD, REALITY.floodDepth, 64); // built to size: scaling would stretch its rings apart
+          drained = null; // (it went with the old geometry)
           water.userData.radius = r.floodAt.radius;
         }
+        if (water.visible && !drained) {
+          const { x, y, z, radius } = r.floodAt;
+          const R = radius + 2;
+          drained = laySheets(water, [{ y, bounds: { x0: x - R, z0: z - R, x1: x + R, z1: z + R }, dist: (px, pz) => Math.hypot(px - x, pz - z) - R, mirrors: false }]);
+        }
+      }
+      if (!water.visible && drained) {
+        drained();
+        drained = null;
       }
     },
   };

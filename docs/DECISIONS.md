@@ -1814,3 +1814,17 @@ Asked: "did you make sure the key indicators show the correct key for each input
 - **The Xbox pad's names written in by hand** where a prompt should have asked: the map's row of keys and its key's tab, the realms' row, the Controls page's column, the companion's page (in four languages). They ask now. `ui/glyphs.ts` has one table, what each maker prints in each place (`padButton`), and the acts name their button in it. `tests/buttonNames.test.ts` holds the acts to what the input reads.
 - Left: "D-pad" is English in every language, and a pad that hides its maker (many 8BitDo pads say they are an Xbox one) is named as what it says it is.
 - `tests/keyPrint.test.ts`, `tests/buttonNames.test.ts`, `tests/padFamily.test.ts`.
+
+## 2026-12-23, all the water (docs/WATER.md)
+Asked for: "improve all the water". Taken to mean how every water in the game looks, moves and answers a body; nothing the simulation reads was changed.
+- The mist was the first fault. It lies deepest in the lowest ground, which is the shore and every sunk court, so there was little water to be seen from most beaches. It lies thin over water now, by a small map of where the water is, and as it did on the land.
+- One look for all of it (`render/shaders/water.ts`), where only the sea had a shader. Pools, the river, the flood, the canal, the swamp tomb, Hypnos's basins and the wells' feet were stone surfaces in a sliding texture.
+- The waves' heights (`world/seaSurface.ts`) were left alone: a body floats, falls and drowns by them.
+- The moon's glint is laid over the water, not added to it, and loses most of its colour first: a realm's tinted moonlight added to bright water came out in an anomaly's mint and pink. The realm's grade tints it again (`tests/waterGlint.test.ts` holds it for every realm).
+- Water in a room is drawn as relief is, nearer at a depth tie, since it stands a few centimetres over the floor it wets.
+- A flood still hides at most half of what is under it, since the marks of a blow lie on the ground beneath. It is not given a mirror for the same reason.
+- The surge reaches no further forward than it did, for it is dodged by sight, and it keeps some light of its own.
+- The mirror follows the nearest water in sight. A plane mirrors one height, and a second picture would have cost the frame another drawing of the world.
+- The post pass stood at the most uniforms WebGL2 promises. The map needed one, so the march's reach is a constant of the shader now (`FOG.far`, which nothing changed).
+- A court's pool and river are water to a step now: they sound and splash, wet the boots and ring. A dungeon's floors stay dry to all of that, as decided in round 122.
+- A creature that waded in the sea laid a decal on it for a ring. All bodies ring the water itself now, sixteen rings at a time where there were eight, and a stride never puts out a splash.

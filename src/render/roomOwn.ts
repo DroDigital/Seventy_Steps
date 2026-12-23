@@ -42,7 +42,7 @@ export interface RoomCtx {
   rng: Rng;
   avoid: readonly Spot[]; // its torches and its set's pieces: stand clear of them
   ledger: RoomLedger; // what is laid in it already, for what is laid after (2026-12-22)
-  out: HallOut; // where the geometry goes: wall, wood, beam, trim, glow, cloth, shine, faint, iron, glassware
+  out: HallOut; // where the geometry goes: wall, wood, beam, trim, glow, cloth, shine, faint, iron, glassware, pool
   /** A point of the room: `u` metres to the right of the way through it, `v` along it from its centre (the far wall is at +half, the way in at -half). */
   at(u: number, v: number): XZ;
   /** A light at a point of the world (a flame's kind has its pixel flame: render/worldLights.ts). */
