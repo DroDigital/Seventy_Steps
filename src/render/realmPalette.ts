@@ -6,8 +6,8 @@
  * shader mirrors `gradeTint`. The palette the picture is quantised to is built from the same grade,
  * the realm's two accent hues (each as it comes out of the grade), the lantern's warm steps (2026-12-12:
  * three graded as before and six of its own, graded only by the share lamplight no longer keeps,
- * `HDR.keep`), a step of each accent as the lantern lights it, the anomaly colours and four steps of its
- * mist; the colours of fire are eight steps of a flame's own ramp and nineteen of what a flame lights. Pure.
+ * `HDR.keep`), a step of each accent as the lantern lights it, the anomaly colours and nine steps of its
+ * mist (2026-12-23: four until then); the colours of fire are eight steps of a flame's own ramp and nineteen of what a flame lights. Pure.
  */
 
 import type { Look } from '../data/looks';
@@ -36,8 +36,8 @@ export function gradeTint(tints: readonly Rgb[], l: number): Rgb {
   return mixRgb(t, tints[3], smooth(GRADE_EDGES[1], GRADE_EDGES[2], l));
 }
 
-/** The graded ramp's steps (2026-12-12: 23, were 24; 2026-12-23: 22, the one below the brightest given up for the lantern's at 0.22: of 228 pictures of the game it was two pixels in ten thousand). */
-export const RAMP_STEPS = 22;
+/** The graded ramp's steps (2026-12-12: 23, were 24; 2026-12-23: 17, the rest given to the lantern's step at 0.22 and to the mist: see `MIST_STEPS`). */
+export const RAMP_STEPS = 17;
 const ACCENT_STEPS = [0.08, 0.16, 0.27, 0.42, 0.62, 0.9] as const;
 /** A warm light seen through the realm's air, graded as the land is: the moon's glow on cloud, a far town's dome, a lit thing beyond the lamps. */
 const FAR_STEPS = [0.19, 0.42, 0.8] as const;
@@ -45,7 +45,13 @@ const FAR_STEPS = [0.19, 0.42, 0.8] as const;
 const LANTERN_STEPS = [0.07, 0.16, 0.22, 0.3, 0.52, 0.9] as const;
 /** Each accent as lamplight shows it. */
 const LIT_STEPS = [0.24] as const;
-const MIST_STEPS = [0.25, 0.45, 0.7, 1] as const;
+/**
+ * The mist's strengths the palette has a colour for, of its full one. 2026-12-23: four until then, with the ramp's, of another tint, lying closer together in between,
+ * so a mist went from thin to bright by rings of olive, violet and blue. It fills the most of a night's picture: of the 26 colours the two share, nine for it and
+ * seventeen for the ramp bring 65 true pictures (every realm's land and shore, 20 rooms) nearer to themselves, their ground and rooms too. Past 1: its lobe on the
+ * moon's side (shaders/fog.ts), which in the Dreamlands was shown in an anomaly's violet.
+ */
+const MIST_STEPS = [0.09, 0.18, 0.3, 0.43, 0.57, 0.72, 0.875, 1.035, 1.2] as const;
 const WHITE: Rgb = [1, 1, 1];
 /** The lantern's own warm light (the investigator carries it into every realm): its steps keep lantern-lit ground warm where a cold grade has no warm colour to snap to. */
 const LANTERN: Rgb = [1, 0.82, 0.58];
@@ -119,9 +125,8 @@ export function buildRealmPalette(look: Look): Rgb[] {
   const lit = share * (1 - HDR.keep); // ...and of one a lamp lit
   const graded = (own: Rgb, l: number, k: number): Rgb => clamp(mixRgb(own, scaleRgb(gradeTint(tints, l), l), k));
   const out: Rgb[] = [];
-  for (let i = 0; i <= RAMP_STEPS; i++) {
-    if (i === RAMP_STEPS - 1) continue; // (the one below the brightest)
-    const l = Math.pow(i / RAMP_STEPS, 1.5);
+  for (let i = 0; i < RAMP_STEPS; i++) {
+    const l = Math.pow(i / (RAMP_STEPS - 1), 1.5);
     out.push(clamp(scaleRgb(gradeTint(tints, l), l)));
   }
   for (const colour of look.accents) for (const l of ACCENT_STEPS) out.push(graded(atLuma(colour, l), l, share));

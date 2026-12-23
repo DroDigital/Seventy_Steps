@@ -18,6 +18,7 @@ player would notice, newest first. Versions before 1.0 were never released.
 - **The land has a coast.** The world no longer ends along a ruled line with one smooth slope into the water. Every realm has headlands and coves of its own: cliffs cut in ledges with their feet in the sea, beaches of sand, shingle or mud, stacks standing off the shore, boulders, driftwood and weed. The woods go on to the brink, and you can walk out there. Mind the edge.
 - **Harbours.** Innsmouth, Kingsport and Dylath-Leen have piers you can walk to the end of, with boats moored at them and a lamp at their heads. The secrets by the sea are down at the water.
 - **Where realms meet**, their grounds run into one another at the corners too, with no hard line.
+- **The mist is of one colour.** From its thin edge to the bright of it under the moon it went by rings of olive, violet or blue. Each realm's keeps its own tint now.
 - **What was hidden is in view.** The horrors' courts have the paving they were always meant to have, their towers' fires show, and a good many stones, bones, mushrooms and rails that lay under the ground stand on it.
 
 ## 1.5.0

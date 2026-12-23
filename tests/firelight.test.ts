@@ -6,18 +6,12 @@ import { hsvToRgb, luma, rgbToHsv, type Rgb } from '../src/render/palette';
 import { ANOMALY_FROM, ANOMALY_TO, buildRealmPalette, FIRE_FROM, FIRE_TO, gradeTint, gradeTints, matched } from '../src/render/realmPalette';
 import { anomalyNear, keptWhole } from '../src/render/shaders/lightKeep';
 import { toneScale } from '../src/render/shaders/tone';
+import { lab } from './oklab';
 
 // 2026-12-22: a brazier's flame came out a flat salmon, a parquet or a carpet in its light a scarlet patch with mauve edges, and the patch jumped about as
 // the flame wavered: the palette held no colour of fire and one lone step of lit accent, so what a fire lit snapped to whatever lay least far. The lit world
 // is taken here through the grade and the palette as the post pass takes it, for what the rooms are made of, in every realm.
 
-const linear = (v: number): number => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-/** OKLab: distances in it are what the eye makes of them. */
-function lab(c: Rgb): Rgb {
-  const [r, g, b] = c.map(linear);
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
-}
 const apart = (a: Rgb, b: Rgb): number => Math.hypot(...lab(a).map((v, i) => v - lab(b)[i]));
 
 const MATTER: Record<string, Rgb> = { wood: [0.36, 0.24, 0.15], parquet: [0.52, 0.32, 0.18], carpet: [0.5, 0.12, 0.1], gilt: [0.62, 0.46, 0.2], stone: [0.5, 0.5, 0.5], brick: [0.5, 0.28, 0.2], plaster: [0.68, 0.64, 0.55], mud: [0.34, 0.27, 0.19] };
