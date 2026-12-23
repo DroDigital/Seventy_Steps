@@ -21,16 +21,16 @@ node tools/dlc_car_art.mjs
 | **Type / Classification** | Downloadable Content (Cosmetic Mount Appearance) |
 | **Base Game Required** | `Seventy Steps` |
 | **Suggested Price** | Set in Steamworks / itch.io only (no price is displayed inside the game UI) |
-| **Gameplay Impact** | **None (100% cosmetic)** — identical speed, acceleration, stamina, footprint, and traversal rules as the included horse-drawn Chariot (`MOUNT_TRAVERSAL`). Unlocked by the same early quest (*The Borrowed Reins*). |
+| **Gameplay Impact** | **None (100% cosmetic)** — the same speed, acceleration, braking and stamina as the included horse-drawn Chariot (`MOUNT_TRAVERSAL`). It steers like a car and takes the room a car takes; it is no faster. Unlocked by the same early quest (*The Borrowed Reins*). |
 | **Tags (Steam / itch.io)** | `Cosmetic`, `Lovecraftian`, `Retro`, `Low Poly`, `Atmospheric`, `Open World`, `Souls-like`, `Horror`, `Singleplayer`, `1920s` |
 
 ---
 
 ## 2. Short Description (Steam: max 300 characters)
 
-> Trade the reins for a circa-1914 touring motorcar in black enamel and aged brass, complete with glowing acetylene headlamps, wooden artillery wheels, lively suspension, and a hand-crafted four-cylinder engine soundscape. Purely cosmetic — handles identically to the included chariot.
+> Trade the reins for a circa-1914 touring motorcar in black enamel and aged brass, with glowing acetylene headlamps, wooden artillery wheels, working springs and steering, and the sound of a real vintage engine. Purely cosmetic: the same speed and stamina as the included chariot.
 
-*(283 characters — fits comfortably inside Steam's 300-character limit.)*
+*(279 characters — fits comfortably inside Steam's 300-character limit.)*
 
 ---
 
@@ -41,12 +41,13 @@ node tools/dlc_car_art.mjs
 **The Brassbound Motor Car** adds an optional circa-1914 brass-era touring automobile appearance for your mount in **Seventy Steps** — built in the game's retro-3D aesthetic to look, move, and sound like a period machine out of Arkham's foggy back roads.
 
 #### What's Included
-- **Hand-crafted circa-1914 touring coachwork:** Sweeping S-curve fenders, a tapered louvered bonnet, chamfered brass radiator with a winged Moto-Meter and spinning cooling fan, rounded rear tonneau, diamond-tufted oxblood-leather benches, mahogany dashboard with brass-bezel gauges, four-spoke steering wheel, coiled brass bulb horn, running-board Prest-O-Lite acetylene cylinder and strapped touring luggage chest, rear-mounted spare artillery wheel, and a folding canvas canopy with an open rear window for an unobstructed driving sightline.
-- **Lively mechanical animation & lighting:** Damped four-degree-of-freedom suspension that squats on launch, dives under braking, leans into corners, shudders gently at idle, and lurches between gears; spinning radiator fan, articulated front steering tie-rod, animated brass gear-shift lever, steering driver hands, subtle tailpipe exhaust puffs, volumetric acetylene headlamp beams, warm cowl-lantern halos, and a brake-reactive ruby tail-lamp.
-- **Overhauled vintage engine audio:** A warm four-cylinder engine soundscape that lopes at idle, pulls harder under throttle, shifts across four gears with mechanical clunks and low-gear planetary hum, starts with a multi-stroke hand crank, brakes with mechanical scrub, and pops softly on overrun deceleration.
+- **Circa-1914 touring coachwork:** black enamel over a tall brass radiator and louvred bonnet, sweeping wings and brass running boards, a brass-framed windscreen, buttoned oxblood-leather seats, a folded canvas hood, a brass bulb horn, a four-spoke steering wheel with its spark and throttle levers, and wooden artillery wheels in rubber tyres.
+- **It moves like a machine:** each axle rides its own leaf springs over the ground you cross, the front wheels steer on their king pins, the wheels turn by the road they cover, and the body squats, dives, leans and shivers at idle. The driver's hands stay on the wheel. In local co-op (included in the base game) your companion sits beside you.
+- **It lights and marks the world:** two acetylene headlamps throw their light down the road, small flames burn in the side lamps, and the ruby tail lamps brighten under braking. The tyres leave their pattern in snow, sand, mud and grass, and throw up whatever they cross.
+- **A real vintage engine:** recordings of old motor cars for the engine, the gears, the brakes, the starting handle and the backfires, following your speed and throttle.
 
 #### Purely Cosmetic — No Advantage, No Shortcut
-- **Identical traversal:** The Brassbound Motor Car shares the exact same speed, turning, stamina use, collision footprint, and rules as the horse-drawn Chariot included in the base game.
+- **The same journey:** The Brassbound Motor Car has the same speed, acceleration, braking and stamina use as the horse-drawn Chariot included in the base game. It steers like a car, and it is no faster.
 - **Earned the same way:** Complete the early errand *The Borrowed Reins* to unlock mounts, then switch between the included Chariot and the Brassbound Motor Car at any Elder Sign's **Mounts** tab.
 - **Itch.io installation:** Requires the full [Seventy Steps itch.io desktop game](https://digitaldro.itch.io/seventy-steps), v1.4.4 or later. Extract `Brassbound-Motor-Car.zip`, rest at any Elder Sign, open **Mounts → Import DLC** and select `brassbound-motor-car.seventysteps-dlc`. You can import offline. The archive includes a personal-use license.
 
@@ -59,14 +60,15 @@ node tools/dlc_car_art.mjs
 
 [h2]What's Included[/h2]
 [list]
-[*][b]Hand-crafted circa-1914 touring coachwork:[/b] Sweeping S-curve fenders, a tapered louvered bonnet, chamfered brass radiator with a winged Moto-Meter and spinning cooling fan, rounded rear tonneau, diamond-tufted oxblood-leather benches, mahogany dashboard with brass-bezel gauges, four-spoke steering wheel, coiled brass bulb horn, running-board Prest-O-Lite acetylene cylinder and strapped touring luggage chest, rear-mounted spare artillery wheel, and a folding canvas canopy with an open rear window.
-[*][b]Lively mechanical animation & lighting:[/b] Damped suspension with launch squat, brake dive, cornering body roll, gear-shift lurch, and subtle idle shudder; spinning cooling fan, articulated tie-rod and gear-shift lever, steering driver hands, tailpipe exhaust puffs, volumetric acetylene headlamp beams, warm cowl-lantern halos, and a brake-reactive ruby tail-lamp.
-[*][b]Vintage four-cylinder engine audio:[/b] Warm four-cylinder bed that lopes at idle, pulls under throttle, shifts across four gears with mechanical clunks and low-gear planetary hum, cranks to life on summon, brakes with mechanical scrub, and burbles on overrun deceleration.
+[*][b]Circa-1914 touring coachwork:[/b] Black enamel over a tall brass radiator and louvred bonnet, sweeping wings and brass running boards, a brass-framed windscreen, buttoned oxblood-leather seats, a folded canvas hood, a brass bulb horn, a four-spoke steering wheel, and wooden artillery wheels in rubber tyres.
+[*][b]It moves like a machine:[/b] Leaf springs that ride the ground you cross, front wheels that steer, a body that squats, dives and leans, and a driver whose hands stay on the wheel. In local co-op (included in the base game) your companion sits beside you.
+[*][b]It lights and marks the world:[/b] Acetylene headlamps that light the road, flames in the side lamps, ruby tail lamps that brighten under braking, and tyre tracks in snow, sand, mud and grass.
+[*][b]A real vintage engine:[/b] Recordings of old motor cars for the engine, gears, brakes, starting handle and backfires, following your speed and throttle.
 [/list]
 
 [h2]Purely Cosmetic — No Gameplay Advantage[/h2]
 [list]
-[*][b]Identical traversal:[/b] Shares the exact same speed, stamina cost, collision footprint, and rules as the horse-drawn Chariot included in the base game.
+[*][b]The same journey:[/b] The same speed, acceleration, braking and stamina use as the horse-drawn Chariot included in the base game. It steers like a car, and it is no faster.
 [*][b]Same early unlock:[/b] Complete [i]The Borrowed Reins[/i] to unlock mounts, then switch freely between the Chariot and the Brassbound Motor Car at any Elder Sign's [b]Mounts[/b] tab.
 [*][b]No extra download:[/b] The appearance ships inside the base game; enabling this DLC unlocks it immediately through Steam.
 [/list]
@@ -78,9 +80,10 @@ node tools/dlc_car_art.mjs
 
 - **Languages:** Interface in English, German, French, and Spanish (matches base game; the DLC introduces no new spoken dialogue).
 - **Content Notes:** Same rating/advisories as the base game (`Seventy Steps`). No additional violence, gore, or flashing effects beyond base-game settings (FX intensity cap remains respected).
-- **AI-Generated Content Disclosure (Steam & itch.io):**
-  - **This DLC itself contains zero AI-generated assets:** the Brassbound Motor Car's 3D geometry, animations, volumetric lamp shaders, exhaust particles, and synthesized mechanical audio are 100% procedural code written specifically for the game.
-  - **Base game disclosure:** Keep aligned with `docs/STORE_PAGE.md` (base game uses ElevenLabs voices, Suno music, AI-assisted code/text, and AI-assisted creature sprite bases).
+- **AI-Generated Content Disclosure (Steam & itch.io)** (changed on 2026-12-23: the listing said "zero AI-generated assets", which is no longer true):
+  - **The car's body began as an AI-generated model:** its coachwork was generated with Tripo Studio, then cut, recoloured and given its bones for the game. Its wheels, axles, springs, steering and lamps, and all of its animation, are made in code written with the help of Claude (Anthropic).
+  - **Its sounds are not AI-generated:** they are CC0 recordings of real vehicles, cut for the game (`public/audio/CREDITS.md`).
+  - **Base game disclosure:** Keep aligned with `docs/STORE_PAGE.md`.
 
 ---
 
@@ -101,21 +104,20 @@ node tools/dlc_car_art.mjs
 
 ### 1920 × 1080 Screenshots (`store/dlc-car/screenshots/`)
 
+All three are of the coach house (`?mounts`) with no one at the wheel (2026-12-23, as asked: the investigator's figure is being made anew).
+
 | File | Dimensions | Recommended Store Caption |
 | --- | --- | --- |
-| `01-hero-three-quarter.png` | 1920 × 1080 | *Circa-1914 black enamel and aged brass coachwork, wooden artillery wheels, and glowing acetylene headlamps.* |
-| `02-rear-three-quarter.png` | 1920 × 1080 | *Rounded rear tonneau, strapped spare artillery wheel, ruby oil tail-lamp, and open rear sightline window.* |
-| `03-side-profile.png` | 1920 × 1080 | *Continuous swept S-curve fenders, brass-trimmed running boards, strapped mahogany touring chest, and folding canvas canopy.* |
-| `04-arkham-night-drive.png` | 1920 × 1080 | *Cruising Arkham's foggy night roads with volumetric acetylene headlamp beams and soft tailpipe exhaust.* |
-| `05-elder-sign-mounts-tab.png` | 1920 × 1080 | *Switch seamlessly between the included Chariot and the Brassbound Motor Car at any Elder Sign.* |
-| `06-investigator-at-the-wheel.png` | 1920 × 1080 | *Seated left-hand drive with animated steering wheel, front tie-rod, brass gear lever, and active suspension.* |
+| `01-front-three-quarter.png` | 1920 × 1080 | *Black enamel and aged brass, wooden artillery wheels, and acetylene headlamps that light the road.* |
+| `02-rear-three-quarter.png` | 1920 × 1080 | *The folded canvas hood, sweeping wings, and two ruby tail lamps that brighten under braking.* |
+| `03-side-profile.png` | 1920 × 1080 | *A circa-1914 tourer in profile: buttoned oxblood seats, brass running board, and wheels that steer and ride on real springs.* |
 
 ---
 
 ## 6. Steamworks & Release Checklist
 
 1. Create the DLC App under the `Seventy Steps` base App in Steamworks.
-2. Upload the 5 Steam capsules (`460×215`, `616×353`, `231×87`, `374×448`, `600×900`) and at least 5 of the `1920×1080` screenshots above.
+2. Upload the 5 Steam capsules (`460×215`, `616×353`, `231×87`, `374×448`, `600×900`) and the `1920×1080` screenshots above (Steam asks for at least five on a store page: two more are needed there).
 3. Paste the **Short Description** and **BBCode About This Content** above, select languages & tags, and set regional pricing in Steamworks.
 4. Configure the DLC as entitlement-only (no separate depot required; the assets ship in the base build and unlock when `apps.isSubscribedApp(id) && apps.isDlcInstalled(id)` both return `true`).
 5. Record the live DLC App ID in `package.json` under `steam.automobileDlcAppId` (distinct from `steam.appId`), pack a Steam test build, and verify owned, unowned, disabled, offline, and refunded states via the Elder Sign **Mounts** tab.

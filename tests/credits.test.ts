@@ -17,6 +17,6 @@ describe('the credits', () => {
 
   it('say what the generative tools made, as the itch.io and Steam disclosures do', () => {
     const quiet = CREDITS.filter((b) => b.quiet).flatMap((b) => b.lines).join(' ');
-    for (const made of ['voices', 'Suno', 'Claude Code', 'text and dialogue', 'pictures of the creatures']) expect(quiet, made).toContain(made);
+    for (const made of ['voices', 'Suno', 'Claude Code', 'text and dialogue', 'pictures of the creatures', 'Tripo Studio']) expect(quiet, made).toContain(made);
   });
 });

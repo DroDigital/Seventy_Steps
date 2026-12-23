@@ -6,7 +6,11 @@ import { COOP, SIM } from '../src/data/tuning';
 import { strike } from '../src/systems/combat';
 import { joinCompanion, leaveCompanion } from '../src/systems/coop';
 import { coopSystem as coopStep } from '../src/systems/coopLife';
-import { createGame, stepGame } from '../src/systems/game';
+import { createGame, createWorldGame, stepGame } from '../src/systems/game';
+import { mountBar, selectMount, setAutomobileEntitlement, toggleMount } from '../src/systems/mounts';
+import { teleport } from '../src/systems/checkpoints';
+import { MOUNT_QUEST, OFFERED_MOUNT_IDS } from '../src/data/mounts';
+import { QUESTS } from '../src/data/quests';
 import { hostId, pilotOf } from '../src/systems/seats';
 import { beyondReach, targetsOf } from '../src/systems/targets';
 import { place, scriptedGame, steps } from './helpers';
@@ -198,6 +202,23 @@ describe('local co-op', () => {
     coopStep(g);
     expect(g.coop!.aboard).toBe(false);
     expect(g.ecs.c.dead.has(id)).toBe(false);
+  });
+
+  it('is no obstacle to the mount the host calls while it stands beside them, and rides along on it', () => {
+    for (const mount of OFFERED_MOUNT_IDS) {
+      const g = createWorldGame();
+      g.overworld!.quests.set(MOUNT_QUEST, QUESTS[MOUNT_QUEST].stages.length);
+      setAutomobileEntitlement(g, true);
+      expect(selectMount(g, mount)).toBe(true);
+      teleport(g, { x: -157, z: 340, yaw: 0.036 }); // (open road)
+      joinCompanion(g);
+      steps(g, 10);
+      expect(mountBar(g), mount).toBe(null);
+      expect(toggleMount(g), mount).toBe(true);
+      steps(g, 2);
+      expect(g.coop!.aboard, mount).toBe(true);
+      expect(g.player.mount.active, mount).toBe(mount);
+    }
   });
 
   it('a rest at an Elder Sign brings it back whole, its Reagent and cylinder filled', () => {
