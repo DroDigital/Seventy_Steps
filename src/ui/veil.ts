@@ -121,6 +121,7 @@ export function createVeil(): Veil {
   words.style.cssText = `position:fixed;left:0;right:0;top:61%;z-index:8;pointer-events:none;text-align:center;font:calc(17px * var(--ui, 1)) ${SERIF};letter-spacing:calc(6px * var(--ui, 1));color:${BONE};opacity:0`;
   lore.style.cssText = `margin:calc(22px * var(--ui, 1)) auto 0;max-width:min(640px,80vw);font-style:italic;letter-spacing:.04em;font-size:calc(13px * var(--ui, 1));line-height:1.6;opacity:.6`;
   const said = document.createElement('span');
+  said.style.paddingLeft = 'calc(6px * var(--ui, 1))'; // (the gap its spacing leaves after the last letter, before the first: the name stands on the middle)
   words.append(said, lore);
   let name = ''; // the words as said, inked in once the dark covers all
   let inked: Animation[] = [];
