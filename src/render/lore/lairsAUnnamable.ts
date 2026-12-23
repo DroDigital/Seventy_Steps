@@ -104,6 +104,11 @@ function peel(F: Frame, z: number, a: number, b: number, H: number, seed: number
   F('trim', merged(bare));
 }
 
+/** The same on every wall of a hall but `but`, on the stretches of it that stand: none across a doorway, where all that could be left of it was a crumb in the air by the sill. */
+function papered(L: ReturnType<typeof loc>, seed: number, n: number, but?: string): void {
+  for (const w of spans(L)) if (w.side !== but) peel(w.F, w.z, w.a, w.b, L.H, w.side.length * seed + (L.open[w.side] && w.a > 0 ? 1.7 : 0), L.open[w.side] ? 2 : n);
+}
+
 /** The attic: the gable's boards rising over the far wall, the roof's rafters and collar beams, dust, wasps' nests and cobweb in sheets, the papers, the old trunks' clutter. */
 const attic: RoomOwnFn = (x) => {
   const L = loc(x);
@@ -196,13 +201,13 @@ const kitchen: RoomOwnFn = (x) => {
     for (let j = 0; j < 5; j++) g.push(cone(0.05, 0.4, u + Math.cos(j) * 0.05, H - 1.8, -2 + Math.sin(j) * 0.05, [0.3, 0.28, 0.2], 4));
     L.add.mov('cloth', { pivot: [u, H - 0.9, -2], axis: [1, 0, 0], swing: 0.04, rate: 0.5, phase: i }, ...g);
   }
-  for (const s of ['far', 'right', 'left', 'entry'] as const) if (s !== side) peel(L.to(s), L.inner, -6, 6, H, s.length * 4.1, 3);
+  papered(L, 4.1, 3, side);
 };
 
 /** A bedroom: the tester's rotten canopy is the room's set; here the paper peels, a sampler hangs crooked, a cradle rocks of itself in the corner's dark. */
 const bedroom: RoomOwnFn = (x) => {
   const L = loc(x);
-  for (const s of ['far', 'right', 'left', 'entry'] as const) peel(L.to(s), L.inner, -6, 6, L.H, s.length * 7.7, 4);
+  papered(L, 7.7, 4);
   const side = (['right', 'left', 'far'] as const).find((s) => !L.open[s]);
   if (side) {
     const F = L.to(side);
