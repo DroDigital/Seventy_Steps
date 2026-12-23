@@ -58,6 +58,7 @@ function matOf(piece: Piece, p: Prop, local: LocalStone): Mat {
 const BUILT: ReadonlySet<Mat> = new Set<Mat>(['stone', 'dressing', 'wood', 'trim', 'clapboard', 'brick', 'shingle', 'rock', 'slab', 'cobble', 'bone']);
 const WOODEN: ReadonlySet<Mat> = new Set<Mat>(['wood', 'trim']);
 const BUDGET = 8; // prop weight per slice (a house weighs 4)
+const HEAD_UNDER = 1.5; // metres: how far under a fire the head of the thing it burns on may lie (a tower's, under its brazier)
 
 const WOOD_SEED = 6;
 const OPTIONS: Record<PropMat, WorldMaterialOptions> = {
@@ -196,7 +197,9 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
     for (const p of props) {
       if (Math.max(Math.abs(p.x - l.x), Math.abs(p.z - l.z)) > Math.hypot(p.w, p.d) * 1.5) continue;
       for (const solid of [propCollider(p), ...propColliders(p)]) { // (the open land holds a thing as its one solid, a court as its boxes)
-        if (solid && inCollider(solid, l) && !l.held?.some((h) => sameCollider(h, solid))) l.held = [...(l.held ?? []), solid];
+        if (!solid) continue;
+        const how = inCollider(solid, l) ? 'held' : inCollider(solid, { ...l, y: l.y - HEAD_UNDER }) ? 'on' : null; // (or on the head of one: a tower's fire)
+        if (how && !l[how]?.some((h) => sameCollider(h, solid))) l[how] = [...(l[how] ?? []), solid];
       }
     }
   }

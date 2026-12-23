@@ -300,9 +300,9 @@ By RotoPoly, https://rotopoly.itch.io/sewers-modular-assets, CC0 1.0: credited f
 `sw_pipe_big`, `sw_pipe_huge`, `sw_grille`, `sw_bars`, `sw_support`, `sw_rubble`
 
 ## Pack 44 — Kyle's Mushroom Pack
-By Kyle Fuji, https://kyle-fuji.itch.io/kyles-mushroom-pack, CC0 1.0: credited for provenance. Changes: five mushrooms (a turkey tail, a reishi, a blue oyster, a morel, a lantern mushroom) grown to the height of a knee and more and tinted by each place.
+By Kyle Fuji, https://kyle-fuji.itch.io/kyles-mushroom-pack, CC0 1.0: credited for provenance. Changes: four mushrooms (a turkey tail, a reishi, a blue oyster, a morel) grown to the height of a knee and more and tinted by each place.
 
-`mu_bracket`, `mu_reishi`, `mu_oyster`, `mu_morel`, `mu_lantern`
+`mu_bracket`, `mu_reishi`, `mu_oyster`, `mu_morel`
 
 ## Pack 45 — Poly Haven
 'Ornate Mirror 01', 'Old Military Compressor', 'Wine Bottles 01' and 'Pine Roots', https://polyhaven.com, CC0 1.0: credited for provenance. Changes: each reduced hard (the mirror to 1,100 faces, the compressor to 700, the roots to 2,800), the bottle taken singly with its label left out and its glass, wine and cork given the classes of glassware, liquid and wood, the mirror's glass made a mirror, the compressor's gauge glass made glass, scaled and given colliders where they stand in the way.

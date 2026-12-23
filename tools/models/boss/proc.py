@@ -77,25 +77,41 @@ def ellipsoid(s, at, radii, rings=5, sides=8, col=(0.7, 0.7, 0.7), cls=S.BONE):
             tris += [(a, c, d)] if i == 0 else [(a, b, c)] if i == rings - 1 else _quad(a, b, c, d)
     s.part(tris, at, col, cls)
 
-def loft(s, path, radii, sides=6, col=(0.7, 0.7, 0.7), cls=S.BONE, squash=1.0):
-    """Rings of `sides` points about each point of `path` [(x, y, z)] with the radius of `radii`, joined, closed at both ends (a fang, a tentacle, a horn)."""
+def across(p, closed=False):
+    """The two directions across a tube at each point of its path, carried along it from the first and never turned about it. (2026-12-23: they were set anew at each point
+    from the upright, or from z where the path ran near it, and where the one gave way to the other a ring, a fang or a hoop was pinched between two of its points.)"""
+    n = len(p)
+    tan = [(lambda t: t / (np.linalg.norm(t) or 1))(p[(i + 1) % n] - p[i - 1] if closed else p[min(i + 1, n - 1)] - p[max(i - 1, 0)]) for i in range(n)]
+    u = np.cross(tan[0], [0, 0, 1.0] if abs(tan[0][1]) > 0.9 else [0, 1.0, 0])
+    out = []
+    for t in tan:
+        u = u - np.dot(u, t) * t
+        u /= np.linalg.norm(u) or 1
+        out.append((u, np.cross(u, t)))
+    return out
+
+def loft(s, path, radii, sides=6, col=(0.7, 0.7, 0.7), cls=S.BONE, squash=1.0, closed=False):
+    """Rings of `sides` points about each point of `path` [(x, y, z)] with the radius of `radii`, joined, closed at both ends (a fang, a tentacle, a horn) or, `closed`, the last to the first (a ring, its path flat)."""
     p = np.array(path, dtype=np.float64)
+    n = len(p)
     rings = []
-    for i in range(len(p)):
-        t = p[min(i + 1, len(p) - 1)] - p[max(i - 1, 0)]
-        t /= np.linalg.norm(t) or 1
-        up = np.array([0, 0, 1.0]) if abs(t[1]) > 0.9 else np.array([0, 1.0, 0])
-        u = np.cross(t, up); u /= np.linalg.norm(u)
-        v = np.cross(u, t)
+    for i, (u, v) in enumerate(across(p, closed)):
         rings.append([tuple(p[i] + (math.cos(2 * math.pi * k / sides) * u + math.sin(2 * math.pi * k / sides) * v * squash) * radii[i]) for k in range(sides)])
-    for i in range(len(p) - 1):
-        mid = (p[i] + p[i + 1]) / 2
+    for i in range(n if closed else n - 1):
+        j = (i + 1) % n
+        mid = (p[i] + p[j]) / 2
         tris = []
         for k in range(sides):
-            tris += _quad(rings[i][k], rings[i][(k + 1) % sides], rings[i + 1][(k + 1) % sides], rings[i + 1][k])
+            tris += _quad(rings[i][k], rings[i][(k + 1) % sides], rings[j][(k + 1) % sides], rings[j][k])
         s.part(tris, mid, col, cls)
+    if closed:
+        return
     for idx, end in ((0, p[0] - (p[1] - p[0])), (len(p) - 1, p[-1] + (p[-1] - p[-2]))):
         s.part([(tuple(p[idx]), rings[idx][k], rings[idx][(k + 1) % sides]) for k in range(sides)], tuple(p[idx] - (end - p[idx])), col, cls)
+
+def circle(radius, n, at=lambda c, s: (c, s, 0)):
+    """The `n` points of a circle, each where `at` puts its cosine and sine by the radius: a closed path for `loft`."""
+    return [at(math.cos(2 * math.pi * i / n) * radius, math.sin(2 * math.pi * i / n) * radius) for i in range(n)]
 
 # ---------------------------------------------------------------------------- the forms
 
@@ -175,16 +191,8 @@ def bollard(height=1.1, **_):
 
 def sphere(radius=1.0, glow=True, **_):
     s = Shape()
-    ellipsoid(s, (0, radius, 0), (radius, radius, radius), 6, 10, (0.8, 0.82, 1.0), S.GLOW if glow else S.STONE)
+    ellipsoid(s, (0, radius, 0), (radius, radius, radius), 20, 36, (0.8, 0.82, 1.0), S.GLOW if glow else S.STONE) # (2026-12-23: what shines is seen by its outline, and ten sides were counted at a glance)
     return s.out(17, 0.03)
-
-def ring(radius=3.0, tube=0.25, glow=True, **_):
-    """A ring standing on edge, its foot on the ground (a gate that is not a gate)."""
-    s = Shape()
-    n = 20
-    path = [(math.cos(2 * math.pi * i / n) * radius, radius + math.sin(2 * math.pi * i / n) * radius, 0) for i in range(n + 1)]
-    loft(s, path[:-1] + [path[0]], [tube] * (n + 1), sides=6, col=(0.7, 0.72, 0.95), cls=S.GLOW if glow else S.STONE)
-    return s.out(19, 0.03)
 
 def cup(s, profile, sides=8, col=(0.6, 0.6, 0.6), cls=S.STONE):
     """The inside of a bowl: a profile turned about the vertical as `lathe` turns it, but faced in and up (a lathe's faces look away from its axis, so a bowl made of one is seen through from above)."""
@@ -228,4 +236,4 @@ def brazier(height=1.2, **_):
         ellipsoid(s, (math.cos(a) * d * k, (1.0 + 0.25 * d * d + 0.012 * (j % 3)) * k, math.sin(a) * d * k), (0.075 * k, 0.05 * k, 0.066 * k), 3, 6, (0.09, 0.085, 0.085), S.METAL)
     return s.out(21, 0.04)
 
-PROC = {k: v for k, v in dict(rod=rod, chimney=chimney, obelisk=obelisk, fang=fang, mask=mask, trough=trough, bollard=bollard, sphere=sphere, ring=ring, brazier=brazier).items()}
+PROC = {k: v for k, v in dict(rod=rod, chimney=chimney, obelisk=obelisk, fang=fang, mask=mask, trough=trough, bollard=bollard, sphere=sphere, brazier=brazier).items()}

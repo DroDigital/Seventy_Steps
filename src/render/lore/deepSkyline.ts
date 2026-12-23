@@ -71,7 +71,7 @@ export function skyForm(s: Sky, h: number, w: number, seed: number): Built {
         const up = 0.28 + 0.24 * rnd(seed, 30 + k);
         const [half, lean] = [r * (1.02 - (0.42 * (up - 0.24)) / 0.31) * Math.cos(Math.PI / 8), Math.atan2(0.42 * r, 0.31 * h)];
         const tall = Math.min(1.1, h * (0.045 + 0.03 * rnd(seed, 40 + k)));
-        glow.push(cube(Math.min(0.24, half * 0.3), tall, 0.14, 0, 0, 0, scaleRgb(s.lamp!, 0.6 + 0.45 * rnd(seed, 50 + k))).rotateX(-lean).translate(0, h * up, half).rotateY((k + 0.5) * (Math.PI / 4)));
+        glow.push(cube(Math.min(0.24, half * 0.3), tall, 0.14, 0, 0, 0, scaleRgb(s.lamp!, 1.6 + 0.45 * rnd(seed, 50 + k))).rotateX(-lean).translate(0, h * up, half).rotateY((k + 0.5) * (Math.PI / 4)));
       }
       break;
     }
@@ -117,7 +117,7 @@ export function skyForm(s: Sky, h: number, w: number, seed: number): Built {
       wall.push(b, top);
       wall.push(cube(w * 0.3, h * 0.5, 0.3, w * 0.1, h * 0.36 + 0.35, w * 0.4 + 0.1, cap).rotateZ(tx).rotateX(tz)); // the ooze, a thick run of it down its face
       const up = h * 0.2 * Math.cos(tx * 1.6); // (2026-12-22: the light stands on the lesser block's own top, tipped as it is; it had hung over it in the air)
-      if (lit) glow.push(ball(0.14, -Math.sin(tx) * h * 0.62 + Math.sin(tx * 1.6) * h * 0.2, h * 0.8 + up * Math.cos(tz * 1.4) + 0.06, Math.sin(tz) * h * 0.62 - up * Math.sin(tz * 1.4), s.lamp!, 0));
+      if (lit) glow.push(ball(0.14, -Math.sin(tx) * h * 0.62 + Math.sin(tx * 1.6) * h * 0.2, h * 0.8 + up * Math.cos(tz * 1.4) + 0.06, Math.sin(tz) * h * 0.62 - up * Math.sin(tz * 1.4), s.lamp!, 1));
       break;
     }
     case 'terrace': { // tiers stepping in, each a blind black storey, a mast on the last
@@ -130,13 +130,13 @@ export function skyForm(s: Sky, h: number, w: number, seed: number): Built {
         y += th;
       }
       wall.push(cyl(0.07, 0.03, h * 0.16, 0, y - 0.05, 0, cap, 5));
-      if (lit) glow.push(ball(0.13, 0, y + h * 0.16, 0, s.lamp!, 0));
+      if (lit) glow.push(ball(0.13, 0, y + h * 0.16, 0, s.lamp!, 1));
       break;
     }
     case 'shard': {
       const g = ball(1, 0, 0, 0, c, 0, [w * 0.35, h * 0.5, w * 0.16]);
       wall.push(g.rotateZ((rnd(seed, 12) - 0.5) * 0.5).rotateY(rnd(seed, 13) * 3).translate(0, h * 0.46, 0));
-      if (lit) glow.push(ball(0.12, 0, h * 0.5, 0, s.lamp!, 0, [1, 3, 1]));
+      if (lit) glow.push(ball(0.12, 0, h * 0.5, 0, s.lamp!, 1, [1, 3, 1]));
       break;
     }
   }

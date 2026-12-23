@@ -478,6 +478,12 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[], lost?: Stain[]):
     }
     yield;
   }
+  for (const [group, list] of groups) if (list.some((g) => g.userData.out)) { // (2026-12-23: the brackets of the torches that had no clear place: torchWay.ts)
+    const left = list.filter((g) => !g.userData.out);
+    list.length = 0;
+    list.push(...left);
+    if (!left.length) groups.delete(group);
+  }
   const hangs = hungOn(hangings, seen.map(({ part }) => (part.shape === 'box' && part.look === 'wall' ? part : null))); // (2026-12-22: a pilaster stood through a portrait, a frieze's band before a window: reliefWay.ts)
   for (const { list, geo, wall } of reliefs) {
     const by = wall === undefined ? [...hangs] : hangs.has(wall) ? [[wall, hangs.get(wall)!] as const] : [];

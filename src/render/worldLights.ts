@@ -52,6 +52,7 @@ export interface LightSpot {
   burns?: Burns; // what burns here where its kind does not say: a bowl of coals lit as a torch is, a candle's wick (render/fireSeat.ts)
   wicks?: readonly (readonly [number, number, number, number?])[]; // each of its small flames' foot, in the world: a candelabrum's candles, one light among them (the fourth number: how tall it is beside its fellows)
   held?: readonly Collider[]; // the solids it stands within, its own thing's or another's the world holds as one block (a pyre, a bowl in an idol's lap, a censer by a column's shaft and over its foot): they neither hide the light (lightSight.ts) nor shut it in (lampShadows.ts)
+  on?: readonly Collider[]; // the solids whose head it burns on, a tower's: they shade what is under them and hide nothing of it, for its flames stand over their edge (2026-12-23, lightSight.ts)
   bed?: number; // how wide its fire and its coals lie, as a share of what a fire of its size does (a narrow basket's, a great bowl's; 0: no coals)
   leans?: readonly [number, number, number]; // the way its flames go, of length 1, where that is not up: out of a carven daemon's mouth
   hue?: FlameHue; // the colour its fire burns in, and lights with, where that is not the common one: Tsath's blue, an engine's flare
@@ -62,11 +63,11 @@ export interface LightSpot {
   flame?: number; // the size of its pixel flame, as a multiple of its kind's (`LIGHTS.flames`; round 87, from the cone it replaced: a great brazier burns higher than a candle)
 }
 
-/** How far what a light burns in has carried it, at `time`, from where it hangs at rest; `y` is the height of the part of it that is asked for. */
-function borne(s: LightSpot, y: number, time: number): readonly [number, number, number] {
+/** How far what a light burns in has carried it, at `time`, from where it hangs at rest; `y` is the height of the part of it that is asked for, and `x`, `z` where that is, if not at the light's own middle. */
+function borne(s: LightSpot, y: number, time: number, x = s.x, z = s.z): readonly [number, number, number] {
   if (!s.swings) return STILL;
-  const p = movedPoint([s.x, y, s.z], s.swings, time);
-  return [p[0] - s.x, p[1] - y, p[2] - s.z];
+  const p = movedPoint([x, y, z], s.swings, time);
+  return [p[0] - x, p[1] - y, p[2] - z];
 }
 
 /** How much of a window's glow shows from `eye`: all of it square on, nothing edge on or from behind. */
@@ -98,7 +99,7 @@ export interface WorldLights {
 }
 
 const MAX_HALOS = 400;
-const MAX_FLAMES = 640;
+const MAX_FLAMES = 1600; // (2026-12-23: the Gardners' orchard alone, a tongue on every twig, has nine hundred)
 const MAX_BEDS = 160;
 
 /** A light spot in reach: how far from the investigator (or the eye), and how much of it shows. */
@@ -180,7 +181,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
       let sum = 0;
       for (const list of spots.values()) {
         for (const s of list) {
-          if (s.mendsSanity === false) continue;
+          if (s.mendsSanity === false || s.power === 0) continue; // (what lights nothing is no comfort)
           const share = SANITY.mend.light[s.kind];
           if (share <= 0) continue;
           const reach = LIGHTS.kinds[s.kind].range * SANITY.mend.reach;
@@ -293,7 +294,10 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
         const size = (s.flame ?? 1) * (0.4 + 0.6 * low) * stairFlame(s) * (0.8 + 0.2 * now); // (it bows in place: its foot never lifts off the fuel)
         const [bx, by, bz] = borne(s, footOf(s), time);
         if (bed.reach > 0) beds.put(s.x + bx, footOf(s) - 0.12 * bed.reach + by, s.z + bz, bed.reach, bed.heap, seed, s.hue ?? 'warm', gain);
-        const full = !layFlames(s, size, seed, (x, y, z, height, form, own) => flameBatch.put(x + bx, y + by, z + bz, height, own, (own * 11) % 2 < 1 ? 1 : -1, s.hue ?? 'warm', gain, form, undefined, s.leans));
+        const full = !layFlames(s, size, seed, (x, y, z, height, form, own) => {
+          const [fx, fy, fz] = borne(s, y, time, x, z); // (each by its own foot, 2026-12-23: the tips of one twitching bough do not go one way)
+          return flameBatch.put(x + fx, y + fy, z + fz, height, own, (own * 11) % 2 < 1 ? 1 : -1, s.hue ?? 'warm', gain, form, undefined, s.leans);
+        });
         if (full) break;
       }
       flameBatch.end();

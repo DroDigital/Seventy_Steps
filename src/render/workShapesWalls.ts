@@ -11,7 +11,9 @@ import type { Prop } from '../world/props';
 import { surface } from '../world/terrain';
 import { regionAt } from '../world/worldMap';
 import { at, engrave, faceZ, glyph, run, scriptOf } from './inscribe';
+import { mergeFlat } from './mergeFlat';
 import { box } from './meshKit';
+import { scaleRgb, type Rgb } from './palette';
 import type { Piece, PropMat } from './propShapes';
 import { block, body, DARK, gable, gather, glowOf, lightAt, rnd, stone, stuffOf, TIMBER, WARM } from './workKit';
 
@@ -95,13 +97,46 @@ function tintAll(geo: THREE.BufferGeometry, c: readonly [number, number, number]
   return geo;
 }
 
-/** A gable's triangle over an end wall: `v` 1 with a round window lit from within. */
+/** The lights of a rose window, `r` across its middle: a hub, a ring of eight and eight petals of old glass, seen from both sides of a wall `t` thick; `tone` the light behind them, or none: a church's ambers. */
+function roseGlass(r: number, t: number, tone: Rgb | null): THREE.BufferGeometry {
+  const GLASS: readonly Rgb[] = tone ? [tone, scaleRgb(tone, 0.72), scaleRgb(tone, 0.5)] : [[0.62, 0.5, 0.3], [0.62, 0.35, 0.11], [0.42, 0.1, 0.05]];
+  const face = mergeFlat(([[0, 0.13], [0.13, 0.42], [0.42, 1]] as const).map(([from, to], ring) => { // the hub, the ring, the petals
+    const g = new THREE.RingGeometry(r * from, r * to, 64, 1).toNonIndexed();
+    const pos = g.getAttribute('position');
+    const col = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i += 3) {
+      const [x, y] = [0, 1].map((k) => pos.array[i * 3 + k]! + pos.array[i * 3 + 3 + k]! + pos.array[i * 3 + 6 + k]!) as [number, number];
+      const petal = Math.floor((Math.atan2(y, x) / (Math.PI * 2) + 1) * 8) % 8;
+      for (let v = 0; v < 3; v++) col.set(GLASS[ring === 0 ? 0 : ring === 1 ? 1 + (petal % 2) : petal % 2]!, (i + v) * 3);
+    }
+    return g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  }));
+  return mergeFlat([face.clone().translate(0, 0, t / 2), face.rotateY(Math.PI).translate(0, 0, -t / 2)]);
+}
+
+/** Its tracery, on both faces of the wall: two rings, eight mullions between them and a foil in the head of each petal. */
+function roseTracery(r: number, t: number, c: Rgb): THREE.BufferGeometry[] {
+  const out: THREE.BufferGeometry[] = [];
+  for (const s of [-1, 1]) {
+    const z = s * (t / 2);
+    out.push(new THREE.TorusGeometry(r * 1.03, r * 0.085, 8, 48).translate(0, 0, z), new THREE.TorusGeometry(r * 0.42, r * 0.04, 6, 32).translate(0, 0, z), new THREE.TorusGeometry(r * 0.13, r * 0.035, 6, 20).translate(0, 0, z));
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2;
+      out.push(new THREE.CylinderGeometry(r * 0.032, r * 0.032, r * 0.86, 7).translate(0, r * 0.57, 0).rotateZ(a - Math.PI / 2).translate(0, 0, z));
+      out.push(new THREE.TorusGeometry(r * 0.15, r * 0.028, 5, 18).translate(0, r * 0.76, 0).rotateZ(a - Math.PI / 2 + Math.PI / 8).translate(0, 0, z));
+    }
+  }
+  return out.map((g) => tintAll(g, c));
+}
+
+/** A gable's triangle over an end wall: `v` 1 with a rose window lit from within (2026-12-23: a flat disc of one white stood for it). */
 export function workGable(p: Prop): Piece[] {
   const g: Groups = { [stuffOf(p)]: [gable(p.w, p.h, p.d * 2, 0, 0, body(p))] };
   const extra: Piece[] = [];
   if (p.set?.v === 1) {
     const r = Math.min(p.w * 0.22, p.h * 0.24);
-    g.glow = [new THREE.CylinderGeometry(r, r, p.d * 2 + 0.12, 16).rotateX(Math.PI / 2).translate(0, p.h * 0.36, 0)].map((x) => tintAll(x, p.set?.glow ? glowOf(p) : WARM));
+    g.glow = [roseGlass(r, p.d * 2 + 0.1, p.set?.glow ? glowOf(p) : null).translate(0, p.h * 0.36, 0)];
+    g[stuffOf(p)]!.push(...roseTracery(r, p.d * 2 + 0.1, body(p, 1.12)).map((x) => x.translate(0, p.h * 0.36, 0)));
     extra.push({ mat: 'glow', light: p.set?.glow ? 'sigil' : 'window', at: [0, p.h * 0.36, p.d + 0.5], glass: [0, p.h * 0.36, p.d + 0.07] });
   }
   return gather(g, extra);

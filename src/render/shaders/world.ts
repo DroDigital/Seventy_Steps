@@ -7,7 +7,7 @@ import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT, PLAYER_EYES_FRAG } from './figureS
  * (shaders/eldritch.ts).
  */
 
-import { FIGURE_LIFE, GLYPH_WAKE, HDR } from '../../data/fxTuning';
+import { FIGURE_LIFE, GLOW_FORM, GLYPH_WAKE, HDR } from '../../data/fxTuning';
 import { WIND } from '../../data/windTuning';
 import { BODY_PUSH, FOOT_RINGS } from '../../data/groundSkin';
 import { MOSS } from '../../data/groundSkin';
@@ -825,6 +825,10 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
   col *= 1.0 + ${(HDR.emit.pane - 1).toFixed(3)} * smoothstep(0.7, 1.0, uEmissive); // a lit window is brighter than the wall it shines on (the picture holds more than white: HDR)
 #else
   col *= 1.0 + ${(HDR.emit.lit - 1).toFixed(3)} * smoothstep(0.7, 1.0, uEmissive); // and whatever else shines of itself: a lamp's glass, a rune, a flame's wick
+  if (uEmissive > 0.7 && uCharacter < 0.5) { // 2026-12-23: and has a body (GLOW_FORM): every face of it was as bright as the next, and a ball of light a disc of one colour
+    float into = max(abs(dot(n, normalize(cameraPosition - vWorld))), ${GLOW_FORM.lies.toFixed(3)} * n.y);
+    col *= mix(1.0, mix(${GLOW_FORM.rim.toFixed(3)}, 1.0, smoothstep(0.0, ${GLOW_FORM.whole.toFixed(3)}, into)), smoothstep(0.7, 1.0, uEmissive));
+  }
 #endif
 #ifdef WAKE
   { // 2026-12-14: a carved glyph wakes as the lantern nears and pulses, a wave climbing it, in its own hue (data/fxTuning GLYPH_WAKE)

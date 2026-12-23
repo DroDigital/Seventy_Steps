@@ -16,7 +16,6 @@ add(
     px('px_trough', 'trough', args={'length': 4.0, 'width': 1.2, 'depth': 0.5}, solids='none'),
     px('px_bollard', 'bollard', solids='box', round=True),
     px('px_sphere', 'sphere', args={'radius': 1.0}, solids='box', round=True),
-    px('px_ring', 'ring', args={'radius': 3.0, 'tube': 0.22}, solids='none'),
     px('px_hull', 'hull', args={'length': 9.0, 'beam': 3.0}, solids='box'),
     px('px_mast', 'mast', args={'height': 9.0}, solids='box', round=True),
     px('px_derrick', 'derrick', args={'height': 8.0, 'reach': 4.5}, solids='box'),

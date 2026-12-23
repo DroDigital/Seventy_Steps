@@ -122,7 +122,7 @@ Risk: the barricade and the seated figure may block the line from the door to th
 
 ```
 HALL tsathoggua (Tsathoggua, Tsath) -- richness 3
-Now: kc_gate_rock (cave-mouth heart, 90°), mu_reishi, mu_bracket, mu_oyster, mu_lantern, mu_morel, mushroom_tall, idol (built), rocks_tall, skeleton, bowl; six groups. A grotto of fungus around one black cave mouth, nothing lit or moving, under the open sky of a cobbled court.
+Now: kc_gate_rock (cave-mouth heart, 90°), mu_reishi, mu_bracket, mu_oyster, nk_fungus (built: what shines there, 2026-12-23), mu_morel, mushroom_tall, idol (built), rocks_tall, skeleton, bowl; six groups. A grotto of fungus around one black cave mouth, nothing lit or moving, under the open sky of a cobbled court.
 Weak in use: idol (built, a Bokrug-style saurian at 0.6) -> a squat black stone toad-god with bulging eyes, 1.2 m, G7; skeleton -> a heap of skulls and long bones, G1 (mix 1).
 Mix 1 (best): bn_pile_skull ×2 at 150° and 210°, bn_skull_pyramid ×1 at 180°, all at r 0.88: what he ate, heaped about the sleeper.
 Mix 2: ss_brazier ×2 at r 0.9, 60° and 300°, lit: 'torch' (CC BY): a sated sleeper in brazier light.

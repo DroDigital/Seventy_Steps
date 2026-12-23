@@ -34,9 +34,9 @@ const NEAR = 0.26;
 const HUNG: readonly { at: string; what: RegExp; why: string }[] = [
   { at: 'azathoth', what: /aza_|px_sphere|px_globes|fg_dance/, why: 'the court at the centre of all: its vortex, its globes and the dancers who tread no floor' },
   { at: 'yog_sothoth', what: /yog_|px_armillary/, why: 'the congeries of iridescent globes, and what turns before the Gate' },
-  { at: 'zkauba', what: /yad_|px_ring/, why: 'the light-wave envelopes, risen, and the cylinders hung between the pylons' },
+  { at: 'zkauba', what: /yad_/, why: 'the light-wave envelopes, risen, and the cylinders hung between the pylons' },
   { at: 'other_gods', what: /hk_skystone/, why: "the rocks that fell up from Hatheg-Kla's broken peak" },
-  { at: 'hastur', what: /px_ring/, why: 'the black sun risen over the lake' },
+  { at: 'hastur', what: /car_blacksun/, why: 'the black sun risen over the lake' },
   { at: 'colour_out_of_space', what: /col_ridge/, why: 'the Colour, spilling along the roof into the sky' },
   { at: 'nyarlathotep', what: /nya_pharaoh/, why: 'the light in the hood that has no face, and its crown of stars' },
   { at: 'ancient_ones', what: /anc_sphere|anc_shape/, why: 'the sphere of the Most Ancient One, and the shapes on their pedestals that sit a hand above them' },

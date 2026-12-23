@@ -192,6 +192,12 @@ export const HDR = {
 };
 
 /**
+ * The body of what shines of itself (2026-12-23): it is as bright as its colour where it is looked straight into, and `rim` of that at its edge, where there is less of it behind; `whole`: how
+ * nearly it must face the eye to be seen whole. What lies on the ground is seen aslant from a man's height and keeps `lies` of a face turned to the eye, or a floor's glyphs would dim ahead.
+ */
+export const GLOW_FORM = { rim: 0.4, whole: 0.8, lies: 0.75 };
+
+/**
  * How the night shows what the world is made of (2026-12-12; render/shaders/material.ts, docs/DECISIONS.md): the moon's fill on every face, each
  * material's own answer to a light, its weathering, and the roads' wear.
  */

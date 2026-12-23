@@ -4,17 +4,18 @@
  * leaning one and a pile, or ledgers and a skull, or scrolls; crates of boards in their battens, stacked, one with its lid off; casks
  * that swell to the middle in their hoops, stood or laid on chocks; a sarcophagus on its plinth under a chamfered lid, with an effigy on
  * it, or a wooden coffin on trestles, or a chest broken open; a statue robed and hooded, winged, kneeling or broken; a stele round-headed,
- * pointed or broken off; a pew with its back, ends and kneeler; growths of the deep; rubble; bones and a skull. Each on a wall's own frame
+ * pointed or broken off; a pew with its back, ends and kneeler; growths of the dark and of the deep (growths.ts); rubble; bones and a skull. Each on a wall's own frame
  * (furnitureKit.ts), none of it more than 1.1 m off the wall; what stands proud of a face by less than a hand is relief. Render only.
  */
 
 import * as THREE from 'three';
 import type { WallItem } from '../data/dungeonLooks';
 import { alongSign, blob, BONE, books, DARK, IRON, lathe, onWall, radiusAt, round, staves, wb, type Frame } from './furnitureKit';
+import { clump, reef, type Growth } from './growths';
 import { tint } from './meshKit';
 import { scaleRgb, type Rgb } from './palette';
 
-export type KitItem = Extract<WallItem, 'shelves' | 'crate' | 'barrel' | 'coffin' | 'statue' | 'stele' | 'pew' | 'growth' | 'rubble' | 'bones'>;
+export type KitItem = Extract<WallItem, 'shelves' | 'crate' | 'barrel' | 'coffin' | 'statue' | 'stele' | 'pew' | 'growth' | 'coral' | 'rubble' | 'bones'>;
 
 const PAPER: Rgb = [0.82, 0.76, 0.62];
 const STRAW: Rgb = [0.62, 0.54, 0.32];
@@ -246,7 +247,10 @@ function pew(f: Frame): void {
 }
 const BOOKS_DARK: Rgb = [0.3, 0.16, 0.14];
 
-const GLOWS: readonly Rgb[] = [[0.3, 0.7, 0.62], [0.55, 0.38, 0.75]];
+/** The seed of a growth of its own, the room's stream taken on by the forty-three numbers the old growth of five lumps took: what is stood after it in the room keeps its place. */
+const own = (f: Frame): number => Math.floor(Array.from({ length: 43 }, () => f.rng())[0]! * 0x7fffffff);
+/** Stands a growth at the wall: what shines, and what it stands in and lights (render/growths.ts). */
+const grown = (f: Frame, made: readonly Growth[]): void => { for (const { kind, geo } of made) f.out[kind === 'glow' ? 'glow' : 'faint'].push(onWall(f, geo, 0, 0)); };
 
 export const KIT_ITEMS: Readonly<Record<KitItem, (f: Frame) => void>> = {
   shelves(f) {
@@ -272,16 +276,8 @@ export const KIT_ITEMS: Readonly<Record<KitItem, (f: Frame) => void>> = {
   statue,
   stele,
   pew,
-  growth(f) {
-    for (let k = 0; k < 5; k++) {
-      const [s, d, h] = [(f.rng() - 0.5) * 1.8, 0.3 + f.rng() * 0.5, 0.35 + f.rng() * 0.9];
-      f.out.wall.push(round(f, s, d, 0.07 + f.rng() * 0.05, h, 0, [0.6, 0.62, 0.55], 8, 0.05));
-      const g = GLOWS[k % 2];
-      f.out.glow.push(tint(blob(f, s, d, 0.18 + f.rng() * 0.15, h, g, 0.45), g));
-      if (k % 2) f.out.glow.push(tint(blob(f, s, d, 0.09, h - 0.12, scaleRgb(g, 0.8), 0.4), scaleRgb(g, 0.8))); // its gills under the cap
-    }
-    for (let k = 0; k < 6; k++) f.out.wall.push(blob(f, (f.rng() - 0.5) * 2, 0.15 + f.rng() * 0.2, 0.1 + f.rng() * 0.1, 0.1, scaleRgb(f.c, 0.6), 0.8));
-  },
+  growth: (f) => grown(f, clump(own(f), f.light, scaleRgb(f.c, 0.8))),
+  coral: (f) => grown(f, reef(own(f), f.light, f.c)),
   rubble(f) {
     const drum = f.rng() < 0.4 ? (f.rng() - 0.5) * 1.2 : null; // a column's drum, fallen among the stones
     if (drum !== null) f.out.wall.push(onWall(f, tint(new THREE.CylinderGeometry(0.3, 0.3, 0.55, 16).rotateZ(Math.PI / 2).rotateY(f.rng()), scaleRgb(f.c, 0.85)), drum, 0.55, 0.3));

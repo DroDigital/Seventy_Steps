@@ -25,6 +25,7 @@ export const rules: readonly PruneRule[] = [
   // the models mended as they are read, and those whose colours were read as the wrong stuff (render/modelMends.ts, 2026-12-22)
   { file: 'src/render/modelMends.ts', decl: 'MENDS', shape: 'properties', keep: models },
   { file: 'src/render/modelMends.ts', decl: 'MATTER', shape: 'properties', keep: models },
+  { file: 'src/render/modelMends.ts', decl: 'GROWN_ON', shape: 'properties', keep: models },
 ];
 
 export const rest: readonly string[] = [];

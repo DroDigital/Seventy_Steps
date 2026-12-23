@@ -44,9 +44,11 @@ def hedge(length=4.0, height=9.0, depth=2.6, **_):
 def pod(radius=0.6, **_):
     """A pod on a stalk, split along its length by a lighter seam, the colour of what it has in it showing."""
     s = Shape()
-    lathe(s, [(radius * 0.22, 0), (radius * 0.14, radius * 1.2)], sides=5, col=BARK, cls=S.WOOD)
-    ellipsoid(s, (0, radius * 2.0, 0), (radius * 0.85, radius * 1.1, radius * 0.8), 5, 9, (0.78, 0.36, 0.5), S.GLOW)
-    box(s, radius * 0.1, radius * 1.4, radius * 0.1, at=(0, radius * 1.3, radius * 0.76), col=(0.22, 0.08, 0.14), cls=S.WOOD)
+    lathe(s, [(radius * 0.22, 0), (radius * 0.14, radius * 1.2)], sides=9, col=BARK, cls=S.WOOD)
+    ellipsoid(s, (0, radius * 2.0, 0), (radius * 0.85, radius * 1.1, radius * 0.8), 16, 28, (0.78, 0.36, 0.5), S.GLOW)
+    n = 14  # (the seam lies in the pod's skin, end to end, 2026-12-23: it was a straight rod with both its ends in the air)
+    turn = [-1.25 + 2.5 * i / n for i in range(n + 1)]
+    loft(s, [(0, radius * (2.0 + 1.1 * math.sin(a)), radius * 0.8 * math.cos(a)) for a in turn], [radius * 0.075 * (1.05 - abs(a / 1.25) ** 3) for a in turn], sides=7, col=(0.22, 0.08, 0.14), cls=S.WOOD)
     return s.out(43, 0.05)
 
 def root(span=7.0, height=3.4, radius=0.55, **_):

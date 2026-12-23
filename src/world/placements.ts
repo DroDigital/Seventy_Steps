@@ -185,7 +185,7 @@ function build(): WorldLayout {
     const f = DIRS[face];
     w.gates.push({ id, name, to, region, x, z, y, face, arrive: { x: x + f.x * WORLD.gateArrive, z: z + f.z * WORLD.gateArrive, yaw: yawOfDir(face) } });
     const s = side(face);
-    for (const k of [-1.9, 1.9]) collide({ kind: 'box', min: { x: x + s.x * k - 0.25, y: y - 0.3, z: z + s.z * k - 0.25 }, max: { x: x + s.x * k + 0.25, y: y + 3.8, z: z + s.z * k + 0.25 } });
+    for (const k of [-1.9, 1.9]) collide({ kind: 'box', min: { x: x + s.x * k - 0.25, y: y - 0.3, z: z + s.z * k - 0.25 }, max: { x: x + s.x * k + 0.25, y: y + 3.8, z: z + s.z * k + 0.25 }, stands: true });
   };
 
   for (const region of REGIONS) {
@@ -265,7 +265,8 @@ function build(): WorldLayout {
       for (const r of layout.rooms) decor.push(...furnish(w, region, def.id, r, sign, gate, spawn, parts, caches.get(r.def.id), boxed.get(r.def.id)));
       editInPlace(`dungeon:${def.id}`, decor); // (the world editor's edits: round 110)
       for (const d of decor) d.built = true; // (2026-12-22: on a floor, not in the ground: world/propDrop.ts)
-      for (const d of [...decor, ...outside]) propCollide(d, collide);
+      for (const d of decor) propCollide(d, (c) => collide({ ...c, stands: true })); // (nothing stood in a room parts it from another)
+      for (const d of outside) propCollide(d, collide);
       const first = layout.rooms[0];
       const on = first && layout.rooms.find((r) => r.def.from === first.def.id); // the way on: a sealed entrance's own axis faced its back wall (round 12)
       if (def.id === DREAM_DESCENT && first) w.dream = { x: first.x, z: first.z, yaw: on ? yawOf(on.x - first.x, on.z - first.z) : yawOfDir(first.axis) };

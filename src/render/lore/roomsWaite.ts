@@ -7,7 +7,7 @@
  */
 
 import * as THREE from 'three';
-import { globeLamp, stormLantern } from '../lampForms';
+import { globeLamp, shipLantern, stormLantern } from '../lampForms';
 import { tint } from '../meshKit';
 import { wash } from '../wallWash';
 import type { Rgb } from '../palette';
@@ -144,7 +144,7 @@ const laboratory: RoomOwnFn = (x) => {
         for (let j = 0; j < 5; j++) {
           const jx = s - 1.25 + j * 0.62;
           L.add('trim', w.g(cy(0.13, 0.13, 0.38, jx, y + 0.025, 0.2, [0.2, 0.3, 0.22], 7)), w.g(cy(0.135, 0.135, 0.05, jx, y + 0.4, 0.2, mul(IRON, 1.2), 7)));
-          L.add('faint', w.g(ball(0.08, jx, y + 0.2, 0.2, mix([0.5, 0.56, 0.44], [0.62, 0.6, 0.5], j % 2), 1.2 + (j % 3) * 0.2, 0)));
+          L.add('faint', w.g(ball(0.08, jx, y + 0.2, 0.2, mix([0.5, 0.56, 0.44], [0.62, 0.6, 0.5], j % 2), 1.2 + (j % 3) * 0.2, 1)));
         }
       }
     }
@@ -218,12 +218,21 @@ const dressing = corridor((L, w, k) => {
   }
 });
 
-const library = corridor(bookEnd, (L, w, x0, x1) => {
+const cases = corridor(bookEnd, (L, w, x0, x1) => {
   for (const y of [0.5, 1.2, 1.9, 2.6]) {
     L.add('wood', w.g(bx(x1 - x0, 0.05, 0.3, (x0 + x1) / 2, y, 0.17, DARK)));
     L.add('trim', ...bookRuns(x0 + 0.1, x1 - 0.1, y + 0.025, 0.15, 0.22, 0.58, Math.round(x0 * 7 + y * 13)).map(w.g));
   }
 });
+
+/** The locked library: its cases from end to end of every wall, and over the crossing a ship's lantern, the one light in it (2026-12-23: a torch had burned in the middle of a case). */
+const library: RoomOwnFn = (x) => {
+  cases(x);
+  const L = locOf(x);
+  const move = { pivot: [0, L.h, 0] as const, axis: [1, 0, 0.4] as const, swing: 0.025, rate: 0.65 };
+  L.sway('iron', move, ...strand(0, L.h, 0, 1.3, IRON, 0.022, 4));
+  x.hang(shipLantern(1.15), [0, L.h - 1.3, 0], move);
+};
 
 const servants = corridor((L, w) => {
   for (let j = 0; j < 8; j++) L.add('trim', w.g(bx(0.08, 0.08, 0.04, -1.4 + j * 0.4, 2.4, 0.04, BRASS)), w.g(rod([-1.4 + j * 0.4, 2.36, 0.06], [-1.4 + j * 0.4, 2.1, 0.06], 0.008, IRON, 4)));

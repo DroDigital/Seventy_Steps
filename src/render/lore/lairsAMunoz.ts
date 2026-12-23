@@ -41,11 +41,11 @@ const engine: ShapeFn = (p) => {
     tube([fx + fr * 0.2, fy + 0.34 * s, fz], [px, py + pr, fz], 0.035 * s, [0.2, 0.15, 0.12], 4), tube([fx + fr * 0.2, fy - 0.34 * s, fz], [px, py - pr, fz], 0.035 * s, [0.2, 0.15, 0.12], 4), // the belt
   ];
   for (let i = 0; i < 6; i++) body.push(bx(1.0 * s, 0.04 * s, 1.5 * s, -1.9 * s, (2.02 + i * 0.11) * s, -0.2 * s, k(iron, 0.9))); // the cylinder's fins
-  const tank: G[] = [cy(0.6 * s, 0.6 * s, 3.3 * s, 1.0 * s, 0.35 * s, -0.5 * s, mix(iron, RIME, 0.35), 14), sp(0.6 * s, 1.0 * s, 3.65 * s, -0.5 * s, mix(iron, RIME, 0.6), 1, 0.5, 1, 12)]; // the absorber
-  for (const y of [0.9, 1.9, 2.9]) tank.push(ring(0.61 * s, 0.035 * s, 1.0 * s, y * s, -0.5 * s, k(iron, 0.7), 'y', 16));
+  const tank: G[] = [cy(0.6 * s, 0.6 * s, 3.3 * s, 1.0 * s, 0.35 * s, -0.5 * s, mix(iron, RIME, 0.35), 28), sp(0.6 * s, 1.0 * s, 3.65 * s, -0.5 * s, mix(iron, RIME, 0.6), 1, 0.5, 1, 28)]; // the absorber
+  for (const y of [0.9, 1.9, 2.9]) tank.push(ring(0.61 * s, 0.035 * s, 1.0 * s, y * s, -0.5 * s, k(iron, 0.7), 'y', 32));
   tank.push(tube([1.0 * s, 3.9 * s, -0.5 * s], [1.0 * s, 4.45 * s, -0.5 * s], 0.09 * s, mix(iron, RIME, 0.7), 8), tube([1.0 * s, 4.45 * s, -0.5 * s], [3.05 * s, 4.45 * s, -0.5 * s], 0.09 * s, mix(iron, RIME, 0.7), 8), tube([2.3 * s, 1.65 * s, 0.1 * s], [2.3 * s, 4.45 * s, -0.5 * s], 0.06 * s, mix(iron, RIME, 0.5), 6));
   tank.push(lying(0.2 * s, 0.1 * s, 1.0 * s, 2.3 * s, 0.13 * s, BRASS, 'z', 12)); // its gauge
-  const rime: G[] = [sp(0.62 * s, 1.0 * s, 3.66 * s, -0.5 * s, k(RIME, 0.5), 1, 0.42, 1, 12), lying(0.118 * s, 2.0 * s, 2.02 * s, 4.462 * s, -0.5 * s, k(RIME, 0.5), 'x', 8), disc(0.17 * s, 1.0 * s, 2.3 * s, 0.19 * s, [0.6, 0.6, 0.5]).rotateX(Math.PI / 2).translate(0, 2.3 * s + 0.19 * s, 0.19 * s - 2.3 * s)];
+  const rime: G[] = [sp(0.62 * s, 1.0 * s, 3.66 * s, -0.5 * s, k(RIME, 0.5), 1, 0.42, 1, 28), lying(0.118 * s, 2.0 * s, 2.02 * s, 4.462 * s, -0.5 * s, k(RIME, 0.5), 'x', 16), disc(0.17 * s, 1.0 * s, 2.3 * s, 0.19 * s, [0.6, 0.6, 0.5]).rotateX(Math.PI / 2).translate(0, 2.3 * s + 0.19 * s, 0.19 * s - 2.3 * s)];
   rime.pop(); // (the gauge's face is laid below, turned to the front)
   rime.push(disc(0.17 * s, 0, 0, 0, [0.62, 0.62, 0.52]).rotateX(Math.PI / 2).translate(1.0 * s, 2.3 * s, 0.19 * s));
   for (let i = 0; i < 9; i++) rime.push(spike(0.04 * s, (0.2 + 0.45 * rnd(p.seed, i)) * s, (1.2 + i * 0.21) * s, 4.4 * s, -0.5 * s, k(RIME, 0.42 + 0.2 * rnd(p.seed, i + 9))));
@@ -291,10 +291,11 @@ const plant: RoomOwnFn = (x) => {
   const iron = k(IRON, 1.2);
   for (const w of spans(L)) {
     if (w.b - w.a > 4) {
-      pipeRun(w.F, w.z, w.a, w.b, 3.3, 0.11, mix(iron, RIME, 0.35), { frost: 2.2, seed: w.a * 3.1 + 1 });
-      pipeRun(w.F, w.z, w.a, w.b, 2.75, 0.07, mix(iron, RIME, 0.2), { d: 0.18, frost: 1.2, seed: w.a * 5.3 + 2 });
+      const warm = (w.a + w.b) / 2; // (the wall's torch burns at its middle)
+      pipeRun(w.F, w.z, w.a, w.b, 3.3, 0.11, mix(iron, RIME, 0.35), { frost: 2.2, seed: w.a * 3.1 + 1, warm });
+      pipeRun(w.F, w.z, w.a, w.b, 2.75, 0.07, mix(iron, RIME, 0.2), { d: 0.18, frost: 1.2, seed: w.a * 5.3 + 2, warm });
       pipeRun(w.F, w.z, w.a, w.b, 0.5, 0.09, iron, { d: 0.2 });
-      valve(w.F, (w.a + w.b) / 2, 2.75, w.z - 0.34, 0.17, w.a);
+      valve(w.F, w.a + (w.b - w.a) * 0.27, 2.75, w.z - 0.34, 0.17, w.a); // (2026-12-23: aside of the wall's torch, whose flame it hung in)
       continue;
     }
     const F = w.F;

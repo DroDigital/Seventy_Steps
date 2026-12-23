@@ -151,6 +151,52 @@ export const blackStar: ShapeFn = (p) => {
   ];
 };
 
+/** A geometry lit from `a` at its foot to `b` at its head, along +y. */
+function fading(g: THREE.BufferGeometry, a: Rgb, b: Rgb): THREE.BufferGeometry {
+  const pos = g.getAttribute('position');
+  g.computeBoundingBox();
+  const [lo, hi] = [g.boundingBox!.min.y, g.boundingBox!.max.y];
+  const col = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) { const t = (pos.getY(i) - lo) / (hi - lo); for (let k = 0; k < 3; k++) col[i * 3 + k] = a[k]! + (b[k]! - a[k]!) * t; }
+  return g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+}
+
+/**
+ * The black sun the way's omen names (2026-12-23): a disc blacker than the sky it hangs in, its limb alight and swollen to one side as an eclipse's is before the end of it, and a ragged corona in
+ * two layers that turn against one another. `p.h` across the disc, its face toward +z. (A ring of the lamps' own white stood for it: a hoop, and no sun.)
+ */
+export const blackSun: ShapeFn = (p) => {
+  const r = p.h / 2;
+  const WAN: Rgb = [0.92, 0.8, 0.5];
+  const DUSK: Rgb = [0.4, 0.24, 0.22];
+  const disc = tint(new THREE.SphereGeometry(r, 64, 24).scale(1, 1, 0.06), [0.006, 0.006, 0.01]);
+  const limb = new THREE.TorusGeometry(r, 1, 8, 112);
+  const pos = limb.getAttribute('position');
+  const col = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const [x, y, z] = [pos.getX(i), pos.getY(i), pos.getZ(i)];
+    const a = Math.atan2(y, x);
+    const swell = (0.5 + 0.5 * Math.cos(a - 2.3)) ** 4; // the side the light comes round
+    const tube = r * (0.014 + 0.05 * swell) * (1 + 0.16 * Math.sin(a * 7 + 1) * Math.sin(a * 3));
+    const out = Math.hypot(x, y) - r;
+    pos.setXYZ(i, Math.cos(a) * (r + out * tube), Math.sin(a) * (r + out * tube), z * tube * 0.5);
+    for (let k = 0; k < 3; k++) col[i * 3 + k] = DUSK[k]! + (WAN[k]! - DUSK[k]!) * (0.35 + 0.65 * swell);
+  }
+  limb.computeVertexNormals();
+  limb.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const corona = (n: number, salt: number, reach: number, z: number): THREE.BufferGeometry => merged(Array.from({ length: n }, (_, k) => {
+    const len = r * (0.12 + reach * rnd(p.seed + salt, k) ** 2);
+    const g = new THREE.ConeGeometry(r * (0.05 + 0.05 * rnd(p.seed + salt, k + 40)), len, 5).scale(1, 1, 0.2).translate(0, r * 0.98 + len / 2, 0);
+    return tileUv(fading(g, scaleRgb(WAN, 0.42), [0.05, 0.03, 0.05]), 1, 1).rotateZ(((k + rnd(p.seed + salt, k + 80) * 0.7) / n) * Math.PI * 2).translate(0, 0, z);
+  }));
+  const turn = (spin: number): Move => ({ pivot: [0, r, 0], axis: [0, 0, 1], spin });
+  return [
+    { mat: 'glow', geo: merged([tileUv(disc, 1, 1), tileUv(limb, 1, 1)]).translate(0, r, 0) },
+    { mat: 'glow', geo: moving(corona(41, 1, 0.75, -r * 0.05).translate(0, r, 0), turn(0.018)) },
+    { mat: 'glow', geo: moving(corona(27, 2, 0.45, -r * 0.09).translate(0, r, 0), turn(-0.012)) },
+  ];
+};
+
 /**
  * The towers of Carcosa: slender, spired, bridged high up, no two of a height, a few slits lit; `v` 1 hangs the moon before them (they
  * "rose behind the moon"). `p.w` the cluster's half breadth, `p.h` its tallest.
@@ -216,4 +262,4 @@ export const waves: ShapeFn = (p) => {
   return out;
 };
 
-export const CARCOSA: Readonly<Record<string, ShapeFn>> = { car_king: king, car_sun: sun, car_blackstar: blackStar, car_towers: towers, car_waves: waves };
+export const CARCOSA: Readonly<Record<string, ShapeFn>> = { car_king: king, car_sun: sun, car_blackstar: blackStar, car_blacksun: blackSun, car_towers: towers, car_waves: waves };

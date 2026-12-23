@@ -19,11 +19,13 @@ import { raycast, sameCollider, type Collider, type CollisionWorld } from '../wo
 
 /** The lights where a wall, a tent or another building may come between them and the eye. */
 const LOOKED_AT: ReadonlySet<string> = new Set(['torch', 'fire', 'window']);
-const opaque = (c: Collider): boolean => !c.lightPass;
+/** What hides a light: a wall, a house, a rise of ground. What only stands in the place does not (2026-12-23): a hall's own torches went out, and the light they lay on its walls, whenever one of its pillars or statues
+ *  came between them and the eye; the flame itself is behind such a thing or not by the depth of the picture, and its light falls past it. */
+const opaque = (c: Collider): boolean => !c.lightPass && !c.stands;
 
 export interface Sighted {
-  /** `held`: the solids it burns within, if it does (worldLights.ts `LightSpot`). */
-  s: { x: number; y: number; z: number; kind: string; held?: readonly Collider[]; walled?: true };
+  /** `held`: the solids it burns within, if it does, and `on`, those it burns on the head of (worldLights.ts `LightSpot`). */
+  s: { x: number; y: number; z: number; kind: string; held?: readonly Collider[]; on?: readonly Collider[]; walled?: true };
   /** The share of the light that shows (0..1): set by `update`. */
   v: number;
 }
@@ -46,13 +48,15 @@ interface State {
  * or against does not hide it from the side it is on, while a wall between it and the eye does. Null when the eye is in
  * something (a camera pressed into a wall: what was seen stands). A solid the fire itself burns within never hides it (2026-12-22): the world holds a pyre, a sphinx with a
  * bowl in its paws, or the shaft of a column over its broad foot as one block, and their fires, and a censer hung by the shaft, stood within it, seen from nowhere.
+ * Nor does the one it burns on (2026-12-23): of a fire on a tower's head the court below sees the flames over the edge, and the ray, sent to their foot, was cut by it.
  */
-export function clearOf(w: CollisionWorld, eye: V3, s: V3 & { held?: readonly Collider[] }, pull: number, lift: number): boolean | null {
+export function clearOf(w: CollisionWorld, eye: V3, s: V3 & { held?: readonly Collider[]; on?: readonly Collider[] }, pull: number, lift: number): boolean | null {
   const d = Math.hypot(eye.x - s.x, eye.y - s.y, eye.z - s.z);
   const k = d > 1e-6 ? Math.min(pull, d * 0.5) / d : 0;
   const to = { x: s.x + (eye.x - s.x) * k, y: s.y + (eye.y - s.y) * k + lift, z: s.z + (eye.z - s.z) * k };
-  const { held } = s;
-  const hit = raycast(w, eye, to, held ? (c) => opaque(c) && !held.some((h) => sameCollider(c, h)) : opaque);
+  const { held, on } = s;
+  const own = (c: Collider): boolean => !!(held?.some((h) => sameCollider(c, h)) || on?.some((h) => sameCollider(c, h)));
+  const hit = raycast(w, eye, to, held || on ? (c) => opaque(c) && !own(c) : opaque);
   if (hit >= 1) return true;
   return hit * Math.hypot(to.x - eye.x, to.y - eye.y, to.z - eye.z) < 0.1 ? null : false;
 }

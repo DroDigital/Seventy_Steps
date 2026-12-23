@@ -3,6 +3,7 @@
  * the air, since the bakers' thinning took what bore it or the model never had it: moved to what bears it, or let go.
  * `MATTER`: a kit's painted colours read as the wrong stuff (tools/models/bake_models.py goes by the colour: Kenney's iron is green and was
  * drawn as leaves, his wax, canvas, pewter and sandstone are brown and were drawn as planks): each class of its faces that is another.
+ * `GROWN_ON`: of a thing baked as a light whole, the faces that are the stone it grew on.
  */
 
 /** The class of a face, by its number in the packs (modelKit.ts `KIND`). */
@@ -30,10 +31,18 @@ const MATTER: Readonly<Record<string, Readonly<Record<number, number>>>> = {
   rocks_sand_a: { [WOOD]: ROCK }, rocks_sand_b: { [WOOD]: ROCK }, rock_tall: { [WOOD]: ROCK },
 };
 
+/** By the colour they were painted (2026-12-23: Kenney's rocks with crystals in them shone all over, a lit block with chips stuck to it). */
+const GROWN_ON: Readonly<Record<string, (r: number, g: number, b: number) => boolean>> = {
+  wk_crystals: (r, g) => r > g, // the rock is rose, its crystals green
+  wk_crystal: (r, g, b) => g > r && g > b, // the stones about its foot are green, its crystals violet
+};
+
 /** A model as its pack has it, mended: the points moved in place, and the faces that are kept. */
 export function mended<M extends { points: Float32Array; faces: Uint16Array; kind: Uint8Array; both: Uint8Array; colour: Uint8Array }>(id: string, m: M): M {
   const matter = MATTER[id];
   if (matter) for (let t = 0; t < m.kind.length; t++) m.kind[t] = matter[m.kind[t]!] ?? m.kind[t]!;
+  const stone = GROWN_ON[id];
+  if (stone) for (let t = 0; t < m.kind.length; t++) if (stone(m.colour[t * 3]!, m.colour[t * 3 + 1]!, m.colour[t * 3 + 2]!)) m.kind[t] = ROCK;
   const list = MENDS[id];
   if (!list) return m;
   const { points, faces, kind } = m;

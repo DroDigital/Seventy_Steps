@@ -73,7 +73,7 @@ export function tulu(c: Rgb, eye: Rgb, seed = 3): Figure {
     const [x0, len] = [Math.sin(a) * 1.25, 2.6 + rnd(seed, k) * 2.2];
     stone.push(limb([x0, 6.9, 0.3 + Math.cos(a) * 1.3], [x0 * 1.5 + (rnd(seed, k + 20) - 0.5) * 0.8, 6.9 - len, 1.7 + Math.cos(a) * 0.9 + rnd(seed, k + 40) * 0.6], 0.34, 0.07, k % 2 ? c : pale, 6));
   }
-  return { stone, glow: [-1, 1].map((s) => ball(0.2, s * 0.8, 7.9, 1.75, eye, 0, [1.3, 0.6, 0.6])) };
+  return { stone, glow: [-1, 1].map((s) => ball(0.2, s * 0.8, 7.9, 1.75, eye, 1, [1.3, 0.6, 0.6])) };
 }
 
 /** A serpent coiled, its hood raised: about 5.2 m. */
@@ -92,7 +92,7 @@ export function serpent(c: Rgb, eye: Rgb): Figure {
   }
   const [hx, hy, hz] = prev!;
   stone.push(ball(0.75, hx, hy + 0.1, hz - 0.1, c, 1, [1.5, 1.1, 0.35]), ball(0.42, hx, hy + 0.45, hz + 0.45, pale, 1, [0.9, 0.7, 1.5])); // the hood and the head
-  return { stone, glow: [-1, 1].map((s) => ball(0.07, hx + s * 0.2, hy + 0.55, hz + 0.9, eye, 0)) };
+  return { stone, glow: [-1, 1].map((s) => ball(0.07, hx + s * 0.2, hy + 0.55, hz + 0.9, eye, 1)) };
 }
 
 /** A throne no one sits in: a seat between arms, its back a slab `h` high. About 3.2 m broad at `h` 9. */
