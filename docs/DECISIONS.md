@@ -1858,6 +1858,11 @@ Asked for: "improve all the water". Taken to mean how every water in the game lo
 - Two recordings were left out because their makers' names could not be confirmed for the credits: a leather creak (the harness keeps the code's) and two hooves on concrete.
 - No horn, and no breath at every stride: neither was asked for, and a voice every second had been called unrealistic.
 
+## 2026-12-23, the long checks left to GitHub (CLAUDE.md, "Rules")
+
+- Asked for: the unnecessary long checks are skipped. Read as: no `npm run audit` or `check:all` by hand, no waiting for `validate` before a merge the user has asked for, no full run again after a small change. The typechecks, one `npm run check` before a commit and the tests that cover a change stay.
+- CLAUDE.md said to run the audit when a boss, a creature or the world changes: that is taken out, since `validate` runs it on every pull request and on `main`. It is still run by hand for the numbers it writes (`BALANCE_WRITE=1`, `NGPLUS_WRITE=1`).
+
 ## 2026-12-23, what shines has a body (found as the last fires were photographed)
 
 - **The Colour burned with paper.** "Tongues of foul flame" on every bough of the Gardners' orchard and "lambent tricklings of the same monstrous fire" about the ridgepoles were chips of magenta hung at the twigs' ends and lumps laid along the roof. They are flames of the simulated book now (`render/lore/placesAColour.ts` `foulFlames`, `colTree`, `colRidge`), a tongue on each twig, each carried by its own foot as the bough twitches (`worldLights.ts` `borne`), in a hue of their own, `magenta` (`render/flameRamp.ts`), whose steps of the palette only a flame is shown in; every hue has a ninth heat, or the hottest of this one was shown as rose. They are seen to burn and light nothing (`power: 0`), so they comfort no one either: `lightAt` counted them. The orchard alone has nine hundred (`MAX_FLAMES` 1600, were 640). The house's fire stood in its roof (a thing of the land is drawn 15 cm under its plan) and the barn's lay across its ridge and not along it: `world/places/colour.ts`.
