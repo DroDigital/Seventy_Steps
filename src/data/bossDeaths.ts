@@ -76,6 +76,7 @@ export interface BossDeath {
   lore: string; // what the tale makes of it, and so what its death is
   body: DeathBody;
   move?: DeathMove;
+  modelMove?: DeathMove; // in its place where it is drawn as its model, whose own clip carries it most of the way: the two would add up (Cthulhu, 2026-12-23)
   cues: readonly DeathCue[];
   gore?: boolean;
 }
@@ -110,6 +111,8 @@ export interface MoveAt {
   shake: number; // breadths aside, this moment
 }
 const NONE: MoveAt = { lift: 0, sx: 1, sy: 1, away: 0, shake: 0 };
+/** The move that death `d` lays on a body, drawn as its model or as its picture. */
+export const moveOfDeath = (d: BossDeath, modelled: boolean): DeathMove | undefined => (modelled && d.modelMove ? d.modelMove : d.move);
 export function deathMoveAt(move: DeathMove | undefined, t: number, time: number): MoveAt {
   if (!move) return NONE;
   const from = move.from ?? 0.08;

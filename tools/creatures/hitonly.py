@@ -61,7 +61,7 @@ def run(mod, sk, lods, work, names, stop, log):
         lods[0]['morphs'] = morphs.dense(mod, sk, lods[0])
         lods[0]['hides'] = morphs.hides(mod)
     soft = tuple(getattr(mod, 'SOFT_PARTS', ()))
-    hit = selfhit.measure_kept(work, sk, selfhit.firm(mod, lods[0]), list(mod.PARTS), tuples, cloth=cloth, others=True, soft=soft)
+    hit = selfhit.measure_kept(work, sk, selfhit.firm(mod, lods[0]), list(mod.PARTS), tuples, cloth=cloth, others=True, soft=soft, own=selfhit.own_measure(mod))
     failed = False
     for name, pairs in hit.items():
         lines = hitsay.say(name, pairs, cloth, soft)

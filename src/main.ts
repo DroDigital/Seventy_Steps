@@ -47,6 +47,7 @@ import { weatherHaze } from './render/weather';
 import { createGroundFx } from './render/groundFx';
 import { createWorldLights } from './render/worldLights';
 import { createHurtFx } from './render/hurtFx';
+import { createStoneGaze } from './render/stoneGaze';
 import { createRumbleFx } from './render/rumbleFx';
 import { createParticles } from './render/particles';
 import { createBlood, GORE_SETTING } from './render/blood';
@@ -122,7 +123,7 @@ import { takeFlag, title } from './ui/titleFlow';
 import { createArenaScene } from './world/arenaScene';
 import { adapted, darkShare, gloomAt } from './world/gloom';
 import { signPlace } from './systems/checkpoints';
-import { roofedAt } from './world/terrain';
+import { hallAt, roofedAt } from './world/terrain';
 import { refreshMountEntitlement } from './ui/mounts';
 import { startMountGallery } from './ui/mountGallery';
 import { createFreeCamera } from './ui/freeCamera';
@@ -243,7 +244,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const marks = createBloodPools(scene, (x, z) => game.world.ground(x, z)); // round 113: what lies on the ground and the water a moment: blood, spatter, a wader's rings
   const blood = createBlood(game, particles, marks);
   const creatures = createCreatureViews(scene, game, await spriteAtlas((p) => veil.progress(0.1 + 0.4 * p)), createGore(game, blood), blood); // and a blade's cut
-  const fights = createFightViews(scene, game);
+  const fights = createFightViews(scene, game, particles, lights);
   const fxController = createFxController(game);
   const audio = createGameAudio(shell.engine, shell.drones, game);
   audio.warm(); // the realm's track decoded while the theme plays, to come in as it sinks
@@ -277,6 +278,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const deaths = createBossDeathFx(game, { particles, ground, beams: bossFx.beams, lightning: life.lightning, audio, figure: creatures.figure, painted: creatures.painted }); // each horror's own death, as it goes (data/bossDeaths.ts)
   scene.add(sky.mesh);
   const hurt = createHurtFx(game);
+  const gaze = createStoneGaze(game, particles, (id) => creatures.models.gaze(id)); // 2026-12-22: Ghatanothoa's sight is a light the stones cast shadows in
   const rumble = createRumbleFx(game); // the game felt in the hands: a pad's motors (2026-11-03)
   const camera = new PerspectiveCamera(RENDER.fovDeg, RENDER.width / RENDER.height, RENDER.near, RENDER.far);
   const input = createInput(canvas, () => !menuOpen());
@@ -386,18 +388,20 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         const enclosed = !!world && roofedAt(camera.position.x, camera.position.z); // open ruins keep the sky (round 13)
         const lantern = lanternGain(game, alpha); // (the eye widens where it has gone out: world/gloom.ts)
         const gloom = enclosed ? gloomAt(camera.position.x, camera.position.z) : 0; // how dark the room under a roof is kept: the lantern is what is walked by (round 58)
-        look.update(time, game.overworld?.region ?? null, enclosed, camera.position, false, game.overworld ? adapted(enclosed ? darkOf(CLOCK.start) * darkShare(gloom) : darkOf(phaseOf(time)), lantern) : 0);
+        const hall = world ? hallAt(camera.position.x, camera.position.z) : null; // a boss's hall may have a look of its own (data/hallLooks.ts)
+        look.update(time, game.overworld?.region ?? null, enclosed, camera.position, false, game.overworld ? adapted(enclosed ? darkOf(CLOCK.start) * darkShare(gloom) : darkOf(phaseOf(time)), lantern) : 0, hall);
         sky.update(camera, time, game.overworld?.region ?? null, enclosed);
         const playerAt = game.ecs.c.transform.get(game.player.id)!.pos;
         const feet = playerAt.y;
         const fallen = endingSanity(cinema.sceneId, cinema.time, game.mind.sanity); // an ending: the picture goes, and stays gone through the last fade
         const mind = fallen ?? game.mind.sanity;
-        mist.update(camera, time, { region: game.overworld?.region ?? null, enclosed, ground: feet, descent: descentAt(playerAt.x, feet, playerAt.z), stress: Math.min(1 - mind / 100, settings.fxCap), setting: 1, wood: world ? woodOf(game.overworld?.region ?? null, camera.position.x, camera.position.z) : 0, court: world && !enclosed ? courtAt(camera.position.x, camera.position.z) : null, dark: look.dark });
+        mist.update(camera, time, { region: game.overworld?.region ?? null, enclosed, hall, ground: feet, descent: descentAt(playerAt.x, feet, playerAt.z), stress: Math.min(1 - mind / 100, settings.fxCap), setting: 1, wood: world ? woodOf(game.overworld?.region ?? null, camera.position.x, camera.position.z) : 0, court: world && !enclosed ? courtAt(camera.position.x, camera.position.z) : null, dark: look.dark });
         mistWakes.update(pipeline.post, camera.position, alpha);
         skyline.update(camera, time, game.overworld?.region ?? null, enclosed);
         const health = game.ecs.c.health.get(game.player.id);
         HEART.update(time, health ? health.hp / health.max : 1); // near death: the sound, the picture's edge and the health bar keep to it (round 23)
         hurt.update(pipeline.post, camera, time);
+        gaze.update(pipeline.post, alpha, time); // a petrifying gaze: its light, and the investigator going to stone (before they are drawn)
         impactFx.update(camera, time);
         coop.feel(settings.rumble, still || dialogue.open || shop.open || !!menu?.open || !!rise?.open || ending.open);
         rumble.update(settings.rumble, still || dialogue.open || shop.open || !!menu?.open || !!rise?.open || ending.open); // (a talk, a trade, a sign's rest, the rise and an ending leave the world running, but the hands are at rest)

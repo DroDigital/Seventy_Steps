@@ -72,6 +72,11 @@ export const GORE: Readonly<Record<string, Gore>> = {
   algol_light_being: NONE, yithian_archivist: S('pale'),
 };
 
+/** What is cut from these is not done with: it falls limp, draws itself back over the ground to them, so many metres a second, and goes only
+ * once it is wound up where they lie (render/models/modelLimp.ts; At the Mountains of Madness: "able to undergo transformations and
+ * reintegrations"; 2026-12-22, Phase 17a). The picture alone. */
+export const CREEPS: Readonly<Record<string, number>> = { star_spawn: 1.5 };
+
 /** A creature's gore by its sprite key (`id` or `id#variant`): a variant comes apart as its kind does. */
 export function goreOf(key: string): Gore {
   return GORE[key.split('#')[0]] ?? NONE;

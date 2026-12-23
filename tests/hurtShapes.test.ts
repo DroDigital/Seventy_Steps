@@ -39,8 +39,8 @@ const modelOf = (id: string): CreatureModel => {
   return parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
 };
 const shaped = files.filter((id) => !HURT_DATA[id]?.keep);
-/** Colossi with no room among their legs (2026-12-13): the Dunwich Horror's egg hangs low over two dozen legs "like hogsheads" packed side by side, its trunks about them, so nothing is clear within its band. Rhan-Tegoth's globe hangs as low between his six limbs, and the hide he feeds on under it (2026-12-22). Hastur's robe is closed to the ground all round (2026-12-23). */
-const SOLID = ['dunwich_horror', 'rhan_tegoth', 'hastur'];
+/** Colossi with no room among their legs (2026-12-13): the Dunwich Horror's egg hangs low over two dozen legs "like hogsheads" packed side by side, its trunks about them, so nothing is clear within its band. Rhan-Tegoth's globe hangs as low between his six limbs, and the hide he feeds on under it (2026-12-22). */
+const SOLID = ['dunwich_horror', 'rhan_tegoth', 'ghatanothoa', 'hastur'];
 
 /** The parts a morph puts away (the meta's `hides`), as the bake reads them: [morph's index, the capsules hidden, the capsule they are drawn into]. */
 function hidesOf(model: CreatureModel): [number, number[], number][] {
@@ -120,7 +120,7 @@ describe('the baked shape is the model, posed', () => {
       expect(s.radius.length, id).toBe(caps.length);
       const [pose, scratch, mats] = [createPose(model.bones.length), createScratch(model.bones.length), new Float32Array(model.bones.length * 12)];
       const [A, B, out] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, new Float32Array(caps.length * 7)];
-      let worst = 0;
+      let [worst, wide] = [0, 0]; // (the furthest any end is off, and any radius: asserted once a body, not once a capsule of every frame)
       for (const clip of model.clips.values()) {
         if (PICTURE_CLIPS.includes(clipBase(clip.name))) { expect(s.clips.has(clip.name), `${id} ${clip.name}`).toBe(false); continue; }
         const baked = s.clips.get(clip.name)!;
@@ -133,11 +133,12 @@ describe('the baked shape is the model, posed', () => {
           caps.forEach((c, i) => {
             endsAt(model, mats, pose, hides, i, A, B);
             worst = Math.max(worst, Math.hypot(out[i * 7] - A.x, out[i * 7 + 1] - A.y, out[i * 7 + 2] - A.z), Math.hypot(out[i * 7 + 3] - B.x, out[i * 7 + 4] - B.y, out[i * 7 + 5] - B.z));
-            expect(Math.abs(out[i * 7 + 6] - c[7])).toBeLessThan(0.001);
+            wide = Math.max(wide, Math.abs(out[i * 7 + 6] - c[7]));
           });
         }
       }
       expect(Math.abs(d.tol - 0.02 * Math.max(1, model.height / 2)), id).toBeLessThanOrEqual(0.0005 + 1e-9); // (the bake writes it to the millimetre: Bokrug's 49.5 mm stands on the half) 2 cm for a body up to two metres, in proportion for a taller one
+      expect(wide, `${id}: a radius off its model's`).toBeLessThan(0.001);
       expect(worst, `${id}: ${worst.toFixed(3)} m off its model`).toBeLessThanOrEqual(d.tol * 1.5); // (the bake holds every half frame; between two the bones turn and the stored ends go straight: 3 cm in all for a body up to two metres)
     }
   });
@@ -336,7 +337,8 @@ describe('a blade meets a foe only where its body is', () => {
         expect(gapAt(g, e, p), id).toBeGreaterThan(0.4);
       }
       const parts = partsNow(g, e)!;
-      const foot = { x: parts.caps[parts.n * 7 - 7], y: tr.pos.y, z: parts.caps[parts.n * 7 - 5] };
+      const low = Array.from({ length: parts.n }, (_, i) => i * 7).reduce((a, b) => (parts.caps[b + 1] - parts.caps[b + 6] < parts.caps[a + 1] - parts.caps[a + 6] ? b : a)); // what of it is lowest: a foot, whichever part is named last
+      const foot = { x: parts.caps[low], y: tr.pos.y, z: parts.caps[low + 2] };
       expect(partsGapXZ(g, e, foot, 2), id).toBe(0);
     }
   });

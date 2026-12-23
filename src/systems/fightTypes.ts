@@ -1,5 +1,6 @@
 /** Boss-fight state (spec §3E): fights, arena props, bolts, pools and the reality the hooks bend. Pure: no Three.js. */
 
+import type { Boat } from './boat';
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
 import type { CloudLook, LaneLook, MarkLook, PoolDef } from '../data/moves';
@@ -44,6 +45,7 @@ export interface Fight {
   arena: ArenaCircle;
   frames: number; // since it was engaged
   minions: Entity[]; // its summons and decoys
+  coming?: { at: number; who: readonly string[] }; // (2026-12-23) summons its phase holds back, and when they come (`frames`; data/schema.ts `calls`)
   props: Entity[]; // what its arena changes put up
   changes: Set<ArenaChange>; // applied since it was engaged
   decoyIn: number; // frames to its next decoy
@@ -61,6 +63,7 @@ export interface Prop {
   owner: Entity; // the boss whose arena it stands in
   lit: boolean; // a lamp's flame
   colliders: Collider[];
+  boat?: Boat; // the ship's own: how she lies and handles (boat.ts)
 }
 
 /** A bolt in flight (spec §3E). */

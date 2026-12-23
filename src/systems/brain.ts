@@ -7,8 +7,8 @@
  *   close, over a moment farther off).
  * - alert: stirred but not yet sure: it turns to where it saw or heard something and closes in on
  *   it at a stalk; once sure it hunts, and if nothing more comes it settles back.
- * - engage: hunts its quarry (tactics.ts), rousing its kind as it begins; struck, any creature
- *   turns on whoever struck it.
+ * - engage: hunts its quarry (tactics.ts), rousing its kind as it begins (one that `rears` rises
+ *   to its height first); struck, any creature turns on whoever struck it.
  * - search: its quarry gone from sight and hearing, it goes to where it last knew it and looks
  *   about there; finding nothing, it goes home.
  * - return: walks home, keeping its wounds (only the investigator resting or dying makes a foe
@@ -184,12 +184,17 @@ function hunt(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr: Transform,
   const home = distXZ(tr.pos, anchor);
   const rounds = g.overworld && post && p.mobile && p.hide === 'none' ? p.roam : 0; // how far it strays on its rounds
   if (br.state !== 'engage' && (br.aware ?? 0) >= 1 && br.target !== null && (br.state !== 'return' || home < p.leash * 0.8)) {
+    if (p.rears && br.state !== 'search') { // (not again when it finds what it had lost)
+      br.rearing = p.rears;
+      g.events.emit('BodyAct', { entity: id, act: 'sight' });
+    }
     br.state = 'engage';
     callPack(g, id, br.target);
   }
   if (br.state === 'engage') {
     if (br.target === null || !tp || home > p.leash) return void Object.assign(br, { state: 'return', target: null, aware: 0 });
     if (br.lost > AI.lose * SIM.hz) return void Object.assign(br, { state: 'search', searching: Math.round(AI.search * SIM.hz), aware: 0.5 });
+    if (br.rearing) return void br.rearing--; // it stands, risen to its height, its face to them
     fight(g, id, br, m, br.target, undefined);
   } else if (br.state === 'search' || br.state === 'alert') {
     const last = br.last ?? anchor;

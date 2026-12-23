@@ -33,6 +33,7 @@ import { frieze } from './dungeonFriezes';
 import { hallLore, loreOf, type Spot } from './hallLore';
 import { wallOf } from './roomWalls';
 import type { LightSpot } from './worldLights';
+import { cryptOf } from './yaddithGho/crypt';
 
 export type Dressed = { kind: 'wall' | 'wood' | 'trim' | 'beam' | 'glow' | 'cloth' | 'shine' | 'faint'; kit: DungeonKit; geo?: THREE.BufferGeometry; light?: LightSpot }; // (a light alone has no geometry: round 87)
 type Origin = { x: number; z: number };
@@ -166,7 +167,9 @@ function avoidIn(r: RoomLayout, torches: readonly LightSpot[], decor: readonly P
 export function dressing(d: DungeonLayout, colour: (kit: DungeonKit) => Rgb, at: Origin, lights: LightSpot[], decor: readonly Prop[] = [], log?: DressLog): Dressed[] {
   const torches = lights.filter((l) => l.kind === 'torch');
   const result: Dressed[] = [];
+  const crypt = __DEMO__ ? undefined : cryptOf(d);
   for (const r of d.rooms) {
+    if (r === crypt) continue; // (2026-12-22: drawn by its own hand, render/yaddithGho/)
     const out: Out = { wall: [], wood: [], beam: [], trim: [], glow: [], shine: [], faint: [] };
     const kitId = kitIdOfRoom(d, r);
     const kit = KITS[kitId] as DungeonKit;

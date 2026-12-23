@@ -10,6 +10,7 @@ as build.py's WAYS says (since 2026-12-02 the charts' unwrap and Blender's packe
     unwrap   smartNN     the smart projection at NN degrees (the build's own is 66)
              slimNN      the same islands, each laid flat again by the minimum-stretch unwrap (SLIM; Blender 4.3 on)
              charts      few, large charts: cut where the parts meet, laid flat by SLIM, cut again where stretched (uv_charts.py; Blender 4.3 on)
+             own         the creature's own (its module's `unwrap(points, tris)`)
              zeeks       the Zeeks Auto UV Unwrap extension's seams and unwrap (this machine, its add-ons on)
     pack     blender     Blender's own packer on the islands' true outlines, turned freely (Blender 3.6 on)
     weights  smooth, heat: weights_alt.py
@@ -245,6 +246,8 @@ def unwrap(alt, points, tris, boost=None, gutter=2.0 / 256, body=None):
         if hasattr(mod, 'charted'):  # a creature's own first cuts within its parts: a web's two sides, a ribbon's (labels past its parts')
             part = mod.charted(points, tris, part)
         cuv = uv_charts.unwrap(points, tris, part, boost, toward=toward or None, **getattr(mod, 'STRETCH', {}))  # (and how much stretch it bears: uv_charts.py)
+    elif how == 'own':  # the creature's own charts, its corners' places in metres (a body of tubes laid out as they were made: star_spawn_uv.py)
+        cuv = body[0].unwrap(points, tris)
     elif how == 'zeeks':
         def zeeks(bpy, obj):
             bpy.ops.object.mode_set(mode='OBJECT')

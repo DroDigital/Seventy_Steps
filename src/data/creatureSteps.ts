@@ -84,5 +84,6 @@ export const OWN_STEP: Readonly<Record<string, { set: SampleSetId; gain: number;
     great_ones: { set: 'smack', gain: 0.7, pitch: 0.88 }, // a dancer's bare soles, light on the onyx, where its height would have it tread like a giant (2026-12-22, Phase 16d)
     rhan_tegoth: { set: 'smack', gain: 0.7, pitch: 0.5, feet: { hind: 2, fore: 4, walk: 0.3, run: 0.62, soft: true }, gap: 0.08 }, // wet paws on stone, six of them, each heavy as a man (2026-12-22, Phase 18b)
     yeb: { set: 'click', gain: 2, pitch: 0.55, feet: { hind: 2, fore: 2, walk: 0.35, run: 0.55 } }, // the black twin's model steps its four thorned supports, talons on stone (2026-12-21, Phase 15d)
+    star_spawn: { set: 'slime', gain: 2.3, pitch: 0.5, feet: { hind: 2, fore: 4, walk: 0.6, run: 0.9, soft: true }, gap: 0.16 }, // the model's great arms, side arms and hind ones laid down and pulled off wet stone in turn (2026-12-22, Phase 17a; its sprite is a cephalopod, which has none)
   }),
 };

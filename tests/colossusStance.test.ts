@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { STANCE } from '../src/data/bossTuning';
+import { DEEP_MOVES } from '../src/data/bossMovesDeep';
 import { DREAM_MOVES } from '../src/data/bossMovesDream';
 import { emptyInput } from '../src/core/input';
 import { PLAYER } from '../src/data/tuning';
@@ -20,12 +21,15 @@ import { clearFor } from './botHelpers';
 import { place, press } from './helpers';
 
 const SEA = ['father_dagon', 'mother_hydra'] as const;
-const STANCED = [...SEA, 'colossus_pyramids'] as const;
+const STANCED = [...SEA, 'colossus_pyramids', 'cthulhu'] as const;
+const MOVES = { ...DREAM_MOVES, ...DEEP_MOVES };
+const ROARS = ['dagon_bellow', 'cthulhu_call'];
 
 /** The colossus still and brainless, the investigator put at (x, z) in its frame (z its front). */
 function under(id: string, x: number, z: number) {
   const bg = bossGame(id, undefined, 30);
   const { g, boss } = bg;
+  clearFor(g, boss); // (nor its pillars and its low walls: a body as wide as Cthulhu's finds no place among them)
   const c = g.ecs.c;
   const tr = c.transform.get(boss)!;
   const [s, co] = [Math.sin(tr.yaw), Math.cos(tr.yaw)];
@@ -39,9 +43,9 @@ function under(id: string, x: number, z: number) {
 }
 
 describe('a colossus with a model lets the investigator in among its legs', () => {
-  it('is a colossus of the sea pair or the Sphinx Colossus, and no smaller body nor a colossus without a model', () => {
+  it('is a colossus of the sea pair, the Sphinx Colossus or Cthulhu, and no smaller body nor a colossus without a model', () => {
     for (const id of STANCED) expect(hasStance(bossGame(id).g, bossGame(id).boss), id).toBe(true);
-    for (const id of ['deep_one', 'cthulhu', 'dr_munoz']) {
+    for (const id of ['deep_one', 'ghatanothoa', 'dr_munoz']) {
       const { g, boss } = bossGame(id);
       expect(hasStance(g, boss), id).toBe(false);
     }
@@ -65,6 +69,7 @@ describe('a colossus with a model lets the investigator in among its legs', () =
       father_dagon: [2.1, -0.3],
       mother_hydra: [2.1, -0.3],
       colossus_pyramids: [2.3, 3.2],
+      cthulhu: [5.8, -1.5],
     };
     for (const id of STANCED) {
       const [fx, fz] = feet[id];
@@ -101,7 +106,6 @@ describe('a colossus with a model lets the investigator in among its legs', () =
 function struck(id: string, blow: string | null, frames = Infinity) {
   const bg = under(id, 0, 0);
   const { g, boss } = bg;
-  clearFor(g, boss);
   engage(bg);
   const c = g.ecs.c;
   const me = c.health.get(g.player.id)!;
@@ -127,6 +131,7 @@ describe('one who strikes at it turns to its nearest part (2026-12-07)', () => {
       father_dagon: [2.4, 2.4],
       mother_hydra: [2.4, 2.4],
       colossus_pyramids: [1.0, 2.6],
+      cthulhu: [2.6, 1.5],
     };
     for (const id of STANCED) {
       const [sx, sz] = spots[id];
@@ -154,10 +159,10 @@ describe('one who strikes at it turns to its nearest part (2026-12-07)', () => {
 });
 
 describe('under the body is no safe spot', () => {
-  const cases = STANCED.flatMap((id) => Object.keys(DREAM_MOVES[id]).filter((m) => !/_2$|_burst$/.test(m)).map((m) => [id, m] as const));
+  const cases = STANCED.flatMap((id) => Object.keys(MOVES[id]).filter((m) => !/_2$|_burst$/.test(m)).map((m) => [id, m] as const));
   it.each(cases)('%s: %s reaches him standing under it', (id, blow) => {
     const got = struck(id, blow);
-    if (blow !== 'dagon_bellow') return void expect(got.hits, blow).toBeGreaterThan(0);
+    if (!ROARS.includes(blow)) return void expect(got.hits, blow).toBeGreaterThan(0);
     expect(got.lost, blow).toBeGreaterThan(struck(id, null, got.frames).lost + 3); // a roar takes the mind, not a Hit: more than its presence alone takes there
   });
 });

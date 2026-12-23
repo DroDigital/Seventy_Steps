@@ -58,6 +58,7 @@ import { createWeatherFx } from './weather';
 import type { Skyline } from './skyline';
 import type { WorldLights } from './worldLights';
 import type { SpriteAtlas } from './sprites/atlas';
+import { createCryptFx } from './yaddithGho/cryptFx';
 
 export interface WorldLife {
   /** Each drawn frame, once the night's light is set; `enclosed`: under a dungeon's roof; `alpha`: how far the picture is from the last step to the next, as the bodies are drawn at it. */
@@ -106,6 +107,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const chimneys = createChimneys(parts.particles); // round 34: smoke from the chimneys of the houses that stand
   const fires = createFireLife(parts.particles, parts.lights); // round 79: the smoke and embers of the fires
   const air = createArenaAir(g, parts.particles); // round 61: what drifts in an arena's air
+  const crypt = __DEMO__ ? null : createCryptFx(g, parts.particles); // 2026-12-22: the fire under Ghatanothoa's hall
   const ways = createWayViews(scene, g); // round 62: the plates, tablets and lights of the trails to the open arenas
   const wayFx = createWayFx(g, parts.particles, parts.ground); // ...and their rings, bursts and blight
   const traps = createTrapViews(scene, g, parts.particles); // 2026-11-27: the dungeons' traps: spikes, darts, blades, jets, slabs, boulders, vents, eyes
@@ -138,6 +140,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       chimneys.update(camera, time, !outside);
       fires.update(camera.position, time);
       air.update(camera, time, !outside);
+      crypt?.update(camera.position, time);
       ways.update(camera.position, time, !outside);
       wayFx.update(time, camera.position);
       traps.update(camera.position, time, !g.overworld);

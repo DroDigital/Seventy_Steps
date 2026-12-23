@@ -22,6 +22,7 @@ const BASE: ArchetypeParams = {
   turnRate: 5,
   evade: 0,
   roam: 8,
+  rears: 0,
 };
 
 const arch = (p: Partial<ArchetypeParams>): ArchetypeParams => ({ ...BASE, ...p });

@@ -11,6 +11,7 @@ may lie near a point (`near`).
 from __future__ import annotations
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 AWAY = 3.0  # how many of its radii off a knot is taken as one
 KNOT = 10  # faces in a knot, at most
@@ -97,16 +98,53 @@ class Knots:
         lie = np.repeat(np.arange(len(self.count)), self.count)
         heart = np.add.reduceat(c, self.start) / self.count[:, None]
         reach = np.maximum.reduceat(np.linalg.norm(c - heart[lie], axis=1) + r, self.start) + margin
-        heart2, reach2 = (heart * heart).sum(1), reach * reach + 1e-9
-        who, which = [], []
-        for lo in range(0, len(p), POINTS):
-            q = p[lo:lo + POINTS]
-            i, k = np.nonzero(((q * q).sum(1)[:, None] + heart2 - 2 * (q @ heart.T) <= reach2) & self.clear[bone[lo:lo + POINTS]])
-            who.append(i + lo)
-            which.append(k)
-        who, which = np.concatenate(who), np.concatenate(which)
+        found = cKDTree(p).query_ball_point(heart, reach + 1e-6, return_sorted=False)  # (the points about each knot, not each point asked of each)
+        which = np.repeat(np.arange(len(found)), [len(at) for at in found])
+        who = np.concatenate([np.asarray(at, int) for at in found]) if len(found) else np.zeros(0, int)
+        keep = self.clear[bone[who], which]
+        who, which = who[keep], which[keep]
         f, run = _spread(self.start[which], self.count[which])
         return who[run], self.order[f]
+
+    def _fans(self, points):
+        """What closes the openings, a face from each edge of a rim to its middle: (faces, 3, 3), every bone's after another's."""
+        if not len(self.edges):
+            return np.zeros((0, 3, 3))
+        mid = np.add.reduceat(points[self.ring], np.cumsum(self.ring_n) - self.ring_n, axis=0) / self.ring_n[:, None]
+        return np.stack([points[self.edges[:, 1]], points[self.edges[:, 0]], mid[self.middle]], 1)
+
+    def spoken_for(self, points, i, bone, dist, closest):
+        """Which of the points `i` need be asked whether they are inside, and which of those speaks for each: (places in `i`, one of them
+        for every place). No skin lies nearer a point than `dist` (nor, looked at here, what closes its openings: `closest`, the point of
+        a face nearest another), so every point measured against the same skin within that far of it is on the same side of it."""
+        fans = self._fans(points)
+        mid = fans.mean(1)
+        wide = np.linalg.norm(fans - mid[:, None], axis=2).max(1) if len(fans) else np.zeros(0)
+        order = np.argsort(bone, kind='stable')
+        ends = np.r_[np.nonzero(np.r_[True, bone[order][1:] != bone[order][:-1]])[0], len(order)]
+        asked, says, n = [], np.zeros(len(i), int), 0
+        for lo, hi in zip(ends[:-1], ends[1:]):
+            at = order[lo:hi]
+            p, free = points[i[at]], dist[at].copy()
+            first, count = self.fan[bone[at[0]]]
+            if count:
+                near = np.linalg.norm(p[:, None] - mid[None, first:first + count], axis=2) - wide[None, first:first + count]
+                k, f = np.nonzero(near < free[:, None])
+                if len(k):
+                    face = fans[first + f]
+                    np.minimum.at(free, k, np.linalg.norm(p[k] - closest(p[k], face[:, 0], face[:, 1], face[:, 2]), axis=1))
+            free = free * (1.0 - 1e-6) - 1e-9
+            left = np.ones(len(at), bool)
+            for k in np.argsort(-free, kind='stable'):
+                if not left[k]:
+                    continue
+                mine = left & (((p - p[k]) ** 2).sum(1) < max(free[k], 0.0) ** 2)
+                mine[k] = True
+                left &= ~mine
+                says[at[mine]] = n
+                asked.append(at[k])
+                n += 1
+        return np.array(asked, int), says
 
     def inside(self, points, tris, i, bone, gone=None):
         """Whether each of the points `i` of the posed skin (`points`, its faces `tris`) lies inside the skin its own `bone` is measured
@@ -115,10 +153,7 @@ class Knots:
         if gone is not None:  # (a face drawn in to one corner has no solid angle)
             put = gone[self.order]
             tri[put] = tri[put][:, :1]
-        fans = np.zeros((0, 3, 3))
-        if len(self.edges):
-            mid = np.add.reduceat(points[self.ring], np.cumsum(self.ring_n) - self.ring_n, axis=0) / self.ring_n[:, None]
-            fans = np.stack([points[self.edges[:, 1]], points[self.edges[:, 0]], mid[self.middle]], 1)
+        fans = self._fans(points)
         p, bone = points[i], np.asarray(bone)
         turns = self._quick(p, bone, tri, fans)
         inside = turns > 0.5

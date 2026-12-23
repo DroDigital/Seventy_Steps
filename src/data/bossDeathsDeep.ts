@@ -11,6 +11,7 @@ export const DEEP_DEATHS: Readonly<Record<string, BossDeath>> = {
     lore: 'The Call of Cthulhu: the Alert drove into him, a bursting as of an exploded bladder, a slushy nastiness as of a cloven sunfish, and a green acrid cloud over the eddying, foaming brine; the scattered plasticity recombined, and R\'lyeh went down. He sinks slowly in the foam and the green cloud, his body seething as it goes back together.',
     body: { order: 'feet', motion: 'boil', first: 0.1, rim: [0.84, 0.9, 0.88], tint: [0.12, 0.18, 0.17], tintBy: 0.5 },
     move: { y: -1.1, from: 0.05 },
+    modelMove: { y: -0.4, from: 0.35 }, // (his clip draws him down until his crown is 9 m above the stones; this takes him the rest of the way)
     cues: [{ at: 0, burst: 'acrid', n: 14 }, { at: 0.05, until: 0.85, stream: 'foam', n: 60, where: 'ground' }, { at: 0.1, ring: [0.84, 0.9, 0.88], to: 9, life: 1.6 }, { at: 0.4, set: 'gurgle', gain: 0.8, pitch: 0.5 }, { at: 0.5, ring: [0.84, 0.9, 0.88], to: 7, life: 1.8 }, { at: 0.55, until: 0.98, stream: 'bubbles_sea', n: 40, where: 'feet' }],
   },
   father_dagon: {

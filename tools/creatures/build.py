@@ -61,6 +61,8 @@ def build_mesh(mod, work, alt=None):
     extra_tris = getattr(mod, 'EXTRA_TRIS', 0)
     if 'mesh' in alt:
         body_p, body_t = mesh_alt.decimate(alt['mesh'], points, quads, mod.TRIS[0] - extra_tris, sk, clay, smooth=2)
+    elif hasattr(mod, 'few'):  # a body whose module lays its triangles itself (hoses that must bend: hose_mesh.py)
+        body_p, body_t = mod.few(mod.TRIS[0] - extra_tris)
     elif hasattr(mod, 'spare'):  # more of the budget where the eye goes (a face, the fingers): the creature names the points (mesh_ops.decimate)
         owner = _weigh(sk, points, clay, quads)[2]
         body_p, body_t = mesh_ops.decimate(points, quads, mod.TRIS[0] - extra_tris, smooth=2, spare=mod.spare(sk, points, owner),
@@ -311,7 +313,7 @@ def main():
         raise SystemExit(f'{mod.ID}: the capsules find deep faults in {", ".join(deep)} (above; capcheck.py): the self-hit pass is not run and nothing is written (--stop)')
     import selfhit  # nothing passes through its own body (§12): every frame of every clip measured, the bytes' digest kept beside it, a clip at a time
     soft = tuple(getattr(mod, 'SOFT_PARTS', ()))  # (the chains of one soft part give each other as cloth gives)
-    hit = selfhit.measure_kept(work, sk, selfhit.firm(mod, lods[0]), list(mod.PARTS), [(c['name'], c['rot'], c['pos'], *selfhit.more_of(c)) for c in clips], cloth=cloth, soft=soft)
+    hit = selfhit.measure_kept(work, sk, selfhit.firm(mod, lods[0]), list(mod.PARTS), [(c['name'], c['rot'], c['pos'], *selfhit.more_of(c)) for c in clips], cloth=cloth, soft=soft, own=selfhit.own_measure(mod))
     import hitsay  # (what it found judged: a touch too brief to see is a note; a death only said)
     loose = set(getattr(mod, 'LOOSE_PARTS', ()))  # parts whose passing into the body cannot be seen in play (a score of thin feelers): said,
     # never a fault (the author, 2026-12-19: "don't get hung up on clipping things that are unnoticeable anyway like the feelers")
@@ -325,6 +327,8 @@ def main():
     meta['selfHit'] = hitsay.record(hit, blob.bytes(), cloth, soft)
     if loose:
         meta['selfHit']['loose'] = sorted(loose)
+    if selfhit.own_measure(mod) != 1.0:  # (a colossus measured by its own: its metres to one of the gate's)
+        meta['selfHit']['own'] = round(selfhit.own_measure(mod), 4)
     crossed = formveil.hit(mod, sk, ribs, clips, meta, work) if veiled else {}
 
     data = s7m.pack(meta, blob)

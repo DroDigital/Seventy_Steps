@@ -42,7 +42,13 @@ describe('where a light throws its glow in the mist (round 80)', () => {
 
   it('is read by the fog march: each lamp\'s glow is shaped by it, and the lantern\'s is not', () => {
     expect(POST_FRAG).toContain('uniform vec4 uLampAim[');
-    expect(POST_FRAG).toContain('uLampColors[i] * uFogGlow, l.w, k, uLampAim[i], uLampPlane[i]');
+    expect(POST_FRAG).toContain('faint * glowAlong(uCamPos, dir, len, l.xyz, uLampColors[i] * uFogGlow, l.w, k, max(uLampAim[i], vec4(-1.0, -1.0, -1.0, 0.0)), uLampPlane[i])'); // (an aim under nothing is all round, and that share of its glow)
     expect(POST_FRAG).toContain('uLanternRange * 1.2, k, vec4(0.0), vec4(0.0))');
+  });
+
+  it('has a ship\'s lanterns give the mist only their share, all round', () => {
+    expect(aimOf({ kind: 'ship' } as Parameters<typeof aimOf>[0]).toArray()).toEqual([0, 0, 0, -BEAM.ship]);
+    expect(BEAM.ship).toBeGreaterThan(0);
+    expect(BEAM.ship).toBeLessThan(0.5);
   });
 });

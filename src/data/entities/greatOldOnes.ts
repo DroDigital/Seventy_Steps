@@ -11,12 +11,13 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
   {
     id: 'cthulhu', name: 'Cthulhu', source: 'The Call of Cthulhu', regions: ['rlyeh'], canonLooks: true,
     assembly: { body: 'lathe', palette: 'sea', scale: 40, tentacles: 8, wings: 2, eyes: 2, visualBoost: [1.14, 1.12] },
+    model: { asset: 'cthulhu' }, // a stooped colossus with no neck: a bald octopus' head hung low before humped, barnacled shoulders, six small amber eyes, twelve feelers to his ankles, weed hanging from him in curtains, prodigious claws, torn wings folded down his back (docs/creature_models/cthulhu.md, 2026-12-23, Phase 17c)
     ...scripted('boss', phases(
       ph(1, { cthulhu_feelers: 3, cthulhu_claw: 2, cthulhu_seize: 1, cthulhu_call: 1, cthulhu_surge: 1, cthulhu_fall: 1 }, { hooks: ['camera_warp'] }),
-      ph(0.66, { cthulhu_feelers: 2, cthulhu_claw: 2, cthulhu_wings: 2, cthulhu_call: 1, cthulhu_surge: 1, cthulhu_rise: 2, cthulhu_fall: 1 }, { summons: ['star_spawn', 'star_spawn'], hooks: ['camera_warp', 'flood'] }),
-      ph(0.33, { cthulhu_claw: 1, cthulhu_feelers: 2, cthulhu_seize: 1, cthulhu_wings: 1, cthulhu_call: 2, cthulhu_rise: 1, cthulhu_drown: 1, cthulhu_surge: 1, cthulhu_fall: 1 }, { hooks: ['flood', 'camera_warp'], arena: 'ship' }),
+      ph(0.66, { cthulhu_feelers: 2, cthulhu_claw: 2, cthulhu_wings: 2, cthulhu_call: 1, cthulhu_surge: 1, cthulhu_rise: 2, cthulhu_fall: 1 }, { summons: ['star_spawn', 'star_spawn'], hooks: ['camera_warp', 'flood'], settles: 230, calls: 176, breaksOff: true }), // (his wings open and he rises; as he leans forward again the two come out from between his feet)
+      ph(0.33, { cthulhu_claw: 1, cthulhu_feelers: 2, cthulhu_seize: 1, cthulhu_wings: 1, cthulhu_call: 2, cthulhu_rise: 1, cthulhu_drown: 1, cthulhu_surge: 1, cthulhu_fall: 1 }, { hooks: ['flood', 'camera_warp'], arena: 'ship', settles: 200, breaksOff: true }), // (he slides into the water to the breast)
     )),
-    stats: st(6050, 5000, 47, 2, 10, 20), drops: { echoes: 30000 }, insightOnSight: 4, // (round 97: health 4650 to 5350, its highest in the tables) (round 25: health 6700 and damage 120; the balance table had it at 188 s and 9.3 lives) (round 60: health 4300 and damage 35, no blow over 16% of a person's health where they meet it; a crushing blow restored, held a second) (2026-11-29 calibration: damage 31 to 42) (2026-11-29, ten doses of Reagent: damage 42 to 47, or it fell under the great fights' floor, 0.38 lives; its fall at its standing's weight is 29%, under the 30% a heaviest blow may take)
+    stats: st(2800, 5000, 47, 2, 10, 20), drops: { echoes: 30000 }, insightOnSight: 4, // (2026-12-23, his model: health 6050 to 2800. A blade finds him only where his body is, on one swing in three, and his two star-spawn are fought beside him: at 6050 he cost the bot 276 s and 1.7 lives; now 117 s and 0.63) (round 97: health 4650 to 5350, its highest in the tables) (round 25: health 6700 and damage 120; the balance table had it at 188 s and 9.3 lives) (round 60: health 4300 and damage 35, no blow over 16% of a person's health where they meet it; a crushing blow restored, held a second) (2026-11-29 calibration: damage 31 to 42) (2026-11-29, ten doses of Reagent: damage 42 to 47, or it fell under the great fights' floor, 0.38 lives; its fall at its standing's weight is 29%, under the 30% a heaviest blow may take)
   },
   {
     id: 'father_dagon', name: 'Father Dagon', source: 'Dagon', regions: ['innsmouth'], canonLooks: true,
@@ -56,11 +57,12 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
   {
     id: 'ghatanothoa', name: 'Ghatanothoa', source: 'Out of the Aeons', regions: ['rlyeh'], canonLooks: true,
     assembly: { body: 'lathe', palette: 'charcoal', scale: 20, tentacles: 8, eyes: 4 },
+    model: { asset: 'ghatanothoa' }, // a mountain of grey wrinkled flesh with no head to it, on a skirt of scaled tentacles and no feet: three low octopus' eyes under heavy lids, and one long ringed trunk with its mouth at the end (docs/creature_models/ghatanothoa.md, 2026-12-22, Phase 17b)
     ...scripted('boss', phases(
       ph(1, { ghatan_stare: 2, ghatan_tentacles: 2, ghatan_crush: 1, ghatan_tremor: 1, ghatan_lava: 1 }, { hooks: ['petrify_buildup'], arena: 'monoliths' }),
-      ph(0.5, { ghatan_stare: 2, ghatan_tentacles: 1, ghatan_rise: 1, ghatan_crush: 1, ghatan_roar: 1, ghatan_lava: 1, ghatan_vents: 1 }, { hooks: ['petrify_buildup', 'camera_warp'] }),
+      ph(0.5, { ghatan_stare: 2, ghatan_tentacles: 1, ghatan_rise: 1, ghatan_crush: 1, ghatan_roar: 1, ghatan_lava: 1, ghatan_vents: 1 }, { hooks: ['petrify_buildup', 'camera_warp'], settles: 170, breaksOff: true }), // (its four front arms are through the floor and its trunk is up before it strikes again, and a blow begun with the trunk coiled is not struck with it reared: docs/PHASE_CHANGES.md 6)
     )),
-    stats: st(6050, 3000, 56, 1.5, 9, 18), drops: { echoes: 20000 }, insightOnSight: 4, // (round 97: health 3600 to 4850, its highest in the tables) (round 60: damage 90, which cost the balance bot 1.29 lives where a person first meets it) (2026-11-29 calibration: damage 52 to 56)
+    stats: st(5800, 3000, 56, 1.5, 9, 18), drops: { echoes: 20000 }, insightOnSight: 4, // (2026-12-22, Phase 17b: health 6050 to 5800, since its reshaped blows and its baked shape had made it a longer and a dearer fight than it was) (round 97: health 3600 to 4850, its highest in the tables) (round 60: damage 90, which cost the balance bot 1.29 lives where a person first meets it) (2026-11-29 calibration: damage 52 to 56)
   },
   {
     id: 'rhan_tegoth', name: 'Rhan-Tegoth', source: 'The Horror in the Museum', regions: ['yuggoth'], canonLooks: true,

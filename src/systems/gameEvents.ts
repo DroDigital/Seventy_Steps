@@ -96,6 +96,7 @@ export interface GameEvents {
   Petrified: { by: Entity };
   Named: { name: string; count: number }; // Hastur's name, flickering onto the HUD
   Rammed: { entity: Entity };
+  Alert: { deed: 'comes' | 'boarded' | 'gun' | 'struck' | 'shoulders' | 'driven'; ship: Entity; at: V3; power: number }; // what the steam yacht does and is done (signatures/alert.ts): `power` a collision's share of her full speed, or the hull left her
   Title: { text: string }; // a set piece's words across the screen
   Notice: { text: string }; // a short line mid-screen
   Overheard: { name: string; text: string }; // someone near says a line to themselves (overheard.ts; round 34)

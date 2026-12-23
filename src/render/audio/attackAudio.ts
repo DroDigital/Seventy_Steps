@@ -27,12 +27,12 @@ export function createAttackAudio(g: Game, sampleAt: Sample): void {
   };
 
   g.events.on('BoltLoosed', ({ owner, at, fire, conjured }) => {
-    if (fire || g.frame - (loose.get(owner) ?? -99) < 8) return; // a fan of bolts is one sound
+    if (fire || owner === g.player.id || g.frame - (loose.get(owner) ?? -99) < 8) return; // a fan of bolts is one sound (and the Alert's ball is shipAudio.ts's)
     loose.set(owner, g.frame);
     play(owner, 'loose', at, ATTACK_MIX.loosed * (conjured ? 0.5 : 1), RANGE.bolt);
   });
   g.events.on('BoltLanded', ({ owner, at, on, fire, conjured }) => {
-    if (fire || on === 'spent') return;
+    if (fire || on === 'spent' || owner === g.player.id) return;
     play(owner, 'land', at, ATTACK_MIX.landed * (on === 'body' ? 0.55 : 1) * (conjured ? 0.5 : 1), RANGE.bolt);
   });
   g.events.on('Shot', ({ shooter, to }) => {

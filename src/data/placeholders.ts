@@ -5,7 +5,7 @@
 
 import { brainOf, type BrainDef } from './archetypes';
 import { REACTIONS, type MoveSet } from './moves';
-import type { AssemblyRecipe } from './schema';
+import type { AssemblyRecipe, Squeeze } from './schema';
 
 export interface CombatantDef {
   name: string;
@@ -22,6 +22,7 @@ export interface CombatantDef {
   fixed?: boolean; // never moves or gets pushed
   assembly?: AssemblyRecipe; // a colossus's shape: what its hurt zones follow (round 24)
   hurt?: string; // its model's file: it is struck where that model's baked parts are (systems/hurtParts.ts)
+  squeeze?: Squeeze; // a body with no bones in it: what it gives to (systems/squeeze.ts)
   brain?: BrainDef;
   moves: MoveSet;
 }

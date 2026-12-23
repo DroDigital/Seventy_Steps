@@ -13,6 +13,7 @@ import { LIVING } from '../data/mistLight';
 import { strewn } from '../world/planFill';
 import { ARENA_MISTS } from '../data/arenaMists';
 import { dungeonFogOf, FOGS, type FogDef } from '../data/fogs';
+import { HALL_LOOKS } from '../data/hallLooks';
 import { lookOf } from '../data/looks';
 import { FOG, SLUMBER } from '../data/tuning';
 import { descentGain, descentRise } from '../world/descent';
@@ -32,6 +33,7 @@ export interface FogFrame {
   wet?: number; // 0–1: how soaked the ground is (render/wetness.ts, the weather's: read from there when it is not given; round 80)
   gust?: number; // how hard the wind blows (worldUniforms.uWind, 1 on a calm night; read from there when it is not given; round 80)
   court?: Court | null; // round 78: the open arena's court the camera is in, and how far: its mist is the realm's thickened (data/arenaMists.ts)
+  hall?: string | null; // the boss whose hall the camera is in, if that hall has a mist of its own (data/hallLooks.ts; 2026-12-22)
   descent?: number | null; // how far down the Stairs of Slumber the investigator is, 0 at their head and 1 on their deepest floor, null off them (world/descent.ts; round 105)
   dark?: number; // 0–1: how deep the night is laid (render/realmLook.ts): under a roof, the mist has no light of its own to speak of in the deep of it (round 58)
 }
@@ -50,8 +52,10 @@ export const mistDrive = (gust: number): number => 1 + (LIVING.gale * Math.max(0
 /** The mist's thickness (a multiple of its place's own) with the rain just fallen: `thick` is what it was, `wet` how soaked the ground is; never past LIVING.thickMax, nor below what it was. */
 export const thickAfterRain = (thick: number, wet: number): number => Math.min(thick * (1 + LIVING.afterRain * Math.min(1, Math.max(0, wet))), Math.max(thick, LIVING.thickMax));
 
-/** The mist wanted where the investigator stands, in its realm's colour as it is now (data/looks.ts); in an open arena's court, the realm's thickened toward the court's own. */
-export function fogOf(region: string | null, enclosed: boolean, court?: Court | null): FogDef {
+/** The mist wanted where the investigator stands, in its realm's colour as it is now (data/looks.ts); in an open arena's court, the realm's thickened toward the court's own; in a hall with a look of its own, that hall's. */
+export function fogOf(region: string | null, enclosed: boolean, court?: Court | null, hall?: string | null): FogDef {
+  const own = hall ? HALL_LOOKS[hall] : undefined;
+  if (own) return { ...(FOGS[region ?? ''] ?? FOGS.hub), ...own.mist, color: own.look.mist };
   if (enclosed) return dungeonFogOf(region);
   const base: FogDef = { ...(FOGS[region ?? ''] ?? FOGS.hub), color: lookOf(region).mist };
   const m = court && court.share > 0 ? ARENA_MISTS[court.boss] : undefined;
@@ -85,7 +89,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
     update(camera, time, f) {
       const dt = last < 0 ? 0 : Math.min(0.1, Math.max(0, time - last));
       last = time;
-      const want = fogOf(f.region, f.enclosed, f.court);
+      const want = fogOf(f.region, f.enclosed, f.court, f.hall);
       roof = now ? mix(roof, f.enclosed ? 1 : 0, Math.min(1, dt * FOG.ease)) : f.enclosed ? 1 : 0;
       now = now ? easeFog(now, want, Math.min(1, dt * FOG.ease)) : want; // the first frame takes the place's own at once
       ground = dt === 0 ? f.ground : mix(ground, f.ground, Math.min(1, dt * 2));

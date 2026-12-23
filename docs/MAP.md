@@ -494,6 +494,62 @@ New work adds its line here, not to CLAUDE.md.
   twelve standard movesets and the four boss tables.
   `docs/creature_models/{ghast,zoog,night_gaunt,moon_beast,man_of_leng,cat_from_saturn,wamp,gnorri,being_of_ib,gug,dhole,shantak}.md`
   cover the standard bodies. `docs/creature_models/{hypnos,high_priest,bokrug,great_ones}.md` cover the horrors.
+- 2026-12-21, Phase 17 on paper, Mu and R’lyeh. [The review](CREATURE_REVIEWS.md#phase-17-decisions) covers §§66–68, the
+  star-spawn’s moveset and the two gods’ attack tables. The sheets are `docs/creature_models/{star_spawn,ghatanothoa,cthulhu}.md`.
+- 2026-12-22, the star-spawn (Phase 17a; `docs/creature_models/star_spawn.md`): its own blows `spawn_*` in `data/foeMovesGreater.ts`.
+  Its model: `tools/creatures/creatures/star_spawn*.py` (108 bones: `_source` the Tripo body and where its own arms are cut, `_flesh`
+  the body and one Tripo arm laid eight times as one skin, `_uv` its page (the unwrap way `own` in `mesh_alt.py`), `_body` the trunk,
+  eyes, lids, beak, feelers and weights, `_arms` an arm posed as one curve of its own length and laid on the ground, `_clips` the
+  carried pose and the loops, `_blows` with the rearing `sight`, `_fall`,
+  `_morphs` the thought's bands, the pouring arm and the emptied bag, `_paint`). In the game: `params.rears` (it stands and rises the
+  first time it sees you: `data/schema.ts`, `systems/brain.ts`, `Brain.rearing`); `render/models/modelRisen.ts` and `RISEN_ARMS` in
+  `data/creatureFx.ts` (its own arm come up out of its marked ground, in place of `render/strikeTentacles.ts`); `CREEPS` in
+  `data/gore.ts` and `render/models/modelLimp.ts` (what is cut from it falls limp, a cord of its own joints, and crawls home before it
+  goes; `modelGore.ts` throws and draws it); `CLIP_SOUNDS.star_spawn`. A body with no bones gives to the walls about it: `squeeze` in its
+  entry (`data/schema.ts` `Squeeze`), its numbers in `data/squeezeTuning.ts`, `systems/squeeze.ts` (what stands about it, and how it goes
+  through what is narrower than itself: `movement.ts` calls it), `systems/squeezeLimbs.ts` (how its arms and its bulk lie there:
+  `hurtParts.ts`), `render/models/modelSqueeze.ts` (the same, drawn over any clip). Tests:
+  `tests/{starSpawn,modelRisen,modelLimp,squeeze}.test.ts`.
+- 2026-12-22, a body that goes on hoses (the star-spawn's arms, Ghatanothoa's skirt and trunk), in `tools/creatures/`: `hose.py` (a
+  limb posed as one curve of its own length, its underside on the ground), `hose_keys.py` (what its clips are keyed with),
+  `hose_apart.py` (hoses kept out of one another and off the body in every pose), `one_skin.py` (a limb made alone laid on a body as one
+  skin with it), `hose_mesh.py` (its even rings: the hook `few` in `build.py`), `own_charts.py` (its page laid out by its own hand).
+- 2026-12-22, Ghatanothoa (Phase 17b; `docs/creature_models/ghatanothoa.md`): his reshaped blows `ghatan_*` in `data/bossMovesDeep.ts`,
+  held to his hall by `tests/ghatanothoa.test.ts`, his model's own promises with them. His model:
+  `tools/creatures/creatures/ghatanothoa*.py` (173 bones: `_source` the Tripo heap and what is cut from it, `_limbs` where the sixteen
+  tentacles and the trunk leave it, `_flesh` all of it as one skin, `_pieces` the eyes, their bars and lids, the trunk's lip and teeth,
+  `_body` the weights, `_uv`, `_paint`, `_trunk` the shapes the trunk is laid in, `_pose` a frame's channels to its bones and how it is
+  carried in each phase, `_clips` the loops, `_blows`, `_fall` with the arrival and the change of phase). In the game: a stoop that takes
+  its own time and an arrival that is a rising out of the floor (`stoopSeconds`, `risesOnItsOwn` in `render/models/modelPlayer.ts`; the
+  second read by `modelViews.ts`), its own two arms come up out of its marked ground (`RISEN_ARMS`), `CLIP_SOUNDS.ghatanothoa`.
+- 2026-12-23, Cthulhu (Phase 17c; `docs/creature_models/cthulhu.md`): his reshaped blows `cthulhu_*` in `data/bossMovesDeep.ts`, his two
+  star-spawn when he has risen off them (`calls` in `data/schema.ts`, `answerCall` in `systems/bossFight.ts`), the *Alert*'s `burst`
+  (`systems/signatures/cthulhu.ts`), `CLIP_SOUNDS.cthulhu`; `tests/cthulhu.test.ts`. His model: `tools/creatures/creatures/cthulhu*.py`
+  (244 bones: `_source` the Tripo body and what is cut from it, `_flesh` his skin, `_limbs` and `_feelers` the twelve hoses, `_wings` the
+  picture of a wing made a wing, `_weed`, `_eyes`, `_burst` what he bursts into, `_pieces` all that is laid beside the skin, `_body` the
+  weights, `_uv`, `_paint`, `_morphs`; `_pose` a frame's channels to his bones and how he is carried in each phase, `_feel` how the feelers
+  hang, lie and are flung, `_fold` the wings, `_apart` what gives way so that he does not pass through himself, `_life` breath and weight; `_clips` the loops, `_blows`, `_fall` with the arrival, the two
+  changes, the burst and the death).
+- 2026-12-23, for any creature, in `tools/creatures/`: `easeturns.py` (a sudden turn of what hangs shared out over the frames about it: `EASED`)
+  and `relaxed` in `own_charts.py` (a small piece's page laid out by its own shape); a colossus held to the self-hit gate in his own measure
+  (`OWN_MEASURE`, `own_measure` in `selfhit.py`); a body that changes twice in one fight (`STAGES` read
+  by `seams.py`, `swap` by phase in `data/hurt/shape.ts` and `hurt_bake.mjs`).
+- 2026-12-23, for any creature, in the game: an act that brings a body up out of the ground of itself (`rises` in its clip) is its whole pose, and
+  one struck short goes on from there (`comesUp`, `render/models/modelPlayer.ts`); a body beyond the lantern may take more of the night's sky
+  and moon (`NIGHT_READ`, `data/creatureFx.ts`; `render/nightRead.ts`, which follows the hour; `tests/nightRead.test.ts`); and marked ground may send up a ring of another
+  creature's arms (`of`, `many`, `after` in `RISEN_ARMS`; `render/models/modelRisen.ts`, `lend` in `modelViews.ts`; `tests/modelRisen.test.ts`);
+  and a death may move a body drawn as its model otherwise than its picture (`modelMove`, `data/bossDeaths.ts`).
+- 2026-12-22, a petrifying gaze as it is seen (asked by the author; `docs/creature_models/ghatanothoa.md`): `data/stoneGaze.ts` (its
+  numbers), `render/stoneGaze.ts` (laid each frame from the rule, `systems/reality.ts` `petrify`), `render/gazeRound.ts` (what stands in
+  his way, as wedges of shade on a round of bearings), `render/shaders/stoneGaze.ts` (the light, its shafts, the stare's three beams and the
+  stone that closes over sight, a chunk of the post pass), `render/figureStone.ts` and `render/shaders/figureStone.ts` (the investigator
+  turned to stone, and the posture they are left in); `tests/stoneGaze.test.ts`.
+- 2026-12-22, Ghatanothoa's hall, the crypt on Yaddith-Gho (asked by the author): `data/yaddithGho.ts` (its measures and the tale's words),
+  `data/hallLooks.ts` (the look, mist, air and most dark of a boss's hall that has its own), `render/yaddithGho/`: `crypt` (which room it is),
+  `cryptMeshes` and `hall` (it as meshes, for `siteMeshes.ts`), `floorPlan`, `floor` and `voronoi` (flags and burning joints), `walls`,
+  `doorway` and `mason` (basalt prisms; the fire's light baked into them), `carving`, `reliefs` and `carvings` (pictures cut by code), `sculpt`
+  and `petrified` (the people of stone), `standingStone` (the five of `arenaChanges.ts`), `embers`, `cryptFx` and `materials` (the fire, and
+  how it answers him), `lava` (what his fires leave on it); `render/shaders/emberLight.ts`; `render/setShapesCrypt.ts` (its pieces drawn anywhere else); `tests/yaddithGho.test.ts`.
 - 2026-12-21, the Dreamlands, part 1 (Phase 16a; `docs/creature_models/{ghast,zoog,night_gaunt,moon_beast,man_of_leng,cat_from_saturn}.md`):
   `tools/creatures/region_skin.py` (an unrigged body's weights by regions: each region a mask, its bones and a falloff along their
   segments, shares between neighbours, and the points no region claims given to the nearest bone), `tools/creatures/tripo_shaped.py`
@@ -588,3 +644,4 @@ New work adds its line here, not to CLAUDE.md.
   halo, `_hands`, `_mouth` its shut lips cut, `_face` the shapes, `_skin`, `_air` what hangs plumb and what streams up, `_feet` it stands on
   the balls of its feet, `_charts`, `_paint`, `_ways`, `_clips`, `_blows`, `_fall` wounds, coming, change and end);
   `src/data/hurt/shapes/<id>.ts` for each.
+- 2026-12-23, the boats (docs/DECISIONS.md): `data/alertTuning.ts` (the *Alert*: her lines, handling, ram, gun, hull) → `systems/boat.ts` (how a steam yacht moves and lies on the water; pure) + `systems/signatures/alert.ts` (her part in Cthulhu's last phase: in from the fog, boarding, the helm, ram, gun, driven off; the `Alert` event); drawn by `render/boats/`: `hull` (strakes, decks, rails over a hull's lines), `spars` (masts, ropes, lanterns, letters), `alert` (the yacht), `alertView` (her in the scene, her lanterns, the ball), `alertFx` + `smoke` (coal smoke, steam, powder, spray; solid billows that write depth), `wake`, `rowboat`, `builtModels` (models built in code under a kit's name, `data/models/builtIndex.ts`); heard by `render/audio/shipAudio.ts` over `data/shipSounds.ts`. `render/floodWater.ts`: the water of a flooded court. `tests/alert.test.ts`.

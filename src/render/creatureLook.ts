@@ -5,7 +5,7 @@
  */
 
 import type { Entity } from '../core/ecs';
-import { deathMoveAt, deathOf } from '../data/bossDeaths';
+import { deathMoveAt, deathOf, moveOfDeath } from '../data/bossDeaths';
 import { FEEDBACK, SIM } from '../data/tuning';
 import { moveDef } from '../systems/actions';
 import { isAbsent, isUnroused, type Game } from '../systems/components';
@@ -14,9 +14,10 @@ import { MODEL_PREFIX } from '../systems/creatures';
 import { stooped } from '../systems/hurt';
 import { strikeFrame } from '../systems/realityTricks';
 import type { Arrival } from './bossArrival';
+import { MODEL_STEPS } from './models/modelSteps';
 import { attackFrame, lastFrame, loopFrame, reactionFrame, type SpriteAction } from './sprites/directional';
 
-const REACTIONS = new Set(['stagger', 'guardBreak', 'parried']);
+const REACTIONS = new Set(['stagger', 'guardBreak', 'parried', 'burst']); // (`burst`: Cthulhu, run down by the Alert: systems/signatures/cthulhu.ts)
 export interface Look {
   state: SpriteAction;
   frame: number;
@@ -36,7 +37,7 @@ export interface Look {
 function ownDeath(g: Game, id: Entity, t: number, time: number): Partial<Look> | null {
   const death = deathOf(g.ecs.c.model.get(id)?.slice(MODEL_PREFIX.length) ?? '');
   if (!death) return null;
-  const m = deathMoveAt(death.move, t, time);
+  const m = deathMoveAt(moveOfDeath(death, MODEL_STEPS.own.has(id)), t, time);
   const tr = g.ecs.c.transform.get(id)!;
   const from = g.ecs.c.transform.get(g.player.id)?.pos ?? tr.pos;
   const d = Math.hypot(tr.pos.x - from.x, tr.pos.z - from.z) || 1;

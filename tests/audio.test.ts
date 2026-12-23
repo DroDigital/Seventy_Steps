@@ -54,14 +54,15 @@ describe('sound data', () => {
     expect((DRONES as Record<string, unknown>).sanity).toBeUndefined();
   });
 
-  it('gives the polyps their whistling and the shoggoth its piping; night-gaunts, gugs, the beings of Ib and the man-lizards of Eryx are silent; allies keep quiet', () => {
+  it('gives the polyps their whistling and the shoggoth its piping; night-gaunts, gugs, the beings of Ib, the star-spawn and the man-lizards of Eryx are silent; allies keep quiet', () => {
     expect(voiceOf(getEntity('flying_polyp')!)).toBe(VOICES.whistle);
     expect(voiceOf(getEntity('shoggoth')!)).toBe(VOICES.tekeli);
     expect(voiceOf(getEntity('night_gaunt')!)).toBeNull();
     expect(voiceOf(getEntity('nodens')!)).toBeNull();
     for (const id of ['gug', 'being_of_ib', 'venusian_man_lizard']) expect(voiceOf(getEntity(id)!), id).toBeNull(); // ("gugs have no voice", "without voice": 2026-12-21, Phase 16b; "hadn't made a sound": 2026-12-22, Phase 18a)
-    expect(voiceOf(getEntity('star_spawn')!)).toBe(VOICES.bellow); // a greater entry without its own voice
-    expect(ENTITIES.filter((d) => voiceOf(d)).length).toBeGreaterThan(90);
+    expect(voiceOf(getEntity('star_spawn')!)).toBeNull(); // ("Their mode of speech was transmitted thought": 2026-12-21, Phase 17a)
+    expect(voiceOf(getEntity('thousand_young')!)).toBe(VOICES.bellow); // a greater entry without its own voice
+    expect(ENTITIES.filter((d) => voiceOf(d)).length).toBeGreaterThanOrEqual(90); // (91 until the star-spawn and the man-lizards both fell silent)
   });
 
   it('the validator catches a voice that does not resolve', () => {

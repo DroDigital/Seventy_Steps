@@ -18,7 +18,7 @@ const RING = 16;
 
 export function createFxVolumes(game: Game, scene: THREE.Scene, eye: THREE.Camera, target: () => Entity | undefined, parts: (id: Entity) => Float32Array | undefined): { on: boolean } {
   const state = { on: false };
-  const most = 16384; // lines at most (a body of a hundred capsules draws some 7,000: at 4,096 the blow's own sphere, drawn last, was left out)
+  const most = 32768; // lines at most (a body of a hundred capsules draws some 7,000 and Cthulhu's more than 16,384: with too few, the blow's own sphere, drawn last, is left out)
   const [pos, col] = [new Float32Array(most * 6), new Float32Array(most * 6)];
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));

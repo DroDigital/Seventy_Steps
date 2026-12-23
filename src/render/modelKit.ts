@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { MODEL_INFO } from '../data/models/index';
 import { scaleOf, type Prop } from '../world/props';
 import { LANTERN_MODELS } from '../world/lanternModels';
+import { BUILT_KEEP, builtModel } from './boats/builtModels';
 import { BASE, luma, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { PropMat, SolidPiece } from './propShapes';
 
@@ -43,6 +44,11 @@ const decoded = new Map<string, Decoded | null>();
 
 function decode(id: string): Decoded | null {
   if (decoded.has(id)) return decoded.get(id)!;
+  const built = builtModel(id);
+  if (built) {
+    decoded.set(id, built);
+    return built;
+  }
   const text = pack?.[id];
   if (!text) return null;
   const bytes = Uint8Array.from(atob(text), (ch) => ch.charCodeAt(0));
@@ -118,7 +124,7 @@ export function modelPiecesOf(look: NonNullable<Prop['set']>, stone: Rgb): Solid
   const m = decode(look.id);
   if (!m) return [];
   const lamp = !!LANTERN_MODELS[look.id];
-  const keep = look.keep ?? 0;
+  const keep = MODEL_INFO[look.id]?.kit === 'built' ? Math.max(look.keep ?? 0, BUILT_KEEP) : look.keep ?? 0;
   const [sx, sy, sz] = scaleOf(look);
   const groups = new Map<string, number[]>(); // material → the faces drawn in it
   const flamed = !!look.lit && !!MODEL_INFO[look.id]?.anchors?.length;

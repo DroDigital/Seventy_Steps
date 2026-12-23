@@ -83,6 +83,8 @@ export function botFight(id: string, frames: number, variant?: Variant, style: B
 
 /** A body wider than this is a colossus's (metres of radius). */
 const WIDE = 3;
+/** Nearer than this to a body's middle, and still out of reach of any part of it, the bot stands between its legs (metres; 2026-12-23, Cthulhu: his shins are 1.7 m off there). */
+const UNDER = 3;
 
 /**
  * A colossus fights in a clear ring (round 60): among the Phase 1 arena's free-standing pillars, low walls, Elder Sign
@@ -191,10 +193,12 @@ export function driveBot(g: Game, boss: Entity, frames: number, stopAtHit = fals
     }
     const at = c.transform.get(focus) ?? c.transform.get(boss);
     if (!at || (style.resources && ending) || c.dead.has(boss) || (stopAtHit && dealt > 0) || (style.floor && hp && hp.hp <= 1.01) || (style.resources && me.hp <= 0)) break;
-    const edge = (c.body.has(focus) ? strikeAt(g, focus, from.pos)?.gap : undefined) ?? Math.hypot(at.pos.x - from.pos.x, at.pos.z - from.pos.z) - (c.body.get(focus)?.radius ?? 0.5); // to the edge of the body (a colossus with a model: of its nearest part, which the investigator turns to, stance.ts)
+    const part = c.body.has(focus) ? strikeAt(g, focus, from.pos) : null;
+    const edge = part?.gap ?? Math.hypot(at.pos.x - from.pos.x, at.pos.z - from.pos.z) - (c.body.get(focus)?.radius ?? 0.5); // to the edge of the body (a colossus with a model: of its nearest part, which the investigator turns to, stance.ts)
     const reach = edge + 0.5;
     nearest = Math.min(nearest, reach);
-    g.camera.yaw = g.camera.prevYaw = Math.atan2(at.pos.x - from.pos.x, at.pos.z - from.pos.z);
+    const aim = part && reach > 2.1 && dist(at.pos, from.pos) < UNDER ? part : at.pos; // beneath a body so wide its middle is empty air, it steps to the leg, as a person does
+    g.camera.yaw = g.camera.prevYaw = Math.atan2(aim.x - from.pos.x, aim.z - from.pos.z);
     if (style.waive?.includes('petrify')) g.reality.petrify = 0;
     if (style.waive?.includes('roots') && frame === 3) for (const r of propsOf('root')) c.health.get(r)!.hp = 0;
     if (frame === 2 && !style.smart) setLock(g, boss);
@@ -252,6 +256,11 @@ export function driveBot(g: Game, boss: Entity, frames: number, stopAtHit = fals
       dodgeIn = 70 + Math.floor(rng() * 60);
     }
     if (style.resources && !want.has('light') && !want.has('heavy') && !want.has('heal') && !cover && !out && stamina > 60) want.add('block');
+    if (g.player.helm) { // at the Alert's wheel: full ahead, the wheel let come round to it by herself, the bow gun as it is loaded
+      Object.assign(f, { moveX: 0, moveY: 0 });
+      want.clear();
+      if (frame % 30 === 0) want.add('light');
+    }
     // A tap queues the dodge on release; another action must not overwrite it while it waits to start.
     if (held.has('dodge')) f.moveX = dodgeDirection;
     if (want.has('dodge') || held.has('dodge') || g.player.buffer.action === 'dodge') for (const b of ['light', 'heavy', 'shoot', 'item', 'heal', 'block'] as const) want.delete(b);

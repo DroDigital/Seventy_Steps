@@ -33,6 +33,22 @@ export function headOf(model: CreatureModel, mats: Float32Array, out?: { x: numb
   return at;
 }
 
+const GAZERS = ['eyeL', 'eyeR', 'eyeM'];
+const gazers = new WeakMap<CreatureModel, readonly ModelAnchor[] | null>();
+
+/** Where the three eyes of a gaze are now, left, right, middle, into `out`: undefined for a model that has not three (render/stoneGaze.ts). */
+export function gazeOf(model: CreatureModel, mats: Float32Array, out?: { x: number; y: number; z: number }[]): { x: number; y: number; z: number }[] | undefined {
+  let three = gazers.get(model);
+  if (three === undefined) {
+    const found = GAZERS.map((name) => model.anchors.find((n) => n.name === name)).filter((a) => a !== undefined);
+    gazers.set(model, (three = found.length === GAZERS.length ? found : null));
+  }
+  if (!three) return undefined;
+  const at = out ?? three.map(() => ({ x: 0, y: 0, z: 0 }));
+  three.forEach((a, i) => pointOn(mats, 0, a.bone, a.at, at[i]));
+  return at;
+}
+
 /** Where a body drawn as `model` has its eyes now, between the two: undefined for a model with no such anchor (a look leaves from there: render/gazes.ts). */
 export function eyesOf(model: CreatureModel, mats: Float32Array, out?: { x: number; y: number; z: number }): { x: number; y: number; z: number } | undefined {
   const a = model.anchors.find((n) => n.name === 'eyes');

@@ -123,9 +123,9 @@ export const DE_BLOWSMORE: StoryTable = {
     "A ring runs out from where it stamps. Roll through it.": "Ein Ring läuft von dort aus, wo es stampft. Rollt hindurch.",
   },
   cthulhu: {
-    "His face-feelers sweep all about. Be beyond them, or roll through.": "Seine Gesichtsfühler fegen rings um ihn. Seid jenseits davon, oder rollt hindurch.",
-    "The claw comes down, then sweeps across. Roll the fall, then the sweep.": "Die Klaue kommt herab, dann fegt sie quer. Rollt beim Fall, dann beim Schwung.",
-    "His hand closes on you, wide. Roll away; nothing holds it.": "Seine Hand schließt sich um euch, weit. Rollt weg; nichts hält sie auf.",
+    "His face-feelers lash across before him, one after another. Be beyond them, or roll through.": "Seine Gesichtsfühler peitschen vor ihm quer, einer nach dem anderen. Seid jenseits davon, oder rollt hindurch.",
+    "The claw comes down, then the other sweeps across. Roll the fall, then the sweep.": "Die Klaue kommt herab, dann fegt die andere quer. Rollt beim Fall, dann beim Schwung.",
+    "Both his claws close on you. Roll away; no guard holds them.": "Seine beiden Klauen schließen sich um euch. Rollt weg; keine Deckung hält sie auf.",
     "The call that drove the sensitive mad. Steady yourself.": "Der Ruf, der die Empfindsamen in den Wahnsinn trieb. Fasst euch.",
     "The sea comes down the lane. Roll into it as it reaches you, or leave the lane.": "Das Meer kommt die Bahn herab. Rollt hinein, wenn es euch erreicht, oder verlasst die Bahn.",
     "His whole weight, lifted a long breath. Roll as it falls, then strike while he rises.": "Sein ganzes Gewicht, einen langen Atemzug gehoben. Rollt, wenn es fällt, dann schlagt zu, während er sich erhebt.",

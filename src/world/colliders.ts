@@ -152,7 +152,8 @@ export function resolveCapsule(w: CollisionWorld, pos: V3, r: number, h: number,
   if (!openEdge) w.contain(pos, r);
 }
 
-function firstHit(w: CollisionWorld, list: readonly Collider[], from: V3, d: V3, t: number, accept?: (c: Collider) => boolean): number {
+/** How far along `d` from `from` the first of `list` is met, 0 to 1; `t` if none is met before it. */
+export function firstHit(w: CollisionWorld, list: readonly Collider[], from: V3, d: V3, t: number, accept?: (c: Collider) => boolean): number {
   for (const c of list) {
     if (w.off.has(c) || (accept && !accept(c))) continue;
     let hit: number;

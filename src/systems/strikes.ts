@@ -20,6 +20,7 @@ import { postsIn } from './courtPosts';
 import { planSpots } from './strikePlans';
 import { live } from './targets';
 import { onGround } from './hurtParts';
+import { hasStance } from './stance';
 import { isAbsent, type Actor, type Game, type Mark, type Wave } from './components';
 import { loose } from './projectiles';
 import { foeDamage } from './cycles';
@@ -116,7 +117,8 @@ function quake(g: Game, id: Entity, w: WaveDef): void {
   const c = g.ecs.c;
   const from = c.transform.get(id)!.pos;
   const { e, pos } = spawnAt(g, from);
-  const r = c.body.get(id)?.radius ?? 0.5;
+  const rim = c.body.get(id)?.radius ?? 0.5;
+  const r = hasStance(g, id) ? Math.min(rim, w.width) : rim; // (one may stand beneath a colossus that keeps others off its legs only: its wave runs from its middle, not its rim)
   let lane: Wave['lane'];
   if (w.lane) { // the tidal surge: a wall toward the target, along the line from the horror to it
     const to = c.transform.get(targetOf(g, id))?.pos;

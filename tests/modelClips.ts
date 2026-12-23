@@ -15,15 +15,16 @@ const SHARED_LEAST = 3;
 const other = (name: string): string => (/[LR]$/.test(name) ? name.slice(0, -1) + (name.endsWith('L') ? 'R' : 'L') : name);
 
 /** Each clip's motion, read once (2026-12-07: every pair read both afresh, past four minutes once there were thirty models). */
-const READ = [new WeakMap<ModelClip, Map<string, Float32Array>>(), new WeakMap<ModelClip, Map<string, Float32Array>>()];
-function motion(model: CreatureModel, clip: ModelClip, mirror: boolean): Map<string, Float32Array> {
+interface Track { q: Float32Array; moves: number } // a bone's rotation at each moment, and the furthest it is turned from its first
+const READ = [new WeakMap<ModelClip, Map<string, Track>>(), new WeakMap<ModelClip, Map<string, Track>>()];
+function motion(model: CreatureModel, clip: ModelClip, mirror: boolean): Map<string, Track> {
   const kept = READ[mirror ? 1 : 0];
   if (!kept.has(clip)) kept.set(clip, motionOf(model, clip, mirror));
   return kept.get(clip)!;
 }
 
 /** Each moving bone's rotation at each moment, by name: only bones the clip turns from its own first moment (a body family's shared rest is not a likeness). */
-function motionOf(model: CreatureModel, clip: ModelClip, mirror: boolean): Map<string, Float32Array> {
+function motionOf(model: CreatureModel, clip: ModelClip, mirror: boolean): Map<string, Track> {
   const pose = createPose(model.bones.length);
   const out = new Map<string, Float32Array>();
   for (const b of model.bones) out.set(mirror ? other(b.name) : b.name, new Float32Array(MOMENTS * 4));
@@ -35,22 +36,28 @@ function motionOf(model: CreatureModel, clip: ModelClip, mirror: boolean): Map<s
       q.set([pose.rot[i * 4], s * pose.rot[i * 4 + 1], s * pose.rot[i * 4 + 2], pose.rot[i * 4 + 3]], m * 4);
     });
   }
-  return out;
+  return new Map([...out].map(([name, q]) => {
+    let moves = 0;
+    for (let m = 1; m < MOMENTS; m++) moves = Math.max(moves, angle(q, q, m * 4, 0));
+    return [name, { q, moves }];
+  }));
 }
 
-const angle = (a: Float32Array, b: Float32Array, at: number): number => 2 * Math.acos(Math.min(1, Math.abs(a[at] * b[at] + a[at + 1] * b[at + 1] + a[at + 2] * b[at + 2] + a[at + 3] * b[at + 3])));
+const angle = (a: Float32Array, b: Float32Array, at: number, to = at): number => 2 * Math.acos(Math.min(1, Math.abs(a[at] * b[to] + a[at + 1] * b[to + 1] + a[at + 2] * b[to + 2] + a[at + 3] * b[to + 3])));
 
-/** The mean difference, in radians, between two clips over the bones both have that either moves; Infinity if they share fewer than `SHARED_LEAST` moving bones. */
-export function clipDistance(am: CreatureModel, a: ModelClip, bm: CreatureModel, b: ModelClip, mirror = false): number {
+/**
+ * The mean difference, in radians, between two clips over the bones both have that either moves; Infinity if they share fewer than
+ * `SHARED_LEAST` moving bones, or as soon as it cannot be under `within` (2026-12-23: the pairs are near two million).
+ */
+export function clipDistance(am: CreatureModel, a: ModelClip, bm: CreatureModel, b: ModelClip, mirror = false, within = Infinity): number {
   const [ma, mb] = [motion(am, a, false), motion(bm, b, mirror)];
+  const most = within * MOMENTS * Math.min(ma.size, mb.size); // the sum of a mean of `within` over all the bones they could share
   let [sum, count, bones] = [0, 0, 0];
-  for (const [name, qa] of ma) {
-    const qb = mb.get(name);
-    if (!qb) continue;
-    let moves = 0;
-    for (let m = 1; m < MOMENTS; m++) moves = Math.max(moves, angle(qa, qa.subarray(m * 4, m * 4 + 4), 0), angle(qb, qb.subarray(m * 4, m * 4 + 4), 0));
-    if (moves < 0.02) continue;
-    for (let m = 0; m < MOMENTS; m++) sum += angle(qa, qb, m * 4);
+  for (const [name, ta] of ma) {
+    const tb = mb.get(name);
+    if (!tb || Math.max(ta.moves, tb.moves) < 0.02) continue;
+    for (let m = 0; m < MOMENTS; m++) sum += angle(ta.q, tb.q, m * 4);
+    if (sum > most) return Infinity;
     count += MOMENTS;
     bones++;
   }
@@ -61,9 +68,9 @@ export function clipDistance(am: CreatureModel, a: ModelClip, bm: CreatureModel,
 function motionSize(am: CreatureModel, a: ModelClip, bm: CreatureModel, b: ModelClip): number {
   const [ma, mb] = [motion(am, a, false), motion(bm, b, false)];
   let [sum, count] = [0, 0];
-  for (const [name, qa] of ma) {
+  for (const [name, { q }] of ma) {
     if (!mb.has(name)) continue;
-    for (let m = 1; m < MOMENTS; m++) sum += angle(qa.subarray(m * 4, m * 4 + 4), qa, 0); // (from its first moment)
+    for (let m = 1; m < MOMENTS; m++) sum += angle(q, q, m * 4, 0); // (from its first moment)
     count += MOMENTS - 1;
   }
   return count ? sum / count : 0;
@@ -75,6 +82,6 @@ function motionSize(am: CreatureModel, a: ModelClip, bm: CreatureModel, b: Model
  * because neither moves 3°; a copy is far nearer to its original than its own motion).
  */
 export const sameClip = (am: CreatureModel, a: ModelClip, bm: CreatureModel, b: ModelClip): boolean => {
-  const near = Math.min(clipDistance(am, a, bm, b), clipDistance(am, a, bm, b, true));
+  const near = Math.min(clipDistance(am, a, bm, b, false, SAME_WITHIN), clipDistance(am, a, bm, b, true, SAME_WITHIN));
   return near < SAME_WITHIN && near < 0.5 * Math.max(motionSize(am, a, bm, b), motionSize(bm, b, am, a));
 };
