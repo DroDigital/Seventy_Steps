@@ -55,12 +55,12 @@ describe('the shipped people', () => {
     expect(f.root.scale.toArray()).toEqual(old.root.scale.toArray());
     const player = id === 'investigator';
     if (player) {
-      // his skin is bound arms away from his sides, on a skeleton of his own: the same joints in the same places, and what hangs from them (his gloves, sleeves, hat, scarf and coat)
+      // his skin is bound arms away from his sides, on a skeleton of his own: the same joints in the same places, and what hangs from them (his gloves, sleeves, hat, scarf and coat, his satchel, holster and flask)
       const own = a.names.slice(0, 20);
       expect(b.names.slice(0, 20)).toEqual(own);
       expect(b.bones.slice(0, 20)).toEqual(own.map((n) => jointOf(f, n as PlayerJoint)));
       for (const n of own) expect(jointOf(f, n as PlayerJoint)!.position.toArray(), n).toEqual(jointOf(old, n as PlayerJoint)!.position.toArray());
-      expect(b.bones).toHaveLength(117);
+      expect(b.bones).toHaveLength(120);
     } else {
       expect(b.names.slice(0, a.bones.length)).toEqual(a.names.slice(0, a.bones.length));
       expect(b.inverseBind.slice(0, a.bones.length)).toEqual(a.inverseBind);
@@ -149,7 +149,8 @@ describe('the shipped people', () => {
   it('shows only stocked oil on the belt and keeps the last flask until the release cue', () => {
     const f = make('investigator');
     const belt = f.beltOil!;
-    expect(belt.parent).toBe(f.torso);
+    expect(belt.parent!.name, 'in the loop at his belt, which swings').toBe('flask');
+    expect(belt.parent!.parent).toBe(f.torso);
     expect(belt.geometry).toBe((f.props!.flask as THREE.Mesh).geometry);
     expect(belt.visible).toBe(false);
     showCarriedOil(f, 1, false);
@@ -198,7 +199,9 @@ describe('the shipped people', () => {
     expect(skin.parts.every((p) => !p.visible), 'the body he is given where this one cannot be read').toBe(true);
     const drawn = (on: THREE.Object3D) => on.children.filter((o) => o instanceof THREE.Mesh && o.visible);
     expect(drawn(f.lantern!), 'the lantern on its strap').not.toHaveLength(0);
-    expect(drawn(f.torso), 'the satchel and the holster at his belt').toEqual(expect.arrayContaining([f.torso.getObjectByName('gear'), f.holstered]));
+    expect(f.holstered!.parent!.name, 'the revolver in its holster').toBe('holster');
+    expect(f.holstered!.visible).toBe(true);
+    expect(drawn(f.torso), 'what he wears over the coat is his skin: nothing rigid on his body').toHaveLength(0);
     for (const arm of Object.values(f.arms!)) expect(arm.parent).toBe(f.handR);
     expect(f.gun!.parent).toBe(f.handL);
     expect(f.props!.flask.parent).toBe(f.handL);

@@ -2,7 +2,7 @@
 
 The Studio's colour is one photograph's worth of stains over a good drawing: the drawing (seams, creases, laces, his face) is kept and the stains are evened out,
 cloth by cloth; each cloth then takes the colour it should have, worn pale where it rubs, dark where it folds, dusty on the shoulders and muddy at the hem. What the
-Studio left out is drawn in: the storm flap across his back, the seams, the stitching along every edge.
+Studio left out is drawn in: the storm flap across his back, the seams, the stitching along every edge; and all of what he wears over the coat (gear.py) is painted here.
 """
 import os
 import time
@@ -17,15 +17,17 @@ import skirt
 import studio
 from bindpose import ramp
 
-KIND = {k: i for i, k in enumerate(['coat', 'lining', 'belt', 'brass', 'steel', 'scarf', 'felt', 'band', 'skin', 'hair', 'wool', 'boot', 'sole', 'lace', 'glove', 'neck', 'dark'])}
+KIND = {k: i for i, k in enumerate(['coat', 'lining', 'belt', 'brass', 'scarf', 'felt', 'band', 'skin', 'hair', 'wool', 'boot', 'sole', 'lace', 'glove', 'neck', 'dark', 'tan', 'case', 'iron'])}
 # each cloth's colour (display sRGB), how much of the source's drawing it keeps, its sheen, the depth its grain is pressed to (metres)
 MATTER = {
     'coat': ((0.272, 0.275, 0.266), 0.80, 0.15, 0.00042), 'lining': ((0.300, 0.088, 0.078), 0.0, 0.34, 0.0), 'belt': ((0.255, 0.162, 0.100), 0.7, 0.55, 0.0003),
-    'brass': ((0.640, 0.468, 0.205), 0.8, 1.0, 0.0), 'steel': ((0.420, 0.410, 0.385), 0.9, 0.95, 0.0), 'scarf': ((0.430, 0.146, 0.098), 0.9, 0.05, 0.0007),
+    'brass': ((0.640, 0.468, 0.205), 0.8, 1.0, 0.0), 'scarf': ((0.318, 0.126, 0.084), 0.6, 0.05, 0.0007),
     'felt': ((0.196, 0.164, 0.138), 0.7, 0.09, 0.0002), 'band': ((0.092, 0.066, 0.060), 0.7, 0.40, 0.0002), 'skin': ((0.560, 0.395, 0.315), 1.0, 0.30, 0.0),
     'hair': ((0.150, 0.110, 0.085), 0.9, 0.25, 0.0005), 'wool': ((0.262, 0.222, 0.172), 0.85, 0.08, 0.0005), 'boot': ((0.226, 0.148, 0.098), 0.8, 0.60, 0.0003),
     'sole': ((0.120, 0.098, 0.082), 0.6, 0.25, 0.0), 'lace': ((0.430, 0.352, 0.245), 0.6, 0.12, 0.0), 'glove': ((0.330, 0.200, 0.122), 0.0, 0.46, 0.0), 'neck': ((0.300, 0.200, 0.158), 0.0, 0.12, 0.0), 'dark': ((0.070, 0.062, 0.058), 0.0, 0.05, 0.0),
+    'tan': ((0.392, 0.226, 0.126), 0.0, 0.50, 0.0), 'case': ((0.262, 0.122, 0.080), 0.0, 0.55, 0.0), 'iron': ((0.112, 0.112, 0.114), 0.0, 0.62, 0.0),
 }
+GEAR = {'strap': 'tan', 'satchel': 'tan', 'holster': 'case', 'brass': 'brass', 'iron': 'iron'}  # what each of the gear's pieces is made of
 _LATTICE = np.random.default_rng(70).random((64, 64, 64))
 
 
@@ -155,6 +157,32 @@ def evened(pos, rgb, cell, rounds=2):
 
 
 CROWN = (-0.006, 0.075)  # the middle of his hat, x and z
+BUTTONS = ((-0.107, 1.410), (0.1245, 1.4915), (-0.058, 1.265), (0.074, 1.270), (0.010, 1.165), (-0.052, 1.137), (0.080, 1.137), (-0.052, 1.076), (0.072, 1.075))  # x and height, in the drawn pose
+BUTTON = 0.0122  # their radius
+
+
+BUCKLE = (0.553, 0.105)  # the plate of his belt's buckle: its middle's bearing, and how far it goes either way
+KEEPER = (0.865, 0.075)  # and the loop its end is held by
+
+
+def belt_top(P, bearing, outer):
+    """How high the belt's upper edge is at a bearing: as far up from its middle as what is there stands out with it."""
+    at = np.arange(-np.pi, np.pi, 0.05)
+    rows = np.arange(1.180, 1.206, 0.004)
+    r = np.hypot(P[:, 0], P[:, 2])
+    def out(b, lo, hi):
+        m = outer & (np.abs((bearing - b + np.pi) % (2 * np.pi) - np.pi) < 0.045) & (P[:, 1] >= lo) & (P[:, 1] < hi)
+        return np.percentile(r[m], 85) if m.sum() > 2 else 0.0
+    top = np.zeros(len(at))
+    for i, b in enumerate(at):
+        full, up = out(b, 1.160, 1.180), 1.180
+        for y in rows:
+            if out(b, y, y + 0.004) < full - 0.0034:
+                break
+            up = y + 0.004
+        top[i] = up
+    top = np.median([np.roll(top, j) for j in range(-2, 3)], axis=0)
+    return np.interp(bearing, np.append(at, np.pi), np.append(top, top[0]))
 
 
 def kinds(x):
@@ -167,12 +195,15 @@ def kinds(x):
     top = c.max(1)
     # the coat above the belt
     up = of('upper')
-    belt = up & (D[:, 1] < 1.1885) & (D[:, 1] > 1.1475) & (np.abs(D[:, 0]) < 0.25)
+    trunk = up & (np.abs(D[:, 0]) < 0.25)
+    way = np.arctan2(P[:, 0], P[:, 2])
+    belt = trunk & (D[:, 1] > 1.1475) & (D[:, 1] < belt_top(P, way, trunk))
     k[belt] = KIND['belt']
-    left = belt & (D[:, 2] > 0.0) & (D[:, 0] > 0.045)  # the buckle and its keeper, on his left
-    k[left & (top > 0.20) & (r - b < 0.55 * top) & (r < 1.28 * np.maximum(b, 0.02))] = KIND['steel']
-    gold = (r > 0.26) & (r > 1.45 * b) & (g > 0.62 * r) & (g < 0.93 * r)
-    k[up & gold & (x.bump > -0.0004) & (D[:, 2] > 0.06) & (np.abs(D[:, 0]) < 0.16) & ((np.abs(D[:, 0] - 0.018) > 0.045) | (D[:, 1] < 1.22))] = KIND['brass']
+    # its buckle: a frame of brass, the prong across it to the frame's far side, and the belt's leather behind (how far up a bar's round a texel lies: x.bar)
+    u, v = (way - BUCKLE[0]) / BUCKLE[1], (D[:, 1] - 1.169) / 0.0225
+    over = lambda off, half: np.clip(1 - (off / half) ** 2, 0, 1)
+    x.bar = (belt & (np.abs(u) < 1)) * np.max([over(np.abs(u) - 0.81, 0.19), over(np.abs(v) - 0.84, 0.17), over(v, 0.10) * (u > -0.75)], axis=0)
+    k[x.bar > 0] = KIND['brass']
     red = up & (r > 1.42 * g) & (D[:, 1] > 1.205) & (np.abs(D[:, 0]) < 0.12) & (r > 0.05)
     k[red] = KIND['scarf']
     m = up & (D[:, 1] > 1.205) & (np.abs(D[:, 0]) < 0.12)  # (a fold of the scarf too dark to tell by its colour is told by what is about it)
@@ -213,10 +244,20 @@ def kinds(x):
         k[of('glove' + s)] = KIND['glove']
         k[of('lining' + s)] = KIND['lining']
         sk = of('skirt' + s)
-        y = x.bearing[:, 1]
-        k[sk & gold & (y > 1.06) & (y < 1.15)] = KIND['brass']
-        k[sk & (y > 1.1475)] = KIND['dark']
+        k[sk & (x.bearing[:, 1] > 1.1475)] = KIND['dark']
+        k[sk & (x.bearing[:, 1] > 1.1360) & (np.abs(way - KEEPER[0]) < KEEPER[1]) & (top > 0.16)] = KIND['belt']  # (the loop on the belt hangs a little below it)
     k[of('seat')] = KIND['wool']
+    # his buttons, each a whole disc about where it stands out of the cloth
+    x.button = np.full(len(P), 9.0)
+    front = (up | of('skirtR') | of('skirtL')) & (D[:, 2] > 0.09) & np.isin(k, [KIND['coat'], KIND['belt']])
+    for bx, by in BUTTONS:
+        near = np.flatnonzero(front & (np.hypot(D[:, 0] - bx, D[:, 1] - by) < 0.018))
+        w = np.clip(x.bump[near] - 0.0006, 0, 0.002)
+        c = (D[near, :2] * w[:, None]).sum(0) / w.sum()
+        x.button[near] = np.minimum(x.button[near], np.hypot(*(D[near, :2] - c).T) / BUTTON)
+    k[x.button < 1] = KIND['brass']
+    for n, m in GEAR.items():
+        k[of(n)] = KIND[m]
     return k
 
 
@@ -294,6 +335,33 @@ def drawn_in(x, k):
     return h, np.clip(dark, 0, 1), np.clip(pale, 0, 1)
 
 
+def worked(x, k):
+    """The leather and the metal of what he wears over the coat, by how far along its nearest edge a texel lies and how far in from it: (its colour's share, a colour laid over it and
+    how much of that, height in metres, how dark a line is, how pale a stitch is)."""
+    n = len(x.pos)
+    along, inn = x.bearing.T
+    P = x.pos
+    share, over, much = np.ones(n), np.zeros((n, 3)), np.zeros(n)
+    h, dark, pale = np.zeros(n), np.zeros(n), np.zeros(n)
+    hide = np.isin(x.part, [build.PIECES.index(p) for p in ('strap', 'satchel', 'holster')])
+    # a burnished edge, a line of stitches in from it, the middle polished by his arm and the weather
+    share *= np.where(hide, 1 - 0.46 * ramp(0.0040, 0.0008, inn) + 0.12 * ramp(0.008, 0.040, inn), 1)
+    dark += hide * line(inn - 0.0062, 0.0032) * 0.42
+    pale += hide * line(inn - 0.0062, 0.0015) * (np.mod(along, 0.0110) < 0.0072)
+    h -= hide * line(inn - 0.0062, 0.0030) * 0.0006
+    scuff, soak = ramp(0.55, 0.70, fbm(P, 0.030, 31)), ramp(0.47, 0.32, fbm(P, 0.070, 33))
+    share *= np.where(hide, (1 + 0.24 * scuff) * (1 - 0.26 * soak), 1)
+    # the holes down the strap's free end
+    tail = (x.part == build.PIECES.index('strap')) & (along > 5.0) & (along < 6.0)
+    dark += tail * (np.hypot(inn - 0.0186, np.mod(along - 5.038, 0.022) - 0.011) < 0.0026) * 0.95
+    # brass gone brown where nothing rubs it, iron with a little rust
+    metal, iron = x.part == build.PIECES.index('brass'), x.part == build.PIECES.index('iron')
+    share *= np.where(metal, 0.86 + 0.5 * fbm(P, 0.010, 41, 2), 1)
+    over[metal], much[metal] = (0.250, 0.180, 0.080), (0.55 * ramp(0.55, 0.36, fbm(P, 0.016, 43)))[metal]
+    over[iron], much[iron] = (0.205, 0.112, 0.066), (0.55 * ramp(0.50, 0.66, fbm(P, 0.018, 45)))[iron]
+    return share, over, much, h, dark, pale
+
+
 def _about(P, l, name, skirts):
     """The brightness about each texel: near about on the skirt, whose stains are a hand broad, wider where the drawing's folds are."""
     out = np.zeros(len(P))
@@ -321,35 +389,49 @@ def paint(lod, out, size):
     lum = np.maximum(rgb @ [0.30, 0.55, 0.15], 0.004)
     lum[sleeve] = 0.2
     detail = np.ones(n)
-    tint = np.zeros((n, 3))
+    tint = np.array([MATTER[m][0] for m in KIND])[k]
+    gear = np.isin(x.part, [build.PIECES.index(p) for p in GEAR])
+    upper = x.part == build.PIECES.index('upper')
     for name, i in KIND.items():
-        of = np.flatnonzero(k == i)
+        of = np.flatnonzero((k == i) & ~gear)
         if not len(of):
             continue
         l = np.log(np.maximum(lum[of], 0.012))
         about = _about(P[of], l, name, x.part[of] >= build.PIECES.index('skirtR'))
         mean = np.median(l)
-        stain = {'coat': 0.93, 'wool': 0.85, 'felt': 0.9, 'scarf': 0.5, 'skin': 0.10, 'hair': 0.5, 'boot': 0.7, 'belt': 0.7, 'steel': 0.2, 'brass': 0.2}.get(name, 0.8)
+        stain = {'coat': 0.93, 'wool': 0.85, 'felt': 0.9, 'scarf': 0.5, 'skin': 0.10, 'hair': 0.5, 'boot': 0.7, 'belt': 0.95, 'brass': 0.2}.get(name, 0.8)
         d = l - about + (1 - stain) * (about - mean)
         if name == 'felt':
             d = np.minimum(d, 0.22)  # (threads of light the source has along its islands' edges)
-        detail[of] = np.exp(np.clip(d * MATTER[name][1], -1.1, 0.75))
-        tint[of] = MATTER[name][0]
+        d = d * MATTER[name][1]
+        if name == 'coat':  # the folds of his sleeves and his chest are his form's to show: drawn as hard as the Studio drew them they read as stripes
+            d = np.where(upper[of], np.clip(0.55 * d, -0.50, 0.24), np.clip(0.55 * d, -0.70, 0.16))
+        detail[of] = np.exp(np.clip(d, -1.1, {'belt': 0.34, 'scarf': 0.36}.get(name, 0.75)))
     col = tint * detail[:, None]
+    # his buttons: a rim, a worn dome, and the shadow they throw on the cloth
+    on = (x.button < 1) & ~gear
+    col[on] = np.array(MATTER['brass'][0]) * (1.10 - 0.62 * ramp(0.55, 1.0, x.button) - 0.18 * ramp(0.42, 0.2, x.button))[on][:, None]
+    col *= 1 - (0.45 * (x.button >= 1) * ramp(1.35, 1.0, x.button))[:, None]
+    bar = x.bar > 0  # and the buckle's bars, round
+    col[bar] = np.array(MATTER['brass'][0]) * (0.42 + 0.62 * x.bar[bar] ** 0.7)[:, None]
     # his face keeps the Studio's own colour, a little warmer and clearer than it came
     face = k == KIND['skin']
     col[face] = np.clip(rgb[face] * 1.12 + 0.012, 0, 1) * [1.03, 0.99, 0.95]
     cloth = np.isin(k, [KIND[c] for c in ('coat', 'wool', 'felt', 'scarf')])
-    leather = np.isin(k, [KIND[c] for c in ('belt', 'boot', 'glove', 'band')])
+    leather = np.isin(k, [KIND[c] for c in ('belt', 'boot', 'glove', 'band', 'tan', 'case')])
     h, dark, pale = drawn_in(x, k)
+    h += 0.0016 * np.sqrt(x.bar)
+    share, over, much, h2, dark2, pale2 = worked(x, k)
+    col[gear] = (col * share[:, None] * (1 - much[:, None]) + over * much[:, None])[gear]
+    h, dark, pale = np.where(gear, h2, h), np.where(gear, np.clip(dark2, 0, 1), dark), np.where(gear, pale2, pale)
     coat = k == KIND['coat']
     # wear: pale where an edge rubs, dark where a fold lies in
     out_, in_ = np.clip(x.bump / 0.0010, 0, 1), np.clip(-x.bump / 0.0010, 0, 1)
     up = x.nrm[:, 1]
     grime = fbm(P, 0.16, 1)
-    fine = fbm(P, 0.012, 5, 3) - 0.5
+    fine = (fbm(P, 0.012, 5, 3) - 0.5) * np.where(x.part >= build.PIECES.index('skirtR'), 0.6, 1)
     f = np.ones(n)
-    f *= 1 + 0.34 * out_ * (cloth | leather) - 0.42 * in_
+    f *= 1 + 0.34 * out_ * (cloth | leather) * np.where(upper & (k == KIND['coat']), 0.6, 1) - np.where(upper & (k == KIND['coat']), 0.22, 0.42) * in_
     f *= 0.60 + 0.40 * np.clip(x.ao * 1.15, 0, 1)
     f *= 1 + np.where(cloth, 0.20, 0.10) * np.clip(up, -0.6, 1) * np.where(P[:, 1] > 0.7, 1, 0.4)
     f *= 1 + np.where(cloth | leather, 0.26 * (grime - 0.5) + 0.22 * fine, 0)
@@ -392,7 +474,7 @@ def paint(lod, out, size):
     print('used', round(x.mask.mean(), 3), {m: int((k == i).sum()) for m, i in KIND.items()})
 
 
-ENTRIES = {'coat': 58, 'skin': 40, 'felt': 24, 'scarf': 24, 'wool': 18, 'boot': 18, 'glove': 16, 'lining': 8, 'belt': 12, 'brass': 7, 'steel': 5, 'hair': 8, 'sole': 4, 'lace': 6, 'neck': 4, 'band': 3, 'dark': 1}
+ENTRIES = {'coat': 50, 'skin': 34, 'felt': 20, 'scarf': 18, 'wool': 16, 'boot': 16, 'glove': 14, 'lining': 8, 'belt': 13, 'brass': 11, 'hair': 8, 'sole': 4, 'lace': 5, 'neck': 4, 'band': 3, 'dark': 1, 'tan': 18, 'case': 10, 'iron': 3}  # (256)
 
 
 def palette(x, page, k):

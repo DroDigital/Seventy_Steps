@@ -49,7 +49,7 @@ def in_hand(shape, weapon=None):
 
 def placed(shape, m):
     from kit import Shape
-    return Shape(shape.v @ m[:3, :3].T + m[:3, 3], shape.f, shape.c, shape.tag)
+    return Shape(shape.v @ m[:3, :3].T + m[:3, 3], shape.f, shape.c, shape.tag, shape.g)
 
 
 # What the left hand takes up (2026-12-22): each is modelled as a weapon is, its grip on (0, y, 0.02) and its business end down -y, and lies in the hand as a hand holds such a

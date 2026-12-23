@@ -6,6 +6,7 @@
  * taken (`CREATURE_MODEL`: its light, its grade, its wounds, its death): the fragment stage is the figures' own, untouched.
  */
 
+import { PLAYER_SHADE_PLACE, PLAYER_SHADE_VERT } from './playerShade';
 import { SKIN_BLEND, SKIN_HEADER } from './skin';
 
 export const FIGURE_SKIN_VERT = /* glsl */ `
@@ -19,6 +20,7 @@ uniform highp sampler2D uBones;
 attribute vec4 aSkinIndex;
 attribute vec4 aSkinWeight;
 ${SKIN_BLEND}
+${PLAYER_SHADE_VERT}
 `;
 
 /** The vertex in the figure's frame, then the world: `wp`, `wn` as the rigid path declares them. */
@@ -33,6 +35,7 @@ export const FIGURE_SKIN_PLACE = /* glsl */ `
 #endif
   vec4 wp = modelMatrix * vec4(figureAt, 1.0);
   vec3 wn = normalize(mat3(modelMatrix) * figureNormal);
+${PLAYER_SHADE_PLACE}
 `;
 
 /** What the coat lies over is drawn a little farther off than it is, along the eye's own ray: heavy cloth is thicker than its drawn sheet, and a thigh that presses into a fold does not come through it. */

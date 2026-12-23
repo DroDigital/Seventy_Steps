@@ -35,14 +35,20 @@ Then `npm run check`. `PLAYWRIGHT_MODULE=… node tools/player_shots.mjs <out> t
 - `studio.py` brings the source into the pose he is bound in: arms 42° out from his sides (`bindpose.py`), half-way between hanging and raised, so a shoulder never has to fold or unfold through a right angle.
 - `pieces.py`, `skirt.py`, `gloves.py` cut it into what it is made of, each with an edge of its own that goes in under its neighbour: head, coat to the waist, legs and boots, the skirt as two
   lined cloths that lap in front and part behind, and gloves modelled anew with every finger free.
-- `surface.py` bakes one page of 1024² (colour in 256 shades) off the full source: its stains evened out, each cloth given its own colour, worn at the edges, dark in the folds, muddy at the hem. A page
-  of forms and one of sheen are baked beside it.
-- `packed.py` writes three levels (34,704, 12,420 and 4,672 triangles; the game changes them at 14 and 30 m) on 117 bones: his joints, then a shoulder and forearm bone each side, the hat, the scarf's two, sixteen
-  in each glove, and seven columns of coat each side. Skinning is by dual quaternions, up to four bones a point.
+- `gear.py` makes what he wears over the coat as the coat is made: the strap laid along the cloth and going with it, the satchel, the holster, the flask's loop, the brass on them and the iron the lantern
+  hangs from. All of it is his one skin, painted on his one page.
+- `charts.py` cuts the page: few and broad islands, opened where the form turns and not at every crease, turned and nested by their outlines, so that two thirds of the page is him.
+- `surface.py` bakes one page of 1024² (colour in 256 shades) off the full source: its stains evened out, each cloth given its own colour, worn at the edges, dark in the folds, muddy at the hem; the belt, its
+  buckle and keepers, the stitching and the brass are painted anew by where a point lies on them. Beside it go a page of forms (which way each texel looks) and one of gloss, at half the size.
+- `packed.py` writes three levels (43,676, 14,749 and 5,340 triangles; the game changes them at 14 and 30 m) on 120 bones: his joints, then a shoulder and forearm bone each side, the hat, the scarf's two, sixteen
+  in each glove, seven columns of coat each side, and one each for the satchel, the holster and the flask. Skinning is by dual quaternions, up to four bones a point.
 - Where the file cannot be read he is drawn from its coarsest level cut at the joints, baked with his parts.
 
-What he carries is modelled in code: `model_arms.py` (the five weapons; the sword-cane as a stick and as a drawn blade), `model_revolver.py`, `model_gear.py` (lantern, satchel, holster, flask, and what the left
-hand takes up), assembled by `model.py`.
+What he carries is modelled in code: `model_arms.py` (the five weapons; the sword-cane as a stick and as a drawn blade), `model_revolver.py`, `model_gear.py` (the lantern, the flask, and what the left hand takes
+up), assembled by `model.py`. `kit.py` and `kit_forms.py` are what they are built with: a curve through a few points (`curve`, `turned`), a bowl beaten into lobes (`gadrooned`), a plate with its edges broken
+(`pillow`), a groove down a blade (`fullered_section`), a haft's grain (`grained`). Each face has a colour and a **gloss** (`Shape.glossy`: 0 for cloth and paper, about 0.4 for leather and waxed wood, 0.64 for lacquer,
+0.76 for forged iron, 0.9 and up for bright metal), and two faces that meet at under 33° are shaded as one round surface (`playerParts.ts` `CREASE`): give a turned thing sixteen sides or more, and keep an edge that is
+meant to be seen sharper than that.
 
 ## How a hand holds a thing
 
@@ -99,17 +105,33 @@ a guard laid over the ribs and arms, or the move's own clip; then the boots on t
 Over that, and render only:
 
 - `gaitLife.ts`: his weight as he starts, stops and turns. `poseBlend.ts`: how one move becomes the next, each joint keeping its speed. `hitReact.ts`: the way a blow came.
-- `coatCloth.ts`: the coat's skirts, a cloth solved in the world about his legs, the ground and what he sits on. `playerCloth.ts`: the scarf's end and the hat on springs.
+- `coatCloth.ts`: the coat's skirts, a cloth solved in the world about his legs, the ground and what he sits on. `playerCloth.ts`: the scarf's end and the hat on springs, and the satchel, the holster and the flask as weights
+  that swing from his belt and strap and come to rest (`WEIGHTS`).
 - `lanternSwing.ts`: the lantern, a pendulum hung from his belt; where his belt is too low for it to hang, in a roll, a kneel or a fall, it tips over away from him and lies on its side.
 - `playerHands.ts`: the gloves and the sleeves. `playerActing.ts`: his eyes, blinks and breath. `riderPose.ts`: driving.
 - `systems/travel.ts`: how a move covers its ground: it gathers speed and settles (`motion.ease` in the data; `clipkit.covered` is the same formula). `stridePhase.ts`: his cadence at each speed, for legs, sound and prints.
+
+## The light on him
+
+Everyone else takes an even share of the lantern whichever way they face, as the drawn creatures do. He carries it a hand's breadth from his hip, and lit so he was one flat shape. Since 2026-12-23 he is lit by the way he
+faces it (`src/render/shaders/playerShade.ts`, compiled into his own materials alone; the numbers are `PLAYER_LIGHT` in `src/data/fxTuning.ts`):
+
+- **From where the flame is.** His own lantern lights him from its flame as it swings (`uFlamePos`), most of all the cloth beside it: the coat's left side, the hem and the boots are warm, his face and his right side
+  are the moon's. The light it throws on the land still comes from ahead of him (`lantern.ts`).
+- **By each texel's own way.** The page of forms turns the light on every fold, seam and stitch; his bones turn it with his skin. A side turned from a flame keeps a good part of its light: no side of him is ever black.
+  Over the whole of him he is about as bright as he was.
+- **Gloss.** Wool and felt have next to none, leather some, brass and steel most: on metal a highlight takes the metal's colour. What he carries shines by its faces' own gloss, and what is plain (lacquer, horn, metal)
+  shows nothing of the drawn cloth its part shares.
+- His brightest side is held back softly and never passes `LANTERN.selfMax`, so that his face does not outshine the flame he carries.
+
+To judge it, look at him in the game's own night (`tools/player_shots.mjs … --bright 0`), from behind and small, before looking close.
 
 ## What goes wrong, and how it shows
 
 - **A clip is made for a timing.** After changing a move in `src/data/moves.ts` or `weapons.ts`: `export_data.mjs`, then `bake.py clips`.
 - **Never add to, or lerp, a clipped joint's Euler angles.** Past a right angle three.js reads x as π minus the bend, so `rotation.x += d` turns the other way. Use quaternions, or `render/hinge.ts`.
 - **Keys in frames must rise.** `heel` and pivot keys out of order fold a boot. A pole nearly along an arm flips the elbow: keep it about square to the reach.
-- **A part has at most 65,535 points and 255 colours**: quantise a shade that varies.
+- **A part has at most 65,535 points and 255 colours**, a colour with another gloss counted as another: quantise a shade that varies.
 - New bones in the body's file go to a joint for the fallback (`bake.py fallback()`), and new pieces go at the end of `build.PIECES` (`playerBody.ts` counts on the order).
 - With the dev server running, restart it after a bake: a page may otherwise hold two copies of a module.
 
@@ -118,4 +140,5 @@ Over that, and render only:
 `playerClips` (every move of every weapon has a clip, as long as its move, its markers on the game's frames, beginning and ending on guard, no joint turned implausibly in a frame, loops closed), `playerTransitions` (no hand,
 elbow or point whipped from one move into the next), `playerFootwork` and `gait` (boots do not slide at any speed or in any direction, on the level or a slope), `weaponGround` (nothing he has goes into the ground, whatever he does),
 `playerHands` (fingers lie on what they hold), `playerMotion` (coat, scarf and hat through rolls, stops, pauses and teleports, the same at 30, 60 and 144 pictures a second), `playerPose`, `playerKneel`, `playerWinding`, `bodyMotion`, `travel`,
-`figureModels`, and `figuresWebGL`, which draws him with every weapon and everything he drives in a real WebGL context.
+`figureModels`, `playerLight` (what is turned is shaded round and a blade keeps its ridge; each thing's gloss; the page of forms against his skin), and `figuresWebGL`, which draws him with every weapon and everything he
+drives in a real WebGL context, lights him from either side, and counts the textures a material of his reads (WebGL2 promises sixteen).

@@ -134,6 +134,9 @@ def glove(side, h=0.0022):
 
 # ---- which bones carry a point -----------------------------------------------------------------------------------------------------------------------
 
+HUNG = ['satchel', 'holster', 'flask']  # what hangs from his shoulder and his belt, each by one bone (gear.py)
+
+
 def names():
     out = ['body', 'torso', 'chest', 'head', 'clavR', 'armR', 'elbowR', 'handR', 'clavL', 'armL', 'elbowL', 'handL', 'legR', 'kneeR', 'footR', 'toeR', 'legL', 'kneeL', 'footL', 'toeL',
            'shoulderR', 'upperR', 'forearmR', 'shoulderL', 'upperL', 'forearmL', 'hat', 'scarf0', 'scarf1']
@@ -141,7 +144,7 @@ def names():
         out += [j[0] for j in G.joints(side)]
     for side in 'RL':
         out += [f'coat{side}{c}{k}' for c in range(7) for k in range(4)]
-    return out
+    return out + HUNG
 
 
 NAMES = names()
@@ -183,6 +186,16 @@ def coat_shares(D):
     left = np.clip(left - (a + b) * 0.8, 0, None)
     s.set('torso', left * (1 - chest)).set('chest', left * chest)
     return s.W
+
+
+def scarfed(ground, q):
+    """Which places on the upper coat are the scarf's, by the source's colour there: its end hangs over the strap (gear.py)."""
+    at, tri = ground.near(q, 0.03)
+    ok = tri >= 0
+    _, c = ground.look(np.where(ok[:, None], at, 0), tri)
+    D = np.zeros((len(q), 3))
+    D[ok] = (ground.s.drawn[ground.s.T[tri[ok]]] * ground.shares(at[ok], tri[ok])[:, :, None]).sum(1)
+    return (c[:, 0] > 1.42 * c[:, 1]) & (c[:, 0] > 0.05) & (D[:, 1] > 1.205) & (np.abs(D[:, 0]) < 0.12)
 
 
 def head_shares(P):

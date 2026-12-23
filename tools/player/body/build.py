@@ -1,7 +1,7 @@
 """The investigator's body, built (docs/PLAYER.md, "The body"): `python3 -I tools/player/body/build.py [mesh] [paint] [pack]` (all three by default).
 
-`mesh` cuts and closes his parts from the Studio's figure (studio.py, pieces.py, skirt.py, gloves.py), brings them to three levels of detail, lays them on one
-page and shares their points among his joints; `paint` (surface.py) bakes the page's colour, form and sheen off the full figure; `pack` writes
+`mesh` cuts and closes his parts from the Studio's figure (studio.py, pieces.py, skirt.py, gloves.py), makes what he wears over the coat (gear.py), brings them to three
+levels of detail, lays them on one page (charts.py) and shares their points among his joints; `paint` (surface.py) bakes the page's colour, form and sheen off the full figure; `pack` writes
 public/people/investigator.s7m, which src/render/playerBody.ts reads. The source is a Tripo Studio generation kept out of the repo (tools/people/sources.json):
 INVESTIGATOR_GLB names it, else tools/people/build/investigator.glb.
 """
@@ -18,6 +18,8 @@ OUT = os.path.join(HERE, '..', 'build', 'body')
 PAGE = 1024
 
 import bindpose as R  # noqa: E402
+import charts  # noqa: E402
+import gear  # noqa: E402
 import gloves as G  # noqa: E402
 import pieces as Q  # noqa: E402
 import shapes as K  # noqa: E402
@@ -25,12 +27,17 @@ import skirt  # noqa: E402
 import studio  # noqa: E402
 from bindpose import ramp  # noqa: E402
 
-PIECES = ['head', 'upper', 'legR', 'legL', 'seat', 'gloveR', 'gloveL', 'skirtR', 'skirtL', 'liningR', 'liningL', 'hemR', 'hemL']
-LEVELS = {'head': (6000, 2300, 860), 'upper': (11200, 4300, 1700), 'legR': (2300, 950, 380), 'legL': (2300, 950, 380), 'gloveR': (1900, 760, 260), 'gloveL': (1900, 760, 260)}
+PIECES = ['head', 'upper', 'legR', 'legL', 'seat', 'gloveR', 'gloveL', 'skirtR', 'skirtL', 'liningR', 'liningL', 'hemR', 'hemL', *gear.PIECES]
+LEVELS = {**gear.LEVELS, 'head': (6000, 2300, 860), 'upper': (11200, 4300, 1700), 'legR': (2300, 950, 380), 'legL': (2300, 950, 380), 'gloveR': (1900, 760, 260), 'gloveL': (1900, 760, 260)}
 
 
-def finest(s, un):
-    """Each piece at its finest: (points, triangles, page corner of each triangle's corners, boost of each triangle, (bearing, height) for a cloth's points)."""
+CHARTS = {'head': (12, 78.0, 0.0012), 'upper': (30, 76.0, 0.004), 'legR': (25, 82.0, 0.003), 'legL': (25, 82.0, 0.003), 'gloveR': (10, 80.0, 0.0006), 'gloveL': (10, 80.0, 0.0006)}  # charts.py: rounds of smoothing, the turn that cuts, the least island
+worn = {}  # the gear's finest points and the bones each is on
+
+
+def finest(s, un, ground):
+    """Each piece at its finest: (points, triangles, page corner of each triangle's corners, boost of each triangle, (bearing, height) for a cloth's points, (along, in) for the
+    gear's), and where what hangs hangs."""
     import mesh_ops as mo
     out = {}
     raw = {'head': Q.head(s), 'upper': Q.upper(s), 'legR': Q.leg(s, 'R'), 'legL': Q.leg(s, 'L'), 'seat': Q.seat(), 'gloveR': Q.glove('R'), 'gloveL': Q.glove('L')}
@@ -41,7 +48,11 @@ def finest(s, un):
             spare = np.maximum(spare, 0.6 * ramp(1.80, 1.84, P[:, 1]))  # and the crown and the brim's edge, always against the sky
             spare = np.maximum(spare, 0.75 * ramp(0.150, 0.166, np.hypot(P[:, 0] + 0.006, P[:, 2] - 0.075)) * ramp(1.72, 1.735, P[:, 1]) * ramp(1.83, 1.81, P[:, 1]))
         P, T = mo.decimate(P, T, LEVELS[name][0], spare=spare) if name in LEVELS else (P, T)
-        P, T, cuv = mo.unwrap(P, T, angle=70.0 if name != 'upper' else 74.0)
+        if name in CHARTS:
+            cuv, lab, ill = charts.laid(P, T, *CHARTS[name])
+            print(name, lab.max() + 1, 'islands, the worst stretched', ill.max().round(2))
+        else:
+            P, T, cuv = mo.unwrap(P, T, angle=70.0)
         mid = P[T].mean(1)
         boost = np.ones(len(T))
         if name == 'head':
@@ -58,17 +69,26 @@ def finest(s, un):
         for name, f, b in (('skirt', c.outside, 1.0), ('lining', c.lining, 0.4), ('hem', c.binding, 0.8)):
             P, T, at, page = f()
             out[name + side] = (P, T, page[T], np.full(len(T), b), at)
-    return out
+    things, W, hung = gear.made(out, lambda n: shares(n, out[n][0], out[n][-1], ground), lambda q: Q.scarfed(ground, q))
+    for name in gear.PIECES:
+        out[name] = things[name]
+        worn[name] = (things[name][0], W[name])
+    return out, hung
 
 
 def laid(parts):
     """Every piece's corners on the one page."""
-    import mesh_ops as mo
     P, T, own = K.joined([(parts[n][0], parts[n][1]) for n in PIECES])
-    cuv = np.concatenate([parts[n][2] for n in PIECES])
-    # (each piece's own corners set apart, so the packer never takes two pieces' islands for one)
-    cuv = mo.pack(P, T, cuv + own[:, None, None] * 10.0, 5.0 / PAGE, np.concatenate([parts[n][3] for n in PIECES]))
+    cuv = charts.nested(P, T, np.concatenate([parts[n][2] for n in PIECES]), np.concatenate([parts[n][3] for n in PIECES]), PAGE, 5.0)
     return {n: cuv[own == i] for i, n in enumerate(PIECES)}
+
+
+def solid(P, T, cuv):
+    """Without the faces that lie back to back on the same three points: what is left of a buckle or a loop too small for its level, with nothing inside it."""
+    _, at = np.unique(np.round(P, 4), axis=0, return_inverse=True)
+    _, of, n = np.unique(np.sort(at.ravel()[T], 1), axis=0, return_inverse=True, return_counts=True)
+    keep = n[of.ravel()] == 1
+    return P, T[keep], cuv[keep]
 
 
 def coarser(parts, page, level, un):
@@ -77,7 +97,8 @@ def coarser(parts, page, level, un):
     for n in PIECES:
         P, T, _, _, at = parts[n]
         if n in LEVELS:
-            out[n] = mo.lighter(P, T, page[n], LEVELS[n][level]) + (None,)
+            P2, T2, uv2 = solid(*mo.lighter(P, T, page[n], LEVELS[n][level]))
+            out[n] = (P2, T2, uv2, np.zeros((len(P2), 2)) if n in gear.PIECES else None)
         elif n == 'seat':
             out[n] = (P, T, page[n], None)
         elif n.startswith('hem'):
@@ -98,6 +119,10 @@ def coarser(parts, page, level, un):
 
 
 def shares(name, P, at, ground):
+    if name in gear.PIECES:
+        from scipy.spatial import cKDTree
+        near, W = worn[name]
+        return W[cKDTree(near).query(P)[1]]
     if name == 'head':
         return Q.head_shares(P)
     if name == 'upper':
@@ -179,24 +204,25 @@ def mesh():
     s = studio.load()
     un = skirt.Unrolled(ray.Ground(s, s.coat, 'drawn'))
     print('source', round(time.time() - t, 1))
-    parts = finest(s, un)
+    ground = ray.Ground(s, s.coat)
+    parts, hung = finest(s, un, ground)
     page = laid(parts)
     print('laid', round(time.time() - t, 1), {n: len(parts[n][1]) for n in PIECES})
-    ground = ray.Ground(s, s.coat)
     lods = [level(parts, page, ground)]
     for i in (1, 2):
         lods.append(level(coarser(parts, page, i, un), None, ground))
     shade(lods)
     os.makedirs(OUT, exist_ok=True)
-    np.savez_compressed(os.path.join(OUT, 'mesh.npz'), **{f'{k}{i}': v for i, l in enumerate(lods) for k, v in l.items()}, nodesR=skirt.nodes(un)['R'], nodesL=skirt.nodes(un)['L'])
+    np.savez_compressed(os.path.join(OUT, 'mesh.npz'), **{f'{k}{i}': v for i, l in enumerate(lods) for k, v in l.items()}, nodesR=skirt.nodes(un)['R'], nodesL=skirt.nodes(un)['L'], **{'hung_' + n: m for n, m in hung.items()})
     for l in lods:
         print('level', len(l['pos']), 'points', len(l['tris']), 'triangles; share lost to four joints: most', l['lost'].max().round(3), 'mean', l['lost'].mean().round(4))
     print('done', round(time.time() - t, 1))
 
 
 def lods():
+    """(the three levels, {'R' and 'L': the coat's nodes; a hung bone or a rigid thing: its place in the bind})"""
     z = np.load(os.path.join(OUT, 'mesh.npz'))
-    return [{k: z[f'{k}{i}'] for k in ('pos', 'nrm', 'uv', 'part', 'at', 'bw', 'bi', 'tris', 'ao')} for i in range(3)], {'R': z['nodesR'], 'L': z['nodesL']}
+    return [{k: z[f'{k}{i}'] for k in ('pos', 'nrm', 'uv', 'part', 'at', 'bw', 'bi', 'tris', 'ao')} for i in range(3)], {'R': z['nodesR'], 'L': z['nodesL'], **{k[5:]: z[k] for k in z.files if k.startswith('hung_')}}
 
 
 if __name__ == '__main__':

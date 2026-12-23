@@ -65,30 +65,32 @@ export const PLAYER_PARTS: readonly PlayerPart[] = [
   { id: 'Investigator_toeL', joint: 'toeL', group: 'body', tex: 'cloth', glow: 0 },
   { id: 'Investigator_skirtR', joint: 'skirtR', group: 'body', tex: 'cloth', glow: 0 },
   { id: 'Investigator_skirtL', joint: 'skirtL', group: 'body', tex: 'cloth', glow: 0 },
-  { id: 'arm_axe', joint: 'handR', group: 'arm:axe', tex: 'wood', glow: 0 },
-  { id: 'arm_cane', joint: 'handR', group: 'arm:cane', tex: 'wood', glow: 0 },
+  { id: 'arm_axe', joint: 'handR', group: 'arm:axe', tex: 'cloth', glow: 0 },
+  { id: 'arm_cane', joint: 'handR', group: 'arm:cane', tex: 'cloth', glow: 0 },
   { id: 'arm_cane_drawn', joint: 'handR', group: 'arm:cane_drawn', tex: 'cloth', glow: 0 },
   { id: 'arm_cutlass', joint: 'handR', group: 'arm:cutlass', tex: 'cloth', glow: 0 },
   { id: 'arm_rapier', joint: 'handR', group: 'arm:rapier', tex: 'cloth', glow: 0 },
   { id: 'arm_razor', joint: 'handR', group: 'arm:razor', tex: 'cloth', glow: 0 },
   { id: 'flame', joint: 'lantern', group: 'flame', tex: 'cloth', glow: 1, at: [0, -0.25, 0] },
   { id: 'flash', joint: 'handL', group: 'flash', tex: 'flesh', glow: 1, at: [-0.0125, -0.322, 0.048] },
-  { id: 'gear', joint: 'torso', group: 'gear', tex: 'cloth', glow: 0 },
   { id: 'lantern', joint: 'lantern', group: 'gear', tex: 'cloth', glow: 0 },
   { id: 'gun', joint: 'handL', group: 'gun', tex: 'cloth', glow: 0, at: [-0.0125, -0.002, 0.018] },
-  { id: 'holstered', joint: 'torso', group: 'holstered', tex: 'cloth', glow: 0 },
+  { id: 'holstered', joint: 'torso', group: 'holstered', tex: 'cloth', glow: 0, at: [0.1255, 0.2191, 0.1872], turn: [0.07772, -0.4167, 0.06951, 0.903] },
   { id: 'prop_book', joint: 'handL', group: 'prop:book', tex: 'cloth', glow: 0, at: [-0.132, -0.008, 0.004], turn: [0.5, -0.5, 0.5, 0.5] },
   { id: 'prop_flask', joint: 'handL', group: 'prop:flask', tex: 'cloth', glow: 0, at: [-0.05416, -0.1241, 0.1444], turn: [0.5845, -0.4653, -0.5324, 0.398] },
   { id: 'prop_laudanum', joint: 'handL', group: 'prop:laudanum', tex: 'cloth', glow: 0, at: [-0.03817, -0.1105, 0.1364], turn: [0.5699, -0.4737, -0.525, 0.4185] },
   { id: 'prop_match', joint: 'handL', group: 'prop:match', tex: 'cloth', glow: 0.6, at: [-0.02364, -0.09643, 0.00956], turn: [-0.2174, -0.02966, -0.1491, 0.9642] },
   { id: 'prop_powder', joint: 'handL', group: 'prop:powder', tex: 'cloth', glow: 0, at: [-0.04475, -0.03314, 0.08267], turn: [0.4555, -0.4903, -0.135, 0.7307] },
-  { id: 'prop_sheath', joint: 'handL', group: 'prop:sheath', tex: 'wood', glow: 0, at: [-0.027, -0.02111, -0.0331], turn: [-0, 0.9063, -0.4226, 0] },
+  { id: 'prop_sheath', joint: 'handL', group: 'prop:sheath', tex: 'cloth', glow: 0, at: [-0.027, -0.02111, -0.0331], turn: [-0, 0.9063, -0.4226, 0] },
   { id: 'prop_syringe', joint: 'handL', group: 'prop:syringe', tex: 'cloth', glow: 0.6, at: [-0.01051, 0.005613, -0.02956], turn: [-0.155, -0.6968, 0.1202, 0.6899] },
-  { id: 'tucked', joint: 'torso', group: 'tucked', tex: 'wood', glow: 0, at: [0.185, 0.27, 0.06], turn: [0.5159, 0, 0.0586, 0.8547] },
+  { id: 'tucked', joint: 'torso', group: 'tucked', tex: 'cloth', glow: 0, at: [0.185, 0.27, 0.06], turn: [0.5159, 0, 0.0586, 0.8547] },
 ];
+
+/** Where the oil flask he carries hangs at his belt, in the torso's frame (tools/player/body/gear.py): the same as he throws. */
+export const PLAYER_BELT_OIL = { at: [-0.075, 0.2476, 0.1899], turn: [-0.04998, 0, 0, 0.9988] } as const;
 
 /** How the right hand holds a weapon (tools/player/grip.py): the middle of the fist, and each weapon's way out of it toward its business end, in the hand's frame. */
 export const PLAYER_GRIP_CENTRE = [0.012, -0.074, 0] as const;
 export const PLAYER_GRIP_ALONG: Readonly<Record<string, readonly [number, number, number]>> = { cane: [0, -0.6428, 0.766], axe: [0, -0.6428, 0.766], razor: [0, -0.6428, 0.766], cutlass: [0, -0.6428, 0.766], rapier: [0, -0.8829, 0.4695] };
 /** Each weapon's far end in the hand's frame, the corners that would touch the ground first. */
-export const PLAYER_GRIP_ENDS: Readonly<Record<string, readonly (readonly [number, number, number])[]>> = { cane: [[0.012, -0.6397, 0.6741], [0.016, -0.6254, 0.6743], [0.003, -0.6285, 0.6717], [0.021, -0.6392, 0.6627], [0.003, -0.6392, 0.6627]], axe: [[0.012, -0.6307, 0.6634], [0.026, -0.6159, 0.6692], [-0.002, -0.6159, 0.6692], [0.026, -0.6389, 0.6499], [0.013, -0.7426, 0.5603], [1.735e-18, -0.5838, 0.6792], [0.037, -0.58, 0.6746], [-0.013, -0.58, 0.6746], [0.032, -0.5685, 0.6764], [-0.008, -0.5685, 0.6764]], razor: [[0.01, -0.2113, 0.1668], [0.011, -0.2251, 0.1552]], cutlass: [[0.012, -0.4714, 0.5934], [0.012, -0.4666, 0.5348]], rapier: [[0.012, -0.9834, 0.4836]] };
+export const PLAYER_GRIP_ENDS: Readonly<Record<string, readonly (readonly [number, number, number])[]>> = { cane: [[0.012, -0.6397, 0.6741], [0.019, -0.6276, 0.6738], [0.005, -0.6276, 0.6738], [0.019, -0.6414, 0.6622], [0.005, -0.6414, 0.6622]], axe: [[0.012, -0.6307, 0.6634], [0.025, -0.6221, 0.6641], [0.014, -0.6129, 0.6718], [-0.001, -0.6221, 0.6641], [0.013, -0.7426, 0.5603], [1.735e-18, -0.5838, 0.6792], [0.037, -0.58, 0.6746], [-0.013, -0.58, 0.6746], [0.032, -0.5685, 0.6764], [-0.008, -0.5685, 0.6764]], razor: [[0.015, -0.2082, 0.1693], [0.013, -0.2236, 0.1565]], cutlass: [[0.012, -0.4714, 0.5934], [0.012, -0.4666, 0.5348]], rapier: [[0.012, -0.9834, 0.4836]] };

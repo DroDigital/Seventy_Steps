@@ -1,6 +1,6 @@
 # The Investigator
 
-[Cast and production notes](../FIGURE_MODELS.md) · `investigator` · [How he is built and moved](../PLAYER.md) · 34,704 / 12,420 / 4,672 triangles · 117 bones
+[Cast and production notes](../FIGURE_MODELS.md) · `investigator` · [How he is built and moved](../PLAYER.md) · 43,676 / 14,749 / 5,340 triangles · 120 bones
 
 ## Invented character
 
@@ -13,7 +13,7 @@ A lean, clean-shaven adult man with a narrow jaw, short dark brown hair and a se
 ## What is kept of the Studio’s figure, and what is made here
 
 Kept: the face, the hat, the cut of the coat, the scarf at the neck, the boots, and the drawing in the colour page (seams, creases, laces). Made here: the frame he stands on, the skirt as two lined cloths, the gloves with every finger free, the
-storm flap across the back, stitching, the evened-out cloths and their wear, the page of forms and the page of sheen. The co-op companion keeps the separate tint.
+strap, satchel, holster and their brass, the belt and its buckle, the storm flap across the back, stitching, the evened-out cloths and their wear, the page of forms and the page of gloss. The co-op companion keeps the separate tint.
 
 ## Selected model
 

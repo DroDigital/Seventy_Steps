@@ -37,13 +37,13 @@ CURL = {'index': 38, 'middle': 44, 'ring': 48, 'little': 50, 'thumb': 20}  # deg
 
 # ---- the parts ---------------------------------------------------------------------------------------------------------------------------------------
 
-def blob(verts, faces, cols):
+def blob(verts, faces, cols, gloss):
     q = np.round(verts / 1e-4).astype(np.int64)  # weld what is within a tenth of a millimetre
     _, first, inv = np.unique(q, axis=0, return_index=True, return_inverse=True)
     v = verts[first]
     f = inv.ravel()[faces]
     keep = (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])
-    f, cols = f[keep], cols[keep]
+    f, cols = f[keep], np.column_stack([cols, gloss])[keep]
     pal, ci = np.unique(np.round(cols, 4), axis=0, return_inverse=True)
     if len(v) > 65535 or len(f) > 65535 or len(pal) > 255:
         raise ValueError('a part too large for the 16-bit form')
@@ -56,7 +56,8 @@ def blob(verts, faces, cols):
 
 
 def fallback():
-    """[(joint, points in its frame, faces, a colour for each face)]: the body's coarsest level cut at the joints, standing as the figure is built."""
+    """[(joint, points in its frame, faces, a colour for each face, a gloss)]: the body's coarsest level cut at the joints, standing as the figure is built; and where the revolver's grip and
+    the oil flask hang at his belt, in the torso's frame."""
     sys.path[:0] = [os.path.join(HERE, 'body'), os.path.join(HERE, '..', 'creatures')]
     import build
     import packed
@@ -89,7 +90,7 @@ def fallback():
                 bend = np.radians(CURL.get(re.sub(r'[RL]\d?$', '', n), 0.0)) * (1.6 if right else 0.6)
                 rest[n] = rest[up] @ local @ rot(rz(bend if right else -bend))
         owner[n] = n if n in F.REST else None
-    follow = {'hat': 'head', 'scarf0': 'chest', 'scarf1': 'chest'}
+    follow = {'hat': 'head', 'scarf0': 'chest', 'scarf1': 'chest', **{n: 'torso' for n in P.HUNG}}
     for n in bind:
         if owner[n]:
             continue
@@ -122,14 +123,16 @@ def fallback():
     px = np.clip((mid[:, 0] * size).astype(int), 0, size - 1)
     py = np.clip((mid[:, 1] * size).astype(int), 0, size - 1)
     colour = z['palette'][z['texels'][py, px]][:, :3] / 255.0
+    gloss = z['sheen'][py, px, 0] / 255.0
     out = []
     for i, j in enumerate(joints):
         f = tris[of == i]
         if not len(f):
             continue
         used, inv = np.unique(f, return_inverse=True)
-        out.append((j, at[used] - F.REST[j], inv.reshape(-1, 3), np.round(colour[of == i] * 31) / 31))
-    return out
+        out.append((j, at[used] - F.REST[j], inv.reshape(-1, 3), np.round(colour[of == i] * 31) / 31, np.round(gloss[of == i] * 4) / 4))
+    belt = {n: np.linalg.inv(bind['torso']) @ nodes[n] for n in ('holstered', 'oil')}
+    return out, belt
 
 
 def ts_list(x):
@@ -140,13 +143,15 @@ def bake_parts():
     import grip as G
     import model as M
     import model_arms as A
-    rows = [('Investigator_' + j, j, 'body', 'cloth', 0.0, np.zeros(3), None, v, f, c) for j, v, f, c in fallback()]
-    for p in M.parts():
-        rows.append((p.name, p.joint, p.group, p.tex, p.emissive, np.asarray(p.at, float), p.turn, p.shape.v, p.shape.f, p.shape.c))
+    body, belt = fallback()
+    rows = [('Investigator_' + j, j, 'body', 'cloth', 0.0, np.zeros(3), None, v, f, c, g) for j, v, f, c, g in body]
+    for p in M.parts(belt['holstered']):
+        rows.append((p.name, p.joint, p.group, p.tex, p.emissive, np.asarray(p.at, float), p.turn, p.shape.v, p.shape.f, p.shape.c, p.shape.g))
     rows.sort(key=lambda p: (p[2] != 'body', p[2], F.ORDER.index(p[1]), p[0]))
+    oil = M.placed(belt['oil'])
     index, packs, tris = [], [], 0
-    for name, joint, group, tex, glow, at, turn, v, f, c in rows:
-        text, n = blob(np.asarray(v, float), np.asarray(f, int), np.asarray(c, float))
+    for name, joint, group, tex, glow, at, turn, v, f, c, g in rows:
+        text, n = blob(np.asarray(v, float), np.asarray(f, int), np.asarray(c, float), np.asarray(g, float))
         tris += n if group == 'body' else 0
         index.append(f"  {{ id: '{name}', joint: '{joint}', group: '{group}', tex: '{tex}', glow: {glow:g}{', at: ' + ts_list(at) if np.any(at) else ''}{', turn: ' + ts_list([*turn[1:], turn[0]]) if turn and abs(turn[0]) < 1 else ''} }},")
         packs.append(f"  {name}: '{text}',")
@@ -159,6 +164,8 @@ def bake_parts():
                 "\nexport interface PlayerPart {\n  id: string;\n  joint: PlayerJoint;\n  group: string; // body (drawn only where his skin cannot be read), gear, arm:<weapon>, gun, holstered, flash, flame, prop:<item>\n"
                 "  tex: 'cloth' | 'wood' | 'flesh';\n  glow: number;\n  at?: readonly [number, number, number]; // where the part's own origin sits in its joint's frame...\n  turn?: readonly [number, number, number, number]; // ...and how it is turned there (x, y, z, w)\n}\n"
                 "\nexport const PLAYER_PARTS: readonly PlayerPart[] = [\n" + '\n'.join(index) + '\n];\n'
+                "\n/** Where the oil flask he carries hangs at his belt, in the torso's frame (tools/player/body/gear.py): the same as he throws. */\n"
+                f"export const PLAYER_BELT_OIL = {{ at: {ts_list(oil['at'])}, turn: {ts_list([*oil['turn'][1:], oil['turn'][0]])} }} as const;\n"
                 "\n/** How the right hand holds a weapon (tools/player/grip.py): the middle of the fist, and each weapon's way out of it toward its business end, in the hand's frame. */\n"
                 f"export const PLAYER_GRIP_CENTRE = {ts_list(G.CENTRE)} as const;\n"
                 "export const PLAYER_GRIP_ALONG: Readonly<Record<string, readonly [number, number, number]>> = { "

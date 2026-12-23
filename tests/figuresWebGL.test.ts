@@ -26,9 +26,14 @@ it.skipIf(!chrome && !process.env.CI)('draws the investigator with every weapon,
     let raw = '';
     for (let i = 0; i < bytes.length; i += 0x8000) raw += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
     const model = btoa(raw);
-    const shares = await page.evaluate((m) => (globalThis as unknown as { fixture: { renderFigures: typeof renderFigures } }).fixture.renderFigures(m), model);
+    const { shares, flame, units } = await page.evaluate((m) => (globalThis as unknown as { fixture: { renderFigures: typeof renderFigures } }).fixture.renderFigures(m), model);
     expect(errors).toEqual([]);
     for (const [what, share] of Object.entries(shares)) expect(share, what).toBeGreaterThan(0.1);
+    // 2026-12-23: he is lit from where his flame is (shaders/playerShade.ts): each side of him the brighter for having it there, and neither ever black
+    expect(flame.left[1], 'his left, his flame at his left').toBeGreaterThan(flame.right[1] * 1.15);
+    expect(flame.right[0], 'his right, his flame at his right').toBeGreaterThan(flame.left[0] * 1.15);
+    expect(Math.min(...flame.left, ...flame.right)).toBeGreaterThan(8);
+    expect(units, 'textures read by one material: WebGL2 promises sixteen').toBeLessThanOrEqual(16);
   } finally {
     await browser.close();
   }

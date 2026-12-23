@@ -29,6 +29,9 @@ void skinBone(float bone, int row, float w, vec3 p, vec3 n, inout vec4 b0, inout
   be += w * 0.5 * vec4(at * q.w + cross(at, q.xyz), -dot(at, q.xyz));
 }
 
+#ifdef FIGURE_FORM
+vec4 skinnedTurn; // the turn its bones came to, for the page of forms (shaders/playerShade.ts)
+#endif
 /** A vertex from its bones, measured from the body's place: dual of the way by dual quaternions. */
 void skinBlend(vec3 p, vec3 n, int row, vec4 index, vec4 weight, float dual, out vec3 at, out vec3 nrm) {
   vec4 b0 = vec4(0.0), be = vec4(0.0);
@@ -42,6 +45,9 @@ void skinBlend(vec3 p, vec3 n, int row, vec4 index, vec4 weight, float dual, out
   if (weight.w > 0.0) skinBone(index.w, row, weight.w, p, n, b0, be, lp, ln, size, sp, sn);
   float len = max(length(b0), 1e-5);
   b0 /= len; be /= len;
+#ifdef FIGURE_FORM
+  skinnedTurn = b0;
+#endif
 #ifdef SKIN_SCALES
   p = sp.xyz / max(sp.w, 1e-5); // (the dual quaternions turn the point swollen as its bones swell it, blended: tools/creatures/scales.py pre)
   n = sn;

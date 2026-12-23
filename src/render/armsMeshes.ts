@@ -11,7 +11,7 @@ import type { TextureKind } from './textures';
 
 /** Every found weapon's geometry, and the texture it takes. */
 export const ARMS: Record<Exclude<WeaponId, 'cane'>, readonly [() => THREE.BufferGeometry, TextureKind]> = {
-  axe: [() => partGeometry(['arm_axe']), 'wood'],
+  axe: [() => partGeometry(['arm_axe']), 'cloth'],
   razor: [() => partGeometry(['arm_razor']), 'cloth'],
   rapier: [() => partGeometry(['arm_rapier']), 'cloth'],
   cutlass: [() => partGeometry(['arm_cutlass']), 'cloth'],

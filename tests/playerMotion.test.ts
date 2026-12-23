@@ -338,6 +338,48 @@ describe('weight, follow-through and attention', () => {
     for (let i = 260; i < 280; i++) move(i, 0.08);
     [hat, scarf, end].forEach((j, i) => expect(Math.abs(turn(j) - rest[i])).toBeLessThan(0.0005));
     expect(turn(hat)).toBeLessThan(0.001);
-    expect(move(280, 8)).toEqual([0, 0, 0]);
+    expect(move(280, 8).map(Math.abs)).toEqual([0, 0, 0]);
+  });
+
+  it('swings the satchel, the holster and the oil flask from his belt as he runs, on the coat and not in it, and they hang again', () => {
+    const f = buildFigure('player'), step = createPlayerCloth(f)!;
+    const { rest, now } = f.skin!.coat!;
+    f.root.updateMatrixWorld(true);
+    const p = new THREE.Vector3(), inverse = new THREE.Matrix4();
+    // the coat's nodes that each lies on as he is built, and how far off it they are there
+    const weights = ([['satchel', 0.12], ['holster', 0.06], ['flask', 0.06]] as const).map(([name, wide]) => {
+      const joint = bone(f, name), nodes: [number, number][] = [];
+      inverse.copy(joint.matrixWorld).invert();
+      for (let i = 0; i < rest.length; i += 3) {
+        p.fromArray(rest, i).applyMatrix4(f.body.matrixWorld).applyMatrix4(inverse);
+        if (i % (3 * NODES) && Math.abs(p.x) < wide && p.y < -0.05 && p.y > -0.19 && Math.abs(p.z) < 0.1) nodes.push([i, p.z]);
+      }
+      return { name, joint, nodes, still: joint.quaternion.clone(), most: 0 };
+    });
+    expect(weights[0].nodes.length, 'the coat under the satchel').toBeGreaterThan(1);
+    let [speed, stride] = [0, 0];
+    const play = (from: number, to: number, top: number) => {
+      for (let i = from; i < to; i++) {
+        speed += THREE.MathUtils.clamp(top - speed, -0.7, 0.5);
+        stride += (2 * Math.PI * cadence(speed)) / 60;
+        f.root.position.z += speed / 60;
+        pose(f, { ...STILL, speed, stride, time: i / 60 });
+        step(i / 60, false, true);
+        f.root.updateMatrixWorld(true);
+        for (const w of weights) {
+          w.most = Math.max(w.most, w.joint.quaternion.angleTo(w.still));
+          inverse.copy(w.joint.matrixWorld).invert();
+          for (const [n, off] of w.nodes) expect(p.fromArray(now, n).applyMatrix4(inverse).z - off, `the coat through the ${w.name}, frame ${i}`).toBeLessThan(0.03);
+        }
+      }
+    };
+    play(0, 90, 0);
+    for (const w of weights) (expect(w.joint.quaternion.angleTo(w.still), `${w.name} hangs as it was made, but for the folds of the coat under it`).toBeLessThan(0.3), (w.most = 0));
+    play(90, 240, 6.4);
+    for (const w of weights) (expect(w.most, `${w.name} swings`).toBeGreaterThan(0.06), expect(w.most, `${w.name} flies up`).toBeLessThan(0.95));
+    play(240, 420, 0);
+    const settled = weights.map((w) => w.joint.quaternion.clone());
+    play(420, 440, 0);
+    weights.forEach((w, i) => expect(w.joint.quaternion.angleTo(settled[i]), `${w.name} still swings`).toBeLessThan(0.02));
   });
 });

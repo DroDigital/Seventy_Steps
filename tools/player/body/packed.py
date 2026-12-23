@@ -10,7 +10,7 @@ import pieces as Q
 import skirt
 
 DEST = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'public', 'people', 'investigator.s7m')
-PARENT = {'body': None, 'torso': 'body', 'chest': 'torso', 'head': 'chest', 'hat': 'head', 'scarf0': 'chest', 'scarf1': 'scarf0'}
+PARENT = {'body': None, 'torso': 'body', 'chest': 'torso', 'head': 'chest', 'hat': 'head', 'scarf0': 'chest', 'scarf1': 'scarf0', **{n: 'torso' for n in Q.HUNG}}
 
 
 def bones(nodes):
@@ -34,6 +34,8 @@ def bones(nodes):
                 at[f'coat{side}{c}{k}'], PARENT[f'coat{side}{c}{k}'] = m, f'coat{side}{c}{k - 1}' if k else 'body'
     move = lambda p: np.array([[1, 0, 0, p[0]], [0, 1, 0, p[1]], [0, 0, 1, p[2]], [0, 0, 0, 1.0]])
     at['hat'], at['scarf0'], at['scarf1'] = move((0.0, 1.775, 0.045)), move((0.018, 1.445, 0.105)), move((0.018, 1.315, 0.135))
+    for n in Q.HUNG:
+        at[n] = nodes[n]
     index = {n: i for i, n in enumerate(Q.NAMES)}
     for n in Q.NAMES:
         parent = PARENT[n] if n in PARENT else JOINTS[n][0]
@@ -52,7 +54,7 @@ def write(lods, nodes, out):
             'lods': [s7m.mesh_block(blob, l, box) for l in lods]}
     page = s7m.page_block(blob, 'base', z['palette'], z['texels'])
     size = z['normal'].shape[0]
-    half = z['sheen'].reshape(size // 2, 2, size // 2, 2, 2).mean((1, 3)).round().astype(np.uint8)
+    half = z['sheen'][..., 0].reshape(size // 2, 2, size // 2, 2).mean((1, 3)).round().astype(np.uint8)
     meta['pages'] = [page]
     meta['maps'] = {'form': {'size': size, 'at': blob.add(z['normal'])}, 'sheen': {'size': size // 2, 'at': blob.add(half)}}
     meta['coat'] = {s: [[[round(float(v), 4) for v in p] for p in column] for column in nodes[s]] for s in 'RL'}

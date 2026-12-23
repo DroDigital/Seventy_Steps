@@ -130,7 +130,11 @@ vec3 lampLightGloss(vec3 p, vec3 n, vec3 nl, vec3 nh, float facing, vec3 eye, fl
     float win = 1.0 - x2 * x2;
     vec3 dir = to / max(d, 0.001);
     float face = mix(1.0, max(dot(n, dir), 0.0), facing);
+#ifdef FIGURE_LIT
+    face = figureShare(nl, dir, vec2(PLAYER_LAMPS)); // (2026-12-23: the investigator, by the way he faces it: shaders/playerShade.ts)
+#else
     face *= turnedShare(n, nl, dir, 1.0 / max(face, 0.001)); // (2026-12-21, the review: the relief's facet, bounded; the turned normal in the facing alone let a joint's wall take more than a wall facing the lamp)
+#endif
     float sh = lampShade[i]; // (what stands between a point and a lamp takes its light, round 35: lampShades)
     vec3 c = uLampColors[i] * win * win / (1.0 + uLanternDecay * d * d) * sh * windowLight(i, p) * windowLightAt(p, l.xyz, uLampWindows[i]);
     sum += c * face;

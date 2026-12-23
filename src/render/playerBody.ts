@@ -1,7 +1,7 @@
 /**
  * The investigator's body (2026-12-22, docs/PLAYER.md "The body"; public/people/investigator.s7m, built by tools/player/body/): one skin on a hundred-odd bones. The first twenty-three
- * are his joints, and turn as the clips turn them; the rest hang from those and are set here as the skin is drawn: the gloves and the sleeves (playerHands.ts), the hat and the scarf
- * (playerCloth.ts turns them), and the coat below the belt, two cloths of seven columns that lap in front and part behind, whose nodes the cloth lays (coatCloth.ts), or, where none
+ * are his joints, and turn as the clips turn them; the rest hang from those and are set here as the skin is drawn: the gloves and the sleeves (playerHands.ts), the hat, the scarf, the
+ * satchel, the holster and the oil flask's loop (playerCloth.ts turns them), and the coat below the belt, two cloths of seven columns that lap in front and part behind, whose nodes the cloth lays (coatCloth.ts), or, where none
  * has run (a preview, a test, the first frame), stand as the clip's own two coat joints have them. The file gives each bone's place and turn as he was bound, arms away from his
  * sides: what hangs keeps that place in its joint, whatever the joint does.
  */
@@ -76,8 +76,8 @@ function layCoat(coat: CoatRig, restFrames: readonly THREE.Matrix4[]): void {
       }
 }
 
-/** The file's parts the coat lies over (tools/player/body/build.py `PIECES`): his trousers' two legs, above the knee, and their seat. */
-const UNDER = [2, 3, 4];
+/** The file's parts the coat lies over (tools/player/body/build.py `PIECES`): his trousers' two legs, above the knee, and their seat; and the first of what lies over the coat. */
+const UNDER = [2, 3, 4], OVER = 13;
 
 function geometry(level: ModelLod, hip: number): THREE.BufferGeometry {
   const geo = new THREE.BufferGeometry();
@@ -88,7 +88,10 @@ function geometry(level: ModelLod, hip: number): THREE.BufferGeometry {
   for (let v = 0; v < level.verts; v++) shade.fill(level.ao[v] / 255, v * 3, v * 3 + 3);
   geo.setAttribute('color', new THREE.BufferAttribute(shade, 3));
   const under = new Float32Array(level.verts);
-  for (let v = 0; v < level.verts; v++) if (UNDER.includes(level.part[v])) under[v] = THREE.MathUtils.smoothstep(level.pos[3 * v + 1], 0.47, 0.56);
+  for (let v = 0; v < level.verts; v++) {
+    if (UNDER.includes(level.part[v])) under[v] = THREE.MathUtils.smoothstep(level.pos[3 * v + 1], 0.47, 0.56);
+    else if (level.part[v] >= OVER) under[v] = -0.2; // (a strap a few millimetres thick: drawn as if 12 mm nearer, or the coat's coarser faces would show through it)
+  }
   geo.setAttribute('aUnder', new THREE.BufferAttribute(under, 1));
   geo.setAttribute('aSkinIndex', new THREE.BufferAttribute(level.bones, 4));
   geo.setAttribute('aSkinWeight', new THREE.BufferAttribute(level.weights, 4, true));
@@ -97,29 +100,45 @@ function geometry(level: ModelLod, hip: number): THREE.BufferGeometry {
   return geo;
 }
 
-/** A page of two bytes a texel (the file's rows run top first, a texture's from v = 0 up), smooth between texels. */
-function mapTexture(model: CreatureModel, name: 'form' | 'sheen'): THREE.DataTexture {
-  const { size, at } = (model.meta.maps as Record<string, { size: number; at: number }>)[name];
-  const row = size * 2;
-  const file = new Uint8Array(model.slice(at, size * row));
-  const data = new Uint8Array(file.length);
-  for (let v = 0; v < size; v++) data.set(file.subarray((size - 1 - v) * row, (size - v) * row), v * row);
-  const tex = new THREE.DataTexture(data, size, size, THREE.RGFormat, THREE.UnsignedByteType);
-  tex.name = `player:${name}`;
+/**
+ * The page of his forms (shaders/playerShade.ts): for each texel which way it looks in the bind (rgb), and how glossy it is (a), from the file's two pages: the ways as two bytes
+ * folded on an octahedron, the gloss as one at half the size. Unfolded here, for neither a texel's neighbours nor its mips may be mixed across the fold.
+ */
+export function formPage(model: CreatureModel): { size: number; data: Uint8Array } {
+  const { form, sheen } = model.meta.maps as Record<'form' | 'sheen', { size: number; at: number }>;
+  const size = form.size, half = sheen.size;
+  const ways = new Uint8Array(model.slice(form.at, size * size * 2)), gloss = new Uint8Array(model.slice(sheen.at, half * half));
+  const data = new Uint8Array(size * size * 4);
+  for (let row = 0, from = 0; row < size; row++) {
+    let to = (size - 1 - row) * size * 4; // (the file's rows run top first, a texture's from v = 0 up)
+    const g = (row >> 1) * half;
+    for (let c = 0; c < size; c++, from += 2, to += 4) {
+      let a = ways[from] / 127.5 - 1, b = ways[from + 1] / 127.5 - 1;
+      const up = 1 - Math.abs(a) - Math.abs(b);
+      if (up < 0) [a, b] = [(1 - Math.abs(b)) * (a < 0 ? -1 : 1), (1 - Math.abs(a)) * (b < 0 ? -1 : 1)];
+      const k = 127.5 / Math.sqrt(a * a + b * b + up * up);
+      data[to] = Math.round(a * k + 127.5);
+      data[to + 1] = Math.round(b * k + 127.5);
+      data[to + 2] = Math.round(up * k + 127.5);
+      data[to + 3] = gloss[g + (c >> 1)];
+    }
+  }
+  return { size, data };
+}
+
+const forms = new WeakMap<CreatureModel, THREE.DataTexture>();
+/** ...as a texture, the same for everyone who wears this body, smooth between its texels. */
+export function formTexture(model: CreatureModel): THREE.DataTexture {
+  let tex = forms.get(model);
+  if (tex) return tex;
+  const { size, data } = formPage(model);
+  forms.set(model, (tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat, THREE.UnsignedByteType)));
+  tex.name = 'player:form';
   tex.magFilter = THREE.LinearFilter;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.generateMipmaps = true;
-  tex.unpackAlignment = 1;
   tex.needsUpdate = true;
   return tex;
-}
-
-const maps = new WeakMap<CreatureModel, { form: THREE.DataTexture; sheen: THREE.DataTexture }>();
-/** His forms and his sheen, the same for everyone who wears this body. */
-export function playerMaps(model: CreatureModel): { form: THREE.DataTexture; sheen: THREE.DataTexture } {
-  let kept = maps.get(model);
-  if (!kept) maps.set(model, (kept = { form: mapTexture(model, 'form'), sheen: mapTexture(model, 'sheen') }));
-  return kept;
 }
 
 /** Why this file does not fit his joints, or nothing. */
@@ -166,6 +185,14 @@ export function playerSkin(f: Figure, model: CreatureModel, rig: Omit<FigureSkin
   });
   const named = new Map(file.map((b, i) => [b.name, bones[i]]));
   const bone = (name: string): THREE.Object3D => named.get(name)!;
+  // what hangs at his belt and is a part of its own goes with the leather that holds it
+  const place = (name: string): number => file.findIndex((b) => b.name === name);
+  for (const [thing, on] of [[f.holstered, 'holster'], [f.beltOil, 'flask']] as const) {
+    if (!thing || !named.has(on)) continue;
+    thing.updateMatrix();
+    m.multiplyMatrices(inverseBind[place(on)], bind[place('torso')]).multiply(thing.matrix).decompose(thing.position, thing.quaternion, s);
+    bone(on).add(thing);
+  }
 
   // the coat's nodes, right then left, in the body's own frame
   const nodes = model.meta.coat as Record<Side, V3[][]>;
@@ -182,6 +209,8 @@ export function playerSkin(f: Figure, model: CreatureModel, rig: Omit<FigureSkin
   material.uniforms.uUvScale.value.set(1, 1);
   material.defines.FITTED_FIGURE = material.defines.UNDER_COAT = '';
   material.defines.FIGURE_EYES = material.defines.PLAYER_EYES = '';
+  material.defines.FIGURE_FORM = '';
+  material.uniforms.uMap2.value = formTexture(model); // (`uForm`: shaders/playerShade.ts)
   const gaze = new THREE.Vector2();
   material.uniforms.uEyes = { value: new THREE.Vector4().fromArray(model.meta.eyes as number[]).multiplyScalar(0.001) };
   material.uniforms.uBlink = { value: 0 };
@@ -196,10 +225,7 @@ export function playerSkin(f: Figure, model: CreatureModel, rig: Omit<FigureSkin
     mesh.visible = !i;
     return mesh;
   });
-  const armBind = (side: Side): THREE.Quaternion => {
-    const at = (name: string): number => file.findIndex((b) => b.name === name);
-    return new THREE.Quaternion().setFromRotationMatrix(n.multiplyMatrices(inverseBind[at('clav' + side)], bind[at('arm' + side)]));
-  };
+  const armBind = (side: Side): THREE.Quaternion => new THREE.Quaternion().setFromRotationMatrix(n.multiplyMatrices(inverseBind[place('clav' + side)], bind[place('arm' + side)]));
   const gloves = glovesOf(f, bone, { R: armBind('R'), L: armBind('L') });
   const skin: FigureSkin = {
     ...rig, names: file.map((b) => b.name), bones, inverseBind, blends: [], gaze, coat, mesh: meshes[0], own: model.lods[0].part, fitted: true,

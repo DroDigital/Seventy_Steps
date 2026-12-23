@@ -1,11 +1,10 @@
 """The investigator's parts, assembled: each a Shape in the frame of the joint it hangs from, with the texture the game draws it in, whether it glows, and
-the group that decides when it is shown (`gear` always; `arm:<id>` the weapon in hand; `gun`, `holstered`, `flash`, `flame`; `prop:<id>` what the off-hand
-takes up for a move). bake.py writes them to the game. His body is not among them: tools/player/body/ builds that.
+the group that decides when it is shown (`gear`, the lantern, always; `arm:<id>` the weapon in hand; `gun`, `holstered`, `flash`, `flame`; `prop:<id>` what the off-hand
+takes up for a move). bake.py writes them to the game. His body is not among them, nor the satchel, the holster and the straps he wears over the coat: tools/player/body/ builds those.
 """
 from dataclasses import dataclass
 from kit import Shape, merge
 import model_arms as A
-import model_body as B
 import model_gear as G
 import model_revolver as V
 import frame as F
@@ -27,20 +26,25 @@ class Part:
     turn: tuple = (1.0, 0.0, 0.0, 0.0)  # ...and how it is turned there (w, x, y, z)
 
 
-def parts():
+def placed(m):
+    """A place as a part has it."""
+    return {'at': tuple(float(v) for v in m[:3, 3]), 'turn': tuple(float(v) for v in F.mat_to_quat(m[:3, :3]))}
+
+
+def parts(holstered):
+    """`holstered`: where the revolver's grip stands out of its holster, in the torso's frame (tools/player/body/gear.py)."""
     out = []
     add = lambda *a, **k: out.append(Part(*a, **k))
-    add('gear', 'torso', 'cloth', 'gear', merge([*G.lantern_mount(), *G.holster(), *G.oil_loop(), *B.satchel()]))
     add('lantern', 'lantern', 'cloth', 'gear', merge(G.lantern()))
     for wid, (tex, build) in A.WEAPONS.items():
         add(f'arm_{wid}', 'handR', tex, f'arm:{wid}', grip.in_hand(merge(build()), wid))
-    held = lambda pid: {'at': tuple(float(v) for v in grip.off_hand(pid)[:3, 3]), 'turn': tuple(float(v) for v in F.mat_to_quat(grip.off_hand(pid)[:3, :3]))}  # as his left hand holds it
+    held = lambda pid: placed(grip.off_hand(pid))  # as his left hand holds it
     muzzle = grip.off_hand('gun') @ (0, -0.32, 0.03, 1)
     add('gun', 'handL', 'cloth', 'gun', merge(V.revolver()), **held('gun'))
     add('flash', 'handL', 'flesh', 'flash', merge(G.flash()), emissive=1.0, at=tuple(float(v) for v in muzzle[:3]))
-    add('holstered', 'torso', 'cloth', 'holstered', merge(V.in_holster(G.IN_HOLSTER)))
-    add('tucked', 'torso', 'wood', 'tucked', merge(A.cane_sheath()), at=TUCKED[0], turn=TUCKED[1])  # the sheath through the back of his belt while the left hand has something else to do
+    add('holstered', 'torso', 'cloth', 'holstered', merge(V.in_holster()), **placed(holstered))
+    add('tucked', 'torso', 'cloth', 'tucked', merge(A.cane_sheath()), at=TUCKED[0], turn=TUCKED[1])  # the sheath through the back of his belt while the left hand has something else to do
     add('flame', 'lantern', 'cloth', 'flame', merge(G.flame()), emissive=1.0, at=(0.0, G.FLAME_Y, 0.0))
     for pid, build in (('flask', G.oil_flask), ('laudanum', G.laudanum_bottle), ('syringe', G.syringe), ('powder', G.powder_packet), ('match', G.match), ('book', G.book), ('sheath', A.cane_sheath)):
-        add(f'prop_{pid}', 'handL', 'wood' if pid == 'sheath' else 'cloth', f'prop:{pid}', merge(build()), emissive=0.6 if pid in ('syringe', 'match') else 0.0, **held(pid))
+        add(f'prop_{pid}', 'handL', 'cloth', f'prop:{pid}', merge(build()), emissive=0.6 if pid in ('syringe', 'match') else 0.0, **held(pid))
     return out

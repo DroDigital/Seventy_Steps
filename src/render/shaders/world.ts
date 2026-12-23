@@ -17,6 +17,7 @@ import { ELDRITCH_FRAG, ELDRITCH_VERT } from './eldritch';
 import { PARALLAX_GLSL } from './parallax';
 import { RELIEF_GLSL, RELIEF_VIEW_GLSL, RELIEF_VIEW_SPLIT_GLSL } from './relief';
 import { SURFACE_RELIEF } from '../../data/surfaceRelief';
+import { PLAYER_SHADE_FRAG } from './playerShade';
 import { SHADOW_GLSL } from './shadow';
 import { SURFACE_APPLY, SURFACE_UNIFORMS } from './surfaces';
 import { BLAST_BEND_GLSL, BLAST_GLSL } from './blast';
@@ -51,7 +52,9 @@ void gouraud(vec3 wn, vec3 at, vec3 moon, vec3 tint) {
   float fall = clamp(1.0 - gd / uGlowRange, 0.0, 1.0);
   vec3 glow = uGlowColor * fall * fall * (0.35 + 0.65 * max(dot(wn, toGlow / max(gd, 0.001)), 0.0));
   light += glow;
+#ifndef TINT_GIVEN
   vTint = tint;
+#endif
   vLight = mix(light, vec3(1.0), uEmissive) * tint;
   vMoon = moon * (1.0 - uEmissive) * tint;
   vGlow = glow * (1.0 - uEmissive) * tint;
@@ -317,9 +320,11 @@ uniform float uHasMap3; uniform vec2 uPatch; // 1: uMap3 is laid over the ground
 #endif
 FROM_VERTEX vec2 vUv;
 FROM_VERTEX vec3 vUvw;
+#ifndef FIGURE_LIT
 FROM_VERTEX vec3 vLight;
 FROM_VERTEX vec3 vMoon;
 FROM_VERTEX vec3 vGlow;
+#endif
 FROM_VERTEX vec3 vTint;
 FROM_VERTEX vec3 vWorld;
 FROM_VERTEX vec3 vNormal;
@@ -328,6 +333,7 @@ FROM_VERTEX float vSplat;
 FROM_VERTEX float vEdge;
 uniform vec3 uLightDir;
 ${LANTERN_GLSL}
+${PLAYER_SHADE_FRAG}
 ${LAMPS_GLSL}
 ${LAMPS_GLOSS_GLSL}
 ${NOISE_GLSL}
@@ -467,7 +473,7 @@ float glossShift(vec3 tex, vec2 profile) {
   return profile.y * clamp((value - profile.x) * 10.0, -1.0, 1.0);
 }
 
-#ifdef NEAR_SHADE
+#if defined(NEAR_SHADE) || defined(FIGURE_LIT)
 ${GOURAUD_UNIFORMS}
 ${FILL_VERT}
 ${GOURAUD_GLSL}
@@ -524,6 +530,12 @@ void main() {
   vec3 n = normalize(vNormal);
   float self = uCharacter > 1.5 ? 1.0 : 0.0;
   float character = min(uCharacter, 1.0);
+  vec3 fn = n; // which way a lit point looks: the face's own way, but the investigator's by the page of his forms (shaders/playerShade.ts)
+#ifdef FIGURE_LIT
+  vec2 sheen; // (how glossy he is there, and how tight the gloss)
+  fn = figureForm(n, uv, gx, gy, sheen);
+  gouraud(fn, vWorld, uLightColor * max(dot(fn, uLightDir), 0.0), vTint);
+#endif
   float falloff = lanternFalloff(ld);
   float lanternVis = 1.0;
   if (falloff > 0.0) lanternVis = mix(1.0, lanternLit(vWorld, n), uLShadow.x * (1.0 - self)) * lanternSlab(vWorld); // what stands between a point and the lantern takes its light (round 34), the seat back of a rig among it (round 57)
@@ -546,6 +558,9 @@ void main() {
   vec3 tex = sampleMap(uMap, baseUv, gx, gy, uReliefSlot[0], reliefKey, rel, relH);
   if (reliefK > 0.0) relMean = reliefMean(uReliefSlot[0]);
   relPool = uReliefSlot[0].w;
+#endif
+#ifdef FIGURE_LIT
+  tex = plainMetal(tex);
 #endif
 #ifdef PLAYER_EYES
   ${PLAYER_EYES_FRAG}
@@ -652,7 +667,7 @@ void main() {
     }
   }
 #endif
-  vec3 nl = n, nh = n; // 2026-12-20: the relief's facet (shaders/relief.ts): its normal unnormalised, n less the slope, which the lantern, the lamps and the moon light it by (a tile keeps its mean; 2026-12-21, the review: each light's share bounded, common.ts turnedShare), and normalised, which their highlights fall by
+  vec3 nl = fn, nh = fn; // 2026-12-20: the relief's facet (shaders/relief.ts): its normal unnormalised, n less the slope, which the lantern, the lamps and the moon light it by (a tile keeps its mean; 2026-12-21, the review: each light's share bounded, common.ts turnedShare), and normalised, which their highlights fall by
   float cav = 1.0;
   vec3 grad = vec3(0.0); // (the slope as a gradient on the face: nl is n less it)
   float keyLit = rel.w; // 2026-12-21: the share of the key light the form lets reach this point (shaders/relief.ts reliefMarch)
@@ -736,13 +751,22 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
   // of their own, which hangs at their hip, and whatever lights them is held below uSelfMax, so their
   // face never outshines the flame they carry (its own light is emissive, so never held).
   float share = uCharacterLight * mix(1.0, uLanternSelf, self);
+#ifdef FIGURE_LIT
+  vec3 lamp = uLanternColor * share * (self > 0.5 ? ownShare(fn, vWorld) : falloff * figureShare(fn, toLamp / max(ld, 0.001), vec2(PLAYER_LAMPS))) * lanternVis;
+#else
   vec3 lamp = uLanternColor * falloff * mix(facing, share, character) * lanternVis;
+#endif
   float floorish = smoothstep(0.55, 0.9, n.y) * (1.0 - uEmissive) * (1.0 - character); // damp stone, up where the light falls on it, catches it in a streak (round 39)
   vec3 streak = vec3(0.0);
   vec3 toEye = normalize(cameraPosition - vWorld);
   // Roughness affects only highlight width. A covering layer hides the finish.
   float tightness = 1.0 + shift * (1.0 - max(pud, shine)) * (1.0 - coated) * (1.0 - uEmissive);
-  lamp += lampLightGloss(vWorld, n, nl, nh, 0.92 * (1.0 - character), toEye, (uGloss.x > 0.004 ? uGloss.y : uSheen.y) * tightness, streak) * mix(1.0, uCharacterLight, character) * keyLit; // the world's lamps, fires and windows: a face turned from a lamp takes little of it (round 36: half, so a torch on the inside of a wall lit the wall's outside)
+#ifdef FIGURE_LIT
+  float finish = sheen.y;
+#else
+  float finish = (uGloss.x > 0.004 ? uGloss.y : uSheen.y) * tightness;
+#endif
+  lamp += lampLightGloss(vWorld, n, nl, nh, 0.92 * (1.0 - character), toEye, finish, streak) * mix(1.0, uCharacterLight, character) * keyLit; // the world's lamps, fires and windows: a face turned from a lamp takes little of it (round 36: half, so a torch on the inside of a wall lit the wall's outside)
   if (floorish > 0.01 && falloff > 0.0) streak += 0.4 * uLanternColor * falloff * lanternVis * pow(max(dot(nh, normalize(toLamp / max(ld, 0.001) + toEye)), 0.0), uSheen.y * tightness);
   streak *= keyLit * formGloss; // (a hollow in a crest's shadow catches no highlight; the review: nor a joint's floor)
   lamp *= (1.0 - uEmissive) * vTint;
@@ -752,17 +776,26 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
   lit += uCoatCol * coated * 0.14;
   if (character > 0.5 && uEmissive < 0.5) {
     // Cool moonlight rim on shoulders/hat brim + warm hip-lantern up-bounce on coat folds so the investigator never merges into dark houses.
-    float rim = pow(1.0 - max(dot(n, toEye), 0.0), 2.4) * (0.45 + 0.55 * max(n.y, 0.0));
+    float rim = pow(1.0 - max(dot(fn, toEye), 0.0), 2.4) * (0.45 + 0.55 * max(fn.y, 0.0));
     lit += (uLightColor * 0.36 + uFogColor * 0.28) * rim;
+#ifdef FIGURE_LIT
+    lit += uLanternColor * falloff * PLAYER_BOUNCE * (0.5 - 0.5 * fn.y) * self; // (the pool he stands in, thrown back up at him)
+#else
     float upBounce = (0.35 + 0.65 * max(-n.y, 0.0)) * falloff;
     lit += uLanternColor * upBounce * 0.16 * self;
+#endif
   } else if (uEmissive < 0.5) {
     // Faint moonlit grazing lift on exterior walls/eaves so unlit buildings read as architectural silhouettes rather than flat black polygons.
     float archRim = pow(1.0 - max(dot(n, toEye), 0.0), 3.0) * smoothstep(-0.1, 0.65, n.y);
     lit += (uFogColor * 0.16 + uLightColor * 0.08) * archRim;
   }
   float peak = max(max(lit.r, lit.g), max(lit.b, 0.001));
+#ifdef FIGURE_LIT
+  float most = peak < PLAYER_SHOULDER ? peak : PLAYER_SHOULDER + (uSelfMax - PLAYER_SHOULDER) * (1.0 - exp((PLAYER_SHOULDER - peak) / (uSelfMax - PLAYER_SHOULDER))); // (softly: his brightest side keeps its shape)
+  float held = mix(1.0, most / peak, self * max(1.0 - uEmissive, 0.0));
+#else
   float held = mix(1.0, min(1.0, uSelfMax / peak), self * max(1.0 - uEmissive, 0.0));
+#endif
   lit *= held;
   tex = mix(tex, vec3(1.0), 0.6 * uEmissive); // a lit thing shines through its texture
   vec3 col = eldritch(tex * lit);
@@ -798,6 +831,14 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
     spec += streak * (1.0 - floorish); // the lamps' (a floor has its streak above)
     col += spec * glossy * mix(vec3(1.0), tex * vTint * 2.4, uGloss.z);
   }
+#ifdef FIGURE_LIT
+  if (sheen.x > 0.02) { // 2026-12-23: leather, brass and steel catch the moon and the flames (shaders/playerShade.ts)
+    vec3 spec = uLightColor * glossAt(fn, uLightDir, toEye, sheen.y) * moonVis * 1.4 + streak;
+    vec3 toFlame = (self > 0.5 ? uFlamePos : uLanternPos) - vWorld;
+    spec += uLanternColor * falloff * lanternVis * glossAt(fn, normalize(toFlame), toEye, sheen.y) * mix(1.0, PLAYER_GLINT, self);
+    col += spec * PLAYER_GLOSS * sheen.x * sheen.x * (1.0 - uEmissive) * mix(vec3(1.0), tex * vTint * 2.4, smoothstep(PLAYER_METAL, sheen.x));
+  }
+#endif
   if (pud > 0.01) { // a puddle throws back the lamps, the sky and the moon at a glancing look, and rings where the drops fall
     vec3 v = normalize(cameraPosition - vWorld);
     float mirror = (0.1 + 0.9 * pow(1.0 - max(v.y, 0.0), 4.0)) * 0.6;
