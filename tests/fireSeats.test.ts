@@ -18,6 +18,8 @@ import { monumentPlaces } from '../src/world/monumentPlan';
 import { harbourProps } from '../src/world/piers';
 import { worldLayout } from '../src/world/placements';
 import type { Prop } from '../src/world/props';
+import { hillWorks } from '../src/render/hillWorks';
+import { BARROWS, barrowSoup } from './barrowSoup';
 import { fireFaults, type FireFault } from './fireAudit';
 import { dungeonSoup, soup } from './planeAudit';
 
@@ -67,6 +69,15 @@ describe('every fire burns on something', () => {
     expect(lit).toBeGreaterThan(40);
     expect([...new Set(faults)].sort()).toEqual([]);
   }, 120_000);
+
+  it('at the ways into the barrows', () => {
+    const lit = BARROWS.flatMap(({ id, d, hill }) => {
+      const { hung, lights } = hillWorks(d.layout, hill);
+      const soups = [...barrowSoup(d, hill), ...hung.map(({ mat, geo }) => soup('lantern', mat, geo))];
+      return lights.map((l) => [id, l.kind, l.burns, fireFaults([l], soups).map(said)] as const);
+    });
+    expect(lit).toEqual([['curwen_catacombs', 'lamp', 'wick', []], ['red_hook_vaults', 'lamp', 'wick', []]]);
+  });
 
   it.each(worldLayout().dungeons.map((d) => [d.layout.def.id, d] as const))('in %s', (_id, d) => {
     const spots: LightSpot[] = [];

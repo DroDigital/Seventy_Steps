@@ -9,6 +9,7 @@ import { LAMP_SLOTS } from '../src/render/shaders/world';
 import { dungeonJob } from '../src/render/siteMeshes';
 import { createWorldLights, type LightSpot } from '../src/render/worldLights';
 import { worldUniforms } from '../src/render/worldMaterial';
+import { BARROWS } from '../src/data/dungeonShells';
 import { worldLayout } from '../src/world/placements';
 import type { CollisionWorld } from '../src/world/colliders';
 import type { Prop } from '../src/world/props';
@@ -223,7 +224,7 @@ describe('what reports a light', () => {
     const [torches, fires] = [spots.filter((s) => s.kind === 'torch').length, spots.filter((s) => s.kind === 'fire').length]; // wall torches, and braziers standing in the halls (round 30)
     const lamps = spots.filter((s) => s.kind === 'lamp'); // (2026-12-23: a room's own lanterns and candles, that lit nothing before: tests/roomLamps.test.ts)
     expect(torches + fires + lamps.length, id).toBe(spots.length);
-    for (const s of lamps) expect(s.mendsSanity, id).toBe(false);
+    expect(lamps.filter((s) => s.mendsSanity !== false).length, id).toBe(BARROWS[id]?.lamp ? 1 : 0); // (but the lantern beside a barrow's way in, which hangs in the open: render/hillWorks.ts)
     total += torches;
     let dressed: LightSpot[] = [];
     finish(dungeonJob(d, (_, l) => (dressed = l)));

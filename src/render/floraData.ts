@@ -48,10 +48,29 @@ export interface FloraCards {
   v1: Float32Array;
 }
 
+/** One ring of a limb: its first point and the one after its last, how far round it is (metres), its middle and its mean radius. */
+export interface FloraRing {
+  from: number;
+  to: number;
+  girth: number;
+  x: number;
+  y: number;
+  z: number;
+  r: number;
+}
+
+/** A limb of the bark (the trunk, a bough, a twig, a root): its first point and the one after its last, its rings from its foot to its tip, and whether it is a root (it ends in the ground, and is still in the wind: a drooping twig may end there too). */
+export interface FloraLimb {
+  from: number;
+  to: number;
+  rings: FloraRing[];
+  root: boolean;
+}
+
 export interface FloraModel {
   info: FloraInfo;
   reach: number; // the farthest any point of it stands from its upright axis (metres, as modelled)
-  trunk: number; // how many of its bark's first points are the trunk's own
+  limbs: FloraLimb[]; // its bark's limbs, the trunk's the first (a parted trunk's runs on up the stem that leads it)
   wood: FloraMesh | null;
   leaf: FloraMesh | null;
   cards: FloraCards | null;
@@ -110,35 +129,47 @@ function cards(view: DataView, at: { o: number }, n: number, lo: number[], hi: n
 }
 
 /**
- * 2026-12-22, a model's bark run straight along each limb. As modelled, its u is how far round the limb a point is in metres, so where a
- * trunk narrows every line of its texture drifts about it, half the way round from foot to fork. Here the way round is the same share of u
- * at every ring, by the limb's girth (its rings' mean, the thick ones telling most); only where it is under half of that does it draw in.
- * Tells how many points the first limb, the trunk, has. A limb is rings of points, each from u 0 up at one v (a tube's last is its first
- * again, a sprig's are three), then its foot's and its tip's (tools/flora/tubes.py).
+ * A bark's limbs, read from its points' UVs. A limb is rings of points, each from u 0 up at one v (a tube's last is its first again, a
+ * sprig's are three), then its foot's and its tip's, which lie on its middle line (tools/flora/tubes.py).
  */
-function straighten(m: FloraMesh): number {
-  const uv = m.uv;
+function limbsOf(m: FloraMesh): FloraLimb[] {
+  const { uv, pos } = m;
   const n = m.light.length;
-  let trunk = 0;
+  const limbs: FloraLimb[] = [];
   for (let i = 0; i < n; ) {
-    const rings: { from: number; to: number; girth: number }[] = [];
+    const rings: FloraRing[] = [];
     let k = i;
     while (k < n) {
       let to = k + 1;
       while (to < n && uv[to * 2] > uv[to * 2 - 2] && uv[to * 2 + 1] === uv[k * 2 + 1]) to++;
       if (to - k < 3) break;
-      rings.push({ from: k, to, girth: uv[to * 2 - 2] * (to - k === 3 ? 1.5 : 1) });
+      const own = to - k === 3 ? 3 : to - k - 1; // (the points that are not another's twin)
+      let [x, y, z, r] = [0, 0, 0, 0];
+      for (let j = k; j < k + own; j++) [x, y, z] = [x + pos[j * 3] / own, y + pos[j * 3 + 1] / own, z + pos[j * 3 + 2] / own];
+      for (let j = k; j < k + own; j++) r += Math.hypot(pos[j * 3] - x, pos[j * 3 + 1] - y, pos[j * 3 + 2] - z) / own;
+      rings.push({ from: k, to, girth: uv[to * 2 - 2] * (to - k === 3 ? 1.5 : 1), x, y, z, r });
       k = to;
       if (k < n && uv[k * 2 + 1] < uv[k * 2 - 1]) break; // (the next limb's, or this one's foot)
     }
     while (k < n && !(k + 1 < n && uv[k * 2 + 2] > uv[k * 2])) k++; // its foot and its tip
+    k = Math.max(k, i + 1);
+    limbs.push({ from: i, to: k, rings, root: limbs.length > 0 && pos[k * 3 - 2] < 0 && m.reach[k - 1] === 0 });
+    i = k;
+  }
+  return limbs;
+}
+
+/**
+ * 2026-12-22, a model's bark run straight along each limb. As modelled, its u is how far round the limb a point is in metres, so where a
+ * trunk narrows every line of its texture drifts about it, half the way round from foot to fork. Here the way round is the same share of u
+ * at every ring, by the limb's girth (its rings' mean, the thick ones telling most); only where it is under half of that does it draw in.
+ */
+function straighten(uv: Float32Array, limbs: readonly FloraLimb[]): void {
+  for (const { rings } of limbs) {
     const [sum, square] = rings.reduce(([s, q], r) => [s + r.girth, q + r.girth ** 2], [0, 0]);
     const whole = square / Math.max(sum, 1e-6);
     for (const r of rings) for (let j = r.from; j < r.to; j++) uv[j * 2] *= (Math.min(1, (2 * r.girth) / whole) * whole) / r.girth;
-    if (!trunk) trunk = k;
-    i = Math.max(k, i + 1);
   }
-  return trunk;
 }
 
 /** The farthest point of a model from its upright axis: its bark, its solid leaves and every card's corners. */
@@ -169,7 +200,7 @@ export function floraModel(id: string): FloraModel | null {
   const model: FloraModel = {
     info,
     reach: 0,
-    trunk: 0,
+    limbs: [],
     wood: nw ? mesh(view, at, nw, nwt, lo, hi, false) : null,
     leaf: null,
     cards: null,
@@ -177,7 +208,10 @@ export function floraModel(id: string): FloraModel | null {
   model.leaf = nl ? mesh(view, at, nl, nlt, lo, hi, true) : null;
   model.cards = nc ? cards(view, at, nc, lo, hi, half) : null;
   model.reach = reachOf(model);
-  if (model.wood) model.trunk = straighten(model.wood);
+  if (model.wood) {
+    model.limbs = limbsOf(model.wood);
+    straighten(model.wood.uv, model.limbs);
+  }
   decoded.set(id, model);
   return model;
 }

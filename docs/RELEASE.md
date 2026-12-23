@@ -91,6 +91,12 @@ because a Steam build started outside Steam would relaunch itself through it.
   must show in its report) and pushed with butler to the channels `windows`, `osx` (the universal app) and `linux`, as version
   `package.json`'s. It needs the repository secret `BUTLER_API_KEY` (itch.io › Settings › API keys); without it only the plan is shown.
   The project is `digitaldro/seventy-steps` unless the *itch_target* input says another.
+- **When the Mac does not come out:** GitHub looks for a free Mac for fifteen minutes and then gives the job up ("The job was not acquired by
+  Runner of type hosted even after multiple attempts"): Windows and Linux are out by then, the Mac is not, and the version is not tagged.
+  *Release builds, tried again* (`.github/workflows/release-again.yml`, `tools/release_retry.mjs`) begins that job again by itself, six attempts
+  in all, about an hour and a half. It leaves alone a job that began and failed, a run somebody cancelled, and a release there is a newer one
+  than, whose Mac would go out over the newer. After the sixth, or for a run from before this was in `main`: open the run, *Re-run failed jobs*.
+  `GITHUB_REPOSITORY=<owner/name> node tools/release_retry.mjs <run id>` says what it would do. The game and the demo run side by side.
 - **From a machine:** `npm run package:win -- -c.extraMetadata.channel=itch` (likewise `package:linux`; the Mac: `npm run package:mac --
   --universal --channel itch`), then `ITCH_TARGET=digitaldro/seventy-steps npm run itch:push -- --get-butler` (downloads a pinned,
   checksum-verified Butler release and shows the plan) and again

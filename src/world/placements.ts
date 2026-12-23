@@ -21,6 +21,7 @@ import type { Prop } from './props';
 import { applySpawn, editInPlace, siteAt, siteFace } from './edits/editApply';
 import { colliderBounds, type Collider } from './colliders';
 import { layoutDungeon, type DungeonLayout } from './dungeonKit';
+import { hillOutside } from './hillOutside';
 import { doorwayClear, dungeonParts, partCollider, windowClear, type Part } from './dungeonParts';
 import { shortcutsOf, type ShortcutPlace } from './shortcutPlan';
 import { landHeight } from './land';
@@ -103,6 +104,7 @@ export interface Dungeon {
   layout: DungeonLayout;
   parts: Part[];
   decor: Prop[]; // its boss rooms' hearts and braziers (arenaDecor.ts; round 13)
+  outside: Prop[]; // what stands on its hill and about its foot (hillOutside.ts; 2026-12-23)
 }
 
 export interface ChunkStatics {
@@ -250,7 +252,8 @@ function build(): WorldLayout {
       w.errors.push(...layout.errors.map((e) => `dungeon ${def.id}: ${e}`));
       if (def.region !== region.id) w.errors.push(`dungeon ${def.id}: placed in ${region.id} but belongs to ${def.region}`);
       const decor: Prop[] = [];
-      w.dungeons.push({ layout, parts, decor });
+      const outside = hillOutside(layout, region);
+      w.dungeons.push({ layout, parts, decor, outside });
       for (const o of layout.doors) doorways.push(doorwayClear(o));
       for (const o of layout.windows) doorways.push(windowClear(o)); // (round 127: nothing is set before a window)
       w.shortcuts.push(...shortcutsOf(layout)); // round 127
@@ -262,7 +265,7 @@ function build(): WorldLayout {
       for (const r of layout.rooms) decor.push(...furnish(w, region, def.id, r, sign, gate, spawn, parts, caches.get(r.def.id), boxed.get(r.def.id)));
       editInPlace(`dungeon:${def.id}`, decor); // (the world editor's edits: round 110)
       for (const d of decor) d.built = true; // (2026-12-22: on a floor, not in the ground: world/propDrop.ts)
-      for (const d of decor) propCollide(d, collide);
+      for (const d of [...decor, ...outside]) propCollide(d, collide);
       const first = layout.rooms[0];
       const on = first && layout.rooms.find((r) => r.def.from === first.def.id); // the way on: a sealed entrance's own axis faced its back wall (round 12)
       if (def.id === DREAM_DESCENT && first) w.dream = { x: first.x, z: first.z, yaw: on ? yawOf(on.x - first.x, on.z - first.z) : yawOfDir(first.axis) };

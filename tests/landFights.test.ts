@@ -12,6 +12,7 @@ import { worldLayout } from '../src/world/placements';
 import { regionPlan } from '../src/world/regionPlan';
 import { surface } from '../src/world/terrain';
 import { landAfloat } from './airAudit';
+import { barrowEyes, BARROWS, barrowSoup, groundOver } from './barrowSoup';
 import { landEyes, landSoup, planeFights, type Soup } from './planeAudit';
 
 const only = process.env.PLACE?.split(',');
@@ -57,6 +58,22 @@ describe.each(PLACES.map((p) => [p.id, p] as const))('%s', (id, p) => {
   }, 120_000);
   it('has nothing hanging in the air', () => {
     const loose = landAfloat(p.x, p.z, p.r, soupOf(p)).filter((a) => (a.gap ?? 0) > NEAR && !HUNG.some((h) => h.at === id && h.what.test(a.what)));
+    expect(loose.map((a) => `${a.what} ${a.at} gap ${(a.gap ?? 0).toFixed(2)}`)).toEqual([]);
+  }, 120_000);
+});
+
+// 2026-12-23: the hills over the barrows, the fronts of their ways in, what is left on their crests and what lies about them (world/moundHill.ts)
+describe.each(BARROWS.filter((b) => !only || only.includes(b.id)).map((b) => [b.id, b] as const))('the barrow %s', (_id, { d, hill }) => {
+  beforeAll(async () => void (await Promise.all([loadModels(), loadFlora()])));
+  const over = groundOver(hill);
+  it('has no two surfaces in one plane', () => {
+    const found = planeFights(barrowSoup(d, hill), barrowEyes(d, hill), { under: (x, y, z) => y < over(x, z) - 0.05 }).filter((f) => f.area >= SEEN);
+    expect(found.map((f) => `${f.key} ${f.area.toFixed(2)} m² (${f.seen}) at ${f.at}`)).toEqual([]);
+  }, 120_000);
+  it('has nothing hanging in the air', () => {
+    const { rect } = d.layout;
+    const [x, z] = [(rect.x0 + rect.x1) / 2, (rect.z0 + rect.z1) / 2];
+    const loose = landAfloat(x, z, 400, barrowSoup(d, hill).filter((s) => s.tag !== 'hill'), over).filter((a) => (a.gap ?? 0) > NEAR);
     expect(loose.map((a) => `${a.what} ${a.at} gap ${(a.gap ?? 0).toFixed(2)}`)).toEqual([]);
   }, 120_000);
 });

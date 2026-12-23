@@ -5,7 +5,7 @@
  */
 import { ruinsOf } from '../src/render/ruinTops';
 import type { Dungeon } from '../src/world/placements';
-import { surface } from '../src/world/terrain';
+import { surface as land } from '../src/world/terrain';
 import { dungeonSoup, landSoup, type Soup } from './planeAudit';
 
 /** How near two things are that touch, metres: a hook and its ring, a stone sunk in its mortar, a sheet pinned to its line. */
@@ -189,7 +189,7 @@ export function afloat(d: Dungeon): Afloat[] {
   // and what stands on the land beyond the rooms (a far tower's foot goes down into it)
   for (const b of all) {
     const [x, z] = [(b.box[0] + b.box[3]) / 2, (b.box[2] + b.box[5]) / 2];
-    if (!b.held && !d.layout.rooms.some((r) => Math.abs(x - r.x) < r.half + 0.5 && Math.abs(z - r.z) < r.half + 0.5)) b.held = b.box[1] < surface(x, z) + E;
+    if (!b.held && !d.layout.rooms.some((r) => Math.abs(x - r.x) < r.half + 0.5 && Math.abs(z - r.z) < r.half + 0.5)) b.held = b.box[1] < land(x, z) + E;
   }
   return hanging(all).map((group) => {
     const box = [0, 1, 2, 3, 4, 5].map((k) => (k < 3 ? Math.min : Math.max)(...group.map((b) => b.box[k]!))) as Box6;
@@ -218,7 +218,7 @@ function gapOf(group: readonly Bit[], held: readonly Bit[]): number {
 }
 
 /** The same for what stands on the open land within `r` of (x, z) (planeAudit.ts, `landSoup`): held by the ground, or by what is. */
-export function landAfloat(x: number, z: number, r: number, soup = landSoup(x, z, r)): Afloat[] {
+export function landAfloat(x: number, z: number, r: number, soup = landSoup(x, z, r), surface: (x: number, z: number) => number = land): Afloat[] {
   const all: Bit[] = soup.flatMap((of) => bitsOf(of).map((tris) => ({ of, tris, box: boxOf(of.p, tris), held: false })));
   for (const b of all) b.held = b.tris.some((t) => [0, 3, 6].some((k) => b.of.p[t * 9 + k + 1]! < surface(b.of.p[t * 9 + k]!, b.of.p[t * 9 + k + 2]!) + TOUCH));
   const things = hanging(all);

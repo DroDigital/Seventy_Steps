@@ -1,6 +1,7 @@
 """Round 125, a skeleton's bark (grow.py): each branch a tube of rings carried along it without twisting (parallel transport), its
 sides fewer the finer it is, its tip closed in a point; the trunk's foot flared into buttress roots and its rings knotted by a scatter;
-roots dived into the ground from the flare. Each point carries its bark's UV (metres round and along), its slot (slots.py), and its wind:
+roots dived into the ground from the flare. 2026-12-23: a trunk that parts runs on into the stem that leads as one tube, and its other
+stems come out of it nearly as thick as it is there (`parting`). Each point carries its bark's UV (metres round and along), its slot (slots.py), and its wind:
 the reach a bough's sway has there (none on the trunk: the trunk's lean is the game's, by height) and its bough's phase.
 """
 import math
@@ -98,6 +99,33 @@ def tube(m, b, sides, slot, flex, spec, salt):
         m.tris.append((last[s], last[s + 1], end))
 
 
+FOOT = (1.1, 0.74)  # a stem's foot inside the trunk it leaves: how far down from where that parts, and how thick, in the trunk's radii there
+SWELL = (0.45, 0.88)  # and where it comes out of it: how far along the stem, and how thick there
+
+
+def parting(trunk, stems):
+    """A trunk that parts, as it is barked (2026-12-23): (the trunk run on into the first of its stems, which leads; the others, rising out
+    of it at a slant from a foot deep inside, near as thick as it is where they come out, as a bough is by its collar). Each was a tube of
+    its own, the trunk's cut off level where it parted and the stems, a fifth thinner, stood in it like sticks in a pipe: a lip went round
+    every parted trunk, and its bark ended there. The skeleton is as grown: what hangs on the stems hangs where it did."""
+    lead = stems[0]
+    whole = Branch(trunk.level)
+    whole.pts = trunk.pts + lead.pts[1:]  # (the stem's own foot lies a little down inside the trunk)
+    whole.radii = trunk.radii + lead.radii[1:]
+    whole.phase, whole.tip_len = trunk.phase, lead.tip_len
+    top, r = trunk.pts[-1], trunk.radii[-1]
+    down = (trunk.pts[-2] - top).normalized()
+    others = []
+    for b in stems[1:]:
+        s = Branch(b.level, b.parent, b.at)
+        first = b.pts[1] - b.pts[0]
+        s.pts = [top + down * r * FOOT[0], b.pts[0] + first * min(r * SWELL[0] / max(first.length, 1e-6), 0.5)] + b.pts[1:]
+        s.radii = [r * FOOT[1], max(b.radii[0], r * SWELL[1])] + b.radii[1:]
+        s.phase, s.reach0, s.tip_len = b.phase, b.reach0, b.tip_len
+        others.append(s)
+    return whole, others
+
+
 def roots(trunk, spec, rng):
     """Roots from the trunk's flared foot out and down into the ground, as branches of their own."""
     out = []
@@ -183,9 +211,16 @@ def bark(trunk, spec, rng):
                 carries.add(id(b))
                 b = b.parent
     least = max(0.006, spec.get('sprigMin', 0.0032) * max(p.y for b in trunk.walk() for p in b.pts))
+    stems = [c for c in trunk.children if c.level == 0]
+    drawn_as = {}  # a parted trunk's stems, by what is drawn for each (the one that leads: nothing more, the trunk's own tube is it)
+    if stems:
+        whole, others = parting(trunk, stems)
+        drawn_as = {id(trunk): whole, id(stems[0]): None, **{id(b): s for b, s in zip(stems[1:], others)}}
     for i, b in enumerate(trunk.walk()):
         if b.drawn:
-            tube(m, b, sides[min(b.level, len(sides) - 1)], slot, flex, spec, i * 1.7 + 0.3)
+            as_drawn = drawn_as.get(id(b), b)
+            if as_drawn is not None:
+                tube(m, as_drawn, sides[min(b.level, len(sides) - 1)], slot, flex, spec, i * 1.7 + 0.3)
         elif id(b) in carries and sprigged(b, spec):
             sprig(m, b, slot, flex, least)
     for b in roots(trunk, spec, rng):

@@ -1,7 +1,7 @@
 /**
  * The great words (playtest round 14, refined in Obsidian Veil): realm arrivals, journey parts,
- * places discovered, night hours, boss falls, and death. Drawn in the period serif over a whisper-soft
- * feathered veil with a delicate diamond hairline. Entrance and exit are strictly choreographed so the
+ * places discovered, night hours, boss falls, and death. Drawn in the period serif over a soft shade with
+ * no edge of its own (`softShade.ts`) and a delicate diamond hairline. Entrance and exit are strictly choreographed so the
  * title always arrives before its subtitle/line and never vanishes ahead of them on fade-out; hold time
  * adapts to total text length; active cards dim gracefully behind open menus.
  */
@@ -10,6 +10,7 @@ import { captionSize } from './captions';
 import { CARD, HOUR, INK, readSeconds } from '../data/uiMood';
 import { BONE, GOLD, SERIF } from './hudKit';
 import { inkLetters, inkSeed, playIn, playOut } from './inkTitle';
+import { HALO, HALO_SMALL, shadeGround, softShade } from './softShade';
 
 export type Tone = 'death' | 'victory' | 'place' | 'realm' | 'part' | 'hour';
 
@@ -34,11 +35,11 @@ interface Look {
 }
 
 const LOOK: Record<Tone, Look> = {
-  death: { color: '#9b2a20', size: 54, top: 44, hold: Infinity, band: 0.72, rise: 1400, z: 9, rank: 4 },
-  victory: { color: '#c9a45c', size: 40, top: 40, hold: 4.8, band: 0.56, rise: 850, z: 2, rank: 3 },
-  realm: { color: BONE, size: 34, top: 20, hold: CARD.realmHold, band: 0.34, rise: 780, z: 2, ink: true, space: [0.14, 0.21], rank: 2 },
-  part: { color: '#d4b472', size: 30, top: 20, hold: 3.8, band: 0.36, rise: 780, z: 2, ink: true, space: [0.14, 0.21], rank: 1.5 },
-  place: { color: BONE, size: 26, top: 19, hold: 2.4, band: 0.28, rise: 650, z: 2, ink: true, space: [0.14, 0.2], rank: 1 },
+  death: { color: '#9b2a20', size: 54, top: 50, hold: Infinity, band: 0.5, rise: 1400, z: 9, rank: 4 },
+  victory: { color: '#c9a45c', size: 40, top: 40, hold: 4.8, band: 0.42, rise: 850, z: 2, rank: 3 },
+  realm: { color: BONE, size: 34, top: 20, hold: CARD.realmHold, band: 0.3, rise: 780, z: 2, ink: true, space: [0.14, 0.21], rank: 2 },
+  part: { color: '#d4b472', size: 30, top: 20, hold: 3.8, band: 0.3, rise: 780, z: 2, ink: true, space: [0.14, 0.21], rank: 1.5 },
+  place: { color: BONE, size: 26, top: 19, hold: 2.4, band: 0.24, rise: 650, z: 2, ink: true, space: [0.14, 0.2], rank: 1 },
   hour: { color: BONE, size: 20, top: 14, hold: HOUR.hold, band: 0, rise: 1100, z: 2, ink: true, space: [0.18, 0.24], rank: 0 },
 };
 
@@ -62,11 +63,12 @@ type Args = Parameters<Banner['show']>;
 
 export function createBanner(): Banner {
   const root = document.createElement('div');
-  root.style.cssText = `position:fixed;left:0;right:0;pointer-events:none;text-align:center;opacity:0;font-family:${SERIF};font-synthesis:none;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;padding:calc(16px * var(--ui, 1)) 0;transition:visibility .25s`;
+  root.style.cssText = `position:fixed;left:0;right:0;display:flex;justify-content:center;pointer-events:none;text-align:center;opacity:0;font-family:${SERIF};font-synthesis:none;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;padding:calc(16px * var(--ui, 1)) 0;transition:visibility .25s`;
   const veil = document.createElement('div');
-  veil.style.cssText = 'position:relative;display:inline-block;max-width:min(780px,90vw);padding:calc(10px * var(--ui,1)) calc(52px * var(--ui,1))';
+  veil.style.cssText = 'position:relative;flex:none'; // as wide as its words, and centred however wide they are: what is too wide runs out of both sides alike
+  const shade = softShade(veil, 'calc(260px * var(--ui, 1))', 'calc(120px * var(--ui, 1))');
   const words = document.createElement('div');
-  words.style.cssText = 'text-shadow:0 0 18px #000,0 1px 4px #000;-webkit-text-stroke:.28px currentColor;white-space:nowrap;min-height:1.15em';
+  words.style.cssText = `text-shadow:${HALO};-webkit-text-stroke:.28px currentColor;white-space:nowrap;min-height:1.15em`;
   const ruleWrap = document.createElement('div');
   ruleWrap.style.cssText = `display:none;align-items:center;justify-content:center;gap:8px;margin:calc(9px * var(--ui, 1)) auto 0;width:min(calc(${INK.rule.width}px * var(--ui, 1)), 66vw)`;
   const ruleL = document.createElement('span');
@@ -77,9 +79,9 @@ export function createBanner(): Banner {
   ruleR.style.cssText = 'flex:1;height:1px';
   ruleWrap.append(ruleL, ruleMid, ruleR);
   const sub = document.createElement('div');
-  sub.style.cssText = `font-size:calc(12px * var(--ui, 1));letter-spacing:.28em;color:${BONE};opacity:.86;margin-top:calc(7px * var(--ui, 1));text-shadow:0 0 8px #000,0 1px 2px #000;-webkit-text-stroke:.18px currentColor`;
+  sub.style.cssText = `font-size:calc(12px * var(--ui, 1));letter-spacing:.28em;color:${BONE};opacity:.86;margin:calc(7px * var(--ui, 1)) auto 0;text-shadow:${HALO_SMALL};-webkit-text-stroke:.18px currentColor;max-width:min(calc(780px * var(--ui, 1)),90vw);padding-left:.28em;box-sizing:border-box`;
   const said = document.createElement('div');
-  said.style.cssText = `font-size:${captionSize(15, true)};font-style:italic;color:${BONE};opacity:.88;max-width:min(660px,84vw);margin:calc(9px * var(--ui, 1)) auto 0;line-height:1.6;text-wrap:balance;text-shadow:0 0 10px #000,0 1px 3px #000`;
+  said.style.cssText = `font-size:${captionSize(15, true)};font-style:italic;color:${BONE};opacity:.88;max-width:min(calc(660px * var(--ui, 1)),84vw);margin:calc(9px * var(--ui, 1)) auto 0;line-height:1.6;text-wrap:balance;text-shadow:${HALO_SMALL}`;
   veil.append(words, ruleWrap, sub, said);
   root.append(veil);
   document.body.append(root);
@@ -164,16 +166,17 @@ export function createBanner(): Banner {
       ruleMid.style.borderColor = `${colour}bb`;
 
       Object.assign(root.style, { top: `${L.top}%`, zIndex: String(L.z), transform: 'translateY(-50%)', visibility: suppressed && tone !== 'death' ? 'hidden' : 'visible' });
-      veil.style.background = L.band > 0
-        ? `radial-gradient(ellipse 72% 76% at 50% 50%, rgba(6,5,10,${L.band.toFixed(2)}) 0%, rgba(6,5,10,${(L.band * 0.45).toFixed(2)}) 58%, rgba(6,5,10,0) 100%)`
-        : 'none';
+      shade.style.background = L.band > 0 ? shadeGround(L.band) : 'none';
+      words.style.minHeight = tone === 'death' ? '0' : '1.15em';
+      words.style.setProperty('text-box', tone === 'death' ? 'trim-both cap alphabetic' : 'normal'); // UNMADE stands on the middle of the screen: its capitals do, not the line they are set in
       const fit = L.ink ? Math.min(1, FIT / Math.max(1, text.length)) : 1;
       Object.assign(words.style, { color: colour, fontSize: `calc(${(L.size * fit).toFixed(1)}px * var(--ui, 1))` });
 
+      const [from, to] = [`${L.space?.[0] ?? 0.24}em`, `${L.space?.[1] ?? 0.34}em`];
       const life = (Number.isFinite(hold) ? hold + 1.5 : 8) * 1000;
       anims = [
         root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: L.rise, easing: 'ease-out', fill: 'forwards' }),
-        words.animate([{ transform: 'scale(0.985)', letterSpacing: `${L.space?.[0] ?? 0.24}em` }, { transform: 'scale(1.02)', letterSpacing: `${L.space?.[1] ?? 0.34}em` }], { duration: life, easing: 'linear', fill: 'forwards' }),
+        words.animate([{ transform: 'scale(0.985)', letterSpacing: from, paddingLeft: from }, { transform: 'scale(1.02)', letterSpacing: to, paddingLeft: to }], { duration: life, easing: 'linear', fill: 'forwards' }), // (the spacing leaves a gap after the last letter: as much before the first keeps the word centred)
       ];
       if (carded) {
         anims.push(ruleWrap.animate([{ transform: 'scaleX(0)', opacity: 0 }, { transform: 'scaleX(1)', opacity: 0.85 }], { duration: 760, delay: 220, easing: 'cubic-bezier(.16,.84,.3,1)', fill: 'both' }));

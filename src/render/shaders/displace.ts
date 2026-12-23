@@ -596,6 +596,11 @@ layout(location = 1) out highp uvec4 beside;
 varying float vNearKeep;
 ${BAYER_GLSL}
 #endif
+// two shares in one number, sixteen bits each (as packUnorm2x16 has them; nearShareOf, which reads them, says why not by that)
+uint nearShareBits(vec2 share) {
+  uvec2 w = uvec2(clamp(share, 0.0, 1.0) * 65535.0 + 0.5);
+  return w.x | (w.y << 16);
+}
 void main() {
 #ifdef NEAR_FADES
   if (vNearKeep < 1.0 && vNearKeep < bayerAt(gl_FragCoord.xy)) discard;
@@ -607,8 +612,8 @@ void main() {
 #endif
   uint block = uint(vNearBlock.x + 0.5) + uint(vNearBlock.y + 0.5) * ${TABLE_WIDTH}u;
   vec3 across = dFdx(vNearShare), up = dFdy(vNearShare);
-  told = uvec4(block | (uNearId << ${NEAR_BLOCK_BITS}u), packUnorm2x16(vNearShare.xy), packHalf2x16(vec2(dFdx(vNearSink), dFdy(vNearSink))), floatBitsToUint(z));
-  beside = uvec4(packHalf2x16(vec2(across.x, up.x)), packHalf2x16(vec2(across.y, up.y)), packHalf2x16(vec2(across.z, up.z)), packUnorm2x16(vNearShare.zz));
+  told = uvec4(block | (uNearId << ${NEAR_BLOCK_BITS}u), nearShareBits(vNearShare.xy), packHalf2x16(vec2(dFdx(vNearSink), dFdy(vNearSink))), floatBitsToUint(z));
+  beside = uvec4(packHalf2x16(vec2(across.x, up.x)), packHalf2x16(vec2(across.y, up.y)), packHalf2x16(vec2(across.z, up.z)), nearShareBits(vNearShare.zz));
 }
 `;
 
@@ -637,6 +642,11 @@ uniform uint uNearId;
 varying vec2 vNearLens;
 vec2 nearSinks;
 
+// the two shares of a number (NEAR_TOLD_FRAG nearShareBits). By plain arithmetic, not unpackUnorm2x16: on a Mac that is answered by Apple's own
+// shader library, and there some cards' fragment stage gives nothing for it. Every pixel then had its patch's first corner for its place, and the
+// ground about the eye was blocks of one colour (2026-12-23, 1.9.9; WebKit bug 237600, Chromium bug 449576833)
+vec2 nearShareOf(uint w) { return vec2(float(w & 0xffffu), float(w >> 16)) / 65535.0; }
+
 bool nearResolve() {
   ivec2 pixel = ivec2(gl_FragCoord.xy);
   uvec4 told = texelFetch(uNearTold, pixel, 0);
@@ -644,7 +654,7 @@ bool nearResolve() {
   if (told.x >> ${NEAR_BLOCK_BITS}u != uNearId) return false;
   uvec4 beside = texelFetch(uNearBeside, pixel, 0);
   vec2 d1 = unpackHalf2x16(beside.x), d2 = unpackHalf2x16(beside.y), d3 = unpackHalf2x16(beside.z);
-  vec4 w = vec4(0.0, unpackUnorm2x16(told.y), unpackUnorm2x16(beside.w).x); // each corner's share of the pixel, and how it changes across and up
+  vec4 w = vec4(0.0, nearShareOf(told.y), nearShareOf(beside.w).x); // each corner's share of the pixel, and how it changes across and up
   vec4 across = vec4(-d1.x - d2.x - d3.x, d1.x, d2.x, d3.x), up = vec4(-d1.y - d2.y - d3.y, d1.y, d2.y, d3.y);
   w.x = 1.0 - w.y - w.z - w.w;
   nearSinks = unpackHalf2x16(told.z);

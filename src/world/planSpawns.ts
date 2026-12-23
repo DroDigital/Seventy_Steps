@@ -23,7 +23,7 @@ import type { Road } from './roads';
 import { padDistance } from './sitePads';
 import { standable } from './terrain';
 import { DIRS, realmAt, regionRect } from './worldMap';
-import { MOUND_BAND } from './dungeonParts';
+import { hillOver } from './moundHill';
 
 /** The share of its old chance that a feature other than a camp is held at (2026-11-28: the land has half again as many features, and its foes are not thicker for it: the pace of the levels is counted in the foes of a ring, tests/levelPace.test.ts). */
 const HELD = 0.68;
@@ -99,7 +99,7 @@ export function groundOf(region: RegionDef, props: readonly Prop[]): { clear: (x
   const coastal = (x: number, z: number): boolean => realmAt(x, z)?.id === region.id && ABOUT.every(([a, b]) => standable(x + a, z + b));
   const ground = (x: number, z: number, solid: Solid, r: number): boolean =>
     safe.every((p) => Math.hypot(p.x - x, p.z - z) >= SAFE) &&
-    w.pads.every((p) => padDistance(p, x, z) > (p.kind === 'rect' ? 3 + MOUND_BAND : 1)) && // clear of a mound heaped over a dungeon (round 13)
+    w.pads.every((p) => padDistance(p, x, z) > (p.kind === 'rect' ? 5 : 1)) && hillOver(w.dungeons, x, z) < 0.1 && // clear of a dungeon's walls, and of the hill over it (round 13)
     !solid(x, z, r) &&
     escapes((a, b) => solid(a, b, r), x, z); // and not shut in by walls: a foe inside a ring of ruin walls could not come out, nor the investigator in (round 49)
   return {

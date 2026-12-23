@@ -19,7 +19,7 @@ import { DUNGEON } from '../data/tuning';
 import { floorRange, kitOfRoom, roomAt, type RoomLayout } from '../world/dungeonKit';
 import { torchStops } from './sconces';
 import { markStairLights } from './stairLights';
-import { propJob } from './propMeshes';
+import { propJob, propMaterial } from './propMeshes';
 import { DIRS } from '../world/worldMap';
 import type { BoxPart, Part } from '../world/dungeonParts';
 import { drawn, shiedFrom } from '../world/wallJoins';
@@ -33,6 +33,13 @@ import { pillarFormOf, tinted } from './dungeonLook';
 import { pillarPieces } from './pillarForms';
 import type { PillarForm } from '../data/dungeonLooks';
 import { doorSill, floorTop } from './doorSills';
+import { hillOf } from '../world/moundHill';
+import { surface } from '../world/terrain';
+import { hillCover } from './hillCover';
+import { hillTiles } from './hillMesh';
+import { hillWorks } from './hillWorks';
+import { shadowMesh } from './moonShadow';
+import { groundMaterial } from './terrainMesh';
 import { floorInlay, inlayLay, parquetUv, type InlayKind, type Lay } from './floorInlay';
 import { BARE_REACH, motifPieces, NICHE, nicheStops, roomShade, wallMotifOf, type WallMotif } from './wallMotifs';
 import { piercedBox, type Opening } from './wallOpenings';
@@ -313,6 +320,7 @@ export function well(x: number, z: number, radius: number, top: number, c: Rgb, 
 function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: Ctx, placed: LightSpot[], walls: readonly BoxPart[], form: PillarForm, room: RoomLayout, motif?: WallMotif, hang: Part = p): Built[] { // (hang: the same part as the torches see it, wallDetail)
   if (p.look === 'inlay') return [floorInlay(p, c, kit, at, room, ctx.lay)];
   if (p.shape === 'cyl') {
+    if (p.look === 'none') return []; // the foot of the hill over it (world/hillParts.ts)
     if (p.look === 'rim') return well(p.x, p.z, p.radius, p.y1, c, p.y0).map((geo) => ({ kind: 'wall', geo }));
     return pillarPieces(form, p, c); // (round 108: each dungeon's, or its boss hall's, own form)
   }
@@ -442,10 +450,12 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[], lost?: Stain[]):
   }
   lost?.push(...(yield* stainWalls([...stained].map((t) => groups.get(t)!), stains)));
   let laid = 0;
-  for (const s of dungeonShell(d.layout, d.parts, colour)) {
+  for (const s of dungeonShell(d.layout, d.parts)) {
     add(s.texture, s.geo);
     if (++laid % PER_STEP === 0) yield;
   }
+  const [hill, region] = [hillOf(d.layout), getRegion(d.layout.region)];
+  if (hill && region) for (const geo of yield* hillTiles(hill, region, surface)) add('hill', geo); // 2026-12-23: one hill over its mound rooms
   for (const l of lights) if (l.kind === 'lamp') l.walled = true;
   return groups;
 }
@@ -453,8 +463,29 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[], lost?: Stain[]):
 /** Builds a legacy dungeon; `done` receives its meshes and its sconces' flames as lights. */
 export function* dungeonJob(d: Dungeon, done: (meshes: THREE.Mesh[], lights: LightSpot[]) => void): Generator<void, void> {
   const lights: LightSpot[] = [];
-  const built = yield* meshes(yield* dungeonPieces(d, lights));
+  const groups = yield* dungeonPieces(d, lights);
+  const hill = groups.get('hill') ?? [];
+  groups.delete('hill');
+  const built = yield* meshes(groups);
   const region = getRegion(d.layout.region);
+  if (region && hill.length) {
+    const ground = groundMaterial(region.biome.texture, 'rock', region.biome.patch);
+    for (const geo of hill) built.push(new THREE.Mesh(geo, ground)); // (its tiles each a mesh of their own: hillMesh.ts)
+    const { groups: works, hung, lights: lamps } = hillWorks(d.layout, hillOf(d.layout)!);
+    yield;
+    lights.push(...lamps);
+    const shade = shadowMesh([...hill, ...[...works.values()].flat()]);
+    if (shade) built.push(shade);
+    for (const [mat, geos] of works) built.push(new THREE.Mesh(mergeGeometries(geos), propMaterial(mat, true))); // its way in and its crown
+    for (const { mat, geo } of hung) {
+      const mesh = new THREE.Mesh(geo, propMaterial(mat, false, true));
+      if (mat === 'glassware') mesh.renderOrder = 2; // (as a set piece's: propMeshes.ts)
+      built.push(mesh);
+    }
+    yield;
+    const cover = yield* hillCover(d, region);
+    yield* propJob(d.outside, region, (m, l) => void (built.push(...m), lights.push(...l)), cover); // and what grows and lies on it
+  }
   if (d.decor.length && region) yield* propJob(d.decor, region, (m, l) => void (built.push(...m), lights.push(...l))); // the boss room's heart and braziers (round 13)
   for (const l of lights) if (l.kind === 'lamp') l.walled = true; // (its set's lamps too)
   markStairLights(d.layout, lights); // (round 105, after the decorative lights too: the Stairs of Slumber's braziers in its cavern and at its gate are dimmed, and gutter as the mind fails)

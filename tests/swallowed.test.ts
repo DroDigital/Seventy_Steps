@@ -13,6 +13,7 @@ import type { Prop } from '../src/world/props';
 import { regionPlan } from '../src/world/regionPlan';
 import { REGIONS } from '../src/data/regions';
 import { surface } from '../src/world/terrain';
+import { BARROWS, groundOver } from './barrowSoup';
 import { swallowed, type Swallowed } from './swallowAudit';
 
 const only = process.env.PLACE?.split(',');
@@ -48,6 +49,10 @@ describe('nothing stands where no one can see it', () => {
 
   it.each(wanted(monumentPlaces().map((m) => ({ id: m.def.id, m }))))('at the monument $id', ({ id, m }) => {
     expect(swallowed(landProps(m.x, m.z, 26), m.region, surface, true).map((s) => said(id, s)).filter(Boolean)).toEqual([]);
+  });
+
+  it.each(wanted(BARROWS))('on the barrow $id and about it', ({ id, d, hill }) => {
+    expect(swallowed(d.outside, d.layout.region, groundOver(hill), true).map((s) => said(id, s)).filter(Boolean)).toEqual([]);
   });
 
   it.each(wanted(worldLayout().dungeons.map((d) => ({ id: d.layout.def.id, d }))))('in the halls of $id', ({ id, d }) => {

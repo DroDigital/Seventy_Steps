@@ -204,7 +204,7 @@ export function createCinema(g: Game, ui: CinemaUi, audio: GameAudio, particles:
     audio.holdVoice?.(false); // after the stop, so a paused line is not started again
     resetHand();
     ui.hint(false);
-    ui.clear(0.8);
+    ui.clear(0.8, skipped); // (a scene that ran its length leaves its words up for the time they were given)
     if (skipped && !r.scene.shut) ui.fade('clear', 0.5);
     r.resolve();
     if (r.scene.shut) queueMicrotask(() => ui.wipe()); // the ending's card comes up first, out of the black
@@ -231,6 +231,7 @@ export function createCinema(g: Game, ui: CinemaUi, audio: GameAudio, particles:
     ui.ask?.(null);
     run.skipAt = run.t;
     ui.hint(false);
+    ui.hush?.(); // its words go as the dark comes, not lit upon it
     ui.fade('black', SKIP_FADE);
   };
 
@@ -246,6 +247,7 @@ export function createCinema(g: Game, ui: CinemaUi, audio: GameAudio, particles:
     },
     true,
   );
+  for (const end of ['Died', 'Fell'] as const) g.events.on(end, (e: { entity?: Entity }) => void (!run && (e.entity ?? g.player.id) === g.player.id && ui.hush?.())); // UNMADE stands alone
   document.addEventListener('pointerlockchange', () => document.pointerLockElement === null && skip()); // Esc lets the mouse go: that is a skip too
 
   return {
