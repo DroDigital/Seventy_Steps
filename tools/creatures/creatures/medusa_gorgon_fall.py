@@ -8,8 +8,7 @@ Reeling (`stagger`), she is jarred out of her stillness, the head thrown back an
 composes herself. Her fall (`death`): the cut takes her, the head snapped back, a word on the dark lips, she sinks to her knees and goes
 over onto her right side, the ropes afloat no longer, falling with her and laid out over the ground beyond her head; and as she lies still the great right
 braid leaves her: its root comes away from her head, and it crawls off over the ground alone, knot first, writhing as a serpent goes,
-while she lies with the jaw still moving. Her coming (`arrive`, bid by her scene): upright and composed, her eyes on you, the coils
-tightening about her head as she speaks. Her phase's change (`phase`): the ten ropes rise from her back and spread wide about her head
+while she lies with the jaw still moving. Her coming (`arrive`) is medusa_gorgon_arrive.py's. Her phase's change (`phase`): the ten ropes rise from her back and spread wide about her head
 like a hood, writhing, and sink again.
 """
 
@@ -175,26 +174,6 @@ def death(sk, mod):
     return c
 
 
-def arrive(sk, mod):
-    """Laid over what she plays as her scene bids (render/models/modelPlayer.ts `act`)."""
-    b = mod.base(sk, hang=False)
-    n = 160
-    c = Clip('arrive', n, base=b)
-    r = rest(b)
-    c.key(0, **r)
-    held_ = dict(r, chest=(-2, 0, 0), neck=(-2, 3, 0), head=(-3, 5, 3), hair=(0.03, 0.0, 0.1))
-    c.key(24, ease='smooth', **held_)  # upright and composed, her eyes on you
-    c.key(70, ease='smooth', **dict(held_, head=(-4, -3, -2), hair=(0.06, 0.0, 0.2), **{'rope_' + n_: (0.0, 0.04, -0.03) for n_ in hair.NAMES}))
-    c.key(118, ease='smooth', **dict(held_, head=(-2, 4, 2), hair=(0.05, 0.0, 0.16)))  # the coils tightening about her head as she speaks
-    c.key(n, ease='smooth', **r)
-    c.layer(_jaw(20, 140, size=8.0, beats=11.0))
-    c.layer(writhe(n, 0.8, loop=False, f0=0, f1=n))
-    for a in FEET:
-        c.plant(a, 0, n)
-    c.mark(cry=20)
-    return c
-
-
 # the hood: each rope raised and spread about her head (degrees to her left of straight behind, how high its end over her root, how far out)
 def phase(sk, mod):
     """Laid over what she plays as a phase begins (`act`)."""
@@ -221,4 +200,5 @@ def phase(sk, mod):
 
 
 def made():
+    from medusa_gorgon_arrive import arrive
     return (stagger, death, arrive, phase)

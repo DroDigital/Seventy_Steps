@@ -56,7 +56,9 @@ describe("a horror's acts on its model", () => {
     const m = read(d.model!.asset);
     if ((d.bossScript?.phases.length ?? 1) > 1) expect(m.clips.has('phase'), `${id} has a clip for its phase's change`).toBe(true);
     if (BOSS_SAY[id] && !d.model!.still) expect(m.clips.get('speak')?.loop, `${id} speaks: its words' clip is a loop`).toBe(true);
-    for (const beat of arrivalOf(id, d.name, undefined)?.beats ?? []) if (beat.does) expect(m.clips.has(beat.does), `${id}'s arrival bids it ${beat.does}`).toBe(true);
+    const arrival = arrivalOf(id, d.name, undefined);
+    for (const beat of arrival?.beats ?? []) if (beat.does) expect(m.clips.has(beat.does), `${id}'s arrival bids it ${beat.does}`).toBe(true);
+    if (arrival && m.clips.has('arrive')) expect(arrival.beats.some((b) => b.does === 'arrive'), `${id} has a clip for its arrival, and its scene bids it`).toBe(true); // (2026-12-23: five had one that nothing played)
   });
 
   it.each(horrors.map((d) => [d.id, d] as const))("%s's acts add to a body that starts and stops only what they add to one that stands (2026-12-22: each start and stop laid the act on again)", (id, d) => {

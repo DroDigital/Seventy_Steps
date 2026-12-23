@@ -147,4 +147,5 @@ def clips(sk, mod):
     from biped_blow import reachable
     more = [fall.stagger(sk, mod).layer(reachable(mod, sk)), fall.death(sk, mod)]
     more += [make(sk, mod) for make in (*blows.blows(), *whole.blows())]
-    return carried + more + [phase(sk, mod)]
+    import the_outsider_arrive
+    return carried + more + [phase(sk, mod), the_outsider_arrive.arrive(sk, mod)]

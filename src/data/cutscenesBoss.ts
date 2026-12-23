@@ -24,10 +24,11 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
   // The corners of the room do not agree: the world tilts as she is seen, and again as she is.
   keziah_mason: (name, epithet) =>
     scene('keziah_mason', [
-      behind(2.8, to(180, 170), to(3.2, 2.4), to(0.6, 1.5), to(0.55, 0.8), to(64, 54), { roll: to(-9, 8), sway: 0.6 }),
+      shot({ dur: 2.8, yaw: to(-30, -10), dist: to(2.7, 2), up: to(0.4, 0.7), look: to(0.62, 0.66), fov: to(58, 48), roll: to(-9, 8), body: true, sway: 0.5 }), // (near, since 2026-12-23: how she comes was a speck beyond the investigator's shoulder)
       shot({ dur: 2.2, yaw: to(24, 10), dist: to(1.5, 1.05), up: to(0.82, 0.86), look: to(0.9, 0.92), fov: to(38, 32), roll: to(5, -4), body: true, sway: 0.4 }),
       behind(2.6, to(172, 180), to(2.6, 3.8), to(1.8, 2.1), to(0.7, 0.8), to(54, 60), { roll: to(6, 0) }),
     ], [
+      { at: 0.1, does: 'arrive' }, // her model is there edgewise, off the floor and out of true, turns out of the angle and is let down; the stare, the knife, and the bowl held out (tools/creatures/creatures/keziah_mason_arrive.py)
       { at: 0.3, sound: 'darkness', gain: 0.5, shake: 0.1, hold: 1.2 },
       { at: 1.1, caption: 'The corners of the room do not agree.', hold: 2.4 },
       { at: 3, burst: { kind: 'motes', on: 'target', count: 16 } },
@@ -56,6 +57,7 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
       shot({ dur: 3, on: 'target', yaw: to(50, 25), dist: to(2.6, 1.6), up: to(0.3, 0.9), look: to(0.4, 0.8), fov: to(66, 52), body: true, sway: 0.3, roll: to(-3, 3) }),
       behind(3.4, to(180, 168), to(3, 2.4), to(1.4, 1.2), to(0.5, 0.65), to(58, 50), { roll: to(3, -3) }),
     ], [
+      { at: 0, does: 'arrive' }, // its model wells up out of the ground, pours up into a column, tries one shape and another, and flares (tools/creatures/creatures/colour_out_of_space_arrive.py)
       { at: 0.2, fade: 'violet', over: 0.4, sound: 'worse', gain: 0.7 },
       { at: 0.7, fade: 'clear', over: 1.6, burst: { kind: 'motes', on: 'target', count: 30 } },
       { at: 1.4, caption: 'It is a colour. It is not any of the colours.', hold: 2.6 },
@@ -96,7 +98,7 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
       shot({ dur: 3.6, yaw: to(-10, 12), dist: to(1.3, 1.0), up: to(0.7, 0.75), look: to(0.88, 0.9), fov: to(44, 34), roll: to(-5, 4), body: true, sway: 0.5 }),
     ], [
       { at: 0.2, fade: 'gold', over: 0.3, sound: 'sight', gain: 0.7 },
-      { at: 0.2, does: 'arrive' }, // his model is a heap of yellow cloth with nobody in it, lifted up from the inside, the hood last, and bends to you as he is named (tools/creatures/creatures/hastur_change.py)
+      { at: 0.2, does: 'arrive' }, // his model is a heap of yellow cloth with nobody in it, lifted up from the inside, the hood last, and bends to you as he is named; and the Sign is held out to you, his tatters flapping (tools/creatures/creatures/hastur_arrive.py)
       { at: 0.55, fade: 'clear', over: 1.4 },
       { at: 1.2, caption: 'You have heard the name. Do not say it again.', hold: 2.6, set: 'whisper', gain: 0.8, pitch: 0.7 },
       named(3.8, name, epithet),
@@ -188,6 +190,7 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
       shot({ dur: 3, yaw: to(-25, -10), dist: to(1.1, 1.3), up: to(0.4, 0.75), look: to(0.5, 0.9), fov: to(58, 48), body: true, sway: 0.2 }),
       behind(2.8, to(180, 178), to(3.8, 5), to(0.8, 1.8), to(0.55, 0.62), to(62, 68)),
     ], [
+      { at: 0, does: 'arrive' }, // its model comes up out of the sand it lies under: one five-headed hand, the other, and then the whole forepart of it hauled up behind them (tools/creatures/creatures/colossus_pyramids_arrive.py)
       { at: 0.1, set: 'rumble', gain: 0.8, pitch: 0.45, shake: 0.2, hold: 1.8 },
       { at: 0.2, fade: 'clear', over: 2.4 },
       { at: 1, caption: 'It is the hands you see first.', hold: 2.4 },
@@ -218,8 +221,8 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
       shot({ dur: 3, yaw: to(-20, -8), dist: to(1.9, 1.5), up: to(0.5, 0.65), look: to(0.7, 0.82), fov: to(46, 40), body: true, sway: 0.35 }),
       behind(2.6, to(180, 172), to(2.6, 3.4), to(0.5, 1.2), to(0.35, 0.5), to(66, 60), { sway: 0.6 }),
     ], [
+      { at: 0, does: 'arrive' }, // his model is down under the grass, the brow and the wings' tips in it; the head comes up on the hiss, and all the rest, swaying, feeling for you; it finds you on the second rattle, and bends (tools/creatures/creatures/yig_arrive.py)
       { at: 0.2, set: 'rattle', gain: 0.9, pitch: 0.9, caption: 'The grass is moving. It is not the wind.', hold: 2.8 },
-      { at: 0.4, does: 'arrive' }, // his model rears out of the low coil, the rattle lifting behind (tools/creatures/creatures/yig_clips.py)
       { at: 1.4, set: 'hiss', gain: 0.8, pitch: 0.8, burst: { kind: 'motes', on: 'target', count: 26 } },
       { at: 3.8, set: 'rattle', gain: 0.7, pitch: 0.7, shake: 0.12, caption: 'He forgives nothing done to a snake.', hold: 2.2 },
       named(5.8, name, epithet),
@@ -232,6 +235,7 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
       shot({ dur: 2.8, yaw: to(18, 6), dist: to(1.7, 1.3), up: to(0.8, 0.84), look: to(0.88, 0.9), fov: to(44, 38), roll: to(-3, 4), body: true, sway: 0.4 }),
       shot({ dur: 2.8, yaw: to(-60, -40), dist: to(2.2, 1.7), up: to(0.2, 0.4), look: to(0.55, 0.8), fov: to(58, 50), body: true, sway: 0.3 }),
     ], [
+      { at: 0.1, does: 'arrive' }, // his model turns a page and lifts his eyes; hearkens to the birds; and bends down to you over the book (tools/creatures/creatures/wilbur_whateley_fall.py)
       { at: 0.1, set: 'whippoorwill', gain: 0.8, pitch: 0.9 },
       { at: 0.5, set: 'page', gain: 0.8, pitch: 0.8 },
       { at: 3.2, set: 'whippoorwill', gain: 0.7, pitch: 0.8, shake: 0.1, hold: 1 },

@@ -131,8 +131,13 @@ the whole body with the rear supports folded and planted; `yeb_grope` fanned by 
 most of the sweep, so the lash stays in the front gap, `lashR` held low under it); `yeb_ichor` and `yeb_embers` thrown from `lip`
 (their `at` is the lip's solved place on the volley frame: 3.13 and 3.42 m up); `yeb_veil` folds both plates over the eye before the
 dark; `yeb_flames` sets four supports and the low cleft down as the five lines open; `yeb_bog` drives `lashR` into the ground on its
-inner side. The change of phase folds the plates down over the eye and opens them again (`snd_fold`, `snd_open`); its arrival lifts
-on the 0.1 s rumble (`snd_lift`). Its sounds are the library's (`chitinUnfold`, `membraneSnap`, `hookclack`): no new recording.
+inner side. The change of phase folds the plates down over the eye and opens them again (`snd_fold`, `snd_open`); in its arrival the crown lifts on
+the bellow (`snd_lift`). Its sounds are the library's (`chitinUnfold`, `membraneSnap`, `hookclack`): no new recording.
+
+**Its arrival** (`arrive`, 460 frames, begun with the scene; remade 2026-12-23, `yeb_arrive.py`) is Nug's (docs/creature_models/nug.md) on the
+same beats and otherwise: not hauled out by its weight but felt for. The two lashes come up and go over the ground; the crown stands up
+between them; the limbs come over the edge one after another and lift it; it turns to its twin, on the other hand from Nug's turning, and
+answers; and it opens on you. All of it invented to fit.
 
 **Proof.** `check.py yeb` is clean: nothing passes into the body on any clip; its phase and death are said (advisory). Left as brief
 touches by the author's rule (a graze is never a hit, 2026-12-21): in `yeb_tendrils` the swept lash grazes a support for one frame

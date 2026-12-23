@@ -54,6 +54,11 @@ a lick rides that lick's bones and begins clear of the axis; no lick stands in a
 neighbour, so the sheets are unwound and the axis all but straight (2 cm). Measured on the last build: no crossing on any frame of
 its 20 clips.
 
+**Its arrival** (`arrive`, 336 frames, 2026-12-23, begun with the scene; `colour_out_of_space_arrive.py`): "It was no longer shining out; it
+was pouring out". Nothing stands at first: the vapour wells up low and spread, its currents feeling out before anything else; the column
+stands up, turning as it comes, and begins "to weave itself into fantastic suggestions of shape", none of which holds; it flares, and is
+only itself.
+
 ## Its blows (data/bossMovesFirst.ts; frames at 60 Hz; damage as compiled)
 
 | blow | before | after | by / from |

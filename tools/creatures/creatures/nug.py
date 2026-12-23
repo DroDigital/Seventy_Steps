@@ -280,8 +280,8 @@ def _wrist(sk, s, local):
 SWAY = 12.0  # how alike two ways of clearing the ground may cost (degrees) before the ridge eases from one to the other
 
 
-def _clear(sk, rot, pos):
-    """The ridge swung forward at its root (about the crown's own pitch) as far as keeps its tip `CLEAR` above the ground: solved for the
+def _clear(sk, rot, pos, ground):
+    """The ridge swung forward at its root (about the crown's own pitch) as far as keeps its tip `CLEAR` above the `ground`: solved for the
     turn that lifts it so, in closed form (it moves smoothly with the pose: no searching step by step)."""
     from rig import qinv, qmul, qrot, quat
     i = sk.index('beak0')
@@ -290,7 +290,8 @@ def _clear(sk, rot, pos):
     bone, at = ANCHORS['beakTip']
     b = sk.index(bone)
     tip = wp[b] + qrot(wq[b], np.asarray(at, float) - sk.head[b])
-    if tip[1] >= CLEAR:
+    least = ground + CLEAR
+    if tip[1] >= least:
         return
     ax = qrot(wq[up], np.array([-1.0, 0.0, 0.0]))  # (a turn about it by a positive angle brings a hanging tip forward)
     v = tip - wp[i]
@@ -300,7 +301,7 @@ def _clear(sk, rot, pos):
     # none does, so the answer runs on from frame to frame; forward up to 110 degrees, back over the crown up to 45)
     ca, sa, c = v[1] - along[1], cr[1], wp[i][1] + along[1]
     big, t0 = float(np.hypot(ca, sa)), float(np.arctan2(sa, ca))
-    give = float(np.arccos(np.clip((CLEAR - c) / big, -1.0, 1.0))) if c + big >= CLEAR else 0.0
+    give = float(np.arccos(np.clip((least - c) / big, -1.0, 1.0))) if c + big >= least else 0.0
     ways = []
     for r in (t0 - give, t0 + give):  # (each root both ways round: forward, and back the other way)
         r = (float(np.degrees(r)) + 180.0) % 360.0 - 180.0
@@ -318,7 +319,7 @@ def solve(sk, ch):
     rot, pos, said = limbs(sk).solve(sk, ch)
     for s in 'LR':
         rot['hand' + s] = _wrist(sk, s, rot['hand' + s])
-    _clear(sk, rot, pos)
+    _clear(sk, rot, pos, float(ch.v('ground', (0.0,))[0]))  # (`ground`: how high it is; lower the while it comes up from under)
     return rot, pos, said
 
 

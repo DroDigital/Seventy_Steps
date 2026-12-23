@@ -19,10 +19,12 @@ export const MORE: Readonly<Record<string, Maker>> = {
   // The book is offered open, and every corner of the room leans toward it.
   black_man: (name, epithet) =>
     scene('black_man', [
-      behind(2.8, to(166, 172), to(3.6, 3), to(2.2, 2.5), to(0.4, 0.7), to(60, 52), { roll: to(-6, 5), sway: 0.5 }),
+      behind(1.2, to(168, 170), to(3.4, 3.1), to(2.2, 2.3), to(0.45, 0.6), to(58, 54), { roll: to(-5, 0), sway: 0.5 }),
+      shot({ dur: 1.6, yaw: to(-34, -26), dist: to(2.7, 2.4), up: to(0.45, 0.55), look: to(0.56, 0.62), fov: to(52, 48), roll: to(3, 0), body: true, sway: 0.3 }), // (the head coming up, and the first foot: 2026-12-23)
       shot({ dur: 2.8, yaw: to(18, 6), dist: to(2.6, 2), up: to(0.7, 0.72), look: to(0.78, 0.8), fov: to(46, 38), roll: to(4, -3), body: true, sway: 0.3 }),
       shot({ dur: 2.6, yaw: to(-50, -35), dist: to(2.4, 1.8), up: to(0.1, 0.25), look: to(0.5, 0.7), fov: to(56, 48), roll: to(-3, 3), body: true, sway: 0.4 }),
     ], [
+      { at: 0, does: 'arrive' }, // his model bent to the book; lifts his head, takes two clicking steps, and points to it, saying nothing (tools/creatures/creatures/black_man_arrive.py)
       { at: 0.2, set: 'page', gain: 0.8, pitch: 0.7 },
       { at: 2.6, sound: 'darkness', gain: 0.5, shake: 0.08 },
       { at: 3.4, burst: { kind: 'motes', on: 'target', count: 16 } },
@@ -92,6 +94,7 @@ export const MORE: Readonly<Record<string, Maker>> = {
       shot({ dur: 2.6, yaw: to(-14, -6), dist: to(2.8, 2.2), up: to(0.7, 0.8), look: to(0.8, 0.86), fov: to(46, 40), body: true, sway: 0.4 }),
       behind(2.4, to(168, 172), to(2.8, 3.6), to(2, 2.2), to(0.4, 0.6), to(58, 62)),
     ], [
+      { at: 0, does: 'arrive' }, // its model claws up out of the ground paw by paw, learns to stand, and puts out its paw to you and lets it fall (tools/creatures/creatures/the_outsider_arrive.py)
       { at: 0.1, set: 'crunch', gain: 0.8, pitch: 0.6, caption: 'Something is climbing up out of the dark.', hold: 2.6 },
       { at: 1.6, set: 'creak', gain: 0.7, pitch: 0.7 },
       { at: 3.6, set: 'groan', gain: 0.6, pitch: 0.8, caption: 'It has been alone a very long time.', hold: 2.4 },
@@ -101,10 +104,11 @@ export const MORE: Readonly<Record<string, Maker>> = {
   // Do not look. The picture looks, for a moment, and is let go.
   medusa_gorgon: (name, epithet) =>
     scene('medusa_gorgon', [
-      behind(2.6, to(166, 172), to(3.6, 3), to(2.2, 2.4), to(0.5, 0.8), to(58, 50), { sway: 0.3 }),
+      shot({ dur: 2.6, yaw: to(40, 24), dist: to(2.9, 2.3), up: to(0.6, 0.74), look: to(0.84, 0.92), fov: to(52, 46), roll: to(2, -2), body: true, sway: 0.3 }), // (near, since 2026-12-23: her head turned from you was not to be seen from behind the investigator)
       shot({ dur: 2.8, yaw: to(-16, -4), dist: to(2.6, 2), up: to(0.75, 0.8), look: to(0.8, 0.85), fov: to(44, 36), roll: to(-2, 3), body: true, sway: 0.2 }),
       behind(2.6, to(168, 180), to(2.6, 3.6), to(2.2, 2.6), to(0.5, 0.6), to(48, 58), { roll: to(0, -3) }),
     ], [
+      { at: 0.1, does: 'arrive' }, // her model turned from you, a hand out to the ropes; her eyes come round on the gold; the ropes stand out, sway with her, and tighten on the last hiss (tools/creatures/creatures/medusa_gorgon_arrive.py)
       { at: 0.2, set: 'hiss', gain: 0.7, pitch: 0.8 },
       { at: 2.3, fade: 'gold', over: 0.12, sound: 'sight', gain: 0.8 },
       { at: 2.42, fade: 'clear', over: 0.6, burst: { kind: 'motes', on: 'target', count: 18 } },

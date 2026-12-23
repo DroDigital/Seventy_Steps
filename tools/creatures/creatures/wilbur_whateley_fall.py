@@ -168,9 +168,10 @@ def death(sk, mod):
 
 def arrive(sk, mod):
     """Laid over what he plays as his scene bids (render/models/modelPlayer.ts `act`): bent over the book, he turns a page and lifts his
-    eyes as he speaks."""
+    eyes as he speaks; the whippoorwills call again (the scene's, 3.2 s) and he hearkens to them, the head cocked and the teeth bared, for
+    they are waiting on him; and he shuts his free hand on the page and bends down to you over the book."""
     b = mod.base(sk, hang=False)
-    n = 160
+    n = 372
     c = Clip('arrive', n, base=b)
     r = rest(b)
     c.key(0, **r)
@@ -184,8 +185,17 @@ def arrive(sk, mod):
     up = dict(reading, neck=(-4, 0, 0), head=(-6, 4, 2))
     c.key(80, ease='smooth', **up)  # the dark eyes lifted to you
     c.key(130, ease='smooth', **dict(up, head=(-4, -3, -2)))
+    c.key(182, ease='smooth', **dict(up, head=(-4, 2, 1)))
+    hearkens = dict(up, hips_rot=(-3, 0, -1), chest=(-5, -6, -2), neck=(-6, -8, -4), head=(-12, -16, -13))
+    c.key(202, ease='smooth', **hearkens)  # the head cocked to the birds
+    c.key(238, ease='smooth', **dict(hearkens, head=(-13, -18, -14), jaw=(10, 0, 0)))  # and it pleases him
+    over = dict(reading, hips=(0.0, -0.05, 0.05), hips_rot=(7, 0, 0), spine=(4, 0, 0), chest=(6, 0, 0), neck=(4, 0, 0), head=(-16, 0, 3), jaw=(4, 0, 0))
+    over = place(mod, sk, over, 'L', 'palmL', [0.3, 1.66, 1.00])
+    over = place(mod, sk, dict(over, curlR=(50,)), 'R', 'clawR', [0.05, 1.56, 1.08])
+    c.key(276, ease='smooth', **over)  # bent down to you over it, the claw shut on the page
+    c.key(312, ease='smooth', **dict(over, head=(-17, 3, -3), jaw=(8, 0, 0)))
     c.key(n, ease='smooth', **r)
-    c.layer(_jaw(78, 140, size=9.0, beats=9.0))
+    c.layer(_jaw(78, 178, size=9.0, beats=14.0))
     for a in FEET:
         c.plant(a, 0, n)
     c.mark(cry=80)

@@ -68,6 +68,11 @@ rats' coming (`summon`: she does nothing to call them, turns her head to the rat
 arts below. **Laid over whatever plays**: `speak`, the jaw to her croaking words, and `phase`, her second phase's coming: the bowl
 and the knife raised before her, as at the rite.
 
+**Her arrival** (`arrive`, 424 frames, 2026-12-23): she "always appeared out of thin air near the corner where the downward slant met the
+inward slant. She seemed to crystallise at a point closer to the ceiling than to the floor". So she is there edgewise, off the floor and
+out of true with it; turns out of that angle, past it and back, and is let down on her feet. Then the stare, the knife beside it, and
+the bowl held out.
+
 ## Her blows (as decided)
 
 Each on its move's frames from the game (`build/game.json`); what strikes is within 0.15 m of the game's hit sphere on every frame the

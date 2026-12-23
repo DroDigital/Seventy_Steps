@@ -245,7 +245,8 @@ uneven beat), `walk` (72: a slow, rolling, heavy-footed stride, 1.5 m, the shoul
 them), `run` (40: "Whateley's gorilla-like lope", long and low, 2.6 m, the trunk thrown forward over the bent legs), `turn` (48), four
 hurts (26 each; in his second phase the feelers stir through them), `evade` (26: one long, low bound, both feet off the ground from its
 second frame to the end of the game's 3.2 m carry, landing crouched), `stagger` (34: jarred, the long arms flung out, the jaw dropped; made
-for each phase), `death` (80, below), `arrive` (160: bent over the book, he turns a page and lifts his dark eyes to you as he speaks),
+for each phase), `death` (80, below), `arrive` (372, 2026-12-23: bent over the book, he turns a page and lifts his dark eyes to you as he speaks; he hearkens to the
+whippoorwills, whose cries keep time with a dying breath in the tale; and he stoops to you over the book from all his eight feet),
 `phase` (150, below), `speak` (64, a loop the game lays over what plays while he speaks: the thick lips moving, slow), and his blows.
 `guardBreak` and `parried` play `stagger` (`BORROWS`).
 

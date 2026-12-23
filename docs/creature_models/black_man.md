@@ -63,6 +63,9 @@ him, held, and turned back; the robe alone stirs), `walk` (upright, long even st
 lengthen and he leans a little, no more), `turn`, four hurts (struck, he gives a little and no more). **His own**: `stagger`,
 `death`, the regard, the door and his five blows below. A step aside plays his run (`BORROWS.evade`). **Laid over whatever plays**:
 `phase`, his second phase's coming: he points, as he "merely pointed to a book of prodigious size", holds it, and lowers the arm.
+**His arrival** (`arrive`, 420 frames, 2026-12-23): his head bent to the page, still; it comes up; he changes his position, one foot and
+the other, and each is heard ("there was a clicking whenever he changed position": `snd_step`); the arm goes out and down to where the
+book is, for he "merely pointed"; and the hand is turned over, open, and waits.
 No `speak`: his face does not move to his words.
 
 ## His blows (as decided)
