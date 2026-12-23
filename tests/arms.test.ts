@@ -85,10 +85,10 @@ describe('the Arms page shows each weapon\'s numbers (playtest round 12)', () =>
     const axe = weaponStats(WEAPONS.axe);
     expect(axe).toContain('light 34');
     expect(axe).toContain('heavy 74');
-    expect(axe).toContain('lands in 0.25 s');
+    expect(axe).toContain('lands in 0.32 s');
     expect(axe).toContain('reach 1.5 m');
     expect(axe).toContain('20 stamina');
     expect(weaponStats(WEAPONS.axe, 1.2)).toContain('light 41');
-    expect(weaponStats(WEAPONS.razor)).toContain('lands in 0.10 s');
+    expect(weaponStats(WEAPONS.razor)).toContain('lands in 0.12 s');
   });
 });

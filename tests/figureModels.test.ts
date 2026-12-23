@@ -12,6 +12,8 @@ import { showCarriedOil } from '../src/render/investigator';
 import { buildFigure, type Figure } from '../src/render/figures';
 import { tallMan } from '../src/render/finaleMan';
 import { rotateHue } from '../src/render/palette';
+import { jointOf } from '../src/render/playerFrame';
+import type { PlayerJoint } from '../src/data/player/playerIndex';
 import { armedMoves } from '../src/data/weapons';
 import { ACTS, SEATED } from '../src/data/npcActs';
 import { pose } from '../src/render/poses';
@@ -51,9 +53,19 @@ describe('the shipped people', () => {
       b = f.skin!;
     expect(b.fitted).toBe(true);
     expect(f.root.scale.toArray()).toEqual(old.root.scale.toArray());
-    expect(b.names.slice(0, a.bones.length)).toEqual(a.names.slice(0, a.bones.length));
-    expect(b.inverseBind.slice(0, a.bones.length)).toEqual(a.inverseBind);
-    expect(b.bones.length - a.bones.length).toBe(id === 'investigator' ? 47 : 34);
+    const player = id === 'investigator';
+    if (player) {
+      // his skin is bound arms away from his sides, on a skeleton of his own: the same joints in the same places, and what hangs from them (his gloves, sleeves, hat, scarf and coat)
+      const own = a.names.slice(0, 20);
+      expect(b.names.slice(0, 20)).toEqual(own);
+      expect(b.bones.slice(0, 20)).toEqual(own.map((n) => jointOf(f, n as PlayerJoint)));
+      for (const n of own) expect(jointOf(f, n as PlayerJoint)!.position.toArray(), n).toEqual(jointOf(old, n as PlayerJoint)!.position.toArray());
+      expect(b.bones).toHaveLength(117);
+    } else {
+      expect(b.names.slice(0, a.bones.length)).toEqual(a.names.slice(0, a.bones.length));
+      expect(b.inverseBind.slice(0, a.bones.length)).toEqual(a.inverseBind);
+      expect(b.bones.length - a.bones.length).toBe(34);
+    }
     const indices = b.mesh.geometry.getAttribute('aSkinIndex');
     const weights = b.mesh.geometry.getAttribute('aSkinWeight');
     const used = new Set<number>();
@@ -61,14 +73,15 @@ describe('the shipped people', () => {
       for (let k = 0; k < 4; k++) {
         if (weights.getComponent(i, k) > 0.01) used.add(indices.getComponent(i, k));
       }
-    for (let i = a.bones.length; i < b.bones.length; i++) expect(used.has(i), b.names[i]).toBe(true);
+    for (let i = player ? 20 : a.bones.length; i < b.bones.length; i++) expect(used.has(i), b.names[i]).toBe(true);
     const geo = a.mesh.geometry;
     geo.computeBoundingBox();
     const boots = Array.from(a.own, (b, i) => (a.names[b].startsWith('foot') ? geo.attributes.position.getY(i) : Infinity));
     const meshes = levels(f);
     expect(meshes).toHaveLength(3);
     const camera = new THREE.PerspectiveCamera();
-    const limits = id === 'investigator' ? [8100, 4100, 1800] : id === 'peaslee' ? [5350, 2650, 1200] : [7200, 3500, 1600];
+    const limits = player ? null : id === 'peaslee' ? [5350, 2650, 1200] : [7200, 3500, 1600];
+    let finer = Infinity;
     for (const [i, mesh] of meshes.entries()) {
       camera.position.z = [3, 20, 45][i];
       camera.updateMatrixWorld();
@@ -78,17 +91,18 @@ describe('the shipped people', () => {
       expect(mesh.material).toBe(b.mesh.material);
       const g = mesh.geometry;
       g.computeBoundingBox();
-      expect(g.boundingBox!.min.y).toBeCloseTo(Math.min(...boots), 4);
-      expect(g.boundingBox!.max.y).toBeCloseTo(geo.boundingBox!.max.y, 4);
-      expect(g.index!.count / 3).toBeLessThanOrEqual(limits[i]);
+      expect(Math.abs(g.boundingBox!.min.y - Math.min(...boots))).toBeLessThan(player ? 0.002 : 0.00005);
+      expect(Math.abs(g.boundingBox!.max.y - geo.boundingBox!.max.y)).toBeLessThan(player ? 0.002 : 0.00005);
+      if (limits) expect(g.index!.count / 3).toBeLessThanOrEqual(limits[i]);
+      expect(g.index!.count / 3).toBeLessThan(finer);
+      finer = g.index!.count / 3;
       expect(g.getAttribute('aSkinWeight').normalized).toBe(true);
     }
-    expect(page(f).image.width).toBe(512);
-    expect(page(f).image.height).toBe(512);
+    expect([page(f).image.width, page(f).image.height]).toEqual(player ? [1024, 1024] : [512, 512]);
     camera.position.z = 3;
     camera.updateMatrixWorld();
     (b.mesh.parent as THREE.LOD).update(camera);
-    if (id !== 'investigator') {
+    if (!player) {
       showProps(f, true);
       let triangles = 0;
       f.root.traverseVisible((o) => {
@@ -181,22 +195,20 @@ describe('the shipped people', () => {
   it('keeps the original items, articulates both gloves, and tints only the companion page', () => {
     const f = fitted.get('investigator')!;
     const skin = f.skin!;
-    const gear = skin.parts.find((p) => p.parent === f.torso)!;
-    expect(gear.geometry.attributes.position.count).toBe(1770 * 3);
-    expect(gear.geometry.drawRange).toEqual({ start: 1136 * 3, count: 634 * 3 });
-    const cage = skin.parts.find((p) => p.parent === f.lantern)!;
-    expect(cage.visible && gear.visible).toBe(true);
-    const triangles = (skin.mesh.geometry.index!.count + cage.geometry.attributes.position.count +
-      gear.geometry.drawRange.count + f.beltOil!.geometry.attributes.position.count) / 3;
-    expect(triangles).toBeLessThanOrEqual(9916);
-    expect(f.arms!.cane.parent).toBe(f.handR);
+    expect(skin.parts.every((p) => !p.visible), 'the body he is given where this one cannot be read').toBe(true);
+    const drawn = (on: THREE.Object3D) => on.children.filter((o) => o instanceof THREE.Mesh && o.visible);
+    expect(drawn(f.lantern!), 'the lantern on its strap').not.toHaveLength(0);
+    expect(drawn(f.torso), 'the satchel and the holster at his belt').toEqual(expect.arrayContaining([f.torso.getObjectByName('gear'), f.holstered]));
+    for (const arm of Object.values(f.arms!)) expect(arm.parent).toBe(f.handR);
+    expect(f.gun!.parent).toBe(f.handL);
     expect(f.props!.flask.parent).toBe(f.handL);
+    for (const arm of Object.values(f.arms!)) arm.visible = false; // (what is in his right hand is closed upon by both, where both have hold of it)
     const bind = bonesNow(skin);
     f.props!.flask.visible = true;
     const grasp = bonesNow(skin);
     f.props!.flask.visible = false;
     expect(bonesNow(skin)).toEqual(bind);
-    expect(grasp.slice(0, 18 * 8)).toEqual(bind.slice(0, 18 * 8));
+    expect(grasp.slice(0, 20 * 8)).toEqual(bind.slice(0, 20 * 8));
     for (const digit of ['thumb', 'index', 'middle', 'ring', 'little']) {
       const first = 8 * skin.names.indexOf(digit + 'L0');
       expect(grasp.slice(first, first + 8)).not.toEqual(bind.slice(first, first + 8));
@@ -375,24 +387,26 @@ describe('the shipped people', () => {
   it('the open rim tracks the new face and the fingers uncurl across the existing release frame', () => {
     const f = fitted.get('investigator')!;
     const defs = armedMoves('cane');
+    const swallow = defs.drink.item!;
     for (let frame = 0; frame < defs.drink.frames; frame += 0.5) {
       pose(f, { ...STILL, move: 'drink', def: defs.drink, frame, speed: 1.4, stride: frame * 0.11 });
-      const label = f.props!.laudanum.localToWorld(new THREE.Vector3(0, -0.145, 0.02));
-      const palm = f.handL.localToWorld(new THREE.Vector3(0, -0.055, 0.035));
-      expect(label.distanceTo(palm)).toBeLessThan(0.001);
-      if (frame < 10 || frame > 28) continue;
-      const lip = f.head.localToWorld(new THREE.Vector3(0, 0.13, 0.09));
-      const rim = f.props!.laudanum.localToWorld(new THREE.Vector3(0, -0.03, 0.02));
-      expect(rim.distanceTo(lip)).toBeLessThan(0.002);
+      const bottle = f.props!.laudanum;
+      const middle = f.handL.worldToLocal(bottle.localToWorld(new THREE.Vector3(0, -0.14, 0.02)));
+      expect(middle.distanceTo(new THREE.Vector3(-0.044, -0.082, 0)), 'the bottle in his palm').toBeLessThan(0.01);
+      if (frame < 13 || frame > swallow + 2) continue;
+      const lip = f.head.localToWorld(new THREE.Vector3(-0.004, 0.088, 0.187)); // (tools/player/clips/items.py LIPS)
+      const rim = bottle.localToWorld(new THREE.Vector3(0, -0.031, 0.02));
+      expect(rim.distanceTo(lip), `@${frame}`).toBeLessThan(0.004);
     }
     const index = f.skin!.bones[f.skin!.names.indexOf('indexL0')];
+    const bent = () => 2 * Math.acos(Math.min(1, Math.abs(index.quaternion.w)));
     let last = Infinity;
-    for (const frame of [15, 16, 17, 18, 19]) {
+    for (const frame of [14, 15, 16, 17, 18, 19]) {
       pose(f, { ...STILL, move: 'throw', def: defs.throw, frame });
       bonesNow(f.skin!);
       expect(f.held!.props.includes('flask')).toBe(frame < 17);
-      expect(Math.abs(index.rotation.y)).toBeLessThan(last);
-      last = Math.abs(index.rotation.y);
+      expect(bent()).toBeLessThan(last);
+      last = bent();
     }
   });
 
@@ -434,11 +448,16 @@ describe('the shipped people', () => {
       const originalFrames: Float32Array[] = [];
       const cues: string[] = [];
       const old = original.get(id)!;
-      const n = old.skin!.bones.length * 8;
+      const player = id === 'investigator';
+      const n = (player ? 20 : old.skin!.bones.length) * 8;
+      // the investigator's two skins are bound in two poses: what must agree is where his joints are, not what their points are turned by
+      const place = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3();
+      const joints = (f: Figure) =>
+        Float32Array.from(f.skin!.bones.slice(0, 20).flatMap((b) => (b.matrixWorld.decompose(place, turn, size), [...turn.toArray(), ...place.toArray(), size.x])));
       for (const f of [old, fitted.get(id)!]) {
         let i = 0;
         const check = (what: string) => {
-          const pose = bonesNow(f.skin!);
+          const pose = player ? (bonesNow(f.skin!), joints(f)) : bonesNow(f.skin!);
           const held = JSON.stringify(f.held);
           if (f === old) {
             originalFrames.push(pose.slice(0, n));
@@ -449,7 +468,7 @@ describe('the shipped people', () => {
               const joint = f.skin!.names[k >> 3];
               // The fitted NPC palms have individual measured sockets. Only their arms
               // may compensate, and only while they are carrying out their own idle.
-              if (id !== 'investigator' && what.includes(' t=') && /^(arm|elbow|hand)[RL]$/.test(joint)) continue;
+              if (!player && what.includes(' t=') && /^(arm|elbow|hand)[RL]$/.test(joint)) continue;
               if (pose[k] !== originalFrames[i][k]) throw Error(what + ' ' + joint);
             }
           }

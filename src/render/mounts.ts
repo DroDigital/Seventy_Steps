@@ -40,6 +40,8 @@ export interface MountVisual {
   update(frame: MountFrame): void;
   /** The seat back that stands between the driver's lantern and the camera behind: the slab, and the part of the mount it is in the frame of; null for a mount without one. */
   back: { at: THREE.Object3D; slab: Slab } | null;
+  /** How far a motor car's steering wheel is turned, in radians: the driver's hands go with it. */
+  steering(): number;
   /** The reins from the driver's hands (in this mount's frame), after the driver is posed. */
   holdReins(hands: ReinHands, cue: RiderCue): void;
   dispose(): void;
@@ -72,6 +74,7 @@ export function createMount(id: MountId): MountVisual {
     w.spin.rotation.x = distance / w.radius;
   }
   return { root, seat: art.seat, materials, back: coach ? { at: coach.body, slab: SEAT_BACK } : car ? { at: car.body, slab: CAR_SEAT_BACK } : null,
+    steering: () => car?.steering.rotation.z ?? 0,
     holdReins(hands, cue) {
       if (coach) animateReins(coach, shown.time, shown.pace, hands, cue);
     },

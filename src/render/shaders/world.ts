@@ -1,4 +1,4 @@
-import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT, PLAYER_EYES_FRAG } from './figureSkin';
+import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT, PLAYER_EYES_FRAG, UNDER_COAT_PLACE } from './figureSkin';
 /**
  * World material GLSL (spec §2): Gouraud vertex lighting (ambient, moon, glow), the player's lantern
  * and the world's nearest lamps per pixel with a smooth falloff, PS1 vertex snapping, affine texture wobble (uv·w passed through,
@@ -229,6 +229,7 @@ ${MOVE_APPLY_GLSL}
 
   vec4 vp = viewMatrix * wp;
   vec4 clip = projectionMatrix * vp;
+${UNDER_COAT_PLACE}
 #ifndef NO_VERTEX_SNAP
   clip = snap(clip);
 #endif

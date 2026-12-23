@@ -26,7 +26,7 @@ import { pipeBeat } from './npcActs';
 import type { Smoker } from './pipeSmoke';
 import { actOf } from '../systems/npcLife';
 import { stockLeft } from '../systems/trade';
-import { cadence, GAIT, startPhase, STRIDE_START } from './stridePhase';
+import { cadence, GAIT, startPhase, STRIDE_START, walkersCadence } from './stridePhase';
 import { applyGaitLife, newGaitLife, stepGaitLife, type GaitLife } from './gaitLife';
 import { groundAbout, placeAt } from './actorPlace';
 import { FX_PREFIX } from './fightViews';
@@ -45,6 +45,7 @@ import { createMountViews } from './mountViews';
 import { lightFlame } from './lantern';
 import { lanternGain } from './lanternLife';
 import { isPilot, pilotOf } from '../systems/seats';
+import { newBearing, quicker, stepBearing, stepKneel, type Bearing } from './playerBearing';
 
 interface View {
   figure: Figure;
@@ -57,7 +58,7 @@ interface View {
   act: ActKind | null; // what a person was last doing, and how far into it they are (round 39)
   actK: number;
   life: Life; // what a person has that moves of itself: the head, the cloth, the eyes (personLife.ts; round 83)
-  drawnUntil: number; // the investigator's sword-cane stays drawn until this sim time (a blow draws it)
+  bearing: Bearing; // the investigator's: at his ease or on guard, the sword-cane drawn or not (playerBearing.ts)
   lead: boolean; // which boot a walk next begins with (2026-11-28: the stride waits at a first step while the figure stands; stridePhase.ts)
   gait?: GaitLife; // the investigator's weight as he goes (2026-11-28, gaitLife.ts)
   react: HitReact; // round 116: the springs a blow taken sets rocking (hitReact.ts), and the lantern's live pendulum (lanternSwing.ts)
@@ -148,7 +149,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
         } else figure.root.add(shadow);
       }
       scene.add(figure.root);
-      views.set(id, { figure, stride: startPhase(false), lead: false, speed: 0, lastTime: 0, hitAt: -Infinity, blend: createPoseBlend(figure), kneel: 0, act: null, actK: 0, life: newLife(), drawnUntil: -Infinity, react: newHitReact(), swing: newSwing(), cloth: createPlayerCloth(figure), travelX: 0, travelZ: 1 });
+      views.set(id, { figure, stride: startPhase(false), lead: false, speed: 0, lastTime: 0, hitAt: -Infinity, blend: createPoseBlend(figure), kneel: 0, act: null, actK: 0, life: newLife(), bearing: newBearing(), react: newHitReact(), swing: newSwing(), cloth: createPlayerCloth(figure), travelX: 0, travelZ: 1 });
     }
     for (const [id, v] of views) {
       if (g.ecs.c.model.has(id)) continue;
@@ -188,8 +189,11 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     else v.speed += (pace - v.speed) * Math.min(1, dt * FEEDBACK.strideEase);
     if (v.speed < STRIDE_START.still) { // standing: the stride waits where a first step begins, the other boot to lead next time (it ran on at a stand, so a walk began wherever in a stride that had got to)
       if (v.stride !== startPhase(v.lead)) v.stride = startPhase((v.lead = !v.lead));
-    } else v.stride += 2 * Math.PI * cadence(v.speed) * dt;
-    if (id === g.player.id) [GAIT.phase, GAIT.hz, GAIT.serial] = [v.stride, cadence(v.speed), GAIT.serial + 1]; // (the footfalls heard and printed fall as these boots do)
+    }
+    const pilot = pilotOf(g, id); // the investigator's hand, or a companion's (local co-op: systems/seats.ts)
+    const hz = pilot ? cadence(v.speed) * quicker(v.bearing.guarding, v.bearing.back, v.travelX) : walkersCadence(v.speed);
+    if (v.speed >= STRIDE_START.still) v.stride += 2 * Math.PI * hz * dt;
+    if (id === g.player.id) [GAIT.phase, GAIT.hz, GAIT.serial] = [v.stride, hz, GAIT.serial + 1]; // (the footfalls heard and printed fall as these boots do)
     v.lastTime = time;
     const speed = v.speed;
 
@@ -206,8 +210,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       const u = (time - rising.at) / rising.seconds; // a rise of its own length, whatever the frame rate: the pose stages its parts (poses.ts)
       v.kneel = Math.min(v.kneel, 1 - Math.min(1, Math.max(0, u)));
       if (u >= 1) rising = null;
-    } else v.kneel += ((kneeling ? 1 : 0) - v.kneel) * Math.min(1, dt * 3);
-    if (v.kneel < 0.004 && !kneeling) v.kneel = 0; // up: the walk is the walk's again
+    } else v.kneel = stepKneel(v.kneel, kneeling, speed > 0.2, dt);
     let act: { kind: ActKind; k: number } | undefined;
     if (person) { // sitting down to it, standing up from it, as they take it up and put it down (round 39)
       const doing = actOf(g, id);
@@ -219,7 +222,6 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     const falling = id === g.player.id && move !== 'death' ? g.player.falling : null; // over an edge, before the death at the foot of it (round 54)
     const water = falling?.water;
     const drop = falling ? { t: (falling.frame + alpha) / SIM.hz, spin: falling.spin, sea: water ? { since: water.entered < 0 ? -1 : (falling.frame + alpha - water.entered) / SIM.hz, held: water.grab < 0 ? 0 : (falling.frame + alpha - water.grab) / SIM.hz } : undefined } : undefined;
-    const pilot = pilotOf(g, id); // the investigator's hand, or a companion's (local co-op: systems/seats.ts)
     const poseFrame = v.blend.watch(move, guard, time, frame, pilot?.weapon, pilot ? def : undefined, stopped);
     if (pilot) {
       // Preserve the last direction while coasting to a stop. A reversal passes
@@ -232,8 +234,16 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
         v.travelX += ((dx*c-dz*s)/distance-v.travelX)*k;
         v.travelZ += ((dz*c+dx*s)/distance-v.travelZ)*k;
       }
+      const lock = g.coop && id === g.coop.seat.id ? g.coop.lock : g.lock;
+      stepBearing(v.bearing, dt, time, {
+        locked: lock.target !== null, guard, moving: speed > 0.2, way: Math.atan2(v.travelX, v.travelZ),
+        engaged: guard || since < 0.2 || !!(def?.hit || def?.parry || def?.shot) || move === 'stagger' || move === 'parried' || move === 'guardBreak',
+        blade: !!(def?.hit || def?.parry),
+        resting: kneeling || !!inCutscene || (id === g.player.id && !!g.player.mount.active),
+      });
     }
-    pose(f, { move, def, frame: poseFrame, speed, travelX: v.travelX, travelZ: v.travelZ, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root), kneel: v.kneel, act, drop, weapon: pilot?.weapon });
+    const b = v.bearing;
+    pose(f, { move, def, frame: poseFrame, speed, travelX: v.travelX, travelZ: v.travelZ, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root), kneel: v.kneel, act, drop, weapon: pilot?.weapon, hz, back: b.back, fight: b.fight, guarding: b.guarding, draw: b.draw });
     if (id === g.player.id) (applyGrasp(f.handR), setFinaleHand(f.handR));
     if (f.pipe && f.mouth && isPostLean(v.act) && v.actK > 0.6) { // a smoker at his pipe: the smoke is drawn from it (pipeSmoke.ts)
       f.root.updateMatrixWorld(true);
@@ -251,11 +261,10 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     }
     v.blend.apply(time, inCutscene && stopped);
     if (f.rig === 'humanoid') (stepHitReact(v.react, dt), applyHitReact(f, v.react)); // (over the pose and its easing: a spring is its own)
-    if (f.arms && pilot) { // the weapon in hand: the sword-cane's blade is drawn for a blow and sheathed a little after (his clips say when: playerPose.ts)
-      if (f.held?.drawn) v.drawnUntil = time + 0.7;
-      else if (guard) v.drawnUntil = -Infinity; // blocking ends any lingering draw after a strike
-      const shown = pilot.weapon === 'cane' && time < v.drawnUntil ? 'cane_drawn' : pilot.weapon;
-      for (const [w, m] of Object.entries(f.arms)) m.visible = w === shown;
+    if (f.arms && pilot) { // the weapon in hand: the sword-cane's blade is out for as long as the fight lasts, its sheath in his other hand or through his belt (playerPose.ts)
+      const shown = pilot.weapon === 'cane' && f.held?.drawn ? 'cane_drawn' : pilot.weapon;
+      for (const [w, m] of Object.entries(f.arms)) m.visible = w === shown && !f.held?.bare;
+      if (f.tucked) f.tucked.visible = !!f.held?.tucked;
     }
     if (f.props && pilot) for (const [name, m] of Object.entries(f.props)) m.visible = !!f.held?.props.includes(name); // what the off-hand takes up
     if (pilot) showCarriedOil(f, pilot.oil, move === 'throw');
@@ -264,9 +273,11 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       f.gun.visible = drawn;
       if (f.holstered) f.holstered.visible = !drawn;
     }
-    if (id === g.player.id) (mounts.place(f, time, dt, alpha), swingLantern(f, v.swing, time, !!a && a.hitstop > 0));
-    else if (pilot) swingLantern(f, v.swing, time, !!a && a.hitstop > 0); // (a companion's lantern swings as it goes, unlit: the light is the investigator's) // (round 116: the lantern swung from how his belt truly moves)
-    v.cloth?.(time, !!a && a.hitstop > 0, sheltered);
+    let cushion: number | undefined; // what he sits on, driving
+    const foot = falling || (id === g.player.id && g.player.mount.active) ? undefined : f.root.position.y; // the ground his lantern comes down on: none in a fall or aboard
+    if (id === g.player.id) (cushion = mounts.place(f, time, dt, alpha), swingLantern(f, v.swing, time, !!a && a.hitstop > 0, foot));
+    else if (pilot) swingLantern(f, v.swing, time, !!a && a.hitstop > 0, foot); // (a companion's lantern swings as it goes, unlit: the light is the investigator's) // (round 116: the lantern swung from how his belt truly moves)
+    v.cloth?.(time, !!a && a.hitstop > 0, sheltered, cushion);
     const flash = isPilot(g, id) ? 0 : FEEDBACK.flashLevel * Math.max(0, 1 - since / FEEDBACK.flashSeconds); // the investigator never blinks (hurtFx.ts)
     for (const m of f.materials) m.uniforms.uEmissive.value = (m.userData.emissive as number) + flash;
     if (f.rig === 'echo') glow = glowAt.set(f.root.position.x, f.root.position.y + FEEDBACK.echoGlowHeight, f.root.position.z);

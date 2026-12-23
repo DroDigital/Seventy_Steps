@@ -1,7 +1,7 @@
 """A small solid-modelling kit for the investigator (tools/player/model.py): the figures' own forms (src/render/bodyKit.ts: a convex hull of eight corners, each
 shaved into three, so every edge has a chamfer) and a few more for what a body needs and a box does not give: a loft through rings (a sleeve, a coat, a
 skull), a lathe, a wedge. Pure numpy + scipy, no Blender: a `Shape` is vertices, triangles and one colour for each triangle, in the joint's own frame
-(game axes: y up, +z ahead, the figure's left at +x), so a part is written as the TypeScript writes it and built by tools/player/build_blend.py.
+(game axes: y up, +z ahead, the figure's left at +x), so a part is written as the TypeScript writes it, and baked by bake.py.
 Faces wind counter-clockwise seen from outside.
 """
 import numpy as np

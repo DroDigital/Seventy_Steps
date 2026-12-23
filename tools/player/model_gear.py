@@ -80,6 +80,7 @@ def flame():
 # High on the waist of the fitted coat, with the loop sewn into the belt.
 HOLSTER = (.112, .184, .144)
 OIL = (-.11, .164, .15)
+IN_HOLSTER = (HOLSTER[0], HOLSTER[1] - .012, HOLSTER[2] - .004)  # where the back of the revolver's lock stands in it (model_revolver.py)
 
 
 def holster():
@@ -138,46 +139,6 @@ def flash():
             spark = hull_points([(.016,0,0),(-.014,0,0),(0,.005,.003),(0,0,-.005),(0,-.005,.003)],gold)
             shapes.append(spark.turn(rz=-.75).move(length+.025,-reach-.064,.008).turn(ry=turn))
     return shapes
-
-
-def holstered_grip():
-    hx, hy, hz = HOLSTER
-    return [trim(slab(.044,.075,.052,hx,hy-.01,hz-.006,WALNUT,rx=.3,r=.006)),
-            bevel(.036,.024,.052,hx,hy+.032,hz-.03,OXIDE,.004),
-            slab(.046,.009,.054,hx,hy+.016,hz+.001,GILT,rx=.3,r=.002)]
-
-
-def revolver():
-    """The revolver in the hand, its bore along -y: grip, frame, six-chambered drum, barrel and sight (the tip at about y = -0.30; the flash sits there)."""
-    wood, steel = WALNUT, OXIDE
-    base = [bevel(0.045, 0.1, 0.06, 0, -0.06, 0.035, wood, 0.008),  # the grip
-            bevel(0.05, 0.05, 0.075, 0, -0.125, 0.03, steel, 0.008),  # the frame
-            lathe([(-0.196, 0.03), (-0.13, 0.03)], shade(steel, 1.12), n=12, cz=0.03),  # the drum
-            lathe([(-0.30, 0.0105), (-0.196, 0.0135)], steel, n=12, cz=0.03),  # the barrel
-            box(0.01, 0.018, 0.012, 0, -0.29, 0.046, shade(bone, 1.1)),  # the front sight
-            bevel(0.016, 0.03, 0.03, 0, -0.1, 0.075, steel, 0.004),  # the trigger guard
-            box(0.014, 0.02, 0.02, 0, -0.1, -0.008, shade(steel, 0.8))]  # the hammer
-
-    # Period prop finish. A tarnished nickel edge with brass inlay and a walnut inset.
-    # Rake the walnut silhouette around the existing wrist contact. Keep all clip markers.
-    def inset(piece):
-        return piece.move(y=.105,z=-.032).turn(rx=-.99).move(y=-.105,z=.032)
-    base[0] = inset(base[0])
-    s = [trim(piece,NICKEL) for piece in base]
-    for y,r,tone in [(-.299,.012,NICKEL),(-.29,.012,PATINA),(-.203,.015,NICKEL),
-                     (-.195,.031,GILT),(-.189,.031,INK),(-.14,.031,INK),(-.134,.031,NICKEL)]:
-        s.append(cylinder(r,r,.004,y,tone,n=12,cz=.03))
-    for k in range(10):
-        s.append(box(.003,.035,.002,0,0,.03,INK).turn(ry=k*np.pi/5).move(y=-.165,z=.03))
-    for sign in (-1,1):
-        s.append(inset(bevel(.007,.079,.049,.022*sign,-.057,.035,WALNUT*1.35,.003)))
-        s.append(inset(cylinder(.009,.009,.003,0,GILT,n=10).turn(rz=np.pi/2).move(.026*sign,-.032,.035)))
-        s.append(inset(box(.002,.009,.009,.028*sign,0,0,PATINA).turn(rx=.785).move(y=-.032,z=.035)))
-        s.append(bevel(.003,.026,.057,.025*sign,-.122,.03,NICKEL,.001))
-        for j in range(4):
-            s.append(inset(box(.002,.003,.022,.026*sign,0,0,PATINA).turn(rx=.46).move(y=-.081+.01*j,z=.035)))
-    return s
-
 
 
 def oil_loop():

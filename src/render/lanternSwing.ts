@@ -4,10 +4,12 @@
  * have been, and knew nothing of a turn on the spot, a start or a stop, a blow that knocked him back, a jolt of the rig he rides or a fall.
  * Here the same pendulum (its length, damping, push, the soft stop at his hip and its most swing are lantern.py's) is solved each frame
  * from the way the pivot at his belt truly moves through the world, after his pose is made, and carries on across one move into the next.
- * Render only.
+ * 2026-12-23: and it knows the ground: where his belt comes too low for it to hang, in a roll, a deep kneel or as he falls, it is tipped over,
+ * away from him, and lies on its side. Render only.
  */
 
 import * as THREE from 'three';
+import { smoothstep } from './figureJoints';
 import type { Figure } from './figures';
 
 export const LANTERN_SWING = {
@@ -19,6 +21,9 @@ export const LANTERN_SWING = {
   wall: -0.2, // the tilt toward his body at which his hip stops it (IN_WALL: x is his left, where it hangs)
   step: 1 / 240, // seconds: the longest step of the solve (lantern.py: four to a 60 Hz frame)
   leap: 1.5, // metres the pivot moves in a frame before it is taken for a journey, not a swing
+  reach: 0.347, // metres from the pivot to the lantern's foot, and the foot's radius (model_gear.py)
+  foot: 0.07,
+  near: 0.05, // how much before it would touch the ground it begins to be tipped
 };
 
 const W0 = Math.sqrt(9.81 / LANTERN_SWING.length);
@@ -58,12 +63,21 @@ export function stepSwing(s: Swing, ax: number, az: number, dt: number): void {
   }
 }
 
+/** How far over the lantern has to be, radians, to lie on ground that is `high` metres under its pivot: nothing while it can hang, a right angle and more as its pivot comes down to the ground. */
+export function tipOver(high: number): number {
+  const { reach, foot, near } = LANTERN_SWING;
+  const corner = Math.hypot(reach, foot), lean = Math.atan2(foot, reach); // (it stands on the rim of its foot as it goes over)
+  if (high >= reach) return 2 * lean * (1 - smoothstep(reach, reach + near, high));
+  return lean + Math.acos(Math.max(-0.2, high / corner));
+}
+
 const [pivot, v, acc, fwd, down, dir] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(0, -1, 0), new THREE.Vector3()];
+const out = new THREE.Vector3();
 const [torso, hang, turn] = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()];
 const UP = new THREE.Vector3(0, 1, 0);
 
-/** Swings the figure's lantern from the way its pivot has moved since the last frame drawn (its pose made and placed: the figure's world matrices are brought up to date). `still`: the figure is held in a blow's hitstop and shaken, which is no motion of its own. */
-export function swingLantern(f: Figure, s: Swing, time: number, still = false): void {
+/** Swings the figure's lantern from the way its pivot has moved since the last frame drawn (its pose made and placed: the figure's world matrices are brought up to date). `still`: the figure is held in a blow's hitstop and shaken, which is no motion of its own; `floor`: how high the ground under it is, where there is any to lie on. */
+export function swingLantern(f: Figure, s: Swing, time: number, still = false, floor?: number): void {
   if (!f.lantern) return;
   f.root.updateMatrixWorld(true);
   f.lantern.getWorldPosition(pivot);
@@ -88,7 +102,13 @@ export function swingLantern(f: Figure, s: Swing, time: number, still = false): 
     s.seen = 2;
     s.at.copy(pivot);
   }
-  dir.set(s.x, -1, s.z).normalize();
-  hang.setFromUnitVectors(down, dir).premultiply(turn.setFromAxisAngle(UP, yaw)); // plumb but for its swing, turned with his torso
+  turn.setFromAxisAngle(UP, yaw);
+  dir.set(s.x, -1, s.z).normalize().applyQuaternion(turn);
+  const over = floor === undefined ? 0 : tipOver(pivot.y - floor);
+  if (over > 0 && Math.acos(Math.min(1, -dir.y)) < over) { // on the ground: over to the side it is on of him, and the way it was swinging
+    f.body.getWorldPosition(out).subVectors(pivot, out).setY(0).normalize().multiplyScalar(0.3).add(dir).setY(0).normalize();
+    dir.copy(out).multiplyScalar(Math.sin(over)).setY(-Math.cos(over));
+  }
+  hang.setFromUnitVectors(down, dir).multiply(turn); // plumb but for its swing, turned with his torso
   f.lantern.quaternion.copy(torso.invert()).multiply(hang); // in the torso's own frame, which it hangs from
 }

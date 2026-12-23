@@ -29,14 +29,14 @@ def knob(c):
 
 def cane_stick():
     """The sword-cane as it is carried: a black lacquered stick, a silver knob over the fist, a silver collar where the blade seats, a thin brass band and a silver
-    ferrule shod with iron."""
+    ferrule shod with iron. (2026-12-22: ten centimetres longer, a stick a man of his height can lean on, and one the blade in it fits; how far that reaches is as it was.)"""
     return [*knob(SILVER),
             lathe([(-0.112, 0.0158), (-0.06, 0.0165), (-0.03, 0.016)], EBONY, n=10, cz=G),  # the grip, in the fist
             lathe([(-0.124, 0.0182), (-0.118, 0.0192), (-0.11, 0.0192), (-0.105, 0.0175)], SILVER, n=10, cz=G),  # the collar the blade's grip seats in
-            lathe([(-0.8, 0.0142), (-0.45, 0.0158), (-0.124, 0.0172)], EBONY, n=10, cz=G),  # the sheath
+            lathe([(-0.903, 0.0138), (-0.5, 0.0156), (-0.124, 0.0172)], EBONY, n=10, cz=G),  # the sheath
             lathe([(-0.47, 0.0164), (-0.462, 0.017), (-0.455, 0.0164)], BRASS, n=10, cz=G),
-            lathe([(-0.835, 0.006), (-0.828, 0.0115), (-0.818, 0.0135), (-0.78, 0.0152), (-0.772, 0.0148)], SILVER, n=10, cz=G),  # the ferrule
-            lathe([(-0.837, 0.0), (-0.834, 0.007)], IRON, n=10, cz=G)]
+            lathe([(-0.938, 0.006), (-0.931, 0.0115), (-0.921, 0.0133), (-0.883, 0.015), (-0.875, 0.0146)], SILVER, n=10, cz=G),  # the ferrule
+            lathe([(-0.94, 0.0), (-0.937, 0.007)], IRON, n=10, cz=G)]
 
 
 def cane_blade():
@@ -47,6 +47,16 @@ def cane_blade():
             lathe([(-0.112, 0.0158), (-0.06, 0.0165), (-0.03, 0.016)], EBONY, n=10, cz=G),
             lathe([(-0.124, 0.0182), (-0.118, 0.0192), (-0.11, 0.0192), (-0.105, 0.0175)], SILVER, n=10, cz=G),
             blade(secs, STEEL, tip=(0, -0.9, G))]
+
+
+def cane_sheath():
+    """What the blade is drawn from, the stick's lower part, as his left hand has it in a fight (2026-12-22): held by its mouth, to beat a blow aside with."""
+    return [lathe([(0.0, 0.0125), (0.004, 0.0165), (-0.004, 0.0186), (-0.014, 0.0186), (-0.018, 0.0172)][::-1], SILVER, n=10, cz=G),  # its collar
+            lathe([(-0.045, 0.0), (-0.004, 0.0118), (0.0, 0.0125)], shade(EBONY, 0.25), n=10, cz=G),  # the dark of its mouth
+            lathe([(-0.779, 0.0138), (-0.376, 0.0156), (-0.016, 0.0172)], EBONY, n=10, cz=G),
+            lathe([(-0.346, 0.0164), (-0.338, 0.017), (-0.331, 0.0164)], BRASS, n=10, cz=G),
+            lathe([(-0.814, 0.006), (-0.807, 0.0115), (-0.797, 0.0133), (-0.759, 0.015), (-0.751, 0.0146)], SILVER, n=10, cz=G),
+            lathe([(-0.816, 0.0), (-0.813, 0.007)], IRON, n=10, cz=G)]
 
 
 # The head from the poll forward to the edge: at each z (back of the eye to the bit) the head's span along the haft (y from the hand's side to the haft's end) and
@@ -67,11 +77,11 @@ def axe_head(iron, bright):
 
 
 def axe():
-    """A woodsman's felling axe: a hickory haft with a gentle swell and a fawn's-foot knob behind the little finger, a forged head on its end with a poll, a long
-    bearded bit ground bright along its edge, and the iron wedge in the eye."""
+    """A woodsman's felling axe: a hickory haft with a gentle swell, long enough behind the right hand for the left (2026-12-22: it takes two hands) and ending in a fawn's-foot knob, a
+    forged head on its end with a poll, a long bearded bit ground bright along its edge, and the iron wedge in the eye."""
     hickory = shade(mix(rust, bone, 0.4), 1.25)
-    haft = [ring(0.052, 0.011, 0.014, 0, G - 0.008), ring(0.045, 0.0165, 0.025, 0, G - 0.011), ring(0.03, 0.017, 0.026, 0, G - 0.008),
-            ring(0.012, 0.0145, 0.019, 0, G - 0.002), ring(-0.02, 0.0132, 0.0172, 0, G), ring(-0.1, 0.0138, 0.0178, 0, G), ring(-0.3, 0.0124, 0.0162, 0, G + 0.003),
+    haft = [ring(0.248, 0.011, 0.014, 0, G - 0.012), ring(0.241, 0.0165, 0.025, 0, G - 0.015), ring(0.226, 0.017, 0.026, 0, G - 0.012),
+            ring(0.208, 0.0145, 0.019, 0, G - 0.006), ring(0.17, 0.0132, 0.0172, 0, G - 0.002), ring(0.08, 0.0134, 0.0172, 0, G), ring(-0.02, 0.0132, 0.0172, 0, G), ring(-0.1, 0.0138, 0.0178, 0, G), ring(-0.3, 0.0124, 0.0162, 0, G + 0.003),
             ring(-0.5, 0.0124, 0.0166, 0, G + 0.002), ring(-0.66, 0.0138, 0.0188, 0, G), ring(-0.78, 0.0142, 0.0196, 0, G), ring(-0.921, 0.0142, 0.0196, 0, G)]
     return [outward(loft(haft, hickory)),
             axe_head(IRON, BRIGHT),
@@ -143,3 +153,18 @@ def cutlass():
 
 
 WEAPONS = {'cane': ('wood', cane_stick), 'cane_drawn': ('cloth', cane_blade), 'axe': ('wood', axe), 'razor': ('cloth', razor), 'rapier': ('cloth', rapier), 'cutlass': ('cloth', cutlass)}
+
+
+def ends(weapon):
+    """[(x, y, z)]: the corners of a weapon's far end, whichever of them would touch the ground first as it is held one way and another."""
+    v = np.concatenate([p.v for p in WEAPONS[weapon][1]()])
+    found = {}
+    for a in np.radians(np.arange(-75, 76, 15)):
+        for b in np.radians((-35, 0, 35)):
+            i = int((v @ np.array([np.sin(b), -np.cos(a) * np.cos(b), np.sin(a) * np.cos(b)])).argmax())
+            found[tuple(np.round(v[i], 3))] = True
+    kept = []
+    for p in sorted((tuple(float(x) for x in p) for p in found if p[1] < -0.2), key=lambda p: p[1]):
+        if all(np.linalg.norm(np.subtract(p, q)) > 0.012 for q in kept):
+            kept.append(p)
+    return kept

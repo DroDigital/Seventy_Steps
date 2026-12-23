@@ -1,0 +1,286 @@
+/**
+ * The skirts of the investigator's coat as cloth (2026-12-22): two sheets of seven columns by five nodes, from the belt to the hem, that lap in front and part behind. The top row is
+ * sewn to the belt; the rest are points of heavy wool that fall, drag in the air they are carried through, keep their lengths, may fold but not stretch, are kept out by the legs
+ * and the ground, and are drawn a little toward the way the coat was cut to hang. Solved by positions in many small steps, so it neither bursts nor depends on the picture's rate.
+ * Each node has a side of his legs it belongs on, the way it faces as he stands, and is put out of a leg that way and no other: so a stride, a tumble or a step across himself
+ * always finds the cloth about his legs, never between them; and what has been caught on the wrong side is drawn back over the leg, and gains no speed by it.
+ * Pure: no Three.js; places are in the world, in metres. (Written flat, without small arrays: it runs some thousand times a frame.)
+ */
+
+export const COLUMNS = 7;
+export const NODES = 5; // down a column, from the belt to the hem
+const SHEETS = 2; // his right cloth, then his left, each from his right to his left as seen from within
+const SHEET = COLUMNS * NODES;
+export const POINTS = SHEETS * SHEET;
+
+export const COAT = {
+  hz: 240, // substeps a second
+  passes: 2, // over the constraints, each substep
+  gravity: 9.81,
+  drag: [0.4, 0.15], // 1/s and 1/m: a run lifts the tails a little, a sprint streams them behind him
+  cut: [0, 420, 52, 20, 10], // 1/s², by node: how firmly it is drawn to where the cut would have it
+  settle: [0, 24, 6, 3.4, 2.6], // 1/s, by node: how fast it stops swinging about its body
+  fold: 0.72, // the least of its width a panel may be pressed to
+  droop: [0.5, 0.34, 0.22, 0.12], // the least share of each length, from the belt down, that lies the way it falls: so it flies out behind him and never over his belt, lining outward
+  swing: [0, 0.1, 0.27, 0.44, 0.6], // metres, by node, from where the cut has it: beyond this it is held back
+  through: 0.02, // metres a substep: how fast a fold caught on the wrong side of a leg is drawn back over it...
+  deep: 0.035, // ...and how far in it must be to be caught there, not merely pressed
+  reach: 0.4, // metres the two front edges may part, at the hem
+  rub: 0.5, // the share of its slide along the ground a node loses in a substep
+  fastest: 14, // m/s about the body
+  // no real coat is ever in a dodge as quick as a game's: what is harder or faster than these, the cloth is carried through with him
+  felt: 22, // m/s² along the ground
+  sink: 5, // m/s² downward: less than its weight, so that it never floats as he drops
+  breeze: 6.6, // m/s of air
+  kick: 0.8, // the share of a leg's push that moves the cloth and does not throw it
+  flutter: 0.28, // of the air's push, shaken across the cloth
+} as const;
+
+/** Numbers a leg's bone takes in `CoatFrame.legs`: an end and its radius, twice, then which way its own left and its front face. His right leg's two bones, then his left's. */
+export const LEG = 14;
+const BONES = 4;
+
+export interface CoatCloth {
+  p: Float32Array; // where each node is
+  v: Float32Array;
+  /** The lengths it was cut to: down each column, and across each row. */
+  down: Float32Array;
+  across: Float32Array;
+  /** Which way each node faces as he stands: level, by his left and his front. */
+  home: Float32Array;
+  pin: Float32Array; // the last frame's sewn row and cut, from which the substeps go on to this frame's
+  legs: Float32Array;
+  hips: Float32Array; // and how fast his hips went, m/s
+}
+
+export interface CoatFrame {
+  /** Where the cut has each node now, the top row sewn there. */
+  cut: Float32Array;
+  legs: Float32Array;
+  floor: number;
+  /** Which way it falls: down, or, as he tumbles, along his legs. */
+  fall: readonly [number, number, number];
+  wind: readonly [number, number, number];
+  time: number;
+}
+
+/** A cloth cut to `rest` (each node's place as he stands: xyz by sheet, column, node; his hips' middle at x = z = 0). */
+export function createCoat(rest: Float32Array): CoatCloth {
+  const down = new Float32Array(POINTS);
+  const across = new Float32Array(POINTS);
+  const home = new Float32Array(2 * POINTS);
+  const dist = (i: number, j: number): number => Math.hypot(rest[3 * i] - rest[3 * j], rest[3 * i + 1] - rest[3 * j + 1], rest[3 * i + 2] - rest[3 * j + 2]);
+  for (let i = 0; i < POINTS; i++) {
+    const k = i % NODES;
+    if (k + 1 < NODES) down[i] = dist(i, i + 1);
+    if ((i % SHEET) + NODES < SHEET) across[i] = dist(i, i + NODES);
+    const x = rest[3 * i], z = rest[3 * i + 2] - 0.025;
+    const r = Math.hypot(x, z);
+    home[2 * i] = x / r;
+    home[2 * i + 1] = z / r;
+  }
+  return { p: rest.slice(), v: new Float32Array(3 * POINTS), down, across, home, pin: rest.slice(), legs: new Float32Array(BONES * LEG), hips: new Float32Array(3) };
+}
+
+/** Moves i and j to be no more than `length` apart and no less than `least`. A sewn node (weight 0) stays. */
+function hold(p: Float32Array, i: number, j: number, wi: number, length: number, least: number, stiff: number): void {
+  const a = 3 * i, b = 3 * j;
+  const x = p[b] - p[a], y = p[b + 1] - p[a + 1], z = p[b + 2] - p[a + 2];
+  const d = Math.sqrt(x * x + y * y + z * z);
+  if (d < 1e-9) return;
+  const want = d > length ? length : d < least ? least : d;
+  if (want === d) return;
+  const k = (stiff * (d - want)) / (d * (wi + 1));
+  p[a] += x * k * wi;
+  p[a + 1] += y * k * wi;
+  p[a + 2] += z * k * wi;
+  p[b] -= x * k;
+  p[b + 1] -= y * k;
+  p[b + 2] -= z * k;
+}
+
+const legs = new Float32Array(BONES * LEG); // this substep's
+const before = new Float32Array(3 * POINTS);
+const target = new Float32Array(3 * POINTS);
+const caught = new Uint8Array(POINTS);
+const push = new Float32Array(3);
+
+/** How far a point of the cloth that faces (hx, hz) must go, the way it faces, to have both legs behind it: into `push`. Returns the furthest any one of their bones puts it, metres. */
+function outOf(x: number, y: number, z: number, hx: number, hz: number): number {
+  let most = 0;
+  push[0] = push[1] = push[2] = 0;
+  for (let l = 0; l < BONES * LEG; l += LEG) {
+    const bx = legs[l + 4] - legs[l], by = legs[l + 5] - legs[l + 1], bz = legs[l + 6] - legs[l + 2];
+    const px = x + push[0] - legs[l], py = y + push[1] - legs[l + 1], pz = z + push[2] - legs[l + 2];
+    let t = (px * bx + py * by + pz * bz) / (bx * bx + by * by + bz * bz + 1e-9);
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const r = legs[l + 3] + (legs[l + 7] - legs[l + 3]) * t;
+    const nx = hx * legs[l + 8] + hz * legs[l + 11], ny = hx * legs[l + 9] + hz * legs[l + 12], nz = hx * legs[l + 10] + hz * legs[l + 13];
+    const dx = px - bx * t, dy = py - by * t, dz = pz - bz * t;
+    const along = dx * nx + dy * ny + dz * nz;
+    if (along >= r) continue;
+    const beside = r * r - (dx * dx + dy * dy + dz * dz - along * along);
+    if (beside <= 0) continue;
+    const k = Math.sqrt(beside) - along;
+    if (k <= 0) continue;
+    push[0] += nx * k;
+    push[1] += ny * k;
+    push[2] += nz * k;
+    if (k > most) most = k;
+  }
+  return most;
+}
+
+/** A node put out of a leg it is `deep` in: a pressed fold at once, and carried, not thrown, for `kick` of the way; one with the leg come right into it a little at a time, and gains nothing by it. */
+function shove(p: Float32Array, a: number, deep: number): void {
+  const pressed = deep <= COAT.deep;
+  const share = pressed ? 1 : COAT.through / (COAT.passes * deep);
+  const kick = pressed ? COAT.kick : 1;
+  for (let x = 0; x < 3; x++) {
+    p[a + x] += push[x] * share;
+    before[a + x] += push[x] * share * kick;
+  }
+}
+
+function constrain(c: CoatCloth, fall: readonly [number, number, number]): void {
+  const { p, down, across, home } = c;
+  const [fx, fy, fz] = fall;
+  for (let i = 0; i < POINTS; i++) {
+    const k = i % NODES;
+    if (k + 1 < NODES) {
+      const a = 3 * i;
+      const short = COAT.droop[k] * down[i] - ((p[a + 3] - p[a]) * fx + (p[a + 4] - p[a + 1]) * fy + (p[a + 5] - p[a + 2]) * fz);
+      if (short > 0) {
+        p[a + 3] += fx * short;
+        p[a + 4] += fy * short;
+        p[a + 5] += fz * short;
+      }
+      hold(p, i, i + 1, k ? 1 : 0, down[i], down[i], 1);
+    }
+    if (k && across[i]) hold(p, i, i + NODES, 1, across[i] * 1.01, across[i] * COAT.fold, 0.7);
+  }
+  // buttoned in front as far as the hips, and free below but for the reach of the cloth; sewn behind down to the vent
+  for (let k = 1; k < NODES; k++) {
+    hold(p, SHEET - NODES + k, SHEET + k, 1, 0.055 + (COAT.reach * (k - 1)) / (NODES - 2), 0, 0.6);
+    if (k < 3) hold(p, k, POINTS - NODES + k, 1, 0.012, 0, 0.8);
+  }
+  for (let i = 0; i < POINTS; i++) {
+    const k = i % NODES, a = 3 * i;
+    if (!k) continue;
+    // no further from the way it is cut than cloth sewn at the waist can swing
+    const x = p[a] - target[a], y = p[a + 1] - target[a + 1], z = p[a + 2] - target[a + 2];
+    const d = Math.sqrt(x * x + y * y + z * z);
+    if (d > COAT.swing[k]) {
+      const back = (0.35 * (d - COAT.swing[k])) / d;
+      p[a] -= x * back;
+      p[a + 1] -= y * back;
+      p[a + 2] -= z * back;
+    }
+    // out of the legs: every node, and the cloth half-way to the next one down and across
+    if (caught[i]) continue;
+    const hx = home[2 * i], hz = home[2 * i + 1];
+    const into = outOf(p[a], p[a + 1], p[a + 2], hx, hz);
+    if (into) shove(p, a, into);
+    for (let to = 0; to < 2; to++) {
+      const j = to ? i + NODES : i + 1;
+      if ((to ? !across[i] : k + 1 === NODES) || caught[j]) continue;
+      const b = 3 * j;
+      const deep = outOf((p[a] + p[b]) / 2, (p[a + 1] + p[b + 1]) / 2, (p[a + 2] + p[b + 2]) / 2, (hx + home[2 * j]) / 2, (hz + home[2 * j + 1]) / 2);
+      if (!deep) continue;
+      shove(p, a, deep); // (a thigh that has come between the two)
+      shove(p, b, deep);
+    }
+  }
+}
+
+/** The cloth put where the cut has it, at rest and out of the legs: after a jump, or for a picture of one moment. */
+export function dropCoat(c: CoatCloth, f: CoatFrame): void {
+  c.p.set(f.cut);
+  c.v.fill(0);
+  c.pin.set(f.cut);
+  c.legs.set(f.legs);
+  c.hips.fill(0);
+  for (let i = 0; i < 5; i++) stepCoat(c, f, 0.1, 6);
+  c.v.fill(0);
+}
+
+/** One frame of `dt` seconds. */
+export function stepCoat(c: CoatCloth, f: CoatFrame, dt: number, calm = 1): void {
+  const { p, v, pin, hips } = c;
+  const steps = Math.max(1, Math.ceil(dt * COAT.hz - 1e-6));
+  const h = dt / steps;
+  // the hips' own speed: the sides' second nodes, right and left
+  const [ra, la] = [3 * (3 * NODES + 1), 3 * (SHEET + 3 * NODES + 1)];
+  const vx = (f.cut[ra] - pin[ra] + f.cut[la] - pin[la]) / (2 * dt);
+  const vy = (f.cut[ra + 1] - pin[ra + 1] + f.cut[la + 1] - pin[la + 1]) / (2 * dt);
+  const vz = (f.cut[ra + 2] - pin[ra + 2] + f.cut[la + 2] - pin[la + 2]) / (2 * dt);
+  const [jx, jz] = [vx - hips[0], vz - hips[2]];
+  const thrown = Math.sqrt(jx * jx + jz * jz);
+  const share = thrown > COAT.felt * dt ? 1 - (COAT.felt * dt) / thrown : 0;
+  const drop = Math.min(0, vy - hips[1] + COAT.sink * dt);
+  if (share || drop)
+    for (let i = 0; i < v.length; i += 3) {
+      v[i] += jx * share;
+      v[i + 1] += drop;
+      v[i + 2] += jz * share;
+    }
+  hips[0] = vx;
+  hips[1] = vy;
+  hips[2] = vz;
+  const wx = f.wind[0], wy = f.wind[1], wz = f.wind[2];
+  const gx = COAT.gravity * f.fall[0], gy = COAT.gravity * f.fall[1], gz = COAT.gravity * f.fall[2];
+  for (let n = 1; n <= steps; n++) {
+    const u = n / steps;
+    for (let i = 0; i < target.length; i++) target[i] = pin[i] + (f.cut[i] - pin[i]) * u;
+    for (let i = 0; i < legs.length; i++) legs[i] = c.legs[i] + (f.legs[i] - c.legs[i]) * u;
+    before.set(p);
+    for (let i = 0; i < POINTS; i++) {
+      const k = i % NODES, a = 3 * i;
+      if (!k) {
+        p[a] = target[a];
+        p[a + 1] = target[a + 1];
+        p[a + 2] = target[a + 2];
+        continue;
+      }
+      // the air it is carried through, and what the cloth itself makes of it
+      const ax = v[a] - wx, ay = v[a + 1] - wy, az = v[a + 2] - wz;
+      const speed = Math.min(COAT.breeze, Math.sqrt(ax * ax + ay * ay + az * az));
+      const drag = COAT.drag[0] + COAT.drag[1] * speed;
+      const level = Math.sqrt(ax * ax + az * az);
+      const shake = level < 0.3 ? 0 : (COAT.flutter * COAT.drag[1] * speed * speed * Math.sin(f.time * (9 + 1.7 * speed) - 1.5 * k + (1.9 * (i - k)) / NODES) * k) / ((NODES - 1) * level); // level, across the way it goes
+      const s = COAT.settle[k] * calm, g = COAT.cut[k];
+      let nx = v[a] + h * (gx - drag * ax + s * (vx - v[a]) + g * (target[a] - p[a]) + shake * az);
+      let ny = v[a + 1] + h * (gy - drag * ay + s * (vy - v[a + 1]) + g * (target[a + 1] - p[a + 1]));
+      let nz = v[a + 2] + h * (gz - drag * az + s * (vz - v[a + 2]) + g * (target[a + 2] - p[a + 2]) - shake * ax);
+      const over = Math.sqrt((nx - vx) * (nx - vx) + (ny - vy) * (ny - vy) + (nz - vz) * (nz - vz)) / COAT.fastest;
+      if (over > 1) {
+        nx = vx + (nx - vx) / over;
+        ny = vy + (ny - vy) / over;
+        nz = vz + (nz - vz) / over;
+      }
+      p[a] += h * nx;
+      p[a + 1] += h * ny;
+      p[a + 2] += h * nz;
+    }
+    for (let i = 0; i < POINTS; i++) {
+      const deep = i % NODES ? outOf(p[3 * i], p[3 * i + 1], p[3 * i + 2], c.home[2 * i], c.home[2 * i + 1]) : 0;
+      caught[i] = deep > COAT.deep ? 1 : 0;
+      for (let k = 0; caught[i] && k < COAT.passes; k++) shove(p, 3 * i, deep);
+    }
+    for (let pass = 0; pass < COAT.passes; pass++) constrain(c, f.fall);
+    for (let i = 0; i < POINTS; i++) {
+      const a = 3 * i;
+      if (!(i % NODES)) continue;
+      if (p[a + 1] < f.floor) {
+        p[a + 1] = f.floor;
+        p[a] += (before[a] - p[a]) * COAT.rub;
+        p[a + 2] += (before[a + 2] - p[a + 2]) * COAT.rub;
+      }
+      v[a] = (p[a] - before[a]) / h;
+      v[a + 1] = (p[a + 1] - before[a + 1]) / h;
+      v[a + 2] = (p[a + 2] - before[a + 2]) / h;
+    }
+  }
+  c.pin.set(f.cut);
+  c.legs.set(f.legs);
+}

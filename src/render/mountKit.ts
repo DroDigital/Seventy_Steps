@@ -58,14 +58,15 @@ export class MountBuilder {
       m = createWorldMaterial({ texture, vertexColors: true, uvScale: [0.45, 0.45], emissive, character: 'player' });
       // The world's shader deliberately handles ordinary meshes only. Mount limb instances apply
       // their rigid transform before the same lighting, fog, snapping and palette treatment.
-      m.vertexShader = m.vertexShader.replace('void main() {', `void main() {
+      // (The shader has a `main` of its own for a patch of the near field's relief, before the ordinary one: the ordinary one is the one that begins with vLocal.)
+      m.vertexShader = m.vertexShader.replace('void main() {\n  vLocal = position /', `void main() {
         vec3 mountPosition = position; vec3 mountNormal = normal;
         #ifdef USE_INSTANCING
           mountPosition = (instanceMatrix * vec4(position, 1.0)).xyz;
           mat3 im = mat3(instanceMatrix);
           mountNormal = normalize(im * (normal / vec3(dot(im[0], im[0]), dot(im[1], im[1]), dot(im[2], im[2]))));
-        #endif`)
-        .replace('vLocal = position /', 'vLocal = mountPosition /')
+        #endif
+  vLocal = mountPosition /`)
         .replace('writhe(position, normal) : position', 'writhe(mountPosition, mountNormal) : mountPosition')
         .replace('mat3(modelMatrix) * normal', 'mat3(modelMatrix) * mountNormal');
       m.side = THREE.DoubleSide; this.cache.set(key, m); this.materials.push(m);

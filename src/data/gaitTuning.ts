@@ -25,11 +25,11 @@ export const GAIT_LIFE = {
     head: 0.45, // the share of the shoulders' lag the head undoes: it looks where he goes
     snap: 2.5, // rad in a frame: a turn this great was a setting down, not a turning
   },
-  /** Laid over the stride itself, each a pair: at a walk, at a run. */
+  /** Laid over the stride itself, each a pair: at a walk, at a run. (2026-12-22: his gaits have their own rock and give now; this is what keeps two strides from being the same one.) */
   stride: {
-    roll: [0.021, 0.032] as const, // rad: the shoulders rock over the boot that takes the weight
+    roll: [0.007, 0.01] as const, // rad: the shoulders rock over the boot that takes the weight
     rollAt: 0.8, // rad of stride after the heel strikes that they are furthest over
-    nod: [0.009, 0.016] as const, // rad: the chest gives as a heel comes down, and comes back
+    nod: [0.004, 0.006] as const, // rad: the chest gives as a heel comes down, and comes back
     nodAt: 0.9,
     head: 0.7, // the share of both the head undoes
     vary: 0.35, // no two strides alike: each of these is more or less by this share, slowly

@@ -9,6 +9,7 @@ import type { Layer, Sound } from '../src/data/sounds';
 import { createBodyFoley } from '../src/render/audio/bodyFoley';
 import { createFoley, indoorsAt, surfaceAt } from '../src/render/audio/foley';
 import { coldAt, footFeel, footPan, indoorLift, settleAnew, settleGain, settleStep, stepGain, stepLevel, stepSetOf } from '../src/render/audio/footing';
+import { stepLength } from '../src/render/stridePhase';
 import type { Sampler, SampleOptions } from '../src/render/audio/sampler';
 import { HEART } from '../src/render/feel';
 import { createWorldGame } from '../src/systems/game';
@@ -335,7 +336,7 @@ describe('the footsteps heard again (round 124; round 83 had them understated)',
     } finally {
       random.mockRestore();
     }
-    expect(gains.length).toBeGreaterThanOrEqual(30);
+    expect(gains.length).toBeGreaterThanOrEqual(Math.floor(42 / stepLength(4.2)) - 2);
     const mean = (xs: number[]): number => xs.reduce((a, b) => a + b, 0) / xs.length;
     for (const gain of gains) {
       expect(gain).toBeLessThanOrEqual(stepLevel(4.2) * (1 + STEP_VOICE.jitter) + 1e-9);
@@ -353,8 +354,9 @@ describe('the footsteps heard again (round 124; round 83 had them understated)',
       const r = rig('dunwich', 'grass', undefined, 110);
       for (let i = 0; i < hz * 10; i++) r.frame(1 / hz, Math.floor(((i + 1) * 60) / hz) - Math.floor((i * 60) / hz) > 0 ? 4.2 / 60 : 0); // (the simulation steps 60 times a second)
       const steps = recorded(r).filter((p) => p.o.pitch === FEEL.grass!.pitch);
-      expect(steps.length, `${hz} Hz`).toBeGreaterThanOrEqual(32); // a step every 1.19 m, as his legs take them (2026-11-28: three and a half a second), not the sprint's 1.61 m
-      expect(steps.length, `${hz} Hz`).toBeLessThanOrEqual(38);
+      const taken = 42 / stepLength(4.2); // a step every 1.4 m, as his legs take them (2026-12-22: three a second), not the sprint's 1.86 m (22 of them)
+      expect(steps.length, `${hz} Hz`).toBeGreaterThanOrEqual(Math.floor(taken) - 2);
+      expect(steps.length, `${hz} Hz`).toBeLessThanOrEqual(taken + 2);
       for (const p of steps) expect(p.o.gain! / FEEL.grass!.gain, `${hz} Hz`).toBeLessThanOrEqual(stepLevel(4.2) * (1 + STEP_VOICE.jitter) * 1.03); // (the pace he keeps, read to a quarter of a decibel whatever the rate)
       const mean = steps.reduce((n, p) => n + p.o.gain! / FEEL.grass!.gain, 0) / steps.length;
       expect(mean, `${hz} Hz`).toBeGreaterThan(stepLevel(4.2) * (1 + STEP_VOICE.offFoot) / 2 * 0.94); // (2026-11-28: nor softer on a fast display, where a step used to fall on a frame that read the speed low)
@@ -380,7 +382,7 @@ describe('the footsteps heard again (round 124; round 83 had them understated)',
     const r = rig();
     r.tick(10, 42);
     const recipes = r.heard.filter((h) => h.key.startsWith('foot:grass'));
-    expect(recipes.length).toBeGreaterThanOrEqual(30);
+    expect(recipes.length).toBeGreaterThanOrEqual(Math.floor(42 / stepLength(4.2)) - 2);
     for (const h of recipes) expect(h.gain).toBeLessThanOrEqual(FOOT_GAIN.steps * stepLevel(4.2) * (1 + 1e-9));
   });
 });
@@ -594,14 +596,14 @@ describe('inside a dungeon the steps are lifted a little over the open air\'s (r
     r.tr.prev = { ...r.tr.pos };
     r.tick(12 / 4.2, 12, Math.PI / 2);
     const steps = recorded(r).filter((p) => p.set === SAMPLE_SETS.stepStone);
-    expect(steps.length).toBeGreaterThanOrEqual(9);
+    expect(steps.length).toBeGreaterThanOrEqual(Math.floor(12 / stepLength(4.2)));
     for (const p of steps) expect(p.o.gain!).toBeLessThanOrEqual(stepLevel(4.2) * (1 + STEP_VOICE.jitter) + 1e-6); // (the open air's bound, no lift)
   });
 
   it('a walk through a room of stone is a little over round 80\'s and the open air\'s, each step within the lift of the open air\'s bounds, the second foot softer', () => {
     const r = inRoom(['slab', 'stone', 'rock']);
     const steps = recorded(r).filter((p) => p.set === SAMPLE_SETS.stepStone);
-    expect(steps.length).toBeGreaterThanOrEqual(9);
+    expect(steps.length).toBeGreaterThanOrEqual(Math.floor(12 / stepLength(4.2)));
     const gains = steps.map((p) => p.o.gain!);
     for (const gain of gains) {
       expect(gain).toBeLessThanOrEqual(stepLevel(4.2) * (1 + STEP_VOICE.jitter) * STEP_VOICE.indoors + 1e-6);
@@ -625,7 +627,7 @@ describe('inside a dungeon the steps are lifted a little over the open air\'s (r
     r.tr.prev = { ...r.tr.pos };
     r.tick(12 / 4.2, 12, Math.PI / 2);
     const steps = recorded(r).filter((p) => p.set === SAMPLE_SETS.stepStone);
-    expect(steps.length).toBeGreaterThanOrEqual(9);
+    expect(steps.length).toBeGreaterThanOrEqual(Math.floor(12 / stepLength(4.2)));
     for (const p of steps) expect(p.o.echoes![0]!.gain).toBeCloseTo(vault.gain, 6); // (a share: the sampler lays it over the step\'s own gain)
   });
 
@@ -633,7 +635,7 @@ describe('inside a dungeon the steps are lifted a little over the open air\'s (r
     const r = inRoom(['wood']);
     expect(r.heard.filter((h) => h.key === 'foot:boards')).toHaveLength(0);
     const board = recorded(r).filter((p) => p.set === SAMPLE_SETS.stepBoards);
-    expect(board.length).toBeGreaterThanOrEqual(9);
+    expect(board.length).toBeGreaterThanOrEqual(Math.floor(12 / stepLength(4.2)));
     for (const p of board) {
       expect(p.o.gain!).toBeLessThanOrEqual(stepLevel(4.2) * (1 + STEP_VOICE.jitter) * STEP_VOICE.indoors + 1e-6);
       expect(p.o.gain!).toBeGreaterThanOrEqual(stepLevel(4.2) * STEP_VOICE.offFoot * (1 - STEP_VOICE.jitter) * STEP_VOICE.indoors - 1e-6);

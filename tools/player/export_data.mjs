@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Writes what the Blender tools (tools/player/*.py) need to know of the game as JSON into tools/player/build/game.json: every move of every
+ * Writes what the tools that model and animate him (tools/player/*.py) need to know of the game as JSON into tools/player/build/game.json: every move of every
  * weapon (its frames and windows), the investigator's joint frame, the palette, and the lantern's colour. Read with Vite's own TypeScript loader, so
  * the numbers are the game's, not a copy. Run: node tools/player/export_data.mjs
  */

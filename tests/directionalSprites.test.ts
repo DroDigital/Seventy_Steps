@@ -158,20 +158,21 @@ describe('authored counts in the live creature state selector', () => {
   it.each([3, 4])('plays every %i-frame attack pose and keeps the damaging beat on its simulation window', (count) => {
     const { g, id, actor } = renderedActor();
     actor.move = 'light1';
+    const [hit, over] = PLAYER_MOVES.light1.hit!.window;
     const frames = Array.from({ length: PLAYER_MOVES.light1.frames }, (_, frame) => {
       actor.frame = frame;
       const look = lookOf(g, id, 100, { attack: count })!;
       expect(look.state).toBe('attack');
       expect(look.frame).toBeLessThan(count);
-      expect(look.lash === 1).toBe(frame >= 9 && frame < 13);
+      expect(look.lash === 1).toBe(frame >= hit && frame < over);
       return look.frame;
     });
     expect([...new Set(frames)]).toEqual(Array.from({ length: count }, (_, i) => i));
-    expect(frames[8]).toBe(0);
-    expect(frames[9]).toBe(1);
-    expect(frames[12]).toBe(1);
-    expect(frames[13]).toBe(2);
-    actor.frame = 12;
+    expect(frames[hit - 1]).toBe(0);
+    expect(frames[hit]).toBe(1);
+    expect(frames[over - 1]).toBe(1);
+    expect(frames[over]).toBe(2);
+    actor.frame = over - 1;
     actor.frozen = true;
     expect(lookOf(g, id, 200, { attack: count })).toEqual(lookOf(g, id, 400, { attack: count }));
   });

@@ -1615,3 +1615,42 @@ and WakingA, whose workers were stopped by a usage limit, as they stood, then ag
 - A second fault stood at the same height, on every tree and not the parted ones alone: the fit of a trunk to its collider stopped dead under the fork. A stout model on a thin collider was up to two and a half times thicker just above it (apple, great oak, blasted), a slender one on a stout collider fell to two fifths (birch). Each piece of wood is fitted about its own middle line now, and evenly up the tree.
 - A tree on a thin collider therefore has thinner boughs than it had, and one on a stout collider a stouter upper trunk. The other way, to widen the colliders to the models, would have changed where a body may walk between the trees.
 - Its lean is kept as grown above a body's height. Below it a thinned trunk still leans the less, as before, so that it stands in its collider.
+
+## 2026-12-23, the investigator built and moved anew (docs/PLAYER.md)
+
+- Asked: "make the player character model and animations dramatically better in every way", then "you have authority to change attack animations even if they change the balancing, because the game gets a rebalance soon anyway", and the same for the dodges.
+- What was weak: shoulders 0.56 m apart on a narrow body, one stiff joint from hips to neck, a bolt-upright run like the walk, weapons poked straight ahead, blows that came back to hanging arms, the axe swung in one hand, a blotched coat and hands without fingers, and from behind, where the camera is, a plain dark slab.
+- **The frame** has 23 joints for 18: ribs on the waist, collarbones, toes, and a hook for the lantern. The figure is a person's in his own proportions; the hit boxes and the camera are as they were.
+- **The body** is cut from the same Studio figure (an export of the same generation; nothing new was generated) and made again at 34,704 triangles for 8,096, with a page of 1024² for 512², gloves with every finger free, and a skirt of two lined cloths. It is skinned by dual quaternions on 117 bones: the linear blend pinched every shoulder in a raised arm.
+- **The clips** are 120 for 52: each move is made for each weapon, begins on guard with it and ends there. Fifteen CC0 performances (Mesh2Motion and Quaternius, `tools/player/motion/CREDITS.md`) lie under the gaits, the roll, the kneel, the fall and four of the sword-cane's blows; the rest is keyed. LAFAN1, Bandai's and AMASS were not used: their licences do not allow it.
+- **His clips and what he carries no longer go through Blender** (`build_blend`, `animate`, `clipbake`, `bake_player`, `rigmath`, `preview`, `model_fist`, `qa`, `check`, `wrist`, and the clip modules of the old route are gone): that bake is numpy and takes a minute where it took a session. His body's own build still uses Blender's Python module, `bpy`, to unwrap and thin the mesh. He is out of `tools/people` as well (its `gloves.py`, `tailor.py` and `coat.py` were his alone), which makes the townspeople only: one of them baked before and after comes out byte for byte the same.
+- **The coat is a cloth now**, solved about his legs each frame (`coatCloth.ts`), in place of the table a neural solver filled for a 21-point strip (`coatFolds.ts`, `tools/people/coat.py`, gone). It costs 0.23 to 0.53 ms a frame on this machine's processor.
+- **The owner's rule for the sword-cane holds** (c7c2ac6): he blocks with the whole cane, a blow or a parry draws the blade. With a foe before him and no blow struck he holds it whole along his left hip (`cane.wary`).
+- **His cadence is his own**: at the pace he is carried at (4.2 m/s) his legs took 3.5 steps a second, a scurry; now 3, longer, with both boots off the ground for a third of the stride, as a run is. The people keep theirs. Sound and prints follow the legs as before.
+- **Nothing he has goes into the ground**: a weapon's end is lifted off a slope, the lantern tips over and lies on its side where his belt is too low for it to hang (a roll, a kneel, a fall: it was 18 to 23 cm under), and dead he lets the weapon and the sheath lie flat. `tests/weaponGround.test.ts`.
+- He sits on the cart's cushion, not 17 cm in the bench, and the motor car's wheel is square on its column, so that his hands lie on its rim.
+- **The numbers that moved, for the rebalance.** Damage, stamina, poise, reach and every arc but one are untouched, and so are the parry (36 frames, window 3 to 11), the reload, the draughts, the flask, the powder and the match. Frames are of sixty a second; `w` is the wind-up.
+
+| Move | Was | Is |
+| --- | --- | --- |
+| cane light 1, 2 | 32 frames, hit 9 to 13, cancel 20, release 22, 0.5 m | 36, hit 12 to 16, cancel 22, release 24, 0.65 m |
+| cane light 3 | 44, hit 14 to 18, cancel 30, release 32, 0.9 m | 48, hit 16 to 20, cancel 32, release 34, 1.2 m |
+| cane heavy 1 / 2 | 56 / 58, w 24 / 26, cancel w+16, release w+18, 0.8 m | 60 / 62, w 26 / 28, cancel w+18, release w+20, 1.0 m |
+| cane heavy 2, its arc | −100 to 60 degrees | 120 to −40 |
+| axe light 1 / 2 | 41 / 42, w 15 / 16, cancel w+14, release w+16, 0.6 m | 47 / 47, w 19 / 19, cancel w+16, release w+18, 0.7 m |
+| axe heavy 1 / 2 | 66 / 64, w 32 / 30, cancel w+20, release w+22, 0.9 m | 70 / 68, w 34 / 32, cancel w+22, release w+24, 1.0 m |
+| cutlass heavy 1 / 2 | 60 / 62, w 26 / 28, cancel w+20, release w+22, 0.9 m | 64 / 66, w 28 / 30, cancel w+22, release w+24, 1.0 m |
+| razor light 1 to 3 | 22, hit 6 to 9, cancel 13, release 15, 0.35 m | 24, hit 7 to 10, cancel 14, release 16, 0.45 m |
+| razor light 4 | 30, hit 10 to 13, cancel 20, release 22, 0.7 m | 32, hit 11 to 14, cancel 21, release 23, 0.85 m |
+| razor heavy 1 | 40, hit 12 to 16, cancel 28, release 30, 2.2 m | 42, hit 13 to 17, cancel 29, release 31, 2.2 m |
+| razor heavy 2 | 42, hit 14 to 19, cancel 30, release 32, 0.5 m | 46, hit 16 to 21, cancel 32, release 34, 0.6 m |
+| cutlass light 1 / 2 / 3 | 29 / 29 / 33, w 11 / 11 / 15, cancel w+10, release w+12, 0.45 m | 33 / 33 / 37, w 13 / 13 / 17, cancel w+11, release w+13, 0.55 m |
+| rapier light 1 / 2 | 28 / 29, w 9 / 10, cancel w+8, release w+10, 0.6 m | 31 / 31, w 11 / 11, cancel w+9, release w+11, 0.8 m |
+| rapier heavy 1 | 48, hit 22 to 26, cancel 30, release 32, 2.8 m | 52, hit 23 to 27, cancel 32, release 34, 2.8 m |
+| roll | 4.2 m over 34 frames, cancel 36, release 34 | 4.3 m over 37, cancel 33, release 31 (48 frames, untouchable 2 to 24, as before) |
+| backstep | 22, cancel 16, release 14, untouchable 1 to 7, 2.4 m over 12 | 28, cancel 19, release 17, untouchable 1 to 8, 2.4 m over 17 |
+| revolver's shot | 32, fires on 7, cancel and release 24 | 36, fires on 9, cancel and release 27 |
+
+- Every one of these moves also gathers speed and settles now where it went from standing to full speed in a frame (`motion.ease`, `src/systems/travel.ts`), and turns to its target for as long as its wind-up lasts (`track`). The roll gives three frames back so that a light blow out of it lands as soon as it did: the horrors' punish windows still hold (`tests/bossPunish.test.ts`).
+- **A fault found on the way, in the game since 2026-12-21 and not his:** horses, carts and the motor car were not drawn at all. The displaced faces gave the world's vertex shader a second `main`, and the mounts' patch went into that one, so their shader did not compile. The patch is anchored to the ordinary one now, and `tests/figuresWebGL.test.ts` draws them, and him with every weapon, in a real WebGL context: a shader that does not compile fails a test, not only a picture.
+- The store page said his model was not made with AI. It has come from a Tripo Studio generation since the people were put in, as theirs do; `docs/STORE_PAGE.md` says so now.

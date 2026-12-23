@@ -8,9 +8,11 @@ import type { Figure } from './figures';
 import { slabCover } from './lanternCover';
 import { createMount, poseMountedRider, riderCue, type MountVisual } from './mounts';
 import { poseJoints } from './poseBlend';
+import { SEATS } from './riderPose';
 import { worldUniforms } from './worldMaterial';
 
-export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure, time: number, dt: number, alpha?: number): void; cover(eye: THREE.Vector3, lamp: THREE.Vector3): number } {
+/** `place` says how high the cushion he sits on is, in the world, while there is one: what the skirts of his coat lie on. */
+export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure, time: number, dt: number, alpha?: number): number | undefined; cover(eye: THREE.Vector3, lamp: THREE.Vector3): number } {
   const visuals = new Map<string, MountVisual>();
   let current: MountVisual | null = null;
   let shown = 0;
@@ -86,7 +88,7 @@ export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure
         standing.copy(f.body.position);
         joints.forEach((j, i) => (turns[i] ??= new THREE.Quaternion()).copy(j.quaternion));
       }
-      poseMountedRider(f, seat, time, speed, id ? turn : 0, cue, g.player.mount.phase);
+      poseMountedRider(f, seat, time, speed, id ? turn : 0, cue, g.player.mount.phase, current.steering());
       if (joints) {
         joints.forEach((j, i) => j.quaternion.slerp(turns[i], 1 - blend));
         f.body.position.lerp(standing, 1 - blend);
@@ -101,6 +103,7 @@ export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure
       f.root.updateMatrixWorld(true); // the hands are where they are posed: the reins are drawn from them
       const hold = (hand: THREE.Object3D): [number, number, number] => { current!.root.worldToLocal(hand.localToWorld(fist.copy(grip))); return [fist.x, fist.y, fist.z]; };
       current.holdReins({ left: hold(f.handL), right: hold(f.handR) }, cue!);
+      return f.root.matrixWorld.elements[13] + SEATS[id].top;
     },
     /** How much of a light at `lamp` the seat back takes from `eye`, 0 to 1 (the lantern's halo is drawn by what it leaves). */
     cover(eye, lamp) {

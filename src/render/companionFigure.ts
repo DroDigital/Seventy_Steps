@@ -13,12 +13,14 @@ import { BASE, mixRgb, type Rgb } from './palette';
 
 const CLOTH: Rgb = mixRgb(BASE.seaGrey, BASE.bone, 0.5);
 const SHARE = 0.72; // how far the darkest of the coat is taken toward the cloth (less the lighter a colour already is)
+const FOLDS = [0.46, 2.1] as const; // how light the cloth is where the coat was black, and how much lighter for the coat's own light
 
 /** One vertex colour of the investigator's turned to the companion's. */
 export function companionTint(c: Rgb): Rgb {
   const lum = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
   const k = SHARE * Math.max(0, 1 - lum / 0.6);
-  return mixRgb(c, CLOTH, k);
+  const own = FOLDS[0] + FOLDS[1] * lum; // the coat's own folds, seams and wear, kept in the paler cloth
+  return mixRgb(c, [CLOTH[0] * own, CLOTH[1] * own, CLOTH[2] * own], k);
 }
 
 export function companionFigure(): Figure {

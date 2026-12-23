@@ -1,5 +1,5 @@
 /**
- * The investigator's clips (round 81: keyed in Blender, tools/player/, docs/PLAYER.md; baked into data/player/playerClips.ts): each a pose for every 60 Hz frame of a move, read here
+ * The investigator's clips (tools/player/, docs/PLAYER.md; baked into data/player/playerClips.ts): each a pose for every 60 Hz frame of a move, read here
  * as quaternions for the figure's joints and the pelvis's place. A clip is as long as the move it was made for and has its markers where the game's data puts them (the hit
  * window's ends, the frame an item takes effect, a shot or a volley leaves, a parry's window); if the data has since moved, `clipTime` carries the game's frame to the clip's
  * through those markers, so the blade is still where the blow lands. Pure but for the figure's joints it sets.
@@ -10,6 +10,7 @@ import type { MoveDef } from '../data/moves';
 import { PLAYER_CLIPS, type PlayerClipData } from '../data/player/playerClips';
 import { PLAYER_JOINTS } from '../data/player/playerIndex';
 import type { Figure } from './figures';
+import { jointOf } from './playerFrame';
 
 const J = PLAYER_JOINTS.length;
 
@@ -21,6 +22,11 @@ export interface Clip {
   drawn: boolean;
   props: readonly string[];
   n: number; // samples
+  step: number; // 60 Hz frames from one sample to the next
+  stride: number; // a gait: the ground one cycle covers as it was made, metres...
+  stance: number; // ...and the share of the cycle a boot is down
+  both: boolean; // done as he walks on: his right arm is the clip's as well as his left
+  bare: boolean; // the weapon is laid by for it
   rest: Float32Array; // every joint's rotation on the first sample (a still joint's whole track)
   tracks: (Float32Array | null)[]; // [joint]: n x 4, for those that move
   body: Float32Array | null; // n x 3 metres from the pelvis's rest place, or null when it stays there
@@ -79,8 +85,11 @@ function decode(id: string, d: PlayerClipData): Clip {
     }
     tracks[j] = t;
   }
-  return { id, frames: d.frames, loop: d.loop, marks: d.marks, drawn: !!d.drawn, props: d.props ?? [], n, rest, tracks, body };
+  return { id, frames: d.frames, loop: d.loop, marks: d.marks, drawn: !!d.drawn, props: d.props ?? [], n, step: d.step ?? 1, stride: d.stride ?? 0, stance: d.stance ?? 0, both: !!d.both, bare: !!d.bare, rest, tracks, body };
 }
+
+/** The clip a move is played from: the one made for the weapon he has where there is one, else the move's own. */
+export const clipOf = (weapon: string, move: string): Clip | undefined => playerClip(`${weapon}.${move}`) ?? playerClip(move);
 
 /** The clip with this id, or undefined if it has not been made (then the figure is posed by hand: poses.ts). */
 export function playerClip(id: string): Clip | undefined {
@@ -111,8 +120,11 @@ function sign(track: Float32Array, i: number, j: number) {
   return dot < 0 ? -1 : 1;
 }
 
-/** The clip's pose at frame `t` (fractional; a loop wraps, anything else holds its last), written into `out`. */
-export function sampleClip(c: Clip, t: number, out: ClipPose): ClipPose {
+const ALL = Array.from({ length: J }, (_, j) => j);
+
+/** The clip's pose at frame `t` (fractional; a loop wraps, anything else holds its last), written into `out`: every joint, or those of `which` alone. */
+export function sampleClip(c: Clip, t: number, out: ClipPose, which: readonly number[] = ALL): ClipPose {
+  t /= c.step;
   let i0: number;
   let i1: number;
   let k: number;
@@ -129,7 +141,7 @@ export function sampleClip(c: Clip, t: number, out: ClipPose): ClipPose {
   }
   const prev = i0 > 0 ? i0 - 1 : c.loop ? c.n - 1 : i0;
   const next = i1 + 1 < c.n ? i1 + 1 : c.loop ? 0 : i1;
-  for (let j = 0; j < J; j++) {
+  for (const j of which) {
     const tr = c.tracks[j];
     if (!tr) out.q.set(c.rest.subarray(j * 4, j * 4 + 4), j * 4);
     else if (!k || i0 === i1) out.q.set(tr.subarray(i0 * 4, i0 * 4 + 4), j * 4);
@@ -164,27 +176,7 @@ export function mixPose(a: ClipPose, b: ClipPose, k: number, out: ClipPose = a):
 
 /** Sets the figure's joints (and the pelvis's place) to a pose. */
 export function applyPose(f: Figure, pose: ClipPose): void {
-  const joints = [
-    f.body,
-    f.torso,
-    f.head,
-    f.armR,
-    f.elbowR,
-    f.handR,
-    f.armL,
-    f.elbowL,
-    f.handL,
-    f.legR,
-    f.kneeR,
-    f.footR,
-    f.legL,
-    f.kneeL,
-    f.footL,
-    f.skirt[0],
-    f.skirt[1],
-    f.lantern,
-  ];
-  PLAYER_JOINTS.forEach((_, j) => joints[j]?.quaternion.fromArray(pose.q, j * 4).normalize());
+  PLAYER_JOINTS.forEach((name, j) => jointOf(f, name)?.quaternion.fromArray(pose.q, j * 4).normalize());
   f.body.position.set(pose.body[0], f.hip + pose.body[1], pose.body[2]);
 }
 

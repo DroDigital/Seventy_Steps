@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { buildFigure } from '../src/render/figures';
 import { createMountViews } from '../src/render/mountViews';
 import { pose } from '../src/render/poses';
+import { SEATS, SITS } from '../src/render/riderPose';
 import { STILL } from './figureSkinPoses';
 import { createGame } from '../src/systems/game';
 
@@ -28,6 +29,7 @@ describe('mount presentation lifecycle', () => {
     const g = createGame(), f = buildFigure('player');
     const view = createMountViews(new THREE.Scene(), g);
     g.player.mount.active = 'grey';
+    const seated = SEATS.grey.top + SITS; // his hips on the cushion
     const tr = g.ecs.c.transform.get(g.player.id)!;
     tr.pos.z = tr.prev.z + 0.1;
     const takeSeat = (time: number, dt: number, cycle: number) => {
@@ -38,14 +40,14 @@ describe('mount presentation lifecycle', () => {
       return { standing, height: f.body.position.y, elbow: f.elbowR.rotation.x };
     };
     const half = takeSeat(0.175, 0.175, 0);
-    expect(half.height).toBeCloseTo((half.standing + 0.48) / 2, 6);
+    expect(half.height).toBeCloseTo((half.standing + seated) / 2, 6);
     const up = takeSeat(0.35, 0.175, 0.125);
     const down = takeSeat(0.48, 0.13, 0.375);
     expect(up.height - down.height).toBeGreaterThan(0.02);
     expect(down.elbow - up.elbow).toBeGreaterThan(0.08);
     g.player.mount.active = null;
     const descent = takeSeat(0.655, 0.175, 0.375);
-    expect(descent.height).toBeCloseTo((descent.standing + 0.48) / 2, 6);
+    expect(descent.height).toBeCloseTo((descent.standing + seated) / 2, 6);
     g.ecs.c.actor.get(g.player.id)!.move = 'roll';
     const interrupted = takeSeat(0.67, 0.015, 0.375);
     expect(interrupted.height).toBe(interrupted.standing);

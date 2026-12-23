@@ -1,27 +1,33 @@
 /**
- * The investigator posed from his clips (round 81, playerClips.ts): the carried gaits (idle, walk, run and sprint, blended by ground speed as gait.ts blends its own, their
- * phase the stride's), the guard's arms over them, and a clip for each move he makes, made for the weapon in his hand where the weapon changes it. Anything without a clip
- * is posed by hand (poses.ts), as the people and the creatures are. Poses are cut from his figure's joints, so these set the same ones.
+ * The investigator posed from his clips (playerClips.ts). He stands at his ease, or, while a fight lasts, on guard with the weapon he has; he goes by the gaits made for it, turned
+ * to the way he goes (playerGait.ts); a guard, a swallow, a shot of Reagent or a reload is laid over his ribs and arms as his legs walk on; and every other move is a clip of his
+ * whole body, for the weapon in his hand where the weapon changes it. All of it is put together as a body in space (playerRig.ts), so his boots stand on the ground as it lies.
  */
 
 import * as THREE from 'three';
 import type { MoveDef } from '../data/moves';
-import { PLAYER_CARRY } from '../data/player/playerIndex';
 import type { Figure } from './figures';
-import { breathe, carryArms, balance, overlap } from './playerActing';
-import { blendAt } from './gait';
-import { poseJoints } from './poseBlend';
-import { applyPose, clipTime, mixPose, newPose, playerClip, sampleClip, type Clip, type ClipPose } from './playerClips';
+import { blendAt, type Ground } from './gait';
+import { breathe } from './playerActing';
+import type { PoseInput } from './poses';
+import { cadence } from './stridePhase';
+import { clipOf, clipTime, newPose, playerClip, sampleClip, type Clip } from './playerClips';
+import { going } from './playerGait';
+import { bodyOf, copyBody, layBoots, mixArms, mixBody, mixUpper, newBody, setBody, stepInto, turnBody, type BodyPose } from './playerRig';
+import { endOf, layWeapon } from './weaponGround';
 
-/** What the move needs shown in his hands: the sword-cane's blade, and what the off-hand holds (the groups of his figure: flask, laudanum, syringe, powder, match, book). */
+const { lerp, smoothstep } = THREE.MathUtils;
+
+/** What the move needs shown in his hands: the sword-cane's blade, what the off-hand holds (the groups of his figure: sheath, gun, flask, laudanum, syringe, powder, match, book), the cane's sheath put through his belt while that hand is wanted, and the weapon laid by while both are. */
 export interface Held {
   drawn: boolean;
   props: readonly string[];
+  tucked?: boolean;
+  bare?: boolean;
 }
 
-const UPPER = [1, 2, 3, 4, 5, 6, 7, 8]; // torso, head, and the arms: the joints of PLAYER_JOINTS a guard or a swallow sets while the legs walk on
-const [A, B, C, D, E] = [newPose(), newPose(), newPose(), newPose(), newPose()];
-const SPECIFIC = /^(light|heavy)\d|^parry$|^guard$/;
+const pose = newPose();
+const [BODY, STANCE, OVER] = [newBody(), newBody(), newBody()];
 
 export interface PlayerInput {
   move: string | null;
@@ -35,115 +41,116 @@ export interface PlayerInput {
   travelX?: number;
   travelZ?: number;
   rollYaw?: number; // the roll's direction relative to his facing (locked on, he rolls aside or back without turning)
+  ground?: Ground;
+  hz?: number; // strides a second (stridePhase.ts `cadence` where it is not said)
+  back?: number; // 0 to 1: how far he has gone over to stepping backward
+  fight?: number; // 0 at his ease, 1 on guard while a fight lasts
+  guarding?: number; // 0 to 1: how far his boots have come to the guard's stance
+  draw?: number; // 0 to 1: how far the sword-cane's blade is out of its sheath
+  kneel?: number; // 0 to 1: kneeling before an Elder Sign
 }
 
-const UP = new THREE.Vector3(0, 1, 0);
-const TURN = new THREE.Quaternion();
-const QA = new THREE.Quaternion();
-const QB = new THREE.Quaternion();
-/** legR through both coat panels in PLAYER_JOINTS (the lantern, after them, is left to the walk). */
-const LEGS_FROM = 9;
-const LEGS_TO = 17;
-
-/** The whole figure turned about the vertical through the root, as the hand-posed roll turns it by `rollYaw`: a clip's roll is made forward. */
-function turnAbout(f: Figure, yaw: number): void {
-  f.body.quaternion.premultiply(TURN.setFromAxisAngle(UP, yaw));
-  f.body.position.applyAxisAngle(UP, yaw);
+/** A clip of his at frame `t`, as a body. */
+function read(id: string, t: number, out: BodyPose): Clip | undefined {
+  const c = playerClip(id);
+  if (c) bodyOf(sampleClip(c, t, pose), out);
+  return c;
 }
 
-/** The id of the clip a move is made as: by weapon for a blow, a parry or a guard, else by its own name. */
-export const idOf = (weapon: string, move: string): string => (SPECIFIC.test(move) ? `${weapon}.${move}` : move);
+/** How much of his fighting stance he keeps as he goes: most of it at a jog, none at a sprint. */
+export const KEPT = { stance: 0.85, sink: 0.022, hips: 0.35 } as const;
 
-/** The gaits at this speed and stride, written into `out`; false if the clips are not there. */
-function carried(p: PlayerInput, out: ClipPose): boolean {
-  const [idle, walk, run, sprint] = ['idle', 'walk', 'run', 'sprint'].map((id) => playerClip(id));
-  if (!idle || !walk || !run || !sprint) return false;
+/** Whether the sword-cane's blade is out: from the first blow of a fight on. */
+const isDrawn = (p: PlayerInput): boolean => p.weapon === 'cane' && (p.draw ?? 0) > 0.5;
+
+/** How he holds what he has with a foe before him: the sword-cane, until a blow has drawn it, still whole. */
+const onGuard = (p: PlayerInput): string => (p.weapon === 'cane' && !isDrawn(p) ? 'cane.wary' : `${p.weapon}.ready`);
+
+/** Where he stands: at his ease, or on guard as `fight` says, or behind the weapon raised. */
+function stand(p: PlayerInput, out: BodyPose): void {
+  const t = p.time * 60;
+  const fight = p.fight ?? 0;
+  read(fight >= 1 ? onGuard(p) : `${p.weapon}.idle`, t, out);
+  if (fight > 0 && fight < 1 && read(onGuard(p), t, OVER)) stepInto(out, OVER, fight);
+  const guarding = p.guarding ?? (p.guard ? 1 : 0);
+  if ((guarding > 0 || p.guard) && read(`${p.weapon}.guard`, t, OVER)) stepInto(out, OVER, guarding, p.guard ? 1 : 0);
+}
+
+/** Yaw of a turn from upright. */
+const yawOf = (q: THREE.Quaternion): number => 2 * Math.atan2(q.y * Math.sign(q.w || 1), Math.abs(q.w));
+const [UP, TURN] = [new THREE.Vector3(0, 1, 0), new THREE.Quaternion()];
+
+/** `out` as he goes, with `over` (a stance) kept above his waist by `k` and a little of it below. */
+function keep(out: BodyPose, over: BodyPose, k: number): void {
+  if (k <= 0) return;
+  out.body.premultiply(TURN.setFromAxisAngle(UP, KEPT.hips * k * yawOf(over.body)));
+  out.hips.y -= KEPT.sink * k;
+  mixUpper(out, over, k);
+}
+
+/** He stands, walks, runs or sprints. */
+function carried(p: PlayerInput, out: BodyPose): void {
+  const go = smoothstep(p.speed, 0, 0.35);
+  if (go < 1) stand(p, go > 0 ? STANCE : out);
+  if (go <= 0) return;
   const w = blendAt(p.speed);
-  const phase = (((p.stride / (2 * Math.PI)) % 1) + 1) % 1;
-  // This loop contains three breaths. Play them at rest cadence, allowing
-  // a slightly quicker inhale than exhale.
-  sampleClip(idle, breathe(p.time) * idle.n / (6 * Math.PI), A);
-  if (w.stride > 0.001) {
-    sampleClip(walk, phase * walk.n, B);
-    sampleClip(run, phase * run.n, C);
-    mixPose(B, C, w.run);
-    if (w.sprint > 0.001) mixPose(B, sampleClip(sprint, phase * sprint.n, D), w.sprint);
-    // At low speeds travel() blends from rest into its leg solve. Mixing
-    // the baked walk's deep crouch into that starting pose doubles the dip.
-    // Eased out as the stride grows, so the legs and coat panels never pop to
-    // the walk's pose at full stride.
-    if (w.stride < 1) {
-      const rest = 1 - w.stride;
-      for (let i = 0; i < 2; i++) B.body[i] += (A.body[i] - B.body[i]) * rest;
-      for (let j = LEGS_FROM; j < LEGS_TO; j++) {
-        QA.fromArray(B.q, j * 4);
-        QB.fromArray(A.q, j * 4);
-        QA.slerp(QB, rest).toArray(B.q, j * 4);
-      }
-    }
-    // Carry the weight of the equipped weapon from the resting arms.
-    // The guard and walking item overlays replace these joints below.
-    if (!p.guard && !p.move) carryArms(B, p, w);
-    mixPose(A, B, w.stride, out);
-  } else (out.q.set(A.q), out.body.set(A.body));
-  return true;
+  const [side, ahead] = [p.travelX ?? 0, p.travelZ ?? 1];
+  going(p.weapon, { speed: p.speed, phase: p.stride, hz: p.hz ?? cadence(p.speed), side, ahead, back: p.back ?? (ahead < -0.3 ? 1 : 0) }, out);
+  const t = p.time * 60;
+  const fight = (p.fight ?? 0) * KEPT.stance * (1 - w.sprint);
+  if (p.guard) read(`${p.weapon}.guard`, t, OVER) && keep(out, OVER, 1);
+  else if (fight > 0) read(onGuard(p), t, OVER) && keep(out, OVER, fight);
+  // from a stand the legs are the stride's almost at once, and his arms come to its swing as he gathers pace
+  if (go < 1) copyBody(mixBody(STANCE, out, w.stride, go), out);
 }
 
-/** Joints `which` of `from` onto `into`. */
-function overlay(into: ClipPose, from: ClipPose, which: readonly number[]): void {
-  for (const j of which) into.q.set(from.q.subarray(j * 4, j * 4 + 4), j * 4);
+/** The blade going home into its sheath, laid over whatever else he does with his legs. */
+function sheathe(p: PlayerInput, out: BodyPose): void {
+  const d = p.draw ?? 0;
+  if (p.weapon !== 'cane' || d <= 0 || d >= 1) return;
+  const c = playerClip('cane.sheathe');
+  if (c) mixUpper(out, bodyOf(sampleClip(c, (1 - d) * c.frames, pose), OVER), smoothstep(d, 0, 0.16) * (1 - smoothstep(d, 0.84, 1)));
 }
 
-const held = (f: Figure, h: Held): void => {
-  f.held = h;
-};
+/** Resting at an Elder Sign: down on his right knee before the stone, his head bowed, what he carries laid by (`<weapon>.kneel`, its first frame his stand and its last his rest). */
+function kneeling(p: PlayerInput, k: number, out: BodyPose): void {
+  const c = playerClip(`${p.weapon}.kneel`);
+  if (!c) return;
+  bodyOf(sampleClip(c, k * c.frames, pose), OVER);
+  const breath = 0.012 * Math.sin(breathe(p.time)) * smoothstep(k, 0.6, 1);
+  for (const q of [OVER.torso, OVER.chest]) q.premultiply(TURN.setFromAxisAngle(X, breath));
+  const off = 0.12 + 0.76 * smoothstep(p.speed, 0.3, 2.4); // (from whatever breath or stride he was in; coming off the knee into a walk, the walk has him a little more at each frame of the way up)
+  const on = smoothstep(k, 0, off);
+  mixBody(out, OVER, on);
+}
+const X = new THREE.Vector3(1, 0, 0);
 
-/** The figure standing, walking or running, the guard's arms up if it is raised. Sets the pose and returns true, or returns false (no clips). */
+const END = new THREE.Vector3();
+
+/** The body put on the land: his boots, and the far end of what is in his right hand. */
+function lay(b: BodyPose, p: PlayerInput, go: number, bare = false): void {
+  const clear = endOf(b, p.weapon, END).y;
+  layBoots(b, p.ground, go, p.travelX, p.travelZ);
+  if (!bare) layWeapon(b, p.weapon, clear, p.ground);
+}
+
+/** The figure standing, walking, running or kneeling, the guard's arms up if it is raised. Returns false if there are no clips for the weapon he has. */
 export function playerStride(f: Figure, p: PlayerInput): boolean {
-  if (!carried(p, A)) return false;
-  const g = p.guard ? playerClip(`${p.weapon}.guard`) : undefined;
-  if (g) overlay(A, sampleClip(g, p.time * 60, B), UPPER);
-  applyPose(f, A);
-  balance(f, p, !!g);
-  if (!g) f.handR.rotateX((PLAYER_CARRY[p.weapon] ?? 0) * (1 - blendAt(p.speed).stride));
-  held(f, { drawn: !!g?.drawn, props: [] }); // the guard clip keeps the cane intact
+  if (!playerClip(`${p.weapon}.idle`)) return false;
+  carried(p, BODY);
+  if (p.kneel) kneeling(p, p.kneel, BODY);
+  else if (!p.guard) sheathe(p, BODY);
+  lay(BODY, p, blendAt(p.speed).stride * (1 - (p.kneel ?? 0)));
+  setBody(f, BODY);
+  const drawn = isDrawn(p) && !p.guard; // (he blocks with the cane whole)
+  f.held = { drawn, props: drawn ? ['sheath'] : [] };
   return true;
 }
 
-// Keep the label in the palm through the whole swallow. Correct the small
-// reach error using the clip's elbow plane, preserving both segment lengths
-// and the wrist's orientation in the chest frame.
-function presentBottle(f: Figure, t: number) {
-  const bottle = f.props!.laudanum;
-  const palm = new THREE.Vector3(0, -0.055, 0.035);
-  const weight = THREE.MathUtils.smoothstep(t, 6, 10) * (1 - THREE.MathUtils.smoothstep(t, 28, 32));
-  bottle.rotation.set(0.79, 0, 0);
-  if (weight > 0) {
-    const upper = f.armL, elbow = f.elbowL, wrist = f.handL;
-    const a = elbow.position.clone().applyQuaternion(upper.quaternion);
-    const fore = upper.quaternion.clone().multiply(elbow.quaternion);
-    const b = wrist.position.clone().applyQuaternion(fore);
-    const hand = fore.clone().multiply(wrist.quaternion);
-    const target = a.clone().add(b);
-    const lip = new THREE.Vector3(0, 0.13, 0.09).applyQuaternion(f.head.quaternion).add(f.head.position);
-    const axis = lip.sub(upper.position).sub(target).sub(palm.clone().applyQuaternion(hand));
-    const error = axis.length() - 0.115;
-    target.addScaledVector(axis.normalize(), weight * error);
-    const turn = new THREE.Quaternion().setFromUnitVectors(UP, axis.applyQuaternion(hand.clone().invert()));
-    bottle.quaternion.slerp(turn, weight);
-
-    const d = THREE.MathUtils.clamp(target.length(), 0.035, a.length() + b.length() - 0.001);
-    const along = (a.lengthSq() + d * d - b.lengthSq()) / (2 * d);
-    target.normalize();
-    const pole = a.clone().addScaledVector(target, -a.dot(target)).normalize();
-    const next = pole.multiplyScalar(Math.sqrt(Math.max(0, a.lengthSq() - along * along))).addScaledVector(target, along);
-    const lower = target.multiplyScalar(d).sub(next);
-    upper.quaternion.premultiply(new THREE.Quaternion().setFromUnitVectors(a.normalize(), next.normalize()));
-    fore.premultiply(new THREE.Quaternion().setFromUnitVectors(b.normalize(), lower.normalize()));
-    elbow.quaternion.copy(upper.quaternion).invert().multiply(fore);
-    wrist.quaternion.copy(fore).invert().multiply(hand);
-  }
-  bottle.position.copy(palm).sub(new THREE.Vector3(0, -0.145, 0.02).applyQuaternion(bottle.quaternion));
+/** Poses the investigator: what `poses.ts` hands him on to. */
+export function posePlayer(f: Figure, p: PoseInput): void {
+  const mine: PlayerInput = { ...p, weapon: p.weapon ?? 'cane' };
+  if (!p.def || p.move === null || !playerMove(f, mine)) playerStride(f, mine);
 }
 
 /** Only change the luminous mesh. Effects and the camera read the original marker. */
@@ -158,48 +165,51 @@ export function poseFlash(f: Figure, age: number): void {
   light.position.y = 0.021 * (1 - length);
 }
 
-const landing: THREE.Quaternion[] = [];
-const landingHip = new THREE.Vector3();
+/** What he does as he walks on (a swallow, a shot of Reagent, a reload) comes over his stride in so many frames, and gives him back to it in so many before its end. */
+const WALKING = { on: 5, off: 10 } as const;
 
-/** The second boot lands on frame 31. Release the weapon arm before the
- * last aiming keys reverse direction, then let the trailing boot finish
- * its step. Meet the current breath and weapon carry as he stands up. */
-function recoverRoll(f: Figure, p: PlayerInput, t: number, end: number): number {
-  const turn = 1 - THREE.MathUtils.smoothstep(t, 31, end);
-  if (t <= 31) return turn;
-  const joints = poseJoints(f);
-  landingHip.copy(f.body.position);
-  joints.forEach((j, i) => (landing[i] ??= new THREE.Quaternion()).copy(j.quaternion));
-  playerStride(f, { ...p, move: null, def: undefined, guard: false, speed: 0 });
-  const arm = 1 - THREE.MathUtils.smoothstep(t, 31, 42);
-  const rise = 1 - THREE.MathUtils.smoothstep(t, 35, end);
-  joints.forEach((j, i) => {
-    const weapon = j === f.armR || j === f.elbowR || j === f.handR;
-    j.quaternion.slerp(landing[i], weapon ? arm : rise);
-  });
-  f.body.position.lerp(landingHip, rise);
-  return turn;
+/**
+ * Such a move laid over his stride: his ribs and waist turned by as much as the clip turns them from where it begins, so his walk goes on under it; his head kept to his ribs as the clip
+ * has it, so what is at his lips or his neck is there on any stride; his left arm the clip's, and his right too where it takes both.
+ */
+function walkOn(p: PlayerInput, clip: Clip, t: number, out: BodyPose): void {
+  carried({ ...p, guard: false }, out);
+  bodyOf(sampleClip(clip, 0, pose), STANCE);
+  bodyOf(sampleClip(clip, t, pose), OVER);
+  const k = smoothstep(t, 0, WALKING.on) * (1 - smoothstep(t, clip.frames - WALKING.off, clip.frames - 1));
+  for (const j of ['torso', 'chest'] as const) out[j].premultiply(TURN.copy(OVER[j]).multiply(STANCE[j].invert()));
+  out.head.slerp(TURN.copy(out.chest).multiply(OVER.chest.invert()).multiply(OVER.head), k);
+  mixArms(out, OVER, k, 1);
+  if (clip.both) mixArms(out, OVER, k, 0);
 }
+
+/** His clips end on guard. Where he will not stand so after it, at his ease or with the sword-cane whole, the last frames of a move, from just before he may walk out of it, bring him to how he will: his
+ * hands before his boots, in the first six tenths of them or as `hands` has it: a stick that is to be set down waits for him to be up, and an axe goes no quicker to his shoulder. */
+const LEAVE: { frames: number; early: number; hands: Partial<Record<string, number>>; turn: number } = { frames: 18, early: 2, hands: { cane: 1, axe: 0.75 }, turn: 2 };
 
 /** The figure in the middle of a move, from its clip. Returns false if there is none. */
 export function playerMove(f: Figure, p: PlayerInput): boolean {
   if (!p.move || !p.def) return false;
-  const clip: Clip | undefined = playerClip(idOf(p.weapon, p.move));
+  const clip = clipOf(p.weapon, p.move);
   if (!clip) return false;
   const t = clipTime(clip, p.def, p.frame);
-  sampleClip(clip, t, E);
-  if (p.def.walk && carried(p, A)) {
-    overlay(A, E, UPPER); // a swallow, a shot of Reagent, a reload: the legs walk on
-    applyPose(f, A);
-    balance(f, p, true);
-  } else applyPose(f, E);
-  overlap(f, clip, t);
-  const turn = clip.id === 'roll' ? recoverRoll(f, p, t, clip.frames - 1) : 1;
-  if (p.rollYaw && p.def.motion?.dir === 'input') turnAbout(f, p.rollYaw * turn);
+  if (p.def.walk) walkOn(p, clip, t, BODY);
+  else {
+    bodyOf(sampleClip(clip, t, pose), BODY);
+    const end = clip.frames - 1;
+    const free = Math.max(clip.frames - LEAVE.frames, (p.def.release ?? 0) - LEAVE.early);
+    if (p.rollYaw && p.def.motion?.dir === 'input') turnBody(BODY, p.rollYaw * (1 - smoothstep(t, free - LEAVE.turn, end))); // (coming up out of it he turns to what he faces)
+    const from = lerp(free, end, clip.id === p.move || onGuard(p) === 'cane.wary' ? 0 : p.fight ?? 0);
+    const k = p.def.hold || from >= end ? 0 : smoothstep(t, from, end);
+    if (k > 0) (stand({ ...p, guard: false, guarding: 0 }, STANCE), stepInto(BODY, STANCE, k, smoothstep(t, from, lerp(from, end, LEAVE.hands[p.weapon ?? 'cane'] ?? 0.6))));
+  }
+  lay(BODY, p, p.def.walk ? blendAt(p.speed).stride : 0, clip.bare);
+  setBody(f, BODY);
   const until = clip.marks.props ?? Infinity; // what the hand holds goes at this frame (a flask, once thrown)
-  held(f, { drawn: clip.drawn, props: t < until ? clip.props : [] });
+  const drawn = !clip.bare && (clip.drawn || isDrawn(p));
+  const own = clip.props.length > 0;
+  f.held = { drawn, props: own ? (t < until ? clip.props : []) : drawn ? ['sheath'] : [], tucked: (drawn && own && !clip.props.includes('sheath')) || (clip.bare && isDrawn(p)), bare: clip.bare };
   if (f.skin?.fitted && Number.isFinite(until)) f.skin.release = t - until;
-  if (clip.props.includes('laudanum')) presentBottle(f, t);
   if (p.def.shot) poseFlash(f, p.frame - p.def.shot.frame);
   return true;
 }

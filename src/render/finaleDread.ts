@@ -19,7 +19,11 @@ export function dread(f: Figure, time: number, grown: number): void {
   const breath = Math.sin(time * 2.4) * 0.6 + Math.sin(time * 5.3) * 0.4;
   const shake = Math.sin(time * 17) * 0.012 * k;
   set(f.body, shake, glance * 0.08, shake * 0.6 + shock * 0.06);
-  set(f.torso, 0.2 * k + breath * 0.035 * k + shock * 0.14, -0.32 * k + glance * 0.15, -0.1 * k + shock * 0.08);
+  const [bow, round, side] = [0.24 * k + breath * 0.035 * k + shock * 0.14, -0.32 * k + glance * 0.15, -0.1 * k + shock * 0.08];
+  set(f.torso, 0.55 * bow, 0.55 * round, 0.55 * side); // (the small of his back and his ribs each take their part of it)
+  if (f.chest) set(f.chest, 0.55 * bow, 0.45 * round, 0.45 * side);
+  if (f.clavR) set(f.clavR, 0, 0.12 * k, -0.14 * k); // his shoulders up about his ears
+  if (f.clavL) set(f.clavL, 0, -0.12 * k, 0.14 * k);
   set(f.head, 0.62 * k - shock * 0.45, -glance * 0.85, 0.18 * k + shock * 0.35 + shake);
   const reach = (0.25 + 0.2 * Math.sin(time * 0.55)) * k * (1 - shock);
   set(f.armR, -0.85 * k - reach, 0.12 * k, -0.5 * k);

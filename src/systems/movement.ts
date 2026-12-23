@@ -9,6 +9,7 @@ import { turnToward } from '../core/geom';
 import { REALITY } from '../data/tuning';
 import { resolveCapsule } from '../world/colliders';
 import { inWindow, moveDef } from './actions';
+import { stepAt } from './travel';
 import { isAbsent, type Game } from './components';
 import { managed } from './npcLife';
 import { awaitsIntroduction } from './npcIntroduction';
@@ -50,7 +51,7 @@ export function movementSystem(g: Game, dt: number): void {
     if (a && def) {
       const mo = def.motion;
       if (mo && inWindow(mo.window, a.frame)) {
-        const step = (mo.distance / (mo.window[1] - mo.window[0])) * (mo.dir === 'back' ? -1 : 1) * k;
+        const step = stepAt(mo, a.frame) * (mo.dir === 'back' ? -1 : 1) * k;
         const [dx, dz] = mo.dir === 'input' ? [a.dir.x, a.dir.z] : [Math.sin(tr.yaw), Math.cos(tr.yaw)];
         tr.pos.x += dx * step;
         tr.pos.z += dz * step;

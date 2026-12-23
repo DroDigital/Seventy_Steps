@@ -11,7 +11,6 @@
 import * as THREE from 'three';
 import type { MoveDef } from '../data/moves';
 import { SIM } from '../data/tuning';
-import { releaseHelm } from './figureGrip';
 import type { Figure } from './figures';
 import { decayAt, decayOf, NO_DECAY, type Decay } from './inertia';
 
@@ -49,12 +48,14 @@ interface Joint {
 }
 
 /** Joints shared by stance transitions. The lantern swings independently. */
-export function poseJoints(f: Figure) {
-  return [f.body, f.torso, f.head, f.armR, f.armL, f.elbowR, f.elbowL, f.handR, f.handL, f.legR, f.legL, f.kneeR, f.kneeL, f.footR, f.footL, ...f.skirt];
+export function poseJoints(f: Figure): THREE.Object3D[] {
+  const own = [f.chest, f.clavR, f.clavL, f.toeR, f.toeL].filter((j) => j !== undefined); // the investigator's
+  return [f.body, f.torso, f.head, f.armR, f.armL, f.elbowR, f.elbowL, f.handR, f.handL, f.legR, f.legL, f.kneeR, f.kneeL, f.footR, f.footL, ...f.skirt, ...own];
 }
 
 export function createPoseBlend(f: Figure): PoseBlend {
   const list = poseJoints(f);
+  const below = new Set<THREE.Object3D>([f.body, f.legR, f.legL, f.kneeR, f.kneeL, f.footR, f.footL, ...f.skirt, ...(f.toeR ? [f.toeR, f.toeL!] : [])]); // what a guard leaves alone
   const joints: Joint[] = list.map((j) => ({ last: j.quaternion.clone(), prev: j.quaternion.clone(), axis: new THREE.Vector3(1, 0, 0), decay: NO_DECAY, start: -Infinity }));
   const hip = { last: f.body.position.clone(), prev: f.body.position.clone(), axis: new THREE.Vector3(1, 0, 0), decay: NO_DECAY, start: -Infinity };
   let [was, guarded, frameWas] = [null as string | null, false, 0];
@@ -67,7 +68,6 @@ export function createPoseBlend(f: Figure): PoseBlend {
   let cue = Infinity;
   let parryFromGuard = false;
   let leavingRoll = false;
-  let unwind: ReturnType<typeof releaseHelm> | undefined;
 
   /** Takes the transition from the poses last drawn to the new one now set on the joints. */
   function begin(): void {
@@ -77,13 +77,9 @@ export function createPoseBlend(f: Figure): PoseBlend {
     list.forEach((j, i) => {
       // Changing the carried weapon affects only its arm. A guard also
       // changes the free arm, chest and head. Keep any leg blend in flight.
-      if (swap && (guarded ? i < 1 || i >= 9 : j !== f.armR && j !== f.elbowR && j !== f.handR)) return;
+      if (swap && (guarded ? below.has(j) : j !== f.armR && j !== f.elbowR && j !== f.handR)) return;
       const s = joints[i];
       s.start = drawn;
-      if (unwind && j === f.handR) {
-        s.decay = NO_DECAY; // bend and twist are handled separately below
-        return;
-      }
       unit.copy(j.quaternion).invert();
       const x0 = axisAngle(off.multiplyQuaternions(s.last, unit), s.axis);
       const xPrev = axisAngle(back.multiplyQuaternions(s.prev, unit), axisV); // (the change of the difference's size: d|r|/dt is the speed along its axis, and over a frame in which the axis turns it is the truer measure)
@@ -105,17 +101,15 @@ export function createPoseBlend(f: Figure): PoseBlend {
       const again = move !== null && move === was && frame < frameWas - 0.5; // the same move begun again
       // If he sets off before settling, take the new stride from the
       // pose already on screen. A normal start has its own speed ramp.
-      // The ship coming to a stop must not restart the helm release.
-      const stopChanged = !unwind && stopped !== atRest && (stopped || time < hip.start + POSE_BLEND.settle);
+      const stopChanged = stopped !== atRest && (stopped || time < hip.start + POSE_BLEND.settle);
       if (move !== was || guard !== guarded || again || weapon !== equipped || stopChanged) {
         pending = time - drawn < POSE_BLEND.stale;
-        unwind = pending && move !== 'helm' && (was === 'helm' || unwind) ? releaseHelm(f) : undefined;
         swap = !stopChanged && move === null && was === null && guard === guarded;
         // A short windup can end inside the normal transition. Include the
         // time since the last drawing, even when the first samples were skipped.
         cue = def?.parry?.[0] ?? def?.hit?.window[0] ?? def?.shot?.frame ?? def?.volley?.frame ?? def?.item ?? Infinity;
         leavingRoll = was === 'roll' && !move;
-        const settle = stopped && !guard && !swap && !unwind;
+        const settle = stopped && !guard && !swap;
         duration = Math.min(settle ? POSE_BLEND.settle : POSE_BLEND.seconds, time - drawn + (cue - frame) / SIM.hz);
         parryFromGuard = pending && guarded && !!def?.parry;
       }
@@ -132,7 +126,6 @@ export function createPoseBlend(f: Figure): PoseBlend {
       // the last stride was already settling. Record that pose as usual.
       if (immediate) {
         pending = false;
-        unwind = undefined;
         hip.start = -Infinity;
         hip.decay = NO_DECAY;
         for (const joint of joints) joint.decay = NO_DECAY;
@@ -140,14 +133,8 @@ export function createPoseBlend(f: Figure): PoseBlend {
       const now = frameWas >= cue ? Infinity : time;
       list.forEach((j, i) => {
         const s = joints[i];
-        const elapsed = now - s.start;
-        if (unwind && j === f.handR) {
-          if (elapsed < duration) unwind(1 - THREE.MathUtils.smoothstep(elapsed, 0, duration));
-          else unwind = undefined;
-        } else {
-          const x = decayAt(s.decay, elapsed);
-          if (x !== 0) j.quaternion.premultiply(off.setFromAxisAngle(s.axis, x));
-        }
+        const x = decayAt(s.decay, now - s.start);
+        if (x !== 0) j.quaternion.premultiply(off.setFromAxisAngle(s.axis, x));
         s.prev.copy(s.last);
         s.last.copy(j.quaternion);
       });

@@ -34,7 +34,8 @@ describe('i-frame windows', () => {
   });
 
   it('the backstep has a shorter window', () => {
-    expect(framesWhere('backstep', 'dodged')).toEqual(range(1, 7));
+    expect(PLAYER_MOVES.backstep.iframes).toEqual([1, 8]);
+    expect(framesWhere('backstep', 'dodged')).toEqual(range(1, 8));
   });
 
   it('attacks have no i-frames', () => {
