@@ -2,23 +2,23 @@ import { describe, expect, it } from 'vitest';
 import { rgbToHsv } from '../src/render/palette';
 import { plaster } from '../src/render/textureInterior';
 import { cobble } from '../src/render/textureMasonry';
-import { generateTexture, TEXTURE_KINDS, TEXTURE_SIZE } from '../src/render/textures';
+import { generateTexture, texelsOf, TEXTURE_KINDS, TEXTURE_SIZE } from '../src/render/textures';
 
 const S = TEXTURE_SIZE;
-const lumaAt = (px: Uint8Array, x: number, y: number): number => {
+const lumaAt = (px: Uint8Array, x: number, y: number, S = TEXTURE_SIZE): number => {
   const i = (((y + S) % S) * S + ((x + S) % S)) * 4;
   return (0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]) / 255;
 };
 
 /** Mean luma step between horizontal and vertical neighbours, across the wrap seam or inside. */
-function meanStep(px: Uint8Array, seam: boolean): number {
+function meanStep(px: Uint8Array, seam: boolean, S: number): number {
   let sum = 0;
   for (let k = 0; k < S; k++) {
     if (seam) {
-      sum += Math.abs(lumaAt(px, S - 1, k) - lumaAt(px, 0, k)) + Math.abs(lumaAt(px, k, S - 1) - lumaAt(px, k, 0));
+      sum += Math.abs(lumaAt(px, S - 1, k, S) - lumaAt(px, 0, k, S)) + Math.abs(lumaAt(px, k, S - 1, S) - lumaAt(px, k, 0, S));
     } else {
       for (let j = 0; j < S - 1; j++) {
-        sum += (Math.abs(lumaAt(px, j, k) - lumaAt(px, j + 1, k)) + Math.abs(lumaAt(px, k, j) - lumaAt(px, k, j + 1))) / (S - 1);
+        sum += (Math.abs(lumaAt(px, j, k, S) - lumaAt(px, j + 1, k, S)) + Math.abs(lumaAt(px, k, j, S) - lumaAt(px, k, j + 1, S))) / (S - 1);
       }
     }
   }
@@ -27,8 +27,9 @@ function meanStep(px: Uint8Array, seam: boolean): number {
 
 describe.each(TEXTURE_KINDS)('%s texture', (kind) => {
   const px = generateTexture(kind, 1);
+  const S = texelsOf(kind); // (2026-12-23: the open grounds have 256, the rest 128)
 
-  it('is 128×128 opaque RGBA and deterministic', () => {
+  it('is square, opaque RGBA and deterministic', () => {
     expect(px.length).toBe(S * S * 4);
     for (let i = 3; i < px.length; i += 4) expect(px[i]).toBe(255);
     expect(generateTexture(kind, 1)).toEqual(px);
@@ -36,14 +37,14 @@ describe.each(TEXTURE_KINDS)('%s texture', (kind) => {
   });
 
   it('has visible detail', () => {
-    const lumas = Array.from({ length: S * S }, (_, i) => lumaAt(px, i % S, Math.floor(i / S)));
+    const lumas = Array.from({ length: S * S }, (_, i) => lumaAt(px, i % S, Math.floor(i / S), S));
     const mean = lumas.reduce((a, b) => a + b, 0) / lumas.length;
     const sd = Math.sqrt(lumas.reduce((a, b) => a + (b - mean) ** 2, 0) / lumas.length);
     expect(sd).toBeGreaterThan(0.02);
   });
 
   it('tiles without a visible seam', () => {
-    expect(meanStep(px, true)).toBeLessThan(meanStep(px, false) * 3 + 0.02);
+    expect(meanStep(px, true, S)).toBeLessThan(meanStep(px, false, S) * 3 + 0.02);
   });
 
   it('stays muted: the world is coloured by its realm and its light, and only anomalies are saturated (round 32: natural grounds carry their own colours now)', () => {

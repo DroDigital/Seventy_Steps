@@ -17,7 +17,7 @@ import { getRegion } from '../data/regions';
 import { DUNGEON } from '../data/tuning';
 import { floorRange, kitOfRoom, type DungeonLayout, type RoomLayout } from '../world/dungeonKit';
 import { MOUND_BAND, MOUND_FOOT, type BoxPart, type Part } from '../world/dungeonParts';
-import { bankEnds, grounded, outerFace, sweeps, type BankEnd } from '../world/moundBanks';
+import { bankEnds, grounded, heaped, outerFace, sweeps, type BankEnd } from '../world/moundBanks';
 import { DIRS } from '../world/worldMap';
 import { box, tileUv, tint } from './meshKit';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
@@ -62,10 +62,12 @@ function cap(r: RoomLayout, c: Rgb, seed: number): THREE.BufferGeometry {
   const p = g.getAttribute('position');
   for (let i = 0; i < p.count; i++) p.setY(i, capHeight(r, p.getX(i), p.getZ(i), seed));
   g.computeVertexNormals();
-  return weather(tint(tileUv(g.translate(r.x, top(r), r.z), w, w, 4), c), 0.3, 41);
+  return weather(tint(tileUv(g.translate(r.x, top(r), r.z), w, w, TURF_M), c), 0.3, 41);
 }
 
 const RIM = 0.9; // the heap's brim above the roof
+const TURF_M = 2; // metres to a unit of the turf's UVs, as the land's (terrainMesh.ts TILE; 2026-12-23: it was twice as coarse as the ground it grows out of)
+const ROCK_M = 4; // and of the bare stone's
 
 /** A bank's cross-section, out from the wall's face and up: from the middle of the wall's thickness, where the heap over the room ends, across the brim to the face (round 45: it began at the face, and a slit half a wall wide ran along every ridge, the wall's top showing in dashes), then down to the ground beyond the band. */
 function profileOf(base: number, height: number): [number, number][] {
@@ -84,6 +86,14 @@ function bankPoint(x: number, z: number, [dx, dz]: readonly [number, number], o:
 const quad = (pos: number[], q: readonly number[][]): void => {
   for (const i of [0, 2, 1, 0, 3, 2, 0, 1, 2, 0, 2, 3]) pos.push(...q[i]);
 };
+
+/** What a bank's bands are laid into: its corners, and where on the texture each lies, in metres. */
+interface Sheet { pos: number[]; uv: number[] }
+const lay = (s: Sheet, q: readonly number[][], uv: readonly number[][]): void => {
+  quad(s.pos, q);
+  quad(s.uv, uv);
+};
+const SWEEP = 2.5; // the radius a corner's sweep is measured round at, for its texture
 
 const CORNER_STEPS = 4; // a corner's sweep, in quarter-right-angle steps
 const GRASSED: readonly number[] = [0, 3, 4]; // the bands of a bank's section that are turf: its brim (level with the crown's), its lower slope and its foot
@@ -106,17 +116,22 @@ function skirt(p: BoxPart, ends: readonly [BankEnd, BankEnd], base: number, heig
   const cut = (e: BankEnd): number => (e === 'neighbour' ? DUNGEON.wall / 2 : 0);
   const [a0, a1] = alongX ? [p.min.x + cut(ends[0]), p.max.x - cut(ends[1])] : [p.min.z + cut(ends[0]), p.max.z - cut(ends[1])];
   const onFace = (a: number): [number, number] => (alongX ? [a, face] : [face, a]);
-  const rockPos: number[] = [];
-  const turfPos: number[] = [];
-  const into = (k: number): number[] => (GRASSED.includes(k) ? turfPos : rockPos); // (2026-11-29: grown over at its brim and its foot, its stone bare where it is steep)
-  const band = (x0: number, z0: number, u: readonly [number, number], x1: number, z1: number, v: readonly [number, number]): void => {
+  const rockSheet: Sheet = { pos: [], uv: [] };
+  const turfSheet: Sheet = { pos: [], uv: [] };
+  const into = (k: number): Sheet => (GRASSED.includes(k) ? turfSheet : rockSheet); // (2026-11-29: grown over at its brim and its foot, its stone bare where it is steep)
+  // 2026-12-23: the texture runs down the bank by the ground it covers (it ran by height alone, so the brim and the foot, near level, were drawn out into stripes)
+  const down = [0];
+  for (let k = 1; k < profile.length; k++) down.push(down[k - 1] + Math.hypot(profile[k][0] - profile[k - 1][0], profile[k][1] - profile[k - 1][1]));
+  /** One stretch of the bank, from (x0, z0) facing `u` to (x1, z1) facing `v`; `s0` and `s1`: how far along it each lies. */
+  const band = (x0: number, z0: number, u: readonly [number, number], s0: number, x1: number, z1: number, v: readonly [number, number], s1: number): void => {
     for (let k = 0; k < profile.length - 1; k++) {
       const [[o0, y0], [o1, y1]] = [profile[k], profile[k + 1]];
-      quad(into(k), [bankPoint(x0, z0, u, o0, y0, seed), bankPoint(x1, z1, v, o0, y0, seed), bankPoint(x1, z1, v, o1, y1, seed), bankPoint(x0, z0, u, o1, y1, seed)]);
+      lay(into(k), [bankPoint(x0, z0, u, o0, y0, seed), bankPoint(x1, z1, v, o0, y0, seed), bankPoint(x1, z1, v, o1, y1, seed), bankPoint(x0, z0, u, o1, y1, seed)], [[s0, down[k]], [s1, down[k]], [s1, down[k + 1]], [s0, down[k + 1]]]);
     }
   };
   const steps = Math.max(1, Math.round((a1 - a0) / 2));
-  for (let s = 0; s < steps; s++) band(...onFace(a0 + ((a1 - a0) * s) / steps), out, ...onFace(a0 + ((a1 - a0) * (s + 1)) / steps), out);
+  const alongAt = (s: number): number => a0 + ((a1 - a0) * s) / steps;
+  for (let s = 0; s < steps; s++) band(...onFace(alongAt(s)), out, alongAt(s), ...onFace(alongAt(s + 1)), out, alongAt(s + 1));
   for (const [e, a, sign, end] of [[ends[0], a0, -1, 0], [ends[1], a1, 1, 1]] as const) {
     const [cx, cz] = onFace(a);
     const [tx, tz] = alongX ? [sign, 0] : [0, sign]; // on, past the end
@@ -126,7 +141,8 @@ function skirt(p: BoxPart, ends: readonly [BankEnd, BankEnd], base: number, heig
         const t = (i / CORNER_STEPS) * (Math.PI / 2);
         return [n.x * Math.cos(t) + tx * Math.sin(t), n.z * Math.cos(t) + tz * Math.sin(t)];
       };
-      for (let i = 0; i < CORNER_STEPS; i++) band(cx, cz, turn(i), cx, cz, turn(i + 1));
+      const round = (i: number): number => a + sign * (i / CORNER_STEPS) * (Math.PI / 2) * SWEEP;
+      for (let i = 0; i < CORNER_STEPS; i++) band(cx, cz, turn(i), round(i), cx, cz, turn(i + 1), round(i + 1));
       continue;
     }
     for (let k = 0; k < profile.length - 1; k++) {
@@ -134,19 +150,17 @@ function skirt(p: BoxPart, ends: readonly [BankEnd, BankEnd], base: number, heig
       // The half-wall-wide brim sits on top of the stone. Its end used to extend
       // down through the doorway's jamb, in the same plane as the jamb itself.
       const low = k === 0 ? Math.min(p.max.y, height + RIM) : base - 0.4;
-      quad(into(k), [bankPoint(cx, cz, out, o0, y0, seed), bankPoint(cx, cz, out, o1, y1, seed), [cx + n.x * o1, low, cz + n.z * o1], [cx + n.x * o0, low, cz + n.z * o0]]);
+      lay(into(k), [bankPoint(cx, cz, out, o0, y0, seed), bankPoint(cx, cz, out, o1, y1, seed), [cx + n.x * o1, low, cz + n.z * o1], [cx + n.x * o0, low, cz + n.z * o0]], [[o0, y0], [o1, y1], [o1, low], [o0, low]]);
     }
   }
-  const geo = (pos: number[], colour: Rgb): THREE.BufferGeometry => {
+  const geo = ({ pos, uv }: Sheet, metres: number, colour: Rgb): THREE.BufferGeometry => {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    const uv: number[] = [];
-    for (let i = 0; i < pos.length; i += 3) uv.push((alongX ? pos[i] : pos[i + 2]) / 4, pos[i + 1] / 4);
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv.map((m) => m / metres), 2));
     g.computeVertexNormals();
     return weather(tint(g, colour), 0.3, 41);
   };
-  return { rock: geo(rockPos, c), turf: geo(turfPos, turf) };
+  return { rock: geo(rockSheet, ROCK_M, c), turf: geo(turfSheet, TURF_M, turf) };
 }
 
 /** Over a doorway, where no bank stands: the wall's top closed up to the brim, a riser on its outer face and a lip across its thickness (round 45: a notch of sky showed over every gate, under the heap's edge). */
@@ -162,14 +176,15 @@ function brow(p: BoxPart, top: number, c: Rgb, turf: Rgb): THREE.BufferGeometry[
   const lip: number[] = []; // (turf, as the crown's brim it lies against)
   quad(riser, [at(a0, 0, y0), at(a1, 0, y0), at(a1, 0, y1), at(a0, 0, y1)]);
   quad(lip, [at(a0, 0, y1), at(a1, 0, y1), at(a1, -DUNGEON.wall / 2, y1), at(a0, -DUNGEON.wall / 2, y1)]);
-  return [geoOf(riser, alongX, c), geoOf(lip, alongX, turf)];
+  return [geoOf(riser, alongX, c), geoOf(lip, alongX, turf, true)];
 }
 
-function geoOf(pos: number[], alongX: boolean, c: Rgb): THREE.BufferGeometry {
+/** A geometry of quads, its texture upright along it, or (`level`) laid flat as the land's. */
+function geoOf(pos: number[], alongX: boolean, c: Rgb, level = false): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   const uv: number[] = [];
-  for (let i = 0; i < pos.length; i += 3) uv.push((alongX ? pos[i] : pos[i + 2]) / 4, pos[i + 1] / 4);
+  for (let i = 0; i < pos.length; i += 3) uv.push(...(level ? [pos[i] / TURF_M, pos[i + 2] / TURF_M] : [(alongX ? pos[i] : pos[i + 2]) / ROCK_M, pos[i + 1] / ROCK_M]));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.computeVertexNormals();
   return tint(g, c);
@@ -222,6 +237,7 @@ export function dungeonShell(d: DungeonLayout, parts: readonly Part[], tone: (ki
       continue;
     }
     if (kit.shell !== 'mound') continue;
+    if (grounded(d, p) && !heaped(d, r)) continue; // 2026-12-23: its roof lies under the land, with nothing of its walls to heap earth on
     if (!grounded(d, p)) { // a lintel over the way in: no bank, but its top is closed, and a dolmen's stones frame it
       const [riser, lip] = brow(p, top(r), earth(kit), turf.tint);
       out.push({ texture: 'rock', geo: riser }, { texture: turf.texture, geo: lip }, ...portal(p, r.level, earth(kit), seed));

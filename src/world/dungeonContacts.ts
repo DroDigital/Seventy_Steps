@@ -9,7 +9,7 @@ import { WORLD } from '../data/tuning';
 import { floorRange, kitOfRoom } from './dungeonKit';
 import { MOUND_FOOT } from './dungeonParts';
 import type { Contact } from './groundContact';
-import { grounded } from './moundBanks';
+import { grounded, heaped } from './moundBanks';
 import { worldLayout, type Dungeon } from './placements';
 import { DIRS } from './worldMap';
 
@@ -32,7 +32,7 @@ export function dungeonContacts(d: Dungeon): Contact[] {
     if (kit.shell === 'building' && floorRange(r)[0] >= L.base - 1.5) {
       const [x0, x1, z0, z1] = [p.min.x - (n.x < 0 ? CLAD : 0), p.max.x + (n.x > 0 ? CLAD : 0), p.min.z - (n.z < 0 ? CLAD : 0), p.max.z + (n.z > 0 ? CLAD : 0)];
       out.push({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, yaw: 0, round: false, reach: REACH });
-    } else if (kit.shell === 'mound' && kit.roof !== 'open' && floorRange(r)[1] + 6 > L.base) {
+    } else if (kit.shell === 'mound' && kit.roof !== 'open' && heaped(L, r)) {
       const foot = MOUND_FOOT + 0.6; // the bank's toe, where it goes into the ground
       const [x0, x1, z0, z1] = [n.x < 0 ? p.min.x - foot : p.min.x, n.x > 0 ? p.max.x + foot : p.max.x, n.z < 0 ? p.min.z - foot : p.min.z, n.z > 0 ? p.max.z + foot : p.max.z];
       out.push({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, yaw: 0, round: false, reach: REACH * 0.8 });

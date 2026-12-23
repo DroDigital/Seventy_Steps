@@ -10,9 +10,11 @@
 import { fbm } from '../core/noise';
 import { hash2 } from '../core/rng';
 import { PSX_DETAIL, PSX_SIZE } from '../data/psxDetail';
+import { GROUND_SIZE } from './groundPaint';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import { bark } from './textureBark';
 import { dirt, grass, gravel, leaves, mud, rot, sand, snow } from './textureGround';
+import { crag, cyclops, flag, fungus, lattice, lava, mere, setts, sinew } from './textureGroundFar';
 import { panel, plaster, tile } from './textureInterior';
 import { brick, clapboard, cobble, shingle, slab, stone, wood, type TexelFn } from './textureMasonry';
 import { libraryCrest, libraryRunner, parquet } from './textureLibrary';
@@ -26,6 +28,7 @@ export const TEXTURE_KINDS = [
   'plaster', 'panel', 'tile', // (2026-11-29: the dungeons' insides, textureInterior.ts)
   'parquet', 'libraryCrest', 'libraryRunner',
   'bark', // (2026-12-22: what grows, textureBark.ts)
+  'flag', 'cyclops', 'lattice', 'lava', 'fungus', 'sinew', 'mere', 'crag', 'setts', // (2026-12-23: the far realms' open land and the towns' roads, textureGroundFar.ts)
 ] as const;
 export type TextureKind = (typeof TEXTURE_KINDS)[number];
 
@@ -210,6 +213,7 @@ const TEXELS: Record<TextureKind, TexelFn> = {
   stone: psx(stone, PSX_KINDS.stone!), slab: psx(slab, PSX_KINDS.slab!), wood: psx(wood, PSX_KINDS.wood!),
   rot, flesh, hide, water, cloth, grass, mud, sand, snow, cobble, brick, clapboard, shingle, rock, dirt, gravel, leaves, plaster, panel, tile,
   parquet, libraryCrest, libraryRunner, bark,
+  flag: flag.texel, cyclops: cyclops.texel, lattice: lattice.texel, lava: lava.texel, fungus: fungus.texel, sinew: sinew.texel, mere: mere.texel, crag: crag.texel, setts: setts.texel,
 };
 
 const to8 = (x: number): number => Math.round(Math.min(1, Math.max(0, x)) * 255);
@@ -219,11 +223,18 @@ const DETAIL_PROFILE: Partial<Record<TextureKind, SurfaceDetailProfile>> = {
   stone: 'stone', slab: 'stone', rock: 'stone', cobble: 'stone', brick: 'stone', shingle: 'stone', gravel: 'stone',
   wood: 'wood', bark: 'wood', panel: 'wood', clapboard: 'woodAcross', tile: 'stone', snow: 'snow', cloth: 'cloth', hide: 'hide', water: 'water',
   libraryRunner: 'cloth',
+  flag: 'stone', cyclops: 'stone', lattice: 'stone', lava: 'stone', crag: 'stone', setts: 'stone', mere: 'water',
 };
 
-/** RGBA8 pixels, TEXTURE_SIZE × TEXTURE_SIZE, row-major. Detail is baked before mipmaps are made. */
+/** The open grounds, painted at twice the texels of the rest over the same metres (2026-12-23: render/groundPaint.ts). */
+const FINE: ReadonlySet<TextureKind> = new Set<TextureKind>(['grass', 'dirt', 'mud', 'rot', 'sand', 'snow', 'gravel', 'leaves', 'flag', 'cyclops', 'lattice', 'lava', 'fungus', 'sinew', 'mere', 'crag', 'setts']);
+/** The texels a side a kind's texture has. */
+export const texelsOf = (kind: TextureKind): number => (FINE.has(kind) ? GROUND_SIZE : TEXTURE_SIZE);
+const FINE_DETAIL = 0.4; // the share of the baked detail a painted ground takes: it has its own grain
+
+/** RGBA8 pixels, `texelsOf(kind)` a side, row-major. Detail is baked before mipmaps are made. */
 export function generateTexture(kind: TextureKind, seed: number, detail = true): Uint8Array {
-  const s = TEXTURE_SIZE;
+  const s = texelsOf(kind);
   const out = new Uint8Array(s * s * 4);
   const texel = TEXELS[kind];
   for (let y = 0; y < s; y++) {
@@ -236,6 +247,6 @@ export function generateTexture(kind: TextureKind, seed: number, detail = true):
       out[i + 3] = 255;
     }
   }
-  if (detail) applySurfaceDetail(out, s, s, seed, 1, DETAIL_PROFILE[kind] ?? 'organic');
+  if (detail) applySurfaceDetail(out, s, s, seed, FINE.has(kind) ? FINE_DETAIL : 1, DETAIL_PROFILE[kind] ?? 'organic');
   return out;
 }

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { SURFACE_RELIEF } from '../src/data/surfaceRelief';
 import { formField, hasForm, patternForm, unpaint } from '../src/render/reliefForm';
 import { deriveRelief, reliefSet, slopesOf, type ReliefSet } from '../src/render/reliefMaps';
-import { generateTexture, psxPattern, TEXTURE_KINDS, TEXTURE_SIZE, type TextureKind } from '../src/render/textures';
+import { generateTexture, psxPattern, texelsOf, TEXTURE_KINDS, TEXTURE_SIZE, type TextureKind } from '../src/render/textures';
 import { PSX_SIZE } from '../src/data/psxDetail';
 
 const KINDS = Object.keys(SURFACE_RELIEF.kinds) as TextureKind[];
@@ -106,7 +106,12 @@ describe('surface relief sets (2026-12-20)', () => {
     for (const kind of ['cobble', 'shingle', 'tile', 'gravel', 'slab'] as TextureKind[]) { // (brick's mortar is drawn pale)
       const colour = generateTexture(kind, 3, false);
       const h = formField(kind, 3)!;
-      const lum = (i: number): number => colour[i * 4] + colour[i * 4 + 1] + colour[i * 4 + 2];
+      const fine = texelsOf(kind) / TEXTURE_SIZE; // (2026-12-23: a ground is painted at twice the form's texels)
+      const at = (x: number, y: number): number => (y * TEXTURE_SIZE * fine + x) * 4;
+      const lum = (i: number): number => {
+        const k = at((i % TEXTURE_SIZE) * fine, Math.floor(i / TEXTURE_SIZE) * fine);
+        return colour[k] + colour[k + 1] + colour[k + 2];
+      };
       const order = [...h.keys()].sort((a, b) => h[a] - h[b]);
       const tenth = Math.floor(order.length / 10);
       const avg = (ids: number[]): number => ids.reduce((a, i) => a + lum(i), 0) / ids.length;

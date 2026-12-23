@@ -6,7 +6,8 @@
 
 import type { Rng } from '../core/rng';
 import { PIECE_COLORS, pieceOf, type Piece } from '../data/coverKinds';
-import type { Builder } from './groundCover';
+import type { Builder } from './coverBuilder';
+import { splinter, strap, toadstools, turned } from './plantForms';
 
 type Rgb = readonly [number, number, number];
 type V = readonly [number, number, number];
@@ -25,20 +26,20 @@ function strip(b: Builder, p: V, q: V, w: number, vertical: boolean, c0: Rgb, c1
   b.tri(a, c, d, c0, c1, c1);
 }
 
-/** Weed: two or three strands, each a ribbon of two lengths bending along the ground. */
+/** Weed: a tangle of straps lying where the tide left them, winding, a bladder or two among them. */
 function wrack(b: Builder, rng: Rng, x: number, y: number, z: number): void {
-  const strands = 2 + Math.floor(rng() * 2);
-  for (let i = 0; i < strands; i++) {
+  for (let i = 0, n = 4 + Math.floor(rng() * 4); i < n; i++) {
     const c = pick(PIECE_COLORS.wrack, rng);
-    let [px, pz] = [x + (rng() - 0.5) * 0.5, z + (rng() - 0.5) * 0.5];
-    let a = rng() * Math.PI;
-    const w = 0.04 + 0.03 * rng();
-    for (let s = 0; s < 2; s++) {
-      const len = 0.25 + 0.35 * rng();
-      const [qx, qz] = [px + Math.sin(a) * len, pz + Math.cos(a) * len];
-      strip(b, [px, y + 0.03, pz], [qx, y + 0.03 + 0.03 * rng(), qz], w * (s ? 0.6 : 1), false, dim(c, 0.7), s ? dim(c, 0.8) : c);
-      [px, pz, a] = [qx, qz, a + (rng() - 0.5) * 1.1];
+    let [px, pz, a] = [x + (rng() - 0.5) * 0.35, z + (rng() - 0.5) * 0.35, rng() * Math.PI * 2];
+    const [w, len] = [0.022 + 0.026 * rng(), 0.09 + 0.08 * rng()];
+    const pts: V[] = [[px, y + 0.02, pz]];
+    for (let s = 1; s <= 6; s++) {
+      a += (rng() - 0.5) * 1.3;
+      [px, pz] = [px + Math.sin(a) * len, pz + Math.cos(a) * len];
+      pts.push([px, y + 0.02 + 0.035 * rng(), pz]);
     }
+    strap(b, pts, (t) => w * (0.6 + 0.8 * Math.sin(Math.PI * Math.min(1, t + 0.15))) * (1 - 0.6 * t ** 4), (t) => dim(c, 0.72 + 0.4 * (t % 0.4)));
+    if (rng() < 0.5) turned(b, pts[4][0], pts[4][1] - 0.01, pts[4][2], [[0.012, 0], [0.024, 0.016], [0, 0.036]], 6, 'cap', (t) => dim(c, 0.9 + 0.5 * t), { above: true });
   }
 }
 
@@ -70,30 +71,20 @@ function sherd(b: Builder, rng: Rng, x: number, y: number, z: number): void {
   b.tri(corner(0, r), corner(1, r * 0.7), corner(2, r * 0.9), c, dim(c, 0.85), c);
 }
 
-/** Pale fungus: a couple of stalks, each with a wide cap. */
+/** Pale fungus: a troop of toadstools. */
 function cap(b: Builder, rng: Rng, x: number, y: number, z: number): void {
-  const n = 1 + Math.floor(rng() * 3);
-  for (let i = 0; i < n; i++) {
-    const [mx, mz] = [x + (rng() - 0.5) * 0.45, z + (rng() - 0.5) * 0.45];
-    const h = 0.12 + 0.18 * rng();
-    const r = 0.09 + 0.1 * rng();
-    const c = pick(PIECE_COLORS.cap, rng);
-    const stem = dim(c, 0.8);
-    b.tri([mx - 0.016, y, mz], [mx + 0.016, y, mz], [mx, y + h, mz], dim(stem, 0.7), dim(stem, 0.7), stem);
-    const top: V = [mx, y + h + r * 0.5, mz];
-    const ring = [0, 1, 2, 3].map((k): V => [mx + Math.cos((k / 4) * Math.PI * 2 + 0.4) * r, y + h, mz + Math.sin((k / 4) * Math.PI * 2 + 0.4) * r]);
-    for (let k = 0; k < 4; k++) b.tri(ring[k], ring[(k + 1) % 4], top, dim(c, 0.75), dim(c, 0.75), c);
-  }
+  const c = pick(PIECE_COLORS.cap, rng);
+  toadstools(b, rng, x, y, z, c, dim(c, 0.85), 1.35);
 }
 
-/** Round 111: a crust of lichen, a few flat irregular flakes pressed to the ground. */
+/** Round 111: a crust of lichen, flat irregular lobes pressed to the ground, each paler at its rim, where it grows. */
 function lichen(b: Builder, rng: Rng, x: number, y: number, z: number): void {
-  for (let i = 0; i < 3 + Math.floor(rng() * 3); i++) {
+  for (let i = 0; i < 4 + Math.floor(rng() * 4); i++) {
     const c = pick(PIECE_COLORS.lichen, rng);
-    const [lx, lz, r] = [x + (rng() - 0.5) * 0.6, z + (rng() - 0.5) * 0.6, 0.06 + 0.08 * rng()];
-    const a = rng() * Math.PI;
-    const ring = [0, 1, 2, 3, 4].map((k): V => [lx + Math.cos(a + k * 1.26) * r * (0.7 + 0.5 * rng()), y + 0.025, lz + Math.sin(a + k * 1.26) * r * (0.7 + 0.5 * rng())]);
-    for (let k = 1; k < 4; k++) b.tri(ring[0], ring[k], ring[k + 1], c, dim(c, 0.9), c);
+    const [lx, lz, r, a] = [x + (rng() - 0.5) * 0.55, z + (rng() - 0.5) * 0.55, 0.05 + 0.08 * rng(), rng() * Math.PI];
+    const ring = Array.from({ length: 9 }, (_, k): V => [lx + Math.cos(a + k * 0.698) * r * (0.62 + 0.6 * rng()), y + 0.012, lz + Math.sin(a + k * 0.698) * r * (0.62 + 0.6 * rng())]);
+    const heart: V = [lx, y + 0.03, lz];
+    for (let k = 0; k < 9; k++) b.stoneFace(ring[k], heart, ring[(k + 1) % 9], dim(c, 1.08), dim(c, 0.68), dim(c, 1.08), heart);
   }
 }
 
@@ -121,43 +112,38 @@ function ash(b: Builder, rng: Rng, x: number, y: number, z: number): void {
   }
 }
 
-/** Shards: two to four splinters standing from the ground at angles, three-sided. */
+/** Shards: a cluster of splinters standing from the ground at angles, one great and the rest about its foot, chips among them. */
 function shard(b: Builder, rng: Rng, x: number, y: number, z: number): void {
   const c = pick(PIECE_COLORS.shard, rng);
-  for (let i = 0; i < 2 + Math.floor(rng() * 3); i++) {
-    const [sx, sz, r, h] = [x + (rng() - 0.5) * 0.4, z + (rng() - 0.5) * 0.4, 0.03 + 0.04 * rng(), 0.12 + 0.25 * rng()];
-    const [lx, lz] = [(rng() - 0.5) * h * 0.6, (rng() - 0.5) * h * 0.6];
-    const tip: V = [sx + lx, y + h, sz + lz];
-    const ring = [0, 1, 2].map((k): V => [sx + Math.cos(k * 2.09) * r, y - 0.02, sz + Math.sin(k * 2.09) * r]);
-    for (let k = 0; k < 3; k++) b.tri(ring[k], ring[(k + 1) % 3], tip, dim(c, 0.75), dim(c, 0.75), c);
+  for (let i = 0, n = 3 + Math.floor(rng() * 4); i < n; i++) {
+    const k = i ? 0.3 + 0.45 * rng() : 1;
+    splinter(b, rng, x + (i ? (rng() - 0.5) * 0.34 : 0), y, z + (i ? (rng() - 0.5) * 0.34 : 0), (0.035 + 0.03 * rng()) * (0.5 + 0.5 * k), (0.2 + 0.22 * rng()) * k, dim(c, 0.85 + 0.3 * rng()));
   }
 }
 
-/** Pods: a few small round swellings, each a squat six-sided dome. */
+/** Pods: a clutch of round swellings, the skin of some puckered, half sunk in the ground. */
 function pod(b: Builder, rng: Rng, x: number, y: number, z: number): void {
-  for (let i = 0; i < 2 + Math.floor(rng() * 3); i++) {
+  for (let i = 0, n = 3 + Math.floor(rng() * 4); i < n; i++) {
     const c = pick(PIECE_COLORS.pod, rng);
-    const [px, pz, r] = [x + (rng() - 0.5) * 0.5, z + (rng() - 0.5) * 0.5, 0.05 + 0.07 * rng()];
-    const top: V = [px, y + r * 1.4, pz];
-    const ring = [0, 1, 2, 3, 4, 5].map((k): V => [px + Math.cos(k * 1.047) * r, y + r * 0.5, pz + Math.sin(k * 1.047) * r]);
-    for (let k = 0; k < 6; k++) b.tri(ring[k], ring[(k + 1) % 6], top, dim(c, 0.8), dim(c, 0.8), c);
+    const [px, pz, r] = [x + (rng() - 0.5) * 0.42, z + (rng() - 0.5) * 0.42, 0.035 + 0.075 * rng()];
+    turned(b, px, y - r * 0.2, pz, [[r * 0.8, 0], [r, r * 0.6], [r * 0.78, r * 1.2], [r * 0.3, r * 1.5], [0, r * 1.42]], 7, rng() < 0.4 ? 'warty' : 'cap', (t) => dim(c, 0.6 + 0.5 * t), { above: true });
   }
 }
 
-/** Coral: a small branching piece, three or four forked ribbons from one foot. */
+/** Coral: a small branching piece, bleached: fans crossed at one foot. */
 function coral(b: Builder, rng: Rng, x: number, y: number, z: number): void {
-  const c = pick(PIECE_COLORS.coral, rng);
-  for (let i = 0; i < 3 + Math.floor(rng() * 2); i++) {
-    const a = rng() * Math.PI * 2;
-    const mid: V = [x + Math.sin(a) * 0.08, y + 0.1 + 0.06 * rng(), z + Math.cos(a) * 0.08];
-    strip(b, [x, y, z], mid, 0.02, false, dim(c, 0.75), c);
-    for (const t of [-0.5, 0.5]) strip(b, mid, [mid[0] + Math.sin(a + t) * 0.08, mid[1] + 0.08 + 0.05 * rng(), mid[2] + Math.cos(a + t) * 0.08], 0.015, false, c, dim(c, 1.1));
+  const c = dim(pick(PIECE_COLORS.coral, rng), 1.5); // (the atlas's bare twigs are dark)
+  const [a0, h] = [rng() * Math.PI, 0.18 + 0.14 * rng()];
+  for (let i = 0; i < 4; i++) {
+    const a = a0 + i * 0.8;
+    const [s, co] = [Math.sin(a), Math.cos(a)];
+    b.bent([x, y - 0.02, z], [s * h * 0.2, h, co * h * 0.2], [co * h * 0.55, 0, -s * h * 0.55], [s * h * 0.3, 0, co * h * 0.3], 'bare', dim(c, 0.7), c, 0, 0, 0, [s * 0.4, 0.8, co * 0.4], { mirror: i % 2 === 1 });
   }
 }
 
 const BUILD: Record<Piece, (b: Builder, rng: Rng, x: number, y: number, z: number) => void> = { wrack, rib, sherd, cap, lichen, root, ash, shard, pod, coral };
-/** What is blown with the grass (into the leaf builder; a root lies there too, unblown); the rest is stone. */
-const LEAFY: ReadonlySet<Piece> = new Set(['cap', 'root']);
+/** What is drawn with what grows (into the leaf builder; a root, the weed and the pods lie there unblown); the rest is stone. */
+const LEAFY: ReadonlySet<Piece> = new Set(['cap', 'root', 'wrack', 'pod', 'coral']);
 
 /** The region's own piece for `roll` (0..1) laid at (x, y, z): into `leaf` (the fungus) or `stone`; false when the roll is for the ground's own cover. */
 export function regionPiece(region: string, roll: number, leaf: Builder, stone: Builder, rng: Rng, x: number, y: number, z: number): boolean {

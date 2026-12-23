@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { fbm } from '../core/noise';
 import { REGION_LAYOUTS, type RoadTexture } from '../data/regionFeatures';
-import type { GroundTexture } from '../data/regions';
+import type { RegionDef } from '../data/regions';
 import { chunkContent } from '../world/chunks';
 import { roadShare } from '../world/regionPlan';
 import { GROUND_CONTACT, MATERIAL } from '../data/fxTuning';
@@ -20,6 +20,7 @@ import { worldLayout } from '../world/placements';
 import { inDungeon, surface } from '../world/terrain';
 import { edgeShare, neighbourOf } from '../world/regionBlend';
 import { regionOfChunk, regionsNearChunk } from '../world/worldMap';
+import { groundFace, laidFace } from './groundFaces';
 import type { TextureKind } from './textures';
 import { createWorldMaterial } from './worldMaterial';
 
@@ -28,7 +29,7 @@ const GAIN = 2; // textures average about half brightness; tints are doubled (as
 const ROWS_PER_STEP = 8;
 
 const materials = new Map<string, THREE.ShaderMaterial>();
-const ORGANIC = new Set<GroundTexture>(['rot', 'grass', 'mud', 'sand', 'snow', 'flesh', 'water', 'dirt', 'gravel', 'leaves']);
+const ORGANIC = new Set<TextureKind>(['rot', 'grass', 'mud', 'sand', 'snow', 'flesh', 'water', 'dirt', 'gravel', 'leaves', 'lava', 'fungus', 'sinew', 'mere', 'crag']);
 
 /**
  * One shared material per ground, road and patch texture: varied in world space, (organic ground)
@@ -37,9 +38,9 @@ const ORGANIC = new Set<GroundTexture>(['rot', 'grass', 'mud', 'sand', 'snow', '
  * style cross-fade with this one's, and a patch of a different ground fades out.
  */
 const NO_WEAR = [0, 0, 0, 0] as const;
-export interface Beside { texture: GroundTexture; road: RoadTexture; patch?: GroundTexture }
+export interface Beside { texture: TextureKind; road: RoadTexture | TextureKind; patch?: TextureKind }
 
-export function groundMaterial(texture: GroundTexture, road: RoadTexture | TextureKind = 'cobble', patch?: GroundTexture, beside?: Beside, realm: string | null = null): THREE.ShaderMaterial {
+export function groundMaterial(texture: TextureKind, road: RoadTexture | TextureKind = 'cobble', patch?: TextureKind, beside?: Beside, realm: string | null = null): THREE.ShaderMaterial {
   const roadBeside = beside && beside.road !== road ? beside.road : undefined; // a road meets another road's style at a border: the two cross-fade, as the ground does
   const fade = !!beside && beside.patch !== patch; // and a patch of another ground than the one beside fades out toward the border, so its edge is not cut there
   const wear = realm === null ? NO_WEAR : (MATERIAL.roads[realm] ?? MATERIAL.road); // 2026-12-12: the realm's roads worn as it wears them (shaders/material.ts); none on an arena's floor, which lies in the road's slot
@@ -144,5 +145,8 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
   geo.setAttribute('aEdge', new THREE.BufferAttribute(edge, 1));
   geo.setIndex(index);
   geo.computeBoundingSphere();
-  done(new THREE.Mesh(geo, groundMaterial(region.biome.texture, (floor as TextureKind | undefined) ?? (REGION_LAYOUTS[region.id] ?? REGION_LAYOUTS.hub).road, region.biome.patch, blended ? { texture: beside!.region.biome.texture, road: (REGION_LAYOUTS[beside!.region.id] ?? REGION_LAYOUTS.hub).road, patch: beside!.region.biome.patch } : undefined, floor ? null : region.id)));
+  // 2026-12-23: each drawn with the ground painted for it (render/groundFaces.ts)
+  const [face, laid] = [(r: RegionDef, k: TextureKind): TextureKind => groundFace(r.id, k), (r: RegionDef): TextureKind => laidFace((REGION_LAYOUTS[r.id] ?? REGION_LAYOUTS.hub).road)];
+  const patchOf = (r: RegionDef): TextureKind | undefined => r.biome.patch && face(r, r.biome.patch);
+  done(new THREE.Mesh(geo, groundMaterial(face(region, region.biome.texture), floor ? laidFace(floor as TextureKind) : laid(region), patchOf(region), blended ? { texture: face(beside!.region, beside!.region.biome.texture), road: laid(beside!.region), patch: patchOf(beside!.region) } : undefined, floor ? null : region.id)));
 }

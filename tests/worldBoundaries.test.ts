@@ -10,7 +10,7 @@ import { npcEntity, talk } from '../src/systems/npcs';
 import { populationSystem } from '../src/systems/population';
 import { hasLineOfSight, resolveCapsule } from '../src/world/colliders';
 import { kitOfRoom, roomPoint } from '../src/world/dungeonKit';
-import { grounded, outerFace } from '../src/world/moundBanks';
+import { grounded, heaped, outerFace } from '../src/world/moundBanks';
 import { worldLayout } from '../src/world/placements';
 import { createWorldCollision } from '../src/world/worldCollision';
 import { DIRS } from '../src/world/worldMap';
@@ -19,20 +19,25 @@ const world = createWorldCollision();
 
 describe('the outside of a dungeon stops feet', () => {
   it('the steep mound shell is outside the walking boundary, on every exposed wall', () => {
-    let checked = 0;
+    let [checked, parapets] = [0, 0];
     for (const d of worldLayout().dungeons) for (const p of d.parts) {
       if (!grounded(d.layout, p) || kitOfRoom(d.layout, d.layout.rooms[p.room]).shell !== 'mound') continue;
       const n = DIRS[p.outer];
       const face = outerFace(p);
       const centre = { x: (p.min.x + p.max.x) / 2, z: (p.min.z + p.max.z) / 2 };
-      const at = { ...centre, x: n.x ? face + n.x * 2.4 : centre.x, z: n.z ? face + n.z * 2.4 : centre.z };
-      const pos = { ...at, y: world.ground(at.x, at.z) };
+      // (2026-12-23: a room whose roof lies under the land has no shell before it: its own wall, breast high about its pit, is what stops feet)
+      const steep = heaped(d.layout, d.layout.rooms[p.room]);
+      const o = steep ? 2.4 : -0.3;
+      const at = { ...centre, x: n.x ? face + n.x * o : centre.x, z: n.z ? face + n.z * o : centre.z };
+      const pos = { ...at, y: steep ? world.ground(at.x, at.z) : d.layout.base };
       resolveCapsule(world, pos, PLAYER.radius, PLAYER.height);
       const out = (pos.x - at.x) * n.x + (pos.z - at.z) * n.z;
       expect(out, `${d.layout.def.id}/${d.layout.rooms[p.room].def.id}/${p.outer}`).toBeGreaterThan(0.5);
+      if (!steep) parapets++;
       checked++;
     }
     expect(checked).toBeGreaterThan(100);
+    expect(parapets).toBeGreaterThan(20);
   });
 
   it('the added boundary leaves every outside doorway open to feet and eyes', () => {

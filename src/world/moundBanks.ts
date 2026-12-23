@@ -7,7 +7,7 @@
  */
 
 import { DUNGEON } from '../data/tuning';
-import { roomAt, type DungeonLayout, type RoomLayout } from './dungeonKit';
+import { floorRange, roomAt, type DungeonLayout, type RoomLayout } from './dungeonKit';
 import type { BoxPart, Part } from './dungeonParts';
 import { DIRS } from './worldMap';
 
@@ -29,6 +29,9 @@ export function outerFace(p: BoxPart): number {
 /** Whether an outer wall stands at its room's floor (not a lintel over the way in). */
 export const grounded = (d: DungeonLayout, p: Part): p is BoxPart & { outer: NonNullable<BoxPart['outer']> } =>
   p.shape === 'box' && !!p.outer && p.min.y <= d.rooms[p.room].level + 1;
+
+/** Whether a room's roof stands out of the land, for earth to be heaped against (2026-12-23: a deep room's bank lay buried but for its toe, a line across the turf). */
+export const heaped = (d: DungeonLayout, r: RoomLayout): boolean => floorRange(r)[1] + DUNGEON.height > d.base;
 
 /** How each end of an outer wall meets what lies past it: its lower end along the wall first. */
 export function bankEnds(d: DungeonLayout, parts: readonly Part[], p: BoxPart): readonly [BankEnd, BankEnd] {

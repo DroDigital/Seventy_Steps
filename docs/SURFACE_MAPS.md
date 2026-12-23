@@ -632,3 +632,32 @@ What the engine does in the worker, without the rule and with it (Node, the code
 - A smaller picture has a shorter reach and coarser grids, in proportion to its rows.
 
 `?debug`: `window.near` (`stats`; `hold(false)` shows the flat faces, `hold(true)` the displaced; `finish()` makes the whole field at once and says when; `clear()` begins it again). Tests: `displaceMesh` (what a mesh is made of), `nearEngine` (that every point two cells share is one point, for grids of any fineness, and that a picture taken in steps is the one taken at once), `nearField` (the scene's side: what is taken, dropped, cut and grown) `nearReliefWebGL` (drawn: the notches of an edge, no pixel seen through, off the same to the bit) and `nearPlaceWebGL` (drawn: each point of a wall where the flat wall has it, on a card that cannot unpack sixteen-bit shares too).
+
+# The open land's grounds painted anew (2026-12-23)
+
+The eight natural grounds (grass, dirt, mud, rot, sand, snow, gravel, leaves) are 256 texels a side, 64 to the metre, twice a wall's, and are
+painted thing over thing (`render/groundPaint.ts`): the soil, then every blade, stone, leaf and flake on it, each laying its colour and its
+height at once. So the colour and the form the relief reads are one picture. The relief's own sets stay at 128: `heightAt` gives the mean of the
+four texels a form's texel covers.
+
+Ten realms' open land was drawn with what was made for something else: a room's flags, a wall's stone, a creature's flesh, the sea's
+water. `render/groundFaces.ts` gives each a ground of its own (`render/textureGroundFar.ts`), and every road of cobbles its setts:
+
+| Face | Where | What it is |
+| --- | --- | --- |
+| `flag` | K'n-yan, the Piping Dark, slab roads | great flags in courses, dished, chipped, cracked, moss in their joints |
+| `cyclops` | R'lyeh | faces of green stone that meet at no right angle, slime and barnacles |
+| `lattice` | the Pale Lattice | six-sided plates of clouded crystal, each cut with a figure of its own |
+| `lava` | the Court at the Centre | black glass that ran and cooled in ropes, cracked in plates, ash in the cracks |
+| `fungus` | Yuggoth | bracket upon bracket of fungus over black grit, threads through the soil |
+| `sinew` | the Black Wood | sinew in bands, membrane between, veins and roots over it |
+| `mere` | the Beyond, the Gate of Spheres | still black water, rings meeting rings, a net of thin light |
+| `crag` | the Cloud Summit | rock split by frost into shards, snow in the clefts |
+| `setts` | every cobbled road and town | setts in rough courses, domed by wheels, some sunk or gone |
+
+A realm's ground in `data/regions.ts` keeps its name, so what it sounds like, what it prints and what grows on it are as they were.
+
+Snow's mean is 0.72 of what it was: the land's tints are doubled for grounds half as pale, so the lantern had burnt it to plain white.
+
+The atlas and the seventeen grounds take 0.7 s and 0.06 to 0.2 s each to paint, so they are painted in a worker while the title stands
+(`render/groundWorker.ts`, `groundWarm.ts`); what is wanted before it comes is painted where it is wanted, as before.

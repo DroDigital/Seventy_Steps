@@ -16,7 +16,7 @@ import { FLORA_VARIANTS, floraModel, type FloraModel } from './floraData';
 import { paletteOf, slotColour, SNOW, type Palette } from './floraColours';
 import { mixRgb } from './palette';
 import type { Piece } from './propShapes';
-import { cellUv } from './textureFoliage';
+import { cellUv, FOLIAGE_CELLS } from './textureFoliage';
 import { bearingOf } from './windField';
 import { windAttribute } from './windKit';
 
@@ -90,6 +90,15 @@ function shade(slot: number, light: number, ny: number, pal: Palette, tone: numb
   out[i + 2] = c[2] * k;
 }
 
+/** 2026-12-23: how far one card of a crown differs from the next: in light, in warmth, in how it is folded (of its half breadth) and in how round its light is. */
+const CARD = { bright: 0.3, warm: 0.16, fold: 0.42, round: 0.5 };
+/** The other spray of each cell a crown is made of, by its number in the atlas (render/foliageCells.ts). */
+const OTHER: Readonly<Record<number, number>> = Object.fromEntries((['broad', 'maple', 'small', 'fir', 'spruce', 'pine', 'frond'] as const).map((n) => [FOLIAGE_CELLS.indexOf(n), FOLIAGE_CELLS.indexOf(`${n}2`)]));
+const cardHash = (i: number, salt: number, of: number): number => {
+  const v = Math.sin(i * 12.9898 + salt * 78.233 + of * 37.719) * 43758.5453;
+  return v - Math.floor(v);
+};
+
 /** The model's bark and leaves stood by `fit`, in `pal`; `phase` the plant's own in the wind. */
 export function floraGeometry(m: FloraModel, fit: Fit, pal: Palette, phase: number, tone: number, snow: boolean, leafGain = FLORA_LEAF_GAIN): { wood?: THREE.BufferGeometry; foliage?: THREE.BufferGeometry } {
   const out: { wood?: THREE.BufferGeometry; foliage?: THREE.BufferGeometry } = {};
@@ -128,14 +137,25 @@ export function floraGeometry(m: FloraModel, fit: Fit, pal: Palette, phase: numb
     const corner = [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const;
     for (let i = 0; i < c.n; i++) {
       const first = at;
+      // 2026-12-23: no two cards of a crown alike: this one or its cell's other spray, as often mirrored as not, a little paler or darker and to
+      // the straw or the green; folded across a corner, so it is still seen from its edge; and lit as a tuft of leaves, its corners turned out from its heart
+      const own = (salt: number): number => cardHash(i, salt, m.info.h);
+      const [cell, mirror] = [own(1) < 0.5 ? OTHER[c.cell[i]] ?? c.cell[i] : c.cell[i], own(2) < 0.5];
+      const [bright, warm, fold] = [1 + (own(3) - 0.5) * CARD.bright, (own(4) - 0.5) * CARD.warm, (own(5) - 0.5) * 2 * CARD.fold];
+      const [ux, uy, uz, vx, vy, vz] = [c.u[i * 3], c.u[i * 3 + 1], c.u[i * 3 + 2], c.v[i * 3], c.v[i * 3 + 1], c.v[i * 3 + 2]];
+      const [lu, lv] = [Math.hypot(ux, uy, uz) || 1, Math.hypot(vx, vy, vz) || 1];
+      const off = [(uy * vz - uz * vy) / lv, (uz * vx - ux * vz) / lv, (ux * vy - uy * vx) / lv].map((q) => q * fold); // along the card's own normal, by its half breadth
       for (let k = 0; k < 4; k++, at++) {
         const [a, b] = corner[k];
-        const [x, y, z] = [0, 1, 2].map((d) => c.centre[i * 3 + d] + a * c.u[i * 3 + d] + b * c.v[i * 3 + d]);
-        stand(x, y, z, fit, pos, at * 3);
-        turnNormal(c.nor[i * 3], c.nor[i * 3 + 1], c.nor[i * 3 + 2], fit, nor, at * 3);
-        shade(c.slot[i], c.light[i * 4 + k] * leafGain, nor[at * 3 + 1], pal, tone, snow, col, at * 3);
-        uv.set(cellUv(c.cell[i], a < 0 ? 0 : 1, b < 0 ? c.v0[i] : c.v1[i]), at * 2);
         const free = c.hang[i] ? b < 0 : b > 0; // the corners away from where it is held flutter the most
+        const [x, y, z] = [0, 1, 2].map((d) => c.centre[i * 3 + d] + a * c.u[i * 3 + d] + b * c.v[i * 3 + d] + (free ? a * off[d] : 0)); // (the held end stays on its twig)
+        stand(x, y, z, fit, pos, at * 3);
+        const [tu, tv] = [(a * CARD.round) / lu, (b * CARD.round) / lv];
+        turnNormal(c.nor[i * 3] + ux * tu + vx * tv, c.nor[i * 3 + 1] + uy * tu + vy * tv, c.nor[i * 3 + 2] + uz * tu + vz * tv, fit, nor, at * 3);
+        shade(c.slot[i], c.light[i * 4 + k] * leafGain * bright, nor[at * 3 + 1], pal, tone, snow, col, at * 3);
+        col[at * 3] *= 1 + warm;
+        col[at * 3 + 2] *= 1 - warm;
+        uv.set(cellUv(cell, a < 0 === mirror ? 1 : 0, b < 0 ? c.v0[i] : c.v1[i]), at * 2);
         wind.set([p8, Math.round(c.reach[i] * 255), free ? 255 : 70, Math.round(c.phase[i] * 255)], at * 4);
       }
       index.push(first, first + 1, first + 2, first, first + 2, first + 3);

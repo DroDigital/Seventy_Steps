@@ -11,6 +11,7 @@ import { drain } from '../core/slicer';
 import { PSX_SIZE } from '../data/psxDetail';
 import { barkForm } from './textureBark';
 import { dirtForm, grassForm, gravelForm, leavesForm, mudForm, rotForm, sandForm, snowForm } from './textureGround';
+import { crag, cyclops, flag, fungus, lattice, lava, mere, setts, sinew } from './textureGroundFar';
 import { panelForm, plasterForm, tileForm } from './textureInterior';
 import { libraryCrestForm, libraryRunnerForm, parquetForm } from './textureLibrary';
 import { brickForm, clapboardForm, cobbleForm, shingleForm } from './textureMasonry';
@@ -22,6 +23,7 @@ const FORMS: Partial<Record<TextureKind, Form>> = {
   cobble: cobbleForm, brick: brickForm, clapboard: clapboardForm, shingle: shingleForm, rock: rockForm, flesh: fleshForm,
   plaster: plasterForm, panel: panelForm, tile: tileForm, parquet: parquetForm, libraryCrest: libraryCrestForm, libraryRunner: libraryRunnerForm,
   dirt: dirtForm, grass: grassForm, mud: mudForm, rot: rotForm, sand: sandForm, snow: snowForm, gravel: gravelForm, leaves: leavesForm, bark: barkForm,
+  flag: flag.form, cyclops: cyclops.form, lattice: lattice.form, lava: lava.form, fungus: fungus.form, sinew: sinew.form, mere: mere.form, crag: crag.form, setts: setts.form,
 };
 
 /** Which kinds have a form to read. */

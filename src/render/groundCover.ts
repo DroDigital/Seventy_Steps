@@ -4,7 +4,8 @@
  * tufts of grass and October leaf litter on New England turf, reeds on the Innsmouth mud, dry grass
  * on sand, pebbles on stone and snow, nodules on Yuggoth's flesh — never on a road, a site or a
  * dungeon floor. Seeded by the chunk, so it is the same each visit. Blades are lit as the ground is
- * (their normals face up), so the cover sits in the ground's light. Nothing collides with it.
+ * (their normals face up), so the cover sits in the ground's light. Nothing collides with it. 2026-12-23: every piece built anew out of
+ * render/plantForms.ts, in its realm's own green.
  */
 
 import * as THREE from 'three';
@@ -18,6 +19,7 @@ import { padDistance } from '../world/sitePads';
 import { chunkKey } from '../world/worldMap';
 import { REGION_COVER } from '../data/coverKinds';
 import { CLIMATES } from '../data/foliage';
+import { lookOf, type PropLook } from '../data/propLooks';
 import { contactsOf, edgeDistance } from '../world/groundContact';
 import type { Prop } from '../world/props';
 import { regionPiece } from './coverPieces';
@@ -59,130 +61,48 @@ export const COLORS: Readonly<Record<Kind, readonly Rgb[]>> = {
 };
 
 import { Builder, GAIN, shade } from './coverBuilder';
-import type { FoliageCell } from './textureFoliage';
+import { blades, boulder, brambleAt, clump, fallenLeaf, fernAt, flowers, GRASSES, toadstools, vary } from './plantForms';
 
 export { Builder, GAIN, shade };
-type V = readonly [number, number, number];
 
-/** Blades from (x, y, z), each a thin triangle leaning out (drawn from both sides by its material). */
-function blades(b: Builder, rng: Rng, x: number, y: number, z: number, n: number, h: number, w: number, c: Rgb): void {
-  for (let i = 0; i < n; i++) {
-    const a = rng() * Math.PI * 2;
-    const [s, co] = [Math.sin(a), Math.cos(a)];
-    const len = h * (0.6 + 0.6 * rng());
-    const lean = 0.15 + 0.35 * rng();
-    const tip: V = [x + s * len * lean, y + len, z + co * len * lean];
-    const dark = shade(c, 0.6);
-    b.tri([x - co * w, y, z + s * w], [x + co * w, y, z - s * w], tip, dark, dark, c, [0, 0, 0.16 * len]); // the tip is blown, the foot is not
-  }
-}
+/** The realm's own green in its grass: leaned a third toward its trees', as the near field's is (render/nearGrass.ts), so the two are one meadow. */
+export const GRASS_LEAN = 0.33;
+const lean = (c: Rgb, look?: PropLook): Rgb => (look ? [0, 1, 2].map((d) => c[d] + (look.needles[d] - c[d]) * GRASS_LEAN) as unknown as Rgb : c);
 
-/**
- * Round 125: a clump as cards of the leaf atlas, `n` crossed planes rooted at (x, y, z), `h` tall and `w` wide, leaning a little
- * each its own way, dark at the root and pale at the tips (a tuft of grass, a clump gone to seed, reeds, a bramble's canes).
- */
-export function clump(b: Builder, rng: Rng, x: number, y: number, z: number, h: number, w: number, c: Rgb, cell: FoliageCell, n = 2): void {
-  const a0 = rng() * Math.PI;
-  const phase = rng();
-  for (let k = 0; k < n; k++) {
-    const a = a0 + (k * Math.PI) / n + (rng() - 0.5) * 0.5;
-    const hh = h * (0.85 + 0.3 * rng());
-    b.card([x, y - 0.03, z], [(rng() - 0.5) * 0.3 * hh, hh, (rng() - 0.5) * 0.3 * hh], [Math.cos(a) * w * 0.5, 0, Math.sin(a) * w * 0.5], cell, shade(c, 0.5), shade(c, 1.12), 0.16 * hh, 0.8, phase + k * 0.13);
-  }
-}
-
-/** A fern: a rosette of fronds from its crown, each leaning out and turned up to the sky (round 125: the atlas's frond). */
-export function fernAt(b: Builder, rng: Rng, x: number, y: number, z: number, c: Rgb): void {
-  const n = 6 + Math.floor(rng() * 4);
-  const phase = rng();
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2 + rng() * 0.5;
-    const [s, co] = [Math.sin(a), Math.cos(a)];
-    const len = 0.6 + 0.4 * rng();
-    const tilt = 0.6 + 0.5 * rng(); // radians from upright
-    const up: V = [s * Math.sin(tilt) * len, Math.cos(tilt) * len, co * Math.sin(tilt) * len];
-    b.card([x + s * 0.04, y - 0.02, z + co * 0.04], up, [co * len * 0.28, 0, -s * len * 0.28], 'frond', shade(c, 0.6), shade(c, 1.1), 0.05 + 0.1 * len, 0.7, phase + i * 0.07, [s * 0.5, 0.86, co * 0.5]);
-  }
-}
-
-/** Tall seeding grass: crossed clumps of the atlas's grass, its seed heads pale at the tips. */
-function tallgrass(b: Builder, rng: Rng, x: number, y: number, z: number, c: Rgb): void {
-  clump(b, rng, x, y, z, 0.8 + 0.35 * rng(), 0.55 + 0.15 * rng(), c, 'grass', 3);
-}
-
-/** A few stems and a blossom each, small and pale (a flower here is a speck of colour in the grass, not a bed). */
-function flower(b: Builder, rng: Rng, x: number, y: number, z: number, c: Rgb): void {
-  const stem = shade([0.4, 0.5, 0.32], GAIN);
-  clump(b, rng, x, y, z, 0.3 + 0.1 * rng(), 0.4, shade(stem, 0.75), 'grass');
-  for (let i = 0; i < 3; i++) {
-    const [fx, fz] = [x + (rng() - 0.5) * 0.5, z + (rng() - 0.5) * 0.5];
-    const h = 0.35 + 0.25 * rng();
-    b.tri([fx - 0.012, y, fz], [fx + 0.012, y, fz], [fx, y + h, fz], shade(stem, 0.7), shade(stem, 0.7), stem, [0, 0, 0.08]);
-    for (let k = 0; k < 4; k++) {
-      const a = (k / 4) * Math.PI * 2;
-      b.tri([fx, y + h, fz], [fx + Math.sin(a) * 0.07, y + h + 0.02, fz + Math.cos(a) * 0.07], [fx + Math.sin(a + 1.5) * 0.07, y + h + 0.02, fz + Math.cos(a + 1.5) * 0.07], c, c, shade(c, 0.85), [0.08, 0.08, 0.08]);
-    }
-  }
-}
-
-/** Toadstools: a pale stem and a cap, in a small ring or a cluster. */
-function mushroom(b: Builder, rng: Rng, x: number, y: number, z: number, c: Rgb): void {
-  const n = 2 + Math.floor(rng() * 4);
-  for (let i = 0; i < n; i++) {
-    const [mx, mz] = [x + (rng() - 0.5) * 0.5, z + (rng() - 0.5) * 0.5];
-    const h = 0.08 + 0.12 * rng();
-    const r = 0.05 + 0.07 * rng();
-    const stem = shade([0.8, 0.78, 0.7], GAIN * 0.6);
-    b.tri([mx - 0.012, y, mz], [mx + 0.012, y, mz], [mx, y + h, mz], stem, stem, stem);
-    const top: V = [mx, y + h + r * 0.55, mz];
-    const ring: V[] = [0, 1, 2, 3, 4].map((k) => [mx + Math.cos((k / 5) * Math.PI * 2) * r, y + h, mz + Math.sin((k / 5) * Math.PI * 2) * r]);
-    for (let k = 0; k < 5; k++) b.tri(ring[k], ring[(k + 1) % 5], top, shade(c, 0.8), shade(c, 0.8), c);
-  }
-}
-
-/** A tangle of dark thorny canes, low and dense (round 125: the atlas's thorn, with a few bare stems). */
-function bramble(b: Builder, rng: Rng, x: number, y: number, z: number, c: Rgb): void {
-  clump(b, rng, x, y, z, 0.5 + 0.25 * rng(), 0.6 + 0.2 * rng(), c, 'thorn');
-  blades(b, rng, x, y, z, 4, 0.6, 0.025, shade(c, 0.85));
-}
-
-/** A small rounded stone: a squat octahedron. */
+/** Pebbles: a stone, and as often as not a few small ones about it. */
 function pebble(b: Builder, rng: Rng, x: number, y: number, z: number, c: Rgb): void {
-  const r = 0.07 + 0.14 * rng();
-  const h = r * (0.5 + 0.4 * rng());
-  const a = rng() * Math.PI;
-  const ring: V[] = [0, 1, 2, 3].map((k) => [x + Math.cos(a + (k * Math.PI) / 2) * r, y + h * 0.3, z + Math.sin(a + (k * Math.PI) / 2) * r]);
-  const top: V = [x, y + h, z];
-  for (let k = 0; k < 4; k++) b.tri(ring[k], ring[(k + 1) % 4], top, shade(c, 0.8), shade(c, 0.8), c);
-}
-
-const FALLEN: readonly FoliageCell[] = ['broad', 'maple', 'small'];
-
-/** Fallen leaves lying flat, a few together (round 125: each a leaf of the atlas, curled a little off the ground). */
-function litter(b: Builder, rng: Rng, x: number, y: number, z: number): void {
-  for (let i = 0; i < 5; i++) {
-    const c = shade(COLORS.litter[Math.floor(rng() * COLORS.litter.length)], GAIN * (0.8 + 0.3 * rng()));
-    const [lx, lz] = [x + (rng() - 0.5) * 0.9, z + (rng() - 0.5) * 0.9];
-    const a = rng() * Math.PI * 2;
-    const r = 0.1 + 0.07 * rng();
-    const [ux, uz] = [Math.sin(a) * r * 2, Math.cos(a) * r * 2];
-    b.card([lx - ux / 2, y + 0.03, lz - uz / 2], [ux, 0.03 + 0.04 * rng(), uz], [uz * 0.5, 0, -ux * 0.5], FALLEN[Math.floor(rng() * FALLEN.length)], shade(c, 0.85), c, 0, 0.15, rng());
+  const r = 0.07 + 0.13 * rng() ** 1.6;
+  boulder(b, rng, x, y, z, r, r * (0.55 + 0.45 * rng()), vary(rng, c, 0.16), r > 0.13 ? 7 : 6);
+  for (let i = 0, n = Math.floor(rng() * 4); i < n; i++) {
+    const [a, d, q] = [rng() * Math.PI * 2, r * (1.6 + 2.2 * rng()), 0.02 + 0.035 * rng()];
+    boulder(b, rng, x + Math.cos(a) * d, y, z + Math.sin(a) * d, q, q * 0.8, vary(rng, c, 0.2), 5);
   }
 }
 
-/** One piece of cover of `kind` standing at (x, y, z): what grows into `leaf`, stones and nodules into `stone`. */
-export function plantAt(kind: Kind, leaf: Builder, stone: Builder, rng: Rng, x: number, y: number, z: number): void {
-  const c = shade(COLORS[kind][Math.floor(rng() * COLORS[kind].length)], GAIN);
-  if (kind === 'tuft') (clump(leaf, rng, x, y, z, 0.38 + 0.22 * rng(), 0.45 + 0.15 * rng(), c, 'grass'), blades(leaf, rng, x, y, z, 2, 0.45, 0.04, c));
-  else if (kind === 'dry') clump(leaf, rng, x, y, z, 0.3 + 0.15 * rng(), 0.4, c, 'grass');
-  else if (kind === 'reed') clump(leaf, rng, x, y, z, 1.0 + 0.4 * rng(), 0.5, c, 'reeds', 3);
-  else if (kind === 'litter') litter(leaf, rng, x, y, z);
-  else if (kind === 'fern') fernAt(leaf, rng, x, y, z, c);
-  else if (kind === 'tallgrass') tallgrass(leaf, rng, x, y, z, c);
-  else if (kind === 'flower') flower(leaf, rng, x, y, z, c);
-  else if (kind === 'mushroom') mushroom(leaf, rng, x, y, z, c);
-  else if (kind === 'bramble') bramble(leaf, rng, x, y, z, c);
-  else pebble(stone, rng, x, y, z, c);
+/** Fallen leaves, each its own (an oak's, an elm's, a maple's or a birch's, off the atlas), a drift of them: half in October's colours and half in the realm's. */
+function litter(b: Builder, rng: Rng, x: number, y: number, z: number, look?: PropLook): void {
+  for (let i = 0, n = 8 + Math.floor(rng() * 7); i < n; i++) {
+    const own = look && rng() < 0.4 ? look.leaves : COLORS.litter;
+    const c = vary(rng, shade(own[Math.floor(rng() * own.length)], GAIN * (0.75 + 0.35 * rng())), 0.12);
+    const [a, d] = [rng() * Math.PI * 2, 0.75 * Math.sqrt(rng())];
+    fallenLeaf(b, rng, x + Math.cos(a) * d, y + 0.012 + 0.02 * rng(), z + Math.sin(a) * d, 0.06 + 0.06 * rng(), c);
+  }
+}
+
+/** One piece of cover of `kind` standing at (x, y, z), in its realm's `look`: what grows into `leaf`, stones and nodules into `stone`. */
+export function plantAt(kind: Kind, leaf: Builder, stone: Builder, rng: Rng, x: number, y: number, z: number, look?: PropLook): void {
+  const own = shade(COLORS[kind][Math.floor(rng() * COLORS[kind].length)], GAIN);
+  const c = lean(own, look && { ...look, needles: shade(look.needles, GAIN) });
+  if (kind === 'tuft') (clump(leaf, rng, x, y, z, 0.36 + 0.22 * rng(), 0.42 + 0.16 * rng(), c, GRASSES, 2), blades(leaf, rng, x, y, z, 5, 0.42, 0.028, 0.12, c));
+  else if (kind === 'dry') (clump(leaf, rng, x, y, z, 0.3 + 0.16 * rng(), 0.38 + 0.1 * rng(), own, GRASSES, 2, 0.55), blades(leaf, rng, x, y, z, 3, 0.34, 0.02, 0.1, own));
+  else if (kind === 'reed') (clump(leaf, rng, x, y, z, 1.0 + 0.45 * rng(), 0.5 + 0.1 * rng(), c, 'reeds', 3, 0.2), blades(leaf, rng, x, y, z, 5, 0.95, 0.034, 0.16, c));
+  else if (kind === 'litter') litter(leaf, rng, x, y, z, look);
+  else if (kind === 'fern') fernAt(leaf, rng, x, y, z, own);
+  else if (kind === 'tallgrass') (clump(leaf, rng, x, y, z, 0.78 + 0.36 * rng(), 0.52 + 0.18 * rng(), c, ['grass2', 'grass', 'grass2'], 3, 0.35), blades(leaf, rng, x, y, z, 5, 0.72, 0.03, 0.14, c));
+  else if (kind === 'flower') flowers(leaf, rng, x, y, z, own, lean(shade([0.36, 0.45, 0.28], GAIN), look && { ...look, needles: shade(look.needles, GAIN) }));
+  else if (kind === 'mushroom') toadstools(leaf, rng, x, y, z, own, shade([0.72, 0.69, 0.6], GAIN * 0.8));
+  else if (kind === 'bramble') brambleAt(leaf, rng, x, y, z, own);
+  else pebble(stone, rng, x, y, z, own);
 }
 
 const SLICE = 48; // pieces laid between one yield and the next (the chunk's making is sliced to a couple of milliseconds a frame: core/slicer.ts)
@@ -191,6 +111,7 @@ const SLICE = 48; // pieces laid between one yield and the next (the chunk's mak
 export function* groundCoverJob(cx: number, cz: number, region: RegionDef, roads: readonly RoadSeg[], props: readonly Prop[], done: (cover: Partial<Record<PropMat, THREE.BufferGeometry>>) => void): Generator<void, void> {
   const cover = COVER[region.biome.texture];
   const climate = CLIMATES[region.id];
+  const look = lookOf(region.id);
   const rng = createRng(chunkKey(cx, cz) * 7919 + 17);
   const pads = worldLayout().chunk(cx, cz).pads.filter((p) => !p.grows); // (a monument's outer ground is levelled, and grown over again)
   const solid = contactsOf(props);
@@ -209,7 +130,7 @@ export function* groundCoverJob(cx: number, cz: number, region: RegionDef, roads
     const y = surface(x, z);
     if (y < WORLD.seaLevel) continue;
     if (own && regionPiece(region.id, rng(), leaf, stone, rng, x, y, z)) continue; // round 80: the region's own litter in place of a share of the ground's (data/coverKinds.ts)
-    plantAt(kind, leaf, stone, rng, x, y, z);
+    plantAt(kind, leaf, stone, rng, x, y, z, look);
   }
   const under = createRng(chunkKey(cx, cz) * 6007 + 911); // round 116: the undergrowth on a stream of its own, so the cover's own draws are as they were
   for (let k = 0; k < (climate?.under ?? 0); k++) {

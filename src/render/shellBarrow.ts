@@ -17,13 +17,13 @@ import { scaleRgb, type Rgb } from './palette';
 import type { ShellPiece } from './dungeonShell';
 import { onWall, wallFrame } from './shellFacade';
 
-const OWN: readonly string[] = ['grass', 'mud', 'sand', 'snow', 'dirt', 'gravel', 'leaves', 'rot', 'flesh'];
+const OWN: readonly string[] = ['grass', 'sand', 'snow', 'dirt', 'gravel', 'leaves', 'rot', 'flesh'];
 
-/** What a realm's barrow is grown over with: its ground's own texture and colour (stone, slab and water lands give bare rock and mud). */
+/** What a realm's barrow is grown over with: its ground's own texture and colour (stone and slab lands give bare rock; 2026-12-23: mud and water give earth, for the mud's pools do not stand on a slope). */
 export function turfOf(region: RegionDef | undefined): { texture: KitTexture; tint: Rgb } {
   const b = region?.biome;
   if (!b) return { texture: 'rock', tint: [0.6, 0.6, 0.58] };
-  const texture = (OWN.includes(b.texture) ? b.texture : b.texture === 'water' ? 'mud' : 'rock') as KitTexture;
+  const texture = (b.texture === 'mud' || b.texture === 'water' ? 'dirt' : OWN.includes(b.texture) ? b.texture : 'rock') as KitTexture;
   return { texture, tint: scaleRgb(b.tint as Rgb, 1.05) };
 }
 

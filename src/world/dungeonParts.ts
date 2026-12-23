@@ -12,7 +12,7 @@ import { DUNGEON } from '../data/tuning';
 import type { Collider } from './colliders';
 import { floorRange, kitOfRoom, roomPoint, type DungeonLayout, type RoomLayout } from './dungeonKit';
 import { baysOf, cornersOf, inlaysOf, pillarsOf, roomStyle, type Tone } from './roomStyle';
-import { bankEnds, grounded } from './moundBanks';
+import { bankEnds, grounded, heaped } from './moundBanks';
 import { ABYSS, abyssSides, isAbyss, stepTop } from './abyssStair';
 import { glowOf, wallParts } from './dungeonWalls';
 import { DIRS } from './worldMap';
@@ -221,7 +221,7 @@ export const MOUND_FOOT = MOUND_BAND + 1.4;
 function moundBands(d: DungeonLayout, out: Part[]): void {
   const walls = [...out];
   for (const p of walls) {
-    if (!grounded(d, p) || kitOfRoom(d, d.rooms[p.room]).shell !== 'mound') continue; // not a lintel over the way in
+    if (!grounded(d, p) || kitOfRoom(d, d.rooms[p.room]).shell !== 'mound' || !heaped(d, d.rooms[p.room])) continue; // not a lintel over the way in, nor a room under the land
     const n = DIRS[p.outer];
     const [lo, hi] = bankEnds(d, walls, p).map((e) => (e === 'corner' ? MOUND_FOOT : 0));
     const min = n.z !== 0 ? { ...p.min, x: p.min.x - lo } : { ...p.min, z: p.min.z - lo };

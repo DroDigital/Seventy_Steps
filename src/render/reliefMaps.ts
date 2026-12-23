@@ -120,13 +120,28 @@ function* deriveSteps(h: Float32Array, size: number, tune: ReliefTune, colour?: 
 }
 export const deriveRelief = (h: Float32Array, size: number, tune: ReliefTune, colour?: Uint8Array): Omit<ReliefSet, 'ms'> => drain(deriveSteps(h, size, tune, colour));
 
+/** The colour taken down to `size` texels a side, each the mean of those it covers (2026-12-23: the open grounds are painted finer than their relief: render/groundPaint.ts). */
+function halved(colour: Uint8Array, size: number): Uint8Array {
+  let [from, n] = [colour, Math.round(Math.sqrt(colour.length / 4))];
+  while (n > size) {
+    const half = n / 2;
+    const to = new Uint8Array(half * half * 4);
+    for (let y = 0; y < half; y++) for (let x = 0; x < half; x++) for (let c = 0; c < 4; c++) {
+      const i = (y * 2 * n + x * 2) * 4 + c;
+      to[(y * half + x) * 4 + c] = (from[i] + from[i + 4] + from[i + n * 4] + from[i + n * 4 + 4]) / 4;
+    }
+    [from, n] = [to, half];
+  }
+  return from;
+}
+
 /** The set of `kind` with `seed`, a row at a time, or null where the kind takes no relief. `colour` is its texture's RGBA8, if at hand. */
 export function* reliefSteps(kind: TextureKind, seed: number, colour?: Uint8Array, size = TEXTURE_SIZE): Generator<void, Omit<ReliefSet, 'ms'> | null> {
   const tune = SURFACE_RELIEF.kinds[kind];
   if (!tune) return null;
   const h = yield* formSteps(kind, seed, size, tune.invert, tune.joints);
   if (!h) return null;
-  return yield* deriveSteps(h, size, tune, colour);
+  return yield* deriveSteps(h, size, tune, colour && halved(colour, size));
 }
 
 /** The set of `kind` with `seed` made at once, or null where the kind takes no relief. */

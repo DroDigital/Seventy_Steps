@@ -8,8 +8,8 @@ import { NIGHT } from '../systems/clock';
 import type { FxParams } from './fx';
 import { ANOMALY, ANOMALY_HUES } from './palette';
 import { LAMP_SLOTS, WORLD_FRAG, WORLD_VERT } from './shaders/world';
-import { generateTexture, TEXTURE_SIZE, UV_PER_TEXTURE, type TextureKind } from './textures';
-import { generateFoliage } from './textureFoliage';
+import { generateTexture, texelsOf, UV_PER_TEXTURE, type TextureKind } from './textures';
+import { FOLIAGE_UV, foliageSheet } from './textureFoliage';
 import { packHeight, RELIEF } from './relief';
 import { reliefSlot, reliefUniforms } from './reliefAtlas';
 import { nearReach, nearUniforms } from './nearUniforms';
@@ -209,7 +209,8 @@ export function createTexture(kind: TextureKind, seed: number, detail = true): T
   if (cached) return cached;
   const pixels = generateTexture(kind, seed, detail);
   packHeight(pixels, kind);
-  const tex = new THREE.DataTexture(pixels, TEXTURE_SIZE, TEXTURE_SIZE);
+  const size = texelsOf(kind);
+  const tex = new THREE.DataTexture(pixels, size, size);
   tex.name = key; // the glitch hunts name what they find by it
   tex.magFilter = THREE.NearestFilter;
   tex.minFilter = THREE.NearestMipmapNearestFilter;
@@ -226,7 +227,7 @@ let foliage: THREE.DataTexture | null = null;
 /** Round 125: the leaf atlas, with its own mips (each the mean of the covered texels under it; its alpha their share). */
 export function foliageTexture(): THREE.DataTexture {
   if (foliage) return foliage;
-  const levels = generateFoliage();
+  const levels = foliageSheet();
   const tex = new THREE.DataTexture(levels[0].data, levels[0].width, levels[0].height);
   tex.name = 'foliage';
   tex.mipmaps = levels as unknown as THREE.CompressedTextureMipmap[];
@@ -263,7 +264,7 @@ function meanValue(map: THREE.DataTexture): number {
 /** `userData.emissive` keeps the base emissive level, so hit flashes can add to it and fade back. */
 export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMaterial {
   const k = 1 / UV_PER_TEXTURE; // geometry UVs count 64 texels to the unit
-  const [su, sv] = (o.uvScale ?? [1, 1]).map((x) => x * k);
+  const [su, sv] = o.foliage ? FOLIAGE_UV : (o.uvScale ?? [1, 1]).map((x) => x * k); // (2026-12-23: the leaf atlas is wider than it is high)
   const [du, dv] = (o.uvScroll ?? [0, 0]).map((x) => x * k);
   // Cloth is also the neutral base for glass and self-lit effects. Those uses
   // retain the unpatterned version, while other uses take its soft relief.

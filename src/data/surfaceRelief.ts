@@ -109,6 +109,16 @@ export const SURFACE_RELIEF = {
     gravel: { strength: 0.8, depth: 2, range: 0.9, cavity: 0.45, floor: 0.6, bevel: 1, scales: [1, 0.35, 0.15], invert: false, deep: 0.045 },
     leaves: { strength: 0.6, depth: 1.2, range: 0.7, cavity: 0.35, floor: 0.65, bevel: 0.75, scales: [1, 0.3, 0.1], invert: false, deep: 0.03 },
     flesh: { strength: 0.5, depth: 1.6, range: 0.5, cavity: 0.3, floor: 0.7, bevel: 1.5, scales: [1, 0.4, 0.25], invert: false, deep: 0.03, pool: 1 },
+    // 2026-12-23: the far realms' open land and the towns' roads (render/textureGroundFar.ts)
+    flag: { strength: 0.9, depth: 2.4, range: 0.9, cavity: 0.35, floor: 0.6, bevel: 1, scales: [1, 0.35, 0.2], invert: false, deep: 0.045, pool: 1 },
+    cyclops: { strength: 1, depth: 2.6, range: 0.9, cavity: 0.4, floor: 0.6, bevel: 1.25, scales: [1, 0.4, 0.25], invert: false, deep: 0.09, pool: 1 },
+    lattice: { strength: 0.8, depth: 2.2, range: 0.9, cavity: 0.35, floor: 0.6, bevel: 0.75, scales: [1, 0.3, 0.15], invert: false, deep: 0.03, pool: 1 },
+    lava: { strength: 0.9, depth: 2.2, range: 0.9, cavity: 0.4, floor: 0.6, bevel: 1.5, scales: [1, 0.4, 0.25], invert: false, deep: 0.06, pool: 1 },
+    fungus: { strength: 0.8, depth: 2, range: 0.8, cavity: 0.4, floor: 0.6, bevel: 1, scales: [1, 0.35, 0.2], invert: false, deep: 0.05, pool: 0.5 },
+    sinew: { strength: 0.7, depth: 1.8, range: 0.7, cavity: 0.35, floor: 0.65, bevel: 1.25, scales: [1, 0.4, 0.25], invert: false, deep: 0.035, pool: 1 },
+    mere: { strength: 0.25, depth: 0.8, range: 0.3, cavity: 0.1, floor: 0.9, bevel: 2, scales: [0.6, 0.5, 0.4], invert: false, deep: 0 }, // (water: its rings catch the light and nothing of it is sunk)
+    crag: { strength: 1, depth: 2.6, range: 0.9, cavity: 0.45, floor: 0.6, bevel: 1.25, scales: [1, 0.5, 0.3], invert: false, deep: 0.09, pool: 1 },
+    setts: { strength: 1, depth: 2.2, range: 0.9, cavity: 0.5, floor: 0.6, bevel: 1.25, scales: [1, 0.35, 0.2], invert: false, deep: 0.05, pool: 1 },
     // none for hide, water and cloth: a horse's coat, the water's own surface and a figure's cloth are not this work's (docs/SURFACE_MAPS.md)
   } as Partial<Record<TextureKind, ReliefTune>>,
 };

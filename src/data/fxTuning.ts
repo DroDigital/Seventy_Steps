@@ -169,10 +169,13 @@ export const MATERIAL = {
     tile: [0.22, 30, 0],
     parquet: [0.2, 24, 0.2],
     water: [0.5, 40, 0],
+    mere: [0.5, 40, 0], // (2026-12-23: the grounds of render/textureGroundFar.ts)
+    lava: [0.34, 26, 0], // black glass
+    cyclops: [0.2, 22, 0], // never dry
   } as Readonly<Record<string, readonly [number, number, number]>>, // (stone, rock, brick, slab, cobble, plaster and cloth: none. Stone is rough and drinks the light)
   // weathering by what a face is made of: rain's streaks down what stands upright, moss on its ledges
   grime: {
-    stone: [0.8, 0.55], rock: [0.5, 0.7], slab: [0.7, 0.5], cobble: [0.5, 0.6], brick: [1, 0.4], clapboard: [1, 0.15], shingle: [0.6, 0.45], wood: [0.6, 0.2], bark: [0.6, 0.2], plaster: [0.9, 0],
+    stone: [0.8, 0.55], rock: [0.5, 0.7], slab: [0.7, 0.5], cobble: [0.5, 0.6], setts: [0.5, 0.6], brick: [1, 0.4], clapboard: [1, 0.15], shingle: [0.6, 0.45], wood: [0.6, 0.2], bark: [0.6, 0.2], plaster: [0.9, 0],
   } as Readonly<Record<string, readonly [number, number]>>,
   // a realm's roads: cobbles gone, dirt drifted in, water standing in the hollows, how ragged the edge is (0..1 each; a realm not named takes `road`)
   road: [0.35, 0.5, 0.3, 0.3] as const,

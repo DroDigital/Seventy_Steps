@@ -157,6 +157,9 @@ varying vec3 vNormal;
 varying float vFog;
 varying float vSplat;
 varying float vEdge;
+#ifdef FOLIAGE
+varying float vCard; // 2026-12-23: 1 on a crown's leaf cards, which thin out as they turn edge on (shaders/foliage.ts)
+#endif
 ${GOURAUD_GLSL}
 #ifdef FIGURE_SKIN
 ${FIGURE_SKIN_VERT}
@@ -223,6 +226,11 @@ ${MOVE_APPLY_GLSL}
   vWorld = wp.xyz;
 #endif
 #ifdef FOLIAGE
+#ifdef SWAY
+  vCard = aWind.y > 0.0 && aWind.z > 0.25 ? 1.0 : 0.0; // (what hangs on a bough and flutters: render/floraKit.ts)
+#else
+  vCard = 0.0;
+#endif
   vWorld = wp.xyz; // round 125: a leaf is lit and shadowed where the wind has it, as its shadow is cast (render/foliageShadow.ts)
 #endif
   wp.xyz = displace(wp.xyz);
@@ -325,6 +333,9 @@ FROM_VERTEX vec3 vNormal;
 FROM_VERTEX float vFog;
 FROM_VERTEX float vSplat;
 FROM_VERTEX float vEdge;
+#ifdef FOLIAGE
+FROM_VERTEX float vCard;
+#endif
 uniform vec3 uLightDir;
 ${LANTERN_GLSL}
 ${LAMPS_GLSL}
@@ -514,7 +525,7 @@ void main() {
   bool relief = false, oldRoad = false;
 #ifdef FOLIAGE
   vec4 leaf = textureGrad(uMap, uv, gx, gy);
-  foliageCut(leaf.a);
+  foliageCut(leaf.a * foliageEdge(dpx, dpy, vWorld, vCard));
 #endif
   // 2026-12-21 (the review's second look): what of each light the solid between lets reach this point, looked up once and here, before the
   // relief's key light weighs the lights by it (shaders/relief.ts reliefKeyLight) and the lighting below takes them

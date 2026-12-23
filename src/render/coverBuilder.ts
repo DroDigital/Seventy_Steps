@@ -4,6 +4,8 @@
  * height, nothing at a blade's foot) and, round 125, its own wind (aWind: render/windKit.ts) and a place in the leaf atlas
  * (render/textureFoliage.ts): a blade or a lump is in its all-covered cell, a card shows a spray, a clump of grass, a frond. A builder
  * for what grows draws each triangle once (its material, `foliage`, is drawn from both sides); one for stones draws both windings.
+ * 2026-12-23: a card may be bent over and mirrored (`bent`), and what is round or curved is built a corner at a time (`point`, `link`:
+ * render/plantForms.ts), with its own normals and its own place in the atlas.
  */
 
 import * as THREE from 'three';
@@ -42,6 +44,16 @@ export class Builder {
     return this.pos.length / 3 - 1;
   }
 
+  /** 2026-12-23: a corner by itself, for a form built corner by corner: its place, colour, UV (geometry units: `cellUv`) and normal, how far it is blown, how much it flutters and when. Its index, for `link`. */
+  point(p: V, c: Rgb, uv: readonly [number, number], n: V, sway = 0, flutter = 0, phase = 0): number {
+    return this.corner(p, c, sway, uv, flutter, phase, n);
+  }
+
+  /** A face of three corners already laid, counter-clockwise as seen from outside. */
+  link(i: number, j: number, k: number): void {
+    this.index.push(i, j, k);
+  }
+
   /** A triangle seen from both sides; `sway`: how far each corner is blown (metres: the tip of a blade, nothing at its foot). */
   tri(a: V, b: V, c: V, ca: Rgb, cb: Rgb, cc: Rgb, sway: readonly [number, number, number] = [0, 0, 0]): void {
     const phase = hashAt(a[0], a[2]);
@@ -57,6 +69,19 @@ export class Builder {
     this.index.push(this.corner(a, ca, sway[0], uv?.[0], 0, phase), this.corner(b, cb, sway[1], uv?.[1], 0, phase), this.corner(c, cc, sway[2], uv?.[2], 0, phase));
   }
 
+  /** 2026-12-23: a face of a stone, wound outward, with its own normal (half turned up, so the ground's light still finds it) and the stone's own grain laid over it by where it is about `o`, its middle. */
+  stoneFace(a: V, b: V, c: V, ca: Rgb, cb: Rgb, cc: Rgb, o: V): void {
+    const [ux, uy, uz, vx, vy, vz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2], c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+    const len = Math.hypot(n[0], n[1], n[2]) || 1;
+    const lit = [n[0] / len, n[1] / len + 0.35, n[2] / len];
+    const l2 = Math.hypot(lit[0], lit[1], lit[2]);
+    const nn = lit.map((q) => q / l2);
+    const within = (q: number): number => Math.min(0.96, Math.max(0.04, 0.5 + q * 1.5));
+    const grain = (p: V): [number, number] => cellUv('solid', within(p[0] - o[0] + (p[1] - o[1]) * 0.7), within(p[2] - o[2] - (p[1] - o[1]) * 0.6));
+    this.index.push(this.corner(a, ca, 0, grain(a), 0, 0, nn), this.corner(b, cb, 0, grain(b), 0, 0, nn), this.corner(c, cc, 0, grain(c), 0, 0, nn));
+  }
+
   /**
    * Round 125: a card of the leaf atlas's `cell` from its foot (where it is held) along `up` to its head, `side` its half-width; its foot
    * coloured `low` and its head `high`; its head blown `sway` metres and fluttering by `flutter`; `n` its normal (up: lit as the ground is).
@@ -69,6 +94,26 @@ export class Builder {
     const d = this.corner(at(-1, 1), high, sway, cellUv(cell, 0, v1), flutter, phase, n);
     this.index.push(a, b, c, a, c, d);
     if (this.both) this.index.push(b, a, c, c, a, d);
+  }
+
+  /**
+   * 2026-12-23: a card that bends: `rows` spans from its foot along `up`, carried by `bow` as the square of its height (a tuft falling
+   * outward, a frond's arch), so it is seen from above and from its edge too; `mirror`: its cell the other way about, `wide`: its head's
+   * breadth against its foot's. Its normals lean the way it bows.
+   */
+  bent(foot: V, up: V, side: V, bow: V, cell: FoliageCell, low: Rgb, high: Rgb, sway: number, flutter: number, phase: number, n: V = [0, 1, 0], o: { rows?: number; mirror?: boolean; wide?: number } = {}): void {
+    const rows = o.rows ?? 2;
+    let last: [number, number] | null = null;
+    for (let r = 0; r <= rows; r++) {
+      const t = r / rows;
+      const w = 1 + ((o.wide ?? 1) - 1) * t;
+      const c: Rgb = [low[0] + (high[0] - low[0]) * t, low[1] + (high[1] - low[1]) * t, low[2] + (high[2] - low[2]) * t];
+      const nn = [n[0] + bow[0] * t * 0.9, n[1], n[2] + bow[2] * t * 0.9];
+      const len = Math.hypot(nn[0], nn[1], nn[2]);
+      const [a, b] = [-1, 1].map((s) => this.corner([0, 1, 2].map((d) => foot[d] + up[d] * t + bow[d] * t * t + side[d] * s * w), c, sway * t * t, cellUv(cell, (s < 0) === !o.mirror ? 0 : 1, t), flutter * (0.25 + 0.75 * t), phase, nn.map((x) => x / len)));
+      if (last) this.index.push(last[0], last[1], b, last[0], b, a);
+      last = [a, b];
+    }
   }
 
   /** Round 125: a library plant's geometry (render/floraKit.ts) laid in at (x, y, z), its own UVs (a bark's become the atlas's solid cell). */
