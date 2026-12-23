@@ -32,6 +32,7 @@ creature), `?spawn=<id>`, `?look`, `?debug` (the debug panel).
 | Revolver | F | X |
 | Lock on | Q | R3 |
 | West's Reagent / Laudanum / lamp oil | R / T / G | Y / D-pad ↓ / D-pad ↑ |
+| Choose the salt for the next flask of oil | C | D-pad → |
 | Rest, talk, act | E | A |
 | Summon / dismiss mount | B | L3 |
 | Map / pause | M / Esc | View / Menu |

@@ -107,8 +107,9 @@ export function createDeveloperConsole(options: DeveloperConsoleOptions): Develo
     show();
   }, true);
 
-  // D-pad Right has no gameplay action. Two separate taps cannot trigger a
-  // combat action while the shortcut is being entered, unlike a stick chord.
+  // D-pad Right only chooses the salt of the next flask (2026-12-23): two separate
+  // taps cannot trigger a combat action while the shortcut is being entered, unlike
+  // a stick chord, and at worst leave another salt chosen.
   let wasDown = false;
   let lastTap = -Infinity;
   const pollShortcut = (): void => {

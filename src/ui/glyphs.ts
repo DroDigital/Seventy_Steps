@@ -14,7 +14,7 @@ import { padFamily, type PadFamily } from '../core/padFamily';
 import type { PadButtonName } from '../core/padMap';
 import { padInHand } from '../core/pads';
 
-export type Act = 'move' | 'look' | 'light' | 'heavy' | 'block' | 'parry' | 'dodge' | 'shoot' | 'reload' | 'lock' | 'heal' | 'item' | 'throw' | 'interact' | 'map' | 'journal' | 'mount' | 'pause' | 'back';
+export type Act = 'move' | 'look' | 'light' | 'heavy' | 'block' | 'parry' | 'dodge' | 'shoot' | 'reload' | 'lock' | 'heal' | 'item' | 'throw' | 'salt' | 'interact' | 'map' | 'journal' | 'mount' | 'pause' | 'back';
 
 type Printed = Readonly<Record<PadButtonName, string>>;
 const XBOX: Printed = { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', select: 'View', start: 'Menu', l3: 'L3', r3: 'R3', up: 'D-pad ↑', down: 'D-pad ↓', left: 'D-pad ←', right: 'D-pad →' };
@@ -28,7 +28,7 @@ const PRINTED: Readonly<Record<PadFamily, Printed>> = {
 };
 /** The button of each act (core/input.ts reads them so; tests/buttonNames.test.ts holds the two to each other). */
 const BUTTON_OF: Readonly<Record<Exclude<Act, 'move' | 'look'>, PadButtonName>> = {
-  light: 'rb', heavy: 'rt', block: 'lb', parry: 'lt', dodge: 'b', shoot: 'x', reload: 'left', lock: 'r3', heal: 'y', item: 'down', throw: 'up', interact: 'a', mount: 'l3',
+  light: 'rb', heavy: 'rt', block: 'lb', parry: 'lt', dodge: 'b', shoot: 'x', reload: 'left', lock: 'r3', heal: 'y', item: 'down', throw: 'up', salt: 'right', interact: 'a', mount: 'l3',
   map: 'select',
   journal: 'start', // the pad has no button to spare: the pause menu holds it
   pause: 'start',

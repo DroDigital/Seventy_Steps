@@ -2,10 +2,13 @@
  * What can be bought (playtest round 12: Echoes bought only levels, and nothing was for sale). Dr.
  * Morgan, on the university grounds, trades lamp oil, cartridges, a few star-stones and one Silver Vial
  * for Echoes; a ware with `stock` is sold only so many times in a whole dream. Round 22: cartridges for
- * the revolver, whose rounds are few, are sold by two people far afield as well. Data only.
+ * the revolver, whose rounds are few, are sold by two people far afield as well. 2026-12-23: the salts that colour lamp oil, named here
+ * by their look, which is all the seller will say (once burnt, `salt.<id>` in data/lang has the word: systems/salts.ts). Data only.
  */
 
-export type WareId = 'oil' | 'rounds' | 'star_stone' | 'vial';
+import type { SaltId } from './salts';
+
+export type WareId = 'oil' | 'rounds' | 'star_stone' | 'vial' | SaltId;
 
 export interface Ware {
   name: string;
@@ -17,14 +20,17 @@ export interface Ware {
 export const WARES: Readonly<Record<WareId, Ware>> = {
   oil: { name: 'Flask of lamp oil', note: 'In a medicine bottle, stoppered with rag. Thrown ({throw}), it bursts and burns where it lands.', price: 150 },
   rounds: { name: 'Box of cartridges', note: 'Six rounds for the revolver ({shoot}), which holds six; {reload} loads it. No more than a few boxes fit a pocket.', price: 180 },
+  copper: { name: 'Blue crystals', note: 'A paper of them, from a drawer without a label. Lamp oil burns blue with them. "Don\'t ask me what else it does," says Morgan. {salt} chooses what goes in the next flask.', price: 90 },
+  verdigris: { name: 'Green crystals', note: 'A paper of them, scraped from an old copper roof. Lamp oil burns green with them, and spreads in a way Morgan did not care for. {salt} chooses what goes in the next flask.', price: 100 },
+  potash: { name: 'Violet crystals', note: 'A paper of them, all but black until the light is behind them. The flame is violet, and Morgan keeps this one well away from his pipe. {salt} chooses what goes in the next flask.', price: 130 },
   star_stone: { name: 'Star-stone', note: 'A five-pointed greenish soapstone from a drawer of the Exhibition Hall. Set into a weapon at an Elder Sign.', price: 3500, stock: 3 },
   vial: { name: 'Silver Vial', note: "One more dose of West's Reagent carried, from Morgan's own bag.", price: 2500, stock: 1 },
 };
 
 /** Each merchant's wares, in the order they are shown. */
 export const SHOPS: Readonly<Record<string, readonly WareId[]>> = {
-  morgan: ['oil', 'rounds', 'star_stone', 'vial'],
+  morgan: ['oil', 'copper', 'verdigris', 'potash', 'rounds', 'star_stone', 'vial'],
   curtis: ['rounds'],
   dyer: ['rounds', 'oil'],
-  wayside: ['oil', 'rounds'], // the trader at the lamps (data/traders.ts): what is sold without limit, none of the rare things Morgan keeps
+  wayside: ['oil', 'copper', 'verdigris', 'potash', 'rounds'], // the trader at the lamps (data/traders.ts): what is sold without limit, none of the rare things Morgan keeps
 };

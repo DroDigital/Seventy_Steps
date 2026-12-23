@@ -149,6 +149,7 @@ export const FR_SCREENS: Readonly<Record<ScreenKey, string>> = {
   'shop.noEchoes': 'Pas assez d’Échos.',
   'shop.left': 'encore {n}',
   'shop.carried.oil': '{have} flacons portés sur {most}',
+  'shop.carried.salt': '{have} sachets portés sur {most}',
   'shop.carried.rounds': '{have} balles de rechange portées sur {most}',
   'shop.carried.vial': '{have} doses portées sur {most}',
   'shop.soldOutChip': 'ÉPUISÉ',

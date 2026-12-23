@@ -56,6 +56,15 @@ export const HANDS = {
     noise('lowpass', 420, 0.5, 0.7, { at: 0.04, to: 90, q: 1 }), tone('sine', 72, 0.5, 0.45, { at: 0.04, to: 38, attack: 0.01 }), // the whump of it catching
     noise('bandpass', 1800, 1.3, 0.3, { at: 0.12, attack: 0.3, to: 1100, q: 0.8 }), noise('highpass', 5000, 0.9, 0.09, { at: 0.2, attack: 0.2 }), // flame, and its crackle
   ],
+  // Permanganate of potash in the oil: it does not catch, it goes (data/salts.ts): one deep thump with a hiss torn off it, the glass in it, and next to no flame after.
+  deflagrate: [
+    noise('lowpass', 900, 0.42, 0.85, { to: 110, q: 0.9, attack: 0.004 }), tone('sine', 96, 0.55, 0.52, { to: 30, attack: 0.004 }),
+    noise('highpass', 2600, 0.5, 0.34, { at: 0.03, to: 5200, attack: 0.02 }), ...[0.03, 0.08, 0.15].map((at, k) => tone('sine', 3400 + 480 * k, 0.1, 0.04, { at, to: 3100 + 400 * k })),
+    noise('bandpass', 1300, 0.7, 0.16, { at: 0.25, attack: 0.1, to: 700, q: 0.8 }),
+  ],
+  // A salt chosen for the next flask: a folded paper thumbed open, and the crystals run down its crease; and none, the paper folded to again.
+  paper: [noise('bandpass', 2500, 0.07, 0.42, { to: 3300, q: 1.6, attack: 0.012 }), noise('bandpass', 3100, 0.05, 0.3, { at: 0.06, q: 2.2 }), ...[0.1, 0.125, 0.145, 0.17, 0.2].map((at, k) => noise('highpass', 4600 + 300 * k, 0.022, 0.2, { at, attack: 0.002 }))],
+  fold: [noise('bandpass', 3000, 0.06, 0.36, { to: 2100, q: 1.6, attack: 0.012 }), noise('bandpass', 1800, 0.05, 0.3, { at: 0.07, q: 1.8 })],
   // An arm taken up (the weapon in hand changed): leather and cloth, a blade slid in its fitting.
   equip: [noise('bandpass', 1200, 0.18, 0.5, { to: 700, q: 1, attack: 0.03 }), noise('bandpass', 3300, 0.05, 0.3, { at: 0.12, q: 6 }), tone('triangle', 820, 0.1, 0.05, { at: 0.12, to: 640 })],
   // A weapon reinforced: three blows on an anvil, each one ringing a moment, the last longest.
