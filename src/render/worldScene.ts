@@ -28,6 +28,7 @@ import { arenaJob, dungeonJob } from './siteMeshes';
 import { terrainJob } from './terrainMesh';
 import type { LightSpot, WorldLights } from './worldLights';
 import { createSea } from './sea';
+import { createWaterMap } from './waterMap';
 import { streamCulling } from './streamCulling';
 
 export interface WorldScene {
@@ -79,6 +80,7 @@ export function createWorldScene(lights?: WorldLights): WorldScene {
   const sea = createSea(worldLayout().dungeons.flatMap((d) => d.layout.rooms.map((r) => r.rect))); // waves stop at each room's walls
   sea.group.name = 'sea'; // the mirrored scene leaves it out (reflection.ts)
   scene.add(sea.group);
+  const waters = createWaterMap(sea); // where water lies, for the mist
   let at = -1; // the investigator's chunk key
 
   const add = (list: THREE.Mesh[], m: THREE.Mesh): void => {
@@ -206,6 +208,7 @@ export function createWorldScene(lights?: WorldLights): WorldScene {
         }
       }
       sea.update(x, z);
+      waters.update(x, z);
       slicer.run(budgetMs);
     },
     get loaded() {

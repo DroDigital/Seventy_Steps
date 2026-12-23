@@ -30,7 +30,6 @@ export const BODY_MATTER = {
   sink: { snow: 0.16, mud: 0.1, sand: 0.05, grass: 0.07, leaves: 0.06 } as Readonly<Record<string, number>>, // metres the ground takes a body's feet into
   water: [0.05, 0.085, 0.095] as readonly [number, number, number], // the sea about a wading body, before its light
   foam: 0.04, // metres of the waterline on a body that are foam
-  rings: 0.45, // seconds between the rings a body wading leaves as it moves
   splash: 0.5, // rain: drops a second breaking on a body's head and shoulders, at the heaviest, for a man's size
 } as const;
 

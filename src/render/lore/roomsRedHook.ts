@@ -10,13 +10,13 @@ import type { Rgb } from '../palette';
 import type { RoomOwnFn } from '../roomOwn';
 import { arch, archFill, ball, bar, bx, BRASS, cy, ends, face, GOLD, hoop, IRON, laneWalls, locOf, mix, mul, PAPER, rod, ROPE, strand, turned, ways, type Geo, type Side } from './lairsBKit';
 import { alongWall, flightOf, wallRail } from './flightLairsB';
+import { waterPlane } from '../waterSheet';
 
 const ONYX: Rgb = [0.13, 0.13, 0.16];
 const NIGHT: Rgb = [0.012, 0.014, 0.022];
 const FAR: Rgb = [0.34, 0.4, 0.5]; // the arches seen down an avenue of night
 const PHOS: Rgb = [0.74, 0.84, 0.8]; // a far, cold, bone-pale light
-const WATER: Rgb = [0.014, 0.022, 0.026];
-const RIPPLE: Rgb = [0.1, 0.14, 0.15];
+const WATER: Rgb = [0.08, 0.115, 0.12];
 const CRIMSON: Rgb = [0.5, 0.1, 0.1];
 const SIDES: readonly Side[] = ['far', 'entry', 'right', 'left'];
 
@@ -200,12 +200,7 @@ function boat(): { hull: Geo[]; lamp: Geo } {
 const canal: RoomOwnFn = (x) => {
   const L = locOf(x);
   const y = -2.3;
-  L.add('shine', bx(15.9, 0.08, 8.9, 0, y, 0, WATER));
-  for (let k = 0; k < 22; k++) { // what light there is, on its ripples
-    const [u, v] = [-7 + ((k * 5.3) % 14), -4 + ((k * 3.7) % 8)];
-    if (Math.abs(u) < 1.6) continue;
-    L.sway('glow', { pivot: [u, y, v], bob: 0.035, bobRate: 0.5 + (k % 5) * 0.12, phase: k * 2.1 }, bx(0.7 + (k % 4) * 0.5, 0.012, 0.05, u, y + 0.045, v, mul(RIPPLE, 0.6 + (k % 3) * 0.3), (k % 5) * 0.12 - 0.2));
-  }
+  L.add('pool', waterPlane(15.9, 8.9, 0, y + 0.04, 0, WATER, 3)); // (2026-12-23: water, that shows the boat's lamp; it was a black slab with bars of light for ripples)
   const b = boat();
   const [bu, bv, turn] = [4.4, 2.4, 0.5];
   const place = (g: Geo): Geo => g.rotateY(turn).translate(bu, y + 0.1, bv);

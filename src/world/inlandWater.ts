@@ -1,0 +1,40 @@
+/**
+ * Where water stands on the land (2026-12-23; docs/WATER.md): the pools and the river of the courts (world/enclosure.ts `Living`), and the
+ * height of the surface at a point of them. What a foot lands in (world/groundKind.ts, the foley), what a body wades in
+ * (render/bodyGround.ts, render/wading.ts). The sea is `WORLD.seaLevel`, and a dungeon's floors are dry to all of them. Pure.
+ */
+
+import type { Living } from './enclosure';
+import { worldLayout } from './placements';
+import { polygonFootprint } from './sitePads';
+import type { Rect } from './worldMap';
+
+interface Water {
+  y: number;
+  bounds: Rect;
+  within(x: number, z: number): boolean;
+}
+
+function waterOf(l: Living): Water | null {
+  if (l.kind === 'river') {
+    const { x, z, inner, outer } = l;
+    return { y: l.y - l.level, bounds: { x0: x - outer, z0: z - outer, x1: x + outer, z1: z + outer }, within: (px, pz) => { const d = Math.hypot(px - x, pz - z); return d > inner && d < outer; } };
+  }
+  if (l.kind !== 'pool') return null;
+  const fp = polygonFootprint(l.pts);
+  const { x0, z0, x1, z1 } = fp.bounds;
+  return { y: l.y, bounds: { x0: x0 - l.bank, z0: z0 - l.bank, x1: x1 + l.bank, z1: z1 + l.bank }, within: (px, pz) => fp.dist(px, pz) < l.bank };
+}
+
+let waters: { of: ReturnType<typeof worldLayout>; all: Water[] } | null = null;
+
+/** The height of the water's surface over (x, z), where a court's pool or river reaches; null on dry land. The bed may stand out of it: ask the ground. */
+export function inlandWater(x: number, z: number): number | null {
+  const layout = worldLayout();
+  if (waters?.of !== layout) waters = { of: layout, all: layout.arenas.flatMap((a) => (a.house?.living ?? []).map(waterOf).filter((w): w is Water => w !== null)) };
+  for (const w of waters.all) {
+    const b = w.bounds;
+    if (x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && w.within(x, z)) return w.y;
+  }
+  return null;
+}

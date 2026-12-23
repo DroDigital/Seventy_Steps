@@ -69,6 +69,7 @@ export const worldUniforms = {
   uClipY: { value: -1e9 }, // nothing below this height is drawn (the mirrored scene under the sea's surface: reflection.ts; round 35)
   uReflect: { value: null as THREE.Texture | null }, // the scene mirrored in the sea, and whether it is there
   uReflectOn: { value: 0 },
+  uReflectLevel: { value: WORLD.seaLevel }, // 2026-12-23: the height of the water it is mirrored in: the sea's, or an inland water's (reflection.ts)
   uMirrorMap: { value: null as THREE.Texture | null }, // the room drawn from behind the mirror nearest, the matrix to it, its plane, and whether it is drawn (mirrorView.ts; round 79)
   uMirrorMat: { value: new THREE.Matrix4() },
   uMirrorPlane: { value: new THREE.Vector4(0, 1, 0, 0) },

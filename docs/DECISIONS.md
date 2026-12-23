@@ -1615,3 +1615,17 @@ and WakingA, whose workers were stopped by a usage limit, as they stood, then ag
 - A second fault stood at the same height, on every tree and not the parted ones alone: the fit of a trunk to its collider stopped dead under the fork. A stout model on a thin collider was up to two and a half times thicker just above it (apple, great oak, blasted), a slender one on a stout collider fell to two fifths (birch). Each piece of wood is fitted about its own middle line now, and evenly up the tree.
 - A tree on a thin collider therefore has thinner boughs than it had, and one on a stout collider a stouter upper trunk. The other way, to widen the colliders to the models, would have changed where a body may walk between the trees.
 - Its lean is kept as grown above a body's height. Below it a thinned trunk still leans the less, as before, so that it stands in its collider.
+
+## 2026-12-23, all the water (docs/WATER.md)
+Asked for: "improve all the water". Taken to mean how every water in the game looks, moves and answers a body; nothing the simulation reads was changed.
+- The mist was the first fault. It lies deepest in the lowest ground, which is the shore and every sunk court, so there was little water to be seen from most beaches. It lies thin over water now, by a small map of where the water is, and as it did on the land.
+- One look for all of it (`render/shaders/water.ts`), where only the sea had a shader. Pools, the river, the flood, the canal, the swamp tomb, Hypnos's basins and the wells' feet were stone surfaces in a sliding texture.
+- The waves' heights (`world/seaSurface.ts`) were left alone: a body floats, falls and drowns by them.
+- The moon's glint is laid over the water, not added to it, and loses most of its colour first: a realm's tinted moonlight added to bright water came out in an anomaly's mint and pink. The realm's grade tints it again (`tests/waterGlint.test.ts` holds it for every realm).
+- Water in a room is drawn as relief is, nearer at a depth tie, since it stands a few centimetres over the floor it wets.
+- A flood still hides at most half of what is under it, since the marks of a blow lie on the ground beneath. It is not given a mirror for the same reason.
+- The surge reaches no further forward than it did, for it is dodged by sight, and it keeps some light of its own.
+- The mirror follows the nearest water in sight. A plane mirrors one height, and a second picture would have cost the frame another drawing of the world.
+- The post pass stood at the most uniforms WebGL2 promises. The map needed one, so the march's reach is a constant of the shader now (`FOG.far`, which nothing changed).
+- A court's pool and river are water to a step now: they sound and splash, wet the boots and ring. A dungeon's floors stay dry to all of that, as decided in round 122.
+- A creature that waded in the sea laid a decal on it for a ring. All bodies ring the water itself now, sixteen rings at a time where there were eight, and a stride never puts out a splash.

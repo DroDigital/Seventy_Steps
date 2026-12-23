@@ -7,11 +7,12 @@ import * as THREE from 'three';
 import type { KitTexture } from '../data/kits';
 import { DUNGEON_LIGHT } from '../data/tuning';
 import type { FloorArt } from './floorInlay';
+import { createSheetMaterial } from './waterSheet';
 import { createWorldMaterial } from './worldMaterial';
 
 type SiteTexture = KitTexture | FloorArt | 'cloth';
 /** A material group. The `+` suffix brings attached detail forward at depth ties. */
-type Still = 'polishedWood+' | KitTexture | 'glow' | 'faint' | `${SiteTexture | 'glow' | 'faint'}+`;
+type Still = 'polishedWood+' | 'pool+' | KitTexture | 'glow' | 'faint' | `${SiteTexture | 'glow' | 'faint'}+`;
 /** ...and the `~` suffix is what moves of itself (2026-12-12; render/motion.ts), a mesh of its own; the `^` suffix what a foot presses, a cushion of moss (2026-12-15; the world shader's TREAD block). */
 export type Group = Still | `${Still}~` | `${Still}^`;
 
@@ -33,6 +34,12 @@ const materials = new Map<string, THREE.ShaderMaterial>();
 export const material = (group: Group): THREE.ShaderMaterial => {
   let m = materials.get(group);
   if (!m) {
+    if (group === 'pool+') { // 2026-12-23: water standing in a room (render/waterSheet.ts), no moon nor rain on it
+      m = createSheetMaterial({ open: false });
+      Object.assign(m, { polygonOffset: true, polygonOffsetUnits: -4 });
+      materials.set(group, m);
+      return m;
+    }
     const move = group.endsWith('~');
     const tread = group.endsWith('^');
     const still = move || tread ? group.slice(0, -1) : group;

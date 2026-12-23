@@ -53,7 +53,7 @@ const WARM: Rgb = [0.86, 0.62, 0.34];
 export function roomOwn(d: DungeonLayout, r: RoomLayout, kit: DungeonKit, c: Rgb, at: Origin, avoid: readonly Spot[]): Dressed[] {
   const fn = ROOM_OWN[`${d.def.id}/${r.def.id}`];
   if (!fn && !DUNGEON_GREEBLES[d.def.id]) return [];
-  const out: HallOut = { wall: [], wood: [], beam: [], polishedWood: [], trim: [], glow: [], cloth: [], shine: [], faint: [] };
+  const out: HallOut = { wall: [], wood: [], beam: [], polishedWood: [], trim: [], glow: [], cloth: [], shine: [], faint: [], pool: [] };
   const lit: Dressed[] = [];
   const floor = floorRange(r)[1];
   const lore = r.def.boss ? HALL_LORE[r.def.boss[0]!] : undefined;

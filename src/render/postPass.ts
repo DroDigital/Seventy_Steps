@@ -12,6 +12,7 @@ import { ANOMALY_FROM, ANOMALY_TO, buildRealmPalette, gradeTints } from './realm
 import { WAKE_SLOTS } from './shaders/fog';
 import { POST_FRAG, POST_VERT } from './shaders/post';
 import { LAMP_SLOTS } from './shaders/world';
+import { WATER_MAP } from './waterMap';
 import { worldUniforms } from './worldMaterial';
 
 function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, palette: Float32Array) {
@@ -23,6 +24,8 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     tMist: { value: mistNoise() },
     tFlow: { value: flowTexture() },
     uFlow: { value: new THREE.Vector4(0, 0, 0, 0) },
+    tWaterMap: { value: WATER_MAP.texture }, // where water lies, which the mist is thin over (render/waterMap.ts; 2026-12-23)
+    uWaterMap: WATER_MAP.window,
     uProjInv: { value: new THREE.Matrix4() },
     uCamWorld: { value: new THREE.Matrix4() },
     uCamPos: { value: new THREE.Vector3() },
@@ -31,7 +34,6 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uMoonDir: { value: new THREE.Vector3(...LIGHT.nightMoonDir).normalize() }, // the sky's moon (sky.ts)
     uFogColor: { value: new THREE.Vector3() },
     uFogDrift: { value: new THREE.Vector3() },
-    uFogFar: { value: FOG.far },
     uFlameCavern: { value: new THREE.Vector3() },
     uFogGlow: { value: FOG.glow },
     uFogLantern: { value: FOG.lantern },

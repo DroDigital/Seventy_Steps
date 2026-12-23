@@ -22,6 +22,7 @@ import { doorsOn, slab, stroke, wallOf, type Side } from './roomWalls';
 export interface HallOut extends Out {
   polishedWood: THREE.BufferGeometry[];
   cloth: THREE.BufferGeometry[];
+  pool: THREE.BufferGeometry[]; // 2026-12-23: water standing in it (render/waterSheet.ts `waterPlane`, `waterBlot`)
 }
 
 type Spot = { x: number; z: number; r: number };

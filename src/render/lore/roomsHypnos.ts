@@ -12,6 +12,7 @@ import type { Rgb } from '../palette';
 import type { RoomOwnFn } from '../roomOwn';
 import { arch, archFill, ball, bar, bx, ends, face, GOLD, laneWalls, locOf, MARBLE, mix, mul, turned, wallFree, type Geo, type Loc } from './lairsBKit';
 import { alongWall, flightOf, wallRail } from './flightLairsB';
+import { waterPlane } from '../waterSheet';
 
 const SKY: Rgb = [0.02, 0.025, 0.06];
 const SKY_LOW: Rgb = [0.05, 0.04, 0.07];
@@ -202,7 +203,7 @@ const fountain: RoomOwnFn = (x) => {
     if (!wallFree(x, side, -1.2, 1.2)) continue;
     L.add('wall', w.g(turned([[0.2, 0], [0.7, 0.05], [0.78, 0.3], [0.72, 0.34], [0.3, 0.3]], 0, 0.6, 0, mul(MARBLE, 0.9), 16).scale(1, 1, 0.5).translate(0, 0, 0.36)));
     L.add('wall', w.g(bx(0.3, 0.6, 0.2, 0, 0.3, 0.3, PALE)));
-    L.add('faint', w.g(bx(1.1, 0.02, 0.5, 0, 0.925, 0.38, [0.1, 0.16, 0.18])));
+    L.add('pool', w.g(waterPlane(1.1, 0.5, 0, 0.935, 0.38, [0.16, 0.24, 0.26], 0.6)));
     L.add('wall', w.g(tint(new THREE.CylinderGeometry(0.42, 0.46, 0.12, 18).rotateX(Math.PI / 2).translate(0, 2.2, 0.06), PALE)));
     L.add('wall', w.g(ball(0.3, 0, 2.2, 0.14, mul(MARBLE, 0.95), 1.1, 1).scale(1, 1, 0.5).translate(0, 0, 0.06)), w.g(bx(0.16, 0.08, 0.14, 0, 2.02, 0.26, [0.16, 0.16, 0.18])));
     for (let j = 0; j < 6; j++) { const a = (j / 5) * Math.PI; L.add('cloth', w.g(ball(0.08, Math.cos(a) * 0.34, 2.2 + Math.sin(a) * 0.34, 0.2, [0.22, 0.32, 0.18], 0.8, 0))); }
