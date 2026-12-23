@@ -319,7 +319,9 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   cthulhu: s('whale', 'dragon', 'roar', 'dieBig', 0.4, 0.5, { tentacle_burst: 'slime' }),
   father_dagon: s('rumble', 'whale', 'gargle', 'dieBig', 0.62, 0.72),
   mother_hydra: s('whale', 'roar', 'frog', 'dieBig', 0.75, 0.85, { spit: 'spit', dive: 'croak' }), // (2026-12-07) her hop begins on her kind's croak ("croaking, baying"), not a wing's gust
-  hastur: s('wail', 'shriek', 'whisper', 'dieBreath', 0.5, 0.6),
+  // (2026-12-23, Phase 18c: no throat at all, for there is nobody in the mantle: the whisper goes about with him as it did, a wind with water in it
+  // rises as he turns on you, a stick into soaked cloth when he is struck, and the cloth falls in empty; his name is whispered, and the tatters crack)
+  hastur: s('whisper', 'hasturMoan', 'hasturStruck', 'hasturFall', 0.5, 0.6, { hastur_name: 'whisper', hastur_tatters: 'hasturLash' }),
   tsathoggua: s('frog', 'rumble', 'squeal', 'dieSlime', 0.4, 0.5, { spit: 'spit' }),
   ghatanothoa: s('rumble', 'choral', 'shriek', 'dieBig', 0.5, 0.6),
   // (2026-12-22, Phase 18b, its own voice and blows: no troll and no bellow; it gurgles down its proboscis, bays through it like a cracked trumpet

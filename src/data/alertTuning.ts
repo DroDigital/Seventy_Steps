@@ -15,6 +15,8 @@ export const ALERT = {
   gun: [2.95, 6.9], // the bow gun's trunnions: height, and how far forward
 
   // how she comes and goes
+  run: 20, // metres of clear water she lies off him with, from her stem to the bulk of him: in a narrow ring she lies beyond its edge for it...
+  over: 1, // ...with her bows still this far inside, to be climbed
   board: 6.2, // metres from her side at which the investigator may take the helm
   hop: 26, // frames to climb aboard or to leap clear
   slow: 1.6, // m/s: coming in slower than this she may be boarded

@@ -4493,8 +4493,9 @@ thresholds.
   adopted as written, and the work goes in the three groups of decision 13. **18a is built** (2026-12-22): the
   `venusian_man_lizard` and the `yekubian` as 3D models, with their own attacks, sounds, notes and lessons
   (docs/DECISIONS.md, “Phase 18a”). **18b is built** (2026-12-22), as decisions 1, 5–7 and 10–12 have it: `rhan_tegoth` as a 3D
-  model at his meal and fed, his blows, note, lessons and sounds, and the ivory throne (“Phase 18b”). 18c waits to be asked for;
-  until then Hastur keeps his sprite, blows, note and lessons.
+  model at his meal and fed, his blows, note, lessons and sounds, and the ivory throne (“Phase 18b”). **18c is built**
+  (2026-12-23), as decisions 8–12 have it: `hastur` as a 3D model in three phases, his blows, the star’s lesson and his sounds
+  (“Phase 18c”). Phase 18 is complete.
 
 ## Phase 18 sources
 

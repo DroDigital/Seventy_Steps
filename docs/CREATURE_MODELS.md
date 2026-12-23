@@ -186,7 +186,11 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   throne of his hall (`src/render/ivoryThrone.ts`, in code). His torso, head, limb `p1` set six times, claw `p1` six times, lock
   eight times, tuft and hide are Tripo HD parts made alone, unrigged, on our own 107-bone skeleton; each of the 702 hairs of his coat
   is a filament of the one tuft; ten morphs, 32 clips, `rhan_*`; `check.py` clean, photographed by moon, by lantern and in his
-  hall. No damage was changed. 18c (Hastur) waits.
+  hall. No damage was changed.
+- **Phase 18c is built** (2026-12-23): Yuggoth, part 3, `hastur` (17,100 / 8,700 / 3,700 triangles, 1024 px page). His robe with its
+  hood, strip `p2` laid twenty-four times and again inside the mantle, sleeve `p2` and hand `p3` twice, face `p2` and clasp `p1`
+  are Tripo HD parts made alone, unrigged, on our own 237-bone skeleton; six morphs, 50 clips in three phases, `hastur_*`; `check.py`
+  clean, photographed by moon, by lantern and on his stage. No damage was changed. **Phase 18 is complete.**
 - **Phase 16d is built** (2026-12-22): the Dreamlands, part 4, the last two horrors of Phase 16, at the horror's budget
   (14,000 / 6,800 / 3,000 triangles, 1024 px page): `bokrug` (Tripo HD `a3`, unrigged, its muzzle widened, its head and tail
   grown and its own sail cut away; the fin `p1` and four fronds of the lake-weed `p1` Tripo parts of their own; our own 79
@@ -1289,6 +1293,10 @@ its numbers, its record or `tests/modelSelfHit.test.ts`: the pass alone decides.
 - **`build.py <id> --only a,b`** solves the clips named afresh, holds them to the seams, foresees them and measures them by the pass
   itself against the built mesh, keeping every other clip's kept result (`clipcache.py`, `others`): a clip can be re-keyed and
   re-measured alone in seconds. Nothing else is written; the full build after it measures only clips whose frames changed since.
+- **A loose end's spring** (`CHAINS`; the game's `swing`, `render/models/modelPose.ts`) grows a fifth softer at each bone down the chain and
+  is held back by the ground, not by the body: right for an ear or a lock, but a strand metres long is crumpled by it as it moves.
+  There, key the waves and give the spring the last bone alone, stiff (Hastur: 2400 and 44). A photograph with the time stopped does not
+  show it: look at a body in its own arena, its fight on, or measure it as `tests/modelSwing.test.ts` does.
 - **Chains kept apart** (`chainapart.py`): a creature opts in with `CHAIN_APART = True` (its `CHAINS` of two bones or more) or
   `CHAIN_APART = [['tail1', 'tail2', ...], ...]`. After its solver has posed a frame, each chain's bones (capsules: `CHAIN_RADIUS`,
   then the clay's, then 15% of the bone's length) are pushed off the other chains and the body's capsules, by turning each bone

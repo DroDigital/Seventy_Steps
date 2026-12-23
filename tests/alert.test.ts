@@ -168,6 +168,36 @@ describe('the Alert in his last phase', () => {
     expect(boat.speed).toBeLessThan(0);
   });
 
+  it('may be backed far out over the edge of a narrow ring without his losing her', () => {
+    const { g, boss, boat, fight } = sailing();
+    boat.hull = 99;
+    steps(g, 700, stick(0, -1));
+    expect(alertOf(g, fight)?.boat).toBe(boat);
+    expect(g.ecs.c.actor.get(g.player.id)!.move).toBe('helm');
+    expect(g.ecs.c.brain.get(boss)!.target).toBe(g.player.id);
+  });
+
+  it('sets the investigator down when he dies of her shoulder or her gun', () => {
+    for (const how of ['shoulder', 'gun'] as const) {
+      const { g, boss, boat, id } = sailing();
+      const h = g.ecs.c.health.get(boss)!;
+      h.hp = 1;
+      if (how === 'gun') steps(g, 1, stick(0, -1, 'light'));
+      else {
+        const [him, st] = [g.ecs.c.transform.get(boss)!.pos, g.ecs.c.transform.get(id)!];
+        const d = distXZ(him, st.pos);
+        const near = ALERT.stem + g.ecs.c.body.get(boss)!.radius + 1;
+        Object.assign(st.pos, { x: him.x + ((st.pos.x - him.x) / d) * near, z: him.z + ((st.pos.z - him.z) / d) * near });
+        st.yaw = yawOf(him.x - st.pos.x, him.z - st.pos.z);
+        boat.speed = 5;
+      }
+      steps(g, 240, stick(0, how === 'gun' ? -1 : 0));
+      expect(h.hp, how).toBe(0);
+      expect(g.ecs.c.actor.get(g.player.id)!.move, how).not.toBe('helm');
+      expect(g.ecs.c.transform.get(g.player.id)!.pos.y, how).toBeLessThan(1);
+    }
+  });
+
   it('fires the brass gun in her bows, and must load it again', () => {
     const { g, boss } = sailing();
     const deeds = record(g, 'Alert');
@@ -247,9 +277,9 @@ describe('the Alert heard', () => {
       return heard.slice();
     };
     expect(listen(2, stick(0, -1, 'light')).some((h) => h.key === 'alertGun' && h.at)).toBe(true);
-    const lying = listen(120, stick(0, 0)).filter((h) => h.key === 'ship:stroke');
+    const lying = listen(70, stick(0, 0)).filter((h) => h.key === 'ship:stroke');
     boat.steam = 1;
-    const driven = listen(120, stick(0, 1));
+    const driven = listen(70, stick(0, 1)); // (short of him)
     const strokes = driven.filter((h) => h.key === 'ship:stroke');
     expect(driven.some((h) => h.key === 'ship:telegraph')).toBe(true);
     expect(strokes.length).toBeGreaterThan(lying.length);

@@ -313,7 +313,7 @@ def main():
         raise SystemExit(f'{mod.ID}: the capsules find deep faults in {", ".join(deep)} (above; capcheck.py): the self-hit pass is not run and nothing is written (--stop)')
     import selfhit  # nothing passes through its own body (§12): every frame of every clip measured, the bytes' digest kept beside it, a clip at a time
     soft = tuple(getattr(mod, 'SOFT_PARTS', ()))  # (the chains of one soft part give each other as cloth gives)
-    hit = selfhit.measure_kept(work, sk, lods[0], list(mod.PARTS), [(c['name'], c['rot'], c['pos'], *selfhit.more_of(c)) for c in clips], cloth=cloth, soft=soft, own=selfhit.own_measure(mod))
+    hit = selfhit.measure_kept(work, sk, selfhit.firm(mod, lods[0]), list(mod.PARTS), [(c['name'], c['rot'], c['pos'], *selfhit.more_of(c)) for c in clips], cloth=cloth, soft=soft, own=selfhit.own_measure(mod))
     import hitsay  # (what it found judged: a touch too brief to see is a note; a death only said)
     loose = set(getattr(mod, 'LOOSE_PARTS', ()))  # parts whose passing into the body cannot be seen in play (a score of thin feelers): said,
     # never a fault (the author, 2026-12-19: "don't get hung up on clipping things that are unnoticeable anyway like the feelers")

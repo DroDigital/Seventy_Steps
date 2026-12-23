@@ -121,14 +121,17 @@ export const DEEP_MOVES = {
     ghatan_vents: own('eruption', { windup: 30, marks: { pattern: 'rain', look: 'flame', count: 6, radius: 1.35, ring: [0, 3.6], delay: 44, leaves: { radius: 1, life: 150, tick: 30, power: 0.12 } }, by: 'mass' }, 'Vents burst about you and burn on. Keep off the marks, and the fire after.'),
   },
   hastur: {
-    hastur_name: own('roar', { windup: 28, active: 18, range: [0, 16] }, 'His name, spoken, takes the mind. Steady yourself.'),
-    hastur_tatters: own('tentacle_burst', { active: 18, arc: [150, -150], reach: 2.6, power: 1.3 }, 'The tatters sweep wide and slow, all about him. Roll through them as they pass.'),
-    hastur_sign: own('gaze', { windup: 36, active: 26 }, 'The Yellow Sign is shown you. Break its sight.'),
-    hastur_hali: own('sweep_beam', { sweep: { arc: [-90, 90], length: 18, width: 0.6 } }, "The light of the Lake of Hali sweeps from his left. Roll through it as it passes."),
-    hastur_mask: own('darkness', { windup: 40, follow: 'hastur_sign' }, 'The light dies, and the Sign is shown you in the dark. Break its sight at once.'),
-    hastur_carcosa: own('dream_cloud', { cloud: { radius: 2.8, drift: 1, life: 360 } }, 'Carcosa drifts after you in two banks. Keep out of them.'),
-    hastur_king: own('closing_walls', { windup: 36, marks: { radius: 1.2, stagger: 4 } }, "The King's tatters run round the walls, slow to gather. Come in toward him until they pass."),
-    hastur_star: own('beam', { windup: 56, shot: 26 }, "Aldebaran's light comes down where you stand. Do not be there."),
-    hastur_stride: own('teleport', { windup: 34, follow: 'hastur_name' }, 'He is upon you, and his name is spoken. Steady yourself, and strike.'),
+    // §72 reshapes (2026-12-23, Phase 18c; k = 3.789): the tatters are the mantle's own strips, thrown out one after another in a wave that
+    // runs round him, 6.23 m and as fast as so much cloth can go; the light of Hali is picked from his feet to where it ends, the King's
+    // tatters by someone away from him (no mark falls within 20.7 m of the middle), and the star's light comes level out of the open mantle
+    hastur_name: own('roar', { windup: 28, active: 18, range: [0, 16], by: 'hood', from: 'hood' }, 'His name, spoken, takes the mind. Steady yourself.'),
+    hastur_tatters: own('tentacle_burst', { windup: 48, active: 30, arc: [150, -150], reach: 1.644, radius: 0.462, range: [0, 2.201], power: 1.3, by: 'mantle' }, 'The tatters sweep wide and slow, all about him. Roll through them as they pass.'),
+    hastur_sign: own('gaze', { windup: 36, active: 26, by: 'sign', from: 'sign' }, 'The Yellow Sign is shown you. Break its sight.'),
+    hastur_hali: own('sweep_beam', { range: [0, 9], sweep: { arc: [-90, 90], length: 18, width: 0.6 }, by: 'hands', from: 'hands' }, "The light of the Lake of Hali sweeps from his left. Roll through it as it passes."),
+    hastur_mask: own('darkness', { windup: 40, follow: 'hastur_sign', by: 'hood', from: 'hood' }, 'The light dies, and the Sign is shown you in the dark. Break its sight at once.'),
+    hastur_carcosa: own('dream_cloud', { cloud: { radius: 2.8, drift: 1, life: 360 }, by: 'hem', from: 'hem' }, 'Carcosa drifts after you in two banks. Keep out of them.'),
+    hastur_king: own('closing_walls', { windup: 36, range: [3, 20], marks: { radius: 1.2, stagger: 4 }, by: 'sleeves' }, "The King's tatters run round the walls, slow to gather. Come in toward him until they pass."),
+    hastur_star: own('beam', { windup: 56, shot: 26, range: [1.5, 13], by: 'breast', from: 'breast' }, "The mantle opens, and Aldebaran's light pours straight out of it at you. Do not be there."),
+    hastur_stride: own('teleport', { windup: 34, follow: 'hastur_name', by: 'hem', from: 'hem' }, 'He is upon you, and his name is spoken. Steady yourself, and strike.'),
   },
 } as const satisfies OwnTable;

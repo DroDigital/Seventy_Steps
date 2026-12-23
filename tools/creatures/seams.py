@@ -56,6 +56,7 @@ def faults(clips, moves, names, table=None):
         own = base(name)
         before = next((n for n, m in moves.items() if m.get('then') == own and n in by), None)
         before = f'{before}@{k0}' if before and k0 and f'{before}@{k0}' in by else before
+        before = None if before in (table or {}) and stages(before, table)[1] != k0 else before  # (a link another phase alone plays leads into that phase's clip, not this)
         _seam(out, f'{name} begins as {before + " ends" if before else "it is carried"}', rot[0], by[before]['rot'][-1] if before else carried(k0), names)
         then = moves.get(own, {}).get('then')
         if own != 'death' and not (then and then in by):

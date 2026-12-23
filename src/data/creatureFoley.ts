@@ -195,4 +195,14 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     crumble: near('rhanCrumble'),
     heave: far('priestHeave'),
   },
+  hastur: { // (Phase 18c: his hem dragged as he goes, a crack to each strip he throws, the wind in the mantle as he fills it; at his arrival the heap lifted up full; in his `phase` the dark in the hood stirring and the face drawn straight with a small dry sound, in his `phase@2` the mantle parted and the tatters let go; at his end, the cloth falling in with nobody in it)
+    drag: near('hasturDrag'),
+    lash: far('hasturLash', 0.8),
+    wind: far('hasturWind'),
+    stir: far('hasturStir'),
+    dry: far('hasturDry'),
+    part: far('hasturPart'),
+    sink: far('hasturSink'),
+    rise: far('hasturRise'),
+  },
 };

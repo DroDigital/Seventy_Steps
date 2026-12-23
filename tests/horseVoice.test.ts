@@ -37,6 +37,9 @@ function ride(id: MountId) {
 }
 const ARRIVAL = /:(settle|greet)$/;
 
+/** The horse's noises are a matter of chance: from `seed`, the same every run (to be restored after). */
+const chanceFrom = (seed: number) => vi.spyOn(Math, 'random').mockImplementation(((state) => () => { state = (state * 1664525 + 1013904223) >>> 0; return state / 4294967296; })(seed));
+
 describe('a called horse arrives (round 59)', () => {
   it('whinnies, settles its harness and whickers low within the first three seconds, without a footfall while its hooves stay planted', () => {
     const r = ride('grey');
@@ -81,7 +84,7 @@ describe('a horse standing at its harness (round 59)', () => {
   it('sometimes raises its head after a breath out, and the harness answers a moment later; never a shake straight after a shake, nor the same noise twice running', () => {
     let tosses = 0, all = 0;
     for (const seed of [11, 12, 13, 14, 15, 16]) { // (the order of its noises is a matter of chance: six rounds of it, each the same every run)
-      const random = vi.spyOn(Math, 'random').mockImplementation(((state) => () => { state = (state * 1664525 + 1013904223) >>> 0; return state / 4294967296; })(seed));
+      const random = chanceFrom(seed);
       const r = ride('grey');
       r.heard.length = 0;
       r.advance(60 * 60 * 20, 0); // twenty minutes
@@ -104,6 +107,7 @@ describe('a horse standing at its harness (round 59)', () => {
   });
 
   it('a horse that is called, ridden, slapped and hauled up plays every recipe that a recording stands in front of, and each recording has its recipe to fall back on', () => {
+    const random = chanceFrom(11); // (left to itself, about one ride in two hundred has no toss of the head in it: 8 of 1,500, 2026-12-23)
     const r = ride('grey');
     r.advance(60 * 60 * 10, 0); // ten minutes at its harness
     for (let i = 0; i < 30; i++) { r.mount.reins.struck++; r.advance(60, 0); } // slapped: it answers now and then
@@ -111,6 +115,7 @@ describe('a horse standing at its harness (round 59)', () => {
     r.mount.reins.haltSpeed = MOUNT_TRAVERSAL.gallop;
     r.advance(60, 0);
     r.advance(60 * 20, MOUNT_TRAVERSAL.gallop); // and a gallop: its snort
+    random.mockRestore();
     const heard = new Set(r.heard.map((h) => h.key));
     const recorded = Object.keys(RECORDED_FOR).filter((k) => k.startsWith('mount:'));
     expect(recorded.length).toBe(PLANNED.filter((p) => p.for[0].startsWith('mount:')).reduce((n, p) => n + p.for.length, 0));

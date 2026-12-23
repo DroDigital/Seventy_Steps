@@ -118,6 +118,7 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   venusian_man_lizard: 0.08, // frog-green hide and a yellow-green belly: by moon it washed to a grey white (2026-12-22, Phase 18a)
   yekubian: 0.2, // pale grey rings, a purple-rimmed disc and crimson spikes: the share of most pale bodies (three were tried by moon and differed little; 2026-12-22, Phase 18a)
   rhan_tegoth: 0.2, // a dark wet brown hide, black claws and striped locks: stays brown-black by moon rather than greying to lavender (2026-12-22, Phase 18b)
+  hastur: 0.2, // a dull old yellow going brown and black: stays yellow by moon rather than greying (2026-12-23, Phase 18c)
   hypnos: 0.2, // a pale face and paler hands on black: by moon the realm's colour turned them turquoise (2026-12-22, Phase 16c)
   bokrug: 0.2, // sea-green stone, then a wet green hide: by moon the idol of Ib greyed to a pale lilac (2026-12-22, Phase 16d)
   great_ones: 0.2, // a warm pale stone skin, an ochre sash, old gold and a dusk-violet hem: each keeps its own colour by moon (2026-12-22, Phase 16d)

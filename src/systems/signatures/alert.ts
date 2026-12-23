@@ -30,13 +30,17 @@ export function alertOf(g: Game, f: Fight): { id: Entity; boat: Boat } | null {
 /** The height of the sea in his court. */
 const water = (g: Game, f: Fight): number => g.world.ground(f.arena.x, f.arena.z) + (g.reality.floodAt ? REALITY.floodDepth * g.reality.flood : 0);
 
-/** Where she lies to: on the far side of the court from him, and the fog beyond it she comes out of. */
+/** The bulk of him her stem and her side meet, not the feelers that trail far out over the water. */
+const bulk = (g: Game, e: Entity): number => (g.ecs.c.body.get(e)?.radius ?? 0) * ALERT.flesh;
+
+/** Where she lies to: on the far side of the court from him with water enough between them to get way on, and the fog beyond it she comes out of. */
 export function berthOf(g: Game, e: Entity, f: Fight): { berth: XZ; from: XZ } {
   const at = g.ecs.c.transform.get(e)!.pos;
   const me = g.ecs.c.transform.get(g.player.id)?.pos ?? at;
   const [dx, dz] = distXZ(f.arena, at) > 1 ? [f.arena.x - at.x, f.arena.z - at.z] : [me.x - f.arena.x, me.z - f.arena.z];
   const out = ahead(Math.atan2(dx, dz));
-  const r = f.arena.radius * CTHULHU.shipShare;
+  const room = ALERT.run + ALERT.stem + bulk(g, e) - distXZ(f.arena, at);
+  const r = Math.max(f.arena.radius * CTHULHU.shipShare, Math.min(room, f.arena.radius + ALERT.stem - ALERT.over));
   const along = (d: number): XZ => ({ x: f.arena.x + out.x * d, z: f.arena.z + out.z * d });
   return { berth: along(r), from: along(r + ALERT.from) };
 }
@@ -111,7 +115,7 @@ function meet(g: Game, e: Entity, f: Fight, id: Entity, b: Boat): boolean {
   const him = c.transform.get(e)!.pos;
   const by = alongside(st.pos, st.yaw, him);
   const f0 = ahead(st.yaw);
-  const round = (c.body.get(e)?.radius ?? 0) * ALERT.flesh; // the bulk of him, not the feelers that trail far out over the water
+  const round = bulk(g, e);
   const stem = distXZ({ x: st.pos.x + f0.x * ALERT.stem, z: st.pos.z + f0.z * ALERT.stem }, him) - round;
   const side = by.gap - round;
   const bows = b.speed > 0 && stem <= ALERT.touch;
@@ -271,11 +275,13 @@ function manned(g: Game, e: Entity, f: Fight, id: Entity, b: Boat): boolean {
   st.pos = { ...st.pos, x: next.at.x, z: next.at.z };
   st.yaw = next.yaw;
   const d = distXZ(st.pos, f.arena);
-  const most = Math.max(f.arena.radius - ALERT.margin, f.arena.radius * CTHULHU.shipShare);
+  const most = Math.max(f.arena.radius - ALERT.margin, distXZ(b.berth, f.arena));
   if (d > most) { // the fog's edge: she is not to be taken out of his court
     st.pos = { ...st.pos, x: f.arena.x + ((st.pos.x - f.arena.x) * most) / d, z: f.arena.z + ((st.pos.z - f.arena.z) * most) / d };
     b.speed *= 0.985;
   }
+  const br = c.brain.get(e);
+  if (br) br.lost = 0; // he never loses a lit ship, however far out over the ring's edge her wheel is
   if (actor.move !== 'helm') startMove(actor, 'helm');
   else if (actor.frame >= 540) actor.frame = 60; // (the clip runs round between these two)
   if (hand.gun) fire(g, e, f, id, b);
@@ -300,6 +306,7 @@ export function stepAlert(g: Game, e: Entity, f: Fight): boolean {
   b.clock++;
   for (const k of ['grace', 'reload', 'knock', 'backing'] as const) if (b[k] > 0) b[k]--;
   const rams = b.stood ? manned(g, e, f, id, b) : (unmanned(g, e, f, id, b), false);
+  if (!g.ecs.c.transform.has(id)) return false; // he fell to her shoulder, and she is gone with his fight
   if (b.way === 'moored' && Math.abs(b.speed) > 0) { // left to herself she loses her way
     const on = steer(b, st.pos, st.yaw, IDLE, null);
     if (distXZ(on.at, f.arena) < f.arena.radius) st.pos = { ...st.pos, x: on.at.x, z: on.at.z };

@@ -178,6 +178,20 @@ export const SAMPLE_SETS = {
   rhanFill: set(takes('rhan_fill', 1), 0.7, [0.88, 0.98]),
   rhanSniff: set(takes('rhan_sniff', 2), 0.4, [0.78, 0.95]),
   rhanSnap: set(takes('rhan_snap', 2), 0.6, [0.8, 0.95]),
+  // Hastur's (2026-12-23, Phase 18c; the same): the wet wind off the lake of Hali, a tatter's crack, the hem dragged, the dark in the hood stirring like
+  // water, the small dry sound of the pale face drawn straight, the mantle parted, let fall empty and lifted up full; and, for his cries (whose own
+  // pitch is about half), the wind, the blow into soaked cloth and the fall of it once more
+  hasturWind: set(takes('hastur_wind', 2), 0.6, [0.88, 1.04]),
+  hasturLash: set(takes('hastur_lash', 3), 0.6, [0.82, 1.12]),
+  hasturDrag: set(takes('hastur_drag', 2), 0.4, [0.8, 0.98]),
+  hasturStir: set(takes('hastur_stir', 1), 0.6, [0.84, 0.98]),
+  hasturDry: set(takes('hastur_dry', 1), 0.6, [0.94, 1.04]),
+  hasturPart: set(takes('hastur_part', 1), 0.75, [0.88, 0.98]),
+  hasturSink: set(takes('hastur_sink', 2), 0.75, [0.84, 0.96]),
+  hasturRise: set(takes('hastur_rise', 1), 0.55, [0.84, 0.96]),
+  hasturMoan: set(takes('hastur_wind', 2), 0.6, [1.38, 1.58]),
+  hasturStruck: set(takes('hastur_struck', 2), 0.6, [1.4, 1.58]),
+  hasturFall: set(takes('hastur_sink', 2), 0.75, [1.42, 1.58]),
   // creatures, a family to a set (round 20: data/creatureSounds.ts says whose is whose): calls, cries when struck, and dying
   troll: set(takes('troll', 3), 0.4, [0.85, 1.1]),
   beast: set(takes('beast', 4), 0.55, [0.85, 1.1]),

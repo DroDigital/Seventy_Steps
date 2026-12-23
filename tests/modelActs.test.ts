@@ -188,7 +188,7 @@ describe('a change of phase is the act of the phase it opens (2026-12-22)', () =
         changed.push(asset);
       }
     }
-    expect(changed).toEqual(expect.arrayContaining(['wilbur_whateley', 'hypnos', 'high_priest_eldritch', 'bokrug', 'great_ones', 'rhan_tegoth']));
+    expect(changed).toEqual(expect.arrayContaining(['wilbur_whateley', 'hypnos', 'high_priest_eldritch', 'bokrug', 'great_ones', 'rhan_tegoth', 'hastur']));
   });
 
   it('and the frame they take over on does not jump, wherever in its idle the change found it: what the old clips and the new stand apart by is eased out (a hand of Hypnos moved half a metre in it)', () => {
@@ -209,7 +209,10 @@ describe('a change of phase is the act of the phase it opens (2026-12-22)', () =
           for (const p of both) p.act('phase', time - 1e-4, stage);
           for (let f = 1; f < swap; f++) drawn(stage);
           const [changed, still] = drawn(stage);
-          expect(apart(changed, still), `${asset} on frame ${swap} of ${act.name}`).toBeLessThan(0.06);
+          m.bones.forEach((bone, b) => { // (the parts of its turn, whichever of the two ways the turn is written: one turn and its negative are the same)
+            const [one, other] = [changed.slice(b * 4, b * 4 + 4), still.slice(b * 4, b * 4 + 4)];
+            expect(Math.min(apart(one, other), apart(one, other.map((v) => -v))), `${asset}'s ${bone.name} on frame ${swap} of ${act.name}`).toBeLessThan(0.06);
+          });
         }
       }
     }
