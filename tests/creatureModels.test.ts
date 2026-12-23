@@ -157,38 +157,44 @@ describe('the creatures that have a model', () => {
     expect(m.clips.get('turn')!.stride).toBeGreaterThan(0.1);
   });
 
-  it.each(withModel.map((d) => [d.id, d] as const))("%s's clips hold together: no snap, loops closed, each from and to the carried pose", (id, d) => { // (soft: every fault is told at once, not the first alone)
+  it.each(withModel.map((d) => [d.id, d] as const))("%s's clips hold together: no snap, loops closed, each from and to the carried pose", (id, d) => { // (soft: every fault is told at once, not the first alone; and an `expect` is called only on a fault: one for every bone of every frame of Cthulhu's 56 clips passed the 30 s limit, 2026-12-23)
     const m = models.get(id)!;
     const moves = toCombatant(d).moves;
     const n = m.bones.length;
-    const [a, b, first] = [createPose(n), createPose(n), createPose(n)];
+    let [a, b] = [createPose(n), createPose(n)];
+    const first = createPose(n);
+    const under = (value: number, limit: number, what: () => string): void => {
+      if (!(value < limit)) expect.soft(value, what()).toBeLessThan(limit);
+    };
     const turn = (p: Float32Array, q: Float32Array, j: number): number => 2 * Math.acos(Math.min(1, Math.abs(p[j * 4] * q[j * 4] + p[j * 4 + 1] * q[j * 4 + 1] + p[j * 4 + 2] * q[j * 4 + 2] + p[j * 4 + 3] * q[j * 4 + 3])));
     const carried = (k: number, into: ReturnType<typeof createPose>) => sampleClip(m.clips.get(k ? `stagger@${k}` : 'stagger') ?? m.clips.get('stagger')!, 0, into); // the carried pose every one-shot leaves from, in each phase of its own look (src/data/modelStages.ts)
     const ends = (name: string): readonly [number, number] => m.stages[name] ?? [clipStage(name), clipStage(name)]; // (a later phase's own act, `phase@2`, says it goes from one to the next)
     for (const clip of m.clips.values()) {
+      sampleClip(clip, 0, a);
       for (let f = 0; f < clip.frames; f++) {
-        sampleClip(clip, f, a);
         sampleClip(clip, f + 1, b);
         for (let j = 0; j < n; j++) {
-          expect.soft(Number.isFinite(a.rot[j * 4] + a.rot[j * 4 + 3] + a.pos[j * 3 + 1])).toBe(true);
-          expect.soft(turn(a.rot, b.rot, j), `${clip.name} frame ${f} ${m.bones[j].name}`).toBeLessThan(75 * Math.PI / 180);
+          const sum = a.rot[j * 4] + a.rot[j * 4 + 3] + a.pos[j * 3 + 1];
+          if (!Number.isFinite(sum)) expect.soft(sum, `${clip.name} frame ${f} ${m.bones[j].name} is a number`).toBe(0);
+          under(turn(a.rot, b.rot, j), 75 * Math.PI / 180, () => `${clip.name} frame ${f} ${m.bones[j].name}`);
         }
+        [a, b] = [b, a];
       }
       sampleClip(clip, 0, a);
       if (clip.loop) {
         sampleClip(clip, clip.frames - 1e-3, b);
-        for (let j = 0; j < n; j++) expect.soft(turn(a.rot, b.rot, j), `${clip.name} closes at ${m.bones[j].name}`).toBeLessThan(0.02);
+        for (let j = 0; j < n; j++) under(turn(a.rot, b.rot, j), 0.02, () => `${clip.name} closes at ${m.bones[j].name}`);
       } else {
         const [k0, k1] = ends(clip.name);
         const own = clipBase(clip.name);
         const link = Object.keys(moves).find((n) => moves[n].then === own);
         const before = link ? m.clips.get(k0 ? `${link}@${k0}` : link) ?? m.clips.get(link) : undefined; // a chain's link begins as the link before it ends, and that one runs on into it
         const from = before ? (sampleClip(before, before.frames, b), b) : (carried(k0, first), first);
-        for (let j = 0; j < n; j++) expect.soft(turn(a.rot, from.rot, j), `${clip.name} begins as ${before ? `${before.name} ends` : 'it is carried'}, at ${m.bones[j].name}`).toBeLessThan(0.02);
+        for (let j = 0; j < n; j++) under(turn(a.rot, from.rot, j), 0.02, () => `${clip.name} begins as ${before ? `${before.name} ends` : 'it is carried'}, at ${m.bones[j].name}`);
         if (own !== 'death' && !(moves[own]?.then && m.clips.has(moves[own].then!))) {
           carried(k1, first);
           sampleClip(clip, clip.frames, b);
-          for (let j = 0; j < n; j++) expect.soft(turn(b.rot, first.rot, j), `${clip.name} ends as it is carried, at ${m.bones[j].name}`).toBeLessThan(0.02);
+          for (let j = 0; j < n; j++) under(turn(b.rot, first.rot, j), 0.02, () => `${clip.name} ends as it is carried, at ${m.bones[j].name}`);
         }
       }
     }
@@ -297,7 +303,7 @@ describe('no two creatures share a clip', () => {
   it("no creature's clip is another's tracks, a mirror of them or a scaled copy", () => {
     for (const [ia, ma, a] of all) for (const [ib, mb, b] of all) {
       if (ia >= ib) continue;
-      expect(sameClip(ma, a, mb, b), `${ia}'s ${a.name} and ${ib}'s ${b.name}`).toBe(false);
+      if (sameClip(ma, a, mb, b)) expect(true, `${ia}'s ${a.name} and ${ib}'s ${b.name}`).toBe(false); // (called only on a fault: the pairs are millions)
     }
   }, 240_000); // every pair of every model's clips: past the everyday limit on a slow machine once there were fourteen models
 

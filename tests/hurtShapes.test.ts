@@ -120,7 +120,7 @@ describe('the baked shape is the model, posed', () => {
       expect(s.radius.length, id).toBe(caps.length);
       const [pose, scratch, mats] = [createPose(model.bones.length), createScratch(model.bones.length), new Float32Array(model.bones.length * 12)];
       const [A, B, out] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, new Float32Array(caps.length * 7)];
-      let worst = 0;
+      let [worst, wide] = [0, 0]; // (the furthest any end is off, and any radius: asserted once a body, not once a capsule of every frame)
       for (const clip of model.clips.values()) {
         if (PICTURE_CLIPS.includes(clipBase(clip.name))) { expect(s.clips.has(clip.name), `${id} ${clip.name}`).toBe(false); continue; }
         const baked = s.clips.get(clip.name)!;
@@ -133,11 +133,12 @@ describe('the baked shape is the model, posed', () => {
           caps.forEach((c, i) => {
             endsAt(model, mats, pose, hides, i, A, B);
             worst = Math.max(worst, Math.hypot(out[i * 7] - A.x, out[i * 7 + 1] - A.y, out[i * 7 + 2] - A.z), Math.hypot(out[i * 7 + 3] - B.x, out[i * 7 + 4] - B.y, out[i * 7 + 5] - B.z));
-            expect(Math.abs(out[i * 7 + 6] - c[7])).toBeLessThan(0.001);
+            wide = Math.max(wide, Math.abs(out[i * 7 + 6] - c[7]));
           });
         }
       }
       expect(Math.abs(d.tol - 0.02 * Math.max(1, model.height / 2)), id).toBeLessThanOrEqual(0.0005 + 1e-9); // (the bake writes it to the millimetre: Bokrug's 49.5 mm stands on the half) 2 cm for a body up to two metres, in proportion for a taller one
+      expect(wide, `${id}: a radius off its model's`).toBeLessThan(0.001);
       expect(worst, `${id}: ${worst.toFixed(3)} m off its model`).toBeLessThanOrEqual(d.tol * 1.5); // (the bake holds every half frame; between two the bones turn and the stored ends go straight: 3 cm in all for a body up to two metres)
     }
   });
