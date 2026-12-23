@@ -23,6 +23,136 @@ player would notice, newest first. Versions before 1.0 were never released.
 - **The mist is of one colour.** From its thin edge to the bright of it under the moon it went by rings of olive, violet or blue. Each realm's keeps its own tint now.
 - **What was hidden is in view.** The horrors' courts have the paving they were always meant to have, their towers' fires show, and a good many stones, bones, mushrooms and rails that lay under the ground stand on it.
 
+## 1.9.10
+
+- **Fixed on some Macs:** in 1.9.9 the ground and walls within ten metres of you could break up into blocks of flat colour that moved along with you. They are drawn correctly on every graphics card now.
+
+## 1.9.9
+
+- **Surface relief runs much faster.** The deep joints and bark that came in 1.9.8 could halve the frame rate. They are now drawn at about a third of their cost and look the same.
+
+## 1.9.8
+
+- **Stone, brick and wood have real depth up close.** Within about ten metres, joints are truly cut into walls, floors, kerbs and corners, so you see the notches from the side as well as head on. This replaces the painted depth of 1.9.7.
+- **Trees have bark of their own.** Trunks, boughs, roots, logs and stumps wear long plates with deep furrows between them, where they used to share the planks' texture. The bark sways with the tree.
+- **The relief is there from the first picture.** Joints no longer stay flat for the first ten seconds after loading. The loading veil stays up about a third of a second longer.
+
+## 1.9.7
+
+- **Deeper surfaces.** Joints sink into the stone at a glancing look, crests cast small shadows into the hollows beside them, and moonlight picks out the relief as the lantern and lamps do.
+- **Rain lies where the ground holds it.** Stone, cobbles, brick and mud hold water in their hollows. Grass, leaves, sand and snow drink it, so low ground no longer turns pale in the rain.
+
+## 1.9.6
+
+- **Surface relief.** Stone, brick, wood and ground show their joints and grain in the light of the lantern and the lamps. It is on by default. If the game runs slowly, turn it off in Settings › Display › Surface relief.
+- **Cleaner floor patterns.** The edges of a stone floor's inlays now follow the joints between its flags, where each edge used to read as two lines.
+
+## 1.9.5
+
+- **The Cavern of Flame is lit again.** The great fire at the bottom of the Stairs of Slumber lights the cavern again, and it pushes the stairs' heavy mist back to the walls. The doorways and the stairs beyond it keep their mist.
+- **Fires rise.** Every flame in the game is now a rising, flickering column: the hot middle burns bright and the cooler edges break into wisps as they climb. Smaller flames around a big fire lean in toward it. A big fire also throws more light over a wider area than a small one, sends up taller smoke, and gives off more embers, which streak off on the wind. Flames stay visible when the camera is close.
+- **The flame traps look the way they hit.** A flame trap's jet is now a fast, hot stream from the nozzle that spreads into wisps toward its end. Its whole dangerous length shows from the first frame it fires.
+
+## 1.9.4
+
+- **No more fog wall at the edge of a wood.** Fog in woodland used to jump from clear to full thickness the moment you crossed into a new region. It now thickens and thins gradually as you walk in or out.
+- **Wall decorations stay on their walls.** In dungeon corridors, stains and carved reliefs no longer stick out past corners or across open junctions. This was most visible in the Alchemist's cellarway, and is fixed in eight other dungeons too, including the Shunned House, Curwen's, Sentinel Hill and Y'ha-nthlei.
+- **Traders' shadows follow them.** Morgan and the wayside traders who lean on lamp posts no longer cast a shadow from an upright body standing in front of their face. That shadow could block your lantern's light as the camera turned.
+
+## 1.9.3
+
+- **The investigator settles more naturally.** When you stop, your last step eases into a relaxed resting stance, with both arms loose, and you no longer snap into idle from a run.
+- **The guard uses the whole cane.** Blocking holds the sheathed sword-cane. The blade is drawn only when you attack or parry, and it goes straight from guard to the parry.
+- **Smoother rolls.** Your weapon arm relaxes as you land from a roll, and you finish turning to face your locked target even if you walk out of the roll early.
+- **Fixed:** a stride could carry on into a cutscene, and the wrist and cuff could get out of step when a ram interrupted the helm.
+
+## 1.9.0 to 1.9.2
+
+- **The investigator moves more like a person.** His model is refined, his boots plant and roll with the ground, his free arm swings with the opposite leg, his eyes lead his head as he looks about, he blinks and breathes, and his coat, hat and scarf answer his movement.
+- **Subtler highlights.** The shine on stone, wood, metal and cloth varies a little across each surface.
+- **Birds and cats sit on things.** Crows no longer hover over headstones, rocks and crosses, sink into roofs or perch on air beside a bough.
+- **Fixed:** the bolt of a barred shortcut door stays flush against its grille as the door swings open.
+
+## 1.8.0 to 1.8.9
+
+- **New models for the investigator and the townspeople.** The investigator and the named people of the story are modelled again, with hands that hold what they carry: Peaslee turns the pages of his book, Morgan draws on his pipe, Zadok tips his bottle.
+- **The horrors' places and the dungeons rebuilt from their tales.** The open arenas and the dungeons' rooms were built again from Lovecraft's texts, with pieces that move and air of their own. Among them are R'lyeh's great door, Carcosa's twin suns, the Sphinx at Gizeh, the Witch House's garret, Dr. Muñoz's cold rooms, Akeley's farmhouse, the Starry Wisdom church and the city of the Elder Things.
+- **Fog that rolls.** Banks of fog as tall as the trees drift, part and close under a ceiling of cloud, lit by the moon. The mist at your feet swirls around whoever moves through it, and far lamps and windows glow through the haze. As your mind fails the banks part overhead and show the wrong stars. Crossing into another realm no longer swaps the fog in a single frame.
+- **Walk the whole arena.** A fight now holds you at the court's walls, where an unseen edge used to stop you well inside them. A sleeping horror still wakes at the same distance.
+- **Things are as solid as they look.** Models you could walk through now stop you, and arches can be walked under.
+- **Carvings that wake.** The runes on gates, hidden doors and dungeon doors are cut into the stone in four scripts, by realm. They are a trace from afar and light up slowly as you come near.
+- **Calmer dungeons.** The glowing strips and repeating symbols are gone from the walls, the lantern is softer under a roof, pale doors no longer glare, and damp, nitre and soot are worked into the walls. The waking world's dungeons have uneven, worn masonry in place of a grid, and rubble, roots, moss and fungi at the foot of their walls.
+- **Drapes and moss.** The dream dungeons' doorway drapes hang as cloth that you push through, and cushions of moss sink under a foot and rise again.
+- **Doorways kept clear.** Rails, beams, roots and hangings no longer stand across dungeon doorways.
+- **The Haunter of the Dark's lamps.** The fight has three lamps in place of four, their light no longer flickers on the floor, and one stays lit once the horror is slain.
+- **A new light for a purchase.** Buying a level at an Elder Sign kindles the sign in the menu in candle-light, where a plain ring used to sweep across the screen.
+- **Light, debris and sound.** Moonlight and shadow are smoother, wet ground reflects what is on screen, blows throw debris, and fires and lamps are heard from where they stand.
+- **Smoother running.** The simulation and the drawing do less work for the same picture.
+- **Safer saves.** Saved progress is checked as it loads, and a backup that could not be written is tried again at the next save.
+- **Fixed:** the camera could jump after closing the map; the University Library's lights could go out; overlapping lamps washed out Orne's altar and the boardwalk at Martin's Beach; an opened shortcut's beam hung in the air.
+
+## 1.7.0 to 1.7.6
+
+- **Light with real range.** Flames, lit windows and the moon shine brighter than what they light and have a true glow. Lamplight keeps its warm colour against each realm's cold.
+- **The night shows more.** Moonlight fills the faces it does not strike, so buildings, roads and trees can be made out while dungeons stay dark. Each realm has its own lamplight, houses have deep window casings, sills and cased doors, roads are worn and hold water, and R'lyeh is never dry.
+- **Fuller trees.** No leaf hangs in the air any more. Trunks fork, crowns grow uneven, and there are two new trees: the orchard apple and the Dreamlands' great oak.
+- **Niches and windows truly cut.** Windows and doors are set into the walls of houses, and niches in nine dungeons hold urns, busts, skulls, idols, candles and books.
+- **Traps are fair to everyone.** A dungeon's trap strikes what it visibly touches, and foes can set traps off and be hurt by them.
+- **New footsteps.** Leaves, snow, sand, gravel, mud and boards have recorded footsteps of their own. The chirp on fallen leaves is gone.
+- **The University Library's foyer** has a new floor, new walls and new lamps.
+- **More variety in stone.** Monuments, totems, relics and waymarks have more detail and differ from one another.
+- **The Elder Sign in the menus** is now Lovecraft's branch, in place of a pentagram.
+- **Traders lean on their lamp posts,** some with their back and some with a shoulder. They used to lean on the air.
+- **Fixed:** walls flickered as the camera moved; seams showed in dungeon walls and floors; the camera could catch on walls; a shortcut door's bolt was left floating in the doorway.
+
+## 1.6.1 to 1.6.9
+
+- **Local co-op.** Call a companion from Pause › Companion and join with A or Start on a second controller. The companion shares your levels, arms and Echoes, and has a weapon in hand, Reagent and lock-on of their own. Kneel to raise them when they are struck down. While a companion stands with you, every foe takes half damage.
+- **The menus and the HUD redrawn.** The boxes behind the HUD are gone, every menu shares one dark, misty look, and health, stamina and sanity are shown in new vessels that crack and glow as they fail. The wording of the menus, the help and the hints is clearer.
+- **New weapons in a proper grip.** All six weapon models are made again and held in a closed fist, with the edge leading the cut. Their reach is unchanged.
+- **Loot worth stopping for.** Caskets, cartridges, oil, vials, keepsakes and weapons on the ground are new models that move gently where they lie. You now see a find lift and fly to you as you take it.
+- **New Game+ keeps more.** Your explored maps, lit Elder Signs, fast travel, keepsakes, relics and the relics you wear all carry over. The maps, signs and travel return in runs already under way too.
+- **Hills.** Every realm has hills, ridges and lowland. Dungeons stand in the land as houses of their town or barrows of their realm, each with walls and floors of its own inside.
+- **Thicker mist, and ground that never repeats.**
+- **A failing mind's stars** burn in strange colours, kindle one by one and draw long arcs about the pole.
+- **Azathoth's floor is kinder.** Falling through a hole costs some health and never your life, and the holes close again.
+- **The main story leads to the Crawling Chaos.** The journal points you to Nyarlathotep's hall after Azathoth. You may still end the dream without facing him.
+- **The horrors' courts are tidied.** Altars and marks that no longer did anything are gone. The pages stay.
+- **Better vegetation in the arenas,** and nothing there floats above the ground.
+- **New settings.** Reduced motion (Accessibility) calms the whole picture with one switch. Run: hold or latch (Play) keeps you running without holding the button. Rebinding a key says which action lost it, and can be undone. Tomes and notes follow the caption size.
+- **Stamina recovers while you hold run.** An empty bar used to stay empty for as long as you held the button. You now catch your breath and then run on.
+- **Gazes no longer lock you in place.** A pack of gazing foes takes turns, and you get a respite after each stagger.
+- **Saves are harder to lose.** One damaged part no longer costs the whole run, each slot has its own backup, a damaged slot says so, and the game tells you if a save could not be written.
+- **Graphics cards that lost the picture.** On Windows the crash screen now offers another renderer, and picks the next one itself if the first never worked. Radeon RX 9060 and 9070 cards start on Vulkan.
+- **The motor car's import is back** in every build where Steam cannot check for the car, and Refresh says what it found.
+- **Fixed:** dormers, chimneys and cupolas stuck through roofs or floated over them; stars showed through far mountains and towns; clearing every map marker asked for no confirmation; boots rang on any wet ground, not only in puddles.
+
+## 1.5.1 to 1.6.0
+
+- **Fifty-eight monuments.** Every realm with land has three great works to find, and the Dreamlands four. Each has its own ground, a guard and a chest at its heart.
+- **Towns laid out as the tales tell them.** Streets have their names, and churches, halls, inns, mills and wharves stand where they belong. Every realm has more in it.
+- **All twenty open arenas laid again from their texts,** from the Gardner farm to Azathoth's court.
+- **The journey has a shape.** The main story is six named parts, listed in the journal's new Journey tab. A realm, a gate, a fog or the map now warns you when what lies ahead is beyond your strength. Nothing is locked.
+- **Fairer horrors:**
+  - **They no longer grow with your level.** Each keeps the strength it was made with. In its fight your levels count up to nine past what it was made for, so a horror met late is still a fight.
+  - **Their blows are easier to read.** Wind-ups are longer, marks on the ground stay longer before they burst, and blows that are still quick weigh less.
+  - **They show some mercy.** A horror that lands a blow holds back before the next.
+  - **They rise evenly.** Every horror was tuned to one curve, and Father Dagon and Mother Hydra rest longer between their turns.
+- **Levels cost less to spread.** Each of Vigour, Endurance and Might is priced by its own level alone.
+- **Weapons reach +10.** Every level past +5 takes a shard of the Shining Trapezohedron. The shards lie in chests at the land's secrets.
+- **Eleven keepsakes.** One-of-a-kind finds that work from the moment you take them, such as a third relic slot, more spare rounds, a lantern that reaches farther, or half your Echoes kept through a fall.
+- **Reagent and Laudanum.** Both are quicker to take, you can carry ten doses of Reagent where it was eight, and Laudanum always restores the same amount.
+- **A failing mind never hits harder.** The lower your sanity, the less damage you deal.
+- **Insight is worth keeping.** Deeper hidden passages ask for more of it and hide better rewards: Echoes, star-stones and shards. A passage you cannot see yet can be felt from close by, and says what it wants.
+- **Every dungeon has its own traps and pits.** There are spikes, darts, blades, flame jets, crushers, a boulder, gas, a watching eye and a tide, always in plain sight and with a warning first. Rooms have more varied walls, and Elder Signs no longer stand in walls or over pits.
+- **Tomes are open books,** in your hands and on their lecterns.
+- **A looser walk.** The investigator leans and sways as he moves, each footstep falls as his boot lands, and no two sound alike.
+- **A quieter ride.** The chariot and the car sit under the sounds of the realm, and answer the ground and your speed.
+- **The classic camera** sits lower and further back.
+- **Redrawn horrors.** The thing at Zann's window, Medusa's Gorgon, the Great Ones and Cthulhu have new art.
+- **A smoother title screen,** with no flash as it opens.
+- **Fixed:** fires stood against bookcases; street lamps, houses and trees stood inside one another; an arena's gate could appear before its walls.
+
 ## 1.5.0
 
 - **The whole game in German, French and Spanish.** Until now only the menus, the hints and the HUD were translated. Now everything you read is: what every person says and mutters, every quest, tome, note and letter, every place's and creature's name, the bestiary, the secrets of the land, what is read when you fall and under the veil, the cutscenes' captions and what the horrors say, the endings, the Elder Sign's menu, the map, the arms, the shop, the ending card, the achievements and the credits. The voices stay in English, with their words shown in your language.

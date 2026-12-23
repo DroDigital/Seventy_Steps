@@ -5,7 +5,9 @@ import { padName } from '../src/ui/glyphs';
 describe("the pad in hand's own button names", () => {
   it('knows the maker from the id the browser or SDL gives', () => {
     expect(padFamily('DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)')).toBe('playstation');
-    expect(padFamily('PS4 Controller')).toBe('playstation');
+    expect(padFamily('PS5 Controller')).toBe('playstation');
+    expect(padFamily('PS4 Controller')).toBe('ps4'); // (its Share is the PS5 pad's Create)
+    expect(padFamily('Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)')).toBe('ps4');
     expect(padFamily('Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)')).toBe('nintendo');
     expect(padFamily('Xbox 360 Controller (XInput STANDARD GAMEPAD)')).toBe('xbox');
     expect(padFamily('Steam Deck Controller')).toBe('xbox');
