@@ -42,11 +42,40 @@ export const IMPACT = {
   finisher: 3, // frames more hitstop for a blow that kills or lands as a riposte
 };
 
+/** The fire of a horror's blow (render/foeFire.ts; 2026-12-22), metres: a burst's (its body and its skirts by the blow's radius), what stands up out of a mark, and a bolt's splash. */
+export const BLOW_FIRE = {
+  burst: { tall: 1.2, least: 1.2, most: 7, skirts: 3, perM: 1.6, skirt: [0.4, 0.72], fling: 1.4 }, // of the radius: how tall, how many skirts more a metre, how fast they run out; shares of its height
+  pillar: { perM: 2.4, most: 9, within: 0.16 }, // flames a metre of radius; the tallest; seconds within which they all stand
+  splash: { least: 0.8, tall: 1.6, most: 2.6, about: 3 }, // its height, by the bolt's radius; how many are thrown back
+} as const satisfies Record<string, Record<string, number | readonly [number, number]>>;
+/** A jet of fire (render/fireJet.ts; 2026-12-22): a trap's nozzle, a sorcerer's beam. */
+export const FIRE_JET = {
+  each: 0.4, // metres of it to a flame...
+  most: 48, // ...and the most flames of one
+  speed: 9, // m/s they run along it
+  long: [0.55, 1.35], // how long each is at the mouth and where it has grown to the full, as a share of the jet's width...
+  full: 3.2, // ...which it has by so many metres
+  stray: 0.4, // how far off its line they stray at the end, as a share of its width
+  rise: 0.3, // metres its end is lifted by its own heat
+  curl: 0.75, // and how far up its last flames curl
+  gain: 1.1,
+} as const;
+/** A body that burns (render/bodyFire.ts; 2026-12-23): the Alchemist's, as he dies. */
+export const BODY_FIRE = {
+  great: [[0, 1.75], [0.62, 1.3], [-0.66, 1.4]], // the tall ones behind it, that it stands dark within: to its side (1: half its breadth), and how tall, a share of its height
+  licks: 10, // the lesser ones: at its edges, and before its feet
+  tall: [0.5, 0.8], // how tall those stand at its shoulders and at its feet
+  climbs: 0.3, // the share of its burning the fire takes to run up it...
+  takes: 0.12, // ...and each flame to stand whole
+  low: 0.32, // how much of a flame's height is left it when nothing is left of the body
+  sinks: 0.14, // the last share of the burning, over which it goes out
+  light: { power: 1.1, halo: 1.7 }, // of a camp fire's; metres of its glow about a body a metre tall
+} as const;
 /** Flasks of lamp oil (round 29; 2026-12-22: their fire is the book's, render/fireBook.ts): the glass in flight, its trail, the burst where it lands and the fire it leaves. Render only. */
 export const FLASK = {
   trail: { embers: 30, smoke: 7, rag: 0.5 }, // particles a second behind a flask in flight; metres of the flame at its neck
   burst: { tall: 1.7, skirts: 8, drops: 30, shards: 16, smoke: 7, flash: 0.3 }, // at a landing: the body of fire thrown up (× the pool's radius) and how many smaller ones are flung out about it; burning drops, glass, smoke; seconds of its flash
-  pool: { perM2: 2.6, tall: [0.55, 1.3], runs: 0.3, grows: 0.18, dies: 1.3, embers: 0.9, smoke: 0.32 }, // the oil burning: flames a m²; metres tall at the rim and in the middle; seconds it takes to run out, a flame to stand up, the rim to go out before its end; embers and smoke a second a m²
+  pool: { perM2: 2.6, whole: 1.9, tall: [0.55, 1.3], runs: 0.3, grows: 0.18, dies: 1.3, embers: 0.9, smoke: 0.32 }, // the oil burning (and a horror's fire that burns on where it stood): flames a m² up to a pool of `whole` metres' radius (a wider one's are as many, and larger); metres tall at the rim and in the middle; seconds it takes to run out, a flame to stand up, the rim to go out before its end; embers and smoke a second a m²
   light: { height: 0.9, burst: 1.5, power: 0.85 }, // its light: metres over the ground, and how much of a camp fire's it gives as it goes up and as it burns
   burnt: { reach: 1.12, seconds: 14, cools: 5 }, // the ground it leaves: × its radius; seconds until the mark has gone, and until its last ember has
   colour: { flame: [1, 0.55, 0.16], core: [1, 0.86, 0.45], glass: [0.5, 0.62, 0.5] } as const,

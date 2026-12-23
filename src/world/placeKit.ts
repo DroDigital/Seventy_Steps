@@ -15,7 +15,7 @@ import type { EnclosureSite } from './enclosure';
 import type { Emit } from './placeEmit';
 import type { Glow } from '../data/arenaSets';
 import { SET_KITS } from '../data/setKits';
-import type { Dye, Prop, SetLook, Stuff } from './props';
+import type { Dye, FireHue, Prop, SetLook, Stuff } from './props';
 import type { LightKind } from '../data/tuning';
 
 /** Which way a piece's front (+z) looks. */
@@ -36,6 +36,7 @@ export interface Put {
   keep?: number; // how much of the model's own colour it keeps (0..1)
   dye?: Dye;
   lit?: LightKind; // a flame at each of the model's anchors
+  hue?: FireHue; // the colour it burns in, where that is not fire's own
   flame?: number; // its size
   walk?: boolean; // walked over: no collider
   round?: boolean;
@@ -55,6 +56,7 @@ export interface BuiltPut {
   tint?: readonly [number, number, number];
   glow?: Glow; // which anomaly colour it glows in
   lit?: LightKind;
+  hue?: FireHue;
   flame?: number;
   walk?: boolean; // overhead or underfoot: no collider
   round?: boolean; // its collider a cylinder of radius `w` (else its kit's)
@@ -154,7 +156,7 @@ export function makeCourt(s: EnclosureSite): Court {
       id, scale: k, round: o.round ?? info.round, walk: o.walk && over.walk,
       ...(st[0] !== 1 || st[1] !== 1 || st[2] !== 1 ? { stretch: st } : {}),
       ...(o.tint && { tint: o.tint }), ...(o.keep !== undefined && { keep: o.keep }), ...(o.dye && { dye: o.dye }),
-      ...(o.lit && { lit: o.lit }), ...(o.flame && { flame: o.flame }),
+      ...(o.lit && { lit: o.lit }), ...(o.hue && { hue: o.hue }), ...(o.flame && { flame: o.flame }),
     };
     const off = (o.y ?? 0) + over.drop;
     const prop: Prop = { kind: 'set', x: at.x + dx, y: s.y + off, z: at.z + dz, w: ((info.x1 - info.x0) / 2) * sx, d: ((info.z1 - info.z0) / 2) * sz, h: (info.y1 - info.y0) * sy, yaw, seed: seed++, ...(o.ground && { ground: off }), set: look, ...(over.laid && { laid: true }) };
@@ -173,7 +175,7 @@ export function makeCourt(s: EnclosureSite): Court {
     const walk = asked && walkedThrough(id, w, d, h, o.y ?? 0); // (2026-12-14, asked: every piece as solid as it is drawn)
     const look: SetLook = {
       id, scale: k, round: o.round ?? kit?.round ?? false, walk,
-      ...(o.tint && { tint: o.tint }), ...(o.glow && { glow: o.glow }), ...(o.lit && { lit: o.lit }), ...(o.flame && { flame: o.flame }),
+      ...(o.tint && { tint: o.tint }), ...(o.glow && { glow: o.glow }), ...(o.lit && { lit: o.lit }), ...(o.hue && { hue: o.hue }), ...(o.flame && { flame: o.flame }),
       ...(o.v !== undefined && { v: o.v }), ...(o.stuff && { stuff: o.stuff }), ...(o.dye && { dye: o.dye }),
     };
     const off = o.y ?? 0;

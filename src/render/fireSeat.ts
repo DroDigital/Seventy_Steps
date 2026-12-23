@@ -27,9 +27,9 @@ export function heartOf(s: LightSpot): number {
   return burns && s.seat !== undefined && !s.wicks ? footOf(s) + 0.42 * FIRES[burns].height * (s.flame ?? 1) : s.y;
 }
 
-/** How wide a heap of coals lies under it (metres from its middle; 0: none) and how high it is heaped (a share of that). */
-export function bedOf(s: LightSpot, size = s.flame ?? 1): { reach: number; heap: number } {
-  const burns = burnsAt(s);
+/** How wide a heap of coals lies under it (metres from its middle; 0: none) and how high it is heaped (a share of that). A light with no flame but a bed is coals alone: a censer's. */
+export function bedOf(s: LightSpot, size = s.flame || 1): { reach: number; heap: number } {
+  const burns = s.flame === 0 && s.bed ? 'hearth' : burnsAt(s);
   if (!burns || burns === 'wick' || s.wicks || (burns === 'hearth' && s.bed === undefined && (s.flame ?? 1) < LEAST)) return { reach: 0, heap: 0 };
   return { reach: FIRES[burns].bed * size * (s.bed ?? 1), heap: FIRES[burns].heap };
 }

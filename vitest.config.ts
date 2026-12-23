@@ -27,6 +27,7 @@ export const AUDITS = [
   'tests/clipping.test.ts', // (2026-12-22: every two things of every dungeon tried against each other)
   'tests/fireSeats.test.ts', // (2026-12-22: what is under every flame in the game, and what is across it)
   'tests/swallowed.test.ts', // (2026-12-22: every piece of every court, monument and hall asked whether it is seen)
+  'tests/coastWays.test.ts', // (2026-12-23: every beach of every realm flooded from the land: none a trap)
   'tests/balance.test.ts',
   'tests/ngPlus.test.ts',
 ];

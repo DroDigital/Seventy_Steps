@@ -25,7 +25,7 @@ import { propJob } from './propMeshes';
 import type { PropMat } from './propShapes';
 import { markCourt } from './courtsBuilt';
 import { arenaJob, dungeonJob } from './siteMeshes';
-import { terrainJob } from './terrainMesh';
+import { laidMaterial, terrainJob } from './terrainMesh';
 import type { LightSpot, WorldLights } from './worldLights';
 import { createSea } from './sea';
 import { streamCulling } from './streamCulling';
@@ -79,6 +79,12 @@ export function createWorldScene(lights?: WorldLights): WorldScene {
   const sea = createSea(worldLayout().dungeons.flatMap((d) => d.layout.rooms.map((r) => r.rect))); // waves stop at each room's walls
   sea.group.name = 'sea'; // the mirrored scene leaves it out (reflection.ts)
   scene.add(sea.group);
+  // The ground a coast is laid with has a shader of its own (LAID_GROUND), and no coast is near where a game begins: one face of it stands far under the world,
+  // never drawn, so that it is compiled with all the rest behind the veil and not at the first sight of the sea (2026-12-23).
+  const ahead = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3)), laidMaterial({ texture: 'rock', over: 'sand', patches: 0 }));
+  ahead.position.y = -1e4;
+  ahead.visible = false;
+  scene.add(ahead);
   let at = -1; // the investigator's chunk key
 
   const add = (list: THREE.Mesh[], m: THREE.Mesh): void => {
@@ -106,13 +112,14 @@ export function createWorldScene(lights?: WorldLights): WorldScene {
     yield* terrainJob(cx, cz, solid);
     solid(colliderShadowMesh(content.colliders));
     yield;
-    if (!content.region) return;
+    const realm = content.region ?? content.coast; // (2026-12-22: what grows and lies on the land goes on over its coast)
+    if (!realm) return;
     let base: Partial<Record<PropMat, THREE.BufferGeometry>> = {};
-    yield* baseCoverJob(content.props, content.region, content.roads, (b) => (base = b), dungeonContactsNear(content.cx, content.cz, true)); // the plants and roots where things meet the ground (round 54), and along a dungeon's walls (2026-11-29)
+    yield* baseCoverJob(content.props, realm, content.roads, (b) => (base = b), dungeonContactsNear(content.cx, content.cz, true)); // the plants and roots where things meet the ground (round 54), and along a dungeon's walls (2026-11-29)
     let ground: Partial<Record<PropMat, THREE.BufferGeometry>> = {};
-    yield* groundCoverJob(content.cx, content.cz, content.region, content.roads, content.props, (c) => (ground = c)); // (round 116: as thick as the realm grows it, a slice at a time)
+    yield* groundCoverJob(content.cx, content.cz, realm, content.roads, content.props, (c) => (ground = c)); // (round 116: as thick as the realm grows it, a slice at a time)
     const cover = mergeCover(ground, base, (g) => mergeGeometries(g));
-    yield* propJob(content.props, content.region, (ms, spots, tops) => (ms.forEach((m) => add(list, m)), lights?.add(chunkKey(cx, cz), spots), chimneyTops.add(chunkKey(cx, cz), tops)), cover);
+    yield* propJob(content.props, realm, (ms, spots, tops) => (ms.forEach((m) => add(list, m)), lights?.add(chunkKey(cx, cz), spots), chimneyTops.add(chunkKey(cx, cz), tops)), cover);
   }
 
   const load = (cx: number, cz: number, key: number): void => {

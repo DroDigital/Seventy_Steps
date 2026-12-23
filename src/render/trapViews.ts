@@ -2,18 +2,24 @@
  * The dungeons' traps drawn and moved (2026-11-27; systems/dungeonTraps.ts holds their state, render/trapShapes.ts their hardware): every
  * mechanism in plain sight before it strikes. A plate's sign glows faintly, and bright when pressed; a grate's spikes rattle under it and
  * then thrust; a slot's mouth glows as its catch is let go and its darts fly; pendulums swing from a beam under the ceiling; a nozzle's
- * throat brightens and hisses, then throws its jet; a slab sheds dust and shakes, drops, and is drawn up again on its chains; a boulder is
+ * throat brightens and hisses, a flame licking at its lip, then throws its jet (render/fireJet.ts); a slab sheds dust and shakes, drops, and is drawn up again on its chains; a boulder is
  * heard before it rolls in from the far wall; a vent puffs a cloud; an eye turns to follow. Made while the investigator is in a trapped
  * dungeon and put away after. Render only.
  */
 
 import * as THREE from 'three';
+import type { V3 } from '../core/geom';
 import { TRAP } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { bladeAt, boulderAt, crusherY, trapRun, type LiveTrap, type TrapRun } from '../systems/dungeonTraps';
+import { raycast } from '../world/colliders';
+import { fireJet } from './fireJet';
+import type { FlameHue } from './flames';
 import { createHalos } from './halos';
+import { kindle, standFire, throwFire } from './looseFires';
 import { tint } from './meshKit';
 import type { Particles } from './particles';
+import { oilSmoke } from './poolFire';
 import { ball, beam, dart, eye, grate, nozzle, pendulum, plate, slab, slot, spikes, vent } from './trapShapes';
 import { wayLook } from './wayFx';
 import { createWorldMaterial } from './worldMaterial';
@@ -29,9 +35,15 @@ interface View {
   glow?: THREE.ShaderMaterial; // a sign, a mouth, a throat, an iris
   chains?: THREE.Object3D[];
   darts: THREE.Mesh[];
+  end?: V3; // how far a jet reaches: the wall it strikes, or its own length
+  open?: number; // the render second it opened
+  shut?: number; // ...and the one it shut
 }
 
 const yawOf = (dx: number, dz: number): number => Math.atan2(dx, dz);
+/** The fire a nozzle breathes, by what it is laid with (2026-12-22): an alchemist's furnace, Tsath's blue fire, an engine's flare. The Outer Ones' arc: theirs is no fire. */
+const JET_HUE: Readonly<Partial<Record<string, FlameHue>>> = { flame: 'warm', void: 'cold', star: 'violet' };
+const JET = { billows: 9, sparks: 26, smoke: 5, after: 0.45 } as const; // a second, of each; seconds what is left at the lip takes to go out
 
 export function createTrapViews(scene: THREE.Scene, g: Game, particles: Particles): TrapViews {
   const halos = createHalos(32, 0.5);
@@ -41,10 +53,12 @@ export function createTrapViews(scene: THREE.Scene, g: Game, particles: Particle
   const dartGeo = dart();
   let built: TrapRun | null = null;
   let views: View[] = [];
+  let last = 0;
   const own: THREE.Material[] = [];
 
   const drop = (): void => {
     for (const v of views) {
+      kindle(v, null);
       scene.remove(v.root);
       v.root.traverse((o) => void (o instanceof THREE.Mesh && o.geometry !== dartGeo && o.geometry.dispose()));
     }
@@ -165,7 +179,51 @@ export function createTrapViews(scene: THREE.Scene, g: Game, particles: Particle
     }
   };
 
-  const animate = (v: View, time: number, near: boolean): void => {
+  /** A nozzle that breathes fire: a flame at its lip that grows as it hisses, the jet, and what still burns there a moment after. */
+  const burn = (v: View, hue: FlameHue, warn: number, time: number, dt: number, near: boolean): void => {
+    const { p, state } = v.l;
+    const [from, to] = [p.from!, p.to!];
+    if (!near) return void kindle(v, null);
+    if (state === 'on' && v.end === undefined) {
+      const stop = raycast(g.world, from, to, (c) => c !== v.l.collider && !c.fall); // (as far as it hurts: systems/dungeonTraps.ts)
+      const k = Math.min(1, stop);
+      v.end = { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, z: from.z + (to.z - from.z) * k };
+      v.open = time;
+    } else if (state !== 'on' && v.end) {
+      v.end = undefined;
+      v.shut = time;
+    }
+    const long = Math.hypot(to.x - from.x, to.z - from.z) || 1;
+    const [x, z] = [(to.x - from.x) / long, (to.z - from.z) / long];
+    const light = (along: number, power: number): void => kindle(v, { x: from.x + x * along, y: from.y + 0.3, z: from.z + z * along, kind: 'fire', flame: 0, hue, halo: 1.5, haloGain: 0.4, power });
+    if (v.end) {
+      const [age, reach] = [time - v.open!, Math.hypot(v.end.x - from.x, v.end.z - from.z)];
+      fireJet(from, v.end, time, { width: TRAP.flames.width, hue, seed: from.x });
+      light(reach * 0.45, 1.2 * Math.min(1, age / 0.1));
+      const m = wayLook(p.look).look;
+      const at = (share: number): V3 => ({ x: from.x + x * reach * share, y: from.y + 0.15, z: from.z + z * reach * share });
+      for (let k = JET.billows * dt; k > Math.random(); k--) { // what it has thrown rolls on and up by itself
+        const [b, s] = [at(0.45 + 0.45 * Math.random()), 2.4 + 1.6 * Math.random()];
+        throwFire(b.x, b.y, b.z, 0.8 + 0.6 * Math.random(), { hue, vx: x * s, vz: z * s, vy: 0.9, drag: 2.4, pace: 1.7, axis: [x * 0.77, 0.64, z * 0.77] });
+      }
+      for (let k = JET.sparks * dt; k > Math.random(); k--) {
+        const b = at(Math.random());
+        particles.spawn({ ...b, vx: x * (2 + 3 * Math.random()) + Math.random() - 0.5, vy: 0.6 + 1.6 * Math.random(), vz: z * (2 + 3 * Math.random()) + Math.random() - 0.5, life: 0.5 + 0.6 * Math.random(), size: 0.05, grow: 0.5, color: m.core, colorMid: m.line, colorEnd: m.ember, glow: true, shape: 'streak', stretch: 0.25, drag: 1 });
+      }
+      if (hue === 'warm' && Math.random() < JET.smoke * dt) {
+        const b = at(0.8 + 0.2 * Math.random());
+        particles.spawn(oilSmoke(b.x, b.y + 0.6, b.z, 0.5, 1.6, Math.random));
+      }
+      return;
+    }
+    const after = v.shut === undefined ? 1 : Math.min(1, (time - v.shut) / JET.after);
+    const lip = Math.max(0.42 * (1 - after), state === 'warn' ? 0.12 + 0.3 * warn * (0.75 + 0.25 * Math.sin(time * 31)) : 0);
+    if (lip > 0.04) standFire(from.x + x * 0.04, from.y - 0.04, from.z + z * 0.04, lip, { hue, own: 0.3, axis: [x * 0.6, 0.8, z * 0.6] });
+    if (after < 1 || state === 'warn') light(0.35, Math.max(0.9 * (1 - after) ** 2, state === 'warn' ? 0.15 + 0.25 * warn : 0));
+    else kindle(v, null);
+  };
+
+  const animate = (v: View, time: number, dt: number, near: boolean): void => {
     const { l } = v;
     const p = l.p;
     const warn = l.state === 'warn' ? 1 - l.left / Math.max(1, l.left + l.t) : 0;
@@ -204,8 +262,10 @@ export function createTrapViews(scene: THREE.Scene, g: Game, particles: Particle
         v.moving!.rotation.z = Math.asin(Math.max(-0.95, Math.min(0.95, (now.swing * reach) / len)));
         break;
       }
-      case 'flames':
-        if (l.state === 'on' && near) {
+      case 'flames': {
+        const hue = JET_HUE[p.look];
+        if (hue) burn(v, hue, warn, time, dt, near);
+        else if (l.state === 'on' && near) {
           // A fast hot stream at the nozzle, lifting and breaking into wisps toward the end.
           // Keep the full dangerous length visible, even the first frame it fires.
           const from = p.from!, dx = p.to!.x - from.x, dz = p.to!.z - from.z;
@@ -221,8 +281,10 @@ export function createTrapViews(scene: THREE.Scene, g: Game, particles: Particle
               color: m.core, colorMid: m.line, colorEnd: m.danger, glow: true, shape: i % 3 ? 'streak' : 'wisp', stretch: 0.21, alpha: 1,
             });
           }
-        } else if (l.state === 'warn' && near && Math.random() < 0.4) particles.spawn({ x: p.from!.x, y: p.from!.y, z: p.from!.z, vy: 0.4, life: 0.4, size: 0.12, color: m.line, colorEnd: m.ember, glow: true, shape: 'spark' });
+        }
+        if (l.state === 'warn' && near && Math.random() < 0.4) particles.spawn({ x: p.from!.x, y: p.from!.y, z: p.from!.z, vy: 0.4, life: 0.4, size: 0.12, color: m.line, colorEnd: m.ember, glow: true, shape: 'spark' });
         break;
+      }
       case 'crusher': {
         const y = crusherY(l);
         v.moving!.position.set(l.state === 'warn' ? 0.025 * Math.sin(time * 50) : 0, y, 0);
@@ -258,10 +320,12 @@ export function createTrapViews(scene: THREE.Scene, g: Game, particles: Particle
         }
       }
       halos.begin();
+      const dt = Math.min(0.1, Math.max(0, time - last));
+      last = time;
       for (const v of views) {
         const near = Math.hypot(v.l.p.at.x - eyeAt.x, v.l.p.at.z - eyeAt.z) < 30;
         v.root.visible = Math.hypot(v.l.p.at.x - eyeAt.x, v.l.p.at.z - eyeAt.z) < 60;
-        if (v.root.visible) animate(v, time, near);
+        if (v.root.visible) animate(v, time, dt, near);
       }
       halos.end();
     },

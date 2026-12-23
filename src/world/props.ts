@@ -50,6 +50,9 @@ export interface Prop {
  */
 export type Civic = 'nave' | 'portico' | 'cupola' | 'walk' | 'stack' | 'spire' | 'broken' | 'holed' | 'round';
 
+/** The colours a fire may burn in beside its own: blue, a sick green, violet. */
+export type FireHue = 'cold' | 'sickly' | 'violet';
+
 /** A piece of an arena's set (a baked model, data/models, or a built one) placed as a prop: its scale (1: as baked), a colour it leans toward, and how much of its own it keeps (0..1). */
 export interface SetLook {
   id: string;
@@ -62,6 +65,7 @@ export interface SetLook {
   wax?: boolean; // a figure of wax: its stone, bone, cloth and wood drawn as wax (round 79)
   glow?: Glow; // a built piece's glow
   lit?: LightKind; // a flame in its lantern housing, or at the top of other pieces
+  hue?: FireHue; // the colour its fire burns in, where that is not fire's own (render/flameRamp.ts)
   rod?: number; // a lightning rod's mast on its top, this many metres (a keep, a gatehouse: round 67)
   drop?: number; // metres it reaches below its foot (a river's kerb, down to the bed: round 68)
   wallSpan?: WallSpan; // render bounds for neighbouring enclosure sections that share an overlapping collider

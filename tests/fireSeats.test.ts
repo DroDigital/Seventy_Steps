@@ -18,7 +18,8 @@ import type { Prop } from '../src/world/props';
 import { fireFaults, type FireFault } from './fireAudit';
 import { dungeonSoup, soup } from './planeAudit';
 
-const said = (f: FireFault): string => `${f.burns} ${f.how === 'hangs' ? 'hangs' : 'is covered at'} ${f.by.toFixed(2)} m`;
+const SAID = { hangs: 'hangs', covered: 'is covered at', buried: 'is buried under' };
+const said = (f: FireFault): string => `${f.burns} ${SAID[f.how]} ${f.by.toFixed(2)} m`;
 
 /** One of each thing that holds a light, wherever the world stands it: by what it is, what it burns with and how large it is. */
 function holders(): Map<string, { p: Prop; region: string }> {

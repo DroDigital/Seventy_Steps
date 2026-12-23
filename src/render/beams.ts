@@ -2,7 +2,8 @@
  * Beams (render only; redesigned in round 51): a sweeping beam while it sweeps, and the flash of a
  * horror's beam as it fires, as camera-facing ribbons along their segments. Each is two ribbons: a wide
  * aura that crawls and breathes, and the beam itself with a hot core that holds steady in the horror's
- * own light (`attackLook`); energy runs out along it from its source, and its edge is ragged. The
+ * own light (`attackLook`); energy runs out along it from its source, and its edge is ragged (2026-12-22:
+ * an alchemist's is a jet of real fire about a thread of it: render/fireJet.ts). The
  * ends' flares and the scorch it draws on the ground are `attackFx`'s. Dithered, self-lit. Driven by
  * the sweeping moves and the Shot event. Read-only on the simulation.
  */
@@ -16,6 +17,8 @@ import { creatureOf } from '../systems/creatures';
 import { beamLine } from '../systems/strikes';
 import { attackLook } from './attackLook';
 import { FEEL } from './feel';
+import { fireJet } from './fireJet';
+import { hueOf } from './foeFire';
 import { flicker } from './lightning';
 import type { BoltPath } from './lightningPath';
 import type { Rgb } from './palette';
@@ -24,6 +27,8 @@ import { worldUniforms } from './worldMaterial';
 const CAPACITY = 160; // ribbons: two to a beam, two to a segment of a bolt of lightning
 const FLASH = 0.42; // seconds a fired beam lingers (round 59: at 0.26 s, thinning from the first frame, it was gone before it was seen)
 const HOLD = 0.3; // of which it holds at its full width before it thins
+const FLAME = BEAM_PATTERNS.indexOf('flame'); // the alchemists': a jet of fire (2026-12-22: render/fireJet.ts)...
+const EMBER = 0.4; // ...about a thread of this share of the ribbon's width, which says where it hurts
 const SCREEN = 0.012; // the least width of a beam, as a share of its distance: it keeps its width on the screen far off, as a bolt of lightning does
 
 export interface Beams {
@@ -195,7 +200,9 @@ export function createBeams(scene: THREE.Scene, g: Game): Beams {
         const into = Math.min(1, (a.frame + alpha - sw.window[0]) / 6); // it opens over a tenth of a second, from a thread to its width
         for (let arm = 0; arm < (sw.arms ?? 1); arm++) {
           const { from, to } = beamLine(g, id, sw, a.frame + alpha, arm);
-          beam(from, to, seen(from, to, (1.05 * sw.width + 0.6) * (0.35 + 0.65 * into)), attackLook(g, id), flicker, 0.4, 0.12, patternOf(id));
+          const [pat, look] = [patternOf(id), attackLook(g, id)];
+          if (pat === FLAME) fireJet(from, to, time, { width: (sw.width + 0.7) * (0.35 + 0.65 * into), lift: 0, hue: hueOf(look.line), seed: id + arm * 0.37 });
+          beam(from, to, seen(from, to, (1.05 * sw.width + 0.6) * (0.35 + 0.65 * into) * (pat === FLAME ? EMBER : 1)), look, flicker, 0.4, 0.12, pat);
         }
       }
       for (let i = flashes.length - 1; i >= 0; i--) {
@@ -206,7 +213,8 @@ export function createBeams(scene: THREE.Scene, g: Game): Beams {
           continue;
         }
         const thin = t < HOLD ? 0 : (t - HOLD) / (1 - HOLD); // full, then thinning to a thread as it fades
-        beam(f.from, f.to, seen(f.from, f.to, 1.5 * (1 - thin) + 0.18), { line: f.color, core: f.core }, 1 - thin * thin, 0.4, 0.14, f.pat);
+        if (f.pat === FLAME) fireJet(f.from, f.to, time, { width: 1.4 * (1 - 0.7 * thin), lift: 0.35, hue: hueOf(f.color), gain: 1 - 0.6 * thin, seed: f.at });
+        beam(f.from, f.to, seen(f.from, f.to, (1.5 * (1 - thin) + 0.18) * (f.pat === FLAME ? EMBER : 1)), { line: f.color, core: f.core }, 1 - thin * thin, 0.4, 0.14, f.pat);
       }
       for (let i = bolts.length - 1; i >= 0; i--) {
         const b = bolts[i]!;

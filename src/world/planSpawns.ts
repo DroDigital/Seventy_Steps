@@ -21,7 +21,8 @@ import { worldLayout, type SpawnPoint } from './placements';
 import { propColliders, propWalls, type Prop } from './props';
 import type { Road } from './roads';
 import { padDistance } from './sitePads';
-import { DIRS, regionRect } from './worldMap';
+import { standable } from './terrain';
+import { DIRS, realmAt, regionRect } from './worldMap';
 import { MOUND_BAND } from './dungeonParts';
 
 /** The share of its old chance that a feature other than a camp is held at (2026-11-28: the land has half again as many features, and its foes are not thicker for it: the pace of the levels is counted in the foes of a ring, tests/levelPace.test.ts). */
@@ -77,13 +78,16 @@ function solidsOf(colliders: readonly Collider[], margin: (r: number) => number,
   };
 }
 
+const ABOUT = [[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]] as const; // a foot's room to every side of what stands on a coast: clear of a brink, and of the water
+
 /**
  * Where a foe or a chest may stand in a region: clear of every Elder Sign and gate, site, mound and prop, and not shut in (round 61: shared with the points of interest, world/poiPlan.ts).
  * Two tests (round 110). `clear` and `solid` are the plan's own, as they were before round 110 (a house's walls alone, the fixed margin), so a post is taken or
  * refused as it was and the plan's random stream does not move. `settled(x, z, r)` is the true one for a body of radius `r`: a house's wing, bay and porch
- * posts too, and the margin the body needs. settleSpawns applies it once the plan is whole.
+ * posts too, and the margin the body needs. settleSpawns applies it once the plan is whole. `ashore` is `clear` for what belongs by the sea (2026-12-23):
+ * the realm's coast past its border as well as its land up to it.
  */
-export function groundOf(region: RegionDef, props: readonly Prop[]): { clear: (x: number, z: number) => boolean; solid: (x: number, z: number) => boolean; settled: (x: number, z: number, r: number) => boolean; beyond: (x: number, z: number) => boolean } {
+export function groundOf(region: RegionDef, props: readonly Prop[]): { clear: (x: number, z: number) => boolean; solid: (x: number, z: number) => boolean; settled: (x: number, z: number, r: number) => boolean; beyond: (x: number, z: number) => boolean; ashore: (x: number, z: number) => boolean } {
   const w = worldLayout();
   const rect = regionRect(region);
   const safe = [...w.signs.filter((s) => s.region === region.id).map((s) => s.rest), ...w.gates.filter((g) => g.region === region.id).map((g) => g.arrive)];
@@ -91,17 +95,19 @@ export function groundOf(region: RegionDef, props: readonly Prop[]): { clear: (x
   const walls = solidsOf([...props, ...dressing].flatMap((p) => propWalls(p)), () => MARGIN, MARGIN);
   const full = solidsOf([...props, ...dressing].flatMap((p) => propColliders(p)), marginOf, INDEX);
   const beyond = solidsOf([...props, ...dressing].flatMap((p) => (p.kind === 'house' ? houseSolids(p) : [])), () => MARGIN, MARGIN); // a house's wing, bay and porch posts (round 110): not where a chest or flask is set (round 112)
+  const inland = (x: number, z: number): boolean => x > rect.x0 + 6 && x < rect.x1 - 6 && z > rect.z0 + 6 && z < rect.z1 - 6;
+  const coastal = (x: number, z: number): boolean => realmAt(x, z)?.id === region.id && ABOUT.every(([a, b]) => standable(x + a, z + b));
   const ground = (x: number, z: number, solid: Solid, r: number): boolean =>
-    x > rect.x0 + 6 && x < rect.x1 - 6 && z > rect.z0 + 6 && z < rect.z1 - 6 &&
     safe.every((p) => Math.hypot(p.x - x, p.z - z) >= SAFE) &&
     w.pads.every((p) => padDistance(p, x, z) > (p.kind === 'rect' ? 3 + MOUND_BAND : 1)) && // clear of a mound heaped over a dungeon (round 13)
     !solid(x, z, r) &&
     escapes((a, b) => solid(a, b, r), x, z); // and not shut in by walls: a foe inside a ring of ruin walls could not come out, nor the investigator in (round 49)
   return {
-    clear: (x, z) => ground(x, z, walls, 0),
+    clear: (x, z) => inland(x, z) && ground(x, z, walls, 0),
     solid: (x, z) => walls(x, z, 0),
-    settled: (x, z, r) => ground(x, z, full, r),
+    settled: (x, z, r) => (inland(x, z) || coastal(x, z)) && ground(x, z, full, r),
     beyond: (x, z) => beyond(x, z),
+    ashore: (x, z) => coastal(x, z) && ground(x, z, walls, 0),
   };
 }
 

@@ -42,7 +42,7 @@ import { applyGrasp, setFinaleHand } from './finalePose';
 import { createWorldMaterial } from './worldMaterial';
 import { FEEL } from './feel';
 import { createMountViews } from './mountViews';
-import { lightFlame } from './lantern';
+import { wickFlame } from './lantern';
 import { lanternGain } from './lanternLife';
 import { isPilot, pilotOf } from '../systems/seats';
 
@@ -271,7 +271,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     for (const m of f.materials) m.uniforms.uEmissive.value = (m.userData.emissive as number) + flash;
     if (f.rig === 'echo') glow = glowAt.set(f.root.position.x, f.root.position.y + FEEDBACK.echoGlowHeight, f.root.position.z);
     if (f.flame && id === g.player.id) flame = f.flame.getWorldPosition(flameAt); // posed: it tumbles with a roll
-    if (f.flameMesh && pilot) lightFlame(f.flameMesh, lanternGain(g, alpha)); // (a companion's flame burns as the investigator's does)
+    if (f.flameMesh && pilot) wickFlame(f.flameMesh, lanternGain(g, alpha), id === g.player.id ? 0.37 : 0.71); // (a companion's flame burns as the investigator's does)
     if (f.flash && id === g.player.id) muzzle = f.flash.getWorldPosition(muzzleAt); // the barrel's tip, wherever the arm has it
     if (person) {
       const me = g.ecs.c.transform.get(g.player.id);

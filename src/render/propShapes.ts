@@ -23,7 +23,11 @@ import { fenceOf, wallOf } from './fieldForms';
 import { ruinOf } from './ruinForms';
 import { setPieces } from './setShapes';
 import { steeplePieces } from './steepleShape';
+import { IRON, streetLantern } from './streetLantern';
 import type { Burns } from './fireSeat';
+import type { FlameHue } from './flameRamp';
+import type { Move } from './motion';
+import { fireSpot } from './fireSpot';
 import { box, tileUv, tint } from './meshKit';
 import { cyl, join, lump, stem, topCoat } from './propKit';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
@@ -45,14 +49,14 @@ export interface Piece {
   burns?: Burns; // what burns here, where its kind of light does not say; how wide it lies; and each of its wicks, in the prop's frame (render/fireSeat.ts)
   bed?: number;
   wicks?: readonly (readonly [number, number, number, number?])[];
+  hue?: FlameHue; // the colour it burns in, where neither fire's own nor its prop's (`SetLook.hue`)
+  swings?: Move; // the motion of what it burns in, in the prop's frame, where that moves (render/motion.ts)
   glass?: readonly [number, number, number]; // a window's pane: its glow sits there, seen only from before it (worldLights.ts)
   pane?: number; // a lit window's seed: who lives behind it (paneLife.ts; round 18)
   smoke?: readonly (readonly [number, number, number])[]; // the tops of the chimneys this piece is, in the prop's frame: smoke goes up from them (chimneys.ts; round 34)
 }
 
 const BARK: Rgb = scaleRgb(mixRgb(BASE.charcoal, BASE.rust, 0.35), 1.7);
-const IRON: Rgb = scaleRgb(BASE.charcoal, 1.8);
-const FLAME: Rgb = mixRgb(BASE.bone, [1, 0.8, 0.5], 0.6);
 
 function cross(p: Prop, rng: Rng, c: Rgb): Piece[] {
   const stone = rng() < 0.5;
@@ -121,24 +125,17 @@ export function lampPostRadius(y: number, h: number): number {
   return shaftBot + (shaftTop - shaftBot) * Math.min(1, y / h);
 }
 
-/** A Victorian street lamp: a fluted base, a tapering post with a collar, a ladder bar, and a four-sided lantern under a pyramid cap and finial. */
+/** A Victorian street lamp: a fluted base, a tapering post with a collar, a ladder bar, and its lantern (render/streetLantern.ts). */
 function lamp(p: Prop): Piece[] {
-  const quad = (top: number, bottom: number, h: number, y: number, c: Rgb): THREE.BufferGeometry =>
-    tint(new THREE.CylinderGeometry(top, bottom, h, 4).rotateY(Math.PI / 4).translate(0, y, 0), c);
-  const post = mergeGeometries([
+  const { iron, glass, wick } = streetLantern(p.h);
+  const post = join([
     cyl(LAMP_POST.baseBot, LAMP_POST.baseTop, LAMP_POST.baseH, 16, IRON), // the base
     cyl(LAMP_POST.shaftBot, LAMP_POST.shaftTop, p.h, 12, IRON),
     cyl(LAMP_POST.collarR, LAMP_POST.collarR, LAMP_POST.collarH, 12, IRON).translate(0, p.h * LAMP_POST.collarAt, 0), // a collar
     box(0.6, 0.04, 0.04, 0, p.h - 0.35, 0, IRON), // the lamplighter's ladder bar
-    quad(0.2, 0.13, 0.05, p.h + 0.02, IRON), // the lantern's seat...
-    tint(new THREE.CylinderGeometry(0.018, 0.045, 0.1, 8).translate(0, p.h + 0.09, 0), IRON), // ...its burner...
-    quad(0.33, 0.2, 0.16, p.h + 0.55, IRON), // ...its cap...
-    tint(new THREE.ConeGeometry(0.24, 0.24, 4).rotateY(Math.PI / 4).translate(0, p.h + 0.75, 0), IRON),
-    tint(new THREE.SphereGeometry(0.05, 14, 10).translate(0, p.h + 0.9, 0), IRON), // ...and finial
-    ...[0, 1, 2, 3].map((i) => box(0.025, 0.46, 0.025, Math.sin(i * 1.57 + 0.78) * 0.2, p.h + 0.26, Math.cos(i * 1.57 + 0.78) * 0.2, IRON)), // its frame
+    iron,
   ]);
-  const glass = quad(0.21, 0.15, 0.44, p.h + 0.25, FLAME);
-  return [{ mat: 'metal', geo: tileUv(post, 1, 1) }, { mat: 'glow', geo: tileUv(glass, 1, 1), light: 'lamp' }]; // (2026-12-12: iron, so the post glints under its own flame)
+  return [{ mat: 'metal', geo: tileUv(post, 1, 1) }, { mat: 'glassware', geo: glass }, { mat: 'glow', ...fireSpot('lamp', wick) }]; // (2026-12-12: iron, so the post glints under its own flame)
 }
 
 /**

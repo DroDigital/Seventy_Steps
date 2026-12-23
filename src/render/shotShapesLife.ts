@@ -172,7 +172,7 @@ export const mask = (): THREE.BufferGeometry =>
     ...[-0.3, 0, 0.3].map((x) => slab(0.1, 0.55, 0.06, PALE, [x, -1.1, 0], [0, 0, 0], FLAP)),
   ]);
 
-/** A skull aflame: cranium, jaw, sockets with a light in each, and fire streaming up from the crown. */
+/** A skull aflame: cranium, jaw, sockets with a light in each (its fire streams off it: render/boltViews.ts `AFLAME`). */
 export const skull = (): THREE.BufferGeometry =>
   solid([
     ball(0.75, PALE, [0, 0.1, 0]),
@@ -180,9 +180,6 @@ export const skull = (): THREE.BufferGeometry =>
     ...[-1, 1].flatMap((s) => [ball(0.24, DARK, [s * 0.28, 0.1, 0.62], [1, 1.1, 0.6]), ball(0.11, HOT, [s * 0.28, 0.1, 0.78])]),
     gem(0.12, DARK, [0, -0.2, 0.74]),
     slab(0.5, 0.08, 0.06, DARK, [0, -0.5, 0.42]),
-    ball(0.3, HOT, [0, 0.55, -0.8], [0.9, 0.9, 2.1], BREATHE),
-    ball(0.22, BODY, [0.36, 0.42, -0.75], [0.8, 0.8, 1.9], BREATHE),
-    ball(0.22, BODY, [-0.36, 0.42, -0.75], [0.8, 0.8, 1.9], BREATHE),
   ]);
 
 /** The Yekubians' lens: a disc of faceted glass in a rim, a bright point at its middle, four studs. */

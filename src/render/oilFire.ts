@@ -1,6 +1,7 @@
 /**
- * How a spilt flask of oil burns (2026-12-22): where its flames stand, and how tall each is at an age. It runs out from where the glass broke, burns over the
- * whole of what it hurts, and dies from its edge inward as the oil is spent. Laid once for each pool by its own number. Pure (render/flaskFx.ts draws it).
+ * How a pool of fire burns (2026-12-22), a spilt flask's oil or what a horror's flame leaves where it stood: where its flames stand, and how tall each is at an
+ * age. It runs out from its middle, burns over the whole of what it hurts, and dies from its edge inward as it is spent. Laid once for each pool by its own
+ * number. Pure (render/poolFire.ts draws it).
  */
 
 import { FLASK } from '../data/fxTuning';
@@ -32,7 +33,8 @@ const along = (x: number): number => {
 
 export function poolFlames(radius: number, seed: number): PoolFlame[] {
   const p = FLASK.pool;
-  const n = Math.max(5, Math.round(Math.PI * radius * radius * p.perM2));
+  const n = Math.max(5, Math.round(Math.PI * Math.min(radius, p.whole) ** 2 * p.perM2));
+  const grown = Math.max(1, radius / p.whole) ** 0.85;
   return Array.from({ length: n }, (_, k) => {
     const own = share(seed * 7.31 + k * 0.618034);
     const out = Math.min(1, Math.sqrt((k + 0.5) / n) * (0.97 + 0.06 * (own - 0.5)));
@@ -41,7 +43,7 @@ export function poolFlames(radius: number, seed: number): PoolFlame[] {
     const [low, tall] = p.tall;
     return {
       x: Math.sin(a) * d, z: Math.cos(a) * d, out, own,
-      height: (tall + (low - tall) * out) * (0.78 + 0.44 * share(own * 13.7)),
+      height: (tall + (low - tall) * out) * grown * (0.78 + 0.44 * share(own * 13.7)),
       form: out < 0.45 ? 'hearth' : 'torch',
       lit: out * p.runs,
       spent: p.dies * (0.3 + 0.7 * out),

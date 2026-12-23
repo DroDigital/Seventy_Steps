@@ -48,7 +48,7 @@ interface Standing {
   o: StandingFire;
 }
 
-const MOST = 256; // of either kind
+const MOST = 640; // of either kind (a dozen pools of a horror's fire at once are three hundred flames)
 const SEEN = FIRE_BOOK.fires.burst.frames / FIRE_BOOK.fps; // seconds a thrown one lasts
 const thrown: Thrown[] = [];
 const standing: Standing[] = [];

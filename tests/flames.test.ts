@@ -196,6 +196,22 @@ describe('what a fire gives off', () => {
     return spawned;
   };
 
+  it('throws a handful of sparks up at once now and then, as a log cracks', () => {
+    const at: number[] = [];
+    const particles: Particles = { spawn: (p) => void (p.glow && at.push(now)), update: () => undefined };
+    const lights = createWorldLights();
+    lights.add(1, [{ x: 2, y: 1, z: 0, kind: 'fire' }]);
+    const life = createFireLife(particles, lights);
+    const random = vi.spyOn(Math, 'random').mockImplementation(((state) => () => { state = (state * 1664525 + 1013904223) >>> 0; return state / 4294967296; })(7));
+    let now = 0;
+    for (; now <= 60; now += 1 / 30) life.update(new THREE.Vector3(0, 1.5, 0), now);
+    random.mockRestore();
+    const together = [...new Set(at)].map((t) => at.filter((o) => o === t).length).filter((n) => n >= 4);
+    expect(together.length, 'cracks in a minute').toBeGreaterThan(3);
+    expect(together.length).toBeLessThan(25);
+    expect(Math.max(...together)).toBeLessThanOrEqual(11);
+  });
+
   it('is a puff of smoke from a free sprite and an ember, from a fire', () => {
     const got = run(['fire'], 30);
     const puffs = got.filter((p) => p.shape === 'puff');
@@ -206,8 +222,10 @@ describe('what a fire gives off', () => {
     for (const e of embers) expect(e.colorEnd).toBeDefined(); // cooling as it rises
   });
 
-  it('is only a rare wisp from a torch beside the eye, and nothing from a lamp or a torch across the room', () => {
-    expect(run(['torch'], 60).every((p) => !p.glow)).toBe(true);
+  it('is only a rare wisp and a stray spark from a torch beside the eye, and nothing from a lamp or a torch across the room', () => {
+    const sparks = run(['torch'], 60).filter((p) => p.glow).length; // (none until 2026-12-22)
+    expect(sparks).toBeGreaterThan(1);
+    expect(sparks).toBeLessThan(25);
     expect(run(['lamp'], 30)).toHaveLength(0);
     expect(run(['torch'], 30, { x: 40, y: 1.5, z: 0 })).toHaveLength(0);
   });

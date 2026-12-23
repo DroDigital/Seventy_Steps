@@ -5,12 +5,13 @@
  */
 
 import { getEntity } from '../data/registry';
+import { REALITY } from '../data/tuning';
 import type { Collider } from '../world/colliders';
 import { worldLayout } from '../world/placements';
 import type { Game } from './components';
 
 /** The post's girth and reach, as the fight's lamps have it. */
-export const KEPT_POST = { radius: 0.2, below: 0.5, above: 2.8 };
+export const KEPT_POST = { radius: 0.2, below: 0.5, above: REALITY.lampPost };
 const EVERY = 30; // frames between looks: it changes only when a horror falls or a journey begins
 
 export interface KeptSpot { id: string; x: number; z: number }

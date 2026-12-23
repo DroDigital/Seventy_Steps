@@ -6,7 +6,7 @@
 
 import * as THREE from 'three';
 import { HDR } from '../data/fxTuning';
-import { FLAME_RAMP_GLSL, flameRampValues, HUE_ORDER, type FlameHue } from './flameRamp';
+import { FLAME_HIDES_GLSL, FLAME_RAMP_GLSL, flameRampValues, HUE_ORDER, type FlameHue } from './flameRamp';
 import { NOISE_GLSL } from './shaders/common';
 import { LIGHT_KEEP_GLSL } from './shaders/lightKeep';
 import { TONE_GLSL } from './shaders/tone';
@@ -14,7 +14,7 @@ import { worldUniforms } from './worldMaterial';
 
 const RINGS = 9;
 const SIDES = 30;
-const MOST = 14; // marks at once: the oldest gives way
+const MOST = 40; // marks at once: the oldest gives way
 const LIFT = 0.035; // metres over the ground
 const STEP = 0.7; // and how far over or under its middle it follows it: past that it hangs level (a wall's top, the far side of a ledge)
 
@@ -35,6 +35,7 @@ void main() {
 const FRAG = /* glsl */ `
 ${NOISE_GLSL}
 ${FLAME_RAMP_GLSL}
+${FLAME_HIDES_GLSL}
 ${TONE_GLSL}
 ${LIGHT_KEEP_GLSL}
 uniform float uTime;
@@ -59,7 +60,7 @@ void main() {
   float ember = smoothstep(own * 0.85, own * 0.85 + 0.2, uHeat.y) * crack * (0.34 + 0.2 * vnoise(vec2(uTime * 1.7, own * 40.0))) * (1.0 - smoothstep(0.45, 0.9, edge));
   float heat = max(alight, ember) * (1.0 - 0.85 * vFog);
   vec3 lit = flameRamp(int(uMark.w + 0.5), heat) * mix(1.0, ${(HDR.emit.flame * 0.6).toFixed(2)}, smoothstep(0.55, 1.0, heat));
-  gl_FragColor = vec4(keepWhole(vec3(0.0), lit, 0.0), (0.5 + 0.38 * ragged) * soot * uHeat.z * (1.0 - vFog));
+  gl_FragColor = vec4(keepWhole(vec3(0.0), lit, 0.0), max((0.5 + 0.38 * ragged) * soot * uHeat.z, flameHides(heat)) * (1.0 - vFog)); // (2026-12-23: what is alight hides the ground as a flame does)
 }
 `;
 
@@ -76,6 +77,8 @@ interface Mark {
 export interface BurntGround {
   /** The fire of `key` burns the ground about (x, z), `run` of the way out to `radius` (0..1), `alight` (0..1): said for each picture it burns in. The mark is left as it is no longer said. */
   burn(key: unknown, at: { x: number; y: number; z: number }, radius: number, run: number, alight: number, time: number, o?: { hue?: FlameHue; seconds?: number; cools?: number; seed?: number }): void;
+  /** The ground about `at` catches as a fire goes up from it, burns by itself for `alight` seconds, and is left as `burn` leaves it. */
+  scorch(at: { x: number; y: number; z: number }, radius: number, alight: number, time: number, o?: { hue?: FlameHue; seconds?: number; cools?: number }): void;
   update(time: number): void;
   readonly marks: number;
 }
@@ -109,6 +112,7 @@ export function createBurntGround(scene: THREE.Scene, ground: (x: number, z: num
   const { at: net_, index } = net();
   const points = net_.length / 2;
   const marks: Mark[] = [];
+  const catching: { at: { x: number; y: number; z: number }; radius: number; from: number; alight: number; o: { hue?: FlameHue; seconds?: number; cools?: number } }[] = [];
   const w = worldUniforms;
   const shared = { uFogNear: w.uFogNear, uFogFar: w.uFogFar, uTime: w.uTime, uSpriteTints: w.uSpriteTints, uGradeShare: w.uGradeShare, uFlameRamp: { value: flameRampValues() } };
   const make = (): Mark['mesh'] => {
@@ -137,9 +141,12 @@ export function createBurntGround(scene: THREE.Scene, ground: (x: number, z: num
     }
     p.needsUpdate = true;
   };
-  return {
+  const self: BurntGround = {
     get marks() {
       return marks.length;
+    },
+    scorch(at, radius, alight, time, o = {}) {
+      catching.push({ at: { ...at }, radius, from: time, alight, o });
     },
     burn(key, at, radius, run, alight, time, o = {}) {
       let m = marks.find((x) => x.key === key);
@@ -157,6 +164,12 @@ export function createBurntGround(scene: THREE.Scene, ground: (x: number, z: num
       m.mesh.material.uniforms.uHeat.value.set(alight, 1, smooth(0, 0.5, run));
     },
     update(time) {
+      for (let i = catching.length - 1; i >= 0; i--) {
+        const f = catching[i];
+        const t = (time - f.from) / f.alight;
+        if (t >= 1 || t < 0) catching.splice(i, 1);
+        else self.burn(f, f.at, f.radius, 0.4 + 0.6 * Math.min(1, t * 6), 1 - smooth(0.35, 1, t), time, f.o);
+      }
       for (let i = marks.length - 1; i >= 0; i--) {
         const m = marks[i];
         if (m.said === time) continue;
@@ -174,4 +187,5 @@ export function createBurntGround(scene: THREE.Scene, ground: (x: number, z: num
       }
     },
   };
+  return self;
 }

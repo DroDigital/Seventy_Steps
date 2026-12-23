@@ -27,7 +27,7 @@ import { burnsAt } from './fireSeat';
 import type { LightSpot } from './worldLights';
 import { createWorldMaterial, type WorldMaterialOptions } from './worldMaterial';
 import { ensureWind } from './windKit';
-import { carryMove, isMoving } from './motion';
+import { carried, carryMove, isMoving } from './motion';
 import { FOLIAGE_CASTER } from './foliageShadow';
 
 const STONE: Rgb = [0.86, 0.86, 0.84];
@@ -152,7 +152,7 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
       if (!piece.light) continue;
       if (piece.at) {
         const place = ([x, y, z]: readonly [number, number, number]): { x: number; y: number; z: number } => ({ x: p.x + x * cs + z * s, y: p.y - propDrop(p) + y, z: p.z - x * s + z * cs }); // turned as the piece was (rotateY), then placed
-        lights.push({ ...place(piece.at), kind: piece.light, glass: piece.glass && place(piece.glass), pane: piece.pane, halo: piece.halo, haloGain: piece.haloGain, flame: piece.flame, seat: piece.seat, burns: piece.burns, bed: piece.bed, wicks: piece.wicks?.map(([x, y, z, k]) => { const q = place([x, y, z]); return [q.x, q.y, q.z, k] as const; }) });
+        lights.push({ ...place(piece.at), kind: piece.light, glass: piece.glass && place(piece.glass), pane: piece.pane, halo: piece.halo, haloGain: piece.haloGain, flame: piece.flame, seat: piece.seat, burns: piece.burns, bed: piece.bed, wicks: piece.wicks?.map(([x, y, z, k]) => { const q = place([x, y, z]); return [q.x, q.y, q.z, k] as const; }), hue: piece.hue ?? p.set?.hue, swings: piece.swings && carried(piece.swings, p.yaw, p.x, p.y - propDrop(p), p.z) });
       } else if (geo) {
         geo.computeBoundingBox();
         const m = geo.boundingBox!.getCenter(new THREE.Vector3());

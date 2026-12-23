@@ -12,7 +12,7 @@ import { FIRE_BOOK } from '../data/fireIndex';
 import { FLAME_ATLAS } from '../data/flameAtlas';
 import { HDR } from '../data/fxTuning';
 import { FIRE_PAGES_UNIFORM, PAGE, type BookFire } from './fireBook';
-import { FLAME_RAMP_GLSL, flameRampValues, HUE_ORDER, type FlameHue } from './flameRamp';
+import { FLAME_HIDES_GLSL, FLAME_RAMP_GLSL, flameRampValues, HUE_ORDER, type FlameHue } from './flameRamp';
 import { NOISE_GLSL } from './shaders/common';
 import { LIGHT_KEEP_GLSL } from './shaders/lightKeep';
 import { TONE_GLSL } from './shaders/tone';
@@ -144,6 +144,17 @@ void main() {
 }
 `;
 
+const SHADE_FRAG = /* glsl */ `
+${HEAT}
+${FLAME_HIDES_GLSL}
+void main() {
+  if (vHeat <= 0.004) discard;
+  float hides = flameHides(heatHere());
+  if (hides < 0.004) discard;
+  gl_FragColor = vec4(0.0, 0.0, 0.0, hides);
+}
+`;
+
 const BODY_FRAG = /* glsl */ `
 ${HEAT}
 void main() {
@@ -153,7 +164,7 @@ void main() {
 `;
 
 export interface Flames {
-  /** The light of them; its one child lays their bodies' depth and surface tag. */
+  /** The light of them; one of its two children, drawn before it, hides what is behind them, and the other lays their bodies' depth and surface tag. */
   readonly mesh: THREE.Mesh;
   /** Starts this frame's flames, as `eye` sees them: the farther are drawn first, or a fire across the room burned before the one at hand. */
   begin(eye?: { x: number; y: number; z: number }): void;
@@ -219,12 +230,16 @@ export function createFlames(capacity: number): Flames {
   const light = new THREE.ShaderMaterial({ ...shared, fragmentShader: LIGHT_FRAG, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, depthWrite: false });
   // The body: its depth, for the fog and the bloom, and its own tag, or the post pass would mirror wet ground or grade a person into the flame.
   const body = new THREE.ShaderMaterial({ ...shared, fragmentShader: BODY_FRAG, blendSrc: THREE.ZeroFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.ZeroFactor, depthWrite: true });
+  // What they hide of the world, all of them before any is drawn: done with the light, a thin tongue would stand dark against the fire behind it.
+  const shade = new THREE.ShaderMaterial({ ...shared, fragmentShader: SHADE_FRAG, blendSrc: THREE.ZeroFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, depthWrite: false });
   const mesh = new THREE.Mesh(geo, light);
+  const before = new THREE.Mesh(geo, shade);
   const stamp = new THREE.Mesh(geo, body);
-  mesh.frustumCulled = stamp.frustumCulled = false;
+  mesh.frustumCulled = before.frustumCulled = stamp.frustumCulled = false;
+  before.renderOrder = 1.9;
   mesh.renderOrder = 2;
   stamp.renderOrder = 3; // (after every flame's light)
-  mesh.add(stamp);
+  mesh.add(stamp, before);
   let count = 0;
   return {
     mesh,

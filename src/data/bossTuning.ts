@@ -84,6 +84,7 @@ export const REALITY = {
   swapReach: 1.8, // the thief swings once the body stands this close to its foe
   lamps: 3, // light sources an arena of lamps holds (2026-12-14: four, asked fewer)
   lampRadius: 6, // what a lit lamp lights
+  lampPost: 2.2, // metres to the foot of its lantern: what of it is solid
   lampReach: 2.5, // the investigator relights a lamp this close
   inLight: 1.5, // damage a light-bound boss takes inside a lit lamp's reach...
   inDark: 0.1, // ...and outside every one

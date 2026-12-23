@@ -17,6 +17,8 @@ export const FLAME_HUES = {
 } as const satisfies Record<string, readonly Rgb[]>;
 export type FlameHue = keyof typeof FLAME_HUES;
 export const HUE_ORDER = Object.keys(FLAME_HUES) as FlameHue[];
+/** What a fire of each hue but the common one throws on the walls about it (the common one's light is its kind's: `LIGHTS.kinds`). */
+export const HUE_LIGHT: Readonly<Record<Exclude<FlameHue, 'warm'>, Rgb>> = { cold: [0.42, 0.68, 1], sickly: [0.52, 0.95, 0.4], violet: [0.72, 0.5, 1] };
 
 /** The colour of a flame of `hue` at `heat`. */
 export function flameColour(hue: FlameHue, heat: number): Rgb {
@@ -28,7 +30,18 @@ export function flameColour(hue: FlameHue, heat: number): Rgb {
   return [0, 1, 2].map((c) => ramp[i - 1][c] + (ramp[i][c] - ramp[i - 1][c]) * k) as unknown as Rgb;
 }
 
+const HIDES = { from: 0.02, whole: 0.2, most: 0.94 } as const; // the heat a flame begins to hide what is behind it at, the heat it does so whole, and how much that is
+/** How much a flame hides of what stands behind it, by its heat (2026-12-23): nearly all, as soon as there is any of it to see. A thin flame's red added to moonlit stone or a pale sky was pink. */
+export function flameHides(heat: number): number {
+  const t = Math.min(1, Math.max(0, (heat - HIDES.from) / (HIDES.whole - HIDES.from)));
+  return HIDES.most * t * t * (3 - 2 * t);
+}
+
 const at = HEATS.map((h) => h.toFixed(3));
+/** `flameHides(heat)` in GLSL. */
+export const FLAME_HIDES_GLSL = /* glsl */ `
+float flameHides(float heat) { return ${HIDES.most.toFixed(2)} * smoothstep(${HIDES.from.toFixed(2)}, ${HIDES.whole.toFixed(2)}, heat); }
+`;
 /** `flameRamp(hue, heat)` in GLSL, over `uFlameRamp` (the hues' colours, six each, in `HUE_ORDER`). */
 export const FLAME_RAMP_GLSL = /* glsl */ `
 uniform vec3 uFlameRamp[${HUE_ORDER.length * HEATS.length}];

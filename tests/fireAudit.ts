@@ -8,7 +8,7 @@ import { lightSeed } from '../src/render/stairLights';
 import type { LightSpot } from '../src/render/worldLights';
 import type { Soup } from './planeAudit';
 
-export interface FireFault { how: 'hangs' | 'covered'; burns: string; by: number; at: readonly [number, number, number]; light: LightSpot }
+export interface FireFault { how: 'hangs' | 'covered' | 'buried'; burns: string; by: number; at: readonly [number, number, number]; light: LightSpot }
 
 /** Of the triangles of `soups` near one of `spots` (within `about` metres of it), looked up by the metre of ground they lie over: the heights at which they cross a vertical, between `lo` and `hi`; and how near one comes to a point. */
 function columns(soups: readonly Soup[], spots: readonly { x: number; z: number; about: number }[]): { crossings: (x: number, z: number, lo: number, hi: number) => number[]; nearest: (x: number, y: number, z: number) => number } {
@@ -59,9 +59,17 @@ export function fireFaults(spots: readonly LightSpot[], soups: readonly Soup[]):
   if (!spots.length) return faults;
   const { crossings, nearest } = columns(soups, spots.flatMap((s) => [{ x: s.x, z: s.z, about: Math.ceil(1.4 * bedOf(s).reach) + 1 }, ...(s.wicks ?? []).map(([x, , z]) => ({ x, z, about: 1 }))]));
   for (const light of spots) {
+    const bed = bedOf(light);
+    if (bed.reach > 0 && light.flame !== 0) { // (2026-12-23) its coals are seen: a solid bowl's own top, drawn over them, hides them all (coals with no flame are a censer's: its lid is over them, and they are seen from the side)
+      const top = (r: number): number => footOf(light) - 0.12 * bed.reach + (1 - r * r) * bed.heap * bed.reach + 0.07 * bed.reach; // (as emberBed.ts heaps them, and a lump on that)
+      const over = [...Array(16).keys()].map((k) => {
+        const [a, r] = [(k / 16) * Math.PI * 2 + 0.05, k % 2 ? 0.35 : 0.7];
+        return Math.max(0, ...crossings(light.x + Math.cos(a) * r * bed.reach, light.z + Math.sin(a) * r * bed.reach, top(r) + 0.005, top(r) + 0.12 + 0.3 * bed.reach).map((y) => y - top(r)));
+      });
+      if (over.filter((d) => d > 0).length > 10) faults.push({ how: 'buried', burns: 'bed', by: Math.max(...over), at: [light.x, footOf(light), light.z], light });
+    }
     const burns = burnsAt(light);
     if (!burns) continue;
-    const bed = bedOf(light);
     let first = true;
     layFlames(light, light.flame ?? 1, lightSeed(light), (x, y, z, h, form) => {
       const main = first;

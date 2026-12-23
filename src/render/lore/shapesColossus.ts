@@ -7,6 +7,7 @@
  */
 
 import * as THREE from 'three';
+import { LIGHTS } from '../../data/tuning';
 import type { Prop } from '../../world/props';
 import { hull, loft } from '../bodyKit';
 import { bowlFire, fireSpot } from '../fireSpot';
@@ -222,11 +223,10 @@ export const censer: ShapeFn = (p) => {
   hung.push(turned([[0.12, 0.02], [0.4, 0.3], [0.6, 0.8], [0.56, 1.1], [0.5, 1.14]], 10, BRONZE).scale(k, 1, k));
   hung.push(turned([[0.5, 1.12], [0.3, 1.5], [0.08, 1.7], [0.06, 1.86]], 8, scaleRgb(BRONZE, 0.8)).scale(k, 1, k).translate(0, 0.14, 0)); // its pierced lid, lifted on the chains
   const move = { pivot: [0, top, 0] as const, axis: (p.seed % 2 ? [1, 0, 0] : [0.3, 0, 1]) as V3, swing: 0.045, rate: 0.55 + pick(p.seed, 1) * 0.2, phase: pick(p.seed, 2) * 6.28 };
-  const ember = tint(new THREE.IcosahedronGeometry(0.3 * k, 1).scale(1, 0.4, 1).translate(0, 1.16, 0), [1, 0.5, 0.2]);
   return [
     { mat: 'stone', geo: solid([slab(0.7, 0.6, 2.6, 0, h - 0.3, -0.9, c), slab(0.5, 0.5, 0.9, 0, h - 0.75, -1.6, scaleRgb(c, 0.85), 0, 0.5)]) },
     { mat: 'metal', geo: moving(solid(hung, { metres: 0.8 }), move) },
-    { mat: 'glow', geo: moving(solid([ember]), move), light: 'fire', at: [0, 1.25, 0], flame: 0 }, // (an ember glowing under its lid: no flame stands in a censer)
+    { mat: 'glow', light: 'fire', at: [0, 1.25, 0], flame: 0, bed: (0.46 * k) / LIGHTS.flames.fire.bed, seat: -0.13, swings: move }, // (coals glowing under its lid: no flame stands in a censer)
   ];
 };
 

@@ -22,6 +22,7 @@ import { bed, shaped, SURFACE, type PoolSpec } from './water';
 const MARBLE: Put = { tint: [0.62, 0.74, 0.68], keep: 0.4 };
 const MOSS: Put = { tint: [0.4, 0.58, 0.46], keep: 0.35 };
 const GREY: Put = { tint: [0.44, 0.5, 0.48], keep: 0.2 };
+const IB = 'sickly'; // the colour of the flame its beings kindled: every fire of the court's
 const PALE: Put = { tint: [0.72, 0.8, 0.76], keep: 0.3 }; // Sarnath's marble, across the water
 
 // the lake of Mnar: a basin 1.2 m deep from the quay's edge to the sea-wall, its bank 2.6 m from the walls and the fight's fog
@@ -59,7 +60,7 @@ export const bokrug: PlaceFn = (c: Court, h: House) => {
   for (const side of [-1, 1]) {
     c.add('tp_tower_bot', G - 0.6, side * tower, { ...MARBLE, face: 'front' });
     c.add('tp_tower_top', G - 0.6, side * tower, { ...MARBLE, face: 'front', y: 7.68, s: 1.1 });
-    c.add('px_brazier', G - 0.6, side * tower, { y: 13.5, s: 1.6, tint: [0.3, 0.34, 0.32], keep: 0.4, lit: 'torch', walk: true });
+    c.add('px_brazier', G - 0.6, side * tower, { y: 13.5, s: 1.6, tint: [0.3, 0.34, 0.32], keep: 0.4, lit: 'torch', hue: IB, walk: true });
     c.add('tp_flag_moon', G - 2, side * tower, { y: 3.4, face: 'back', s: 1.7, walk: true }); // (2026-12-22: on the tower's face; it hung two metres before it)
   }
 
@@ -76,7 +77,7 @@ export const bokrug: PlaceFn = (c: Court, h: House) => {
   for (const [a, cc, id] of [[-25.8, -22, 'tp_floor_ruin_1'], [-26, 21.5, 'tp_floor_ruin_2'], [-25.9, 8, 'tp_floor_ruin_2'], [-25.9, -9, 'tp_floor_ruin_1'], [-25.6, 31.5, 'tp_floor_ruin_1']] as const) c.add(id, a, cc, { ...MOSS, face: 'front', s: 1.6, stretch: [1.5, 1, 1.5], y: 0.03, walk: true, turn: a * 11 });
   for (const [a, cc] of [[-25.4, 12.5], [-25.2, -30], [-25.6, -12.6]] as const) c.add('tp_rubble_1', a, cc, { ...MOSS, s: 1.5, walk: true, jitter: 0.2 });
   c.add('tp_stairs', -28.4, 0, { ...MOSS, face: 'front', stretch: [4, -bedY / 2.76, 0.55], y: bedY, walk: true });
-  for (const side of [-1, 1]) c.add('px_brazier', -26.2, side * 5.4, { s: 1.5, tint: [0.3, 0.34, 0.32], keep: 0.4, lit: 'torch' });
+  for (const side of [-1, 1]) c.add('px_brazier', -26.2, side * 5.4, { s: 1.5, tint: [0.3, 0.34, 0.32], keep: 0.4, lit: 'torch', hue: IB });
 
   // the lake: the old colonnade's stumps in the shallows, Akurion rearing out of it with lesser rocks at its foot, the stones of Ib where they were thrown, lilies
   for (const [i, [a, cc]] of ([[-33.5, -10], [-35.6, -4], [-33, 3.4], [-36.4, 9.4], [-34.2, 14.6]] as const).entries()) {
@@ -89,9 +90,9 @@ export const bokrug: PlaceFn = (c: Court, h: House) => {
   for (let i = 0; i < 22; i++) if (!within(c, -34 - ((i * 7) % 41), -26 + ((i * 17) % 53), 0.2)) c.add('nt_lily', -34 - ((i * 7) % 41), -26 + ((i * 17) % 53), { y: surfY + 0.05, keep: 0.5, tint: [0.2, 0.34, 0.3], jitter: 0.5, s: 1.2 + (i % 3) * 0.3, walk: true, face: 'front', turn: i * 53 });
 
   // the beings of Ib (2026-12-12, render/lore/shapesIb.ts): "green voiceless things with bulging eyes, pouting, flabby lips, and curious ears", standing to the thigh in the still water
-  // where Ib was, each swaying or turning slowly where it stands, a golden platter set with rubies and diamonds in its paws and an uncouth flame in it; five of the flames light the water
+  // where Ib was, each swaying or turning slowly where it stands, a golden platter set with rubies and diamonds in its paws and an uncouth flame in it, each lighting the water about it
   const BEINGS: readonly (readonly [number, number])[] = [[-38.5, -17], [-42.5, -11.5], [-39.5, -1.5], [-42, 4.5], [-40, 12.5], [-38.5, 21], [-47.5, -8], [-51.5, -2], [-46.5, 25]];
-  for (const [i, [a, cc]] of BEINGS.entries()) c.built('ib_being', a, cc, { y: bedY, face: 'in', turn: (i % 3 - 1) * 14, s: 1.5 + (i % 4) * 0.08, v: i % 2, glow: 'green', ...(i % 2 === 0 && { lit: 'torch' as const }) });
+  for (const [i, [a, cc]] of BEINGS.entries()) c.built('ib_being', a, cc, { y: bedY, face: 'in', turn: (i % 3 - 1) * 14, s: 1.5 + (i % 4) * 0.08, v: i % 2, glow: 'green', lit: 'torch', hue: IB });
   // the altar of chrysolite on which the sign of DOOM was written, brought down to Sarnath's sea-wall over the far shore: its stone alight and turning over the water
   c.built('ib_doom', -B + 3.2, 0, { face: 'front', s: 2.0, ground: true });
 
@@ -125,7 +126,7 @@ export const bokrug: PlaceFn = (c: Court, h: House) => {
 
   // the way in: a floor of flags from the gate to the ring, two braziers of green fire either side, reeds and lilies gathered along the road beyond
   c.add('tp_floor', (G + c.R + 3) / 2, 0, { ...MOSS, face: 'front', stretch: [4.4 / 2.4, 1, (G - c.R) / 2.4], y: 0.02, walk: true });
-  for (const side of [-1, 1]) c.add('px_brazier', G - 7, side * 4.6, { y: 0, s: 1.5, tint: [0.3, 0.34, 0.32], keep: 0.4, lit: 'torch' });
+  for (const side of [-1, 1]) c.add('px_brazier', G - 7, side * 4.6, { y: 0, s: 1.5, tint: [0.3, 0.34, 0.32], keep: 0.4, lit: 'torch', hue: IB });
   for (let i = 0; i < 16; i++) {
     const a = G + 3 + (i % 8) * 2.1;
     const side = i < 8 ? -1 : 1;

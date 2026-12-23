@@ -118,7 +118,7 @@ export function nugTwin(p: Prop): Piece[] {
     { mat: 'metal', geo: moving(sc(fuse(censer)), swing) },
     { mat: 'glow', geo: moving(sc(fuse(ember)), swing) },
   ];
-  if (p.set?.lit) out.push({ mat: 'glow', ...bowlFire(p.set.lit, [0, (bowlY + 1.36) * k, 2.3 * k], 1.62 * k) }); // the lap's bowl full of fire
+  if (p.set?.lit) out.push({ mat: 'glow', ...bowlFire(p.set.lit, [0, (bowlY + 1.36) * k, 2.3 * k], 1.62 * k), ...(v === 0 && { hue: 'cold' as const }) }); // the lap's bowl full of fire: Nug's blue as K'n-yan's light, Yeb's red
   return out;
 }
 

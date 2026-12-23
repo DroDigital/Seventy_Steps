@@ -9,6 +9,9 @@
 import * as THREE from 'three';
 import type { Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
+import { attackLook } from './attackLook';
+import { stream } from './foeFire';
+import { ELEMENTS } from './fxKit';
 import { FLIGHT, SHAPES } from './shotShapes';
 import { shotLook, SHOT_FORMS, type ShotForm } from './shotLook';
 import { worldUniforms } from './worldMaterial';
@@ -61,6 +64,14 @@ void main() {
 }
 `;
 
+/** The shots that burn, and where on each its fire is seated: in the shot's own frame and size, the last number the flame's length. */
+const AFLAME: Partial<Record<ShotForm, readonly (readonly [number, number, number, number])[]>> = {
+  skull: [[0, 0.5, -0.2, 3.4], [0.34, 0.34, -0.3, 2.3], [-0.34, 0.34, -0.3, 2.3]],
+  brand: [[0, 0.1, 0.9, 3.6], [0.1, 0.2, 0.55, 2.6], [-0.12, 0, 0.7, 2.2]],
+};
+/** ...and any other shot of a horror whose matter is flame, whatever it throws. */
+const LICKED = [[0, 0, -0.4, 2.6]] as const;
+
 export interface BoltViews {
   update(alpha: number, time: number): void;
 }
@@ -92,6 +103,7 @@ export function createBoltViews(scene: THREE.Scene, g: Game): BoltViews {
   const axis = new THREE.Vector3();
   const [AXIS_X, AXIS_Y, AXIS_Z] = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
   const at = new THREE.Vector3();
+  const seat = new THREE.Vector3();
   const size = new THREE.Vector3();
   const tint = new THREE.Color();
   const nOf = new Map<ShotForm, number>();
@@ -124,6 +136,10 @@ export function createBoltViews(scene: THREE.Scene, g: Game): BoltViews {
         mesh.setColorAt(n, tint.setRGB(look.color[0], look.color[1], look.color[2]));
         seeds.get(look.form)!.setX(n, seed);
         nOf.set(look.form, n + 1);
+        for (const [i, [x, y, z, len]] of (AFLAME[look.form] ?? (ELEMENTS[attackLook(g, b.owner).motif].burns ? LICKED : [])).entries()) {
+          seat.set(x, y, z).multiplyScalar(s).applyQuaternion(q).add(at);
+          stream(seat, b.vel, len * s, look.color, (id * 0.37 + i * 0.29) % 1);
+        }
       }
       for (const [form, mesh] of meshes) {
         const n = nOf.get(form)!;

@@ -55,7 +55,7 @@ export const nug: PlaceFn = (c: Court, h: House) => {
     // the temple itself behind its porch, outside the wall: the stepped pyramid, black, the coal on its top (a block within it: no body walks into its face)
     c.add('wk_pyramid', -6, side * PYR, { ...BASALT, keep: 0.12, face: 'in', s: 0.85, y: -0.5 });
     c.add('tp_wall_mid', -6, side * PYR, { ...BASALT, face: 'front', stretch: [22 / 2.4, 3 / 2.4, 20 / 0.48] });
-    c.add('px_brazier', -6, side * PYR, { y: TOP, s: 2.4, tint: [0.3, 0.26, 0.28], keep: 0.4, lit: 'fire', flame: 1.8, walk: true });
+    c.add('px_brazier', -6, side * PYR, { y: TOP, s: 2.4, tint: [0.3, 0.26, 0.28], keep: 0.4, lit: 'fire', walk: true });
     c.add('tp_doorway', -6, side * 27.1, { ...BASALT, face: 'in', s: 0.78, height: 4.6 });
     for (const a of [-10.4, -1.6]) c.add('px_obelisk_s', a, side * 26.9, { ...BASALT, s: 0.8 });
     c.add(side > 0 ? 'tp_flag_stars' : 'tp_flag_eclipse', -6, side * 26.62, { y: 0.72, face: 'in', s: 1.6 }); // drawn across the door, hung from its lintel (2026-12-22: it hung over it on nothing)
