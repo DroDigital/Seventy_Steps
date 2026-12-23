@@ -54,6 +54,8 @@ export interface MotifKit {
   seed: number;
   slab: (l: number, t: number, hh: number, y: number, tt: number, tone: number) => THREE.BufferGeometry;
   tilt?: (l: number, t: number, hh: number, y: number, tt: number, tone: number, angle: number) => THREE.BufferGeometry; // a brace, leaned
+  /** A crack down both faces of the wall between two heights, about `tt` along (2026-12-23: render/wallCracks.ts). */
+  crack?: (from: number, to: number, tt: number, seed: number) => THREE.BufferGeometry[];
   cut?: boolean; // the wall is truly cut for its niches (2026-12-12: render/wallOpenings.ts), which its builder frames itself
   /** A stain worked into both faces of the wall, `rx` by `ry` (half-sizes) about (`tt`, `y`), toward a tone of its stone (render/wallWash.ts): its builder lays them once all are named, as one. */
   stain?: (rx: number, ry: number, y: number, tt: number, tone: number, seed: number, look: WashLook) => void;
@@ -130,7 +132,10 @@ export function motifPieces(m: WallMotif, k: MotifKit): THREE.BufferGeometry[] {
         const hh = (h - 0.3) * (0.35 + 0.65 * rnd(i, 3));
         out.push(slab(0.5, T + 0.3, hh, y0 + hh / 2, t, 0.92));
       });
-      every(2.7, (t, i) => rnd(i, 5) < 0.6 && out.push(slab(0.05, T + 0.04, h * (0.3 + 0.4 * rnd(i, 7)), y0 + h * (0.45 + 0.2 * rnd(i, 9)), t + 0.6, 0.3)));
+      every(2.7, (t, i) => {
+        const [half, mid] = [(h * (0.3 + 0.4 * rnd(i, 7))) / 2, y0 + h * (0.45 + 0.2 * rnd(i, 9))];
+        if (rnd(i, 5) < 0.6 && k.crack) out.push(...k.crack(mid - half, mid + half, t + 0.6, seed + i));
+      });
       break;
     case 'posts':
       every(4, (t) => out.push(slab(0.3, T + 0.3, h - 0.3, y0 + (h - 0.3) / 2, t, 0.92)));

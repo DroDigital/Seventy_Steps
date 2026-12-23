@@ -8,6 +8,7 @@
  */
 
 import { mergeFlat } from './mergeFlat';
+import { CRACK, crackLines, crackSkin } from './wallCracks';
 import { stainWalls } from './wallStain';
 import { washPhase, type Stain, type WashLook } from './wallWash';
 import * as THREE from 'three';
@@ -210,7 +211,12 @@ function wallDetail(min: V3, max: V3, c: Rgb, kit: DungeonKit, at: Origin, ctx: 
       ctx.stains.push({ x, y, z, rx, ry, out: alongX ? [0, side] : [side, 0], along: alongX ? [side, 0] : [0, -side], phase: washPhase(s + (side > 0 ? 0 : 101)), stain: scaleRgb(c, tone), look });
     }
   };
-  (woody ? wood : stone).push(...motifPieces(m, { len, thick, h: kit.trim === 'none' ? Math.min(h, BARE_REACH) : h, base: min.y, seed, slab: (l, t, hh, y, tt, tone) => tint(slab(l < len ? l : len - 0.012, t, hh, y, tt), scaleRgb(mc, 1 - (1 - tone) * 1.8)), tilt, stain, cut: !!cut }));
+  const crack = (from: number, to: number, tt: number, s: number): THREE.BufferGeometry[] => {
+    const lines = crackLines(tt, from, to, s, kit.wall === 'panel' || kit.wall === 'wood' ? CRACK.grain : CRACK.stone);
+    return ([1, -1] as const).map((side) => worldUv(crackSkin(lines, (t, y, off) => { const [x, z] = along(t, side * (thick / 2 + off)); return [x, y, z]; }, alongX ? [0, side] : [side, 0], alongX ? side < 0 : side > 0, c), at));
+  };
+  const shade = (tone: number): number => Math.max(0.06, 1 - (1 - tone) * 1.8); // (2026-12-23: it ran below nothing, and a colour less than none takes away the light of what glows before it)
+  (woody ? wood : stone).push(...motifPieces(m, { len, thick, h: kit.trim === 'none' ? Math.min(h, BARE_REACH) : h, base: min.y, seed, slab: (l, t, hh, y, tt, tone) => tint(slab(l < len ? l : len - 0.012, t, hh, y, tt), scaleRgb(mc, shade(tone))), tilt, stain, crack, cut: !!cut }));
   if (cut) { // 2026-12-12: each niche framed in its own face, its jambs, head and sill the recess's reveals, and what stands in it, wholly within the recess (render/nicheThings.ts)
     const rng = createRng(seed * 17 + 3);
     for (const { x, z, nx, nz, lo, hi, deep } of cut.spots) {
@@ -218,7 +224,7 @@ function wallDetail(min: V3, max: V3, c: Rgb, kit: DungeonKit, at: Origin, ctx: 
         if (m === 'bare') proud = proud > 0.14 ? 0.024 : 0.018; // keep the reveal clear of the lane and just ahead of the plaster and of what stains it; its head and sill over its jambs, which they cross
         const [t, a] = [deep + proud + 0.02, (proud - deep - 0.02) / 2];
         const [px, pz] = [x + nx * a + (nz !== 0 ? dt : 0), z + nz * a + (nz !== 0 ? 0 : dt)];
-        return tint(worldUv(box(nz !== 0 ? l : t, hh, nz !== 0 ? t : l, px, y, pz, c), at), scaleRgb(c, 1 - (1 - tone) * 1.8));
+        return tint(worldUv(box(nz !== 0 ? l : t, hh, nz !== 0 ? t : l, px, y, pz, c), at), scaleRgb(c, shade(tone)));
       };
       stone.push(piece(0.18, 0.13, hi - lo + 0.2, (lo + hi) / 2, -0.62, 0.9), piece(0.18, 0.13, hi - lo + 0.2, (lo + hi) / 2, 0.62, 0.9), piece(1.44, 0.15, 0.2, hi + 0.1, 0, 0.86), piece(1.3, 0.15, 0.12, lo - 0.06, 0, 0.86));
       if (!ctx.stock) continue;

@@ -32,7 +32,7 @@ import { floorAt, roomAt } from '../src/world/dungeonKit';
 import { worldLayout } from '../src/world/placements';
 import { worldColliders, type Prop } from '../src/world/props';
 import { regionPlan } from '../src/world/regionPlan';
-import { auditStructure } from './structAudit';
+import { auditStructure, lessThanNone } from './structAudit';
 
 const C: [number, number, number] = [0.6, 0.6, 0.58];
 const PAINTED = new Set(['trim', 'pane', 'glow']); // flat paint and light: their texture is not read as a surface's grain
@@ -177,19 +177,21 @@ describe('every built thing, read as a thing made (2026-12-12)', () => {
 });
 
 /**
- * The dungeons' cut niches (2026-12-12; siteMeshes.ts `nicheSpots`). Every one stands before a room, its sill a table's height over
- * that room's floor, with nothing built in front of it and no torch hung across it: measured from the wall's own foot, as they first
- * were, three in four lay under a raised room's floor, behind a flight of steps or inside the wall beside.
+ * The dungeons as they are built, each built once for both tests. Their cut niches (2026-12-12; siteMeshes.ts `nicheSpots`): every one
+ * stands before a room, its sill a table's height over that room's floor, with nothing built in front of it and no torch hung across it:
+ * measured from the wall's own foot, as they first were, three in four lay under a raised room's floor, behind a flight of steps or
+ * inside the wall beside. And their colours (2026-12-23): the dark of a ruined wall's cracks and of a niche's back ran below nothing.
  */
-describe('a dungeon\'s cut niches', () => {
-  it('each stand open before a room, on its floor, clear of what is built and of the torches', () => {
-    const bad: string[] = [];
-    const count = new Map<string, number>();
+describe('the dungeons as they are built', () => {
+  const [bad, dark, count]: [string[], string[], Map<string, number>] = [[], [], new Map()];
+
+  beforeAll(() => {
     for (const d of worldLayout().dungeons) {
       const lights: { x: number; y: number; z: number }[] = [];
       const job = dungeonPieces(d, lights as never);
       let step = job.next();
       while (!step.done) step = job.next();
+      for (const [look, geos] of step.value) if (geos.some((g) => { const c = g.getAttribute('color'); return c && lessThanNone(c); })) dark.push(`${d.layout.def.id} ${look}`);
       const boxes = d.parts.flatMap((q) => (q.shape === 'box' && q.look !== 'ceiling' ? [q] : []));
       for (const geos of step.value.values()) for (const geo of geos) for (const n of (geo.userData.niches ?? []) as Niche[]) {
         count.set(d.layout.def.id, (count.get(d.layout.def.id) ?? 0) + 1);
@@ -203,8 +205,15 @@ describe('a dungeon\'s cut niches', () => {
         if (lights.some((l) => Math.hypot(l.x - n.x, l.z - n.z) < 1.1 && l.y > n.lo - 0.3 && l.y < n.hi + 0.6)) bad.push(`${at}: a torch across it`);
       }
     }
+  }, 600000);
+
+  it('has no niche but opens before a room, on its floor, clear of what is built and of the torches', () => {
     expect(bad).toEqual([]);
     expect([...count.keys()].sort()).toEqual(['alchemist_cellars', 'archives', 'curwen_catacombs', 'hound_churchyard', 'library', 'outsider_crypt', 'sculptor_studio', 'starry_wisdom', 'swamp_tomb']); // (the rooms niched by their place in the list, and those by their tale: data/nicheThings.ts)
     expect([...count.values()].reduce((a, b) => a + b, 0)).toBeGreaterThan(100);
-  }, 600000);
+  });
+
+  it('has nothing in a colour less than none', () => {
+    expect(dark).toEqual([]);
+  });
 });
