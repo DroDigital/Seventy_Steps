@@ -36,7 +36,7 @@ export function hallLore(d: DungeonLayout, r: RoomLayout, kit: DungeonKit, c: Rg
   if (!lore) return [];
   const rng = createRng((hash2(Math.round(r.x), Math.round(r.z), 108) * 4294967296) >>> 0);
   const open = kit.roof === 'open';
-  const out: HallOut = { wall: [], wood: [], beam: [], polishedWood: [], trim: [], glow: [], cloth: [], shine: [], faint: [] };
+  const out: HallOut = { wall: [], wood: [], beam: [], polishedWood: [], trim: [], glow: [], cloth: [], paper: [], wash: [], shine: [], faint: [] };
   hallWalls(d, r, lore, c, open, avoid, out);
   hallRoof(r, lore, c, open, out, rng);
   return dressGroups(out, kit, at);
@@ -44,11 +44,11 @@ export function hallLore(d: DungeonLayout, r: RoomLayout, kit: DungeonKit, c: Rg
 
 /** A room's groups of geometry merged, each kind in its kit's texture; what moves of itself (render/motion.ts) in a mesh of its own. */
 export function dressGroups(out: HallOut, kit: DungeonKit, at: Origin): Dressed[] {
-  const group = (kind: Dressed['kind'], geos: THREE.BufferGeometry[], uv = 2): Dressed[] =>
-    [geos.filter((g) => !isMoving(g) && !isTread(g)), geos.filter(isMoving), geos.filter(isTread)].flatMap((gs) => (gs.length ? [{ kind, kit, geo: mergeGeometries(gs.map((g) => worldUv(finish(g), at, uv))) }] : []));
+  const group = (kind: Dressed['kind'], geos: THREE.BufferGeometry[], own = false): Dressed[] =>
+    [geos.filter((g) => !isMoving(g) && !isTread(g)), geos.filter(isMoving), geos.filter(isTread)].flatMap((gs) => (gs.length ? [{ kind, kit, geo: mergeGeometries(gs.map((g) => (own ? finish(g) : worldUv(finish(g), at)))) }] : []));
   return [
-    ...group('wall', out.wall), ...group('wood', out.wood, 3), ...group('trim', out.trim), ...group('beam', out.beam, 4),
-    ...group('polishedWood', out.polishedWood, 4),
-    ...group('glow', out.glow), ...group('cloth', out.cloth), ...group('shine', out.shine), ...group('faint', out.faint),
+    ...group('wall', out.wall), ...group('wood', out.wood), ...group('trim', out.trim), ...group('beam', out.beam),
+    ...group('polishedWood', out.polishedWood),
+    ...group('glow', out.glow), ...group('cloth', out.cloth), ...group('paper', out.paper, true), ...group('wash', out.wash), ...group('shine', out.shine), ...group('faint', out.faint),
   ];
 }

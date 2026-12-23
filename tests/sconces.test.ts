@@ -44,7 +44,7 @@ describe('the torches of the dungeons (round 30)', () => {
       const lowest = Math.min(...rooms.map((r) => Math.min(r.level, r.level + r.rise)));
       for (const l of lights.filter((x) => x.kind === 'torch')) expect(l.y, `${d.layout.def.id}`).toBeGreaterThan(lowest);
     }
-  }, 30000);
+  }, 60_000); // (2026-12-23: every dungeon laid out takes 28 s alone here, more beside other files)
 
   it('hang in the open, none inside a wall, a pilaster or a stack of shelves (round 37: 1124 of the 1694 lights stood in one, and glowed through it onto the street)', () => {
     let torches = 0;
@@ -68,7 +68,7 @@ describe('the torches of the dungeons (round 30)', () => {
     }
     expect(torches).toBeGreaterThan(100); // dungeons still have pools of firelight
     expect(torches).toBeLessThan(600); // fewer overlapping sconces and more darkness between them
-  }, 30000);
+  }, 60_000);
 
   it('keeps light in the Outsider Crypt hall when a nearby sconce is behind its wall', () => {
     const d = worldLayout().dungeons.find((x) => x.layout.def.id === 'outsider_crypt')!;
@@ -81,5 +81,5 @@ describe('the torches of the dungeons (round 30)', () => {
       const visible = lights.filter((l) => (l.kind === 'torch' || l.kind === 'fire') && Math.hypot(l.x - eye.x, l.y - eye.y, l.z - eye.z) < 16 && clearOf(collision, eye, l, LIGHTS.sight.pull, LIGHTS.sight.lift));
       expect(visible.length, `visible firelight at ${dx},${dz}`).toBeGreaterThan(0);
     }
-  }, 30000);
+  }, 60_000);
 });

@@ -1,7 +1,7 @@
 import type * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { dressing } from '../src/render/dungeonDressing';
-import { KITS } from '../src/data/kits';
+import { KITS, kitOf } from '../src/data/kits';
 import { worldLayout } from '../src/world/placements';
 
 const dress = (d: ReturnType<typeof worldLayout>['dungeons'][number]) => dressing(d.layout, () => [0.8, 0.8, 0.8], { x: 0, z: 0 }, []);
@@ -34,7 +34,7 @@ describe('the dressing of the dungeons (round 30)', () => {
         expect(p.geo, `${d.layout.def.id} brazier`).toBeUndefined();
         expect(p.light.kind).toBe('fire');
         expect(p.kit.flames).toBeGreaterThanOrEqual(0.3);
-        expect(Object.values(KITS)).toContain(p.kit);
+        expect([...Object.values(KITS), kitOf(d.layout.def.id)]).toContain(p.kit); // (2026-12-23: its own skin's, as its walls are)
       }
     }
     expect(fires).toBeGreaterThan(0);

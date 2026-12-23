@@ -6,6 +6,8 @@ import { tileOf } from './groundPaint';
 import { generateFoliage, type Level } from './textureFoliage';
 import './textureGround';
 import './textureGroundFar';
+import './textureBuilt';
+import './texturePlaces';
 
 export type Asked = { kinds: readonly string[]; seed: number };
 export type Painted = { kind: 'foliage'; levels: Level[] } | { kind: 'ground'; name: string; seed: number; rgb: Float32Array<ArrayBuffer>; h: Float32Array<ArrayBuffer> } | { kind: 'done' };

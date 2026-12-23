@@ -12,9 +12,10 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createRng, hash2 } from '../core/rng';
-import { KITS, type DungeonKit, type KitId } from '../data/kits';
+import { drain } from '../core/slicer';
+import type { DungeonKit, KitId } from '../data/kits';
 import { DUNGEON } from '../data/tuning';
-import { kitIdOfRoom, roomPoint, type DungeonLayout, type RoomLayout } from '../world/dungeonKit';
+import { kitIdOfRoom, kitOfRoom, roomPoint, type DungeonLayout, type RoomLayout } from '../world/dungeonKit';
 import { standing } from '../world/dungeonParts';
 import { isAbyss } from '../world/abyssStair';
 import { stairNewels } from './stairNewels';
@@ -35,9 +36,10 @@ import { hallLore, loreOf, type Spot } from './hallLore';
 import { libraryLamps } from './libraryLamps';
 import { doorsOn, wallOf } from './roomWalls';
 import { roomPassages } from './doorClear';
+import { solidPieces, through, type Box } from './roomTaken';
 import type { LightSpot } from './worldLights';
 
-export type Dressed = { kind: 'wall' | 'wood' | 'trim' | 'beam' | 'polishedWood' | 'glow' | 'cloth' | 'shine' | 'faint'; kit: DungeonKit; geo?: THREE.BufferGeometry; light?: LightSpot }; // (a light alone has no geometry: round 87)
+export type Dressed = { kind: 'wall' | 'wood' | 'trim' | 'beam' | 'polishedWood' | 'glow' | 'cloth' | 'paper' | 'wash' | 'shine' | 'faint'; kit: DungeonKit; geo?: THREE.BufferGeometry; light?: LightSpot }; // (a light alone has no geometry: round 87)
 type Origin = { x: number; z: number };
 
 const AWAY = { door: 2.8, torch: 1.5, spot: 2.2 }; // metres furniture keeps from a doorway, a torch, and what stands in a room
@@ -51,12 +53,12 @@ const merged = (kind: Dressed['kind'], kit: DungeonKit, geos: THREE.BufferGeomet
 
 /** The geometry of one room's dressing by group, in its kit's textures. */
 function grouped(kit: DungeonKit, out: Out, at: Origin): Dressed[] {
-  const uv = (g: THREE.BufferGeometry, m = 2): THREE.BufferGeometry => worldUv(g, at, m);
+  const uv = (g: THREE.BufferGeometry): THREE.BufferGeometry => worldUv(g, at);
   return [
     ...merged('wall', kit, out.wall.map((g) => uv(g))),
-    ...merged('wood', kit, out.wood.map((g) => uv(g, 3))),
+    ...merged('wood', kit, out.wood.map((g) => uv(g))),
     ...merged('trim', kit, out.trim.map((g) => uv(g))),
-    ...merged('beam', kit, out.beam.map((g) => uv(g, 4))),
+    ...merged('beam', kit, out.beam.map((g) => uv(g))),
     ...merged('glow', kit, out.glow),
     ...merged('shine', kit, out.shine),
     ...merged('faint', kit, out.faint),
@@ -66,10 +68,10 @@ function grouped(kit: DungeonKit, out: Out, at: Origin): Dressed[] {
 /** A fire in or by a hall (a torch, a brazier, a lit piece of its set): where it burns and how far its iron or stone reaches. */
 type Fire = { x: number; z: number; r: number };
 /** What a hall's dressing stood (the tests read it): each thing by the wall, the middle of its stretch, and each brazier. */
-export type DressLog = { items: { item: Item; x: number; z: number }[]; fires: Fire[] };
+export type DressLog = { items: { item: Item; x: number; z: number; geos: THREE.BufferGeometry[] }[]; fires: Fire[] };
 
 /** A hall's furniture, debris and braziers (a boss's hall: none; its own style dresses it). */
-function hall(d: DungeonLayout, r: RoomLayout, kitId: KitId, kit: DungeonKit, c: Rgb, torches: LightSpot[], decor: readonly Prop[], out: Out, log?: DressLog): Dressed[] {
+function hall(d: DungeonLayout, r: RoomLayout, kitId: KitId, kit: DungeonKit, c: Rgb, torches: LightSpot[], decor: readonly Prop[], out: Out, taken: readonly Box[], log?: DressLog): Dressed[] {
   const rng = createRng((hash2(Math.round(r.x), Math.round(r.z), 31) * 4294967296) >>> 0);
   if (r.def.boss) return []; // a boss's ground is dressed by its own style (arenaDecor.ts)
   const spots = standing(r);
@@ -124,26 +126,30 @@ function hall(d: DungeonLayout, r: RoomLayout, kitId: KitId, kit: DungeonKit, c:
     for (let t = -inner + 2; t < inner - 1.5; t += (r.size === 3 ? 3.6 : 2.7) + rng() * 0.6) {
       const p = wall.at(t, DEPTH / 2);
       if (rng() < 0.12 || !free(p.x, p.z, 0)) continue;
-      const k = list.findIndex((_, j) => clear(list[(turn + j) % list.length], p.x, p.z)); // the thing whose turn it is, or the next that may stand here (a statue by the fire, the books further on)
-      if (k < 0) continue;
-      const item = list[(turn + k) % list.length];
-      if (!k) turn++;
       // A centre can clear the door while a shelf or a branching root crosses the jamb: a piece near an opening is built first and
       // kept only if nothing of it stands in the opening's passage (render/doorClear.ts: above the floor's dressing, under the lintel,
       // a stride into the room). Built on the same random stream so skipping one never reshuffles the room.
       const near = openings.some((s) => Math.abs(t - s) < DUNGEON.door / 2 + 2.3);
-      if (near) {
+      // The thing whose turn it is, or the next that may stand here (a statue by the fire, the books further on; 2026-12-23: a crate under a
+      // portrait where a case would stand through it, render/roomTaken.ts).
+      for (let k = 0; k < list.length; k++) {
+        const item = list[(turn + k) % list.length];
+        if (!clear(item, p.x, p.z)) continue;
         const candidate: Out = { wall: [], wood: [], beam: [], trim: [], glow: [], shine: [], faint: [] };
         place(item, { wall, s: t, y: r.level, c, rng, out: candidate });
-        const crosses = Object.values(candidate).flat().some((geo) => {
+        const geos = Object.values(candidate).flat();
+        if (through(geos, taken)) continue;
+        const crosses = near && geos.some((geo) => {
           geo.computeBoundingBox();
           const { min, max } = geo.boundingBox!;
           return passages.some((p) => min.x < p.max[0] && max.x > p.min[0] && min.y < p.max[1] && max.y > p.min[1] && min.z < p.max[2] && max.z > p.min[2]);
         });
-        if (crosses) continue;
+        if (!k) turn++;
+        if (crosses) break;
         for (const key of Object.keys(candidate) as (keyof Out)[]) out[key].push(...candidate[key]);
-      } else place(item, { wall, s: t, y: r.level, c, rng, out });
-      log?.items.push({ item, x: p.x, z: p.z });
+        log?.items.push({ item, x: p.x, z: p.z, geos });
+        break;
+      }
     }
   }
   for (let k = 0; k < 5 && list.length; k++) { // small things strewn on the floor
@@ -185,23 +191,29 @@ function avoidIn(r: RoomLayout, torches: readonly LightSpot[], decor: readonly P
 }
 
 /** The dressing of every room of a dungeon (halls: furniture, debris, braziers, friezes; every roofed room: its ceiling's dressing; a boss hall: its lore). */
-export function dressing(d: DungeonLayout, colour: (kit: DungeonKit) => Rgb, at: Origin, lights: LightSpot[], decor: readonly Prop[] = [], log?: DressLog): Dressed[] {
+export const dressing = (...args: Parameters<typeof dressingJob>): Dressed[] => drain(dressingJob(...args));
+
+/** The same, a room to a step (2026-12-23: a dungeon's was one step of half a second and more, and what a room has of its own is read for its furniture now). */
+export function* dressingJob(d: DungeonLayout, colour: (kit: DungeonKit) => Rgb, at: Origin, lights: LightSpot[], decor: readonly Prop[] = [], log?: DressLog): Generator<void, Dressed[]> {
   const torches = lights.filter((l) => l.kind === 'torch');
   const result: Dressed[] = [];
   for (const r of d.rooms) {
     const out: Out = { wall: [], wood: [], beam: [], trim: [], glow: [], shine: [], faint: [] };
     const kitId = kitIdOfRoom(d, r);
-    const kit = KITS[kitId] as DungeonKit;
+    const kit = kitOfRoom(d, r); // (2026-12-23: in the dungeon's own skin, as its walls are: the bare kit gave its stains, friezes and trim another wall's tint)
     const c = colour(kit);
     const look = roomLook(d, r);
     const lore = loreOf(r);
     const rng = createRng((hash2(Math.round(r.x), Math.round(r.z), 1080) * 4294967296) >>> 0);
     if (kit.roof !== 'open' && !lore?.roof.includes('dome')) roofDress(look.roof, r, kit, c, at, out, rng); // (round 108: as its dungeon dresses it; a domed hall's ribs are its dome's)
     if (r.def.kind === 'hall' && !r.def.boss && kit.roof !== 'open') frieze(look.frieze, d, r, c, out, rng);
-    const lit = r.def.kind === 'hall' ? hall(d, r, kitId, kit, c, torches, decor, out, log) : isAbyss(r) ? stairNewels(d, r, kit, c, at) : []; // (round 104: a flight over the void, its newels and their fires)
+    const own = roomOwn(d, r, kit, c, at, avoidIn(r, torches, decor)); // 2026-12-12: what is built into this one room (render/lore/rooms*.ts); before its furniture, which stands clear of it
+    const taken = r.def.kind === 'hall' && !r.def.boss ? solidPieces(own.flatMap((o) => o.geo ?? []), r.level) : [];
+    const lit = r.def.kind === 'hall' ? hall(d, r, kitId, kit, c, torches, decor, out, taken, log) : isAbyss(r) ? stairNewels(d, r, kit, c, at) : []; // (round 104: a flight over the void, its newels and their fires)
     result.push(...grouped(kit, out, at), ...lit, ...(lore ? hallLore(d, r, kit, c, at, avoidIn(r, torches, decor)) : []));
-    result.push(...roomOwn(d, r, kit, c, at, avoidIn(r, torches, decor))); // 2026-12-12: what is built into this one room (render/lore/rooms*.ts)
+    result.push(...own);
     if (kitId === 'library') result.push(...libraryLamps(r, kit));
+    yield;
   }
   return result;
 }

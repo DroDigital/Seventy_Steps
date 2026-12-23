@@ -8,7 +8,7 @@
 import type { TextureKind } from './textures';
 
 /** What every realm's roads and arenas' floors are drawn with. */
-const LAID: Readonly<Partial<Record<TextureKind, TextureKind>>> = { cobble: 'setts', slab: 'flag' };
+const LAID: Readonly<Partial<Record<TextureKind, TextureKind>>> = { cobble: 'setts', slab: 'flag', rock: 'crag' };
 
 const REALM: Readonly<Record<string, Readonly<Partial<Record<TextureKind, TextureKind>>>>> = {
   kn_yan: { slab: 'flag' }, // the paved plains under the blue light, older than the people on them

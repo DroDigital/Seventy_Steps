@@ -6,6 +6,7 @@
  */
 
 import * as THREE from 'three';
+import { trueUv } from './trueUv';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { box, tint, tileUv } from './meshKit';
 import { scaleRgb, type Rgb } from './palette';
@@ -37,7 +38,7 @@ export function spikes(half: number): THREE.BufferGeometry {
 
 /** A pressure plate: a square of stone a little proud of the floor, its sign cut in it (`sign`: lit by the trap's own colour). */
 export function plate(kind: number): { stone: THREE.BufferGeometry; sign: THREE.BufferGeometry } {
-  const stone = tileUv(merged([box(1.3, 0.05, 1.3, 0, 0.025, 0, scaleRgb(STONE, 0.85)), box(1.1, 0.03, 1.1, 0, 0.06, 0, STONE)]), 1.3, 1.3);
+  const stone = trueUv(tileUv(merged([box(1.3, 0.05, 1.3, 0, 0.025, 0, scaleRgb(STONE, 0.85)), box(1.1, 0.03, 1.1, 0, 0.06, 0, STONE)]), 1.3, 1.3));
   return { stone, sign: runeFlat(kind, 0.7, 0.065, [1, 1, 1]) };
 }
 
@@ -71,7 +72,7 @@ export function nozzle(): { body: THREE.BufferGeometry; throat: THREE.BufferGeom
 export function slab(half: number): { stone: THREE.BufferGeometry; chain: THREE.BufferGeometry } {
   const parts = [box(half * 2, 0.55, half * 2, 0, 0.275, 0, scaleRgb(STONE, 0.8))];
   for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) parts.push(tint(new THREE.ConeGeometry(0.11, 0.3, 4).rotateX(Math.PI).translate((i - 1) * half * 0.62, -0.15, (j - 1) * half * 0.62), IRON));
-  return { stone: tileUv(merged(parts), half * 2, 0.6), chain: box(0.06, 1, 0.06, 0, 0.5, 0, IRON) };
+  return { stone: trueUv(tileUv(merged(parts), half * 2, 0.6)), chain: box(0.06, 1, 0.06, 0, 0.5, 0, IRON) };
 }
 
 /** A stone ball `r` across, a little rough. */
@@ -83,7 +84,7 @@ export function ball(r: number): THREE.BufferGeometry {
     p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k);
   }
   g.computeVertexNormals();
-  return tileUv(tint(g, scaleRgb(STONE, 0.85)), r * 3, r * 3);
+  return trueUv(tileUv(tint(g, scaleRgb(STONE, 0.85)), r * 3, r * 3));
 }
 
 /** A vent: a round grille of iron in the floor, and the dark under it. */

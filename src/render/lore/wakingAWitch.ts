@@ -17,6 +17,8 @@ import type { ShapeFn } from './types';
 import { BONE, CHALK, IRON, OAK, PAPER, SOOT, TIMBER, ball, bar, bx, chain, cy, fuse, hash, lay, moved, rod, rough, turn, turned, type G, type P3 } from './wakingAKit';
 import { onSide, stops, wallsOf, type Seg } from './wakingARoom';
 import { tint } from '../meshKit';
+import { wash } from '../wallWash';
+import { tornPaper } from './tornPaper';
 
 
 const VIOLET: Rgb = [0.6, 0.34, 0.92]; // the light from the angle: it IS the anomaly (render/palette.ts ANOMALY.purple)
@@ -265,18 +267,19 @@ function joists(x: RoomCtx, tone: Rgb = TIMBER): void {
   if (x.r.def.kind !== 'corridor') cobwebs(x, H - 0.28, W, [[-W, -L], [W, L], [W, -L]]);
 }
 
-/** Wallpaper peeling in long curled strips, a dado rail, damp's dark stains. */
+/** What is left of its wallpaper coming off the plaster (render/lore/tornPaper.ts), and damp worked into the wall high up. */
 function mouldering(x: RoomCtx, paper: Rgb = WALLPAPER): void {
-  alongWalls(x, 2.6, (s, _w, k) => {
+  const tone = paper.map((v) => v / Math.max(...paper)) as unknown as Rgb;
+  const backs: G[] = [];
+  alongWalls(x, 2.6, (s, w, k) => {
     if (hash(s, k, x.r.z) < 0.45) return null;
-    const [y0, len] = [1.4 + hash(k, s) * 2.4, 0.6 + hash(s, k) * 1.1];
-    const curl = 0.25 + hash(k, 9) * 0.4;
-    return fuse([
-      tint(new THREE.BoxGeometry(0.5, len, 0.012).translate(s, y0 - len / 2, 0.035), paper),
-      turn(tint(new THREE.BoxGeometry(0.5, 0.35, 0.012).translate(s, y0 - len - 0.17, 0.035), [paper[0] * 0.8, paper[1] * 0.8, paper[2] * 0.75]), [s, y0 - len, 0.035], curl, 0, 0),
-    ]);
-  }, 'cloth', { edge: 1 });
-  alongWalls(x, 3.1, (s, _w, k) => (hash(k, s, 3) < 0.5 ? null : tint(new THREE.CircleGeometry(0.4 + hash(s, k) * 0.6, 9).scale(1, 1.6, 1).translate(s, 4.2 + hash(k, 2) * 0.8, 0.03), [0.12, 0.1, 0.08])), 'trim', { edge: 1 });
+    const torn = tornPaper(s, 0.7 + hash(k, s) * 0.9, 2.9 + hash(s, k) * 0.8, 1 + Math.floor(hash(k, 5, x.r.x) * 2.4), hash(s, k, 7) * 100, tone);
+    backs.push(onSide(torn.back, w.side, w.inner));
+    return torn.sheet;
+  }, 'paper', { edge: 1.3 });
+  if (backs.length) lay(x, 'cloth', fuse(backs));
+  // (2026-12-23: the damp had been black discs of nine sides: a wash takes the plaster's own face, render/wallWash.ts)
+  alongWalls(x, 3.1, (s, _w, k) => (hash(k, s, 3) < 0.5 ? null : wash(0.7 + hash(s, k) * 0.7, 0.9 + hash(s, k) * 0.8, s, 4.1 + hash(k, 2) * 0.7, 0.03, [0.24, 0.2, 0.14], k + s, { strength: 0.62, foot: -0.4, rough: 0.8 })), 'trim', { edge: 1.5 });
 }
 
 /** A crucifix on a nail, and a holy picture in its dark frame: the lodgers were Catholic, and Joe Mazurewicz gave Gilman his. */

@@ -20,7 +20,7 @@ import { markStairLights } from './stairLights';
 import { propJob, propMaterial } from './propMeshes';
 import type { BoxPart, Part } from '../world/dungeonParts';
 import { drawn } from '../world/wallJoins';
-import { dressing, kindlesBy } from './dungeonDressing';
+import { dressingJob, kindlesBy } from './dungeonDressing';
 import { dungeonShell } from './dungeonShell';
 import { pillarFormOf, tinted } from './dungeonLook';
 import { pillarPieces } from './pillarForms';
@@ -32,6 +32,7 @@ import { hillTiles } from './hillMesh';
 import { hillWorks } from './hillWorks';
 import { shadowMesh } from './moonShadow';
 import { groundMaterial } from './terrainMesh';
+import { groundFace } from './groundFaces';
 import { floorInlay, inlayLay, parquetUv, type InlayKind, type Lay } from './floorInlay';
 import { BARE_REACH, motifPieces, NICHE, nicheStops, roomShade, wallMotifOf, type WallMotif } from './wallMotifs';
 import { piercedBox, type Opening } from './wallOpenings';
@@ -49,7 +50,9 @@ import { hangTorches, wallContext, wallRun, type WallContext } from './wallTorch
 import { crowdedTorch } from './torchSpacing';
 import { material, type Group } from './siteMaterials';
 import { isMoving } from './motion';
-import { isTread, siteOrigin } from './siteMaterials';
+import type { KitTexture } from '../data/kits';
+import { isTread, SITE_SEED, siteOrigin } from './siteMaterials';
+import { trueUv } from './trueUv';
 export type { Group } from './siteMaterials';
 
 const STONE: Rgb = [0.9, 0.9, 0.88];
@@ -57,22 +60,31 @@ const WOOD: Rgb = [0.75, 0.7, 0.62];
 const PER_STEP = 12;
 const SLAB = 0.3; // a floor slab's depth (world/dungeonParts.ts)
 
-type Kind = 'wall' | 'floor' | 'wood' | 'glow' | 'trim' | 'beam' | 'polishedWood' | 'shine' | 'faint' | InlayKind;
+type Kind = 'wall' | 'block' | 'blockTrim' | 'floor' | 'wood' | 'glow' | 'trim' | 'beam' | 'polishedWood' | 'shine' | 'faint' | 'paper' | 'wash' | InlayKind;
 type Built = { kind: Kind; geo?: THREE.BufferGeometry; light?: LightSpot }; // a flame is a light too (worldLights.ts), and a light alone (round 87: the pixel flame, flames.ts, is its picture)
 type Origin = { x: number; z: number };
 const DARK_WOOD: Rgb = [0.42, 0.36, 0.3];
+/** What a thing made of stone in a room is cut from, by the room's walls (2026-12-23: a statue wore the wall's courses, and would now wear its wallpaper): dressed stone, but where all the place is of one stuff. */
+const OF_ONE_STUFF: ReadonlySet<KitTexture> = new Set<KitTexture>(['onyx', 'marble', 'obsidian', 'drowned', 'mycel', 'cyclops', 'rock', 'flesh', 'rot']);
+const blockOf = (wall: KitTexture): KitTexture => (OF_ONE_STUFF.has(wall) ? wall : 'hewn');
+/** What a wall's plinth, cornice and pilasters are of, where that is not the wall's own face. */
+const TRIM: Partial<Record<KitTexture, KitTexture>> = { rubble: 'stone', frieze: 'stone', basalt: 'stone', elder: 'stone', paper: 'plaster' };
 /** The group of each kind in this kit. */
 function textureOf(k: Kind, kit: DungeonKit): Group {
   switch (k) {
     case 'wall': return kit.wall;
     case 'floor': return kit.floor;
-    case 'trim': return `${kit.wall}+`;
+    case 'block': return blockOf(kit.wall);
+    case 'blockTrim': return `${blockOf(kit.wall)}+`;
+    case 'trim': return `${TRIM[kit.wall] ?? kit.wall}+`;
+    case 'wash': return `${kit.wall}+`; // a stain in the wall's own face
     case 'inlay': return `${kit.floor}+`;
     case 'beam': return 'wood+';
     case 'polishedWood': return 'polishedWood+';
     case 'shine': return 'glow+';
     case 'faint': return 'faint+'; // (2026-12-14: a room's faint light lies on what it lights, nitre, rime, a web: drawn nearer at a depth tie, as relief is; tests/dungeonView)
     case 'cloth':
+    case 'paper':
     case 'libraryCrest':
     case 'libraryRunner': return `${k}+`;
     default: return k;
@@ -189,7 +201,8 @@ function wallDetail(min: V3, max: V3, c: Rgb, kit: DungeonKit, at: Origin, ctx: 
     const g = box(alongX ? l : t, hh, alongX ? t : l, 0, 0, 0, scaleRgb(mc, tone));
     return worldUv((alongX ? g.rotateZ(angle) : g.rotateX(angle)).translate(x, y, z), at);
   };
-  const stain = (rx0: number, ry: number, y: number, tt: number, tone: number, s: number, look: WashLook): THREE.BufferGeometry | null => { // both faces, a few millimetres proud (render/wallWash.ts)
+  const washes: THREE.BufferGeometry[] = [];
+  const stain = (rx0: number, ry: number, y: number, tt: number, tone: number, s: number, look: WashLook): null => { // both faces, a few millimetres proud (render/wallWash.ts)
     const rx = Math.min(rx0, len / 2 - 0.05); // never past the wall's ends, however short the wall
     if (rx < 0.12) return null;
     const t0 = Math.max(-len / 2 + rx, Math.min(len / 2 - rx, tt));
@@ -198,7 +211,8 @@ function wallDetail(min: V3, max: V3, c: Rgb, kit: DungeonKit, at: Origin, ctx: 
       const [x, z] = along(t0, side * (thick / 2 + 0.004));
       return worldUv(settleWash(g.translate(x, 0, z), c), at);
     });
-    return mergeGeometries(faces);
+    washes.push(...faces); // (in the wall's own texture, not its trim's: `wash`)
+    return null;
   };
   (woody ? wood : stone).push(...motifPieces(m, { len, thick, h: kit.trim === 'none' ? Math.min(h, BARE_REACH) : h, base: min.y, seed, slab: (l, t, hh, y, tt, tone) => tint(slab(l, t, hh, y, tt), scaleRgb(mc, 1 - (1 - tone) * 1.8)), tilt, stain, cut: !!cut }));
   if (cut) { // 2026-12-12: each niche framed in its own face, its jambs, head and sill the recess's reveals, and what stands in it, wholly within the recess (render/nicheThings.ts)
@@ -230,7 +244,7 @@ function wallDetail(min: V3, max: V3, c: Rgb, kit: DungeonKit, at: Origin, ctx: 
     stone.push(tint(new THREE.IcosahedronGeometry(r, 0).scale(1, 0.6, 1).translate(x, min.y + r * 0.4, z), scaleRgb(c, 0.75)));
   }
   for (const g of [...stone, ...wood]) if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]);
-  return [...(stone.length ? [{ kind: 'trim' as const, geo: mergeGeometries(stone) }] : []), ...(wood.length ? [{ kind: 'beam' as const, geo: mergeGeometries(wood) }] : []), ...glow];
+  return [...(stone.length ? [{ kind: 'trim' as const, geo: mergeGeometries(stone) }] : []), ...(washes.length ? [{ kind: 'wash' as const, geo: mergeGeometries(washes) }] : []), ...(wood.length ? [{ kind: 'beam' as const, geo: mergeGeometries(wood) }] : []), ...glow];
 }
 
 /**
@@ -249,7 +263,7 @@ export function pit(min: V3, max: V3, c: Rgb): THREE.BufferGeometry {
     new THREE.PlaneGeometry(d, h).rotateY(-Math.PI / 2).translate(max.x, cy, cz),
     new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate(cx, min.y, cz),
   ];
-  return tint(tileUv(mergeGeometries(faces), Math.max(w, d), h), scaleRgb(c, 0.22));
+  return tint(trueUv(tileUv(mergeGeometries(faces), Math.max(w, d), h)), scaleRgb(c, 0.22)); // (each face at its own size, 2026-12-23: a narrow pit's ends had the long sides' breadth of stones across them)
 }
 
 /** Turns a geometry's faces to look the other way (its winding and normals reversed). */
@@ -296,7 +310,7 @@ function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: Ctx, pl
   if (p.shape === 'cyl') {
     if (p.look === 'none') return []; // the foot of the hill over it (world/hillParts.ts)
     if (p.look === 'rim') return well(p.x, p.z, p.radius, p.y1, c, p.y0).map((geo) => ({ kind: 'wall', geo }));
-    return pillarPieces(form, p, c); // (round 108: each dungeon's, or its boss hall's, own form)
+    return pillarPieces(form, p, c).map((q) => ({ ...q, kind: q.kind === 'wall' ? (kit.wall === 'brick' ? 'wall' : 'block') : q.kind === 'trim' ? 'blockTrim' : q.kind })); // (round 108: each dungeon's, or its boss hall's, own form)
   }
   const [w, h, d] = [p.max.x - p.min.x, p.max.y - p.min.y, p.max.z - p.min.z];
   const [x, y, z] = [(p.min.x + p.max.x) / 2, (p.min.y + p.max.y) / 2, (p.min.z + p.max.z) / 2];
@@ -310,13 +324,13 @@ function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: Ctx, pl
       return [{ kind: 'floor', geo }];
     }
     case 'deck':
-      return [{ kind: 'beam', geo: worldUv(box(w, h, d, x, y, z, WOOD, 1), at, 4) }]; // laid on the stone: relief, drawn nearer than what it rests on
+      return [{ kind: 'beam', geo: worldUv(box(w, h, d, x, y, z, WOOD, 1), at) }]; // laid on the stone: relief, drawn nearer than what it rests on
     case 'none':
       return [];
     case 'grate':
       return [{ kind: 'trim', geo: grateGeometry(p.min, p.max) }]; // round 127: a window's bars, the room beyond seen between them
     case 'ceiling':
-      return [{ kind: kit.roof === 'beams' ? 'wood' : 'wall', geo: worldUv(box(w, h, d, x, y, z, scaleRgb(c, 0.6), 2), at, kit.roof === 'beams' ? 4 : 2) }];
+      return [{ kind: kit.roof === 'beams' ? 'wood' : 'wall', geo: worldUv(box(w, h, d, x, y, z, scaleRgb(c, 0.6), 2), at) }];
     case 'wall':
       if (p.finish === 'ruin') return [
         { kind: 'wall', geo: ruinWall(p.min, p.max, c, at) },
@@ -340,6 +354,7 @@ function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: Ctx, pl
 function meshes(groups: Map<Group, THREE.BufferGeometry[]>): THREE.Mesh[] {
   const merge = (g: THREE.BufferGeometry[]): THREE.BufferGeometry => mergeGeometries(g.some((x) => !x.index) ? g.map((x) => (x.index ? x.toNonIndexed() : x)) : g); // the shell's pieces carry no index
   return [...groups].filter(([, g]) => g.length).map(([t, g]) => {
+    if (/^(polishedWood|wood)/.test(t)) for (const geo of g) trueUv(geo, SITE_SEED); // a beam's grain along it, cut from one board
     const mesh = new THREE.Mesh(merge(g), material(t));
     if (t.endsWith('~')) mesh.frustumCulled = false; // (a moving mesh's points are not where its box says)
     return mesh;
@@ -382,11 +397,13 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[]): Generator<void,
     }
     if (k % PER_STEP === PER_STEP - 1) yield;
   }
-  for (const { kind, kit, geo, light } of dressing(d.layout, colour, at, lights, d.decor)) {
-    if (geo) add(groupOf(kind as Kind, kit, geo), geo);
+  let laid = 0;
+  for (const { kind, kit, geo, light } of yield* dressingJob(d.layout, colour, at, lights, d.decor)) {
+    if (++laid % PER_STEP === 0) yield;
+    if (geo) add(groupOf(kind === 'wall' ? 'block' : kind === 'trim' ? 'blockTrim' : kind as Kind, kit, geo), kind === 'wall' || kind === 'trim' ? trueUv(geo) : geo);
     if (light) lights.push(light);
   }
-  for (const s of dungeonShell(d.layout, d.parts)) add(s.texture, s.geo);
+  for (const s of dungeonShell(d.layout, d.parts)) add(s.texture, /^(glow|faint|cloth)/.test(s.texture) ? s.geo : trueUv(s.geo, s.texture === 'wood+' || s.texture === 'wood' ? SITE_SEED : undefined));
   const [hill, region] = [hillOf(d.layout), getRegion(d.layout.region)];
   if (hill && region) for (const geo of yield* hillTiles(hill, region, surface)) add('hill', geo); // 2026-12-23: one hill over its mound rooms
   return groups;
@@ -401,7 +418,7 @@ export function* dungeonJob(d: Dungeon, done: (meshes: THREE.Mesh[], lights: Lig
   const built = meshes(groups);
   const region = getRegion(d.layout.region);
   if (region && hill.length) {
-    const ground = groundMaterial(region.biome.texture, 'rock', region.biome.patch);
+    const ground = groundMaterial(groundFace(region.id, region.biome.texture), 'rock', region.biome.patch && groundFace(region.id, region.biome.patch)); // (the very ground of the land about it: render/groundFaces.ts)
     for (const geo of hill) built.push(new THREE.Mesh(geo, ground)); // (its tiles each a mesh of their own: hillMesh.ts)
     const { groups: works, lights: lamps } = hillWorks(d.layout, hillOf(d.layout)!);
     yield;
@@ -423,7 +440,7 @@ export function* arenaJob(a: ArenaPlace, done: (meshes: THREE.Mesh[], lights: Li
   const c = mixRgb(STONE, getRegion(a.region)?.biome.tint ?? STONE, 0.5);
   const parts = a.stones.map((s, k) => {
     const lean = ((k * 37) % 11) / 11 - 0.5;
-    return tint(tileUv(new THREE.CylinderGeometry(s.radius * 0.7, s.radius, s.height, 6, Math.ceil(s.height)).translate(0, s.height / 2 - 0.2, 0), 4, s.height), scaleRgb(c, 0.75 + 0.1 * lean))
+    return tint(trueUv(tileUv(new THREE.CylinderGeometry(s.radius * 0.7, s.radius, s.height, 6, Math.ceil(s.height)).translate(0, s.height / 2 - 0.2, 0), 4, s.height)), scaleRgb(c, 0.75 + 0.1 * lean))
       .rotateZ(lean * 0.12)
       .translate(s.x, a.y, s.z);
   });

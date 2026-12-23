@@ -12,13 +12,27 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { HiddenPieceDef } from '../data/arena';
-import { box, tileUv } from './meshKit';
+import { box, tileUv, worldUv } from './meshKit';
 import { regionAt } from '../world/worldMap';
 import { at, engrave, faceZ, glyph, run, scriptOf, type Stroke } from './inscribe';
+import { kitOfRoom } from '../world/dungeonKit';
+import { dungeonRoomAt } from '../world/terrain';
+import { siteOrigin } from './siteMaterials';
+import type { KitTexture } from '../data/kits';
+import { trueUv } from './trueUv';
 import { ANOMALY, BASE, scaleRgb, type Rgb } from './palette';
 
 export const STONE: Rgb = scaleRgb(BASE.seaGrey, 1.8); // cold stone, unlike the arena's
 export const WALL: Rgb = scaleRgb(BASE.bone, 0.9); // the plain wall a hidden door hides behind (as the dungeon's walls are)
+
+/** What the walls about a hidden door are built of (2026-12-23: each dungeon's are its own, and a false wall of other stone gives the door away). */
+export function wallAbout(p: { x: number; z: number }): { texture: KitTexture; at: { x: number; z: number } } {
+  for (const [dx, dz] of [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]]) {
+    const d = dungeonRoomAt(p.x + dx, p.z + dz);
+    if (d) return { texture: kitOfRoom(d.layout, d.room).wall, at: siteOrigin(d.layout.origin) };
+  }
+  return { texture: 'stone', at: { x: 0, z: 0 } };
+}
 
 const merged = (parts: THREE.BufferGeometry[]): THREE.BufferGeometry => (parts.length ? mergeGeometries(parts) : new THREE.BufferGeometry());
 
@@ -86,7 +100,12 @@ export function doorKit(p: HiddenPieceDef): DoorKit {
     marks.push(...run(script, seed + 900 + (side > 0 ? 1 : 0), 0.02, H * 0.46, -0.03, foot + 0.32, 0.2)); // and a line of its words under it
     outline.push(engrave(marks, faceZ(face, side), softGlow));
   }
-  return { stone: merged(stone), glow: merged(carved), slab, slabGlow: merged(outline), width: D, height: H };
+  if (p.seal?.look !== 'sealed') { // a false wall: its courses run on from the wall's either side of it (2026-12-23; they began afresh at its corner, which gave the door away)
+    const turn = p.door!.alongX ? 0 : Math.PI / 2;
+    const set = worldUv(slab.clone().rotateY(turn).translate(p.x, p.door!.y, p.z), wallAbout(p).at);
+    slab.setAttribute('uv', set.getAttribute('uv'));
+  }
+  return { stone: trueUv(merged(stone)), glow: merged(carved), slab, slabGlow: merged(outline), width: D, height: H };
 }
 
 export interface BridgeSegment {
@@ -103,7 +122,7 @@ export function bridgeKit(p: HiddenPieceDef): BridgeSegment[] {
   const len = (half * 2) / n;
   return Array.from({ length: n }, (_, i): BridgeSegment => {
     const u = -half + len * (i + 0.5);
-    const stone = tileUv(box(len - 0.05, 0.4, width, u, -0.2, 0, STONE, 0.5), len, width);
+    const stone = trueUv(box(len - 0.05, 0.4, width, u, -0.2, 0, STONE, 0.5));
     const lit: THREE.BufferGeometry[] = [];
     for (const s of [-1, 1]) lit.push(box(len - 0.14, 0.05, 0.07, u, 0.0, s * (width / 2 - 0.09), glow)); // an edge of light along each side, standing 5 cm proud of the deck
     if (i % 2 === 1) lit.push(box(0.05, 0.05, width * 0.5, u, 0.0, 0, glow), box(len * 0.45, 0.05, 0.05, u, 0.0, 0.0, glow)); // a rune on the top: a stem across and a bar

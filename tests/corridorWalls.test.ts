@@ -1,6 +1,8 @@
+import * as THREE from 'three';
 import { expect, it } from 'vitest';
 import { DUNGEON } from '../src/data/tuning';
 import { roomOwn } from '../src/render/roomOwn';
+import { dungeonPieces } from '../src/render/siteMeshes';
 import { fitWallPatch, wallWash } from '../src/render/wallWash';
 import { kitOfRoom } from '../src/world/dungeonKit';
 import { worldLayout } from '../src/world/placements';
@@ -15,7 +17,7 @@ it('keeps wall decoration out of the open arms of corridor junctions', () => {
       const sides = [...room.doors, ...room.windows].map((side) => DIRS[side]);
       const pieces = roomOwn(layout, room, kitOfRoom(layout, room), [1, 1, 1], layout.origin, []);
       for (const { kind, geo } of pieces) {
-        if (kind !== 'trim' || !geo) continue;
+        if ((kind !== 'trim' && kind !== 'wash') || !geo) continue;
         const p = geo.getAttribute('position');
         const n = geo.getAttribute('normal');
         for (let i = 0; i < p.count; i++) {
@@ -48,4 +50,17 @@ it('preserves a patch and its soft edge when fitting it to either end of a wall'
     expect(max.z).toBeCloseTo(1.985);
     expect(patch.getAttribute('aWash').array).toEqual(weights);
   }
+});
+
+/** 2026-12-23: a stain has no edge only while it wears what the wall wears: drawn with the room's dressed stone, the damp on the Waites' wallpaper was a disc of grey rock. */
+it('draws a stain in the very texture of the wall it is in', () => {
+  const d = worldLayout().dungeons.find((q) => q.layout.def.id === 'waite_house')!;
+  const parlour = d.layout.rooms.find((r) => r.def.id === 'parlour')!;
+  const job = dungeonPieces(d, []);
+  let step = job.next();
+  while (!step.done) step = job.next();
+  const wall = kitOfRoom(d.layout, parlour).wall;
+  expect(wall).toBe('paper');
+  const here = (step.value.get(`${wall}+`) ?? []).filter((g) => { g.computeBoundingBox(); const c = g.boundingBox!.getCenter(new THREE.Vector3()); return Math.abs(c.x - parlour.x) < 2 && Math.abs(c.z - parlour.z) < 2; });
+  expect(here.length).toBeGreaterThan(0); // (its damp, all the way round it)
 });

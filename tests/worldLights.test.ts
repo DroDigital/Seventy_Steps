@@ -215,9 +215,9 @@ describe('what reports a light', () => {
     });
   });
 
-  it("a legacy dungeon's every sconce flame is a torch, its braziers fires", () => {
+  it.each([0, 1, 2, 3])("a legacy dungeon's every sconce flame is a torch, its braziers fires (every fourth, from %i)", (part) => { // (2026-12-23: in four parts, each with the minute all had)
     let total = 0;
-    for (const d of worldLayout().dungeons) {
+    for (const d of worldLayout().dungeons.filter((_, i) => i % 4 === part)) {
       const lightsOf = (p: Prop): number => (p.kind === 'firepit' ? 1 : p.kind === 'set' ? setPieces(p, [0.5, 0.5, 0.5]).filter((x) => !!x.light).length : 0);
       let spots: LightSpot[] = [];
       finish(dungeonJob({ ...d, decor: d.decor.filter((p) => !lightsOf(p)) }, (_, l) => (spots = l))); // the walls, and the set's pieces that give no light (2026-11-27: no torch hangs by a case of books, and a brazier steps clear of one)

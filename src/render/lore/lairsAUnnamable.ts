@@ -12,12 +12,13 @@ import { moving } from '../motion';
 import type { Rgb } from '../palette';
 import { BONE, IRON, OAK, SOOT, bx, chain, cone, cy, gather, k, lathe, loc, lying, merged, rnd, sp, spike, tube, laneWalls, laneEnds, spans, stairAt, type G, type Frame, type Loc } from './lairsAKit';
 import { blot, cobweb, picture, skull, wallBlot } from './lairsAParts';
+import { tornPaper } from './tornPaper';
 import type { ShapeFn } from './types';
 
 const SILVER: Rgb = [0.5, 0.48, 0.45]; // boards gone grey with two centuries
 const NIGHT: Rgb = [0.2, 0.24, 0.32];
 const WILLOW: Rgb = [0.1, 0.11, 0.09];
-const PAPERWALL: Rgb = [0.56, 0.5, 0.4];
+const PAPERTONE: Rgb = [1, 0.92, 0.78];
 
 /** The ancient attic window: its frame in the gable's boards, the small panes, some gone, the sash broken, the night and the willow's withes beyond, and the shutter hanging by one hinge, swinging. */
 const window: ShapeFn = (p) => {
@@ -80,18 +81,23 @@ const sheeted: ShapeFn = (p) => {
 
 export const SHAPES: Readonly<Record<string, ShapeFn>> = { unn_window: window, unn_horned: horned, unn_sheeted: sheeted };
 
-/** Wallpaper peeling in long strips from the wall the frame looks at, some hanging down and stirring in the draught (2026-12-14: those that stir hang 14 cm or more off the wall, not within the 12 cm a wall's snapped depth would fight them in, tests/dungeonView). */
+/** What is left of the paper on the wall the frame looks at, coming off its silvered boards (render/lore/tornPaper.ts; 2026-12-23: it had been flat boxes). */
 function peel(F: Frame, z: number, a: number, b: number, H: number, seed: number, n = 5): void {
+  const [sheets, backs]: [G[], G[]] = [[], []];
   const still: G[] = [];
   for (let i = 0; i < n; i++) {
-    const x = a + (b - a) * rnd(seed, i);
-    const top = H - 0.6 - 1.2 * rnd(seed, i + 10);
-    const len = 0.8 + 1.4 * rnd(seed, i + 20);
-    const strip = [bx(0.32 + 0.2 * rnd(seed, i + 3), len, 0.012, x, top - len / 2, z - (i % 2 ? 0.14 : 0.06) - 0.04 * rnd(seed, i + 9), k(PAPERWALL, 0.7 + 0.3 * rnd(seed, i + 4)))];
-    if (i % 2) F.mov('cloth', { pivot: [x, top, z - 0.05], axis: [1, 0, 0], swing: 0.08, rate: 0.6 + 0.3 * rnd(seed, i), phase: i * 1.3 }, ...strip);
-    else still.push(...strip);
-    const patch = wallBlot(0.4 + 0.3 * rnd(seed, i + 30), x + 0.2, top - 0.5, z - 0.012, k(SILVER, 0.6), seed + i, 0.4, 1, 1.6);
-    still.push(fitWallPatch(patch, a, b));
+    const lengths = 1 + Math.floor(rnd(seed, i + 3) * 2.4);
+    const reach = lengths * 0.25 + 0.2;
+    const x = b - a > reach * 2 ? a + reach + (b - a - reach * 2) * ((i + 0.15 + 0.7 * rnd(seed, i)) / n) : (a + b) / 2; // (each its own stretch of the wall, so no two lie through one another)
+    if (b - a > lengths * 0.5) {
+      const torn = tornPaper(-x, 0.8 + 1.0 * rnd(seed, i + 10), Math.min(H - 0.4, 3 + 1.2 * rnd(seed, i + 20)), lengths, seed * 3 + i * 5.3, k(PAPERTONE, 0.8 + 0.2 * rnd(seed, i + 4)));
+      for (const [g, to] of [[torn.sheet, sheets], [torn.back, backs]] as const) to.push(g.rotateY(Math.PI).translate(0, 0, z)); // (this frame looks at its wall: out of it is -z)
+    }
+    still.push(fitWallPatch(wallBlot(0.4 + 0.3 * rnd(seed, i + 30), x + 0.2, H - 1.1 - 1.2 * rnd(seed, i + 10), z - 0.012, k(SILVER, 0.6), seed + i, 0.4, 1, 1.6), a, b));
+  }
+  if (sheets.length) {
+    F('paper', merged(sheets));
+    F('cloth', merged(backs));
   }
   F('trim', merged(still));
 }

@@ -20,6 +20,7 @@ import { worldLayout } from '../world/placements';
 import { inDungeon, surface } from '../world/terrain';
 import { edgeShare, neighbourOf } from '../world/regionBlend';
 import { regionOfChunk, regionsNearChunk } from '../world/worldMap';
+import { localStone } from './localStone';
 import { groundFace, laidFace } from './groundFaces';
 import type { TextureKind } from './textures';
 import { createWorldMaterial } from './worldMaterial';
@@ -148,5 +149,5 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
   // 2026-12-23: each drawn with the ground painted for it (render/groundFaces.ts)
   const [face, laid] = [(r: RegionDef, k: TextureKind): TextureKind => groundFace(r.id, k), (r: RegionDef): TextureKind => laidFace((REGION_LAYOUTS[r.id] ?? REGION_LAYOUTS.hub).road)];
   const patchOf = (r: RegionDef): TextureKind | undefined => r.biome.patch && face(r, r.biome.patch);
-  done(new THREE.Mesh(geo, groundMaterial(face(region, region.biome.texture), floor ? laidFace(floor as TextureKind) : laid(region), patchOf(region), blended ? { texture: face(beside!.region, beside!.region.biome.texture), road: laid(beside!.region), patch: patchOf(beside!.region) } : undefined, floor ? null : region.id)));
+  done(new THREE.Mesh(geo, groundMaterial(face(region, region.biome.texture), floor ? (localStone(region.id, arenas[0].x, arenas[0].z).floor ?? laidFace(floor as TextureKind)) : laid(region), patchOf(region), blended ? { texture: face(beside!.region, beside!.region.biome.texture), road: laid(beside!.region), patch: patchOf(beside!.region) } : undefined, floor ? null : region.id)));
 }

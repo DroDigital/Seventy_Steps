@@ -13,7 +13,7 @@ import { hash2 } from '../core/rng';
 import { about, blade, cells, clamp01, colourAt, dab, drawsOf, ground, GROUND_SIZE, heightAt, lerp, once, settle, smooth, stone, texel, type GroundTile } from './groundPaint';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
 import { ramp, stones } from './textureGround';
-import type { TexelFn } from './textureMasonry';
+import type { TexelFn } from './textures';
 
 const N = GROUND_SIZE;
 const TAU = Math.PI * 2;

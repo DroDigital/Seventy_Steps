@@ -22,6 +22,8 @@ import { doorsOn, slab, stroke, wallOf, type Side } from './roomWalls';
 export interface HallOut extends Out {
   polishedWood: THREE.BufferGeometry[];
   cloth: THREE.BufferGeometry[];
+  paper: THREE.BufferGeometry[]; // wallpaper, its UVs its own (render/lore/tornPaper.ts)
+  wash: THREE.BufferGeometry[]; // stains in the wall's own face (render/wallWash.ts), gathered from the other groups by render/roomOwn.ts
 }
 
 type Spot = { x: number; z: number; r: number };

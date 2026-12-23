@@ -8,6 +8,7 @@
 
 import * as THREE from 'three';
 import { tint } from '../meshKit';
+import { wash } from '../wallWash';
 import type { Rgb } from '../palette';
 import type { RoomOwnFn } from '../roomOwn';
 import { grilleCaseGeos } from './shapesLairsB';
@@ -118,7 +119,11 @@ const parlour: RoomOwnFn = (x) => {
       L.add('shine', ...p.shine.map(w.g));
       k++;
     }
-    for (let j = 0; j < 4; j++) L.add('trim', w.g(bx(0.5 + (j % 3) * 0.4, 1.4 + (j % 2) * 0.8, 0.02, -7 + j * 4.3, 1.1 + (j % 3) * 0.6, 0.03, mul(SALT, 0.55)))); // the salt coming through
+    for (let j = 0; j < 4; j++) { // the salt coming through, risen from the floor (2026-12-23: it had been dark boards hung on the wall)
+      const s = -7 + j * 4.3 + ((j * 7 + side.length) % 5) * 0.2;
+      const [rx, ry] = [0.8 + (j % 3) * 0.3, 0.9 + (j % 2) * 0.5];
+      if (wallFree(x, side, s - rx, s + rx, 1.2)) L.add('trim', w.g(wash(rx, ry, s, ry * 0.85, 0.014, mul(SALT, 1.15), j * 3.7 + side.length, { strength: 0.6, foot: 0.7, rough: 0.9 })));
+    }
   }
   const move = { pivot: [0, L.h, 0] as const, axis: [1, 0, 0.3] as const, swing: 0.03, rate: 0.6 };
   L.sway('trim', move, ...strand(0, L.h, 0, 1.6, BRASS, 0.025, 4), turned([[0.001, 0], [0.24, 0.04], [0.3, 0.12], [0.06, 0.16]], 0, L.h - 1.9, 0, BRASS, 12));

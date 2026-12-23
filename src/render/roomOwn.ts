@@ -53,7 +53,7 @@ const WARM: Rgb = [0.86, 0.62, 0.34];
 export function roomOwn(d: DungeonLayout, r: RoomLayout, kit: DungeonKit, c: Rgb, at: Origin, avoid: readonly Spot[]): Dressed[] {
   const fn = ROOM_OWN[`${d.def.id}/${r.def.id}`];
   if (!fn && !DUNGEON_GREEBLES[d.def.id]) return [];
-  const out: HallOut = { wall: [], wood: [], beam: [], polishedWood: [], trim: [], glow: [], cloth: [], shine: [], faint: [] };
+  const out: HallOut = { wall: [], wood: [], beam: [], polishedWood: [], trim: [], glow: [], cloth: [], paper: [], wash: [], shine: [], faint: [] };
   const lit: Dressed[] = [];
   const floor = floorRange(r)[1];
   const lore = r.def.boss ? HALL_LORE[r.def.boss[0]!] : undefined;
@@ -65,7 +65,9 @@ export function roomOwn(d: DungeonLayout, r: RoomLayout, kit: DungeonKit, c: Rgb
   };
   fn?.(x);
   greeble(x, !!fn); // (2026-12-14: what lies at its walls' feet and grows there, by its dungeon's tale)
-  for (const list of Object.values(out) as THREE.BufferGeometry[][]) list.forEach((g, i) => isWash(g) && (list[i] = settleWash(g, c))); // (2026-12-14: a stain takes the room's stone at its rim, render/wallWash.ts)
+  const washes = (Object.values(out) as THREE.BufferGeometry[][]).flatMap((list) => list.filter(isWash)); // (2026-12-14: a stain takes the room's stone at its rim, render/wallWash.ts...
+  for (const key of Object.keys(out) as (keyof HallOut)[]) out[key] = out[key].filter((g) => !isWash(g));
+  out.wash = washes.map((g) => settleWash(g, c)); // ...and is drawn in the wall's own texture, whatever the room's stonework is of: in any other its rim shows (2026-12-23)
   const passages = roomPassages(d, r); // (2026-12-15: nothing it lays stands in a doorway's or a window's way; render/doorClear.ts)
   for (const [key, list] of Object.entries(out) as [keyof HallOut, THREE.BufferGeometry[]][]) out[key] = list.flatMap((g) => clearOfDoors(g, passages) ?? []);
   return [...dressGroups(out, kit, at), ...lit];

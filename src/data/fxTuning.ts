@@ -172,10 +172,28 @@ export const MATERIAL = {
     mere: [0.5, 40, 0], // (2026-12-23: the grounds of render/textureGroundFar.ts)
     lava: [0.34, 26, 0], // black glass
     cyclops: [0.2, 22, 0], // never dry
+    // (2026-12-23: what one place alone is built of, render/texturePlaces.ts)
+    obsidian: [0.4, 30, 0],
+    onyx: [0.3, 34, 0], // polished
+    marble: [0.16, 26, 0],
+    octa: [0.1, 18, 0], // worn by a hundred and fifty million years of feet
+    keyed: [0.12, 20, 0],
+    wrack: [0.34, 24, 0], // wet
+    encaustic: [0.2, 28, 0],
+    mosaic: [0.24, 30, 0],
+    tomette: [0.12, 18, 0.2], // waxed
+    boards: [0.05, 12, 0.2],
+    drowned: [0.34, 24, 0], // wet
+    mycel: [0.24, 14, 0], // slick
+    fungus: [0.16, 12, 0],
+    bone: [0.08, 14, 0],
+    starstone: [0.1, 16, 0], // soapstone
   } as Readonly<Record<string, readonly [number, number, number]>>, // (stone, rock, brick, slab, cobble, plaster and cloth: none. Stone is rough and drinks the light)
   // weathering by what a face is made of: rain's streaks down what stands upright, moss on its ledges
   grime: {
-    stone: [0.8, 0.55], rock: [0.5, 0.7], slab: [0.7, 0.5], cobble: [0.5, 0.6], setts: [0.5, 0.6], brick: [1, 0.4], clapboard: [1, 0.15], shingle: [0.6, 0.45], wood: [0.6, 0.2], bark: [0.6, 0.2], plaster: [0.9, 0],
+    stone: [0.8, 0.55], rock: [0.5, 0.7], slab: [0.7, 0.5], cobble: [0.5, 0.6], setts: [0.5, 0.6], brick: [1, 0.4], clapboard: [1, 0.15], shingle: [0.6, 0.45], wood: [0.6, 0.2], boards: [0.8, 0.25],
+    hewn: [0.7, 0.55], rubble: [0.7, 0.6], basalt: [0.6, 0.35], elder: [0.7, 0.4], frieze: [0.6, 0.35], onyx: [0.3, 0.15], drowned: [0.5, 0.6], wrack: [0.3, 0.6], marble: [0.5, 0.25], starstone: [0.35, 0.35], bone: [0.5, 0.2],
+    bark: [0.6, 0.2], plaster: [0.9, 0],
   } as Readonly<Record<string, readonly [number, number]>>,
   // a realm's roads: cobbles gone, dirt drifted in, water standing in the hollows, how ragged the edge is (0..1 each; a realm not named takes `road`)
   road: [0.35, 0.5, 0.3, 0.3] as const,

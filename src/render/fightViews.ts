@@ -20,6 +20,7 @@ import { attackLook, isThemed } from './attackLook';
 import { createBoltViews } from './boltViews';
 import { box, tileUv, tint } from './meshKit';
 import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
+import { trueUv } from './trueUv';
 import { createWorldMaterial } from './worldMaterial';
 import { keptLampSpots } from '../systems/keptLamps';
 
@@ -48,7 +49,7 @@ function lamp(): THREE.Group {
   const root = new THREE.Group();
   const iron = scaleRgb(BASE.charcoal, 1.6);
   const post = mergeGeometries([box(0.14, 2.2, 0.14, 0, 1.1, 0, iron), box(0.5, 0.08, 0.5, 0, 2.2, 0, iron), box(0.5, 0.08, 0.5, 0, 2.75, 0, iron)]);
-  root.add(new THREE.Mesh(post, createWorldMaterial({ texture: 'stone', vertexColors: true })));
+  root.add(new THREE.Mesh(post, createWorldMaterial({ texture: 'hewn', vertexColors: true })));
   const flame = new THREE.Mesh(box(0.22, 0.36, 0.22, 0, 2.47, 0, mixRgb(BASE.bone, BASE.rust, 0.25)), createWorldMaterial({ texture: 'cloth', emissive: 1, vertexColors: true }));
   // its circle of light on the floor (2026-12-14: it flickered against a hall's floor and its inlay as one moved; unsnapped, as the floor is, and drawn nearer than it lies, as an inlay is)
   const pool = createWorldMaterial({ texture: 'slab', uvScale: [6, 6], emissive: 0.22, vertexColors: true, vertexSnap: false });
@@ -97,7 +98,7 @@ function abyss(f: Fight): THREE.Group {
   const floor = tint(flat(f.arena.radius, 48), scaleRgb(BASE.charcoal, 0.4));
   root.add(new THREE.Mesh(floor, createWorldMaterial({ texture: 'rot', uvScale: [f.arena.radius / 2, f.arena.radius / 2], uvScroll: [0.02, -0.03], emissive: 0.15, vertexColors: true })));
   const stones = platformsOf(f).map((p) => tint(new THREE.CylinderGeometry(REALITY.platformRadius, REALITY.platformRadius, 0.3, 16).translate(p.x - f.arena.x, 0.1, p.z - f.arena.z), scaleRgb(BASE.seaGrey, 1.8)));
-  const platforms = new THREE.Mesh(mergeGeometries(stones), createWorldMaterial({ texture: 'stone', seed: 5, emissive: 0.25, vertexColors: true }));
+  const platforms = new THREE.Mesh(mergeGeometries(stones), createWorldMaterial({ texture: 'hewn', seed: 5, emissive: 0.25, vertexColors: true }));
   platforms.name = 'platforms';
   root.add(platforms);
   root.position.set(f.arena.x, 0, f.arena.z);
@@ -110,7 +111,7 @@ function monolith(): THREE.Group {
   const root = new THREE.Group();
   root.add(new THREE.Mesh(tileUv(box(w, h, w, 0, h / 2, 0, scaleRgb(BASE.charcoal, 2.2), 0.5), w, h), createWorldMaterial({ texture: 'stone', seed: 9, vertexColors: true })));
   const bands = [1.2, 2.6, 4.4, 6.1].map((y) => box(w + 0.1, 0.1, w + 0.1, 0, y, 0, ANOMALY.purple)); // 5 cm proud: nearer, the PS1's snapping sank them into the stone (round 19)
-  root.add(new THREE.Mesh(mergeGeometries(bands), createWorldMaterial({ texture: 'stone', emissive: 0.8, vertexColors: true })));
+  root.add(new THREE.Mesh(mergeGeometries(bands), createWorldMaterial({ texture: 'hewn', emissive: 0.8, vertexColors: true })));
   return root;
 }
 
@@ -120,8 +121,8 @@ function ship(): THREE.Group {
   const hull = [box(3.4, 1.6, 11, 0, 0.8, 0, wood, 1), box(2.2, 1.2, 2.4, 0, 0.9, 6.4, wood), box(3.5, 0.25, 11.1, 0, 1.2, 0, BASE.rust), box(2.4, 1.4, 3.2, 0, 2.3, -1.5, BASE.bone, 1)];
   const iron = [box(0.6, 2.2, 0.6, 0, 3.1, 0.8, scaleRgb(BASE.charcoal, 1.4)), box(0.18, 8, 0.18, 0, 5.6, 2.8, scaleRgb(BASE.rust, 1.2))];
   const root = new THREE.Group();
-  root.add(new THREE.Mesh(mergeGeometries(hull), createWorldMaterial({ texture: 'wood', uvScale: [0.5, 0.5], vertexColors: true })));
-  root.add(new THREE.Mesh(mergeGeometries(iron), createWorldMaterial({ texture: 'stone', finish: 'metal', vertexColors: true })));
+  root.add(new THREE.Mesh(trueUv(mergeGeometries(hull), 1), createWorldMaterial({ texture: 'wood', vertexColors: true })));
+  root.add(new THREE.Mesh(mergeGeometries(iron), createWorldMaterial({ texture: 'hewn', finish: 'metal', vertexColors: true })));
   return root;
 }
 

@@ -17,7 +17,7 @@ export type RoofForm = 'gable' | 'steep' | 'gambrel' | 'saltbox' | 'hip' | 'mans
 export interface HouseShell {
   roofs: readonly RoofForm[]; // the forms its rooms take, one chosen for each room by its place
   roof: Vec3; // the shingles' or slates' tint
-  clad: 'clapboard' | 'brick' | 'stone' | 'wood'; // what its outer walls are faced with outside
+  clad: 'clapboard' | 'brick' | 'stone' | 'boards'; // what its outer walls are faced with outside
   cladTint: Vec3;
   trim: Vec3; // window frames, corner boards, the door's hood
   storey: readonly [number, number]; // metres an attic storey may rise over a room's walls, least and most
@@ -49,7 +49,7 @@ export const DUNGEON_HOUSES: Readonly<Record<string, Partial<HouseShell>>> = {
   // a house shunned for a lifetime, its boards silvered and its windows nailed shut
   deserted_house: { roofs: ['gable', 'saltbox'], roof: [0.48, 0.46, 0.44], cladTint: [0.56, 0.55, 0.53], boarded: 0.7, lit: 0, shutters: 0.2, chimneys: 0.35 },
   // the Whateleys' farmhouse, its upper storey boarded up and gutted for what grew in it
-  whateley_farm: { roofs: ['saltbox', 'gable', 'gable'], roof: [0.44, 0.4, 0.36], clad: 'wood', cladTint: [0.5, 0.44, 0.38], boarded: 0.8, lit: 0, shutters: 0, storey: [0, 1.6], chimneys: 0.3 },
+  whateley_farm: { roofs: ['saltbox', 'gable', 'gable'], roof: [0.44, 0.4, 0.36], clad: 'boards', cladTint: [0.5, 0.44, 0.38], boarded: 0.8, lit: 0, shutters: 0, storey: [0, 1.6], chimneys: 0.3 },
   // the Waite house on Washington Street: a decayed gambrel of the old shipowners, salt-grey
   waite_house: { roofs: ['gambrel', 'hip', 'gambrel'], roof: [0.44, 0.48, 0.48], cladTint: [0.54, 0.6, 0.6], trim: [0.6, 0.64, 0.62], boarded: 0.5, lit: 0.05, shutters: 0.6, storey: [1, 3] },
   // Akeley's farmhouse: white once, its windows lit late, under the wooded hills
@@ -86,7 +86,8 @@ export function houseShell(dungeon: string, kit: KitId): HouseShell | null {
 export interface BarrowLook {
   front: 'castle' | 'trilith' | 'mausoleum' | 'outhouse' | 'vault' | 'cyclopean' | 'reef';
   wings: 'ashlar' | 'slabs' | 'rubble';
-  stuff: 'stone' | 'brick' | 'rock' | 'slab';
+  stuff: 'stone' | 'brick' | 'rock' | 'hewn'; // ('hewn': each block of it one stone, no wall of it laid in courses)
+  courses?: 'stone' | 'rubble'; // how its walls of stone are laid (2026-12-23: as its cellars are, data/dungeonSkins.ts); dressed ashlar unless it says
   tint: Vec3; // its masonry's colour
   crown?: 'keep' | 'blacktower' | 'steeple' | 'ring' | 'chimney' | 'monoliths';
   things?: readonly (readonly [model: string, weight: number])[]; // baked models scattered on the hill and at its foot
@@ -96,13 +97,13 @@ export interface BarrowLook {
 
 export const BARROWS: Readonly<Record<string, BarrowLook>> = {
   // "The Alchemist": the counts' château on its hill, all but one of its towers fallen, its cellars under it
-  alchemist_cellars: { front: 'castle', wings: 'ashlar', stuff: 'stone', tint: [0.62, 0.57, 0.5], crown: 'keep', things: [['rn_wall_broken', 2], ['tp_rubble_1', 2], ['tp_rubble_2', 2]], count: 14 },
+  alchemist_cellars: { front: 'castle', wings: 'ashlar', stuff: 'stone', courses: 'rubble', tint: [0.62, 0.57, 0.5], crown: 'keep', things: [['rn_wall_broken', 2], ['tp_rubble_1', 2], ['tp_rubble_2', 2]], count: 14 },
   // "The Outsider": "one black tower which reached above the trees into the unknown outer sky, but that was partly ruined"
   outsider_crypt: { front: 'trilith', wings: 'slabs', stuff: 'rock', tint: [0.36, 0.37, 0.38], crown: 'blacktower', things: [['grave_broken', 2], ['grave_round', 1], ['gy_stone_7', 2], ['tp_rubble_1', 1]], count: 12 },
   // "The Hound": the old Holland churchyard, "the ancient grave", its "antique ivied church pointing a huge spectral finger at the livid sky"
   hound_churchyard: { front: 'mausoleum', wings: 'ashlar', stuff: 'brick', tint: [0.6, 0.52, 0.47], crown: 'steeple', things: [['gy_stone_1', 3], ['gy_stone_4', 3], ['gy_stone_7', 3], ['grave_cross', 2], ['grave_wide', 1], ['grave_broken', 2]], count: 42 },
   // "The Statement of Randolph Carter": "a repellent array of antique slabs, urns, cenotaphs, and mausolean facades; all crumbling, moss-grown, and moisture-stained"
-  swamp_tomb: { front: 'mausoleum', wings: 'slabs', stuff: 'stone', tint: [0.5, 0.56, 0.47], crown: 'ring', things: [['gy_grave', 3], ['urn', 2], ['gy_stone_4', 2], ['grave_wide', 2], ['px_obelisk_s', 1], ['grave_broken', 2]], count: 30 },
+  swamp_tomb: { front: 'mausoleum', wings: 'slabs', stuff: 'stone', courses: 'rubble', tint: [0.5, 0.56, 0.47], crown: 'ring', things: [['gy_grave', 3], ['urn', 2], ['gy_stone_4', 2], ['grave_wide', 2], ['px_obelisk_s', 1], ['grave_broken', 2]], count: 30 },
   // "The Shadow over Innsmouth": what the Deep Ones raised, come up through Devil Reef
   yhanthlei: { front: 'reef', wings: 'rubble', stuff: 'rock', tint: [0.42, 0.52, 0.5], crown: 'monoliths', things: [['yh_coral_a', 2], ['yh_coral_b', 2], ['yh_coral_c', 2]], count: 26 },
   // "The Case of Charles Dexter Ward": the Pawtuxet farm's "great stone outbuilding, with only high narrow slits for windows"
@@ -112,5 +113,5 @@ export const BARROWS: Readonly<Record<string, BarrowLook>> = {
   // "The Dunwich Horror": the hill itself, its paths open to the sky between crags; the stones stand within, on its crown
   sentinel_hill: { front: 'trilith', wings: 'rubble', stuff: 'rock', tint: [0.5, 0.5, 0.45], things: [], count: 0 },
   // "The Shadow out of Time": the blocks of the Great Race's city standing out of the Australian sand
-  archives: { front: 'cyclopean', wings: 'slabs', stuff: 'slab', tint: [0.5, 0.46, 0.43], crown: 'monoliths', things: [], count: 0 },
+  archives: { front: 'cyclopean', wings: 'slabs', stuff: 'hewn', tint: [0.5, 0.46, 0.43], crown: 'monoliths', things: [], count: 0 },
 };

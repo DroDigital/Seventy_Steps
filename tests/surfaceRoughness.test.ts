@@ -46,14 +46,14 @@ describe('roughness in the original world lighting', () => {
     expect(profile(trim)[1]).toBeGreaterThan(0);
   });
 
-  it('gives the Alert’s ironwork the metal finish while preserving its original stone pattern', () => {
+  it('gives the Alert’s ironwork the metal finish, on one dressed stone and no wall’s courses (2026-12-23)', () => {
     const game = createGame({ creature: 'cthulhu' });
     const scene = new Scene();
     spawnProp(game, game.player.id, 'ship', { x: 0, z: 0 });
     createFightViews(scene, game).update(1, 0);
     const materials: ShaderMaterial[] = [];
     scene.traverse(o => { if (o instanceof Mesh) materials.push(o.material); });
-    const iron = materials.find(m => m.uniforms?.uMap?.value === createTexture('stone', 1))!;
+    const iron = materials.find(m => m.uniforms?.uMap?.value === createTexture('hewn', 1))!;
     expect(profile(iron)[1]).toBe(profile(propMaterial('metal'))[1]);
     expect(iron.uniforms.uGloss.value.x).toBe(0);
   });
@@ -67,7 +67,7 @@ describe('roughness in the original world lighting', () => {
     const options: WorldMaterialOptions[] = [
       { texture: 'water' }, { texture: 'parquet' }, { texture: 'tile' }, { texture: 'wood', finish: 'polished' },
       { texture: 'cloth', neutralCloth: true }, { texture: 'cloth', opacity: 0.8 }, { texture: 'cloth', character: 'player' },
-      { texture: 'wood', gloss: [0.8, 70, 0] }, { texture: 'stone', emissive: 0.2 },
+      { texture: 'wood', gloss: [0.8, 70, 0] }, { texture: 'stone', emissive: 0.5 }, // (2026-12-23: it was 0.2; what glows no more than 0.3 is stone with a sheen, and keeps its relief and its roughness)
     ];
     const props = ['glass', 'glassware', 'liquid', 'mirror', 'pane', 'wax'] as const;
     for (const m of [...options.map(createWorldMaterial), ...props.map(k => propMaterial(k)), doorParts(DOOR_LOOKS.marble!, 2, 3).solid]) {

@@ -83,8 +83,23 @@ export function weather(g: THREE.BufferGeometry, amount: number, seed: number): 
   return g;
 }
 
+/** A pitched face's texture laid along the slope: its courses level, however the roof is turned (2026-12-23: by where it is on the map, the shingles of every other roof ran up it). */
+function slopeUv(g: THREE.BufferGeometry, metres: number): THREE.BufferGeometry {
+  const [pos, normal, uv] = [g.getAttribute('position'), g.getAttribute('normal'), g.getAttribute('uv')];
+  for (let i = 0; i < pos.count; i++) {
+    const up = normal.getY(i) < 0 ? -1 : 1; // (a face and its other side alike)
+    const [nx, ny, nz] = [normal.getX(i) * up, normal.getY(i) * up, normal.getZ(i) * up];
+    const flat = Math.hypot(nx, nz);
+    if (flat < 0.12 || ny < 0.12) continue; // level, or a wall: as it was
+    const [ax, az] = [nz / flat, -nx / flat]; // along the slope, level
+    const [x, y, z] = [pos.getX(i), pos.getY(i), pos.getZ(i)];
+    uv.setXY(i, (x * ax + z * az) / metres, (y * flat - ((x * nx + z * nz) / flat) * ny) / metres);
+  }
+  return g;
+}
+
 /** Positions of triangles, drawn both ways round, into a geometry with flat normals and world UVs; split and weathered (`mottle`, 0: one flat colour). */
-export function twoSided(tris: number[], c: Rgb, metres = 3, mottle = 0.35): THREE.BufferGeometry {
+export function twoSided(tris: number[], c: Rgb, metres = 2, mottle = 0.35): THREE.BufferGeometry {
   const pos: number[] = [];
   const src = mottle > 0 ? subdivide(tris, 2.4) : tris;
   for (let i = 0; i < src.length; i += 9) {
@@ -95,7 +110,7 @@ export function twoSided(tris: number[], c: Rgb, metres = 3, mottle = 0.35): THR
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
   g.computeVertexNormals();
-  const out = tint(worldUv(g, { x: 0, z: 0 }, metres), c);
+  const out = tint(slopeUv(worldUv(g, { x: 0, z: 0 }, metres), metres), c);
   return mottle > 0 ? weather(out, mottle, Math.round(metres * 17)) : out;
 }
 

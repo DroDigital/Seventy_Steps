@@ -11,7 +11,7 @@ import { fbm, valueNoise } from '../core/noise';
 import { hash2 } from '../core/rng';
 import { about, blade, cells, clamp01, colourAt, dab, drawsOf, fallen, ground, GROUND_SIZE, heightAt, LEAF_FORMS, lerp, once, settle, smooth, stone, texel, twig, type GroundTile } from './groundPaint';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
-import type { TexelFn } from './textureMasonry';
+import type { TexelFn } from './textures';
 
 const N = GROUND_SIZE;
 const TAU = Math.PI * 2;

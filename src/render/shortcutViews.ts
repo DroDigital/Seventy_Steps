@@ -19,6 +19,7 @@ import type { GameAudio } from './audio/gameAudio';
 import { doorParts, GRILLE_DEPTH } from './doorShapes';
 import { pose } from './doorViews';
 import { box } from './meshKit';
+import { trueUv } from './trueUv';
 import { createWorldMaterial } from './worldMaterial';
 
 const MAKE = 70; // metres: nearer than this a door is made...
@@ -40,7 +41,6 @@ interface View {
 }
 
 const ease = (k: number): number => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
-// Keep the original painted pattern on the hardware, but give its highlights the iron finish.
 const barOptions = { texture: 'wood', seed: 8, vertexColors: true, vary: 0.4 } as const;
 let beamMaterial: THREE.ShaderMaterial | undefined;
 let ironMaterial: THREE.ShaderMaterial | undefined;
@@ -49,13 +49,13 @@ const IRON: [number, number, number] = [0.42, 0.4, 0.43];
 
 /** The bar of a door `w` wide, in the doorway's frame (local -z is the side it is opened from), as a group the update moves. */
 function barOf(look: ShortcutLook, w: number): { bar: THREE.Group; fixed: THREE.Group } {
-  const iron = ironMaterial ??= createWorldMaterial({ ...barOptions, finish: 'metal' });
+  const iron = ironMaterial ??= createWorldMaterial({ ...barOptions, texture: 'hewn', finish: 'metal' });
   const material = look.bar === 'beam' ? (beamMaterial ??= createWorldMaterial(barOptions)) : iron;
   const g = new THREE.Group();
   const fixed = new THREE.Group(); // what stays on the wall when the bar is worked (2026-12-14: a beam's brackets had gone with it, and hung in the air)
   const add = (geo: THREE.BufferGeometry): void => void g.add(new THREE.Mesh(geo, material));
   if (look.bar === 'beam') {
-    add(box(w + 0.7, 0.22, 0.16, 0, 0, 0, WOOD));
+    add(trueUv(box(w + 0.7, 0.22, 0.16, 0, 0, 0, WOOD), barOptions.seed));
     const home = barHome(look, w);
     for (const s of [-1, 1]) fixed.add(new THREE.Mesh(box(0.1, 0.34, 0.3, s * (w / 2 + 0.12), home.y, home.z + 0.06, IRON), iron)); // its brackets' outer arms (the bar lies in them)
   } else if (look.bar === 'bolt') {

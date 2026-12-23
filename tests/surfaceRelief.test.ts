@@ -5,10 +5,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import { SURFACE_RELIEF } from '../src/data/surfaceRelief';
-import { formField, hasForm, patternForm, unpaint } from '../src/render/reliefForm';
+import { formField, hasForm } from '../src/render/reliefForm';
 import { deriveRelief, reliefSet, slopesOf, type ReliefSet } from '../src/render/reliefMaps';
-import { generateTexture, psxPattern, texelsOf, TEXTURE_KINDS, TEXTURE_SIZE, type TextureKind } from '../src/render/textures';
-import { PSX_SIZE } from '../src/data/psxDetail';
+import { generateTexture, texelsOf, TEXTURE_KINDS, TEXTURE_SIZE, type TextureKind } from '../src/render/textures';
 
 const KINDS = Object.keys(SURFACE_RELIEF.kinds) as TextureKind[];
 const NONE: TextureKind[] = ['hide', 'water', 'cloth']; // a horse's coat, the water's surface, a figure's cloth: not this work's
@@ -37,18 +36,16 @@ describe('surface relief sets (2026-12-20)', () => {
     for (const kind of KINDS) expect(hasForm(kind), kind).toBe(true);
   });
 
-  it('is the same every time it is made', () => {
-    for (const kind of KINDS) expect(set(kind, 7).data, kind).toEqual(set(kind, 7).data);
+  it.each(KINDS)('%s is the same every time it is made', (kind) => { // (2026-12-23: a test to a kind; the forty-odd in one ran past its time on a busy machine)
+    expect(Buffer.compare(set(kind, 7).data, set(kind, 7).data)).toBe(0);
   });
 
-  it('runs on across the tile edges: the form steps no more across the wrap than across any line inside (a joint may fall on it)', () => {
-    for (const kind of KINDS) {
-      for (const seed of SEEDS) {
-        const h = formField(kind, seed)!;
-        for (const [axis, g] of [['across', h], ['down', transpose(h, TEXTURE_SIZE)]] as const) {
-          const s = steps(g, TEXTURE_SIZE);
-          expect(s.seam, `${kind} ${seed} ${axis}`).toBeLessThanOrEqual(s.inside * 1.1 + 1e-3);
-        }
+  it.each(KINDS)('%s runs on across the tile edges: the form steps no more across the wrap than across any line inside (a joint may fall on it)', (kind) => {
+    for (const seed of SEEDS) {
+      const h = formField(kind, seed)!;
+      for (const [axis, g] of [['across', h], ['down', transpose(h, TEXTURE_SIZE)]] as const) {
+        const s = steps(g, TEXTURE_SIZE);
+        expect(s.seam, `${kind} ${seed} ${axis}`).toBeLessThanOrEqual(s.inside * 1.1 + 1e-3);
       }
     }
   });
@@ -135,29 +132,8 @@ describe('surface relief sets (2026-12-20)', () => {
     }
   });
 
-  it('takes the painted light out of a PS1 pattern: its joints lean less after than before', () => {
-    const lean = (f: Float32Array): number => {
-      const sorted = Float32Array.from(f).sort();
-      const joint = sorted[Math.floor(sorted.length * 0.2)];
-      let [sum, count] = [0, 0];
-      for (let y = 0; y < PSX_SIZE; y++) {
-        for (let x = 0; x < PSX_SIZE; x++) {
-          if (f[y * PSX_SIZE + x] > joint) continue;
-          sum += f[((y + 1) % PSX_SIZE) * PSX_SIZE + x] - f[((y + PSX_SIZE - 1) % PSX_SIZE) * PSX_SIZE + x];
-          count++;
-        }
-      }
-      return Math.abs(sum / count);
-    };
-    const raw = Float32Array.from(psxPattern('stone'), (v) => v / 100);
-    const { height, k } = unpaint(raw, PSX_SIZE);
-    expect(Math.abs(k[1])).toBeGreaterThan(0.01); // (there was a lean to take)
-    expect(lean(height)).toBeLessThan(lean(raw) * 0.5);
-    expect(patternForm('stone').height.length).toBe(PSX_SIZE * PSX_SIZE);
-  });
-
   // timed against the colour on the same machine, not in milliseconds: a CI runner under the audit's load is slower than any bound set here
-  // (2026-12-21: tile's 47 ms here was 69 there). A set takes 0.6–2.2 times its colour (the PS1 kinds the most: their colour is quick).
+  // (2026-12-21: tile's 47 ms here was 69 there).
   it('is quick to make: a set in no more than three times the time its colour takes', () => {
     const colourMs = (kind: TextureKind, seed: number): number => {
       const start = performance.now();

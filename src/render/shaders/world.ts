@@ -309,7 +309,7 @@ uniform float uWet; // how soaked the ground is, 0..1 (weather.ts; round 34)
 uniform float uDamp; // round 113: how wet a drowned hall's floor stands, 0..1 (render/wetSheen.ts)
 uniform vec3 uLightColor;
 uniform vec2 uSheen;
-uniform float uCoatOn; // 1: this material takes the realm's coat (render/worldMaterial.ts: what is a prop of stone, wood or cloth)
+uniform float uCoatOn; // how much of the realm's coat this material takes: 1 all, less what is walked on, 0 none (render/worldMaterial.ts: what is a prop of stone, wood or cloth)
 uniform vec3 uCoatCol; // round 80: what lies on the stones of the realm (data/coats.ts, render/coat.ts): the matter on what faces up and into the wind...
 uniform vec3 uCoatStain; // ...what a stained surface's colour is multiplied by...
 uniform vec4 uCoatA; // ...how much of what faces up, what faces the wind and what lies below the line it covers; and how much of it there is now (0: none)
@@ -720,7 +720,7 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
     float cap = uCoatA.x * smoothstep(0.4, 0.75, n.y + (cn - 0.5) * 0.7);
     float windward = max(dot(n.xz, -uWindDir), 0.0) * (1.0 - n.y); // faces turned into the wind the grass leans from (round 125: the realm's own)
     float film = uCoatA.y * smoothstep(0.2, 0.55, windward + (cn - 0.5) * 0.8);
-    float cover = clamp(max(cap, film), 0.0, 1.0) * uCoatA.w;
+    float cover = clamp(max(cap, film), 0.0, 1.0) * uCoatA.w * uCoatOn;
     if (relH >= 0.0) cover = mix(cover, fillShare(min(cover * ${SURFACE_RELIEF.coat.level.toFixed(3)}, ${(1 + SURFACE_RELIEF.blend).toFixed(3)}), relH), reliefK * ${SURFACE_RELIEF.coat.share.toFixed(3)}); // (2026-12-21, the review: it lies in the relief's hollows first, the crests showing through: shaders/relief.ts fillShare)
     tex = mix(tex, uCoatCol * (0.95 + 0.7 * dot(tex, vec3(0.333))), cover); // (the stone's own light and dark still show through a little)
     float above = vWorld.y + (cn - 0.5) * uCoatLine.z - uCoatLine.x; // metres above the stain's line, wandering

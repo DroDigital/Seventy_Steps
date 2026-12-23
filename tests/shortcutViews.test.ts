@@ -24,7 +24,7 @@ it('keeps the shortcut bolt against the left grille as it retracts and swings op
   const bolt = left.children.find((o) => o instanceof THREE.Group)!;
   const shaft = bolt.children[0] as THREE.Mesh;
   const boltMaterial = shaft.material as THREE.ShaderMaterial;
-  expect(boltMaterial.uniforms.uMap.value).toBe(createTexture('wood', 8));
+  expect(boltMaterial.uniforms.uMap.value).toBe(createTexture('hewn', 8)); // (2026-12-23: iron wore the beam's grain)
   expect(boltMaterial.uniforms.uGlossVariation.value[1]).toBe(propMaterial('metal').uniforms.uGlossVariation.value[1]);
   grille.geometry.computeBoundingBox();
   shaft.geometry.computeBoundingBox();
@@ -57,8 +57,9 @@ it('keeps iron brackets distinct from the timber beam they support', () => {
   expect(fixed.children).toHaveLength(2);
   for (const bracket of fixed.children) {
     const iron = (bracket as THREE.Mesh).material as THREE.ShaderMaterial;
-    expect(iron.uniforms.uMap.value).toBe(beam.uniforms.uMap.value);
-    expect(iron.uniforms.uGloss.value).toEqual(beam.uniforms.uGloss.value);
+    expect(iron.uniforms.uMap.value).toBe(createTexture('hewn', 8));
+    expect(beam.uniforms.uMap.value).toBe(createTexture('wood', 8));
+    expect(iron.uniforms.uGloss.value).toEqual(propMaterial('dressing').uniforms.uGloss.value); // (its texture's own, as every finish keeps it)
     expect(iron.uniforms.uGlossVariation.value[1]).toBe(propMaterial('metal').uniforms.uGlossVariation.value[1]);
   }
 });

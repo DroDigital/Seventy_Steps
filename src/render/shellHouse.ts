@@ -50,8 +50,8 @@ export function houseRoom(d: DungeonLayout, r: RoomLayout, look: HouseShell, see
   const [pitch, most] = PITCH[form];
   const rise = Math.min(most * (big ? 1.25 : 1), ((b1 - b0) / 2) * pitch * (0.9 + 0.25 * roll(seed, r, 5)));
   const pieces = roofPieces(spot, form, rise);
-  out.push({ texture: 'shingle', geo: twoSided(pieces.roof, look.roof, 3) });
-  const cladTex = look.clad === 'stone' ? 'stone' : look.clad;
+  out.push({ texture: 'shingle', geo: twoSided(pieces.roof, look.roof) });
+  const cladTex = look.clad;
   if (pieces.gables.length) out.push({ texture: cladTex, geo: twoSided(pieces.gables, scaleRgb(look.cladTint, 0.92), 2) });
   if (storey > 0.2) out.push(...attic(r, face, top(r), y0, look, seed, next));
   const at = (a: number, b: number): [number, number] => (alongX ? [r.x + a, r.z + b] : [r.x + b, r.z + a]);
@@ -69,7 +69,7 @@ export function houseRoom(d: DungeonLayout, r: RoomLayout, look: HouseShell, see
     const head = y0 + rise + 1.3 + roll(seed, r, 9) * 1.2;
     const [cx, cz] = at(along, across);
     out.push({ texture: 'brick', geo: box(1.15, head - foot, 1.15, cx, (head + foot) / 2, cz, [0.62, 0.5, 0.44], 1) });
-    out.push({ texture: 'stone+', geo: box(1.45, 0.22, 1.45, cx, head + 0.11, cz, [0.46, 0.46, 0.46]) });
+    out.push({ texture: 'hewn+', geo: box(1.45, 0.22, 1.45, cx, head + 0.11, cz, [0.46, 0.46, 0.46]) });
   }
   if (entrance && look.tower) out.push(...tower(look, r, alongX, a0, a1, y0 + rise, seed));
   return out;
@@ -78,7 +78,7 @@ export function houseRoom(d: DungeonLayout, r: RoomLayout, look: HouseShell, see
 /** An attic storey's walls over a room's own, `face` out from its middle, from the walls' top to its roof's eaves; windows on the sides with outside beyond. */
 function attic(r: RoomLayout, face: number, from: number, to: number, look: HouseShell, seed: number, next: (dx: number, dz: number) => boolean): ShellPiece[] {
   const out: ShellPiece[] = [];
-  const cladTex = look.clad === 'stone' ? 'stone' : look.clad;
+  const cladTex = look.clad;
   for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
     const alongX = dz !== 0;
     const fixed = alongX ? r.z + dz * face : r.x + dx * face;
@@ -106,7 +106,7 @@ function tower(look: HouseShell, r: RoomLayout, alongX: boolean, a0: number, a1:
   const foot = ridge - (kind === 'steeple' ? 4 : 1.6);
   const head = ridge + (kind === 'steeple' ? 6.5 : kind === 'cupola' ? 2.6 : 2.2);
   const wall = kind === 'steeple' ? look.cladTint : look.trim;
-  out.push({ texture: kind === 'steeple' ? (look.clad === 'stone' ? 'stone' : look.clad) : 'wood', geo: box(w, head - foot, w, cx, (head + foot) / 2, cz, wall, 1) });
+  out.push({ texture: kind === 'steeple' ? (look.clad) : 'boards', geo: box(w, head - foot, w, cx, (head + foot) / 2, cz, wall, 1) });
   const louvre = Math.min(1.8, (head - foot) * 0.4);
   for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
     const f: WallFrame = { alongX: dz !== 0, face: dz !== 0 ? cz + (dz * w) / 2 : cx + (dx * w) / 2, sign: dz !== 0 ? dz : dx, a0: 0, a1: 0, y0: foot, y1: head };
@@ -114,7 +114,7 @@ function tower(look: HouseShell, r: RoomLayout, alongX: boolean, a0: number, a1:
   }
   out.push({ texture: 'wood+', geo: box(w + 0.5, 0.3, w + 0.5, cx, head + 0.15, cz, scaleRgb(look.trim, 0.85)) });
   const cap = kind === 'steeple' ? 11 : kind === 'cupola' ? 2.4 : 1.8;
-  out.push({ texture: 'shingle', geo: twoSided(pyramid(cx, head + 0.3, cz, w + (kind === 'steeple' ? 0 : 0.6), cap), scaleRgb(look.roof, 0.9), 3) });
+  out.push({ texture: 'shingle', geo: twoSided(pyramid(cx, head + 0.3, cz, w + (kind === 'steeple' ? 0 : 0.6), cap), scaleRgb(look.roof, 0.9)) });
   return out;
 }
 

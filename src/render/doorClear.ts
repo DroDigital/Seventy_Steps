@@ -98,7 +98,7 @@ function enters(tri: Vert[], p: Passage): boolean {
 }
 
 /** Each triangle's connected piece: triangles that share a point are one piece. */
-function pieces(count: number, p: ArrayLike<number>): Int32Array {
+export function pieces(count: number, p: ArrayLike<number>): Int32Array {
   const root = new Int32Array(count).map((_, t) => t);
   const find = (t: number): number => {
     while (root[t] !== t) t = root[t] = root[root[t]!]!;
