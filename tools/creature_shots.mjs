@@ -11,6 +11,7 @@
  *   cut <the investigator's move> [--kill] [--frames 2,8,18] [--view q34] [--wide]   he strikes it: so many frames after the blow lands
  *   --h, --aim: the lens's height and where it looks (metres): lower for a small body
  *   --gap 14 --dist 30 --dists 20,40,80: a colossus: the two stood further apart, the lens further off (2026-12-07)
+ *   --alone: no sprite beside it, the model in the picture's middle (2026-12-23: a body whose sprite is no reference for it)
  *   --sanity 10: the investigator's mind held there (a creature only a sunken mind sees, `hidden`, is then drawn; its distortion stays off)
  *   --realm dreamlands [--roof]: the arena in that realm's own colours and light (data/looks.ts), under a roof with --roof: a blow's light goes through the realm's palette, and the arena's is the hub's (2026-12-22)
  *   --phase 2: its fight held in its third phase (0 is the first): a body whose later phases have clips of their own (`idle@1`, `phase@2`: data/modelStages.ts) strikes with them (2026-12-22)
@@ -34,7 +35,8 @@ const light = flag('--light', 'moon');
 const zoom = Number(flag('--zoom', scale >= 2 ? '2' : '3'));
 const H = (h) => Number(flag('--h', h)); // the lens's height and the height it looks at: a small body (a swarm) wants them lower
 const AIM = (y) => Number(flag('--aim', y));
-const GAP = Number(flag('--gap', '2.6')); // metres between the model and its sprite: a colossus wants its own breadth and more (with --dist, --h, --aim; a blockout's distances by --dists)
+const ALONE = args.includes('--alone');
+const GAP = ALONE ? 0 : Number(flag('--gap', '2.6')); // metres between the model and its sprite: a colossus wants its own breadth and more (with --dist, --h, --aim; a blockout's distances by --dists)
 mkdirSync(out, { recursive: true });
 
 const pw = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
@@ -68,7 +70,7 @@ if (realm) {
   }, { realm, roof });
 }
 
-const stage = await page.evaluate(async ({ creature, variant, scale, bright, world, sanity, phase }) => {
+const stage = await page.evaluate(async ({ creature, variant, scale, bright, world, sanity, phase, alone }) => {
   const { worldUniforms } = await import('/src/render/worldMaterial.ts');
   const { spawnCreature } = await import('/src/systems/creatures.ts');
   const g = window.game;
@@ -96,6 +98,7 @@ const stage = await page.evaluate(async ({ creature, variant, scale, bright, wor
   const minds = new Map([model, sprite].map((id) => [id, c.brain.get(id)]).filter(([, br]) => flies(br))); // their minds are taken, so they stand; a flyer's is still given to who asks for it by name, so that it is drawn at its hover (not a burrower's: it would lie hidden) (2026-12-21)
   for (const id of [model, sprite]) { c.brain.delete(id); c.health.get(id).hp = c.health.get(id).max = 1e9; }
   if (phase && !c.fight.has(model)) throw new Error(`${creature} fights in no phases: --phase is for a boss`);
+  if (alone) { c.model.delete(sprite); c.body.delete(sprite); } // (neither drawn nor in the way)
   const mindOf = c.brain.get.bind(c.brain);
   c.brain.get = (id) => mindOf(id) ?? minds.get(id);
   for (const [id, m] of c.model) if (id !== model && id !== sprite && id !== g.player.id && m.startsWith('creature:')) c.transform.get(id).pos = { x: 500, y: 0, z: 500 };
@@ -107,7 +110,7 @@ const stage = await page.evaluate(async ({ creature, variant, scale, bright, wor
   if (sanity !== null) { g.mind.sanity = sanity; setInterval(() => { g.mind.sanity = sanity; }, 16); } // (its band follows by the game's own hysteresis)
   if (bright) setInterval(() => worldUniforms.uAmbient.value.addScalar(bright), 16); // (the game sets the ambient anew each frame: the light asked for is added after it)
   return window.__stage;
-}, { creature, variant, scale, bright, world, sanity, phase });
+}, { creature, variant, scale, bright, world, sanity, phase, alone: ALONE });
 
 /** Stands the two `gap` metres apart about (x, z), facing `yaw`, side by side as a lens at `bearing` round from their front sees them (the model on its left); the investigator `aside` metres off (near: his lantern lights them). */
 const place = (x, z, yaw, gap, aside, bearing = 0) => page.evaluate(({ x, z, yaw, gap, aside, bearing }) => {

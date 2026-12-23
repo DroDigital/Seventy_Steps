@@ -21,7 +21,7 @@ export interface Signature {
   form: Form;
   motion: Motion;
   accent: number; // 0xrrggbb: the light the form is drawn in (a common foe's whole palette is drawn from it: render/attackLook.ts)
-  own?: number; // 0xrrggbb: the things' own colour, where they are matter and no light (Hypnos's petals): drawn as it is under the moon and the lantern, and kept through the realm's grade (render/particles.ts `own`)
+  own?: number; // 0xrrggbb: the things' own colour, where they are matter and no light (Hypnos's petals, Ghatanothoa's stone): drawn as it is under the moon and the lantern, and kept through the realm's grade (render/particles.ts `own`)
 }
 
 const sig = (form: Form, motion: Motion, accent: number, own?: number): Signature => ({ form, motion, accent, ...(own !== undefined && { own }) });
@@ -37,7 +37,8 @@ const HORRORS: Readonly<Record<string, Signature>> = {
   // stain
   tsathoggua: sig('bubbles', 'implode', 0xd09060), yeb: sig('hands', 'spiral', 0x90a0e0), ephraim_waite: sig('eyes', 'orbit', 0xe090b0), the_hound: sig('fangs', 'scatter', 0xff8040), lilith: sig('petals', 'spiral', 0xff6090),
   // eye (Hypnos's petals are his poppies', as red as the crown he sheds them from: 2026-12-22, Phase 16c; they were the blue of his dream, and rained from the sky)
-  ghatanothoa: sig('crystals', 'implode', 0xe8dcb0), haunter_of_the_dark: sig('void', 'orbit', 0x8c8cff), zann_window_thing: sig('notes', 'spiral', 0xb4a4ff), hypnos: sig('petals', 'shed', 0xe8503c, 0xa01420), other_gods: sig('eyes', 'scatter', 0xe868e8), nyarlathotep: sig('sand', 'spiral', 0xffc060),
+  // (Ghatanothoa's are chips of the stone he turns things to: 2026-12-22, Phase 17b; they were plates of light two metres wide)
+  ghatanothoa: sig('crystals', 'implode', 0xe8dcb0, 0x857c74), haunter_of_the_dark: sig('void', 'orbit', 0x8c8cff), zann_window_thing: sig('notes', 'spiral', 0xb4a4ff), hypnos: sig('petals', 'shed', 0xe8503c, 0xa01420), other_gods: sig('eyes', 'scatter', 0xe868e8), nyarlathotep: sig('sand', 'spiral', 0xffc060),
   // coil
   yig: sig('fangs', 'spiral', 0xd8e060), medusa_gorgon: sig('crystals', 'fountain', 0xb8e898), daemon_pipers: sig('notes', 'orbit', 0xff88c8),
   // spore

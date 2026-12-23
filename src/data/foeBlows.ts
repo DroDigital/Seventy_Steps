@@ -264,6 +264,15 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     mummy_urn: mine('hybrid_mummy', 'splat', 'bloom', 'dust'), // brittle clay offering jar bursting into choking spice dust
     mummy_groan: mine('hybrid_mummy', 'plume', 'pulse', 'dust', 'swirl'), // hollow funeral groan throbbing from open reptile jaws
   },
+  star_spawn: { // (2026-12-21, Phase 17a)
+    spawn_lash: mine('star_spawn', 'crescent', 'drag', 'ichor'), // the great arm's wet arc
+    spawn_fall: mine('star_spawn', 'ripple', 'settle', 'ichor', 'splat'), // the mantle's fall: the stone shudders and slime is thrown out
+    spawn_seize: mine('star_spawn', 'splat', 'snap', 'ichor'), // both arms slapping shut
+    spawn_coil: mine('star_spawn', 'lash', 'drag', 'ichor'), // the lesser arms uncoiling one after another
+    spawn_coil_2: mine('star_spawn', 'lash', 'bloom', 'ichor'), // and all of them back, further out
+    spawn_reach: mine('star_spawn', 'swirl', 'settle', 'ichor'), // the slime turning where the arm swells up through the joint
+    spawn_dream: mine('star_spawn', 'eye', 'pulse', 'none'), // the thought: an eye opens where it falls
+  },
   yithian: { // (2026-12-17, Phase 14a)
     yith_bolt: mine('yithian', 'glint', 'drag', 'mote', 'swirl'), // camera-weapon shutter flash loosing a whistling helix coil
     yith_beam: mine('yithian', 'glint', 'bloom', 'mote', 'swirl'), // sustained bright electrical ray from the brass projector

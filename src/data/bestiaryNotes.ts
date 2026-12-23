@@ -41,7 +41,7 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   mi_go: 'The Fungi from Yuggoth: pinkish, crustaceous, winged, with a cluster of waving feelers where a head should be. Careful, quiet and unhurried. They take brains out and never quite finish.',
   elder_thing: 'Barrel-bodied, star-headed, with membranous wings and tubular feelers. Not our enemy by temperament: they built a world and were undone by their own servants. Sometimes they are gentle.',
   shoggoth: 'A protoplasmic mass that makes eyes and mouths at will. They obeyed once. They remember obeying. They say one thing, over and over, and it is not a word you want to hear near.',
-  star_spawn: 'Star-spawn of Cthulhu: the ones that came down with the Great Old One. Octopus-headed, winged, and large enough to make a man think of mountains.',
+  star_spawn: "Star-spawn of Cthulhu: a race shaped like octopi that came down from the stars and fought the Elder Things for the new lands, until R'lyeh sank and took them with it. What is cut from them creeps back.", // (2026-12-21, Phase 17 decision 10: the tale's note)
   yithian: 'The Great Race of Yith: rugose cones with claws and a trumpet-eyed head. They take what they need of other minds, and they put it back, mostly.',
   flying_polyp: 'Half-visible, made of whistling, they keep to windowless towers and are seen only when they wish. The wind that comes before them is what you hear first.',
   gug: 'The gugs, hairy and gigantic, once reared stone circles in the enchanted wood, until an abomination of theirs reached the ears of earth\'s gods and they were banished to the caverns below. Their mouths open from crown to chin. They have no voice.', // (2026-12-21, Phase 16 decision 4: the tale's note)
@@ -87,7 +87,7 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   mother_hydra: "Mother Hydra. Old Zadok named her once: the children 'shud never die, but go back to the Mother Hydra an' Father Dagon what we all come from onct.' She is of their kind, and vast.",
   hastur: 'Hastur the Unspeakable, He Who Is Not To Be Named, in the black lake beside Carcosa. His name must not be said three times. It is easy to hear it said twice.',
   tsathoggua: 'The toad-god of Zhothaqquah, dozing in black N\'kai beneath K\'n-yan. He is not cruel, and he is not kind, and the ones he eats have not asked for kindness.',
-  ghatanothoa: 'Ghatanothoa on Mount Yaddith-Gho: the thing whose sight turns flesh to stone and leaves the brain alive in it. Priests hid in the mountain\'s cave to cover their faces.',
+  ghatanothoa: 'Ghatanothoa, the Dark God in the crypts under the fortress on Yaddith-Gho. Sight of it, or of its image, turns the flesh to stone and leather and leaves the brain alive within. None dared climb: its priests kept their altars near the mountain\'s base.',
   rhan_tegoth: 'Rhan-Tegoth, the Horror in the Museum: ten feet high even crouched, six-limbed, its whole dark hide a fur of little mouths. It came from the warm seas of Yuggoth, and it starts forward from an ivory throne when it has been fed.',
   yig: 'Yig, the Father of Serpents, merciful to snakes and unkind to those who harm them. The plains tribes say he is the god of the grass, and he does not forget.',
   bokrug: 'Bokrug, the great water-lizard, whose sea-green idol the beings of Ib danced before. Sarnath slew them, took the idol, and kept a rite in detestation of Bokrug a thousand years, until DOOM came to Sarnath.', // (2026-12-22, Phase 16 decision 4: the tale's note)

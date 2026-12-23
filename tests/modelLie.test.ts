@@ -9,7 +9,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Game } from '../src/systems/components';
-import { goreOf } from '../src/data/gore';
+import { CREEPS, goreOf } from '../src/data/gore';
 import { assetOwner } from '../src/data/modelAssets';
 import { GORE_SETTING } from '../src/render/blood';
 import { SKIN_BONE, SKIN_HEADER, SKIN_PARTS } from '../src/render/shaders/skin';
@@ -25,7 +25,8 @@ const models = new Map<string, CreatureModel>(readdirSync(DIR).filter((f) => f.e
   const b = readFileSync(join(DIR, f));
   return [f.slice(0, -4), parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer)] as const;
 }));
-const parted = [...models].filter(([id, m]) => !isForm(m) && !swarmOf(m) && ['sever', 'split', 'chip'].includes(goreOf(assetOwner(id))[0]) && Object.values(m.sever).includes('kill'));
+const limp = (id: string): boolean => assetOwner(id) in CREEPS; // (what is cut from these has no bone in it and is laid down as a cord: tests/modelLimp.test.ts holds it to rules of its own)
+const parted = [...models].filter(([id, m]) => !isForm(m) && !swarmOf(m) && !limp(id) && ['sever', 'split', 'chip'].includes(goreOf(assetOwner(id))[0]) && Object.values(m.sever).includes('kill'));
 const AT = { x: 5, z: 5 };
 type Point = readonly [number, number, number];
 type Ground = (x: number, z: number) => number;
@@ -144,6 +145,7 @@ describe('what a killing cut takes off a model, once it is off (2026-12-22)', ()
   it('is there for the bodies it should be', () => {
     expect(parted.map(([id]) => id)).toEqual(expect.arrayContaining(['ghoul', 'gug', 'wamp', 'dhole', 'venusian_man_lizard', 'yekubian']));
     expect(parted.filter(([, m]) => swells(m)).length).toBeGreaterThan(5);
+    expect([...models.keys()].filter(limp), 'limp, and none else').toEqual(['star_spawn']);
   });
 
   it('is the shape it was cut in, the bones of a body that swells as those of one that does not', () => {

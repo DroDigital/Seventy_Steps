@@ -1,7 +1,7 @@
 /**
  * Kinematic capsule movement (spec §1, §3B): free locomotion from Mover intent, root motion and
  * tracking of moves (and a slow walk through those that allow one: a swallow, a shot of Reagent),
- * shoves (wind), heightfield ground, collider push-out and body separation. A
+ * shoves (wind), heightfield ground, collider push-out (a body with no bones gives instead: squeeze.ts) and body separation. A
  * boss's flood (spec §3E) slows the investigator. No physics engine.
  */
 
@@ -18,6 +18,7 @@ import { portalVeil } from './mountPortal';
 import { footprintClear } from './mountGround';
 import { fallStep, grounded, heldAt } from './drops';
 import { hasStance, stancePush } from './stance';
+import { feelRoom, giveWay } from './squeeze';
 
 export function movementSystem(g: Game, dt: number): void {
   const { transform, body, mover, actor, shove } = g.ecs.c;
@@ -78,8 +79,10 @@ export function movementSystem(g: Game, dt: number): void {
     const jumped = Math.hypot(tr.pos.x - wasX, tr.pos.z - wasZ) > 3; // set down elsewhere (a teleport): not a step off a ledge
     if (jumped) grounded(g, id);
     tr.pos.y = jumped ? g.world.ground(tr.pos.x, tr.pos.z) : heldAt(g, id, wasY, tr.pos); // round 127: over a ledge's drop the body keeps its height...
-    resolveCapsule(g.world, tr.pos, b.radius, b.height, id === g.player.id && !!g.overworld);
+    if (b.squeeze) giveWay(g.world, tr.pos, b, b.squeeze, { x: wasX, z: wasZ });
+    else resolveCapsule(g.world, tr.pos, b.radius, b.height, id === g.player.id && !!g.overworld);
     tr.pos.y = jumped ? g.world.ground(tr.pos.x, tr.pos.z) : fallStep(g, id, wasY, tr.pos, dt); // ...and falls to the floor below (drops.ts)
+    if (b.squeeze) feelRoom(g.world, b, tr.pos, tr.yaw, dt);
   }
   separate(g);
   const rider = transform.get(g.player.id)!;

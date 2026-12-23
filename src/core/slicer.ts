@@ -42,3 +42,10 @@ export function createSlicer(now: () => number): Slicer {
     },
   };
 }
+
+/** All of a job's work at once, and what it made. */
+export function finish<T>(job: Iterator<unknown, T>): T {
+  let step = job.next();
+  while (!step.done) step = job.next();
+  return step.value;
+}

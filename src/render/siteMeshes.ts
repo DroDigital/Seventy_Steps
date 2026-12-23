@@ -34,6 +34,8 @@ import type { LightSpot } from './worldLights';
 import { hangTorches, wallContext, type WallContext } from './wallTorches';
 import { crowdedTorch } from './torchSpacing';
 import { createWorldMaterial } from './worldMaterial';
+import { aboutCrypt, cryptOf, isCrypts } from './yaddithGho/crypt';
+import { cryptMeshes } from './yaddithGho/cryptMeshes';
 
 const STONE: Rgb = [0.9, 0.9, 0.88];
 const WOOD: Rgb = [0.75, 0.7, 0.62];
@@ -246,7 +248,9 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[]): Generator<void,
   const groups = new Map<Group, THREE.BufferGeometry[]>();
   const add = (t: Group, geo: THREE.BufferGeometry): void => void (groups.get(t)?.push(geo) ?? groups.set(t, [geo]));
   const at: Origin = { x: Math.round(d.layout.origin.x / 2) * 2, z: Math.round(d.layout.origin.z / 2) * 2 }; // on the texture's grid, so the bricks keep their places
-  const seen = drawn(d.layout, d.parts); // walls cut back where two kits meet (round 21: world/wallJoins.ts)
+  const crypt = __DEMO__ ? undefined : cryptOf(d.layout); // (2026-12-22: Ghatanothoa's hall is drawn by its own hand, render/yaddithGho/)
+  const whole = drawn(d.layout, d.parts); // walls cut back where two kits meet (round 21: world/wallJoins.ts)
+  const seen = crypt ? aboutCrypt(crypt, whole) : whole;
   const solids = d.parts.filter((q) => q.solid && q.look !== 'ceiling'); // what a torch must not hang inside
   const walls = d.parts.filter((q): q is BoxPart => q.shape === 'box' && q.solid && (q.look === 'wall' || q.look === 'ceiling'));
   const placed: LightSpot[] = []; // shared across wall sections, not the decorative fires in rooms
@@ -279,7 +283,10 @@ export function* dungeonJob(d: Dungeon, done: (meshes: THREE.Mesh[], lights: Lig
   const lights: LightSpot[] = [];
   const built = meshes(yield* dungeonPieces(d, lights));
   const region = getRegion(d.layout.region);
-  if (d.decor.length && region) yield* propJob(d.decor, region, (m, l) => void (built.push(...m), lights.push(...l))); // the boss room's heart and braziers (round 13)
+  const crypt = __DEMO__ ? undefined : cryptOf(d.layout);
+  const decor = crypt ? d.decor.filter((p) => !isCrypts(crypt, p)) : d.decor;
+  if (decor.length && region) yield* propJob(decor, region, (m, l) => void (built.push(...m), lights.push(...l))); // the boss room's heart and braziers (round 13)
+  if (!__DEMO__ && crypt) built.push(...(yield* cryptMeshes(crypt, d.parts, d.decor)));
   markStairLights(d.layout, lights); // (round 105, after the decorative lights too: the Stairs of Slumber's braziers in its cavern and at its gate are dimmed, and gutter as the mind fails)
   done(built, lights);
 }

@@ -13,9 +13,9 @@ import type { Entity } from '../core/ecs';
 import { assetAt } from '../data/modelAssets';
 import { BOSS } from '../data/tuning';
 import { applyChange, clearProps, removeProp } from './arenaChanges';
-import { startMove } from './actions';
+import { callOff, startMove } from './actions';
 import { holdInVeil } from './bossArena';
-import type { ArenaCircle, Fight, Game } from './components';
+import type { Actor, ArenaCircle, Fight, Game } from './components';
 import { defOf } from './creatures';
 import { phaseAt, phaseBrain } from './fightPhase';
 import { SIGNATURES } from './signatures';
@@ -44,6 +44,19 @@ export function refreshBrain(g: Game, e: Entity, f: Fight): void {
   if (def && body && br) br.def = phaseBrain(def, f.phase, body.reach ?? body.height, SIGNATURES[f.id]?.extra?.(g, e, f), f.script);
 }
 
+/** The blow it is in is broken off where it stands, and it is up out of its stoop: its change takes the whole of its body (data/schema.ts `breaksOff`). */
+function breakOff(g: Game, a: Actor | undefined, f: Fight): void {
+  if (a?.move && a.move !== 'death') callOff(a);
+  f.stoopUntil = g.frame;
+}
+
+/** The summons its phase brings come, once it has let them (data/schema.ts `calls`). */
+function answerCall(g: Game, e: Entity, f: Fight): void {
+  if (!f.coming || f.frames < f.coming.at) return;
+  for (const id of f.coming.who) summon(g, e, id);
+  f.coming = undefined;
+}
+
 function enterPhase(g: Game, e: Entity, f: Fight, i: number): void {
   f.phase = i;
   f.phasedAt = f.frames;
@@ -62,11 +75,15 @@ function enterPhase(g: Game, e: Entity, f: Fight, i: number): void {
   const ph = f.script.phases[i];
   const br = g.ecs.c.brain.get(e);
   if (br && ph.settles) br.cooldown = Math.max(br.cooldown, ph.settles); // (2026-12-22) its change is seen before it strikes again
+  if (ph.breaksOff) breakOff(g, a, f);
   if (ph.arenaChange && !f.changes.has(ph.arenaChange)) {
     f.changes.add(ph.arenaChange);
     applyChange(g, e, f, ph.arenaChange);
   }
-  if (!ph.attacks.some((a) => a.id === 'summon')) for (const id of ph.summons ?? []) summon(g, e, id);
+  if (ph.summons && !ph.attacks.some((a) => a.id === 'summon')) {
+    f.coming = { at: f.frames + (ph.calls ?? 0), who: ph.summons };
+    answerCall(g, e, f);
+  }
   g.events.emit('BossPhase', { entity: e, phase: i });
 }
 
@@ -91,7 +108,7 @@ function clearArena(g: Game, f: Fight): void {
 export function resetFight(g: Game, e: Entity, f: Fight): void {
   if (f.engaged) SIGNATURES[f.id]?.reset?.(g, e, f);
   clearArena(g, f);
-  Object.assign(f, { engaged: false, frames: 0, phase: 0, phasedAt: undefined, stood: undefined, sig: {}, veiled: false });
+  Object.assign(f, { engaged: false, frames: 0, phase: 0, phasedAt: undefined, stood: undefined, coming: undefined, sig: {}, veiled: false });
   syncVariant(g, e);
   refreshBrain(g, e, f);
   const h = g.ecs.c.health.get(e);
@@ -133,6 +150,7 @@ export function fightSystem(g: Game): void {
     f.minions = f.minions.filter((m) => c.transform.has(m));
     const at = phaseAt(f.script, h.hp / h.max);
     for (let i = f.phase + 1; i <= at; i++) enterPhase(g, e, f, i);
+    answerCall(g, e, f);
     SIGNATURES[f.id]?.step?.(g, e, f);
     if (f.engaged && c.actor.get(g.player.id)?.move !== 'death') holdInVeil(g, f);
   }

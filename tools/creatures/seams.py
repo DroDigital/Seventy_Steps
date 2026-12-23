@@ -26,12 +26,9 @@ def base(name):
 
 
 def stages(name, table=None):
-    """The phases a clip begins and ends in: as the module's STAGES says (a second change of phase, `phase@2`, too), else its own (`idle@1`),
-    else nought."""
-    if '@' in name and name not in (table or {}):
-        k = int(name.split('@')[1])
-        return k, k
-    return tuple((table or {}).get(name, (0, 0)))
+    """The phases a clip begins and ends in: as the module's STAGES says (`phase@2`: from the second to the third), else its own (`idle@1`), else nought."""
+    k = int(name.split('@')[1]) if '@' in name else 0
+    return tuple((table or {}).get(name, (k, k)))
 
 
 def faults(clips, moves, names, table=None):

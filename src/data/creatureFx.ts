@@ -80,6 +80,15 @@ export const FAR_READ: Readonly<Record<string, FarRead>> = {
 };
 
 /**
+ * How many times over a model takes the night's own sky and moon in the deepest of the open world's night, less as it is less deep
+ * (render/nightRead.ts), for a body no lantern reaches (2026-12-23, Cthulhu; the author had said of Azathoth, thirty metres high and
+ * beyond the lantern: "barely visible and just grey/shaded"). The open world's night is dark by the author's wish (tuning.ts NIGHT_DARK)
+ * and stays so, his court with it: only his wet hide takes more of the light there is, so the moon still shapes him and the realm still
+ * colours him. He has no light of his own: his tale gives him none.
+ */
+export const NIGHT_READ: Readonly<Record<string, readonly [sky: number, moon: number]>> = __DEMO__ ? {} : { cthulhu: [8, 4.5], star_spawn: [4, 2.5] }; // (his spawn, of his own hide, beside him: black lumps at his feet else; none in the demo, which has neither)
+
+/**
  * By model: the share of its realm's colour its model takes, against what any other body takes (render/models/modelViews.ts; the
  * tone itself is render/spriteTone.ts toneOf). A grey body otherwise takes half the realm's colour as its own. The Dunwich Horror
  * (2026-12-13): "all grey, with kinder blue or purple rings", where by moon the night's blue filled its grey and it read blue.
@@ -114,6 +123,35 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   bokrug: 0.2, // sea-green stone, then a wet green hide: by moon the idol of Ib greyed to a pale lilac (2026-12-22, Phase 16d)
   great_ones: 0.2, // a warm pale stone skin, an ochre sash, old gold and a dusk-violet hem: each keeps its own colour by moon (2026-12-22, Phase 16d)
   zoog: 0.2, // slick dark brown hide and amber eyes: stays brown by moon rather than sinking to black-violet beside its rust sprite (2026-12-21, Phase 16a)
+  star_spawn: 0.24, // grey-green octopus skin, cream undersides: stays a wet green by moon rather than washing blue (2026-12-22, Phase 17a)
+  ghatanothoa: 0.2, // slate-grey wrinkled hide, plum in the folds, mauve at the tentacles' ends: stays a dead slate and plum by moon rather than washing violet all over (2026-12-22, Phase 17b)
+  cthulhu: 0.2, // a grey-green wet hide, bone-pale barnacles, olive weed: stays green by moon rather than washing violet (2026-12-23, Phase 17c)
+};
+
+/**
+ * By creature drawn as its model: the arm of its own that comes up out of its marked ground (a mark with the look `tentacle`, data/moves.ts:
+ * render/models/modelRisen.ts), in place of the deep's dark tentacle (render/strikeTentacles.ts). The star-spawn (2026-12-22): one arm
+ * thins and pours down between the stones, so what comes up under you is that arm, thinned; it is gone again before the arm is drawn out
+ * of the paving at its body (`spawn_reach`, tools/creatures/creatures/star_spawn_blows.py). Ghatanothoa (2026-12-22): from half its life it
+ * carries the front four of its tentacles down through the floor, and `ghatan_rise` rams them deeper: two of them come up, one to a mark.
+ * Cthulhu (2026-12-23): he rams both claws down through the court, and it is "his hordes, hidden in green slimy vaults" under it that answer: a star-spawn's
+ * arms break the stones all round each mark, and close on whoever stands there.
+ */
+export interface RisenArm {
+  parts: readonly string[]; // the model's parts that come up, each while the ones before it are up; the tip of each the anchor `<part>_tip`
+  tall: number; // metres of it above the stones at its height
+  thin: number; // its thickness and its length against its own
+  life: readonly [up: number, held: number, down: number]; // seconds
+  beside: number; // metres from the spot's middle that it breaks the stones, and that its coil closes to
+  open: number; // metres its curve is wide of, as it comes up
+  of?: string; // the creature whose arms they are, if not its own: in that one's skin, at that one's size
+  many?: number; // how many come up to one mark, evenly round it (1)...
+  after?: number; // ...each so many seconds after the one before it
+}
+export const RISEN_ARMS: Readonly<Record<string, RisenArm>> = __DEMO__ ? {} : {
+  star_spawn: { parts: ['armL'], tall: 2.4, thin: 0.72, life: [0.09, 0.31, 0.13], beside: 0.62, open: 2.4 },
+  ghatanothoa: { parts: ['rootL2', 'rootR2'], tall: 6.6, thin: 0.92, life: [0.26, 0.5, 0.35], beside: 1.6, open: 6 }, // (its right one is 7.64 m long: thinned, 7.03, so that its root stays under the stones)
+  cthulhu: { parts: ['armL', 'armR'], tall: 3.3, thin: 0.98, life: [0.2, 0.55, 0.35], beside: 2.7, open: 4.6, of: 'star_spawn', many: 6, after: 0.035 }, // (the mark is a little wider than one star-spawn with its arms spread)
 };
 
 /**
@@ -146,6 +184,9 @@ export const MODEL_EYES: Readonly<Record<string, readonly [r: number, g: number,
     yithian: null, // "three great dark eyes" — glossy obsidian-black irises without emissive glow ("The Shadow out of Time"; 2026-12-17, Phase 14a)
     flying_polyp: null, // "their senses did not include that of sight" — strictly eyeless half-polypous entity, zero glow (2026-12-17, Phase 14b)
     colossus_pyramids: null, // deep-set archaic subterranean Sphinx eyes with zero glow and zero halo ring ("Under the Pyramids"; 2026-12-17, Phase 14b)
+    star_spawn: null, // octopus eyes, amber with a black bar: the tale gives them no light ("At the Mountains of Madness"; 2026-12-22, Phase 17a)
+    ghatanothoa: null, // "octopus-eyed": three, dull yellow with a black bar; the tale gives them no light ("Out of the Aeons"; 2026-12-22, Phase 17b)
+    cthulhu: null, // six, small and amber with a black bar; "shining eyes" are a swamp legend's, and where he is seen no light is told of ("The Call of Cthulhu"; 2026-12-23, Phase 17c)
   }),
 };
 

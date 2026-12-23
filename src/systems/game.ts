@@ -82,6 +82,8 @@ import { weatherSystem } from './weather';
 import { refreshSeals, registerSeals, sealSystem } from './seals';
 import { createReality, realitySystem, registerReality } from './reality';
 import { reagentSystem, registerReagent } from './reagent';
+import { ALERT } from '../data/alertTuning';
+import { registerAlert } from './signatures/alert';
 import { registerHastur } from './signatures/hastur';
 import { registerNyarlathotep } from './signatures/nyarlathotep';
 import { shotSystem } from './revolver';
@@ -140,6 +142,7 @@ function baseGame(world: CollisionWorld, spawn: Place, seed: number): Game {
   registerGun(g);
   registerPerception(g);
   registerPeace(g);
+  if (!__DEMO__) registerAlert(g); // what strikes the one at the Alert's helm strikes her
   registerCoop(g); // a companion's return at a rest or a rising (local co-op: coopLife.ts)
   return g;
 }
@@ -215,14 +218,17 @@ function talkFocus(pivot: V3, at: V3 | null): V3 | null {
 function cameraSystem(g: Game, lookX: number, lookY: number, dt: number): void {
   const tr = g.ecs.c.transform.get(g.player.id)!;
   g.camera.prevMountLift = g.camera.mountLift;
-  g.camera.mountLift += ((g.player.mount.active ? 1.05 : 0) - g.camera.mountLift) * Math.min(1, dt * 6);
+  const helm = !!g.player.helm; // at the Alert's wheel it stands off and above her, to see the whole of her and what lies ahead
+  g.camera.mountLift += ((helm ? ALERT.view.lift : g.player.mount.active ? 1.05 : 0) - g.camera.mountLift) * Math.min(1, dt * (helm ? 2.5 : 6));
   const tune = CAMERA_MODES[g.camera.mode];
   const pivot = { x: tr.pos.x, y: followY(g.player.falling, tr.pos.y) + tune.pivotHeight + g.camera.mountLift, z: tr.pos.z };
   const spread = shareCamera(g, dt); // local co-op: drawn toward a companion (coop.ts)
   [pivot.x, pivot.z] = [pivot.x + g.camera.share!.x, pivot.z + g.camera.share!.z];
   const focus = g.lock.target !== null ? aimPoint(g, g.lock.target) : g.player.listening !== null && !g.player.glance ? talkFocus(pivot, aimPoint(g, g.player.listening)) : null;
-  const frame = g.lock.target !== null && !g.player.mount.active ? frameOf(g, g.lock.target) : null; // a foe held in the lock is framed; a person spoken to, or a rig driven, is not
-  stepCamera(g.camera, { lookX, lookY, pivot, focus, frame, behind: tr.yaw, distance: (g.player.mount.active ? tune.mountDistance : tune.distance) + spread, probe: g.player.falling ? g.player.falling.lip.y + tune.pivotHeight : undefined, sea: !!g.player.falling?.water }, g.world, dt);
+  g.camera.still = lookX !== 0 || lookY !== 0 ? 0 : (g.camera.still ?? 0) + 1;
+  if (helm && !focus && g.camera.still > ALERT.view.still) g.camera.recenter = 2;
+  const frame = g.lock.target !== null && !g.player.mount.active && !helm ? frameOf(g, g.lock.target) : null; // a foe held in the lock is framed; a person spoken to, or a rig driven, is not
+  stepCamera(g.camera, { lookX, lookY, pivot, focus, frame, behind: tr.yaw + (helm ? ALERT.view.aside : 0), distance: (helm ? ALERT.view.boom : g.player.mount.active ? tune.mountDistance : tune.distance) + spread, probe: g.player.falling ? g.player.falling.lip.y + tune.pivotHeight : undefined, sea: !!g.player.falling?.water }, g.world, dt);
 }
 
 /**

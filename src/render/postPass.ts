@@ -5,6 +5,7 @@ import { LOOKS } from '../data/looks';
 import { LANTERN_SHAFT, SHAFT } from '../data/mistLight';
 import { brightnessGamma, FOG, FX, LIGHT, LIGHTING } from '../data/tuning';
 import type { FxParams } from './fx';
+import { gazeGrain, gazeRound } from './gazeRound';
 import { ANOMALY_HUES } from './palette';
 import { ANOMALY_FROM, ANOMALY_TO, buildRealmPalette, gradeTints } from './realmPalette';
 import { WAKE_SLOTS } from './shaders/fog';
@@ -72,7 +73,15 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uHurt: { value: new THREE.Vector4(0, 0, 0, 0) },
     uFaint: { value: new THREE.Vector2(0, 0) }, // near death (hurtFx.ts; round 23)
     uFade: { value: 0 }, // a fall into the dark (hurtFx.ts; round 54)
-    uStone: { value: 0 }, // a petrifying gaze: the colour drains, the edges close in, it cracks (hurtFx.ts; round 25)
+    uGaze: { value: new THREE.Vector4(0, 0, 0, 0) }, // a petrifying gaze (2026-12-22: render/stoneGaze.ts lays these): its light, what it leaves pale, its dust, and a stare
+    uGazeEye: { value: new THREE.Vector3() },
+    uGazeAim: { value: new THREE.Vector4(0, 0, 1, 0) },
+    uGazeRound: { value: gazeRound() },
+    uGazeGrain: { value: gazeGrain() },
+    uGazeMan: { value: new THREE.Vector4(0, 0, 0, 1.85) },
+    uGazeBeam: { value: Array.from({ length: 3 }, () => new THREE.Vector4()) },
+    uGazeTo: { value: new THREE.Vector4(0, 0, 0, 1) },
+    uCrust: { value: 0 }, // and the plates of stone over the edges of sight
     uBlur: { value: 0 }, // a failing mind: the edges of sight lose their focus (round 22)
     uAnomalyHues: { value: new THREE.Vector3(...ANOMALY_HUES) },
     uChar: { value: new THREE.Vector2(FX.charShare, FX.charLevels) }, // what a character keeps (round 34)

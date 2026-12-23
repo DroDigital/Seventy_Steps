@@ -45,6 +45,13 @@ export function playerControl(g: Game, real: InputFrame, own = true): void {
   if (own && input.pressed.lock) toggleLock(g); // (a companion's lock is its own: coop.ts)
   else if (own && input.switchTarget !== 0) switchLock(g, input.switchTarget);
 
+  if (p.helm) { // at the Alert's wheel the hands are hers (signatures/alert.ts)
+    p.helm = { wheel: input.moveX, engine: input.moveY, gun: input.pressed.light || input.pressed.shoot, leap: input.pressed.dodge || input.pressed.interact };
+    Object.assign(m, { vx: 0, vz: 0, face: null });
+    [p.sprinting, p.blockHeld, p.blockRaised, p.dodgeHeld] = [false, false, false, -1];
+    return;
+  }
+
   if (input.pressed.dodge) p.dodgeHeld = 0;
   else if (p.dodgeHeld >= 0 && input.held.dodge) p.dodgeHeld++;
   if (p.dodgeHeld >= 0 && (input.released.dodge || !input.held.dodge)) {

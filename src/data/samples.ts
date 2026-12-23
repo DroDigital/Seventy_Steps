@@ -140,6 +140,22 @@ export const SAMPLE_SETS = {
   priestLamp: set(takes('priest_lamp', 1), 0.6, [0.96, 1.04]),
   priestLick: set(takes('priest_lick', 2), 0.7, [0.94, 1.06]),
   priestBlaze: set(takes('priest_blaze', 1), 0.55, [0.96, 1.04]),
+  // a mountain of flesh on stone: the whole heap of it let down, its hide dragged over the paving, the wet click of a lid as wide as a man is tall, the breath drawn up a trunk as long as a tree and its bellow ("Out of the Aeons"; 2026-12-22, ElevenLabs sound effects, played low: the takes came back bright)
+  moundCrush: set(takes('mound_crush', 3), 0.95, [0.56, 0.66]),
+  moundGrind: set(takes('mound_grind', 2), 0.7, [0.62, 0.74]),
+  moundLid: set(takes('mound_lid', 2), 0.7, [0.5, 0.6]),
+  trunkBreath: set(takes('trunk_breath', 2), 0.7, [0.72, 0.82]),
+  trunkRoar: set(takes('trunk_roar', 2), 0.95, [0.7, 0.78]),
+  // Cthulhu's (2026-12-23; the same): his wet palm on the stones and the flesh of it settling, the slobbering haul of him through his door, his wings coming unstuck, "a bursting as of an exploding bladder" and the "venomous seething" of what draws together again ("The Call of Cthulhu"; played low, the most of them came back bright)
+  cthulhuPaw: set(takes('cthulhu_paw', 3), 0.8, [0.44, 0.52]),
+  cthulhuSlop: set(takes('cthulhu_slop', 2), 0.85, [0.8, 0.92]),
+  cthulhuPeel: set(takes('cthulhu_peel', 2), 0.75, [0.5, 0.58]),
+  cthulhuBurst: set(takes('cthulhu_burst', 2), 1, [0.5, 0.56]),
+  cthulhuSeethe: set(takes('cthulhu_seethe', 2), 0.7, [0.55, 0.62]),
+  // The Alert's (2026-12-23; the same): her whistle out of the fog, the brass gun in her bows, her side stove in.
+  alertWhistle: set(takes('alert_whistle', 2), 0.7, [0.96, 1.02]),
+  alertGun: set(takes('alert_gun', 2), 1, [0.92, 1.02]),
+  alertStove: set(takes('alert_stove', 2), 0.9, [0.8, 0.95]),
   // Bokrug's waking and the Great Ones' change (2026-12-22, Phase 16d; the same): the stone of him straining and cracking across, the bellow he wakes on, his fin going up web by web; the wind of the sky under the dancer's gown, and its howl
   bokrugStrain: set(takes('bokrug_strain', 1), 0.85, [0.93, 1.02]),
   bokrugCrack: set(takes('bokrug_crack', 1), 1, [0.94, 1.03]),

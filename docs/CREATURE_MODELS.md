@@ -237,6 +237,30 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   order of play (`regions.ts`, the balance ring). Sixteen sheets cover twelve standard enemies and four horrors, the High
   Priest with two bodies. The attack tables (§§62–65) include every link and the summon. Eleven decisions are with the
   author. All sixteen still use their existing sprites and moves.
+- **Phase 17a is built** (2026-12-22): the star-spawn, at the standard budget raised for its eight arms (6,280 / 2,800 / 1,400
+  triangles, 256 px page): `star_spawn` (Tripo HD `a2`, unrigged, and one Tripo arm laid eight times as one skin with it, our own
+  108-bone skeleton whose arms are posed as curves of their own length, 18 clips, nine morphs, `spawn_*`), `check.py` clean, seen by
+  moon and by lantern in the running game. It rises to its whole height once, when it first makes you out; the arm it pours into the
+  paving comes up at your feet in its own skin; what is cut from it falls limp and crawls home; and it squeezes through doorways lower
+  than itself, as an octopus does (docs/DECISIONS.md).
+- **Phase 17b is built** (2026-12-22): Ghatanothoa, at the horror budget raised for its seventeen limbs (20,202 / 9,500 / 3,999
+  triangles, 1024 px page): `ghatanothoa` (Tripo HD `a2`, unrigged, one Tripo tentacle laid sixteen times and one Tripo trunk as one
+  skin with it, our own 173-bone skeleton, 31 clips, `ghatan_*`), `check.py` clean, seen by moon and by lantern in the running game. Its
+  scene opens on black and it comes up out of the floor of itself, blind, and opens its eyes one after another; from half its life its
+  trunk stands reared and its four front arms are down through the floor, two of which come up under you in their own skin; and it bows to
+  a blade at the pace so much flesh would fall. It is recalibrated (docs/DECISIONS.md). At the author’s word his gaze and his hall were made
+  anew with him: his sheet’s last sections.
+- **Phase 17c is built** (2026-12-23): Cthulhu, at the colossus budget raised for his feelers, claws, wings and weed (34,000 / 20,000 /
+  14,000 triangles, one 2048 px page): `cthulhu` (Tripo HD `a5`, made from a turnaround of a concept picture the author liked, unrigged;
+  twelve feelers, his weed and his barnacles made here; his wings read off a picture; our own 244-bone skeleton, 56 clips, `cthulhu_*`),
+  seen by moon and by lantern in the running game. One may walk in under him; he gropes up out of his court, a claw first; his wings
+  open at 66%, and two star-spawn come out from between his feet; at 33% he goes down through the court to his trunk; and the *Alert*
+  bursts him. He is recalibrated (docs/DECISIONS.md).
+- **[Phase 17 is on paper](CREATURE_REVIEWS.md#phase-17-decisions)** (2026-12-21). Mu and R’lyeh follow the Dreamlands in the
+  order of play, reviewed beside Phase 16 on a branch of their own. Three sheets cover the star-spawn, Ghatanothoa and
+  Cthulhu, each read from pictures by thirty artists or more, and Cthulhu’s from Lovecraft’s own two drawings as well. The
+  attack tables (§§67–68) include every link. The author has adopted all thirteen decisions as written. It is built in three
+  groups (decision 13), all built: 17a, the star-spawn, 17b, Ghatanothoa, and 17c, Cthulhu.
 - **Phase 15d is built** (2026-12-21): the Black Ziggurat's twins at the horror budget raised for their chains (19,000 / 9,000 / 3,600
   triangles, 1024 px page), redrawn at the author's word from the references they chose (§6): `nug` (Tripo HD `a3`, unrigged, a
   headless pale mass on clawed forelimbs and hooves with a vertical maw, our own 95-bone skeleton, six crown feelers, two eye stalks
@@ -511,7 +535,9 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
   phase, a model's `phase` clip (the author, 2026-12-20: "when phase change the self-hit is not a problem"), nor a later stage's own of
   either (`phase@2`, `death@1`), nor the move a second body opens its phase with (`OPENS`; 2026-12-22). What a creature names loose
   (`LOOSE_PARTS`: a score of thin feelers, whose passing into the body is not seen in play) is said by the build and never fails (the
-  author, 2026-12-19: "don't get hung up on clipping things that are unnoticeable anyway like the feelers"). A long garment is closed all round and hung as cloth (2026-12-06, the author: "I don't like
+  author, 2026-12-19: "don't get hung up on clipping things that are unnoticeable anyway like the feelers"). A colossus of 30 m or more
+  may ask to be held to all of this in its own measure (`OWN_MEASURE`; 2026-12-23): it is brought down to a man's height to be measured, so that
+  each limit lies as deep in it as in him; what can be seen to pass through is mended by pose first. A long garment is closed all round and hung as cloth (2026-12-06, the author: "I don't like
   that all the robes are split and you can see through them, they should have a cloth-simulation"): one robe from the hips to the hem on eight columns of two
   bones, each point of it riding its two nearest columns (tools/creatures/drape.py), never panels that part; in the game a cloth
   solver hangs the columns each frame, springs toward the clip, falling, held together round the ring, out of the legs' and feet's
@@ -848,6 +874,10 @@ How each plan uses it:
   cannot slide; a strike keys the first bones over the trail.
 - **Soft** (shoggoths, the formless spawn, the Being from Beyond): a few bones for mass and reach, `morphs` for the
   surface's change and the world shader's own displacement (`writhe`, already there) for what never rests.
+- **No bones at all** (the star-spawn, 2026-12-22): its entry's `squeeze` (`data/schema.ts`) says what it can be pressed to, which arms
+  it sends before it and which trail. The walls about it then turn its arms in and press its bulk, over whatever clip it is in, by one
+  rule for what is struck (`systems/squeeze.ts`, `systems/squeezeLimbs.ts`) and what is drawn (`render/models/modelSqueeze.ts`): no clip
+  is made for it.
 - **Swarm** (rats, Yig's snakes): `members`. One draw for all of them; the swarm's capsule is the simulation's, the
   members only fill it.
 - **Colossus** (Dagon, Hydra, Cthulhu): 256 bones (128 until 2026-12-12), two pages, parts whose capsules become the hurt zones (§9), the
@@ -1550,9 +1580,10 @@ events and moves are only read.
 - **A blade's killing cut** takes the part it crossed with all that hangs from it (a heavy blow the limb nearer its root). On the
   body that part is drawn at its joint, a stump of raw meat closing on a pale core; the piece is the model's own mesh once more,
   everything else drawn at that joint, thrown along the blow, turning over as it falls and on the ground until it lies there
-  (`modelLie.ts`, 2026-12-22; before, it bounced once and lay as it was, and long ones stood on an end or sank). Both ends bleed
-  (`blood.ts`), and the pools are laid as the sprite's were. As render/gore.ts has it, only the investigator's blade parts a body;
-  a companion's cuts the flesh.
+  (`modelLie.ts`, 2026-12-22; before, it bounced once and lay as it was, and long ones stood on an end or sank). (Since 2026-12-22 a
+  limb with no bone in it may fall limp instead, and draw itself back to its body before it goes: `CREEPS` in `data/gore.ts`,
+  `modelLimp.ts`; the star-spawn's do.) Both ends bleed (`blood.ts`), and the pools are laid as the sprite's were. As render/gore.ts
+  has it, only the investigator's blade parts a body; a companion's cuts the flesh.
 - **Budgets**: six pieces at once; a piece goes as its body goes; drops and pools through round 113's own budgets.
   Settings › Accessibility › Gore off: no wound, no cut, no piece, no pool.
 - **The clips' foot contacts** lay its prints where each hand and hoof comes down (`render/models/modelSteps.ts`,

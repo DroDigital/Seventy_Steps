@@ -16,6 +16,7 @@ import { targetOf } from '../systems/specials';
 import { blowOrigin } from '../systems/strikes';
 import { creatureOf } from '../systems/creatures';
 import { aoeLook } from './aoeLook';
+import { petrifies } from './stoneGaze';
 import { attackLook, beamLook } from './attackLook';
 import { CLOUDS, matterLook } from './matterLook';
 import type { Decals } from './decals';
@@ -119,7 +120,7 @@ export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Tel
       if (blast) decals.disc(p.x, p.y, p.z, blast.radius + 0.4, frame / pl.window[1], DANGER);
     }
     const ef = def.effect;
-    if (ef?.kind === 'gaze' && frame < ef.window[1]) decals.lane(p.x, p.y, p.z, toward, ef.range, 0.5, frame / ef.window[0], MIND, 0.7);
+    if (ef?.kind === 'gaze' && frame < ef.window[1] && !petrifies(g, id)) decals.lane(p.x, p.y, p.z, toward, ef.range, 0.5, frame / ef.window[0], MIND, 0.7); // (a petrifier's look is a light that falls on all it sees: render/stoneGaze.ts)
     if (ef?.kind === 'summon' && frame < ef.window[0]) decals.ring(p.x, p.y, p.z, body + 3, 0.5, MIND, 0.8);
     const sa = def.sanity;
     if (sa && !sa.sight && frame >= sa.window[0] && frame < sa.window[1]) {

@@ -35,6 +35,8 @@ import { box } from './meshKit';
 import { personShadow } from './moonShadow';
 import { BASE } from './palette';
 import { createPoseBlend, type PoseBlend } from './poseBlend';
+import { cower, layStone } from './figureStone';
+import { STONE } from './stoneGaze';
 import { applyHitReact, kickByBlow, newHitReact, stepHitReact, type HitReact } from './hitReact';
 import { newSwing, swingLantern, type Swing } from './lanternSwing';
 import { pose } from './poses';
@@ -63,6 +65,7 @@ interface View {
   react: HitReact; // round 116: the springs a blow taken sets rocking (hitReact.ts), and the lantern's live pendulum (lanternSwing.ts)
   swing: Swing;
   cloth: ReturnType<typeof createPlayerCloth>;
+  stoneAt: number | null; // when a gaze had them wholly (2026-12-22): from there on nothing of them moves
   travelX: number;
   travelZ: number;
 }
@@ -139,7 +142,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       const figure = buildFigure(model);
       if (figure.rig === 'humanoid') figure.root.add(personShadow(figure.hip, id !== g.player.id)); // what the moon sees of them: one shape, not their twenty parts (and the lantern, for all but the one who carries it)
       scene.add(figure.root);
-      views.set(id, { figure, stride: startPhase(false), lead: false, speed: 0, lastTime: 0, hitAt: -Infinity, blend: createPoseBlend(figure), kneel: 0, act: null, actK: 0, life: newLife(), drawnUntil: -Infinity, react: newHitReact(), swing: newSwing(), cloth: createPlayerCloth(figure), travelX: 0, travelZ: 1 });
+      views.set(id, { figure, stride: startPhase(false), lead: false, speed: 0, lastTime: 0, hitAt: -Infinity, blend: createPoseBlend(figure), kneel: 0, act: null, actK: 0, life: newLife(), drawnUntil: -Infinity, react: newHitReact(), swing: newSwing(), cloth: createPlayerCloth(figure), stoneAt: null, travelX: 0, travelZ: 1 });
     }
     for (const [id, v] of views) {
       if (g.ecs.c.model.has(id)) continue;
@@ -218,7 +221,12 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
         v.travelZ += ((dz*c+dx*s)/distance-v.travelZ)*k;
       }
     }
-    pose(f, { move, def, frame, speed, travelX: v.travelX, travelZ: v.travelZ, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root), kneel: v.kneel, act, drop, weapon: pilot?.weapon });
+    const set = id === g.player.id ? STONE.fixed : 0; // a gaze has them wholly: crouched, their hands before their face, and still (figureStone.ts)
+    v.stoneAt = set > 0 ? (v.stoneAt ?? time) : null;
+    if (v.stoneAt !== null) {
+      pose(f, { move: null, def: undefined, frame: 0, speed: 0, stride: v.stride, guard: false, flinch: 0, rollYaw: 0, time: v.stoneAt, ground: groundAbout(g, f.root), kneel: set, weapon: pilot?.weapon });
+      cower(f, set);
+    } else pose(f, { move, def, frame, speed, travelX: v.travelX, travelZ: v.travelZ, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root), kneel: v.kneel, act, drop, weapon: pilot?.weapon });
     if (id === g.player.id) (applyGrasp(f.handR), setFinaleHand(f.handR));
     if (f.pipe && f.mouth && v.act === 'lounge' && v.actK > 0.6) { // a smoker at his pipe: the smoke is drawn from it (pipeSmoke.ts)
       f.root.updateMatrixWorld(true);
@@ -237,7 +245,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     if (f.arms && pilot) { // the weapon in hand: the sword-cane's blade is drawn for a blow and sheathed a little after (his clips say when: playerPose.ts)
       if (f.held?.drawn) v.drawnUntil = time + 0.7;
       const shown = pilot.weapon === 'cane' && time < v.drawnUntil ? 'cane_drawn' : pilot.weapon;
-      for (const [w, m] of Object.entries(f.arms)) m.visible = w === shown;
+      for (const [w, m] of Object.entries(f.arms)) m.visible = w === shown && set < 0.5; // (hands before a face hold nothing)
     }
     if (f.props && pilot) for (const [name, m] of Object.entries(f.props)) m.visible = !!f.held?.props.includes(name); // what the off-hand takes up
     if (pilot) showCarriedOil(f, pilot.oil, move === 'throw');
@@ -246,9 +254,11 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       f.gun.visible = drawn;
       if (f.holstered) f.holstered.visible = !drawn;
     }
-    if (id === g.player.id) (mounts.place(f, time, dt, alpha), swingLantern(f, v.swing, time, !!a && a.hitstop > 0));
+    if (id === g.player.id) layStone(f, STONE.body, f.root.position.y);
+    const still = !!a && a.hitstop > 0 || set >= 1;
+    if (id === g.player.id) (mounts.place(f, time, dt, alpha), swingLantern(f, v.swing, time, still));
     else if (pilot) swingLantern(f, v.swing, time, !!a && a.hitstop > 0); // (a companion's lantern swings as it goes, unlit: the light is the investigator's) // (round 116: the lantern swung from how his belt truly moves)
-    v.cloth?.(time, !!a && a.hitstop > 0, sheltered);
+    v.cloth?.(time, still, sheltered);
     const flash = isPilot(g, id) ? 0 : FEEDBACK.flashLevel * Math.max(0, 1 - since / FEEDBACK.flashSeconds); // the investigator never blinks (hurtFx.ts)
     for (const m of f.materials) m.uniforms.uEmissive.value = (m.userData.emissive as number) + flash;
     if (f.rig === 'echo') glow = glowAt.set(f.root.position.x, f.root.position.y + FEEDBACK.echoGlowHeight, f.root.position.z);

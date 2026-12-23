@@ -63,14 +63,14 @@ export const FALLS: Readonly<Record<string, Scene>> = {
 
   // He is not dead; he is dreaming of you again. The long slow sinking, and the dark that follows.
   cthulhu: fell('cthulhu', 0.2, [
-    shot({ dur: 5.4, yaw: to(80, 115), dist: to(1.2, 1.7), up: to(0.04, 0.2), look: to(0.8, 0.4), fov: to(64, 58), body: true, sway: 0.1, ease: 'glide' }),
-    behind(3.4, to(172, 180), to(3.4, 5.2), to(2.4, 3.4), to(0.5, 0.55), to(62, 68), { sway: 0.15 }),
+    shot({ dur: 5.4, yaw: to(44, 24), dist: to(1.0, 0.92), up: to(0.14, 0.2), look: to(0.28, 0.1), fov: to(58, 52), body: true, sway: 0.1, ease: 'glide' }), // (2026-12-23: before his face, near the stones: it had been from behind him, and beyond the court's wall)
+    behind(3.4, to(172, 180), to(3.4, 5.2), to(2.4, 3.4), to(0.2, 0.12), to(62, 68), { sway: 0.15 }),
   ], [
     ...BLOW,
     { at: 0.5, set: 'whale', gain: 0.9, pitch: 0.45 },
     { at: 2.6, set: 'boom', gain: 1, pitch: 0.4, shake: 0.45, hold: 2 },
     { at: 4.6, burst: { kind: 'ash', on: 'target', count: 30 } },
-    { at: 6.4, fade: 'black', over: 1.4 },
+    { at: 5.8, fade: 'black', over: 1.4 }, // (dark by when his body is gone: the lens has nothing to look at after)
     { at: 8.2, fade: 'clear', over: 0.6 },
   ]),
 

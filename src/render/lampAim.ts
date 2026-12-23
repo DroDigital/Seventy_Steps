@@ -12,7 +12,7 @@ import type { PostPass } from './postPass';
 import { LIGHT_VIEW, type LightSpot } from './worldLights';
 import { LAMP_SLOTS } from './shaders/world';
 
-/** The aim of a light: xyz a unit direction, w how sharply it holds to it (0: all round). */
+/** The aim of a light: xyz a unit direction, w how sharply it holds to it (0: all round; under 0: all round, and so little of it). */
 export function aimOf(s: LightSpot, out: THREE.Vector4 = new THREE.Vector4()): THREE.Vector4 {
   if (s.kind === 'window' && s.glass) {
     const [nx, nz] = [s.x - s.glass.x, s.z - s.glass.z];
@@ -20,6 +20,7 @@ export function aimOf(s: LightSpot, out: THREE.Vector4 = new THREE.Vector4()): T
     if (n > 1e-4) return out.set(nx / n, 0, nz / n, BEAM.window.sharp);
   }
   if (s.kind === 'lamp') return out.set(0, -1, 0, BEAM.lamp.sharp);
+  if (s.kind === 'ship') return out.set(0, 0, 0, -BEAM.ship); // (under nothing: the share of its glow the mist takes, all round)
   return out.set(0, 0, 0, 0);
 }
 

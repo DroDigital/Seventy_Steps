@@ -15,10 +15,15 @@ the points it moves out of the measure on every frame it weighs half or more: wh
 
 The chains of one part a creature names soft (`SOFT_PARTS`: Wilbur Whateley's feelers, a beast's tentacles) are measured against each
 other as any two parts are, but may press each other as deep as SOFT_DEPTH, as cloth gives (the author, 2026-12-12).
+
+These are a man's metres. A colossus (COLOSSAL and taller) that asks for it (`OWN_MEASURE = True`) is brought down to a man's height before
+he is measured: every limit is then as deep in him as it is in a man, and nothing else of the gate changes (2026-12-23, Cthulhu). On a
+body of 40 m a finger's breadth is a five-hundredth of a thigh, and two heaps of flesh cannot lie together as near as that.
 """
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import os
 
@@ -34,6 +39,9 @@ SOFT_DEPTH = 0.04  # metres: the chains of one soft part (a creature's SOFT_PART
 REACH = 2  # bones this many joints apart or nearer are neighbours at a joint
 MARGIN = 0.08  # how far about a point the skin it may be inside is sought: more than DEPTH and the skin's longest edge
 OWN = 0.1  # a bone that weighs this much on a point is one of its own
+MAN = 1.75  # metres: the height the limits are meant for
+COLOSSAL = 30.0  # metres: the least a body has that may be measured by its own
+MANY = 1000  # points past which it is worth finding those that answer for others (winding.py spoken_for): the same answers, sooner
 PAIRS, SLACK = 200_000, 1e-9  # how the pairs are sought and held (_near): neither changes what is measured
 
 
@@ -229,7 +237,8 @@ def depths(body, p):
     vi, fi, dist = _near(body, p, tri)
     if not len(vi):
         return out, inside
-    deep = body.knots.inside(p, body.tris, vi, body.bone[vi], None if body.gone is None else body.gone[body.tris].any(1))
+    asked, says = body.knots.spoken_for(p, vi, body.bone[vi], dist, _closest) if len(vi) > MANY else (slice(None), slice(None))  # (most are answered for by one beside them)
+    deep = body.knots.inside(p, body.tris, vi[asked], body.bone[vi[asked]], None if body.gone is None else body.gone[body.tris].any(1))[says]
     out[vi[deep]] = dist[deep]
     inside[vi[deep]] = body.part[body.tris[fi[deep], 0]]
     return out, inside
@@ -285,12 +294,30 @@ def measure(sk, lod, parts, clips, log=None, cloth=(), keep=None, jobs=None, sof
     return hitpool.run(sk, lod, parts, clips, log, cloth, keep, jobs, soft)
 
 
-def measure_kept(work, sk, lod, parts, clips, log=None, cloth=(), others=False, soft=()):
+def own_measure(mod):
+    """How many of a creature's metres go to one of the gate's: 1, but for a colossus that asks for its own."""
+    if not getattr(mod, 'OWN_MEASURE', False):
+        return 1.0
+    assert mod.HEIGHT >= COLOSSAL, f'{mod.ID}: OWN_MEASURE is for a body of {COLOSSAL:.0f} m or more'
+    return mod.HEIGHT / MAN
+
+
+def brought_down(sk, lod, clips, own):
+    """The body and its clips, `own` times smaller."""
+    small = copy.copy(sk)
+    small.head = [np.asarray(h, float) / own for h in sk.head]
+    lod = {**lod, 'pos': np.asarray(lod['pos'], float) / own, 'morphs': [np.asarray(m, float) / own for m in lod.get('morphs', [])]}
+    return small, lod, [(name, rot, np.asarray(pos, float) / own, *more) for name, rot, pos, *more in clips]
+
+
+def measure_kept(work, sk, lod, parts, clips, log=None, cloth=(), others=False, soft=(), own=1.0):
     """measure(), kept in the creature's work folder per clip (clipcache.py): under a digest of the body and the measure's numbers, and
     each clip's own frames, so a build that changes only the paint measures nothing again and one that changes one clip measures that one;
     each clip is kept as soon as it is measured, so a build that is stopped takes up where it was. With `others` the clips kept that are
-    not among `clips` stay kept (build.py --only: a few clips measured, the rest left for the build)."""
+    not among `clips` stay kept (build.py --only: a few clips measured, the rest left for the build). `own`: own_measure's."""
     import clipcache
+    if own != 1.0:
+        sk, lod, clips = brought_down(sk, lod, clips, own)
     h = hashlib.sha256(repr((VERSION, DEPTH, REACH, MARGIN, OWN, list(parts), sk.names, sk.parent, sorted((k, sorted(v)) for k, v in sk.kin.items()))
                             + (((tuple(sorted(cloth)), CLOTH_DEPTH),) if cloth else ())
                             + ((('soft', tuple(sorted(soft)), SOFT_DEPTH),) if soft else ())).encode())  # (a body with no cloth, or nothing soft, keeps the digest it had)

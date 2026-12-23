@@ -46,6 +46,7 @@ const OLD: Readonly<Record<string, readonly AttackId[]>> = {
   hybrid_mummy: ['slam', 'grab'], // (2026-12-17, Phase 14a)
   elder_thing: ['tentacle_burst', 'sweep', 'projectile'], // (2026-12-16, Phase 13a)
   shoggoth: ['tentacle_burst', 'grab', 'slam', 'aoe_ring'], // (2026-12-17, Phase 13b)
+  star_spawn: ['tentacle_burst', 'slam', 'grab'], // (2026-12-21, Phase 17a)
   yithian: ['projectile', 'beam', 'sweep'], // (2026-12-17, Phase 14a)
   serpent_man: ['spit', 'bite', 'projectile'], // (2026-12-18, Phase 15a)
   kn_yan_dweller: ['sweep', 'teleport', 'combo'], // (2026-12-18, Phase 15a)

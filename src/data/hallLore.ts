@@ -108,7 +108,7 @@ export const EARTH_LORE: Readonly<Record<string, HallLore>> = {
     walls: [{ what: 'statue', on: 'sides' }],
     roof: [],
   },
-  // The temple of Mu, in R'lyeh risen, where Ghatanothoa's glance turns flesh to stone.
+  // The temple of Mu, in R'lyeh risen, where Ghatanothoa's glance turns flesh to stone. (Since 2026-12-22 its walls, floor and columns are drawn by their own hand: data/yaddithGho.ts, render/yaddithGho/.)
   ghatanothoa: {
     pillars: 'four', pillar: 'twisted', glow: [0.55, 0.7, 0.3],
     walls: [{ what: 'slab', on: 'all' }],

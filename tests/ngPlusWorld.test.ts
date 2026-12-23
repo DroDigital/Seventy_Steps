@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest';
 import { emptyInput } from '../src/core/input';
 import { JOURNEY_REFERENCE } from '../src/data/ngPlusTuning';
-import { CTHULHU } from '../src/data/tuning';
 import { parseCarry } from '../src/systems/cycles';
 import { teleport } from '../src/systems/checkpoints';
 import { fightAction } from '../src/systems/fightActions';
@@ -41,7 +40,7 @@ describe('later journeys in the actual world', () => {
       for (let frame = 0; frame < 60 * 45; frame++) {
         const p = g.ecs.c.transform.get(g.player.id)!.pos;
         const target = g.ecs.c.transform.get(ship)!.pos;
-        if (Math.hypot(target.x - p.x, target.z - p.z) <= CTHULHU.helm && fightAction(g)?.label === "take the Alert's helm") {
+        if (fightAction(g)?.label === "take the Alert's helm") {
           reached = true;
           break;
         }

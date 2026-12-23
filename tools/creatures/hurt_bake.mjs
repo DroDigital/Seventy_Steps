@@ -100,6 +100,20 @@ try {
     const used = [...model.clips.values()].filter((clip) => !PICTURE_CLIPS.includes(clipBase(clip.name)));
     const meanOf = (clip) => MEAN_CLIPS.includes(clipBase(clip.name));
     const live = caps.map((_, i) => i);
+    /** Whether every pose between frames `i` and `t` of the capsule at `o` lies within `tol` of the straight line from `a` to `b` (nothing
+     * is made in it: a body of 200 bones and 9,000 frames is asked this a thousand million times). */
+    const straight = (frames, o, i, t, a, b) => {
+      for (let f = i + 1; f < t; f++) {
+        const [k, x] = [(f - i) / (t - i), frames[f]];
+        for (let end = 0; end < 6; end += 3) {
+          const dx = (a[end] + (b[end] - a[end]) * k) * Q - x[o + end];
+          const dy = (a[end + 1] + (b[end + 1] - a[end + 1]) * k) * Q - x[o + end + 1];
+          const dz = (a[end + 2] + (b[end + 2] - a[end + 2]) * k) * Q - x[o + end + 2];
+          if (Math.hypot(dx, dy, dz) > tol) return false;
+        }
+      }
+      return true;
+    };
     /** The clips fitted with poses read `sub` times a frame; `off`, the furthest a stored end stands from the pose halfway between two
      * poses read (where a fast blade's end runs off the chord between two keys: the Old Man's cane, 2026-12-08). */
     const fit = (sub) => {
@@ -111,6 +125,7 @@ try {
       const mean = meanOf(clip);
       const frames = posed.get(clip.name);
       const n = frames.length;
+      const between = []; // the poses halfway between two read, each made once for every capsule
       clips[clip.name] = mean ? [0, -1, -1, out.length] : [clip.frames, clip.markers.hit0?.[0] ?? -1, clip.markers.hit1?.[0] ?? -1, out.length];
       for (const ci of live) {
         const c = caps[ci].c;
@@ -124,21 +139,14 @@ try {
           while (i < n - 1) {
             let j = i + 1;
             for (let t = i + 2; t < n; t++) { // the furthest frame a straight line from the last key still holds to
-              const [a, b] = [kept[kept.length - 1][1], round(true6(t))];
-              let ok = true;
-              for (let f = i + 1; f < t && ok; f++) {
-                const [k, x] = [(f - i) / (t - i), true6(f)];
-                const e = [0, 1, 2, 3, 4, 5].map((m) => (a[m] + (b[m] - a[m]) * k) * Q - x[m]);
-                ok = Math.hypot(e[0], e[1], e[2]) <= tol && Math.hypot(e[3], e[4], e[5]) <= tol;
-              }
-              if (!ok) break;
+              if (!straight(frames, ci * 6, i, t, kept[kept.length - 1][1], round(true6(t)))) break;
               j = t;
             }
             kept.push([j, round(true6(j))]);
             i = j;
           }
           for (let k = 1; k < kept.length; k++) for (let h = kept[k - 1][0]; h < kept[k][0]; h++) { // halfway between two poses read
-            const [x, u] = [endsAt(clip, (h + 0.5) / sub).slice(ci * 6, ci * 6 + 6), (h + 0.5 - kept[k - 1][0]) / (kept[k][0] - kept[k - 1][0])];
+            const [x, u] = [(between[h] ??= endsAt(clip, (h + 0.5) / sub)).slice(ci * 6, ci * 6 + 6), (h + 0.5 - kept[k - 1][0]) / (kept[k][0] - kept[k - 1][0])];
             const e = [0, 1, 2, 3, 4, 5].map((m) => (kept[k - 1][1][m] + (kept[k][1][m] - kept[k - 1][1][m]) * u) * Q - x[m]);
             off = Math.max(off, Math.hypot(e[0], e[1], e[2]), Math.hypot(e[3], e[4], e[5]));
           }

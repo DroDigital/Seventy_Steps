@@ -118,6 +118,14 @@ export const FR_BLOWSFOES: StoryTable = {
     "A temporary gullet gapes with a wet heave and lobs black slime that lingers where it lands. Keep moving.": "Un gosier éphémère bâille d'un haut-le-cœur humide et crache un limon noir qui demeure au sol. Continuez de bouger.",
     'Vocal blisters swell and pipe "Tekeli-li!" in a mocking musical cry. Break its line, or cut it short.': 'Des cloques vocales s’enflent et flûtent « Tekeli-li ! » en cri moqueur. Brisez sa vue, ou coupez-lui court.',
   },
+  star_spawn: { // (2026-12-21, Phase 17a)
+    "The great arm on its right draws wide, then whips across at the waist. Guard it, or roll in under it.": "Le grand bras à sa droite s'écarte, puis fouette en travers à hauteur de taille. Parez-le, ou roulez dessous, vers lui.",
+    "It rears on its coil to its full height and lets its whole mantle fall on you. Roll aside as it tips.": "Il se dresse sur ses anneaux de toute sa hauteur et laisse tomber son manteau entier sur vous. Roulez de côté quand il bascule.",
+    "Both great arms open wide to gather you to its beak. No guard holds them; be gone as they open.": "Ses deux grands bras s'ouvrent tout grands pour vous ramener à son bec. Nulle parade ne les arrête ; soyez loin quand ils s'ouvrent.",
+    "Its lesser arms uncoil round it in turn, then all sweep back further out. Roll the first; be clear of the second.": "Ses bras plus minces se déroulent tour à tour autour de lui, puis reviennent tous, plus loin. Roulez au premier ; soyez hors d'atteinte au second.",
+    "One arm thins and pours down between the stones, to come up under your feet. Roll as the mark holds, then go in.": "Un bras s'amincit et coule entre les pierres pour ressortir sous vos pieds. Roulez quand la marque s'arrête, puis approchez.",
+    "It goes still, dark bands crawl over its skin, and a thought strikes your mind. Get out of its reach, or strike it.": "Il se fige, des bandes sombres rampent sur sa peau, et une pensée frappe votre esprit. Sortez de sa portée, ou frappez-le.",
+  },
   thousand_young: { // (2026-12-08, Phase 11)
     "Its blunt front darts at you and the hidden maw snaps shut. Guard it; it is quick, not heavy.": "Son front massif fonce sur vous et la gueule cachée claque. Parez ; c'est rapide, pas lourd.",
     "It braces on all four legs and the tentacles on its back whip wide across its front. Step back, or roll under.": "Il s'arc-boute sur ses quatre pattes et les tentacules de son dos fouettent largement devant lui. Reculez, ou roulez dessous.",

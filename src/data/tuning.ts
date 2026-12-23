@@ -187,7 +187,7 @@ export const SANITY = {
     foes: 45, // metres: a hunting foe this close is a fight (aggro)
     reach: 0.6, // the share of a light's range (LIGHTS.kinds) its mending reaches; it falls off as 1 − distance/reach, to this power
     curve: 1.3,
-    light: { lamp: 1, fire: 1, torch: 0.85, window: 0.4, sigil: 0 } as Readonly<Record<'lamp' | 'window' | 'fire' | 'torch' | 'sigil', number>>, // how much of the mending each kind of light gives at its foot: the Elder Signs' violet light none
+    light: { lamp: 1, fire: 1, torch: 0.85, window: 0.4, sigil: 0, ship: 0 } as Readonly<Record<'lamp' | 'window' | 'fire' | 'torch' | 'sigil' | 'ship', number>>, // how much of the mending each kind of light gives at its foot: the Elder Signs' violet light none
   },
 };
 

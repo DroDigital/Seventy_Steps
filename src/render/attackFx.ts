@@ -27,6 +27,7 @@ import { burst, charge, column, ELEMENTS, flash, glow, impact, trail, whiteOf } 
 import { gazeAt, landsOf, type PointOf } from './gazes';
 import type { GroundFx } from './groundFx';
 import type { Particles } from './particles';
+import { petrifies } from './stoneGaze';
 import { GATHER, releaseFrame } from './windup';
 
 const MARKS_WHOLE = 6; // one horror's marks in waiting that each glint and burst whole (round 107)...
@@ -64,14 +65,14 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx, eyes: P
   };
 
   g.events.on('BoltLoosed', ({ owner, at, vel, fire, conjured }) => {
-    if (fire || !near(at) || isQuiet(g, owner)) return; // (a creature that is not a horror draws its own: foeFx.ts)
+    if (fire || !near(at) || owner === g.player.id || isQuiet(g, owner)) return; // (the Alert's gun: boats/alertFx.ts) // (a creature that is not a horror draws its own: foeFx.ts)
     const { look, el, lit } = style(owner);
     flash(fx, el, { ...at, y: at.y - 0.4 }, 0.5, look, 0.4, lit);
     const sp = Math.hypot(vel.x, vel.z) || 1;
     for (let i = 0; i < 5; i++) fx.spawn({ x: at.x, y: at.y, z: at.z, vx: (vel.x / sp) * rand(4, 9) + rand(-1.5, 1.5), vy: rand(-0.5, 1), vz: (vel.z / sp) * rand(4, 9) + rand(-1.5, 1.5), life: 0.25, size: 0.2, color: conjured ? look.mind : look.core, colorEnd: look.line, glow: true, shape: 'streak', stretch: 0.14, hold: 0.3 });
   });
   g.events.on('BoltLanded', ({ owner, faction, at, vel, on, radius, fire, conjured }) => {
-    if (fire || !near(at)) return;
+    if (fire || !near(at) || owner === g.player.id) return;
     const lit = faction === 'enemy' && owner !== g.player.id; // (the bolt's own faction: its owner may be gone by now)
     if (isQuiet(g, owner)) { // (a creature that is not a horror draws its own: foeFx.ts; its bolt still lights what it lands on, as a foe's does)
       if (lit && on !== 'spent') glow(at, (conjured ? radius * 0.6 : radius) * 1.2, attackLook(g, owner), 0.3);
@@ -154,7 +155,7 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx, eyes: P
   g.events.on('GazeBurst', ({ by }) => {
     const to = bodyAt(g.player.id);
     const from = bodyAt(by, 0.95);
-    if (!to || isQuiet(g, by)) return;
+    if (!to || isQuiet(g, by) || petrifies(g, by)) return; // (a petrifying one breaks on them as stone: render/stoneGaze.ts)
     const { look, el, lit } = style(by);
     flash(fx, el, { ...to, y: to.y - 0.4 }, 0.9, { ...look, core: look.mind, line: look.mind }, 0.4, lit);
     fx.spawn({ x: to.x, y: to.y, z: to.z, life: 0.4, size: 1.2, grow: 4, color: look.mind, glow: true, shape: 'ring', thick: 0.1 });
@@ -178,6 +179,7 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx, eyes: P
 
   /** A gaze while it builds: the look streams from the eye to the investigator's head, thicker as the mind gives, and a ring closes about it. */
   function gazing(id: number): void {
+    if (petrifies(g, id)) return; // (its look is a light of its own: render/stoneGaze.ts)
     const eye = bodyAt(id, 0.95);
     const head = bodyAt(g.player.id, 1);
     const k = g.reality.gaze;
@@ -260,7 +262,7 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx, eyes: P
         const body = bodyAt(id, 0.7);
         if (!body || !near(body)) continue;
         const rel = releaseFrame(def);
-        if (rel !== undefined && a.frame < rel && a.frame >= rel - GATHER && tick % 2 === 0) {
+        if (rel !== undefined && a.frame < rel && a.frame >= rel - GATHER && tick % 2 === 0 && !(def.effect?.kind === 'gaze' && petrifies(g, id))) {
           const { look, el } = def.shot || def.sweep ? beamStyle(id) : style(id);
           const r = Math.min(4, Math.max(0.9, (c.body.get(id)?.radius ?? 0.5) * 1.2));
           const eye = def.sweep && gazeAt(g, id, eyes); // (a look's light gathers at the eyes it leaves by, no wider than the face)

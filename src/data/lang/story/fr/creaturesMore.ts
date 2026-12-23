@@ -6,7 +6,7 @@ export const FR_CREATURESMORE: StoryTable = {
   star_spawn: {
     "Star-spawn of Cthulhu": "Rejeton stellaire de Cthulhu",
     "At the Mountains of Madness": "Les Montagnes hallucinées",
-    "Star-spawn of Cthulhu: the ones that came down with the Great Old One. Octopus-headed, winged, and large enough to make a man think of mountains.": "Les rejetons stellaires de Cthulhu : ceux qui descendirent avec le Grand Ancien. À tête de poulpe, ailés, et assez grands pour qu'un homme pense à des montagnes.",
+    "Star-spawn of Cthulhu: a race shaped like octopi that came down from the stars and fought the Elder Things for the new lands, until R'lyeh sank and took them with it. What is cut from them creeps back.": "Les rejetons stellaires de Cthulhu : une race aux formes de poulpe qui descendit des étoiles et disputa aux Anciens les terres nouvelles, jusqu'à ce que R'lyeh sombre et les emporte. Ce qu'on en tranche revient en rampant.",
   },
   yithian: {
     "Yithian": "Yithien",

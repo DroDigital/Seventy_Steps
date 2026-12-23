@@ -23,7 +23,6 @@ export const KENNEY_INFO: Readonly<Record<string, ModelInfo>> = {
   candles: { kit: 'graveyard', x0: -0.287, x1: 0.287, y0: 0.0, y1: 0.45, z0: -0.3, z1: 0.3, round: true, tris: 162 },
   bench: { kit: 'graveyard', x0: -1.0, x1: 1.0, y0: 0.0, y1: 1.141, z0: -0.501, z1: 0.501, round: false, tris: 240 },
   wreck: { kit: 'pirate', x0: -3.849, x1: 3.849, y0: 0.0, y1: 15.979, z0: -8.5, z1: 8.5, round: false, tris: 2282 },
-  rowboat: { kit: 'pirate', x0: -2.3, x1: 2.3, y0: 0.0, y1: 1.419, z0: -1.985, z1: 1.985, round: false, tris: 168 },
   barrel: { kit: 'pirate', x0: -0.544, x1: 0.544, y0: 0.0, y1: 1.0, z0: -0.544, z1: 0.544, round: true, tris: 148 },
   chest: { kit: 'pirate', x0: -0.5, x1: 0.5, y0: 0.0, y1: 0.9, z0: -0.5, z1: 0.5, round: false, tris: 232 },
   rocks_sand_a: { kit: 'pirate', x0: -3.183, x1: 3.183, y0: 0.0, y1: 4.0, z0: -2.731, z1: 2.731, round: true, tris: 552 },

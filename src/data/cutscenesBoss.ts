@@ -66,9 +66,10 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
   cthulhu: (name, epithet) =>
     scene('cthulhu', [
       behind(4.2, to(180, 172), to(2.4, 3.2), to(0.5, 0.9), to(0.04, 0.95), to(70, 62), { sway: 0.15 }),
-      shot({ dur: 3.4, yaw: to(70, 35), dist: to(1.0, 1.2), up: to(0.5, 0.7), look: to(0.75, 0.9), fov: to(58, 48), body: true, sway: 0.15 }),
+      shot({ dur: 3.4, yaw: to(52, 20), dist: to(1.0, 1.1), up: to(0.3, 0.42), look: to(0.36, 0.6), fov: to(60, 50), body: true, sway: 0.15 }), // (from before him and low, his face over the edge of it: from his flank it was his back)
       shot({ dur: 3, on: 'player', aim: 'other', yaw: to(135, 160), dist: to(3.6, 5), up: to(2, 3), look: to(0.5, 0.6), fov: to(62, 68), sway: 0.4 }),
     ], [
+      { at: 0, does: 'arrive' }, // his model gropes up out of the court where he stands: a claw over the edge, the other, the feelers, and the bulk squeezed up after them; he is drawn up as he is named (tools/creatures/creatures/cthulhu_fall.py)
       { at: 0.3, caption: 'The angles are wrong.', hold: 2, shake: 0.2 },
       { at: 2.1, set: 'boom', gain: 1, pitch: 0.5, shake: 0.5, hold: 2.5, caption: 'The great door opens.' },
       { at: 4.6, set: 'whale', gain: 0.9, pitch: 0.55 },
@@ -149,20 +150,22 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
       named(3.6, name, epithet),
     ]),
 
-  // The mountain turns its head, and the picture holds still, as a thing does that is being looked at.
+  // Out of the black, the mountain comes up through the floor and opens its eyes, and the picture holds still, as a thing does that is being looked at.
   ghatanothoa: (name, epithet) =>
     scene('ghatanothoa', [
       behind(4.2, to(164, 176), to(2.8, 3.6), to(1.6, 2.4), to(0.3, 0.92), to(68, 62), { sway: 0.1 }),
-      shot({ dur: 3.2, yaw: to(75, 40), dist: to(1.1, 1.25), up: to(0.55, 0.62), look: to(0.8, 0.84), fov: to(52, 46), body: true, sway: 0.05, ease: 'glide' }),
+      shot({ dur: 3.2, yaw: to(26, 8), dist: to(0.98, 0.9), up: to(0.42, 0.5), look: to(0.58, 0.6), fov: to(60, 52), body: true, sway: 0.05, ease: 'glide' }), // its three eyes as their lids are drawn back, from inside the ring of its stones (they stand 11.5 m out and 36 degrees off, where a lens further round had one before the eyes: 2026-12-22, Phase 17b)
       // From where it looks: the investigator, small, and quite still.
       shot({ dur: 3.2, on: 'player', yaw: to(8, 2), dist: to(5.5, 3.2), up: to(1.8, 1.7), look: to(0.85, 0.88), fov: to(40, 28), sway: 0, ease: 'in' }),
     ], [
-      { at: 0.3, set: 'rumble', gain: 0.8, pitch: 0.5, shake: 0.12, caption: 'The mountain is looking at you.', hold: 2.4 },
+      { at: 0, does: 'arrive' }, // its model's skirt comes up out of the paving end by end, the heap of it wells up between them, blind, and its lids are drawn back one after another (tools/creatures/creatures/ghatanothoa_fall.py)
+      { at: 0.2, set: 'rumble', gain: 0.8, pitch: 0.5, shake: 0.12, caption: 'The mountain is looking at you.', hold: 2.4 },
+      { at: 0.65, fade: 'clear', over: 0.9 },
       { at: 4.5, caption: 'Keep the stone between you and its eyes.', hold: 2.6 },
       { at: 6.9, fade: 'white', over: 0.15, sound: 'sight', gain: 0.9 },
       { at: 7.1, fade: 'clear', over: 1.4 },
       named(8, name, epithet, 3.6),
-    ]),
+    ], { dark: true, blend: [0, 0.9] }),
 
   // She sings first, out of the water, and her children answer. The camera is gentle with her, as she is not.
   mother_hydra: (name, epithet) =>
