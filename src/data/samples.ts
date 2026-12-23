@@ -100,6 +100,12 @@ export const SAMPLE_SETS = {
   stepGravel: set(takes('step_gravel', 4), 0.18, [0.92, 1.08]),
   stepMud: set(takes('step_mud', 4), 0.15, [0.92, 1.08]),
   stepBoards: set(takes('step_boards', 4), 0.24, [0.92, 1.08]),
+  // 2026-12-23: a shod horse's hooves on each ground (tools/mount_sounds.py; which is heard where: data/rideTuning.ts HOOF_FALLS)
+  hoofHard: set(takes('hoof_hard', 6), 0.5, [0.95, 1.05]),
+  hoofRoad: set(takes('hoof_road', 8), 0.6, [0.95, 1.05]),
+  hoofSoft: set(takes('hoof_soft', 7), 0.6, [0.94, 1.06]),
+  hoofMud: set(takes('hoof_mud', 7), 0.5, [0.94, 1.06]),
+  hoofGravel: set(takes('hoof_gravel', 6), 0.55, [0.94, 1.06]),
   // creatures
   growl: set(takes('growl', 3), 0.32, [0.85, 1.1]),
   snarl: set(takes('snarl', 3), 0.53),

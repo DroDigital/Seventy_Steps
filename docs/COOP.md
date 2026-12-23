@@ -48,7 +48,7 @@ blows and wounds (`render/rumbleFx.ts` with a `who`).
 - **Tethered**: past 16 m from the host, the part of its step that leads further away is held back.
 - **Never left behind**: past 32 m (a journey, a gate, a fall, a drop), or outside a horror's fight the host is in, it is set
   down beside the host.
-- **Aboard**: while the host rides a rig the companion rides with them (not drawn, not reached), and gets down beside it.
+- **Aboard**: while the host rides a rig the companion rides with them, seen in a place of their own (sideways on the bench along the wagon's bed, or beside the driver of the car: `render/mountSeats.ts`) and out of the world's reach, and gets down beside it.
 - **Out of reach** while the host is in a cutscene, a talk, a trade or a sign's menu, and while the host is at peace on arriving;
   its own setting out (or blow) counts as the host's for ending that peace, so the peace cannot be held to shelter it.
 - Foes hunt it as they hunt the host, taking turns on each of them (`systems/tactics.ts` tokens per pilot); a struck-down

@@ -61,6 +61,23 @@ describe('the controller rumble (2026-11-03)', () => {
     expect(groundShare((RUMBLE.near + RUMBLE.far) / 2)).toBeCloseTo(0.5);
   });
 
+  it("a mount's wheel over a log is felt, harder the harder it struck (2026-12-23)", () => {
+    const { g } = scriptedGame();
+    const jolt = (force: number): number => {
+      const { sent, send } = recorder();
+      const fx = createRumbleFx(g, () => 0, createRumbler(send));
+      useDevice('pad');
+      g.events.emit('MountJolt', { at: { x: 0, y: 0, z: 0 }, force, ahead: 1, side: 1 });
+      fx.update(1, false);
+      const felt = sent.at(-1)?.[0] ?? 0;
+      fx.dispose();
+      useDevice('keys');
+      return felt;
+    };
+    expect(jolt(0.1)).toBeGreaterThan(0);
+    expect(jolt(1)).toBeGreaterThan(jolt(0.1) * 1.5);
+  });
+
   it('a wound taken is felt with a pad in hand, harder the deeper, and not at all on the keyboard', () => {
     const { g, player, deepOne } = scriptedGame();
     place(g, player, 0, 0, 0);

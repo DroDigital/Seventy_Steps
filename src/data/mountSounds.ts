@@ -27,7 +27,8 @@ export type Shoe = 'iron' | 'bone';
 export const MOUNT_MIX = {
   level: 0.5, // round 61: the whole ride, one notch down (-6 dB) in the mix: it ran 7 to 9 dB over a boss fight's whole sound (docs/SOUND.md), and the horse's recorded voice with it
   hoof: 0.58, // a hoofbeat at its full weight (2026-11-28: 0.8)
-  hoofSample: 1.6, // the recorded footfall laid beneath it, pitched down: its set's own gain (0.15 to 0.38) is made up here (round 61: 3; 2026-11-28: 2.2)
+  hoofTake: 1, // the horse's own hoof, recorded, which leads it (2026-12-23; it was a boot's footfall pitched down beneath the code's beat): over its set's gain (data/samples.ts) and its ground's (data/rideTuning.ts HOOF_FALLS)
+  jolt: 0.8, // what is loose on the rig, shaken as a wheel goes over a log or a stump (2026-12-23)
   thump: 0.6, // a wheel over a joint or a stone: a soft knock, not a clack (round 61: 1.15, and half as often on road and stone; 2026-11-28: 0.85, and seldom)
   trace: 1.0, // leather and wood shifting in the harness on a stride (2026-11-28: 1.2)
   creak: 1.6, // (2026-11-28: 2.2)
@@ -52,6 +53,7 @@ export const MOUNT_MIX = {
   engineStop: 1.0,
   bedRumble: 0.22, // the body's rumble, the wheels' own bumps through it (2026-11-28: 0.7 of a steady low noise)
   bedRoll: 0.3, // the wheels' grit (2026-11-28: 0.4 of white noise under a low-pass)
+  bedBrush: 0.16, // grass and dead leaves going by (2026-12-23)
   bedWind: 0.12, // the air rushing by, with the square of its speed against the rider's and the world's gust (2026-11-28: 0.24)
   bedEngine: 0.16, // the motor car's firings at full throttle (2026-11-28: 0.34 of four oscillators)
   bedSpectral: 0.16, // (round 61: 0.28, the loudest bed by 3 dB)
@@ -127,6 +129,14 @@ export function wheelThump(kind: 'wood' | 'rubber', ground: Ground = 'road'): So
     tone('triangle', 180, 0.06, 0.16, { to: 118, filter: { type: 'lowpass', hz: 560 } }),
   ];
 }
+
+/** All that is loose on a rig, shaken once by a stump gone over: boards on boards, twice, and a dull iron under them (2026-12-23). */
+export const RIG_RATTLE: Sound = [
+  noise('bandpass', 720, 0.07, 0.42, { to: 420, q: 0.9 }),
+  noise('bandpass', 980, 0.06, 0.26, { at: 0.075, to: 520, q: 0.9 }),
+  noise('bandpass', 640, 0.09, 0.22, { at: 0.17, to: 360, q: 0.8 }),
+  tone('triangle', 210, 0.09, 0.2, { to: 130, filter: { type: 'lowpass', hz: 600 } }),
+];
 
 /** Leather and wood shifting in the harness on a stride: a slap of trace on a hame, the shaft taking the load. Nothing rings. */
 export const TRACE_SHIFT: Sound = [
