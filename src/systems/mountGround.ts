@@ -45,8 +45,9 @@ function overVoid(at: V3): boolean {
 function pressed(g: Game, sample: V3, radius: number): { x: number; z: number } | null {
   const out = { ...sample };
   resolveCapsule(g.world, out, radius, MOUNT_TRAVERSAL.height, false, true);
+  const rider = g.coop && g.coop.downed <= 0 ? g.coop.seat.id : -1; // a companion on their feet climbs aboard: they do not stand in its way
   for (const [id, body] of g.ecs.c.body) {
-    if (id === g.player.id || isAbsent(g, id)) continue;
+    if (id === g.player.id || id === rider || isAbsent(g, id)) continue;
     const pos = g.ecs.c.transform.get(id)?.pos;
     if (!pos) continue;
     const [dx, dz, least] = [out.x - pos.x, out.z - pos.z, radius + body.radius];
