@@ -111,7 +111,7 @@ describe('a change of phase is the act of the phase it opens (2026-12-22)', () =
         changed.push(asset);
       }
     }
-    expect(changed).toEqual(expect.arrayContaining(['wilbur_whateley', 'hypnos', 'high_priest_eldritch', 'bokrug', 'great_ones']));
+    expect(changed).toEqual(expect.arrayContaining(['wilbur_whateley', 'hypnos', 'high_priest_eldritch', 'bokrug', 'great_ones', 'rhan_tegoth']));
   });
 
   it('and the frame they take over on does not jump, wherever in its idle the change found it: what the old clips and the new stand apart by is eased out (a hand of Hypnos moved half a metre in it)', () => {

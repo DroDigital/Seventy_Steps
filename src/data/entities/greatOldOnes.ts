@@ -63,8 +63,8 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
   },
   {
     id: 'rhan_tegoth', name: 'Rhan-Tegoth', source: 'The Horror in the Museum', regions: ['yuggoth'], canonLooks: true,
-    sprite: { silhouette: 'toad', palette: 'bone', scale: 5, eyes: 3, limbs: 6, body: [0.6, 0.3] }, // as wide as its crouch is drawn, not a toad's 1.8 m (round 56)
-    ...scripted('boss', phases(ph(1, { rhan_suckers: 2, rhan_proboscis: 2, rhan_claws: 1, rhan_feast: 1 }), ph(0.5, { rhan_suckers: 2, rhan_proboscis: 1, rhan_throne: 1, rhan_hum: 1, rhan_stomp: 1 }, { hooks: ['camera_warp'] }))),
+    sprite: { silhouette: 'toad', palette: 'bone', scale: 5, eyes: 3, limbs: 6, body: [0.6, 0.3] }, model: { asset: 'rhan_tegoth', over: 0.4 }, // as wide as its crouch is drawn, not a toad's 1.8 m (round 56). Its model: a globe of a head with three fishy eyes on a black-furred trunk of six limbs alike, still at its meal in the first half (2026-12-22, Phase 18b)
+    ...scripted('boss', phases(ph(1, { rhan_suckers: 2, rhan_proboscis: 2, rhan_claws: 1, rhan_feast: 1 }), ph(0.5, { rhan_suckers: 2, rhan_proboscis: 1, rhan_throne: 1, rhan_hum: 1, rhan_stomp: 1 }, { hooks: ['camera_warp'], settles: 130 }))), // (its hide is wrung out, flung away and gone to flakes before it comes on)
     stats: st(5100, 1000, 54, 3, 5, 12), drops: { echoes: 9000 }, insightOnSight: 3, // (2026-11-29 calibration: damage 73 to 54)
   },
   {

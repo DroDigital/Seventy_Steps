@@ -4346,6 +4346,68 @@ All thirteen decisions of Phase 18 adopted as written (the author: “Accept all
   pictures of cuts taken before today show their pieces less fallen than the game does.)
 - `fxlab.volumes` stopped at 4,096 lines, and a body of a hundred capsules took them all, so the sphere that wounds was not drawn.
 
+### Phase 18b — Rhan-Tegoth and his throne (2026-12-22)
+
+Decisions 1, 5–7 and 10–12 of Phase 18, as accepted. What they needed beyond their words:
+
+#### His fight, his note and his place
+
+- **Seven of his nine blows reshaped as §71 has them**, no damage changed: the embrace held open ten frames, the proboscis no
+  longer than it is, the sweeps spread over 14, 10 and 10 frames, the charge over 30, the pounding wound up 40. The table is
+  in `data/bossMovesDeep.ts`; his note and three lessons (the embrace, the charge, the trumpet) are corrected in four
+  languages.
+- **He joins `RECALIBRATED`** with today's health and damage, and is kept above his floor of 0.493 lives: his fight costs the
+  test's fighter 0.57 lives, where it cost 0.50.
+- **The block at the far side of his hall is gone** (`arenaStyles.ts`): it stood before the far wall, in front of the throne.
+- **The throne is a piece of the wall, as the dark seat was**, and only drawn: 4 m wide and 5 m high. The High Priest keeps
+  the dark seat. His hall is the darkest of the realm's, and unlit ivory was not to be seen across it, so it has a little
+  light of its own (`out.faint`).
+
+#### His body
+
+- **Every piece is Tripo's and was made alone**: the great globe of the first body it made, a head, one limb, one claw, one
+  lock, one tuft of the fur, one hide. All six limbs are the one limb, all eight locks the one lock, and each of the 702
+  hairs of his coat is a filament of that tuft. The skeleton, 107 bones, is ours.
+- **The head has one great fold of gill a side**, not the three asked for; the fold is laid twice more behind it, on the
+  globe, which is what the tale's "lateral system" looks like from the side.
+- **The proboscis is his head's own**, as long as half the head: "foot-long" on a body of ten feet. It stretches in the stab.
+- **The limb's paw came with three fingers**, so it is cut away and a crab's claw made alone stands there.
+- **His colours were found by two lights.** At the words' own colours he was a toy by the lantern: a white striped trunk, a
+  zebra's locks, round startled eyes. Near black, he was not to be made out in his own hall. He is a wet brown between the
+  two, his eyes clouded and sunk a third under their rims.
+- **On his flanks the hairs lie flat and a little longer.** Standing straight out, as on his back, they were seen end on from
+  the side and he looked bald there.
+- **A killing cut takes nothing off him.** The sheet had it take the proboscis, a front limb or a lock. But his recorded
+  death turns him whole to the wax he was taken for, decision 10 keeps the deaths, and a horror that dies its own death is
+  parted by a blade only where that death says so (`gore` in `data/bossDeathsDeep.ts`; `tests/modelGore.test.ts`).
+- **The hide has creases, stains and holes, and nothing else.** No face, no hand, no blood (decision 6).
+
+#### How he moves
+
+- **A limb is a rope with a spine in it**: five bones of one length, the bend shared over all the joints, so that no frame
+  shows an elbow.
+- **He sets his front pair wide while the central pair is between it and him.** As first keyed, each front limb walked
+  through the central one beside it, and in the sweeps through his own cheek: eleven clips. The central pair hangs lower now,
+  slung under his breast, the front pair stands 12 cm wider, the sweeps go under his chin and the other front claw steps out
+  of their way.
+- **Loose parts** to the self-hit gate: his fur, his locks and the hide he holds. Soft ones: the globe and the head.
+- **The three blows in a row are one motion** keyed from end to end and cut in three, so that each goes on where the last
+  left off.
+
+#### His sounds
+
+- **Nineteen recordings made for him** with ElevenLabs (credited in `public/audio/CREDITS.md`): wet paws, sniffing, the small
+  mouths, the hide wrung, a cracked trumpet. The library's troll and its bellow are gone from him. Chosen from their
+  pictures, not by ear.
+
+#### What the tests and the tools were taught (Phase 18b)
+
+- `tools/creatures/mesh_alt.py` `shared`: a body that lays one piece many times (`twins`) gives it one place on the page.
+- `tools/creatures/build.py`: a body may thin its own far levels (`lighter`). Blender's collapse made shreds of 702 hairs;
+  his coat loses whole hairs instead, and those that stay grow thicker.
+- `tests/hurtShapes.test.ts` has him solid to his rim, beside the Dunwich Horror; `tests/modelMorphs.test.ts` and
+  `modelActs.test.ts` name him among the bodies they look at.
+
 ### Phase 16 on paper — the Dreamlands (2026-12-21)
 
 - "Phase 16" read as the next realm of the programme (CREATURE_MODELS §15, by realm in the order met). `REALM_RING` lists

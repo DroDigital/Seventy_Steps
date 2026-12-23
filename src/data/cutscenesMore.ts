@@ -134,6 +134,7 @@ export const MORE: Readonly<Record<string, Maker>> = {
       shot({ dur: 2.6, yaw: to(-20, -8), dist: to(2.6, 2), up: to(0.55, 0.6), look: to(0.65, 0.68), fov: to(50, 44), body: true, sway: 0.2 }),
       behind(2.6, to(180, 174), to(3.2, 4.2), to(0.8, 1.6), to(0.5, 0.6), to(62, 66)),
     ], [
+      { at: 0.2, does: 'arrive' }, // at his meal: the small mouths at it, the lids opening, the proboscis finding you, and the hide drawn in to him (tools/creatures/creatures/rhan_tegoth_phase.py)
       { at: 0.1, set: 'rumble', gain: 0.8, pitch: 0.5, shake: 0.12, caption: 'It has sat on its ivory throne since before the ice.', hold: 2.8 },
       { at: 2.8, set: 'croak', gain: 0.7, pitch: 0.45 },
       { at: 3.9, set: 'groan', gain: 0.7, pitch: 0.5, caption: 'It has waited a long time to be fed.', hold: 2.4 },

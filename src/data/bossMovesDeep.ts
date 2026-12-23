@@ -76,15 +76,18 @@ export const DEEP_MOVES = {
     greatones_glance: own('sweep_beam', { windup: 48, sweep: { arc: [60, -60], length: 20, width: 0.9 }, by: 'head', from: 'eyes' }, 'Its gaze sweeps a narrow arc, very far. Get out of its arc, or roll through.'),
   },
   rhan_tegoth: {
-    rhan_suckers: own('grab', { windup: 26, reach: 1.5, arc: [40, -40] }, 'Its hands have suckers at the palms, and they reach. Roll away the moment they open.'),
-    rhan_proboscis: own('bite', { windup: 20, reach: 1.9, radius: 0.3 }, 'The proboscis darts out far and narrow. Step aside of it.'),
-    rhan_claws: own('sweep', { windup: 24, arc: [90, -90] }, 'Its claws sweep before it. Roll through, toward it.'),
-    rhan_feast: own('combo', { windup: 22, arc: [70, -70], follow: 'rhan_feast_2' }, 'Claw, claw, and the proboscis. Guard the claws; roll the last.'),
-    rhan_feast_2: link('combo_2', { windup: 16, arc: [-70, 70], follow: 'rhan_feast_3' }),
-    rhan_feast_3: link('combo_3', { windup: 30, reach: 2, radius: 0.4, lunge: 0 }),
-    rhan_throne: own('charge', { windup: 38, lunge: 7 }, 'It rises off its throne and comes at you. Step aside at the last.'),
-    rhan_hum: own('roar', { windup: 28, active: 18 }, 'It hums, and the mind goes with it. Steady yourself.'),
-    rhan_stomp: own('quake', { wave: { speed: 7.5, width: 1.2, reach: 11 } }, 'A ring runs out from where it stamps. Roll through it.'),
+    // §71 reshapes (2026-12-22, Phase 18b; k = 1.579): the embrace held open 10 frames, so its claws go at 20 m/s; the proboscis no longer
+    // than it is, the head thrown behind it; the claws' sweeps over 14, 10 and 10 frames; the charge over 30, picked where it can touch;
+    // the pounding wound up 40, so that both paws are seen to go up, and picked no further than its ring runs
+    rhan_suckers: own('grab', { windup: 26, active: 10, reach: 1.5, arc: [40, -40], by: 'limbs' }, 'Its claws open to press you to its million mouths. Roll away the moment they open.'),
+    rhan_proboscis: own('bite', { windup: 20, reach: 1.35, radius: 0.3, lunge: 1.2, by: 'proboscis' }, 'The proboscis darts out far and narrow. Step aside of it.'),
+    rhan_claws: own('sweep', { windup: 24, active: 14, range: [0, 2], arc: [80, -80], by: 'foreclaws' }, 'Its claws sweep before it. Roll through, toward it.'),
+    rhan_feast: own('combo', { windup: 22, active: 10, arc: [60, -45], follow: 'rhan_feast_2', by: 'foreclawR' }, 'Claw, claw, and the proboscis. Guard the claws; roll the last.'),
+    rhan_feast_2: link('combo_2', { windup: 16, active: 10, arc: [-45, 60], follow: 'rhan_feast_3', by: 'foreclawL' }),
+    rhan_feast_3: link('combo_3', { windup: 30, reach: 1.35, radius: 0.4, lunge: 1, by: 'proboscis' }),
+    rhan_throne: own('charge', { windup: 38, active: 30, lunge: 7, range: [4, 7.5], by: 'body' }, 'It starts forward and comes at you on all six. Step aside at the last.'),
+    rhan_hum: own('roar', { windup: 28, active: 18, by: 'head', from: 'proboscis' }, 'It bays like a trumpet, and the mind goes with it. Steady yourself.'),
+    rhan_stomp: own('quake', { windup: 40, range: [0, 9.5], wave: { speed: 7.5, width: 1.2, reach: 11 }, by: 'forepaws' }, 'A ring runs out from where it stamps. Roll through it.'),
   },
   cthulhu: {
     cthulhu_feelers: own('tentacle_burst', { windup: 30, arc: [140, -140], reach: 2.4, power: 1.1 }, 'His face-feelers sweep all about. Be beyond them, or roll through.'),

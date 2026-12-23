@@ -114,12 +114,12 @@ export const ES_BLOWSMORE: StoryTable = {
     "Its gaze sweeps a narrow arc, very far. Get out of its arc, or roll through.": "Su mirada barre un arco estrecho, muy lejos. Sal de su arco, o rueda a través.",
   },
   rhan_tegoth: {
-    "Its hands have suckers at the palms, and they reach. Roll away the moment they open.": "Sus manos tienen ventosas en las palmas, y se alargan. Rueda lejos en cuanto se abran.",
+    "Its claws open to press you to its million mouths. Roll away the moment they open.": "Sus garras se abren para apretarte contra su millón de bocas. Rueda lejos en cuanto se abran.",
     "The proboscis darts out far and narrow. Step aside of it.": "La probóscide sale disparada, larga y estrecha. Apártate a un lado de ella.",
     "Its claws sweep before it. Roll through, toward it.": "Sus garras barren ante él. Rueda a través, hacia él.",
     "Claw, claw, and the proboscis. Guard the claws; roll the last.": "Garra, garra, y la probóscide. Bloquea las garras; rueda la última.",
-    "It rises off its throne and comes at you. Step aside at the last.": "Se levanta de su trono y viene hacia ti. Apártate en el último momento.",
-    "It hums, and the mind goes with it. Steady yourself.": "Zumba, y la mente se va con él. Serénate.",
+    "It starts forward and comes at you on all six. Step aside at the last.": "Se lanza hacia adelante y viene hacia ti sobre sus seis miembros. Apártate en el último momento.",
+    "It bays like a trumpet, and the mind goes with it. Steady yourself.": "Aúlla como una trompeta, y la mente se va con él. Serénate.",
     "A ring runs out from where it stamps. Roll through it.": "Un anillo sale desde donde pisotea. Rueda a través de él.",
   },
   cthulhu: {

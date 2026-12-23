@@ -316,7 +316,12 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   hastur: s('wail', 'shriek', 'whisper', 'dieBreath', 0.5, 0.6),
   tsathoggua: s('frog', 'rumble', 'squeal', 'dieSlime', 0.4, 0.5, { spit: 'spit' }),
   ghatanothoa: s('rumble', 'choral', 'shriek', 'dieBig', 0.5, 0.6),
-  rhan_tegoth: s('troll', 'bellow', 'gargle', 'dieBig', 0.42, 0.52),
+  // (2026-12-22, Phase 18b, its own voice and blows: no troll and no bellow; it gurgles down its proboscis, bays through it like a cracked trumpet
+  // as it turns on you, and barks when struck. The embrace closes with a hundred small mouths, a claw snaps, the proboscis darts with a whip's
+  // crack; the charge and the trumpet are told by the breath it fills itself with)
+  rhan_tegoth: s('rhanMoan', 'rhanTrumpet', 'rhanHurt', 'dieBig', 0.86, 0.94,
+    { rhan_suckers: 'rhanDrink', rhan_proboscis: 'whip', rhan_claws: 'rhanSnap', rhan_feast: 'rhanSnap', rhan_feast_2: 'rhanSnap', rhan_feast_3: 'whip', rhan_throne: 'rumble', rhan_hum: 'rhanTrumpet', rhan_stomp: 'boom' },
+    { rhan_throne: 'rhanFill', rhan_hum: 'rhanFill' }),
   yig: s('rattle', 'hiss', 'roar', 'dieBreath', 0.5, 0.6, { spit: 'spit', bite: 'snap' }),
   bokrug: s('croak', 'whale', 'frog', 'dieSlime', 0.4, 0.5),
   nug: s('beast', 'zombie', 'squeal', 'dieSlime', 0.45, 0.55),
