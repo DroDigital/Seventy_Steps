@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { LOOKS, type Look } from '../src/data/looks';
 import { FX, LIGHTS } from '../src/data/tuning';
-import { FLAME_HUES, flameColour } from '../src/render/flameRamp';
-import { luma, rgbToHsv, type Rgb } from '../src/render/palette';
-import { ANOMALY_FROM, ANOMALY_TO, buildRealmPalette, FIRE_FROM, gradeTint, gradeTints, matched } from '../src/render/realmPalette';
-import { keptWhole } from '../src/render/shaders/lightKeep';
+import { FLAME_HUES, flameColour, flameShine, HUE_ORDER } from '../src/render/flameRamp';
+import { hsvToRgb, luma, rgbToHsv, type Rgb } from '../src/render/palette';
+import { ANOMALY_FROM, ANOMALY_TO, buildRealmPalette, FIRE_FROM, FIRE_TO, gradeTint, gradeTints, matched } from '../src/render/realmPalette';
+import { anomalyNear, keptWhole } from '../src/render/shaders/lightKeep';
 import { toneScale } from '../src/render/shaders/tone';
 
 // 2026-12-22: a brazier's flame came out a flat salmon, a parquet or a carpet in its light a scarlet patch with mauve edges, and the patch jumped about as
@@ -37,11 +37,11 @@ function graded(look: Look, c: Rgb): Rgb {
   return c.map((v, i) => Math.min(1, v + (l * t[i] - v) * (1 - look.native))) as unknown as Rgb;
 }
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16 - 0.5);
-/** What the eye makes of a patch of one colour: the mean of what its sixteen thresholds of grain snap to. */
-function shown(palette: readonly Rgb[], c: Rgb): Rgb {
+/** What the eye makes of a patch of one colour (`flame`: of a flame's own body): the mean of what its sixteen thresholds of grain snap to. */
+function shown(palette: readonly Rgb[], c: Rgb, flame = false): Rgb {
   const sum = [0, 0, 0];
   for (const b of BAYER) {
-    const q = palette[matched(palette, c.map((v) => v + b * FX.ditherSpread[0]) as unknown as Rgb)];
+    const q = palette[matched(palette, c.map((v) => v + b * FX.ditherSpread[0]) as unknown as Rgb, flame)];
     for (let i = 0; i < 3; i++) sum[i] += q[i] / BAYER.length;
   }
   return sum as unknown as Rgb;
@@ -78,13 +78,34 @@ describe('what a flame lights keeps its colour through the realm\'s palette', ()
       expect(leaps[Math.floor(leaps.length * 0.99)], 'nearly all').toBeLessThan(0.045); // (0.058 before)
     });
 
-    it(`${id}: a flame itself is red, orange and gold from its rim to its heart, never salmon or khaki`, () => {
-      for (let heat = 0.16; heat <= 1; heat += 0.04) {
-        const c = flameColour('warm', heat), q = shown(palette, c);
-        const [h, s] = rgbToHsv(q), [own, sat] = rgbToHsv(c);
-        expect(Math.min(Math.abs(h - own), 1 - Math.abs(h - own)) * 360, `the hue at ${heat.toFixed(2)}`).toBeLessThan(12);
-        expect(s, `the strength of it at ${heat.toFixed(2)}`).toBeGreaterThan(sat - 0.2);
+    // 2026-12-23: a flame was written proof against the grade before the tone curve, which burnt it out to lemon and white with a salmon rim, and only the warm one had
+    // colours to land on: a blue jet in Vermont came out lilac. Its body is left ungraded now, and is held to the colours of fire alone, every hue's.
+    it(`${id}: a flame itself is its own colours from its rim to its heart, whatever its hue: never salmon, lemon, khaki or lilac`, () => {
+      for (const hue of HUE_ORDER) for (let heat = 0.2; heat <= 1; heat += 0.04) {
+        const own = flameColour(hue, heat), shine = own.map((v) => v * flameShine(heat)) as unknown as Rgb;
+        const k = toneScale(Math.max(...shine));
+        const q = shown(palette, shine.map((v) => v * k) as unknown as Rgb, true);
+        const [h, s, v] = rgbToHsv(q), [hOwn, sOwn, vOwn] = rgbToHsv(own);
+        if (sOwn > 0.15) expect(Math.min(Math.abs(h - hOwn), 1 - Math.abs(h - hOwn)) * 360, `${hue}: the hue at ${heat.toFixed(2)}`).toBeLessThan(12);
+        expect(s, `${hue}: the strength of it at ${heat.toFixed(2)}`).toBeGreaterThan(sOwn - 0.2);
+        expect(s, `${hue}: and no more of it at ${heat.toFixed(2)}`).toBeLessThan(sOwn + 0.2);
+        expect(v, `${hue}: how bright at ${heat.toFixed(2)}`).toBeGreaterThan(vOwn - 0.12);
       }
+    });
+
+    // An anomaly's magenta, purple and green are its own: a deep blue light, a flame's thin edge or what it threw on a wall, was nearest to its purple in the dark.
+    it(`${id}: nothing whose hue is no anomaly's is shown in an anomaly's colour`, () => {
+      const wrong = new Set<string>();
+      for (let hue = 0; hue < 360; hue += 5) for (let sat = 0.2; sat <= 1; sat += 0.1) for (let value = 0.04; value <= 1; value += 0.04) {
+        const c = hsvToRgb(hue / 360, sat, value), i = matched(palette, c);
+        if (anomalyNear(c) === 0 && i >= ANOMALY_FROM && i < ANOMALY_TO) wrong.add(`hue ${hue}`);
+      }
+      expect([...wrong]).toEqual([]);
+    });
+
+    // Where flames burn through one another the light of them adds up past white: a blue jet in Vermont had a spot of that realm's own palest colour, a yellow, in its heart.
+    it(`${id}: the heart of many flames is white, whatever the realm's own palest colour`, () => {
+      for (const c of [[1, 1, 1], [1.15, 1.2, 1.3], [1.4, 1.38, 1.3]] as Rgb[]) expect(shown(palette, c, true), `${c}`).toEqual([1, 1, 1]);
     });
 
     it(`${id}: the moonlit night still takes its realm's own colours`, () => {
@@ -98,10 +119,18 @@ describe('what a flame lights keeps its colour through the realm\'s palette', ()
     });
   }
 
-  it('has the colours of fire last, warm every one, and dearer than the realm\'s own', () => {
+  it('has the colours of fire after the realm\'s own, warm every one, and last those of the flames that are not', () => {
     const palette = buildRealmPalette(LOOKS.hub);
-    expect(palette.length - FIRE_FROM).toBeGreaterThan(16);
-    for (const c of palette.slice(FIRE_FROM)) expect(c[0]).toBeGreaterThan(c[2]);
+    expect(FIRE_TO - FIRE_FROM).toBeGreaterThan(16);
+    for (const c of palette.slice(FIRE_FROM, FIRE_TO)) expect(c[0]).toBeGreaterThan(c[2]);
+    expect(palette.length - FIRE_TO).toBeGreaterThanOrEqual(3 * 6);
+  });
+
+  it('gives the colours of a strange flame to flames alone: no night, no lamplight and no moon takes one', () => {
+    for (const look of Object.values(LOOKS)) {
+      const palette = buildRealmPalette(look);
+      for (const hue of HUE_ORDER) for (let heat = 0.2; heat <= 1; heat += 0.08) expect(matched(palette, flameColour(hue, heat))).toBeLessThan(FIRE_TO);
+    }
   });
 });
 

@@ -11,6 +11,7 @@
 
 import { DUNGEON } from '../../data/tuning';
 import { candleFire } from '../fireSpot';
+import { stormLantern } from '../lampForms';
 import { fitWallPatch, wallWash } from '../wallWash';
 import { soft } from '../roomLedger';
 import type { RoomOwnFn } from '../roomOwn';
@@ -176,9 +177,9 @@ const cellar: RoomOwnFn = (x) => {
   // the earth floor: damp patches, the trodden way to the hearth
   for (let i = 0; i < 9; i++) L.add('trim', blot(1 + 1.8 * rnd(6.1, i), (rnd(1.6, i) - 0.5) * 38, 0.02, (rnd(2.7, i) - 0.5) * 38, k(EARTH, 0.6), 60 + i, true, 0.45, 1.3, 0.9));
   // hanging from the joists: a lantern of the vigil on its nail
-  const lamp = [tube([3, H - 0.26, -6], [3, H - 0.8, -6], 0.01, IRON, 3), bx(0.2, 0.3, 0.2, 3, H - 0.98, -6, k(IRON, 0.8)), cone(0.17, 0.14, 3, H - 0.83, -6, k(IRON, 0.7), 4)];
-  L.add.mov('trim', { pivot: [3, H - 0.26, -6], axis: [1, 0, 0.2], swing: 0.03, rate: 0.6 }, ...lamp);
-  L.add.mov('glow', { pivot: [3, H - 0.26, -6], axis: [1, 0, 0.2], swing: 0.03, rate: 0.6 }, sp(0.06, 3, H - 0.98, -6, [1, 0.82, 0.5], 1, 1.4, 1, 6));
+  const sway = { pivot: [3, H - 0.26, -6], axis: [1, 0, 0.2], swing: 0.03, rate: 0.6 } as const;
+  L.add.mov('iron', sway, tube([3, H - 0.26, -6], [3, H - 0.7, -6], 0.008, IRON, 4));
+  L.add.hang(stormLantern(1.1), 3, H - 0.7, -6, sway);
 };
 
 /** A room of the house above: its panelling, its paper, the house's damp coming through. */

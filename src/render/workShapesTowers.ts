@@ -9,6 +9,8 @@ import * as THREE from 'three';
 import type { Prop } from '../world/props';
 import { fireBasket } from './fireBodies';
 import { bowlFire } from './fireSpot';
+import { lampPieces } from './hangLamp';
+import { lensLamp } from './lampForms';
 import { box, tint } from './meshKit';
 import { scaleRgb } from './palette';
 import type { Piece, PropMat } from './propShapes';
@@ -96,9 +98,11 @@ export function workLighthouse(p: Prop): Piece[] {
   for (let i = 0; i < 12; i++) rail.push(box(0.07, 1, 0.07, Math.sin((i / 12) * 6.283) * gal * 0.95, top + H * 0.03 + 0.7, Math.cos((i / 12) * 6.283) * gal * 0.95, IRON));
   rail.push(tint(new THREE.TorusGeometry(gal * 0.95, 0.05, 8, 24).rotateX(Math.PI / 2).translate(0, top + H * 0.03 + 1.2, 0), IRON));
   const [y0, lh] = [top + H * 0.03 + 0.2, H * 0.11];
-  g.glow = [tint(new THREE.CylinderGeometry(lamp, lamp, lh, 16).translate(0, y0 + lh / 2, 0), p.set?.glow ? glowOf(p) : WARM)];
+  if (p.set?.glow) g.glow = [tint(new THREE.CylinderGeometry(lamp, lamp, lh, 16).translate(0, y0 + lh / 2, 0), glowOf(p))]; // (a light of no lamp's)
+  else g.glassware = [tint(new THREE.CylinderGeometry(lamp, lamp, lh, 16, 1, true).translate(0, y0 + lh / 2, 0), [0.88, 0.86, 0.78])]; // (2026-12-23: panes, and its lamp seen in them; it was one drum of light)
   for (let i = 0; i < 8; i++) rail.push(box(0.09, lh, 0.09, Math.sin(((i + 0.5) / 8) * 6.283) * lamp * 1.02, y0 + lh / 2, Math.cos(((i + 0.5) / 8) * 6.283) * lamp * 1.02, IRON));
-  extra.push(lightAt(p.set?.glow ? 'sigil' : 'lamp', 0, y0 + lh / 2, 0));
+  if (p.set?.glow) extra.push(lightAt('sigil', 0, y0 + lh / 2, 0));
+  else extra.push(...lampPieces(lensLamp(lh / 1.95), [0, y0, 0], undefined, { halo: 3.4, haloGain: 0.9 }));
   rail.push(cone(lamp * 1.25, H - y0 - lh - 0.4, 16, y0 + lh, scaleRgb(IRON, 1.2)), box(0.1, 0.8, 0.1, 0, H - 0.3, 0, IRON));
   return gather(g, extra);
 }

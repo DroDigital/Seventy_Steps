@@ -8,8 +8,9 @@
 import type * as THREE from 'three';
 import type { Prop } from '../world/props';
 import type { RoomLayout } from '../world/dungeonKit';
-import { eachPoint, type Piece } from './roomLedger';
+import type { Piece } from './roomLedger';
 import { bracketOf } from './sconces';
+import { eachPoint, type Box6 } from './surfacePoints';
 import type { LightSpot } from './worldLights';
 
 /** The room a torch takes, from its flame's foot: metres either way along the wall, under it (its plate and arm), over it (its flame), and out from the wall's face: from beyond any panelling to a little before its cup. */
@@ -21,19 +22,20 @@ const APART = 2.6;
 /** What hangs flat on a wall to be seen: its foot over this (a dado's rail is no picture), and at least and at most this wide and high. */
 const PICTURE = { foot: 0.9, least: 0.12, most: 4.2 } as const;
 
-type Box = readonly [x0: number, y0: number, z0: number, x1: number, y1: number, z1: number];
-const meet = (a: Box, b: Box, gap = 0): boolean => [0, 1, 2].every((k) => a[k]! < b[k + 3]! + gap && b[k]! < a[k + 3]! + gap);
+const meet = (a: Box6, b: Box6, gap = 0): boolean => [0, 1, 2].every((k) => a[k]! < b[k + 3]! + gap && b[k]! < a[k + 3]! + gap);
 
 /** Whether a point of any of `laid` lies in the box. */
-function filled(box: Box, laid: readonly THREE.BufferGeometry[]): boolean {
+function filled(box: Box6, laid: readonly THREE.BufferGeometry[]): boolean {
   let met = false;
   for (const g of laid) {
     if (met) return true;
     if (!g.boundingBox) g.computeBoundingBox();
     const { min, max } = g.boundingBox!;
     if (!meet(box, [min.x, min.y, min.z, max.x, max.y, max.z])) continue;
-    eachPoint(g, 0.06, (x, y, z) => { met ||= x > box[0] && x < box[3] && y > box[1] && y < box[4] && z > box[2] && z < box[5]; },
-      (x0, y0, z0, x1, y1, z1) => !met && meet(box, [x0, y0, z0, x1, y1, z1]));
+    eachPoint(g, 0.06, (at, n) => {
+      for (let i = 0; i < n && !met; i += 3) met = at[i]! > box[0] && at[i]! < box[3] && at[i + 1]! > box[1] && at[i + 1]! < box[4] && at[i + 2]! > box[2] && at[i + 2]! < box[5];
+      return met;
+    }, box);
   }
   return met;
 }
@@ -48,7 +50,7 @@ export function torchesMakeWay(r: RoomLayout, torches: readonly LightSpot[], lai
     if (!b) continue;
     const [nx, nz] = b.out; // which way its wall's face looks
     const [ax, az] = [Math.abs(nz), Math.abs(nx)]; // along the wall
-    const box = (dx: number, dy: number, dz: number, from: number, to: number, up: number = TAKES.over): Box => {
+    const box = (dx: number, dy: number, dz: number, from: number, to: number, up: number = TAKES.over): Box6 => {
       const [fx, fz] = [b.face[0] + dx, b.face[1] + dz]; // on the wall's face, behind the flame
       const xs = [fx + nx * from - ax * TAKES.along, fx + nx * to + ax * TAKES.along, fx + nx * from + ax * TAKES.along, fx + nx * to - ax * TAKES.along];
       const zs = [fz + nz * from - az * TAKES.along, fz + nz * to + az * TAKES.along, fz + nz * from + az * TAKES.along, fz + nz * to - az * TAKES.along];

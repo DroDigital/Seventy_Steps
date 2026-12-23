@@ -7,6 +7,7 @@
 
 import { fireDogs } from '../fireBodies';
 import { bowlFire, fireLight } from '../fireSpot';
+import { stormLantern } from '../lampForms';
 import type { Rgb } from '../palette';
 import { soft } from '../roomLedger';
 import type { RoomOwnFn } from '../roomOwn';
@@ -73,7 +74,10 @@ const upstairs: RoomOwnFn = (x) => {
   const hill: Geo[] = [];
   for (let i = 0; i < 10; i++) { const t = i / 9; hill.push(bx(0.72, 0.9 + Math.sin(t * Math.PI) * 1.0, 0.02, -3.2 + t * 6.4, 1.4 + (0.9 + Math.sin(t * Math.PI) * 1.0) / 2 - 0.4, 0.18, [0.012, 0.014, 0.016])); }
   L.add('trim', ...hill.map(far.g));
-  L.add('glow', far.g(bx(0.18, 0.22, 0.02, 0.3, 2.65, 0.19, [0.9, 0.48, 0.18])), far.g(bx(0.08, 0.12, 0.02, 0.3, 2.82, 0.195, [1, 0.76, 0.36])));
+  { // (2026-12-23: the fire on the crown burns, as small as it is far, and lights nothing here: it was two squares of orange)
+    const [u, y, v] = far.p(0.3, 2.87, 0.185);
+    L.light('fire', u, y, v, { flame: 0.26, bed: 0, seat: 0, power: 0, halo: 0.7, haloGain: 0.3 });
+  }
   for (let i = 0; i < 16; i++) { // the splintered boards, sprung back into the room about it
     const a = (i / 16) * Math.PI * 2;
     const [ex, ey] = [Math.cos(a) * 3.9, 2.7 + Math.sin(a) * 1.9];
@@ -109,7 +113,7 @@ const kitchen: RoomOwnFn = (x) => {
   L.add('beam', w.g(bx(3.7, 0.16, 0.8, 0, 2.38, 0.4, OLD)));
   L.add('trim', w.g(bx(2.2, 1.7, 0.03, 0, 0.85, 0.03, [0.025, 0.02, 0.02])), w.g(bar([-1.0, 0.2, 0.12], [-1.0, 1.5, 0.12], 0.05, 0.05, IRON)), w.g(bar([-1.0, 1.45, 0.12], [0.1, 1.45, 0.45], 0.05, 0.05, IRON)), ...[0.45, 1.25].map((y) => w.g(bx(0.07, 0.05, 0.14, -1.0, y, 0.07, IRON)))); // its fire-back, the crane on its two eyes, its arm
   L.add('trim', w.g(turned([[0.001, 0], [0.22, 0.03], [0.24, 0.2], [0.14, 0.3], [0.05, 0.32]], 0.05, 0.9, 0.45, [0.1, 0.1, 0.1], 12)), w.g(bar([0.05, 1.22, 0.45], [0.05, 1.43, 0.45], 0.02, 0.02, IRON)));
-  for (const [x0, x1, y, z, to] of [[-0.5, 0.46, 0.1, 0.2, 0.23], [-0.44, 0.52, 0.1, 0.44, 0.47], [-0.4, 0.42, 0.17, 0.2, 0.46]] as const) L.add('beam', w.g(bar([x0, y, z], [x1, y + 0.01, to], 0.075, 0.065, mul(OLD, 0.42)))); // two logs charred on the hearth and one across them
+  for (const [x0, x1, y, z, to] of [[-0.5, 0.46, 0.1, 0.2, 0.23], [-0.44, 0.52, 0.1, 0.49, 0.51], [-0.36, 0.44, 0.23, 0.14, 0.17]] as const) L.add('beam', w.g(bar([x0, y, z], [x1, y + 0.01, to], 0.075, 0.065, mul(OLD, 0.42)))); // two logs charred on the hearth and one on the back one, the fire between
   L.add('trim', w.g(fireDogs(0.6, 0.1, 0.56, 0.052)));
   const fire = bowlFire('fire', [0, 0.12, 0], 0.34, 0.72, 0.5);
   L.light('fire', ...(w.p(0, fire.at[1], 0.36) as [number, number, number]), fireLight(fire));
@@ -137,9 +141,8 @@ const barn: RoomOwnFn = (x) => {
   }
   for (const v of [-4, 4]) L.add('beam', bx(2 * L.half - 1.2, 0.28, 0.28, 0, L.h - 0.5, v, OLD));
   const move = { pivot: [0, L.h - 0.36, 4] as const, axis: [1, 0, 0] as const, swing: 0.04, rate: 0.8 };
-  L.sway('trim', move, ...strand(0, L.h - 0.36, 4, 1.4, IRON, 0.02, 3), cy(0.13, 0.1, 0.08, 0, L.h - 1.8, 4, IRON, 8));
-  L.sway('glow', move, cy(0.09, 0.09, 0.22, 0, L.h - 2.02, 4, [1, 0.78, 0.44], 8));
-  L.light('lamp', 0, L.h - 2.0, 4, { flame: 0.6 });
+  L.sway('iron', move, ...strand(0, L.h - 0.36, 4, 1.25, IRON, 0.02, 3));
+  x.hang(stormLantern(1.2), [0, L.h - 1.61, 4], move);
 };
 
 /** A corridor's closed ends and lanes, dressed. */

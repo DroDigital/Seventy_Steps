@@ -7,6 +7,8 @@
 import * as THREE from 'three';
 import { WORLD } from '../data/tuning';
 import type { Prop } from '../world/props';
+import { lampPieces } from './hangLamp';
+import { shipLantern } from './lampForms';
 import { box, insideOut, tileUv, tint } from './meshKit';
 import { moving, type Move } from './motion';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
@@ -152,7 +154,12 @@ function hull(l: number, b: number, h: number, by: Lines, c: Rgb, inner: Rgb, sk
       const a = i * w + k;
       index.push(a, a + 1, a + w, a + 1, a + w + 1, a + w);
     }
-    for (let k = 1; k < 2 * M; k++) index.push(0, k + 1, k); // the transom
+    const first = pos.length / 3; // the transom, with points of its own: its boards go across it (on the shell's it was all one spot of the wood)
+    for (let k = 0; k < w; k++) {
+      pos.push(pos[3 * k]!, pos[3 * k + 1]!, pos[3 * k + 2]!);
+      uv.push(pos[3 * k]! / 2, pos[3 * k + 1]! / 2);
+    }
+    for (let k = 1; k < 2 * M; k++) index.push(first, first + k + 1, first + k);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
@@ -210,14 +217,13 @@ export function workGalley(p: Prop): Piece[] {
   for (let i = 0; i < 8; i++) furled.push(tint(new THREE.IcosahedronGeometry(1, 1).scale(l * 0.05, 0.2 + 0.06 * rnd(p.seed, 40 + i), 0.2), scaleRgb([0.3, 0.27, 0.27], 0.85 + 0.3 * rnd(p.seed, 50 + i))).translate(-l * 0.31 + i * l * 0.0886, mast * 0.86 - 0.16 + i * 0.003 * l, l * 0.06));
   const ropes: THREE.BufferGeometry[] = [];
   for (const [x, z] of [[-b * 0.95, -l * 0.2], [b * 0.95, -l * 0.2], [-b * 0.9, l * 0.3], [b * 0.9, l * 0.3], [0, l * 0.96], [0, -l * 0.72]] as const) ropes.push(stem([x, h * 0.72, z], [0, mast * 0.94, l * 0.03], 0.022, 0.018, 3, [0.24, 0.2, 0.17]));
-  const lamp: [number, number, number] = [0, h * 1.32, -l * 0.93];
-  wood.push(stem([0, h * 0.9, -l * 0.95], [0, lamp[1] - 0.2, lamp[2]], 0.05, 0.04, 5, TAR));
+  const post: [number, number, number] = [0, h * 1.26, -l * 0.93]; // (her lantern stands on it)
+  wood.push(stem([0, h * 0.9, -l * 0.95], post, 0.05, 0.04, 5, TAR));
   const ride = afloat(p.seed, 0.028, 0.09, h * 0.3);
   const flat = (list: THREE.BufferGeometry[]): THREE.BufferGeometry => join(list.map((q) => (q.index ? q.toNonIndexed() : q)));
-  const light = tint(new THREE.IcosahedronGeometry(0.17, 1), mixRgb([1, 0.78, 0.42], GREY, 0.1)).translate(...lamp);
   return [
     { mat: 'wood', geo: moving(flat(wood), ride) },
     { mat: 'cloth', geo: moving(flat([...furled, ...ropes]), ride) },
-    { mat: 'glow', geo: moving(light, ride), light: 'lamp', at: lamp },
+    ...lampPieces(shipLantern(1.5, scaleRgb(TAR, 2.6)), [0, post[1] + 1.5 * 0.525, post[2]], ride, { power: 1 }),
   ];
 }

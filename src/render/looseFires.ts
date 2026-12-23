@@ -18,6 +18,8 @@ export interface FireLook {
   gain?: number; // how hot (1)
   own?: number; // a number of its own, 0..1, for its beat and its turn
   axis?: Axis; // the way it burns, of length 1 (up)
+  wide?: number; // how wide it is drawn (1: as it was simulated)
+  bend?: number; // how far the end of one that burns sideways turns up, a share of its height (0.3)
 }
 export interface StandingFire extends FireLook {
   form?: FlameForm; // (a torch's tongue)
@@ -91,7 +93,7 @@ export function createLooseFires(scene: THREE.Scene): LooseFires {
   const batch = createFlames(MOST * 2);
   scene.add(batch.mesh);
   const put = (x: number, y: number, z: number, height: number, own: number, o: FireLook, form: FlameForm, age: number): boolean =>
-    batch.put(x, y, z, height, own, (own * 11) % 2 < 1 ? 1 : -1, o.hue ?? 'warm', o.gain ?? 1, form, age, o.axis);
+    batch.put(x, y, z, height, own, (own * 11) % 2 < 1 ? 1 : -1, o.hue ?? 'warm', o.gain ?? 1, form, age, o.axis, o.wide, o.bend);
   return {
     update(eye, time) {
       batch.begin(eye);

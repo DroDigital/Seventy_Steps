@@ -5,7 +5,7 @@ import { mistNoise } from './mistNoise';
 import { flowTexture } from './mistCurrent';
 import { LOOKS } from '../data/looks';
 import { LANTERN_SHAFT, SHAFT } from '../data/mistLight';
-import { brightnessGamma, FOG, FX, LIGHT, LIGHTING } from '../data/tuning';
+import { brightnessGamma, FOG, FX, HDR, LIGHT, LIGHTING } from '../data/tuning';
 import type { FxParams } from './fx';
 import { ANOMALY_HUES } from './palette';
 import type { Rgb } from './palette';
@@ -134,7 +134,7 @@ export function createPostPass(source: THREE.Texture, depth: THREE.Texture | nul
   const palette = buildRealmPalette(LOOKS.hub);
   const uniforms = createUniforms(source, depth, paletteTexture(palette));
   const material = new THREE.ShaderMaterial({
-    defines: { PALETTE_SIZE: palette.length, ...PALETTE_DEFINES, FOG_STEPS: FOG.steps, FOG_TAIL_STEPS: FOG.tailSteps, SHAFT_STEPS: SHAFT.steps, LANTERN_SHAFT_STEPS: LANTERN_SHAFT.steps, LANTERN_SHAFT_LEAST: LANTERN_SHAFT.least.toFixed(4) },
+    defines: { PALETTE_SIZE: palette.length, ...PALETTE_DEFINES, KEEP_MOST: HDR.keepMost.toFixed(2), FOG_STEPS: FOG.steps, FOG_TAIL_STEPS: FOG.tailSteps, SHAFT_STEPS: SHAFT.steps, LANTERN_SHAFT_STEPS: LANTERN_SHAFT.steps, LANTERN_SHAFT_LEAST: LANTERN_SHAFT.least.toFixed(4) },
     uniforms,
     vertexShader: POST_VERT,
     fragmentShader: POST_FRAG,

@@ -6,7 +6,7 @@ loop is the light along the line of sight through it, beside how that light is m
 between them (a loop of forty-eight pictures runs as smoothly as the display does).
 Nothing in it is anybody's picture: the fires are the solver's own.
 
-    python3 -I tools/flames/sim_fire.py [--only hearth,torch,burst] [--sheet out.png] [--raw kept] [--dry]        (needs `pip install numpy scipy numba pillow`)
+    python3 -I tools/flames/sim_fire.py [--only hearth,torch,burst,jet] [--sheet out.png] [--raw kept] [--dry]        (needs `pip install numpy scipy numba pillow`)
 
 Two minutes a fire on two cores; `--raw` keeps what was simulated, so the fires can be run side by side and the book written from them. The same seeds give
 the same fire."""
@@ -22,9 +22,11 @@ FIRES = {
     'torch': dict(wide=0.46, deep=0.36, cell=(48, 104), bed=0.065, coals=5, lump=1.25, restless=0.28, burn=1.8, cool=5.0, lift=3.2, swell=2.2, curl=5.5, seed=11, gain=12.0),
     # a flask of lamp oil breaking: one ball of it, thrown and lit at once, seen once and not in a loop
     'burst': dict(wide=1.12, deep=1.0, cell=(96, 104), ball=0.145, gobbets=24, fling=2.4, turmoil=1.4, burn=6.0, cool=3.0, lift=3.2, swell=1.6, curl=9.0, seed=23, gain=5.0, frames=28),
+    # a jet of burning oil out of a nozzle, its mouth at the picture's foot and the way it is thrown up the picture: thrown and not risen, so what is hot hardly lifts it
+    'jet': dict(wide=0.5, deep=0.42, cell=(48, 104), foot=0.075, nozzle=0.022, throw=4.0, along=1.5, stir=1.1, burn=1.6, cool=7.0, lift=0.4, swell=2.2, curl=18.0, seed=31, gain=12.0, front=7.5, sub=5, warm=1.2),
 }
 FPS, FRAMES, FADE, SUB, WARM = 24, 48, 12, 3, 2.4
-GROUND = 0.03  # heights of the picture under the coals
+GROUND = 0.03  # heights of the picture under the coals (a jet's `foot`: what is under the first of it that is alight)
 
 
 @njit(fastmath=True, inline='always', cache=True)
@@ -180,6 +182,7 @@ def simulate(name, spec, tall=120, log=True):
     L = (lz[:, None, None] + ly[None, :, None] + lx[None, None, :]).astype(np.float32)
     L[0, 0, 0] = 1
     top = int(ny * 0.9)
+    damp = np.linspace(1, 0.7, ny - top, dtype=np.float32)[None, :, None] if 'nozzle' in spec else np.float32(0.8)  # (what comes to the picture's top goes out there)
     if once:  # the oil in the air as it is lit: a lumpy ball of it, and gobbets flung outward from it
         K, J, I = np.meshgrid(np.arange(nz) - nz / 2, np.arange(ny) - low, np.arange(nx) - nx / 2, indexing='ij')
         far = np.sqrt(K ** 2 + J ** 2 + I ** 2) + 1e-3
@@ -208,14 +211,19 @@ def simulate(name, spec, tall=120, log=True):
     beat, at = rng.uniform(0.5, 1.6, (n, 3)), rng.uniform(0, 6.28, (n, 3))
     K, I = np.meshgrid(np.arange(nz), np.arange(nx), indexing='ij')
     size = bed / np.sqrt(max(n, 1)) * spec.get('lump', 1.25)
-    dt = 1.0 / (FPS * SUB)
-    frames, moves = [], []
-    warm = 0 if once else int(WARM * FPS)
+    sub = spec.get('sub', SUB)
+    dt = 1.0 / (FPS * sub)
+    mouth = np.clip(1.5 * (1.15 - ((K - nz / 2) ** 2 + (I - nx / 2) ** 2) / max(spec.get('nozzle', 0) * tall, 1) ** 2), 0, 1).astype(np.float32)
+    sway = rng.uniform(0, 6.28, 8)
+    drift = spec.get('along', 0) * tall  # (the air a jet has set moving goes with it: in a box so narrow it would else come back down its sides)
+    v += drift
+    frames, moves, fronts, turns = [], [], [], []
+    warm = 0 if once else int(min(WARM, spec.get('warm', WARM)) * FPS)
     total = warm + (spec['frames'] if once else FRAMES + FADE)
     began = time.time()
     for f in range(total):
-        for s in range(SUB):
-            t = (f * SUB + s) * dt
+        for s in range(sub):
+            t = (f * sub + s) * dt
             mask = np.zeros((nz, nx), np.float32)
             for q in range(n):
                 k = 0.62 + spec.get('restless', 0.28) * np.sin(6.283 * beat[q, 0] * t + at[q, 0]) + 0.2 * np.sin(6.283 * 2.3 * beat[q, 1] * t + at[q, 1])
@@ -224,6 +232,15 @@ def simulate(name, spec, tall=120, log=True):
             for j in range(low, low + (0 if once else max(2, tall // 38))):
                 F[:, j] = np.maximum(F[:, j], mask * 0.95)
                 T[:, j] = np.maximum(T[:, j], np.minimum(1, mask * 1.2) * 0.75)
+            if 'nozzle' in spec:  # what leaves it: all fuel, alight, in a gust that comes and goes and is never quite straight
+                gust = spec['throw'] * tall * (1 + 0.16 * np.sin(6.283 * 5.5 * t + sway[0]) + 0.12 * np.sin(6.283 * 9.5 * t + sway[1]))
+                aside = [spec['stir'] * tall * (0.6 * np.sin(6.283 * a * t + sway[2 + q]) + 0.4 * np.sin(6.283 * 2.7 * a * t + sway[4 + q])) for q, a in enumerate((3.0, 3.5))]
+                for j in range(low, low + 2 + int(np.ceil(gust * dt))):  # (as deep as it goes in a step, or it would leave in beads)
+                    F[:, j] = np.maximum(F[:, j], mouth)
+                    T[:, j] = np.maximum(T[:, j], mouth * 0.8)
+                    v[:, j] = v[:, j] * (1 - mouth) + gust * mouth
+                    u[:, j] = u[:, j] * (1 - mouth) + aside[0] * mouth
+                    w[:, j] = w[:, j] * (1 - mouth) + aside[1] * mouth
             burnt(T, F, D, spec['burn'], spec['cool'], spec['swell'], dt)
             push(u, v, w, T, lift, spec['curl'], dt, top)
             spread(u, v, w, D, div, top)
@@ -236,15 +253,16 @@ def simulate(name, spec, tall=120, log=True):
             h = fft.irfft(h, n=nx, axis=2, workers=4)
             p = fft.idct(h, type=2, axis=1, workers=4).astype(np.float32)
             ease(u, v, w, p)
+            v[:, 0] = drift
             carry(tmp[0], u, u, v, w, dt, -0.5, 0, 0)
             carry(tmp[1], v, u, v, w, dt, 0, -0.5, 0)
             carry(tmp[2], w, u, v, w, dt, 0, 0, -0.5)
             carry(tmp[3], T, u, v, w, dt, 0, 0, 0)
             carry(tmp[4], F, u, v, w, dt, 0, 0, 0)
             u, v, w, T, F, tmp = tmp[0], tmp[1], tmp[2], tmp[3], tmp[4], [u, v, w, T, F]
-            v[:, 0] = 0
-            T[:, top:] *= 0.8
-            F[:, top:] *= 0.8
+            v[:, 0] = drift
+            T[:, top:] *= damp
+            F[:, top:] *= damp
         if f >= warm:
             e = np.clip((T - 0.2) / 0.7, 0, 1)
             e = e * e * (3 - 2 * e)
@@ -252,9 +270,14 @@ def simulate(name, spec, tall=120, log=True):
             mass = e.sum(axis=0) + 1e-3
             uc, vc = 0.5 * (u + np.roll(u, -1, axis=2)), 0.5 * (v + np.roll(v, -1, axis=1))
             moves.append(np.stack([(uc * e).sum(axis=0) / mass, (vc * e).sum(axis=0) / mass], axis=-1) / FPS / tall)
+            if 'nozzle' in spec:  # and as it is seen by whoever it is thrown at: its further half, along its own line
+                far, wc = slice(int(0.42 * ny), top), 0.5 * (w + np.roll(w, -1, axis=0))
+                mass = e[:, far].sum(axis=1) + 1e-3
+                fronts.append(e[:, far].sum(axis=1) * spec['front'] / tall)
+                turns.append(np.stack([(uc * e)[:, far].sum(axis=1) / mass, (wc * e)[:, far].sum(axis=1) / mass], axis=-1) / FPS / tall)
         if log and f % 12 == 0:
             print(f'  {name} {f}/{total} {time.time() - began:.0f}s  rises {float(v.max()) / tall:.2f} heights/s', flush=True)
-    return np.array(frames), np.array(moves)
+    return {name: (np.array(frames), np.array(moves)), **({'front': (np.array(fronts), np.array(turns))} if fronts else {})}
 
 
 def looped(a):
@@ -279,21 +302,20 @@ def shown(light):
     return 1 - np.exp(-light)
 
 
-def cells(frames, moves, spec):
-    """The frames as the book keeps them: the light (6 bits, a cell's texels, from the foot up) and its motion (a quarter of them, in shares of the cell a frame)."""
+def cells(frames, moves, cell, tall, low):
+    """The frames (`tall` cells to a height; what is under `low` left out) as the book keeps them: the light (6 bits, a cell's texels, from the foot up) and its motion (a quarter of them, in shares of the cell a frame)."""
     from PIL import Image
-    tall = frames.shape[1]
-    low = max(2, int(round(GROUND * tall)))
-    w, h = spec['cell']
+    w, h = cell
     fit = lambda a, size: np.stack([np.asarray(Image.fromarray(x.astype(np.float32), mode='F').resize(size, Image.Resampling.LANCZOS if size[0] == w else Image.Resampling.BOX)) for x in a[:, low:]])
     light = np.clip(np.round(shown(np.clip(fit(frames, (w, h)), 0, None)) * 63), 0, 63).astype(np.uint8)
     small = (w // 4, h // 4)
     mass = ndimage.gaussian_filter(fit(frames, small), (0, 1.6, 1.6)) + 1e-4  # (carried a little past the flame's edge, so what is fetched from beyond it moves with it)
-    span = [tall / frames.shape[2], tall / (tall - low)]
+    rows = frames.shape[1] - low
+    span = [tall / frames.shape[2], tall / rows]
     move = np.stack([ndimage.gaussian_filter(fit(moves[..., c] * frames, small), (0, 1.6, 1.6)) / mass * span[c] for c in range(2)], axis=-1)
     reach = [float(np.quantile(np.abs(move[..., c]), 0.999)) for c in range(2)]
     steps = np.stack([np.clip(np.round(move[..., c] / reach[c] * 31), -31, 31) for c in range(2)], axis=1) + 32
-    return light, steps.astype(np.uint8), reach, frames.shape[2] / (tall - low)
+    return light, steps.astype(np.uint8), reach, frames.shape[2] / rows
 
 
 def packed(a):
@@ -308,7 +330,7 @@ def write(baked, path):
     for name, (light, move, reach, aspect) in baked.items():
         blob += packed(light) + packed(move)
         n, h, w = light.shape
-        rows.append(f"    {name}: {{ from: {at}, frames: {n}, w: {w}, h: {h}, aspect: {aspect:.4f}, reach: [{reach[0]:.5f}, {reach[1]:.5f}], loops: {'false' if 'ball' in FIRES[name] else 'true'} }},")
+        rows.append(f"    {name}: {{ from: {at}, frames: {n}, w: {w}, h: {h}, aspect: {aspect:.4f}, reach: [{reach[0]:.5f}, {reach[1]:.5f}], loops: {'false' if 'ball' in FIRES.get(name, {}) else 'true'} }},")
         at += n
     squeeze = zlib.compressobj(9, zlib.DEFLATED, -15)
     small = squeeze.compress(blob) + squeeze.flush()
@@ -349,21 +371,24 @@ if __name__ == '__main__':
             continue
         kept = f'{args.raw}_{name}.npz' if args.raw else ''
         if kept and os.path.exists(kept):
-            frames, moves = (np.load(kept)[k] for k in ('frames', 'moves'))
+            held = np.load(kept)
+            seen = {k: (held[k if k == 'front' else 'frames'], held['turns' if k == 'front' else 'moves']) for k in (name, 'front') if k == name or k in held}
         else:
-            frames, moves = simulate(name, spec, args.tall)
+            seen = simulate(name, spec, args.tall)
             if kept:
-                np.savez_compressed(kept, frames=frames, moves=moves)
-        if 'ball' not in spec:
-            moves = looped(moves * frames[..., None]) / (looped(frames)[..., None] + 1e-6)
-            frames = looped(frames)
-        baked[name] = cells(frames, moves, spec)
-        if args.sheet:
-            light = baked[name][0] / 63
-            pick = light[::max(1, len(light) // 12)][:12]
-            tiles = [coloured(p[::-1]) for p in pick]
-            tiles += [tiles[-1] * 0] * (12 - len(tiles))
-            sheet = np.concatenate([np.concatenate(tiles[r * 6:r * 6 + 6], axis=1) for r in range(2)], axis=0)
-            Image.fromarray(sheet).resize((sheet.shape[1] * 2, sheet.shape[0] * 2), 0).save(args.sheet.replace('.png', f'_{name}.png'))
-    if not args.dry and len(baked) == len(FIRES):
+                np.savez_compressed(kept, frames=seen[name][0], moves=seen[name][1], **({'front': seen['front'][0], 'turns': seen['front'][1]} if 'front' in seen else {}))
+        tall = seen[name][0].shape[1]
+        for view, (frames, moves) in seen.items():
+            if 'ball' not in spec:
+                moves = looped(moves * frames[..., None]) / (looped(frames)[..., None] + 1e-6)
+                frames = looped(frames)
+            baked[view] = cells(frames, moves, *((spec['cell'], tall, max(2, int(round(spec.get('foot', GROUND) * tall)))) if view == name else ((96, 104), tall, 0)))
+            if args.sheet:
+                light = baked[view][0] / 63
+                pick = light[::max(1, len(light) // 12)][:12]
+                tiles = [coloured(p[::-1]) for p in pick]
+                tiles += [tiles[-1] * 0] * (12 - len(tiles))
+                sheet = np.concatenate([np.concatenate(tiles[r * 6:r * 6 + 6], axis=1) for r in range(2)], axis=0)
+                Image.fromarray(sheet).resize((sheet.shape[1] * 2, sheet.shape[0] * 2), 0).save(args.sheet.replace('.png', f'_{view}.png'))
+    if not args.dry and all(name in baked for name in FIRES):
         write(baked, args.out)

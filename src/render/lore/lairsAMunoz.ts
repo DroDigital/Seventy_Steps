@@ -7,7 +7,8 @@
  */
 
 import { fireMouth } from '../fireBodies';
-import { bowlFire } from '../fireSpot';
+import { bowlFire, candleFire } from '../fireSpot';
+import { gasGlobe, together, type Lamp } from '../lampForms';
 import { soft } from '../roomLedger';
 import { wallWash } from '../wallWash';
 import type { RoomOwnFn } from '../roomOwn';
@@ -59,12 +60,20 @@ const engine: ShapeFn = (p) => {
     pulley.push(tube([px, py, fz], [px + Math.cos(a) * pr, py + Math.sin(a) * pr, fz], 0.035 * s, iron, 4));
   }
   const rods = [cy(0.05 * s, 0.05 * s, 0.9 * s, px - 0.35 * s, 1.55 * s, 0.1 * s, k(BRASS, 0.9), 6), cy(0.05 * s, 0.05 * s, 0.9 * s, px + 0.4 * s, 1.55 * s, 0.1 * s, k(BRASS, 0.9), 6)];
-  return gather({ metal: [...body, ...tank], glow: [...rime, sp(0.09 * s, -2.55 * s, 2.72 * s, 0.9 * s, [0.95, 0.78, 0.48], 1, 1.3, 1, 6)] }, [
+  const [hx, hz] = [-2.55 * s, 0.9 * s]; // the engineman's lantern on its hook (2026-12-23: it was an egg of light with its flame shut inside): a tank, two side tubes, a cap and its bail, and a flame on a wick in clear glass
+  const lantern: G[] = [
+    lathe([[0, 0], [0.09 * s, 0.006 * s], [0.095 * s, 0.06 * s], [0.045 * s, 0.085 * s], [0.032 * s, 0.11 * s], [0.012 * s, 0.115 * s]], hx, 2.38 * s, hz, BRASS, 12),
+    lathe([[0.05 * s, 0], [0.078 * s, 0.012 * s], [0.045 * s, 0.05 * s], [0.04 * s, 0.085 * s], [0, 0.095 * s]], hx, 2.71 * s, hz, k(BRASS, 0.85), 12),
+    ring(0.074 * s, 0.006 * s, hx, 2.6 * s, hz, k(BRASS, 0.8), 'y', 14),
+    ...[-1, 1].flatMap((e) => [tube([hx + e * 0.09 * s, 2.42 * s, hz], [hx + e * 0.098 * s, 2.73 * s, hz], 0.009 * s, k(BRASS, 0.8), 5), tube([hx + e * 0.098 * s, 2.73 * s, hz], [hx + e * 0.04 * s, 2.76 * s, hz], 0.009 * s, k(BRASS, 0.8), 5), tube([hx + e * 0.098 * s, 2.7 * s, hz], [hx, 2.885 * s, hz], 0.006 * s, iron, 4)]),
+  ];
+  const pane = lathe([[0.042 * s, 0], [0.068 * s, 0.05 * s], [0.07 * s, 0.11 * s], [0.05 * s, 0.19 * s], [0.045 * s, 0.22 * s]], hx, 2.49 * s, hz, [0.88, 0.86, 0.78], 12);
+  return gather({ metal: [...body, ...tank, ...lantern], glassware: [pane], glow: rime }, [
     mover('metal', wheel, { pivot: [fx, fy, fz], axis: [0, 0, 1], spin: 0.8 }),
     mover('metal', pulley, { pivot: [px, py, fz], axis: [0, 0, 1], spin: 2.9 }),
     mover('metal', [rods[0]!], { pivot: [px, 1.5 * s, 0.1 * s], bob: 0.16 * s, bobRate: 2.9 }),
     mover('metal', [rods[1]!], { pivot: [px, 1.5 * s, 0.1 * s], bob: 0.16 * s, bobRate: 2.9, phase: 1.85 }),
-    lit('lamp', -2.55 * s, 2.7 * s, 0.9 * s, 0.7),
+    { mat: 'glow', ...candleFire('lamp', [[hx, 2.495 * s, hz]], 0.75, { halo: 0.7, haloGain: 0.5 }) },
   ]);
 };
 
@@ -349,18 +358,22 @@ const parlour: RoomOwnFn = (x) => {
     const e = L.inner - 0.5;
     for (const [a, b] of L.open[s] ? [[-e, -2.2], [2.2, e]] : [[-e, e]]) F('trim', bx(b! - a!, 0.09, 0.07, (a! + b!) / 2, 1.05, L.inner - 0.035, k(OAK, 1.1))); // the dado's rail, broken at a doorway
   }
-  // the ceiling rose and its gasolier: four arms, their globes lit
+  // the ceiling rose and its gasolier: four arms, a jet alight in the globe on each
   L.add('trim', lathe([[0.1, 0], [0.9, 0.02], [1.0, 0.08], [0.7, 0.1], [0.5, 0.16], [0.1, 0.18]], 0, 0, 0, stucco, 20).rotateX(Math.PI).translate(0, L.H, 0));
   const m = { pivot: [0, L.H, 0] as const, axis: [1, 0, 0.6] as const, swing: 0.022, rate: 0.7, phase: 0.6 };
-  const brass: G[] = [chain(0, L.H - 0.15, 0, 1.3, BRASS, 0.03), sp(0.16, 0, L.H - 1.55, 0, BRASS, 1, 1.2, 1, 8)];
-  const globes: G[] = [];
+  const brass: G[] = [tube([0, L.H - 0.12, 0], [0, L.H - 1.36, 0], 0.024, BRASS, 8), ring(0.05, 0.014, 0, L.H - 0.72, 0, k(BRASS, 1.2)),
+    lathe([[0, -1.86], [0.03, -1.83], [0.02, -1.79], [0.07, -1.74], [0.15, -1.62], [0.13, -1.5], [0.05, -1.42], [0.06, -1.38], [0, -1.35]], 0, L.H, 0, BRASS, 14)];
+  const arm = (a: number, r: number, y: number): [number, number, number] => [Math.cos(a) * r, L.H + y, Math.sin(a) * r];
+  const jets: (readonly [Lamp, number, number, number])[] = [];
   for (let i = 0; i < 4; i++) {
     const a = (i / 4) * Math.PI * 2 + 0.4;
-    brass.push(tube([0, L.H - 1.55, 0], [Math.cos(a) * 0.75, L.H - 1.7, Math.sin(a) * 0.75], 0.025, BRASS, 5), tube([Math.cos(a) * 0.75, L.H - 1.7, Math.sin(a) * 0.75], [Math.cos(a) * 0.75, L.H - 1.5, Math.sin(a) * 0.75], 0.02, BRASS, 5));
-    globes.push(sp(0.11, Math.cos(a) * 0.75, L.H - 1.4, Math.sin(a) * 0.75, [0.95, 0.82, 0.55], 1, 1, 1, 7));
+    const curl = [arm(a, 0.1, -1.6), arm(a, 0.3, -1.76), arm(a, 0.52, -1.79), arm(a, 0.69, -1.72), arm(a, 0.75, -1.56)];
+    for (let j = 1; j < curl.length; j++) brass.push(tube(curl[j - 1]!, curl[j]!, 0.017, BRASS, 6));
+    brass.push(sp(0.03, ...arm(a, 0.52, -1.79), k(BRASS, 1.15), 1, 1, 1, 6), bx(0.05, 0.016, 0.016, ...arm(a, 0.745, -1.6), k(BRASS, 0.8))); // (its cock)
+    jets.push([gasGlobe(), Math.cos(a) * 0.75, -1.56, Math.sin(a) * 0.75]);
   }
-  L.add.mov('trim', m, ...brass);
-  L.add.mov('glow', m, ...globes);
+  L.add.mov('iron', m, ...brass);
+  L.add.hang({ ...together(jets), below: 0.55 }, 0, L.H, 0, m);
   // where it came through: "the ceiling was wet and dripping... the smell of ammonia"
   L.add('trim', blot(1.5, 3.6, L.H - 0.03, 2.4, AMMONIA, 3.3, false, 0.45), blot(0.8, 3.9, L.H - 0.032, 2.2, k(AMMONIA, 0.7), 3.9, false, 0.4).translate(0, -0.012, 0), blot(1.0, 3.7, 0.03, 2.4, k(AMMONIA, 0.45), 4.2, true, 0.45));
   // old paintings on the blind walls

@@ -9,6 +9,7 @@
  * hanging and stirring, and the fungi glowing pale on the stone about the gate. Render only.
  */
 
+import { censerPot } from '../lampForms';
 import type { RoomOwnFn, RoomCtx } from '../roomOwn';
 import type { Rgb } from '../palette';
 import { scaleRgb } from '../palette';
@@ -45,8 +46,8 @@ function censer(x: RoomCtx, f: Frame, u: number, v: number, k: number): void {
   const pivot: [number, number, number] = [u, top, v];
   const m = { pivot, axis: [1, 0, 0] as const, swing: 0.1, rate: 0.7 + k * 0.05, phase: k * 2.3 };
   f.put('wall', cube(0.4, 0.08, 0.4, u, top - 0.04, v, scaleRgb(BRONZE, 0.6)));
-  f.put('wall', [limb(pivot, [u, 2.9, v], 0.03, 0.03, scaleRgb(BRONZE, 0.55), 4), lathe([[0.05, 0], [0.3, 0.12], [0.34, 0.36], [0.28, 0.42], [0.16, 0.6], [0.04, 0.72]], u, 2.2, v, BRONZE, 10)], m);
-  f.put('glow', ball(0.2, u, 2.6, v, [1.2, 0.5, 0.2], 1, [1.5, 0.6, 1.5]), m); // its coals, filling the bowl
+  f.put('wall', limb(pivot, [u, 3.68, v], 0.03, 0.03, scaleRgb(BRONZE, 0.55), 4), m);
+  x.hang(censerPot(1.7, BRONZE), [u, 3.7, v], m); // (2026-12-23: its coals were shut in it)
 }
 
 /** A bearded face crowned with the pshent cut huge in the rock of the far wall: about 4.4 m from beard to crown. */

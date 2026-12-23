@@ -60,7 +60,7 @@ describe('the simulated fire', () => {
   });
 
   it('goes round without a jump: the last page is as near the first as any page is to the next', () => {
-    for (const fire of ['hearth', 'torch'] as const) {
+    for (const fire of ['hearth', 'torch', 'jet', 'front'] as const) {
       const all = pages(fire).slice(1).map((p) => apart(fire, p - 1, p));
       expect(FIRE_BOOK.fires[fire].loops).toBe(true);
       expect(apart(fire, FIRE_BOOK.fires[fire].frames - 1, 0), fire).toBeLessThan(1.5 * Math.max(...all));
@@ -70,6 +70,7 @@ describe('the simulated fire', () => {
 
   it('rises: what is bright is on its way up', () => {
     for (const fire of fires) {
+      if (fire === 'front') continue; // (that comes toward who sees it)
       let [up, n] = [0, 0];
       const f = FIRE_BOOK.fires[fire];
       for (const p of pages(fire)) for (let y = 4; y < f.h; y += 3) for (let x = 0; x < f.w; x += 3) {
@@ -89,5 +90,28 @@ describe('the simulated fire', () => {
     expect(all.indexOf(most)).toBeLessThan(all.length * 0.6);
     expect(all[0]!).toBeLessThan(0.7 * most);
     expect(all[all.length - 1]!).toBeLessThan(0.15 * most);
+  });
+
+  it('is thrown out of a nozzle: a thread at the mouth, broader the farther it goes, and none of it cut by its page', () => {
+    const { w, h } = FIRE_BOOK.fires.jet;
+    const breadth = (p: number, from: number, to: number): number => { // the texels across that are alight, over a stretch of its way
+      let [n, rows] = [0, 0];
+      for (let y = Math.round(from * h); y < to * h; y++, rows++) for (let x = 0; x < w; x++) if (texel('jet', p, x, y).light > 0.25) n++;
+      return n / rows;
+    };
+    const mean = (from: number, to: number): number => pages('jet').reduce((a, p) => a + breadth(p, from, to), 0) / FIRE_BOOK.fires.jet.frames;
+    expect(mean(0, 0.06)).toBeGreaterThan(1);
+    expect(mean(0, 0.06)).toBeLessThan(0.2 * w);
+    expect(mean(0.45, 0.75)).toBeGreaterThan(2.5 * mean(0, 0.06));
+    for (const p of pages('jet')) for (let y = 0; y < 0.6 * h; y++) expect(breadth(p, y / h, (y + 1) / h), `page ${p}, ${y} up: it holds no gap`).toBeGreaterThan(0);
+  });
+
+  it('is a ball of fire to whoever stands in its way, whole on its page', () => {
+    const { w, h } = FIRE_BOOK.fires.front;
+    for (const p of pages('front')) {
+      expect(light('front', p, 0.35, 0.65), `page ${p}`).toBeGreaterThan(2 * light('front', p, 0, 0.12));
+      expect(light('front', p, 0.35, 0.65), `page ${p}`).toBeGreaterThan(2 * light('front', p, 0.88, 1));
+      expect(texel('front', p, w >> 1, h >> 1).light + texel('front', p, w >> 1, (h >> 1) + 8).light, `page ${p}: no hole in its middle`).toBeGreaterThan(0.3);
+    }
   });
 });

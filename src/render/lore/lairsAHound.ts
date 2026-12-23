@@ -8,6 +8,7 @@
  * builders (`ROOMS`). Render only.
  */
 
+import { candleLantern, stormLantern } from '../lampForms';
 import { topAt } from '../wallRuns';
 import { fitWallPatch, wallWash } from '../wallWash';
 import type { RoomOwnFn } from '../roomOwn';
@@ -208,9 +209,9 @@ const lychgate: RoomOwnFn = (x) => {
     L.add('beam', bx(4.0, 0.16, 0.16, 0, H - 1.8, v, k(OAK, 0.65)));
   }
   L.add('beam', bx(0.18, 0.18, 4.0, 0, H - 0.38, 0, k(OAK, 0.6)));
-  const lamp = [tube([0, H - 1.8, 0], [0, H - 2.4, 0], 0.012, IRON, 4), bx(0.2, 0.3, 0.2, 0, H - 2.55, 0, k(IRON, 0.9))];
-  L.add.mov('trim', { pivot: [0, H - 1.8, 0], axis: [1, 0, 0], swing: 0.05, rate: 0.7 }, ...lamp);
-  L.add.mov('glow', { pivot: [0, H - 1.8, 0], axis: [1, 0, 0], swing: 0.05, rate: 0.7 }, sp(0.07, 0, H - 2.55, 0, [1, 0.8, 0.5], 1, 1.4, 1, 6));
+  const sway = { pivot: [0, H - 1.8, 0], axis: [1, 0, 0], swing: 0.05, rate: 0.7 } as const;
+  L.add.mov('iron', sway, chain(0, H - 1.8, 0, 0.42, IRON, 0.02));
+  L.add.hang(candleLantern(1.15), 0, H - 2.2, 0, sway);
   for (const w of laneWalls(L)) moss(w.F, 2, w.a, w.b, w.a * 3 + 2);
 };
 
@@ -270,10 +271,8 @@ const robbers: RoomOwnFn = (x) => {
       w.F('wood', tube([mid - 0.4, 0, 1.4], [mid - 0.4, 4.2, 1.92], 0.04, OAK, 5), tube([mid + 0.4, 0, 1.4], [mid + 0.4, 4.2, 1.92], 0.04, OAK, 5));
       for (let r = 1; r < 13; r++) w.F('wood', lying(0.025, 0.8, mid, r * 0.32, 1.4 + (r * 0.32) / 4.2 * 0.52, k(OAK, 0.9), 'x', 5));
     } else if (i === 1) {
-      const lamp = [bx(0.18, 0.28, 0.18, mid, 2.5, 1.78, k(IRON, 0.9)), tube([mid, 2.64, 1.78], [mid, 2.8, 1.92], 0.01, IRON, 3)];
-      w.F('trim', tube([mid, 2.79, 1.9], [mid, 2.83, 2.02], 0.014, IRON, 4)); // its nail
-      w.F.mov('trim', { pivot: [mid, 2.8, 1.92], axis: [0, 0, 1], swing: 0.04, rate: 0.9 }, ...lamp);
-      w.F('glow', sp(0.06, mid, 2.5, 1.78, [1, 0.78, 0.45], 1, 1.4, 1, 6));
+      w.F('iron', tube([mid, 2.8, 1.8], [mid, 2.77, 2.02], 0.012, IRON, 5), tube([mid, 2.8, 1.8], [mid, 2.84, 1.79], 0.012, IRON, 5)); // its spike
+      w.F.hang(stormLantern(), mid, 2.81, 1.84, { pivot: [mid, 2.81, 1.84], axis: [0, 0, 1], swing: 0.04, rate: 0.9 });
     } else {
       w.F('cloth', sp(0.35, mid, 0.3, 1.6, [0.4, 0.34, 0.24], 1, 0.9, 0.8, 7), sp(0.3, mid + 0.7, 0.25, 1.65, [0.36, 0.3, 0.22], 1, 0.85, 0.8, 7));
     }

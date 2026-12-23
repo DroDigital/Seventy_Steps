@@ -5,7 +5,7 @@
  */
 
 import * as THREE from 'three';
-import { around, ball, BODY, DARK, FLAP, gem, HOT, limb, PALE, plate, ring, rock, rod, slab, solid } from './shotKit';
+import { around, ball, BODY, DARK, FLAP, gem, HOT, limb, PALE, plate, ring, rock, rod, slab, solid, STILL } from './shotKit';
 
 /** Hutchinson's chain: two iron links, one turned on the other, rimed with frost. */
 export const chainlink = (): THREE.BufferGeometry =>
@@ -55,12 +55,14 @@ export const key = (): THREE.BufferGeometry =>
     slab(0.34, 0.14, 0.18, PALE, [0.22, 0, 0.42]),
   ]);
 
-/** A torch of the Cavern of Flame: a charred head bound to a stick (its flames stream back off it: render/boltViews.ts `AFLAME`). */
+/** A torch of the Cavern of Flame: a stick, a head of pitched rag bound to it with cord, charred, with fire in its folds (its flames: render/shotFire.ts). */
 export const brand = (): THREE.BufferGeometry =>
   solid([
-    rod(0.14, 0.12, 2.2, BODY, [0, 0, -0.55]),
-    rock(0.45, DARK, [0, 0, 0.85], [1, 1, 1.1], 5, 0.2),
-    rock(0.3, HOT, [0, 0.1, 1.12], [1, 1, 0.7], 5, 0.25),
+    rod(0.13, 0.11, 2.1, BODY, [0, 0, -0.6]),
+    rod(0.2, 0.34, 0.55, DARK, [0, 0, 0.55], [0, 0, 0], STILL, 7),
+    rock(0.4, DARK, [0, 0, 0.92], [1, 1, 1.05], 5, 0.2),
+    ...[0.38, 0.6].map((z, i) => ring(0.25 + i * 0.07, 0.045, PALE, [0, 0, z], [0.12, 0.2 * (i ? 1 : -1), 0], [1, 1, 1], 9)),
+    ...[0.4, 1.7, 2.9, 4.3, 5.4].map((a, i) => gem(0.13, HOT, [Math.cos(a) * 0.35, Math.sin(a) * 0.35, 0.86 + 0.1 * (i % 3)], [0.6, 0.6, 1.5], [0, 0, a])),
   ]);
 
 /** Lilith's Black Moon: a crescent blade, its horns tipped with light. */

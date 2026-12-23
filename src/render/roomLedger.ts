@@ -13,12 +13,16 @@ import { DUNGEON } from '../data/tuning';
 import { floorRange, type RoomLayout } from '../world/dungeonKit';
 import { piecesOf } from './cutAway';
 import { local } from './roomWalls';
+import { eachPoint, type Box6 } from './surfacePoints';
 
 const CELL = 0.09; // metres a side
+const STEP = CELL * 0.8; // and between the points a thing's faces are read at
 /** Metres out from a wall's face within which a thing is the wall's own dressing: a case's back stands clear of it (kitItems.ts). */
 const BACK = 0.195;
 /** Metres over the floor below which what lies there is trodden or stood on. */
 const LOW = 0.12;
+/** Metres over the floor above which nothing is written down. */
+const ROOF = DUNGEON.height + 2;
 /** What hangs on a wall to be seen: its foot at least this high, this much of it at least each way, and no wider than a wall's run of panelling. */
 const HUNG = { foot: 0.95, head: 4.6, least: 0.16, most: 4.2 } as const;
 
@@ -34,53 +38,54 @@ export function soft(g: THREE.BufferGeometry): THREE.BufferGeometry {
   return of;
 }
 
-/** Every triangle of `g` walked over, a point at least every `step` metres of it (one smaller than that is one point); `wanted` says of a triangle's box whether to walk it at all. */
-export function eachPoint(g: THREE.BufferGeometry, step: number, f: (x: number, y: number, z: number) => void, wanted?: (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => boolean): void {
-  const [p, idx] = [g.getAttribute('position').array, g.index?.array];
-  const n = Math.floor((idx ? idx.length : p.length / 3) / 3);
-  for (let t = 0; t < n; t++) {
-    let [a, b, c] = idx ? [idx[t * 3]! * 3, idx[t * 3 + 1]! * 3, idx[t * 3 + 2]! * 3] : [t * 9, t * 9 + 3, t * 9 + 6];
-    if (wanted && !wanted(Math.min(p[a]!, p[b]!, p[c]!), Math.min(p[a + 1]!, p[b + 1]!, p[c + 1]!), Math.min(p[a + 2]!, p[b + 2]!, p[c + 2]!), Math.max(p[a]!, p[b]!, p[c]!), Math.max(p[a + 1]!, p[b + 1]!, p[c + 1]!), Math.max(p[a + 2]!, p[b + 2]!, p[c + 2]!))) continue;
-    const [ab, bc, ca] = [gap2(p, a, b), gap2(p, b, c), gap2(p, c, a)];
-    if (Math.max(ab, bc, ca) < step * step) { f((p[a]! + p[b]! + p[c]!) / 3, (p[a + 1]! + p[b + 1]! + p[c + 1]!) / 3, (p[a + 2]! + p[b + 2]! + p[c + 2]!) / 3); continue; }
-    if (bc >= ab && bc >= ca) [a, b, c] = [b, c, a]; // its longest side first
-    else if (ca >= ab && ca >= bc) [a, b, c] = [c, a, b];
-    const len2 = Math.max(ab, bc, ca, 1e-12);
-    const [ax, ay, az] = [p[a]!, p[a + 1]!, p[a + 2]!];
-    const [bx, by, bz] = [p[b]! - ax, p[b + 1]! - ay, p[b + 2]! - az];
-    const [cx, cy, cz] = [p[c]! - ax, p[c + 1]! - ay, p[c + 2]! - az];
-    const foot = Math.min(1, Math.max(0, (cx * bx + cy * by + cz * bz) / len2)); // where along it the third corner stands
-    const along = Math.max(1, Math.ceil(Math.sqrt(len2) / step));
-    const [hx, hy, hz] = [cx - bx * foot, cy - by * foot, cz - bz * foot];
-    const high = Math.sqrt(hx * hx + hy * hy + hz * hz);
-    for (let i = 0; i <= along; i++) {
-      const k = i / along;
-      const h = k <= foot ? (foot > 0 ? k / foot : 1) : foot < 1 ? (1 - k) / (1 - foot) : 1;
-      const across = Math.max(1, Math.ceil((high * h) / step));
-      for (let j = 0; j <= across; j++) {
-        const m = (h * j) / across;
-        f(ax + bx * k + hx * m, ay + by * k + hy * m, az + bz * k + hz * m);
-      }
-    }
+/** The cells of a room, `high` of them up from its floor, each marked or not: a bit apiece, for they are marked and asked by the million as a dungeon is built. */
+class Cells {
+  private readonly from: number;
+  private readonly wide: number;
+  private readonly bits: Uint32Array;
+  any = false;
+
+  constructor(half: number, private readonly high: number) {
+    this.from = Math.round((40 - half) / CELL);
+    this.wide = Math.round((40 + half) / CELL) - this.from + 1;
+    this.bits = new Uint32Array(Math.ceil((this.wide * this.wide * high) / 32));
+  }
+
+  /** The cell at (u, v) of the room and `y` metres over its floor, or -1 outside. */
+  at(u: number, v: number, y: number): number {
+    const [i, j, k] = [Math.round((u + 40) / CELL) - this.from, Math.round((v + 40) / CELL) - this.from, Math.round((y + 14) / CELL) - Math.round(14 / CELL)];
+    return i < 0 || j < 0 || k < 0 || i >= this.wide || j >= this.wide || k >= this.high ? -1 : (k * this.wide + j) * this.wide + i;
+  }
+
+  mark(cell: number): void {
+    if (cell < 0) return;
+    this.bits[cell >> 5]! |= 1 << (cell & 31);
+    this.any = true;
+  }
+
+  has(cell: number): boolean {
+    return cell >= 0 && (this.bits[cell >> 5]! & (1 << (cell & 31))) !== 0;
   }
 }
 
-/** The square of the way between two corners of an array of points. */
-const gap2 = (p: ArrayLike<number>, a: number, b: number): number => (p[a]! - p[b]!) ** 2 + (p[a + 1]! - p[b + 1]!) ** 2 + (p[a + 2]! - p[b + 2]!) ** 2;
-
 export class RoomLedger {
-  private readonly cells = new Set<number>();
-  private readonly feet = new Set<number>(); // the floor under what stands on it
+  private readonly cells: Cells;
+  private readonly feet: Cells; // the floor under what stands on it
   private readonly hung: Face[] = [];
   /** Every piece laid higher than a chair's seat, but what is `soft` (a strip of paper, a weed, a web: the wall is seen through and behind it): what a wall's own relief may have to give way to (reliefWay.ts). */
   readonly pieces: Piece[] = [];
   private readonly face: number; // metres from the room's middle to its walls' faces
+  private readonly within: Box6; // where furniture could meet a thing: in the room, higher than what is trodden and lower than its roof, and clear of the wall's own dressing
   private readonly turn: readonly [uu: number, uv: number]; // the room's frame, `local`'s: u = dx·uu − dz·uv, v = dx·uv + dz·uu
 
   constructor(private readonly r: RoomLayout) {
     this.face = r.half - DUNGEON.wall / 2;
     const [u, v] = local(r, { x: r.x + 1, z: r.z });
     this.turn = [u, v];
+    const f = this.face - BACK;
+    this.within = [r.x - f, r.level + LOW, r.z - f, r.x + f, r.level + DUNGEON.height, r.z + f];
+    this.cells = new Cells(r.half, Math.ceil(ROOF / CELL));
+    this.feet = new Cells(r.half, 1);
   }
 
   /** The cell a point of the world is in, or -1 where it is only the wall's own dressing (read at a million points as a dungeon is built: no array or object made). */
@@ -89,11 +94,7 @@ export class RoomLedger {
     const [dx, dz] = [x - this.r.x, z - this.r.z];
     const u = dx * uu - dz * uv;
     const v = dx * uv + dz * uu;
-    return this.face - Math.max(Math.abs(u), Math.abs(v)) > BACK ? this.key(u, y, v) : -1;
-  }
-
-  private key(u: number, y: number, v: number): number {
-    return Math.round((u + 40) / CELL) + Math.round((v + 40) / CELL) * 1024 + Math.round((y - this.r.level + 14) / CELL) * 1048576;
+    return this.face - Math.max(Math.abs(u), Math.abs(v)) > BACK ? this.cells.at(u, v, y - this.r.level) : -1;
   }
 
   /** How far out from the nearest wall's face a point of the room is, which wall, and where along it. */
@@ -111,26 +112,16 @@ export class RoomLedger {
     return (def.rise ?? 0) >= 0 ? lo + (hi - lo) * t : hi + (lo - hi) * t;
   }
 
-  /** Whether a box is where furniture could meet it: in the room, higher than what is trodden and lower than its roof, and not all of it the wall's own dressing. */
-  private readonly inReach = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): boolean => {
-    const [f, { x, z, level }] = [this.face - BACK, this.r];
-    return y1 > level + LOW && y0 < level + DUNGEON.height && x0 < x + f && x1 > x - f && z0 < z + f && z1 > z - f;
-  };
-
   /** Writes down what is laid (geometry in the world's frame); `stands`: it stands on the floor, and nothing is strewn under it. */
   add(geos: readonly THREE.BufferGeometry[], stands = false): void {
     const standing = this.r.def.kind === 'hall'; // (furniture stands in halls alone)
     for (const g of geos) {
-      if (standing) eachPoint(g, CELL * 0.8, (x, y, z) => {
-        if (y <= this.r.level + LOW) {
-          if (!stands) return;
-          const [u, v] = local(this.r, { x, z });
-          this.feet.add(this.key(u, this.r.level, v));
-          return;
+      if (standing) eachPoint(g, STEP, (at, n) => {
+        for (let i = 0; i < n; i += 3) {
+          if (at[i + 1]! > this.r.level + LOW) this.cells.mark(this.cellAt(at[i]!, at[i + 1]!, at[i + 2]!));
+          else if (stands) this.feet.mark(this.feet.at(...local(this.r, { x: at[i]!, z: at[i + 2]! }), 0));
         }
-        const cell = this.cellAt(x, y, z);
-        if (cell >= 0) this.cells.add(cell);
-      }, stands ? undefined : this.inReach);
+      }, stands ? undefined : this.within);
       if (g.userData.soft || g.userData.onTop) continue; // (nor does what stands on a wall's top hang on its face: ruinWay.ts)
       for (const { min, max } of piecesOf(g)) {
         const floor = this.floorUnder((min[0] + max[0]) / 2, (min[2] + max[2]) / 2);
@@ -160,21 +151,24 @@ export class RoomLedger {
 
   /** Whether a small thing lying on the floor (made in the room's own frame, wakingAKit.ts) would lie under what stands there, or through it. */
   under(g: THREE.BufferGeometry): boolean {
-    if (!this.feet.size) return false;
+    if (!this.feet.any) return false;
     let met = false;
-    eachPoint(g, CELL * 0.8, (u, _y, v) => { met ||= this.feet.has(this.key(u, this.r.level, v)); });
+    eachPoint(g, STEP, (at, n) => {
+      for (let i = 0; i < n && !met; i += 3) met = this.feet.has(this.feet.at(at[i]!, at[i + 2]!, 0));
+      return met;
+    });
     return met;
   }
 
   /** Whether a thing (its geometries, in the world's frame) would stand in what is written here, or before what hangs on the wall behind it (which is not asked of what `grows` over the wall: a root, a weed). */
   meets(geos: readonly THREE.BufferGeometry[], grows = false): boolean {
-    if (!this.cells.size && !this.hung.length) return false;
+    if (!this.cells.any && !this.hung.length) return false;
     for (const g of geos) {
       let met = false;
-      eachPoint(g, CELL * 0.8, (x, y, z) => {
-        if (met || y < this.r.level + LOW) return;
-        met = this.cells.has(this.cellAt(x, y, z));
-      }, this.inReach);
+      eachPoint(g, STEP, (at, n) => {
+        for (let i = 0; i < n && !met; i += 3) met = at[i + 1]! >= this.r.level + LOW && this.cells.has(this.cellAt(at[i]!, at[i + 1]!, at[i + 2]!));
+        return met;
+      }, this.within);
       if (met) return true;
       if (grows || !this.hung.length) continue;
       g.computeBoundingBox();

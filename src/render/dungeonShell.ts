@@ -203,16 +203,15 @@ function insideOf(r: RoomLayout): CutBox {
  * dressings run on past its walls' faces, over a room beside it as low as itself; where that one is taller, the roof stood out of its wall
  * by up to a metre, and the attic wall lay in the wall's own face and flickered there. All of it is cut away where a room is.)
  */
-export function dungeonShell(d: DungeonLayout, parts: readonly Part[], tone: (kit: DungeonKit) => Rgb): ShellPiece[] {
+export function* dungeonShell(d: DungeonLayout, parts: readonly Part[], tone: (kit: DungeonKit) => Rgb): Generator<ShellPiece, void> {
   const rooms = d.rooms.map(insideOf);
-  return worn(d, parts, tone).flatMap((s) => {
+  for (const s of worn(d, parts, tone)) {
     const geo = s.within ? s.geo : cutAway(s.geo, rooms);
-    return geo ? [geo === s.geo ? s : { ...s, geo }] : [];
-  });
+    if (geo) yield geo === s.geo ? s : { ...s, geo };
+  }
 }
 
-function worn(d: DungeonLayout, parts: readonly Part[], tone: (kit: DungeonKit) => Rgb): ShellPiece[] {
-  const out: ShellPiece[] = [];
+function* worn(d: DungeonLayout, parts: readonly Part[], tone: (kit: DungeonKit) => Rgb): Generator<ShellPiece, void> {
   const seed = Math.abs(Math.round(d.origin.x * 3 + d.origin.z * 7));
   const region = getRegion(d.region);
   const turf = turfOf(region);
@@ -223,14 +222,14 @@ function worn(d: DungeonLayout, parts: readonly Part[], tone: (kit: DungeonKit) 
   let entrance = true; // the first house room above the ground (the entrance's, as the rooms are listed) bears the tower
   for (const r of d.rooms) {
     const kit = kitOfRoom(d, r);
-    if (kit.roof === 'beams') out.push(...beams(r).map((geo) => ({ texture: 'wood' as const, geo, within: true as const })));
+    if (kit.roof === 'beams') yield* beams(r).map((geo) => ({ texture: 'wood' as const, geo, within: true as const }));
     if (kit.shell === 'mound' && kit.roof !== 'open') {
-      out.push({ texture: turf.texture, geo: cap(r, turf.tint, seed) });
-      if (top(r) + RIM > d.base) out.push(...crownStones(r, top(r), (x, z) => capHeight(r, x, z, seed), earth(kit), crowns, seed));
+      yield { texture: turf.texture, geo: cap(r, turf.tint, seed) };
+      if (top(r) + RIM > d.base) yield* crownStones(r, top(r), (x, z) => capHeight(r, x, z, seed), earth(kit), crowns, seed);
     }
     const look = kit.shell === 'building' && kit.roof !== 'open' && above(r) ? lookOf(r) : null;
     if (look) {
-      out.push(...houseRoom(d, r, look, seed, entrance));
+      yield* houseRoom(d, r, look, seed, entrance);
       entrance = false;
     }
   }
@@ -241,17 +240,17 @@ function worn(d: DungeonLayout, parts: readonly Part[], tone: (kit: DungeonKit) 
     if (kit.roof === 'open') continue;
     if (kit.shell === 'building' && above(r) && p.look === 'wall') {
       const look = lookOf(r);
-      if (look) out.push(...(grounded(d, p) ? dressWall(p, bankEnds(d, parts, p), look, seed) : dressDoor(p, look, r.level)));
+      if (look) yield* grounded(d, p) ? dressWall(p, bankEnds(d, parts, p), look, seed) : dressDoor(p, look, r.level);
       continue;
     }
     if (kit.shell !== 'mound') continue;
     if (!grounded(d, p)) { // a lintel over the way in: no bank, but its top is closed, and a dolmen's stones frame it
       const [riser, lip] = brow(p, top(r), earth(kit), turf.tint);
-      out.push({ texture: 'rock', geo: riser }, { texture: turf.texture, geo: lip }, ...portal(p, r.level, earth(kit), seed));
+      yield* [{ texture: 'rock' as const, geo: riser }, { texture: turf.texture, geo: lip }, ...portal(p, r.level, earth(kit), seed)];
       continue;
     }
     const bank = skirt(p, bankEnds(d, parts, p), d.base, top(r), earth(kit), turf.tint, seed);
-    out.push({ texture: 'rock', geo: bank.rock }, { texture: turf.texture, geo: bank.turf });
+    yield { texture: 'rock', geo: bank.rock };
+    yield { texture: turf.texture, geo: bank.turf };
   }
-  return out;
 }

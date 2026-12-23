@@ -20,7 +20,10 @@ import { DUNGEON, type LightKind } from '../data/tuning';
 import { floorRange, roomPoint, type DungeonLayout, type RoomLayout } from '../world/dungeonKit';
 import type { Dressed } from './dungeonDressing';
 import { dressGroups, type Spot } from './hallLore';
-import type { HallOut } from './hallWalls';
+import { emptyOut, type HallOut } from './hallWalls';
+import { hangLamp } from './hangLamp';
+import type { Lamp } from './lampForms';
+import type { Move } from './motion';
 import { ROOM_OWN } from './lore/index';
 import { RoomLedger } from './roomLedger';
 import type { Rgb } from './palette';
@@ -39,11 +42,13 @@ export interface RoomCtx {
   rng: Rng;
   avoid: readonly Spot[]; // its torches and its set's pieces: stand clear of them
   ledger: RoomLedger; // what is laid in it already, for what is laid after (2026-12-22)
-  out: HallOut; // where the geometry goes: wall, wood, beam, trim, glow, cloth, shine, faint
+  out: HallOut; // where the geometry goes: wall, wood, beam, trim, glow, cloth, shine, faint, iron, glassware
   /** A point of the room: `u` metres to the right of the way through it, `v` along it from its centre (the far wall is at +half, the way in at -half). */
   at(u: number, v: number): XZ;
   /** A light at a point of the world (a flame's kind has its pixel flame: render/worldLights.ts). */
   light(kind: LightKind, x: number, y: number, z: number, o?: Partial<Omit<LightSpot, 'x' | 'y' | 'z' | 'kind'>>): void;
+  /** Hangs a lamp (render/lampForms.ts) from, or stands it on, `u` and `v` of the room, `y` over its floor, its flame and its light with it, all going by `m` where it swings (in the room's frame, or that turned by `turn` about the room's middle). */
+  hang(l: Lamp, at: readonly [u: number, y: number, v: number], m?: Move, turn?: number, o?: Partial<LightSpot>): void;
 }
 
 export type RoomOwnFn = (x: RoomCtx) => void;
@@ -59,15 +64,18 @@ export function beginRoom(d: DungeonLayout, r: RoomLayout, kit: DungeonKit, c: R
   const fn = ROOM_OWN[`${d.def.id}/${r.def.id}`];
   const ledger = new RoomLedger(r);
   if (!fn && !DUNGEON_GREEBLES[d.def.id]) return { ledger, laid: [], done: () => [] };
-  const out: HallOut = { wall: [], wood: [], beam: [], polishedWood: [], trim: [], glow: [], cloth: [], shine: [], faint: [] };
+  const out = emptyOut();
   const lit: Dressed[] = [];
+  const lamps: LightSpot[] = [];
   const floor = floorRange(r)[1];
+  const [o, ahead] = [roomPoint(r, 0, 0), roomPoint(r, 0, 1)];
   const lore = r.def.boss ? HALL_LORE[r.def.boss[0]!] : undefined;
   const x: RoomCtx = {
     d, r, kit, c, glow: lore?.glow ?? WARM, floor, top: floor + DUNGEON.height - 0.05, open: kit.roof === 'open', half: r.half, avoid, ledger, out,
     rng: createRng((hash2(Math.round(r.x), Math.round(r.z), 1212) * 4294967296) >>> 0),
     at: (u, v) => roomPoint(r, u, v),
     light: (kind, x, y, z, o = {}) => void lit.push({ kind: 'glow', kit, light: { x, y, z, kind, ...o } }),
+    hang: (l, p, m, turn = 0, more) => hangLamp(out, lamps, l, p, m, { x: o.x, y: floor, z: o.z, yaw: Math.atan2(ahead.x - o.x, ahead.z - o.z) + turn }, more),
   };
   fn?.(x);
   const laid = Object.values(out).flat().filter((g) => !isWash(g));
@@ -78,7 +86,7 @@ export function beginRoom(d: DungeonLayout, r: RoomLayout, kit: DungeonKit, c: R
     const lists = Object.entries(out) as [keyof HallOut, THREE.BufferGeometry[]][];
     const stains = lists.flatMap(([, list]) => list.filter(isWash).flatMap(stainsOf)).filter((s) => !passages.some((p) => p.hidden && reaches(s, p))); // (2026-12-22: worked into the walls' own faces, render/wallStain.ts; none by a veiled doorway, whose slab would be left clean in it and give it away)
     for (const [key, list] of lists) out[key] = list.filter((g) => !isWash(g)).flatMap((g) => clearOfDoors(g, passages, lost) ?? []);
-    return [...dressGroups(out, kit, at), ...lit, ...(stains.length ? [{ kind: 'wall' as const, kit, stains }] : [])];
+    return [...dressGroups(out, kit, at), ...lit, ...lamps.map((light) => ({ kind: 'glow' as const, kit, light })), ...(stains.length ? [{ kind: 'wall' as const, kit, stains }] : [])];
   };
   return { ledger, laid, done };
 }

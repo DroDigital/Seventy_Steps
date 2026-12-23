@@ -4,6 +4,7 @@
  * thing the world stands that holds a fire is built and asked what is under each of its flames and what is across it, and so is every light of
  * every dungeon (fireAudit.ts).
  */
+import type * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { getRegion, REGIONS } from '../src/data/regions';
 import { WORLD } from '../src/data/tuning';
@@ -12,26 +13,29 @@ import { propJob } from '../src/render/propMeshes';
 import { dungeonPieces } from '../src/render/siteMeshes';
 import type { LightSpot } from '../src/render/worldLights';
 import { chunkContent } from '../src/world/chunks';
+import { HARBOURS } from '../src/world/harbours';
 import { monumentPlaces } from '../src/world/monumentPlan';
+import { harbourProps } from '../src/world/piers';
 import { worldLayout } from '../src/world/placements';
 import type { Prop } from '../src/world/props';
 import { fireFaults, type FireFault } from './fireAudit';
 import { dungeonSoup, soup } from './planeAudit';
 
-const SAID = { hangs: 'hangs', covered: 'is covered at', buried: 'is buried under' };
+const SAID = { hangs: 'hangs', covered: 'is covered at', buried: 'is buried under', 'shut in': 'is seen from no side within' };
 const said = (f: FireFault): string => `${f.burns} ${SAID[f.how]} ${f.by.toFixed(2)} m`;
 
-/** One of each thing that holds a light, wherever the world stands it: by what it is, what it burns with and how large it is. */
+/** One of each thing that holds a light, wherever the world stands it: by what it is, which of its forms (a lighthouse whole, or broken off), what it burns with and how large it is. */
 function holders(): Map<string, { p: Prop; region: string }> {
   const all = new Map<string, { p: Prop; region: string }>();
   const see = (p: Prop, region: string): void => {
-    const key = `${p.set?.id ?? p.kind}${p.set?.lit ? ` lit as a ${p.set.lit}` : ''} ×${(p.set?.scale ?? 1).toFixed(1)}`;
+    const key = `${p.set?.id ?? p.kind}${p.set?.v ? `/${p.set.v}` : ''}${p.set?.lit ? ` lit as a ${p.set.lit}` : ''} ×${(p.set?.scale ?? 1).toFixed(1)}`;
     if (!all.has(key)) all.set(key, { p, region });
   };
   for (const a of worldLayout().arenas) for (const p of a.decor) see(p, a.region);
   for (const d of worldLayout().dungeons) for (const p of d.decor) see(p, d.layout.region);
   const chunks = new Set<string>();
   for (const m of monumentPlaces()) for (const dx of [-1, 0, 1]) for (const dz of [-1, 0, 1]) chunks.add(`${Math.floor(m.x / WORLD.chunk) + dx},${Math.floor(m.z / WORLD.chunk) + dz}`);
+  for (const h of HARBOURS) for (const p of harbourProps(h)) see(p, h.region);
   for (const k of chunks) {
     const [cx, cz] = k.split(',').map(Number);
     const c = chunkContent(cx!, cz!);
@@ -52,13 +56,13 @@ describe('every fire burns on something', () => {
       const soups: ReturnType<typeof soup>[] = [];
       const job = propJob([q], getRegion(region) ?? REGIONS[0]!, (meshes, l) => {
         spots = l;
-        for (const m of meshes) soups.push(soup(key, '', m.geometry));
+        for (const m of meshes) soups.push(soup(key, (m.material as THREE.Material).transparent ? 'glass' : '', m.geometry));
       });
       while (!job.next().done);
       soups.push({ tag: 'ground', tex: '', p: Float64Array.from([-50, 0, -50, 0, 0, 80, 50, 0, -50]), c: new Float32Array(9) });
       const fires = spots.filter((s) => s.kind === 'fire' || s.kind === 'torch' || s.kind === 'lamp');
       lit += fires.length ? 1 : 0;
-      for (const f of fireFaults(fires, soups)) faults.push(`${key}: ${said(f)}`);
+      for (const f of fireFaults(fires, soups, 2.5)) faults.push(`${key}: ${said(f)}`); // (from farther off than in a room, whose walls would hide them: a lighthouse's flame was lost in a solid lamp room three metres across)
     }
     expect(lit).toBeGreaterThan(40);
     expect([...new Set(faults)].sort()).toEqual([]);

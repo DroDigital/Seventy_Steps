@@ -47,6 +47,15 @@ export function outside(tri: Vert[], p: CutBox): Vert[][] {
 
 export const touches = (tri: Vert[], p: CutBox): boolean => [0, 1, 2].every((k) => tri.some((v) => v[k]! > p.min[k]!) && tri.some((v) => v[k]! < p.max[k]!));
 
+/** The same of a triangle whose nine numbers begin at `i` of an array of points. */
+function reaches(at: ArrayLike<number>, i: number, p: CutBox): boolean {
+  for (let k = 0; k < 3; k++) {
+    const [a, b, c, lo, hi] = [at[i + k]!, at[i + 3 + k]!, at[i + 6 + k]!, p.min[k]!, p.max[k]!];
+    if (!((a > lo || b > lo || c > lo) && (a < hi || b < hi || c < hi))) return false;
+  }
+  return true;
+}
+
 const areaOf = (poly: Vert[]): number => {
   let [x, y, z] = [0, 0, 0];
   for (let k = 1; k + 1 < poly.length; k++) {
@@ -109,8 +118,10 @@ export function cutAway(g: THREE.BufferGeometry, boxes: readonly CutBox[]): THRE
   const flat = g.index ? g.toNonIndexed() : g;
   const vert = vertsOf(flat);
   const [kept, made]: [number[], Vert[][]] = [[], []];
+  const at = flat.getAttribute('position').array;
   const count = Math.floor(flat.getAttribute('position').count / 3);
   for (let t = 0; t < count; t++) {
+    if (!near.some((p) => reaches(at, t * 9, p))) { kept.push(t); continue; } // (most of a house's faces: known from where their corners are, before anything is made of them)
     const tri = [vert(t * 3), vert(t * 3 + 1), vert(t * 3 + 2)];
     if (!near.some((p) => enters(tri, p))) { kept.push(t); continue; }
     let polys: Vert[][] = [tri];
@@ -148,17 +159,31 @@ export function connected(count: number, p: ArrayLike<number>): Int32Array {
   return root;
 }
 
+/** The points of a geometry's faces, three to each, whether it has an index or not. */
+function cornersOf(g: THREE.BufferGeometry): ArrayLike<number> {
+  const [p, idx] = [g.getAttribute('position').array, g.index?.array];
+  if (!idx) return p;
+  const out = new Float32Array(idx.length * 3);
+  for (let i = 0; i < idx.length; i++) {
+    const at = idx[i]! * 3;
+    out[i * 3] = p[at]!;
+    out[i * 3 + 1] = p[at + 1]!;
+    out[i * 3 + 2] = p[at + 2]!;
+  }
+  return out;
+}
+
 /** The boxes about each connected piece of `g`. */
 export function piecesOf(g: THREE.BufferGeometry): { min: [number, number, number]; max: [number, number, number] }[] {
-  const p = (g.index ? g.toNonIndexed() : g).getAttribute('position');
-  const count = Math.floor(p.count / 3);
-  const piece = connected(count, p.array);
+  const p = cornersOf(g);
+  const count = Math.floor(p.length / 9);
+  const piece = connected(count, p);
   const out = new Map<number, { min: [number, number, number]; max: [number, number, number] }>();
   for (let t = 0; t < count; t++) {
     let b = out.get(piece[t]!);
     if (!b) out.set(piece[t]!, (b = { min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] }));
     for (let i = t * 3; i < t * 3 + 3; i++) for (let k = 0; k < 3; k++) {
-      const v = p.array[i * 3 + k]!;
+      const v = p[i * 3 + k]!;
       if (v < b.min[k]!) b.min[k] = v;
       if (v > b.max[k]!) b.max[k] = v;
     }

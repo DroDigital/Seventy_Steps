@@ -74,6 +74,11 @@ float hueNear(float h, float target) {
   return 1.0 - smoothstep(uHueWidth * 0.5, uHueWidth, d);
 }
 
+// How far a colour's hue is an anomaly's: 0 none of it, 1 wholly.
+float anomalyHue(float h) {
+  return max(max(hueNear(h, uAnomalyHues.x), hueNear(h, uAnomalyHues.y)), hueNear(h, uAnomalyHues.z));
+}
+
 // The realm's grade at brightness l (render/realmPalette.ts mirrors it): a gradient map over four stops.
 vec3 gradeTint(float l) {
   vec3 t = mix(uInk, uShade, smoothstep(0.0, 0.08, l));
@@ -85,9 +90,7 @@ vec3 gradeTint(float l) {
 // split of all of them) everywhere except anomaly hues, which anomalyProximity boosts.
 vec3 isolate(vec3 c, float share) {
   vec3 hsv = rgb2hsv(c);
-  float near = max(max(hueNear(hsv.x, uAnomalyHues.x), hueNear(hsv.x, uAnomalyHues.y)),
-                   hueNear(hsv.x, uAnomalyHues.z));
-  float mask = near * smoothstep(uMinSat, uMinSat + 0.15, hsv.y) * smoothstep(0.03, 0.1, hsv.z);
+  float mask = anomalyHue(hsv.x) * smoothstep(uMinSat, uMinSat + 0.15, hsv.y) * smoothstep(0.03, 0.1, hsv.z);
   float l = dot(c, LUMA);
   vec3 graded = mix(c, l * gradeTint(l), uDesat * share);
   float boost = clamp(uAnomalyProximity + uAnomalyStress, 0.0, 1.0);
@@ -164,18 +167,20 @@ float bayer4(vec2 p) {
   return (m[q.x + q.y * 4] + 0.5) / 16.0 - 0.5;
 }
 
-vec3 quantize(vec3 c, vec2 cell) {
+vec3 quantize(vec3 c, vec2 cell, bool flame) {
   c += bayer4(cell) * uDither;
   vec3 best = vec3(0.0);
-  float dear = FIRE_DEAR * max(0.0, 1.0 - FIRE_EASE * (c.r - c.b)); // (its twin in code is matched, in realmPalette.ts)
-  int n = c.r > c.b ? PALETTE_SIZE : FIRE_FROM; // every colour of fire is warm: a cold pixel looks no farther than its realm's own
+  float dear = flame ? 0.0 : FIRE_DEAR * max(0.0, 1.0 - FIRE_EASE * (c.r - c.b)); // (its twin in code is matched, in realmPalette.ts)
+  float odd = ANOMALY_DEAR / max(anomalyHue(rgb2hsv(c).x), 1e-3); // an anomaly's colour is matched only by a pixel nearly its own, and never by one of another hue
+  int n = flame ? PALETTE_SIZE : c.r > c.b ? FIRE_TO : FIRE_FROM; // every colour of the common fire is warm: a cold pixel looks no farther than its realm's own
   float bestD = 1e9;
   for (int i = 0; i < n; i++) {
     vec3 q = texelFetch(tPalette, ivec2(i, 0), 0).rgb;
     vec3 d = c - q;
     float dist = dot(d * d, vec3(0.3, 0.5, 0.2));
     if (i >= FIRE_FROM) dist += dear; // fire's colours are for what a flame lit, not for the moonlit night
-    else if (i >= ANOMALY_FROM && i < ANOMALY_TO) dist += ANOMALY_DEAR; // an anomaly's colour is matched only by a pixel nearly its own (a warm pool on cold snow once snapped to green and pink)
+    else if (flame) dist += FLAME_DEAR; // a flame is the colours of fire, whatever the realm
+    else if (i >= ANOMALY_FROM && i < ANOMALY_TO) dist += odd;
     if (dist < bestD) {
       bestD = dist;
       best = q;
@@ -235,6 +240,7 @@ void main() {
     return;
   }
   bool person = centre.a < 0.9; // marked 0.75; the Colour's own mark (0.31) was dealt with above
+  bool flame = centre.a > 1.5; // marked 2 (render/flames.ts): it is no surface, and its colours are its own in every realm
   // 2026-12-12: the scene holds more than white (render/pipeline.ts); each sample is brought within it, its hue kept (shaders/tone.ts), before anything else reads it
   vec3 a = toneMap(texture(tScene, uv + split).rgb);
   vec3 b = toneMap(centre.rgb);
@@ -255,7 +261,7 @@ void main() {
     e = mix(e, b, k);
   }
   if (uIsolate > 0.5) {
-    float share = person ? uChar.x : 1.0;
+    float share = person ? uChar.x : flame ? clamp((uDesat - KEEP_MOST) / (1.0 - KEEP_MOST), 0.0, 1.0) / max(uDesat, 1e-3) : 1.0; // (a failing mind drains the fire too, as it does all lamplight: shaders/lightKeep.ts)
     a = isolate(a, share);
     b = isolate(b, share);
     e = isolate(e, share);
@@ -269,7 +275,7 @@ void main() {
   vec4 fog = fogAlong(p, uFogAir.w > 0.0 ? fogJitter : jitter);
   vec3 lit = vec3(a.r, b.g, e.b);
   bool wet = !person && centre.a < 0.995 && uWetMirror.x > 0.0;
-  if (depth < 0.99999 && centre.a < 1.5 && (wet || -p.z < max(uAo.z, uContact.w))) { // (a flame, marked 2, is light and no surface: nothing about it darkens it)
+  if (depth < 0.99999 && !flame && (wet || -p.z < max(uAo.z, uContact.w))) { // (a flame is light: nothing about it darkens it)
     vec3 n = contactNormal(uv, p);
     vec4 indirect = indirectLight(uv, p, n, jitter, person);
     float crease = indirect.a;
@@ -283,7 +289,7 @@ void main() {
   }
   lit += bloomAt(uv); // and what shines spills over what is about it
   vec3 col = pow(plunge(stone(faint(hurt(lit * fog.a + fog.rgb + bloomThrough(uv, 1.0 - fog.a, length(p)), uv), uv), uv), uv) * vignette((cell + 0.5) / uRes), vec3(uGamma));
-  if (uQuantize > 0.5) col = person ? posterize(col, cell) : quantize(col, cell);
+  if (uQuantize > 0.5) col = person ? posterize(col, cell) : quantize(col, cell, flame);
   gl_FragColor = vec4(col, 1.0);
 }
 `;

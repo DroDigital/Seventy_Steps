@@ -261,6 +261,9 @@ function meanValue(map: THREE.DataTexture): number {
   return mean;
 }
 
+/** What is clear and wet: a flask, a jar, a lamp's chimney (round 79; shaders/surfaces.ts). */
+export const CLEAR_GLASS = { texture: 'cloth', emissive: 0.1, opacity: 0.28, surface: 'glass' } as const satisfies WorldMaterialOptions;
+
 /** `userData.emissive` keeps the base emissive level, so hit flashes can add to it and fade back. */
 export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMaterial {
   const k = 1 / UV_PER_TEXTURE; // geometry UVs count 64 texels to the unit

@@ -6,7 +6,8 @@
 
 import * as THREE from 'three';
 import { HDR } from '../data/fxTuning';
-import { FLAME_RAMP_GLSL, flameRampValues, HUE_ORDER, type FlameHue } from './flameRamp';
+import { BODY_FROM, FLAME_RAMP_GLSL, flameRampValues, HUE_ORDER, type FlameHue } from './flameRamp';
+import { FLAME_MARK } from './flames';
 import { NOISE_GLSL } from './shaders/common';
 import { LIGHT_KEEP_GLSL } from './shaders/lightKeep';
 import { TONE_GLSL } from './shaders/tone';
@@ -57,12 +58,14 @@ void main() {
   float under = 1.0 - smoothstep(0.0, 0.72, vLump.w); // what faces the heart of the fire, down between the lumps
   float crack = 1.0 - smoothstep(0.0, 0.13, abs(vnoise(vP.xz * 34.0 + vLump.x * 50.0) - 0.5)); // and the cracks across them
   float patchy = vnoise(vP.xz * 21.0 + vLump.y * 31.0);
-  float heat = under * (0.34 + 0.5 * inner) + (1.0 - under) * (0.1 + 0.42 * inner * patchy * (0.4 + 0.8 * breath)) + crack * (1.0 - under) * (0.1 + 0.2 * inner);
+  float heat = under * (0.27 + 0.6 * inner) + (1.0 - under) * (0.1 + 0.42 * inner * patchy * (0.4 + 0.8 * breath)) + crack * (1.0 - under) * (0.1 + 0.2 * inner);
   heat = clamp(heat * (0.7 + 0.45 * breath) * (0.72 + 0.4 * vLump.y), 0.0, 1.0) * vHeat;
   float ash = smoothstep(0.35, 0.95, vLump.w) * smoothstep(0.3, 0.75, vLump.x + 0.3 * patchy) * (1.0 - 0.6 * inner);
   vec3 coal = mix(vec3(0.05, 0.038, 0.035), vec3(0.34, 0.29, 0.26), ash) * (0.45 + 0.6 * max(0.0, vN.y)) * (0.6 + 0.6 * inner);
-  vec3 lit = coal + flameRamp(vHue, heat) * (1.0 - 0.5 * ash) * mix(1.0, ${(HDR.emit.flame * 0.6).toFixed(2)}, smoothstep(0.55, 1.0, heat));
-  gl_FragColor = vec4(keepWhole(vec3(0.0), lit, 0.0), 1.0);
+  float glow = heat * (1.0 - 0.5 * ash);
+  vec3 ember = flameRamp(vHue, glow) * mix(1.0, ${(HDR.emit.flame * 0.6).toFixed(2)}, smoothstep(0.55, 1.0, glow));
+  // What glows is the fire's own, marked as the flames over it are (render/flames.ts), and has little of the crust's grey in it: graded and matched as a stone is, an ember was maroon (2026-12-23).
+  gl_FragColor = glow < ${BODY_FROM.toFixed(2)} ? vec4(keepWhole(vec3(0.0), coal + ember, 0.0), 1.0) : vec4(ember + 0.2 * coal, ${FLAME_MARK.toFixed(1)});
 }
 `;
 

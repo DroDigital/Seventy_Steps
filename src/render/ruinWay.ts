@@ -46,8 +46,11 @@ export function endAtRuins(g: THREE.BufferGeometry, ruins: readonly Standing[]):
   if (g.userData.onTop || !ruins.length) return g;
   if (!g.boundingBox) g.computeBoundingBox();
   const { min, max } = g.boundingBox!;
-  const near = ruins.filter(({ part: p, sections }) => min.x < p.max.x + LAID.out && max.x > p.min.x - LAID.out && min.z < p.max.z + LAID.out && max.z > p.min.z - LAID.out
-    && min.y < p.max.y && sections.some((s) => s.top < max.y - OVER));
+  const near = ruins.filter(({ part: p, sections, alongX }) => {
+    if (min.x >= p.max.x + LAID.out || max.x <= p.min.x - LAID.out || min.z >= p.max.z + LAID.out || max.z <= p.min.z - LAID.out || min.y >= p.max.y) return false;
+    const [from, to, last] = [alongX ? min.x : min.z, alongX ? max.x : max.z, sections.length - 1];
+    return sections.some((s, i) => s.top < max.y - OVER && (i === 0 || s.s0 < to) && (i === last || s.s1 > from)); // (a gap it lies over, at the ends beyond them too)
+  });
   if (!near.length) return g;
   const { attrs, stones } = takenApart(g);
   let changed = false;

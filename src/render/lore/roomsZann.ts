@@ -8,6 +8,7 @@
  */
 
 import * as THREE from 'three';
+import { candleStub } from '../lampForms';
 import { tint } from '../meshKit';
 import type { Rgb } from '../palette';
 import { soft } from '../roomLedger';
@@ -103,8 +104,8 @@ const garret: RoomOwnFn = (x) => {
   }
   L.light('sigil', ...(far.p(0, mid, 1.2) as [number, number, number]), { halo: 0.9 });
   // His candle on its bracket by the window, guttering.
-  L.add('trim', far.g(bar([-hw - 1.0, 2.2, 0.03], [-hw - 1.0, 2.2, 0.34], 0.04, 0.04, IRON)), far.g(cy(0.08, 0.1, 0.04, -hw - 1.0, 2.2, 0.34, IRON, 8)), far.g(cy(0.03, 0.03, 0.14, -hw - 1.0, 2.24, 0.34, [0.86, 0.82, 0.7], 8)));
-  L.light('lamp', ...(far.p(-hw - 1.0, 2.5, 0.34) as [number, number, number]), { flame: 0.4 });
+  L.add('trim', far.g(bar([-hw - 1.0, 2.2, 0.03], [-hw - 1.0, 2.2, 0.34], 0.04, 0.04, IRON)), far.g(cy(0.08, 0.1, 0.04, -hw - 1.0, 2.2, 0.34, IRON, 8)));
+  x.hang(candleStub(0.14, 0.03), far.p(-hw - 1.0, 2.24, 0.34));
   // Strings of sheets pinned up across the eaves, stirring.
   for (let j = 0; j < 6; j++) {
     const v = -L.half + 6 + j * 6.5;

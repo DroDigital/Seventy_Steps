@@ -7,6 +7,7 @@
  * textures and tone, its trim (masonry, timber beams and posts, or none) and how many flames it holds.
  */
 
+import { mergeFlat } from './mergeFlat';
 import { stainWalls } from './wallStain';
 import { washPhase, type Stain, type WashLook } from './wallWash';
 import * as THREE from 'three';
@@ -57,7 +58,7 @@ const WOOD: Rgb = [0.75, 0.7, 0.62];
 const PER_STEP = 12;
 const SLAB = 0.3; // a floor slab's depth (world/dungeonParts.ts)
 
-type Kind = 'wall' | 'floor' | 'wood' | 'glow' | 'trim' | 'beam' | 'iron' | 'polishedWood' | 'shine' | 'faint' | InlayKind;
+type Kind = 'wall' | 'floor' | 'wood' | 'glow' | 'trim' | 'beam' | 'iron' | 'polishedWood' | 'shine' | 'faint' | 'glassware' | InlayKind;
 type Built = { kind: Kind; geo?: THREE.BufferGeometry; light?: LightSpot }; // a flame is a light too (worldLights.ts), and a light alone (round 87: the pixel flame, flames.ts, is its picture)
 type Origin = { x: number; z: number };
 const DARK_WOOD: Rgb = [0.42, 0.36, 0.3];
@@ -353,14 +354,18 @@ function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: Ctx, pl
   }
 }
 
-/** Merges geometry by material into meshes. */
-function meshes(groups: Map<Group, THREE.BufferGeometry[]>): THREE.Mesh[] {
-  const merge = (g: THREE.BufferGeometry[]): THREE.BufferGeometry => mergeGeometries(g.some((x) => !x.index) ? g.map((x) => (x.index ? x.toNonIndexed() : x)) : g); // the shell's pieces carry no index
-  return [...groups].filter(([, g]) => g.length).map(([t, g]) => {
-    const mesh = new THREE.Mesh(merge(g), material(t));
+/** Merges geometry by material into meshes, one a step. */
+function* meshes(groups: Map<Group, THREE.BufferGeometry[]>): Generator<void, THREE.Mesh[]> {
+  const out: THREE.Mesh[] = [];
+  for (const [t, g] of groups) {
+    if (!g.length) continue;
+    const mesh = new THREE.Mesh(g.some((x) => !x.index) ? mergeFlat(g) : mergeGeometries(g), material(t)); // the shell's pieces carry no index
+    if (t.startsWith('glassware')) mesh.renderOrder = 2; // (what is clear over what is solid, as a set piece's: propMeshes.ts)
     if (t.endsWith('~')) mesh.frustumCulled = false; // (a moving mesh's points are not where its box says)
-    return mesh;
-  });
+    out.push(mesh);
+    yield;
+  }
+  return out;
 }
 
 /** A dungeon's geometry by texture (no materials: the tests read it too), its sconces' flames pushed on `lights`; sliced, yielding between parts. `lost`: the stains that lay on no wall (the tests read them). */
@@ -436,16 +441,22 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[], lost?: Stain[]):
     if (now !== geo) list[list.indexOf(geo)] = now;
   }
   lost?.push(...(yield* stainWalls([...stained].map((t) => groups.get(t)!), stains)));
-  for (const s of dungeonShell(d.layout, d.parts, colour)) add(s.texture, s.geo);
+  let laid = 0;
+  for (const s of dungeonShell(d.layout, d.parts, colour)) {
+    add(s.texture, s.geo);
+    if (++laid % PER_STEP === 0) yield;
+  }
+  for (const l of lights) if (l.kind === 'lamp') l.walled = true;
   return groups;
 }
 
 /** Builds a legacy dungeon; `done` receives its meshes and its sconces' flames as lights. */
 export function* dungeonJob(d: Dungeon, done: (meshes: THREE.Mesh[], lights: LightSpot[]) => void): Generator<void, void> {
   const lights: LightSpot[] = [];
-  const built = meshes(yield* dungeonPieces(d, lights));
+  const built = yield* meshes(yield* dungeonPieces(d, lights));
   const region = getRegion(d.layout.region);
   if (d.decor.length && region) yield* propJob(d.decor, region, (m, l) => void (built.push(...m), lights.push(...l))); // the boss room's heart and braziers (round 13)
+  for (const l of lights) if (l.kind === 'lamp') l.walled = true; // (its set's lamps too)
   markStairLights(d.layout, lights); // (round 105, after the decorative lights too: the Stairs of Slumber's braziers in its cavern and at its gate are dimmed, and gutter as the mind fails)
   done(built, lights);
 }

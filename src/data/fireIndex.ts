@@ -11,12 +11,14 @@ export interface FirePages {
   loops: boolean;
 }
 
-export const FIRE_BOOK: { fps: number; pages: number; fires: Record<'hearth' | 'torch' | 'burst', FirePages> } = {
+export const FIRE_BOOK: { fps: number; pages: number; fires: Record<'hearth' | 'torch' | 'burst' | 'jet' | 'front', FirePages> } = {
   fps: 24,
-  pages: 124,
+  pages: 220,
   fires: {
     hearth: { from: 0, frames: 48, w: 96, h: 104, aspect: 0.9052, reach: [0.02806, 0.08555], loops: true },
     torch: { from: 48, frames: 48, w: 48, h: 104, aspect: 0.4828, reach: [0.02713, 0.07149], loops: true },
     burst: { from: 96, frames: 28, w: 96, h: 104, aspect: 1.1429, reach: [0.04839, 0.12047], loops: false },
+    jet: { from: 124, frames: 48, w: 48, h: 104, aspect: 0.5405, reach: [0.04998, 0.14977], loops: true },
+    front: { from: 172, frames: 48, w: 96, h: 104, aspect: 1.2000, reach: [0.05440, 0.06002], loops: true },
   },
 };

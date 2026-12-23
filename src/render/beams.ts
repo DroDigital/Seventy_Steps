@@ -18,7 +18,7 @@ import { beamLine } from '../systems/strikes';
 import { attackLook } from './attackLook';
 import { FEEL } from './feel';
 import { fireJet } from './fireJet';
-import { hueOf } from './foeFire';
+import { hueOf } from './flameRamp';
 import { flicker } from './lightning';
 import type { BoltPath } from './lightningPath';
 import type { Rgb } from './palette';
@@ -201,7 +201,7 @@ export function createBeams(scene: THREE.Scene, g: Game): Beams {
         for (let arm = 0; arm < (sw.arms ?? 1); arm++) {
           const { from, to } = beamLine(g, id, sw, a.frame + alpha, arm);
           const [pat, look] = [patternOf(id), attackLook(g, id)];
-          if (pat === FLAME) fireJet(from, to, time, { width: (sw.width + 0.7) * (0.35 + 0.65 * into), lift: 0, hue: hueOf(look.line), seed: id + arm * 0.37 });
+          if (pat === FLAME) fireJet(from, to, { width: (sw.width + 0.7) * (0.35 + 0.65 * into), lift: 0, hue: hueOf(look.line), seed: id + arm * 0.37 });
           beam(from, to, seen(from, to, (1.05 * sw.width + 0.6) * (0.35 + 0.65 * into) * (pat === FLAME ? EMBER : 1)), look, flicker, 0.4, 0.12, pat);
         }
       }
@@ -213,7 +213,7 @@ export function createBeams(scene: THREE.Scene, g: Game): Beams {
           continue;
         }
         const thin = t < HOLD ? 0 : (t - HOLD) / (1 - HOLD); // full, then thinning to a thread as it fades
-        if (f.pat === FLAME) fireJet(f.from, f.to, time, { width: 1.4 * (1 - 0.7 * thin), lift: 0.35, hue: hueOf(f.color), gain: 1 - 0.6 * thin, seed: f.at });
+        if (f.pat === FLAME) fireJet(f.from, f.to, { width: 1.4 * (1 - 0.7 * thin), lift: 0.35, hue: hueOf(f.color), gain: 1 - 0.6 * thin, seed: f.at });
         beam(f.from, f.to, seen(f.from, f.to, (1.5 * (1 - thin) + 0.18) * (f.pat === FLAME ? EMBER : 1)), { line: f.color, core: f.core }, 1 - thin * thin, 0.4, 0.14, f.pat);
       }
       for (let i = bolts.length - 1; i >= 0; i--) {

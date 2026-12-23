@@ -55,7 +55,8 @@ export interface LightSpot {
   bed?: number; // how wide its fire and its coals lie, as a share of what a fire of its size does (a narrow basket's, a great bowl's; 0: no coals)
   hue?: FlameHue; // the colour its fire burns in, and lights with, where that is not the common one: Tsath's blue, an engine's flare
   swings?: Move; // the motion of the thing it burns in (a platter in a swaying paw, a censer on its chain), in the world: its flames, its coals and its glow go with it, and its light stays where that hangs at rest
-  power?: number; // how much of its light it gives now (1): a pool of oil that has flared up, or is burning out (render/looseFires.ts)
+  walled?: true; // a lamp within walls: unlike a street's, one may stand between it and the eye (render/lightSight.ts)
+  power?: number; // how much of its light it gives now (1): a pool of oil that has flared up, or is burning out (render/looseFires.ts); a candle's end; 0: seen to burn, and lights nothing
   flame?: number; // the size of its pixel flame, as a multiple of its kind's (`LIGHTS.flames`; round 87, from the cone it replaced: a great brazier burns higher than a candle)
 }
 
@@ -192,7 +193,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
       visible.length = 0;
       const consider = (s: LightSpot): void => {
         const d = Math.hypot(s.x - at.x, s.y - at.y, s.z - at.z);
-        if (d < LIGHTS.haloReach) near.push({ s, d, v: 1 });
+        if (d < LIGHTS.haloReach && s.power !== 0) near.push({ s, d, v: 1 }); // (what lights nothing takes no lamp)
         const hd = Math.hypot(s.x - eye.x, s.y - eye.y, s.z - eye.z);
         if (hd < LIGHTS.haloReach) visible.push({ s, d: hd, v: 1 });
       };

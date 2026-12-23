@@ -42,14 +42,14 @@ export function lightFlame(mesh: THREE.Mesh, gain: number): void {
   (mesh.material as THREE.ShaderMaterial).uniforms.uEmissive.value = gain;
 }
 
-const WICK = { under: 0.062, tall: 0.18 } as const; // metres the wick is under the middle of the light; and the flame's height on it, burning whole
+const WICK = { under: 0.062, tall: 0.2 } as const; // metres the wick is under the middle of the light; and the flame's height on it, burning whole
 const wick = new THREE.Vector3();
 
-/** The flame on the lantern's wick at `gain` of its light (2026-12-23): the game's own (render/looseFires.ts), said anew for each picture, in place of the still teardrop the lantern was baked with. */
+/** The flame on the lantern's wick at `gain` of its light (2026-12-23): a lamp's, as every lamp's of the game (render/looseFires.ts), said anew for each picture, in place of the still teardrop the lantern was baked with. */
 export function wickFlame(mesh: THREE.Mesh, gain: number, own: number): void {
   lightFlame(mesh, gain);
   if (!mesh.visible) return;
   mesh.visible = false;
   mesh.getWorldPosition(wick);
-  standFire(wick.x, wick.y - WICK.under, wick.z, WICK.tall * (0.4 + 0.6 * gain), { own, gain: 0.5 + 0.5 * gain });
+  standFire(wick.x, wick.y - WICK.under, wick.z, WICK.tall * (0.4 + 0.6 * gain), { form: 'wick', own, gain: 0.5 + 0.5 * gain });
 }

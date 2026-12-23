@@ -1,6 +1,7 @@
 /**
  * Where every flame stands (2026-12-22): for each flame of a light (render/fireSeat.ts), what lies right under its foot and what is drawn across it, by a ray down
- * and a ray up its middle through the triangles about it. A flame that hangs over its bowl, burns under it or inside its stone is a fault.
+ * and a ray up its middle through the triangles about it. A flame that hangs over its bowl, burns under it or inside its stone is a fault, and so is one that is
+ * seen from no side: an engine's lamp was an egg of light, solid, with its flame inside (2026-12-23).
  */
 import * as THREE from 'three';
 import { bedOf, burnsAt, footOf, layFlames } from '../src/render/fireSeat';
@@ -8,7 +9,7 @@ import { lightSeed } from '../src/render/stairLights';
 import type { LightSpot } from '../src/render/worldLights';
 import type { Soup } from './planeAudit';
 
-export interface FireFault { how: 'hangs' | 'covered' | 'buried'; burns: string; by: number; at: readonly [number, number, number]; light: LightSpot }
+export interface FireFault { how: 'hangs' | 'covered' | 'buried' | 'shut in'; burns: string; by: number; at: readonly [number, number, number]; light: LightSpot }
 
 /** Of the triangles of `soups` near one of `spots` (within `about` metres of it), looked up by the metre of ground they lie over: the heights at which they cross a vertical, between `lo` and `hi`; and how near one comes to a point. */
 function columns(soups: readonly Soup[], spots: readonly { x: number; z: number; about: number }[]): { crossings: (x: number, z: number, lo: number, hi: number) => number[]; nearest: (x: number, y: number, z: number) => number } {
@@ -53,8 +54,39 @@ function columns(soups: readonly Soup[], spots: readonly { x: number; z: number;
   return { crossings, nearest };
 }
 
-/** The flames of `spots` that nothing holds, or that something is drawn across. */
-export function fireFaults(spots: readonly LightSpot[], soups: readonly Soup[]): FireFault[] {
+/** What a flame is seen through: the panes and chimneys of lamps. */
+const CLEAR = /glass|pane|liquid/;
+
+/** From how many of sixteen sides some of a flame `wide` to either side of (x, y, z) is seen from `far` metres (its middle may be the pole a pyre burns about). */
+function seenFrom(soups: readonly Soup[], x: number, y: number, z: number, wide: number, far: number): number {
+  const [ray, tri, hit] = [new THREE.Ray(new THREE.Vector3(x, y, z)), new THREE.Triangle(), new THREE.Vector3()];
+  const near: THREE.Triangle[] = [];
+  const reach = far + wide;
+  const box = new THREE.Box3(new THREE.Vector3(x - reach, y - 0.01, z - reach), new THREE.Vector3(x + reach, y + 0.01, z + reach));
+  for (const { p, tex } of soups) {
+    if (CLEAR.test(tex)) continue;
+    for (let i = 0; i < p.length; i += 9) {
+      if (Math.max(p[i + 1]!, p[i + 4]!, p[i + 7]!) < box.min.y || Math.min(p[i + 1]!, p[i + 4]!, p[i + 7]!) > box.max.y) continue;
+      if (Math.max(p[i]!, p[i + 3]!, p[i + 6]!) < box.min.x || Math.min(p[i]!, p[i + 3]!, p[i + 6]!) > box.max.x) continue;
+      if (Math.max(p[i + 2]!, p[i + 5]!, p[i + 8]!) < box.min.z || Math.min(p[i + 2]!, p[i + 5]!, p[i + 8]!) > box.max.z) continue;
+      tri.a.fromArray(p, i);
+      tri.b.fromArray(p, i + 3);
+      tri.c.fromArray(p, i + 6);
+      near.push(tri.clone());
+    }
+  }
+  return [...Array(16).keys()].filter((k) => {
+    const a = (k / 16) * Math.PI * 2 + 0.07;
+    ray.direction.set(Math.cos(a), 0, Math.sin(a));
+    return [0, -1, 1].some((side) => {
+      ray.origin.set(x - Math.sin(a) * side * wide, y, z + Math.cos(a) * side * wide);
+      return !near.some((t) => ray.intersectTriangle(t.a, t.b, t.c, false, hit) && hit.distanceTo(ray.origin) < far);
+    });
+  }).length;
+}
+
+/** The flames of `spots` that nothing holds, or that something is drawn across, or that are seen from no side `far` metres off. */
+export function fireFaults(spots: readonly LightSpot[], soups: readonly Soup[], far = 0.5): FireFault[] {
   const faults: FireFault[] = [];
   if (!spots.length) return faults;
   const { crossings, nearest } = columns(soups, spots.flatMap((s) => [{ x: s.x, z: s.z, about: Math.ceil(1.4 * bedOf(s).reach) + 1 }, ...(s.wicks ?? []).map(([x, , z]) => ({ x, z, about: 1 }))]));
@@ -74,6 +106,7 @@ export function fireFaults(spots: readonly LightSpot[], soups: readonly Soup[]):
     layFlames(light, light.flame ?? 1, lightSeed(light), (x, y, z, h, form) => {
       const main = first;
       first = false;
+      if (main && !seenFrom(soups, x, y + 0.45 * h, z, 0.16 * h, far)) faults.push({ how: 'shut in', burns, by: far, at: [x, y, z], light });
       if (burns === 'hearth' && !main && form === 'torch') return true; // (the flames about a hearth's middle lie on its coals)
       if (burns === 'torch' && light.wicks) { // a tongue licks out of what burns, a leaning log's flank as well as a crack in the ground: it is at it, and about it
         const off = nearest(x, y, z);

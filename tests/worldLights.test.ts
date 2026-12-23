@@ -214,19 +214,23 @@ describe('what reports a light', () => {
     });
   });
 
-  it("a legacy dungeon's every sconce flame is a torch, its braziers fires", () => {
-    let total = 0;
-    for (const d of worldLayout().dungeons) {
-      const lightsOf = (p: Prop): number => (p.kind === 'firepit' ? 1 : p.kind === 'set' ? setPieces(p, [0.5, 0.5, 0.5]).filter((x) => !!x.light).length : 0);
-      let spots: LightSpot[] = [];
-      finish(dungeonJob({ ...d, decor: d.decor.filter((p) => !lightsOf(p)) }, (_, l) => (spots = l))); // the walls, and the set's pieces that give no light (2026-11-27: no torch hangs by a case of books, and a brazier steps clear of one)
-      const [torches, fires] = [spots.filter((s) => s.kind === 'torch').length, spots.filter((s) => s.kind === 'fire').length]; // wall torches, and braziers standing in the halls (round 30)
-      expect(torches + fires, d.layout.def.id).toBe(spots.length);
-      total += torches;
-      let dressed: LightSpot[] = [];
-      finish(dungeonJob(d, (_, l) => (dressed = l)));
-      expect(dressed.length - spots.length, d.layout.def.id).toBe(d.decor.reduce((n, p) => n + lightsOf(p), 0)); // and the boss room's braziers (round 13) and the lit pieces of its set (round 62: a hall's candles and lamps; round 122: the Cavern of Flame's rift, a fire and its three tongues)
-    }
+  // (2026-12-23: each dungeon a case of its own. All in one, every dungeon built whole and twice under the one limit, it was raised from 20 s to 60 and then took CI 65.)
+  let total = 0;
+  it.each(worldLayout().dungeons.map((d) => [d.layout.def.id, d] as const))("a legacy dungeon's every sconce flame is a torch, its braziers fires: %s", (id, d) => {
+    const lightsOf = (p: Prop): number => (p.kind === 'firepit' ? 1 : p.kind === 'set' ? setPieces(p, [0.5, 0.5, 0.5]).filter((x) => !!x.light).length : 0);
+    let spots: LightSpot[] = [];
+    finish(dungeonJob({ ...d, decor: d.decor.filter((p) => !lightsOf(p)) }, (_, l) => (spots = l))); // the walls, and the set's pieces that give no light (2026-11-27: no torch hangs by a case of books, and a brazier steps clear of one)
+    const [torches, fires] = [spots.filter((s) => s.kind === 'torch').length, spots.filter((s) => s.kind === 'fire').length]; // wall torches, and braziers standing in the halls (round 30)
+    const lamps = spots.filter((s) => s.kind === 'lamp'); // (2026-12-23: a room's own lanterns and candles, that lit nothing before: tests/roomLamps.test.ts)
+    expect(torches + fires + lamps.length, id).toBe(spots.length);
+    for (const s of lamps) expect(s.mendsSanity, id).toBe(false);
+    total += torches;
+    let dressed: LightSpot[] = [];
+    finish(dungeonJob(d, (_, l) => (dressed = l)));
+    expect(dressed.length - spots.length, id).toBe(d.decor.reduce((n, p) => n + lightsOf(p), 0)); // and the boss room's braziers (round 13) and the lit pieces of its set (round 62: a hall's candles and lamps; round 122: the Cavern of Flame's rift, a fire and its three tongues)
+  }, 30_000);
+
+  it('and there are torches in them', () => {
     expect(total).toBeGreaterThan(10);
-  }, 60_000); // every legacy dungeon built whole, twice: 15 s alone, more when the suite runs in parallel (2026-12-12: CI took 21 s of the 20 it had; the build itself measured the same before and after the day's work, 7.7 s a pass)
+  });
 });

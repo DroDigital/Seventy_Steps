@@ -15,19 +15,27 @@ import type { DungeonLayout, RoomLayout } from '../world/dungeonKit';
 import { BONE, blob, DARK, IRON, place, round, wb, type Frame, type Out, type Wall } from './dungeonFurniture';
 import { scaleRgb, type Rgb } from './palette';
 import { onWall } from './furnitureKit';
+import { hangLamp } from './hangLamp';
+import { candleStub } from './lampForms';
 import { tint } from './meshKit';
 import { soft, type RoomLedger } from './roomLedger';
 import { doorsOn, slab, stroke, wallOf, type Side } from './roomWalls';
+import type { LightSpot } from './worldLights';
 
 /** The extra groups a hall's walls draw into, beside a furniture's. */
 export interface HallOut extends Out {
   polishedWood: THREE.BufferGeometry[];
   cloth: THREE.BufferGeometry[];
+  iron: THREE.BufferGeometry[]; // (2026-12-23) forged and brass: no kit's pattern on it, and it glints
+  glassware: THREE.BufferGeometry[]; // clear: a lamp's chimney, its flame seen through it
 }
+
+/** A room's or a hall's groups, with nothing in them yet. */
+export const emptyOut = (): HallOut => ({ wall: [], wood: [], beam: [], polishedWood: [], trim: [], glow: [], cloth: [], shine: [], faint: [], iron: [], glassware: [] });
 
 type Spot = { x: number; z: number; r: number };
 type Deco = Exclude<WallPut['what'], WallItem>;
-type Ctx = { w: Wall; y: number; s: number; c: Rgb; glow: Rgb; put: WallPut; out: HallOut; rng: Rng; open: boolean };
+type Ctx = { w: Wall; y: number; s: number; c: Rgb; glow: Rgb; put: WallPut; out: HallOut; lit: LightSpot[]; rng: Rng; open: boolean };
 
 const GILT: Rgb = [0.72, 0.56, 0.24];
 const PAPER: Rgb = [0.84, 0.8, 0.68];
@@ -52,7 +60,7 @@ function lancet({ w, y, s, c, glow, put, out }: Ctx): void {
 }
 
 /** A niche: a dark recess framed in stone, a round head, a sill and what it keeps. */
-function niche({ w, y, s, c, glow, put, out }: Ctx): void {
+function niche({ w, y, s, c, glow, put, out, lit }: Ctx): void {
   const [lo, hi, half] = [1.1, 2.9, 0.6];
   const frame = scaleRgb(c, 0.85);
   out.trim.push(slab(w, y, s, 0.03, half * 2, 0.06, hi - lo + 0.3, lo, scaleRgb(c, 0.3)));
@@ -81,8 +89,7 @@ function niche({ w, y, s, c, glow, put, out }: Ctx): void {
       out.faint.push(round(f, 0, 0.25, 0.17, 0.5, lo, scaleRgb(glow, 0.7), 8)); // faintly lit by what floats in it (2026-11-25: as the specimens' jars, loreItems.ts)
       break;
     case 'candle':
-      out.wall.push(round(f, 0, 0.25, 0.06, 0.3, lo, [0.86, 0.82, 0.7], 6));
-      out.glow.push(blob(f, 0, 0.25, 0.04, lo + 0.36, [0.95, 0.75, 0.4], 1.5));
+      hangLamp(out, lit, candleStub(0.26, 0.05), [w.at(s, 0.25).x, y + lo, w.at(s, 0.25).z]); // (2026-12-23: alight: it was a lump of glow)
       break;
   }
 }
@@ -182,19 +189,18 @@ const slots = (r: RoomLayout): number[] => (r.size === 3 ? [-20, -12, -4, 4, 12,
 /** Metres along the wall a thing may stand from its slot, still between the same two buttresses, where something of the hall's own builder has the slot itself (2026-12-22: it was let go, and a hall lost most of its niches). */
 const SHIFTS = [0, 0.8, -0.8, 1.6, -1.6, 2.2, -2.2] as const;
 
-const empty = (): HallOut => ({ wall: [], wood: [], beam: [], polishedWood: [], trim: [], glow: [], cloth: [], shine: [], faint: [] });
-
 /** What a boss hall's lore builds on its walls, into `out`; `avoid` are the torches and the set's pieces, which keep their places, and `ledger` what the hall's own builder laid: a piece that would stand in it is let go. */
-export function hallWalls(d: DungeonLayout, r: RoomLayout, lore: HallLore, c: Rgb, open: boolean, avoid: readonly Spot[], into: HallOut, ledger?: RoomLedger): void {
-  const stand = (build: (out: HallOut) => void, grows = false): boolean => {
-    const out = empty();
-    build(out);
+export function hallWalls(d: DungeonLayout, r: RoomLayout, lore: HallLore, c: Rgb, open: boolean, avoid: readonly Spot[], into: HallOut, lights: LightSpot[], ledger?: RoomLedger): void {
+  const stand = (build: (out: HallOut, lit: LightSpot[]) => void, grows = false): boolean => {
+    const [out, lit]: [HallOut, LightSpot[]] = [emptyOut(), []];
+    build(out, lit);
     if (ledger?.meets(Object.values(out).flat(), grows)) return false;
     for (const key of Object.keys(out) as (keyof HallOut)[]) {
       const laid = grows ? out[key].map(soft) : out[key];
       ledger?.add(laid, true);
       into[key].push(...laid);
     }
+    lights.push(...lit);
     return true;
   };
   const inner = r.half - DUNGEON.wall / 2;
@@ -210,8 +216,8 @@ export function hallWalls(d: DungeonLayout, r: RoomLayout, lore: HallLore, c: Rg
       slots(r).forEach((s, k) => {
         const key = `${side}${s}`;
         if (k % (put.every ?? 1) !== 0 || taken.has(key)) return;
-        const stood = SHIFTS.some((shift) => free(w, side, s + shift, 1.3) && stand((out) => {
-          const x: Ctx = { w, y: r.level, s: s + shift, c, glow: lore.glow, put, out, rng: createRng(Math.round((s + 40) * 977 + k * 31 + side.charCodeAt(1)) >>> 0), open };
+        const stood = SHIFTS.some((shift) => free(w, side, s + shift, 1.3) && stand((out, lit) => {
+          const x: Ctx = { w, y: r.level, s: s + shift, c, glow: lore.glow, put, out, lit, rng: createRng(Math.round((s + 40) * 977 + k * 31 + side.charCodeAt(1)) >>> 0), open };
           if (put.what in DECO) DECO[put.what as Deco](x);
           else place(put.what as WallItem, { wall: w, s: s + shift, y: r.level, c, rng: x.rng, out });
         }, put.what === 'roots')); // (roots come down over whatever the wall bears)

@@ -42,8 +42,9 @@ interface View {
 
 const yawOf = (dx: number, dz: number): number => Math.atan2(dx, dz);
 /** The fire a nozzle breathes, by what it is laid with (2026-12-22): an alchemist's furnace, Tsath's blue fire, an engine's flare. The Outer Ones' arc: theirs is no fire. */
-const JET_HUE: Readonly<Partial<Record<string, FlameHue>>> = { flame: 'warm', void: 'cold', star: 'violet' };
-const JET = { billows: 9, sparks: 26, smoke: 5, after: 0.45 } as const; // a second, of each; seconds what is left at the lip takes to go out
+const JET_HUE: Readonly<Partial<Record<string, FlameHue>>> = { flame: 'warm', void: 'cold', bolt: 'cold', star: 'violet' };
+const jetHue = (look: string): FlameHue => JET_HUE[look] ?? 'warm';
+const JET = { mouth: 0.3, billows: 3, sparks: 26, smoke: 5, after: 0.45 } as const; // metres its mouth stands back from where it begins to hurt; a second, of each; seconds what is left at the lip takes to go out
 
 export function createTrapViews(scene: THREE.Scene, g: Game, particles: Particles): TrapViews {
   const halos = createHalos(32, 0.5);
@@ -129,13 +130,15 @@ export function createTrapViews(scene: THREE.Scene, g: Game, particles: Particle
         break;
       }
       case 'flames': {
-        const n = nozzle();
+        const n = nozzle(jetHue(p.look));
         const mouth = new THREE.Group();
         mouth.position.set(p.from!.x - p.at.x, p.from!.y - p.at.y, p.from!.z - p.at.z);
         mouth.rotation.y = yawOf(p.to!.x - p.from!.x, p.to!.z - p.from!.z);
-        mouth.position.x -= Math.sin(mouth.rotation.y) * 0.3;
-        mouth.position.z -= Math.cos(mouth.rotation.y) * 0.3;
-        mouth.add(new THREE.Mesh(n.body, stone), lit(n.throat));
+        mouth.position.x -= Math.sin(mouth.rotation.y) * JET.mouth;
+        mouth.position.z -= Math.cos(mouth.rotation.y) * JET.mouth;
+        v.glow = shine();
+        own.push(v.glow);
+        mouth.add(new THREE.Mesh(n.body, stone), new THREE.Mesh(n.throat, v.glow));
         root.add(mouth);
         break;
       }
@@ -198,13 +201,13 @@ export function createTrapViews(scene: THREE.Scene, g: Game, particles: Particle
     const light = (along: number, power: number): void => kindle(v, { x: from.x + x * along, y: from.y + 0.3, z: from.z + z * along, kind: 'fire', flame: 0, hue, halo: 1.5, haloGain: 0.4, power });
     if (v.end) {
       const [age, reach] = [time - v.open!, Math.hypot(v.end.x - from.x, v.end.z - from.z)];
-      fireJet(from, v.end, time, { width: TRAP.flames.width, hue, seed: from.x });
+      fireJet({ x: from.x - x * JET.mouth, y: from.y, z: from.z - z * JET.mouth }, v.end, { width: TRAP.flames.width, hue, seed: from.x });
       light(reach * 0.45, 1.2 * Math.min(1, age / 0.1));
       const m = wayLook(p.look).look;
       const at = (share: number): V3 => ({ x: from.x + x * reach * share, y: from.y + 0.15, z: from.z + z * reach * share });
       for (let k = JET.billows * dt; k > Math.random(); k--) { // what it has thrown rolls on and up by itself
-        const [b, s] = [at(0.45 + 0.45 * Math.random()), 2.4 + 1.6 * Math.random()];
-        throwFire(b.x, b.y, b.z, 0.8 + 0.6 * Math.random(), { hue, vx: x * s, vz: z * s, vy: 0.9, drag: 2.4, pace: 1.7, axis: [x * 0.77, 0.64, z * 0.77] });
+        const [b, s] = [at(0.8 + 0.2 * Math.random()), 2.4 + 1.6 * Math.random()];
+        throwFire(b.x, b.y + 0.5, b.z, 0.8 + 0.5 * Math.random(), { hue, vx: x * s, vz: z * s, vy: 0.9, drag: 2.4, pace: 1.7, axis: [x * 0.77, 0.64, z * 0.77] });
       }
       for (let k = JET.sparks * dt; k > Math.random(); k--) {
         const b = at(Math.random());
@@ -218,7 +221,7 @@ export function createTrapViews(scene: THREE.Scene, g: Game, particles: Particle
     }
     const after = v.shut === undefined ? 1 : Math.min(1, (time - v.shut) / JET.after);
     const lip = Math.max(0.42 * (1 - after), state === 'warn' ? 0.12 + 0.3 * warn * (0.75 + 0.25 * Math.sin(time * 31)) : 0);
-    if (lip > 0.04) standFire(from.x + x * 0.04, from.y - 0.04, from.z + z * 0.04, lip, { hue, own: 0.3, axis: [x * 0.6, 0.8, z * 0.6] });
+    if (lip > 0.04) standFire(from.x - x * (JET.mouth - 0.04), from.y - 0.04, from.z - z * (JET.mouth - 0.04), lip, { hue, own: 0.3, axis: [x * 0.6, 0.8, z * 0.6] });
     if (after < 1 || state === 'warn') light(0.35, Math.max(0.9 * (1 - after) ** 2, state === 'warn' ? 0.15 + 0.25 * warn : 0));
     else kindle(v, null);
   };
@@ -263,25 +266,7 @@ export function createTrapViews(scene: THREE.Scene, g: Game, particles: Particle
         break;
       }
       case 'flames': {
-        const hue = JET_HUE[p.look];
-        if (hue) burn(v, hue, warn, time, dt, near);
-        else if (l.state === 'on' && near) {
-          // A fast hot stream at the nozzle, lifting and breaking into wisps toward the end.
-          // Keep the full dangerous length visible, even the first frame it fires.
-          const from = p.from!, dx = p.to!.x - from.x, dz = p.to!.z - from.z;
-          for (let i = 0; i < 10; i++) {
-            const k = (i + Math.random()) / 10;
-            const speed = (1 - k) * (1.4 + Math.random());
-            const spread = 0.08 + k * 0.42;
-            const cross = (Math.random() - 0.5) * spread;
-            particles.spawn({
-              x: from.x + dx * k, y: from.y + (Math.random() - 0.5) * spread, z: from.z + dz * k,
-              vx: dx * speed + Math.sign(dz) * cross, vy: k * (0.8 + Math.random()), vz: dz * speed - Math.sign(dx) * cross,
-              life: 0.19 + Math.random() * 0.18, size: 0.3 + k * 0.52, grow: 1.4, drag: 2,
-              color: m.core, colorMid: m.line, colorEnd: m.danger, glow: true, shape: i % 3 ? 'streak' : 'wisp', stretch: 0.21, alpha: 1,
-            });
-          }
-        }
+        burn(v, jetHue(p.look), warn, time, dt, near);
         if (l.state === 'warn' && near && Math.random() < 0.4) particles.spawn({ x: p.from!.x, y: p.from!.y, z: p.from!.z, vy: 0.4, life: 0.4, size: 0.12, color: m.line, colorEnd: m.ember, glow: true, shape: 'spark' });
         break;
       }

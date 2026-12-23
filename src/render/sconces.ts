@@ -46,11 +46,16 @@ const BRACKETS = new WeakMap<LightSpot, Bracket>();
 export const bracketOf = (light: LightSpot): Bracket | undefined => BRACKETS.get(light);
 export const keepBracket = (light: LightSpot, b: Bracket): void => void BRACKETS.set(light, b);
 
+/** The light of a torch hung there: all that is asked of a place before one is hung (a torch is a thousand points of iron, and most places asked are refused). */
+export function sconceLight(s: SconceSite, thick: number): LightSpot {
+  const [ox, oz] = s.alongX ? [0, s.across] : [s.across, 0]; // out of the wall
+  const out = thick / 2 + TORCH_OUT;
+  return { x: s.x + ox * out, y: s.floor + HEIGHT + FLAME, z: s.z + oz * out, kind: 'torch' };
+}
+
 /** One torch: its bracket, the brand that stands in it (render/fireBodies.ts), and its light (its flame is flames.ts's, on the brand's head). */
 export function sconce(s: SconceSite, thick: number): { iron: THREE.BufferGeometry; brand: THREE.BufferGeometry; light: LightSpot } {
-  const y = s.floor + HEIGHT;
-  const [ox, oz] = s.alongX ? [0, s.across] : [s.across, 0]; // out of the wall
-  const body = torchBody(Math.abs(Math.sin(s.x * 12.9898 + s.z * 78.233) * 43.7) % 1, Math.atan2(ox, oz), s.x + (ox * thick) / 2, y + FLAME - 0.2, s.z + (oz * thick) / 2);
-  const out = thick / 2 + TORCH_OUT;
-  return { ...body, light: { x: s.x + ox * out, y: y + FLAME, z: s.z + oz * out, kind: 'torch' } };
+  const [ox, oz] = s.alongX ? [0, s.across] : [s.across, 0];
+  const body = torchBody(Math.abs(Math.sin(s.x * 12.9898 + s.z * 78.233) * 43.7) % 1, Math.atan2(ox, oz), s.x + (ox * thick) / 2, s.floor + HEIGHT + FLAME - 0.2, s.z + (oz * thick) / 2);
+  return { ...body, light: sconceLight(s, thick) };
 }

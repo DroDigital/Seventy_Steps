@@ -7,6 +7,7 @@
  * fungus growing where they pass; a wheel turning over the outpost's well. Nothing here has a collider. Render only.
  */
 
+import { shadedLamp, unlit } from '../lampForms';
 import type { RoomOwnFn } from '../roomOwn';
 import type { Rgb } from '../palette';
 import type { Side } from '../roomWalls';
@@ -79,15 +80,12 @@ function rug(p: Pen, u: number, v: number, rx: number, rz: number, turn = 0): vo
   p.put('cloth', set(g.scale(rx, 1, rz), u, 0, v, turn));
 }
 
-/** An oil lamp on a chain from the roof at (u, v), its chimney's glow, swinging a little. */
+/** An oil lamp under its shade, hung on a rod from the roof at (u, v), swinging a little: alight, or gone out. */
 function hangingLamp(p: Pen, u: number, v: number, drop: number, seed: number, lit = true): void {
   const top = p.h - 0.02;
-  const y = top - drop;
-  const g: Geo[] = [rod([u, top, v], [u, y + 0.3, v], 0.012, IRON, 4), dr(0.18, 0.05, 0.08, u, y + 0.22, v, [0.4, 0.34, 0.2], 10), dr(0.09, 0.12, 0.14, u, y, v, [0.38, 0.32, 0.2], 10), ...[-1, 1].map((e) => rod([u + e * 0.12, y + 0.25, v], [u + e * 0.09, y + 0.1, v], 0.008, IRON, 4))]; // the shade, and the font held under it by two wires
-  p.move('wall', g, { pivot: [u, top, v], axis: [1, 0, 0.4], swing: 0.025, rate: 0.7 + 0.2 * hsh(seed, 1), phase: seed });
-  if (lit) {
-    p.move('glow', [dr(0.05, 0.04, 0.14, u, y + 0.08, v, [1, 0.78, 0.5], 8)], { pivot: [u, top, v], axis: [1, 0, 0.4], swing: 0.025, rate: 0.7 + 0.2 * hsh(seed, 1), phase: seed });
-  }
+  const m = { pivot: [u, top, v] as const, axis: [1, 0, 0.4] as const, swing: 0.025, rate: 0.7 + 0.2 * hsh(seed, 1), phase: seed };
+  p.move('iron', rod([u, top, v], [u, top - drop + 0.42, v], 0.012, IRON, 4), m);
+  p.x.hang(lit ? shadedLamp(1.05, [0.4, 0.34, 0.2]) : unlit(shadedLamp(1.05, [0.4, 0.34, 0.2])), [u, top - drop + 0.42, v], m);
 }
 
 /** A tall clock against a wall, its pendulum swinging behind the glass of its case. */

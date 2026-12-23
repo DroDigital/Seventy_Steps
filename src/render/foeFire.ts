@@ -7,20 +7,13 @@
 
 import type { V3 } from '../core/geom';
 import { BLOW_FIRE } from '../data/fxTuning';
-import type { FlameHue } from './flameRamp';
+import { hueOf, type FlameHue } from './flameRamp';
+import type { FlameForm } from './flames';
 import { standFire, throwFire } from './looseFires';
 import type { Rgb } from './palette';
 
 const rand = (a: number, b: number): number => a + (b - a) * Math.random();
 const tau = Math.PI * 2;
-
-/** The flame a colour is nearest to: by its place on the wheel, warm where it has none. */
-export function hueOf([r, g, b]: Rgb): FlameHue {
-  const [most, least] = [Math.max(r, g, b), Math.min(r, g, b)];
-  if (most - least < 0.08 * most) return 'warm';
-  const turn = ((most === r ? (g - b) / (most - least) : most === g ? 2 + (b - r) / (most - least) : 4 + (r - g) / (most - least)) * 60 + 360) % 360;
-  return turn < 75 || turn >= 335 ? 'warm' : turn < 165 ? 'sickly' : turn < 250 ? 'cold' : 'violet';
-}
 
 /** Fire flung out of `at`: a body of it in the midst, and lesser ones about it that run out along the ground. */
 export function blaze(at: V3, radius: number, tone: Rgb, strength = 1): void {
@@ -57,11 +50,16 @@ export function splash(at: V3, dir: { x: number; z: number }, size: number, tone
   }
 }
 
-/** The flame that streams off a burning thing at `at` flying at `vel` (m/s), `height` metres long, `own` a number of its own (0..1): in the next picture. */
-export function stream(at: V3, vel: V3, height: number, tone: Rgb, own: number): void {
+/** The way the flames of a thing flying at `vel` (m/s) stream, of length 1: back along its flight and a little up; hanging still it burns straight up. */
+export function streaming(vel: V3): [number, number, number] {
   const speed = Math.hypot(vel.x, vel.y, vel.z);
-  const k = speed > 0.05 ? Math.min(1, speed / 4) / speed : 0; // (hanging still it burns straight up)
+  const k = speed > 0.05 ? Math.min(1, speed / 4) / speed : 0;
   const [x, y, z] = [-vel.x * k, 0.5 - vel.y * k, -vel.z * k];
   const len = Math.hypot(x, y, z) || 1;
-  standFire(at.x, at.y, at.z, height, { hue: hueOf(tone), own, gain: 1.1, axis: [x / len, y / len, z / len] });
+  return [x / len, y / len, z / len];
+}
+
+/** A flame of a burning thing in flight, begun at `at` and streaming `axis`, `height` metres long, `own` a number of its own (0..1): in the next picture. */
+export function stream(at: V3, axis: readonly [number, number, number], height: number, hue: FlameHue, own: number, wide = 1, form: FlameForm = 'torch'): void {
+  standFire(at.x, at.y, at.z, height, { hue, own, gain: 1.1, axis, wide, form });
 }

@@ -6,10 +6,10 @@
  */
 
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { flameColour } from './flameRamp';
 import { bowlFire, tongues, type Fire } from './fireSpot';
 import { IRON, lathe } from './furnitureKit';
+import { mergeFlat } from './mergeFlat';
 import { insideOut, tint } from './meshKit';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
 
@@ -20,7 +20,7 @@ const CHAR: Rgb = [0.075, 0.06, 0.055];
 
 /** All as one, each with an index (a site's pieces are merged with others that have one). */
 function whole(parts: readonly THREE.BufferGeometry[]): THREE.BufferGeometry {
-  const geo = mergeGeometries(parts.map((g) => (g.index ? g.toNonIndexed() : g)));
+  const geo = mergeFlat(parts);
   geo.setIndex([...Array(geo.getAttribute('position').count).keys()]);
   return geo;
 }
@@ -115,8 +115,15 @@ function forge(seed: number): { iron: THREE.BufferGeometry; brand: THREE.BufferG
   return { iron: whole(iron), brand: whole([set(burnt(tint(stave, STAVE), STAVE, len * 0.55, len), FOOT), set(burnt(head, RAG, 0.02 + 0.03 * seed, 0.1), NECK)]) };
 }
 
+let bowlOnLegs: THREE.BufferGeometry | undefined; // (every brazier is a copy of one: a room asks of many a place before it stands one)
+
 /** A brazier standing at (x, y, z): its iron, and the height its fire's light stands at. Its bowl is a stride across, and waist high. */
 export function brazier(x: number, z: number, y: number): { iron: THREE.BufferGeometry[]; at: { x: number; y: number; z: number } } {
+  bowlOnLegs ??= forgeBrazier();
+  return { iron: [bowlOnLegs.clone().translate(x, y, z)], at: { x, y: y + 1.7, z } };
+}
+
+function forgeBrazier(): THREE.BufferGeometry {
   const bowl = lathe([
     [0, 0.88], [0.11, 0.885], [0.2, 0.91], [0.3, 0.96], [0.38, 1.03], [0.43, 1.11], [0.452, 1.18], // the outside, up to
     [0.474, 1.186], [0.486, 1.2], [0.486, 1.214], [0.474, 1.228], [0.452, 1.229], // the rolled rim
@@ -133,8 +140,7 @@ export function brazier(x: number, z: number, y: number): { iron: THREE.BufferGe
     parts.push(tint(new THREE.TorusGeometry(0.045, 0.008, 5, 12).translate(0, -0.045, 0), IRON).rotateX(0.12).translate(0, 1.135, 0.472).rotateY(a + Math.PI / 3)); // and a ring to carry it by, between
   }
   parts.push(tint(new THREE.TorusGeometry(0.13, 0.024, 8, 20).rotateX(Math.PI / 2).translate(0, 0.58, 0), scaleRgb(IRON, 1.1)));
-  const iron = whole(parts).translate(x, y, z);
-  return { iron: [iron], at: { x, y: y + 1.7, z } };
+  return whole(parts);
 }
 
 /** An iron basket for a beacon's fire, its rim's top at y 0: a ribbed bowl `reach` across its coals, open between its bars, on a stem `down` metres long. */
@@ -174,7 +180,7 @@ export function fireMouth(w: number, h: number, deep: number): THREE.BufferGeome
   tint(out, [1, 1, 1]);
   const [q, c] = [out.getAttribute('position'), out.getAttribute('color')];
   for (let i = 0; i < q.count; i++) {
-    const [up, side, back] = [q.getY(i) / h, Math.abs(q.getX(i)) / (w / 2), -q.getZ(i) / deep];
+    const [up, side, back] = [Math.min(1, q.getY(i) / h), Math.abs(q.getX(i)) / (w / 2), -q.getZ(i) / deep]; // (2026-12-23: a crown a rounding over its height was a colour that is not a number)
     const heat = 0.44 * (1 - up) ** 1.4 * (0.45 + 0.55 * back) * (1 - 0.3 * side * side) + 0.05;
     c.setXYZ(i, ...scaleRgb(flameColour('warm', heat), 0.9));
   }

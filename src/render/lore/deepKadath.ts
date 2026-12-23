@@ -9,6 +9,7 @@
  * Render only.
  */
 
+import { globeLamp, shipLantern } from '../lampForms';
 import type { RoomOwnFn, RoomCtx } from '../roomOwn';
 import type { Rgb } from '../palette';
 import { scaleRgb } from '../palette';
@@ -66,8 +67,9 @@ function galley(x: RoomCtx, f: Frame, side: 1 | -1, v: number, k: number): void 
   const mastTop: [number, number, number] = [u, 15, v];
   parts.push(limb([u, 0.6, v], mastTop, 0.24, 0.14, [0.16, 0.12, 0.1], 6), limb([u, 12.5, v - 4], [u, 12.5, v + 4], 0.12, 0.1, [0.16, 0.12, 0.1], 5), cube(0.7, 0.9, 7.4, u, 12, v, [0.12, 0.1, 0.12])); // the mast, its yard, the furled black sail
   f.put('wall', parts, { pivot: [u, 0, v], axis: [0, 0, 1], swing: 0.035, rate: 0.35 + rnd(k, 2) * 0.1, phase: k });
-  f.put('wall', limb([u, 3.6, v + 8.6], [u, 4.5, v + 8.6], 0.06, 0.05, hull, 5), { pivot: [u, 0, v], axis: [0, 0, 1], swing: 0.035, rate: 0.35 + rnd(k, 2) * 0.1, phase: k });
-  f.put('glow', ball(0.22, u, 4.6, v + 8.6, LAMP, 1), { pivot: [u, 0, v], axis: [0, 0, 1], swing: 0.035, rate: 0.35 + rnd(k, 2) * 0.1, phase: k }); // a lantern at the stern
+  const roll = { pivot: [u, 0, v] as const, axis: [0, 0, 1] as const, swing: 0.035, rate: 0.35 + rnd(k, 2) * 0.1, phase: k };
+  f.put('wall', [limb([u, 3.6, v + 8.6], [u, 5.3, v + 8.6], 0.06, 0.05, hull, 5), limb([u, 5.25, v + 8.6], [u, 5.4, v + 9.1], 0.05, 0.04, hull, 5)], roll);
+  x.hang(shipLantern(1.6), [u, 5.38, v + 9.05], roll, 0, { power: 0 }); // a lantern at the stern, too far off to light anything here
 }
 
 /** The temple of the Elder Ones beyond the far wall: a round tower of ivied stone. */
@@ -118,8 +120,8 @@ function lengDome(x: RoomCtx, f: Frame): void {
     f.put('cloth', veil, { pivot: [u, apex - 0.36, v], axis: [-Math.sin(a), 0, Math.cos(a)], swing: 0.05, rate: 0.4 + i * 0.03, phase: i * 0.8 });
   }
   f.put('wall', limb([0, apex - 0.36, 0], [0, 14, 0], 0.05, 0.05, scaleRgb(GOLD, 0.5), 4), { pivot: [0, apex - 1, 0], axis: [1, 0, 0], swing: 0.03, rate: 0.5 }); // the lamp's chain
-  f.put('glow', [cyl(0.5, 0.7, 0.9, 0, 13.1, 0, LAMP, 10), ball(0.4, 0, 12.9, 0, [1.2, 0.95, 0.6], 1)], { pivot: [0, apex - 1, 0], axis: [1, 0, 0], swing: 0.03, rate: 0.5 }); // and the lamp the priest's monks keep lit
-  f.light('fire', 0, 12.6, 0, 0); // its light on the silk and the floor (no flame drawn: the lamp swings, a flame would not; a dungeon's lights are torches and fires)
+  x.hang(globeLamp(2.6, SILK, GOLD), [0, 14.02, 0], { pivot: [0, apex - 1, 0], axis: [1, 0, 0], swing: 0.03, rate: 0.5 }, 0, { power: 0 }); // and the lamp the priest's monks keep lit
+  f.light('fire', 0, 12.6, 0, 0); // its light on the silk and the floor: a fire's, from so high
 }
 
 /** The onyx castle on Kadath beyond the throne-room's far wall: the throne, a cliff of onyx between towers lost among the stars. */
@@ -144,7 +146,7 @@ function kadath(x: RoomCtx): void {
     const arm: [number, number, number] = [tx - s * (w / 2 + 2.4), tall - 10, z - w / 2];
     f.put('wall', limb([tx - s * w / 2, tall - 10, z - w / 2], arm, 0.3, 0.2, scaleRgb(GOLD, 0.55), 5));
     f.put('wall', limb(arm, [arm[0], arm[1] - 5, arm[2]], 0.06, 0.06, scaleRgb(GOLD, 0.5), 4), { pivot: arm, axis: [1, 0, 0], swing: 0.04, rate: 0.45 + i * 0.07, phase: i + s });
-    f.put('glow', ball(0.8, arm[0], arm[1] - 5.6, arm[2], LAMP, 1), { pivot: arm, axis: [1, 0, 0], swing: 0.04, rate: 0.45 + i * 0.07, phase: i + s }); // a lamp on its chain from the tower's arm
+    x.hang(globeLamp(4.5, SILK, scaleRgb(GOLD, 0.6)), [arm[0], arm[1] - 5, arm[2]], { pivot: arm, axis: [1, 0, 0], swing: 0.04, rate: 0.45 + i * 0.07, phase: i + s }, 0, { power: 0, halo: 2.4 }); // a lamp on its chain from the tower's arm
   }
   crown(x, f, { ...CASTLE, walls: 'lrn', tall: [5, 14] }, 51);
   beyond(x, f, { ...CASTLE, walls: 'lrn', tall: [20, 44], wide: 2.6 }, 6, 5, 26, 53);

@@ -92,6 +92,14 @@ describe('the harbours of the towns (world/harbours.ts, world/piers.ts)', () => 
         expect(b.y, `${h.id}: the foot of what stands at ${b.x.toFixed(1)}, ${b.z.toFixed(1)}`).toBeLessThan(bed);
       }
       if (!h.stone) expect(props.filter((p) => p.set?.id === 'work_pile').length, `${h.id}'s piles`).toBeGreaterThanOrEqual(10);
+      for (const b of props.filter((p) => p.set?.id === 'work_pier')) { // a bay's boards lie on its stringers, and those on the cap at its far end, which a pile holds at one side at the least (the audit reads a bay by itself, without them)
+        const under = (b.y ?? 0) + b.h - 0.612; // (its cap's underside: render/pierShapes.ts)
+        const held = [-1, 1].filter((s) => {
+          const [x, z] = [b.x + s * (b.w + 0.16) * Math.cos(b.yaw) + b.d * Math.sin(b.yaw), b.z - s * (b.w + 0.16) * Math.sin(b.yaw) + b.d * Math.cos(b.yaw)];
+          return props.some((q) => q.set?.id === 'work_pile' && Math.hypot(q.x - x, q.z - z) < 0.2 && (q.y ?? 0) + q.h >= under - 0.02);
+        });
+        expect(held.length, `${h.id}: nothing under the cap at ${b.x.toFixed(1)}, ${b.z.toFixed(1)}`).toBeGreaterThan(0);
+      }
       for (const { past, p } of along(h, -h.edge, END - 0.6, 0.3)) for (const side of [-0.6, 0, 0.6]) {
         const q = harbourPoint(h, past, side);
         const at = { x: q.x, y: ground(q.x, q.z), z: q.z };

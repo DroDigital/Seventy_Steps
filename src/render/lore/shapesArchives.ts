@@ -28,7 +28,7 @@ export function arched(w: number, h: number, d: number, c: Rgb, sides = 10): Geo
   sh.lineTo(-r, 0);
   const g = new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false, curveSegments: sides }).translate(0, 0, -d / 2);
   g.computeVertexNormals();
-  return tint(g.toNonIndexed(), c);
+  return tint(g, c);
 }
 
 /** One bank of the record cases, all metal: rows of square doors, each with its knobbed fastening and its title cut as dots, the bank's frame and plinth; its back at z = −0.31, its front +z. */

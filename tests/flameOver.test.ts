@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { flameColour, flameHides } from '../src/render/flameRamp';
 import { createFlames } from '../src/render/flames';
+import { createHalos } from '../src/render/halos';
 
 const PALE = [[0.62, 0.62, 0.7], [0.78, 0.66, 0.9], [0.9, 0.9, 0.95], [0.4, 0.44, 0.6]] as const; // moonlit flags, a violet sky, snow, a grey sea
 
@@ -31,5 +32,10 @@ describe('a flame before something pale', () => {
     expect([m.blendSrc, m.blendDst]).toEqual([THREE.ZeroFactor, THREE.OneMinusSrcAlphaFactor]);
     expect([m.blendSrcAlpha, m.blendDstAlpha], 'and what the surface behind it is marked as is left').toEqual([THREE.ZeroFactor, THREE.OneFactor]);
     expect(m.depthWrite).toBe(false);
+  });
+
+  it('has its glow laid over it, and does not stand dark in it', () => { // (the investigator's lantern was a red thread in a pale disc: what is thin of the flame hid the glow about it)
+    const { mesh } = createFlames(1);
+    expect(createHalos(1, 0.5).mesh.renderOrder).toBeGreaterThan(Math.max(mesh.renderOrder, ...mesh.children.map((c) => c.renderOrder)));
   });
 });

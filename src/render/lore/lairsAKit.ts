@@ -11,6 +11,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { LightKind } from '../../data/tuning';
 import { DIRS } from '../../world/worldMap';
 import type { HallOut } from '../hallWalls';
+import type { Lamp } from '../lampForms';
 import { box, tint } from '../meshKit';
 import { carryMove, isMoving, moving, type Move } from '../motion';
 import type { Rgb } from '../palette';
@@ -109,6 +110,8 @@ export interface Frame {
   /** A geometry of the frame given a motion about a pivot of the frame. */
   mov(group: Group, m: Move, ...geos: G[]): void;
   light(kind: LightKind, x: number, y: number, z: number, o?: Partial<Omit<LightSpot, 'x' | 'y' | 'z' | 'kind'>>): void;
+  /** A lamp hung from a point of the frame, or stood on it (render/lampForms.ts), its flame and its light with it, going by `m` where it swings. */
+  hang(l: Lamp, x: number, y: number, z: number, m?: Move, o?: Partial<LightSpot>): void;
   /** Whether a torch of the room hangs within `gap` of a place of the frame. */
   torch(x: number, z: number, gap: number): boolean;
 }
@@ -149,6 +152,7 @@ export function loc(x: RoomCtx): Loc {
       const p = x.at(lx * c + lz * s, -lx * s + lz * c);
       x.light(kind, p.x, x.floor + ly, p.z, opt);
     };
+    f.hang = (l, lx, ly, lz, m, o) => x.hang(l, [lx, ly, lz], m, turn, o);
     f.torch = (lx, lz, gap) => {
       const [c, s] = [Math.cos(turn), Math.sin(turn)];
       const p = x.at(lx * c + lz * s, -lx * s + lz * c);

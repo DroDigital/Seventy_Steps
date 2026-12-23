@@ -151,9 +151,9 @@ export function impact(fx: Particles, e: Element, at: V3, dir: { x: number; z: n
 export function trail(fx: Particles, e: Element, at: V3, vel: V3, radius: number, look: AttackLook, lit: boolean): void {
   const speed = Math.hypot(vel.x, vel.y, vel.z) || 1;
   const c = colorOf(e, look);
-  fx.spawn({ x: at.x, y: at.y, z: at.z, life: 0.1, size: radius * 4.4, grow: 0.8, color: look.line, glow: true, shape: 'wisp', alpha: 0.85 });
+  if (!e.burns) fx.spawn({ x: at.x, y: at.y, z: at.z, life: 0.1, size: radius * 4.4, grow: 0.8, color: look.line, glow: true, shape: 'wisp', alpha: 0.85 }); // (2026-12-23: what burns glows by its own flames: shotFire.ts)
   fx.spawn({ x: at.x, y: at.y, z: at.z, vx: -vel.x * 0.12 + rand(-0.4, 0.4), vy: -vel.y * 0.12 + rand(-0.2, 0.6), vz: -vel.z * 0.12 + rand(-0.4, 0.4), life: rand(0.3, 0.55), size: radius * rand(0.9, 1.5), grow: e.mist < 0 ? 1.4 : 2.2, color: lit ? look.core : c, colorEnd: endOf(e, look, c), shape: e.chunk === 'disc' ? 'disc' : 'wisp', glow: e.glow || lit, alpha: 0.8, drag: 2, gravity: Math.max(0, e.gravity) * 0.2, hold: 0.2 });
-  if (Math.random() < 0.55) fx.spawn({ x: at.x, y: at.y, z: at.z, vx: -vel.x * 0.25 + rand(-1.5, 1.5), vy: rand(-0.5, 1.5), vz: -vel.z * 0.25 + rand(-1.5, 1.5), life: rand(0.2, 0.5), size: radius * 0.6 + 0.06, color: WHITE, colorEnd: look.line, glow: true, shape: e.glint ?? 'spark', gravity: 3, spin: 6, hold: 0.3 });
+  if (e.burns || Math.random() < 0.55) fx.spawn({ x: at.x, y: at.y, z: at.z, vx: -vel.x * 0.25 + rand(-1.5, 1.5), vy: rand(-0.5, 1.5), vz: -vel.z * 0.25 + rand(-1.5, 1.5), life: rand(0.2, 0.5), size: radius * 0.6 + 0.06, color: WHITE, colorEnd: look.line, glow: true, shape: e.glint ?? 'spark', gravity: 3, spin: 6, hold: 0.3 });
   if (speed > 6 && Math.random() < 0.5) fx.spawn({ x: at.x, y: at.y, z: at.z, vx: vel.x * 0.1, vy: vel.y * 0.1, vz: vel.z * 0.1, life: 0.14, size: radius * 0.9, color: look.core, glow: true, shape: 'streak', stretch: 0.05, alpha: 0.9 });
   signature(fx, look, 'trail', at, radius, undefined, vel);
 }

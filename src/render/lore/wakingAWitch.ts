@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import type { Prop } from '../../world/props';
 import type { Rgb } from '../palette';
+import { candleFire } from '../fireSpot';
 import type { Piece } from '../propShapes';
 import type { RoomCtx, RoomOwnFn } from '../roomOwn';
 import type { ShapeFn } from './types';
@@ -431,8 +432,9 @@ function lamp(p: Prop): Piece[] {
   const back = -p.d;
   const iron = fuse([bx(0.08 * k, 0.18 * k, 0.03 * k, 0, 0, back + 0.015 * k, IRON), bar([0, 0.09 * k, back + 0.02 * k], [0, 0.13 * k, back + 0.3 * k], 0.022 * k, IRON), bar([0, 0.02 * k, back + 0.02 * k], [0, 0.11 * k, back + 0.2 * k], 0.016 * k, IRON), cy(0.07 * k, 0.07 * k, 0.012 * k, 10, 0, 0.13 * k, back + 0.31 * k, IRON)]);
   const font = turned([[0, 0], [0.06 * k, 0.005 * k], [0.075 * k, 0.04 * k], [0.05 * k, 0.08 * k], [0.02 * k, 0.09 * k], [0, 0.09 * k]], 10, 0, 0.14 * k, back + 0.31 * k, [0.52, 0.42, 0.24]);
-  const chimney = turned([[0, 0], [0.03 * k, 0], [0.055 * k, 0.06 * k], [0.05 * k, 0.12 * k], [0.028 * k, 0.2 * k], [0.026 * k, 0.26 * k], [0, 0.26 * k]], 10, 0, 0.23 * k, back + 0.31 * k, [0.92, 0.82, 0.6]);
-  return [g2p(iron, 'metal'), g2p(font, 'metal'), g2p(chimney, 'glow'), { mat: 'glow', light: 'lamp', at: [0, 0.3 * k, back + 0.31 * k], halo: 0.5, haloGain: 0.45 }];
+  const chimney = turned([[0.03 * k, 0], [0.055 * k, 0.06 * k], [0.05 * k, 0.12 * k], [0.028 * k, 0.2 * k], [0.026 * k, 0.26 * k]], 12, 0, 0.235 * k, back + 0.31 * k, [0.88, 0.86, 0.78]); // clear glass, open at its head: one sees the flame on its wick (2026-12-23: it was a solid light)
+  const burner = turned([[0.034 * k, 0], [0.036 * k, 0.012 * k], [0.012 * k, 0.018 * k], [0.01 * k, 0.03 * k], [0, 0.03 * k]], 10, 0, 0.225 * k, back + 0.31 * k, [0.62, 0.48, 0.26]);
+  return [g2p(iron, 'metal'), g2p(fuse([font, burner]), 'metal'), g2p(chimney, 'glassware'), { mat: 'glow', ...candleFire('lamp', [[0, 0.257 * k, back + 0.31 * k]], 0.7, { halo: 0.5, haloGain: 0.45 }) }];
 }
 
 /** Dombrowski's shelf on the wall, its back to it (-z): the icon over it, the red votive glass burning before it. */
@@ -441,9 +443,10 @@ function votive(p: Prop): Piece[] {
   const back = -p.d;
   const wood = fuse([bx(1.2 * k, 0.05 * k, 0.28 * k, 0, 0.3 * k, back + 0.14 * k, OAK), bx(0.05 * k, 0.2 * k, 0.2 * k, -0.5 * k, 0.1 * k, back + 0.1 * k, OAK), bx(0.05 * k, 0.2 * k, 0.2 * k, 0.5 * k, 0.1 * k, back + 0.1 * k, OAK)]);
   const ikon = fuse([bx(0.34 * k, 0.44 * k, 0.03 * k, 0, 0.62 * k, back + 0.03 * k, [0.62, 0.48, 0.2]), bx(0.28 * k, 0.38 * k, 0.012 * k, 0, 0.62 * k, back + 0.05 * k, [0.24, 0.2, 0.3]), ball(0.06 * k, 0, 0.7 * k, back + 0.06 * k, [0.66, 0.52, 0.26], 1.2), bx(0.1 * k, 0.16 * k, 0.01 * k, 0, 0.55 * k, back + 0.06 * k, [0.3, 0.12, 0.1])]);
-  const glass = cy(0.045 * k, 0.04 * k, 0.1 * k, 10, 0.18 * k, 0.325 * k, back + 0.15 * k, [0.78, 0.16, 0.12]);
+  const cup = turned([[0.034 * k, 0], [0.044 * k, 0.02 * k], [0.05 * k, 0.1 * k], [0.048 * k, 0.14 * k]], 12, 0.18 * k, 0.325 * k, back + 0.15 * k, [0.95, 0.2, 0.14]); // red glass, its flame seen in it over the wax it has reddened
+  const wax = turned([[0, 0], [0.032 * k, 0], [0.041 * k, 0.02 * k], [0.043 * k, 0.042 * k], [0, 0.044 * k]], 12, 0.18 * k, 0.327 * k, back + 0.15 * k, [0.7, 0.13, 0.09]);
   const beads = fuse([0, 1, 2, 3].map((j) => ball(0.012 * k, -0.25 * k + j * 0.03 * k, 0.34 * k, back + 0.12 * k, [0.34, 0.26, 0.2], 1, 0)));
-  return [g2p(wood, 'wood'), g2p(fuse([ikon, beads]), 'trim'), g2p(glass, 'glow'), { mat: 'glow', light: 'lamp', at: [0.18 * k, 0.42 * k, back + 0.15 * k], flame: 0.4, halo: 0.35, haloGain: 0.5 }];
+  return [g2p(wood, 'wood'), g2p(fuse([ikon, beads]), 'trim'), g2p(cup, 'glassware'), g2p(wax, 'glow'), { mat: 'glow', ...candleFire('lamp', [[0.18 * k, 0.373 * k, back + 0.15 * k]], 0.45, { halo: 0.35, haloGain: 0.5 }) }];
 }
 
 /** The violet light where the slant meets the wall, through a board pried from the seam (the seam itself is the garret's own, built in its

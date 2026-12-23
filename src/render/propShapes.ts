@@ -49,6 +49,7 @@ export interface Piece {
   burns?: Burns; // what burns here, where its kind of light does not say; how wide it lies; and each of its wicks, in the prop's frame (render/fireSeat.ts)
   bed?: number;
   wicks?: readonly (readonly [number, number, number, number?])[];
+  power?: number; // how much of its kind's light it gives (1; 0: seen to burn, and lights nothing)
   hue?: FlameHue; // the colour it burns in, where neither fire's own nor its prop's (`SetLook.hue`)
   swings?: Move; // the motion of what it burns in, in the prop's frame, where that moves (render/motion.ts)
   glass?: readonly [number, number, number]; // a window's pane: its glow sits there, seen only from before it (worldLights.ts)

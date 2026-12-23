@@ -67,16 +67,15 @@ const arch: ShapeFn = (p) => {
   // its backing of black wood behind the glass, and the glass: one plane, for the mirror (render/mirrorView.ts) to find
   const back = flat(archShape(gw + 0.12, gy0 - 0.05, gy1), [0.06, 0.05, 0.05], -0.06);
   const glass = flat(archShape(gw, gy0, gy1), [0.5, 0.5, 0.52], 0.02);
-  // a sconce on each pilaster's face, its candle guttered to a glow (the candelabra beside the arch give its light)
+  // a sconce on each pilaster's face, a candle's end alight in it (the candelabra beside the arch give its light)
   const sconce: G[] = [];
-  const ember: G[] = [];
   for (const e of [-1, 1]) {
     const x = e * (gw / 2 + 0.32 * s);
     sconce.push(tube([x, 2.5 * s, 0.25 * s], [x, 2.65 * s, 0.6 * s], 0.025, GOLD, 5), cy(0.09, 0.06, 0.05, x, 2.65 * s, 0.6 * s, GOLD, 8));
-    ember.push(sp(0.03, x, 2.68 * s + 0.14, 0.6 * s, [1, 0.72, 0.4], 1, 1.6, 1, 5));
   }
   const wax = [-1, 1].map((e) => cy(0.035, 0.03, 0.22, e * (gw / 2 + 0.32 * s), 2.68 * s, 0.6 * s, [0.9, 0.86, 0.72], 6));
-  return gather({ metal: [...gold, ...sconce], wood: [back], wax, glow: ember }, [{ mat: 'mirror', geo: glass }]);
+  const alight = [-1, 1].map((e): Piece => ({ mat: 'glow', ...candleFire('lamp', [[e * (gw / 2 + 0.32 * s), 2.68 * s + 0.22, 0.6 * s]], 0.55, { halo: 0.4, haloGain: 0.4 }), power: 0 }));
+  return gather({ metal: [...gold, ...sconce], wood: [back], wax }, [{ mat: 'mirror', geo: glass }, ...alight]);
 };
 
 /** The banquet the revellers fled: its cloth, the candelabra still burning, goblets thrown down, a chair on its back. */

@@ -40,7 +40,7 @@ import { torchesMakeWay } from './torchWay';
 import type { LightSpot } from './worldLights';
 import type { Stain } from './wallWash';
 
-export type Dressed = { kind: 'wall' | 'wood' | 'trim' | 'beam' | 'iron' | 'polishedWood' | 'glow' | 'cloth' | 'shine' | 'faint'; kit: DungeonKit; geo?: THREE.BufferGeometry; light?: LightSpot; stains?: Stain[]; hung?: readonly Piece[] }; // (`hung`: what may hang on its walls, reliefWay.ts) // (a light alone has no geometry: round 87)
+export type Dressed = { kind: 'wall' | 'wood' | 'trim' | 'beam' | 'iron' | 'polishedWood' | 'glow' | 'cloth' | 'shine' | 'faint' | 'glassware'; kit: DungeonKit; geo?: THREE.BufferGeometry; light?: LightSpot; stains?: Stain[]; hung?: readonly Piece[] }; // (`hung`: what may hang on its walls, reliefWay.ts) // (a light alone has no geometry: round 87)
 type Origin = { x: number; z: number };
 
 const AWAY = { door: 2.8, torch: 1.5, spot: 2.2 }; // metres furniture keeps from a doorway, a torch, and what stands in a room
@@ -222,8 +222,10 @@ export function* dressRooms(d: DungeonLayout, colour: (kit: DungeonKit) => Rgb, 
     if (r.def.kind === 'hall' && !r.def.boss && kit.roof !== 'open') frieze(look.frieze, d, r, c, roof, rng);
     const own = beginRoom(d, r, kit, c, at, avoidIn(r, torches, decor)); // 2026-12-12: what is built into this one room (render/lore/rooms*.ts): laid first, and all that follows keeps clear of it
     torchesMakeWay(r, torches, own.laid, own.ledger.pieces, decor); // (2026-12-22: a torch hung through a portrait: it steps aside)
+    yield [];
     const laid = lore ? hallLore(d, r, kit, c, at, avoidIn(r, torches, decor), own.ledger) : [];
     const lit = r.def.kind === 'hall' ? hall(d, r, kitId, kit, c, torches, decor, out, own.ledger, log) : isAbyss(r) ? stairNewels(d, r, kit, c, at) : []; // (round 104: a flight over the void, its newels and their fires)
+    yield [];
     result.push(...laidBy('roof', grouped(kit, roof, at)), ...laidBy('kit', [...grouped(kit, out, at), ...lit]), ...laidBy('lore', laid), ...laidBy('own', own.done()));
     if (own.ledger.pieces.length) result.push({ kind: 'wall', kit, hung: own.ledger.pieces });
     if (kitId === 'library') result.push(...libraryLamps(r, kit));

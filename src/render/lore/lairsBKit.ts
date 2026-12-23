@@ -105,8 +105,8 @@ export interface Loc {
   add(group: keyof HallOut, ...geos: Geo[]): void;
   /** Puts geometry that moves as one body (its `move` in the room's frame) into a group, a piece of its own. */
   sway(group: keyof HallOut, move: Move, ...geos: Geo[]): void;
-  /** A light at a point of the room's frame: a fire, and only in a kit that keeps flames (a dungeon's lights are its fires,
-   *  tests/dungeonDressing.test.ts); any other is left to its glowing geometry, or to a light of the room's set (data/roomSets.ts, hallSetsLairs.ts). */
+  /** A fire or a flame at a point of the room's frame (2026-12-23: in a kit that keeps few torches it burns too, and mends no mind there: a kitchen's hearth
+   *  was laid and never burned); a light of any other kind is left to its glowing geometry, or to a light of the room's set (data/roomSets.ts, hallSetsLairs.ts). */
   light(kind: Parameters<RoomCtx['light']>[0], u: number, y: number, v: number, o?: Parameters<RoomCtx['light']>[4]): void;
   /** Whether a spot of the floor is clear of the room's torches and its set's pieces by `r` metres. */
   clear(u: number, v: number, r: number): boolean;
@@ -134,9 +134,9 @@ export function locOf(x: RoomCtx): Loc {
       x.out[relief(group)].push(g);
     },
     light(kind, u, y, v, opt) {
-      if (kind !== 'fire' || x.kit.flames < 0.3) return;
+      if (kind !== 'fire' && kind !== 'lamp') return;
       const p = x.at(u, v);
-      x.light(kind, p.x, x.floor + y, p.z, opt);
+      x.light(kind, p.x, x.floor + y, p.z, { ...(kind === 'fire' && x.kit.flames >= 0.3 ? {} : { mendsSanity: false }), ...opt });
     },
     clear(u, v, r) {
       const p = x.at(u, v);

@@ -123,7 +123,8 @@ export function giveWay(g: THREE.BufferGeometry, wall: BoxPart, hung: readonly [
   const frontOf = (f: Face, b: ArrayLike<number>): number => (f.dir > 0 ? b[f.thin + 3]! : -b[f.thin]!) - f.dir * f.at;
   const backOf = (f: Face, b: ArrayLike<number>): number => (f.dir > 0 ? b[f.thin]! : -b[f.thin + 3]!) - f.dir * f.at;
   const box = [min.x, min.y, min.z, max.x, max.y, max.z];
-  const things = faces.map((f, k) => hung[k]!.filter((h) => h.out < frontOf(f, box) + 0.004)); // (none of it stands before the rest)
+  const over = (b: readonly number[], f: Face, h: Hung): boolean => Math.min(b[f.long + 3]!, h.s1) - Math.max(b[f.long]!, h.s0) > 0.02 && Math.min(b[4]!, h.y1) - Math.max(b[1]!, h.y0) > 0.02;
+  const things = faces.map((f, k) => hung[k]!.filter((h) => h.out < frontOf(f, box) + 0.004 && over(box, f, h))); // (none of it stands before the rest, or beside them)
   if (!things[0]!.length && !things[1]!.length) return g;
   const { attrs, stones } = takenApart(g);
   let changed = false;
@@ -134,7 +135,7 @@ export function giveWay(g: THREE.BufferGeometry, wall: BoxPart, hung: readonly [
     const [low, high] = f.long === 0 ? [wall.min.x, wall.max.x] : [wall.min.z, wall.max.z];
     const through = (b: number[]): boolean => frontOf(f, b) > 0.005 && b[f.long]! < high && b[f.long + 3]! > low && (sided ? Math.abs(backOf(f, b)) < 0.1 : backOf(f, b) < -thick - 0.004);
     const isBand = (b: number[]): boolean => b[f.long + 3]! - b[f.long]! > BAND.long && b[4]! - b[1]! < BAND.high;
-    const before = (b: number[], h: Hung): boolean => Math.min(b[f.long + 3]!, h.s1) - Math.max(b[f.long]!, h.s0) > 0.02 && Math.min(b[4]!, h.y1) - Math.max(b[1]!, h.y0) > 0.02 && frontOf(f, b) > h.out - 0.004;
+    const before = (b: number[], h: Hung): boolean => over(b, f, h) && frontOf(f, b) > h.out - 0.004;
     const mine = live.filter((s) => through(s.b));
     // figures: every stone of one that touches goes with the first that is in the way
     const figures = mine.filter((s) => !isBand(s.b));

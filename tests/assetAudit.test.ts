@@ -48,6 +48,7 @@ const BY_DESIGN: readonly (readonly [kind: string, key: string, why: string])[] 
   ['buried', 'pine', 'a conifer\'s roots go into the ground'],
   ['buried', 'bush', 'a bush\'s stems begin under the ground, so none shows its foot on a slope'],
   ['buried', 'set:slab', 'the cyclopean slab\'s foot is sunk, for the same reason'],
+  ['air', 'set:work_pier', 'a bay of a pier lies on its piles, which are props of their own (tests/harbours.test.ts holds that each has one)'],
   ['smear', 'tree', 'the cap that closes a bough\'s end is drawn from one spot of bark'],
   ['smear', 'pine', 'the same'],
   ['smear', 'bush', 'the same'],

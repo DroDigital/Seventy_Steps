@@ -48,16 +48,25 @@ export const BLOW_FIRE = {
   pillar: { perM: 2.4, most: 9, within: 0.16 }, // flames a metre of radius; the tallest; seconds within which they all stand
   splash: { least: 0.8, tall: 1.6, most: 2.6, about: 3 }, // its height, by the bolt's radius; how many are thrown back
 } as const satisfies Record<string, Record<string, number | readonly [number, number]>>;
-/** A jet of fire (render/fireJet.ts; 2026-12-22): a trap's nozzle, a sorcerer's beam. */
+/** The flames of a shot that burns (render/shotFire.ts; 2026-12-23), in its own size: a shot is some two units long. */
+export const SHOT_FIRE = {
+  about: [[90, 2.5], [38, 2.1], [142, 2.1], [-14, 1.8], [194, 1.8], [240, 1.5], [300, 1.5]], // the licks about it: which way each stands off the line it flies (degrees; 90: above it), and how tall
+  wide: 1.3, // how wide those are drawn
+  from: [0.2, 0.45], // how far behind its nose they all begin: a share of its length, and the most
+  mantle: { over: 1.6, least: 1.1, tail: 2, slender: 2.2, fills: 0.8 }, // the one body of flame it flies in: how much broader than it is, the narrowest, how far that outreaches its back, but no longer than so many of its breadths; the share of its picture it fills
+  body: { dark: 0.2, lit: 1.3, heart: 1.9 }, // how much of its own colour the body keeps away from them, how brightly they light it, and how hot its heart is
+} as const;
+/** A jet of fire (render/fireJet.ts; 2026-12-23): a trap's nozzle, a sorcerer's beam, of the book's own `jet` seen along its length. */
 export const FIRE_JET = {
-  each: 0.4, // metres of it to a flame...
-  most: 48, // ...and the most flames of one
-  speed: 9, // m/s they run along it
-  long: [0.55, 1.35], // how long each is at the mouth and where it has grown to the full, as a share of the jet's width...
-  full: 3.2, // ...which it has by so many metres
-  stray: 0.4, // how far off its line they stray at the end, as a share of its width
-  rise: 0.3, // metres its end is lifted by its own heat
-  curl: 0.75, // and how far up its last flames curl
+  body: 0.72, // the share of its picture's breadth it fills where it is broadest...
+  burns: 0.9, // ...and of its height it burns over
+  over: 1.1, // a picture is so much longer than what is left of the jet...
+  slender: 4.2, // ...but no more than so many of the jet's breadths: a longer one is of several, each begun along the way of the last
+  every: 0.3, // from the beginning of one to the next, a share of its height
+  least: 0.5, // the shortest there is, a share of the first
+  fades: 0.26, // the share of a picture over which one begun along the way comes in
+  rise: 0.3, // how far its end is lifted by its own heat, a share of its length
+  balls: { every: 1.3, least: 3, most: 9, fills: 0.74, first: 0.3 }, // as it is seen by whoever stands in its way: a ball of it to so many of its breadths, how many, the share of its picture one fills, and how great the first is
   gain: 1.1,
 } as const;
 /** A body that burns (render/bodyFire.ts; 2026-12-23): the Alchemist's, as he dies. */

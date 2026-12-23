@@ -9,7 +9,7 @@
  * and a pass over the colliders about it; one that ought to go is gone in a tenth of a second. Windows are checked too:
  * a lit pane behind a building must not light the street before its dark windows. A street lamp and an Elder Sign
  * (which stands among its own stones) are hidden by nothing but the land, which the depth test knows: they are not
- * looked at. With no world to look through everything
+ * looked at; a lamp that hangs in a room is (`walled`, 2026-12-23). With no world to look through everything
  * shows. Pure: no Three.js.
  */
 
@@ -23,7 +23,7 @@ const opaque = (c: Collider): boolean => !c.lightPass;
 
 export interface Sighted {
   /** `held`: the solids it burns within, if it does (worldLights.ts `LightSpot`). */
-  s: { x: number; y: number; z: number; kind: string; held?: readonly Collider[] };
+  s: { x: number; y: number; z: number; kind: string; held?: readonly Collider[]; walled?: true };
   /** The share of the light that shows (0..1): set by `update`. */
   v: number;
 }
@@ -71,7 +71,7 @@ export function createLightSight(world: () => CollisionWorld | null): LightSight
       let picks = 0;
       held.length = near.length;
       near.forEach((n, i) => {
-        const open = !w || !LOOKED_AT.has(n.s.kind);
+        const open = !w || !(LOOKED_AT.has(n.s.kind) || n.s.walled);
         let st = states.get(n.s);
         if (!st || time - st.listed > forget) states.set(n.s, (st = { goal: open ? 1 : 0, value: open ? 1 : 0, looked: -Infinity, listed: time }));
         st.listed = time;

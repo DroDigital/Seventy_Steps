@@ -5,7 +5,6 @@
  */
 
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createRng, hash2 } from '../core/rng';
 import { HALL_LORE } from '../data/hallLore';
 import type { DungeonKit } from '../data/kits';
@@ -13,22 +12,24 @@ import type { DungeonLayout, RoomLayout } from '../world/dungeonKit';
 import type { Prop } from '../world/props';
 import type { Dressed } from './dungeonDressing';
 import { hallRoof } from './hallRoof';
-import { hallWalls, type HallOut } from './hallWalls';
+import { emptyOut, hallWalls, type HallOut } from './hallWalls';
+import { mergeFlat } from './mergeFlat';
 import { worldUv } from './meshKit';
 import { isMoving } from './motion';
 import { isTread } from './siteMaterials';
 import type { Rgb } from './palette';
 import { soft, type RoomLedger } from './roomLedger';
 import { onTop } from './ruinWay';
+import type { LightSpot } from './worldLights';
 
 type Origin = { x: number; z: number };
 /** What a room has already at a place: a torch, or (`prop`) a piece of its set; `r` metres about it are its own. */
 export type Spot = { x: number; z: number; r: number; prop?: Prop };
 
+/** A geometry with room for a texture's place, where it was made with none. */
 const finish = (g: THREE.BufferGeometry): THREE.BufferGeometry => {
-  const flat = g.index ? g.toNonIndexed() : g;
-  if (!flat.getAttribute('uv')) flat.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(flat.getAttribute('position').count * 2).fill(0), 2));
-  return flat;
+  if (!g.getAttribute('uv')) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.getAttribute('position').count * 2), 2));
+  return g;
 };
 
 /** A boss hall's lore, if it has one (by its first boss). */
@@ -40,10 +41,11 @@ export function hallLore(d: DungeonLayout, r: RoomLayout, kit: DungeonKit, c: Rg
   if (!lore) return [];
   const rng = createRng((hash2(Math.round(r.x), Math.round(r.z), 108) * 4294967296) >>> 0);
   const open = kit.roof === 'open';
-  const out: HallOut = { wall: [], wood: [], beam: [], polishedWood: [], trim: [], glow: [], cloth: [], shine: [], faint: [] };
-  hallWalls(d, r, lore, c, open, avoid, out, ledger);
-  hallRoof(r, lore, c, open, out, rng);
-  return dressGroups(out, kit, at);
+  const out = emptyOut();
+  const lights: LightSpot[] = [];
+  hallWalls(d, r, lore, c, open, avoid, out, lights, ledger);
+  hallRoof(r, lore, c, open, out, lights, rng);
+  return [...dressGroups(out, kit, at), ...lights.map((light) => ({ kind: 'glow' as const, kit, light }))];
 }
 
 /** A room's groups of geometry merged, each kind in its kit's texture; what moves of itself (render/motion.ts) in a mesh of its own. */
@@ -53,7 +55,7 @@ export function dressGroups(out: HallOut, kit: DungeonKit, at: Origin): Dressed[
       const of = geos.filter((g) => (g.userData.soft ? 'soft' : g.userData.onTop ? 'onTop' : undefined) === mark);
       return [of.filter((g) => !isMoving(g) && !isTread(g)), of.filter(isMoving), of.filter(isTread)].flatMap((gs) => {
         if (!gs.length) return [];
-        const geo = mergeGeometries(gs.map((g) => worldUv(finish(g), at, uv)));
+        const geo = worldUv(mergeFlat(gs.map(finish)), at, uv);
         return [{ kind, kit, geo: mark === 'soft' ? soft(geo) : mark ? onTop(geo) : geo }];
       });
     });
@@ -61,5 +63,6 @@ export function dressGroups(out: HallOut, kit: DungeonKit, at: Origin): Dressed[
     ...group('wall', out.wall), ...group('wood', out.wood, 3), ...group('trim', out.trim), ...group('beam', out.beam, 4),
     ...group('polishedWood', out.polishedWood, 4),
     ...group('glow', out.glow), ...group('cloth', out.cloth), ...group('shine', out.shine), ...group('faint', out.faint),
+    ...group('iron', out.iron), ...group('glassware', out.glassware),
   ];
 }

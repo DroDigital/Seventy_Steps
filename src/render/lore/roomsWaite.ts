@@ -7,6 +7,7 @@
  */
 
 import * as THREE from 'three';
+import { globeLamp, stormLantern } from '../lampForms';
 import { tint } from '../meshKit';
 import type { Rgb } from '../palette';
 import type { RoomOwnFn } from '../roomOwn';
@@ -122,9 +123,8 @@ const parlour: RoomOwnFn = (x) => {
     for (let j = 0; j < 4; j++) L.add('trim', w.g(bx(0.5 + (j % 3) * 0.4, 1.4 + (j % 2) * 0.8, 0.02, -7 + j * 4.3, 1.1 + (j % 3) * 0.6, 0.03, mul(SALT, 0.55)))); // the salt coming through
   }
   const move = { pivot: [0, L.h, 0] as const, axis: [1, 0, 0.3] as const, swing: 0.03, rate: 0.6 };
-  L.sway('trim', move, ...strand(0, L.h, 0, 1.6, BRASS, 0.025, 4), turned([[0.001, 0], [0.24, 0.04], [0.3, 0.12], [0.06, 0.16]], 0, L.h - 1.9, 0, BRASS, 12));
-  L.sway('glow', move, turned([[0.12, 0], [0.16, 0.1], [0.12, 0.3], [0.06, 0.34]], 0, L.h - 1.75, 0, [0.9, 0.86, 0.66], 10));
-  L.light('lamp', 0, L.h - 1.6, 0);
+  L.sway('iron', move, ...strand(0, L.h, 0, 1.4, BRASS, 0.025, 4));
+  x.hang(globeLamp(1.1, [0.9, 0.86, 0.66]), [0, L.h - 1.4, 0], move);
 };
 
 /** The hidden laboratory: shelves of what was kept in spirits, pale shapes in green jars, and her chalked figures. */
@@ -158,9 +158,8 @@ const cellar: RoomOwnFn = (x) => {
   const w = face('far', L.half - 0.5);
   if (wallFree(x, 'far', 3, 6)) L.add('wood', w.g(bar([4.5, 1.0, 0.1], [4.5, 3.4, 1.4], 0.9, 0.06, mul(DARK, 1.5))), w.g(bx(1.0, 0.8, 0.03, 4.5, 4.2, 0.03, [0.01, 0.01, 0.01])));
   const move = { pivot: [3, L.h - 1.25, 0] as const, axis: [1, 0, 0] as const, swing: 0.02, rate: 0.7 };
-  L.sway('trim', move, ...strand(3, L.h - 1.25, 0, 0.7, IRON, 0.02, 2), cy(0.12, 0.09, 0.06, 3, L.h - 2.0, 0, IRON, 8));
-  L.sway('glow', move, cy(0.08, 0.08, 0.2, 3, L.h - 2.2, 0, [1, 0.76, 0.42], 8));
-  L.light('lamp', 3, L.h - 2.1, 0, { flame: 0.5 });
+  L.sway('iron', move, ...strand(3, L.h - 1.25, 0, 0.55, IRON, 0.02, 2));
+  x.hang(stormLantern(), [3, L.h - 1.8, 0], move);
 };
 
 const corridor = (dress: (L: Loc, w: ReturnType<typeof face>, k: number) => void, lanes?: (L: Loc, w: ReturnType<typeof face>, x0: number, x1: number) => void): RoomOwnFn => (x) => {

@@ -11,7 +11,7 @@ import { floorAt, roomAt, type DungeonLayout } from '../world/dungeonKit';
 import type { Part } from '../world/dungeonParts';
 import { DIRS } from '../world/worldMap';
 import { isAbyss } from '../world/abyssStair';
-import { EDGE, facesOf, keepBracket, sconce, type SconceSite } from './sconces';
+import { EDGE, facesOf, keepBracket, sconce, sconceLight, type SconceSite } from './sconces';
 import type { LightSpot } from './worldLights';
 
 /** What a wall needs to know of its place to hang torches: which face looks into a room (outer walls have one), the floor each face looks onto, whether a point stands inside another solid of the dungeon, (round 120) whether a face looks out over a flight over the void, where no torch hangs, and (2026-11-27) whether a flame there would be by what burns: a case of books of the room's set. */
@@ -67,8 +67,8 @@ export function hangTorches(stops: readonly number[], w: { along: (t: number, ac
       };
       for (const shift of SHIFTS) {
         const at = site(stop + shift);
+        if (!hangs(stop + shift, sconceLight(at, w.thick))) continue;
         const s = sconce(at, w.thick);
-        if (!hangs(stop + shift, s.light)) continue;
         const l = { ...s.light };
         keepBracket(s.light, { parts: [s.iron, s.brand], face: [at.x + bx * (w.thick / 2), at.z + bz * (w.thick / 2)], out: [bx, bz], others: () => ASIDE.flatMap((a) => { // (2026-12-22: render/torchWay.ts)
           const to = site(stop + shift + a);

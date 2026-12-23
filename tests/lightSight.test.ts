@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { LIGHTS } from '../src/data/tuning';
 import { clearOf, createLightSight, type Sighted } from '../src/render/lightSight';
-import { dungeonPieces } from '../src/render/siteMeshes';
+import { dungeonJob, dungeonPieces } from '../src/render/siteMeshes';
 import { createWorldLights, type LightSpot } from '../src/render/worldLights';
 import { worldUniforms } from '../src/render/worldMaterial';
 import type { Collider, CollisionWorld } from '../src/world/colliders';
@@ -82,6 +82,14 @@ describe('what the eye can see of a light', () => {
     expect(near.map((n) => n.v)).toEqual([1, 1]);
   });
 
+  it('and looks at a lamp that hangs within walls as at a torch (2026-12-23: a room\'s lamps shone on the street through its brick)', () => {
+    const near = [lightAt(0, 2, 8, 'lamp'), lightAt(2, 2, 2, 'lamp')];
+    for (const n of near) n.s.walled = true;
+    const sight = createLightSight(() => world(WALL));
+    run(sight, near, eye, 0, 1);
+    expect(near.map((n) => n.v)).toEqual([0, 1]);
+  });
+
   it('with no world to look through, every light shows', () => {
     const near = [lightAt(0, 2, 8)];
     run(createLightSight(() => null), near, eye, 0, 0.5);
@@ -139,10 +147,11 @@ describe('what the eye can see of a light', () => {
 
 describe('what a street sees of a dungeon (the torches that glowed through the library and the townhouse walls)', () => {
   /** A dungeon's lights as the scene is given them, its rect, and the world as it stands with its doors shut (their openings stopped: a door is no collider). */
-  function dungeon(id: string): { lights: LightSpot[]; rect: { x0: number; z0: number; x1: number; z1: number }; shut: CollisionWorld } {
+  function dungeon(id: string, dressed = false): { lights: LightSpot[]; rect: { x0: number; z0: number; x1: number; z1: number }; shut: CollisionWorld } {
     const d = worldLayout().dungeons.find((x) => x.layout.def.id === id)!;
     const lights: LightSpot[] = [];
-    for (const _ of dungeonPieces(d, lights)) void _;
+    if (dressed) for (const _ of dungeonJob(d, (_, l) => void lights.push(...l))) void _;
+    else for (const _ of dungeonPieces(d, lights)) void _;
     return { lights, rect: d.layout.rect, shut: { ...createWorldCollision(), colliders: d.layout.doors.map(doorwayClear) } };
   }
   const lampsLit = (inside: { x0: number; z0: number; x1: number; z1: number }): number => worldUniforms.uLamps.value.filter((l) => l.w > 0 && l.x > inside.x0 && l.x < inside.x1 && l.z > inside.z0 && l.z < inside.z1).length;
@@ -164,6 +173,24 @@ describe('what a street sees of a dungeon (the torches that glowed through the l
       expect(lampsLit(rect), `${id} from ${x.toFixed(0)},${z.toFixed(0)}`).toBe(0);
     }
   }, 30000);
+
+  // 2026-12-23: the lamps of the rooms, and those of a hall's set
+  it('nor of any lamp in any dungeon', () => {
+    let lamps = 0;
+    for (const d of worldLayout().dungeons) {
+      const { lights, rect, shut } = dungeon(d.layout.def.id, true);
+      const hung = lights.filter((l) => l.kind === 'lamp' && l.walled);
+      expect(hung.length, d.layout.def.id).toBe(lights.filter((l) => l.kind === 'lamp').length);
+      lamps += hung.length;
+      if (!hung.length) continue;
+      const mid = { x: (rect.x0 + rect.x1) / 2, z: (rect.z0 + rect.z1) / 2 };
+      for (const [x, z] of [[mid.x, rect.z0 - 4], [mid.x, rect.z1 + 4], [rect.x0 - 4, mid.z], [rect.x1 + 4, mid.z]] as const) {
+        stand(shut, hung, x, ground(x, z) + 1.7, z);
+        expect(lampsLit(rect), `${d.layout.def.id} from ${x.toFixed(0)},${z.toFixed(0)}`).toBe(0);
+      }
+    }
+    expect(lamps).toBeGreaterThan(50);
+  }, 60000);
 
   it('and lights a room to whoever stands in it', () => {
     const { lights, rect, shut } = dungeon('library');

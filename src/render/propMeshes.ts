@@ -25,7 +25,7 @@ import { surface } from '../world/terrain';
 import type { Top } from './chimneys';
 import { burnsAt } from './fireSeat';
 import type { LightSpot } from './worldLights';
-import { createWorldMaterial, type WorldMaterialOptions } from './worldMaterial';
+import { CLEAR_GLASS, createWorldMaterial, type WorldMaterialOptions } from './worldMaterial';
 import { ensureWind } from './windKit';
 import { carried, carryMove, isMoving } from './motion';
 import { FOLIAGE_CASTER } from './foliageShadow';
@@ -56,7 +56,7 @@ const OPTIONS: Record<PropMat, WorldMaterialOptions> = {
   cloth: { texture: 'cloth', seed: 2, vertexColors: true, vary: 0.3, sway: true },
   metal: { texture: 'cloth', finish: 'metal', seed: 8, vertexColors: true, vary: 0.2, neutralCloth: true },
   bone: { texture: 'slab', seed: 11, vertexColors: true, vary: 0.35 },
-  glassware: { texture: 'cloth', emissive: 0.1, vertexColors: true, opacity: 0.28, surface: 'glass' }, // what is clear, wet, waxen or silvered (round 79; shaders/surfaces.ts)
+  glassware: { ...CLEAR_GLASS, vertexColors: true }, // what is clear, wet, waxen or silvered (round 79; shaders/surfaces.ts)
   liquid: { texture: 'cloth', emissive: 0.4, vertexColors: true, opacity: 0.55, surface: 'liquid' },
   wax: { texture: 'cloth', seed: 12, emissive: 0.1, vertexColors: true, vary: 0.2, surface: 'wax' },
   mirror: { texture: 'cloth', seed: 3, vertexColors: true, surface: 'mirror' },
@@ -152,7 +152,7 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
       if (!piece.light) continue;
       if (piece.at) {
         const place = ([x, y, z]: readonly [number, number, number]): { x: number; y: number; z: number } => ({ x: p.x + x * cs + z * s, y: p.y - propDrop(p) + y, z: p.z - x * s + z * cs }); // turned as the piece was (rotateY), then placed
-        lights.push({ ...place(piece.at), kind: piece.light, glass: piece.glass && place(piece.glass), pane: piece.pane, halo: piece.halo, haloGain: piece.haloGain, flame: piece.flame, seat: piece.seat, burns: piece.burns, bed: piece.bed, wicks: piece.wicks?.map(([x, y, z, k]) => { const q = place([x, y, z]); return [q.x, q.y, q.z, k] as const; }), hue: piece.hue ?? p.set?.hue, swings: piece.swings && carried(piece.swings, p.yaw, p.x, p.y - propDrop(p), p.z) });
+        lights.push({ ...place(piece.at), kind: piece.light, glass: piece.glass && place(piece.glass), pane: piece.pane, halo: piece.halo, haloGain: piece.haloGain, flame: piece.flame, power: piece.power, seat: piece.seat, burns: piece.burns, bed: piece.bed, wicks: piece.wicks?.map(([x, y, z, k]) => { const q = place([x, y, z]); return [q.x, q.y, q.z, k] as const; }), hue: piece.hue ?? p.set?.hue, swings: piece.swings && carried(piece.swings, p.yaw, p.x, p.y - propDrop(p), p.z) });
       } else if (geo) {
         geo.computeBoundingBox();
         const m = geo.boundingBox!.getCenter(new THREE.Vector3());

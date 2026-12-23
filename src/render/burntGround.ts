@@ -6,7 +6,8 @@
 
 import * as THREE from 'three';
 import { HDR } from '../data/fxTuning';
-import { FLAME_HIDES_GLSL, FLAME_RAMP_GLSL, flameRampValues, HUE_ORDER, type FlameHue } from './flameRamp';
+import { BODY_FROM, FLAME_HIDES_GLSL, FLAME_RAMP_GLSL, flameRampValues, HUE_ORDER, type FlameHue } from './flameRamp';
+import { FLAME_MARK } from './flames';
 import { NOISE_GLSL } from './shaders/common';
 import { LIGHT_KEEP_GLSL } from './shaders/lightKeep';
 import { TONE_GLSL } from './shaders/tone';
@@ -32,24 +33,21 @@ void main() {
 }
 `;
 
-const FRAG = /* glsl */ `
+const HEAT = /* glsl */ `
 ${NOISE_GLSL}
-${FLAME_RAMP_GLSL}
-${FLAME_HIDES_GLSL}
-${TONE_GLSL}
-${LIGHT_KEEP_GLSL}
 uniform float uTime;
 uniform vec4 uMark; // its seed, its radius (metres), how far it has run out (0..1), its hue
 uniform vec3 uHeat; // how much of it burns (0..1), how much heat its cracks keep, how much of the mark is left
 varying vec2 vAt;
 varying float vFog;
-void main() {
+// How hot it is here, how black, and how ragged.
+vec3 burnt() {
   float seed = uMark.x * 61.0;
   vec2 q = vAt * uMark.y;
   float ragged = 0.55 * vnoise(q * 1.5 + seed) + 0.3 * vnoise(q * 3.7 + seed * 1.7) + 0.15 * vnoise(q * 8.0 + seed * 0.6);
   float edge = length(vAt) / max(uMark.z, 0.05) + (ragged - 0.5) * 0.5; // (under 1: within it; it is no circle)
   float soot = 1.0 - smoothstep(0.62, 0.98, edge);
-  if (soot <= 0.004) discard;
+  if (soot <= 0.004) return vec3(0.0);
   // Alight: sheets of heat that crawl over it, hottest where the oil lies deepest.
   float crawl = 0.6 * vnoise(q * 2.4 + vec2(0.35, -0.8) * uTime + seed) + 0.4 * vnoise(q * 6.3 - vec2(0.9, 1.3) * uTime);
   float alight = uHeat.x * (1.0 - smoothstep(0.5, 0.94, edge)) * (0.16 + 0.62 * smoothstep(0.25, 0.8, crawl));
@@ -58,9 +56,31 @@ void main() {
   crack = max(crack, 0.8 * (1.0 - smoothstep(0.0, 0.1, abs(vnoise(q * 10.0 + seed) - 0.5))));
   float own = vnoise(q * 2.9 + seed * 3.1);
   float ember = smoothstep(own * 0.85, own * 0.85 + 0.2, uHeat.y) * crack * (0.34 + 0.2 * vnoise(vec2(uTime * 1.7, own * 40.0))) * (1.0 - smoothstep(0.45, 0.9, edge));
-  float heat = max(alight, ember) * (1.0 - 0.85 * vFog);
+  return vec3(max(alight, ember) * (1.0 - 0.85 * vFog), soot, ragged);
+}
+`;
+
+const FRAG = /* glsl */ `
+${HEAT}
+${FLAME_RAMP_GLSL}
+${FLAME_HIDES_GLSL}
+${TONE_GLSL}
+${LIGHT_KEEP_GLSL}
+void main() {
+  vec3 here = burnt();
+  if (here.y <= 0.004) discard;
+  float heat = here.x;
   vec3 lit = flameRamp(int(uMark.w + 0.5), heat) * mix(1.0, ${(HDR.emit.flame * 0.6).toFixed(2)}, smoothstep(0.55, 1.0, heat));
-  gl_FragColor = vec4(keepWhole(vec3(0.0), lit, 0.0), max((0.5 + 0.38 * ragged) * soot * uHeat.z, flameHides(heat)) * (1.0 - vFog)); // (2026-12-23: what is alight hides the ground as a flame does)
+  // (2026-12-23: what is alight hides the ground as a flame does, and is marked below, and so left its own colours, as a flame is)
+  gl_FragColor = vec4(heat < ${BODY_FROM.toFixed(2)} ? keepWhole(vec3(0.0), lit, 0.0) : lit, max((0.5 + 0.38 * here.z) * here.y * uHeat.z, flameHides(heat)) * (1.0 - vFog));
+}
+`;
+
+const STAMP_FRAG = /* glsl */ `
+${HEAT}
+void main() {
+  if (burnt().x < ${BODY_FROM.toFixed(2)}) discard;
+  gl_FragColor = vec4(0.0, 0.0, 0.0, ${FLAME_MARK.toFixed(1)});
 }
 `;
 
@@ -120,16 +140,20 @@ export function createBurntGround(scene: THREE.Scene, ground: (x: number, z: num
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(points * 3), 3).setUsage(THREE.DynamicDrawUsage));
     geo.setAttribute('aAt', new THREE.BufferAttribute(net_, 2));
     geo.setIndex(index);
-    const material = new THREE.ShaderMaterial({
-      uniforms: { ...shared, uMark: { value: new THREE.Vector4() }, uHeat: { value: new THREE.Vector3() } }, vertexShader: VERT, fragmentShader: FRAG,
-      // (its light is added, its soot takes from what is under it, and the surface's own tag stays: a wet floor is wet round it)
-      transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
-      depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -8,
-    });
+    const both = {
+      uniforms: { ...shared, uMark: { value: new THREE.Vector4() }, uHeat: { value: new THREE.Vector3() } }, vertexShader: VERT,
+      transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -8,
+    } as const;
+    // (its light is added, its soot takes from what is under it, and the surface's own tag stays: a wet floor is wet round it; what glows is tagged after it)
+    const material = new THREE.ShaderMaterial({ ...both, fragmentShader: FRAG, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
+    const mark = new THREE.ShaderMaterial({ ...both, fragmentShader: STAMP_FRAG, blendSrc: THREE.ZeroFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.ZeroFactor });
     const mesh = new THREE.Mesh(geo, material);
-    mesh.frustumCulled = false;
+    const stamp = new THREE.Mesh(geo, mark);
+    mesh.frustumCulled = stamp.frustumCulled = false;
     mesh.renderOrder = 1; // (under every flame)
+    stamp.renderOrder = 1.1;
     mesh.name = 'burnt';
+    mesh.add(stamp);
     return mesh;
   };
   const lay = (m: Mark, at: { x: number; y: number; z: number }, radius: number): void => {
@@ -178,7 +202,7 @@ export function createBurntGround(scene: THREE.Scene, ground: (x: number, z: num
         if (t < 0 || t > m.seconds) {
           scene.remove(m.mesh);
           m.mesh.geometry.dispose();
-          m.mesh.material.dispose();
+          for (const each of [m.mesh, ...m.mesh.children] as Mark['mesh'][]) each.material.dispose();
           marks.splice(i, 1);
           continue;
         }

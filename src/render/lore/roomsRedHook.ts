@@ -8,6 +8,7 @@
 
 import * as THREE from 'three';
 import { bowlFire, fireLight } from '../fireSpot';
+import { shadedLamp, stormLantern } from '../lampForms';
 import { tint } from '../meshKit';
 import type { Rgb } from '../palette';
 import type { RoomOwnFn } from '../roomOwn';
@@ -210,10 +211,10 @@ const crypt: RoomOwnFn = (x) => {
 };
 
 /** A boat as the tale has it come down the canal, a lantern in its prow, in its own frame (its length along z, afloat at y = 0). */
-function boat(): { hull: Geo[]; lamp: Geo } {
+function boat(): Geo[] {
   const tar: Rgb = [0.13, 0.1, 0.08];
   const oval = (g: Geo): Geo => g.scale(0.78, 1, 2.1);
-  const hull = [
+  return [
     oval(cy(0.55, 1, 0.5, 0, -0.22, 0, tar, 14)),
     oval(cy(0.88, 0.88, 0.04, 0, 0.275, 0, [0.03, 0.025, 0.02], 14)), // the dark within it
     oval(hoop(0.97, 0.05, 0, 0.3, 0, [0.24, 0.19, 0.14], 18)),
@@ -222,7 +223,6 @@ function boat(): { hull: Geo[]; lamp: Geo } {
     bar([0.5, 0.4, -0.9], [1.5, 0.22, 0.9], 0.05, 0.05, [0.3, 0.24, 0.18]), // an oar shipped across it
     bx(0.55, 0.3, 1.5, -0.1, 0.42, -0.1, [0.4, 0.38, 0.34], 0.1), // the long burden swathed in bedding
   ];
-  return { hull, lamp: ball(0.11, 0, 0.98, 2.2, [1, 0.74, 0.36], 1.2, 0) };
 }
 
 /** The canal: black water under the span, and the boat made fast below the far ledge. */
@@ -235,13 +235,11 @@ const canal: RoomOwnFn = (x) => {
     if (Math.abs(u) < 1.6) continue;
     L.sway('glow', { pivot: [u, y, v], bob: 0.035, bobRate: 0.5 + (k % 5) * 0.12, phase: k * 2.1 }, bx(0.7 + (k % 4) * 0.5, 0.012, 0.05, u, y + 0.045 + (k % 4) * 0.006, v, mul(RIPPLE, 0.6 + (k % 3) * 0.3), (k % 5) * 0.12 - 0.2));
   }
-  const b = boat();
   const [bu, bv, turn] = [4.4, 2.4, 0.5];
   const place = (g: Geo): Geo => g.rotateY(turn).translate(bu, y + 0.1, bv);
   const move = { pivot: [bu, y + 0.1, bv] as const, axis: [Math.sin(turn), 0, Math.cos(turn)] as const, swing: 0.045, rate: 0.9, phase: 0.7, bob: 0.05, bobRate: 0.9 };
-  L.sway('wood', move, ...b.hull.map(place));
-  L.sway('glow', move, place(b.lamp));
-  L.light('lamp', bu + Math.sin(turn) * 2.2, y + 1.1, bv + Math.cos(turn) * 2.2);
+  L.sway('wood', move, ...boat().map(place));
+  x.hang(stormLantern(), [bu + Math.sin(turn) * 2.17, y + 1.18, bv + Math.cos(turn) * 2.17], move); // (from the end of the iron on its prow)
   for (const e of [-1, 1]) L.add('trim', bx(0.1, 0.5, 0.4, e * 7.45, y + 0.9, 3.9, [0.2, 0.26, 0.18])); // weed on the wall at the water's line
 };
 
@@ -283,10 +281,9 @@ const landing: RoomOwnFn = (x) => {
     const w = face(side, 2);
     for (const s of [-1.1, 1.1]) L.add('trim', ...mooring().trim.map((g) => w.g(g.translate(s, 0, 0))));
     if (k === 0) { // a lantern left on its hook
-      L.add('trim', w.g(bar([0, 2.5, 0.02], [0, 2.5, 0.34], 0.04, 0.04, IRON)), w.g(bx(0.02, 0.2, 0.02, 0, 2.39, 0.32, IRON)));
-      L.add('glow', w.g(ball(0.09, 0, 2.2, 0.32, [1, 0.72, 0.34], 1.3, 0)));
-      const [u, y, v] = w.p(0, 2.2, 0.36);
-      L.light('lamp', u, y, v);
+      L.add('iron', w.g(bar([0, 2.5, 0.02], [0, 2.5, 0.34], 0.03, 0.03, IRON)), w.g(bar([0, 2.24, 0.02], [0, 2.49, 0.24], 0.022, 0.022, IRON)));
+      const hook = w.p(0, 2.485, 0.31);
+      x.hang(stormLantern(), hook, { pivot: hook, axis: [1, 0, 1], swing: 0.03, rate: 0.8 });
     }
   });
 };
@@ -309,11 +306,10 @@ const bar_: RoomOwnFn = (x) => {
     L.add('shine', w.g(bx(1.3, 0.7, 0.02, 0, 1.36, 0.04, [0.2, 0.22, 0.24])));
     L.add('trim', w.g(bx(0.9, 0.012, 0.02, 0.1, 1.4, 0.06, [0.03, 0.03, 0.03], 0, 0, 0.5)), w.g(bx(0.5, 0.012, 0.02, -0.2, 1.3, 0.06, [0.03, 0.03, 0.03], 0, 0, -0.7)));
   });
-  const len = 1.9;
+  const len = 1.6;
   const move = { pivot: [0, L.h, 0] as const, axis: [1, 0, 0.4] as const, swing: 0.06, rate: 1.0, phase: 0.4 };
-  L.sway('trim', move, ...strand(0, L.h, 0, len, IRON, 0.03, 4), cy(0.3, 0.1, 0.16, 0, L.h - len - 0.16, 0, [0.2, 0.3, 0.22], 10));
-  L.sway('glow', move, ball(0.1, 0, L.h - len - 0.24, 0, [1, 0.76, 0.4], 1.2, 0));
-  L.light('lamp', 0, L.h - len - 0.3, 0);
+  L.sway('iron', move, ...strand(0, L.h, 0, len, IRON, 0.03, 4));
+  x.hang(shadedLamp(1.2, [0.2, 0.3, 0.22]), [0, L.h - len, 0], move);
 };
 
 /** The quay before the shrine: a small black idol of her in each closed end, gilt, and bells over the crossing. */
