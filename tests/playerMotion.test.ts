@@ -3,7 +3,9 @@ import * as THREE from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { PLAYER_CLIPS } from '../src/data/player/playerClips';
 import { PLAYER_JOINTS } from '../src/data/player/playerIndex';
+import { SIM } from '../src/data/tuning';
 import { armedMoves, WEAPON_IDS } from '../src/data/weapons';
+import { createActorViews } from '../src/render/actorViews';
 import { COLUMNS, NODES, POINTS } from '../src/render/coatCloth';
 import { bonesNow } from '../src/render/figureBones';
 import { loadFigureModels } from '../src/render/figureModels';
@@ -15,7 +17,9 @@ import { TRACK } from '../src/render/playerFrame';
 import type { PlayerInput } from '../src/render/playerPose';
 import { pose } from '../src/render/poses';
 import { cadence } from '../src/render/stridePhase';
+import { startMove } from '../src/systems/actions';
 import { STILL } from './figureSkinPoses';
+import { place, scriptedGame, steps } from './helpers';
 
 beforeAll(async () => {
   vi.stubGlobal('fetch', async () => new Response(Uint8Array.from(readFileSync('public/people/investigator.s7m')).buffer));
@@ -243,10 +247,43 @@ describe('the skirts of his coat (render/coatCloth.ts, playerCloth.ts)', () => {
       step(2 + 2 / hz, false, true);
       expect(Math.min(...hem(f).map((p) => p.x)), 'it goes with him').toBeGreaterThan(29);
       expect(stretched(f)).toBeLessThan(0.01);
+      f.root.position.x -= 1; // held for good and set down by hand a while after, as a picture is taken (tools/player_shots.mjs)
+      step(2.3 + 2 / hz, true);
+      expect(Math.max(...hem(f).map((p) => Math.abs(p.x - hips(f).x))), 'laid about him again').toBeLessThan(0.45);
       return back;
     });
     expect(Math.max(...tails), 'blown back').toBeLessThan(-0.21);
     expect(Math.max(...tails) - Math.min(...tails)).toBeLessThan(0.06);
+  });
+
+  // 2026-12-23: a blow that lands holds him for a few frames, and he still goes the rest of that step's way: his skirts stayed where they were in the world, 4 to 20 cm off his belt
+  it('stays on his belt while a blow that lands holds him, with any weapon', () => {
+    for (const weapon of WEAPON_IDS) for (const move of ['light1', 'heavy1']) {
+      const { g, player, dummy } = scriptedGame();
+      for (const id of [...g.ecs.c.model.keys()]) if (id !== player) g.ecs.c.model.delete(id);
+      place(g, player, 0, 0, 0);
+      place(g, dummy, 0, 1.6, Math.PI);
+      const a = g.ecs.c.actor.get(player)!;
+      a.moves = armedMoves(weapon);
+      g.player.weapon = weapon;
+      const scene = new THREE.Scene();
+      const views = createActorViews(scene, g);
+      const p = new THREE.Vector3(), q = new THREE.Vector3();
+      let [held, off] = [0, 0];
+      startMove(a, move);
+      for (let i = 0; i < a.moves[move].frames; i++) {
+        steps(g, 1);
+        views.update(0.5, (i + 0.5) / SIM.hz);
+        scene.updateMatrixWorld(true);
+        const { skin } = scene.getObjectByName('skin') as THREE.Mesh & { skin: NonNullable<Figure['skin']> };
+        const { rest, now } = skin.coat!;
+        const belt = skin.bones[skin.names.indexOf('torso')].matrixWorld;
+        for (let n = 0; n < POINTS; n += NODES) off = Math.max(off, p.fromArray(rest, 3 * n).applyMatrix4(belt).distanceTo(q.fromArray(now, 3 * n)));
+        if (a.hitstop > 0) held++;
+      }
+      expect(held, `${weapon} ${move}: it lands`).toBeGreaterThan(0);
+      expect(off, `${weapon} ${move}: off his belt`).toBeLessThan(0.002);
+    }
   });
 });
 

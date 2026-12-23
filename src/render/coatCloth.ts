@@ -224,6 +224,13 @@ export function dropCoat(c: CoatCloth, f: CoatFrame): void {
   c.v.fill(0);
 }
 
+/** The cloth held as it hangs while a blow holds him, and gone along with what he still moves by. */
+export function carryCoat(c: CoatCloth, f: CoatFrame): void {
+  for (let i = 0; i < c.p.length; i++) c.p[i] += f.cut[i] - c.pin[i];
+  c.pin.set(f.cut);
+  c.legs.set(f.legs);
+}
+
 /** One frame of `dt` seconds. */
 export function stepCoat(c: CoatCloth, f: CoatFrame, dt: number, calm = 1): void {
   const { p, v, pin, hips } = c;

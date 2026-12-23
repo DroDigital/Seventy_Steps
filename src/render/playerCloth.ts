@@ -4,7 +4,7 @@
  * is thrown out by a stride. Render only, and one for each figure: called once a frame, after he is posed, eased and placed.
  */
 import * as THREE from 'three';
-import { COAT, COLUMNS, createCoat, dropCoat, LEG, NODES, POINTS, stepCoat, type CoatFrame, type CoatSeat } from './coatCloth';
+import { carryCoat, COAT, COLUMNS, createCoat, dropCoat, LEG, NODES, POINTS, stepCoat, type CoatFrame, type CoatSeat } from './coatCloth';
 import type { Figure } from './figures';
 
 const { clamp, smoothstep } = THREE.MathUtils;
@@ -177,10 +177,6 @@ export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, 
     const dt = time - timeWas;
     if (dt === 0) return;
     timeWas = time;
-    if (paused) {
-      frozen = true;
-      return;
-    }
     measure(floor !== undefined);
     frame.seat = floor === undefined ? undefined : seat;
     if (frame.seat) {
@@ -204,12 +200,14 @@ export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, 
     const reset = !(dt > 0 && dt <= 0.125) || point.distanceToSquared(origin) > 2.25;
     origin.copy(point);
     if (reset) dropCoat(cloth, frame);
-    else {
-      if (frozen) cloth.pin.set(cut), cloth.legs.set(legs); // (what was held still did not move meanwhile)
-      stepCoat(cloth, frame, dt);
-    }
+    else if (paused) carryCoat(cloth, frame); // (a blow that lands holds him, and he still goes the rest of that step's way: up to 20 cm at his belt)
+    else stepCoat(cloth, frame, dt);
     coat.now.set(cloth.p);
     coat.live = true;
+    if (paused && !reset) {
+      frozen = true;
+      return;
+    }
 
     // what the coat has under each weight now, against what it has at rest: a stride throws the skirt out and what lies on it goes with it
     WEIGHTS.forEach((w, i) => {
