@@ -15,6 +15,7 @@ export interface BoxCollider {
   lightPass?: boolean; // a coarse movement proxy for an open lantern cage or a window's bars, not an opaque light blocker
   stands?: boolean; // it only stands in its place, as a pillar, a statue or a tree does, and parts it from no other, as a wall does: a light beyond it still shows (render/lightSight.ts)
   fall?: boolean; // a drop: the investigator falls through; everyone else is still pushed out
+  low?: boolean; // knee-high: a mount goes over it (2026-12-23), a body on foot does not
 }
 
 export interface CylinderCollider {
@@ -27,6 +28,7 @@ export interface CylinderCollider {
   lightPass?: boolean;
   stands?: boolean;
   fall?: boolean;
+  low?: boolean;
 }
 
 /** A box turned about the vertical axis: walls, fences and houses at any angle. */
@@ -42,6 +44,7 @@ export interface OrientedBoxCollider {
   lightPass?: boolean;
   stands?: boolean;
   fall?: boolean;
+  low?: boolean;
 }
 
 export type Collider = BoxCollider | CylinderCollider | OrientedBoxCollider;
@@ -126,8 +129,9 @@ const NONE: readonly Collider[] = [];
 
 const GROUND_STEPS = 12;
 
-function pushOut(w: CollisionWorld, list: readonly Collider[], pos: V3, r: number, h: number, openEdge: boolean): void {
+function pushOut(w: CollisionWorld, list: readonly Collider[], pos: V3, r: number, h: number, openEdge: boolean, over: boolean): void {
   for (const c of list) {
+    if (over && c.low) continue;
     if (c.kind === 'box') {
       if (pos.x < c.min.x - r || pos.x > c.max.x + r || pos.z < c.min.z - r || pos.z > c.max.z + r) continue;
       if (pos.y + h <= c.min.y || pos.y >= c.max.y || w.off.has(c) || (openEdge && c.fall)) continue;
@@ -167,11 +171,11 @@ function pushOut(w: CollisionWorld, list: readonly Collider[], pos: V3, r: numbe
 /**
  * Pushes a standing capsule (feet at `pos`, radius `r`, height `h`) out of every collider and back onto
  * walkable ground. `openEdge` is the investigator in the open world: pits, bridge gaps, the shore and the
- * land's edge are walked onto, and the fall system takes them over there (a well has a wall, which stops them).
+ * land's edge are walked onto, and the fall system takes them over there (a well has a wall, which stops them). `over` is a mount, which knee-high things do not stop.
  */
-export function resolveCapsule(w: CollisionWorld, pos: V3, r: number, h: number, openEdge = false): void {
-  pushOut(w, w.colliders, pos, r, h, openEdge);
-  pushOut(w, w.near?.(pos.x - r, pos.z - r, pos.x + r, pos.z + r) ?? NONE, pos, r, h, openEdge);
+export function resolveCapsule(w: CollisionWorld, pos: V3, r: number, h: number, openEdge = false, over = false): void {
+  pushOut(w, w.colliders, pos, r, h, openEdge, over);
+  pushOut(w, w.near?.(pos.x - r, pos.z - r, pos.x + r, pos.z + r) ?? NONE, pos, r, h, openEdge, over);
   if (!openEdge) w.contain(pos, r);
 }
 

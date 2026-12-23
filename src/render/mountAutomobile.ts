@@ -45,8 +45,8 @@ const CAR_COLORS = {
   dialFace: [0.82, 0.76, 0.64] as Rgb,
 };
 
-const HALO_HEAD: Rgb = [1.0, 0.86, 0.56];
-const HALO_TAIL: Rgb = [1.0, 0.14, 0.1];
+export const HALO_HEAD: Rgb = [1.0, 0.86, 0.56];
+export const HALO_TAIL: Rgb = [1.0, 0.14, 0.1];
 
 export interface AutomobileArt {
   body: THREE.Group;
@@ -414,7 +414,8 @@ function cowlLantern(b: MountBuilder, parent: THREE.Object3D, side: -1 | 1): Rig
 }
 
 /** Soft volumetric acetylene headlamp light cones shader (additive, distance-faded, ghost-aware). */
-function createHeadlightBeams(parent: THREE.Object3D): THREE.ShaderMaterial {
+/** The light that stands in the mist before the two headlamps at `lamps` (in `parent`'s frame), `mouth` wide at the glass. */
+export function headlightBeams(parent: THREE.Object3D, lamps: readonly { x: number; y: number; z: number }[] = [{ x: -0.55, y: 1.12, z: 1.63 }, { x: 0.55, y: 1.12, z: 1.63 }], mouth = 0.13): THREE.ShaderMaterial {
   const mat = new THREE.ShaderMaterial({
     uniforms: {
       uGhost: { value: 0 },
@@ -466,11 +467,11 @@ function createHeadlightBeams(parent: THREE.Object3D): THREE.ShaderMaterial {
     blendDstAlpha: THREE.OneFactor,
   });
   const cones: THREE.BufferGeometry[] = [];
-  for (const side of [-1, 1]) {
-    // Open cone expanding from lamp lens (r=0.13) out 4.1m forward to r=1.08, angled slightly downward onto road
-    const g = new THREE.CylinderGeometry(0.13, 1.05, 4.1, 14, 1, true);
+  for (const lamp of lamps) {
+    // Open cone expanding from the lens out 4.1 m forward, angled slightly downward onto the road
+    const g = new THREE.CylinderGeometry(mouth, 1.05, 4.1, 14, 1, true);
     g.rotateX(-Math.PI / 2 - 0.065);
-    g.translate(side * 0.55, 0.98, 3.68);
+    g.translate(lamp.x, lamp.y - 0.14, lamp.z + 2.05);
     cones.push(g);
   }
   const merged = cones[0]!;
@@ -940,7 +941,7 @@ export function automobileArt(b: MountBuilder, root: THREE.Group): AutomobileArt
   ]);
 
   // ---- 14. Volumetric Acetylene Headlamp Cones & Additive Lamp Halos ----
-  const beamMaterial = createHeadlightBeams(body);
+  const beamMaterial = headlightBeams(body);
   const halos = createHalos(6, 0.5);
   halos.mesh.name = 'automobile-lamp-halos';
   root.add(halos.mesh);

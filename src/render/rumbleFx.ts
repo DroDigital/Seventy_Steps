@@ -3,7 +3,7 @@
  * have. A blow of the investigator's lands as a buzz that thickens with its weight (the same weight the
  * impact's sound and sparks take: audio/impact.ts); a wound taken thuds by its share of their health; a
  * parry rings sharp, a guard thumps, a guard broken shakes; the revolver kicks; the ground struck near
- * rolls by its distance; a horror's roar, its phases and its fall are long rolls; near death the heart
+ * rolls by its distance; a mount's wheel over a log thuds; a horror's roar, its phases and its fall are long rolls; near death the heart
  * (feel.ts) beats in the palms. Felt only while a pad is the device in hand and at the Vibration setting
  * (Settings › Accessibility); the recipes are `RUMBLE` (data/rumble.ts). No Three.js: the events only.
  */
@@ -73,6 +73,7 @@ export function createRumbleFx(g: Game, now: () => number = () => performance.no
   events.on('BossPhase', () => add(RUMBLE.phase));
   events.on('Vanquished', () => add(RUMBLE.vanquished));
   events.on('GateOpened', () => add(RUMBLE.gate));
+  events.on('MountJolt', (e) => add(RUMBLE.jolt, 0.35 + 0.65 * e.force)); // (whoever is aboard feels it: the companion rides with the investigator)
   events.on('Quaked', (e) => ground(e.at));
   events.on('Erupted', (e) => ground(e.at, 0.8));
   events.on('StrikeLanded', (e) => ground(e.at));

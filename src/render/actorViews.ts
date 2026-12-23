@@ -165,7 +165,8 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
   function draw(id: Entity, v: View, alpha: number, time: number): void {
     const tr = g.ecs.c.transform.get(id);
     const f = v.figure;
-    f.root.visible = !!tr && !g.ecs.c.dead.has(id);
+    const aboard = !!g.coop?.aboard && id === g.coop.seat.id && !!g.player.mount.active; // riding along (local co-op): out of the world's reach, and seen on the mount
+    f.root.visible = !!tr && (aboard || !g.ecs.c.dead.has(id));
     if (!tr || !f.root.visible) return;
     const person = g.ecs.c.npc.has(id);
     const a = g.ecs.c.actor.get(id);
@@ -266,7 +267,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       if (f.holstered) f.holstered.visible = !drawn;
     }
     if (id === g.player.id) (mounts.place(f, time, dt, alpha), swingLantern(f, v.swing, time, !!a && a.hitstop > 0));
-    else if (pilot) swingLantern(f, v.swing, time, !!a && a.hitstop > 0); // (a companion's lantern swings as it goes, unlit: the light is the investigator's) // (round 116: the lantern swung from how his belt truly moves)
+    else if (pilot) (mounts.mate(f, time, aboard), swingLantern(f, v.swing, time, !!a && a.hitstop > 0)); // (a companion's lantern swings as it goes, unlit: the light is the investigator's) // (round 116: the lantern swung from how his belt truly moves)
     v.cloth?.(time, !!a && a.hitstop > 0, sheltered);
     const flash = isPilot(g, id) ? 0 : FEEDBACK.flashLevel * Math.max(0, 1 - since / FEEDBACK.flashSeconds); // the investigator never blinks (hurtFx.ts)
     for (const m of f.materials) m.uniforms.uEmissive.value = (m.userData.emissive as number) + flash;

@@ -32,6 +32,7 @@ export const RUMBLE = {
   engaged: { strong: 0.55, weak: 0.25, ms: 650, fade: 0.8 } as PulseSpec, // a horror roused: its roar
   phase: { strong: 0.6, weak: 0.3, ms: 550, fade: 0.8 } as PulseSpec, // a horror's next phase
   vanquished: { strong: 0.8, weak: 0.45, ms: 1300, fade: 1 } as PulseSpec, // a horror's long fall
+  jolt: { strong: 0.4, weak: 0.18, ms: 110 } as PulseSpec, // a mount's wheel over a stump or a log, by how hard (2026-12-23)
   gate: { strong: 0.45, weak: 0.15, ms: 900, fade: 0.6 } as PulseSpec, // a house's gate grinding open
   /** The ground struck near: a quake, a burst, a bolt from the sky, a plate of a way; full within `near` metres, nothing past `far`. */
   ground: { strong: 0.65, weak: 0.3, ms: 300 } as PulseSpec,

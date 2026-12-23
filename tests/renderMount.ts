@@ -1,6 +1,7 @@
 /** WebGL fixture for mountWebGL.test.ts: each mount drawn by the game's own shaders, whole, and a horse's legs alone. */
 import * as THREE from 'three';
-import { MOUNTS, type MountId } from '../src/data/mounts';
+import { MOUNTS, OFFERED_MOUNT_IDS, type MountId } from '../src/data/mounts';
+import { forgetMountModels, loadMountModels, MOUNT_MODELS } from '../src/render/mountModels';
 import { createMount } from '../src/render/mounts';
 import { worldUniforms } from '../src/render/worldMaterial';
 
@@ -12,7 +13,8 @@ export interface MountDrawn {
   glass: { pixels: number; through: number }; // its lamps' glass alone, and how much of a white ground is seen through it (the middle of its pixels)
 }
 
-export function renderMounts(): Record<string, MountDrawn> {
+/** `files`: the baked models (public/mounts), base64 by name: the mounts are drawn as they are built in code, and then again on their models. */
+export async function renderMounts(files: Record<string, string>): Promise<Record<string, MountDrawn>> {
   THREE.ColorManagement.enabled = false;
   [worldUniforms.uFogNear.value, worldUniforms.uFogFar.value] = [40, 120];
   worldUniforms.uAmbient.value.set(1, 1, 1);
@@ -62,21 +64,28 @@ export function renderMounts(): Record<string, MountDrawn> {
     return { pixels: seen.length, through: seen[seen.length >> 1] ?? 1 };
   };
   const drawn: Record<string, MountDrawn> = {};
-  for (const id of Object.keys(MOUNTS) as MountId[]) {
+  const ids = Object.keys(MOUNTS) as MountId[];
+  const draw = (id: MountId, name: string): void => {
     const mount = createMount(id);
     const scene = new THREE.Scene();
     scene.add(mount.root);
     mount.update({ time: 0.4, dt: 0.016, speed: 0 });
     const whole = pixels(scene).pixels;
+    mount.root.traverse((o) => { if (o instanceof THREE.LOD) o.autoUpdate = false; }); // (or a level hidden below is shown again as it is drawn)
     const limbs: THREE.Object3D[] = [];
     mount.root.traverse((o) => { if (o instanceof THREE.InstancedMesh) limbs.push(o); });
     mount.root.traverse((o) => { if (o instanceof THREE.Mesh && !limbs.includes(o)) o.visible = false; });
     const legs = limbs.length ? pixels(scene) : null;
     worldUniforms.uAmbient.value.setScalar(0.1); // (no light to wash either ground out)
-    drawn[id] = { whole, legs, glass: through(mount.root) };
+    drawn[name] = { whole, legs, glass: through(mount.root) };
     worldUniforms.uAmbient.value.setScalar(1);
     mount.dispose();
-  }
+  };
+  for (const id of ids) draw(id, id);
+  window.fetch = async (url) => new Response(Uint8Array.from(atob(files[/(\w+)\.s7m/.exec(String(url))![1]!]!), (c) => c.charCodeAt(0)));
+  await loadMountModels(MOUNT_MODELS);
+  for (const id of OFFERED_MOUNT_IDS) draw(id, `${id}, modelled`);
+  forgetMountModels();
   renderer.dispose();
   return drawn;
 }

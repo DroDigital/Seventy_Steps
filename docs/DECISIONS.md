@@ -1829,6 +1829,35 @@ Asked for: "improve all the water". Taken to mean how every water in the game lo
 - A court's pool and river are water to a step now: they sound and splash, wet the boots and ring. A dungeon's floors stay dry to all of that, as decided in round 122.
 - A creature that waded in the sea laid a decal on it for a ring. All bodies ring the water itself now, sixteen rings at a time where there were eight, and a stride never puts out a splash.
 
+## 2026-12-23, the mounts made anew: models and motion (docs/MOUNTS.md)
+
+- Asked: "make the models and animations of both mounts dramatically better in every way", and "you can actually use tripo for this in any way you want". Both are the offered ones, the wagon with its horse and the motor car. The shelved Spectral Chariot stays as it was, built in code.
+- Found first: neither mount was drawn at all in the game as it stood. The displaced faces had given the world shader a second `main`, and the mounts' vertex shader was made by putting its instanced point into the first `main` it found: it no longer compiled. It is put into the very one that reads it now, and throws where it cannot be (`mountKit.ts` `instancedMountVert`, `tests/mountShader.test.ts`). The same was found and mended on another branch in the same days, better: the world shader places a mesh's instances itself (`WORLD_INSTANCED`) and a browser draws every mount (`tests/mountWebGL.test.ts`). As the two were joined that mending was kept, the patch here and its guard went, and that test draws the modelled mounts too.
+- The lamps, as the two were joined: that branch gave the built mounts' lamps clear glass, a wick and a flame, so the modelled ones have them (`rigLamps.ts`). The wagon's lanterns had the cage and the burner already. The car's two by the screen are closed brass cases on the sculpt, so theirs is a small flame behind a clear bull's eye, seen from before it.
+- Five sculpts were generated on the author's Tripo account and three used. The horse is the sculpt, dressed in harness made in code, since a generated harness is fused to the hide. The car keeps the sculpt's coachwork, but its wheels, axles and steering are forged, since a sculpted wheel does not turn. The wagon was made in code after the sculpt's design, so that each plank, strap and spring is its own.
+- A horse's stride is shorter and its feet come down oftener at the same speed. At the old length no leg of this size could keep a planted foot still under a passing body.
+- The chariot stays open, with no roof or posts, as was asked before; its lanterns swing on brackets at its sides.
+- The files are 9.7 MB together, read beside the people's as the game loads. The demo has the wagon and its horse and not the car.
+- The companion of a local co-op was not drawn while aboard. Asked: "seated sideways in the back when riding the wagon or on the passanger seat when driving the car". They are now, and still cannot be reached.
+
+## 2026-12-23, the mounts' tracks and dust, and a mount not held up by small things (docs/MOUNTS.md)
+
+- Tracks are asked for "where it makes sense": stone, slabs and cobbles keep none, but wheels out of the shallows wet them for a while. They go by time or by the road ridden on, whichever is sooner.
+- They are laid under the wheels that are seen, not where the simulation thinks a wheel is: a ribbon beside its wheel would show at once.
+- Stuck mounts, the causes measured before anything was changed: an invisible nose (one 6.8 m slab for both), a dead stop at any touch, knee-high props solid as houses, slopes over 33° solid as walls.
+- The footprint is each mount's own now, so the car fits where the wagon does not. Pace, turning and stamina are still one shared object: the paid car is no faster.
+- Knee-high things are gone over by a mount alone. On foot, and to every creature, they are as solid as they were.
+- The steering round a tree gives way to a wide thing: it is a horse that sees a trunk, not one that finds its own road round a house.
+
+## 2026-12-23, the mounts heard as themselves (docs/SOUND.md, "Real wheels, real hooves, a real engine")
+
+- Recordings lead and the code's sounds go under them, where it was the other way about. All CC0 from Freesound; no dependency added (`tools/mount_sounds.py` wants `av numpy scipy`, as the other cutters do).
+- Not louder and not busier: rides had been called "too loud and annoying after some time", so both come out level with or under what they were, with the same count of knocks and creaks. What changed is when they come.
+- A knock waits for a stone the picture shows, and a creak for a load. If the picture is not drawn, both come as they did.
+- An engine recording played faster is a toy's. Its explosions are laid closer together instead, at four speeds.
+- Two recordings were left out because their makers' names could not be confirmed for the credits: a leather creak (the harness keeps the code's) and two hooves on concrete.
+- No horn, and no breath at every stride: neither was asked for, and a voice every second had been called unrealistic.
+
 ## 2026-12-23, what shines has a body (found as the last fires were photographed)
 
 - **The Colour burned with paper.** "Tongues of foul flame" on every bough of the Gardners' orchard and "lambent tricklings of the same monstrous fire" about the ridgepoles were chips of magenta hung at the twigs' ends and lumps laid along the roof. They are flames of the simulated book now (`render/lore/placesAColour.ts` `foulFlames`, `colTree`, `colRidge`), a tongue on each twig, each carried by its own foot as the bough twitches (`worldLights.ts` `borne`), in a hue of their own, `magenta` (`render/flameRamp.ts`), whose steps of the palette only a flame is shown in; every hue has a ninth heat, or the hottest of this one was shown as rose. They are seen to burn and light nothing (`power: 0`), so they comfort no one either: `lightAt` counted them. The orchard alone has nine hundred (`MAX_FLAMES` 1600, were 640). The house's fire stood in its roof (a thing of the land is drawn 15 cm under its plan) and the barn's lay across its ridge and not along it: `world/places/colour.ts`.
