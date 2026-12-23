@@ -63,7 +63,7 @@ export const ANOMALY_FROM = RAMP_STEPS + 2 * ACCENT_STEPS.length + FAR_STEPS.len
 export const ANOMALY_TO = ANOMALY_FROM + 3 * 5;
 
 /** The heats of a flame the picture has a colour for. */
-const FLAME_STEPS = [0.09, 0.19, 0.3, 0.42, 0.53, 0.65, 0.79, 0.95] as const;
+const FLAME_STEPS = [0.09, 0.19, 0.3, 0.42, 0.53, 0.65, 0.79, 0.87, 0.95] as const;
 /**
  * What flames light (2026-12-22): the nineteen colours that bring wood, brick, cloth, gilt, stone, plaster and mud, under a fire, a torch, a lamp and the lantern
  * at every strength, nearest to what they should be, over all the realms at once (chosen by measure, greedily and then settled, in OKLab, beside what a realm's

@@ -118,7 +118,8 @@ function hall(d: DungeonLayout, r: RoomLayout, kitId: KitId, kit: DungeonKit, c:
   const clear = (item: Item, x: number, z: number): boolean =>
     (BURNING_ITEMS.has(item) ? fires.every((f) => Math.hypot(f.x - x, f.z - z) - f.r > FIRE.half + FIRE.burns) : braziers.every((f) => Math.hypot(f.x - x, f.z - z) - f.r > FIRE.half + FIRE.clear)) &&
     gapToSet(x, z, false) > FIRE.half;
-  const list = roomLook(d, r).items ?? ITEMS[kitId]; // (round 108: its dungeon's own things)
+  const look = roomLook(d, r);
+  const list = look.items ?? ITEMS[kitId]; // (round 108: its dungeon's own things)
   let turn = Math.floor(rng() * 4);
   const passages = roomPassages(d, r);
   for (const side of list.length ? (['u+', 'u-', 'v+', 'v-'] as const) : []) {
@@ -138,7 +139,7 @@ function hall(d: DungeonLayout, r: RoomLayout, kitId: KitId, kit: DungeonKit, c:
       const near = openings.some((s) => Math.abs(t - s) < DUNGEON.door / 2 + 2.3);
       const stands = (what: Item, stream: Rng): Out | null => {
         const candidate: Out = { wall: [], wood: [], beam: [], trim: [], glow: [], shine: [], faint: [] };
-        place(what, { wall, s: t, y: r.level, c, rng: stream, out: candidate });
+        place(what, { wall, s: t, y: r.level, c, rng: stream, out: candidate, light: look.grows });
         const geos = Object.values(candidate).flat();
         const crosses = near && geos.some((geo) => {
           geo.computeBoundingBox();
@@ -221,7 +222,7 @@ export function* dressRooms(d: DungeonLayout, colour: (kit: DungeonKit) => Rgb, 
     if (kit.roof !== 'open' && !lore?.roof.includes('dome')) roofDress(look.roof, r, kit, c, at, roof, rng, [...d.doors, ...d.windows].filter((o) => (o.a === r || o.b === r) && o.level - r.level > 1.2).map((o) => local(r, o))); // (round 108: as its dungeon dresses it; a domed hall's ribs are its dome's)
     if (r.def.kind === 'hall' && !r.def.boss && kit.roof !== 'open') frieze(look.frieze, d, r, c, roof, rng);
     const own = beginRoom(d, r, kit, c, at, avoidIn(r, torches, decor)); // 2026-12-12: what is built into this one room (render/lore/rooms*.ts): laid first, and all that follows keeps clear of it
-    torchesMakeWay(r, torches, own.laid, own.ledger.pieces, decor); // (2026-12-22: a torch hung through a portrait: it steps aside)
+    for (const t of torchesMakeWay(r, torches, own.laid, own.ledger.pieces, decor)) for (const list of [torches, lights]) list.splice(list.indexOf(t), 1); // (2026-12-22: a torch hung through a portrait: it steps aside, or is taken down)
     yield [];
     const laid = lore ? hallLore(d, r, kit, c, at, avoidIn(r, torches, decor), own.ledger) : [];
     const lit = r.def.kind === 'hall' ? hall(d, r, kitId, kit, c, torches, decor, out, own.ledger, log) : isAbyss(r) ? stairNewels(d, r, kit, c, at) : []; // (round 104: a flight over the void, its newels and their fires)

@@ -29,7 +29,7 @@ const FAR: Sky = { ...TIERS, tall: [22, 46], wide: 3.4 };
 /** One of the cylinders, a foot high but drawn half a metre so it reads at a distance: its three sockets toward +z. */
 function cylinder(x: number, y: number, z: number, k: number, out: { wall: G[]; glow: G[] }, s = 1): void {
   out.wall.push(cyl(0.17 * s, 0.17 * s, 0.5 * s, x, y, z, scaleRgb(METAL, 0.9 + rnd(k, 1) * 0.2), 8), cyl(0.18 * s, 0.18 * s, 0.05 * s, x, y + 0.5 * s, z, scaleRgb(METAL, 0.7), 8));
-  for (let i = 0; i < 3; i++) if (rnd(k, 2 + i) < 0.7) out.glow.push(ball(0.035 * s, x + (i - 1) * 0.08 * s, y + 0.3 * s, z + 0.165 * s, SOCKET, 0));
+  for (let i = 0; i < 3; i++) if (rnd(k, 2 + i) < 0.7) out.glow.push(ball(0.035 * s, x + (i - 1) * 0.08 * s, y + 0.3 * s, z + 0.165 * s, SOCKET, 1));
 }
 
 /** A cyclopean bridge of the elder race across the sky over the room at `z`: its piers beyond both side walls, its arch over the room. */

@@ -96,7 +96,7 @@ export const ancients: PlaceFn = (c: Court, h: House) => {
   }
   for (const side of [-1, 1]) {
     c.add('px_barrel', Math.cos(1.9) * (circ + 3.4), side * Math.sin(1.9) * (circ + 3.4), { tint: [0.42, 0.46, 0.44], keep: 0.7, s: 0.9, turn: side * 31 });
-    c.add('px_star', G + 17.5, side * 17, { ...PALE, face: 'front', s: 1.1 });
+    c.add('px_star', G + 17.5, side * 17, { ...PALE, dye: { glow: [0.16, 0.16, 0.3] }, face: 'front', s: 1.1 });
   }
   // the avenue from the gate: pairs of prisms, tiles down its middle, basalt standing beyond them
   for (let i = 0; i < 4; i++) {

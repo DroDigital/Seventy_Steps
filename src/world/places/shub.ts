@@ -46,7 +46,7 @@ export const shub: PlaceFn = (c: Court, h: House) => {
 
   // the way in: three arches of root over the approach, each wider than the last, and a pod hung on every other post of them
   for (const [i, a] of [G + 3, G + 9.5, G + 16].entries()) c.add('px_root', a, 0, { ...BARK, face: 'front', s: 1.65 + i * 0.35, jitter: 0.2, y: -0.5 }); // (they stand, clear of the gate (2026-12-14): a root's arch is solid as it is drawn, its legs and its low boughs, its crown over a body)
-  for (const [a, side] of [[G + 2, 1], [G + 10, -1], [G + 17, 1]] as const) c.add('px_pod', a, side * (7.4 + a * 0.05), { tint: [0.8, 0.42, 0.55], keep: 0.5, s: 1.9, jitter: 0.3 });
+  for (const [a, side] of [[G + 2, 1], [G + 10, -1], [G + 17, 1]] as const) c.add('px_pod', a, side * (7.4 + a * 0.05), { tint: [0.62, 0.45, 0.27], keep: 0.5, s: 1.9, jitter: 0.3 });
 
   // the Black Goat: two horns over the back of the grove, curving apart, and under them the closed mouth of the cave in the wall behind the altar
   const back = r(Math.PI);
@@ -72,7 +72,7 @@ export const shub: PlaceFn = (c: Court, h: House) => {
     const th = ((i + 0.5) * 2 * Math.PI) / 17;
     if (bearing(th) < 0.4) continue;
     const [a, cc] = at(th, -2.7 - (i % 2) * 0.8);
-    c.add('px_pod', a, cc, { tint: [0.82, 0.4, 0.6], keep: 0.55, s: 1.5 + (i % 3) * 0.35, face: 'in', jitter: 0.3 });
+    c.add('px_pod', a, cc, { tint: [0.7, 0.54, 0.3], keep: 0.55, s: 1.5 + (i % 3) * 0.35, face: 'in', jitter: 0.3 });
   }
   for (let i = 0; i < 15; i++) {
     const th = ((i + 0.2) * 2 * Math.PI) / 15 + 0.2;

@@ -81,6 +81,28 @@ function decode(id: string): Decoded | null {
   return out;
 }
 
+/** The share of a model's faces that shine, by area, past which it is a body of light and not a thing with a lamp or a glyph on it: the baked ones are half of light or more, or under a fifth. */
+const OF_LIGHT = 0.35;
+const light = new Map<string, boolean>();
+/** Whether a model is a body of light: a globe, a ring, a helix, a pod. */
+export function ofLight(id: string): boolean {
+  const known = light.get(id);
+  if (known !== undefined) return known;
+  const m = decode(id);
+  if (!m) return false;
+  const p = (i: number, k: number): number => m.points[i * 3 + k]!;
+  let [lit, all] = [0, 0];
+  for (let t = 0; t < m.kind.length; t++) {
+    const [a, b, c] = [m.faces[t * 3]!, m.faces[t * 3 + 1]!, m.faces[t * 3 + 2]!];
+    const [u, w] = [b, c].map((q) => [0, 1, 2].map((k) => p(q, k) - p(a, k))) as [number[], number[]];
+    const area = Math.hypot(u[1]! * w[2]! - u[2]! * w[1]!, u[2]! * w[0]! - u[0]! * w[2]!, u[0]! * w[1]! - u[1]! * w[0]!);
+    all += area;
+    if (m.kind[t] === KIND.glow) lit += area;
+  }
+  light.set(id, lit > OF_LIGHT * all);
+  return lit > OF_LIGHT * all;
+}
+
 /** What the model's kinds of face are laid over, apart from the region's stone. */
 const WOOD: Rgb = scaleRgb(mixRgb(BASE.charcoal, BASE.rust, 0.35), 1.7);
 const LEAF: Rgb = scaleRgb(mixRgb(BASE.seaGrey, BASE.charcoal, 0.55), 1.3);
@@ -180,7 +202,8 @@ export function modelPiecesOf(look: NonNullable<Prop['set']>, stone: Rgb): Solid
       const base = lamp ? (mat === 'glass' ? LAMP_GLASS : m.kind[t] === 1 ? LAMP_BASE[1]! : m.kind[t] === 0 ? LAMP_BASE[0]! : LAMP_BASE[2]!) : baseOf(kind, look, stone);
       const retained = lamp ? 0 : Math.max(keep, RETAIN[kind] ?? 0);
       const lit = kind === KIND.glow ? 1 : shade;
-      const [r, g, bl] = [0, 1, 2].map((i) => base[i]! * lit * (1 - retained) + raw[i]! * retained * 1.3);
+      const own = kind === KIND.glow && !look.dye?.glow && ofLight(look.id); // (2026-12-23: a body of light is the light it was baked as through its place's tint, which until then reached its stone alone: "a mass of dark light" and a black sun blazed white)
+      const [r, g, bl] = [0, 1, 2].map((i) => (own ? raw[i]! * (look.tint?.[i] ?? 1) : base[i]! * lit * (1 - retained) + raw[i]! * retained * 1.3));
       const lift = Math.max(a[1], b[1], c[1]) < FOOT_LIFT - 0.001 ? FOOT_LIFT : 0;
       put(ia, ib, ic, nx, ny, nz, r!, g!, bl!, ny > 0 ? lift : 0);
       if (m.both[t]) put(ia, ic, ib, -nx, -ny, -nz, r!, g!, bl!, ny < 0 ? lift : 0);

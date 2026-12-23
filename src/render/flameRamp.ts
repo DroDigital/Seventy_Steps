@@ -15,18 +15,19 @@ export const FLAME_HUES = {
   cold: [[0.03, 0.05, 0.22], [0.07, 0.15, 0.55], [0.13, 0.33, 0.88], [0.27, 0.58, 1], [0.55, 0.8, 1], [0.86, 0.96, 1]],
   sickly: [[0.03, 0.11, 0.03], [0.09, 0.32, 0.08], [0.24, 0.62, 0.17], [0.46, 0.88, 0.3], [0.7, 0.97, 0.52], [0.93, 1, 0.82]],
   violet: [[0.1, 0.03, 0.2], [0.29, 0.08, 0.5], [0.5, 0.19, 0.8], [0.7, 0.38, 1], [0.83, 0.63, 1], [0.96, 0.9, 1]],
+  magenta: [[0.13, 0.02, 0.14], [0.39, 0.05, 0.35], [0.75, 0.14, 0.59], [0.98, 0.35, 0.78], [1, 0.62, 0.89], [1, 0.86, 0.962]], // 2026-12-23: the Colour's "foul flame" (render/lore/placesAColour.ts)
 } as const satisfies Record<string, readonly Rgb[]>;
 export type FlameHue = keyof typeof FLAME_HUES;
 export const HUE_ORDER = Object.keys(FLAME_HUES) as FlameHue[];
 /** What a fire of each hue but the common one throws on the walls about it (the common one's light is its kind's: `LIGHTS.kinds`). */
-export const HUE_LIGHT: Readonly<Record<Exclude<FlameHue, 'warm'>, Rgb>> = { cold: [0.42, 0.68, 1], sickly: [0.52, 0.95, 0.4], violet: [0.72, 0.5, 1] };
+export const HUE_LIGHT: Readonly<Record<Exclude<FlameHue, 'warm'>, Rgb>> = { cold: [0.42, 0.68, 1], sickly: [0.52, 0.95, 0.4], violet: [0.72, 0.5, 1], magenta: [1, 0.5, 0.88] };
 
 /** The flame a colour is nearest to: by its place on the wheel, warm where it has none. */
 export function hueOf([r, g, b]: Rgb): FlameHue {
   const [most, least] = [Math.max(r, g, b), Math.min(r, g, b)];
   if (most - least < 0.08 * most) return 'warm';
   const turn = ((most === r ? (g - b) / (most - least) : most === g ? 2 + (b - r) / (most - least) : 4 + (r - g) / (most - least)) * 60 + 360) % 360;
-  return turn < 75 || turn >= 335 ? 'warm' : turn < 165 ? 'sickly' : turn < 250 ? 'cold' : 'violet';
+  return turn < 75 || turn >= 335 ? 'warm' : turn < 165 ? 'sickly' : turn < 250 ? 'cold' : turn < 292 ? 'violet' : 'magenta';
 }
 
 /** The colour of a flame of `hue` at `heat`. */

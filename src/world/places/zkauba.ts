@@ -80,7 +80,7 @@ export const zkauba: PlaceFn = (c: Court, h: House) => {
   const lab = -B + 5.5;
   c.add('px_dais', lab, 0, { ...DARK, face: 'front', s: 1.15, walk: true, dye: { glow: [0.4, 0.6, 0.5] } });
   c.built('yad_envelope', lab, 0, { face: 'front', size: [3.2, 3.2, 9.5], y: 1.05, round: true }); // (2026-12-12: a spindle of toughened metal in three claws, three hoops of its light turning about it, a beam going up from its point; render/lore/shapesYaddith.ts)
-  c.add('px_ring', lab, 0, { face: 'front', s: 1.2, y: 1.1, dye: { glow: GREEN }, keep: 0.2, walk: true });
+  c.built('yad_ring', lab, 0, { face: 'front', size: [4, 0.36, 8], y: 1.82 }); // (about the same middle as the envelope's hoops, and clear of them)
   for (const side of [-1, 1]) {
     c.add('ay_console', lab - 2.6, side * 5.2, { ...DARK, face: 'front', turn: side * 24 });
     for (const [a, cc, s] of [[lab + 1.6, 8.2, 0.3], [lab - 1, 11.4, 0.36]] as const) c.add('px_monolith', a, side * cc, { ...DARK, s, face: 'in', dye: { glow: GREEN } });

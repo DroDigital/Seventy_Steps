@@ -59,7 +59,7 @@ function avenue(hw: number, spring: number, rise: number, glint: number): { nigh
     for (const e of [-1, 1]) faint.push(bx(t, ys - yb, 0.02, e * half, (ys + yb) / 2, z, c));
     faint.push(...arch(half, ys, rise * f, t, 0.02, 0, z, c, 9), bx(half * 2, 0.03, 0.02, 0, yb, z, mul(c, 0.7)));
   }
-  return { night, faint, glow: [ball(glint, 0, eye, 0.08, PHOS, 1, 0)] };
+  return { night, faint, glow: [ball(glint, 0, eye, 0.08, PHOS, 1, 1)] };
 }
 
 /** Lilith's shrine: five arches between the hall's buttresses, each an avenue of limitless night, bells hung before the greatest. */

@@ -8,6 +8,7 @@
  * reliefs of the fishes and frog-things along the causeway. Render only.
  */
 
+import { eggClutch, efflorescence } from '../growths';
 import { fitWallPatch, wash } from '../wallWash';
 import * as THREE from 'three';
 import type { Prop } from '../../world/props';
@@ -16,31 +17,19 @@ import type { Rgb } from '../palette';
 import type { Piece } from '../propShapes';
 import type { RoomCtx, RoomOwnFn } from '../roomOwn';
 import type { ShapeFn } from './types';
-import { BONE, ball, bx, cy, fuse, hash, lay, moved, rod, rough, turn, turned, type G, type P3 } from './wakingAKit';
+import { BONE, ball, bx, cy, fuse, hash, lay, moved, rod, rough, turn, turned, type G } from './wakingAKit';
 import { alongWalls } from './wakingARoom';
 
-const DEEP: Rgb = [0.2, 0.44, 0.42]; // the phosphorescence: a cold blue-green, bluer than the anomaly's green
-const DEEP_DIM: Rgb = [0.1, 0.24, 0.24];
+const DEEP: Rgb = [0.2, 0.41, 0.49]; // the phosphorescence: a cold blue with a little of the green in it, clear of the anomaly's (2026-12-23: it was a green the eye could not tell from that)
+const DEEP_DIM: Rgb = [0.1, 0.22, 0.27];
 const GOLD: Rgb = [0.76, 0.68, 0.46]; // the "whitish gold" of their regalia
 const BASALT: Rgb = [0.24, 0.3, 0.3];
 const LEPROUS: Rgb = [0.62, 0.58, 0.54];
 const WEED: Rgb = [0.16, 0.24, 0.16];
 
-/** A brachiate efflorescence: coral branching and branching again, a cold light at each tip. Its foot at (u, y, v). */
-function efflorescence(u: number, y: number, v: number, h: number, seed: number): { body: G; tips: G } {
-  const [body, tips]: G[][] = [[], []];
-  const grow = (a: P3, dir: P3, len: number, r: number, depth: number): void => {
-    const b: P3 = [a[0] + dir[0] * len, a[1] + dir[1] * len, a[2] + dir[2] * len];
-    body.push(rod(a, b, r, r * 0.72, 4, [LEPROUS[0] * (0.82 + depth * 0.05), LEPROUS[1] * (0.8 + depth * 0.04), LEPROUS[2] * 0.82]));
-    if (depth >= 3) { tips.push(ball(r * 1.5, b[0], b[1], b[2], DEEP, 1, 0)); return; }
-    for (let k = 0; k < (depth < 2 ? 3 : 2); k++) {
-      const t = hash(k, depth, seed) * Math.PI * 2;
-      const d: P3 = [dir[0] * 0.4 + Math.cos(t) * 0.7, dir[1] * 0.4 + 0.5, dir[2] * 0.4 + Math.sin(t) * 0.7];
-      const l = Math.hypot(d[0], d[1], d[2]);
-      grow(b, [d[0] / l, d[1] / l, d[2] / l], len * 0.66, r * 0.62, depth + 1);
-    }
-  };
-  grow([u, y, v], [0, 1, 0], h * 0.38, h * 0.05, 0);
+/** A brachiate efflorescence of the city's own light (render/growths.ts). Its foot at (u, y, v). */
+function branching(u: number, y: number, v: number, h: number, seed: number): { body: G; tips: G } {
+  const { body, tips } = efflorescence(u, y, v, h, seed, DEEP, hash);
   return { body: fuse(body), tips: fuse(tips) };
 }
 
@@ -90,7 +79,7 @@ function palace(x: RoomCtx): void {
     }
     if (i > 0) for (let k = 0; k < 6; k++) { // the terrace gardens: coral on the walk before each colonnade
       const u = -t.span + 1.5 + hash(k, i, 1) * (2 * t.span - 3);
-      const e = efflorescence(u, t.y + 0.4, t.v - 0.7 + hash(k, i, 2) * 0.4, 1.4 + hash(k, i, 3) * 1.3, k * 11 + i);
+      const e = branching(u, t.y + 0.4, t.v - 0.7 + hash(k, i, 2) * 0.4, 1.4 + hash(k, i, 3) * 1.3, k * 11 + i);
       corals.push(e.body);
       tips.push(e.tips);
     }
@@ -125,7 +114,7 @@ function temple(x: RoomCtx): void {
     const side = k % 2 ? 1 : -1;
     const v = -W + 3 + (k >> 1) * 6.4 + hash(k, 1) * 2;
     if (v > W - 3) continue;
-    const e = efflorescence(side * (W - 1.0 - hash(k, 2) * 0.6), 0, v, 2.2 + hash(k, 3) * 2.2, k * 5);
+    const e = branching(side * (W - 1.0 - hash(k, 2) * 0.6), 0, v, 2.2 + hash(k, 3) * 2.2, k * 5);
     corals.push(e.body);
     tips.push(e.tips);
     weed(x, side * (W - 0.4), v + 2.6, 4.5 + hash(k, 4) * 4, k);
@@ -159,11 +148,7 @@ const drowned = (extra?: (x: RoomCtx) => void): RoomOwnFn => (x) => {
 
 /** The spawning pools: clutches of eggs on the walls, each glowing faintly, and the coral about them. */
 function nursery(x: RoomCtx): void {
-  alongWalls(x, 1.8, (s, _w, k) => {
-    const g: G[] = [];
-    for (let j = 0; j < 9; j++) g.push(ball(0.09 + hash(j, k) * 0.06, s + (hash(j, k, 1) - 0.5) * 0.9, 0.5 + hash(j, k, 2) * 1.2, 0.12, [0.32, 0.5, 0.42], 1, 0));
-    return fuse(g);
-  }, 'shine', { edge: 0.8, door: 2.2 });
+  for (const kind of ['glow', 'faint'] as const) alongWalls(x, 1.8, (s, _w, k) => fuse(eggClutch(k * 53 + 7).filter((g) => g.kind === kind).map((g) => g.geo.translate(s, 0, 0))), kind, { edge: 0.8, door: 2.2 });
 }
 
 /** The reliquary: the regalia of the Deep Ones on shelves of stone, tiaras, armlets and pectorals of the whitish gold. */
@@ -228,7 +213,7 @@ export const YHANTHLEI_ROOMS: Readonly<Record<string, RoomOwnFn>> = {
 
 /** A brachiate efflorescence standing free on the temple's floor, tall as a man and more, its tips alight. */
 function efflorescencePiece(p: Prop): Piece[] {
-  const e = efflorescence(0, 0, 0, p.h, p.seed);
+  const e = branching(0, 0, 0, p.h, p.seed);
   const foot = crust(0, 0.15, p.w * 1.2, 7, p.seed);
   return [{ mat: 'bone', geo: fuse([e.body, foot]) }, { mat: 'glow', geo: e.tips }];
 }

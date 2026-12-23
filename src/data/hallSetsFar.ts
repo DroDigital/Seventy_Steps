@@ -7,10 +7,10 @@ export const FAR_HALLS: Readonly<Record<string, ArenaSet>> = {
   tsathoggua: {
     puts: [
       put('kc_gate_rock', at(0.77, 90, { face: 'wall' }), { heart: true, size: 0.95, tint: [0.16, 0.16, 0.2], keep: 0 }), // the mouth of the cavern's black
+      put('nk_fungus', scatter(4, [0.82, 0.98], { face: 'free' }), { size: [0.75, 1.1] }), // what shines there (2026-12-23)
       put('mu_reishi', scatter(5, [0.82, 0.98], { face: 'free' }), { size: [1.7, 2.6], tint: [0.4, 0.34, 0.42], keep: 0.5 }), // the fungus of Nkai, black and wet (round 79: Kyle Fuji's, CC0)
       put('mu_bracket', scatter(5, [0.82, 0.98], { face: 'free' }), { size: [1.6, 2.4], tint: [0.34, 0.36, 0.34], keep: 0.5 }),
       put('mu_oyster', scatter(4, [0.82, 0.98], { face: 'free' }), { size: [1.6, 2.2], keep: 0.6 }),
-      put('mu_lantern', scatter(4, [0.82, 0.98], { face: 'free' }), { size: [1.6, 2.2] }),
       put('mu_morel', scatter(5, [0.82, 0.98], { face: 'free' }), { size: [2, 3], keep: 0.5 }),
       put('idol', ring(0.95, 3, { arc: [90, 270], face: 'in' }), { size: 0.6, tint: [0.3, 0.3, 0.34] }),
       put('rocks_tall', scatter(5, [0.88, 1.15], { arc: [60, 300] }), { size: [0.45, 0.6], tint: [0.34, 0.34, 0.38] }),

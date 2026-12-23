@@ -9,6 +9,7 @@
  * hanging and stirring, and the fungi glowing pale on the stone about the gate. Render only.
  */
 
+import { bracket } from '../growths';
 import { censerPot } from '../lampForms';
 import type { RoomOwnFn, RoomCtx } from '../roomOwn';
 import type { Rgb } from '../palette';
@@ -91,8 +92,8 @@ function wood(x: RoomCtx, f: Frame): void {
     for (let j = 0; j < 3; j++) if (rnd(k, 20 + j) < 0.7) { // the fungi on the stone beside it, pale and glowing
       const y = low + 0.3 + rnd(k, 23 + j) * 2;
       const off = (rnd(k, 26 + j) - 0.5) * 1.4;
-      const [fu, fv] = side === 0 ? [u + off, v - 0.12] : [u + nu * 0.12, v + off];
-      f.put('glow', ball(0.12 + rnd(k, 29 + j) * 0.1, fu, y, fv, scaleRgb(FUNGUS, 0.6 + rnd(k, 32 + j) * 0.3), 1, [1.4, 0.45, 1.4]));
+      const [fu, fv] = side === 0 ? [u + off, v] : [u, v + off];
+      f.put('glow', bracket(0.17 + rnd(k, 29 + j) * 0.14, scaleRgb(FUNGUS, 0.6 + rnd(k, 32 + j) * 0.3), k * 3 + j).translate(fu, y, fv)); // (2026-12-23: shelves of it, half in the stone they grow from: they were flat lozenges)
     }
   }
   for (let i = 0; i < 9; i++) { // roots hanging from the vault over the floor, stirring
