@@ -4978,3 +4978,399 @@ fitting” on each sheet. The pictures are credited on the sheets, with their li
   the Cthulhu spawn and its war with the Old Ones (§66).
 - H. P. Lovecraft and Hazel Heald, [Out of the Aeons](https://www.hplovecraft.com/writings/texts/fiction/oa.aspx):
   Ghatanothoa, the fortress on Yaddith-Gho and the island that rose (§67).
+
+# Phase 20 on paper — The outer realms
+
+[Standing brief](CREATURE_MODELS.md#brief-holds-for-every-phase) · [Decisions requested](#phase-20-decisions) ·
+[Sources](#phase-20-sources)
+
+**Review, 2026-12-23.** After Beyond the Gate the open world’s order (`regions.ts`) ends with the six realms of the
+Outer Dark: the Cloud Summit, the Black Wood, the Pale Lattice, the Piping Dark, the Gate of Spheres and the Court at
+the Centre. I read “The outer realms” as these six. Every standard enemy that walks there is a model already, and they
+have no ally. Their seven horrors are the last in the journey that are still sprites: the Other Gods, Shub-Niggurath,
+the Ancient Ones, the Daemon Pipers, Yog-Sothoth, Azathoth and Nyarlathotep. I propose eight model files, two of them
+Nyarlathotep’s, and no Tripo at all for Yog-Sothoth.
+
+## Where the bodies have to work
+
+| Place | Encounters to check |
+|---|---|
+| The Cloud Summit | The Other Gods alone at (300,300), ring 24 m, a crown of crags and four twisted spires 26 m high under a black eclipsed moon, the Cyclopean symbol graven 23 m across in the floor. See [§76](#76-the-other-gods). |
+| The Black Wood | Shub-Niggurath at (200,300), ring 32 m, a wall of trunks 10 m high, three root arches to come in by, an altar and a closed cave behind it. Her roots stand in the ring, each with a `thousand_young`. See [§77](#77-shub-niggurath). |
+| The Pale Lattice | One of the Ancient Ones at (256,310), ring 24 m, a hexagon of pale prisms; nine pedestals on an odd curve behind, eight with their Shapes, the ninth bare. See [§78](#78-the-ancient-ones). |
+| Beside ’Umr at-Tawil | Up to two `ancient_ones` called up from 60%: the same file. |
+| The Piping Dark | The Pipers at (330,300), ring 24 m, among black bone flutes, two great drums and four small. See [§79](#79-the-daemon-pipers). |
+| The Gate of Spheres | Yog-Sothoth at (250,320), ring 34 m, seven crystal walls, three great rings, standing stones; globes that are gates; a dhole from 60%. See [§80](#80-yog-sothoth). |
+| The Court at the Centre | Azathoth at (150,330), ring 44 m, an empty throne 24 m high behind, thirteen dancers 10 m high on a low wall, four greater beyond. The floor fractures. See [§81](#81-azathoth). |
+| The hall of the Black Pharaoh | Nyarlathotep at (372,330), ring 30 m, eight giants with torches, four sparking rods, twelve columns with fires; two decoys, a servant, and Nodens if he is called. See [§82](#82-nyarlathotep). |
+
+Sources in `src/data/` include `regions.ts`, `entities/outerGods.ts`, `bossMovesLast.ts`, `attacks.ts`, `bossPace.ts`,
+`bossPunish.ts`, `cutscenes{Boss,Deep,Fall}.ts`, `bossDeathsDeep.ts`, `bossCards.ts`, `epitaphs.ts`, `speechBosses.ts`
+and `bestiaryNotes.ts`, with `src/world/places/` and
+`src/systems/signatures/{azathoth,nyarlathotep,shub,yogSothoth}.ts`.
+
+## Reading the sheets
+
+The sheets give the tale’s words, the atlas frames, the rig, the parts, the motion, the field note, the pictures studied
+and the proposed moves, in the form of [Phase 15](#reading-the-sheets); every rule there holds here. Frames index
+`public/creatures/reviewed/index.json` from zero. **H / R / aim** are the live capsule; `k = max(1, reachOf / 1.9)`.
+Budgets: 17,000 / 8,200 / 3,500 triangles, one 1024 px page and ≤256 bones for each file; Shub-Niggurath and Azathoth
+are colossi and have a 2048 px page and up to 30,000 and 34,000. Unrigged Tripo HD bases, four weights, nearest
+filtering, no added eye lights.
+
+**The pictures.** For each of the seven, pictures were looked for on two sites and studied as the brief asks (§6). Six
+of them have twelve artists or more. **The Ancient Ones have fewer than ten**: only two pictures show them on their
+pedestals, and their sheet says which of the others show the same scene, ’Umr at-Tawil, or another subject. Every
+picture in the sheets’ tables was looked at again beside what is said of it. The pictures stay in the scratchpad.
+Nothing was generated in this review. Names of new parts, moves and shot forms are proposals.
+
+**What the tales leave open.** Shub-Niggurath is described in no tale, only in a letter. The Other Gods, the Pipers and
+Azathoth are described by what they do. Yog-Sothoth has one sentence. Only the Ancient Ones and Nyarlathotep are really
+seen. Each sheet lists what was invented to fill the gap.
+
+## Horror attacks, §9
+
+**How measured.** The moves of the seven as the game compiles them, with `attackRange` and `reachOf` and the phase
+weights in `entities/outerGods.ts`. W/A/R are the compiled frames; **pick** the current selection bracket in metres;
+weights in phase order, a dash for a compulsory link. Contact, release and the 2.5 m segment rule as in [Phase
+15](#horror-attacks-9). Numbers in a verdict are proposed world-space targets before the player’s 0.40 m hurt radius:
+reach/radius, then the edge the two make together. Marks laid in a pattern are reckoned from the body’s rim.
+
+**Size against room.** Three of the seven are so great that the common rule for picks fails them. A great body’s aimed
+blows start at 20 m, so inside that Yog-Sothoth never uses his ray, his volley, his sweep, his gate or his maw, and
+Shub-Niggurath never tramples, calls, or draws you in. His two bursts fill or overfill his arena (40.0 and 31.6 m in a
+ring of 34), while the lesson says “Be beyond them”. The Other Gods fall upon someone up to 28.4 m away and land 9 m
+short, and the marks of their riven symbol overlap (2.87 m in radius, their middles 4.88 m apart), while the lesson says
+“Stand between the marks”. The Pipers have nothing but their drone and their whirl for anyone within 4 m.
+
+**Weight.** `docs/BOSS_WEIGHT.md` asks 38 frames of wind-up from a body 5.4 m tall, 68 from 18 m and 72 from 20 m, and
+lets their mass move no faster than about 17, 32 and 34 m/s, the end of a limb about twice that. Seven blows fail it:
+the Other Gods’ first paw and their stamp (33 and 30 frames) and their fall (34 m/s); Shub-Niggurath’s ropes (38 frames,
+and 516 m/s at the tip), her trampling (48 frames, 46 m/s) and her hoof (58); and Yog-Sothoth’s weight (56).
+Nyarlathotep’s last form has two more: the lash all round at 108 m/s, and the grip, 4 frames short. Light, sound, notes,
+marks and pulls have no mass and are exempt, and so is nearly all that Azathoth does.
+
+**Warnings.** By the author’s rule of 2026-12-21 (`docs/FX_FIDELITY.md`, rule 3) a warning stays only where the body
+cannot give one. Here it stays for what comes up out of the ground or down from above (the riven symbol, the roots, the
+young, the pedestals’ stones, the quarters, the lightning, the stars, the sparks, all of Azathoth’s marks) and for what
+strikes the mind (the scream, the bleat, the regard, the chant, the drone, the howl, the eye). The paws, the fall, the
+hoof, the ropes, the trampling, the sceptre, the weight of the globes, the grip, the lash and the fist have none, so
+each of their wind-ups must read from the body alone.
+
+## 76. The Other Gods
+
+[Body and shots](creature_models/other_gods.md) · phase two below 50% HP
+
+Every blow is a step of the dance, done “slowly, awkwardly, and absurdly”. The scream that is theirs today is not
+theirs: they are “voiceless”, and it was Barzai who screamed.
+
+| Blow · weight | W/A/R · pick | Live shape | Performer, source and verdict |
+|---|---|---|---|
+| `othergods_smite` · 2/2 | 33/5/14 · 0–6.82 | hit 3.98/2.27 | **Reshape.** `paw_r` comes over and down, late: “slimy paws”. Wind-up 38, at power 1 (0.8 today). |
+| `othergods_smite_2` · link | 30/5/38 · — | hit 5.12/3.98 | **Reshape.** `paw_l` after it, because the weight has gone that way. 4.55/2.53, edge 7.08: a paw and not a wall. |
+| `othergods_scream` · 1/1 | 32/26/33 · 0–56.84 | mind 16, no sight needed | **Reshape.** All four arms open to the sky and it throws its blunt head back, in silence. The scream is a man’s and goes upward: “I am falling into the sky!” And the sky draws: a pull of 2.6 m/s, 40 active frames, to 23.9 m, “the frightful pull from unknown heights”. New lesson. |
+| `othergods_eclipse` · 1/1 | 54/6/36 · 0–9.95 | burst all round, 9.66 | **Keep.** It curls in over its feet and the dark curls with it, then opens: “an eclipse foretold in no books of men”. |
+| `othergods_tremor` · 1/1 | 30/1/42 · 0–31.26 | ring 13.5 m/s, 1.35 wide, to 25.29 from its rim | **Reshape.** `foot_r` stamps. Wind-up 38, recovery 10, and into `othergods_tremor_2`. |
+| `othergods_tremor_2` · link | none today | — | **New.** `foot_l` comes down after it: 30/1/42, a ring at 16.9 m/s, power 0.9. A dance has two feet. |
+| `othergods_fall` · 0/1 | 45/18/37 · 11.37–28.42 | carried 13.49 m, hit 3.41/2.27 | **Reshape.** It trips on its own dance and rolls over you: they “rolled and tumbled mindlessly”. The same 13.49 m over 41 active frames (17.2 m/s), pick 5.68–19.18. |
+| `othergods_spokes` · 0/1 | 34/1/44 · 0–45.47 | 8 marks 6.38 m from its middle, radius 2.87, one every 7 frames, 48 to break | **Reshape.** The symbol breaks open in the floor again, “as if the rock had been riven by some titanic chisel”. 7.39 m from its middle, radius 1.69: gaps of 2.3 m, so that the lesson is true. Pick 0–9.52. |
+
+## 77. Shub-Niggurath
+
+[Body and shots](creature_models/shub_niggurath.md) · phase two below 50% HP · a fifth of the harm while a root of hers
+stands
+
+No tale has her do anything. Her blows are made of her name: goat, wood, young, and the mother of them. Nothing changes
+in what each is, but five are cut down to what a body 18 m tall can do in a ring of 32.
+
+| Blow · weight | W/A/R · pick | Live shape | Performer, source and verdict |
+|---|---|---|---|
+| `shub_ropes` · 2/2 | 38/12/35 · 0–33.16 | hit 24.63/6.63, 60° to −180° | **Reshape.** The `ropes` hanging from her swing round in one bundle, low. 14.00/3.51, 90° to −90°, 68/42/35, pick 0–17.91. |
+| `shub_stampede` · 1/1 | 48/18/37 · 20–94.74 | carried 18.47 m, hit 11.37/13.26 | **Reshape.** The top of the cloud leans, and the legs run to stay under it. 68/30/37 (30.8 m/s), 8.93/5.23, pick 12.32–32.59. |
+| `shub_birth` · 1/2 | 36/1/33 · 18.95–85.26 | a pool under you, radius 8.00 | **Reshape.** The `belly` lets black water down and it finds its way under the leaves. Radius 4.92, pick 9.47–32.21. |
+| `summon` · 1/1 | 40/1/33 · 20–284 | one of the `thousand_young` | **Keep.** One that has been turning over under her skin drops, and stands up: “with a Thousand Young”. From 20 m, as now: she calls them against someone who keeps away. |
+| `shub_roots` · 1/0 | 32/1/44 · 0–151.58 | 6 marks 7.69–13.85 out, radius 5.23, one every 7 frames | **Keep.** She lowers herself and the wood’s roots come up: she is its goat, “the Black Goat of the Woods”. |
+| `shub_musk` · 1/1 | 40/1/46 · 0–151.58 | 3 clouds, radius 2.97 | **Keep.** The `mouths` breathe out together: the cloud that is she. |
+| `shub_hoof` · 1/1 | 58/6/44 · 0–26.53 | hit 15.16/12.32 | **Reshape.** `hoof_1` is drawn up into the cloud and comes down out of it. 72 frames, 12.00/4.62, pick 0–16.96. |
+| `shub_bleat` · 0/1 | 22/26/33 · 0–113.68 | mind 20, no sight needed | **Keep.** One of the `mouths`, then all: “The Hooded Thing bleated”. |
+| `shub_young` · 0/1 | 40/1/46 · 0–132.63 | 4 marks that follow, radius 4.46 | **Reshape.** Her young creep under the leaves to your feet. Radius 2.77, one of them and not a house. |
+| `shub_womb` · 0/1 | 34/54/1 · 20–104.21 | pull 2.6 m/s to 123.16 | **Reshape.** The underside of her opens, dark, and the leaves go in. Pick and pull 9.47–32.21, the ring. |
+| `shub_womb_burst` · link | 20/6/44 · — | burst all round, 12.93 | **Keep.** It closes: “All-Mother”. |
+
+## 78. The Ancient Ones
+
+[Body and shots](creature_models/ancient_ones.md) · phase two below 50% HP · it never leaves its pedestal
+
+In the tale They would no more strike a man than “a mammoth pause to visit frantic vengeance on an angleworm”. So
+nothing here is done in anger. It is a rite, and he is in the way of it. It has a sceptre and no blow uses it: that is
+the one thing added.
+
+| Blow · weight | W/A/R · pick | Live shape | Performer, source and verdict |
+|---|---|---|---|
+| `ancients_regard` · 2/2 | 30/30/33 · 0–30.32 | gaze, mind 7, needs sight | **Keep.** The `hood` turns to you, and behind it eight more. There is nothing in any of them. |
+| `ancients_chant` · 1/1 | 36/14/33 · 0–18.19 | mind 15.4 | **Keep.** The whole curve “chanted and nodded”. |
+| `ancients_arc` · 1/0 | 46/44/35 · 4.55–22.74 | light sweeping 60° to −120°, 19.70 long, 0.86 wide | **Reshape.** The light goes out from the `sceptre_head` and is carried round with a nod: “a gesture of those oddly carven sceptres”. Pick 0–19.71. New lesson: it has no hands. |
+| `ancients_sceptre` · 2/2 | none today | — | **New.** The `sceptre` is let down on whoever stands at the foot of the pedestal, 33/6/36 · 0–4.09, hit 2.95/1.11, power 1.4. A greeting that weighs a hundredweight. |
+| `ancients_pillar` · 0/1 | 50/1/40 · 7.58–33.35 | light 36.94 long | **Re-stage.** It is level and its lesson says that it “comes down”. In its sleep the `sceptre` dips toward you and the light goes straight out of it. New lesson. |
+| `ancients_pedestals` · 0/1 | 46/1/50 · 0–30.32 | 3 marks to 12.31, radius 1.60, 14 frames apart | **Re-stage.** Stone falls today, out of an open sky. In the tale the pedestals are what there is: six-sided pillars come up through the floor, and go back. New lesson. |
+
+## 79. The Daemon Pipers
+
+[Body and shots](creature_models/daemon_pipers.md) · phase two below 50% HP
+
+They do not fight. They play, and “the aimless waves” do the rest. The second player gets a part of his own.
+
+| Blow · weight | W/A/R · pick | Live shape | Performer, source and verdict |
+|---|---|---|---|
+| `pipers_drone` · 2/1 | 20/40/33 · 0–15.92 | mind 14 | **Keep.** `flute_a` and `flute_b`, one note each, a hair apart: “thin”, “monotonous”. |
+| `pipers_phrase` · 1/0 | 40/1/10 · 5.31–23.87 | 1 bolt, radius 0.46, 10 m/s | **Reshape.** `flute_a`. Pick 0–23.87: someone at their feet hears it too. |
+| `pipers_phrase_2` · link | 14/1/10 · — | 1 bolt, 11 m/s | **Re-stage.** `flute_b` has the second note, late. |
+| `pipers_phrase_3` · link | 14/1/38 · — | 1 bolt, 12 m/s | **Keep.** `flute_a` again. |
+| `pipers_whirl` · 1/1 | 38/70/48 · 0–18.57 | 4 arms of notes, one every 11 frames, turning 21° | **Keep.** The mass turns under them and they go round, playing: the dance they pipe for. |
+| `pipers_chord` · 0/2 | 44/1/40 · 3.98–18.57 | 6 bolts across 50° | **Reshape.** `flute_a`, all its holes at once, and out of the crack. Pick 0–18.57, recovery 10, and into `pipers_chord_2`. |
+| `pipers_chord_2` · link | none today | — | **New.** `flute_b` answers: 22/1/40, 5 bolts across 40°, in the gaps of the first, power 0.5. “two amorphous idiot flute-players”. |
+| `pipers_hush` · 0/1 | 18/1/30 · 5.31–39.79 | darkness, then `pipers_phrase` | **Keep.** Both `flutes` stop. It is the worst thing they do. |
+| `pipers_echo` · 0/1 | 44/1/46 · 3.98–19.89 | 2 bolts 90° apart, four glances off the walls | **Keep.** One from each: “aimless waves whose chance combining”. |
+
+## 80. Yog-Sothoth
+
+[Body and shots](creature_models/yog_sothoth.md) · phases at 60% and 25% HP · he floats in one place and is elsewhere
+
+Every blow is a globe that swells, or falls, or is somewhere else. Of the picks that began at 20 m only the gate’s
+stays; the others begin near his rim. The two bursts leave room to be beyond them.
+
+| Blow · weight | W/A/R · pick | Live shape | Performer, source and verdict |
+|---|---|---|---|
+| `yog_ray` · 2/2/3 | 44/1/40 · 20–231.58 | light 97.33 long | **Reshape.** One of `globe_1` to `globe_6` fills with light until its film goes white. Pick 12.00–34.42. |
+| `yog_gate` · 1/1/1 | 24/1/20 · 20–315.79 | gone, then beside you, then `yog_iris` | **Keep.** All the globes go into the smallest, and it is here: “Yog-Sothoth is the gate”. From 20 m, as now: he comes to someone who keeps away. |
+| `yog_iris` · link | 37/6/36 · — | burst all round, 31.58 | **Reshape.** They come out of it again all at once. 14.92: it can be rolled, or left. |
+| `yog_spheres` · 1/0/0 | 38/6/36 · 0–36.84 | burst all round, 40.00 | **Reshape.** They swell until they touch. 16.87, pick 0–17.26. “Be beyond them” can now be done. |
+| `yog_quarters` · 1/0/0 | 46/1/50 · 0–189.47 | ten wedges, half and then half | **Keep.** The floor is two moments, and only one of them is safe: “Past, present, future, all are one”. |
+| `yog_storm` · 1/0/0 | 40/1/46 · 0–168.42 | 6 marks, radius 4.54, one every 9 frames | **Keep.** Lightning, as on Sentinel Hill. |
+| `yog_keeper` · 1/1/1 | 56/6/44 · 0–29.47 | hit 18.95/11.58 | **Reshape.** `globe_0` draws up and comes down with all the rest behind it: “guardian of the gate”. 72 frames, 12.00/5.52, pick 0–17.89. |
+| `yog_volley` · 0/1/0 | 46/1/40 · 20–147.37 | 6 bolts across 64°, radius 0.97 | **Reshape.** Six small globes are let go. Pick 10.00–34.42. |
+| `yog_iris_sweep` · 0/1/2 | 50/44/35 · 20–157.89 | 4 lights sweeping 45° to −45°, 48.67 long, 2.27 wide | **Reshape.** Four globes stand out in a cross and turn. Pick 0–34.42. |
+| `yog_globes` · 0/1/0 | 38/70/48 · 0–147.37 | 2 arms, one every 6 frames, turning 9° | **Keep.** The small ones stream off him: “a congeries of iridescent globes”. |
+| `yog_starfall` · 0/0/1 | 44/1/50 · 0–189.47 | 10 marks to 32.44, radius 4.87 | **Keep.** Globes from another sky: “as though suns and worlds and universes had converged upon one point”. |
+| `yog_maw` · 0/0/1 | 26/60/1 · 20–115.79 | pull 3.6 m/s to 147.37 | **Reshape.** They open into a ring, and all goes into it. Pick 10.00–34.42, pull to 34.74. |
+| `yog_maw_burst` · link | 24/6/44 · — | burst all round, 15.57 | **Keep.** The ring closes. |
+
+## 81. Azathoth
+
+[Body and shots](creature_models/azathoth.md) · phases at 72%, 45% and 20% HP · blind: he aims at nothing
+
+He was given a fight of his own in October (docs/DECISIONS.md, 2026-10-29) and it is a good one. His frames, marks and
+damage stay. What is new is who does each thing: he, his flutes, his drums, or his dancers. Six of the rows are theirs.
+
+| Blow · weight | W/A/R · pick | Live shape | Performer, source and verdict |
+|---|---|---|---|
+| `blind_rays` · 3/2/0/1 | 96/100/80 · 0–473.68 | 4 lights turning 0° to 72°, 35.76 long, 0.72 wide, then `dirge` | **Re-stage.** The `whirl` opens to the four sides, and what is in it looks out and does not see: “idiot vortices that ray-streams fanned”. |
+| `dirge` · 2/1/0/0 | 48/1/22 · 0–473.68 | ring 15.5 m/s, 1.99 wide, to 30.20 from his rim | **Re-stage.** The four great flutes behind him sound. He is shaken by it, and the ring goes out: “the aimless waves”. |
+| `dirge_2` · link | 14/1/22 · — | ring 18.3 m/s | **Re-stage.** The next flute. |
+| `dirge_3` · link | 14/1/36 · — | ring 22.3 m/s | **Re-stage.** The next. |
+| `rift_tentacles` · 3/2/0/0 | 78/1/95 · 0–473.68 | 10 marks round his rim, radius 2.58, 80 to break, then `dance` | **Keep.** The `ropes` go down into the floor all round him, and come up. |
+| `dance` · 1/2/2/2 | 46/1/50 · 0–473.68 | 13 marks in a spiral 1.99–11.52 off his rim, radius 3.58 | **Re-stage.** Each of the thirteen on the wall takes a step, one after another, and where it would have trodden the floor breaks: “encircled by his flopping horde”. |
+| `drumbeat` · 1/0/0/0 | 44/1/46 · 0–473.68 | two rings of 5 marks, 3.18–14.30 off his rim, radius 4.21 | **Re-stage.** The two drums by the way in: “the muffled, maddening beating of vile drums”. |
+| `seethe` · 0/1/1/0 | 40/1/44 · 0–473.68 | 12 marks to 27.02 off his rim, radius 3.18, pools | **Keep.** His `domes` break, and what was in them comes down: he “blasphemes and bubbles”. |
+| `miasma` · 0/1/1/1 | 46/1/48 · 0–473.68 | 4 clouds, radius 4.32, mind | **Re-stage.** The `mouths` mutter, and it can be seen: “Things he had dreamed but could not understand”. |
+| `chaos_rays` · 0/0/3/3 | 100/125/85 · 0–473.68 | 3 lights turning 60° to −35°, 35.76 long, then `drumbeat` | **Keep.** The `whirl` again, and wide open: “nuclear chaos”. |
+| `rift_cascade` · 0/0/2/3 | 84/1/160 · 0–473.68 | 7 marks to 23.84 off his rim, radius 2.58, then `dirge` | **Keep.** He turns over, and the `rim` of him comes up through the floor in seven places. |
+| `maelstrom` · 0/0/2/2 | 36/90/1 · 20–189.47 | pull 4.6 m/s over the whole court | **Reshape.** Every one of the `mouths` breathes in: “gnaws hungrily”. Pick from 15, where his body ends; today he never does it to someone at his skirt. |
+| `maelstrom_burst` · link | 10/6/50 · — | burst all round, 24.24 | **Keep.** And they close. |
+| `crescendo` · 0/0/0/2 | 40/1/4 · 0–473.68 | 8 marks to 27.02 off his rim, radius 3.18, then `dirge` | **Re-stage.** Flutes, drums and dancers together, for the first time in time. |
+
+## 82. Nyarlathotep
+
+[Body and shots](creature_models/nyarlathotep.md) · phases at 60% and 30% HP, the last in a second body
+
+Until 30% he does not touch anyone. He shows things: instruments, sparks, a screen, dreams. Then the hands come.
+
+| Blow · weight | W/A/R · pick | Live shape | Performer, source and verdict |
+|---|---|---|---|
+| `nyar_instruments` · 2/0/0 | 38/1/38 · 4.93–22.17 | 2 bolts, 10° apart, radius 0.40, 12 m/s | **Keep.** The `instrument` is held up and turned: “strange instruments of glass and metal”. |
+| `nyar_vanish` · 1/1/0 | 26/1/20 · 7.39–36.95 | gone, then near you, then `nyar_glare` | **Keep.** He steps behind one of his own images and out from behind another. |
+| `nyar_glare` · 1/2/0 | 40/1/40 · 6.16–27.09 | light 19.98 long | **Reshape.** From the `eyes`, and only a glance. Pick 2.46–19.95, as far as it goes. |
+| `summon` · 1/0/0 | 40/1/33 · 4.93–36.95 | a `night_gaunt` | **Replace** the servant, not the blow: a `moon_beast`. He is the one “that the fungous moon-beasts serve”; the gaunts own “hoary Nodens as their lord”. |
+| `nyar_sparks` · 1/0/0 | 40/1/46 · 0–19.71 | 6 marks to 7.77, radius 1.11, one every 5 frames | **Keep.** Off the rods, at a turn of the `instrument`: “the sparks played amazingly around the heads of the spectators”. |
+| `nyar_pharaoh` · 1/1/0 | 34/1/44 · 0–27.09 | one mark under you, radius 1.89 | **Keep.** The `crown` brightens, and a royal seal is under your feet. |
+| `nyar_fan` · 0/2/0 | 44/1/10 · 3.69–17.24 | 5 bolts across 48° | **Re-stage.** The `instrument` is a different one now, and opens. |
+| `nyar_fan_2` · link | 18/1/40 · — | 6 bolts across 48° | **Re-stage.** `hand_l`, with another. |
+| `nyar_eye` · 0/1/0 | 26/34/33 · 0–24.63 | gaze, mind 10, needs sight | **Keep.** The `eyes`, with their “languid sparkle of capricious humour”. He likes you. |
+| `nyar_screen` · 0/1/0 | 48/44/35 · 3.69–18.47 | two lights back to back, −60° to 60°, 17.76 long, 0.78 wide | **Reshape.** His robe is the screen and the light comes through it: things “shadowed on a screen”. Pick 0–17.73. |
+| `nyar_dream` · 0/1/0 | 46/1/48 · 0–19.71 | 4 clouds, radius 2.22, mind | **Re-stage.** Pictures step down off the screen and walk about. |
+| `nyar_chaos` · 0/0/2 | 30/12/35 · 0–4.31 | hit 3.45/0.86 all round | **Reshape.** The `hands`, one after another round him: “hands that are not hands”. 36/22/35, 100° to −100° (33 m/s). New lesson. |
+| `nyar_grip` · 0/0/1 | 32/6/40 · 0–2.22 | hit 2.09/0.62, cannot be guarded | **Reshape.** Two of the `hands` close, gently. Wind-up 36. |
+| `nyar_howl` · 0/0/1 | 24/36/33 · 0–14.78 | mind 20 | **Keep.** Out of the `hollow`: “the mad faceless god, howls blindly”. |
+| `nyar_maw` · 0/0/1 | 22/58/1 · 3.69–13.55 | pull 3.8 m/s to 14.78 | **Re-stage.** The `hollow` turns: “the sightless vortex of the unimaginable”. |
+| `nyar_maw_burst` · link | 26/6/44 · — | burst all round, 4.44 | **Keep.** The `hands` clap to on it. |
+| `nyar_stars` · 0/0/1 | 44/1/50 · 0–22.17 | 10 marks to 12.21, radius 1.33 | **Re-stage.** What falls is “corpses of dead worlds with sores that were cities”. |
+| `nyar_fist` · 0/0/1 | 48/6/44 · 0–3.45 | hit 2.46/1.35 | **Keep.** All the `hands` make one `fist`: he crushes “what he chanced to mould in play”. |
+| Borrowed · 1 each in the last phase | their own | six blows of the horrors slain last | **Re-stage**, all of them, in the way below. |
+
+**The borrowed blows.** He takes the most struck blow of each of the six horrors slain last. At the end of the whole
+journey these are Azathoth’s `dance`, `yog_ray`, `pipers_drone`, `ancients_regard`, `shub_ropes` and `othergods_smite`;
+if Azathoth still stands, `umr_veil` comes in for his. In the test arena they are the Black Man’s and the Haunter’s.
+They need no clips of their own if each is told by what it is made of: a blow with a hitbox goes to the `hands`, a light
+or bolts to the `hollow`, a gaze or a cry to the `hollow` too, marks to the `hem` along the floor. **One thing to mend
+with them:** a borrowed pick is the owner’s, scaled to his size, and what suits a body of 20 m does not suit his. With
+the picks above he would use Yog-Sothoth’s ray only between 1.4 and 4.0 m. Reckon it from what the blow can touch on
+him.
+
+## What to check when built
+
+| Boss | Current solo seconds | Current solo lives | Floor on joining `RECALIBRATED` |
+|---|---:|---:|---:|
+| The Other Gods | 57 | 0.31 | 0.524 |
+| Shub-Niggurath | 188 | 0.52 | 0.546 |
+| The Ancient Ones | 83 | 0.27 | 0.533 |
+| The Daemon Pipers | 60 | 0.36 | 0.520 |
+| Yog-Sothoth | 211 | 0.61 | 0.537 |
+| Azathoth | 425 | 1.40 | 0.550 |
+| Nyarlathotep | 232 | 0.59 | 0.528 |
+
+The first two columns are the rounded rows of `BALANCE.md` at the standing (rows 40–44, 46 and 47); the last applies
+`tests/balance.test.ts`’s rank formula to its 47 entries, with the healths proposed here. None is yet in `RECALIBRATED`.
+Four of the seven stand under the floors they would have there, three of them far under: for the end of the journey they
+are cheap. **The proposal was fought in a scratch copy**, with all seven in `RECALIBRATED`:
+
+| Boss | The table’s three fights | Twelve fights | The same twelve today |
+|---|---:|---:|---:|
+| The Other Gods, 4,600 HP (3,700 today) | 87 s, 0.56 lives | 84 s, 0.53 | 59 s, 0.29 |
+| Shub-Niggurath | 203 s, 0.68 | 192 s, 0.73 | 191 s, 0.61 |
+| The Ancient Ones, damage 87 (86) | 94 s, 0.54 | 96 s, 0.60 | 89 s, 0.23 |
+| The Daemon Pipers | 65 s, 0.60 | 71 s, 0.73 | 61 s, 0.34 |
+| Yog-Sothoth, damage 30 (25) | 186 s, 0.55 | 189 s, 0.65 | 199 s, 0.64 |
+| Azathoth | 413 s, 1.47 | 421 s, 1.67 | 419 s, 1.54 |
+| Nyarlathotep | 267 s, 0.93 | 231 s, 0.78 | 200 s, 0.54 |
+
+All 84 were won and nobody died. In both columns all seven clear their floors, stay in their bands of time and cost, and
+Azathoth is still the hardest. **Three clear them by little**: the Ancient Ones, Yog-Sothoth and the Other Gods. The
+scratch copy fought at the expected standing only; the table at the cap must be run too, for Yog-Sothoth above all,
+whose damage rises by a fifth. Run `BALANCE_WRITE=1 npm run audit` after the bosses, with `npm run check`, `npm run
+check:demo`, the model checks and the §13 proof.
+
+- **The Other Gods’ stamina test** (`tests/bossStamina.test.ts`) holds the tremor to one ring and one price. With two
+  rings it must look at the first. Its other prices hold as they are. Ask in play whether guarding both rings is dear or
+  only tiring.
+- **Shapes in the dark.** The others of the dance, the eight behind the Ancient Ones and Azathoth’s dancers all have to
+  move, and they belong to places, not to bodies. Do it once, for all three, in the places’ own shader.
+- **Shub-Niggurath in her wood.** Walk round her. Try to stand beneath her. The cloud must hide the canopy without
+  hiding a mark on the ground, and a root must be told from a rope.
+- **One pedestal, two uses.** Look at `ancient_ones` alone in the Lattice, and called up twice over the void by ’Umr
+  at-Tawil. His sprite of them goes when this file comes.
+- **The Pipers in a body 1.2 m wide.** Strike the one behind through the one before. Two notes must never seem to come
+  from nowhere.
+- **The film of the globes** must hold at 540 lines, in the violet of his own arena, and in the seven walls that mirror
+  him. Count what it costs: some sixty globes, drawn twice where they overlap.
+- **Azathoth’s rim.** What is laid from it must be seen to leave him. Fight him from 15 to 20 m, where today he never
+  draws in.
+- **Nyarlathotep’s two changes.** The variant is changed for good at 30% (`signatures/nyarlathotep.ts`), whatever the
+  mind; the face must be coming off when the sprite changes. Look at each of the six borrowed blows on him, in the open
+  world and in the arena. `tests/hurtShapes.test.ts` names the seven as creatures without a model.
+- **Every blow.** Give each of the rows its `by` part and `from` anchor (none has one today). None is done until its
+  body is heard (`docs/BOSS_WEIGHT.md`); each sheet lists what it needs. The corrected lessons, notes and captions need
+  their words under UNMADE, and in every language.
+
+**Paper checks.** Matched the seven forms to the reviewed atlas and the game export. Checked the rows against the
+compiled windows, hit spheres, marks, picks and phase weights, and the arenas’ rings. Wrote the proposed blows into a
+scratch copy of the game and ran its whole everyday set there: 6,296 of 6,300 tests passed. One of the four failures was
+a fault in the proposal: the new sceptre weighed 30.2% of a person’s health where 30% is the most a tall standing
+allows. A point less damage mended it, and that test, the test of the bosses’ blows and the fights were run again and
+pass. The other three are right to fail: two hold the tremor to one ring, and one finds a new lesson that is not yet in
+the other languages. Quotations were checked against the texts, and the pictures in the sheets’ tables were looked at
+again beside what is said of them; several descriptions were wrong and were written anew. These are design checks: no
+mesh, strike, motion, light, performance, sound or feel in play has been accepted.
+
+## Phase 20 decisions
+
+I recommend the following for the build. The seven sheets and the 80 rows above are proposals. **Thirty-two keeps,
+seventeen re-stagings, twenty-seven reshapes, three new blows, one replacement (a servant), no cuts.** Keep the recorded
+lines, the deaths, the arrivals’ shots and beats, and the phase thresholds.
+
+1. **Take the six realms of the Outer Dark together.** They are what is left of the journey, one or two horrors each.
+   Only documents change here. Phase 19’s review is still open on a branch of its own; whichever is built second merges
+   the trunk first. The alternative takes a realm at a time, as six phases.
+2. **Make the Other Gods black, blind and voiceless,** on two short legs, with four paws and a crown of feelers. The
+   alternative keeps the sprite: pink-grey, four hooked tentacles, a red opening.
+3. **Fight one of them, and let the others be seen.** From 50% the rest of the dance stands in the dark round the
+   summit, out of reach. The alternatives are one alone to the end, or three smaller bodies that share one health.
+4. **Make Shub-Niggurath a cloud with a goat in it,** as the letter has her and as her name does: storm above, cloven
+   legs, ropes and mouths below, her young in her, and no front. The alternative is the sprite’s mound with root-legs
+   and three toothed mouths.
+5. **Make the Pipers two,** standing up out of one shapeless mass, with a cracked flute each, under one name and one
+   health. The alternatives are the sprite’s single bony piper, or two bodies and a shared bar, which would make another
+   fight.
+6. **Seat the Ancient Ones on their pedestals,** mitred, each with a sceptre, and never angry. One file serves here and
+   for ’Umr at-Tawil. The alternative is the sprite’s standing robe with empty hands.
+7. **Make Yog-Sothoth in code, of iridescent globes and nothing else,** and let each globe show the place itself, a
+   moment off. The alternative leaves the insides dark, which costs less, and is still the tale’s.
+8. **Make Azathoth black, sprawled and gnawing,** with mouths and no eyes, and let his court play: the flutes, the drums
+   and the thirteen dancers move on the blows that are theirs. The alternative keeps the court still and gives him all
+   of them.
+9. **Give Nyarlathotep two bodies:** the tale’s young Pharaoh, and from 30% a robe full of hands with a hollow for a
+   face. The alternative for the second is the tentacle-headed form of the tabletop game, as the sprite has it.
+10. **Let him call moon-beasts, not night-gaunts.** The tale says three times whom the gaunts serve, and it is Nodens,
+    who may be called to this very fight. The alternative keeps the gaunts, as a mockery.
+11. **Take off the good coat and the watch chain.** Neither is in a tale. Two captions, his card and his note change; no
+    recorded line speaks of them. The captions: “A tall man, with the young face of a Pharaoh.” and “He has been buying
+    instruments again.” The card: “The Crawling Chaos, with a Pharaoh’s face”. The alternative keeps the coat and builds
+    it: a third body, a showman, for the first phase.
+12. **Adopt the reshapes and the three new blows:** `ancients_sceptre`, and the second foot and the second flute as
+    links (`othergods_tremor_2`, `pipers_chord_2`). The alternative leaves the sceptre idle and the links out, and takes
+    the difference in damage.
+13. **All seven join `RECALIBRATED` as they are built** and are kept above their floors: the Other Gods at 4,600 health,
+    their first paw at full power; the Ancient Ones at damage 87; Yog-Sothoth at 30. The other four keep their numbers.
+14. **Write five field notes anew and correct six lessons,** and add a sentence to Yog-Sothoth’s note and to Azathoth’s.
+    The notes are worded on the sheets. The lessons:
+    - `othergods_scream`: “A man’s scream goes up past you, and the sky draws you after it. Walk against it, and steady
+      yourself.”
+    - `othergods_tremor`: “One foot comes down, and then the other, and a ring runs out from each. Roll them both.”
+    - `ancients_arc`: “A ray goes out from the sceptre and sweeps far round to one side. Roll through it.”
+    - `ancients_pillar`: “It sleeps, and the sceptre dips toward you. Its light comes straight. Leave the line.”
+    - `ancients_pedestals`: “Six-sided stones rise through the floor where you stand. Step into the open.”
+    - `nyar_chaos`: “Its hands go round before it, one after another. Get behind it, or roll.”
+
+    And the new one, `ancients_sceptre`: “The sceptre is lowered on whoever stands at the foot of the pedestal. Roll
+    aside as it falls.”
+15. **Work in five groups.** 20a — the Other Gods, with the shapes in the dark that three places share. 20b —
+    Shub-Niggurath. 20c — the Ancient Ones and the Pipers. 20d — Yog-Sothoth and Azathoth. 20e — Nyarlathotep, last,
+    since he borrows from all of them.
+
+## Phase 20 sources
+
+Read in the H. P. Lovecraft Archive on 2026-12-23. The short quotations on the sheets and above come from these texts.
+The game’s look, powers and deaths are identified separately. The visible designs inferred where the text is silent are
+listed under “Invented, fitting” on each sheet.
+
+- H. P. Lovecraft, [The Dream-Quest of Unknown Kadath](https://www.hplovecraft.com/writings/texts/fiction/dq.aspx):
+  Azathoth and his court, the Other Gods and their larvae, Nyarlathotep in Kadath, the moon-beasts and the night-gaunts
+  (§§76, 79, 81, 82).
+- [The Other Gods](https://www.hplovecraft.com/writings/texts/fiction/og.aspx): Hatheg-Kla, the eclipse, the pull and
+  the symbol (§76).
+- [Nyarlathotep](https://www.hplovecraft.com/writings/texts/fiction/n.aspx): the instruments, the screen, the sparks,
+  the end (§§76, 82).
+- [The Rats in the Walls](https://www.hplovecraft.com/writings/texts/fiction/rw.aspx): the faceless god and the two
+  flute-players (§§79, 82).
+- [The Haunter of the Dark](https://www.hplovecraft.com/writings/texts/fiction/hd.aspx) and [The Dreams in the Witch
+  House](https://www.hplovecraft.com/writings/texts/fiction/dwh.aspx): Azathoth’s dancers, his flute, his throne and his
+  vortices (§§79, 81).
+- [Fungi from Yuggoth](https://www.hplovecraft.com/writings/texts/poetry/p289.aspx), XXI and XXII: Nyarlathotep and
+  Azathoth (§§79, 81, 82).
+- [The Dunwich Horror](https://www.hplovecraft.com/writings/texts/fiction/dh.aspx): the gate, the key and the hill
+  (§80).
+- [The Whisperer in Darkness](https://www.hplovecraft.com/writings/texts/fiction/wid.aspx): the cry to Shub-Niggurath,
+  the nuclear chaos, the waxen mask (§§77, 81, 82).
+- H. P. Lovecraft and E. Hoffmann Price, [Through the Gates of the Silver
+  Key](https://www.hplovecraft.com/writings/texts/fiction/tgsk.aspx): the Ancient Ones, and Yog-Sothoth beyond the last
+  gate (§§78, 80).
+- H. P. Lovecraft and Hazel Heald, [The Horror in the
+  Museum](https://www.hplovecraft.com/writings/texts/fiction/hm.aspx): the globes (§80); [Out of the
+  Aeons](https://www.hplovecraft.com/writings/texts/fiction/oa.aspx): the temple of the Goat (§77).
+- Zealia Bishop and H. P. Lovecraft, [The Mound](https://www.hplovecraft.com/writings/texts/fiction/mo.aspx): the
+  All-Mother (§77).
+- [The Thing on the Doorstep](https://www.hplovecraft.com/writings/texts/fiction/td.aspx): the pit of the shoggoths and
+  the rite (§77).
+- Two letters, not read whole: to Willis Conover, on Shub-Niggurath, and to Reinhardt Kleiner in 1921, on the dream of
+  Nyarlathotep, as Wikipedia quotes them with their sources
+  ([Shub-Niggurath](https://en.wikipedia.org/wiki/Shub-Niggurath),
+  [Nyarlathotep](https://en.wikipedia.org/wiki/Nyarlathotep)).

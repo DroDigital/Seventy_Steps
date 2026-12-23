@@ -494,6 +494,9 @@ New work adds its line here, not to CLAUDE.md.
   twelve standard movesets and the four boss tables.
   `docs/creature_models/{ghast,zoog,night_gaunt,moon_beast,man_of_leng,cat_from_saturn,wamp,gnorri,being_of_ib,gug,dhole,shantak}.md`
   cover the standard bodies. `docs/creature_models/{hypnos,high_priest,bokrug,great_ones}.md` cover the horrors.
+- 2026-12-23, Phase 20 on paper, the outer realms. [The review](CREATURE_REVIEWS.md#phase-20-decisions) covers §§76–82, the attack
+  tables of the Other Gods, Shub-Niggurath, the Ancient Ones, the Daemon Pipers, Yog-Sothoth, Azathoth and Nyarlathotep. The sheets
+  are `docs/creature_models/{other_gods,shub_niggurath,ancient_ones,daemon_pipers,yog_sothoth,azathoth,nyarlathotep}.md`.
 - 2026-12-21, Phase 17 on paper, Mu and R’lyeh. [The review](CREATURE_REVIEWS.md#phase-17-decisions) covers §§66–68, the
   star-spawn’s moveset and the two gods’ attack tables. The sheets are `docs/creature_models/{star_spawn,ghatanothoa,cthulhu}.md`.
 - 2026-12-22, the star-spawn (Phase 17a; `docs/creature_models/star_spawn.md`): its own blows `spawn_*` in `data/foeMovesGreater.ts`.

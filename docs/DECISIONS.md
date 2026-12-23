@@ -5624,3 +5624,37 @@ Decisions 8–12 of Phase 18, as accepted. What they needed beyond their words:
   stove in, and his last phase ran 80 seconds instead of ten. His own court (48 m) is wide enough and her berth there is where it was.
 - **He never loses a lit ship.** Backed out over the ring's edge she was past what his eyes keep, and after his grace the fight reset under her crew.
 - **His row**: 0.67 lives at his first journey (0.63 before), 0.20 at the cap (0.19).
+
+### Phase 20 on paper — The outer realms (2026-12-23)
+
+- “Phase 20 (The outer realms)” read as the next of the adversaries’ programme after Beyond the Gate, and as all six realms of
+  the Outer Dark (`OUTER_DARK` in `regions.ts`) at once: they are what is left of the journey, with one or two horrors each. Opened as
+  every phase since the thirteenth has been, on paper, for the author to decide. Seven sheets (§§76–82) and a
+  [review](CREATURE_REVIEWS.md#phase-20-decisions). Nothing in the game is changed.
+- The six realms’ standard foes are models already, and they have no ally. `ancient_ones`, left to this phase by Phase 19’s review,
+  is one file for the Lattice and for ’Umr at-Tawil’s summons.
+- **Fewer than ten artists show the Ancient Ones** on their pedestals, or their scene (some thirty searches, two sites). The sheet marks
+  which pictures are of another subject. The other six have twelve artists or more.
+- **What the tales do not describe is said to be ours.** Shub-Niggurath’s shape comes from a letter, read only as Wikipedia quotes it. The
+  tabletop game’s inventions (the tentacle-headed Nyarlathotep, the toad-like servitor) are proposed to go.
+- **Two things in the game contradict the tales by name**: Nyarlathotep calls night-gaunts, which “own not Nyarlathotep but hoary Nodens
+  as their lord”, and he has a good coat and a key on a watch chain, which no tale gives him. The Ancient Ones are proposed without
+  malice, for the tale denies it to them outright.
+- **The rule for a great body’s picks fails the three greatest.** `attackRange` starts an aimed blow of theirs at 20 m, so that
+  Yog-Sothoth’s ray, volley, sweep and maw and Shub-Niggurath’s trampling are never used close in. Mended blow by blow in the proposal
+  (each with its own `range`), not in the rule, which the other colossi were built on.
+- **Two lessons cannot be followed today**: Yog-Sothoth’s bursts reach past his arena or to its edge, and the marks of the riven symbol
+  overlap. Both are mended by size.
+- **The seven were fought with the proposed blows in a scratch copy** (in `RECALIBRATED`; 84 fights at the standing, all won, no deaths). The
+  table’s three fights: the Other Gods 87 s and 0.56 lives where the table has 57 s and 0.31, Shub-Niggurath 203 s and 0.68 (188 and 0.52),
+  the Ancient Ones 94 s and 0.54 (83 and 0.27), the Pipers 65 s and 0.60 (60 and 0.36), Yog-Sothoth 186 s and 0.55 (211 and 0.61),
+  Azathoth 413 s and 1.47 (425 and 1.40), Nyarlathotep 267 s and 0.93 (232 and 0.59).
+- **For the later rebalance:** the Ancient Ones, Yog-Sothoth and the Other Gods clear their floors by less than 0.04. The cap was not
+  fought in the copy. The bot stands at a foe’s feet, so the Pipers’ phrase and chord were never played to it until their picks began
+  at nought; that alone took them from 0.37 to 0.60.
+- **The copy’s own tests caught one fault in the proposal**: the new sceptre weighed 30.2% of a person’s health at a tall standing, over
+  the 30% allowed. Damage 87, not 88.
+- **Looking twice at the pictures caught another**: several rows written from memory said what a picture does not show. Every row was
+  written again from the picture.
+- A borrowed blow’s pick is its owner’s, scaled. With the picks proposed for Yog-Sothoth, Nyarlathotep would use the ray only from 1.4 to
+  4.0 m; the build must reckon it from what the blow can touch on him.
