@@ -1,8 +1,10 @@
 /**
  * Store art for the Brassbound Motor Car cosmetic DLC (docs/CAR_DLC_UPLOAD_TEMPLATE.md).
- * Captures 1920 x 1080 stills from the coach house (`?mounts`) and Arkham at night, then composites
- * the itch.io covers and Steam DLC capsules using the game's own wordmark (`src/ui/logoArt.ts`)
- * and `IM Fell English` title typography.
+ * Photographs the car in the coach house (`?mounts`) at 1920 x 1080, then composites the itch.io covers and Steam DLC capsules
+ * using the game's own wordmark (`src/ui/logoArt.ts`) and `IM Fell English` title typography.
+ *
+ * 2026-12-23: three pictures, all of the coach house and with no one at the wheel, as asked (the investigator's figure was being
+ * made anew). The picture is the game's own at 960 x 540, each pixel of it four of the screenshot's.
  *
  * Requires Playwright with Chromium (`npm i -D playwright` or PLAYWRIGHT_MODULE + CHROMIUM)
  * and the dev server running (`npm run dev`). Writes to `store/dlc-car/` (ignored by git).
@@ -10,7 +12,7 @@
  *   node tools/dlc_car_art.mjs [http://localhost:5173]
  */
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 
 const base = process.argv[2] ?? 'http://localhost:5173';
 const out = 'store/dlc-car';
@@ -23,150 +25,37 @@ const browser = await chromium.launch({
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])],
 });
 
-const SHOT = { timeout: 120_000, animations: 'allow' };
-
-// 1. Coach house 1920x1080 studio shots
+// 1. The coach house: what the lens looks at (metres, the car standing at 0), from which side, how high and how far
+const VIEWS = {
+  '01-front-three-quarter': { at: [0, 0.92, 0.1], yaw: 0.68, pitch: 0.12, radius: 4.9 },
+  '02-rear-three-quarter': { at: [0, 0.9, -0.05], yaw: -2.4, pitch: 0.24, radius: 4.9 },
+  '03-side-profile': { at: [0, 0.92, 0.12], yaw: -Math.PI / 2, pitch: 0.06, radius: 4.6 },
+};
+const AMBIENT = 0.35; // a little more of the room's light than the exhibit has, for the black enamel's sake
 const coach = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 await coach.goto(`${base}/?mounts`, { waitUntil: 'domcontentloaded' });
-await coach.waitForSelector(".mount-exhibit button[data-mount='automobile']", { timeout: 90_000 });
-await coach.waitForTimeout(8000);
-await coach.click("button[data-mount='automobile']");
-await coach.click("button[data-action='resolution']");
-await coach.click("button[data-action='orbit']");
-await coach.getByRole('button', { name: 'Three-quarter' }).click();
-await coach.waitForTimeout(2500);
-await coach.keyboard.press('h');
-
-const box = await coach.locator('canvas').boundingBox();
-const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2];
-await coach.mouse.move(cx, cy);
-await coach.mouse.wheel(0, -140);
-await coach.mouse.down();
-await coach.mouse.move(cx - 58, cy - 10, { steps: 12 });
-await coach.mouse.up();
-await coach.waitForTimeout(2500);
-const heroFile = `${out}/screenshots/01-hero-three-quarter.png`;
-await coach.screenshot({ ...SHOT, path: heroFile });
-console.log(heroFile);
-
-await coach.keyboard.press('h');
-await coach.getByRole('button', { name: 'Profile' }).click();
-await coach.keyboard.press('h');
-await coach.waitForTimeout(1500);
-await coach.mouse.move(cx, cy);
-await coach.mouse.wheel(0, -150);
-await coach.mouse.down();
-await coach.mouse.move(cx + 310, cy + 20, { steps: 18 });
-await coach.mouse.up();
-await coach.waitForTimeout(2500);
-await coach.screenshot({ ...SHOT, path: `${out}/screenshots/02-rear-three-quarter.png` });
-console.log(`${out}/screenshots/02-rear-three-quarter.png`);
-
-await coach.keyboard.press('h');
-await coach.getByRole('button', { name: 'Profile' }).click();
-await coach.keyboard.press('h');
-await coach.waitForTimeout(1500);
-await coach.mouse.move(cx, cy);
-await coach.mouse.wheel(0, -140);
-await coach.waitForTimeout(2000);
-await coach.screenshot({ ...SHOT, path: `${out}/screenshots/03-side-profile.png` });
-console.log(`${out}/screenshots/03-side-profile.png`);
+await coach.waitForFunction(() => window.exhibit, null, { timeout: 180_000 });
+await coach.evaluate((lift) => {
+  window.exhibit.size(540);
+  window.exhibit.uniforms.uAmbient.value.addScalar(lift);
+}, AMBIENT);
+const photograph = (view) => coach.evaluate((v) => window.exhibit.photograph({ mount: 'automobile', driver: false, ride: [[1, 0]], ...v }), view);
+for (const [name, view] of Object.entries(VIEWS)) {
+  const uri = await photograph(view);
+  const path = `${out}/screenshots/${name}.png`;
+  writeFileSync(path, Buffer.from(uri.slice(uri.indexOf(',') + 1), 'base64'));
+  console.log(path);
+}
+const heroUri = await photograph({ ...VIEWS['01-front-three-quarter'], radius: 7.6 }); // what the covers are cut from: the same side of it, from further off, so there is room about it
+const CAR = { x: 0.476, y: 0.497, w: 0.325, h: 0.515 }; // where the car is in that picture: its middle and its size, as shares of the picture's
 await coach.close();
 
-// 2. In-world Arkham shots & Elder Sign resting menu Mounts tab
-const world = await browser.newPage({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce' });
-await world.goto(`${base}/?fresh&debug`, { waitUntil: 'domcontentloaded' });
-await world.waitForFunction(() => window.game && window.world, null, { timeout: 150_000 });
-for (let i = 0; i < 30; i++) {
-  if (await world.evaluate(() => window.world?.pending === 0)) break;
-  await world.waitForTimeout(2000);
-}
-await world.waitForTimeout(2000);
-await world.keyboard.press('Enter');
-await world.waitForTimeout(1500);
-await world.keyboard.press('h');
-await world.evaluate(async () => {
-  const g = window.game;
-  const { HINT_IDS, HINT_KEPT } = await import('/src/data/fieldGuide.ts');
-  for (const id of HINT_IDS) g.overworld.told.add(HINT_KEPT + id);
-  window.settings.fxCap = 0;
-  const { setSanity } = await import('/src/systems/sanity.ts');
-  setSanity(g, 100);
-  const { QUESTS } = await import('/src/data/quests.ts');
-  const { MOUNT_QUEST } = await import('/src/data/mounts.ts');
-  g.overworld.quests.set(MOUNT_QUEST, QUESTS[MOUNT_QUEST].stages.length);
-  const { rest } = await import('/src/systems/checkpoints.ts');
-  rest(g, 'hub_quad');
-});
-await world.waitForTimeout(1500);
-await world.evaluate(() => {
-  const m = [...document.querySelectorAll('button')].find((b) => /mount/i.test(b.textContent || ''));
-  m?.click();
-});
-await world.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-await world.waitForTimeout(1000);
-await world.screenshot({ ...SHOT, path: `${out}/screenshots/05-elder-sign-mounts-tab.png` });
-console.log(`${out}/screenshots/05-elder-sign-mounts-tab.png`);
-
-await world.evaluate(async () => {
-  const g = window.game;
-  const back = [...document.querySelectorAll('button')].find((b) => /^back$/i.test((b.textContent || '').trim()));
-  back?.click();
-  g.player.kneeling = null;
-  const { setAutomobileEntitlement, selectMount, toggleMount, controlMount } = await import('/src/systems/mounts.ts');
-  const { movementSystem } = await import('/src/systems/movement.ts');
-  const { emptyInput } = await import('/src/core/input.ts');
-  const { setSanity } = await import('/src/systems/sanity.ts');
-  setSanity(g, 100);
-  setAutomobileEntitlement(g, true);
-  selectMount(g, 'automobile');
-  const tr = g.ecs.c.transform.get(g.player.id);
-  for (const [x, z, yaw] of [[tr.pos.x, tr.pos.z + 4.5, 0.12], [tr.pos.x + 5, tr.pos.z + 5, 0.25], [tr.pos.x - 5, tr.pos.z + 5, -0.2]]) {
-    tr.pos.x = tr.prev.x = x;
-    tr.pos.z = tr.prev.z = z;
-    tr.pos.y = tr.prev.y = g.world.ground(x, z);
-    tr.yaw = tr.prevYaw = yaw;
-    if (toggleMount(g)) break;
-  }
-  const inp = emptyInput();
-  inp.moveY = 1;
-  inp.moveX = 0.35;
-  for (let i = 0; i < 55; i++) {
-    controlMount(g, inp);
-    movementSystem(g, 1 / 60);
-  }
-  g.player.mount.speed = 9.5;
-  g.camera.yaw = g.camera.prevYaw = tr.yaw - 0.32;
-  g.camera.pitch = g.camera.prevPitch = 0.22;
-  g.camera.dist = g.camera.prevDist = 7.4;
-});
-await world.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
-await world.waitForTimeout(2500);
-await world.screenshot({ ...SHOT, path: `${out}/screenshots/04-arkham-night-drive.png` });
-console.log(`${out}/screenshots/04-arkham-night-drive.png`);
-
-await world.evaluate(() => {
-  const g = window.game;
-  const tr = g.ecs.c.transform.get(g.player.id);
-  g.player.mount.speed = 6.5;
-  g.camera.yaw = g.camera.prevYaw = tr.yaw + Math.PI - 0.56;
-  g.camera.pitch = g.camera.prevPitch = 0.19;
-  g.camera.dist = g.camera.prevDist = 5.6;
-  document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = 'hidden'));
-});
-await world.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
-await world.waitForTimeout(2500);
-await world.screenshot({ ...SHOT, path: `${out}/screenshots/06-investigator-at-the-wheel.png` });
-console.log(`${out}/screenshots/06-investigator-at-the-wheel.png`);
-await world.close();
-
-// 3. Composite itch.io covers and Steam DLC capsules
+// 2. Composite itch.io covers and Steam DLC capsules
 const cpage = await browser.newPage({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' });
 await cpage.goto(`${base}/?mounts`, { waitUntil: 'domcontentloaded' });
 await cpage.waitForSelector('.mount-exhibit', { timeout: 60_000 });
 await cpage.evaluate(() => document.fonts.ready);
 
-const heroUri = `data:image/png;base64,${readFileSync(heroFile).toString('base64')}`;
 const TARGETS = [
   ['itch-cover-630x500', 630, 500, 0.68, 0.5, 0.37, 0.78, 'full'],
   ['itch-social-1200x630', 1200, 630, 0.42, 0.5, 0.38, 0.54, 'full'],
@@ -178,7 +67,7 @@ const TARGETS = [
   ['steam-library-600x900', 600, 900, 0.8, 0.5, 0.38, 0.92, 'full'],
 ];
 
-const made = await cpage.evaluate(async ({ heroUri, TARGETS }) => {
+const made = await cpage.evaluate(async ({ heroUri, CAR, TARGETS }) => {
   const { buildLogoArt } = await import('/src/ui/logoArt.ts');
   const { LOGO, SETTLED } = await import('/src/ui/logoPlan.ts');
   const img = await new Promise((ok, bad) => Object.assign(new Image(), { onload() { ok(this); }, onerror: bad, src: heroUri }));
@@ -200,12 +89,12 @@ const made = await cpage.evaluate(async ({ heroUri, TARGETS }) => {
     g.fillStyle = bg;
     g.fillRect(0, 0, w, h);
 
-    const scaleByCarW = (w * carWShare) / (img.width * 0.48);
-    const scaleByCarH = (h * (mode === 'tiny' ? 0.84 : 0.64)) / (img.height * 0.68);
+    const scaleByCarW = (w * carWShare) / (img.width * CAR.w);
+    const scaleByCarH = (h * (mode === 'tiny' ? 0.84 : 0.64)) / (img.height * CAR.h);
     let scale = Math.min(scaleByCarW, scaleByCarH);
-    scale = w >= h ? Math.max(scale, w / img.width) : Math.max(scale, (w * 0.96) / (img.width * 0.52));
+    scale = w >= h ? Math.max(scale, w / img.width) : Math.max(scale, (w * 0.96) / (img.width * CAR.w * 1.08));
     const [dw, dh] = [img.width * scale, img.height * scale];
-    const [dx, dy] = [w * cxNorm - dw * 0.525, h * cyNorm - dh * 0.475];
+    const [dx, dy] = [w * cxNorm - dw * CAR.x, h * cyNorm - dh * CAR.y];
     g.imageSmoothingEnabled = true;
     g.imageSmoothingQuality = 'high';
     g.drawImage(img, dx, dy, dw, dh);
@@ -310,7 +199,7 @@ const made = await cpage.evaluate(async ({ heroUri, TARGETS }) => {
     files[name] = c.toDataURL('image/png');
   }
   return files;
-}, { heroUri, TARGETS });
+}, { heroUri, CAR, TARGETS });
 
 for (const [name, url] of Object.entries(made)) {
   const path = `${out}/covers/${name}.png`;

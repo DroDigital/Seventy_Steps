@@ -16,6 +16,7 @@ player would notice, newest first. Versions before 1.0 were never released.
 - **Your ride is there again.** Since 1.9.9 the chariot, the coach and the motor car were not drawn at all: you rode along on the air.
 - **The chariot and the motor car are made anew.** A draft horse whose hooves stay where they are planted, an oak wagon on real springs, and a brass touring car with wheels that steer. Both lean, sway and settle over the ground, and the driver holds the reins or the wheel.
 - **A companion has a seat.** In local co-op they sit sideways on the wagon's bench, or beside you in the car.
+- **A companion is not in the way.** In local co-op neither ride could be called while your companion stood beside you: there was "not enough clear ground".
 - **Wheels and hooves leave their marks.** Ruts, tyre tracks and hoofprints on snow, sand, mud, grass and earth, which fade behind you, with the dust or spray of whatever you ride over.
 - **You are not held up by every stump.** Knee-high stones and logs are ridden over with a jolt, trees are steered round, and steep ground slows you instead of stopping you.
 - **The rides sound like themselves.** Recorded hooves for each kind of ground, wooden wheels that knock on the stones they pass over, creaking springs, and a real old engine that changes gear, pops and brakes.
