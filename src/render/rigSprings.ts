@@ -39,13 +39,27 @@ export function trailing(speed: number, yaw: number, behind: number): number {
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 const hash = (n: number): number => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
+/** The stone in the `cell`th stretch of `side`'s track: how many metres along it lies, and how high it stands of the rig's own (0.4..1). */
+function stoneOf(rig: Readonly<RigSpec>, cell: number, side: number): { at: number; high: number } {
+  return { at: (cell + 0.2 + 0.6 * hash(cell * 2 + side) - (side > 0 ? 0 : 0.43)) * rig.stones, high: 0.4 + 0.6 * hash(cell * 3 + side + 7) };
+}
+const cellOf = (rig: Readonly<RigSpec>, d: number, side: number): number => Math.floor(d / rig.stones + (side > 0 ? 0 : 0.43));
+
+/** How high (0.4..1) the stone is that a wheel on `side` goes over between `from` and `to` metres, or 0: what the ear is told of the very stones `roadLift` lifts the picture by. */
+export function stoneMet(rig: Readonly<RigSpec>, from: number, to: number, side: number): number {
+  for (let cell = cellOf(rig, from, side); cell <= cellOf(rig, to, side); cell++) {
+    const { at, high } = stoneOf(rig, cell, side);
+    if (at > from && at <= to) return high;
+  }
+  return 0;
+}
+
 /** Metres the road lifts a wheel that has rolled `d` metres on `side` (1 left, -1 right): the same place lifts whatever passes it alike. */
 export function roadLift(rig: Readonly<RigSpec>, d: number, side: number): number {
   const s = side > 0 ? 0 : 2.4;
   const rough = Math.sin(d * 3.1 + s) * 0.45 + Math.sin(d * 7.3 + s * 1.9) * 0.35 + Math.sin(d * 12.7 + s * 3.1) * 0.2;
-  const cell = Math.floor(d / rig.stones + (side > 0 ? 0 : 0.43));
-  const at = (cell + 0.2 + 0.6 * hash(cell * 2 + side) - (side > 0 ? 0 : 0.43)) * rig.stones;
-  return rig.road * rough + rig.stone * (0.4 + 0.6 * hash(cell * 3 + side + 7)) * Math.exp(-(((d - at) / 0.15) ** 2));
+  const { at, high } = stoneOf(rig, cellOf(rig, d, side), side);
+  return rig.road * rough + rig.stone * high * Math.exp(-(((d - at) / 0.15) ** 2));
 }
 
 export interface RigRide {

@@ -100,7 +100,7 @@ export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure
       Object.assign(ride, { speed, turn, cycle: g.player.mount.phase });
       current.root.updateMatrixWorld(true);
       shine(current, shown);
-      rollOn(id && shown > 0.6 ? current.wheels : [], current.hooves ?? [], yaw, speed, current.brake ?? 0);
+      rollOn(id && shown > 0.6 ? current.wheels : [], current.hooves ?? [], yaw, speed, current.brake ?? 0, current.gone ?? 0);
       if (!seat) return;
       if (id) {
         current.seat.getWorldPosition(seatOffset).sub(f.root.position);

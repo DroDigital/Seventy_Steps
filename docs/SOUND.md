@@ -242,6 +242,34 @@ whicker, a shake of the harness, the tail, the lips or a snort, never the same t
 hoof down on the two landings of the pawing the picture draws (`systems/horseIdle.ts`, the same clock). Leather, hide and breath, no
 ring; `tests/mountAudio.test.ts` holds each between −28 and −17 dBFS rms since round 61 (the tail and the lips, as asides, to −36).
 
+### Real wheels, real hooves, a real engine (2026-12-23)
+
+Asked: "improve the sound design of both mounts dramatically". Until now every hoof was a boot's footfall slowed down under a beat made in
+code (72% of the ride's energy under 120 Hz), and the engine one pulse at one pitch, which draws as straight lines. `tools/mount_sounds.py`
+cuts 71 one-shots and 8 loops from eighteen CC0 recordings (`public/audio/CREDITS.md` names each cut); the code's sounds stay, as the
+weight under them and as what plays until they have loaded.
+
+- **A hoof is a shod horse's**, recorded on five grounds and chosen by the ground's own name (`HOOF_FALLS` in `data/rideTuning.ts`, by
+  `world/groundKind.ts`): stone, road, soft earth, mud, gravel; snow and sand are the soft one dulled, with the ground's own crunch over
+  it; boards are hollow. No two alike: its take, tilt, moment and pitch are drawn anew, and a walk sets its feet down duller than a gallop.
+- **The wheels are woven from recordings** (`RIDE_LOOPS`): grains of an ox wagon on earth and a heavy wagon on hard ground that hold no knock,
+  laid over one another at random, so nothing in the loop comes round and is known again. `WHEEL_FEEL` says what each ground leaves of
+  them: snow swallows them, gravel is bright, grass and dead leaves brush by. The car's tyres keep the code's grit (no clean recording was found).
+- **A knock is a stone** the picture's wheel goes over (`stoneMet` in `render/rigSprings.ts`), the hind wheel after it by the wheelbase and
+  softer. A log or a stump (`MountJolt`) is a thump, all that is loose on the rig shaken, and a pulse in the controller. As seldom as before.
+- **The timber creaks when it is loaded** (`RIDE_ROAD`): in a turn, setting off, hauled in, on a slope or jolted; on a long straight only softly.
+- **The engine is one engine at four speeds** (`ENGINE_LOOPS`): each explosion of a real one idling is lifted out and laid down again closer
+  together, so the pipe rings as it did and only the rate has risen. What the firings share is said plainer (`VOICE` in the cutter) or
+  it is a clatter with no note. The loops are crossed by the note asked for; the crank, the catch, the gears, the brakes, the pops and the switching off
+  are recordings, and the running engine comes in under the last of its start.
+- The harness's leather is still the code's: the one good recording's maker could not be confirmed, so it was left out.
+
+The same ride, before and after (LUFS): the wagon on earth at a cruise −28.8 to −28.7, at a gallop −26.4 to −27.1, after half a minute −28.2 to
+−29.4; the car on a road −28.9 to −31.2, −27.3 to −28.9, −29.7 to −31.9. The wagon's energy under 120 Hz fell from 72% to 27%. The takes were
+chosen and checked by spectrogram and level, not by ear: a listen is owed. `tests/rideSound.test.ts` holds that the stone heard is the stone
+seen, the creak its load, the jolt once an axle, the crossing at one loudness; `ride_ab.mjs` takes a ground by name (`chariot-snow`) and
+`-code` for what is heard before the recordings load.
+
 ### The horse's voice and its arrival (round 59)
 
 The included horse (the Chariot's draft horse) is heard as a horse: a whinny, low whickers, snorts, breaths out and the jingle of its
@@ -249,8 +277,8 @@ harness are recordings, nineteen takes cut from nine CC0 recordings on Freesound
 `PLANNED` sets (`data/plannedSounds.ts`: `horseWhinny`, `horseWhicker`, `horseSnort`, `horseBlow`, `horseHarness`) that stand in front of
 the recipes by key (`mount:grey:summon`, `:whicker`, `:greet`, `:snort`, `:urge`, `:blow`, `:halt`, `:shake`, `:settle`, `:toss`), and, unlike
 the doors' and hands', they stand alone (`under: 0`): a synthesised nicker beneath a real whinny only muddies it. A recipe plays where a file has
-not loaded, as before. The tail, the lips and the hoof keep their recipes (no clean recording of them was found), and so do the skeletons'
-team and the car, which have no living horse.
+not loaded, as before. The tail and the lips keep their recipes (no clean recording of them was found), and so do the skeletons'
+team; the hooves, the wagon and the car are recordings since 2026-12-23, above.
 
 Called, the horse arrives in a short run of sounds (`arrive` in `mountAudio.ts`): the whinny at once (the summon), the harness taking the
 rider's weight a quarter second on, and a low whicker two seconds in. There is no arrival footfall while the hooves stay planted;

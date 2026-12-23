@@ -4,9 +4,12 @@ import * as THREE from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { investigator } from '../src/render/investigator';
 import { createMount } from '../src/render/mounts';
+import { createMountViews } from '../src/render/mountViews';
 import { forgetMountModels, loadMountModels } from '../src/render/mountModels';
 import { GRIP, poseDriver, poseMate } from '../src/render/mountSeats';
+import { ROLLING } from '../src/render/rolling';
 import { CAR, createRigMotion, roadLift, stepRig, trailing, WAGON, type RigRide } from '../src/render/rigSprings';
+import { createGame } from '../src/systems/game';
 
 beforeAll(async () => {
   vi.stubGlobal('fetch', async (url: string) => new Response(new Uint8Array(readFileSync(`public/${url.replace(/^\//, '')}`))));
@@ -75,6 +78,25 @@ describe.each([['wagon', wagon, 'grey'], ['car', car, 'automobile']] as const)('
     for (const w of m.wheels!) expect(Math.abs(at(w.hub).y - w.radius)).toBeLessThan(0.03);
     expect(m.wheels!.filter((w) => w.hind)).toHaveLength(2);
     expect(m.wheels!.every((w) => w.rubber === (id === 'automobile'))).toBe(true);
+  });
+
+  it('tells the ear how far its wheels have rolled, which is where the stones are heard (rolling.ts, audio/mountAudio.ts)', () => {
+    const g = createGame(), f = investigator();
+    const view = createMountViews(new THREE.Scene(), g);
+    g.player.mount.active = id;
+    const tr = g.ecs.c.transform.get(g.player.id)!;
+    const second = (from: number): number => {
+      for (let i = 0; i < 60; i++) {
+        tr.prev.z = tr.pos.z;
+        tr.pos.z += 7 / 60;
+        f.root.position.set(tr.pos.x, tr.pos.y, tr.pos.z);
+        view.place(f, from + i / 60, 1 / 60);
+      }
+      return ROLLING.gone;
+    };
+    const was = second(0);
+    expect(ROLLING.wheels).toHaveLength(4);
+    expect(second(1) - was).toBeCloseTo(7, 1);
   });
 
   it('has the driver and one who comes along with their hands and feet where they are held', () => {

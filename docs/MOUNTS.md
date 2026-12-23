@@ -92,6 +92,12 @@ landed blow is about -18; round 61 put the whole ride one notch, 6 dB, down, and
 below full scale, a walking hoofbeat under a gallop's and above a footfall: `tests/mountAudio.test.ts`, `tests/rideSound.test.ts`. A
 recorded set can replace the recipes later without changing when they play.
 
+## How they are heard (2026-12-23)
+
+Asked: "improve the sound design of both mounts dramatically". The horse's hooves, the wagon's wheels, knocks and creaks and the car's crank,
+engine, gears, brakes and exhaust are recordings of real ones now, chosen by the ground under them and tied to what is seen: docs/SOUND.md,
+"Real wheels, real hooves, a real engine". The demo ships the wagon's sounds and not the car's.
+
 ## Turning (round 52)
 
 A horse-drawn rig follows a circle (`systems/mountSteer.ts`, numbers in `MOUNT_TURNING`): the tightest circle

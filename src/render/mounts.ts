@@ -53,6 +53,8 @@ export interface MountVisual {
   hooves?: readonly THREE.Object3D[];
   /** 0..1: how hard the wheels are held. */
   readonly brake?: number;
+  /** Metres its wheels have rolled, by which the road under them is told (rigSprings.ts). */
+  readonly gone?: number;
   /** The lamps whose light falls on the world about it. */
   lamps?: readonly MountLamp[];
   materials: THREE.ShaderMaterial[];
@@ -176,7 +178,7 @@ export function createMount(id: MountId): MountVisual {
 function onModels(b: MountBuilder, root: THREE.Group, model: ModelledMount): MountVisual {
   let distance = 0, cycle = 0;
   return {
-    root, seat: model.seat, holds: model.holds, mate: model.mate, wheels: model.wheels, hooves: model.hooves, get brake() { return model.brake; }, lamps: model.lamps, back: model.back, materials: b.materials,
+    root, seat: model.seat, holds: model.holds, mate: model.mate, wheels: model.wheels, hooves: model.hooves, get brake() { return model.brake; }, get gone() { return distance; }, lamps: model.lamps, back: model.back, materials: b.materials,
     holdReins: (hands, cue) => model.holdReins(hands, cue),
     update({ time, dt, speed, turn = 0, bend = 0, ground, cycle: ridden, cue = CALM, idleToss, rider = false }) {
       const step = Math.max(0, Math.min(0.1, dt)), pace = Math.max(0, speed);

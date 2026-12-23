@@ -1,14 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MOUNT_TRAVERSAL, type MountId } from '../src/data/mounts';
 import { MOUNT_MIX, hoofBeat, type Ground } from '../src/data/mountSounds';
-import { CAR_CUES, RIDE_EAR, RIDE_WHEELS } from '../src/data/rideTuning';
+import { CAR_CUES, ENGINE_LOOPS, HOOF_FALLS, RIDE_EAR, RIDE_LOOPS, RIDE_ROAD, RIDE_WHEELS, WHEEL_FEEL } from '../src/data/rideTuning';
 import type { Sound } from '../src/data/sounds';
+import { SAMPLE_SETS } from '../src/data/samples';
 import { createCarCues } from '../src/render/audio/carAudio';
+import { engineBlend } from '../src/render/audio/carEngine';
 import { bedTargets, type BedTargets } from '../src/render/audio/mountBed';
 import { airAgainst, createMountAudio, hoofAccent, type RideWorld } from '../src/render/audio/mountAudio';
 import { settleAfresh, settleRide, settleShare } from '../src/render/audio/rideEar';
 import { RIDE_TEXTURE, engineTexture, wheelTexture } from '../src/render/audio/rideTextures';
 import { ringLow, stream } from '../src/render/audio/rainTexture';
+import { CAR, WAGON, roadLift, stoneMet } from '../src/render/rigSprings';
+import { ROLLING } from '../src/render/rolling';
 import { createGame } from '../src/systems/game';
 import { cyclesFor, gaitAt, touchdowns } from '../src/systems/mountGait';
 
@@ -158,7 +162,7 @@ describe('a long ride, heard', () => {
 
   it('a car standing with its engine running settles further than one under way', () => {
     const r = ride('automobile');
-    r.advance(60, 0);
+    r.advance(170, 0); // (its start has been heard, and the engine has come in under it)
     const first = r.beds.at(-1)!.engine;
     r.advance(45 * 60, 0);
     expect(r.beds.at(-1)!.engine / first).toBeCloseTo(RIDE_EAR.floor.idle, 2);
@@ -268,5 +272,124 @@ describe("the car's cues: a gear going up, a short burble on lifting off, the br
     expect(stop.filter((p) => p.key.endsWith(':shift'))).toEqual([]);
     const away = drive(ramp(0, gallop, 0.5, 8.2), 4);
     expect(away.filter((p) => p.key.endsWith(':shift')).length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('what is heard is what is there (2026-12-23: "improve the sound design of both mounts dramatically")', () => {
+  const thumps = (heard: Heard[]): Heard[] => heard.filter((h) => h.key.endsWith(':thump'));
+  afterEach(() => void Object.assign(ROLLING, { wheels: [], gone: 0, serial: 0 }));
+
+  it('each ground has a hoof of its own among the recordings, dull on snow and bright on stone', () => {
+    for (const [kind, fall] of Object.entries(HOOF_FALLS)) {
+      expect(SAMPLE_SETS[fall.set], kind).toBeDefined();
+      expect(SAMPLE_SETS[fall.set].files.length, kind).toBeGreaterThanOrEqual(kind === 'water' ? 3 : 6); // (the shallows' are a boot's, under the code's splash)
+      if (fall.over) expect(SAMPLE_SETS[fall.over.set], kind).toBeDefined();
+    }
+    expect(HOOF_FALLS.snow.lowpass).toBeLessThan(HOOF_FALLS.stone.lowpass / 3);
+    expect(new Set(['stone', 'dirt', 'mud', 'gravel', 'road'].map((k) => HOOF_FALLS[k as 'mud'].set)).size).toBe(5);
+  });
+
+  it('the stone the ear is told of is the one the picture lifts the wheel by', () => {
+    for (const rig of [WAGON, CAR]) for (const side of [1, -1]) {
+      let met = 0;
+      for (let d = 20; d < 400; d += 0.17) {
+        if (!stoneMet(rig, d, d + 0.17, side)) continue;
+        met++;
+        const peak = Math.max(...[0, 0.05, 0.1, 0.17].map((k) => roadLift(rig, d + k, side)));
+        expect(peak, `${d.toFixed(1)} m`).toBeGreaterThan(rig.stone * 0.4 - rig.road); // it stands on it
+      }
+      expect(met).toBeGreaterThan(380 / rig.stones - 3); // one a stretch, none told twice
+      expect(met).toBeLessThan(380 / rig.stones + 3);
+    }
+  });
+
+  it('while the picture rolls its wheels, a knock is a stone gone over, and the hind wheel follows it softer', () => {
+    vi.spyOn(Math, 'random').mockImplementation(seeded(5));
+    const r = ride('grey');
+    const v = MOUNT_TRAVERSAL.cruise;
+    const base = WAGON.fore.z - WAGON.hind.z;
+    const at: { frame: number; stone: boolean }[] = [];
+    for (let i = 0; i < 40 * 60; i++) {
+      const was = ROLLING.gone;
+      Object.assign(ROLLING, { gone: was + v / 60, serial: ROLLING.serial + 1, wheels: [{}, {}, {}, {}] });
+      const n = thumps(r.heard).length;
+      r.advance(1, v);
+      const fresh = thumps(r.heard).slice(n);
+      for (const h of fresh) at.push({ frame: h.frame, stone: [1, -1].some((side) => stoneMet(WAGON, was + base, ROLLING.gone + base, side) > 0) });
+    }
+    const heard = thumps(r.heard);
+    expect(heard.length).toBeGreaterThan(10);
+    expect(heard.length % 2 === 0 || at.at(-1)!.stone).toBe(true);
+    for (let k = 0; k + 1 < heard.length; k += 2) {
+      expect(at[k]!.stone, `knock ${k}`).toBe(true);
+      expect(heard[k + 1]!.gain).toBeLessThan(heard[k]!.gain);
+      expect((heard[k + 1]!.frame - heard[k]!.frame) / 60).toBeCloseTo(base / v, 1);
+    }
+  });
+
+  it('a log gone over is a knock and a rattle, once for both wheels of an axle, and harder for a harder blow', () => {
+    const jolt = (force: number): Heard[] => {
+      const r = ride('automobile');
+      r.advance(200, 3);
+      r.heard.length = 0;
+      for (const side of [1, -1]) r.g.events.emit('MountJolt', { at: { x: 0, y: 0, z: 0 }, force, ahead: 1, side });
+      r.advance(1, 3);
+      return r.heard.filter((h) => h.key.endsWith(':jolt'));
+    };
+    const [soft, hard] = [jolt(0.1), jolt(1)];
+    expect(soft.length).toBe(1);
+    expect(hard.length).toBe(1);
+    expect(hard[0]!.gain).toBeGreaterThan(soft[0]!.gain * 2);
+  });
+
+  it('the timber creaks as it is loaded: a turn is heard at once when one is due, a long straight waits and gives a small one', () => {
+    const creaks = (turn: number): Heard[] => {
+      vi.spyOn(Math, 'random').mockImplementation(seeded(11));
+      const r = ride('grey');
+      r.advance(90, MOUNT_TRAVERSAL.cruise); // (its setting off is a load of its own)
+      r.g.player.mount.yawRate = turn;
+      r.advance(40 * 60, MOUNT_TRAVERSAL.cruise);
+      return r.heard.filter((h) => h.key.endsWith(':creak') && h.frame > 90);
+    };
+    const [straight, round] = [creaks(0), creaks(0.9)];
+    expect(round[0]!.frame).toBeLessThan(straight[0]!.frame - RIDE_ROAD.wait * 60 * 0.8);
+    expect(round[0]!.gain).toBeGreaterThan(straight[0]!.gain * 1.3);
+  });
+
+  it('the crank and the catch are heard before the running engine, which comes in at once if it is driven off', () => {
+    const r = ride('automobile');
+    r.advance(30, 0);
+    expect(r.beds.at(-1)!.engine).toBe(0);
+    r.advance(150, 0);
+    expect(r.beds.at(-1)!.engine).toBeGreaterThan(0);
+    const away = ride('automobile');
+    away.advance(30, 6);
+    expect(away.beds.at(-1)!.engine).toBeGreaterThan(0);
+  });
+
+  it("the recorded engine crosses from loop to loop at one loudness, never read far from its own speed", () => {
+    for (let hz = 18; hz <= 90; hz += 0.5) {
+      const share = engineBlend(hz);
+      expect(share.reduce((s, v) => s + v * v, 0)).toBeCloseTo(1, 6);
+      share.forEach((v, k) => {
+        if (v < 0.1) return;
+        const rate = hz / ENGINE_LOOPS.files[k]![1];
+        expect(rate, `${hz} Hz`).toBeGreaterThan(0.6);
+        expect(rate, `${hz} Hz`).toBeLessThan(1.6);
+      });
+    }
+    expect(engineBlend(ENGINE_LOOPS.files[1]![1])[1]).toBeCloseTo(1, 6);
+  });
+
+  it('snow swallows the wheels, gravel is bright, grass brushes by; a road and the shallows are themselves whatever lies about them', () => {
+    const on = (kind?: 'snow' | 'gravel' | 'grass' | 'dirt') => bedTargets('grey', 7, 'dirt', { kind });
+    expect(on('snow').rollHz).toBeLessThan(on('dirt').rollHz * 0.6);
+    expect(on('snow').roll).toBeLessThan(on('dirt').roll);
+    expect(on('gravel').rollHz).toBeGreaterThan(on('dirt').rollHz);
+    expect(on('grass').brush).toBeGreaterThan(0);
+    expect(on().brush).toBe(0);
+    expect(bedTargets('grey', 7, 'road', { kind: 'grass' }).brush).toBe(0);
+    for (const f of Object.values(WHEEL_FEEL)) expect(f!.gain).toBeLessThanOrEqual(1.25);
+    expect(Object.keys(RIDE_LOOPS.wood).sort()).toEqual([...GROUNDS].sort());
   });
 });

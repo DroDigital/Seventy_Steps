@@ -1650,3 +1650,12 @@ and WakingA, whose workers were stopped by a usage limit, as they stood, then ag
 - The footprint is each mount's own now, so the car fits where the wagon does not. Pace, turning and stamina are still one shared object: the paid car is no faster.
 - Knee-high things are gone over by a mount alone. On foot, and to every creature, they are as solid as they were.
 - The steering round a tree gives way to a wide thing: it is a horse that sees a trunk, not one that finds its own road round a house.
+
+## 2026-12-23, the mounts heard as themselves (docs/SOUND.md, "Real wheels, real hooves, a real engine")
+
+- Recordings lead and the code's sounds go under them, where it was the other way about. All CC0 from Freesound; no dependency added (`tools/mount_sounds.py` wants `av numpy scipy`, as the other cutters do).
+- Not louder and not busier: rides had been called "too loud and annoying after some time", so both come out level with or under what they were, with the same count of knocks and creaks. What changed is when they come.
+- A knock waits for a stone the picture shows, and a creak for a load. If the picture is not drawn, both come as they did.
+- An engine recording played faster is a toy's. Its explosions are laid closer together instead, at four speeds.
+- Two recordings were left out because their makers' names could not be confirmed for the credits: a leather creak (the harness keeps the code's) and two hooves on concrete.
+- No horn, and no breath at every stride: neither was asked for, and a voice every second had been called unrealistic.
