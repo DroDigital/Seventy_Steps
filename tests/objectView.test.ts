@@ -27,8 +27,10 @@ const RELIEF: ReadonlySet<string> = new Set(['trim', 'pane', 'dressing']); // (2
  * Round 125: what grows is leaf cards cut out of the atlas, drawn from both sides and crossing one another and the boughs that hold them,
  * as a crown's clumps always did: it is not a surface this audit can hold. And a library tree's bark is one mesh whose boughs leave their
  * parents (and roots the flared foot) through its skin, a darker collar at the join: its own skins crossing there are a join, not a fight.
+ * (2026-12-23: by the name of its bark too, `bark` and no longer `wood` since 2026-12-22. None was met in that day only because the scatter of
+ * rays passed them by: four times as many found the same joins in the trees as they were.)
  */
-const GROWS = (key: string, kind: string): boolean => key.includes('foliage:') || ((kind === 'tree' || kind === 'pine') && /^wood:(\S+) ~ wood:\1 /.test(key));
+const GROWS = (key: string, kind: string): boolean => key.includes('foliage:') || ((kind === 'tree' || kind === 'pine') && /^(wood|bark):(\S+) ~ \1:\2 /.test(key));
 
 beforeAll(loadFlora); // (the trees, conifers and bushes are the flora library's)
 
