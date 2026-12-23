@@ -79,7 +79,7 @@ export const martins: PlaceFn = (c: Court, h: House) => {
 
   // what the sea left and the men: a hull on its ribs in the shallows with a rowboat and a canoe afloat, an anchor against the sea wall, barrels, pallets, a stack of barricades for a breakwater
   c.add('px_hull', -32.4, -10.8, { yaw: 1.5708 + 0.1, s: 1.2, y: bedY + 0.1, tint: [0.4, 0.34, 0.28], keep: 0.5 });
-  c.add('rowboat', -31.6, 13.4, { yaw: 0.35, s: 1.2, y: surfY, ...SALTED });
+  c.add('rowboat_afloat', -31.6, 13.4, { yaw: 0.35, s: 1.2, y: surfY, ...SALTED });
   c.add('nt_canoe', -32.6, 9.2, { yaw: 1.2, s: 1.2, y: surfY, ...SALTED });
   c.add('nt_canoe', 17, 30.5, { yaw: 0.7, s: 1.2, ...SALTED }); // (one is drawn up on the sand)
   c.add('wreck', -B - 9, -16, { yaw: 1.2, s: 0.6, tint: [0.4, 0.36, 0.3], keep: 0.5 }); // out on the sand beyond the sea wall, what the tide left, seen over it

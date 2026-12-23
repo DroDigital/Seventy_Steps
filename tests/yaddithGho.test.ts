@@ -13,6 +13,7 @@ import { LOOKS, type Look } from '../src/data/looks';
 import { getEntity } from '../src/data/registry';
 import { DUNGEON } from '../src/data/tuning';
 import { CRYPT } from '../src/data/yaddithGho';
+import type { Particles } from '../src/render/particles';
 import { createFightViews } from '../src/render/fightViews';
 import { fogOf } from '../src/render/volumetricFog';
 import { ANOMALY_HUES, luma, rgbToHsv } from '../src/render/palette';
@@ -244,7 +245,7 @@ describe('the lava that runs out of it', () => {
     for (const [id, lava] of [['ghatanothoa', true], ['yeb', false]] as const) {
       const b = bossGame(id);
       const scene = new THREE.Scene();
-      const views = createFightViews(scene, b.g);
+      const views = createFightViews(scene, b.g, {} as Particles);
       const pool = spawnPool(b.g, b.boss, 'enemy', b.g.ecs.c.transform.get(b.boss)!.pos, { radius: 1.35, life: 180, tick: 24, damage: 1, fire: true });
       views.update(0, 0);
       const drawn = scene.children.find((o) => o.name === 'lava');

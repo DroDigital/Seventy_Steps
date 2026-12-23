@@ -59,6 +59,7 @@ import { createWayAudio } from './wayAudio';
 import { createTrapAudio } from './trapAudio';
 import { STORM_MIX, thunderRoll } from '../../data/stormSounds';
 import { createMountAudio } from './mountAudio';
+import { createShipAudio } from './shipAudio';
 import { createMountBed } from './mountBed';
 import { createVarier } from './vary';
 import { createSampler, setFiles } from './sampler';
@@ -143,6 +144,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
     return playSound(e, varier(key, sound, o.vary ?? 1), { gain: gain * (o.gain ?? 1) * (o.level ?? 1) * under, pan: at ? pan : o.pan ?? pan, pitch: o.pitch, lowpass: at ? lowpass : undefined });
   };
   const mounts = createMountAudio(g, recipe, sampler, createMountBed(e)); // round 50: a ride heard, the hoofbeats the gait's own
+  const ship = __DEMO__ ? null : createShipAudio(e, g, recipe, (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o), place); // 2026-12-23: the Alert
   createStormAudio(g, recipe, (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o)); // round 52: a bolt on the ground, its ring and its crack
   createTrapAudio(g, recipe); // 2026-11-27: the dungeons' traps, their warnings and strokes
   createWayAudio(g, recipe, (set, at, o = {}) => recorded(set, at, at ? AUDIO.eventRange : 1, o)); // round 62: the wards, vents and waves of a way, and what is heard under its omens
@@ -363,7 +365,11 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
       dread.update(seconds, paused);
       drones.update(fx, seconds);
       atmosphere.update(fx, seconds, camera, paused);
-      if (paused) return void mounts.pause();
+      if (paused) {
+        ship?.pause();
+        return void mounts.pause();
+      }
+      ship?.update(dt);
       mounts.update(dt, seconds, { time: worldUniforms.uTime.value, wind: worldUniforms.uWind.value, wet: wetness.value }); // (2026-11-28: the ride's air is the world's wind against it, and a soaked ground splashes)
       if (HEART.beats !== lastBeat) { // near death, the heart (round 14; hurtFx.ts and the health bar keep to it), louder as it nears the end (round 23)
         lastBeat = HEART.beats;

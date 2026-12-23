@@ -11,6 +11,7 @@ import type { AssemblyRecipe, Squeeze, Tier } from '../data/schema';
 import type { DifficultyId, LevelId, UpgradeId } from '../data/tuning';
 import type { WeaponId } from '../data/weapons';
 import type { Collider, CollisionWorld } from '../world/colliders';
+import type { HelmHand } from './boat';
 import type { CameraRig } from './camera';
 import type { Bolt, Fight, Hazard, Mark, Prop, Reality, Wave } from './fightTypes';
 import type { Band, GameEvents } from './gameEvents';
@@ -310,6 +311,7 @@ export interface Pilot {
   difficulty: DifficultyId; // chosen when the dream began, never after (round 38; data/playTuning.ts)
   cycle: number; // the journey through the dream, 0 the first (NG+, cycles.ts; round 12)
   steady: number; // frames left in which a swallow of Laudanum holds the mind: no sanity lost to auras, roars, gazes or the void
+  helm?: HelmHand; // at the Alert's wheel: what their hand asks of her (signatures/alert.ts)
   mended: number; // frames left in which a shot of Reagent holds the body: lingering hurts (pools, the void) do no harm
   escape: number; // (2026-12-04) the frame until which no foe's blow lands: staggered by one, and a breath to roll after (systems/escape.ts)
   listening: Entity | null; // the person talked with: they face them and the camera frames them until they move (round 12; round 68: or until the hand takes the camera, `glance`; looking about no longer ends the talk)

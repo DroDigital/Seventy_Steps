@@ -152,6 +152,10 @@ export const SAMPLE_SETS = {
   cthulhuPeel: set(takes('cthulhu_peel', 2), 0.75, [0.5, 0.58]),
   cthulhuBurst: set(takes('cthulhu_burst', 2), 1, [0.5, 0.56]),
   cthulhuSeethe: set(takes('cthulhu_seethe', 2), 0.7, [0.55, 0.62]),
+  // The Alert's (2026-12-23; the same): her whistle out of the fog, the brass gun in her bows, her side stove in.
+  alertWhistle: set(takes('alert_whistle', 2), 0.7, [0.96, 1.02]),
+  alertGun: set(takes('alert_gun', 2), 1, [0.92, 1.02]),
+  alertStove: set(takes('alert_stove', 2), 0.9, [0.8, 0.95]),
   // Bokrug's waking and the Great Ones' change (2026-12-22, Phase 16d; the same): the stone of him straining and cracking across, the bellow he wakes on, his fin going up web by web; the wind of the sky under the dancer's gown, and its howl
   bokrugStrain: set(takes('bokrug_strain', 1), 0.85, [0.93, 1.02]),
   bokrugCrack: set(takes('bokrug_crack', 1), 1, [0.94, 1.03]),

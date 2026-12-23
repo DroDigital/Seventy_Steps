@@ -17,10 +17,11 @@ import type { XZ } from '../core/geom';
 import { yawOf } from '../core/geom';
 import type { ArenaChange } from '../data/schema';
 import { REACTIONS } from '../data/moves';
-import { BOSS, CTHULHU, REALITY, SHUB, YOG } from '../data/tuning';
+import { BOSS, REALITY, SHUB, YOG } from '../data/tuning';
 import type { Collider } from '../world/colliders';
 import { createActor } from './actions';
 import type { Fight, Game, Prop } from './components';
+import { launch } from './signatures/alert';
 
 /** `n` points evenly round the arena at `share` of its radius, the first toward +z. */
 export function ring(f: Fight, n: number, share: number): XZ[] {
@@ -68,13 +69,12 @@ const CHANGES: Readonly<Record<ArenaChange, (g: Game, e: Entity, f: Fight) => vo
     for (const p of ring(f, BOSS.monoliths, BOSS.monolithShare)) f.props.push(monolith(g, e, p));
   },
   ship: (g, e, f) => {
-    // on the far side of the arena from Cthulhu (round 60: she came in at its north, and the god stood between her and a person as often as not)
-    const at = g.ecs.c.transform.get(e)!.pos;
-    const me = g.ecs.c.transform.get(g.player.id)?.pos ?? at;
-    const [dx, dz] = Math.hypot(f.arena.x - at.x, f.arena.z - at.z) > 1 ? [f.arena.x - at.x, f.arena.z - at.z] : [me.x - f.arena.x, me.z - f.arena.z];
-    const [r, t] = [f.arena.radius * CTHULHU.shipShare, Math.atan2(dx, dz)];
-    const p = { x: f.arena.x + Math.sin(t) * r, z: f.arena.z + Math.cos(t) * r };
-    f.props.push(spawnProp(g, e, 'ship', p, yawOf(f.arena.x - p.x, f.arena.z - p.z)));
+    if (__DEMO__) return; // (his is not in it)
+    // out of the fog on the far side of the arena from Cthulhu (round 60: she came in at its north, and the god stood between her and a person as often as not)
+    const boat = launch(g, e, f);
+    const ship = spawnProp(g, e, 'ship', boat.from, yawOf(f.arena.x - boat.from.x, f.arena.z - boat.from.z));
+    g.ecs.c.prop.get(ship)!.boat = boat;
+    f.props.push(ship);
   },
   roots: (g, e, f) => {
     for (const p of ring(f, SHUB.roots, SHUB.share)) f.props.push(root(g, e, p));

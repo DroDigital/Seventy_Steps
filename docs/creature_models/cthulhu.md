@@ -69,8 +69,8 @@ bladder and the “venomous seething” as he draws together again. The field no
   the head and feelers are near a blade’s reach and he hauls himself on his arms. Clips `…@1` carry the wings half open, clips
   `…@2` the body sunk; the trunk’s part is named `stalk…`, so that it keeps you off only once it stands in the ground. One
   body for all three.
-- **The Alert** (`signatures/cthulhu.ts`): taken at the helm she runs him down at 14 m/s, and for 150 frames he bursts and
-  draws together again. Today that is his stagger. Give it a clip of its own, `burst`: the head splits like a bladder, the
+- **The Alert** (`signatures/cthulhu.ts`; since 2026-12-23 `signatures/alert.ts`: she is steered, and must take him head on at
+  8.5 m/s or more): taken at the helm she runs him down at 14 m/s, and for 150 frames he bursts and draws together again. Today that is his stagger. Give it a clip of its own, `burst`: the head splits like a bladder, the
   green cloud goes up, the pieces hang and creep back, and he is whole as R’lyeh sinks.
 - No blood at either change: nothing has wounded him.
 - The fall keeps its 5.4 / 3.4 s, his “I will dream you... again.” and the black from 6.4 s. `bossDeathsDeep.ts` boils him
@@ -364,7 +364,7 @@ the game's own camera, close to him, his head and the whole of his arms are abov
 his longer warnings are read from the feet, the shins and the marks on the ground is for a player to say. The frame's cost I know by count
 alone (at most 141 draw calls
 and some 620,000 triangles with him, his two star-spawn and the *Alert* in the court; the spec allows 150 calls); I have no graphics card to time it on. The water he sinks into hardly reads as water under the court's mist. It is the same
-flood four other fights stand in, and I left it as it was.
+flood four other fights stand in, and I left it as it was. (Mended with the boats, 2026-12-23: `render/floodWater.ts`.)
 
 ## Proof sheets (in the running game)
 
@@ -379,3 +379,4 @@ flood four other fights stand in, and I left it as it was.
 - [cthulhu_blows.png](cthulhu_blows.png): his blows as they play there, five frames of each
 - [cthulhu_phase.png](cthulhu_phase.png): the change at two thirds of his life with the two star-spawn, the change at one third, the *Alert*'s
   bows through his head, and his end
+- [cthulhu_alert.png](cthulhu_alert.png): the *Alert* as she is since 2026-12-23: lying to, under way, her stem in him, and his head bursting

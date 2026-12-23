@@ -244,7 +244,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const marks = createBloodPools(scene, (x, z) => game.world.ground(x, z)); // round 113: what lies on the ground and the water a moment: blood, spatter, a wader's rings
   const blood = createBlood(game, particles, marks);
   const creatures = createCreatureViews(scene, game, await spriteAtlas((p) => veil.progress(0.1 + 0.4 * p)), createGore(game, blood), blood); // and a blade's cut
-  const fights = createFightViews(scene, game);
+  const fights = createFightViews(scene, game, particles, lights);
   const fxController = createFxController(game);
   const audio = createGameAudio(shell.engine, shell.drones, game);
   audio.warm(); // the realm's track decoded while the theme plays, to come in as it sinks

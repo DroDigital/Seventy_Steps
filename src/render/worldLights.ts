@@ -168,7 +168,8 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
       beginHeard(); // round 80: the nearest in earshot, for the sound of them (audio/hearth.ts); one in the next room is heard dulled, so these are `near`, not `seen`
       for (const n of near) {
         if (n.d > HEARTH.reach) break;
-        if (n.s.kind !== 'window' && !pushHeard(n.s, n.d, n.v, waver(n.s, LIGHTS.kinds[n.s.kind].flicker, time))) break; // (a lit window is mute)
+        const { kind } = n.s;
+        if (kind !== 'window' && kind !== 'ship' && !pushHeard({ x: n.s.x, y: n.s.y, z: n.s.z, kind }, n.d, n.v, waver(n.s, LIGHTS.kinds[n.s.kind].flicker, time))) break; // (a lit window is mute, and a ship's lantern)
       }
       const reach = Math.min(LIGHTS.reach, seen[LAMP_SLOTS]?.d ?? Infinity); // the next in line is at nothing
       casters.length = 0;

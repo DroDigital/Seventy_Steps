@@ -256,6 +256,11 @@ export function driveBot(g: Game, boss: Entity, frames: number, stopAtHit = fals
       dodgeIn = 70 + Math.floor(rng() * 60);
     }
     if (style.resources && !want.has('light') && !want.has('heavy') && !want.has('heal') && !cover && !out && stamina > 60) want.add('block');
+    if (g.player.helm) { // at the Alert's wheel: full ahead, the wheel let come round to it by herself, the bow gun as it is loaded
+      Object.assign(f, { moveX: 0, moveY: 0 });
+      want.clear();
+      if (frame % 30 === 0) want.add('light');
+    }
     // A tap queues the dodge on release; another action must not overwrite it while it waits to start.
     if (held.has('dodge')) f.moveX = dodgeDirection;
     if (want.has('dodge') || held.has('dodge') || g.player.buffer.action === 'dodge') for (const b of ['light', 'heavy', 'shoot', 'item', 'heal', 'block'] as const) want.delete(b);

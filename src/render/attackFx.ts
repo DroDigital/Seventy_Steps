@@ -65,14 +65,14 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx, eyes: P
   };
 
   g.events.on('BoltLoosed', ({ owner, at, vel, fire, conjured }) => {
-    if (fire || !near(at) || isQuiet(g, owner)) return; // (a creature that is not a horror draws its own: foeFx.ts)
+    if (fire || !near(at) || owner === g.player.id || isQuiet(g, owner)) return; // (the Alert's gun: boats/alertFx.ts) // (a creature that is not a horror draws its own: foeFx.ts)
     const { look, el, lit } = style(owner);
     flash(fx, el, { ...at, y: at.y - 0.4 }, 0.5, look, 0.4, lit);
     const sp = Math.hypot(vel.x, vel.z) || 1;
     for (let i = 0; i < 5; i++) fx.spawn({ x: at.x, y: at.y, z: at.z, vx: (vel.x / sp) * rand(4, 9) + rand(-1.5, 1.5), vy: rand(-0.5, 1), vz: (vel.z / sp) * rand(4, 9) + rand(-1.5, 1.5), life: 0.25, size: 0.2, color: conjured ? look.mind : look.core, colorEnd: look.line, glow: true, shape: 'streak', stretch: 0.14, hold: 0.3 });
   });
   g.events.on('BoltLanded', ({ owner, faction, at, vel, on, radius, fire, conjured }) => {
-    if (fire || !near(at)) return;
+    if (fire || !near(at) || owner === g.player.id) return;
     const lit = faction === 'enemy' && owner !== g.player.id; // (the bolt's own faction: its owner may be gone by now)
     if (isQuiet(g, owner)) { // (a creature that is not a horror draws its own: foeFx.ts; its bolt still lights what it lands on, as a foe's does)
       if (lit && on !== 'spent') glow(at, (conjured ? radius * 0.6 : radius) * 1.2, attackLook(g, owner), 0.3);

@@ -219,7 +219,7 @@ export const SKY = {
   farKnee: 26, // degrees: below this a far silhouette fills the sky it truly would
 };
 
-export type LightKind = 'lamp' | 'window' | 'fire' | 'torch' | 'sigil';
+export type LightKind = 'lamp' | 'window' | 'fire' | 'torch' | 'sigil' | 'ship';
 
 export interface LightDef {
   color: Vec3;
@@ -250,6 +250,7 @@ export const LIGHTS = {
     window: { color: [1, 0.76, 0.48], strength: 1.1, range: 6.5, halo: 0.9, haloGain: 0.38, flicker: 0 }, // a warm patch on the wall and ground before it
     fire: { color: [1, 0.66, 0.36], strength: 1.8, range: 9, halo: 1.1, haloGain: 0.45, flicker: 0.2 },
     torch: { color: [1, 0.72, 0.42], strength: 1.1, range: 6.5, halo: 0.65, haloGain: 0.4, flicker: 0.1 }, // local warm pools, with dark stone between sconces
+    ship: { color: [1, 0.8, 0.52], strength: 2, range: 11, halo: 0.8, haloGain: 0.42, flicker: 0.05 }, // a ship's lantern (the Alert's): it moves, so it casts no shadow, and it is mute
     // A lit Elder Sign: a pale violet light, too grey to count as an anomaly hue, so madness's colour
     // isolation never floods its ground (playtest round 12); its halo and carving keep Cosmic Purple.
     sigil: { color: [0.8, 0.72, 1], strength: 1.1, range: 8, halo: 1.3, haloGain: 0.3, haloColor: [0.62, 0.26, 1], flicker: 0 },

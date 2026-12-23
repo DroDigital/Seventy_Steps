@@ -184,7 +184,8 @@ vec4 fogAlong(vec2 uv, float jitter) {
   light += halo;
   for (int i = 0; i < ${LAMP_SLOTS}; i++) {
     vec4 l = uLamps[i];
-    if (l.w > 0.0) light += glowAlong(uCamPos, dir, len, l.xyz, uLampColors[i] * uFogGlow, l.w, k, uLampAim[i], uLampPlane[i]);
+    float faint = uLampAim[i].w < 0.0 ? -uLampAim[i].w : 1.0; // (a ship's lanterns, many and close together, light her and hardly the mist)
+    if (l.w > 0.0) light += faint * glowAlong(uCamPos, dir, len, l.xyz, uLampColors[i] * uFogGlow, l.w, k, max(uLampAim[i], vec4(-1.0, -1.0, -1.0, 0.0)), uLampPlane[i]);
   }
   return vec4(light, through);
 }

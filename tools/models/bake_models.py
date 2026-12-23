@@ -27,7 +27,7 @@ MODELS = {
     'pine_crooked': ('graveyard', 'pine-crooked', 1, 7.0),
     'rocks_tall': ('graveyard', 'rocks-tall', 1, 2.4), 'candles': ('graveyard', 'candle-multiple', 1, 0.45), 'bench': ('graveyard', 'bench-damaged', 0, -2.0),
     # Pirate Kit
-    'wreck': ('pirate', 'ship-wreck', 0, -17), 'rowboat': ('pirate', 'boat-row-small', 0, -4.6), 'barrel': ('pirate', 'barrel', 1, 1.0),
+    'wreck': ('pirate', 'ship-wreck', 0, -17), 'barrel': ('pirate', 'barrel', 1, 1.0),
     'chest': ('pirate', 'chest', 0, 0.9), 'rocks_sand_a': ('pirate', 'rocks-sand-a', 1, 4.0), 'rocks_sand_b': ('pirate', 'rocks-sand-b', 1, 4.5),
     # Nature Kit
     'log': ('nature', 'log', 0, -3.2),

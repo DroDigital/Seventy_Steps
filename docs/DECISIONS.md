@@ -5491,3 +5491,33 @@ and what was invented where the tales are silent:
 - `tests/modelMorphs.test.ts` holds that he is woken in his second phase alone and stone again as he falls, and that its face is stern from the change
   on and its eyes lit in the glance alone; `bossDeaths` that three horrors set into stone; `modelActs` and `modelDrapeBuilt` name both.
 - **New**: `tests/blowAir.test.ts` (streams, the eclipse, and the look that leaves the eyes).
+
+### The boats: the *Alert*, and the rowing boat (2026-12-23, asked by the author: "improve the boats model and mechanics")
+
+- **What was meant, taken as both.** The game had one boat that is used, the *Alert* of Cthulhu's last phase (seven boxes on a rail: taken, she ran at
+  him by herself), and one that is only looked at, the `rowboat` of the shores. Both are made anew. The wrecks and canoes are scenery of other kits.
+- **The *Alert* is built in code** (`render/boats/`), from two photographs and a half-model of steam yachts of her years at Royal Museums Greenwich
+  (G01344, G02099, F8919) and the tale's own words: clipper stem and counter stern, a raised after deck with the wheel, deckhouse, one raked funnel,
+  two bare masts, a boat in the davits, "a peculiarly heavy battery of brass cannon". Twenty metres, some 17,000 triangles, six drawn meshes.
+- **She is steered** (`systems/boat.ts`, `signatures/alert.ts`, `data/alertTuning.ts`). An order to the engine stands until another is given; steam
+  mounts from the banked fires; the rudder bites as she gathers way; a hard turn costs her speed. With no hand on the wheel she still comes round to
+  him, so whoever only wants to run him down can stand at the wheel and do that.
+- **The camera at her wheel looks a little across her keel** (`ALERT.view.aside`, 18°). From dead astern her masts, funnel and smoke stood in front of
+  his head, and it could not be seen to burst.
+- **The ram has to be earned.** Head on (42°) and at 8.5 m/s or more she goes into him and he bursts, as before. Slow or askew she only shoulders him
+  (130 at the most) and is thrown back. Lesser things in her way are run down.
+- **The gun in her bows**: a ball every 170 frames, 62 of damage, only within 26° of her bows.
+- **No blow reaches the one at her wheel; her hull takes it.** Four stove in and she is driven off, and comes in again after 1500 frames. It was
+  safe aboard before only because the ride was three seconds.
+- **She has her own light.** Eight lanterns, a kind of their own (`ship`): they light her and the water, carry a tenth of their glow into the mist
+  (`BEAM.ship`), cast no shadows, mend nothing and make no sound of a hearth.
+- **The flood is water now, in every court it stands in** (`render/floodWater.ts`: Cthulhu's, Dagon's, Hydra's, Martin's): ripples, the sky, the moon
+  and the lamps in it. A flat sheet of colour could not float a ship. `docs/creature_models/cthulhu.md` had named that fault and left it.
+- **Her smoke is drawn solid** (`render/boats/smoke.ts`). The mist is laid over the picture by its depth, and the ordinary particles write none, so
+  that before a far, foggy ground they are drowned in the fog behind them.
+- **What she sounds like** (`data/shipSounds.ts`): the whistle, the gun and the stove-in side are recorded (ElevenLabs' sound effects, on the author's
+  paid plan, two takes each; `public/audio/CREDITS.md`). The engine's strokes and the telegraph's bell came out of the same model near silent and are
+  made in code, as the motor car's engine is; so is the rush of water along her side.
+- **The rowing boat is one model in two lies** (`render/boats/builtModels.ts`, `data/models/builtIndex.ts`): `rowboat`, heeled on her bilge with an oar
+  run out to the ground, and `rowboat_afloat`. Clinker planks, ribs, thwarts, rowlocks, 4.5 m by 1.7 (the old one was 4 m broad). It goes through
+  `modelKit.ts` as the baked models do, so that nothing that places one had to change; its painted planks keep 85% of their own colour.

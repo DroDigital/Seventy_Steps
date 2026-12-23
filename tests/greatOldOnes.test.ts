@@ -1,3 +1,4 @@
+import { ALERT } from '../src/data/alertTuning';
 import { describe, expect, it } from 'vitest';
 import { distXZ } from '../src/core/geom';
 import { CTHULHU, HASTUR, REALITY } from '../src/data/tuning';
@@ -57,7 +58,7 @@ describe('the great old ones (spec §3E)', () => {
     engage(b);
     calm(b);
     g.ecs.c.health.get(boss)!.hp = g.ecs.c.health.get(boss)!.max * 0.3; // (his last third)
-    steps(g, 1);
+    steps(g, 1 + ALERT.arrive + 1); // (she steams in out of the fog)
     const ship = fight.props.find((p) => g.ecs.c.prop.get(p)!.kind === 'ship')!;
     const at = g.ecs.c.transform.get(ship)!.pos;
     place(g, g.player.id, at.x + 2, at.z, 0);
@@ -81,6 +82,7 @@ describe('the great old ones (spec §3E)', () => {
     expect(fight.phase).toBe(2);
     const ship = fight.props.find((p) => g.ecs.c.prop.get(p)!.kind === 'ship')!;
     expect(ship).toBeDefined();
+    steps(g, ALERT.arrive + 1); // (she steams in out of the fog)
     const at = g.ecs.c.transform.get(ship)!.pos;
     place(g, g.player.id, at.x + 2, at.z, 0);
     expect(fightAction(g)?.label).toBe("take the Alert's helm");
@@ -92,7 +94,7 @@ describe('the great old ones (spec §3E)', () => {
     for (let i = 0; i < 600 && !rams.length; i++) steps(g, 1);
     expect(rams).toEqual([{ entity: boss }]);
     expect(g.ecs.c.health.get(g.player.id)!.hp).toBe(hp); // untouchable at the helm
-    expect(distXZ(g.ecs.c.transform.get(g.player.id)!.pos, g.ecs.c.transform.get(boss)!.pos)).toBeLessThan(g.ecs.c.body.get(boss)!.radius + CTHULHU.ram + 2);
+    expect(distXZ(g.ecs.c.transform.get(g.player.id)!.pos, g.ecs.c.transform.get(boss)!.pos)).toBeLessThan(g.ecs.c.body.get(boss)!.radius + ALERT.stem - ALERT.wheel[1] + 3); // at the wheel, her stem in it
     steps(g, CTHULHU.burst);
     expect(deaths).toEqual([expect.objectContaining({ entity: boss, killer: g.player.id })]);
     expect(titles.map((t) => t.text)).toEqual(['IT BURSTS', "IT REFORMS · R'LYEH SINKS"]);
