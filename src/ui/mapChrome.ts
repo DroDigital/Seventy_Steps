@@ -7,7 +7,9 @@
  * while the pointer is over it.
  */
 
+import { keyName } from '../core/bindings';
 import { t } from '../core/i18n';
+import { padButton } from './glyphs';
 import { canvasSerif, SERIF } from './hudKit';
 import { BONE, DIM, drawMark, type MarkKind, type MarkState } from './mapIcons';
 import type { Mark } from './mapMarks';
@@ -108,7 +110,7 @@ export function buildKey(panel: HTMLElement, startOpen: boolean, remember: (open
   const tab = el(root, 'div', '', `display:inline-flex;align-items:center;gap:7px;height:calc(24px * ${ui});padding:0 9px;background:#050506d0;border:1px solid #d9d0b833;cursor:pointer`);
   tab.setAttribute('role', 'button');
   el(tab, 'span', 'KEY', `pointer-events:none;letter-spacing:3px;font-size:calc(9px * ${ui});color:${DIM}`);
-  el(tab, 'span', pad ? 'X' : 'L', `pointer-events:none;border:1px solid ${BONE}55;border-radius:3px;padding:0 5px;font-size:calc(10px * ${ui});color:${BONE};background:#d9d0b81a`);
+  el(tab, 'span', pad ? padButton('x') : keyName('KeyL'), `pointer-events:none;border:1px solid ${BONE}55;border-radius:3px;padding:0 5px;font-size:calc(10px * ${ui});color:${BONE};background:#d9d0b81a`);
   const caret = el(tab, 'span', '', `pointer-events:none;font-family:${SERIF};font-size:calc(7px * ${ui});color:${DIM}`);
   let open = false;
   const set = (value: boolean): void => {
@@ -129,10 +131,10 @@ export function buildKey(panel: HTMLElement, startOpen: boolean, remember: (open
 
 /** What each key does, for the keyboard or for the pad: groups of keys and the words beside them. `realms`: more than one realm is known (mapRealms.ts), and a key turns between them. */
 export function hintsFor(pad: boolean, mapKey: string, realms = false): readonly (readonly [readonly string[], string])[] {
-  const turn: readonly (readonly [readonly string[], string])[] = realms ? [[pad ? ['L3'] : ['Q', 'E'], t('maphint.realm')]] : [];
+  const turn: readonly (readonly [readonly string[], string])[] = realms ? [[pad ? [padButton('l3')] : [keyName('KeyQ'), keyName('KeyE')], t('maphint.realm')]] : [];
   return pad
-    ? [[['LT', 'RT'], t('maphint.zoom')], [[t('keyname.leftStick')], t('maphint.aim')], [[t('keyname.rightStick')], t('maphint.pan')], [['R3'], t('maphint.lock')], [[t('keyname.dpad')], t('maphint.pick')], [['A'], t('maphint.travel')], [['LB', 'RB'], t('maphint.next')], ...turn, [['Y'], t('maphint.marker')], [['X'], t('maphint.key')], [['B'], t('maphint.close')]]
-    : [[[t('keyname.wheel'), '+', '−'], t('maphint.zoom')], [[t('keyname.drag'), 'WASD'], t('maphint.pan')], [['C'], t('maphint.findMe')], [[t('keyname.click'), 'Tab'], t('maphint.pick')], ...turn, [[t('keyname.rightClick'), 'F'], t('maphint.marker')], [[t('keyname.del'), t('keyname.backspace')], t('maphint.clear')], [['L'], t('maphint.key')], [[mapKey], t('maphint.close')]];
+    ? [[[padButton('lt'), padButton('rt')], t('maphint.zoom')], [[t('keyname.leftStick')], t('maphint.aim')], [[t('keyname.rightStick')], t('maphint.pan')], [[padButton('r3')], t('maphint.lock')], [[t('keyname.dpad')], t('maphint.pick')], [[padButton('a')], t('maphint.travel')], [[padButton('lb'), padButton('rb')], t('maphint.next')], ...turn, [[padButton('y')], t('maphint.marker')], [[padButton('x')], t('maphint.key')], [[padButton('b')], t('maphint.close')]]
+    : [[[t('keyname.wheel'), '+', '−'], t('maphint.zoom')], [[t('keyname.drag'), ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(keyName).join('')], t('maphint.pan')], [[keyName('KeyC')], t('maphint.findMe')], [[t('keyname.click'), 'Tab'], t('maphint.pick')], ...turn, [[t('keyname.rightClick'), keyName('KeyF')], t('maphint.marker')], [[t('keyname.del'), t('keyname.backspace')], t('maphint.clear')], [[keyName('KeyL')], t('maphint.key')], [[mapKey], t('maphint.close')]];
 }
 
 /** The row of keys along the bottom edge. */

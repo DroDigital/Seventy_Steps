@@ -13,7 +13,7 @@ import { canRaise } from '../systems/coopLife';
 import { aimPoint } from '../systems/lockOn';
 import { gauge, pipRow } from './gauges';
 import { glyph } from './glyphs';
-import { BLOOD, BONE, el, GOLD, LEAF, percent, SERIF, setStyle, setText } from './hudKit';
+import { BLOOD, BONE, el, flinch, GOLD, LEAF, percent, SERIF, setStyle, setText } from './hudKit';
 import { menuOpen } from './menuKit';
 import { softShade } from './softShade';
 import { PICTURE_LAYER, uiScale } from './uiScale';
@@ -26,7 +26,7 @@ export interface CoopHud {
 
 export function createCoopHud(g: Game): CoopHud {
   const root = el(`${PICTURE_LAYER};pointer-events:none;font:13px/1.4 ${SERIF};color:${BONE};text-shadow:0 0 3px #000,0 1px 2px #000c;z-index:1;display:none`);
-  const box = el('position:absolute;right:18px;bottom:52px;width:176px;transition:opacity .3s', '', root); // (at the lower right, over the counters: the lower left is the first steps' card)
+  const box = el('position:absolute;right:18px;bottom:74px;width:176px;transition:opacity .3s', '', root); // (at the lower right, over the counters: the lower left is the first steps' card)
   const head = el('display:flex;gap:8px;align-items:baseline;font-size:10px;letter-spacing:2px', '', box);
   el(`color:${GOLD};font-size:12px;letter-spacing:3px`, t('coop.tag'), head);
   const weapon = el('opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', '', head);
@@ -46,6 +46,9 @@ export function createCoopHud(g: Game): CoopHud {
   const promptText = el('', '', prompt);
   document.body.append(root);
   const v = new Vector3();
+  const theirs = (id: number): boolean => id === g.coop?.seat.id;
+  g.events.on('Refused', (e) => theirs(e.entity) && (e.want === 'stamina' ? flinch(st.parentElement!) : e.want === 'reagent' && flinch(reagent.row))); // as the host's do (ui/hud.ts)
+  g.events.on('DryFire', (e) => theirs(e.entity) && flinch(gun.row));
 
   return {
     update(camera, canvas, hidden) {

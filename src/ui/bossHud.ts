@@ -1,7 +1,7 @@
 /**
  * The HUD's boss half (spec §3E): a bar for each boss fighting the investigator (its name, its
- * health, ticks where its later phases begin, and its signature's line), the gaze and petrification buildups above the
- * vitals while they grow, a flash when time skips or the room rewires, Hastur's name flickering
+ * health, ticks where its later phases begin, and its signature's line), the gaze and petrification buildups under the
+ * vitals' rows while they grow, a flash when time skips or the room rewires, Hastur's name flickering
  * across the screen, a set piece's titles, and notices for what the hooks and signatures do (body
  * theft, a full gaze, stone, the powder, the lamps).
  */
@@ -24,7 +24,8 @@ export interface BossHud {
   update(): void;
 }
 
-export function createBossHud(g: Game, root: HTMLElement, say: (text: string) => void, show: (title: string) => void): BossHud {
+/** `vitals`: the vitals' own column, under whose rows the buildups stand. */
+export function createBossHud(g: Game, root: HTMLElement, say: (text: string) => void, show: (title: string) => void, vitals: HTMLElement): BossHud {
   const box = el('position:absolute;left:50%;bottom:30px;width:44%;margin-left:-22%;opacity:.96;display:flex;flex-direction:column-reverse', '', root);
   const slots = Array.from({ length: BARS }, () => {
     const slot = el('margin-bottom:6px', '', box);
@@ -38,10 +39,12 @@ export function createBossHud(g: Game, root: HTMLElement, say: (text: string) =>
     const status = el('letter-spacing:1.6px;font-size:10.5px;opacity:.82;margin-top:3px', '', slot);
     return { slot, name, sum, chip, fill, status, ticks: [] as HTMLDivElement[] };
   });
-  const gaze = el('position:absolute;left:59px;top:146px;width:214px;display:none;font-size:10.5px;letter-spacing:1.8px;color:#d8c4f0', '', root);
+  const gaze = el('color:#d8c4f0', '', vitals);
+  gaze.className = 'v-buildup';
   const gazeLabel = el('', '', gaze); // its words set as it shows, so a language chosen mid-game is followed
   const gazeFill = gauge(gaze, 'linear-gradient(180deg,#c18ee6 0%,#8450ab 56%,#472662 100%)', 7);
-  const stone = el('position:absolute;left:59px;top:180px;width:214px;display:none;font-size:10.5px;letter-spacing:1.8px;color:#cfd4cc', '', root);
+  const stone = el('color:#cfd4cc', '', vitals);
+  stone.className = 'v-buildup';
   const stoneLabel = el('', '', stone);
   const stoneFill = gauge(stone, 'linear-gradient(180deg,#c4cac2 0%,#8d948b 56%,#4f544d 100%)', 7);
   const flash = el('position:absolute;inset:0;background:#e8e0cc;opacity:0', '', root);

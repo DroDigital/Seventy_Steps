@@ -12,7 +12,7 @@
 import { wrapAngle, yawOf, type V3 } from '../core/geom';
 import type { MoveDef, MoveSet, Window } from '../data/moves';
 import { COMBAT } from '../data/tuning';
-import { isAbsent, type Actor, type Game } from './components';
+import { isAbsent, type Actor, type Game, type GameEvents } from './components';
 import { ageBuffer, takeBuffered, type ActionId } from './inputBuffer';
 import { gunAction } from './gun';
 import { canStart, spend } from './stamina';
@@ -131,17 +131,18 @@ function startAction(g: Game, a: Actor, action: ActionId): void {
   const def = a.moves[move];
   if (!def) return;
   const cost = def.stamina ?? 0;
-  if (!canStart(st, cost)) return; // a funded action may overdraw the bar; a debt must recover before the next starts
+  const refuse = (want: GameEvents['Refused']['want']): void => g.events.emit('Refused', { entity: id, want }); // the HUD says what was wanting (2026-12-23: the press went unanswered)
+  if (!canStart(st, cost)) return refuse('stamina'); // a funded action may overdraw the bar; a debt must recover before the next starts
   if (def.rest !== undefined && (a.move === move || (a.move === null && a.last === move && a.idle < def.rest))) return; // not again until it has rested
   if (action === 'item') {
-    if (g.player.laudanum <= 0) return;
+    if (g.player.laudanum <= 0) return refuse('laudanum');
     g.player.laudanum--; // spent as the vial comes up, even if a blow cuts the swallow short
   }
   if (action === 'heal') {
-    if (g.player.reagent <= 0) return; // the dose is spent only when it takes (reagent.ts): a blow that cuts it short keeps it
+    if (g.player.reagent <= 0) return refuse('reagent'); // the dose is spent only when it takes (reagent.ts): a blow that cuts it short keeps it
   }
   if (action === 'throw') {
-    if (g.player.oil <= 0) return;
+    if (g.player.oil <= 0) return refuse('oil');
     g.player.oil--; // and a flask of oil (round 12)
   }
   if (st && cost) spend(st, cost, true);

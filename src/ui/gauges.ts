@@ -5,7 +5,7 @@
  * cartridge heads, recessed into dark sockets when spent).
  */
 
-import { BONE, el, GOLD } from './hudKit';
+import { BONE, el, GOLD, setStyle, setText } from './hudKit';
 
 /** A sculpted brass gauge `height` pixels thick; set the returned fill's width in percent. `caps`: beveled diamonds at either end. */
 export function gauge(parent: HTMLElement, colour: string, height: number, caps = false, width = '100%'): HTMLDivElement {
@@ -39,25 +39,36 @@ export function gauge(parent: HTMLElement, colour: string, height: number, caps 
 export interface Pips {
   /** Shows `on` of `max` filled; the row is made again only when `max` changes. */
   set(on: number, max: number): void;
+  /** The key to press, boxed after the row, while what the row holds is called for ('' takes it away; ui/hudCalls.ts). */
+  call(key: string): void;
+  readonly row: HTMLDivElement;
 }
 
-/** A row of sculpted `shape` pips after a small `label`; `after` is text that follows them. */
-export function pipRow(parent: HTMLElement, label: string, shape: 'diamond' | 'round', fill: string): Pips & { label: HTMLDivElement; after: HTMLSpanElement } {
+/** A row of sculpted `shape` pips after a small `label` (a `drop`: a flask of oil); `after` is text that follows them. */
+export function pipRow(parent: HTMLElement, label: string, shape: 'diamond' | 'round' | 'drop', fill: string): Pips & { label: HTMLDivElement; after: HTMLSpanElement } {
   const row = el('display:flex;align-items:center;gap:7px;height:16px;margin-top:3.5px;font-size:10.5px;letter-spacing:1.45px', '', parent);
   const name = el('opacity:.88;width:78px;flex:none;color:#d6cdb6', label, row);
   const holder = el('display:flex;gap:5.5px;align-items:center', '', row);
   const after = document.createElement('span');
-  after.style.cssText = 'opacity:.92;font-size:11.5px;letter-spacing:.4px;margin-left:3px;-webkit-text-stroke:.18px currentColor;transition:color .25s ease';
-  row.append(after);
+  after.style.cssText = 'opacity:.92;white-space:nowrap;font-size:11.5px;letter-spacing:.4px;margin-left:3px;-webkit-text-stroke:.18px currentColor;transition:color .25s ease';
+  const key = document.createElement('span');
+  key.className = 'v-call'; // (ui/vitalsCss.ts)
+  key.style.display = 'none';
+  row.append(after, key);
   let made = -1;
   let lastOn = -1;
   let marks: HTMLElement[] = [];
-  const isDiamond = shape === 'diamond';
+  const isDiamond = shape !== 'round'; // (a drop is the same crystal, turned the same, three of its corners rounded: its point is up)
   const size = isDiamond ? '7px' : '7.5px';
 
   return {
+    row,
     label: name,
     after,
+    call(text) {
+      setText(key, text);
+      setStyle(key, 'display', text ? 'inline-flex' : 'none');
+    },
     set(on, max) {
       if (max !== made) {
         made = max;
@@ -65,7 +76,7 @@ export function pipRow(parent: HTMLElement, label: string, shape: 'diamond' | 'r
         holder.replaceChildren();
         marks = Array.from({ length: max }, () =>
           el(
-            `width:${size};height:${size};box-sizing:border-box;transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,transform .2s cubic-bezier(.2,.85,.3,1);${isDiamond ? 'transform:rotate(45deg);' : 'border-radius:50%;'}`,
+            `width:${size};height:${size};box-sizing:border-box;transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,transform .2s cubic-bezier(.2,.85,.3,1);${shape === 'drop' ? 'border-radius:0 55% 50% 55%;' : ''}${isDiamond ? 'transform:rotate(45deg);' : 'border-radius:50%;'}`,
             '',
             holder,
           ),
