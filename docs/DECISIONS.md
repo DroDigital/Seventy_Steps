@@ -5266,6 +5266,10 @@ Decisions 8–12 of Phase 18, as accepted. What they needed beyond their words:
 - **New**: `tests/modelSwing.test.ts` (the loose ends as the game swings them), and in `tests/modelMorphs.test.ts` his mantle
   open down the front at every level of detail.
 
+- `tests/horseVoice.test.ts`, which is not of this phase: the ride that must play every recording of the horse’s is seeded now,
+  as the test above it is. Left to chance, one ride in two hundred had no toss of the head in it (8 of 1,500), and CI met it
+  on this phase’s pull request. What it asks is unchanged.
+
 #### Left as they are, for the author’s eye
 
 - **Loose ends of other bodies that stray far from their clips**, measured on the way with the same yardstick, standing:
