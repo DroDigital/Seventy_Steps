@@ -20,7 +20,7 @@ import { worldLayout } from '../src/world/placements';
 import type { Prop } from '../src/world/props';
 import { hillWorks } from '../src/render/hillWorks';
 import { BARROWS, barrowSoup } from './barrowSoup';
-import { fireFaults, type FireFault } from './fireAudit';
+import { fireFaults, unlitLamps, type FireFault } from './fireAudit';
 import { dungeonSoup, soup } from './planeAudit';
 
 const SAID = { hangs: 'hangs', covered: 'is covered at', buried: 'is buried under', 'shut in': 'is seen from no side within' };
@@ -81,7 +81,10 @@ describe('every fire burns on something', () => {
 
   it.each(worldLayout().dungeons.map((d) => [d.layout.def.id, d] as const))('in %s', (_id, d) => {
     const spots: LightSpot[] = [];
-    for (const _ of dungeonPieces(d, spots)) void _;
+    const gen = dungeonPieces(d, spots);
+    let made = gen.next();
+    while (!made.done) made = gen.next();
+    expect(unlitLamps(made.value as ReadonlyMap<string, THREE.BufferGeometry[]>, spots), 'what hangs and shines has a flame in it').toEqual([]);
     const faults = fireFaults(spots.filter((s) => s.kind === 'fire' || s.kind === 'torch' || s.kind === 'lamp'), dungeonSoup(d));
     const room = (f: FireFault): string => d.layout.rooms.find((r) => Math.abs(f.at[0] - r.x) <= r.half + 0.5 && Math.abs(f.at[2] - r.z) <= r.half + 0.5)?.def.id ?? '?';
     expect([...new Set(faults.map((f) => `${room(f)}: ${said(f)} at ${f.at.map((v) => v.toFixed(1)).join(' ')} (${f.light.kind} ×${f.light.flame ?? 1})`))].sort()).toEqual([]);

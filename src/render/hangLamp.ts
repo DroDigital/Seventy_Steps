@@ -20,7 +20,7 @@ const WORLD: LampFrame = { x: 0, y: 0, z: 0, yaw: 0 };
 /** Hangs `l` from (or stands it on) `at` in `frame`, into `out`, its light into `lights`; `m`: what it swings by, in that frame; `o`: what else its light says. */
 export function hangLamp(out: HallOut, lights: LightSpot[], l: Lamp, at: P3, m?: Move, frame: LampFrame = WORLD, o: Partial<LightSpot> = {}): void {
   const { x, y, z, yaw } = frame;
-  const lay = (group: 'iron' | 'glassware' | 'faint', geos: readonly THREE.BufferGeometry[]): void => {
+  const lay = (group: 'iron' | 'glassware' | 'faint' | 'glow', geos: readonly THREE.BufferGeometry[]): void => {
     if (!geos.length) return;
     const g = mergeGeometries([...geos])!.translate(at[0], at[1], at[2]);
     if (m) moving(g, m);
@@ -31,6 +31,7 @@ export function hangLamp(out: HallOut, lights: LightSpot[], l: Lamp, at: P3, m?:
   lay('iron', l.metal);
   lay('glassware', l.glass);
   lay('faint', l.wax);
+  lay('glow', l.lit ?? []);
   const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
   const place = ([a, b, d]: P3): { x: number; y: number; z: number } => ({ x: (a + at[0]) * c + (d + at[2]) * s + x, y: b + at[1] + y, z: -(a + at[0]) * s + (d + at[2]) * c + z });
   if (l.wicks.length) lights.push({ ...lampLight(l, place), ...(m && { swings: carried(m, yaw, x, y, z) }), ...o });
@@ -44,5 +45,5 @@ export function lampPieces(l: Lamp, at: P3, m?: Move, o: Partial<Piece> = {}): P
     return [{ mat, geo: m ? moving(geo, m) : geo }];
   };
   const { x, y, z, kind, burns, flame, power, seat, halo, haloGain, wicks } = lampLight(l, ([a, b, c]) => ({ x: a + at[0], y: b + at[1], z: c + at[2] }));
-  return [...lay('metal', l.metal), ...lay('glassware', l.glass), ...lay('wax', l.wax), { mat: 'glow', light: kind, at: [x, y, z], burns, flame, power, seat, halo, haloGain, wicks, ...(m && { swings: m }), ...o }];
+  return [...lay('metal', l.metal), ...lay('glassware', l.glass), ...lay('wax', l.wax), ...lay('glow', l.lit ?? []), { mat: 'glow', light: kind, at: [x, y, z], burns, flame, power, seat, halo, haloGain, wicks, ...(m && { swings: m }), ...o }];
 }

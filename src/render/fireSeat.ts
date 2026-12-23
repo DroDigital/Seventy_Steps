@@ -22,9 +22,14 @@ export const burnsAt = (s: LightSpot): Burns | undefined => (s.flame === 0 ? und
 export const footOf = (s: LightSpot): number => s.y + (s.seat ?? (LIGHTS.flames[s.kind]?.base ?? 0) * (s.flame ?? 1));
 
 /** The middle of what burns there, where its glow hangs (the light itself may stand higher, over a parapet that would hide it from the ground). */
-export function heartOf(s: LightSpot): number {
+export function heartOf(s: LightSpot): { x: number; y: number; z: number } {
   const burns = burnsAt(s);
-  return burns && s.seat !== undefined && !s.wicks ? footOf(s) + 0.42 * FIRES[burns].height * (s.flame ?? 1) : s.y;
+  if (!burns || (s.seat === undefined && !s.wicks)) return { x: s.x, y: s.y, z: s.z };
+  const foot = s.wicks ? s.wicks.reduce((sum, w) => sum + w[1], 0) / s.wicks.length : footOf(s); // (among its flames: a gasolier's light is cast from under them, and its glow hung there, 2026-12-23)
+  const up = 0.42 * FIRES[burns].height * (s.flame ?? 1);
+  if (!s.leans || !s.wicks) return { x: s.x, y: foot + up, z: s.z };
+  const mean = (k: 0 | 2): number => s.wicks!.reduce((sum, w) => sum + w[k], 0) / s.wicks!.length;
+  return { x: mean(0) + up * s.leans[0], y: foot + up * s.leans[1], z: mean(2) + up * s.leans[2] }; // (out before a daemon's mouth: its glow hung over its brow)
 }
 
 /** How wide a heap of coals lies under it (metres from its middle; 0: none) and how high it is heaped (a share of that). A light with no flame but a bed is coals alone: a censer's. */

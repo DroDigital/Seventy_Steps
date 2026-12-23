@@ -42,6 +42,18 @@ interface Built { wall: G[]; glow: G[] }
 /** A breadth never the wall's own thickness: what stands on it would have its faces in the wall's planes. */
 const offWall = (t: number): number => (Math.abs(t - DUNGEON.wall) < 0.05 ? DUNGEON.wall + 0.06 : t);
 
+/** A crystal that shines: a six-sided spar `len` long and `r` thick with a point on it, leaning out `tip[0]` from the upright and turned by `tip[1]`, its foot at `at`; each of its faces as bright as it is turned, deeper toward its root. */
+function spar(r: number, len: number, c: Rgb, tip: readonly [number, number], at: readonly [number, number, number]): G[] {
+  const g = lathe([[r * 0.7, 0], [r, len * 0.25], [r * 0.86, len * 0.74], [0.004, len]], 0, 0, 0, c, 6).toNonIndexed();
+  g.computeVertexNormals();
+  const [p, n, q] = [g.getAttribute('position'), g.getAttribute('normal'), g.getAttribute('color')];
+  for (let i = 0; i < p.count; i++) {
+    const k = (0.66 + 0.4 * n.getX(i) + 0.22 * n.getY(i)) * (0.5 + 0.6 * Math.min(1, Math.max(0, p.getY(i) / len)));
+    q.setXYZ(i, c[0] * k, c[1] * k * k, c[2] * k * k);
+  }
+  return [g.rotateX(tip[0]).rotateY(tip[1]).translate(at[0], at[1], at[2])];
+}
+
 /** One of a form, its foot at the origin, `h` high, `w` its breadth. */
 export function skyForm(s: Sky, h: number, w: number, seed: number): Built {
   const c = scaleRgb(s.stone, 0.85 + rnd(seed, 1) * 0.3);
@@ -55,14 +67,19 @@ export function skyForm(s: Sky, h: number, w: number, seed: number): Built {
       wall.push(lathe([[r, 0], [r * 0.86, h * 0.22], [r * 1.02, h * 0.24], [r * 0.6, h * 0.55], [r * 0.72, h * 0.57], [r * 0.2, h * 0.9]], 0, 0, 0, c, 8));
       wall.push(lathe([[r * 0.3, 0], [r * 0.42, h * 0.03], [r * 0.05, h * 0.12]], 0, h * 0.88, 0, cap, 8), ball(r * 0.16, 0, h * 1.005, 0, cap, 0)); // its cap of gold, and the ball on it
       wall.push(cyl(r * 1.2, r * 1.2, h * 0.014, 0, h * 0.2, 0, cap, 8)); // a band of it, well proud of the shaft
-      if (lit) glow.push(ball(r * 0.3, 0, h * 0.585, r * 0.74, s.lamp!, 1), ball(r * 0.3, 0, h * 0.585, -r * 0.74, s.lamp!, 1));
+      if (lit) for (let k = 0; k < 8; k++) { // its windows lit: a slit in each of the shaft's sides, winding up it as they will (2026-12-23: a ball of light hung on either side)
+        const up = 0.28 + 0.24 * rnd(seed, 30 + k);
+        const [half, lean] = [r * (1.02 - (0.42 * (up - 0.24)) / 0.31) * Math.cos(Math.PI / 8), Math.atan2(0.42 * r, 0.31 * h)];
+        const tall = Math.min(1.1, h * (0.045 + 0.03 * rnd(seed, 40 + k)));
+        glow.push(cube(Math.min(0.24, half * 0.3), tall, 0.14, 0, 0, 0, scaleRgb(s.lamp!, 0.6 + 0.45 * rnd(seed, 50 + k))).rotateX(-lean).translate(0, h * up, half).rotateY((k + 0.5) * (Math.PI / 4)));
+      }
       break;
     }
     case 'fang': {
       const lean: [number, number, number] = [(rnd(seed, 3) - 0.5) * h * 0.3, h, (rnd(seed, 4) - 0.5) * h * 0.3];
       wall.push(limb([0, -0.5, 0], lean, w * 0.6, 0.05, c, 6));
       if (rnd(seed, 5) > 0.5) wall.push(limb([w * 0.5, -0.5, w * 0.3], [w * 0.5 + lean[0] * 0.4, h * 0.45, w * 0.3 + lean[2] * 0.4], w * 0.34, 0.04, scaleRgb(c, 0.85), 5));
-      if (lit) glow.push(ball(0.16, lean[0] * 0.5, h * 0.52, lean[2] * 0.5 + w * 0.3, s.lamp!, 0, [1, 2.2, 1]));
+      if (lit) for (let k = 0; k < 4; k++) glow.push(...spar(0.075 + 0.05 * rnd(seed, 30 + k), 0.45 + 0.5 * rnd(seed, 40 + k), s.lamp!, [0.5 + 0.35 * rnd(seed, 50 + k), (k - 1.5) * 0.5 + 0.3 * rnd(seed, 60 + k)], [lean[0] * 0.5, h * 0.5 + (k % 2) * 0.12, lean[2] * 0.5 + w * 0.2])); // crystals of the red light, sprung from its flank (2026-12-23: one lump)
       break;
     }
     case 'gable': { // a house front: an upper storey jettied out, a steep roof, a chimney and its pots

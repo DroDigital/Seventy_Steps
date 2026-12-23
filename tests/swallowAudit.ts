@@ -144,8 +144,8 @@ export function swallowed(props: readonly Prop[], region: string, ground?: (x: n
     const { p, tris: T, box: b, lights } = A;
     for (const l of lights) {
       if (!burnsAt(l)) continue;
-      const y = heartOf(l);
-      const open = WAYS.filter((d) => !hits(l.x, y, l.z, d, 3, i)).length;
+      const h = heartOf(l);
+      const open = WAYS.filter((d) => !hits(h.x, h.y, h.z, d, 3, i)).length;
       if (open < SWALLOWED.open) out.push({ what: nameOf(p), how: 'sealed', by: '', share: open / WAYS.length, at: at(p) });
     }
     if (wild ? !p.set || STREWN.has(p.kind) : STREWN.has(p.kind) && !p.set && p.kind !== 'bush') return;

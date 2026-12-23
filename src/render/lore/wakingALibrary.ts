@@ -14,17 +14,19 @@ import type { Rgb } from '../palette';
 import type { RoomCtx, RoomOwnFn } from '../roomOwn';
 import { tint } from '../meshKit';
 import { local } from '../roomWalls';
-import { BRASS, IRON, OAK, PAPER, ball, bar, bx, chain, cy, fuse, hash, lay, lightAt, moved, rod, spine, turn, turned, Quads, type G } from './wakingAKit';
+import { BRASS, IRON, OAK, PAPER, ball, bar, bx, chain, cy, fuse, hash, lay, moved, rod, spine, turn, turned, Quads, type G } from './wakingAKit';
+import { readingLamp, unlit } from '../lampForms';
 import { alongOf, alongWalls, doorsAlong, hangs, onSide, sidePoint, wallsOf, type Seg } from './wakingARoom';
 
-const SHADE: Rgb = [0.2, 0.4, 0.16]; // a banker's lamp's green glass, kept yellow of the anomaly's green (render/palette.ts)
-const MANTLE: Rgb = [1.25, 0.98, 0.62];
 const MOON: Rgb = [0.3, 0.34, 0.42];
 const BINDINGS: readonly Rgb[] = [[0.36, 0.14, 0.1], [0.22, 0.2, 0.14], [0.14, 0.18, 0.12], [0.3, 0.22, 0.12], [0.18, 0.14, 0.12], [0.4, 0.3, 0.18], [0.12, 0.12, 0.16], [0.46, 0.38, 0.26]];
 const WALNUT: Rgb = [0.24, 0.16, 0.1];
 
+/** The back of a `bookWall`, to be laid in the group 'beam': it lies on the wall, and is brought forward as relief is. (2026-12-23: the lit wall showed between the books in slivers under a pixel, and the whole of it shimmered from across the room.) */
+export const bookBack = (s: number, len: number, y0: number, y1: number): G => bx(len - 0.06, y1 - y0 - 0.01, 0.01, s, y0 + 0.01, 0.03, [0.1, 0.066, 0.042]); // (before the frame of a niche in the wall behind it, 2.4 cm proud)
+
 /** A run of shelves packed with books, `len` wide, from `y0` to `y1`, `deep` out of the wall: the boards, the uprights and the spines. */
-function bookWall(s: number, len: number, y0: number, y1: number, deep: number, seed: number): { wood: G; books: G } {
+export function bookWall(s: number, len: number, y0: number, y1: number, deep: number, seed: number): { wood: G; books: G } {
   const wood: G[] = [bx(0.06, y1 - y0, deep + 0.02, s - len / 2, y0, deep / 2, WALNUT), bx(0.06, y1 - y0, deep + 0.02, s + len / 2, y0, deep / 2, WALNUT), bx(len + 0.06, 0.06, deep + 0.04, s, y1, deep / 2, WALNUT)];
   const books: G[] = [];
   const spines = new Quads();
@@ -38,9 +40,9 @@ function bookWall(s: number, len: number, y0: number, y1: number, deep: number, 
       if (px + bw + bh * Math.sin(lean) > s + len / 2 - 0.035) break; // (none through the upright)
       const [bd, bc] = [deep - 0.05 - hash(k, 2, seed) * 0.05, BINDINGS[Math.floor(hash(k, row, seed + 3) * BINDINGS.length)]!];
       if (lean) { // on its neighbour, which stands that much further along
-        books.push(turn(bx(bw, bh, bd, px + bw / 2, y + 0.035, (deep - 0.05) / 2 + 0.02, bc), [px, y + 0.035, 0], 0, 0, -lean));
+        books.push(turn(bx(bw, bh, bd, px + bw / 2, y + 0.035, (deep - 0.05) / 2 + 0.037, bc), [px, y + 0.035, 0], 0, 0, -lean));
         px += bh * Math.sin(lean);
-      } else spine(spines, bw, bh, bd, px + bw / 2, y + 0.035, (deep - 0.05) / 2 + 0.02, bc); // (only its spine and top: the rest is never seen)
+      } else spine(spines, bw, bh, bd, px + bw / 2, y + 0.035, (deep - 0.05) / 2 + 0.037, bc); // (only its spine and top: the rest is never seen)
       px += bw + 0.004;
     }
   }
@@ -50,7 +52,7 @@ function bookWall(s: number, len: number, y0: number, y1: number, deep: number, 
 
 /** The iron gallery along a hall's side walls at `y`: its deck, rail and the brackets that carry it, and the books to the ceiling over it. (2026-12-22: over the doorways' lintels: at 3.1 m its deck crossed one, was taken out to clear it, and left its rail hanging in the hall.) */
 function gallery(x: RoomCtx, y = 3.5, sides: readonly Seg['side'][] = ['u+', 'u-']): void {
-  const [iron, deck, woods, books]: G[][] = [[], [], [], []];
+  const [iron, deck, woods, books, backs]: G[][] = [[], [], [], [], []];
   for (const w of wallsOf(x)) {
     if (!sides.includes(w.side)) continue;
     const [a, b] = [w.s0 + 0.2, w.s1 - 0.2];
@@ -67,25 +69,23 @@ function gallery(x: RoomCtx, y = 3.5, sides: readonly Seg['side'][] = ['u+', 'u-
       const { wood, books: bk } = bookWall(s, 2.1, y + 0.03, y + 1.71, 0.3, Math.round(s * 10) + w.inner); // (its top under the roof's beams, which came through it)
       woods.push(onSide(wood, w.side, w.inner));
       books.push(onSide(bk, w.side, w.inner));
+      backs.push(onSide(bookBack(s, 2.1, y + 0.03, y + 1.71), w.side, w.inner));
     }
   }
   if (deck.length) lay(x, 'beam', fuse(deck));
   if (iron.length) lay(x, 'trim', fuse(iron));
   if (woods.length) lay(x, 'wood', fuse(woods));
   if (books.length) lay(x, 'cloth', fuse(books));
+  if (backs.length) lay(x, 'beam', fuse(backs));
 }
 
-/** A brass lamp with a green glass shade hung on its chain from the roof at (u, v), its foot `low` metres over the floor; lit. */
+/** A brass lamp with a green glass shade hung on its chain from the roof at (u, v), its foot `low` metres over the floor; or gone out. (2026-12-23: with a flame in it, render/lampForms.ts; its shade shone of itself.) */
 function pendant(x: RoomCtx, u: number, v: number, low: number, k: number, lit = true): void {
   const H = x.top - x.floor;
-  const metal = fuse([chain(u, H, v, H - low - 0.5, BRASS, 0.12), cy(0.04, 0.04, 0.12, 8, u, low + 0.38, v, BRASS), turned([[0, 0], [0.32, 0.02], [0.3, 0.06], [0.18, 0.2], [0.06, 0.3], [0, 0.32]], 14, u, low + 0.06, v, BRASS)]);
+  const head = low + 0.7;
   const m = { pivot: [u, H, v] as const, axis: [1, 0, 0.4] as const, swing: 0.015, rate: 0.5, phase: k * 1.9 };
-  lay(x, 'trim', moved(metal, m));
-  lay(x, 'shine', moved(turned([[0, 0.04], [0.3, 0.05], [0.26, 0.14], [0.14, 0.26], [0, 0.27]], 14, u, low + 0.02, v, SHADE), m));
-  // its mantle under the shade, as the hall's own pendants burn (render/libraryLamps.ts): a dressing's light is a fire, and only where the kit keeps flames
-  if (!lit || x.kit.flames < 0.3) return;
-  lay(x, 'shine', moved(turned([[0, -0.09], [0.035, -0.075], [0.05, -0.02], [0.036, 0.04], [0, 0.05]], 10, u, low, v, MANTLE), m)); // (2026-12-22: a camp fire's flames stood through the shade)
-  lightAt(x, 'fire', u, low - 0.02, v, { flame: 0, halo: 0.8, haloGain: 0.3, mendsSanity: false });
+  lay(x, 'trim', moved(chain(u, H, v, H - head, BRASS, 0.12), m));
+  x.hang(lit ? readingLamp() : unlit(readingLamp()), [u, head, v], m);
 }
 
 /** A tall round-headed window in the wall's frame at `s`: its stone casing, mullions and transom, the panes moonlit, or broken out; its head under the roof's beams (2026-12-22: at 5 m it stood up through the ceiling, a beam's end in it). */
@@ -198,6 +198,7 @@ function restricted(x: RoomCtx): void {
     return fuse(g);
   }, 'trim', { edge: 1.1 });
   alongWalls(x, 2.4, (s, w, k) => { const { wood, books } = bookWall(s, 2.0, 2.55, 4.55, 0.18, k * 13 + Math.round(w.inner)); return fuse([wood, books]); }, 'wood', { edge: 1.3 }); // (two walls' shelves stop short of the corner they would share)
+  alongWalls(x, 2.4, (s) => bookBack(s, 2.0, 2.55, 4.55), 'beam', { edge: 1.3 });
 }
 
 const HALL_SIDES = ['u+', 'u-', 'v+', 'v-'] as const;
@@ -272,25 +273,27 @@ const stackAt = (seg: Seg, s: number): boolean => {
 
 function stacks(x: RoomCtx, damp = false): void {
   const H = x.top - x.floor;
-  const [w, b, ladders]: G[][] = [[], [], []];
+  const [w, b, ladders, backs]: G[][] = [[], [], [], []];
   for (const seg of wallsOf(x)) {
     if (seg.inner > 2.5) continue;
     for (let s = seg.s0 + STACK.edge; s < seg.s1 - 1.0; s += STACK.step) {
       const t = bookWall(s, STACK.wide, 0.1, H - 0.4, damp ? 0.2 : 0.16, Math.round(s * 7 + seg.inner * 3) + (seg.side === 'u+' ? 1 : 2));
       w.push(onSide(t.wood, seg.side, seg.inner));
       b.push(onSide(t.books, seg.side, seg.inner));
+      backs.push(onSide(bookBack(s, STACK.wide, 0.1, H - 0.4), seg.side, seg.inner));
       if (hash(s, seg.inner, x.r.x) > 0.7) ladders.push(onSide(fuse([bar([s - 0.25, 0, 0.75], [s - 0.25, 3.6, 0.2], 0.05, OAK), bar([s + 0.25, 0, 0.75], [s + 0.25, 3.6, 0.2], 0.05, OAK), ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => bar([s - 0.25, 0.35 + k * 0.38, 0.73 - k * 0.058], [s + 0.25, 0.35 + k * 0.38, 0.73 - k * 0.058], 0.035, OAK))]), seg.side, seg.inner));
     }
   }
   if (w.length) lay(x, 'wood', fuse(w));
   if (b.length) lay(x, 'cloth', fuse(b));
+  if (backs.length) lay(x, 'beam', fuse(backs));
   if (ladders.length) lay(x, 'beam', fuse(ladders));
   pendant(x, 0, 0, 3.8, Math.round(x.r.x), !damp);
 }
 
 /** The catalogue: cabinets of little drawers with brass pulls along the lanes, and the cases over them. */
 function catalogue(x: RoomCtx): void {
-  const [cab, pulls]: G[][] = [[], []];
+  const [cab, pulls, backs]: G[][] = [[], [], []];
   for (const seg of wallsOf(x)) {
     if (seg.inner > 2.5) continue;
     for (let s = seg.s0 + 0.9; s < seg.s1 - 0.8; s += 1.5) {
@@ -307,10 +310,12 @@ function catalogue(x: RoomCtx): void {
       pulls.push(onSide(p.geo(), seg.side, seg.inner));
       const t = bookWall(s, 1.4, 2.05, 4.9, 0.14, Math.round(s * 5) + 9);
       cab.push(onSide(fuse([t.wood, t.books]), seg.side, seg.inner));
+      backs.push(onSide(bookBack(s, 1.4, 2.05, 4.9), seg.side, seg.inner));
     }
   }
   if (cab.length) lay(x, 'wood', fuse(cab));
   if (pulls.length) lay(x, 'trim', fuse(pulls));
+  if (backs.length) lay(x, 'beam', fuse(backs));
   pendant(x, 0, 0, 3.8, 4);
 }
 

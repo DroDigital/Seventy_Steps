@@ -43,6 +43,7 @@ import { createWorldMaterial } from './worldMaterial';
 import { FEEL } from './feel';
 import { createMountViews } from './mountViews';
 import { wickFlame } from './lantern';
+import { burnMatch } from './matchFlame';
 import { lanternGain } from './lanternLife';
 import { isPilot, pilotOf } from '../systems/seats';
 
@@ -269,6 +270,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     v.cloth?.(time, !!a && a.hitstop > 0, sheltered);
     const flash = isPilot(g, id) ? 0 : FEEDBACK.flashLevel * Math.max(0, 1 - since / FEEDBACK.flashSeconds); // the investigator never blinks (hurtFx.ts)
     for (const m of f.materials) m.uniforms.uEmissive.value = (m.userData.emissive as number) + flash;
+    if (f.props?.match && pilot) burnMatch(v, f.props.match, move === 'kindle' ? poseFrame : null);
     if (f.rig === 'echo') glow = glowAt.set(f.root.position.x, f.root.position.y + FEEDBACK.echoGlowHeight, f.root.position.z);
     if (f.flame && id === g.player.id) flame = f.flame.getWorldPosition(flameAt); // posed: it tumbles with a roll
     if (f.flameMesh && pilot) wickFlame(f.flameMesh, lanternGain(g, alpha), id === g.player.id ? 0.37 : 0.71); // (a companion's flame burns as the investigator's does)

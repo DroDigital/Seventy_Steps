@@ -63,7 +63,7 @@ describe('oil flames remain within their baked lantern housings', () => {
       lights.update(new THREE.Vector3(spot.x + 5, spot.y, spot.z + 5), 0, null);
       const halo = lights.halos.geometry.getAttribute('aHalo');
       expect(halo.getX(0)).toBeCloseTo(spot.x);
-      expect(halo.getY(0)).toBeCloseTo(heartOf(spot)); // (2026-12-22: about the flame's own heart, a finger under its light)
+      expect(halo.getY(0)).toBeCloseTo(heartOf(spot).y); // (2026-12-22: about the flame's own heart, a finger under its light)
       expect(Math.abs(halo.getY(0) - spot.y)).toBeLessThan(0.05);
       expect(halo.getZ(0)).toBeCloseTo(spot.z);
       expect(halo.getW(0)).toBeCloseTo((id === 'lightpost' ? 0.5 : 0.24) * 1.7);

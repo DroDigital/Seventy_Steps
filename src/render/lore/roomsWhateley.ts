@@ -113,7 +113,7 @@ const kitchen: RoomOwnFn = (x) => {
   L.add('beam', w.g(bx(3.7, 0.16, 0.8, 0, 2.38, 0.4, OLD)));
   L.add('trim', w.g(bx(2.2, 1.7, 0.03, 0, 0.85, 0.03, [0.025, 0.02, 0.02])), w.g(bar([-1.0, 0.2, 0.12], [-1.0, 1.5, 0.12], 0.05, 0.05, IRON)), w.g(bar([-1.0, 1.45, 0.12], [0.1, 1.45, 0.45], 0.05, 0.05, IRON)), ...[0.45, 1.25].map((y) => w.g(bx(0.07, 0.05, 0.14, -1.0, y, 0.07, IRON)))); // its fire-back, the crane on its two eyes, its arm
   L.add('trim', w.g(turned([[0.001, 0], [0.22, 0.03], [0.24, 0.2], [0.14, 0.3], [0.05, 0.32]], 0.05, 0.9, 0.45, [0.1, 0.1, 0.1], 12)), w.g(bar([0.05, 1.22, 0.45], [0.05, 1.43, 0.45], 0.02, 0.02, IRON)));
-  for (const [x0, x1, y, z, to] of [[-0.5, 0.46, 0.1, 0.2, 0.23], [-0.44, 0.52, 0.1, 0.49, 0.51], [-0.36, 0.44, 0.23, 0.14, 0.17]] as const) L.add('beam', w.g(bar([x0, y, z], [x1, y + 0.01, to], 0.075, 0.065, mul(OLD, 0.42)))); // two logs charred on the hearth and one on the back one, the fire between
+  for (const [x0, x1, y, z, to] of [[-0.5, 0.46, 0.1, 0.2, 0.23], [-0.44, 0.52, 0.1, 0.49, 0.51], [-0.36, 0.44, 0.179, 0.14, 0.17]] as const) L.add('beam', w.g(bar([x0, y, z], [x1, y + 0.01, to], 0.075, 0.065, mul(OLD, 0.42)))); // two logs charred on the hearth and one on the back one, the fire between
   L.add('trim', w.g(fireDogs(0.6, 0.1, 0.56, 0.052)));
   const fire = bowlFire('fire', [0, 0.12, 0], 0.34, 0.72, 0.5);
   L.light('fire', ...(w.p(0, fire.at[1], 0.36) as [number, number, number]), fireLight(fire));

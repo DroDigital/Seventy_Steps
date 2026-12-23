@@ -8,6 +8,7 @@
  * it into a trough where the formless things rise and sink, and the cavern's teeth stand about the hall. Render only.
  */
 
+import { globeLamp } from '../lampForms';
 import type { RoomOwnFn } from '../roomOwn';
 import type { Rgb } from '../palette';
 import { ball, cube, cyl, frame, hoop, lathe, limb, rnd, stand, type Frame } from './deepKit';
@@ -26,14 +27,14 @@ const CITY: Sky = { form: 'spire', stone: [0.72, 0.78, 0.95], cap: GOLD, lamp: B
 const YOTH: Sky = { form: 'fang', stone: [0.7, 0.42, 0.36], lamp: RED, tall: [2, 9], every: 3.4, lamps: 0.25 };
 const NKAI: Sky = { form: 'fang', stone: [0.26, 0.26, 0.3], tall: [3, 12], every: 3.2 };
 
-/** A lamp of the blue fire on a chain across the room at `z`, from piers of the walls, swinging a little. */
+/** A lamp of the blue fire on a chain across the room at `z`, from piers of the walls, swinging a little: gold, and a tall flame of it in a globe of clear glass (2026-12-23: a ball of light hung there). */
 function chainLamp(x: RoomCtx, f: Frame, z: number, y: number, k: number): void {
   const m = { pivot: [0, y + 1.2, z] as const, axis: [0, 0, 1] as const, swing: 0.05, rate: 0.7 + (k % 3) * 0.13, phase: k * 1.7 };
   f.put('wall', [...pier(x, -f.half, z, [0.7, 0.76, 0.95], 0.6), ...pier(x, f.half, z, [0.7, 0.76, 0.95], 0.6)]);
   f.put('trim', limb([-f.half, TOP, z], [0, y + 1.2, z], 0.03, 0.03, [0.5, 0.4, 0.2], 4));
   f.put('trim', limb([f.half, TOP, z], [0, y + 1.2, z], 0.03, 0.03, [0.5, 0.4, 0.2], 4));
-  f.put('wall', [cyl(0.03, 0.03, 0.9, 0, y + 0.3, z, GOLD, 4), hoop(0.3, 0.05, 0, y + 0.3, z, GOLD, 10), cyl(0.2, 0.3, 0.12, 0, y - 0.3, z, GOLD, 8), ...[0, 1, 2].map((j) => limb([0, y + 1.05, z], [Math.cos(j * 2.094) * 0.3, y + 0.3, z + Math.sin(j * 2.094) * 0.3], 0.012, 0.012, GOLD, 4))], m); // (its ring hung on three wires)
-  f.put('glow', ball(0.26, 0, y, z, BLUE, 1), m);
+  f.put('wall', [cyl(0.03, 0.03, 0.66, 0, y + 0.56, z, GOLD, 4), hoop(0.58, 0.035, 0, y + 0.08, z, GOLD, 18), ...[0, 1, 2].map((j) => limb([0, y + 1.05, z], [Math.cos(j * 2.094) * 0.58, y + 0.08, z + Math.sin(j * 2.094) * 0.58], 0.014, 0.014, GOLD, 4))], m); // the rod it hangs by, and the ring of gold about it on three stays
+  x.hang(globeLamp(2, [0.6, 0.78, 1], GOLD), [0, y + 0.6, z], m, 0, { hue: 'cold' });
 }
 
 /** A great arch of gold-banded stone over the way, its feet on piers of the side walls. */

@@ -22,7 +22,7 @@ import { markStairLights } from './stairLights';
 import { propJob, propMaterial } from './propMeshes';
 import { DIRS } from '../world/worldMap';
 import type { BoxPart, Part } from '../world/dungeonParts';
-import { drawn, shiedFrom } from '../world/wallJoins';
+import { drawn, roofsShort, shiedFrom } from '../world/wallJoins';
 import { dressRooms, kindlesBy } from './dungeonDressing';
 import { giveWay, hungOn } from './reliefWay';
 import { ruinsOf } from './ruinTops';
@@ -383,7 +383,8 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[], lost?: Stain[]):
   const groups = new Map<Group, THREE.BufferGeometry[]>();
   const add = (t: Group, geo: THREE.BufferGeometry): void => void (groups.get(t)?.push(geo) ?? groups.set(t, [geo]));
   const at: Origin = siteOrigin(d.layout.origin); // on the texture's grid, so the bricks keep their places
-  const seen = shiedFrom(drawn(d.parts)); // the walls' overlapping ends are cut back for rendering, and no floor's edge lies in a wall's face
+  const skyward = (x: number, z: number): boolean => { const r = roomAt(d.layout, x, z); return !!r && kitOfRoom(d.layout, r).roof === 'open'; };
+  const seen = roofsShort(shiedFrom(drawn(d.parts)), skyward); // the walls' overlapping ends are cut back for rendering, no floor's edge lies in a wall's face, and no roof's in the hill's
   const ruins = ruinsOf(d.layout, d.parts);
   const kits = d.layout.rooms.map((r) => kitOfRoom(d.layout, r));
   const lays = d.layout.rooms.map((r, i) => inlayLay(d.parts.filter((q) => q.room === i), kits[i].floor, at, r)); // (2026-12-20: each room's inlays laid on its floor's joints)

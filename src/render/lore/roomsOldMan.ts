@@ -191,7 +191,7 @@ const kitchen = corridor((L, w, k) => {
   L.add('wall', w.g(bx(0.4, 1.6, 0.6, -1.15, 0.8, 0.3, brick)), w.g(bx(0.4, 1.6, 0.6, 1.15, 0.8, 0.3, brick)), w.g(bx(2.7, 0.5, 0.6, 0, 1.85, 0.3, brick)), w.g(bx(2.9, 0.1, 0.7, 0, 2.15, 0.35, OAK)));
   L.add('trim', w.g(bx(1.9, 1.6, 0.03, 0, 0.8, 0.03, [0.03, 0.025, 0.02])), w.g(bar([-0.8, 0.2, 0.1], [-0.8, 1.4, 0.1], 0.04, 0.04, IRON)), w.g(bar([-0.8, 1.35, 0.1], [0.1, 1.35, 0.4], 0.04, 0.04, IRON)));
   L.add('trim', w.g(turned([[0.001, 0], [0.18, 0.02], [0.2, 0.18], [0.12, 0.26], [0.04, 0.28]], 0.05, 0.85, 0.4, [0.12, 0.12, 0.12], 10)), w.g(bar([0.05, 1.12, 0.4], [0.05, 1.33, 0.4], 0.02, 0.02, IRON)));
-  for (const [x0, x1, y, z, to] of [[-0.44, 0.4, 0.09, 0.18, 0.2], [-0.38, 0.46, 0.09, 0.43, 0.45], [-0.32, 0.38, 0.205, 0.13, 0.15]] as const) L.add('trim', w.g(bar([x0, y, z], [x1, y + 0.01, to], 0.065, 0.055, [0.1, 0.075, 0.06]))); // two logs charred on the hearth and one on the back one, the fire between
+  for (const [x0, x1, y, z, to] of [[-0.44, 0.4, 0.09, 0.18, 0.2], [-0.38, 0.46, 0.09, 0.43, 0.45], [-0.32, 0.38, 0.158, 0.13, 0.15]] as const) L.add('trim', w.g(bar([x0, y, z], [x1, y + 0.01, to], 0.065, 0.055, [0.1, 0.075, 0.06]))); // two logs charred on the hearth and one on the back one, the fire between
   L.add('trim', w.g(fireDogs(0.5, 0.09, 0.5, 0.047)));
   const fire = bowlFire('fire', [0, 0.11, 0], 0.29, 0.62, 0.45);
   L.light('fire', ...(w.p(0, fire.at[1], 0.3) as [number, number, number]), fireLight(fire));

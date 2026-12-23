@@ -4,12 +4,16 @@
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { burnsAt, footOf } from '../src/render/fireSeat';
-import { LAMP_FORMS, type Lamp } from '../src/render/lampForms';
+import { REGIONS } from '../src/data/regions';
+import { burnsAt, footOf, heartOf } from '../src/render/fireSeat';
+import { LAMP_FORMS, lampLight, unlit, type Lamp } from '../src/render/lampForms';
+import { SHAPES } from '../src/render/lore/lairsAHound';
 import { movedPoint } from '../src/render/motion';
+import { propJob } from '../src/render/propMeshes';
 import { dungeonPieces } from '../src/render/siteMeshes';
 import type { LightSpot } from '../src/render/worldLights';
 import { worldLayout } from '../src/world/placements';
+import type { Prop } from '../src/world/props';
 
 const forms = Object.entries(LAMP_FORMS).map(([id, make]) => [id, make()] as const);
 const meshOf = (geos: readonly THREE.BufferGeometry[]): THREE.Mesh[] => geos.map((g) => new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })));
@@ -36,17 +40,32 @@ describe('a lamp', () => {
   it.each(forms.filter(([, l]) => !l.coals))('%s: its flame stands on its wick, within clear glass, seen from nearly every side', (_id, l: Lamp) => {
     const tall = 0.22 * l.flame;
     for (const [x, y, z] of l.wicks) {
-      expect(seen(l.metal, [x, y + 0.45 * tall, z])).toBeGreaterThanOrEqual(11); // (a bar here and there is before it)
+      expect(seen([...l.metal, ...(l.lit ?? [])], [x, y + 0.45 * tall, z])).toBeGreaterThanOrEqual(11); // (a bar here and there is before it; coloured glass would hide it)
       const down = new THREE.Raycaster(new THREE.Vector3(x + 0.002, y + 0.02, z + 0.001), new THREE.Vector3(0, -1, 0), 0, 0.05);
       expect(down.intersectObjects(meshOf([...l.metal, ...l.wax])).length, 'something under its foot').toBeGreaterThan(0);
       if (l.glass.length) expect(seen(l.glass, [x, y + 0.45 * tall, z]), 'within its glass').toBe(0);
       const up = new THREE.Raycaster(new THREE.Vector3(x, y + 0.02, z), new THREE.Vector3(0, 1, 0), 0, tall - 0.02);
-      expect(up.intersectObjects(meshOf([...l.metal, ...l.glass])).length, 'nothing across it').toBe(0);
+      expect(up.intersectObjects(meshOf([...l.metal, ...l.glass, ...(l.lit ?? [])])).length, 'nothing across it').toBe(0);
+    }
+  });
+
+  it.each(forms.filter(([, l]) => !l.coals))('%s: its glow hangs about its flames, wherever its light is cast from', (_id, l: Lamp) => { // (a gasolier's and a great lantern's light stands under them, and the glow hung there with it)
+    const heart = heartOf(lampLight(l, ([x, y, z]) => ({ x, y, z }))).y;
+    const feet = l.wicks.map(([, y]) => y);
+    expect(heart).toBeGreaterThan(Math.min(...feet));
+    expect(heart).toBeLessThan(Math.max(...feet) + 0.22 * l.flame);
+  });
+
+  it('gone out: it burns nowhere and shines nowhere', () => {
+    for (const make of Object.values(LAMP_FORMS)) {
+      const [lit, out] = [make(), unlit(make())];
+      expect([out.wicks.length, out.lit?.length ?? 0]).toEqual([0, 0]);
+      expect(out.metal.length).toBe(lit.metal.length + (lit.lit?.length ?? 0)); // (its coloured glass is still there)
     }
   });
 
   it('is built of numbers, tinted, each part with its normals', () => {
-    for (const [id, l] of forms) for (const g of [...l.metal, ...l.glass, ...l.wax]) {
+    for (const [id, l] of forms) for (const g of [...l.metal, ...l.glass, ...l.wax, ...(l.lit ?? [])]) {
       expect(g.getAttribute('color'), id).toBeDefined();
       expect(g.getAttribute('normal'), id).toBeDefined();
       expect(Array.from(g.getAttribute('position').array).every(Number.isFinite), id).toBe(true);
@@ -64,7 +83,7 @@ describe('the lamps of the rooms', () => {
     return { lamps: spots.filter((s) => s.kind === 'lamp'), groups: r.value as Map<string, THREE.BufferGeometry[]> };
   };
 
-  it.each([['munoz_rooms', 3], ['akeley', 2], ['old_man_house', 5], ['red_hook_vaults', 4], ['waite_house', 2], ['whateley_farm', 1], ['hound_churchyard', 2], ['shunned_cellar', 1], ['outsider_crypt', 3], ['alchemist_cellars', 2]] as const)(
+  it.each([['munoz_rooms', 3], ['akeley', 2], ['old_man_house', 5], ['red_hook_vaults', 4], ['waite_house', 2], ['whateley_farm', 1], ['hound_churchyard', 2], ['shunned_cellar', 1], ['outsider_crypt', 3], ['alchemist_cellars', 2], ['library', 3], ['tsath', 8]] as const)(
     '%s: every one burns on a wick, and mends no mind', (id, least) => {
       const { lamps } = lampsOf(id);
       expect(lamps.length).toBeGreaterThanOrEqual(least);
@@ -88,6 +107,11 @@ describe('the lamps of the rooms', () => {
     }
   }, 30_000);
 
+  it("Tsath's burn blue, over its streets", () => { // (2026-12-23: seven balls of blue light on their chains, that lit nothing)
+    const { lamps } = lampsOf('tsath');
+    expect(new Set(lamps.map((s) => s.hue))).toEqual(new Set(['cold']));
+  }, 30_000);
+
   it('go as their lamps swing: the wick stays in its glass', () => {
     const { lamps, groups } = lampsOf('old_man_house');
     const glass = [...groups].filter(([k]) => k.startsWith('glassware') && k.endsWith('~')).flatMap(([, g]) => g);
@@ -108,4 +132,35 @@ describe('the lamps of the rooms', () => {
       expect(near).toBeLessThan(0.02);
     }
   }, 30_000);
+});
+
+describe("the museum's winged daemon", () => {
+  it('vomits fire from its grin, orange and green, and nothing solid', () => { // (2026-12-23: a solid cone of orange hung from its mouth)
+    const pieces = SHAPES.hnd_daemon!({ kind: 'set', x: 0, y: 0, z: 0, yaw: 0, w: 0.8, d: 0.95, h: 3.2, seed: 4, set: { id: 'hnd_daemon' } } as Prop, [1, 1, 1]);
+    const fires = pieces.filter((p) => p.light && p.flame !== 0);
+    expect(new Set(fires.map((p) => p.hue ?? 'warm'))).toEqual(new Set(['warm', 'sickly']));
+    const stone = meshOf(pieces.filter((p) => p.geo && p.mat === 'rock').map((p) => p.geo!));
+    const muzzle = Math.max(...stone.map((m) => new THREE.Box3().setFromObject(m).max.z));
+    for (const p of pieces.filter((q) => q.geo && q.mat === 'glow')) expect(new THREE.Box3().setFromBufferAttribute(p.geo!.getAttribute('position') as THREE.BufferAttribute).max.z).toBeLessThan(muzzle);
+    for (const f of fires) {
+      expect(f.leans, 'out of its mouth, not up over its face').toBeDefined();
+      expect(f.leans![2]).toBeGreaterThan(0.7);
+      expect(Math.hypot(...f.leans!)).toBeCloseTo(1, 5);
+      expect(f.wicks!.length).toBeGreaterThan(1);
+      const [x, y, z] = f.at!;
+      const heart = heartOf({ ...f, glass: undefined, x, y, z, kind: f.light! });
+      expect(heart.y, 'its glow lies in the fire, not over its brow').toBeLessThan(2.35);
+      expect(heart.z).toBeGreaterThan(Math.max(...f.wicks!.map((w) => w[2])));
+    }
+    expect(fires.filter((p) => p.light === 'lamp')).toHaveLength(1); // (one lamp to rest by, as it was)
+  });
+
+  it('is turned with what it is on: its flames go the way it faces', () => {
+    const lights: LightSpot[] = [];
+    const p = { kind: 'set', x: 5, y: 0, z: 5, yaw: Math.PI / 2, w: 0.8, d: 0.95, h: 3.2, seed: 4, built: true, set: { id: 'hnd_daemon' } } as Prop;
+    for (const _ of propJob([p], REGIONS[0]!, (_m, l) => void lights.push(...l))) void _;
+    const fires = lights.filter((l) => l.leans);
+    expect(fires.length).toBeGreaterThan(1);
+    for (const f of fires) expect(f.leans![0]).toBeGreaterThan(0.7); // (yaw 0 faces +z; a quarter turn, +x)
+  });
 });

@@ -178,12 +178,14 @@ ${MOVE_APPLY_GLSL}
   vec4 wp = modelMatrix * vec4(uEldritch > 0.0 ? writhe(pos, nrm) : pos, 1.0);
   vec3 wn = normalize(mat3(modelMatrix) * nrm);
 #else
-  vec4 wp = modelMatrix * vec4(uEldritch > 0.0 ? writhe(position, normal) : position, 1.0); // (render/mountKit.ts patches this text and the next line's)
+  vec4 wp = modelMatrix * vec4(uEldritch > 0.0 ? writhe(position, normal) : position, 1.0);
   vec3 wn = normalize(mat3(modelMatrix) * normal);
 #endif
 #if defined(USE_INSTANCING) && defined(WORLD_INSTANCED)
-  wp = modelMatrix * instanceMatrix * vec4(position, 1.0); // round 116: a mesh whose instances the shader places (the near field's grass, render/nearGrass.ts; a flask in flight, flaskFx.ts); a horse's instanced bones apply their own (mountKit.ts)
-  wn = normalize(mat3(modelMatrix * instanceMatrix) * normal);
+  vLocal = (instanceMatrix * vec4(position, 1.0)).xyz / max(uBodyScale, 0.001); // round 116: a mesh whose instances the shader places (the near field's grass, render/nearGrass.ts; a flask in flight, flaskFx.ts; 2026-12-23: a horse's bones, mountKit.ts, which rewrote this text for themselves)
+  wp = modelMatrix * instanceMatrix * vec4(position, 1.0);
+  mat3 im = mat3(instanceMatrix);
+  wn = normalize(mat3(modelMatrix) * (im * (normal / vec3(dot(im[0], im[0]), dot(im[1], im[1]), dot(im[2], im[2]))))); // (a bone is stretched along its length alone)
 #endif
   vWorld = wp.xyz;
 #ifdef NEAR_CUT
@@ -862,7 +864,7 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
     col = mix(col, min(lit, vec3(1.2)) * vec3(0.9, 0.95, 0.93) * 1.1, clamp(foam, 0.0, 0.7));
   }
 #endif
-  float alpha = uCharacter > 0.5 && uMarkCharacters > 0.5 ? 0.75 : uOpacity;
+  float alpha = uCharacter > 0.5 && uMarkCharacters > 0.5 && uOpacity > 0.99 ? 0.75 : uOpacity; // (a character's mark is for what is solid: a lamp's clear glass on a rig was three quarters solid by it, 2026-12-23)
 ${SURFACE_APPLY}
 ${import.meta.env.DEV ? RELIEF_VIEW_GLSL : ''}
   if (alpha > 0.999) alpha -= 0.08 * clamp(shine, 0.0, 1.0); // (0.92..1: a surface; below 0.9 a character, below 0.5 the Colour)

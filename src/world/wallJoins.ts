@@ -80,6 +80,28 @@ export function shiedFrom(seen: { part: Part; index: number }[]): { part: Part; 
   });
 }
 
+/** Metres a roof's end toward a room open to the sky stops short of the middle of the wall it rests on. */
+const SHORT = 0.06;
+
+/**
+ * Over the broken wall of a room open to the sky the ends of its neighbours' roofs are seen, and the earth heaped about that room is cut
+ * in the same middle plane of the wall (render/hillMesh.ts): the slab's end and the earth's face flickered (2026-12-23, Y'ha-nthlei's temple).
+ * The slab stops a hand short of it, still well within the wall, and the earth covers it. `open`: whether the room at (x, z) is open. Only what is drawn.
+ */
+export function roofsShort(seen: { part: Part; index: number }[], open: (x: number, z: number) => boolean): { part: Part; index: number }[] {
+  return seen.map((s) => {
+    const p = s.part;
+    if (p.look !== 'ceiling' || p.shape !== 'box') return s;
+    const cut: BoxPart = { ...p, min: { ...p.min }, max: { ...p.max } };
+    for (const a of ['x', 'z'] as const) for (const [end, way] of [['min', -1], ['max', 1]] as const) {
+      const b = other(a);
+      const beyond = [0.25, 0.5, 0.75].map((k) => p.min[b] + (p.max[b] - p.min[b]) * k); // (its neighbours along that side)
+      if (beyond.some((v) => (a === 'x' ? open(p[end].x + way, v) : open(v, p[end].z + way)))) cut[end][a] -= way * SHORT;
+    }
+    return { ...s, part: cut };
+  });
+}
+
 /** A dungeon's parts as they are drawn, with their original indices and overlapping wall ends trimmed: every pair, or only those `apart` says (the walls the torches are hung along are cut only where two kits meet, as before the trim was drawn at every join: render/siteMeshes.ts). */
 export function drawn(parts: readonly Part[], apart: (i: number, j: number) => boolean = () => true): { part: Part; index: number }[] {
   const shape: Part[] = [...parts];

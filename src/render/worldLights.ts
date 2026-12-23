@@ -53,8 +53,10 @@ export interface LightSpot {
   wicks?: readonly (readonly [number, number, number, number?])[]; // each of its small flames' foot, in the world: a candelabrum's candles, one light among them (the fourth number: how tall it is beside its fellows)
   held?: readonly Collider[]; // the solids it stands within, its own thing's or another's the world holds as one block (a pyre, a bowl in an idol's lap, a censer by a column's shaft and over its foot): they neither hide the light (lightSight.ts) nor shut it in (lampShadows.ts)
   bed?: number; // how wide its fire and its coals lie, as a share of what a fire of its size does (a narrow basket's, a great bowl's; 0: no coals)
+  leans?: readonly [number, number, number]; // the way its flames go, of length 1, where that is not up: out of a carven daemon's mouth
   hue?: FlameHue; // the colour its fire burns in, and lights with, where that is not the common one: Tsath's blue, an engine's flare
   swings?: Move; // the motion of the thing it burns in (a platter in a swaying paw, a censer on its chain), in the world: its flames, its coals and its glow go with it, and its light stays where that hangs at rest
+  slight?: true; // a candle's end, a match, a lantern on a rig: it lights what is about it, casts no shadow map (one that is carried would have it drawn anew for every picture) and is not heard to hiss as a street's lamp is
   walled?: true; // a lamp within walls: unlike a street's, one may stand between it and the eye (render/lightSight.ts)
   power?: number; // how much of its light it gives now (1): a pool of oil that has flared up, or is burning out (render/looseFires.ts); a candle's end; 0: seen to burn, and lights nothing
   flame?: number; // the size of its pixel flame, as a multiple of its kind's (`LIGHTS.flames`; round 87, from the cone it replaced: a great brazier burns higher than a candle)
@@ -208,7 +210,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
       beginHeard(); // round 80: the nearest in earshot, for the sound of them (audio/hearth.ts); one in the next room is heard dulled, so these are `near`, not `seen`
       for (const n of near) {
         if (n.d > HEARTH.reach) break;
-        if (n.s.kind !== 'window' && !pushHeard(n.s, n.d, n.v, waver(n.s, LIGHTS.kinds[n.s.kind].flicker, time))) break; // (a lit window is mute)
+        if (n.s.kind !== 'window' && !n.s.slight && !pushHeard(n.s, n.d, n.v, waver(n.s, LIGHTS.kinds[n.s.kind].flicker, time))) break; // (a lit window is mute)
       }
       const reach = Math.min(LIGHTS.reach, seen[LAMP_SLOTS]?.d ?? Infinity); // the next in line is at nothing
       casters.length = 0;
@@ -239,7 +241,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
           if (d > 1e-6) planes[i].set(dx / d, 0, dz / d, -(dx * g.x + dz * g.z) / d);
         }
         const paneGain = n.s.pane === undefined ? 1 : paneLit(n.s.pane, time);
-        if (n.s.kind === 'torch' || n.s.kind === 'fire' || n.s.kind === 'lamp') casters.push({ slot: i, x, y, z, key: `${n.s.x.toFixed(2)},${n.s.y.toFixed(2)},${n.s.z.toFixed(2)}`, held: n.s.held });
+        if (!n.s.slight && (n.s.kind === 'torch' || n.s.kind === 'fire' || n.s.kind === 'lamp')) casters.push({ slot: i, x, y, z, key: `${n.s.x.toFixed(2)},${n.s.y.toFixed(2)},${n.s.z.toFixed(2)}`, held: n.s.held });
         if (n.s.kind === 'window' && n.s.glass && paneGain > 0.03) {
           const dx = n.s.x - n.s.glass.x, dz = n.s.z - n.s.glass.z;
           const offset = Math.hypot(dx, dz);
@@ -275,8 +277,8 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
           continue;
         }
         const heart = heartOf(s);
-        const [hx, hy, hz] = borne(s, heart, time);
-        if (!batch.put(s.x + hx, heart + hy, s.z + hz, s.halo ?? k.halo, glow, (s.haloGain ?? k.haloGain) * v * waver(s, k.flicker, time) * stairDim(s) * guttered(s, time) * (s.power ?? 1))) break;
+        const [hx, hy, hz] = borne(s, heart.y, time);
+        if (!batch.put(heart.x + hx, heart.y + hy, heart.z + hz, s.halo ?? k.halo, glow, (s.haloGain ?? k.haloGain) * v * waver(s, k.flicker, time) * stairDim(s) * guttered(s, time) * (s.power ?? 1))) break;
       }
       batch.end();
       flameBatch.begin(eye);
@@ -291,7 +293,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
         const size = (s.flame ?? 1) * (0.4 + 0.6 * low) * stairFlame(s) * (0.8 + 0.2 * now); // (it bows in place: its foot never lifts off the fuel)
         const [bx, by, bz] = borne(s, footOf(s), time);
         if (bed.reach > 0) beds.put(s.x + bx, footOf(s) - 0.12 * bed.reach + by, s.z + bz, bed.reach, bed.heap, seed, s.hue ?? 'warm', gain);
-        const full = !layFlames(s, size, seed, (x, y, z, height, form, own) => flameBatch.put(x + bx, y + by, z + bz, height, own, (own * 11) % 2 < 1 ? 1 : -1, s.hue ?? 'warm', gain, form));
+        const full = !layFlames(s, size, seed, (x, y, z, height, form, own) => flameBatch.put(x + bx, y + by, z + bz, height, own, (own * 11) % 2 < 1 ? 1 : -1, s.hue ?? 'warm', gain, form, undefined, s.leans));
         if (full) break;
       }
       flameBatch.end();

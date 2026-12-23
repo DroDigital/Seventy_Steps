@@ -8,6 +8,7 @@
  * builders (`ROOMS`). Render only.
  */
 
+import { tongues } from '../fireSpot';
 import { candleLantern, stormLantern } from '../lampForms';
 import { topAt } from '../wallRuns';
 import { fitWallPatch, wallWash } from '../wallWash';
@@ -24,6 +25,7 @@ const BASALT: Rgb = [0.16, 0.16, 0.17];
 const MOSS: Rgb = [0.28, 0.34, 0.2];
 const BAT: Rgb = [0.1, 0.09, 0.09];
 const ORANGE: Rgb = [1, 0.52, 0.16];
+const SPEWED = [0, -0.17, Math.sqrt(1 - 0.17 ** 2)] as const; // the way a daemon's fire leaves its mouth
 
 /** The amulet: a crouching winged hound in jade, on a cord, small enough to be held in the hand. */
 function amulet(x: number, y: number, z: number, s: number): G[] {
@@ -70,7 +72,7 @@ const stone: ShapeFn = (p) => {
   return gather({ stone: [...slab, ...carved].map(lean), leaf: moss.map(lean) });
 };
 
-/** A winged daemon of basalt crouched on its plinth, its wide grinning mouth spewing the museum's coloured light. */
+/** A winged daemon of basalt crouched on its plinth, its wide grinning mouth vomiting the museum's fire: orange out of its throat, green from the corners of its grin. */
 const daemon: ShapeFn = (p) => {
   const s = p.h / 3.2;
   const st: G[] = [bx(1.8 * s, 0.9 * s, 1.8 * s, 0, 0.45 * s, 0, k(BASALT, 1.2)), bx(1.8 * s + 0.1, 0.1, 1.8 * s + 0.1, 0, 0.92 * s, 0, k(BASALT, 1.4))];
@@ -81,9 +83,20 @@ const daemon: ShapeFn = (p) => {
     st.push(cone(0.55 * s, 1.5 * s, 0, 0, 0, k(BASALT, 0.9), 3).scale(1, 1, 0.18).rotateZ(-e * 0.9).translate(e * 0.15 * s, 1.65 * s, -0.24 * s)); // a wing, spread from its shoulder
     st.push(tube([e * 0.3 * s, 1.1 * s, 0.3 * s], [e * 0.32 * s, 0.95 * s, 0.5 * s], 0.09 * s, BASALT, 5)); // a claw on the plinth's edge
   }
-  const mouth = [sp(0.16 * s, 0, 2.2 * s, 0.5 * s, ORANGE, 1.5, 0.5, 0.6, 8), cone(0.22 * s, 0.6 * s, 0, 0, 0, k(ORANGE, 0.8), 8).rotateX(0.5 - Math.PI / 2).translate(0, 1.91 * s, 0.98 * s)];
+  // its grin: lips drawn back over its teeth about a throat full of heat (2026-12-23: a solid cone of orange hung out of it for the light)
+  const face = (x: number, y: number): number => (0.22 + 0.32 * Math.sqrt(Math.max(0, 1 - (x / 0.32) ** 2 - ((y - 2.3) / 0.288) ** 2))) * s;
+  const lip = (a: number): [number, number, number] => { const [x, y] = [0.23 * Math.cos(a), 2.2 + 0.085 * Math.sin(a) + 0.03 * Math.cos(a) ** 2]; return [x * s, y * s, face(x, y) + 0.012 * s]; };
+  for (let i = 0; i < 14; i++) st.push(tube(lip((i / 14) * Math.PI * 2), lip(((i + 1) / 14) * Math.PI * 2), 0.03 * s, k(BASALT, 1.35), 5));
+  for (const e of [-1, 1]) for (let i = 0; i < 5; i++) { // a tooth, down from the lip or up from it
+    const [x, y, z] = lip(e * Math.PI / 2 + (i - 2) * 0.42);
+    st.push(cone(0.022 * s, 0.075 * s, 0, 0, 0, k(BONE, 0.5), 4).rotateX(e > 0 ? Math.PI : 0).translate(x, y, z - 0.006 * s));
+  }
+  const mouth = [sp(0.16 * s, 0, 2.2 * s, 0.4 * s, k(ORANGE, 0.72), 1.36, 0.5, 0.85, 10)];
   const eyes = [sp(0.04 * s, -0.12 * s, 2.42 * s, 0.48 * s, [0.6, 0.86, 0.42], 1, 1, 1, 5), sp(0.04 * s, 0.12 * s, 2.42 * s, 0.48 * s, [0.6, 0.86, 0.42], 1, 1, 1, 5)];
-  return gather({ rock: st, glow: [...mouth, ...eyes] }, [{ mat: 'glow', light: 'lamp', at: [0, 2.0 * s, 0.9 * s], flame: 0 }]);
+  return gather({ rock: st, glow: [...mouth, ...eyes] }, [
+    { mat: 'glow', ...tongues('lamp', [[-0.1 * s, 2.18 * s, 0.53 * s, 0.8], [0.02 * s, 2.17 * s, 0.54 * s, 1.15], [0.12 * s, 2.19 * s, 0.52 * s, 0.7]], 1.7 * s, [0, 2.0 * s, 0.9 * s]), leans: SPEWED },
+    { mat: 'glow', ...tongues('sigil', [-1, 1].map((e) => [e * 0.21 * s, 2.23 * s, 0.45 * s, 0.9] as const), 1.15 * s, [0, 2.3 * s, 0.8 * s]), leans: SPEWED, hue: 'sickly', halo: 0.6, haloGain: 0.3, power: 0.35 },
+  ]);
 };
 
 /** A museum's case of oak and glass, a mummy stood in it in its rotten wrappings. */

@@ -4,6 +4,7 @@
  * seen from no side: an engine's lamp was an egg of light, solid, with its flame inside (2026-12-23).
  */
 import * as THREE from 'three';
+import { connected } from '../src/render/cutAway';
 import { bedOf, burnsAt, footOf, layFlames } from '../src/render/fireSeat';
 import { lightSeed } from '../src/render/stairLights';
 import type { LightSpot } from '../src/render/worldLights';
@@ -133,4 +134,33 @@ export function fireFaults(spots: readonly LightSpot[], soups: readonly Soup[], 
     });
   }
   return faults;
+}
+
+/**
+ * What hangs from over itself, swings and shines, with no flame in it: a lamp made of a lump of light (Tsath's seven, 2026-12-23). `groups` is a dungeon as it is
+ * drawn (`dungeonPieces`): what moves carries its pivot and its swing.
+ */
+export function unlitLamps(groups: ReadonlyMap<string, readonly THREE.BufferGeometry[]>, spots: readonly LightSpot[]): string[] {
+  const out: string[] = [];
+  for (const [key, geos] of groups) {
+    if (!/^(glow|shine)/.test(key) || !key.endsWith('~')) continue;
+    for (const geo of geos) {
+      const g = geo.index ? geo.toNonIndexed() : geo;
+      const [p, pivot, move] = ['position', 'aPivot', 'aMove'].map((n) => g.getAttribute(n)!);
+      const root = connected(p!.count / 3, p!.array);
+      const lumps = new Map<number, THREE.Box3>();
+      const at = new THREE.Vector3();
+      for (let i = 0; i < p!.count; i++) {
+        const t = root[Math.floor(i / 3)]!;
+        (lumps.get(t) ?? lumps.set(t, new THREE.Box3()).get(t)!).expandByPoint(at.fromBufferAttribute(p!, i));
+      }
+      for (const [t, box] of lumps) {
+        const [size, mid] = [box.getSize(new THREE.Vector3()), box.getCenter(new THREE.Vector3())];
+        const [big, thin] = [Math.max(size.x, size.y, size.z), Math.min(size.x, size.y, size.z)];
+        if (!move!.getY(t * 3) || pivot!.getY(t * 3) < mid.y + 0.25 || big < 0.12 || thin < 0.2 * big) continue;
+        if (!spots.some((s) => (burnsAt(s) || bedOf(s).reach > 0) && Math.hypot(s.x - mid.x, footOf(s) - mid.y, s.z - mid.z) < 0.6 + big)) out.push(`${key} ${big.toFixed(2)} m at ${mid.toArray().map((v) => v.toFixed(1)).join(' ')}`);
+      }
+    }
+  }
+  return out;
 }
