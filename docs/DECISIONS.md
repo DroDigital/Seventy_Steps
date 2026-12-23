@@ -1857,3 +1857,8 @@ Asked for: "improve all the water". Taken to mean how every water in the game lo
 - An engine recording played faster is a toy's. Its explosions are laid closer together instead, at four speeds.
 - Two recordings were left out because their makers' names could not be confirmed for the credits: a leather creak (the harness keeps the code's) and two hooves on concrete.
 - No horn, and no breath at every stride: neither was asked for, and a voice every second had been called unrealistic.
+
+## 2026-12-23, the long checks left to GitHub (CLAUDE.md, "Rules")
+
+- Asked for: the unnecessary long checks are skipped. Read as: no `npm run audit` or `check:all` by hand, no waiting for `validate` before a merge the user has asked for, no full run again after a small change. The typechecks, one `npm run check` before a commit and the tests that cover a change stay.
+- CLAUDE.md said to run the audit when a boss, a creature or the world changes: that is taken out, since `validate` runs it on every pull request and on `main`. It is still run by hand for the numbers it writes (`BALANCE_WRITE=1`, `NGPLUS_WRITE=1`).
