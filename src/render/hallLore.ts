@@ -64,5 +64,6 @@ export function dressGroups(out: HallOut, kit: DungeonKit, at: Origin): Dressed[
     ...group('polishedWood', out.polishedWood, 4),
     ...group('glow', out.glow), ...group('cloth', out.cloth), ...group('shine', out.shine), ...group('faint', out.faint),
     ...group('iron', out.iron), ...group('glassware', out.glassware),
+    ...out.pool.map((geo): Dressed => ({ kind: 'pool', kit, geo })), // (each water apart: the mist and the mirror ask where each lies)
   ];
 }

@@ -119,7 +119,10 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       lamps.render(renderer, scene, shadowAt ?? shadow.focus);
       near?.aside(true);
       reflection.render(renderer, scene, camera);
+      const watered = worldUniforms.uReflectOn.value; // (the water's picture is the eye's: a hall's mirror, which sees from another place, does without it)
+      worldUniforms.uReflectOn.value = 0;
       mirror.render(renderer, scene, camera);
+      worldUniforms.uReflectOn.value = watered;
       near?.aside(false);
       const pu = post.uniforms;
       pu.uContact.value.x = shadowAt ? LIGHTING.contact.strength : 0; // fine shadows go with the shadows (round 113)

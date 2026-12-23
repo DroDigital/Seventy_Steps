@@ -11,7 +11,8 @@ import { fitWallPatch, wallWash } from '../wallWash';
 import type { RoomOwnFn } from '../roomOwn';
 import type { Rgb } from '../palette';
 import { BONE, IRON, OAK, bx, chain, cone, cy, gather, k, lathe, loc, lying, merged, rnd, sp, tube, spans, stairAt, type G, type Frame, type Loc, type V3 } from './lairsAKit';
-import { blot, bones, skull, wallBlot } from './lairsAParts';
+import { bones, skull, wallBlot } from './lairsAParts';
+import { waterBlot, waterCross } from '../waterSheet';
 import type { ShapeFn } from './types';
 
 const SLIME: Rgb = [0.24, 0.3, 0.18];
@@ -126,7 +127,7 @@ const vault: RoomOwnFn = (x) => {
   }
   beards(L.add, H, [[-15, -12], [-8, 4], [-17, 14], [6, -16], [14, -4], [9, 11], [17, 18], [0, -6], [-4, 17], [19, 2]], 4.4);
   // black water standing in the low places
-  for (const [u, v, r] of [[-12, -6, 3.5], [10, 6, 2.6], [-4, 14, 2.2], [15, -14, 3]] as const) L.add('trim', blot(r, u, 0.025, v, WATER, u + v, true, 0.35, 1.4, 1));
+  for (const [u, v, r] of [[-12, -6, 3.5], [10, 6, 2.6], [-4, 14, 2.2], [15, -14, 3]] as const) L.add('pool', waterBlot(r, u, 0.03, v, WATER, u + v, 0.5, 1.4, 1));
   // the wire, run in from the stair's door on the near wall along the floor, past the lantern, to the breach at the left wall's foot (data/hallSetsLairs.ts)
   L.add('trim', wire([[-1.5, 0.02, -L.half], [-1.8, 0.02, -18], [-4, 0.02, -11], [-9, 0.02, -6], [-13.5, 0.02, -2.6], [-15.4, 0.03, -0.6], [-16.2, 0.03, 0]]));
 };
@@ -156,7 +157,7 @@ const reeds: RoomOwnFn = (x) => {
     if (i % 4 === 0) g.push(cy(0.03, 0.03, 0.22, tip, high - 0.08, v, [0.3, 0.2, 0.12], 5)); // its head at its own tip (2026-12-22: over the short ones it hung in the air)
   }
   L.add('cloth', merged(g));
-  for (const [u, v] of [[0, -4], [0, 4], [4, 0], [-4, 0]] as const) L.add('trim', blot(1.3, u, 0.025, v, WATER, u * 3 + v, true, 0.35));
+  for (const [u, v] of [[0, -4], [0, 4], [4, 0], [-4, 0]] as const) L.add('pool', waterBlot(1.3, u, 0.03, v, WATER, u * 3 + v, 0.4));
   for (const w of spans(L)) damp(w.F, w.z, w.a, w.b, 0.8, w.a + 3);
 };
 
@@ -173,7 +174,7 @@ const tombRoom = (seed: number, bonesToo = false): RoomOwnFn => (x) => {
 /** The flooded way: the black water across the floor, the moss on its walls down to the water's line. */
 const flooded: RoomOwnFn = (x) => {
   const L = loc(x);
-  L.add('trim', bx(3.9, 0.02, 15.6, 0, 0.02, 0, WATER), bx(15.6, 0.02, 3.9, 0, 0.035, 0, k(WATER, 1.1)));
+  L.add('pool', waterCross(3.9, 15.6, 0.035, WATER, 0.6));
   for (const w of spans(L)) damp(w.F, w.z, w.a, w.b, 0.5, w.a + 11);
   beards(L.add, L.H, [[0, -5], [0, 5], [5, 0]], 6.2);
 };
