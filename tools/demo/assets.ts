@@ -1,6 +1,7 @@
 /**
  * The files of the demo's build (docs/DEMO_BUILD.md): each one ships because the demo reaches it, and nothing else of public/ does.
  *   - the fonts the interface loads, with their licence texts (public/fonts), and the title's theme;
+ *   - the wagon and its horse (public/mounts);
  *   - the realm and boss tracks the demo keeps, named as the game names them (KEEP.realmTracks, KEEP.bossTracks);
  *   - every recorded sound (public/audio): the sample sets name them whole, and none of them is the story's;
  *   - the voice clips of the speakers the demo keeps whose words its bundle holds (a clip is `clipOf(speaker, words)`,
@@ -26,6 +27,9 @@ const FONTS = [
   'fonts/OFL-EBGaramond.txt',
   'fonts/OFL-IMFellEnglish.txt',
 ];
+
+/** The mount the demo gives: the wagon and its horse (src/render/mountModels.ts); the motor car is the full game's. */
+const MOUNTS = ['mounts/horse.s7m', 'mounts/wagon.s7m'];
 
 /** The title's theme (src/render/audio/music.ts). */
 const TITLE = 'music/subterranean-pulse.mp3';
@@ -61,6 +65,7 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
   const files = [
     ...FONTS,
     ...figureAssets(root, true).map(id => `people/${id}.s7m`),
+    ...MOUNTS,
     'RENDERER-LICENSES.txt',
     TITLE,
     ...KEEP.realmTracks.map((id) => `music/realms/${dashed(id)}.mp3`),

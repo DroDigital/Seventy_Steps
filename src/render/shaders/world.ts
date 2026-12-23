@@ -546,6 +546,9 @@ void main() {
   if (reliefK > 0.0) relMean = reliefMean(uReliefSlot[0]);
   relPool = uReliefSlot[0].w;
 #endif
+#ifdef MOUNT_PAGE
+  float pageGloss = textureGrad(uMap, baseUv, gx, gy).a;
+#endif
 #ifdef PLAYER_EYES
   ${PLAYER_EYES_FRAG}
 #elif defined(FIGURE_EYES)
@@ -790,10 +793,15 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
     col += streak * gloss * floorish * min(vTint.r + vTint.g + vTint.b, 1.5) * 0.45;
   }
   float glossy = (uGloss.x + 0.3 * wet * (1.0 - character)) * (1.0 - uEmissive); // 2026-12-12: a highlight on any face by what it is made of, and on every face in the wet (shaders/material.ts)
+  float glint = 1.0 - self; // the investigator's own cloth keeps no glint of the flame they carry
+#ifdef MOUNT_PAGE
+  glossy = uGloss.x * pageGloss; // a mount's page says texel by texel what shines (render/mountModels.ts): brass and enamel, not hair or oak
+  glint = 0.7;
+#endif
   if (glossy > 0.004) {
     float power = (uGloss.x > 0.004 ? uGloss.y : 26.0) * tightness;
     vec3 spec = uLightColor * glossAt(nh, uLightDir, toEye, power) * moonVis * 1.4 * formGloss * keyLit; // (2026-12-21, the review: the moon's glint on the facets too; its second look: none where a crest keeps the light from them, as the lamps' and the floor's streak)
-    if (falloff > 0.0) spec += uLanternColor * falloff * lanternVis * glossAt(nh, toLamp / max(ld, 0.001), toEye, power) * (1.0 - self) * formGloss * keyLit;
+    if (falloff > 0.0) spec += uLanternColor * falloff * lanternVis * glossAt(nh, toLamp / max(ld, 0.001), toEye, power) * glint * formGloss * keyLit;
     spec += streak * (1.0 - floorish); // the lamps' (a floor has its streak above)
     col += spec * glossy * mix(vec3(1.0), tex * vTint * 2.4, uGloss.z);
   }

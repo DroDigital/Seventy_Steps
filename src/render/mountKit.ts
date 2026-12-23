@@ -47,6 +47,26 @@ export function ring(radius: number, width: number, at: Point, c: Rgb): THREE.Bu
   return tint(new THREE.TorusGeometry(radius, width, 5, 24).rotateY(Math.PI / 2).translate(...at), c);
 }
 
+/** The world's shader deliberately handles ordinary meshes only: a mount's limb instances take their rigid transform before the same lighting,
+ *  fog, snapping and palette treatment. Each piece of its text must be there exactly once, or this throws: on 2026-12-21 the near field's own
+ *  `main` came to stand before the ordinary one, the declarations went into it, and no mount was drawn at all (the program did not compile). */
+export function instancedMountVert(source: string): string {
+  const put = (text: string, from: string, to: string): string => {
+    if (text.split(from).length !== 2) throw new Error(`mountKit: the world's vertex shader has ${text.split(from).length - 1} of '${from}', not one`);
+    return text.replace(from, () => to);
+  };
+  let v = put(source, 'void main() {\n  vLocal = position /', `void main() {
+  vec3 mountPosition = position; vec3 mountNormal = normal;
+#ifdef USE_INSTANCING
+  mountPosition = (instanceMatrix * vec4(position, 1.0)).xyz;
+  mat3 im = mat3(instanceMatrix);
+  mountNormal = normalize(im * (normal / vec3(dot(im[0], im[0]), dot(im[1], im[1]), dot(im[2], im[2]))));
+#endif
+  vLocal = mountPosition /`);
+  v = put(v, 'writhe(position, normal) : position', 'writhe(mountPosition, mountNormal) : mountPosition');
+  return put(v, 'vec3 wn = normalize(mat3(modelMatrix) * normal)', 'vec3 wn = normalize(mat3(modelMatrix) * mountNormal)');
+}
+
 /** Every static assembly is one draw; its colours live on vertices. Materials are shared across joints. */
 export class MountBuilder {
   readonly materials: THREE.ShaderMaterial[] = [];
@@ -56,18 +76,7 @@ export class MountBuilder {
     let m = this.cache.get(key);
     if (!m) {
       m = createWorldMaterial({ texture, vertexColors: true, uvScale: [0.45, 0.45], emissive, character: 'player' });
-      // The world's shader deliberately handles ordinary meshes only. Mount limb instances apply
-      // their rigid transform before the same lighting, fog, snapping and palette treatment.
-      m.vertexShader = m.vertexShader.replace('void main() {', `void main() {
-        vec3 mountPosition = position; vec3 mountNormal = normal;
-        #ifdef USE_INSTANCING
-          mountPosition = (instanceMatrix * vec4(position, 1.0)).xyz;
-          mat3 im = mat3(instanceMatrix);
-          mountNormal = normalize(im * (normal / vec3(dot(im[0], im[0]), dot(im[1], im[1]), dot(im[2], im[2]))));
-        #endif`)
-        .replace('vLocal = position /', 'vLocal = mountPosition /')
-        .replace('writhe(position, normal) : position', 'writhe(mountPosition, mountNormal) : mountPosition')
-        .replace('mat3(modelMatrix) * normal', 'mat3(modelMatrix) * mountNormal');
+      m.vertexShader = instancedMountVert(m.vertexShader);
       m.side = THREE.DoubleSide; this.cache.set(key, m); this.materials.push(m);
     }
     return m;

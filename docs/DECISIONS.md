@@ -1578,3 +1578,22 @@ and WakingA, whose workers were stopped by a usage limit, as they stood, then ag
 - The sea's mirror and a hall's show the flat faces: at half the picture's size and less a joint's depth is under a pixel.
 - A picket too thin to be cut no longer has the PS1 wobble within 10 m, as nothing else there has.
 - The cost was misjudged when the field was built: a software renderer's 20 % was given beside the triangles, and the triangles were what mattered. What a graphics card makes of this has to be read on one.
+
+## 2026-12-23, the mounts made anew: models and motion (docs/MOUNTS.md)
+
+- Asked: "make the models and animations of both mounts dramatically better in every way", and "you can actually use tripo for this in any way you want". Both are the offered ones, the wagon with its horse and the motor car. The shelved Spectral Chariot stays as it was, built in code.
+- Found first: neither mount was drawn at all in the game as it stood. The displaced faces had given the world shader a second `main`, and the mounts' vertex shader was made by putting its instanced point into the first `main` it found: it no longer compiled. It is put into the very one that reads it now, and throws where it cannot be (`mountKit.ts` `instancedMountVert`, `tests/mountShader.test.ts`).
+- Five sculpts were generated on the author's Tripo account and three used. The horse is the sculpt, dressed in harness made in code, since a generated harness is fused to the hide. The car keeps the sculpt's coachwork, but its wheels, axles and steering are forged, since a sculpted wheel does not turn. The wagon was made in code after the sculpt's design, so that each plank, strap and spring is its own.
+- A horse's stride is shorter and its feet come down oftener at the same speed. At the old length no leg of this size could keep a planted foot still under a passing body.
+- The chariot stays open, with no roof or posts, as was asked before; its lanterns swing on brackets at its sides.
+- The files are 9.7 MB together, read beside the people's as the game loads. The demo has the wagon and its horse and not the car.
+- The companion of a local co-op was not drawn while aboard. Asked: "seated sideways in the back when riding the wagon or on the passanger seat when driving the car". They are now, and still cannot be reached.
+
+## 2026-12-23, the mounts' tracks and dust, and a mount not held up by small things (docs/MOUNTS.md)
+
+- Tracks are asked for "where it makes sense": stone, slabs and cobbles keep none, but wheels out of the shallows wet them for a while. They go by time or by the road ridden on, whichever is sooner.
+- They are laid under the wheels that are seen, not where the simulation thinks a wheel is: a ribbon beside its wheel would show at once.
+- Stuck mounts, the causes measured before anything was changed: an invisible nose (one 6.8 m slab for both), a dead stop at any touch, knee-high props solid as houses, slopes over 33° solid as walls.
+- The footprint is each mount's own now, so the car fits where the wagon does not. Pace, turning and stamina are still one shared object: the paid car is no faster.
+- Knee-high things are gone over by a mount alone. On foot, and to every creature, they are as solid as they were.
+- The steering round a tree gives way to a wide thing: it is a horse that sees a trunk, not one that finds its own road round a house.

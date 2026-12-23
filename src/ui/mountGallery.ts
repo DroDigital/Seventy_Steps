@@ -7,12 +7,26 @@ import { MOUNTS, MOUNT_TRAVERSAL, OFFERED_MOUNT_IDS, type MountId } from '../dat
 import { HIGH_RESOLUTIONS, RENDER, SETTINGS, SIM } from '../data/tuning';
 import { allEffectsOn, computeFx } from '../render/fx';
 import { tint } from '../render/meshKit';
-import { createMount, type MountVisual } from '../render/mounts';
+import { loadFigureModels } from '../render/figureModels';
+import { loadMountModels } from '../render/mountModels';
 import { createPipeline } from '../render/pipeline';
 import { updatePostUniforms } from '../render/postPass';
 import { createWorldMaterial, updateWorldUniforms, worldUniforms } from '../render/worldMaterial';
+import { rideInPlace, type RideInPlace } from './rideInPlace';
 
 type OfferedMountId = (typeof OFFERED_MOUNT_IDS)[number];
+
+/** A moment of the exhibit as a photograph asks for it (tools/mount_shots.mjs): what is ridden, for how long and how fast, and from where it is seen. */
+export interface ExhibitView {
+  mount: OfferedMountId;
+  /** [seconds, m/s, turn] one after another, from a standstill. */
+  ride: readonly (readonly [seconds: number, speed: number, turn?: number])[];
+  driver?: boolean;
+  /** One who comes along (local co-op). */
+  mate?: boolean;
+  at?: readonly [number, number, number];
+  yaw?: number; pitch?: number; radius?: number; fov?: number;
+}
 const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 const STYLE = `
  .mount-exhibit{position:fixed;inset:0;z-index:30;color:#e4ddd1;font:13px/1.5 'IM Fell English',Georgia,serif;pointer-events:none;background:linear-gradient(180deg,#07080cb0,transparent 18%,transparent 68%,#07080ce8)}
@@ -37,9 +51,10 @@ export async function startMountGallery(): Promise<void> {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0.024, 0.026, 0.038);
   const camera = new THREE.PerspectiveCamera(42, RENDER.width / RENDER.height, 0.1, 90);
-  const mounts: Record<OfferedMountId, MountVisual> = { grey: createMount('grey'), automobile: createMount('automobile') };
-  for (const m of Object.values(mounts)) scene.add(m.root);
-  mounts.automobile.root.visible = false;
+  await Promise.all([loadFigureModels(['investigator']), loadMountModels()]); // the driver, as the game has them
+  const make = (id: OfferedMountId): RideInPlace => rideInPlace(id, scene);
+  const mounts: Record<OfferedMountId, RideInPlace> = { grey: make('grey'), automobile: make('automobile') };
+  mounts.automobile.show(false);
   const stage = makeStage(scene);
   const enabled = allEffectsOn();
   enabled.warp = enabled.displace = enabled.lens = enabled.dread = false;
@@ -68,8 +83,8 @@ export async function startMountGallery(): Promise<void> {
   const status = overlay.querySelector('.status')!;
   const buttons: HTMLButtonElement[] = [];
   const gaitButtons: HTMLButtonElement[] = [];
-  let id: OfferedMountId = 'grey', gait = 2, paused = false, auto = true, detailed = false;
-  let yaw = -0.92, pitch = 0.22, radius = 11, distance = 11, time = 0, speed = 0;
+  let id: OfferedMountId = 'grey', gait = 2, paused = false, auto = true, detailed = false, driver = true, mate = false;
+  let yaw = -0.92, pitch = 0.22, radius = 11, distance = 11, time = 0;
   let dragging = false, lastX = 0, lastY = 0, hidden = false;
   const target = new THREE.Vector3(0, 0.85, 1.3), aim = target.clone();
   const rates = [0, MOUNT_TRAVERSAL.cruise, MOUNT_TRAVERSAL.gallop];
@@ -81,7 +96,7 @@ export async function startMountGallery(): Promise<void> {
     const labels = car ? ['Idle', 'Cruise', 'Drive'] : ['Rest', 'Walk', 'Gallop'];
     gaitButtons.forEach((b, i) => (b.textContent = labels[i]));
     status.textContent = `${states[gait]}${paused ? ' · PAUSED' : ''} · VISUAL EXHIBIT`;
-    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.mount ? b.dataset.mount === id : b.dataset.gait ? Number(b.dataset.gait) === gait : b.dataset.action === 'pause' ? paused : b.dataset.action === 'orbit' ? auto : b.dataset.action === 'resolution' ? detailed : false));
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.mount ? b.dataset.mount === id : b.dataset.gait ? Number(b.dataset.gait) === gait : b.dataset.action === 'pause' ? paused : b.dataset.action === 'orbit' ? auto : b.dataset.action === 'resolution' ? detailed : b.dataset.action === 'driver' ? driver : false));
   };
   const button = (row: string, text: string, action: () => void, data: Record<string, string> = {}): HTMLButtonElement => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = text;
@@ -90,8 +105,8 @@ export async function startMountGallery(): Promise<void> {
   };
   const frame = (): void => {
     const bounds = new THREE.Box3();
-    mounts[id].root.updateMatrixWorld(true);
-    mounts[id].root.traverse((o) => {
+    mounts[id].visual.root.updateMatrixWorld(true);
+    mounts[id].visual.root.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
       if (o.name === 'automobile-headlight-beams' || o.name === 'automobile-lamp-halos') return;
       bounds.expandByObject(o);
@@ -101,12 +116,14 @@ export async function startMountGallery(): Promise<void> {
     distance = Math.max(size.z, size.x * 1.15, size.y * 1.55) * 1.72; radius = distance;
   };
   const choose = (next: OfferedMountId): void => {
-    mounts[id].root.visible = false; id = next; mounts[id].root.visible = true; frame(); refresh();
+    mounts[id].show(false); id = next; mounts[id].show(true); frame(); refresh();
   };
   const labels: Record<OfferedMountId, string> = { grey: '1 · Chariot', automobile: '2 · Brassbound motor car' };
   for (const mount of OFFERED_MOUNT_IDS) button('mount', labels[mount], () => choose(mount), { mount });
   ['Rest', 'Walk', 'Gallop'].forEach((label, i) => gaitButtons.push(button('gait', label, () => { gait = i; }, { gait: String(i) })));
   const pauseButton = button('gait', 'Pause', () => { paused = !paused; }, { action: 'pause' });
+  button('view', 'Driver', () => { driver = !driver; for (const m of Object.values(mounts)) m.seat(driver); }, { action: 'driver' });
+  button('view', 'Companion', () => { mate = !mate; for (const m of Object.values(mounts)) m.bring(mate); }, { action: 'mate' });
   button('view', 'Orbit', () => { auto = !auto; }, { action: 'orbit' });
   button('view', 'Profile', () => { yaw = -Math.PI / 2; pitch = 0.12; auto = false; radius = distance; });
   button('view', 'Three-quarter', () => { yaw = -0.92; pitch = 0.22; auto = false; radius = distance; });
@@ -138,8 +155,31 @@ export async function startMountGallery(): Promise<void> {
   camera.position.set(target.x - radius * 0.72, target.y + radius * 0.22, target.z + radius * 0.6); camera.lookAt(target);
   await pipeline.compile(scene, camera);
   let padHeld = new Set<number>();
+  let held: ExhibitView | null = null; // the moment being photographed: the loop stands still at it
+  const hold = (v: ExhibitView): void => {
+    mounts[v.mount].dispose();
+    mounts[v.mount] = make(v.mount); // from its beginning: the same picture for the same request
+    for (const m of OFFERED_MOUNT_IDS) mounts[m].show(false);
+    choose(v.mount);
+    mounts[id].seat(v.driver ?? true);
+    mounts[id].bring(v.mate ?? false);
+    for (const [seconds, speed, turn] of v.ride) for (let i = Math.max(1, Math.round(seconds * SIM.hz)); i > 0; i--) { mounts[id].step(1 / SIM.hz, speed, turn); time += 1 / SIM.hz; }
+    if (v.at) target.set(...v.at);
+    aim.copy(target);
+    yaw = v.yaw ?? yaw; pitch = v.pitch ?? pitch; radius = v.radius ?? distance;
+    camera.fov = v.fov ?? 42; camera.updateProjectionMatrix();
+    held = v;
+  };
+  const draw = (): void => {
+    camera.position.set(aim.x + Math.sin(yaw) * Math.cos(pitch) * radius, aim.y + Math.sin(pitch) * radius, aim.z + Math.cos(yaw) * Math.cos(pitch) * radius);
+    camera.lookAt(aim); updateWorldUniforms(fx, time, camera.position, target, pipeline.size);
+    updatePostUniforms(pipeline.post, fx, time, pipeline.size); pipeline.render(scene, camera, target);
+  };
+  const photograph = (v: ExhibitView): string => { hold(v); draw(); return canvas.toDataURL('image/png'); }; // (read in the same turn as it is drawn, while the canvas still holds it)
+  if (import.meta.env.DEV) Object.assign(window, { exhibit: { hold, photograph, mounts, uniforms: u, scene, camera, pipeline, size: (height: number) => pipeline.resize(true, height / RENDER.height) } });
   const stop = startLoop({
     step(dt) {
+      if (held) return;
       const pad = activePad();
       const down = new Set(pad?.buttons.flatMap((b, i) => b.pressed ? [i] : []) ?? []);
       const hit = (n: number): boolean => down.has(n) && !padHeld.has(n);
@@ -153,15 +193,14 @@ export async function startMountGallery(): Promise<void> {
       radius = clamp(radius * Math.exp(stick(1) * dt), distance * 0.4, distance * 2);
       if (auto && !dragging) yaw += dt * 0.12;
       if (!paused) {
-        time += dt; speed += (rates[gait] - speed) * Math.min(1, dt * 4);
-        mounts[id].update({ time, dt, speed, turn: 0 });
+        time += dt;
+        mounts[id].step(dt, rates[gait]);
       }
       aim.lerp(target, Math.min(1, dt * 5));
     },
     render() {
-      camera.position.set(aim.x + Math.sin(yaw) * Math.cos(pitch) * radius, aim.y + Math.sin(pitch) * radius, aim.z + Math.cos(yaw) * Math.cos(pitch) * radius);
-      camera.lookAt(aim); updateWorldUniforms(fx, time, camera.position, target, pipeline.size);
-      updatePostUniforms(pipeline.post, fx, time, pipeline.size); pipeline.render(scene, camera, target);
+      if (held) return;
+      draw();
       pauseButton.textContent = paused ? 'Resume' : 'Pause';
     },
   }, SIM.hz, SIM.maxFrameSeconds);
