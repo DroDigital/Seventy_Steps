@@ -1,5 +1,7 @@
 import * as THREE from 'three';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { burnsAt, footOf } from '../src/render/fireSeat';
+import { kindled, putOutLooseFires } from '../src/render/looseFires';
 import { createWayViews } from '../src/render/wayViews';
 import { createWorldGame } from '../src/systems/game';
 import { wayRuns } from '../src/systems/ways';
@@ -35,5 +37,45 @@ describe("a way's built things, put away", () => {
     expect(disposed.mats.size, 'the glow of each plate is its own').toBeGreaterThan(0);
     for (const mat of mats) if (!disposed.mats.has(mat)) shared.add(mat);
     expect(shared.size, 'the stone and the body are the views\' own, kept for the next run').toBeGreaterThan(0);
+  });
+});
+
+/** 2026-12-23: a rite's lights burn as everything else does. Their flames were cones that swelled and shrank (no court has such a rite now; one that is given one is to have real fire). */
+describe("a rite's lights", () => {
+  afterEach(putOutLooseFires);
+
+  it('stand dark until they are taken, then burn with a real flame and light their ground, and are put out with their court', () => {
+    const g = createWorldGame();
+    const a = worldLayout().arenas.find((x) => x.bosses[0] === 'simon_orne')!;
+    goTo(g, a.x + a.front.x * (a.radius + 14), a.z + a.front.z * (a.radius + 14));
+    run(g, 4);
+    const court = wayRuns(g).find((r) => r.plan.boss === 'simon_orne')!;
+    const p = g.ecs.c.transform.get(g.player.id)!.pos;
+    for (const look of ['candle', 'brazier', 'lamp', 'fire'] as const) {
+      court.plan = { ...court.plan, way: { ...court.plan.way, rite: { look, glow: 'purple', at: [{ d: 4, side: 0 }], order: 'near', clue: '', done: '', reward: { echoes: 0 } } } };
+      court.lights = [0, 1].map((i) => ({ x: p.x + 2 + i, y: g.world.ground(p.x + 2 + i, p.z), z: p.z, height: 1.2, rank: i, lit: false }));
+      const scene = new THREE.Scene();
+      const views = createWayViews(scene, g);
+      const eye = new THREE.Vector3(p.x, p.y + 2, p.z);
+      views.update(eye, 0, false);
+      expect([...kindled()], `${look}: before they are taken`).toEqual([]);
+      court.lights[0]!.lit = true;
+      views.update(eye, 0.1, false);
+      const lit = [...kindled()];
+      expect(lit, `${look}: the one that is taken`).toHaveLength(1);
+      const [s] = lit;
+      expect(burnsAt(s!), look).toBeDefined();
+      let foot = -Infinity; // the top of what is built under the flame, within a hand of its middle
+      for (const o of scene.children) if (o instanceof THREE.Group) for (const l of o.children) l.traverse((m) => {
+        if (!(m instanceof THREE.Mesh)) return;
+        const q = m.geometry.getAttribute('position');
+        const v = new THREE.Vector3();
+        m.updateWorldMatrix(true, false);
+        for (let i = 0; i < q.count; i++) if (v.fromBufferAttribute(q, i).applyMatrix4(m.matrixWorld) && Math.hypot(v.x - s!.x, v.z - s!.z) < 0.16 && v.y <= footOf(s!) + 0.03) foot = Math.max(foot, v.y);
+      });
+      expect(footOf(s!) - foot, `${look}: its foot stands on what it burns in`).toBeLessThan(0.06);
+      views.update(eye, 0.2, true);
+      expect([...kindled()], `${look}: put away`).toEqual([]);
+    }
   });
 });

@@ -43,7 +43,8 @@ export interface Bench {
   readonly running: boolean;
 }
 
-export function startBench(g: Game, stats: FrameStats, show: (text: string) => void): Bench {
+/** `busy`: frames that are not the place's own (the surface relief's sets still being made): the warm begins again after them. */
+export function startBench(g: Game, stats: FrameStats, show: (text: string) => void, busy: () => boolean = () => false): Bench {
   const rows: BenchRow[] = [];
   let at = -1;
   let from = 0;
@@ -65,6 +66,7 @@ export function startBench(g: Game, stats: FrameStats, show: (text: string) => v
       if (at >= SPOTS.length) return;
       const t = (now - from) / 1000;
       g.camera.yaw += 0.006; // a slow turn about the place
+      if (busy()) return void ((from = now), stats.clear());
       if (t < WARM) return stats.clear();
       show(`BENCHMARK ${at + 1}/${SPOTS.length} · ${SPOTS[at].what} · ${Math.max(0, DWELL - (t - WARM)).toFixed(0)} s`);
       if (t < WARM + DWELL) return;

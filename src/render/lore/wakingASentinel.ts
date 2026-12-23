@@ -6,16 +6,20 @@
  * cup-marks, old fire-pits, dead oaks standing on the crags above the paths. Render only.
  */
 
-import { fitWallPatch } from '../wallWash';
+import { pyreFire } from '../fireBodies';
+import { bowlFire } from '../fireSpot';
+import { fitWallPatch, wash } from '../wallWash';
 import * as THREE from 'three';
 import type { Prop } from '../../world/props';
 import { tint } from '../meshKit';
 import type { Rgb } from '../palette';
 import type { Piece } from '../propShapes';
 import type { RoomCtx, RoomOwnFn } from '../roomOwn';
+import { wallFoot } from '../ruinTops';
+import { onTop } from '../ruinWay';
 import type { ShapeFn } from './types';
 import { BONE, SOOT, ball, bar, fuse, hash, lay, rod, rough, turn, type G, type P3 } from './wakingAKit';
-import { onSide, stops, wallsOf, type Seg } from './wakingARoom';
+import { alongWalls } from './wakingARoom';
 
 const ROCK: Rgb = [0.5, 0.5, 0.46];
 const LICHEN: Rgb = [0.5, 0.52, 0.34];
@@ -24,26 +28,18 @@ const ASH: Rgb = [0.34, 0.32, 0.3];
 const DEADWOOD: Rgb = [0.3, 0.27, 0.24];
 const CRUSHED: Rgb = [0.26, 0.24, 0.16];
 
-type Group = Parameters<typeof lay>[1];
-
-function alongWalls(x: RoomCtx, step: number, fn: (s: number, w: Seg, k: number) => G | null, group: Group, o: { edge?: number; door?: number } = {}): void {
-  const out: G[] = [];
-  let k = 0;
-  for (const w of wallsOf(x)) for (const s of stops(x, w, step, o.edge, o.door)) {
-    const g = fn(s, w, k++);
-    if (g) out.push(onSide(g, w.side, w.inner));
-  }
-  if (out.length) lay(x, group, fuse(out));
-}
-
-/** Lichen in grey-green crusts on the rock walls, and the cup-marks pecked into it long before the Whateleys. */
+/** Lichen in grey-green crusts on the rock walls (2026-12-22: grown into their stone, render/wallStain.ts: they had been flat discs laid at one depth), and the cup-marks pecked into it long before the Whateleys. */
 function lichen(x: RoomCtx): void {
-  alongWalls(x, 1.7, (s, w, k) => {
-    const g: G[] = [];
-    for (let j = 0; j < 3; j++) if (hash(k, j, s) > 0.4) g.push(tint(new THREE.CircleGeometry(0.2 + hash(j, k) * 0.45, 7).scale(1.4, 1, 1).translate(s + (hash(k, j * 2) - 0.5) * 1.2, 0.4 + hash(j * 3, k) * 3.6, 0.035), [LICHEN[0] * (0.8 + hash(j, 1) * 0.3), LICHEN[1], LICHEN[2]]));
-    if (hash(s, k, 9) > 0.7) for (let j = 0; j < 5; j++) g.push(tint(new THREE.CircleGeometry(0.05 + hash(j, k, 3) * 0.04, 8).translate(s + (j - 2) * 0.17, 1.1 + hash(j, k, 4) * 0.4, 0.034), [0.16, 0.16, 0.15]));
-    return g.length ? fitWallPatch(fuse(g), w.s0, w.s1) : null;
-  }, 'trim', { edge: 0.6, door: 2.1 });
+  const o = { edge: 0.6, door: 2.1 };
+  for (let j = 0; j < 3; j++) alongWalls(x, 1.7, (s, w, k) => {
+    if (hash(k, j, s) <= 0.4) return null;
+    const r = 0.25 + hash(j, k) * 0.55;
+    const crust = wash(r * 1.4, r, s + (hash(k, j * 2) - 0.5) * 1.2, 0.4 + hash(j * 3, k) * 3.6, 0.03, [LICHEN[0] * (0.8 + hash(j, 1) * 0.3), LICHEN[1], LICHEN[2]], k * 3 + j, { strength: 0.95, rough: 0.9 });
+    return fitWallPatch(crust, w.s0, w.s1);
+  }, 'trim', o);
+  alongWalls(x, 1.7, (s, w, k) => (hash(s, k, 9) > 0.7
+    ? fitWallPatch(fuse([0, 1, 2, 3, 4].map((j) => tint(new THREE.CircleGeometry(0.05 + hash(j, k, 3) * 0.04, 8).translate(s + (j - 2) * 0.17, 1.1 + hash(j, k, 4) * 0.4, 0.034), [0.16, 0.16, 0.15]))), w.s0, w.s1)
+    : null), 'trim', o);
 }
 
 /** An old fire-pit: a ring of blackened stones about its ash, charred logs fallen in; lit, the Hallowmass fire burning in it. */
@@ -120,6 +116,8 @@ function summit(x: RoomCtx): void {
   for (let k = 0; k < 7; k++) {
     const a = Math.PI * 0.18 + (k / 6) * Math.PI * 1.64; // round the rim, none on the way in
     const [u, v] = [Math.sin(a) * R, -Math.cos(a) * R];
+    const at = x.at(u, v);
+    if (x.avoid.some((a) => a.prop?.set?.id === 'wa_sen_pillar' && Math.hypot(a.x - at.x, a.z - at.z) < 1.5)) continue; // (none laid round a pillar's foot; the pyre is built up in the ring that was there)
     const p = firePit(u, v, 0.9, k);
     stones.push(p.stones);
     ash.push(p.ash);
@@ -142,8 +140,8 @@ const flank = (o: { pit?: readonly [number, number]; bones?: readonly [number, n
   if (o.bones) lay(x, 'trim', bones(o.bones[0], o.bones[1], 2, 9, Math.round(x.r.z)));
   if (o.oaks && x.r.def.kind === 'corridor') {
     const trees: G[] = [];
-    for (const [u, v] of [[-5.2, -5], [5.4, 4.8], [-4.8, 5.6], [5, -5.4]] as const) if (hash(u, v, x.r.x) > 0.4) trees.push(deadOak(u, 6, v, 7 + hash(v, u) * 4, Math.round(u * 10 + x.r.x)));
-    if (trees.length) lay(x, 'beam', fuse(trees));
+    for (const [u, v] of [[-5.2, -5], [5.4, 4.8], [-4.8, 5.6], [5, -5.4]] as const) if (hash(u, v, x.r.x) > 0.4) trees.push(deadOak(u, wallFoot(x, u, v, 0.5) - 0.1, v, 7 + hash(v, u) * 4, Math.round(u * 10 + x.r.x)));
+    if (trees.length) lay(x, 'beam', onTop(fuse(trees)));
   }
 };
 
@@ -202,34 +200,31 @@ function pillar(p: Prop): Piece[] {
 function pyre(p: Prop): Piece[] {
   const [r, h] = [p.w, p.h];
   const logs: G[] = [];
+  const stack: [P3, P3][] = [];
   for (let k = 0; k < 18; k++) {
     const a = (k / 18) * Math.PI * 2 + hash(k, p.seed) * 0.2;
     const lean = 0.45 + hash(p.seed, k) * 0.2;
-    logs.push(rod([Math.cos(a) * r, 0, Math.sin(a) * r], [Math.cos(a) * r * (1 - lean), h * (0.8 + hash(k, 2) * 0.2), Math.sin(a) * r * (1 - lean)], 0.09, 0.07, 6, k % 3 ? CHAR : [0.3, 0.22, 0.15]));
+    const log: [P3, P3] = [[Math.cos(a) * r, 0, Math.sin(a) * r], [Math.cos(a) * r * (1 - lean), h * (0.8 + hash(k, 2) * 0.2), Math.sin(a) * r * (1 - lean)]];
+    logs.push(rod(...log, 0.09, 0.07, 6, k % 3 ? CHAR : [0.3, 0.22, 0.15]));
+    stack.push(log);
   }
   for (let k = 0; k < 8; k++) {
     const a = hash(k, 7) * Math.PI * 2;
     logs.push(rod([Math.cos(a) * r * 1.2, 0.06, Math.sin(a) * r * 1.2], [Math.cos(a + 0.6) * r * 0.6, 0.12, Math.sin(a + 0.6) * r * 0.6], 0.08, 0.07, 6, CHAR));
   }
   const ash = tint(new THREE.CircleGeometry(r * 1.45, 16).rotateX(-Math.PI / 2).translate(0, 0.03, 0), ASH);
-  const embers = tint(new THREE.ConeGeometry(r * 0.55, h * 0.5, 8).translate(0, h * 0.25, 0), [0.7, 0.3, 0.1]);
-  return [piece(fuse(logs), 'wood'), piece(ash, 'stone'), piece(embers, 'glow'), { mat: 'glow', light: 'fire', at: [0, h * 0.6, 0], flame: 3.2, halo: 2.2 }];
+  return [piece(fuse(logs), 'wood'), piece(ash, 'stone'), ...pyreFire(h, r * 0.62, stack, p.seed, { halo: 2.2 }).map((f): Piece => ({ mat: 'glow', ...f }))];
 }
 
 /** A rim fire still burning low in its old ring of stones (the ring is the summit's own): a heap of coals and three brands across it. */
 function embers(p: Prop): Piece[] {
   const r = p.w;
-  const coals: G[] = [];
-  for (let k = 0; k < 14; k++) {
-    const [a, d] = [hash(k, p.seed) * Math.PI * 2, Math.sqrt(hash(p.seed, k, 2)) * r * 0.7];
-    coals.push(rough(tint(new THREE.SphereGeometry(0.07 + hash(k, 3) * 0.06, 5, 3), hash(k, 4) > 0.4 ? [0.9, 0.36, 0.1] : [0.5, 0.16, 0.06]).scale(1, 0.6, 1).translate(Math.cos(a) * d, 0.05, Math.sin(a) * d), 0.02, k));
-  }
   const brands: G[] = [];
   for (let k = 0; k < 3; k++) {
     const a = (k / 3) * Math.PI * 2 + hash(p.seed, 9) * 2;
     brands.push(rod([Math.cos(a) * r * 0.95, 0.04, Math.sin(a) * r * 0.95], [Math.cos(a + 0.3) * r * 0.1, 0.22, Math.sin(a + 0.3) * r * 0.1], 0.06, 0.05, 6, CHAR));
   }
-  return [piece(fuse(coals), 'glow'), piece(fuse(brands), 'wood'), { mat: 'glow', light: 'fire', at: [0, 0.3, 0], flame: 1.5, halo: 1.4 }];
+  return [piece(fuse(brands), 'wood'), { mat: 'glow', ...bowlFire('fire', [0, 0.08, 0], r * 0.62, 1.1, 0.5), halo: 1.4 }];
 }
 
 export const SENTINEL_SHAPES: Readonly<Record<string, ShapeFn>> = {

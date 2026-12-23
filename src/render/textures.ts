@@ -11,6 +11,7 @@ import { fbm } from '../core/noise';
 import { hash2 } from '../core/rng';
 import { PSX_DETAIL, PSX_SIZE } from '../data/psxDetail';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
+import { bark } from './textureBark';
 import { dirt, grass, gravel, leaves, mud, rot, sand, snow } from './textureGround';
 import { panel, plaster, tile } from './textureInterior';
 import { brick, clapboard, cobble, shingle, slab, stone, wood, type TexelFn } from './textureMasonry';
@@ -24,6 +25,7 @@ export const TEXTURE_KINDS = [
   'stone', 'slab', 'wood', 'rot', 'flesh', 'hide', 'water', 'cloth', 'grass', 'mud', 'sand', 'snow', 'cobble', 'brick', 'clapboard', 'shingle', 'rock', 'dirt', 'gravel', 'leaves',
   'plaster', 'panel', 'tile', // (2026-11-29: the dungeons' insides, textureInterior.ts)
   'parquet', 'libraryCrest', 'libraryRunner',
+  'bark', // (2026-12-22: what grows, textureBark.ts)
 ] as const;
 export type TextureKind = (typeof TEXTURE_KINDS)[number];
 
@@ -42,6 +44,20 @@ const rock: TexelFn = (u, v, seed) => {
   return c;
 };
 
+/**
+ * The rock's form, 0..1 (2026-12-20, surface relief: render/reliefForm.ts): its strata as low ledges, its grain as the rough of its face,
+ * a crack a groove along its line and a pit a small hole; never its lichen.
+ */
+export function rockForm(u: number, v: number, seed: number): number {
+  const warp = fbm(u * 3, v * 3, seed, 3, 3);
+  const strata = 0.5 + 0.5 * Math.sin((v * 6 + warp * 1.5) * Math.PI * 2);
+  const grain = fbm(u * 24, v * 24, seed + 3, 3, 24);
+  const crack = 1 - Math.abs(2 * fbm(u * 6, v * 6, seed + 7, 4, 6) - 1);
+  const pit = grain < 0.3 && hash2(Math.floor(u * 128), Math.floor(v * 128), seed) < 0.35;
+  const crackDepth = Math.min(1, Math.max(0, (crack - 0.9) / 0.06));
+  return 0.3 * strata + 0.6 * grain - 0.35 * crackDepth * crackDepth - (pit ? 0.15 : 0);
+}
+
 /** Wet flesh: pale meat, dark branching veins, soft glossy sheen without harsh blotches. */
 const flesh: TexelFn = (u, v, seed) => {
   const vein = 1 - Math.abs(2 * fbm(u * 8, v * 8, seed, 4, 8) - 1);
@@ -53,6 +69,14 @@ const flesh: TexelFn = (u, v, seed) => {
   if (sheen > 0) c = mixRgb(c, BASE.bone, sheen * sheen * 0.28);
   return c;
 };
+
+/** Flesh's form, 0..1 (2026-12-20, surface relief): its meat swelling, its veins raised along their branches under the skin; never its sheen. */
+export function fleshForm(u: number, v: number, seed: number): number {
+  const vein = 1 - Math.abs(2 * fbm(u * 8, v * 8, seed, 4, 8) - 1);
+  const meat = fbm(u * 16, v * 16, seed + 3, 3, 16);
+  const raised = Math.min(1, Math.max(0, (vein - 0.8) / 0.12));
+  return 0.6 * meat + 0.4 * raised * raised * (3 - 2 * raised);
+}
 
 /**
  * Horse hide: a soft mottle, nearly one value and only slightly warm. No hair lines:
@@ -91,7 +115,7 @@ const cloth: TexelFn = (u, v, seed) => {
 
 /** The PS1 patterns (data/psxDetail.ts), decoded once: each a 64 × 64 brightness against its own average (100 is average). */
 const psxPatterns = new Map<string, Uint8Array>();
-function psxPattern(name: string): Uint8Array {
+export function psxPattern(name: string): Uint8Array {
   let p = psxPatterns.get(name);
   if (!p) {
     const raw = atob(PSX_DETAIL[name]);
@@ -115,6 +139,56 @@ function quietStarts(pat: Uint8Array, alongX: boolean): number[] {
   return step.flatMap((s, i) => (s < mean * 0.8 ? [i] : []));
 }
 
+const quiets = new Map<string, { x: number[]; y: number[] }>();
+
+/** Where a seed starts a pattern across and down, in its texels: the texture's texel (x, y) shows the pattern's ((x + ox) % 64, (y + oy) % 64). */
+export function psxStart(pattern: string, seed: number): readonly [number, number] {
+  let quiet = quiets.get(pattern);
+  if (!quiet) {
+    const pat = psxPattern(pattern);
+    quiet = { x: quietStarts(pat, true), y: quietStarts(pat, false) };
+    quiets.set(pattern, quiet);
+  }
+  return [quiet.x[Math.floor(hash2(seed, 5, 17) * quiet.x.length)], quiet.y[Math.floor(hash2(seed, 9, 23) * quiet.y.length)]];
+}
+
+/** Which PS1 pattern a kind is drawn with, if it is one (stone, slab, wood). */
+export const PSX_KINDS: Partial<Record<TextureKind, string>> = { stone: 'stone', slab: 'slab', wood: 'wood' };
+
+/**
+ * The joints of a kind drawn from a PS1 pattern that run the pattern's whole height (`x`) or width (`y`), as the slab's flags are laid
+ * square, a metre to a side: where each falls in the texture at `seed`, in texels from its edge (0..128, a joint's middle). Empty along an
+ * axis where none runs through (the stone's courses do, its staggered heads do not). 2026-12-20: a floor's inlay lays its edges on them
+ * (render/floorInlay.ts), so an inlay's edge and a joint a hand's breadth apart do not read as one line drawn twice.
+ */
+export function psxJoints(kind: TextureKind, seed: number): Joints {
+  const key = `${kind}:${seed}`;
+  let known = JOINTS.get(key);
+  if (!known) JOINTS.set(key, (known = readJoints(kind, seed)));
+  return known;
+}
+
+type Joints = { readonly x: number[]; readonly y: number[] };
+const JOINTS = new Map<string, Joints>(); // (read once: every inlay and every doorway's sill of a dungeon asks)
+
+function readJoints(kind: TextureKind, seed: number): Joints {
+  const pattern = PSX_KINDS[kind];
+  if (!pattern) return { x: [], y: [] };
+  const pat = psxPattern(pattern);
+  const [ox, oy] = psxStart(pattern, seed);
+  const lines = (alongX: boolean, start: number): number[] => {
+    const mean = Array.from({ length: PSX_SIZE }, (_, i) => {
+      let sum = 0;
+      for (let k = 0; k < PSX_SIZE; k++) sum += alongX ? pat[k * PSX_SIZE + i] : pat[i * PSX_SIZE + k];
+      return sum / PSX_SIZE;
+    });
+    const dark = mean.flatMap((m, i) => (m < 80 && m <= mean[(i + PSX_SIZE - 1) % PSX_SIZE] && m <= mean[(i + 1) % PSX_SIZE] ? [i] : []));
+    const at = dark.flatMap((p) => [0, PSX_SIZE].map((repeat) => (((p - start + PSX_SIZE) % PSX_SIZE) + repeat + 0.5)));
+    return at.sort((a, b) => a - b);
+  };
+  return { x: lines(true, ox), y: lines(false, oy) };
+}
+
 /**
  * A kind drawn as a PlayStation texture artist drew it (round 79, asked for: "the best and fitting PS1 era textures"): the texture keeps the average
  * colour and light of the procedural one (so the realms' grades and the lamps see what they always saw) and takes its structure from a 64 × 64 pattern
@@ -133,11 +207,9 @@ function psx(base: TexelFn, pattern: string): TexelFn {
     }
     return m;
   };
-  const quiet: { x: number[]; y: number[] } = { x: [], y: [] };
   return (u, v, seed) => {
     const pat = psxPattern(pattern);
-    if (!quiet.x.length) [quiet.x, quiet.y] = [quietStarts(pat, true), quietStarts(pat, false)];
-    const [ox, oy] = [quiet.x[Math.floor(hash2(seed, 5, 17) * quiet.x.length)], quiet.y[Math.floor(hash2(seed, 9, 23) * quiet.y.length)]];
+    const [ox, oy] = psxStart(pattern, seed);
     const [x, y] = [(Math.floor(u * TEXTURE_SIZE) + ox) % PSX_SIZE, (Math.floor(v * TEXTURE_SIZE) + oy) % PSX_SIZE];
     const grain = 0.94 + 0.12 * fbm(u * 16, v * 16, seed + 31, 2, 16);
     return scaleRgb(meanOf(seed), (pat[y * PSX_SIZE + x] / 100) * grain);
@@ -145,9 +217,9 @@ function psx(base: TexelFn, pattern: string): TexelFn {
 }
 
 const TEXELS: Record<TextureKind, TexelFn> = {
-  stone: psx(stone, 'stone'), slab: psx(slab, 'slab'), wood: psx(wood, 'wood'),
+  stone: psx(stone, PSX_KINDS.stone!), slab: psx(slab, PSX_KINDS.slab!), wood: psx(wood, PSX_KINDS.wood!),
   rot, flesh, hide, water, cloth, grass, mud, sand, snow, cobble, brick, clapboard, shingle, rock, dirt, gravel, leaves, plaster, panel, tile,
-  parquet, libraryCrest, libraryRunner,
+  parquet, libraryCrest, libraryRunner, bark,
 };
 
 const to8 = (x: number): number => Math.round(Math.min(1, Math.max(0, x)) * 255);
@@ -155,7 +227,7 @@ const to8 = (x: number): number => Math.round(Math.min(1, Math.max(0, x)) * 255)
 /** A material's grain follows its own structure; everything else retains the general treatment. */
 const DETAIL_PROFILE: Partial<Record<TextureKind, SurfaceDetailProfile>> = {
   stone: 'stone', slab: 'stone', rock: 'stone', cobble: 'stone', brick: 'stone', shingle: 'stone', gravel: 'stone',
-  wood: 'wood', panel: 'wood', clapboard: 'woodAcross', tile: 'stone', snow: 'snow', cloth: 'cloth', hide: 'hide', water: 'water',
+  wood: 'wood', bark: 'wood', panel: 'wood', clapboard: 'woodAcross', tile: 'stone', snow: 'snow', cloth: 'cloth', hide: 'hide', water: 'water',
   libraryRunner: 'cloth',
 };
 

@@ -23,7 +23,7 @@ add(
     px('px_anchor', 'anchor', args={'height': 2.6}, solids='box', round=True),
     px('px_dune', 'dune', args={'width': 12.0, 'height': 3.0, 'depth': 8.0}, solids='none'),
     px('px_well', 'well', args={'radius': 0.95}, solids='box', round=True),
-    px('px_brazier', 'brazier', args={'height': 1.2}, solids='box', round=True, anchors=[(0.0, 1.4, 0.0)]),
+    px('px_brazier', 'brazier', args={'height': 1.2}, solids='box', round=True, anchors=[(0.0, 1.21, 0.0, 0.35)]),  # (its fourth number: how wide a fire it holds)
     px('px_hedge', 'hedge', args={'length': 4.0, 'height': 9.0, 'depth': 2.6}, solids=[(0, 0, 2.1, 1.3, 0, 8.4)]),
     px('px_pod', 'pod', args={'radius': 0.6}, solids='none'),
     px('px_root', 'root', args={'span': 7.0, 'height': 3.4, 'radius': 0.55}, solids='none'),

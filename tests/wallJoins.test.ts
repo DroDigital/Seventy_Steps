@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { floorRange, kitOfRoom } from '../src/world/dungeonKit';
+import { floorRange, kitOfRoom, roomAt } from '../src/world/dungeonKit';
 import { type BoxPart } from '../src/world/dungeonParts';
 import { worldLayout } from '../src/world/placements';
-import { cutBack, drawn } from '../src/world/wallJoins';
+import { cutBack, drawn, roofsShort } from '../src/world/wallJoins';
 
 const wall = (x0: number, x1: number, z0: number, z1: number, y0 = 0, y1 = 6): BoxPart => ({ shape: 'box', look: 'wall', solid: true, room: 0, min: { x: x0, y: y0, z: z0 }, max: { x: x1, y: y1, z: z1 } });
 
@@ -70,5 +70,22 @@ describe('where walls of two kits meet (round 21: a timber parlour and a brick c
       }
     }
     expect(ceilings).toBeGreaterThan(50);
+  });
+
+  it("a roof's end toward a room open to the sky stops short of the middle of the wall, where the hill about that room is cut (2026-12-23: over the broken wall of Y'ha-nthlei's temple the two flickered)", () => {
+    const d = worldLayout().dungeons.find((q) => q.layout.def.id === 'yhanthlei')!;
+    const temple = d.layout.rooms.find((r) => r.def.id === 'temple')!;
+    const isOpen = (x: number, z: number): boolean => { const r = roomAt(d.layout, x, z); return !!r && kitOfRoom(d.layout, r).roof === 'open'; };
+    const [was, now] = [drawn(d.parts), roofsShort(drawn(d.parts), isOpen)];
+    const edge = temple.z + temple.half;
+    let short = 0;
+    now.forEach((s, i) => {
+      const [a, b] = [was[i]!.part, s.part];
+      if (a.look !== 'ceiling' || a.shape !== 'box' || b.shape !== 'box') return void expect(b).toEqual(a);
+      if (a.min.z === edge && a.min.x < temple.x + temple.half) short++, expect(b.min.z).toBeCloseTo(edge + 0.06, 5);
+      else expect(b.min.z).toBe(a.min.z);
+      expect([b.min.y, b.max.y]).toEqual([a.min.y, a.max.y]);
+    });
+    expect(short).toBeGreaterThanOrEqual(2); // the causeway's and the span's
   });
 });

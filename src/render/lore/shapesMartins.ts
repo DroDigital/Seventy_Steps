@@ -56,7 +56,7 @@ export const inn: ShapeFn = (p) => {
   for (const x of [-9, 3, 11]) brick.push(slab(1.2, 3.4, 1, x, top + 4.6, -0.6, [0.36, 0.24, 0.2]), slab(1.4, 0.2, 1.2, x, top + 6.4, -0.6, [0.3, 0.2, 0.18]));
   // the tower at the seaward corner, round, its cap, its flag
   const [tx, tz, tr] = [bw + 0.4, bd - 0.2, 2.9];
-  walls.push(turned([[tr, 0], [tr, top + 3.4]], 16, BOARDS).translate(tx, 0, tz));
+  walls.push(turned([[tr, -0.12], [tr, top + 3.4]], 16, BOARDS).translate(tx, 0, tz)); // (its foot a little under the foundation's: they shared a plane)
   trim.push(turned([[tr + 0.15, top + 3.3], [tr + 0.25, top + 3.6]], 16, TRIMC).translate(tx, 0, tz));
   roof.push(turned([[tr + 0.5, top + 3.6], [tr * 0.55, top + 5.8], [0.15, top + 8.4], [0.05, top + 8.6]], 16, SHINGLE).translate(tx, 0, tz));
   trim.push(tube([[tx, top + 8.4, tz], [tx, top + 10.6, tz]], 0.05, 4, TRIMC, { steps: 1 }));
@@ -136,7 +136,7 @@ function man(x: number, z: number, g: number, sink: number, seed: number, hat: n
     cloth.push(tube([[hip[0], hip[1] - 0.05, z + s * 0.1], knee, foot], 0.075, 5, legs, { steps: 6 }));
     cloth.push(slab(0.28, 0.1, 0.11, foot[0] + 0.06, y + 0.05, foot[2], [0.08, 0.07, 0.06], 0, 0, s < 0 ? -0.3 : 0));
   }
-  out.push(lumpAt(0.12, head[0], head[1], head[2], skin, [0.85, 1.05, 0.9], seed, 0.06, 1));
+  out.push(lumpAt(0.12, head[0], head[1], head[2], skin, [0.85, 1.05, 0.9], seed, 0.06, 1), tube([[sh[0] + 0.02, sh[1] - 0.04, z], [head[0], head[1] - 0.03, z]], 0.055, 6, skin, { steps: 1 })); // (his neck; 2026-12-22: his head stood off his collar)
   if (hat === 1) cloth.push(turned([[0.17, 0], [0.17, 0.02], [0.1, 0.03], [0.1, 0.1]], 10, [0.72, 0.66, 0.5]).rotateZ(lean * 0.6).translate(head[0], head[1] + 0.07, head[2])); // a boater
   if (hat === 2) cloth.push(lumpAt(0.13, head[0] - 0.02, head[1] + 0.07, head[2], [0.14, 0.13, 0.13], [1.05, 0.5, 1.05], seed + 9, 0.02, 1)); // a cap
   return { cloth, skin: out, hand };
@@ -285,4 +285,37 @@ export const cradle: ShapeFn = (p) => {
   ];
 };
 
-export const MARTINS_SHAPES: Readonly<Record<string, ShapeFn>> = { mb_inn: inn, mb_lifeline: lifeline, mb_cradle: cradle };
+/**
+ * The crag the inn stands on (2026-12-22: it hung seven metres up over the shoulder of one rock): a headland of bedded rock `p.w` by `p.d`
+ * (half) and `p.h` high, level on its head, its sides broken into buttresses and clefts and stepped where a bed stands out, wider at its foot.
+ */
+export const crag: ShapeFn = (p) => {
+  const [W, D, H] = [p.w, p.d, p.h];
+  const n = 40;
+  const noise = (i: number, k: number): number => { const s = Math.sin((i % n) * 127.1 + k * 311.7 + p.seed * 7.3) * 43758.5453; return s - Math.floor(s) - 0.5; };
+  const beds = [[-0.08, 1.2], [0.1, 1.16], [0.24, 1.13], [0.27, 1.05], [0.46, 1.03], [0.6, 1.06], [0.64, 0.98], [0.82, 0.97], [0.94, 0.99], [1, 0.95]] as const; // [share of the height, share of the plan]
+  const at = (i: number, k: number): V3 => {
+    const a = (i / n) * Math.PI * 2;
+    const [c, s] = [Math.cos(a), Math.sin(a)];
+    const cleft = Math.sin(i * 1.7 + p.seed) > 0.72 ? 1 : 0; // a gully down the face
+    const r = beds[k]![1] + (1.1 - beds[k]![0]) * (0.1 * noise(i, 0) + 0.07 * noise(i, k + 3) - 0.09 * cleft);
+    return [W * Math.sign(c) * Math.abs(c) ** 0.62 * r, H * beds[k]![0] + (k && k < beds.length - 1 ? H * 0.035 * noise(i, k + 20) : 0), D * Math.sign(s) * Math.abs(s) ** 0.62 * r];
+  };
+  const [pos, col]: [number[], number[]] = [[], []];
+  const tone = p.set?.tint ?? [0.42, 0.41, 0.38];
+  const face = (a: V3, b: V3, c: V3, k: number): void => { pos.push(...a, ...b, ...c); for (let j = 0; j < 3; j++) col.push(tone[0] * k, tone[1] * k, tone[2] * k); };
+  for (let k = 0; k + 1 < beds.length; k++) for (let i = 0; i < n; i++) {
+    const [a, b, c, d] = [at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)];
+    const shade = 0.78 + 0.16 * (k % 2) + 0.2 * noise(i, k + 40);
+    face(a, d, c, shade);
+    face(a, c, b, shade * 0.96);
+  }
+  for (let i = 0; i < n; i++) face([0, H, 0], at(i + 1, beds.length - 1), at(i, beds.length - 1), 1.02);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(col), 3));
+  g.computeVertexNormals();
+  return [{ mat: 'rock', geo: solid([g]) }];
+};
+
+export const MARTINS_SHAPES: Readonly<Record<string, ShapeFn>> = { mb_crag: crag, mb_inn: inn, mb_lifeline: lifeline, mb_cradle: cradle };

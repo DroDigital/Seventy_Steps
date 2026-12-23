@@ -98,7 +98,8 @@ async function begin(browser, base, near, errors) {
   await page.waitForFunction(() => window.game && window.world && window.cinema && window.pipeline, null, { timeout: 300000 });
   await blind(page, true);
   lap('world made');
-  await page.keyboard.press('h'); // the debug panel away
+  // (no key is pressed and nothing clicked: a gesture starts the game's sound, whose recordings are 700 MB decoded and whose queue grows by 100 MB a
+  // second while a software renderer's frame holds the page: 2026-12-21, why a dungeon's page died. `settle` hides the debug panel with the rest)
   if (near !== 2) {
     await page.evaluate(async (n) => {
       const { WORLD } = await import('/src/data/tuning.ts');
@@ -124,6 +125,7 @@ export async function settle(page, ms, gain = 1) {
     if (g !== 1) document.querySelectorAll('canvas').forEach((c) => (c.style.filter = `brightness(${g})`));
   }, gain);
   await page.waitForTimeout(ms);
+  await page.evaluate(() => { window.relief?.finish?.(); return window.near?.finish?.(); }).catch(() => {}); // (2026-12-21: the surface relief's sets made, and the faces near the eye displaced by them, before the picture)
   if (process.env.SHOT_COMPILE) { await page.evaluate(() => window.pipeline.compile(window.scene, window.camera)); lap('compiled'); }
   await blind(page, false);
   await drawn(page);

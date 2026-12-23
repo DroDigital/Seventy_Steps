@@ -15,6 +15,7 @@ import { gauge, pipRow } from './gauges';
 import { glyph } from './glyphs';
 import { BLOOD, BONE, el, GOLD, LEAF, percent, SERIF, setStyle, setText } from './hudKit';
 import { menuOpen } from './menuKit';
+import { softShade } from './softShade';
 import { PICTURE_LAYER, uiScale } from './uiScale';
 
 const EDGE = 26; // how far in from the screen's edge the tag stays when it points
@@ -40,7 +41,9 @@ export function createCoopHud(g: Game): CoopHud {
   const ring = el('position:absolute;left:50%;top:22px;width:64px;margin-left:-32px;height:3px;background:#0008;display:none', '', tag);
   const fillRing = el(`height:100%;width:0;background:${BONE}`, '', ring);
   const reticle = el(`position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border:1.5px solid ${GOLD};transform:rotate(45deg);box-shadow:0 0 0 1px #000d;display:none`, '', root); // the companion's lock, beside the host's
-  const prompt = el('position:absolute;left:50%;transform:translateX(-50%);bottom:84px;padding:4px 30px;white-space:nowrap;letter-spacing:2px;display:none;background:linear-gradient(90deg,#07060900,#070609cc 18%,#070609cc 82%,#07060900)', '', root);
+  const prompt = el('position:absolute;left:50%;transform:translateX(-50%);bottom:84px;padding:4px 30px;white-space:nowrap;letter-spacing:2px;display:none', '', root);
+  softShade(prompt, '90px', '40px', 0.5);
+  const promptText = el('', '', prompt);
   document.body.append(root);
   const v = new Vector3();
 
@@ -65,7 +68,7 @@ export function createCoopHud(g: Game): CoopHud {
       setStyle(box, 'opacity', c.away > 0 ? '0.55' : '1');
 
       const raising = canRaise(g);
-      setText(prompt, raising ? t('coop.raise', { key: glyph('interact').toUpperCase() }) : '');
+      setText(promptText, raising ? t('coop.raise', { key: glyph('interact').toUpperCase() }) : '');
       setStyle(prompt, 'display', raising && !open ? 'block' : 'none');
       setStyle(ring, 'display', c.downed > 0 ? 'block' : 'none');
       setStyle(fillRing, 'width', `${Math.min(100, (100 * c.reviving) / (COOP.revive * SIM.hz)).toFixed(0)}%`);

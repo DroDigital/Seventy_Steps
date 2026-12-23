@@ -89,6 +89,13 @@ describe("a horror's house (round 63: the walls that house an open arena)", () =
     }
   });
 
+  it('has a tower to a place: none that its wall carries stands in one at its corners or its gate', () => {
+    for (const a of worldLayout().arenas) {
+      const towers = a.decor.filter((p) => p.set?.id.startsWith('house_tower'));
+      for (const [i, p] of towers.entries()) for (const q of towers.slice(i + 1)) expect(Math.hypot(p.x - q.x, p.z - q.z), `${a.bosses[0]} (${p.x.toFixed(1)}, ${p.z.toFixed(1)})`).toBeGreaterThan(p.w + q.w);
+    }
+  });
+
   it('is built of kits that are drawn: every wall and tower named has its shape', () => {
     const rng = createRng(3);
     const ids = new Set<string>();

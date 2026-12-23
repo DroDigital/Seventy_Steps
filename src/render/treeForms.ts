@@ -65,7 +65,7 @@ function along(chain: readonly V[], t: number): V {
 }
 
 const pieces = (wood: THREE.BufferGeometry[], leaves: THREE.BufferGeometry[]): Piece[] => {
-  const out: Piece[] = [{ mat: 'wood', geo: join(wood) }];
+  const out: Piece[] = [{ mat: 'bark', geo: join(wood) }];
   if (leaves.length) out.push({ mat: 'leaf', geo: join(leaves) });
   return out;
 };
@@ -227,7 +227,7 @@ function fungal(p: Prop, rng: Rng, look: PropLook, bark: Rgb): Piece[] {
     caps.push(tint(tileUv(new THREE.ConeGeometry(r, r * 0.45, 9).translate(top[0] * (1 - t * 0.4), y + r * 0.22, top[2] * (1 - t * 0.4)), r * 2, r), c));
     caps.push(tint(new THREE.CylinderGeometry(r * 0.98, r * 0.6, 0.18, 9).translate(top[0] * (1 - t * 0.4), y - 0.09, top[2] * (1 - t * 0.4)), scaleRgb(c, 0.6))); // the gills beneath
   }
-  return [{ mat: 'wood', geo: join(stalk) }, { mat: 'leaf', geo: join(caps) }]; // the stalk in wood, so it bends with its caps
+  return [{ mat: 'bark', geo: join(stalk) }, { mat: 'leaf', geo: join(caps) }]; // the stalk in bark, so it bends with its caps
 }
 
 /** A sinew tree of the Black Wood: a trunk twisted in knotted lengths, limbs that end in hooked tips, and dark hanging growths. */

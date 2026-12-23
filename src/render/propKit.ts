@@ -138,13 +138,33 @@ export function roots(r: number, n: number, reach: number, c: Rgb, rng: Rng, fro
   });
 }
 
-/** Colours a cylinder's two flat ends (|normal.y| near 1, before it is turned): its rim `rim`, its middle `heart` (a sawn log's or stump's end grain). */
+/** Colours a cylinder's two flat ends (|normal.y| near 1, before it is turned): its rim `rim`, its middle `heart` (a sawn log's or stump's end grain), and runs its texture straight across them (`cyl`'s runs round the trunk and along it). */
 export function endGrain(geo: THREE.BufferGeometry, rim: Rgb, heart: Rgb): THREE.BufferGeometry {
-  const [nor, col, pos] = [geo.getAttribute('normal'), geo.getAttribute('color'), geo.getAttribute('position')];
+  const [nor, col, pos, uv] = [geo.getAttribute('normal'), geo.getAttribute('color'), geo.getAttribute('position'), geo.getAttribute('uv')];
   for (let i = 0; i < col.count; i++) {
     if (Math.abs(nor.getY(i)) < 0.95) continue;
     const c = Math.hypot(pos.getX(i), pos.getZ(i)) < 1e-4 ? heart : rim;
     col.setXYZ(i, c[0], c[1], c[2]);
+    uv.setXY(i, pos.getX(i) / 2, pos.getZ(i) / 2);
   }
   return geo;
+}
+
+/** The faces of `geo` from index `from` to `to` as a geometry of their own, with their own points. */
+function cutOut(geo: THREE.BufferGeometry, from: number, to: number): THREE.BufferGeometry {
+  const at = new Map<number, number>();
+  const index = Array.from(geo.index!.array.slice(from, to), (i) => at.get(i) ?? (at.set(i, at.size), at.size - 1));
+  const out = new THREE.BufferGeometry().setIndex(index);
+  for (const [name, a] of Object.entries(geo.attributes)) {
+    const data = new Float32Array(at.size * a.itemSize);
+    for (const [i, k] of at) for (let c = 0; c < a.itemSize; c++) data[k * a.itemSize + c] = a.getComponent(i, c);
+    out.setAttribute(name, new THREE.BufferAttribute(data, a.itemSize));
+  }
+  return out;
+}
+
+/** A cylinder (`cyl`, wherever it has been turned since) as its flank and its two flat ends apart: a log's bark, and the wood it was sawn or broken through to (2026-12-22). */
+export function flankAndEnds(geo: THREE.BufferGeometry): [flank: THREE.BufferGeometry, ends: THREE.BufferGeometry] {
+  const round = geo.groups[0].count; // (CylinderGeometry's first group)
+  return [cutOut(geo, 0, round), cutOut(geo, round, geo.index!.count)];
 }

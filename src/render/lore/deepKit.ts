@@ -9,6 +9,8 @@ import * as THREE from 'three';
 import { box, tileUv, tint } from '../meshKit';
 import { carryMove, moving, type Move } from '../motion';
 import type { HallOut } from '../hallWalls';
+import { bowlFire, fireLight } from '../fireSpot';
+import type { LightSpot } from '../worldLights';
 import type { Rgb } from '../palette';
 import type { RoomCtx } from '../roomOwn';
 import type { LightKind } from '../../data/tuning';
@@ -52,8 +54,10 @@ export interface Frame {
   half: number;
   /** Puts a geometry made in the room's own axes into one of the room's groups; `m`: its motion, in the same axes. */
   put(group: Group, g: G | readonly G[], m?: Move): void;
-  /** A light at (x, y, z) of the room's axes; it mends no mind (the picture's alone). */
-  light(kind: LightKind, x: number, y: number, z: number, flame?: number): void;
+  /** A light at (x, y, z) of the room's axes, `o` its flame's size or what else it is; it mends no mind (the picture's alone). */
+  light(kind: LightKind, x: number, y: number, z: number, o?: number | Partial<Omit<LightSpot, 'x' | 'y' | 'z' | 'kind'>>): void;
+  /** A fire that fills a bowl: coals `reach` metres about (x, y, z), level with its rim, and the flames on them (render/fireSpot.ts). */
+  bowl(x: number, y: number, z: number, reach: number): void;
 }
 
 /** The room's frame. */
@@ -70,9 +74,14 @@ export function frame(x: RoomCtx): Frame {
         x.out[group].push(one);
       }
     },
-    light(kind, lx, ly, lz, flame) {
+    light(kind, lx, ly, lz, o) {
       const p = x.at(lx, lz);
-      x.light(kind, p.x, x.floor + ly, p.z, { mendsSanity: false, ...(flame !== undefined && { flame }) });
+      x.light(kind, p.x, x.floor + ly, p.z, { mendsSanity: false, ...(typeof o === 'number' ? { flame: o } : o) });
+    },
+    bowl(lx, ly, lz, reach) {
+      const p = x.at(lx, lz);
+      const f = bowlFire('fire', [0, ly, 0], reach);
+      x.light('fire', p.x, x.floor + f.at[1], p.z, { mendsSanity: false, ...fireLight(f) });
     },
   };
 }

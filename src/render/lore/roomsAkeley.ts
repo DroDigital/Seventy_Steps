@@ -7,6 +7,7 @@
  * fungus growing where they pass; a wheel turning over the outpost's well. Nothing here has a collider. Render only.
  */
 
+import { shadedLamp, unlit } from '../lampForms';
 import type { RoomOwnFn } from '../roomOwn';
 import type { Rgb } from '../palette';
 import type { Side } from '../roomWalls';
@@ -79,15 +80,12 @@ function rug(p: Pen, u: number, v: number, rx: number, rz: number, turn = 0): vo
   p.put('cloth', set(g.scale(rx, 1, rz), u, 0, v, turn));
 }
 
-/** An oil lamp on a chain from the roof at (u, v), its chimney's glow, swinging a little. */
+/** An oil lamp under its shade, hung on a rod from the roof at (u, v), swinging a little: alight, or gone out. */
 function hangingLamp(p: Pen, u: number, v: number, drop: number, seed: number, lit = true): void {
   const top = p.h - 0.02;
-  const y = top - drop;
-  const g: Geo[] = [rod([u, top, v], [u, y + 0.3, v], 0.012, IRON, 4), dr(0.18, 0.05, 0.08, u, y + 0.22, v, [0.4, 0.34, 0.2], 10), dr(0.09, 0.12, 0.14, u, y, v, [0.38, 0.32, 0.2], 10)];
-  p.move('wall', g, { pivot: [u, top, v], axis: [1, 0, 0.4], swing: 0.025, rate: 0.7 + 0.2 * hsh(seed, 1), phase: seed });
-  if (lit) {
-    p.move('glow', [dr(0.05, 0.04, 0.14, u, y + 0.08, v, [1, 0.78, 0.5], 8)], { pivot: [u, top, v], axis: [1, 0, 0.4], swing: 0.025, rate: 0.7 + 0.2 * hsh(seed, 1), phase: seed });
-  }
+  const m = { pivot: [u, top, v] as const, axis: [1, 0, 0.4] as const, swing: 0.025, rate: 0.7 + 0.2 * hsh(seed, 1), phase: seed };
+  p.move('iron', rod([u, top, v], [u, top - drop + 0.42, v], 0.012, IRON, 4), m);
+  p.x.hang(lit ? shadedLamp(1.05, [0.4, 0.34, 0.2]) : unlit(shadedLamp(1.05, [0.4, 0.34, 0.2])), [u, top - drop + 0.42, v], m);
 }
 
 /** A tall clock against a wall, its pendulum swinging behind the glass of its case. */
@@ -167,7 +165,7 @@ const kitchen: RoomOwnFn = (x) => {
   for (let k = 0; k < 6; k++) { // pots and pans hung from it, stirring when anything passes
     const u = -1.3 + k * 0.52;
     const big = hsh(k, 2) < 0.5;
-    const g: Geo[] = [rod([u, top - 1.26, 2.5], [u, top - 1.5, 2.5], 0.008, IRON, 4), big ? dr(0.16, 0.18, 0.2, u, top - 1.72, 2.5, [0.16, 0.15, 0.15], 10) : dr(0.13, 0.13, 0.04, u, top - 1.55, 2.5, [0.18, 0.17, 0.17], 10)];
+    const g: Geo[] = [rod([u, top - 1.18, 2.5], [u, top - 1.52, 2.5], 0.008, IRON, 4), big ? dr(0.16, 0.18, 0.2, u, top - 1.72, 2.5, [0.16, 0.15, 0.15], 10) : dr(0.13, 0.13, 0.04, u, top - 1.55, 2.5, [0.18, 0.17, 0.17], 10)];
     p.move('wall', g, { pivot: [u, top - 1.26, 2.5], axis: [1, 0, 0], swing: 0.04, rate: 1.1 + 0.2 * hsh(k, 5), phase: k * 1.3 });
   }
   for (let k = 0; k < 5; k++) { // bunches of herbs drying from the beam
@@ -191,7 +189,7 @@ const barn: RoomOwnFn = (x) => {
     }
   }
   p.put('beam', bx(0.25, 0.25, p.inner * 2, 0, top - 0.6, 0, mul(PINE, 0.7))); // the hay-track's beam
-  p.move('wall', [rod([0, top - 0.72, 1], [0, top - 2.6, 1], 0.012, [0.5, 0.42, 0.3], 4), dr(0.14, 0.14, 0.06, 0, 0, 0, IRON, 12).rotateX(Math.PI / 2).translate(0, top - 0.8, 1), taper(0.3, 0.1, 0.02, 0.1, 0.4, 0, top - 3.0, 1, IRON)], { pivot: [0, top - 0.72, 1], axis: [1, 0, 0], swing: 0.06, rate: 0.6, phase: 1 }); // the pulley and the hay-fork on its rope
+  p.move('wall', [rod([0, top - 0.5, 1], [0, top - 2.6, 1], 0.012, [0.5, 0.42, 0.3], 4), dr(0.14, 0.14, 0.06, 0, 0, 0, IRON, 12).rotateX(Math.PI / 2).translate(0, top - 0.8, 1), taper(0.3, 0.1, 0.02, 0.1, 0.4, 0, top - 3.0, 1, IRON)], { pivot: [0, top - 0.72, 1], axis: [1, 0, 0], swing: 0.06, rate: 0.6, phase: 1 }); // the pulley and the hay-fork on its rope
   hangingLamp(p, 2.5, -3, 1.8, 7);
   cobwebs(p, 6);
 };
@@ -234,7 +232,7 @@ const diggings = (n: number, seed: number): RoomOwnFn => (x) => {
 const outpost: RoomOwnFn = (x) => {
   const p = pen(x);
   const top = p.h - 0.05;
-  p.put('trim', bx(p.inner * 2, 0.3, 0.3, 0, top - 0.3, 0, mul(IRON, 0.8)), bx(0.3, 0.3, p.inner * 2, 0, top - 0.6, 0, mul(IRON, 0.75))); // two girders crossed under the roof
+  p.put('trim', bx(p.inner * 2, 0.3, 0.32, 0, top - 0.3, 0, mul(IRON, 0.8)), bx(0.32, 0.3, p.inner * 2, 0, top - 0.6, 0, mul(IRON, 0.75))); // two girders crossed under the roof
   for (const e of [-1, 1]) p.put('trim', rod([e * 0.5, top - 0.6, 0], [e * 0.12, top - 1.6, 0], 0.05, IRON, 5)); // the wheel's hangers
   const wheel: Geo[] = [dr(0.9, 0.9, 0.08, 0, 0, 0, mul(IRON, 1.2), 16).rotateX(Math.PI / 2).translate(0, top - 1.6, 0)];
   for (let k = 0; k < 6; k++) wheel.push(bx(0.06, 1.7, 0.06, 0, -0.85, 0, IRON).rotateZ((k / 6) * Math.PI).translate(0, top - 1.6, 0));

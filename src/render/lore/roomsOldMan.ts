@@ -6,6 +6,9 @@
  * wall or overhead: what a body bumps into is in the rooms' sets (data/hallSetsLairs.ts, data/roomSets.ts). Render only.
  */
 
+import { fireDogs } from '../fireBodies';
+import { bowlFire, fireLight } from '../fireSpot';
+import { shipLantern } from '../lampForms';
 import type { Rgb } from '../palette';
 import type { RoomOwnFn } from '../roomOwn';
 import { ball, bar, BRASS, bx, cy, ends, face, hoop, IRON, laneWalls, locOf, mix, mul, OAK, PAPER, plank, rod, ROPE, strand, turned, wallFree, type Geo, type Loc, type Side } from './lairsBKit';
@@ -26,14 +29,12 @@ function hungBottle(L: Loc, u: number, y: number, v: number, len: number, k: num
     turned([[0.001, 0], [0.08, 0.01], [0.085, s * 0.55], [0.05, s * 0.72], [0.025, s * 0.86], [0.03, s]], u, b, v, c, 9));
 }
 
-/** A ship's lantern, its bail on a chain: the frame, the glass's glow, its light. */
-function shipLantern(L: Loc, u: number, top: number, v: number, len: number, k: number): void {
+/** A ship's lantern on its chain, alight. */
+function ship(L: Loc, u: number, top: number, v: number, len: number, k: number): void {
   const y = top - len;
   const move = { pivot: [u, top, v] as const, axis: [1, 0, k % 2 ? 0.5 : -0.5] as const, swing: 0.035, rate: 0.7 + k * 0.09, phase: k * 2.3 };
-  L.sway('trim', move, ...strand(u, top, v, len - 0.05, IRON, 0.025, 4), cy(0.16, 0.13, 0.06, u, y - 0.05, v, BRASS, 8), cy(0.13, 0.16, 0.06, u, y - 0.48, v, BRASS, 8),
-    ...[0, 1, 2, 3].map((j) => bx(0.025, 0.38, 0.025, u + Math.sin(j * 1.57 + 0.78) * 0.13, y - 0.26, v + Math.cos(j * 1.57 + 0.78) * 0.13, BRASS)));
-  L.sway('glow', move, cy(0.1, 0.1, 0.34, u, y - 0.44, v, [1, 0.8, 0.5], 8));
-  L.light('lamp', u, y - 0.3, v, { flame: 0.7 });
+  L.sway('iron', move, ...strand(u, top, v, len, IRON, 0.025, 4));
+  L.x.hang(shipLantern(), [u, y, v], move);
 }
 
 /** A ship's figurehead in its own frame on a wall (x along, y up, z out): a robed woman leaning out from the stem's knee, a hand at her breast. */
@@ -79,7 +80,7 @@ const bottles: RoomOwnFn = (x) => {
     const rr = k % 2 ? R - 0.12 : R + 0.02;
     hungBottle(L, Math.sin(a) * rr, ring - 0.04, Math.cos(a) * rr, 0.35 + ((k * 7) % 5) * 0.12, k);
   }
-  for (let k = 0; k < 4; k++) shipLantern(L, Math.sin(k * Math.PI / 2) * (R - 0.1), ring - 0.05, Math.cos(k * Math.PI / 2) * (R - 0.1), 0.6, k);
+  for (let k = 0; k < 4; k++) ship(L, Math.sin(k * Math.PI / 2) * (R - 0.1), ring - 0.05, Math.cos(k * Math.PI / 2) * (R - 0.1), 0.6, k);
   // A smaller hoop over the far end, above his table, the six that have names: larger bottles, longer strings.
   for (let k = 0; k < 6; k++) hungBottle(L, -3 + k * 1.2, L.h, L.half - 5.2, 1.6 + (k % 2) * 0.3, 100 + k);
   L.add('beam', bx(8.4, 0.24, 0.3, 0, L.h - 0.12, L.half - 5.2, OAK));
@@ -99,6 +100,7 @@ const bottles: RoomOwnFn = (x) => {
       const iron = mul(IRON, 1.4);
       L.add('trim', w.g(bar([s - 1.3, 2.6, 0.1], [s + 1.3, 4.6, 0.1], 0.05, 0.05, [0.4, 0.32, 0.22])), w.g(bar([s + 1.3, 2.6, 0.14], [s - 1.3, 4.6, 0.14], 0.05, 0.05, [0.4, 0.32, 0.22])));
       L.add('trim', w.g(bar([s + 1.3, 4.6, 0.1], [s + 1.55, 4.85, 0.1], 0.12, 0.03, iron)), w.g(bar([s - 1.3, 4.6, 0.14], [s - 1.55, 4.85, 0.14], 0.12, 0.03, iron)));
+      for (const [ds, y, out] of [[0, 3.6, 0.24], [-0.7, 3.04, 0.17], [0.7, 3.04, 0.2]] as const) L.add('trim', w.g(bar([s + ds, y - 0.05, -0.04], [s + ds, y - 0.05, out], 0.045, 0.045, iron)), w.g(bx(0.045, 0.09, 0.03, s + ds, y - 0.01, out, iron))); // the hooks they are hung on (2026-12-22: they crossed on the air, 7 cm off the wall)
       L.add('wood', w.g(bar([s, 2.4, 0.2], [s, 5.2, 0.2], 0.08, 0.06, [0.5, 0.42, 0.3])), w.g(bx(0.28, 0.9, 0.05, s, 2.2, 0.2, [0.5, 0.42, 0.3])));
     }
   }
@@ -134,7 +136,7 @@ const frontHall: RoomOwnFn = (x) => {
       }
     }
   }
-  shipLantern(L, 0, L.h, 0, 1.6, 0);
+  ship(L, 0, L.h, 0, 1.6, 0);
 };
 
 /** The yard's own: weathered clapboard on its walls, gutters dripping, a pump; the trees and stones are its set's. */
@@ -189,8 +191,10 @@ const kitchen = corridor((L, w, k) => {
   L.add('wall', w.g(bx(0.4, 1.6, 0.6, -1.15, 0.8, 0.3, brick)), w.g(bx(0.4, 1.6, 0.6, 1.15, 0.8, 0.3, brick)), w.g(bx(2.7, 0.5, 0.6, 0, 1.85, 0.3, brick)), w.g(bx(2.9, 0.1, 0.7, 0, 2.15, 0.35, OAK)));
   L.add('trim', w.g(bx(1.9, 1.6, 0.03, 0, 0.8, 0.03, [0.03, 0.025, 0.02])), w.g(bar([-0.8, 0.2, 0.1], [-0.8, 1.4, 0.1], 0.04, 0.04, IRON)), w.g(bar([-0.8, 1.35, 0.1], [0.1, 1.35, 0.4], 0.04, 0.04, IRON)));
   L.add('trim', w.g(turned([[0.001, 0], [0.18, 0.02], [0.2, 0.18], [0.12, 0.26], [0.04, 0.28]], 0.05, 0.85, 0.4, [0.12, 0.12, 0.12], 10)), w.g(bar([0.05, 1.12, 0.4], [0.05, 1.33, 0.4], 0.02, 0.02, IRON)));
-  L.add('glow', w.g(bx(1.2, 0.08, 0.3, 0, 0.06, 0.25, [0.6, 0.18, 0.06])));
-  L.light('fire', ...(w.p(0, 0.4, 0.4) as [number, number, number]), { flame: 0.5 });
+  for (const [x0, x1, y, z, to] of [[-0.44, 0.4, 0.09, 0.18, 0.2], [-0.38, 0.46, 0.09, 0.43, 0.45], [-0.32, 0.38, 0.158, 0.13, 0.15]] as const) L.add('trim', w.g(bar([x0, y, z], [x1, y + 0.01, to], 0.065, 0.055, [0.1, 0.075, 0.06]))); // two logs charred on the hearth and one on the back one, the fire between
+  L.add('trim', w.g(fireDogs(0.5, 0.09, 0.5, 0.047)));
+  const fire = bowlFire('fire', [0, 0.11, 0], 0.29, 0.62, 0.45);
+  L.light('fire', ...(w.p(0, fire.at[1], 0.3) as [number, number, number]), fireLight(fire));
 }, (L, w, x0, x1) => {
   for (let s = x0 + 0.5; s < x1; s += 0.7) L.add('trim', w.g(bar([s, 2.4, 0.03], [s, 2.4, 0.15], 0.03, 0.03, IRON)), w.g(cy(0.13, 0.15, 0.18, s, 2.05, 0.18, mul(IRON, 1.1), 9)));
 });

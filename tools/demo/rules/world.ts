@@ -49,6 +49,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/bodyTuning.ts', decl: 'COLD', shape: 'properties', keep: regions },
   { file: 'src/data/cosmos.ts', decl: 'COSMOS', shape: 'properties', keep: regions },
   { file: 'src/data/coverKinds.ts', decl: 'REGION_COVER', shape: 'properties', keep: regions },
+  { file: 'src/data/coasts.ts', decl: 'COASTS', shape: 'properties', keep: regions }, // (2026-12-22: the land's edge in the way of each realm)
   { file: 'src/data/acoustics.ts', decl: 'REGION_SPACE', shape: 'properties', keep: regions },
   { file: 'src/data/ambienceRoles.ts', decl: 'BED_ROLE', shape: 'properties', keep: regions },
   { file: 'src/data/horizonLife.ts', decl: 'LAMPS', shape: 'elements', by: { prop: 'region' }, keep: regions },
@@ -113,7 +114,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/dungeonSkins.ts', decl: 'DUNGEON_SKINS', shape: 'properties', keep: dungeons },
   { file: 'src/data/dungeonGreebles.ts', decl: 'DUNGEON_GREEBLES', shape: 'properties', keep: dungeons }, // (2026-12-14: what lies at each dungeon's walls)
   { file: 'src/data/dungeonShells.ts', decl: 'DUNGEON_HOUSES', shape: 'properties', keep: dungeons },
-  { file: 'src/data/dungeonShells.ts', decl: 'BARROW_CROWNS', shape: 'properties', keep: dungeons },
+  { file: 'src/data/dungeonShells.ts', decl: 'BARROWS', shape: 'properties', keep: dungeons },
   { file: 'src/data/dungeonShells.ts', decl: 'KIT_HOUSES', shape: 'properties', keep: kept('kits') },
   // (2026-12-13, package LairsA: the Shunned House's own rooms and air, keyed 'dungeon' or 'dungeon/room')
   { file: 'src/render/lore/lairsAShunned.ts', decl: 'ROOMS', shape: 'properties', keep: (k) => dungeons(k.split('/')[0]!) },

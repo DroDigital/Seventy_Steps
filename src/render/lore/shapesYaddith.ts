@@ -168,11 +168,11 @@ export const tablets: ShapeFn = (p) => {
   const frame: THREE.BufferGeometry[] = [];
   const leaves: THREE.BufferGeometry[] = [];
   const lit: THREE.BufferGeometry[] = [];
-  for (const e of [-1, 1]) for (const f of [-1, 1]) frame.push(tint(tileUv(new THREE.BoxGeometry(0.12, H, 0.12).translate(e * (W - 0.06), H / 2, f * (D - 0.06)), 0.2, H), scaleRgb(DARK_METAL, 1.3)));
+  for (const e of [-1, 1]) for (const f of [-1, 1]) frame.push(tint(tileUv(new THREE.BoxGeometry(0.12, H - 0.04, 0.12).translate(e * (W - 0.06), (H - 0.04) / 2, f * (D - 0.06)), 0.2, H), scaleRgb(DARK_METAL, 1.3)));
   const tiers = 3;
   for (let t = 0; t < tiers; t++) {
     const y = 0.25 + (t * (H - 0.3)) / tiers;
-    frame.push(tint(tileUv(new THREE.BoxGeometry(W * 2, 0.08, D * 2).translate(0, y, 0), W * 2, D * 2), scaleRgb(DARK_METAL, 1.1)));
+    frame.push(tint(tileUv(new THREE.BoxGeometry(W * 2 - 0.04, 0.08, D * 2 - 0.04).translate(0, y, 0), W * 2, D * 2), scaleRgb(DARK_METAL, 1.1)));
     const room = (H - 0.3) / tiers - 0.16;
     const count = Math.floor((W * 2 - 0.3) / 0.11);
     for (let k = 0; k < count; k++) {

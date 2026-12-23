@@ -116,7 +116,7 @@ export function banner(p: Prop): Piece[] {
   const pos = cloth.getAttribute('position');
   for (let i = 0; i < pos.count; i++) { // its folds, and its foot torn ragged
     const [x, y] = [pos.getX(i), pos.getY(i)];
-    pos.setZ(i, pos.getZ(i) + Math.sin((x / cw) * Math.PI * 4 + p.seed) * 0.06 * (0.4 - y / ch));
+    pos.setZ(i, pos.getZ(i) + Math.sin((x / cw) * Math.PI * 4 + p.seed) * 0.06 * (0.2 - y / ch)); // (its head behind the crosspiece's face)
     if (y < -ch + 1e-3) pos.setY(i, y + ch * 0.22 * ((((p.seed >> Math.round((x / cw + 0.5) * 8)) & 3) / 3) * (Math.round((x / cw + 0.5) * 8) % 2 ? 1 : 0.4)));
   }
   cloth.computeVertexNormals();

@@ -59,7 +59,10 @@ export function investigator(): Figure {
     if (kind === 'arm') {
       mesh.name = p.group;
       f.arms[name] = mesh;
-    } else if (kind === 'prop') f.props[name] = mesh;
+    } else if (kind === 'prop') {
+      mesh.name = p.group;
+      f.props[name] = mesh;
+    }
     else if (kind === 'gun') f.gun = mesh;
     else if (kind === 'holstered') (f.holstered = mesh).visible = true;
     else if (kind === 'flash') {

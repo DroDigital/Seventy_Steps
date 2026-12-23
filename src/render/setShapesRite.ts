@@ -94,7 +94,8 @@ export function totem(p: Prop): Piece[] {
     for (const e of [-1, 1]) {
       for (let f = 0; f < 3; f++) {
         const len = rBase * (2.6 - f * 0.45);
-        const feather = tileUv(box(len, tierH * 0.22, rBase * 0.22, 0, 0, 0, scaleRgb(BARK, 1.16 - f * 0.1)), len, 0.3)
+        const feather = tileUv(box(len, tierH * 0.22, rBase * (0.24 - f * 0.05), 0, 0, 0, // (2026-12-22: each thinner than the one over it: they lap, and their faces were one plane)
+          scaleRgb(BARK, 1.16 - f * 0.1)), len, 0.3)
           .rotateZ(e * (0.28 - f * 0.08))
           .translate(e * (rBase * 0.5 + len * 0.45), topY + tierH * (0.36 - f * 0.18), 0);
         wood.push(feather);
@@ -154,7 +155,7 @@ export function hornTree(p: Prop): Piece[] {
     let [x, yy, z, a, b] = [0, y, 0, yaw, lean];
     for (let seg = 0; seg < 3; seg++) {
       const l = len / (seg + 1.4);
-      const g = tint(tileUv(new THREE.CylinderGeometry(r * 0.6, r, l, 8).translate(0, l / 2, 0), 1, l), BARK).rotateX(b).rotateY(a).translate(x, yy, z);
+      const g = tint(tileUv(new THREE.CylinderGeometry(r * 0.6, r, l, 8).translate(0, l / 2, 0), Math.PI * r * 1.6, l), BARK).rotateX(b).rotateY(a).translate(x, yy, z);
       out.push(g);
       [x, yy, z] = [x + Math.sin(a) * Math.sin(b) * l, yy + Math.cos(b) * l, z + Math.cos(a) * Math.sin(b) * l];
       a += seg % 2 ? 0.5 : -0.5; // forks
@@ -163,7 +164,7 @@ export function hornTree(p: Prop): Piece[] {
     }
     return out;
   };
-  const parts = [tint(tileUv(new THREE.CylinderGeometry(p.w * 0.5, p.w * 1.6, 0.8, 14).translate(0, 0.4, 0), 2, 1), scaleRgb(BARK, 0.8)), tint(tileUv(new THREE.CylinderGeometry(p.w * 0.35, p.w * 0.55, h * 0.75, 14, 4).translate(0, 0.8 + h * 0.375, 0), 2, h), BARK)];
+  const parts = [tint(tileUv(new THREE.CylinderGeometry(p.w * 0.5, p.w * 1.6, 0.8, 14).translate(0, 0.4, 0), Math.PI * p.w * 2.1, 0.8), scaleRgb(BARK, 0.8)), tint(tileUv(new THREE.CylinderGeometry(p.w * 0.35, p.w * 0.55, h * 0.75, 14, 4).translate(0, 0.8 + h * 0.375, 0), Math.PI * p.w * 0.9, h * 0.75), BARK)];
   for (let k = 0; k < 7; k++) parts.push(...limb(h * 0.4, p.w * 0.28, k * 2.4 + p.seed * 0.001, 0.5 + 0.25 * (k % 3), h * (0.55 + 0.05 * k)));
-  return [{ mat: 'wood', geo: merged(parts) }];
+  return [{ mat: 'bark', geo: merged(parts) }];
 }

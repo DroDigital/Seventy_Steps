@@ -9,7 +9,7 @@
 
 import type { XZ } from '../core/geom';
 import type { RegionDef } from '../data/regions';
-import { regionAt } from '../world/worldMap';
+import { realmAt } from '../world/worldMap';
 import { BONE, drawMark, PIN_TIP, VERDIGRIS } from './mapIcons';
 import { stampMark } from './markSprites';
 import { screenX, screenY, type MapView } from './mapView';
@@ -81,7 +81,7 @@ function pointLead(ctx: CanvasRenderingContext2D, x: number, y: number, angle: n
  * it is beyond. The story's lead is the key in both places. `unit`: the mark's radius, pixels.
  */
 export function drawBeacon(ctx: CanvasRenderingContext2D, view: MapView, at: XZ | null, realm: readonly RegionDef[], rim: Rim, unit: number, kind: Beacon, yaw = 0, arrowOnly = false): void {
-  if (!at || !realm.some((r) => r.id === regionAt(at.x, at.z)?.id)) return;
+  if (!at || !realm.some((r) => r.id === realmAt(at.x, at.z)?.id)) return;
   const rimUnit = unit * LEAD_RIM;
   const p = beaconPlace(view, at, rim, yaw, kind === 'lead' ? rimUnit * LEAD_REACH : 0);
   if (!p) return;

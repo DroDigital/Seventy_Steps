@@ -17,7 +17,7 @@ import type { Piece } from '../propShapes';
 import type { RoomCtx, RoomOwnFn } from '../roomOwn';
 import type { ShapeFn } from './types';
 import { BONE, ball, bx, cy, fuse, hash, lay, moved, rod, rough, turn, turned, type G, type P3 } from './wakingAKit';
-import { onSide, stops, wallsOf, type Seg } from './wakingARoom';
+import { alongWalls } from './wakingARoom';
 
 const DEEP: Rgb = [0.2, 0.44, 0.42]; // the phosphorescence: a cold blue-green, bluer than the anomaly's green
 const DEEP_DIM: Rgb = [0.1, 0.24, 0.24];
@@ -25,18 +25,6 @@ const GOLD: Rgb = [0.76, 0.68, 0.46]; // the "whitish gold" of their regalia
 const BASALT: Rgb = [0.24, 0.3, 0.3];
 const LEPROUS: Rgb = [0.62, 0.58, 0.54];
 const WEED: Rgb = [0.16, 0.24, 0.16];
-
-type Group = Parameters<typeof lay>[1];
-
-function alongWalls(x: RoomCtx, step: number, fn: (s: number, w: Seg, k: number) => G | null, group: Group, o: { edge?: number; door?: number } = {}): void {
-  const out: G[] = [];
-  let k = 0;
-  for (const w of wallsOf(x)) for (const s of stops(x, w, step, o.edge, o.door)) {
-    const g = fn(s, w, k++);
-    if (g) out.push(onSide(g, w.side, w.inner));
-  }
-  if (out.length) lay(x, group, fuse(out));
-}
 
 /** A brachiate efflorescence: coral branching and branching again, a cold light at each tip. Its foot at (u, y, v). */
 function efflorescence(u: number, y: number, v: number, h: number, seed: number): { body: G; tips: G } {
@@ -56,10 +44,14 @@ function efflorescence(u: number, y: number, v: number, h: number, seed: number)
   return { body: fuse(body), tips: fuse(tips) };
 }
 
-/** Leprous coral in crusts and knuckled lumps: `n` of them about (u, y, v) within `r`. */
-function crust(u: number, y: number, v: number, r: number, n: number, seed: number): G {
+/** Leprous coral in crusts and knuckled lumps: `n` of them about (u, y) within `r`, each grown out of what stands behind it, whose face at `du` from the middle is at `face(du)` (2026-12-22: they were strewn in the water before their wall, the small ones on nothing). */
+function crust(u: number, y: number, r: number, n: number, seed: number, face: (du: number) => number = () => 0, out1: 1 | -1 = 1): G {
   const out: G[] = [];
-  for (let k = 0; k < n; k++) out.push(tint(rough(new THREE.IcosahedronGeometry(0.12 + hash(k, seed) * 0.22, 0), 0.05, k + seed).scale(1, 0.7, 1).translate(u + (hash(k, seed + 1) - 0.5) * r, y + (hash(k, seed + 2) - 0.5) * r * 0.8, v + (hash(k, seed + 3) - 0.5) * r * 0.4), [LEPROUS[0] * (0.75 + hash(k, 5) * 0.3), LEPROUS[1] * (0.72 + hash(k, 6) * 0.3), LEPROUS[2] * (0.7 + hash(k, 7) * 0.3)]));
+  for (let k = 0; k < n; k++) {
+    const size = 0.12 + hash(k, seed) * 0.22;
+    const du = (hash(k, seed + 1) - 0.5) * r;
+    out.push(tint(rough(new THREE.IcosahedronGeometry(size, 0), 0.05, k + seed).scale(1, 0.7, 1).translate(u + du, Math.max(size * 0.4, y + (hash(k, seed + 2) - 0.5) * r * 0.8), face(du) + out1 * size * (0.1 + hash(k, seed + 3) * 0.5)), [LEPROUS[0] * (0.75 + hash(k, 5) * 0.3), LEPROUS[1] * (0.72 + hash(k, 6) * 0.3), LEPROUS[2] * (0.7 + hash(k, 7) * 0.3)]));
+  }
   return fuse(out);
 }
 
@@ -79,16 +71,21 @@ function palace(x: RoomCtx): void {
     const top = t.y + t.h;
     // the terrace's body behind its columns, and its stepped platform in front of them
     if (i > 0) stone.push(rough(bx(t.span * 2 + 3, t.h + 0.4, 3.4, 0, t.y - 0.2, t.v + 1.9, BASALT), 0.04, i));
+    if (i > 0) { // and the walk between it and the tier below, from that one's cornice on
+      const [from, to] = [tiers[i - 1]!.v + 1.57, t.v - 0.7];
+      stone.push(bx(t.span * 2 + 2.4, 0.5, to - from, 0, t.y - 0.3, (from + to) / 2, BASALT));
+    }
     stone.push(rough(bx(t.span * 2 + 2.4, 0.4, 2.2, 0, t.y, t.v, [BASALT[0] * 0.9, BASALT[1] * 0.9, BASALT[2] * 0.9]), 0.03, i + 5));
     stone.push(rough(bx(t.span * 2 + 2.8, 0.9, 2.6, 0, top, t.v + 0.3, [BASALT[0] * 1.1, BASALT[1] * 1.1, BASALT[2] * 1.08]), 0.05, i + 9), bx(t.span * 2 + 3.2, 0.3, 3.0, 0, top + 0.9, t.v + 0.4, [BASALT[0] * 0.85, BASALT[1] * 0.85, BASALT[2] * 0.85]));
     for (let k = 0; k < t.n; k++) {
       const u = -t.span + (2 * t.span * k) / (t.n - 1);
       stone.push(turned([[0, 0], [t.r * 1.35, 0], [t.r * 1.3, 0.35], [t.r, 0.5], [t.r * 0.9, t.h - 0.9], [t.r * 1.05, t.h - 0.55], [t.r * 1.45, t.h - 0.2], [t.r * 1.45, t.h - 0.4 + 0.4], [0, t.h - 0.4 + 0.4]], 10, u, t.y + 0.4, t.v, BASALT));
-      if (hash(k, i) > 0.45) lumps.push(crust(u + t.r * 0.6, t.y + 0.5 + hash(k, i, 3) * t.h * 0.6, t.v - t.r * 0.7, 0.9, 6, k * 7 + i));
+      if (hash(k, i) > 0.45) lumps.push(crust(u, t.y + 0.7 + hash(k, i, 3) * t.h * 0.6, t.r * 1.7, 6, k * 7 + i, (du) => t.v - Math.sqrt(Math.max(0, (t.r * 0.9) ** 2 - du * du)), -1)); // on its column's front
       if (k < t.n - 1) { // a door or a window between each pair, its cold light
         const mid = u + t.span / (t.n - 1);
         const [dw, dh] = i === 0 ? [1.1, k === Math.floor((t.n - 1) / 2) ? 4.6 : 2.6] : [0.8, t.h * 0.55];
-        glow.push(tint(new THREE.BoxGeometry(dw, dh, 0.05).translate(mid, t.y + 0.4 + dh / 2 + (i === 0 && dh < 3 ? 1.2 : 0), t.v + 1.2), hash(k, i, 9) > 0.25 ? DEEP : DEEP_DIM));
+        glow.push(tint(new THREE.BoxGeometry(dw, dh, i === 0 ? 0.24 : 0.12).translate(mid, t.y + 0.4 + dh / 2 + (i === 0 && dh < 3 ? 1.2 : 0), i === 0 ? F - 0.1 : t.v + 0.18), // in the wall's own face, or the terrace's (2026-12-22: these stood 40 cm before the one and were buried in the other)
+          hash(k, i, 9) > 0.25 ? DEEP : DEEP_DIM));
       }
     }
     if (i > 0) for (let k = 0; k < 6; k++) { // the terrace gardens: coral on the walk before each colonnade
@@ -136,12 +133,12 @@ function temple(x: RoomCtx): void {
   }
   lay(x, 'trim', fuse(corals));
   lay(x, 'glow', fuse(tips));
-  alongWalls(x, 2.6, (s, _w, k) => crust(s, 0.4 + hash(k, s) * 3.5, 0.15, 1.4, 5, k * 3), 'trim', { edge: 1, door: 3 });
+  alongWalls(x, 2.6, (s, _w, k) => crust(s, 0.4 + hash(k, s) * 3.5, 1.4, 5, k * 3), 'trim', { edge: 1, door: 3 });
 }
 
 /** A drowned room: leprous crusts on its walls, a cold phosphorescence in patches, weed hanging from its vault and swaying. */
 const drowned = (extra?: (x: RoomCtx) => void): RoomOwnFn => (x) => {
-  alongWalls(x, 1.9, (s, _w, k) => (hash(s, k, x.r.x) > 0.55 ? crust(s, 0.3 + hash(k, s) * 3.2, 0.12, 1.2, 4, k + Math.round(x.r.z)) : null), 'trim', { edge: 0.8, door: 2.2 });
+  alongWalls(x, 1.9, (s, _w, k) => (hash(s, k, x.r.x) > 0.55 ? crust(s, 0.3 + hash(k, s) * 3.2, 1.2, 4, k + Math.round(x.r.z)) : null), 'trim', { edge: x.r.def.kind === 'corridor' ? 2.1 : 1.3, door: 3, yields: true }); // (2026-12-22: none half in a doorway or grown through a buttress's corner)
   alongWalls(x, 2.3, (s, w, k) => {
     if (hash(k, s, 4) <= 0.5) return null;
     const r = 0.3 + hash(s, k) * 0.5;
@@ -172,7 +169,7 @@ function nursery(x: RoomCtx): void {
 /** The reliquary: the regalia of the Deep Ones on shelves of stone, tiaras, armlets and pectorals of the whitish gold. */
 function reliquary(x: RoomCtx): void {
   alongWalls(x, 1.6, (s, _w, k) => {
-    const g: G[] = [bx(1.3, 0.12, 0.4, s, 1.3, 0.2, BASALT)];
+    const g: G[] = [bx(1.3, 0.12, 0.38, s, 1.3, 0.19, BASALT)];
     if (k % 3 === 0) g.push(tint(new THREE.LatheGeometry([[0.12, 0], [0.13, 0.05], [0.1, 0.2], [0.03, 0.28], [0.02, 0.27], [0.09, 0.19], [0.12, 0.05], [0.11, 0]].map(([r, h]) => new THREE.Vector2(r!, h!)), 12).scale(1, 1, 0.6).translate(s, 1.42, 0.2), GOLD));
     else if (k % 3 === 1) g.push(tint(new THREE.TorusGeometry(0.08, 0.02, 5, 12).rotateX(Math.PI / 2).translate(s - 0.2, 1.44, 0.2), GOLD), tint(new THREE.TorusGeometry(0.07, 0.02, 5, 12).rotateX(Math.PI / 2).translate(s + 0.25, 1.44, 0.22), GOLD));
     else g.push(tint(new THREE.CircleGeometry(0.18, 10).translate(s, 1.7, 0.03), GOLD), tint(new THREE.TorusGeometry(0.18, 0.02, 4, 12).translate(s, 1.7, 0.04), [GOLD[0] * 0.8, GOLD[1] * 0.8, GOLD[2] * 0.8]));
@@ -198,9 +195,14 @@ function reliefs(x: RoomCtx): void {
 function ossuary(x: RoomCtx): void {
   alongWalls(x, 1.6, (s, _w, k) => {
     const g: G[] = [];
-    for (let j = 0; j < 10; j++) g.push(rod([s + (hash(j, k) - 0.5) * 1.1, 0.06 + hash(j, k, 2) * 0.3, 0.15 + hash(j, k, 3) * 0.3], [s + (hash(k, j) - 0.5) * 1.1, 0.06 + hash(k, j, 2) * 0.3, 0.15 + hash(k, j, 3) * 0.3], 0.03, 0.025, 5, BONE));
-    g.push(ball(0.11, s, 0.32, 0.25, BONE, 1.1));
-    if (k % 3 === 0) g.push(tint(new THREE.TorusGeometry(0.06, 0.015, 4, 10).rotateX(1.2).translate(s + 0.2, 0.1, 0.4), GOLD));
+    for (let j = 0; j < 18; j++) { // a heap against the wall: each course of it narrower and shorter than the one it lies on (2026-12-22: ten strewn in the air of one)
+      const [row, m] = j < 7 ? [0, j] : j < 12 ? [1, j - 7] : j < 16 ? [2, j - 12] : [3, j - 16];
+      const [wide, z, a] = [0.5 - row * 0.1, 0.08 + (m + 0.5) * (0.42 - row * 0.09) / (7 - row * 1.6), (hash(j, k, 4) - 0.5) * 0.5];
+      const c = s + (hash(j, k) - 0.5) * wide * 0.5;
+      g.push(rod([c - wide * 0.8, 0.03 + row * 0.055, z - a * 0.12], [c + wide * 0.8, 0.03 + row * 0.055, z + a * 0.12], 0.03, 0.025, 5, BONE));
+    }
+    g.push(ball(0.11, s, 0.34, 0.2, BONE, 1.1));
+    if (k % 3 === 0) g.push(tint(new THREE.TorusGeometry(0.06, 0.015, 4, 10).rotateX(1.35).translate(s + 0.2, 0.03, 0.62), GOLD));
     return fuse(g);
   }, 'trim', { edge: 0.6, door: 2 });
 }
@@ -227,7 +229,7 @@ export const YHANTHLEI_ROOMS: Readonly<Record<string, RoomOwnFn>> = {
 /** A brachiate efflorescence standing free on the temple's floor, tall as a man and more, its tips alight. */
 function efflorescencePiece(p: Prop): Piece[] {
   const e = efflorescence(0, 0, 0, p.h, p.seed);
-  const foot = crust(0, 0.15, 0, p.w * 1.2, 7, p.seed);
+  const foot = crust(0, 0.15, p.w * 1.2, 7, p.seed);
   return [{ mat: 'bone', geo: fuse([e.body, foot]) }, { mat: 'glow', geo: e.tips }];
 }
 

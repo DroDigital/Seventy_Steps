@@ -7,8 +7,10 @@
  * Render only.
  */
 
+import { bowlFire } from '../fireSpot';
 import { fitWallPatch, wash } from '../wallWash';
 import * as THREE from 'three';
+import { DUNGEON } from '../../data/tuning';
 import type { Prop } from '../../world/props';
 import { tint } from '../meshKit';
 import type { Rgb } from '../palette';
@@ -16,28 +18,13 @@ import type { Piece } from '../propShapes';
 import type { RoomCtx, RoomOwnFn } from '../roomOwn';
 import type { ShapeFn } from './types';
 import { BONE, BRASS, CHALK, IRON, PAPER, ball, bar, bx, chain, cy, fuse, hash, lay, moved, rod, rough, spine, turn, turned, Quads, type G } from './wakingAKit';
-import { onSide, stops, wallsOf, type Seg } from './wakingARoom';
+import { alongWalls, onSide, stops, wallsOf, type Seg } from './wakingARoom';
 
 const LEAD: Rgb = [0.4, 0.41, 0.43];
 const NITRE: Rgb = [0.84, 0.84, 0.8];
 const SALTES: Rgb = [0.4, 0.46, 0.3]; // the greenish powder: a dull grey-green, nothing of the anomaly's
 const SLAB: Rgb = [0.58, 0.58, 0.54];
 const BRONZE: Rgb = [0.42, 0.3, 0.16];
-
-type Group = Parameters<typeof lay>[1];
-
-function alongWalls(x: RoomCtx, step: number, fn: (s: number, w: Seg, k: number) => G | null, group: Group, o: { edge?: number; door?: number; sides?: readonly Seg['side'][] } = {}): void {
-  const out: G[] = [];
-  let k = 0;
-  for (const w of wallsOf(x)) {
-    if (o.sides && !o.sides.includes(w.side)) continue;
-    for (const s of stops(x, w, step, o.edge, o.door)) {
-      const g = fn(s, w, k++);
-      if (g) out.push(onSide(g, w.side, w.inner));
-    }
-  }
-  if (out.length) lay(x, group, fuse(out));
-}
 
 /** Nitre crusted white on the masonry, and running down it in streaks. */
 function nitre(x: RoomCtx): void {
@@ -82,15 +69,15 @@ function jarShelves(x: RoomCtx, y0: number, rows: number, step: number, o: { sid
       const ll: G[] = [];
       for (let r = 0; r < rows; r++) {
         const y = y0 + r * 0.62;
-        shelf.push(bx(len, 0.05, 0.42, s, y, 0.21, [0.3, 0.24, 0.18]));
+        shelf.push(bx(len, 0.05, 0.38, s, y, 0.19, [0.3, 0.24, 0.18])); // (clear of a lane's doorway at its end, 2026-12-22: there a deeper shelf was taken out and its jars left standing on the air)
         for (let k = 0; k < Math.floor(len / 0.3); k++) {
           if (hash(k, r, s) < 0.12) continue;
           const px = s - len / 2 + 0.18 + k * 0.3;
           jj.push(jar(px, y + 0.05, 0.22, k + r));
-          ll.push(bx(0.08, 0.06, 0.005, px, y + 0.16, 0.22 + (k + r) % 2 * 0.0 + 0.14, PAPER));
+          ll.push(bx(0.08, 0.06, 0.005, px, y + 0.16, 0.22 + ((k + r) % 2 ? 0.138 : 0.066), PAPER)); // on its jar, round-bellied or tall
         }
       }
-      shelf.push(bx(0.06, rows * 0.62, 0.42, s - len / 2, y0 - 0.1, 0.21, [0.26, 0.2, 0.15]), bx(0.06, rows * 0.62, 0.42, s + len / 2, y0 - 0.1, 0.21, [0.26, 0.2, 0.15]));
+      shelf.push(bx(0.06, rows * 0.62, 0.38, s - len / 2, y0 - 0.1, 0.19, [0.26, 0.2, 0.15]), bx(0.06, rows * 0.62, 0.38, s + len / 2, y0 - 0.1, 0.19, [0.26, 0.2, 0.15]));
       wood.push(onSide(fuse(shelf), w.side, w.inner));
       jars.push(onSide(fuse(jj), w.side, w.inner));
       labels.push(onSide(fuse(ll), w.side, w.inner));
@@ -168,8 +155,8 @@ function laboratory(x: RoomCtx): void {
   lay(x, 'shine', onSide(fuse([formula(-9.5, 9.5, 4.9, 1), formula(-9.5, 9.5, 4.4, 2), formula(-9.5, 9.5, 3.9, 3), formula(-6, 6, 3.4, 7)]), 'v+', F));
   // the formulae chalked along the side walls too, a band of them high, as Ward copied them out (clear of the two signs)
   alongWalls(x, 7, (s, w) => (Math.abs(s - signAt(w)) < 5 ? null : fuse([formula(s - 3, s + 3, 4.7, Math.round(s)), formula(s - 3, s + 3, 4.25, Math.round(s) + 1)])), 'shine', { sides: ['u+', 'u-'], edge: 3.5 });
-  // the room of the leaden jars along both sides, high, over what stands at the walls; none behind the altar or under the Tail
-  jarShelves(x, 2.3, 3, 2.6, { sides: ['u+', 'u-'], edge: 2, bare: 0.4, clear: 4.2 });
+  // the room of the leaden jars along both sides, high, over the cases of saltes that stand at the walls (2.2 m); none behind the altar or under the Tail
+  jarShelves(x, 2.52, 3, 2.6, { sides: ['u+', 'u-'], edge: 2, bare: 0.4, clear: 4.2 });
   // the braziers either side of the altar are the hall set's (wa_cur_brazier: a dressing's light is a fire only where the kit keeps flames); the censers swing before it
   const H = x.top - x.floor;
   for (const [u, v, k] of [[F - 3.4, ALTAR_S - 2.4, 0], [F - 3.4, ALTAR_S + 2.4, 1], [F - 5.2, ALTAR_S, 2]] as const) {
@@ -194,22 +181,22 @@ function pits(x: RoomCtx): void {
     const g: G[] = [turn(cy(0.85, 0.85, 0.12, 18, 0, 0, 0, SLAB).rotateX(Math.PI / 2).translate(s, 0.85, 0.3), [s, 0, 0.3], -0.22, 0, 0)];
     for (let j = 0; j < 7; j++) {
       const [hx, hy] = j === 0 ? [0, 0] : [Math.cos((j / 6) * Math.PI * 2) * 0.47, Math.sin((j / 6) * Math.PI * 2) * 0.47];
-      g.push(turn(tint(new THREE.CircleGeometry(0.1, 8).translate(s + hx, 0.85 + hy, 0.37), [0.02, 0.02, 0.02]), [s, 0, 0.3], -0.22, 0, 0));
+      g.push(turn(tint(new THREE.CircleGeometry(0.1, 8).translate(s + hx, 0.85 + hy, 0.425), [0.02, 0.02, 0.02]), [s, 0, 0.3], -0.22, 0, 0)); // (2026-12-22: cut in the slab's face: they were sunk in its middle, never seen)
     }
     g.push(tint(new THREE.TorusGeometry(0.12, 0.025, 5, 10).translate(s + 1.3, 1.9, 0.06), IRON));
     if (k % 2) g.push(chain(s + 1.3, 1.78, 0.08, 1.0, IRON, 0.1));
     return fuse(g);
   }, 'trim', { edge: 1.2, door: 2.3 });
-  const W = x.half - 1.6;
-  lay(x, 'beam', fuse([bx(0.14, 1.1, 0.14, -1, 0, W, [0.3, 0.24, 0.18]), bx(0.14, 1.1, 0.14, 1, 0, W, [0.3, 0.24, 0.18]), rod([-1.1, 0.95, W], [1.1, 0.95, W], 0.09, 0.09, 8, [0.32, 0.26, 0.18])]));
-  lay(x, 'trim', bar([0, 0.95, W - 0.1], [0, -3, W - 1.6], 0.03, [0.46, 0.4, 0.3]));
+  const [U, V] = [-4.7, x.half - DUNGEON.ledge + 0.6]; // at the pit's edge, to one side of the way on (2026-12-22: it stood across the far doorway, and lost its crank and a post to it)
+  lay(x, 'beam', fuse([bx(0.14, 1.1, 0.14, U - 1, 0, V, [0.3, 0.24, 0.18]), bx(0.14, 1.1, 0.14, U + 1, 0, V, [0.3, 0.24, 0.18]), rod([U - 1.1, 0.95, V], [U + 1.1, 0.95, V], 0.09, 0.09, 8, [0.32, 0.26, 0.18])]));
+  lay(x, 'trim', bar([U, 0.95, V - 0.1], [U, -3, V - 0.95], 0.03, [0.46, 0.4, 0.3]));
   nitre(x);
 }
 
 /** The pens: iron grilles across the alcoves where things were kept, straw rotting behind them, chains at the walls. */
 function pens(x: RoomCtx): void {
   alongWalls(x, 2.6, (s, _w, k) => {
-    const g: G[] = [bx(2.2, 0.08, 0.08, s, 2.6, 0.32, IRON), bx(2.2, 0.08, 0.08, s, 0.05, 0.32, IRON)];
+    const g: G[] = [bx(2.2, 0.08, 0.08, s, 2.6, 0.32, IRON), bx(2.2, 0.08, 0.08, s, 0.05, 0.32, IRON), ...[-1, 1].flatMap((e) => [bx(0.06, 2.72, 0.06, s + e * 1.13, 0, 0.32, IRON), ...[0.3, 2.61].map((y) => bx(0.05, 0.05, 0.3, s + e * 1.13, y, 0.15, IRON))])]; // hung between posts stayed to the wall
     for (let j = 0; j <= 9; j++) if (!(k % 3 === 0 && j > 2 && j < 6)) g.push(bx(0.035, 2.6, 0.035, s - 1.1 + j * 0.244, 0.05, 0.32, IRON)); // one with bars bent out
     if (k % 3 === 0) for (let j = 3; j < 6; j++) g.push(turn(bx(0.035, 2.4, 0.035, s - 1.1 + j * 0.244, 0.1, 0.32, IRON), [s - 1.1 + j * 0.244, 1.3, 0.32], 0.35, 0, (j - 4) * 0.25));
     return fuse(g);
@@ -221,8 +208,11 @@ function pens(x: RoomCtx): void {
 function charnel(x: RoomCtx): void {
   alongWalls(x, 1.2, (s, _w, k) => {
     const g: G[] = [];
-    for (let j = 0; j < 12; j++) g.push(rod([s - 0.5, 0.06 + j * 0.05, 0.15 + hash(j, k) * 0.25], [s + 0.5, 0.06 + j * 0.05, 0.15 + hash(k, j) * 0.25], 0.03, 0.028, 5, [BONE[0] * (0.85 + hash(j, 2) * 0.1), BONE[1] * 0.86, BONE[2] * 0.8]));
-    for (let j = 0; j < 4; j++) g.push(ball(0.1, s - 0.38 + j * 0.25, 0.72, 0.25, BONE, 1.1));
+    for (let row = 0; row < 12; row++) for (let m = 0; m < 4; m++) { // laid like cordwood, twelve courses of four (2026-12-22: one to a course hung clear of the next)
+      const [j, z] = [row * 4 + m, 0.085 + m * 0.075 + (row % 2) * 0.025]; // (nowhere past 39 cm: by a doorway the last of them stood in the way through it)
+      g.push(rod([s - 0.5, 0.03 + row * 0.052, z + (hash(j, k) - 0.5) * 0.04], [s + 0.5, 0.03 + row * 0.052, z + (hash(k, j) - 0.5) * 0.04], 0.03, 0.028, 5, [BONE[0] * (0.85 + hash(j, 2) * 0.1), BONE[1] * 0.86, BONE[2] * 0.8]));
+    }
+    for (let j = 0; j < 4; j++) g.push(ball(0.1, s - 0.38 + j * 0.25, 0.73, 0.25, BONE, 1.1));
     return fuse(g);
   }, 'trim', { edge: 0.6, door: 2.1 });
   nitre(x);
@@ -306,12 +296,7 @@ function brazier(p: Prop): Piece[] {
   }
   legs.push(tint(new THREE.TorusGeometry(0.2 * k, 0.018 * k, 4, 12).rotateX(Math.PI / 2).translate(0, 0.62 * k, 0), BRONZE));
   const bowl = turned([[0, 0], [0.12, 0], [0.42, 0.06], [0.5, 0.24], [0.46, 0.28], [0.4, 0.2], [0, 0.16]].map(([a, b]) => [a * k, b * k] as [number, number]), 14, 0, 1.28 * k, 0, BRONZE);
-  const coals: G[] = [];
-  for (let j = 0; j < 9; j++) {
-    const [a, d] = [hash(j, p.seed) * Math.PI * 2, Math.sqrt(hash(p.seed, j)) * 0.32 * k];
-    coals.push(tint(new THREE.SphereGeometry((0.06 + hash(j, 4) * 0.04) * k, 5, 3).scale(1, 0.6, 1).translate(Math.cos(a) * d, 1.47 * k, Math.sin(a) * d), hash(j, 5) > 0.4 ? [0.92, 0.38, 0.12] : [0.5, 0.18, 0.07]));
-  }
-  return [{ mat: 'metal', geo: fuse([...legs, bowl]) }, { mat: 'glow', geo: fuse(coals) }, { mat: 'glow', light: 'fire', at: [0, 1.55 * k, 0], flame: 1.3, halo: 1.6 }];
+  return [{ mat: 'metal', geo: fuse([...legs, bowl]) }, { mat: 'glow', ...bowlFire('fire', [0, 1.53 * k, 0], 0.39 * k, 1.2 * k), halo: 1.6 }]; // (2026-12-22: on its coals: it burnt under the bowl)
 }
 
 export const CURWEN_SHAPES: Readonly<Record<string, ShapeFn>> = {

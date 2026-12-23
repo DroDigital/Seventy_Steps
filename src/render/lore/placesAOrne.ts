@@ -9,10 +9,10 @@
 
 import * as THREE from 'three';
 import type { Prop } from '../../world/props';
-import { tint } from '../meshKit';
+import { tileUv, tint } from '../meshKit';
 import { mixRgb, scaleRgb, type Rgb } from '../palette';
 import type { Piece } from '../propShapes';
-import { ball, bx, drum, gather, lettering, live, rnd, rod, set, turned } from './placesAKit';
+import { ball, bx, drum, gather, lettering, live, merged, rnd, rod, set, turned } from './placesAKit';
 
 const SLATE: Rgb = [0.26, 0.28, 0.31];
 const LICHEN: Rgb = [0.52, 0.55, 0.42];
@@ -108,8 +108,8 @@ export function ornRack(p: Prop): Piece[] {
   const top = h - 0.42; // the board stands over the top shelf
   for (const x of [-w + post / 2, w - post / 2]) for (const z of [-d + post / 2, d - post / 2]) wood.push(bx(post, top + 0.04, post, x, (top + 0.04) / 2, z, scaleRgb(oak, 0.85)));
   const shelves = [0.18, (top - 0.05) * 0.38, (top - 0.05) * 0.72, top - 0.03];
-  for (const y of shelves) wood.push(bx(w * 2, 0.05, d * 2, 0, y, 0, scaleRgb(oak, 0.95 + 0.1 * R(Math.round(y * 10)))));
-  wood.push(bx(w * 2 - post * 2, top - 0.2, 0.03, 0, (top - 0.2) / 2 + 0.2, -d + 0.03, scaleRgb(oak, 0.7))); // its back boards
+  for (const y of shelves) wood.push(bx(w * 2 - 0.03, 0.05, d * 2 - 0.03, 0, y, 0, scaleRgb(oak, 0.95 + 0.1 * R(Math.round(y * 10)))));
+  wood.push(bx(w * 2 - post * 2, top - 0.2, 0.03, 0, (top - 0.2) / 2 + 0.2, -d + 0.045, scaleRgb(oak, 0.7))); // its back boards, let in behind the shelves
   for (const e of [-1, 1]) wood.push(set(bx(0.04, Math.hypot(w * 2, top) * 0.96, 0.03, 0, 0, 0, scaleRgb(oak, 0.75)), 0, top / 2, -d + 0.06, 0, 0, e * Math.atan2(w * 2, top))); // a cross-brace
   // the board with its word, on two short posts over the top shelf
   const word = materia ? 'MATERIA' : 'CUSTODES';
@@ -155,24 +155,25 @@ export function ornGallows(p: Prop): Piece[] {
   const [reach, h] = [p.w, p.h];
   const R = (i: number): number => rnd(p.seed * 0.91 + 2, i);
   const tone = p.set?.tint ? mixRgb(BARK, p.set.tint, 0.3) : BARK;
-  const wood: THREE.BufferGeometry[] = [];
+  const tree: THREE.BufferGeometry[] = []; // (its bark's ridges run along each limb: each part keeps its own UVs)
   const r0 = Math.max(0.45, h * 0.05);
   const fork = h * 0.42;
   const lean: [number, number, number] = [-0.4, fork, 0.2];
-  wood.push(rod([0, -0.3, 0], [-0.1, fork * 0.5, 0.05], r0 * 1.25, tone, 9, r0), rod([-0.1, fork * 0.5, 0.05], lean, r0, tone, 9, r0 * 0.78));
-  for (let i = 0; i < 6; i++) { const a = i * 1.05 + R(i); wood.push(rod([Math.cos(a) * r0 * 0.6, 0.6, Math.sin(a) * r0 * 0.6], [Math.cos(a) * r0 * 2.6, -0.15, Math.sin(a) * r0 * 2.6], r0 * 0.4, scaleRgb(tone, 0.9), 5, r0 * 0.12)); } // its roots, gripping
-  wood.push(ball(r0 * 0.9, -0.15, fork * 0.62, 0.1, scaleRgb(tone, 1.1), 1.1, 1.3, 0.9, 8)); // a burl
+  tree.push(rod([0, -0.3, 0], [-0.1, fork * 0.5, 0.05], r0 * 1.25, tone, 9, r0), rod([-0.1, fork * 0.5, 0.05], lean, r0, tone, 9, r0 * 0.78));
+  for (let i = 0; i < 6; i++) { const a = i * 1.05 + R(i); tree.push(rod([Math.cos(a) * r0 * 0.6, 0.6, Math.sin(a) * r0 * 0.6], [Math.cos(a) * r0 * 2.6, -0.15, Math.sin(a) * r0 * 2.6], r0 * 0.4, scaleRgb(tone, 0.9), 5, r0 * 0.12)); } // its roots, gripping
+  tree.push(tileUv(ball(r0 * 0.9, -0.15, fork * 0.62, 0.1, scaleRgb(tone, 1.1), 1.1, 1.3, 0.9, 8), Math.PI * r0 * 1.8, Math.PI * r0 * 1.17)); // a burl
   // the hanging limb, out level along +x and drooping a little at its end
   const limb: [number, number, number][] = [lean, [reach * 0.35, fork + 0.5, 0.1], [reach * 0.7, fork + 0.6, -0.05], [reach, fork + 0.2, 0]];
-  for (let i = 0; i < 3; i++) wood.push(rod(limb[i]!, limb[i + 1]!, r0 * (0.62 - i * 0.16), scaleRgb(tone, 1.04), 7, r0 * (0.48 - i * 0.14)));
+  for (let i = 0; i < 3; i++) tree.push(rod(limb[i]!, limb[i + 1]!, r0 * (0.62 - i * 0.16), scaleRgb(tone, 1.04), 7, r0 * (0.48 - i * 0.14)));
   // the crown: limbs thrown up and out, each forking twice, bare
   const grow = (from: readonly number[], yaw: number, pitch: number, len: number, r: number, depth: number, k: number): void => {
     const to = [from[0]! + Math.sin(yaw) * Math.sin(pitch) * len, from[1]! + Math.cos(pitch) * len, from[2]! + Math.cos(yaw) * Math.sin(pitch) * len];
-    wood.push(rod(from, to, r, tone, depth > 1 ? 6 : 4, r * 0.62));
+    tree.push(rod(from, to, r, tone, depth > 1 ? 6 : 4, r * 0.62));
     if (depth > 0) for (const e of [-1, 1]) grow(to, yaw + e * (0.5 + 0.4 * R(k * 7 + e + 3)), Math.min(1.3, pitch + 0.25 + 0.2 * R(k * 5 + e + 4)), len * 0.66, r * 0.6, depth - 1, k * 3 + e + 2);
   };
   for (let k = 0; k < 4; k++) grow(lean, Math.PI * 0.6 + k * 1.15 + R(k) * 0.4, 0.35 + 0.25 * R(k + 9), h * 0.26, r0 * 0.5, 2, k + 1);
   // the ladder left against the trunk, its foot out on the ground
+  const wood: THREE.BufferGeometry[] = [];
   const [lx, lz] = [1.0, 0.75]; // (within a stride of the trunk's collider)
   for (const e of [-0.22, 0.22]) wood.push(rod([lx + e, 0, lz], [0.35 + e, 4.6, 0.45], 0.04, scaleRgb(HEMP, 0.7), 4));
   for (let i = 1; i < 12; i++) { const t = i / 12; wood.push(rod([lx - 0.22 + (0.35 - lx) * t, 4.6 * t, lz + (0.45 - lz) * t], [lx + 0.22 + (0.35 - lx) * t, 4.6 * t, lz + (0.45 - lz) * t], 0.025, scaleRgb(HEMP, 0.65), 4)); }
@@ -186,5 +187,5 @@ export function ornGallows(p: Prop): Piece[] {
     const parts = [rod([x, top - len, 0], [x, top + r0 * 0.25, 0], 0.025, HEMP, 4), loop, drum(0.05, 0.05, 0.22, 6, top - len - 0.02, scaleRgb(HEMP, 0.85)).translate(x, 0, 0), tint(new THREE.TorusGeometry(r0 * 0.36, 0.035, 4, 10).rotateY(Math.PI / 2).translate(x, top + r0 * 0.25, 0), HEMP)];
     out.push({ mat: 'wood', geo: live(parts, { pivot: [x, top, 0], axis: [R(40 + i) - 0.5, 0, 1], swing: 0.07, rate: 0.5 + 0.12 * i, phase: i * 2.2 }) });
   }
-  return [...gather({ wood }), ...out];
+  return [{ mat: 'bark', geo: merged(tree) }, ...gather({ wood }), ...out];
 }

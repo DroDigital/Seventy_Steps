@@ -11,6 +11,7 @@ import type { PoiFx as Fx } from '../data/pois';
 import type { Game } from '../systems/components';
 import { poiSitesOf, type PoiSite } from '../world/poiSites';
 import { ground } from '../world/terrain';
+import { ADDED } from './blend';
 import { ANOMALY, BASE, type Rgb } from './palette';
 
 const HUES: Record<Fx['hue'], Rgb> = { magenta: ANOMALY.magenta, purple: ANOMALY.purple, green: ANOMALY.green, bone: BASE.bone };
@@ -75,7 +76,7 @@ function build(site: PoiSite, fx: Fx, uTime: { value: number }): Shown {
   const uColor = { value: new THREE.Vector3(...HUES[fx.hue]) };
   const uniforms = { uColor, uAlpha: alpha, uTime };
   const sheet = (geo: THREE.BufferGeometry, form: 'column' | 'ring' | 'sheet'): THREE.Mesh =>
-    new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG[form], transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+    new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG[form], transparent: true, depthWrite: false, ...ADDED, side: THREE.DoubleSide }));
   const R = Math.max(5, Math.min(site.r * 0.7, 16));
   let billboard = false;
   if (fx.form === 'column') {
@@ -96,7 +97,7 @@ function build(site: PoiSite, fx: Fx, uTime: { value: number }): Shown {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
-    const m = new THREE.Points(geo, new THREE.ShaderMaterial({ uniforms: { ...uniforms, uHeight: { value: 14 }, uSize: { value: 3.4 } }, vertexShader: MOTE_VERT, fragmentShader: MOTE_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const m = new THREE.Points(geo, new THREE.ShaderMaterial({ uniforms: { ...uniforms, uHeight: { value: 14 }, uSize: { value: 3.4 } }, vertexShader: MOTE_VERT, fragmentShader: MOTE_FRAG, transparent: true, depthWrite: false, ...ADDED }));
     m.frustumCulled = false;
     group.add(m);
   }

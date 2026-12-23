@@ -22,7 +22,7 @@ import type { Road } from './roads';
 import type { Rect } from './worldMap';
 
 /** What each ground fills with, by weight: the kinds that grow or lie on it. */
-const FILL: Readonly<Record<GroundTexture, readonly (readonly [PropKind, number])[]>> = {
+export const FILL: Readonly<Record<GroundTexture, readonly (readonly [PropKind, number])[]>> = {
   grass: [['bush', 4], ['tree', 3], ['rock', 1.5], ['stump', 1], ['log', 0.7]],
   leaves: [['tree', 4], ['bush', 3], ['rock', 1.2], ['stump', 1.2], ['log', 1]],
   dirt: [['rock', 3], ['bush', 2], ['stump', 1], ['tree', 1]],
@@ -38,14 +38,14 @@ const FILL: Readonly<Record<GroundTexture, readonly (readonly [PropKind, number]
 };
 
 /** Metres a fill prop keeps free about it. */
-const ROOM: Partial<Record<PropKind, number>> = { tree: 2.4, bush: 1.2, rock: 1.8, stump: 1.2, log: 1.6, pillar: 2.2, ruin: 2.4, monolith: 2 };
-const FILL_PER_CHUNK = 7.6; // (5.4 until 2026-11-28: every realm's ground a third and more thicker) × the biome's density: candidate fill props a chunk, before the land's noise and the occupancy turn some away
+export const ROOM: Partial<Record<PropKind, number>> = { tree: 2.4, bush: 1.2, rock: 1.8, stump: 1.2, log: 1.6, pillar: 2.2, ruin: 2.4, monolith: 2 };
+export const FILL_PER_CHUNK = 7.6; // (5.4 until 2026-11-28: every realm's ground a third and more thicker) × the biome's density: candidate fill props a chunk, before the land's noise and the occupancy turn some away
 
 /** How wooded or strewn the land is at (x, z), 0 in a clearing to 1 in a thicket: slow noise, so each is a hundred metres across. */
 export const strewn = (x: number, z: number): number => Math.min(1, Math.max(0, (fbm(x * 0.012, z * 0.012, 33, 3) - 0.36) / 0.3));
 
 /** A weighted pick from `entries`, `roll` in 0..1. */
-function weighted<T>(entries: readonly (readonly [T, number])[], roll: number): T {
+export function weighted<T>(entries: readonly (readonly [T, number])[], roll: number): T {
   let r = roll * entries.reduce((s, [, w]) => s + w, 0);
   for (const [k, w] of entries) if ((r -= w) < 0) return k;
   return entries[entries.length - 1][0];

@@ -61,7 +61,7 @@ export function ashlar(p: Prop): Piece[] {
 export function dam(p: Prop): Piece[] {
   const [L, T, H, c] = [p.w * 2, p.d * 2, p.h, stone(p, 0.95)];
   const parts = [block(L, H * 0.4, T * 1.24, 0, H * 0.2, 0, stone(p, 0.8)), block(L, H * 0.35, T * 1.12, 0, H * 0.4 + H * 0.175, 0, c), block(L, H * 0.25, T * 0.96, 0, H * 0.75 + H * 0.125, 0, stone(p, 1.05)), block(L, 0.22, T * 1.04, 0, H + 0.05, 0, stone(p, 1.15))];
-  for (let x = -L / 2 + 1.1; x < L / 2; x += 2.3) parts.push(block(0.5, H * 0.92, T * 0.35, x, H * 0.46, T * 0.475, stone(p, 0.85))); // the ribs on the face that is seen from within
+  for (let x = -L / 2 + 1; x < L / 2; x += 2.3) parts.push(block(0.5, H * 0.92, T * 0.35, x, H * 0.46, T * 0.475, stone(p, 0.85))); // the ribs on the face that is seen from within
   const cracks: Stroke[][] = [[], []]; // cracks of light in its outer face, each within the step it is cut in
   for (let i = 0; i < 3; i++) {
     const u = (rnd(p.seed, i + 4) - 0.5) * L * 0.8;
@@ -79,7 +79,7 @@ export function cliff(p: Prop): Piece[] {
   const parts: THREE.BufferGeometry[] = [];
   for (let i = 0; i < n; i++) {
     const [h, w] = [H * (0.72 + 0.28 * rnd(p.seed, i)), L / n * 1.18];
-    parts.push(block(w, h, T * (0.8 + 0.2 * rnd(p.seed, i + 9)), -L / 2 + (i + 0.5) * (L / n), h / 2, 0, stone(p, 0.8 + 0.3 * rnd(p.seed, i + 3))).rotateZ((rnd(p.seed, i + 6) - 0.5) * 0.07));
+    parts.push(block(w, h, T * (0.8 + 0.08 * rnd(p.seed, i + 9) + 0.12 * (i % 2)), -L / 2 + (i + 0.5) * (L / n), h / 2, 0, stone(p, 0.8 + 0.3 * rnd(p.seed, i + 3))).rotateZ((rnd(p.seed, i + 6) - 0.5) * 0.07));
   }
   parts.push(block(L, H * 0.16, T * 1.2, 0, H * 0.08, 0, stone(p, 0.7)));
   return [{ mat: 'stone', geo: merged(parts) }];
@@ -94,11 +94,11 @@ export function grove(p: Prop): Piece[] {
   const n = Math.max(3, Math.round(L / 1.2));
   for (let i = 0; i < n; i++) {
     const [x, h, r] = [-L / 2 + (i + 0.5) * (L / n), H * (0.7 + 0.3 * rnd(p.seed, i)), T * (0.2 + 0.08 * rnd(p.seed, i + 5))];
-    trunks.push(tint(tileUv(new THREE.CylinderGeometry(r * 0.7, r * 1.2, h, 12).translate(x, h / 2, (rnd(p.seed, i + 2) - 0.5) * T * 0.3), 1, h), scaleRgb(bark, 0.8 + 0.4 * rnd(p.seed, i + 1))));
+    trunks.push(tint(tileUv(new THREE.CylinderGeometry(r * 0.7, r * 1.2, h, 12).translate(x, h / 2, (rnd(p.seed, i + 2) - 0.5) * T * 0.3), Math.PI * r * 1.9, h), scaleRgb(bark, 0.8 + 0.4 * rnd(p.seed, i + 1))));
     for (const s of [-1, 1]) trunks.push(box(r * 0.7, h * 0.34, r * 0.7, x + s * r * 1.4, h * 0.9, 0, bark).rotateZ(-s * 0.5)); // the fork's two horns
     leaf.push(tint(new THREE.IcosahedronGeometry(T * 0.55, 0).scale(1.2, 0.8, 1).translate(x, h * 0.95, 0), scaleRgb([0.2, 0.28, 0.2], 0.5)));
   }
-  return [{ mat: 'wood', geo: merged(trunks) }, { mat: 'leaf', geo: merged(leaf) }];
+  return [{ mat: 'bark', geo: merged(trunks) }, { mat: 'leaf', geo: merged(leaf) }];
 }
 
 /** A colonnade: a plinth wall, columns in front of it and an entablature over them, some of them broken short. */
@@ -192,6 +192,6 @@ export function spill(p: Prop): Piece[] {
   const [slot, wet] = [Math.max(2, L - 1.6), scaleRgb(BASE.charcoal, 0.8)];
   const chute: THREE.BufferGeometry[] = [box(slot, 0.16, T * 1.06, 0, H + 0.13, 0, wet)]; // the trough over the crest
   for (const [y0, y1, out] of [[0, 0.4, 0.62], [0.4, 0.75, 0.56], [0.75, 1, 0.48]] as const) chute.push(box(slot, H * (y1 - y0) + 0.04, 0.14, 0, H * ((y0 + y1) / 2), -Math.min(T * out + 0.02, T * 0.65 - 0.075), wet)); // down the steps, each a little proud of its face, but never past the wall's collider (props.ts WALL_FOOT: 0.65 T each side)
-  for (const s of [-1, 1]) chute.push(block(0.5, H + 0.3, T * 1.3, s * (slot / 2 + 0.25), H / 2 + 0.1, 0, stone(p, 1.2))); // the stone cheeks on either hand
+  for (const s of [-1, 1]) chute.push(block(0.5, H + 0.3, T * 1.36, s * (slot / 2 + 0.25), H / 2 + 0.1, 0, stone(p, 1.2))); // the stone cheeks on either hand
   return [...dam(p), { mat: 'stone', geo: merged(chute) }];
 }

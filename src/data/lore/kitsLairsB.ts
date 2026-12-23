@@ -13,7 +13,8 @@ export const KITS: Readonly<Record<string, SetKit>> = {
   lb_gold_chest: { w: 0.55, d: 0.35, h: 0.9 },
   // Red Hook: Lilith's carven golden pedestal.
   lb_gold_pedestal: { w: 1.1, d: 1.1, h: 1.7, round: true },
-  // The Whateleys': Old Whateley's folios, the twin's ooze.
+  // The Whateleys': Old Whateley's folios, the twin's ooze, the pen it burst out of.
+  lb_pen: { w: 2.7, d: 1.9, h: 3.2 },
   lb_folios: { w: 0.25, d: 0.18, h: 0.4, walk: true },
   lb_ooze: { w: 1.4, d: 1.0, h: 0.05, walk: true },
   // The Waites': the case of forbidden books behind its grille, the boxes over the buried thing.

@@ -33,7 +33,7 @@ function sheet(a: V3, b: V3, c: V3, t: number, col: Rgb): Geo {
   const g = new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false }).translate(0, 0, -t / 2);
   g.applyMatrix4(new THREE.Matrix4().makeBasis(e1, e2, n).setPosition(A));
   g.computeVertexNormals();
-  return tint(g.toNonIndexed(), col);
+  return tint(g, col);
 }
 
 export function star(r: number, ri: number, y0: number, y1: number, c: Rgb, turn = 0, r1 = r, ri1 = ri): Geo {
@@ -54,7 +54,7 @@ export function star(r: number, ri: number, y0: number, y1: number, c: Rgb, turn
   }
   g.translate(0, y0, 0);
   g.computeVertexNormals();
-  return tint(g.toNonIndexed(), c);
+  return tint(g, c);
 }
 
 /** The foot of a tower: a terraced star of dark stone five metres high, its courses marked, a doorway's dark in one notch. */

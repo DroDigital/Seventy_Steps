@@ -46,7 +46,7 @@ uniform vec4 uLShadow; // strength (0: no shadows), a texel, the bias in metres,
 
 // The lantern's depth map holds the window depth of what stands nearest in each direction; the metres it is, along the map's axis.
 float lanternDepth(vec2 uv) {
-  float d = texture(uLShadowMap, uv).r;
+  float d = textureLod(uLShadowMap, uv, 0.0).r; // (its one level, said outright: a read that leaves it to the GPU keeps some from running a branch alone, shaders/displace.ts nearLeft)
   return uLShadowNF.x * uLShadowNF.y / (uLShadowNF.y - d * (uLShadowNF.y - uLShadowNF.x));
 }
 

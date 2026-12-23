@@ -4,6 +4,7 @@
  * start; `update` with the renderer's counts at its end.
  */
 
+import { reliefIsOn, reliefStats } from '../render/reliefAtlas';
 import type { Game } from '../systems/components';
 import type { SaveStore } from '../systems/save';
 import { createAutoQuality, firstLaunch } from './autoQualityRun';
@@ -33,8 +34,9 @@ export interface Extras {
 export function createExtras(game: Game, shell: Shell, store: SaveStore | null, o: ExtrasOptions, notes?: () => string): Extras {
   const perf = createPerf(!!o.perf, notes);
   const readout = createReadout();
-  const auto = createAutoQuality(shell, perf.stats, (text) => game.events.emit('Notice', { text }), !o.arena && !o.debug && !o.bench && (!!o.intro || !o.fresh) && firstLaunch(store)); // a first launch's picture is set for the computer
-  const bench = !__DEMO__ && o.bench && !o.arena ? startBench(game, perf.stats, readout) : null;
+  const making = (): boolean => reliefIsOn() && reliefStats.pending > 0; // the surface relief's sets, made a little each frame: no frame of it is measured
+  const auto = createAutoQuality(shell, perf.stats, (text) => game.events.emit('Notice', { text }), !o.arena && !o.debug && !o.bench && (!!o.intro || !o.fresh) && firstLaunch(store), making); // a first launch's picture is set for the computer
+  const bench = !__DEMO__ && o.bench && !o.arena ? startBench(game, perf.stats, readout, making) : null;
   const trailer = !__DEMO__ && o.trailer && !o.arena && !bench ? startTrailer(game, o.hold) : null;
   return {
     tick() {

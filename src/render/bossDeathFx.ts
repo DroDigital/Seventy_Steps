@@ -11,21 +11,26 @@ import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
 import { deathMoveAt, deathOf, type DeathCue, type Where } from '../data/bossDeaths';
 import { MATTER, type Matter } from '../data/bossDeathMatter';
+import { dissolved } from '../data/creatureFx';
 import type { SampleSetId } from '../data/samples';
 import type { StingerId } from '../data/sounds';
 import type { Game } from '../systems/components';
 import { MODEL_PREFIX } from '../systems/creatures';
 import type { Beams } from './beams';
 import { addWave } from './blastWaves';
+import { bodyFlames, burnBody, quench, type BodyFlame } from './bodyFire';
 import { flashLight } from './flashLights';
+import { blaze } from './foeFire';
 import type { GroundFx } from './groundFx';
 import { boltPath } from './lightningPath';
 import type { Rgb } from './palette';
 import type { Particles } from './particles';
+import type { PoolFire } from './poolFire';
 
 export interface DeathParts {
   particles: Particles;
   ground: GroundFx;
+  pools: Pick<PoolFire, 'heap'>;
   beams: Beams;
   /** The sky's flash and its thunder, for a bolt (worldLife.ts). */
   lightning?: { strikeNow(far: number): void };
@@ -40,6 +45,8 @@ export interface BossDeathFx {
 }
 
 const WHITE: Rgb = [1, 1, 1];
+const FIRE: Rgb = [1, 0.55, 0.18];
+const fireOf = (id: Entity): string => `death:${id}`; // its light's key
 const rand = (a: number, b: number): number => a + (b - a) * Math.random();
 const span = (r: readonly [number, number]): number => rand(r[0], r[1]);
 
@@ -56,7 +63,11 @@ interface Body {
 
 export function createBossDeathFx(g: Game, parts: DeathParts): BossDeathFx {
   const c = g.ecs.c;
-  const live = new Map<Entity, { last: number; carry: number[] }>();
+  const live = new Map<Entity, { last: number; carry: number[]; flames?: BodyFlame[] }>();
+  const gone = (id: Entity): void => {
+    if (live.get(id)?.flames) quench(fireOf(id));
+    live.delete(id);
+  };
   const groundAt = (x: number, z: number): number => g.world.ground(x, z);
 
   const emit = (m: Matter, n: number, where: Where, b: Body): void => {
@@ -85,6 +96,8 @@ export function createBossDeathFx(g: Game, parts: DeathParts): BossDeathFx {
     const mid = { x: b.at.x, y: b.at.y + b.height * 0.5, z: b.at.z };
     const wide = Math.sqrt(b.k);
     if ('burst' in cue) emit(MATTER[cue.burst], Math.round(cue.n * Math.min(2, wide)), cue.where ?? 'body', b);
+    else if ('blaze' in cue) blaze(feet, cue.blaze * wide, FIRE);
+    else if ('heap' in cue) parts.pools.heap(feet, cue.heap * wide, cue.seconds);
     else if ('ring' in cue) parts.ground.shock(feet, 0.4 * wide, cue.to * wide, cue.ring, b.who, cue.life ?? 0.9);
     else if ('scar' in cue) parts.ground.scar(feet, cue.r * wide, cue.scar, b.who, cue.life);
     else if ('light' in cue) flashLight(mid, cue.light, cue.strength, cue.range * wide, cue.seconds);
@@ -114,13 +127,12 @@ export function createBossDeathFx(g: Game, parts: DeathParts): BossDeathFx {
         const death = key ? deathOf(key) : undefined;
         const tr = c.transform.get(id);
         if (!death || !tr) {
-          live.delete(id);
+          gone(id);
           continue;
         }
         const t = Math.min(1, a.frame / Math.max(1, a.moves.death?.frames ?? 80));
         let state = live.get(id);
         if (!state || t < state.last) live.set(id, (state = { last: -1, carry: [] })); // (a death begun again, in the effects lab)
-        if (t === state.last) continue;
         const fig = parts.figure(id);
         const height = fig ? Math.max(0.5, fig.top - fig.bottom) : c.body.get(id)?.height ?? 2;
         const breadth = parts.painted.get(id) ?? height * 0.5;
@@ -130,7 +142,11 @@ export function createBossDeathFx(g: Game, parts: DeathParts): BossDeathFx {
         const at = { x: tr.pos.x + ((tr.pos.x - from.x) / d) * m.away * breadth, y: tr.pos.y + (fig?.bottom ?? 0) + m.lift * height, z: tr.pos.z + ((tr.pos.z - from.z) / d) * m.away * breadth };
         const body: Body = { at, floor: groundAt(at.x, at.z), height: height * m.sy, breadth: breadth * m.sx, k: Math.min(3, Math.max(0.7, height / 2.2)), right, who: key!.split('#')[0] };
         death.cues.forEach((cue, i) => {
-          if ('until' in cue) { // a stream: its handful over its span, by how much of the span this frame covers
+          if ('burning' in cue) { // (in every picture, also one drawn before the death has gone a frame further: a cue is once, and a stream by the frames gone, but a flame is said for each)
+            const share = (t - cue.at) / (cue.until - cue.at);
+            if (share > 0 && share < 1) burnBody(fireOf(id), (state!.flames ??= bodyFlames((id * 0.618034) % 1)), body.at, body.height * cue.burning, body.breadth, right, share, 1 - dissolved(t));
+            else if (state!.flames) quench(fireOf(id));
+          } else if ('until' in cue) { // a stream: its handful over its span, by how much of the span this frame covers
             const lo = Math.max(cue.at, state!.last);
             const hi = Math.min(cue.until, t);
             if (hi <= lo) return;
@@ -142,7 +158,7 @@ export function createBossDeathFx(g: Game, parts: DeathParts): BossDeathFx {
         });
         state.last = t;
       }
-      for (const id of live.keys()) if (!c.actor.has(id)) live.delete(id);
+      for (const id of live.keys()) if (!c.actor.has(id)) gone(id);
     },
   };
 }

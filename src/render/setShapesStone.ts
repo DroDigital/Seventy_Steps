@@ -109,7 +109,7 @@ function hexSigil(variant: number, r: number, y: number, glow: Rgb, seed: number
   const dim = scaleRgb(mixRgb(glow, BASE.charcoal, 0.36), 0.72 * gain);
   const bright = scaleRgb(mixRgb(glow, BASE.bone, 0.1), 0.9 * gain);
   const thick = Math.max(0.032, r * 0.075);
-  const bar = (x0: number, z0: number, x1: number, z1: number, c: Rgb, w = thick, h = 0.042): THREE.BufferGeometry => {
+  const bar = (x0: number, z0: number, x1: number, z1: number, c: Rgb, w = thick, h = 0.07): THREE.BufferGeometry => {
     const len = Math.hypot(x1 - x0, z1 - z0);
     return box(len + w * 0.35, h, w, 0, 0, 0, c)
       .rotateY(-Math.atan2(z1 - z0, x1 - x0))
@@ -238,7 +238,7 @@ export function hexped(p: Prop): Piece[] {
   }
 
   const glow = ANOMALY[p.set?.glow ?? 'purple']; // (its own light, as it was before it was dimmed: 2026-12-14)
-  const sigil = hexSigil(Math.abs(p.seed) % 4, w * 0.68, rimY + 0.075, glow, p.seed);
+  const sigil = hexSigil(Math.abs(p.seed) % 4, w * 0.68, rimY + 0.035, glow, p.seed); // on the basin's floor (2026-12-22: it hung five centimetres over it)
   const tilt = (g: THREE.BufferGeometry): THREE.BufferGeometry =>
     g.rotateY(-leanAxis).rotateZ(lean).rotateY(leanAxis);
   const weatheredStone = topCoat(stainBelow(mergedStone(stoneParts), h * 0.28, h * 0.26, scaleRgb(c, 0.48)), scaleRgb(c, 1.12), 0.25);

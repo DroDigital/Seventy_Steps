@@ -156,7 +156,8 @@ describe('upgraded procedural assets craft & variation', () => {
     for (const look of ['candle', 'brazier', 'fire', 'glow', 'lamp'] as const) {
       const l = lightShape(look, 1.5);
       expect(l.body.getAttribute('color'), look).toBeDefined();
-      expect(l.flame.getAttribute('color'), look).toBeDefined();
+      expect((l.crystal ?? l.body).getAttribute('color'), look).toBeDefined();
+      expect(!!l.fire, `${look}: it burns, or it is a crystal that shines`).toBe(!l.crystal);
       expect(l.top, look).toBeGreaterThan(1.5);
     }
   });

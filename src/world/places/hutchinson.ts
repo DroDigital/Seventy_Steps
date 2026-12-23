@@ -59,10 +59,14 @@ export const hutchinson: PlaceFn = (c: Court, h: House) => {
 
   // the gatehouse: two great towers lit at their tops, a span of wall above the gate, a rod on it, and the portcullis between (the gate's own)
   const span = 6.9;
-  for (const side of [-1, 1]) c.add('cs_tower', G, side * gx, { ...stone, s: TOWER, face: 'front', lit: 'fire' });
+  for (const side of [-1, 1]) {
+    c.add('cs_tower', G, side * gx, { ...stone, s: TOWER, face: 'front' });
+    c.add('px_brazier', G, side * gx, { ...IRON, y: 5.3 * TOWER, s: 2.5, lit: 'fire', walk: true }); // on its leads, burning over the merlons (2026-12-22: the fire hung in the air between them)
+  }
   c.run('cs_wall', [G, -gx + 1.5], [G, gx - 1.5], { ...stone, stretch: [1, 1, 1.5], height: 4.6, y: span, lap: 0.8 });
-  c.add('px_rod', G, 0, { y: span + 4.6 - 0.2, height: 9 });
-  const rods: V3[] = [{ ...c.put(G, 0), y: c.s.y + span + 4.6 + 9 }];
+  const rodFoot = span + 4.6 - 1.5; // (2026-12-22: on the wall's walk, between its merlons: it stood at their height, over it)
+  c.add('px_rod', G, 0, { y: rodFoot, height: 9 });
+  const rods: V3[] = [{ ...c.put(G, 0), y: c.s.y + rodFoot + 9 }];
 
   // the crag: the donjon's rock, faced with masonry on its four sides to the donjon's foot (so nothing walks under it), a tower at each of its corners on the ward, rock showing at its feet
   const face: Put = { ...stone, stretch: [1, 1, 1.5], height: CRAG + 0.5 };

@@ -11,6 +11,8 @@ import { LAMP_SLOTS, WORLD_FRAG, WORLD_VERT } from './shaders/world';
 import { generateTexture, TEXTURE_SIZE, UV_PER_TEXTURE, type TextureKind } from './textures';
 import { generateFoliage } from './textureFoliage';
 import { packHeight, RELIEF } from './relief';
+import { reliefSlot, reliefUniforms } from './reliefAtlas';
+import { nearReach, nearUniforms } from './nearUniforms';
 import { trample } from './trample';
 import { wetness } from './wetness';
 
@@ -132,6 +134,8 @@ export const worldUniforms = {
   uTrample: { value: trample.texture }, // the field of laid-down stems (render/trample.ts)...
   uTrampleBox: { value: new THREE.Vector4(0, 0, 1, 0) }, // ...the cell at its centre, 1 / the cell's metres, the half-width in cells (0: none)
   uStep: { value: Array.from({ length: FOOT_RINGS.slots }, () => new THREE.Vector4(0, 0, -100, 0)) }, // x, z, the time a boot landed, its strength
+  ...reliefUniforms, // 2026-12-20: every texture's relief, and whether it is on (render/reliefAtlas.ts)
+  ...nearUniforms, // 2026-12-21: where the near field's displaced patches stand, and their creases and pins (render/displaceField.ts)
 };
 
 export interface WorldMaterialOptions {
@@ -152,6 +156,7 @@ export interface WorldMaterialOptions {
   texture3?: TextureKind; // a third laid over the ground in patches of world-space noise (shaders/world.ts; round 32)
   texture4?: TextureKind; // the ground of the region beside, blended in by the geometry's aEdge toward their border (terrainMesh.ts; round 55)
   texture5?: TextureKind; // its road's, cross-faded with `texture2` by the same share, where the two regions' roads differ
+  laid?: { bomb: boolean; patches: number }; // 2026-12-22: `texture2` and `texture5` are no roads but grounds laid over this one by aSplat (a beach, or the region across a corner): organic or not, and how this ground's patches give way to them (-1 as to a beach; 0 or 1 as `patchFade` does)
   patchFade?: boolean; // `texture3`'s patches fade out toward that border (where the region beside has other patches)
   patch?: readonly [begin: number, soft: number]; // where those patches begin in the noise (0.5 is the middle of it) and how soft their edge is
   eldritch?: number; // 0..1: how far the body refuses to hold its shape (shaders/eldritch.ts)
@@ -169,6 +174,7 @@ export interface WorldMaterialOptions {
   finish?: 'metal' | 'wood' | 'polished'; // where a shared pattern stands in for another material
   neutralCloth?: boolean; // this use of the neutral cloth texture represents metal, wax, or other non-fabric
   gloss?: readonly [strength: number, power: number, own: number]; // 2026-12-12: its highlight (shaders/material.ts); by default its texture's, MATERIAL.gloss, and a metal's where `neutralCloth` says it is one
+  proud?: number; // 2026-12-21: metres its faces stand out of what they are laid on, less a little: its form goes no deeper (render/displaceField.ts), or what lies behind would show through its joints
   grime?: readonly [streaks: number, moss: number]; // its weathering; by default its texture's, MATERIAL.grime, on what the realm's coat may lie on
   roadWear?: readonly [number, number, number, number]; // a road's wear, where `texture2` is one (MATERIAL.roads)
   nearFade?: boolean; // a freestanding thing: dithered away right before the lens (NEAR_FADE; 2026-11-03). Never the ground, a dungeon's shell, a body or glass
@@ -238,7 +244,7 @@ export function foliageTexture(): THREE.DataTexture {
 // without a highlight stay matte. Stone and cloth can still catch rain.
 const VARIATION: Partial<Record<TextureKind | 'metal', number>> = {
   stone: 0.06, slab: 0.06, rock: 0.06, brick: 0.06, cobble: 0.06, gravel: 0.06, shingle: 0.06,
-  wood: 0.08, clapboard: 0.08, panel: 0.08, metal: 0.10, cloth: 0.04, libraryRunner: 0.04,
+  wood: 0.08, bark: 0.08, clapboard: 0.08, panel: 0.08, metal: 0.10, cloth: 0.04, libraryRunner: 0.04,
 };
 
 // Centre the variation on each actual seeded texture so mip filtering returns
@@ -254,6 +260,9 @@ function meanValue(map: THREE.DataTexture): number {
   means.set(map, mean);
   return mean;
 }
+
+/** What is clear and wet: a flask, a jar, a lamp's chimney (round 79; shaders/surfaces.ts). */
+export const CLEAR_GLASS = { texture: 'cloth', emissive: 0.1, opacity: 0.28, surface: 'glass' } as const satisfies WorldMaterialOptions;
 
 /** `userData.emissive` keeps the base emissive level, so hit flashes can add to it and fade back. */
 export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMaterial {
@@ -275,12 +284,30 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
     });
   }
   const relief = solid && !o.bomb ? RELIEF[o.texture] ?? 0 : 0;
+  // 2026-12-20: each slot's surface relief (render/reliefAtlas.ts): its layer, the slope a byte means and its form's depth, or -1 where it has none
+  const reliefSlots = new Float32Array([-1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0]);
+  const blades = o.sway && o.texture === 'grass'; // leaves and grass: a tint and no ground
+  if (solid && !o.tread && !o.wake && !blades && !o.gloss && !o.neutralCloth && finish !== 'polished' && finish !== 'metal') {
+    [o.texture, o.texture2, o.texture3, o.texture4, o.texture5].forEach((kind, i) => {
+      const slot = kind && reliefSlot(kind, o.seed ?? 1, () => map(kind).image.data as Uint8Array);
+      if (!slot) return;
+      reliefSlots.set(slot, i * 4);
+      if (o.proud) reliefSlots[i * 4 + 2] = Math.min(slot[2], o.proud);
+    });
+  }
   const roadRelief = solid && o.texture2 ? RELIEF[o.texture2] ?? 0 : 0;
+  // 2026-12-21: a face with a form, drawn by the near field up close as patches displaced by it (render/displaceField.ts): not what moves
+  // of itself, is pressed, placed by instance or is a body; what sways (2026-12-22: a tree's bark) goes with the wind as its flat face does
+  const placed = !o.move && !o.figure && !o.character && !o.foliage && !o.tread && !o.instanced && !o.field;
+  const stands = placed && !o.sway;
+  const near = reliefSlots.some((x, i) => i % 4 === 2 && x > 0) && placed && !o.panes && !o.wake && !o.surface;
   const material = new THREE.ShaderMaterial({
     uniforms: {
       ...worldUniforms,
       ...(o.figure && { uBones: { value: null as THREE.Texture | null } }),
       uRelief: { value: new THREE.Vector2(relief, roadRelief) },
+      uReliefSlot: { value: reliefSlots },
+      uNearReach: { value: nearReach(reliefSlots) },
       uMap: { value: o.foliage ? foliageTexture() : map(o.texture) },
       uMap2: { value: map(o.texture2 ?? o.texture) },
       uHasMap2: { value: o.texture2 ? 1 : 0 },
@@ -294,6 +321,7 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
       uPatch: { value: new THREE.Vector2(...(o.patch ?? [0.54, 0.08])) },
       uVary: { value: o.vary ?? 0 },
       uBomb: { value: o.bomb ? 1 : 0 },
+      ...(o.laid && { uLaid: { value: new THREE.Vector2(o.laid.bomb ? 1 : 0, o.laid.patches) } }),
       uPatternOffset: { value: new THREE.Vector2(...(o.patternOffset ?? [0, 0])) },
       uUvScale: { value: new THREE.Vector2(su, sv) },
       uUvScroll: { value: new THREE.Vector2(du, dv) },
@@ -315,8 +343,12 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
     fragmentShader: WORLD_FRAG,
     vertexColors: o.vertexColors ?? false,
     side: o.foliage ? THREE.DoubleSide : THREE.FrontSide,
-    defines: { ...(o.figure && { FIGURE_SKIN: '' }), ...(o.vertexSnap === false && { NO_VERTEX_SNAP: '' }), ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.sway && { SWAY: '' }), ...(o.move && { MOVE: '' }), ...(o.tread && { TREAD: '' }), ...(o.wake && { WAKE: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }) },
+    defines: { ...(o.figure && { FIGURE_SKIN: '' }), ...(o.vertexSnap === false && { NO_VERTEX_SNAP: '' }), ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.laid && { LAID_GROUND: '' }), ...(o.sway && { SWAY: '' }), ...(o.move && { MOVE: '' }), ...(o.tread && { TREAD: '' }), ...(o.wake && { WAKE: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }), ...(near && { NEAR_CUT: '' }) },
   });
+  if (near) {
+    material.userData.nearRelief = true;
+    (material.defaultAttributeValues as Record<string, number[]>).aNearCut = [0]; // (a mesh the near field has not taken: drawn whole, whatever a location held before)
+  } else if (stands) material.userData.nearHolds = true; // (flat up close too, a pane, a rug, iron: what is right before it goes in no further than it: render/displaceRoom.ts)
   if (o.opacity !== undefined && o.opacity < 1) {
     Object.assign(material, {
       transparent: true, depthWrite: false, side: o.surface ? THREE.FrontSide : THREE.DoubleSide, forceSinglePass: true, // (a model's thin shells are baked with both faces)

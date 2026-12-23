@@ -16,6 +16,7 @@ import type { LightKind, Vec3 } from '../data/tuning';
 import { makeCourt, type Court, type Put } from './placeKit';
 import type { Prop, SetLook, Stuff } from './props';
 import { circleFootprint, polygonFootprint, type Pad } from './sitePads';
+import { isPaving, isStair } from './walkOver';
 
 export interface MonumentSite {
   x: number;
@@ -59,7 +60,7 @@ export interface Kit {
   /** A built piece at (a, c): `w` its half length (along its own x), `d` its half depth, `h` its height. */
   built(id: string, a: number, c: number, size: readonly [w: number, d: number, h: number], o?: Opt): Prop;
   /** One of the world's props (a tree, a headstone, a landmark's spire), sized as its kind is unless told. */
-  prop(kind: PropKind, a: number, c: number, size?: readonly [number, number, number], face?: number): Prop;
+  prop(kind: PropKind, a: number, c: number, size?: readonly [number, number, number], face?: number, y?: number): Prop;
   /** A length of built wall from one point to another, `h` high and `thick` through, its inward face toward the middle. */
   wall(id: string, from: AC, to: AC, h: number, thick: number, o?: Opt): Prop;
   /** Walls along a line of points, with doorways: `[segment, share along it, width]`. */
@@ -101,15 +102,15 @@ export function makeKit(site: MonumentSite, spec: MonumentSpec, id: string): Kit
     },
     built(pid, a, c, [w, d, h], o = {}) {
       const p = at(a, c);
-      const prop: Prop = { kind: 'set', x: p.x, y: site.y + (o.y ?? 0), z: p.z, w, d, h, yaw: yawOf(o.face), seed: seed++, set: lookOf(pid, o) };
+      const prop: Prop = { kind: 'set', x: p.x, y: site.y + (o.y ?? 0), z: p.z, w, d, h, yaw: yawOf(o.face), seed: seed++, set: lookOf(pid, o), ...(o.walk && (isPaving(pid) || isStair(pid)) && { laid: true }) }; // (2026-12-22: a floor or a flight, built a hand proud of the ground, is drawn where it is planned: a finger of every one lay under the turf)
       props.push(prop);
       return prop;
     },
-    prop(kind, a, c, size, face) {
+    prop(kind, a, c, size, face, y = 0) {
       const p = at(a, c);
       const r = kit.rng;
       const sz = size ?? ({ tree: [0.32, 0, 7], pine: [0.28, 0, 10], rock: [1.4, 0, 1.1], grave: [0.35, 0.12, 1], cross: [0.1, 0, 1.4], obelisk: [0.4, 0, 3], bush: [0.9, 0, 0.9], lamp: [0.12, 0, 3.4], log: [1.7, 0.25, 0.45], pillar: [0.6, 0, 5], monolith: [0.7, 0.42, 4.5] } as Partial<Record<PropKind, readonly [number, number, number]>>)[kind] ?? [1, 1, 1];
-      const prop: Prop = { kind, x: p.x, y: site.y, z: p.z, w: sz[0], d: sz[1], h: sz[2], yaw: face === undefined ? r() * Math.PI * 2 : yawOf(face), seed: Math.floor(r() * 1e6) };
+      const prop: Prop = { kind, x: p.x, y: site.y + y, z: p.z, w: sz[0], d: sz[1], h: sz[2], yaw: face === undefined ? r() * Math.PI * 2 : yawOf(face), seed: Math.floor(r() * 1e6) };
       props.push(prop);
       return prop;
     },

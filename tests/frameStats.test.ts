@@ -115,6 +115,29 @@ describe('first-launch picture', () => {
     expect(run.store.getItem(AUTO_KEY)).toBe('1');
   });
 
+  it('measures nothing while the surface relief is being made, and warms again after', () => {
+    const kept = new Map<string, string>();
+    const settings = defaultSettings();
+    const store = { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value), removeItem: (key: string) => void kept.delete(key) };
+    const shell = { settings, store, change: (id, value) => { settings[id] = value; } } as Shell;
+    const stats = createFrameStats();
+    let busy = true;
+    const quality = createAutoQuality(shell, stats, () => {}, firstLaunch(store), () => busy);
+    const slow = () => { for (let i = 0; i < 300; i++) stats.push(1000 / 30); };
+    quality.tick(1000);
+    slow();
+    quality.tick(1000 + (QUALITY.warm + QUALITY.measure) * 1000 + 1); // the making's frames are slow, and are not counted
+    expect(settings.resolution).toBe(defaultSettings().resolution);
+    expect(stats.summary().fps).toBe(0);
+    busy = false;
+    const from = 1000 + (QUALITY.warm + QUALITY.measure + 1) * 1000;
+    quality.tick(from); // still warming: the warm counts from the last frame it was busy
+    for (let i = 0; i < 300; i++) stats.push(1000 / 60);
+    quality.tick(from + (QUALITY.warm + QUALITY.measure) * 1000);
+    expect(settings.resolution).toBe(defaultSettings().resolution);
+    expect(store.getItem(AUTO_KEY)).toBe('1');
+  });
+
   it('leaves a saved resolution choice out of first-launch tuning', () => {
     const run = launch();
     run.store.setItem(SETTINGS_KEY, JSON.stringify({ ...defaultSettings(), resolution: 2, v: 15 }));

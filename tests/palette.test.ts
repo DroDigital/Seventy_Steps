@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { LOOKS, lookOf, type Look } from '../src/data/looks';
 import { REGIONS } from '../src/data/regions';
 import { ANOMALY, ANOMALY_HUES, luma, rgbToHsv } from '../src/render/palette';
-import { ANOMALY_FROM, ANOMALY_TO, buildRealmPalette, gradeTint, gradeTints, RAMP_STEPS } from '../src/render/realmPalette';
+import { FX } from '../src/data/tuning';
+import { ANOMALY_FROM, ANOMALY_TO, buildRealmPalette, FIRE_FROM, gradeTint, gradeTints, matched, RAMP_STEPS } from '../src/render/realmPalette';
+import { lab } from './oklab';
 
 const anomalies = Object.values(ANOMALY);
 const hueGap = (a: number, b: number): number => Math.min(Math.abs(a - b), 1 - Math.abs(a - b));
@@ -54,8 +56,9 @@ describe('a realm\'s palette', () => {
   for (const [id, look] of Object.entries(LOOKS)) {
     const palette = buildRealmPalette(look);
 
-    it(`${id}: has at most 64 colours, all displayable, and the three anomaly colours exactly`, () => {
-      expect(palette.length).toBeLessThanOrEqual(64);
+    it(`${id}: has at most 64 colours of its own, the fires' after them (2026-12-22), all displayable, and the three anomaly colours exactly`, () => {
+      expect(FIRE_FROM).toBeLessThanOrEqual(64);
+      expect(palette.length - FIRE_FROM, 'what fire is, and what it lights').toBeGreaterThanOrEqual(12);
       for (const c of palette) for (const x of c) expect(x >= 0 && x <= 1).toBe(true);
       for (const a of anomalies) expect(palette).toContainEqual(a);
     });
@@ -74,6 +77,34 @@ describe('a realm\'s palette', () => {
       expect(luma(ramp[RAMP_STEPS - 1])).toBeGreaterThan(0.7);
     });
   }
+
+  /**
+   * 2026-12-23: the mist had four steps of its own with the ramp's, of another tint, lying closer together in between, so from its thin edge to the bright of it on
+   * the moon's side it went by rings of olive, violet and blue; brighter than its last step the Dreamlands' was shown in an anomaly's own violet.
+   */
+  it('shows a realm\'s mist in the mist\'s own tint, from the thin of it to the bright, and never in an anomaly\'s colour', () => {
+    const grain = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => ((v + 0.5) / 16 - 0.5) * FX.ditherSpread[0]); // (the post pass's, a cell of sixteen pixels)
+    for (const [id, look] of Object.entries(LOOKS)) {
+      const palette = buildRealmPalette(look);
+      const ink = gradeTint(gradeTints(look), 0.03).map((v) => v * 0.03);
+      let [sum, worst, n, strange] = [0, 0, 0, 0];
+      for (let k = 0.15; k <= 1.251; k += 0.01) { // (its lobe on the moon's side is brighter than its own colour: shaders/fog.ts)
+        const c = look.mist.map((v, i) => Math.min(1, v * k + ink[i]! * Math.max(0, 1 - k)));
+        const mean = [0, 0, 0];
+        for (const g of grain) {
+          const i = matched(palette, [c[0]! + g, c[1]! + g, c[2]! + g]);
+          if (i >= ANOMALY_FROM && i < ANOMALY_TO) strange++;
+          for (let j = 0; j < 3; j++) mean[j]! += palette[i]![j]! / grain.length;
+        }
+        const [is, shown] = [lab([c[0]!, c[1]!, c[2]!]), lab([mean[0]!, mean[1]!, mean[2]!])];
+        const off = Math.hypot(is[1] - shown[1], is[2] - shown[2]);
+        [sum, worst, n] = [sum + off, Math.max(worst, off), n + 1];
+      }
+      expect(strange, `${id}: in an anomaly's colour`).toBe(0);
+      expect(sum / n, `${id}: off its tint`).toBeLessThan(0.009);
+      expect(worst, `${id}: at the most`).toBeLessThan(0.026);
+    }
+  });
 
   it('turns the grade\'s four stops into tints of brightness 1', () => {
     for (const look of Object.values(LOOKS)) for (const t of gradeTints(look)) expect(luma(t)).toBeCloseTo(1, 5);

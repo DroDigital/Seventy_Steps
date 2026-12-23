@@ -7,7 +7,10 @@
  * textures and tone, its trim (masonry, timber beams and posts, or none) and how many flames it holds.
  */
 
-import { settleWash, wash, type WashLook } from './wallWash';
+import { mergeFlat } from './mergeFlat';
+import { CRACK, crackLines, crackSkin } from './wallCracks';
+import { stainWalls } from './wallStain';
+import { washPhase, type Stain, type WashLook } from './wallWash';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { V3 } from '../core/geom';
@@ -17,15 +20,28 @@ import { DUNGEON } from '../data/tuning';
 import { floorRange, kitOfRoom, roomAt, type RoomLayout } from '../world/dungeonKit';
 import { torchStops } from './sconces';
 import { markStairLights } from './stairLights';
-import { propJob } from './propMeshes';
+import { propJob, propMaterial } from './propMeshes';
+import { DIRS } from '../world/worldMap';
 import type { BoxPart, Part } from '../world/dungeonParts';
-import { drawn } from '../world/wallJoins';
-import { dressing, kindlesBy } from './dungeonDressing';
+import { drawn, roofsShort, shiedFrom } from '../world/wallJoins';
+import { dressRooms, kindlesBy } from './dungeonDressing';
+import { giveWay, hungOn } from './reliefWay';
+import { ruinsOf } from './ruinTops';
+import { endAtRuins } from './ruinWay';
+import type { Piece } from './roomLedger';
 import { dungeonShell } from './dungeonShell';
 import { pillarFormOf, tinted } from './dungeonLook';
 import { pillarPieces } from './pillarForms';
 import type { PillarForm } from '../data/dungeonLooks';
-import { floorInlay, parquetUv, type InlayKind } from './floorInlay';
+import { doorSill, floorTop } from './doorSills';
+import { hillOf } from '../world/moundHill';
+import { surface } from '../world/terrain';
+import { hillCover } from './hillCover';
+import { hillTiles } from './hillMesh';
+import { hillWorks } from './hillWorks';
+import { shadowMesh } from './moonShadow';
+import { groundMaterial } from './terrainMesh';
+import { floorInlay, inlayLay, parquetUv, type InlayKind, type Lay } from './floorInlay';
 import { BARE_REACH, motifPieces, NICHE, nicheStops, roomShade, wallMotifOf, type WallMotif } from './wallMotifs';
 import { piercedBox, type Opening } from './wallOpenings';
 import { nicheThing } from './nicheThings';
@@ -42,7 +58,7 @@ import { hangTorches, wallContext, wallRun, type WallContext } from './wallTorch
 import { crowdedTorch } from './torchSpacing';
 import { material, type Group } from './siteMaterials';
 import { isMoving } from './motion';
-import { isTread } from './siteMaterials';
+import { isTread, siteOrigin } from './siteMaterials';
 export type { Group } from './siteMaterials';
 
 const STONE: Rgb = [0.9, 0.9, 0.88];
@@ -50,7 +66,7 @@ const WOOD: Rgb = [0.75, 0.7, 0.62];
 const PER_STEP = 12;
 const SLAB = 0.3; // a floor slab's depth (world/dungeonParts.ts)
 
-type Kind = 'wall' | 'floor' | 'wood' | 'glow' | 'trim' | 'beam' | 'polishedWood' | 'shine' | 'faint' | InlayKind;
+type Kind = 'wall' | 'floor' | 'wood' | 'glow' | 'trim' | 'beam' | 'iron' | 'polishedWood' | 'shine' | 'faint' | 'glassware' | InlayKind;
 type Built = { kind: Kind; geo?: THREE.BufferGeometry; light?: LightSpot }; // a flame is a light too (worldLights.ts), and a light alone (round 87: the pixel flame, flames.ts, is its picture)
 type Origin = { x: number; z: number };
 const DARK_WOOD: Rgb = [0.42, 0.36, 0.3];
@@ -62,6 +78,7 @@ function textureOf(k: Kind, kit: DungeonKit): Group {
     case 'trim': return `${kit.wall}+`;
     case 'inlay': return `${kit.floor}+`;
     case 'beam': return 'wood+';
+    case 'iron': return 'iron+';
     case 'polishedWood': return 'polishedWood+';
     case 'shine': return 'glow+';
     case 'faint': return 'faint+'; // (2026-12-14: a room's faint light lies on what it lights, nitre, rime, a web: drawn nearer at a depth tie, as relief is; tests/dungeonView)
@@ -73,15 +90,16 @@ function textureOf(k: Kind, kit: DungeonKit): Group {
 }
 
 /** Hangs torches at clear, well-spaced stops along a wall (wallTorches.ts). */
-function torches(glow: Built[], stone: THREE.BufferGeometry[], stops: number[], w: Parameters<typeof hangTorches>[1], ctx: WallContext, placed: LightSpot[], walls: readonly BoxPart[]): void {
+function torches(out: Built[], stops: number[], w: Parameters<typeof hangTorches>[1], ctx: WallContext, placed: LightSpot[], walls: readonly BoxPart[]): void {
   for (const s of hangTorches(stops, w, ctx)) {
     if (crowdedTorch(s.light, placed, walls)) {
       s.iron.dispose();
+      s.brand.dispose();
       continue;
     }
     placed.push(s.light);
-    stone.push(s.iron);
-    glow.push({ kind: 'glow', light: s.light });
+    s.iron.userData.by = s.brand.userData.by = 'torch'; // (2026-12-22: a thing of its own, so that a picture hung through one is found: tests/clipping.test.ts)
+    out.push({ kind: 'iron', geo: s.iron, light: s.light }, { kind: 'beam', geo: s.brand });
   }
 }
 
@@ -153,7 +171,7 @@ export function nicheSpots(min: V3, max: V3, ctx: Ctx): Niche[] {
 }
 
 /** What a wall's builder knows of its place: the torches' context, and what its room's niches hold (data/nicheThings.ts). */
-type Ctx = WallContext & { stock?: NicheStock; niched?: (x: number, z: number) => boolean }; // (`niched`: whether the room at a point is one of niches: a wall between two rooms is cut only on that room's side)
+type Ctx = WallContext & { stains: Stain[]; stock?: NicheStock; niched?: (x: number, z: number) => boolean; lay?: Lay }; // (`niched`: whether the room at a point is one of niches: a wall between two rooms is cut only on that room's side; `lay`: where the room's inlays' edges are laid, on its floor's joints, floorInlay.ts inlayLay; `stains`: what the walls are to be stained with, wallStain.ts)
 
 function wallDetail(min: V3, max: V3, c: Rgb, kit: DungeonKit, at: Origin, ctx: Ctx, placed: LightSpot[], walls: readonly BoxPart[], motif?: WallMotif, hang: { min: V3; max: V3 } = { min, max }, cut?: Cut): Built[] {
   const [w, h, d] = [max.x - min.x, max.y - min.y, max.z - min.z];
@@ -171,7 +189,9 @@ function wallDetail(min: V3, max: V3, c: Rgb, kit: DungeonKit, at: Origin, ctx: 
   const trim = kit.trim === 'timber' ? wood : stone;
   const tc = kit.trim === 'timber' ? DARK_WOOD : c;
   const trimSlab = (l: number, t: number, hh: number, y: number, tt: number, tone: number): THREE.BufferGeometry => tint(slab(l, t, hh, y, tt), scaleRgb(tc, tone));
-  if (kit.trim !== 'none') trim.push(trimSlab(len, thick + 0.16, 0.45, min.y + 0.22, 0, 0.8), trimSlab(len, thick + 0.12, 0.22, max.y - 0.11, 0, 0.85));
+  // (2026-12-22: a wall that runs the other way has its plinth and cornice half a centimetre higher, and the motif stops as much short of their ends: where two kits' walls met at a corner, and at every doorway's jamb, two stones' faces lay in one plane)
+  const rise = alongX ? 0 : 0.006;
+  if (kit.trim !== 'none') trim.push(trimSlab(len, thick + 0.16, 0.45 + rise, min.y + 0.22 + rise / 2, 0, 0.8), trimSlab(len, thick + 0.12, 0.22 + rise, max.y - 0.11 - rise / 2, 0, 0.85));
   const glow: Built[] = [];
   const seed = Math.abs(Math.round(cx * 7 + cz * 13));
   const m = motif ?? (kit.trim === 'timber' ? 'posts' : kit.trim === 'masonry' ? 'pilasters' : 'bare'); // (2026-11-27: each room its own, render/wallMotifs.ts)
@@ -182,26 +202,29 @@ function wallDetail(min: V3, max: V3, c: Rgb, kit: DungeonKit, at: Origin, ctx: 
     const g = box(alongX ? l : t, hh, alongX ? t : l, 0, 0, 0, scaleRgb(mc, tone));
     return worldUv((alongX ? g.rotateZ(angle) : g.rotateX(angle)).translate(x, y, z), at);
   };
-  const stain = (rx0: number, ry: number, y: number, tt: number, tone: number, s: number, look: WashLook): THREE.BufferGeometry | null => { // both faces, a few millimetres proud (render/wallWash.ts)
+  const stain = (rx0: number, ry: number, y: number, tt: number, tone: number, s: number, look: WashLook): void => { // (render/wallWash.ts)
     const rx = Math.min(rx0, len / 2 - 0.05); // never past the wall's ends, however short the wall
-    if (rx < 0.12) return null;
+    if (rx < 0.12) return;
     const t0 = Math.max(-len / 2 + rx, Math.min(len / 2 - rx, tt));
-    const faces = [1, -1].map((side) => {
-      const g = wash(rx, ry, 0, y, 0, scaleRgb(c, tone), s + (side > 0 ? 0 : 101), look).rotateY(alongX ? (side > 0 ? 0 : Math.PI) : side * Math.PI / 2);
-      const [x, z] = along(t0, side * (thick / 2 + 0.004));
-      return worldUv(settleWash(g.translate(x, 0, z), c), at);
-    });
-    return mergeGeometries(faces);
+    for (const side of [1, -1] as const) { // worked into both faces, once every room has said what it stained (render/wallStain.ts)
+      const [x, z] = along(t0, (side * thick) / 2);
+      ctx.stains.push({ x, y, z, rx, ry, out: alongX ? [0, side] : [side, 0], along: alongX ? [side, 0] : [0, -side], phase: washPhase(s + (side > 0 ? 0 : 101)), stain: scaleRgb(c, tone), look });
+    }
   };
-  (woody ? wood : stone).push(...motifPieces(m, { len, thick, h: kit.trim === 'none' ? Math.min(h, BARE_REACH) : h, base: min.y, seed, slab: (l, t, hh, y, tt, tone) => tint(slab(l, t, hh, y, tt), scaleRgb(mc, 1 - (1 - tone) * 1.8)), tilt, stain, cut: !!cut }));
+  const crack = (from: number, to: number, tt: number, s: number): THREE.BufferGeometry[] => {
+    const lines = crackLines(tt, from, to, s, kit.wall === 'panel' || kit.wall === 'wood' ? CRACK.grain : CRACK.stone);
+    return ([1, -1] as const).map((side) => worldUv(crackSkin(lines, (t, y, off) => { const [x, z] = along(t, side * (thick / 2 + off)); return [x, y, z]; }, alongX ? [0, side] : [side, 0], alongX ? side < 0 : side > 0, c), at));
+  };
+  const shade = (tone: number): number => Math.max(0.06, 1 - (1 - tone) * 1.8); // (2026-12-23: it ran below nothing, and a colour less than none takes away the light of what glows before it)
+  (woody ? wood : stone).push(...motifPieces(m, { len, thick, h: kit.trim === 'none' ? Math.min(h, BARE_REACH) : h, base: min.y, seed, slab: (l, t, hh, y, tt, tone) => tint(slab(l < len ? l : len - 0.012, t, hh, y, tt), scaleRgb(mc, shade(tone))), tilt, stain, crack, cut: !!cut }));
   if (cut) { // 2026-12-12: each niche framed in its own face, its jambs, head and sill the recess's reveals, and what stands in it, wholly within the recess (render/nicheThings.ts)
     const rng = createRng(seed * 17 + 3);
     for (const { x, z, nx, nz, lo, hi, deep } of cut.spots) {
       const piece = (l: number, proud: number, hh: number, y: number, dt: number, tone: number): THREE.BufferGeometry => { // a stone `l` along the face, from 2 cm behind the recess's back to `proud` of the face
-        if (m === 'bare') proud = 0.015; // keep the reveal clear of the lane and just ahead of the plaster
+        if (m === 'bare') proud = proud > 0.14 ? 0.024 : 0.018; // keep the reveal clear of the lane and just ahead of the plaster and of what stains it; its head and sill over its jambs, which they cross
         const [t, a] = [deep + proud + 0.02, (proud - deep - 0.02) / 2];
         const [px, pz] = [x + nx * a + (nz !== 0 ? dt : 0), z + nz * a + (nz !== 0 ? 0 : dt)];
-        return tint(worldUv(box(nz !== 0 ? l : t, hh, nz !== 0 ? t : l, px, y, pz, c), at), scaleRgb(c, 1 - (1 - tone) * 1.8));
+        return tint(worldUv(box(nz !== 0 ? l : t, hh, nz !== 0 ? t : l, px, y, pz, c), at), scaleRgb(c, shade(tone)));
       };
       stone.push(piece(0.18, 0.13, hi - lo + 0.2, (lo + hi) / 2, -0.62, 0.9), piece(0.18, 0.13, hi - lo + 0.2, (lo + hi) / 2, 0.62, 0.9), piece(1.44, 0.15, 0.2, hi + 0.1, 0, 0.86), piece(1.3, 0.15, 0.12, lo - 0.06, 0, 0.86));
       if (!ctx.stock) continue;
@@ -214,16 +237,32 @@ function wallDetail(min: V3, max: V3, c: Rgb, kit: DungeonKit, at: Origin, ctx: 
     const [out, side] = [(x - n.x) * n.nx + (z - n.z) * n.nz, (x - n.x) * n.nz + (z - n.z) * n.nx];
     return out > -0.2 && out < 1.5 && Math.abs(side) < 1.3;
   });
-  torches(glow, stone, torchStops(run.len, kit.flames), run, cut?.spots.length ? { ...ctx, kindles: (x, y, z) => !!ctx.kindles?.(x, y, z) || byNiche(x, z) } : ctx, placed, walls);
+  torches(glow, torchStops(run.len, kit.flames), run, cut?.spots.length ? { ...ctx, kindles: (x, y, z) => !!ctx.kindles?.(x, y, z) || byNiche(x, z) } : ctx, placed, walls);
   for (let k = 0; k < Math.floor(len / 3); k++) { // rubble fallen from it
     const r = 0.12 + ((seed * (k + 3)) % 7) * 0.03;
     const t = -len / 2 + ((seed * (k + 1) * 37) % 100) / 100 * len;
     const side = (seed + k) % 2 ? 1 : -1;
     const [x, z] = along(t, side * (thick / 2 + 0.35 + r));
-    stone.push(tint(new THREE.IcosahedronGeometry(r, 0).scale(1, 0.6, 1).translate(x, min.y + r * 0.4, z), scaleRgb(c, 0.75)));
+    const y = footOf(x, z, r, min.y, ctx);
+    if (y !== null) stone.push(tint(new THREE.IcosahedronGeometry(r, 0).scale(1, 0.6, 1).translate(x, y + r * 0.4, z), scaleRgb(c, 0.75)));
   }
   for (const g of [...stone, ...wood]) if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]);
   return [...(stone.length ? [{ kind: 'trim' as const, geo: mergeGeometries(stone) }] : []), ...(wood.length ? [{ kind: 'beam' as const, geo: mergeGeometries(wood) }] : []), ...glow];
+}
+
+/**
+ * The floor a stone `r` across lies on at (x, z), at the foot of a wall that stands from `foot` up; null where it has none to lie on
+ * (2026-12-22, reported: "a floating stone above the door, and at the door behind it as well"). A stone was laid at its wall's own foot,
+ * and the wall over a doorway starts at the lintel, a parapet's or a bridge's over a drop, a raised room's under its floor: three
+ * thousand stones hung in the air, or lay in the ground. So: only by a wall that comes down to the floor, on a floor level under the
+ * whole stone, over no void, in nothing built.
+ */
+export function footOf(x: number, z: number, r: number, foot: number, ctx: Pick<WallContext, 'floor' | 'buried' | 'void'>): number | null {
+  const under = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].map(([dx, dz]) => [x + dx!, z + dz!] as const);
+  const floors = under.map(([a, b]) => (ctx.void?.(a, b) ? NaN : ctx.floor(a, b, NaN)));
+  const hi = Math.max(...floors);
+  if (!(hi - Math.min(...floors) < 0.05) || foot > hi + 0.1 || ctx.buried(x, hi + r * 0.4, z)) return null;
+  return under.every(([a, b]) => ctx.buried(a, hi - 0.05, b)) ? hi : null; // (over a pit's mouth or beside a bridge there is no slab)
 }
 
 /**
@@ -285,8 +324,9 @@ export function well(x: number, z: number, radius: number, top: number, c: Rgb, 
 }
 
 function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: Ctx, placed: LightSpot[], walls: readonly BoxPart[], form: PillarForm, room: RoomLayout, motif?: WallMotif, hang: Part = p): Built[] { // (hang: the same part as the torches see it, wallDetail)
-  if (p.look === 'inlay') return [floorInlay(p, c, kit, at, room)];
+  if (p.look === 'inlay') return [floorInlay(p, c, kit, at, room, ctx.lay)];
   if (p.shape === 'cyl') {
+    if (p.look === 'none') return []; // the foot of the hill over it (world/hillParts.ts)
     if (p.look === 'rim') return well(p.x, p.z, p.radius, p.y1, c, p.y0).map((geo) => ({ kind: 'wall', geo }));
     return pillarPieces(form, p, c); // (round 108: each dungeon's, or its boss hall's, own form)
   }
@@ -328,25 +368,32 @@ function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: Ctx, pl
   }
 }
 
-/** Merges geometry by material into meshes. */
-function meshes(groups: Map<Group, THREE.BufferGeometry[]>): THREE.Mesh[] {
-  const merge = (g: THREE.BufferGeometry[]): THREE.BufferGeometry => mergeGeometries(g.some((x) => !x.index) ? g.map((x) => (x.index ? x.toNonIndexed() : x)) : g); // the shell's pieces carry no index
-  return [...groups].filter(([, g]) => g.length).map(([t, g]) => {
-    const mesh = new THREE.Mesh(merge(g), material(t));
+/** Merges geometry by material into meshes, one a step. */
+function* meshes(groups: Map<Group, THREE.BufferGeometry[]>): Generator<void, THREE.Mesh[]> {
+  const out: THREE.Mesh[] = [];
+  for (const [t, g] of groups) {
+    if (!g.length) continue;
+    const mesh = new THREE.Mesh(g.some((x) => !x.index) ? mergeFlat(g) : mergeGeometries(g), material(t)); // the shell's pieces carry no index
+    if (t.startsWith('glassware')) mesh.renderOrder = 2; // (what is clear over what is solid, as a set piece's: propMeshes.ts)
     if (t.endsWith('~')) mesh.frustumCulled = false; // (a moving mesh's points are not where its box says)
-    return mesh;
-  });
+    out.push(mesh);
+    yield;
+  }
+  return out;
 }
 
-/** A dungeon's geometry by texture (no materials: the tests read it too), its sconces' flames pushed on `lights`; sliced, yielding between parts. */
-export function* dungeonPieces(d: Dungeon, lights: LightSpot[]): Generator<void, Map<Group, THREE.BufferGeometry[]>> {
+/** A dungeon's geometry by texture (no materials: the tests read it too), its sconces' flames pushed on `lights`; sliced, yielding between parts. `lost`: the stains that lay on no wall (the tests read them). */
+export function* dungeonPieces(d: Dungeon, lights: LightSpot[], lost?: Stain[]): Generator<void, Map<Group, THREE.BufferGeometry[]>> {
   const ground = getRegion(d.layout.region)?.biome.tint ?? STONE;
   const colour = tinted(d.layout, (kit: DungeonKit): Rgb => mixRgb(STONE, kit.tone ?? ground, kit.mix)); // (round 108: its own kit's stone in its own tint)
   const groups = new Map<Group, THREE.BufferGeometry[]>();
   const add = (t: Group, geo: THREE.BufferGeometry): void => void (groups.get(t)?.push(geo) ?? groups.set(t, [geo]));
-  const at: Origin = { x: Math.round(d.layout.origin.x / 2) * 2, z: Math.round(d.layout.origin.z / 2) * 2 }; // on the texture's grid, so the bricks keep their places
-  const seen = drawn(d.parts); // the walls' overlapping ends are cut back for rendering
+  const at: Origin = siteOrigin(d.layout.origin); // on the texture's grid, so the bricks keep their places
+  const skyward = (x: number, z: number): boolean => { const r = roomAt(d.layout, x, z); return !!r && kitOfRoom(d.layout, r).roof === 'open'; };
+  const seen = roofsShort(shiedFrom(drawn(d.parts)), skyward); // the walls' overlapping ends are cut back for rendering, no floor's edge lies in a wall's face, and no roof's in the hill's
+  const ruins = ruinsOf(d.layout, d.parts);
   const kits = d.layout.rooms.map((r) => kitOfRoom(d.layout, r));
+  const lays = d.layout.rooms.map((r, i) => inlayLay(d.parts.filter((q) => q.room === i), kits[i].floor, at, r)); // (2026-12-20: each room's inlays laid on its floor's joints)
   const hung = drawn(d.parts, (i, j) => kits[d.parts[i].room] !== kits[d.parts[j].room]); // what the torches hang along: their places as they were
   const motifs = d.layout.rooms.map((r, i): WallMotif => (nichedByTale(d.layout.def.id, r.def.id) && kits[i].trim === 'masonry' ? 'niches' : wallMotifOf(d.layout.def.id, i, kits[i].trim))); // (2026-11-27: each room its own; 2026-12-12: some niched by their tale, data/nicheThings.ts)
   const niched = (x: number, z: number): boolean => {
@@ -357,36 +404,97 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[]): Generator<void,
   const walls = d.parts.filter((q): q is BoxPart => q.shape === 'box' && q.solid && (q.look === 'wall' || q.look === 'ceiling'));
   const placed: LightSpot[] = []; // shared across wall sections, not the decorative fires in rooms
   const kindles = kindlesBy(d.decor); // (2026-11-27: no torch by a case of books of a room's set)
+  const stains: Stain[] = []; // (2026-12-22: worked into the walls' own faces once every room has said its own)
+  const stained = new Set<Group>(); // the groups the walls are in
+  const reliefs: { list: THREE.BufferGeometry[]; geo: THREE.BufferGeometry; wall?: number }[] = []; // the walls' own relief, by wall, and the friezes on them
   const groupOf = (kind: Kind, kit: DungeonKit, geo: THREE.BufferGeometry): Group => (isMoving(geo) ? `${textureOf(kind, kit)}~` : isTread(geo) ? `${textureOf(kind, kit)}^` : textureOf(kind, kit)) as Group; // (what moves of itself, or is pressed by a foot, moss, is a mesh of its own: render/motion.ts, the world shader's TREAD block)
   for (let k = 0; k < seen.length; k++) {
     const { part, index } = seen[k];
     const room = d.layout.rooms[part.room];
     const kit = kitOfRoom(d.layout, room); // each room its own kit (round 13)
-    const ctx: Ctx = { ...wallContext(d.layout, hung[k].part, solids, kindles), stock: nicheStock(roomKitId(d.layout.def.id, { kit: room.def.kit, sunk: floorRange(room)[0] < d.layout.base - 1.5 })), niched };
+    const ctx: Ctx = { ...wallContext(d.layout, hung[k].part, solids, kindles), stains, stock: nicheStock(roomKitId(d.layout.def.id, { kit: room.def.kit, sunk: floorRange(room)[0] < d.layout.base - 1.5 })), niched, lay: lays[part.room] };
     const shade = part.look === 'wall' ? colour(kit) : roomShade(colour(kit), d.layout.def.id, part.room); // (2026-11-27: each room's floor, roof and pillars its own shade of its stone, and its walls their own dressing; a wall keeps the kit's: two rooms' walls meet flush at a corner, and two shades there flickered)
-    for (const { kind, geo, light } of partGeometry(part, shade, kit, at, ctx, placed, walls, part.shape === 'cyl' ? pillarFormOf(d.layout, room) : 'round', room, motifs[part.room], hung[k].part)) {
+    for (const { kind, geo: made, light } of partGeometry(part, shade, kit, at, ctx, placed, walls, part.shape === 'cyl' ? pillarFormOf(d.layout, room) : 'round', room, motifs[part.room], hung[k].part)) {
+      const geo = made && kind !== 'wall' && part.look === 'wall' ? endAtRuins(made, ruins) : made;
       if (geo) {
         geo.userData.part = index; // which of the dungeon's parts it is (the depth audit names its finds by it)
-        add(groupOf(kind, kit, geo), geo);
+        const group = groupOf(kind, kit, geo);
+        if (kind === 'wall' && part.look === 'wall') stained.add(group);
+        add(group, geo);
+        if (kind !== 'wall' && part.look === 'wall' && geo.userData.by !== 'torch') reliefs.push({ list: groups.get(group)!, geo, wall: k });
       }
       if (light) lights.push(light);
     }
     if (k % PER_STEP === PER_STEP - 1) yield;
   }
-  for (const { kind, kit, geo, light } of dressing(d.layout, colour, at, lights, d.decor)) {
-    if (geo) add(groupOf(kind as Kind, kit, geo), geo);
-    if (light) lights.push(light);
+  const floorOf = (r: RoomLayout): Rgb => scaleRgb(roomShade(colour(kits[r.index]), d.layout.def.id, r.index), 0.9);
+  for (const o of d.layout.doors) { // (2026-12-22: where two rooms' floors meet, a sill: doorSills.ts)
+    const [n, off] = [DIRS[o.side], 0.25];
+    const tops = [-1, 1].map((s) => floorTop(d.parts, o.x + n.x * s * off, o.z + n.z * s * off, o.level) - o.level) as [number, number];
+    for (const s of doorSill(o, [kits[o.a.index], o.b && kits[o.b.index]], [floorOf(o.a), o.b && floorOf(o.b)], tops, at)) {
+      s.geo.userData.by = 'sill';
+      add(s.group, s.geo);
+    }
   }
-  for (const s of dungeonShell(d.layout, d.parts, colour)) add(s.texture, s.geo);
+  const hangings: Piece[] = [];
+  for (const room of dressRooms(d.layout, colour, at, lights, d.decor)) {
+    for (const { kind, kit, geo: made, light, stains: own, hung: things } of room) {
+      const geo = made && endAtRuins(made, ruins); // (2026-12-22: a carved band ran on through the air where the wall had fallen)
+      if (geo) add(groupOf(kind as Kind, kit, geo), geo);
+      if (geo?.userData.by === 'roof') reliefs.push({ list: groups.get(groupOf(kind as Kind, kit, geo))!, geo });
+      if (things) hangings.push(...things);
+      if (light) lights.push(light);
+      if (own) stains.push(...own);
+    }
+    yield;
+  }
+  const hangs = hungOn(hangings, seen.map(({ part }) => (part.shape === 'box' && part.look === 'wall' ? part : null))); // (2026-12-22: a pilaster stood through a portrait, a frieze's band before a window: reliefWay.ts)
+  for (const { list, geo, wall } of reliefs) {
+    const by = wall === undefined ? [...hangs] : hangs.has(wall) ? [[wall, hangs.get(wall)!] as const] : [];
+    let now = geo;
+    for (const [w, things] of by) now = giveWay(now, seen[w]!.part as BoxPart, things, wall === undefined);
+    if (now !== geo) list[list.indexOf(geo)] = now;
+  }
+  lost?.push(...(yield* stainWalls([...stained].map((t) => groups.get(t)!), stains)));
+  let laid = 0;
+  for (const s of dungeonShell(d.layout, d.parts)) {
+    add(s.texture, s.geo);
+    if (++laid % PER_STEP === 0) yield;
+  }
+  const [hill, region] = [hillOf(d.layout), getRegion(d.layout.region)];
+  if (hill && region) for (const geo of yield* hillTiles(hill, region, surface)) add('hill', geo); // 2026-12-23: one hill over its mound rooms
+  for (const l of lights) if (l.kind === 'lamp') l.walled = true;
   return groups;
 }
 
 /** Builds a legacy dungeon; `done` receives its meshes and its sconces' flames as lights. */
 export function* dungeonJob(d: Dungeon, done: (meshes: THREE.Mesh[], lights: LightSpot[]) => void): Generator<void, void> {
   const lights: LightSpot[] = [];
-  const built = meshes(yield* dungeonPieces(d, lights));
+  const groups = yield* dungeonPieces(d, lights);
+  const hill = groups.get('hill') ?? [];
+  groups.delete('hill');
+  const built = yield* meshes(groups);
   const region = getRegion(d.layout.region);
+  if (region && hill.length) {
+    const ground = groundMaterial(region.biome.texture, 'rock', region.biome.patch);
+    for (const geo of hill) built.push(new THREE.Mesh(geo, ground)); // (its tiles each a mesh of their own: hillMesh.ts)
+    const { groups: works, hung, lights: lamps } = hillWorks(d.layout, hillOf(d.layout)!);
+    yield;
+    lights.push(...lamps);
+    const shade = shadowMesh([...hill, ...[...works.values()].flat()]);
+    if (shade) built.push(shade);
+    for (const [mat, geos] of works) built.push(new THREE.Mesh(mergeGeometries(geos), propMaterial(mat, true))); // its way in and its crown
+    for (const { mat, geo } of hung) {
+      const mesh = new THREE.Mesh(geo, propMaterial(mat, false, true));
+      if (mat === 'glassware') mesh.renderOrder = 2; // (as a set piece's: propMeshes.ts)
+      built.push(mesh);
+    }
+    yield;
+    const cover = yield* hillCover(d, region);
+    yield* propJob(d.outside, region, (m, l) => void (built.push(...m), lights.push(...l)), cover); // and what grows and lies on it
+  }
   if (d.decor.length && region) yield* propJob(d.decor, region, (m, l) => void (built.push(...m), lights.push(...l))); // the boss room's heart and braziers (round 13)
+  for (const l of lights) if (l.kind === 'lamp') l.walled = true; // (its set's lamps too)
   markStairLights(d.layout, lights); // (round 105, after the decorative lights too: the Stairs of Slumber's braziers in its cavern and at its gate are dimmed, and gutter as the mind fails)
   done(built, lights);
 }
