@@ -10,6 +10,7 @@ import { CAPTION_BAND, captionSize } from './captions';
 import type { Tint } from '../data/cutscenes';
 import { glyph } from './glyphs';
 import { BONE, SERIF } from './hudKit';
+import { HALO, HALO_SMALL, softShade } from './softShade';
 
 const COLOURS: Readonly<Record<Exclude<Tint, 'clear'>, string>> = {
   black: '#000',
@@ -21,6 +22,9 @@ const COLOURS: Readonly<Record<Exclude<Tint, 'clear'>, string>> = {
   cold: '#cfe3ee',
 };
 const BAR = 11.5; // % of the screen's height, each
+const RISE = 1300; // ms a horror's name takes to come...
+const GO = 1000; // ...and any words to go, once they have been up their time
+const CUT = 280; // ms, and when they are cut short
 
 export interface CinemaUi {
   /** The bars slide in (or out) over `seconds`. */
@@ -35,8 +39,10 @@ export interface CinemaUi {
   hint(on: boolean): void;
   /** The act the scene is waiting on, or nothing. */
   ask?(text: string | null): void;
-  /** The bars slide away over `seconds`, and the words and the hint go; the fade is left as it stands. */
-  clear(seconds?: number): void;
+  /** The bars slide away over `seconds`, and the hint goes; the fade is left as it stands. The words stay the time they were given, over what follows, unless the scene was `cut` short. */
+  clear(seconds?: number, cut?: boolean): void;
+  /** The words go now, by a short fade: the scene is skipped, or is over and the investigator has fallen. */
+  hush?(): void;
   /** Everything gone at once, the fade too. */
   wipe(): void;
 }
@@ -55,11 +61,13 @@ export function createCinemaUi(): CinemaUi {
   const bar = (edge: 'top' | 'bottom'): HTMLDivElement => div(`position:absolute;left:0;right:0;${edge}:0;height:${BAR}%;background:#000;transform:translateY(${edge === 'top' ? '-100%' : '100%'})`, root);
   const [top, bottom] = [bar('top'), bar('bottom')];
   const caption = div(`position:absolute;left:0;right:0;bottom:${BAR / 2}%;transform:translateY(50%);text-align:center;font:italic ${captionSize(22, true)}/1.5 ${SERIF};letter-spacing:.06em;color:${BONE};text-shadow:0 0 10px #000,0 0 3px #000;opacity:0;padding:0 8vw`, root);
-  const card = div(`position:absolute;left:0;right:0;bottom:${BAR + 3}%;text-align:center;opacity:0;padding:calc(14px * var(--ui, 1)) 0;background:linear-gradient(90deg,#0000,#000b 25%,#000b 75%,#0000)`, root);
-  const name = div(`font-family:${SERIF};font-size:calc(44px * var(--ui, 1));letter-spacing:.32em;color:#c9a45c;text-shadow:0 0 16px #000,0 0 4px #000;white-space:nowrap`, card);
-  const line = div(`font:italic calc(16px * var(--ui, 1))/1.5 ${SERIF};letter-spacing:.12em;color:${BONE};opacity:.75;margin-top:calc(8px * var(--ui, 1));text-shadow:0 0 8px #000`, card);
+  const card = div(`position:absolute;left:0;right:0;bottom:${BAR + 3}%;display:flex;justify-content:center;text-align:center;opacity:0;padding:calc(14px * var(--ui, 1)) 0`, root);
+  const words = div('position:relative;flex:none', card);
+  const shade = softShade(words, 'calc(280px * var(--ui, 1))', 'calc(110px * var(--ui, 1))', 0.5);
+  const name = div(`font-family:${SERIF};font-size:calc(44px * var(--ui, 1));letter-spacing:.32em;color:#c9a45c;text-shadow:${HALO};white-space:nowrap`, words);
+  const line = div(`font:italic calc(16px * var(--ui, 1))/1.5 ${SERIF};letter-spacing:.12em;color:${BONE};opacity:.75;margin-top:calc(8px * var(--ui, 1));text-shadow:${HALO_SMALL};max-width:90vw`, words);
   const hint = div(`position:absolute;right:3vw;top:${BAR / 2 - 1}%;font:calc(11px * var(--ui, 1)) ${SERIF};letter-spacing:.2em;color:${BONE};opacity:0`, root);
-  const prompt = div(`position:absolute;left:0;right:0;top:${BAR + 3}%;text-align:center;font:calc(18px * var(--ui, 1)) ${SERIF};letter-spacing:.16em;color:#c9a45c;text-shadow:0 0 12px #000,0 0 3px #000;opacity:0`, root);
+  const prompt = div(`position:absolute;left:0;right:0;top:${BAR + 3}%;text-align:center;font:calc(18px * var(--ui, 1)) ${SERIF};letter-spacing:.16em;padding-left:.16em;color:#c9a45c;text-shadow:0 0 12px #000,0 0 3px #000;opacity:0`, root);
   let veilAnim: Animation | undefined;
   let scene = 0; // which scene's bars these are: a scene begun since a clear keeps the layer
 
@@ -72,9 +80,20 @@ export function createCinemaUi(): CinemaUi {
     };
     return a;
   };
-  const shown = (node: HTMLElement, hold: number, rise = 1100): void => {
+  const shown = (node: HTMLElement, hold: number, rise: number): void => {
     node.getAnimations().forEach((a) => a.cancel());
-    node.animate([{ opacity: 0 }, { opacity: 1, offset: rise / (rise + hold * 1000 + 1000) }, { opacity: 1, offset: (rise + hold * 1000) / (rise + hold * 1000 + 1000) }, { opacity: 0 }], { duration: rise + hold * 1000 + 1000, easing: 'ease-in-out', fill: 'forwards' });
+    const all = rise + hold * 1000 + GO;
+    node.animate([{ opacity: 0 }, { opacity: 1, offset: rise / all }, { opacity: 1, offset: (rise + hold * 1000) / all }, { opacity: 0 }], { duration: all, easing: 'ease-in-out', fill: 'forwards' });
+  };
+  /** Milliseconds until the last of the words has gone of itself. */
+  const left = (): number => Math.max(0, ...[caption, card].flatMap((n) => n.getAnimations()).map((a) => Number(a.effect?.getComputedTiming().endTime ?? 0) - Number(a.currentTime ?? 0)));
+  const cutWords = (): void => {
+    for (const n of [caption, card]) {
+      const now = Number(getComputedStyle(n).opacity) || 0;
+      n.getAnimations().forEach((a) => a.cancel());
+      n.style.opacity = '0';
+      if (now > 0) to(n, [{ opacity: now }, { opacity: 0 }], CUT);
+    }
   };
   const slide = (node: HTMLElement, edge: 'top' | 'bottom', on: boolean, seconds: number): void => {
     const [out, at] = [edge === 'top' ? '-100%' : '100%', 'translateY(0)'];
@@ -85,7 +104,10 @@ export function createCinemaUi(): CinemaUi {
   return {
     bars(on, seconds = 0.8) {
       root.style.display = 'block';
-      if (on) scene++;
+      if (on) {
+        scene++;
+        cutWords(); // (the last scene's, if they are still up)
+      }
       slide(top, 'top', on, seconds);
       slide(bottom, 'bottom', on, seconds);
     },
@@ -109,13 +131,15 @@ export function createCinemaUi(): CinemaUi {
     holdCaption(on) {
       caption.getAnimations().forEach((a) => (on ? a.pause() : a.play()));
     },
-    title(words, under, hold) {
-      name.textContent = words;
+    title(text, under, hold) {
+      name.textContent = text;
       line.textContent = under ?? '';
       line.style.display = under ? 'block' : 'none';
-      shown(card, hold, 1300);
+      shade.getAnimations().forEach((a) => a.cancel());
+      shade.style.opacity = '1';
+      shown(card, hold, RISE);
       name.getAnimations().forEach((a) => a.cancel());
-      name.animate([{ letterSpacing: '.26em' }, { letterSpacing: '.4em' }], { duration: (hold + 2.3) * 1000, easing: 'linear', fill: 'forwards' });
+      name.animate([{ letterSpacing: '.26em', paddingLeft: '.26em' }, { letterSpacing: '.4em', paddingLeft: '.4em' }], { duration: RISE + hold * 1000 + GO, easing: 'linear', fill: 'forwards' });
     },
     hint(on) {
       hint.textContent = on ? `${glyph('back')} · skip` : '';
@@ -125,18 +149,19 @@ export function createCinemaUi(): CinemaUi {
       prompt.textContent = text ? `${glyph('interact')}  ${text}` : '';
       prompt.style.opacity = text ? '1' : '0';
     },
-    clear(seconds = 0.8) {
+    clear(seconds = 0.8, cut = false) {
       prompt.style.opacity = '0';
-      for (const n of [caption, card]) n.getAnimations().forEach((a) => a.cancel());
-      caption.style.opacity = card.style.opacity = '0';
+      if (cut) cutWords();
+      else to(shade, [{ opacity: 1 }, { opacity: 0 }], seconds * 1000); // the dark behind a name lifts with the bars: the ground it lies on is fought on now
       hint.style.opacity = '0';
       slide(top, 'top', false, seconds);
       slide(bottom, 'bottom', false, seconds);
       const mine = scene;
-      setTimeout(() => void (mine === scene && Number(getComputedStyle(veil).opacity) < 0.01 && (root.style.display = 'none')), seconds * 1000 + 700); // the layer goes once its bars have, unless another scene has taken it or a fade still shows
+      setTimeout(() => void (mine === scene && Number(getComputedStyle(veil).opacity) < 0.01 && (root.style.display = 'none')), Math.max(seconds * 1000 + 700, left() + 100)); // the layer goes once its bars and its words have, unless another scene has taken it or a fade still shows
     },
+    hush: cutWords,
     wipe() {
-      for (const n of [caption, card, veil, top, bottom]) n.getAnimations().forEach((a) => a.cancel());
+      for (const n of [caption, card, shade, veil, top, bottom]) n.getAnimations().forEach((a) => a.cancel());
       veilAnim = undefined;
       veil.style.opacity = caption.style.opacity = card.style.opacity = hint.style.opacity = prompt.style.opacity = '0';
       top.style.transform = 'translateY(-100%)';
