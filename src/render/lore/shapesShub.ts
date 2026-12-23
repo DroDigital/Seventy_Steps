@@ -8,6 +8,7 @@
  */
 
 import * as THREE from 'three';
+import { bowlFire, candleFire } from '../fireSpot';
 import { ANOMALY, mixRgb, scaleRgb, type Rgb } from '../palette';
 import type { Piece } from '../propShapes';
 import { lumpAt, movers, pick, shadeBy, slab, solid, tube, turned, type V3 } from './placesBKit';
@@ -178,8 +179,8 @@ export const altar: ShapeFn = (p) => {
     { mat: 'wax', geo: fit(solid(wax, { metres: 0.5 })) },
     { mat: 'glow', geo: fit(solid(stain, { metres: 0.5 })) },
   ];
-  for (const [i, [x, y, z]] of candles.entries()) if (i % 2 === 0) out.push({ mat: 'glow', light: 'torch', at: [x * k3[0], (y + 0.5 + pick(p.seed, i) * 0.3) * k3[1], z * k3[2]], flame: 0.35 });
-  out.push({ mat: 'glow', light: 'fire', at: [-0.5 * k3[0], 1.84 * k3[1], 0.1 * k3[2]], flame: 0.8 }); // the fire in the bowl, that lights her face from above
+  for (const [i, [x, y, z]] of candles.entries()) if (i % 2 === 0) out.push({ mat: 'glow', ...candleFire('torch', [[x * k3[0], (y + 0.18 + pick(p.seed, i) * 0.3) * k3[1], z * k3[2]]], 0.8) });
+  out.push({ mat: 'glow', ...bowlFire('fire', [-0.5 * k3[0], 1.8 * k3[1], 0.1 * k3[2]], 0.27 * Math.min(k3[0], k3[2])) }); // the fire in the bowl, that lights her face from above
   return out;
 };
 

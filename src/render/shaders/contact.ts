@@ -44,7 +44,8 @@ float contactMarch(vec3 p, vec3 dir, float len, float jitter, bool people) {
     vec2 s = c.xy / c.w * 0.5 + 0.5;
     if (s.x <= 0.0 || s.x >= 1.0 || s.y <= 0.0 || s.y >= 1.0) break;
     float d = texture(tDepth, s).x;
-    if (d >= 0.9999 || (!people && texture(tScene, s).a < 0.9)) continue; // (the one who carries the lantern casts no shadow from it: render/lanternShadow.ts)
+    float mark = texture(tScene, s).a;
+    if (d >= 0.9999 || mark > 1.5 || (!people && mark < 0.9)) continue; // (a flame throws no shadow; the one who carries the lantern casts no shadow from it: render/lanternShadow.ts)
     float behind = -q.z + contactView(s, d).z; // how far behind what is drawn there the way runs
     float slack = 0.03 + 0.006 * z0 + 0.02 * t; // the depth's own coarseness, which grows with distance
     if (behind > slack && behind < uContact.z) return 1.0 - 0.5 * float(i) / 8.0;

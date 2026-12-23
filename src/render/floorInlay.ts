@@ -257,6 +257,9 @@ function artworkUv(g: THREE.BufferGeometry, r: RoomLayout, x: number, z: number,
   }
 }
 
+/** How far a rug or a gilt band lies over the stone inlays it crosses: level with them, the two fought (2026-12-22). */
+const CLOTH_OVER = 0.005;
+
 /** The inlay `p` in the colours of its kit, or in the Library's own patterned materials. */
 export function floorInlay(p: Part, c: Rgb, kit: DungeonKit, at: { x: number; z: number }, room: RoomLayout, lay: Lay = UNLAID): { kind: InlayKind; geo: THREE.BufferGeometry } {
   const tone = p.tone ?? 'dark';
@@ -267,9 +270,10 @@ export function floorInlay(p: Part, c: Rgb, kit: DungeonKit, at: { x: number; z:
   const [x, z] = p.shape === 'cyl' ? [p.x + laid.dx, p.z + laid.dz] : [(x0 + x1) / 2, (z0 + z1) / 2]; // (a disc moves with its room's composition)
   const [w, d] = p.shape === 'cyl' ? [2 * p.radius, 2 * p.radius] : [x1 - x0, z1 - z0];
   const inner = p.shape === 'cyl' ? p.inner ?? (art ? 0 : 0.05) : 0;
+  const top = (p.shape === 'cyl' ? p.y1 : p.max.y) + (tone === 'rug' || tone === 'gilt' ? CLOTH_OVER : 0);
   const flat = (p.shape === 'cyl'
-    ? new THREE.RingGeometry(inner, p.radius, Math.max(16, Math.round(p.radius * (art ? 12 : 6))), Math.max(1, Math.ceil(p.radius - inner))).translate(x, -z, p.y1)
-    : new THREE.PlaneGeometry(w, d, Math.max(1, Math.ceil(w)), Math.max(1, Math.ceil(d))).translate(x, -z, p.max.y)).rotateX(-Math.PI / 2);
+    ? new THREE.RingGeometry(inner, p.radius, Math.max(16, Math.round(p.radius * (art ? 12 : 6))), Math.max(1, Math.ceil(p.radius - inner))).translate(x, -z, top)
+    : new THREE.PlaneGeometry(w, d, Math.max(1, Math.ceil(w)), Math.max(1, Math.ceil(d))).translate(x, -z, top)).rotateX(-Math.PI / 2);
   if (art) {
     const alongX = DIRS[room.axis].x !== 0;
     artworkUv(flat, room, x, z, alongX ? d : w, alongX ? w : d);

@@ -32,7 +32,7 @@ death). A clip's id is what the game looks up: `<weapon>.<move>` for `light*`, `
 m = timing('cane', 'light1')        # the game's numbers: m.frames, m.hit0/hit1/arc, m.item, m.shot, m.volley, m.parry, m.iframes, m.cancel, m.release, m.motion, m.hold
 c = Clip(m, 'cane.light1')          # frames = m.frames; Clip(m, id, loop=True, root_speed=...) for a cycle
 c.drawn = True                      # the sword-cane's blade is out for it (the stick swaps for the sword as the move begins)
-c.props = ['flask']                 # what the left hand holds: flask, laudanum, syringe, powder, match, book; 'gun' is the revolver (left hand, muzzle flash by the game)
+c.props = ['flask']                 # what the left hand holds: flask, laudanum, syringe, powder, match (its flame by the game: render/matchFlame.ts, on the frames he strikes and shakes it), book; 'gun' is the revolver (left hand, muzzle flash by the game)
 c.mark(hit0=m.hit0, hit1=m.hit1)    # the frames this clip puts the game's markers at (see Markers)
 c.key(t, ease='cr', still=False, pelvis=(x,y,z), pelvis_rot=(x,y,z), torso=..., head=..., look=..., armR=..., armL=..., footR=..., footL=...)
 ```
@@ -61,7 +61,7 @@ or `space='root'` for the actor's frame.
 `c.mark(...)` says which clip frame is the game's frame, by name: `hit0`, `hit1` (the hit window), `item` (the swallow, the Reagent, the reload's last round), `shot`, `volley` (the
 flask leaves), `parry0`, `parry1`. `playerClips.clipTime` retimes the clip through them if the data is changed later, so **what the clip draws at a marker is what the game does
 then**: mark them where the clip puts them (normally the very frames of the data: `c.mark(hit0=m.hit0, hit1=m.hit1)`). `c.mark(props=frame)`: the off-hand's prop is gone from this
-frame (a flask once thrown, a match once the lamp is lit).
+frame (a flask once thrown, a match once the lamp is lit). A door's bar is lifted by the clip that lights a lamp, `kindle`, with nothing in the hand (`playerPose.ts` `idOf`, the move `unbar`).
 
 ### What the game does with a clip
 

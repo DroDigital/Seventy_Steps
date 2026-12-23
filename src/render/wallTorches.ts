@@ -11,7 +11,8 @@ import { floorAt, roomAt, type DungeonLayout } from '../world/dungeonKit';
 import type { Part } from '../world/dungeonParts';
 import { DIRS } from '../world/worldMap';
 import { isAbyss } from '../world/abyssStair';
-import { EDGE, facesOf, sconce } from './sconces';
+import { EDGE, facesOf, keepBracket, sconce, sconceLight, type SconceSite } from './sconces';
+import type { LightSpot } from './worldLights';
 
 /** What a wall needs to know of its place to hang torches: which face looks into a room (outer walls have one), the floor each face looks onto, whether a point stands inside another solid of the dungeon, (round 120) whether a face looks out over a flight over the void, where no torch hangs, and (2026-11-27) whether a flame there would be by what burns: a case of books of the room's set. */
 export type WallContext = { inner: (alongX: boolean) => number; floor: (x: number, z: number, fallback: number) => number; buried: (x: number, y: number, z: number) => boolean; void?: (x: number, z: number) => boolean; kindles?: (x: number, y: number, z: number) => boolean };
@@ -33,6 +34,8 @@ export function wallContext(L: DungeonLayout, p: Part, solids: readonly Part[], 
   };
 }
 
+/** Metres a torch may step along its wall from where it was hung, off what its room's builder hung there. */
+const ASIDE = [0.6, -0.6, 0.9, -0.9, 1.2, -1.2, 1.6, -1.6, 2, -2, 2.5, -2.5, 3, -3, 3.6, -3.6, 4.2, -4.2, 5, -5];
 const SHIFTS = [0, 2, -2, 1, -1]; // metres along a wall that a torch may move to stand clear of what is built against it: the middle of the bay beside a pilaster, nearer one's edge
 
 /** A wall's run as its torches see it, from its box at the base height `base`: along its longer side (a square block cut back a little for drawing would otherwise turn its torches to its other faces). */
@@ -52,16 +55,26 @@ export function hangTorches(stops: readonly number[], w: { along: (t: number, ac
     for (const across of faces !== 0 ? [first] : [first, -first]) {
       const [qx, qz] = w.along(stop, across * (w.thick / 2 + 0.8));
       if (ctx.void?.(qx, qz)) continue; // a face over the void hangs none (round 120)
+      const [bx, bz] = w.alongX ? [0, across] : [across, 0]; // from the wall's face to the flame
+      const site = (t: number): SconceSite => {
+        const [[x, z], [px, pz]] = [w.along(t, 0), w.along(t, across * (w.thick / 2 + 0.8))];
+        return { x, z, across, alongX: w.alongX, floor: ctx.floor(px, pz, w.base) };
+      };
+      const hangs = (t: number, l: LightSpot): boolean => { // whether a torch at `t` along the wall, its flame at `l`, hangs clear
+        if (Math.abs(t) > edge + 1e-9) return false;
+        if ([0, 1, 2].some((k) => [-1, 0, 1].some((side) => ctx.buried(l.x - bx * 0.11 * k + (w.alongX ? side * 0.12 : 0), l.y - 0.1, l.z - bz * 0.11 * k + (w.alongX ? 0 : side * 0.12))))) return false; // flame, cup and bracket
+        return !ctx.kindles?.(l.x, l.y, l.z); // nor by a case of books (2026-11-27)
+      };
       for (const shift of SHIFTS) {
-        const t = stop + shift;
-        if (Math.abs(t) > edge + 1e-9) continue;
-        const [x, z] = w.along(t, 0);
-        const [px, pz] = w.along(t, across * (w.thick / 2 + 0.8));
-        const s = sconce({ x, z, across, alongX: w.alongX, floor: ctx.floor(px, pz, w.base) }, w.thick);
-        const l = s.light;
-        const [bx, bz] = w.alongX ? [0, across] : [across, 0]; // from the flame back to the wall's face
-        if ([0, 1, 2].some((k) => [-1, 0, 1].some((side) => ctx.buried(l.x - bx * 0.11 * k + (w.alongX ? side * 0.12 : 0), l.y - 0.1, l.z - bz * 0.11 * k + (w.alongX ? 0 : side * 0.12))))) continue; // flame, cup and bracket
-        if (ctx.kindles?.(l.x, l.y, l.z)) continue; // nor by a case of books (2026-11-27)
+        const at = site(stop + shift);
+        if (!hangs(stop + shift, sconceLight(at, w.thick))) continue;
+        const s = sconce(at, w.thick);
+        const l = { ...s.light };
+        keepBracket(s.light, { parts: [s.iron, s.brand], face: [at.x + bx * (w.thick / 2), at.z + bz * (w.thick / 2)], out: [bx, bz], others: () => ASIDE.flatMap((a) => { // (2026-12-22: render/torchWay.ts)
+          const to = site(stop + shift + a);
+          const move: [number, number, number] = [to.x - at.x, to.floor - at.floor, to.z - at.z];
+          return hangs(stop + shift + a, { ...l, x: l.x + move[0], y: l.y + move[1], z: l.z + move[2] }) ? [move] : [];
+        }) });
         hung.push(s);
         return;
       }

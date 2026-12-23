@@ -2,9 +2,11 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bevel } from './bodyKit';
-import { box, tint } from './meshKit';
+import { tint } from './meshKit';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
-import { createWorldMaterial } from './worldMaterial';
+import { coachLantern } from './lampForms';
+import { rigFlame, type RigFlame } from './rigLamps';
+import { CLEAR_GLASS, createWorldMaterial } from './worldMaterial';
 import type { TextureKind } from './textures';
 
 export type Point = readonly [number, number, number];
@@ -55,22 +57,21 @@ export class MountBuilder {
     const key = `${texture}:${emissive}`;
     let m = this.cache.get(key);
     if (!m) {
-      m = createWorldMaterial({ texture, vertexColors: true, uvScale: [0.45, 0.45], emissive, character: 'player' });
-      // The world's shader deliberately handles ordinary meshes only. Mount limb instances apply
-      // their rigid transform before the same lighting, fog, snapping and palette treatment.
-      m.vertexShader = m.vertexShader.replace('void main() {', `void main() {
-        vec3 mountPosition = position; vec3 mountNormal = normal;
-        #ifdef USE_INSTANCING
-          mountPosition = (instanceMatrix * vec4(position, 1.0)).xyz;
-          mat3 im = mat3(instanceMatrix);
-          mountNormal = normalize(im * (normal / vec3(dot(im[0], im[0]), dot(im[1], im[1]), dot(im[2], im[2]))));
-        #endif`)
-        .replace('vLocal = position /', 'vLocal = mountPosition /')
-        .replace('writhe(position, normal) : position', 'writhe(mountPosition, mountNormal) : mountPosition')
-        .replace('mat3(modelMatrix) * normal', 'mat3(modelMatrix) * mountNormal');
+      m = createWorldMaterial({ texture, vertexColors: true, uvScale: [0.45, 0.45], emissive, character: 'player', instanced: true }); // (a horse's bones and hooves are instances: the shader places them, and an ordinary mesh as ever)
       m.side = THREE.DoubleSide; this.cache.set(key, m); this.materials.push(m);
     }
     return m;
+  }
+  /** Clear glass, a lamp's: seen through. */
+  addGlass(parent: THREE.Object3D, pieces: THREE.BufferGeometry[]): THREE.Mesh {
+    let m = this.cache.get('glass');
+    if (!m) {
+      m = createWorldMaterial({ ...CLEAR_GLASS, vertexColors: true, character: 'player' });
+      this.cache.set('glass', m); this.materials.push(m);
+    }
+    const mesh = new THREE.Mesh(mergeGeometries(pieces), m);
+    for (const p of pieces) p.dispose();
+    parent.add(mesh); return mesh;
   }
   add(parent: THREE.Object3D, pieces: THREE.BufferGeometry[], texture: TextureKind = 'cloth', emissive = 0): THREE.Mesh {
     const geometry = mergeGeometries(pieces);
@@ -108,10 +109,12 @@ export function tuftedSeat(width: number, y: number, z: number): THREE.BufferGeo
   return out;
 }
 
-export function coachLamp(b: MountBuilder, parent: THREE.Object3D, x: number, y: number, z: number, spectral: boolean): void {
-  const { brass, iron, pale } = MOUNT_COLORS;
-  b.add(parent, [panel(0.18, 0.035, 0.18, x, y - 0.12, z, brass), panel(0.19, 0.045, 0.19, x, y + 0.13, z, brass),
-    ...[-1, 1].flatMap(sx => [-1, 1].map(sz => rod([x + sx * 0.07, y - 0.1, z + sz * 0.07], [x + sx * 0.07, y + 0.11, z + sz * 0.07], 0.012, iron))),
-    tube([[x - 0.06, y + 0.17, z], [x, y + 0.23, z], [x + 0.06, y + 0.17, z]], 0.013, brass)]);
-  b.add(parent, [box(0.115, 0.18, 0.115, x, y, z, spectral ? [0.8, 0.15, 1] : pale)], 'cloth', 0.9);
+/** A coach's lamp hung at (x, y, z) in `parent`: brass and clear glass and a wick (2026-12-23: a block of light stood in it), and the flame that burns there: the spectral coach's a corpse-light. */
+export function coachLamp(b: MountBuilder, parent: THREE.Object3D, x: number, y: number, z: number, spectral: boolean): RigFlame {
+  const lamp = coachLantern(1, MOUNT_COLORS.brass);
+  const at = group(parent, x, y, z);
+  at.name = 'coach-lantern';
+  b.add(at, lamp.metal);
+  b.addGlass(at, lamp.glass);
+  return rigFlame(group(at, ...lamp.wicks[0]!), lamp.flame, lamp.power, spectral ? 'violet' : 'warm', x);
 }

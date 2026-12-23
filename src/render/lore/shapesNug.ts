@@ -10,14 +10,14 @@
 
 import * as THREE from 'three';
 import type { Prop } from '../../world/props';
-import { fireSpot, flameSize } from '../fireSpot';
+import { bowlFire } from '../fireSpot';
 import { tileUv, tint } from '../meshKit';
 import { moving } from '../motion';
 import { mixRgb, scaleRgb, type Rgb } from '../palette';
 import type { Piece } from '../propShapes';
 import { stem } from '../propKit';
 import { block, prism } from '../workKit';
-import { ball, BASALT, blade, chain, fuse, GOLD, rnd, type V3 } from './kitPlacesC';
+import { BASALT, blade, chain, fuse, GOLD, rnd, type V3 } from './kitPlacesC';
 
 const basalt = (p: Prop, k = 1): Rgb => scaleRgb(p.set?.tint ? mixRgb(BASALT, p.set.tint, 0.5) : BASALT, k * 2.1); // (the stone texture is dark: its colour is laid on bright)
 const gold = (k = 1): Rgb => scaleRgb(GOLD, k);
@@ -96,7 +96,6 @@ export function nugTwin(p: Prop): Piece[] {
   // the lap's bowl, where the fire is fed
   const bowlY = 12.9;
   metal.push(lathe([[0.3, 0], [1.2, 0.25], [1.9, 0.9], [2.1, 1.5], [1.95, 1.56], [1.7, 1.0], [1.0, 0.5], [0.05, 0.42]], 16, gold(0.95)).translate(0, bowlY, 2.3));
-  const coals = [ball(1.5, 0, bowlY + 1.0, 2.3, [1, 0.42, 0.14], [1, 0.3, 1], 1)];
   // the throne's foot: the litany's lines in gold along its front
   metal.push(...script(-4.6, 4.6, 0.25, 1.45, 6.5, 2, p.seed + v * 13), ...script(-4.1, 4.1, 1.75, 2.85, 5.3, 2, p.seed + 5 + v * 13));
   // the censer: a chain from the fist, a pierced globe of gold with the coals seen through it, tassels of chain under it
@@ -115,11 +114,11 @@ export function nugTwin(p: Prop): Piece[] {
   const out: Piece[] = [
     { mat: 'stone', geo: sc(fuse(stone)) },
     { mat: 'metal', geo: sc(fuse(metal)) },
-    { mat: 'glow', geo: sc(fuse([...slit, ...coals, ...halo])) },
+    { mat: 'glow', geo: sc(fuse([...slit, ...halo])) },
     { mat: 'metal', geo: moving(sc(fuse(censer)), swing) },
     { mat: 'glow', geo: moving(sc(fuse(ember)), swing) },
   ];
-  if (p.set?.lit) out.push({ mat: 'glow', ...fireSpot(p.set.lit, [0, (bowlY + 1.3) * k, 2.3 * k], flameSize(p.set.flame ?? 0.6)) });
+  if (p.set?.lit) out.push({ mat: 'glow', ...bowlFire(p.set.lit, [0, (bowlY + 1.36) * k, 2.3 * k], 1.62 * k), ...(v === 0 && { hue: 'cold' as const }) }); // the lap's bowl full of fire: Nug's blue as K'n-yan's light, Yeb's red
   return out;
 }
 

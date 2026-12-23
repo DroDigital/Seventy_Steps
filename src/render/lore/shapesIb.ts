@@ -9,13 +9,13 @@
 import * as THREE from 'three';
 import type { Prop } from '../../world/props';
 import { loft } from '../bodyKit';
-import { fireSpot } from '../fireSpot';
 import { tileUv, tint } from '../meshKit';
+import { bowlFire } from '../fireSpot';
 import { moving, type Move } from '../motion';
 import { mixRgb, scaleRgb, type Rgb } from '../palette';
 import type { Piece } from '../propShapes';
 import { stem } from '../propKit';
-import { block, glowOf } from '../workKit';
+import { block } from '../workKit';
 import { ball, blade, fuse, GOLD, IB_GREEN, rnd } from './kitPlacesC';
 
 /** A being of Ib: `p.h` tall, by its seed stouter or leaner; `v` 1 rocks from foot to foot, else it turns about where it stands. `lit`: its flame lights the water. */
@@ -38,12 +38,10 @@ export function ibBeing(p: Prop): Piece[] {
     body.push(stem([s * 0.44, 1.5, 0.08], [s * 0.56, 1.1, 0.42], 0.1, 0.085, 6, c(0.92)), stem([s * 0.56, 1.1, 0.42], [s * 0.26, 1.24, 0.8], 0.085, 0.07, 6, c(0.96)), ball(0.1, s * 0.25, 1.25, 0.84, c(1), [1.3, 0.6, 1], 1));
   }
   const dish: THREE.BufferGeometry[] = [tint(tileUv(new THREE.CylinderGeometry(0.36, 0.2, 0.07, 12), 1, 1), GOLD).translate(0, 1.33, 0.9), tint(tileUv(new THREE.TorusGeometry(0.36, 0.025, 4, 12).rotateX(Math.PI / 2), 1, 1), scaleRgb(GOLD, 0.8)).translate(0, 1.37, 0.9)];
-  // the eyes; the stones in the platter's rim; the uncouth flame
+  // the eyes; the stones in the platter's rim
   const lights: THREE.BufferGeometry[] = [];
   for (const s of [-1, 1]) lights.push(ball(0.15, s * 0.31, 2.0, 0.34, [0.86, 0.96, 0.66], [1, 1, 0.8], 1));
   for (let i = 0; i < 6; i++) lights.push(ball(0.03, Math.cos(i * 1.047) * 0.36, 1.385, 0.9 + Math.sin(i * 1.047) * 0.36, i % 2 ? [1, 0.16, 0.2] : [0.95, 0.97, 1], [1, 1, 1], 0));
-  const flame = glowOf(p);
-  lights.push(tint(new THREE.ConeGeometry(0.24, 1.05, 6).translate(0, 1.37 + 0.52, 0.9), scaleRgb(flame, 0.9)), tint(new THREE.ConeGeometry(0.13, 0.6, 5).translate(0.03, 1.37 + 0.3, 0.92), mixRgb(flame, [1, 1, 1], 0.6))); // (the uncouth flame stands tall over its platter: across the lake's mist it is what is seen of them)
   const v = p.set?.v ?? 0;
   const move: Move = v === 1
     ? { pivot: [0, 0, 0], axis: [0, 0, 1], swing: 0.09, rate: 0.62 + rnd(p.seed, 3) * 0.2, phase: p.seed * 2.4, bob: 0.05 * k, bobRate: 1.3 }
@@ -53,7 +51,7 @@ export function ibBeing(p: Prop): Piece[] {
     { mat: 'metal', geo: moving(fuse(dish).scale(k, k, k), move) },
     { mat: 'glow', geo: moving(fuse(lights).scale(k, k, k), move) },
   ];
-  if (p.set?.lit) out.push({ mat: 'glow', ...fireSpot(p.set.lit, [0, 1.4 * k, 0.9 * k], 0.5) });
+  if (p.set?.lit) out.push({ mat: 'glow', ...bowlFire(p.set.lit, [0, 1.37 * k, 0.9 * k], 0.3 * k, 0.82 * k), swings: move }); // (the uncouth flame stands tall over its platter and goes with it: across the lake's mist it is what is seen of them)
   return out;
 }
 

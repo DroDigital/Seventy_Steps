@@ -70,6 +70,21 @@ describe("a boss hall's set (round 62: the halls were a heart, braziers and two 
     }
   });
 
+  it('hangs a thing by its whole breadth in its own room, and never across what stands at a wall (2026-12-23: a drapery of Suydam\'s shrine ran a metre through the wall at its end: it was asked for at its middle and its ends alone, and an end was past the wall)', () => {
+    const bad: string[] = [];
+    for (const { d, r, boss } of halls) {
+      for (const p of setsIn(d, r).filter((q) => q.set!.hung)) {
+        const [ax, az, fx, fz] = [Math.cos(p.yaw), -Math.sin(p.yaw), Math.sin(p.yaw), Math.cos(p.yaw)];
+        for (let s = 0.03 - p.w; s <= p.w - 0.03; s += Math.min(0.2, p.w / 2)) { // (its very edge may meet a pier's side)
+          const [x, z] = [p.x + ax * s + fx * p.d * 0.5, p.z + az * s + fz * p.d * 0.5]; // (before its back, which is flush with what it hangs on)
+          const off = Math.max(Math.abs(x - r.x), Math.abs(z - r.z)) - (r.half - DUNGEON.wall / 2);
+          if (off > 0.02 || solidGap(d.parts, x, z, r.level) === 0) bad.push(`${boss}: ${p.set!.id} at ${p.x.toFixed(1)},${p.z.toFixed(1)}, ${s.toFixed(1)} along it`);
+        }
+      }
+    }
+    expect([...new Set(bad.map((b) => b.replace(/, [-\d.]+ along it$/, '')))]).toEqual([]);
+  });
+
   it('leaves the room\'s own things their room: the Elder Sign, the gate, the tome', () => {
     for (const { d, r, boss } of halls) {
       const places = [r.def.sign ? [6, 4.5 - r.half] : null, r.def.gate ? [0, r.half - 4] : null, r.def.tome ? [-8, 8] : null].filter((u): u is number[] => !!u);

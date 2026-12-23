@@ -7,7 +7,6 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import type { LightKind } from '../../data/tuning';
 import type { HallOut } from '../hallWalls';
 import { tint } from '../meshKit';
 import { carryMove, isMoving, moving, type Move } from '../motion';
@@ -37,12 +36,6 @@ export function lay(x: RoomCtx, group: Group, ...geos: readonly G[]): void {
     if (isMoving(g)) carryMove(g, f.yaw, f.ox, x.floor, f.oz);
     x.out[group].push(g);
   }
-}
-
-/** A light at a point of the room's frame. */
-export function lightAt(x: RoomCtx, kind: LightKind, u: number, y: number, v: number, o: Parameters<RoomCtx['light']>[4] = {}): void {
-  const p = x.at(u, v);
-  x.light(kind, p.x, x.floor + y, p.z, o);
 }
 
 /** A box, its foot's middle at (x, y, z). */

@@ -5,7 +5,11 @@
  * and the night the house burst. What is here hangs, is on a wall or overhead; what a body bumps into is in the rooms' sets. Render only.
  */
 
+import { fireDogs } from '../fireBodies';
+import { bowlFire, fireLight } from '../fireSpot';
+import { stormLantern } from '../lampForms';
 import type { Rgb } from '../palette';
+import { soft } from '../roomLedger';
 import type { RoomOwnFn } from '../roomOwn';
 import { ball, bar, bx, cy, ends, face, hoop, IRON, laneWalls, locOf, mix, mul, plank, ROPE, rod, strand, turned, wallFree, type Geo, type Loc, type Side } from './lairsBKit';
 import { alongWall, flightOf, wallRail, type Flight } from './flightLairsB';
@@ -37,7 +41,7 @@ function boarded(s: number, y: number, k: number): { wall: Geo[]; trim: Geo[]; f
   const wall: Geo[] = [];
   for (let j = 0; j < 5; j++) {
     const yy = y - 0.62 + j * 0.31;
-    wall.push(plank(s - 0.8, yy + ((j + k) % 3 - 1) * 0.06, s + 0.8, yy - ((j + k) % 3 - 1) * 0.06, 0.09, 0.24, mix(BOARD, OLD, (j * 7 + k) % 3 / 2), 0.04));
+    wall.push(plank(s - 0.8, yy + ((j + k) % 3 - 1) * 0.06, s + 0.8, yy - ((j + k) % 3 - 1) * 0.06, 0.09 + (j % 2) * 0.012, 0.24, mix(BOARD, OLD, (j * 7 + k) % 3 / 2), 0.04));
     if (j < 4) faint.push(bx(1.1, 0.025, 0.02, s, yy + 0.155, 0.05, [0.16, 0.18, 0.24])); // the storm's light between the boards (drawn as relief: render/lore/lairsBKit.ts)
   }
   return { wall, trim, faint };
@@ -70,7 +74,10 @@ const upstairs: RoomOwnFn = (x) => {
   const hill: Geo[] = [];
   for (let i = 0; i < 10; i++) { const t = i / 9; hill.push(bx(0.72, 0.9 + Math.sin(t * Math.PI) * 1.0, 0.02, -3.2 + t * 6.4, 1.4 + (0.9 + Math.sin(t * Math.PI) * 1.0) / 2 - 0.4, 0.18, [0.012, 0.014, 0.016])); }
   L.add('trim', ...hill.map(far.g));
-  L.add('glow', far.g(bx(0.18, 0.22, 0.02, 0.3, 2.65, 0.19, [0.9, 0.48, 0.18])), far.g(bx(0.08, 0.12, 0.02, 0.3, 2.82, 0.195, [1, 0.76, 0.36])));
+  { // (2026-12-23: the fire on the crown burns, as small as it is far, and lights nothing here: it was two squares of orange)
+    const [u, y, v] = far.p(0.3, 2.87, 0.185);
+    L.light('fire', u, y, v, { flame: 0.26, bed: 0, seat: 0, power: 0, halo: 0.7, haloGain: 0.3 });
+  }
   for (let i = 0; i < 16; i++) { // the splintered boards, sprung back into the room about it
     const a = (i / 16) * Math.PI * 2;
     const [ex, ey] = [Math.cos(a) * 3.9, 2.7 + Math.sin(a) * 1.9];
@@ -104,10 +111,12 @@ const kitchen: RoomOwnFn = (x) => {
   const stone: Rgb = [0.44, 0.42, 0.38];
   L.add('wall', w.g(bx(0.6, 1.7, 0.7, -1.4, 0.85, 0.35, stone)), w.g(bx(0.6, 1.7, 0.7, 1.4, 0.85, 0.35, stone)), w.g(bx(3.4, 0.6, 0.7, 0, 2.0, 0.35, stone)), w.g(bx(1.6, 3.6, 0.5, 0, 4.1, 0.25, mul(stone, 0.9))));
   L.add('beam', w.g(bx(3.7, 0.16, 0.8, 0, 2.38, 0.4, OLD)));
-  L.add('trim', w.g(bx(2.2, 1.7, 0.03, 0, 0.85, 0.03, [0.025, 0.02, 0.02])), w.g(bar([-1.0, 0.2, 0.12], [-1.0, 1.5, 0.12], 0.05, 0.05, IRON)), w.g(bar([-1.0, 1.45, 0.12], [0.1, 1.45, 0.45], 0.05, 0.05, IRON)));
+  L.add('trim', w.g(bx(2.2, 1.7, 0.03, 0, 0.85, 0.03, [0.025, 0.02, 0.02])), w.g(bar([-1.0, 0.2, 0.12], [-1.0, 1.5, 0.12], 0.05, 0.05, IRON)), w.g(bar([-1.0, 1.45, 0.12], [0.1, 1.45, 0.45], 0.05, 0.05, IRON)), ...[0.45, 1.25].map((y) => w.g(bx(0.07, 0.05, 0.14, -1.0, y, 0.07, IRON)))); // its fire-back, the crane on its two eyes, its arm
   L.add('trim', w.g(turned([[0.001, 0], [0.22, 0.03], [0.24, 0.2], [0.14, 0.3], [0.05, 0.32]], 0.05, 0.9, 0.45, [0.1, 0.1, 0.1], 12)), w.g(bar([0.05, 1.22, 0.45], [0.05, 1.43, 0.45], 0.02, 0.02, IRON)));
-  L.add('glow', w.g(bx(1.4, 0.1, 0.36, 0, 0.06, 0.3, [0.56, 0.16, 0.05])));
-  L.light('fire', ...(w.p(0, 0.4, 0.5) as [number, number, number]), { flame: 0.6 });
+  for (const [x0, x1, y, z, to] of [[-0.5, 0.46, 0.1, 0.2, 0.23], [-0.44, 0.52, 0.1, 0.49, 0.51], [-0.36, 0.44, 0.179, 0.14, 0.17]] as const) L.add('beam', w.g(bar([x0, y, z], [x1, y + 0.01, to], 0.075, 0.065, mul(OLD, 0.42)))); // two logs charred on the hearth and one on the back one, the fire between
+  L.add('trim', w.g(fireDogs(0.6, 0.1, 0.56, 0.052)));
+  const fire = bowlFire('fire', [0, 0.12, 0], 0.34, 0.72, 0.5);
+  L.light('fire', ...(w.p(0, fire.at[1], 0.36) as [number, number, number]), fireLight(fire));
   for (let j = 0; j < 12; j++) { // herbs from the joists
     const [u, v] = [-5 + (j % 6) * 2, j < 6 ? -3 : 3];
     const len = 0.6 + (j % 3) * 0.2;
@@ -132,9 +141,8 @@ const barn: RoomOwnFn = (x) => {
   }
   for (const v of [-4, 4]) L.add('beam', bx(2 * L.half - 1.2, 0.28, 0.28, 0, L.h - 0.5, v, OLD));
   const move = { pivot: [0, L.h - 0.36, 4] as const, axis: [1, 0, 0] as const, swing: 0.04, rate: 0.8 };
-  L.sway('trim', move, ...strand(0, L.h - 0.36, 4, 1.4, IRON, 0.02, 3), cy(0.13, 0.1, 0.08, 0, L.h - 1.8, 4, IRON, 8));
-  L.sway('glow', move, cy(0.09, 0.09, 0.22, 0, L.h - 2.02, 4, [1, 0.78, 0.44], 8));
-  L.light('lamp', 0, L.h - 2.0, 4, { flame: 0.6 });
+  L.sway('iron', move, ...strand(0, L.h - 0.36, 4, 1.25, IRON, 0.02, 3));
+  x.hang(stormLantern(1.2), [0, L.h - 1.61, 4], move);
 };
 
 /** A corridor's closed ends and lanes, dressed. */
@@ -200,7 +208,7 @@ function boardFlight(F: Flight, L: Loc, wall: Flight['walls'][number]): void {
   for (let s = a, j = 0; s < b - 0.1; j++) {
     const wide = 0.26 + ((j * 5) % 3) * 0.06;
     const lo = F.y(wall.v(s + wide / 2)) - 0.4;
-    L.add('wood', wall.w.g(bx(wide - 0.02, L.h - lo, 0.04, s + wide / 2, (lo + L.h) / 2, 0.05, mix(BOARD, OLD, ((j * 7) % 4) / 3))));
+    L.add('wood', soft(wall.w.g(bx(wide - 0.026, L.h - lo, 0.04, s + wide / 2, (lo + L.h) / 2, 0.055, mix(BOARD, OLD, ((j * 7) % 4) / 3)))));
     s += wide + (j % 6 === 3 ? 0.04 : 0);
   }
   L.add('wood', ...wallRail(F, wall, 0.9, 0.16, mul(OLD, 0.9), OLD, 1.6, 0.08));
@@ -238,7 +246,7 @@ const loftStair: RoomOwnFn = (x) => {
     boardFlight(F, L, wall);
     alongWall(F, wall, 1.9, (s, y, k) => {
       L.add('wall', wall.w.g(plank(s - 0.8, y + 0.6 + (k % 2) * 0.3, s + 0.8, y + 2.2 - (k % 2) * 0.3, 0.1, 0.24, mix(BOARD, OLD, (k % 3) / 2), 0.05)), wall.w.g(plank(s - 0.8, y + 2.2, s + 0.8, y + 0.6, 0.15, 0.22, mix(OLD, BOARD, (k % 3) / 2), 0.05)));
-      L.add('trim', ...[[-0.7, 0.68], [0.7, 0.68], [-0.7, 2.12], [0.7, 2.12]].map(([dx, dy]) => wall.w.g(bx(0.03, 0.03, 0.06, s + dx!, y + dy! + (k % 2) * (dy! < 1 ? 0.3 : -0.3), 0.18, IRON))));
+      L.add('trim', ...([[-0.7, k % 2 ? 0.96 : 0.7, 0.13], [0.7, k % 2 ? 1.84 : 2.1, 0.13], [-0.7, 2.1, 0.18], [0.7, 0.7, 0.18]] as const).map(([dx, dy, z]) => wall.w.g(bx(0.03, 0.03, 0.06, s + dx, y + dy, z, IRON)))); // a nail through each board's end
       const len = 1.6 + (k % 3) * 0.7;
       L.add('trim', wall.w.g(bx(0.12 + (k % 2) * 0.08, len, 0.02, s + 0.45, L.h - len / 2 - 0.1, 0.085, [0.07, 0.08, 0.05])));
     }, 0.9);

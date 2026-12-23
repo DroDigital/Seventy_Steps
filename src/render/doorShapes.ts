@@ -136,8 +136,8 @@ export function doorParts(given: DoorLook, w: number, h: number): DoorParts {
   const finish = FINISH[materialOf(given)];
   p = {
     left, right, frame: frameOf(look, w, h),
-    solid: createWorldMaterial({ texture: TEXTURE[look.kind], finish, seed: 8, vertexColors: true, vary: 0.4, uvScale: uv }),
-    shine: createWorldMaterial({ texture: 'cloth', seed: 8, vertexColors: true, emissive: 0.5, wake: 1 }), // (2026-12-14: faint from afar, waking and pulsing as the investigator nears: GLYPH_WAKE)
+    solid: createWorldMaterial({ texture: TEXTURE[look.kind], finish, seed: 8, vertexColors: true, vary: 0.4, uvScale: uv, vertexSnap: false }), // (2026-12-22: as the wall it hangs in: its posts stand two centimetres off the wall's cut ends, and a snapped face so near an unsnapped one flickers through it)
+    shine: createWorldMaterial({ texture: 'cloth', seed: 8, vertexColors: true, emissive: 0.5, wake: 1, vertexSnap: false }), // (2026-12-14: faint from afar, waking and pulsing as the investigator nears: GLYPH_WAKE)
   };
   cache.set(key, p);
   return p;

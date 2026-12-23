@@ -19,9 +19,8 @@ GY = K + 'graveyard-kit/GLB format/'
 SP = K + 'space-kit/GLB format/'
 
 add(
-    # the dead: a coffin, a skeleton of six objects made one, a crypt, a cross (Simon Orne's plot, dug up)
+    # the dead: a coffin, a crypt, a cross (Simon Orne's plot, dug up)
     M('wk_coffin', GY + 'coffin-old.glb', None, kit='kenney', cls=S.WOOD, classes={'.': S.WOOD}, fit={'length': 2.1}, solids='box', **W),
-    M('wk_skeleton', GY + 'character-skeleton.glb', None, kit='kenney', cls=S.BONE, classes={'.': S.BONE}, fit={'height': 1.8}, join=True, solids='none', **W),
     M('wk_crypt', GY + 'crypt-large.glb', None, kit='kenney', cls=S.STONE, classes={'.': S.STONE}, fit={'height': 3.4}, solids='box', **W),
     M('wk_cross', GY + 'gravestone-cross-large.glb', None, kit='kenney', cls=S.STONE, classes={'.': S.STONE}, fit={'height': 2.0}, solids='box', **W),
     # a hooded keeper in his robe, six objects made one (the sabbat on the Black Man's island)
@@ -43,7 +42,7 @@ add(
     M('wk_statue', K + 'mini-arena/GLB format/statue.glb', None, kit='kenney', cls=S.STONE, classes={'.': S.STONE}, fit={'height': 2.6}, solids='box', **W),
     # a real well and a tall candelabrum
     M('wk_well', Q + 'oga-lowpoly-medieval-village-pack/Medieval Village Pack - Dec 2020/Props/FBX/Well.fbx', None, kit='quaternius', cls=S.STONE, classes={'wood|bag|roof': S.WOOD, '.': S.STONE}, fit={'height': 2.6}, decimate=1100, solids='box', round=True, **W),
-    M('wk_candelabrum', Q + 'oga-modular-dungeon/Modular Dungeon by @Quaternius/FBX/Candelabrum_tall.fbx', None, kit='quaternius', cls=S.METAL, classes={'candle': S.BONE, '.': S.METAL}, fit={'height': 2.2}, decimate=700, solids='box', anchors=[(0, 2.28, 0), (0.46, 1.98, 0), (-0.46, 1.98, 0), (0, 1.98, 0.42), (0, 1.98, -0.42)], **W),
+    M('wk_candelabrum', Q + 'oga-modular-dungeon/Modular Dungeon by @Quaternius/FBX/Candelabrum_tall.fbx', None, kit='quaternius', cls=S.METAL, classes={'candle': S.BONE, '.': S.METAL}, fit={'height': 2.2}, decimate=700, solids='box', anchors=[(0.0, 2.14, 0.0, 0), (0.44, 1.97, 0.0, 0), (-0.435, 1.97, 0.005, 0), (0.01, 1.97, 0.425, 0), (0.015, 1.97, -0.42, 0)], **W),
     # the keep's laboratory: a generator, a ring of pipe, a tank
     M('wk_generator', SP + 'machine_generatorLarge.glb', None, kit='kenney', cls=S.METAL, classes={'.': S.METAL}, fit={'width': 3.0}, solids='box', **W),
     M('wk_pipe_ring', SP + 'pipe_ringHigh.glb', None, kit='kenney', cls=S.METAL, classes={'.': S.METAL}, fit={'height': 3.4}, solids='box', **W),

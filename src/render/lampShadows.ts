@@ -13,7 +13,8 @@ import * as THREE from 'three';
 import type { V3 } from '../core/geom';
 import { LAMP_SHADOWS } from '../data/fxTuning';
 import { FAR_SIDE } from './lanternShadow';
-import { LANTERN_CASTER } from './colliderShadow';
+import type { Collider } from '../world/colliders';
+import { LANTERN_CASTER, reachAlong } from './colliderShadow';
 import { castSilhouettes } from './silhouetteCasters';
 import { worldUniforms } from './worldMaterial';
 
@@ -26,6 +27,8 @@ export interface Caster {
   key: string;
   /** A fixed direction relative to the source, for a window's outward projection; other lights follow the investigator. */
   aim?: V3;
+  /** The solids it burns within, if it does (worldLights.ts `LightSpot`): its map is drawn from beyond them, or it would be sealed in (2026-12-22). */
+  held?: readonly Collider[];
 }
 
 export interface LampShadows {
@@ -37,12 +40,14 @@ export interface LampShadows {
 
 export function createLampShadows(): LampShadows {
   const { count, size, fov, near, reach, strength, bias, offset, fade, every } = LAMP_SHADOWS;
+  const FAR = 12 + reach;
+  const ahead = new THREE.Vector3();
   const maps = Array.from({ length: count }, () => {
     const depth = new THREE.DepthTexture(size, size);
     return { target: new THREE.WebGLRenderTarget(size, size, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthBuffer: true, depthTexture: depth }), depth };
   });
   const lens = Array.from({ length: count }, () => {
-    const c = new THREE.PerspectiveCamera(fov, 1, near, 12 + reach);
+    const c = new THREE.PerspectiveCamera(fov, 1, near, FAR);
     c.layers.set(LANTERN_CASTER);
     return c;
   });
@@ -51,10 +56,10 @@ export function createLampShadows(): LampShadows {
     u.uLSMap.value[k] = m.depth;
     u.uLSView.value[k] = lens[k].matrixWorldInverse;
     u.uLSProj.value[k] = lens[k].projectionMatrix;
-    u.uLSInfo.value[k].set(near, 12 + reach, 1 / size, 0);
+    u.uLSInfo.value[k].set(near, FAR, 1 / size, 0);
   });
   u.uLSBias.value.set(strength, bias, offset, 0);
-  const held: ({ key: string; fade: number; at: THREE.Vector3; aim?: V3; fresh: boolean } | null)[] = Array.from({ length: count }, () => null);
+  const held: ({ key: string; fade: number; at: THREE.Vector3; aim?: V3; within?: readonly Collider[]; fresh: boolean } | null)[] = Array.from({ length: count }, () => null);
   let turn = 0; // frames drawn, to take the maps in turns
   const self: LampShadows = {
     enabled: false,
@@ -83,6 +88,7 @@ export function createLampShadows(): LampShadows {
         h.fade = Math.min(1, h.fade + dt / fade);
         h.at.set(c.x, c.y, c.z);
         h.aim = c.aim;
+        h.within = c.held;
         slots[c.slot] = k;
         u.uLSInfo.value[k].w = h.fade;
       });
@@ -100,7 +106,18 @@ export function createLampShadows(): LampShadows {
         if (h.aim) lens[k].lookAt(h.at.x + h.aim.x, h.at.y + h.aim.y, h.at.z + h.aim.z);
         else lens[k].lookAt(toward.x, toward.y + 0.8, toward.z);
         lens[k].updateMatrixWorld(true);
+        const looks = lens[k].getWorldDirection(ahead);
+        const from = (h.within ?? []).reduce((r, c) => Math.max(r, reachAlong(c, h.at, looks) + 0.05), near);
+        if (from !== lens[k].near) {
+          lens[k].near = Math.min(from, FAR - 0.5);
+          lens[k].updateProjectionMatrix();
+          u.uLSInfo.value[k].x = lens[k].near;
+        }
         renderer.setRenderTarget(maps[k].target);
+        if (from > FAR * 0.8) { // (what holds it reaches as far as its light does: nothing beyond it is dark)
+          renderer.clear();
+          return;
+        }
         renderer.render(scene, lens[k]);
         castSilhouettes.draw(renderer, lens[k], { x: h.at.x, y: h.at.y, z: h.at.z, point: true }); // (round 94: the foes' own shapes, across the lamp)
       });

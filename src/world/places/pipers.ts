@@ -78,7 +78,7 @@ export const pipers: PlaceFn = (c: Court, h: House) => {
   // the gate's two great pipes, a raft of reeds before each, the gallows of chimes outside, and the drums at the foot of the pipes where the court is widest
   for (const side of [-1, 1]) {
     pipe(G - 0.6, side * (gate + 3.2), 15, 1, 3.4);
-    c.add('bn_pile_skull', G - 4, side * (gate + 1.4), { ...BONE, s: 1.5, jitter: 0.3, walk: true });
+    c.add('bn_pile_skull', G - 4, side * (gate + 1.4), { ...BONE, s: 1.5, jitter: 0.3 });
     c.add('px_panpipe', G - 12, side * 10, { ...BONE, s: 1.3, keep: 0.6, face: 'front', turn: side * 20 });
     c.add('px_chimes', G + 9, side * (gate + 8), { ...BLACK, s: 1.2, face: 'front', keep: 0.5 });
   }

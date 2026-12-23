@@ -7,8 +7,8 @@
  * going dark; the death comes at the foot of the drop (round 54: it had been instant, the moment a hand's
  * breadth of the body touched the void). The shore and the world's rim are edges too (round 55: walking into
  * the sea, or off the land's end, had stayed the instant death): the same balance on the last of the ground, and
- * the same fall once none is left. Past the end of a region the ground goes on, down a slope to the sea, and is
- * walked down: it is the water that ends it, not the border. The Lost Echoes stay at the last safe feet, on the ground there, so the drop is not left in the
+ * the same fall once none is left. Past the end of a region the ground goes on to a beach, which is walked down, or to the
+ * brink of a cliff (2026-12-22, world/coast.ts): it is the water that ends it, or the drop to it, not the border. The Lost Echoes stay at the last safe feet, on the ground there, so the drop is not left in the
  * void. Foes, mounts' walls and the arena ring are unchanged: those colliders still push. A cutscene and
  * a death already playing do not fall again.
  */
@@ -16,13 +16,13 @@
 import { clamp, type V3 } from '../core/geom';
 import { FALL, SIM, WORLD } from '../data/tuning';
 import { toBoxFrame, type Collider, type CollisionWorld } from '../world/colliders';
-import { inDungeon } from '../world/terrain';
-import { regionAt } from '../world/worldMap';
+import { inDungeon, standable, strandAt } from '../world/terrain';
 import { startMove } from './actions';
 import type { Falling, Game } from './components';
 import { enterSea, seaTimeOf, waterDark, waterStep } from './waterFall';
 import { createBuffer } from './inputBuffer';
 import { setLock } from './lockOn';
+import { grounded } from './drops';
 import { dismissMount } from './mounts';
 import { seaChopNow } from './seaChop';
 import { collapsedFloorAt, slipInto } from './azathothFloor';
@@ -61,18 +61,19 @@ function inFall(w: CollisionWorld, pos: V3, r: number, h: number): boolean {
 const RING = Array.from({ length: 8 }, (_, k) => [Math.cos((k * Math.PI) / 4), Math.sin((k * Math.PI) / 4)] as const);
 
 /**
- * Whether a point is on ground above the sea (or a dungeon's floor): else the land has ended. The ground does not end at a region's border: it goes on
- * past it and sinks to the sea floor over `WORLD.coast` metres, a slope that is drawn and that feet follow (round 55: the land was taken to end at the border,
- * and the body fell through that slope a few steps before the water, instead of going down it into the sea).
+ * Whether a point is on ground above the sea (or a dungeon's floor), and not on a cliff's face: else the land has ended. The ground does not end at a region's
+ * border: it goes on past it to its coast, which is drawn and which feet follow (round 55: the land was taken to end at the border, and the body fell through
+ * the ground a few steps before the water, instead of going down it into the sea). Nor is it land where only the bed of the sea lies under a body still held
+ * at the height of the deck it stepped off (2026-12-23, a harbour's pier).
  */
-function onLand(pos: V3): boolean {
-  return inDungeon(pos.x, pos.z) || pos.y > SEA;
+function onLand(w: CollisionWorld, pos: V3): boolean {
+  return inDungeon(pos.x, pos.z) || (Math.min(pos.y, w.ground(pos.x, pos.z)) > SEA && !strandAt(pos.x, pos.z)?.face);
 }
 
 /** One foot's hold: on the land and clear of a drop. (A point beside the body stands on the ground there, not at the body's height.) */
 function holds(w: CollisionWorld, x: number, z: number, y: number, h: number): boolean {
   const at = { x, y, z };
-  return onLand(at) && !inFall(w, at, 0, h);
+  return onLand(w, at) && !inFall(w, at, 0, h);
 }
 
 /**
@@ -89,9 +90,9 @@ function holdOf(w: CollisionWorld, pos: V3, h: number): 'floor' | 'edge' | 'air'
   return RING.some(([c, s]) => foot(c, s)) ? 'edge' : 'air';
 }
 
-/** Feet that can stand: on a region's ground, clear of a drop, and above the sea outside a dungeon. */
+/** Feet that can stand: on a realm's ground or its coast's, clear of a drop, and above the sea outside a dungeon. */
 export function footingSafe(g: Game, pos: V3, r: number, h: number): boolean {
-  if (!regionAt(pos.x, pos.z) || inFall(g.world, pos, r, h) || collapsedFloorAt(g, pos.x, pos.z)) return false;
+  if (!standable(pos.x, pos.z) || inFall(g.world, pos, r, h) || collapsedFloorAt(g, pos.x, pos.z)) return false;
   return inDungeon(pos.x, pos.z) || pos.y > SEA;
 }
 
@@ -117,6 +118,7 @@ function beginFall(g: Game, lip: V3): void {
   Object.assign(m, { vx: 0, vz: 0, face: null });
   Object.assign(p, { buffer: createBuffer(), dodgeHeld: -1, sprinting: false, runLatched: false, blockHeld: false, blockRaised: false, listening: null, glance: false, kneeling: null });
   setLock(g, null);
+  grounded(g, p.id); // (it is this fall's now, not a ledge's)
   const [dx, dz] = [(tr.pos.x - tr.prev.x) * SIM.hz, (tr.pos.z - tr.prev.z) * SIM.hz];
   const run = Math.hypot(dx, dz);
   const k = run > FALL.carry ? FALL.carry / run : 1;
@@ -125,9 +127,9 @@ function beginFall(g: Game, lip: V3): void {
   g.events.emit('Fell', { entity: p.id, at: { ...tr.pos }, frames: FALL.frames, sea });
 }
 
-/** Whether what ends the land here is the sea, and not a drop: outside a dungeon, with the feet at the water and clear of every pit and gap (round 55). */
+/** Whether what ends the land here is the sea, and not a pit: outside a dungeon, with the feet at the water or over a cliff's face, whose foot stands in it, and clear of every pit and gap (round 55). */
 function overSea(g: Game, pos: V3, h: number): boolean {
-  return !inDungeon(pos.x, pos.z) && pos.y <= SEA + 0.05 && !inFall(g.world, pos, FALL.foot, h);
+  return !inDungeon(pos.x, pos.z) && (pos.y <= SEA + 0.05 || !!strandAt(pos.x, pos.z)) && !inFall(g.world, pos, FALL.foot, h);
 }
 
 /** One frame of the drop; at its foot the death, with the body left there in the dark (movement.ts leaves it be until the next waking). */

@@ -49,19 +49,25 @@ export function hall(k: Kit, a: number, c: number, la: number, lc: number, h: nu
   for (const s of [1, -1]) k.built('work_gable', along ? a + s * la : a, along ? c : c + s * lc, [rd + t / 2, t / 2, rise], { face: along ? 0 : 90, y: y + h, walk: true, stuff: o.stuff, v: o.window && s === 1 ? 1 : 0 });
 }
 
-/** An arch over a way at (a, c), looking toward `face`: two piers and the span on them. `width` and `height` overall. */
-export function arch(k: Kit, a: number, c: number, face: number, width: number, height: number, depth: number, o: Opt = {}): void {
+/** An arch over a way at (a, c), looking toward `face`: two piers and the span on them. `width` and `height` overall; `pier`: the left one alone, where arches stand corner to corner and each has the next one's for its other. */
+export function arch(k: Kit, a: number, c: number, face: number, width: number, height: number, depth: number, o: Opt & { pier?: 'left' } = {}): void {
   const W = width / 2;
   const spanH = Math.min(height - 2.6, 0.72 * W + Math.max(0.45, 0.12 * W) * 0.7 + 1.2);
   const [pw, pierH] = [W * 0.28, height - spanH];
   const u = [Math.sin(face * RAD), -Math.cos(face * RAD)] as const; // along its breadth
-  for (const s of [-1, 1]) k.built('work_wall', a + u[0] * s * (W - pw / 2), c + u[1] * s * (W - pw / 2), [pw / 2, depth / 2, pierH], { ...o, face, y: o.y });
+  for (const s of o.pier ? [1] : [-1, 1]) k.built('work_wall', a + u[0] * s * (W - pw / 2), c + u[1] * s * (W - pw / 2), [pw / 2, depth / 2, pierH], { ...o, face, y: o.y });
   k.built('work_arch', a, c, [W, depth / 2, spanH], { ...o, face, y: (o.y ?? 0) + pierH, walk: true });
 }
 
+/** How high the earth of a round mound of radius `R` stands `r` metres from its middle, meeting the level over `blend` metres (2026-12-22: what is set on its slope stands on it, not in it). */
+export const onMound = (r: number, R: number, blend: number, rise: number): number => {
+  const t = 1 - Math.min(1, Math.max(0, (r - R) / blend));
+  return rise * t * t * (3 - 2 * t);
+};
+
 /** Steps up the slope of a round mound of radius `R` whose earth meets the level over `blend` metres: at `deg` about it, `width` broad. */
 export function moundStair(k: Kit, R: number, blend: number, rise: number, deg: number, width: number, at: AC = [0, 0], y = 0): void {
-  const d = R + blend / 2;
+  const d = R + blend / 2 - (rise < 0 ? (width / 2) ** 2 / (2 * R + blend) : 0); // (down into a pit, whose bank curves in on the flight's sides: a little farther in, so their ends are out of it)
   k.built('work_stair', at[0] + Math.cos(deg * RAD) * d, at[1] + Math.sin(deg * RAD) * d, [width / 2, blend / 2, rise], { face: deg, walk: true, y });
 }
 

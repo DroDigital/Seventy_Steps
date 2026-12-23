@@ -21,7 +21,7 @@ import { WORLD } from '../data/tuning';
 import { gatePlace, signPlace } from '../systems/checkpoints';
 import type { Game } from '../systems/components';
 import { deathLine } from '../systems/deathNotes';
-import { regionAt } from '../world/worldMap';
+import { realmAt } from '../world/worldMap';
 import { firstEpigraph } from './loreLine';
 import type { Veil } from './veil';
 
@@ -103,7 +103,7 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
     arrive(after) {
       const at = g.ecs.c.transform.get(g.player.id)!.pos;
       if (g.overworld) {
-        const realm = regionAt(at.x, at.z)?.name;
+        const realm = realmAt(at.x, at.z)?.name;
         veil.darken(realm && story(realm).toUpperCase());
       }
       hold(after);

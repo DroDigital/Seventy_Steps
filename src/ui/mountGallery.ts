@@ -5,11 +5,14 @@ import { PAD_BUTTON } from '../core/padMap';
 import { activePad } from '../core/pads';
 import { MOUNTS, MOUNT_TRAVERSAL, OFFERED_MOUNT_IDS, type MountId } from '../data/mounts';
 import { HIGH_RESOLUTIONS, RENDER, SETTINGS, SIM } from '../data/tuning';
+import { loadFireBook } from '../render/fireBook';
+import { createFlames } from '../render/flames';
 import { allEffectsOn, computeFx } from '../render/fx';
 import { tint } from '../render/meshKit';
 import { createMount, type MountVisual } from '../render/mounts';
 import { createPipeline } from '../render/pipeline';
 import { updatePostUniforms } from '../render/postPass';
+import { drawRigLamps } from '../render/rigLamps';
 import { createWorldMaterial, updateWorldUniforms, worldUniforms } from '../render/worldMaterial';
 
 type OfferedMountId = (typeof OFFERED_MOUNT_IDS)[number];
@@ -30,6 +33,7 @@ const STYLE = `
 `;
 
 export async function startMountGallery(): Promise<void> {
+  await loadFireBook(); // the pictures of a flame, for their lamps: read as the world is made, and no world is made here
   const pipeline = createPipeline(document.body);
   const canvas = pipeline.renderer.domElement;
   canvas.setAttribute('aria-label', 'Rotatable animated mount exhibit. Drag to orbit, scroll to zoom.');
@@ -40,6 +44,8 @@ export async function startMountGallery(): Promise<void> {
   const mounts: Record<OfferedMountId, MountVisual> = { grey: createMount('grey'), automobile: createMount('automobile') };
   for (const m of Object.values(mounts)) scene.add(m.root);
   mounts.automobile.root.visible = false;
+  const lampFlames = createFlames(4); // (their lamps burn here too, with no world to light)
+  scene.add(lampFlames.mesh);
   const stage = makeStage(scene);
   const enabled = allEffectsOn();
   enabled.warp = enabled.displace = enabled.lens = enabled.dread = false;
@@ -161,6 +167,7 @@ export async function startMountGallery(): Promise<void> {
     render() {
       camera.position.set(aim.x + Math.sin(yaw) * Math.cos(pitch) * radius, aim.y + Math.sin(pitch) * radius, aim.z + Math.cos(yaw) * Math.cos(pitch) * radius);
       camera.lookAt(aim); updateWorldUniforms(fx, time, camera.position, target, pipeline.size);
+      lampFlames.begin(camera.position); drawRigLamps(lampFlames, mounts[id].flames); lampFlames.end();
       updatePostUniforms(pipeline.post, fx, time, pipeline.size); pipeline.render(scene, camera, target);
       pauseButton.textContent = paused ? 'Resume' : 'Pause';
     },

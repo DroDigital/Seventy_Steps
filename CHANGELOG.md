@@ -3,6 +3,24 @@
 The game was made in numbered rounds (every judgment call is in [`docs/DECISIONS.md`](docs/DECISIONS.md)); this lists what a
 player would notice, newest first. Versions before 1.0 were never released.
 
+## Unreleased
+
+- **Rooms are furnished without collisions.** In the University Library and every other dungeon, windows no longer cut through bookcases and doorways, pictures and cases no longer hang in one another, and a torch is no longer hung through a painting or a door frame.
+- **Nothing hangs in the air.** The stones that floated over the Library's doors are at the foot of the wall where they fell, and so is everything else that hung on nothing, in the dungeons, the horrors' courts, the monuments and the towns.
+- **Every doorway has a threshold.** Where two floors met in a ruled line under a door there is a sill now: worn stone, a saddle of boards, or trodden earth with stones bedded in it.
+- **Flickering surfaces are gone.** The frames of the secret doorways, the foot of the bookcases, carpets, and some hundreds of other places where two surfaces lay in one.
+- **Fire keeps its colour.** A flame is the colours of fire in every realm, and so are its coals and the ground a flask of oil sets alight: they were graded with the land, so torches came out dusty brown, coals maroon, and a blue flame green or mauve with a purple edge. The stone about a torch is lit as stone, with no green or red ring where the light runs out. Jets of fire, from a trap's nozzle or a sorcerer's hand, roll and break as a real jet does, also when one is coming at you.
+- **Fire is fire.** Torches, braziers, camp fires, hearths, lamps and candles burn with flames that were simulated for the game: they climb, curl, tear off and flicker, over a bed of glowing coals, in brackets and bowls remade to hold them, and their light on wood and stone has its own colours.
+- **Lamps are lamps.** The lanterns, chandeliers, gaslights and candles of the dungeons' rooms were glowing lumps that lit nothing. Each has a flame on its wick behind clear glass now, sways with it, and lights the walls about it; the University Library's great lanterns burn gas behind amber glass, its reading lamps under green shades. The lighthouses have a lens with a flame in it, two cold hearths burn, and the glow about a light no longer ends in a hard line on what stands in it. The candles at an Elder Sign, the lanterns on your carriage or car, the blue lamps of Tsath and the match you strike in a fight burn too.
+- **Your ride is there again.** Since 1.9.9 the chariot, the coach and the motor car were not drawn at all: you rode along on the air.
+- **What is thrown burning burns.** A flaming skull or a brand comes at you wreathed in fire, with its flames streaming out behind it.
+- **A flask of oil goes up in flames.** It bursts into a body of fire and leaves a burning pool that spreads, wavers and dies from its edge inward, lights the walls about it and leaves the ground black and glowing in its cracks. A horror's fire, a trap's jet and a sorcerer's flame burn the same way, and your own lantern and the streets' have a living flame on the wick. What burns green or blue in the tales does so here, and the Alchemist dies as he should: in the fire.
+- **The land has a coast.** The world no longer ends along a ruled line with one smooth slope into the water. Every realm has headlands and coves of its own: cliffs cut in ledges with their feet in the sea, beaches of sand, shingle or mud, stacks standing off the shore, boulders, driftwood and weed. The woods go on to the brink, and you can walk out there. Mind the edge.
+- **Harbours.** Innsmouth, Kingsport and Dylath-Leen have piers you can walk to the end of, with boats moored at them and a lamp at their heads. The secrets by the sea are down at the water.
+- **Where realms meet**, their grounds run into one another at the corners too, with no hard line.
+- **The mist is of one colour.** From its thin edge to the bright of it under the moon it went by rings of olive, violet or blue. Each realm's keeps its own tint now.
+- **What was hidden is in view.** The horrors' courts have the paving they were always meant to have, their towers' fires show, and a good many stones, bones, mushrooms and rails that lay under the ground stand on it.
+
 ## 1.5.0
 
 - **The whole game in German, French and Spanish.** Until now only the menus, the hints and the HUD were translated. Now everything you read is: what every person says and mutters, every quest, tome, note and letter, every place's and creature's name, the bestiary, the secrets of the land, what is read when you fall and under the veil, the cutscenes' captions and what the horrors say, the endings, the Elder Sign's menu, the map, the arms, the shop, the ending card, the achievements and the credits. The voices stay in English, with their words shown in your language.

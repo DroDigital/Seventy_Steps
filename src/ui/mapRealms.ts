@@ -20,7 +20,7 @@ import { poiTotals } from '../systems/pois';
 import { allRealms, realmOf, realmRect } from '../world/mapData';
 import { placesOf } from '../world/namedPlaces';
 import { worldLayout } from '../world/placements';
-import { regionAt } from '../world/worldMap';
+import { realmAt } from '../world/worldMap';
 import { padButton } from './glyphs';
 import { BONE, DIM } from './mapIconKit';
 import { el } from './menuKit';
@@ -28,7 +28,7 @@ import { el } from './menuKit';
 /** The realm the investigator stands in (none, `[]`, between realms): one of `allRealms()`'s arrays. */
 export function realmHere(g: Game): RegionDef[] {
   const p = g.ecs.c.transform.get(g.player.id)!.pos;
-  return realmOf(g.overworld?.region ?? regionAt(p.x, p.z)?.id ?? '');
+  return realmOf(g.overworld?.region ?? realmAt(p.x, p.z)?.id ?? '');
 }
 
 /**

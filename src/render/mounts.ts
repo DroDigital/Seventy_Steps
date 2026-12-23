@@ -13,6 +13,7 @@ import { animateReins, type ReinHands } from './reinLines';
 import { CALM, type RiderCue } from './riderPose';
 import { CAR_SEAT_BACK, SEAT_BACK, type Slab } from './lanternCover';
 import { swayLamps } from './chariotFittings';
+import type { RigFlame } from './rigLamps';
 
 export type { MountId } from '../data/mounts';
 export interface MountFrame {
@@ -37,6 +38,8 @@ export interface MountVisual {
   /** Attach the investigator's feet-origin here, then apply poseMountedRider. */
   seat: THREE.Object3D;
   materials: THREE.ShaderMaterial[];
+  /** What burns in its lamps (rigLamps.ts): laid by whoever shows it, once it is posed. */
+  flames: readonly RigFlame[];
   update(frame: MountFrame): void;
   /** The seat back that stands between the driver's lantern and the camera behind: the slab, and the part of the mount it is in the frame of; null for a mount without one. */
   back: { at: THREE.Object3D; slab: Slab } | null;
@@ -71,7 +74,7 @@ export function createMount(id: MountId): MountVisual {
     w.pivot.rotation.y = w.steer ? steerAngle : 0;
     w.spin.rotation.x = distance / w.radius;
   }
-  return { root, seat: art.seat, materials, back: coach ? { at: coach.body, slab: SEAT_BACK } : car ? { at: car.body, slab: CAR_SEAT_BACK } : null,
+  return { root, seat: art.seat, materials, flames: art.flames, back: coach ? { at: coach.body, slab: SEAT_BACK } : car ? { at: car.body, slab: CAR_SEAT_BACK } : null,
     holdReins(hands, cue) {
       if (coach) animateReins(coach, shown.time, shown.pace, hands, cue);
     },

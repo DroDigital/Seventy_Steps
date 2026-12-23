@@ -10,7 +10,7 @@ import { keepName } from '../data/keepsakes';
 import { flaskName, hoardName, poiDef, poiKey } from '../data/pois';
 import { POI, SIM } from '../data/tuning';
 import { poiSitesOf, type PoiSite } from '../world/poiSites';
-import { regionAt } from '../world/worldMap';
+import { realmAt } from '../world/worldMap';
 import type { Game } from './components';
 import { demoAllows } from './demo';
 import { isExplored } from './exploration';
@@ -80,7 +80,7 @@ export function poiSystem(g: Game): void {
   const ow = g.overworld;
   if (!ow || g.frame % POI.every) return;
   const p = g.ecs.c.transform.get(g.player.id)?.pos;
-  const region = p ? regionAt(p.x, p.z)?.id : undefined;
+  const region = p ? realmAt(p.x, p.z)?.id : undefined;
   if (!p || !region || (g.ecs.c.health.get(g.player.id)?.hp ?? 0) <= 0) {
     within.delete(g); // off the land, or fallen: in no place
     setPlaceDread(g, 0);

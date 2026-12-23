@@ -38,7 +38,7 @@ export const yog: PlaceFn = (c: Court, h: House) => {
     const [p, q] = [verts[k]!, verts[(k + 1) % 7]!];
     const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
     const count = Math.round(len / 4.4);
-    for (let i = 0; i <= count; i++) {
+    for (let i = 0; i < count; i++) { // (2026-12-22: the last of a side is the first of the next: at every corner two stood one in the other)
       const t = i / count;
       const [a, cc] = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
       if (Math.abs(a - G) < 0.5 && Math.abs(cc) < hw + 5.5) continue; // the gate, and the prism either side of it, which is set by hand

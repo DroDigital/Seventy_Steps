@@ -50,8 +50,8 @@ def box(s, w, h, d, at=(0, 0, 0), col=(0.6, 0.6, 0.6), cls=S.STONE, taper=1.0):
     tris += _quad(t[0], t[1], t[2], t[3]) + _quad(b[0], b[1], b[2], b[3])
     s.part(tris, (x, y + h / 2, z), col, cls)
 
-def lathe(s, profile, sides=8, at=(0, 0, 0), col=(0.6, 0.6, 0.6), cls=S.STONE, twist=0.0, squash=(1, 1)):
-    """A profile [(radius, height), ...] from foot to top turned about the vertical; a radius of 0 closes it to a point."""
+def lathe(s, profile, sides=8, at=(0, 0, 0), col=(0.6, 0.6, 0.6), cls=S.STONE, twist=0.0, squash=(1, 1), caps=True):
+    """A profile [(radius, height), ...] from foot to top turned about the vertical; a radius of 0 closes it to a point, `caps` any end that is open."""
     x0, y0, z0 = at
     ring = lambda r, y, k: (x0 + math.cos(2 * math.pi * k / sides + twist) * r * squash[0], y0 + y, z0 + math.sin(2 * math.pi * k / sides + twist) * r * squash[1])
     for (r0, ya), (r1, yb) in zip(profile, profile[1:]):
@@ -62,7 +62,7 @@ def lathe(s, profile, sides=8, at=(0, 0, 0), col=(0.6, 0.6, 0.6), cls=S.STONE, t
             tris += _quad(a, b, c, d) if r0 > 0 and r1 > 0 else [(a, c, d)] if r0 == 0 else [(a, b, c)]
         s.part(tris, mid, col, cls)
     for (r, y), up in ((profile[0], -1), (profile[-1], 1)):
-        if r > 0:
+        if r > 0 and caps:
             c = (x0, y0 + y, z0)
             s.part([(c, ring(r, y, k), ring(r, y, k + 1)) for k in range(sides)], (x0, y0 + y - up, z0), col, cls)
 
@@ -186,14 +186,46 @@ def ring(radius=3.0, tube=0.25, glow=True, **_):
     loft(s, path[:-1] + [path[0]], [tube] * (n + 1), sides=6, col=(0.7, 0.72, 0.95), cls=S.GLOW if glow else S.STONE)
     return s.out(19, 0.03)
 
+def cup(s, profile, sides=8, col=(0.6, 0.6, 0.6), cls=S.STONE):
+    """The inside of a bowl: a profile turned about the vertical as `lathe` turns it, but faced in and up (a lathe's faces look away from its axis, so a bowl made of one is seen through from above)."""
+    ring = lambda r, y, k: (math.cos(2 * math.pi * k / sides) * r, y, math.sin(2 * math.pi * k / sides) * r)
+    for (r0, ya), (r1, yb) in zip(profile, profile[1:]):
+        for k in range(sides):
+            a, b, c, d = ring(r0, ya, k), ring(r0, ya, k + 1), ring(r1, yb, k + 1), ring(r1, yb, k)
+            for tri in (_quad(a, b, c, d) if r0 > 0 and r1 > 0 else [(a, c, d)] if r0 == 0 else [(a, b, c)]):
+                m = np.mean(tri, axis=0)
+                s.part([tri], m + np.array([m[0], 0, m[2]]) / max(math.hypot(m[0], m[2]), 1e-6) - np.array([0, 1.0, 0]), col, cls)
+
+def hoop(s, radius, y, tube, around=12, sides=6, col=(0.6, 0.6, 0.6), cls=S.STONE):
+    """A ring of round bar lying flat at height `y`."""
+    pt = lambda i, k: (math.cos(2 * math.pi * i / around) * (radius + math.cos(2 * math.pi * k / sides) * tube), y + math.sin(2 * math.pi * k / sides) * tube, math.sin(2 * math.pi * i / around) * (radius + math.cos(2 * math.pi * k / sides) * tube))
+    for i in range(around):
+        a = 2 * math.pi * (i + 0.5) / around
+        s.part([t for k in range(sides) for t in _quad(pt(i, k), pt(i + 1, k), pt(i + 1, k + 1), pt(i, k + 1))], (math.cos(a) * radius, y, math.sin(a) * radius), col, cls)
+
 def brazier(height=1.2, **_):
+    """An iron fire-bowl with a rolled rim, on three legs that sweep in to a collar and out again, burnt coal lying in it (2026-12-22; the dungeons' own are of the same
+    make, src/render/fireBodies.ts). Its fire, and the coals that glow under it, are the game's: they lie at its anchor, whose fourth number is how wide the bowl is there."""
     s = Shape()
-    lathe(s, [(0.05, 0), (0.05, height * 0.7)], sides=4, col=IRON, cls=S.METAL)
-    for k in range(3):
-        a = 2 * math.pi * k / 3
-        loft(s, [(math.cos(a) * 0.38, 0, math.sin(a) * 0.38), (math.cos(a) * 0.1, height * 0.7, math.sin(a) * 0.1)], [0.04, 0.04], sides=4, col=IRON, cls=S.METAL)
-    lathe(s, [(0.12, height * 0.68), (0.4, height * 0.82), (0.44, height * 0.95), (0.3, height * 0.92), (0.0, height * 0.86)], sides=8, col=IRON, cls=S.METAL)
-    lathe(s, [(0.28, height * 0.9), (0.16, height * 1.12), (0.0, height * 1.3)], sides=6, col=(1.0, 0.7, 0.3), cls=S.GLOW)
+    k = height / 1.2
+    at = lambda pts: [(r * 0.905 * k, y * k) for r, y in pts]
+    light = tuple(min(1, c * 1.25) for c in IRON)
+    lathe(s, at([(0, 0.855), (0.11, 0.86), (0.2, 0.885), (0.3, 0.935), (0.38, 1.005), (0.43, 1.085), (0.452, 1.155), (0.476, 1.161), (0.486, 1.178), (0.476, 1.196), (0.452, 1.2)]), sides=20, col=IRON, cls=S.METAL, caps=False)
+    cup(s, at([(0, 0.96), (0.2, 0.975), (0.34, 1.025), (0.41, 1.095), (0.432, 1.17), (0.452, 1.2)]), sides=20, col=IRON, cls=S.METAL)
+    lathe(s, at([(0.437, 1.075), (0.452, 1.075), (0.466, 1.13), (0.452, 1.14)]), sides=20, col=light, cls=S.METAL, caps=False)  # the band riveted under its rim
+    for j in range(9):
+        a = 2 * math.pi * j / 9 + 0.17
+        ellipsoid(s, (math.cos(a) * 0.419 * k, 1.108 * k, math.sin(a) * 0.419 * k), (0.017 * k, 0.017 * k, 0.017 * k), 3, 5, light, S.METAL)
+    for j in range(3):
+        a = 2 * math.pi * j / 3
+        turned = lambda r, y: (math.cos(a) * r * k, y * k, math.sin(a) * r * k)
+        path = [turned(*q) for q in ((0.385, 0.02), (0.36, 0.09), (0.27, 0.23), (0.19, 0.38), (0.125, 0.52), (0.118, 0.63), (0.15, 0.76), (0.21, 0.9))]
+        loft(s, path, [0.021 * k] * len(path), sides=6, col=IRON, cls=S.METAL)
+        ellipsoid(s, turned(0.385, 0.026), (0.052 * k, 0.026 * k, 0.052 * k), 4, 8, IRON, S.METAL)
+    hoop(s, 0.128 * k, 0.56 * k, 0.021 * k, 14, 6, light, S.METAL)
+    for j in range(11):  # the burnt coal in it, all there is of an unlit one's fire
+        a, d = 2.4 * j, 0.3 * math.sqrt((j + 0.5) / 11)
+        ellipsoid(s, (math.cos(a) * d * k, (1.0 + 0.25 * d * d + 0.012 * (j % 3)) * k, math.sin(a) * d * k), (0.075 * k, 0.05 * k, 0.066 * k), 3, 6, (0.09, 0.085, 0.085), S.METAL)
     return s.out(21, 0.04)
 
 PROC = {k: v for k, v in dict(rod=rod, chimney=chimney, obelisk=obelisk, fang=fang, mask=mask, trough=trough, bollard=bollard, sphere=sphere, ring=ring, brazier=brazier).items()}

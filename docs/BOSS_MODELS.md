@@ -473,7 +473,6 @@ By Poly Haven; licence CC0.
 | game id | source | size (m) | triangles | stood by |
 |---|---|---|---|---|
 | `ph_mirror` | ornate_mirror_01/ornate_mirror_01_1k.gltf | 2.1 × 3.2 × 0.1 | 1100 | ephraim_waite, lilith, the_outsider |
-| `ph_pipes` | modular_industrial_pipes_01/modular_industrial_pipes_01_1k.gltf | 1.9 × 2.6 × 0.4 | 2491 | dr_munoz |
 | `ph_bottle` | wine_bottles_01/wine_bottles_01_1k.gltf (wine_bottles_01_burgundy) | 0.2 × 0.9 × 0.2 | 420 | terrible_old_man |
 | `ph_compressor` | old_military_compressor/old_military_compressor_1k.gltf | 0.9 × 1.7 × 2.4 | 1104 | dr_munoz |
 | `ph_roots` | pine_roots/pine_roots_1k.gltf | 2.6 × 0.2 × 2.8 | 2821 | shunned_house_entity, the_unnamable, voice_in_the_tomb |

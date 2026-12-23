@@ -85,7 +85,9 @@ describe('the sea sensed (render/audio/exposure.ts)', () => {
   });
 
   it('the sea is found in the real land: loud at Innsmouth\'s east shore, gone in its streets, and the sea\'s bearing is told from afar', () => {
-    const quay = read(lookAt(landHeight, 1005, 800)); // a few metres in from the rim
+    let rim = 1024;
+    while (landHeight(rim + 1, 800) > WORLD.seaLevel + 1) rim += 1;
+    const quay = read(lookAt(landHeight, rim - 4, 800)); // a few metres in from the water (2026-12-22: which lies past the realm's border, at the end of its coast)
     const streets = read(lookAt(landHeight, 760, 780));
     expect(quay.shore).toBeGreaterThan(0.4);
     expect(quay.lean.x).toBeGreaterThan(0.5); // east
