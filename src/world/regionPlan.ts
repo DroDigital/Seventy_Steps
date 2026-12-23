@@ -35,7 +35,8 @@ import { layTowns } from './townPlan';
 import { civicsLaid, type CivicSite } from './civics';
 import { MAZE_HALF } from './poiPlan';
 import { poisOf } from '../data/pois';
-import { apartHouses, apartMarks, clearTrunks } from './tidyProps';
+import { hillOver } from './moundHill';
+import { apartHouses, apartMarks, clearDoors, clearHills, clearTrunks } from './tidyProps';
 import { padDistance } from './sitePads';
 import { addedFoes, applyProps, applySpawn } from './edits/editApply';
 import { borderPoints, nearestOnStreets, planRoads, segmentDistance, streetEnds, type Road, type RoadTown } from './roads';
@@ -170,6 +171,8 @@ function buildPlan(region: RegionDef): RegionPlan {
   clearHouses(props); // (2026-11-27: no tree or rock left standing in a house's walls or wing, the wings now known)
   clearTrunks(props); // (2026-11-27: no trunk through a trunk, a headstone, a fence or a hedge)
   apartMarks(props); // (2026-11-28: no lamp a step from another, no mark in a rock: tidyProps.ts)
+  clearDoors(props, w.dungeons.flatMap((d) => (d.layout.region === region.id ? d.layout.doors.filter((o) => !o.b) : []))); // (2026-12-23: nothing the land scattered stands across a dungeon's way in)
+  clearHills(props, (x, z) => hillOver(w.dungeons, x, z)); // nor in the flank of the hill over it
   settleSpawns(region, props, spawns); // (round 110: a foe in a wall, a house's wing among them, is moved out, or left out where no place is near)
   const traders = planTraderLamps(region, props, roadClear, (x, z, m) => offSites(x, z, m), spawns); // and the trader's lamps, the very last (2026-11-06)
   const plan = bucket(layout, roads, features, ways, pois.sites, traders);

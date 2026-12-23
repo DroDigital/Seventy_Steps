@@ -7,6 +7,8 @@
  */
 
 import { propsMeet } from './footprints';
+import { beforeMouth } from './moundHill';
+import type { DoorLayout } from './dungeonKit';
 import { colliderReach, LAMP_APART, type Prop } from './props';
 
 /** What stands on a trunk: a tree, a conifer, a stump, a fallen log. Two of them in one place, or one through anything built, is no growth. */
@@ -77,3 +79,23 @@ export function apartMarks(props: Prop[]): void {
   for (const p of props) if (p.kind === 'rock' && near(p).some((q) => marks.has(q.kind) && !gone.has(q) && propsMeet(p, q, MARGIN))) gone.add(p);
   for (let i = props.length - 1; i >= 0; i--) if (gone.has(props[i]!)) props.splice(i, 1);
 }
+
+/** What the land scatters, and may be taken up from before a dungeon's way in; nothing planned (a grave, a lamp, a monument's stone) is. */
+const SCATTER: ReadonlySet<Prop['kind']> = new Set(['tree', 'pine', 'bush', 'rock', 'stump', 'log', 'ruin']);
+const APPROACH = { out: 15, wide: 3.2 } as const; // metres before a dungeon's door kept open, and to each side of its middle
+
+/** Takes up what the land scattered before the dungeons' doors, in place (2026-12-23: a ruin's wall stood across the vaults' arch in Red Hook, a boulder in the archives' way). */
+export function clearDoors(props: Prop[], doors: readonly DoorLayout[]): void {
+  for (let i = props.length - 1; i >= 0; i--) {
+    const p = props[i]!;
+    if (!SCATTER.has(p.kind)) continue;
+    const r = p.kind === 'tree' || p.kind === 'pine' ? 2.6 : Math.max(p.w, p.d); // (a crown hides a front from further off than its trunk stands in the way)
+    if (doors.some((o) => { const m = beforeMouth(o, p.x, p.z); return m.o > 0 && m.o < APPROACH.out + r && Math.abs(m.a) < APPROACH.wide + r; })) props.splice(i, 1);
+  }
+}
+
+/** Takes up what the land scattered where a dungeon's hill has risen past its root, in place: `over` is the hills' rise (world/moundHill.ts `hillOver`). */
+export function clearHills(props: Prop[], over: (x: number, z: number) => number): void {
+  for (let i = props.length - 1; i >= 0; i--) if (SCATTER.has(props[i]!.kind) && over(props[i]!.x, props[i]!.z) > ROOT) props.splice(i, 1);
+}
+const ROOT = 0.6; // metres of earth a trunk may stand in
