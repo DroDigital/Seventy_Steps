@@ -141,11 +141,11 @@ function cone(p: Prop, rng: Rng, c: Rgb): Piece[] {
   // Five buttressed star-point foot fins anchored cleanly at y = 0, extending outward beyond the drum
   for (let k = 0; k < 5; k++) {
     const a = (k / 5) * Math.PI * 2 + phase;
-    const fin = frustum4(p.w * CONE_FIN.wide, p.w * CONE_FIN.deep, p.w * 0.2, p.w * 0.42, foot, 0, scaleRgb(tone, 0.86)).translate(0, 0, p.w * CONE_FIN.out).rotateY(a);
+    const fin = frustum4(p.w * CONE_FIN.wide, p.w * CONE_FIN.deep, p.w * 0.2, p.w * 0.42, foot - 0.04, 0, scaleRgb(tone, 0.86)).translate(0, 0, p.w * CONE_FIN.out).rotateY(a);
     parts.push(fin);
-    // Lower buttress spur sitting cleanly on the foot fin, stepping inward cleanly clear of the shaft
+    // (the fin's head a little under the drum's: 2026-12-22, they lay in one plane) Lower buttress spur sitting cleanly on the foot fin, stepping inward cleanly clear of the shaft
     const spurH = segH * 0.78;
-    const spur = frustum4(p.w * 0.22, p.w * 0.36, p.w * 0.12, p.w * 0.16, spurH, foot, scaleRgb(tone, 0.92)).translate(0, 0, p.w * 1.02).rotateY(a);
+    const spur = frustum4(p.w * 0.22, p.w * 0.36, p.w * 0.12, p.w * 0.16, spurH + 0.06, foot - 0.06, scaleRgb(tone, 0.92)).translate(0, 0, p.w * 1.02).rotateY(a);
     parts.push(spur);
   }
   // Five-pointed carved star finial crowning the apex

@@ -6,11 +6,14 @@
  */
 
 import { createRng } from '../../core/rng';
-import { stem } from '../propKit';
+import { lump, stem } from '../propKit';
 import { moving, type Move } from '../motion';
 import type { Rgb } from '../palette';
 import type { Piece, PropMat } from '../propShapes';
 import { ball, bar, BONE, bookRuns, BRASS, bx, cy, fuse, GOLD, hoop, IRON, LEAD, MARBLE, mix, mul, OAK, PAPER, PINE, ROPE, rod, turned, WAX, type Geo } from './lairsBKit';
+import { layers, pool, type Lobe } from '../spill';
+import { tint } from '../meshKit';
+import { floorOf } from '../../world/walkOver';
 import type { ShapeFn } from './types';
 
 const P = (mat: PropMat, ...geos: Geo[]): Piece => ({ mat, geo: fuse(geos) });
@@ -48,7 +51,7 @@ const bottleTable: ShapeFn = (p) => {
     P('wood',
       bx(w * 2, 0.07, d * 2, 0, top - 0.035, 0, OAK), bx(w * 2 - 0.16, 0.14, d * 2 - 0.16, 0, top - 0.14, 0, mul(OAK, 0.8)),
       ...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => turned([[0.07, 0], [0.06, 0.08], [0.045, top * 0.3], [0.07, top * 0.45], [0.045, top * 0.7], [0.06, top - 0.07]], sx * (w - 0.14), 0, sz * (d - 0.14), mul(OAK, 0.9), 8))),
-      bx(w * 2 - 0.3, 0.05, 0.05, 0, 0.16, 0, mul(OAK, 0.7))),
+      bx(w * 2 - 0.28, 0.05, 0.05, 0, 0.16, 0, mul(OAK, 0.7)), ...[-1, 1].map((sx) => bx(0.05, 0.05, d * 2 - 0.28, sx * (w - 0.14), 0.16, 0, mul(OAK, 0.7)))), // its stretchers, from leg to leg
     P('metal', cy(0.08, 0.09, 0.02, -w * 0.85, top, d * 0.45, BRASS, 10)),
     P('wax', cy(0.03, 0.028, 0.1, -w * 0.85, top + 0.02, d * 0.45, WAX, 8)),
     { mat: 'glow', light: 'lamp', at: [-w * 0.85, top + 0.16, d * 0.45], flame: 0.6, halo: 0.6 },
@@ -106,14 +109,14 @@ const goldChest: ShapeFn = (p) => {
   const rng = createRng(p.seed * 29 + 5);
   const wood: Geo[] = [bx(w * 2, h, d * 2, 0, h / 2, 0, [0.3, 0.2, 0.13]), bx(w * 2, d * 1.6, 0.08, 0, h + d * 0.8 - 0.04, -d - 0.02, [0.28, 0.19, 0.12], 0, -0.25)];
   const iron: Geo[] = [];
-  for (const sx of [-0.7, 0, 0.7]) iron.push(bx(0.06, h + 0.02, d * 2 + 0.02, sx * w, h / 2, 0, IRON));
+  for (const sx of [-0.7, 0, 0.7]) iron.push(bx(0.06, h + 0.014, d * 2 + 0.028, sx * w, h / 2, 0, IRON));
   iron.push(bx(0.16, 0.18, 0.04, 0, h - 0.12, d + 0.02, IRON));
   const coin: Geo[] = [];
   for (let k = 0; k < 70; k++) {
     const inside = k < 50;
     const [x, z] = inside ? [(rng() - 0.5) * w * 1.8, (rng() - 0.5) * d * 1.7] : [(rng() - 0.5) * w * 3, d + 0.1 + rng() * d * 1.2];
-    const y = inside ? h - 0.02 + (1 - Math.abs(x) / w) * 0.12 * rng() : 0.012;
-    coin.push(cy(0.03, 0.03, 0.012, x, y, z, rng() < 0.65 ? GOLD : [0.78, 0.78, 0.8], 7).rotateX(inside ? (rng() - 0.5) * 0.6 : 0));
+    const y = inside ? Math.max(h, h - 0.06 + 0.3 * (0.9 - Math.min(0.9, Math.max(0.5, Math.hypot(x / w, z / d))))) + 0.012 * rng() : 0.012; // on the heap as it falls away to the rim
+    coin.push(cy(0.03, 0.03, 0.012, 0, 0, 0, rng() < 0.65 ? GOLD : [0.78, 0.78, 0.8], 7).rotateX(inside ? (rng() - 0.5) * 0.6 : 0).translate(x, y, z)); // (2026-12-22: turned where it lies, not about the chest's foot: some hung over it)
   }
   coin.push(cy(w * 0.9, w * 0.5, 0.12, 0, h - 0.06, 0, mul(GOLD, 0.8), 10).scale(1, 1, d / w));
   return [P('wood', ...wood), P('metal', ...iron), P('metal', ...coin)];
@@ -156,26 +159,88 @@ const folios: ShapeFn = (p) => {
 const ooze: ShapeFn = (p) => {
   const rng = createRng(p.seed * 53 + 1);
   const tar: Rgb = [0.05, 0.06, 0.045];
-  const geos: Geo[] = [cy(p.w, p.w * 0.96, 0.03, 0, 0, 0, tar, 14).scale(1, 1, p.d / p.w)];
+  const lobes: Lobe[] = [];
   for (let k = 0; k < 7; k++) {
     const a = rng() * Math.PI * 2;
-    const rr = p.w * (0.3 + rng() * 0.4);
-    geos.push(cy(rr, rr * 0.9, 0.025 + rng() * 0.012, Math.sin(a) * p.w * 0.9, 0, Math.cos(a) * p.d * 0.9, mul(tar, 1.2), 9).scale(1, 1, 0.6 + rng() * 0.6));
+    lobes.push({ x: Math.sin(a) * p.w * 0.9, z: Math.cos(a) * p.d * 0.9, r: p.w * (0.3 + rng() * 0.4) });
   }
-  return [P('liquid', ...geos)];
+  return [P('liquid', tint(pool(p.w, p.d, lobes, p.h), tar))]; // (2026-12-22: one skin, render/spill.ts: eight discs laid through one another lay in one another's face, and in the floor's)
+};
+
+/**
+ * The pen Old Whateley built for the twin when the upper floor would no longer hold it in ("The Dunwich Horror"; 2026-12-22, in place of a
+ * whole small barn, roof and all, that had stood in the loft): great posts spiked to the floor, doubled planks from post to post, chains
+ * from ring to ring, its front burst outward and the planks of it snapped off short; the filthy straw heaped in it, black where it lay.
+ */
+const pen: ShapeFn = (p) => {
+  const rng = createRng(p.seed * 97 + 41);
+  const [w, d] = [p.w - 0.16, p.d - 0.16];
+  const wood = (k = 1): Rgb => mul(mix(OAK, [0.26, 0.24, 0.21], rng()), k * (0.8 + rng() * 0.4));
+  const timber: Geo[] = [];
+  const iron: Geo[] = [];
+  const posts: (readonly [number, number, number])[] = [-1, 0, 1].flatMap((e) => [-1, 1].map((f) => [e * w, f * d, p.h * (0.74 + rng() * 0.26)] as const));
+  for (const [x, z, h] of posts) {
+    const [lx, lz] = [Math.sign(x) * 0.03 * h, z > 0 ? 0.05 * h : -0.01 * h]; // leaning as it was pushed
+    timber.push(bar([x, 0, z], [x + lx, h, z + lz], 0.24, 0.24, wood(0.9)), bx(0.42, 0.1, 0.42, x, 0.05, z, wood(0.7)));
+    iron.push(bx(0.27, 0.06, 0.27, x + lx * 0.32, h * 0.32, z + lz * 0.32, mul(IRON, 1.1)), hoop(0.07, 0.016, 0, 0, 0, IRON, 8).rotateX(Math.PI / 2).translate(x + lx * 0.55, h * 0.55, z + lz * 0.55 + (z > 0 ? 0.17 : -0.17)));
+  }
+  const side = (x0: number, z0: number, x1: number, z1: number, high: number, out: readonly [number, number]): void => { // planks from post to post, on the side the thing pushed from
+    for (let y = 0.2; y < high; y += 0.29) {
+      const [a, b] = [(rng() - 0.5) * 0.05, (rng() - 0.5) * 0.05];
+      const bow = 0.02 + 0.04 * rng();
+      timber.push(bar([x0 + out[0] * bow, y + a, z0 + out[1] * bow], [x1 + out[0] * bow, y + b, z1 + out[1] * bow], 0.25, 0.06, wood()));
+    }
+  };
+  for (const e of [-1, 1]) side(e * (w - 0.17), -d, e * (w - 0.17), d, 2.0, [e, 0]); // (nailed to the posts' inner faces, proud of them: 2026-12-22, they lay in one plane as the posts lean)
+  for (const e of [-1, 1]) side(e * w, -d + 0.17, 0, -d + 0.17, 2.3, [0, -1]);
+  for (const e of [-1, 1]) for (let i = 0; i < 7; i++) { // the front: what is left of each plank, splintered, flung outward
+    const y = 0.22 + i * 0.29;
+    for (const from of [e * w, e * 0.08]) {
+      const len = 0.25 + rng() * (i < 2 ? 1.0 : 0.55);
+      const to = from === e * w ? from - e * len : from + e * len;
+      timber.push(bar([from, y, d + 0.03], [to, y + (rng() - 0.6) * 0.18, d + 0.05 + len * (0.18 + rng() * 0.22)], 0.24, 0.06, wood()));
+      for (let j = 0; j < 2; j++) timber.push(rod([to - Math.sign(to - from) * 0.08, y + (j - 0.5) * 0.12, d + 0.06 + len * 0.26], [to + Math.sign(to - from) * (0.12 + rng() * 0.2), y + (rng() - 0.5) * 0.24, d + 0.1 + len * 0.4], 0.022, wood(1.25), 4, 0.004));
+    }
+  }
+  for (let i = 0; i < 6; i++) { // and those that fell, heaped at its foot
+    const a = rng() * Math.PI;
+    timber.push(bx(0.24, 0.055, 0.8 + rng() * 0.9, (rng() - 0.5) * w * 1.5, 0.05 + i * 0.055, d + 0.1 - i * 0.05, wood(), a, 0.04 + rng() * 0.05, 0.03));
+  }
+  for (const [x0, x1, y, drop] of [[-w, 0, 1.5, 0.42], [0, w, 1.36, 0.55]] as const) for (let i = 0; i < 12; i++) { // the chains across the front, slack from ring to ring
+    const at = (t: number): [number, number, number] => [x0 + (x1 - x0) * t, y - Math.sin(Math.PI * t) * drop, d + 0.24];
+    const [a, b] = [at(i / 12), at((i + 1) / 12)];
+    iron.push(i % 2 ? bar(a, b, 0.045, 0.02, mul(IRON, 1.25)) : bar(a, b, 0.02, 0.045, mul(IRON, 1.1)));
+  }
+  const heap = lump(1, 1, rng, [0.14, 0.12, 0.08], [0.3, 0.25, 0.15], 0.4, { rough: 0.5, floor: 0, seg: 16, rows: 8 }).scale((w - 0.12) * 1.02, 1.15, (d - 0.1) * 1.02).translate(0, -0.03, 0); // the straw it lay in, trodden and fouled (its rim under the floor)
+  const straw: Geo[] = [];
+  for (let i = 0; i < 46; i++) {
+    const [a, q] = [rng() * Math.PI * 2, Math.sqrt(rng()) * 0.86];
+    const [x, z, y] = [Math.cos(a) * q * w * 0.92, Math.sin(a) * q * d * 0.92, 0.92 * Math.sqrt(1 - q * q)];
+    straw.push(rod([x, y * 0.35, z], [x + (rng() - 0.5) * 0.6, y * 1.25 + 0.12 + rng() * 0.16, z + (rng() - 0.5) * 0.6], 0.012, mul([0.44, 0.36, 0.2], 0.6 + rng() * 0.6), 3, 0.006));
+  }
+  const tar: Rgb = [0.05, 0.06, 0.045];
+  const slime: Geo[] = [ball(0.62, w * 0.2, 0.92, d * 0.2, tar, 0.42, 2)];
+  for (let i = 0; i < 9; i++) { // and run down the timbers it leant on
+    const [e, z, y] = [rng() < 0.5 ? -1 : 1, (rng() * 2 - 1) * (d - 0.3), 1.2 + rng() * 0.8];
+    const len = 0.4 + rng() * 0.9;
+    slime.push(bx(0.02, len, 0.06 + rng() * 0.08, e * (w - 0.055), y - len / 2, z, tar), ball(0.05, e * (w - 0.05), y - len, z, tar, 1.4));
+  }
+  return [P('wood', ...timber), P('metal', ...iron), P('rock', heap), P('wood', ...straw), P('liquid', ...slime)];
 };
 
 /** A case of the forbidden books behind a locked brass grille, chained (hung on a wall, its back at -z). */
 export function grilleCaseGeos(w: number, d: number, h: number, seed: number): { wood: Geo[]; books: Geo[]; metal: Geo[] } {
   const rng = createRng(seed * 61 + 13);
   const dark: Rgb = [0.18, 0.12, 0.09];
-  const wood: Geo[] = [bx(w * 2, h, 0.05, 0, h / 2, -d + 0.025, mul(dark, 0.7)), bx(w * 2 + 0.16, 0.2, d * 2 + 0.08, 0, h - 0.1, 0.04, dark), bx(w * 2 + 0.06, 0.24, d * 2, 0, 0.12, 0, dark)];
-  for (const sx of [-1, 1]) wood.push(bx(0.09, h, d * 2, sx * (w - 0.045), h / 2, 0, dark));
+  // (2026-12-22: its sides and back stand between the plinth and the cornice, set in from them: flush, they fought; and its back before whatever the wall behind it is dressed with)
+  const side = h - 0.44;
+  const wood: Geo[] = [bx(w * 2 - 0.18, side, 0.05, 0, 0.24 + side / 2, -d + 0.13, mul(dark, 0.7)), bx(w * 2 + 0.16, 0.2, d * 2 + 0.08, 0, h - 0.1, 0.04, dark), bx(w * 2 + 0.06, 0.24, d * 2, 0, 0.12, 0, dark)];
+  for (const sx of [-1, 1]) wood.push(bx(0.09, side, d * 2 - 0.02, sx * (w - 0.045), 0.24 + side / 2, 0, dark));
   const books: Geo[] = [];
   const rows = 5;
   for (let r = 0; r < rows; r++) {
     const y = 0.26 + r * ((h - 0.5) / rows);
-    wood.push(bx(w * 2 - 0.16, 0.04, d * 2 - 0.08, 0, y, -0.02, mul(dark, 1.3)));
+    wood.push(bx(w * 2 - 0.18, 0.04, d * 2 - 0.08, 0, y, -0.02, mul(dark, 1.3)));
     books.push(...bookRuns(-w + 0.1, w - 0.1, y + 0.02, -0.06, d * 1.5, (h - 0.5) / rows * 0.9, Math.floor(rng() * 1000)));
   }
   const brass: Geo[] = [];
@@ -251,7 +316,9 @@ const hypnosHead: ShapeFn = (p) => {
   const crown: Geo[] = [];
   for (let k = 0; k < 14; k++) { // the poppy crown: heads and seed-pods in a wreath
     const a = (k / 14) * Math.PI * 2;
-    const [x, z, y] = [Math.sin(a) * R * 0.95, Math.cos(a) * R * 0.88, cy0 + R * 1.08 + Math.cos(a) * R * 0.08];
+    const onBand = (b: number): [number, number, number] => [Math.sin(b) * R * 0.95, cy0 + R * 1.08 + Math.cos(b) * R * 0.08, Math.cos(b) * R * 0.88];
+    const [x, y, z] = onBand(a);
+    crown.push(bar(onBand(a), onBand(a + Math.PI / 7), R * 0.09, R * 0.09, mul(stone, 0.96))); // the band it is bound on, clear of his brow and round into the locks
     crown.push(k % 2 ? turned([[0.001, 0], [R * 0.13, R * 0.08], [R * 0.11, R * 0.2], [R * 0.06, R * 0.24]], x, y, z, mul(stone, 1.02), 8) : ball(R * 0.15, x, y + R * 0.05, z, mul(stone, 1.04), 0.6, 1));
     for (let j = 0; j < 4 && k % 2 === 0; j++) crown.push(ball(R * 0.08, x + Math.sin(j * 1.57) * R * 0.12, y + R * 0.08, z + Math.cos(j * 1.57) * R * 0.12, mul(stone, 1.06), 0.4, 0));
   }
@@ -343,17 +410,18 @@ const sheets: ShapeFn = (p) => {
   const leaves: Geo[] = [];
   const staves: Geo[] = [];
   const n = 5 + Math.floor(rng() * 4);
-  for (let k = 0; k < n; k++) {
-    const x = (rng() - 0.5) * p.w * 1.6, z = (rng() - 0.5) * p.d * 1.6, ry = rng() * Math.PI, y = 0.003 + k * 0.0026;
-    leaves.push(bx(0.22, 0.004, 0.3, x, y, z, mix(PAPER, [0.78, 0.72, 0.58], rng()), ry));
-    if (rng() < 0.6) {
-      const c = Math.cos(ry), sn = Math.sin(ry);
-      for (let l = 0; l < 4; l++) {
-        const along = -0.1 + l * 0.065; // a stave across the sheet, in its own frame
-        staves.push(bx(0.17, 0.002, 0.006, x + sn * along, y + 0.0035, z + c * along, [0.2, 0.18, 0.16], ry));
-      }
+  const flat = Array.from({ length: n }, () => ({ x: (rng() - 0.5) * p.w * 1.6, z: (rng() - 0.5) * p.d * 1.6, r: 0.18, ry: rng() * Math.PI, c: rng(), stave: rng() < 0.6 }));
+  const on = layers(flat); // (2026-12-22: each on those it fell on; they lay in one another's plane, and half of them under the floor)
+  flat.forEach(({ x, z, ry, c, stave }, k) => {
+    const y = floorOf(p) + 0.005 + on[k]! * 0.0055;
+    leaves.push(bx(0.22, 0.004, 0.3, x, y, z, mix(PAPER, [0.78, 0.72, 0.58], c), ry));
+    if (!stave) return;
+    const [cos, sin] = [Math.cos(ry), Math.sin(ry)];
+    for (let l = 0; l < 4; l++) {
+      const along = -0.1 + l * 0.065; // a stave across the sheet, in its own frame
+      staves.push(bx(0.17, 0.002, 0.006, x + sin * along, y + 0.0035, z + cos * along, [0.2, 0.18, 0.16], ry));
     }
-  }
+  });
   return [P('wood', ...leaves), P('trim', ...staves)];
 };
 
@@ -366,8 +434,8 @@ const telescope: ShapeFn = (p) => {
   const h = p.h;
   const legs: Geo[] = [0, 1, 2].map((k) => rod([Math.sin(k * 2.094) * p.w * 0.9, 0, Math.cos(k * 2.094) * p.d * 0.9], [0, h * 0.62, 0], 0.022, [0.24, 0.16, 0.1], 6));
   const brass: Geo[] = [cy(0.05, 0.05, 0.1, 0, h * 0.6, 0, mul(BRASS, 0.8), 10)];
-  const [a, b]: [[number, number, number], [number, number, number]] = [[0, h * 0.62, -0.55], [0, h * 0.98, 0.55]];
-  brass.push(rod(a, b, 0.045, BRASS, 12, 0.06), rod([0, h * 0.62 + 0.02, -0.55], [0, h * 0.6, -0.7], 0.03, mul(BRASS, 0.7), 10, 0.03));
+  const [a, b]: [[number, number, number], [number, number, number]] = [[0, h * 0.42 + 0.14, -0.55], [0, h * 0.78 + 0.14, 0.55]]; // balanced on the tripod's head (2026-12-22: it lay a foot over it)
+  brass.push(rod(a, b, 0.045, BRASS, 12, 0.06), rod([0, a[1] + 0.02, -0.55], [0, a[1] - h * 0.02, -0.7], 0.03, mul(BRASS, 0.7), 10, 0.03));
   for (const t of [0.2, 0.5, 0.8]) brass.push(rod([0, a[1] + (b[1] - a[1]) * t - 0.012, a[2] + (b[2] - a[2]) * t - 0.012], [0, a[1] + (b[1] - a[1]) * t + 0.012, a[2] + (b[2] - a[2]) * t + 0.012], 0.065, mul(BRASS, 0.7), 12));
   return [P('wood', ...legs), P('metal', ...brass)];
 };
@@ -386,11 +454,12 @@ const sculptStand: ShapeFn = (p) => {
 const splinters: ShapeFn = (p) => {
   const rng = createRng(p.seed * 71 + 3);
   const boards: Geo[] = [];
+  const [foot, lean] = [floorOf(p), (): number => (rng() - 0.5) * 0.09]; // (2026-12-22: each lies a little out of true on what is under it: all dead level, they lay in one another's plane and in the floor's)
   for (let k = 0; k < 7; k++) {
     const len = 0.8 + rng() * 1.4;
-    boards.push(bx(0.16 + rng() * 0.1, 0.025, len, (rng() - 0.5) * p.w * 1.6, 0.0125 + k * 0.004, (rng() - 0.5) * p.d * 1.4, mix(PINE, [0.3, 0.26, 0.2], rng()), rng() * Math.PI));
+    boards.push(bx(0.16 + rng() * 0.1, 0.025, len, (rng() - 0.5) * p.w * 1.6, foot + 0.016 + k * 0.006, (rng() - 0.5) * p.d * 1.4, mix(PINE, [0.3, 0.26, 0.2], rng()), rng() * Math.PI, lean(), lean()));
   }
-  for (let k = 0; k < 9; k++) boards.push(bx(0.03, 0.02, 0.3 + rng() * 0.5, (rng() - 0.5) * p.w * 1.8, 0.01 + k * 0.003, (rng() - 0.5) * p.d * 1.6, mix(PINE, [0.4, 0.34, 0.26], rng()), rng() * Math.PI));
+  for (let k = 0; k < 9; k++) boards.push(bx(0.03, 0.02, 0.3 + rng() * 0.5, (rng() - 0.5) * p.w * 1.8, foot + 0.012 + (k % 4) * 0.006, (rng() - 0.5) * p.d * 1.6, mix(PINE, [0.4, 0.34, 0.26], rng()), rng() * Math.PI, lean(), lean()));
   return [P('wood', ...boards)];
 };
 
@@ -398,7 +467,7 @@ export const SHAPES: Readonly<Record<string, ShapeFn>> = {
   lb_telescope: withLight(telescope, 'window', 3.0), lb_sculpt_stand: withLight(sculptStand, 'window', 3.6), lb_sheets_sill: withLight(sheets, 'sigil', 3.1, 0.9), lb_splinters: withLight(splinters, 'sigil', 3.0, 0.9),
   lb_bottle_table: bottleTable, lb_idol_stone: idolStone, lb_gnarled_tree: gnarledTree, lb_gold_chest: goldChest,
   lb_gold_pedestal: goldPedestal,
-  lb_folios: folios, lb_ooze: ooze,
+  lb_folios: folios, lb_ooze: ooze, lb_pen: pen,
   lb_buried_boxes: buriedBoxes,
   lb_hypnos_head: hypnosHead, lb_marble_block: marbleBlock, lb_couch: couch,
   lb_viol_rack: violRack, lb_iron_bed: ironBed, lb_washstand: washstand, lb_sheets: sheets,

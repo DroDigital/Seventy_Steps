@@ -41,7 +41,7 @@ interface View {
 
 const ease = (k: number): number => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
 // Keep the original painted pattern on the hardware, but give its highlights the iron finish.
-const barOptions = { texture: 'wood', seed: 8, vertexColors: true, vary: 0.4 } as const;
+const barOptions = { texture: 'wood', seed: 8, vertexColors: true, vary: 0.4, vertexSnap: false } as const;
 let beamMaterial: THREE.ShaderMaterial | undefined;
 let ironMaterial: THREE.ShaderMaterial | undefined;
 const WOOD: [number, number, number] = [0.72, 0.56, 0.4];

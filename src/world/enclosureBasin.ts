@@ -12,7 +12,7 @@ import { hash2 } from '../core/rng';
 import { HOUSE, type House } from '../data/arenaHouses';
 import { WORLD } from '../data/tuning';
 import { STAKE, type Enclosure, type EnclosureSite, type Living } from './enclosure';
-import { facing, gatePiece, tower, towerHalf } from './houseParts';
+import { apartTowers, facing, gatePiece, tower, towerHalf } from './houseParts';
 import { inwardOf, runner } from './houseRuns';
 import type { SetLook } from './props';
 import { polygonFootprint } from './sitePads';
@@ -29,7 +29,6 @@ export function planBasin(h: House, boss: string, s: EnclosureSite): Enclosure {
   const centre = { x: s.x, z: s.z };
   const lateral = h.gate.width / 2 + towerHalf(h) - HOUSE.lap; // the gate's flanking towers' middles: they lap a little over its opening
   const runs = runner(h, s.y);
-  const props = runs.props;
 
   const long = ahead + behind; // the half ellipse: `long` back from the dam, `side` either way along it
   const bank: XZ[] = Array.from({ length: ARC + 1 }, (_, i) => {
@@ -51,7 +50,7 @@ export function planBasin(h: House, boss: string, s: EnclosureSite): Enclosure {
     dam(c1, side, bankNormals[0], damIn);
     const mid = put(ahead, spill.at);
     const look: SetLook = { id: 'house_spill', scale: 1, tint: h.tint, glow: h.glow, round: false, wallSpan: { min: -spill.width / 2, max: spill.width / 2 } };
-    props.push({ kind: 'set', x: mid.x, y: s.y, z: mid.z, w: spill.width / 2 + 0.6, d: h.thick / 2, h: h.height, yaw: facing({ x: -f.x, z: -f.z }), seed: 3600, set: look });
+    runs.props.push({ kind: 'set', x: mid.x, y: s.y, z: mid.z, w: spill.width / 2 + 0.6, d: h.thick / 2, h: h.height, yaw: facing({ x: -f.x, z: -f.z }), seed: 3600, set: look });
     const lip = put(ahead + h.thick / 2 + 0.3, spill.at);
     living.push({ kind: 'spill', x: lip.x, y: s.y, z: lip.z, top: h.height - 0.6, width: spill.width - 1.2, face: f });
   } else {
@@ -62,14 +61,11 @@ export function planBasin(h: House, boss: string, s: EnclosureSite): Enclosure {
     runs.run(bank[i], bank[i + 1], bankNormals[i], { from: bankNormals[i - 1] ?? damIn, to: bankNormals[i + 1] ?? damIn });
   }
   const yaw = facing({ x: -f.x, z: -f.z });
-  for (const c of [side, -side]) {
-    const at = put(ahead, c);
-    props.push(tower(h, s.y, at.x, at.z, yaw, h.tower.height, 2500 + props.length, h.tower.lit)); // a tower where the dam meets the bank
-  }
-  for (const sign of [-1, 1]) {
-    const at = put(ahead, sign * lateral);
-    props.push(tower(h, s.y, at.x, at.z, yaw, h.gate.flank, 3000 + sign, true)); // the gate's two towers, each with its fire
-  }
+  const towers = [
+    ...[side, -side].map((c, i) => { const at = put(ahead, c); return tower(h, s.y, at.x, at.z, yaw, h.tower.height, 2500 + i, h.tower.lit); }), // a tower where the dam meets the bank
+    ...[-1, 1].map((sign) => { const at = put(ahead, sign * lateral); return tower(h, s.y, at.x, at.z, yaw, h.gate.flank, 3000 + sign, true); }), // the gate's two towers, each with its fire
+  ];
+  const props = [...apartTowers(runs.props, towers), ...towers];
 
   const gate = put(ahead, 0);
   const wallLine = polygonFootprint(bank); // the bank, from the dam's one end to its other, closed by the dam: the wall's middle all round

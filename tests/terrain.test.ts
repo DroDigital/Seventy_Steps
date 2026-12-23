@@ -22,7 +22,7 @@ describe('terrain', () => {
       const rc = regionRect(r);
       for (let x = rc.x0 + 2; x < rc.x1; x += 16) for (let z = rc.z0 + 2; z < rc.z1; z += 16) expect(surface(x, z), `${r.id} ${x},${z}`).toBeGreaterThan(WORLD.seaLevel + 0.5);
     }
-    expect(landHeight(128, -WORLD.coast - 1)).toBeCloseTo(WORLD.seaFloor); // south of the hub
+    for (let x = 32; x < 512; x += 16) expect(landHeight(x, -WORLD.chunk + 2), `${x}`).toBeLessThan(WORLD.seaFloor + 0.5); // south of the hub (2026-12-22: past its coast, by the end of the ring about the land)
     expect(landHeight(5000, 5000)).toBe(WORLD.seaFloor);
   });
 

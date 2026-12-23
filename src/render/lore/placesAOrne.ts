@@ -108,8 +108,8 @@ export function ornRack(p: Prop): Piece[] {
   const top = h - 0.42; // the board stands over the top shelf
   for (const x of [-w + post / 2, w - post / 2]) for (const z of [-d + post / 2, d - post / 2]) wood.push(bx(post, top + 0.04, post, x, (top + 0.04) / 2, z, scaleRgb(oak, 0.85)));
   const shelves = [0.18, (top - 0.05) * 0.38, (top - 0.05) * 0.72, top - 0.03];
-  for (const y of shelves) wood.push(bx(w * 2, 0.05, d * 2, 0, y, 0, scaleRgb(oak, 0.95 + 0.1 * R(Math.round(y * 10)))));
-  wood.push(bx(w * 2 - post * 2, top - 0.2, 0.03, 0, (top - 0.2) / 2 + 0.2, -d + 0.03, scaleRgb(oak, 0.7))); // its back boards
+  for (const y of shelves) wood.push(bx(w * 2 - 0.03, 0.05, d * 2 - 0.03, 0, y, 0, scaleRgb(oak, 0.95 + 0.1 * R(Math.round(y * 10)))));
+  wood.push(bx(w * 2 - post * 2, top - 0.2, 0.03, 0, (top - 0.2) / 2 + 0.2, -d + 0.045, scaleRgb(oak, 0.7))); // its back boards, let in behind the shelves
   for (const e of [-1, 1]) wood.push(set(bx(0.04, Math.hypot(w * 2, top) * 0.96, 0.03, 0, 0, 0, scaleRgb(oak, 0.75)), 0, top / 2, -d + 0.06, 0, 0, e * Math.atan2(w * 2, top))); // a cross-brace
   // the board with its word, on two short posts over the top shelf
   const word = materia ? 'MATERIA' : 'CUSTODES';

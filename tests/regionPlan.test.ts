@@ -8,7 +8,8 @@ import { regionPlan } from '../src/world/regionPlan';
 import { segmentDistance, type Road } from '../src/world/roads';
 import { padDistance } from '../src/world/sitePads';
 import { createWorldCollision } from '../src/world/worldCollision';
-import { DIRS, rectDistance, regionAt } from '../src/world/worldMap';
+import { standable } from '../src/world/terrain';
+import { DIRS, realmAt, rectDistance } from '../src/world/worldMap';
 
 const roadDistance = (roads: readonly Road[], x: number, z: number): number =>
   Math.min(...roads.flatMap((r) => r.pts.slice(1).map((p, i) => segmentDistance(x, z, r.pts[i], p) - r.width / 2)));
@@ -24,7 +25,7 @@ describe('region plans', () => {
         const pos = { x: s.at.x, y: world.ground(s.at.x, s.at.z), z: s.at.z };
         resolveCapsule(world, pos, 0.45, 1.8);
         if (Math.hypot(pos.x - s.at.x, pos.z - s.at.z) > 0.01) bad.push(`${s.id} (${s.entity}) stands in something`);
-        if (regionAt(s.at.x, s.at.z)?.id !== r.id) bad.push(`${s.id} strays out of ${r.id}`);
+        if (realmAt(s.at.x, s.at.z)?.id !== r.id || !standable(s.at.x, s.at.z)) bad.push(`${s.id} strays out of ${r.id}`); // (2026-12-23: a secret by the sea is guarded on its realm's strand)
         for (const p of [...w.signs.map((x) => x.rest), ...w.gates.map((g) => g.arrive)]) if (Math.hypot(p.x - s.at.x, p.z - s.at.z) < 25) bad.push(`${s.id} is posted by a sign or gate`);
       }
     }

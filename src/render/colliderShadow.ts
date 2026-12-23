@@ -7,6 +7,7 @@
  */
 
 import * as THREE from 'three';
+import type { V3 } from '../core/geom';
 import type { Collider } from '../world/colliders';
 
 /** The vertex shader of the shadow passes' own materials: a body's position in the light's clip, and, for an instanced mesh, by its instance's matrix. */
@@ -57,6 +58,14 @@ export function solidOf(c: Collider): { corners: number[]; faces: number[] } {
     }
   }
   return { corners, faces };
+}
+
+/** How far a collider's solid reaches from a point along a direction (a unit vector), metres. */
+export function reachAlong(c: Collider, from: V3, dir: V3): number {
+  const { corners } = solidOf(c);
+  let most = 0;
+  for (let i = 0; i < corners.length; i += 3) most = Math.max(most, (corners[i]! - from.x) * dir.x + (corners[i + 1]! - from.y) * dir.y + (corners[i + 2]! - from.z) * dir.z);
+  return most;
 }
 
 /** One mesh of the solids of `colliders`, for the lantern's map alone; null when there are none. */

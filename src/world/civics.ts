@@ -122,14 +122,6 @@ function tower(s: CivicSite, rng: Rng, style: HouseStyle): Prop[] {
   return out;
 }
 
-/** A landing: two rows of piles running out from the street, planks fallen among them. */
-function wharf(s: CivicSite, rng: Rng): Prop[] {
-  const out: Prop[] = [];
-  for (let k = 0; k < 5; k++) for (const x of [-1.7, 1.7]) if (rng() > 0.12) out.push(at(s, rng, 'stump', x + (rng() - 0.5) * 0.3, -7 + k * 3.4, 0, [0.24, 0, 1.1 + 0.9 * rng()]));
-  for (let k = 0; k < 3; k++) out.push(at(s, rng, 'log', (rng() - 0.5) * 2, -5.5 + k * 4.6, Math.PI / 2 + (rng() - 0.5) * 0.5));
-  return out;
-}
-
 /** A huddle of small houses about a yard, their doors to it. */
 function cots(s: CivicSite, rng: Rng, style: HouseStyle): Prop[] {
   const out: Prop[] = [];
@@ -150,7 +142,7 @@ export function civicProps(s: CivicSite, style: HouseStyle): Prop[] {
     case 'manse': return manse(s, rng, built);
     case 'green': return green(s, rng);
     case 'tower': return tower(s, rng, built);
-    case 'wharf': return wharf(s, rng);
+    case 'wharf': return []; // (its ground is kept here; its pier and what lies about it are the harbour's, world/piers.ts, laid once the town is)
     case 'cots': return cots(s, rng, built);
   }
 }

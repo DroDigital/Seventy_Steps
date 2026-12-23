@@ -4,7 +4,6 @@ import type { ModelInfo } from './index';
 
 export const WEB_INFO: Readonly<Record<string, ModelInfo>> = {
   wk_coffin: { kit: 'kenney', x0: -0.719, x1: 0.719, y0: 0.0, y1: 0.501, z0: -1.05, z1: 1.05, round: false, tris: 216, solids: [[0.0,0.0,0.719,1.05,0.0,0.501]] },
-  wk_skeleton: { kit: 'kenney', x0: -0.978, x1: 0.978, y0: 0.0, y1: 1.8, z0: -0.406, z1: 0.406, round: false, tris: 658, solids: [] },
   wk_crypt: { kit: 'kenney', x0: -3.145, x1: 3.145, y0: 0.0, y1: 3.4, z0: -4.08, z1: 4.08, round: false, tris: 626, solids: [[0.0,0.0,3.145,4.08,0.0,3.4]] },
   wk_cross: { kit: 'kenney', x0: -0.48, x1: 0.48, y0: 0.0, y1: 2.0, z0: -0.352, z1: 0.352, round: false, tris: 192, solids: [[0.0,0.0,0.48,0.352,0.0,2.0]] },
   wk_keeper: { kit: 'kenney', x0: -0.988, x1: 0.988, y0: 0.0, y1: 2.1, z0: -0.654, z1: 0.654, round: false, tris: 1141, solids: [[0.0,0.0,0.988,0.654,0.0,2.1]] },
@@ -21,7 +20,7 @@ export const WEB_INFO: Readonly<Record<string, ModelInfo>> = {
   wk_knight: { kit: 'oga', x0: -0.52, x1: 0.52, y0: 0.0, y1: 2.6, z0: -0.577, z1: 0.577, round: false, tris: 699, solids: [[0.0,0.0,0.52,0.577,0.0,2.6]] },
   wk_statue: { kit: 'kenney', x0: -0.681, x1: 0.681, y0: 0.0, y1: 2.6, z0: -0.681, z1: 0.681, round: false, tris: 549, solids: [[0.0,0.0,0.681,0.681,0.0,2.6]] },
   wk_well: { kit: 'quaternius', x0: -0.69, x1: 0.69, y0: 0.0, y1: 2.6, z0: -1.044, z1: 1.044, round: true, tris: 1100, solids: [[0.0,0.0,0.69,1.044,0.0,2.6]] },
-  wk_candelabrum: { kit: 'quaternius', x0: -0.56, x1: 0.56, y0: 0.0, y1: 2.2, z0: -0.541, z1: 0.541, round: false, tris: 700, solids: [[0.0,0.0,0.56,0.541,0.0,2.2]], anchors: [[0.0,2.28,0.0],[0.46,1.98,0.0],[-0.46,1.98,0.0],[0.0,1.98,0.42],[0.0,1.98,-0.42]] },
+  wk_candelabrum: { kit: 'quaternius', x0: -0.56, x1: 0.56, y0: 0.0, y1: 2.2, z0: -0.541, z1: 0.541, round: false, tris: 700, solids: [[0.0,0.0,0.56,0.541,0.0,2.2]], anchors: [[0.0,2.14,0.0,0.0],[0.44,1.97,0.0,0.0],[-0.435,1.97,0.005,0.0],[0.01,1.97,0.425,0.0],[0.015,1.97,-0.42,0.0]] },
   wk_generator: { kit: 'kenney', x0: -1.5, x1: 1.5, y0: 0.0, y1: 2.049, z0: -1.95, z1: 1.95, round: false, tris: 126, solids: [[0.0,0.0,1.5,1.95,0.0,2.049]] },
   wk_pipe_ring: { kit: 'kenney', x0: -1.208, x1: 1.208, y0: 0.0, y1: 3.4, z0: -1.308, z1: 1.308, round: false, tris: 190, solids: [[0.0,0.0,1.208,1.308,0.0,3.4]] },
   wk_tank: { kit: 'kenney', x0: -2.196, x1: 2.196, y0: 0.0, y1: 2.8, z0: -2.4, z1: 2.4, round: true, tris: 566, solids: [[0.0,0.0,2.196,2.4,0.0,2.8]] },

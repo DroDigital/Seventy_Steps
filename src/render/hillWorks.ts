@@ -14,14 +14,22 @@ import type { DungeonLayout } from '../world/dungeonKit';
 import { MOUTH_PIER, MOUTH_SIDE, mouthRun } from '../world/hillParts';
 import { crestOf, cutAt, HILL, riseAt, type Hill, type HillMouth } from '../world/moundHill';
 import { DIRS } from '../world/worldMap';
+import { cutAway } from './cutAway';
+import { insideOf } from './dungeonShell';
+import { emptyOut } from './hallWalls';
+import { hangLamp } from './hangLamp';
+import { candleLantern } from './lampForms';
 import { box, groundShade } from './meshKit';
 import { scaleRgb, type Rgb } from './palette';
 import { lump, roughen } from './propKit';
 import type { PropMat } from './propShapes';
-import { block, cone, DARK, drum, gable, IRON, rnd, TIMBER } from './workKit';
+import { block, DARK, drum, gable, IRON, rnd, TIMBER } from './workKit';
 import type { LightSpot } from './worldLights';
 
-export interface HillWorks { groups: Map<PropMat, THREE.BufferGeometry[]>; lights: LightSpot[] }
+/** `groups`: what is built there; `hung`: a lantern's parts, which move of themselves and so are drawn on their own. */
+export interface HillWorks { groups: Map<PropMat, THREE.BufferGeometry[]>; hung: { mat: PropMat; geo: THREE.BufferGeometry }[]; lights: LightSpot[] }
+
+const LAMP_MAT = { iron: 'metal', glassware: 'glassware', faint: 'wax' } as const;
 
 const PLAIN: BarrowLook = { front: 'trilith', wings: 'slabs', stuff: 'rock', tint: [0.5, 0.5, 0.48] };
 const GAIN = 1.5; // the textures average about half brightness
@@ -31,7 +39,6 @@ const THICK = 0.8;
 /** What one mouth, or one crown, is built of, in its own frame. */
 class Works {
   readonly parts = new Map<PropMat, THREE.BufferGeometry[]>();
-  readonly lamps: [number, number, number][] = [];
   constructor(readonly look: BarrowLook, readonly rng: Rng, readonly seed: number) {}
   /** The masonry's own colour, `k` times as bright, no two blocks quite alike. */
   tone(k = 1, spread = 0.16): Rgb {
@@ -112,7 +119,7 @@ const FRONTS: Readonly<Record<BarrowLook['front'], (w: Works) => void>> = {
   mausoleum(w) {
     const top = 4.3;
     for (const s of [-1, 1]) {
-      w.dressed(1.95, top, THICK, s * 3.05, 0, Z, 0.95);
+      w.dressed(1.98, top, THICK, s * 3.05, 0, Z, 0.95); // (its inner face a finger before the porch's, not in it)
       w.dressed(2.1, 0.5, THICK + 0.3, s * 3.05, -0.1, Z, 0.8, 'stone');
       for (const x of [2.42, 3.72]) { // a pilaster at each edge of the pier, its foot and its capital
         w.dressed(0.5, top - 0.75, THICK + 0.32, s * x, 0.4, Z, 1.12, 'stone');
@@ -139,7 +146,7 @@ const FRONTS: Readonly<Record<BarrowLook['front'], (w: Works) => void>> = {
       for (const y of [0, 0.9, 1.8, 2.7, 3.6]) w.dressed(y % 1.8 ? 0.75 : 0.5, 0.88, THICK + 0.14, s * (R + 0.18), y, Z, 1.12, 'stone'); // quoins about the door
       for (const x of [3.6, 4.75]) w.add('stone', box(0.5, 1.95, THICK + 0.1, s * x, 3.1, Z, w.tone(1.14)), box(0.2, 1.6, THICK + 0.14, s * x, 3.1, Z, DARK)); // "only high narrow slits for windows"
     }
-    w.dressed(4.6, top - 4.1, THICK, 0, 4.1, Z, 0.98);
+    w.dressed(4.2, top - 4.1, THICK, 0, 4.1, Z, 0.98);
     w.add('wood', block(5.6, 0.5, THICK + 0.24, 0, 3.85, Z, scaleRgb(TIMBER, 1.5)));
     const [run, rise] = [4.1, 2];
     w.add('shingle', block(12.4, 0.2, Math.hypot(run, rise), 0, 0, 0, scaleRgb([0.4, 0.41, 0.44], GAIN)).rotateX(Math.atan2(rise, run)).translate(0, top + rise / 2 - 0.05, Z + 0.7 - run / 2));
@@ -230,7 +237,7 @@ function wings(w: Works, run: number, top: (a: number, o: number) => number): vo
       const o = from + (k + 0.5) * long;
       const a = cutAt(o);
       const h = Math.max(0.55, Math.min(4.6, Math.max(top(s * (a + 0.7), o - long / 2), top(s * (a + 1.1), o)) + 0.28));
-      const len = long / Math.cos(slope) + 0.06;
+      const len = long / Math.cos(slope); // (end to end: they ran three centimetres into one another, and where two tones of stone lay in one plane there it flickered: tests/landFights.test.ts)
       if (kind === 'ashlar') {
         for (const [geoH, y, d, tone, mat] of [[h + 0.4, -0.4, 0.8, 0.95, w.look.stuff], [0.2, h, 1.02, 1.14, 'stone']] as const) {
           w.add(mat, block(d, geoH, len, 0, y + geoH / 2, 0, w.tone(tone)).rotateY(s * slope).translate(s * (a + 0.4), 0, o));
@@ -350,10 +357,9 @@ export function hillWorks(d: DungeonLayout, h: Hill): HillWorks {
   const look = BARROWS[d.def.id] ?? PLAIN;
   const groups: HillWorks['groups'] = new Map();
   const lights: LightSpot[] = [];
+  const hung: HillWorks['hung'] = [];
   const set = (w: Works, x: number, y: number, z: number, yaw: number): void => {
     for (const [mat, geos] of w.parts) for (const g of geos) (groups.get(mat) ?? groups.set(mat, []).get(mat)!).push(g.rotateY(yaw).translate(x, y, z));
-    const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
-    for (const [a, up, o] of w.lamps) lights.push({ x: x + a * c + o * s, y: y + up, z: z - a * s + o * c, kind: 'lamp' });
   };
   h.mouths.forEach((m: HillMouth, q) => {
     const n = DIRS[m.side];
@@ -363,10 +369,12 @@ export function hillWorks(d: DungeonLayout, h: Hill): HillWorks {
     porch(w);
     FRONTS[look.front](w);
     wings(w, mouthRun(h, m), (a, o) => riseAt(h, m.x + a * c + o * s, m.z - a * s + o * c));
-    if (look.lamp) { // an iron bracket and its lantern beside the way in
-      w.add('metal', box(0.08, 0.08, 0.7, 2.75, 3.35, Z + THICK / 2 + 0.35, IRON), box(0.05, 0.3, 0.05, 2.75, 3.2, Z + THICK / 2 + 0.62, IRON), box(0.34, 0.06, 0.34, 2.75, 3.04, Z + THICK / 2 + 0.62, IRON), box(0.28, 0.05, 0.28, 2.75, 2.6, Z + THICK / 2 + 0.62, IRON), cone(0.26, 0.2, 4, 3.06, IRON, Math.PI / 4).translate(2.75, 0, Z + THICK / 2 + 0.62));
-      for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) w.add('metal', box(0.03, 0.42, 0.03, 2.75 + 0.12 * x, 2.82, Z + THICK / 2 + 0.62 + 0.12 * z, IRON));
-      w.lamps.push([2.75, 2.82, Z + THICK / 2 + 0.62]);
+    if (look.lamp) { // an iron bracket beside the way in, and the lantern that sways on it (2026-12-23: with a candle alight behind its panes: lampForms.ts)
+      const [x, y, z] = [2.75, 3.31, Z + THICK / 2 + 0.62];
+      w.add('metal', box(0.08, 0.08, 0.7, x, y + 0.04, z - 0.27, IRON), box(0.12, 0.34, 0.05, x, y - 0.06, Z + THICK / 2 + 0.02, IRON));
+      const lamp = emptyOut();
+      hangLamp(lamp, lights, candleLantern(1.3), [x, y, z], { pivot: [x, y, z], axis: [0, 0, 1], swing: 0.05, rate: 0.9, phase: q }, { x: m.x, y: d.base, z: m.z, yaw }, { mendsSanity: true }); // (in the open, as a street's)
+      hung.push(...(['iron', 'glassware', 'faint'] as const).flatMap((k) => lamp[k].map((geo) => ({ mat: LAMP_MAT[k], geo }))));
     }
     for (const geos of w.parts.values()) for (const g of geos) groundShade(g, 0.5, 1.5, [0.78, 1.02, 0.72]); // darker toward the ground, and green with its damp
     set(w, m.x, d.base, m.z, yaw);
@@ -381,5 +389,7 @@ export function hillWorks(d: DungeonLayout, h: Hill): HillWorks {
     CROWNS[look.crown](w, (x, z) => riseAt(h, at.x + x * c + z * s, at.z - x * s + z * c) - top);
     set(w, at.x, d.base + top, at.z, yaw);
   }
-  return { groups, lights };
+  const rooms = d.rooms.map(insideOf);
+  for (const [mat, geos] of groups) groups.set(mat, geos.flatMap((g) => cutAway(g, rooms) ?? [])); // (2026-12-23: a stone of Y'ha-nthlei's crest, a metre in its hill, came through the ceiling under it)
+  return { groups, hung, lights };
 }

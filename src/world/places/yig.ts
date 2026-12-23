@@ -84,7 +84,7 @@ export const yig: PlaceFn = (c: Court, h: House) => {
   }
 
   // the shrine in the coil: a raised floor, stairs from the court, four columns and a beam, a totem of masks, bones and a brazier
-  c.add('tp_floor', b + 3.2, 0, { ...SAND, stretch: [(w * 2) / 2.4, 0.4, 2.67], face: 'front', y: UP - 0.2, walk: true }); // (a floor of flags laid on the plateau)
+  c.add('tp_floor', b + 3.2, 0, { ...SAND, stretch: [(w * 2) / 2.4, 0.4, 2.67], face: 'front', y: UP, floor: UP, walk: true }); // (a floor of flags laid on the plateau; 2026-12-22: its face a hand's breadth proud of it, not a centimetre under)
   for (const [a, cc] of [[b + 0.9, -w + 0.9], [b + 0.9, w - 0.9], [b + 5.5, -w + 0.9], [b + 5.5, w - 0.9]] as const) column(c, a, cc, 1, { ...SAND, y: UP, s: 0.9 });
   c.run('tp_beam', [b + 0.9, -w + 0.4], [b + 0.9, w - 0.4], { ...SAND, y: 5.0 + UP });
   c.run('tp_beam', [b + 5.5, -w + 0.4], [b + 5.5, w - 0.4], { ...SAND, y: 5.0 + UP });

@@ -15,6 +15,7 @@ import { teleport } from '../src/systems/checkpoints';
 import { toggleMount } from '../src/systems/mounts';
 import { resolveCapsule, type Collider } from '../src/world/colliders';
 import { worldLayout } from '../src/world/placements';
+import { standable, strandAt } from '../src/world/terrain';
 import { createWorldCollision } from '../src/world/worldCollision';
 import { regionAt } from '../src/world/worldMap';
 import { scriptedGame } from './helpers';
@@ -22,15 +23,16 @@ import { scriptedGame } from './helpers';
 describe('fatal edges', () => {
   it('lets the investigator walk into a drop and off the land, and still stops everyone else', () => {
     const world = createWorldCollision();
-    // West of Arkham: x < -512 is owned by no region. A closed capsule is pushed back onto the land.
-    const open = { x: -520, y: 4, z: 220 };
+    // West of Arkham: x < -512 is owned by no region. A closed capsule out over the water is pushed back onto the last of the ground (2026-12-22: the coast's, past the border).
+    const open = { x: -565, y: 4, z: 220 };
     expect(regionAt(open.x, open.z)).toBeUndefined();
+    expect(standable(open.x, open.z)).toBe(false);
     resolveCapsule(world, open, PLAYER.radius, PLAYER.height, true);
-    expect(open.x).toBeCloseTo(-520);
-    const shut = { x: -520, y: 4, z: 220 };
+    expect(open.x).toBeCloseTo(-565);
+    const shut = { x: -565, y: 4, z: 220 };
     resolveCapsule(world, shut, PLAYER.radius, PLAYER.height);
-    expect(shut.x).toBeGreaterThanOrEqual(-512);
-    expect(regionAt(shut.x, shut.z)).toBeDefined();
+    expect(shut.x).toBeGreaterThan(-565);
+    expect(standable(shut.x, shut.z)).toBe(true);
 
     const hole = {
       colliders: [{ kind: 'box' as const, fall: true, min: { x: -2, y: -4, z: -2 }, max: { x: 2, y: 3, z: 2 } }],
@@ -104,13 +106,15 @@ describe('fatal edges', () => {
     expect(g.ecs.c.piece.get(door)!.seal.every((c) => !c.fall)).toBe(true);
   });
 
-  it('lets a mount take one step off the land, then stops', () => {
+  it('lets a mount take one step off the last of the ground, then stops', () => {
     const g = createWorldGame();
     g.world = { ground: () => 0, colliders: [], off: new Set(), contain: () => {} };
     g.overworld!.quests.set(MOUNT_QUEST, QUESTS[MOUNT_QUEST].stages.length);
-    // South edge of the university. z < 0 is owned by no region; east of the hub is still Providence.
-    teleport(g, { x: 256, z: 4, yaw: Math.PI });
-    expect(regionAt(256, 4)?.id).toBe('hub');
+    // South of the university. z < 0 is owned by no region, and its coast goes on to a brink or a beach (2026-12-22); east of the hub is still Providence.
+    let edge = 0;
+    while (standable(256, edge - 0.5)) edge -= 0.5;
+    expect(edge).toBeLessThan(-3);
+    teleport(g, { x: 256, z: edge + 4, yaw: Math.PI });
     for (const [id, bodyTr] of g.ecs.c.transform) if (id !== g.player.id) bodyTr.pos.x += 20000;
     expect(toggleMount(g)).toBe(true);
     g.player.mount.speed = 20;
@@ -120,7 +124,8 @@ describe('fatal edges', () => {
     m.face = Math.PI;
     movementSystem(g, 0.25);
     const at = g.ecs.c.transform.get(g.player.id)!.pos;
-    expect(regionAt(at.x, at.z)).toBeUndefined();
+    expect(standable(at.x, at.z)).toBe(false);
+    expect(at.z).toBeGreaterThan(edge - 6);
     expect(g.player.mount.speed).toBe(0);
   });
 });
@@ -266,8 +271,13 @@ describe('a ledge is a fall, not a wall of death (round 54)', () => {
   it('goes down the slope past the land\'s end into the sea, and falls only where the water is, not at the border (round 55)', () => {
     const g = createWorldGame();
     const tr = g.ecs.c.transform.get(g.player.id)!;
-    // West of Arkham: x < -512 is owned by no region, and the ground goes on, sinking to the sea floor over WORLD.coast metres.
-    const walk = { x: -500, z: 220 };
+    // West of Arkham: x < -512 is owned by no region, and the ground goes on (2026-12-22: to a cliff's brink in one place, tests/coastWalk.test.ts, and in another down a beach).
+    const beach = (z: number): boolean => {
+      let x = -512;
+      while (standable(x - 0.25, z)) x -= 0.25;
+      return x < -520 && [0.25, 1, 2, 3].every((d) => !strandAt(x - d, z)?.face);
+    };
+    const walk = { x: -500, z: Array.from({ length: 400 }, (_, k) => 60 + k).find(beach)! };
     tr.pos = { x: walk.x, y: g.world.ground(walk.x, walk.z), z: walk.z };
     tr.prev = { ...tr.pos };
     let crossed = -1;

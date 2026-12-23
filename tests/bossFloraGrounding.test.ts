@@ -30,6 +30,10 @@ function cornerGap(p: Prop): [number, number] {
   return [p.y - g0, p.y - low];
 }
 
+/** Whether it grows on the crown of a bank heaped there, and no higher than the bank is (2026-12-22: the weed of R'lyeh stood inside its mud; that nothing hangs in the air is asked of the faces themselves, tests/landFights.test.ts). */
+const onBank = (p: Prop, about: readonly Prop[]): boolean =>
+  about.some((q) => q.set?.id === 'px_dune' && Math.hypot(q.x - p.x, q.z - p.z) < 0.6 * Math.min(q.w, q.d) && p.y - surface(p.x, p.z) < q.h);
+
 beforeAll(loadFlora);
 
 describe('boss arena flora fidelity and grounding', () => {
@@ -68,7 +72,7 @@ describe('boss arena flora fidelity and grounding', () => {
       const boss = a.bosses[0]!;
       for (const p of a.decor) {
         const check = FLORA_KINDS.has(p.kind) || p.ground !== undefined || p.set?.id === 'nt_reed';
-        if (!check) continue;
+        if (!check || onBank(p, a.decor)) continue;
         const [cGap, maxGap] = cornerGap(p);
         expect(cGap, `${boss}: ${p.set?.id ?? p.kind} floating at centre (${cGap.toFixed(2)} m)`).toBeLessThanOrEqual(0.15);
         expect(maxGap, `${boss}: ${p.set?.id ?? p.kind} floating at rim (${maxGap.toFixed(2)} m)`).toBeLessThanOrEqual(0.55);

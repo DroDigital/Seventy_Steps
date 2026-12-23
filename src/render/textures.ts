@@ -161,7 +161,17 @@ export const PSX_KINDS: Partial<Record<TextureKind, string>> = { stone: 'stone',
  * axis where none runs through (the stone's courses do, its staggered heads do not). 2026-12-20: a floor's inlay lays its edges on them
  * (render/floorInlay.ts), so an inlay's edge and a joint a hand's breadth apart do not read as one line drawn twice.
  */
-export function psxJoints(kind: TextureKind, seed: number): { x: number[]; y: number[] } {
+export function psxJoints(kind: TextureKind, seed: number): Joints {
+  const key = `${kind}:${seed}`;
+  let known = JOINTS.get(key);
+  if (!known) JOINTS.set(key, (known = readJoints(kind, seed)));
+  return known;
+}
+
+type Joints = { readonly x: number[]; readonly y: number[] };
+const JOINTS = new Map<string, Joints>(); // (read once: every inlay and every doorway's sill of a dungeon asks)
+
+function readJoints(kind: TextureKind, seed: number): Joints {
   const pattern = PSX_KINDS[kind];
   if (!pattern) return { x: [], y: [] };
   const pat = psxPattern(pattern);

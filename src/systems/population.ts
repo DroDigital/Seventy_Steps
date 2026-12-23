@@ -12,7 +12,7 @@ import { getEntity } from '../data/registry';
 import { WORLD } from '../data/tuning';
 import { chunkContent, forgetChunks } from '../world/chunks';
 import { chunksAround, chunkSpan } from '../world/streaming';
-import { chunkKey, chunkOf, regionAt } from '../world/worldMap';
+import { chunkKey, chunkOf, realmAt } from '../world/worldMap';
 import { setArena } from './bossFight';
 import type { Game } from './components';
 import { spawnCreature } from './creatures';
@@ -34,7 +34,7 @@ export function populationSystem(g: Game): void {
     ow.chunk = key;
     ow.dirty = true;
     forgetChunks((cx, cz) => chunkSpan(cx, cz, pcx, pcz) <= WORLD.keep + 1);
-    const r = regionAt(pp.x, pp.z);
+    const r = realmAt(pp.x, pp.z);
     if (r && r.id !== ow.region) {
       ow.region = r.id;
       g.events.emit('RegionEntered', { region: r.id, name: r.name });

@@ -1,6 +1,7 @@
 /** Wisps that belong to a horse: parented to its body, neck or muzzle, and stirred every frame.
  * Spectral fire stays small and violet. A living horse only breathes. */
 import * as THREE from 'three';
+import { ADDED } from './blend';
 import { worldUniforms } from './worldMaterial';
 import type { Point } from './mountKit';
 
@@ -55,7 +56,7 @@ function material(style: number): THREE.ShaderMaterial {
       uFogColor: worldUniforms.uFogColor, uFogNear: worldUniforms.uFogNear, uFogFar: worldUniforms.uFogFar, uFogAmount: worldUniforms.uFogAmount,
     },
     vertexShader: VERT, fragmentShader: FRAG,
-    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+    transparent: true, ...ADDED, depthWrite: false, side: THREE.DoubleSide,
   });
 }
 

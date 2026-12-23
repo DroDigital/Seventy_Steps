@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { lightFlame } from '../src/render/lantern';
+import { lightFlame, wickFlame } from '../src/render/lantern';
+import { createLooseFires, putOutLooseFires } from '../src/render/looseFires';
 import { LANTERN_LIFE, gutterGain, kindleGain, lanternGain } from '../src/render/lanternLife';
 import { createWorldGame } from '../src/systems/game';
 import { setSanity } from '../src/systems/sanity';
@@ -120,5 +121,30 @@ describe('the lantern dims with sanity, gutters out when Unmoored, and catches a
     expect((mesh.material as THREE.ShaderMaterial).uniforms.uEmissive.value).toBeCloseTo(0.4);
     lightFlame(mesh, 0);
     expect(mesh.visible).toBe(false);
+  });
+
+  it('burns the game\'s own flame on its wick, not the teardrop it was baked with: lower as the mind fails, and none when it is out', () => {
+    const scene = new THREE.Scene();
+    const fires = createLooseFires(scene);
+    const geo = (scene.children[0] as THREE.Mesh).geometry as THREE.InstancedBufferGeometry;
+    const hip = new THREE.Group();
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.ShaderMaterial({ uniforms: { uEmissive: { value: 1 } } }));
+    hip.position.set(3, 1.1, -2);
+    hip.add(mesh);
+    const lit = (gain: number): { x: number; y: number; h: number } | null => {
+      wickFlame(mesh, gain, 0.3);
+      expect(mesh.visible, 'the teardrop').toBe(false);
+      fires.update(new THREE.Vector3(0, 1.6, 0), 1);
+      const f = geo.getAttribute('aFlame');
+      return geo.instanceCount ? { x: f.getX(0), y: f.getY(0), h: f.getW(0) } : null;
+    };
+    const whole = lit(1)!;
+    expect(whole.x).toBeCloseTo(3, 5);
+    expect(whole.y, 'its foot is on the wick, under the middle of the light').toBeLessThan(1.1);
+    expect(whole.y).toBeGreaterThan(1.02);
+    expect(whole.y + whole.h, 'and it stands within the lantern').toBeLessThan(1.1 + 0.14);
+    expect(lit(0.3)!.h).toBeLessThan(whole.h * 0.75);
+    expect(lit(0)).toBeNull();
+    putOutLooseFires();
   });
 });

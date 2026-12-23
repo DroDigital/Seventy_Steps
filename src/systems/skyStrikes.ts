@@ -8,7 +8,7 @@
 
 import type { V3 } from '../core/geom';
 import { SIM, SKY_STRIKE, WORLD } from '../data/tuning';
-import { roofedAt, inDungeon } from '../world/terrain';
+import { roofedAt, inDungeon, standable } from '../world/terrain';
 import { blast } from './blasts';
 import { isAbsent, type Game } from './components';
 
@@ -59,7 +59,7 @@ function aim(g: Game): V3 | null {
     const d = reach[0] + (reach[1] - reach[0]) * Math.sqrt(g.rng());
     const x = centre.x + Math.sin(a) * d;
     const z = centre.z + Math.cos(a) * d;
-    if (inDungeon(x, z) || roofedAt(x, z)) continue;
+    if (inDungeon(x, z) || roofedAt(x, z) || !standable(x, z)) continue; // (nor a cliff's face: no ring lies on one)
     const y = g.world.ground(x, z);
     if (y <= WORLD.seaLevel + 0.4) continue; // the shallows and the seabed: a bolt there is a ring no one sees
     return { x, y, z };

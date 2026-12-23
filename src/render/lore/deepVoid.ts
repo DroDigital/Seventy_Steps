@@ -13,7 +13,9 @@ import type { Rgb } from '../palette';
 import { scaleRgb } from '../palette';
 import { ball, cube, cyl, frame, hoop, limb, rnd, stand, type Frame, type G } from './deepKit';
 import { cloaked } from './deepFigures';
-import { TOP, beyond, clearOfWays, crown, freeOf, stump, type Sky } from './deepSkyline';
+import { beyond, clearOfWays, crown, freeOf, takeSpot, type Sky } from './deepSkyline';
+import { wallFoot } from '../ruinTops';
+import { onTop } from '../ruinWay';
 
 const SLATE: Rgb = [0.3, 0.3, 0.38];
 const PALE: Rgb = [0.78, 0.84, 1.05];
@@ -75,9 +77,11 @@ function splinters(x: RoomCtx, f: Frame): void {
     const [u, v] = side === 'f' ? [t, f.half] : [side === 'l' ? -f.half : f.half, t];
     if (!clearOfWays(x, u, v)) continue;
     const tall = 3 + rnd(k, 2) * 5;
-    const turn = (g: G): G => g.rotateZ((rnd(k, 3) - 0.5) * 0.7).rotateY(rnd(k, 4) * 3).translate(u, TOP - 0.1 + tall / 2, v);
-    f.put('wall', [...stump(x, u, v, SLATE), turn(cube(1.6, tall, 0.2, 0, 0, 0, scaleRgb(SLATE, 0.6)))]);
-    f.put('shine', turn(cube(1.3, tall - 0.4, 0.06, 0, 0, 0.13, [0.62, 0.68, 0.86])));
+    const y = wallFoot(x, u, v, 0.5) - 0.32; // (tipped: its foot sunk that much deeper)
+    takeSpot(x, u, v);
+    const turn = (g: G): G => g.rotateZ((rnd(k, 3) - 0.5) * 0.7).rotateY(rnd(k, 4) * 3).translate(u, y + tall / 2, v);
+    f.put('wall', onTop(turn(cube(1.6, tall, 0.2, 0, 0, 0, scaleRgb(SLATE, 0.6)))));
+    f.put('shine', onTop(turn(cube(1.3, tall - 0.4, 0.06, 0, 0, 0.13, [0.62, 0.68, 0.86]))));
   }
 }
 

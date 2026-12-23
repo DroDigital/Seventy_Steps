@@ -11,7 +11,7 @@
 import { t } from '../core/i18n';
 import type { XZ } from '../core/geom';
 import { worldLayout } from '../world/placements';
-import { regionAt } from '../world/worldMap';
+import { realmAt } from '../world/worldMap';
 import type { Game } from './components';
 
 export const DEMO = {
@@ -23,10 +23,10 @@ export const DEMO = {
   noticeFrames: 240, // the refusal is said at most once in four seconds
 } as const;
 
-/** Whether the demo lets the investigator stand at `at`. The full game lets them stand anywhere; off the land is for the falls to judge. */
+/** Whether the demo lets the investigator stand at `at`: on its realms and their coasts. The full game lets them stand anywhere; out at sea is for the falls to judge. */
 export function demoAllows(g: Game, at: XZ): boolean {
   if (!g.demo) return true;
-  const r = regionAt(at.x, at.z);
+  const r = realmAt(at.x, at.z);
   return !r || DEMO.regions.has(r.id);
 }
 

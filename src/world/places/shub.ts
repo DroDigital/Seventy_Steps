@@ -13,7 +13,7 @@
 import { HOUSE, type House } from '../../data/arenaHouses';
 import type { PlaceFn } from '../enclosurePlace';
 import type { Court, Put } from '../placeKit';
-import { bearing, polar, wallAbout } from './common';
+import { bearing, polar, wallAbout, within } from './common';
 
 const BARK: Put = { tint: [0.42, 0.3, 0.3], keep: 0.5 };
 const WOOD: Put = { tint: [0.3, 0.24, 0.26], keep: 0.35 };
@@ -78,7 +78,7 @@ export const shub: PlaceFn = (c: Court, h: House) => {
     const th = ((i + 0.2) * 2 * Math.PI) / 15 + 0.2;
     if (bearing(th) < 0.5) continue;
     const [a, cc] = at(th, -5.2 - (i % 3) * 0.9);
-    c.add('px_root', a, cc, { ...BARK, face: 'in', turn: 90 + (i % 2 ? 22 : -22), s: 0.62 + (i % 3) * 0.12, stretch: [1, 0.8, 1], walk: true });
+    c.add('px_root', a, cc, { ...BARK, face: 'in', turn: 90 + (i % 2 ? 22 : -22), s: 0.62 + (i % 3) * 0.12, stretch: [1, Math.hypot(a, cc) < c.R + 4 ? 0.2 : 0.8, 1], walk: true }); // (2026-12-22: by the fight's ring they lie low, to be stepped over: arches as tall as a man were sunk till they were gone)
   }
 
   // her young (web parts, docs/WEB_PARTS.md): mushrooms along the wall's foot between the pods, a nest of eggs here and there, and strange trees among the dead ones beyond the wall
@@ -86,7 +86,7 @@ export const shub: PlaceFn = (c: Court, h: House) => {
     const th = ((i + 0.3) * 2 * Math.PI) / 16;
     if (bearing(th) < 0.45) continue;
     const [a, cc] = at(th, -1.9 - (i % 3) * 0.5);
-    for (let k = 0; k < 3; k++) c.add(k === 1 ? 'wk_mushroom_b' : 'wk_mushroom_a', a + (k - 1) * 0.9, cc + (k % 2 ? 0.7 : -0.5), { tint: [0.86, 0.5, 0.64], keep: 0.35, walk: true, s: 0.8 + ((i + k) % 3) * 0.25, turn: i * 41 + k * 70 });
+    for (let k = 0; k < 3; k++) if (!within(c, a + (k - 1) * 0.9, cc + (k % 2 ? 0.7 : -0.5), 0.1)) c.add(k === 1 ? 'wk_mushroom_b' : 'wk_mushroom_a', a + (k - 1) * 0.9, cc + (k % 2 ? 0.7 : -0.5), { tint: [0.86, 0.5, 0.64], keep: 0.35, walk: true, s: 0.8 + ((i + k) % 3) * 0.25, turn: i * 41 + k * 70 });
   }
   for (const th of [0.9, 2.1, 3.3, 4.4, 5.4]) {
     if (bearing(th) < 0.5) continue;

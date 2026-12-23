@@ -32,3 +32,9 @@ export const CREATURE_FX = {
   stains: 5, // the most dark patches a body shows of its wounds, all at no health: they come as it is hurt
   stainFrom: 0.12, // the share of health lost before the first shows
 } as const;
+
+/** How much of a dying body has gone, `t` (0..1) through its death move: what the shader eats it by, and what a fire on it comes down with (render/bodyFire.ts). */
+export function dissolved(t: number): number {
+  const k = Math.min(1, Math.max(0, (t - CREATURE_FX.deathHold) / (0.97 - CREATURE_FX.deathHold)));
+  return k * k * (3 - 2 * k);
+}

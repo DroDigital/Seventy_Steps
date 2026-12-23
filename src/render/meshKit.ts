@@ -18,13 +18,12 @@ export function tileUv(geo: THREE.BufferGeometry, width: number, height: number,
  * over its whole length). `origin` keeps the numbers small, for the affine mapping's precision.
  */
 export function worldUv(geo: THREE.BufferGeometry, origin: { x: number; z: number }, metres = 2): THREE.BufferGeometry {
-  const [pos, normal, uv] = [geo.getAttribute('position'), geo.getAttribute('normal'), geo.getAttribute('uv')];
-  for (let i = 0; i < uv.count; i++) {
-    const [nx, ny, nz] = [Math.abs(normal.getX(i)), Math.abs(normal.getY(i)), Math.abs(normal.getZ(i))];
-    const [x, y, z] = [(pos.getX(i) - origin.x) / metres, pos.getY(i) / metres, (pos.getZ(i) - origin.z) / metres];
-    if (ny >= nx && ny >= nz) uv.setXY(i, x, z);
-    else if (nx >= nz) uv.setXY(i, z, y);
-    else uv.setXY(i, x, y);
+  const [pos, normal, uv] = [geo.getAttribute('position').array, geo.getAttribute('normal').array, geo.getAttribute('uv').array]; // (plain numbers, all three: read as such, for a dungeon has half a million points)
+  for (let i = 0, k = 0; k < uv.length; i += 3, k += 2) {
+    const [nx, ny, nz] = [Math.abs(normal[i]!), Math.abs(normal[i + 1]!), Math.abs(normal[i + 2]!)];
+    const flat = ny >= nx && ny >= nz;
+    uv[k] = !flat && nx >= nz ? (pos[i + 2]! - origin.z) / metres : (pos[i]! - origin.x) / metres;
+    uv[k + 1] = flat ? (pos[i + 2]! - origin.z) / metres : pos[i + 1]! / metres;
   }
   return geo;
 }
