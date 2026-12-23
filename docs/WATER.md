@@ -25,7 +25,7 @@ great waves (`world/seaSurface.ts`), where a body floats, falls or drowns, the d
 ## The waters
 | Water | Where it is drawn |
 | --- | --- |
-| The sea | `render/sea.ts`, `shaders/sea.ts`: rollers, foam drawn out along the wind, lines that break at the shore |
+| The sea | `render/sea.ts`, `shaders/sea.ts`: rollers, foam drawn out along the wind, lines that break at the shore; its four rings of grid share their edges corner for corner, or a hair of the bed shows between two of them as the waves pass |
 | A court's pools, the black river | `render/poolMesh.ts` |
 | A horror's flood | `render/fightViews.ts`; it hides at most `REALITY.floodOpacity`, so the marks of a blow are read through it as before |
 | A tidal surge | `render/surgeView.ts`, `shaders/surge.ts`: a breaker with its lip thrown forward, lit a little of itself. It reaches no further than the simulation's front |

@@ -14,11 +14,16 @@ import * as THREE from 'three';
 import { INDICATOR } from '../data/fxTuning';
 import { PLAIN_AOE, type AoeStyle } from './aoeLook';
 import { FEEL } from './feel';
+import { riseOf, type GroundLie } from './groundLie';
 import type { Rgb } from './palette';
 import { worldUniforms } from './worldMaterial';
 
 const CAPACITY = 256;
 const LIFT = 0.05; // metres above the ground
+const CELLS = 12; // a mark's own grid of points, each set on the land under it (render/groundLie.ts), so that it lies on a hillside and is not half in it, half over it
+const POINTS = (CELLS + 1) ** 2;
+const LIFT_WIDE = 0.012; // ...and for each metre of its reach so much more, where the land is not level: what its grid cannot follow
+const LEVEL = 0.01; // metres: less than this and it lies level
 const DEG = Math.PI / 180;
 const f3 = (n: number): string => n.toFixed(3);
 const KIND = { disc: 0, sector: 1, lane: 2, ring: 3, swirl: 4, scar: 5 } as const;
@@ -42,6 +47,9 @@ export interface Decals {
 const VERT = /* glsl */ `
 uniform float uFogNear;
 uniform float uFogFar;
+uniform sampler2D uLie; // how much higher the land is at each point of a mark than at its middle: a row for each mark
+attribute float aPoint;
+attribute float aLie; // its row, counted from 1; 0: it lies level
 attribute vec4 aShape; // kind, fill, a, b
 attribute vec4 aColor;
 attribute vec4 aMark; // motif, seed, freq, arms
@@ -57,7 +65,9 @@ void main() {
   vShape = aShape;
   vColor = aColor;
   vMark = aMark;
-  vec4 vp = viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0);
+  vec4 at = modelMatrix * instanceMatrix * vec4(position, 1.0);
+  if (aLie > 0.5) at.y += texelFetch(uLie, ivec2(int(aPoint + 0.5), int(aLie - 0.5)), 0).r;
+  vec4 vp = viewMatrix * at;
   vFog = clamp((-vp.z - uFogNear) / max(uFogFar - uFogNear, 0.001), 0.0, 1.0);
   gl_Position = projectionMatrix * vp;
 }
@@ -184,8 +194,14 @@ void main() {
 }
 `;
 
-export function createDecals(scene: THREE.Scene): Decals {
-  const geo = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
+export function createDecals(scene: THREE.Scene, lie?: GroundLie): Decals {
+  const geo = new THREE.PlaneGeometry(2, 2, CELLS, CELLS).rotateX(-Math.PI / 2);
+  const points = geo.getAttribute('position').clone();
+  geo.setAttribute('aPoint', new THREE.BufferAttribute(Float32Array.from({ length: POINTS }, (_, k) => k), 1));
+  const rises = new Float32Array(POINTS * CAPACITY);
+  const uLie = new THREE.DataTexture(rises, POINTS, CAPACITY, THREE.RedFormat, THREE.FloatType);
+  const rows = new THREE.InstancedBufferAttribute(new Float32Array(CAPACITY), 1).setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('aLie', rows);
   const shapes = new THREE.InstancedBufferAttribute(new Float32Array(CAPACITY * 4), 4).setUsage(THREE.DynamicDrawUsage);
   const colors = new THREE.InstancedBufferAttribute(new Float32Array(CAPACITY * 4), 4).setUsage(THREE.DynamicDrawUsage);
   const marks = new THREE.InstancedBufferAttribute(new Float32Array(CAPACITY * 4), 4).setUsage(THREE.DynamicDrawUsage);
@@ -193,7 +209,7 @@ export function createDecals(scene: THREE.Scene): Decals {
   geo.setAttribute('aColor', colors);
   geo.setAttribute('aMark', marks);
   const material = new THREE.ShaderMaterial({
-    uniforms: { ...worldUniforms, uTime: { value: 0 }, uFlash: { value: 1 } },
+    uniforms: { ...worldUniforms, uTime: { value: 0 }, uFlash: { value: 1 }, uLie: { value: uLie } },
     vertexShader: VERT,
     fragmentShader: FRAG,
     depthWrite: false,
@@ -214,9 +230,31 @@ export function createDecals(scene: THREE.Scene): Decals {
   const scale = new THREE.Vector3();
   let n = 0;
   let mark = PLAIN_AOE;
+  const laidAt = new Float64Array(CAPACITY * 5).fill(NaN); // where the mark of each row was laid last: one that has not moved is not laid again
+  /** Lays the points of a mark on the land in row `row`; whether it lies aslant, and not level. */
+  const drape = (row: number, x: number, z: number, yaw: number, sx: number, sz: number): boolean => {
+    const k5 = row * 5;
+    if (laidAt[k5] === x && laidAt[k5 + 1] === z && laidAt[k5 + 2] === yaw && laidAt[k5 + 3] === sx && laidAt[k5 + 4] === sz) return rows.getX(row) > 0;
+    laidAt.set([x, z, yaw, sx, sz], k5);
+    const y0 = lie?.at(x, z) ?? null;
+    if (!lie || y0 === null) return false;
+    const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
+    let most = 0;
+    for (let k = 0; k < POINTS; k++) {
+      const u = points.getX(k) * sx;
+      const v = points.getZ(k) * sz;
+      const rise = riseOf(lie, y0, x + u * c + v * s, z - u * s + v * c, Math.hypot(u, v));
+      rises[row * POINTS + k] = rise;
+      most = Math.max(most, Math.abs(rise));
+    }
+    if (most > LEVEL) uLie.needsUpdate = true;
+    return most > LEVEL;
+  };
   const put = (x: number, y: number, z: number, yaw: number, sx: number, sz: number, shape: readonly [number, number, number, number], color: Rgb, alpha: number): void => {
     if (n >= CAPACITY || sx <= 0 || sz <= 0) return;
-    batch.setMatrixAt(n, m4.compose(at.set(x, y + LIFT, z), q.setFromAxisAngle(up, yaw), scale.set(sx, 1, sz)));
+    const laid = drape(n, x, z, yaw, sx, sz);
+    rows.setX(n, laid ? n + 1 : 0);
+    batch.setMatrixAt(n, m4.compose(at.set(x, y + LIFT + (laid ? LIFT_WIDE * Math.max(sx, sz) : 0), z), q.setFromAxisAngle(up, yaw), scale.set(sx, 1, sz)));
     shapes.setXYZW(n, ...shape);
     colors.setXYZW(n, color[0], color[1], color[2], alpha);
     marks.setXYZW(n, mark.motif, mark.seed, mark.freq, mark.arms);
@@ -259,6 +297,7 @@ export function createDecals(scene: THREE.Scene): Decals {
       batch.count = n;
       batch.instanceMatrix.needsUpdate = true;
       shapes.needsUpdate = true;
+      rows.needsUpdate = true;
       colors.needsUpdate = true;
       marks.needsUpdate = true;
     },

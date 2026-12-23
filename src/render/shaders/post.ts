@@ -167,24 +167,38 @@ float bayer4(vec2 p) {
   return (m[q.x + q.y * 4] + 0.5) / 16.0 - 0.5;
 }
 
+/** The nearest colour to \`c\` in a stretch of the palette, each dearer to match by \`dear\`, if it is nearer than what was found before: a stretch dearer than that is not read at all. */
+void nearer(int from, int to, float dear, vec3 c, inout vec3 best, inout float least) {
+  if (dear >= least) return;
+  for (int i = from; i < to; i++) {
+    vec3 q = texelFetch(tPalette, ivec2(i, 0), 0).rgb;
+    vec3 d = c - q;
+    float dist = dot(d * d, vec3(0.3, 0.5, 0.2)) + dear;
+    if (dist < least) {
+      least = dist;
+      best = q;
+    }
+  }
+}
+
+// (Its twin in code is matched, in realmPalette.ts. 2026-12-23: stretch by stretch, the cheapest first, and only those a pixel may take: it was one loop over them all.)
 vec3 quantize(vec3 c, vec2 cell, bool flame) {
   c += bayer4(cell) * uDither;
   vec3 best = vec3(0.0);
-  float dear = flame ? 0.0 : FIRE_DEAR * max(0.0, 1.0 - FIRE_EASE * (c.r - c.b)); // (its twin in code is matched, in realmPalette.ts)
-  float odd = ANOMALY_DEAR / max(anomalyHue(rgb2hsv(c).x), 1e-3); // an anomaly's colour is matched only by a pixel nearly its own, and never by one of another hue
-  int n = flame ? PALETTE_SIZE : c.r > c.b ? FIRE_TO : FIRE_FROM; // every colour of the common fire is warm: a cold pixel looks no farther than its realm's own
-  float bestD = 1e9;
-  for (int i = 0; i < n; i++) {
-    vec3 q = texelFetch(tPalette, ivec2(i, 0), 0).rgb;
-    vec3 d = c - q;
-    float dist = dot(d * d, vec3(0.3, 0.5, 0.2));
-    if (i >= FIRE_FROM) dist += dear; // fire's colours are for what a flame lit, not for the moonlit night
-    else if (flame) dist += FLAME_DEAR; // a flame is the colours of fire, whatever the realm
-    else if (i >= ANOMALY_FROM && i < ANOMALY_TO) dist += odd;
-    if (dist < bestD) {
-      bestD = dist;
-      best = q;
-    }
+  float least = 1e9;
+  if (flame) { // a flame is the colours of fire, whatever the realm, unless something has laid itself over it
+    nearer(FIRE_FROM, PALETTE_SIZE, 0.0, c, best, least);
+    nearer(0, FIRE_FROM, FLAME_DEAR, c, best, least);
+    return best;
+  }
+  nearer(0, ANOMALY_FROM, 0.0, c, best, least);
+  nearer(ANOMALY_TO, PLAIN_FROM, 0.0, c, best, least);
+  nearer(PLAIN_FROM, ANOMALY_LIT_FROM, PLAIN_DEAR, c, best, least); // the plain colours are for what the realm has none for
+  if (c.r > c.b) nearer(FIRE_FROM, FIRE_TO, FIRE_DEAR * max(0.0, 1.0 - FIRE_EASE * (c.r - c.b)), c, best, least); // the common fire's, all warm, for what a flame lit, not for the moonlit night
+  float near = anomalyHue(rgb2hsv(c).x); // an anomaly's colour, and its light where it lies on something, is matched only by a pixel nearly of its hue, and never by one of another
+  if (near > ANOMALY_DEAR) {
+    nearer(ANOMALY_LIT_FROM, FIRE_FROM, ANOMALY_LIT_DEAR / near, c, best, least);
+    nearer(ANOMALY_FROM, ANOMALY_TO, ANOMALY_DEAR / near, c, best, least);
   }
   return best;
 }
@@ -287,7 +301,10 @@ void main() {
       lit = mix(lit, mirrored.rgb, mirrored.a);
     }
   }
-  lit += bloomAt(uv); // and what shines spills over what is about it
+  // And what shines spills over what is about it, as far as there is room under white: laid on whole, pale ground in the lantern's light (snow, marble, sand), which is
+  // itself bright enough to be gathered, bloomed over itself into one flat disc (2026-12-23). A flame's heart may burn out.
+  vec3 glow = bloomAt(uv);
+  lit += flame ? glow : glow * max(1.0 - lit, 0.0);
   vec3 col = pow(plunge(stone(faint(hurt(lit * fog.a + fog.rgb + bloomThrough(uv, 1.0 - fog.a, length(p)), uv), uv), uv), uv) * vignette((cell + 0.5) / uRes), vec3(uGamma));
   if (uQuantize > 0.5) col = person ? posterize(col, cell) : quantize(col, cell, flame);
   gl_FragColor = vec4(col, 1.0);

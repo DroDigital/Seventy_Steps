@@ -112,17 +112,17 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
   };
 }
 
-/** A palette as the post shader reads it: its colours in a row, as floats. */
-function paletteTexture(palette: readonly Rgb[]): THREE.DataTexture {
-  const t = new THREE.DataTexture(new Float32Array(palette.length * 4), palette.length, 1, THREE.RGBAFormat, THREE.FloatType); // (nearest, and no smaller copies: a DataTexture's own ways)
+/** A palette as the post shader reads it: its colours in a row, in bytes, as the screen has them (2026-12-23: they were floats, four times as much to fetch for each colour a pixel asks about). */
+export function paletteTexture(palette: readonly Rgb[]): THREE.DataTexture {
+  const t = new THREE.DataTexture(new Uint8Array(palette.length * 4), palette.length, 1); // (nearest, and no smaller copies: a DataTexture's own ways)
   layPalette(t, palette);
   return t;
 }
 
 /** Lays another palette of as many colours in its place. */
 export function layPalette(t: THREE.DataTexture, palette: readonly Rgb[]): void {
-  const data = t.image.data as unknown as Float32Array;
-  palette.forEach((c, i) => data.set([c[0], c[1], c[2], 1], i * 4));
+  const data = t.image.data as unknown as Uint8Array;
+  palette.forEach((c, i) => data.set([Math.round(c[0] * 255), Math.round(c[1] * 255), Math.round(c[2] * 255), 255], i * 4));
   t.needsUpdate = true;
 }
 

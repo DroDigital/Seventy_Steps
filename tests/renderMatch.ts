@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { LOOKS } from '../src/data/looks';
 import { FX } from '../src/data/tuning';
 import { ANOMALY_HUES, type Rgb } from '../src/render/palette';
-import { layPalette } from '../src/render/postPass';
+import { paletteTexture } from '../src/render/postPass';
 import { buildRealmPalette, matched, PALETTE_DEFINES } from '../src/render/realmPalette';
 import { POST_FRAG } from '../src/render/shaders/post';
 
@@ -26,9 +26,9 @@ export function renderMatch(realms: readonly (keyof typeof LOOKS)[]): { asked: n
   const target = new THREE.WebGLRenderTarget(SIZE, SIZE);
   const wrong: string[] = [];
   for (const realm of realms) {
-    const palette = buildRealmPalette(LOOKS[realm]);
-    const held = new THREE.DataTexture(new Float32Array(palette.length * 4), palette.length, 1, THREE.RGBAFormat, THREE.FloatType);
-    layPalette(held, palette);
+    const held = paletteTexture(buildRealmPalette(LOOKS[realm]));
+    const bytes = held.image.data as unknown as Uint8Array;
+    const palette = Array.from({ length: bytes.length / 4 }, (_, i) => [bytes[i * 4]! / 255, bytes[i * 4 + 1]! / 255, bytes[i * 4 + 2]! / 255] as Rgb); // (as the shader has it)
     const material = new THREE.ShaderMaterial({
       uniforms: { tAsked: { value: asked }, tPalette: { value: held }, uDither: { value: 0 }, uHueWidth: { value: FX.hueWidth }, uAnomalyHues: { value: new THREE.Vector3(...ANOMALY_HUES) } },
       defines: { PALETTE_SIZE: palette.length, ...PALETTE_DEFINES },

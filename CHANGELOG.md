@@ -27,6 +27,10 @@ player would notice, newest first. Versions before 1.0 were never released.
 - **Harbours.** Innsmouth, Kingsport and Dylath-Leen have piers you can walk to the end of, with boats moored at them and a lamp at their heads. The secrets by the sea are down at the water.
 - **Where realms meet**, their grounds run into one another at the corners too, with no hard line.
 - **The mist is of one colour.** From its thin edge to the bright of it under the moon it went by rings of olive, violet or blue. Each realm's keeps its own tint now.
+- **The lantern shows the ground as it is.** On snow, marble and sand its pool of light was a burnt-out disc inside rings of lime, lilac and orange. Pale stone is pale stone now, sand is sand, and grass is green or gold to the edge of the light.
+- **What is wrong glows as it should.** The violet about an Elder Sign, the veil of a gate and the green and purple of the secrets went to slate, cream or olive wherever their light lay thin. It keeps its colour now, on every ground.
+- **What lies on the ground lies on it.** On a hillside, the ring that warns of a lightning strike, shock waves, scars, shadows, footprints and pools of acid were half in the hill and half in the air, and the rings of light about some secrets were flat sheets cut through the slope. All of them follow the land.
+- **The sea is in one piece.** A dark broken line no longer flickers across the water as you walk, and no rock stands in it like a post.
 - **What was hidden is in view.** The horrors' courts have the paving they were always meant to have, their towers' fires show, and a good many stones, bones, mushrooms and rails that lay under the ground stand on it.
 
 ## 1.9.10

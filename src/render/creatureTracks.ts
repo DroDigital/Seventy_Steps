@@ -13,6 +13,7 @@ import { PRINTS } from '../data/fxTuning';
 import { getRegion } from '../data/regions';
 import { SIM, WORLD } from '../data/tuning';
 import type { Game } from '../systems/components';
+import { createGroundLie, tilt } from './groundLie';
 import { leavesNone } from './traceless';
 import { worldUniforms } from './worldMaterial';
 
@@ -85,7 +86,7 @@ export function createCreatureTracks(scene: THREE.Scene, g: Game): CreatureTrack
   const laid = Array.from({ length: n }, () => ({ born: 0, life: 0, strength: 0 }));
   const m4 = new THREE.Matrix4();
   const [q, pos, scale] = [new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3()];
-  const up = new THREE.Vector3(0, 1, 0);
+  const lie = createGroundLie(g);
   const tracks = new Map<Entity, { x: number; z: number; side: number }>();
   let [next, used] = [0, 0];
 
@@ -93,7 +94,7 @@ export function createCreatureTracks(scene: THREE.Scene, g: Game): CreatureTrack
     const [along, across] = [0.26 + 0.6 * radius, 0.15 + 0.3 * radius];
     const off = (0.06 + 0.3 * radius) * side;
     const [px, pz] = [x - Math.cos(yaw) * off, z + Math.sin(yaw) * off]; // to the body's right (yaw 0 faces +z) is (-cos, sin)
-    q.setFromAxisAngle(up, yaw);
+    tilt(lie, px, pz, 0.3, yaw, q);
     m4.compose(pos.set(px, g.world.ground(px, pz) + LIFT, pz), q, scale.set(across, 1, along));
     mesh.setMatrixAt(next, m4);
     tints.setXYZ(next, ...soft.tint);
