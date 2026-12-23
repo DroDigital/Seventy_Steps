@@ -43,7 +43,7 @@ export function shapeOf(body: Body | undefined): HurtShape | null {
   return hurtShape(body?.hurt);
 }
 
-const REACTIONS = new Set(['stagger', 'guardBreak', 'parried']);
+const REACTIONS = new Set(['stagger', 'guardBreak', 'parried', 'burst']); // (`burst`: Cthulhu, run down by the Alert: systems/signatures/cthulhu.ts)
 const inBlow = (move: string | null | undefined): boolean => !!move && move !== 'death' && move !== 'evade' && !REACTIONS.has(move);
 
 /** Which clip of its shape a body is in now, and at which of the clip's frames. */

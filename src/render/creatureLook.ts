@@ -16,7 +16,7 @@ import { strikeFrame } from '../systems/realityTricks';
 import type { Arrival } from './bossArrival';
 import { attackFrame, lastFrame, loopFrame, reactionFrame, type SpriteAction } from './sprites/directional';
 
-const REACTIONS = new Set(['stagger', 'guardBreak', 'parried']);
+const REACTIONS = new Set(['stagger', 'guardBreak', 'parried', 'burst']); // (`burst`: Cthulhu, run down by the Alert: systems/signatures/cthulhu.ts)
 export interface Look {
   state: SpriteAction;
   frame: number;

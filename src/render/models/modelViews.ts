@@ -52,7 +52,7 @@ import { createSwarmBody, drawSwarm, type SwarmBody } from './modelSwarmViews';
 import type { Blood } from '../blood';
 
 const CAPACITY = 24; // creatures of one model and skin drawn at once
-const REACTIONS = new Set(['stagger', 'guardBreak', 'parried']);
+const REACTIONS = new Set(['stagger', 'guardBreak', 'parried', 'burst']); // (`burst`: Cthulhu, run down by the Alert: systems/signatures/cthulhu.ts)
 export { MODEL_LOD };
 const GONE_FROM = 0.5; // the share of its death at which a fallen body begins to go, texel by texel
 const SPENT = 0.85; // so far gone, a body no longer drawn is past its death

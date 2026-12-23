@@ -123,9 +123,9 @@ export const FR_BLOWSMORE: StoryTable = {
     "A ring runs out from where it stamps. Roll through it.": "Un anneau part de là où il piétine. Roulez au travers.",
   },
   cthulhu: {
-    "His face-feelers sweep all about. Be beyond them, or roll through.": "Ses tentacules faciaux balaient tout autour. Soyez au-delà, ou roulez au travers.",
-    "The claw comes down, then sweeps across. Roll the fall, then the sweep.": "La griffe s'abat, puis balaie en travers. Roulez sous la chute, puis sous le balayage.",
-    "His hand closes on you, wide. Roll away; nothing holds it.": "Sa main se referme sur vous, large. Roulez au loin ; rien ne la retient.",
+    "His face-feelers lash across before him, one after another. Be beyond them, or roll through.": "Ses tentacules faciaux fouettent en travers devant lui, l'un après l'autre. Soyez au-delà, ou roulez au travers.",
+    "The claw comes down, then the other sweeps across. Roll the fall, then the sweep.": "La griffe s'abat, puis l'autre balaie en travers. Roulez sous la chute, puis sous le balayage.",
+    "Both his claws close on you. Roll away; no guard holds them.": "Ses deux griffes se referment sur vous. Roulez au loin ; aucune garde ne les retient.",
     "The call that drove the sensitive mad. Steady yourself.": "L'appel qui rendit fous les sensibles. Reprenez-vous.",
     "The sea comes down the lane. Roll into it as it reaches you, or leave the lane.": "La mer descend le couloir. Roulez dedans quand elle vous atteint, ou quittez le couloir.",
     "His whole weight, lifted a long breath. Roll as it falls, then strike while he rises.": "Tout son poids, levé un long souffle. Roulez quand il tombe, puis frappez pendant qu'il se relève.",

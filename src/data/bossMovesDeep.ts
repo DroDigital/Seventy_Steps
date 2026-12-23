@@ -90,17 +90,21 @@ export const DEEP_MOVES = {
     rhan_stomp: own('quake', { windup: 40, range: [0, 9.5], wave: { speed: 7.5, width: 1.2, reach: 11 }, by: 'forepaws' }, 'A ring runs out from where it stamps. Roll through it.'),
   },
   cthulhu: {
-    cthulhu_feelers: own('tentacle_burst', { windup: 30, arc: [140, -140], reach: 2.4, power: 1.1 }, 'His face-feelers sweep all about. Be beyond them, or roll through.'),
-    cthulhu_claw: own('slam', { windup: 36, recovery: 12, follow: 'cthulhu_claw_2' }, 'The claw comes down, then sweeps across. Roll the fall, then the sweep.'),
-    cthulhu_claw_2: link('sweep', { windup: 14, arc: [70, -70], reach: 1.6 }),
-    cthulhu_seize: own('grab', { windup: 34, reach: 1.2, arc: [45, -45] }, 'His hand closes on you, wide. Roll away; nothing holds it.'),
-    cthulhu_call: own('roar', { windup: 36, active: 24, range: [0, 18] }, 'The call that drove the sensitive mad. Steady yourself.'),
-    cthulhu_surge: own('tidal_surge', { windup: 48, wave: { speed: 6, width: 2.6, lane: { half: 7, push: 3.5 } } }, 'The sea comes down the lane. Roll into it as it reaches you, or leave the lane.'),
-    cthulhu_fall: own('crushing_blow', { windup: 64, radius: 1.2 }, 'His whole weight, lifted a long breath. Roll as it falls, then strike while he rises.'),
-    cthulhu_wings: own('wind_push', { windup: 34, arc: [80, -80], reach: 2.8, push: 3.5 }, 'His wings beat and throw you back. Guard it.'),
-    cthulhu_rise: own('tentacle_rise', { marks: { seek: { speed: 4.2, lock: 26 } } }, 'Three tentacles creep after your feet, then hold. Roll the moment they hold.'),
-    cthulhu_drown: own('vortex', { windup: 30, pull: { speed: 3.2 }, follow: 'cthulhu_drown_burst' }, 'The sunken city draws you down. Run, then roll as it breaks.'),
-    cthulhu_drown_burst: link('vortex_burst', { windup: 22, radius: 4.4 }),
+    // §68 reshapes (2026-12-23, Phase 17c; k = 21.05, s = 4.588, his court's ring 48 m): each direct blow brought to the limb that strikes it,
+    // warned of for as long as a body of 40 m takes (docs/BOSS_WEIGHT.md) and picked no further than it reaches. The feelers lash one after
+    // another across his front 16.98/6.88 m; the left paw comes down 19.04/4.59 and the right rakes across before it in half a second; both
+    // close 16.52/4.59; the fall 14.68/11.93; the gust of the wings 23.86/12.39
+    cthulhu_feelers: own('tentacle_burst', { windup: 102, arc: [85, -85], reach: 3.7, radius: 1.5, power: 1.1, range: [0, 1.15], tight: true, by: 'feelers' }, 'His face-feelers lash across before him, one after another. Be beyond them, or roll through.'),
+    cthulhu_claw: own('slam', { windup: 102, recovery: 12, reach: 4.15, radius: 1, range: [0, 1.12], tight: true, follow: 'cthulhu_claw_2', by: 'pawL' }, 'The claw comes down, then the other sweeps across. Roll the fall, then the sweep.'),
+    cthulhu_claw_2: link('sweep', { windup: 14, active: 30, arc: [35, -35], reach: 4.15, radius: 1, tight: true, by: 'pawR' }),
+    cthulhu_seize: own('grab', { windup: 102, active: 15, reach: 3.6, radius: 1, arc: [20, -20], range: [0, 1], tight: true, by: 'paws' }, 'Both his claws close on you. Roll away; no guard holds them.'),
+    cthulhu_call: own('roar', { windup: 36, active: 24, range: [0, 18], by: 'head', from: 'mouth' }, 'The call that drove the sensitive mad. Steady yourself.'),
+    cthulhu_surge: own('tidal_surge', { windup: 48, wave: { speed: 6, width: 2.6, lane: { half: 7, push: 3.5 } }, by: 'mass' }, 'The sea comes down the lane. Roll into it as it reaches you, or leave the lane.'),
+    cthulhu_fall: own('crushing_blow', { windup: 120, reach: 3.2, radius: 2.6, range: [0, 1.28], tight: true, by: 'mass' }, 'His whole weight, lifted a long breath. Roll as it falls, then strike while he rises.'),
+    cthulhu_wings: own('wind_push', { windup: 102, arc: [80, -80], reach: 5.2, radius: 2.7, push: 3.5, range: [0, 1.7], tight: true, by: 'wings' }, 'His wings beat and throw you back. Guard it.'),
+    cthulhu_rise: own('tentacle_rise', { marks: { seek: { speed: 4.2, lock: 26 } }, by: 'mass' }, 'Three tentacles creep after your feet, then hold. Roll the moment they hold.'),
+    cthulhu_drown: own('vortex', { windup: 30, pull: { speed: 3.2 }, follow: 'cthulhu_drown_burst', by: 'mass' }, 'The sunken city draws you down. Run, then roll as it breaks.'),
+    cthulhu_drown_burst: link('vortex_burst', { windup: 22, radius: 4.4, by: 'mass' }),
   },
   ghatanothoa: {
     // §67 reshapes (2026-12-22, Phase 17b; k = 10.526, s = 3.244, its hall's ring 23 m): the lash a wave run round the sixteen tentacles of its

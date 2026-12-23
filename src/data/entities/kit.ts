@@ -24,6 +24,7 @@ interface PhaseExtras {
   eldritch?: boolean;
   opening?: PhaseOpening;
   settles?: number;
+  calls?: number;
   breaksOff?: boolean;
 }
 
@@ -40,6 +41,7 @@ export function ph(hpBelow: number, weights: Weights, x: PhaseExtras = {}): Boss
     ...(x.eldritch && { eldritch: true }),
     ...(x.opening && { opening: x.opening }),
     ...(x.settles && { settles: x.settles }),
+    ...(x.calls && { calls: x.calls }),
     ...(x.breaksOff && { breaksOff: true }),
   };
 }

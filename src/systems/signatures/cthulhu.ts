@@ -33,7 +33,8 @@ function sail(g: Game, e: Entity, f: Fight, ship: Entity): void {
   f.sig.sailing = 0;
   f.sig.burst = CTHULHU.burst;
   c.health.get(e)!.hp = 1;
-  startMove(c.actor.get(e)!, 'stagger');
+  f.stoopUntil = 0;
+  startMove(c.actor.get(e)!, 'burst');
   c.actor.get(g.player.id)!.move = null; // off the helm
   g.events.emit('Rammed', { entity: e });
   g.events.emit('Title', { text: t('sig.bursts') });
@@ -60,6 +61,10 @@ function leaveHelm(g: Game, _e: Entity, f: Fight): void {
 }
 
 export const CTHULHU_SIGNATURE: Signature = {
+  engage(g, e) { // what the ram does to it is a move of its own, which its model's clip of that name plays: it bursts and draws together again
+    const a = g.ecs.c.actor.get(e)!;
+    a.moves = { ...a.moves, burst: { frames: CTHULHU.burst, hold: true } };
+  },
   step(g, e, f) {
     const h = g.ecs.c.health.get(e)!;
     if (f.sig.burst > 0) {
