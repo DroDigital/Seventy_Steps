@@ -10,13 +10,14 @@ import { createCarDynamics, stepCarDynamics } from './automobileMotion';
 import { createHalos } from './halos';
 import type { Slab } from './lanternCover';
 import type { CreatureModel } from './models/modelFormat';
-import { HALO_COWL, HALO_HEAD, HALO_TAIL, headlightBeams } from './mountAutomobile';
-import { type MountBuilder } from './mountKit';
+import { HALO_HEAD, HALO_TAIL, headlightBeams } from './mountAutomobile';
+import { group, type MountBuilder } from './mountKit';
 import { mountSkin } from './mountModels';
 import { hold } from './mountSeats';
 import type { ModelledMount } from './mounts';
 import { tint } from './meshKit';
 import type { Rgb } from './palette';
+import { rigFlame } from './rigLamps';
 import { CAR, createRigMotion, stepRig, trailing } from './rigSprings';
 
 const GLOSS = [0.75, 38, 0.7] as const; // of what the page says shines: brass, then enamel, then leather
@@ -27,7 +28,7 @@ const LOCK = 0.62; // radians the fore wheels come round to, at most
 const COLUMN = new THREE.Vector3(0, 0.56, -0.83).normalize(); // the way the steering wheel faces: to the driver
 const RIM = 0.185;
 const BASE = CAR.fore.z - CAR.hind.z;
-const LENS: Rgb = [1, 0.95, 0.8], COWL: Rgb = [1, 0.8, 0.46], RUBY: Rgb = [0.72, 0.05, 0.04];
+const LENS: Rgb = [1, 0.95, 0.8], CLEAR: Rgb = [0.88, 0.86, 0.78], RUBY: Rgb = [0.72, 0.05, 0.04];
 
 export function modelledCar(b: MountBuilder, root: THREE.Group, model: CreatureModel): ModelledMount {
   const rig = new THREE.Group(); // hangs back in a turn, so that the hind wheels roll
@@ -47,12 +48,17 @@ export function modelledCar(b: MountBuilder, root: THREE.Group, model: CreatureM
   };
   for (const s of ['L', 'R'] as const) {
     glass(anchors[`head${s}`], 0.098, 0.02, 0.03, 1, LENS, 0.95);
-    glass(anchors[`cowl${s}`], 0.036, 0.01, 0.006, 1, COWL, 0.9);
   }
   glass(anchors.tail, 0.036, 0.012, 0.004, -1, RUBY, 0.8);
   glass(anchors.tailR, 0.036, 0.012, 0.004, -1, RUBY, 0.8);
+  // the two by the screen are oil lamps in closed brass cases: a small flame behind a clear bull's eye, seen from before it (rigLamps.ts)
+  const flames = (['L', 'R'] as const).map((s, i) => {
+    const eye = new THREE.SphereGeometry(1, 16, 5, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2).scale(0.038, 0.038, 0.024).translate(0, 0, 0.002);
+    b.addGlass(anchors[`cowl${s}`], [tint(eye, CLEAR)]).name = 'cowl-glass';
+    return rigFlame(group(anchors[`cowl${s}`], 0, -0.026, 0.009), 0.19, 0.3, 'warm', i ? -1 : 1);
+  });
   const beams = headlightBeams(bones.bonnet, [anchors.headL.position, anchors.headR.position], 0.095);
-  const halos = createHalos(6, 0.5);
+  const halos = createHalos(4, 0.5);
   halos.mesh.name = 'automobile-lamp-halos';
   root.add(halos.mesh);
   b.materials.push(beams, halos.mesh.material as THREE.ShaderMaterial);
@@ -88,6 +94,7 @@ export function modelledCar(b: MountBuilder, root: THREE.Group, model: CreatureM
       { from: anchors.headL, ahead: 3.4, up: 0.15, strength: 1.5, range: 7.5, rgb: HALO_HEAD },
       { from: anchors.headR, ahead: 8.8, up: 0.5, strength: 1.9, range: 10, rgb: HALO_HEAD },
     ],
+    flames,
     holdReins() {},
     ride({ time, step, pace, steer, distance, ground }) {
       const pose = stepCarDynamics(engine, { time, dt: step, speed: pace, steer, distance });
@@ -149,7 +156,6 @@ export function modelledCar(b: MountBuilder, root: THREE.Group, model: CreatureM
         if (there > 0.01) halos.put(spot.x, spot.y, spot.z, radius, rgb, gain * there);
       };
       for (const lamp of [anchors.headL, anchors.headR]) put(lamp, 0.42, HALO_HEAD, 0.72 * pose.lampFlicker);
-      for (const lamp of [anchors.cowlL, anchors.cowlR]) put(lamp, 0.16, HALO_COWL, 0.36 * pose.lampFlicker);
       for (const lamp of [anchors.tail, anchors.tailR]) put(lamp, 0.14 + pose.brake * 0.08, HALO_TAIL, pose.tailGain * 0.7);
       halos.end();
     },

@@ -7,6 +7,7 @@
  * called, where the map opens on one not stood in, the heading's line of what is charted, and the row of names.
  */
 
+import { keyName } from '../core/bindings';
 import { story, t } from '../core/i18n';
 import type { XZ } from '../core/geom';
 import type { RegionDef } from '../data/regions';
@@ -19,14 +20,15 @@ import { poiTotals } from '../systems/pois';
 import { allRealms, realmOf, realmRect } from '../world/mapData';
 import { placesOf } from '../world/namedPlaces';
 import { worldLayout } from '../world/placements';
-import { regionAt } from '../world/worldMap';
+import { realmAt } from '../world/worldMap';
+import { padButton } from './glyphs';
 import { BONE, DIM } from './mapIconKit';
 import { el } from './menuKit';
 
 /** The realm the investigator stands in (none, `[]`, between realms): one of `allRealms()`'s arrays. */
 export function realmHere(g: Game): RegionDef[] {
   const p = g.ecs.c.transform.get(g.player.id)!.pos;
-  return realmOf(g.overworld?.region ?? regionAt(p.x, p.z)?.id ?? '');
+  return realmOf(g.overworld?.region ?? realmAt(p.x, p.z)?.id ?? '');
 }
 
 /**
@@ -104,7 +106,7 @@ export function buildRealmBar(head: HTMLElement, realms: readonly (readonly Regi
   const row = el(head, 'div', '', `display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 6px;margin:8px auto 0;max-width:88%;pointer-events:auto;user-select:none`);
   row.addEventListener('contextmenu', (e) => e.preventDefault());
   const cap = (text: string): void => void el(row, 'span', text, `border:1px solid ${BONE}55;border-radius:3px;padding:0 5px;font-size:calc(10px * ${ui});color:${BONE};background:#d9d0b81a;letter-spacing:.5px`);
-  if (!pad) cap('Q');
+  if (!pad) cap(keyName('KeyQ'));
   realms.forEach((rs, i) => {
     const on = i === shown;
     const chip = el(row, 'div', realmName(rs).toUpperCase(), `padding:2px 9px;letter-spacing:2px;font-size:calc(10px * ${ui});color:${on ? BONE : DIM};border:1px solid ${on ? '#d9d0b899' : '#d9d0b826'};background:${on ? '#d9d0b81f' : '#050506b0'};cursor:${on ? 'default' : 'pointer'};white-space:nowrap`);
@@ -115,6 +117,6 @@ export function buildRealmBar(head: HTMLElement, realms: readonly (readonly Regi
     chip.addEventListener('mouseleave', () => void (chip.style.color = DIM));
     chip.addEventListener('click', () => pick(i));
   });
-  cap(pad ? 'L3' : 'E');
+  cap(pad ? padButton('l3') : keyName('KeyE'));
   return { holds: (target) => target instanceof Node && row.contains(target) };
 }

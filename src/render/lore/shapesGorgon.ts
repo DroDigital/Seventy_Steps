@@ -192,7 +192,7 @@ export const rafters: ShapeFn = (p) => {
   const c = tone(p, CHAR);
   const wood: THREE.BufferGeometry[] = [];
   const panes: THREE.BufferGeometry[] = [];
-  const glow: THREE.BufferGeometry[] = [];
+  const embers: Piece[] = [];
   const pitch = Math.atan2(H - 0.3, D);
   const len = Math.hypot(D, H - 0.3);
   for (const s of [-1, 1]) wood.push(slab(2 * W, 0.24, 0.3, 0, 0.12, s * (D - 0.15), c)); // the plates on the walls
@@ -212,7 +212,7 @@ export const rafters: ShapeFn = (p) => {
       const g = new THREE.BoxGeometry(0.16, 0.24, L).translate(0, 0, L / 2).rotateX(-Math.atan(rise)).translate(x, 0.24, -D);
       if (s > 0) g.rotateY(Math.PI).translate(2 * x, 0, 0);
       wood.push(tint(g, scaleRgb(c, 0.8 + 0.5 * pick(p.seed, k + 90))));
-      if (broken < 1 && pick(p.seed, k + 7) > 0.5) glow.push(lumpAt(0.07, x, 0.24 + L * Math.sin(Math.atan(rise)), s * (D - L * Math.cos(Math.atan(rise))), [1, 0.42, 0.16], [1, 1, 1], k, 0.3, 0)); // an ember at the snapped end
+      if (broken < 1 && pick(p.seed, k + 7) > 0.5) embers.push({ mat: 'glow', light: 'fire', at: [x * (p.w / W), (0.24 + L * Math.sin(Math.atan(rise))) * (p.h / H), s * (D - L * Math.cos(Math.atan(rise))) * (p.d / D)], flame: 0, seat: 0.07, bed: 0.3, power: 0, halo: 0.45, haloGain: 0.3 }); // the snapped end smoulders still
     }
     if (k % 3 === 1 && r > 0.3) wood.push(slab(0.14, 0.2, D * 0.9, x, ridge * 0.55, 0, scaleRgb(c, 1.2))); // a collar tie
     if (k % 5 === 2) { // a rafter fallen from the ridge, hanging by its foot
@@ -241,9 +241,7 @@ export const rafters: ShapeFn = (p) => {
     panes.push(tint(g, [0.2, 0.24, 0.28]));
   }
   const fit = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.scale(p.w / W, p.h / H, p.d / D);
-  const out: Piece[] = [{ mat: 'wood', geo: fit(solid(wood, { metres: 1.4 })) }, { mat: 'glass', geo: fit(solid(panes)) }];
-  if (glow.length) out.push({ mat: 'glow', geo: fit(solid(glow)) });
-  return out;
+  return [{ mat: 'wood', geo: fit(solid(wood, { metres: 1.4 })) }, { mat: 'glass', geo: fit(solid(panes)) }, ...embers];
 };
 
 /**

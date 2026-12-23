@@ -7,7 +7,7 @@
  * consumables shelf (faceted Reagent crystals & machined brass Revolver chambers).
  */
 
-import { el, GOLD } from './hudKit';
+import { el, flinch, GOLD } from './hudKit';
 import { pipRow, type Pips } from './gauges';
 import { claspSvg, hpDecaySvg, sanityCracksSvg } from './vitalsArt';
 import { buildVitalsCss } from './vitalsCss';
@@ -96,15 +96,19 @@ export interface VitalsCluster {
   readonly mindLine: HTMLDivElement;
   readonly reagent: Pips & { label: HTMLDivElement; after: HTMLSpanElement };
   readonly gun: Pips & { label: HTMLDivElement; after: HTMLSpanElement };
+  /** Flasks of lamp oil: hidden until one is carried. */
+  readonly oil: Pips & { label: HTMLDivElement; after: HTMLSpanElement };
   setStates(hpRatio: number, staminaRatio: number, band: Band, bleed: boolean, mending?: boolean): void;
   /** Brightens the Health fill with the heartbeat's swell (0..1). */
   setHeart(swell: number): void;
   /** Brief tactile meniscus flash on health impact. */
   pulseHit(): void;
+  /** A move was asked for and there is no breath for it: the stamina vial starts, washed red. */
+  refuseBreath(): void;
 }
 
 /** Builds the stylized occult vitals reliquary inside `parent`. */
-export function createVitalsCluster(parent: HTMLElement, reagentLabel: string, revolverLabel: string): VitalsCluster {
+export function createVitalsCluster(parent: HTMLElement, reagentLabel: string, revolverLabel: string, oilLabel: string): VitalsCluster {
   installCss();
   const root = el('', '', parent);
   root.className = 'v-cluster';
@@ -156,6 +160,8 @@ export function createVitalsCluster(parent: HTMLElement, reagentLabel: string, r
 
   const stV = makeVial('st', ST_FILL, 'transparent', 'v-trough-frost');
   stV.chip.style.display = 'none';
+  const wash = el('', '', stV.bezel); // (its glow would be cut off with the vial's corner: the red is laid over the glass)
+  wash.className = 'v-wash';
 
   const sanV = makeVial('san', SAN_DEFAULT, 'linear-gradient(180deg,rgba(218,112,172,.58),rgba(154,58,112,.48))', 'v-trough-corr');
   sanV.frame.insertAdjacentHTML('beforeend', sanityCracksSvg());
@@ -173,6 +179,7 @@ export function createVitalsCluster(parent: HTMLElement, reagentLabel: string, r
   pipsBox.className = 'v-pips';
   const reagent = pipRow(pipsBox, reagentLabel, 'diamond', '#cbb06e');
   const gun = pipRow(pipsBox, revolverLabel, 'round', '#c4b89e');
+  const oil = pipRow(pipsBox, oilLabel, 'drop', '#d59a4a'); // a row of its own (2026-12-23: its words followed the Reagent's doses, and wrapped over the lines about them once there were ten)
 
   let lastKey = '';
   let lastPulse = '';
@@ -193,6 +200,7 @@ export function createVitalsCluster(parent: HTMLElement, reagentLabel: string, r
     mindLine,
     reagent,
     gun,
+    oil,
     setStates(hpRatio, stRatio, band, bleed, mending = false) {
       const hpState = hpRatio < 0.32 ? 'critical' : hpRatio < 0.65 ? 'wounded' : 'calm';
       const stState = stRatio < 0.16 ? 'spent' : stRatio < 0.45 ? 'winded' : 'calm';
@@ -246,6 +254,10 @@ export function createVitalsCluster(parent: HTMLElement, reagentLabel: string, r
       if (val === lastPulse) return;
       lastPulse = val;
       hpV.fill.style.filter = clamped > 0.02 ? `brightness(${(1 + clamped * 0.22).toFixed(2)})` : '';
+    },
+    refuseBreath() {
+      flinch(stV.bezel);
+      wash.animate([{ opacity: 0.9 }, { opacity: 0.7 }, { opacity: 0 }], { duration: 520, easing: 'ease-out' });
     },
     pulseHit() {
       hpV.bezel.dataset.hit = '1';

@@ -25,7 +25,7 @@ import { colliderReach, propAt, propColliders, type Prop } from './props';
 import { segmentDistance } from './roads';
 import { circleFootprint, type Pad } from './sitePads';
 import { surface } from './terrain';
-import { chunkKey, chunkOf, regionAt, toWorld } from './worldMap';
+import { chunkKey, chunkOf, realmAt, toWorld } from './worldMap';
 
 export interface MonumentPlace {
   def: MonumentDef;
@@ -166,20 +166,19 @@ export const monumentOf = (id: string): MonumentPlace | undefined => {
 
 /** The paved grounds of the monuments within reach of (x, z): what the terrain lays over the land's as it does an arena's floor (world/arenaGround.ts). */
 export function monumentGrounds(x: number, z: number, within: number): ArenaGround[] {
-  const region = regionAt(x, z);
+  const region = realmAt(x, z);
   if (!region) return [];
   return monumentsOf(region.id).flatMap((m) => (m.ground && Math.hypot(m.x - x, m.z - z) < m.paved + (m.ground.reach ?? 10) + within ? [{ x: m.x, z: m.z, radius: m.paved, front: m.front, spec: m.ground }] : []));
 }
 
-/** Lays each monument's path among the road pieces the ground is drawn with (the plan's `segs`, by chunk). */
-export function layPaths(segs: Map<number, { a: XZ; b: XZ; width: number }[]>, monuments: readonly MonumentPlace[]): void {
-  for (const m of monuments) {
-    if (!m.path) continue;
-    const { a, b, width } = m.path;
+/** Lays paths (a monument's, a harbour's) among the road pieces the ground is drawn with (the plan's `segs`, by chunk). */
+export function layPaths(segs: Map<number, { a: XZ; b: XZ; width: number }[]>, paths: readonly { a: XZ; b: XZ; width: number }[]): void {
+  for (const path of paths) {
+    const { a, b, width } = path;
     for (let cx = chunkOf(Math.min(a.x, b.x) - width); cx <= chunkOf(Math.max(a.x, b.x) + width); cx++) {
       for (let cz = chunkOf(Math.min(a.z, b.z) - width); cz <= chunkOf(Math.max(a.z, b.z) + width); cz++) {
         const k = chunkKey(cx, cz);
-        segs.get(k)?.push(m.path) ?? segs.set(k, [m.path]);
+        segs.get(k)?.push(path) ?? segs.set(k, [path]);
       }
     }
   }

@@ -37,13 +37,13 @@ export const ROOM_SETS: Readonly<Record<string, ArenaSet>> = {
   'library/foyer': {
     puts: [row('bookcase', 0.915, [90, 270]), piles(3)],
   },
-  // The reading hall under its high windows: bays along three walls, cases at the fourth, pages left on the floor, a shelf on the wall above them.
+  // The reading hall under its high windows: bays along its side walls, cases at the entry with a shelf on the wall above them, pages left on the floor; its far wall is its windows' (2026-12-22, reported: they stood in the cases there; render/lore/wakingALibrary.ts).
   'library/reading': {
-    puts: [row('bookcase', 0.915, [90, 270, 180]), row('bookcase', 0.86, [0]), shelves([0], 2.6), piles(5)],
+    puts: [row('bookcase', 0.915, [90, 270]), row('bookcase', 0.86, [0]), shelves([0], 2.78), piles(5)],
   },
-  // The periodicals room: cases along the walls, low ones at the entry, the bays gone over to dust.
+  // The periodicals room: cases along the side walls, low ones at the entry and the far wall under the racks the papers hang on, the bays gone over to dust.
   'library/periodicals': {
-    puts: [row('bookcase', 0.86, [90, 270, 180]), row('bookcase_low', 0.86, [0]), piles(5)],
+    puts: [row('bookcase', 0.86, [90, 270]), row('bookcase_low', 0.86, [0, 180]), piles(5)],
   },
   // The restricted room, where the Necronomicon is kept: bays all about, darker than the rest, nothing left lying.
   'library/restricted': {
@@ -51,7 +51,7 @@ export const ROOM_SETS: Readonly<Record<string, ArenaSet>> = {
   },
   // The bindery of the sub-basement: worktables' cases about the walls with a shelf over each, piles of what was being mended, damp.
   'library/bindery': {
-    puts: [row('bookcase_low', 0.86, [0, 90, 270, 180], { tint: DAMP }), shelves([0, 90, 270, 180], 2.1, { tint: DAMP }), piles(6, { tint: DAMP })],
+    puts: [row('bookcase_low', 0.86, [0, 90, 270], { tint: DAMP }), shelves([90, 270], 2.1, { tint: DAMP }), piles(6, { tint: DAMP })], // (2026-12-22: its far wall is the standing press's bench's, the entry's the hides')
   },
   // Where the seventy steps begin (round 122: the priests below wear the pshent, so the light slumber's head is an Egyptian temple's): a pair of sphinxes couched either side of the way, facing whoever comes in.
   'slumber/threshold': {
@@ -118,7 +118,7 @@ export const ROOM_SETS: Readonly<Record<string, ArenaSet>> = {
   },
   // The undercroft: the sect's dead in their coffins along its walls (clear of its buttresses), their candles burnt down.
   'starry_wisdom/undercroft': {
-    puts: [put('coffin', wall(0.9, 2.5, { walls: [270], face: 'wall' }), { hung: true, size: 0.9 }), put('coffin', at(0.9, 180, { face: 'wall' }), { hung: true, size: 0.9 }), put('candles', scatter(5, [0.55, 0.95], { face: 'free' }), { walk: true }), put('skeleton', scatter(2, [0.7, 0.98], { face: 'free' }), { size: 0.8 })],
+    puts: [put('coffin', wall(0.9, 2.5, { walls: [270], face: 'wall' }), { hung: true, size: 0.9 }), put('coffin', at(0.9, 180, { face: 'wall' }), { hung: true, size: 0.9 }), put('candles', scatter(5, [0.55, 0.95], { face: 'free' }), { walk: true }), put('bones_laid', scatter(2, [0.7, 0.98], { face: 'free' }), {})],
   },
   // Akeley's farmhouse ("The Whisperer in Darkness", 2026-12-12): the parlour's hearth and shelves, a trunk; the kitchen's range and
   // table; the barn's cart and barrels; the root cellar's barrels and crates; under them the Outer Ones' racks of brain-cylinders and
@@ -161,6 +161,15 @@ export const ROOM_SETS: Readonly<Record<string, ArenaSet>> = {
   },
   'archives/earth_race': {
     puts: [put('ar_case', wall(0.95, 4.8, { walls: [90, 270], face: 'wall' }), { hung: true, join: true }), ...corners('ar_case', 1), ...corners('ar_lectern', 1)],
+  },
+  // Curwen's study under the bungalow ("The Case of Charles Dexter Ward", 2026-12-22): its walls are its books (render/lore/wakingACurwen.ts), so
+  // what is his stands on the floor: the desk with the cipher open on it, his chair, the table of his salts, a chest, papers.
+  'curwen_catacombs/study': {
+    puts: [put('sw_desk', at(0.4, 180, { face: 'in' }), { heart: true }), put('sw_chair', at(0.62, 180, { face: 'in' })), put('lb_bottle_table', at(0.68, 100, { face: 'in' })), put('chest', at(0.72, 232, { face: 'in' })), put('candles', at(0.6, 140)), piles(5)],
+  },
+  // The barrow of Sentinel Hill ("The Dunwich Horror": bones have been dug out of its rings): the dead lie along its slabs.
+  'sentinel_hill/barrow': {
+    puts: corners('bones_laid', 1),
   },
   // 2026-12-12 (lairsA): St John's museum under the old house ("The Hound"): the winged daemon spewing its light, mummies in their cases (render/lore/lairsAHound.ts).
   'hound_churchyard/charnel': {

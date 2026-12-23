@@ -8,11 +8,10 @@
 import * as THREE from 'three';
 import { DRAFT_PLACE } from './draftHorse';
 import { modelledHorse } from './draftHorseModel';
-import { createHalos } from './halos';
 import { createSway, stepSway } from './lanternSway';
 import { SEAT_BACK } from './lanternCover';
 import type { CreatureModel } from './models/modelFormat';
-import { MOUNT_COLORS, MountBuilder } from './mountKit';
+import { group, type MountBuilder } from './mountKit';
 import { mountSkin } from './mountModels';
 import { hold } from './mountSeats';
 import type { ModelledMount } from './mounts';
@@ -20,10 +19,12 @@ import { tint } from './meshKit';
 import type { Rgb } from './palette';
 import { NO_CUE } from './reinLines';
 import { reinRibbons } from './reinRibbons';
+import { rigFlame } from './rigLamps';
 import { createRigMotion, stepRig, trailing, WAGON } from './rigSprings';
 
 const GLOSS = [0.55, 26, 0.6] as const; // of what the page says shines: brass, then iron, then varnish
-const GLOW = { color: [1, 0.66, 0.3], radius: 0.24, gain: 0.34 } as const satisfies { color: Rgb; radius: number; gain: number }; // a lantern's halo
+const WICK = -0.069; // metres: the top of a lantern's burner under its middle (tools/mounts/bake_wagon.py)
+const GLASS: Rgb = [0.88, 0.86, 0.78]; // clear, as every lamp's is (lampForms.ts)
 const PACE = 1.1; // rad/s a whole `steer` is (mountViews.ts)
 const DASH = { x: 0.14, y: 1.225, z: 1.03 } as const; // where the reins lie when nobody drives: over the dash's rail
 
@@ -50,20 +51,17 @@ export function modelledChariot(b: MountBuilder, root: THREE.Group, wagon: Creat
   const rail = hold(box, [-0.755, 1.545, -0.5], new THREE.Vector3(0.5, 0.86, 0), new THREE.Vector3(0, 0, -1));
 
   const lamps = (['L', 'R'] as const).map((side, i) => {
-    const flame = anchors[`flame${side}`];
-    b.add(flame, [tint(new THREE.CylinderGeometry(0.052, 0.056, 0.17, 10, 1), MOUNT_COLORS.pale)], 'cloth', 0.9).name = 'lantern-glass';
-    return { bone: bones[`lamp${side}`], flame, sway: createSway(), seed: (i ? -1 : 1) * 1.7 + 3 };
+    const middle = anchors[`flame${side}`], seed = (i ? -1 : 1) * 1.7 + 3;
+    b.addGlass(middle, [tint(new THREE.CylinderGeometry(0.056, 0.06, 0.19, 16, 1, true).translate(0, -0.003, 0), GLASS)]).name = 'lantern-glass';
+    return { bone: bones[`lamp${side}`], flame: rigFlame(group(middle, 0, WICK, 0), 0.43, 0.4, 'warm', seed), sway: createSway(), seed };
   });
   for (const lamp of lamps) lamp.bone.name = 'side-lantern';
-  const halos = createHalos(lamps.length, 0.5);
-  root.add(halos.mesh);
-  b.materials.push(halos.mesh.material as THREE.ShaderMaterial); // let go with the rest
   const reins = reinRibbons(b, root);
 
   const motion = createRigMotion(WAGON);
   const rest = Math.atan2(anchors.tugL.position.y, anchors.tugL.position.z); // the shafts' own rise from their hinge to the tugs
   const come = new THREE.Quaternion();
-  const [near, off, flame] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  const [near, off] = [new THREE.Vector3(), new THREE.Vector3()];
   const ends: [THREE.Vector3, THREE.Vector3] = [new THREE.Vector3(), new THREE.Vector3()];
   const lines = [0, 1].map(() => [0, 1, 2, 3].map(() => new THREE.Vector3()));
   const place = (object: THREE.Object3D, into: THREE.Vector3): THREE.Vector3 => root.worldToLocal(object.getWorldPosition(into));
@@ -78,7 +76,7 @@ export function modelledChariot(b: MountBuilder, root: THREE.Group, wagon: Creat
     mate: { at: mate, sideways: true, hands: { R: rail }, feet: boots },
     wheels: ([['FL', WAGON.fore], ['FR', WAGON.fore], ['RL', WAGON.hind], ['RR', WAGON.hind]] as const).map(([k, w]) => ({ hub: bones[`wheel${k}`], radius: w.radius, half: 0.034, rubber: false, hind: w === WAGON.hind })),
     hooves: ['FL', 'FR', 'HL', 'HR'].map((k) => horse.skin.bones[`hoof${k}`]),
-    lamps: lamps.map(({ flame }) => ({ from: flame, ahead: 0, up: 0, strength: 0.42, range: 5, rgb: GLOW.color })),
+    flames: lamps.map((l) => l.flame),
     holdReins(hands, cue) {
       lines[0][0].set(...hands.left);
       lines[1][0].set(...hands.right);
@@ -131,15 +129,6 @@ export function modelledChariot(b: MountBuilder, root: THREE.Group, wagon: Creat
         }
       }
       root.updateMatrixWorld(true);
-      const there = 1 - (b.materials[0]?.uniforms.uGhost?.value ?? 0);
-      halos.begin();
-      for (const lamp of lamps) {
-        lamp.flame.getWorldPosition(flame);
-        const waver = 1 + 0.07 * Math.sin(time * 9.1 + lamp.seed) * Math.sin(time * 3.7 + lamp.seed * 2);
-        halos.put(flame.x, flame.y, flame.z, GLOW.radius, GLOW.color, GLOW.gain * waver * there);
-      }
-      halos.end();
-
       thread();
       if (!rider) {
         lines.forEach((line, i) => bones.body.localToWorld(line[0].set((i ? -1 : 1) * DASH.x - at.body[0], DASH.y - at.body[1], DASH.z - at.body[2])));

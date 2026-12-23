@@ -56,10 +56,10 @@ How they move:
 - **Those aboard** (`mountSeats.ts`, `limbReach.ts`): the driver's fists are on the reins or the rim as it turns, and their boots on the footboard. The reins are
   ribbons from the hands to the bit (`reinRibbons.ts`). A companion (local co-op) sits **sideways on the bench along the wagon's bed**, a hand on the rail, or
   **in the passenger's seat of the car**.
-- **The lamps** throw light on the world (`flashLights.ts` `carriedLight`): two lanterns that swing on the wagon, the car's headlamps, and its tail lamps, which
-  brighten as it brakes.
+- **The lamps** light the world: the two lanterns that swing on the wagon and the two oil lamps by the car's screen have a flame each behind clear glass
+  (`rigLamps.ts`), the car's headlamps throw their light ahead (`flashLights.ts` `carriedLight`), and its tail lamps brighten as it brakes.
 
-`tests/horseMotion.test.ts`, `tests/mountModels.test.ts` and `tests/mountShader.test.ts` hold this. `node tools/mount_shots.mjs <out> <sheet> ...` photographs it
+`tests/horseMotion.test.ts`, `tests/mountModels.test.ts`, `tests/rigLamps.test.ts` and `tests/mountWebGL.test.ts` (every mount drawn in a browser) hold this. `node tools/mount_shots.mjs <out> <sheet> ...` photographs it
 (views, gaits, rides, the companion).
 
 ## What the wheels leave and raise (2026-12-23)
@@ -124,13 +124,14 @@ And the horse, or the driver, sees a tree coming: `mountSense.ts` steers round w
 
 | The same rider | Stops a km before | Now | Held before | Now | Mean pace now |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Dreamlands, car | about 50 | 3.6 | 30 to 40 % | 4 % | 6.2 m/s |
-| Innsmouth, car | about 50 | 5.2 | 30 to 40 % | 3 % | 5.7 m/s |
-| Arkham, horse | about 50 | 7.0 | 30 to 40 % | 10 % | 4.8 m/s |
-| Black Wood, horse | about 50 | 6.1 | 30 to 40 % | 2 % | 6.0 m/s |
-| Vermont, car | about 50 | 1.3 | 30 to 40 % | 1 % | 6.2 m/s |
+| Dreamlands, car | about 50 | 6.2 | 30 to 40 % | 3 % | 6.4 m/s |
+| Innsmouth, car | about 50 | 9.4 | 30 to 40 % | 6 % | 5.7 m/s |
+| Arkham, horse | about 50 | 6.4 | 30 to 40 % | 5 % | 6.3 m/s |
+| Black Wood, horse | about 50 | 7.5 | 30 to 40 % | 8 % | 6.0 m/s |
+| Vermont, car | about 50 | 5.0 | 30 to 40 % | 5 % | 6.0 m/s |
 
-What still stops it is houses, ruins and the edges of the land. `tests/mountSense.test.ts` holds it.
+(Twelve rides of twenty seconds in each, on the land as it is with its new coast. A run is under a kilometre and a half, so a few stops either way are chance.)
+What still stops it is the edges of the land, first of all, then houses and ruins. `tests/mountSense.test.ts` holds it.
 
 Peaslee’s spoken lines do not name the mount. The journal, the completion notice, the Mounts tab and `hint.mount`
 (English, German, French, Spanish) are what changed. A new voiced line would need a recording in `public/voice`.

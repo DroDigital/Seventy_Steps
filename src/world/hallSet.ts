@@ -28,6 +28,7 @@ export const HALL = {
   dress: 1.6, // clear of the dressing of the style
   roomThing: 1.6, // an ordinary room's, which is small: clear of what stands on its things...
   roomShrine: 3.2, // ...and of its Elder Sign and gate
+  step: 0.4, // metres along a hung piece at which the wall before it is asked for: less than anything solid is thick
 } as const;
 
 /** Whether a hall has a set of its own, by its first boss. */
@@ -54,9 +55,11 @@ function setProps(set: ArenaSet, r: RoomLayout, parts: readonly Part[], dressing
   const solids = dressing.filter((p) => reach(p) > 0);
   const taken = (p: Prop, solid?: number): boolean => {
     const k = solid ?? reach(p);
+    if (Math.max(Math.abs(p.x - r.x), Math.abs(p.z - r.z)) > r.half - DUNGEON.wall / 2) return true; // (2026-12-22: off the room's own floor; past its walls nothing else turned it away, and the summit's lesser stones stood in the air off the hill)
     if (p.set?.hung) {
       const [sx, sz] = [Math.cos(p.yaw) * Math.max(p.w, 0.3), -Math.sin(p.yaw) * Math.max(p.w, 0.3)]; // a thing against a wall: its breadth along the wall clear of what is built there (a pillar, a door's jamb), not of the wall itself
-      for (const f of [-1, 0, 1]) if (solidGap(parts, p.x + sx * f, p.z + sz * f, r.level) < 0.12) return true;
+      const n = Math.max(1, Math.ceil(Math.max(p.w, 0.3) / HALL.step)); // (2026-12-23: all along it; asked at its middle and its two ends, a drapery's end stepped over the wall at the row's end, and hung through it)
+      for (let k = -n; k <= n; k++) if (solidGap(parts, p.x + (sx * k) / n, p.z + (sz * k) / n, r.level) < 0.12) return true;
     } else if (solidGap(parts, p.x, p.z, r.level) < k + HALL.wall) return true;
     for (const d of doors) {
       const [dx, dz] = [p.x - d.x, p.z - d.z];
@@ -67,7 +70,7 @@ function setProps(set: ArenaSet, r: RoomLayout, parts: readonly Part[], dressing
     if (things.some((t) => Math.hypot(p.x - t.at.x, p.z - t.at.z) - k < t.clear)) return true;
     return solids.some((o) => Math.hypot(p.x - o.x, p.z - o.z) - reach(o) - k < HALL.dress);
   };
-  const laid = arenaSet(set, { x: r.x, z: r.z, y: r.level, radius: r.half - DUNGEON.wall, front: { x: toward.x, z: toward.z }, well: false, inner }, taken);
+  const laid = arenaSet(set, { x: r.x, z: r.z, y: r.level, radius: r.half - DUNGEON.wall, front: { x: toward.x, z: toward.z }, well: false, inner }, taken, dressing);
   const stood: Prop[] = []; // (2026-11-26: a hung piece against its wall, not a metre short of it; slid along it to an even stretch if need be: wallFlush.ts)
   for (const p of laid) {
     const hung = p.set?.hung ? hangOnWall(p, parts, (c) => !taken(c) && !besideAnother(c, laid.filter((o) => o !== p && !stood.includes(o)).concat(stood))) : p;

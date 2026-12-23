@@ -19,6 +19,7 @@ import { mountModel } from './mountModels';
 import type { Holds, MateSeat } from './mountSeats';
 import type { Rgb } from './palette';
 import type { Wheel } from './rolling';
+import type { RigFlame } from './rigLamps';
 
 export type { MountId } from '../data/mounts';
 export interface MountFrame {
@@ -58,6 +59,8 @@ export interface MountVisual {
   /** The lamps whose light falls on the world about it. */
   lamps?: readonly MountLamp[];
   materials: THREE.ShaderMaterial[];
+  /** What burns in its lamps (rigLamps.ts): laid by whoever shows it, once it is posed. */
+  flames: readonly RigFlame[];
   update(frame: MountFrame): void;
   /** The seat back that stands between the driver's lantern and the camera behind: the slab, and the part of the mount it is in the frame of; null for a mount without one. */
   back: { at: THREE.Object3D; slab: Slab } | null;
@@ -74,7 +77,7 @@ export interface Ride extends Pick<MountFrame, 'time' | 'ground' | 'idleToss'> {
   rider: boolean;
 }
 /** A mount on its baked models (chariotModel.ts, carModel.ts). */
-export interface ModelledMount extends Pick<MountVisual, 'seat' | 'holds' | 'mate' | 'wheels' | 'hooves' | 'brake' | 'lamps' | 'back' | 'holdReins'> { ride(r: Ride): void }
+export interface ModelledMount extends Pick<MountVisual, 'seat' | 'holds' | 'mate' | 'wheels' | 'hooves' | 'brake' | 'lamps' | 'flames' | 'back' | 'holdReins'> { ride(r: Ride): void }
 
 function modelled(id: MountId, b: MountBuilder, root: THREE.Group): ModelledMount | null {
   const [horse, wagon, car] = [mountModel('horse'), mountModel('wagon'), mountModel('car')];
@@ -114,7 +117,7 @@ export function createMount(id: MountId): MountVisual {
   if (car) mate.position.set(-0.26, 0.64, -0.18);
   else (mate.position.set(-0.47, 0.82, -0.74), (mate.rotation.y = Math.PI / 2));
   art.body.add(mate);
-  return { root, seat: art.seat, mate: { at: mate, sideways: !!coach }, wheels: wheels.map((w) => ({ hub: w.pivot, radius: w.radius, half: car ? 0.05 : 0.035, rubber: !!car, hind: w.z < 0 })), materials, back: coach ? { at: coach.body, slab: SEAT_BACK } : car ? { at: car.body, slab: CAR_SEAT_BACK } : null,
+  return { root, seat: art.seat, mate: { at: mate, sideways: !!coach }, wheels: wheels.map((w) => ({ hub: w.pivot, radius: w.radius, half: car ? 0.05 : 0.035, rubber: !!car, hind: w.z < 0 })), materials, flames: art.flames, back: coach ? { at: coach.body, slab: SEAT_BACK } : car ? { at: car.body, slab: CAR_SEAT_BACK } : null,
     holdReins(hands, cue) {
       if (coach) animateReins(coach, shown.time, shown.pace, hands, cue);
     },
@@ -178,7 +181,7 @@ export function createMount(id: MountId): MountVisual {
 function onModels(b: MountBuilder, root: THREE.Group, model: ModelledMount): MountVisual {
   let distance = 0, cycle = 0;
   return {
-    root, seat: model.seat, holds: model.holds, mate: model.mate, wheels: model.wheels, hooves: model.hooves, get brake() { return model.brake; }, get gone() { return distance; }, lamps: model.lamps, back: model.back, materials: b.materials,
+    root, seat: model.seat, holds: model.holds, mate: model.mate, wheels: model.wheels, hooves: model.hooves, get brake() { return model.brake; }, get gone() { return distance; }, lamps: model.lamps, flames: model.flames, back: model.back, materials: b.materials,
     holdReins: (hands, cue) => model.holdReins(hands, cue),
     update({ time, dt, speed, turn = 0, bend = 0, ground, cycle: ridden, cue = CALM, idleToss, rider = false }) {
       const step = Math.max(0, Math.min(0.1, dt)), pace = Math.max(0, speed);

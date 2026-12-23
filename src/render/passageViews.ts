@@ -49,6 +49,7 @@ const coin = (tick: number): number => {
   return s - Math.floor(s);
 };
 
+// (2026-12-22: none of a passage's stone is snapped to the picture's pixels: it stands in a dungeon's walls and floors, which are not)
 const glowMaterial = (wake = 1): THREE.ShaderMaterial => createWorldMaterial({ texture: 'stone', seed: 5, emissive: 0, vertexColors: true, vertexSnap: false, wake }); // (2026-12-14: its glyphs wake as the investigator nears, and pulse: GLYPH_WAKE)
 const setGlow = (m: THREE.ShaderMaterial, v: number): void => void (m.uniforms.uEmissive.value = v);
 
@@ -102,7 +103,7 @@ export function createPassageView(scene: THREE.Scene, g: Game, id: Entity, def: 
 
   if (def.door) {
     const kit = doorKit(def);
-    const [wall, stoneMat, frameGlow, slabGlow] = [createWorldMaterial({ texture: 'stone', seed: 8, vertexColors: true }), createWorldMaterial({ texture: 'stone', seed: 5, emissive: 0.2, vertexColors: true }), glowMaterial(), glowMaterial(0.6)];
+    const [wall, stoneMat, frameGlow, slabGlow] = [createWorldMaterial({ texture: 'stone', seed: 8, vertexColors: true, vertexSnap: false }), createWorldMaterial({ texture: 'stone', seed: 5, emissive: 0.2, vertexColors: true, vertexSnap: false }), glowMaterial(), glowMaterial(0.6)];
     const frame = new THREE.Group();
     frame.add(new THREE.Mesh(kit.stone, stoneMat), new THREE.Mesh(kit.glow, frameGlow));
     const slab = new THREE.Group();
@@ -145,7 +146,7 @@ export function createPassageView(scene: THREE.Scene, g: Game, id: Entity, def: 
   const rank = (i: number, sign: number): number => (sign > 0 ? kit.length - 1 - i : i); // formed from the brink the investigator came from
   let sign = 1;
   const segs = kit.map((s) => {
-    const [stoneMat, glowMat] = [createWorldMaterial({ texture: 'stone', seed: 5, emissive: 0.2, vertexColors: true }), glowMaterial(0)]; // (a bridge's edges show where to step: no wake)
+    const [stoneMat, glowMat] = [createWorldMaterial({ texture: 'stone', seed: 5, emissive: 0.2, vertexColors: true, vertexSnap: false }), glowMaterial(0)]; // (a bridge's edges show where to step: no wake)
     const mesh = new THREE.Group();
     mesh.add(new THREE.Mesh(s.stone, stoneMat), new THREE.Mesh(s.glow, glowMat));
     group.add(mesh);

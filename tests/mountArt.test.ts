@@ -103,20 +103,20 @@ describe('procedural mount art', () => {
     visual.dispose();
   });
 
-  it('transforms instanced limb vertices before world lighting and excludes their unsupported depth shadows', () => {
+  // 2026-12-23: this asked for the words the rig's material wrote into the world shader's text; they were there, in the wrong function, and nothing was drawn (tests/mountWebGL.test.ts looks at the picture)
+  it("has the world's own shader place its instanced limbs, its text untouched, and excludes their unsupported depth shadows", () => {
     const visual = createMount('chariot');
     const instances = meshes(visual).filter((m): m is THREE.InstancedMesh => m instanceof THREE.InstancedMesh);
     expect(instances).toHaveLength(4);
     for (const limb of instances) {
       const material = limb.material as THREE.ShaderMaterial;
-      expect(material.vertexShader).toContain('mountPosition = (instanceMatrix * vec4(position, 1.0)).xyz');
-      expect(material.vertexShader).toContain('mat3(modelMatrix) * mountNormal');
+      expect(material.vertexShader).toBe(WORLD_VERT);
+      expect(material.defines).toHaveProperty('WORLD_INSTANCED');
       expect(material.uniforms.uTime).toBe(worldUniforms.uTime);
       expect(limb.layers.isEnabled(CASTER)).toBe(false);
     }
     const ordinary = meshes(visual).find(m => !(m instanceof THREE.InstancedMesh) && !(m.material as THREE.Material).transparent)!;
     expect(ordinary.layers.isEnabled(CASTER)).toBe(true);
-    expect(WORLD_VERT).not.toContain('mountPosition');
     const other = createMount('automobile');
     const grey = createMount('grey');
     expect(visual.materials.some(m => other.materials.includes(m))).toBe(false);

@@ -7,7 +7,7 @@ src/data/models/CREDITS.md. A model's id is the one the places' planners (src/wo
   rot      degrees about the vertical, to face the model's front toward +z (and its long side along x, for a wall)
   cls      the class of any face a material name does not decide; `classes` {material regex: class} decides the rest
   solids   'box' (its whole box), 'auto' (voxelised: doorways and colonnades stay open), 'trunk' (a tree: the box about its trunk, not its roots and limbs), 'none', or a list of (cx, cz, hx, hz, y0, y1)
-  anchors  [(x, y, z)]: where a flame or a light sits in the finished model (its own frame, feet at the origin); `anchor_of` finds one from the
+  anchors  [(x, y, z, r)]: where its fire burns in the finished model (its own frame, feet at the origin), r how wide a bed of coals it holds there, 0 for a candle's wick; `anchor_of` finds one from the
            faces of a material (regex) that are left out of the model: their middle
   recolour (r, g, b): the colours of the source thrown away, its light and dark kept
   set      which baked file it goes to: 'boss' (bossIndex.ts, bossPack.ts: the default), 'gate' (gateIndex.ts, gatePack.ts: the arenas' gates, manifest_gates.py) or

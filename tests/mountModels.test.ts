@@ -80,6 +80,26 @@ describe.each([['wagon', wagon, 'grey'], ['car', car, 'automobile']] as const)('
     expect(m.wheels!.every((w) => w.rubber === (id === 'automobile'))).toBe(true);
   });
 
+  it('burns a flame on each lamp\'s wick, behind clear glass, and it goes with the lamp (rigLamps.ts)', () => {
+    const m = make();
+    m.update({ time: 0, dt: 0, speed: 0 });
+    m.root.updateMatrixWorld(true);
+    expect(m.flames).toHaveLength(2);
+    for (const f of m.flames) {
+      const wick = at(f.at), heart = wick.clone().setY(wick.y + f.tall / 2);
+      const [glass, solid]: [THREE.Mesh[], THREE.Mesh[]] = [[], []];
+      m.root.traverse((o) => { if (o instanceof THREE.Mesh && !(o instanceof THREE.SkinnedMesh)) ((o.material as THREE.ShaderMaterial).defines?.SURF_GLASS === undefined ? solid : glass).push(o); });
+      for (const g of [...glass, ...solid]) (g.material as THREE.ShaderMaterial).side = THREE.DoubleSide;
+      const ahead = new THREE.Raycaster(heart, new THREE.Vector3(0, 0, 1), 0, 0.2);
+      expect(ahead.intersectObjects(glass).length, 'glass before it').toBeGreaterThan(0);
+      expect(ahead.intersectObjects(solid), 'nothing else in front of it').toHaveLength(0);
+    }
+    const [near, was] = [m.flames[0]!.at, at(m.flames[0]!.at)];
+    m.root.position.x += 3;
+    m.root.updateMatrixWorld(true);
+    expect(at(near).x - was.x).toBeCloseTo(3, 5);
+  });
+
   it('tells the ear how far its wheels have rolled, which is where the stones are heard (rolling.ts, audio/mountAudio.ts)', () => {
     const g = createGame(), f = investigator();
     const view = createMountViews(new THREE.Scene(), g);

@@ -13,6 +13,7 @@ import { afoot, GRIP, poseDriver, poseMate } from './mountSeats';
 import { lowAbout, riseOver } from '../systems/mountJolts';
 import { poseJoints } from './poseBlend';
 import { rollOn } from './rolling';
+import { burnRigLamps } from './rigLamps';
 import { worldUniforms } from './worldMaterial';
 
 export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure, time: number, dt: number, alpha?: number): void; cover(eye: THREE.Vector3, lamp: THREE.Vector3): number; mate(f: Figure, time: number, aboard: boolean): void } {
@@ -46,7 +47,10 @@ export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure
   };
   const slabOff = (): void => { worldUniforms.uLSlab.value.x = 0; }; // no seat back stands between the lantern and anything
   const clear = (): void => {
-    if (current) current.root.visible = false;
+    if (current) {
+      current.root.visible = false;
+      burnRigLamps(current.flames, 0);
+    }
     current = null; shown = 0; seat = null;
     slabOff();
     rollOn([], [], 0, 0, 0);
@@ -62,7 +66,10 @@ export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure
         let visual = visuals.get(id);
         if (!visual) { visual = createMount(id); visuals.set(id, visual); scene.add(visual.root); }
         if (current !== visual) {
-          if (current) current.root.visible = false;
+          if (current) {
+            current.root.visible = false;
+            burnRigLamps(current.flames, 0);
+          }
           current = visual;
           shown = 0;
         }
@@ -81,7 +88,11 @@ export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure
       if (!current) return;
       shown = Math.max(0, Math.min(1, shown + (id ? 1 : -1) * dt / 0.35));
       current.root.visible = shown > 0;
-      if (!current.root.visible) { if (!id) seat = null; return; }
+      if (!current.root.visible) {
+        burnRigLamps(current.flames, 0);
+        if (!id) seat = null;
+        return;
+      }
       const tr = g.ecs.c.transform.get(g.player.id)!;
       const rate = id ? g.player.mount.yawRate : wrapAngle(tr.yaw - tr.prevYaw) * SIM.hz; // the turn the rig is in, in rad/s
       const turn = Math.max(-1, Math.min(1, rate / 1.1));
@@ -101,6 +112,7 @@ export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure
       current.root.updateMatrixWorld(true);
       shine(current, shown);
       rollOn(id && shown > 0.6 ? current.wheels : [], current.hooves ?? [], yaw, speed, current.brake ?? 0, current.gone ?? 0);
+      burnRigLamps(current.flames, shown); // (where the rig stands now, and its lamps on their hooks)
       if (!seat) return;
       if (id) {
         current.seat.getWorldPosition(seatOffset).sub(f.root.position);

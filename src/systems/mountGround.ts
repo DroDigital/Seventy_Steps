@@ -4,8 +4,7 @@ import { MOUNT_SENSE, MOUNT_SHAPES, MOUNT_TRAVERSAL, type MountShape } from '../
 import { WORLD } from '../data/tuning';
 import { resolveCapsule } from '../world/colliders';
 import { worldLayout } from '../world/placements';
-import { inDungeon } from '../world/terrain';
-import { regionAt } from '../world/worldMap';
+import { inDungeon, standable } from '../world/terrain';
 import { engagedFights } from './bossFight';
 import { isAbsent, type Game } from './components';
 
@@ -33,13 +32,13 @@ export function mountFootprintForbidden(at: V3, yaw: number, shape: MountShape =
 }
 
 export function mountGroundAllowed(g: Game, at: V3): boolean {
-  if (!g.overworld || !regionAt(at.x, at.z) || mountPlaceForbidden(at.x, at.z) || at.y <= WORLD.seaLevel + 0.4 || g.reality.flood > 0.05 || engagedFights(g).length) return false;
+  if (!g.overworld || !standable(at.x, at.z) || mountPlaceForbidden(at.x, at.z) || at.y <= WORLD.seaLevel + 0.4 || g.reality.flood > 0.05 || engagedFights(g).length) return false;
   return true;
 }
 
-/** Past the region's edge the ground is the fall, not a wall (where the world has no containing wall: in play it does, and a ride stops a rider's length short of the drop, as it does at a wall). Water and slopes still refuse. */
+/** Past the coast's edge the ground is the fall, not a wall (where the world has no containing wall: in play it does, and a ride stops a rider's length short of the drop, as it does at a wall). Water and slopes still refuse. */
 function overVoid(at: V3): boolean {
-  return !regionAt(at.x, at.z);
+  return !standable(at.x, at.z);
 }
 
 /** Where a circle of the mount is pushed to by what is solid about it: walls and things, and the bodies of others. Null where nothing touches it. */

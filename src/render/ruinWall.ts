@@ -5,10 +5,10 @@ import { DUNGEON } from '../data/tuning';
 import { box, worldUv } from './meshKit';
 import type { Rgb } from './palette';
 
-export function ruinWall(min: V3, max: V3, c: Rgb, origin: { x: number; z: number }) {
-  const [w, h, d] = [max.x - min.x, max.y - min.y, max.z - min.z];
-  const alongX = w >= d;
-  const length = alongX ? w : d;
+/** A ruined wall's sections, end to end along it: where each begins (metres from its least x or z), how wide it is and how high it still stands over its foot. What is laid on the wall ends where they do (ruinWay.ts). */
+export function ruinSections(min: V3, max: V3): { start: number; width: number; height: number }[] {
+  const h = max.y - min.y;
+  const length = Math.max(max.x - min.x, max.z - min.z);
   const seed = Math.abs(Math.round(min.x * 13 + min.z * 7));
   const sections: { start: number; width: number; height: number }[] = [];
   for (let t = 0, k = 0; t < length - 0.01; k++) {
@@ -19,6 +19,13 @@ export function ruinWall(min: V3, max: V3, c: Rgb, origin: { x: number; z: numbe
     sections.push({ start: t, width, height: h - drop });
     t += width;
   }
+  return sections;
+}
+
+export function ruinWall(min: V3, max: V3, c: Rgb, origin: { x: number; z: number }) {
+  const [w, d] = [max.x - min.x, max.z - min.z];
+  const alongX = w >= d;
+  const sections = ruinSections(min, max);
   return mergeGeometries(sections.map(({ start, width, height }, index) => {
     const middle = start + width / 2;
     const x = alongX ? min.x + middle : (min.x + max.x) / 2;

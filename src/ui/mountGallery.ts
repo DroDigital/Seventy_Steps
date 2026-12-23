@@ -5,12 +5,15 @@ import { PAD_BUTTON } from '../core/padMap';
 import { activePad } from '../core/pads';
 import { MOUNTS, MOUNT_TRAVERSAL, OFFERED_MOUNT_IDS, type MountId } from '../data/mounts';
 import { HIGH_RESOLUTIONS, RENDER, SETTINGS, SIM } from '../data/tuning';
+import { loadFireBook } from '../render/fireBook';
+import { createFlames } from '../render/flames';
 import { allEffectsOn, computeFx } from '../render/fx';
 import { tint } from '../render/meshKit';
 import { loadFigureModels } from '../render/figureModels';
 import { loadMountModels } from '../render/mountModels';
 import { createPipeline } from '../render/pipeline';
 import { updatePostUniforms } from '../render/postPass';
+import { drawRigLamps } from '../render/rigLamps';
 import { createWorldMaterial, updateWorldUniforms, worldUniforms } from '../render/worldMaterial';
 import { rideInPlace, type RideInPlace } from './rideInPlace';
 
@@ -51,10 +54,12 @@ export async function startMountGallery(): Promise<void> {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0.024, 0.026, 0.038);
   const camera = new THREE.PerspectiveCamera(42, RENDER.width / RENDER.height, 0.1, 90);
-  await Promise.all([loadFigureModels(['investigator']), loadMountModels()]); // the driver, as the game has them
+  await Promise.all([loadFigureModels(['investigator']), loadMountModels(), loadFireBook()]); // the driver, and the flames in the lamps, as the game has them
   const make = (id: OfferedMountId): RideInPlace => rideInPlace(id, scene);
   const mounts: Record<OfferedMountId, RideInPlace> = { grey: make('grey'), automobile: make('automobile') };
   mounts.automobile.show(false);
+  const lampFlames = createFlames(4); // (their lamps burn here too, with no world to light)
+  scene.add(lampFlames.mesh);
   const stage = makeStage(scene);
   const enabled = allEffectsOn();
   enabled.warp = enabled.displace = enabled.lens = enabled.dread = false;
@@ -173,6 +178,7 @@ export async function startMountGallery(): Promise<void> {
   const draw = (): void => {
     camera.position.set(aim.x + Math.sin(yaw) * Math.cos(pitch) * radius, aim.y + Math.sin(pitch) * radius, aim.z + Math.cos(yaw) * Math.cos(pitch) * radius);
     camera.lookAt(aim); updateWorldUniforms(fx, time, camera.position, target, pipeline.size);
+    lampFlames.begin(camera.position); drawRigLamps(lampFlames, mounts[id].visual.flames); lampFlames.end();
     updatePostUniforms(pipeline.post, fx, time, pipeline.size); pipeline.render(scene, camera, target);
   };
   const photograph = (v: ExhibitView): string => { hold(v); draw(); return canvas.toDataURL('image/png'); }; // (read in the same turn as it is drawn, while the canvas still holds it)

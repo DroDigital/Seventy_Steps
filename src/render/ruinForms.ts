@@ -121,8 +121,8 @@ function chimney(p: Prop, rng: Rng, c: Rgb, look: PropLook, mat: PropMat, brick:
   const tall = p.h * 1.5 + 2.2;
   const tone = mat === 'brick' ? brick : scaleRgb(c, 0.9);
   const stack = [
-    tileUv(box(0.48, 1.0, p.d * 2, cx - 0.56, 0.5, 0, tone), 0.5, 1), tileUv(box(0.48, 1.0, p.d * 2, cx + 0.56, 0.5, 0, tone), 0.5, 1), // the hearth's jambs
-    tileUv(box(1.6, tall * 0.4 - 1, p.d * 2, cx, 1 + (tall * 0.4 - 1) / 2, 0, tone), 1.6, tall * 0.4), // its breast over the hearth
+    tileUv(box(0.48, 1.0, p.d * 2 + 0.06, cx - 0.56, 0.5, 0, tone), 0.5, 1), tileUv(box(0.48, 1.0, p.d * 2 + 0.06, cx + 0.56, 0.5, 0, tone), 0.5, 1), // the hearth's jambs
+    tileUv(box(1.6, tall * 0.4 - 1, p.d * 2 + 0.06, cx, 1 + (tall * 0.4 - 1) / 2, 0, tone), 1.6, tall * 0.4), // its breast over the hearth
     tileUv(box(0.64, 1.0, p.d * 1.2, cx, 0.5, -p.d * 0.4, scaleRgb(tone, 0.55)), 0.6, 1), // the fireback, sooted
     tileUv(box(1.1, tall * 0.6, p.d * 1.7, cx, tall * 0.4 + tall * 0.3, 0, tone), 1.1, tall * 0.6), // the stack, stepped in at its shoulders
     tileUv(box(1.36, 0.16, p.d * 1.7 + 0.26, cx, tall + 0.08, 0, scaleRgb(tone, 0.8)), 1.3, 0.2), // its cap, standing well out

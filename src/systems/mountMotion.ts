@@ -2,8 +2,7 @@
 import { wrapAngle, type V3 } from '../core/geom';
 import { MOUNT_SENSE, MOUNT_TRAVERSAL, MOUNT_TURNING } from '../data/mounts';
 import { WORLD } from '../data/tuning';
-import { inDungeon } from '../world/terrain';
-import { regionAt } from '../world/worldMap';
+import { inDungeon, standable } from '../world/terrain';
 import { cyclesFor } from './mountGait';
 import { joltSystem } from './mountJolts';
 import { stepReins } from './mountReins';
@@ -16,7 +15,7 @@ import { portalSpeedFloor, portalVeil } from './mountPortal';
 /** The coast, the sea or the abyss, where nothing stops the mount first: one step is taken, then the fall kills. (In play the world's containing wall stops the ride a rider's length short of the land's edge: it is on foot that the edge is walked off.) */
 function environmentalDrop(g: Game, at: V3): boolean {
   if (!g.overworld || inDungeon(at.x, at.z)) return false;
-  return !regionAt(at.x, at.z) || at.y <= WORLD.seaLevel + 0.4;
+  return !standable(at.x, at.z) || at.y <= WORLD.seaLevel + 0.4;
 }
 
 /** `idle` is on foot. `rode` kept the saddle. `drop` reached a dungeon or a boss arena. */

@@ -246,7 +246,7 @@ export const DE: Readonly<Record<Key, string>> = {
   'hud.guardBroken': "DECKUNG GEBROCHEN",
   'hud.reagent': "REAGENZ",
   'hud.revolver': "REVOLVER",
-  'hud.oil': "ÖL ×{n}",
+  'hud.oil': "ÖL",
   'hud.insight': "EINSICHT {n}",
   'hud.echoes': "ECHOS {n}",
   'hud.echoesRecovered': "ECHOS ZURÜCKGEHOLT  +{n}",

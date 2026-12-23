@@ -73,7 +73,7 @@ export function openShortcut(g: Game, s: ShortcutPlace): void {
   if (!g.overworld || isOpened(g, s.id)) return;
   g.overworld.told.add(shortcutKey(s.id));
   opening.get(g)?.set(s.id, g.frame);
-  startMove(g.ecs.c.actor.get(g.player.id)!, 'kindle'); // the hands at the bar
+  startMove(g.ecs.c.actor.get(g.player.id)!, 'unbar'); // the hands at the bar
   g.events.emit('ShortcutOpened', { id: s.id, x: s.x, y: s.y, z: s.z });
 }
 

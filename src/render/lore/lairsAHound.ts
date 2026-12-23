@@ -8,10 +8,13 @@
  * builders (`ROOMS`). Render only.
  */
 
-import { fitWallPatch } from '../wallWash';
+import { tongues } from '../fireSpot';
+import { candleLantern, stormLantern } from '../lampForms';
+import { topAt } from '../wallRuns';
+import { fitWallPatch, wallWash } from '../wallWash';
 import type { RoomOwnFn } from '../roomOwn';
 import type { Rgb } from '../palette';
-import { BONE, IRON, OAK, SOOT, bx, chain, cone, cy, gather, k, lathe, loc, lying, merged, rnd, sp, spike, tube, laneWalls, laneEnds, type G, type Frame, type Loc } from './lairsAKit';
+import { BONE, IRON, OAK, SOOT, bx, chain, cone, cy, gather, k, lathe, loc, lying, merged, rnd, sp, spike, tube, laneWalls, laneEnds, type G, type Frame, type Loc, stoodOver } from './lairsAKit';
 import { blot, bones, cobweb, skull, wallBlot } from './lairsAParts';
 import type { ShapeFn } from './types';
 
@@ -22,10 +25,11 @@ const BASALT: Rgb = [0.16, 0.16, 0.17];
 const MOSS: Rgb = [0.28, 0.34, 0.2];
 const BAT: Rgb = [0.1, 0.09, 0.09];
 const ORANGE: Rgb = [1, 0.52, 0.16];
+const SPEWED = [0, -0.17, Math.sqrt(1 - 0.17 ** 2)] as const; // the way a daemon's fire leaves its mouth
 
 /** The amulet: a crouching winged hound in jade, on a cord, small enough to be held in the hand. */
 function amulet(x: number, y: number, z: number, s: number): G[] {
-  return [sp(0.05 * s, x, y, z, JADE, 1.5, 0.7, 0.8, 6), sp(0.03 * s, x + 0.07 * s, y + 0.03 * s, z, k(JADE, 1.1), 1.1, 1, 0.9, 5), cone(0.03 * s, 0.08 * s, x - 0.02 * s, y + 0.03 * s, z, k(JADE, 0.9), 3).rotateZ(0.6).translate(0, 0, 0)];
+  return [sp(0.05 * s, x, y, z, JADE, 1.5, 0.7, 0.8, 6), sp(0.03 * s, x + 0.07 * s, y + 0.03 * s, z, k(JADE, 1.1), 1.1, 1, 0.9, 5), cone(0.03 * s, 0.08 * s, x - 0.02 * s, y + 0.03 * s, z, k(JADE, 0.9), 3)];
 }
 
 /** The ghoul's grave opened: the dug earth heaped, the old coffin with its lid thrown off, what lay in it, the amulet on its breast, two spades left standing. */
@@ -63,36 +67,52 @@ const stone: ShapeFn = (p) => {
   for (const x of [-0.3, 0.3]) carved.push(bx(0.06 * w, 0.28 * w, 0.06, x * w, h * 0.5, z, k(SLATE, 1.3)));
   for (let row = 0; row < 5; row++) for (let i = 0; i < 7; i++) if (rnd(p.seed, row * 9 + i) > 0.25) carved.push(bx(0.09 * w * (0.6 + rnd(p.seed, i + row)), 0.12 * w, 0.03, (-0.7 + i * 0.23) * w, h * (0.38 - row * 0.06), z, k(SLATE, 0.6))); // the characters
   const moss: G[] = [];
-  for (let i = 0; i < 9; i++) moss.push(wallBlot(0.12 + 0.22 * rnd(p.seed, i), (rnd(p.seed, i + 3) - 0.5) * w * 1.8, h * 0.06 + h * 0.75 * rnd(p.seed, i + 7) ** 2, -z - 0.005, k(MOSS, 0.7 + 0.4 * rnd(p.seed, i + 1)), p.seed + i).rotateY(Math.PI));
+  for (let i = 0; i < 9; i++) moss.push(wallBlot(0.12 + 0.22 * rnd(p.seed, i), (rnd(p.seed, i + 3) - 0.5) * w * 1.8, h * 0.06 + h * 0.75 * rnd(p.seed, i + 7) ** 2, -z - 0.005 - 0.004 * i, k(MOSS, 0.7 + 0.4 * rnd(p.seed, i + 1)), p.seed + i).rotateY(Math.PI));
   const lean = (g: G): G => g.rotateZ(-0.09).rotateX(-0.05);
   return gather({ stone: [...slab, ...carved].map(lean), leaf: moss.map(lean) });
 };
 
-/** A winged daemon of basalt crouched on its plinth, its wide grinning mouth spewing the museum's coloured light. */
+/** A winged daemon of basalt crouched on its plinth, its wide grinning mouth vomiting the museum's fire: orange out of its throat, green from the corners of its grin. */
 const daemon: ShapeFn = (p) => {
   const s = p.h / 3.2;
   const st: G[] = [bx(1.8 * s, 0.9 * s, 1.8 * s, 0, 0.45 * s, 0, k(BASALT, 1.2)), bx(1.8 * s + 0.1, 0.1, 1.8 * s + 0.1, 0, 0.92 * s, 0, k(BASALT, 1.4))];
   st.push(sp(0.5 * s, 0, 1.55 * s, 0, BASALT, 0.9, 1.2, 0.8, 9)); // the hunched body
   st.push(sp(0.32 * s, 0, 2.3 * s, 0.22 * s, k(BASALT, 1.1), 1, 0.9, 1, 8)); // the head
   for (const e of [-1, 1]) {
-    st.push(cone(0.08 * s, 0.4 * s, e * 0.2 * s, 2.5 * s, 0.15 * s, BASALT, 4).rotateZ(-e * 0.3).translate(e * 0.75 * s, -0.25 * s, 0)); // a horn
-    st.push(cone(0.55 * s, 1.5 * s, 0, 0, 0, k(BASALT, 0.9), 3).scale(1, 1, 0.18).rotateZ(e * 0.9).translate(e * 0.75 * s, 2.25 * s, -0.25 * s)); // a wing
+    st.push(cone(0.08 * s, 0.4 * s, 0, 0, 0, BASALT, 4).rotateZ(-e * 0.3).translate(e * 0.2 * s, 2.46 * s, 0.15 * s)); // a horn (2026-12-22: turned about the plinth's middle, it hung a metre off)
+    st.push(cone(0.55 * s, 1.5 * s, 0, 0, 0, k(BASALT, 0.9), 3).scale(1, 1, 0.18).rotateZ(-e * 0.9).translate(e * 0.15 * s, 1.65 * s, -0.24 * s)); // a wing, spread from its shoulder
     st.push(tube([e * 0.3 * s, 1.1 * s, 0.3 * s], [e * 0.32 * s, 0.95 * s, 0.5 * s], 0.09 * s, BASALT, 5)); // a claw on the plinth's edge
   }
-  const mouth = [sp(0.16 * s, 0, 2.2 * s, 0.5 * s, ORANGE, 1.5, 0.5, 0.6, 8), cone(0.22 * s, 0.6 * s, 0, 0, 0, k(ORANGE, 0.8), 8).rotateX(Math.PI / 2 + 0.5).translate(0, 2.05 * s, 0.78 * s)];
+  // its grin: lips drawn back over its teeth about a throat full of heat (2026-12-23: a solid cone of orange hung out of it for the light)
+  const face = (x: number, y: number): number => (0.22 + 0.32 * Math.sqrt(Math.max(0, 1 - (x / 0.32) ** 2 - ((y - 2.3) / 0.288) ** 2))) * s;
+  const lip = (a: number): [number, number, number] => { const [x, y] = [0.23 * Math.cos(a), 2.2 + 0.085 * Math.sin(a) + 0.03 * Math.cos(a) ** 2]; return [x * s, y * s, face(x, y) + 0.012 * s]; };
+  for (let i = 0; i < 14; i++) st.push(tube(lip((i / 14) * Math.PI * 2), lip(((i + 1) / 14) * Math.PI * 2), 0.03 * s, k(BASALT, 1.35), 5));
+  for (const e of [-1, 1]) for (let i = 0; i < 5; i++) { // a tooth, down from the lip or up from it
+    const [x, y, z] = lip(e * Math.PI / 2 + (i - 2) * 0.42);
+    st.push(cone(0.022 * s, 0.075 * s, 0, 0, 0, k(BONE, 0.5), 4).rotateX(e > 0 ? Math.PI : 0).translate(x, y, z - 0.006 * s));
+  }
+  const mouth = [sp(0.16 * s, 0, 2.2 * s, 0.4 * s, k(ORANGE, 0.72), 1.36, 0.5, 0.85, 10)];
   const eyes = [sp(0.04 * s, -0.12 * s, 2.42 * s, 0.48 * s, [0.6, 0.86, 0.42], 1, 1, 1, 5), sp(0.04 * s, 0.12 * s, 2.42 * s, 0.48 * s, [0.6, 0.86, 0.42], 1, 1, 1, 5)];
-  return gather({ rock: st, glow: [...mouth, ...eyes] }, [{ mat: 'glow', light: 'lamp', at: [0, 2.0 * s, 0.9 * s], flame: 0 }]);
+  return gather({ rock: st, glow: [...mouth, ...eyes] }, [
+    { mat: 'glow', ...tongues('lamp', [[-0.1 * s, 2.18 * s, 0.53 * s, 0.8], [0.02 * s, 2.17 * s, 0.54 * s, 1.15], [0.12 * s, 2.19 * s, 0.52 * s, 0.7]], 1.7 * s, [0, 2.0 * s, 0.9 * s]), leans: SPEWED },
+    { mat: 'glow', ...tongues('sigil', [-1, 1].map((e) => [e * 0.21 * s, 2.23 * s, 0.45 * s, 0.9] as const), 1.15 * s, [0, 2.3 * s, 0.8 * s]), leans: SPEWED, hue: 'sickly', halo: 0.6, haloGain: 0.3, power: 0.35 },
+  ]);
 };
 
 /** A museum's case of oak and glass, a mummy stood in it in its rotten wrappings. */
 const mummyCase: ShapeFn = (p) => {
   const [w, d, h] = [p.w, p.d, p.h];
-  const wood: G[] = [bx(w * 2, 0.2, d * 2, 0, 0.1, 0, k(OAK, 0.6)), bx(w * 2, 0.16, d * 2, 0, h - 0.08, 0, k(OAK, 0.6)), bx(w * 2, h - 0.36, 0.05, 0, h / 2, -d + 0.025, k(OAK, 0.45))];
+  const wood: G[] = [bx(w * 2, 0.2, d * 2, 0, 0.1, 0, k(OAK, 0.6)), bx(w * 2, 0.16, d * 2, 0, h - 0.08, 0, k(OAK, 0.6)), bx(w * 2 - 0.1, h - 0.36, 0.04, 0, h / 2, -d + 0.03, k(OAK, 0.45))]; // (its back let in between the posts: 2026-12-22, their sides were one plane)
   for (const [x, z] of [[-1, 1], [1, 1], [-1, -1], [1, -1]] as const) wood.push(bx(0.06, h - 0.36, 0.06, x * (w - 0.03), h / 2, z * (d - 0.03), k(OAK, 0.6)));
   const glass = [bx(w * 2 - 0.1, h - 0.4, 0.01, 0, h / 2, d - 0.03, [0.7, 0.74, 0.72]), bx(0.01, h - 0.4, d * 2 - 0.1, -w + 0.03, h / 2, 0, [0.7, 0.74, 0.72]), bx(0.01, h - 0.4, d * 2 - 0.1, w - 0.03, h / 2, 0, [0.7, 0.74, 0.72])];
   const wrap: Rgb = [0.5, 0.42, 0.3];
   const body: G[] = [sp(w * 0.55, 0, h * 0.55, 0, wrap, 0.75, 3.0 * (h / 2.3), 0.6, 10), sp(w * 0.32, 0, h * 0.86, 0.02, k(wrap, 0.9), 0.85, 1.15, 0.9, 8)];
-  for (let i = 0; i < 9; i++) body.push(lathe([[w * 0.4, 0], [w * 0.42, 0.03], [w * 0.4, 0.06]], 0, 0.4 + i * (h * 0.06), 0, k(wrap, 0.75 + 0.15 * (i % 2)), 8).scale(1, 1, 0.7));
+  body.push(bx(w * 0.42, 0.2, w * 0.4, 0, 0.29, 0.02, k(wrap, 0.8))); // its feet, bound together, on the case's floor
+  for (let i = 0; i < 9; i++) { // the bandages, wound on the body where it is (2026-12-22: all of one width, the lowest hung round the legs, touching nothing)
+    const y = 0.4 + i * (h * 0.06);
+    const r = w * 0.55 * 0.75 * Math.sqrt(Math.max(0.12, 1 - ((y + 0.03 - h * 0.55) / (w * 0.55 * 3.0 * (h / 2.3))) ** 2));
+    body.push(lathe([[r, 0], [r + 0.012, 0.03], [r, 0.06]], 0, y, 0, k(wrap, 0.75 + 0.15 * (i % 2)), 10).scale(1, 1, 0.8));
+  }
   body.push(bx(0.06, 0.03, 0.02, -w * 0.1, h * 0.86, d * 0.25, [0.05, 0.04, 0.03]), bx(0.06, 0.03, 0.02, w * 0.1, h * 0.86, d * 0.25, [0.05, 0.04, 0.03]));
   return gather({ wood, glass, cloth: body });
 };
@@ -114,19 +134,22 @@ function bats(F: Frame, x: number, z: number, top: number, n: number, seed: numb
 /** The churchyard seen in section: the earth of a wall, its graves' coffins sticking from it end on, a hand of bones hanging, roots threaded through. */
 function section(F: Frame, z: number, a: number, b: number, H: number, seed: number): void {
   const earth: G[] = [];
+  const ends: G[] = [];
   const wood: G[] = [];
   for (let i = 0; i < 6; i++) {
-    const patch = wallBlot(1.2 + 1.2 * rnd(seed, i), a + (b - a) * rnd(seed, i + 3), 1 + (H - 2) * rnd(seed, i + 7), z - 0.02, k(EARTH, 0.7 + 0.4 * rnd(seed, i + 1)), seed + i, 0.4, 1.6, 0.7);
+    const r = 1.2 + 1.2 * rnd(seed, i);
+    const patch = wallWash(r * 1.8, r * 0.85, a + (b - a) * rnd(seed, i + 3), 1 + (H - 2) * rnd(seed, i + 7), z - 0.016, k(EARTH, 0.7 + 0.4 * rnd(seed, i + 1)), seed + i, { strength: 0.9, rough: 0.6 }); // (2026-12-22: the earth showing through the wall, no longer discs of one brown laid over each other)
     earth.push(fitWallPatch(patch, a, b));
   }
   for (let i = 0; i < 4; i++) {
     const [x, y] = [a + 1.5 + (b - a - 3) * (i + 0.5) / 4 + (rnd(seed, i + 40) - 0.5), 2.0 + (H - 3.2) * rnd(seed, i + 50)];
     const len = 0.6 + 0.6 * rnd(seed, i + 60);
     wood.push(bx(0.6, 0.45, len, x, y, z - len / 2, k(OAK, 0.4 + 0.2 * rnd(seed, i))).rotateZ(0));
-    earth.push(bx(0.5, 0.36, 0.02, x, y, z - len - 0.005, [0.04, 0.03, 0.03])); // (2026-12-14: its dark end laid on as relief, with the earth: as wood it fought the coffin's end, tests/dungeonView)
+    ends.push(bx(0.5, 0.36, 0.02, x, y, z - len - 0.005, [0.04, 0.03, 0.03])); // (2026-12-14: its dark end laid on as relief, with the earth: as wood it fought the coffin's end, tests/dungeonView)
     if (i % 2 === 0) for (let j = 0; j < 3; j++) wood.push(tube([x - 0.1 + j * 0.1, y - 0.2, z - len + 0.05], [x - 0.12 + j * 0.11, y - 0.55 - 0.15 * j, z - len - 0.02], 0.015, BONE, 3));
   }
   F('trim', merged(earth));
+  F('trim', merged(ends));
   F('wood', merged(wood));
 }
 
@@ -143,7 +166,7 @@ const coffin: RoomOwnFn = (x) => {
   const roots: G[] = [];
   for (let i = 0; i < 24; i++) {
     const [u, v] = [(rnd(3.7, i) - 0.5) * 40, (rnd(6.1, i) - 0.5) * 40];
-    const len = 0.8 + 2.0 * rnd(9.3, i);
+    const len = Math.min(0.8 + 2.0 * rnd(9.3, i), H - 0.3 - Math.max(0.4, topAt(x, u, v, 0.6))); // (none down into the head of a stone)
     roots.push(tube([u, H, v], [u + (rnd(1.2, i) - 0.5), H - len, v + (rnd(2.4, i) - 0.5)], 0.06 + 0.06 * rnd(5.5, i), k([0.26, 0.2, 0.15], 0.8 + 0.4 * rnd(7.2, i)), 5, 0.01));
   }
   L.add('wood', merged(roots));
@@ -158,19 +181,19 @@ const coffin: RoomOwnFn = (x) => {
 };
 
 /** A black hanging woven with red charnel figures dancing hand in hand, ruffled by the pipes behind it. */
-function hanging(F: Frame, at: number, z: number, H: number, w: number, phase: number): void {
+function hanging(F: Frame, at: number, z: number, H: number, w: number, phase: number, foot = 0.15): void {
   const cloth: G[] = [];
   const n = 8;
-  for (let i = 0; i < n; i++) cloth.push(bx(w / n + 0.01, H - 0.9, 0.06 + 0.04 * (i % 2), at - w / 2 + (i + 0.5) * (w / n), (H - 0.6) / 2 + 0.15, z - 0.12 - 0.04 * (i % 2), k([0.07, 0.06, 0.07], 0.9 + 0.3 * (i % 2))));
+  for (let i = 0; i < n; i++) cloth.push(bx(w / n + 0.01, H - 0.3 - foot - 0.45, 0.06 + 0.04 * (i % 2), at - w / 2 + (i + 0.5) * (w / n), (H - 0.3 + foot + 0.15) / 2, z - 0.215 - 0.04 * (i % 2), k([0.07, 0.06, 0.07], 0.9 + 0.3 * (i % 2)))); // (2026-12-22: before the deepest of the wall's own relief, not in the plane of its posts)
   const red: Rgb = [0.52, 0.1, 0.08];
   for (let i = 0; i < 6; i++) { // the dancers, a skeleton's hand in the next's
     const x = at - w / 2 + 0.45 + i * (w - 0.9) / 5;
-    const y = 2.0 + 0.2 * Math.sin(i * 1.7);
-    cloth.push(bx(0.07, 0.55, 0.02, x, y, z - 0.21, red), sp(0.08, x, y + 0.36, z - 0.21, red, 1, 1, 0.3, 5), bx(0.4, 0.04, 0.02, 0, 0, 0, red).rotateZ(0.5 * (i % 2 ? 1 : -1)).translate(x + 0.2, y + 0.12, z - 0.21));
-    for (const e of [-1, 1]) cloth.push(bx(0.04, 0.4, 0.02, 0, 0, 0, red).rotateZ(e * 0.35).translate(x + e * 0.08, y - 0.42, z - 0.21));
+    const y = Math.max(2.0, foot + 0.85) + 0.2 * Math.sin(i * 1.7);
+    cloth.push(bx(0.07, 0.55, 0.02, x, y, z - 0.31, red), sp(0.08, x, y + 0.36, z - 0.31, red, 1, 1, 0.3, 5), bx(0.4, 0.04, 0.02, 0, 0, 0, red).rotateZ(0.5 * (i % 2 ? 1 : -1)).translate(x + 0.2, y + 0.12, z - 0.314));
+    for (const e of [-1, 1]) cloth.push(bx(0.04, 0.4, 0.02, 0, 0, 0, red).rotateZ(e * 0.35).translate(x + e * 0.08, y - 0.42, z - 0.306 - e * 0.003));
   }
-  F.mov('cloth', { pivot: [at, H - 0.4, z - 0.15], axis: [1, 0, 0], swing: 0.03, rate: 1.1, phase }, ...cloth);
-  F('trim', lying(0.04, w + 0.3, at, H - 0.4, z - 0.15, IRON, 'x', 6));
+  F.mov('cloth', { pivot: [at, H - 0.4, z - 0.24], axis: [1, 0, 0], swing: 0.03, rate: 1.1, phase }, ...cloth);
+  F('trim', lying(0.04, w + 0.3, at, H - 0.4, z - 0.24, IRON, 'x', 6));
 }
 
 /** The museum: its black hangings, the pneumatic pipes along the vault that breathe the odours of the grave, the stolen headstones set in its walls. */
@@ -180,7 +203,10 @@ const charnel: RoomOwnFn = (x) => {
   for (const s of ['far', 'right', 'left', 'entry'] as const) {
     const F = L.to(s);
     const spans = L.open[s] ? [[-6.6, -2.6], [2.6, 6.6]] : [[-6.6, -2.4], [-2, 2], [2.4, 6.6]];
-    spans.forEach(([a, b], i) => hanging(F, (a + b) / 2, L.inner, H, b - a, i + s.length));
+    spans.forEach(([a, b], i) => {
+      const over = stoodOver(x, s, a, b); // (2026-12-22: hung to the top of a case that stands before it: its foot went down through the glass)
+      hanging(F, (a + b) / 2, L.inner, H, b - a, i + s.length, over > 0.2 ? over + 0.08 : 0.15);
+    });
     F('trim', lying(0.07, L.inner * 2 - 0.6, 0, H - 0.25, L.inner - 0.35, [0.36, 0.3, 0.22], 'x', 8)); // the pipe along the wall's head
     for (let i = -3; i <= 3; i++) F('trim', lathe([[0.1, 0], [0.13, 0.06], [0.06, 0.16]], i * 2.1, H - 0.48, L.inner - 0.35, [0.4, 0.32, 0.22], 8)); // its nozzles
   }
@@ -196,17 +222,17 @@ const lychgate: RoomOwnFn = (x) => {
     L.add('beam', bx(4.0, 0.16, 0.16, 0, H - 1.8, v, k(OAK, 0.65)));
   }
   L.add('beam', bx(0.18, 0.18, 4.0, 0, H - 0.38, 0, k(OAK, 0.6)));
-  const lamp = [tube([0, H - 1.8, 0], [0, H - 2.4, 0], 0.012, IRON, 4), bx(0.2, 0.3, 0.2, 0, H - 2.55, 0, k(IRON, 0.9))];
-  L.add.mov('trim', { pivot: [0, H - 1.8, 0], axis: [1, 0, 0], swing: 0.05, rate: 0.7 }, ...lamp);
-  L.add.mov('glow', { pivot: [0, H - 1.8, 0], axis: [1, 0, 0], swing: 0.05, rate: 0.7 }, sp(0.07, 0, H - 2.55, 0, [1, 0.8, 0.5], 1, 1.4, 1, 6));
+  const sway = { pivot: [0, H - 1.8, 0], axis: [1, 0, 0], swing: 0.05, rate: 0.7 } as const;
+  L.add.mov('iron', sway, chain(0, H - 1.8, 0, 0.42, IRON, 0.02));
+  L.add.hang(candleLantern(1.15), 0, H - 2.2, 0, sway);
   for (const w of laneWalls(L)) moss(w.F, 2, w.a, w.b, w.a * 3 + 2);
 };
 
 function moss(F: Frame, z: number, a: number, b: number, seed: number): void {
   const g: G[] = [];
   for (let i = 0; i < 4; i++) {
-    const patch = wallBlot(0.4 + 0.5 * rnd(seed, i), a + (b - a) * rnd(seed, i + 3), 0.3 + 1.5 * rnd(seed, i + 6), z - 0.015, k(MOSS, 0.7 + 0.3 * rnd(seed, i + 1)), seed + i, 0.45, 1.4, 0.8);
-    g.push(fitWallPatch(patch, a, b));
+    const r = 0.4 + 0.5 * rnd(seed, i);
+    g.push(fitWallPatch(wallWash(r * 1.6, r, a + (b - a) * rnd(seed, i + 3), 0.3 + 1.5 * rnd(seed, i + 6), z - 0.015, k(MOSS, 0.7 + 0.3 * rnd(seed, i + 1)), seed + i, { strength: 0.8, foot: 0.5, rough: 0.7 }), a, b));
   }
   F('trim', merged(g));
 }
@@ -258,9 +284,8 @@ const robbers: RoomOwnFn = (x) => {
       w.F('wood', tube([mid - 0.4, 0, 1.4], [mid - 0.4, 4.2, 1.92], 0.04, OAK, 5), tube([mid + 0.4, 0, 1.4], [mid + 0.4, 4.2, 1.92], 0.04, OAK, 5));
       for (let r = 1; r < 13; r++) w.F('wood', lying(0.025, 0.8, mid, r * 0.32, 1.4 + (r * 0.32) / 4.2 * 0.52, k(OAK, 0.9), 'x', 5));
     } else if (i === 1) {
-      const lamp = [bx(0.18, 0.28, 0.18, mid, 2.5, 1.78, k(IRON, 0.9)), tube([mid, 2.64, 1.78], [mid, 2.8, 1.92], 0.01, IRON, 3)];
-      w.F.mov('trim', { pivot: [mid, 2.8, 1.92], axis: [0, 0, 1], swing: 0.04, rate: 0.9 }, ...lamp);
-      w.F('glow', sp(0.06, mid, 2.5, 1.78, [1, 0.78, 0.45], 1, 1.4, 1, 6));
+      w.F('iron', tube([mid, 2.8, 1.8], [mid, 2.77, 2.02], 0.012, IRON, 5), tube([mid, 2.8, 1.8], [mid, 2.84, 1.79], 0.012, IRON, 5)); // its spike
+      w.F.hang(stormLantern(), mid, 2.81, 1.84, { pivot: [mid, 2.81, 1.84], axis: [0, 0, 1], swing: 0.04, rate: 0.9 });
     } else {
       w.F('cloth', sp(0.35, mid, 0.3, 1.6, [0.4, 0.34, 0.24], 1, 0.9, 0.8, 7), sp(0.3, mid + 0.7, 0.25, 1.65, [0.36, 0.3, 0.22], 1, 0.85, 0.8, 7));
     }
