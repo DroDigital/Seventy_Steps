@@ -14,7 +14,7 @@ type SiteTexture = KitTexture | FloorArt | 'cloth';
 /** A material group. The `+` suffix brings attached detail forward at depth ties. */
 type Still = 'polishedWood+' | 'pool+' | KitTexture | 'glow' | 'faint' | `${SiteTexture | 'glow' | 'faint'}+`;
 /** ...and the `~` suffix is what moves of itself (2026-12-12; render/motion.ts), a mesh of its own; the `^` suffix what a foot presses, a cushion of moss (2026-12-15; the world shader's TREAD block). */
-export type Group = Still | `${Still}~` | `${Still}^`;
+export type Group = Still | `${Still}~` | `${Still}^` | 'hill'; // ('hill': the hill over a barrow, in its realm's ground: 2026-12-23, render/hillMesh.ts; siteMeshes.ts gives it the terrain's material)
 
 /** Whether a geometry is moved by a foot (it carries `aTread`: the world shader's TREAD block). */
 export const isTread = (geo: THREE.BufferGeometry): boolean => !!geo.getAttribute('aTread');

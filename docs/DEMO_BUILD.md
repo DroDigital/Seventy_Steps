@@ -83,8 +83,9 @@ markers name the module.
 - **`archives` and `cylinders` are in the engine's words** (`leak/vocabulary.ts`). The full game's dungeon of `archives` is cut
   from the data, but the word is in the Special Elite licence text the demo ships. `cylinders` is a wall item the engine draws
   (`render/loreItems`), and the dungeon of that id is cut by its own rule.
-- **The one CC BY work the demo ships** is Goblinatron's PSX Dungeon: five pieces (`pd_*`) and the surface patterns of
-  `psxDetail`. Its author is named on the credits page (`src/data/credits.ts`), which both editions show. The licence link and
-  the changes are in `src/data/models/CREDITS.md`, which neither edition ships. Adding them to the credits page is a follow-up.
+- **The CC BY works the demo ships** are Goblinatron's PSX Dungeon (five pieces, `pd_*`, and the surface patterns of
+  `psxDetail`) and five pieces of BlenderVoyage's graveyard (`gy_wall`, `gy_grave`, `gy_stone_*`). Both authors are named on
+  the credits page (`src/data/credits.ts`), which both editions show. The licence links and the changes are in
+  `src/data/models/CREDITS.md`, which neither edition ships. Adding them to the credits page is a follow-up.
 - **The intro's narrator is a library voice** (*Finley - Articulate Anchor*, `narrator:intro`). The full game casts it too, and
   the demo ships its clips. `public/voice/CREDITS.md` says its licence is to be checked before the game is sold.
