@@ -11,7 +11,7 @@ it, and rustles as the gusts come through it. The theme is kept: low-poly, verte
 | --- | --- |
 | Species as rules (the realms' hardwoods, conifers, bushes, undergrowth) | `tools/flora/species.py` |
 | Growth: trunk, limbs, branches, twigs (Weber and Penn's way: down angles, phyllotaxis, whorls, gnarl, tropism, droop); 2026-12-12: a trunk parted into stems (`fork`), a crown grown uneven (`wild`) | `tools/flora/grow.py` |
-| Bark: rings carried without twist, buttressed flare, knots, roots, closed boughs; 2026-12-12: a sprig for every twig too fine for a tube that holds leaves | `tools/flora/tubes.py` |
+| Bark: rings carried without twist, buttressed flare, knots, roots, closed boughs, a parted trunk run on up one of its stems (`parting`); 2026-12-12: a sprig for every twig too fine for a tube that holds leaves | `tools/flora/tubes.py` |
 | Leaves: clusters, flat sprays, hanging strands and moss, a cypress's flame, fronds | `tools/flora/cards.py` |
 | Fungal caps, a blasted tree's stubs | `tools/flora/shapes.py` |
 | The light baked: rays from Blender's BVH, through leaves by their cover, stopped by bark | `tools/flora/bake.py` |
@@ -68,6 +68,11 @@ bough). `tests/flora.test.ts` holds the middle of every card's held end within 3
 shares of its length, `stems`, `spread` in degrees) parts it into stems of level 0, never lower than 2.35 m; a species' `wild` (0..1)
 makes its crown uneven: longer to one side, a leader, a sector lost.
 
+A parted trunk is one tube with the stem that leads it, rings and bark unbroken; each other stem starts well down inside it and comes out
+nearly as thick as it is (`tubes.py` `parting`, 2026-12-23: the trunk was a tube cut off level, and stems a fifth thinner stood in it as in
+a pipe). `tests/flora.test.ts` holds that no trunk ends square, and that none swells, narrows in a ledge or bears a bough thicker than
+itself, on the thinnest prop and the stoutest.
+
 The pack's text is base64 with `/` written `_s` and `+` written `_p` (`export.text`; `render/floraData.ts` reads them back): a model
 is one unbroken word, so no stretch of it spells a creature's id to the demo's leak check.
 
@@ -77,9 +82,13 @@ is one unbroken word, so no stretch of it spells a creature's id to the demo's l
   one variant turn differently in October.
 - **Its height** is the prop's (`sy`); its spread follows its height, wider or narrower by `FLORA.widen`, but never farther from its
   trunk than half its height and `FLORA.reach` (the model's measured reach clamps it).
-- **Its trunk's foot** is as thick as its collider: below 90% of its first fork the bark is scaled about its axis to the prop's `w`,
-  easing to the model's own girth by the fork. The fit is the trunk's alone (2026-12-12): it holds within three of the trunk's radii
-  of the axis and is gone by six, so a bough that droops below the fork, and a willow's strands, hang where they were grown.
+- **Its trunk's foot** is as thick as its collider, whatever was modelled: half as thick, or half as much again (`Fit.trunk`). Each piece
+  of wood is scaled about its own middle line (`FloraModel.limbs`, read from the bark's UVs as a model is decoded), which is not moved, so
+  every leaf hangs where it was grown. A thinned tree is thinned whole, its boughs with its trunk, though no twig below what a
+  low-resolution picture still shows; a thickened one keeps the collider's girth to a body's height (1.8 m) and is itself again only
+  by its top (`girthOf`). A thinned trunk that leans is drawn back over its foot by as much up to a body's height, so it stands in its
+  collider. (2026-12-23: the girth was fitted below 90% of the first fork alone and gone by the fork, so a stout model on a thin
+  collider doubled in thickness there and a slender one on a stout collider narrowed in a ledge.)
 - **A wind-bent pine** is turned to its realm's wind, whatever its prop's yaw, so the pines of a shore all lean one way.
 - **Its colours** are its realm's look (`data/propLooks.ts`): leaves, needles, bark, with a birch's own white and gold, moss, dry
   leaves, a fungus's pale stalk; snow laid on what faces up where the realm is cold; each point times its baked light.

@@ -7,9 +7,11 @@ import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { FLORA_INDEX } from '../src/data/flora/floraIndex';
 import { FOGS } from '../src/data/fogs';
-import { floraModel, FLORA_VARIANTS, loadFlora } from '../src/render/floraData';
-import { floraFor } from '../src/render/floraKit';
+import { PROP_LOOKS } from '../src/data/propLooks';
+import { floraModel, FLORA_VARIANTS, loadFlora, type FloraRing } from '../src/render/floraData';
+import { floraFor, floraProp } from '../src/render/floraKit';
 import { propPieces, solids, type SolidPiece } from '../src/render/propShapes';
+import type { Prop } from '../src/world/props';
 import { formsOf, propOfForm } from './propForms';
 
 beforeAll(loadFlora);
@@ -92,6 +94,48 @@ describe('the flora library (round 125)', () => {
           if (!Number.isFinite(girth)) continue; // (its points lie in a line: too little of a ring to measure)
           expect(girth / p.p.w, `${form} ${nth} girth`).toBeGreaterThan(0.75);
           expect(girth / p.p.w, `${form} ${nth} girth`).toBeLessThan(1.35);
+        }
+      }
+    }
+  });
+
+  it('ends no trunk square where it parts: it runs on up the stem that leads it, to a point (2026-12-23)', () => {
+    for (const id of Object.keys(FLORA_INDEX).filter((k) => /^(tree|pine)\./.test(k) && !k.startsWith('tree.fungal'))) { // (a stalk ends flush under its cap)
+      const m = floraModel(id)!;
+      const { to, rings } = m.limbs[0];
+      const end = rings.at(-1)!;
+      const [x, y, z] = m.wood!.pos.slice(to * 3 - 3, to * 3); // its tip
+      expect(Math.hypot(x - end.x, y - end.y, z - end.z) / end.r, id).toBeGreaterThan(1.5);
+    }
+  });
+
+  it('stands no trunk that swells or narrows at a height, and no bough thicker than its trunk, on the thinnest prop or the stoutest (2026-12-23)', () => {
+    // the sizes a prop is given (world/props.ts), its thinnest and stoutest, its lowest and tallest
+    const sizes = { tree: [[0.25, 5], [0.25, 9], [0.4, 5], [0.4, 9]], pine: [[0.22, 7], [0.22, 12], [0.34, 7], [0.34, 12]] } as const;
+    for (const id of Object.keys(FLORA_INDEX).filter((k) => /^(tree|pine)\./.test(k))) {
+      const [kind, form, v] = id.split('.') as ['tree' | 'pine', string, string];
+      const [trunk, ...limbs] = floraModel(id)!.limbs;
+      for (const [w, h] of sizes[kind]) {
+        const p: Prop = { kind, x: 0, y: 0, z: 0, w, d: 0, h, yaw: 0, seed: Number(v) };
+        const pos = floraProp(kind, form, p, PROP_LOOKS.dunwich)!.find((q) => q.mat === 'bark')!.geo!.getAttribute('position');
+        const stood = (r: FloraRing): { at: THREE.Vector3; r: number } => {
+          const pts = Array.from({ length: r.to - r.from === 3 ? 3 : r.to - r.from - 1 }, (_, i) => new THREE.Vector3().fromBufferAttribute(pos, r.from + i));
+          const at = pts.reduce((s, q) => s.add(q), new THREE.Vector3()).divideScalar(pts.length);
+          return { at, r: pts.reduce((s, q) => s + q.distanceTo(at), 0) / pts.length };
+        };
+        const rings = trunk.rings.map(stood);
+        const what = `${id} ${w} by ${h}`;
+        for (let k = 1; k < rings.length; k++) {
+          if (rings[k - 1].at.y < 1) continue; // (its foot flares)
+          const as = trunk.rings[k].r / trunk.rings[k - 1].r; // how it was modelled to go on from the ring below
+          expect(rings[k].r / rings[k - 1].r, `${what}: swells at ${rings[k].at.y.toFixed(1)} m`).toBeLessThan(1.15);
+          expect(rings[k].r / rings[k - 1].r / as, `${what}: a ledge at ${rings[k].at.y.toFixed(1)} m`).toBeGreaterThan(0.8);
+        }
+        for (const limb of limbs) {
+          if (limb.root || !limb.rings.length) continue;
+          const foot = stood(limb.rings[0]);
+          const near = rings.reduce((a, b) => (b.at.distanceTo(foot.at) < a.at.distanceTo(foot.at) ? b : a));
+          if (near.at.distanceTo(foot.at) < 0.6) expect(foot.r / near.r, `${what}: a bough at ${foot.at.y.toFixed(1)} m`).toBeLessThan(1.05);
         }
       }
     }

@@ -1,6 +1,6 @@
 /**
  * Round 125, a library plant (render/floraData.ts) laid as a prop: one of its form's variants by the prop's seed, stood as tall as the
- * prop, its trunk's foot as thick as the prop's collider (the fit eases out by its first fork, so a crown keeps its own shape), its
+ * prop, its trunk's foot as thick as the prop's collider (and all its wood by the same share, so no trunk swells or narrows at a fork), its
  * crown a little wider or narrower, a wind-bent pine turned to its realm's wind, coloured in its realm's look (render/floraColours.ts)
  * times its baked light, snow on what faces up where the realm is cold. Its bark is `bark` (render/textureBark.ts), its leaves `foliage` (the leaf atlas cut
  * out, drawn on both sides: render/propMeshes.ts); every point carries its lean (aSway, by height, as round 34's) and its own wind
@@ -20,21 +20,14 @@ import { cellUv } from './textureFoliage';
 import { bearingOf } from './windField';
 import { windAttribute } from './windKit';
 
-/** How a model is stood: its heights scaled by `sy`, its spread by `sx`, its trunk's foot by `trunk` more (easing to none by `fork`), turned `turn` radians. */
+/** How a model is stood: its heights scaled by `sy`, its spread by `sx`, the thickness of its wood by `trunk` more (`girthOf`), turned `turn` radians. */
 interface Fit {
   sy: number;
   sx: number;
   trunk: number;
-  fork: number;
   turn: number;
   height: number; // the plant's height as stood (for its lean)
-  core?: number; // the trunk's own radius as modelled: the girth fit holds within three of it from the axis and is gone by six (2026-12-12)
 }
-
-const smooth = (a: number, b: number, x: number): number => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
 
 /** The model a prop of `kind.form` draws (its seed picks the variant), or null if the library has none. */
 export function floraFor(kind: string, form: string, seed: number): FloraModel | null {
@@ -42,16 +35,87 @@ export function floraFor(kind: string, form: string, seed: number): FloraModel |
   return n ? floraModel(`${kind}.${form}.${Math.abs(seed) % n}`) : null;
 }
 
+/** As high as a body meets a trunk, in metres: to here its girth is the collider's, and it leans no farther than a trunk so thin would. */
+const BODY = 1.8;
+/** The least a twig is thinned to, in shares of the plant's height (tools/flora/tubes.py `sprigMin`: what a low-resolution picture still shows). */
+const LEAST = 0.0032;
+
+/**
+ * 2026-12-23, how much thicker or thinner than modelled a piece of wood is drawn, whose middle is `y` metres up and whose radius would be
+ * `r`. A trunk is as thick as its prop's collider at its foot, which may be half what was modelled or half as much again. It was fitted
+ * below its first fork alone: a stout model on a thin collider stood on a neck and doubled in the hand's breadth under the fork, and a
+ * slender one on a stout collider narrowed there in a ledge. A thinned tree is thinned whole, its boughs with its trunk; a thickened one
+ * is itself again only by its top.
+ */
+export function girthOf(fit: Fit, y: number, r: number): number {
+  if (fit.trunk <= 1) return Math.max(fit.trunk, Math.min(1, (LEAST * fit.height) / Math.max(r, 1e-6)));
+  const top = Math.max(fit.height * 0.9, BODY + 1);
+  return 1 + (fit.trunk - 1) * (1 - Math.min(1, Math.max(0, (y - BODY) / (top - BODY))));
+}
+
+/** A fit, and how far each level of the plant is drawn back over its foot (`x` and `z` by height, as modelled; past the last, as at it). */
+interface Stance extends Fit {
+  back: { y: number; x: number; z: number }[];
+}
+
+/** 2026-12-23: a thinned trunk leans the less by as much up to a body's height, so it stands in its collider, and what is above goes over with it whole. */
+function stanceOf(m: FloraModel, fit: Fit): Stance {
+  const back: Stance['back'] = [];
+  const less = 1 - fit.trunk;
+  const rings = less > 0 ? m.limbs[0]?.rings ?? [] : [];
+  for (const [i, r] of rings.entries()) {
+    const over = r.y * fit.sy > BODY && i > 0 ? (r.y - BODY / fit.sy) / Math.max(r.y - rings[i - 1].y, 1e-6) : 0; // (the last: at a body's height, between two rings)
+    const p = rings[Math.max(0, i - 1)];
+    back.push({ y: r.y + (p.y - r.y) * over, x: (r.x + (p.x - r.x) * over) * less, z: (r.z + (p.z - r.z) * over) * less });
+    if (over) break;
+  }
+  return { ...fit, back };
+}
+
 /** A point of the model stood by `fit`, into `out` at `i`. */
-function stand(x: number, y: number, z: number, fit: Fit, out: Float32Array, i: number): void {
-  // (2026-12-12: the fit is the trunk's alone. It went by height only, so a bough that droops below the fork and every strand hung from it were drawn in toward a thin trunk, or pushed out from a stout one: a willow's curtain stood past the reach its crown is held to.)
-  const near = fit.core ? 1 - smooth(fit.core * 3, fit.core * 6, Math.hypot(x, z)) : 1;
-  const k = y < fit.fork ? 1 + (fit.trunk - 1) * (1 - smooth(fit.fork * 0.9, fit.fork, y)) * near : 1; // (2026-12-12: from 0.9 of the fork's height, not 0.8: a stout swamp tree with a low fork was a third thicker than its collider at chest height) // the collider's girth held as high as a body reaches it
-  const [px, pz] = [x * fit.sx * k, z * fit.sx * k];
+function stand(x: number, y: number, z: number, fit: Stance, out: Float32Array, i: number): void {
+  const { back } = fit;
+  if (back.length) {
+    let k = back.length - 1;
+    while (k > 0 && back[k - 1].y > y) k--;
+    const [a, b] = [back[Math.max(0, k - 1)], back[k]];
+    const t = b.y > a.y ? Math.min(1, Math.max(0, (y - a.y) / (b.y - a.y))) : 1;
+    x -= a.x + (b.x - a.x) * t;
+    z -= a.z + (b.z - a.z) * t;
+  }
+  const [px, pz] = [x * fit.sx, z * fit.sx];
   const [s, c] = [Math.sin(fit.turn), Math.cos(fit.turn)];
   out[i] = px * c + pz * s;
   out[i + 1] = y * fit.sy;
   out[i + 2] = -px * s + pz * c;
+}
+
+/** The bark's points stood by `fit` into `pos`, and its UVs by the metre as it stands: each limb about its own middle line, which goes where its leaves do, as thick as `girthOf` has it. */
+function standWood(m: FloraModel, fit: Stance, pos: Float32Array, uv: Float32Array): void {
+  const w = m.wood!;
+  const at = new Float32Array(3);
+  const [s, c] = [Math.sin(fit.turn), Math.cos(fit.turn)];
+  for (const [n, limb] of m.limbs.entries()) {
+    const first = limb.rings[0];
+    const wide = fit.sx * (n === 0 || limb.root || !first ? fit.trunk : girthOf(fit, first.y * fit.sy, first.r * fit.sx)); // (one share for the whole limb, so its bark runs straight)
+    for (let i = limb.from; i < limb.to; i++) {
+      uv[i * 2] = (w.uv[i * 2] * wide) / 2; // 2026-12-22: by the metre as it stands, two to a unit as every piece's are (meshKit.ts `tileUv`), so its bark is as coarse on every tree
+      uv[i * 2 + 1] = (w.uv[i * 2 + 1] * fit.sy) / 2;
+      if (limb.root) stand(w.pos[i * 3] * fit.trunk, w.pos[i * 3 + 1], w.pos[i * 3 + 2] * fit.trunk, fit, pos, i * 3); // (a root starts from the trunk's flank: it goes in and out with it)
+      else stand(w.pos[i * 3], w.pos[i * 3 + 1], w.pos[i * 3 + 2], fit, pos, i * 3); // (its foot and its tip are on its middle line)
+    }
+    if (limb.root) continue;
+    for (const r of limb.rings) {
+      stand(r.x, r.y, r.z, fit, at, 0);
+      const g = girthOf(fit, r.y * fit.sy, r.r * fit.sx);
+      for (let i = r.from; i < r.to; i++) {
+        const [dx, dy, dz] = [(w.pos[i * 3] - r.x) * fit.sx * g, (w.pos[i * 3 + 1] - r.y) * fit.sy * g, (w.pos[i * 3 + 2] - r.z) * fit.sx * g];
+        pos[i * 3] = at[0] + dx * c + dz * s;
+        pos[i * 3 + 1] = at[1] + dy;
+        pos[i * 3 + 2] = at[2] - dx * s + dz * c;
+      }
+    }
+  }
 }
 
 function turnNormal(nx: number, ny: number, nz: number, fit: Fit, out: Float32Array, i: number): void {
@@ -92,19 +156,20 @@ function shade(slot: number, light: number, ny: number, pal: Palette, tone: numb
 
 /** The model's bark and leaves stood by `fit`, in `pal`; `phase` the plant's own in the wind. */
 export function floraGeometry(m: FloraModel, fit: Fit, pal: Palette, phase: number, tone: number, snow: boolean, leafGain = FLORA_LEAF_GAIN): { wood?: THREE.BufferGeometry; foliage?: THREE.BufferGeometry } {
+  const stance = stanceOf(m, fit);
   const out: { wood?: THREE.BufferGeometry; foliage?: THREE.BufferGeometry } = {};
   const p8 = Math.round(phase * 255);
   if (m.wood) {
     const w = m.wood;
     const n = w.light.length;
     const [pos, nor, col, wind] = [new Float32Array(n * 3), new Float32Array(n * 3), new Float32Array(n * 3), new Uint8Array(n * 4)];
+    const uv = new Float32Array(n * 2);
+    standWood(m, stance, pos, uv);
     for (let i = 0; i < n; i++) {
-      stand(w.pos[i * 3], w.pos[i * 3 + 1], w.pos[i * 3 + 2], fit, pos, i * 3);
       turnNormal(w.nor[i * 3], w.nor[i * 3 + 1], w.nor[i * 3 + 2], fit, nor, i * 3);
       shade(w.slot[i], w.light[i], nor[i * 3 + 1], pal, tone, snow, col, i * 3);
       wind.set([p8, Math.round(w.reach[i] * 255), 0, Math.round(w.phase[i] * 255)], i * 4);
     }
-    const uv = w.uv.map((x, i) => (x * (i % 2 ? fit.sy : fit.sx * (i < m.trunk * 2 ? fit.trunk : 1))) / 2); // 2026-12-22: by the metre as it stands, two to a unit as every piece's are (meshKit.ts `tileUv`), so its bark is as coarse on every tree
     out.wood = geometry(pos, nor, col, uv, wind, w.index, fit);
   }
   const leafPts = (m.leaf?.light.length ?? 0) + (m.cards?.n ?? 0) * 4;
@@ -115,7 +180,7 @@ export function floraGeometry(m: FloraModel, fit: Fit, pal: Palette, phase: numb
   if (m.leaf) {
     const l = m.leaf;
     for (let i = 0; i < l.light.length; i++, at++) {
-      stand(l.pos[i * 3], l.pos[i * 3 + 1], l.pos[i * 3 + 2], fit, pos, at * 3);
+      stand(l.pos[i * 3], l.pos[i * 3 + 1], l.pos[i * 3 + 2], stance, pos, at * 3);
       turnNormal(l.nor[i * 3], l.nor[i * 3 + 1], l.nor[i * 3 + 2], fit, nor, at * 3);
       shade(l.slot[i], l.light[i] * leafGain, nor[at * 3 + 1], pal, tone, snow, col, at * 3);
       uv.set([l.uv[i * 2], l.uv[i * 2 + 1]], at * 2);
@@ -131,7 +196,7 @@ export function floraGeometry(m: FloraModel, fit: Fit, pal: Palette, phase: numb
       for (let k = 0; k < 4; k++, at++) {
         const [a, b] = corner[k];
         const [x, y, z] = [0, 1, 2].map((d) => c.centre[i * 3 + d] + a * c.u[i * 3 + d] + b * c.v[i * 3 + d]);
-        stand(x, y, z, fit, pos, at * 3);
+        stand(x, y, z, stance, pos, at * 3);
         turnNormal(c.nor[i * 3], c.nor[i * 3 + 1], c.nor[i * 3 + 2], fit, nor, at * 3);
         shade(c.slot[i], c.light[i * 4 + k] * leafGain, nor[at * 3 + 1], pal, tone, snow, col, at * 3);
         uv.set(cellUv(c.cell[i], a < 0 ? 0 : 1, b < 0 ? c.v0[i] : c.v1[i]), at * 2);
@@ -159,12 +224,11 @@ export function floraProp(kind: 'tree' | 'pine' | 'bush', form: string, p: Prop,
   const widen = 1 + FLORA.widen * (rng() * 2 - 1);
   const pal = paletteOf(look, form, Math.floor(rng() * 4), p.tint);
   const fit: Fit = kind === 'bush'
-    ? { sy: p.h / m.info.h, sx: p.w / Math.max(m.info.crown[3], m.info.crown[5], 0.2), trunk: 1, fork: 0, turn: 0, height: p.h }
-    : { sy: p.h / m.info.h, sx: (p.h / m.info.h) * widen, trunk: 1, fork: m.info.fork, turn: 0, height: p.h };
+    ? { sy: p.h / m.info.h, sx: p.w / Math.max(m.info.crown[3], m.info.crown[5], 0.2), trunk: 1, turn: 0, height: p.h }
+    : { sy: p.h / m.info.h, sx: (p.h / m.info.h) * widen, trunk: 1, turn: 0, height: p.h };
   if (kind !== 'bush') {
     fit.sx = Math.min(fit.sx, (p.h * 0.5 + FLORA.reach) / Math.max(m.reach, 0.1)); // a crown spreads no farther than half its height and a little (it must not stand in the road or the house beside it)
     fit.trunk = p.w / Math.max(m.info.r * fit.sx, 1e-3);
-    fit.core = m.info.r;
   }
   if (form === 'windswept') { // bent by its realm's wind, whichever way the prop was turned: its lean is the model's +x
     const [dx, dz] = bearingOf(region) ?? [0.89, 0.45];

@@ -1,6 +1,6 @@
 /**
- * How the earth heaped against a mound-shelled dungeon's outer walls (render/dungeonShell.ts; its
- * unseen band in dungeonParts.ts) meets what lies past each end of a wall (playtest round 19: every
+ * How what stands against a dungeon's outer walls (a house's facing, render/dungeonShell.ts; the unseen
+ * boxes under a mound's hill, world/hillParts.ts) meets what lies past each end of a wall (playtest round 19: every
  * bank ran straight on two metres past its wall's ends, so at a corner the banks of two walls
  * crossed in the air like the flaps of a tent, and along a row of rooms each overlapped the next).
  * Pure: no Three.js.
@@ -48,12 +48,4 @@ export function bankEnds(d: DungeonLayout, parts: readonly Part[], p: BoxPart): 
     return at(out) || at(inside) !== d.rooms[p.room] ? 'neighbour' : 'open'; // another room past the end (outside it or in line), or else a doorway out
   };
   return alongX ? [end(p.min.x, -1), end(p.max.x, 1)] : [end(p.min.z, -1), end(p.max.z, 1)];
-}
-
-/** Whether this wall's bank sweeps round the corner at its end `e` (0: lower, 1: upper): of a corner's two walls, the one turning to its left does, lest the two lie one over the other. */
-export function sweeps(p: BoxPart, e: 0 | 1): boolean {
-  const n = DIRS[p.outer!];
-  const sign = e ? 1 : -1;
-  const [tx, tz] = n.z !== 0 ? [sign, 0] : [0, sign];
-  return n.x * tz - n.z * tx >= 0;
 }

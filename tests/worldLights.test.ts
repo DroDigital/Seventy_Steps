@@ -9,6 +9,7 @@ import { LAMP_SLOTS } from '../src/render/shaders/world';
 import { dungeonJob } from '../src/render/siteMeshes';
 import { createWorldLights, type LightSpot } from '../src/render/worldLights';
 import { worldUniforms } from '../src/render/worldMaterial';
+import { BARROWS } from '../src/data/dungeonShells';
 import { worldLayout } from '../src/world/placements';
 import type { CollisionWorld } from '../src/world/colliders';
 import type { Prop } from '../src/world/props';
@@ -221,7 +222,8 @@ describe('what reports a light', () => {
       let spots: LightSpot[] = [];
       finish(dungeonJob({ ...d, decor: d.decor.filter((p) => !lightsOf(p)) }, (_, l) => (spots = l))); // the walls, and the set's pieces that give no light (2026-11-27: no torch hangs by a case of books, and a brazier steps clear of one)
       const [torches, fires] = [spots.filter((s) => s.kind === 'torch').length, spots.filter((s) => s.kind === 'fire').length]; // wall torches, and braziers standing in the halls (round 30)
-      expect(torches + fires, d.layout.def.id).toBe(spots.length);
+      const lamps = BARROWS[d.layout.def.id]?.lamp ? 1 : 0; // the lantern beside a barrow's way in (2026-12-23: render/hillWorks.ts)
+      expect(torches + fires + lamps, d.layout.def.id).toBe(spots.length);
       total += torches;
       let dressed: LightSpot[] = [];
       finish(dungeonJob(d, (_, l) => (dressed = l)));
