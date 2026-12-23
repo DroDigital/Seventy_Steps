@@ -41,4 +41,8 @@ describe("the open land's grounds", () => {
     keepTile('dirt', 4242, theirs);
     expect(tileOf('dirt', 4242)).toBe(theirs);
   });
+
+  it('a ground nobody paints is named in the complaint (the worker is asked for them by name)', () => {
+    for (const kind of ['nothing', 'constructor', '__proto__']) expect(() => tileOf(kind, 5)).toThrow(`no ground is painted as '${kind}'`);
+  });
 });

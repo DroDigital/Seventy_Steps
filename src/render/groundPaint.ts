@@ -274,7 +274,11 @@ export const once = (kind: string, make: (seed: number) => GroundTile) => {
 export function tileOf(kind: string, seed: number): GroundTile {
   const key = `${kind}:${seed}`;
   let t = tiles.get(key);
-  if (!t) tiles.set(key, (t = makers.get(kind)!(seed)));
+  if (!t) {
+    const make = makers.get(kind);
+    if (typeof make !== 'function') throw new Error(`no ground is painted as '${kind}'`); // (the worker is asked for them by name)
+    tiles.set(key, (t = make(seed)));
+  }
   return t;
 }
 /** A tile painted elsewhere (render/groundWorker.ts), kept unless it was wanted before it came. */
