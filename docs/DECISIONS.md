@@ -1578,3 +1578,12 @@ and WakingA, whose workers were stopped by a usage limit, as they stood, then ag
 - The sea's mirror and a hall's show the flat faces: at half the picture's size and less a joint's depth is under a pixel.
 - A picket too thin to be cut no longer has the PS1 wobble within 10 m, as nothing else there has.
 - The cost was misjudged when the field was built: a software renderer's 20 % was given beside the triangles, and the triangles were what mattered. What a graphics card makes of this has to be read on one.
+
+## 2026-12-23, the ground about the eye was blocks of one colour on a Mac (docs/SURFACE_MAPS.md, "What a frame of it costs")
+
+- Reported from 1.9.9 with a recording: within ten metres of the eye, wherever the player went, the ground was tiles a third of a metre wide, each of one colour, with pale slivers round the rim.
+- Each tile is a patch of the displaced field. Since 1.9.9 the patches are first drawn to two targets, and where a pixel lies on its patch (the shares of its corners) was put in sixteen bits by `packUnorm2x16` and read by `unpackUnorm2x16`. On a Mac those go to Apple's own shader library, which is known to get the reading wrong on some cards: AMD's, in the fragment stage (WebKit bug 237600), and M3 and later (Chromium bug 449576833). On the Mac of the recording the shares came out as nothing, and every pixel took its patch's first corner for its place.
+- It was found from the recording, there being no Mac here. Its camera was fitted and the same spot drawn with the shares taken for nothing: the same tiles lit up in the same places. All else in the two targets does arrive on that Mac: the patch, the depth, and what is kept as half floats.
+- The shares are packed and read by plain arithmetic now, on every card. They are the same numbers, so the picture is the same where it was right.
+- `packHalf2x16` and its reading were left: the recording shows them working, no report names them, and a browser makes them a plain recast of the bits.
+- `nearReliefWebGL` could not have told: its wall is one grey all over. `tests/nearPlaceWebGL.test.ts` draws one no two texels of which are alike, on a sound card and on one made to give nothing for the reading, and `tests/hygiene.test.ts` lets no shader call these functions again.

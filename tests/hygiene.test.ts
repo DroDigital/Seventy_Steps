@@ -5,6 +5,7 @@
  *
  * - Simulation code (combat, stamina, sanity, AI, registry, streaming math) must not import Three.js (CLAUDE.md, spec §0).
  *   `src/world/testScene.ts` and `src/world/arenaScene.ts` build scenes and are render code living under world/: not asked here.
+ * - No shader calls a built-in function that some cards answer wrongly.
  * - Every file of `src/systems` is loaded by some test: the list of those that are not may only shrink.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -57,6 +58,12 @@ function importsOf(file: string): string[] {
 describe('the rules the code is written by (2026-12-08)', () => {
   it('no simulation or data file imports Three.js', () => {
     const guilty = src.filter((f) => /^src\/(systems|core|data)\//.test(rel(f)) && /from\s+['"]three['"]/.test(textOf(f))).map(rel);
+    expect(guilty).toEqual([]);
+  });
+
+  it('no shader packs numbers by the functions that give nothing on some Macs (2026-12-23: the ground about the eye was blocks of one colour there)', () => {
+    // packUnorm2x16, unpackUnorm2x16 and the two for signed numbers: by plain arithmetic instead (render/shaders/displace.ts nearShareBits, nearShareOf)
+    const guilty = src.filter((f) => /\b(?:un)?pack[US]norm2x16\s*\(/.test(textOf(f))).map(rel);
     expect(guilty).toEqual([]);
   });
 
