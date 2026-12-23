@@ -103,7 +103,7 @@ describe('what a flame lights keeps its colour through the realm\'s palette', ()
     const drawn: Readonly<Record<string, readonly Rgb[]>> = { // by realm
       hub: [[84, 78, 82], [83, 81, 85]],
       providence: [[85, 99, 65], [74, 91, 64], [93, 107, 68], [125, 136, 114]],
-      mountains: [[136, 132, 120], [85, 89, 80], [154, 148, 139]],
+      mountains: [[136, 132, 120], [85, 89, 80], [154, 148, 139], [113, 162, 201], [132, 157, 190], [66, 85, 114]], // (the last three: the moonlit mist over the snow, which was teal with a violet rim)
       kn_yan: [[126, 137, 148], [70, 77, 92], [42, 33, 44]],
       dreamlands: [[87, 92, 86], [89, 86, 79]],
       yuggoth: [[196, 115, 96], [147, 86, 78]],
