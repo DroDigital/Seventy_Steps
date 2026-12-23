@@ -54,7 +54,7 @@ try {
   const { PLAYER } = await server.ssrLoadModule('/src/data/tuning.ts');
   const { CAPSULE_PLANS, CAPSULE_MODELS, PICTURE_CLIPS, MEAN_CLIPS } = await server.ssrLoadModule('/src/data/hurt/policy.ts');
   const { packValues, unpackValues } = await server.ssrLoadModule('/src/data/hurt/pack.ts');
-  const { clipBase } = await server.ssrLoadModule('/src/data/modelStages.ts');
+  const { clipBase, clipStage } = await server.ssrLoadModule('/src/data/modelStages.ts');
   const { morphNames } = await server.ssrLoadModule('/src/render/models/modelMorphs.ts');
   const { ZONES } = await server.ssrLoadModule('/src/data/bossTuning.ts');
   mkdirSync(outDir, { recursive: true });
@@ -172,13 +172,13 @@ try {
     }
     const data = packValues(out);
     const acts = model.meta.stages ? [...model.clips.values()].filter((c) => clipBase(c.name) === 'phase' && c.markers.swap) : [];
-    if (acts.length > 1) throw new Error(`${id}: ${acts.map((c) => c.name).join(' and ')} both mark a swap, and a shape holds one`);
     const swap = acts[0]?.markers.swap[0]; // (2026-12-22: it may be a later phase's own act, `phase@2`: the High Priest's lamp lit)
     if (unpackValues(data, out.length).some((v, i) => v !== out[i])) throw new Error(`${id}: its numbers do not read back as they were written`);
     write(id, {
       ...head, reach: Math.ceil(reach * 100) / 100, inside: Math.round(inside * 100) / 100, parts: model.parts.map((p) => p.name), caps: live.map((i) => [caps[i].part, Math.round(caps[i].c[7] * 1000) / 1000]),
       borrows: model.borrows, clips, size: out.length, data,
       ...(swap === undefined ? {} : { swap }), // (2026-12-13) where its `phase` act lays the later phase's clips on: struck in the phase before till then
+      ...(acts.length > 1 ? { swaps: Object.fromEntries(acts.map((c) => [Math.max(1, clipStage(c.name)), c.markers.swap[0]])) } : {}), // (2026-12-23) more than one act: each by the phase it opens
     });
     const colossus = model.height >= ZONES.height ? ' (a colossus: struck at its parts, and stood among its legs, systems/stance.ts)' : '';
     console.log(`${id}: ${caps.length} capsules (${farOf.filter((j, i) => j !== caps[i].c[0]).length} ending on a joint), ${Object.keys(clips).length} clips, ${keys} keys (${worst} at most), ${data.length} bytes, its nearest part ${inside.toFixed(2)} m from where its capsule lets one stand${colossus}`);

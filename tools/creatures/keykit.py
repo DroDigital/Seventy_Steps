@@ -214,18 +214,27 @@ def qa(mod, sk, clip, rot, pos):
     return said
 
 
+def _span(values, error, a, b):
+    """(The worst error of what lies between two keys, its frame.)"""
+    worst, at = 0.0, -1
+    for f in range(a + 1, b):
+        e = error(values[a], values[b], (f - a) / (b - a), values[f])
+        if e > worst:
+            worst, at = e, f
+    return worst, at
+
+
 def reduce(times_all, values, error, tol):
     """The fewest keys whose interpolation stays within `tol` of every sample: the ends, then the worst frame until none is over."""
     keep = [0, len(values) - 1]
+    found = {}  # each span's worst error and its frame: a new key changes only the span it falls in
     while True:
         worst, at = 0.0, -1
         for a, b in zip(keep, keep[1:]):
-            if b - a < 2:
-                continue
-            for f in range(a + 1, b):
-                e = error(values[a], values[b], (f - a) / (b - a), values[f])
-                if e > worst:
-                    worst, at = e, f
+            if (a, b) not in found:
+                found[a, b] = _span(values, error, a, b)
+            if found[a, b][0] > worst:
+                worst, at = found[a, b]
         if worst <= tol or at < 0:
             return keep
         keep = sorted(keep + [at])

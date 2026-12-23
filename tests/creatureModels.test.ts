@@ -164,7 +164,7 @@ describe('the creatures that have a model', () => {
     const [a, b, first] = [createPose(n), createPose(n), createPose(n)];
     const turn = (p: Float32Array, q: Float32Array, j: number): number => 2 * Math.acos(Math.min(1, Math.abs(p[j * 4] * q[j * 4] + p[j * 4 + 1] * q[j * 4 + 1] + p[j * 4 + 2] * q[j * 4 + 2] + p[j * 4 + 3] * q[j * 4 + 3])));
     const carried = (k: number, into: ReturnType<typeof createPose>) => sampleClip(m.clips.get(k ? `stagger@${k}` : 'stagger') ?? m.clips.get('stagger')!, 0, into); // the carried pose every one-shot leaves from, in each phase of its own look (src/data/modelStages.ts)
-    const ends = (name: string): readonly [number, number] => (name.includes('@') ? [clipStage(name), clipStage(name)] : m.stages[name] ?? [0, 0]);
+    const ends = (name: string): readonly [number, number] => m.stages[name] ?? [clipStage(name), clipStage(name)]; // (a second change of phase, `phase@2`, is named among the stages: from the second to the third)
     for (const clip of m.clips.values()) {
       for (let f = 0; f < clip.frames; f++) {
         sampleClip(clip, f, a);
@@ -182,7 +182,8 @@ describe('the creatures that have a model', () => {
         const [k0, k1] = ends(clip.name);
         const own = clipBase(clip.name);
         const link = Object.keys(moves).find((n) => moves[n].then === own);
-        const before = link ? m.clips.get(k0 ? `${link}@${k0}` : link) ?? m.clips.get(link) : undefined; // a chain's link begins as the link before it ends, and that one runs on into it
+        const linked = link ? m.clips.get(k0 ? `${link}@${k0}` : link) ?? m.clips.get(link) : undefined; // a chain's link begins as the link before it ends, and that one runs on into it
+        const before = linked && m.stages[linked.name] && ends(linked.name)[1] !== k0 ? undefined : linked; // (but a link another phase alone plays leads into that phase's clip, not this one)
         const from = before ? (sampleClip(before, before.frames, b), b) : (carried(k0, first), first);
         for (let j = 0; j < n; j++) expect.soft(turn(a.rot, from.rot, j), `${clip.name} begins as ${before ? `${before.name} ends` : 'it is carried'}, at ${m.bones[j].name}`).toBeLessThan(0.02);
         if (own !== 'death' && !(moves[own]?.then && m.clips.has(moves[own].then!))) {

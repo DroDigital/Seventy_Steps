@@ -477,6 +477,16 @@ New work adds its line here, not to CLAUDE.md.
   `_clips`, `_blows`, `_feast` the three in a row, `_fed` the second half’s, `_fall`, `_phase` his arrival and the wringing;
   `_paint`); `src/data/hurt/shapes/rhan_tegoth.ts`. A piece laid many times has one place on the page: `twins` in a creature’s
   module, `shared` in `tools/creatures/mesh_alt.py`; a body that thins its own far levels: `lighter` in its module (`build.py`).
+- 2026-12-23, Phase 18c, Hastur: his reshaped blows in `data/bossMovesDeep.ts`; his sounds, `public/audio/sfx/hastur_*` (`samples.ts`,
+  `creatureSounds.ts`, `CLIP_SOUNDS.hastur`). His model: `tools/creatures/creatures/hastur*.py` (237 bones; `_cut` what is kept of a
+  piece of Tripo’s, `_robe` the mantle and its hood cut down the front, `_strips` the one torn strip laid along every chain, `_whole`
+  all of it joined, with `twins` and `lighter`, `_charts` how the page is cut, `_rig` where every column, strip, tier and hand
+  stands, `_cloth` how cloth hangs, lies, streams and coils, `_solve` channels into bones, `_morphs` the hood emptied, the mantle
+  shut and what stirs, `_life` how he is carried in each phase and what never rests, `_clips` his idles and his words, `_gait`,
+  `_hurts`, `_blows` name, Sign, lake and star, `_wide` tatters, mask, cloud, walls and stride, `_change` arrival, both changes
+  and end, `_paint`); `src/data/hurt/shapes/hastur.ts`; tests/modelSwing.test.ts (his loose ends as the game swings them). A body
+  that is nearly all loose cloth: `LOOSE_LEFT` in its module (`firm`, `tools/creatures/selfhit.py`). More than one change of phase in
+  a hurt shape: `swaps` (`data/hurt/shape.ts`).
 - 2026-12-22, Phase 18 on paper, Yuggoth. [The review](CREATURE_REVIEWS.md#phase-18-decisions) covers §§69–72, the movesets
   of the man-lizard and the Yekubian and the attack tables of Rhan-Tegoth and Hastur. The sheets are
   `docs/creature_models/{venusian_man_lizard,yekubian,rhan_tegoth,hastur}.md`.

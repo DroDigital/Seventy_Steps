@@ -268,6 +268,16 @@ def clip_pairs(body, sk, clip, cloth=(), soft=()):
     return pairs
 
 
+def firm(mod, lod):
+    """The skin that is measured against. A body that is nearly all loose cloth (a creature's `LOOSE_LEFT`: Hastur, a robe with nobody in it)
+    leaves the faces of its `LOOSE_PARTS` out: what passes into those is never a fault (build.py), and to look for it takes hours."""
+    if not getattr(mod, 'LOOSE_LEFT', False):
+        return lod
+    loose = [i for i, p in enumerate(mod.PARTS) if p in mod.LOOSE_PARTS]
+    keep = ~np.isin(np.asarray(lod['part'])[lod['tris']], loose).any(1)
+    return {**lod, 'tris': np.asarray(lod['tris'])[keep]}
+
+
 def measure(sk, lod, parts, clips, log=None, cloth=(), keep=None, jobs=None, soft=()):
     """Every frame of every clip: {clip: {(part, part): [the deepest, its frame, the frames past its limit]}}, the clips shared out
     across the cores (hitpool.py; `jobs` 1: here, one after another), `keep(name, pairs)` told of each clip as it is done."""

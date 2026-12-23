@@ -95,6 +95,7 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
       shot({ dur: 3.6, yaw: to(-10, 12), dist: to(1.3, 1.0), up: to(0.7, 0.75), look: to(0.88, 0.9), fov: to(44, 34), roll: to(-5, 4), body: true, sway: 0.5 }),
     ], [
       { at: 0.2, fade: 'gold', over: 0.3, sound: 'sight', gain: 0.7 },
+      { at: 0.2, does: 'arrive' }, // his model is a heap of yellow cloth with nobody in it, lifted up from the inside, the hood last, and bends to you as he is named (tools/creatures/creatures/hastur_change.py)
       { at: 0.55, fade: 'clear', over: 1.4 },
       { at: 1.2, caption: 'You have heard the name. Do not say it again.', hold: 2.6, set: 'whisper', gain: 0.8, pitch: 0.7 },
       named(3.8, name, epithet),

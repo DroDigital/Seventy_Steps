@@ -50,6 +50,7 @@ export interface HurtData {
   data: string;
   keep?: string; // it keeps the capsule, and why (data/hurt/policy.ts): nothing else is baked
   swap?: number; // (2026-12-13) a model with clips for a later phase: the frame of its `phase` act at which they take over (its `swap` marker); till then it is struck in the phase before
+  swaps?: Readonly<Record<number, number>>; // (2026-12-23) a model that changes at more than one act of its own (Hastur): that frame of each, by the phase it opens
 }
 
 export interface HurtClip { frames: number; hit0: number; hit1: number; at: Int32Array } // `at`: where each capsule's keys begin
@@ -70,6 +71,7 @@ export interface HurtShape {
   clips: ReadonlyMap<string, HurtClip>;
   values: Int16Array;
   swap?: number; // as HurtData's
+  swaps?: Readonly<Record<number, number>>;
 }
 
 /** Reads a baked shape: its numbers, and where each capsule's keys lie in each clip. */
@@ -86,7 +88,7 @@ export function readShape(d: HurtData): HurtShape {
     clips.set(name, { frames, hit0, hit1, at });
   }
   return {
-    id: d.id, hash: d.hash, height: d.height, q: d.q, sub: d.sub, gait: d.gait, reach: d.reach, inside: d.inside, parts: d.parts, borrows: d.borrows, clips, values, swap: d.swap,
+    id: d.id, hash: d.hash, height: d.height, q: d.q, sub: d.sub, gait: d.gait, reach: d.reach, inside: d.inside, parts: d.parts, borrows: d.borrows, clips, values, swap: d.swap, swaps: d.swaps,
     part: Uint8Array.from(d.caps, (c) => c[0]), radius: Float32Array.from(d.caps, (c) => c[1]),
   };
 }

@@ -6,6 +6,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { clipStage } from '../src/data/modelStages';
 import { parseModel, type CreatureModel, type ModelClip } from '../src/render/models/modelFormat';
 import { morphNames, morphOffsets, morphShades, morphTurn } from '../src/render/models/modelMorphs';
 import { createModelPlayer } from '../src/render/models/modelPlayer';
@@ -90,7 +91,7 @@ describe('a soft body', () => {
   });
 
   it('a body without morphs reads none and its poses weigh none', () => {
-    for (const f of readdirSync(DIR).filter((f) => f.endsWith('.s7m') && !['being_from_beyond.s7m', 'the_unnamable.s7m', 'haunter_of_the_dark.s7m', 'innsmouth_hybrid.s7m', 'shunned_house_entity.s7m', 'wilbur_whateley.s7m', 'charles_le_sorcier.s7m', 'father_dagon.s7m', 'dunwich_horror.s7m', 'whisperer.s7m', 'whisperer_eldritch.s7m', 'shoggoth.s7m', 'shoggoth_boss.s7m', 'yithian.s7m', 'flying_polyp.s7m', 'flying_polyp_boss.s7m', 'colossus_pyramids.s7m', 'formless_spawn.s7m', 'mother_hydra.s7m', 'ephraim_waite.s7m', 'dr_munoz.s7m', 'moon_beast.s7m', 'dhole.s7m', 'being_of_ib.s7m', 'gnorri.s7m', 'gug.s7m', 'hypnos.s7m', 'high_priest_eldritch.s7m', 'yekubian.s7m', 'bokrug.s7m', 'great_ones.s7m', 'rhan_tegoth.s7m'].includes(f))) { // (the soft bodies, the hybrid's lantern put away once thrown, Wilbur Whateley's feelers put away and his coat burst, the Dunwich Horror's jelly, the Whisperer's shiver and its gown emptied, the Shoggoths' quiver, pods, maw and pustules, the Yithian's basal glide and elastic cone, the Flying Polyps' elastic shimmer, the Colossus's sand heave and crumble, the Formless Spawn's four lobes, Mother Hydra's four necks put away in her back until she changes: tests/motherHydra.test.ts, old Ephraim's face come up in Asenath's, Dr Muñoz's flesh given way: below, the moon-beast's swell and its pole, javelin and flute put away in its paws, the bhole's running waves, its lumps and its lip, the being of Ib's jelly, its lips and its platter put away, the gnorri's breath, its throat and its block, and the gug's standing stone, 2026-12-21; Hypnos's face, his hair that whitens and his poppies, and the slipped priest's flesh, 2026-12-22)
+    for (const f of readdirSync(DIR).filter((f) => f.endsWith('.s7m') && !['being_from_beyond.s7m', 'the_unnamable.s7m', 'hastur.s7m', 'haunter_of_the_dark.s7m', 'innsmouth_hybrid.s7m', 'shunned_house_entity.s7m', 'wilbur_whateley.s7m', 'charles_le_sorcier.s7m', 'father_dagon.s7m', 'dunwich_horror.s7m', 'whisperer.s7m', 'whisperer_eldritch.s7m', 'shoggoth.s7m', 'shoggoth_boss.s7m', 'yithian.s7m', 'flying_polyp.s7m', 'flying_polyp_boss.s7m', 'colossus_pyramids.s7m', 'formless_spawn.s7m', 'mother_hydra.s7m', 'ephraim_waite.s7m', 'dr_munoz.s7m', 'moon_beast.s7m', 'dhole.s7m', 'being_of_ib.s7m', 'gnorri.s7m', 'gug.s7m', 'hypnos.s7m', 'high_priest_eldritch.s7m', 'yekubian.s7m', 'bokrug.s7m', 'great_ones.s7m', 'rhan_tegoth.s7m'].includes(f))) { // (the soft bodies, the hybrid's lantern put away once thrown, Wilbur Whateley's feelers put away and his coat burst, the Dunwich Horror's jelly, the Whisperer's shiver and its gown emptied, the Shoggoths' quiver, pods, maw and pustules, the Yithian's basal glide and elastic cone, the Flying Polyps' elastic shimmer, the Colossus's sand heave and crumble, the Formless Spawn's four lobes, Mother Hydra's four necks put away in her back until she changes: tests/motherHydra.test.ts, old Ephraim's face come up in Asenath's, Dr Muñoz's flesh given way: below, the moon-beast's swell and its pole, javelin and flute put away in its paws, the bhole's running waves, its lumps and its lip, the being of Ib's jelly, its lips and its platter put away, the gnorri's breath, its throat and its block, and the gug's standing stone, 2026-12-21; Hypnos's face, his hair that whitens and his poppies, and the slipped priest's flesh, 2026-12-22)
       const m = read(f.slice(0, -4));
       expect(morphNames(m)).toEqual([]);
       expect(morphOffsets(m, 0)).toEqual([]);
@@ -240,5 +241,49 @@ describe('a soft body', () => {
     expect(new Set(full).size, 'no two of them full on the same frame').toBe(4);
     sampleClip(phase, phase.frames, pose);
     for (const w of pose.morph.slice(0, 4)) expect(w).toBeCloseTo(1, 3);
+  });
+
+  it("keeps Hastur's hood empty and his mantle shut until each change of phase, whatever he does, and takes the face away again as he falls", () => {
+    const m = read('hastur');
+    const [shut, away] = ['shut', 'faceaway'].map((name) => morphNames(m).indexOf(name));
+    const pose = createPose(m.bones.length);
+    const at = (clip: ModelClip, f: number): [number, number] => (sampleClip(clip, f, pose), [pose.morph[shut], pose.morph[away]]);
+    for (const [name, clip] of m.clips) {
+      if (['phase', 'phase@2', 'death'].includes(name)) continue;
+      const stage = m.stages[name]?.[0] ?? clipStage(name);
+      for (let f = 0; f <= clip.frames; f++) {
+        const [closed, empty] = at(clip, f);
+        if (name !== 'hastur_stride' || f === 0 || f === clip.frames) expect(closed, `${name} at ${f}: the mantle`).toBeCloseTo(stage < 2 ? 1 : 0, 3); // (it shuts over what is in it while he lies in a heap)
+        expect(empty, `${name} at ${f}: the hood`).toBeCloseTo(stage < 1 ? 1 : 0, 3);
+      }
+    }
+    const [comes, opens, falls] = ['phase', 'phase@2', 'death'].map((name) => m.clips.get(name)!);
+    const near = (got: [number, number], closed: number, empty: number): void => (expect(got[0]).toBeCloseTo(closed, 3), expect(got[1]).toBeCloseTo(empty, 3));
+    near(at(comes, 0), 1, 1);
+    near(at(comes, comes.markers.swap[0]), 1, 0);
+    near(at(opens, 0), 1, 0);
+    near(at(opens, opens.markers.swap[0]), 0, 0);
+    near(at(falls, 0), 0, 0);
+    expect(at(falls, falls.frames)[1]).toBeCloseTo(1, 3);
+  });
+
+  it("opens Hastur's mantle down the front at every level of detail: no cloth below the clasp is carried by the columns at both sides of the cut", () => {
+    const m = read('hastur');
+    const columns = ['c00', 'c11'].map((c) => new Set(m.bones.flatMap((b, i) => (new RegExp(`^${c}\\d$`).test(b.name) ? [i] : []))));
+    expect(columns.map((c) => c.size)).toEqual([4, 4]);
+    m.lods.forEach((lod, level) => {
+      const share = (v: number, side: number): number => {
+        let w = 0;
+        for (let k = 0; k < 4; k++) if (columns[side].has(lod.bones[v * 4 + k])) w += lod.weights[v * 4 + k] / 255;
+        return w;
+      };
+      let across = 0;
+      for (let t = 0; t < lod.index.length; t += 3) {
+        const corners = [0, 1, 2].map((k) => lod.index[t + k]);
+        if (corners.some((v) => lod.pos[v * 3 + 1] > 4.9)) continue; // (the clasp holds it from 5.04 m up)
+        if ([0, 1].every((side) => corners.some((v) => share(v, side) > 0.1))) across++;
+      }
+      expect(across, `triangles across the cut at level ${level}`).toBe(0);
+    });
   });
 });

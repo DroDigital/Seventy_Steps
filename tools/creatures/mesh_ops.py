@@ -236,6 +236,34 @@ def _uvs_from(points, tris, corner_uv, p2, t2):
     return out
 
 
+def uvs_by_chart(points, tris, corner_uv, p2, t2):
+    """As `_uvs_from`, but a triangle's three corners are all read from one chart, the one that most of it lies on: a body cut into many charts
+    (a robe in its panels) has far triangles that lie across a cut, and corners read from two charts draw all that is between them on the page."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    _, at = np.unique(np.column_stack([tris.reshape(-1), np.round(corner_uv.reshape(-1, 2) * 1e5)]), axis=0, return_inverse=True)
+    at = at.reshape(-1, 3)
+    a, b = np.concatenate([at[:, 0], at[:, 1]]), np.concatenate([at[:, 1], at[:, 2]])
+    chart = connected_components(coo_matrix((np.ones(len(a), np.int8), (a, b)), shape=(at.max() + 1, at.max() + 1)), directed=False)[1][at[:, 0]]
+    A, B, C = points[tris[:, 0]], points[tris[:, 1]], points[tris[:, 2]]
+    size = np.linalg.norm(np.cross(B - A, C - A), axis=1)
+    facing = np.cross(B - A, C - A) / np.maximum(size, 1e-12)[:, None]
+    spots = np.array([[1, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4]], float)
+    spots /= spots.sum(1, keepdims=True)
+    out = np.zeros((len(t2), 3, 2))
+    for t, tri in enumerate(t2):
+        v = p2[tri]
+        n = np.cross(v[1] - v[0], v[2] - v[0])
+        away = 0.03 * (1.0 - facing @ (n / max(np.linalg.norm(n), 1e-12)))  # (of two folds as near, the one that faces as it does)
+        votes = [chart[int((_closest(s @ v, A, B, C)[1] + away).argmin())] for s in spots]
+        on = np.flatnonzero(chart == max(set(votes), key=votes.count))
+        for k in range(3):
+            bary, dist = _closest(v[k], A[on], B[on], C[on])
+            i = int((dist + away[on]).argmin())
+            out[t, k] = bary[i] @ corner_uv[on[i]]
+    return out
+
+
 def split_corners(points, tris, corner_uv, tol=1e-5):
     """Vertices the game can draw: one for each (point, uv) pair. Returns (source point of each vertex, uv of each, triangles)."""
     key = {}

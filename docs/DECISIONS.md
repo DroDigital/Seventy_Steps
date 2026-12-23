@@ -5177,3 +5177,101 @@ and what was invented where the tales are silent:
 - `tests/modelMorphs.test.ts` holds that he is woken in his second phase alone and stone again as he falls, and that its face is stern from the change
   on and its eyes lit in the glance alone; `bossDeaths` that three horrors set into stone; `modelActs` and `modelDrapeBuilt` name both.
 - **New**: `tests/blowAir.test.ts` (streams, the eclipse, and the look that leaves the eyes).
+
+
+### Phase 18c — Hastur (2026-12-23)
+
+Decisions 8–12 of Phase 18, as accepted. What they needed beyond their words:
+
+#### His fight and his lesson
+
+- **His blows reshaped as §72 has them**, no damage changed: the tatters are thrown out one after another in a wave that runs
+  round him in thirty frames, 6.23 m out, wound up 48; the walls wound up 36, the mask 40; the lake’s light and the King’s
+  walls are picked only from where they can reach. The table is in `data/bossMovesDeep.ts`. The star’s lesson is corrected in
+  four languages; his note holds.
+- **He throws his tatters in his last phase too** (weight 1), where they already stream out from him.
+- **He joins `RECALIBRATED`** with today’s health and damage, and is kept above his floor of 0.507 lives (0.72 lives in 183
+  seconds, `docs/BALANCE.md`; before his new blows, 0.63 in 171).
+
+#### His body
+
+- **Every piece is Tripo’s and was made alone**: the robe with its hood, one strip of torn cloth, one sleeve, one hand, one
+  face, one clasp. The fourteen long strips, the ten short ones and the tatters inside the mantle are the one strip, cut to
+  length and torn differently by code; both sleeves and both hands are one of each. The skeleton, 237 bones, is ours. The
+  Sign on the clasp is the game’s own.
+- **The dark in the hood is a thing of its own**, a black curtain a little way in that stirs like water: the face is behind
+  it, turned and folded away, until half his life is gone (`faceaway`), and the tatters and the light within the mantle are
+  shut in it until a fifth is left (`shut`).
+- **A killing cut takes nothing off him.** The sheet had it take two strips and a sleeve. But decision 10 keeps the deaths,
+  his recorded one streams him off band by band, and a horror that dies its own death is parted by a blade only where that
+  death says so (`gore` in `data/bossDeathsDeep.ts`; `tests/modelGore.test.ts`), as with Rhan-Tegoth.
+- **His hands are carried in front of their sleeves with nothing between**, as the sheet has it (“no arm to be seen behind
+  them”), and go back up the sleeves when he falls in on himself.
+- **His yellow leans a little to the green**, for the rose light of Yuggoth takes it to orange, as it always took the
+  sprite’s.
+- **His farther levels are thinned shell by shell** (`hastur_whole.py` `lighter`). Thinned as one they stalled, and what
+  stalls is closed by voxels first (`mesh_close.py`), which sewed up the front he opens. Each point of a farther level takes
+  its bones from its own side of that cut, told by the way along the cloth and not through the air: the two sides lie on each
+  other.
+- **The face is lit a little of itself** (`PALLOR`, 0.30; the light in the mantle, 0.92). As it comes up the light goes out
+  of his stage, and by the lantern, six metres below it, there was no face to be seen: only the photographs taken in his own
+  arena showed that.
+
+#### How he moves
+
+- **His cloth is hung, not simulated**: twelve columns down the robe, each strip a chain laid on the ground, over the
+  shoulders, out on the air or in a coil by what the frame asks (`hastur_cloth.py`, `hastur_solve.py`).
+- **Only the last bone of each strip swings of itself**, on a stiff spring (`CHAINS`). The engine’s spring is a fifth softer
+  at each bone down a chain and is held back by the ground, not by the body. That suits an ear or a lock; three bones down a
+  strip five metres long it left the ends one to three metres from where his clips have them, crumpled, even at rest. A
+  photograph with the time stopped does not show it; his arena did. `tests/modelSwing.test.ts` holds his ends within 0.3 m of
+  his clips, standing, going and turning.
+- **Both changes give the fight back after 150 frames** (`settles`), while the last of the cloth is still coming to rest.
+- **Down, he is a heap.** At his arrival, in his stride and as he staggers the hem piles on its own thickness, the strips
+  wind round it and the hood falls in, for there is nothing under it.
+- **Nearly all of him is loose cloth**, so all but his hands are `LOOSE_PARTS`: cloth lies on cloth. What the hands pass into
+  is measured as in any body; a sleeve against its own robe is not (the author: “don’t get hung up on clipping things that
+  are unnoticeable anyway”; “a graze or brief touch should never count as a hit”).
+
+#### His sounds
+
+- **Fifteen recordings made for him** with ElevenLabs (credited in `public/audio/CREDITS.md`): a wet wind, tatters cracking,
+  a hem dragged, the dark stirring, the small dry sound the face is drawn straight with, the mantle parted, let fall and
+  lifted. No throat: the wail and the shriek are gone, the whisper stays. Chosen from their pictures, not by ear.
+
+#### What the tests and the tools were taught (Phase 18c)
+
+- `tools/creatures/seams.py` and `tests/creatureModels.test.ts`: **a second change of phase** (`phase@2`) begins as the
+  second phase carries him and ends as the third does, which its module’s `STAGES` says; and a link that another phase alone
+  plays (`hastur_mask`, before the Sign) leads into that phase’s clip of what follows, not into the others’.
+- `tools/creatures/selfhit.py` `firm`: a body that is nearly all loose cloth (`LOOSE_LEFT`) is not measured against its own
+  cloth. What passes into a loose part was never a fault, and looking for it took two seconds a frame.
+- `tools/creatures/keykit.py` `reduce`: the search for the fewest keys remembers what it has measured. It keeps the same keys
+  (compared on 5,666 tracks) in about a quarter of the time.
+- `tools/creatures/mesh_ops.py` `uvs_by_chart`: a far level’s triangle reads its three corners from one chart of the page.
+  Read each by itself they came from different charts, and long thin cloth was smeared.
+- `hastur.py` `skeleton` lets the hanging strands’ kept keys stray up to two degrees (`rot_tolerance`): 5.5 MB for the file
+  and not 7.0.
+- **A hurt shape holds a `swap` for each change of phase** (`swaps`, `data/hurt/shape.ts`; `tools/creatures/hurt_bake.mjs`):
+  he is struck in the phase before until the act that opens the new one lays it on, and he has two such acts. The other
+  bodies’ shapes are as they were.
+- **His hurt shape is the largest, 0.9 MB of text** (Wilbur Whateley’s, 0.65): over half of it is his tatters, 112 capsules
+  that wave through every clip. It is one string, read when he is first met. A wider tolerance for loose cloth in the bake
+  would cut it, if the game’s size ever asks for it.
+- `tests/hurtShapes.test.ts` has him solid to his rim; `tests/modelMorphs.test.ts` and `modelActs.test.ts` name him among the
+  bodies they look at.
+- `tools/creatures/paint.py` `to_palette`: a page keeps eight colours for what is lit of itself, chosen by how much of the
+  page they cover; a body with a faint light and a strong one says so (`FAINT`), and each has its own eight. No other
+  creature’s page is changed.
+- **New**: `tests/modelSwing.test.ts` (the loose ends as the game swings them), and in `tests/modelMorphs.test.ts` his mantle
+  open down the front at every level of detail.
+
+- `tests/horseVoice.test.ts`, which is not of this phase: the ride that must play every recording of the horse’s is seeded now,
+  as the test above it is. Left to chance, one ride in two hundred had no toss of the head in it (8 of 1,500), and CI met it
+  on this phase’s pull request. What it asks is unchanged.
+
+#### Left as they are, for the author’s eye
+
+- **Loose ends of other bodies that stray far from their clips**, measured on the way with the same yardstick, standing:
+  Father Dagon 2.7 m (of 11), the Dunwich Horror 1.5 m (of 9), the Great Ones 0.7 m (of 4.8), Medusa 0.3 m (of 1.8). It may
+  be the sway their makers wanted, and they are not this phase’s; nothing in them is changed.

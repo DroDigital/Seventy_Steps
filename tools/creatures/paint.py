@@ -204,22 +204,25 @@ def pad_islands(rgb, glow, mask, rounds=6):
 APART = 16  # entries of the palette that the parts set apart have to themselves
 
 
-def to_palette(rgb, glow, colours=128, apart=None):
+def to_palette(rgb, glow, colours=128, apart=None, faint=None):
     """The page as a palette and indices: the lit texels keep entries of their own (their alpha: how far they are lit of themselves), and
-    so do those set `apart`."""
+    so do those set `apart`. Where the module says how strong its fainter lights are at most (`FAINT`), those and the stronger are cut by
+    themselves: Hastur's pale face and the light in his mantle, which cut as one went grey with it."""
     img = np.clip(rgb * 255, 0, 255).astype(np.uint8)
     lit = glow > 0.02
     q = Image.fromarray(img).quantize(colours - 16, method=Image.MEDIANCUT, dither=Image.NONE)
     pal = np.array(q.getpalette()[:(colours - 16) * 3], np.uint8).reshape(-1, 3)
     idx = np.array(q)
     palette = [(*c, 0) for c in pal]
-    if lit.any():
-        lq = Image.fromarray(img[lit].reshape(1, -1, 3)).quantize(8, method=Image.MEDIANCUT, dither=Image.NONE)
+    for some in ([lit] if faint is None else [lit & (glow <= faint), lit & (glow > faint)]):
+        if not some.any():
+            continue
+        lq = Image.fromarray(img[some].reshape(1, -1, 3)).quantize(8, method=Image.MEDIANCUT, dither=Image.NONE)
         lpal = np.array(lq.getpalette(), np.uint8).reshape(-1, 3)
         lidx = np.array(lq).ravel()
         base = len(palette)
-        palette += [(*lpal[k], int(np.clip(glow[lit][lidx == k].mean() * 255, 0, 255)) if (lidx == k).any() else 0) for k in range(int(lidx.max()) + 1)]  # (an entry the cut left empty: unlit)
-        idx[lit] = base + lidx
+        palette += [(*lpal[k], int(np.clip(glow[some][lidx == k].mean() * 255, 0, 255)) if (lidx == k).any() else 0) for k in range(int(lidx.max()) + 1)]  # (an entry the cut left empty: unlit)
+        idx[some] = base + lidx
     if apart is not None and (apart & ~lit).any():
         here = apart & ~lit
         aq = Image.fromarray(img[here].reshape(1, -1, 3)).quantize(APART, method=Image.MEDIANCUT, dither=Image.NONE)
@@ -273,7 +276,7 @@ def pages(mod, sk, lods, work, redo=False):
     for skin in skins:
         rgb, glow = painter.paint(surf, kit, skin, mod, sk)
         rgb, glow = pad_islands(rgb, glow, surf.mask)
-        pal, idx = to_palette(rgb, glow, apart=apart)
+        pal, idx = to_palette(rgb, glow, apart=apart, faint=getattr(mod, 'FAINT', None))
         Image.fromarray(np.clip(rgb * 255, 0, 255).astype(np.uint8)).save(os.path.join(work, f'page_{skin}.png'))
         out.append((skin, pal, idx))
         keep[f'{skin}_pal'], keep[f'{skin}_idx'] = pal, idx
