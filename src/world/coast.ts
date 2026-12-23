@@ -144,7 +144,7 @@ interface Stack extends XZ {
 const stacks = new Map<string, Stack | null>();
 
 /** The stack of a cell of the lattice they stand on, if it has one: off a headland that falls as a cliff, more than its own breadth out from the water's edge. */
-function stackOf(i: number, j: number): Stack | null {
+export function stackOf(i: number, j: number): Stack | null {
   const key = `${i},${j}`;
   let s = stacks.get(key);
   if (s !== undefined) return s;

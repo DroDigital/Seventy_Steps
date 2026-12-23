@@ -71,7 +71,7 @@ export const COAST = {
   block: 2.3, // a block of a cliff's face, and a slab
   slab: 4.9,
   apart: 15, // the lattice its stacks stand on, one to a cell at the most, and how far across they are from their middles
-  stack: [1.7, 4.6] as const,
+  stack: [2.2, 4.6] as const, // (2026-12-23: the least was 1.7, which may hold the middle of one block alone, and that stood in the water as a post)
   shoulder: 0.45, // where a beach's bank may begin, of the way to the water at the most
   brink: 2.6, // metres before a cliff's brink that the turf rounds over
   foot: [2.4, 4.4] as const, // metres of water a cliff stands in: all that falls from it falls in the sea

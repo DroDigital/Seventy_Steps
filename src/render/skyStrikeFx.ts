@@ -65,7 +65,8 @@ export function createSkyStrikeFx(g: Game, particles: Particles, ground: GroundF
         for (let n = 0; n < 1 + Math.round(k * 4); n++) {
           const a = Math.random() * Math.PI * 2;
           const d = w.radius * (0.2 + 0.85 * Math.random());
-          particles.spawn({ x: w.at.x + Math.sin(a) * d, y: w.at.y + 0.1, z: w.at.z + Math.cos(a) * d, vy: 1.5 + 4 * k + Math.random() * 2, vx: Math.sin(a) * 0.4, vz: Math.cos(a) * 0.4, life: 0.35, size: 0.1 + 0.1 * k, grow: 0.5, color: WHITE, colorEnd: ARC, glow: true, shape: Math.random() < 0.4 ? 'spark' : 'streak', stretch: 0.1, spin: 8, hold: 0.3 });
+          const [x, z] = [w.at.x + Math.sin(a) * d, w.at.z + Math.cos(a) * d];
+          particles.spawn({ x, y: g.world.ground(x, z) + 0.1, z, vy: 1.5 + 4 * k + Math.random() * 2, vx: Math.sin(a) * 0.4, vz: Math.cos(a) * 0.4, life: 0.35, size: 0.1 + 0.1 * k, grow: 0.5, color: WHITE, colorEnd: ARC, glow: true, shape: Math.random() < 0.4 ? 'spark' : 'streak', stretch: 0.1, spin: 8, hold: 0.3 });
         }
       }
     },

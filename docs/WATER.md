@@ -25,7 +25,7 @@ great waves (`world/seaSurface.ts`), where a body floats, falls or drowns, the d
 ## The waters
 | Water | Where it is drawn |
 | --- | --- |
-| The sea | `render/sea.ts`, `shaders/sea.ts`: rollers, foam drawn out along the wind, lines that break at the shore |
+| The sea | `render/sea.ts`, `shaders/sea.ts`: rollers, foam drawn out along the wind, lines that break at the shore; its four rings of grid share their edges corner for corner, or a hair of the bed shows between two of them as the waves pass |
 | A court's pools, the black river | `render/poolMesh.ts` |
 | A horror's flood | `render/fightViews.ts`; it hides at most `REALITY.floodOpacity`, so the marks of a blow are read through it as before |
 | A tidal surge | `render/surgeView.ts`, `shaders/surge.ts`: a breaker with its lip thrown forward, lit a little of itself. It reaches no further than the simulation's front |
@@ -41,7 +41,8 @@ To stand water in a dungeon's room: `L.add('pool', waterPlane(w, d, x, y, z, tin
 ## Where the water is
 - `render/waterSheets.ts` keeps the inland waters that stand now, by their meshes; a water is forgotten when its geometry is disposed of.
 - `render/waterMap.ts` draws them and the sea into a small map about the investigator (96 cells of 2.5 m). The mist reads it and lies thin
-  over water (`WATER_MIST`): the low mist at a twentieth, the rolling banks at a sixth. On the land it is as it was.
+  over water (`WATER_MIST`): the low mist at a twentieth, the rolling banks at a sixth. A sea cliff's face and foot count as water
+  (`WATER_MIST.cliff`), or the mist stands before the rock like a wall. On the rest of the land it is as it was.
 - `render/reflection.ts` mirrors the world in one level: that of the nearest inland water in sight, within `SHEET.mirror` metres, or else
   the sea's. Every other water shows the sky's haze.
 - `world/inlandWater.ts` is the simulation's side (no Three.js): the height of a court's water over a point. A step in a pool or the river

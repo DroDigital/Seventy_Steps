@@ -18,6 +18,7 @@ import { hooksOf, platformsOf, platformsShown } from '../systems/reality';
 import { AOE_SKIN, aoeLook } from './aoeLook';
 import { attackLook, isThemed } from './attackLook';
 import { createBoltViews } from './boltViews';
+import { createGroundLie, riseOf } from './groundLie';
 import { kindle, standFire } from './looseFires';
 import { box, tileUv, tint } from './meshKit';
 import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
@@ -176,6 +177,13 @@ export function createFightViews(scene: THREE.Scene, g: Game): FightViews {
   let drained: (() => void) | null = null; // while it stands, the mist lies thin over it (render/waterSheets.ts)
   const views = new Map<Entity, THREE.Object3D>();
   const kept = keptLamps(scene);
+  const lie = createGroundLie(g);
+
+  /** Lays a flat shape made about the origin on the land about (x, z) (2026-12-23: a pool spat on a hillside was a level disc, half in the hill). */
+  function drape(geo: THREE.BufferGeometry, x: number, z: number): void {
+    const [at, y0] = [geo.getAttribute('position'), lie.at(x, z)];
+    if (y0 !== null) for (let i = 0; i < at.count; i++) at.setY(i, at.getY(i) + riseOf(lie, y0, x + at.getX(i), z + at.getZ(i), Math.hypot(at.getX(i), at.getZ(i))));
+  }
 
   function sync(): void {
     const c = g.ecs.c;
@@ -186,6 +194,7 @@ export function createFightViews(scene: THREE.Scene, g: Game): FightViews {
       const look = aoeLook(who);
       const ink = isThemed(who) ? mixRgb(attackLook(g, h.owner).danger, BASE.bone, 0.2) : undefined; // (the lifted colour: a pool that hurts is a pool that is seen)
       const mesh = pool(h.radius, ink, look.motif);
+      drape(mesh.geometry, p.x, p.z);
       mesh.position.set(p.x, p.y + 0.05, p.z);
       scene.add(mesh);
       views.set(id, mesh);
