@@ -4,7 +4,6 @@
  * Settings › Display › Surface relief turns it on in the game (`SETTINGS.relief`, on); `?relief` or `?relief=0` holds it for a session. Every kind listed
  * takes it; hide, water and cloth do not, and are drawn as they always were.
  */
-import type { JointRead } from '../render/reliefForm';
 import type { TextureKind } from '../render/textures';
 
 export interface ReliefTune {
@@ -17,7 +16,6 @@ export interface ReliefTune {
   scales: readonly [fine: number, medium: number, broad: number]; // the weight of the slopes at each scale, summed
   invert: boolean; // the form is read upside down (a pattern whose dark is raised)
   deep: number; // 2026-12-21: metres from the form's lowest to its highest: how far a face up close is sunk where its form is lowest (render/shaders/displace.ts), and what the form's shadow is cast by (render/shaders/relief.ts reliefMarch)
-  joints?: JointRead; // a PS1 pattern read by the joints that run its length, its brightness kept only in part over the faces (reliefForm.ts)
   pool?: number; // 2026-12-21, the review: the share of the wettest level (`water`) its hollows hold standing water to: what is laid or hard holds it in its joints, what is soft drinks it (none given: 0, no standing water)
 }
 
@@ -85,17 +83,17 @@ export const SURFACE_RELIEF = {
     // what is laid and built: joints sunk and faces proud
     cobble: { strength: 1, depth: 2.2, range: 0.9, cavity: 0.5, floor: 0.6, bevel: 1.5, scales: [1, 0.35, 0.2], invert: false, deep: 0.06, pool: 1 },
     stone: { strength: 0.8, depth: 1.8, range: 0.9, cavity: 0.35, floor: 0.6, bevel: 1, scales: [1, 0.35, 0.2], invert: false, deep: 0.05, pool: 1 },
-    slab: { strength: 1, depth: 2.8, range: 0.9, cavity: 0.35, floor: 0.6, bevel: 1, scales: [1, 0.35, 0.2], invert: false, deep: 0.045, joints: { width: 2.2, faces: 0.3, floor: 0.4, tilt: 0.35 }, pool: 1 },
+    slab: { strength: 1, depth: 2.8, range: 0.9, cavity: 0.35, floor: 0.6, bevel: 1, scales: [1, 0.35, 0.2], invert: false, deep: 0.045, pool: 1 },
     brick: { strength: 0.9, depth: 2, range: 0.9, cavity: 0.4, floor: 0.6, bevel: 1, scales: [1, 0.35, 0.2], invert: false, deep: 0.055, pool: 1 }, // (its joints lie at a quarter of the form, not at its floor as the stone's do: 5.5 cm sinks them as deep as those, 4.4; 3.5 cm sank them 2.8 in bricks half a metre long)
-    rock: { strength: 0.9, depth: 2.4, range: 0.9, cavity: 0.45, floor: 0.6, bevel: 1.5, scales: [1, 0.5, 0.35], invert: false, deep: 0.08, pool: 1 },
+    rock: { strength: 0.9, depth: 3.3, range: 0.9, cavity: 0.45, floor: 0.6, bevel: 1.5, scales: [1, 0.5, 0.35], invert: false, deep: 0.08, pool: 1 },
     tile: { strength: 0.7, depth: 1.2, range: 0.7, cavity: 0.35, floor: 0.65, bevel: 0.75, scales: [1, 0.25, 0.1], invert: false, deep: 0.014, pool: 1 },
-    plaster: { strength: 0.6, depth: 1.4, range: 0.6, cavity: 0.35, floor: 0.65, bevel: 1, scales: [1, 0.3, 0.15], invert: false, deep: 0.012 },
+    plaster: { strength: 0.6, depth: 1.4, range: 0.6, cavity: 0.35, floor: 0.65, bevel: 1, scales: [1, 0.3, 0.15], invert: false, deep: 0.022 }, // (2026-12-23: down to its laths)
     // wood: planks, boards and slates lapped or butted, their grain left to the colour
-    wood: { strength: 0.6, depth: 1, range: 0.6, cavity: 0.3, floor: 0.7, bevel: 0.75, scales: [1, 0.3, 0.1], invert: false, deep: 0.012, joints: { width: 1.4, faces: 0.2, floor: 0.3, tilt: 0.12 }, pool: 0.6 },
+    wood: { strength: 0.6, depth: 1, range: 0.6, cavity: 0.35, floor: 0.65, bevel: 0.75, scales: [1, 0.3, 0.1], invert: false, deep: 0.014, pool: 0.6 },
     bark: { strength: 0.9, depth: 2, range: 0.9, cavity: 0.45, floor: 0.6, bevel: 1, scales: [1, 0.35, 0.2], invert: false, deep: 0.05 }, // (2026-12-22: a tree's: its plates, and the furrows between them; a limb under half a metre through has less of it, displaceMesh.ts `GIRTH`)
     clapboard: { strength: 0.8, depth: 2.5, range: 0.9, cavity: 0.35, floor: 0.65, bevel: 0.75, scales: [1, 0.3, 0.1], invert: false, deep: 0.028 },
     shingle: { strength: 0.8, depth: 2.2, range: 0.9, cavity: 0.4, floor: 0.6, bevel: 0.75, scales: [1, 0.3, 0.15], invert: false, deep: 0.03 },
-    panel: { strength: 0.8, depth: 2.4, range: 0.9, cavity: 0.35, floor: 0.65, bevel: 0.75, scales: [1, 0.35, 0.2], invert: false, deep: 0.022 },
+    panel: { strength: 0.8, depth: 1.8, range: 0.9, cavity: 0.35, floor: 0.65, bevel: 0.75, scales: [1, 0.35, 0.2], invert: false, deep: 0.022 },
     parquet: { strength: 0.5, depth: 0.8, range: 0.5, cavity: 0.25, floor: 0.75, bevel: 0.75, scales: [1, 0.2, 0.1], invert: false, deep: 0.006 },
     libraryCrest: { strength: 0.6, depth: 1, range: 0.6, cavity: 0.3, floor: 0.7, bevel: 0.6, scales: [1, 0.2, 0.05], invert: false, deep: 0.012 },
     libraryRunner: { strength: 0.35, depth: 0.6, range: 0.4, cavity: 0.2, floor: 0.8, bevel: 0.5, scales: [1, 0.15, 0.05], invert: false, deep: 0 }, // (a pile of 4 mm is less than a texel: no depth of its own)
@@ -109,6 +107,38 @@ export const SURFACE_RELIEF = {
     gravel: { strength: 0.8, depth: 2, range: 0.9, cavity: 0.45, floor: 0.6, bevel: 1, scales: [1, 0.35, 0.15], invert: false, deep: 0.045 },
     leaves: { strength: 0.6, depth: 1.2, range: 0.7, cavity: 0.35, floor: 0.65, bevel: 0.75, scales: [1, 0.3, 0.1], invert: false, deep: 0.03 },
     flesh: { strength: 0.5, depth: 1.6, range: 0.5, cavity: 0.3, floor: 0.7, bevel: 1.5, scales: [1, 0.4, 0.25], invert: false, deep: 0.03, pool: 1 },
+    // 2026-12-23: one stone, bone, and what one place alone is built of (render/texturePlaces.ts)
+    hewn: { strength: 0.8, depth: 1.8, range: 0.8, cavity: 0.35, floor: 0.65, bevel: 1, scales: [1, 0.45, 0.3], invert: false, deep: 0.022, pool: 0.5 },
+    bone: { strength: 0.6, depth: 1.4, range: 0.7, cavity: 0.35, floor: 0.65, bevel: 1, scales: [1, 0.35, 0.2], invert: false, deep: 0.012 },
+    rubble: { strength: 1, depth: 2.6, range: 0.9, cavity: 0.45, floor: 0.6, bevel: 1.25, scales: [1, 0.4, 0.25], invert: false, deep: 0.08, pool: 1 },
+    basalt: { strength: 0.9, depth: 2.2, range: 0.9, cavity: 0.4, floor: 0.6, bevel: 0.75, scales: [1, 0.35, 0.2], invert: false, deep: 0.05, pool: 1 },
+    octa: { strength: 1, depth: 2.4, range: 0.9, cavity: 0.35, floor: 0.6, bevel: 1, scales: [1, 0.35, 0.2], invert: false, deep: 0.045, pool: 1 },
+    rosette: { strength: 1, depth: 2, range: 0.9, cavity: 0.35, floor: 0.6, bevel: 0.75, scales: [1, 0.35, 0.2], invert: false, deep: 0.03, pool: 1 },
+    keyed: { strength: 1, depth: 2.2, range: 0.9, cavity: 0.35, floor: 0.6, bevel: 0.75, scales: [1, 0.35, 0.2], invert: false, deep: 0.035, pool: 1 },
+    wrack: { strength: 1, depth: 2.4, range: 0.9, cavity: 0.4, floor: 0.6, bevel: 1.25, scales: [1, 0.4, 0.25], invert: false, deep: 0.06, pool: 1 },
+    elder: { strength: 1, depth: 2.4, range: 0.9, cavity: 0.4, floor: 0.6, bevel: 0.75, scales: [1, 0.35, 0.2], invert: false, deep: 0.045 },
+    frieze: { strength: 1, depth: 2.4, range: 0.9, cavity: 0.4, floor: 0.6, bevel: 0.75, scales: [1, 0.35, 0.2], invert: false, deep: 0.05 },
+    onyx: { strength: 0.5, depth: 1.2, range: 0.6, cavity: 0.3, floor: 0.7, bevel: 0.75, scales: [1, 0.25, 0.1], invert: false, deep: 0.02 },
+    drowned: { strength: 1, depth: 2.6, range: 0.9, cavity: 0.45, floor: 0.6, bevel: 1, scales: [1, 0.4, 0.25], invert: false, deep: 0.075, pool: 1 },
+    obsidian: { strength: 1, depth: 2.2, range: 0.9, cavity: 0.25, floor: 0.7, bevel: 1, scales: [1, 0.5, 0.35], invert: false, deep: 0.05, pool: 0.5 },
+    mycel: { strength: 1, depth: 2.6, range: 0.9, cavity: 0.45, floor: 0.6, bevel: 1, scales: [1, 0.4, 0.25], invert: false, deep: 0.06 },
+    paper: { strength: 0.4, depth: 0.9, range: 0.5, cavity: 0.2, floor: 0.75, bevel: 0.75, scales: [1, 0.3, 0.15], invert: false, deep: 0.008 },
+    boards: { strength: 0.8, depth: 1.8, range: 0.9, cavity: 0.4, floor: 0.6, bevel: 0.75, scales: [1, 0.35, 0.15], invert: false, deep: 0.03 },
+    marble: { strength: 0.4, depth: 0.9, range: 0.5, cavity: 0.25, floor: 0.75, bevel: 0.75, scales: [1, 0.25, 0.1], invert: false, deep: 0.012 },
+    tomette: { strength: 0.8, depth: 1.4, range: 0.8, cavity: 0.35, floor: 0.65, bevel: 0.75, scales: [1, 0.3, 0.15], invert: false, deep: 0.014, pool: 1 },
+    encaustic: { strength: 0.6, depth: 1, range: 0.6, cavity: 0.3, floor: 0.7, bevel: 0.75, scales: [1, 0.25, 0.1], invert: false, deep: 0.01, pool: 1 },
+    mosaic: { strength: 0.5, depth: 0.9, range: 0.6, cavity: 0.3, floor: 0.7, bevel: 0.5, scales: [1, 0.25, 0.1], invert: false, deep: 0.008, pool: 1 },
+    starstone: { strength: 1, depth: 2, range: 0.9, cavity: 0.4, floor: 0.6, bevel: 1, scales: [1, 0.5, 0.3], invert: false, deep: 0.035, pool: 0.5 },
+    // 2026-12-23: the far realms' open land and the towns' roads (render/textureGroundFar.ts)
+    flag: { strength: 0.9, depth: 2.4, range: 0.9, cavity: 0.35, floor: 0.6, bevel: 1, scales: [1, 0.35, 0.2], invert: false, deep: 0.045, pool: 1 },
+    cyclops: { strength: 1, depth: 2.6, range: 0.9, cavity: 0.4, floor: 0.6, bevel: 1.25, scales: [1, 0.4, 0.25], invert: false, deep: 0.09, pool: 1 },
+    lattice: { strength: 0.8, depth: 2.2, range: 0.9, cavity: 0.35, floor: 0.6, bevel: 0.75, scales: [1, 0.3, 0.15], invert: false, deep: 0.03, pool: 1 },
+    lava: { strength: 0.9, depth: 2.2, range: 0.9, cavity: 0.4, floor: 0.6, bevel: 1.5, scales: [1, 0.4, 0.25], invert: false, deep: 0.06, pool: 1 },
+    fungus: { strength: 0.8, depth: 2, range: 0.8, cavity: 0.4, floor: 0.6, bevel: 1, scales: [1, 0.35, 0.2], invert: false, deep: 0.05, pool: 0.5 },
+    sinew: { strength: 0.7, depth: 1.8, range: 0.7, cavity: 0.35, floor: 0.65, bevel: 1.25, scales: [1, 0.4, 0.25], invert: false, deep: 0.035, pool: 1 },
+    mere: { strength: 0.25, depth: 0.8, range: 0.3, cavity: 0.1, floor: 0.9, bevel: 2, scales: [0.6, 0.5, 0.4], invert: false, deep: 0 }, // (water: its rings catch the light and nothing of it is sunk)
+    crag: { strength: 1, depth: 2.6, range: 0.9, cavity: 0.45, floor: 0.6, bevel: 1.25, scales: [1, 0.5, 0.3], invert: false, deep: 0.09, pool: 1 },
+    setts: { strength: 1, depth: 2.2, range: 0.9, cavity: 0.5, floor: 0.6, bevel: 1.25, scales: [1, 0.35, 0.2], invert: false, deep: 0.05, pool: 1 },
     // none for hide, water and cloth: a horse's coat, the water's own surface and a figure's cloth are not this work's (docs/SURFACE_MAPS.md)
   } as Partial<Record<TextureKind, ReliefTune>>,
 };

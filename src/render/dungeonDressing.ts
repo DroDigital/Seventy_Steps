@@ -12,9 +12,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createRng, hash2, type Rng } from '../core/rng';
-import { KITS, type DungeonKit, type KitId } from '../data/kits';
+import type { DungeonKit, KitId } from '../data/kits';
 import { DUNGEON } from '../data/tuning';
-import { kitIdOfRoom, roomPoint, type DungeonLayout, type RoomLayout } from '../world/dungeonKit';
+import { kitIdOfRoom, kitOfRoom, roomPoint, type DungeonLayout, type RoomLayout } from '../world/dungeonKit';
 import { standing } from '../world/dungeonParts';
 import { isAbyss } from '../world/abyssStair';
 import { stairNewels } from './stairNewels';
@@ -40,7 +40,7 @@ import { torchesMakeWay } from './torchWay';
 import type { LightSpot } from './worldLights';
 import type { Stain } from './wallWash';
 
-export type Dressed = { kind: 'wall' | 'wood' | 'trim' | 'beam' | 'iron' | 'polishedWood' | 'glow' | 'cloth' | 'shine' | 'faint' | 'glassware' | 'pool'; kit: DungeonKit; geo?: THREE.BufferGeometry; light?: LightSpot; stains?: Stain[]; hung?: readonly Piece[] }; // (`hung`: what may hang on its walls, reliefWay.ts) // (a light alone has no geometry: round 87)
+export type Dressed = { kind: 'wall' | 'wood' | 'trim' | 'beam' | 'iron' | 'polishedWood' | 'glow' | 'cloth' | 'paper' | 'shine' | 'faint' | 'glassware' | 'pool'; kit: DungeonKit; geo?: THREE.BufferGeometry; light?: LightSpot; stains?: Stain[]; hung?: readonly Piece[] }; // (`hung`: what may hang on its walls, reliefWay.ts) // (a light alone has no geometry: round 87)
 type Origin = { x: number; z: number };
 
 const AWAY = { door: 2.8, torch: 1.5, spot: 2.2 }; // metres furniture keeps from a doorway, a torch, and what stands in a room
@@ -54,12 +54,12 @@ const merged = (kind: Dressed['kind'], kit: DungeonKit, geos: THREE.BufferGeomet
 
 /** The geometry of one room's dressing by group, in its kit's textures. */
 function grouped(kit: DungeonKit, out: Out, at: Origin): Dressed[] {
-  const uv = (g: THREE.BufferGeometry, m = 2): THREE.BufferGeometry => worldUv(g, at, m);
+  const uv = (g: THREE.BufferGeometry): THREE.BufferGeometry => worldUv(g, at);
   return [
     ...merged('wall', kit, out.wall.map((g) => uv(g))),
-    ...merged('wood', kit, out.wood.map((g) => uv(g, 3))),
+    ...merged('wood', kit, out.wood.map((g) => uv(g))),
     ...merged('trim', kit, out.trim.map((g) => uv(g))),
-    ...merged('beam', kit, out.beam.map((g) => uv(g, 4))),
+    ...merged('beam', kit, out.beam.map((g) => uv(g))),
     ...merged('glow', kit, out.glow),
     ...merged('shine', kit, out.shine),
     ...merged('faint', kit, out.faint),
@@ -69,7 +69,7 @@ function grouped(kit: DungeonKit, out: Out, at: Origin): Dressed[] {
 /** A fire in or by a hall (a torch, a brazier, a lit piece of its set): where it burns and how far its iron or stone reaches. */
 type Fire = { x: number; z: number; r: number };
 /** What a hall's dressing stood (the tests read it): each thing by the wall, the middle of its stretch, and each brazier. */
-export type DressLog = { items: { item: Item; x: number; z: number }[]; fires: Fire[] };
+export type DressLog = { items: { item: Item; x: number; z: number; geos: THREE.BufferGeometry[] }[]; fires: Fire[] };
 
 /** A hall's furniture, debris and braziers (a boss's hall: none; its own style dresses it). */
 function hall(d: DungeonLayout, r: RoomLayout, kitId: KitId, kit: DungeonKit, c: Rgb, torches: LightSpot[], decor: readonly Prop[], out: Out, ledger: RoomLedger, log?: DressLog): Dressed[] {
@@ -156,7 +156,7 @@ function hall(d: DungeonLayout, r: RoomLayout, kitId: KitId, kit: DungeonKit, c:
       if (!stood) continue;
       ledger.add(Object.values(stood).flat(), true);
       for (const key of Object.keys(stood) as (keyof Out)[]) out[key].push(...stood[key]);
-      log?.items.push({ item: what, x: p.x, z: p.z });
+      log?.items.push({ item: what, x: p.x, z: p.z, geos: Object.values(stood).flat() });
     }
   }
   for (let k = 0; k < 5 && list.length; k++) { // small things strewn on the floor
@@ -213,7 +213,7 @@ export function* dressRooms(d: DungeonLayout, colour: (kit: DungeonKit) => Rgb, 
     const result: Dressed[] = [];
     const out: Out = { wall: [], wood: [], beam: [], trim: [], glow: [], shine: [], faint: [] };
     const kitId = kitIdOfRoom(d, r);
-    const kit = KITS[kitId] as DungeonKit;
+    const kit = kitOfRoom(d, r); // (2026-12-23: in the dungeon's own skin, as its walls are: the bare kit gave its stains, friezes and trim another wall's tint)
     const c = colour(kit);
     const look = roomLook(d, r);
     const lore = loreOf(r);

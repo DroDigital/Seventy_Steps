@@ -8,8 +8,8 @@ import { NIGHT } from '../systems/clock';
 import type { FxParams } from './fx';
 import { ANOMALY, ANOMALY_HUES } from './palette';
 import { LAMP_SLOTS, WORLD_FRAG, WORLD_VERT } from './shaders/world';
-import { generateTexture, TEXTURE_SIZE, UV_PER_TEXTURE, type TextureKind } from './textures';
-import { generateFoliage } from './textureFoliage';
+import { generateTexture, texelsOf, UV_PER_TEXTURE, type TextureKind } from './textures';
+import { FOLIAGE_UV, foliageSheet } from './textureFoliage';
 import { packHeight, RELIEF } from './relief';
 import { reliefSlot, reliefUniforms } from './reliefAtlas';
 import { nearReach, nearUniforms } from './nearUniforms';
@@ -170,7 +170,7 @@ export interface WorldMaterialOptions {
   foliage?: boolean; // round 125: what grows: the leaf atlas cut out (render/textureFoliage.ts), drawn on both sides, lit as leaves are (shaders/foliage.ts); `texture` is unused
   field?: number; // round 116: an instanced near field (render/nearGrass.ts) whose clumps sink into the ground this many metres from the investigator
   instanced?: boolean; // round 116: drawn as an InstancedMesh whose instances the shader places (a field implies it)
-  coat?: boolean; // takes the realm's coat (snow, sand, brine, soot: data/coats.ts); by default what is a prop of stone, wood or cloth does (`coatable`), and the ground, the living, the lit and the glass do not
+  coat?: boolean | number; // takes the realm's coat, or this share of it (snow, sand, brine, soot: data/coats.ts); by default what is a prop of stone, wood or cloth does (`coatable`), and the ground, the living, the lit and the glass do not
   surface?: 'glass' | 'liquid' | 'wax' | 'mirror'; // what the face is made of when not stone (shaders/surfaces.ts; round 79)
   finish?: 'metal' | 'wood' | 'polished'; // where a shared pattern stands in for another material
   neutralCloth?: boolean; // this use of the neutral cloth texture represents metal, wax, or other non-fabric
@@ -210,8 +210,9 @@ export function createTexture(kind: TextureKind, seed: number, detail = true): T
   const cached = textures.get(key);
   if (cached) return cached;
   const pixels = generateTexture(kind, seed, detail);
-  packHeight(pixels, kind);
-  const tex = new THREE.DataTexture(pixels, TEXTURE_SIZE, TEXTURE_SIZE);
+  packHeight(pixels, kind, seed);
+  const size = texelsOf(kind);
+  const tex = new THREE.DataTexture(pixels, size, size);
   tex.name = key; // the glitch hunts name what they find by it
   tex.magFilter = THREE.NearestFilter;
   tex.minFilter = THREE.NearestMipmapNearestFilter;
@@ -228,7 +229,7 @@ let foliage: THREE.DataTexture | null = null;
 /** Round 125: the leaf atlas, with its own mips (each the mean of the covered texels under it; its alpha their share). */
 export function foliageTexture(): THREE.DataTexture {
   if (foliage) return foliage;
-  const levels = generateFoliage();
+  const levels = foliageSheet();
   const tex = new THREE.DataTexture(levels[0].data, levels[0].width, levels[0].height);
   tex.name = 'foliage';
   tex.mipmaps = levels as unknown as THREE.CompressedTextureMipmap[];
@@ -246,6 +247,7 @@ export function foliageTexture(): THREE.DataTexture {
 const VARIATION: Partial<Record<TextureKind | 'metal', number>> = {
   stone: 0.06, slab: 0.06, rock: 0.06, brick: 0.06, cobble: 0.06, gravel: 0.06, shingle: 0.06,
   wood: 0.08, bark: 0.08, clapboard: 0.08, panel: 0.08, metal: 0.10, cloth: 0.04, libraryRunner: 0.04,
+  hewn: 0.06, rubble: 0.06, basalt: 0.06, octa: 0.06, rosette: 0.06, keyed: 0.06, wrack: 0.06, elder: 0.06, frieze: 0.06, drowned: 0.06, bone: 0.06, boards: 0.08, tomette: 0.06, starstone: 0.05, // (marble and onyx are polished: none)
 };
 
 // Centre the variation on each actual seeded texture so mip filtering returns
@@ -262,19 +264,20 @@ function meanValue(map: THREE.DataTexture): number {
   return mean;
 }
 
+const SHEEN = 0.3; // what glows no more than this is stone with a sheen on it (a hidden bridge, a floating step) and keeps its relief; what glows more is a light
 /** What is clear and wet: a flask, a jar, a lamp's chimney (round 79; shaders/surfaces.ts). */
 export const CLEAR_GLASS = { texture: 'cloth', emissive: 0.1, opacity: 0.28, surface: 'glass' } as const satisfies WorldMaterialOptions;
 
 /** `userData.emissive` keeps the base emissive level, so hit flashes can add to it and fade back. */
 export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMaterial {
   const k = 1 / UV_PER_TEXTURE; // geometry UVs count 64 texels to the unit
-  const [su, sv] = (o.uvScale ?? [1, 1]).map((x) => x * k);
+  const [su, sv] = o.foliage ? FOLIAGE_UV : (o.uvScale ?? [1, 1]).map((x) => x * k); // (2026-12-23: the leaf atlas is wider than it is high)
   const [du, dv] = (o.uvScroll ?? [0, 0]).map((x) => x * k);
   // Cloth is also the neutral base for glass and self-lit effects. Those uses
   // retain the unpatterned version, while other uses take its soft relief.
   const neutralCloth = !!o.neutralCloth || !!o.surface || !!o.emissive || !!o.panes || (o.opacity ?? 1) < 1;
   const map = (kind: TextureKind): THREE.DataTexture => createTexture(kind, o.seed ?? 1, kind !== 'cloth' || !neutralCloth);
-  const solid = !o.foliage && !o.figure && !o.character && !o.surface && !o.panes && !o.emissive && !o.eldritch && (o.opacity ?? 1) >= 1;
+  const solid = !o.foliage && !o.figure && !o.character && !o.surface && !o.panes && (o.emissive ?? 0) <= SHEEN && !o.eldritch && (o.opacity ?? 1) >= 1;
   const variation = new Float32Array(10); // (mean, amplitude) for each of the five map slots
   const finish = o.finish;
   if (solid && !o.gloss && !o.wake && !o.tread && finish !== 'polished' && (!o.neutralCloth || finish)) {
@@ -332,7 +335,7 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
       uEldritch: { value: o.eldritch ?? 0 },
       uBodyScale: { value: o.bodyScale ?? 1 },
       uGhost: { value: 0 },
-      uCoatOn: { value: (o.coat ?? coatable(o)) ? 1 : 0 },
+      uCoatOn: { value: Number(o.coat ?? coatable(o)) },
       uGlossVariation: { value: variation },
       uGloss: { value: new THREE.Vector3(...glossOf(o)) },
       uGrime: { value: new THREE.Vector2(...grimeOf(o)) },

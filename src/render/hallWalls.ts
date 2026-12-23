@@ -26,13 +26,14 @@ import type { LightSpot } from './worldLights';
 export interface HallOut extends Out {
   polishedWood: THREE.BufferGeometry[];
   cloth: THREE.BufferGeometry[];
+  paper: THREE.BufferGeometry[]; // wallpaper, its UVs its own (render/lore/tornPaper.ts)
   iron: THREE.BufferGeometry[]; // (2026-12-23) forged and brass: no kit's pattern on it, and it glints
   glassware: THREE.BufferGeometry[]; // clear: a lamp's chimney, its flame seen through it
   pool: THREE.BufferGeometry[]; // 2026-12-23: water standing in it (render/waterSheet.ts `waterPlane`, `waterBlot`)
 }
 
 /** A room's or a hall's groups, with nothing in them yet. */
-export const emptyOut = (): HallOut => ({ wall: [], wood: [], beam: [], polishedWood: [], trim: [], glow: [], cloth: [], shine: [], faint: [], iron: [], glassware: [], pool: [] });
+export const emptyOut = (): HallOut => ({ wall: [], wood: [], beam: [], polishedWood: [], trim: [], glow: [], cloth: [], paper: [], shine: [], faint: [], iron: [], glassware: [], pool: [] });
 
 type Spot = { x: number; z: number; r: number };
 type Deco = Exclude<WallPut['what'], WallItem>;

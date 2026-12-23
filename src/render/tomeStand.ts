@@ -10,6 +10,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TOME, TOME_LOOK, type Hue } from '../data/tomeTuning';
 import { box } from './meshKit';
 import { bookPose, gaze, HALF, leafLine, leafTurn, turnRate, type BookPose } from './tomeKit';
+import { trueUv } from './trueUv';
 import { createWorldMaterial } from './worldMaterial';
 
 export interface Book {
@@ -134,7 +135,7 @@ export function buildBook(name: string, at: { x: number; y: number; z: number },
     parent.add(m);
     return m;
   };
-  mesh(root, lectern(), wood);
+  mesh(root, trueUv(lectern(), 1), wood);
   const book = new THREE.Group();
   book.rotation.order = 'YXZ';
   const inner = new THREE.Group();

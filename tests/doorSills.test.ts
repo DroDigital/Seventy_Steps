@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest';
 import type * as THREE from 'three';
 import { DUNGEON } from '../src/data/tuning';
 import { doorSill, floorTop, SILL, sillLook } from '../src/render/doorSills';
+import { SITE_SEED } from '../src/render/siteMaterials';
+import { PATTERN_SHIFT } from '../src/render/textures';
+import { boardsOf, half } from '../src/render/trueUv';
 import { kitOfRoom } from '../src/world/dungeonKit';
 import { worldLayout } from '../src/world/placements';
 import { DIRS } from '../src/world/worldMap';
@@ -67,6 +70,20 @@ describe('the thresholds of the doorways', () => {
       const side = q.tops[1] < -0.03 ? 1 : -1;
       const edge = q.sills.flatMap((s) => points(q, s.geo)).filter((p) => p[2] * side > 0);
       expect(Math.max(...edge.map((p) => p[2] * side)), q.name).toBeLessThan(SILL.nosing + 0.01);
+    }
+  });
+
+  it('are each one stone or one board: no joint of the flags or the planks they are painted with crosses them', () => {
+    const boards = boardsOf(SITE_SEED).filter(half); // (half a tile long: the texture's second copy, laid half a tile along, ends its planks where these end)
+    expect(boards.length).toBeGreaterThan(3);
+    expect(PATTERN_SHIFT.wood).toEqual([0, 1 / 2]);
+    for (const q of DOORS) for (const s of q.sills) {
+      expect(s.group, q.name).not.toBe('slab+'); // (2026-12-23: a dressed stone wore a piece of a whole floor of flags)
+      if (s.group !== 'wood+') continue;
+      const uv = s.geo.getAttribute('uv');
+      const [us, vs] = [0, 1].map((c) => Array.from({ length: uv.count }, (_, i) => (c ? uv.getY(i) : uv.getX(i)))) as [number[], number[]];
+      const within = boards.some((b) => Math.max(...vs) <= b.v + b.h / 2 + 1e-6 && Math.min(...vs) >= b.v - b.h / 2 - 1e-6 && us.filter((u) => Math.abs(u - b.u) <= b.w / 2 + 0.06).length === us.length); // (its sides turn down past the edge)
+      expect(within, q.name).toBe(true);
     }
   });
 

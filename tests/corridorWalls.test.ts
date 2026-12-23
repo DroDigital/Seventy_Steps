@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import { DUNGEON } from '../src/data/tuning';
 import { roomOwn } from '../src/render/roomOwn';
-import { fitWallPatch, wallWash } from '../src/render/wallWash';
+import { dungeonPieces } from '../src/render/siteMeshes';
+import { fitWallPatch, wallWash, type Stain } from '../src/render/wallWash';
 import { kitOfRoom } from '../src/world/dungeonKit';
 import { worldLayout } from '../src/world/placements';
 import { DIRS } from '../src/world/worldMap';
@@ -48,4 +49,13 @@ it('preserves a patch and its soft edge when fitting it to either end of a wall'
     expect(max.z).toBeCloseTo(1.985);
     expect(patch.getAttribute('aWash').array).toEqual(weights);
   }
+});
+
+/** 2026-12-23: a stain has no edge only while it wears what the wall wears (drawn with the room's dressed stone, the damp on the Waites' wallpaper was a disc of grey rock): each is worked into the wall it lies on (render/wallStain.ts), so what is held is that each finds its wall. */
+it('works every stain of a papered house into the wall it is on', () => {
+  const d = worldLayout().dungeons.find((q) => q.layout.def.id === 'waite_house')!;
+  expect(kitOfRoom(d.layout, d.layout.rooms.find((r) => r.def.id === 'parlour')!).wall).toBe('paper');
+  const lost: Stain[] = [];
+  for (const _ of dungeonPieces(d, [], lost)) void _;
+  expect(lost.map((q) => [q.x, q.y, q.z])).toEqual([]);
 });

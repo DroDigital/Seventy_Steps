@@ -180,22 +180,20 @@ describe('what a street sees of a dungeon (the torches that glowed through the l
   }, 30000);
 
   // 2026-12-23: the lamps of the rooms, and those of a hall's set
-  it('nor of any lamp in any dungeon', () => {
-    let lamps = 0;
-    for (const d of worldLayout().dungeons) {
-      const { lights, rect, shut } = dungeon(d.layout.def.id, true);
-      const hung = lights.filter((l) => l.kind === 'lamp' && l.walled);
-      expect(hung.length, d.layout.def.id).toBe(lights.filter((l) => l.kind === 'lamp').length);
-      lamps += hung.length;
-      if (!hung.length) continue;
-      const mid = { x: (rect.x0 + rect.x1) / 2, z: (rect.z0 + rect.z1) / 2 };
-      for (const [x, z] of [[mid.x, rect.z0 - 4], [mid.x, rect.z1 + 4], [rect.x0 - 4, mid.z], [rect.x1 + 4, mid.z]] as const) {
-        stand(shut, hung, x, ground(x, z) + 1.7, z);
-        expect(lampsLit(rect), `${d.layout.def.id} from ${x.toFixed(0)},${z.toFixed(0)}`).toBe(0);
-      }
+  let lamps = 0;
+  it.each(worldLayout().dungeons.map((d) => d.layout.def.id))('nor of any lamp in %s', (id) => { // (2026-12-23: a case for each, since together they are most of a minute)
+    const { lights, rect, shut } = dungeon(id, true);
+    const hung = lights.filter((l) => l.kind === 'lamp' && l.walled);
+    expect(hung.length).toBe(lights.filter((l) => l.kind === 'lamp').length);
+    lamps += hung.length;
+    if (!hung.length) return;
+    const mid = { x: (rect.x0 + rect.x1) / 2, z: (rect.z0 + rect.z1) / 2 };
+    for (const [x, z] of [[mid.x, rect.z0 - 4], [mid.x, rect.z1 + 4], [rect.x0 - 4, mid.z], [rect.x1 + 4, mid.z]] as const) {
+      stand(shut, hung, x, ground(x, z) + 1.7, z);
+      expect(lampsLit(rect), `from ${x.toFixed(0)},${z.toFixed(0)}`).toBe(0);
     }
-    expect(lamps).toBeGreaterThan(50);
-  }, 60000);
+  });
+  it('and there are such lamps', () => expect(lamps).toBeGreaterThan(50));
 
   it('and lights a room to whoever stands in it', () => {
     const { lights, rect, shut } = dungeon('library');

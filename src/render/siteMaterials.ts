@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import type { KitTexture } from '../data/kits';
 import { DUNGEON_LIGHT } from '../data/tuning';
 import type { FloorArt } from './floorInlay';
+import { PATTERN_SHIFT, type TextureKind } from './textures';
 import { createSheetMaterial } from './waterSheet';
 import { CLEAR_GLASS, createWorldMaterial } from './worldMaterial';
 
@@ -18,16 +19,13 @@ export type Group = Still | `${Still}~` | `${Still}^` | 'hill'; // ('hill': the 
 
 /** Whether a geometry is moved by a foot (it carries `aTread`: the world shader's TREAD block). */
 export const isTread = (geo: THREE.BufferGeometry): boolean => !!geo.getAttribute('aTread');
-/** Organic surfaces blend rotated copies. A fixed pattern can blend shifted copies where its joints stay aligned. */
-const UNPATTERNED: ReadonlySet<string> = new Set(['mud', 'rot', 'flesh', 'rock', 'grass', 'sand', 'snow', 'dirt', 'gravel', 'leaves']);
-const PATTERN_OFFSETS: Partial<Record<SiteTexture, readonly [number, number]>> = {
-  plaster: [3 / 8, 3 / 16], // three laths up
-  brick: [3 / 8, 6 / 16], // whole bricks and an even number of courses to keep the running bond
-  tile: [3 / 8, 3 / 8], // whole tiles with matching checker colours
-};
-/** The seed every site material draws its texture with, and the scale its UVs take (the planks drawn twice as large): where its joints fall (render/floorInlay.ts). */
+/** Organic surfaces blend rotated copies; a fixed pattern blends copies shifted along it (render/textures.ts PATTERN_SHIFT). */
+const UNPATTERNED: ReadonlySet<string> = new Set(['mud', 'rot', 'flesh', 'rock', 'obsidian', 'fungus', 'grass', 'sand', 'snow', 'dirt', 'gravel', 'leaves']);
+/** What only a floor is laid with, and how much of the realm's coat lies on it (2026-12-23): it is walked on. The Elder City's snow had lain over its carved flags whole; a share of it fills their joints and figures (the world shader lays it in the hollows first). */
+const TRODDEN: ReadonlySet<string> = new Set(['slab', 'octa', 'rosette', 'keyed', 'wrack', 'encaustic', 'mosaic', 'tomette', 'fungus', 'hewn+']); // ('hewn+': the sills' stones, and a pillar's trim)
+const TRODDEN_COAT = 0.42;
+/** The seed every site material draws its texture with: where its joints fall (render/floorInlay.ts). */
 export const SITE_SEED = 8;
-export const siteUvScale = (texture: string): number => (texture === 'wood' ? 0.5 : 1);
 /** Where a dungeon's UVs start (render/siteMeshes.ts): its origin on the texture's grid, so the bricks keep their places. */
 export const siteOrigin = (o: { x: number; z: number }): { x: number; z: number } => ({ x: Math.round(o.x / 2) * 2, z: Math.round(o.z / 2) * 2 });
 const materials = new Map<string, THREE.ShaderMaterial>();
@@ -51,10 +49,9 @@ export const material = (group: Group): THREE.ShaderMaterial => {
       : texture === 'glow' ? { texture: 'cloth' as const, emissive: 1 }
       : texture === 'faint' ? { texture: 'cloth' as const, emissive: DUNGEON_LIGHT.faint }
       : {
-        texture, vary: 0.7, bomb: UNPATTERNED.has(texture), patternOffset: PATTERN_OFFSETS[texture],
-        ...(siteUvScale(texture) !== 1 && { uvScale: [siteUvScale(texture), siteUvScale(texture)] as const }),
+        texture, vary: 0.7, bomb: UNPATTERNED.has(texture), patternOffset: PATTERN_SHIFT[texture as TextureKind],
       };
-    m = createWorldMaterial({ seed: SITE_SEED, vertexColors: true, vertexSnap: false, finish: polished ? 'polished' : iron ? 'metal' : undefined, neutralCloth: iron || undefined, grime: 'vary' in o ? [0.5, 0] : undefined, ...o, ...(move && { move: true }), ...(tread && { tread: true }) }); // (2026-12-12: a dungeon's walls are streaked with damp; no moss on a floor that never sees the sky)
+    m = createWorldMaterial({ seed: SITE_SEED, vertexColors: true, vertexSnap: false, finish: polished ? 'polished' : iron ? 'metal' : undefined, neutralCloth: iron || undefined, grime: 'vary' in o ? [0.5, 0] : undefined, ...o, ...((TRODDEN.has(texture) || TRODDEN.has(still)) && { coat: TRODDEN_COAT }), ...(move && { move: true }), ...(tread && { tread: true }) }); // (2026-12-12: a dungeon's walls are streaked with damp; no moss on a floor that never sees the sky)
     if (relief) Object.assign(m, { polygonOffset: true, polygonOffsetUnits: -4 }); // Resolve depth ties without pulling trim through a wall at a grazing angle.
     materials.set(group, m);
   }

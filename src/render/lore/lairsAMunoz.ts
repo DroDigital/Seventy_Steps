@@ -351,11 +351,8 @@ const parlour: RoomOwnFn = (x) => {
   const L = loc(x);
   const stucco: Rgb = [0.86, 0.84, 0.78];
   cornice(L, stucco);
-  for (const s of ['far', 'entry', 'right', 'left'] as const) { // the paper: stripes between the dado and the rail
+  for (const s of ['far', 'entry', 'right', 'left'] as const) { // (2026-12-23: its paper is the wall's own now, data/dungeonSkins.ts; it had been boards in two colours laid over it)
     const F = L.to(s);
-    const paper: G[] = [];
-    for (let i = -11; i <= 11; i++) if (!L.open[s] || Math.abs(i * 0.62) > 2.1) paper.push(bx(0.2, L.H - 2.7, 0.015, i * 0.62, 1.1 + (L.H - 2.7) / 2, L.inner - 0.012, i % 2 ? [0.42, 0.2, 0.2] : [0.5, 0.44, 0.3]));
-    F('trim', soft(merged(paper)));
     const e = L.inner - 0.5;
     for (const [a, b] of L.open[s] ? [[-e, -2.2], [2.2, e]] : [[-e, e]]) F('trim', bx(b! - a!, 0.09, 0.07, (a! + b!) / 2, 1.05, L.inner - 0.035, k(OAK, 1.1))); // the dado's rail, broken at a doorway
   }

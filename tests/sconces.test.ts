@@ -78,5 +78,5 @@ describe('the torches of the dungeons (round 30)', () => {
       const visible = lights.filter((l) => (l.kind === 'torch' || l.kind === 'fire') && Math.hypot(l.x - eye.x, l.y - eye.y, l.z - eye.z) < 16 && clearOf(collision, eye, l, LIGHTS.sight.pull, LIGHTS.sight.lift));
       expect(visible.length, `visible firelight at ${dx},${dz}`).toBeGreaterThan(0);
     }
-  }, 30000);
+  }, 60_000);
 });

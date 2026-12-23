@@ -31,7 +31,7 @@ export interface CandleViews {
 export function createCandleViews(scene: THREE.Scene, g: Game): CandleViews {
   const halos = createHalos(24, 0.5);
   scene.add(halos.mesh);
-  const solid = createWorldMaterial({ texture: 'stone', seed: 5, vertexColors: true, vary: 0.3 });
+  const solid = createWorldMaterial({ texture: 'hewn', seed: 5, vertexColors: true, vary: 0.3 });
   const bodies = new Map<CandleLook, CandleBody>();
   const bodyOf = (look: CandleLook): CandleBody => bodies.get(look) ?? bodies.set(look, candleBody(look)).get(look)!;
   const made = new Map<string, { group: THREE.Group; wick: THREE.Vector3; top: number }>();

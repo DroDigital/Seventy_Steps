@@ -9,7 +9,10 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { isWallModel } from '../data/models/index';
+import { isWallModel, MODEL_INFO } from '../data/models/index';
+import { layTrue } from './trueUv';
+import { localStone, type LocalStone } from './localStone';
+import { PATTERN_SHIFT, type TextureKind } from './textures';
 import type { RegionDef } from '../data/regions';
 import { propDrop } from '../world/propDrop';
 import { inCollider, sameCollider } from '../world/colliders';
@@ -33,43 +36,65 @@ import { FOLIAGE_CASTER } from './foliageShadow';
 const STONE: Rgb = [0.86, 0.86, 0.84];
 /** The stone of a region's props: the pale stone leaned toward the ground (the arenas' gates are stood in it too, render/gateViews.ts). */
 export const regionStone = (region: RegionDef): Rgb => mixRgb(STONE, region.biome.tint, 0.5);
+/** What a prop's piece is drawn with (2026-12-23): its own material, or, for stone, what the stone of its place is (render/localStone.ts): `hewn` where it is one stone and not a wall of them. */
+export type Mat = PropMat | TextureKind;
+const optionsOf = (m: Mat): WorldMaterialOptions => (m in OPTIONS ? OPTIONS[m as PropMat] : { texture: m as TextureKind, seed: 6, vertexColors: true, vary: 0.6, patternOffset: PATTERN_SHIFT[m as TextureKind] });
+/** The props whose stone is a building's: laid in courses. */
+const COURSED: ReadonlySet<Prop['kind']> = new Set(['house', 'steeple', 'spire', 'tower']);
+/** The walls of the houses that are not laid in courses (render/setShapesHouse.ts). */
+const HOUSE_STONE: Readonly<Record<string, TextureKind>> = { house_cliff: 'rock', house_slabs: 'cyclops', house_crystal: 'obsidian' };
+const WALL_FACE = 2; // metres: a set piece of stone with a face larger than this each way is a wall
+/** What stone a piece is of. A field wall's, a ruin's and a pillar's stones are each built (render/fieldForms.ts, ruinForms.ts, stoneForms.ts), and so is a statue: a course of blocks painted over one of them said it was a wall. */
+function matOf(piece: Piece, p: Prop, local: LocalStone): Mat {
+  const broad = piece.geo && BUILT.has(piece.mat) ? layTrue(piece.geo, WOODEN.has(piece.mat) ? WOOD_SEED : undefined) : 0; // (and its texture laid at its true size: render/trueUv.ts)
+  if (piece.mat !== 'stone' || COURSED.has(p.kind)) return piece.mat;
+  if (p.kind !== 'set') return local.block;
+  const id = p.set?.id ?? '';
+  if (HOUSE_STONE[id]) return HOUSE_STONE[id];
+  if (id.startsWith('house_') || isWallModel(id)) return local.wall;
+  return !(id in MODEL_INFO) && broad > WALL_FACE ? local.wall : local.block;
+}
+/** What takes its texture at its true size. */
+const BUILT: ReadonlySet<Mat> = new Set<Mat>(['stone', 'dressing', 'wood', 'trim', 'clapboard', 'brick', 'shingle', 'rock', 'slab', 'cobble', 'bone']);
+const WOODEN: ReadonlySet<Mat> = new Set<Mat>(['wood', 'trim']);
 const BUDGET = 8; // prop weight per slice (a house weighs 4)
 const HEAD_UNDER = 1.5; // metres: how far under a fire the head of the thing it burns on may lie (a tower's, under its brazier)
 
+const WOOD_SEED = 6;
 const OPTIONS: Record<PropMat, WorldMaterialOptions> = {
-  stone: { texture: 'stone', seed: 6, vertexColors: true, vary: 0.6 },
-  wood: { texture: 'wood', seed: 6, uvScale: [0.5, 0.5], vertexColors: true, vary: 0.4 },
+  stone: { texture: 'stone', seed: 6, vertexColors: true, vary: 0.6, patternOffset: PATTERN_SHIFT.stone },
+  wood: { texture: 'wood', seed: WOOD_SEED, vertexColors: true, vary: 0.4, patternOffset: PATTERN_SHIFT.wood },
   bark: { texture: 'bark', seed: 6, uvScale: [4 / 3, 4 / 3], vertexColors: true, vary: 0.4, sway: true }, // 2026-12-22: what grows, or did (render/textureBark.ts: a repeat of it is a metre and a half); the wood above is sawn, and bends in no wind
-  trim: { texture: 'wood', seed: 6, uvScale: [0.5, 0.5], vertexColors: true, vary: 0.4, proud: 0.009 }, // (a casing stands as little as a centimetre out of its wall)
-  dressing: { texture: 'stone', seed: 6, vertexColors: true, vary: 0.6, proud: 0.024 }, // 2026-12-12: dressed stone a few centimetres proud of a wall (a quoin 4.5, one course on another 2.5), drawn nearer than it is as the trim is
+  trim: { texture: 'wood', seed: WOOD_SEED, vertexColors: true, vary: 0.4, proud: 0.009 }, // (a casing stands as little as a centimetre out of its wall)
+  dressing: { texture: 'hewn', seed: 6, vertexColors: true, vary: 0.6, proud: 0.024 }, // 2026-12-12: dressed stone a few centimetres proud of a wall (a quoin 4.5, one course on another 2.5), drawn nearer than it is as the trim is
   leaf: { texture: 'grass', seed: 9, vertexColors: true, vary: 0.4, sway: true },
   foliage: { texture: 'grass', foliage: true, vertexColors: true, vary: 0.3, sway: true }, // round 125: what grows, cut out of the leaf atlas (render/textureFoliage.ts)
-  clapboard: { texture: 'clapboard', seed: 3, vertexColors: true, vary: 0.5 },
-  brick: { texture: 'brick', seed: 3, vertexColors: true, vary: 0.5 },
-  shingle: { texture: 'shingle', seed: 3, vertexColors: true, vary: 0.5 },
+  clapboard: { texture: 'clapboard', seed: 3, vertexColors: true, vary: 0.5, patternOffset: PATTERN_SHIFT.clapboard },
+  brick: { texture: 'brick', seed: 3, vertexColors: true, vary: 0.5, patternOffset: PATTERN_SHIFT.brick },
+  shingle: { texture: 'shingle', seed: 3, vertexColors: true, vary: 0.5, patternOffset: PATTERN_SHIFT.shingle },
   glow: { texture: 'cloth', emissive: 1, vertexColors: true },
-  rune: { texture: 'stone', seed: 5, emissive: 0.55, vertexColors: true, wake: 1 }, // 2026-12-14: what is cut in a court's stone and wakes as the investigator nears (render/inscribe.ts, GLYPH_WAKE)
+  rune: { texture: 'hewn', seed: 5, emissive: 0.55, vertexColors: true, wake: 1 }, // 2026-12-14: what is cut in a court's stone and wakes as the investigator nears (render/inscribe.ts, GLYPH_WAKE)
   glass: { texture: 'cloth', emissive: 0.12, vertexColors: true, opacity: 0.14 },
   pane: { texture: 'cloth', emissive: 1, vertexColors: true, panes: true }, // lit windows (round 18)
   rock: { texture: 'rock', seed: 4, vertexColors: true, vary: 0.6 }, // the boss places' models (round 71): what their class bytes are drawn as
-  slab: { texture: 'slab', seed: 5, vertexColors: true, vary: 0.5 },
+  slab: { texture: 'slab', seed: 5, vertexColors: true, vary: 0.5, patternOffset: PATTERN_SHIFT.slab },
   cobble: { texture: 'cobble', seed: 5, vertexColors: true, vary: 0.5 },
   cloth: { texture: 'cloth', seed: 2, vertexColors: true, vary: 0.3, sway: true },
   metal: { texture: 'cloth', finish: 'metal', seed: 8, vertexColors: true, vary: 0.2, neutralCloth: true },
-  bone: { texture: 'slab', seed: 11, vertexColors: true, vary: 0.35 },
+  bone: { texture: 'bone', seed: 11, vertexColors: true, vary: 0.35 },
   glassware: { ...CLEAR_GLASS, vertexColors: true }, // what is clear, wet, waxen or silvered (round 79; shaders/surfaces.ts)
   liquid: { texture: 'cloth', emissive: 0.4, vertexColors: true, opacity: 0.55, surface: 'liquid' },
   wax: { texture: 'cloth', seed: 12, emissive: 0.1, vertexColors: true, vary: 0.2, surface: 'wax' },
   mirror: { texture: 'cloth', seed: 3, vertexColors: true, surface: 'mirror' },
 };
-const materials = new Map<PropMat, THREE.ShaderMaterial>();
-const wallMaterials = new Map<PropMat, THREE.ShaderMaterial>();
-const laidMaterials = new Map<PropMat, THREE.ShaderMaterial>(); // 2026-12-22: paving, four centimetres proud of the ground: still, and before the ground however far off
-const movingMaterials = new Map<PropMat, THREE.ShaderMaterial>(); // 2026-12-12: what turns, swings or bobs of itself (render/motion.ts)
+const materials = new Map<Mat, THREE.ShaderMaterial>();
+const wallMaterials = new Map<Mat, THREE.ShaderMaterial>();
+const laidMaterials = new Map<Mat, THREE.ShaderMaterial>(); // 2026-12-22: paving, four centimetres proud of the ground: still, and before the ground however far off
+const movingMaterials = new Map<Mat, THREE.ShaderMaterial>(); // 2026-12-12: what turns, swings or bobs of itself (render/motion.ts)
 /** What bends in the wind (round 34): the trees and bushes, from nothing at their feet to the most at the tops; the rest of a swaying material's vertices stand still. */
 const BENDS: ReadonlySet<string> = new Set(['tree', 'pine', 'bush']);
 /** What the wind moves (round 125: each given its own wind, render/windKit.ts). */
-const SWAYS: ReadonlySet<PropMat> = new Set(['leaf', 'foliage', 'bark', 'cloth']);
+const SWAYS: ReadonlySet<Mat> = new Set<Mat>(['leaf', 'foliage', 'bark', 'cloth']);
 const BEND = 0.03; // metres of lean at the top of a prop at a gust's height, per metre it stands
 
 function addSway(geo: THREE.BufferGeometry, p: Prop): void {
@@ -85,20 +110,20 @@ function addSway(geo: THREE.BufferGeometry, p: Prop): void {
 }
 
 /** What casts the moon's shadow (round 34): the bodies of things, not their lights, windows and trim. */
-const CASTS: ReadonlySet<PropMat> = new Set(['stone', 'wood', 'bark', 'leaf', 'clapboard', 'brick', 'shingle', 'rock', 'slab', 'cobble', 'metal', 'bone', 'wax']);
+const CASTS: ReadonlySet<Mat> = new Set(['stone', 'wood', 'bark', 'leaf', 'clapboard', 'brick', 'shingle', 'rock', 'slab', 'cobble', 'metal', 'bone', 'wax']);
 /** What is not darkened toward the ground (light is not baked into it): lamps, lit windows, and what is clear or silvered. */
-const UNSHADED: ReadonlySet<PropMat> = new Set(['glow', 'rune', 'pane', 'mirror', 'glassware', 'liquid']);
+const UNSHADED: ReadonlySet<Mat> = new Set(['glow', 'rune', 'pane', 'mirror', 'glassware', 'liquid']);
 /** What takes the green of damp at its foot (2026-12-12: moss and grime where a wall meets the ground), and what its colour is multiplied by there. */
-const MOSSY: ReadonlySet<PropMat> = new Set(['stone', 'dressing', 'brick', 'clapboard', 'wood', 'bark', 'rock', 'slab', 'cobble']);
+const MOSSY: ReadonlySet<Mat> = new Set(['stone', 'dressing', 'brick', 'clapboard', 'wood', 'bark', 'rock', 'slab', 'cobble']);
 const FOOT_DAMP = [0.8, 0.98, 0.7] as const;
 /** Keep window frames and panes in front at depth ties. Snapped props also need a slope adjustment. */
-const RELIEF: ReadonlySet<PropMat> = new Set(['trim', 'pane', 'dressing']);
+const RELIEF: ReadonlySet<Mat> = new Set(['trim', 'pane', 'dressing']);
 const LAID_PROUD = 0.03; // metres the joints of paving may be sunk: less than it stands out of the ground, which would show through them (render/displaceField.ts)
-export const propMaterial = (m: PropMat, wall = false, move = false, laid = false): THREE.ShaderMaterial => {
+export const propMaterial = (m: Mat, wall = false, move = false, laid = false): THREE.ShaderMaterial => {
   const cache = move ? movingMaterials : laid ? laidMaterials : wall ? wallMaterials : materials;
   let mat = cache.get(m);
   if (!mat) {
-    mat = createWorldMaterial({ ...OPTIONS[m], nearFade: !wall && !laid, vertexSnap: !wall && !laid, ...(laid && { proud: LAID_PROUD }), ...(move && { sway: false, move: true }) });
+    mat = createWorldMaterial({ ...optionsOf(m), nearFade: !wall && !laid, vertexSnap: !wall && !laid, ...(laid && { proud: LAID_PROUD }), ...(move && { sway: false, move: true }) });
     cache.set(m, mat);
     if (RELIEF.has(m) || laid) Object.assign(mat, { polygonOffset: true, polygonOffsetFactor: wall ? 0 : -1, polygonOffsetUnits: -4 });
   }
@@ -112,13 +137,13 @@ function placed(geo: THREE.BufferGeometry, piece: Piece, p: Prop): THREE.BufferG
 }
 
 /** Builds the chunk's props; `done` receives one mesh per material used, and the lights among them. */
-export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshes: THREE.Mesh[], lights: LightSpot[], chimneys: Top[]) => void, cover?: Partial<Record<PropMat, THREE.BufferGeometry>>): Generator<void, void> {
+export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshes: THREE.Mesh[], lights: LightSpot[], chimneys: Top[]) => void, cover?: Partial<Record<Mat, THREE.BufferGeometry>>): Generator<void, void> {
   const c = regionStone(region);
-  const groups = new Map<PropMat, THREE.BufferGeometry[]>();
-  const walls = new Map<PropMat, THREE.BufferGeometry[]>();
-  const laid = new Map<PropMat, THREE.BufferGeometry[]>(); // the paving
-  const movers = new Map<PropMat, THREE.BufferGeometry[]>(); // what moves of itself, each material's in a mesh of its own (render/motion.ts)
-  for (const [m, geo] of Object.entries(cover ?? {}) as [PropMat, THREE.BufferGeometry][]) {
+  const groups = new Map<Mat, THREE.BufferGeometry[]>();
+  const walls = new Map<Mat, THREE.BufferGeometry[]>();
+  const laid = new Map<Mat, THREE.BufferGeometry[]>(); // the paving
+  const movers = new Map<Mat, THREE.BufferGeometry[]>(); // what moves of itself, each material's in a mesh of its own (render/motion.ts)
+  for (const [m, geo] of Object.entries(cover ?? {}) as [Mat, THREE.BufferGeometry][]) {
     if (SWAYS.has(m)) ensureWind(geo);
     groups.set(m, [geo]);
   }
@@ -133,6 +158,8 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
     const wall = p.kind === 'house' || p.kind === 'wall' || p.kind === 'ruin' || !!id && (id.startsWith('house_') || isWallModel(id));
     const batch = p.laid ? laid : wall ? walls : groups;
     const pieces = p.kind === 'house' ? housePieces(p, c, region.id) : propPieces(p, c, region.id); // in the realm's own forms (round 111)
+    const local = localStone(region.id, p.x, p.z);
+    const mats = pieces.map((piece) => matOf(piece, p, local));
     const put = pieces.map((piece) => piece.geo && placed(piece.geo, piece, p));
     settleOnLand(put, p, surface); // on a slope, its foot carried down to the land (round 116)
     for (const [k, piece] of pieces.entries()) {
@@ -146,7 +173,7 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
           const spot = planeOf(geo);
           if (spot) mirrors.push(spot);
         }
-        batch.get(piece.mat)?.push(geo) ?? batch.set(piece.mat, [geo]);
+        batch.get(mats[k])?.push(geo) ?? batch.set(mats[k], [geo]);
         if (CASTS.has(piece.mat)) casters.push(geo);
       }
       for (const [x, y, z] of piece.smoke ?? []) chimneys.push({ x: p.x + x * cs + z * s, y: p.y - propDrop(p) + y, z: p.z - x * s + z * cs }); // turned as the piece was, then placed

@@ -16,10 +16,10 @@ import { DUNGEON } from '../data/tuning';
 import type { DoorLayout } from '../world/dungeonKit';
 import type { Part } from '../world/dungeonParts';
 import { DIRS } from '../world/worldMap';
-import { floorJoints, nearestMiddle } from './floorInlay';
 import { tint, worldUv } from './meshKit';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
-import type { Group } from './siteMaterials';
+import { SITE_SEED, type Group } from './siteMaterials';
+import { boardsOf, half } from './trueUv';
 
 /** How a sill is made: dressed stone, a wooden saddle, or trodden earth with stones bedded in it. */
 export type SillLook = 'stone' | 'saddle' | 'rough';
@@ -28,8 +28,10 @@ export interface Sill { group: Group; geo: THREE.BufferGeometry }
 /** Metres: how proud a sill stands at the jambs, how much its middle is worn, the round of its edges, how far it stops short of the wall's faces, a nosing's reach over a step, how far its sides go under the floor and down before a step. */
 export const SILL = { proud: 0.03, worn: 0.012, bevel: 0.012, round: 0.03, within: 0.01, nosing: 0.04, under: 0.03, lip: 0.08, least: 0.2 } as const;
 
-const EARTH: ReadonlySet<string> = new Set(['mud', 'rot', 'flesh', 'dirt', 'sand']);
-const isHouse = (k: DungeonKit): boolean => k.wall === 'wood' || k.wall === 'panel' || k.wall === 'plaster';
+const DRESSED = 1.25; // a dressed stone's texture against the flags' it lies among, which is the paler: a sill is as bright as they are
+const EARTH: ReadonlySet<string> = new Set(['mud', 'rot', 'flesh', 'dirt', 'sand', 'fungus', 'sinew']);
+const HOUSE: ReadonlySet<string> = new Set(['wood', 'panel', 'plaster', 'boards', 'paper']);
+const isHouse = (k: DungeonKit): boolean => HOUSE.has(k.wall);
 
 /** What a doorway between two kits is laid with (`b` null: the way out). */
 export function sillLook(a: DungeonKit, b: DungeonKit | null): SillLook {
@@ -100,27 +102,31 @@ function skin(f: Frame, outline: readonly (readonly [number, number])[], h: numb
   return solid(pos);
 }
 
-/** Maps a slab's texture so that the middle of the stone or board it is lies on the middle of one drawn in the texture, its joints left at the slab's own edges. */
-function ownStone(g: THREE.BufferGeometry, texture: 'slab' | 'wood', at: { x: number; z: number }, boardsAlongX = false): THREE.BufferGeometry {
+/** Lays a dressed stone's texture, which has no joint in it, each stone's its own part of it (`k`, 0 to 1 twice). 2026-12-23: it had been the flags' texture, and their joints ran across the stones. */
+function ownStone(g: THREE.BufferGeometry, at: { x: number; z: number }, k: readonly [number, number]): THREE.BufferGeometry {
+  const [dx, dz] = [k[0] * 4, k[1] * 4];
+  worldUv(g.translate(dx, 0, dz), at);
+  return g.translate(-dx, 0, -dz);
+}
+
+/**
+ * Cuts a board out of one board of the texture's planks (render/textureBuilt.ts `plankLay`), its grain along it: out of one that no other's end
+ * falls in (trueUv.ts `half`), drawn out to the sill's length. `k`, 0 to 1, says which of them.
+ */
+function ownBoard(g: THREE.BufferGeometry, alongX: boolean, k: number): THREE.BufferGeometry {
   g.computeBoundingBox();
-  const c = g.boundingBox!.getCenter(new THREE.Vector3());
-  const lines = floorJoints(texture, at);
-  if (texture === 'slab') {
-    const [dx, dz] = [(nearestMiddle(c.x, lines.x) ?? c.x) - c.x, (nearestMiddle(c.z, lines.z) ?? c.z) - c.z];
-    worldUv(g.translate(dx, 0, dz), at);
-    return g.translate(-dx, 0, -dz);
-  }
-  // the planks of the texture run along its v, a joint every so often across it: a board that runs along x has its u and v exchanged
-  worldUv(g, at, 2);
+  const [c, size] = [g.boundingBox!.getCenter(new THREE.Vector3()), g.boundingBox!.getSize(new THREE.Vector3())];
+  const [wide, long] = [(alongX ? size.z : size.x) / 2, (alongX ? size.x : size.z) / 2]; // (in UV units, two metres to one)
+  const all = boardsOf(SITE_SEED);
+  const fit = all.filter(half);
+  const b = fit[Math.min(fit.length - 1, Math.floor(k * fit.length))]!;
+  const [across, along] = [Math.min(1, b.w / wide), Math.min(1, b.h / long)];
   const [pos, uv] = [g.getAttribute('position'), g.getAttribute('uv')];
-  const across = boardsAlongX ? c.z : c.x;
-  const middle = nearestMiddle(across, { ...lines.x, origin: boardsAlongX ? at.z : at.x }) ?? across;
-  const [ox, oz] = [at.x, at.z];
   for (let i = 0; i < uv.count; i++) {
-    const [x, z] = [pos.getX(i), pos.getZ(i)];
-    const down = (pos.getY(i) % 1) * 0.5; // (a side face carries the grain round the board's edge)
-    if (boardsAlongX) uv.setXY(i, (z + middle - across - oz) / 2 + down, (x - ox) / 2);
-    else uv.setXY(i, (x + middle - across - ox) / 2 + down, (z - oz) / 2);
+    const [x, z] = [(pos.getX(i) - c.x) / 2, (pos.getZ(i) - c.z) / 2];
+    const down = (c.y - pos.getY(i)) / 2; // (a side face carries the grain round the board's edge)
+    const [a, s] = alongX ? [z, x] : [x, z];
+    uv.setXY(i, b.u + (a + Math.sign(a) * Math.max(0, down)) * across, b.v + s * along);
   }
   return g;
 }
@@ -165,7 +171,7 @@ export function doorSill(o: DoorLayout, kits: readonly [DungeonKit, DungeonKit |
       const [a, b] = [cuts[i]! + (i ? 0.006 : -0.02), cuts[i + 1]! - (i + 1 < count ? 0.006 : -0.02)]; // (the ends run in under the jambs)
       const [sunk, tilt] = [rnd(10 + i) * 0.004, (rnd(20 + i) - 0.5) * 0.008];
       const g = slab(f, a, b, z0, z1, (x, z) => worn(x, z) - sunk + tilt * z, foot[0], foot[1]);
-      out.push({ group: 'slab+', geo: trodden(ownStone(g, 'slab', at), o, scaleRgb(tone, 0.94 + 0.16 * rnd(30 + i))) });
+      out.push({ group: 'hewn+', geo: trodden(ownStone(g, at, [rnd(50 + i), rnd(60 + i)]), o, scaleRgb(tone, (0.94 + 0.16 * rnd(30 + i)) * DRESSED)) });
     }
     for (const [k, kit] of kits.entries()) if (kit && EARTH.has(kit.floor) && reach[k]! > 0.3) out.push(...carried(f, k ? 1 : -1, reach[k]!, kit, tones[k]!, worn, at)); // the earth of one side trodden over its edge
   } else if (look === 'saddle') {
@@ -175,7 +181,7 @@ export function doorSill(o: DoorLayout, kits: readonly [DungeonKit, DungeonKit |
     if (z1 > mid + 0.1) boards.push([mid - 0.02, z1, SILL.proud - 0.012]);
     for (const [i, [a, b, h]] of boards.entries()) {
       const g = slab(f, -half - 0.02, half + 0.02, a, b, (x) => h - 0.4 * SILL.worn * Math.exp(-((x / 0.7) ** 2)), a <= z0 ? foot[0] : -SILL.under, b >= z1 ? foot[1] : -SILL.under);
-      out.push({ group: 'wood+', geo: trodden(ownStone(g, 'wood', at, alongX), o, scaleRgb(tone, i ? 0.8 : 0.68)) });
+      out.push({ group: 'wood+', geo: trodden(ownBoard(g, alongX, rnd(40 + i)), o, scaleRgb(tone, i ? 0.8 : 0.68)) });
     }
   } else {
     const flesh = kits[0].wall === 'flesh';

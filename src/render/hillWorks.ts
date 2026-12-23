@@ -19,15 +19,19 @@ import { insideOf } from './dungeonShell';
 import { emptyOut } from './hallWalls';
 import { hangLamp } from './hangLamp';
 import { candleLantern } from './lampForms';
-import { box, groundShade } from './meshKit';
+import { box, groundShade, worldUv } from './meshKit';
 import { scaleRgb, type Rgb } from './palette';
+import { layTrue } from './trueUv';
 import { lump, roughen } from './propKit';
-import type { PropMat } from './propShapes';
+import type { Mat } from './propMeshes';
 import { block, DARK, drum, gable, IRON, rnd, TIMBER } from './workKit';
 import type { LightSpot } from './worldLights';
 
+/** What a piece is of: 'stone' is one dressed stone, or, where it is broader than any stone, a wall of them; 'courses' a wall however narrow. */
+type Stuff = Mat | 'courses';
+
 /** `groups`: what is built there; `hung`: a lantern's parts, which move of themselves and so are drawn on their own. */
-export interface HillWorks { groups: Map<PropMat, THREE.BufferGeometry[]>; hung: { mat: PropMat; geo: THREE.BufferGeometry }[]; lights: LightSpot[] }
+export interface HillWorks { groups: Map<Mat, THREE.BufferGeometry[]>; hung: { mat: Mat; geo: THREE.BufferGeometry }[]; lights: LightSpot[] }
 
 const LAMP_MAT = { iron: 'metal', glassware: 'glassware', faint: 'wax' } as const;
 
@@ -35,26 +39,44 @@ const PLAIN: BarrowLook = { front: 'trilith', wings: 'slabs', stuff: 'rock', tin
 const GAIN = 1.5; // the textures average about half brightness
 const Z = HILL.brow + 0.3; // the front's middle, metres out from the doorway
 const THICK = 0.8;
+const WALL_FACE = 1.7; // metres: stone with a face broader than this each way is a wall of stones
+const WOOD_SEED = 6; // (the seed the props' wood is drawn with: render/propMeshes.ts)
 
 /** What one mouth, or one crown, is built of, in its own frame. */
 class Works {
-  readonly parts = new Map<PropMat, THREE.BufferGeometry[]>();
+  readonly parts = new Map<Mat, THREE.BufferGeometry[]>();
   constructor(readonly look: BarrowLook, readonly rng: Rng, readonly seed: number) {}
   /** The masonry's own colour, `k` times as bright, no two blocks quite alike. */
   tone(k = 1, spread = 0.16): Rgb {
     return scaleRgb(this.look.tint as Rgb, GAIN * k * (1 - spread / 2 + spread * this.rng()));
   }
-  add(mat: PropMat, ...geos: THREE.BufferGeometry[]): void {
+  /**
+   * Lays pieces of `mat`, their texture at its true size (render/trueUv.ts). 2026-12-23: what is named stone is one dressed stone, but a face of it
+   * broader than any stone, which is a wall and laid in courses: a pier, a quoin and a lintel had each a whole wall painted over it.
+   */
+  add(mat: Stuff, ...geos: THREE.BufferGeometry[]): void {
+    for (const g of geos) {
+      const broad = layTrue(g, mat === 'wood' ? WOOD_SEED : undefined);
+      this.lay(mat === 'stone' && broad <= WALL_FACE ? 'hewn' : mat, g);
+    }
+  }
+  /** What a wall of the masonry is of, whatever its stretches' size. */
+  get wall(): Stuff {
+    return this.look.stuff === 'stone' ? 'courses' : this.look.stuff;
+  }
+  /** Lays pieces whose texture is laid already. */
+  lay(stuff: Stuff, ...geos: THREE.BufferGeometry[]): void {
+    const mat = stuff === 'courses' || stuff === 'stone' ? this.look.courses ?? 'stone' : stuff;
     let list = this.parts.get(mat);
     if (!list) this.parts.set(mat, (list = []));
     for (const g of geos) list.push(g.index ? g.toNonIndexed() : g);
   }
   /** A dressed block of the masonry: `w` across, `h` high from `y`, `d` deep, its middle at (x, z). */
-  dressed(w: number, h: number, d: number, x: number, y: number, z: number, k = 1, mat: PropMat = this.look.stuff): void {
-    this.add(mat, block(w, h, d, x, y + h / 2, z, this.tone(k)));
+  dressed(w: number, h: number, d: number, x: number, y: number, z: number, k = 1, mat: Stuff = this.look.stuff): void {
+    this.add(mat, worldUv(block(w, h, d, x, y + h / 2, z, this.tone(k, mat === 'stone' ? 0.16 : 0.08)), { x: 0, z: 0 })); // (laid by where it stands: courses run on from one piece of a front to the next, and no two stones show the same face)
   }
   /** A stone no one squared: a block with its faces knocked about, leaning by `lean` and `tilt`, its foot sunk. */
-  rough(w: number, h: number, d: number, x: number, y: number, z: number, o: { lean?: number; tilt?: number; turn?: number; k?: number; taper?: number; mat?: PropMat } = {}): void {
+  rough(w: number, h: number, d: number, x: number, y: number, z: number, o: { lean?: number; tilt?: number; turn?: number; k?: number; taper?: number; mat?: Stuff } = {}): void {
     const g = block(w, h, d, 0, h / 2, 0, this.tone(o.k ?? 1, 0.24));
     const pos = g.getAttribute('position');
     const taper = o.taper ?? 0.82;
@@ -68,8 +90,19 @@ class Works {
   }
 }
 
+/** A stretch of a wall whose courses run on through the next, in its own frame yet (x along the wall, z through it): its texture laid by where it stands along the wall (`along`, its middle) and over the ground (`foot`). */
+function coursed(g: THREE.BufferGeometry, long: number, along: number, foot: number): THREE.BufferGeometry {
+  const [pos, nor, uv] = [g.getAttribute('position'), g.getAttribute('normal'), g.getAttribute('uv')];
+  for (let i = 0; i < pos.count; i++) {
+    const [x, y, z] = [pos.getX(i), pos.getY(i) + foot, pos.getZ(i)];
+    const [nx, ny] = [Math.abs(nor.getX(i)), Math.abs(nor.getY(i))];
+    uv.setXY(i, (nx > 0.7 ? z + (nor.getX(i) > 0 ? long / 2 : -long / 2) + along : x + along) / 2, (ny > 0.7 ? z : y) / 2);
+  }
+  return g;
+}
+
 /** A round arch in the front: half the wall `W`, `top` over the ground, springing from `spring`, its ring of voussoirs proud of the wall. */
-function arch(w: Works, W: number, spring: number, r: number, top: number, thick: number, mat: PropMat, ringMat: PropMat, rings = 1): void {
+function arch(w: Works, W: number, spring: number, r: number, top: number, thick: number, mat: Stuff, ringMat: Stuff, rings = 1): void {
   for (const s of [-1, 1]) w.dressed(W - r, spring, thick, s * (W + r) / 2, 0, Z, 0.96, mat);
   const rows = 7;
   for (let k = 0; k < rows; k++) { // the wall about the ring, in courses
@@ -95,7 +128,7 @@ const GLYPH_TURNS = [0.4, 3.7, 1.9, 5.2, 2.8, 0.9, 4.4]; // radians: no two neig
 const R = 2.2; // half an arched way in
 const FRONTS: Readonly<Record<BarrowLook['front'], (w: Works) => void>> = {
   castle(w) {
-    arch(w, 3.6, 1.8, R, 5.5, THICK + 0.3, 'stone', 'stone', 2);
+    arch(w, 3.6, 1.8, R, 5.5, THICK + 0.3, 'courses', 'stone', 2);
     for (let x = -3.2, k = 0; x < 3.4; x += 0.8, k++) { // what the years left of its battlements
       const h = [1.25, 0.5, 1.3, 0.25, 0, 0.7, 0.3, 1.1, 0.45][k] ?? 0.4;
       if (h) w.dressed(0.78, h, 0.7, x, 5.5, Z, 0.98);
@@ -170,19 +203,19 @@ const FRONTS: Readonly<Record<BarrowLook['front'], (w: Works) => void>> = {
       let y = -0.4;
       for (let k = 0; k < 3; k++) { // three blocks to a pier, none quite over the last
         const h = 1.62 - 0.1 * k;
-        w.rough(2.5 - 0.15 * k, h, 2 - 0.15 * k, s * (3.5 + 0.1 * (w.rng() - 0.5)), y, Z - 0.2 + 0.18 * (w.rng() - 0.5), { taper: 0.96, turn: (w.rng() - 0.5) * 0.05, mat: 'slab', k: 0.9 + 0.1 * k });
+        w.rough(2.5 - 0.15 * k, h, 2 - 0.15 * k, s * (3.5 + 0.1 * (w.rng() - 0.5)), y, Z - 0.2 + 0.18 * (w.rng() - 0.5), { taper: 0.96, turn: (w.rng() - 0.5) * 0.05, mat: 'hewn', k: 0.9 + 0.1 * k });
         y += h - 0.03;
       }
-      w.rough(2.2, 2.6, 1.8, s * 5.9, -0.5, Z + 0.1, { taper: 0.94, tilt: s * 0.1, turn: s * 0.2, mat: 'slab', k: 0.86 });
+      w.rough(2.2, 2.6, 1.8, s * 5.9, -0.5, Z + 0.1, { taper: 0.94, tilt: s * 0.1, turn: s * 0.2, mat: 'hewn', k: 0.86 });
     }
-    w.rough(9.4, 1.6, 2.3, 0, 4.05, Z - 0.2, { taper: 0.95, mat: 'slab' });
-    w.rough(3.6, 1.3, 1.9, -2.4, 5.6, Z - 0.35, { taper: 0.95, turn: 0.06, mat: 'slab', k: 0.94 });
-    w.rough(2.6, 1.3, 1.9, 1.2, 5.6, Z - 0.35, { taper: 0.93, tilt: -0.03, turn: -0.08, mat: 'slab', k: 1.05 });
+    w.rough(9.4, 1.6, 2.3, 0, 4.05, Z - 0.2, { taper: 0.95, mat: 'hewn' });
+    w.rough(3.6, 1.3, 1.9, -2.4, 5.6, Z - 0.35, { taper: 0.95, turn: 0.06, mat: 'hewn', k: 0.94 });
+    w.rough(2.6, 1.3, 1.9, 1.2, 5.6, Z - 0.35, { taper: 0.93, tilt: -0.03, turn: -0.08, mat: 'hewn', k: 1.05 });
     const cut = scaleRgb(w.look.tint as Rgb, 0.55);
     for (let x = -4.1, k = 0; x <= 4.2; x += 0.82, k++) { // the curved script of the Great Race cut along the lintel, worn shallow: a curl, and within or about it another or a point
       const turn = GLYPH_TURNS[k % GLYPH_TURNS.length]!;
       const [big, wide] = [0.17 + 0.07 * w.rng(), 0.8 + 0.75 * w.rng()];
-      const arc = (r: number, sweep: number, at: number, dx: number, dy: number): void => w.add('slab', tinted(new THREE.TorusGeometry(r, 0.04, 4, 9, Math.PI * sweep).rotateZ(at).translate(x + dx, 4.77 + dy, Z + 0.93), cut));
+      const arc = (r: number, sweep: number, at: number, dx: number, dy: number): void => w.add('hewn', tinted(new THREE.TorusGeometry(r, 0.04, 4, 9, Math.PI * sweep).rotateZ(at).translate(x + dx, 4.77 + dy, Z + 0.93), cut));
       arc(big, wide, turn, 0, 0);
       if (k % 3 !== 1) arc(big * 0.5, 0.9 + 0.4 * w.rng(), turn + 2.4, 0.04 * Math.cos(turn), -0.05);
       if (k % 4 === 1) arc(0.03, 2, 0, 0.17, 0.2);
@@ -219,7 +252,7 @@ const tinted = (g: THREE.BufferGeometry, c: Rgb): THREE.BufferGeometry => {
 
 /** The porch under the hill's brow: its two sides and its roof. */
 function porch(w: Works): void {
-  const mat = w.look.stuff;
+  const mat = w.wall;
   for (const s of [-1, 1]) w.dressed(MOUTH_SIDE[1] - MOUTH_SIDE[0], 4.3, HILL.brow - 0.1, (s * (MOUTH_SIDE[0] + MOUTH_SIDE[1])) / 2, -0.4, (HILL.brow + 0.4) / 2 - 0.1, 0.86, mat); // (their backs well within the wall: its rough stone left a crack there)
   w.dressed(MOUTH_SIDE[1] * 2, HILL.porch - 3.95, HILL.brow - 0.3, 0, 3.95, (HILL.brow + 0.4) / 2, 0.8, mat);
   for (const s of [-1, 1]) w.dressed(MOUTH_SIDE[0] - MOUTH_PIER + 0.05, 4, 0.3, (s * (MOUTH_SIDE[0] + MOUTH_PIER)) / 2, -0.05, Z - THICK / 2 + 0.05, 0.9, mat);
@@ -239,8 +272,11 @@ function wings(w: Works, run: number, top: (a: number, o: number) => number): vo
       const h = Math.max(0.55, Math.min(4.6, Math.max(top(s * (a + 0.7), o - long / 2), top(s * (a + 1.1), o)) + 0.28));
       const len = long / Math.cos(slope); // (end to end: they ran three centimetres into one another, and where two tones of stone lay in one plane there it flickered: tests/landFights.test.ts)
       if (kind === 'ashlar') {
-        for (const [geoH, y, d, tone, mat] of [[h + 0.4, -0.4, 0.8, 0.95, w.look.stuff], [0.2, h, 1.02, 1.14, 'stone']] as const) {
-          w.add(mat, block(d, geoH, len, 0, y + geoH / 2, 0, w.tone(tone)).rotateY(s * slope).translate(s * (a + 0.4), 0, o));
+        for (const [geoH, y, d, tone, mat] of [[h + 0.4, -0.4, 0.8, 0.95, w.wall], [0.2, h, 1.02, 1.14, 'stone']] as const) {
+          const g = block(len, geoH, d, 0, y + geoH / 2, 0, w.tone(tone, y < 0 ? 0.06 : 0.16));
+          const stand = (b: THREE.BufferGeometry): THREE.BufferGeometry => b.rotateY(Math.PI / 2 + s * slope).translate(s * (a + 0.4), 0, o);
+          if (y < 0) w.lay(mat, stand(coursed(g, len, -o, 0)));
+          else w.add(mat, stand(g));
         }
       } else if (kind === 'slabs') {
         w.rough(0.95, h + 0.7 + 0.35 * w.rng(), len * 1.02, s * (a + 0.45), -0.45, o, { turn: s * slope + (w.rng() - 0.5) * 0.12, tilt: -s * (0.04 + 0.05 * w.rng()), taper: 0.84, mat: w.look.stuff === 'brick' ? 'stone' : w.look.stuff });
@@ -264,7 +300,7 @@ function boulder(r: number, rng: Rng, c: Rgb, top: Rgb): THREE.BufferGeometry {
 }
 
 /** A wall's ruin between two points: blocks side by side, their tops where the years left them (`height` by the share along it). */
-function ruinWall(w: Works, from: readonly [number, number], to: readonly [number, number], thick: number, height: (t: number) => number, foot: (x: number, z: number) => number, mat: PropMat = w.look.stuff): void {
+function ruinWall(w: Works, from: readonly [number, number], to: readonly [number, number], thick: number, height: (t: number) => number, foot: (x: number, z: number) => number, mat: Stuff = w.wall): void {
   const len = Math.hypot(to[0] - from[0], to[1] - from[1]);
   const n = Math.max(1, Math.round(len / 0.95));
   const turn = Math.atan2(-(to[1] - from[1]), to[0] - from[0]);
@@ -274,8 +310,9 @@ function ruinWall(w: Works, from: readonly [number, number], to: readonly [numbe
     if (h < 0.3) continue;
     const [x, z] = [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t];
     const y = foot(x, z) - 0.8;
-    w.add(mat, block(len / n + 0.01, h + 0.8, thick, 0, (h + 0.8) / 2, 0, w.tone(0.95)).rotateY(turn).translate(x, y, z));
-    if (w.rng() < 0.6) w.add(mat, block((len / n) * 0.55, 0.42, thick * 0.94, (w.rng() - 0.5) * 0.4, h + 1, 0, w.tone(1.02)).rotateY(turn).translate(x, y, z)); // a stone or two of the next course
+    const g = block(len / n + 0.01, h + 0.8, thick, 0, (h + 0.8) / 2, 0, w.tone(0.95, 0.06)); // (one wall: no stretch of it a stone of its own colour)
+    w.lay(mat, coursed(g, len / n, len * t, y).rotateY(turn).translate(x, y, z));
+    if (w.rng() < 0.6) w.add(w.look.stuff === 'brick' ? 'brick' : 'hewn', block((len / n) * 0.55, 0.42, thick * 0.94, (w.rng() - 0.5) * 0.4, h + 1, 0, w.tone(1.02)).rotateY(turn).translate(x, y, z)); // a stone or two of the next course
   }
 }
 
@@ -305,7 +342,7 @@ const CROWNS: Readonly<Record<NonNullable<BarrowLook['crown']>, (w: Works, foot:
       const g = block(1.22, h + 1, 0.95, 0, (h + 1) / 2, 0, w.tone(0.95));
       const pos = g.getAttribute('position');
       for (let q = 0; q < pos.count; q++) pos.setZ(q, pos.getZ(q) - 0.045 * pos.getY(q)); // (drawn in as it goes up)
-      w.add('stone', g.rotateY(Math.PI / 2 - phi).translate(x, y, z));
+      w.lay('courses', coursed(g, 1.16, i * 1.16, y).rotateY(Math.PI / 2 - phi).translate(x, y, z));
       if (i % 5 === 1) for (let q = 3.5 + (i % 3); q < h - 2; q += 5) w.add('stone', box(0.3, 1.5, 1.1, 0, q, -0.045 * q, DARK).rotateY(Math.PI / 2 - phi).translate(x, y, z));
     }
     w.add('stone', drum(r + 1.1, r + 0.75, 2.2, 20, -1.2 + foot(0, 0), w.tone(0.8)));
@@ -333,7 +370,7 @@ const CROWNS: Readonly<Record<NonNullable<BarrowLook['crown']>, (w: Works, foot:
   },
   chimney(w, foot) {
     const y = foot(0, 0) - 0.8;
-    const mat = w.look.stuff;
+    const mat = w.wall;
     w.dressed(1.9, 2.2, 1.5, 0, y, 0, 0.88, mat);
     w.dressed(1.45, 5.4, 1.1, 0, y, 0, 0.98, mat);
     w.dressed(1.75, 0.3, 1.4, 0, y + 5.2, 0, 1.1, 'stone');

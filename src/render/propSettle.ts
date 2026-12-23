@@ -70,9 +70,42 @@ export function settleOnLand(geos: readonly (THREE.BufferGeometry | undefined)[]
   if (!feet.length) return 0;
   const drop = p.y - lowestUnder(p, ground, feet) + SETTLE_TUNING.margin;
   if (!(drop > SETTLE_TUNING.least + SETTLE_TUNING.margin)) return 0;
+  for (const g of geos) if (g) layFurther(g, top, drop);
   for (const pos of all) {
     for (let i = 0; i < pos.count; i++) if (pos.getY(i) <= top) pos.setY(i, pos.getY(i) - drop);
     pos.needsUpdate = true;
   }
   return drop;
+}
+
+/**
+ * The texture of the faces a lowered foot draws out goes on down them at its own size (2026-12-23: its points kept their place in the texture, so a house's
+ * footing on one of Vermont's hillsides had its one course of stones pulled out to three metres). To be called before the foot is lowered by `drop`.
+ */
+function layFurther(geo: THREE.BufferGeometry, top: number, drop: number): void {
+  const [P, uv, I] = [geo.getAttribute('position').array, geo.getAttribute('uv'), geo.getIndex()?.array];
+  if (!uv) return;
+  const T = uv.array as Float32Array;
+  const foot = (i: number): boolean => P[i * 3 + 1] <= top;
+  const laid = new Map<number, [number, number]>();
+  const n = I ? I.length : P.length / 3;
+  for (let t = 0; t + 2 < n; t += 3) {
+    const [a, b, c] = I ? [I[t], I[t + 1], I[t + 2]] : [t, t + 1, t + 2];
+    const feet = [a, b, c].filter(foot);
+    if (!feet.length || feet.length === 3) continue; // (a face wholly of the foot goes down whole)
+    const e = [0, 1, 2].map((k) => P[b * 3 + k] - P[a * 3 + k]);
+    const f = [0, 1, 2].map((k) => P[c * 3 + k] - P[a * 3 + k]);
+    const dot = (p: readonly number[], q: readonly number[]): number => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+    const [ee, ef, ff] = [dot(e, e), dot(e, f), dot(f, f)];
+    const det = ee * ff - ef * ef;
+    if (det < 1e-10) continue;
+    const [j, k] = [(-drop * (e[1] * ff - f[1] * ef)) / det, (-drop * (f[1] * ee - e[1] * ef)) / det]; // the way down, in the face's own plane, as so much of each edge
+    for (const v of feet) {
+      if (laid.has(v)) continue;
+      laid.set(v, [0, 1].map((w) => T[v * 2 + w] + j * (T[b * 2 + w] - T[a * 2 + w]) + k * (T[c * 2 + w] - T[a * 2 + w])) as [number, number]);
+    }
+  }
+  if (!laid.size) return;
+  for (const [v, [x, y]] of laid) uv.setXY(v, x, y);
+  uv.needsUpdate = true;
 }

@@ -15,6 +15,7 @@ import { soft } from '../roomLedger';
 import type { RoomOwnFn } from '../roomOwn';
 import { ball, bar, bx, cy, ends, face, IRON, laneWalls, locOf, mix, mul, PAPER, plank, strand, wallFree, type Geo, type Loc, type Side } from './lairsBKit';
 import { alongWall, flightOf, wallRail } from './flightLairsB';
+import { tornPaper } from './tornPaper';
 
 const BRASS_DULL: Rgb = [0.5, 0.42, 0.26];
 const ROPE_DULL: Rgb = [0.4, 0.36, 0.3];
@@ -157,12 +158,19 @@ const street = corridor((L, w, k) => {
   }
 });
 
+/** Lengths of the house's paper coming off the wall about `s`, `foot` to `head` over the floor (render/lore/tornPaper.ts; 2026-12-23: they had been flat boxes). */
+function papered(L: Loc, w: { g(geo: Geo): Geo }, s: number, foot: number, head: number, lengths: number, seed: number): void {
+  const torn = tornPaper(s, foot, head, lengths, seed, [1, 0.94, 0.78]);
+  L.add('paper', soft(w.g(torn.sheet)));
+  L.add('cloth', soft(w.g(torn.back)));
+}
+
 /** The lodging's rooms: a door at each end with a number on it, lanes of peeling paper and a gas bracket. */
 const lodging = corridor((L, w, k) => {
   L.add('wood', w.g(bx(1.2, 2.3, 0.06, 0, 1.15, 0.05, [0.3, 0.22, 0.16])), w.g(bx(1.5, 0.12, 0.1, 0, 2.36, 0.06, [0.24, 0.18, 0.13])));
   L.add('cloth', w.g(bx(0.16, 0.12, 0.02, 0, 1.8, 0.09, [0.7, 0.62, 0.36])), w.g(bx(0.03, 0.08, 0.02, -0.03 + (k % 2) * 0.05, 1.8, 0.1, [0.1, 0.08, 0.06])));
 }, (L, w, x0, x1) => {
-  for (let s = x0 + 0.3; s < x1 - 0.3; s += 0.9) L.add('trim', soft(w.g(bx(0.5, 0.7, 0.02, s, 2.4 + Math.sin(s * 3) * 0.3, 0.03, [0.5, 0.42, 0.32], 0, 0, Math.sin(s * 5) * 0.2))));
+  for (let s = x0 + 0.9, k = 0; s < x1 - 0.8; s += 2.1, k++) if (Math.abs(s - (x0 + x1) / 2) > 0.9) papered(L, w, s, 1.0, 3.4, 1 + (k % 2), s * 5 + x0);
   L.add('trim', w.g(bar([(x0 + x1) / 2, 2.2, 0.03], [(x0 + x1) / 2, 2.25, 0.3], 0.03, 0.03, IRON)));
 });
 
@@ -180,9 +188,8 @@ const flight = (pages: number): RoomOwnFn => (x) => {
     L.add('wood', bar([a, F.y(wall.v(a)) + 0.1, 0.02], [b, F.y(wall.v(b)) + 0.1, 0.02], 0.24, 0.06, [0.2, 0.15, 0.12]));
     alongWall(F, wall, 0.75, (s, y, k) => {
       const hang = 0.8 + ((k * 5) % 4) * 0.35;
-      if (k % 3 !== 2) L.add('trim', soft(wall.w.g(bx(0.5, hang, 0.02, s, y + 4.6 - hang / 2, 0.035, mix([0.52, 0.46, 0.34], [0.42, 0.4, 0.3], (k % 4) / 3), 0, 0, ((k % 5) - 2) * 0.04))));
-      if (k % 4 === 1) L.add('trim', soft(wall.w.g(bx(0.34, 0.5, 0.02, s, y + 4.6 - hang - 0.1, 0.06, mul([0.52, 0.46, 0.34], 0.8), 0, -0.35, 0.2))));
-    }, 0.3);
+      if (k % 3 !== 2) papered(L, wall.w, s, y + 3.2 - hang, y + 4.6, 1, k * 3.7 + s);
+    }, 0.5);
     alongWall(F, wall, 15 / Math.max(1, pages), (s, y, k) => {
       const yy = y + 1.4 + ((k * 7) % 5) * 0.4;
       L.sway('cloth', { pivot: wall.w.p(s, yy + 0.2, 0.04), axis: [1, 0, 0], swing: 0.12, rate: 1.4 + (k % 4) * 0.3, phase: k * 1.3 }, wall.w.g(bx(0.3, 0.4, 0.008, s, yy, 0.05, mix(PAPER, [0.7, 0.66, 0.54], k % 2), 0, 0, ((k % 3) - 1) * 0.12)));
@@ -215,8 +222,7 @@ const lodgingHall: RoomOwnFn = (x) => {
     for (let s = -5.6; s < 5.7; s += 0.7) {
       const j = Math.round(s * 10);
       if (!wallFree(x, side, s - 0.3, s + 0.3, 1.8) || j % 3 === 0) continue;
-      const hang = 0.5 + (Math.abs(j * 7) % 5) * 0.25;
-      L.add('trim', w.g(bx(0.5, hang, 0.02, s, 4.4 - hang / 2, 0.035, mix([0.5, 0.44, 0.32], [0.4, 0.38, 0.28], (Math.abs(j) % 4) / 3), 0, 0, ((Math.abs(j) % 5) - 2) * 0.05)));
+      papered(L, w, s, 2.6 - (Math.abs(j * 7) % 5) * 0.2, 4.4, 1, j * 1.9 + side.length);
     }
   }
   const y = L.h - 1.4;

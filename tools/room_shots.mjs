@@ -47,6 +47,10 @@ await page.evaluate(async ({ bright }) => {
   const original = cam.updateMatrixWorld.bind(cam);
   const where = cam.getWorldPosition.bind(cam);
   cam.getWorldPosition = (t) => { const v = window.__cam; return v ? t.set(...v.pos) : where(t); };
+  // (2026-12-23: whether the eye is under a roof is asked of the camera as the game has just placed it, which for a room by the way in is out of
+  // doors behind the investigator: the archives' floor was photographed under the desert's sand)
+  const scene = window.cinema.update.bind(window.cinema);
+  window.cinema.update = (c, ...rest) => { scene(c, ...rest); const v = window.__cam; if (v) c.position.set(...v.pos); };
   cam.updateMatrixWorld = (force) => {
     const v = window.__cam;
     if (v) {

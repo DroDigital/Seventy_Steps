@@ -137,7 +137,7 @@ interface View {
 const rand = (a: number, b: number): number => a + (b - a) * Math.random();
 
 export function createSignViews(scene: THREE.Scene, g: Game, particles: Particles, lights: WorldLights): SignViews {
-  const stone = createWorldMaterial({ texture: 'rock', seed: 5, vertexColors: true, vary: 0.4, nearFade: true });
+  const stone = createWorldMaterial({ texture: 'starstone', seed: 5, vertexColors: true, vary: 0.4, nearFade: true });
   const wax = createWorldMaterial({ texture: 'cloth', vertexColors: true, neutralCloth: true });
   const views = new Map<Entity, View>();
   const bySign = new Map<string, View>();
@@ -149,7 +149,7 @@ export function createSignViews(scene: THREE.Scene, g: Game, particles: Particle
     root.position.set(tr.pos.x, tr.pos.y, tr.pos.z);
     root.rotation.y = tr.yaw;
     const geo = shrineGeometry(signPlace(sign)?.stones); // the lesser stones its room leaves standing
-    const glyph = createWorldMaterial({ texture: 'rock', seed: 5, vertexColors: true, nearFade: true });
+    const glyph = createWorldMaterial({ texture: 'hewn', seed: 5, vertexColors: true, nearFade: true });
     const glow = glowMaterial(0);
     const [runes, wave] = [new THREE.Mesh(geo.runes, glowMaterial(1)), new THREE.Mesh(geo.runes, glowMaterial(2))];
     root.add(casting(new THREE.Mesh(geo.stone, stone)), new THREE.Mesh(geo.glyph, glyph), new THREE.Mesh(geo.glow, glow), new THREE.Mesh(geo.wax, wax), runes, wave);

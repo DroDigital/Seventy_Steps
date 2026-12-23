@@ -13,7 +13,7 @@ import { wetness } from './wetness';
 import { worldUniforms } from './worldMaterial';
 
 /** The walls a drowned hall is built of (data/kits.ts: the drowned vaults and the sunken temple). */
-const DROWNED = 'rot';
+const DROWNED = 'drowned';
 
 export function createWetSheen(g: Game, post: PostPass): { update(time: number): void } {
   let damp = 0;

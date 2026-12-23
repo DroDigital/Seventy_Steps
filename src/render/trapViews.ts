@@ -49,7 +49,7 @@ const JET = { mouth: 0.3, billows: 3, sparks: 26, smoke: 5, after: 0.45 } as con
 export function createTrapViews(scene: THREE.Scene, g: Game, particles: Particles): TrapViews {
   const halos = createHalos(32, 0.5);
   scene.add(halos.mesh);
-  const stone = createWorldMaterial({ texture: 'stone', seed: 11, vertexColors: true, vary: 0.3 });
+  const stone = createWorldMaterial({ texture: 'hewn', seed: 11, vertexColors: true, vary: 0.3 });
   const shine = (): THREE.ShaderMaterial => createWorldMaterial({ texture: 'cloth', seed: 5, vertexColors: true, emissive: 0.3 });
   const dartGeo = dart();
   let built: TrapRun | null = null;

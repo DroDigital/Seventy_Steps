@@ -50,19 +50,19 @@ export function hallLore(d: DungeonLayout, r: RoomLayout, kit: DungeonKit, c: Rg
 
 /** A room's groups of geometry merged, each kind in its kit's texture; what moves of itself (render/motion.ts) in a mesh of its own. */
 export function dressGroups(out: HallOut, kit: DungeonKit, at: Origin): Dressed[] {
-  const group = (kind: Dressed['kind'], geos: THREE.BufferGeometry[], uv = 2): Dressed[] =>
+  const group = (kind: Dressed['kind'], geos: THREE.BufferGeometry[], own = false): Dressed[] =>
     ([undefined, 'soft', 'onTop'] as const).flatMap((mark) => { // (what is soft apart: roomLedger.ts; and what stands on a wall's top: ruinWay.ts)
       const of = geos.filter((g) => (g.userData.soft ? 'soft' : g.userData.onTop ? 'onTop' : undefined) === mark);
       return [of.filter((g) => !isMoving(g) && !isTread(g)), of.filter(isMoving), of.filter(isTread)].flatMap((gs) => {
         if (!gs.length) return [];
-        const geo = worldUv(mergeFlat(gs.map(finish)), at, uv);
+        const geo = own ? mergeFlat(gs.map(finish)) : worldUv(mergeFlat(gs.map(finish)), at);
         return [{ kind, kit, geo: mark === 'soft' ? soft(geo) : mark ? onTop(geo) : geo }];
       });
     });
   return [
-    ...group('wall', out.wall), ...group('wood', out.wood, 3), ...group('trim', out.trim), ...group('beam', out.beam, 4),
-    ...group('polishedWood', out.polishedWood, 4),
-    ...group('glow', out.glow), ...group('cloth', out.cloth), ...group('shine', out.shine), ...group('faint', out.faint),
+    ...group('wall', out.wall), ...group('wood', out.wood), ...group('trim', out.trim), ...group('beam', out.beam),
+    ...group('polishedWood', out.polishedWood),
+    ...group('glow', out.glow), ...group('cloth', out.cloth), ...group('paper', out.paper, true), ...group('shine', out.shine), ...group('faint', out.faint),
     ...group('iron', out.iron), ...group('glassware', out.glassware),
     ...out.pool.map((geo): Dressed => ({ kind: 'pool', kit, geo })), // (each water apart: the mist and the mirror ask where each lies)
   ];

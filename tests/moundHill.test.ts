@@ -127,6 +127,14 @@ describe('the hill over a barrow (2026-12-23: a dome a room on a rim as level as
       const { groups } = hillWorks(d.layout, h);
       expect(groups.size > 0, d.layout.def.id).toBe(h.mouths.length > 0);
       for (const geos of groups.values()) for (const g of geos) for (const v of g.getAttribute('position')!.array) if (!Number.isFinite(v)) throw new Error(`${d.layout.def.id}: its works are not a number`);
+      const heaps = new Map<string, number>(); // nor does it lie in one heap (2026-12-23: a keep's walls, turned after they were handed over, all stood at the crest's middle)
+      for (const geos of groups.values()) for (const g of geos) {
+        g.computeBoundingBox();
+        const b = g.boundingBox!;
+        const at = `${((b.min.x + b.max.x) / 2).toFixed(2)}, ${((b.min.z + b.max.z) / 2).toFixed(2)}`;
+        heaps.set(at, (heaps.get(at) ?? 0) + 1);
+      }
+      expect(Math.max(0, ...heaps.values()), d.layout.def.id).toBeLessThan(16);
     }
   });
 });

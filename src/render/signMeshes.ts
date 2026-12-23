@@ -13,6 +13,7 @@ import { hash2 } from '../core/rng';
 import { ELDER_SIGN_SIZE } from '../world/arena';
 import { ALL_STONES, PLINTH, SHRINE } from '../world/shrine';
 import { box, tileUv, tint } from './meshKit';
+import { trueUv } from './trueUv';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 
 /** The sign's strokes, after the veil's (veil.ts): start x and y above the stem's foot, lean from upright (radians), length. */
@@ -163,7 +164,7 @@ export function shrineGeometry(raised: readonly number[] = ALL_STONES): ShrineGe
   const p = shrineParts();
   const key = raised.join(',');
   let stone = stones.get(key);
-  if (!stone) stones.set(key, (stone = mergeGeometries([...p.steps, p.standing, ...raised.map((i) => p.lesser[i])])));
+  if (!stone) stones.set(key, (stone = trueUv(mergeGeometries([...p.steps, p.standing, ...raised.map((i) => p.lesser[i])]))));
   return { stone, glyph: p.glyph, glow: p.glow, runes: p.runes, wax: p.wax };
 }
 

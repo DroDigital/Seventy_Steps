@@ -13,8 +13,10 @@ import type { BoxPart, Part } from '../world/dungeonParts';
 import { DIRS } from '../world/worldMap';
 import { tint, worldUv } from './meshKit';
 import { scaleRgb, type Rgb } from './palette';
-import { SITE_SEED, siteUvScale } from './siteMaterials';
-import { psxJoints, TEXTURE_SIZE, UV_PER_TEXTURE, type TextureKind } from './textures';
+import { SITE_SEED } from './siteMaterials';
+import { FLAG } from './textureBuilt';
+import { startOf } from './builtPaint';
+import { TEXTURE_SIZE, texelsOf, UV_PER_TEXTURE, type TextureKind } from './textures';
 
 export type FloorArt = 'libraryCrest' | 'libraryRunner';
 export type InlayKind = 'inlay' | 'cloth' | FloorArt;
@@ -55,11 +57,17 @@ export const FILLET = 0.3; // metres
 /** Where the floor's joints lie along one axis in the world: metres from `origin` (the site's UV origin), each 4 m of texture alike. */
 export interface JointLines { origin: number; metres: number; at: readonly number[] } // metres: one texel; at: the joints, in texels (0..128)
 
+/** The floors laid square, a joint of theirs running the whole tile each way, and how many texels apart: a metre, or two where the flags are great ones (render/textureBuilt.ts, texturePlaces.ts). */
+const SQUARE: Partial<Record<TextureKind, number>> = { slab: FLAG, octa: 2 * FLAG, rosette: 2 * FLAG };
+
 /** The joints of `texture` as a site draws it, along x (world x) and z (world z) from `at`; none where its flags are not laid square. */
 export function floorJoints(texture: TextureKind, at: { x: number; z: number }): { x: JointLines; z: JointLines } {
-  const metres = (2 * UV_PER_TEXTURE) / TEXTURE_SIZE / siteUvScale(texture); // (worldUv: a UV unit to 2 m)
-  const { x, y } = psxJoints(texture, SITE_SEED);
-  return { x: { origin: at.x, metres, at: x }, z: { origin: at.z, metres, at: y } };
+  const metres = (2 * UV_PER_TEXTURE) / TEXTURE_SIZE; // (worldUv: a UV unit to 2 m)
+  const n = texelsOf(texture);
+  const pitch = SQUARE[texture] ?? 0;
+  const lines = (start: number): number[] => (pitch ? Array.from({ length: n / pitch }, (_, k) => ((((k * pitch - start) % n) + n) % n) * (TEXTURE_SIZE / n)).sort((a, b) => a - b) : []);
+  const [sx, sy] = startOf(SITE_SEED);
+  return { x: { origin: at.x, metres, at: lines(sx) }, z: { origin: at.z, metres, at: lines(sy) } };
 }
 
 /** The joint nearest `c`, in the world, or null where none runs along this axis. */

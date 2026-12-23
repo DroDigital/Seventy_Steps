@@ -3,10 +3,12 @@
  * (render/groundCover.ts) lies over the whole of the loaded land and could not be made carpet-thick there at a cost any machine bears;
  * this field lays it thick only where the eye is: a square of cells about the investigator, each holding at most one clump of blades,
  * placed by a hash of the cell's own place in the world (so it stands still as they walk) and made again a row at a time as they cross
- * into new cells. One clump drawn many times over (one draw), in the colours of its ground (grass, the mud's reeds, dry stalks on dirt
- * and sand) leaned toward the realm's own green, off the roads, sites, dungeons, the sea and what stands. Toward the field's edge the
- * clumps sink into the ground (shaders/world.ts NEAR_FIELD), where the chunks' cover goes on; it sways, parts for bodies, lies down in
- * their lanes and bends before a blast as the rest of the grass does (the same SWAY block). Render only.
+ * into new cells, in the colours of its ground (grass, the mud's reeds, dry stalks on dirt and sand) leaned toward the realm's own green,
+ * off the roads, sites, dungeons, the sea and what stands. Toward the field's edge the clumps sink into the ground (shaders/world.ts
+ * NEAR_FIELD), where the chunks' cover goes on; it sways, parts for bodies, lies down in their lanes and bends before a blast as the rest
+ * of the grass does (the same SWAY block). 2026-12-23: three clumps for the grass and one for the reeds, a draw each, drawn many times
+ * over (tussocks of bent cards: render/plantForms.ts), and within a few metres of the eye real blades among them, each a strip that
+ * tapers and falls over, which rise out of the ground as one walks up to them. Render only.
  */
 
 import * as THREE from 'three';
@@ -23,14 +25,17 @@ import type { Pad } from '../world/sitePads';
 import { padDistance } from '../world/sitePads';
 import { inDungeon, lieAt } from '../world/terrain';
 import { chunkKey, chunkOf } from '../world/worldMap';
-import { Builder, COLORS, GAIN, shade } from './groundCover';
+import { Builder, COLORS, GAIN, GRASS_LEAN, shade } from './groundCover';
+import { blades, clump } from './plantForms';
+import { createRng } from '../core/rng';
 import { createWorldMaterial } from './worldMaterial';
 
 export const NEAR_GRASS = {
   cell: 0.5, // metres a cell: at most one clump to it
   span: 72, // cells a side (36 m)
   perFrame: 360, // cells made again in a frame at the most (an arrival fills it over a few frames)
-  blades: 7, // to a clump
+  blades: 9, // to a clump, where they are drawn
+  close: 9, // metres from the investigator within which the blades stand (they sink into the ground over the last third)
   height: 0.5, // metres, a clump's tallest blade at a scale of one
 };
 
@@ -48,28 +53,26 @@ const fract = (v: number): number => v - Math.floor(v);
 /** A fixed scatter in [0, 1) for a cell and a salt: the same every visit. */
 export const cellHash = (i: number, j: number, salt: number): number => fract(Math.sin(i * 127.1 + j * 311.7 + salt * 74.7) * 43758.5453);
 
-/**
- * One clump, white (the instance's colour is laid over), dark at the foot, the tips blown: round 125, two crossed cards of the leaf
- * atlas's grass (some fifteen blades and their seed heads each, cut out) and a few blades of its own before them, for the same faces
- * the seven blades it was cost.
- */
-function clump(): THREE.BufferGeometry {
-  const b = new Builder(true);
-  const { blades, height } = NEAR_GRASS;
-  for (let k = 0; k < 2; k++) {
-    const a = k * Math.PI * 0.5 + 0.4;
-    b.card([0, -0.02, 0], [0.04 * (k ? 1 : -1), height * (0.9 + 0.2 * k), 0.03], [Math.cos(a) * 0.3, 0, Math.sin(a) * 0.3], 'grass', [0.5, 0.5, 0.5], [1, 1, 1], 0.16 * height, 0.8, k * 0.31);
-  }
-  for (let k = 0; k < blades - 4; k++) {
-    const a = (k / blades) * Math.PI * 2 + cellHash(k, 3, 9) * 0.8;
-    const [s, c] = [Math.sin(a), Math.cos(a)];
-    const len = height * (0.55 + 0.45 * cellHash(k, 7, 2));
-    const lean = 0.2 + 0.3 * cellHash(k, 1, 5);
-    const [ox, oz] = [(cellHash(k, 2, 4) - 0.5) * 0.16, (cellHash(k, 4, 6) - 0.5) * 0.16];
-    b.tri([ox - c * 0.035, 0, oz + s * 0.035], [ox + c * 0.035, 0, oz - s * 0.035], [ox + s * len * lean, len, oz + c * len * lean], [0.55, 0.55, 0.55], [0.55, 0.55, 0.55], [1, 1, 1], [0, 0, 0.16 * len]);
-  }
-  return b.geometry()!;
+const WHITE = [1, 1, 1] as const;
+/** The clumps, white (the instance's colour is laid over), dark at the foot, the tips blown: a fine tussock, broad meadow blades, one gone to seed, and the marsh's reeds (each lower than it stands: a reed's cell is drawn twice as tall). */
+const KINDS: readonly ((b: Builder) => void)[] = [
+  (b) => clump(b, createRng(11), 0, 0, 0, NEAR_GRASS.height, 0.62, WHITE, ['grass', 'grass3'], 3, 0.5),
+  (b) => clump(b, createRng(23), 0, 0, 0, NEAR_GRASS.height * 0.92, 0.66, WHITE, 'grass3', 3, 0.6),
+  (b) => clump(b, createRng(37), 0, 0, 0, NEAR_GRASS.height * 1.12, 0.6, WHITE, ['grass2', 'grass'], 3, 0.45),
+  (b) => clump(b, createRng(53), 0, 0, 0, NEAR_GRASS.height, 0.55, WHITE, 'reeds', 3, 0.15),
+];
+const REEDS = KINDS.length - 1;
+
+/** The blades that stand among the clumps close to. */
+function closeBlades(b: Builder): void {
+  const rng = createRng(71);
+  blades(b, rng, 0, 0, 0, NEAR_GRASS.blades, NEAR_GRASS.height * 0.84, 0.024, 0.2, WHITE, 3);
 }
+const built = (make: (b: Builder) => void): THREE.BufferGeometry => {
+  const b = new Builder(true);
+  make(b);
+  return b.geometry()!;
+};
 
 interface Ground {
   region: RegionDef | null;
@@ -79,7 +82,10 @@ interface Ground {
 }
 
 export interface NearGrass {
-  readonly mesh: THREE.InstancedMesh;
+  /** The clumps, a mesh to a kind: between them every cell that holds one, once. */
+  readonly meshes: readonly THREE.InstancedMesh[];
+  /** The blades close to, at the clumps' own places. */
+  readonly close: THREE.InstancedMesh;
   /** Each drawn frame: `enclosed`, under a roof (none is laid there). */
   update(enclosed: boolean): void;
 }
@@ -87,18 +93,26 @@ export interface NearGrass {
 export function createNearGrass(scene: THREE.Scene, g: Game): NearGrass {
   const { cell, span: n, perFrame } = NEAR_GRASS;
   const reach = (n * cell) / 2;
-  const mesh = new THREE.InstancedMesh(clump(), createWorldMaterial({ texture: 'grass', foliage: true, seed: 9, vertexColors: true, vary: 0.4, sway: true, field: reach - cell, nearFade: true }), n * n);
-  mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * n * 3), 3);
-  mesh.frustumCulled = false; // (the clumps lie all about; the shader sinks those past the edge)
-  mesh.visible = false;
-  scene.add(mesh);
+  const layer = (geo: THREE.BufferGeometry, field: number, room: number): THREE.InstancedMesh => {
+    const mesh = new THREE.InstancedMesh(geo, createWorldMaterial({ texture: 'grass', foliage: true, seed: 9, vertexColors: true, vary: 0.4, sway: true, field, nearFade: true }), room);
+    mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(room * 3), 3);
+    mesh.frustumCulled = false; // (the clumps lie all about; the shader sinks those past the edge)
+    mesh.visible = false;
+    mesh.count = 0;
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+    scene.add(mesh);
+    return mesh;
+  };
+  const meshes = KINDS.map((make) => layer(built(make), reach - cell, n * n));
+  const within = Math.ceil(NEAR_GRASS.close / cell) + 1; // cells each way that may hold blades
+  const close = layer(built(closeBlades), NEAR_GRASS.close, (2 * within + 1) ** 2);
+  const all = [...meshes, close];
   // Keep the wrapping grid on the CPU. Only submit occupied cells, in the same slot order
   // (depth ties between snapped blades must still resolve the same way).
   const matrices = new Float32Array(n * n * 16);
   const colours = new Float32Array(n * n * 3);
-  mesh.count = 0;
-  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  const kinds = new Uint8Array(n * n); // which clump each slot holds
   const held = new Int32Array(n * n * 2).fill(0x3fffffff); // the world cell each slot holds
   const queued = new Uint8Array(n * n);
   const queue: number[] = [];
@@ -138,18 +152,22 @@ export function createNearGrass(scene: THREE.Scene, g: Game): NearGrass {
     const base = own[Math.floor(cellHash(wi, wj, 8) * own.length)];
     const green = lookOf(gr.region.id).needles; // (leaned a third toward the realm's own green, so its grass belongs to its trees)
     const k = GAIN * (0.88 + 0.24 * cellHash(wi, wj, 9));
-    const c = shade([base[0] + (green[0] - base[0]) * 0.33, base[1] + (green[1] - base[1]) * 0.33, base[2] + (green[2] - base[2]) * 0.33], k);
+    const c = shade([base[0] + (green[0] - base[0]) * GRASS_LEAN, base[1] + (green[1] - base[1]) * GRASS_LEAN, base[2] + (green[2] - base[2]) * GRASS_LEAN], k);
     col.setRGB(c[0], c[1], c[2]).toArray(colours, s * 3);
+    kinds[s] = ground.kind === 'reed' ? REEDS : Math.min(REEDS - 1, Math.floor((cellHash(wi, wj, 10) * 0.55 + 0.45 * fract(cellHash(Math.floor(wi / 7), Math.floor(wj / 7), 11))) * REEDS)); // (a kind keeps company with its own)
   }
 
   return {
-    mesh,
+    meshes,
+    close,
     update(enclosed) {
       const tr = g.ecs.c.transform.get(g.player.id);
-      mesh.visible = !!tr && !!g.overworld && !enclosed;
-      if (!mesh.visible || !tr) return;
+      const shown = !!tr && !!g.overworld && !enclosed;
+      for (const mesh of all) mesh.visible = shown && mesh.count > 0;
+      if (!shown || !tr) return;
       const [pi, pj] = [Math.floor(tr.pos.x / cell), Math.floor(tr.pos.z / cell)];
-      if (pi !== ci || pj !== cj) { // into a new cell: the slots whose cell has left the square are made again for the cells come into it
+      const moved = pi !== ci || pj !== cj;
+      if (moved) { // into a new cell: the slots whose cell has left the square are made again for the cells come into it
         [ci, cj] = [pi, pj];
         const [bi, bj] = [ci - n / 2, cj - n / 2];
         for (let sj = 0; sj < n; sj++) {
@@ -160,32 +178,35 @@ export function createNearGrass(scene: THREE.Scene, g: Game): NearGrass {
           }
         }
       }
-      if (!queue.length) return;
+      if (!queue.length && !moved) return;
       const [bi, bj] = [ci - n / 2, cj - n / 2];
       for (const s of queue.splice(0, perFrame)) {
         queued[s] = 0;
         const [si, sj] = [s % n, Math.floor(s / n)];
         make(s, bi + (((si - bi) % n) + n) % n, bj + (((sj - bj) % n) + n) % n);
       }
-      // Copy contiguous runs, including their colours. Empty cells used to run the full wind,
+      // Lay the occupied cells out by kind, in slot order. Empty cells used to run the full wind,
       // interaction and lighting shaders on a zero-scale clump.
-      mesh.count = 0;
-      for (let i = 0; i < n * n;) {
-        if (!matrices[i * 16 + 15]) {
-          i++;
-          continue;
-        }
-        const start = i++;
-        while (i < n * n && matrices[i * 16 + 15]) i++;
-        mesh.instanceMatrix.array.set(matrices.subarray(start * 16, i * 16), mesh.count * 16);
-        mesh.instanceColor!.array.set(colours.subarray(start * 3, i * 3), mesh.count * 3);
-        mesh.count += i - start;
+      for (const mesh of all) mesh.count = 0;
+      const lay = (mesh: THREE.InstancedMesh, s: number): void => {
+        const [m, k] = [mesh.instanceMatrix.array as Float32Array, mesh.instanceColor!.array as Float32Array];
+        for (let d = 0; d < 16; d++) m[mesh.count * 16 + d] = matrices[s * 16 + d];
+        for (let d = 0; d < 3; d++) k[mesh.count * 3 + d] = colours[s * 3 + d];
+        mesh.count++;
+      };
+      for (let s = 0; s < n * n; s++) {
+        if (!matrices[s * 16 + 15]) continue;
+        lay(meshes[kinds[s]], s);
+        if (Math.abs(held[s * 2] - ci) <= within && Math.abs(held[s * 2 + 1] - cj) <= within) lay(close, s);
       }
-      if (!mesh.count) return;
-      for (const attr of [mesh.instanceMatrix, mesh.instanceColor!]) {
-        attr.clearUpdateRanges();
-        attr.addUpdateRange(0, mesh.count * attr.itemSize);
-        attr.needsUpdate = true;
+      for (const mesh of all) {
+        mesh.visible = mesh.count > 0;
+        if (!mesh.count) continue;
+        for (const attr of [mesh.instanceMatrix, mesh.instanceColor!]) {
+          attr.clearUpdateRanges();
+          attr.addUpdateRange(0, mesh.count * attr.itemSize);
+          attr.needsUpdate = true;
+        }
       }
     },
   };

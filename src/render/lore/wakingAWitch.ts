@@ -18,7 +18,9 @@ import type { ShapeFn } from './types';
 import { BONE, CHALK, IRON, OAK, PAPER, SOOT, TIMBER, ball, bar, bx, chain, cy, fuse, hash, lay, moved, rod, rough, turn, turned, type G, type P3 } from './wakingAKit';
 import { alongWalls, onSide, stops, wallsOf } from './wakingARoom';
 import { tint } from '../meshKit';
+import { soft } from '../roomLedger';
 import { wash } from '../wallWash';
+import { tornPaper } from './tornPaper';
 
 
 const VIOLET: Rgb = [0.6, 0.34, 0.92]; // the light from the angle: it IS the anomaly (render/palette.ts ANOMALY.purple)
@@ -252,17 +254,17 @@ function joists(x: RoomCtx, tone: Rgb = TIMBER): void {
   if (x.r.def.kind !== 'corridor') cobwebs(x, H - 0.28, W, [[-W, -L], [W, L], [W, -L]]);
 }
 
-/** Wallpaper peeling in long curled strips, a dado rail, damp's dark stains. */
+/** What is left of its wallpaper coming off the plaster (render/lore/tornPaper.ts), and damp worked into the wall high up. */
 function mouldering(x: RoomCtx, paper: Rgb = WALLPAPER): void {
-  alongWalls(x, 2.6, (s, _w, k) => {
+  const tone = paper.map((v) => v / Math.max(...paper)) as unknown as Rgb;
+  const backs: G[] = [];
+  alongWalls(x, 2.6, (s, w, k) => {
     if (hash(s, k, x.r.z) < 0.45) return null;
-    const [y0, len] = [1.4 + hash(k, s) * 2.4, 0.6 + hash(s, k) * 1.1];
-    const curl = 0.25 + hash(k, 9) * 0.4;
-    return fuse([
-      tint(new THREE.BoxGeometry(0.5, len, 0.012).translate(s, y0 - len / 2, 0.044), paper),
-      turn(tint(new THREE.BoxGeometry(0.5, 0.35, 0.012).translate(s, y0 - len - 0.17, 0.044), [paper[0] * 0.8, paper[1] * 0.8, paper[2] * 0.75]), [s, y0 - len, 0.044], curl, 0, 0),
-    ]);
-  }, 'cloth', { edge: 1, yields: true });
+    const torn = tornPaper(s, 0.7 + hash(k, s) * 0.9, 2.9 + hash(s, k) * 0.8, 1 + Math.floor(hash(k, 5, x.r.x) * 2.4), hash(s, k, 7) * 100, tone);
+    backs.push(onSide(torn.back, w.side, w.inner));
+    return torn.sheet;
+  }, 'paper', { edge: 1.3, yields: true });
+  if (backs.length) lay(x, 'cloth', soft(fuse(backs)));
   for (const w of wallsOf(x)) for (const [k, s] of stops(x, w, 3.1, 1.2).entries()) { // (2026-12-22: the damp worked into the wall: it was a dark disc three centimetres before it, behind every beam and band)
     if (hash(k, s, 3) < 0.5) continue;
     const r = 0.4 + hash(s, k) * 0.6;
