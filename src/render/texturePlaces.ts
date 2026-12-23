@@ -10,7 +10,7 @@
 
 import { hash2 } from '../core/rng';
 import { bed, at, builtFace, courses, crack, drip, field, grain, lichen, moss, N, nail, owners, piece, set, shade, split, stain, TAU, type Laid } from './builtPaint';
-import { about, blade, cells, clamp01, drawsOf, lerp, settle, smooth, stone as boulder, texel, type GroundTile } from './groundPaint';
+import { about, blade, cells, clamp01, drawsOf, lerp, power, settle, smooth, stone as boulder, texel, type GroundTile } from './groundPaint';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
 
 const MOSS: Rgb = [0.2, 0.25, 0.13];
@@ -648,7 +648,7 @@ export const paper = builtFace('paper', (seed) => {
   for (let k = 0; k < 6; k++) { // a tongue of it lifted at a seam and hanging, its pale back showing, its shadow under it
     const [x0, y0, w, len] = [Math.floor(r(k, 30) * 8) * W + 1, r(k, 31) * N, 7 + 12 * r(k, 32), 24 + 34 * r(k, 33)];
     for (let s = 0; s < len; s++) {
-      const half = w * (1 - (s / len) ** 1.6);
+      const half = w * (1 - power(s / len, 1.6));
       for (let o = 0; o < half + 3; o++) {
         const i = texel(x0 + o, y0 - s);
         if (o < half) set(t, i, s < 5 ? [0.45, 0.41, 0.33] : [0.62, 0.58, 0.48], 0.72 + 0.36 * (o / Math.max(1, half)) + 0.08 * (fine[i] - 0.5), 0.82 + 0.14 * (s / len));
@@ -858,7 +858,7 @@ export const starstone = builtFace('starstone', (seed) => {
   const star = (x: number, y: number, s: number, turn: number, k: number): void => about(x, y, s + 1.5, (i, dx, dy) => {
     const q = Math.hypot(dx, dy);
     const a = Math.abs((((Math.atan2(dy, dx) + turn) / TAU * 5) % 1 + 1) % 1 - 0.5) * 2; // 1 along an arm, 0 between two
-    const rim = (s * 0.42) / Math.max(0.42, Math.cos((1 - a) * (Math.PI / 5)) - 0 + (0.42 - 1) * a ** 0.8);
+    const rim = (s * 0.42) / Math.max(0.42, Math.cos((1 - a) * (Math.PI / 5)) - 0 + (0.42 - 1) * power(a, 0.8));
     const cutIn = Math.max(line(q - rim, 1.1), 0.35 * (q < rim ? 1 : 0)); // its outline cut deep, its field sunk a little
     if (cutIn <= 0) return;
     shade(t, i, lerp(1, k, cutIn));

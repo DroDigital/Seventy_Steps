@@ -9,7 +9,7 @@
 
 import { fbm, valueNoise } from '../core/noise';
 import { hash2 } from '../core/rng';
-import { about, blade, cells, clamp01, colourAt, dab, drawsOf, fallen, ground, GROUND_SIZE, heightAt, LEAF_FORMS, lerp, once, settle, smooth, stone, texel, twig, type GroundTile } from './groundPaint';
+import { about, blade, cells, clamp01, colourAt, dab, drawsOf, fallen, ground, GROUND_SIZE, heightAt, LEAF_FORMS, lerp, once, power, settle, smooth, stone, texel, twig, type GroundTile } from './groundPaint';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
 import type { TexelFn } from './textures';
 
@@ -35,7 +35,7 @@ export function stones(t: GroundTile, seed: number, what: number, n: number, [sm
   for (let i = 0; i < n; i++) {
     const [u, v] = [r(i, 1), r(i, 2)];
     if (!where(u, v)) continue;
-    const rx = big - (big - small) * (i / n) ** 0.5 * (0.7 + 0.3 * r(i, 3));
+    const rx = big - (big - small) * Math.sqrt(i / n) * (0.7 + 0.3 * r(i, 3));
     stone(t, u * N, v * N, rx, rx * (0.6 + 0.35 * r(i, 4)), r(i, 5) * Math.PI, seed * 131 + what * 17 + i, scaleRgb(colours[Math.floor(r(i, 6) * colours.length)], 0.85 + 0.3 * r(i, 7)), h * (0.55 + 0.45 * (rx / big)));
   }
 }
@@ -249,7 +249,7 @@ const drifts = once('snow', (seed) => {
   const r = drawsOf(seed, 1);
   for (let i = 0; i < 74; i++) { // the scales, laid one over another, all to the wind
     const [x, y] = [r(i, 1) * N, r(i, 2) * N];
-    const [long, broad] = [lerp(16, 50, r(i, 3) ** 1.6), lerp(5, 13, r(i, 4))];
+    const [long, broad] = [lerp(16, 50, power(r(i, 3), 1.6)), lerp(5, 13, r(i, 4))];
     const a = 0.22 * (r(i, 5) - 0.5);
     const [co, si] = [Math.cos(a), Math.sin(a)];
     const base = t.h[texel(x, y)] + 0.05;
@@ -297,7 +297,7 @@ const shingleBed = once('gravel', (seed) => {
     if (r(i, 1) < 0.16) continue; // (a gap, the grit showing)
     const [gx, gy] = [i % mid, Math.floor(i / mid)];
     const [x, y] = [((gx + 0.5 + (r(i, 2) - 0.5) * 0.7 + (gy % 2) * 0.5) / mid) * N, ((gy + 0.5 + (r(i, 3) - 0.5) * 0.7) / mid) * N];
-    const rx = lerp(4, 8.4, r(i, 4) ** 1.4);
+    const rx = lerp(4, 8.4, power(r(i, 4), 1.4));
     stone(t, x, y, rx, rx * (0.62 + 0.34 * r(i, 5)), r(i, 6) * Math.PI, seed * 211 + i, scaleRgb(STONES[Math.floor(r(i, 7) * STONES.length)], 0.7 + 0.24 * r(i, 8) + 0.035 * rx), 0.34 + 0.05 * rx + 0.08 * r(i, 9));
   }
   stones(t, seed, 6, 26, [8, 13], STONES, 1);

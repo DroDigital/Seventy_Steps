@@ -9,7 +9,7 @@
 
 import { hash2 } from '../core/rng';
 import { bed, at, builtFace, courses, crack, cut, drip, field, grain, knot, lichen, moss, N, nail, owners, piece, set, shade, split, stain, TAU, type Laid } from './builtPaint';
-import { about, blade, cells, drawsOf, lerp, settle, smooth, stone as boulder, texel, type GroundTile } from './groundPaint';
+import { about, blade, cells, drawsOf, lerp, power, settle, smooth, stone as boulder, texel, type GroundTile } from './groundPaint';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
 
 const MOSS: Rgb = [0.2, 0.25, 0.13];
@@ -244,7 +244,7 @@ export const cobble = builtFace('cobble', (seed) => {
       const id = s.id;
       if (gap < 0.11 || r(id, 1) < 0.03) continue;
       const c = pick<Rgb>([[0.31, 0.325, 0.325], [0.325, 0.32, 0.3], [0.285, 0.295, 0.3], [0.345, 0.34, 0.32], [0.295, 0.285, 0.275], [0.3, 0.32, 0.31]], r(id, 2));
-      const dome = Math.sqrt(Math.max(0, 1 - Math.min(1, s.f1 * 1.45) ** 2.4));
+      const dome = Math.sqrt(Math.max(0, 1 - power(Math.min(1, s.f1 * 1.45), 2.4)));
       const shoulder = smooth(0.09, 0.4, gap);
       const [tx, ty] = [(r(id, 3) - 0.5) * 0.4, (r(id, 4) - 0.5) * 0.4];
       const band = r(id, 5) < 0.13 ? 0.07 * Math.sin((s.dx * Math.cos(r(id, 6) * 6) + s.dy * Math.sin(r(id, 6) * 6)) * 26) : 0; // some of them banded

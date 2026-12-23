@@ -21,6 +21,11 @@ export interface GroundTile {
 }
 
 export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+/**
+ * `x` to a fractional power, the same in every engine: V8's own differs in its last digit from one version to the next (Node 22's and Node 24's),
+ * and that tipped texels of the sinew over (2026-12-23). A painter raises to nothing but a square without it (tests/textureParity.test.ts).
+ */
+export const power = (x: number, e: number): number => Math.fround(x ** e);
 export const clamp01 = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x);
 export const smooth = (a: number, b: number, x: number): number => {
   const t = clamp01((x - a) / (b - a));
@@ -78,7 +83,7 @@ export function blade(t: GroundTile, x: number, y: number, angle: number, len: n
   for (let s = 0; s <= n; s++) {
     const v = s / n;
     const ang = angle + bend * v * v;
-    const half = Math.max(0.35, w * 0.5 * (1 - v) ** 0.6);
+    const half = Math.max(0.35, w * 0.5 * power(1 - v, 0.6));
     const [c, d] = [Math.cos(ang), Math.sin(ang)];
     const h = h0 + (h1 - h0) * Math.sin(Math.PI * Math.min(1, v * 0.62 + 0.06));
     const k = 0.35 + 0.65 * v; // dark at the foot, where the others stand about it
@@ -123,10 +128,10 @@ export function stone(t: GroundTile, x: number, y: number, rx: number, ry: numbe
 type Outline = (v: number, s: number) => number;
 const saw = (x: number): number => x - Math.floor(x);
 export const LEAF_FORMS: Readonly<Record<'oak' | 'elm' | 'birch' | 'willow' | 'maple' | 'petal', { form: Outline; wide: number; veins: number }>> = {
-  oak: { form: (v) => Math.sin(Math.PI * v ** 0.75) ** 0.6 * (0.66 + 0.34 * Math.cos(v * Math.PI * 7.2 + 0.4)) * (v > 0.96 ? 0.6 : 1), wide: 0.62, veins: 4 },
-  elm: { form: (v) => Math.sin(Math.PI * v ** 0.85) ** 0.8 * (0.9 + 0.12 * saw(v * 11)), wide: 0.56, veins: 7 },
-  birch: { form: (v) => (v < 0.3 ? (v / 0.3) ** 0.6 : ((1 - v) / 0.7) ** 0.85) * (0.9 + 0.14 * saw(v * 9)), wide: 0.8, veins: 5 },
-  willow: { form: (v) => Math.sin(Math.PI * v ** 0.8), wide: 0.24, veins: 9 },
+  oak: { form: (v) => power(Math.sin(Math.PI * power(v, 0.75)), 0.6) * (0.66 + 0.34 * Math.cos(v * Math.PI * 7.2 + 0.4)) * (v > 0.96 ? 0.6 : 1), wide: 0.62, veins: 4 },
+  elm: { form: (v) => power(Math.sin(Math.PI * power(v, 0.85)), 0.8) * (0.9 + 0.12 * saw(v * 11)), wide: 0.56, veins: 7 },
+  birch: { form: (v) => (v < 0.3 ? power(v / 0.3, 0.6) : power((1 - v) / 0.7, 0.85)) * (0.9 + 0.14 * saw(v * 9)), wide: 0.8, veins: 5 },
+  willow: { form: (v) => Math.sin(Math.PI * power(v, 0.8)), wide: 0.24, veins: 9 },
   petal: { form: (v) => (v < 0.82 ? 0.3 + 0.7 * Math.sin((v / 0.82) * Math.PI * 0.5) : Math.sqrt(Math.max(0, 1 - ((v - 0.82) / 0.18) ** 2))), wide: 0.36, veins: 1 },
   maple: { form: (v, s) => { // five points: the two low ones, the two great ones and the tip
     const low = Math.max(0, 1 - Math.abs(v - 0.2) / 0.13) * 0.62;

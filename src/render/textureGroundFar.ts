@@ -10,7 +10,7 @@
 
 import { fbm, valueNoise } from '../core/noise';
 import { hash2 } from '../core/rng';
-import { about, blade, cells, clamp01, colourAt, dab, drawsOf, ground, GROUND_SIZE, heightAt, lerp, once, settle, smooth, stone, texel, type GroundTile } from './groundPaint';
+import { about, blade, cells, clamp01, colourAt, dab, drawsOf, ground, GROUND_SIZE, heightAt, lerp, once, power, settle, smooth, stone, texel, type GroundTile } from './groundPaint';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
 import { ramp, stones } from './textureGround';
 import type { TexelFn } from './textures';
@@ -203,7 +203,7 @@ export const lava = face('lava', (seed) => {
     const cracked = smooth(0.45, 0.58, fbm(u * 4, v * 4, seed + 27, 3, 4));
     const crack = cracked * (1 - smooth(0.03, 0.09, plate.f2 - plate.f1));
     const grain = fbm(u * 44, v * 44, seed + 5, 2, 44);
-    const roped = lerp(rope ** 0.7, 0.55 + 0.4 * fbm(u * 10, v * 10, seed + 35, 3, 10), smoothSkin);
+    const roped = lerp(power(rope, 0.7), 0.55 + 0.4 * fbm(u * 10, v * 10, seed + 35, 3, 10), smoothSkin);
     let c = scaleRgb(mixRgb([0.33, 0.35, 0.36], [0.42, 0.4, 0.39], hash2(plate.id, 2, seed) * cracked), 0.7 + 0.36 * roped + 0.32 * grain + 0.16 * own);
     if (hash2(x, y, seed) > 0.988 && smoothSkin > 0.4) c = scaleRgb(c, 1.7); // glass
     c = mixRgb(c, scaleRgb([0.42, 0.41, 0.39], 0.8 + 0.4 * grain), 0.5 * smooth(0.62, 0.8, fbm(u * 9, v * 9, seed + 33, 3, 9)));
@@ -256,7 +256,7 @@ export const fungus = face('fungus', (seed) => {
     const [u, v] = [r(i, 1), r(i, 2)];
     const full = bed(u, v);
     if (full < 0.36 + 0.12 * r(i, 3)) continue;
-    const size = lerp(20, 4, (i / n) ** 0.55) * (0.6 + 0.8 * full);
+    const size = lerp(20, 4, power(i / n, 0.55)) * (0.6 + 0.8 * full);
     bracket(t, u * N, v * N, size, seed * 97 + i, scaleRgb(hues[Math.floor(r(i, 4) * hues.length)], 0.74 + 0.4 * r(i, 5)), 0.3 + 0.55 * (i / n) + 0.12 * r(i, 6));
   }
   for (let i = 0; i < 420; i++) { // buttons
@@ -283,7 +283,7 @@ function cord(t: GroundTile, x: number, y: number, a: number, len: number, w: nu
     ang += wander(px, py) * 0.09;
     const [dx, dy] = [Math.cos(ang), Math.sin(ang)];
     for (let o = -half - 1; o <= half + 1; o += 0.5) {
-      const q = Math.abs(o) / half;
+      const q = Math.abs(o) / half - 1e-6; // (one step stands on the rim itself: it is cord, or a number's last digit said whether it was that or its shadow, 2026-12-23)
       const i = texel(px - dy * o, py + dx * o);
       if (q > 1) {
         if (t.h[i] < h * 0.7) dab(t, i, t.rgb[i * 3] * 0.8, t.rgb[i * 3 + 1] * 0.8, t.rgb[i * 3 + 2] * 0.8, 0.5, -1);
@@ -316,7 +316,7 @@ export const sinew = face('sinew', (seed) => {
     const [u, v] = [r(i, 1), r(i, 2)];
     if (fbm(u * 4, v * 4, seed + 27, 3, 4) < 0.44) continue;
     const c = scaleRgb(mixRgb([0.62, 0.42, 0.35], [0.72, 0.6, 0.5], r(i, 5) ** 2), 0.78 + 0.4 * r(i, 6));
-    cord(t, u * N, v * N, lie(u, v) + (r(i, 3) - 0.5) * 0.1, lerp(34, 90, r(i, 4)), lerp(1.6, 4.4, r(i, 7) ** 1.5), c, lerp(0.4, 0.7, r(i, 8)), calm, 0.3);
+    cord(t, u * N, v * N, lie(u, v) + (r(i, 3) - 0.5) * 0.1, lerp(34, 90, r(i, 4)), lerp(1.6, 4.4, power(r(i, 7), 1.5)), c, lerp(0.4, 0.7, r(i, 8)), calm, 0.3);
   }
   for (let i = 0; i < 30; i++) { // veins, forking
     const [x, y, a] = [r(i, 21) * N, r(i, 22) * N, r(i, 23) * TAU];
