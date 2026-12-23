@@ -1,0 +1,36 @@
+name: Release builds, tried again
+
+# GitHub gives a job up when it has had no machine free for it in fifteen minutes, which happens to the Mac's on busy days: the release then
+# goes out for Windows and Linux and not for the Mac. This begins such a job again, up to six attempts in all, and nothing else: what is left
+# alone, and why, is told in tools/release_retry.mjs (docs/RELEASE.md). It runs as `main` has it, whatever branch the release is of.
+
+on:
+  workflow_run:
+    workflows: ['Release builds']
+    types: [completed]
+
+permissions: {}
+
+concurrency: # one follows a run at a time
+  group: release-again-${{ github.event.workflow_run.id }}
+
+jobs:
+  again:
+    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    permissions:
+      actions: write # to begin the jobs again
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Begin again what GitHub had no machine for
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: node tools/release_retry.mjs "$RUN" --run

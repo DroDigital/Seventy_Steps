@@ -1587,3 +1587,11 @@ and WakingA, whose workers were stopped by a usage limit, as they stood, then ag
 - The shares are packed and read by plain arithmetic now, on every card. They are the same numbers, so the picture is the same where it was right.
 - `packHalf2x16` and its reading were left: the recording shows them working, no report names them, and a browser makes them a plain recast of the bits.
 - `nearReliefWebGL` could not have told: its wall is one grey all over. `tests/nearPlaceWebGL.test.ts` draws one no two texels of which are alike, on a sound card and on one made to give nothing for the reading, and `tests/hygiene.test.ts` lets no shader call these functions again.
+
+## 2026-12-23, a release asks for its Mac again by itself (docs/RELEASE.md)
+
+- Reported: "the mac build isnt shipping...". Nothing in the build is at fault: GitHub had no Apple Silicon machine free within its fifteen minutes, so the Mac's job was given up before it began. Windows and Linux went out, the Mac did not. Of the six releases by hand before it (#277 to #280, #282 and #283), four had gone the same way, and each waited for somebody to see it and press *Re-run failed jobs*.
+- A run that failed for want of a machine alone is begun again now, up to six attempts, by a workflow of its own that follows Release builds. It touches nothing else: a job that began and failed needs someone to look.
+- A release there is a newer one than is left alone. Otherwise 1.9.9's Mac, with the blocks on its ground, could have gone out over 1.9.10's.
+- The demo no longer waits for the game: they shared one queue, so a Mac the game waited for held the demo up as long.
+- Another machine was not taken: the older Apple Silicon image (`macos-15`) had to be waited for too, the one time it was used (five minutes), and an Intel one, free at once that day, cannot start the Apple Silicon app, which is what most players run and what the job is there to check.

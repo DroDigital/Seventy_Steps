@@ -50,7 +50,7 @@ permissions:
   contents: read
 
 concurrency: # a push cancels the run it replaces, but a manual run (an itch.io push) is never cancelled, nor cancels a pull request's
-  group: release-builds-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+  group: release-builds-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}${{ inputs.demo && '-demo' || '' }} # (the demo beside the game: neither waits for the other's Mac)
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
