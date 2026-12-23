@@ -139,6 +139,23 @@ describe('what knows where the water is', () => {
     expect(at(p.x + 90, p.z)).toBe(0);
     m.geometry.dispose();
   });
+
+  it('does not stand the mist up before a sea cliff: its face and its foot are over the water, a beach is land', () => {
+    // (2026-12-23: they were land, so the mist stood there as high as the cliff, a few metres thick, and ended like a wall)
+    const [X, Z] = [-6000, -6000]; // far from every pool
+    const shares = (ground: (z: number) => number, zs: readonly number[]): number[] => {
+      createWaterMap({ depthAt: (_: number, z: number) => WORLD.seaLevel - ground(z - Z), ready: true } as never).update(X, Z);
+      const { data } = WATER_MAP.texture.image as { data: Uint8Array };
+      const [x0, z0, scale] = WATER_MAP.window.value.toArray();
+      return zs.map((z) => data[Math.floor((Z + z - z0) * scale * WATER_MIST.cells) * WATER_MIST.cells + Math.floor((X - x0) * scale * WATER_MIST.cells)]! / 255);
+    };
+    const cliff = (z: number): number => (z < 0 ? 12 : z < 2 ? 12 - z * 6.5 : z < 7 ? -1 : -8); // its brink at 0, a shelf a metre over the sea at its foot
+    for (const v of shares(cliff, [3, 5, 7, 12, 40])) expect(v, 'its face, its foot and the sea').toBeGreaterThan(0.9);
+    for (const v of shares(cliff, [-3, -8, -40])) expect(v, 'its top').toBeLessThan(0.05);
+    const beach = (z: number): number => 4 - z / 6; // the sea begins at 36
+    for (const v of shares(beach, [0, 12, 24, 32])) expect(v, 'a beach').toBeLessThan(0.05);
+    expect(shares(beach, [45])[0], 'the sea before it').toBeGreaterThan(0.9);
+  });
 });
 
 describe('a body in the water', () => {

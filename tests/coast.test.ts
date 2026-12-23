@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { COAST, COASTS } from '../src/data/coasts';
 import { REGIONS } from '../src/data/regions';
 import { WORLD } from '../src/data/tuning';
+import { stackOf } from '../src/world/coast';
 import { landHeight } from '../src/world/land';
 import { strandAt } from '../src/world/terrain';
 import { regionAt, regionOfChunk, walkableChunk } from '../src/world/worldMap';
@@ -110,6 +111,30 @@ describe("the land's edge (2026-12-22)", () => {
       }
     }
     expect(faces).toBeGreaterThan(200);
+  });
+
+  it('has no sea stack that is a post: each is of several blocks', () => {
+    const seen = new Set<string>();
+    const posts: string[] = [];
+    let stacks = 0;
+    for (const { x, z, out, along } of SHORES) {
+      for (let t = -32; t <= 32; t += 8) for (let off = 4; off < WORLD.chunk; off += 8) {
+        const [i, j] = [Math.floor((x + out[0] * off + along[0] * t) / COAST.apart), Math.floor((z + out[1] * off + along[1] * t) / COAST.apart)];
+        const s = seen.has(`${i},${j}`) ? null : stackOf(i, j);
+        seen.add(`${i},${j}`);
+        if (!s) continue;
+        let [area, top] = [0, 0];
+        for (let dx = -s.r - 2; dx <= s.r + 2; dx += 0.25) for (let dz = -s.r - 2; dz <= s.r + 2; dz += 0.25) {
+          const y = landHeight(s.x + dx, s.z + dz) - WORLD.seaLevel;
+          if (y > 0) [area, top] = [area + 0.0625, Math.max(top, y)];
+        }
+        if (area === 0) continue; // (one that does not reach the air)
+        stacks++;
+        if (area < 6) posts.push(`${s.x.toFixed(1)}, ${s.z.toFixed(1)}: ${area.toFixed(1)} m2, ${top.toFixed(1)} m high`);
+      }
+    }
+    expect(stacks).toBeGreaterThan(150);
+    expect(posts).toEqual([]);
   });
 
   it('leaves no ground a foot can stand on cut off from the land, but for the head of a block or two', () => {

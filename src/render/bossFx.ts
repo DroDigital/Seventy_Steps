@@ -15,6 +15,7 @@ import { createFlaskFx } from './flaskFx';
 import { createFogGates } from './fogGates';
 import { createFoeFx } from './foeFx';
 import type { GroundFx } from './groundFx';
+import { createGroundLie } from './groundLie';
 import { createMatterFx } from './matterFx';
 import { createMeleeFx } from './meleeFx';
 import type { Particles } from './particles';
@@ -33,7 +34,7 @@ export interface BossFx {
 }
 
 export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, ground: GroundFx): BossFx {
-  const telegraphs = createTelegraphs(g, createDecals(scene), ground);
+  const telegraphs = createTelegraphs(g, createDecals(scene, createGroundLie(g)), ground);
   const floor = createAzathothFloor(scene, g);
   const beams = createBeams(scene, g);
   const fx = createAttackFx(g, particles, ground);

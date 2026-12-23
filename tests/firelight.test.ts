@@ -1,45 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { LOOKS, type Look } from '../src/data/looks';
-import { FX, LIGHTS } from '../src/data/tuning';
+import { LOOKS } from '../src/data/looks';
+import { LIGHTS } from '../src/data/tuning';
 import { FLAME_HUES, flameColour, flameShine, HUE_ORDER } from '../src/render/flameRamp';
 import { hsvToRgb, luma, rgbToHsv, type Rgb } from '../src/render/palette';
-import { ANOMALY_FROM, ANOMALY_TO, buildRealmPalette, FIRE_FROM, FIRE_TO, gradeTint, gradeTints, matched } from '../src/render/realmPalette';
-import { anomalyNear, keptWhole } from '../src/render/shaders/lightKeep';
+import { ANOMALY_FROM, ANOMALY_LIT_FROM, ANOMALY_TO, buildRealmPalette, FIRE_FROM, FIRE_TO, matched, PLAIN_FROM } from '../src/render/realmPalette';
+import { anomalyNear } from '../src/render/shaders/lightKeep';
 import { toneScale } from '../src/render/shaders/tone';
-import { lab } from './oklab';
+import { apart, FLAMES, graded, LEVELS, lit, MATTER, PLAIN, shown, tintOff } from './litMatter';
 
 // 2026-12-22: a brazier's flame came out a flat salmon, a parquet or a carpet in its light a scarlet patch with mauve edges, and the patch jumped about as
 // the flame wavered: the palette held no colour of fire and one lone step of lit accent, so what a fire lit snapped to whatever lay least far. The lit world
 // is taken here through the grade and the palette as the post pass takes it, for what the rooms are made of, in every realm.
-
-const apart = (a: Rgb, b: Rgb): number => Math.hypot(...lab(a).map((v, i) => v - lab(b)[i]));
-
-const MATTER: Record<string, Rgb> = { wood: [0.36, 0.24, 0.15], parquet: [0.52, 0.32, 0.18], carpet: [0.5, 0.12, 0.1], gilt: [0.62, 0.46, 0.2], stone: [0.5, 0.5, 0.5], brick: [0.5, 0.28, 0.2], plaster: [0.68, 0.64, 0.55], mud: [0.34, 0.27, 0.19] };
-const FLAMES = [LIGHTS.kinds.fire.color, LIGHTS.kinds.torch.color, LIGHTS.lantern.color] as readonly Rgb[];
-const LEVELS = [0.08, 0.15, 0.25, 0.4, 0.6, 0.85, 1.2, 1.7];
-
-/** A matter under the night's light and a flame's, as the world shader writes it and the post pass grades it. */
-function lit(look: Look, matter: Rgb, light: Rgb, level: number, night = 0.4): Rgb {
-  const tints = gradeTints(look), share = 1 - look.native, tint = (l: number): Rgb => gradeTint(tints, l);
-  const cold = matter.map((v, i) => v * look.ambient[i] * night) as unknown as Rgb;
-  const whole = keptWhole(cold, matter.map((v, i) => v * light[i] * level) as unknown as Rgb, share, tint);
-  const k = toneScale(Math.max(...whole));
-  return graded(look, whole.map((v) => v * k) as unknown as Rgb);
-}
-function graded(look: Look, c: Rgb): Rgb {
-  const l = luma(c), t = gradeTint(gradeTints(look), l);
-  return c.map((v, i) => Math.min(1, v + (l * t[i] - v) * (1 - look.native))) as unknown as Rgb;
-}
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16 - 0.5);
-/** What the eye makes of a patch of one colour (`flame`: of a flame's own body): the mean of what its sixteen thresholds of grain snap to. */
-function shown(palette: readonly Rgb[], c: Rgb, flame = false): Rgb {
-  const sum = [0, 0, 0];
-  for (const b of BAYER) {
-    const q = palette[matched(palette, c.map((v) => v + b * FX.ditherSpread[0]) as unknown as Rgb, flame)];
-    for (let i = 0; i < 3; i++) sum[i] += q[i] / BAYER.length;
-  }
-  return sum as unknown as Rgb;
-}
 
 describe('what a flame lights keeps its colour through the realm\'s palette', () => {
   for (const [id, look] of Object.entries(LOOKS)) {
@@ -72,6 +43,20 @@ describe('what a flame lights keeps its colour through the realm\'s palette', ()
       expect(leaps[Math.floor(leaps.length * 0.99)], 'nearly all').toBeLessThan(0.045); // (0.058 before)
     });
 
+    // 2026-12-23: a realm's own colours are its tints and the fires' are warm, so what has little colour of its own had none to land on where the lantern's light met the moon's: snow
+    // and pale stone wore rings of tan, teal, mint and light blue, K'n-yan's slabs patches of purple, Pnakotus's sand of coral, and grass went grey.
+    it(`${id}: snow, stone, slate, bone, sand, grass and moss keep their tint where the lantern's light meets the moon's`, () => {
+      const off: number[] = [];
+      for (const matter of Object.values(PLAIN)) for (const night of [0.3, 0.7, 1.1]) for (const level of LEVELS) {
+        if (level > 1.2) continue; // (the lantern lays no more on the ground at his feet)
+        const c = lit(look, matter, LIGHTS.lantern.color as Rgb, level, night);
+        off.push(tintOff(c, shown(palette, c)));
+      }
+      off.sort((a, b) => a - b);
+      expect(off.reduce((a, b) => a + b, 0) / off.length, 'on the whole').toBeLessThan(0.0165); // (up to 0.022 before)
+      expect(off[Math.floor(off.length * 0.95)], 'nearly all').toBeLessThan(0.041); // (up to 0.05 before)
+    });
+
     // 2026-12-23: a flame was written proof against the grade before the tone curve, which burnt it out to lemon and white with a salmon rim, and only the warm one had
     // colours to land on: a blue jet in Vermont came out lilac. Its body is left ungraded now, and is held to the colours of fire alone, every hue's.
     it(`${id}: a flame itself is its own colours from its rim to its heart, whatever its hue: never salmon, lemon, khaki or lilac`, () => {
@@ -92,7 +77,7 @@ describe('what a flame lights keeps its colour through the realm\'s palette', ()
       const wrong = new Set<string>();
       for (let hue = 0; hue < 360; hue += 5) for (let sat = 0.2; sat <= 1; sat += 0.1) for (let value = 0.04; value <= 1; value += 0.04) {
         const c = hsvToRgb(hue / 360, sat, value), i = matched(palette, c);
-        if (anomalyNear(c) === 0 && i >= ANOMALY_FROM && i < ANOMALY_TO) wrong.add(`hue ${hue}`);
+        if (anomalyNear(c) === 0 && ((i >= ANOMALY_FROM && i < ANOMALY_TO) || (i >= ANOMALY_LIT_FROM && i < FIRE_FROM))) wrong.add(`hue ${hue}`);
       }
       expect([...wrong]).toEqual([]);
     });
@@ -107,14 +92,39 @@ describe('what a flame lights keeps its colour through the realm\'s palette', ()
       for (const matter of Object.values(MATTER)) for (const ambient of [0.5, 0.8, 1]) for (const moon of [0, 0.15, 0.35, 0.6, 1]) {
         const c = graded(look, matter.map((v, i) => v * (look.ambient[i] * ambient + look.moon[i] * moon)) as unknown as Rgb);
         all++;
-        if (matched(palette, c) >= FIRE_FROM) taken++;
+        if (matched(palette, c) >= PLAIN_FROM) taken++;
       }
-      expect(taken / all).toBeLessThan(0.3); // (only where one is nearer the truth: Pnakotus's sand is warm of itself)
+      expect(taken / all).toBeLessThanOrEqual(0.3); // (only where one is nearer the truth: Pnakotus's sand is warm of itself, and carpet, brick and gilt have a colour few realms do)
     });
   }
 
-  it('has the colours of fire after the realm\'s own, warm every one, and last those of the flames that are not', () => {
+  // 2026-12-23: read off the game's own picture before the palette, the lantern in hand; each was off by 0.035 to 0.061 (a grey flagstone lilac or teal, snow tan, grass blue-grey, rose fungus orange).
+  it('shows the pale and the plain ground of the realms, as the lantern lights it, in the colour it is', () => {
+    const drawn: Readonly<Record<string, readonly Rgb[]>> = { // by realm
+      hub: [[84, 78, 82], [83, 81, 85]],
+      providence: [[85, 99, 65], [74, 91, 64], [93, 107, 68], [125, 136, 114]],
+      mountains: [[136, 132, 120], [85, 89, 80], [154, 148, 139], [113, 162, 201], [132, 157, 190], [66, 85, 114]], // (the last three: the moonlit mist over the snow, which was teal with a violet rim)
+      kn_yan: [[126, 137, 148], [70, 77, 92], [42, 33, 44]],
+      dreamlands: [[87, 92, 86], [89, 86, 79]],
+      yuggoth: [[196, 115, 96], [147, 86, 78]],
+      beyond: [[87, 83, 91], [82, 78, 88]],
+      cloud_summit: [[182, 179, 170], [206, 202, 190], [213, 206, 192]],
+      pale_lattice: [[163, 154, 133], [137, 132, 119], [175, 174, 154]],
+      spheres: [[45, 55, 66]],
+    };
+    const wrong: string[] = [];
+    for (const [id, colours] of Object.entries(drawn)) for (const bytes of colours) {
+      const c = bytes.map((v) => v / 255) as unknown as Rgb, q = shown(buildRealmPalette(LOOKS[id as keyof typeof LOOKS]!), c), off = tintOff(c, q);
+      if (off > 0.02) wrong.push(`${id}: ${bytes} is shown ${q.map((v) => Math.round(v * 255))} (${off.toFixed(3)})`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('has the plain colours after the realm\'s own, none of an anomaly\'s hue, then the anomalies\' light, every one of theirs, then those of fire, warm every one, and last those of the flames that are not', () => {
     const palette = buildRealmPalette(LOOKS.hub);
+    expect(ANOMALY_LIT_FROM - PLAIN_FROM).toBeGreaterThan(16);
+    for (const c of palette.slice(PLAIN_FROM, ANOMALY_LIT_FROM)) expect(anomalyNear(c), `${c}`).toBe(0);
+    for (const c of palette.slice(ANOMALY_LIT_FROM, FIRE_FROM)) expect(anomalyNear(c), `${c}`).toBeGreaterThan(0.75);
     expect(FIRE_TO - FIRE_FROM).toBeGreaterThan(16);
     for (const c of palette.slice(FIRE_FROM, FIRE_TO)) expect(c[0]).toBeGreaterThan(c[2]);
     expect(palette.length - FIRE_TO).toBeGreaterThanOrEqual(3 * 6);

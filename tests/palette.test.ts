@@ -3,7 +3,7 @@ import { LOOKS, lookOf, type Look } from '../src/data/looks';
 import { REGIONS } from '../src/data/regions';
 import { ANOMALY, ANOMALY_HUES, luma, rgbToHsv } from '../src/render/palette';
 import { FX } from '../src/data/tuning';
-import { ANOMALY_FROM, ANOMALY_TO, buildRealmPalette, FIRE_FROM, gradeTint, gradeTints, matched, RAMP_STEPS } from '../src/render/realmPalette';
+import { ANOMALY_FROM, ANOMALY_TO, buildRealmPalette, FIRE_FROM, gradeTint, gradeTints, matched, PLAIN_FROM, RAMP_STEPS } from '../src/render/realmPalette';
 import { lab } from './oklab';
 
 const anomalies = Object.values(ANOMALY);
@@ -56,8 +56,8 @@ describe('a realm\'s palette', () => {
   for (const [id, look] of Object.entries(LOOKS)) {
     const palette = buildRealmPalette(look);
 
-    it(`${id}: has at most 64 colours of its own, the fires' after them (2026-12-22), all displayable, and the three anomaly colours exactly`, () => {
-      expect(FIRE_FROM).toBeLessThanOrEqual(64);
+    it(`${id}: has at most 64 colours of its own, the plain ones and the fires' after them (2026-12-22, 2026-12-23), all displayable, and the three anomaly colours exactly`, () => {
+      expect(PLAIN_FROM).toBeLessThanOrEqual(64);
       expect(palette.length - FIRE_FROM, 'what fire is, and what it lights').toBeGreaterThanOrEqual(12);
       for (const c of palette) for (const x of c) expect(x >= 0 && x <= 1).toBe(true);
       for (const a of anomalies) expect(palette).toContainEqual(a);

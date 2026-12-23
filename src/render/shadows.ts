@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import type { Entity } from '../core/ecs';
 import { isAbsent, isUnseen, type Game } from '../systems/components';
 import { blobShape, type Blob } from './blobShape';
+import { createGroundLie, tilt } from './groundLie';
 import { worldUniforms } from './worldMaterial';
 
 const CAPACITY = 96;
@@ -74,7 +75,8 @@ export function createShadows(scene: THREE.Scene, g: Game, painted: ReadonlyMap<
   batch.count = 0;
   scene.add(batch);
   const m4 = new THREE.Matrix4();
-  const [q, at, scale, up] = [new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(0, 1, 0)];
+  const [q, at, scale] = [new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3()];
+  const lie = createGroundLie(g);
   const [toMoon, blob] = [new THREE.Vector3(), { across: 0, along: 0, yaw: 0, shift: 0, alpha: 0 } as Blob];
   const c = g.ecs.c;
 
@@ -96,8 +98,9 @@ export function createShadows(scene: THREE.Scene, g: Game, painted: ReadonlyMap<
         const z = tr.prev.z + (tr.pos.z - tr.prev.z) * alpha;
         const hover = c.brain.get(id)?.def.params.hover ?? 0;
         blobShape(body.radius, painted.get(id), hover, moon, blob);
-        q.setFromAxisAngle(up, blob.yaw);
-        at.set(x + Math.sin(blob.yaw) * blob.shift, g.world.ground(x, z) + LIFT, z + Math.cos(blob.yaw) * blob.shift);
+        tilt(lie, x, z, Math.max(0.4, blob.across), blob.yaw, q); // (2026-12-23: along the slope, where a level one was half in the hill)
+        at.set(0, 0, blob.shift).applyQuaternion(q);
+        at.set(x + at.x, g.world.ground(x, z) + LIFT + at.y, z + at.z);
         batch.setMatrixAt(n, m4.compose(at, q, scale.set(blob.across, 1, blob.along)));
         alphas.setX(n++, blob.alpha);
       }
