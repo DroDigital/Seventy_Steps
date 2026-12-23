@@ -5,6 +5,10 @@ performances, with his coat, scarf, hat and lantern moving of themselves and his
 
 To look at him: `npm run dev`, then `/tools/people/review.html?live&ids=investigator` (any move, gait, weapon and view), or `?arena&debug` in the game.
 
+![How he stands with each weapon: at ease from three sides, wary, ready from three sides, on guard](figure_models/investigator.webp)
+
+![The sword-cane's first light blow, the axe's heavy, the cutlass's second light, the razor's lunge, the rapier's, the roll and the sprint](figure_models/investigator_moves.webp)
+
 ## The tools
 
 Run each from the repository root with `python3 -I` (needs `pip install numpy scipy pillow`; the body also needs `bpy`, Blender's own Python module, for its unwrapping, its thinning and its rays).
@@ -172,6 +176,6 @@ To judge it, look at him in the game's own night (`tools/player_shots.mjs … --
 `playerClips` (every move of every weapon has a clip, as long as its move, its markers on the game's frames, beginning and ending on guard, no joint turned implausibly in a frame, loops closed), `playerTransitions` (no hand,
 elbow or point whipped from one move into the next), `playerFootwork` and `gait` (boots do not slide at any speed or in any direction, on the level or a slope), `weaponGround` (nothing he has goes into the ground, whatever he does),
 `playerHands` (fingers lie on what they hold), `playerArms` (no wrist, forearm or shoulder asked for more than a man's gives, and no arm in his trunk), `playerFooting` (each boot stands where it was set down as he goes, turns and stops, his
-hips never jerked, his boots back in their places within the second), `playerMotion` (coat, scarf and hat through rolls, stops, pauses and teleports, the same at 30, 60 and 144 pictures a second), `playerPose`, `playerKneel`, `playerWinding`, `bodyMotion`, `travel`,
+hips never jerked, his boots back in their places within the second), `riderKit` (aboard a mount, driving or beside the driver: his coat laid in his lap and not in his legs, his lantern in its place, an idle hand open on his thigh, and all as it was once he is down), `playerMotion` (coat, scarf and hat through rolls, stops, pauses and teleports, the same at 30, 60 and 144 pictures a second), `playerPose`, `playerKneel`, `playerWinding`, `bodyMotion`, `travel`,
 `figureModels`, `playerLight` (what is turned is shaded round and a blade keeps its ridge; each thing's gloss; the page of forms against his skin), and `figuresWebGL`, which draws him with every weapon and everything he
 drives in a real WebGL context, lights him from either side, and counts the textures a material of his reads (WebGL2 promises sixteen).

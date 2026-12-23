@@ -108,6 +108,7 @@
       exhibit('Laudanum', hero.props.laudanum, [0, 0, 0.14]);
       exhibit('Revolver', hero.gun, [1.3, 0, -1.36], 0.3);
       exhibit('Lamp oil', hero.props.flask, [0, -0.5, 0.05], 0.12);
+      for (const [id, name] of [['cane', 'Sword-cane'], ['cane_drawn', 'Sword-cane, drawn'], ['axe', 'Axe'], ['cutlass', 'Cutlass'], ['razor', 'Razor'], ['rapier', 'Rapier']]) exhibit(name, hero.arms[id], [0, 1.25, -0.72], 0.1);
       const actors = {};
       const person = (id) => {
         if (!actors[id]) {

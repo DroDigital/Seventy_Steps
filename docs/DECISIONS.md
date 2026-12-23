@@ -1937,6 +1937,7 @@ Asked for: "improve all the water". Taken to mean how every water in the game lo
 - **At the last scene he holds out his free hand for the silver key** (the clip `take`, `finalePose.ts`): the key came to his right hand, which is on his stick now, and its closing was a fold of the wrist. It comes down into his open left palm, his fingers close on it, and it goes from between them.
 - **His cadence is his own**: at the pace he is carried at (4.2 m/s) his legs took 3.5 steps a second, a scurry; now 3, longer, with both boots off the ground for a third of the stride, as a run is. The people keep theirs. Sound and prints follow the legs as before.
 - **Nothing he has goes into the ground**: a weapon's end is lifted off a slope, the lantern tips over and lies on its side where his belt is too low for it to hang (a roll, a kneel, a fall: it was 18 to 23 cm under), and dead he lets the weapon and the sheath lie flat. `tests/weaponGround.test.ts`.
+- **The body he falls back on is coloured as he is.** It is his coarsest level cut at the joints, for a game that cannot read `investigator.s7m`, and its faces took their colours from the painted page upside down, a patchwork; the page's first row is its top (`bake.py` `fallback()`, held by `tests/playerLight.test.ts`).
 - He sits on the cart's cushion, not 17 cm in the bench, and the motor car's wheel is square on its column, so that his hands lie on its rim.
 - **The numbers that moved, for the rebalance.** Damage, stamina, poise, reach and every arc but one are untouched, and so are the parry (36 frames, window 3 to 11), the reload, the draughts, the flask, the powder and the match. Frames are of sixty a second; `w` is the wind-up.
 
@@ -1972,6 +1973,7 @@ Asked for: "improve all the water". Taken to mean how every water in the game lo
 - **A companion has the new body too**, so they sit by the same rule and were 8 cm in the bench without it; what lies on a cushion is the skirts of both coats.
 - **A fist closes on its middle** (`mountSeats.ts` `GRIP`): the point was the old hand's, 4.5 cm before the new one's. A rein still leaves the hand by the thumb (`REIN`).
 - **The bar of a door** is lifted by the clip that lights a lamp, which each weapon has of its own now (`playerClips.ts` `clipOf`), with no match in it.
+- **The match burns till he shakes it out.** Its flame was timed to the old clip and died from the twenty-fourth frame, as he brought it to the wick; it goes from the twenty-sixth to the twenty-ninth now, as his arm swings away (`matchFlame.ts` `AT`).
 - The mounts' shader is `main`'s: the world shader places instances itself, and the patch told of above is gone.
 
 ## 2026-12-23, the investigator aboard: his coat, his lantern, an idle hand (docs/MOUNTS.md, docs/PLAYER.md)
@@ -1983,6 +1985,7 @@ Asked for: "improve all the water". Taken to mean how every water in the game lo
 - **A hand that holds nothing lies open on the thigh**: a companion's was a fist in the air.
 - The skirts' linings are drawn 24 mm farther along the eye's ray, so that a crushed coat shows no red specks.
 - `tests/riderKit.test.ts` holds all of it, up and down again, on both mounts and in both seats.
+- **The co-op companion wears a paler coat, not a paler face.** Their tint went by brightness alone, and on the new painting it washed all of them grey, skin, gloves and boots; it goes by colour now as well (`companionFigure.ts` `OWN`): the coat, which has none, is turned, the hat and trousers a little, and what is coloured keeps its own.
 
 ## 2026-12-23, the balance checks held loosely until the rebalance (`tests/balanceModel.ts` `LOOSE`)
 

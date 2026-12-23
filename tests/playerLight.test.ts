@@ -77,4 +77,22 @@ describe('the page of his forms (tools/player/body/surface.py, render/playerBody
     const gloss = data.filter((_, i) => i % 4 === 3);
     expect(Math.max(...gloss.subarray(0, 60000), ...gloss.subarray(300000, 360000)), 'brass and leather in it').toBeGreaterThan(100);
   });
+
+  it('is what the body he falls back on is coloured by: each part of that one as this one is there', () => {
+    const { data, width } = (f.skin!.mesh.material as THREE.ShaderMaterial).uniforms.uMap.value.image as { data: Uint8Array; width: number };
+    const g = f.skin!.mesh.geometry, uv = g.getAttribute('uv'), bones = g.getAttribute('aSkinIndex'), weights = g.getAttribute('aSkinWeight');
+    const owner = Array.from({ length: uv.count }, (_, i) => f.skin!.names[bones.getComponent(i, [0, 1, 2, 3].reduce((m, k) => (weights.getComponent(i, k) > weights.getComponent(i, m) ? k : m)))]);
+    const mean = (colours: number[][]): number[] => [0, 1, 2].map((k) => colours.reduce((sum, c) => sum + c[k], 0) / colours.length);
+    for (const [part, of] of Object.entries({ skirtR: /^coatR/, skirtL: /^coatL/, handR: /^(index|middle|ring|little)R/, footR: /^footR/, footL: /^footL/, head: /^(head|hat)$/ })) {
+      const painted = owner.flatMap((name, i) => {
+        if (!of.test(name)) return [];
+        const at = (Math.min(width - 1, Math.floor(uv.getY(i) * width)) * width + Math.min(width - 1, Math.floor(uv.getX(i) * width))) * 4;
+        return [[data[at] / 255, data[at + 1] / 255, data[at + 2] / 255]];
+      });
+      const colour = partGeometry([`Investigator_${part}`]).getAttribute('color');
+      const worn = mean(Array.from({ length: colour.count }, (_, i) => [colour.getX(i), colour.getY(i), colour.getZ(i)]));
+      expect(painted.length, part).toBeGreaterThan(50);
+      mean(painted).forEach((v, k) => expect(Math.abs(worn[k] - v), `${part}: ${worn.map((x) => x.toFixed(2))} for ${mean(painted).map((x) => x.toFixed(2))}`).toBeLessThan(0.05));
+    }
+  });
 });

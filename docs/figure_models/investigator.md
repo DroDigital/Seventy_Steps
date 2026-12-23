@@ -2,6 +2,8 @@
 
 [Cast and production notes](../FIGURE_MODELS.md) · `investigator` · [How he is built and moved](../PLAYER.md) · 43,676 / 14,749 / 5,340 triangles · 120 bones
 
+![How he stands with each weapon](investigator.webp)
+
 ## Invented character
 
 The player is the game’s original investigator. His costume is the one he has had since the first figure built in code (round 81); [the body’s tools](../../tools/player/body/build.py) hold what is his.

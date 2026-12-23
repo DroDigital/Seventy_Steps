@@ -119,11 +119,12 @@ def fallback():
         of[(J[tris][:, :, joints.index('toe' + s)] > 0.5).any(1)] = joints.index('toe' + s)
     z = np.load(os.path.join(BODY, 'pages.npz'))
     size = z['texels'].shape[0]
-    mid = far['uv'][tris].mean(1)
-    px = np.clip((mid[:, 0] * size).astype(int), 0, size - 1)
-    py = np.clip((mid[:, 1] * size).astype(int), 0, size - 1)
-    colour = z['palette'][z['texels'][py, px]][:, :3] / 255.0
-    gloss = z['sheen'][py, px, 0] / 255.0
+    cells = np.array([(a, b, 4 - a - b) for a in range(5) for b in range(5 - a)]) / 5 + 1 / 15  # fifteen places spread over a face
+    spots = np.einsum('pk,fkc->fpc', cells, far['uv'][tris])
+    px = np.clip((spots[..., 0] * size).astype(int), 0, size - 1)
+    py = np.clip(((1 - spots[..., 1]) * size).astype(int), 0, size - 1)  # (a page's first row is its top)
+    colour = (z['palette'][z['texels'][py, px]][..., :3] / 255.0).mean(1)
+    gloss = (z['sheen'][py, px, 0] / 255.0).mean(1)
     out = []
     for i, j in enumerate(joints):
         f = tris[of == i]
