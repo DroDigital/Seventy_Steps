@@ -11,6 +11,7 @@ import type { Entity } from '../../core/ecs';
 import type { Game } from '../../systems/components';
 import { creatureOf } from '../../systems/creatures';
 import { NOISE_GLSL } from '../shaders/common';
+import { BURNING } from '../shaders/stoneGaze';
 import { worldUniforms } from '../worldMaterial';
 import { HEAT_GLSL } from './embers';
 
@@ -28,6 +29,7 @@ void main() {
 
 const FRAG = /* glsl */ `
 uniform float uTime;
+uniform float uMarkCharacters;
 varying float vOut;
 varying float vLeft;
 varying vec2 vAt;
@@ -42,11 +44,11 @@ void main() {
   float parted = clamp(max(1.0 - 3.6 * wide, 0.7 - 3.2 * fine), 0.0, 1.0); // where the crust is open
   float t = 0.33 + 0.6 * parted + 0.18 * vnoise(vAt * 1.1 - uTime * 0.1);
   t += 0.24 * smoothstep(0.64, 0.86, rim) * (1.0 - smoothstep(0.88, 0.97, rim)); // its front, still running
-  gl_FragColor = vec4(heatColour(t * (0.3 + 0.7 * smoothstep(0.0, 0.7, vLeft))), 1.0);
+  gl_FragColor = vec4(heatColour(t * (0.3 + 0.7 * smoothstep(0.0, 0.7, vLeft))), uMarkCharacters > 0.5 ? ${BURNING} : 1.0); // (marked: his sight turns no fire to stone)
 }`;
 
 let material: THREE.ShaderMaterial | null = null;
-const lavaMaterial = (): THREE.ShaderMaterial => (material ??= new THREE.ShaderMaterial({ uniforms: { uTime: worldUniforms.uTime }, vertexShader: VERT, fragmentShader: FRAG }));
+const lavaMaterial = (): THREE.ShaderMaterial => (material ??= new THREE.ShaderMaterial({ uniforms: { uTime: worldUniforms.uTime, uMarkCharacters: worldUniforms.uMarkCharacters }, vertexShader: VERT, fragmentShader: FRAG }));
 
 /** Whether what `owner` leaves burning on the ground is lava. */
 export const leavesLava = (g: Game, owner: Entity): boolean => creatureOf(g, owner)?.id === CRYPT.lava.of;

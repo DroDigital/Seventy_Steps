@@ -353,10 +353,16 @@ calls (the spec allows 150) and 704,000 triangles, shadows included. I have no g
 
 ## Proof sheets (in the running game)
 
+- [ghatanothoa_turn_moon.png](ghatanothoa_turn_moon.png), [ghatanothoa_turn_lantern.png](ghatanothoa_turn_lantern.png): beside his
+  sprite from six sides, by moonlight and by the lantern, which lights little more than the ground at his foot (what it does to him close to is
+  in the gaze's and the hall's sheets)
+- [ghatanothoa_motion.png](ghatanothoa_motion.png): the arrival (150, 230 and 330 of 470), the idle and the walk in each phase, the run,
+  the turn, the stoop, the stagger, two of the four hurts, the change (60 and 96), the death (16, 34 and 52 of 80, and its last pose), lit
+  brighter than the game's
 - [ghatanothoa_strike.png](ghatanothoa_strike.png): each blow at the frame it strikes, with its volumes: green, the shape he is struck by;
   red, what wounds
+- [ghatanothoa_blows.png](ghatanothoa_blows.png): each blow as the investigator sees it, four frames of each
 - [ghatanothoa_phase.png](ghatanothoa_phase.png): the change at half his life, and his fall
+- [ghatanothoa_arrive.png](ghatanothoa_arrive.png): he comes up through the floor
 - [ghatanothoa_gaze.png](ghatanothoa_gaze.png): the gaze as it was and as it is
 - [ghatanothoa_hall.png](ghatanothoa_hall.png): the hall as it was and as it is
-
-Still to be photographed: beside his sprite by moon and by lantern, his motion, his blows as the investigator sees them, his arrival.

@@ -10,7 +10,7 @@
 import { FOG_GLSL } from './fog';
 import { CONTACT_GLSL } from './contact';
 import { LIGHTING_GLSL } from './lighting';
-import { STONE_GAZE_GLSL } from './stoneGaze';
+import { BURNING, STONE_GAZE_GLSL } from './stoneGaze';
 import { WET_REFLECT_GLSL } from './wetReflect';
 
 export const POST_VERT = /* glsl */ `
@@ -237,7 +237,8 @@ void main() {
   float crease = mix(contactAo(uv, bayer4(cell) + 0.5), 1.0, person ? 0.6 : 0.0); // the corners of the world take less light (round 39); a person only a little less
   if (!person) crease *= contactShadow(uv, bayer4(cell) + 0.5); // and what stands a hand's breadth between a point and the moon or the lantern shades it (round 113; a body is shaded by its own light: shaders/bodyLight.ts)
   vec3 lit = vec3(a.r, b.g, e.b) * crease;
-  if (!person && centre.a < 0.995) { // wet ground: what stands over it, mirrored (round 113: shaders/wetReflect.ts)
+  bool burning = abs(centre.a - ${BURNING}) < 0.006; // (stoneGaze.ts)
+  if (!person && !burning && centre.a < 0.995) { // wet ground: what stands over it, mirrored (round 113: shaders/wetReflect.ts)
     vec4 mirrored = wetReflect(uv, (1.0 - centre.a) / 0.08, bayer4(cell) + 0.5);
     lit = mix(lit, mirrored.rgb, mirrored.a);
   }
@@ -246,7 +247,7 @@ void main() {
   if (uGaze.x > 0.0) { // a petrifying gaze: his sight is a light, stopped by what stands in it (2026-12-22: shaders/stoneGaze.ts)
     float deep = texture(tDepth, uv).x;
     vec3 ray = (uCamWorld * vec4(contactView(uv, min(deep, 0.99995)), 1.0)).xyz - uCamPos;
-    if (deep < 0.9999) lit = gazeLight(lit, uv, uCamPos + ray, person);
+    if (deep < 0.9999) lit = gazeLight(lit, uv, uCamPos + ray, person, burning);
     gazed = gazeShafts(ray, bayer4(cell) + 0.5) + gazeBeams(ray, dot(lit, LUMA));
   }
   vec3 seen = faint(hurt(lit * fog.a + fog.rgb + gazed, uv), uv);

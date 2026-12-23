@@ -4625,6 +4625,11 @@ The gaze and the hall, both asked by the author the same day; `docs/creature_mod
 - **His fire on the ground is lava** (`render/yaddithGho/lava.ts`), not the burning oil every other line of fire leaves. Picture alone: where
   it hurts, how much and how long are as they were. Oil in the lantern's light is as pale for the others who leave it (Yeb, Joseph Curwen,
   the investigator's own flasks); I did not touch theirs.
+- **His sight spares whatever burns, dull red too.** It told fire by its brightness, and turned the dark crust of his own lava to ash. By
+  then the realm's grade and the glow about bright things have thinned a colour, so his lava and the fire in the joints carry a mark in the
+  picture's alpha (`BURNING`, `render/shaders/stoneGaze.ts`), as a body and wet ground do.
+- **Nothing is cut from him**, though his sheet had the trunk and four tentacles capped for a killing cut: he dies his own death, and the
+  rule for those (`gore` in `data/bossDeaths.ts`, asked for) is a blade only where the tale has a blade or a tearing.
 - **A hall may have a look of its own** (`data/hallLooks.ts`): grade, sky, mist, air and the most of the night's dark it lies in. His is the
   first. Under the open sky in the deep of the night, where a new game begins, it was nearly black.
 - **The people of stone and the crypt's masonry are made in code**, as every mesh but the listed ones is: no new asset.

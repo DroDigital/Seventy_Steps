@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { CRYPT } from '../../data/yaddithGho';
 import { NOISE_GLSL } from '../shaders/common';
+import { BURNING } from '../shaders/stoneGaze';
 import { worldUniforms } from '../worldMaterial';
 
 /** The colour of rock as hot as `t`: black below 0.1, red, orange, and white from 1.2. */
@@ -31,6 +32,7 @@ void main() {
 const FRAG = /* glsl */ `
 uniform float uTime;
 uniform float uBurn; // how it burns now: 1 at rest
+uniform float uMarkCharacters;
 varying vec2 vHeat;
 varying vec3 vAt;
 ${NOISE_GLSL}
@@ -43,14 +45,14 @@ void main() {
   float t = vHeat.x * (0.62 + 0.5 * slow + 0.34 * churn) * uBurn;
   t *= 1.0 - 0.5 * smoothstep(0.5, 0.75, skin) * (1.0 - smoothstep(0.75, 1.05, t));
   t *= 1.0 - 0.45 * vHeat.y * vHeat.y;
-  gl_FragColor = vec4(heatColour(t), 1.0);
+  gl_FragColor = vec4(heatColour(t), uMarkCharacters > 0.5 ? ${BURNING} : 1.0); // (marked: his sight turns no fire to stone)
 }`;
 
 let material: THREE.ShaderMaterial | null = null;
 const burn = { value: 1 };
 
 /** What the fire itself is drawn with. */
-export const emberMaterial = (): THREE.ShaderMaterial => (material ??= new THREE.ShaderMaterial({ uniforms: { uTime: worldUniforms.uTime, uBurn: burn }, vertexShader: VERT, fragmentShader: FRAG }));
+export const emberMaterial = (): THREE.ShaderMaterial => (material ??= new THREE.ShaderMaterial({ uniforms: { uTime: worldUniforms.uTime, uMarkCharacters: worldUniforms.uMarkCharacters, uBurn: burn }, vertexShader: VERT, fragmentShader: FRAG }));
 
 /** Lays how the fire burns now: `fury` 0 at rest, 1 at its height. */
 export function burnAt(time: number, fury = 0): void {

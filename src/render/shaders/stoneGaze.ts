@@ -14,6 +14,9 @@ const { light, shafts, beams, crust, colour, chalk } = STONE_GAZE;
 const f = (n: number): string => n.toFixed(4);
 const v3 = (c: readonly number[]): string => `vec3(${c.map(f).join(', ')})`;
 
+/** The alpha by which the post pass knows what burns by itself (his lava, the fire in the joints), between a body's mark, 0.75, and wet ground's, from 0.92 up. */
+export const BURNING = 0.905;
+
 export const STONE_GAZE_GLSL = /* glsl */ `
 #define GAZE_STEPS 8
 uniform vec4 uGaze; // how strong his sight shines (0: there is none), how pale what it lies on goes, how thick it stands in the dust, how far a stare is bent (0..1)
@@ -81,8 +84,8 @@ float gazeStreaks(vec3 v) {
   return mix(1.0, smoothstep(0.28, 0.74, n) * 1.75, ${f(shafts.broken)});
 }
 
-// What his sight does to the thing at uv (lit: the picture there; p: where it is in the world).
-vec3 gazeLight(vec3 lit, vec2 uv, vec3 p, bool person) {
+// What his sight does to the thing at uv (lit: the picture there; p: where it is in the world; burning: marked so, BURNING).
+vec3 gazeLight(vec3 lit, vec2 uv, vec3 p, bool person, bool burning) {
   vec3 v = p - uGazeEye;
   float falls = gazeFalls(v);
   if (falls <= 0.001) return lit;
@@ -92,7 +95,7 @@ vec3 gazeLight(vec3 lit, vec2 uv, vec3 p, bool person) {
   float open = gazeOpen(p + back * 0.12 + n * 0.06, !person);
   float k = falls * open;
   float l = dot(lit, LUMA);
-  float burns = smoothstep(0.3, 0.62, lit.r - lit.b); // fire is nothing he can turn to stone
+  float burns = burning ? 1.0 : smoothstep(0.3, 0.62, lit.r - lit.b); // fire is nothing he can turn to stone
   float went = k * smoothstep(0.0, 0.35, face + (person ? 0.0 : 0.12)) * (1.0 - burns);
   if (!person) lit = mix(lit, ${v3(chalk)} * l * 1.12, uGaze.y * went); // a body keeps its own colours: the investigator's own stone is laid on them (shaders/figureStone.ts)
   float grain = 0.72 + 0.56 * textureLod(uGazeGrain, p.xz * 0.19 + p.y * 0.14, 0.0).r; // so light on a face in the dark is on something

@@ -18,9 +18,13 @@ import { fogOf } from '../src/render/volumetricFog';
 import { ANOMALY_HUES, luma, rgbToHsv } from '../src/render/palette';
 import { gradeTint, gradeTints } from '../src/render/realmPalette';
 import { lookAt } from '../src/render/realmLook';
+import { BURNING } from '../src/render/shaders/stoneGaze';
+import { worldUniforms } from '../src/render/worldMaterial';
 import { aboutCrypt, cryptOf, isCrypts, within } from '../src/render/yaddithGho/crypt';
+import { emberMaterial } from '../src/render/yaddithGho/embers';
 import { layFlags, fireUnder } from '../src/render/yaddithGho/floor';
 import { hallPieces, type HallPieces } from '../src/render/yaddithGho/hall';
+import { lavaPool } from '../src/render/yaddithGho/lava';
 import { stonework } from '../src/render/yaddithGho/mason';
 import { standingStone } from '../src/render/yaddithGho/standingStone';
 import { layWall, WALL, WALL_SIDES } from '../src/render/yaddithGho/walls';
@@ -251,6 +255,17 @@ describe('the lava that runs out of it', () => {
       b.g.ecs.c.hazard.get(pool)!.life = 20;
       views.update(0, 1);
       expect(drawn.scale.y).toBeLessThan(hot * 0.5);
+    }
+  });
+
+  it('is marked, as the fire in the joints is, so that his sight turns neither to ash; and the mark is read as nothing else', () => {
+    const kept = Math.round(BURNING * 255) / 255; // as the picture holds it
+    expect(Math.abs(kept - BURNING)).toBeLessThan(0.006); // (within what the post pass takes for it)
+    expect(kept).toBeGreaterThan(0.9); // below it, a body
+    expect(kept).toBeLessThan(0.92 - 0.006); // from there up, wet ground
+    for (const m of [lavaPool(1).material as THREE.ShaderMaterial, emberMaterial()]) {
+      expect(m.fragmentShader).toContain(`uMarkCharacters > 0.5 ? ${BURNING}`);
+      expect(m.uniforms.uMarkCharacters).toBe(worldUniforms.uMarkCharacters);
     }
   });
 });
