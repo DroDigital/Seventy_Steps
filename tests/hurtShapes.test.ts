@@ -39,8 +39,8 @@ const modelOf = (id: string): CreatureModel => {
   return parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
 };
 const shaped = files.filter((id) => !HURT_DATA[id]?.keep);
-/** Colossi with no room among their legs (2026-12-13): the Dunwich Horror's egg hangs low over two dozen legs "like hogsheads" packed side by side, its trunks about them, so nothing is clear within its band. Rhan-Tegoth's globe hangs as low between his six limbs, and the hide he feeds on under it (2026-12-22). */
-const SOLID = ['dunwich_horror', 'rhan_tegoth'];
+/** Colossi with no room among their legs (2026-12-13): the Dunwich Horror's egg hangs low over two dozen legs "like hogsheads" packed side by side, its trunks about them, so nothing is clear within its band. Rhan-Tegoth's globe hangs as low between his six limbs, and the hide he feeds on under it (2026-12-22). Hastur's robe is closed to the ground all round (2026-12-23). */
+const SOLID = ['dunwich_horror', 'rhan_tegoth', 'hastur'];
 
 /** The parts a morph puts away (the meta's `hides`), as the bake reads them: [morph's index, the capsules hidden, the capsule they are drawn into]. */
 function hidesOf(model: CreatureModel): [number, number[], number][] {
@@ -222,11 +222,13 @@ describe('the simulation reads the picture\'s clip and frame', () => {
   it("a change of phase is struck as its picture lays it on: the phase before until its `phase` act's swap, the new one after (2026-12-13)", () => {
     const swapped = shaped.filter((id) => hurtShape(id)!.swap !== undefined);
     expect(swapped, 'Wilbur Whateley changes at his act').toContain('wilbur_whateley');
-    for (const id of swapped) {
-      const [model, s] = [modelOf(id), hurtShape(id)!];
-      const act = [...model.clips.values()].find((c) => clipBase(c.name) === 'phase' && c.markers.swap)!;
-      expect(s.swap, id).toBe(act.markers.swap![0]);
+    expect(swapped.filter((id) => Object.keys(hurtShape(id)!.swaps ?? {}).length > 1), 'Hastur changes twice, each time at an act of its own (2026-12-23)').toContain('hastur');
+    const acts = swapped.flatMap((id) => [...modelOf(id).clips.values()].filter((c) => clipBase(c.name) === 'phase' && c.markers.swap).map((act) => [id, act] as const));
+    for (const [id, act] of acts) {
+      const s = hurtShape(id)!;
       const stage = Math.max(1, clipStage(act.name)); // the phase it opens: the second, or a later one whose own act it is (`phase@2`: 2026-12-22, the High Priest's lamp)
+      const swap = s.swaps?.[stage] ?? s.swap!;
+      expect(swap, id).toBe(act.markers.swap![0]);
       const { g, e } = held(id, null);
       const f = g.ecs.c.fight.get(e);
       expect(f, `${id} fights in phases`).toBeDefined();
@@ -234,13 +236,13 @@ describe('the simulation reads the picture\'s clip and frame', () => {
       const later = s.clips.get(`idle@${stage}`)!;
       const before = staged((n) => s.clips.get(n), 'idle', stage - 1);
       expect(later, `${id} has an idle of the phase it opens`).toBeDefined();
-      for (const [after, clip] of [[0, before], [s.swap! - 1, before], [s.swap!, later], [s.swap! + 200, later]] as const) {
+      for (const [after, clip] of [[0, before], [swap - 1, before], [swap, later], [swap + 200, later]] as const) {
         f!.frames = 500 + after;
         expect(hurtPose(g, e, s).clip === clip, `${id} ${after} frames into its phase ${stage + 1}`).toBe(true);
       }
       const opening = { move: 'priest_slip', frames: 190, untouched: 150 };
       f!.stood = { x: 0, z: 0, yaw: 0, frames: 500, opening }; // (2026-12-22) entered at once with the phase before, whose own new body an opening move holds: its act waits for that
-      for (const [after, clip] of [[190, before], [190 + s.swap! - 1, before], [190 + s.swap!, later]] as const) {
+      for (const [after, clip] of [[190, before], [190 + swap - 1, before], [190 + swap, later]] as const) {
         f!.frames = 500 + after;
         expect(hurtPose(g, e, s).clip === clip, `${id} ${after} frames into both its phases`).toBe(true);
       }

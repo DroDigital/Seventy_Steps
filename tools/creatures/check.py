@@ -176,7 +176,7 @@ def main():
         import formcheck as veilcheck
         veilcheck.crossings(work, mod, sk, mod.ribbons(sk), say)
     cloth, soft = tuple(getattr(mod, 'CLOTH', ())), tuple(getattr(mod, 'SOFT_PARTS', ()))
-    for name, pairs in ([] if form else selfhit.measure_kept(work, sk, lod, list(mod.PARTS), posed, cloth=cloth, soft=soft).items()):  # nothing passes through its own body (§12)
+    for name, pairs in ([] if form else selfhit.measure_kept(work, sk, selfhit.firm(mod, lod), list(mod.PARTS), posed, cloth=cloth, soft=soft).items()):  # nothing passes through its own body (§12)
         loose = set(getattr(mod, 'LOOSE_PARTS', ()))  # (2026-12-20: said and left out, as build.py does; before, this called them faults)
         unseen = [k for k, r in pairs.items() if set(k) & loose and r[0] > selfhit.limit(k, cloth, soft)]
         if unseen:

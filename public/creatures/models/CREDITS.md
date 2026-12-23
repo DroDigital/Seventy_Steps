@@ -343,3 +343,13 @@ Universal License"; no credit is required). The author's painted frames (public/
   01a29fc3-23f8-7c60-b9d8-71e83b633ce2; hide task 01a29fc3-3ec3-749d-9907-35882b9a50b4, part `p1`, GLB export
   01a29fc5-5432-752c-87e1-6676a2955538; none rigged by Tripo), their joining, skeleton, weights, morphs, clips, blows, paint and hurt
   bake made in this repository (docs/creature_models/rhan_tegoth.md).
+- `hastur.s7m` (Phase 18c, 2026-12-23): Hastur, his robe with its hood, strip of torn cloth, sleeve, hand, face and clasp
+  generated with Tripo AI on the author's account from the sheet's prompts (text to model; body task
+  01a2a06a-c644-70dd-b47f-918f9c942089, gen `a1`, GLB export 01a2a06c-241e-7cd7-84a7-6ef477836572; strip task
+  01a2a06e-36f3-7efc-b1b9-b5447d5628e5, part `p2`, GLB export 01a2a06f-56e0-741c-ab55-e75bd677e310, laid many times; sleeve task
+  01a2a06e-3e20-71ef-b03d-29776dcb79d8, part `p2`, GLB export 01a2a06f-5a0c-79cd-94ce-e54a35164e62, set twice; hand task
+  01a2a070-0e6c-799a-b03f-42f9b271cc21, part `p3`, GLB export 01a2a070-e468-7c5a-a3ee-b1571eafbec6, set twice; face task
+  01a2a06e-4190-7000-8849-189b9760b5d3, part `p2`, GLB export 01a2a06f-b493-7a87-a302-d9f6172c5ab9; clasp task
+  01a2a06b-4445-71c4-8326-aaa5440d30cc, part `p1`, GLB export 01a2a06c-c99d-7dda-87df-a81782415cbc; none rigged by Tripo), their
+  cutting and joining, the Sign on the clasp, skeleton, weights, morphs, clips, blows, paint and hurt bake made in this
+  repository (docs/creature_models/hastur.md).

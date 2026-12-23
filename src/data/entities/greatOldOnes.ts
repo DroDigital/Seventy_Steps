@@ -35,10 +35,11 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
   {
     id: 'hastur', name: 'Hastur', source: 'The Whisperer in Darkness', regions: ['yuggoth'], canonLooks: false, voice: 'whisper',
     sprite: { silhouette: 'spectre', palette: 'sand', scale: 8, eyes: 0, tentacles: 6 },
+    model: { asset: 'hastur', over: 0.4 }, // the King in Yellow: a mantle of yellow tatters seven metres high with nobody in it, a dark in its hood where a pale face rises at half his strength, and at a fifth the mantle parted on what is within (docs/creature_models/hastur.md, 2026-12-23, Phase 18c)
     ...scripted('boss', { ...phases(
       ph(1, { hastur_name: 2, hastur_tatters: 1, hastur_sign: 2, hastur_hali: 1 }, { hooks: ['camera_warp'] }),
-      ph(0.5, { hastur_mask: 1, hastur_tatters: 2, hastur_sign: 2, hastur_carcosa: 1, hastur_king: 1 }, { hooks: ['camera_warp', 'darkness'] }),
-      ph(0.2, { hastur_name: 2, hastur_sign: 2, hastur_star: 1, hastur_stride: 1, hastur_carcosa: 1, hastur_hali: 1 }, { hooks: ['camera_warp', 'darkness', 'time_skip'] }),
+      ph(0.5, { hastur_mask: 1, hastur_tatters: 2, hastur_sign: 2, hastur_carcosa: 1, hastur_king: 1 }, { hooks: ['camera_warp', 'darkness'], settles: 150 }), // (a face rises in the hood and is drawn straight on its 140th frame)
+      ph(0.2, { hastur_name: 2, hastur_sign: 2, hastur_tatters: 1, hastur_star: 1, hastur_stride: 1, hastur_carcosa: 1, hastur_hali: 1 }, { hooks: ['camera_warp', 'darkness', 'time_skip'], settles: 150 }), // (the mantle is parted, wide on its 128th)
     ), called: true }),
     stats: st(7700, 2000, 81, 3, 8, 16), drops: { echoes: 20000 }, insightOnSight: 4, // (round 60: damage 90, which cost the balance bot 1.19 lives where a person first meets it) (2026-11-29 calibration: health 7200 to 7700, damage 78 to 81; its heaviest blow under 30% of a person there)
   },

@@ -151,7 +151,7 @@ export const FR_BLOWSMORE: StoryTable = {
     "The light dies, and the Sign is shown you in the dark. Break its sight at once.": "La lumière meurt, et le Signe vous est montré dans le noir. Rompez sa vue aussitôt.",
     "Carcosa drifts after you in two banks. Keep out of them.": "Carcosa dérive après vous en deux bancs. Restez-en dehors.",
     "The King's tatters run round the walls, slow to gather. Come in toward him until they pass.": "Les haillons du Roi courent autour des murs, lents à se rassembler. Rapprochez-vous de lui jusqu'à ce qu'ils soient passés.",
-    "Aldebaran's light comes down where you stand. Do not be there.": "La lumière d'Aldébaran descend là où vous êtes. N'y soyez pas.",
+    "The mantle opens, and Aldebaran's light pours straight out of it at you. Do not be there.": "Le manteau s'ouvre, et la lumière d'Aldébaran s'en déverse droit sur vous. N'y soyez pas.",
     "He is upon you, and his name is spoken. Steady yourself, and strike.": "Il est sur vous, et son nom est prononcé. Reprenez-vous, et frappez.",
   },
   zkauba: {
