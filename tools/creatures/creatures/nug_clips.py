@@ -4,9 +4,8 @@ vertical maw parted by two lips that swing out at its sides, a red throat inside
 in uneven pulses, never twice alike in a loop, the throat swelling behind each, the flanks' folds and the back's knots rising and settling
 after; the two forelimbs take its weight by turns, the one bearing the more bending under it. Walking, each forefoot is set down and buries
 the bulk's weight on its claws before the hind leg of its side follows; the turn is a three-point pivot, one limb lifted at a time while
-three bear it. At half its health the maw folds almost shut and the feelers draw in (`phase`; nug_writhe.py), heard and bled; `arrive` is
-its cutscene's (cutscenesDeep.ts `nug`): the mound breathing, a heave at 1.2 s, the throat at 1.8 s and the groan at 3.5 s. Its blows are
-nug_blows.py, its stagger and death nug_fall.py; its feelers, eye stalks and hung tentacles move through every clip (nug_writhe.py). All
+three bear it. At half its health the maw folds almost shut and the feelers draw in (`phase`; nug_writhe.py), heard and bled. Its arrival is
+nug_arrive.py, its blows nug_blows.py, its stagger and death nug_fall.py; its feelers, eye stalks and hung tentacles move through every clip (nug_writhe.py). All
 of the staging is invented to fit, and listed in the sheet.
 
 Channels are jointed.py's: `handL` and `handR` are the wrists, `footL` and `footR` the ankles; the carried pose is the module's base. A lip
@@ -281,38 +280,12 @@ def phase(sk, mod):
     return c
 
 
-def arrive(sk, mod):
-    """Its arrival (cutscenesDeep.ts `nug`, begun 0.1 s in): the mound breathing, low and drawn in, the maw shut; at 1.2 s a heave, the
-    maw gaping and the folds thrown out as the ground erupts; at 1.8 s the throat swelling on the croak; at 3.5 s it rises onto its
-    forelimbs and the maw opens on the groan, the feelers lifting (nug_writhe.py), and it settles."""
-    low = dict(hips=(0.0, -0.2, -0.06), hips_rot=(4, 0, 0), chest=(3, 0, 0), head=(4, 0, 0), **gape(SHUT), scale_throat=ONE * 0.9)
-    heave = dict(hips=(0.0, 0.02, 0.06), hips_rot=(-3, 0, 0), chest=(-3, 0, 0), head=(-4, 0, 0), **gape(14.0), scale_throat=ONE * 1.1,
-                 scale_foldL=np.array([1.2, 1.06, 1.12]), scale_foldR=np.array([1.2, 1.06, 1.12]))
-    c = act('arrive', 300, [
-        (6, 'smooth', low),
-        (30, 'smooth', dict(low, hips=(0.0, -0.15, -0.05), **gape(3.0))),
-        (54, 'smooth', dict(low, hips=(0.0, -0.21, -0.06))),
-        (66, 'out', heave),  # 1.2 s: the heave as the ground erupts
-        (86, 'smooth', dict(low, hips=(0.0, -0.1, 0.0), **gape(4.0), scale_throat=ONE * 1.0)),
-        (102, 'out', dict(low, hips=(0.0, -0.08, 0.0), head=(-2, 0, 0), **gape(6.0), scale_throat=ONE * 1.3)),  # 1.8 s: the croak
-        (124, 'smooth', dict(low, hips=(0.0, -0.1, 0.0), **gape(2.0), scale_throat=ONE * 0.95)),
-        (176, 'smooth', dict(hips=(0.0, -0.06, 0.0), hips_rot=(2, 0, 0), **gape(2.0))),
-        (204, 'out', dict(hips=(0.0, 0.08, -0.04), hips_rot=(-5, 0, 0), spine=(-3, 0, 0), chest=(-5, 0, 0), head=(-8, 0, 0), **gape(16.0),
-                          scale_throat=ONE * 1.2, beak1=(-6, 0, 0), beak2=(-8, 0, 0))),  # 3.5 s: the groan
-        (236, 'smooth', dict(hips=(0.0, 0.06, -0.03), hips_rot=(-4, 0, 0), chest=(-4, 0, 0), head=(-6, 0, 0), **gape(13.0), scale_throat=ONE * 1.12)),
-        (270, 'smooth', dict(**gape(3.0), hips=(0.0, 0.01, 0.0))),
-    ], sk, mod)
-    c.mark(cry=204, snd_heave=64)
-    for limb in CONTACTS:
-        c.plant(limb, 0, 300)
-    return c
-
-
 def clips(sk, mod):
+    import nug_arrive as come
     import nug_blows as blows
     import nug_fall as fall
     import nug_writhe as writhe
     carried = [idle(sk, mod), walk(sk, mod), run(sk, mod), turn(sk, mod)]
     carried += [make(sk, mod) for make in (hurt_front, hurt_back, hurt_left, hurt_right)]
-    acts = [phase(sk, mod), arrive(sk, mod)]
+    acts = [phase(sk, mod), come.arrive(sk, mod)]
     return writhe.writhed(sk, carried + acts + [make(sk, mod) for make in (*fall.made(), *blows.made())])

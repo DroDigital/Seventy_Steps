@@ -284,4 +284,5 @@ def clips(sk, mod):
                                   throw.charles_vial)]
     second = [fall.death, fingered(fall.charles_curse), fingered(throw.charles_vials)]
     out = [make(sk, mod) for make in both] + [staged(make)(sk, mod) for make in both] + [late(make)(sk, mod) for make in second]
-    return out + [phase(sk, mod), speak(sk, mod)]
+    import charles_le_sorcier_arrive
+    return out + [phase(sk, mod), speak(sk, mod), fingered(charles_le_sorcier_arrive.arrive)(sk, mod)]

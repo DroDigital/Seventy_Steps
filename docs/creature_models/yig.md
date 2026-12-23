@@ -135,8 +135,10 @@ His blows (every wing motion here is `yig_wingbeat.py`'s layer over the clip):
 - **The slither** draws the front of the turn up and thrusts it ahead as the ram, the head folded back.
 - **The rattle** buzzes before the jaw opens on the fork, the flared wings trembling with it.
 
-At half his health he recoils into a low open coil, the tail freed and buzzing, the wings unfurling. His arrival rears him up out
-of the grass on the hiss, the wings unfolding from his back. He dies slack from the head down and topples forward over the coil,
+At half his health he recoils into a low open coil, the tail freed and buzzing, the wings unfurling. **His arrival** (`arrive`, 456 frames, begun with the scene; remade 2026-12-23, `yig_arrive.py`): he lies under the grass, the brow
+and the wings' tips in it, and only the rattle is heard; the head comes up on the hiss, then all the rest, "the undulant bulk of a gigantic
+head and shoulders fumbling slowly toward her", higher than it should go and never still, the claws feeling for who is there. It finds you
+and stops; the rattle begins again; and he bends down to you over his coil. He dies slack from the head down and topples forward over the coil,
 the wings slumping and folding, the tail settling last.
 
 The paint is one hide, the torso part's (`yig_paint.py`). Above the waist its own texture. Below it the coil and the tail wear

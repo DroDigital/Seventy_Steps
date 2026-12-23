@@ -60,4 +60,16 @@ describe('a body never seen whole', () => {
     fillShown(blur, shown, 1, rows, 0);
     expect(rows[AT + 1]).toBe(-2); // open on the wind-up
   });
+
+  it('draws nothing of a body in a lapse of its clip, and all it would have after it', () => {
+    const polyp: Unseen = { hidden: [false, true], body: 0.7, shows: new Map([['arrive', [[0, 0, 0, 99, 99, 1]]]]), lapses: new Map([['arrive', [[10, 12, 20, 24]]]]) };
+    const shown = new Float32Array(2), at = (frame: number): number => showBody(polyp, shown, [{ clip: 'arrive', frame }], Infinity, 0);
+    expect(at(5)).toBeCloseTo(0.3);
+    expect(at(15)).toBe(1);
+    expect(shown[0]).toBe(0); // (its parts with it)
+    expect(at(22)).toBeCloseTo(1 - 0.7 * 0.5);
+    expect(at(40)).toBeCloseTo(0.3);
+    expect(shown[0]).toBe(1);
+    expect(showBody(polyp, shown, [{ clip: 'idle', frame: 15 }], Infinity, 0)).toBeCloseTo(0.3); // no other clip's
+  });
 });

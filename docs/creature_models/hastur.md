@@ -160,8 +160,10 @@ or wound round a heap (`hastur_cloth.py`, `hastur_solve.py`), and the end of eve
 goes through him goes through his cloth one strip after another. At rest all of it stops at once, now and then, for half a
 second.
 
-- **Lifted up** (`arrive`, 372 frames): a heap of yellow cloth with its strips wound round it, drawn up from the inside
-  fold after fold, the hood last; and it bends to you.
+- **Lifted up** (`arrive`, 424 frames; `hastur_arrive.py`): a heap of yellow cloth with its strips wound round it, drawn up from the
+  inside fold after fold, the hood last; and it bends to you. Then (2026-12-23) he straightens, his tatters flap all down him with no wind
+  ("Where flap the tatters of the King"), and he holds the Sign out to you on his open palm and puts it back: Chambers's question,
+  "Have you found the Yellow Sign?" Lovecraft only names him, beside "the Yellow Sign"; the rest is Chambers's or invented.
 - **The tatters** go out one after another, from behind his right hand round before him to behind his left, in the thirty
   frames in which the blow goes round, and crack at their ends.
 - **The Sign** is lifted off his breast, turned, and shown to you on a flat palm; he puts it back.

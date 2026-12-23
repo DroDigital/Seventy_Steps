@@ -273,7 +273,8 @@ def base(sk, mod=None, hang=True, stage=0):
 
 def solve(sk, ch):
     rot, pos, said = limbs(sk).solve(sk, ch)
-    return bokrug_weed.hung(sk, rot, pos), pos, said
+    ground = float(ch.v('ground')[0]) if 'ground' in ch else 0.0  # (how high it is under him; lower the while he comes up from under it)
+    return bokrug_weed.hung(sk, rot, pos, floor=0.05 + ground), pos, said
 
 
 def clips(sk):

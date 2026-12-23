@@ -98,7 +98,10 @@ French and Spanish with it; not voiced). His balance after them is in "Proof".
 
 **His arrival** is the scene he had (data/cutscenesRest.ts: the cold, the frost off him, his name), and his jaw now moves to his
 line ("Forgive the cold, señor...") by his voice's loudness. He comes into view by the picture's dither: he does not rise out of the
-ground.
+ground. **What his body does in it** (`arrive`, 436 frames, 2026-12-23): turned from his caller, two fingers of the left hand on the right
+wrist, counting a pulse that stopped eighteen years ago; his head comes round before he does; he settles the pince-nez and bows, his hand
+on his breast; the hand is offered, trembling, and he remembers "the ice-coldness and shakiness" of it and takes it back. (The pulse is
+invented.)
 
 **His phase** at half his health: `phase` laid over whatever he is doing; the halo in the colour of his blows grows about him, as
 about his picture.

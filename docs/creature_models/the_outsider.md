@@ -64,6 +64,11 @@ was enough to disturb my balance; so that I had to stagger forward several steps
 rises toward its face and stops short of it, shaking, and it pitches forward after it, the arms out to keep from falling; then sinks
 back into its stoop.
 
+**Its arrival** (`arrive`, 440 frames, 2026-12-23; begun with the scene): "Something is climbing up out of the dark." It has climbed all
+its life; at the tower's top it comes out on "nothing less than the solid ground". The right paw comes up out of the ground and takes
+hold, then the left; the bald head, bowed; it drags itself out, gets a knee and its feet under it, and stands, staggering; and it puts
+out its paw, "the rotting outstretched paw", and lets it fall. (Its coming out of *this* ground is invented; the paw is the tale's.)
+
 ## Its blows (as decided)
 
 Each on its move's frames from the game; what strikes is within 0.15 m of the game's hit sphere on every frame the blow is open

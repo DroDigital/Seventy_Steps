@@ -224,6 +224,7 @@ def staged(make, k, named=False):
 def clips(sk, mod):
     """His clips: what both his phases play made for each (`<clip>@1`: the dead man held up by will); what only one of them plays made
     for it (his module's STAGES); and the change between them (dr_munoz_pump.phase)."""
+    import dr_munoz_arrive as come
     import dr_munoz_blows as blows
     import dr_munoz_cold as cold
     import dr_munoz_fall as fall
@@ -234,7 +235,7 @@ def clips(sk, mod):
         return fall.stagger(sk, mod).layer(reachable(mod, sk))
     stagger.__name__ = 'stagger'
     both = (idle, run, turn, hurt_front, hurt_back, hurt_left, hurt_right, stagger, *blows.blows(), cold.munoz_ammonia)
-    out = [staged(make, 0)(sk, mod) for make in (*both, walk, pump.phase, speak)]
+    out = [staged(make, 0)(sk, mod) for make in (*both, walk, pump.phase, speak, come.arrive)]
     out += [staged(make, 1, True)(sk, mod) for make in (*both, labour_walk)]
     out += [staged(make, 1)(sk, mod) for make in (fall.death, cold.munoz_thaw)]
     return out

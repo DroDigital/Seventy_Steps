@@ -1,9 +1,7 @@
 """
-Bokrug broken, come, woken and fallen (docs/creature_models/bokrug.md; the acts are docs/PHASE_CHANGES.md's kind), all of it invented to fit:
+Bokrug broken, woken and fallen (docs/creature_models/bokrug.md; his coming is bokrug_arrive.py; the acts are docs/PHASE_CHANGES.md's kind), all of it invented to fit:
 
     stagger   the head is knocked round and down, a shoulder goes from under him, the tail lashes; he heaves it all back up
-    arrive    he lies as his idol lay, his chin on the ground, and might be stone; the eyes come up out of the head and it croaks; on the long
-              call he draws himself up on his forelegs, the fin half raised, and lets himself down again with his face on you
     phase     half his life gone and the lake come up to him: he stops, all but stone again; it strains and shudders in him, the throat
               pumping; it breaks from the jaws, thrown open to the sky, and runs back over him, sea-green stone gone to wet green hide; the
               forefeet are stamped down under him one after the other, the fin goes up spine by spine from the skull, the tail lifts and lashes,
@@ -18,14 +16,10 @@ from math import pi, sin, tau
 
 import numpy as np
 
+import bokrug_arrive as come
+from bokrug_arrive import LYING
 from bokrug_blows import placed
 from bokrug_ways import FIN, TAIL, fins, lifted, lived, reachable, rung, shaken, smooth, strung, tail, told, treads
-
-LYING = {  # as the idol lay: flat to the chin, the jaws shut, the forefeet before him
-    'hips': (0.0, -0.35, -0.04), 'hips_rot': (1, 0, 0), 'spine': (1, 0, 0), 'chest': (4, 0, 0), 'neck': (29, 0, 0), 'nape': (17, 0, 0), 'head': (-47, 0, 0),
-    'jaw': (-25, 0, 0),
-    'morph_pouch': (0.0,), 'morph_breath': (0.0,),
-}
 
 
 # ---- broken
@@ -45,61 +39,6 @@ def stagger(sk, mod, stage):
     lived(c)
     treads(c, mod, {'handR': [(1, 11, (0.16, -0.22), 0.0, 0.20), (22, 30, (0.0, 0.0), 0.0, 0.20)]})
     return c.layer(reachable(mod, sk, c)).mark(handR=[11, 30])
-
-
-# ---- his coming
-
-def arrive(sk, mod):
-    croak, call, named = 108, 192, 336  # (the scene's own beats, data/cutscenesDeep.ts, from where this clip begins in it)
-    c = told('arrive', sk, mod, 400, 0)
-    lying = {**placed(c, {**LYING, 'morph_eyes': (0.95,)}), **tail((0.0, -3.0), (0.0, 0.0))}
-    wakes = {**lying, **placed(c, {'morph_eyes': (0.0,), 'jaw': (-24, 0, 0)})}
-    croaks = placed(c, {'hips': (0.03, -0.33, -0.02), 'hips_rot': (0, 0, 0), 'spine': (0, 0, 0), 'chest': (1, 0, 0), 'neck': (9, 0, 0), 'nape': (5, 0, 0),
-                        'head': (-20, 0, 0), 'jaw': (-6, 0, 0)}
-                    ) | tail((2.0, 5.0), (0.5, 1.0)) | fins(0.10)
-    looks = [placed(c, {'hips': (0.05 * m, -0.32, 0.0), 'hips_rot': (0, -1.5 * m, m), 'spine': (0, 1.5 * m, 0), 'chest': (1, 3 * m, 0), 'neck': (6, 8 * m, 0),
-                        'nape': (3, 9 * m, 0),
-                        'head': (-14, 11 * m, -5 * m), 'jaw': (-18, 0, 0)}) | tail((3.0 * m, 9.0 * m), (0.5, 0.5)) | fins(0.05) for m in (-1.0, 0.85)]
-    gathers = placed(c, {'hips': (0.0, -0.34, -0.16), 'hips_rot': (1, 0, 0), 'spine': (1, 0, 0), 'chest': (3, 0, 0), 'neck': (15, 0, 0), 'nape': (8, 0, 0),
-                         'head': (-24, 0, 0), 'jaw': (-23, 0, 0),
-                         'morph_pouch': (0.7,)}) | tail((-2.0, -6.0), (0.0, 1.0)) | fins(0.0)
-    calls = placed(c, {'hips': (0.0, -0.25, -0.06), 'hips_rot': (-7, 0, 0), 'spine': (-6, 0, 0), 'chest': (-5, 0, 0), 'neck': (-18, 0, 0), 'nape': (-13, 0, 0),
-                       'head': (12, 0, 0), 'jaw': (10, 0, 0),
-                       'morph_pouch': (1.1,)}) | tail((-3.0, -10.0), (4.0, 3.0)) | fins(0.62)
-    spent = {**calls, **placed(c, {'neck': (-16, 3, 0), 'nape': (-12, 3, 0), 'head': (16, 4, -4), 'jaw': (0, 0, 0), 'morph_pouch': (0.2,)}),
-             **tail((3.0, 9.0), (3.0, 2.0)), **fins(0.56)}
-    faces = placed(c, {'hips': (0.0, -0.34, 0.06), 'hips_rot': (1, 0, 0), 'chest': (4, -1, 0), 'neck': (13, -2, 0), 'nape': (6, -2, 0), 'head': (-23, -2, 3),
-                       'jaw': (-12, 0, 0),
-                       'morph_pouch': (0.0,)}) | tail((-1.0, -4.0), (0.0, 0.5)) | fins(0.08)
-    strung(c, [(18, 'smooth', 0.0, lying), (croak - 20, 'linear', 0.0, lying), (croak - 9, 'smooth', 0.0, wakes), (croak + 4, 'smooth', 0.5, croaks),
-               (croak + 26, 'smooth', 1.0, looks[0]),
-               (croak + 56, 'smooth', 1.2, looks[1]), (call - 6, 'smooth', 0.6, gathers), (call + 34, 'smooth', 1.2, calls), (call + 74, 'linear', 0.0, calls),
-               (call + 92, 'smooth', 1.0, spent),
-               (named - 8, 'smooth', 1.2, faces), (named + 26, 'smooth', 0.6, {k: 0.8 * v for k, v in faces.items()})])
-
-    def throat(f, ch):
-        """The croak: the throat blown out twice and the jaws sprung by it; and the long call, that shakes him."""
-        for at, much in ((croak, 1.0), (croak + 15, 0.7)):
-            u = (f - at + 3) / 15
-            if 0.0 < u < 1.0:
-                b = sin(pi * u) ** 1.2 * much
-                ch['morph_pouch'] = ch.v('morph_pouch', (0.0,)) + 0.9 * b
-                ch.add('jaw', (12.0 * b, 0.0, 0.0))
-                ch.add('neck', (-3.0 * b, 0.0, 0.0))
-                ch.add('hips', (0.0, 0.012 * b, 0.0))
-        e = smooth(call + 14, call + 30, f) * smooth(call + 90, call + 70, f)
-        ch.add('jaw', (2.6 * e * sin(tau * f / 7.0), 0.0, 0.0))
-        ch.add('head', (1.2 * e * sin(tau * f / 7.0 + 0.8), 1.5 * e * sin(tau * f / 41.0), 0.0))
-        ch['morph_pouch'] = ch.v('morph_pouch', (0.0,)) - 0.45 * smooth(call + 40, call + 74, f) * smooth(call + 92, call + 78, f) + 0.12 * e * sin(tau * f / 7.0)
-        for k, name in enumerate(FIN):
-            ch.add(name, (1.4 * e * sin(tau * f / 23.0 - 0.6 * k), 0.0, 2.2 * e * sin(tau * f / 19.0 - 0.6 * k)))
-    c.layer(throat)
-    lived(c, lambda f: 0.25 * smooth(croak - 30, 14, f) + smooth(croak + 30, croak + 60, f) * (1.0 - 0.8 * smooth(call - 10, call + 10, f) * smooth(named, call + 90, f)))
-    shaken(c, call + 20, call + 66, 0.6, period=7.0)
-    under = {'handL': [(call - 2, call + 14, (-0.24, 0.02), 0.0, 0.22), (call + 108, call + 124, (0.0, 0.0), 0.0, 0.22)],
-             'handR': [(call + 10, call + 26, (-0.24, 0.02), 0.0, 0.22), (call + 122, call + 138, (0.0, 0.0), 0.0, 0.22)]}
-    treads(c, mod, under)
-    return c.layer(reachable(mod, sk, c)).mark(handL=[call + 14, call + 124], handR=[call + 26, call + 138])
 
 
 # ---- the waking
@@ -238,4 +177,4 @@ def death(sk, mod):
 
 
 SHARED = (stagger,)
-OWN = (arrive, phase, death)
+OWN = (come.arrive, phase, death)

@@ -149,8 +149,13 @@ fist raised above its own shoulder in the hold (the right arm bearing it, open) 
 the feelers tucked and the ridge folded over the shut maw; `nug_burst` from the side folds thrown open after the flanks are crushed
 in; `nug_rumble` the rump dropped between the hind feet; `nug_drone` the throat pulsing in a narrow opening while the feelers rise;
 `nug_boils` the back's knots swelling one after another and bursting in pale flecks. The change of phase is a convulsion up the mass,
-the maw folded almost shut and the feelers drawn in (`snd_clench`, `snd_out`); its arrival heaves as the ground erupts (`snd_heave`).
+the maw folded almost shut and the feelers drawn in (`snd_clench`, `snd_out`); its arrival heaves as the ground breaks (`snd_heave`).
 Its sounds are the library's (`fleshStrain`, `deepHeave`): no new recording.
+
+**Its arrival** (`arrive`, 460 frames, begun with the scene; remade 2026-12-23, `nug_arrive.py`). No tale shows Nug or Yeb; both are worshipped
+under the ground, at "the underground shrines of Nug and Yeb", and are never named apart. So the mound is its back, and breathes; the ground
+breaks; the fists come over the edge one after the other and haul the rest out; it turns its head to where its twin is coming up and calls
+to it; and only then brings the maw round and opens it. All of it invented to fit.
 
 **Proof.** `check.py nug` is clean: nothing passes into the body on any clip; its phase and death are said (advisory). Its feelers
 and hung tentacles are loose parts (`LOOSE_PARTS`). The first pound's flank web, the skin drawn between the raised left forelimb and

@@ -171,4 +171,5 @@ def clips(sk, mod):
     from biped_blow import reachable
     more = [fall.stagger(sk, mod).layer(reachable(mod, sk)), fall.death(sk, mod), summon(sk, mod)]
     more += [make(sk, mod) for make in (*blows.blows(), *arts.arts())]
-    return carried + more + [phase(sk, mod), speak(sk, mod)]
+    import keziah_mason_arrive
+    return carried + more + [phase(sk, mod), speak(sk, mod), keziah_mason_arrive.arrive(sk, mod)]

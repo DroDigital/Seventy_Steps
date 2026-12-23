@@ -187,4 +187,5 @@ def clips(sk, mod):
     import black_man_blows as blows
     more = [stagger(sk, mod), death(sk, mod), blackman_regard(sk, mod), blackman_door(sk, mod)]
     more += [make(sk, mod) for make in blows.blows()]
-    return carried + more + [phase(sk, mod)]
+    import black_man_arrive
+    return carried + more + [phase(sk, mod), black_man_arrive.arrive(sk, mod)]
