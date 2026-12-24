@@ -60,13 +60,18 @@ export const LAST_MOVES = {
     nyar_fist: own('crushing_blow', { windup: 48, reach: 2, radius: 1.1 }, 'Its one heavy blow, lifted a breath. Roll as it falls.'),
   },
   other_gods: {
-    othergods_smite: own('slam', { windup: 26, recovery: 14, power: 0.8, follow: 'othergods_smite_2' }, 'They smite twice from above. Roll the first, then the second.'),
-    othergods_smite_2: link('slam', { reach: 1.8, radius: 1.4 }),
-    othergods_scream: own('roar', { windup: 32, active: 26, range: [0, 20] }, "Barzai's scream as he fell upward takes the mind. Steady yourself."),
-    othergods_eclipse: own('aoe_ring', { windup: 54, radius: 3.4 }, 'The moon goes dark and a great ring bursts. Be beyond it, or roll as it breaks.'),
-    othergods_tremor: own('quake', { windup: 30, wave: { width: 0.8 } }, 'A thin ring runs out over the summit. Roll it as it reaches you.'),
-    othergods_fall: own('charge', { windup: 32, height: 0.8 }, 'They fall upon you across the summit. Step aside at the last.'),
-    othergods_spokes: own('eruption', { windup: 34, marks: { pattern: 'spokes', spokes: 8, count: 8, ring: [3, 3], delay: 44 } }, 'The ground breaks in a ring of eight about them. Stand between the marks.'),
+    // §76 reshapes (2026-12-23, Phase 20a; k = 2.842, s = 1.686, a body 5.4 m high and 1.32 m to its rim): every blow a step of the dance. No
+    // blow of its own mass lands before 38 frames (docs/BOSS_WEIGHT.md); the second paw 4.55/2.53 m, a paw and not a wall; the scream Barzai's,
+    // while the sky draws at 2.6 m/s as far as 23.9 m; two feet, two rings, the second faster (13.5 and 16.9 m/s); the fall the same 13.5 m at a
+    // rolling body's 17.2 m/s, picked from where it can land; the symbol's marks 7.39 m out and 1.69 m wide, so that one may stand between them
+    othergods_smite: own('slam', { windup: 38, recovery: 14, power: 1, follow: 'othergods_smite_2', by: 'pawR' }, 'They smite twice from above. Roll the first, then the second.'),
+    othergods_smite_2: link('slam', { reach: 2.7, radius: 1.5, tight: true, by: 'pawL' }),
+    othergods_scream: own('roar', { windup: 32, active: 40, range: [0, 20], pull: { speed: 2.6, range: 8.4 }, by: 'arms', from: 'crown' }, "A man's scream goes up past you, and the sky draws you after it. Walk against it, and steady yourself."),
+    othergods_eclipse: own('aoe_ring', { windup: 54, radius: 3.4, by: 'trunk' }, 'The moon goes dark and a great ring bursts. Be beyond it, or roll as it breaks.'),
+    othergods_tremor: own('quake', { windup: 38, recovery: 10, wave: { width: 0.8 }, follow: 'othergods_tremor_2', by: 'footR' }, 'One foot comes down, and then the other, and a ring runs out from each. Roll them both.'),
+    othergods_tremor_2: link('quake', { windup: 30, power: 0.9, wave: { speed: 10, width: 0.8 }, by: 'footL' }),
+    othergods_fall: own('charge', { windup: 45, active: 41, range: [2, 6.75], height: 0.8, by: 'trunk' }, 'They fall upon you across the summit. Step aside at the last.'),
+    othergods_spokes: own('eruption', { windup: 34, range: [0, 3.35], marks: { pattern: 'spokes', spokes: 8, count: 8, ring: [3.6, 3.6], delay: 44, radius: 1 }, by: 'paws' }, 'The ground breaks in a ring of eight about them. Stand between the marks.'),
   },
   yog_sothoth: {
     yog_ray: own('beam', { windup: 44, shot: 30 }, 'A ray from one of the spheres, long. Do not be on its line.'),

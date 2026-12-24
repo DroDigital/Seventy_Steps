@@ -140,6 +140,17 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     breath: near('gust', 0.9),
     slap: far('splat', 1.3),
   },
+  other_gods: { // (2026-12-23, Phase 20a: it has no voice: a paw through the air and down on the rock, a foot stamped, a long arm dragged, the breath drawn through its snout, its hide let creep, the whole of it rolled over, the dance stopped, and begun again by all of them at once)
+    whoosh: far('neckLash', 0.8),
+    slap: far('cthulhuPaw'),
+    stamp: far('moundCrush', 0.8),
+    drag: near('cthulhuSlop', 0.6),
+    breath: far('trunkBreath', 0.7),
+    creep: near('slime', 0.8),
+    tumble: far('deepHeave'),
+    hush: far('greatGust', 0.6),
+    together: far('moundCrush', 1.4),
+  },
   ghatanothoa: { // (2026-12-22, Phase 17b: the grind of its hide over stone, the wet click of a lid, its skirt let go of the floor, its tentacles' lash and slap, the whole heap of it let down; and the trunk's long breath before its roar)
     grind: near('moundGrind', 0.9),
     lid: near('moundLid'),

@@ -363,3 +363,9 @@ Universal License"; no credit is required). The author's painted frames (public/
   01a2a06b-4445-71c4-8326-aaa5440d30cc, part `p1`, GLB export 01a2a06c-c99d-7dda-87df-a81782415cbc; none rigged by Tripo), their
   cutting and joining, the Sign on the clasp, skeleton, weights, morphs, clips, blows, paint and hurt bake made in this
   repository (docs/creature_models/hastur.md).
+- `other_gods.s7m` (Phase 20a, 2026-12-23): one of the Other Gods, its body, arm and paw generated with Tripo AI on the author's
+  account from the sheet's prompts (text to model; body task 01a2a4e7-777d-76c4-9c17-1780fa5bed11, gen `a5`, GLB export
+  01a2a4ea-03c8-727e-88b7-c36204f20b9f; arm task 01a2a4dd-c0e2-7155-89a7-69193092c0f3, part `p1`, GLB export
+  01a2a4df-fa0b-724b-917e-1f60f3033654, laid four times; paw task 01a2a4e6-b6da-736a-b593-73f6a061ddbd, part `q3`, GLB export
+  01a2a4e9-40d9-7d87-9266-0da36453d30b, set four times; none rigged by Tripo), their joining, the feelers, skeleton, weights,
+  clips, blows, paint and hurt bake made in this repository (docs/creature_models/other_gods.md).

@@ -64,6 +64,7 @@ export const DEEP: Readonly<Record<string, Maker>> = {
       shot({ dur: 2.8, yaw: to(30, 12), dist: to(1.8, 1.4), up: to(0.5, 0.7), look: to(0.7, 0.8), fov: to(54, 46), roll: to(-3, 3), body: true, sway: 0.5 }),
       shot({ dur: 2.4, yaw: to(-40, -18), dist: to(2.4, 1.9), up: to(0.2, 0.5), look: to(0.5, 0.7), fov: to(58, 50), roll: to(3, -2), body: true, sway: 0.5 }),
     ], [
+      { at: 0.1, does: 'arrive' }, // it stands in the riven symbol with one foot lifted, and puts it down late (docs/creature_models/other_gods.md)
       { at: 0.1, fade: 'violet', over: 0.4, set: 'chant', gain: 0.5, pitch: 0.5, caption: 'The cloud on Hatheg-Kla is dancing.', hold: 2.6 },
       { at: 0.5, fade: 'clear', over: 1.8, burst: { kind: 'stars', on: 'target', count: 36 } },
       { at: 1.8, set: 'thunder', gain: 0.6, pitch: 0.6, sound: 'sight', shake: 0.15, burst: { kind: 'runes', on: 'target', count: 16 } },

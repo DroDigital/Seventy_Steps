@@ -142,7 +142,7 @@ export const FR_CREATURESLAST: StoryTable = {
   },
   other_gods: {
     "The Other Gods": "Les Autres Dieux",
-    "The Other Gods, who guard the gods of Earth on Kadath. They are above all gods; they are not at all gods.": "Les Autres Dieux, qui gardent les dieux de la Terre sur Kadath. Ils sont au-dessus de tous les dieux ; ils ne sont en rien des dieux.",
+    "The blind, voiceless, mindless gods of the outer hells, who guard the feeble gods of earth. They dance, and it is not to any music of their own. Barzai the Wise went up to look.": "Les dieux aveugles, sans voix et sans esprit des enfers extérieurs, qui gardent les faibles dieux de la terre. Ils dansent, et ce n'est sur aucune musique à eux. Barzai le Sage est monté voir.",
     "Worse than the gods of earth": "Pires que les dieux de la terre",
     "The Other Gods withdraw into the gulfs that bred them.": "Les Autres Dieux se retirent dans les gouffres qui les ont engendrés.",
   },

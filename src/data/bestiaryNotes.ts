@@ -97,7 +97,7 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   // The outer gods
   azathoth: 'The blind idiot god Azathoth, at the centre of ultimate chaos in a black void. The piping of the flutes is what keeps its dreaming in time.',
   daemon_pipers: 'The two pipers who play for Azathoth, shapeless, flute-voiced. They are the sounds the idiot god hears.',
-  other_gods: 'The Other Gods, who guard the gods of Earth on Kadath. They are above all gods; they are not at all gods.',
+  other_gods: 'The blind, voiceless, mindless gods of the outer hells, who guard the feeble gods of earth. They dance, and it is not to any music of their own. Barzai the Wise went up to look.',
   yog_sothoth: 'Yog-Sothoth is the gate. Yog-Sothoth is the key and the guardian of the gate. Past, present and future are one in Yog-Sothoth, which knows where the Old Ones broke through.',
   umr_at_tawil: "'Umr at-Tawil, the Prolonged of Life, Guardian of the Gate, the one the Silver Key is for: ancient beyond comfort. He opens the last door for those who have paid.",
   ancient_ones: 'The Ancient Ones wait beyond the last gate, at the end of the dream: those who give the key the right to be turned.',

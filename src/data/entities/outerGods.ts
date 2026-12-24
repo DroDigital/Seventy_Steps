@@ -28,9 +28,10 @@ export const OUTER_GODS = tier('outer_god', [
   },
   {
     id: 'other_gods', name: 'The Other Gods', source: 'The Other Gods', regions: ['cloud_summit'], canonLooks: false,
+    model: { asset: 'other_gods', over: 0.6 }, // a black eyeless slug that stands on two short legs and dances: four long arms, blunt paws, a crown of feelers (docs/creature_models/other_gods.md, 2026-12-23, Phase 20a)
     sprite: { silhouette: 'spectre', palette: 'pallid', scale: 6, eyes: 0, tentacles: 4, glow: 'magenta' },
-    ...scripted('brute', phases(ph(1, { othergods_smite: 2, othergods_scream: 1, othergods_eclipse: 1, othergods_tremor: 1 }), ph(0.5, { othergods_smite: 2, othergods_fall: 1, othergods_eclipse: 1, othergods_scream: 1, othergods_tremor: 1, othergods_spokes: 1 }, { hooks: ['darkness'] }))),
-    stats: st(3700, 800, 60, 2.6, 7, 16), drops: { echoes: 6000 }, insightOnSight: 4, // (round 97: health 3250 to 3700, its highest in the tables) (2026-11-29 calibration: health 4600 to 3700; its blows are pinned by their guard costs: its fight shortened instead)
+    ...scripted('brute', phases(ph(1, { othergods_smite: 2, othergods_scream: 1, othergods_eclipse: 1, othergods_tremor: 1 }), ph(0.5, { othergods_smite: 2, othergods_fall: 1, othergods_eclipse: 1, othergods_scream: 1, othergods_tremor: 1, othergods_spokes: 1 }, { hooks: ['darkness'], settles: 156, breaksOff: true }))),
+    stats: st(4600, 800, 60, 2.6, 7, 16), drops: { echoes: 6000 }, insightOnSight: 4, // (2026-12-23, Phase 20a: health 3700 to 4600, recalibrated with its reshaped blows) (round 97: health 3250 to 3700, its highest in the tables) (2026-11-29 calibration: health 4600 to 3700; its blows are pinned by their guard costs: its fight shortened instead)
   },
   {
     id: 'yog_sothoth', name: 'Yog-Sothoth', source: 'The Dunwich Horror', regions: ['spheres'], canonLooks: true,

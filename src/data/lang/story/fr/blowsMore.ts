@@ -199,9 +199,9 @@ export const FR_BLOWSMORE: StoryTable = {
   },
   other_gods: {
     "They smite twice from above. Roll the first, then the second.": "Ils frappent deux fois d'en haut. Roulez sous le premier, puis sous le second.",
-    "Barzai's scream as he fell upward takes the mind. Steady yourself.": "Le cri de Barzai tombant vers le haut prend l'esprit. Reprenez-vous.",
+    "A man's scream goes up past you, and the sky draws you after it. Walk against it, and steady yourself.": "Le cri d'un homme monte devant vous, et le ciel vous entraîne à sa suite. Marchez contre lui, et reprenez-vous.",
     "The moon goes dark and a great ring bursts. Be beyond it, or roll as it breaks.": "La lune s'obscurcit et un grand anneau éclate. Soyez au-delà, ou roulez quand il éclate.",
-    "A thin ring runs out over the summit. Roll it as it reaches you.": "Un anneau fin court sur le sommet. Roulez au travers quand il vous atteint.",
+    "One foot comes down, and then the other, and a ring runs out from each. Roll them both.": "Un pied s'abat, puis l'autre, et un anneau court de chacun. Roulez au travers des deux.",
     "They fall upon you across the summit. Step aside at the last.": "Ils fondent sur vous à travers le sommet. Écartez-vous au dernier moment.",
     "The ground breaks in a ring of eight about them. Stand between the marks.": "Le sol se rompt en un anneau de huit autour d'eux. Tenez-vous entre les marques.",
   },

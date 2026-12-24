@@ -338,7 +338,7 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   // The outer gods
   azathoth: s(undefined, 'rumble', 'bat', 'dieBig', 0.4, 0.5),
   daemon_pipers: s(undefined, 'gust', 'bat', 'dieBreath', 0.8, 0.9),
-  other_gods: s('choral', 'wail', 'shriek', 'dieBig', 0.72, 0.82),
+  other_gods: s(undefined, undefined, 'slime', 'dieSlime', 0.5, 0.62, { othergods_scream: 'shriek' }), // (2026-12-23, Phase 20a: "voiceless": its feet, its paws and its breath are its clips' (creatureFoley.ts); the one shriek is a man's, Barzai's, going up)
   yog_sothoth: s('choral', 'rumble', 'chant', 'dieBig', 0.5, 0.6),
   umr_at_tawil: s('chant', 'choral', 'wail', 'dieBreath', 0.5, 0.6),
   ancient_ones: s('choral', 'chant', 'whisper', 'dieBreath', 0.48, 0.56),
