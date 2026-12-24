@@ -156,6 +156,26 @@ class Pieces:
         return np.clip(((lum[i] * w).sum(1) / max(float(np.median(lum)), 1e-3)) ** power, least, most), (rgb[i] * w[:, :, None]).sum(1)
 
 
+def coloured(cloud, raw, faced, middle, reach=0.3, share=0.75, most=0.12, cast=None, thin=3):
+    """The colours a piece was generated with, at points of it as generated (`raw`, facing `faced`), brought to the brightness `middle` (tripo_colours.py
+    `own`: the author's rule of 2026-12-24), and how light each is about its middle one. A colour stronger than half of `most` is bent over, so that it
+    never passes that: pieces generated apart are of one body then. `cast`: the colour the piece's middle leans to, where what it was made with is not its
+    sheet's (a grey with no lean at all is plain blue under the game's moon); every point is turned by as much, so what differs in it differs still.
+    `cloud` is the piece's points, normals and colours."""
+    import tripo_colours
+    P, N, rgb = (np.asarray(v)[::thin] for v in cloud)
+    col, lum, _ = tripo_colours.own(raw, faced, (P, N, rgb, P), middle, reach=reach, share=share)
+    grey = tripo_colours.luma(col)[:, None]
+    if cast is not None:
+        was = tripo_colours.luma(rgb)[:, None]
+        lean = np.asarray(cast, float) - tripo_colours.luma(cast)
+        col = col + (lean / middle - np.median((rgb - was) / np.maximum(was, 0.05), 0)) * grey
+        grey = tripo_colours.luma(col)[:, None]
+    strong = np.linalg.norm(col - grey, axis=1)
+    drawn = np.where(strong > most / 2, most - (most / 2) ** 2 / np.maximum(strong, 1e-6), strong)
+    return np.clip(grey + (col - grey) * (drawn / np.maximum(strong, 1e-6))[:, None], 0.0, 1.0), lum
+
+
 def _out(P, T):
     """Whether a shell's faces look out of it."""
     c = P.mean(0)
@@ -267,6 +287,12 @@ class Laid:
         d, i = cKDTree(shell.place(q)).query(p, k=4)
         w = 1.0 / (d + 0.0004 * np.ptp(p[:, 1]))
         return (q[i] * (w / w.sum(1, keepdims=True))[:, :, None]).sum(1)
+
+    def faced(self, shell, p):
+        """And which way they faced there."""
+        import mesh_ops
+        q, t = self.pieces.whole(shell.kind)[:2]
+        return mesh_ops.normals(np.asarray(q, float), np.asarray(t, int))[cKDTree(shell.place(q)).query(p)[1]]
 
 
 class Skin(tripo.Fitted):

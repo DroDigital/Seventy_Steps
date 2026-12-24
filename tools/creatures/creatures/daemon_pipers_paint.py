@@ -1,8 +1,8 @@
 """
-The Daemon Pipers' page (docs/creature_models/daemon_pipers.md, Phase 20c). What Tripo AI painted on each piece is found again where that piece was laid
-(shells.py) and kept for its lights and darks, its folds and wrinkles; the colours are the sheet's: the grey of wet clay, a little violet low down,
-thin and nearly see-through where it is stretched over a paw; the flutes old ivory, the crack black with a pale edge. No eye, no tooth, and nothing on
-them glows.
+The Daemon Pipers' page (docs/creature_models/daemon_pipers.md, Phase 20c): the colours Tripo AI made each piece with, found again where that piece was
+laid (shells.py `coloured`; the author's rule, docs/DECISIONS.md 2026-12-24), the light it painted in taken out and the mass and the paws brought to one
+look: the grey of wet clay with a little violet in it, and the flutes old ivory gone amber. Laid over that, only what the sheet asks: each closes on its
+flute like a lip, darker in, and there is a crack down each flute, black with a pale edge. No eye, no tooth, and nothing on them glows.
 """
 
 from __future__ import annotations
@@ -10,52 +10,31 @@ from __future__ import annotations
 import numpy as np
 
 import daemon_pipers_rig as rig_
-from shells import hexed, mist, over, smooth
+from shells import coloured, hexed, over, smooth
 
-CLAY, PALE, DARK, PIT = hexed(0x4f4a47), hexed(0x6d6660), hexed(0x29252b), hexed(0x0d0b0f)  # (dark: a lantern a man's height off burnt a paler clay out to white)
-VIOLET, SLIME = hexed(0x3d3048), hexed(0x7e7b77)
-THIN, UNDER = hexed(0x705f5a), hexed(0x4f3340)  # stretched skin, and what shows through it
-LIP, INNER = hexed(0x5e464c), hexed(0x1c1117)
-IVORY, OLD, GRIME, CRACK, EDGE = hexed(0x978962), hexed(0x6d5a3b), hexed(0x35291a), hexed(0x060505), hexed(0xaba084)
-
-
-def _clay(p, n, ao, own):
-    col = over(np.tile(CLAY, (len(p), 1)), PALE, 0.65 * smooth(1.0, 1.4, own))
-    col = over(col, DARK, 0.85 * smooth(0.92, 0.45, own))
-    col = over(col, VIOLET, 0.62 * smooth(1.15, 0.10, p[:, 1] + 0.40 * (mist(p, 2.2, 3) - 0.5)) * smooth(0.30, 0.62, mist(p, 3.1, 5)))
-    col = col * (0.44 + 0.62 * np.minimum(own, 1.4))[:, None] * (0.90 + 0.20 * mist(p, 16.0, 7, 2))[:, None]
-    col = over(col, PIT, 0.8 * smooth(0.55, 0.18, ao) + 0.35 * smooth(0.62, 0.40, own))
-    wet = smooth(0.62, 0.74, mist(p * [1.0, 0.35, 1.0], 9.0, 9)) * smooth(0.05, 0.6, n[:, 1] + 0.25) * smooth(0.9, 1.3, own)
-    return over(col, SLIME, 0.38 * wet)
+PIT, INNER = hexed(0x0d0b0f), hexed(0x1c1117)
+CRACK, EDGE = hexed(0x060505), hexed(0xaba084)
+OWN = {  # how light the middle of each piece is (a lantern a man's height off burnt a paler clay out to white), how far about a point its broad light is judged, and how strong a colour is let stand
+    'mass': dict(middle=0.31, reach=0.22, most=0.10, cast=(0.336, 0.310, 0.300)), 'paw': dict(middle=0.31, reach=0.16, most=0.10, cast=(0.336, 0.310, 0.300)), 'flute': dict(middle=0.46, reach=0.10, most=0.26, cast=(0.57, 0.47, 0.25))}
 
 
-def _mass(p, n, ao, raw, own):
-    col = _clay(p, n, ao, own)
+def _mass(p, n, ao, raw, col):
+    col = over(col, PIT, 0.75 * smooth(0.55, 0.18, ao))
     for side in rig_.SIDES:  # each closes on its flute like a lip: puckered, darker in, nothing in it that is a mouth
         at, d = rig_.lips(side)
         r = p - at
         along = r @ d
         off = np.linalg.norm(r - along[:, None] * d, axis=1)
         near = smooth(0.17, 0.11, off) * smooth(-0.05, 0.0, along) * smooth(0.3, 0.7, n @ d + 0.4)
-        col = over(col, LIP * (0.35 + 0.65 * np.minimum(own, 1.3))[:, None], 0.65 * near)
         col = over(col, INNER, near * smooth(0.095, 0.060, off))
     return col
 
 
-def _paw(p, n, ao, raw, own):
-    col = _clay(p, n, ao, own)
-    thin = smooth(0.42, 0.20, raw[:, 1])
-    skin = over(np.tile(THIN, (len(p), 1)), UNDER, 0.75 * smooth(0.52, 0.66, 1.0 - np.abs(2.0 * mist(raw, 9.0, 21) - 1.0)) + 0.4 * smooth(0.10, 0.02, raw[:, 1]))
-    skin = over(skin, DARK, 0.75 * smooth(0.85, 0.45, own)) * (0.45 + 0.62 * np.minimum(own, 1.4))[:, None]
-    col = over(col, skin, 0.85 * thin)
+def _paw(p, n, ao, raw, col):
     return over(col, PIT, 0.7 * smooth(0.45, 0.15, ao))
 
 
-def _flute(p, n, ao, raw, own):
-    grain = mist(raw * [1.0, 0.06, 1.0], 60.0, 31, 2)
-    col = over(np.tile(IVORY, (len(p), 1)), OLD, 0.55 * smooth(0.42, 0.66, mist(raw, 7.0, 33)) + 0.30 * smooth(0.45, 0.65, grain))
-    col = over(col, GRIME, 0.80 * smooth(0.88, 0.45, own))
-    col = col * (0.62 + 0.42 * np.minimum(own, 1.35))[:, None]
+def _flute(p, n, ao, raw, col):
     # the crack: down one side of it, from its foot to half its length, as a crack goes in bone; black, and its edges pale
     side = np.arctan2(raw[:, 2], raw[:, 0])
     r = np.hypot(raw[:, 0], raw[:, 2])
@@ -76,6 +55,6 @@ def paint(surf, kit, skin, mod, sk):
             continue
         p = surf.pos[m]
         raw = rig_.LAID.raw(shell, p)
-        own, _ = rig_.PIECES.own(shell.kind, raw)
-        page[m] = of[shell.kind](p, surf.nrm[m], surf.ao[m], raw, own)
+        col, _ = coloured(rig_.PIECES.raw(shell.kind)[:3], raw, rig_.LAID.faced(shell, p), **OWN[shell.kind])
+        page[m] = of[shell.kind](p, surf.nrm[m], surf.ao[m], raw, col)
     return np.clip(page, 0.0, 1.0), np.zeros(surf.mask.shape)

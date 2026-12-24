@@ -168,6 +168,9 @@ small one for its nimbus, 58 bones, 28 clips, 2.8 MB. Its pieces are Tripo’s, 
 body, the stone of another, a mitre, a fold and the sceptre. They are joined, weighted, painted and moved in this
 repository (`tools/creatures/creatures/ancient_ones*.py`), and the light behind the head is laid on there.
 
+- **Its colours are the ones Tripo made it with** (2026-12-24): the cloth’s stains and worn edges, the stone’s lichen, the mitre’s
+  own violet and rust under what changes as one goes round it. The light painted into them is taken out, the pieces are brought to one
+  look, and the cloth leans a little warm, or the game’s moon makes it blue. Laid over: the hood’s nothing and the damp hem.
 - **Nobody is in it.** The hood is black to the back. The cloth sways as one hanging thing, from the seat up, and never
   twice in one time; a blow goes into it, and the wave of it runs up to the mitre.
 - **The sceptre** is held by a fold of the sleeve and not by a hand. It nods with the rite, is let down on whoever stands

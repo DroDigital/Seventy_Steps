@@ -1,8 +1,8 @@
 """
-Shub-Niggurath's page (docs/creature_models/shub_niggurath.md, Phase 20b). What Tripo AI painted on each piece is found again where that piece was
-laid, and kept for its lights and darks and the lie of its hair; the colours are the sheet's: the black-brown of wet bark and burnt hair, darker
-in every fold and nearly nothing beneath; wet low down and dry above, "for the top of her has never been rained on"; her young show as a dull
-stretched skin where the hair is thin; hoofs like old split horn; grey lips about a throat with no colour in it. No eye, and nothing glows.
+Shub-Niggurath's page (docs/creature_models/shub_niggurath.md, Phase 20b): the colours Tripo AI made each piece with, found again where that piece was laid
+(shells.py `coloured`; the author's rule, docs/DECISIONS.md 2026-12-24), the light it painted in taken out and the five brought to one look: black hair,
+brown where it is burnt, hoofs of old horn, grey lips. Laid over that, only what the tale asks: she is nearly nothing in every fold and beneath, and the
+throats have no colour in them. No eye, and nothing glows. Her vapour's page is made here.
 """
 
 from __future__ import annotations
@@ -12,24 +12,24 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
+import mesh_ops
 import shub_niggurath_pieces as pieces
 import shub_niggurath_rig as rig_
 import shub_niggurath_whole as whole
-import tripo_paint as tp
 from shub_niggurath_pieces import smooth
+from shells import coloured
 
 
 def _hex(c):
     return np.array([(c >> 16) & 255, (c >> 8) & 255, c & 255]) / 255
 
 
-BARK, BURNT, NIGHT = _hex(0x43352a), _hex(0x5a402b), _hex(0x0e0b0a)  # wet bark, the burnt ends of the hair, and the folds
-ASH, WET = _hex(0x4a4642), _hex(0x7d8a92)  # dry, up where it is cloud; and the light on what is wet
-SKIN, VEIN = _hex(0x51403a), _hex(0x2a1b1c)  # what is stretched over her young
-ROOT, SPLIT = _hex(0x3f3124), _hex(0x17110d)  # the ropes, and between their strands
-HORN, CRACK, EDGE = _hex(0x5f5646), _hex(0x1b1612), _hex(0x8b8270)  # a hoof
-LIP, GUM, TOOTH, THROAT = _hex(0x77706c), _hex(0x3b2a2a), _hex(0x8d8468), _hex(0x070505)
+NIGHT, THROAT = _hex(0x0e0b0a), _hex(0x070505)
 SOOT, DARKER = _hex(0x1d1b1e), _hex(0x09080a)
+BURNT = (0.190, 0.158, 0.132)  # black hair, brown where it is burnt
+OWN = {  # how light the middle of each piece is, how far about a point (piece heights) its broad light is judged, and how strong a colour is let stand
+    'mass': dict(middle=0.160, reach=0.22, most=0.09, cast=BURNT), 'leg': dict(middle=0.155, reach=0.16, most=0.09, cast=BURNT), 'rope': dict(middle=0.145, reach=0.12, most=0.08, cast=BURNT),
+    'root': dict(middle=0.145, reach=0.12, most=0.08, cast=BURNT), 'horn': dict(middle=0.170, reach=0.30, most=0.09), 'mouth': dict(middle=0.175, reach=0.22, most=0.09, cast=(0.182, 0.160, 0.142))}
 
 
 def _over(col, to, share):
@@ -54,89 +54,27 @@ def _pieces(surf):
 
 
 def _raw(p, kind, place):
-    """Where each texel was on its piece as generated."""
-    q = pieces.whole('rope' if kind == 'root' else kind)[0]
+    """Where each texel was on its piece as generated, and which way it faced there."""
+    q, t = pieces.whole('rope' if kind == 'root' else kind)[:2]
     d, i = cKDTree(place(q)).query(p, k=4)
     w = 1.0 / (d + 0.004)
-    return (q[i] * (w / w.sum(1, keepdims=True))[:, :, None]).sum(1)
+    w = (w / w.sum(1, keepdims=True))[:, :, None]
+    n = mesh_ops.normals(np.asarray(q, float), np.asarray(t, int))
+    return (q[i] * w).sum(1), (n[i] * w).sum(1)
 
 
-def _own(raw, kind):
-    """The piece's own light and dark there about its middle one (0.3 to 1.5: the glints Tripo AI baked into the hair drawn in, or she is speckled
-    all over), and its own colour."""
-    P, _, rgb = pieces.piece('rope' if kind == 'root' else kind)[:3]
-    d, i = cKDTree(P).query(raw, k=14)
-    w = 1.0 / (d + 0.003)
-    w /= w.sum(1, keepdims=True)
-    lum = tp.luma(rgb)
-    return np.clip(((lum[i] * w).sum(1) / max(float(np.median(lum)), 1e-3)) ** 0.6, 0.3, 1.5), (rgb[i] * w[:, :, None]).sum(1)
+def _folds(col, ao, share):
+    return _over(col, NIGHT, share * smooth(0.62, 0.25, ao))
 
 
-def _hair(p, n, ao, lum, mist, dry):
-    """Matted hair: burnt at the ends of its locks, ash where it is dry, nearly nothing in the folds."""
-    col = _over(np.tile(BARK, (len(p), 1)), BURNT, 0.40 * smooth(0.42, 0.68, mist(0.55, 3)) * smooth(0.95, 1.4, lum))
-    col = _over(col, ASH, 0.60 * dry * smooth(0.35, 0.65, mist(0.35, 5)))
-    strand = mist(5.0, 9, p * [1.0, 0.16, 1.0]) * (up := smooth(0.75, 0.25, np.abs(n[:, 1]))) + 0.5 * (1.0 - up)  # (it all hangs; on a flat top it would be spots)
-    col = col * 0.66 * (0.16 + 0.84 * lum ** 1.3)[:, None] * (0.80 + 0.36 * smooth(0.30, 0.70, strand))[:, None]
-    col = _over(col, NIGHT, 0.85 * smooth(0.62, 0.25, ao) + 0.45 * smooth(0.75, 0.4, lum))
-    shine = smooth(1.15, 1.5, lum) * smooth(0.50, 0.70, strand) * smooth(-0.35, 0.5, n[:, 1])
-    return _over(col, WET, 0.22 * shine * (1.0 - dry))
-
-
-def _mass(p, n, ao, mist, raw):
-    lum, _ = _own(raw, 'mass')
-    col = _hair(p, n, ao, lum, mist, smooth(8.0, 14.5, p[:, 1]))
-    knots = np.array([rig_.mass_place(np.asarray(c, float)) for c, _ in rig_.YOUNG])
-    near = np.linalg.norm(p[:, None] - knots[None], axis=2).min(1)
-    skin = smooth(2.6, 1.3, near + 1.6 * (mist(0.9, 21) - 0.5)) * smooth(0.85, 1.25, lum + 0.5 * mist(2.0, 23))
-    col = _over(col, _over(np.tile(SKIN, (len(p), 1)), VEIN, 0.8 * smooth(0.55, 0.66, 1.0 - np.abs(2.0 * mist(1.4, 25) - 1.0))) * (0.36 + 0.40 * np.minimum(lum, 1.5))[:, None], 0.55 * skin)
+def _mass(p, n, ao, raw, col):
     under = smooth(5.2, 2.6, p[:, 1]) * smooth(0.35, -0.45, n[:, 1])  # the dark of her underside
-    return _over(col, NIGHT * 0.6, 0.88 * under)
+    return _over(_folds(col, ao, 0.8), NIGHT * 0.6, 0.88 * under)
 
 
-def _leg(p, n, ao, mist, raw):
-    lum, _ = _own(raw, 'leg')
-    col = _hair(p, n, ao, lum, mist, np.zeros(len(p)))
-    shank = smooth(0.50, 0.36, raw[:, 1]) * smooth(0.45, 0.62, mist(1.4, 31))
-    col = _over(col, SKIN * 0.6 * np.ones((len(p), 1)) * (0.5 + 0.5 * np.minimum(lum, 1.5))[:, None], 0.45 * shank)
-    hoof = smooth(0.128, 0.104, raw[:, 1] + 0.10 * (raw[:, 2] - 0.02) + 0.020 * (mist(3.0, 33) - 0.5))
-    grain = smooth(0.40, 0.62, mist(9.0, 35, p * [1.0, 0.10, 1.0]))
-    horn = _over(np.tile(HORN, (len(p), 1)), CRACK, 0.75 * grain + 0.5 * smooth(0.03, 0.0, raw[:, 1]))
-    rings = 0.5 + 0.5 * np.sin(2 * np.pi * (70.0 * raw[:, 1] + 1.5 * mist(2.0, 37)))
-    horn = _over(horn, EDGE, 0.35 * smooth(0.7, 1.0, rings) * (1.0 - grain)) * (0.45 + 0.55 * np.minimum(lum, 1.6))[:, None]
-    return _over(col, horn * (0.5 + 0.5 * ao)[:, None], hoof)
-
-
-def _rope(p, n, ao, mist, raw, kind):
-    lum, _ = _own(raw, kind)
-    col = _over(np.tile(ROOT, (len(p), 1)), BURNT, 0.3 * smooth(0.45, 0.7, mist(1.6, 41)))
-    col = _over(col, BARK * 0.8, smooth(0.22, 0.06, raw[:, 1]))
-    col = _over(col * 0.72 * (0.30 + 0.70 * lum ** 1.2)[:, None], SPLIT, 0.7 * smooth(0.8, 0.45, lum) + 0.4 * smooth(0.6, 0.3, ao))
-    return _over(col, WET, 0.24 * smooth(1.15, 1.5, lum) * smooth(-0.2, 0.6, n[:, 1]))
-
-
-def _mouth(p, n, ao, mist, raw):
-    lum, own = _own(raw, 'mouth')
-    hair = _hair(p, n, ao, lum, mist, 0.3 * np.ones(len(p)))
-    pale = smooth(0.24, 0.36, tp.luma(own)) * smooth(0.19, 0.25, raw[:, 2]) * smooth(0.34, 0.42, raw[:, 1]) * smooth(0.80, 0.70, raw[:, 1])
-    lips = np.maximum(pale, 0.75 * smooth(0.29, 0.35, raw[:, 2]) * smooth(0.36, 0.44, raw[:, 1]) * smooth(0.76, 0.66, raw[:, 1]))
-    flesh = _over(np.tile(LIP, (len(p), 1)), GUM, 0.55 * smooth(0.45, 0.65, mist(3.0, 51))) * (0.35 + 0.65 * np.minimum(lum, 1.4))[:, None]
-    col = _over(hair, flesh, lips)
-    red = own[:, 0] - own[:, 2]
-    tooth = smooth(0.42, 0.56, tp.luma(own)) * smooth(0.02, 0.09, red) * lips
-    col = _over(col, TOOTH * np.ones((len(p), 1)) * (0.4 + 0.5 * np.minimum(lum, 1.3))[:, None], 0.75 * tooth)
-    return _over(col, THROAT, np.maximum(0.96 * smooth(0.50, 0.24, ao), 0.9 * smooth(0.20, 0.11, tp.luma(own)) * lips))
-
-
-def _mist(p, per_metre, seed, octaves=3):
-    """Smooth noise at points of the body's own space, 0..1 (paint.Kit.noise, for a few points at a time)."""
-    from paint import _value_noise
-    out, amp, total = np.zeros(len(p)), 1.0, 0.0
-    for o in range(octaves):
-        out += amp * _value_noise((p * per_metre * 2 ** o)[None], seed + 17 * o)[0]
-        total += amp
-        amp *= 0.5
-    return out / total
+def _mouth(p, n, ao, raw, col):
+    within = smooth(0.19, 0.25, raw[:, 2]) * smooth(0.34, 0.42, raw[:, 1]) * smooth(0.80, 0.70, raw[:, 1])  # (between the lips and behind them)
+    return _over(_folds(col, ao, 0.6), THROAT, 0.96 * smooth(0.50, 0.24, ao) * within)
 
 
 def paint(surf, kit, skin, mod, sk):
@@ -147,20 +85,14 @@ def paint(surf, kit, skin, mod, sk):
         if not m.any():
             continue
         p, n, ao = surf.pos[m], surf.nrm[m], surf.ao[m]
-
-        def mist(scale, seed, q=p):
-            return _mist(q, scale, seed)
-        raw = _raw(p, kind, place)
+        raw, faced = _raw(p, kind, place)
+        col, _ = coloured(pieces.piece('rope' if kind == 'root' else kind)[:3], raw, faced, **OWN[kind])
         if kind == 'mass':
-            page[m] = _mass(p, n, ao, mist, raw)
-        elif kind == 'horn':
-            page[m] = _hair(p, n, ao, _own(raw, 'horn')[0], mist, np.ones(len(p)))
-        elif kind == 'leg':
-            page[m] = _leg(p, n, ao, mist, raw)
+            page[m] = _mass(p, n, ao, raw, col)
         elif kind == 'mouth':
-            page[m] = _mouth(p, n, ao, mist, raw)
+            page[m] = _mouth(p, n, ao, raw, col)
         else:
-            page[m] = _rope(p, n, ao, mist, raw, kind)
+            page[m] = _folds(col, ao, 0.7)
     return np.clip(page, 0.0, 1.0), np.zeros(surf.mask.shape)
 
 
