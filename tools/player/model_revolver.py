@@ -95,13 +95,14 @@ def frame():
                         (-.1130, low + .0060), (-.1300, low - .0060), (-.1480, low - .0062)], lambda y, z: .0096 if y > -.142 else .0088, WORN * .95), NICKEL),  # the lock's case, down into the grip
            lit(cylinder(.0058, .0062, .0206, 0, NICKEL * .8, n=20).turn(rz=np.pi / 2).move(0, -.1220, BORE - .0150)),  # its plate's screw
            lit(extrude([(-.1330, top + .0010), (-.1290, top + .0118), (-.1190, top + .0170), (-.1115, top + .0150), (-.1130, top + .0118), (-.1200, top + .0095), (-.1225, top - .0040)], .0034, NICKEL * .9))]  # the hammer and its spur
-    guard = [(-.1470, low - .004), (-.1505, low - .012), (-.1480, low - .021), (-.1395, low - .0275), (-.1275, low - .0285), (-.1160, low - .0235), (-.1070, low - .0135), (-.0995, low - .0030)]
+    guard = [(-.1530, low - .004), (-.1568, low - .012), (-.1545, low - .021), (-.1440, low - .0278), (-.1290, low - .0288), (-.1165, low - .0238), (-.1070, low - .0135), (-.0995, low - .0030)]  # (room in it for a gloved finger)
     out.append(lit(tube([(0, y, z) for y, z in curve(guard, 3)], .0023, NICKEL * .85, n=10)))
     out.append(tube(curve([(0, -.1290, low - .002), (0, -.1318, low - .010), (0, -.1290, low - .0185)], 3), np.linspace(.0026, .0019, 7), NICKEL * .9, n=8).glossy(PLATE))
     return out
 
 
-TRIGGER = (0.0, -.1310, CHAMBERS - .0262 - .0115)
+TRIGGER = (0.0, -.1335, CHAMBERS - .0262 - .0158)  # where the first finger lies on it, and where along the frame's side while he is not about to fire
+BESIDE = (.0082, -.1800, CHAMBERS - .0262 - .0083)
 
 
 def revolver():
@@ -117,4 +118,4 @@ def in_holster():
     return [s.move(0, -y0, -z0) for s in keep]
 
 
-__all__ = ['revolver', 'in_holster', 'merge', 'shade', 'TRIGGER']
+__all__ = ['revolver', 'in_holster', 'merge', 'shade', 'TRIGGER', 'BESIDE']

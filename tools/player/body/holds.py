@@ -14,7 +14,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, '..')]
 import gloves as G  # noqa: E402
 import grip  # noqa: E402
 from frame import mat_to_quat  # noqa: E402
-from model_revolver import STOCK, TRIGGER  # noqa: E402
+from model_revolver import BESIDE, STOCK, TRIGGER  # noqa: E402
 
 DEG = np.pi / 180
 MOST = {'index': (88, 104, 62), 'middle': (90, 106, 64), 'ring': (92, 106, 64), 'little': (94, 104, 62)}  # how far a finger's joints bend, degrees
@@ -103,8 +103,8 @@ def finger(name, palm, thing, close=1.0, spread=0.0, share=0.75, straight=()):
     return turns, at
 
 
-def reaching(name, palm, to, bends=(14, 30, 22), spread=0.0):
-    """A finger laid with its last pad on the point `to`, as near these bends as it can be: the one on a trigger."""
+def reaching(name, palm, to, bends, spread=0.0, pad=0.62):
+    """A finger laid on the point `to` with its last joint (so far along it: `pad`), as near these bends as that allows: the one on a trigger."""
     p = [np.array(v) for v in G.DIGITS[name]]
     lengths = [p[k + 1] - p[k] for k in range(3)]
     f = lengths[0] / np.linalg.norm(lengths[0])
@@ -120,11 +120,11 @@ def reaching(name, palm, to, bends=(14, 30, 22), spread=0.0):
             m = m @ t
             at, last = at + m @ lengths[k], at
         inner = m @ np.cross(f, axis) * -1.0
-        return turns, last + (at - last) * 0.62 + inner * (G.THICK[name][3] - SOFT * 0.5)
+        return turns, last + (at - last) * pad + inner * (G.THICK[name][3] - SOFT * 0.5)
 
     def cost(v):
         off = chain(v)[1] - to
-        return 1e5 * (off @ off) + 0.004 * sum((v[k] - bends[k]) ** 2 for k in range(3)) + 0.012 * (v[3] - spread) ** 2 + sum(max(0, -v[k]) ** 2 for k in range(3))
+        return 1.5e6 * (off @ off) + 0.004 * sum((v[k] - bends[k]) ** 2 for k in range(3)) + 0.012 * (v[3] - spread) ** 2 + sum(max(0, -v[k] - 8) ** 2 for k in range(3))
     best = minimize(cost, [*bends, spread], method='Nelder-Mead', options={'maxiter': 4000, 'xatol': 1e-3, 'fatol': 1e-7}).x
     return chain(best)
 
@@ -239,6 +239,21 @@ def off(item, r, close=1.0, half=9.0, palm=rz(-7), **kw):
     return mirrored(closed(palm, Thing(at, along, r, half), close, **kw))
 
 
+def darted(item, r):
+    """A thin thing held as a dart is, along the fingers: three of them round it, the first laid on it farther up and the thumb against it across from them."""
+    m, palm = grip.off_hand(item), rz(-7)
+    at, ahead = np.asarray(grip.OFF[item]['at'], float) * [-1, 1, 1], -m[:3, 1] * [-1, 1, 1]
+
+    def face(s, side, more=0.0):
+        """The point of its face `s` metres on from where it is held, on the side `side` of it, and `more` off it."""
+        n = np.asarray(side, float)
+        n = n - ahead * (n @ ahead)
+        return at + ahead * s + n / np.linalg.norm(n) * (r + more)
+    held = closed(palm, Thing(at, ahead, r), tip=face(0.004, (0.62, 0, 0.78), G.THICK['thumb'][3] - SOFT * 0.5))
+    held[2:5] = reaching('index', palm, face(0.058, (-0.5, 0, 0.85)), (34, 44, 26), 2)[0]
+    return mirrored(held)
+
+
 def left():
     r = right()
     out = {k: mirrored(r[k]) for k in ('fist', 'rest', 'open')}
@@ -246,16 +261,19 @@ def left():
     top, low = (m @ np.array([0, y, z, 1]) for y, z in ((STOCK[1][0], STOCK[1][1]), (STOCK[4][0], STOCK[4][1])))
     stock = Thing(((top + low)[:3] / 2) * [-1, 1, 1], (top - low)[:3] * [-1, 1, 1], 0.0160)
     held = closed(palm, stock, along=0.030, share=0.85)
-    held[2:5] = reaching('index', palm, (m @ np.array([*TRIGGER, 1.0]))[:3] * [-1, 1, 1])[0]
-    out['gun'] = mirrored(held)
+    first = lambda to, *a, **kw: reaching('index', palm, (m @ np.array([*to, 1.0]))[:3] * [-1, 1, 1], *a, **kw)[0]
+    out['gun'] = mirrored([*held[:2], *first(TRIGGER, (4, 82, 14), -22, pad=0.45), *held[5:]])  # (a finger is longer than the way to a trigger: it stands off the frame and comes in across it)
+    out['gun:clear'] = mirrored([*held[:2], *first(BESIDE, (6, 8, 5), -28), *held[5:]])  # laid along the frame: as he draws, and as he loads
     out['laudanum'] = off('laudanum', 0.031)
-    out['syringe'] = off('syringe', 0.017, tip=np.array([0.030, -0.052, 0.062]))
+    out['syringe'] = darted('syringe', 0.0165)
     out['flask'] = off('flask', 0.044)
     out['powder'] = off('powder', 0.030)
     for item, thick in (('haft', 0.0155), ('sheath', 0.0172)):  # what he takes hold of with both hands, or beats aside with: as slanted in this one as in the other
         out.update({k: mirrored(v) for k, v in slanted(item, np.asarray(grip.OFF[item]['at'], float) * [-1, 1, 1], thick).items()})
     pinch = np.array([0.034, -0.118, 0.042])
-    out['match'] = mirrored([np.eye(3), *closed(np.eye(3), Thing(pinch, (0.1, 0.3, 0.95), 0.006), along=0.0, tip=pinch + [0.004, 0.004, 0.004])[1:]])
+    two = closed(np.eye(3), Thing(pinch, (0.1, 0.3, 0.95), 0.006), along=0.0, tip=pinch + [0.004, 0.004, 0.004])
+    others = loose([(0, 0, 0), (36, 44, 24), (44, 48, 26), (50, 48, 28)], (0, 1, -1, -4), (0, 0, 0))  # (a match is held in two fingers: the rest go loosely by)
+    out['match'] = mirrored([np.eye(3), *two[1:5], *others[5:14], *two[14:]])
     out['book'] = mirrored(loose([(14, 14, 8), (12, 14, 8), (13, 15, 8), (16, 16, 9)], (10, 2, -5, -13), (-10, 2, 4)))
     return out
 

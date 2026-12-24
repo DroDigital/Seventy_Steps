@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { PLAYER_HANDS } from '../src/data/player/playerHands';
 import { PLAYER_HOLD, PLAYER_KNOBS } from '../src/data/player/playerIndex';
 import { SIM } from '../src/data/tuning';
 import { armedMoves, WEAPON_IDS, type WeaponId } from '../src/data/weapons';
@@ -105,12 +106,33 @@ describe('the investigator’s gloves (render/playerHands.ts)', () => {
     const f = buildFigure('player');
     const frame = moves.shoot.shot!.frame;
     action(f, 'shoot', frame);
-    const trigger = f.handL.localToWorld(new THREE.Vector3(-0.0125, -0.133, -0.0022)); // (tools/player/model_revolver.py `TRIGGER`, as grip.py puts it in his hand)
-    expect(Math.min(...skinOf(f, 'indexL2').map((p) => p.distanceTo(trigger)))).toBeLessThan(0.012);
+    // where the finger crosses the gun's middle, by the gun's own frame (tools/player/model_revolver.py `TRIGGER`, and the front of its guard's wire)
+    const across = () => ['indexL0', 'indexL1', 'indexL2'].flatMap((n) => skinOf(f, n)).map((p) => f.gun!.worldToLocal(p)).filter((p) => Math.abs(p.x) < 0.006);
+    const [trigger, wire] = [new THREE.Vector3(0, -0.1335, -0.0245), -0.1545];
+    expect(across().length).toBeGreaterThan(4);
+    expect(Math.min(...across().map((p) => p.distanceTo(trigger)))).toBeLessThan(0.008);
+    expect(Math.min(...across().map((p) => p.y)), 'within the guard').toBeGreaterThan(wire);
     const pressed = bone(f, 'indexL1').quaternion.clone();
     action(f, 'shoot', frame + 9);
     expect(pressed.angleTo(bone(f, 'indexL1').quaternion)).toBeGreaterThan(0.1);
     expect(curl(f, 'L', 'middle')).toBeGreaterThan(1.8); // the others about the stock
+    action(f, 'reload', 25);
+    expect(across().filter((p) => p.y > wire && p.z > -0.035 && p.z < -0.01), 'laid along the frame while he loads').toHaveLength(0);
+  });
+
+  it('parts no finger from the next as it closes on a thing, but the one on a trigger', () => {
+    const f = buildFigure('player');
+    for (const side of ['R', 'L'] as const) {
+      const joints = [`palm${side}`, `thumbBase${side}`, ...FINGERS.flatMap((d) => [0, 1, 2].map((k) => `${d}${side}${k}`)), `thumb${side}0`, `thumb${side}1`].map((n) => bone(f, n));
+      for (const [name, turns] of Object.entries(PLAYER_HANDS[side])) {
+        joints.forEach((j, i) => j.quaternion.fromArray(turns as number[], 4 * i));
+        f.root.updateMatrixWorld(true);
+        const at = (finger: string, k: number) => bone(f, `${finger}${side}${k}`).getWorldPosition(new THREE.Vector3());
+        for (let i = name.startsWith('gun') ? 2 : 1; i < FINGERS.length; i++) {
+          for (const k of [1, 2]) expect(at(FINGERS[i], k).distanceTo(at(FINGERS[i - 1], k)), `${side} ${name}: ${FINGERS[i]} from ${FINGERS[i - 1]}`).toBeLessThan(0.045);
+        }
+      }
+    }
   });
 
   it.each(['throw', 'scatter', 'kindle'])('opens as %s lets go what it holds, a finger at a time', (move) => {

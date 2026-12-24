@@ -97,14 +97,14 @@ def turned(base, yaw, lean=0.0, tilt=0.0, hips=None, H=(0, 0, 0), share=(0.45, 0
     return k
 
 
-def taken(t, first, last, item, about=None, roll=0.0, line=1.0, quick=2.0, pin=None, **kw):
+def taken(t, first, last, item, about=None, roll=0.0, line=1.0, elbow=0.6, quick=2.0, pin=None, **kw):
     """His left arm's way from its guard to the thing (in his hand by `first`) and back again (from `last`), as a man's arm goes (motion/wrist.py): the point `about` of the thing where it was
     keyed, the thing turned about its own line as his wrist likes (`roll`: how dear that is; 0 for a round one) and off it by a little (`line`), and while there is nothing in the hand yet by
     as much as he will."""
     n = t.n - 1
     w = M.bump(t.t, max(0, first - 2), first + 1, last - 1, last + 2)
     t.calm('L').turn('L', 0, first).turn('L', last, n)
-    return t.settle('L', item=item, hold='kept', about=about, roll=roll * w, line=0.12 + (line - 0.12) * w, elbow=0.6, quick=quick, pin=(0, n) if pin is None else pin, **kw)
+    return t.settle('L', item=item, hold='kept', about=about, roll=roll * w, line=0.12 + (line - 0.12) * w, elbow=elbow, quick=quick, pin=(0, n) if pin is None else pin, **kw)
 
 
 # ---- the revolver -------------------------------------------------------------------------------------------------------------------------------------
@@ -115,13 +115,13 @@ def shoot(w):
     n, s = m.frames, m.shot
     r = stance.ready(w)
     yaw = -52.0 if w != 'rapier' else 2.0
-    G = lambda k, at, aim, pole=(0.75, -0.6, 0.0), roll=None: holding(k, 'gun', np.array([0.0, -0.10, 0.02]), at, aim, pole, roll)
+    G = lambda k, at, aim, pole=(0.22, -0.97, -0.05), roll=90.0: holding(k, 'gun', np.array([0.0, -0.10, 0.02]), at, aim, pole, roll)
     ahead = 0.0 if w != 'rapier' else -0.12  # (square to it, he has not his shoulder's breadth to add to his arm)
-    hip = G(turned(r, yaw * 0.35 if w != 'rapier' else 38, 7, hips=(0.0, -0.03, -0.01), H=(3, 0, 0)), (0.235, 1.035, 0.16), (-8, -58))
-    up = G(turned(r, yaw, 3, 2, hips=(0.01, -0.045, 0.02)), (0.075, 1.475, 0.75 + ahead), (1, 0))
-    kick = G(turned(r, yaw + 9, -5, 4, hips=(0.0, -0.02, -0.045), H=(-3, 0, 3)), (0.085, 1.60, 0.63 + ahead), (4, 33))
-    back = G(turned(r, yaw + 3, 1, 2, hips=(0.01, -0.045, 0.0)), (0.075, 1.49, 0.735 + ahead), (1, 4))
-    down = G(turned(r, yaw * 0.4 if w != 'rapier' else 40, 5, hips=(0.0, -0.02, 0.0), H=(2, 0, 0)), (0.24, 1.08, 0.25), (-6, -52))
+    hip = G(turned(r, yaw * 0.35 if w != 'rapier' else 38, 7, hips=(0.0, -0.03, -0.01), H=(3, 0, 0)), (0.235, 1.035, 0.16), (-8, -58), (0.20, -0.25, -0.95))
+    up = G(turned(r, yaw, 3, 2, hips=(0.01, -0.045, 0.02)), (0.075, 1.475, 0.80 + ahead), (1, 0))
+    kick = G(turned(r, yaw + 9, -5, 4, hips=(0.0, -0.02, -0.045), H=(-3, 0, 3)), (0.085, 1.61, 0.67 + ahead), (4, 33))
+    back = G(turned(r, yaw + 3, 1, 2, hips=(0.01, -0.045, 0.0)), (0.075, 1.49, 0.785 + ahead), (1, 4))
+    down = G(turned(r, yaw * 0.4 if w != 'rapier' else 40, 5, hips=(0.0, -0.02, 0.0), H=(2, 0, 0)), (0.24, 1.08, 0.25), (-6, -52), (0.20, -0.30, -0.93))
     first, last = (3, s + 19) if w != 'rapier' else (4.5, s + 17)  # (his free hand has farther to come, from behind him)
     t = Take.keyed(n, [(0, r), (first, hip), (s - 1.6 if w != 'rapier' else s - 1, up), (s, up), (s + 2, kick), (s + 7, back), (s + 12, up), (last, down), (n, r)],
                    lag={'hips': -1.0, 'B': -0.8, 'T': -0.4, 'C': 0.0, 'H': 0.0, 'R': 1.0, 'L': 0.0, 'hand': 1.5})
@@ -132,7 +132,7 @@ def shoot(w):
         f = t.t
         k = t.copy().both(-0.235, pole=(0.5, -0.8, 0.1), pin=(0, n)).clasped(-0.235, pin=(0, n))
         t = Take.mix(t, k, np.maximum(M.ramp(f, 2, 0), M.ramp(f, n - 5, n)), legs=0.0)
-    return Played(m, f'{w}.shoot', taken(t, int(np.ceil(first)), last, 'gun', about=(0, -0.105, 0.02), roll=0.8, line=0.7, firm=(s, s + 1), edge=2.0), props=['gun'])
+    return Played(m, f'{w}.shoot', taken(t, int(np.ceil(first)), last, 'gun', about=(0, -0.105, 0.02), roll=2.5, line=0.7, elbow=2.5, quick=4.0, firm=(s, s + 1), edge=4.0), props=['gun'])
 
 
 # ---- thrown -------------------------------------------------------------------------------------------------------------------------------------------
@@ -307,30 +307,30 @@ def inject():
 
 
 def reload():
-    """Six rounds, by feel: the gun broken open before his breast, muzzle down, the right hand with the weapon stood up out of the way in it dipping once to the loops at his belt and thumbing them in, two
+    """Six rounds, by feel: the gun before his belt with its gate up, muzzle down, that elbow by his ribs, the right hand with the weapon stood up out of the way in it dipping once to the loops at his belt and thumbing them in, two
     and two and two, the drum turned on between; then a flick of the wrist to shut it and down to the leather."""
     m = timing('cane', 'reload')
     n, it = m.frames, m.item
     b = walking()
     grip = np.array([0.0, -0.10, 0.02])
-    U = (128, 60)  # which way his weapon stands, up and back over the shoulder
+    U = (112, 58)  # which way his weapon stands, up and out past his shoulder, clear of his hat
 
-    def key(gun, aim, right, C, head, roll=None, blade=U, pole=(0.8, -0.55, 0.0)):
+    def key(gun, aim, right, C, head, roll=90.0, blade=U, pole=(0.30, -0.90, -0.30)):
         k = bent(b, C=C, T=(C[0] * 0.5, C[1] * 0.5, 0), H=head)
         k = holding(k, 'gun', grip, gun, aim, pole, roll)
         stance.wrist(k, 'R', right, blade, (-20, 25), (-0.8, -0.55, -0.1))
         return k
 
-    open_ = ((0.085, 1.275, 0.345), (38, -44))
-    feed = np.array([-0.075, 1.285, 0.300])
+    open_, gate = ((0.085, 1.150, 0.340), (28, -34)), 112.0  # (turned a little in his palm, the side he loads it from uppermost)
+    feed = np.array([-0.092, 1.165, 0.305])
     keys = [(0, b), (5, key((0.19, 1.05, 0.21), (-8, -66), (-0.27, 1.10, 0.20), (6, 3, 0), (16, 8, 0), blade=(80, 30))),
-            (12, key(*open_, (-0.215, 1.045, 0.175), (9, -4, 0), (27, -8, 0), blade=(110, 62))), (15, key(*open_, (-0.225, 1.035, 0.165), (9, -5, 0), (26, -10, 0), blade=(110, 62)))]
+            (12, key(*open_, (-0.215, 1.045, 0.175), (9, -4, 0), (27, -8, 0), gate, (110, 62))), (15, key(*open_, (-0.225, 1.035, 0.165), (9, -5, 0), (26, -10, 0), gate, (110, 62)))]
     for i, f0 in enumerate((21, 29, 37)):
-        g = (open_[0], (38 - 3 * i, -44 + i))
-        keys += [(f0, key(*g, feed, (10, 0, 0), (31, 6, 0))), (f0 + 2, key((0.090, 1.268, 0.345), g[1], feed + (0.026, -0.008, 0.012), (11.5, 0, 0), (33, 7, 0))),
-                 (f0 + 5, key(*g, feed + (-0.012, 0.012, -0.004), (10, 0, 0), (31, 5, 0)))]
-    keys += [(it - 2, key((0.08, 1.30, 0.34), (44, -30), (-0.17, 1.24, 0.24), (8, 0, 0), (24, 5, 0))), (it, key((0.115, 1.33, 0.36), (4, 14), (-0.20, 1.22, 0.22), (4, 3, 0), (12, 5, 0))),
-             (it + 5, key((0.125, 1.33, 0.37), (2, 22), (-0.23, 1.17, 0.21), (2, 2, 0), (4, 3, 0))), (it + 12, key((0.20, 1.08, 0.23), (-8, -58), (-0.28, 1.05, 0.16), (4, 4, 0), (8, 6, 0), blade=(80, 20))),
+        g = (open_[0], (28 - 3 * i, -34 + i))
+        keys += [(f0, key(*g, feed, (10, 0, 0), (27, 6, 0), gate)), (f0 + 2, key((0.090, 1.143, 0.340), g[1], feed + (0.026, -0.008, 0.012), (11.5, 0, 0), (29, 7, 0), gate)),
+                 (f0 + 5, key(*g, feed + (-0.012, 0.012, -0.004), (10, 0, 0), (27, 5, 0), gate))]
+    keys += [(it - 2, key((0.08, 1.20, 0.335), (34, -26), (-0.17, 1.16, 0.24), (8, 0, 0), (24, 5, 0), 105.0)), (it, key((0.11, 1.245, 0.35), (4, 12), (-0.20, 1.17, 0.22), (4, 3, 0), (12, 5, 0))),
+             (it + 5, key((0.12, 1.25, 0.36), (2, 18), (-0.23, 1.14, 0.21), (2, 2, 0), (4, 3, 0))), (it + 12, key((0.20, 1.08, 0.23), (-8, -58), (-0.28, 1.05, 0.16), (4, 4, 0), (8, 6, 0), blade=(80, 20))),
              (it + 17, key((0.185, 1.03, 0.20), (-6, -76), (-0.30, 1.00, 0.13), (5, 4, 0), (9, 6, 0), blade=(60, -20))), (n, b)]
     t = Take.keyed(n, keys, lag={k: 0.0 for k in ('hips', 'B', 'T', 'C', 'H', 'R', 'L', 'hand')})
     i = np.clip(np.arange(n + 1), 5, it + 13)  # (the game brings his right arm to it from his stride, and gives it back: here it is there from the first)
@@ -338,7 +338,7 @@ def reload():
         getattr(t, part)['R'] = getattr(t, part)['R'][i]
     t.hold = np.repeat(G.fist(G.TILT)[None], n + 1, 0)
     t.settle('R', roll=0.0, line=0.35, quick=1.6)
-    return over_walk('reload', m, taken(t, 5, it + 17, 'gun', about=DRUM, roll=0.6, line=0.7, quick=1.6), props=['gun'], both=1)
+    return over_walk('reload', m, taken(t, 5, it + 17, 'gun', about=DRUM, roll=2.0, line=0.7, elbow=2.0, quick=2.5), props=['gun'], both=1)
 
 
 def build():

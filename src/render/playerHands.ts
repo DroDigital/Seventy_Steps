@@ -94,6 +94,16 @@ function closedOn(side: Side, name: string, slant: number, leant = 0, knob = '')
   return out;
 }
 
+/** How far his first finger is on the revolver's trigger: laid along the frame as he draws and as he loads (0), on it as the sights come to the mark (1). */
+const onTrigger = (frame: number, shot?: number): number => (shot === undefined ? 0 : smoothstep(frame, shot - 7, shot - 1) * (1 - smoothstep(frame, shot + 10, shot + 16)));
+
+/** His hand on the revolver's stock, its first finger by the share `on` from the frame's side to the trigger. */
+function onStock(on: number): THREE.Quaternion[] {
+  const [clear, fire] = [hold('L', 'gun:clear'), hold('L', 'gun')];
+  GRIP.L.forEach((q, i) => q.copy(clear[i]).slerp(fire[i], on));
+  return GRIP.L;
+}
+
 /** What each hand closes round at the Alert's wheel, or on a rein: a rim is about as thick as his stick, or a haft. */
 const WHEEL = { R: 'cane', L: 'haft' } as const;
 const SHEATH = 40; // degrees below square the sheath lies in his left hand (grip.py `OFF`)
@@ -167,8 +177,8 @@ function leftHand(f: Figure, joints: readonly THREE.Object3D[], p: PoseInput | u
     }
     return;
   }
-  const held = bar === null ? hold('L', item) : closedOn('L', item, bar);
   const [frame, def] = [p?.frame ?? 0, p?.move ? p.def : undefined];
+  const held = item === 'gun' ? onStock(onTrigger(frame, def?.shot?.frame)) : bar === null ? hold('L', item) : closedOn('L', item, bar);
   // taken up over the first frames of a move and let go over its last; the sheath is in his hand from the draw on
   const kept = item === 'sheath';
   const close = (i: number): number => (kept ? smoothstep(p?.draw ?? 1, 0.2 + 0.02 * i, 0.42 + 0.02 * i) : def ? smoothstep(frame - (i === 4 ? -0.5 : 0.3 * i), 0, 5) : 1);
@@ -177,9 +187,9 @@ function leftHand(f: Figure, joints: readonly THREE.Object3D[], p: PoseInput | u
   if (def?.shot) {
     // the trigger: drawn in through the last frames, and let out again
     const age = frame - def.shot.frame;
-    const pull = smoothstep(age, -4, 0) * (1 - smoothstep(age, 2, 8));
-    joints[3].quaternion.multiply(a.setFromAxisAngle(Z, 0.16 - 0.16 * pull)); // (the hold has it drawn: it lies off it before and after)
-    joints[4].quaternion.multiply(a.setFromAxisAngle(Z, 0.2 - 0.2 * pull));
+    const pull = smoothstep(age, -3, 0) * (1 - smoothstep(age, 2, 8));
+    joints[3].quaternion.multiply(a.setFromAxisAngle(Z, 0.11 - 0.11 * pull)); // (the hold has it drawn: it lies off it before and after, by as much as the guard has room for)
+    joints[4].quaternion.multiply(a.setFromAxisAngle(Z, 0.03 - 0.03 * pull));
   }
   if (release !== undefined) {
     const open = hold('L', 'open');

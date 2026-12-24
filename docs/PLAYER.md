@@ -65,7 +65,8 @@ one to the other (`grip.py`; the same sums in `src/render/weaponHold.ts`):
 Until 2026-12-23 a weapon was fast in the hand at one slant, and the wrist did all the rest: with his stick at his ease it was bent sixty to eighty degrees toward the little finger, twice as far as a wrist goes.
 
 `OFF` in `grip.py` has the same for each thing in the left hand, which has one way to hold each. `body/holds.py` curls every finger until it lies on the thing, about a weapon at each of four slants and over
-a knob; `src/render/playerHands.ts` goes between those, and from one hold to the next a finger at a time.
+a knob; `src/render/playerHands.ts` goes between those, and from one hold to the next a finger at a time. The revolver has two: the first finger along the
+frame (`gun:clear`), and on the trigger (`gun`), where it goes as he levels it.
 
 ### The wrist, the elbow and the shoulder
 

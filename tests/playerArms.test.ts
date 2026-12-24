@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { armedMoves, WEAPON_IDS } from '../src/data/weapons';
 import { buildFigure } from '../src/render/figures';
@@ -44,6 +45,33 @@ describe('his arms (tools/player/motion/wrist.py, render/armMix.ts)', () => {
         expect(w.past, `${name}: frames past it`).toBeLessThanOrEqual(6);
         expect(w.clear, `${name}: clear of his trunk`).toBeGreaterThan(0.85);
       }
+    }
+  });
+
+  it.each(WEAPON_IDS)('fires the revolver upright with the %s in his other hand, its barrel on the mark and his elbow under it, and loads it before his belt', (weapon) => {
+    const [along, sights, up] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+    const at = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3());
+    const moves = armedMoves(weapon);
+    /** How far the gun lies over on its side, degrees (tools/player/model_revolver.py: its barrel runs down its own y, its sights stand to its z). */
+    const over = (move: 'shoot' | 'reload', frame: number): number => {
+      pose(f, { ...STILL, weapon, move, def: moves[move], frame, time: 1 + frame / 60, fight: 1, draw: 1 });
+      f.root.updateMatrixWorld(true);
+      along.set(0, -1, 0).transformDirection(f.gun!.matrixWorld);
+      sights.set(0, 0, 1).transformDirection(f.gun!.matrixWorld);
+      return THREE.MathUtils.radToDeg(sights.angleTo(up.set(0, 1, 0).addScaledVector(along, -along.y)));
+    };
+    const shot = moves.shoot.shot!.frame;
+    for (let frame = shot - 3; frame <= shot + 14; frame++) {
+      expect(over('shoot', frame), `${weapon} @${frame}: over on its side`).toBeLessThan(12);
+      expect(at(f.handL).y - at(f.elbowL!).y, `${weapon} @${frame}: his hand over his elbow`).toBeGreaterThan(0.03);
+      expect(at(f.armL).y - at(f.elbowL!).y, `${weapon} @${frame}: his elbow no higher than the kick lifts it`).toBeGreaterThan(frame > shot && frame < shot + 7 ? -0.12 : -0.06);
+    }
+    over('shoot', shot);
+    expect(along.z, `${weapon}: on the mark as it fires`).toBeGreaterThan(0.96);
+    const { item } = moves.reload;
+    for (let frame = 14; frame <= item! - 4; frame++) {
+      expect(over('reload', frame), `${weapon} @${frame}: tipped to be loaded, not over`).toBeLessThan(45);
+      expect(at(f.armL).y - at(f.elbowL!).y, `${weapon} @${frame}: that elbow by his ribs`).toBeGreaterThan(0.2);
     }
   });
 
