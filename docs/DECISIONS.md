@@ -7339,6 +7339,8 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
 - **70 sounds of 31 kinds were made** with the author's ElevenLabs connection. No person has heard them: they were judged by their waveforms,
   spectra and levels.
 - **The Colossus has no breath**: stone and sand speak for it. Hastur, ’Umr at-Tawil, the Polyp and the Yithians land nowhere.
+- **Merged with `main`'s** (2026-12-24): both had made a body gather and settle over its way, by one formula; `systems/travel.ts` is kept and
+  a great body's shares are its `ease`. A body coming down in a horror's flood or a court's pool throws spray, by `render/wading.ts` `waterOver`.
 - **For the rebalance**, what this moved (tests loosened, each with its date):
   - 176 of the great bodies' 269 blows are longer, the middle one of those by 25%. Dagon's arms take 232 frames (84), Hydra's hop 229 (100).
   - The bot loses 0.34 of a life to the pair of sea gods from 10 m (it was over 0.35), and their recoveries are from 96 frames of 461 (120).

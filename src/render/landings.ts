@@ -9,14 +9,13 @@
 import type * as THREE from 'three';
 import type { V3 } from '../core/geom';
 import { LANDING, shakeOf, SPRAY, thrownBy, THROWN, WET } from '../data/landings';
-import { WORLD } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { groundAt } from '../world/groundKind';
-import { inlandWater } from '../world/inlandWater';
 import { addWave } from './blastWaves';
 import { landReader, type ModelLanding } from './models/modelMarks';
 import type { Particles } from './particles';
 import { addRipple } from './seaRipples';
+import { waterOver } from './wading';
 import { wetness } from './wetness';
 
 export interface Landings {
@@ -66,9 +65,10 @@ export function createLandings(g: Game, particles: Particles, felt: (p: V3, stre
         const n = thrownBy(l.height, l.hard, 1.4 - d / (reach * 1.6));
         if (n.ring <= 0) continue;
         const floor = g.world.ground(l.x, l.z);
-        const ground = groundAt(g, l.x, floor, l.z);
+        const water = waterOver(g, l.x, l.z); // (a horror's flood, a court's pool or the sea)
+        const ground = water !== null && floor < water - 0.05 ? 'water' : groundAt(g, l.x, floor, l.z);
         const out = 1.2 + 0.32 * Math.sqrt(9.8 * l.height) * l.hard; // m/s: as a thing that size throws
-        if (ground === 'water') splash(l, inlandWater(l.x, l.z) ?? WORLD.seaLevel, out, n, time);
+        if (ground === 'water') splash(l, water ?? floor, out, n, time);
         else earth(l, floor, ground, out, n);
         addWave(l, Math.min(1, LANDING.wave * l.height * l.hard), time);
       }
