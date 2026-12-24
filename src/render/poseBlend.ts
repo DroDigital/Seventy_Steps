@@ -21,8 +21,8 @@ export const POSE_BLEND = {
 };
 
 export interface PoseBlend {
-  /** Begin a transition if needed. Returns the frame to pose as its target, normally the current move frame. */
-  watch(move: string | null, guard: boolean, time: number, frame?: number, weapon?: string, def?: MoveDef, stopped?: boolean): number;
+  /** Begin a transition if needed. Returns the frame to pose as its target, normally the current move frame. `reach`: the frame of the move at which his left hand is to be on a thing, whose arm is there by then. */
+  watch(move: string | null, guard: boolean, time: number, frame?: number, weapon?: string, def?: MoveDef, stopped?: boolean, reach?: number): number;
   /** After posing: lays what is left of the difference over the new pose. `after` then has the last word on the joints, before they are noted as drawn (the investigator's legs: playerFooting.ts `standFast`). */
   apply(time: number, immediate?: boolean, after?: () => void): void;
 }
@@ -55,6 +55,7 @@ export function poseJoints(f: Figure): THREE.Object3D[] {
 
 export function createPoseBlend(f: Figure): PoseBlend {
   const list = poseJoints(f);
+  const reaches = new Set<THREE.Object3D | undefined>([f.clavL, f.armL, f.elbowL, f.handL]);
   const below = new Set<THREE.Object3D>([f.body, f.legR, f.legL, f.kneeR, f.kneeL, f.footR, f.footL, ...f.skirt, ...(f.toeR ? [f.toeR, f.toeL!] : [])]); // what a guard leaves alone
   const joints: Joint[] = list.map((j) => ({ last: j.quaternion.clone(), prev: j.quaternion.clone(), axis: new THREE.Vector3(1, 0, 0), decay: NO_DECAY, start: -Infinity }));
   const hip = { last: f.body.position.clone(), prev: f.body.position.clone(), axis: new THREE.Vector3(1, 0, 0), decay: NO_DECAY, start: -Infinity };
@@ -65,6 +66,7 @@ export function createPoseBlend(f: Figure): PoseBlend {
   let pending = false;
   let swap = false;
   let duration = POSE_BLEND.seconds;
+  let reaching = Infinity; // seconds his left arm has
   let cue = Infinity;
   let parryFromGuard = false;
   let leavingRoll = false;
@@ -85,7 +87,7 @@ export function createPoseBlend(f: Figure): PoseBlend {
       const xPrev = axisAngle(back.multiplyQuaternions(s.prev, unit), axisV); // (the change of the difference's size: d|r|/dt is the speed along its axis, and over a frame in which the axis turns it is the truer measure)
       // Walking out of a side or backward roll can interrupt the turn
       // back to the lock target. Finish the turn as his legs take over.
-      const seconds = leavingRoll && j === f.body ? POSE_BLEND.settle : duration;
+      const seconds = leavingRoll && j === f.body ? POSE_BLEND.settle : reaches.has(j) ? Math.min(duration, reaching) : duration;
       s.decay = decayOf(x0, (x0 - xPrev) * rate, seconds);
     });
     if (swap) return;
@@ -97,7 +99,7 @@ export function createPoseBlend(f: Figure): PoseBlend {
   }
 
   return {
-    watch(move, guard, time, frame = 0, weapon, def, stopped = false) {
+    watch(move, guard, time, frame = 0, weapon, def, stopped = false, reach = 0) {
       const again = move !== null && move === was && frame < frameWas - 0.5; // the same move begun again
       const stopChanged = stopped !== atRest; // the last stride comes to the stand, and the first is taken from the pose on the screen
       if (move !== was || guard !== guarded || again || weapon !== equipped || stopChanged) {
@@ -109,6 +111,7 @@ export function createPoseBlend(f: Figure): PoseBlend {
         leavingRoll = was === 'roll' && !move;
         const settle = stopped && !guard && !swap;
         duration = Math.min(settle ? POSE_BLEND.settle : POSE_BLEND.seconds, time - drawn + (cue - frame) / SIM.hz);
+        reaching = frame < reach ? time - drawn + (reach - frame) / SIM.hz : Infinity;
         parryFromGuard = pending && guarded && !!def?.parry;
       }
       atRest = stopped;

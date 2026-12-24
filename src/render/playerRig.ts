@@ -149,8 +149,8 @@ export function mixBody(a: BodyPose, b: BodyPose, k: number, low = k): BodyPose 
   return a;
 }
 
-/** One stance going over to another by `k` (`upper`: the share of it above his waist): the boots are not slid, the right is picked up and set down in the first half, the left in the second. */
-export function stepInto(a: BodyPose, b: BodyPose, k: number, upper = smoothstep(k, 0, 1)): BodyPose {
+/** One stance going over to another by `k` (`upper`: the share of it above his waist; `left`: his left arm's, where that has something to do first): the boots are not slid, the right is picked up and set down in the first half, the left in the second. */
+export function stepInto(a: BodyPose, b: BodyPose, k: number, upper = smoothstep(k, 0, 1), left = upper): BodyPose {
   if (k <= 0 && upper <= 0) return a;
   const low = smoothstep(k, 0, 1);
   a.hips.lerp(b.hips, low);
@@ -158,7 +158,8 @@ export function stepInto(a: BodyPose, b: BodyPose, k: number, upper = smoothstep
   a.torso.slerp(b.torso, upper);
   a.chest.slerp(b.chest, upper);
   a.head.slerp(b.head, upper);
-  mixArms(a, b, upper);
+  mixArms(a, b, upper, 0);
+  mixArms(a, b, left, 1);
   a.lantern.slerp(b.lantern, upper);
   for (const s of [0, 1] as const) {
     const u = s ? smoothstep(k, 0.44, 1) : smoothstep(k, 0, 0.56);

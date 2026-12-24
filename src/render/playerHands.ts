@@ -177,7 +177,7 @@ function leftHand(f: Figure, joints: readonly THREE.Object3D[], p: PoseInput | u
     return;
   }
   const prop = release !== undefined && p?.move ? clipOf(p.weapon ?? 'cane', p.move)?.props[0] : f.held?.props[0];
-  const visible = f.gun?.visible ? 'gun' : Object.entries(f.props ?? {}).find(([, m]) => m.visible)?.[0];
+  const visible = f.gun?.visible && f.gun.parent === f.handL ? 'gun' : Object.entries(f.props ?? {}).find(([, m]) => m.visible)?.[0];
   const drawing = !p?.move && (p?.draw ?? 0) > 0 && p?.draw !== 1; // the blade on its way out of the cane, or into it: his hand is on the sheath before they part
   const item = prop ?? visible ?? (f.held?.bare ? WHEEL.L : drawing ? 'sheath' : armed ? undefined : 'fist');
   const rest = hold('L', 'rest');

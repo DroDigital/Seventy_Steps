@@ -36,10 +36,11 @@ import { SHRINE_MODEL } from './signViews';
 import { box } from './meshKit';
 import { personShadow } from './moonShadow';
 import { BASE } from './palette';
+import { clipOf } from './playerClips';
 import { createPoseBlend, type PoseBlend } from './poseBlend';
 import { applyHitReact, kickByBlow, newHitReact, stepHitReact, type HitReact } from './hitReact';
 import { newSwing, swingLantern, type Swing } from './lanternSwing';
-import { hangWeapon } from './weaponStow';
+import { hangGun, hangWeapon } from './weaponStow';
 import { pose } from './poses';
 import { graspOf, reachOf, setFinaleHand } from './finalePose';
 import { createWorldMaterial } from './worldMaterial';
@@ -232,7 +233,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     const falling = id === g.player.id && move !== 'death' ? g.player.falling : null; // over an edge, before the death at the foot of it (round 54)
     const water = falling?.water;
     const drop = falling ? { t: (falling.frame + alpha) / SIM.hz, spin: falling.spin, sea: water ? { since: water.entered < 0 ? -1 : (falling.frame + alpha - water.entered) / SIM.hz, held: water.grab < 0 ? 0 : (falling.frame + alpha - water.grab) / SIM.hz } : undefined } : undefined;
-    const poseFrame = v.blend.watch(move, guard, time, frame, pilot?.weapon, pilot ? def : undefined, stopped);
+    const poseFrame = v.blend.watch(move, guard, time, frame, pilot?.weapon, pilot ? def : undefined, stopped, pilot && move ? clipOf(pilot.weapon, move)?.marks.took : undefined);
     if (pilot) {
       // Preserve the last direction while coasting to a stop. A reversal passes
       // through short steps rather than whipping the stance foot around.
@@ -290,11 +291,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     }
     if (f.props && pilot) for (const [name, m] of Object.entries(f.props)) m.visible = !!f.held?.props.includes(name); // what his hands take up
     if (pilot) showCarriedOil(f, pilot.oil, move === 'throw');
-    if (f.gun && pilot) {
-      const drawn = f.held ? f.held.props.includes('gun') : move === 'shoot' || move === 'reload'; // (his clips say when: playerPose.ts) the revolver comes out of its holster for a shot or a reload, and goes back (round 22)
-      f.gun.visible = drawn;
-      if (f.holstered) f.holstered.visible = !drawn;
-    }
+    if (pilot) hangGun(f, f.held ? f.held.props.includes('gun') : move === 'shoot' || move === 'reload', time); // (his clips say when: playerPose.ts) the revolver comes out of its holster for a shot or a reload, and goes back (round 22)
     let cushion: number | undefined; // what they sit on, aboard
     const foot = falling || (id === g.player.id ? g.player.mount.active : aboard) ? undefined : f.root.position.y + v.sunk; // the ground his lantern comes down on, or the snow's face (he is down in it): none in a fall or aboard
     if (id === g.player.id) (cushion = mounts.place(f, time, dt, alpha), swingLantern(f, v.swing, time, !!a && a.hitstop > 0, foot));

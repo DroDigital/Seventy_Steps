@@ -9,35 +9,14 @@ import { describe, expect, it } from 'vitest';
 import { PLAYER_HOLD } from '../src/data/player/playerIndex';
 import { STINGERS } from '../src/data/sounds';
 import { SIM } from '../src/data/tuning';
-import { armedMoves, WEAPON_IDS, type WeaponId } from '../src/data/weapons';
-import { createActorViews } from '../src/render/actorViews';
+import { armedMoves, WEAPON_IDS } from '../src/data/weapons';
 import type { Figure } from '../src/render/figures';
-import { place, scriptedGame } from './helpers';
+import { drawn } from './playerDrawn';
 
 const { item, release, frames } = armedMoves('cane').reload as { item: number; release: number; frames: number };
 const LOADS = [item - 24, item - 4] as const; // the frames in which the rounds go in: the drum is shut on the item frame
 const GATE = new THREE.Vector3(-0.0165, -0.1465, 0); // the loading gate, by the gun's own frame (tools/player/clips/reload.py `GATE`)
 const SHOWN = [...WEAPON_IDS.map((weapon) => [weapon, false] as const), ['cane', true] as const]; // each weapon, and the sword-cane with its blade drawn
-
-/** The investigator as the game draws him, moved on a frame at a time by hand. */
-function drawn(weapon: WeaponId, blade = false) {
-  const { g, player } = scriptedGame();
-  for (const id of g.ecs.c.model.keys()) if (id !== player) g.ecs.c.model.delete(id);
-  place(g, player, 0, 0, 0);
-  const a = g.ecs.c.actor.get(player)!;
-  g.player.weapon = weapon;
-  a.moves = armedMoves(weapon);
-  const views = createActorViews(new THREE.Scene(), g);
-  let time = 0;
-  const step = (move: string | null, frame = 0): void => {
-    [a.move, a.frame] = [move, frame];
-    views.update(0, (time += 1 / SIM.hz));
-  };
-  if (blade) for (let i = 0; i < a.moves.light1.frames; i++) step('light1', i);
-  for (let i = 0; i < 30; i++) step(null);
-  const f = new Map(views.figures()).get(player)!;
-  return { f, step };
-}
 
 const inWorld = (o: THREE.Object3D, at: readonly number[]): THREE.Vector3 => o.localToWorld(new THREE.Vector3(at[0], at[1], at[2]));
 

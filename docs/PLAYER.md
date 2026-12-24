@@ -105,6 +105,10 @@ Loading the revolver wants both his hands (`clips/reload.py`), so what he has in
 was, so a reload broken off by a roll brings it to his fist over a tenth of a second. `rounds` says when he has a cartridge in his fingers: the frame he has the first, the frame it is home, and the frames from one to the next. Move them and
 move the clicks in `src/data/sounds.ts` `reload` with them.
 
+What his left hand takes up has two marks in its clip: `took`, the frame it is in his hand from, and `props`, the frame it goes. For the revolver those are the frames his hand is at its holster (`items.py` `holstered`: the hand on the
+gun where it stands in the leather, the elbow out past the coat), and `hangGun` in `weaponStow.ts` carries it between the two; for a vial or a syringe, his coat. Key the hand there on both frames: his arm is out of the blend from the
+last move by `took` (`poseBlend.ts`, `reach`), and in a move he may walk out of it stays with the clip until `props`.
+
 The way to the crook and back is keyed as the *bends of his wrist* and the weapon's slant in his fist (`swing`, `wrist.bend`), not as places for the weapon: eased so, it goes where such an arm takes it, where eased places had his wrist turn
 sixty degrees in a frame. A blade needs nothing between the two ends; the cane and the axe go by a point or two, past his face and his hat.
 
@@ -187,7 +191,7 @@ To judge it, look at him in the game's own night (`tools/player_shots.mjs … --
 
 `playerClips` (every move of every weapon has a clip, as long as its move, its markers on the game's frames, beginning and ending on guard, no joint turned implausibly in a frame, loops closed), `playerTransitions` (no hand,
 elbow or point whipped from one move into the next), `playerFootwork` and `gait` (boots do not slide at any speed or in any direction, on the level or a slope), `weaponGround` (nothing he has goes into the ground, whatever he does),
-`playerHands` (fingers lie on what they hold), `playerReload` (the revolver loaded with both hands: his weapon put by and in his fist again, never jumping, six rounds seen and heard to go in), `playerArms` (no wrist, forearm or shoulder asked for more than a man's gives, and no arm in his trunk), `playerFooting` (each boot stands where it was set down as he goes, turns and stops, his
+`playerHands` (fingers lie on what they hold), `playerReload` (the revolver loaded with both hands: his weapon put by and in his fist again, never jumping, six rounds seen and heard to go in), `playerHolster` (the revolver in its leather until his hand is on it, home by his hand, his arm not through his coat), `playerArms` (no wrist, forearm or shoulder asked for more than a man's gives, and no arm in his trunk), `playerFooting` (each boot stands where it was set down as he goes, turns and stops, his
 hips never jerked, his boots back in their places within the second), `riderKit` (aboard a mount, driving or beside the driver: his coat laid in his lap and not in his legs, his lantern in its place, an idle hand open on his thigh, and all as it was once he is down), `playerMotion` (coat, scarf and hat through rolls, stops, pauses and teleports, the same at 30, 60 and 144 pictures a second), `playerPose`, `playerKneel`, `playerWinding`, `bodyMotion`, `travel`,
 `figureModels`, `playerLight` (what is turned is shaded round and a blade keeps its ridge; each thing's gloss; the page of forms against his skin), and `figuresWebGL`, which draws him with every weapon and everything he
 drives in a real WebGL context, lights him from either side, and counts the textures a material of his reads (WebGL2 promises sixteen).

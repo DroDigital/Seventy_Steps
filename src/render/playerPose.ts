@@ -27,6 +27,7 @@ export interface Held {
   tucked?: boolean;
   bare?: boolean;
   stow?: Stowed;
+  yet?: string; // what he is about to take up and has not reached
 }
 
 const pose = newPose();
@@ -195,21 +196,24 @@ const WALKING = { on: 5, off: 10 } as const;
 
 /**
  * Such a move laid over his stride: his ribs and waist turned by as much as the clip turns them from where it begins, so his walk goes on under it; his head kept to his ribs as the clip
- * has it, so what is at his lips or his neck is there on any stride; his left arm the clip's, and his right too where it takes both.
+ * has it, so what is at his lips or his neck is there on any stride; his left arm the clip's, and his right too where it takes both: then he holds his ribs still over his waist, and his hands find what
+ * hangs at his belt however he stands.
  */
 function walkOn(p: PlayerInput, clip: Clip, t: number, out: BodyPose): void {
   carried({ ...p, guard: false }, out);
   bodyOf(sampleClip(clip, 0, pose), STANCE);
   bodyOf(sampleClip(clip, t, pose), OVER);
-  const k = smoothstep(t, 0, WALKING.on) * (1 - smoothstep(t, clip.frames - WALKING.off, clip.frames - 1));
+  const k = smoothstep(t, 0, WALKING.on) * (1 - smoothstep(t, Math.max(clip.frames - WALKING.off, clip.marks.props ?? 0), clip.frames - 1)); // (not before what he had is back in its place)
   for (const j of ['torso', 'chest'] as const) out[j].premultiply(TURN.copy(OVER[j]).multiply(STANCE[j].invert()));
+  if (clip.both) out.chest.slerp(TURN.copy(out.torso).multiply(STANCE.torso.copy(OVER.torso).invert()).multiply(OVER.chest), k);
   out.head.slerp(TURN.copy(out.chest).multiply(OVER.chest.invert()).multiply(OVER.head), k);
   mixArms(out, OVER, k, 1);
   if (clip.both) mixArms(out, OVER, k, 0);
 }
 
 /** His clips end on guard. Where he will not stand so after it, at his ease or with the sword-cane whole, the last frames of a move, from just before he may walk out of it, bring him to how he will: his
- * hands before his boots, in the first six tenths of them or as `hands` has it: a stick that is to be set down waits for him to be up, and an axe goes no quicker to his shoulder. */
+ * hands before his boots, in the first six tenths of them or as `hands` has it: a stick that is to be set down waits for him to be up, and an axe goes no quicker to his shoulder. His left hand first puts
+ * back what it took. */
 const LEAVE: { frames: number; early: number; hands: Partial<Record<string, number>>; turn: number } = { frames: 18, early: 2, hands: { cane: 1, axe: 0.75 }, turn: 2 };
 
 /** The figure in the middle of a move, from its clip. Returns false if there is none. */
@@ -227,16 +231,17 @@ export function playerMove(f: Figure, p: PlayerInput): boolean {
     if (p.rollYaw && p.def.motion?.dir === 'input') turnBody(BODY, p.rollYaw * (1 - smoothstep(t, free - LEAVE.turn, end))); // (coming up out of it he turns to what he faces)
     const from = lerp(free, end, clip.id === p.move || onGuard(p) === 'cane.wary' ? 0 : p.fight ?? 0);
     const k = p.def.hold || from >= end ? 0 : smoothstep(t, from, end);
-    if (k > 0) (stand({ ...p, guard: false, guarding: 0 }, STANCE), stepInto(BODY, STANCE, k, smoothstep(t, from, lerp(from, end, LEAVE.hands[p.weapon ?? 'cane'] ?? 0.6))));
+    const back = clip.marks.took === undefined ? 0 : clip.marks.props;
+    if (k > 0) (stand({ ...p, guard: false, guarding: 0 }, STANCE), stepInto(BODY, STANCE, k, smoothstep(t, from, lerp(from, end, LEAVE.hands[p.weapon ?? 'cane'] ?? 0.6)), back > from ? smoothstep(t, back, end) : undefined));
   }
   if (p.footing && !p.def.walk) noteBoots(BODY, p.footing);
   const stow = clip.stow && t >= clip.stow.from && t < clip.stow.to ? clip.stow : undefined;
   lay(BODY, p, p.def.walk ? blendAt(p.speed).stride : 0, clip.bare || !!stow);
   setBody(f, BODY);
-  const until = p.move === 'unbar' ? -Infinity : clip.marks.props ?? Infinity; // what the hand holds goes at this frame (a flask, once thrown); no match for a door's bar
+  const [took, until] = [clip.marks.took ?? 0, p.move === 'unbar' ? -Infinity : clip.marks.props ?? Infinity]; // what the hand takes up is in it from the one frame, and goes at the other (a flask thrown, the revolver home in its leather); no match for a door's bar
   const drawn = !clip.bare && (clip.drawn || isDrawn(p));
   const own = clip.props.length > 0;
-  f.held = { drawn, stow, props: own ? (t < until ? (roundIn(clip, t) ? [...clip.props, 'round'] : clip.props) : []) : drawn ? ['sheath'] : [], tucked: (drawn && own && !clip.props.includes('sheath')) || (clip.bare && isDrawn(p)), bare: clip.bare };
+  f.held = { drawn, stow, yet: own && t < took ? clip.props[0] : undefined, props: own ? (t >= took && t < until ? (roundIn(clip, t) ? [...clip.props, 'round'] : clip.props) : []) : drawn ? ['sheath'] : [], tucked: (drawn && own && !clip.props.includes('sheath')) || (clip.bare && isDrawn(p)), bare: clip.bare };
   if (f.skin?.fitted && Number.isFinite(until)) f.skin.release = t - until;
   if (p.def.shot) poseFlash(f, p.frame - p.def.shot.frame);
   return true;

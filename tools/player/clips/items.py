@@ -19,6 +19,8 @@ NEEDLE = np.array([0.0, -0.274, 0.02])
 SPARK = np.array([0.0, -0.139, 0.02])
 DRUM = np.array([0.0, -0.105, 0.02])  # the revolver's cylinder
 CAGE = np.array([0.345, -0.215, 0.035])  # the lantern's flame, from the waist's joint, as it hangs
+LOCK = np.array([0.0, -0.120, 0.020])  # the middle of the revolver's lock...
+LEATHER = np.array([0.1255, 0.2191, 0.1872])  # ...and where that is as it stands in its holster, from the waist's joint (`holstered` in src/data/player/playerIndex.ts, which the body's build says)
 
 
 def way(az, el):
@@ -28,6 +30,17 @@ def way(az, el):
 
 def head_point(t, p):
     return t.head_at() + t.H @ np.asarray(p, float)
+
+
+def leather(k, off=(0.035, -0.010, 0.035)):
+    """Where the lock of the revolver is as his hand has it at the holster, on the one-frame pose `k`: `off` metres of where it stands in it, for there are fingers between it and his coat."""
+    return k.hips[0] + k.T[0] @ (LEATHER + off)
+
+
+def holstered(k, aim=(70, -55), roll=90.0, pole=(0.97, 0.14, 0.12), **off):
+    """A key pose with his left hand on the revolver at its holster, to draw it or to put it back: the muzzle down and across him, as near to how it stands there as a wrist allows, and his elbow out at
+    his side, for a forearm that came from behind him would come through his coat."""
+    return holding(k, 'gun', LOCK, leather(k, **off), aim, pole, roll)
 
 
 def touch(t, item, p, at, w=1.0):
@@ -117,12 +130,13 @@ def shoot(w):
     yaw = -52.0 if w != 'rapier' else 2.0
     G = lambda k, at, aim, pole=(0.22, -0.97, -0.05), roll=90.0: holding(k, 'gun', np.array([0.0, -0.10, 0.02]), at, aim, pole, roll)
     ahead = 0.0 if w != 'rapier' else -0.12  # (square to it, he has not his shoulder's breadth to add to his arm)
-    hip = G(turned(r, yaw * 0.35 if w != 'rapier' else 38, 7, hips=(0.0, -0.03, -0.01), H=(3, 0, 0)), (0.235, 1.035, 0.16), (-8, -58), (0.20, -0.25, -0.95))
+    home = holstered if w != 'rapier' else lambda k: holstered(k, (30, -55), 110.0, (0.67, 0.18, -0.72))
+    hip = home(turned(r, yaw * 0.35 if w != 'rapier' else 38, 7, hips=(0.0, -0.03, -0.01), H=(3, 0, 0)))
     up = G(turned(r, yaw, 3, 2, hips=(0.01, -0.045, 0.02)), (0.075, 1.475, 0.80 + ahead), (1, 0))
     kick = G(turned(r, yaw + 9, -5, 4, hips=(0.0, -0.02, -0.045), H=(-3, 0, 3)), (0.085, 1.61, 0.67 + ahead), (4, 33))
     back = G(turned(r, yaw + 3, 1, 2, hips=(0.01, -0.045, 0.0)), (0.075, 1.49, 0.785 + ahead), (1, 4))
-    down = G(turned(r, yaw * 0.4 if w != 'rapier' else 40, 5, hips=(0.0, -0.02, 0.0), H=(2, 0, 0)), (0.24, 1.08, 0.25), (-6, -52), (0.20, -0.30, -0.93))
-    first, last = (3, s + 19) if w != 'rapier' else (4.5, s + 17)  # (his free hand has farther to come, from behind him)
+    down = home(turned(r, yaw * 0.4 if w != 'rapier' else 40, 5, hips=(0.0, -0.02, 0.0), H=(2, 0, 0)))
+    first, last = 3 if w != 'rapier' else 4.5, s + 19  # (his free hand has farther to come, from behind him; and it is not done with the gun before he may fire again)
     t = Take.keyed(n, [(0, r), (first, hip), (s - 1.6 if w != 'rapier' else s - 1, up), (s, up), (s + 2, kick), (s + 7, back), (s + 12, up), (last, down), (n, r)],
                    lag={'hips': -1.0, 'B': -0.8, 'T': -0.4, 'C': 0.0, 'H': 0.0, 'R': 1.0, 'L': 0.0, 'hand': 1.5})
     st = r.boots()
@@ -132,7 +146,8 @@ def shoot(w):
         f = t.t
         k = t.copy().both(-0.235, pole=(0.5, -0.8, 0.1), pin=(0, n)).clasped(-0.235, pin=(0, n))
         t = Take.mix(t, k, np.maximum(M.ramp(f, 2, 0), M.ramp(f, n - 5, n)), legs=0.0)
-    return Played(m, f'{w}.shoot', taken(t, int(np.ceil(first)), last, 'gun', about=(0, -0.105, 0.02), roll=2.5, line=0.7, elbow=2.5, quick=4.0, firm=(s, s + 1), edge=4.0), props=['gun'])
+    return Played(m, f'{w}.shoot', taken(t, int(np.ceil(first)), last, 'gun', about=(0, -0.105, 0.02), roll=2.5, line=0.7, elbow=2.5, quick=4.0, firm=(s, s + 1), edge=4.0), props=['gun'],
+                  marks={'shot': s, 'took': int(np.ceil(first)), 'props': last})
 
 
 # ---- thrown -------------------------------------------------------------------------------------------------------------------------------------------
@@ -274,7 +289,7 @@ def drink():
             (it + 14, belt(bent(b, C=(3, 2, 0), H=(4, -2, 0)), 'laudanum', grip, -80)), (n, b)]
     t = Take.keyed(n, run_on(keys, 'laudanum'), lag={k: 0.0 for k in ('hips', 'B', 'T', 'C', 'H', 'R', 'L', 'hand')})
     touch(t, 'laudanum', MOUTH, head_point(t, LIPS), M.bump(t.t, 11, 13, it + 2, it + 4))
-    return over_walk('drink', m, taken(t, 4, it + 14, 'laudanum', about=MOUTH, line=0.8, quick=1.6), props=['laudanum'])
+    return over_walk('drink', m, taken(t, 4, it + 14, 'laudanum', about=MOUTH, line=0.8, quick=1.6), props=['laudanum'], marks={'item': it, 'took': 4, 'props': it + 14})
 
 
 def inject():
@@ -303,7 +318,7 @@ def inject():
     shiver = np.exp(-np.maximum(f - it - 3, 0) / 7.0) * (f > it) * np.sin(2 * np.pi * (f - it) / 4.6)
     taken(t, 4, it + 17, 'syringe', about=NEEDLE, line=0.8, quick=1.6)
     t.add('C', np.stack([0.9 * shiver, 0 * f, 1.5 * shiver], -1)).add('H', np.stack([1.2 * shiver, 1.8 * shiver, 0 * f], -1))
-    return over_walk('inject', m, t, props=['syringe'])
+    return over_walk('inject', m, t, props=['syringe'], marks={'item': it, 'took': 4, 'props': it + 17})
 
 
 def build():

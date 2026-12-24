@@ -9,7 +9,7 @@ import frame as F
 import grip as G
 from clipkit import timing
 from clips import stance
-from clips.items import DRUM, WEAPONS, bent, holding, over_walk, taken, walking
+from clips.items import DRUM, WEAPONS, bent, holding, holstered, over_walk, taken, walking
 from model_revolver import CHAMBERS
 from motion import maths as M, wrist
 from motion.take import Take, two_bone
@@ -136,8 +136,10 @@ def body(w, b, n, it):
     def gun(at, aim, C, head, roll=112.0, pole=ELBOW):
         return holding(bent(b, C=C, T=tuple(c * 0.5 for c in C), H=head), 'gun', BUTT, at, aim, pole, roll)
 
+    home = lambda C, head: holstered(bent(b, C=C, T=tuple(c * 0.5 for c in C), H=head), (58, -55), 100.0, (0.97, 0.13, -0.17), off=(0.045, 0.0, 0.045))
+
     at, aim = np.array(OPEN[0]), OPEN[1]
-    keys = [(0, b), (5, gun((0.20, 1.05, 0.21), (-8, -66), (6, 2, 0), (16, 9, 0), 90.0, (0.35, -0.85, -0.35))),
+    keys = [(0, b), (5, home((6, 2, 0), (16, 9, 0))),
             (9, gun((0.19, 1.12, 0.36), (8, -52), (6, -4, 1), (13, 9, -2), 100.0, (0.75, -0.6, -0.1))),  # (out before what comes in under his arm)
             (13, gun(at + (0.03, 0.0, 0.02), (24, -38), (8, -5, 1), (16, 12, -4))), (HAS, gun(at, aim, (9, -5, 0), (25, -9, 0)))]
     for i in range(3):
@@ -145,7 +147,7 @@ def body(w, b, n, it):
         keys += [(f, gun(at, g, (10, 0, 0), (26, 5, 0))), (f + EACH, gun(at + (0.004, -0.006, 0.0), g, (11, 0, 0), (28, 6, 0))), (f + 1.6 * EACH, gun(at + (0, 0.004, 0), (g[0] - 2, g[1]), (10, 0, 0), (27, 5, 0)))]
     keys += [(it - 2, gun((0.06, 1.20, 0.42), (34, -26), (8, 0, 0), (22, 5, 0), 105.0)), (it, gun((0.10, 1.245, 0.42), (4, 12), (5, 2, 0), (13, 6, 0), 90.0)),
              (it + 4, gun((0.115, 1.25, 0.42), (2, 16), (4, 2, 0), (8, 8, -2), 90.0)), (it + 8, gun((0.16, 1.20, 0.38), (0, -10), (4, 2, 0), (8, 6, 0), 90.0)),
-             (it + 14, gun((0.215, 1.08, 0.25), (-8, -58), (4, 4, 0), (9, 7, 0), 90.0, (0.35, -0.85, -0.35))), (it + 19, gun((0.185, 1.03, 0.20), (-6, -76), (4, 3, 0), (8, 6, 0), 90.0, (0.30, -0.90, -0.30))), (n, b)]
+             (it + 14, gun((0.185, 1.13, 0.27), (-8, -58), (4, 4, 0), (9, 7, 0), 90.0, (0.35, -0.85, -0.35))), (it + 19, home((4, 3, 0), (8, 6, 0))), (n, b)]
     t = Take.keyed(n, keys, lag=STILL)
     t.arm = w
     return t
@@ -207,7 +209,7 @@ def reload(w):
     if w != 'razor':
         at, turn = lies(w)
         stow['lies'] = [*at, *turn_of(turn)]
-    return over_walk(f'{w}.reload', m, t, props=['gun'], both=1, stow=stow, rounds=(HAS, FED, EACH))
+    return over_walk(f'{w}.reload', m, t, props=['gun'], both=1, stow=stow, rounds=(HAS, FED, EACH), marks={'item': it, 'took': 5, 'props': it + 19})
 
 
 def turn_of(W):
