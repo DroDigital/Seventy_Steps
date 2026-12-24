@@ -668,3 +668,13 @@ New work adds its line here, not to CLAUDE.md.
 - 2026-12-24, the eight behind the Ancient One: who does as a fought horror does, a little later, `data/keepingTime.ts`; `render/models/modelSeated.ts` (each seat's own
   player, given the fought one's part late), the seats themselves `Enclosure.seats` (world/enclosure.ts, set in `places/ancients.ts`); the stones that come up
   under its marks `render/strikePedestals.ts`.
+- 2026-12-24, Phase 20d, Yog-Sothoth and Azathoth: their models `tools/creatures/creatures/yog_sothoth*.py` (`_globes` what he is made of, `_throng` how the globes keep
+  together, `_clips`, `_blows`, `_fall`, `_paint`) and `azathoth*.py` (`_pieces` what is cut from each generated piece, `_rig`, `_whole` the shells laid and joined, `_pose` the
+  ropes and mouths solved, `_seethe` the boiling every clip is laid on, `_clips`, `_blows`, `_fall`, `_paint`); their fights tests/yogSothoth.test.ts; their sheets in `docs/creature_models/`.
+- 2026-12-24, a body of globes: the film and what stands in it `render/shaders/globes.ts`, what the shader is told and the after-images `render/models/modelGlobes.ts`, this
+  place at its last few moments `render/moments.ts`, the spheres that are gates in his court `render/globeOrb.ts`; the whirl in Azathoth's hollow
+  `render/shaders/whirl.ts`; where a creature's row of texels holds what `render/shaders/skinRow.ts`.
+- 2026-12-24, the court of Azathoth plays its part: its time, stamps, beats and stops `render/courtTime.ts` (pure; tests/azathothCourt.test.ts), the pieces that move
+  `render/courtPlays.ts`, marked `plays` in `world/places/azathoth.ts`.
+- 2026-12-24, the colours a Tripo piece was made with, on a body's page: `tools/creatures/tripo_colours.py` (`own`: the painted light evened, the highlights
+  held down), and for a body of several pieces `shells.py` `coloured` (its `cast` turns a piece's middle to what the sheet asks).

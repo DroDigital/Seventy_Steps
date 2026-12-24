@@ -5119,6 +5119,7 @@ the one thing added.
 **As built** (2026-12-24, Phase 20c): the table as accepted, but for the sceptre's sphere, 2.60/1.46 m: as far out as the table's, and in to the
 stone, where one who stood against it was inside of the blow and unhurt. Its health and poise are not changed; damage 86 to 87, so that its
 heaviest blow stays where it was.
+In Phase 20d the sceptre's power went from 1.4 to 1.25: with the wider sphere the audit's bot lost 0.88 of a life, over the fight's band; now 0.64.
 
 ## 79. The Daemon Pipers
 
@@ -5164,6 +5165,9 @@ stays; the others begin near his rim. The two bursts leave room to be beyond the
 | `yog_maw` · 0/0/1 | 26/60/1 · 20–115.79 | pull 3.6 m/s to 147.37 | **Reshape.** They open into a ring, and all goes into it. Pick 10.00–34.42, pull to 34.74. |
 | `yog_maw_burst` · link | 24/6/44 · — | burst all round, 15.57 | **Keep.** The ring closes. |
 
+**As built** (2026-12-24, Phase 20d): the table as accepted, to the frame. His health and poise are not changed; damage 25 to 30, as accepted. His
+after-images stand where a globe will be a moment on, and each globe has this place in it as it was a few moments ago.
+
 ## 81. Azathoth
 
 [Body and shots](creature_models/azathoth.md) · phases at 72%, 45% and 20% HP · blind: he aims at nothing
@@ -5187,6 +5191,9 @@ damage stay. What is new is who does each thing: he, his flutes, his drums, or h
 | `maelstrom` · 0/0/2/2 | 36/90/1 · 20–189.47 | pull 4.6 m/s over the whole court | **Reshape.** Every one of the `mouths` breathes in: “gnaws hungrily”. Pick from 15, where his body ends; today he never does it to someone at his skirt. |
 | `maelstrom_burst` · link | 10/6/50 · — | burst all round, 24.24 | **Keep.** And they close. |
 | `crescendo` · 0/0/0/2 | 40/1/4 · 0–473.68 | 8 marks to 27.02 off his rim, radius 3.18, then `dirge` | **Re-stage.** Flutes, drums and dancers together, for the first time in time. |
+
+**As built** (2026-12-24, Phase 20d): the table as accepted, to the frame. His health, poise and damage are not changed. The thirteen, the four beyond the
+wall, the great flutes and the drums move with the blows that are theirs, where his model is drawn; elsewhere they stand as they did.
 
 ## 82. Nyarlathotep
 

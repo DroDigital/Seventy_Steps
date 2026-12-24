@@ -110,3 +110,33 @@ Looked for on two sites with six queries: 550 results, 376 kept to look through.
 
 Nothing is asked of Tripo for Yog-Sothoth: the globes, their film and what is seen in them are made in code (nothing is
 built until the author has decided).
+
+## Tripo
+
+None. A globe is a ball, and all that is seen of one is a film; both are made here.
+
+## Built (Phase 20d, 2026-12-24)
+
+Built and drawn under `?models` and `?spawn=yog_sothoth`: 30,974 triangles over three levels, 77 bones, 31 clips, 2.3 MB. Seven great
+globes where the fight's seven hit spheres stand, the smallest in the middle of them, sixty small ones, the seven once more as they will
+be a moment on, and the disc in which the other place stands (`tools/creatures/creatures/yog_sothoth*.py`).
+
+- **The film** is the shader's (`src/render/shaders/globes.ts`): green-black, dull rose, sour yellow, and violet last, by how thick it lies and
+  how aslant one looks. Behind it is this place, small and bent round, as it was a few moments ago; each globe has a moment of its own.
+- **They move as weights on springs**, the small sooner than the great, so that no two arrive together and none stops dead. Once in a round
+  they very nearly make something: a face; in the second phase a door with a light in it.
+- **A blow is a swelling, a light, or an absence.** One globe fills until its film goes white (`yog_ray`); all go into the smallest, and it is
+  elsewhere (`yog_gate`); they swell until they touch (`yog_spheres`); the greatest draws up and comes down with the rest behind it (`yog_keeper`).
+- **At 60% the gate is opened**, and what is in the ring comes through with the dhole. **At 25%** each great globe has an after-image
+  where it will be.
+- **Struck, he rings** like a bag of glass: the globe that was struck goes dark, and its note is its own.
+- **He is there.** The arrival has no moment in which he was not. **He goes out** globe after globe, the smallest last.
+
+What the sheet asked for and is not so: the spheres that are gates in his court do not show where they lead, but this place a moment off,
+as his own do. Health and poise are not changed; damage 25 to 30, as accepted.
+
+Looked at in the running game, in his own court: standing, three blows, both changes and the fall. His film was made lighter there, for it was nearly
+black against that sky. **Not judged:** how he sounds, his blows against a real player, and his cost on a real GPU.
+
+![In his court](yog_sothoth_game.png)
+![The gate opened](yog_sothoth_phase.png)

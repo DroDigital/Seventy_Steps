@@ -5759,3 +5759,61 @@ checked against the stories' texts at hplovecraft.com.
   - `check.py` and `hitonly.py` give a clip's markers to `seams.faults`, so an arrival marked `rises` is excused there as it is in the build.
   - The pedestals that rise are cut from the `rock` picture, one stone, not the `stone` one, whose courses made masonry of them, and are twice as light as
     first made: by moon they were black boxes and their signs could not be seen.
+
+### Phase 20d: Yog-Sothoth and Azathoth, built (2026-12-24)
+
+- **Yog-Sothoth is made in code and no part of him by Tripo**: "only a congeries of iridescent globes". A ball has no surface to generate; what is seen of
+  him is a film, and the film is the shader's (`SKIN_GLOBE`, render/shaders/globes.ts). The accepted sheet asked for none.
+- **Each globe shows this place a few moments ago** (render/moments.ts: eight small copies of the picture, one every third of a second, taken only while
+  something that shows them is drawn). The sheet has the globes on gates show where the gate leads. They do not: that would need a second view of the
+  court drawn for each, and nobody would know it for the exit. The spheres that are gates in his court have the same film and the same moments.
+- **A globe's three swells are its size, its light and what stands in it**: a bone's scale is three numbers, and a ball needs one.
+- **His after-images are where a globe will be, not where it was** (the sheet's words), drawn only in the last phase (`modelGlobes.ts`).
+- **Azathoth boils by the swelling of his bones, not by morphs**: seventeen lobes, twelve at his rim, nine knobs and four domes, each grown and heaved out as a
+  wave goes under it. The same look, and his row in the skin's texture stays as small as any other's.
+- **His teeth are painted, deep, and do not grow**: "gnaws hungrily". Nothing is seen of them till the mouths stand wide, and in the first half of the fight
+  they do not.
+- **Twelve ropes, one piece**, none bent more than 66 degrees at a joint: folded sharper, a rope was pinched flat and turned over about itself from one frame to
+  the next. `EASED` (easeturns.py) shares out the rest.
+- **He is edged by the sky behind him** (whirl.ts): in his own court his front was one flat black. His rims and the brows of his folds take a little of the sky's
+  colour, and a small cold light goes round him, as his sheet has it. Yog-Sothoth's film was made lighter for the same reason (globes.ts).
+- **The whirl goes round of itself, in the shader's time** (`WHIRL_TURNS`, shaders/whirl.ts); his clips hold only what is more or less than that, in whole turns.
+- **The heaped part of him has its own place on the page**, though it is the sprawl's own piece laid smaller: squeezed, it drew that piece's paint in streaks, and
+  it is what the eye goes to. His farther levels read each triangle from one chart (`uvs_by_chart`).
+- **All of him is loose** (`LOOSE_PARTS`), as the Pipers are: what boils and gnaws itself has no two parts.
+- **His court plays its part** (render/courtTime.ts, courtPlays.ts): the dancers, their lights, the flutes and the drums are lifted out of the merged court and moved, but
+  only where his model is drawn. Four of his blows are theirs and are now seen to be made by them. They cast no moon shadow of their own, and cost some
+  forty-five to sixty draw calls while he is near. Drums and flutes are heard as his clips' sounds, from him.
+- **The great flutes are the Pipers' low recording at half its pitch**: they are the same flutes.
+- **What sheds from his blows is bubbles, a dead violet**, and no longer pink arcs (attackSignatures.ts).
+- **What Nyarlathotep borrows it uses from where it stands**: a blow with a hit from its own feet to the edge of what it touches, any other to its own length or
+  fourteen metres (`borrowedRange`, signatures/nyarlathotep.ts). The two horrors' blows are measured for bodies twenty and thirty metres high, and their ranges
+  made no sense on it.
+- **`maelstrom` begins at his rim** (0.95 of his reach, where it was 3): whoever stood at his skirt was let off the pull.
+- **New recordings, made with ElevenLabs** (public/audio/CREDITS.md): glass, one note a globe, a knock through it, whippoorwills, a globe filling; tar, gnawing, a
+  muttering with no word in it, slack drums, a breath drawn. Nobody has yet listened to them in play.
+- **His colours are Tripo's own** (the author, 2026-12-24: "why are you never using the original tripo-made textures and just decimate/bake them?"; "Please apply the
+  original textures to all existing 3D models"). His first page had kept only their light and dark, under a milk-grey skin painted here; it is gone, and he is blacker,
+  wetter and of one piece. The light Tripo painted in is taken out, and the four pieces have one brightness (tripo_colours.py; shells.py `coloured`). Laid over that:
+  the domes' orange heat drawn in, for he is black; and in the mouths the dead violet, the dark and the teeth, for he gnaws. The other models of this phase, Shub-Niggurath,
+  the Ancient Ones, the Daemon Pipers and the Other Gods, are done the same way in a commit of their own.
+- **The Ancient Ones' sceptre has power 1.25 and no longer 1.4.** Phase 20c widened its sphere so that nobody is safe against the stone, and CI's audit then found the fight
+  at 0.88 of a life, over its band (0.53 to 0.80). The accepted damage, 87, is kept; at 1.25 the bot loses 0.64.
+- Measured with the audit's own bot, for the later rebalance: Yog-Sothoth 1.07 lives in 298 seconds (his band 0.54 to 1.1), Azathoth 1.60 lives in 457 (he is held to
+  no band but a limit of 3; the last table had him at 1.40). `docs/BALANCE.md` is not rewritten: the audit runs once after the list.
+
+- **What the tests found last (2026-12-24)**: (1) Yog-Sothoth's low globes drifted up to 1.7 m from where a blade finds them (the simulation knows that he
+  stands, not where in his drift he is). His foot is heavy now, and only what is above it drifts as before (`HEFT` in `yog_sothoth_throng.py`): of all he
+  does standing, the great globes lie within a metre of their place nine tenths of the time, the two at his sides always. The sixty small ones go round
+  them and are not judged by it (`tests/hurtShapes.test.ts`). (2) A globe's three swells are its size, its light and what it shows; the matrices on the
+  processor's side read all three as sizes, so a dark globe was flat to a blood mark and to a light. They read the first alone now (`modelPose.ts`).
+  (3) The first change of phase is the clip `phase`, as every other horror has it, not `phase@1`; words that move no bone's turn are judged by place and
+  swell (`tests/modelActs.test.ts`).
+
+### The models of Phases 20a to 20c wear Tripo's own colours (2026-12-24)
+The author's rule of the same day, on the models of this branch: the Other Gods, Shub-Niggurath, the Ancient Ones and the Daemon Pipers. Shapes, weights and clips are untouched.
+- **Each texel takes the colour its piece was made with** (shells.py `coloured`, tripo_colours.py `own`), the painted light taken out. What each sheet asks beyond that is laid
+  over it: the hood's nothing, a pucker, a crack, the dark of a fold, a throat.
+- **A piece's middle colour may be turned, all of it by as much** (`coloured`, `cast`). Looked at beside the old page in the game, a grey-black Shub-Niggurath was plain blue, for
+  the moon is blue and a grey with no lean takes all of it. Her middle leans to the burnt brown of her sheet, the robes and the clay a little warm, the orange flutes to ivory.
+- **Old and new were photographed side by side, and three of the four had to be done again** before they were better than what they replaced.

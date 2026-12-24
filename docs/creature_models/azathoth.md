@@ -127,3 +127,63 @@ Draft Tripo prompt for Azathoth (nothing is generated until the author has decid
 > middle one deep round spiral hollow. Tar-black, wrinkled skin like cooled milk, dead violet inside the mouths.
 > Mindless, hungry, sleeping, enormous, realistic. No eyes, no face, no head, no limbs, no suckers, no stars, no throne,
 > no glow, no base.
+
+## Tripo
+
+Four generations, and one more that was refused at the door and made nothing (`s20-azathoth-dome-a1-20261224`, stopped by Tripo AI’s
+content check; reworded as `a2`). All are settled and all are kept: every first picture was one that could be worn. Text to model, family
+`hd`, `v3.5-20261108`, textured, none rigged. Each prompt was sent exactly as it stands here.
+
+**`s20-azathoth-mass-a1-20261224`**, **kept, the mass**. Laid twice: the sprawl, and the smaller one heaped on it, whose hollow is the whirl’s. Task `01a2a754-2457-7c94-8e99-f2d975589dc0`, model `01a2a756-0a5b-7bcd-9d95-fb5fad500573`, GLB export `01a2a756-9ed6-7c76-be8a-42ac60323769`.
+
+> ONE GIGANTIC SHAPELESS BLACK HEAP OF BOILING TAR-LIKE LIVING MATTER SPRAWLED OVER THE GROUND, a single isolated mass, three times as wide as it is tall, round in plan, seen whole. Many heavy rounded lobes of very different sizes piled on lobes and sliding down each other like slow lava, some swollen into big smooth taut domes, two of them collapsed into round craters with thick wrinkled rims. In the middle of the top ONE WIDE DEEP ROUND SPIRAL HOLLOW, like a whirlpool frozen in black tar, its walls wound round and down into the dark. All round the outer edge the mass has run out flat and thick over the ground in broad overlapping tongues. The skin is wrinkled in fine folds like the skin on cooled milk wherever it slides, stretched smooth over the domes. Every side is the same, no front and no back. Tar black, brown only at its thinnest edges. Mindless, enormous, asleep. Realistic, cosmic horror. No base.
+
+Negative: eyes, eyeball, face, head, mouth, teeth, tongue, nose, ears, arms, hands, legs, feet, human, animal, tentacles, suckers, octopus, snake, tail, wings, horns, hair, fur, scales, spikes, rock, grey stone, volcano, mountain, trees, plants, mushroom, coral, throne, statue, stars, glow, light, lightning, fire, red, pink, purple, blue, green, gold, blood, gore, bone, skull, water, puddle, cube, stone base, pedestal, stand, plinth, floor tile, cake, chocolate, bubbles of glass, cartoon, cute, toy
+
+**`s20-azathoth-mouth-a1-20261224`**, **kept, a mouth**. Laid eight times. Task `01a2a754-27cf-7792-9755-62fa79251571`, model `01a2a755-d859-7b4c-b6a2-acec3a6953e8`, GLB export `01a2a756-a06f-74ed-8cca-52885ebf7971`.
+
+> ONE SINGLE HUGE ROUND TOOTHLESS MOUTH ON ITS OWN, a single isolated part, facing the front, wide open: a thick heavy ring of wrinkled black skin like the drawn-up neck of a leather sack, deep folds running in toward the opening all round, and inside it a deep smooth round throat that goes straight back into the dark, ribbed in rings like the inside of a lamprey but without any teeth. The outer rim spreads out flat and wide behind into a broad round skirt of wrinkled tar-black skin. Nearly round, a little wider than tall. Outside tar black, wrinkled like the skin on cooled milk; inside the throat a dull dead violet-grey, wet. Mindless, hungry, very old. Realistic, cosmic horror. No base.
+
+Negative: teeth, fangs, tusks, tongue, human lips, red lips, lipstick, face, head, eyes, nose, chin, jaw, ears, beard, hair, worm body, tentacles, suckers, arms, legs, flower, petals, rose, shell, horn, trumpet, bowl, vase, pot, pipe, tyre, wheel, donut, glow, light, red, pink, orange, gold, blood, gore, bone, skull, metal, stone, stone base, pedestal, stand, ground, cartoon, cute, toy
+
+**`s20-azathoth-rope-a1-20261224`**, **kept, a rope**. Laid twelve times. Task `01a2a754-2b42-78da-9531-c73e6b53307a`, model `01a2a755-3a25-7c9d-8161-a5ee6147b045`, GLB export `01a2a755-7b46-7a24-9d65-8451dc79cfde`.
+
+> One single very long thick blunt rope of black tar-like living matter, on its own, a single isolated part, standing perfectly straight upright, ten times as long as it is wide: a heavy soft cylinder, thick at the bottom and a little thinner at the top, its top end rounded and blunt like a thumb. The skin is wrinkled across in loose sagging folds and twisted slowly round itself like wet clay that was wrung, with a few big smooth swellings along it as if bubbles were stuck under the skin. Tar black, brown at the edges of the folds, like the skin on cooled milk. No front and no back. Mindless, heavy, old. Realistic, cosmic horror. No base.
+
+Negative: suckers, octopus, tentacle tip, pointed tip, curl, spiral, snake, snake head, worm face, eyes, mouth, teeth, head, hand, fingers, claw, foot, arm, leg, human, tree, trunk, bark, branches, roots, leaves, vines, braided rope, hemp rope, cord, knots, hose, pipe, metal, stone, candle, horn, bone, glow, light, red, pink, green, blue, gold, blood, gore, stone base, pedestal, stand, ground, second rope, cartoon, cute, toy
+
+**`s20-azathoth-dome-a2-20261224`**, **kept, a dome**. Laid four times. Task `01a2a754-6314-7a01-901e-06665585ca33`, model `01a2a756-4167-709a-89d0-3778c92b321c`, GLB export `01a2a756-a21a-7c65-87e6-8730f9cfdbf4`.
+
+> One single huge bubble of boiling black tar, on its own, a single isolated part, seen from the side: one great smooth round dome of black tar, a little more than half a ball, stretched thin and faintly brown at its top, with a few faint darker lines running over it, and all round its foot the thick tar it rose out of is pushed up into three or four heavy wrinkled rolls like a collar, which spread out flat and wide at the bottom. Tar black at the foot. Round, the same from every side. Heavy, about to burst. Realistic, dark fantasy. No base.
+
+Negative: eye, pupil, face, mouth, teeth, egg, mushroom, helmet, hat, brain, jellyfish, tentacles, glass ball, crystal ball, soap bubble, transparent, planet, moon, pearl, cake, pudding, chocolate, nest, rock, metal, glow, light, red, pink, green, blue, gold, stone base, pedestal, stand, plinth, cartoon, cute, toy
+
+## Built (Phase 20d, 2026-12-24)
+
+Built and drawn under `?models` and `?spawn=azathoth`: 33,760 / 19,032 / 5,800 triangles, one page of 2048 px, 174 bones, 34 clips, 8.5 MB. The
+mass laid twice, eight mouths, twelve ropes and four domes are Tripo's; they are joined, weighted, painted and moved in this repository
+(`tools/creatures/creatures/azathoth*.py`).
+
+- **His colours are the ones Tripo made him with**, wet blue-black with rust at the torn edges; the light painted into them is taken out, and the pieces
+  are brought to one brightness. Only the domes' orange heat is drawn in, and the mouths’ insides, their dark and their teeth are laid over.
+- **He boils.** A wave goes out from the middle of him to the edge every four seconds, and each of his 42 lobes, knobs and domes swells and is
+  heaved out as it goes under; every clip is laid on that, and he boils harder in each part of the fight.
+- **The whirl** in the hollow of the heaped part is the game's (`src/render/shaders/whirl.ts`): two depths of three arms, near black between them, a dead
+  violet along them, and far down, very small, white. When it looks out it lights what is about it. No eye is in it.
+- **What edges him** is a little of the sky behind him, on his rims and the brows of his folds, for he is wet, and a small cold light that goes round
+  him (the same shader). Without it his front was one flat black in his own court.
+- **The mouths** mutter, each at its own pace. From 45% they stand wide, and the teeth are seen: painted, far in, three rows.
+- **The ropes** lie out over him and the floor, and five stand behind the whirl. They go down through the floor for `rift_tentacles`, and are blown
+  back from the light.
+- **His court plays its part** (`src/render/courtTime.ts`, `courtPlays.ts`): the thirteen come down as their stamps break, the drums are struck, the
+  flutes lean in as the sound goes out, and they dance a little faster in each part of the fight. At 72% their lights go out one by one; at 20%
+  all of it stops for a bar.
+- **He comes** as a floor that is moving, then as a heap, and the whirl opens last. **He goes** as he came: he sinks, and it goes dark.
+
+Guard break and parried borrow the stagger. His blows are `src/data/attacks.ts`' own; his health, poise and damage are not changed.
+
+Looked at in the running game, in his own court: standing, his main blows, the changes at 72% and 20%, and the fall. **Not judged:** how he and his court
+sound, his blows against a real player, and his cost on a real GPU (the largest page and the most bones of any horror, and a court that moves).
+
+![In his court, a blow of his](azathoth_game.png)
+![Put to sleep](azathoth_fall.png)
