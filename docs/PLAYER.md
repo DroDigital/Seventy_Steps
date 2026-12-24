@@ -107,7 +107,8 @@ move the clicks in `src/data/sounds.ts` `reload` with them.
 
 What his left hand takes up has two marks in its clip: `took`, the frame it is in his hand from, and `props`, the frame it goes. For the revolver those are the frames his hand is at its holster (`items.py` `holstered`: the hand on the
 gun where it stands in the leather, the elbow out past the coat), and `hangGun` in `weaponStow.ts` carries it between the two; for a vial or a syringe, his coat. Key the hand there on both frames: his arm is out of the blend from the
-last move by `took` (`poseBlend.ts`, `reach`), and in a move he may walk out of it stays with the clip until `props`.
+last move by `took` (`poseBlend.ts`, `reach`), and in a move he may walk out of it stays with the clip until the thing is home. The gun turns the last of its way into the leather under his palm, as no wrist turns: key the hand there for
+`HOMED` frames more (`STOW.home` in `weaponStow.ts`).
 
 The way to the crook and back is keyed as the *bends of his wrist* and the weapon's slant in his fist (`swing`, `wrist.bend`), not as places for the weapon: eased so, it goes where such an arm takes it, where eased places had his wrist turn
 sixty degrees in a frame. A blade needs nothing between the two ends; the cane and the axe go by a point or two, past his face and his hat.

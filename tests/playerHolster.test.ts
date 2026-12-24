@@ -45,7 +45,7 @@ describe('the revolver and its holster', () => {
       const name = `${weapon} ${move} @${i}`;
       expect(f.gun!.visible, `${name}: seen twice, or not at all`).toBe(!f.holstered!.visible);
       expect(inHand(f), `${name}: in his hand`).toBe(i >= took && i < home);
-      if (i < took || i >= home + 7) expect(f.holstered!.visible, `${name}: in its leather`).toBe(true);
+      if (i < took || i >= home + 5) expect(f.holstered!.visible, `${name}: in its leather`).toBe(true);
       if (i === took + 6) grip = f.gun!.matrix.clone();
       guns.push(byHolster(f, f.gun!.matrixWorld));
       hands.push(byHolster(f, f.handL.matrixWorld));
@@ -55,8 +55,8 @@ describe('the revolver and its holster', () => {
       expect(round, `${name}: spins`).toBeLessThan(i >= home ? 35 : 75);
       if (i === took) expect(far, `${name}: jumps to his hand`).toBeLessThan(0.02);
     }
-    // his hand has hold of it, or has only just: where it would be if it were all in his hand
-    for (const at of [took, home]) {
+    // his hand is on it, till it is home: where it would be if it were all in his hand
+    for (const at of [took, home, home + 3]) {
       const hand = new THREE.Matrix4();
       const { f: g, step: again } = drawn(weapon, fresh);
       for (let i = 0; i <= at; i++) again(move, i);

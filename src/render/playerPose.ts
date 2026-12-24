@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import type { MoveDef } from '../data/moves';
 import type { Stowed } from '../data/player/playerClips';
+import { SIM } from '../data/tuning';
 import type { Figure } from './figures';
 import { blendAt, type Ground } from './gait';
 import { breathe } from './playerActing';
@@ -17,6 +18,7 @@ import { keepBoots, noteBoots, tread, type Footing } from './playerFooting';
 import { going } from './playerGait';
 import { bodyOf, copyBody, layBoots, mixArms, mixBody, mixUpper, newBody, setBody, stepInto, turnBody, type BodyPose } from './playerRig';
 import { endOf, layWeapon } from './weaponGround';
+import { STOW } from './weaponStow';
 
 const { lerp, smoothstep } = THREE.MathUtils;
 
@@ -213,7 +215,7 @@ function walkOn(p: PlayerInput, clip: Clip, t: number, out: BodyPose): void {
 
 /** His clips end on guard. Where he will not stand so after it, at his ease or with the sword-cane whole, the last frames of a move, from just before he may walk out of it, bring him to how he will: his
  * hands before his boots, in the first six tenths of them or as `hands` has it: a stick that is to be set down waits for him to be up, and an axe goes no quicker to his shoulder. His left hand first puts
- * back what it took. */
+ * back what it took, and sees it home. */
 const LEAVE: { frames: number; early: number; hands: Partial<Record<string, number>>; turn: number } = { frames: 18, early: 2, hands: { cane: 1, axe: 0.75 }, turn: 2 };
 
 /** The figure in the middle of a move, from its clip. Returns false if there is none. */
@@ -231,7 +233,7 @@ export function playerMove(f: Figure, p: PlayerInput): boolean {
     if (p.rollYaw && p.def.motion?.dir === 'input') turnBody(BODY, p.rollYaw * (1 - smoothstep(t, free - LEAVE.turn, end))); // (coming up out of it he turns to what he faces)
     const from = lerp(free, end, clip.id === p.move || onGuard(p) === 'cane.wary' ? 0 : p.fight ?? 0);
     const k = p.def.hold || from >= end ? 0 : smoothstep(t, from, end);
-    const back = clip.marks.took === undefined ? 0 : clip.marks.props;
+    const back = clip.marks.took === undefined ? 0 : clip.marks.props + STOW.home * SIM.hz;
     if (k > 0) (stand({ ...p, guard: false, guarding: 0 }, STANCE), stepInto(BODY, STANCE, k, smoothstep(t, from, lerp(from, end, LEAVE.hands[p.weapon ?? 'cane'] ?? 0.6)), back > from ? smoothstep(t, back, end) : undefined));
   }
   if (p.footing && !p.def.walk) noteBoots(BODY, p.footing);

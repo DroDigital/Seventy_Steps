@@ -9,7 +9,7 @@ import frame as F
 import grip as G
 from clipkit import timing
 from clips import stance
-from clips.items import DRUM, WEAPONS, bent, holding, holstered, over_walk, taken, walking
+from clips.items import DRUM, HOMED, WEAPONS, bent, holding, holstered, over_walk, taken, walking
 from model_revolver import CHAMBERS
 from motion import maths as M, wrist
 from motion.take import Take, two_bone
@@ -147,7 +147,7 @@ def body(w, b, n, it):
         keys += [(f, gun(at, g, (10, 0, 0), (26, 5, 0))), (f + EACH, gun(at + (0.004, -0.006, 0.0), g, (11, 0, 0), (28, 6, 0))), (f + 1.6 * EACH, gun(at + (0, 0.004, 0), (g[0] - 2, g[1]), (10, 0, 0), (27, 5, 0)))]
     keys += [(it - 2, gun((0.06, 1.20, 0.42), (34, -26), (8, 0, 0), (22, 5, 0), 105.0)), (it, gun((0.10, 1.245, 0.42), (4, 12), (5, 2, 0), (13, 6, 0), 90.0)),
              (it + 4, gun((0.115, 1.25, 0.42), (2, 16), (4, 2, 0), (8, 8, -2), 90.0)), (it + 8, gun((0.16, 1.20, 0.38), (0, -10), (4, 2, 0), (8, 6, 0), 90.0)),
-             (it + 14, gun((0.185, 1.13, 0.27), (-8, -58), (4, 4, 0), (9, 7, 0), 90.0, (0.35, -0.85, -0.35))), (it + 19, home((4, 3, 0), (8, 6, 0))), (n, b)]
+             (it + 14, gun((0.185, 1.13, 0.27), (-8, -58), (4, 4, 0), (9, 7, 0), 90.0, (0.35, -0.85, -0.35))), (it + 19, home((4, 3, 0), (8, 6, 0))), (it + 19 + HOMED, home((3, 2, 0), (6, 4, 0))), (n, b)]
     t = Take.keyed(n, keys, lag=STILL)
     t.arm = w
     return t

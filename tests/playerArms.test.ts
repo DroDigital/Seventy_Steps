@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { armedMoves, WEAPON_IDS } from '../src/data/weapons';
 import { buildFigure } from '../src/render/figures';
+import { clipOf } from '../src/render/playerClips';
 import { pose, type PoseInput } from '../src/render/poses';
 import { cadence } from '../src/render/stridePhase';
 import { armRange } from './armRange';
@@ -61,7 +62,9 @@ describe('his arms (tools/player/motion/wrist.py, render/armMix.ts)', () => {
       return THREE.MathUtils.radToDeg(sights.angleTo(up.set(0, 1, 0).addScaledVector(along, -along.y)));
     };
     const shot = moves.shoot.shot!.frame;
-    for (let frame = shot - 3; frame <= shot + 14; frame++) {
+    const lowered = clipOf(weapon, 'shoot')!.marks.props - 5; // from there on he has it on its way to its holster
+    expect(lowered - shot, `${weapon}: he keeps it up a moment after the kick`).toBeGreaterThanOrEqual(12);
+    for (let frame = shot - 3; frame <= lowered; frame++) {
       expect(over('shoot', frame), `${weapon} @${frame}: over on its side`).toBeLessThan(12);
       expect(at(f.handL).y - at(f.elbowL!).y, `${weapon} @${frame}: his hand over his elbow`).toBeGreaterThan(0.03);
       expect(at(f.armL).y - at(f.elbowL!).y, `${weapon} @${frame}: his elbow no higher than the kick lifts it`).toBeGreaterThan(frame > shot && frame < shot + 7 ? -0.12 : -0.06);

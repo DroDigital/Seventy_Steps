@@ -20,6 +20,7 @@ SPARK = np.array([0.0, -0.139, 0.02])
 DRUM = np.array([0.0, -0.105, 0.02])  # the revolver's cylinder
 CAGE = np.array([0.345, -0.215, 0.035])  # the lantern's flame, from the waist's joint, as it hangs
 LOCK = np.array([0.0, -0.120, 0.020])  # the middle of the revolver's lock...
+HOMED = 4  # frames his palm stays on it as it goes home there (`STOW.home` in src/render/weaponStow.ts)
 LEATHER = np.array([0.1255, 0.2191, 0.1872])  # ...and where that is as it stands in its holster, from the waist's joint (`holstered` in src/data/player/playerIndex.ts, which the body's build says)
 
 
@@ -136,8 +137,9 @@ def shoot(w):
     kick = G(turned(r, yaw + 9, -5, 4, hips=(0.0, -0.02, -0.045), H=(-3, 0, 3)), (0.085, 1.61, 0.67 + ahead), (4, 33))
     back = G(turned(r, yaw + 3, 1, 2, hips=(0.01, -0.045, 0.0)), (0.075, 1.49, 0.785 + ahead), (1, 4))
     down = home(turned(r, yaw * 0.4 if w != 'rapier' else 40, 5, hips=(0.0, -0.02, 0.0), H=(2, 0, 0)))
-    first, last = 3 if w != 'rapier' else 4.5, s + 19  # (his free hand has farther to come, from behind him; and it is not done with the gun before he may fire again)
-    t = Take.keyed(n, [(0, r), (first, hip), (s - 1.6 if w != 'rapier' else s - 1, up), (s, up), (s + 2, kick), (s + 7, back), (s + 12, up), (last, down), (n, r)],
+    palm = home(turned(r, yaw * 0.25 if w != 'rapier' else 34, 3, hips=(0.0, -0.01, 0.0), H=(1, 0, 0)))
+    first, last = 3 if w != 'rapier' else 4.5, s + 17  # (his free hand has farther to come, from behind him)
+    t = Take.keyed(n, [(0, r), (first, hip), (s - 1.6 if w != 'rapier' else s - 1, up), (s, up), (s + 2, kick), (s + 7, back), (s + 10, up), (last, down), (last + HOMED, palm), (n, r)],
                    lag={'hips': -1.0, 'B': -0.8, 'T': -0.4, 'C': 0.0, 'H': 0.0, 'R': 1.0, 'L': 0.0, 'hand': 1.5})
     st = r.boots()
     t.steps('R', st['R'][0], [], out=.15, heel=[(0, 5), (s, 14), (s + 2, 2), (s + 8, 10), (n, 5)], pivot=[(0, 0), (s, -14 if w != 'rapier' else 0), (s + 14, -12 if w != 'rapier' else 0), (n - 2, 0)])
@@ -146,7 +148,7 @@ def shoot(w):
         f = t.t
         k = t.copy().both(-0.235, pole=(0.5, -0.8, 0.1), pin=(0, n)).clasped(-0.235, pin=(0, n))
         t = Take.mix(t, k, np.maximum(M.ramp(f, 2, 0), M.ramp(f, n - 5, n)), legs=0.0)
-    return Played(m, f'{w}.shoot', taken(t, int(np.ceil(first)), last, 'gun', about=(0, -0.105, 0.02), roll=2.5, line=0.7, elbow=2.5, quick=4.0, firm=(s, s + 1), edge=4.0), props=['gun'],
+    return Played(m, f'{w}.shoot', taken(t, int(np.ceil(first)), last + HOMED, 'gun', about=(0, -0.105, 0.02), roll=2.5, line=0.7, elbow=2.5, quick=4.0, firm=(s, s + 1), edge=4.0), props=['gun'],
                   marks={'shot': s, 'took': int(np.ceil(first)), 'props': last})
 
 

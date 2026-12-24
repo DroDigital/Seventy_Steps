@@ -10,9 +10,9 @@ import type { Figure } from './figures';
 
 const { smoothstep } = THREE.MathUtils;
 
-/** Seconds in which a thing comes from where it was to where it is to be; the revolver out of its leather sooner, for he is about to fire it, and put back into it only from so near (metres): farther off, as
- *  where a roll cuts a shot short, it is simply there. */
-export const STOW = { ease: 0.1, draw: 0.05, near: 0.3 } as const;
+/** Seconds in which a thing comes from where it was to where it is to be; the revolver out of its leather sooner, for he is about to fire it, and home into it under his palm, which stays for as long
+ *  (tools/player/clips/items.py `HOMED`). It goes back into it only from so near (metres): farther off, as where a roll cuts a shot short, it is simply there. */
+export const STOW = { ease: 0.1, draw: 0.05, home: 4 / 60, near: 0.3 } as const;
 
 /** The revolver's own frame from that of the grip which stands out of its holster (tools/player/model_revolver.py `in_holster`). */
 const IN_LEATHER = new THREE.Matrix4().makeTranslation(0, 0.12, -0.02);
@@ -82,7 +82,7 @@ export function hangWeapon(f: Figure, shown: string, time: number): void {
   }
 }
 
-/** The revolver in his left hand (`has`), or in its holster, where only its grip is seen. About to draw it (`f.held.yet`) he keeps it where it is: in his hand, if he has just fired it. */
+/** The revolver in his left hand (`has`), or in its holster, where only its grip is seen. About to draw it (`f.held.yet`) with his hand still at it, for he has just fired it, he keeps it. */
 export function hangGun(f: Figure, has: boolean, time: number): void {
   const { gun, holstered } = f;
   if (!gun || !holstered) return;
@@ -95,11 +95,11 @@ export function hangGun(f: Figure, has: boolean, time: number): void {
     h = { ...hangs([holstered.parent!, leather]), hand: [gun.parent!, hand], leather: [holstered.parent!, leather] };
     guns.set(f, h);
   }
-  const drawn = h.at[0] === h.hand[0];
-  const to = has || (drawn && f.held?.yet === 'gun') ? h.hand : h.leather;
+  const out = h.at[0] === h.hand[0] || time < h.since + h.over;
+  const to = has || (out && f.held?.yet === 'gun') ? h.hand : h.leather;
   if (h.at[0] !== to[0]) {
-    goes(h, to, time, has ? STOW.draw : STOW.ease);
-    if (!has && h.off.length() > STOW.near) h.over = 0;
+    goes(h, to, time, to === h.hand ? STOW.draw : STOW.home);
+    if (to === h.leather && h.off.length() > STOW.near) h.over = 0;
   }
   hang(gun, h, time);
   gun.visible = to === h.hand || time < h.since + h.over;
