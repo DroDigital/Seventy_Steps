@@ -6,12 +6,13 @@
 
 import * as THREE from 'three';
 import type { MoveDef } from '../data/moves';
+import type { Stowed } from '../data/player/playerClips';
 import type { Figure } from './figures';
 import { blendAt, type Ground } from './gait';
 import { breathe } from './playerActing';
 import type { PoseInput } from './poses';
 import { cadence } from './stridePhase';
-import { clipOf, clipTime, newPose, playerClip, sampleClip, type Clip } from './playerClips';
+import { clipOf, clipTime, newPose, playerClip, roundIn, sampleClip, type Clip } from './playerClips';
 import { keepBoots, noteBoots, tread, type Footing } from './playerFooting';
 import { going } from './playerGait';
 import { bodyOf, copyBody, layBoots, mixArms, mixBody, mixUpper, newBody, setBody, stepInto, turnBody, type BodyPose } from './playerRig';
@@ -19,12 +20,13 @@ import { endOf, layWeapon } from './weaponGround';
 
 const { lerp, smoothstep } = THREE.MathUtils;
 
-/** What the move needs shown in his hands: the sword-cane's blade, what the off-hand holds (the groups of his figure: sheath, gun, flask, laudanum, syringe, powder, match, book), the cane's sheath put through his belt while that hand is wanted, and the weapon laid by while both are. */
+/** What the move needs shown in his hands: the sword-cane's blade, what they take up (the groups of his figure: sheath, gun, flask, laudanum, syringe, powder, match, book, round), the cane's sheath put through his belt while that hand is wanted, the weapon laid by while both are, and where he has put it who is to take it up again. */
 export interface Held {
   drawn: boolean;
   props: readonly string[];
   tucked?: boolean;
   bare?: boolean;
+  stow?: Stowed;
 }
 
 const pose = newPose();
@@ -228,12 +230,13 @@ export function playerMove(f: Figure, p: PlayerInput): boolean {
     if (k > 0) (stand({ ...p, guard: false, guarding: 0 }, STANCE), stepInto(BODY, STANCE, k, smoothstep(t, from, lerp(from, end, LEAVE.hands[p.weapon ?? 'cane'] ?? 0.6))));
   }
   if (p.footing && !p.def.walk) noteBoots(BODY, p.footing);
-  lay(BODY, p, p.def.walk ? blendAt(p.speed).stride : 0, clip.bare);
+  const stow = clip.stow && t >= clip.stow.from && t < clip.stow.to ? clip.stow : undefined;
+  lay(BODY, p, p.def.walk ? blendAt(p.speed).stride : 0, clip.bare || !!stow);
   setBody(f, BODY);
   const until = p.move === 'unbar' ? -Infinity : clip.marks.props ?? Infinity; // what the hand holds goes at this frame (a flask, once thrown); no match for a door's bar
   const drawn = !clip.bare && (clip.drawn || isDrawn(p));
   const own = clip.props.length > 0;
-  f.held = { drawn, props: own ? (t < until ? clip.props : []) : drawn ? ['sheath'] : [], tucked: (drawn && own && !clip.props.includes('sheath')) || (clip.bare && isDrawn(p)), bare: clip.bare };
+  f.held = { drawn, stow, props: own ? (t < until ? (roundIn(clip, t) ? [...clip.props, 'round'] : clip.props) : []) : drawn ? ['sheath'] : [], tucked: (drawn && own && !clip.props.includes('sheath')) || (clip.bare && isDrawn(p)), bare: clip.bare };
   if (f.skin?.fitted && Number.isFinite(until)) f.skin.release = t - until;
   if (p.def.shot) poseFlash(f, p.frame - p.def.shot.frame);
   return true;

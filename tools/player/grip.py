@@ -80,6 +80,21 @@ def place(R, weapon='cane'):
     return centre(R) - (R @ seat(R, weapon)[..., None])[..., 0]
 
 
+PINCH = np.array([0.034, -0.118, 0.042])  # what his thumb and his first finger hold between them, in the right hand's frame: a match's stick, a cartridge...
+PINCHED = np.array([0.1, 0.3, 0.95])  # ...and which way it runs there, a round with its nose the other way
+
+
+def pinched():
+    """Where a round is in his right hand, its own y along the way it runs there (4x4)."""
+    y = PINCHED / np.linalg.norm(PINCHED)
+    x = np.cross(y, (0.0, 1.0, 0.0))
+    x /= np.linalg.norm(x)
+    m = np.eye(4)
+    m[:3, :3] = np.column_stack([x, y, np.cross(x, y)])
+    m[:3, 3] = PINCH
+    return m
+
+
 # What the left hand takes up (2026-12-22): each is modelled as a weapon is, its grip on (0, y, 0.02) and its business end down -y, and lies in the hand as a hand holds such a
 # thing: a bottle across the palm with its neck by the thumb, a syringe like a dart with its plunger against the heel of the hand, a revolver along the forearm. For each:
 # which way its -y and its +z go in the hand's frame (the left palm faces -x, the thumb +z), the point of it that is held, and where in the hand that point is.

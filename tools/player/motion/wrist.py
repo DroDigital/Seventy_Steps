@@ -106,22 +106,26 @@ def beyond(flex, lean, twist):
     return np.hypot(f, d), np.where(twist < 0, twist / MOST['twist'][0], twist / MOST['twist'][1])
 
 
-def limber(t, s, flex=(-34.0, 26.0), lean=(-9.0, 18.0), twist=(-74.0, 82.0)):
-    """An empty hand kept to what a wrist does with nothing in it: each bend past two thirds of these held back more and more, so it moves as the performance has it and never goes beyond."""
+def bend(t, s, flex, lean, twist):
+    """A take's hand put on its forearm at these bends, degrees (what `of` reads): the arm stays as it is."""
     from .take import arm_frames, two_bone
     So, A = t.shoulder(s), t.wrist_at(s)
     E, A, _, n = two_bone(So, A, F.UPPER, F.FORE, _on(t.C, t.pole[s]))
-    fore = arm_frames(So, E, A, n)[1]
+    f, d, tw = (np.radians(np.broadcast_to(v, t.n).astype(float)) for v in (flex, lean, twist))
+    side = 1.0 if s == 'R' else -1.0
+    t.hand[s] = M.T(t.C) @ arm_frames(So, E, A, n)[1] @ _rot('y', side * tw) @ _about(np.stack([d, 0 * d, side * f], -1))
+    return t
+
+
+def limber(t, s, flex=(-34.0, 26.0), lean=(-9.0, 18.0), twist=(-74.0, 82.0)):
+    """An empty hand kept to what a wrist does with nothing in it: each bend past two thirds of these held back more and more, so it moves as the performance has it and never goes beyond."""
 
     def held(x, lo, hi):
         most = np.where(x < 0, -lo, hi)
         knee = most * 0.66
         return np.where(np.abs(x) < knee, x, np.sign(x) * (knee + (most - knee) * np.tanh((np.abs(x) - knee) / (most - knee))))
 
-    f, d, tw = (np.radians(held(v, *lim)) for v, lim in zip(bends(M.T(fore) @ t.C @ t.hand[s], s), (flex, lean, twist)))
-    side = 1.0 if s == 'R' else -1.0
-    t.hand[s] = M.T(t.C) @ fore @ _rot('y', side * tw) @ _about(np.stack([d, 0 * d, side * f], -1))
-    return t
+    return bend(t, s, *(held(v, *lim) for v, lim in zip(of(t, s), (flex, lean, twist))))
 
 
 def _past(x, lo, hi):

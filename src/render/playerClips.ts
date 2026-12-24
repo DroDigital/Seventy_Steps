@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import type { MoveDef } from '../data/moves';
-import { PLAYER_CLIPS, type PlayerClipData } from '../data/player/playerClips';
+import { PLAYER_CLIPS, type PlayerClipData, type Stowed } from '../data/player/playerClips';
 import { PLAYER_JOINTS } from '../data/player/playerIndex';
 import type { Figure } from './figures';
 import { jointOf } from './playerFrame';
@@ -27,6 +27,8 @@ export interface Clip {
   stance: number; // ...and the share of the cycle a boot is down
   both: boolean; // done as he walks on: his right arm is the clip's as well as his left
   bare: boolean; // the weapon is laid by for it
+  stow?: Stowed; // the weapon out of his right hand for a part of it (weaponStow.ts)
+  rounds?: readonly number[]; // the revolver loaded: the first round in his fingers, that one in its chamber, the frames from one of the six to the next
   rest: Float32Array; // every joint's rotation on the first sample (a still joint's whole track)
   tracks: (Float32Array | null)[]; // [joint]: n x 4, for those that move
   body: Float32Array | null; // n x 3 metres from the pelvis's rest place, or null when it stays there
@@ -85,13 +87,24 @@ function decode(id: string, d: PlayerClipData): Clip {
     }
     tracks[j] = t;
   }
-  return { id, frames: d.frames, loop: d.loop, marks: d.marks, drawn: !!d.drawn, props: d.props ?? [], n, step: d.step ?? 1, stride: d.stride ?? 0, stance: d.stance ?? 0, both: !!d.both, bare: !!d.bare, rest, tracks, body };
+  return { id, frames: d.frames, loop: d.loop, marks: d.marks, drawn: !!d.drawn, props: d.props ?? [], n, step: d.step ?? 1, stride: d.stride ?? 0, stance: d.stance ?? 0, both: !!d.both, bare: !!d.bare, stow: d.stow, rounds: d.rounds, rest, tracks, body };
 }
 
 /** The clip a move is played from: the one made for the weapon he has where there is one, else the move's own; but a door's bar (`unbar`) is worked as a lamp is lit. */
 export function clipOf(weapon: string, move: string): Clip | undefined {
   const own = move === 'unbar' ? 'kindle' : move;
   return playerClip(`${weapon}.${own}`) ?? playerClip(own);
+}
+
+/** How much of a cartridge's time in his fingers he is on his way back from the gate with none in them. */
+const EMPTY = 0.5;
+
+/** Whether there is a round between his right thumb and finger at the clip's frame `t`: from the loops at his belt until it is home, then the next as he comes back with it, six in all. */
+export function roundIn(c: Clip, t: number): boolean {
+  if (!c.rounds) return false;
+  const [has, home, each] = c.rounds;
+  if (t < has || t >= home + 5 * each) return false;
+  return t < home || ((t - home) / each) % 1 >= EMPTY;
 }
 
 /** The clip with this id, or undefined if it has not been made (then the figure is posed by hand: poses.ts). */

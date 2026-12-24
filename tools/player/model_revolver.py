@@ -118,4 +118,11 @@ def in_holster():
     return [s.move(0, -y0, -z0) for s in keep]
 
 
-__all__ = ['revolver', 'in_holster', 'merge', 'shade', 'TRIGGER', 'BESIDE']
+def cartridge():
+    """One of its rounds as he has it between his thumb and first finger, held by the case with the lead ahead of them: its nose down its own y, the place he holds it at the origin."""
+    case = lathe([(.0130, .0001), (.0130, .0064), (.0116, .0066), (.0110, .0054), (.0100, .0056), (-.0120, .0055)], BRASS, n=12)
+    lead = lathe([(-.0120, .0052), (-.0165, .0050), (-.0200, .0038), (-.0222, .0018), (-.0226, .0001)], DARK * 2.6, n=12)
+    return [lit(case), lit(lead, g=0.55)]
+
+
+__all__ = ['revolver', 'in_holster', 'cartridge', 'merge', 'shade', 'TRIGGER', 'BESIDE']

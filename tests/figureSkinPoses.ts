@@ -15,7 +15,7 @@ export function playerPoses(f: Figure, each: (what: string) => void, step = 1): 
   for (const weapon of WEAPON_IDS) {
     const moves = armedMoves(weapon) as Record<string, MoveDef>;
     for (const [move, def] of Object.entries(moves)) {
-      if (weapon !== WEAPON_IDS[0] && /^(drink|inject|reload|chant|helm)$/.test(move)) continue; // (what he does the same way whatever he carries)
+      if (weapon !== WEAPON_IDS[0] && /^(drink|inject|chant|helm)$/.test(move)) continue; // (what he does the same way whatever he carries)
       for (let frame = 0; frame < def.frames; frame += step) {
         for (const rollYaw of def.motion?.dir === 'input' ? [0, 2] : [0]) {
           pose(f, { ...STILL, move, def, frame, rollYaw, weapon });

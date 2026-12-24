@@ -184,6 +184,14 @@ class Take:
         """Its frames from `a` up to `b`, both among them."""
         return self.at(np.arange(a, b + 1))
 
+    def given(self, i, other, j, s='R'):
+        """An arm at the frames `i` as another take has it at its frames `j`: it goes with the ribs, wherever these are."""
+        for part in ('clav', 'wrist', 'pole', 'hand'):
+            getattr(self, part)[s][i] = getattr(other, part)[s][j]
+        if s == 'R':
+            self.hold[i] = other.hold[j]
+        return self
+
     def then(self, other):
         j = lambda x, y: np.concatenate([x, y])
         return self._map(j, j, j, other)

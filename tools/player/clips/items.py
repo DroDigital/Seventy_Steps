@@ -1,6 +1,6 @@
 """What his left hand does (2026-12-22): the revolver drawn and fired, a flask of oil thrown, the Powder of Ibn Ghazi flung, a match struck for the lamp, each made for every weapon, since the
-other hand still has it; and the three things done as he walks on, the Laudanum, West's Reagent and six rounds into the cylinder, one clip each, of which the game takes the arm that does
-it, the ribs and the head, and leaves the rest to his stride (src/render/playerPose.ts).
+other hand still has it; and two things done as he walks on, the Laudanum and West's Reagent, one clip each, of which the game takes the arm that does it, the ribs and the head, and leaves
+the rest to his stride (src/render/playerPose.ts). The third of that kind, six rounds into the cylinder, wants both his hands: clips/reload.py.
 
 A thing is put where it goes by its own shape and not by the hand: the bottle's mouth to his lips, the needle's point to his neck, the match's head into the lamp (`touch`)."""
 from functools import lru_cache
@@ -237,7 +237,7 @@ def _gaze(k, p, most=34.0):
 
 @lru_cache(None)
 def walking():
-    """What these three are laid over: square to the way he goes, his head up."""
+    """What these are laid over: square to the way he goes, his head up."""
     k = stance.ease('cane').copy()
     k.hips = np.array([[0.0, 0.90, 0.0]])
     k.B, k.T, k.C, k.H = (M.euler([v]) for v in ((1, 0, 0), (2, 0, 0), (4, 0, 0), (2, 0, 0)))
@@ -306,40 +306,5 @@ def inject():
     return over_walk('inject', m, t, props=['syringe'])
 
 
-def reload():
-    """Six rounds, by feel: the gun before his belt with its gate up, muzzle down, that elbow by his ribs, the right hand with the weapon stood up out of the way in it dipping once to the loops at his belt and thumbing them in, two
-    and two and two, the drum turned on between; then a flick of the wrist to shut it and down to the leather."""
-    m = timing('cane', 'reload')
-    n, it = m.frames, m.item
-    b = walking()
-    grip = np.array([0.0, -0.10, 0.02])
-    U = (112, 58)  # which way his weapon stands, up and out past his shoulder, clear of his hat
-
-    def key(gun, aim, right, C, head, roll=90.0, blade=U, pole=(0.30, -0.90, -0.30)):
-        k = bent(b, C=C, T=(C[0] * 0.5, C[1] * 0.5, 0), H=head)
-        k = holding(k, 'gun', grip, gun, aim, pole, roll)
-        stance.wrist(k, 'R', right, blade, (-20, 25), (-0.8, -0.55, -0.1))
-        return k
-
-    open_, gate = ((0.085, 1.150, 0.340), (28, -34)), 112.0  # (turned a little in his palm, the side he loads it from uppermost)
-    feed = np.array([-0.092, 1.165, 0.305])
-    keys = [(0, b), (5, key((0.19, 1.05, 0.21), (-8, -66), (-0.27, 1.10, 0.20), (6, 3, 0), (16, 8, 0), blade=(80, 30))),
-            (12, key(*open_, (-0.215, 1.045, 0.175), (9, -4, 0), (27, -8, 0), gate, (110, 62))), (15, key(*open_, (-0.225, 1.035, 0.165), (9, -5, 0), (26, -10, 0), gate, (110, 62)))]
-    for i, f0 in enumerate((21, 29, 37)):
-        g = (open_[0], (28 - 3 * i, -34 + i))
-        keys += [(f0, key(*g, feed, (10, 0, 0), (27, 6, 0), gate)), (f0 + 2, key((0.090, 1.143, 0.340), g[1], feed + (0.026, -0.008, 0.012), (11.5, 0, 0), (29, 7, 0), gate)),
-                 (f0 + 5, key(*g, feed + (-0.012, 0.012, -0.004), (10, 0, 0), (27, 5, 0), gate))]
-    keys += [(it - 2, key((0.08, 1.20, 0.335), (34, -26), (-0.17, 1.16, 0.24), (8, 0, 0), (24, 5, 0), 105.0)), (it, key((0.11, 1.245, 0.35), (4, 12), (-0.20, 1.17, 0.22), (4, 3, 0), (12, 5, 0))),
-             (it + 5, key((0.12, 1.25, 0.36), (2, 18), (-0.23, 1.14, 0.21), (2, 2, 0), (4, 3, 0))), (it + 12, key((0.20, 1.08, 0.23), (-8, -58), (-0.28, 1.05, 0.16), (4, 4, 0), (8, 6, 0), blade=(80, 20))),
-             (it + 17, key((0.185, 1.03, 0.20), (-6, -76), (-0.30, 1.00, 0.13), (5, 4, 0), (9, 6, 0), blade=(60, -20))), (n, b)]
-    t = Take.keyed(n, keys, lag={k: 0.0 for k in ('hips', 'B', 'T', 'C', 'H', 'R', 'L', 'hand')})
-    i = np.clip(np.arange(n + 1), 5, it + 13)  # (the game brings his right arm to it from his stride, and gives it back: here it is there from the first)
-    for part in ('clav', 'wrist', 'pole', 'hand'):
-        getattr(t, part)['R'] = getattr(t, part)['R'][i]
-    t.hold = np.repeat(G.fist(G.TILT)[None], n + 1, 0)
-    t.settle('R', roll=0.0, line=0.35, quick=1.6)
-    return over_walk('reload', m, taken(t, 5, it + 17, 'gun', about=DRUM, roll=2.0, line=0.7, elbow=2.0, quick=2.5), props=['gun'], both=1)
-
-
 def build():
-    return [c for w in WEAPONS for c in (shoot(w), throw(w), scatter(w), kindle(w))] + [drink(), inject(), reload()]
+    return [c for w in WEAPONS for c in (shoot(w), throw(w), scatter(w), kindle(w))] + [drink(), inject()]

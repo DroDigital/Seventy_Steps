@@ -1,6 +1,6 @@
 # The investigator: body, motion, and what he carries
 
-Rebuilt on 2026-12-22 (docs/DECISIONS.md). He is one skinned body on a frame of twenty-three joints, and a twenty-fourth the weapon hangs on in his hand, moved by 121 clips made in Python from keyed poses and fifteen CC0
+Rebuilt on 2026-12-22 (docs/DECISIONS.md). He is one skinned body on a frame of twenty-three joints, and a twenty-fourth the weapon hangs on in his hand, moved by 125 clips made in Python from keyed poses and fifteen CC0
 performances, with his coat, scarf, hat and lantern moving of themselves and his boots standing where they are set down. Nothing in `src/data/player/` or `public/people/investigator.s7m` is edited by hand.
 
 To look at him: `npm run dev`, then `/tools/people/review.html?live&ids=investigator` (any move, gait, weapon and view), or `?arena&debug` in the game.
@@ -90,12 +90,23 @@ At run time two poses are never blended joint by joint where an arm is concerned
 `tools/player/clips/<module>.py` has `build()`, a list of clips. An id is what the game looks up:
 
 - `<weapon>.<move>` for everything he does with his whole body, the roll and the shot too, since he begins it and ends it on guard with the weapon he has;
-- `drink`, `inject`, `reload`: done as he walks on. The game takes the ribs, the head and the arm that does it, and leaves the rest to his stride;
+- `drink`, `inject`: done as he walks on. The game takes the ribs, the head and the arm that does it, and leaves the rest to his stride;
+- `<weapon>.reload`: done as he walks on too, but with both arms (`both`): see below;
 - `chant`, `helm`: the two rites; `take`: his free hand held out open for the silver key, in the last scene (read by how far it is out: `finalePose.ts`);
 - the loops `<weapon>.idle`, `.ready`, `.guard`, `.walk`, `.run`, `.sprint`, and `cane.wary` (on guard with the sword-cane still whole); `<weapon>.kneel`; `cane.sheathe`.
 
 A clip is a rotation for each joint, and the pelvis's place, on every 60 Hz frame of its move (a loop is kept at a coarser step). Its `marks` name the frames the game acts on: `hit0`, `hit1`, `item`, `shot`, `volley`,
 `parry0`, `parry1`. If the data moves later, `playerClips.clipTime` carries the clip through them, so the blade is still where the blow lands; but bake again, so that the timing is meant.
+
+### The reload, and a weapon put by
+
+Loading the revolver wants both his hands (`clips/reload.py`), so what he has in his right is stood up in the crook of his left arm, a razor put in his coat's pocket, and taken up again before he can strike with it. Such a clip has
+`stow`: from which frame to which the weapon is out of his hand, and where on his ribs it `lies` meanwhile (nowhere, if it is not to be seen). `src/render/weaponStow.ts` hangs it there and back; whichever it goes to it begins where it
+was, so a reload broken off by a roll brings it to his fist over a tenth of a second. `rounds` says when he has a cartridge in his fingers: the frame he has the first, the frame it is home, and the frames from one to the next. Move them and
+move the clicks in `src/data/sounds.ts` `reload` with them.
+
+The way to the crook and back is keyed as the *bends of his wrist* and the weapon's slant in his fist (`swing`, `wrist.bend`), not as places for the weapon: eased so, it goes where such an arm takes it, where eased places had his wrist turn
+sixty degrees in a frame. A blade needs nothing between the two ends; the cane and the axe go by a point or two, past his face and his hat.
 
 ### Making one
 
@@ -176,7 +187,7 @@ To judge it, look at him in the game's own night (`tools/player_shots.mjs … --
 
 `playerClips` (every move of every weapon has a clip, as long as its move, its markers on the game's frames, beginning and ending on guard, no joint turned implausibly in a frame, loops closed), `playerTransitions` (no hand,
 elbow or point whipped from one move into the next), `playerFootwork` and `gait` (boots do not slide at any speed or in any direction, on the level or a slope), `weaponGround` (nothing he has goes into the ground, whatever he does),
-`playerHands` (fingers lie on what they hold), `playerArms` (no wrist, forearm or shoulder asked for more than a man's gives, and no arm in his trunk), `playerFooting` (each boot stands where it was set down as he goes, turns and stops, his
+`playerHands` (fingers lie on what they hold), `playerReload` (the revolver loaded with both hands: his weapon put by and in his fist again, never jumping, six rounds seen and heard to go in), `playerArms` (no wrist, forearm or shoulder asked for more than a man's gives, and no arm in his trunk), `playerFooting` (each boot stands where it was set down as he goes, turns and stops, his
 hips never jerked, his boots back in their places within the second), `riderKit` (aboard a mount, driving or beside the driver: his coat laid in his lap and not in his legs, his lantern in its place, an idle hand open on his thigh, and all as it was once he is down), `playerMotion` (coat, scarf and hat through rolls, stops, pauses and teleports, the same at 30, 60 and 144 pictures a second), `playerPose`, `playerKneel`, `playerWinding`, `bodyMotion`, `travel`,
 `figureModels`, `playerLight` (what is turned is shaded round and a blade keeps its ridge; each thing's gloss; the page of forms against his skin), and `figuresWebGL`, which draws him with every weapon and everything he
 drives in a real WebGL context, lights him from either side, and counts the textures a material of his reads (WebGL2 promises sixteen).

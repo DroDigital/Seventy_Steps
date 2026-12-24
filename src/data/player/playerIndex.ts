@@ -83,6 +83,7 @@ export const PLAYER_PARTS: readonly PlayerPart[] = [
   { id: 'prop_laudanum', joint: 'handL', group: 'prop:laudanum', tex: 'cloth', glow: 0, at: [-0.03817, -0.1105, 0.1364], turn: [0.5699, -0.4737, -0.525, 0.4185] },
   { id: 'prop_match', joint: 'handL', group: 'prop:match', tex: 'cloth', glow: 0.6, at: [-0.02364, -0.09643, 0.00956], turn: [-0.2174, -0.02966, -0.1491, 0.9642] },
   { id: 'prop_powder', joint: 'handL', group: 'prop:powder', tex: 'cloth', glow: 0, at: [-0.04475, -0.03314, 0.08267], turn: [0.4555, -0.4903, -0.135, 0.7307] },
+  { id: 'prop_round', joint: 'handR', group: 'prop:round', tex: 'cloth', glow: 0, at: [0.034, -0.118, 0.042], turn: [0.03102, 0.805, 0.591, -0.04225] },
   { id: 'prop_sheath', joint: 'handL', group: 'prop:sheath', tex: 'cloth', glow: 0, at: [-0.027, -0.02111, -0.0331], turn: [-0, 0.9063, -0.4226, 0] },
   { id: 'prop_syringe', joint: 'handL', group: 'prop:syringe', tex: 'cloth', glow: 0.6, at: [-0.01051, 0.005613, -0.02956], turn: [-0.155, -0.6968, 0.1202, 0.6899] },
   { id: 'tucked', joint: 'torso', group: 'tucked', tex: 'cloth', glow: 0, at: [0.185, 0.27, 0.06], turn: [0.5159, 0, 0.0586, 0.8547] },

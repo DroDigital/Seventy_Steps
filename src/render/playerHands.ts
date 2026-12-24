@@ -13,7 +13,7 @@ import { PLAYER_HOLD } from '../data/player/playerIndex';
 import type { Figure } from './figures';
 import type { FigureSkin } from './figureSkin';
 import { breathe } from './playerActing';
-import { clipOf } from './playerClips';
+import { clipOf, clipTime, type Clip } from './playerClips';
 import type { PoseInput } from './poses';
 import { alongOf, betweenTilts, palmShare, slantOf } from './weaponHold';
 
@@ -136,15 +136,33 @@ function layOpen(side: Side, joints: readonly THREE.Object3D[]): void {
   lay(joints, hold(side, 'rest'), hold(side, 'open'), (i) => 0.8 - 0.05 * i);
 }
 
+/** Frames: his right hand is off a weapon he puts by from so long before it hangs there to so long after, and round it again so long before he has it; his fingers find a round, and leave the last, in as many. */
+const LETS_GO = { before: 1, after: 3, back: 4, round: 3, open: 0.62 } as const;
+
+/** While he has put his weapon by to load the revolver: off its grip, the little finger last, two of them on a round from the loops at his belt to the last chamber, then open to take the grip again. */
+function loading(joints: readonly THREE.Object3D[], c: Clip, t: number): void {
+  const [open, pinch] = [hold('R', 'open'), hold('R', 'pinch')];
+  const { from, to } = c.stow!;
+  const [has, home, each] = c.rounds ?? [Infinity, Infinity, 0];
+  for (let i = 0; i < JOINTS; i++) {
+    const late = FINGER[i] === 4 ? 0 : 0.35 * FINGER[i];
+    const off = smoothstep(t - late, from - LETS_GO.before, from + LETS_GO.after) * (1 - smoothstep(t + late, to - LETS_GO.back, to));
+    const round = smoothstep(t, has - LETS_GO.round, has) * (1 - smoothstep(t, home + 5 * each, home + 5 * each + LETS_GO.round));
+    joints[i].quaternion.slerp(open[i], LETS_GO.open * off).slerp(pinch[i], round);
+  }
+}
+
 function rightHand(f: Figure, joints: readonly THREE.Object3D[], p: PoseInput | undefined): void {
   if (f.held?.idle?.R) return layOpen('R', joints);
-  const weapon = f.held?.bare ? WHEEL.R : Object.entries(f.arms ?? {}).find(([, m]) => m.visible)?.[0].replace('_drawn', '');
+  const weapon = f.held?.bare ? WHEEL.R : f.held?.stow ? p?.weapon : Object.entries(f.arms ?? {}).find(([, m]) => m.visible)?.[0].replace('_drawn', '');
   const cue = p?.def?.hit?.window ?? p?.def?.parry;
   const squeeze = p && cue ? smoothstep(p.frame, 0, cue[0]) * (1 - smoothstep(p.frame, cue[1], p.def!.frames - 1)) : p?.guard ? 0.5 : 0;
   const leant = weapon ? palmShare(alongOf(f.hold!.quaternion, line)) : 0;
   const about = weapon ? closedOn('R', `grip:${weapon}`, slantOf(line), leant, `palm:${weapon}`) : hold('R', 'fist');
   // the grip is eased between blows, the little finger first, and closes from it for the next
   lay(joints, hold('R', 'rest'), about, (i) => 0.965 - 0.012 * (i === 4 ? 1 : i) + (0.035 + 0.012 * (i === 4 ? 1 : i)) * squeeze);
+  const clip = p?.move && p.def ? clipOf(p.weapon ?? 'cane', p.move) : undefined;
+  if (clip?.stow) loading(joints, clip, clipTime(clip, p!.def!, p!.frame));
 }
 
 function leftHand(f: Figure, joints: readonly THREE.Object3D[], p: PoseInput | undefined, armed: boolean): void {

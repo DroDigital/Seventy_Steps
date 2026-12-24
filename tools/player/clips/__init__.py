@@ -1,15 +1,15 @@
 """Every clip of the investigator, gathered from the modules below (each has `build() -> [Clip]`); bake.py writes them to the game.
 
 A clip's id is what the game looks up: `<weapon>.<move>` for all he does with his whole body, since he begins it and ends it on guard with the weapon he has; the move's own name for what he does
-as he walks on (`drink`, `inject`, `reload`) and for the two rites (`chant`, `helm`). `<weapon>.idle`, `.ready`, `.guard`, `.walk`, `.run` and `.sprint` are the loops he stands and goes in, `cane.wary` how he is
+as he walks on with his weapon in his hand (`drink`, `inject`) and for the two rites (`chant`, `helm`). `<weapon>.idle`, `.ready`, `.guard`, `.walk`, `.run` and `.sprint` are the loops he stands and goes in, `cane.wary` how he is
 ready with the sword-cane still whole,
 `<weapon>.kneel` his rest at an Elder Sign and `cane.sheathe` the blade put away (docs/PLAYER.md).
 """
 import importlib
 
 WEAPONS = ['cane', 'axe', 'razor', 'cutlass', 'rapier']
-MODULES = ['gaits', *WEAPONS, 'dodges', 'items', 'hurts', 'rest']
-OF = {'gaits': 'idle ready wary guard walk run sprint', 'dodges': 'roll backstep', 'items': 'shoot throw scatter kindle drink inject reload', 'hurts': 'stagger guardBreak parried death',
+MODULES = ['gaits', *WEAPONS, 'dodges', 'items', 'reload', 'hurts', 'rest']
+OF = {'gaits': 'idle ready wary guard walk run sprint', 'dodges': 'roll backstep', 'items': 'shoot throw scatter kindle drink inject', 'reload': 'reload', 'hurts': 'stagger guardBreak parried death',
       'rest': 'kneel sheathe chant helm'}
 HOME = {move: module for module, moves in OF.items() for move in moves.split()}  # which module makes a move; a weapon's own makes the rest of what it does
 

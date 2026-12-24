@@ -39,6 +39,7 @@ import { BASE } from './palette';
 import { createPoseBlend, type PoseBlend } from './poseBlend';
 import { applyHitReact, kickByBlow, newHitReact, stepHitReact, type HitReact } from './hitReact';
 import { newSwing, swingLantern, type Swing } from './lanternSwing';
+import { hangWeapon } from './weaponStow';
 import { pose } from './poses';
 import { graspOf, reachOf, setFinaleHand } from './finalePose';
 import { createWorldMaterial } from './worldMaterial';
@@ -282,10 +283,12 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     if (f.rig === 'humanoid') (stepHitReact(v.react, dt), applyHitReact(f, v.react)); // (over the pose and its easing: a spring is its own)
     if (f.arms && pilot) { // the weapon in hand: the sword-cane's blade is out for as long as the fight lasts, its sheath in his other hand or through his belt (playerPose.ts)
       const shown = pilot.weapon === 'cane' && f.held?.drawn ? 'cane_drawn' : pilot.weapon;
-      for (const [w, m] of Object.entries(f.arms)) m.visible = w === shown && !f.held?.bare;
+      const stow = f.held?.stow; // (put by while he loads the revolver: on his ribs, or in his pocket, weaponStow.ts)
+      hangWeapon(f, shown, time);
+      for (const [w, m] of Object.entries(f.arms)) m.visible = w === shown && !f.held?.bare && (!stow || !!stow.lies);
       if (f.tucked) f.tucked.visible = !!f.held?.tucked;
     }
-    if (f.props && pilot) for (const [name, m] of Object.entries(f.props)) m.visible = !!f.held?.props.includes(name); // what the off-hand takes up
+    if (f.props && pilot) for (const [name, m] of Object.entries(f.props)) m.visible = !!f.held?.props.includes(name); // what his hands take up
     if (pilot) showCarriedOil(f, pilot.oil, move === 'throw');
     if (f.gun && pilot) {
       const drawn = f.held ? f.held.props.includes('gun') : move === 'shoot' || move === 'reload'; // (his clips say when: playerPose.ts) the revolver comes out of its holster for a shot or a reload, and goes back (round 22)

@@ -23,6 +23,7 @@ import { gateFrame } from './gateFrames';
 import { createWorldMaterial } from './worldMaterial';
 import type { FigureSkin } from './figureSkin';
 import type { WeaponHold } from './weaponHold';
+import type { Stowed } from '../data/player/playerClips';
 import { echoFigure } from './echoFigure';
 import { ammoFigure, armRackFigure, cacheFigure, keepsakeFigure, oilFigure, shardCacheFigure, vialFigure } from './groundPickups';
 
@@ -58,8 +59,8 @@ export interface Figure {
   beltOil?: THREE.Mesh; // separate from the coat, visible only when carrying oil
   holstered?: THREE.Object3D; // ...and its grip in the holster the rest of the time (actorViews.ts; round 22)
   arms?: Record<string, THREE.Object3D>; // the investigator's weapons in hand, one shown at a time (actorViews.ts); the sword-cane has two, `cane` and `cane_drawn`
-  props?: Record<string, THREE.Object3D>; // what the off-hand takes up for a move, shown while it does (flask, laudanum, syringe, powder, match, book; poses.ts)
-  held?: { drawn: boolean; props: readonly string[]; tucked?: boolean; bare?: boolean; idle?: { L?: boolean; R?: boolean } }; // what the investigator holds: the sword-cane's blade drawn, the off-hand's prop, the cane's sheath put through his belt while that hand is wanted, the weapon laid by while both are (playerPose.ts; actorViews.ts shows them); `idle`: a hand that has nothing to do, laid open (mountSeats.ts)
+  props?: Record<string, THREE.Object3D>; // what his hands take up for a move, shown while they do (flask, laudanum, syringe, powder, match, book, a round for the revolver; playerPose.ts)
+  held?: { drawn: boolean; props: readonly string[]; tucked?: boolean; bare?: boolean; stow?: Stowed; idle?: { L?: boolean; R?: boolean } }; // what the investigator holds: the sword-cane's blade drawn, the off-hand's prop, the cane's sheath put through his belt while that hand is wanted, the weapon laid by while both are, or `stow`: put where he takes it up again (playerPose.ts; actorViews.ts shows them, weaponStow.ts hangs it); `idle`: a hand that has nothing to do, laid open (mountSeats.ts)
   tucked?: THREE.Object3D; // the sheath there
   lantern?: THREE.Object3D; // the investigator's lantern, hung from the belt: a joint of its own that swings (clips baked from Blender: playerClips.ts); the flame and its cage are its children
   flame?: THREE.Object3D; // the investigator's lantern flame: its halo hangs here (worldLights.ts)

@@ -1,5 +1,5 @@
 """The investigator's parts, assembled: each a Shape in the frame of the joint it hangs from, with the texture the game draws it in, whether it glows, and
-the group that decides when it is shown (`gear`, the lantern, always; `arm:<id>` the weapon in hand; `gun`, `holstered`, `flash`, `flame`; `prop:<id>` what the off-hand
+the group that decides when it is shown (`gear`, the lantern, always; `arm:<id>` the weapon in hand; `gun`, `holstered`, `flash`, `flame`; `prop:<id>` what a hand
 takes up for a move). bake.py writes them to the game. His body is not among them, nor the satchel, the holster and the straps he wears over the coat: tools/player/body/ builds those.
 """
 from dataclasses import dataclass
@@ -48,4 +48,5 @@ def parts(holstered):
     add('flame', 'lantern', 'cloth', 'flame', merge(G.flame()), emissive=1.0, at=(0.0, G.FLAME_Y, 0.0))
     for pid, build in (('flask', G.oil_flask), ('laudanum', G.laudanum_bottle), ('syringe', G.syringe), ('powder', G.powder_packet), ('match', G.match), ('book', G.book), ('sheath', A.cane_sheath)):
         add(f'prop_{pid}', 'handL', 'cloth', f'prop:{pid}', merge(build()), emissive=0.6 if pid in ('syringe', 'match') else 0.0, **held(pid))
+    add('prop_round', 'handR', 'cloth', 'prop:round', merge(V.cartridge()), **placed(grip.pinched()))  # a round on its way to the revolver, in his right
     return out

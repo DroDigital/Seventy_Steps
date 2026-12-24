@@ -223,6 +223,10 @@ def clip_line(c):
     more = getattr(c, 'extra', None) or {}
     extra += ''.join(f'{k}: {more[k]:g}, ' for k in ('step', 'stride', 'stance') if more.get(k))
     extra += ''.join(f'{k}: true, ' for k in ('both', 'bare') if more.get(k))
+    if more.get('stow'):
+        extra += 'stow: { ' + ', '.join(f"{k}: {ts_list(v) if k == 'lies' else f'{v:g}'}" for k, v in more['stow'].items()) + ' }, '
+    if more.get('rounds'):
+        extra += f"rounds: {ts_list(more['rounds'])}, "
     marks = json.dumps({k: float(v) for k, v in c.markers.items()})
     return f"  '{c.id}': {{ frames: {c.frames * int(more.get('step') or 1)}, loop: {'true' if c.loop else 'false'}, marks: {marks}, {extra}data: '{text}' }},"
 
@@ -258,11 +262,14 @@ def bake_clips(only=None):
     for made in ([made_clips((only, None))] if only is not None else spread(made_clips, [(None, [m]) for m in C.MODULES])):
         lines.update(made)
     with open(path, 'w') as o:
-        o.write(HEAD + "\nexport interface PlayerClipData {\n  frames: number; // the move's length in 60 Hz frames (a loop's period)\n  loop: boolean;\n"
+        o.write(HEAD + "\n/** From one frame to another the weapon is not in his right hand: it hangs on his ribs at `lies` (x, y, z and its turn x, y, z, w; clips/reload.py), or, where that is not said, in his pocket. */\n"
+                "export interface Stowed {\n  from: number;\n  to: number;\n  lies?: readonly number[];\n}\n"
+                "\nexport interface PlayerClipData {\n  frames: number; // the move's length in 60 Hz frames (a loop's period)\n  loop: boolean;\n"
                 "  marks: Readonly<Record<string, number>>; // the frames of hit0, hit1, item, shot, volley, parry0, parry1, and props: what the hand holds goes\n"
                 "  drawn?: boolean; // the sword-cane's blade is drawn for it\n  props?: readonly string[]; // what the off-hand holds (the groups of the figure shown: sheath, gun, flask, laudanum, syringe, powder, match, book)\n"
                 "  step?: number; // frames from one sample to the next (1 where it is not said)\n  stride?: number; // a gait: the ground one cycle covers, metres...\n  stance?: number; // ...and the share of it a boot is down\n"
                 "  both?: boolean; // done as he walks on: his right arm is the clip's as well as his left\n  bare?: boolean; // the weapon is laid by for it\n"
+                "  stow?: Stowed; // the weapon out of his right hand for a part of it\n  rounds?: readonly number[]; // the revolver loaded: the first round in his right fingers, that one home in its chamber, and the frames from each of the six to the next\n"
                 "  data: string; // base64: tools/player/bake.py\n}\n"
                 "\nexport const PLAYER_CLIPS: Readonly<Record<string, PlayerClipData>> = {\n" + '\n'.join(lines[k] for k in sorted(lines)) + '\n};\n')
     print(f'baked {len(lines)} clips, {sum(map(len, lines.values())) // 1024} KB')

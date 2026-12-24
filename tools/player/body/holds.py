@@ -217,6 +217,13 @@ def leaning(w):
     return out
 
 
+def pinching():
+    """A small round thing held between the thumb and the first finger, the others going loosely by."""
+    two = closed(np.eye(3), Thing(grip.PINCH, grip.PINCHED, 0.006), along=0.0, tip=grip.PINCH + [0.004, 0.004, 0.004])
+    others = loose([(0, 0, 0), (36, 44, 24), (44, 48, 26), (50, 48, 28)], (0, 1, -1, -4), (0, 0, 0))
+    return [np.eye(3), *two[1:5], *others[5:14], *two[14:]]
+
+
 def right():
     out = {}
     for w, r in HANDLES.items():
@@ -225,6 +232,7 @@ def right():
     out['fist'] = closed(rz(-8), Thing((0.020, -0.080, 0.0), (0, 0.05, 1), 0.012))
     out['rest'] = loose([(16, 20, 12), (21, 25, 14), (26, 29, 16), (30, 32, 17)], (3, 1, -1, -4), (6, 8, 10))
     out['open'] = loose([(2, 6, 4), (4, 8, 5), (6, 10, 6), (6, 12, 7)], (9, 2, -5, -13), (-8, 0, 2))
+    out['pinch'] = pinching()  # a cartridge on its way to the revolver
     return out
 
 
@@ -270,10 +278,7 @@ def left():
     out['powder'] = off('powder', 0.030)
     for item, thick in (('haft', 0.0155), ('sheath', 0.0172)):  # what he takes hold of with both hands, or beats aside with: as slanted in this one as in the other
         out.update({k: mirrored(v) for k, v in slanted(item, np.asarray(grip.OFF[item]['at'], float) * [-1, 1, 1], thick).items()})
-    pinch = np.array([0.034, -0.118, 0.042])
-    two = closed(np.eye(3), Thing(pinch, (0.1, 0.3, 0.95), 0.006), along=0.0, tip=pinch + [0.004, 0.004, 0.004])
-    others = loose([(0, 0, 0), (36, 44, 24), (44, 48, 26), (50, 48, 28)], (0, 1, -1, -4), (0, 0, 0))  # (a match is held in two fingers: the rest go loosely by)
-    out['match'] = mirrored([np.eye(3), *two[1:5], *others[5:14], *two[14:]])
+    out['match'] = mirrored(r['pinch'])
     out['book'] = mirrored(loose([(14, 14, 8), (12, 14, 8), (13, 15, 8), (16, 16, 9)], (10, 2, -5, -13), (-10, 2, 4)))
     return out
 
