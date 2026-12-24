@@ -256,6 +256,11 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   seen by moon and by lantern in the running game. One may walk in under him; he gropes up out of his court, a claw first; his wings
   open at 66%, and two star-spawn come out from between his feet; at 33% he goes down through the court to his trunk; and the *Alert*
   bursts him. He is recalibrated (docs/DECISIONS.md).
+- **[Phase 21 is on paper](CREATURE_REVIEWS.md#phase-21-decisions)** (2026-12-24). The allies, last in the roadmap. Six
+  sheets cover Nodens, his tritons, the cats of Ulthar, Pickman, Nasht and Kaman-Thah, and the Yithian archivist
+  (§§83–88); the Brother of Light is a model since Phase 7. It was reviewed beside Phases 19 and 20, on a branch of its
+  own, and says what each must not be taken for among the models made and in hand. Twelve decisions wait for the author.
+  All six still use their sprites and shared blows.
 - **[Phase 17 is on paper](CREATURE_REVIEWS.md#phase-17-decisions)** (2026-12-21). Mu and R’lyeh follow the Dreamlands in the
   order of play, reviewed beside Phase 16 on a branch of their own. Three sheets cover the star-spawn, Ghatanothoa and
   Cthulhu, each read from pictures by thirty artists or more, and Cthulhu’s from Lovecraft’s own two drawings as well. The

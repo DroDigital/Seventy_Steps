@@ -490,6 +490,9 @@ New work adds its line here, not to CLAUDE.md.
 - 2026-12-22, Phase 18 on paper, Yuggoth. [The review](CREATURE_REVIEWS.md#phase-18-decisions) covers §§69–72, the movesets
   of the man-lizard and the Yekubian and the attack tables of Rhan-Tegoth and Hastur. The sheets are
   `docs/creature_models/{venusian_man_lizard,yekubian,rhan_tegoth,hastur}.md`.
+- 2026-12-24, Phase 21 on paper, the allies. [The review](CREATURE_REVIEWS.md#phase-21-decisions) covers §§83–88, the
+  six movesets and what keeps each ally apart from the models beside it. The sheets are
+  `docs/creature_models/{nodens,tritons,cats_of_ulthar,pickman,nasht_kaman_thah,yithian_archivist}.md`.
 - 2026-12-21, Phase 16 on paper, the Dreamlands. [The review](CREATURE_REVIEWS.md#phase-16-decisions) covers §§50–65, the
   twelve standard movesets and the four boss tables.
   `docs/creature_models/{ghast,zoog,night_gaunt,moon_beast,man_of_leng,cat_from_saturn,wamp,gnorri,being_of_ib,gug,dhole,shantak}.md`

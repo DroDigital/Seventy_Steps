@@ -4424,6 +4424,32 @@ Decisions 1, 5–7 and 10–12 of Phase 18, as accepted. What they needed beyond
   sheets, none made.
 - Hypnos (0.27 lives) and the High Priest (0.16) sit far under their `RECALIBRATED` floors (0.454, 0.463): recalibrate as built.
 
+### Phase 21 on paper — the allies (2026-12-24)
+
+- “Phase 21 (allies)” read as the roadmap’s “the allies last” (CREATURE_MODELS §15), opened on paper as Phases 15–20
+  were: six sheets (§§83–88) and a [review](CREATURE_REVIEWS.md#phase-21-decisions) with twelve decisions. No
+  generation, no game change and no approval in this pass.
+- The author, 2026-12-24: “make sure this doesn't clash with the already made or currently in progress models”. Read
+  three ways: the look (each sheet names its nearest models, on the trunk and on the branches of Phases 19 and 20, and
+  what keeps it apart), the blows (no name or rounded shape shared with any own blow on the three branches) and the
+  files (a table of their own for the blows, and nothing of either phase edited).
+- The review stands before Phase 17’s, its lines in MAP.md and CREATURE_MODELS.md among the older phases’, and this
+  entry before Phase 17’s on paper and not at the end of the file: both live branches add at the ends, and so no merge
+  has to choose.
+- The author, 2026-12-24: “I will remodel the yithian soon because it looks crude right now”. The archivist is of its
+  race, so he is put last, in a group of his own that waits for the new model and takes his body from it (review
+  decisions 7 and 12). Nothing of `yithian` is touched here.
+- §10’s rule that a new set keeps the sum of the old powers is an enemy’s. Allies have so few shared blows that it would
+  leave them about a third as strong; they keep instead the damage a second at each distance, reckoned and not fought.
+  An ally’s cry does nothing (`systems/sanity.ts`), so none is proposed.
+- For the later rebalance: today three allies do nothing at some distances they stand at (the triton at 2.5–4 m, the
+  archivist at 4–6, the priests within 5). The drafts fill these, so an ally will do somewhat more over a whole fight
+  than the table’s matched distances say.
+- Nodens has three pictures that clearly show him, not the brief’s ten; searched for on ArtStation and the open web and
+  said on his sheet. Wikimedia Commons’ search refused (too many requests) and was left alone.
+- Five field notes are at odds with the tales (a drawn chariot and a smile, tritons as bearers, cats guarding the
+  cotter’s town, a studio kept, priests of the wrong temple who know the way); corrections are on the sheets, none made.
+
 ### Phase 17 on paper — Mu & R’lyeh (2026-12-21)
 
 - "Phase 17" read as the next realm of the programme after the Dreamlands (CREATURE_MODELS §15, `regions.ts`), and opened as
