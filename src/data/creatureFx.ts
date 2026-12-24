@@ -77,6 +77,7 @@ export const FAR_READ: Readonly<Record<string, FarRead>> = {
   being_from_beyond: { from: 7, to: 20, sheen: 0.6, glow: 0, marks: 0 }, // its wet skin catching the light (2026-12-04: its lit motes and the drops at its threads' ends are gone: the tale gives it no light)
   high_priest_eldritch: { from: 10, to: 22, sheen: 0, glow: 0, marks: 40, halos: { prefix: 'flame', rgb: [1, 0.62, 0.24], size: 0.16 } }, // the merchant's "small clay lamp", lit in its last phase: the flame's own light about it, and none until it burns (2026-12-22, Phase 16c)
   great_ones: { from: 10, to: 22, sheen: 0, glow: 0, marks: 40, halos: { prefix: 'glow', rgb: [1, 0.5, 0.22], size: 0.2 } }, // "that face that the sunset lit with fire": its eyes, alight for its glance alone (2026-12-22, Phase 16d)
+  umr_at_tawil: { from: 12, to: 26, sheen: 0, glow: 0, marks: 48, halos: { prefix: 'gleam', rgb: [0.8, 0.875, 0.965], size: 0.8 } }, // the light in his sphere, of the colour and the brightness it has that moment (render/models/modelGleam.ts), and none until it wakes or strikes (2026-12-24, Phase 19c)
 };
 
 /**
@@ -119,6 +120,10 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   yekubian: 0.2, // pale grey rings, a purple-rimmed disc and crimson spikes: the share of most pale bodies (three were tried by moon and differed little; 2026-12-22, Phase 18a)
   rhan_tegoth: 0.2, // a dark wet brown hide, black claws and striped locks: stays brown-black by moon rather than greying to lavender (2026-12-22, Phase 18b)
   hastur: 0.2, // a dull old yellow going brown and black: stays yellow by moon rather than greying (2026-12-23, Phase 18c)
+  zkauba: 0.2, // near-black cloth, candle-yellow wax and off-white mittens: each keeps its own colour by moon (2026-12-23, Phase 19a)
+  zkauba_eldritch: 0.2, // a grey wrinkled hide and black claws: stays grey by moon rather than turning blue (2026-12-23, Phase 19a)
+  zann_window_thing: 0.2, // weathered oak, violet-grey rags, yellowed sheets and a red-brown viol: each keeps its own colour by moon (2026-12-24, Phase 19b)
+  umr_at_tawil: 0.2, // "some neutral-coloured fabric": a grey that is no colour, whatever the realm is (2026-12-24, Phase 19c)
   hypnos: 0.2, // a pale face and paler hands on black: by moon the realm's colour turned them turquoise (2026-12-22, Phase 16c)
   bokrug: 0.2, // sea-green stone, then a wet green hide: by moon the idol of Ib greyed to a pale lilac (2026-12-22, Phase 16d)
   great_ones: 0.2, // a warm pale stone skin, an ochre sash, old gold and a dusk-violet hem: each keeps its own colour by moon (2026-12-22, Phase 16d)
@@ -159,7 +164,7 @@ export const RISEN_ARMS: Readonly<Record<string, RisenArm>> = __DEMO__ ? {} : {
  * second body (2026-12-22): its hide is the tale's "greyish-white", which the rim's violet turned to lavender, and it comes out of the
  * first one's silk in mid-fight, so what both of them wear and bare must not change colour on that frame.
  */
-export const MODEL_RIM: Readonly<Record<string, number>> = __DEMO__ ? {} : { high_priest_eldritch: 0 }; // (none in the demo, which has no such priest)
+export const MODEL_RIM: Readonly<Record<string, number>> = __DEMO__ ? {} : { high_priest_eldritch: 0, zkauba_eldritch: 0 }; // (none in the demo, which has no such priest; Zkauba comes out of his coat in mid-fight in the same way: 2026-12-23)
 
 /**
  * By model: how far a body's edge goes to smoke (shaders/skin.ts `uSmoke`): where its skin turns from the eye it is torn away in

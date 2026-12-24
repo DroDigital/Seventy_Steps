@@ -104,7 +104,7 @@ export function createBoltViews(scene: THREE.Scene, g: Game): BoltViews {
         if (b.faction === 'player' && (b.pool?.fire || b.owner === g.player.id)) continue; // (a flask of oil; the ball of the Alert's gun, boats/alertView.ts)
         const tr = g.ecs.c.transform.get(id);
         if (!loosedIn.has(id)) loosedIn.set(id, g.ecs.c.actor.get(b.owner)?.move ?? null);
-        const look = shotLook(creatureOf(g, b.owner)?.id, b.lob, loosedIn.get(id));
+        const look = shotLook(creatureOf(g, b.owner)?.id, b.lob, loosedIn.get(id), id);
         const n = nOf.get(look.form)!;
         if (!tr || n >= CAPACITY) continue;
         const [mesh, flight] = [meshOf(look.form), FLIGHT[look.form]];

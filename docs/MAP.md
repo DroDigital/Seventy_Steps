@@ -487,6 +487,41 @@ New work adds its line here, not to CLAUDE.md.
   and end, `_paint`); `src/data/hurt/shapes/hastur.ts`; tests/modelSwing.test.ts (his loose ends as the game swings them). A body
   that is nearly all loose cloth: `LOOSE_LEFT` in its module (`firm`, `tools/creatures/selfhit.py`). More than one change of phase in
   a hurt shape: `swaps` (`data/hurt/shape.ts`).
+- 2026-12-23, Phase 19 on paper, Beyond the Gate. [The review](CREATURE_REVIEWS.md#phase-19-decisions) covers §§73–75, the attack
+  tables of Zkauba, the Thing Beyond Erich Zann’s Window and ’Umr at-Tawil. The sheets are
+  `docs/creature_models/{zkauba,zann_window_thing,umr_at_tawil}.md`.
+- 2026-12-23, Phase 19a, Zkauba: his reshaped blows in `data/bossMovesLast.ts`; his sounds, `public/audio/sfx/zkauba_*` (`samples.ts`,
+  `creatureSounds.ts`, `creatureFoley.ts`). His two models: `tools/creatures/creatures/zkauba*.py` (`zkauba` in the costume, 73 bones;
+  `zkauba_eldritch` out of it, 75; for both, `_pieces` what Tripo made, `_props` claws, limbs and key, `_clock` the clock, `_solve`
+  channels into bones, `_hold` how the key is held and feet step, `_kit` the clock that comes and goes, `_change` the beats of the
+  unmasking, `_paint`; for the first, `_dress` the clothes cut into what falls apart, `_rig`, `_life`, `_blows`, `_fall` his arrival, the
+  empty clothes and his end; for the second, `_flesh` trunk, head and snout joined, `_eldritch_rig`, `_eldritch_life`, `_eldritch_blows`,
+  `_eldritch_fall`); `src/data/hurt/shapes/zkauba{,_eldritch}.ts`; tests/zkaubaBodies.test.ts. A body laid from many closed pieces,
+  thinned piece by piece for its far levels: `tools/creatures/shelled.py`. A scene that shows another of a creature’s bodies for a
+  moment: `glimpse` (`data/cutscenes.ts`, event `BodyGlimpse`, `render/models/modelGlimpse.ts`). Bolts of several shapes, taken in
+  turn: `among` (`data/shotForms.ts`). The shadow under a body stands where its clip has it (`stands`, `render/shadows.ts`). A
+  form with no drawing of its own wears its creature’s: `drawnKey`, `render/sprites/atlas.ts`. A horror
+  waits facing its gate: `world/arenaPlace.ts`, tests/bossFacing.test.ts.
+- 2026-12-24, Phase 19b, the Thing Beyond Erich Zann’s Window: its reshaped blows in `data/bossMovesLast.ts`; its sounds,
+  `public/audio/sfx/zann_*` (`samples.ts`, `creatureSounds.ts`, `creatureFoley.ts`). An opening on somewhere else, for any body
+  whose model’s meta names one (`beyond`): `src/render/shaders/beyond.ts` (the dark, and what stands in it kept to the outline),
+  `src/render/models/modelBeyond.ts` (which part is what to it; what no blade reaches). Things that go round a body on a clock of
+  their own (`adrift`): `src/render/models/modelAdrift.ts`. Its model, `tools/creatures/creatures/zann_*.py`: `zann_window_thing`
+  its table, `_rig` the 128 bones, `_window` frame, leaves, shutter, curtains, boards, `_man` Erich Zann, his chair, viol and bow,
+  `_veils` strings and smoke, `_solve` channels into bones, `_kit` how it stands and what never rests, `_life`, `_blows`,
+  `_change` its arrival and his coming, `_fall`, `_window_thing_paint`; `tools/creatures/pieces.py`, loading what Tripo made, for
+  it and for Zkauba. `src/data/hurt/shapes/zann_window_thing.ts`; tests/zannWindow.test.ts.
+- 2026-12-24, Phase 19c, ’Umr at-Tawil: his reshaped blows in `data/bossMovesLast.ts`; his sounds, `public/audio/sfx/umr_*`
+  (`samples.ts`, `creatureSounds.ts`, `creatureFoley.ts`). A light in a thing a body carries, for any whose model’s meta names
+  one (`gleam`): `src/render/models/modelGleam.ts` (how it beats, its colour, where it is, and a cut that closes on it, laid
+  on the cloth itself), `src/render/shaders/gleam.ts` (the metal, what it sheds on the cloth, the slit). A morph that turns
+  the light on the skin it moves (`BENDS`, `tools/creatures/morphs.py`): `morphBend`, `render/models/modelMorphs.ts`. Bodies
+  that never set a foot down though their build has feet: `AFLOAT`, `data/creatureSteps.ts`, read by `render/traceless.ts`.
+  His model, `tools/creatures/creatures/umr_*.py`: `umr_at_tawil` his table, `_rig` the 122 bones, `_whole` cloth, folds,
+  sphere and the face pressed into it, `_veils` the nimbus, `_solve` channels into bones, `_kit` how he hangs and what never
+  rests, `_life` (and `drift`, the outline that will not stay), `_blows`, `_change` his arrival and both changes, `_heap` and
+  `_fall` the cloth come down, `_at_tawil_paint` his two pages. `src/data/hurt/shapes/umr_at_tawil.ts`;
+  tests/umrAtTawil.test.ts.
 - 2026-12-22, Phase 18 on paper, Yuggoth. [The review](CREATURE_REVIEWS.md#phase-18-decisions) covers §§69–72, the movesets
   of the man-lizard and the Yekubian and the attack tables of Rhan-Tegoth and Hastur. The sheets are
   `docs/creature_models/{venusian_man_lizard,yekubian,rhan_tegoth,hastur}.md`.
@@ -538,7 +573,8 @@ New work adds its line here, not to CLAUDE.md.
   one struck short goes on from there (`comesUp`, `render/models/modelPlayer.ts`); a body beyond the lantern may take more of the night's sky
   and moon (`NIGHT_READ`, `data/creatureFx.ts`; `render/nightRead.ts`, which follows the hour; `tests/nightRead.test.ts`); and marked ground may send up a ring of another
   creature's arms (`of`, `many`, `after` in `RISEN_ARMS`; `render/models/modelRisen.ts`, `lend` in `modelViews.ts`; `tests/modelRisen.test.ts`);
-  and a death may move a body drawn as its model otherwise than its picture (`modelMove`, `data/bossDeaths.ts`).
+  and a death may move a body drawn as its model otherwise than its picture (`modelMove`, `data/bossDeaths.ts`), and say from
+  when the model begins to go (`modelFrom`, `modelGone`: Erich Zann's window shuts first).
 - 2026-12-22, a petrifying gaze as it is seen (asked by the author; `docs/creature_models/ghatanothoa.md`): `data/stoneGaze.ts` (its
   numbers), `render/stoneGaze.ts` (laid each frame from the rule, `systems/reality.ts` `petrify`), `render/gazeRound.ts` (what stands in
   his way, as wedges of shade on a round of bearings), `render/shaders/stoneGaze.ts` (the light, its shafts, the stare's three beams and the

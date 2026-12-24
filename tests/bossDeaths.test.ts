@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type * as THREE from 'three';
-import { DEATHS, DEATH_KEYS, DEATH_MOTIONS, DEATH_ORDERS, DEATH_STYLE_BASE, deathKey, deathMoveAt, deathOf, deathStyleOf, type DeathCue } from '../src/data/bossDeaths';
+import { DEATHS, DEATH_KEYS, DEATH_MOTIONS, DEATH_ORDERS, DEATH_STYLE_BASE, deathKey, deathMoveAt, deathOf, deathStyleOf, modelGone, type DeathCue } from '../src/data/bossDeaths';
 import { MATTER } from '../src/data/bossDeathMatter';
 import { FX_STYLE } from '../src/data/creatureFx';
 import { goreOf } from '../src/data/gore';
@@ -88,13 +88,16 @@ describe('each horror\'s own death (data/bossDeaths.ts)', () => {
     expect(deathKey('shoggoth')).toBeUndefined();
     expect(deathKey('shoggoth#eldritch')).toBeUndefined();
     expect(deathKey('deep_one')).toBeUndefined();
+    for (const id of ['whisperer', 'high_priest', 'zkauba']) expect(deathKey(`${id}_eldritch`), `${id}'s second body, by its model's file (2026-12-23)`).toBe(id);
+    expect(deathKey('shoggoth_boss')).toBe('shoggoth#boss');
+    expect(deathKey('serpent_man_eldritch')).toBeUndefined();
     DEATH_KEYS.forEach((k, i) => expect(deathStyleOf(k)).toBe(DEATH_STYLE_BASE + i));
     expect(DEATH_STYLE_BASE).toBeGreaterThan(Math.max(...Object.values(FX_STYLE)));
   });
 
-  it('cuts and pools only those whose tale is a blade or a tearing: Wilbur, torn by the dog, and the Gorgon, by the machete', () => {
-    expect(DEATH_KEYS.filter((k) => DEATHS[k].gore).sort()).toEqual(['medusa_gorgon', 'wilbur_whateley']);
-    for (const k of ['medusa_gorgon', 'wilbur_whateley']) expect(goreOf(k)[0]).not.toBe('none');
+  it('cuts and pools only those whose tale is a blade or a tearing, Wilbur, torn by the dog, and the Gorgon, by the machete; and Zkauba, whose thin arms a blade takes as he goes to his clock (2026-12-23, Phase 19a)', () => {
+    expect(DEATH_KEYS.filter((k) => DEATHS[k].gore).sort()).toEqual(['medusa_gorgon', 'wilbur_whateley', 'zkauba']);
+    for (const k of ['medusa_gorgon', 'wilbur_whateley', 'zkauba']) expect(goreOf(k)[0]).not.toBe('none');
   });
 
   it('sets three into stone before they go: Bokrug into his idol, the Great Ones as the face on Ngranek, and Hypnos, who was found a marble head (2026-12-22, Phases 16c and 16d)', () => {
@@ -128,6 +131,17 @@ describe('each horror\'s own death (data/bossDeaths.ts)', () => {
     expect(Math.abs(deathMoveAt(DEATHS.keziah_mason.move, 0.2, 1.3).shake)).toBeGreaterThan(0);
     expect(Math.abs(deathMoveAt(DEATHS.keziah_mason.move, 1, 1.3).shake)).toBe(0);
     expect(deathMoveAt(undefined, 0.7, 0)).toEqual({ lift: 0, sx: 1, sy: 1, away: 0, shake: 0 });
+  });
+});
+
+describe('a body drawn as its model', () => {
+  it('lies as it fell for half its death before it goes, or for as long as its own clip has more to show (2026-12-24: Erich Zann\'s window shuts first)', () => {
+    for (const d of [undefined, DEATHS.joseph_curwen]) expect([0, 0.5, 0.75, 1].map((t) => modelGone(d, t))).toEqual([0, 0, 0.5, 1]);
+    const window_ = DEATHS.zann_window_thing;
+    expect(modelGone(window_, window_.modelFrom!)).toBe(0);
+    expect(modelGone(window_, 0.7)).toBe(0);
+    expect(modelGone(window_, 1)).toBe(1);
+    for (const k of DEATH_KEYS) expect(DEATHS[k].modelFrom ?? 0.5, k).toBeLessThanOrEqual(0.85); // (it has still to be seen to go)
   });
 });
 

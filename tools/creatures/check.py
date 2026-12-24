@@ -151,7 +151,10 @@ def main():
             if 'hit' in move:
                 say(clip.markers.get('hit0') == [move['hit']['window'][0]] and clip.markers.get('hit1') == [move['hit']['window'][1]], f'  its strike markers are the hit window {move["hit"]["window"]}')
                 anchors = getattr(mod, 'STRIKES', {}).get(clip.name, getattr(mod, 'STRIKES', {}).get(clip.name.split('@')[0]))
-                say(bool(anchors), f'  it names what strikes (STRIKES): a blow\'s clip is held to the game\'s hit sphere')
+                if anchors == ():
+                    print('  note   nothing of its body strikes (STRIKES: a wind): it is held to no sphere')
+                else:
+                    say(bool(anchors), f'  it names what strikes (STRIKES): a blow\'s clip is held to the game\'s hit sphere')
                 if anchors:  # what strikes is where the game wounds, on every active frame: the hit sphere goes round its arc as combat.ts hitCentre carries it
                     from rig import qrot
                     hit = move['hit']
@@ -170,7 +173,7 @@ def main():
                         worst = max(worst, near)
                     say(worst <= 0.15, f'  its {" or ".join(anchors)} is within the hit sphere on every active frame (at its worst {worst * 100:+.0f} cm from the sphere\'s surface; 15 cm allowed)')
     import seams  # the seams the test holds (build.py stops on them before the self-hit pass)
-    torn = seams.faults([{'name': n, 'rot': r, 'loop': loops[n]} for n, r, *_ in posed], (game or {}).get('moves', {}), sk.names, getattr(mod, 'STAGES', None))
+    torn = seams.faults([{'name': n, 'rot': r, 'loop': loops[n]} for n, r, *_ in posed], (game or {}).get('moves', {}), sk.names, getattr(mod, 'STAGES', None), getattr(mod, 'ADRIFT', None))
     say(not torn, 'the clips hold together: no snap, loops closed, each from and to the carried pose or its chain' + ''.join(f'\n       {b}' for b in torn))
     if form:  # no ribbon through another, swung (formcheck.py); the self-hit gate measures a skin, which a form has not
         formcheck.crossings(work, mod, sk, ribs, say)

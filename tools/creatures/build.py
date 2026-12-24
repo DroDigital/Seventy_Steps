@@ -251,6 +251,14 @@ def main():
         meta['steps'] = [sk.index(b) for b in mod.TURN_STEPS]
     if hasattr(mod, 'TRACK'):  # a body held at its post's yaw: the bones that come round to its facing, each its share, within its arc (render/models/modelTrack.ts)
         meta['track'] = {'arc': mod.ARC, 'bones': [[sk.index(b), share, clip] for b, share, clip in mod.TRACK]}
+    if hasattr(mod, 'BEYOND'):  # an opening on somewhere else that one of its bones carries, and what each part is to it (render/models/modelBeyond.ts)
+        meta['beyond'] = mod.BEYOND
+        assert set(mod.BEYOND['parts']) | {mod.BEYOND['into']} <= set(mod.PARTS), 'BEYOND names parts it has not'
+    if hasattr(mod, 'GLEAM'):  # a light it carries in a thing of its own: the bone that tells of it, the part lit from within, how big (render/models/modelGleam.ts)
+        meta['gleam'] = mod.GLEAM
+        assert mod.GLEAM['light'] in sk.names and mod.GLEAM['light'] in mod.SCALES and mod.GLEAM['part'] in mod.PARTS, 'GLEAM names what it has not'
+    if hasattr(mod, 'ADRIFT'):  # what goes its own way about it, in a loop of its own on a clock of its own (render/models/modelAdrift.ts)
+        meta['adrift'] = mod.ADRIFT
     if hasattr(mod, 'unseen'):  # a body never seen whole: the parts not drawn but when a clip shows them, and each clip's showings (render/models/modelShows.ts)
         meta['unseen'] = mod.unseen()
     caps = capsules(mod, sk, clay)
@@ -302,7 +310,7 @@ def main():
     meta['borrows'] = borrows(mod, [c['name'] for c in clips])
     import seams  # the test's seams first, in seconds: a fault stops the build before the self-hit pass
     path = os.path.join(HERE, 'build', 'game.json')
-    bad = seams.faults(clips, json.load(open(path)).get(mod.ID, {}).get('moves', {}) if os.path.exists(path) else {}, sk.names, getattr(mod, 'STAGES', None))
+    bad = seams.faults(clips, json.load(open(path)).get(mod.ID, {}).get('moves', {}) if os.path.exists(path) else {}, sk.names, getattr(mod, 'STAGES', None), getattr(mod, 'ADRIFT', None))
     if bad:
         print('\n'.join('  FAIL ' + line for line in bad), flush=True)
         raise SystemExit(f'{mod.ID}: the clips do not hold together (above; tests/creatureModels.test.ts would refuse them): nothing written')

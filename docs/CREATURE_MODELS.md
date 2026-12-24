@@ -191,6 +191,20 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   hood, strip `p2` laid twenty-four times and again inside the mantle, sleeve `p2` and hand `p3` twice, face `p2` and clasp `p1`
   are Tripo HD parts made alone, unrigged, on our own 237-bone skeleton; six morphs, 50 clips in three phases, `hastur_*`; `check.py`
   clean, photographed by moon, by lantern and on his stage. No damage was changed. **Phase 18 is complete.**
+- **Phase 19a is built** (2026-12-23): Beyond the Gate, part 1, `zkauba` in two bodies. In his costume (15,100 / 7,200 / 3,700
+  triangles, 73 bones, 20 clips) and `zkauba_eldritch`, out of it (16,700 / 8,100 / 4,000, 75 bones, 19 clips), 1024 px page each,
+  and in both the clock he goes into. Thirteen Tripo HD parts made alone, unrigged, on our own skeletons; `zkauba_*`; `check.py`
+  clean, photographed by moon, by lantern and on the Terraces of Yaddith. No damage was changed.
+- **Phase 19b is built** (2026-12-24): Beyond the Gate, part 2, `zann_window_thing`, the window with the dark in it, and Erich Zann
+  brought to its sill at half its strength (16,080 / 7,516 / 3,544 triangles, 1024 px page, 128 bones, 33 clips). Nine Tripo HD
+  parts made alone, unrigged, on our own skeleton; `zann_*`. The game learned an opening with a real depth behind it. `check.py` clean,
+  photographed by moon, by lantern and in the garret. No damage was changed; its health is 5000, not 5500.
+- **Phase 19c is built** (2026-12-24): Beyond the Gate, part 3, `umr_at_tawil`, one cloth with nobody in it and the sphere in
+  its folds, that wakes at 60% and is let go at 25% (16,835 / 7,999 / 3,493 triangles, 1024 px page and a second his face is
+  seen on, 122 bones, 46 clips in three phases). Four Tripo HD parts made alone, unrigged, on our own skeleton; `umr_*`. The
+  game learned a light carried in a thing, cloth that closes over a cut, and a morph that turns the skin's light with it.
+  `check.py` clean, photographed by moon, by lantern and over the void. No health or damage was changed; his fight is longer
+  (docs/DECISIONS.md). **Phase 19 is complete.**
 - **Phase 16d is built** (2026-12-22): the Dreamlands, part 4, the last two horrors of Phase 16, at the horror's budget
   (14,000 / 6,800 / 3,000 triangles, 1024 px page): `bokrug` (Tripo HD `a3`, unrigged, its muzzle widened, its head and tail
   grown and its own sail cut away; the fin `p1` and four fronds of the lake-weed `p1` Tripo parts of their own; our own 79
@@ -268,6 +282,11 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   floating black pod of two ridged plates over a red cleft and one eye, 85 bones, four supports and two lashes, a trunk and six
   whips each dressed in a part of its own, 19 clips, `yeb_*`), each `check.py` clean. The pair was measured as one fight and no
   number changed (docs/DECISIONS.md). Phase 15 is built.
+- **[Phase 19 is on paper](CREATURE_REVIEWS.md#phase-19-decisions)** (2026-12-23). Beyond the Gate follows Yuggoth in the
+  order of play. All its standard enemies are models already. Three sheets cover its horrors: Zkauba the Wizard, the Thing
+  Beyond Erich Zann’s Window and ’Umr at-Tawil. The attack tables (§§73–75) include every link, and the proposed blows were
+  fought with in a scratch copy of the game. Its fourteen decisions were accepted as written the same day, and all three
+  groups are built: 19a (Zkauba, both bodies and the clock), 19b (the window and Erich Zann) and 19c (’Umr at-Tawil).
 - **[Phase 18 is on paper](CREATURE_REVIEWS.md#phase-18-decisions)** (2026-12-22). Yuggoth follows Mu and R’lyeh in the order
   of play, and was reviewed beside Phases 16 and 17 on a branch of its own. Four sheets cover the Venusian man-lizard, the
   Yekubian, Rhan-Tegoth and Hastur. The attack tables (§§71–72) include every link, and the proposed blows were fought with
@@ -850,10 +869,11 @@ rest pose.
 | `clips[]` | name, frames at 60 Hz, loop, `stride` (metres a cycle, or radians for a turn), markers, and tracks | yes |
 | a track | one bone's rotation (always), translation (root, and bones that stretch) or scale (soft bodies): key frames uint16 and values int16, key-reduced to a tolerance | rotation, translation; a morph's weight (2026-12-03, the Being: kind `morph`, its `bone` the morph's index); a bone's own swell (2026-12-12, kind `scale`: about its joint along its rest axes, not handed to its children; a body that has one carries four texels a bone, `SKIN_SCALES`; `tools/creatures/scales.py`) |
 | `chains[]` | bones that never rest: a tail, a tentacle, a rag, a slack jaw; stiffness, damping, weight and an idle sway, solved in the game each frame over the clip | yes (the ghoul's rags) |
-| `morphs[]` | soft bodies: sparse vertex offsets, weighted by a clip's `morph:<name>` tracks; sixteen at once in the shader (four until 2026-12-12: the first four on the vertex, the rest from the batch's `uMorphs` texture, `SKIN_MORPHS_MORE`) | yes (the Being from Beyond, 2026-12-03: for each morph and level the vertices it moves and their offsets, int16 of a scale, `tools/creatures/morphs.py` and `render/models/modelMorphs.ts`; a row's weights in its state's texel 15 (texels 26–29 since 2026-12-12), added before the skinning under `SKIN_MORPHS`, the first run on by the shader's own quiver, `SOFT_QUIVER`) |
+| `morphs[]` | soft bodies: sparse vertex offsets, weighted by a clip's `morph:<name>` tracks; sixteen at once in the shader (four until 2026-12-12: the first four on the vertex, the rest from the batch's `uMorphs` texture, `SKIN_MORPHS_MORE`) | yes (the Being from Beyond, 2026-12-03: for each morph and level the vertices it moves and their offsets, int16 of a scale, `tools/creatures/morphs.py` and `render/models/modelMorphs.ts`; a row's weights in its state's texel 15 (texels 26–29 since 2026-12-12), added before the skinning under `SKIN_MORPHS`, the first run on by the shader's own quiver, `SOFT_QUIVER`); one a body, of the first four, may turn the light on the skin as well as move it (`bends`, a module’s `BENDS`: 2026-12-24, a face under ’Umr at-Tawil’s cloth) |
 | `spine` | a serpent: the bones in order with their lengths; the game lays them along the path the head has covered, the clip keys the head and the wave | no |
 | `members` | a swarm: how many, how far they scatter, each one's phase; every member is an instance of the same small model in the same batch | yes (the rats, 2026-12-03: `count`, `spread`, `length`, `lead`, `slots` of place, heap and phase; `render/models/modelSwarm.ts`) |
 | `form` | the bodiless: no mesh (`lods` empty), a list of layers with the same skeleton, clips and markers, so its blows keep their timing: `ribbons` (strips of rows of two skinned points, each with its veil and how far along; one draw for every creature of the model), `light` (cards and halos at bones, lit of themselves), `matter` (motes shed at the ribbons' tips, a budget), `distortion` (the veil's shimmer, in its own vertex stage: no full-screen pass); `formHit` beside `selfHit`, what `tools/creatures/formhit.py` found (2026-12-03) | yes (the moon-bog wraith, docs/creature_models/moon_bog_wraith.md) |
+| `gleam` | a light in a thing it carries: the bone whose swell is how far it is lit and how much of that beats, the part that is lit, how wide it is; the surface near it, its halo and the cuts in its cloth take their light from it, and those cuts close (2026-12-24; a module's `GLEAM`, `render/models/modelGleam.ts`, `shaders/gleam.ts`) | yes (’Umr at-Tawil) |
 | `lined` | the insides of its garments are drawn too, dark: silk with nobody to be seen in it, where the sky showed through a slit (2026-12-22; a module's `LINED`) | yes (the High Priest's first body, the Great One) |
 | `selfHit` | what the gate found (2026-12-03, `tools/creatures/selfhit.py`): its version and depth, the deepest any part lies in another on any frame, every pair past the depth by clip and frame, and the digest of the blob it was measured on; `tests/modelSelfHit.test.ts` holds it | yes |
 

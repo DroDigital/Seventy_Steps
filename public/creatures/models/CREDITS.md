@@ -363,3 +363,46 @@ Universal License"; no credit is required). The author's painted frames (public/
   01a2a06b-4445-71c4-8326-aaa5440d30cc, part `p1`, GLB export 01a2a06c-c99d-7dda-87df-a81782415cbc; none rigged by Tripo), their
   cutting and joining, the Sign on the clasp, skeleton, weights, morphs, clips, blows, paint and hurt bake made in this
   repository (docs/creature_models/hastur.md).
+- `zkauba.s7m` (Phase 19a, 2026-12-23): Zkauba in his disguise, the suit of clothes, wax mask, hat, muffler, mitten, claw,
+  Silver Key, clock and clock hand generated with Tripo AI on the author's account from the sheet's prompts (text to model;
+  clothes task 01a2a3ea-54e2-73af-add4-bbff95306341, gen `a1`, GLB export 01a2a3ec-8cf0-7718-99e5-20afaeb2ec76; mask task
+  01a2a3ea-dcc8-79be-9154-53f78a85def6, part `p1`, GLB export 01a2a3ee-262c-7d92-b4a8-5302825add6b; hat task
+  01a2a3ea-e034-7c69-9754-79ec946210e4, part `p1`, GLB export 01a2a3ee-27cf-75b9-a702-dced551ddd9d; muffler task
+  01a2a3eb-d520-788e-b10f-517afd19e443, part `p1`, GLB export 01a2a3ef-1587-7f0f-932f-0d5d6f78a8d9; mitten task
+  01a2a3ef-b1f8-7cbe-9cbb-a35c6261bcaf, part `p2`, GLB export 01a2a3f2-ebe7-7d32-85f6-bca2e229dd20, set twice; claw task
+  01a2a3f9-eb0e-728d-ad79-947670e20185, part `p3`, GLB export 01a2a3fe-2aba-7402-8715-3c9e95c18236, its better talon laid many
+  times; key task 01a2a3ea-8d61-7066-ac43-132e84dfaf02, part `p1`, GLB export 01a2a3ec-ac42-71da-9828-d326cd5a511e; clock task
+  01a2a3f2-e828-7465-aea5-5ca29d8a6524, gen `a3`, GLB export 01a2a3f5-eb39-7592-9882-40714edf9092; clock hand task
+  01a2a3ef-b57a-7048-828e-c1bfdea825da, part `p1`, GLB export 01a2a3f2-edbf-7d52-9e01-cbf02213a3c1, laid four times; the
+  head of `zkauba_eldritch.s7m`, below, made small behind the mask; none rigged by Tripo), their cutting and joining, skeleton, weights, clips, blows, paint and hurt bake made in this repository
+  (docs/creature_models/zkauba.md).
+- `zkauba_eldritch.s7m` (Phase 19a, 2026-12-23): Zkauba of Yaddith, the trunk, head, snout and limb segment generated the same
+  way (trunk task 01a2a3f2-dbc9-78f3-a02b-c34b094d44a1, gen `a3`, GLB export 01a2a3f5-cad8-76c4-a7ad-d6f1117c3719; head task
+  01a2a3ea-e751-70fa-9b05-fd654cd57473, part `p1`, GLB export 01a2a3ec-adf6-7526-87a9-be620005a6cc; snout task
+  01a2a3f6-d47c-7a67-8d7b-ae8ac7acc37a, part `p1`, GLB export 01a2a3fa-9f19-7ca7-9343-44b5e1a75de1; limb segment task
+  01a2a3f5-c749-71e6-a38c-2c69ff0267a8, part `p2`, GLB export 01a2a3f8-d2b9-746c-8f96-ce5f7bf74468, laid for every segment of
+  six limbs) with the claw, the key, the clock and the clock hand of `zkauba.s7m`; none rigged by Tripo; their cutting and
+  joining, skeleton, weights, clips, blows, paint and hurt bake made in this repository (docs/creature_models/zkauba.md).
+- `zann_window_thing.s7m` (Phase 19b, 2026-12-23): the Thing Beyond Erich Zann’s Window and Erich Zann himself, the window’s
+  frame, casement, shutter, curtain, old man on his chair, viol, bow, sheet of music and bare boards generated with Tripo AI
+  on the author's account from the sheet's prompts (text to model; frame task 01a2a510-b752-7b38-8963-c374de58ca88, part
+  `p1`, GLB export 01a2a512-b745-72ff-9ed7-f4dd8f07bc15; casement task 01a2a511-0a36-73e6-85fd-6327fdf39848, part `p1`, GLB
+  export 01a2a512-b8fa-728d-ad70-2a5b283b966b, set twice; shutter task 01a2a511-0f1c-772b-9a7e-8fa7d8e7eda4, part `p1`, GLB
+  export 01a2a514-1653-780b-989d-e8f5f9a48bf5; curtain task 01a2a510-c1a0-750a-a7b5-e62a5807c598, part `p1`, GLB export
+  01a2a512-5647-78e9-bbe5-a80199d80d54, set twice; man task 01a2a510-babd-7034-94d6-db0a22cf06f0, gen `a1`, GLB export
+  01a2a514-14ad-7d0b-8542-9aef5035bf3f; viol task 01a2a514-b8c4-7a98-b1f9-405d6f5ec94a, part `p2`, GLB export
+  01a2a516-a637-7315-862d-7ecd4efbd6fe; bow task 01a2a514-bc26-7cb1-910e-282b7535f094, part `p2`, GLB export
+  01a2a516-a7ce-748a-8b13-cc808dd70aac; sheet task 01a2a511-15cf-7dbf-9224-2f78c0d28df3, part `p1`, GLB export
+  01a2a514-17f5-7e70-823b-5871a1811e49, laid sixteen times; boards task 01a2a516-a964-7c12-8e47-c055bcdce6fe, part `p1`, GLB
+  export 01a2a519-16b2-727c-8d51-40e7758ca8d4; none rigged by Tripo), their cutting and joining, the writing on the sheets,
+  the strings, the dark over the sill, skeleton, weights, clips, blows, paint and hurt bake made in this repository
+  (docs/creature_models/zann_window_thing.md).
+- `umr_at_tawil.s7m` (Phase 19c, 2026-12-24): ’Umr at-Tawil, his cloth, the sphere, one fold and a veiled head generated
+  with Tripo AI on the author's account from the sheet's prompts (text to model; cloth task
+  01a2a6d8-827e-7d02-8084-308d0bbc7f45, gen `a4`, GLB export 01a2a6da-6950-74b3-8f9e-a0f4f87bf930; sphere task
+  01a2a6d0-5ffc-7299-ab47-347b238fb13b, part `p1`, GLB export 01a2a6d2-4b34-7e1a-a331-b535dcf04b01; fold task
+  01a2a6d0-634b-75d2-b0d8-f93effca6b09, part `p1`, GLB export 01a2a6d2-28d8-757c-a4fa-64602fb22221, set twice; head task
+  01a2a6d9-2f69-73d1-aaff-5fc5f6d100a5, part `p1`, GLB export 01a2a6da-bf99-7864-be97-0eef1dfd4d6f, of which only the
+  relief of its face is read, to press the cloth; none rigged by Tripo), their cutting and joining, the nimbus, the
+  light, skeleton, weights, clips, blows, paint and hurt bake made in this repository
+  (docs/creature_models/umr_at_tawil.md).

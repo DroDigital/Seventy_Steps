@@ -214,6 +214,8 @@ def write(mod, sk, meta, blob, fresh, hit, path):
         meta['stages'] = {name: list(ends) for name, ends in mod.STAGES.items()}
     if hasattr(mod, 'unseen'):
         meta['unseen'] = mod.unseen()
+    if hasattr(mod, 'ADRIFT'):
+        meta['adrift'] = mod.ADRIFT
     rec = dict(meta['selfHit'])
     names = {c['name'] for c in fresh}
     import hitsay
@@ -274,7 +276,7 @@ def main():
         if n in have and n not in names:
             r = tracks(meta, blob, sk, have[n])
             near.append({'name': n, 'loop': have[n]['loop'], 'rot': r[0], 'pos': r[1], **({'morph': r[2]} if r[2].shape[1] else {}), **({'scale': r[3]} if r[3] is not None else {})})
-    bad = [line for line in seams.faults(near + fresh, moves, sk.names, getattr(mod, 'STAGES', None)) if line.split(' ')[0].rstrip(':') in names]
+    bad = [line for line in seams.faults(near + fresh, moves, sk.names, getattr(mod, 'STAGES', None), getattr(mod, 'ADRIFT', None)) if line.split(' ')[0].rstrip(':') in names]
     if a.sheet:
         n = fresh[0]['frames']
         frames = [int(f) for f in a.frames.split(',')] if a.frames else [round(n * k / 11) for k in range(12)]

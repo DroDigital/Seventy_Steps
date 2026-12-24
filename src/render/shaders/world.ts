@@ -15,6 +15,8 @@ import { ELDRITCH_FRAG, ELDRITCH_VERT } from './eldritch';
 import { SHADOW_GLSL } from './shadow';
 import { FORM_FRAG, FORM_VERT } from './formRibbon';
 import { SKIN_FRAG_APPLY, SKIN_FRAG_HEAD, SKIN_FRAG_LINED, SKIN_FRAG_TURN, SKIN_VERT } from './skin';
+import { BEYOND_FRAG, BEYOND_FRAG_GATE, BEYOND_VERT, BEYOND_VERT_LAID } from './beyond';
+import { GLEAM_FRAG, GLEAM_VERT, GLEAM_VERT_LAID } from './gleam';
 import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT } from './figureSkin';
 import { CARVED_FRAG, EMBER_FRAG, EMBER_FRAG_HEAD, EMBER_VERT, EMBER_VERT_HEAD } from './emberLight';
 import { FIGURE_STONE_FRAG, FIGURE_STONE_HEAD, FIGURE_STONE_LIT } from './figureStone';
@@ -73,6 +75,8 @@ ${FOLIAGE_VERT}
 #endif
 #ifdef CREATURE_MODEL
 ${SKIN_VERT}
+${BEYOND_VERT}
+${GLEAM_VERT}
 #endif
 #ifdef FIGURE_SKIN
 ${FIGURE_SKIN_VERT}
@@ -115,7 +119,7 @@ ${FIGURE_SKIN_PLACE} // 2026-12-06: the investigator and the people, one skin on
   wn = normalize(mat3(modelMatrix * instanceMatrix) * normal);
 #endif
   vWorld = wp.xyz;
-  float gusted = 0.0; // the gust on this point (shaders/wind.ts), which a bowed leaf or blade shows as a sheen
+${BEYOND_VERT_LAID}${GLEAM_VERT_LAID}  float gusted = 0.0; // the gust on this point (shaders/wind.ts), which a bowed leaf or blade shows as a sheen
 #ifdef PANES
   vPane = aPane;
   vPaneUv = aPaneUv;
@@ -280,6 +284,8 @@ ${EMBER_FRAG_HEAD}
 ${SPRITE_GRADE_GLSL}
 ${WADE_GLSL}
 ${SKIN_FRAG_TURN}
+${BEYOND_FRAG}
+${GLEAM_FRAG}
 #ifdef CREATURE_FORM
 ${FORM_FRAG}
 #endif
@@ -358,7 +364,7 @@ ${FOLIAGE_FRAG}
 #endif
 ${SURFACE_UNIFORMS}
 void main() {
-  if (vWorld.y < uClipY) discard; // under the sea's surface, in the mirrored scene (reflection.ts; round 35)
+${BEYOND_FRAG_GATE}  if (vWorld.y < uClipY) discard; // under the sea's surface, in the mirrored scene (reflection.ts; round 35)
   if (uNearOn > 0.5 && vNormal.y < uNearFade.z) { // a prop right before the lens: an ordered dither, thinner the nearer (NEAR_FADE)
     float keep = (distance(cameraPosition, vWorld) - uNearFade.x) / (uNearFade.y - uNearFade.x);
     ivec2 cell = ivec2(mod(gl_FragCoord.xy, 4.0));
@@ -521,6 +527,12 @@ ${SKIN_FRAG_APPLY}
 #ifdef CREATURE_FORM
   col = mix(col, tex4.rgb * 1.2, tex4.a); // its own light keeps at any distance: where a face would be, and its fingertips
 #endif
+#ifdef SKIN_GLEAM
+  col = gleamed(col, tex, lit, n, toEye); // the light in a thing it carries (shaders/gleam.ts)
+#endif
+#ifdef SKIN_BEYOND
+  col = beyondColour(col, tex4); // an opening on somewhere else, and what stands in it (shaders/beyond.ts)
+#endif
   if (floorish > 0.01) { // a streak of the lights across damp stone: stronger where the stone is pale and the ground wet, broken up so it glints
     float gloss = uSheen.x * (0.35 + 0.65 * vnoise(vWorld.xz * 2.3 + 4.0)) * (0.4 + 1.2 * dot(tex, vec3(0.33))) + 0.6 * uWet;
     col += streak * gloss * floorish * min(vTint.r + vTint.g + vTint.b, 1.5) * 0.45;
@@ -559,6 +571,10 @@ ${SKIN_FRAG_APPLY}
   float alpha = uCharacter > 0.5 && uMarkCharacters > 0.5 ? 0.75 : uOpacity;
 ${SURFACE_APPLY}
   if (alpha > 0.999) alpha -= 0.08 * clamp(shine, 0.0, 1.0); // (0.92..1: a surface; below 0.9 a character, below 0.5 the Colour)
+#ifdef SKIN_BEYOND
+  gl_FragColor = vec4(mix(col, uFogColor, beyondFog * uFogAmount), alpha);
+#else
   gl_FragColor = vec4(mix(col, uFogColor, vFog * uFogAmount), alpha);
+#endif
 }
 `;

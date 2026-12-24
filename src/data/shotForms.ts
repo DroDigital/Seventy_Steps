@@ -18,7 +18,7 @@ export const SHOT_FORMS = [
   // the cast and the conjured
   'globes', 'pentastar', 'helix', 'flare', 'crag',
   // things a sorcerer made or kept
-  'page', 'flask', 'phial', 'urn', 'salts', 'chainlink', 'coin', 'key', 'brand',
+  'page', 'flask', 'phial', 'urn', 'salts', 'chainlink', 'coin', 'cipherhook', 'cipherfork', 'ciphereye', 'brand',
   // what a standard enemy throws (2026-12-02, Phase 3: its own blows, data/foeMovesLesser.ts)
   'masonry', 'cranium', 'lantern', 'carrion', 'loam', 'ichor', 'ice', 'blister', 'sandstone', 'canopic', 'squall', 'lozenge', 'paving', 'splinter', 'fieldstone', 'javelin', 'muck', 'meander', 'flame', 'menhir', 'slime', 'nitre', 'blowdart', 'spark',
   // shapes of the night
@@ -29,6 +29,7 @@ export type ShotForm = (typeof SHOT_FORMS)[number];
 export interface ShotChoice {
   bolt?: ShotForm; // a bolt, a fan or a barrage
   lob?: ShotForm; // spit, which falls in an arc and spreads where it lands
+  among?: readonly ShotForm[]; // its bolts are of several shapes, taken in turn as they are loosed (2026-12-23)
   moves?: Readonly<Record<string, ShotForm>>; // a blow that throws something else: by the move it was loosed in (2026-12-07)
   hues?: Readonly<Record<string, readonly [number, number, number]>>; // a blow whose light is its own colour, by move (display sRGB, 0..1; 2026-12-07); a beam's too (render/attackLook.ts `beamLook`, 2026-12-22)
 }
@@ -94,7 +95,7 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   edward_hutchinson: { ...one('chainlink'), hues: { hutchinson_bolt: [0.98, 0.7, 0.32], hutchinson_bolt_2: [0.5, 0.72, 1], hutchinson_fan: [0.95, 0.34, 0.26] } }, // linked iron, rimed; "the lights seen from his windows were not always of the same colour": each blow's light its own (2026-12-07, Phase 10)
   whisperer: one('ripple'), // a voice's ripple: the pulse its hand points, the speech machine's three words (2026-12-14, Phase 12: it was Akeley's wax cylinder)
   terrible_old_man: one('coin'), // the old Spanish gold he sold for the things that he feared
-  zkauba: one('key'), // the Silver Key, in the hand of Yaddith's wizard
+  zkauba: { ...one('cipherhook'), among: ['cipherhook', 'cipherfork', 'ciphereye'] }, // the Silver Key is "covered from end to end with hieroglyphs of the most bizarre description": its signs, cut out of light, no two in a row the same (2026-12-23, Phase 19a: it was a small key each, and he has the one and never lets it go)
   nasht_kaman_thah: one('brand'), // the torches of the Cavern of Flame
   // the night
   lilith: one('crescent'), // the Black Moon

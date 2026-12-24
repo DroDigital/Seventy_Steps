@@ -12,12 +12,14 @@ along their seam by design and are not measured against each other.
 from __future__ import annotations
 
 import hashlib
+import multiprocessing
 import os
 
 import numpy as np
 
 import formkit
 import selfhit
+import solvepool
 from rig import IDENT, qinv, qmul, qnorm, qrot
 
 VERSION = 1
@@ -31,7 +33,7 @@ def _rest_dir(mod, sk, b):
     if kids:
         d = sk.head[kids[0]] - sk.head[b]
     else:
-        caps = mod.capsules(sk)
+        caps = mod.capsules(sk) if hasattr(mod, 'capsules') else {}  # (a body of flesh or cloth with veils over it: its own chains hang, and hold no ribbon)
         d = np.asarray(caps[sk.names[b]][1]) - sk.head[b] if sk.names[b] in caps else np.array([0.0, -1.0, 0.0])
     return d / (np.linalg.norm(d) or 1.0)
 
@@ -150,21 +152,30 @@ def frame_pairs(ribs, posed, joined):
     return out
 
 
-def measure(mod, sk, ribs, clips, log=None):
-    """clips: [{name, frames, loop, stride, rot, pos}] as keykit.bake gives them."""
-    joined = {tuple(sorted(p)) for p in getattr(mod, 'JOINED', [])}
-    out = {}
-    for c, phase in ((c, phase) for c in clips for phase in PHASES):
+def _hung(mod, sk, ribs):
+    """Whether any ribbon rides a bone of a chain, or one that hangs from such a bone: only then does the game's swing move it."""
+    chained = {sk.index(n) for c in getattr(mod, 'CHAINS', []) for n in c['bones']}
+    for b in {sk.index(n) for r in ribs for row in formkit.extrude(r)[2] for n in row}:
+        while b >= 0:
+            if b in chained:
+                return True
+            b = sk.parent[b]
+    return False
+
+
+def _measure_clip(mod, sk, ribs, c, joined, hung):
+    """One clip's crossings. Where nothing the ribbons ride swings, one phase, once round, and nothing to settle first: the same poses."""
+    pairs = {}
+    for phase in PHASES if hung else PHASES[:1]:
         sw = Swing(mod, sk, phase)
         n = c['frames']
-        run = n * 2 if c['loop'] else n  # a loop twice round, so it is measured swung as it is carried
-        pairs = out.setdefault(c['name'], {})
-        for f in range(-WARM, run + 1):
+        run = n * 2 if c['loop'] and hung else n  # a loop twice round, so it is measured swung as it is carried
+        for f in range(-WARM if hung else 0, run + 1):
             fr = (f % n if c['loop'] else min(max(f, 0), n))
             walked = c['stride'] * max(f, 0) / n if c['name'] in ('walk', 'run') else 0.0
             turned = c['stride'] * max(f, 0) / n if c['name'] == 'turn' else 0.0
             wq, wp = sw.pose(c['rot'][fr], c['pos'][fr], (0.0, 0.0, walked, turned), (f + WARM) / RATE, 1.0 / RATE if f > -WARM else 0.0)
-            if f < (n if c['loop'] else 0):
+            if f < (n if c['loop'] and hung else 0):
                 continue
             rot, pos = _locals(sk, wq, wp, None)
             posed = formkit.posed_points(sk, ribs, rot, pos)
@@ -173,8 +184,32 @@ def measure(mod, sk, ribs, clips, log=None):
                 r[0] += 1
                 if k > r[2]:
                     r[1], r[2] = fr, k
-        if log and phase == PHASES[-1]:
-            log(c['name'], pairs)
+    return pairs
+
+
+_WORK = None  # what a forked worker measures (measure, below)
+
+
+def _worker(i):
+    mod, sk, ribs, clips, joined, hung = _WORK
+    return _measure_clip(mod, sk, ribs, clips[i], joined, hung)
+
+
+def measure(mod, sk, ribs, clips, log=None):
+    """clips: [{name, frames, loop, stride, rot, pos}] as keykit.bake gives them. Across the cores where a fork is to be had (as solvepool.py)."""
+    global _WORK
+    joined = {tuple(sorted(p)) for p in getattr(mod, 'JOINED', [])}
+    _WORK = (mod, sk, ribs, clips, joined, _hung(mod, sk, ribs))
+    jobs = solvepool._jobs(len(clips), None)
+    if jobs > 1 and 'fork' in multiprocessing.get_all_start_methods():
+        with multiprocessing.get_context('fork').Pool(jobs) as pool:
+            found = pool.map(_worker, range(len(clips)), chunksize=1)
+    else:
+        found = [_worker(i) for i in range(len(clips))]
+    out = {c['name']: pairs for c, pairs in zip(clips, found)}
+    if log:
+        for name, pairs in out.items():
+            log(name, pairs)
     return out
 
 

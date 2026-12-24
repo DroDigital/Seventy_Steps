@@ -28,6 +28,7 @@ const models = new Map<string, CreatureModel>(readdirSync(DIR).filter((f) => f.e
 const limp = (id: string): boolean => assetOwner(id) in CREEPS; // (what is cut from these has no bone in it and is laid down as a cord: tests/modelLimp.test.ts holds it to rules of its own)
 const parted = [...models].filter(([id, m]) => !isForm(m) && !swarmOf(m) && !limp(id) && ['sever', 'split', 'chip'].includes(goreOf(assetOwner(id))[0]) && Object.values(m.sever).includes('kill'));
 const AT = { x: 5, z: 5 };
+let thrown = 0; // which of the five throws is next
 type Point = readonly [number, number, number];
 type Ground = (x: number, z: number) => number;
 
@@ -137,8 +138,7 @@ const tipped = (ends: ReturnType<typeof bearing>, dx: number, dz: number, by: nu
 describe('what a killing cut takes off a model, once it is off (2026-12-22)', () => {
   beforeAll(() => {
     GORE_SETTING.on = true;
-    let k = 0;
-    vi.spyOn(Math, 'random').mockImplementation(() => [0.1, 0.9, 0.5, 0.7, 0.3][k++ % 5]); // (thrown now hard, now softly)
+    vi.spyOn(Math, 'random').mockImplementation(() => [0.1, 0.9, 0.5, 0.7, 0.3][thrown++ % 5]); // (thrown now hard, now softly)
   });
   afterAll(() => vi.restoreAllMocks());
 
@@ -189,6 +189,19 @@ describe('what a killing cut takes off a model, once it is off (2026-12-22)', ()
       if (Math.min(back, on) < now - 0.004 - 0.004 * thickest) wrong.push(`${at}: it stands on an end of it (${((now - Math.min(back, on)) * 100).toFixed(1)} cm lower, tipped)`);
     }
     expect(wrong).toEqual([]);
+  });
+
+  it('lies however it is thrown: the Thousand Young’s head stopped dead on its end, once in twenty (2026-12-23)', () => {
+    const [id, m] = parted.find(([k]) => k === 'thousand_young')!;
+    const part = m.parts.findIndex((p) => p.name === 'head');
+    for (let first = 0; first < 5; first++) for (const [dx, dz, slope] of [[1, 0, 0], [0, -1, 0], [-1, 0, 0.25], [0, 1, -0.25]]) {
+      const ground: Ground = (x, z) => slope * ((x - AT.x) * dx + (z - AT.z) * dz);
+      thrown = first;
+      const { piece, go, taken } = cut(id, m, part, dx, dz, ground);
+      for (let f = 0; f < 300; f++) go();
+      const [back, now, on] = [-0.06, 0, 0.06].map((by) => tipped(bearing(m, taken, piece), dx, dz, by, ground));
+      expect(Math.min(back, on), `thrown ${first}, along (${dx}, ${dz}), on a slope of ${slope}`).toBeGreaterThan(now - 0.006);
+    }
   });
 
   it('lies no worse on a slow machine or a fast one', () => {

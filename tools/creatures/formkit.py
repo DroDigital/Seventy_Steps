@@ -131,7 +131,8 @@ def layout(ribs, page):
         length = float(np.linalg.norm(np.diff(mid, axis=0), axis=1).sum())
         sizes.append((max(breadth, 0.03), max(length, 0.03)))
     area = sum(w * h for w, h in sizes)
-    for k in np.linspace(1.6, 0.5, 60):  # the largest texels to the metre at which every rectangle fits the page
+    steps = np.concatenate([np.linspace(1.6, 0.5, 60), np.linspace(0.48, 0.1, 20)])  # (the last for what is long and thin: a string)
+    for k in steps:  # the largest texels to the metre at which every rectangle fits the page
         scale = k * np.sqrt(page * page / area)
         x = y = shelf = 0
         rects, fits = [], True
@@ -165,6 +166,9 @@ def form_block(blob: s7m.Blob, sk, ribs, parts, extra):
     return {'version': 1, 'ribbons': layers, **extra}
 
 
+_BODIES = {}
+
+
 def posed_points(sk, ribs, rot, pos):
     """Every ribbon's points as the shader poses them (dual quaternions, selfhit.py's), for one frame's bones."""
     import selfhit
@@ -172,7 +176,9 @@ def posed_points(sk, ribs, rot, pos):
     q, d = selfhit.dual_quats(sk, rot, pos)
     out = []
     for r in ribs:
-        p, tris, bi, bw, _, _ = extrude(r)
-        body = SimpleNamespace(rest=p, bi=np.array([[sk.index(b) for b in row] for row in bi]), bw=bw)
+        if r.name not in _BODIES or _BODIES[r.name][0] is not r:  # (a ribbon's points at rest, made once: this is asked for on every frame of every clip)
+            p, tris, bi, bw, _, _ = extrude(r)
+            _BODIES[r.name] = (r, SimpleNamespace(rest=p, bi=np.array([[sk.index(b) for b in row] for row in bi]), bw=bw), tris)
+        _, body, tris = _BODIES[r.name]
         out.append((selfhit.skin(body, q, d), tris))
     return out

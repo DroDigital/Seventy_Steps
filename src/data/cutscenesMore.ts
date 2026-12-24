@@ -81,6 +81,7 @@ export const MORE: Readonly<Record<string, Maker>> = {
       shot({ dur: 3, yaw: to(20, 6), dist: to(2.4, 1.9), up: to(0.75, 0.8), look: to(0.8, 0.85), fov: to(44, 36), body: true, sway: 0.1, ease: 'glide' }),
       shot({ dur: 2.4, yaw: to(-30, -14), dist: to(2.6, 2), up: to(0.2, 0.4), look: to(0.5, 0.6), fov: to(56, 48), body: true, sway: 0.2 }),
     ], [
+      { at: 0.1, does: 'arrive' }, // no one, only a length of cloth hanging in the air by its middle; then it is filled from inside, not all at once, and not as a man would fill it (tools/creatures/creatures/umr_change.py)
       { at: 0.1, fade: 'white', over: 0.5, sound: 'teleport', gain: 0.7 },
       { at: 0.7, fade: 'clear', over: 1.6, set: 'bell', gain: 0.6, pitch: 0.55 },
       { at: 3.2, set: 'choral', gain: 0.5, pitch: 0.7 },
@@ -152,6 +153,7 @@ export const MORE: Readonly<Record<string, Maker>> = {
       shot({ dur: 3, yaw: to(30, 8), dist: to(2.8, 2), up: to(0.4, 0.5), look: to(0.55, 0.65), fov: to(56, 44), roll: to(3, -4), body: true, sway: 0.5 }),
       shot({ dur: 2.4, yaw: to(-50, -25), dist: to(2.4, 1.8), up: to(0.2, 0.4), look: to(0.5, 0.65), fov: to(56, 46), roll: to(-2, 2), body: true, sway: 0.4 }),
     ], [
+      { at: 0, does: 'arrive' }, // shut, a curtain drawn over it and a light behind that is no lamp; the shutter slams, "another opening of the casement" by nobody, the light goes and there is only the dark (tools/creatures/creatures/zann_change.py)
       { at: 0.1, set: 'wail', gain: 0.6, pitch: 1.2, caption: 'A window on no street of this world.', hold: 2.6 },
       { at: 1.2, set: 'gust', gain: 0.7, pitch: 0.7 },
       { at: 3.6, set: 'wail', gain: 0.7, pitch: 1.4, shake: 0.1, caption: 'The viol is playing somewhere, very fast.', hold: 2.4 },

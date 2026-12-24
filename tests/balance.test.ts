@@ -69,7 +69,7 @@ const WIDER: Partial<Record<string, { seconds?: readonly [number, number]; lives
   other_gods: { seconds: [14, 120] }, // (2026-11-28: likewise)
   ancient_ones: { seconds: [14, 120] }, // (2026-11-28: likewise)
   yog_sothoth: { seconds: [35, 400], lives: [0.4, 1.1] }, // (2026-11-29: up to 2.5)
-  umr_at_tawil: { lives: [0.3, 1] },
+  umr_at_tawil: { seconds: [35, 220], lives: [0.3, 1] }, // (2026-12-24, Phase 19c: struck where his cloth and his sphere are; 161 seconds over thirty-six fights, but his second phase alone lasts 24 to 105 by the draw, and these three take 206)
   colour_out_of_space: { seconds: [14, 135], lives: [0.15, 1] }, // its 30 health a second of healing makes this fight harder (2026-11-29: up to 1.5; its heaviest blow is at the 11% floor, so its damage stays)
 };
 const bandOf = (id: string, tier: 'named' | 'god') => ({ ...BANDS[tier], ...WIDER[id] });

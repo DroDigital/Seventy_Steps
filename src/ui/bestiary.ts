@@ -10,7 +10,7 @@ import { TIERS, type AssemblyRecipe, type EntityDef } from '../data/schema';
 import { FX } from '../data/tuning';
 import { buildAssembly, type Assembly } from '../render/assemblies';
 import { WRONGNESS } from '../render/eldritch';
-import { CELL, cellOrigin, SPRITE_STATES, spriteKey, STATE_POSES, type SpriteAtlas } from '../render/sprites/atlas';
+import { CELL, cellOrigin, drawnKey, SPRITE_STATES, STATE_POSES, type SpriteAtlas } from '../render/sprites/atlas';
 import { loopFrame, type SpriteAction, type SpriteDirection } from '../render/sprites/directional';
 import { reviewedClips, type ReviewedArt, type ReviewedEntity } from '../render/sprites/reviewed';
 import { worldUniforms } from '../render/worldMaterial';
@@ -166,7 +166,7 @@ export async function startBestiary(): Promise<void> {
         if (def) forms.push({ def, variant });
       }
       for (const { def: d, variant } of forms) {
-        const key = spriteKey(d.id, variant), source = art?.manifest.entities[key];
+        const key = drawnKey(d.id, variant, (k) => !!art?.manifest.entities[k]), source = art?.manifest.entities[key];
         if (__DEMO__ && !source) continue;
         const { canvas, caption } = tile(grid, d, variant);
         if (models?.add(d, variant, canvas, caption)) continue;

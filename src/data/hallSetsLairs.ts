@@ -177,10 +177,10 @@ export const LAIR_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('chalice', scatter(3, [0.8, 0.94], { face: 'free' }), { walk: true, size: 1.6 }),
     ],
   },
-  // Zann's garret, its window onto a street that is not there: a pallet, a chest, a viol's case, a bowl and a grille from a window.
+  // Zann's garret: "the only window" is the one that is fought (2026-12-23, Phase 19b: a second stood on the wall behind it), and the wall is bare
+  // where another would be. A pallet, a chest, a viol's case, a bowl and a grille from a window.
   zann_window_thing: {
     puts: [
-      put('rh_window', at(0.972, 180, { side: 5.4, mirror: true, face: 'wall' }), { hung: true, size: 1.3, tint: [0.04, 0.04, 0.08], keep: 0 }), // the window onto a street that is not there (round 79)
       put('bookpile', scatter(5, [0.8, 0.96], { face: 'free' }), { walk: true, size: 1.6 }), // the pages the wind takes (round 79)
       put('bedroll', at(0.92, 100, { face: 270 }), { size: 1.4 }),
       put('chest', ring(0.93, 4, { arc: [100, 260], face: 'out' }), { size: [1.1, 1.4] }),
