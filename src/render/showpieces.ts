@@ -1,0 +1,207 @@
+/**
+ * What the menus can show in the round, by its id (2026-12-23, asked for: every menu made to look better): the investigator's weapons
+ * (the very ones he carries: armsMeshes.ts), his revolver, the supplies as they lie on the ground (lootSupplies.ts, lootVial.ts), the
+ * relics, keepsakes and stones (curios.ts), and the investigator and the companion themselves, standing with the weapon in hand and
+ * breathing. Each is built the first time it is asked for and kept. Drawn by showcase.ts. Render only.
+ */
+
+import * as THREE from 'three';
+import type { WareId } from '../data/wares';
+import { WEAPONS, type WeaponId } from '../data/weapons';
+import { ARMS } from './armsMeshes';
+import { companionFigure } from './companionFigure';
+import { curio, isCurio, type CurioId } from './curios';
+import type { Figure } from './figures';
+import { investigator } from './investigator';
+import { merge } from './lootKit';
+import { ammoFigure, oilFigure } from './lootSupplies';
+import { vialFigure } from './lootVial';
+import { partGeometry } from './playerParts';
+import { playerStride } from './playerPose';
+import { exhibit, onShow, showMaterial, type Exhibit, type Matter, type Pose } from './showcase';
+import type { TextureKind } from './textures';
+import { createTexture } from './worldMaterial';
+
+export type ShowId = CurioId | WeaponId | WareId | 'gun' | 'laudanum' | 'reagent';
+
+/** The texture each matter is drawn in, and how many of its repeats go to a metre of a small thing. */
+const TEXTURE: Readonly<Record<Matter, readonly [TextureKind, number]>> = {
+  metal: ['cloth', 1], wood: ['wood', 5], stone: ['hewn', 4], cloth: ['cloth', 7], leather: ['cloth', 5], bone: ['cloth', 1], glass: ['cloth', 1], liquid: ['cloth', 1], glow: ['cloth', 1],
+};
+
+/** A part's texture laid by where each of its faces is, `per` repeats to the metre: a form's own UVs are of every scale. */
+function lay(from: THREE.BufferGeometry, per: number): THREE.BufferGeometry {
+  const geo = from.index ? from.toNonIndexed() : from;
+  const pos = geo.getAttribute('position');
+  const uv = new Float32Array(pos.count * 2);
+  const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  for (let i = 0; i < pos.count; i += 3) {
+    a.fromBufferAttribute(pos, i);
+    b.fromBufferAttribute(pos, i + 1).sub(a);
+    c.fromBufferAttribute(pos, i + 2).sub(a);
+    b.cross(c);
+    const [x, y, z] = [Math.abs(b.x), Math.abs(b.y), Math.abs(b.z)];
+    for (let k = i; k < i + 3; k++) {
+      const [px, py, pz] = [pos.getX(k), pos.getY(k), pos.getZ(k)];
+      uv.set(y >= x && y >= z ? [px * per + 0.31, pz * per + 0.37] : x >= z ? [pz * per + 0.31, py * per + 0.37] : [px * per + 0.31, py * per + 0.37], k * 2);
+    }
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return geo;
+}
+
+/** The way a weapon lies in its own frame, from its grip (near the origin) to its business end: the line its faces are strung along, read from the form itself, whatever frame the hand has it in. */
+export function lengthOf(geo: THREE.BufferGeometry): THREE.Vector3 {
+  const pos = geo.getAttribute('position');
+  const [a, b, c, mid] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  const faces: { at: THREE.Vector3; area: number }[] = [];
+  let all = 0;
+  for (let i = 0; i < pos.count; i += 3) {
+    a.fromBufferAttribute(pos, i);
+    b.fromBufferAttribute(pos, i + 1);
+    c.fromBufferAttribute(pos, i + 2);
+    const at = a.clone().add(b).add(c).divideScalar(3);
+    const area = b.sub(a).cross(c.sub(a)).length();
+    faces.push({ at, area });
+    mid.addScaledVector(at, area);
+    all += area;
+  }
+  mid.divideScalar(all);
+  const way = new THREE.Vector3(0.1, -1, 0.1).normalize();
+  for (let k = 0; k < 24; k++) { // (the greatest of the form's axes, found by turning toward it)
+    const next = new THREE.Vector3();
+    for (const f of faces) next.addScaledVector(a.copy(f.at).sub(mid), a.dot(way) * f.area);
+    way.copy(next.normalize());
+  }
+  return mid.dot(way) < 0 ? way.negate() : way;
+}
+
+const isWeapon = (id: string): id is WeaponId => id in WEAPONS;
+
+/** The material of a thing of one matter; `texture`: a baked model's own, its UVs as the world has them. */
+function material(matter: Matter, glow?: number, texture?: TextureKind, clear?: number): THREE.ShaderMaterial {
+  const [kind] = TEXTURE[matter];
+  return showMaterial(createTexture(texture ?? kind, 1, matter === 'cloth' || matter === 'wood' || matter === 'stone' || matter === 'leather'), matter, { glow, opacity: clear, uv: texture ? undefined : 1 });
+}
+
+/** A weapon as he holds it. The sword-cane is shown drawn, its blade beside its stick. */
+function weapon(id: WeaponId): Exhibit {
+  const root = new THREE.Group();
+  const straight = new THREE.Quaternion(); // its length laid along -y, as `lie` has it
+  const add = (geo: THREE.BufferGeometry, matter: Matter, texture: TextureKind): THREE.Mesh => {
+    if (!root.children.length) straight.setFromUnitVectors(lengthOf(geo), new THREE.Vector3(0, -1, 0));
+    const m = new THREE.Mesh(geo.applyQuaternion(straight), material(matter, undefined, texture));
+    root.add(m);
+    return m;
+  };
+  if (id === 'cane') {
+    add(partGeometry(['arm_cane']), 'wood', 'wood').position.set(0, 0, -0.045);
+    add(partGeometry(['arm_cane_drawn']), 'metal', 'cloth').position.set(0, 0, 0.045);
+  } else add(ARMS[id][0](), 'metal', ARMS[id][1]);
+  return exhibit(root, { way: 'lie', spin: 'sway', from: Math.PI / 2, fill: 0.92 });
+}
+
+/** A figure of the world's as a thing on show, less the marks it lies in. */
+function loot(f: Figure, hide: readonly string[], pose: Pose): Exhibit {
+  for (const name of hide) f.root.getObjectByName(name)?.removeFromParent();
+  onShow(f.root);
+  return exhibit(f.root, pose);
+}
+
+/** A small thing the off-hand takes up. */
+function prop(id: string, pose: Pose): Exhibit {
+  const root = new THREE.Group();
+  root.add(new THREE.Mesh(merge([partGeometry([id])]), material('metal', undefined, 'cloth')));
+  return exhibit(root, pose);
+}
+
+function build(id: ShowId): Exhibit {
+  if (isWeapon(id)) return weapon(id);
+  if (isCurio(id)) {
+    const c = curio(id);
+    const root = new THREE.Group();
+    for (const p of c.parts) {
+      const m = new THREE.Mesh(lay(p.geo, TEXTURE[p.matter][1]), material(p.matter, p.glow, undefined, p.clear));
+      m.renderOrder = p.matter === 'glass' ? 2 : p.matter === 'liquid' ? 1 : 0;
+      root.add(m);
+    }
+    return exhibit(root, c.pose);
+  }
+  switch (id) {
+    case 'gun': return prop('gun', { way: 'lie', spin: 'sway', from: Math.PI / 2, roll: 0.3 });
+    case 'laudanum': return prop('prop_laudanum', { way: 'stand', spin: 'round' });
+    case 'reagent': return prop('prop_syringe', { way: 'lie', spin: 'round' });
+    case 'vial': return loot(vialFigure(), ['vial-halo'], { way: 'stand', spin: 'round', pitch: 0.16 });
+    case 'rounds': return loot(ammoFigure(), ['ammo-gleam'], { way: 'stand', spin: 'round', pitch: 0.5, fill: 1.25 });
+    case 'oil': return loot(oilFigure(), ['oil-drip', 'oil-ripple', 'oil-gleam'], { way: 'stand', spin: 'round', pitch: 0.4, fill: 1.2 });
+  }
+  throw new Error(`nothing to show for ${id as string}`);
+}
+
+const built = new Map<string, Exhibit>();
+
+/** The thing with this id, stood ready. */
+export function showpiece(id: ShowId): Exhibit {
+  let x = built.get(id);
+  if (!x) built.set(id, (x = build(id)));
+  return x;
+}
+
+/** Whether there is a thing to show by this id. */
+export const isShown = (id: string): id is ShowId => isWeapon(id) || isCurio(id) || ['gun', 'laudanum', 'reagent', 'vial', 'rounds', 'oil', 'star_stone'].includes(id);
+
+export type Who = 'investigator' | 'companion';
+
+/** How a person is framed: whole, or from the waist up. */
+const FRAMES: Readonly<Record<'whole' | 'bust', readonly [low: number, high: number]>> = { whole: [0, 1.9], bust: [0.86, 1.93] };
+const people = new Map<string, { f: Figure; x: Exhibit; weapon: string }>();
+const LANTERN = new THREE.Vector3();
+/** How bright each of them is meant to be, the mean of what their body is painted in: the investigator a dark figure, the companion's coat the paler of the two. */
+const TONE: Readonly<Record<Who, number>> = { investigator: 0.145, companion: 0.25 };
+
+/** The mean brightness of the page a body is painted from, by the area of its faces; undefined where the page cannot be read. */
+function paintedIn(mesh: THREE.Mesh | undefined): number | undefined {
+  const map = (mesh?.material as THREE.ShaderMaterial | undefined)?.uniforms?.uMap?.value as THREE.DataTexture | undefined;
+  const { data, width, height } = (map?.image ?? {}) as { data?: ArrayLike<number>; width: number; height: number };
+  const [pos, uv, index] = [mesh?.geometry.getAttribute('position'), mesh?.geometry.getAttribute('uv'), mesh?.geometry.index];
+  if (!data || !pos || !uv || !index || data.length < width * height * 4) return undefined;
+  const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  let [sum, all] = [0, 0];
+  for (let i = 0; i < index.count; i += 3) {
+    const [p, q, r] = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+    const area = b.fromBufferAttribute(pos, q).sub(a.fromBufferAttribute(pos, p)).cross(c.fromBufferAttribute(pos, r).sub(a)).length();
+    const [u, v] = [(uv.getX(p) + uv.getX(q) + uv.getX(r)) / 3, (uv.getY(p) + uv.getY(q) + uv.getY(r)) / 3];
+    const at = 4 * (Math.min(height - 1, Math.max(0, Math.floor(v * height))) * width + Math.min(width - 1, Math.max(0, Math.floor(u * width))));
+    sum += ((0.299 * data[at] + 0.587 * data[at + 1] + 0.114 * data[at + 2]) / 255) * area;
+    all += area;
+  }
+  return all > 0 ? sum / all : undefined;
+}
+
+/** The investigator (or the companion) at rest, the weapon carried in hand; `lit` is where their lantern burns, for `paint`. */
+export function standing(who: Who, weaponId: string, frame: 'whole' | 'bust' = 'whole'): { x: Exhibit; lit: THREE.Vector4 } {
+  const key = `${who}:${frame}`;
+  let p = people.get(key);
+  if (!p) {
+    const f = who === 'companion' ? companionFigure() : investigator();
+    const painted = paintedIn(f.skin?.mesh);
+    onShow(f.root, painted ? THREE.MathUtils.clamp(TONE[who] / painted, 0.4, 1.25) : 1);
+    const [low, high] = FRAMES[frame];
+    const x = exhibit(f.root, { way: 'stand', spin: 'sway', from: 0.42, pitch: 0.05, fill: 0.97 }, new THREE.Box3(new THREE.Vector3(-0.36, low, -0.3), new THREE.Vector3(0.36, high, 0.3)));
+    p = { f, x, weapon: '' };
+    people.set(key, p);
+  }
+  const { f, x } = p;
+  if (p.weapon !== weaponId) {
+    p.weapon = weaponId;
+    for (const [w, m] of Object.entries(f.arms ?? {})) m.visible = w === weaponId;
+  }
+  const lit = new THREE.Vector4();
+  x.tick = (time) => {
+    playerStride(f, { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, time, weapon: weaponId });
+    f.root.updateWorldMatrix(true, true);
+    f.flame?.getWorldPosition(LANTERN);
+    lit.set(LANTERN.x, LANTERN.y, LANTERN.z, 0.9 + 0.1 * Math.sin(time * 9.7) * Math.sin(time * 3.1));
+  };
+  return { x, lit };
+}

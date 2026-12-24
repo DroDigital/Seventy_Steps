@@ -14,6 +14,9 @@ const FRAME_MS = 28; // atlas drawing per frame while the veil waits on it
 let reviewed: Promise<ReviewedArt> | undefined;
 const artwork = (made: (share: number) => void): Promise<ReviewedArt> => (reviewed ??= loadReviewedArt(made));
 
+/** The author's drawn creatures, for a page that shows one (ui/beastView.ts): in a game they are there already. */
+export const creatureArt = (): Promise<ReviewedArt> => artwork(() => {});
+
 /** Resolves once the next frame has been drawn and shown (the veil with it), so the work after it does not hold that frame back. */
 export const nextFrame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
 

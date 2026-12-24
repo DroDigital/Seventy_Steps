@@ -1,7 +1,7 @@
 /**
  * The main menu (Phase 6): the name and its lines over black, the veil's purple haunting the edges
  * (playtest round 8), then Continue (when the slot in use holds a save), New game (in a slot chosen,
- * asking before one is overwritten), Load (round 12: three slots), Settings, Controls and Credits.
+ * asking before one is overwritten), Load (round 12: three slots, each a card with the ground it was left on), Settings and Credits.
  * It opens on the first key press, click or pad button (what lets a browser play the title's theme),
  * or by itself when the theme sounds without one (main.ts): nothing of it shows until then (the veil
  * says what it waits for), and then the dark draws back from the middle, the name takes fire and the
@@ -18,8 +18,11 @@ import { SCALED_LAYER } from './uiScale';
 import { creditsPage } from './credits';
 import { saveNow } from './autosave';
 import { desktop } from './desktop';
-import { button, createScreen, el, heading, LIFT_ROOM, type Page } from './menuKit';
+import { reducedMotion } from './menuFx';
+import { button, createScreen, el, footer, LIFT_ROOM, title, type Page } from './menuKit';
+import { box } from './menuParts';
 import { wordmark } from './logo';
+import { SIGNS } from './signs';
 import { listenForWake } from './titleWake';
 import { EDITION } from '../data/edition';
 import { settingsPage } from './menuPages';
@@ -44,8 +47,14 @@ const REVEAL = 0.45;
 /** Its lines come in one after another (ms): the first after `first`, each `each` later, over `rise`. */
 const LINES = { first: 260, each: 85, rise: 720 };
 
+/** Where the menu lies: under the veil, which uncovers its first page and covers it all as a choice begins the dream; and over it on every other page, whose words reach the edges it haunts. */
+const [UNDER, OVER] = [5, 9];
+
 export function showTitle(o: TitleOptions): void {
-  const screen = createScreen(5, '#000', 'left:50%;top:66%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:60vh;overflow-x:hidden;overflow-y:auto;text-align:center;' + LIFT_ROOM); // the menu stands in the lower half; the name has the upper (round 38)
+  const black = document.createElement('div'); // the title's ground, under the menu and what haunts the edges alike
+  black.style.cssText = 'position:fixed;inset:0;z-index:4;background:#000';
+  document.body.append(black);
+  const screen = createScreen(UNDER, 'transparent', 'left:50%;top:66%;transform:translate(-50%,-50%);box-sizing:border-box;overflow-x:hidden;overflow-y:auto;' + LIFT_ROOM); // the menu stands in the lower half; the name has the upper (round 38)
   const logo = wordmark(); // the name cut in stone (round 20), made once
   // The name: a layer of its own over the upper half, standing midway between the top of the screen and the menu under it (`settle`), so each page of the menu below can stand where it likes.
   const head = document.createElement('div');
@@ -71,12 +80,13 @@ export function showTitle(o: TitleOptions): void {
   seen.observe(headLayer);
   for (const panel of screen.root.querySelectorAll('[data-menu]')) seen.observe(panel);
   const showHead = (on: boolean): void => void (head.style.opacity = on ? '1' : '0');
-  screen.onClose = () => head.remove();
-  /** Where a page stands, and whether the name shows above it: set as the page is built. */
+  screen.onClose = () => (head.remove(), black.remove());
+  /** Where a page stands and whether the name shows above it, set as the page is built. A page with a height of its own (the settings, the credits) takes the screen, with room about it for what haunts the edges; the title's own lie under the name. */
   const placed = (page: Page, top: string, name: boolean): Page => {
     const build = page.build.bind(page);
     page.build = (p) => {
-      p.style.top = top;
+      Object.assign(p.style, { top, width: `min(${page.wide ?? 560}px,94%)`, height: page.high ? `min(${page.high}px,90%)` : '', maxHeight: page.high ? '90%' : '66%' });
+      screen.root.style.zIndex = String(page === main ? UNDER : OVER);
       showHead(name);
       build(p);
     };
@@ -86,6 +96,7 @@ export function showTitle(o: TitleOptions): void {
   const begin = (fresh: boolean, difficulty?: DifficultyId): void => {
     if (begun) return;
     begun = true;
+    screen.root.style.zIndex = String(UNDER);
     o.start(fresh, () => screen.close(true), difficulty);
   };
   let awake = false;
@@ -102,7 +113,7 @@ export function showTitle(o: TitleOptions): void {
   void o.byItself.then(wake);
   /** The menu's lines gather one after another, the first time it stands. */
   const gather = (menu: HTMLElement): void => {
-    if (!entering || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!entering || reducedMotion()) return;
     entering = false;
     [...menu.children].forEach((line, i) => (line as HTMLElement).animate(
       [{ opacity: 0, filter: 'blur(7px)', transform: 'translateY(7px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }],
@@ -112,19 +123,16 @@ export function showTitle(o: TitleOptions): void {
   const main: Page = placed({
     build(p) {
       const menu = el(p, 'div');
-      menu.className = 'pause'; // centred lines, each on a plaque of its own, as the pause menu's (ui/menuParts.ts)
-      const gap = (): void => void el(menu, 'div', '', 'height:14px'); // the groups are told apart by space
+      menu.className = 'pause title-lines';
+      const gap = (): void => void box(menu, 'gap'); // the groups are told apart by space
       const lines = o.slots();
       const here = lines[o.active - 1];
-      if (here?.loads) {
-        button(menu, t('title.continue'), () => begin(false));
-        el(menu, 'div', here.line, 'margin:-2px auto 8px;max-width:420px;font-size:12px;line-height:1.35;opacity:.5;letter-spacing:.5px;text-align:center'); // where that dream was left (round 38)
-      }
+      if (here?.loads) button(menu, t('title.continue'), () => begin(false), true, '', here.line).classList.add('primary'); // with where that dream was left (round 38)
       button(menu, t('title.new'), () => screen.show(slotPage('new'))).dataset.titleNewGame = '';
       if (lines.some((l) => l?.loads)) button(menu, t('title.load'), () => screen.show(slotPage('load')));
       gap();
-      button(menu, t('menu.settings'), () => screen.show(settingsHere()));
-      button(menu, t('menu.credits'), () => screen.show(placed(creditsPage(() => screen.show(main)), '50%', false)));
+      button(menu, t('menu.settings'), () => screen.show(settingsHere())).classList.add('secondary');
+      button(menu, t('menu.credits'), () => screen.show(placed(creditsPage(() => screen.show(main)), '50%', false))).classList.add('secondary');
       if (desktop) { // the desktop shell only (playtest round 12): the way out is dimmer, and light ash-red when chosen
         gap();
         button(menu, t('menu.quit'), () => (saveNow(), void desktop!.quit())).classList.add('exit');
@@ -135,46 +143,71 @@ export function showTitle(o: TitleOptions): void {
   const settingsHere = (): Page => placed(settingsPage(o.settings, o.change, () => screen.show(main), o.saveKeys, 0), '50%', false);
   const into = (slot: number, fresh: boolean, difficulty?: DifficultyId): void => (o.useSlot(slot), begin(fresh, difficulty));
   /** How hard the dream is: chosen here, once, as a new one begins, and never after (round 38). */
-  const difficultyPage = (slot: number): Page => placed({
-    focus: DIFFICULTY_IDS.indexOf('deep'), // the dream as made
-    back: () => screen.show(slotPage('new')),
-    build(p) {
-      heading(p, t('title.deep'));
-      const menu = el(p, 'div', '', 'width:420px;margin:0 auto;text-align:left');
-      for (const id of DIFFICULTY_IDS) {
-        button(menu, t(`diff.${id}.name` as Key), () => into(slot, true, id), true, t(`diff.${id}.note` as Key));
-      }
-      el(p, 'div', t('title.deepNote'), 'opacity:.5;font-size:12px;line-height:1.5;margin:14px auto 0;max-width:420px');
-      const note = el(p, 'div', t('diff.deep.note'), 'opacity:.75;font-size:13px;line-height:1.5;margin:10px auto 0;max-width:420px;min-height:3em');
-      note.className = 'hint';
-      note.dataset.def = t('diff.deep.note');
-      const back = button(menu, t('title.back'), () => screen.show(slotPage('new')));
-      back.style.marginTop = '8px';
-    },
-  }, '66%', true);
+  const difficultyPage = (slot: number): Page => {
+    const back = (): void => screen.show(slotPage('new'));
+    return placed({
+      wide: 1000,
+      focus: DIFFICULTY_IDS.indexOf('deep'), // the dream as made
+      back,
+      build(p) {
+        title(p, t('title.deep'), { centre: true, small: true });
+        const cards = box(p, 'cards depths');
+        for (const id of DIFFICULTY_IDS) {
+          const card = button(cards, '', () => into(slot, true, id));
+          card.classList.add('card');
+          box(card, 'mark', SIGNS[id], 'span');
+          box(card, 'name', t(`diff.${id}.name` as Key), 'span');
+          box(card, 'sub', t(`diff.${id}.note` as Key), 'span');
+        }
+        footer(p, t('title.deepNote'), back);
+      },
+    }, '66%', true);
+  };
+  /** What a slot holds, as a card: the ground it was left on, its place, how far it has come; an empty one the Elder Sign alone. */
+  const card = (parent: HTMLElement, tag: 'button' | 'div', line: SlotLine | null, slot: number): HTMLElement => {
+    const [name, held] = slotParts(t('title.slot', { n: slot, line: line?.line ?? t('title.empty') }), true);
+    const [place, ...facts] = held.split('  ·  ');
+    const c = box(parent, line ? 'card slot' : 'card slot empty', '', tag);
+    const view = box(c, 'view', line?.view ? '' : SIGNS.elder, 'span');
+    if (line?.view) view.style.backgroundImage = `url("${line.view}")`;
+    box(c, 'kicker', name, 'span');
+    box(c, 'name', line && !line.loads ? '' : place, 'span');
+    box(c, 'sub', line && !line.loads ? held : facts.join('  ·  '), 'span');
+    return c;
+  };
   /** The slots: to load one, or to begin a new game in one (a full one is asked about first). */
-  const slotPage = (to: 'new' | 'load'): Page => placed({
-    back: () => screen.show(main),
-    build(p) {
-      heading(p, t(to === 'new' ? 'title.newSlot' : 'title.loadSlot'));
-      const menu = el(p, 'div', '', 'width:420px;margin:0 auto;text-align:left'); // (wide enough that a slot's second line is one line)
-      o.slots().forEach((line, k) => {
-        const slot = k + 1;
-        const [label, sub] = slotParts(t('title.slot', { n: slot, line: line?.line ?? t('title.empty') }), !!line);
-        if (to === 'load') button(menu, label, () => into(slot, false), !!line?.loads, '', sub);
-        else button(menu, label, () => (line ? screen.show(confirm(slot)) : screen.show(difficultyPage(slot))), true, '', sub);
-      });
-      button(menu, t('title.back'), () => screen.show(main));
-    },
-  }, '66%', true);
-  const confirm = (slot: number): Page => placed({
-    back: () => screen.show(slotPage('new')),
-    build(p) {
-      heading(p, t('title.anew'));
-      el(p, 'div', t('title.anewNote', { slot }), 'opacity:.6;margin-bottom:14px');
-      const menu = el(p, 'div', '', 'width:260px;margin:0 auto;text-align:left');
-      button(menu, t('title.no'), () => screen.show(slotPage('new')));
-      button(menu, t('title.yes'), () => screen.show(difficultyPage(slot)));
-    },
-  }, '66%', true);
+  const slotPage = (to: 'new' | 'load'): Page => {
+    const back = (): void => screen.show(main);
+    return placed({
+      wide: 1000,
+      back,
+      build(p) {
+        title(p, t(to === 'new' ? 'title.newSlot' : 'title.loadSlot'), { centre: true, small: true });
+        const cards = box(p, 'cards');
+        o.slots().forEach((line, k) => {
+          const slot = k + 1;
+          const b = card(cards, 'button', line, slot) as HTMLButtonElement;
+          b.disabled = to === 'load' && !line?.loads;
+          b.onclick = () => (to === 'load' ? into(slot, false) : screen.show(line ? confirm(slot) : difficultyPage(slot)));
+        });
+        footer(p, '', back);
+      },
+    }, '66%', true);
+  };
+  const confirm = (slot: number): Page => {
+    const back = (): void => screen.show(slotPage('new'));
+    return placed({
+      wide: 760,
+      back,
+      build(p) {
+        title(p, t('title.anew'), { centre: true, small: true });
+        const both = box(p, 'anew');
+        card(both, 'div', o.slots()[slot - 1] ?? null, slot);
+        const ask = box(both, 'pause');
+        box(ask, 'prose', t('title.anewNote', { slot }));
+        button(ask, t('title.no'), back);
+        button(ask, t('title.yes'), () => screen.show(difficultyPage(slot))).classList.add('exit');
+      },
+    }, '66%', true);
+  };
 }

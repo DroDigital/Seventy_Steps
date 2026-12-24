@@ -1,0 +1,36 @@
+/** Die neuen Worte der Menüs, auf Deutsch (menus/en.ts). */
+
+import type { MenusKey } from './en';
+
+export const DE_MENUS: Readonly<Record<MenusKey, string>> = {
+  'arms.light': 'Leichter Schlag',
+  'arms.heavy': 'Schwerer Schlag',
+  'arms.shot': 'Schuss',
+  'arms.reach': 'Reichweite',
+  'arms.lands': 'Trifft nach',
+  'arms.cost': 'Ausdauer',
+  'arms.tab.keepsakes': 'Andenken',
+  'arms.loaded': '{ammo} / {chamber} geladen  ·  {spare} in Reserve',
+  'relic.keptHead': 'AUFBEWAHRT',
+  'stat.health': 'Leben',
+  'stat.stamina': 'Ausdauer',
+  'stat.damage': 'Schaden',
+  'stat.sanity': 'Verstand',
+  'carry.laudanum': 'Laudanum',
+  'carry.spare': 'geladen, {n} in Reserve',
+  'carry.canLevel': 'Echos, genug für eine Stufe',
+  'pause.charted': '{n} % kartiert',
+  'pause.open': '{n} offen',
+  'pause.withYou': 'bei euch',
+  'arms.held': 'In der Hand',
+  'arms.carried': 'Mitgeführt',
+  'menu.next': 'Als Nächstes',
+  'menu.level': 'Stufe {n}',
+  'set.view.signs': 'Richtig ist sie, wenn das erste der drei Zeichen gerade eben zu sehen ist.',
+  'ctl.group.self': 'Körper und Welt',
+  'ctl.block': 'Blocken',
+  'ctl.parry': 'Parieren',
+  'ach.earned': 'Errungen',
+  'ach.open': 'Noch offen',
+  'ach.sofar': 'Bisher',
+};

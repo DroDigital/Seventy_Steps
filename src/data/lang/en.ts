@@ -7,6 +7,7 @@
 
 import { EN_KEEPSAKES } from './keepsakes/en';
 import { EN_COOP } from './coop/en';
+import { EN_MENUS } from './menus/en';
 import { EN_PAGES } from './pages/en';
 import { EN_MAP } from './map/en';
 import { EN_SCREENS } from './screens/en';
@@ -115,7 +116,7 @@ export const EN = {
   'set.language': 'Language',
   'set.hint.resolution': '640×360 gives the intended retro look. Lower resolutions can improve performance.',
   'set.hint.brightness': 'Raise this if shadows are hard to see on your screen.',
-  'set.hint.font': 'Choose the interface’s book face.',
+  'set.hint.font': 'The face the interface is read in: Vollkorn, a sturdy book face; IM Fell English, a type cut in the 1600s; or EB Garamond.',
   'set.hint.uiScale': 'The size of text, the HUD and the menus.',
   'set.hint.relief': 'Stone, brick, wood and ground show their joints and grain in the lantern’s and the lamps’ light. Turn it off if the game runs slowly.',
   'set.hint.volume': 'Everything you hear.',
@@ -521,6 +522,7 @@ export const EN = {
   ...EN_PAGES, // the pages' words (1.5.0)
   ...EN_SCREENS, // the Elder Sign's screens (1.5.0)
   ...EN_MAP, // the map's words (1.5.0)
+  ...EN_MENUS, // the words the menus gained when they were made anew (2026-12-23)
   ...EN_KEEPSAKES, // the keepsakes' words (2026-11-29)
   ...EN_COOP, // local co-op's words (2026-11-30)
 } as const satisfies Record<string, string>;

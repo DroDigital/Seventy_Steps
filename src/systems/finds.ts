@@ -63,7 +63,7 @@ export interface Figure {
   tone: 'good' | 'bad' | 'dim';
 }
 
-const signed = (d: number, unit = ''): string => (d === 0 ? '' : ` (${d > 0 ? '+' : '−'}${Math.abs(Math.round(d * 100) / 100)}${unit})`);
+const signed = (d: number): string => (d === 0 ? '' : ` (${d > 0 ? '+' : '−'}${Math.abs(Math.round(d * 100) / 100)})`);
 
 /** Weapon `id` against the one in hand, as figures: green where it is the better, red where it is the worse; the temper's line, if it has one. Only the figures if it is the one in hand. */
 export function weaponFigureList(g: Game, id: WeaponId): Figure[] {
@@ -71,11 +71,11 @@ export function weaponFigureList(g: Game, id: WeaponId): Figure[] {
   const same = id === g.player.weapon;
   const tone = (d: number, higherIsBetter: boolean): Figure['tone'] => (same || d === 0 ? 'dim' : d > 0 === higherIsBetter ? 'good' : 'bad');
   const rows: Figure[] = [
-    { text: t('fig.light', { n: `${a.light}${same ? '' : signed(a.light - b.light)}` }), tone: tone(a.light - b.light, true) },
-    { text: t('fig.heavy', { n: `${a.heavy}${same ? '' : signed(a.heavy - b.heavy)}` }), tone: tone(a.heavy - b.heavy, true) },
-    { text: t('fig.lands', { n: `${a.lands.toFixed(2)}${same ? '' : signed(a.lands - b.lands, ' s')}` }), tone: tone(a.lands - b.lands, false) },
-    { text: t('fig.reach', { n: `${a.reach.toFixed(1)}${same ? '' : signed(a.reach - b.reach, ' m')}` }), tone: tone(a.reach - b.reach, true) },
-    { text: t('fig.stamina', { n: `${a.stamina}${same ? '' : signed(a.stamina - b.stamina)}` }), tone: tone(a.stamina - b.stamina, false) },
+    { text: `${t('fig.light', { n: a.light })}${signed(a.light - b.light)}`, tone: tone(a.light - b.light, true) },
+    { text: `${t('fig.heavy', { n: a.heavy })}${signed(a.heavy - b.heavy)}`, tone: tone(a.heavy - b.heavy, true) },
+    { text: `${t('fig.lands', { n: a.lands.toFixed(2) })}${signed(a.lands - b.lands)}`, tone: tone(a.lands - b.lands, false) },
+    { text: `${t('fig.reach', { n: a.reach.toFixed(1) })}${signed(a.reach - b.reach)}`, tone: tone(a.reach - b.reach, true) },
+    { text: `${t('fig.stamina', { n: a.stamina })}${signed(a.stamina - b.stamina)}`, tone: tone(a.stamina - b.stamina, false) },
   ];
   return rows;
 }

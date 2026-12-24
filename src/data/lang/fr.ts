@@ -3,6 +3,7 @@
 import type { Key } from './en';
 import { FR_KEEPSAKES } from './keepsakes/fr';
 import { FR_COOP } from './coop/fr';
+import { FR_MENUS } from './menus/fr';
 import { FR_PAGES } from './pages/fr';
 import { FR_MAP } from './map/fr';
 import { FR_SCREENS } from './screens/fr';
@@ -107,7 +108,7 @@ export const FR: Readonly<Record<Key, string>> = {
   'set.language': "Langue",
   'set.hint.resolution': "La résolution 640×360 donne le rendu rétro prévu. Une résolution plus basse peut améliorer les performances.",
   'set.hint.brightness': "Augmentez la luminosité si vous distinguez mal les ombres sur votre écran.",
-  'set.hint.font': "Choisissez la police de l’interface.",
+  'set.hint.font': "La police de l’interface : Vollkorn, une robuste police de livre ; IM Fell English, gravée au XVIIe siècle ; ou EB Garamond.",
   'set.hint.uiScale': "La taille du texte, de l’interface et des menus.",
   'set.hint.relief': "La pierre, la brique, le bois et le sol montrent leurs joints et leur grain à la lumière de la lanterne et des lampes. Désactivez-le si le jeu ralentit.",
   'set.hint.volume': "Tout ce que vous entendez.",
@@ -501,6 +502,7 @@ export const FR: Readonly<Record<Key, string>> = {
   ...FR_PAGES, // (1.5.0)
   ...FR_SCREENS, // the Elder Sign's screens (1.5.0)
   ...FR_MAP, // the map's words (1.5.0)
+  ...FR_MENUS, // the words the menus gained when they were made anew (2026-12-23)
   ...FR_KEEPSAKES, // the keepsakes' words (2026-11-29)
   ...FR_COOP, // local co-op's words (2026-11-30)
 };

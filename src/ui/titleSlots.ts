@@ -11,12 +11,16 @@ import { levelsOf } from '../systems/levels';
 import { peekSave, slotKey, SLOTS, type SaveStore } from '../systems/save';
 import { newerSave } from '../systems/saveVersion';
 import { playTime } from '../systems/tally';
+import { worldLayout } from '../world/placements';
 import { realmAt } from '../world/worldMap';
+import { plateOf, regionPlate } from './plates';
 
 /** What a slot holds: its line, and whether this build can load it (a newer build's save is kept, not read: round 47; one that is damaged with no backup to mend it from is shown, not shown as empty: 2026-12-08). */
 export interface SlotLine {
   readonly line: string;
   readonly loads: boolean;
+  /** A picture of the ground it was last left at rest on (ui/plates.ts); none for one that cannot be read. */
+  readonly view?: string;
 }
 
 /** What slot `slot` holds, in a line; null when it is empty. */
@@ -27,12 +31,16 @@ export function slotLine(store: SaveStore | null, slot: number): SlotLine | null
     if (raw === null) return null; // empty
     return { line: newerSave(raw) ? t('slot.newer') : t('slot.unreadable'), loads: false };
   }
-  const realm = realmAt(s.at.x, s.at.z)?.name;
-  const where = realm ? story(realm) : t('slot.dream');
+  const realm = realmAt(s.at.x, s.at.z);
+  const where = realm ? story(realm.name) : t('slot.dream');
   const journey = s.cycle ? `  ·  ${t('slot.journey', { n: s.cycle + 1 })}` : '';
   const hard = isDifficulty(s.difficulty) && s.difficulty !== DEFAULT_DIFFICULTY ? `  ·  ${t(`diff.${s.difficulty}.name` as Key).toLowerCase()}` : ''; // the one it was begun at (round 38)
-  return { loads: true, line: `${where}  ·  ${t('slot.level', { n: levelsOf(s.levels) + 1 })}  ·  ${playTime(s.tally?.frames ?? 0)}${journey}${hard}` };
+  const sign = signAt(s.sign, realm?.id);
+  return { loads: true, view: sign ? plateOf(sign) : realm ? regionPlate(realm.id) : '', line: `${where}  ·  ${t('slot.level', { n: levelsOf(s.levels) + 1 })}  ·  ${playTime(s.tally?.frames ?? 0)}${journey}${hard}` };
 }
+
+/** The Elder Sign last rested at, if it is one of the realm the investigator was left in. */
+const signAt = (sign: string, realm: string | undefined): string | undefined => worldLayout().signs.find((s) => s.id === sign && s.region === realm)?.id;
 
 /** Every slot's line, first to last. */
 export const slotLines = (store: SaveStore | null): (SlotLine | null)[] => Array.from({ length: SLOTS }, (_, k) => slotLine(store, k + 1));

@@ -1,0 +1,36 @@
+/** Les mots nouveaux des menus, en français (menus/en.ts). */
+
+import type { MenusKey } from './en';
+
+export const FR_MENUS: Readonly<Record<MenusKey, string>> = {
+  'arms.light': 'Coup léger',
+  'arms.heavy': 'Coup lourd',
+  'arms.shot': 'Tir',
+  'arms.reach': 'Allonge',
+  'arms.lands': 'Porte en',
+  'arms.cost': 'Endurance',
+  'arms.tab.keepsakes': 'Souvenirs',
+  'arms.loaded': '{ammo} / {chamber} chargées  ·  {spare} de rechange',
+  'relic.keptHead': 'GARDÉES',
+  'stat.health': 'Santé',
+  'stat.stamina': 'Endurance',
+  'stat.damage': 'Dégâts',
+  'stat.sanity': 'Raison',
+  'carry.laudanum': 'Laudanum',
+  'carry.spare': 'chargées, {n} de rechange',
+  'carry.canLevel': 'Échos, assez pour un niveau',
+  'pause.charted': '{n} % cartographié',
+  'pause.open': '{n} en cours',
+  'pause.withYou': 'avec vous',
+  'arms.held': 'En main',
+  'arms.carried': 'Emportée',
+  'menu.next': 'Ensuite',
+  'menu.level': 'Niveau {n}',
+  'set.view.signs': 'Elle est juste quand le premier des trois signes se devine à peine.',
+  'ctl.group.self': 'Corps et monde',
+  'ctl.block': 'Garde',
+  'ctl.parry': 'Parade',
+  'ach.earned': 'Obtenus',
+  'ach.open': 'À obtenir',
+  'ach.sofar': 'Jusqu’ici',
+};

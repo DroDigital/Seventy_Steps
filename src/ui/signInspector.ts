@@ -1,10 +1,11 @@
 /**
- * Live Stat & Consequence Inspector for the Elder Sign Sanctuary (Obsidian Veil):
- * attaches rich before → after stat preview bars, relic effect chips, and Veil-passage warnings
- * to Sanctuary rows and updates the right-hand borderless column on hover or keyboard/pad focus.
+ * The leaf beside a list (Obsidian Veil; drawn anew on 2026-12-23): what the chosen line is about, shown and said. Its picture (leafArt.ts:
+ * a thing turning in the light, a view of a realm, the investigator), its name, what the choice would change as bars with the figure before
+ * and after, its gifts and its price as coloured figures, a note, and in red what it would cost beyond its price. It follows the focus and
+ * the mouse; the picture stays while the lines are about the same thing.
  */
 
-import { story, t } from '../core/i18n';
+import { grouped, story, t } from '../core/i18n';
 import { PLAYER_MOVES } from '../data/moves';
 import { GUN, LEVELS, REINFORCE, UPGRADES, type LevelId, type UpgradeId } from '../data/tuning';
 import { WEAPONS, type WeaponId } from '../data/weapons';
@@ -19,7 +20,8 @@ import { levelGain } from './levelGains';
 import { BLOOD, GOLD, LEAF } from './hudKit';
 import { chips, type Chip } from './menuChips';
 import { reducedMotion } from './menuFx';
-import { ACCENT, BAD, BRIGHT, GOOD, INK, el } from './menuParts';
+import { item, showArt, type LeafArt } from './leafArt';
+import { ACCENT, BAD, GOOD, box, el } from './menuParts';
 
 export interface InspectBar {
   label: string;
@@ -27,6 +29,7 @@ export interface InspectBar {
   after: number;
   max: number;
   color: string;
+  prefix?: string;
   suffix?: string;
 }
 
@@ -34,9 +37,15 @@ export interface InspectSpec {
   kicker: string;
   title: string;
   subtitle?: string;
+  /** What it is a leaf of, shown. */
+  art?: LeafArt;
   bars?: readonly InspectBar[];
+  /** Plain facts: each a name and what it is. */
+  facts?: readonly (readonly [name: string, value: string])[];
   chips?: readonly Chip[];
   note?: string;
+  /** A line of the tales, about the place. */
+  quote?: string;
   warning?: string;
 }
 
@@ -63,11 +72,13 @@ export function bodyInspect(g: Game, id: LevelId, bought: number, full: boolean)
   const [m0, m1] = [Math.round((mightAt(g.player.levels.might) - 1) * 100), Math.round((mightAt(g.player.levels.might + (id === 'might' && !full ? 1 : 0)) - 1) * 100)];
   return {
     kicker: t('sign.body'),
-    title: `${levelName(id)}  ${bought}/${LEVELS[id].max}`,
+    title: levelName(id),
+    subtitle: `${bought} / ${LEVELS[id].max}`,
+    art: { kind: 'figure', weapon: g.player.weapon },
     bars: [
-      { label: levelName('vigour'), before: hp0, after: hp1, max: Math.round(healthAt(LEVELS.vigour.max) * hb), color: BAR_COLOR.health },
-      { label: levelName('endurance'), before: st0, after: st1, max: Math.round(staminaAt(LEVELS.endurance.max) * sb), color: BAR_COLOR.stamina },
-      { label: levelName('might'), before: m0, after: m1, max: Math.round((mightAt(LEVELS.might.max) - 1) * 100), color: BAR_COLOR.might, suffix: '%' },
+      { label: t('stat.health'), before: hp0, after: hp1, max: Math.round(healthAt(LEVELS.vigour.max) * hb), color: BAR_COLOR.health },
+      { label: t('stat.stamina'), before: st0, after: st1, max: Math.round(staminaAt(LEVELS.endurance.max) * sb), color: BAR_COLOR.stamina },
+      { label: t('stat.damage'), before: m0, after: m1, max: Math.round((mightAt(LEVELS.might.max) - 1) * 100), color: BAR_COLOR.might, prefix: '+', suffix: '%' },
     ],
     note: full ? t('sign.grown', { name: levelName(id) }) : levelGain(id, bought, hb, sb),
   };
@@ -80,7 +91,9 @@ export function mindInspect(g: Game, id: UpgradeId, level: number, full: boolean
   const [dos0, dos1] = [g.player.laudanum, g.player.laudanum + (full ? 0 : (u.doses ?? 0))];
   return {
     kicker: t('sign.mind'),
-    title: `${upgradeName(id)}  ${level}/${u.max}`,
+    title: upgradeName(id),
+    subtitle: `${level} / ${u.max}`,
+    art: id === 'draught' ? item('laudanum') : { kind: 'figure', weapon: g.player.weapon },
     bars: [
       id === 'resolve'
         ? { label: upgradeName(id), before: res0, after: res1, max: Math.round(u.max * (u.resist ?? 0.1) * 100), color: BAR_COLOR.sanity, suffix: '%' }
@@ -98,86 +111,96 @@ export function gunInspect(g: Game, level: number, hasNext: boolean): InspectSpe
   const whole = (n: number): number => GUN.reach.near + n * GUN.level.reach;
   return {
     kicker: t('arms.sidearm'),
-    title: `${t('sign.revolver')}  +${level}`,
+    title: `${t('sign.revolver')} +${level}`,
+    art: item('gun'),
     bars: [
-      { label: t('sign.revolver'), before: shot(level), after: hasNext ? shot(level + 1) : shot(level), max: shot(GUN.level.max), color: BAR_COLOR.might },
-      { label: 'm', before: whole(level), after: hasNext ? whole(level + 1) : whole(level), max: whole(GUN.level.max), color: BAR_COLOR.sanity, suffix: ' m' },
+      { label: t('arms.shot'), before: shot(level), after: hasNext ? shot(level + 1) : shot(level), max: shot(GUN.level.max), color: BAR_COLOR.might },
+      { label: t('arms.reach'), before: whole(level), after: hasNext ? whole(level + 1) : whole(level), max: whole(GUN.level.max), color: BAR_COLOR.sanity, suffix: ' m' },
     ],
     note: hasNext ? t('sign.shot', { a: shot(level), b: shot(level + 1) }) : t('sign.gunFull'),
   };
 }
 
-/** Preview spec for a melee weapon reinforcement row. */
-export function weaponInspect(g: Game, id: WeaponId, level: number, hasNext: boolean): InspectSpec {
+/** Preview spec for a melee weapon reinforcement row: its level now, and at `to` (the next, or one some levels on) where there is one. */
+export function weaponInspect(g: Game, id: WeaponId, level: number, hasNext: boolean, to = level + 1): InspectSpec {
   const w = WEAPONS[id];
   const light = (n: number): number => Math.round((w.moves.light1?.hit?.damage ?? 0) * might(g, g.player.id) * edgeAt(n));
   const heavy = (n: number): number => Math.round((w.moves.heavy1?.hit?.damage ?? 0) * might(g, g.player.id) * edgeAt(n));
   return {
-    kicker: t('sign.tab.weapons'),
-    title: `${story(w.name)}  +${level}`,
+    kicker: id === g.player.weapon ? t('arms.held') : t('arms.carried'),
+    title: `${story(w.name)} +${level}`,
+    art: item(id),
     bars: [
-      { label: 'Light', before: light(level), after: hasNext ? light(level + 1) : light(level), max: light(REINFORCE.max), color: BAR_COLOR.might },
-      { label: 'Heavy', before: heavy(level), after: hasNext ? heavy(level + 1) : heavy(level), max: heavy(REINFORCE.max), color: BAR_COLOR.health },
+      { label: t('arms.light'), before: light(level), after: hasNext ? light(to) : light(level), max: light(REINFORCE.max), color: BAR_COLOR.might },
+      { label: t('arms.heavy'), before: heavy(level), after: hasNext ? heavy(to) : heavy(level), max: heavy(REINFORCE.max), color: BAR_COLOR.health },
     ],
     note: story(w.note),
   };
 }
 
-/** Creates the right-hand inspector host and wires focus/hover updates from `list`. */
-export function createInspector(parent: HTMLElement, list: HTMLElement, fallback: InspectSpec): HTMLElement {
-  const pane = el(parent, 'div');
-  pane.className = 'sanctuary-inspector';
-  let current: InspectSpec | null = null;
+const figure = (n: number): string => (Number.isInteger(n) ? grouped(n) : n.toFixed(1));
 
+/** One figure a choice would change: its name, what it is and what it would be, and the two as a bar. */
+function statLine(parent: HTMLElement, b: InspectBar): void {
+  const row = el(parent, 'div');
+  const head = box(row, 'line');
+  el(head, 'span', b.label);
+  const nums = el(head, 'span');
+  const [pre, suf] = [b.prefix ?? '', b.suffix ?? ''];
+  const delta = Math.round((b.after - b.before) * 10) / 10;
+  if (delta === 0) el(nums, 'b', `${pre}${figure(b.before)}${suf}`);
+  else {
+    nums.append(`${pre}${figure(b.before)}${suf} → `);
+    el(nums, 'b', `${pre}${figure(b.after)}${suf}`);
+    el(nums, 'i', `  ${delta > 0 ? '+' : '−'}${figure(Math.abs(delta))}${suf}`, `color:${delta > 0 ? GOOD : BAD}`);
+  }
+  const track = box(row, 'stat-bar');
+  const [before, after] = [b.before, b.after].map((n) => Math.max(0, Math.min(100, (n / (b.max || 1)) * 100))) as [number, number];
+  if (delta > 0) el(track, 'i', '', `width:${after.toFixed(1)}%;background:${GOOD};opacity:.85`).dataset.gain = '';
+  el(track, 'i', '', `width:${Math.min(before, after).toFixed(1)}%;background:${b.color}`);
+  if (delta < 0) el(track, 'i', '', `left:${after.toFixed(1)}%;width:${(before - after).toFixed(1)}%;background:${BAD};opacity:.85`);
+}
+
+/** What a leaf says under (or beside) its picture. */
+export function leafWords(pane: HTMLElement, spec: InspectSpec): void {
+  if (spec.kicker) box(pane, 'kicker', spec.kicker);
+  if (spec.title) el(pane, 'h2', spec.title);
+  if (spec.subtitle) box(pane, 'under', spec.subtitle);
+  if (spec.chips?.length) chips(pane, spec.chips);
+  if (spec.bars?.length) {
+    const bars = box(pane, spec.bars.length === 2 ? 'stats two' : 'stats');
+    for (const b of spec.bars) statLine(bars, b);
+  }
+  if (spec.facts?.length) {
+    const facts = box(pane, 'facts');
+    for (const [name, value] of spec.facts) {
+      el(facts, 'span', name);
+      el(facts, 'b', value);
+    }
+  }
+  if (spec.note) box(pane, 'note', spec.note);
+  if (spec.quote) box(pane, 'quote', spec.quote);
+  if (spec.warning) box(pane, 'warn', spec.warning);
+}
+
+/** The leaf at the right of a list, which follows the line chosen in `list`. `beside`: its picture stands at its left, the height of the page (a person), not over its words. */
+export function createInspector(parent: HTMLElement, list: HTMLElement, fallback: InspectSpec, beside = false): HTMLElement {
+  const pane = box(parent, `sanctuary-inspector${beside ? ' beside' : ''}`);
+  const [art, says] = [box(pane, 'art'), box(pane, 'says')];
+  let current: InspectSpec | null = null;
   const draw = (spec: InspectSpec): void => {
     if (spec === current) return;
+    const first = current === null;
     current = spec;
-    pane.replaceChildren();
-    el(pane, 'div', spec.kicker, `font-size:11px;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;color:${ACCENT}`);
-    el(pane, 'div', spec.title, `font-size:18px;font-weight:600;letter-spacing:.6px;color:${BRIGHT};margin-top:4px`);
-    if (spec.subtitle) el(pane, 'div', spec.subtitle, `font-size:12.5px;font-weight:600;color:${GOLD};opacity:.9;margin-top:2px`);
-
-    if (spec.bars?.length) {
-      const barsBox = el(pane, 'div', '', 'margin-top:14px;display:flex;flex-direction:column;gap:11px');
-      for (const b of spec.bars) {
-        const row = el(barsBox, 'div');
-        const head = el(row, 'div', '', 'display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;letter-spacing:.6px;font-variant-numeric:lining-nums tabular-nums');
-        el(head, 'span', b.label, `color:${INK}c2;text-transform:uppercase;font-weight:600;letter-spacing:1.4px;font-size:10.5px`);
-        const nums = el(head, 'span');
-        const suf = b.suffix ?? '';
-        const fmt = (n: number): string => (Number.isInteger(n) ? String(n) : n.toFixed(1));
-        const delta = Math.round((b.after - b.before) * 10) / 10;
-        el(nums, 'span', `${fmt(b.before)}${suf}`, `color:${INK}cc;font-weight:600`);
-        if (delta !== 0) {
-          el(nums, 'span', ' → ', 'opacity:.55');
-          el(nums, 'span', `${fmt(b.after)}${suf}`, `color:${BRIGHT};font-weight:600`);
-          el(nums, 'span', ` (${delta > 0 ? '+' : ''}${fmt(delta)}${suf})`, `color:${delta > 0 ? GOOD : BAD};font-weight:600`);
-        }
-        const track = el(row, 'div');
-        track.className = 'stat-bar';
-        const pBefore = Math.max(0, Math.min(100, (b.before / (b.max || 1)) * 100));
-        const pAfter = Math.max(0, Math.min(100, (b.after / (b.max || 1)) * 100));
-        if (delta > 0) {
-          const gain = el(track, 'i', '', `width:${pAfter.toFixed(1)}%;background:${GOOD};opacity:.78`);
-          gain.dataset.gain = '';
-        }
-        el(track, 'i', '', `width:${Math.min(pBefore, pAfter).toFixed(1)}%;background:${b.color}`);
-        if (delta < 0) el(track, 'i', '', `left:${pAfter.toFixed(1)}%;width:${(pBefore - pAfter).toFixed(1)}%;background:${BAD};opacity:.85`);
-      }
-    }
-
-    if (spec.chips?.length) chips(pane, spec.chips, 'margin-top:12px;gap:4px 12px');
-    if (spec.note) el(pane, 'div', spec.note, `margin-top:14px;font-size:13px;font-style:italic;line-height:1.55;white-space:pre-line;color:${INK}c8`);
-    if (spec.warning) el(pane, 'div', spec.warning, `margin-top:10px;padding-top:8px;border-top:1px solid ${BAD}44;font-size:12.5px;font-weight:600;line-height:1.48;color:${BAD}`);
-
-    if (!reducedMotion() && typeof pane.animate === 'function') {
-      pane.animate([{ opacity: 0.45, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 160, easing: 'ease-out' });
-    }
+    showArt(art, spec.art);
+    says.replaceChildren();
+    leafWords(says, spec);
+    pane.scrollTop = says.scrollTop = 0;
+    if (!first && !reducedMotion() && typeof says.animate === 'function') says.animate([{ opacity: 0.35, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 170, easing: 'ease-out' });
   };
-
   const inspectFrom = (target: EventTarget | null): void => {
-    const btn = (target as HTMLElement | null)?.closest?.<HTMLElement>('button');
-    draw((btn && specs.get(btn)) || fallback);
+    const on = (target as HTMLElement | null)?.closest?.<HTMLElement>('button, label, [data-row]');
+    if (on) draw(specs.get(on) ?? fallback);
   };
   list.addEventListener('focusin', (e) => inspectFrom(e.target));
   list.addEventListener('pointerover', (e) => inspectFrom(e.target));

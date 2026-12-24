@@ -130,7 +130,7 @@ describe('Obsidian Veil UI enhancements', () => {
   });
 
   it('keeps .sanctuary-inspector stacked and visible at narrow viewports instead of hiding it', () => {
-    const narrow = CSS.match(/^@media \(max-width:740px\)\{.*$/m)?.[0] ?? '';
+    const narrow = CSS.match(/^@container menu \(max-width:740px\)\{.*$/m)?.[0] ?? ''; // (by the room the panel has: a large UI scale is a narrow window)
     expect(narrow).toContain('.sanctuary-inspector');
     expect(narrow).not.toMatch(/\.sanctuary-inspector\{[^}]*display:\s*none/);
   });

@@ -3,6 +3,7 @@
 import type { Key } from './en';
 import { ES_KEEPSAKES } from './keepsakes/es';
 import { ES_COOP } from './coop/es';
+import { ES_MENUS } from './menus/es';
 import { ES_PAGES } from './pages/es';
 import { ES_MAP } from './map/es';
 import { ES_SCREENS } from './screens/es';
@@ -107,7 +108,7 @@ export const ES: Readonly<Record<Key, string>> = {
   'set.language': "Idioma",
   'set.hint.resolution': "640×360 conserva el aspecto retro previsto. Una resolución menor puede mejorar el rendimiento.",
   'set.hint.brightness': "Sube el brillo si te cuesta ver en las sombras de tu pantalla.",
-  'set.hint.font': "Elige la fuente de la interfaz.",
+  'set.hint.font': "La letra de la interfaz: Vollkorn, una letra de libro robusta; IM Fell English, grabada en el siglo XVII; o EB Garamond.",
   'set.hint.uiScale': "El tamaño del texto, la interfaz y los menús.",
   'set.hint.relief': "La piedra, el ladrillo, la madera y el suelo muestran sus juntas y su veta a la luz del farol y las lámparas. Desactívalo si el juego va lento.",
   'set.hint.volume': "Todo lo que oyes.",
@@ -501,6 +502,7 @@ export const ES: Readonly<Record<Key, string>> = {
   ...ES_PAGES, // (1.5.0)
   ...ES_SCREENS, // the Elder Sign's screens (1.5.0)
   ...ES_MAP, // the map's words (1.5.0)
+  ...ES_MENUS, // the words the menus gained when they were made anew (2026-12-23)
   ...ES_KEEPSAKES, // the keepsakes' words (2026-11-29)
   ...ES_COOP, // local co-op's words (2026-11-30)
 };

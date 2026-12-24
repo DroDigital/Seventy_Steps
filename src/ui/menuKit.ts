@@ -14,8 +14,10 @@ import { useDevice, onDeviceChange } from '../core/device';
 import { PAD_BUTTON, padSwapped } from '../core/padMap';
 import { activePad, muteHeldPad, type PadReading } from '../core/pads';
 import { SERIF } from './hudKit';
+import { reducedMotion } from './menuFx';
 import { menuSound } from './menuSounds';
-import { CSS, frame, INK, tabJustChanged } from './menuParts';
+import { CSS, frame, INK, STEP_EVENT, tabJustChanged } from './menuParts';
+import { beside, type Way } from './menuSteps';
 import { installCursor, menuCursor } from './cursor';
 import { attachSkin, SKIN, type Skin } from './menuSkin';
 import { SCALED_LAYER } from './uiScale';
@@ -28,7 +30,8 @@ export interface Page {
   pad?: (pad: PadReading) => void; // reads the pad each frame while it is open
   tab?: (by: 1 | -1) => void; // PageUp / PageDown, or the pad's bumpers: the neighbouring tab
   focus?: number; // the choice the focus begins on when it is first opened (else the first)
-  wide?: number; // optional panel max-width in px (defaults to 594 for standard menus)
+  wide?: number; // the panel's most width in px (else 640, a page of a few choices)
+  high?: number; // the panel's height in px, kept whatever it holds, so its pages and tabs never jump (else as tall as its words); a small window gives less
   full?: boolean; // spans the full viewport (asymmetric editorial pause layout) with zero centered box
   redraw?: () => void; // set by the screen that shows it: draws it again, keeping the focus
 }
@@ -52,6 +55,7 @@ interface Entry {
   page: Page;
   since: number; // when the screen opened: a back key in its first moments is the one that opened it
   redraw(): void; // draws its page again, keeping the focus
+  tend(): void; // once a frame: the light under the chosen line goes after it
 }
 
 const GRACE_MS = 250;
@@ -75,11 +79,19 @@ export const onPadStart = (fn: () => void): void => void padStart.push(fn);
 export const onPadSelect = (fn: () => void): void => void padSelect.push(fn);
 export { muteMenus, setMenuSound } from './menuSounds';
 
-/** What scrolls: the body between a page's pinned title and foot, else the whole panel. */
-const scroller = (panel: HTMLElement): HTMLElement => panel.querySelector<HTMLElement>(':scope > .scroll, .pause-rail') ?? panel;
+const BODIES = '.scroll, .pause-rail';
+/** What scrolls: the body the chosen line is in (a page in columns has more than one), else the page's first, else the whole panel. */
+const scroller = (panel: HTMLElement): HTMLElement => (panel.contains(document.activeElement) ? document.activeElement!.closest<HTMLElement>(BODIES) : null) ?? panel.querySelector<HTMLElement>(BODIES) ?? panel;
 
 /** What the arrows step through: the tab row is one stop (the open tab), the others reached by left and right, or by the mouse. */
 const items = (panel: HTMLElement): HTMLElement[] => [...panel.querySelectorAll<HTMLElement>('button:not(:disabled), input')].filter((e) => !e.hidden && (!e.classList.contains('tab') || e.classList.contains('on')));
+
+/** The choice that stands beside the chosen one, `way` from it, or null. */
+function neighbour(panel: HTMLElement, way: Way, within: Element = panel): HTMLElement | null {
+  const list = items(panel).filter((e) => within.contains(e));
+  const at = list.indexOf(document.activeElement as HTMLElement);
+  return at < 0 ? null : (list[beside(list.map((e) => e.getBoundingClientRect()), at, way)] ?? null);
+}
 
 function focusAt(panel: HTMLElement, i: number, preventScroll = false): void {
   const list = items(panel);
@@ -91,6 +103,9 @@ function focusAt(panel: HTMLElement, i: number, preventScroll = false): void {
  * wraps round (playtest round 17: a pad could not read what lay above Achievements' one button).
  */
 function move(panel: HTMLElement, by: number): void {
+  const grid = document.activeElement?.closest('[data-grid]'); // cards that stand in rows are walked by their columns, then on past them
+  const next = grid && panel.contains(grid) ? neighbour(panel, by < 0 ? 'up' : 'down', grid) : null;
+  if (next) return next.focus(), menuSound('move');
   const list = items(panel);
   const i = list.indexOf(document.activeElement as HTMLElement);
   const box = scroller(panel);
@@ -116,14 +131,14 @@ export const LIFT_ROOM = `padding:${LIFT + 2}px 0`;
  * A tab changes only the body, in place. Under reduced motion, nothing moves.
  */
 function bring(panel: HTMLElement, ghost: HTMLElement | null, tab: boolean): void {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return void ghost?.remove();
+  if (reducedMotion()) return void ghost?.remove();
   const ease = 'cubic-bezier(.16,.84,.3,1)';
   if (ghost) { // the words being left dissolve where they stand, into the mist: a blur and a thinning, a little lifted (round 45: they slid sideways)
     const base = ghost.style.transform === 'none' ? '' : ghost.style.transform;
     ghost.animate([{ opacity: 1, filter: 'blur(0)', transform: `${base} translateY(0)` }, { opacity: 0, filter: 'blur(8px)', transform: `${base} translateY(-5px)` }], { duration: 220, easing: 'ease-in', fill: 'forwards' });
     setTimeout(() => ghost.remove(), 290); // (not by the animation's end: a page changed again in between must not leave a copy behind)
   }
-  const parts = tab ? [...panel.querySelectorAll<HTMLElement>(':scope > .scroll')] : [...panel.children].filter((c): c is HTMLElement => c instanceof HTMLElement);
+  const parts = tab ? [...panel.querySelectorAll<HTMLElement>(':scope > .scroll, :scope > .sanctuary-split')] : [...panel.children].filter((c): c is HTMLElement => c instanceof HTMLElement);
   parts.forEach((part, i) => {
     if (part.classList.contains('pause-stage')) return; // pauseMenu.ts reveals its own rail & ledger via staggerReveal without full-viewport blur hitch
     const endOpacity = parseFloat(getComputedStyle(part).opacity);
@@ -160,6 +175,9 @@ function leave(layer: HTMLElement, panel: HTMLElement): HTMLElement {
     copy.scrollLeft = original[i].scrollLeft;
     copy.scrollTop = original[i].scrollTop;
   });
+  // Nor does it copy what is drawn on a canvas: the pictures go with the words.
+  const drawn = panel.querySelectorAll('canvas');
+  ghost.querySelectorAll('canvas').forEach((copy, i) => drawn[i]?.width && copy.getContext('2d')?.drawImage(drawn[i], 0, 0));
   // Freeze spinning astrolabe rings at their current rotation so the fading ghost does not snap back to 0deg.
   const astroSel = '.sanctuary-astrolabe .astro-spin, .sanctuary-astrolabe .astro-spin-rev';
   const srcAstro = panel.querySelectorAll<SVGElement>(astroSel);
@@ -169,6 +187,13 @@ function leave(layer: HTMLElement, panel: HTMLElement): HTMLElement {
   return ghost;
 }
 
+/** The right stick turns the leaf at the right where that is longer than it shows (a page being read), else the list. */
+function readOn(panel: HTMLElement, by: number): void {
+  const leaf = panel.querySelector<HTMLElement>('.sanctuary-inspector');
+  const over = leaf && leaf.scrollHeight > leaf.clientHeight + 4 ? leaf : scroller(panel);
+  over.scrollTop += by;
+}
+
 function back(top: Entry): void {
   if (performance.now() - top.since > GRACE_MS && top.page.back) {
     menuSound('back');
@@ -176,14 +201,22 @@ function back(top: Entry): void {
   }
 }
 
-function nudge(by: 1 | -1, page?: Page): void {
+/** Left and Right: the tab beside, a value's next, or the choice that stands there. Whether they did anything. */
+function nudge(by: 1 | -1, top: Entry): boolean {
   const el = document.activeElement;
-  if (el instanceof HTMLElement && el.classList.contains('tab')) return void page?.tab?.(by); // on the tab row, sideways changes the tab
-  if (el instanceof HTMLButtonElement && el.dataset.toggle !== undefined) return void el.click();
-  if (!(el instanceof HTMLInputElement) || el.type !== 'range') return;
-  if (by > 0) el.stepUp();
-  else el.stepDown();
-  el.dispatchEvent(new Event('input', { bubbles: true }));
+  if (!(el instanceof HTMLElement) || !top.panel.contains(el)) return false;
+  if (el.classList.contains('tab')) return top.page.tab?.(by), true; // on the tab row, sideways changes the tab
+  if (el.dataset.step !== undefined) return el.dispatchEvent(new CustomEvent(STEP_EVENT, { detail: by })), true;
+  if (el instanceof HTMLInputElement && el.type === 'range') {
+    if (by > 0) el.stepUp();
+    else el.stepDown();
+    return el.dispatchEvent(new Event('input', { bubbles: true })), true;
+  }
+  const next = neighbour(top.panel, by < 0 ? 'left' : 'right');
+  if (!next) return false;
+  next.focus();
+  menuSound('move');
+  return true;
 }
 
 /** Keys: capture phase, so the game's own listeners never hear a key pressed in a menu. */
@@ -204,13 +237,9 @@ function onKey(e: KeyboardEvent): void {
     top.page.tab(e.code === 'PageUp' ? -1 : 1);
   } else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
     const on = document.activeElement;
-    if (top.page.tab && on instanceof HTMLElement && on.classList.contains('tab')) {
-      e.preventDefault();
-      top.page.tab(e.code === 'ArrowLeft' ? -1 : 1);
-    } else if (!e.repeat && on instanceof HTMLButtonElement && on.dataset.toggle !== undefined) {
-      e.preventDefault();
-      on.click();
-    }
+    if (on instanceof HTMLInputElement) return; // (a slider takes the arrows itself, held or not)
+    e.preventDefault();
+    if (!e.repeat) nudge(e.code === 'ArrowLeft' ? -1 : 1, top);
   } else if (e.code === 'ArrowDown' || e.code === 'ArrowUp' || e.code === 'Tab') {
     e.preventDefault();
     move(top.panel, e.code === 'ArrowUp' || (e.code === 'Tab' && e.shiftKey) ? -1 : 1);
@@ -231,6 +260,7 @@ function pollPad(now: number): void {
   const edge = (i: number): boolean => down.has(i) && !prev.has(i);
   if ([...down].some((i) => !prev.has(i)) || Math.abs(lx) > STICK || Math.abs(ly) > STICK) useDevice('pad');
   const top = stack.at(-1);
+  top?.tend();
   if (top) {
     const dir = down.has(PAD.up) || ly < -STICK ? -1 : down.has(PAD.down) || ly > STICK ? 1 : 0;
     if (dir !== held || (dir && now >= repeatAt)) {
@@ -239,11 +269,11 @@ function pollPad(now: number): void {
       held = dir;
     }
     const ry = pad?.axes[3] ?? 0; // the right stick scrolls a long page
-    if (Math.abs(ry) > STICK) scroller(top.panel).scrollTop += ry * 14;
+    if (Math.abs(ry) > STICK) readOn(top.panel, ry * 14);
     if (edge(PAD.lb)) top.page.tab?.(-1);
     if (edge(PAD.rb)) top.page.tab?.(1);
-    if (edge(PAD.left) || (lx < -STICK && !prev.has(-1))) nudge(-1, top.page);
-    if (edge(PAD.right) || (lx > STICK && !prev.has(-2))) nudge(1, top.page);
+    if (edge(PAD.left) || (lx < -STICK && !prev.has(-1))) nudge(-1, top);
+    if (edge(PAD.right) || (lx > STICK && !prev.has(-2))) nudge(1, top);
     if (edge(PAD.a)) {
       const el = document.activeElement;
       if (el instanceof HTMLButtonElement && top.panel.contains(el)) el.click();
@@ -257,6 +287,57 @@ function pollPad(now: number): void {
   if (lx > STICK) down.add(-2);
   prev = down;
   requestAnimationFrame(pollPad);
+}
+
+interface Light {
+  /** The chosen line's light goes to it (or out, where the line has its own). */
+  follow(): void;
+  /** The page has been drawn anew: the light stands where it stood, and goes on from there. */
+  renew(): void;
+  /** Once a frame while the screen is open: goes after a line that has moved of itself (a picture above it has come in, a font). */
+  tend(): void;
+}
+
+/**
+ * The light under the chosen line (2026-12-23): one light a panel, that glides from line to line in the body they are in, and stays where it was
+ * when a page is drawn again. A tab, a card and a small button light themselves.
+ */
+function createLight(panel: HTMLElement): Light {
+  const light = document.createElement('i');
+  light.className = 'glide';
+  let home: HTMLElement | null = null;
+  let [under, stood]: [HTMLElement | null, string] = [null, '']; // the line it lies under, and where that stood
+  const where = (e: HTMLElement): string => `${e.offsetTop},${e.offsetLeft},${e.offsetWidth},${e.offsetHeight}`;
+  const lay = (): void => {
+    const on = document.activeElement as HTMLElement | null;
+    const line = on && panel.contains(on) ? (on.closest<HTMLElement>('[data-row]') ?? (on.matches('.tab,.tag,.quiet,.card,.tile') ? null : (on.closest<HTMLElement>('label') ?? (on.matches('button') ? on : null)))) : null;
+    under = line;
+    if (!line) return light.classList.remove('on');
+    stood = where(line);
+    const body = line.closest<HTMLElement>(`${BODIES}, .pause, [data-lit]`) ?? panel;
+    const [a, b] = [line.getBoundingClientRect(), body.getBoundingClientRect()];
+    const k = body.offsetWidth ? b.width / body.offsetWidth : 1; // the UI's scale: what is measured on the screen, in the layer's own pixels
+    if (!a.width || !k) return light.classList.remove('on');
+    const moved = home === body && light.parentElement === body && light.classList.contains('on');
+    if (light.parentElement !== body) body.prepend(light);
+    home = body;
+    const { m41: aside, m42: down } = new DOMMatrixReadOnly(getComputedStyle(line).transform); // (a line leans out a little as it is chosen, or is still coming in: the light lies where it rests)
+    if (!moved) light.style.transition = 'opacity .18s ease';
+    light.style.transform = `translate(${((a.left - b.left) / k - aside + body.scrollLeft - body.clientLeft).toFixed(1)}px,${((a.top - b.top) / k - down + body.scrollTop - body.clientTop).toFixed(1)}px)`;
+    light.style.width = `${(a.width / k).toFixed(1)}px`;
+    light.style.height = `${(a.height / k).toFixed(1)}px`;
+    light.className = `glide on${body.classList.contains('pause') || body.dataset.lit === 'mid' ? ' mid' : ''}${line.classList.contains('exit') ? ' ash' : ''}`;
+    if (!moved) requestAnimationFrame(() => (light.style.transition = ''));
+  };
+  return {
+    follow: lay,
+    renew() {
+      const was = light.style.cssText;
+      lay();
+      if (light.classList.contains('on') && was && !reducedMotion()) light.animate?.([{ opacity: 0.35 }, { opacity: 1 }], { duration: 160 });
+    },
+    tend: () => void (under?.isConnected && where(under) !== stood && lay()),
+  };
 }
 
 function startOnce(): void {
@@ -273,22 +354,23 @@ function startOnce(): void {
 }
 
 /** A screen at stacking level `z`; `panelCss` places and styles its panel. `keepLock`: the mouse stays captured while it is open (a talk, which is read and answered by key: round 31, so leaving one needs no click to look about again). `look`: another skin for a standard panel (a note's burnt paper). */
-export function createScreen(z: number, backdrop = '#050506dd', panelCss?: string, scaled = true, keepLock = false, look?: Skin): Screen {
+export function createScreen(z: number, backdrop = '#050508c8', panelCss?: string, scaled = true, keepLock = false, look?: Skin): Screen {
   const custom = panelCss !== undefined;
   const skin = look ?? (!custom && scaled ? SKIN : null); // the standard panel takes the menus' skin (menuSkin.ts); one with its own look does not
-  const defaultWidth = scaled ? 'min(594px,92%)' : 'min(594px,92vw)';
+  const defaultWidth = scaled ? 'min(640px,92%)' : 'min(640px,92vw)';
   const blur = backdrop !== 'transparent' && !/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(backdrop) ? 'blur(2.5px)' : 'none'; // an opaque backdrop hides what a blur would soften: none
-  panelCss ??= `left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(594px,92vw);max-height:${skin ? (skin.maxVh ?? 95) : 90}vh;overflow:auto;${skin ? `padding:${skin.pad}` : frame()}`;
+  panelCss ??= `left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(640px,92vw);max-height:${skin ? (skin.maxVh ?? 95) : 90}vh;overflow:auto;${skin ? `padding:${skin.pad}` : frame()}`;
   startOnce();
   const root = document.createElement('div');
-  root.style.cssText = `position:fixed;inset:0;display:none;z-index:${z};background:${backdrop};backdrop-filter:${blur};-webkit-backdrop-filter:${blur};font:400 14.5px/1.5 ${SERIF};font-synthesis:none;font-variant-numeric:lining-nums tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;color:${INK}`;
+  root.style.cssText = `position:fixed;inset:0;display:none;z-index:${z};background:${backdrop};backdrop-filter:${blur};-webkit-backdrop-filter:${blur};font:400 16px/1.5 ${SERIF};font-synthesis:none;font-variant-numeric:lining-nums tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;color:${INK}`;
   const layer = document.createElement('div'); // the panel's world, scaled with the UI (its vw and vh become shares of it)
-  layer.style.cssText = scaled ? SCALED_LAYER : 'position:absolute;inset:0';
+  layer.style.cssText = `${scaled ? SCALED_LAYER : 'position:absolute;inset:0'};container:menu / size`; // (a panel is laid out by the room it has: ui/menuCss.ts)
   const panel = document.createElement('div');
   panel.style.cssText = `position:absolute;${scaled ? panelCss.replace(/(\d+)v[wh]/g, '$1%') : panelCss}`;
   panel.dataset.menu = '';
   layer.append(panel);
   const skinned = skin ? attachSkin(layer, panel, skin) : null;
+  const light = createLight(panel);
   root.append(layer);
   document.body.append(root);
   let entry: Entry | null = null;
@@ -307,8 +389,12 @@ export function createScreen(z: number, backdrop = '#050506dd', panelCss?: strin
     if (hit && !hit.classList.contains('tab') && hit.getAttribute('type') !== 'range') menuSound('choose'); // (a tab and a slider have their own: ui/menuParts.ts)
     queueMicrotask(() => entry && i >= 0 && !panel.contains(document.activeElement) && focusAt(panel, i));
   });
+  new ResizeObserver(() => entry && light.follow()).observe(panel);
+  panel.addEventListener('focusout', () => queueMicrotask(() => entry && light.follow()));
   panel.addEventListener('focusin', () => { // what the chosen line is, said in the page's hint
+    light.follow();
     const out = panel.querySelector<HTMLElement>('.hint');
+    out?.classList.remove('refused');
     const on = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('[data-hint]');
     if (out) out.textContent = on ? (on.dataset.hint ?? '') : (out.dataset.def ?? '');
   });
@@ -351,9 +437,9 @@ export function createScreen(z: number, backdrop = '#050506dd', panelCss?: strin
             left: '50%',
             top: '50%',
             transform: 'translate(-50%,-50%)',
-            width: page.wide ? `min(${page.wide}px,${scaled ? '94%' : '94vw'})` : defaultWidth,
-            height: '',
-            maxHeight: `${skin ? (skin.maxVh ?? 95) : 90}${scaled ? '%' : 'vh'}`,
+            width: page.wide ? `min(${page.wide}px,${scaled ? '96%' : '96vw'})` : defaultWidth,
+            height: page.high ? `min(${page.high}px,${scaled ? '97%' : '97vh'})` : '',
+            maxHeight: `${skin ? (skin.maxVh ?? 97) : 92}${scaled ? '%' : 'vh'}`,
             padding: skin ? skin.pad : '',
             overflow: 'auto',
           });
@@ -362,6 +448,7 @@ export function createScreen(z: number, backdrop = '#050506dd', panelCss?: strin
       panel.replaceChildren();
       page.build(panel);
       if (entry) skinned?.fit();
+      if (entry) light.renew();
       if (entry && (!same || tabbed)) bring(panel, ghost, tabbed); // another page, or another tab: it comes in (round 38)
       if (change) skinned?.stir(); // (the mist drifts a little; it does not brighten)
       root.style.display = 'block';
@@ -371,7 +458,7 @@ export function createScreen(z: number, backdrop = '#050506dd', panelCss?: strin
         skinned?.open();
         menuSound('open');
         const redraw = (): void => void (entry && self.show(entry.page));
-        stack.push((entry = { panel, page, since: performance.now(), redraw }));
+        stack.push((entry = { panel, page, since: performance.now(), redraw, tend: light.tend }));
         menuCursor(true);
       }
       if (!keepLock) document.exitPointerLock?.();
@@ -384,7 +471,7 @@ export function createScreen(z: number, backdrop = '#050506dd', panelCss?: strin
       memory.clear();
       stack.splice(stack.indexOf(entry), 1);
       entry = null;
-      if (skinned && !instant && !matchMedia('(prefers-reduced-motion: reduce)').matches) { // it goes the way it came (round 45), over the game that is already let back in
+      if (skinned && !instant && !reducedMotion()) { // it goes the way it came (round 45), over the game that is already let back in
         root.inert = true;
         root.style.pointerEvents = 'none';
         root.style.transition = 'background-color 560ms ease, backdrop-filter 560ms ease';

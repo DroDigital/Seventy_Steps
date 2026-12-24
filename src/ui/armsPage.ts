@@ -1,157 +1,170 @@
 /**
- * Arms (playtest round 4, Obsidian Veil editorial split): owned weapons, sidearm, relics, and keepsakes
- * on the left paired with a live right-hand stat & lore inspector (`createInspector`), unboxed NEW dots,
- * and clean zero-clutter footer.
+ * Arms (playtest round 4; drawn anew on 2026-12-23): what the investigator carries, in three tabs. The weapons and the revolver, each with its
+ * picture, the one chosen turning in the light beside the list with its blows measured against the one in hand; and the relics and the
+ * keepsakes as a collection, a picture for each, those not found yet only a shape and the rumour of where they lie. A tab opened is looked at:
+ * its NEW marks are gone when it is next seen, and with the last of them the pause menu's.
  */
 
 import { story, t } from '../core/i18n';
 import { PLAYER_MOVES } from '../data/moves';
 import { getRegion } from '../data/regions';
-import { RELICS, RELIC_IDS } from '../data/relics';
-import { GUN, REINFORCE, SIM } from '../data/tuning';
-import { WEAPON_IDS, WEAPON_WHERE, WEAPONS, type WeaponDef } from '../data/weapons';
+import { RELICS, RELIC_IDS, type RelicId } from '../data/relics';
+import { GUN, REINFORCE } from '../data/tuning';
+import { WEAPON_IDS, WEAPON_WHERE, WEAPONS, type WeaponId } from '../data/weapons';
 import { edgeAt, equip } from '../systems/arms';
 import type { Game } from '../systems/components';
-import { clearNew, isNew } from '../systems/finds';
+import { clearNew, isNew, temperOf, weaponFigureList, weaponFigures } from '../systems/finds';
 import { falloff, gunEdge } from '../systems/gun';
 import { hasKeepsake, keepsakes, keepsakeText, placedKeepsakes } from '../systems/keepsakes';
 import { might } from '../systems/levels';
 import { owned, relicEffects, slotsOf } from '../systems/relics';
-import { keepsakeGlyph } from './keepsakeGlyphs';
-import { chips } from './menuChips';
+import { icon, item } from './leafArt';
+import { chips, count, resources } from './menuChips';
 import { elderAstrolabeSvg } from './menuFx';
-import { button, el, footer, heading, title, type Page } from './menuKit';
-import { relicGlyph } from './relicGlyphs';
+import { button, footer, heading, tabs, title, type Page } from './menuKit';
+import { box, columns, pictured, tile, tiles } from './menuParts';
 import { BAR_COLOR, createInspector, tagInspect, type InspectSpec } from './signInspector';
-import { effectChips } from './signRelics';
-import { unfoundGlyph, weaponGlyph } from './weaponGlyphs';
 
-/** A weapon's numbers: its first light and heavy blows (times `k`, the Might bonus), how soon the light one lands, its reach and cost. */
-export function weaponStats(w: WeaponDef, k = 1): string {
-  const [light, heavy] = [w.moves.light1, w.moves.heavy1];
-  const dmg = (m: typeof light): number => Math.round((m?.hit?.damage ?? 0) * k);
-  const lands = ((light?.hit?.window[0] ?? 0) / SIM.hz).toFixed(2);
-  return t('arms.stats', { light: dmg(light), heavy: dmg(heavy), lands, reach: (light?.hit?.reach ?? 0).toFixed(1), stamina: light?.stamina ?? 0 });
+const KINDS = ['weapon', 'relic', 'keepsake'] as const;
+
+const bare = (text: string): string => text.replace(/^[\s·]+/u, ''); // a mark after a name, without the dot that parted them on one line
+
+function newDot(b: HTMLElement): void {
+  box(b, 'new-dot', t('arms.new'), 'span');
 }
 
-function addNewDot(b: HTMLButtonElement): void {
-  b.classList.add('sub-row-flex');
-  el(b, 'span', t('arms.new')).className = 'new-dot';
+/** A weapon's leaf: its blows against those of the one in hand, how soon it lands, how far it reaches and what it costs. */
+function weaponLeaf(g: Game, id: WeaponId): InspectSpec {
+  const w = WEAPONS[id];
+  const [own, hand] = [weaponFigures(g, id), weaponFigures(g, g.player.weapon)];
+  const [level, held] = [g.player.reinforced[id], id === g.player.weapon];
+  const most = (blow: number): number => Math.max(...g.player.arms.map((a) => (blow ? weaponFigures(g, a).heavy : weaponFigures(g, a).light)), Math.round((w.moves[blow ? 'heavy1' : 'light1']?.hit?.damage ?? 1) * might(g, g.player.id) * edgeAt(REINFORCE.max)));
+  return {
+    kicker: held ? t('arms.held') : t('arms.carried'),
+    title: `${story(w.name)}${level ? ` +${level}` : ''}`,
+    art: item(id),
+    bars: [
+      { label: t('arms.light'), before: hand.light, after: own.light, max: most(0), color: BAR_COLOR.might },
+      { label: t('arms.heavy'), before: hand.heavy, after: own.heavy, max: most(1), color: BAR_COLOR.health },
+    ],
+    chips: weaponFigureList(g, id).slice(2),
+    note: [story(w.note), temperOf(id)].filter(Boolean).join('\n'),
+  };
+}
+
+function gunLeaf(g: Game): InspectSpec {
+  const shot = (n: number): number => Math.round(PLAYER_MOVES.shoot.shot.damage * might(g, g.player.id) * gunEdge(n));
+  const reach = (n: number): number => GUN.reach.near + n * GUN.level.reach;
+  const left = (d: number): number => Math.round(100 * falloff(d, g.player.gun));
+  const now = g.player.gun;
+  return {
+    kicker: t('arms.sidearm'),
+    title: `${t('sign.revolver')}${now ? ` +${now}` : ''}`,
+    art: item('gun'),
+    bars: [
+      { label: t('arms.shot'), before: shot(now), after: shot(now), max: shot(GUN.level.max), color: BAR_COLOR.might },
+      { label: t('arms.reach'), before: reach(now), after: reach(now), max: reach(GUN.level.max), color: BAR_COLOR.sanity, suffix: ' m' },
+    ],
+    note: t('arms.falloff', { shot: shot(now), a: left(6), b: left(9), c: left(12) }),
+  };
 }
 
 export function armsPage(g: Game, back: () => void, show: (p: Page) => void): Page {
+  let tab = Math.max(0, KINDS.findIndex((k) => (k === 'weapon' ? WEAPON_IDS : k === 'relic' ? RELIC_IDS : placedKeepsakes().map((p) => p.id)).some((id) => isNew(g, k, id)))); // what was found lately is opened on
+
+  /** What the leaf shows while the tab itself is the chosen line: the first thing of it. */
+  let first: InspectSpec | undefined;
+
+  function weapons(list: HTMLElement): void {
+    heading(list, t('arms.melee', { n: g.player.arms.length, of: WEAPON_IDS.length }));
+    for (const id of WEAPON_IDS) {
+      if (!g.player.arms.includes(id)) {
+        const where = id === 'cane' ? '' : story(WEAPON_WHERE[id]);
+        const sealed = button(list, t('arms.unfound'), () => undefined, true, '', where);
+        sealed.classList.add('off');
+        pictured(sealed, icon(id, true));
+        tagInspect(sealed, { kicker: t('arms.unfound'), title: '', art: item(id, true), note: where });
+        continue;
+      }
+      const [level, own] = [g.player.reinforced[id], weaponFigures(g, id)];
+      const b = button(list, story(WEAPONS[id].name), () => {
+        equip(g, id);
+        show(page);
+      });
+      if (level) count(b, `+${level}`);
+      pictured(b, icon(id));
+      chips(b, [{ text: t('fig.light', { n: own.light }), tone: 'dim' }, { text: t('fig.heavy', { n: own.heavy }), tone: 'dim' }]);
+      if (isNew(g, 'weapon', id)) newDot(b);
+      else if (id === g.player.weapon) box(b, 'held', bare(t('arms.inHand')), 'span');
+      tagInspect(b, weaponLeaf(g, id));
+    }
+    heading(list, t('arms.sidearm'));
+    const gun = button(list, t('sign.revolver'), () => undefined);
+    if (g.player.gun) count(gun, `+${g.player.gun}`);
+    pictured(gun, icon('gun'));
+    chips(gun, [{ text: t('arms.loaded', { ammo: g.player.ammo, chamber: GUN.chamber, spare: g.player.rounds }), tone: 'dim' }]);
+    tagInspect(gun, gunLeaf(g));
+    first = weaponLeaf(g, g.player.weapon);
+  }
+
+  function relics(list: HTMLElement): void {
+    const [found, slots] = [owned(g), slotsOf(g)];
+    heading(list, t('arms.relics', { n: found.length, of: RELIC_IDS.length, worn: slots.filter(Boolean).length, slots: slots.length }));
+    const grid = tiles(list);
+    const leaf = (id: RelicId): InspectSpec => (found.includes(id)
+      ? { kicker: slots.includes(id) ? t('arms.wornNote') : t('arms.keptNote'), title: story(RELICS[id].name), art: item(id), chips: relicEffects(id).map((e) => ({ text: e.text, tone: e.good ? 'good' : 'bad' })), note: story(RELICS[id].note) }
+      : { kicker: t('arms.unfound'), title: '', art: item(id, true), note: t('relic.none') });
+    for (const id of [...found, ...RELIC_IDS.filter((r) => !found.includes(r))]) {
+      const has = found.includes(id);
+      const b = tile(grid, icon(id, !has, 74), has ? story(RELICS[id].name) : '?', () => undefined);
+      if (!has) b.classList.add('off');
+      if (slots.includes(id)) box(b, 'worn', '', 'i');
+      if (isNew(g, 'relic', id)) newDot(b);
+      tagInspect(b, leaf(id));
+      first ??= leaf(id);
+    }
+    box(list, 'fine', t(slots.length > 2 ? 'arms.threeWorn' : 'arms.twoWorn')).style.marginTop = '10px';
+  }
+
+  function kept(list: HTMLElement): void {
+    const placed = placedKeepsakes();
+    heading(list, t('arms.keepsakes', { n: keepsakes(g).length, of: placed.length }));
+    const grid = tiles(list);
+    for (const { id, region } of [...placed].sort((a, b) => Number(hasKeepsake(g, b.id)) - Number(hasKeepsake(g, a.id)))) {
+      const [k, has] = [keepsakeText(id), hasKeepsake(g, id)];
+      const b = tile(grid, icon(id, !has, 74), has ? k.name : '?', () => undefined);
+      if (!has) b.classList.add('off');
+      else if (isNew(g, 'keepsake', id)) newDot(b);
+      const spec: InspectSpec = has
+        ? { kicker: t('arms.keepHeld'), title: k.name, art: item(id), chips: [{ text: k.gift, tone: 'good' }], note: k.note }
+        : { kicker: t('arms.unfound'), title: '', art: item(id, true), chips: [{ text: k.gift, tone: 'dim' }], note: t('arms.keepWhere', { region: story(getRegion(region)?.name ?? region) }) };
+      tagInspect(b, spec);
+      first ??= spec;
+    }
+    box(list, 'fine', t('arms.keepLie')).style.marginTop = '10px';
+  }
+
   const page: Page = {
     back,
-    wide: 820,
+    wide: 1120,
+    high: 690,
     build(p) {
-      const astro = el(p, 'div');
-      astro.className = 'sanctuary-astrolabe';
+      const astro = box(p, 'sanctuary-astrolabe');
       astro.dataset.pin = '';
-      astro.innerHTML = elderAstrolabeSvg(124);
+      astro.innerHTML = elderAstrolabeSvg(330);
       title(p, t('arms.title'));
-
-      const split = el(p, 'div');
-      split.className = 'sanctuary-split';
-      const list = el(split, 'div');
-
-      const m = might(g, g.player.id);
-      const specForWeapon = (id: (typeof WEAPON_IDS)[number]): InspectSpec => {
-        const w = WEAPONS[id];
-        const lvl = g.player.reinforced[id];
-        const k = m * edgeAt(lvl);
-        const light = Math.round((w.moves.light1?.hit?.damage ?? 0) * k);
-        const heavy = Math.round((w.moves.heavy1?.hit?.damage ?? 0) * k);
-        const maxK = m * edgeAt(REINFORCE.max);
-        return {
-          kicker: t('arms.melee', { n: g.player.arms.length, of: WEAPON_IDS.length }),
-          title: `${story(w.name)}${lvl ? ` +${lvl}` : ''}`,
-          subtitle: id === g.player.weapon ? t('arms.inHand').replace(/^\s*·\s*/, '') : undefined,
-          bars: [
-            { label: 'Light', before: light, after: light, max: Math.max(light, Math.round((w.moves.light1?.hit?.damage ?? 1) * maxK)), color: BAR_COLOR.might },
-            { label: 'Heavy', before: heavy, after: heavy, max: Math.max(heavy, Math.round((w.moves.heavy1?.hit?.damage ?? 1) * maxK)), color: BAR_COLOR.health },
-          ],
-          note: `${story(w.note)}\n${weaponStats(w, k)}`,
-        };
-      };
-
-      heading(list, t('arms.melee', { n: g.player.arms.length, of: WEAPON_IDS.length })).style.margin = '0 0 4px';
-      for (const id of WEAPON_IDS) {
-        if (!g.player.arms.includes(id)) {
-          const where = id === 'cane' ? '' : story(WEAPON_WHERE[id]);
-          const sealed = button(list, t('arms.unfound'), () => undefined, true, '', where);
-          sealed.prepend(unfoundGlyph());
-          sealed.style.opacity = '.58';
-          tagInspect(sealed, { kicker: t('arms.title'), title: t('arms.unfound'), note: where });
-          continue;
-        }
-        const w = WEAPONS[id];
-        const level = g.player.reinforced[id];
-        const b = button(list, `${story(w.name)}${level ? ` +${level}` : ''}${id === g.player.weapon ? t('arms.inHand') : ''}`, () => {
-          equip(g, id);
-          show(page);
-        });
-        b.prepend(weaponGlyph(id));
-        if (isNew(g, 'weapon', id)) addNewDot(b);
-        tagInspect(b, specForWeapon(id));
-      }
-
-      heading(list, t('arms.sidearm')).style.margin = '14px 0 4px';
-      const shot = Math.round(PLAYER_MOVES.shoot.shot.damage * m * gunEdge(g.player.gun));
-      const shotMax = Math.round(PLAYER_MOVES.shoot.shot.damage * m * gunEdge(GUN.level.max));
-      const left = (d: number): number => Math.round(100 * falloff(d, g.player.gun));
-      const gunBtn = button(list, t('arms.gun', { level: g.player.gun ? ` +${g.player.gun}` : '', ammo: g.player.ammo, chamber: GUN.chamber, spare: g.player.rounds }), () => undefined);
-      tagInspect(gunBtn, {
-        kicker: t('arms.sidearm'),
-        title: `${t('sign.revolver')}${g.player.gun ? ` +${g.player.gun}` : ''}`,
-        bars: [
-          { label: t('sign.revolver'), before: shot, after: shot, max: Math.max(shot, shotMax), color: BAR_COLOR.might },
-          { label: 'Reach', before: GUN.reach.near + g.player.gun * GUN.level.reach, after: GUN.reach.near + g.player.gun * GUN.level.reach, max: GUN.reach.near + GUN.level.max * GUN.level.reach, color: BAR_COLOR.sanity, suffix: ' m' },
-        ],
-        note: t('arms.falloff', { shot, a: left(6), b: left(9), c: left(12) }),
-      });
-
-      const [found, slots] = [owned(g), slotsOf(g)];
-      heading(list, t('arms.relics', { n: found.length, of: RELIC_IDS.length, worn: slots.filter(Boolean).length, slots: slots.length })).style.margin = '14px 0 4px';
-      for (const id of found) {
-        const at = slots.indexOf(id);
-        const b = button(list, `${story(RELICS[id].name)}${at >= 0 ? t('arms.worn') : t('arms.kept')}`, () => undefined);
-        b.prepend(relicGlyph(id));
-        if (isNew(g, 'relic', id)) addNewDot(b);
-        effectChips(b, id);
-        tagInspect(b, {
-          kicker: t('sign.tab.relics'),
-          title: story(RELICS[id].name),
-          subtitle: at >= 0 ? t('arms.wornNote') : t('arms.keptNote'),
-          chips: relicEffects(id).map((e) => ({ text: e.text, tone: e.good ? 'good' : 'bad' })),
-          note: story(RELICS[id].note),
-        });
-      }
-      const unfound = RELIC_IDS.length - found.length;
-      if (unfound > 0) el(list, 'div', unfound === 1 ? t('arms.oneMore') : t('arms.more', { n: unfound }), 'padding:4px 14px 0;opacity:.62;font-style:italic;font-size:13px');
-
       const placed = placedKeepsakes();
-      if (placed.length) {
-        heading(list, t('arms.keepsakes', { n: keepsakes(g).length, of: placed.length })).style.margin = '14px 0 4px';
-        for (const { id, region } of placed) {
-          const k = keepsakeText(id);
-          const held = hasKeepsake(g, id);
-          const where = t('arms.keepWhere', { region: story(getRegion(region)?.name ?? region) });
-          const b = button(list, held ? k.name : t('arms.unfound'), () => undefined);
-          b.prepend(held ? keepsakeGlyph(id) : unfoundGlyph());
-          if (!held) b.style.opacity = '.58';
-          else if (isNew(g, 'keepsake', id)) addNewDot(b);
-          chips(b, [{ text: k.gift, tone: held ? 'good' : 'dim' }]);
-          tagInspect(b, {
-            kicker: t('find.keepsake'),
-            title: held ? k.name : t('arms.unfound'),
-            chips: [{ text: k.gift, tone: held ? 'good' : 'dim' }],
-            note: held ? `${k.note}\n${t('arms.keepHeld')}` : where,
-          });
-        }
-      }
-
-      createInspector(split, list, specForWeapon(g.player.weapon));
-      clearNew(g); // seen now: the pause menu's mark on Arms is gone
+      resources(p, [
+        { label: t('sign.tab.weapons'), value: `${g.player.arms.length} / ${WEAPON_IDS.length}`, hot: tab === 0, mark: 'blade' },
+        { label: t('sign.tab.relics'), value: `${owned(g).length} / ${RELIC_IDS.length}`, hot: tab === 1, mark: 'relic' },
+        ...(placed.length ? [{ label: t('arms.tab.keepsakes'), value: `${keepsakes(g).length} / ${placed.length}`, hot: tab === 2, mark: 'keepsake' as const }] : []),
+      ]);
+      tabs(p, [t('sign.tab.weapons'), t('sign.tab.relics'), ...(placed.length ? [t('arms.tab.keepsakes')] : [])], tab, (i) => ((tab = i), page.redraw?.()), page);
+      const { split, list } = columns(p);
+      first = undefined;
+      [weapons, relics, kept][tab]!(list);
+      createInspector(split, list, first ?? { kicker: '', title: '' });
+      clearNew(g, KINDS[tab]!); // looked at: with the last of them the pause menu's mark on Arms is gone
       footer(p, '', back);
     },
   };

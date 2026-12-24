@@ -41,7 +41,7 @@ export const padButton = (button: PadButtonName, family: PadFamily = padFamily(p
 const isAct = (name: string): name is Act => name === 'move' || name === 'look' || name in BUTTON_OF;
 
 /** What the keyboard and mouse call an act. */
-function keysName(act: Act): string {
+export function keyGlyph(act: Act): string {
   const k = keyLayout;
   switch (act) {
     case 'move':
@@ -70,7 +70,7 @@ export function padName(act: Act, family: PadFamily = padFamily(padInHand())): s
   if (act === 'look') return t('pad.lookStick');
   return padButton(BUTTON_OF[act], family);
 }
-export const glyph = (act: Act): string => (deviceInUse() === 'pad' ? padName(act) : keysName(act));
+export const glyph = (act: Act): string => (deviceInUse() === 'pad' ? padName(act) : keyGlyph(act));
 
 /** `text` with each `{act}` replaced by its button's name on a pad of the `family` given (the one in hand if none is), whatever device is in hand (a companion's controller). */
 export const fillPad = (text: string, family?: PadFamily): string => text.replace(/\{(\w+)\}/g, (m, act: string) => (isAct(act) ? padName(act, family) : m));

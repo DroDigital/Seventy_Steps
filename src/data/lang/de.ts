@@ -3,6 +3,7 @@
 import type { Key } from './en';
 import { DE_KEEPSAKES } from './keepsakes/de';
 import { DE_COOP } from './coop/de';
+import { DE_MENUS } from './menus/de';
 import { DE_PAGES } from './pages/de';
 import { DE_MAP } from './map/de';
 import { DE_SCREENS } from './screens/de';
@@ -107,7 +108,7 @@ export const DE: Readonly<Record<Key, string>> = {
   'set.language': "Sprache",
   'set.hint.resolution': "640×360 liefert den vorgesehenen Retro-Look. Niedrigere Auflösungen können die Leistung verbessern.",
   'set.hint.brightness': "Erhöht den Wert, wenn ihr in den Schatten auf eurem Bildschirm wenig erkennt.",
-  'set.hint.font': "Wähle die Schrift für die Benutzeroberfläche.",
+  'set.hint.font': "Die Schrift der Benutzeroberfläche: Vollkorn, eine kräftige Buchschrift; IM Fell English, im 17. Jahrhundert geschnitten; oder EB Garamond.",
   'set.hint.uiScale': "Die Größe von Text, Anzeige und Menüs.",
   'set.hint.relief': "Stein, Ziegel, Holz und Boden zeigen im Licht der Laterne und der Lampen ihre Fugen und ihre Maserung. Schalte es aus, wenn das Spiel langsam läuft.",
   'set.hint.volume': "Alles, was ihr hört.",
@@ -501,6 +502,7 @@ export const DE: Readonly<Record<Key, string>> = {
   ...DE_PAGES, // (1.5.0)
   ...DE_SCREENS, // the Elder Sign's screens (1.5.0)
   ...DE_MAP, // the map's words (1.5.0)
+  ...DE_MENUS, // the words the menus gained when they were made anew (2026-12-23)
   ...DE_KEEPSAKES, // the keepsakes' words (2026-11-29)
   ...DE_COOP, // local co-op's words (2026-11-30)
 };

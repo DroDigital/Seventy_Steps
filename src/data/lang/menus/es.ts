@@ -1,0 +1,36 @@
+/** Las palabras nuevas de los menús, en español (menus/en.ts). */
+
+import type { MenusKey } from './en';
+
+export const ES_MENUS: Readonly<Record<MenusKey, string>> = {
+  'arms.light': 'Golpe ligero',
+  'arms.heavy': 'Golpe pesado',
+  'arms.shot': 'Disparo',
+  'arms.reach': 'Alcance',
+  'arms.lands': 'Impacta en',
+  'arms.cost': 'Aguante',
+  'arms.tab.keepsakes': 'Recuerdos',
+  'arms.loaded': '{ammo} / {chamber} cargadas  ·  {spare} de repuesto',
+  'relic.keptHead': 'GUARDADAS',
+  'stat.health': 'Salud',
+  'stat.stamina': 'Aguante',
+  'stat.damage': 'Daño',
+  'stat.sanity': 'Cordura',
+  'carry.laudanum': 'Láudano',
+  'carry.spare': 'cargadas, {n} de repuesto',
+  'carry.canLevel': 'Ecos, bastan para un nivel',
+  'pause.charted': '{n} % cartografiado',
+  'pause.open': '{n} abiertas',
+  'pause.withYou': 'contigo',
+  'arms.held': 'En la mano',
+  'arms.carried': 'Guardada',
+  'menu.next': 'A continuación',
+  'menu.level': 'Nivel {n}',
+  'set.view.signs': 'Es el adecuado cuando el primero de los tres signos apenas se distingue.',
+  'ctl.group.self': 'Cuerpo y mundo',
+  'ctl.block': 'Bloquear',
+  'ctl.parry': 'Parar',
+  'ach.earned': 'Conseguidos',
+  'ach.open': 'Por conseguir',
+  'ach.sofar': 'Hasta ahora',
+};

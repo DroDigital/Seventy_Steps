@@ -9,6 +9,8 @@ const ofDungeon = (key: string): boolean => dungeons(key.split('/')[0]!); // a t
 
 export const rules: readonly PruneRule[] = [
   { file: 'src/render/armsMeshes.ts', decl: 'ARMS', shape: 'properties', keep: weapons },
+  { file: 'src/render/curios.ts', decl: 'RELICS', shape: 'properties', keep: () => false }, // the relics' forms, and those of the keepsakes the demo's secrets do not hold (the menus show them)
+  { file: 'src/render/curios.ts', decl: 'KEEPSAKES', shape: 'properties', keep: kept('keepsakes') },
   { file: 'src/render/poses.ts', decl: 'KNEEL_AIM', shape: 'properties', keep: weapons },
   // (2026-12-13) the Deep package's rooms' own builders and air (render/lore/deep*.ts, data/lore/airDeep.ts), by 'dungeon/room'
   ...['deepTsath:TSATH_ROOMS', 'deepRlyeh:RLYEH_ROOMS', 'deepYuggoth:YUGGOTH_ROOMS', 'deepVoid:VOID_ROOMS', 'deepKadath:KADATH_ROOMS', 'deepSlumber:SLUMBER_ROOMS'].map((f): PruneRule => {

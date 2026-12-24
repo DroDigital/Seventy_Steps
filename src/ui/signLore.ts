@@ -5,12 +5,14 @@
  * offer never shuts a passage or puts an upgrade out of reach.
  */
 
-import { t } from '../core/i18n';
+import { grouped, t } from '../core/i18n';
 import { LORE } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { insightKept, loreWorth, offerInsight, surplusInsight } from '../systems/insight';
 import { price } from './menuChips';
-import { button, el } from './menuKit';
+import { button } from './menuKit';
+import { box, marked } from './menuParts';
+import { SIGNS } from './signs';
 
 const BATCH = 5;
 
@@ -18,11 +20,13 @@ const BATCH = 5;
 export function loreSection(panel: HTMLElement, g: Game, redraw: () => void): void {
   const surplus = surplusInsight(g);
   if (surplus <= 0) {
-    if (g.mind.insight >= insightKept(g)) el(panel, 'div', t('lore.note', { n: LORE.echoes }), 'opacity:.45;font-style:italic;font-size:12px;line-height:1.5;padding:6px 14px 0');
+    if (g.mind.insight >= insightKept(g)) box(panel, 'fine', t('lore.note', { n: LORE.echoes })).style.marginTop = '8px';
     return;
   }
   const hint = t('lore.hint', { n: LORE.echoes });
-  const all = button(panel, t('lore.offer', { n: surplus }), () => (offerInsight(g), redraw()), true, hint);
-  price(all, t('lore.worth', { n: loreWorth(surplus) }));
-  if (surplus > BATCH) price(button(panel, t('lore.offer', { n: BATCH }), () => (offerInsight(g, BATCH), redraw()), true, hint), t('lore.worth', { n: loreWorth(BATCH) }));
+  for (const n of surplus > BATCH ? [surplus, BATCH] : [surplus]) {
+    const b = button(panel, t('lore.offer', { n }), () => (offerInsight(g, n), redraw()), true, hint);
+    marked(b, SIGNS.insight);
+    price(b, t('lore.worth', { n: grouped(loreWorth(n)) }));
+  }
 }

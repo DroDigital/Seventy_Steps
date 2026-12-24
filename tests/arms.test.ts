@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { armedMoves, WEAPON_IDS, WEAPONS } from '../src/data/weapons';
 import { equip } from '../src/systems/arms';
+import { weaponFigures } from '../src/systems/finds';
 import { createGame, createWorldGame } from '../src/systems/game';
 import { parseSave, snapshot } from '../src/systems/save';
 import { worldLayout } from '../src/world/placements';
 import { place, press, steps } from './helpers';
 import { stepGame } from '../src/systems/game';
 import { buildFigure } from '../src/render/figures';
-import { weaponStats } from '../src/ui/armsPage';
 
 describe('arms (data/weapons.ts, systems/arms.ts)', () => {
   it("every weapon's chains are sound: they start at light1 and heavy1, and every combo leads to a move it has", () => {
@@ -82,13 +82,10 @@ describe('arms (data/weapons.ts, systems/arms.ts)', () => {
 
 describe('the Arms page shows each weapon\'s numbers (playtest round 12)', () => {
   it('its first light and heavy blows, Might counted, how soon it lands, its reach and cost', () => {
-    const axe = weaponStats(WEAPONS.axe);
-    expect(axe).toContain('light 34');
-    expect(axe).toContain('heavy 74');
-    expect(axe).toContain('lands in 0.25 s');
-    expect(axe).toContain('reach 1.5 m');
-    expect(axe).toContain('20 stamina');
-    expect(weaponStats(WEAPONS.axe, 1.2)).toContain('light 41');
-    expect(weaponStats(WEAPONS.razor)).toContain('lands in 0.10 s');
+    const g = createWorldGame();
+    expect(weaponFigures(g, 'axe')).toEqual({ light: 34, heavy: 74, lands: 0.25, reach: 1.5, stamina: 20 });
+    expect(weaponFigures(g, 'razor').lands).toBe(0.1);
+    g.player.levels.might = 5; // (each level a twenty-fifth more: a fifth in all)
+    expect(weaponFigures(g, 'axe').light).toBe(41);
   });
 });

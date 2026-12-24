@@ -1,26 +1,37 @@
 /**
- * The Investigator Dossier shown on the right third of the full-viewport Pause Menu (Obsidian Veil):
- * clean two-line realm & night watch, active lead, live survival condition (Health, Sanity, Reagent,
- * Laudanum, Revolver), progression counters, and equipped arms & relics.
+ * The investigator as they stand, at the right of the pause menu (Obsidian Veil; drawn anew on 2026-12-23): where they are and at what hour,
+ * the next thing to do, their figure with the weapon in hand, health and sanity, what they carry, and the relics worn; and the quiet
+ * figure at the end of each line of the menu itself (how much of the realm is charted, how many quests are open).
  */
 
-import { story, t } from '../core/i18n';
+import { grouped, story, t } from '../core/i18n';
+import { ACHIEVEMENT_IDS } from '../data/achievements';
 import type { Key } from '../data/lang';
+import { QUESTS } from '../data/quests';
 import { getRegion } from '../data/regions';
 import { RELICS } from '../data/relics';
 import { GUN, SANITY, SIM } from '../data/tuning';
-import { WEAPONS } from '../data/weapons';
+import { WEAPONS, type WeaponId } from '../data/weapons';
 import { hourOf, phaseOf } from '../systems/clock';
 import type { Band, Game } from '../systems/components';
+import { exploredShare } from '../systems/exploration';
+import { newFinds } from '../systems/finds';
 import { currentLead } from '../systems/lead';
 import { canLevel, LEVEL_IDS, levelsBought } from '../systems/levels';
+import { isDone, stageOf, UNSTARTED } from '../systems/quests';
+import { loadRecords } from '../systems/records';
 import { slotsOf } from '../systems/relics';
+import type { SaveStore } from '../systems/save';
 import { realmAt } from '../world/worldMap';
 import { HOUR_LABEL } from './hourCards';
-import { BLOOD, GOLD } from './hudKit';
-import { ACCENT, BRIGHT, GOOD, INK, el } from './menuParts';
+import { BLOOD } from './hudKit';
+import { icon, picture } from './leafArt';
+import { box, el, titled } from './menuParts';
+import type { PauseFacts } from './pauseMenu';
+import { SIGNS, type SignName } from './signs';
 
 const BAND_COLOURS: Record<Band, string> = { lucid: '#5f94b8', uneasy: '#8690c8', fractured: '#9c66c2', unmoored: '#b04a82' };
+const LOW = 0.35; // the share of health under which its bar goes to the colour of a warning
 
 export interface PauseLedger {
   place: string;
@@ -40,6 +51,7 @@ export interface PauseLedger {
   stones: number;
   band: Band;
   sanity: number;
+  weaponId: WeaponId;
   weapon: string;
   revolver: string;
   relics: string[];
@@ -50,8 +62,8 @@ export function readPauseLedger(g: Game): PauseLedger {
   const pos = g.ecs.c.transform.get(g.player.id)?.pos;
   const h = g.ecs.c.health.get(g.player.id);
   const regId = g.overworld?.region ?? (pos ? realmAt(pos.x, pos.z)?.id : undefined);
-  const place = regId ? story(getRegion(regId)?.name ?? regId).toUpperCase() : '';
-  const watch = g.overworld ? t(HOUR_LABEL[hourOf(phaseOf(g.frame / SIM.hz))]).toUpperCase() : '';
+  const place = regId ? story(getRegion(regId)?.name ?? regId) : '';
+  const watch = g.overworld ? t(HOUR_LABEL[hourOf(phaseOf(g.frame / SIM.hz))]) : '';
   const wId = g.player.weapon;
   const wLvl = g.player.reinforced[wId] ?? 0;
   const weapon = `${story(WEAPONS[wId].name)}${wLvl ? ` +${wLvl}` : ''}`;
@@ -75,59 +87,71 @@ export function readPauseLedger(g: Game): PauseLedger {
     stones: g.player.stones,
     band: g.mind.band,
     sanity: Math.ceil(g.mind.sanity),
+    weaponId: wId,
     weapon,
     revolver,
     relics,
   };
 }
 
-/** Renders the right-anchored borderless Investigator Dossier into `parent`. */
-export function renderPauseLedger(parent: HTMLElement, d: PauseLedger): HTMLElement {
-  const box = el(parent, 'div');
-  box.className = 'pause-ledger';
+/** Lays the investigator's figure and what is known of them beside the pause menu's lines; returns the two, to come in after them. */
+export function pauseDossier(stage: HTMLElement, g: Game): HTMLElement[] {
+  const d = readPauseLedger(g);
+  const figure = picture(stage, { kind: 'figure', weapon: d.weaponId });
+  figure.classList.add('pause-figure');
+  const page = box(stage, 'pause-ledger');
+  if (d.watch) box(page, 'kicker', d.watch);
+  if (d.place) box(page, '', d.place, 'h2');
+  if (d.lead) box(page, 'prose', d.lead);
 
-  // Deliberately stacked Realm + Watch so long place names never orphan a word
-  if (d.place) el(box, 'div', d.place, `font-size:13px;font-weight:600;letter-spacing:2.8px;color:${GOLD};text-shadow:0 1px 3px #000c`);
-  if (d.watch) el(box, 'div', d.watch, `font-size:11px;font-weight:600;letter-spacing:2.8px;color:${INK}a8;margin-top:3px`);
-  el(box, 'div', '', `height:1px;margin:10px 0 12px 48px;background:linear-gradient(270deg,${GOLD}77,transparent)`);
-
-  if (d.lead) {
-    const lead = el(box, 'div', d.lead, `font-size:14px;font-style:italic;line-height:1.5;color:${BRIGHT}f2;margin-bottom:16px;text-shadow:0 1px 3px #000b`);
-    lead.title = d.lead;
-  }
-
-  // Live Survival Condition (Health + Sanity mini bars & consumables)
-  const miniBar = (label: string, text: string, pct: number, colour: string): void => {
-    const wrap = el(box, 'div', '', 'margin:8px 0');
-    const row = el(wrap, 'div', '', 'display:flex;justify-content:flex-end;align-items:baseline;gap:10px;font-variant-numeric:lining-nums tabular-nums');
-    el(row, 'span', label, `font-size:11px;font-weight:600;letter-spacing:1.8px;color:${INK}a6`);
-    el(row, 'span', text, `font-size:12.5px;font-weight:600;letter-spacing:.8px;color:${colour}`);
-    const track = el(wrap, 'div', '', 'margin-left:auto;width:168px;height:4px;margin-top:3px;background:rgba(255,255,255,.09);clip-path:polygon(4px 0,100% 0,100% 100%,0 100%)');
-    el(track, 'div', '', `margin-left:auto;height:100%;width:${Math.max(0, Math.min(100, pct)).toFixed(1)}%;background:${colour}`);
+  const bars = box(page, 'stats');
+  const bar = (label: string, value: string, share: number, colour: string, said = ''): void => {
+    const row = box(bars, '');
+    const line = box(row, 'line');
+    const name = el(line, 'span', label);
+    if (said) el(name, 'i', said, `margin-left:9px;font-style:italic;font-weight:400;color:${colour};filter:brightness(1.35)`);
+    el(line, 'b', value);
+    el(box(row, 'stat-bar'), 'i', '', `width:${(100 * Math.max(0, Math.min(1, share))).toFixed(1)}%;background:${colour}`);
   };
-  miniBar(t('sign.body'), `${d.hp} / ${d.hpMax}`, (100 * d.hp) / d.hpMax, d.hp / d.hpMax < 0.35 ? '#e06955' : BLOOD);
-  miniBar(t('sign.mind'), `${t(`mind.${d.band}` as Key)} ${d.sanity}`, (100 * d.sanity) / SANITY.max, BAND_COLOURS[d.band]);
-  const supplies = `font-size:11px;font-weight:600;letter-spacing:1.2px;color:${INK}b0;font-variant-numeric:lining-nums tabular-nums`;
-  el(box, 'div', `${t('hud.reagent')} ${d.reagent}/${d.reagentMax}  ·  ${t('mind.laudanum', { n: d.laudanum })}`, `${supplies};margin-top:8px`);
-  el(box, 'div', t('arms.gun', { level: '', ammo: d.ammo, chamber: GUN.chamber, spare: d.rounds }), `${supplies};margin-top:3px`);
+  bar(t('stat.health'), `${grouped(d.hp)} / ${grouped(d.hpMax)}`, d.hp / d.hpMax, d.hp / d.hpMax < LOW ? '#e06955' : BLOOD);
+  bar(t('stat.sanity'), `${d.sanity}`, d.sanity / SANITY.max, BAND_COLOURS[d.band], titled(t(`mind.${d.band}` as Key)));
 
-  el(box, 'div', '', `height:1px;margin:14px 0 11px 64px;background:linear-gradient(270deg,${ACCENT}48,transparent)`);
-
-  // Progression & currencies
-  const stat = (label: string, val: string, colour: string = BRIGHT, extra = ''): void => {
-    const row = el(box, 'div', '', 'display:flex;justify-content:flex-end;align-items:baseline;gap:10px;margin:4px 0;font-variant-numeric:lining-nums tabular-nums');
-    el(row, 'span', label, `font-size:11px;font-weight:600;letter-spacing:1.8px;color:${INK}a8`);
-    el(row, 'span', val, `font-size:14.5px;font-weight:600;letter-spacing:.5px;color:${colour}`);
-    if (extra) el(row, 'span', extra, `font-size:11px;font-weight:600;color:${GOOD}`);
+  const grid = box(page, 'pause-figures');
+  const figureOf = (sign: SignName, value: string, name: string, lit = false): void => {
+    const cell = box(grid, lit ? 'hot' : '');
+    box(cell, 'mark', SIGNS[sign], 'span');
+    el(cell, 'b', value);
+    box(cell, 'what', name, 'span');
   };
-  stat(t('sign.level'), String(d.level));
-  stat(t('sign.echoesLabel'), String(d.echoes), BRIGHT, d.canLevel ? '▲' : '');
-  stat(t('sign.insightLabel'), String(d.insight), ACCENT);
-  if (d.stones > 0) stat(t('sign.stonesLabel'), String(d.stones), GOLD);
+  figureOf('reagent', `${d.reagent} / ${d.reagentMax}`, titled(t('hud.reagent')));
+  figureOf('laudanum', String(d.laudanum), t('carry.laudanum'));
+  figureOf('rounds', `${d.ammo} / ${GUN.chamber}`, t('carry.spare', { n: d.rounds }));
+  figureOf('elder', String(d.level), titled(t('sign.level')));
+  figureOf('echo', grouped(d.echoes), d.canLevel ? t('carry.canLevel') : titled(t('sign.echoesLabel')), d.canLevel);
+  figureOf('insight', String(d.insight), titled(t('sign.insightLabel')));
 
-  el(box, 'div', '', `height:1px;margin:14px 0 10px 72px;background:linear-gradient(270deg,${ACCENT}38,transparent)`);
-  el(box, 'div', t('arms.title'), `font-size:11px;font-weight:600;letter-spacing:2.2px;color:${INK}9c;margin-bottom:3px`);
-  el(box, 'div', `${d.weapon}  ·  ${d.revolver}`, `font-size:13.5px;color:${BRIGHT}f0`);
-  if (d.relics.length) el(box, 'div', d.relics.join('  ·  '), `font-size:12.5px;font-style:italic;color:${INK}b0;margin-top:4px;line-height:1.45`);
-  return box;
+  const held = box(page, 'pause-held');
+  const line = (id: string, name: string): void => {
+    const row = box(held, '');
+    row.append(icon(id, false, 34));
+    el(row, 'span', name);
+  };
+  line(d.weaponId, d.weapon);
+  line('gun', d.revolver);
+  for (const id of slotsOf(g)) if (id) line(id, story(RELICS[id].name));
+  return [figure, page];
+}
+
+/** What stands at the end of the pause menu's lines: how far each thing has come. */
+export function pauseFacts(g: Game, store: SaveStore | null, companion: boolean): PauseFacts {
+  const ow = g.overworld;
+  const realm = ow?.region ? getRegion(ow.region) : undefined;
+  const open = ow ? Object.keys(QUESTS).filter((id) => stageOf(g, id) !== UNSTARTED && !isDone(g, id)).length : 0;
+  return {
+    map: ow && realm ? t('pause.charted', { n: Math.round(100 * exploredShare(ow.explored, realm)) }) : '',
+    journal: open ? t('pause.open', { n: open }) : '',
+    achievements: `${loadRecords(store).achievements.length} / ${ACHIEVEMENT_IDS.length}`,
+    coop: companion ? t('pause.withYou') : '',
+    news: newFinds(g),
+  };
 }

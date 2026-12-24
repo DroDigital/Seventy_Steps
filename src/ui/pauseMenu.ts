@@ -1,23 +1,32 @@
 /**
- * The pause menu (Phase 6): Esc, the pad's Start, or leaving the game (switching away)
+ * The pause menu (Phase 6; drawn anew on 2026-12-23): Esc, the pad's Start, or leaving the game (switching away)
  * opens it whenever no other menu is open. The world stands still while it is open (main.ts). It
  * offers Resume, the Map, the Journal, Arms, Settings (with the Controls) and a return to the title screen, and in
- * the desktop shell a way out to the desktop (playtest round 12).
+ * the desktop shell a way out to the desktop (playtest round 12), each line with its sign and how far that thing has come; at the right
+ * stands the investigator (ui/pauseLedger.ts).
  */
 
 import { t } from '../core/i18n';
 import { keyLayout } from '../core/bindings';
 import { lockJustAsked } from '../core/mouseLock';
 import { creditsPage } from './credits';
-import { price } from './menuChips';
 import { staggerReveal } from './menuFx';
-import { button, createScreen, el, footer, menuOpen, onPadStart, title, type Page } from './menuKit';
-import { ACCENT, BRIGHT } from './menuParts';
+import { button, createScreen, footer, menuOpen, onPadStart, title, type Page } from './menuKit';
+import { box, marked } from './menuParts';
 import { saveNow } from './autosave';
 import { desktop } from './desktop';
 import { settingsPage } from './menuPages';
-import { renderPauseLedger, type PauseLedger } from './pauseLedger';
 import type { SettingId, Settings } from './settings';
+import { SIGNS, type SignName } from './signs';
+
+/** What stands at the end of the menu's lines, in a word or a figure each; `news`: how many weapons, relics and keepsakes found have not been looked at (round 60). */
+export interface PauseFacts {
+  map?: string;
+  journal?: string;
+  achievements?: string;
+  coop?: string;
+  news?: number;
+}
 
 export interface PauseOptions {
   settings: Settings;
@@ -27,10 +36,10 @@ export interface PauseOptions {
   map?: () => void; // opens the map (not in the arena)
   journal?: (back: () => void, show: (p: Page) => void) => Page; // the journal's page (not in the arena)
   arms?: (back: () => void, show: (p: Page) => void) => Page; // the weapons owned
-  news?: () => number; // how many weapons and relics found have not been looked at: a mark on Arms (round 60)
   achievements?: (back: () => void) => Page; // the achievements, earned or not (round 12)
   coop?: (back: () => void) => Page; // local co-op: call a companion, or send one home (2026-11-30, ui/coopPage.ts)
-  ledger?: () => PauseLedger | null; // investigator status shown on the right edge of the full-viewport pause split
+  facts?: () => PauseFacts;
+  dossier?: (stage: HTMLElement) => HTMLElement[]; // lays the investigator's figure and state at the right (ui/pauseLedger.ts), and returns them to come in after the lines; without it the menu is a list on the middle of the screen
   quit(): void;
   held?: () => boolean; // something has the screen (a cutscene, round 20): the pause menu keeps out of it
 }
@@ -71,83 +80,47 @@ export function createPauseMenu(o: PauseOptions): PauseMenu {
   const settingsHere = (): Page => settingsPage(o.settings, o.change, () => screen.show(main), o.saveKeys, 0);
   const main: Page = {
     back: resume,
-    get full() {
-      return !!o.ledger?.();
-    },
+    full: !!o.dossier,
     build(p) {
-      const snap = o.ledger?.() ?? null;
-      if (!snap) {
-        onMain = true;
-        // Centered fallback (arena or unit tests without ledger)
-        title(p, t('pause.title'));
-        const list = el(p, 'div');
-        list.className = 'pause';
-        button(list, t('pause.resume'), resume);
-        const gap = (): void => void el(list, 'div', '', 'height:12px');
-        gap();
-        if (o.map) button(list, t('pause.map'), () => [screen.close(true), o.map!()]);
-        if (o.journal) button(list, t('pause.journal'), () => openSub(o.journal!(() => screen.show(main), openSub)));
-        if (o.arms) {
-          const b = button(list, t('pause.arms'), () => openSub(o.arms!(() => screen.show(main), openSub)));
-          if (o.news?.()) price(b, `${o.news()} ${t('pause.new')}`);
-        }
-        if (o.achievements) button(list, t('pause.achievements'), () => openSub(o.achievements!(() => screen.show(main))));
-        if (o.coop) button(list, t('pause.coop'), () => openSub(o.coop!(() => screen.show(main))));
-        gap();
-        button(list, t('menu.settings'), () => openSub(settingsHere()));
-        button(list, t('menu.credits'), () => openSub(creditsPage(() => screen.show(main))));
-        gap();
-        button(list, t('pause.quitTitle'), o.quit).classList.add('exit');
-        if (desktop) button(list, t('pause.quitDesktop'), () => (saveNow(), void desktop!.quit())).classList.add('exit');
-        footer(p, '');
-        return;
-      }
-
-      // Full-viewport editorial split: left navigation column, open center 3D scene, right Investigator Dossier
-      const stage = el(p, 'div');
-      stage.className = 'pause-stage';
-      const left = el(stage, 'div');
-      left.className = 'pause-left';
-
-      // Left-anchored title directly crowning the navigation rail
-      const head = el(left, 'div', '', 'margin:0 0 22px 14px');
-      el(head, 'div', t('pause.title'), `font-size:26px;letter-spacing:8px;color:${BRIGHT};-webkit-text-stroke:.32px currentColor;text-shadow:0 1px 4px #000c,0 0 22px ${ACCENT}44`);
-      const rule = el(head, 'div', '', 'display:flex;align-items:center;gap:8px;margin-top:9px;width:214px');
-      el(rule, 'span', '', `width:5px;height:5px;transform:rotate(45deg);border:1px solid ${ACCENT}`);
-      el(rule, 'span', '', `flex:1;height:1px;background:linear-gradient(90deg,${ACCENT}88,transparent)`);
-
-      const list = el(left, 'div');
-      list.className = 'pause-rail';
+      const facts = o.facts?.() ?? {};
+      const stage = o.dossier ? box(p, 'pause-stage') : p;
+      const left = o.dossier ? box(stage, 'pause-left') : p;
+      const head = title(left, t('pause.title'), o.dossier ? {} : { centre: true });
+      const list = box(left, 'pause-rail');
       const rows: HTMLElement[] = [head];
-      const add = (b: HTMLButtonElement, cls = ''): HTMLButtonElement => {
-        if (cls) b.classList.add(cls);
+      /** A line of the menu: its sign, its name, and what stands at its end. */
+      const line = (sign: SignName | null, text: string, run: () => void, cls = '', side = ''): HTMLButtonElement => {
+        const b = button(list, text, run);
+        if (sign) marked(b, SIGNS[sign]);
+        if (side) box(b, 'side', side, 'span');
+        if (cls) b.classList.add(...cls.split(' '));
         rows.push(b);
         return b;
       };
+      const gap = (): void => void box(list, 'gap');
 
-      add(button(list, t('pause.resume'), resume), 'primary');
-      const gap = (h = 16): void => void el(list, 'div', '', `height:${h}px`);
-      gap(18);
-      if (o.map) add(button(list, t('pause.map'), () => [screen.close(true), o.map!()]));
-      if (o.journal) add(button(list, t('pause.journal'), () => openSub(o.journal!(() => screen.show(main), openSub))));
+      line(null, t('pause.resume'), resume, 'primary');
+      gap();
+      if (o.map) line('chart', t('pause.map'), () => [screen.close(true), o.map!()], '', facts.map);
+      if (o.journal) line('book', t('pause.journal'), () => openSub(o.journal!(() => screen.show(main), openSub)), '', facts.journal);
       if (o.arms) {
-        const b = add(button(list, t('pause.arms'), () => openSub(o.arms!(() => screen.show(main), openSub))));
-        const n = o.news?.() ?? 0;
-        if (n > 0) el(b, 'span', `${n} ${t('pause.new')}`).className = 'new-dot';
+        const b = line('blade', t('pause.arms'), () => openSub(o.arms!(() => screen.show(main), openSub)));
+        if (facts.news) box(b, 'new-dot', `${facts.news} ${t('pause.new')}`, 'span');
       }
-      if (o.achievements) add(button(list, t('pause.achievements'), () => openSub(o.achievements!(() => screen.show(main)))));
-      if (o.coop) add(button(list, t('pause.coop'), () => openSub(o.coop!(() => screen.show(main)))));
-      gap(20);
-      add(button(list, t('menu.settings'), () => openSub(settingsHere())), 'secondary');
-      add(button(list, t('menu.credits'), () => openSub(creditsPage(() => screen.show(main)))), 'secondary');
-      gap(22);
-      add(button(list, t('pause.quitTitle'), o.quit), 'exit');
-      if (desktop) add(button(list, t('pause.quitDesktop'), () => (saveNow(), void desktop!.quit())), 'exit');
+      if (o.achievements) line('laurel', t('pause.achievements'), () => openSub(o.achievements!(() => screen.show(main))), '', facts.achievements);
+      if (o.coop) line('pair', t('pause.coop'), () => openSub(o.coop!(() => screen.show(main))), '', facts.coop);
+      gap();
+      line('cog', t('menu.settings'), () => openSub(settingsHere()), 'secondary');
+      line('quill', t('menu.credits'), () => openSub(creditsPage(() => screen.show(main))), 'secondary');
+      gap();
+      line('door', t('pause.quitTitle'), o.quit, 'secondary exit');
+      if (desktop) line('door', t('pause.quitDesktop'), () => (saveNow(), void desktop!.quit()), 'secondary exit');
 
-      const ledgerEl = renderPauseLedger(stage, snap);
+      const shown = o.dossier?.(stage) ?? [];
+      if (!o.dossier) footer(p, '');
       const animate = !screen.open || !onMain;
       onMain = true;
-      if (animate) staggerReveal([...rows, ledgerEl], screen.open ? 85 : 30, 26, 320);
+      if (animate && o.dossier) staggerReveal([...rows, ...shown], screen.open ? 60 : 20, 24, 300);
     },
   };
   const pause = (): void => {

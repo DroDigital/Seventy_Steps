@@ -1,0 +1,174 @@
+/**
+ * Photographs every menu of the game (2026-12-23): each opened by itself over a still of the world, for an investigator halfway through
+ * the dream, with no 3D renderer (tools/menu_shots.html), so a menu costs a second or two.
+ *
+ *   node tools/menu_shots.mjs <out dir> [--url u] [--keep] [--size 1280x720] [--scale 1] [--world still.png] [--query "lang=de&ui=1.5&font=1&pad=1"] [--reduced] [--check] [--jobs 4] [state ...]
+ *
+ * No states: every one (STATES below). `--world`: the picture behind the menus (a still of tools/scene_shots.mjs); black without one.
+ * The page is bundled once (a few seconds; `--url` uses a running dev server instead, `--keep` the last bundle) and served from here.
+ * `--check` says of each page what runs over its box; `--jobs` how many are taken side by side. Needs Playwright with a Chromium (PLAYWRIGHT_MODULE names another path to it).
+ */
+
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const args = process.argv.slice(2);
+const out = args[0];
+if (!out || out.startsWith('--')) throw new Error('usage: menu_shots.mjs <out dir> [--url u] [--size WxH] [--scale n] [--world png] [--query q] [--reduced] [--check] [--jobs n] [state ...]');
+const VALUED = ['--url', '--size', '--scale', '--world', '--query', '--jobs'];
+const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
+const [width, height] = flag('--size', '1280x720').split('x').map(Number);
+const deviceScaleFactor = Number(flag('--scale', '1'));
+const world = flag('--world', '');
+const query = flag('--query', '');
+const jobs = Number(flag('--jobs', '4'));
+const taken = new Set(VALUED.flatMap((f) => (args.includes(f) ? [args.indexOf(f) + 1] : [])));
+const asked = args.slice(1).filter((a, i) => !a.startsWith('--') && !taken.has(i + 1));
+
+/** Each state: how it is come to (run in the page with the lab, `l`). */
+const STATES = {
+  title: (l) => l.title(),
+  title_new: async (l) => { await l.title(); await l.click(1, 700); },
+  title_load: async (l) => { await l.title(); await l.click(2, 700); },
+  title_confirm: async (l) => { await l.title(); await l.click(1, 700); await l.click(0, 700); },
+  title_difficulty: async (l) => { await l.title(); await l.click(1, 700); await l.click(2, 900); },
+  title_credits: async (l) => { await l.title(); await l.click(4, 700); await l.wait(6000); },
+  settings_display: async (l) => { await l.paused(); await l.click(6, 900); },
+  settings_sound: async (l) => { await l.paused(); await l.click(6, 700); await l.tab(1, 500); await l.focus(6); },
+  settings_play: async (l) => { await l.paused(); await l.click(6, 700); await l.tab(2, 500); await l.focus(6); },
+  settings_access: async (l) => { await l.paused(); await l.click(6, 700); await l.tab(3, 500); await l.focus(6); },
+  settings_controls: async (l) => { await l.paused(); await l.click(6, 700); await l.tab(4, 500); await l.focus(7); },
+  pause: (l) => l.paused(),
+  pause_arena: (l) => l.paused(),
+  pause_arms: async (l) => { await l.paused(); await l.focus(3); },
+  journal_quests: async (l) => { await l.paused(); await l.click(2, 900); },
+  journal_journey: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(1, 600); },
+  journal_docs: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(2, 600); await l.focus(8); },
+  journal_guide: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(3, 600); await l.focus(8); },
+  journal_hint: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(3, 600); await l.click(7, 800); },
+  journal_beasts: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(4, 600); },
+  bestiary: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(4, 600); if (l.choices().some((b) => b.classList.contains('action'))) await l.click(5, 900); await l.focus('ghoul'); await l.wait(500); },
+  bestiary_entry: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(4, 600); if (l.choices().some((b) => b.classList.contains('action'))) await l.click(5, 900); await l.click('cthulhu', 1200); },
+  arms: async (l) => { await l.paused(); await l.click(3, 900); await l.focus(1); },
+  arms_relic: async (l) => { await l.paused(); await l.click(3, 900); await l.tab(1); await l.focus(2); },
+  arms_keep: async (l) => { await l.paused(); await l.click(3, 900); await l.tab(2); await l.focus(1); },
+  achievements: async (l) => { await l.paused(); await l.click(4, 900); },
+  coop: async (l) => { await l.paused(); await l.click(5, 900); },
+  sign_level: (l) => l.rested(),
+  sign_level_might: async (l) => { await l.rested(); await l.focus(7); },
+  sign_weapons: async (l) => { await l.rested(); await l.tab(1, 600); await l.focus(6); },
+  sign_relics: async (l) => { await l.rested(); await l.tab(2, 600); await l.focus(5); },
+  sign_travel: async (l) => { await l.rested(); await l.tab(3, 600); await l.focus(6); },
+  sign_mounts: async (l) => { await l.rested(); await l.tab(4, 600); await l.focus(5); },
+  sign_slot: async (l) => { await l.rested(); await l.tab(2, 600); await l.click(5, 900); await l.focus(1); },
+  sign_region: async (l) => { await l.rested(); await l.tab(3, 600); await l.click(5, 900); },
+  sign_move: async (l) => { await l.rested(); await l.tab(1, 600); await l.click('›', 900); },
+  shop: async (l) => { l.g.events.emit('Trade', { shop: 'morgan', name: 'Dr. Francis Morgan' }); await l.wait(900); await l.focus(2); },
+  find_weapon: async (l) => { l.g.player.arms.push('cutlass'); l.g.events.emit('Found', { kind: 'weapon', id: 'cutlass', from: 'Innsmouth' }); await l.wait(2600); l.finds.update(); await l.wait(900); },
+  find_relic: async (l) => { l.g.events.emit('Found', { kind: 'relic', id: 'yellowSeal', from: 'Hastur', worn: true }); await l.wait(2600); l.finds.update(); await l.wait(900); },
+  find_keepsake: async (l) => { l.g.events.emit('Found', { kind: 'keepsake', id: 'campBoots', from: "Lake's Camp" }); await l.wait(2600); l.finds.update(); await l.wait(900); },
+  talk: async (l) => { l.talk('peaslee'); await l.wait(5200); },
+  rumour: async (l) => { l.g.events.emit('Talked', { npc: 'zadok', name: 'Zadok Allen', title: 'Of Innsmouth, ninety-six years old', lines: ['Never was nobody like Cap’n Obed.'], rumor: { boss: 'father_dagon', text: 'They come up at the dark o’ the moon, out by the reef. Two of them, and they never both strike at once. Watch the one that is still.' } }); await l.wait(500); await l.click(0, 1600); },
+  note: async (l) => { l.g.events.emit('Read', { name: Object.keys(l.DOCUMENTS).find((n) => l.DOCUMENTS[n].kind === 'note') }); await l.wait(1900); },
+  tome: async (l) => { l.g.events.emit('Read', { name: 'Necronomicon' }); await l.wait(2600); },
+  rise: (l) => l.risen('father_dagon'),
+  ending: async (l) => { l.g.events.emit('Ending', { id: 'seal' }); l.ending.show('seal'); await l.wait(9500); },
+  ending_after: async (l) => { l.ending.show('seal'); await l.wait(800); await l.click(0, 9500); },
+  ending_choices: async (l) => { l.ending.show('seal'); await l.wait(500); await l.click(0, 500); await l.click(0, 700); l.esc(); await l.wait(1500); },
+  ending_confirm: async (l) => { l.ending.show('seal'); await l.wait(500); await l.click(0, 500); await l.click(0, 700); l.esc(); await l.wait(900); await l.click(0, 1200); },
+  demo_end: async (l) => { l.g.events.emit('DemoEnded', {}); await l.wait(1700); },
+  crash: async (l) => { l.showCrash('lost', 'WebGL context lost while the world was being drawn'); await l.wait(500); },
+  map: async (l) => { l.map.show(); await l.wait(3500); },
+  map_key: async (l) => { localStorage.setItem('lovecraft-souls-like/map-key', '1'); l.map.show(); await l.wait(900); dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyL' })); await l.wait(2500); dispatchEvent(new KeyboardEvent('keydown', { code: 'Tab' })); await l.wait(700); },
+  curios: (l) => l.curios(),
+  intro: async (l) => { l.showIntro(() => undefined); await l.wait(5200); },
+};
+const names = asked.length ? asked.flatMap((n) => (STATES[n] ? [n] : Object.keys(STATES).filter((s) => s.startsWith(n)))) : Object.keys(STATES);
+if (!names.length) throw new Error(`no such state; there are: ${Object.keys(STATES).join(', ')}`);
+
+mkdirSync(out, { recursive: true });
+const root = fileURLToPath(new URL('..', import.meta.url));
+const lab = join(root, 'build/menu_lab');
+/** The lab bundled (as the game is, unminified) into build/menu_lab. */
+async function bundle() {
+  const { build } = await import('vite');
+  await build({ root, logLevel: 'error', publicDir: false, build: { outDir: lab, emptyOutDir: true, minify: false, sourcemap: false, reportCompressedSize: false, rollupOptions: { input: join(root, 'tools/menu_shots.html') } } });
+}
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.json': 'application/json', '.svg': 'image/svg+xml' };
+/** Serves the bundle, and what it asks for of `public/`. */
+function serve() {
+  const server = createServer((req, res) => {
+    const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\]|\.\.)+/, '');
+    const file = [join(lab, path), join(root, 'public', path)].find((f) => existsSync(f));
+    if (!file) return void res.writeHead(404).end();
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(readFileSync(file));
+  });
+  return new Promise((done) => server.listen(0, '127.0.0.1', () => done(server)));
+}
+let base = flag('--url', '');
+let server = null;
+if (!base) {
+  if (!args.includes('--keep') || !existsSync(join(lab, 'tools/menu_shots.html'))) await bundle();
+  server = await serve();
+  base = `http://127.0.0.1:${server.address().port}`;
+}
+const pw = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
+const { chromium } = pw.chromium ? pw : pw.default;
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: process.getuid?.() === 0 ? ['--no-sandbox'] : [] });
+const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor, reducedMotion: args.includes('--reduced') ? 'reduce' : 'no-preference' });
+/** The screens that cannot be left by a key: each is taken on a page of its own. */
+const ALONE = /^(title|settings_title|ending|demo_end|crash|intro|pause_arena|curios)/;
+const left = [...names].sort((a, b) => Number(ALONE.test(b)) - Number(ALONE.test(a)));
+let bad = 0;
+/** One page of the lab, taking the states that are left one after another. */
+async function worker() {
+  const page = await context.newPage();
+  await page.route('**/__world.png', (r) => (world && existsSync(world) ? r.fulfill({ path: world }) : r.fulfill({ status: 204, body: '' })));
+  await page.route((url) => /^\/(audio|music|voice)\//.test(url.pathname), (r) => r.abort()); // (nothing is heard: the recordings are hundreds of megabytes)
+  page.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 300)));
+  let fresh = false; // the page stands ready for another menu
+  for (let name = left.shift(); name; name = left.shift()) {
+    if (!fresh || ALONE.test(name) || !(await page.evaluate(() => window.lab.reset()))) {
+      await page.goto(`${base}/tools/menu_shots.html?${query}${name === 'pause_arena' ? '&arena=1' : ''}`);
+      await page.waitForFunction(() => window.labReady || window.labError, null, { timeout: 60000 });
+      const failed = await page.evaluate(() => window.labError);
+      if (failed) throw new Error(failed);
+    }
+    fresh = !ALONE.test(name);
+    try {
+      await page.evaluate(`(${STATES[name].toString()})(window.lab)`);
+    } catch (e) {
+      bad++;
+      fresh = false;
+      console.log(`${name}: ${String(e).split('\n')[0].slice(0, 700)}`);
+    }
+    await page.screenshot({ path: `${out}/${name}.png` });
+    if (args.includes('--check')) for (const line of await page.evaluate(overruns)) console.log(`${name}: ${line}`);
+  }
+  await page.close();
+}
+await Promise.all(Array.from({ length: Math.min(jobs, names.length) }, worker));
+await browser.close();
+server?.close();
+console.log(`${names.length - bad} of ${names.length} photographed into ${out}`);
+if (bad) process.exitCode = 1;
+
+/** What of the open page runs over the box it is in, or off the screen. */
+function overruns() {
+  const said = [];
+  const panel = window.lab.panel();
+  if (!panel) return ['no page is open'];
+  const at = panel.getBoundingClientRect();
+  if (at.left < -1 || at.right > innerWidth + 1 || at.top < -1 || at.bottom > innerHeight + 1) said.push(`the panel is off the screen: ${[at.left, at.top, at.right, at.bottom].map(Math.round)}`);
+  for (const n of panel.querySelectorAll('*')) {
+    if (n.closest('svg, canvas') || !n.getClientRects().length) continue;
+    const style = getComputedStyle(n);
+    const what = `${n.tagName.toLowerCase()}${n.className ? `.${String(n.className).replace(/\s+/g, '.')}` : ''} "${(n.textContent ?? '').trim().slice(0, 40)}"`;
+    if (n.scrollWidth > n.clientWidth + 1 && n.clientWidth > 0 && style.display !== 'inline' && !['auto', 'scroll'].includes(style.overflowX) && [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) said.push(`words wider than their box by ${n.scrollWidth - n.clientWidth}: ${what}`);
+    const size = parseFloat(style.fontSize);
+    if (size < 11 && [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) said.push(`${size}px: ${what}`);
+  }
+  return [...new Set(said)].slice(0, 14);
+}

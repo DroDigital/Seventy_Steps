@@ -44,6 +44,8 @@ export const ES_CREDITS: StoryTable = {
     "three.js · MIT License · © 2010–2026 three.js authors": "three.js · Licencia MIT · © 2010–2026 three.js authors",
     "Electron · MIT License · © Electron contributors, with Chromium under its own licences": "Electron · Licencia MIT · © Electron contributors, con Chromium bajo sus propias licencias",
     "IM Fell English · © Igino Marini · SIL Open Font License 1.1": "IM Fell English · © Igino Marini · SIL Open Font License 1.1",
+    "Vollkorn · © 2018 The Vollkorn Project Authors · SIL Open Font License 1.1": "Vollkorn · © 2018 The Vollkorn Project Authors · SIL Open Font License 1.1",
+    "Seventy Titling · after IM FELL Double Pica SC, © Igino Marini · SIL Open Font License 1.1": "Seventy Titling · a partir de IM FELL Double Pica SC, © Igino Marini · SIL Open Font License 1.1",
     "EB Garamond · © 2017 The EB Garamond Project Authors · SIL Open Font License 1.1": "EB Garamond · © 2017 The EB Garamond Project Authors · SIL Open Font License 1.1",
     "Special Elite · © 2010 Brian J. Bonislawsky DBA Astigmatic · Apache License 2.0": "Special Elite · © 2010 Brian J. Bonislawsky DBA Astigmatic · Apache License 2.0",
     "built with TypeScript and Vite": "hecho con TypeScript y Vite",
