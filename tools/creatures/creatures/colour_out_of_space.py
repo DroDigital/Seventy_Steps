@@ -242,7 +242,8 @@ def solve(sk, ch):
 
 def clips(sk):
     import sys
+    import colour_out_of_space_arrive as come
     import colour_out_of_space_blows as blows
     import colour_out_of_space_clips as carried
     mod = sys.modules[__name__]
-    return carried.clips(sk, mod) + blows.clips(sk, mod)
+    return carried.clips(sk, mod) + [come.arrive(sk, mod)] + blows.clips(sk, mod)

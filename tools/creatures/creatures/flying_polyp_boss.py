@@ -145,6 +145,7 @@ def unseen():
         'hidden': list(POD_PARTS),
         'body': 0.68,
         'shows': fbc.SHOWS,
+        'lapses': fbc.LAPSES,
     }
 
 

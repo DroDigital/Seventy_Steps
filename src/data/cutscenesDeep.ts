@@ -19,8 +19,8 @@ export const DEEP: Readonly<Record<string, Maker>> = {
       behind(2.8, to(176, 172), to(3.4, 4), to(0.9, 1.6), to(0.3, 0.55), to(64, 68), { sway: 0.3 }),
       shot({ dur: 2.4, yaw: to(-30, -12), dist: to(2.6, 2), up: to(0.5, 0.6), look: to(0.6, 0.7), fov: to(52, 46), body: true, sway: 0.2 }),
     ], [
+      { at: 0, does: 'arrive' }, // its model's back is the mound; the ground breaks, its fists come over the edge and haul it out, and it calls to its twin (tools/creatures/creatures/nug_arrive.py)
       { at: 0.1, set: 'rumble', gain: 0.8, pitch: 0.4, shake: 0.2, caption: 'The mound is breathing.', hold: 2.6 },
-      { at: 0.1, does: 'arrive' }, // its model breathes low, heaves at the eruption, swells on the croak and rises on the groan (tools/creatures/creatures/nug_clips.py)
       { at: 1.2, sound: 'erupted', gain: 0.6, burst: { kind: 'embers', on: 'target', count: 36 } },
       { at: 1.8, set: 'croak', gain: 0.6, pitch: 0.45, burst: { kind: 'smoke', on: 'target', count: 24 } },
       { at: 3.5, caption: 'There are two of them.', hold: 2.4, set: 'groan', gain: 0.6, pitch: 0.5 },
@@ -34,8 +34,8 @@ export const DEEP: Readonly<Record<string, Maker>> = {
       behind(2.8, to(176, 172), to(3.4, 4), to(0.9, 1.6), to(0.3, 0.55), to(64, 68), { sway: 0.3 }),
       shot({ dur: 2.4, yaw: to(30, 12), dist: to(2.6, 2), up: to(0.5, 0.6), look: to(0.6, 0.7), fov: to(52, 46), body: true, sway: 0.2 }),
     ], [
+      { at: 0, does: 'arrive' }, // its model's lashes come up out of the ground first; the crown on the bellow; its limbs one after another lift it, and it answers its twin (tools/creatures/creatures/yeb_arrive.py)
       { at: 0.1, sound: 'quaked', gain: 0.6, set: 'rumble', pitch: 0.45, shake: 0.2, caption: 'Something answers from the far side of the mound.', hold: 2.8 },
-      { at: 0.1, does: 'arrive' }, // its model lifts off its gathered supports on the rumble, the cleft opening on the bellow (tools/creatures/creatures/yeb_clips.py)
       { at: 1.4, set: 'bellow', gain: 0.6, pitch: 0.5, burst: { kind: 'smoke', on: 'target', count: 26 } },
       { at: 2, burst: { kind: 'embers', on: 'target', count: 30 } },
       { at: 3.6, caption: 'It has always had a twin.', hold: 2.4, set: 'groan', gain: 0.6, pitch: 0.55 },
@@ -49,8 +49,8 @@ export const DEEP: Readonly<Record<string, Maker>> = {
       shot({ dur: 2.8, yaw: to(40, 18), dist: to(2.4, 1.7), up: to(0.02, 0.2), look: to(0.35, 0.65), fov: to(62, 50), body: true, sway: 0.35 }),
       shot({ dur: 2.4, yaw: to(-30, -12), dist: to(2.8, 2.2), up: to(0.55, 0.65), look: to(0.65, 0.75), fov: to(48, 42), roll: to(2, -2), body: true, sway: 0.3 }),
     ], [
+      { at: 0, does: 'arrive' }, // his model lies half buried, as his idol was found; the head comes up on the croak, and he comes up out of the marsh on the long call (tools/creatures/creatures/bokrug_arrive.py)
       { at: 0.1, fade: 'green', over: 0.3, caption: 'The lake of Ib has gone perfectly still.', hold: 2.8, set: 'gurgle', gain: 0.5, pitch: 0.6 },
-      { at: 0.1, does: 'arrive' }, // his model lies as his idol lay, its head down; the head comes up on the croak and he draws himself up on the long call (tools/creatures/creatures/bokrug_fall.py)
       { at: 0.4, fade: 'clear', over: 1.8, burst: { kind: 'brine', on: 'target', count: 34 } },
       { at: 1.9, set: 'croak', gain: 0.7, pitch: 0.4, sound: 'splash', burst: { kind: 'spores', on: 'target', count: 24 } },
       { at: 3.3, caption: 'Something very old is coming up through the green.', hold: 2.6, set: 'whale', gain: 0.6, pitch: 0.55, shake: 0.12 },

@@ -419,3 +419,10 @@ the back of the crest.
 **What I could not judge**: how the sag at 30 to 40 reads in the fight (the mass comes down to about half its height, a jelly's
 squash, deliberately more than the stagger's); whether the three tears, on the brow and the flanks, can be told from the five old
 mouths at fighting distance in the cave's dark; and how the piping (1.9 s) sits over its own `tekeli` voice.
+
+## Arrival (2026-12-23; the Elder Shoggoth only)
+
+`arrive`, 372 frames, bid in the black after the first "Tekeli-li!" (`shoggoth_boss_arrive.py`): "a shapeless congeries of protoplasmic
+bubbles, faintly self-luminous, and with myriads of temporary eyes forming and unforming". What the dark gives back is low and spread, with
+no eye open in it; they open one after another, from the floor to the crest; it heaves itself up behind them till it fills the picture,
+comes on in three surges with its limbs poured out along the walls, and pipes from every mouth.

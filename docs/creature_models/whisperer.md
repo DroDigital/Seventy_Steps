@@ -176,7 +176,7 @@ chair rooted), four hurts (30 each: the head jerks with the blow and comes back 
 `stagger` (34: thrown back into the chair, the head wabbling violently and then stopping dead), `speak` (a loop with no face in it: the
 scarf at the throat and the gown's breast shivering as loud as the voice, a stiff nod; `model.still`), `phase` (120: the head wabbles
 violently, as at the narrator's fear, then stops dead, squared on the investigator, the shiver risen), `arrive` (its act: nothing moves as
-the camera finds it; with its first words its head nods once, stiffly, and holds), `death` (90: the buzz stops; the gown sags empty
+the camera finds it; as it talks its head nods once, stiffly, and holds; played by its scene since 2026-12-23, when the lens is on its face), `death` (90: the buzz stops; the gown sags empty
 into the seat by `empty`, the face and hands drop into its folds, the scarf slides off the chair's arm and the bandages off the feet;
 all of it, the chair and the table stay, `model.keeps`, the rule of 2026-12-14), and its six blows. No walk and no run: it never moves
 (its carried clip is the idle; `guardBreak` and `parried` play `stagger`). The eldritch body has the same clips to the same markers, its

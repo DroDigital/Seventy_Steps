@@ -283,7 +283,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
         key = now;
       }
       const slow = now.startsWith('carried') && now.endsWith(WHOLE) !== key.endsWith(WHOLE) ? leaves : cut; // into an act of the whole body from wherever it stood, or out of it
-      if (!fresh && (now !== key || (!now.startsWith('carried') && frame < lastFrame - 1))) take(time, dt, now.startsWith('carried') && key.startsWith('carried'), slow, input.kind === 'death'); // a new move, or the same begun again
+      if (!fresh && (now !== key || (!now.startsWith('carried') && frame < lastFrame - 1))) take(time, dt, !slow && now.startsWith('carried') && key.startsWith('carried'), slow, input.kind === 'death'); // a new move, or the same begun again (an act of the whole body is neither a start nor a stop: no bone settles longer into it, 2026-12-23, Yig's coil)
       else if (fresh) blendAt = -Infinity;
       key = now;
       lastFrame = frame;

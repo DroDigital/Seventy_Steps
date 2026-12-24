@@ -74,6 +74,11 @@ plays his gaits (`BORROWS.evade`). **Laid over whatever plays**: `speak`, his ja
 the hissing of a serpent, the stranger raised a glass phial with the evident intent of ending my life". His head thrust forward to
 glare, his hand into the tunic for a phial and up high before him with the hiss, held, then lowered.
 
+**His arrival** (`arrive`, 432 frames, 2026-12-23): "strangely bent and almost lost within the voluminous folds of his peculiar garment",
+the head sunk in them; it comes up to look from under the brow; the long hands come out and are lifted claw by claw while the chant goes;
+the right goes into the tunic; the cork is drawn on the cork's sound; and he holds the phial up between his eyes and theirs, as he
+"raised a glass phial with the evident intent of ending my life".
+
 ## His blows (as decided)
 
 Each on its move's frames from the game (`build/game.json`); what strikes is within 0.15 m of the game's hit sphere on every frame the

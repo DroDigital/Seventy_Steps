@@ -34,6 +34,7 @@ from winding import Knots
 
 VERSION = 1
 DEPTH = 0.025  # metres: skin may press into skin this deep (a hand laid on a thigh), no deeper; 1.5 cm until 2026-12-13 (the author: under a pixel at the default 640 x 360, 8 m off)
+BURIED = 0.05  # metres under the ground: what passes into what down there nobody can see (a body coming up out of it, folded: 2026-12-23)
 CLOTH_DEPTH = 0.04  # metres: a part may press cloth this deep (a thigh striding inside a robe's skirt pushes it out), 2026-12-05
 SOFT_DEPTH = 0.04  # metres: the chains of one soft part (a creature's SOFT_PARTS: Wilbur Whateley's feelers) may press each other this deep, 2026-12-12
 REACH = 2  # bones this many joints apart or nearer are neighbours at a joint
@@ -247,7 +248,7 @@ def depths(body, p):
 def frame_pairs(body, p):
     """The parts that pass into each other in one pose: {(part, part) in order of name: the deepest a point of one lies in the other}."""
     d, into = depths(body, p)
-    hit = np.nonzero(d > 0)[0]
+    hit = np.nonzero((d > 0) & (np.asarray(p)[:, 1] > -BURIED))[0]
     out = {}
     for i in hit:
         key = tuple(sorted((body.parts[body.part[i]], body.parts[into[i]])))

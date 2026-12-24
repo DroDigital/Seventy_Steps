@@ -18,6 +18,7 @@ from math import cos, pi, sin, tau
 import numpy as np
 
 from keykit import Clip
+import shoggoth_boss_arrive as come
 import shoggoth_boss_body as bd
 import shoggoth_boss_fall as fall
 import shoggoth_boss_jelly as jl
@@ -30,7 +31,7 @@ REST_TIPS = {sp['part']: sp['joints'][-1].copy() for sp in bd.POD_SPECS}
 
 
 STAGE = [0]  # the phase whose clips are being made (`clips`)
-FIRST_ONLY = ('phase', 'shoggoth_engulf', 'shoggoth_crush', 'shoggoth_maw', 'shoggoth_maw_burst')  # its first phase's alone
+FIRST_ONLY = ('phase', 'arrive', 'shoggoth_engulf', 'shoggoth_crush', 'shoggoth_maw', 'shoggoth_maw_burst')  # its first phase's alone
 SECOND_ONLY = ('death', 'shoggoth_train', 'shoggoth_tekeli', 'shoggoth_ripple')  # its second's alone (built in it, under their own names)
 OPEN = 0.6  # how far its torn mouths stand open through its second phase
 
@@ -307,9 +308,10 @@ def _made(sk):
     dead.key(df, core=(22.0, -3.0, 8.0), core_at=(0.0, -0.88, 0.35), morph_spread=[1.0], morph_maw=[0.0], morph_quiver=[0.0])
     out.append(_soft(dead, 1, 0.9, 0.0).layer(_swells(_death_eyes(df))))
 
-    # 8. Its change of phase (shoggoth_boss_fall.py), made in its first phase, ending in its second's carriage
+    # 8. Its change of phase (shoggoth_boss_fall.py), made in its first phase, ending in its second's carriage; and its coming
     if not STAGE[0]:
         out.append(fall.phase(b, base_carried(1), _key_exts, _soft, lambda c, fn: c.layer(_swells(fn, raw=True)), churn))
+        out.append(come.arrive(b, _key_exts, _soft, lambda c, fn: c.layer(_swells(fn)), churn))
 
     # 9. shoggoth_pseudopods (92f — gradual extrusion of all 12 pseudopods sweeping [100, -100])
     mpd = GAME['shoggoth_pseudopods']

@@ -648,3 +648,9 @@ New work adds its line here, not to CLAUDE.md.
   the balls of its feet, `_charts`, `_paint`, `_ways`, `_clips`, `_blows`, `_fall` wounds, coming, change and end);
   `src/data/hurt/shapes/<id>.ts` for each.
 - 2026-12-23, the boats (docs/DECISIONS.md): `data/alertTuning.ts` (the *Alert*: her lines, handling, ram, gun, hull) → `systems/boat.ts` (how a steam yacht moves and lies on the water; pure) + `systems/signatures/alert.ts` (her part in Cthulhu's last phase: in from the fog, boarding, the helm, ram, gun, driven off; the `Alert` event); drawn by `render/boats/`: `hull` (strakes, decks, rails over a hull's lines), `spars` (masts, ropes, lanterns, letters), `alert` (the yacht), `alertView` (her in the scene, her lanterns, the ball), `alertFx` + `smoke` (coal smoke, steam, powder, spray; solid billows that write depth), `wake`, `rowboat`, `builtModels` (models built in code under a kit's name, `data/models/builtIndex.ts`); heard by `render/audio/shipAudio.ts` over `data/shipSounds.ts`. `render/floodWater.ts`: the water of a flooded court. `tests/alert.test.ts`.
+- 2026-12-23, the seventeen arrivals (docs/DECISIONS.md): `tools/creatures/reclip.py` (clips added to, or remade in, a shipped `.s7m`, its other bytes kept),
+  `stand_ins.py` (the shipped skin stands in for a body whose source is not in the repository), `clip_sheet.py` (a clip's frames from two sides, in
+  one picture), `biped_carried.py` (a biped's whole body borne up, turned and set down, its feet with it); in `tools/creatures/creatures/`, one
+  `<id>_arrive.py` each for `the_outsider`, `keziah_mason`, `dr_munoz`, `black_man`, `charles_le_sorcier`, `shoggoth_boss`, `colossus_pyramids`,
+  `medusa_gorgon`, `flying_polyp_boss`, `colour_out_of_space`, `hastur`, `yig`, `nug`, `yeb`, `bokrug` (`wilbur_whateley_fall.py` and `whisperer_fall.py` hold
+  theirs); `render/models/modelShows.ts` `Lapse`: a body not drawn between two frames of a clip (the model's `unseen.lapses`).

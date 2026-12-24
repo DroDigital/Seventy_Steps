@@ -13,6 +13,10 @@ Built and verified in Phase 14b (2026-12-17; docs/CREATURE_REVIEWS.md §38). A n
   (23 core Sphinx bones incl. hinged `jaw` + 4-bone tail, plus 42 twin 5-headed forepaw bones `paw{L,R}_h0..4`, `_j0..4`, `_t0..4{a,b}` with
   exact Lovecraftian digit scale proportions `0.62 / 0.84 / 1.04 / 1.04 / 0.74`, 60 weathered ivory fangs, and 20 twin parallel darting
   rigid `SCALES` tentacles), `1024 px` page (`33` texels/m, density `0.80..1.17`, worst pull `1.48`), smooth radial orbital/mouth darkening (`glow = 0`), `22` clips (`1844` frames, `0` warnings; incl. `stoop`, `phase`, `arrive`, and all 9 `colossus_*` blows), `check.py` = `clean` (`0.0 cm` deepest touch across all 22 clips).
+- **Its arrival** (`arrive`, 456 frames, 2026-12-23, begun with the scene; `colossus_pyramids_arrive.py`): nothing is there; the right hand's
+  five heads stand up out of the sand on their one pad and look about, each for itself; the left's after them; the hooks dart; they are
+  leaned on, and the ground between them lifts and is a back, a mane and a brow: "that of which it is the merest fore paw". The muzzle
+  stays shut on its teeth: the throat is its change of phase's to show.
 - **Hurt bake & combat stance (`src/data/hurt/shapes/colossus_pyramids.ts`)**: `40` capsules (`14` ending on a joint), `17` clips, `32,234`
   baked bytes (`33,712` bytes packed `.ts`), `footL`/`footR` last in `PARTS` grounded at `y = 0` and `src/systems/stance.ts` updated
   (`LEG = /^(shin|foot|paw)/`) so both hind feet and grounded forepaws slide the player out smoothly at `STANCE.give` while leaving the

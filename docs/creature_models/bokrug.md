@@ -31,7 +31,7 @@ On a killing blow it severs ichor (`gore.ts`).
 - `cutscenesDeep.ts` gives 3.2 / 2.8 / 2.4 s. “The lake of Ib has gone perfectly still.” at 0.1 s holds on the still
   water (“a vast still lake”); the 1.9 s splash and croak bring the head up through the weed; “Something very old is coming
   up through the green.” at 3.3 s; named at 5.7 s.
-- His act (`arrive`) begins with the scene: he lies as the idol lay, and is not stone.
+- His act (`arrive`) begins with the scene: he lies half in the marsh as the idol lay, and is not stone.
 - At 50% the `flood` hook rises (Akurion submerged); the doom joins. No second body: `phase`, below, and what both phases
   play made twice.
 - `bossDeathsDeep.ts` sets him into the sea-green stone of his idol and sinks him 0.8 m, with lake mist streaming: the idol
@@ -266,10 +266,10 @@ his end).
   him fall (50). *The doom*, woken: he sinks flat and drinks the lake, his throat and his flanks swelling, the tail drawn
   round him and the fin shivering, while "weird lights" come in to him from all round, low over the water
   (`src/data/blowAir.ts`); and it *bursts* out of him, heaved up, the jaws wide, all of the throat let go (18–24).
-- **His arrival** (`arrive`, 400 frames, begun with the scene). He lies as his idol lay, his chin on the ground, and might be
-  stone. At 99 the eyes come up out of the head; at 108 it croaks, the throat blown out twice; he looks to one side and to the
-  other; on the long call at 192 he draws his forefeet under him and raises himself, the fin half up; and he is down again
-  with his face on you when he is named, at 336.
+- **His arrival** (`arrive`, 400 frames, begun with the scene; `bokrug_arrive.py`). He lies as his idol lay, "half buried in the rushes"
+  and "coated with seaweed" (half of him is in the ground since 2026-12-23), his chin on it, and might be stone. At 99 the eyes come up
+  out of the head; at 108 it croaks, the throat blown out twice; he looks to one side and to the other; on the long call at 192 he comes
+  up out of the marsh on one foot after another, the fin half up; and he is down again with his face on you when he is named, at 336.
 - **The change of phase** (`phase`, 164 frames, no blood: he has none yet to shed). He stops, all but stone again. From 18 it
   strains and shudders in him, the throat pumping three times and harder each; at 62 it breaks from the jaws, thrown open to
   the sky, and runs back over him, sea-green stone gone to wet green hide, until 118. The forefeet are stamped down under him

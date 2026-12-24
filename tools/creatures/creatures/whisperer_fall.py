@@ -85,8 +85,8 @@ def death(sk, mod):
 
 
 def arrive(sk, mod):
-    """Laid over what it plays as its scene bids (render/models/modelPlayer.ts `act`): still while the camera finds it; at its first
-    words (the scene's whisper, 0.9 s in) the head nods once, stiffly, and holds."""
+    """Laid over what it plays as its scene bids (render/models/modelPlayer.ts `act`): still while the camera finds it; then the
+    head nods once, stiffly, and holds (as it talks, the lens on its face: data/cutscenesRest.ts, 2026-12-23)."""
     b = carried(sk, mod)
     c = Clip('arrive', 150, base=b)
     c.key(0, **b)

@@ -6,8 +6,7 @@ the plates part and close by a finger's breadth, the cleft swelling behind them,
 ground ahead while the other is held. Walking, its supports step in two diagonal pairs (the left front with the right back, then the
 others), each claw lifted, carried and set down while the pod glides on, leaning onto the pair that bears it; the turn plants the rear
 pair and brings the front and the lashes round late. At half its health both plates fold down over the eye and the cleft (`phase`),
-heard; `arrive` is its cutscene's (cutscenesDeep.ts `yeb`): lifted on the rumble at 0.1 s, the cleft opening on the bellow at 1.4 s, the
-plates spread as the embers rise at 2.0 s. Its blows are yeb_blows.py, its stagger and death yeb_fall.py; its whips, its trunk and its
+heard. Its arrival is yeb_arrive.py, its blows yeb_blows.py, its stagger and death yeb_fall.py; its whips, its trunk and its
 lashes' ripples move through every clip (yeb_writhe.py). All of the staging is invented to fit, and listed in the sheet.
 
 Channels: `hips` and `hips_rot` the pod's place and turn; `core`, `crown`, `bulb`, `cleft`, the plates (`plateL`, `hookL`, ...) and the
@@ -294,36 +293,12 @@ def phase(sk, mod):
     return c
 
 
-def arrive(sk, mod):
-    """Its arrival (cutscenesDeep.ts `yeb`, begun 0.1 s in): hung low over its gathered supports, the plates shut, the lashes curled in;
-    on the rumble it lifts, the supports straightening under it; at 1.4 s the cleft opens on the bellow, the plates parting high; at
-    2.0 s the plates spread wide as the embers rise, the lashes lifting; it settles."""
-    low = dict(hips=(0.0, -0.45, 0.0), hips_rot=(5, 0, 0), core=(3, 0, 0), crown=(4, 0, 0), **spread(-4.0, -2.0), scale_cleft=ONE * 0.85,
-               lashL=(1.4, 0.35, 3.5), lashR=(-1.4, 0.35, 3.5))
-    c = act('arrive', 300, [
-        (6, 'smooth', low),  # 0.1 s: the rumble
-        (40, 'smooth', dict(low, hips=(0.0, -0.2, 0.0), hips_rot=(2, 0, 0))),
-        (70, 'smooth', dict(low, hips=(0.0, 0.02, 0.0), hips_rot=(0, 0, 0), **spread(-1.0, -1.0))),
-        (84, 'out', dict(hips=(0.0, 0.08, -0.04), hips_rot=(-4, 0, 0), core=(-3, 0, 0), crown=(-5, 0, 0), **spread(9.0, 3.0),
-                         scale_cleft=ONE * 1.25, lashL=(1.5, 0.8, 3.3), lashR=(-1.5, 0.8, 3.3))),  # 1.4 s: the bellow
-        (104, 'smooth', dict(hips=(0.0, 0.06, -0.03), hips_rot=(-3, 0, 0), crown=(-4, 0, 0), **spread(7.0, 3.0), scale_cleft=ONE * 1.18)),
-        (120, 'out', dict(hips=(0.0, 0.12, 0.0), hips_rot=(-5, 0, 0), core=(-4, 0, 0), crown=(-6, 0, 0), **spread(16.0, 12.0),
-                          scale_cleft=ONE * 1.2, lashL=(2.0, 1.9, 4.1), lashR=(-2.0, 1.9, 4.1))),  # 2.0 s: the embers rise
-        (170, 'smooth', dict(hips=(0.0, 0.08, 0.0), hips_rot=(-3, 0, 0), **spread(10.0, 6.0), scale_cleft=ONE * 1.1,
-                             lashL=(1.9, 1.0, 3.6), lashR=(-1.9, 1.0, 3.6))),
-        (240, 'smooth', dict(hips=(0.0, 0.02, 0.0), **spread(3.0, 1.5))),
-    ], sk, mod)
-    c.mark(cry=84, snd_lift=6)
-    for k in CONTACTS:
-        c.plant(k, 0, 300)
-    return c
-
-
 def clips(sk, mod):
+    import yeb_arrive as come
     import yeb_blows as blows
     import yeb_fall as fall
     import yeb_writhe as writhe
     out = [idle(sk, mod), walk(sk, mod), run(sk, mod), turn(sk, mod)]
     out += [make(sk, mod) for make in (hurt_front, hurt_back, hurt_left, hurt_right)]
-    out += [phase(sk, mod), arrive(sk, mod)]
+    out += [phase(sk, mod), come.arrive(sk, mod)]
     return writhe.writhed(sk, out + [make(sk, mod) for make in (*fall.made(), *blows.made())])

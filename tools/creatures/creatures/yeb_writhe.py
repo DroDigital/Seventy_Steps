@@ -226,7 +226,7 @@ def layer(sk, c, chains):
 
     def waking(f, chs):  # hung curled while it is low; lifted on the rumble
         e = env(f)
-        lift = low(chs)
+        lift = min(0.45, low(chs))  # (it comes from far under: only as much of that as it hangs low)
         rise = bump(f, peak - 10, peak + 60)
         for ch in chains:
             cu, sw = _wave(ch, f, 300, 1, (3.0 + 5.0 * rise) * e)

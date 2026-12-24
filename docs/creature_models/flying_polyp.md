@@ -208,3 +208,10 @@ and the five pads flex underneath. The existing death leaves its five round prin
 - A visual pass covered 122 poses across all 31 clips. Playing the change over four points in the idle loop
   gave a cry on frame 34, black blood on 34, 39, 45 and 51, and the switch on 61. The two lower mouths and
   the eyes stayed open after frame 92.
+
+### Its arrival (`arrive`, 384 frames, 2026-12-23; `flying_polyp_boss_arrive.py`)
+
+"The air is whistling. There is nothing there to whistle." The elder things are "only partly material", with "monstrous plasticity, and ...
+temporary lapses of visibility". So while the whistling is all there is, the winds go round nothing: the body is not drawn (a clip's
+`lapses`, `render/models/modelShows.ts`) until the lamps are out. Then it is overhead. It lapses twice more, and is each time somewhere
+else, lower and nearer; and it lets itself down on its five round toes. How far it hangs and that it lapses twice are invented.

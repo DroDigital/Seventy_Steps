@@ -4,7 +4,7 @@ neck held upright as if listening; a slow swallow at rest, the tail settling lat
 other feeds forward; no feet and no prints (he slides). So at rest he sways a little on the reared trunk over the still coil, the
 head held level, swallows, now and then flicks the forked tongue, and the tail settles after; he goes by sliding, a wave run round the
 coil and out along the tail, the trunk weaving over it; he turns head first. At half his health he recoils down into a low open coil,
-the tail freed and buzzing; his arrival rears him up out of the grass on the hiss. His blows are yig_blows.py, his stagger and his fall
+the tail freed and buzzing; his arrival is yig_arrive.py. His blows are yig_blows.py, his stagger and his fall
 yig_fall.py. Invented to fit, and listed in the sheet.
 """
 
@@ -348,38 +348,12 @@ def phase(sk, mod):
     return c
 
 
-def arrive(sk, mod):
-    """His coming (cutscenesBoss.ts `yig`, begun 0.4 s in): low in the grass, the head down on the coil, the rattle going (the grass is
-    moving); on the hiss (1.4 s in) the head comes up and he rears to his height, the jaw wide, the tongue out; he settles to listen,
-    and the rattle comes again (3.8 s) before he is still."""
-    r = rest(mod)
-    down = opened(mod, sk, low(r))
-    deep = dict(down, hips=np.array([0.0, -0.16, -0.1]), head=down['head'] + [6.0, 0.0, 0.0])
-    hiss = dict(bend(r, -6.0, 8.0, -12.0, aim=-14.0, jaw=48.0, claw=40.0), scale_tongue2=np.array([1.0, 1.0, 2.2]),
-                tongue1=np.array([-6.0, 0.0, 0.0]))
-    c = Clip('arrive', 240, base=mod.base(sk))
-    c.key(0, **r)
-    c.key(8, ease='smooth', **dict(r, **deep))
-    c.key(50, ease='linear', **dict(r, **deep))
-    c.key(72, ease='out', **dict(r, **hiss))
-    c.key(96, ease='smooth', **dict(r, **hiss))
-    c.key(130, ease='smooth', **dict(r, head=np.array([-4.0, 0.0, 0.0])))
-    c.key(240, ease='smooth', **r)
-
-    def rattle(f, ch):
-        first = float(np.clip(f / 6, 0, 1) * np.clip((64 - f) / 10, 0, 1))
-        again = float(np.clip((f - 200) / 6, 0, 1) * np.clip((236 - f) / 10, 0, 1))
-        buzz(ch, f, max(first, again))
-    c.layer(rattle)
-    c.mark(cry=58)
-    return c
-
-
 def clips(sk, mod):
+    import yig_arrive as come
     import yig_blows as blows
     import yig_fall as fall
     import yig_wingbeat as wingbeat
     carried = [idle(sk, mod), walk(sk, mod), run(sk, mod), turn(sk, mod)]
     carried += [make(sk, mod) for make in (hurt_front, hurt_back, hurt_left, hurt_right)]
-    acts = [phase(sk, mod), arrive(sk, mod)]
+    acts = [phase(sk, mod), come.arrive(sk, mod)]
     return wingbeat.winged(carried + acts + [make(sk, mod) for make in (*fall.made(), *blows.made())])
