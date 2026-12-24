@@ -1,7 +1,7 @@
 /**
  * The skies of the Outer Dark (round 73; data/cosmos.ts says which hangs where): the GLSL that shaders/sky.ts takes in. Each feature is a function of the direction alone, so
  * it is the same from every place in its dimension and costs the sphere nothing but its own pixels, and each is scaled by its uniform, which render/sky.ts eases as a gate is
- * crossed. Gas behind the stars; a wall of storm on the horizon; black limbs and eyes overhead; a lattice of facets; a staff, its notes and rings; iridescent globes; a black
+ * crossed. Gas behind the stars; a wall of storm on the horizon; black limbs and eyes overhead; a scaffold of crystal hung overhead; a pipe's open end and the ribbons of sound that wind out of it; iridescent globes; a black
  * hole and its ring of fire. Where a feature draws a colour it keeps it pale or dim, so the post pass's 64 colours take it whole and no anomaly hue is made by accident. Render only.
  */
 
@@ -16,6 +16,8 @@ uniform float uStaff;
 uniform float uOrbs;
 uniform float uHole;
 uniform vec3 uAuroraTint;
+
+float skyPx; // how wide a pixel of this picture is, in radians: set first of all in main()
 
 // A circle of direction about the vertical, for noise that has no seam at the back of the sky.
 vec2 around(vec3 d) { return normalize(d.xz + 1e-4); }
@@ -69,36 +71,240 @@ vec3 canopy(vec3 d, float t, vec3 col) {
   return c;
 }
 
-// A lattice: the vault tiled in triangles that shrink toward the horizon, each its own pale tone, their edges thin lines of light. Time does not pass between them.
+// uLattice, THE GLASS ROOF (2026-12-24; no realm is named here: a comment in a shader is shipped, in the demo too): a net of clear panes, joint to joint, roofs the whole land over, and from its joints hang spires of crystal, each a true body of six sides cut to a
+// point: singly here, there in clusters like great lamps. All is seen in depth, a ray walked from joint to joint under the roof and then through it, so what is behind is seen through
+// what is before and the farthest of it goes into the pale air. Time does not pass there: only the eye moves in it. (Its unit is the way from joint to joint.)
+#define LAT_ROOF 3.1
+#define LAT_LONG 2.7
+#define LAT_AIR 0.052
+vec2 latSkew(vec2 p) { return vec2(p.x + p.y * 0.57735, p.y * 1.1547); }
+vec2 latPlace(vec2 q) { return vec2(q.x - q.y * 0.5, q.y * 0.86603); }
+// how far down the crystal hangs from a joint: nothing in the open places, long in the thick of a cluster
+float latLength(vec2 joint) {
+  vec2 p = latPlace(joint);
+  float mass = smoothstep(0.42, 0.8, vnoise(p * 0.42 + vec2(3.0, 41.0)) * 0.75 + 0.25 * vnoise(p * 1.1 + 17.0));
+  float h = hash(vec3(joint, 3.0));
+  return LAT_LONG * mass * (0.45 + 0.55 * h * h) * step(0.3, mass) + 1.1 * step(0.94, h) * step(mass, 0.3);
+}
+// one spire: the ray's way in and out of it (none: x > y), the face it goes in by, the one it comes out by, and how near an edge it goes in
+vec2 latSpire(vec3 rd, vec3 top, vec3 ax, float len, float wide, float seed, out vec3 nIn, out vec3 nOut, out float edge) {
+  vec3 b1 = normalize(cross(ax, vec3(0.31, 0.2, 0.93)));
+  vec3 b2 = cross(ax, b1);
+  float tIn = -1e5;
+  float tOut = 1e5;
+  nIn = nOut = vec3(0.0, -1.0, 0.0);
+  for (int k = 0; k < 12; k++) {
+    float side = float(k < 6 ? k : k - 6);
+    float an = side * 1.0472 + seed * 6.0;
+    float own = hash(vec3(side, seed, k < 6 ? 1.0 : 2.0));
+    vec3 n = normalize(b1 * cos(an) + b2 * sin(an) + ax * (k < 6 ? 0.05 : 0.26 + 0.24 * own));
+    float h = k < 6 ? wide * (0.78 + 0.34 * own) : len * dot(n, ax) - wide * 0.12 * own; // six sides drawn in a little toward the end, and the six of the point
+    float dn = dot(rd, n);
+    float t = (h + dot(top, n)) / (abs(dn) < 1e-5 ? 1e-5 : dn);
+    if (dn < 0.0) { if (t > tIn) { tIn = t; nIn = n; } }
+    else if (t < tOut) { tOut = t; nOut = n; }
+  }
+  edge = 1e5;
+  if (tIn < tOut) {
+    vec3 p = rd * tIn - top;
+    for (int k = 0; k < 12; k++) {
+      float side = float(k < 6 ? k : k - 6);
+      float an = side * 1.0472 + seed * 6.0;
+      float own = hash(vec3(side, seed, k < 6 ? 1.0 : 2.0));
+      vec3 n = normalize(b1 * cos(an) + b2 * sin(an) + ax * (k < 6 ? 0.05 : 0.26 + 0.24 * own));
+      float h = k < 6 ? wide * (0.78 + 0.34 * own) : len * dot(n, ax) - wide * 0.12 * own;
+      if (dot(n, nIn) < 0.9999) edge = min(edge, (h - dot(p, n)) / max(sqrt(1.0 - dot(n, nIn) * dot(n, nIn)), 0.05));
+    }
+  }
+  return vec2(tIn, tOut);
+}
 vec3 lattice(vec3 d, float t, vec3 col) {
-  vec2 p = d.xz / (d.y + 0.22) * 1.25;
-  vec2 q = vec2(p.x + p.y * 0.57735, p.y * 1.1547);
-  vec2 id = floor(q);
-  vec2 f = fract(q);
-  float low = step(f.x + f.y, 1.0);
-  float k = hash(vec3(id, low));
-  float edge = low > 0.5 ? min(min(f.x, f.y), 1.0 - f.x - f.y) : min(min(1.0 - f.x, 1.0 - f.y), f.x + f.y - 1.0);
-  float line = 1.0 - smoothstep(0.0, 0.04, edge);
-  vec3 facet = mix(vec3(0.5, 0.48, 0.62), vec3(0.95, 0.94, 1.0), k) * (0.1 + 0.1 * k + 0.04 * sin(t * 0.04 + k * 30.0));
-  float band = smoothstep(0.04, 0.3, d.y);
-  return col + (facet + vec3(0.85, 0.88, 1.0) * line * 0.22) * band;
+  float low = smoothstep(0.03, 0.12, d.y);
+  if (low <= 0.0) return col;
+  vec3 m = normalize(uMoonDir);
+  vec3 air = col;
+  vec3 lit = vec3(0.0);
+  float through = 1.0;
+  float roof = LAT_ROOF / d.y;
+  // under the roof: from joint to joint
+  float s = (LAT_ROOF - LAT_LONG) / d.y;
+  vec2 q0 = latSkew(vec2(0.37, 0.21)) + 0.5;
+  vec2 qd = latSkew(d.xz);
+  qd += vec2(lessThan(abs(qd), vec2(1e-4))) * 2e-4;
+  vec2 way = sign(qd);
+  vec2 cell = floor(q0 + qd * s);
+  for (int i = 0; i < 40; i++) {
+    if (s > roof || s > 30.0 || through < 0.04) break;
+    float len = latLength(cell);
+    vec2 foot = latPlace(cell + 0.5 - q0);
+    vec2 lay = d.xz / max(length(d.xz), 1e-4);
+    if (len > 0.05 && abs(foot.x * lay.y - foot.y * lay.x) < 0.46) {
+      for (int k = 0; k < 4; k++) { // the great one, and those that grew beside it
+        float fk = float(k);
+        vec3 h = vec3(hash(vec3(cell, 11.0 + fk)), hash(vec3(cell, 21.0 + fk)), hash(vec3(cell, 31.0 + fk)));
+        if (k > 0 && h.z * len < 0.32) continue;
+        float L = k == 0 ? len : len * (0.3 + 0.5 * h.z);
+        float wide = (k == 0 ? 0.045 + 0.055 * len : 0.032 + 0.045 * L) * (0.75 + 0.45 * h.y);
+        float turn = h.x * 6.2832 + fk * 2.1;
+        vec2 aside = vec2(cos(turn), sin(turn));
+        vec3 ax = normalize(vec3(aside * (k == 0 ? 0.04 : 0.07 + 0.11 * h.y), -1.0).xzy);
+        vec3 top = vec3(foot, LAT_ROOF).xzy + vec3(aside * (k == 0 ? 0.0 : 0.075 + 0.045 * len), 0.0).xzy;
+        vec3 nIn;
+        vec3 nOut;
+        float edge;
+        vec2 hit = latSpire(d, top, ax, L, wide, h.x + fk, nIn, nOut, edge);
+        hit.y = min(hit.y, roof);
+        if (hit.x >= hit.y || hit.x < 0.0) continue;
+        float w = skyPx * hit.x;
+        float cover = smoothstep(0.0, 3.0 * w, hit.y - hit.x) * min(1.0, wide / (w * 0.7)); // thin as it goes out of it by the side
+        vec3 p = d * hit.x - top;
+        float v = clamp(dot(p, ax) / L, 0.0, 1.0); // from the joint to the point
+        float key = max(dot(nIn, m), 0.0);
+        float back = max(dot(-nOut, m), 0.0); // what comes to it through the far side
+        float facing = clamp(-dot(d, nIn), 0.0, 1.0);
+        float fres = 0.04 + 0.96 * pow(1.0 - facing, 4.0);
+        vec3 r = reflect(d, nIn);
+        float glint = pow(max(dot(r, m), 0.0), 60.0);
+        float thick = 1.0 - exp(-(hit.y - hit.x) / wide * 0.55);
+        float inner = 0.5 + 0.5 * dot(nOut, vec3(0.6, 0.35, -0.7)); // the far facets, seen through the near
+        float flaw = smoothstep(0.52, 0.62, vnoise(vec2(dot(p, vec3(9.0, 2.0, 5.0)), v * L * 7.0) + h.xy * 30.0)); // a veil or two in the depth of it
+        vec3 hue = 0.94 + 0.06 * cos(6.2832 * (h.y + v * 0.35 + vec3(0.0, 0.3, 0.6)));
+        vec3 body = vec3(0.17, 0.165, 0.24) + vec3(0.66, 0.67, 0.76) * key + vec3(0.42, 0.41, 0.54) * inner * (0.35 + 0.65 * v) + vec3(0.2, 0.2, 0.26) * flaw * thick;
+        body += vec3(0.7, 0.7, 0.84) * (back * 0.55 + 0.55 * pow(max(dot(d, m), 0.0), 5.0) * (0.3 + 0.7 * v)); // and the moon behind it, all through it
+        body = body * hue * (0.66 + 0.85 * v * v) + mix(vec3(0.7, 0.68, 0.8), vec3(0.24, 0.22, 0.34), clamp(r.y, 0.0, 1.0)) * fres;
+        float ground = 1.0 - smoothstep(0.004 + 0.02 * wide, 0.004 + 0.02 * wide + 1.5 * w, edge); // where two faces meet
+        body = mix(body, vec3(0.86, 0.87, 1.0) * (0.5 + 0.5 * v + 0.3 * key), ground * 0.62);
+        float a = cover * clamp(0.62 + 0.3 * thick + 0.4 * fres + 0.25 * ground, 0.0, 0.97);
+        a *= smoothstep(0.0, 0.16, v + 0.02); // it grows out of the roof as frost does, from nothing
+        float seen = exp(-hit.x * LAT_AIR);
+        lit += through * (a * mix(air, body, seen) + cover * vec3(1.0, 0.98, 0.95) * glint * 1.1 * seen);
+        through *= 1.0 - a;
+      }
+    }
+    vec2 when = (cell + max(way, 0.0) - q0) / qd;
+    if (when.x < when.y) { s = when.x; cell.x += way.x; }
+    else { s = when.y; cell.y += way.y; }
+  }
+  // the roof, and another over it: panes that lie each a little out of true, their leads a hairline, their joints alight
+  for (int i = 0; i < 2; i++) {
+    float far = roof * (i == 0 ? 1.0 : 1.75);
+    float seen = exp(-far * LAT_AIR * 1.7) * (i == 0 ? 1.0 : 0.5);
+    if (through < 0.04 || seen < 0.02) break;
+    vec2 q = q0 + qd * far + (i == 0 ? vec2(0.5) : vec2(0.17, 0.83)); // (a joint is at the middle of a cell of the walk)
+    vec2 id = floor(q);
+    vec2 f = fract(q);
+    float turned = step(1.0, f.x + f.y);
+    vec3 e = turned < 0.5 ? vec3(f, 1.0 - f.x - f.y) : vec3(1.0 - f, f.x + f.y - 1.0);
+    float edge = min(e.x, min(e.y, e.z));
+    float w = skyPx * far / max(d.y, 0.12) * 0.5;
+    float h = hash(vec3(id, turned + 6.0 + float(i)));
+    vec3 n = normalize(vec3((h - 0.5) * 0.34, -1.0, (hash(vec3(id, turned + 9.0)) - 0.5) * 0.34));
+    float fres = pow(1.0 - clamp(-dot(d, n), 0.0, 1.0), 3.0);
+    float glow = pow(max(dot(refract(d, n, 0.97), m), 0.0), 14.0); // the moon's light, broken a little differently by each
+    float grade = 0.6 + 0.8 * dot(e, vec3(0.6, 0.1, 0.3));
+    float pane = (0.035 + 0.1 * h * h + 0.26 * fres * h) * grade * seen;
+    lit += through * (pane * vec3(0.78, 0.77, 0.92) + vec3(0.9, 0.9, 1.0) * glow * (0.12 + 0.3 * h) * seen);
+    through *= 1.0 - pane;
+    float lead = (1.0 - smoothstep(0.006, 0.006 + 1.4 * w, edge)) * min(1.0, 0.012 / w);
+    float joint = exp(-(1.0 - max(e.x, max(e.y, e.z))) * 30.0);
+    float a = clamp(lead * 0.34 + joint * 0.8, 0.0, 1.0) * seen;
+    lit += through * a * mix(vec3(0.6, 0.6, 0.74), vec3(1.0, 0.99, 1.0), joint);
+    through *= 1.0 - a;
+  }
+  return mix(air, lit + col * through, low);
 }
 
-// A staff: five thin lines across the dark, a note on them every twelfth of the way round that is lit in its turn, and rings of sound going out from a point of the sky.
+// uStaff, THE PIPE (2026-12-24): the end of a pipe, open and black, and the sound that comes out of it made light: five ribbons of five strings each wound out from its lip and over
+// the whole sky, the strings swinging in their standing waves, veils of paler light between them, and notes that ride them outward, each flaring in its turn and shaking the strings it
+// passes; behind them the gas itself stands in ripples. (r: the plane that a sphere is drawn on with every angle true, so a ribbon keeps its shape from the lip to the far side.)
 vec3 staff(vec3 d, float t, vec3 col) {
-  float lines = 0.0;
-  for (int i = 0; i < 5; i++) lines += 1.0 - smoothstep(0.0, 0.0045, abs(d.y - (0.16 + 0.07 * float(i))));
-  float az = atan(d.x, d.z);
-  float cell = floor(az / 0.5236);
-  float slot = fract(az / 0.5236) - 0.5;
-  float pitch = floor(hash(vec3(cell, 3.0, 1.0)) * 9.0);
-  float note = 1.0 - smoothstep(0.016, 0.026, length(vec2(slot * 0.5236 * 0.8, d.y - (0.12 + 0.035 * pitch))));
-  float beat = 0.5 + 0.5 * sin(t * 1.1 - cell * 0.9);
-  vec3 c = col + vec3(0.7, 0.75, 0.5) * (lines * 0.3 + note * (0.4 + 0.9 * beat));
-  vec3 centre = normalize(vec3(0.0, 0.45, 1.0));
-  float a = acos(clamp(dot(d, centre), -1.0, 1.0));
-  float ring = smoothstep(0.9, 1.0, 0.5 + 0.5 * sin(a * 52.0 - t * 2.2)) * exp(-a * 1.6) * (0.5 + 0.5 * sin(t * 1.1));
-  return c + vec3(0.62, 0.66, 0.42) * ring * 0.22;
+  vec3 c = normalize(vec3(0.0, 0.52, 1.0));
+  vec3 t1 = normalize(cross(vec3(0.0, 1.0, 0.0), c));
+  vec3 t2 = cross(c, t1);
+  float away = 1.0 + dot(d, c);
+  vec2 q = 2.0 * vec2(dot(d, t1), dot(d, t2)) / max(away, 0.02);
+  float r = length(q);
+  float phi = atan(q.y, q.x);
+  float u = log(max(r, 1e-3) / 0.11); // 0 at the lip
+  float band = smoothstep(0.02, 0.2, d.y);
+  float px = skyPx * (1.0 + r * r * 0.25) / max(r, 0.01); // a pixel, as a share of the way out
+  // the gas, standing in ripples about the mouth
+  float gas = fbm(q * (1.9 / (1.0 + 0.3 * r)) + vec2(u * 0.6, t * 0.02) + 7.0);
+  float wave = sin(u * 15.0 + 4.0 * (gas - 0.5) - t * 0.8);
+  float figure = 0.7 + 0.3 * cos(phi * 5.0 - u * 2.2 + 3.0 * gas);
+  col += vec3(0.42, 0.44, 0.24) * (0.45 + 0.55 * smoothstep(-0.7, 1.0, wave)) * figure * smoothstep(0.28, 0.75, gas) * exp(-r * 0.3) * 0.62 * step(0.0, u) * band;
+  vec3 near = vec3(1.0, 0.93, 0.66);
+  vec3 far = vec3(0.72, 0.84, 0.6);
+  vec3 tone = mix(near, far, smoothstep(0.5, 3.4, u));
+  vec3 light = vec3(0.0);
+  float out1 = smoothstep(0.0, 0.5, u);
+  for (int i = 0; i < 8; i++) { // five from the lip, and three that part from them further out
+    float fi = float(i);
+    float begun = i < 5 ? out1 : smoothstep(1.5, 2.5, u);
+    if (begun <= 0.0) continue;
+    float bend = 0.5 * sin(u * 0.9 + fi * 2.0 + t * 0.05) + 0.14 * sin(u * 2.3 - t * 0.11 + fi); // the ribbon wanders in the air
+    float dphi = phi - ((i < 5 ? fi * 1.2566 : fi * 2.0944 + 0.75) + 0.3 * sin(fi * 2.4) + 0.55 * u + bend + 0.4);
+    dphi = atan(sin(dphi), cos(dphi));
+    float w = dphi * 0.86; // across it
+    if (abs(w) > 0.55) continue;
+    float twist = 0.62 + 0.38 * sin(u * 1.35 + fi * 1.9 + t * 0.07); // it turns as it goes: now flat to the eye, now nearly on edge
+    float stave = w / twist;
+    // the notes that ride it
+    float U = u * 2.6 - t * 0.16 + fi * 7.3;
+    float shake = 0.0;
+    for (int k = 0; k < 2; k++) {
+      float V = U + 0.5 * float(k);
+      float id = floor(V);
+      float f = fract(V) - 0.5;
+      float h = hash(vec3(id, fi, float(k) + 2.0));
+      if (h < 0.35) continue;
+      float line = (floor(hash(vec3(id, fi + 4.0, float(k))) * 9.0) - 4.0) * 0.0375;
+      float beat = pow(0.5 + 0.5 * sin(t * 1.3 - id * 1.7 + fi * 2.0), 3.0);
+      float run = f / 2.6; // along the ribbon, in the same measure as across it
+      vec2 q2 = vec2(run, stave - line);
+      float dist = length(q2 * vec2(1.0, 1.25));
+      float core = 1.0 - smoothstep(0.009, 0.009 + max(2.0 * px / twist, 0.007), dist);
+      float ends = 1.0 - smoothstep(0.36, 0.5, abs(f)); // gone before its own stretch of the ribbon is
+      float tail = exp(-abs(stave - line) / 0.0065) * exp(run * 15.0) * step(run, 0.0) * 0.55;
+      light += (near * (core * (0.75 + 1.5 * beat) + exp(-dist * 34.0) * (0.2 + 0.75 * beat)) + tone * tail * (0.4 + 0.8 * beat)) * ends * begun;
+      shake += exp(-run * run * 90.0) * (0.25 + beat) * ends;
+    }
+    // the strings
+    float fade = 1.0 - smoothstep(0.42, 0.55, abs(w));
+    for (int k = 0; k < 5; k++) {
+      float fk = float(k) - 2.0;
+      float swing = (0.0045 + 0.014 * shake) * sin(u * (17.0 + 2.0 * fk) + fk) * cos(t * (3.1 + 0.4 * fk) + fi * 2.0) + 0.012 * sin(u * 3.1 + fk * 0.9 + t * 0.23 + fi);
+      float dw = abs(stave - fk * 0.075 - swing);
+      float hair = 0.0032;
+      float wide = hair + px / twist;
+      float core = (1.0 - smoothstep(0.0, wide, dw)) * min(1.0, 1.6 * hair / (px / twist) + 0.25);
+      float strength = 0.35 + 0.65 * smoothstep(0.25, 0.75, vnoise(vec2(u * 2.2 - t * 0.12, fk * 3.1 + fi * 11.0))); // it is light, not wire: it comes and goes along itself
+      light += tone * (core * 1.15 + exp(-dw / 0.014) * 0.34) * strength * fade * begun;
+    }
+    // the veil between them, in folds
+    float fold = fbm(vec2(u * 3.2 - t * 0.05 + fi * 5.0, stave * 2.2 + 0.35 * sin(u * 4.0 + t * 0.1)));
+    float veil = (1.0 - smoothstep(0.12, 0.34, abs(stave))) * smoothstep(0.22, 0.75, fold) / (0.45 + twist);
+    light += mix(tone, vec3(0.5, 0.46, 0.3), 0.35) * veil * 0.95 * fade * begun;
+  }
+  light *= 0.95 + 0.25 * smoothstep(2.0, 4.0, r); // (its far side is as full of it)
+  col += light / (1.0 + 0.3 * light) * band; // where two cross they do not burn out
+  // the mouth itself: a lip that catches the light, the bore going away behind it ring within ring, and the glow of what is played there
+  col += vec3(0.62, 0.6, 0.34) * exp(-max(r - 0.11, 0.0) * 8.0) * 0.42 * step(0.0, u);
+  if (r < 0.17) {
+    vec2 deep = q / 0.11;
+    float inside = 1.0 - smoothstep(1.0 - 1.5 * px, 1.0 + 1.5 * px, r / 0.11);
+    vec3 bore = vec3(0.012, 0.014, 0.01);
+    for (int k = 1; k < 6; k++) {
+      float R = pow(0.76, float(k));
+      vec2 off = deep - vec2(0.1, 0.16) * (1.0 - R); // the bore runs a little aslant
+      float ring = exp(-pow((length(off) - R) / 0.035, 2.0));
+      bore += vec3(0.75, 0.7, 0.4) * ring * pow(0.72, float(k)) * (0.6 + 0.4 * sin(t * 1.3 - float(k) * 1.2)) * (0.6 + 0.4 * dot(normalize(off + 1e-4), vec2(0.4, 0.9)));
+    }
+    col = mix(col, bore, inside);
+    float lip = exp(-pow((r / 0.11 - 1.03) / max(0.07, 1.4 * px), 2.0));
+    col += near * lip * (0.55 + 0.4 * dot(normalize(deep), vec2(-0.5, 0.86)));
+  }
+  return col;
 }
 
 // Globes: nine of them, slow in their orbits, each a clear sphere with a film on it that runs through the colours of oil.
