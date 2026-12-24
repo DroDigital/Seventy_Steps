@@ -108,7 +108,7 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   tritons: "The sportive tritons of Nodens' train. Their conches gave weird blasts when he came to the strange high house in the mist, and the tunes, they say, were learned from the Elder Ones.", // (2026-12-24, Phase 21 decision 10: the tale's words)
   cats_of_ulthar: 'The cats of Ulthar, where no man may kill a cat. The old cotter and his wife did, until the night there was not a cat to be found in the town. They remember a kindness as long as an injury.',
   pickman: 'Richard Upton Pickman, painter of Boston, who is now one of the things he painted. He sits on a gravestone stolen from the Granary Burying Ground, commands a good many ghouls, and still remembers a little English.',
-  nasht_kaman_thah: "Nasht and Kaman-Thah, priests of Ulthar's Temple of the Elder Ones, who know the way to the Onyx Castle and will say if asked politely, and in the right order.",
+  nasht_kaman_thah: 'Nasht and Kaman-Thah, the bearded priests of the cavern of flame, at the foot of the seventy steps. They will tell you that no man knows where unknown Kadath lies, and that to look for it will be the death of your soul.',
   algol_light_being: 'The Brother of Light comes to sleepers in their deepest dreams, a being of liquid light, with no malice. If anything it is curious about the human mind.',
   yithian_archivist: 'An archivist of the Great Race, set to keep the Archives, with the gentle manner of one who has seen every age of the Earth and found them equally interesting.',
 };

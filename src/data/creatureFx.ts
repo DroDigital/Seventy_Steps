@@ -17,7 +17,11 @@ const BY_PALETTE: Readonly<Record<string, FxStyle>> = {
   charcoal: 'burn', rust: 'burn',
 };
 
-export function deathStyle(def: Pick<EntityDef, 'tier' | 'sprite' | 'assembly'>): FxStyle {
+/** Whose going is the tale's and not their matter's: the pillar of flame takes its two priests, white wool and all (2026-12-24, Phase 21c). None in the demo, which has neither. */
+const BY_ID: Readonly<Record<string, FxStyle>> = __DEMO__ ? {} : { nasht_kaman_thah: 'burn' };
+
+export function deathStyle(def: Pick<EntityDef, 'tier' | 'sprite' | 'assembly'> & { id?: string }): FxStyle {
+  if (def.id && BY_ID[def.id]) return BY_ID[def.id];
   if (def.tier === 'great_old_one' || def.tier === 'outer_god') return 'shatter';
   if (def.sprite?.silhouette === 'spectre' || def.sprite?.outside) return 'shatter';
   return BY_PALETTE[def.sprite?.palette ?? def.assembly?.palette ?? 'flesh'] ?? 'crumble';
@@ -140,6 +144,7 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   cats_of_ulthar: 0.2, // a brown tabby with a pale chin: brown by moon, not violet (2026-12-24, Phase 21b)
   tritons: 0.2, // warm brown skin, a blue tail pearl down its front, a cream and rose shell: each keeps its own colour by moon (2026-12-24, Phase 21a)
   nodens: 0.2, // grey sea-worn flesh, a bone beard, a pearl shell and slate dolphins: grey by moon rather than violet (2026-12-24, Phase 21a)
+  nasht_kaman_thah: 0.2, // undyed cream wool, walnut wool, brown skin and brick-red leather: each keeps its own colour by moon (2026-12-24, Phase 21c)
   zoog: 0.2, // slick dark brown hide and amber eyes: stays brown by moon rather than sinking to black-violet beside its rust sprite (2026-12-21, Phase 16a)
   star_spawn: 0.24, // grey-green octopus skin, cream undersides: stays a wet green by moon rather than washing blue (2026-12-22, Phase 17a)
   ghatanothoa: 0.2, // slate-grey wrinkled hide, plum in the folds, mauve at the tentacles' ends: stays a dead slate and plum by moon rather than washing violet all over (2026-12-22, Phase 17b)

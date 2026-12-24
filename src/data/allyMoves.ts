@@ -68,4 +68,15 @@ export const ALLY_MOVES = {
     pickman_javelin: own('projectile', { windup: 48, active: 1, recovery: 40, power: 0.9, poise: 0.6, range: [4, 17], bolts: { speed: 12, radius: 0.28, at: [-0.1, 1.6, 1.62] }, by: 'handR', from: 'spearTip' }, 'He sights along the javelin like a man measuring with a pencil, and throws. He was always exact.'),
     pickman_meep: own('eruption', { windup: 46, active: 1, recovery: 38, power: 0.4, poise: 0.6, range: [2.4, 14], marks: { count: 3, ring: [0.4, 1.1], delay: 42, stagger: 10, radius: 0.6, look: 'javelin' }, by: 'head', from: 'mouth' }, 'A brisk meep, and three javelins come down out of the dark, from ghouls nobody sees. They know you for his friend.'),
   },
+  // Nasht and Kaman-Thah (The Dream-Quest: "the bearded priests Nasht and Kaman-Thah, whose cavern-temple with its pillar of flame lies not far
+  // from the gates of the waking world"; docs/creature_models/nasht_kaman_thah.md). No weapon, no blow of the body and no chain: the pillar's
+  // fire answers them. It goes from Nasht's palm (`nasht_flame`), stands up at Kaman-Thah's arms (`nasht_pillar`), opens low about the two of them
+  // (`nasht_ward`) and carries them (`nasht_step`); their four palms together turn back what comes on (`nasht_palms`).
+  nasht_kaman_thah: {
+    nasht_flame: own('projectile', { windup: 44, active: 1, recovery: 36, power: 0.9, poise: 0.5, range: [2.8, 18], bolts: { speed: 10, radius: 0.36, at: [0.21, 1.33, 0.57] }, by: 'nasht', from: 'palmNasht' }, "Nasht opens his hand, and a tongue of the pillar's flame goes out from it, unhurried. Keep out of its line."),
+    nasht_pillar: own('great_mark', { windup: 48, active: 1, recovery: 40, power: 0.75, poise: 1, range: [2.8, 16], marks: { count: 1, delay: 44, radius: 1.2, look: 'flame' }, by: 'kaman', from: 'kaman' }, 'Kaman-Thah lifts both arms, and a pillar of flame stands up under the enemy. Hold them there, and step back.'),
+    nasht_ward: own('aoe_ring', { windup: 38, active: 6, recovery: 34, power: 0.9, poise: 1.4, range: [0, 2.2], reach: 0, radius: 1.9, height: 0.4, arc: [180, -180], by: 'nasht' }, 'They turn back to back and lower their hands, and low fire opens round them. It is for what came too near, not for you.'),
+    nasht_palms: own('wind_push', { windup: 40, active: 8, recovery: 30, power: 0.4, poise: 2, range: [0, 3.3], reach: 2, radius: 1, height: 0.6, arc: [45, -45], push: 3, by: 'palms', from: 'palms' }, 'Four palms come up together, and what is before them is put gently back, as they would turn a dreamer round.'),
+    nasht_step: own('teleport', { windup: 24, active: 1, recovery: 22, range: [6, 30], by: 'nasht' }, 'The flame takes them, and sets them down at your back. They would rather you had turned round yourself.'),
+  },
 } as const satisfies OwnTable;

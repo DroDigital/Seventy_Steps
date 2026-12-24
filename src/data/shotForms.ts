@@ -98,7 +98,7 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   whisperer: one('ripple'), // a voice's ripple: the pulse its hand points, the speech machine's three words (2026-12-14, Phase 12: it was Akeley's wax cylinder)
   terrible_old_man: one('coin'), // the old Spanish gold he sold for the things that he feared
   zkauba: { ...one('cipherhook'), among: ['cipherhook', 'cipherfork', 'ciphereye'] }, // the Silver Key is "covered from end to end with hieroglyphs of the most bizarre description": its signs, cut out of light, no two in a row the same (2026-12-23, Phase 19a: it was a small key each, and he has the one and never lets it go)
-  nasht_kaman_thah: one('brand'), // the torches of the Cavern of Flame
+  nasht_kaman_thah: { ...one('flame'), hues: { nasht_flame: [1, 0.72, 0.34] } }, // "whose cavern-temple with its pillar of flame lies not far from the gates of the waking world": a tongue of that pillar (2026-12-24, Phase 21c; it was a torch, and the tale gives them none)
   // the night
   lilith: one('crescent'), // the Black Moon
   zann_window_thing: one('note'), // a note of the viol that held it back

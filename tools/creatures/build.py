@@ -127,12 +127,12 @@ def build_mesh(mod, work, alt=None):
         bi[shared, 0], bi[shared, 1] = two[shared, 0, 0], two[shared, 1, 0]
         bw[shared, 0], bw[shared, 1] = two[shared, 0, 1], two[shared, 1, 1]
         owner[rigid] = fix[rigid]
-        seen, facing = p, smooth
-        if getattr(mod, 'SHADED_CARRIED', False):  # (a body carried far from how it was made, its arms folded: its shade is of the pose it stands in)
+        open_ = mesh_ops.occlusion(p, smooth, tris)
+        if getattr(mod, 'SHADED_CARRIED', False):  # (a body carried far from how it was made, its arms folded: what is open to the light as made or as carried is not dark in the other)
             rot, pos, _ = mod.solve(sk, mod.base(sk))
             seen = sk.skin(p, bi, bw, sk.skin_matrices(rot, pos))
-            facing = mesh_ops.normals(seen, tris)
-        ao = 0.5 + 0.5 * mesh_ops.occlusion(seen, facing, tris)  # (half of it: the texture carries its own shade, and the game's lights the rest)
+            open_ = np.maximum(open_, mesh_ops.occlusion(seen, mesh_ops.normals(seen, tris), tris))
+        ao = 0.5 + 0.5 * open_  # (half of it: the texture carries its own shade, and the game's lights the rest)
         ao[rigid] = np.maximum(ao[rigid], 0.75)
         source, uv, out_tris = mesh_ops.split_corners(p, tris, cuv)
         lods.append({'pos': p[source], 'nrm': smooth[source], 'uv': uv, 'ao': ao[source], 'bi': bi[source], 'bw': bw[source],

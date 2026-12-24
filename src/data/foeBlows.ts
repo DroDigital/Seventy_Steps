@@ -93,7 +93,7 @@ export const FOE_BLOWS: Readonly<Record<string, FoeBlow>> = {
   shantak: blow('rake', 'flutter', 'dust', [0xd1f0c5, 0x65ad87, 0x302357]), // the scaled horse-headed bird of the Plateau, it dives and rakes: wings turning, grit from the stone; sea-stone green to indigo
   being_of_ib: blow('plume', 'settle', 'spore', [0xe6f0c5, 0x67a365, 0x234e57]), // Sarnath's old gelatinous things, it spits and bites: a plume of spores settling; mould green to deep teal
   nodens: blow('swirl', 'bloom', 'mote', [0xc5e7f0, 0x7c88d6, 0x275c61], 'glint'), // ally; the lord of the great abyss (its own blows since 2026-12-24, OWN_BLOWS): a swirl, a glint; silver-blue to abyssal teal
-  nasht_kaman_thah: blow('sigil', 'bloom', 'ember', [0xc5dcf0, 0x8b77d9, 0x522718], 'swirl'), // ally; two priests who send and are gone: a sigil that blooms, a swirl where they step, rite-embers; violet to coal
+  nasht_kaman_thah: blow('sigil', 'bloom', 'ember', [0xf0ddc5, 0xd98048, 0x572746], 'swirl'), // ally; the priests of the cavern of flame (their own blows since 2026-12-24, OWN_BLOWS): a sign that kindles, a swirl where they step, embers; pale flame through amber to a dark plum (it was violet, and their fire is a fire)
   cats_of_ulthar: blow('eye', 'snap', 'down', [0xdaf0c5, 0x65a870, 0x235755], 'jaws'), // ally; the avenging cats (their own blows since 2026-12-24, OWN_BLOWS): an eye opening in the dark, jaws at the wound, fur; cat-eye green to deep teal
   pickman: blow('dash', 'drag', 'ash', [0xf0d1c5, 0xbd6d8b, 0x235727], 'rake'), // ally; the painter turned ghoul, a hand that draws the blow (his own since 2026-12-24, OWN_BLOWS): ticks like charcoal strokes, claws at the wound (his teeth are the last of a chain's), grave ash; madder rose to bottle green
   // K'n-yan and the Mound (the blue-lit dark under the earth)
@@ -532,6 +532,13 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     pickman_thrust: mine('pickman', 'dash', 'snap', 'dust', 'glint'), // the point at the length of his arm
     pickman_javelin: mine('pickman', 'glint', 'snap', 'none', 'dash'), // the point where it goes in
     pickman_meep: mine('pickman', 'dash', 'settle', 'dust', 'ripple'), // the javelins standing in the ground
+  },
+  nasht_kaman_thah: {
+    nasht_flame: mine('nasht_kaman_thah', 'plume', 'snap', 'ember'), // the tongue, where it goes in
+    nasht_pillar: mine('nasht_kaman_thah', 'plume', 'settle', 'ember', 'ripple'), // the pillar standing, and the ground lit under it
+    nasht_ward: mine('nasht_kaman_thah', 'ripple', 'bloom', 'ember', 'plume'), // low fire opening round them
+    nasht_palms: mine('nasht_kaman_thah', 'swirl', 'bloom', 'none'), // no fire in it: a turning of the air
+    nasht_step: mine('nasht_kaman_thah', 'plume', 'drag', 'ember', 'swirl'), // one upright tongue, and gone
   },
 };
 

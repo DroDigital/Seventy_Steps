@@ -432,3 +432,9 @@ now. Of every other model it means what it says.
   01a2a8b1-66ad-7889-81e0-0132dcb522a9; not rigged by Tripo), and the javelin the man of Leng's spear (above); worn in Tripo's
   own textures, baked here; its fingers and jaw parted, its skeleton, weights, clips, blows and hurt bake made in this repository
   (docs/creature_models/pickman.md).
+- `nasht_kaman_thah.s7m` (Phase 21c, 2026-12-24): the priests Nasht and Kaman-Thah generated with Tripo AI on the author's account
+  from the sheet's prompts (text to model; Nasht task 01a2a91d-5812-7101-a451-d741847268a4, gen `nasht-a2`; Kaman-Thah task
+  01a2a91d-5bac-705f-8d72-35b914e876eb, gen `kaman-a2`; their crowns of two takes, tasks 01a2a919-8060-7ead-b806-f3f136ac65a1
+  and 01a2a91d-5f15-7e5d-ad99-ca6f34a213ce; not rigged by Tripo), worn in Tripo's own textures, baked here; sleeves, beards and
+  robes parted, their skeletons, weights, clips, blows and hurt bake made in this repository
+  (docs/creature_models/nasht_kaman_thah.md).

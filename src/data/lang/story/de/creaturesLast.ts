@@ -204,7 +204,7 @@ export const DE_CREATURESLAST: StoryTable = {
   nasht_kaman_thah: {
     "Nasht & Kaman-Thah": "Nasht & Kaman-Thah",
     "The Dream-Quest of Unknown Kadath": "Die Traumsuche nach dem unbekannten Kadath",
-    "Nasht and Kaman-Thah, priests of Ulthar's Temple of the Elder Ones, who know the way to the Onyx Castle and will say if asked politely, and in the right order.": "Nasht und Kaman-Thah, Priester von Ulthars Tempel der Älteren, die den Weg zur Onyxburg kennen und ihn verraten, wenn man höflich fragt, und in der richtigen Reihenfolge.",
+    "Nasht and Kaman-Thah, the bearded priests of the cavern of flame, at the foot of the seventy steps. They will tell you that no man knows where unknown Kadath lies, and that to look for it will be the death of your soul.": "Nasht und Kaman-Thah, die bärtigen Priester der Flammenhöhle am Fuß der siebzig Stufen. Sie werden euch sagen, dass kein Mensch weiß, wo das unbekannte Kadath liegt, und dass es der Tod eurer Seele sein wird, danach zu suchen.",
   },
   algol_light_being: {
     "The Brother of Light": "Der Bruder des Lichts",

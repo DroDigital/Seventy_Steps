@@ -542,6 +542,11 @@ New work adds its line here, not to CLAUDE.md.
   meets a trunk. Pickman, `pickman_*.py`: `pickman` the table, `_body` his fingers parted and his jaw cut free, `_spear` the
   javelin, `_rig` how a biped holds a shaft, `_hold` a hand and a point brought to a place within what a wrist can do, `_pose`,
   `_clips`, `_blows` by hand, `_throws` from afar, `_fall`, `_paint`. `src/data/hurt/shapes/{cats_of_ulthar,pickman}.ts`.
+- 2026-12-24, Phase 21c, the priests Nasht and Kaman-Thah, two men on one body. `tools/creatures/creatures/nasht_kaman_thah.py` the
+  table, `_paint` the page; `priests_plan` where each stands and what he measures, `_pieces` the Tripo men and crowns parted and
+  joined, `_whole` one body of them, `_skin` which bone holds which point, `_rig` a man solved in his own frame (and his folded
+  arms, which ride his breast), `_pose` how they stand and what a hand is set to, `_clips`, `_blows`, `_fall`.
+  `src/data/hurt/shapes/nasht_kaman_thah.ts`.
 - 2026-12-21, Phase 16 on paper, the Dreamlands. [The review](CREATURE_REVIEWS.md#phase-16-decisions) covers §§50–65, the
   twelve standard movesets and the four boss tables.
   `docs/creature_models/{ghast,zoog,night_gaunt,moon_beast,man_of_leng,cat_from_saturn,wamp,gnorri,being_of_ib,gug,dhole,shantak}.md`

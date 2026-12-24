@@ -1,7 +1,7 @@
 /**
  * What gathers in the air, on the water or over the sky as one of a horror's blows winds up, besides its element's own matter (2026-12-22,
- * Phase 16d: docs/CREATURE_REVIEWS.md §64 and §65, "re-stage"). By move, in its frames; the tale's own word stands beside each. None in the
- * demo, which has neither horror. `render/blowAir.ts` draws the streams, `render/eclipse.ts` the dark. Data only: no Three.js.
+ * Phase 16d: docs/CREATURE_REVIEWS.md §64 and §65, "re-stage"; and an ally's, §87). By move, in its frames; the tale's own word stands beside each. None in the demo,
+ * which has none of them. `render/blowAir.ts` draws the streams, `render/eclipse.ts` the dark. Data only: no Three.js.
  */
 
 import type { Vec3 } from './tuning';
@@ -33,6 +33,8 @@ export const BLOW_STREAMS: Readonly<Record<string, BlowStream>> = __DEMO__
       bokrug_doom: { frames: [2, 86], per: 1.7, ring: [12.5, 2.4], up: [0.12, 0.5], rise: 0, turn: 0.16, life: [1.1, 1.7], size: [0.5, 1.05], grow: 0.5, rgb: [0.62, 1, 0.74], end: [0.14, 0.5, 0.34], alpha: 0.9, shape: 'wisp', glow: true, light: { strength: 0.9, reach: 6 } },
       // "In cloud-ships the gods are wont to travel", "casting pale vapours over the slopes" ("The Other Gods"): it gathers at the hem until it is gone, and comes down out of it
       greatones_cloud: { frames: [2, 31], per: 1.8, ring: [2.3, 0.7], up: [0.05, 0.9], rise: 0.9, turn: 0.4, life: [0.5, 0.9], size: [0.7, 1.3], grow: 1.7, rgb: [0.6, 0.62, 0.7], end: [0.4, 0.42, 0.51], alpha: 0.42, shape: 'puff', glow: false, left: 20 },
+      // "whose cavern-temple with its pillar of flame lies not far from the gates of the waking world" (The Dream-Quest): the pillar's fire comes in about the two priests, stands as high as they do, and they are not there; and they are, elsewhere, as it goes down (an ally's blow, not a horror's)
+      nasht_step: { frames: [2, 24], per: 2.6, ring: [1.5, 0.3], up: [0.02, 0.35], rise: 2.6, turn: 0.3, life: [0.35, 0.6], size: [0.3, 0.6], grow: 0.5, rgb: [1, 0.72, 0.34], end: [0.62, 0.16, 0.05], alpha: 0.8, shape: 'wisp', glow: true, light: { strength: 0.8, reach: 6 }, left: 26 },
     };
 
 /** The dark that comes over the moon and the sky for a blow, and holds until the last of what it called down has fallen. */

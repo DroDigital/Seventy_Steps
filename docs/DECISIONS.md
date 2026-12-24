@@ -6085,3 +6085,29 @@ The author: *“yithian blood should be like the tale”*, whose words are “de
   they first were, the shape the blows are read against was nobody’s in particular (`tests/hurtShapes.test.ts`).
 - Both stay with the voices they had. Their blows sound from sounds already in the game; no recording was made. Two field notes were
   corrected in the four languages, as the sheets proposed.
+
+### Phase 21c — the priests Nasht and Kaman-Thah built (2026-12-24)
+
+- Built on the author’s “automatically continue with the remaining models when finished”. Drawn as their sprite in play until
+  the look is approved, as the other allies are.
+- **One body, two men.** The game knows one capsule, one bar of health and one death. The model is two skeletons in one file,
+  each solved in his own frame, so either can turn, kneel or be struck without the other.
+- **Tripo’s highlights stay** on both men and on the crowns. Kaman-Thah came pale and his robe violet: his skin takes Nasht’s
+  brown and his robe the walnut asked for, each place as light as it was. The two takes of the crown are brought to one red.
+- **Their whites are let down as a whole**, not evened: wool, beards and linen came as white as paper, and the moon burnt
+  them out, folds and all. Each is brought in one measure to the lightness of the game’s other pale cloth, so its own
+  highlights show. Kaman-Thah’s hands came lighter than his face, and are brought to it. By moon they keep most of their own
+  colour (tone share 0.2, `creatureFx.ts`).
+- **Their shins stop 25 cm above the ground**, under the skirts, which never lift so far: longer, they showed through the cloth.
+- **One root for two bodies**: the game asks one root of a model’s parts, so what both stand on is told as Nasht’s.
+- **The crowns have no curl.** Neither take of the pshent had one, and the third try was refused for want of credits on the
+  service. No part is modelled in code, so it is left out and said on the sheet.
+- **Folded arms ride the breast** (`ride<side>`, `priests_rig.py`): hands kept in the sleeves are placed from the chest and not
+  from the ground, so a bow or a stride no longer puts them through the belly, and what swings is only the little they lag.
+- The four palms are picked from 0 to 3.3 m, where they reach, not to 4 as on paper. The fire of their step is the game’s own.
+- Where the two take hold of one another they touch: Nasht’s hand lies on Kaman-Thah’s sleeve as he is rocked, and at the end
+  Kaman-Thah kneels against him. The death is not held to the self-hit gate (the author’s rule of 2026-12-20).
+- They bleed nothing, as before (`gore.ts`), and their blows sound from sounds already in the game; no
+  recorded line changed. The figure that speaks in the cavern
+  (`src/render/npcFigures.ts`) keeps its staff until the model stands there.
+- `tests/modelDrapeBuilt.test.ts` read only a model's first garment; it now judges every one, since the priests are two robed men in one model. Both robes keep their legs in every clip.

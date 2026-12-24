@@ -139,6 +139,13 @@ export const DE_BLOWS: StoryTable = {
     "He sights along the javelin like a man measuring with a pencil, and throws. He was always exact.": "Er visiert über den Wurfspieß wie einer, der mit dem Bleistift Maß nimmt, und wirft. Genau war er schon immer.",
     "A brisk meep, and three javelins come down out of the dark, from ghouls nobody sees. They know you for his friend.": "Ein munteres Miepen, und drei Wurfspieße fallen aus dem Dunkel, von Ghulen, die niemand sieht. Sie kennen euch als seinen Freund.",
   },
+  nasht_kaman_thah: { // (2026-12-24, Phase 21c)
+    "Nasht opens his hand, and a tongue of the pillar's flame goes out from it, unhurried. Keep out of its line.": "Nasht öffnet die Hand, und eine Zunge von der Flamme der Säule geht von ihr aus, ohne Eile. Bleibt aus ihrer Bahn.",
+    "Kaman-Thah lifts both arms, and a pillar of flame stands up under the enemy. Hold them there, and step back.": "Kaman-Thah hebt beide Arme, und unter dem Feind steht eine Flammensäule auf. Haltet ihn dort fest, und tretet zurück.",
+    "They turn back to back and lower their hands, and low fire opens round them. It is for what came too near, not for you.": "Sie stellen sich Rücken an Rücken und senken die Hände, und ringsum öffnet sich niedriges Feuer. Es gilt dem, was zu nahe kam, nicht euch.",
+    "Four palms come up together, and what is before them is put gently back, as they would turn a dreamer round.": "Vier Handflächen heben sich zugleich, und was vor ihnen steht, wird sanft zurückgeschoben, wie sie einen Träumer umkehren ließen.",
+    "The flame takes them, and sets them down at your back. They would rather you had turned round yourself.": "Die Flamme nimmt sie und setzt sie hinter euch wieder ab. Lieber wäre ihnen, ihr wärt selbst umgekehrt.",
+  },
   algol_light_being: {
     "The Brother of Light burns what stands in its way. It is no foe of yours; keep out of the line of its light.": "Der Bruder des Lichts verbrennt, was ihm im Weg steht. Er ist nicht euer Feind; bleibt aus der Bahn seines Lichts.",
   },

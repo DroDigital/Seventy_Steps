@@ -1,6 +1,6 @@
 # 87. Nasht and Kaman-Thah
 
-[Phase 21 review](../CREATURE_REVIEWS.md#phase-21-decisions) · `nasht_kaman_thah` · ally · `ally` · design for review
+[Phase 21 review](../CREATURE_REVIEWS.md#phase-21-decisions) · `nasht_kaman_thah` · ally · `ally` · built (Phase 21c, 2026-12-24); their sprite is drawn until the author has seen the model
 
 [The Dream-Quest of Unknown Kadath](https://www.hplovecraft.com/writings/texts/fiction/dq.aspx) opens with them. They
 are “the bearded priests Nasht and Kaman-Thah, whose cavern-temple with its pillar of flame lies not far from the gates
@@ -64,17 +64,18 @@ exception, since they are priests, hold off at 5–10 m, and the tale gives them
 | Move | Pick | Reach | Radius | Height | Arc | Travel |
 |---|---:|---:|---:|---:|---:|---:|
 | `nasht_ward` | 0–2.2 | 0.00 | 1.90 | 0.40 | 180° to −180° | — |
-| `nasht_palms` | 0–4 | 2.00 | 1.00 | 0.60 | 45° to −45° | — |
+| `nasht_palms` | 0–3.3 | 2.00 | 1.00 | 0.60 | 45° to −45° | — |
 
 The data’s own reach; the game scales it by `k`. `nasht_flame` picks 2.8–18, 10 m/s, radius 0.36; `nasht_pillar` picks
-2.8–16, 1 mark under the target, radius 1.2, falling 44 frames after; `nasht_palms` picks 0–4, push 3 m; `nasht_step`
+2.8–16, 1 mark under the target, radius 1.2, falling 44 frames after; `nasht_palms` picks 0–3.3, push 3 m; `nasht_step`
 picks 6–30. `k` is 1.137. The mark look `flame` exists. `allyTrail.ts` asks for a move named `teleport`; it must ask for
 a move whose base is, or they will no longer step after the investigator down the stairs (`tests/cavernPriests.test.ts`,
 `tests/slumberRealm.test.ts`).
 
 ## Invented, fitting
 
-Which is which, their ages and the cut of their robes. That the pillar’s fire obeys them. That they fight at all.
+Which is which, their ages and the cut of their robes. That the pillar’s fire obeys them. That they fight at all. That Nasht
+is the younger, and how they catch and hold one another.
 
 ## Page and paint
 
@@ -85,13 +86,149 @@ for 512. Two Tripo bodies and one pshent, laid twice.
 Studied for the crown: the [drawing](https://en.wikipedia.org/wiki/Pschent) of the pshent’s two parts, and the granite
 head of Amenhotep III there, for how it sits on a brow.
 
-Draft Tripo prompts
+## Tripo
 
-> *Nasht.* One old priest seen whole from the front, long white beard, lined brown face, kind and grave, bald under a
-> close cloth, long plain undyed cream wool robe to the ground with wide sleeves, hands open at his sides, sandals.
-> Realistic. No hood, no staff, no jewellery, no crown, no base.
+Six generations settled and a seventh refused: text to model, family `hd`, `v3.5-20261108`, textured, unrigged; each prompt sent
+exactly as it stands here. Two men and one crown, laid twice.
 
-> *Kaman-Thah.* The same, a stouter man, short iron-grey beard, a walnut-brown robe.
+**Nasht, built: `s21c-nasht-a2-20261224`**, task `01a2a91d-5812-7101-a451-d741847268a4`, model
+`01a2a91e-ce91-769e-bc58-4e441f6b531d`: lean, brown, lined and kind, the long white beard, the cream robe.
 
-> *The pshent.* One ancient Egyptian double crown alone, a tall white bulb set inside a red cap with a high straight
-> back and a thin curl in front, dull painted leather, worn edges. No gold, no cobra, no head, no base.
+> A rigging reference model of one very old, gentle, learned man of ancient Egypt, full figure, standing upright,
+> facing straight ahead, perfectly left-right symmetric. He is tall and thin with narrow sloping shoulders, about
+> seven and a half heads high. His skin is dark brown, dry and deeply lined; his face is long and hollow-cheeked with
+> a high domed brow, heavy sad eyelids, thin raised white eyebrows, a long narrow nose and a calm, kind, sorrowful
+> look; mouth closed. A long soft white beard, thin and wavy, falls to the middle of his breast. His head is
+> completely shaved and bare. He wears one simple ancient collarless tunic-robe of heavy undyed cream wool with a
+> plain round neck opening close to the throat, falling straight and loose in long vertical folds from the shoulders
+> to the ground, a narrow plain cloth sash at the waist, the hem scorched brown; wide straight sleeves to the wrist.
+> His arms are lowered, slanting down and out from the shoulders at forty-five degrees, hands level with his hips and
+> clear of the robe, bare thin old brown hands open and relaxed with four separate fingers and a thumb, palms facing
+> his thighs. Bare brown toes in plain sandals show under the hem. Grim realistic, sculptural, quiet dignity. Nothing
+> in his hands, nothing on his head, no base.
+
+Negative prompt: `hood, cowl, monk, friar, wizard, collar, shawl, scarf, cape, open coat, hat, crown, turban, headscarf, hair on top, angry, frowning, scowl, fierce, muscular, broad shoulders, young, pale skin, european, staff, stick, torch, book, jewellery, necklace, rings, gold, embroidery, pattern, armour, buckle, short robe, bare legs, raised arms, arms straight out, T-pose, palms up, hands in sleeves, folded hands, praying, closed fists, arms touching body, head turned, twisted, walking, open mouth, glowing eyes, two people, stone base, pedestal, stand, cartoon, cute, toy`
+
+**Kaman-Thah, built: `s21c-kaman-a2-20261224`**, task `01a2a91d-5bac-705f-8d72-35b914e876eb`, model
+`01a2a91f-b1f4-7b8e-b5f7-0de493475b62`: two of him came side by side; the one on the left is used. He came pale, and his robe a
+violet black (see the page, below).
+
+> A rigging reference model of one stout, gentle, elderly learned man of ancient Egypt, full figure, standing upright,
+> facing straight ahead, perfectly left-right symmetric. He is heavy and round, with a full belly and thick round
+> shoulders, about seven heads high. His skin is dark brown and weathered; his face is broad and full-cheeked with a
+> wide forehead, soft heavy eyelids, raised grey eyebrows, a broad nose, deep smile lines and a calm, kind, patient
+> look; mouth closed. A short full iron-grey beard, curly and close to the jaw. His head is completely shaved and
+> bare. He wears one simple ancient collarless tunic-robe of heavy dark walnut-brown wool with a plain round neck
+> opening close to the throat, falling straight and loose in long vertical folds from the shoulders to the ground, a
+> narrow plain dark cloth sash at the waist, the hem scorched black; wide straight sleeves to the wrist. His arms are
+> lowered, slanting down and out from the shoulders at forty-five degrees, hands level with his hips and clear of the
+> robe, bare broad brown hands open and relaxed with four separate fingers and a thumb, palms facing his thighs. Bare
+> brown toes in plain sandals show under the hem. Grim realistic, sculptural, quiet dignity. Nothing in his hands,
+> nothing on his head, no base.
+
+Negative prompt: `hood, cowl, monk, friar, wizard, dwarf, collar, shawl, scarf, cape, open coat, hat, crown, turban, headscarf, hair on top, long beard, white beard, angry, frowning, scowl, fierce, muscular, young, pale skin, european, staff, stick, torch, book, jewellery, necklace, rosary, rings, gold, embroidery, pattern, armour, buckle, short robe, bare legs, raised arms, arms straight out, T-pose, palms up, hands in sleeves, folded hands, praying, closed fists, arms touching body, head turned, twisted, walking, open mouth, glowing eyes, two people, stone base, pedestal, stand, cartoon, cute, toy`
+
+**The pshent, built of two: `s21c-pshent-p1-20261224`**, task `01a2a919-8060-7ead-b806-f3f136ac65a1`, model
+`01a2a91a-e9b9-7c77-b901-4339e1eaaa1b`: the cap and the bulb.
+
+> One ancient Egyptian double crown, the pshent, on its own, whole and empty, standing upright, seen as a museum
+> piece, left-right symmetric, its front facing straight ahead. The outer part is the red crown of the north: a close
+> round cap that would sit low on the brow and cover the back of the head, flat-topped and flaring slightly outward,
+> with one tall flat narrow panel rising straight up at the back, and one thin stiff curl springing forward and up
+> from the front, rolled at its tip like a fern. Set inside it stands the white crown of the south: one tall smooth
+> bulging cone like a skittle, narrowing upward to a small round knob at the top. The cap and its back panel are dull
+> brick-red painted leather, cracked and rubbed pale at the edges; the tall bulb is dull off-white stiffened linen,
+> stained and yellowed with age. Matt, worn, plain, old. A single isolated object. Realistic, not cartoon. No head
+> under it and nothing beneath it.
+
+Negative prompt: `head, face, person, mannequin, bust, statue, gold, metal, shiny, polished, jewels, cobra, snake, uraeus, vulture, feathers, horns, sun disc, ankh, hieroglyphs, stripes, nemes headdress, blue, glowing, strap, chin strap, beard, stand, stone base, pedestal, cushion, cartoon, cute, toy`
+
+**and `s21c-pshent-p2-20261224`**, task `01a2a91d-5f15-7e5d-ad99-ca6f34a213ce`, model
+`01a2a91f-6980-73bf-aada-fa17d877ec0f`: the cap’s high back, which the first take did not have.
+
+> A single empty hollow hat, an ancient ceremonial cap made of two pieces, one set inside the other, resting level by
+> itself, left-right symmetric, its front facing straight ahead. The outer piece is a short round drum-shaped cap of
+> dull brick-red painted leather, open underneath like an upturned bowl, its flat rim flaring slightly outward at the
+> top; at the back of the drum one tall flat narrow red leather panel stands straight up, three times as high as the
+> drum; at the front one thin stiff reed-like curl of the same leather springs forward and up and rolls into a small
+> spiral at its tip. From the middle of the drum rises the inner piece, a tall smooth plump bulb of dull off-white
+> stiffened linen, shaped like a bowling pin, narrowing to a small rounded knob, a little taller than the red back
+> panel. The leather is cracked and rubbed pale at the edges, the linen stained and yellowed with age. Matt, plain,
+> worn, old. Realistic. One object only, nothing under it, nothing inside it.
+
+Negative prompt: `head, face, eyes, ears, nose, neck, person, mannequin, bust, statue, sculpture of a man, beard, chin, gold, metal, shiny, jewels, cobra, snake, vulture, feathers, horns, sun disc, ankh, hieroglyphs, stripes, blue, glowing, strap, ribbon, belt, stand, stone base, pedestal, cushion, cartoon, cute, toy`
+
+**Refused before it was made: `s21c-pshent-p3-20261224`**, for want of credits on the service: a last try for the thin curl in
+front, which neither take had. **So the crowns have no curl.**
+
+> An empty Egyptian pshent, the double crown of Upper and Lower Egypt, as a separate theatre costume piece, hollow,
+> with an open round hole underneath where a wearer's head would go. Left-right symmetric, facing straight ahead. The
+> red crown wraps around the white crown and fits it closely with no gap: a smooth deep cap that slopes outward as it
+> rises from the brow band to a flat upper edge at the front and sides, and at the back rises in one piece into a tall
+> narrow upright spire, straight and flat, nearly as high as the white crown. Out of it swells the white crown, a tall
+> smooth egg-shaped bulb, widest just above the red edge and tapering in one long curve to a small rounded knob. A
+> thin curl springs from the foot of the white bulb in front, slants forward and upward, and rolls into a small
+> spiral. The red is dull brick-brown painted leather with a fine dry crackle, worn pale along its edges; the white is
+> dull ivory linen, yellowed and stained. Matt, plain, very old. Realistic museum replica. Only the crown.
+
+Negative prompt: `head, face, eyes, ears, nose, mouth, neck, person, pharaoh, mannequin, bust, statue, beard, chin strap, bucket, box, bowling pin, bottle, gap between the parts, bright red, glossy, wrinkled, crumpled, gold, metal, jewels, cobra, snake, vulture, feathers, horns, sun disc, ankh, hieroglyphs, stripes, blue, glowing, ribbon, stand, stone base, pedestal, cushion, cartoon, cute, toy`
+
+**Not used: `s21c-nasht-a1-20261224`**, task `01a2a919-7cb0-7b9d-bf97-dfe64ebb258a`, model
+`01a2a91a-ed09-721a-880c-9edfe98b18f4`: a stern, broad wizard.
+
+> A rigging reference model of one old bearded priest of a cavern temple in a dream, full figure, standing upright in
+> a neutral A-pose, facing straight ahead, perfectly left-right symmetric. A tall lean man of seventy, about seven and
+> a half heads high, with a lined, weathered brown face, kind and grave, deep-set dark eyes under white brows, a
+> straight nose, mouth closed, and a long full white beard that hangs down over his breast in the middle. His bald
+> head is bare. He wears one long plain robe of heavy undyed cream wool with a coarse weave, falling in long soft
+> vertical folds from the shoulders straight to the ground, gathered by a plain narrow cord at the waist, its hem a
+> little singed and brown; long wide sleeves, open at the wrists. Both arms are held out at forty-five degrees well
+> away from the robe, the sleeves hanging clear of the body, and end in bare old brown hands, open and relaxed, four
+> separate fingers and a thumb each, palms facing inward. The toes of plain leather sandals show under the hem. Grim
+> realistic, sculptural, dignified, not cartoon. Nothing in his hands, nothing on his head, no base.
+
+Negative prompt: `hood, hat, crown, turban, headscarf, hair on top, staff, stick, torch, book, scroll, jewellery, necklace, rings, gold, embroidery, pattern, cape, cloak, armour, belt buckle, short robe, bare legs, hands in sleeves, folded hands, praying hands, closed fists, arms touching body, arms straight out, T-pose, head turned, twisted, walking, sitting, open mouth, smile, wizard, santa claus, glowing eyes, wings, two people, thin sticks, stone base, pedestal, stand, cartoon, cute, toy`
+
+**Not used: `s21c-kaman-a1-20261224`**, task `01a2a919-b298-7525-bc3e-30c3994edd39`, model
+`01a2a91b-3ac5-7393-952b-7aff9ae5cfa0`: a pale Western friar, stern.
+
+> A rigging reference model of one bearded priest of a cavern temple in a dream, full figure, standing upright in a
+> neutral A-pose, facing straight ahead, perfectly left-right symmetric. A stout, broad, thickset man of sixty, about
+> seven heads high, with a round belly under his robe, a broad, lined, weathered dark brown face, grave and patient,
+> heavy iron-grey brows over dark eyes, a strong broad nose, mouth closed, and a short thick square-cut iron-grey
+> beard close to the jaw. His bald head is bare. He wears one long plain robe of heavy walnut-brown wool with a coarse
+> weave, falling in long soft vertical folds from the shoulders straight to the ground, tied by a plain dark cord at
+> the waist, its hem singed darker; long wide sleeves, open at the wrists. Both arms are held out at forty-five
+> degrees well away from the robe, the sleeves hanging clear of the body, and end in bare broad brown hands, open and
+> relaxed, four separate fingers and a thumb each, palms facing inward. The toes of plain leather sandals show under
+> the hem. Grim realistic, sculptural, dignified, not cartoon. Nothing in his hands, nothing on his head, no base.
+
+Negative prompt: `hood, hat, crown, turban, headscarf, hair on top, long beard, white beard, staff, stick, torch, book, scroll, jewellery, necklace, rosary, crucifix, rings, gold, embroidery, pattern, cape, cloak, armour, belt buckle, short robe, bare legs, hands in sleeves, folded hands, praying hands, closed fists, arms touching body, arms straight out, T-pose, head turned, twisted, walking, sitting, open mouth, smile, wizard, dwarf, friar, glowing eyes, wings, two people, thin sticks, stone base, pedestal, stand, cartoon, cute, toy`
+
+## Built (Phase 21c, 2026-12-24)
+
+Drawn under `?models` and `?spawn=nasht_kaman_thah`: 4,996 / 2,496 / 1,148 triangles, one 256 px page, 108 bones, 15 clips, 669 kB. The skeleton, weights and clips are this repository’s
+(`tools/creatures/creatures/nasht_kaman_thah*.py`, `priests_*.py`).
+
+- **Two men, each solved by himself** (`priests_rig.py`): each has his own frame, spine, arms, hands and robe, and his feet
+  stay on the ground where they were set however he turns.
+- **The bodies.** Tripo hung their sleeves against their robes and their beards on their breasts: both are parted, so an arm
+  can leave the robe and a head can shake. Their skirts are hollowed, let down to the ground, and hang as cloth in the game;
+  the sandalled feet are pieces of their own.
+- **The page is Tripo’s own textures**, baked with every highlight. Laid over them: the dark painted between sleeve and robe
+  takes the cloth beside it; Kaman-Thah’s skin is brought to Nasht’s brown, one people and one temple, and his robe to walnut;
+  the two takes of the crown are one red; the whites are let down as a whole, or the moon burnt them out. Never gold, never lit.
+- **How they move.** Nasht speaks and Kaman-Thah nods; both shake their heads, the elder a little after; then Kaman-Thah
+  speaks. They walk with their hands in their sleeves and take them out only to work, and put them back. Struck, the one who was
+  not struck looks to the other; rocked, Nasht catches Kaman-Thah under the arm.
+- **Their end.** Nasht’s knees go; Kaman-Thah turns, kneels to him and takes hold of him; and the flame takes both.
+
+What is not as the paper had it: the four palms are picked from 0 to 3.3 m, where the blow comes to, not 4; the flame of their step
+is the game’s own fire and not a shape of theirs; there is no curl on the crowns; and they have 108 bones, not 90. The game’s
+figure for the talk keeps its staff until the model stands there.
+
+## Proof pictures (photographed in the running game)
+
+- [nasht_kaman_thah_turn.png](nasht_kaman_thah_turn.png): their four sides by moon and by lantern, and beside their sprite
+- [nasht_kaman_thah_clips.png](nasht_kaman_thah_clips.png): speaking, shaking their heads, walking, struck, rocked, dying
+- [nasht_kaman_thah_blows.png](nasht_kaman_thah_blows.png): the five blows at the frames they strike

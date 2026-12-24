@@ -139,6 +139,13 @@ export const FR_BLOWS: StoryTable = {
     "He sights along the javelin like a man measuring with a pencil, and throws. He was always exact.": "Il vise le long du javelot comme on mesure avec un crayon, et le lance. Il a toujours été précis.",
     "A brisk meep, and three javelins come down out of the dark, from ghouls nobody sees. They know you for his friend.": "Un vif couinement, et trois javelots tombent de l'ombre, lancés par des goules que nul ne voit. Elles vous savent son ami.",
   },
+  nasht_kaman_thah: { // (2026-12-24, Phase 21c)
+    "Nasht opens his hand, and a tongue of the pillar's flame goes out from it, unhurried. Keep out of its line.": "Nasht ouvre la main, et une langue de la flamme du pilier en part, sans hâte. Restez hors de sa ligne.",
+    "Kaman-Thah lifts both arms, and a pillar of flame stands up under the enemy. Hold them there, and step back.": "Kaman-Thah lève les deux bras, et un pilier de flamme se dresse sous l'ennemi. Tenez-le là, et reculez.",
+    "They turn back to back and lower their hands, and low fire opens round them. It is for what came too near, not for you.": "Ils se tournent dos à dos et baissent les mains, et un feu bas s'ouvre autour d'eux. Il est pour ce qui s'est trop approché, pas pour vous.",
+    "Four palms come up together, and what is before them is put gently back, as they would turn a dreamer round.": "Quatre paumes se lèvent ensemble, et ce qui est devant elles est repoussé doucement, comme ils feraient rebrousser chemin à un rêveur.",
+    "The flame takes them, and sets them down at your back. They would rather you had turned round yourself.": "La flamme les prend et les repose dans votre dos. Ils auraient préféré que vous fassiez demi-tour de vous-même.",
+  },
   algol_light_being: {
     "The Brother of Light burns what stands in its way. It is no foe of yours; keep out of the line of its light.": "Le Frère de lumière brûle ce qui se dresse sur son chemin. Il n'est pas votre ennemi ; écartez-vous de la ligne de sa lumière.",
   },

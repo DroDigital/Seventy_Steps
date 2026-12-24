@@ -370,6 +370,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   tritons: { pitch: [1.05, 1.2],
     attacks: { triton_fluke: 'swipe', triton_conch: 'stab', triton_sport: 'smack', triton_sport_2: 'splat', triton_sport_3: 'boom', triton_dart: 'thud', triton_blast: 'gust', triton_tune: 'wail' },
     tells: { triton_blast: 'whale', triton_tune: 'whale' } },
+  // (the priests' own, 2026-12-24, Phase 21c: the flame catching as his hand opens, and its hiss; the pillar's roar out of the ground, sung up; low
+  // fire all round; the air of four palms; and what carries them)
+  nasht_kaman_thah: { pitch: [0.92, 1.02],
+    attacks: { nasht_flame: 'hiss', nasht_pillar: 'rumble', nasht_ward: 'hiss', nasht_palms: 'gust', nasht_step: 'gust' },
+    tells: { nasht_flame: 'match', nasht_pillar: 'choral', nasht_ward: 'match' } },
 };
 
 /** A creature's sounds, or undefined for one that keeps to its tier's voice (or is silent). */

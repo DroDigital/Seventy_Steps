@@ -139,6 +139,13 @@ export const ES_BLOWS: StoryTable = {
     "He sights along the javelin like a man measuring with a pencil, and throws. He was always exact.": "Apunta por la jabalina como quien mide con un lápiz, y la lanza. Siempre fue exacto.",
     "A brisk meep, and three javelins come down out of the dark, from ghouls nobody sees. They know you for his friend.": "Un vivo gañido, y tres jabalinas caen de la oscuridad, de gules que nadie ve. Saben que eres su amigo.",
   },
+  nasht_kaman_thah: { // (2026-12-24, Phase 21c)
+    "Nasht opens his hand, and a tongue of the pillar's flame goes out from it, unhurried. Keep out of its line.": "Nasht abre la mano, y una lengua de la llama del pilar sale de ella, sin prisa. Apártate de su línea.",
+    "Kaman-Thah lifts both arms, and a pillar of flame stands up under the enemy. Hold them there, and step back.": "Kaman-Thah alza ambos brazos, y un pilar de llama se yergue bajo el enemigo. Retenlo ahí, y da un paso atrás.",
+    "They turn back to back and lower their hands, and low fire opens round them. It is for what came too near, not for you.": "Se vuelven espalda contra espalda y bajan las manos, y un fuego bajo se abre en torno a ellos. Es para lo que se acercó demasiado, no para ti.",
+    "Four palms come up together, and what is before them is put gently back, as they would turn a dreamer round.": "Cuatro palmas se alzan a la vez, y lo que hay ante ellas es devuelto con suavidad, como harían volver a un soñador.",
+    "The flame takes them, and sets them down at your back. They would rather you had turned round yourself.": "La llama se los lleva y los deja a tu espalda. Habrían preferido que te dieras la vuelta tú.",
+  },
   algol_light_being: {
     "The Brother of Light burns what stands in its way. It is no foe of yours; keep out of the line of its light.": "El Hermano de Luz quema lo que se interpone en su camino. No es tu enemigo; apártate de la línea de su luz.",
   },

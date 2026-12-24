@@ -40,7 +40,7 @@ describe('an ally with blows of its own', () => {
       const { height } = bodyOf(def);
       for (const a of def.behavior.attacks as readonly AttackId[]) {
         const m = compileAttack(a, def.stats, height);
-        if (m.marks) continue; // laid about its foe, wherever it stands
+        if (m.marks || ATTACKS[a].effect === 'teleport') continue; // laid about its foe, wherever it stands; or it goes there
         const [, far] = attackRange(a, height);
         const comes = m.hit ? m.hit.reach + m.hit.radius + (m.motion?.distance ?? 0) + PERSON : m.wave ? m.wave.reach : (m.shot?.range ?? m.volley!.range);
         expect(far, `${id}'s ${a} comes to ${comes.toFixed(2)} m`).toBeLessThanOrEqual(comes);
@@ -52,7 +52,7 @@ describe('an ally with blows of its own', () => {
     for (const { id, def } of allies) {
       for (const a of Object.keys(ALLY_MOVES[id as keyof typeof ALLY_MOVES]) as AttackId[]) {
         expect(ATTACKS[a].sanity, `${id}'s ${a}`).toBeUndefined();
-        expect(ATTACKS[a].effect, `${id}'s ${a}`).toBeUndefined();
+        expect(ATTACKS[a].effect, `${id}'s ${a}`).toBe(a === 'nasht_step' ? 'teleport' : undefined); // (the flame that carries the two priests: docs/creature_models/nasht_kaman_thah.md)
         expect(blowOf(id, a), `${id}'s ${a}`).toBeDefined();
         expect(tipOf(a), `${id}'s ${a}`).toBeTruthy();
       }
