@@ -41,6 +41,7 @@ import { createPoseBlend, type PoseBlend } from './poseBlend';
 import { applyHitReact, kickByBlow, newHitReact, stepHitReact, type HitReact } from './hitReact';
 import { newSwing, swingLantern, type Swing } from './lanternSwing';
 import { hangGun, hangWeapon } from './weaponStow';
+import { landing, newLanding, stillToGo, type Landing } from './blowLands';
 import { pose } from './poses';
 import { graspOf, reachOf, setFinaleHand } from './finalePose';
 import { createWorldMaterial } from './worldMaterial';
@@ -68,6 +69,7 @@ interface View {
   lead: boolean; // which boot a walk next begins with (2026-11-28: the stride waits at a first step while the figure stands; stridePhase.ts)
   gait?: GaitLife; // the investigator's weight as he goes (2026-11-28, gaitLife.ts)
   footing?: Footing; // where his boots stand in the world, and his body over them (2026-12-23, playerFooting.ts)
+  landing?: Landing; // the blow he is striking, seen to land (2026-12-24, blowLands.ts)
   react: HitReact; // round 116: the springs a blow taken sets rocking (hitReact.ts), and the lantern's live pendulum (lanternSwing.ts)
   swing: Swing;
   cloth: ReturnType<typeof createPlayerCloth>;
@@ -209,7 +211,13 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     const speed = v.speed;
 
     const def = a ? moveDef(a) : undefined;
-    const frame = a && def ? Math.min(a.frame + (a.hitstop > 0 ? 0 : alpha), def.frames - 1) : 0;
+    let frame = a && def ? Math.min(a.frame + (a.hitstop > 0 ? 0 : alpha), def.frames - 1) : 0;
+    if (pilot && a && def) { // a blow that lands stops him before his weapon is there: he is seen to bring it home
+      frame = landing((v.landing ??= newLanding()), g, id, pilot.weapon, a, def, frame, time);
+      const on = stillToGo(def, a.frame + (a.frozen ? 1 : alpha), frame);
+      f.root.position.x += Math.sin(f.root.rotation.y) * on;
+      f.root.position.z += Math.cos(f.root.rotation.y) * on;
+    }
     const rollYaw = a && def?.motion?.dir === 'input' ? wrapAngle(yawOf(a.dir.x, a.dir.z) - tr.yaw) : 0;
     const since = time - v.hitAt;
     const flinch = Math.max(0, 1 - since / FEEDBACK.flinchSeconds);

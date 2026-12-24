@@ -47,6 +47,12 @@ export function endOf(b: BodyPose, weapon: string, out: THREE.Vector3): THREE.Ve
   return lowest(weapon, out);
 }
 
+/** The line of that weapon, from his hand to its far end, in the figure's frame. */
+export function lineOf(b: BodyPose, weapon: string, hilt: THREE.Vector3, end: THREE.Vector3): void {
+  endOf(b, weapon, end);
+  hilt.copy(W);
+}
+
 function lowest(weapon: string, out: THREE.Vector3): THREE.Vector3 {
   out.set(0, Infinity, 0);
   placeOf(hold, weapon, place);

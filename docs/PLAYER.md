@@ -98,6 +98,9 @@ At run time two poses are never blended joint by joint where an arm is concerned
 A clip is a rotation for each joint, and the pelvis's place, on every 60 Hz frame of its move (a loop is kept at a coarser step). Its `marks` name the frames the game acts on: `hit0`, `hit1`, `item`, `shot`, `volley`,
 `parry0`, `parry1`. If the data moves later, `playerClips.clipTime` carries the clip through them, so the blade is still where the blow lands; but bake again, so that the timing is meant.
 
+A blow is counted by the simulation as soon as its sweep (`hit.radius`, as broad as a man) comes near a foe, which is a frame or two before the blade is there, and stops them both. `src/render/blowLands.ts` draws the clip on into that stop to
+the frame the weapon's line comes to the one struck, and holds it there till the simulation has caught up. So key `hit0` for where the blade enters, not for the frame a foe is first counted.
+
 ### The reload, and a weapon put by
 
 Loading the revolver wants both his hands (`clips/reload.py`), so what he has in his right is stood up in the crook of his left arm, a razor put in his coat's pocket, and taken up again before he can strike with it. Such a clip has
