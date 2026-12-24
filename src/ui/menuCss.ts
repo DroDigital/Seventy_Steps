@@ -7,7 +7,7 @@
  * A panel follows the room it is given, not the window's (`@container menu`), so a large UI scale lays it out as a small window does.
  */
 
-import { DISPLAY, SERIF, STRONG } from './hudKit';
+import { DISPLAY, PERIOD, SERIF, STRONG } from './hudKit';
 
 /** The menus' colours (round 38): ash for the print and the ground, and the haunt's eldritch purple for what is lit. */
 export const INK = '#d2ccc0';
@@ -93,7 +93,7 @@ const ROWS = `
 [data-menu] button.pictured .words{flex:1;min-width:0}
 [data-menu] button .mark{flex:none;width:26px;text-align:center;font-size:20px;line-height:1;color:${DIM};transition:color .16s,text-shadow .2s}
 [data-menu] button:focus .mark,[data-menu] button:hover:not(:disabled) .mark{color:${LILAC};text-shadow:0 0 12px ${ACCENT}}
-[data-menu] button .of{margin-left:9px;font-size:14.5px;color:${DIM};font-variant-numeric:lining-nums tabular-nums}
+[data-menu] button .of{margin-left:9px;white-space:nowrap;font-size:14.5px;color:${DIM};font-variant-numeric:lining-nums tabular-nums}
 [data-menu] button .of b{${STRONG};font-size:17px;color:${BRIGHT}}
 [data-menu] button .meter{position:relative;display:block;height:2px;margin-top:5px;background:linear-gradient(90deg,${INK}2e,${INK}14)}
 [data-menu] button .meter i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,${ACCENT}99,${LILAC});transition:width .3s ${EASE}}
@@ -106,6 +106,8 @@ const ROWS = `
 [data-menu] .chips .dim{color:${DIM}}
 [data-menu] button.priced{padding-right:108px}
 [data-menu] button .cost{position:absolute;right:16px;top:50%;transform:translateY(-50%);text-align:right;font-size:16px;${STRONG};letter-spacing:.2px;color:${BRASS};font-variant-numeric:lining-nums tabular-nums;transition:color .18s,text-shadow .18s}
+[data-menu] button.pictured.priced{padding-right:16px}
+[data-menu] button.pictured.priced .cost{position:static;order:9;flex:none;max-width:46%;margin-left:14px;transform:none}
 [data-menu] button .cost .mark{display:inline;width:auto;margin-right:6px;font-size:13px;color:inherit;opacity:.85}
 [data-menu] button:focus .cost,[data-menu] button:hover:not(:disabled) .cost{text-shadow:0 0 12px ${BRASS}66}
 [data-menu] button .cost.no{color:${BAD}}
@@ -179,7 +181,7 @@ const CONTROLS = `
 [data-menu] .reel .pips{display:flex;gap:6px;margin-top:3px;height:5px}
 [data-menu] .reel .pips i{width:4px;height:4px;transform:rotate(45deg);background:${INK}38}
 [data-menu] .reel .pips i.on{background:${LILAC};box-shadow:0 0 6px ${ACCENT}}
-[data-menu] label{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,44%) 58px;gap:16px;align-items:center;margin:0;padding:9px 16px 9px 34px;font-size:17px;line-height:1.32;color:${INK};transition:color .16s}
+[data-menu] label{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(116px,43%) 64px;gap:14px;align-items:center;margin:0;padding:9px 16px 9px 34px;font-size:17px;line-height:1.32;color:${INK};transition:color .16s}
 [data-menu] label::before{content:'';position:absolute;left:13px;top:50%;width:6px;height:6px;margin-top:-4px;border:1px solid ${LILAC};transform:rotate(45deg) scale(.3);opacity:0;transition:opacity .16s ease,transform .24s ${EASE},background .18s}
 [data-menu] label:focus-within::before,[data-menu] label:hover::before{opacity:1;transform:rotate(45deg) scale(1);background:${LILAC};box-shadow:0 0 10px ${ACCENT}}
 [data-menu] label>span:last-child{text-align:right;${STRONG};font-size:15.5px;color:${BRASS};white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
@@ -262,7 +264,32 @@ const LEAF = `
 [data-menu] .emblems button .mark{width:42px;font-size:28px}
 [data-menu] .emblems button .icon+.words,[data-menu] .emblems button .mark+.words{padding-right:8px}
 [data-menu] .emblems button .held{flex:none;font-size:14.5px;${STRONG};font-variant-numeric:lining-nums tabular-nums}
-[data-menu] .emblems button.off .held{color:${DIM};font-weight:400}`;
+[data-menu] .emblems button.off .held{color:${DIM};font-weight:400}
+[data-menu] button.past{color:${DIM}}
+[data-menu] button.past .mark{color:${BRASS};opacity:.75}
+[data-menu] button .held.on{color:${LILAC}}
+[data-menu] .icon.view.unseen{display:flex;align-items:center;justify-content:center;font-size:24px;font-style:normal;color:${ACCENT};opacity:.5;background:radial-gradient(closest-side,${ACCENT}30,transparent)}
+[data-menu] .nothing{align-self:center;justify-self:center;max-width:440px;text-align:center;font-size:18px;line-height:1.6;font-style:italic;color:${DIM}}
+[data-menu] .steps{display:flex;flex-direction:column;gap:7px;margin-top:16px;font-size:15px;line-height:1.4}
+[data-menu] .steps div{position:relative;padding-left:22px;color:${DIM}}
+[data-menu] .steps div::before{content:'';position:absolute;left:4px;top:7px;width:6px;height:6px;transform:rotate(45deg);background:${BRASS};opacity:.85}
+[data-menu] .steps div:not(:last-child)::after{content:'';position:absolute;left:7px;top:17px;bottom:-11px;width:1px;background:${ACCENT}55}
+[data-menu] .steps .now{color:${BRIGHT}}
+[data-menu] .steps .now::before{background:none;box-shadow:inset 0 0 0 1px ${LILAC},0 0 9px ${ACCENT};opacity:1}
+[data-menu] .leaf{margin-top:14px;font:17px/1.62 ${PERIOD};color:${INK};text-wrap:pretty}
+[data-menu] .leaf p{margin:0 0 12px}
+[data-menu] .leaf p:first-child::first-letter{float:left;font:400 50px/.82 ${DISPLAY};color:${BRASS};padding:5px 9px 0 0}
+[data-menu] .aside{margin-top:9px;font-size:15.5px;line-height:1.5;color:${DIM};text-wrap:pretty}
+[data-menu] .aside.weak{color:${BRASS}}
+[data-menu] .aside.where{font-size:14px;font-style:italic}
+[data-menu] .stair{padding:2px 0 6px}
+[data-menu] .stair button{margin-left:calc(var(--n)*20px);width:calc(100% - var(--n)*20px)}
+[data-menu] .stair button .mark{width:30px;text-align:right;font:400 17px/1 ${DISPLAY};letter-spacing:1px;color:${DIM}}
+[data-menu] .stair button.done{color:${DIM}}
+[data-menu] .stair button.done .mark,[data-menu] .stair button.done .held{color:${BRASS}}
+[data-menu] .stair button.now{color:${BRIGHT}}
+[data-menu] .stair button.now .mark{color:${LILAC};text-shadow:0 0 14px ${ACCENT}}
+[data-menu] .stair button.ahead{color:#827b71}`;
 
 const ASTROLABE = `
 [data-menu]:has(>.sanctuary-split)>.sanctuary-astrolabe{left:51%;top:118px;transition:opacity .3s ease}
@@ -362,6 +389,10 @@ const COMPANION = `
 const SETTINGS = `
 [data-menu] .sanctuary-split.shown{--art:266px}
 [data-menu] .sanctuary-split.tall{--art:330px}
+[data-menu] .sanctuary-split.beasts{grid-template-columns:minmax(0,1fr) minmax(0,2.16fr);gap:26px}
+[data-menu] .beasts>.sanctuary-inspector.beside{gap:26px}
+[data-menu] .beasts>.sanctuary-inspector.beside>.art{flex-basis:51%}
+[data-menu] .beasts>.sanctuary-inspector.beside>.says{padding-top:46px}
 [data-menu] .caution{margin:2px 16px 8px 34px;color:${BRASS}}
 [data-menu] .binds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px}
 [data-menu] .bind-head{padding:0 6px 7px 30px;margin-bottom:4px;color:${LILAC};background:linear-gradient(90deg,transparent,${ACCENT}66 14%,transparent) 0 100%/100% 1px no-repeat}
@@ -386,13 +417,118 @@ const STILL = [
   `@media (prefers-reduced-motion:reduce){${QUIET.replace(/X |^/g, 'html:not([data-motion=full]) [data-menu] ')}}`,
 ];
 
+/** A dark for words in a corner of a picture: whole behind them, and let go by degrees on the two sides that face the picture. */
+const CORNER = (across: string, along: string): string => {
+  const go = '#000 50%,#000d 63%,#0009 76%,#0004 89%,transparent';
+  const mask = `linear-gradient(${across},${go}),linear-gradient(${along},${go})`;
+  return `background:#06050af4;-webkit-mask:${mask};-webkit-mask-composite:source-in;mask:${mask};mask-composite:intersect`;
+};
+
+/** The map: words and keys over the chart itself, each in a dark that thins to nothing (ui/mapChrome.ts, mapRealms.ts). */
+const CHART = `
+[data-menu] .chart{pointer-events:none}
+[data-menu] .chart-head{position:absolute;left:0;top:0;box-sizing:border-box;min-width:560px;max-width:100%;padding:26px 210px 66px 40px}
+[data-menu] .chart-head::before{content:'';position:absolute;z-index:-1;inset:0;${CORNER('90deg', '180deg')}}
+[data-menu] .chart-head h1{margin:0;font:400 36px/1.1 ${DISPLAY};letter-spacing:1.7px;color:${BRIGHT};text-shadow:0 2px 6px #000,0 0 30px ${ACCENT}3a}
+[data-menu] .chart-head .count{margin-top:6px;font-size:15.5px;color:${BRASS}}
+[data-menu] .realms{pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;width:max-content;max-width:100%;margin:13px 0 0;left:-4px;position:relative;user-select:none}
+[data-menu] .realm{position:relative;padding:5px 13px 8px;font-size:15.5px;letter-spacing:.3px;color:${DIM};cursor:pointer;text-shadow:0 1px 3px #000;transition:color .15s}
+[data-menu] .realm:hover{color:${BRIGHT}}
+[data-menu] .realm.on{${STRONG};color:${BRIGHT};cursor:default}
+[data-menu] .realm.on::after{content:'';position:absolute;left:4px;right:4px;bottom:1px;height:2px;background:linear-gradient(90deg,transparent,${LILAC} 22%,${LILAC} 78%,transparent);box-shadow:0 0 12px ${ACCENT}}
+[data-menu] .chart-card{position:absolute;right:44px;top:132px;width:316px;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .22s ease,transform .3s ${EASE}}
+[data-menu] .chart-card.on{opacity:1;transform:none}
+[data-menu] .chart-card.left{right:auto;left:40px;top:178px}
+[data-menu] .chart-card::before{content:'';position:absolute;z-index:-1;inset:-70px -92px -76px;background:radial-gradient(closest-side,#06050afa 48%,#06050ae0 64%,#06050a70 83%,transparent)}
+[data-menu] .chart-card .view{height:196px;background-position:50% 45%;background-size:cover;-webkit-mask:radial-gradient(closest-side,#000 56%,transparent);mask:radial-gradient(closest-side,#000 56%,transparent)}
+[data-menu] .chart-card .name{margin-top:-14px;position:relative;font:400 26px/1.15 ${DISPLAY};letter-spacing:1px;color:${BRIGHT};text-shadow:0 2px 6px #000,0 0 14px #000;text-wrap:balance}
+[data-menu] .chart-card .go{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px 9px;margin-top:9px;font-size:16px;color:${INK}}
+[data-menu] .chart-card .go .or{font-size:14px;font-style:italic;color:${DIM}}
+[data-menu] .chart-card .go.barred{color:${BAD}}
+[data-menu] .chart-foot{position:absolute;left:0;right:0;bottom:0}
+[data-menu] .chart-key{position:relative;z-index:2;width:max-content;user-select:none}
+[data-menu] .chart-key .rows{display:none;pointer-events:auto;position:relative;z-index:2;grid-auto-flow:column;grid-template-rows:repeat(6,auto);gap:1px 22px;padding:0 70px 8px 34px}
+[data-menu] .chart-key.open .rows{display:grid}
+[data-menu] .chart-key::before{content:'';position:absolute;z-index:1;left:0;right:-190px;top:-110px;bottom:-60px;opacity:0;transition:opacity .2s ease;${CORNER('90deg', '0deg')}}
+[data-menu] .chart-key.open::before{opacity:1}
+[data-menu] .chart-key .row{display:flex;align-items:center;gap:10px;min-height:30px;padding:0 8px;font-size:15px;line-height:1.2;color:${INK}}
+[data-menu] .chart-key .row:hover{color:${BRIGHT};background:linear-gradient(90deg,${ACCENT}2e,transparent)}
+[data-menu] .chart-key .row canvas{flex:none;width:28px;height:28px}
+[data-menu] .chart-key .row .note{max-width:210px;margin:1px 0 4px;font-size:13px;line-height:1.25;font-style:italic;color:${DIM}}
+[data-menu] .chart-key .tip{position:absolute;z-index:3;left:calc(100% - 34px);width:max-content;max-width:290px;transform:translateY(-50%);padding:14px 26px;font-size:15px;line-height:1.4;font-style:italic;color:${INK};background:radial-gradient(closest-side,#06050af5 60%,#06050ab8 82%,transparent);opacity:0;transition:opacity .15s}
+[data-menu] .chart-key .tip.on{opacity:1}
+[data-menu] .chart-key .tab{position:relative;z-index:2;pointer-events:auto;display:inline-flex;align-items:center;gap:10px;margin:8px 0 0 38px;padding:4px 10px 4px 4px;font-size:15px;color:${INK};cursor:pointer;text-shadow:0 1px 3px #000,0 0 10px #000}
+[data-menu] .chart-key .tab:hover{color:${BRIGHT}}
+[data-menu] .chart-hints{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;padding:12px 30px 14px}
+[data-menu] .chart-hints::before{content:'';position:absolute;inset:-38px 0 0;background:linear-gradient(0deg,#06050af7 24%,#06050ab8 54%,transparent)}
+[data-menu] .hint-item{position:relative;z-index:2;display:flex;align-items:center;gap:4px;font-size:14.5px;color:${INK};text-shadow:0 1px 3px #000}
+[data-menu] .hint-item kbd,[data-menu] .realms kbd{min-width:22px;height:22px;padding:0 6px 1px;font-size:13px}
+[data-menu] .hint-item span{margin-left:3px}`;
+
+/** Where to rise, the endings and the last page of a run: words on the dark, with little about them. */
+const PARTINGS = `
+[data-menu] .rises{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+[data-menu] .rises+.fine{margin-top:10px}
+[data-menu] button.rise{display:flex;align-items:center;gap:16px;padding:10px 16px 10px 10px;font-size:18px;white-space:normal}
+[data-menu] button.rise::before{display:none}
+[data-menu] button.rise::after{content:'';position:absolute;z-index:-1;inset:-10px -18px;opacity:0;transition:opacity .2s ease;background:radial-gradient(closest-side,${ACCENT}3d,${ACCENT}1c 60%,transparent)}
+[data-menu] button.rise:focus-visible::after{opacity:1}
+[data-menu] button.rise:focus-visible,[data-menu] button.rise:hover{background:none;box-shadow:none}
+[data-menu] .rise .light{flex:none;width:112px;height:74px;display:flex;align-items:center;justify-content:center;font-size:44px;color:${ACCENT};background-size:cover;background-position:50% 45%;-webkit-mask:radial-gradient(closest-side,#000 62%,transparent);mask:radial-gradient(closest-side,#000 62%,transparent);opacity:.72;transition:opacity .2s ease}
+[data-menu] .rise .light.flame{color:#f0b35c;text-shadow:0 0 22px #e88a2c}
+[data-menu] .rise:focus-visible .light,[data-menu] .rise:hover .light{opacity:1}
+[data-menu] .rise .words{flex:1;min-width:0;text-align:left}
+[data-menu] .emblem{text-align:center;font-size:62px;line-height:1.1;color:${BRASS};text-shadow:0 0 34px ${BRASS}66}
+[data-menu] .closing{max-width:640px;margin:20px auto 0;text-align:center;font:19px/1.72 ${PERIOD};color:${INK};text-wrap:pretty}
+[data-menu] .closing div{margin:0 0 12px}
+[data-menu] .go-on{width:230px;margin:26px auto 0}
+[data-menu] .fates{max-width:760px;margin:18px auto 0;display:flex;flex-direction:column;gap:16px}
+[data-menu] .fate{display:flex;align-items:center;gap:20px;font-size:17px;line-height:1.55;color:${INK};text-wrap:pretty}
+[data-menu] .fate .icon{flex:none;width:64px;height:64px}
+[data-menu] .fate .mark{flex:none;width:64px;text-align:center;font-size:30px}
+[data-menu] .asked{max-width:600px;margin:14px auto 20px;display:flex;flex-direction:column;gap:10px}
+[data-menu] .asked .warn{color:${BAD}}
+[data-menu] .reckoning{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:52px;margin-top:20px;align-items:start}
+[data-menu] .next button{padding:11px 16px 12px 34px;font-size:18px}
+[data-menu] .next h3{margin-top:0}
+[data-menu] .run .facts{font-size:16.5px;gap:8px 24px;grid-template-columns:minmax(0,1fr) auto;margin-top:18px}
+[data-menu] .run .facts b{text-align:right}`;
+
+/** Someone speaking, over the world; and a page read: a letter on its burnt paper, a tome in its open book (ui/dialogue.ts). */
+const TALK = `
+[data-menu] .talk-shade{position:absolute;z-index:-1;inset:-74px -150px -58px;pointer-events:none}
+[data-menu] .talk-name{font:400 27px/1.1 ${DISPLAY};letter-spacing:1.1px;color:${BRIGHT};text-shadow:0 2px 5px #000,0 0 16px #000,0 0 30px ${ACCENT}44}
+[data-menu] .talk-title{margin-top:3px;font-size:15px;color:${BRASS};text-shadow:0 1px 3px #000,0 0 9px #000}
+[data-menu] .talk-line{margin:12px -8px 0;padding:2px 8px;min-height:3.1em;line-height:1.56;color:${BRIGHT};background:var(--caption-bg,transparent);border-radius:2px;text-shadow:0 0 9px #000,0 0 3px #000,0 1px 2px #000}
+[data-menu] .talk-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+[data-menu] .talk-count{font-size:14px;color:${DIM};font-variant-numeric:lining-nums tabular-nums;text-shadow:0 1px 3px #000,0 0 9px #000}
+[data-menu] button.act{display:inline-flex;align-items:center;gap:10px;font-size:17px}
+[data-menu] button.act kbd{order:-1}
+[data-menu]>button.act{display:flex;width:max-content;margin:18px 0 0 auto}
+[data-menu] .page-kind{font-size:14.5px;font-style:italic;color:#a89a7c}
+[data-menu] .page-name{margin:2px 0 14px;font:400 28px/1.14 ${DISPLAY};letter-spacing:.8px;color:#efe5cc;text-shadow:0 1px 2px #000,0 0 18px #0009;text-wrap:balance}
+[data-menu] .page-text{font-family:${PERIOD};line-height:1.6;color:#dccfb2;text-wrap:pretty}
+[data-menu] .page-text p{margin:0 0 .72em}
+[data-menu] .page-text p:last-child{margin-bottom:0}
+[data-menu] .page-text.initial p:first-child::first-letter{float:left;font:400 3.1em/.8 ${DISPLAY};color:${BRASS};padding:.1em .15em 0 0}`;
+
+/** The developer console (ui/developerConsole.ts). */
+const CONSOLE = `
+[data-menu] .command{box-sizing:border-box;width:100%;margin-top:14px;padding:10px 14px;border:0;outline:none;color:${BRIGHT};caret-color:${LILAC};font:16px ui-monospace,Consolas,Menlo,monospace;background:linear-gradient(90deg,${LILAC}88,transparent) 0 100%/100% 1px no-repeat,linear-gradient(90deg,${ACCENT}26,transparent 80%)}
+[data-menu] .command:focus{background:linear-gradient(90deg,${LILAC},transparent) 0 100%/100% 1px no-repeat,linear-gradient(90deg,${ACCENT}40,transparent 80%)}
+[data-menu] .command::placeholder{color:${DIM};opacity:1}
+[data-menu] .answer{margin:12px 14px 14px;color:${LILAC};font:14px/1.5 ui-monospace,Consolas,Menlo,monospace;white-space:pre-wrap}
+[data-menu] .commands{padding-bottom:22px;-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
+[data-menu] .commands+button{margin-top:10px}
+[data-menu] .commands button{padding-top:6px;padding-bottom:7px;font-size:16px}`;
+
 /** By the room a panel has, whatever the window: a large UI scale leaves as little as a small screen does. */
 const NARROW = `
 @container menu (max-width:1040px){[data-menu] .binds{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@container menu (max-width:980px){[data-menu] label{grid-template-columns:minmax(0,1.25fr) minmax(84px,1fr) 52px;gap:12px}[data-menu] .pause-stage{grid-template-columns:minmax(280px,360px) minmax(280px,340px);justify-content:space-between}[data-menu] .pause-figure{display:none}[data-menu] .crown h1{font-size:29px}[data-menu] .crown{min-height:0;margin-bottom:10px}[data-menu] .sanctuary-split{gap:26px}[data-menu] .art{--art:180px}[data-menu] .sanctuary-inspector h2{font-size:24px}[data-menu] button.tab{padding:5px 10px 8px;font-size:15px}}
-@container menu (max-height:560px){[data-menu] .pause-held{display:none}[data-menu] .pause-rail .gap{height:7px}[data-menu] .pause-left .crown h1{font-size:32px}[data-menu] .pause-rail button{padding-top:4px;padding-bottom:4px}}
-@container menu (max-height:500px){[data-menu] .art{--art:140px}[data-menu] .hint{min-height:1.45em}}
-@container menu (max-width:740px){[data-menu] .companion{grid-template-columns:minmax(0,1fr)}[data-menu] .companion>.art{display:none}[data-menu] .binds{grid-template-columns:minmax(0,1fr)}[data-menu] .crown h1{font-size:25px}[data-menu] .sanctuary-split{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:10px}[data-menu] .sanctuary-inspector{max-height:42%}[data-menu] .sanctuary-inspector .art{display:none}[data-menu] .found{grid-template-columns:minmax(0,1fr);gap:6px}[data-menu] .found>.art{height:150px}[data-menu] .pause-stage{grid-template-columns:minmax(0,372px);justify-content:center}[data-menu] .pause-figure,[data-menu] .pause-ledger{display:none}[data-menu] button.tab{padding:5px 7px 8px;font-size:14px;letter-spacing:0}[data-menu] label{grid-template-columns:minmax(0,1fr) minmax(90px,36%) 52px;gap:10px}}
+@container menu (max-width:980px){[data-menu] .purse:has(>span:nth-child(4)) .mark~.what{display:none}[data-menu] .purse{column-gap:22px}[data-menu] .sanctuary-split.beasts{grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);gap:18px}[data-menu] label{grid-template-columns:minmax(0,1.2fr) minmax(78px,1fr) 64px;gap:12px}[data-menu] .pause-stage{grid-template-columns:minmax(280px,360px) minmax(280px,340px);justify-content:space-between}[data-menu] .pause-figure{display:none}[data-menu] .crown h1{font-size:29px}[data-menu] .crown{min-height:0;margin-bottom:10px}[data-menu] .sanctuary-split{gap:26px}[data-menu] .art{--art:180px}[data-menu] .sanctuary-inspector h2{font-size:24px}[data-menu] button.tab{padding:5px 10px 8px;font-size:15px}}
+@container menu (max-height:560px){[data-menu] .slot .view{aspect-ratio:16/6.4;margin-bottom:2px}[data-menu] button.slot{padding:2px 8px 12px}[data-menu] .slot.empty .view{font-size:44px}[data-menu] .card .name{font-size:19px}[data-menu] .depths button.card{padding:4px 12px 12px}[data-menu] .depths button.card .mark{font-size:42px}[data-menu] .depths button.card .name{font-size:21px;margin-top:2px}[data-menu] .asked{max-width:700px;margin:8px auto 10px;gap:7px;font-size:15px}[data-menu] .asked>*{font-size:15px;line-height:1.42}[data-menu]:has(>.rises)>.crown,[data-menu] .rises+.fine,[data-menu] .rise .light{display:none}[data-menu] button.rise{padding:8px 14px;font-size:17px}[data-menu] .rises{margin-top:8px}[data-menu] .run .facts{gap:4px 24px;margin-top:10px;font-size:15.5px}[data-menu] .run .emblem{font-size:42px}[data-menu] .reckoning{margin-top:10px}[data-menu] .next button{padding-top:7px;padding-bottom:8px}[data-menu] .pause-held{display:none}[data-menu] .pause-rail .gap{height:7px}[data-menu] .pause-left .crown h1{font-size:32px}[data-menu] .pause-rail button{padding-top:4px;padding-bottom:4px}}
+@container menu (max-height:500px){[data-menu] .pause-ledger h2{font-size:24px}[data-menu] .pause-ledger .stats{margin-top:12px}[data-menu] .pause-figures{gap:6px 18px;margin-top:12px}[data-menu] .art{--art:124px}[data-menu] .hint{min-height:1.45em}}
+@container menu (max-width:740px){[data-menu] .rises,[data-menu] .reckoning{grid-template-columns:minmax(0,1fr)}[data-menu] .companion{grid-template-columns:minmax(0,1fr)}[data-menu] .companion>.art{display:none}[data-menu] .binds{grid-template-columns:minmax(0,1fr)}[data-menu] .crown h1{font-size:25px}[data-menu] .sanctuary-split{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:10px}[data-menu] .sanctuary-inspector{max-height:42%}[data-menu] .sanctuary-inspector .art{display:none}[data-menu] .found{grid-template-columns:minmax(0,1fr);gap:6px}[data-menu] .found>.art{height:150px}[data-menu] .pause-stage{grid-template-columns:minmax(0,372px);justify-content:center}[data-menu] .pause-figure,[data-menu] .pause-ledger{display:none}[data-menu] button.tab{padding:5px 7px 8px;font-size:14px;letter-spacing:0}[data-menu] label{grid-template-columns:minmax(0,1fr) minmax(90px,36%) 52px;gap:10px}}
 ${STILL.join('\n')}`;
 
-export const CSS = [TYPE, PURSE, ROWS, MIDDLE, TABS, CONTROLS, BODY, LEAF, ASTROLABE, PAUSED, TITLED, COMPANION, SETTINGS, NARROW].join('');
+export const CSS = [TYPE, PURSE, ROWS, MIDDLE, TABS, CONTROLS, BODY, LEAF, ASTROLABE, PAUSED, TITLED, COMPANION, SETTINGS, CHART, PARTINGS, TALK, CONSOLE, NARROW].join('');

@@ -6,7 +6,7 @@
  * marks, when a find may be shown, and what a weapon is against the one in hand. Pure: no DOM.
  */
 
-import { story, t } from '../core/i18n';
+import { grouped, story, t } from '../core/i18n';
 import { TEMPERS } from '../data/relics';
 import { FINDS } from '../data/tuning';
 import { WEAPONS, type WeaponId } from '../data/weapons';
@@ -63,7 +63,7 @@ export interface Figure {
   tone: 'good' | 'bad' | 'dim';
 }
 
-const signed = (d: number): string => (d === 0 ? '' : ` (${d > 0 ? '+' : '−'}${Math.abs(Math.round(d * 100) / 100)})`);
+const signed = (d: number): string => (d === 0 ? '' : ` (${d > 0 ? '+' : '−'}${grouped(Math.abs(Math.round(d * 100) / 100))})`);
 
 /** Weapon `id` against the one in hand, as figures: green where it is the better, red where it is the worse; the temper's line, if it has one. Only the figures if it is the one in hand. */
 export function weaponFigureList(g: Game, id: WeaponId): Figure[] {
@@ -73,8 +73,8 @@ export function weaponFigureList(g: Game, id: WeaponId): Figure[] {
   const rows: Figure[] = [
     { text: `${t('fig.light', { n: a.light })}${signed(a.light - b.light)}`, tone: tone(a.light - b.light, true) },
     { text: `${t('fig.heavy', { n: a.heavy })}${signed(a.heavy - b.heavy)}`, tone: tone(a.heavy - b.heavy, true) },
-    { text: `${t('fig.lands', { n: a.lands.toFixed(2) })}${signed(a.lands - b.lands)}`, tone: tone(a.lands - b.lands, false) },
-    { text: `${t('fig.reach', { n: a.reach.toFixed(1) })}${signed(a.reach - b.reach)}`, tone: tone(a.reach - b.reach, true) },
+    { text: `${t('fig.lands', { n: grouped(a.lands, 2) })}${signed(a.lands - b.lands)}`, tone: tone(a.lands - b.lands, false) },
+    { text: `${t('fig.reach', { n: grouped(a.reach, 1) })}${signed(a.reach - b.reach)}`, tone: tone(a.reach - b.reach, true) },
     { text: `${t('fig.stamina', { n: a.stamina })}${signed(a.stamina - b.stamina)}`, tone: tone(a.stamina - b.stamina, false) },
   ];
   return rows;

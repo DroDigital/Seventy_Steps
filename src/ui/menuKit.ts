@@ -20,6 +20,7 @@ import { CSS, frame, INK, STEP_EVENT, tabJustChanged } from './menuParts';
 import { beside, type Way } from './menuSteps';
 import { installCursor, menuCursor } from './cursor';
 import { attachSkin, SKIN, type Skin } from './menuSkin';
+import { typeset } from './typeset';
 import { SCALED_LAYER } from './uiScale';
 
 export interface Page {
@@ -310,7 +311,7 @@ function createLight(panel: HTMLElement): Light {
   const where = (e: HTMLElement): string => `${e.offsetTop},${e.offsetLeft},${e.offsetWidth},${e.offsetHeight}`;
   const lay = (): void => {
     const on = document.activeElement as HTMLElement | null;
-    const line = on && panel.contains(on) ? (on.closest<HTMLElement>('[data-row]') ?? (on.matches('.tab,.tag,.quiet,.card,.tile') ? null : (on.closest<HTMLElement>('label') ?? (on.matches('button') ? on : null)))) : null;
+    const line = on && panel.contains(on) ? (on.closest<HTMLElement>('[data-row]') ?? (on.matches('.tab,.tag,.quiet,.card,.tile,.rise') ? null : (on.closest<HTMLElement>('label') ?? (on.matches('button') ? on : null)))) : null;
     under = line;
     if (!line) return light.classList.remove('on');
     stood = where(line);
@@ -396,7 +397,7 @@ export function createScreen(z: number, backdrop = '#050508c8', panelCss?: strin
     const out = panel.querySelector<HTMLElement>('.hint');
     out?.classList.remove('refused');
     const on = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('[data-hint]');
-    if (out) out.textContent = on ? (on.dataset.hint ?? '') : (out.dataset.def ?? '');
+    if (out) out.textContent = typeset(on ? (on.dataset.hint ?? '') : (out.dataset.def ?? ''));
   });
   /** The screen as it stands open: let the closing fade go (it ends, or the screen is opened again), and `hide` it. */
   const unfade = (hide: boolean): void => {

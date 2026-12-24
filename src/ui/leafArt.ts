@@ -12,7 +12,8 @@ import type { RelicId } from '../data/relics';
 import { RELICS } from '../data/relics';
 import { WEAPONS, type WeaponId } from '../data/weapons';
 import { canShow, paint } from '../render/showcase';
-import { isShown, showpiece, standing, type ShowId, type Who } from '../render/showpieces';
+import type { Exhibit } from '../render/showcase';
+import { isShown, person, showpiece, standing, type ShowId, type Who } from '../render/showpieces';
 import { paintBeast } from './beastView';
 import { keepsakeGlyph } from './keepsakeGlyphs';
 import { reducedMotion } from './menuFx';
@@ -24,6 +25,7 @@ import { weaponGlyph } from './weaponGlyphs';
 export type LeafArt =
   | { readonly kind: 'item'; readonly id: ShowId; readonly dark?: boolean }
   | { readonly kind: 'figure'; readonly weapon: WeaponId; readonly who?: Who; readonly frame?: 'whole' | 'bust'; readonly dark?: boolean }
+  | { readonly kind: 'person'; readonly id: string } // someone met in the dream (data/npcs.ts)
   | { readonly kind: 'beast'; readonly key: string; readonly dark?: boolean }
   | { readonly kind: 'plate'; readonly src: string }
   | { readonly kind: 'sign'; readonly sign: SignName; readonly won?: boolean } // `won`: in brass, one the investigator has earned
@@ -82,15 +84,15 @@ export function run(canvas: HTMLCanvasElement, draw: (ctx: CanvasRenderingContex
 }
 
 /** A thing or a person in the round, turned by the mouse. */
-function round(host: HTMLElement, a: Extract<LeafArt, { kind: 'item' | 'figure' }>): HTMLElement {
+function round(host: HTMLElement, a: Extract<LeafArt, { kind: 'item' | 'figure' | 'person' }>): HTMLElement {
   const canvas = box(host, '', '', 'canvas');
   host.classList.add('turns');
   let [turned, held] = [0, false];
-  const [x, lit] = a.kind === 'item' ? [showpiece(a.id), undefined] : ((s) => [s.x, s.lit] as const)(standing(a.who ?? 'investigator', a.weapon, a.frame));
+  const [x, lit] = a.kind === 'item' ? [showpiece(a.id), undefined] : a.kind === 'person' ? [person(a.id), undefined] : ((s) => [s.x, s.lit] as const)(standing(a.who ?? 'investigator', a.weapon, a.frame));
   const again = run(canvas, (ctx, w, h, t) => {
-    const own = x.pose.spin === 'round' ? (t / LAP) * Math.PI * 2 : Math.sin((t / SWAY) * Math.PI * 2) * (a.kind === 'figure' ? SWING * 0.55 : SWING);
+    const own = x.pose.spin === 'round' ? (t / LAP) * Math.PI * 2 : Math.sin((t / SWAY) * Math.PI * 2) * (a.kind === 'item' ? SWING : SWING * 0.55);
     const drawn = paint(ctx, x, w, h, turned + own, t, lit);
-    if (drawn && a.dark) shade(ctx, w, h);
+    if (drawn && a.kind !== 'person' && a.dark) shade(ctx, w, h);
     return drawn;
   }, TEXEL, () => reducedMotion() && !held);
   host.onpointerdown = (e) => {
@@ -127,8 +129,8 @@ function build(host: HTMLElement, a: LeafArt): HTMLElement {
     }
     default: {
       if (canShow()) return round(host, a);
-      const g = a.kind === 'item' ? glyphFor(a.id, 150) : weaponGlyph(a.weapon, 150);
-      if (!g) return box(host, 'sigil', SIGNS[(a.kind === 'item' && SIGN_OF[a.id]) || 'relic']);
+      const g = a.kind === 'item' ? glyphFor(a.id, 150) : a.kind === 'person' ? null : weaponGlyph(a.weapon, 150);
+      if (!g) return box(host, 'sigil', SIGNS[a.kind === 'person' ? 'pair' : (a.kind === 'item' && SIGN_OF[a.id]) || 'relic']);
       const s = box(host, 'sigil');
       s.append(g);
       return s;
@@ -174,20 +176,32 @@ export function icon(id: string, dark = false, size = ICON): HTMLElement {
     else span.textContent = SIGNS[SIGN_OF[id] ?? 'relic'];
     return span;
   }
-  const key = `${id}|${dark}|${size}`;
+  return stillOf(`${id}|${dark}|${size}`, () => showpiece(id), w, h, dark);
+}
+
+/** A picture of a thing in the round, painted once and stamped wherever it is asked for; `fine`: how many of its pixels to one of the page's. */
+function stillOf(key: string, of: () => Exhibit, w: number, h: number, dark = false, fine = 1): HTMLCanvasElement {
   let still = stills.get(key);
   if (!still) {
-    still = Object.assign(document.createElement('canvas'), { width: w, height: h });
+    still = Object.assign(document.createElement('canvas'), { width: w * fine, height: h * fine });
     const ctx = still.getContext('2d')!;
-    paint(ctx, showpiece(id), w, h, 0, 0);
-    if (dark) shade(ctx, w, h);
+    paint(ctx, of(), w * fine, h * fine, 0, 0);
+    if (dark) shade(ctx, w * fine, h * fine);
     stills.set(key, still);
   }
   const copy = document.createElement('canvas');
-  Object.assign(copy, { width: w, height: h, className: 'icon' });
+  Object.assign(copy, { width: still.width, height: still.height, className: 'icon' });
   copy.style.cssText = `width:${w}px;height:${h}px`;
   copy.getContext('2d')?.drawImage(still, 0, 0);
   return copy;
+}
+
+/** Someone's face, small, before what they have asked. */
+export function personIcon(id: string): HTMLElement {
+  if (!canShow()) return mark('pair');
+  const face = stillOf(`person|${id}`, () => person(id, 'face'), 42, 42, false, 2);
+  face.classList.add('face');
+  return face;
 }
 
 /** One of the interface's own signs, to stand before a line's name. */

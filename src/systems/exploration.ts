@@ -35,13 +35,18 @@ function cellsFor(ex: Explored, r: RegionDef): Uint8Array {
   return a;
 }
 
-/** Whether the ground at (x, z) has been seen: past the land's border, whether the land its coast is of has (2026-12-22). */
-export function isExplored(ex: Explored, x: number, z: number): boolean {
+/** The region and the cell of it that ground at (x, z) is known by: past the land's border, those of the land its coast is of (2026-12-22). */
+export function knownBy(x: number, z: number): { region: string; cell: number } | null {
   const land = nearestLand(x, z);
-  if (!land) return false;
+  if (!land) return null;
   const rc = regionRect(land.region);
-  const i = cellAt(land.region, Math.min(land.x, rc.x1 - 1), Math.min(land.z, rc.z1 - 1));
-  return (ex.get(land.region.id)?.[i] ?? 0) > 0;
+  return { region: land.region.id, cell: cellAt(land.region, Math.min(land.x, rc.x1 - 1), Math.min(land.z, rc.z1 - 1)) };
+}
+
+/** Whether the ground at (x, z) has been seen. */
+export function isExplored(ex: Explored, x: number, z: number): boolean {
+  const by = knownBy(x, z);
+  return !!by && (ex.get(by.region)?.[by.cell] ?? 0) > 0;
 }
 
 /** Marks every cell whose centre lies within `radius` of `at` as seen; the regions that gained any. */

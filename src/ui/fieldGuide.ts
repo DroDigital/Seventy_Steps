@@ -1,48 +1,71 @@
 /**
  * The Journal's Field Guide: every hint given to this investigator, by the thing it taught, to be read again. The hints
  * are kept in the save (`hint:<id>`, ui/hints.ts), so another save starts with none of them, and a new one is told them as
- * they come up. A hint is read in the words of the language chosen, with the buttons of the device in hand.
+ * they come up. A hint is read in the words of the language chosen, with the buttons of the device in hand drawn as keys.
  */
 
 import { t } from '../core/i18n';
-import { GUIDE, GUIDE_GROUPS, HINT_IDS, hintGiven, type HintId } from '../data/fieldGuide';
+import { GUIDE, GUIDE_GROUPS, HINT_IDS, hintGiven, type GuideGroup, type HintId } from '../data/fieldGuide';
 import type { Key } from '../data/lang';
 import type { Game } from '../systems/components';
-import { fill } from './glyphs';
-import { GOLD } from './hudKit';
-import { button, el, footer, heading, title, type Page } from './menuKit';
-import { ACCENT, INK } from './menuParts';
+import { isDrawn } from './beastView';
+import { empty } from './journalKit';
+import { keyed } from './keyCaps';
+import { BOSS_HINTS } from './hints';
+import { item, mark, sign, type LeafArt } from './leafArt';
+import { resources } from './menuChips';
+import { box, button, columns, heading, pictured } from './menuParts';
+import { mountPlate, plateOf } from './plates';
+import { createInspector, tagInspect, type InspectSpec } from './signInspector';
+import type { SignName } from './signs';
 
 /** The hints this save has been given. */
 export const given = (g: Game): HintId[] => HINT_IDS.filter((id) => !!g.overworld && hintGiven(g.overworld.told, id));
 
-/** The words of a hint now: the language chosen, the buttons of the device in hand. */
-export const hintText = (id: HintId): string => fill(t(`hint.${id}` as Key));
+/** What a hint is called, and what it is filed under, in the language chosen. */
+const nameOf = (id: HintId): string => t(`guide.title.${id}` as Key);
+const GROUP_KEY: Readonly<Record<GuideGroup, Key>> = { 'Moving and fighting': 'guide.group.fight', 'The mind': 'guide.group.mind', 'The dream': 'guide.group.dream', 'The horrors': 'guide.group.horrors' };
 
-/** The tab's body: a line to open for each hint given, filed by what it is about. */
-export function fieldGuideBody(body: HTMLElement, g: Game, show: (p: Page) => void, back: Page): void {
+/** The sign each is known by; a hint with none has its group's. */
+const SIGN: Readonly<Partial<Record<HintId, SignName>>> = {
+  move: 'steps', breath: 'breath', riposte: 'hand', grab: 'hand', gun: 'revolver', oil: 'oil', salts: 'oil', hurt: 'reagent',
+  insight: 'insight', passage: 'door', passageCost: 'insight', lore: 'echo', phantom: 'horror',
+  lead: 'chart', sign: 'elder', echoes: 'echo', level: 'might', map: 'chart', mount: 'wheel', quest: 'quill', talk: 'pair', relic: 'relic', transfer: 'stone', shortcut: 'key',
+  fog: 'gate', candle: 'light', gate: 'gate', ship: 'tentacle', roots: 'tentacle', spheres: 'key',
+};
+const GROUP_SIGN: Readonly<Record<GuideGroup, SignName>> = { 'Moving and fighting': 'blade', 'The mind': 'moon', 'The dream': 'time', 'The horrors': 'skull' };
+const signOf = (id: HintId): SignName => SIGN[id] ?? GROUP_SIGN[GUIDE[id].group];
+
+/** What a hint is about, shown: the thing itself where there is one, its horror (a shape until it has been seen), or its sign. */
+const ART: Readonly<Partial<Record<HintId, LeafArt>>> = {
+  move: { kind: 'figure', weapon: 'cane' }, fight: item('cane'), riposte: { kind: 'figure', weapon: 'cane', frame: 'bust' }, gun: item('gun'), oil: item('oil'), salts: item('verdigris'), hurt: item('reagent'),
+  mind: item('laudanum'), lore: item('echo'), echoes: item('echo'), transfer: item('star_stone'), talk: { kind: 'person', id: 'peaslee' },
+  sign: { kind: 'plate', src: plateOf('hub_quad') }, mount: { kind: 'plate', src: mountPlate('grey') },
+};
+const HORROR = new Map(Object.entries(BOSS_HINTS).map(([boss, id]) => [id, boss]));
+function artOf(g: Game, id: HintId): LeafArt {
+  const boss = HORROR.get(id);
+  return boss && isDrawn(boss) ? { kind: 'beast', key: boss, dark: !g.mind.seen.has(boss) } : ART[id] ?? sign(signOf(id));
+}
+
+/** The tab: a line for each hint given, filed by what it is about; the hint itself at the right. */
+export function fieldGuideTab(p: HTMLElement, g: Game): void {
   const have = given(g);
-  el(body, 'div', t('guide.progress', { n: have.length, of: HINT_IDS.length }), `color:${ACCENT};font-size:11px;letter-spacing:2.2px;text-transform:uppercase;padding:0 14px 8px`);
-  if (!have.length) el(body, 'div', t('guide.note'), `color:${INK}9e;font-style:italic;padding:4px 14px`);
+  resources(p, [{ label: t('guide.learned'), value: `${have.length} / ${HINT_IDS.length}`, hot: true, mark: 'quill' }]);
+  const { split, list } = columns(p);
+  let first: InspectSpec | undefined;
   for (const group of GUIDE_GROUPS) {
     const some = have.filter((id) => GUIDE[id].group === group);
     if (!some.length) continue;
-    heading(body, `${group.toUpperCase()} · ${some.length}`).style.margin = '12px 14px 4px';
-    for (const id of some) button(body, GUIDE[id].title, () => show(guidePage(id, () => show(back))));
+    heading(list, `${t(GROUP_KEY[group])} · ${some.length}`);
+    for (const id of some) {
+      const row = button(list, nameOf(id), () => undefined);
+      pictured(row, mark(signOf(id)));
+      const spec: InspectSpec = { kicker: t(GROUP_KEY[group]), title: nameOf(id), art: artOf(g, id), body: (host) => keyed(box(host, 'note'), t(`hint.${id}` as Key)) };
+      first ??= spec;
+      tagInspect(row, spec);
+    }
   }
-}
-
-/** One hint, on a page of its own. */
-export function guidePage(id: HintId, back: () => void): Page {
-  const page: Page = {
-    back,
-    wide: 660,
-    build(p) {
-      title(p, GUIDE[id].title.toUpperCase());
-      el(p, 'div', GUIDE[id].group.toUpperCase(), `color:${GOLD};font-size:11px;letter-spacing:2.4px;text-align:center;margin:-4px 0 16px`);
-      el(p, 'p', hintText(id), `font-size:15.5px;line-height:1.68;color:${INK}ec;margin:0 16px 12px`);
-      footer(p, '', back);
-    },
-  };
-  return page;
+  if (first) createInspector(split, list, first);
+  else empty(split, t('guide.note'));
 }

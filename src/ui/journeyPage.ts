@@ -4,17 +4,23 @@
  * ahead named only; then the investigator's standing (Vigour and Might together) and the realms as they deepen, each with the
  * standing it asks and how that stands to the investigator now (systems/threat.ts): where to go next, and where not yet. A realm is listed
  * once it has been walked, or lies no more than a ring past the deepest walked (data/journey.ts `REALM_RING`), so the page opens
- * as the world does. Reading only: the arrows scroll it.
+ * as the world does. 2026-12-23: the parts are a stair, and beside the list stands a view of what is chosen (plates.ts): a realm not yet
+ * walked, and a part not yet begun, show none.
  */
 
 import { story, t } from '../core/i18n';
 import { PARTS, REALM_RING, type PartId } from '../data/journey';
+import { epigraphKey } from '../data/regionEpigraphs';
 import { REGIONS } from '../data/regions';
 import type { Game } from '../systems/components';
 import { parts } from '../systems/journey';
 import { landGrade, realmDepth, standing, type Grade } from '../systems/threat';
-import { BONE, GOLD } from './hudKit';
-import { el, heading } from './menuKit';
+import { sign } from './leafArt';
+import { resources } from './menuChips';
+import { ACCENT, box, BRASS, button, columns, el, GOOD, heading, pictured } from './menuParts';
+import { plateOf, regionPlate, viewIcon } from './plates';
+import { createInspector, tagInspect, type InspectSpec } from './signInspector';
+import { SIGNS } from './signs';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 /** A part's number as it is printed. */
@@ -24,8 +30,8 @@ export const roman = (n: number): string => ROMAN[n - 1] ?? String(n);
 export const partName = (id: string): string => t(`part.${id as PartId}`);
 export const partLine = (id: string): string => t(`part.${id as PartId}.line`);
 
-/** The colour a grade is written in: bone, old brass, rust (no anomaly hue: nothing here is wrong, only deep). */
-export const GRADE_COLOUR: Readonly<Record<Grade, string>> = { within: BONE, hard: GOLD, beyond: '#b0483a' };
+/** The colour a grade is written in: a quiet green, old brass, rust (no anomaly hue: nothing here is wrong, only deep). */
+export const GRADE_COLOUR: Readonly<Record<Grade, string>> = { within: GOOD, hard: BRASS, beyond: '#e0705c' };
 
 export interface RealmRow {
   id: string;
@@ -49,29 +55,70 @@ export function realmRows(g: Game): RealmRow[] {
   return rows.sort((a, b) => a.depth - b.depth);
 }
 
-/** The tab's body. */
-export function journeyBody(body: HTMLElement, g: Game): void {
-  const pad = 'padding:0 14px';
-  heading(body, t('journey.parts')).style.margin = '0 14px 6px';
-  const all = parts(g);
-  for (const p of all) {
-    const now = p.state === 'now';
-    const row = el(body, 'div', '', `display:flex;gap:10px;align-items:baseline;margin-top:5px;font-size:15px;${pad};opacity:${now ? 1 : p.state === 'done' ? 0.72 : 0.54}`);
-    el(row, 'span', roman(p.n), `flex:none;width:28px;text-align:right;font-size:12px;letter-spacing:1.2px;color:${now ? GOLD : BONE};${now ? '-webkit-text-stroke:.16px currentColor' : ''}`);
-    el(row, 'span', partName(p.def.id), `flex:1;color:${now ? '#f2ede0' : BONE};${now ? '-webkit-text-stroke:.18px currentColor' : ''}`);
-    el(row, 'span', p.state === 'done' ? '✓' : now ? '◆' : '', `flex:none;color:${GOLD};font-size:12px`);
-    if (now) el(body, 'div', partLine(p.def.id), 'opacity:.86;font-style:italic;line-height:1.5;font-size:13.5px;padding:3px 14px 6px 52px');
-  }
-  if (all.length === PARTS.length && all.every((p) => p.state === 'done')) el(body, 'div', t('journey.ended'), `opacity:.75;line-height:1.5;margin-top:6px;${pad}`);
+const nameOf = (region: string): string => story(REGIONS.find((r) => r.id === region)?.name ?? region);
 
-  heading(body, t('journey.realms')).style.margin = '18px 14px 6px'; // (the parts above are kept short, so this heading shows above the fold and the page is seen to go on)
-  el(body, 'div', t('journey.standing', { n: standing(g) }), `color:${GOLD};letter-spacing:2px;font-size:13.5px;-webkit-text-stroke:.16px currentColor;${pad}`);
-  el(body, 'div', t('journey.standingNote'), `opacity:.72;font-size:12.5px;line-height:1.5;margin-bottom:4px;${pad}`);
-  for (const r of realmRows(g)) {
-    const row = el(body, 'div', '', `display:flex;gap:10px;align-items:baseline;margin-top:6px;padding:3px 14px;font-size:14.5px;border-bottom:1px solid;border-image:linear-gradient(90deg,transparent,rgba(144,120,189,.16) 18%,rgba(144,120,189,.16) 82%,transparent) 1`);
-    el(row, 'span', `${story(REGIONS.find((x) => x.id === r.id)!.name)}${r.here ? `  ·  ${t('journey.here')}` : ''}`, `flex:1;color:${r.here ? '#f2ede0' : BONE};opacity:${r.grade ? 1 : 0.68}`);
-    const words = r.grade ? `${t('journey.asks', { n: r.depth })}  ·  ${t(`threat.${r.grade}`)}` : t('journey.sealBroken');
-    el(row, 'span', words, `flex:none;text-align:right;font-size:12.5px;color:${r.grade ? GRADE_COLOUR[r.grade] : BONE};opacity:${r.grade ? 0.96 : 0.6}`);
+/** The tab: the parts as a stair going down, those behind lit, and the realms as they deepen; at the right the part or the realm chosen. */
+export function journeyTab(p: HTMLElement, g: Game): void {
+  const mine = standing(g);
+  resources(p, [{ label: t('journey.yours'), value: mine, hot: true, mark: 'might' }]);
+  const { split, list } = columns(p);
+  const all = parts(g);
+  let first: InspectSpec | undefined;
+
+  heading(list, t('journey.parts'));
+  const stair = box(list, 'stair');
+  for (const x of all) {
+    const [now, done] = [x.state === 'now', x.state === 'done'];
+    const row = button(stair, partName(x.def.id), () => undefined);
+    row.style.setProperty('--n', String(x.n - 1));
+    row.classList.add(now ? 'now' : done ? 'done' : 'ahead');
+    const n = document.createElement('span');
+    n.className = 'mark';
+    n.textContent = roman(x.n);
+    pictured(row, n);
+    if (done) box(row, 'held', SIGNS.laurel, 'span');
+    const reached = now || done;
+    const spec: InspectSpec = {
+      kicker: t('journey.part', { n: roman(x.n) }),
+      title: partName(x.def.id),
+      art: reached ? { kind: 'plate', src: plateOf(x.def.view) } : sign('steps'),
+      note: reached ? partLine(x.def.id) : t('journey.ahead'),
+    };
+    if (now) first = spec;
+    tagInspect(row, spec);
   }
-  el(body, 'div', t('journey.note'), `opacity:.62;font-style:italic;font-size:12.5px;line-height:1.5;margin-top:12px;${pad}`);
+  if (all.length === PARTS.length && all.every((x) => x.state === 'done')) box(list, 'prose', t('journey.ended'));
+
+  heading(list, t('journey.realms'));
+  for (const r of realmRows(g)) {
+    const walked = r.here || !!g.overworld?.told.has(`seen:${r.id}`);
+    const row = button(list, nameOf(r.id), () => undefined, true, t('journey.note'));
+    const says = box(row, 'sub', '', 'span');
+    if (r.grade) {
+      says.append(`${t('journey.asks', { n: r.depth })}  ·  `);
+      el(says, 'i', t(`threat.${r.grade}`), `font-style:normal;color:${GRADE_COLOUR[r.grade]}`);
+    } else says.textContent = t('journey.sealBroken');
+    const unseen = document.createElement('i');
+    unseen.className = 'icon view unseen';
+    unseen.textContent = SIGNS.gate;
+    pictured(row, walked ? viewIcon(regionPlate(r.id)) : unseen);
+    row.classList.toggle('past', !r.grade);
+    if (r.here) box(row, 'held on', t('journey.here'), 'span');
+    const lines = epigraphKey(r.id);
+    const spec: InspectSpec = {
+      kicker: r.here ? t('journey.here') : walked ? '' : t('journey.unwalked'),
+      title: nameOf(r.id),
+      subtitle: r.grade ? undefined : t('journey.sealBroken'),
+      art: walked ? { kind: 'plate', src: regionPlate(r.id) } : sign('gate'),
+      bars: r.grade ? [
+        { label: t('journey.its'), before: r.depth, after: r.depth, max: Math.max(r.depth, mine), color: GRADE_COLOUR[r.grade] },
+        { label: t('journey.yours'), before: mine, after: mine, max: Math.max(r.depth, mine), color: ACCENT },
+      ] : undefined,
+      body: (host) => r.grade && el(host, 'div', t(`threat.${r.grade}`).replace(/^./u, (c) => c.toUpperCase()), `margin-top:12px;font-size:16px;color:${GRADE_COLOUR[r.grade]}`),
+      quote: walked && lines ? t(lines) : undefined,
+    };
+    first ??= spec;
+    tagInspect(row, spec);
+  }
+  if (first) createInspector(split, list, first);
 }

@@ -1,7 +1,7 @@
 // Dev only (tools/menu_shots.mjs): the game's menus opened one at a time over a still of the world, as main.ts makes them, for an
 // investigator halfway through the dream. No 3D renderer: a menu costs a second, where the game itself costs a minute.
 import { loadFonts } from '/src/ui/fonts.ts';
-import { setLocale } from '/src/core/i18n.ts';
+import { setLocale, story } from '/src/core/i18n.ts';
 import { useDevice } from '/src/core/device.ts';
 import { createShell } from '/src/ui/shell.ts';
 import { createWorldGame } from '/src/systems/game.ts';
@@ -15,6 +15,7 @@ import { REGIONS } from '/src/data/regions.ts';
 import { ACHIEVEMENTS } from '/src/data/achievements.ts';
 import { noteAchievements, noteEnding } from '/src/systems/records.ts';
 import { explore, revealRegion } from '/src/systems/exploration.ts';
+import { workArt } from '/src/ui/mapArt.ts';
 import { worldLayout } from '/src/world/placements.ts';
 import { gatePlan } from '/src/world/gatePlan.ts';
 import { createSignMenu } from '/src/ui/signMenu.ts';
@@ -34,13 +35,16 @@ import { createEndingCard } from '/src/ui/endingCard.ts';
 import { createMapPainter } from '/src/ui/mapPainter.ts';
 import { createMapScreen } from '/src/ui/mapScreen.ts';
 import { showCrash } from '/src/ui/crashScreen.ts';
+import { createDeveloperConsole } from '/src/ui/developerConsole.ts';
+import { createDeveloperCommands } from '/src/systems/developerCommands.ts';
+import { runCard } from '/src/ui/keepsake.ts';
 import { showIntro } from '/src/ui/intro.ts';
 import { showTitle } from '/src/ui/titleScreen.ts';
 import { slotLines } from '/src/ui/titleSlots.ts';
 import { NPCS } from '/src/data/npcs.ts';
 import { menuOpen } from '/src/ui/menuKit.ts';
 import { paint } from '/src/render/showcase.ts';
-import { showpiece, standing } from '/src/render/showpieces.ts';
+import { person, showpiece, standing } from '/src/render/showpieces.ts';
 import { CURIO_IDS } from '/src/render/curios.ts';
 import { loadFigureModels } from '/src/render/figureModels.ts';
 
@@ -127,6 +131,7 @@ export async function startLab() {
   const find = (want) => (typeof want === 'number' ? choices()[want] : choices().find((b) => (b.textContent ?? '').toLowerCase().includes(want.toLowerCase())));
   const click = async (want, ms = 420) => { const b = find(want); if (!b) throw new Error(`no choice "${want}" among: ${choices().map((c) => c.textContent).join(' | ').slice(0, 600)}`); b.click(); await wait(ms); };
   const focus = async (want, ms = 260) => { const b = find(want); if (!b) throw new Error(`no choice "${want}" to focus among: ${choices().map((c) => c.textContent).join(' | ').slice(0, 600)}`); b.focus(); await wait(ms); };
+  const chart = async () => { for (let i = 0; i < 10; i++) { await wait(120); workArt(30000); } }; // the map's sheets, drawn whole (each is asked for as a frame of the map is first drawn)
   const tab = async (n, ms = 420) => { [...panel().querySelectorAll('.tab')][n].click(); await wait(ms); };
   const esc = () => dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true }));
   const title = (ms = 1900) => {
@@ -165,10 +170,22 @@ export async function startLab() {
       draw(c.getContext('2d'));
     };
     for (const who of ['investigator', 'companion']) { const p = standing(who, 'axe'); one(who, (c) => paint(c, p.x, 80, 160, 0, 1, p.lit), 80, 160); const b = standing(who, 'cane', 'bust'); one(who, (c) => paint(c, b.x, 100, 160, 0.2, 1, b.lit), 100, 160); }
+    for (const n of NPCS) { const [f, b] = [person(n.id, 'face'), person(n.id)]; one(n.id, (c) => paint(c, f, 60, 60, 0, 1), 60, 60); one(`${n.id} bust`, (c) => paint(c, b, 60, 90, 0, 1), 60, 90); }
+    if (!turns.length) return;
     for (const id of ['cane', 'axe', 'razor', 'rapier', 'cutlass', 'gun', 'laudanum', 'reagent', 'vial', 'rounds', 'oil', ...CURIO_IDS]) for (const t of turns) one(id, (c) => paint(c, showpiece(id), 78, 78, t, 1), 78, 78);
     await wait(300);
   };
   const rested = () => { g.events.emit('Rested', { sign: 'innsmouth_square', name: 'Innsmouth Square' }); return wait(700); };
   const paused = () => { esc(); return wait(700); };
-  return { curios, g, shell, sign, pause, dialogue, finds, ending, map, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
+  const developer = () => {
+    const made = createDeveloperCommands(g, { setFlight: () => undefined, flightEnabled: () => false });
+    createDeveloperConsole({ commands: made.commands, execute: made.execute });
+    dispatchEvent(new KeyboardEvent('keydown', { key: '<' }));
+  };
+  const plate = () => {
+    const card = runCard('The Gate Is Sealed', [['Journey', '1'], ['Time in the dream', '11:24'], ['Level', '22'], ['Horrors put down', '4 of 51'], ['Foes killed', '214'], ['Deaths', '23'], ['Echoes earned', '48,210'], ['Places found', '212 of 577'], ['Endings reached', '1 of 3']]);
+    card.style.cssText = 'position:fixed;inset:0;margin:auto;height:100%;width:auto;z-index:60;image-rendering:auto';
+    document.body.append(card);
+  };
+  return { story, developer, plate, curios, chart, g, shell, sign, pause, dialogue, finds, ending, map, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
 }

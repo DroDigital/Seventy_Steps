@@ -135,7 +135,7 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
     gun.dataset.ignite = 'arm:gun';
     set(gun, level, cost !== undefined);
     pictured(gun, icon('gun'));
-    if (cost !== undefined) chips(gun, [{ text: t('sign.shot', { a: shot(level), b: shot(level + 1) }), tone: 'good' }, { text: t('sign.reach', { a: whole(level), b: whole(level + 1) }), tone: 'good' }]);
+    if (cost !== undefined) chips(gun, [{ text: t('sign.shot', { a: shot(level), b: shot(level + 1) }), tone: 'good' }, { text: t('sign.reach', { a: grouped(whole(level)), b: grouped(whole(level + 1)) }), tone: 'good' }]);
     price(gun, cost === undefined ? t('sign.max') : stones(cost), cost === undefined ? 'max' : canUpgradeGun(g) ? 'ok' : 'no');
     tagInspect(gun, gunInspect(g, level, cost !== undefined));
     for (const id of g.player.arms) {
@@ -227,7 +227,7 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
       pulseKey = '';
     }
     const next = currentLead(g)?.text; // what the story asks next: a resting place is where it is thought of (round 38)
-    footer(panel, next ? `${t('menu.next')}: ${next}` : '', close);
+    footer(panel, next ? t('menu.next', { what: next }) : '', close);
   }
 
   // E and Esc leave without reaching the game (E would rest again at once).

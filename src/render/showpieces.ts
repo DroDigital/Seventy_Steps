@@ -14,10 +14,12 @@ import { curio, isCurio, type CurioId } from './curios';
 import type { Figure } from './figures';
 import { investigator } from './investigator';
 import { merge } from './lootKit';
+import { npcFigure } from './npcFigures';
 import { ammoFigure, oilFigure } from './lootSupplies';
 import { vialFigure } from './lootVial';
 import { partGeometry } from './playerParts';
 import { playerStride } from './playerPose';
+import { pose } from './poses';
 import { exhibit, onShow, showMaterial, type Exhibit, type Matter, type Pose } from './showcase';
 import type { TextureKind } from './textures';
 import { createTexture } from './worldMaterial';
@@ -176,6 +178,30 @@ function paintedIn(mesh: THREE.Mesh | undefined): number | undefined {
     all += area;
   }
   return all > 0 ? sum / all : undefined;
+}
+
+/** How someone met in the dream is framed, by the metres below and above the joint of the head (one is stooped, one sits, one stands tall): from the waist up, or the face alone. */
+const PORTRAITS: Readonly<Record<'bust' | 'face', readonly [below: number, above: number]>> = { bust: [0.56, 0.4], face: [0.08, 0.34] };
+const folk = new Map<string, Exhibit>();
+
+/** Someone met in the dream, by their id (data/npcs.ts), as they stand when nothing is in their hands. */
+export function person(id: string, frame: 'bust' | 'face' = 'bust'): Exhibit {
+  const key = `${id}:${frame}`;
+  let x = folk.get(key);
+  if (!x) {
+    const f = npcFigure(id);
+    pose(f, { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, time: 0, flinch: 0, rollYaw: 0 });
+    const painted = paintedIn(f.skin?.mesh);
+    onShow(f.root, painted ? THREE.MathUtils.clamp(TONE.companion / painted, 0.5, 1.3) : 1);
+    const [below, above] = PORTRAITS[frame];
+    const half = (below + above) / 2;
+    f.root.updateMatrixWorld(true);
+    const head = f.head.getWorldPosition(new THREE.Vector3());
+    const from = new THREE.Vector3(head.x - half * 0.8, head.y - below, head.z - 0.25);
+    x = exhibit(f.root, { way: 'stand', spin: 'sway', from: 0.3, pitch: 0.04, fill: 0.97 }, new THREE.Box3(from, new THREE.Vector3(head.x + half * 0.8, head.y + above, head.z + 0.25)));
+    folk.set(key, x);
+  }
+  return x;
 }
 
 /** The investigator (or the companion) at rest, the weapon carried in hand; `lit` is where their lantern burns, for `paint`. */

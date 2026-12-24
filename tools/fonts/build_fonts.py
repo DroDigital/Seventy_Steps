@@ -7,7 +7,8 @@ needs `pip install fonttools brotli shapely`, and in the folder the npm packages
 public/fonts:
 
   Vollkorn-Regular, -Italic, -SemiBold   what is read: Friedrich Althausen's Vollkorn (OFL), its figures made lining (`lnum`, which a
-                                         canvas cannot ask for) and as wide as one another (`tnum`), so a count does not shift
+                                         canvas cannot ask for) and as wide as one another (`tnum`), so a count does not shift; its
+                                         upright 3, flat-topped and at a menu's sizes too near its 5, drawn round (`THREE`)
   SeventyTitling-Regular                 the titles' face, cut for this game from Igino Marini's IM Fell Double Pica SC (OFL): the
                                          capitals made bolder and an engraver's line opened down their lit side, the small capitals
                                          a little stronger; it stays under the OFL (public/fonts/OFL-SeventyTitling.txt)
@@ -134,6 +135,7 @@ def save(font, name):
     for t in HINTS:
         if t in font:
             del font[t]
+    font.recalcTimestamp = False  # (a rerun is byte for byte the same)
     font.flavor = 'woff2'
     path = OUT / f'{name}.woff2'
     font.save(path)
@@ -156,6 +158,63 @@ def titling(source):
             del font[t]
     rename(font, 'Seventy Titling', note='The titles of Seventy Steps: IM Fell Double Pica SC (Igino Marini) made bolder, its capitals engraved. SIL Open Font License 1.1.')
     save(font, 'SeventyTitling-Regular')
+
+
+# The upright 3 made round (2026-12-24): the shoulder and the hanging end of the face's own 2 over the bowl of its own 3, met at the
+# waist as in its italic's, which is round already. Each list is a stroke of the outline: points off the curve, then the one it ends on.
+THREE = {
+    'Regular': (
+        (211, -9),
+        [(164, -9), (102, 8), (67, 30), (59, 36)],
+        [(59, 44), (65, 62), (72, 69)],
+        [(84, 60), (155, 41), (192, 41)],
+        [(239, 41), (320, 78), (370, 148), (370, 197)],
+        [(370, 252), (316, 322), (220, 328)],
+        [(212, 334), (205, 353), (207, 366)],
+        [(288, 380), (345, 446), (345, 516)],
+        [(345, 577), (298, 629), (246, 629)],
+        [(208, 629), (163, 598), (137, 540), (131, 495)],
+        [(99, 495), (77, 502)],
+        [(81, 534), (80, 599), (75, 632)],
+        [(119, 658), (211, 680), (263, 680)],
+        [(352, 680), (443, 606), (443, 526)],
+        [(443, 462), (386, 402), (312, 378)],
+        [(400, 366), (470, 296), (470, 217)],
+        [(470, 149), (406, 47), (290, -9), (211, -9)],
+    ),
+    'SemiBold': (
+        (216, -9),
+        [(171, -9), (109, 6), (69, 28), (57, 37)],
+        [(58, 49), (68, 73), (77, 82)],
+        [(93, 70), (156, 51), (192, 51)],
+        [(236, 51), (309, 85), (352, 150), (352, 194)],
+        [(352, 244), (303, 306), (218, 311)],
+        [(208, 319), (199, 346), (201, 365)],
+        [(277, 379), (328, 443), (328, 512)],
+        [(328, 568), (286, 620), (239, 620)],
+        [(210, 620), (167, 592), (142, 531), (136, 481)],
+        [(95, 480), (64, 491)],
+        [(68, 526), (68, 599), (63, 633)],
+        [(109, 657), (210, 680), (265, 680)],
+        [(362, 680), (457, 608), (457, 529)],
+        [(457, 465), (399, 404), (322, 379)],
+        [(410, 367), (482, 296), (482, 216)],
+        [(482, 147), (417, 46), (298, -9), (216, -9)],
+    ),
+}
+
+
+def round_three(font, strokes):
+    pen = TTGlyphPen(None)
+    pen.moveTo(strokes[0])
+    for s in strokes[1:]:
+        pen.qCurveTo(*s)
+    pen.closePath()
+    name = font.getBestCmap()[ord('3')]
+    glyph = pen.glyph()
+    glyph.recalcBounds(font['glyf'])
+    font['glyf'][name] = glyph
+    font['hmtx'][name] = (font['hmtx'][name][0], glyph.xMin)
 
 
 def text(source, name, style):
@@ -187,6 +246,8 @@ def text(source, name, style):
     cut = Subsetter(options)
     cut.populate(unicodes=list(cmap))
     cut.subset(font)
+    if style in THREE:
+        round_three(font, THREE[style])
     save(font, f'{name}-{style}')
 
 
@@ -219,6 +280,7 @@ def symbols():
     fb.setupNameTable({'familyName': 'Seventy Signs', 'styleName': 'Regular', 'copyright': 'Drawn for Seventy Steps. Copyright 2026 Alessandro A. Foddis (DigitalDro). All rights reserved.'})
     fb.setupOS2(sTypoAscender=952, sTypoDescender=-441, usWinAscent=1000, usWinDescent=441)
     fb.setupPost()
+    fb.updateHead(created=3880828800, modified=3880828800)  # (2026-12-23, in seconds from 1904)
     save(fb.font, 'SeventySigns-Regular')
     lines = '\n'.join(f"  {n}: '\\u{c:04X}'," for n, c in sorted(names.items(), key=lambda t: t[1]))
     (ROOT / 'src/ui/signs.ts').write_text(f'''/**

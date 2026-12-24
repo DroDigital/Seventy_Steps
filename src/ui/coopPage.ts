@@ -9,7 +9,8 @@ import { story, t } from '../core/i18n';
 import { WEAPONS } from '../data/weapons';
 import type { Game } from '../systems/components';
 import type { CoopSession } from './coopSession';
-import { fill, fillPad } from './glyphs';
+import { fillPad } from './glyphs';
+import { keyed } from './keyCaps';
 import { picture } from './leafArt';
 import type { Page } from './menuKit';
 import { box, button, el, footer, heading, title } from './menuParts';
@@ -30,7 +31,7 @@ export function coopPage(g: Game, coop: CoopSession, back: () => void): Page {
       title(p, t('coop.title'));
       const body = box(p, 'companion');
       const words = box(body, 'words');
-      box(words, 'prose', fill(t('coop.note')));
+      keyed(box(words, 'prose'), t('coop.note'));
       if (coop.state === 'here') {
         const weapon = g.coop ? ` ${t('coop.tag')}  ·  ${story(WEAPONS[g.coop.seat.weapon].name)}` : '';
         if (coop.lost) box(words, 'lost', t('coop.lost'));

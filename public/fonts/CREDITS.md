@@ -11,7 +11,8 @@ for Special Elite. What else was changed is said at each font (Vollkorn's figure
 
 - `Vollkorn-Regular.woff2`, `Vollkorn-Italic.woff2`, `Vollkorn-SemiBold.woff2`: **Vollkorn**, by Friedrich Althausen. Copyright 2018 The Vollkorn
   Project Authors. Licence: SIL Open Font License 1.1, `OFL-Vollkorn.txt`. The game's text face. Changed: subset to the characters the game
-  prints, and its lining, tabular figures made the ones the digits are set in (oldstyle in the release), by `tools/fonts/build_fonts.py`.
+  prints, its lining, tabular figures made the ones the digits are set in (oldstyle in the release), and the upright 3, flat-topped and at
+  small sizes too near the 5, drawn round, after the italic's, from its own 2 and 3, by `tools/fonts/build_fonts.py`.
   Source: https://github.com/FAlthausen/Vollkorn-Typeface (the static fonts of the npm package `@fontsource/vollkorn`)
 - `SeventyTitling-Regular.woff2`: **Seventy Titling**, the engraved capitals of the game's titles, made for it by `tools/fonts/build_fonts.py`
   from **IM Fell Double Pica SC**, a digitisation by Igino Marini of a type of the Fell collection. Copyright (c) 2010, Igino Marini.

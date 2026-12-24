@@ -5,7 +5,7 @@
  * language chosen (data/lang `hud.track.*`); the names are the story's own, as the rest of the story's words are.
  */
 
-import { story, t as tr } from '../core/i18n';
+import { grouped, story, t as tr } from '../core/i18n';
 import { DISCOVERIES } from '../data/discoveriesAll';
 import { NPCS } from '../data/npcs';
 import type { Goal } from '../data/quests';
@@ -46,5 +46,5 @@ export function briefLine(goal: Goal, seals = 0): string {
 export function distanceWords(metres: number): string {
   if (metres < 100) return `${Math.round(metres)} m`;
   if (metres < 1000) return `${Math.round(metres / 5) * 5} m`;
-  return `${(metres / 1000).toFixed(1)} km`;
+  return `${grouped(metres / 1000, 1)} km`;
 }

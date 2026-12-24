@@ -44,7 +44,7 @@ describe('the languages (round 46)', () => {
 
   it('every hint and button-bearing notice names a real button on keyboard, rebound keys, and pad', () => {
     const hints = Object.keys(EN).filter((k) => k.startsWith('hint.')) as Key[];
-    const buttonNotices: readonly Key[] = ['hud.signFound', 'n.newWeapon', 'hud.mountSummon', 'hud.mountRide', 'mounts.intro', 'map.press', 'sig.alertHelm', 'sig.umrOffer'];
+    const buttonNotices: readonly Key[] = ['hud.signFound', 'n.newWeapon', 'hud.mountSummon', 'hud.mountRide', 'mounts.intro', 'sig.alertHelm', 'sig.umrOffer'];
     const was = { ...keyLayout };
     try {
       for (let i = 0; i < LANGS.length; i++) {
@@ -65,9 +65,7 @@ describe('the languages (round 46)', () => {
       useDevice('keys');
       rebind(keyLayout, 'interact', 'KeyG');
       expect(fill(t('sig.alertHelm'), true)).toContain('G TO TAKE THE HELM');
-      expect(fill(t('map.press'), true)).toBe('PRESS G');
       useDevice('pad');
-      expect(fill(t('map.press'), true)).toBe('PRESS A');
       expect(fill(t('sig.alertHelm'), true)).toContain('A TO TAKE THE HELM');
       expect([padName('interact', 'xbox'), padName('interact', 'playstation'), padName('interact', 'nintendo')]).toEqual(['A', '✕', 'B']);
     } finally {

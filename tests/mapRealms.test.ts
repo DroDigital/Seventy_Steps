@@ -33,9 +33,9 @@ describe('the full map shows every realm known (2026-11-24)', () => {
     const home = realmHere(g);
     expect(realmName(home)).toBe('The Waking World');
     expect(realmName(realmOf('rlyeh'))).toBe(realmOf('rlyeh')[0].name);
-    expect(realmHeading(g, home, true)[0]).toBe(home.find((r) => r.id === g.overworld!.region)!.name.toUpperCase());
-    expect(realmHeading(g, realmOf('rlyeh'), false)[0]).toBe(realmOf('rlyeh')[0].name.toUpperCase());
-    expect(realmHeading(g, realmOf('rlyeh'), false)[1]).toMatch(/CHARTED|SURVEY BEGUN/);
+    expect(realmHeading(g, home, true)[0]).toBe(home.find((r) => r.id === g.overworld!.region)!.name);
+    expect(realmHeading(g, realmOf('rlyeh'), false)[0]).toBe(realmOf('rlyeh')[0].name);
+    expect(realmHeading(g, realmOf('rlyeh'), false)[1]).toMatch(/charted|Survey begun/);
   });
 
   it('opens a realm about the investigator in their own, about its sign in another, and its middle where none is lit', () => {

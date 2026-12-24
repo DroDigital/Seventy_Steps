@@ -5,7 +5,7 @@
  * fullscreen.
  */
 
-import { t } from '../core/i18n';
+import { grouped, t } from '../core/i18n';
 import { CAMERA_MODE_IDS } from '../data/cameraModes';
 import { LANGS, type Key } from '../data/lang';
 import { SETTINGS } from '../data/tuning';
@@ -19,7 +19,7 @@ import { createSettingViews, type ViewId } from './settingViews';
 import { createInspector, tagInspect, type InspectSpec } from './signInspector';
 
 const pct = (v: number): string => `${Math.round(v * 100)}%`;
-const times = (places: number) => (v: number): string => `×${v.toFixed(places)}`;
+const times = (places: number) => (v: number): string => `×${grouped(v, places)}`;
 type Line = Exclude<SettingId, 'devRevealed' | 'padSwap'>;
 /** How a value that is slid along reads; the resolution has lines of its own (ui/resolutionSetting.ts). */
 const SHOW: Partial<Record<Line, (v: number) => string>> = {

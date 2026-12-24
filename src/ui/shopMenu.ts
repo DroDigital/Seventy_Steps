@@ -9,7 +9,6 @@ import { SHOPS, WARES, type WareId } from '../data/wares';
 import type { Game } from '../systems/components';
 import { saltName, saltNote } from '../systems/salts';
 import { buy, canBuy, carried, grantOf, hasRoom, priceOf, stockLeft } from '../systems/trade';
-import { fill } from './glyphs';
 import { icon, item } from './leafArt';
 import { chips, price, resources } from './menuChips';
 import { elderAstrolabeSvg } from './menuFx';
@@ -39,7 +38,7 @@ export function createShopMenu(g: Game): ShopMenu {
         subtitle: left === 0 ? t('shop.soldOut') : `${t('sign.echoes', { n: grouped(priceOf(g, id)) })}${left !== undefined ? `  ·  ${t('shop.left', { n: left })}` : ''}`,
         art: item(id),
         bars: c ? [{ label: ware, before: c.have, after: Math.min(c.most, c.have + (ok ? grantOf(id) : 0)), max: c.most, color: BAR_COLOR.might }] : undefined,
-        note: fill(isSalt(id) ? saltNote(g, id) : story(w.note)),
+        note: isSalt(id) ? saltNote(g, id) : story(w.note),
         warning: ok ? undefined : why,
       };
     };

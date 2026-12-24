@@ -4,7 +4,7 @@ import type { Game } from '../systems/components';
 import { mountAvailable, mountUnlocked, selectMount, setAutomobileEntitlement, setChariotEntitlement } from '../systems/mounts';
 import { desktop } from './desktop';
 import { t } from '../core/i18n';
-import { fill } from './glyphs';
+import { keyed } from './keyCaps';
 import { button, heading, option } from './menuKit';
 import { chips, price } from './menuChips';
 import { box, pictured } from './menuParts';
@@ -53,7 +53,7 @@ export function mountsTab(panel: HTMLElement, g: Game, redraw: () => void): void
   const unlocked = mountUnlocked(g);
   const importDlc = desktop?.importAutomobileDlc;
   heading(panel, t('mounts.title'));
-  box(panel, 'fine', unlocked ? fill(t('mounts.intro')) : t('mounts.locked')).style.marginBottom = '10px';
+  keyed(box(panel, 'fine'), t(unlocked ? 'mounts.intro' : 'mounts.locked')).style.marginBottom = '10px';
   for (const id of OFFERED_MOUNT_IDS) {
     const selected = g.player.mount.selected === id;
     const has = owned(g, id);

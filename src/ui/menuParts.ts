@@ -10,13 +10,14 @@ import { ACCENT } from './menuCss';
 import { reducedMotion } from './menuFx';
 import { menuSound } from './menuSounds';
 import { moreAt } from './scrollCue';
+import { typeset } from './typeset';
 import type { Page } from './menuKit';
 
 export { ACCENT, BAD, BRASS, BRIGHT, CSS, DIM, GOOD, INK, LILAC } from './menuCss';
 
 export function el<K extends keyof HTMLElementTagNameMap>(parent: HTMLElement, tag: K, text = '', style = ''): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
-  e.textContent = text;
+  e.textContent = typeset(text);
   e.style.cssText = style;
   parent.append(e);
   return e;

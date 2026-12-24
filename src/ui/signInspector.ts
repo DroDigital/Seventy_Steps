@@ -18,6 +18,7 @@ import { healthAt, mightAt, staminaAt } from '../systems/levelWorth';
 import { boon } from '../systems/relicLoadout';
 import { levelGain } from './levelGains';
 import { BLOOD, GOLD, LEAF } from './hudKit';
+import { keyed } from './keyCaps';
 import { chips, type Chip } from './menuChips';
 import { reducedMotion } from './menuFx';
 import { item, showArt, type LeafArt } from './leafArt';
@@ -44,6 +45,8 @@ export interface InspectSpec {
   facts?: readonly (readonly [name: string, value: string])[];
   chips?: readonly Chip[];
   note?: string;
+  /** What a page writes on its leaf itself, under the note (the steps of a quest, a letter's own words, a hint with its keys). */
+  body?: (host: HTMLElement) => void;
   /** A line of the tales, about the place. */
   quote?: string;
   warning?: string;
@@ -138,7 +141,7 @@ export function weaponInspect(g: Game, id: WeaponId, level: number, hasNext: boo
   };
 }
 
-const figure = (n: number): string => (Number.isInteger(n) ? grouped(n) : n.toFixed(1));
+const figure = (n: number): string => grouped(n, Number.isInteger(n) ? 0 : 1);
 
 /** One figure a choice would change: its name, what it is and what it would be, and the two as a bar. */
 function statLine(parent: HTMLElement, b: InspectBar): void {
@@ -178,7 +181,8 @@ export function leafWords(pane: HTMLElement, spec: InspectSpec): void {
       el(facts, 'b', value);
     }
   }
-  if (spec.note) box(pane, 'note', spec.note);
+  if (spec.note) keyed(box(pane, 'note'), spec.note); // (a note may name a key)
+  spec.body?.(pane);
   if (spec.quote) box(pane, 'quote', spec.quote);
   if (spec.warning) box(pane, 'warn', spec.warning);
 }

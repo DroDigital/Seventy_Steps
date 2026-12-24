@@ -20,6 +20,7 @@ const lineKept = (key: string): boolean => {
   if (horrorLinesLeftOut(key)) return false;
   if (partLeftOut(key)) return false;
   if (key.startsWith('hint.') && hintsLeftOut.has(key.slice(5))) return false;
+  if (key.startsWith('guide.title.') && hintsLeftOut.has(key.slice(12))) return false;
   if (key.startsWith('epigraph.') && realms.has(key.slice(9)) && !keptRealms.has(key.slice(9))) return false;
   return true;
 };
@@ -61,6 +62,8 @@ export const rules: readonly PruneRule[] = [
   language('src/data/lang/screens/de.ts', 'DE_SCREENS'),
   language('src/data/lang/screens/fr.ts', 'FR_SCREENS'),
   language('src/data/lang/screens/es.ts', 'ES_SCREENS'),
+  // the menus' newer words, what each hint is called in the Field Guide among them
+  ...(['en', 'de', 'fr', 'es'] as const).map((l) => language(`src/data/lang/menus/${l}.ts`, `${l.toUpperCase()}_MENUS`)),
   // the keepsakes' words: the ones of the keepsakes the demo's secrets hold
   ...(['en', 'de', 'fr', 'es'] as const).map((l): PruneRule => ({ file: `src/data/lang/keepsakes/${l}.ts`, decl: `${l.toUpperCase()}_KEEPSAKES`, shape: 'properties', keep: keepsakeLine })),
   // the story's translations, by the source's ids: the people (and the trader at the lamps), the rumours of a horror's fall, the mutterings, the epilogues

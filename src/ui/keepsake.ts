@@ -5,7 +5,11 @@
  * card, its numbers drawn on a plate. Both are saved as PNGs (a download; the desktop shell too).
  */
 
-import { BONE, canvasSerif } from './hudKit';
+import { canvasSerif } from './hudKit';
+import { buildLogoArt } from './logoArt';
+import { LOGO, SETTLED } from './logoPlan';
+import { ACCENT, BRASS, BRIGHT, DIM } from './menuCss';
+import { SIGNS } from './signs';
 
 /** Offers `canvas` as a PNG named `name`. */
 export function savePng(canvas: HTMLCanvasElement, name: string): void {
@@ -29,33 +33,51 @@ export function enlarge(src: HTMLCanvasElement, times: number): HTMLCanvasElemen
 /** Whole-number scale that brings a picture `w` wide to about 1600 pixels (1 when already as wide). */
 export const scaleFor = (w: number): number => Math.max(1, Math.round(1600 / Math.max(1, w)));
 
-/** The run's plate: its title and numbers, drawn on a dark card. */
-export function runCard(title: string, rows: readonly [string, string][]): HTMLCanvasElement {
-  const [w, h] = [900, 120 + rows.length * 44 + 70];
+/** The run's plate (2026-12-24, drawn anew): the ending's sign and its name, the run's numbers, and the game's own wordmark at the foot. */
+export function runCard(name: string, rows: readonly [string, string][], sign: string = SIGNS.elder): HTMLCanvasElement {
+  const [w, side, step, top] = [1000, 190, 48, 318];
+  const [lw, lh] = LOGO.size;
+  const h = top + rows.length * step + lh + 96;
   const cv = Object.assign(document.createElement('canvas'), { width: w, height: h });
   const c = cv.getContext('2d')!;
   c.fillStyle = '#050506';
   c.fillRect(0, 0, w, h);
-  c.strokeStyle = `${BONE}55`;
-  c.lineWidth = 2;
-  c.strokeRect(14, 14, w - 28, h - 28);
-  c.fillStyle = BONE;
+  const light = c.createRadialGradient(w / 2, 150, 0, w / 2, 150, 460);
+  light.addColorStop(0, `${ACCENT}3a`);
+  light.addColorStop(1, `${ACCENT}00`);
+  c.fillStyle = light;
+  c.fillRect(0, 0, w, h);
   c.textAlign = 'center';
-  c.font = `34px ${canvasSerif()}`;
-  c.fillText(title.split('').join(' '), w / 2, 84);
-  c.font = `22px ${canvasSerif()}`;
+  c.shadowColor = `${BRASS}aa`;
+  c.shadowBlur = 30;
+  c.fillStyle = BRASS;
+  c.font = `92px ${canvasSerif()}`;
+  c.fillText(sign, w / 2, 150);
+  c.shadowBlur = 0;
+  c.fillStyle = BRIGHT;
+  c.font = `52px 'Seventy Titling',${canvasSerif()}`;
+  c.fillText(name, w / 2, 232, w - 120);
+  const rule = c.createLinearGradient(side - 60, 0, w - side + 60, 0);
+  for (const [at, a] of [[0, '00'], [0.5, '99'], [1, '00']] as const) rule.addColorStop(at, `${ACCENT}${a}`);
+  c.fillStyle = rule;
+  c.fillRect(side - 60, 264, w - 2 * side + 120, 1.5);
   rows.forEach(([k, v], i) => {
-    const y = 140 + i * 44;
+    const y = top + i * step;
     c.textAlign = 'left';
-    c.globalAlpha = 0.6;
-    c.fillText(k, 120, y);
-    c.globalAlpha = 1;
+    c.fillStyle = DIM;
+    c.font = `25px ${canvasSerif()}`;
+    c.fillText(k, side, y);
     c.textAlign = 'right';
-    c.fillText(v, w - 120, y);
+    c.fillStyle = BRIGHT;
+    c.font = `600 25px ${canvasSerif()}`;
+    c.fillText(v, w - side, y);
   });
-  c.globalAlpha = 0.35;
-  c.textAlign = 'center';
-  c.font = `16px ${canvasSerif()}`;
-  c.fillText('LOVECRAFT SOULS-LIKE', w / 2, h - 34);
+  const mark = Object.assign(document.createElement('canvas'), { width: lw, height: lh });
+  const m = mark.getContext('2d')!;
+  const image = m.createImageData(lw, lh);
+  buildLogoArt().paint(image.data, SETTLED);
+  m.putImageData(image, 0, 0);
+  c.globalCompositeOperation = 'lighten'; // (the wordmark is drawn on black)
+  c.drawImage(mark, (w - lw) / 2, h - lh - 40);
   return cv;
 }

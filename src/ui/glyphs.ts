@@ -38,7 +38,7 @@ const BUTTON_OF: Readonly<Record<Exclude<Act, 'move' | 'look'>, PadButtonName>> 
 /** What is printed on a button of the pad in hand, or of a `family`. */
 export const padButton = (button: PadButtonName, family: PadFamily = padFamily(padInHand())): string => PRINTED[family][button];
 
-const isAct = (name: string): name is Act => name === 'move' || name === 'look' || name in BUTTON_OF;
+export const isAct = (name: string): name is Act => name === 'move' || name === 'look' || name in BUTTON_OF;
 
 /** What the keyboard and mouse call an act. */
 export function keyGlyph(act: Act): string {

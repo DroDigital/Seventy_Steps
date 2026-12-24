@@ -1,85 +1,173 @@
 /**
- * The journal (playtest round 1, Obsidian Veil editorial layout): active quests, the Journey,
- * tomes & notes, Field Guide, and Bestiary presented in a wide, serene mist-veiled dossier.
+ * The journal (playtest round 1; drawn anew on 2026-12-23): five tabs, each a list at the left and what the chosen line is about at the
+ * right. The quests under way, each shown by whom it asks to speak with, what it asks to slay or where it leads, and the steps of it already
+ * taken; the journey's shape (journeyPage.ts); what has been read, to be read again beside its name; the hints given (fieldGuide.ts); and the
+ * creatures beheld, walking (bestiaryPage.ts). Choosing a favour under way has the map and minimap lead to it; choosing the story lets it go.
  */
 
+import { keyLayout } from '../core/bindings';
+import { story, t } from '../core/i18n';
 import { DOCUMENTS } from '../data/documents';
-import { QUESTS } from '../data/quests';
+import { NPCS } from '../data/npcs';
+import { QUESTS, type Goal } from '../data/quests';
 import type { Game } from '../systems/components';
+import { COURT_SIGN } from '../systems/endings';
 import { parts } from '../systems/journey';
 import { mainLead } from '../systems/lead';
 import { canTrack, isDone, stageOf, track, UNSTARTED } from '../systems/quests';
-import { ENTITIES } from '../data/registry';
-import { bestiaryPage, beheld } from './bestiaryPage';
+import { sealsBroken } from '../systems/sealCount';
+import { beastIcon, isDrawn } from './beastView';
+import { bestiaryTab } from './bestiaryPage';
 import { documentPage, showDocument } from './dialogue';
-import { fieldGuideBody } from './fieldGuide';
-import { journeyBody, partName, roman } from './journeyPage';
-import { keyLayout } from '../core/bindings';
-import { story, t } from '../core/i18n';
-import { GOLD } from './hudKit';
-import { elderAstrolabeSvg } from './menuFx';
-import { actionButton, button, el, footer, heading, tabs, title, type Page } from './menuKit';
-import { ACCENT, BRIGHT, INK } from './menuParts';
+import { fieldGuideTab } from './fieldGuide';
+import { empty } from './journalKit';
+import { journeyTab, partName, roman } from './journeyPage';
+import { mark, personIcon, sign, type LeafArt } from './leafArt';
+import { resources } from './menuChips';
+import type { Page } from './menuKit';
+import { box, button, columns, el, footer, heading, pictured, tabs, title } from './menuParts';
+import { plateOf } from './plates';
+import { briefLine } from './questBrief';
+import { createInspector, tagInspect, type InspectSpec } from './signInspector';
 
 const TABS = (): string[] => [t('journal.tab.quests'), t('journal.tab.journey'), t('journal.tab.docs'), t('journal.tab.guide'), t('journal.tab.bestiary')];
 
+/** The horror a goal goes to, if one that has a picture: the seals' is the next of them (`boss`, systems/lead.ts). */
+function horrorOf(goal: Goal, boss?: string): string | null {
+  const id = goal.kind === 'slay' || goal.kind === 'step' ? goal.boss : goal.kind === 'seals' ? boss : undefined;
+  return id && isDrawn(id) ? id : null;
+}
+
+/** What a goal is about, shown: whom to speak with, what to put down (a shape only until it has been seen), the ground of a sign. */
+function goalArt(g: Game, goal: Goal, boss?: string): LeafArt {
+  const horror = horrorOf(goal, boss);
+  if (horror) return { kind: 'beast', key: horror, dark: !g.mind.seen.has(horror) };
+  switch (goal.kind) {
+    case 'talk':
+    case 'give': return { kind: 'person', id: goal.npc };
+    case 'slay':
+    case 'step': return sign('horror');
+    case 'reach': return { kind: 'plate', src: plateOf(goal.sign) };
+    case 'read': return sign('book');
+    case 'seals': return sign('gate');
+    case 'ending': return g.overworld?.discovered.has(COURT_SIGN) ? { kind: 'plate', src: plateOf(COURT_SIGN) } : sign('key');
+  }
+}
+
+/** The same, small, before the quest's name. */
+function goalIcon(g: Game, goal: Goal, boss?: string): HTMLElement {
+  const horror = horrorOf(goal, boss);
+  if (horror) return beastIcon(horror, 42, !g.mind.seen.has(horror));
+  if (goal.kind === 'talk' || goal.kind === 'give') return personIcon(goal.npc);
+  return mark(goal.kind === 'read' ? 'book' : goal.kind === 'seals' ? 'gate' : goal.kind === 'reach' ? 'elder' : goal.kind === 'ending' ? 'key' : 'horror');
+}
+
+/** Who asked it of the investigator, if anyone did. */
+const giver = (id: string): string | undefined => NPCS.find((n) => n.topics.some((x) => x.starts === id))?.name;
+
+/** The steps of a quest, those behind struck off and the one that is open last. */
+function steps(host: HTMLElement, g: Game, id: string): void {
+  const [at, all] = [stageOf(g, id), QUESTS[id].stages];
+  if (at < 1) return;
+  const list = box(host, 'steps');
+  for (let i = Math.max(0, Math.min(at, all.length - 1) - 3); i <= Math.min(at, all.length - 1); i++) box(list, i < at ? 'done' : 'now', briefLine(all[i].goal, sealsBroken(g)));
+}
+
+function questsTab(p: HTMLElement, g: Game, again: () => void): void {
+  const begun = Object.keys(QUESTS).filter((id) => stageOf(g, id) !== UNSTARTED);
+  const open = begun.filter((id) => !isDone(g, id));
+  const done = begun.filter((id) => isDone(g, id));
+  const [followed, lead, part] = [g.overworld?.tracked ?? null, mainLead(g), parts(g).find((x) => x.state === 'now')];
+  const chapter = part ? `${t('journey.part', { n: roman(part.n) })}  ·  ${partName(part.def.id)}` : t('journal.story');
+  if (open.length) resources(p, [{ label: t('journal.tab.quests'), value: open.length, hot: true, mark: 'quill' }]);
+  const { split, list } = columns(p);
+  list.classList.add('emblems');
+  let first: InspectSpec | undefined;
+  const put = (row: HTMLElement, spec: InspectSpec): void => (tagInspect(row, spec), void (first ??= spec));
+
+  const line = (id: string): void => {
+    const q = QUESTS[id];
+    const stage = q.stages[stageOf(g, id)];
+    const led = q.main ? !followed && lead?.title === q.title : followed === id;
+    const goal = q.main && lead?.title === q.title ? lead.goal : stage.goal;
+    const boss = goal.kind === 'seals' ? lead?.boss : undefined;
+    const row = button(list, story(q.title), () => {
+      if (q.main ? !followed : !canTrack(g, id)) return;
+      track(g, q.main ? followed! : id); // (the story leads whenever nothing else is followed)
+      again();
+    }, true, led && !q.main ? t('journal.storyAgain') : q.main ? (followed ? t('journal.storyAgain') : '') : t('journal.leadsHere'), briefLine(goal, sealsBroken(g)));
+    pictured(row, goalIcon(g, goal, boss));
+    if (led || !q.main) box(row, led ? 'held on' : 'held', t(led ? 'journal.tracked' : 'journal.track'), 'span');
+    const from = giver(id);
+    put(row, {
+      kicker: q.main ? chapter : from ? t('journal.favour', { name: story(from) }) : t('journal.side'),
+      title: story(q.title),
+      art: goalArt(g, goal, boss),
+      note: q.main && lead?.title === q.title ? lead.text : story(stage.note),
+      body: (host) => steps(host, g, id),
+    });
+  };
+  const [main, side] = [open.filter((id) => QUESTS[id].main), open.filter((id) => !QUESTS[id].main)];
+  if (main.length || lead) heading(list, t('journal.story'));
+  main.forEach(line);
+  if (!main.length && lead) { // the story waits on someone to ask it, or on the next step of a part begun by itself
+    const row = button(list, story(lead.title), () => undefined, true, '', briefLine(lead.goal, sealsBroken(g)));
+    pictured(row, goalIcon(g, lead.goal, lead.boss));
+    put(row, { kicker: chapter, title: story(lead.title), art: goalArt(g, lead.goal, lead.boss), note: lead.text });
+  }
+  if (side.length) heading(list, t('journal.sides'));
+  side.forEach(line);
+  if (done.length) heading(list, t('journal.done', { n: done.length }));
+  for (const id of [...done].reverse()) {
+    const row = button(list, story(QUESTS[id].title), () => undefined);
+    pictured(row, mark('laurel'));
+    row.classList.add('past');
+    const from = giver(id);
+    put(row, { kicker: QUESTS[id].main ? t('journal.story') : from ? t('journal.favour', { name: story(from) }) : t('journal.side'), title: story(QUESTS[id].title), art: { kind: 'sign', sign: 'laurel', won: true }, note: story(QUESTS[id].done) });
+  }
+  if (first) createInspector(split, list, first);
+  else empty(split, t('journal.nothing'));
+}
+
+/** A page of a book or a letter, set as it was printed or written. */
+function leafOf(host: HTMLElement, name: string): void {
+  const page = box(host, 'leaf');
+  for (const para of DOCUMENTS[name].text) el(page, 'p', story(para));
+}
+
+function documentsTab(p: HTMLElement, g: Game, open: (name: string) => void): void {
+  const read = [...(g.overworld?.read ?? [])].filter((n) => DOCUMENTS[n]);
+  resources(p, [{ label: t('journal.readHead'), value: `${read.length} / ${Object.keys(DOCUMENTS).length}`, hot: true, mark: 'book' }]);
+  const { split, list } = columns(p);
+  let first: InspectSpec | undefined;
+  for (const [kind, head, one] of [['tome', 'journal.tomes', 'read.tome'], ['note', 'journal.notes', 'read.note']] as const) {
+    const some = read.filter((n) => DOCUMENTS[n].kind === kind);
+    if (!some.length) continue;
+    heading(list, t(head, { n: some.length }));
+    for (const name of some) {
+      const row = button(list, story(name), () => open(name), true, t('journal.openIt'));
+      pictured(row, mark(kind === 'tome' ? 'book' : 'quill'));
+      const spec: InspectSpec = { kicker: t(one), title: story(name), body: (host) => leafOf(host, name) };
+      first ??= spec;
+      tagInspect(row, spec);
+    }
+  }
+  if (first) createInspector(split, list, first);
+  else empty(split, t('journal.noDocs'));
+}
+
 export function journalPage(g: Game, back: () => void, show: (p: Page) => void, at = 0): Page {
-  const page: Page = { back, wide: 780, build() {}, get backKeys() { return [keyLayout.journal]; } }; // its own key closes it, as the map's does
+  const page: Page = { back, wide: 1120, high: 690, build() {}, get backKeys() { return [keyLayout.journal]; } }; // its own key closes it, as the map's does
   const open = (i: number): void => show(journalPage(g, back, show, i));
   page.build = (p) => {
-    p.dataset.body = '360'; // generous uniform height across all five tabs
-    const astro = el(p, 'div');
-    astro.className = 'sanctuary-astrolabe';
-    astro.dataset.pin = '';
-    astro.innerHTML = elderAstrolabeSvg(120);
     title(p, t('journal.title'));
     tabs(p, TABS(), at, open, page);
-    const body = el(p, 'div');
-    if (at === 0) {
-      const begun = Object.keys(QUESTS).filter((id) => stageOf(g, id) !== UNSTARTED);
-      const now = begun.filter((id) => !isDone(g, id)).sort((a, b) => Number(!!QUESTS[b].main) - Number(!!QUESTS[a].main));
-      const done = begun.filter((id) => isDone(g, id));
-      const part = parts(g).find((x) => x.state === 'now');
-      if (part) {
-        el(body, 'div', `${t('journey.part', { n: roman(part.n) })}  ·  ${partName(part.def.id).toUpperCase()}`, `color:${GOLD};font-size:11px;letter-spacing:2.8px;padding:0 14px 4px;-webkit-text-stroke:.16px currentColor`);
-        el(body, 'div', '', `height:1px;margin:2px 14px 12px;background:linear-gradient(90deg,${GOLD}66,transparent 65%)`);
-      }
-      if (!now.length) el(body, 'div', mainLead(g)?.text ?? t('journal.nothing'), `color:${INK}cc;line-height:1.55;padding:4px 14px;font-style:italic`);
-      const followed = g.overworld?.tracked;
-      for (const id of now) {
-        const q = QUESTS[id];
-        const card = el(body, 'div', '', `padding:10px 14px;border-bottom:1px solid;border-image:linear-gradient(90deg,transparent,${ACCENT}26 16%,${ACCENT}26 84%,transparent) 1`);
-        el(card, 'div', `${q.main ? '◆ ' : followed === id ? '◇ ' : ''}${story(q.title)}`, `color:${BRIGHT};font-size:16px;letter-spacing:.6px;-webkit-text-stroke:.18px currentColor`);
-        const lead = q.main ? mainLead(g) : null;
-        el(card, 'div', lead && lead.title === q.title ? lead.text : story(q.stages[stageOf(g, id)].note), `color:${INK}d4;line-height:1.55;margin-top:4px;font-size:14px`);
-        if (canTrack(g, id)) {
-          const trackBtn = actionButton(card, followed === id ? t('journal.following') : t('journal.follow'), followed === id ? t('journal.stop') : t('journal.pin'), () => (track(g, id), show(journalPage(g, back, show, 0))), followed === id ? t('journal.storyAgain') : t('journal.leadsHere'));
-          trackBtn.style.margin = '8px 0 0';
-        }
-      }
-      if (done.length) {
-        heading(body, t('journal.done', { n: done.length })).style.margin = '18px 14px 6px';
-        for (const id of done) el(body, 'div', t('journal.doneLine', { title: story(QUESTS[id].title), done: story(QUESTS[id].done) }), `color:${INK}9c;line-height:1.5;margin:5px 14px 0;font-size:13px`);
-      }
-    } else if (at === 1) {
-      journeyBody(body, g);
-    } else if (at === 2) {
-      const read = [...(g.overworld?.read ?? [])].filter((n) => DOCUMENTS[n]);
-      el(body, 'div', t('journal.read', { n: read.length, of: Object.keys(DOCUMENTS).length }), `color:${ACCENT};font-size:11px;letter-spacing:2.2px;text-transform:uppercase;padding:0 14px 8px`);
-      if (!read.length) el(body, 'div', t('journal.noDocs'), `color:${INK}9e;font-style:italic;padding:4px 14px`);
-      for (const [kind, head] of [['tome', 'journal.tomes'], ['note', 'journal.notes']] as const) {
-        const some = read.filter((n) => DOCUMENTS[n].kind === kind);
-        if (!some.length) continue;
-        heading(body, t(head, { n: some.length })).style.margin = '12px 14px 4px';
-        for (const name of some) button(body, story(name), () => void (showDocument(name, t('keys.back')) || show(documentPage(name, () => show(page)))));
-      }
-    } else if (at === 3) {
-      fieldGuideBody(body, g, show, page);
-    } else {
-      el(body, 'div', t('journal.beheld', { n: beheld(g).length, of: ENTITIES.length }), `color:${ACCENT};font-size:11px;letter-spacing:2.2px;text-transform:uppercase;padding:0 14px 8px`);
-      actionButton(body, t('journal.creatures'), '›', () => show(bestiaryPage(g, () => show(page), show)), t('journal.creaturesNote'));
-    }
-    footer(p, '', back);
+    if (at === 0) questsTab(p, g, () => open(0));
+    else if (at === 1) journeyTab(p, g);
+    else if (at === 2) documentsTab(p, g, (name) => void (showDocument(name, t('keys.back')) || show(documentPage(name, () => show(page)))));
+    else if (at === 3) fieldGuideTab(p, g);
+    else bestiaryTab(p, g);
+    footer(p, at === 1 ? t('journey.standingNote') : at === 4 ? t('journal.creaturesNote') : '\u00a0', back); // (a line kept for a hint on every tab, so that the foot stays where it is from one to the next)
   };
   return page;
 }

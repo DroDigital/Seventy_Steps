@@ -6,7 +6,7 @@
  *
  * No states: every one (STATES below). `--world`: the picture behind the menus (a still of tools/scene_shots.mjs); black without one.
  * The page is bundled once (a few seconds; `--url` uses a running dev server instead, `--keep` the last bundle) and served from here.
- * `--check` says of each page what runs over its box; `--jobs` how many are taken side by side. Needs Playwright with a Chromium (PLAYWRIGHT_MODULE names another path to it).
+ * `--check` says of each page what runs over its box and what is hard to read (under 4.5:1, or 3:1 for large words); `--jobs` how many are taken side by side. Needs Playwright with a Chromium (PLAYWRIGHT_MODULE names another path to it).
  */
 
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
@@ -44,13 +44,12 @@ const STATES = {
   pause_arena: (l) => l.paused(),
   pause_arms: async (l) => { await l.paused(); await l.focus(3); },
   journal_quests: async (l) => { await l.paused(); await l.click(2, 900); },
+  journal_favour: async (l) => { await l.paused(); await l.click(2, 900); await l.focus('zadok'); await l.wait(500); },
   journal_journey: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(1, 600); },
   journal_docs: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(2, 600); await l.focus(8); },
   journal_guide: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(3, 600); await l.focus(8); },
-  journal_hint: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(3, 600); await l.click(7, 800); },
-  journal_beasts: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(4, 600); },
-  bestiary: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(4, 600); if (l.choices().some((b) => b.classList.contains('action'))) await l.click(5, 900); await l.focus('ghoul'); await l.wait(500); },
-  bestiary_entry: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(4, 600); if (l.choices().some((b) => b.classList.contains('action'))) await l.click(5, 900); await l.click('cthulhu', 1200); },
+  journal_beasts: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(4, 600); await l.focus(l.story('Ghoul').toLowerCase()); await l.wait(500); },
+  journal_horror: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(4, 600); await l.focus(l.story('Wilbur Whateley').toLowerCase()); await l.wait(700); },
   arms: async (l) => { await l.paused(); await l.click(3, 900); await l.focus(1); },
   arms_relic: async (l) => { await l.paused(); await l.click(3, 900); await l.tab(1); await l.focus(2); },
   arms_keep: async (l) => { await l.paused(); await l.click(3, 900); await l.tab(2); await l.focus(1); },
@@ -67,7 +66,7 @@ const STATES = {
   sign_move: async (l) => { await l.rested(); await l.tab(1, 600); await l.click('›', 900); },
   shop: async (l) => { l.g.events.emit('Trade', { shop: 'morgan', name: 'Dr. Francis Morgan' }); await l.wait(900); await l.focus(2); },
   find_weapon: async (l) => { l.g.player.arms.push('cutlass'); l.g.events.emit('Found', { kind: 'weapon', id: 'cutlass', from: 'Innsmouth' }); await l.wait(2600); l.finds.update(); await l.wait(900); },
-  find_relic: async (l) => { l.g.events.emit('Found', { kind: 'relic', id: 'yellowSeal', from: 'Hastur', worn: true }); await l.wait(2600); l.finds.update(); await l.wait(900); },
+  find_relic: async (l) => { l.g.events.emit('Found', { kind: 'relic', id: 'yellowSeal', from: 'Hastur', worn: true }); await l.wait(7000); l.finds.update(); await l.wait(900); },
   find_keepsake: async (l) => { l.g.events.emit('Found', { kind: 'keepsake', id: 'campBoots', from: "Lake's Camp" }); await l.wait(2600); l.finds.update(); await l.wait(900); },
   talk: async (l) => { l.talk('peaslee'); await l.wait(5200); },
   rumour: async (l) => { l.g.events.emit('Talked', { npc: 'zadok', name: 'Zadok Allen', title: 'Of Innsmouth, ninety-six years old', lines: ['Never was nobody like Cap’n Obed.'], rumor: { boss: 'father_dagon', text: 'They come up at the dark o’ the moon, out by the reef. Two of them, and they never both strike at once. Watch the one that is still.' } }); await l.wait(500); await l.click(0, 1600); },
@@ -80,9 +79,12 @@ const STATES = {
   ending_confirm: async (l) => { l.ending.show('seal'); await l.wait(500); await l.click(0, 500); await l.click(0, 700); l.esc(); await l.wait(900); await l.click(0, 1200); },
   demo_end: async (l) => { l.g.events.emit('DemoEnded', {}); await l.wait(1700); },
   crash: async (l) => { l.showCrash('lost', 'WebGL context lost while the world was being drawn'); await l.wait(500); },
-  map: async (l) => { l.map.show(); await l.wait(3500); },
-  map_key: async (l) => { localStorage.setItem('lovecraft-souls-like/map-key', '1'); l.map.show(); await l.wait(900); dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyL' })); await l.wait(2500); dispatchEvent(new KeyboardEvent('keydown', { code: 'Tab' })); await l.wait(700); },
+  map: async (l) => { l.map.show(); await l.chart(); await l.wait(900); },
+  map_key: async (l) => { localStorage.setItem('lovecraft-souls-like/map-key', '1'); l.map.show(); await l.chart(); await l.wait(600); dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyL' })); await l.wait(500); dispatchEvent(new KeyboardEvent('keydown', { code: 'Tab' })); await l.wait(700); },
+  console: async (l) => { l.developer(); await l.wait(900); },
+  run_card: async (l) => { l.plate(); await l.wait(500); },
   curios: (l) => l.curios(),
+  people: (l) => l.curios([]),
   intro: async (l) => { l.showIntro(() => undefined); await l.wait(5200); },
 };
 const names = asked.length ? asked.flatMap((n) => (STATES[n] ? [n] : Object.keys(STATES).filter((s) => s.startsWith(n)))) : Object.keys(STATES);
@@ -119,7 +121,7 @@ const { chromium } = pw.chromium ? pw : pw.default;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: process.getuid?.() === 0 ? ['--no-sandbox'] : [] });
 const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor, reducedMotion: args.includes('--reduced') ? 'reduce' : 'no-preference' });
 /** The screens that cannot be left by a key: each is taken on a page of its own. */
-const ALONE = /^(title|settings_title|ending|demo_end|crash|intro|pause_arena|curios)/;
+const ALONE = /^(find_|title|settings_title|ending|demo_end|crash|intro|pause_arena|console|run_card|curios|people)/;
 const left = [...names].sort((a, b) => Number(ALONE.test(b)) - Number(ALONE.test(a)));
 let bad = 0;
 /** One page of the lab, taking the states that are left one after another. */
@@ -155,20 +157,38 @@ server?.close();
 console.log(`${names.length - bad} of ${names.length} photographed into ${out}`);
 if (bad) process.exitCode = 1;
 
-/** What of the open page runs over the box it is in, or off the screen. */
+/** What of the open page runs over the box it is in or off the screen, is too small, or stands out too little from the ground. */
 function overruns() {
   const said = [];
   const panel = window.lab.panel();
   if (!panel) return ['no page is open'];
   const at = panel.getBoundingClientRect();
   if (at.left < -1 || at.right > innerWidth + 1 || at.top < -1 || at.bottom > innerHeight + 1) said.push(`the panel is off the screen: ${[at.left, at.top, at.right, at.bottom].map(Math.round)}`);
+  const dot = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const light = (rgb) => rgb.reduce((sum, v, i) => sum + [0.2126, 0.7152, 0.0722][i] * (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4), 0);
+  const ground = [10, 9, 16]; // what the pages' words stand on: near enough black
+  /** How far a colour stands out from the ground, by WCAG's measure, with all that thins it above. */
+  const contrast = (n, colour) => {
+    dot.clearRect(0, 0, 1, 1);
+    dot.fillStyle = colour;
+    dot.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = dot.getImageData(0, 0, 1, 1).data;
+    let share = a / 255;
+    for (let e = n; e; e = e.parentElement) share *= Number(getComputedStyle(e).opacity);
+    const lit = light([r, g, b].map((v, i) => v * share + ground[i] * (1 - share)));
+    return (lit + 0.05) / (light(ground) + 0.05);
+  };
   for (const n of panel.querySelectorAll('*')) {
     if (n.closest('svg, canvas') || !n.getClientRects().length) continue;
     const style = getComputedStyle(n);
     const what = `${n.tagName.toLowerCase()}${n.className ? `.${String(n.className).replace(/\s+/g, '.')}` : ''} "${(n.textContent ?? '').trim().slice(0, 40)}"`;
     if (n.scrollWidth > n.clientWidth + 1 && n.clientWidth > 0 && style.display !== 'inline' && !['auto', 'scroll'].includes(style.overflowX) && [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) said.push(`words wider than their box by ${n.scrollWidth - n.clientWidth}: ${what}`);
     const size = parseFloat(style.fontSize);
-    if (size < 11 && [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) said.push(`${size}px: ${what}`);
+    const words = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+    if (size < 11 && words) said.push(`${size}px: ${what}`);
+    if (!words || !/[\p{L}\p{N}]/u.test(n.textContent) || n.closest(':disabled, .off, [aria-disabled=true]')) continue; // (marks, and what cannot be chosen, may stand back)
+    const stands = contrast(n, style.color);
+    if (stands < (size >= 24 ? 3 : 4.5)) said.push(`hard to read, ${stands.toFixed(1)}:1 (${size}px): ${what}`);
   }
   return [...new Set(said)].slice(0, 14);
 }
