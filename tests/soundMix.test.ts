@@ -24,7 +24,7 @@ describe('the mix: nothing too loud, nothing too quiet (round 40)', () => {
 
   it("the investigator's hands are in the level of a footfall to a blow; a flask's burst and the anvil are in an impact's", () => {
     for (const [id, s] of Object.entries(HANDS)) {
-      const impact = id === 'burst' || id === 'anvil';
+      const impact = id === 'burst' || id === 'deflagrate' || id === 'anvil';
       const r = render(scaled(s, CLASS_GAIN[impact ? 'impact' : 'hands']));
       const [lo, hi] = impact ? [-28, -14] : [-36, -22];
       expect(r.rms, `hands ${id}`).toBeGreaterThan(lo);

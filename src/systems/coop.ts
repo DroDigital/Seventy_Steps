@@ -22,6 +22,7 @@ import { createMountState } from './mounts';
 import { playerControl } from './playerControl';
 import { reagentSystem } from './reagent';
 import { gunSystem } from './gun';
+import { noSalts } from './salts';
 import { asSeat } from './seats';
 import { PLAYER_DEF, spawnCombatant } from './spawn';
 
@@ -77,6 +78,9 @@ export function joinCompanion(g: Game): boolean {
     reagent: doses,
     reagentMax: Math.min(REAGENT.maxDoses, doses),
     oil: 0,
+    salts: noSalts(),
+    salt: null,
+    flask: null,
     ammo: GUN.chamber,
     rounds: COOP.rounds,
     steady: 0,
@@ -167,7 +171,7 @@ export function companionControl(g: Game): void {
   }
   c.cycled = cycle;
   lockStep(g, input);
-  const quiet: InputFrame = { ...input, pressed: { ...input.pressed, lock: false, mount: false, interact: false, item: false, throw: false }, held: { ...input.held, interact: false }, switchTarget: 0 };
+  const quiet: InputFrame = { ...input, pressed: { ...input.pressed, lock: false, mount: false, interact: false, item: false, throw: false, salt: false }, held: { ...input.held, interact: false }, switchTarget: 0 };
   asSeat(g, id, () => playerControl(g, quiet, false));
   tether(g, m);
 }

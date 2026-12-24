@@ -15,6 +15,7 @@ import { bufferPress } from './inputBuffer';
 import { possessed } from './realityTricks';
 import { switchLock, toggleLock } from './lockOn';
 import { mayRun } from './stamina';
+import { nextSalt } from './salts';
 import { controlMount, dismissMount, toggleMount } from './mounts';
 import { RUN } from './runSetting';
 
@@ -34,6 +35,7 @@ export function playerControl(g: Game, real: InputFrame, own = true): void {
   }
   const input = own && g.reality.stolen > 0 ? possessed(g, real) : real;
 
+  if (own && input.pressed.salt) nextSalt(g); // (a choice, not a move: it waits for nothing and calls nothing off)
   if (own && input.pressed.mount) toggleMount(g);
   if (p.mount.active) {
     p.runLatched = false; // a rig has its own gait (mounts.ts)

@@ -2,13 +2,14 @@
  * Hints for a new investigator (playtest round 1): the first time each thing comes up — moving, where the story leads, a fight, a wound,
  * a failing mind, an Elder Sign, dropped Echoes, the map, a level within reach, a quest, a boss (and what each asks besides striking: blind
  * Azathoth, Cthulhu's ship, the Dunwich Horror's powder, Ghatanothoa's stone, Shub-Niggurath's roots, Yog-Sothoth's spheres;
- * round 25), insight, a doorway only insight shows (and what spending the insight does to it), a relic, a flask of oil bought, a
+ * round 25), insight, a doorway only insight shows (and what spending the insight does to it), a relic, a flask of oil or a salt for it bought, a
  * grab, a hallucination — it is filed. Round 58: it is no longer written on the screen (the box at the lower left, with its
  * black ground, is gone, and with it the line that said where a journey taken up again had led): what has come up is kept in the save, and
  * read in the Journal's Field Guide (ui/fieldGuide.ts) by whoever wants it; a save from before took up what this browser had been told.
  */
 
 import { HINT_KEPT, hintGiven, takeUpBrowser, type HintId } from '../data/fieldGuide';
+import { SALT_IDS } from '../data/salts';
 import type { Entity } from '../core/ecs';
 import { moveDef } from '../systems/actions';
 import type { Game } from '../systems/components';
@@ -76,6 +77,7 @@ export function createHints(g: Game): Hints {
   g.events.on('Echoes', (e) => {
     if (e.change === 'dropped') hint('echoes');
     if (e.change === 'spent' && g.player.oil > 0) hint('oil');
+    if (e.change === 'spent' && e.on === 'ware' && SALT_IDS.some((id) => g.player.salts[id] > 0)) hint('salts');
     if ((e.change === 'earned' || e.change === 'recovered') && LEVEL_IDS.some((id) => canLevel(g, id))) hint('level');
   });
   g.events.on('RegionEntered', () => hint('map'));
