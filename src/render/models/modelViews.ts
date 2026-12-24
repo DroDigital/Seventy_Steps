@@ -35,6 +35,7 @@ import { loadedModel, loadedModels } from './modelLoad';
 import { createModelPlayer, risesOnItsOwn, type HurtSide, type ModelPlayer, type MoveKind, type PlayInput } from './modelPlayer';
 import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, sizeOf, skinTexels, type ChainState, type Placement, type Pose, type PoseScratch } from './modelPose';
 import { MODELS, MODEL_LOD, showsModel } from './modelSwitch';
+import { globesOf, layEchoes } from './modelGlobes';
 import { fillShown, showBody, unseenOf } from './modelShows';
 import { createModelGore } from './modelGore';
 import { createModelRemains, keptParts, splitRemains } from './modelRemains';
@@ -398,6 +399,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const struck = isForm(model) ? null : gore.body(d.id, model); // (a form is not struck: steel goes through it)
       boneMatrices(model, struck ? gore.flinch(struck, model, pose, place.yaw, dt) : pose, place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)
       skinTexels(model, s, place, rows, o + SKIN_HEADER * 4);
+      const globes = globesOf(model); // a body of globes: from its last phase on, where each will be as well (modelGlobes.ts)
       if (!__DEMO__) batch.fur?.(row, lod, body.fur ??= createFurState(model.bones.length), s.wp, dt, scale);
       MODEL_STEPS.own.add(d.id);
       if (kind === 'carried') layContacts(model, heard, mats, { id: d.id, yaw: place.yaw, scale, time }); // a hand, a hoof or a foot come down: its print, its dust, its ring on the water and its sound are there (modelSteps.ts)
@@ -409,6 +411,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       if (struck) {
         gore.settle(struck, { id: d.id, model, skin: recipe.skin ?? 'base', key, mats, scale, rows, o, time, dissolve: d.look.dissolve ?? 0 });
         gore.fill(struck, rows, o);
+        if (globes) layEchoes(globes, fight?.phase ?? 0, seen, rows, o);
         if (unseen && !MODELS.whole) fillShown(unseen, body.shown!, Math.min(1, seen / unseen.body), rows, o);
         if (hasVeils(model)) forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve, gaps: false }); // (veils over a body: their light and mist; its wounds are its own)
       } else forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve });

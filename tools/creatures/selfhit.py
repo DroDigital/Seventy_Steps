@@ -318,6 +318,8 @@ def measure_kept(work, sk, lod, parts, clips, log=None, cloth=(), others=False, 
     each clip is kept as soon as it is measured, so a build that is stopped takes up where it was. With `others` the clips kept that are
     not among `clips` stay kept (build.py --only: a few clips measured, the rest left for the build). `own`: own_measure's."""
     import clipcache
+    if not len(lod['tris']):  # (every part of it loose: there is nothing that could be passed into, Yog-Sothoth's globes)
+        return {c[0]: {} for c in clips}
     if own != 1.0:
         sk, lod, clips = brought_down(sk, lod, clips, own)
     h = hashlib.sha256(repr((VERSION, DEPTH, REACH, MARGIN, OWN, list(parts), sk.names, sk.parent, sorted((k, sorted(v)) for k, v in sk.kin.items()))

@@ -143,6 +143,9 @@ const CHAIN_LENGTH = 0.16; // metres from a chain bone's joint to the point that
 const DOWN_LOOSE = 0.78; // each bone down a chain springs back at this share of the stiffness of the one above it
 const DOWN_PHASE = 0.11; // and sways this share of a beat after it
 
+/** A globe's swell, the same every way. */
+const EVEN = new Float32Array(3);
+
 /**
  * Each bone's matrix in the world for `pose` at `place`, written as three rows of four into `out` from `at` (12 floats a bone):
  * a rest point through it is where the shader draws it. `chains`, if given, lets what never rests swing: each chain bone's tip is a
@@ -153,6 +156,7 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
   const [hy, s0] = [place.yaw / 2, place.scale];
   const [yx, yy, yz, yw] = [0, Math.sin(hy), 0, Math.cos(hy)];
   const bones = model.bones;
+  const globes = model.meta.globes !== undefined; // (a globe's first swell alone is its size, the others its light and what it shows: shaders/globes.ts)
   let chainAt = 0;
   for (let i = 0; i < bones.length; i++) {
     const b = bones[i];
@@ -181,7 +185,8 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
     }
     wq[r] = qx; wq[r + 1] = qy; wq[r + 2] = qz; wq[r + 3] = qw;
     s.ws[t] = pose.scl[t]; s.ws[t + 1] = pose.scl[t + 1]; s.ws[t + 2] = pose.scl[t + 2];
-    writeBone(out, at + i * 12, wq, r, wp[t], wp[t + 1], wp[t + 2], b.at, s0, s.ws, t);
+    if (globes) EVEN.fill(s.ws[t]);
+    writeBone(out, at + i * 12, wq, r, wp[t], wp[t + 1], wp[t + 2], b.at, s0, globes ? EVEN : s.ws, globes ? 0 : t);
   }
   if (chains && model.drapes.length) drapeBones(model, s, out, at, place, chains.drape, dt, time, chains.phase);
   if (chains) chains.live = true;
@@ -311,6 +316,7 @@ function restDir(model: CreatureModel, bone: number): [number, number, number] {
 export function skinTexels(model: CreatureModel, s: PoseScratch, place: Placement, out: Float32Array, at: number): void {
   const { wq, wp, ws } = s;
   const step = (swells(model) ? SKIN_BONE.swollen : SKIN_BONE.plain) * 4;
+  const globes = model.meta.globes !== undefined; // (a globe's first swell alone is its size: shaders/globes.ts)
   model.bones.forEach((b, i) => {
     const [qx, qy, qz, qw] = [wq[i * 4], wq[i * 4 + 1], wq[i * 4 + 2], wq[i * 4 + 3]];
     const [ax, ay, az] = [b.at[0] * place.scale, b.at[1] * place.scale, b.at[2] * place.scale];
@@ -319,7 +325,7 @@ export function skinTexels(model: CreatureModel, s: PoseScratch, place: Placemen
     if (step > 8) { // its own swell, and where that swell leaves its joint (shaders/skin.ts SKIN_SCALES)
       for (let c = 0; c < 3; c++) {
         out[o + 8 + c] = ws[i * 3 + c];
-        out[o + 12 + c] = (1 - ws[i * 3 + c]) * b.at[c];
+        out[o + 12 + c] = (1 - ws[i * 3 + (globes ? 0 : c)]) * b.at[c];
       }
       out[o + 11] = out[o + 15] = 0;
     }

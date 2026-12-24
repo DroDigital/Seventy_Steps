@@ -290,6 +290,7 @@ def clip_block(blob, sk, c):
     times = np.arange(n)
     # A long limb can amplify a small joint error into visible slip at its planted end.
     tolerances = getattr(sk, 'rot_tolerance', {})
+    near = getattr(sk, 'pos_tolerance', POS_TOL)  # (a colossus of parts each carried metres at a time names its own: Yog-Sothoth's globes)
     for b in range(len(sk.names)):
         r = c['rot'][:, b]
         if np.abs(r - IDENT).max() > 1e-4:
@@ -297,11 +298,11 @@ def clip_block(blob, sk, c):
             tracks.append(s7m.track_block(blob, b, 'rot', keep, r[keep]))
         p = c['pos'][:, b]
         if np.abs(p).max() > 1e-5:
-            keep = reduce(times, p, _pos_error, POS_TOL)
+            keep = reduce(times, p, _pos_error, near)
             tracks.append(s7m.track_block(blob, b, 'pos', keep, p[keep]))
         sc = None if c.get('scale') is None else c['scale'][:, b]
         if sc is not None and np.abs(sc - 1.0).max() > 1e-4:  # a bone's own swell (scales.py): kind `scale`, three values a key
-            keep = reduce(times, sc, _pos_error, POS_TOL)
+            keep = reduce(times, sc, _pos_error, near)
             tracks.append(s7m.track_block(blob, b, 'scale', keep, sc[keep]))
     w = c.get('morph')
     for m in range(0 if w is None else w.shape[1]):  # a morph's weight: kind `morph`, its `bone` the morph's index

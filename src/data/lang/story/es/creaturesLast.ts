@@ -129,7 +129,7 @@ export const ES_CREATURESLAST: StoryTable = {
   azathoth: {
     "Azathoth": "Azathoth",
     "The Dream-Quest of Unknown Kadath": "La búsqueda onírica de la desconocida Kadath",
-    "The blind idiot god Azathoth, at the centre of ultimate chaos in a black void. The piping of the flutes is what keeps its dreaming in time.": "El dios idiota y ciego Azathoth, en el centro del caos último, en un vacío negro. El son de las flautas es lo que mantiene su sueño a compás.",
+    "The blind idiot god Azathoth, at the centre of ultimate chaos in a black void. The piping of the flutes is what keeps its dreaming in time. It gnaws, and mutters what it dreamed and could not understand.": "El dios idiota y ciego Azathoth, en el centro del caos último, en un vacío negro. El son de las flautas es lo que mantiene su sueño a compás. Roe, y murmura lo que soñó y no pudo comprender.",
     "The blind idiot god at the centre of all": "El dios idiota y ciego en el centro de todo",
     "The daemon sultan sleeps on at the centre of all things. The flutes grow thin.": "El sultán demonio sigue durmiendo en el centro de todas las cosas. Las flautas se debilitan.",
   },
@@ -149,7 +149,7 @@ export const ES_CREATURESLAST: StoryTable = {
   yog_sothoth: {
     "Yog-Sothoth": "Yog-Sothoth",
     "The Dunwich Horror": "El horror de Dunwich",
-    "Yog-Sothoth is the gate. Yog-Sothoth is the key and the guardian of the gate. Past, present and future are one in Yog-Sothoth, which knows where the Old Ones broke through.": "Yog-Sothoth es la puerta. Yog-Sothoth es la llave y el guardián de la puerta. Pasado, presente y futuro son uno en Yog-Sothoth, que sabe por dónde irrumpieron los Primigenios.",
+    "Yog-Sothoth is the gate. Yog-Sothoth is the key and the guardian of the gate. Past, present and future are one in Yog-Sothoth, which knows where the Old Ones broke through. Seen once, or nearly: only a congeries of iridescent globes.": "Yog-Sothoth es la puerta. Yog-Sothoth es la llave y el guardián de la puerta. Pasado, presente y futuro son uno en Yog-Sothoth, que sabe por dónde irrumpieron los Primigenios. Visto una vez, o casi: tan solo un cúmulo de globos iridiscentes.",
     "The Key and the Gate": "La Llave y la Puerta",
     "The Gate and the Key is shut. Past and future fall back into their order.": "La Puerta y la Llave están cerradas. Pasado y futuro vuelven a su orden.",
   },

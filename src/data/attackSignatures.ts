@@ -46,7 +46,7 @@ const HORRORS: Readonly<Record<string, Signature>> = {
   // ash
   whisperer: sig('hands', 'rain', 0xc8c8b8), the_unnamable: sig('void', 'scatter', 0xd8b8a8), the_outsider: sig('crystals', 'scatter', 0xece4d4),
   // star
-  yog_sothoth: sig('motes', 'orbit', 0x60ffb0), azathoth: sig('arcs', 'implode', 0xff60a8), ancient_ones: sig('prism', 'rain', 0xa8c0ff), great_ones: sig('runes', 'fountain', 0xfff0a8),
+  yog_sothoth: sig('motes', 'orbit', 0x60ffb0), azathoth: sig('bubbles', 'implode', 0xb49cc8), ancient_ones: sig('prism', 'rain', 0xa8c0ff), great_ones: sig('runes', 'fountain', 0xfff0a8),
   // flame
   keziah_mason: sig('runes', 'spiral', 0xff9838), joseph_curwen: sig('cinders', 'fountain', 0xffa858), charles_le_sorcier: sig('arcs', 'implode', 0xff5828), brown_jenkin: sig('fangs', 'scatter', 0xffd4a8),
   // frost

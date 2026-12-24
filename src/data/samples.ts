@@ -167,6 +167,17 @@ export const SAMPLE_SETS = {
   piperDrop: set(takes('piper_drop', 2), 0.7, [0.9, 1.04]),
   ancientsCloth: set(takes('ancients_cloth', 2), 0.6, [0.82, 0.96]),
   ancientsStone: set(takes('ancients_stone', 2), 0.75, [0.72, 0.84]),
+  // Yog-Sothoth's and Azathoth's (2026-12-24, Phase 20d; ElevenLabs sound effects): one globe's note, glass rubbed wet; a globe set down on stone; the whippoorwills, all in time; the light swelling in a globe and gone. Then tar bubbling, gnawing, much muttering, a slack drum, a breath drawn by many mouths and shut; and the Pipers' flute again, much larger
+  yogGlass: set(takes('yog_glass', 3), 0.4, [0.8, 1.06]),
+  yogKnock: set(takes('yog_knock', 2), 0.6, [0.86, 1.04]),
+  yogBirds: set(takes('yog_birds', 2), 0.32, [0.97, 1.03]),
+  yogFill: set(takes('yog_fill', 1), 0.4, [0.92, 1.08]),
+  azathothTar: set(takes('azathoth_tar', 3), 0.7, [0.86, 1.06]),
+  azathothGnaw: set(takes('azathoth_gnaw', 2), 0.5, [0.88, 1.02]),
+  azathothMutter: set(takes('azathoth_mutter', 2), 0.5, [0.9, 1.04]),
+  azathothDrum: set(takes('azathoth_drum', 2), 0.85, [0.94, 1.03]),
+  azathothDraw: set(takes('azathoth_draw', 2), 0.7, [0.94, 1.02]),
+  azathothFlute: set(takes('piper_low', 2), 0.5, [0.5, 0.54]),
   // The Alert's (2026-12-23; the same): her whistle out of the fog, the brass gun in her bows, her side stove in.
   alertWhistle: set(takes('alert_whistle', 2), 0.7, [0.96, 1.02]),
   alertGun: set(takes('alert_gun', 2), 1, [0.92, 1.02]),

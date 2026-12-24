@@ -129,7 +129,7 @@ export const FR_CREATURESLAST: StoryTable = {
   azathoth: {
     "Azathoth": "Azathoth",
     "The Dream-Quest of Unknown Kadath": "La Quête onirique de Kadath l'inconnue",
-    "The blind idiot god Azathoth, at the centre of ultimate chaos in a black void. The piping of the flutes is what keeps its dreaming in time.": "Le dieu aveugle et idiot Azathoth, au centre du chaos ultime, dans un vide noir. C'est la plainte des flûtes qui garde son rêve en mesure.",
+    "The blind idiot god Azathoth, at the centre of ultimate chaos in a black void. The piping of the flutes is what keeps its dreaming in time. It gnaws, and mutters what it dreamed and could not understand.": "Le dieu aveugle et idiot Azathoth, au centre du chaos ultime, dans un vide noir. C'est la plainte des flûtes qui garde son rêve en mesure. Il ronge, et marmonne ce qu'il a rêvé et n'a pu comprendre.",
     "The blind idiot god at the centre of all": "Le dieu aveugle et idiot au centre de tout",
     "The daemon sultan sleeps on at the centre of all things. The flutes grow thin.": "Le sultan démon dort encore au centre de toutes choses. Les flûtes s'amenuisent.",
   },
@@ -149,7 +149,7 @@ export const FR_CREATURESLAST: StoryTable = {
   yog_sothoth: {
     "Yog-Sothoth": "Yog-Sothoth",
     "The Dunwich Horror": "L'Abomination de Dunwich",
-    "Yog-Sothoth is the gate. Yog-Sothoth is the key and the guardian of the gate. Past, present and future are one in Yog-Sothoth, which knows where the Old Ones broke through.": "Yog-Sothoth est la porte. Yog-Sothoth est la clé et le gardien de la porte. Passé, présent et futur ne font qu'un en Yog-Sothoth, qui sait où les Grands Anciens ont percé.",
+    "Yog-Sothoth is the gate. Yog-Sothoth is the key and the guardian of the gate. Past, present and future are one in Yog-Sothoth, which knows where the Old Ones broke through. Seen once, or nearly: only a congeries of iridescent globes.": "Yog-Sothoth est la porte. Yog-Sothoth est la clé et le gardien de la porte. Passé, présent et futur ne font qu'un en Yog-Sothoth, qui sait où les Grands Anciens ont percé. Vu une fois, ou presque : rien qu'un amas de globes iridescents.",
     "The Key and the Gate": "La Clé et la Porte",
     "The Gate and the Key is shut. Past and future fall back into their order.": "La Porte et la Clé sont closes. Passé et futur retombent dans leur ordre.",
   },

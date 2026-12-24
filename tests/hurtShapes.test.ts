@@ -40,7 +40,7 @@ const modelOf = (id: string): CreatureModel => {
 };
 const shaped = files.filter((id) => !HURT_DATA[id]?.keep);
 /** Colossi with no room among their legs (2026-12-13): the Dunwich Horror's egg hangs low over two dozen legs "like hogsheads" packed side by side, its trunks about them, so nothing is clear within its band. Rhan-Tegoth's globe hangs as low between his six limbs, and the hide he feeds on under it (2026-12-22). */
-const SOLID = ['dunwich_horror', 'rhan_tegoth', 'ghatanothoa', 'hastur', 'shub_niggurath'];
+const SOLID = ['azathoth', 'dunwich_horror', 'rhan_tegoth', 'ghatanothoa', 'hastur', 'shub_niggurath'];
 
 /** The parts a morph puts away (the meta's `hides`), as the bake reads them: [morph's index, the capsules hidden, the capsule they are drawn into]. */
 function hidesOf(model: CreatureModel): [number, number[], number][] {
@@ -151,11 +151,13 @@ describe('the baked shape is the model, posed', () => {
       const [A, B, out, hides] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, new Float32Array(caps.length * 7), hidesOf(model)];
       capsulesAt(s, s.clips.get('idle')!, 0, out);
       const idle = model.clips.get('idle')!;
+      const great = (r: number): boolean => !model.meta.globes || r > model.height / 20; // (a body of globes by its great ones: the small go round them, and no one pose has them)
       let [near, all] = [0, 0];
       for (let f = 0; f < idle.frames; f += 5) {
         sampleClip(idle, f, pose);
         boneMatrices(model, pose, { x: 0, y: 0, z: 0, yaw: 0, scale: 1 }, scratch, mats, 0);
-        caps.forEach((_, i) => {
+        caps.forEach((c, i) => {
+          if (!great(c[7])) return;
           endsAt(model, mats, pose, hides, i, A, B);
           all++;
           if (Math.hypot(out[i * 7] - A.x, out[i * 7 + 1] - A.y, out[i * 7 + 2] - A.z) <= 0.1 * Math.max(1, model.height / 2)) near++;
@@ -333,7 +335,7 @@ describe('a blade meets a foe only where its body is', () => {
       }
       expect(clear.length, `${id}: somewhere inside its legs' band no part of it stands`).toBeGreaterThan(0);
       for (const p of clear) {
-        expect(Math.sqrt(zoneGap(g, e, p, p, 0)!.gap2), id).toBe(0); // the band would have been struck there
+        if (!b.assembly!.hit) expect(Math.sqrt(zoneGap(g, e, p, p, 0)!.gap2), id).toBe(0); // the band would have been struck there (a body of spheres had none: it was struck at its balls)
         expect(gapAt(g, e, p), id).toBeGreaterThan(0.4);
       }
       const parts = partsNow(g, e)!;

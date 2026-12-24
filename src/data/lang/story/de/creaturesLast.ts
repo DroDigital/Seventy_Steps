@@ -129,7 +129,7 @@ export const DE_CREATURESLAST: StoryTable = {
   azathoth: {
     "Azathoth": "Azathoth",
     "The Dream-Quest of Unknown Kadath": "Die Traumsuche nach dem unbekannten Kadath",
-    "The blind idiot god Azathoth, at the centre of ultimate chaos in a black void. The piping of the flutes is what keeps its dreaming in time.": "Der blinde, idiotische Gott Azathoth im Mittelpunkt des letzten Chaos in einer schwarzen Leere. Das Pfeifen der Flöten ist es, was sein Träumen im Takt hält.",
+    "The blind idiot god Azathoth, at the centre of ultimate chaos in a black void. The piping of the flutes is what keeps its dreaming in time. It gnaws, and mutters what it dreamed and could not understand.": "Der blinde, idiotische Gott Azathoth im Mittelpunkt des letzten Chaos in einer schwarzen Leere. Das Pfeifen der Flöten ist es, was sein Träumen im Takt hält. Er nagt und murmelt, was er träumte und nicht verstehen konnte.",
     "The blind idiot god at the centre of all": "Der blinde, idiotische Gott im Mittelpunkt von allem",
     "The daemon sultan sleeps on at the centre of all things. The flutes grow thin.": "Der Dämonensultan schläft weiter im Mittelpunkt aller Dinge. Die Flöten werden dünn.",
   },
@@ -149,7 +149,7 @@ export const DE_CREATURESLAST: StoryTable = {
   yog_sothoth: {
     "Yog-Sothoth": "Yog-Sothoth",
     "The Dunwich Horror": "Das Grauen von Dunwich",
-    "Yog-Sothoth is the gate. Yog-Sothoth is the key and the guardian of the gate. Past, present and future are one in Yog-Sothoth, which knows where the Old Ones broke through.": "Yog-Sothoth ist das Tor. Yog-Sothoth ist der Schlüssel und der Hüter des Tores. Vergangenheit, Gegenwart und Zukunft sind eins in Yog-Sothoth, das weiß, wo die Großen Alten durchbrachen.",
+    "Yog-Sothoth is the gate. Yog-Sothoth is the key and the guardian of the gate. Past, present and future are one in Yog-Sothoth, which knows where the Old Ones broke through. Seen once, or nearly: only a congeries of iridescent globes.": "Yog-Sothoth ist das Tor. Yog-Sothoth ist der Schlüssel und der Hüter des Tores. Vergangenheit, Gegenwart und Zukunft sind eins in Yog-Sothoth, das weiß, wo die Großen Alten durchbrachen. Einmal gesehen, oder beinahe: nur eine Anhäufung schillernder Kugeln.",
     "The Key and the Gate": "Der Schlüssel und das Tor",
     "The Gate and the Key is shut. Past and future fall back into their order.": "Das Tor und der Schlüssel sind verschlossen. Vergangenheit und Zukunft fallen in ihre Ordnung zurück.",
   },

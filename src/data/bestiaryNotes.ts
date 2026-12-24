@@ -95,10 +95,10 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   yeb: "Yeb is Nug's brother, or something larger than a brother. The people of Tsath do not pray to him. They sweep before his door.",
   great_ones: 'The gods of Earth, who dwell on Kadath: weak, and mild, and gone, who left a few strange things to guard the door.',
   // The outer gods
-  azathoth: 'The blind idiot god Azathoth, at the centre of ultimate chaos in a black void. The piping of the flutes is what keeps its dreaming in time.',
+  azathoth: 'The blind idiot god Azathoth, at the centre of ultimate chaos in a black void. The piping of the flutes is what keeps its dreaming in time. It gnaws, and mutters what it dreamed and could not understand.',
   daemon_pipers: 'The two amorphous idiot flute-players who pipe at the centre of Chaos. The flute is cracked, the paw that clutches it was never meant to, and out of the tune, by chance, come worlds.',
   other_gods: 'The blind, voiceless, mindless gods of the outer hells, who guard the feeble gods of earth. They dance, and it is not to any music of their own. Barzai the Wise went up to look.',
-  yog_sothoth: 'Yog-Sothoth is the gate. Yog-Sothoth is the key and the guardian of the gate. Past, present and future are one in Yog-Sothoth, which knows where the Old Ones broke through.',
+  yog_sothoth: 'Yog-Sothoth is the gate. Yog-Sothoth is the key and the guardian of the gate. Past, present and future are one in Yog-Sothoth, which knows where the Old Ones broke through. Seen once, or nearly: only a congeries of iridescent globes.',
   umr_at_tawil: "'Umr at-Tawil, the Prolonged of Life, Guardian of the Gate, the one the Silver Key is for: ancient beyond comfort. He opens the last door for those who have paid.",
   ancient_ones: 'The Ancient Ones, cloaked and mitred on their pedestals beyond the First Gate. They nod and sway, and what they dream opens the way to the Ultimate one. One pedestal is empty.',
   shub_niggurath: 'Shub-Niggurath, the Black Goat of the Woods with a Thousand Young, whose name is cried at every rite and whose shape no one has set down. A cloud, one letter says. It bleats.',

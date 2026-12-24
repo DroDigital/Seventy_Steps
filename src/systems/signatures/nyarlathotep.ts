@@ -14,6 +14,7 @@ import { baseOf } from '../../data/bossMoves';
 import { bandOf } from '../../data/bossPunish';
 import { getEntity } from '../../data/registry';
 import { REGIONS } from '../../data/regions';
+import type { MoveDef } from '../../data/moves';
 import type { AttackId } from '../../data/schema';
 import { NYARLATHOTEP } from '../../data/tuning';
 import type { Fight, Game } from '../components';
@@ -25,6 +26,8 @@ const ID = 'nyarlathotep';
 /** What it does not borrow: a summoning, and a god's one heavy blow (round 60), which is that god's own (the Crawling Chaos has one of its own): by what a blow is built on (2026-11-24: every horror's blows its own). */
 const KEPT: readonly string[] = ['summon', 'crushing_blow', 'great_mark'];
 export const AVATARS: readonly string[] = ['black_man', 'haunter_of_the_dark'];
+/** Metres it uses at the least a borrowed blow that finds its own way to whoever it is for. */
+const BORROWED_LEAST = 14;
 const REGION_BOSSES = new Set(REGIONS.flatMap((r) => r.bosses));
 
 const lastPhase = (f: Fight): boolean => f.phase === f.script.phases.length - 1;
@@ -49,6 +52,16 @@ export function borrowed(g: Game): AttackId[] {
     for (const l of lists) if (l[i] && !out.includes(l[i]) && out.length < NYARLATHOTEP.copies) out.push(l[i]);
   }
   return out;
+}
+
+/**
+ * How far off it uses a blow it has borrowed (2026-12-24, Phase 20d): from what the blow can touch on its own body, and at its feet too. The
+ * owner's distances, scaled to it, are for the owner's: Yog-Sothoth's ray, which he looses from his rim out, came to between 1.4 and 4.0 m.
+ */
+export function borrowedRange(move: MoveDef, own: readonly [number, number]): readonly [number, number] {
+  const { hit, shot, sweep } = move;
+  if (hit) return [0, hit.reach + hit.radius];
+  return [0, shot?.range ?? sweep?.length ?? Math.max(own[1], BORROWED_LEAST)]; // (marks, bolts, clouds, a gaze go after whoever is there)
 }
 
 /** It stands watching the investigator a moment: seen by them alone, gone if struck. */
@@ -88,7 +101,7 @@ export const NYARLATHOTEP_SIGNATURE: Signature = {
       .filter((id) => !own.has(id))
       .map((id) => {
         for (let x: AttackId | undefined = id; x && !a.moves[x]; x = ATTACKS[x].follow) a.moves = { ...a.moves, [x]: compileAttack(x, stats, reach ?? height, bandOf(f.id)) }; // and the chain it runs into
-        return { move: id, weight: 1, range: attackRange(id, reach ?? height) };
+        return { move: id, weight: 1, range: borrowedRange(a.moves[id], attackRange(id, reach ?? height)) };
       });
   },
   action(g, _e, f) {

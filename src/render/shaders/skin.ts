@@ -33,14 +33,13 @@
 import { MIND_SLIP, MORPH_SHADE, SOFT_QUIVER } from '../../data/creatureFx';
 import { WAVER_GLSL } from './bodyMatter';
 import { DEATH_MODEL_FRAG, DEATH_MODEL_VERT } from './deathModel';
+import { GLOBE_FRAG_HEAD, GLOBE_VERT, GLOBE_VERT_HEAD } from './globes';
+import { WHIRL_FRAG_HEAD, WHIRL_VERT, WHIRL_VERT_HEAD } from './whirl';
+import { SKIN_HEADER, SKIN_PARTS, SKIN_WOUNDS } from './skinRow';
 
 const glf = (n: number): string => n.toFixed(4);
 
-/** Texels of state before the bones in a row (16 until 2026-12-12). */
-export const SKIN_HEADER = 32;
-/** Where a row's part table and its wounds begin, and how many of each (parts 20 until 2026-12-12). */
-export const SKIN_PARTS = { at: 4, most: 64 };
-export const SKIN_WOUNDS = { at: 20, most: 3 };
+export { SKIN_HEADER, SKIN_PARTS, SKIN_WOUNDS };
 /** The first texel of a row's morph weights, and how many it holds, four a texel (4 until 2026-12-12); the first four are the vertex's own. */
 export const SKIN_MORPH = { at: 26, most: 16, own: 4 };
 /** Texels a bone: its turn, its place and size; and with a swell (`SKIN_SCALES`), the swell and where it leaves the joint. */
@@ -65,6 +64,9 @@ void skinBone(float bone, int row, float w, vec3 p, vec3 n, inout vec4 b0, inout
   size = t.w;
 #ifdef SKIN_SCALES
   vec3 sw = texelFetch(uBones, ivec2(x + 2, row), 0).xyz; // its swell about its joint, along the rest axes
+#ifdef SKIN_GLOBE
+  sw = sw.xxx; // (a globe's other two are its light and what stands in it: shaders/globes.ts)
+#endif
   p = sw * p + texelFetch(uBones, ivec2(x + 3, row), 0).xyz;
   n = n / max(abs(sw), vec3(1e-3)); // (a normal goes by the swell's inverse)
   sp += vec4(w * p, w);
@@ -185,6 +187,8 @@ varying vec3 vSight; // how far this is of one, and the way it faces the eye rou
 uniform vec4 uMorphShade; // how far each of its first four morphs darkens the skin, a metre of its offset (render/models/modelMorphs.ts morphShades)
 varying float vShade; // how far this vertex is darkened by its morphs
 #endif
+${GLOBE_VERT_HEAD}
+${WHIRL_VERT_HEAD}
 float bodyLit; // the instance's own light, where a material has uEmissive
 #define uEmissive bodyLit
 
@@ -241,6 +245,8 @@ void skinBody(vec3 p, vec3 n, out vec3 wp, out vec3 wn) {
     vSight = vec3(mod(floor(uSightParts / partBit), 2.0), eye.x * face.y - eye.y * face.x, dot(eye, face));
   }
 #endif
+${GLOBE_VERT}
+${WHIRL_VERT}
   vec3 stump;
   if (skinCut(row, aPart, stump)) { wp = stump; vCut = 1.0; }
   if (vBody.z > 0.0) wp = deathMoved(wp, p, vBody.z, own.x, uBodyScale, normalize(vec3(uCamPos.z - place.z, 0.0, place.x - uCamPos.x) + vec3(1e-4, 0.0, 0.0)), own.z, uTime); // a horror's own death moves it (shaders/deathModel.ts)
@@ -299,6 +305,8 @@ uniform float uSpriteWarm;
 uniform vec2 uEyeRange;
 uniform float uBodyScale; // its height in the rest pose
 ${DEATH_MODEL_FRAG}
+${GLOBE_FRAG_HEAD}
+${WHIRL_FRAG_HEAD}
 `;
 
 /** A second page the skin goes over to as a morph is weighed (`SKIN_TURN`, the morph's index; tools/creatures/build.py `TURN`,

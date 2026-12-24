@@ -17,7 +17,7 @@ import { BOSS_SAY } from '../src/data/speechBosses';
 import { parseModel, type CreatureModel, type ModelClip } from '../src/render/models/modelFormat';
 import { loadCreatureModels } from '../src/render/models/modelLoad';
 import { createModelPlayer, MODEL_PLAY, wholeSeconds, type PlayInput } from '../src/render/models/modelPlayer';
-import { createPose, sampleClip } from '../src/render/models/modelPose';
+import { createPose, sampleClip, type Pose } from '../src/render/models/modelPose';
 import { MODELS } from '../src/render/models/modelSwitch';
 import { createModelViews, type ModelDraw } from '../src/render/models/modelViews';
 import type { Look } from '../src/render/creatureLook';
@@ -87,6 +87,8 @@ describe("a horror's acts on its model", () => {
 
   it.each(horrors.map((d) => [d.id, d] as const))("%s's acts are laid over what it plays, and let go of after", (id, d) => {
     const m = read(d.model!.asset);
+    /** How far two poses are apart, by their bones' turns: a body of globes by where they are and how they swell and are lit as well, for they turn about nothing. */
+    const unlike = (a: Pose, b: Pose): number => (m.meta.globes ? Math.max(apart(a.rot, b.rot), apart(a.pos, b.pos), apart(a.scl, b.scl)) : apart(a.rot, b.rot));
     const [still, acting] = [createModelPlayer(m), createModelPlayer(m)];
     let time = 0;
     for (let f = 0; f < 20; f++) { time += 1 / 60; still.update(idle(time)); acting.update(idle(time)); }
@@ -95,17 +97,17 @@ describe("a horror's acts on its model", () => {
       acting.act(act, time);
       let most = 0;
       const { frames } = m.clips.get(act)!;
-      for (let f = 0; f < frames; f++) { time += 1 / 60; most = Math.max(most, apart(acting.update(idle(time)).rot, still.update(idle(time)).rot)); }
+      for (let f = 0; f < frames; f++) { time += 1 / 60; most = Math.max(most, unlike(acting.update(idle(time)), still.update(idle(time)))); }
       expect(most, `${id}'s ${act} is seen`).toBeGreaterThan(0.05);
       for (let f = 0; f < 3 + Math.ceil(wholeSeconds(m.clips.get(act)!) * 60); f++) { time += 1 / 60; acting.update(idle(time)); still.update(idle(time)); }
-      expect(apart(acting.update(idle((time += 1 / 60))).rot, still.update(idle(time)).rot), `${id} lets go of its ${act}`).toBeLessThan(1e-4);
+      expect(unlike(acting.update(idle((time += 1 / 60))), still.update(idle(time))), `${id} lets go of its ${act}`).toBeLessThan(1e-4);
     }
     if (m.clips.has('speak')) {
       let most = 0;
-      for (let f = 0; f < 40; f++) { time += 1 / 60; most = Math.max(most, apart(acting.update(idle(time, 1)).rot, still.update(idle(time)).rot)); }
+      for (let f = 0; f < 40; f++) { time += 1 / 60; most = Math.max(most, unlike(acting.update(idle(time, 1)), still.update(idle(time)))); }
       expect(most, `${id}'s words move it`).toBeGreaterThan(0.02);
       for (let f = 0; f < 3; f++) { time += 1 / 60; acting.update(idle(time, 0)); still.update(idle(time)); }
-      expect(apart(acting.update(idle((time += 1 / 60), 0)).rot, still.update(idle(time)).rot), `${id} silent is as it was`).toBeLessThan(1e-4);
+      expect(unlike(acting.update(idle((time += 1 / 60), 0)), still.update(idle(time))), `${id} silent is as it was`).toBeLessThan(1e-4);
     }
   });
 });

@@ -391,3 +391,13 @@ Universal License"; no credit is required). The author's painted frames (public/
   01a2a6d7-c499-7e63-bf4b-23237e36bcde, laid five times; flute task 01a2a6cf-086d-7e71-abce-c1c65949d60a, part `a1`, model
   01a2a6cf-b1c0-7de8-8cd6-e9752d635223, laid twice; none rigged by Tripo), their joining, skeleton, weights, clips, blows, paint and
   hurt bake made in this repository (docs/creature_models/daemon_pipers.md).
+- `yog_sothoth.s7m` (Phase 20d, 2026-12-24): Yog-Sothoth, his globes, skeleton, clips, blows, paint and hurt bake made in this
+  repository, and nothing of him generated: a ball has no surface but the film the game's shader lays on it
+  (docs/creature_models/yog_sothoth.md).
+- `azathoth.s7m` (Phase 20d, 2026-12-24): Azathoth, his mass, mouth, rope and dome generated with Tripo AI on the author's account
+  from the sheet's prompts (text to model; mass task 01a2a754-2457-7c94-8e99-f2d975589dc0, gen `a1`, GLB export
+  01a2a756-9ed6-7c76-be8a-42ac60323769, laid twice; mouth task 01a2a754-27cf-7792-9755-62fa79251571, part `a1`, GLB export
+  01a2a756-a06f-74ed-8cca-52885ebf7971, laid eight times; rope task 01a2a754-2b42-78da-9531-c73e6b53307a, part `a1`, GLB export
+  01a2a755-7b46-7a24-9d65-8451dc79cfde, laid twelve times; dome task 01a2a754-6314-7a01-901e-06665585ca33, part `a2`, GLB export
+  01a2a756-a21a-7c65-87e6-8730f9cfdbf4, laid four times; none rigged by Tripo), their joining, the teeth, the whirl, skeleton,
+  weights, clips, blows, paint and hurt bake made in this repository (docs/creature_models/azathoth.md).

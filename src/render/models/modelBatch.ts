@@ -22,6 +22,9 @@ import { createWorldMaterial } from '../worldMaterial';
 import { formOf, hasVeils, isForm, veilPage, type FormLaid } from './formRibbons';
 import type { CreatureModel, ModelLod } from './modelFormat';
 import { MORPHS_OWN, morphNames, morphOffsets, morphShades, morphTexels, morphTurn } from './modelMorphs';
+import { GLOBES_MOST } from '../shaders/globes';
+import { MOMENTS, wantMoments } from '../moments';
+import { globesOf } from './modelGlobes';
 import { swells } from './modelPose';
 import { partJoints } from './modelParts';
 import { MODELS, type ModelFilter } from './modelSwitch';
@@ -90,6 +93,8 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
   const page = pageTexture(model, (model.skins[skin] ?? model.skins.base)[0], filter);
   const form = isForm(model) ? formOf(model) : null;
   const veils = hasVeils(model) ? formOf(model) : null; // a form's veils over a body (formRibbons.ts hasVeils), drawn from the same rows
+  const globes = globesOf(model);
+  const whirl = model.meta.whirl as { bone: number; at: number[]; axis: number[]; across: number[]; r: number } | undefined;
   const joints = Array.from({ length: SKIN_PARTS.most }, (_, i) => { // each part's joint: what is cut away is drawn there (shaders/skin.ts)
     const j = partJoints(model)[i];
     return j ? new THREE.Vector4(j.at[0], j.at[1], j.at[2], j.bone) : new THREE.Vector4();
@@ -106,6 +111,16 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     if (sight) {
       m.defines = { ...m.defines, SKIN_SIGHT: '' };
       Object.assign(m.uniforms, { uSightParts: { value: partBits(model, sight.parts) }, uSightTints: { value: sight.tints.map((t) => new THREE.Vector3(...t)) }, uSightPatch: { value: sight.patch } });
+    }
+    if (globes) { // a body of globes: its film, and this place in each a moment off (shaders/globes.ts)
+      m.defines = { ...m.defines, SKIN_GLOBE: '' };
+      const balls = Array.from({ length: GLOBES_MOST }, (_, i) => new THREE.Vector4(...(globes.balls[i] ?? [0, 0, 0, 1])));
+      Object.assign(m.uniforms, { uBalls: { value: balls }, uGlobeRing: { value: globes.ring }, ...MOMENTS });
+    }
+    if (whirl) { // what stands in a hollow of it (shaders/whirl.ts)
+      m.defines = { ...m.defines, SKIN_WHIRL: '' };
+      const v = (a: readonly number[]) => ({ value: new THREE.Vector3(a[0], a[1], a[2]) });
+      Object.assign(m.uniforms, { uWhirl: { value: new THREE.Vector4(whirl.bone, model.bones[whirl.bone].parent, whirl.r, 0) }, uWhirlAt: v(whirl.at), uWhirlAxis: v(whirl.axis), uWhirlAcross: v(whirl.across) });
     }
     const own = deathKey(model.id);
     m.uniforms.uDeath.value = own === undefined ? -1 : DEATH_KEYS.indexOf(own); // a horror's own death (shaders/deathModel.ts)
@@ -137,6 +152,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     Object.assign(material.uniforms, extra);
   }
   if (swells(model)) morphed.SKIN_SCALES = ''; // its bones swell (a clip's `scale` tracks: shaders/skin.ts)
+  if (globes) morphed.SKIN_GLOBE = '';
   material.defines = { ...material.defines, ...morphed };
   const shades = morphShades(model);
   if (shades) { // its morphs darken the skin they move (shaders/skin.ts SKIN_SHADE: the drawn body's alone, not its shadow's)
@@ -237,6 +253,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
         if (l.geo.instanceCount > 0) l.row.needsUpdate = true;
       }
       if (used > 0) bones.needsUpdate = true;
+      if (used > 0 && globes) wantMoments();
       material.uniforms.uSkinDual.value = cast.uniforms.uSkinDual.value = MODELS.dual;
       layNightRead(model.id, material.uniforms.uNightSky.value, material.uniforms.uNightMoon.value); // a body beyond any lantern
       if (veil) (veil.mesh.material as THREE.ShaderMaterial).uniforms.uSkinDual.value = MODELS.dual;

@@ -11,12 +11,13 @@ export const OUTER_GODS = tier('outer_god', [
   {
     id: 'azathoth', name: 'Azathoth', source: 'The Dream-Quest of Unknown Kadath', regions: ['court_centre'], canonLooks: false, voice: 'pipes',
     assembly: { body: 'mound', palette: 'charcoal', scale: 30, tentacles: 12, eyes: 0, glow: 'purple' },
+    model: { asset: 'azathoth', over: 3.8 }, // black, sprawled over his own steps, all lobes and domes and mouths, a whirl in the middle of him (docs/creature_models/azathoth.md, 2026-12-24, Phase 20d)
     ...scripted('boss', phases(
       // Blind, it lays its rays, rifts and rhythms across the court rather than tracking the investigator. It answers loud sounds; the court deteriorates while the fight lasts.
       ph(1, { blind_rays: 3, rift_tentacles: 3, dirge: 2, dance: 1, drumbeat: 1 }),
-      ph(0.72, { blind_rays: 2, rift_tentacles: 2, dance: 2, dirge: 1, seethe: 1, miasma: 1 }, { hooks: ['darkness'] }),
-      ph(0.45, { chaos_rays: 3, rift_cascade: 2, dance: 2, seethe: 1, maelstrom: 2, miasma: 1 }, { hooks: ['darkness', 'camera_warp'] }),
-      ph(0.2, { blind_rays: 1, chaos_rays: 3, rift_cascade: 3, dance: 2, maelstrom: 2, crescendo: 2, miasma: 1 }, { hooks: ['darkness', 'camera_warp', 'arena_reconnect'] }),
+      ph(0.72, { blind_rays: 2, rift_tentacles: 2, dance: 2, dirge: 1, seethe: 1, miasma: 1 }, { hooks: ['darkness'], settles: 150, breaksOff: true }), // (the lights go out one by one, and he lies nearer: docs/PHASE_CHANGES.md)
+      ph(0.45, { chaos_rays: 3, rift_cascade: 2, dance: 2, seethe: 1, maelstrom: 2, miasma: 1 }, { hooks: ['darkness', 'camera_warp'], settles: 180, breaksOff: true }), // (every mouth opens, and then the whirl comes up)
+      ph(0.2, { blind_rays: 1, chaos_rays: 3, rift_cascade: 3, dance: 2, maelstrom: 2, crescendo: 2, miasma: 1 }, { hooks: ['darkness', 'camera_warp', 'arena_reconnect'], settles: 168, breaksOff: true }), // (everything stops for a bar)
     ), { mobile: false, range: [0, 60], aggro: 0, fov: 0, cooldown: [60, 110] }),
     stats: st(15075, 5000, 26, 0.5, 10, 5), drops: { echoes: 50000 }, insightOnSight: 5, // health increased 50% from 10050 (2026-11-29: damage 56, which cost the balance bot 5.7 lives over its 500 seconds; its health is as asked)
   },
@@ -43,12 +44,13 @@ export const OUTER_GODS = tier('outer_god', [
       body: 'spheres', palette: 'pallid', scale: 20, spheres: 14, glow: 'green',
       hit: [[0.01, 0.718, 0.092], [-0.184, 0.544, 0.175], [0.199, 0.544, 0.165], [0.01, 0.398, 0.218], [-0.262, 0.223, 0.18], [0.248, 0.228, 0.184], [0, 0.107, 0.107]], // fitted to the front view's painted spheres: across from the picture's middle, up from the physical sphere cluster's foot, which the renderer grounds through REVIEWED_GROUND
     },
+    model: { asset: 'yog_sothoth' }, // a congeries of iridescent globes and nothing else, each with this place in it a moment off (docs/creature_models/yog_sothoth.md, 2026-12-24, Phase 20d)
     ...scripted('boss', phases(
       ph(1, { yog_ray: 2, yog_gate: 1, yog_spheres: 1, yog_quarters: 1, yog_storm: 1, yog_keeper: 1 }, { hooks: ['arena_reconnect'], arena: 'spheres' }),
-      ph(0.6, { yog_ray: 2, yog_volley: 1, yog_gate: 1, yog_iris_sweep: 1, yog_globes: 1, yog_keeper: 1 }, { summons: ['dhole'], hooks: ['arena_reconnect', 'camera_warp'] }), // (2026-11-29: and a summons among its blows, whose dholes dealt half of what the fight cost the balance bot; the phase's own dhole is called still)
-      ph(0.25, { yog_ray: 3, yog_starfall: 1, yog_gate: 1, yog_iris_sweep: 2, yog_maw: 1, yog_keeper: 1 }, { hooks: ['arena_reconnect', 'camera_warp', 'time_skip'] }),
+      ph(0.6, { yog_ray: 2, yog_volley: 1, yog_gate: 1, yog_iris_sweep: 1, yog_globes: 1, yog_keeper: 1 }, { summons: ['dhole'], hooks: ['arena_reconnect', 'camera_warp'], settles: 180, breaksOff: true }), // (the gate is opened, and the dhole comes out of it: docs/PHASE_CHANGES.md) (2026-11-29: and a summons among its blows, whose dholes dealt half of what the fight cost the balance bot; the phase's own dhole is called still)
+      ph(0.25, { yog_ray: 3, yog_starfall: 1, yog_gate: 1, yog_iris_sweep: 2, yog_maw: 1, yog_keeper: 1 }, { hooks: ['arena_reconnect', 'camera_warp', 'time_skip'], settles: 132, breaksOff: true }), // (he is not one place any more)
     ), { mobile: false, range: [0, 40], cooldown: [120, 180] }),
-    stats: st(6100, 5000, 25, 1, 10, 25), drops: { echoes: 40000 }, insightOnSight: 5, // (round 97: health 2700 to 6100, its highest in the tables) (round 25: damage was 120; the balance table had it at 7.6 lives) (round 60: health 6100 and damage 62, which cost the balance bot 2.56 lives where a person first meets it; then 4400 and 38, no blow over 15% of a person's health: a crushing blow on any who stand at its edge) (2026-11-29: damage 31, 1.5 lives with the mercy and the quicker draught) (2026-11-29 calibration: damage 26 to 22) (2026-12-21, Phase 16b: 22 to 25: its bholes' own blows are lighter than the shared ones they had, and the fight had sunk under its tier's floor)
+    stats: st(6100, 5000, 30, 1, 10, 25), drops: { echoes: 40000 }, insightOnSight: 5, // (2026-12-24, Phase 20d: damage 25 to 30, recalibrated with its reshaped blows) (round 97: health 2700 to 6100, its highest in the tables) (round 25: damage was 120; the balance table had it at 7.6 lives) (round 60: health 6100 and damage 62, which cost the balance bot 2.56 lives where a person first meets it; then 4400 and 38, no blow over 15% of a person's health: a crushing blow on any who stand at its edge) (2026-11-29: damage 31, 1.5 lives with the mercy and the quicker draught) (2026-11-29 calibration: damage 26 to 22) (2026-12-21, Phase 16b: 22 to 25: its bholes' own blows are lighter than the shared ones they had, and the fight had sunk under its tier's floor)
   },
   {
     id: 'umr_at_tawil', name: "'Umr at-Tawil", source: 'Through the Gates of the Silver Key', regions: ['beyond'], canonLooks: true,

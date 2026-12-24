@@ -111,6 +111,7 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
       shot({ dur: 3.2, yaw: to(80, 45), dist: to(1.0, 1.3), up: to(0.4, 0.6), look: to(0.6, 0.85), fov: to(56, 48), body: true, sway: 0.2 }),
     ], [
       { at: 0.1, fade: 'violet', over: 0.2, sound: 'teleport', gain: 0.8 },
+      { at: 0.1, does: 'arrive' }, // the model: he is there, all of him, and was; and as the words are said each globe shows this place a moment off (tools/creatures/creatures/yog_sothoth_fall.py)
       { at: 0.35, fade: 'clear', over: 1.6, burst: { kind: 'stars', on: 'target', count: 50 } },
       { at: 1.3, caption: 'Past, present, future: all are one.', hold: 2.8, set: 'choral', gain: 0.6, pitch: 0.7 },
       named(4.2, name, epithet),
@@ -122,6 +123,7 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
       behind(4.4, to(180, 174), to(2.2, 3.4), to(0.6, 1.1), to(0.1, 0.9), to(72, 64), { sway: 0.1 }),
       shot({ dur: 3.6, yaw: to(100, 60), dist: to(0.9, 1.15), up: to(0.2, 0.5), look: to(0.7, 0.9), fov: to(60, 52), body: true, sway: 0.1 }),
     ], [
+      { at: 0.1, does: 'arrive' }, // the model: he lies there and seethes, and gnaws; and at 3.6 s, for nobody, the hollow of him opens on what turns in it (tools/creatures/creatures/azathoth_fall.py)
       { at: 0.4, set: 'choral', gain: 0.8, pitch: 0.5, caption: 'It does not see you. It does not need to.', hold: 3 },
       { at: 3.6, burst: { kind: 'stars', on: 'target', count: 40 }, shake: 0.2, hold: 1.5 },
       named(4.8, name, epithet, 3.8),
