@@ -402,11 +402,7 @@ first flash is seen by someone who does not expect it: it is there for a third o
 - [zkauba_cut.png](zkauba_cut.png): what a killing cut takes, of the one and of the other
 - [zkauba_fall.png](zkauba_fall.png): the two falls
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-Both bodies' pages wear Tripo's own colours now, their painted-in light evened and their highlights held. In his costume: the dark
-coat, hat and muffler (the coat stood violet and shone), the candle-yellow wax, the mittens white again and "the brightest thing on
-him". Out of it: the wrinkled hide, the black claws, the Silver Key, the clock's old wood; the trunk, the head, the snout and the
-arms came one blue, one violet, one nearly white, and are brought to one grey, a little warm, and one brightness. Painted still, for
-the words ask it: the worn elbows, the dull violet mouth, the clock's dial, the eyes, and the little light the wax and the mittens
-keep.
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

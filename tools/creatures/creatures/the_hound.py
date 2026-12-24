@@ -29,7 +29,6 @@ HEIGHT, RADIUS = 1.32, 0.72  # data/bodies.ts: its capsule (head, wings, nose an
 OVER = 0.3  # the raised wings' tips above it, as its frames hold them (its entity's `model.over`)
 TRIS = (14000, 6800, 3000)  # a horror's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles: about 14,000, 2026-12-05)
 PAGE = 1024  # a horror's page (docs/CREATURE_MODELS.md, Textures: 1024 px from 2026-12-05)
-OWN_MATTER = True  # its page's own colour is what the game tones it from (2026-12-24)
 SKINS = ['base']
 VIEW = (2.6, (0.0, 0.85, 0.0))
 DENSITY = {'head': 1.7, 'jaw': 1.5, 'earL': 1.2, 'earR': 1.2, 'amulet': 1.6}

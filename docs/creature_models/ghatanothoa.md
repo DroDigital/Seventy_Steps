@@ -227,7 +227,7 @@ beside it and its fringe of short root ends are cut away (`ghatanothoa_source.py
 alone, are laid where they were: the trunk once, the tentacle sixteen times, a tentacle to every 22.5 degrees, the front four the
 thickest. All of it is joined as one skin with no seam (`ghatanothoa_flesh.py`). The three balls, the bars of their pupils, their
 heavy lids, and the trunk's lip, throat and blunt teeth are made by hand (`ghatanothoa_pieces.py`). The heap's page is Tripo's
-own hide with the baked light taken out of it; the tentacles' scales and suckers and the trunk's rings are painted
+own hide with the baked light taken out of it; its cracks, the tentacles' scales and suckers and the trunk's rings are painted
 afresh, so that they keep their shape at any girth (`ghatanothoa_paint.py`).
 
 **Its skeleton** is its own: five masses one on another that lean, slide, swell and sag; eight lobes in the flanks; the face with
@@ -367,10 +367,7 @@ calls (the spec allows 150) and 704,000 triangles, shadows included. I have no g
 - [ghatanothoa_gaze.png](ghatanothoa_gaze.png): the gaze as it was and as it is
 - [ghatanothoa_hall.png](ghatanothoa_hall.png): the hall as it was and as it is
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-At the author's word (2026-12-24) the page is Tripo's own textures (`ghatanothoa_paint.py`, `tripo_page.worn`): the heap's wound ropes and hollows (no longer
-under painted cracks), the tentacle's hide and mauve underside, the trunk's. The light painted over the heap is taken out, and the limbs, which came a
-bluer beast's, are brought to its brightness (.215) and three quarters of the way to its hue. Put right by "Slate grey and dark plum, mauve at the
-tentacles' ends": each a third to a half of the way; he was violet blue all over. Painted still: the scales, suckers and rings, as shade on
-Tripo's colour; the dust; the eyes, lids, lip, throat and teeth.
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

@@ -279,7 +279,7 @@ mended by hand (below); the other two stand as generated.
   loose behind every turn in the game; that end of the tail is named a loose part (`LOOSE_PARTS = ('tailEnd',)`).
 - **Three things that change shape** (morphs): the sail laid back or erect, the gill covers shut or flared, and the swell of his
   throat and flanks as he breathes and calls.
-- **The page** (as first remade; now "Its own texture again", at the end) is Tripo's own picture carried onto the game's 1024 px page, deepened a little toward a dark sea-olive. The pale
+- **The page** is Tripo's own picture carried onto the game's 1024 px page, deepened a little toward a dark sea-olive. The pale
   of the belly, the throat and the teeth is drawn to a sickly yellow-grey and capped: as painted it went white in the game's
   moonlight, as Mother Hydra's white belly does. The eyes keep their pale and a little light of their own.
 - **Triangles**: 14,000, 6,800 and 3,000 over the three levels (the old body had 20,000, 9,000 and 4,000).
@@ -374,9 +374,7 @@ low), not by ear.
 - **Whether the gills should be on the ribs** as the design said. They are at the head's sides, where Tripo put them; Mother
   Hydra's red frills are at her neck, so the two are nearer each other there than the design meant.
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-At the author's word (2026-12-24) the page is Tripo's own texture (`father_dagon_paint.py`, `tripo_page.worn`): the dark scales, the plated belly, the
-bone-ochre webs of the fins, the barnacles on the shoulders. A little of the light painted in is evened and the brightest held, its middle at .22: by the
-lantern he washed out to a pale grey, his scales lost. Put right by "dark sea-olive": the hide goes a third of the way there; the belly, the fins, the
-mouth and the teeth are not touched. The eyes are Tripo's own, each with the little light of its own it had.
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

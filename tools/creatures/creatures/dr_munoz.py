@@ -25,7 +25,6 @@ HEIGHT, RADIUS = 1.8, 0.36  # data/bodies.ts: humanoid, scale 2
 GROWN = 1.74  # the top of his wild hair, standing as made: the clay body's (1.69 m to the crown, its hair above), so its clips still fit
 TRIS = (14000, 6800, 3000)  # a horror's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles: about 14,000, 2026-12-05)
 PAGE = 1024  # a horror's page (docs/CREATURE_MODELS.md, Textures: 1024 px from 2026-12-05)
-OWN_MATTER = True  # its page's own colour is what the game tones it from (2026-12-24)
 SKINS = ['base']
 SEAMS = {'chest': (0, 0, -1), 'hips': (0, 0, -1), 'armL': (-0.9, -0.42, 0), 'armR': (0.9, -0.42, 0), 'foreL': (-0.9, -0.42, 0), 'foreR': (0.9, -0.42, 0),
          'thighL': (-1, 0, 0), 'thighR': (1, 0, 0), 'shinL': (-1, 0, 0), 'shinR': (1, 0, 0)}

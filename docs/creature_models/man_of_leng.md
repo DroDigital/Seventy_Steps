@@ -143,9 +143,7 @@ Negative prompt: `flame, fire, glowing, metal cage, lantern, hand, person, stand
   empty fist raised, the new spear grown in it)
 - [man_of_leng_dance_3.png](man_of_leng_dance_3.png) (`leng_dance_3` 20, 31, 37, 45: the crouch, the leap, the stamp, held)
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-The page wears Tripo's own colours now: the skin, the turban and robe with its rust edge, the shoes, the spear's pitted iron, the
-torch's rags, their painted-in light evened and their highlights held (by the lantern his arms and brow burned white). Put right:
-the skin goes under half of the way to grey ("grey skin"), for Tripo's leans to pink. Painted still: the smouldering head of the
-torch, and its orange on the iron's point.
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

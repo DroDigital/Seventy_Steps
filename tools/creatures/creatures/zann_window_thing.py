@@ -24,7 +24,6 @@ HEIGHT, RADIUS = 2.80, 1.20
 TRIS = (17000, 8200, 3500)
 PAGE = 1024
 MESHED = True
-OWN_MATTER = True  # its page's own colour is what the game tones it from (2026-12-24)
 VEIL_PAGE = 256
 KEYED = ('life', 'blows', 'change', 'fall')  # the files its clips are in (zann_<name>.py)
 _POSED, _CLIPS = {}, []

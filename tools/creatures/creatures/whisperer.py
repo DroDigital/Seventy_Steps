@@ -32,7 +32,6 @@ TRIS = (14000, 6800, 3000)  # a horror's budget
 EXTRA_TRIS = table.TRIS + shed.TRIS  # of every level's: the side table and its things, made by hand, and the loose copies of the face
 # and the hands that fall at its change of phase (whisperer_shed.py)
 PAGE = 1024
-OWN_MATTER = True  # its page's own colour is what the game tones it from (2026-12-24)
 SKINS = ['base']
 VIEW = (2.6, (-0.2, 0.7, 0.0))
 DENSITY = {'face': 1.6, 'head': 1.2, **{f'{b}{s}': 1.4 for b in ('hand', 'index', 'fingers', 'thumb') for s in 'LR'},

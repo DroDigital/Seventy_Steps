@@ -352,9 +352,7 @@ are seen by someone who has not been told of them: they are meant to be doubted.
 - [zann_window_thing_second.png](zann_window_thing_second.png): the music, the frenzy, the bow and the wind with him in it
 - [zann_window_thing_fall.png](zann_window_thing_fall.png): the fall, and what a killing blow does in the fight
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-The page wears Tripo's own colours now, their painted-in light evened and their highlights held (the curtains and the posts burned
-white by the lantern): the weathered wood, the curtains, the leaves, the chair, the viol and the bow, the man. Put right: the
-window's wooden pieces, made apart, lean to one weathered grey, and his face and hands go half way to tallow. Painted still: the
-panes' dark, the wet, the moth holes, his blue eyes and the little light his face keeps.
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

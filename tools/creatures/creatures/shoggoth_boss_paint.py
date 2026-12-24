@@ -4,7 +4,7 @@ the pods (shoggoth_boss_pods.py), worn as they were made (tripo_page.py; the aut
 greenish eyes staring out all over it ("myriads of temporary eyes forming and unforming"), the tentacle's small green pustules. The light painted in is
 evened and the eyes' whites held, so that only the eyes that move are lit; the pods are brought to the mass's brightness and most of the way to its hue
 (tripo_match.py), one matter. Black as it came, it goes a little to a petrol black, and a violet sheen turns through it where the mass faces away (the
-tale's "iridescent", the references' oil on tar: shoggoth_paint.tar). Painted still: the 24 eye-pustules that swell and sink and are lit, the crimson
+tale's "iridescent", the references' oil on tar: `tar`). Painted still: the 24 eye-pustules that swell and sink and are lit, the crimson
 throat (shoggoth_kit.paint_shoggoth), and the five mouths, shut, each a puckered scar with a ring of pale teeth in its folds, that opens when its morph
 does.
 """
@@ -18,13 +18,25 @@ import shoggoth_boss_pods as pods
 import shoggoth_kit as sk_kit
 import tripo_match as match
 import tripo_paint as tp
-from shoggoth_paint import tar
+import tripo_page as page
 
 MIDDLE = 0.10
 PODS = 0.7  # how far the pods are balanced to the mass
 SCAR = np.array([0.090, 0.030, 0.045])  # a shut mouth's deep pucker
 TOOTH = np.array([0.62, 0.60, 0.48])  # its teeth, yellowed
 TEETH = 14  # teeth about a mouth
+PETROL = np.array([0.34, 0.45, 0.46])  # the black it goes toward
+VIOLET = np.array([0.45, 0.34, 0.58])  # and the sheen that turns through it
+
+
+def tar(surf, kit, find, on, middle, petrol=0.55):
+    """The mass's own colours where `on`, as black as the tale's, the sheen turning through them."""
+    col, _ = page.worn(surf, find, middle, reach=0.5, share=0.4, knee=1.7, top=3.2, where=on)
+    col = page.toward(col, PETROL, petrol)
+    p, n = surf.pos, surf.nrm
+    away = np.clip(1.0 - np.abs(n[..., 2]), 0.0, 1.0) ** 1.4
+    band = 0.5 + 0.5 * np.sin(p[..., 1] * 3.1 - p[..., 0] * 1.7 + 4.0 * kit.noise(2.6, seed=41))
+    return page.toward(col, VIOLET, 0.6 * away * band ** 2) * page.shade(surf)
 
 
 def _whole(p, bone, sk):

@@ -1,29 +1,29 @@
 """
-The Mi-Go's pages (docs/creature_models/mi_go.md): the textures Tripo AI painted on the two bodies it made from the sheet's words, worn as they were
-made (tripo_page.py; the author, 2026-12-24), as grafted (mi_go_body.py): the third generation's body, head and legs, the first's wings: a pinkish,
-mauve and horn-coloured hide, veined and folded. The light painted into them is evened, their highlights are held (by the moon and the lantern its
-crown and its legs burned white), and the wings, made apart and a little redder, are brought to the body's own colour and brightness, so that the two
-read as one hide ("pinkish things"; "a sort of huge, light-red crab"). The head's knotted rings are Tripo's own, their hollows deepened a little so
-that they read from afar. The nippers (mi_go_nippers, the last triangles) are made in code and have no texture of Tripo's: a dull horn of the hide's
-own hue, their teeth darker ("ill-coordinated surfaces of horn or hard rubber"). The eldritch page lights the head's rings and its feelers violet, a
-glow on the rings' crowns and not in their hollows ("They talked with their heads, which changed colour in different ways"): never an eye, for it has
-none.
+The Mi-Go's pages (docs/creature_models/mi_go.md). The base: the textures Tripo AI painted on the two bodies it made from the sheet's
+words, found again on the baked mesh as grafted (mi_go_body.py): the third generation's body, head and legs, the first's wings. Tripo
+baked its own light into both, which is drawn in above the knee; the first's wings, a little redder, are drawn toward the body's own
+pinkish mauve so the two read as one hide ("pinkish things"; "a sort of huge, light-red crab"), and the whole is brought to one mean
+luma, the hollows shaded. The head's pyramided rings are its own Tripo folds; their hollows are deepened a little so the rings read
+from afar. The nippers (mi_go_nippers, the last triangles) are a dull horn, their teeth darker ("ill-coordinated surfaces of horn or
+hard rubber"). The eldritch page lights the head's rings and its feelers violet, a glow on the rings' crowns and not in their hollows
+("They talked with their heads, which changed colour in different ways"): never an eye, for it has none.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
-import mi_go_nippers as nippers
-import tripo_page as page
 import tripo_paint as tp
-from tripo_match import cast, matched
 
-MIDDLE = 0.275  # the hide's middle brightness, the wings' too
-# no pink that leans to magenta is more saturated than this: the night's grade takes a stronger one for an unearthly light, and red patches stood on the wings
-PINK = {'eldritch': 0.17, None: 0.23}
-HORN = np.array([0x62, 0x4c, 0x46]) / 255  # the nippers: a dull pinkish horn
-TOOTH = np.array([0x2c, 0x22, 0x20]) / 255
+import mi_go_nippers as nippers
+
+HIDE = 0.30  # the page's mean luma: a dull pinkish mauve
+KNEE = 0.5  # lumas above this are drawn in (Tripo's baked light)
+SOFT = 0.4
+MAUVE = np.array([0.432, 0.328, 0.322])  # the body's own mean (gen. C), what the wings are drawn toward
+WING_PULL = 0.5
+HORN = np.array([0x8a, 0x6e, 0x62]) / 255  # the nippers: a dull pinkish horn
+TOOTH = np.array([0x3a, 0x2c, 0x2a]) / 255
 VIOLET = np.array([0xb4, 0x6c, 0xff]) / 255
 RINGS = 0.045  # the head's rings' spacing up the ellipsoid (m), for the eldritch light's bands
 
@@ -31,16 +31,19 @@ RINGS = 0.045  # the head's rings' spacing up the ellipsoid (m), for the eldritc
 def paint(surf, kit, skin, mod, sk):
     body = mod.made_by.made()
     m, p = surf.mask, surf.pos
+    col = np.zeros(p.shape)
+    col[m] = body.colour(p[m])
+    lum = tp.luma(col)
+    col = col * (np.where(lum > KNEE, KNEE + (lum - KNEE) * SOFT, lum) / np.maximum(lum, 1e-6))[..., None]
     bone = np.array(sk.names)[surf.bone]
     wing = m & np.char.startswith(bone, 'wing')
-    find = lambda q, n: body.colour(q)  # noqa: E731
-    col = page.worn(surf, find, MIDDLE, reach=0.2, share=0.55, knee=1.35, top=1.95, rich=1.05, where=m & ~wing)[0]
-    webs = page.worn(surf, find, MIDDLE, reach=0.2, share=0.55, knee=1.35, top=1.95, rich=1.05, where=wing)[0]
-    col[wing] = matched(webs[wing], cast(webs[wing]), cast(col[m & ~wing]), 0.75)
-    col = page.calm(col, PINK.get(skin, PINK[None]))
+    tint = MAUVE / max(float(tp.luma(MAUVE)), 1e-6)
+    drawn = tp.luma(col)[..., None] * tint
+    col = np.where(wing[..., None], col + (drawn - col) * WING_PULL, col)
     head = m & ((bone == 'head') | np.char.startswith(bone, 'feeler'))
-    col *= page.shade(surf)
-    col = np.where(head[..., None], col * (0.6 + 0.48 * surf.ao)[..., None], col)  # (the rings' hollows deeper still)
+    col *= (0.66 + 0.4 * surf.ao)[..., None]  # shade in the hollows
+    col = np.where(head[..., None], col * (0.55 + 0.5 * surf.ao)[..., None], col)  # (the rings' hollows deeper still)
+    col = col * (HIDE / max(float(tp.luma(col[m]).mean()), 1e-6))
     nip = m & (surf.tri >= len(surf.lod['tris']) - nippers.TRIS)
     shut = tp.ramp(0.75, 0.35, surf.ao)  # (the teeth's gaps and the blade's under-edge, where the light is least)
     col = np.where(nip[..., None], HORN + (TOOTH - HORN) * shut[..., None], col)

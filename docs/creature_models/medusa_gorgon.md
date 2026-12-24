@@ -329,9 +329,7 @@ behind her head, and the right braid crawls off alone.
   blow's, not the paint's.
 - **Motion in play**: frame strips and stills only, no played fight and no video.
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-The page wears Tripo's own colours now, its painted-in light evened and its highlights held, her skin apart from her gown: the worn
-charcoal cloth, the laced boots, the face. Put right: the skin goes most of the way to "deep olive—like old ivory", for Tripo's is a
-cold pink, and no brighter than the lantern bears (her face burned white). Painted still: the ropes made in code, the scalp as black
-as they are, the large dark eyes, the lips and the nails.
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

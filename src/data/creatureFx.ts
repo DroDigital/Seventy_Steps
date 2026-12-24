@@ -94,11 +94,7 @@ export const NIGHT_READ: Readonly<Record<string, readonly [sky: number, moon: nu
  * light interactions are accurate"; docs/CREATURE_MODELS.md §6): each keeps those colours by any realm's moon, as the ones named below had come to one by one.
  */
 const OWN_TEXTURE: readonly string[] = __DEMO__ ? [] : [
-  'black_man', 'cat_from_saturn', 'charles_le_sorcier', 'cthulhu_cultist', 'curwen_pit_thing', 'dagon_priest', 'deep_one', 'dr_munoz',
-  'edward_hutchinson', 'elder_thing', 'ephraim_waite', 'exham_troglodyte', 'father_dagon', 'ghoul', 'gyaa_yothn', 'high_priest', 'innsmouth_hybrid',
-  'joseph_curwen', 'keziah_mason', 'kn_yan_dweller', 'lilith', 'man_of_leng', 'martense_degenerate', 'martins_beach_horror', 'medusa_gorgon', 'mi_go',
-  'mother_hydra', 'night_gaunt', 'nug', 'reanimated_corpse', 'simon_orne', 'terrible_old_man', 'the_hound', 'the_outsider', 'thousand_young',
-  'tsathoggua', 'whisperer', 'wilbur_whateley', 'winged_hybrid', 'yeb', 'yig', 'ym_bhi',
+  'black_man', 'cat_from_saturn', 'cthulhu_cultist', 'exham_troglodyte', 'ghoul', 'high_priest', 'keziah_mason', 'night_gaunt', 'tsathoggua',
 ];
 
 /**

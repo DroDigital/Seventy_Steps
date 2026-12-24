@@ -316,10 +316,7 @@ keep it as a decision"): the skirt's leaves, the tendrils' curled ends, the firs
 her trunk under the skirt's hem, and the crest's spines and hair. Her arms, hands, head, trunk, the standing part of each tendril
 and every neck are held to the gate.
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-At the author's word (2026-12-24) the page is Tripo's own textures (`mother_hydra_paint.py`, `tripo_page.worn`): the matron's scales, ribbed belly and
-crimson fins, the tendril's, the neck's. The three came under three lights: they are brought to one brightness (.125), and the scales of each go most of
-the way to one hue, by "A dark sea-green back and arms, a bone-pale belly and bust": the head and arms, which came a slate blue, are now of a piece
-with the tendrils. The bust no longer burns white. Reds and pale are left. Painted still: her "huge pale lidless eyes" and the light in the necks' red ones.
-A corner of the page that nothing wears holds the eyes' pale: the cut to 232 colours left none for so few texels, and they went grey.
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

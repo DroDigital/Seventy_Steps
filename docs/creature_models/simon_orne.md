@@ -203,9 +203,7 @@ hip. Under the moon the brass of the hilt and the satchel's buckle catch a few w
 whether the salts' eleven grains read as salts and not as sparks at a distance; how the coat's skirts swing in the game's cloth when
 he kneels.
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-The page wears Tripo's own colours now, its painted-in light evened and its highlights held, his skin apart from his coat: the hat,
-the coat, the waistcoat, the satchel, the shaven face. Put right: the skin goes most of the way from a living pink to a cold white
-("pale, white-faced"), and no brighter than the lantern bears (face and hands burned white). Painted still: the smallsword made in
-code, and the eyes' faint cold light.
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

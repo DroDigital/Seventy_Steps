@@ -233,8 +233,7 @@ rears and rakes across, the drop goes flat and springs, it dies sitting and then
 - **The `q34b` view by moon** needed a second run: the first lost the page after five views.
 - **Motion in play**: frame strips and stills only, no played fight and no video.
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-The page wears Tripo's own colours now, its painted-in light evened and its highlights held: the whitish fur in tufts over raw skin,
-the snarling face, the yellow fangs. By the lantern it stood clean white; the tale's is "filthy". No hue is changed. Painted still:
-thin burrow earth low on the limbs and in the folds, and the two eyes, blue and brown, at their anchors.
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

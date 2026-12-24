@@ -104,9 +104,7 @@ Negative prompt: `trunk, elephant, tusks, side horns, two horns, cow horns, antl
 - [gyaa_yothn_turn_moon.png](gyaa_yothn_turn_moon.png)
 - [gyaa_yothn_strike.png](gyaa_yothn_strike.png) (`gyaa_brow`)
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-At the author's word (2026-12-24) the page is Tripo's own texture (`gyaa_yothn_paint.py`, `tripo_page.worn`): the white hide with its veins and folds, the
-coarse black pelt, the soft nose. Hide and pelt are each held at a brightness of their own (.43 and .075): the hide burned to a white lamp before, its shape
-lost. Put right by "great floundering white things, with black fur on their backs": Tripo laid its black over the head and the hump alone, and the same pelt, read
-off the hump, runs on down the spine to the rump with a tufted edge. Painted still: the grey pads and the horn's dull boss.
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

@@ -153,8 +153,7 @@ pedestal, cartoon, cute, toy`
   (`reach: 1.0`, `by: armL`/`armR`) so the physical left-then-right forehand sweep tracks the hit sphere cleanly; `death` self-hit check is
   advisory.
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-The page wears Tripo's own colours now, its painted-in light evened and its highlights held: the pale ochre-sand scales, the dark
-folds, the straps and buckles. Put right: the back's ridge goes a little toward "darker charcoal-olive". Painted still, being made
-in code: the horns, the royal strips (cream and plum), the clasps' gold and lapis, the shard.
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

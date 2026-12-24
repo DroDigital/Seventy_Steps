@@ -74,6 +74,11 @@ def _over(col, to, share):
     return col + (to - col) * np.clip(share, 0.0, 1.0)[:, None]
 
 
+def _soft(lum, share, top=1.45):
+    """(for hastur_paint.py) A piece's own lights and darks laid on its colour by `share`: its brightest held down, so that no lamp burns it white."""
+    return (1.0 - share + share * np.minimum(lum, top))[:, None]
+
+
 def _near(points, normals, cloud, k=5, facing=0.03):
     """The numbers and the shares of the generated points nearest each texel that face its way."""
     d, i = cKDTree(np.concatenate([cloud[0], cloud[1] * facing], 1)).query(np.concatenate([points, normals * facing], 1), k=k)

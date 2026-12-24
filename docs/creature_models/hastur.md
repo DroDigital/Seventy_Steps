@@ -308,10 +308,7 @@ open mantle is read as Aldebaran’s: the lesson says it, and nothing on him doe
 - [hastur_change.png](hastur_change.png): the two changes of phase: the face, and the mantle
 - [hastur_fall.png](hastur_fall.png): the flinches, the stagger and the fall
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-At the author's word (2026-12-24) each piece wears Tripo's own texture (`hastur_paint.py`, `tripo_colours.own`), where the page had taken only its light and dark:
-the robe's tarnished yellow with its browning hem, the strips' ragged dark ends, the grey-black hands and dark nails, the chalk face. The light painted in
-is evened, robe, strips and sleeves are balanced 0.8 of the way to one cloth between them, of one brightness (.33; the hands .155, the face .60): the
-hood and the sleeves no longer burn. Painted still: the black at the hem's edge, the thin stains, half as strong as before ("seen only from near"), the
-face's hollows, mouth and cracks, the dark in the hood, the clasp with its Sign, and the light within.
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

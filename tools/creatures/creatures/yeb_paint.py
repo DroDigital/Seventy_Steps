@@ -1,27 +1,27 @@
 """
-Yeb's page (docs/creature_models/yeb.md: "Run the dark ridges down the 1024 px page, preserving a thin warm edge where each plate opens onto the red
-interior"): the texture Tripo AI painted on the pod it made (`a2`) and on the parts made apart (yeb_limbs.py: the tendril `p1` on the four supports and
-the two lashes, the skirt's whip `p3`, the trunk `r1`), worn as they were made (tripo_page.py; the author, 2026-12-24): the wet black of ridged insect
-shell, the thorns, the red in the cleft, the whips' dark red suckers, the trunk's rings. The light painted in is evened, the parts are brought to one
-brightness and balanced most of the way to the shell's black (tripo_match.py), "one body", and where each leaves the root it is the body's shell
-outright, so no seam shows. Painted still: the cleft's inside a deeper wet red, with a thin ember edge down either lip lit a little of itself (its
-sprite's palette burns: data/creatureFx.ts); the one lidless eye in it, pale ember-gold with a dark pupil and a wet light (Tripo left it the cleft's own
-dark red); and each support's and lash's talon a pale horn with a faint light of its own, "readable against the floor through the veil".
+Yeb's page (docs/creature_models/yeb.md: "Run the dark ridges down the 1024 px page, preserving a thin warm edge where each plate opens
+onto the red interior. Keep the tip of each working limb readable against the floor through the veil"; "one small eye per recipe"): the
+texture Tripo AI painted on the pod it made (`a2`), found again on the baked mesh, its baked highlights drawn in, so the black of its wet
+ridged shell is its own. The cleft's inside is a deep wet red, and a thin ember edge runs down either lip where the plates part on it,
+lit a little of itself (its sprite's palette burns: data/creatureFx.ts). In the cleft one lidless eye, pale ember-gold with a dark pupil
+and a wet light (Tripo left it the cleft's own dark red). The parts made apart (yeb_limbs.py: the tendril `p1` on the four supports and
+the two lashes, the skirt's whip `p3`, the trunk `r1`) are drawn most of the way to the shell's black, their ridges kept, and where each
+leaves the root it is the body's colour outright, so no seam shows; each support's and lash's talon is a pale horn with a faint light of
+its own, readable on the floor and in the veil.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
-import tripo_match as match
-import tripo_page as page
 import tripo_paint as tp
 
 import yeb_body as made_by
 import yeb_limbs as parts
 
-MIDDLE = 0.115
-ALIKE = {'tendril': 0.7, 'whip': 0.7, 'trunk': 0.7}  # how far each part is balanced to the shell's black
+KNEE = 0.5  # Tripo baked its own light into the shell: lumas above this are drawn in
+SOFT = 0.5
+PULL = {'tendril': 0.65, 'whip': 0.6, 'trunk': 0.55}  # how far each part's colour is drawn to the shell's black
 ROOT = (0.04, 0.18)  # along a part from its root: where it is the body's shell outright, and where its own colour is whole
 TALON = (0.9, 0.96)  # along a support or lash: where its talon begins, and where it is horn outright
 HORN = np.array([0x8c, 0x7c, 0x66]) / 255  # the talons
@@ -51,34 +51,52 @@ def _lips(p):
 
 def paint(surf, kit, skin, mod, sk):
     dressed = parts.dressed()
-    m = surf.mask
-    p, group = surf.pos[m], _groups(surf, sk)[m]
-    own, claw = np.zeros(p.shape), np.zeros(len(p))
-    pod = group < 0
-    own[pod] = made_by.colour(p[pod])
-    shell, light = match.cast(own[pod]), float(np.median(tp.luma(own[pod])))
-    made = np.nonzero(group >= 0)[0]
-    src, t = dressed.source(sk, p[made], group[made])
-    theirs = dressed.colour(sk, src, group[made])
-    kinds = np.array([dressed.pieces(sk)[g]['kind'] for g in group[made]])
-    for kind, share in ALIKE.items():
-        at = kinds == kind
-        c = theirs[at] * light / float(np.median(tp.luma(theirs[at])))
-        got = match.matched(c, match.cast(c), shell, share)
-        root = tp.ramp(ROOT[0], ROOT[1], t[at])[:, None]
-        own[made[at]] = shell * tp.luma(c)[:, None] * (1.0 - root) + got * root
-        if kind == 'tendril':
-            claw[made[at]] = tp.ramp(TALON[0], TALON[1], t[at])
-    col, _ = page.worn(surf, lambda at, n: own, MIDDLE, reach=0.5, share=0.6, knee=1.6, top=2.4)
-    rel = tp.luma(col) / MIDDLE
-    inside, edge, talon = np.zeros(m.shape), np.zeros(m.shape), np.zeros(m.shape)
-    talon[m] = claw
-    inside[m], edge[m] = [np.where(pod, v, 0.0) for v in _lips(p)]
-    col = page.mixed(col, HORN * (0.55 + 0.35 * np.minimum(rel, 1.6))[..., None], talon)
-    col = page.mixed(col, LINING * (0.7 + 0.2 * rel)[..., None], 0.7 * inside)
-    col = page.mixed(col, EMBER * (0.7 + 0.15 * rel)[..., None], 0.7 * edge) * page.shade(surf)
-    glow = np.maximum(0.05 * talon, 0.08 * edge)
+    m, p = surf.mask, surf.pos
+    group = _groups(surf, sk)
+    col = np.zeros(p.shape)
+    own = m & (group < 0)
+    col[own] = made_by.colour(p[own])
+    lum = tp.luma(col)
+    plain = own & (tp.reds(col) < 0.15) & (lum > np.percentile(lum[own], 30)) & (lum < np.percentile(lum[own], 80))
+    shell = np.median(col[plain], axis=0)  # the shell's black: what the parts are drawn to
+    glow = np.zeros(m.shape)
+    made = m & (group >= 0)
+    if made.any():
+        src, t = dressed.source(sk, p[made], group[made])
+        theirs = dressed.colour(sk, src, group[made])
+        kinds = np.array([dressed.pieces(sk)[g]['kind'] for g in group[made]])
+        out = theirs.copy()
+        for kind, pull in PULL.items():
+            at = kinds == kind
+            if not at.any():
+                continue
+            light = tp.luma(theirs[at])
+            rel = light / max(float(np.median(light)), 1e-3)
+            toned = shell[None, :] * np.clip(rel, 0.0, 3.0)[:, None]
+            mixed = theirs[at] + (toned - theirs[at]) * pull
+            root = tp.ramp(ROOT[0], ROOT[1], t[at])[:, None]
+            got = toned * (1.0 - root) + mixed * root
+            if kind == 'tendril':
+                talon = tp.ramp(TALON[0], TALON[1], t[at])
+                horn = HORN[None, :] * (0.6 + 0.5 * np.clip(rel, 0.0, 1.6))[:, None]
+                got = got + (horn - got) * talon[:, None]
+                idx = np.argwhere(made)[at]
+                glow[idx[:, 0], idx[:, 1]] = 0.05 * talon
+            out[at] = got
+        col[made] = out
+    lum = tp.luma(col)
+    col = col * (np.where(lum > KNEE, KNEE + (lum - KNEE) * SOFT, lum) / np.maximum(lum, 1e-6))[..., None]
+    flat = p[own]
+    inside, edge = np.zeros(m.shape), np.zeros(m.shape)
+    inside[own], edge[own] = _lips(flat)
+    lum = tp.luma(col)
+    wet = LINING[None, None, :] * (0.75 + 1.5 * lum)[..., None]
+    col = col + (wet - col) * (0.85 * inside)[..., None]
+    warm = EMBER[None, None, :] * (0.7 + 1.2 * lum)[..., None]
+    col = col + (warm - col) * (0.7 * edge)[..., None]
+    glow = np.maximum(glow, 0.08 * edge)
+    col *= (0.8 + 0.26 * surf.ao)[..., None]
     col, glow = tp.eyes(col, glow, surf, [made_by.EYE], EYE_R, GLASS, pupil=PUPIL, look=(0.0, 0.0, 1.0), shine=0.5)
-    eye = m & (np.linalg.norm(surf.pos - np.asarray(made_by.EYE), axis=-1) < EYE_R)
+    eye = m & (np.linalg.norm(p - np.asarray(made_by.EYE), axis=-1) < EYE_R)
     glow = np.where(eye, np.maximum(glow, 0.15), glow)  # (it catches what light there is, even in its own veil)
     return np.clip(col, 0, 1) * m[..., None], glow * m

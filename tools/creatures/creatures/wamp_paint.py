@@ -1,10 +1,10 @@
 """
-The wamp's page (docs/creature_models/wamp.md): the textures Tripo AI painted on the trunk and on the leg, found again where their points were laid
-(wamp_body.cloud) and worn as they were made (tripo_page.py; the author, 2026-12-24): the warty earth-brown hide, the wrinkled legs, the webs' thin
-orange-brown stretched between brighter toes. The light painted into them is evened, their highlights are held, and the legs, made apart and a dark
-red-brown, are brought to the trunk's own colour and brightness. Put right by the sheet's words: the hide goes part of the way to its "dull
-earth-brown", for the trunk's leans to orange. Painted still, for the sheet asks them and the textures have not: the loose sac of the throat is pale;
-grave-earth is caked dark on the belly and in patches on the webs; the eyes are a flat yellow in a dark rim; the mouth is dark within. No glow.
+The wamp's page (docs/creature_models/wamp.md): the textures Tripo AI painted on the trunk and on the leg it made, found again where their
+points were laid (wamp_body.cloud), and brought together: the trunk came out a beige grey and the leg a dark red-brown, and both are
+swung to one dull earth-brown, each keeping its own lights and darks, its warts and its wrinkles. The webs are a thin orange-brown, their
+toes a little brighter than the skin between them; the loose sac of the throat is pale; grave-earth is caked dark on the belly and in
+patches on the webs; the eyes are a flat yellow in a dark rim; the mouth is dark within. A paler line runs down its back, as its frames
+have it. No glow.
 """
 
 from __future__ import annotations
@@ -12,31 +12,39 @@ from __future__ import annotations
 import numpy as np
 from scipy.spatial import cKDTree
 
-import tripo_page as page
 import tripo_paint as tp
-from tripo_match import cast, matched
 
-HIDE = 0.215  # the trunk's and the legs' middle brightness
-WEBS = 0.23  # thinner skin, the light a little through it
-EARTH = np.array([0x74, 0x55, 0x39]) / 255  # "a dull earth-brown"
-DULL = 0.4  # how far the hide goes to it
+EARTH = np.array([0x74, 0x55, 0x39]) / 255  # the hide: a dull earth-brown
+WEB = np.array([0x7c, 0x50, 0x30]) / 255  # the skin of the webs: a thin orange-brown
+TOE = np.array([0x90, 0x5e, 0x38]) / 255  # and the toes that stretch it
 SAC = np.array([0x9c, 0x88, 0x64]) / 255  # the pale throat
-GRAVE = np.array([0x26, 0x1f, 0x19]) / 255  # grave-earth, dried on
+GRAVE = np.array([0x30, 0x27, 0x1f]) / 255  # grave-earth, dried on
 MAW = np.array([0x46, 0x1e, 0x1a]) / 255  # inside the mouth
-EYE = np.array([0xb8, 0x96, 0x28]) / 255
+EYE = np.array([0xdc, 0xb4, 0x2c]) / 255
+PULL = 0.78  # how far each hue goes to its part's own
 FACING = 0.02  # how much the way a texel faces counts against its place (metres): the web's two sides are 4 mm apart
 EYES = ((0.080, 0.3835, 0.4045), (-0.080, 0.3835, 0.4045))
 EYE_R = 0.0175
 MIDDLE = np.array([0.0, 0.292, 0.415])  # of the open mouth
 
 
-def _find(cloud, tree, k):
-    """What finds the generated colour at places on the body: the mean of the `k` points of the cloud nearest that face their way."""
-    def found(p, n):
-        d, i = tree.query(np.concatenate([p, n * FACING], 1), k=k)
+def _found(surf, cloud, limb):
+    """The generated colour at each texel: the mean of the points of the cloud nearest it that face its way, six of them on the trunk and
+    the webs, and more on a leg's column (its picture is far finer than the page there, and would come out as a chequer)."""
+    tree = cKDTree(np.concatenate([cloud['P'], cloud['N'] * FACING], 1))
+    out = np.zeros(surf.pos.shape)
+    for m, k in ((surf.mask & ~limb, 6), (limb, 22)):
+        d, i = tree.query(np.concatenate([surf.pos[m], surf.nrm[m] * FACING], 1), k=k)
         w = 1.0 / (d + 0.004)
-        return (cloud['rgb'][i] * w[..., None]).sum(1) / w.sum(1, keepdims=True)
-    return found
+        out[m] = (cloud['rgb'][i] * w[..., None]).sum(1) / w.sum(1, keepdims=True)
+    return out
+
+
+def _toned(raw, m, to, spread=0.62):
+    """A part's texels in one hue `to`, their own lights and darks kept about their middle one."""
+    lum = tp.luma(raw)
+    mid = max(float(np.median(lum[m])), 1e-3) if m.any() else 1.0
+    return to * (1.0 - spread + spread * np.clip(lum / mid, 0.0, 2.1))[..., None]
 
 
 def paint(surf, kit, skin, mod, sk):
@@ -44,29 +52,41 @@ def paint(surf, kit, skin, mod, sk):
     names = np.array(sk.names)[surf.bone]
     web = m & (np.char.startswith(names, 'ray') | np.char.startswith(names, 'foot'))
     limb = m & (np.char.startswith(names, 'thigh') | np.char.startswith(names, 'shin'))
+    raw = _found(surf, mod.made_by.cloud(), limb)
     trunk = m & ~web & ~limb
-    cloud = mod.made_by.cloud()
-    tree = cKDTree(np.concatenate([cloud['P'], cloud['N'] * FACING], 1))
-    col, raw = np.zeros(p.shape), np.zeros(p.shape)
-    for part, middle, k in ((trunk, HIDE, 6), (limb, HIDE, 22), (web, WEBS, 6)):  # (a leg's picture is far finer than the page: more points to a texel)
-        c, r = page.worn(surf, _find(cloud, tree, k), middle, reach=0.12, share=0.5, knee=1.4, top=2.0, where=part)
-        col += c
-        raw += r
-    col[limb] = matched(col[limb], cast(col[limb]), cast(col[trunk]), 0.8)
-    col = page.toward(col, EARTH, DULL * (trunk | limb))
+    col = np.zeros(p.shape)
+    strength = raw.max(-1) - raw.min(-1)
+    for part, to in ((trunk, EARTH), (limb, EARTH)):
+        tone = _toned(raw, part, to)
+        col[part] = (raw + (tone - raw) * PULL)[part]
+    mottle = tp.ramp(0.47, 0.58, kit.noise(17, 31, 3))  # (dark patches on the legs, as a frog's)
+    col = col * (1.0 - 0.30 * mottle * limb)[..., None]
+    toe = np.clip(tp.ramp(0.16, 0.34, strength) + tp.ramp(0.30, 0.45, tp.luma(raw)), 0.0, 1.0)  # (Tripo's toes are orange, the skin between them grey)
+    skin_of = WEB + (TOE - WEB) * toe[..., None]
+    low, high = np.quantile(tp.luma(raw)[web], (0.1, 0.9))
+    tone = skin_of * (0.74 + 0.34 * tp.ramp(low, high, tp.luma(raw)))[..., None]
+    col[web] = (raw + (tone - raw) * 0.92)[web]
     grain = kit.noise(26, 5, 3)
     sac = trunk * tp.ramp(0.10, 0.55, _held(surf, sk, 'throat') + 0.25 * (grain - 0.5))
-    col = page.mixed(col, page.toward(col, SAC, 1.0) * 1.45, 0.8 * sac)
+    pale = SAC * (0.80 + 0.32 * grain)[..., None]
+    col = col + (pale - col) * (0.80 * sac)[..., None]
+    ridge = 0.010 + 0.008 * kit.noise(20, 7, 2)
+    spine = trunk * tp.ramp(ridge, 0.3 * ridge, np.abs(p[..., 0])) * tp.ramp(0.35, 0.8, n[..., 1]) * tp.ramp(0.34, 0.27, p[..., 2])
+    col = col * (1.0 + 0.20 * spine)[..., None]
     crust = _crust(surf, kit, trunk, web, limb, sac)
-    col = page.mixed(col, GRAVE * (0.75 + 0.55 * kit.noise(60, 11, 3))[..., None], 0.8 * crust)
+    clod = GRAVE * (0.75 + 0.55 * kit.noise(60, 11, 3))[..., None]
+    col = col + (clod - col) * crust[..., None]
     maw = trunk * _within(p, n) * tp.ramp(0.32, 0.18, tp.luma(raw))
-    col = page.mixed(col, MAW * (0.5 + 1.2 * tp.luma(raw))[..., None], 0.85 * maw)
-    col *= page.shade(surf)
+    col = col + (MAW * (0.5 + 1.2 * tp.luma(raw))[..., None] - col) * (0.85 * maw)[..., None]
+    col *= (0.74 + 0.32 * surf.ao)[..., None]
     for c in EYES:
         d = np.linalg.norm(p - np.asarray(c), axis=-1)
-        col = col * (1.0 - 0.55 * trunk * tp.ramp(EYE_R * 1.75, EYE_R * 1.25, d))[..., None]
-        col = page.mixed(col, EYE, trunk * tp.ramp(EYE_R * 1.12, EYE_R * 0.92, d))
-    return np.clip(col, 0, 1) * m[..., None], np.zeros(m.shape)
+        rim = trunk * tp.ramp(EYE_R * 1.75, EYE_R * 1.25, d)
+        col = col * (1.0 - 0.55 * rim)[..., None]
+        ball = trunk * tp.ramp(EYE_R * 1.12, EYE_R * 0.92, d)
+        col = col + (EYE - col) * ball[..., None]
+    glow = np.zeros(m.shape)
+    return np.clip(col, 0, 1) * m[..., None], glow * m
 
 
 def _held(surf, sk, bone):
@@ -87,8 +107,7 @@ def _within(p, n):
     y, z = p[..., 1], p[..., 2]
     off = p - MIDDLE
     faces = (n * off).sum(-1) / np.maximum(np.linalg.norm(off, axis=-1), 1e-6)
-    box = tp.ramp(0.515, 0.500, z) * tp.ramp(0.33, 0.35, z) * tp.ramp(0.256, 0.264, y) * tp.ramp(0.330, 0.320, y)
-    box = box * tp.ramp(0.125, 0.110, np.abs(p[..., 0]))
+    box = tp.ramp(0.515, 0.500, z) * tp.ramp(0.33, 0.35, z) * tp.ramp(0.256, 0.264, y) * tp.ramp(0.330, 0.320, y) * tp.ramp(0.125, 0.110, np.abs(p[..., 0]))
     return box * tp.ramp(0.12, -0.18, faces)
 
 

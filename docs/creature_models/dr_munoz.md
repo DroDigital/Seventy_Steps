@@ -238,7 +238,7 @@ triangles, a horror's budget; never Tripo's Smart Mesh):
    clay's, so the hands are carried out and forward where they rose near it: the idle's, the phase's (eyes, approach, away), the
    thaw's, the stagger's and the death's, the clasp's right hand; in the hand at the chest the right hand is brought round before him at
    frame 9, not through his belly. Never a blow's number or frame.
-5. **The page** (as first remade; now "Its own texture again", at the end): Tripo's colour found again on the baked mesh, its mauve casts (the hands and face came lilac)
+5. **The page** (`dr_munoz_paint.py`): Tripo's colour found again on the baked mesh, its mauve casts (the hands and face came lilac)
    taken toward a livid grey (`CAST` 0.9, lightness kept), shaded by its occlusion and set to the clay page's grey at 0.98 (`MATTER`,
    `EXPOSURE`), the pale above the mean lifted (`PALE` 0.6). No scan is used.
 
@@ -319,9 +319,7 @@ strangled cry cut short), `slacken` (42, the flesh loosening, wet and quiet), `s
 **What I could not judge**: check.py's pictures draw no shading, so the darkening is seen only in the game's own pictures; the seeps
 are laid on a body of 14,000 triangles, so their runs are as fine as its vertices allow (136 at the collar, 106 at the cuffs).
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-At the author's word (2026-12-24) the page is Tripo's own texture (`dr_munoz_paint.py`, `tripo_page.worn`): the grey worsted with its weave, the waistcoat,
-the white collar and cuffs, the iron-grey hair and beard, the dark glass. Cloth, hair and flesh are each held at a brightness of their own (.22, .34, .42),
-and no longer burn by the lantern. Put right by "his lividly inclined complexion": Tripo painted the face lilac and the hands violet, and both go 0.9 of
-the way to a corpse's grey. Nothing glows. Its colour is now its page's own (`OWN_MATTER`).
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

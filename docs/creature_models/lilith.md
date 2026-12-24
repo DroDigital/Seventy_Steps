@@ -112,7 +112,7 @@ painted discs (handled below). Nothing cute in it. **Rigged** by Tripo as a bipe
    anything else reads the body (the sheet: drawn without sex).
 3. **The paint unsexed** (`lilith_paint.py` `_unsexed`): the two painted discs on the chest and the shading at the groin blurred out
    into the skin about them.
-4. **Her phosphorescence** (`lilith_paint.py`): a cold green-white lit from within over all her skin (0.22 of the page's glow), most at
+4. **Her phosphorescence** (`lilith_paint.py`): a cold green-white lit from within over all her skin (0.16 of the page's glow), most at
    the joints and the scabs (up to 0.6), in the Void Green the palette allows an anomaly; not on the red feet, the eyes or the mouth.
    Where it glows the skin is drawn toward that cold white by a third of its glow.
 5. **The wrists turned out** (`base`): carried, the claws turn out from the thighs, so the long hands never lie in them.
@@ -147,8 +147,9 @@ pale, gaunt, leprous thing, horned, with a bat's wings. The body is kept as it w
    (`DENSITY` 0.4, her head 1.7): their broad membranes, both faces, are more than half her surface, and at her own density they
    would take half her page. Her face stands 3.7 times the page's median, which lies on the wings; since the author struck the
    texel cap (2026-12-19) check.py only notes that spread. They rise 0.2 m over her capsule, as her entity says (`model.over`).
-4. **One colour** (`lilith_paint.py`): each part's own texture is brought toward her skin's own colour (`tripo_match.py` since
-   2026-12-24: the last section). They glow as her skin glows.
+4. **One colour** (`lilith_paint.py` `_as_skin`): each part's own texture is read, then each channel's mean and spread is matched to
+   her skin's. A quarter of the wing's own colour is kept and half of the horn's; the membrane is a little darker and the horn a little
+   paler. They glow as her skin glows.
 5. **The wings are jointed** (`lilith.py`). Each has three bones (two until 2026-12-21, when her change of phase needed the elbow):
    `wing`, the arm from the shoulder blade to its elbow, `wingfore`, the arm from the elbow to the knuckle, and `wingtip`, the fingers.
    The elbow lies 37% of the way out along the arm, where the source's arm bows (`lilith_parts.ELBOW`); the arm's weights pass from
@@ -323,10 +324,7 @@ checks), 2.08 m tall in her 1.89 m capsule. **hurt_bake**: 27 capsules, 25 clips
 it like a cowl rather than lying down her back, as the fold is limited so the two membranes do not cross; and how the titter (2 s) sits
 under her recorded voice in the fight.
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-The page wears Tripo's own colours now, its painted-in light evened and its highlights held: her skin with its scabs, laid lower so
-that she no longer burns white and her face and body can be seen; the wings and the horns, made apart, keep their own textures and
-go two thirds of the way to her skin's own colour, each a little darker than she is. Her red feet are a dried red. Painted still:
-the unsexing, and her phosphorescence, a little stronger now that the skin under it is darker (0.22 of the page's glow, 0.6 at
-most).
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

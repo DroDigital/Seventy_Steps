@@ -197,9 +197,7 @@ crouches, climbs and comes down feet first; the flop heaves up and falls forward
   played aloft.
 - **Motion in play**: frame strips, stills and a walk video only, no played fight.
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-The page wears Tripo's own colours, as before, with its painted-in light evened and its highlights held (by the lantern its head and
-wrists burned white): the feathers, the ragged grey membranes, the dead grey skin of the legs, the horn bill. Put right: its sheen,
-a strong blue that the moon made bluer, goes two thirds of the way to a cold black ("the crow's black"). Painted still: the eyes'
-dim film.
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

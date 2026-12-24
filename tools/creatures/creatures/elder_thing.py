@@ -31,7 +31,6 @@ HEIGHT, RADIUS = 2.38, 0.672  # data/bodies.ts: `barrel` [0.85, 0.24] at scale 2
 OVER = 0.25  # fanned wings / raised crown above capsule (entities/greater.ts `model.over`)
 TRIS = (5000, 2500, 1150)  # standard enemy budget
 PAGE = 256
-OWN_MATTER = True  # its page's own colour is what the game tones it from (2026-12-24)
 SKINS = ['base']
 VIEW = (3.8, (0.0, 1.18, 0.0))
 DENSITY = {'head': 1.5, 'emitter': 1.4}

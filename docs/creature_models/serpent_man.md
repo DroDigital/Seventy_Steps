@@ -116,9 +116,7 @@ Negative prompt: `tail, lizard tail, reptile tail, snake tail, tail on the groun
 - [serpent_man_eldritch_turn_moon.png](serpent_man_eldritch_turn_moon.png), [serpent_man_eldritch_strike.png](serpent_man_eldritch_strike.png)
   (`--variant eldritch`: `valusia_nip`, `valusia_butt --volumes`)
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-The page wears Tripo's own colours now, its painted-in light evened and its highlights held (by the lantern the throat and shins
-burned white): the speckled scales, the plated pale throat and belly, the black claws, the grey wrap. Put right: the scales go under
-half of the way to olive ("close-set olive scales"), for Tripo's lean to sand. Painted still: the tongue made in code. The coil
-(`serpent_man_eldritch`), built in code, is as it was.
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

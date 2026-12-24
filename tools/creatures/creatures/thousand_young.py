@@ -28,7 +28,6 @@ PLAN = 'jointed'
 HEIGHT, RADIUS = 1.76, 0.96  # data/bodies.ts: `quadruped` at a sprite scale of 3.2 (its tentacles' arch at 1.72 m, inside it)
 TRIS = (5000, 2500, 1150)  # a jointed standard enemy's budget (docs/CREATURE_MODELS.md, Triangles)
 PAGE = 256
-OWN_MATTER = True  # its page's own colour is what the game tones it from (2026-12-24)
 SKINS = ['base']
 VIEW = (3.2, (0.0, 0.85, 0.0))
 DENSITY = {'head': 1.6, 'jaw': 1.4}

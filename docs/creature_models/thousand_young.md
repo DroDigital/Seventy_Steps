@@ -258,8 +258,7 @@ and crashes, it dies sinking onto its belly.
   out of the barrel's underside and the elbow tucks under its overhang) and the shin to the hips (the hock under the haunch).
 - **Motion in play**: frame strips and stills only, no played fight and no video.
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-The page wears Tripo's own colours now, its painted-in light evened and its highlights held: the wet hide and its bark-like folds.
-Put right: Tripo's black has a strong blue in it, and goes most of the way to a cold black ("black, rubbery"). Painted still: the
-six pale spots with their faint light, the maw's slit, the fangs.
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

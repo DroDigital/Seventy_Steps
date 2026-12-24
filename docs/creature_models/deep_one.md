@@ -202,10 +202,7 @@ least of it (filmed grey, they read dead rather than comic).
 - **Its page** is 47% used (the build's own unwrap of Tripo's body).
 - **Motion in play**: frame strips and stills only, no played fight; the summons' Deep One (the priest's) is this model.
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-At the author's word (2026-12-24) the page is Tripo's own texture (`deep_one_paint.py`, `tripo_page.worn`), where it had been painted over in code:
-its cold grey-green, its pale scaled belly, the scales down its back, the dark frills of its gills. The light painted into it is evened and its
-highlights are held, for by the moon its brow and arms had burned white. Three things are put right for the tale: the hide leans a little toward its
-kin's green ("their predominant colour was a greyish-green, though they had white bellies"); the right gill takes the left's red, which Tripo painted
-on one side only; and the eyes, left as white balls, are filmed dead grey-white with no pupil, as its father's and mother's are.
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

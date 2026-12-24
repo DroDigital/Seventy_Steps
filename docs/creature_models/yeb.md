@@ -122,7 +122,7 @@ chains of `yeb_limbs.py`: four supports and two lashes laid as one even bend eac
 leans back off its line, `TURN`, so it never folds into the plates' hooks; a lash's bow is by the world's up, `lash_pole`, and may be
 turned to its inner side, `way_<lash>`), the trunk and six whips. 31,598 triangles over three levels, 19 clips.
 
-**Its paint** (as first built; now "Its own texture again", at the end) was mostly Tripo's: the baked highlights softened, each part drawn toward the shell's black so the
+**Its paint** (`yeb_paint.py`) is mostly Tripo's: the baked highlights softened, each part drawn toward the shell's black so the
 tendrils, whips and trunk read as one body, the talons horn, the cleft's inside a deep red lining with a thin ember edge where the
 plates open, and the eye gold with a dark pupil and a wet light, painted where Tripo's eye ball lies (4.3 m up).
 
@@ -147,10 +147,7 @@ touches by the author's rule (a graze is never a hit, 2026-12-21): in `yeb_tendr
 
 Its stiffness only in small pictures (the clips' frames at 512 px), never in the running game; its fight against Nug only by the bot.
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-At the author's word (2026-12-24) the page is Tripo's own textures (`yeb_paint.py`, `tripo_page.worn`): the ridged wet black shell, the thorns, the whips' dark
-red suckers, the trunk's rings. The light painted in is evened, the highlights held, its middle at .115: the shell shone blue-white before. The
-tendrils, whips and trunk are brought to the shell's brightness and 0.7 of the way to its hue, and are the shell outright at their roots. Painted
-still: the cleft's red and its ember edge, the one eye with its light, the horn talons.
-(Where the piece is brought in again: this model was built with `--ahead x`; turned any other way its page falls to patches.)
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

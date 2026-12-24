@@ -205,10 +205,10 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   game learned a light carried in a thing, cloth that closes over a cut, and a morph that turns the skin's light with it.
   `check.py` clean, photographed by moon, by lantern and over the void. No health or damage was changed; his fight is longer
   (docs/DECISIONS.md). **Phase 19 is complete.**
-- **Two remodelled, and every page given back its own texture** (2026-12-24, at the author's word): the Yithian and the Dunwich Horror built anew of pieces
-  Tripo made (their sheets, “The remodel”), and the pages of seventy-five more models baked again from the textures Tripo made for them, the light painted in
-  taken out and their parts brought to one look (§6, “Tripo's own textures”; `tools/creatures/repaint.py`; docs/DECISIONS.md, the same day). Sixteen keep their
-  pages: thirteen made in code, the high priest's two, which wore Tripo's already, and Cthulhu, whose wings' picture is not at hand.
+- **Two remodelled, and eighteen pages given back their own textures** (2026-12-24, at the author's word): the Yithian and the Dunwich Horror built anew of
+  pieces Tripo made (their sheets, “The remodel”), and eighteen more models wearing the textures Tripo made for them (§6, “Tripo's own textures”;
+  `tools/creatures/repaint.py`; docs/DECISIONS.md, the same day, which names them). Fifty-seven more were repainted so and put back the same day: their
+  highlights had been lost. The other sixteen were never changed: thirteen made in code, the high priest's two, which wore Tripo's already, and Cthulhu.
 - **Phase 16d is built** (2026-12-22): the Dreamlands, part 4, the last two horrors of Phase 16, at the horror's budget
   (14,000 / 6,800 / 3,000 triangles, 1024 px page): `bokrug` (Tripo HD `a3`, unrigged, its muzzle widened, its head and tail
   grown and its own sail cut away; the fin `p1` and four fronds of the lake-weed `p1` Tripo parts of their own; our own 79
@@ -587,15 +587,19 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
   lore, that light interactions are accurate, and that the visual presentation is both logical and aesthetically superior to previous iterations"). A
   page is the texture each piece was generated with, brought down to the page's size and baked where the piece lies, never its colours painted again in
   code. What may be done to it, and nothing else:
-  1. *The light is taken out of it* (`tripo_colours.own`: `evened`, `held`): the generator paints one flank lit and the other dark, and highlights that a
-     lantern would burn white. Only the game's moon and lantern light a body.
-  2. *Its brightness is set*, not its hue: the game's tone turns hue only (`render/spriteTone.ts`), so a page's brightness is what the lantern finds.
+  1. *Its highlights stay* (the author, the same day: "I actually liked all the highlights.."): the bright tops, the wet glints and the dark beside them that
+     Tripo paints are what draws the form at the game's size. They are not held down (in `tripo_page.worn` and `tripo_colours.own`: a `knee` and a `top` above
+     the brightest texel, and little `share`). Only a broad light that sets one piece or one flank apart from the next is evened.
+  2. *Its brightness may be set*, not its hue, and never so low that the moon no longer catches it: the game's tone turns hue only (`render/spriteTone.ts`), so a
+     page's brightness is what the lantern finds.
   3. *Pieces made apart are brought to one look* (`tripo_match.py`): one brightness, and the cast of the light each was made under balanced out, as a
      photographer balances the white of pictures from different rooms. No joint may show by its colour.
   4. *What contradicts the tale is put right*, the least that will do, each correction named in the creature's paint and on its sheet with the words of
      the tale that ask it (a hide the tale calls grey that came out sallow; an eye Tripo left blind; a face where the tale has none).
   5. A model that is all code has no texture of Tripo's and keeps its page; a part it gains is generated (§13) and wears its own.
-  Old and new are photographed side by side in the game, by moon and by lantern, and one that came out worse is worked on until it is not.
+  Old and new are photographed side by side in the game, by moon and by lantern. A new page stands only if it shows as much detail as the old one and as bright
+  highlights (the ghoul: more of both); else the old one stays. Fifty-seven went back so (docs/DECISIONS.md, 2026-12-24, "The highlights stay"), and are not
+  repainted unless the author asks.
 
 ### §7 FIT TO THE GAME
 - One switch. Until I say otherwise the game draws sprites; models show with `?models` and in ?spawn and ?bestiary.

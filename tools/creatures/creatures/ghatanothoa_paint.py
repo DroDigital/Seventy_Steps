@@ -1,13 +1,10 @@
 """
-Ghatanothoa's page (docs/creature_models/ghatanothoa.md: "Slate grey and dark plum, mauve at the tentacles' ends; the scales a colder grey; stone dust
-in the wrinkles, as on something that has lain under a mountain; the eyes a wet yellowish white with black bars; the trunk's mouth dark red"). It wears
-the textures Tripo AI painted on the heap, on the tentacle made alone and on the trunk made alone, as they were made (tripo_page.py; the author,
-2026-12-24): the heap's wound ropes and hollows, the tentacle's dark scales and pale mauve underside, the trunk's violet grey rings. The light painted
-over the heap (one flank pale, the other blue) is taken out, and the three are brought to one brightness and most of the way to the heap's hue: the
-limbs came a bluer beast's. Put right, a third to a half of the way: the heap's plain grey to slate, and to plum in patches and low down; the ends of the
-limbs to mauve. The tentacles' scales and suckers and the trunk's rings are too fine for the page as they came: they are set out afresh by their own
-places on the limb, as shade on Tripo's colour, so that each keeps its shape at any girth. The dust lies on what faces up. Painted still: the eyes, their
-lids, the lip, the throat and the teeth, which are made by hand. No glow: only the eyeballs keep a wet sheen in the dark.
+Ghatanothoa's page (docs/creature_models/ghatanothoa.md: "Slate grey and dark plum, mauve at the tentacles' ends; the scales a colder
+grey; stone dust in the wrinkles, as on something that has lain under a mountain; the eyes a wet yellowish white with black bars; the
+trunk's mouth dark red"). The heap's light and dark are what Tripo AI painted into its hide, the light that was baked over it (one flank
+pale, the other blue) taken out; its cracks are laid on afresh, at a size the page can hold. The tentacles' scales and suckers and the
+trunk's rings and band of scales are set out by their own places on the limb, so that each keeps its shape at any girth. No glow: only
+the eyeballs keep a wet sheen in the dark.
 """
 
 from __future__ import annotations
@@ -19,10 +16,8 @@ import ghatanothoa_limbs as parts
 import ghatanothoa_pieces as pieces
 import ghatanothoa_source as source
 import one_skin
-import tripo_match as match
-import tripo_page as page
 import tripo_paint as tp
-from paint import _value_noise
+from paint import _hash3, _value_noise
 from region_skin import smooth
 
 
@@ -31,13 +26,13 @@ def _rgb(h):
 
 
 SLATE, PLUM, DEEP, DUST = _rgb('59616c'), _rgb('4b3549'), _rgb('16131a'), _rgb('837c6c')
+SCALE, SCALE_LOW = _rgb('5f6a75'), _rgb('272c36')  # a scale's worn edge, and its root
 MAUVE, BELLY, CUP, RIM = _rgb('8b6a86'), _rgb('5c4250'), _rgb('2c1a22'), _rgb('9d8a86')
 WHITE, OLD, VEIN, GLINT = _rgb('cfc796'), _rgb('8a7b4c'), _rgb('7a3a26'), _rgb('f2efdc')
 BAR = _rgb('07070a')
 LIP, THROAT, GULLET = _rgb('6b3340'), _rgb('661518'), _rgb('1c0507')
 TOOTH, TOOTH_ROOT = _rgb('b9ac86'), _rgb('55432e')
-MIDDLE = 0.215
-ONE = 0.75  # how far the limbs' hide goes to the hue of the heap's
+LIT = 0.90  # the heap's hide against the measured colours: a flank of ten metres takes the light square
 SHINE = 0.26  # how far the whites keep a light in the dark: a wet ball's sheen, no glow (in his hall, at the game's own light, all of him is
 # near black from close by, his frames too, and the tale names him by his eyes: 2026-12-22)
 
@@ -82,22 +77,40 @@ def _at_skin(q):
     return [(v[i] * w).sum(1) for v in _hide()]
 
 
-def _against(raw, middle):
-    """Colours against a middle light (one number, or each its own)."""
-    return raw / np.maximum(np.broadcast_to(np.asarray(middle, float), raw.shape[:1]), 0.03)[:, None]
+def _cracks(p, per_metre, seed):
+    """How far each point is from the nearest crack of a dried hide (0 in it), in cells: the borders between scattered points."""
+    p = p * per_metre
+    base = np.floor(p).astype(np.int64)
+    near, next_ = np.full(len(p), 9.0), np.full(len(p), 9.0)
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                c = base + [dx, dy, dz]
+                pt = c + np.stack([_hash3(c, seed + k) for k in range(3)], -1)
+                d = np.linalg.norm(p - pt, axis=1)
+                closer = d < near
+                next_ = np.where(closer, near, np.minimum(next_, d))
+                near = np.where(closer, d, near)
+    return next_ - near
 
 
 def _heap(q, nrm):
-    """The heap's own hide at points of its skin, against its middle light."""
-    middle, fold = _at_skin(q)
+    """The heap's hide at points of its skin: (colour, its light)."""
     raw = source.made().colour(q)
-    col = _against(raw, middle ** 0.8 * float(np.median(middle)) ** 0.2)
+    middle, fold = _at_skin(q)
+    lum = np.clip(tp.luma(raw) / np.maximum(middle, 0.03), 0.35, 1.8)
     broad, mottle = _value_noise(q * 0.34, 3), 0.6 * _value_noise(q * 1.1, 5) + 0.4 * _value_noise(q * 2.7, 6)
-    plum = smooth(0.30, 0.72, 0.62 * broad + 0.38 * mottle) * 0.45 + 0.20 * smooth(3.4, 0.6, q[:, 1])
-    col = page.toward(page.toward(col, SLATE, 0.4), PLUM, plum)
-    col = col * (1.0 - 0.45 * smooth(-0.03, -0.20, fold) + 0.20 * smooth(0.03, 0.16, fold))[:, None]
-    lies = smooth(0.15, 0.80, nrm[:, 1]) * smooth(0.42, 0.68, 0.5 * broad + 0.5 * _value_noise(q * 1.9, 8))  # stone dust: where it could settle
-    return page.toward(col, DUST, 0.6 * lies) * (1.0 + 0.25 * lies)[:, None]
+    warp = q + 1.5 * np.stack([_value_noise(q * 0.55, k) - 0.5 for k in (21, 22, 23)], 1) + 0.40 * np.stack([_value_noise(q * 2.1, k) - 0.5 for k in (24, 25, 26)], 1)
+    great, small = _cracks(warp * [0.62, 1.55, 0.62], 1.15, 31), _cracks(warp * [0.75, 1.45, 0.75], 2.5, 41)  # (wrinkles, not flags: longer across than they are high)
+    runs = smooth(0.34, 0.60, _value_noise(q * 0.75, 27))  # (and each runs out: nowhere a net)
+    col = _mix(_many(SLATE, len(q)), PLUM, smooth(0.30, 0.72, 0.62 * broad + 0.38 * mottle) * 0.85 + 0.25 * smooth(3.4, 0.6, q[:, 1]))
+    col = col * (0.42 + 0.58 * lum)[:, None] * (0.86 + 0.28 * mottle)[:, None]
+    col = _mix(col, DEEP, 0.58 * runs * smooth(0.13, 0.0, great) + 0.42 * (0.35 + 0.65 * (1.0 - runs)) * smooth(0.16, 0.02, small))
+    col = _mix(col, DEEP, 0.72 * smooth(-0.03, -0.20, fold))
+    col = col * (1.0 + 0.30 * smooth(0.03, 0.16, fold))[:, None]
+    lies = smooth(0.15, 0.80, nrm[:, 1]) * smooth(0.42, 0.68, 0.5 * broad + 0.5 * _value_noise(q * 1.9, 8))  # stone dust: where it could settle, and in the creases under
+    col = _mix(col, DUST * (0.55 + 0.45 * lum)[:, None], 0.46 * lies + 0.26 * runs * smooth(0.04, 0.12, great) * smooth(0.30, 0.14, great) * smooth(0.0, 0.5, nrm[:, 1]))
+    return col * LIT, lum
 
 
 # --- the limbs ---
@@ -114,27 +127,27 @@ def _scales(around, along, number):
     return np.where(top, 0.5 + 0.5 * f, 0.5 * f), np.where(top, over, np.minimum(-over, 1.0) + 0.0), top
 
 
-def _drawn(down, edge, top):
-    """The light and dark of overlapping scales about one: dark at the root and in the gaps, a worn edge."""
-    return (0.75 + 0.50 * down) * (1.0 - 0.45 * np.where(top, 0.0, smooth(0.35, 0.0, edge))) + 0.22 * np.where(top, smooth(0.30, 0.05, edge), 0.0)
-
-
-def _tentacle(a, q, lean):
-    """A tentacle's own hide, against its middle: its scales over its back, its bare pale flesh below with two rows of suckers, mauve toward its end."""
-    along, turn, girths, girth = a[:, 1] / parts.BONES, a[:, 4], a[:, 5], a[:, 3]
+def _tentacle(a, q):
+    """A tentacle's hide: scales over its back, bare plum flesh below with two rows of suckers, mauve toward its end."""
+    n = parts.BONES
+    along, turn, girths, girth = a[:, 1] / n, a[:, 4], a[:, 5], a[:, 3]
     under = np.abs(turn - 0.5)  # 0 the middle of its underside, 0.5 the middle of its back
-    raw = flesh.ROOT.at(flesh.ROOT.colour, girths, turn)
-    lum = tp.luma(raw)
-    raw = page.toward(raw, lean, ONE * smooth(0.20, 0.30, under))
+    lum = np.clip(tp.luma(flesh.ROOT.at(flesh.ROOT.colour, girths, turn)) / np.where(under > 0.25, 0.27, 0.36), 0.5, 1.5)
+    mottle = _value_noise(q * 1.6, 12)
+    down, edge, top = _scales(turn, girths, 20)
     fine = smooth(0.10, 0.26, girth)  # (where a scale is under three texels it is only a tint)
-    back = _against(raw, np.median(lum[under > 0.3])) * (1.0 + (_drawn(*_scales(turn, girths, 20)) - 1.0) * fine)[:, None]
-    belly = page.toward(_against(raw, np.median(lum[under < 0.2])), BELLY, 0.4)
+    scale = _mix(_many(SCALE_LOW, len(q)), SCALE, 0.20 + 0.75 * down)
+    scale = _mix(scale, DEEP, 0.75 * np.where(top, 0.0, smooth(0.35, 0.0, edge)))
+    scale = _mix(scale, SCALE * 1.18, np.where(top, smooth(0.30, 0.05, edge), 0.0) * 0.5)
+    back = _mix(_many(_mix(SCALE_LOW, SCALE, np.array(0.62)), len(q)), scale, fine) * (0.72 + 0.28 * lum)[:, None] * (0.82 + 0.36 * mottle)[:, None]
+    back = _mix(back, PLUM * (0.7 + 0.3 * lum)[:, None], 0.45 * smooth(0.40, 0.29, under) + 0.25 * smooth(0.45, 0.7, mottle))
+    belly = _mix(_many(BELLY, len(q)), PLUM, 0.6 * smooth(0.10, 0.24, under)) * (0.55 + 0.45 * lum)[:, None]
     far = _sucker(girths, turn)
-    cup = _mix(_many(CUP, len(q)), RIM, smooth(0.32, 0.55, far)) / MIDDLE
+    cup = _mix(_many(CUP, len(q)), RIM, smooth(0.32, 0.55, far))
     belly = _mix(belly, cup, smooth(1.10, 0.92, far))
     col = _mix(belly, back, smooth(0.20, 0.26, under))
     end = smooth(0.55, 0.97, along)
-    return page.toward(col, MAUVE, 0.7 * end) * (1.0 + 0.45 * end * (0.8 + 0.4 * _value_noise(q * 1.6, 12)))[:, None]
+    return _mix(col, MAUVE * (0.50 + 0.50 * lum)[:, None] * (0.8 + 0.4 * mottle)[:, None], 0.80 * end), lum
 
 
 ROWS, APART, WIDE = 0.130, 0.66, 0.27  # two rows of suckers: turns either side of the underside's middle, girths from one to the next, radians across
@@ -149,25 +162,29 @@ def _sucker(girths, turn):
     return best
 
 
-def _trunk(a, q, lean):
-    """The trunk's own hide, against its middle: ringed and wrinkled all the way down, a band of scales along its back, its underside bare."""
+def _trunk(a, q):
+    """The trunk: ringed and wrinkled all the way down, a band of scales along its back, its underside bare."""
     turn, girths = a[:, 4], a[:, 5]
     along = a[:, 1] / parts.TRUNK_BONES
     over = 0.5 - np.abs(turn - 0.5)  # 0 the middle of its back, 0.5 the middle of its underside
-    raw = flesh.TRUNK.at(flesh.TRUNK.colour, girths, turn)
-    lum = tp.luma(raw)
-    back, below = np.median(lum[over < 0.2]), np.median(lum[over > 0.3])
-    col = _against(raw, back + (below - back) * smooth(0.10, 0.40, over))
+    raw = tp.luma(flesh.TRUNK.at(flesh.TRUNK.colour, girths, turn))
+    lum = np.clip(raw / np.where(over < 0.25, 0.62, 0.20), 0.5, 1.5)
+    mottle = _value_noise(q * 1.5, 14)
     c, s = np.cos(2 * np.pi * turn), np.sin(2 * np.pi * turn)
     ring = girths * 1.45 + 0.13 * np.sin(2.3 * girths + 1.7 * s) + 0.16 * c * np.sin(0.9 * girths) + 0.10 * np.sin(3 * 2 * np.pi * turn + 1.1 * girths)
     f = ring % 1.0
     crease = np.minimum(f, 1.0 - f)
-    minor = np.abs(((girths * 5.1 + 0.25 * np.sin(4 * np.pi * turn + 0.8 * girths) + 0.2 * _value_noise(q * 1.5, 14)) % 1.0) - 0.5)
+    minor = np.abs(((girths * 5.1 + 0.25 * np.sin(4 * np.pi * turn + 0.8 * girths) + 0.2 * mottle) % 1.0) - 0.5)
+    col = _mix(_many(SLATE, len(q)), PLUM, 0.25 + 0.55 * smooth(0.18, 0.42, over) + 0.35 * smooth(0.45, 0.7, mottle))
+    col = col * (0.60 + 0.40 * lum)[:, None] * (0.80 + 0.40 * mottle)[:, None] * (0.80 + 0.45 * np.sin(np.pi * f) ** 0.7)[:, None]
+    col = _mix(col, DEEP, 0.80 * smooth(0.10, 0.0, crease) + 0.30 * smooth(0.12, 0.0, minor))
+    down, edge, top = _scales(turn, girths, 30)
+    scale = _mix(_many(SCALE_LOW, len(q)), SCALE, 0.25 + 0.75 * down)
+    scale = _mix(scale, DEEP, 0.75 * np.where(top, 0.0, smooth(0.35, 0.0, edge)))
     band = smooth(0.150, 0.120, over + 0.02 * np.sin(5.0 * girths)) * smooth(0.02, 0.10, along)
-    shade = (0.85 + 0.35 * np.sin(np.pi * f) ** 0.7) * (1.0 - 0.65 * smooth(0.10, 0.0, crease) - 0.20 * smooth(0.12, 0.0, minor))
-    shade = shade * (1.0 + (_drawn(*_scales(turn, girths, 30)) - 1.0) * 0.8 * band)
-    col = page.toward(page.toward(col, lean, ONE), PLUM, 0.35 * smooth(0.18, 0.42, over))
-    return page.toward(col, MAUVE, 0.40 * smooth(0.80, 1.0, along) * (1.0 - 0.7 * band)) * shade[:, None]
+    col = _mix(col, scale * (0.75 + 0.35 * lum)[:, None], 0.88 * band * (1.0 - 0.6 * smooth(0.06, 0.0, crease)))
+    col = _mix(col, MAUVE * (0.55 + 0.45 * lum)[:, None], 0.40 * smooth(0.80, 1.0, along) * (1.0 - 0.7 * band))
+    return col, lum
 
 
 # --- the pieces ---
@@ -234,20 +251,18 @@ def _mouth(p, bone, sk, col, tooth, light):
 
 def paint(surf, kit, skin, mod, sk):
     m, p, bone = surf.mask, surf.pos, np.where(surf.mask, surf.bone, -1)
+    col = np.zeros(p.shape)
     hand = np.isin(bone, [sk.index(k + s) for s in pieces.EYES for k in ('eye', 'bar', 'lid', 'low')])
     mouth, tooth = _of_mouth(surf, sk)
     hide = m & ~hand & ~mouth
     q, nrm = p[hide], surf.nrm[hide]
     a, off = one_skin.kept(source.ID, 'texels', ('v1', len(q), round(float(q.sum()), 3)), lambda: [flesh.limbs().on(q), flesh.off_body(q)])
-    heap = _heap(q, nrm)
-    lean = match.cast(heap)
+    heap, _ = _heap(q, nrm)
     limb = np.zeros((len(q), 3))
     nose = a[:, 0].astype(int) == flesh.limbs().names.index(parts.TRUNK)
-    limb[~nose] = _tentacle(a[~nose], q[~nose], lean)
-    limb[nose] = _trunk(a[nose], q[nose], lean)
-    own = _mix(heap, limb, smooth(-0.35, 0.30, off - a[:, 2]))  # (where the two meet, one runs into the other)
-    col, _ = page.worn(surf, lambda at, n: own, MIDDLE, share=0.0, knee=1.4, top=2.0, where=hide)
-    out = col[hide]
+    limb[~nose] = _tentacle(a[~nose], q[~nose])[0]
+    limb[nose] = _trunk(a[nose], q[nose])[0]
+    out = _mix(heap, limb, smooth(-0.35, 0.30, off - a[:, 2]))  # (where the two meet, one runs into the other)
     for s, r in source.BALL.items():  # the sockets: dark about each ball, and wet
         out = _mix(out, DEEP, 0.92 * smooth(r + 0.24, r + 0.07, np.linalg.norm(q - source.eye(s), axis=1)))
     col[hide] = out
@@ -258,8 +273,9 @@ def paint(surf, kit, skin, mod, sk):
     col = _lids(p, bone, sk, col, light)
     col[mouth] = _mouth(p[mouth], bone, sk, col, tooth[mouth], light[mouth])
     keep = np.isin(bone, [sk.index(k + s) for s in pieces.EYES for k in ('eye', 'bar')])
-    col = np.where(keep[..., None], col, col * page.shade(surf))
-    return np.clip(col, 0, 1) * m[..., None], wet * m
+    shade = np.where(keep, 1.0, 0.62 + 0.42 * surf.ao)
+    grain = np.where(keep, 1.0, 0.93 + 0.14 * kit.noise(9.0, 5, 1))
+    return np.clip(col * (shade * grain)[..., None], 0, 1) * m[..., None], wet * m
 
 
 def _of_mouth(surf, sk):

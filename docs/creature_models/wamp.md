@@ -102,8 +102,8 @@ chin (the `throat` bone's own scale, no morph), the mouth open over frames 40–
 any leg at the hip. `check.py` is clean; in the death the folded webs lie pressed into the belly and
 each other (to 7.5 cm, judged by eye).
 
-The page is one cloud of both bodies' own colours read where they were laid, the hide led toward a dull earth-brown (`#745539`), the
-webs their own thin orange-brown (2026-12-24: the last section), the sac pale, the eyes a flat yellow (`#dcb42c`) in a dark rim, grave-earth
+The page is one cloud of both bodies' own colours read where they were laid, brought to one dull earth-brown (`#745539`), the
+webs a thin orange-brown (`#7c5030`, toes `#905e38`), the sac pale, the eyes a flat yellow (`#dcb42c`) in a dark rim, grave-earth
 caked dark on the belly, under the webs and up the shins. No glow.
 
 ### Tripo
@@ -156,9 +156,7 @@ Negative prompt: `human foot, human toes, toenails, claws, talons, separate toes
 - [wamp_croak.png](wamp_croak.png): frames 14–74, the gulp, the sac pumped up, the mouth open on it, spent
 - [wamp_death.png](wamp_death.png): frames 6–80, stiff, giving way, belly down, the webs curled shut (the last from above)
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-The page wears Tripo's own colours now, its painted-in light evened and its highlights held (its back burned white by the lantern):
-the warty hide, the wrinkled legs, the thin webs between brighter toes. The legs, made apart and a dark red-brown, are brought to
-the trunk's own colour and brightness. Put right: the hide goes under half of the way to the "dull earth-brown". Painted still: the
-pale sac, the grave-earth, the flat yellow eyes, the mouth's dark.
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

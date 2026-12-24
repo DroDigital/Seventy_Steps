@@ -18,9 +18,9 @@ Universal License"; no credit is required). The author's painted frames (public/
 
 ## Generated with Tripo AI (2026-12-07)
 
-Since 2026-12-24 every model with a Tripo AI piece named below wears the texture Tripo AI made with that piece, baked onto its smaller page, its
-painted-in light evened and its pieces brought to one colour (docs/DECISIONS.md; each creature's sheet says what was changed). Where an entry below
-says "repainted", that is what it means now; the few whose pages were left as they were are named in that decision.
+Since 2026-12-24 the models docs/DECISIONS.md names as kept that day ("The highlights stay"), and the two remodelled then, wear the texture Tripo AI made with
+their pieces, baked onto a smaller page and its painted-in light evened: where an entry below says "repainted" of one of those eighteen, that is what it means
+now. Of every other model it means what it says.
 
 - `father_dagon.s7m`: body generated with Tripo AI on the author's account from the tale's words (text to model, task
   01a24fc9-8fb2-78fa-9fff-fa416e8de2e0; rigged by Tripo, task 01a24fd3-9d4e-740c-a0a1-c81762063f04). Decimated, re-skeletoned,

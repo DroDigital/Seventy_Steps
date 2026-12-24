@@ -1,46 +1,40 @@
 """
-The priest's page (docs/creature_models/dagon_priest.md): the texture Tripo AI painted on the body it made from the sheet's words, worn as it was made
-(tripo_page.py; the author, 2026-12-24): the heavy grey-brown robe with its folds and its dark stole (the frames' sea-green, laid over it before, is off
-it), the scales of the snout and of the webbed paws, the chased gold of the tiara. The light painted into it is evened. Put right for the tale's sake: its
-skin was a frog's yellow green and goes most of the way to its kin's as the Deep One now wears it ("their predominant colour was a greyish-green"); the
-tiara, near white where Tripo lit it, is held and goes part of the way to a pale gold ("predominantly gold, though a weird lighter lustrousness hinted
-at some strange alloy"); the face keeps the tiara's shadow as Tripo painted it ("indeterminate"), lightened a little so that it does not sink; and the
-bulging eyes are filmed with no pupil and a wet light, as the kin's are (invented, fitting: the sheet).
+The priest's page (docs/creature_models/dagon_priest.md): the texture Tripo AI painted on the body it made from the sheet's words (the
+dark robe, the tiara's pale gold, the frog-green skin of the snout and the webbed paws), found again on the baked mesh. Where its skin
+shows it is brought to its kin's colours (tripo_paint.kin: the Deep Ones' "greyish-green", held dull), and the face under the tiara
+darkened, as the tale saw it, "indeterminate" in the crypt's door; the bulging eyes filmed pale with no pupil, as the kin's are (invented,
+fitting: the sheet). The robes take the frames' colours (the sprite's `sea` grey-green, its stole darker: decided 2026-12-07, point 14)
+over Tripo's grey-brown, its folds kept; the tiara's near-white is brought to a pale gold.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
-import tripo_page as page
 import tripo_paint as tp
 
-ROBE = 0.17  # the robe's middle brightness
-SKIN = 0.30  # the skin's: the Deep One's, a little over, for the shadow it stands in
-GOLD = 0.33  # the tiara's: the brightest thing about it, and no lamp
-PALE_GOLD = np.array([0.84, 0.62, 0.28])
-GILT = 0.7  # how far Tripo's near-white goes to it
-KIN = 0.9  # how far its skin goes to the kin's greyish green
-GLASS = np.array([0.42, 0.45, 0.40])  # filmed, as the Deep One's: no pupil
+GLASS = np.array([0.66, 0.68, 0.64])  # filmed, as the kin's: no pupil
 EYE_R = 0.034
+SEA = np.array([0.322, 0.384, 0.365]) / 0.363  # the frames' `sea` palette's middle (render/palette.ts), as a tint of a texel's brightness
 
 
 def paint(surf, kit, skin_name, mod, sk):
     body = mod.made()
-    m, y = surf.mask, surf.pos[..., 1]
+    col = np.zeros(surf.pos.shape)
+    m = surf.mask
+    col[m] = body.colour(surf.pos[m])
+    green = tp.ramp(0.005, 0.04, col[..., 1] - np.maximum(col[..., 0], col[..., 2]))  # the frog-green skin: the snout and the paws
+    col = tp.kin(col, 0.8, 0.05, 1.0 - green)
+    face = green * tp.ramp(1.36, 1.42, surf.pos[..., 1]) * tp.ramp(1.64, 1.6, surf.pos[..., 1])
+    col *= (1.0 - 0.35 * face)[..., None]  # "indeterminate": the face under the tiara held in its shadow
+    vest = m & (surf.bone != sk.index('tiara')) & (surf.bone != sk.index('charm'))
+    toned = (col @ np.array([0.3, 0.59, 0.11]))[..., None] * SEA  # the frames' robe: Tripo's grey-brown, its folds and stole kept, in their dull sea grey-green
+    w = (1.0 - green)[..., None]
+    col[vest] = (col * (1.0 - w) + toned * w)[vest]
     tiara = m & (surf.bone == sk.index('tiara'))
-
-    def find(p, n):
-        return body.colour(p)
-    col, raw = page.worn(surf, find, ROBE, share=0.55, knee=1.5, top=2.2)
-    green = m * ~tiara * tp.ramp(0.0, 0.02, raw[..., 1] - np.maximum(raw[..., 0], raw[..., 2]))  # the frog-green skin: the snout and the paws
-    skin, _ = page.worn(surf, find, SKIN, reach=0.08, share=0.7, knee=1.35, top=1.7, where=green > 0.05)
-    face = green * tp.ramp(1.36, 1.42, y) * tp.ramp(1.64, 1.6, y)
-    col = page.mixed(col, page.toward(skin, tp.HIDE, KIN) * (1.0 + 0.3 * face)[..., None], green)
-    if tiara.any():
-        gold, _ = page.worn(surf, find, GOLD, reach=0.12, share=0.6, knee=1.2, top=1.6, where=tiara)
-        col = np.where(tiara[..., None], page.toward(gold, PALE_GOLD, GILT), col)
-    col *= page.shade(surf)
+    col[tiara] *= np.array([0.78, 0.64, 0.4])  # Tripo's near-white held to "predominantly gold", its "lighter lustrousness" kept in the relief
+    col *= (0.8 + 0.28 * surf.ao)[..., None]
+    glow = np.zeros(m.shape)
     centres = [np.array(mod.ANCHORS[k][1]) - [0.0, 0.0, EYE_R] for k in ('eyeL', 'eyeR')]
-    col, glow = tp.eyes(col, np.zeros(m.shape), surf, centres, EYE_R, GLASS, None, shine=0.35)
+    col, glow = tp.eyes(col, glow, surf, centres, EYE_R, GLASS, None, shine=0.35)
     return np.clip(col, 0, 1) * m[..., None], glow * m

@@ -1,33 +1,34 @@
 """
-The being of Ib's page (docs/creature_models/being_of_ib.md): the textures Tripo AI painted on the body, on the scallop ears and on the platter, worn as
-they were made (tripo_page.py; the author, 2026-12-24): the mottled green hide with its paler breast and belly, the red of the swollen lips, the beaten
-gold of the dish. The light painted into them is evened and their highlights are held (by the moon its crown burned white). Put right for the tale's
-sake: the hide goes part of the way to the lake's green, for Tripo's leans to olive ("in hue as green as the lake and the mists that rise above it"), and
-the ears, made apart, to the body's own colour; the eyes are glassy and pale, clouded like a dead fish's, with a dim pupil so that their turning is
-seen; and the dish's magenta stones are red ("rubies and diamonds", four and four). The flames are painted here, the hue the thrown one has
-(src/data/shotForms.ts), and glow.
+The being of Ib's page (docs/creature_models/being_of_ib.md): the texture Tripo AI painted on the body, on the scallop ears and on the
+platter, found again on the baked mesh and carried where the tale has them: "in hue as green as the lake and the mists that rise above
+it", paler down the breast and the belly; the lips swollen, a dull red going green; the eyes glassy and pale, clouded like a dead fish's,
+with a dim pupil so that their turning is seen. The platter is bright gold, its stones "rubies and diamonds" turn about: four red, four
+white (Tripo made its rubies magenta). The flames are painted here, the hue the thrown one has (src/data/shotForms.ts), and glow.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
-import tripo_page as page
 import tripo_paint as tp
-from tripo_colours import held
-from tripo_match import cast, matched
 
 LAKE = np.array([0x58, 0x7c, 0x55]) / 255  # the lake under its mist (little blue in it: the moon lays its own over it, and with more it went to ice)
-MIDDLE = 0.235  # the hide's middle brightness (at a third the moon blew its crown out to white)
-GREEN = 0.45  # how far the hide goes to the lake's green
+MIST = np.array([0x99, 0xaa, 0x86]) / 255  # the mist: down the breast, the belly, the throat, the insides of the limbs
+DEEP = np.array([0x2c, 0x4a, 0x40]) / 255  # the folds
+EAR = np.array([0x66, 0x86, 0x5c]) / 255
+LEVEL = 0.80  # how bright its flesh is laid (the eyes, the dish and the fire as they are): brighter, the moon blew its crown out to white
 LIP = np.array([0x74, 0x40, 0x38]) / 255
+LIP_GREEN = np.array([0x5a, 0x62, 0x48]) / 255
 MOUTH = np.array([0x3a, 0x16, 0x18]) / 255
-GLASS = np.array([0x92, 0x9e, 0x88]) / 255  # the eyes' clouded glass
+GLASS = np.array([0xc0, 0xce, 0xb8]) / 255  # the eyes' clouded glass
 IRIS = np.array([0x6e, 0x7e, 0x62]) / 255
 PUPIL = np.array([0x26, 0x30, 0x2a]) / 255
-GOLD = 0.40  # the dish's middle brightness: bright, and lit by its own fires
+GOLD = np.array([0xe2, 0xaa, 0x3c]) / 255
+GRIME = np.array([0x5a, 0x40, 0x18]) / 255
 RUBY = np.array([0xc0, 0x16, 0x1e]) / 255
+DIAMOND = np.array([0xe6, 0xee, 0xf0]) / 255
 FIRE = (np.array([1.0, 0.93, 0.66]), np.array([0.98, 0.70, 0.32]), np.array([0.86, 0.38, 0.14]))  # its foot, its body, its tip
+PULL = 0.72  # how far each hue of the hide goes to the lake's
 
 
 def _over(col, on, share):
@@ -35,13 +36,34 @@ def _over(col, on, share):
     return col + (on - col) * np.clip(share, 0.0, 1.0)[..., None]
 
 
-def _lips(col, p, made_by):
-    """The lips as Tripo painted them, a little more of their dull red kept in the middle and gone green toward their corners; what is between them dark
-    and wet."""
-    much = made_by._lips(p.reshape(-1, 3)).reshape(p.shape[:-1])
+def _hide(surf, near_col, mod):
+    """The skin: the lake's green, the mist's pale down its front, the folds deep; Tripo's mottling kept as light and dark."""
+    p, n = surf.pos, surf.nrm
+    raw = near_col
+    lum = tp.luma(raw)
+    mid = max(float(np.median(lum[surf.mask])), 1e-3)
+    tone = np.clip(lum / mid, 0.35, 1.9) ** 0.85
+    under = np.clip((n[..., 2] * 0.8 - n[..., 1] * 0.55 + 0.10) / 0.7, 0.0, 1.0)  # (what faces ahead and down: the paler side)
+    trunk = np.clip((0.30 - np.abs(p[..., 0])) / 0.12, 0.0, 1.0) * np.clip((p[..., 1] - 0.80) / 0.2, 0.0, 1.0)
+    pale = under * (0.30 + 0.60 * trunk)
+    hue = LAKE + (MIST - LAKE) * pale[..., None]
+    col = raw + (hue * tone[..., None] - raw) * PULL
+    fold = np.clip((0.80 - surf.ao) / 0.32, 0.0, 1.0)
+    return _over(col, np.broadcast_to(DEEP, col.shape), 0.55 * fold)
+
+
+def _lips(col, raw, p, made_by):
+    """The lips: swollen, a dull red that goes green toward their edges and their corners, as mottled as Tripo made them; what is between
+    them dark and wet."""
+    q = p.reshape(-1, 3)
+    much = made_by._lips(q).reshape(p.shape[:-1])
+    lum = tp.luma(raw)
+    on = much > 0.3
+    tone = np.clip(lum / max(float(np.median(lum[on])) if on.any() else 1.0, 1e-3), 0.55, 1.5)[..., None]
     x, y, z = p[..., 0], p[..., 1], p[..., 2]
-    red = np.clip((much - 0.30) / 0.45, 0.0, 1.0) * np.clip((0.085 - np.abs(x)) / 0.045, 0.0, 1.0)
-    col = page.toward(col, LIP, 0.45 * red)
+    col = _over(col, LIP_GREEN * tone, np.clip(much * 2.4, 0.0, 0.8))
+    red = np.clip((much - 0.30) / 0.45, 0.0, 1.0) * np.clip((0.085 - np.abs(x)) / 0.045, 0.25, 1.0)
+    col = _over(col, LIP * tone, 0.85 * red)
     gap = np.clip(1.0 - np.abs(y - (1.361 - 1.5 * x ** 2)) / 0.013, 0.0, 1.0) * np.clip((0.446 - z) / 0.02, 0.0, 1.0) * (z > 0.30) * (np.abs(x) < 0.08)
     return _over(col, np.broadcast_to(MOUTH, col.shape), 0.9 * gap)
 
@@ -81,18 +103,23 @@ def _eyes(col, glow, raw, surf, made_by):
 
 
 def _platter(p, plate):
-    """The dish: the beaten gold as Tripo made it, and its eight stones, rubies and diamonds turn about: Tripo's rubies were magenta."""
+    """The dish: bright old gold, grimed in its hollow, and its eight stones: rubies and diamonds turn about."""
     raw = plate.colour(p)
     lum = tp.luma(raw)
-    col = held(raw * (GOLD / max(float(np.median(lum)), 1e-3)), 1.3 * GOLD, 2.0 * GOLD)
+    col = GOLD * np.clip(0.62 + 0.75 * lum / max(float(np.median(lum)), 1e-3) * 0.5, 0.45, 1.45)[:, None]
     q = plate.own(p) - [0.0, 0.5, 0.0]
+    r = np.hypot(q[:, 0], q[:, 1])
+    col = _over(col, np.broadcast_to(GRIME, col.shape), 0.45 * np.clip((0.31 - r) / 0.05, 0.0, 1.0) * np.clip(1.15 - lum / max(float(lum.mean()), 1e-3) * 0.6, 0.0, 1.0))
     a = np.arctan2(q[:, 1], q[:, 0])
     step = np.pi / 4
     k = np.round(a / step)
-    stone = (np.hypot((a - k * step) * 0.43, np.hypot(q[:, 0], q[:, 1]) - 0.43) < 0.052) & (q[:, 2] > 0.0)
-    red = stone & ((k.astype(int) % 2) == 0)
-    col = page.toward(col, RUBY, 0.9 * red)
-    return col, np.where(stone, 0.22, 0.05)
+    stone = np.hypot((a - k * step) * 0.43, r - 0.43) < 0.052
+    red = (k.astype(int) % 2) == 0
+    front = q[:, 2] > 0.0
+    shine = np.clip(0.75 + 0.9 * (lum - lum.mean()), 0.6, 1.25)[:, None]
+    col = np.where((stone & front)[:, None], np.where(red[:, None], RUBY, DIAMOND) * shine, col)
+    glow = np.where(stone & front, 0.22, 0.05)
+    return col, glow
 
 
 def _flame(p, name, plate):
@@ -115,21 +142,20 @@ def paint(surf, kit, skin, mod, sk):
     for on in fires.values():
         flesh &= ~on
     pts, cols = made_by.cloud()
-
-    def find(q, n):
-        d, i = cKDTree(pts).query(q, k=4)
-        w = 1.0 / np.maximum(d, 1e-5)
-        return (cols[i] * w[..., None]).sum(1) / w.sum(1, keepdims=True)
+    raw = np.zeros(p.shape)
+    d, i = cKDTree(pts).query(p[flesh], k=4)
+    w = 1.0 / np.maximum(d, 1e-5)
+    raw[flesh] = (cols[i] * w[..., None]).sum(1) / w.sum(1, keepdims=True)
+    raw[~flesh] = LAKE
+    col = _hide(surf, raw, mod)
     ears = m & np.isin(bone, [sk.index(n) for n in ('earL', 'earR', 'ear2L', 'ear2R')])
-    col, raw = page.worn(surf, find, MIDDLE, knee=1.35, top=2.0, where=flesh)
-    if ears.any():  # (made apart: brought to the body's own colour and brightness)
-        lum = tp.luma(col[ears])
-        col[ears] = matched(col[ears], cast(col[ears]), cast(col[flesh & ~ears]), 0.9) * (MIDDLE / max(float(np.median(lum)), 1e-3))
-    much = made_by._lips(p.reshape(-1, 3)).reshape(p.shape[:-1])
-    col = page.toward(col, LAKE, GREEN * flesh * (1.0 - np.clip(much * 2.0, 0.0, 1.0)))
+    if ears.any():
+        tone = tp.luma(raw[ears]) / max(float(np.median(tp.luma(raw[ears]))), 1e-3)
+        col[ears] = raw[ears] + (EAR * np.clip(tone, 0.4, 1.6)[:, None] - raw[ears]) * 0.86
+    col[flesh] *= LEVEL
     glow = np.zeros(m.shape)
     face = flesh & (p[..., 2] > 0.28) & (p[..., 1] > 1.2) & (np.abs(p[..., 0]) < 0.2)
-    lipped = _lips(col, p, made_by)
+    lipped = _lips(col, raw, p, made_by)
     col = np.where(face[..., None], lipped, col)
     eyed, lit = _eyes(col, glow, raw, surf, made_by)
     col = np.where(face[..., None], eyed, col)
@@ -139,7 +165,7 @@ def paint(surf, kit, skin, mod, sk):
     for name, on in fires.items():
         if on.any():
             col[on], glow[on] = _flame(p[on], name, plate)
-    shade = page.shade(surf)[..., 0]
+    shade = 0.82 + 0.23 * surf.ao
     for on in fires.values():
         shade = np.where(on, 1.0, shade)
     col *= shade[..., None]

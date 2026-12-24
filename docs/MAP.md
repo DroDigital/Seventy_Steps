@@ -680,7 +680,7 @@ New work adds its line here, not to CLAUDE.md.
   `<id>_arrive.py` each for `the_outsider`, `keziah_mason`, `dr_munoz`, `black_man`, `charles_le_sorcier`, `shoggoth_boss`, `colossus_pyramids`,
   `medusa_gorgon`, `flying_polyp_boss`, `colour_out_of_space`, `hastur`, `yig`, `nug`, `yeb`, `bokrug` (`wilbur_whateley_fall.py` and `whisperer_fall.py` hold
   theirs); `render/models/modelShows.ts` `Lapse`: a body not drawn between two frames of a clip (the model's `unseen.lapses`).
-- 2026-12-24, Tripo's own textures on every model (docs/CREATURE_MODELS.md §6; docs/DECISIONS.md): `tools/creatures/tripo_colours.py` (a Tripo piece's own
+- 2026-12-24, Tripo's own textures on eighteen models (docs/CREATURE_MODELS.md §6; docs/DECISIONS.md): `tools/creatures/tripo_colours.py` (a Tripo piece's own
   colours with the light painted into them evened out and its hot glints held: `own`, `evened`, `held`), `tripo_match.py` (pieces made apart brought to one
   cast), `tripo_page.py` (the page of a body whose colours are found by place: `worn`, a crease's `shade`, a hue leaned `toward` another, magenta pinks let down: `calm`), `repaint.py` (a
   shipped `.s7m` given its page anew from its `_paint.py`, every other byte kept); each creature's `_paint.py` says what is laid over them and why;

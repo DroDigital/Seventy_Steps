@@ -244,8 +244,8 @@ triangles, a horror's budget; never Tripo's Smart Mesh):
 5. **Clips mended for the body**, never a blow's number or frame: the reared paws held 10 cm further ahead (`FORE`, the rakes, the
    rear, its end), clear of a chest that stands further forward; the walk's forefeet a little earlier in the stride (0.18 and 0.68
    of it), the gallop's hind feet 8 cm wider and its wings lifted higher, so a hind paw no longer meets a fore and the web no back.
-6. **The page** (`the_hound_paint.py`): Tripo's colour found again on the baked mesh, its own tan-grey of old bone
-   (untoned since 2026-12-24: the last section), the jade kept its green, the sockets darkened and a green glint laid in each (the phosphorescent sockets). No scan is
+6. **The page** (`the_hound_paint.py`): Tripo's colour found again on the baked mesh, toned toward the sheet's tan-grey of old bone
+   (`MATTER`), the jade kept its green, the sockets darkened and a green glint laid in each (the phosphorescent sockets). No scan is
    used.
 
 **Proof**: `build.py` writes 2,012,468 bytes (912,683 gzipped; 23,800 triangles over three levels, 42 bones, 22 clips, one 1024 px
@@ -274,9 +274,7 @@ skull are bone); its two wings are not each other's mirror (each side has its ow
 and its muzzle carried at 1.2 m, not 1.05; by the moon it reads as pale bone beside its green sprite; the page uses 30% of its area
 (Tripo's charts are many and small); the file is 12% larger than the clay body's (11% gzipped).
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-The page wears Tripo's own colours now, its painted-in light evened and its highlights held (by the moon its skull read white): the
-tan-grey of old bone, dark and faintly red between the bones, the "web-wings" a dull mauve, the jade its own green. It is no longer
-toned toward the sheet's grey: Tripo's bone fits the words. Painted still: the black "phosphorescent sockets" and the green light in
-each.
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

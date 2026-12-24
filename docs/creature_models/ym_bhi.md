@@ -94,9 +94,7 @@ Negative prompt: `glowing eyes, machinery, metal implants, cyborg, robot parts, 
 - [ym_bhi_turn_moon.png](ym_bhi_turn_moon.png)
 - [ym_bhi_strike.png](ym_bhi_strike.png) (`bhi_check`, `bhi_take --volumes`)
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-The page wears Tripo's own colours now, its painted-in light evened and its highlights held (by the lantern it burned white): the
-veined skin over the bones, the stitched ring on the forearm, the ragged cloth. Put right: the skin goes half way to one "dull
-grey-pink", for Tripo lit its front a warm pink and its back a violet. Painted still, as the page's words above ask: the warmer pink
-across the shoulders, and the cooler grey past the graft's seam.
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

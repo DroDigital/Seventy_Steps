@@ -208,9 +208,7 @@ browser: amber, pale blue, red), but in the strike pictures the links and their 
 volumes, so whether the change of colour reads in play is for the author's eye; whether the long beard Tripo gave him (kept) is right
 for the man; how the flared hem looks under the game's cloth when he runs.
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-At the author's word (2026-12-24) the page is Tripo's own texture (`edward_hutchinson_paint.py`, `tripo_page.worn`): the black-green wool of the cloak with
-its worn folds, the grey beard, the lined face. Cloth and flesh are each held at a brightness of their own (.115 and .33): the hands no longer burn like
-lamps. Put right by "long, pale": his pink goes 0.55 of the way to a wan grey. Painted still: the hood's shadow over the brow, and the faint light in the
-deep-set eyes.
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

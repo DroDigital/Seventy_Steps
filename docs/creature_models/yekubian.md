@@ -152,8 +152,8 @@ on its own middle line and laid along a line of ours: the hind part level on its
 bent forward to the disc, which faces ahead 1.5 m from the ground (`yekubian_body.py`). Every other piece is a shell of its
 own sunk in it (`_whole.py`): four arms and twelve legs (`_limbs.py`), the comb laid twice, end for end (`_crest.py`), the
 fourteen spikes and the fringe (`_ring.py`), the box with its corners pushed askew (`_box.py`). A bare disc shows every
-sliver that Blender’s collapse leaves, so its triangles are made even again (`_even.py`). Its paint is Tripo’s own,
-led toward this sheet’s colours (`_paint.py`), and the disc is laid duller than the hide and drawn in to the hole in
+sliver that Blender’s collapse leaves, so its triangles are made even again (`_even.py`). Its paint keeps Tripo’s fine
+wrinkles under this sheet’s colours (`_paint.py`), and the disc is laid duller than the hide and drawn in to the hole in
 folds: as pale as the rest, it burnt white by the lantern and looked like an eye. Its clips are this repository’s (`_clips`,
 `_life`, `_gait`, `_blows`, `_whirl`, `_far`, `_fall`).
 
@@ -266,10 +266,7 @@ first. Near, by the lantern or with the moon on it, the model is the better of t
 - [yekubian_box.png](yekubian_box.png): the spark (plucked from 17, loosed on 48) and the mirror (50-75)
 - [yekubian_fall.png](yekubian_fall.png): the flinches, the stagger, the death, and the raised half cut off
 
-## Its own texture again (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24)
 
-The page wears Tripo's own colours now, their painted-in light evened and their highlights held (by the lantern its arms and legs
-burned white): the ringed trunk, the arms and the legs, one a violet grey and the others bone white, are brought to one "pale-grey",
-a little warm. Put right: the comb's purple and the red at the legs' joints are let down, for the night's grade kept them a neon's.
-Painted still: the disc duller than the hide, its rim, its folds and the purple orifice; the red spikes, the cilia and the box's
-plates, which Tripo did not make.
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

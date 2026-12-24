@@ -26,7 +26,6 @@ HEIGHT, RADIUS = 1.83, 0.57
 TRIS = (17000, 8200, 3500)
 PAGE = 1024
 MESHED = True
-OWN_MATTER = True  # its page's own colour is what the game tones it from (2026-12-24)
 KEYED = ('life', 'blows', 'fall')  # the files his clips are in (zkauba_eldritch_<name>.py)
 _POSED, _CLIPS = {}, []
 

@@ -1,56 +1,42 @@
 """
-The Man of Leng's page (docs/creature_models/man_of_leng.md): the textures Tripo AI painted on the body it made from the sheet's words, on the spear and
-on the torch (man_of_leng_arms.py), worn as they were made (tripo_page.py; the author, 2026-12-24): the grey skin, the dark turban and robe, the robe's
-rust edge, the short black shoes, the pitted iron, the charred rags. The light painted into them is evened and their highlights are held: by the lantern
-his arms and his brow burned white. Put right for the tale's sake: the skin goes part of the way to grey, for Tripo's leans to pink. Painted still: the
-torch's wrapped head smoulders whatever light there is; the iron's point takes the torch's orange as reflected light alone.
+The Man of Leng's page (docs/creature_models/man_of_leng.md): the texture Tripo AI painted on the body it made from the sheet's words
+(the grey skin, the dark turban and robe, the robe's rust edge, the short black shoes), found again on the baked mesh; the spear and
+the torch from their own textures (man_of_leng_arms.py). The sheet asks the mouth a long dark line from cheek to cheek, the iron dark
+grey, its point taking the torch's orange only as reflected light; the torch's wrapped head smoulders (its glow), whatever light
+there is. Tripo's baked highlights are drawn in.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
-import tripo_page as page
 import tripo_paint as tp
 
-CLOTH = 0.125  # the robe's middle brightness
-SKIN = 0.28  # the skin's: a grey face over a dark robe, and not a lamp by the lantern
-GREY = np.array([0.50, 0.51, 0.49])  # "grey-skinned"
-IRON = 0.17
-WRAP = 0.12  # the torch's rags and its handle
+KNEE = 0.5  # lumas above this drawn in
+SOFT = 0.55
+IRON = 0.85  # the spear's iron darkened by this
 EMBER = np.array([0xd8, 0x6a, 0x22]) / 255  # the smoulder in the torch's head
-
-
-def _skin(raw, p, bone):
-    """Where his skin is: the face under the turban, the arms, the hands and the shins, lighter than any cloth of his."""
-    bare = np.isin(bone, ['head', 'jaw', 'neck']) & (p[..., 1] < 1.87)
-    for part in ('arm', 'fore', 'hand', 'f1', 'f2', 'th', 'shin', 'foot'):
-        bare |= np.char.startswith(bone, part) & ~np.char.startswith(bone, 'thigh')
-    return bare & (tp.luma(raw) > 0.2)
 
 
 def paint(surf, kit, skin, mod, sk):
     import man_of_leng_arms as arms
     body = mod.made()
     m, p = surf.mask, surf.pos
-    bone = np.array(sk.names)[surf.bone]
-    held = {kind: m & (bone == kind) for kind in ('spear', 'torch')}
-    own = m & ~held['spear'] & ~held['torch']
-    raw = np.zeros(p.shape)
-    raw[own] = body.colour(p[own])
-    bare = own & _skin(raw, p, bone)
-    find = lambda q, n: body.colour(q)  # noqa: E731
-    col = page.worn(surf, find, CLOTH, share=0.4, knee=1.7, top=3.0, where=own & ~bare)[0]
-    col += page.toward(page.worn(surf, find, SKIN, reach=0.12, share=0.5, knee=1.25, top=1.6, where=bare)[0], GREY, 0.45)
-    for kind, middle in (('spear', IRON), ('torch', WRAP)):
-        if held[kind].any():
-            theirs = lambda q, n, k=kind: arms.source(k).colour(arms.back(q, k, mod.J))  # noqa: E731
-            col += page.worn(surf, theirs, middle, share=0.4, knee=1.8, top=3.0, where=held[kind])[0]
-    col *= page.shade(surf)
+    spear, torch = m & (surf.bone == sk.index('spear')), m & (surf.bone == sk.index('torch'))
+    own = m & ~spear & ~torch
+    col = np.zeros(p.shape)
+    col[own] = body.colour(p[own])
+    for part, kind in ((spear, 'spear'), (torch, 'torch')):
+        col[part] = arms.source(kind).colour(arms.back(p[part], kind, mod.J))
+    col[spear] *= IRON
+    lum = tp.luma(col)
+    col = col * (np.where(lum > KNEE, KNEE + (lum - KNEE) * SOFT, lum) / np.maximum(lum, 1e-6))[..., None]
+    col *= (0.82 + 0.24 * surf.ao)[..., None]
     glow = np.zeros(m.shape)
     head = np.zeros(m.shape, bool)
-    head[held['torch']] = arms.along(p[held['torch']], 'torch', mod.J) > arms.TORCH_LONG * (0.74 - arms.TORCH_GRIP)
-    ember = head & (tp.luma(col) < 0.12)
+    head[torch] = arms.along(p[torch], 'torch', mod.J) > arms.TORCH_LONG * (0.74 - arms.TORCH_GRIP)
+    dark = tp.luma(col) < 0.12
+    ember = head & dark
     col = np.where(ember[..., None], col * 0.4 + EMBER * 0.6, col)
     glow[ember] = 0.55
     return np.clip(col, 0, 1) * m[..., None], glow * m
