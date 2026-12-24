@@ -31,6 +31,19 @@ describe('the coast\'s ground is drawn by a shader made before the game is shown
     for (const [p, where] of seen) { laid.add(p); expect(ready.has(p), `${where}: ${p}`).toBe(true); }
   });
 
+  // 2026-12-23: a land of snow has shaders of its own too (render/shaders/snow.ts), and walking over its border must not wait for one
+  it.each(REGIONS.filter((r) => r.biome.texture === 'snow').map((r) => r.id))('has every program the snow of %s is drawn with, within it and along its borders', (id) => {
+    const q = regionRect(REGIONS.find((r) => r.id === id)!);
+    const [x0, x1, z0, z1] = [chunkOf(q.x0), chunkOf(q.x1 - 1), chunkOf(q.z0), chunkOf(q.z1 - 1)];
+    const seen = new Map<string, string>();
+    for (const [cx, cz] of [[x0 + 2, z0 + 2], [x0, z0 + 2], [x0 - 1, z0 + 2], [x1, z0 + 2], [x1 + 1, z0 + 2], [x0 + 2, z0], [x0 + 2, z0 - 1], [x0 + 2, z1], [x0 + 2, z1 + 1], [x0, z0], [x0 - 1, z0 - 1], [x1 + 1, z1 + 1]] as const) {
+      const job = terrainJob(cx, cz, (m) => m && materialsOf(m).forEach((x) => 'SNOW' in ((x as THREE.ShaderMaterial).defines ?? {}) && seen.set(program(x), `${cx},${cz}`)));
+      while (!job.next().done);
+    }
+    expect(seen.size).toBeGreaterThan(0);
+    for (const [p, where] of seen) expect(ready.has(p), `${where}: ${p}`).toBe(true);
+  });
+
   it('and there are such programs, of which nothing is drawn, nor read by the near field', () => {
     expect(laid.size, 'programs the coasts are drawn with').toBeGreaterThan(0);
     scene().traverse((o) => {

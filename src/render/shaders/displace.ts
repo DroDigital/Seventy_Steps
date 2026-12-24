@@ -25,6 +25,7 @@ import { TEXTURE_SIZE } from '../textures';
 import { CORNER_TEXELS, FOREIGN, HEAD_TEXELS, LADDER, TABLE_WIDTH } from '../displaceTess';
 import { NOISE_GLSL } from './common';
 import { RELIEF_SHARED_GLSL } from './relief';
+import { SNOW_SHARED_GLSL } from './snow';
 
 const D = SURFACE_RELIEF.displace;
 const f = (x: number): string => x.toFixed(6);
@@ -212,6 +213,7 @@ attribute uvec2 nearCell; // the patch's block in the table; each side's count (
 const int NEAR_LADDER[${LADDER.length}] = int[${LADDER.length}](${LADDER.join(', ')});
 ${NOISE_GLSL}
 ${RELIEF_SHARED_GLSL}
+${SNOW_SHARED_GLSL}
 ${TILE_GLSL}
 vec3 nearPosition, nearNormal, nearFlat;
 vec2 nearUv;
@@ -370,6 +372,21 @@ float nearSink(vec3 p, vec2 uv, float dens, float spacing, float splat, float ed
   return sink;
 }
 
+#ifdef SNOW
+// how much of the ground at \`p\` is snow, its layers met as the fragment stage meets them
+float nearSnow(vec3 p, float splat, float edge) {
+  vec4 is = vec4(uReliefSlot[0].x < -1.5, uReliefSlot[1].x < -1.5, uReliefSlot[3].x < -1.5, uReliefSlot[4].x < -1.5);
+  float s = mix(is.x, is.z, uHasMap4 * edge);
+#ifdef LAID_GROUND
+  return mix(s, mix(is.y, is.w, uHasMap5 * edge), splat);
+#else
+  if (uHasMap2 < 0.5 || splat <= 0.01) return s;
+  float rim = splat + 0.35 * (vnoise(p.xz * 0.9) - 0.5) + uRoad.w * (vnoise(p.xz * 2.9 + 4.0) - 0.5) * (1.0 - smoothstep(0.6, 1.0, splat));
+  return mix(s, mix(is.y, is.w, uHasMap5 * edge), smoothstep(0.35, 0.65, rim));
+#endif
+}
+#endif
+
 // the same on side \`o\` of the crease at \`at\`, \`t\` of the way along it: where its displaced plane lies there
 float nearCreaseSink(vec3 p, int at, int o, float t, float dens, float spacing) {
   vec4 ends = nearFloats(at + 4 + o);
@@ -494,6 +511,15 @@ void nearSetup() {
   float away = distance(p, uNearRelief.xyz), reach = uNearRelief.w * uNearReach;
   float hold = sunk * (1.0 - smoothstep(reach * ${f(1 - D.fade)} - ${f(D.overlap)}, reach - ${f(D.overlap)}, away)); // eased out toward the rim
   hold *= 1.0 - smoothstep(uNearCone.w - ${rad(V.overlap + V.fade)}, uNearCone.w - ${rad(V.overlap)}, nearAngle(p)); // and toward the view's edge
+#ifdef SNOW
+  // 2026-12-23: what is pressed into the snow, straight down whatever else holds the face: it goes by where the point is in the world alone, so the
+  // patches either side of a pin (a chunk's edge) have it alike. Where the ground is all snow there is no more to do
+  float pressed = snowSunk(p.xz) * hold;
+  if (pressed != 0.0) pressed *= nearSnow(p, nearSplat, nearEdge);
+  nearPosition.y -= pressed;
+  vNearSink = pressed * nearNormal.y;
+  if (max(max(uReliefSlot[0].z, uReliefSlot[1].z), max(uReliefSlot[2].z, max(uReliefSlot[3].z, uReliefSlot[4].z))) <= 0.0) return;
+#endif
   hold *= nearRoom; // 2026-12-22: and no further than what lies right behind it
   int creases = int((head.x >> 16) & 63u), refs = creases + int((head.x >> 22) & 63u);
   float faceStep = clamp(uNearStep.x * away, ${f(D.spacing[0])}, ${f(D.spacing[2])}), ridgeStep = clamp(uNearStep.y * away, ${f(D.spacing[0])}, ${f(D.spacing[2])}); // (the grid's own, so that the form is read as finely as it can carry)
@@ -568,6 +594,9 @@ void nearSetup() {
     float over = dot(p + x - nearFloats(at).xyz, n.xyz) + nearCreaseSink(p, at, o, ridgeT[k], n.w, ridgeStep) * hold;
     if (over > 0.0) x -= way * (over / into);
   }
+#ifdef SNOW
+  x.y -= pressed;
+#endif
   nearPosition = p + x;
   vNearSink = -dot(x, nearNormal);
 }

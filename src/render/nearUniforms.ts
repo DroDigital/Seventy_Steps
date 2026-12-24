@@ -10,7 +10,7 @@ import { SURFACE_RELIEF } from '../data/surfaceRelief';
 export function nearReach(slots: ArrayLike<number>): number {
   const { deep, least } = SURFACE_RELIEF.displace.share;
   let most = 0;
-  for (let i = 2; i < slots.length; i += 4) if (slots[i - 2] >= 0) most = Math.max(most, slots[i]);
+  for (let i = 2; i < slots.length; i += 4) most = Math.max(most, slots[i - 2] >= 0 ? slots[i] : slots[i - 2] < -1.5 ? deep : 0); // (snow, -2: as far as any)
   return Math.min(Math.max(most / deep, least), 1);
 }
 

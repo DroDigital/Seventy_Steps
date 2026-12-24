@@ -7,6 +7,7 @@
  */
 
 import type { GroundTexture } from '../data/regions';
+import { REGION_LAYOUTS } from '../data/regionFeatures';
 import { WORLD } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { chunkContent } from './chunks';
@@ -60,7 +61,7 @@ export function groundAt(g: Game, x: number, y: number, z: number): GroundKind {
   if (pier) return pier.stone ? 'stone' : 'boards';
   const [cx, cz] = [chunkOf(x), chunkOf(z)];
   if (worldLayout().chunk(cx, cz).dungeons.some(({ rect: r }) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1)) return 'slab'; // (the dungeon's footprint beyond its rooms: stone, as surfaceAt)
-  if (chunkContent(cx, cz).roads.some((s) => segmentDistance(x, z, s.a, s.b) < s.width / 2)) return 'road';
+  if (chunkContent(cx, cz).roads.some((s) => segmentDistance(x, z, s.a, s.b) < s.width / 2)) return REGION_LAYOUTS[realmAt(x, z)?.id ?? '']?.road === 'snow' ? 'snow' : 'road'; // (2026-12-23: a road of snow is snow, underfoot and to hear)
   for (const a of worldLayout().arenas) { // an open arena's floor lies over the land's in the road's slot (arenaGround.ts)
     if (!a.ground || Math.abs(x - a.x) > a.radius + 12 || Math.abs(z - a.z) > a.radius + 12) continue;
     const m = groundMark({ x: a.x, z: a.z, radius: a.radius, front: a.front, spec: a.ground }, x, z);

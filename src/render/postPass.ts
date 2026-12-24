@@ -109,6 +109,7 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uDither: { value: 0 },
     uGamma: { value: brightnessGamma(1) }, // the default brightness until the first frame
     tPalette: { value: palette },
+    uTones: { value: 0 },
   };
 }
 

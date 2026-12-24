@@ -22,12 +22,12 @@ function hash(parts: Uint8Array[]): string {
 const RGB: Record<TextureKind, string> = {
   stone: 'e7f7081d7b804772', slab: 'b4c04cb2ddfe2eec', wood: '642f5278c3d5de70', rot: 'd1b88c312a62eb50', flesh: '13871a0d5ed4f9af',
   hide: '728486947d09edf9', water: '53e795babad66202', cloth: '0946f35dd03d37d1', grass: 'af03df06158ae71b', mud: '0236b4561ad1109d',
-  sand: '129848e269deb312', snow: 'fee16262fcf468c8', cobble: 'f69580227fff6b46', brick: 'cd131d615cfa9025', clapboard: '49ef69502146a124',
+  sand: '129848e269deb312', snow: '5e83dc9d19ed0ad2', cobble: 'f69580227fff6b46', brick: 'cd131d615cfa9025', clapboard: '49ef69502146a124',
   shingle: '92e065d3c745af64', rock: '9ff72970d075393d', dirt: 'ac59cac5ecae39e0', gravel: '28d05544fde6fef6', leaves: 'f28876f3f2ab94ea',
   plaster: '85ad350e460014a8', panel: '0e4e3743f8b3f685', tile: '4f038044e6d70c0b', parquet: '6d71454d92051d8c',
   libraryCrest: 'e35c73da767ee084', libraryRunner: '7e503f6dd5048851',
   bark: 'c984a77b7838cec7', // (2026-12-22: what grows wore the planks' `wood` until then)
-  // (2026-12-23: grass, dirt, mud, rot, sand, snow, gravel and leaves painted anew above, and nine grounds of the far realms and the roads added)
+  // (2026-12-23: grass, dirt, mud, rot, sand, snow (and snow again, as loose powder), gravel and leaves painted anew above, and nine grounds of the far realms and the roads added)
   flag: '5c8371bc54b9bfab', cyclops: '35e1bcc073a66ddb', lattice: '977c36712463acd5', lava: 'a0906440096bcbde', fungus: '953174c95d11ece0',
   sinew: 'e568af725ccc70ec', mere: '35e9b96aa21e3d34', crag: 'e954359922bf9090', setts: '3a09fe3637329ccf',
   // (2026-12-23: and all that is built, stone to flesh above, drawn anew, render/textureBuilt.ts, with what one place alone is built of, texturePlaces.ts)

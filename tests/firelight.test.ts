@@ -3,7 +3,7 @@ import { LOOKS } from '../src/data/looks';
 import { LIGHTS } from '../src/data/tuning';
 import { FLAME_HUES, flameColour, flameShine, HUE_ORDER } from '../src/render/flameRamp';
 import { hsvToRgb, luma, rgbToHsv, type Rgb } from '../src/render/palette';
-import { ANOMALY_FROM, ANOMALY_LIT_FROM, ANOMALY_TO, buildRealmPalette, FIRE_FROM, FIRE_TO, matched, PLAIN_FROM } from '../src/render/realmPalette';
+import { ANOMALY_FROM, ANOMALY_LIT_FROM, ANOMALY_TO, buildRealmPalette, FIRE_FROM, FIRE_TO, matched, PLAIN_FROM, TONES_FROM } from '../src/render/realmPalette';
 import { anomalyNear } from '../src/render/shaders/lightKeep';
 import { toneScale } from '../src/render/shaders/tone';
 import { apart, FLAMES, graded, LEVELS, lit, MATTER, PLAIN, shown, tintOff } from './litMatter';
@@ -92,7 +92,8 @@ describe('what a flame lights keeps its colour through the realm\'s palette', ()
       for (const matter of Object.values(MATTER)) for (const ambient of [0.5, 0.8, 1]) for (const moon of [0, 0.15, 0.35, 0.6, 1]) {
         const c = graded(look, matter.map((v, i) => v * (look.ambient[i] * ambient + look.moon[i] * moon)) as unknown as Rgb);
         all++;
-        if (matched(palette, c) >= PLAIN_FROM) taken++;
+        const m = matched(palette, c);
+        if (m >= PLAIN_FROM && !(m >= TONES_FROM && m < ANOMALY_LIT_FROM)) taken++; // (its tones are its own: snow in the snow's light)
       }
       expect(taken / all).toBeLessThanOrEqual(0.3); // (only where one is nearer the truth: Pnakotus's sand is warm of itself, and carpet, brick and gilt have a colour few realms do)
     });

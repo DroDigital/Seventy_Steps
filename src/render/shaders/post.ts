@@ -50,6 +50,7 @@ uniform vec2 uChar; // a character (alpha 0.75: render/shaders/world.ts and spri
 uniform float uQuantize;
 uniform float uDither;
 uniform float uGamma; // inverse of the scaled brightness setting: below 1 lifts the dark
+uniform int uTones; // how many tones of its own land the realm has (render/realmPalette.ts TONES)
 uniform highp sampler2D tPalette; // the realm's colours in a row (2026-12-22: they were uniforms, and with fire's own there are more of them than a device must hold)
 ${TONE_GLSL}
 ${FOG_GLSL}
@@ -193,7 +194,8 @@ vec3 quantize(vec3 c, vec2 cell, bool flame) {
   }
   nearer(0, ANOMALY_FROM, 0.0, c, best, least);
   nearer(ANOMALY_TO, PLAIN_FROM, 0.0, c, best, least);
-  nearer(PLAIN_FROM, ANOMALY_LIT_FROM, PLAIN_DEAR, c, best, least); // the plain colours are for what the realm has none for
+  if (uTones > 0) nearer(TONES_FROM, TONES_FROM + uTones, 0.0, c, best, least); // what its land is, where it is all of one matter (2026-12-23: snow)
+  nearer(PLAIN_FROM, TONES_FROM, PLAIN_DEAR, c, best, least); // the plain colours are for what the realm has none for
   if (c.r > c.b) nearer(FIRE_FROM, FIRE_TO, FIRE_DEAR * max(0.0, 1.0 - FIRE_EASE * (c.r - c.b)), c, best, least); // the common fire's, all warm, for what a flame lit, not for the moonlit night
   float near = anomalyHue(rgb2hsv(c).x); // an anomaly's colour, and its light where it lies on something, is matched only by a pixel nearly of its hue, and never by one of another
   if (near > ANOMALY_DEAR) {

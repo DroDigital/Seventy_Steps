@@ -13,6 +13,7 @@ import { FOLIAGE_UV, foliageSheet } from './textureFoliage';
 import { packHeight, RELIEF } from './relief';
 import { reliefSlot, reliefUniforms } from './reliefAtlas';
 import { nearReach, nearUniforms } from './nearUniforms';
+import { snowUniforms } from './snowUniforms';
 import { trample } from './trample';
 import { wetness } from './wetness';
 
@@ -136,6 +137,7 @@ export const worldUniforms = {
   uTrampleBox: { value: new THREE.Vector4(0, 0, 1, 0) }, // ...the cell at its centre, 1 / the cell's metres, the half-width in cells (0: none)
   uStep: { value: Array.from({ length: FOOT_RINGS.slots }, () => new THREE.Vector4(0, 0, -100, 0)) }, // x, z, the time a boot landed, its strength
   ...reliefUniforms, // 2026-12-20: every texture's relief, and whether it is on (render/reliefAtlas.ts)
+  ...snowUniforms, // 2026-12-23: what is pressed into the snow, and the wind's drifts (render/snow.ts)
   ...nearUniforms, // 2026-12-21: where the near field's displaced patches stand, and their creases and pins (render/displaceField.ts)
 };
 
@@ -177,6 +179,7 @@ export interface WorldMaterialOptions {
   gloss?: readonly [strength: number, power: number, own: number]; // 2026-12-12: its highlight (shaders/material.ts); by default its texture's, MATERIAL.gloss, and a metal's where `neutralCloth` says it is one
   proud?: number; // 2026-12-21: metres its faces stand out of what they are laid on, less a little: its form goes no deeper (render/displaceField.ts), or what lies behind would show through its joints
   grime?: readonly [streaks: number, moss: number]; // its weathering; by default its texture's, MATERIAL.grime, on what the realm's coat may lie on
+  snow?: boolean; // 2026-12-23: open land: whichever of its layers are snow give way to what treads them and are lit as snow is (shaders/snow.ts)
   roadWear?: readonly [number, number, number, number]; // a road's wear, where `texture2` is one (MATERIAL.roads)
   nearFade?: boolean; // a freestanding thing: dithered away right before the lens (NEAR_FADE; 2026-11-03). Never the ground, a dungeon's shell, a body or glass
   vertexSnap?: boolean; // Snap by default. Connected surfaces and thin architectural trim need consistent projected depth.
@@ -299,12 +302,18 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
       if (o.proud) reliefSlots[i * 4 + 2] = Math.min(slot[2], o.proud);
     });
   }
+  // 2026-12-23: a layer of the land that is snow has -2 there: no relief of its own, but the snow's (shaders/snow.ts)
+  const snow = !!o.snow && [o.texture, o.texture2, o.texture3, o.texture4, o.texture5].includes('snow');
+  if (snow) [o.texture, o.texture2, o.texture3, o.texture4, o.texture5].forEach((kind, i) => kind === 'snow' && reliefSlots.set([-2, 0, 0, 0], i * 4));
+  const trodden = snow && o.texture2 === 'snow' && !o.laid && !!o.roadWear?.some((x) => x > 0); // a road through it
+  const alone = snow && [o.texture2, o.texture3, o.texture4, o.texture5].every((kind) => kind === undefined || kind === 'snow') && o.texture === 'snow'; // nothing but snow in any of its layers: the shader leaves out all that other grounds need
+  const alike = trodden && o.texture === 'snow' && !o.texture5; // of the land's own snow: nothing of it is looked up again
   const roadRelief = solid && o.texture2 ? RELIEF[o.texture2] ?? 0 : 0;
   // 2026-12-21: a face with a form, drawn by the near field up close as patches displaced by it (render/displaceField.ts): not what moves
   // of itself, is pressed, placed by instance or is a body; what sways (2026-12-22: a tree's bark) goes with the wind as its flat face does
   const placed = !o.move && !o.figure && !o.character && !o.foliage && !o.tread && !o.instanced && !o.field;
   const stands = placed && !o.sway;
-  const near = reliefSlots.some((x, i) => i % 4 === 2 && x > 0) && placed && !o.panes && !o.wake && !o.surface;
+  const near = (snow || reliefSlots.some((x, i) => i % 4 === 2 && x > 0)) && placed && !o.panes && !o.wake && !o.surface;
   const material = new THREE.ShaderMaterial({
     uniforms: {
       ...worldUniforms,
@@ -314,7 +323,8 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
       uNearReach: { value: nearReach(reliefSlots) },
       uMap: { value: o.foliage ? foliageTexture() : map(o.texture) },
       uMap2: { value: map(o.texture2 ?? o.texture) },
-      uHasMap2: { value: o.texture2 ? 1 : 0 },
+      uHasMap2: { value: o.texture2 && !alike ? 1 : 0 },
+      ...(snow && { uSnowRoad: { value: trodden ? 1 : 0 } }),
       uMap3: { value: map(o.texture3 ?? o.texture) },
       uHasMap3: { value: o.texture3 ? 1 : 0 },
       uMap4: { value: map(o.texture4 ?? o.texture) },
@@ -347,7 +357,7 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
     fragmentShader: WORLD_FRAG,
     vertexColors: o.vertexColors ?? false,
     side: o.foliage ? THREE.DoubleSide : THREE.FrontSide,
-    defines: { ...(o.figure && { FIGURE_SKIN: '' }), ...(o.vertexSnap === false && { NO_VERTEX_SNAP: '' }), ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.laid && { LAID_GROUND: '' }), ...(o.sway && { SWAY: '' }), ...(o.move && { MOVE: '' }), ...(o.tread && { TREAD: '' }), ...(o.wake && { WAKE: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }), ...(near && { NEAR_CUT: '' }) },
+    defines: { ...(o.figure && { FIGURE_SKIN: '' }), ...(o.vertexSnap === false && { NO_VERTEX_SNAP: '' }), ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.laid && { LAID_GROUND: '' }), ...(snow && { SNOW: '' }), ...(alone && { SNOW_ALONE: '' }), ...(o.sway && { SWAY: '' }), ...(o.move && { MOVE: '' }), ...(o.tread && { TREAD: '' }), ...(o.wake && { WAKE: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }), ...(near && { NEAR_CUT: '' }) },
   });
   if (near) {
     material.userData.nearRelief = true;
