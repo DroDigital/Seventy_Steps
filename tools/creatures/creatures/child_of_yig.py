@@ -12,7 +12,7 @@ swarm's own frame and each one's phase; render/models/modelSwarm.ts moves them i
 from __future__ import annotations
 
 import jointed
-from rig import Skeleton
+from rig import IDENT, Skeleton, qinv, qmul, quat
 from sdf import Clay
 
 ID = 'child_of_yig'
@@ -125,7 +125,16 @@ CARRY = {}
 
 
 def solve(sk, ch):
-    return limbs(sk).solve(sk, ch)
+    """The body's turns; and over them `side`, degrees each length of the body and the tail is rolled about itself where it lies: a snake
+    rolled whole about its hips would put half its S under the ground (2026-12-24). The neck and the head keep their own."""
+    rot, pos, said = limbs(sk).solve(sk, ch)
+    side = float(ch.v('side', (0.0,))[0])
+    if side:
+        lies = {n: quat(limbs(sk).rest_dir[n], -side if n in TAIL else side) for n in (*FRONT[:-1], *TAIL)}  # (the tail runs the other way)
+        for n in (*FRONT, *TAIL):
+            above, own = lies.get(sk.names[sk.parent[sk.index(n)]], IDENT), lies.get(n, IDENT)
+            rot[n] = qmul(qmul(qinv(above), rot.get(n, IDENT)), own)
+    return rot, pos, said
 
 
 def base(sk, mod=None):

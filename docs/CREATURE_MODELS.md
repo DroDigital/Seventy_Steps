@@ -1295,6 +1295,7 @@ The author asked whether the first ghoul's errors can recur. Held by a tool or a
 | a body drawn at a number that is no number, or at another's height | `modelViews.ts` (guarded; the scale is the creature's own capsule over the model's height) |
 | over budget | `check.py` and the tests |
 | a part through its own body (2026-12-03, the author's eye: the forearm through the muzzle in the rake and the worry) | `selfhit.py`: every frame of every clip posed as the game skins it and every point measured against the parts it is not jointed to; `build.py` fails and records it in the file, `check.py` names each clip, frame and pair and draws them red, `tests/modelSelfHit.test.ts` holds every shipped model on its own bytes |
+| a body carried off the ground by its clip (2026-12-24, the Children of Yig: degrees written into the hips' metres) | `tests/modelRootHeights.test.ts`: in every clip of every shipped model but its deaths the body's root stays within half the body's height of where it stands, and a loop takes it no more than three tenths up and down; leaps, flights and risings are named there with why |
 | the proof's videos misleading (begun at speed, the pair drifting, something crossing the lens) | `creature_shots.mjs`: both bodies held to one place and facing, a clear lane, gaits filmed from standing |
 
 Not held by any tool, and so still the author's eye first: whether a body is too lean, too dark or the wrong hue beside its sprite

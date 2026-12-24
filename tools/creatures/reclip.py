@@ -161,6 +161,8 @@ def seated(c, carried):
     n = c['frames']
     rot, pos = np.array(c['rot']), np.array(c['pos'])
     for end, on in ((0, 1.0), (n, -1.0)):
+        if end and c['name'].split('@')[0] == 'death':  # (a death ends where it lies, in every phase)
+            continue
         by = np.array([qmul(carried['rot'][0][j], qinv(rot[end][j])) for j in range(rot.shape[1])])
         off = 2 * np.arccos(np.minimum(1.0, np.abs(by[:, 3])))
         rises = 'rises' in c['markers'] and end == 0  # (one that comes up out of the ground begins under it)

@@ -7318,3 +7318,19 @@ The remodelled Yithian and Dunwich Horror, and the other branch's repainting wit
 - **The tests of the figures' skin** were written on the investigator's old model. `main` gave him a body on a skeleton of its own, and what is left in
   code is a stand-in cut from it; the tests read the people for the shoulder and hold the stand-in to what a stand-in is asked. Nothing of him or his clips is changed.
 - `CLAUDE.md` is this branch's short one. `main`'s long map, tools and assets, and all it had added to them, are in `docs/MAP.md`, `docs/TOOLS.md` and `docs/ASSETS.md`.
+
+## 2026-12-24: The Children of Yig on the ground (asked for)
+
+- **Why they flew.** `hips` is where a body's hips are, in metres; `hips_rot` turns them, in degrees. The snakes' slither (`child_of_yig_clips.py`
+  `wave`) wrote each bone's degrees by its name, the hips' into `hips`: 4 in the idle, 12 in the walk, 16 in the run and 10 in the turn, metres up
+  and down. The bake, the file's scale and the game's reading of it were right. The wave now turns `hips_rot`, as it was meant to.
+- **What the ground hid.** Their tails were raised with the wrong sign, so the buzzing rattle went 7 to 8 cm under in the stagger and the bite; and at death
+  the whole S was rolled about the hips, its chest and head 9 cm under. The tail is raised; each length of the body rolls about itself where it lies (`side`
+  in `child_of_yig.py` `solve`); the neck falls its length along the ground and gives once as it lands. No point of the skin lies more than 6 mm under now.
+- **Baked with `reclip.py`**: the mesh, the weights and the page are the shipped bytes; the bite's path is what it was. A death is no longer drawn
+  back to the standing pose at its end there: it refused this one for lying down.
+- **Every other model was read** (107 of them, 2,397 clips): none has the fault. `tests/modelRootHeights.test.ts` holds them. Asked for were the
+  exceptions of leaps, flight and deaths; what comes up out of the ground or goes under it on purpose (ten arrivals, the Colour's flicker and flare, Hastur's
+  stride, the undertow) is named with them, each with why, and a name no longer needed fails.
+- **Seen and left**: the snakes' heads are not joined to their necks. `FRONT` has five bones for the six lengths from `BODY[3]` to `BODY[9]`, so `clay()`
+  never lays the last, and 3 cm of air shows between them. It is the mesh's, which was to stay as it is.

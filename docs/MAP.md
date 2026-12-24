@@ -789,3 +789,5 @@ New work adds its line here, not to CLAUDE.md.
   `render/pharaohLights.ts`; which of the last body's clips strikes a blow taken from a slain horror `data/borrowedBlows.ts`.
 - 2026-12-24, the colours a Tripo piece was made with, on a body's page: `tools/creatures/tripo_colours.py` (`own`: the painted light evened, the highlights
   held down), and for a body of several pieces `shells.py` `coloured` (its `cast` turns a piece's middle to what the sheet asks).
+- 2026-12-24, no clip carries a body off the ground by mistake: `tests/modelRootHeights.test.ts` (every shipped model's root against where it stands, the leaps,
+  flights and risings named with why; the Children of Yig on the ground, skin and all, on every frame).
