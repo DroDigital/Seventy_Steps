@@ -42,6 +42,34 @@ export const GATE_FRAME: Readonly<Record<string, GateFrame>> = {
   spheres_out: 'chaos', // to the Court at the Centre
 };
 
+/**
+ * What of each frame stops a body (2026-12-24: until then every gate was solid where two posts stood, 50 cm of it, and its new sides were walked
+ * through): blocks to one side of the opening, the same mirrored to the other, each [from, to] across from the middle, [from, to] out in front, metres.
+ * None comes nearer the middle than `GATE_CLEAR`: the walk is the veil's.
+ */
+export const GATE_CLEAR = 1.65;
+export const GATE_SOLID: Readonly<Record<GateFrame, readonly (readonly [number, number, number, number])[]>> = {
+  miskatonic: [[1.65, 3.3, -0.7, 0.7]],
+  antarctic: [[1.65, 3.5, -0.65, 0.7]],
+  pnakotic: [[1.65, 3.3, -0.75, 0.85], [3.3, 4.6, -0.8, 1]],
+  serpent: [[1.65, 3.6, -1.3, 1.3]],
+  dolmen: [[1.65, 2.6, -0.65, 0.75], [2.6, 4.8, 0.1, 0.6], [2.6, 4, 0.9, 1.6], [2.1, 3.9, -1.35, -0.6]], // the stones, the field wall, and what stands before and behind
+  fungoid: [[1.65, 3, -0.55, 1.2], [3, 4.1, -0.1, 0.6]],
+  farmstead: [[1.65, 4.5, -0.5, 0.55]],
+  cyclopean: [[1.65, 3.1, -1.1, 1.1], [3.1, 4.3, -0.75, 0.35]],
+  reef: [[1.65, 2.5, -0.9, 1], [2.5, 3.9, -0.6, 1.2]],
+  wood: [[1.65, 3, -0.7, 0.8]],
+  ivory: [[1.65, 3.4, -0.6, 0.6]],
+  onyx: [[1.65, 3.4, -0.6, 0.6]],
+  void: [[2.05, 4.3, -0.55, 0.55]],
+  storm: [[1.65, 3.4, -1.1, 1.1], [3.4, 4.7, -0.75, 0.6]],
+  goat: [[1.65, 2.9, -0.65, 0.65]],
+  crystal: [[1.65, 2.9, -0.55, 0.55], [2.9, 4.1, -0.3, 0.3]],
+  pipes: [[1.65, 3.8, -0.75, 0.85], [2.9, 3.8, 0.85, 1.6]],
+  spheres: [[1.95, 3.5, -0.7, 0.7]],
+  chaos: [[1.65, 3.5, -0.7, 0.65]],
+};
+
 export const isGateFrame = (s: string): s is GateFrame => (GATE_FRAMES as readonly string[]).includes(s);
 
 /** The model a gate is put with: its frame's. */

@@ -11,6 +11,7 @@ import type { HiddenPieceDef, Place } from '../data/arena';
 import type { AirSpec, CandleLook, GroundSpec } from '../data/arenaSets';
 import { leafPlaces, planCourt, type Court } from './discoveryPlan';
 import { DUNGEONS, type Dir } from '../data/dungeons';
+import { GATE_FRAME, GATE_SOLID } from '../data/gateFrames';
 import { REGIONS } from '../data/regions';
 import { DREAM_DESCENT, SITES } from '../data/sites';
 import { GUN, WORLD } from '../data/tuning';
@@ -185,7 +186,10 @@ function build(): WorldLayout {
     const f = DIRS[face];
     w.gates.push({ id, name, to, region, x, z, y, face, arrive: { x: x + f.x * WORLD.gateArrive, z: z + f.z * WORLD.gateArrive, yaw: yawOfDir(face) } });
     const s = side(face);
-    for (const k of [-1.9, 1.9]) collide({ kind: 'box', min: { x: x + s.x * k - 0.25, y: y - 0.3, z: z + s.z * k - 0.25 }, max: { x: x + s.x * k + 0.25, y: y + 3.8, z: z + s.z * k + 0.25 }, stands: true });
+    for (const [a0, a1, o0, o1] of GATE_SOLID[GATE_FRAME[id] ?? 'miskatonic']) for (const k of [-1, 1]) { // its frame, to either side of the way through
+      const [xs, zs] = [[a0, a1].flatMap((a) => [o0, o1].map((o) => x + s.x * k * a + f.x * o)), [a0, a1].flatMap((a) => [o0, o1].map((o) => z + s.z * k * a + f.z * o))];
+      collide({ kind: 'box', min: { x: Math.min(...xs), y: y - 0.3, z: Math.min(...zs) }, max: { x: Math.max(...xs), y: y + 3.8, z: Math.max(...zs) }, stands: true });
+    }
   };
 
   for (const region of REGIONS) {

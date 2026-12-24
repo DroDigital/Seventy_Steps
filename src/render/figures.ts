@@ -173,8 +173,8 @@ export function skeleton(rig: Rig, f: Frame): Figure {
 }
 
 /** A figure's own world material, so a hit flash lights only this figure; `figure`: for its skin, placed by its joints (figureSkin.ts). */
-export function partMaterial(fig: Figure, texture: TextureKind, emissive = 0, figure = false, wake = 0, scale = 0.5): THREE.ShaderMaterial {
-  const material = createWorldMaterial({ texture, uvScale: [scale, scale], emissive, ...(wake && { wake }), vertexColors: true, character: fig.character, faced: fig.character === 'player', coat: fig.character === 'creature' ? true : undefined, ...(figure && { figure }) }); // (the people take the realm's matter on what faces up, in the world shader: round 83)
+export function partMaterial(fig: Figure, texture: TextureKind, emissive = 0, figure = false, wake = 0, scale = 0.5, move = false): THREE.ShaderMaterial {
+  const material = createWorldMaterial({ texture, uvScale: [scale, scale], emissive, ...(wake && { wake }), ...(move && { move }), vertexColors: true, character: fig.character, faced: fig.character === 'player', coat: fig.character === 'creature' ? true : undefined, ...(figure && { figure }) }); // (the people take the realm's matter on what faces up, in the world shader: round 83)
   if (fig.character === 'player' && !emissive) takesStone(material); // (a gaze can turn them to it, but not the flame they carry)
   fig.materials.push(material);
   return material;
@@ -236,7 +236,7 @@ function tome(): Figure {
 /** A gate to another realm: a frame in the look of where it leads (round 104: gateFrames.ts; the veil between its jambs is portalViews.ts's: round 60). */
 function gate(theme: string): Figure {
   const f = skeleton('prop', { hip: 0, shoulder: [0, 0], hipX: 0, neck: [0, 0] });
-  for (const p of gateFrame(isGateFrame(theme) ? theme : 'miskatonic')) f.body.add(new THREE.Mesh(p.geo.clone(), partMaterial(f, p.texture, p.emissive, false, p.wake, 1)));
+  for (const p of gateFrame(isGateFrame(theme) ? theme : 'miskatonic')) f.body.add(new THREE.Mesh(p.geo, partMaterial(f, p.texture, p.emissive, false, p.wake, 1, p.move))); // (the geometry is the frame's, shared by every gate that wears it)
   return f;
 }
 
