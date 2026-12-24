@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type * as THREE from 'three';
-import { DEATHS, DEATH_KEYS, DEATH_MOTIONS, DEATH_ORDERS, DEATH_STYLE_BASE, deathKey, deathMoveAt, deathOf, deathStyleOf, type DeathCue } from '../src/data/bossDeaths';
+import { DEATHS, DEATH_KEYS, DEATH_MOTIONS, DEATH_ORDERS, DEATH_STYLE_BASE, deathKey, deathMoveAt, deathOf, deathStyleOf, modelGone, type DeathCue } from '../src/data/bossDeaths';
 import { MATTER } from '../src/data/bossDeathMatter';
 import { FX_STYLE } from '../src/data/creatureFx';
 import { goreOf } from '../src/data/gore';
@@ -131,6 +131,17 @@ describe('each horror\'s own death (data/bossDeaths.ts)', () => {
     expect(Math.abs(deathMoveAt(DEATHS.keziah_mason.move, 0.2, 1.3).shake)).toBeGreaterThan(0);
     expect(Math.abs(deathMoveAt(DEATHS.keziah_mason.move, 1, 1.3).shake)).toBe(0);
     expect(deathMoveAt(undefined, 0.7, 0)).toEqual({ lift: 0, sx: 1, sy: 1, away: 0, shake: 0 });
+  });
+});
+
+describe('a body drawn as its model', () => {
+  it('lies as it fell for half its death before it goes, or for as long as its own clip has more to show (2026-12-24: Erich Zann\'s window shuts first)', () => {
+    for (const d of [undefined, DEATHS.joseph_curwen]) expect([0, 0.5, 0.75, 1].map((t) => modelGone(d, t))).toEqual([0, 0, 0.5, 1]);
+    const window_ = DEATHS.zann_window_thing;
+    expect(modelGone(window_, window_.modelFrom!)).toBe(0);
+    expect(modelGone(window_, 0.7)).toBe(0);
+    expect(modelGone(window_, 1)).toBe(1);
+    for (const k of DEATH_KEYS) expect(DEATHS[k].modelFrom ?? 0.5, k).toBeLessThanOrEqual(0.85); // (it has still to be seen to go)
   });
 });
 

@@ -292,7 +292,8 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   the_unnamable: s('wail', 'slime', 'shriek', 'dieSlime', 0.6, 0.7, { unnamable_lash: 'rip' }), // a hoof and claws, no lash: no whip (2026-12-06)
   shunned_house_entity: s('slime', 'rumble', 'gargle', 'dieBreath', 0.65, 0.75, { shunned_mould: 'gust', shunned_elbow: 'splat' }), // (2026-12-08: its vapour laps out, no tendril's whip; the elbow of jelly comes down wet)
   lilith: s('shriek', 'cackle', 'yelp', 'dieBreath', 1.05, 1.15),
-  zann_window_thing: s(undefined, 'gust', 'bat', 'dieBig', 0.55, 0.65),
+  // (2026-12-23, Phase 19b: it squeaked as a bat does when it was struck, and died with a great beast's cry; now its glass is heard, and at the end the string)
+  zann_window_thing: s(undefined, 'gust', 'zannGlass', 'zannSnap', 0.92, 1),
   voice_in_the_tomb: s('whisper', 'wail', 'shriek', 'dieBreath', 0.55, 0.65),
   // (2026-12-22, Phase 16c: "these toad-things had no voices", so where it called as a choir, chanted and cried out as a man it now pipes on its
   // carven flute, and only its wet flesh is heard when it is struck; its blows are the flute's note, the silk's gust, and the clay lamp's flame

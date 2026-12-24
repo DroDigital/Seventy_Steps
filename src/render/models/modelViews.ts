@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import type { Entity } from '../../core/ecs';
 import { bodyOf } from '../../data/bodies';
+import { deathOf, modelGone } from '../../data/bossDeaths';
 import { assetAt } from '../../data/modelAssets';
 import { getEntity, type Variant } from '../../data/registry';
 import { REVIEWED_GLINTS, REVIEWED_MATTER } from '../../data/reviewedLook';
@@ -30,6 +31,7 @@ import { PLAIN, toneForForm } from '../spriteTone';
 import { worldUniforms } from '../worldMaterial';
 import { createFurState, type FurState } from './colossusFur';
 import { createModelBatch, type ModelBatch } from './modelBatch';
+import { createAdrift } from './modelAdrift';
 import type { CreatureModel } from './modelFormat';
 import { createModelGlimpses } from './modelGlimpse';
 import { loadedModel, loadedModels } from './modelLoad';
@@ -55,7 +57,6 @@ import type { Blood } from '../blood';
 const CAPACITY = 24; // creatures of one model and skin drawn at once
 const REACTIONS = new Set(['stagger', 'guardBreak', 'parried', 'burst']); // (`burst`: Cthulhu, run down by the Alert: systems/signatures/cthulhu.ts)
 export { MODEL_LOD };
-const GONE_FROM = 0.5; // the share of its death at which a fallen body begins to go, texel by texel
 const SPENT = 0.85; // so far gone, a body no longer drawn is past its death
 
 export interface ModelDraw {
@@ -295,12 +296,13 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       if (pin && model.clips.has(pin.clip)) { // held at a frame, for a photograph
         if (!pinned.has(model)) pinned.set(model, createPose(model.bones.length));
         sampleClip(model.clips.get(pin.clip)!, pin.frame, (pose = pinned.get(model)!));
+        createAdrift(model)?.lay(pose, null, { clip: model.clips.get(pin.clip)!, frame: pin.frame }, pin.frame / 60);
       }
       [body.x, body.z, body.yaw, body.at] = [d.x, d.z, d.yaw, time];
       stats.playing.set(d.id, body.player.state);
       const batch = batchOf(model, recipe.skin ?? 'base', d.def.tier);
       const lodAt = (x: number, y: number, z: number): number => { const far = Math.hypot(x - eye.x, y - eye.y, z - eye.z) / Math.max(0.25, MODELS.detail); return far < MODEL_LOD[0] ? 0 : far < MODEL_LOD[1] ? 1 : 2; };
-      const dissolve = d.look.dissolve === undefined ? 0 : Math.min(1, Math.max(0, (d.look.dissolve - GONE_FROM) / (1 - GONE_FROM)));
+      const dissolve = d.look.dissolve === undefined ? 0 : modelGone(deathOf(spriteKey(d.cid, d.variant)), d.look.dissolve);
       const appear = risesOnItsOwn(model, body.player.state.act) ? 1 : d.look.appear ?? 1; // how far a horror just roused has come into view (render/bossArrival.ts)
       HEAD[0] = d.flash; HEAD[1] = 1 - Math.min(1, Math.max(0, d.look.opacity * appear)); HEAD[2] = dissolve; HEAD[3] = d.weird;
       const seen = 1 - HEAD[1]; // how far it is there to be seen at all, as its look has it

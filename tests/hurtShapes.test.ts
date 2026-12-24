@@ -21,6 +21,7 @@ import { COMBAT, PLAYER } from '../src/data/tuning';
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
 import { clipFrame } from '../src/render/models/modelPlayer';
 import { morphNames } from '../src/render/models/modelMorphs';
+import { beyondOf, pastSill } from '../src/render/models/modelBeyond';
 import { boneMatrices, createPose, createScratch, pointOn, sampleClip, type Pose } from '../src/render/models/modelPose';
 import { startMove } from '../src/systems/actions';
 import { aimAt, capsuleGap2 } from '../src/systems/combat';
@@ -57,15 +58,31 @@ function farOf(model: CreatureModel): number[] {
   return f;
 }
 
-/** Where capsule `i`'s ends stand in the posed model (`mats`): a part put away is a ball in the middle of what holds it, as the bake has it. */
+/** Whether capsule `i`, its ends at `A` and `B`, stands past the sill of an opening its body carries (render/models/modelBeyond.ts), and what then holds it. */
+function beyondAt(model: CreatureModel, mats: Float32Array, i: number, A: V3, B: V3): number | null {
+  const opening = beyondOf(model);
+  if (!opening) return null;
+  const [O, Z] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }];
+  pointOn(mats, 0, opening.frame, [0, 0, 0], O);
+  pointOn(mats, 0, opening.frame, [0, 0, 1], Z);
+  const z = (p: V3): number => (p.x - O.x) * (Z.x - O.x) + (p.y - O.y) * (Z.y - O.y) + (p.z - O.z) * (Z.z - O.z);
+  const parts = model.parts.flatMap((p, k) => p.capsules.map(() => k));
+  const kind = opening.parts[parts[i]];
+  return pastSill(opening, kind, z(A)) && pastSill(opening, kind, z(B)) ? parts.indexOf(opening.into) : null;
+}
+
+/** Where capsule `i`'s ends stand in the posed model (`mats`): a part put away, or past a sill, is a ball in the middle of what holds it, as the bake has it. */
 function endsAt(model: CreatureModel, mats: Float32Array, pose: Pose, hides: [number, number[], number][], i: number, A: V3, B: V3): void {
   const caps = model.parts.flatMap((p) => p.capsules);
-  const held = hides.find(([m, hidden]) => pose.morph[m] >= 0.5 && hidden.includes(i));
-  const k = held ? held[2] : i;
-  const c = caps[k];
-  pointOn(mats, 0, c[0], [c[1], c[2], c[3]], A);
-  pointOn(mats, 0, farOf(model)[k], [c[4], c[5], c[6]], B); // (its far end on a child's joint follows that joint)
-  if (!held) return;
+  const lay = (k: number): void => {
+    const c = caps[k];
+    pointOn(mats, 0, c[0], [c[1], c[2], c[3]], A);
+    pointOn(mats, 0, farOf(model)[k], [c[4], c[5], c[6]], B); // (its far end on a child's joint follows that joint)
+  };
+  lay(i);
+  const holds = hides.find(([m, hidden]) => pose.morph[m] >= 0.5 && hidden.includes(i))?.[2] ?? beyondAt(model, mats, i, A, B);
+  if (holds === null) return;
+  lay(holds);
   const mid = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2, z: (A.z + B.z) / 2 };
   Object.assign(A, mid);
   Object.assign(B, mid);

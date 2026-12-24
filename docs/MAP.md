@@ -502,6 +502,15 @@ New work adds its line here, not to CLAUDE.md.
   turn: `among` (`data/shotForms.ts`). The shadow under a body stands where its clip has it (`stands`, `render/shadows.ts`). A
   form with no drawing of its own wears its creature’s: `drawnKey`, `render/sprites/atlas.ts`. A horror
   waits facing its gate: `world/arenaPlace.ts`, tests/bossFacing.test.ts.
+- 2026-12-24, Phase 19b, the Thing Beyond Erich Zann’s Window: its reshaped blows in `data/bossMovesLast.ts`; its sounds,
+  `public/audio/sfx/zann_*` (`samples.ts`, `creatureSounds.ts`, `creatureFoley.ts`). An opening on somewhere else, for any body
+  whose model’s meta names one (`beyond`): `src/render/shaders/beyond.ts` (the dark, and what stands in it kept to the outline),
+  `src/render/models/modelBeyond.ts` (which part is what to it; what no blade reaches). Things that go round a body on a clock of
+  their own (`adrift`): `src/render/models/modelAdrift.ts`. Its model, `tools/creatures/creatures/zann_*.py`: `zann_window_thing`
+  its table, `_rig` the 128 bones, `_window` frame, leaves, shutter, curtains, boards, `_man` Erich Zann, his chair, viol and bow,
+  `_veils` strings and smoke, `_solve` channels into bones, `_kit` how it stands and what never rests, `_life`, `_blows`,
+  `_change` its arrival and his coming, `_fall`, `_window_thing_paint`; `tools/creatures/pieces.py`, loading what Tripo made, for
+  it and for Zkauba. `src/data/hurt/shapes/zann_window_thing.ts`; tests/zannWindow.test.ts.
 - 2026-12-22, Phase 18 on paper, Yuggoth. [The review](CREATURE_REVIEWS.md#phase-18-decisions) covers §§69–72, the movesets
   of the man-lizard and the Yekubian and the attack tables of Rhan-Tegoth and Hastur. The sheets are
   `docs/creature_models/{venusian_man_lizard,yekubian,rhan_tegoth,hastur}.md`.
@@ -553,7 +562,8 @@ New work adds its line here, not to CLAUDE.md.
   one struck short goes on from there (`comesUp`, `render/models/modelPlayer.ts`); a body beyond the lantern may take more of the night's sky
   and moon (`NIGHT_READ`, `data/creatureFx.ts`; `render/nightRead.ts`, which follows the hour; `tests/nightRead.test.ts`); and marked ground may send up a ring of another
   creature's arms (`of`, `many`, `after` in `RISEN_ARMS`; `render/models/modelRisen.ts`, `lend` in `modelViews.ts`; `tests/modelRisen.test.ts`);
-  and a death may move a body drawn as its model otherwise than its picture (`modelMove`, `data/bossDeaths.ts`).
+  and a death may move a body drawn as its model otherwise than its picture (`modelMove`, `data/bossDeaths.ts`), and say from
+  when the model begins to go (`modelFrom`, `modelGone`: Erich Zann's window shuts first).
 - 2026-12-22, a petrifying gaze as it is seen (asked by the author; `docs/creature_models/ghatanothoa.md`): `data/stoneGaze.ts` (its
   numbers), `render/stoneGaze.ts` (laid each frame from the rule, `systems/reality.ts` `petrify`), `render/gazeRound.ts` (what stands in
   his way, as wedges of shade on a round of bearings), `render/shaders/stoneGaze.ts` (the light, its shafts, the stare's three beams and the

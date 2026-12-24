@@ -109,6 +109,8 @@ class Whole:
             used, local = np.unique(tris[on], return_inverse=True)
             p, t, uv = points[used], local.reshape(-1, 3), corner_uv[on]
             q, s = mesh_close._collapsed(mesh_ops, p, t, int(want[k]))
+            if len(s) > 1.2 * want[k]:
+                q, s = mesh_close._collapsed(mesh_ops, *parted(p, t), int(want[k]))
             q = np.clip(q, p.min(0), p.max(0))  # (a few triangles for a hat stand prouder than the hat: no farther than it reaches)
             out.append((q, s, mesh_ops.uvs_by_chart(p, t, uv, q, s)))
         n = np.cumsum([0] + [len(p) for p, _, _ in out])
@@ -145,6 +147,35 @@ class Whole:
             near /= near.sum(1, keepdims=True)
             w[on] = (shares[i] * near[:, :, None]).sum(1)
         return w
+
+
+def parted(P, T):
+    """A shell whose thin places closed up on themselves (four faces at one edge: a coat's skirt brought down to few triangles), its two sides
+    given points of their own there, or it cannot be thinned past them: each face stays with the one across the edge that it bends to least."""
+    T = np.asarray(T, int)
+    n = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
+    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+    root = np.arange(T.size)
+
+    def find(i):
+        while root[i] != i:
+            root[i] = i = root[root[i]]
+        return i
+    at = {}
+    for t, tri in enumerate(T):
+        for i in range(3):
+            a, b = i, (i + 1) % 3
+            at.setdefault((min(tri[a], tri[b]), max(tri[a], tri[b])), []).append((t, tri[a] < tri[b], 3 * t + (a if tri[a] < tri[b] else b), 3 * t + (b if tri[a] < tri[b] else a)))
+    for faces in at.values():
+        on, off = [f for f in faces if f[1]], [f for f in faces if not f[1]]
+        for _, i, j in sorted((-float(n[p[0]] @ n[q[0]]), i, j) for i, p in enumerate(on) for j, q in enumerate(off)):
+            if on[i] and off[j]:
+                for e in (2, 3):
+                    root[find(on[i][e])] = find(off[j][e])
+                on[i] = off[j] = None
+    corner = np.array([find(i) for i in range(T.size)])
+    own, tris = np.unique(corner, return_inverse=True)
+    return P[T.reshape(-1)[own]], tris.reshape(-1, 3)
 
 
 class Skin(Skeleton):

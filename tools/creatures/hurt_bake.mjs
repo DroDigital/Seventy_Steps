@@ -10,7 +10,8 @@
  * capsule of every part is kept (one that ends on a child bone's joint posed by that child at that end, so a limb drawn out stays whole), in the model's own order (no finger was found to lie wholly in its hand's). A clip the simulation cannot place a body in (data/hurt/policy.ts) is
  * left out or kept as one pose, where the body mostly is through the loop. A model whose body is not solid keeps the capsule: only its hash is written.
  * A part a morph puts away (the meta's `hides`: Wilbur Whateley's feelers, stowed under his buttoned coat) is baked, wherever its morph
- * hides it, as a ball drawn into the middle of the part named to hold it, so nothing strikes where nothing is drawn. A clip for a later
+ * hides it, as a ball drawn into the middle of the part named to hold it, so nothing strikes where nothing is drawn; and so is what stands
+ * past the sill of an opening its body carries (the meta's `beyond`: render/models/modelBeyond.ts), where no blade comes. A clip for a later
  * phase of a fight (`idle@1`, src/data/modelStages.ts) is baked as its own name, and read as its phase's by the simulation.
  *
  *   node tools/creatures/hurt_bake.mjs <id> [more ids]     one model, or several
@@ -55,6 +56,7 @@ try {
   const { CAPSULE_PLANS, CAPSULE_MODELS, PICTURE_CLIPS, MEAN_CLIPS } = await server.ssrLoadModule('/src/data/hurt/policy.ts');
   const { packValues, unpackValues } = await server.ssrLoadModule('/src/data/hurt/pack.ts');
   const { clipBase, clipStage } = await server.ssrLoadModule('/src/data/modelStages.ts');
+  const { beyondOf, pastSill } = await server.ssrLoadModule('/src/render/models/modelBeyond.ts');
   const { morphNames } = await server.ssrLoadModule('/src/render/models/modelMorphs.ts');
   const { ZONES } = await server.ssrLoadModule('/src/data/bossTuning.ts');
   mkdirSync(outDir, { recursive: true });
@@ -77,6 +79,9 @@ try {
     // a part a morph puts away: [morph's index, the capsules it hides, the part they are drawn into] (the meta's `hides`)
     const hides = Object.entries(model.meta.hides ?? {}).map(([morph, { parts, into }]) => [morphNames(model).indexOf(morph), caps.flatMap(({ part }, i) => (parts.includes(model.parts[part].name) ? [i] : [])), caps.findIndex(({ part }) => model.parts[part].name === into)]);
     for (const [m, , into] of hides) if (m < 0 || into < 0) throw new Error(`${id}: its meta's hides name a morph or a part it has not`);
+    const opening = beyondOf(model);
+    const holds = opening ? caps.findIndex(({ part }) => part === opening.into) : -1;
+    if (opening && holds < 0) throw new Error(`${id}: the part its opening's far side is drawn into has no capsule`);
     const [pose, scratch, mats] = [createPose(model.bones.length), createScratch(model.bones.length), new Float32Array(model.bones.length * 12)];
     const [A, B] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }];
     const place = { x: 0, y: 0, z: 0, yaw: 0, scale: 1 };
@@ -93,6 +98,17 @@ try {
         if (pose.morph[m] < 0.5) continue;
         const mid = [0, 1, 2].map((k) => (ends[into * 6 + k] + ends[into * 6 + 3 + k]) / 2);
         for (const i of hidden) for (let k = 0; k < 6; k++) ends[i * 6 + k] = mid[k % 3]; // (put away: a ball in the middle of what holds it)
+      }
+      if (opening) { // past the sill: a ball in the middle of what holds it
+        pointOn(mats, 0, opening.frame, [0, 0, 0], A);
+        pointOn(mats, 0, opening.frame, [0, 0, 1], B);
+        const along = [B.x - A.x, B.y - A.y, B.z - A.z];
+        const depth = (o) => (ends[o] - A.x) * along[0] + (ends[o + 1] - A.y) * along[1] + (ends[o + 2] - A.z) * along[2]; // its z in the frame's rest place
+        const mid = [0, 1, 2].map((k) => (ends[holds * 6 + k] + ends[holds * 6 + 3 + k]) / 2);
+        caps.forEach(({ part }, i) => {
+          if (![0, 3].every((e) => pastSill(opening, opening.parts[part], depth(i * 6 + e)))) return;
+          for (let k = 0; k < 6; k++) ends[i * 6 + k] = mid[k % 3];
+        });
       }
       return ends;
     };

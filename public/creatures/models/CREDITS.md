@@ -383,3 +383,17 @@ Universal License"; no credit is required). The author's painted frames (public/
   01a2a3f5-c749-71e6-a38c-2c69ff0267a8, part `p2`, GLB export 01a2a3f8-d2b9-746c-8f96-ce5f7bf74468, laid for every segment of
   six limbs) with the claw, the key, the clock and the clock hand of `zkauba.s7m`; none rigged by Tripo; their cutting and
   joining, skeleton, weights, clips, blows, paint and hurt bake made in this repository (docs/creature_models/zkauba.md).
+- `zann_window_thing.s7m` (Phase 19b, 2026-12-23): the Thing Beyond Erich Zann’s Window and Erich Zann himself, the window’s
+  frame, casement, shutter, curtain, old man on his chair, viol, bow, sheet of music and bare boards generated with Tripo AI
+  on the author's account from the sheet's prompts (text to model; frame task 01a2a510-b752-7b38-8963-c374de58ca88, part
+  `p1`, GLB export 01a2a512-b745-72ff-9ed7-f4dd8f07bc15; casement task 01a2a511-0a36-73e6-85fd-6327fdf39848, part `p1`, GLB
+  export 01a2a512-b8fa-728d-ad70-2a5b283b966b, set twice; shutter task 01a2a511-0f1c-772b-9a7e-8fa7d8e7eda4, part `p1`, GLB
+  export 01a2a514-1653-780b-989d-e8f5f9a48bf5; curtain task 01a2a510-c1a0-750a-a7b5-e62a5807c598, part `p1`, GLB export
+  01a2a512-5647-78e9-bbe5-a80199d80d54, set twice; man task 01a2a510-babd-7034-94d6-db0a22cf06f0, gen `a1`, GLB export
+  01a2a514-14ad-7d0b-8542-9aef5035bf3f; viol task 01a2a514-b8c4-7a98-b1f9-405d6f5ec94a, part `p2`, GLB export
+  01a2a516-a637-7315-862d-7ecd4efbd6fe; bow task 01a2a514-bc26-7cb1-910e-282b7535f094, part `p2`, GLB export
+  01a2a516-a7ce-748a-8b13-cc808dd70aac; sheet task 01a2a511-15cf-7dbf-9224-2f78c0d28df3, part `p1`, GLB export
+  01a2a514-17f5-7e70-823b-5871a1811e49, laid sixteen times; boards task 01a2a516-a964-7c12-8e47-c055bcdce6fe, part `p1`, GLB
+  export 01a2a519-16b2-727c-8d51-40e7758ca8d4; none rigged by Tripo), their cutting and joining, the writing on the sheets,
+  the strings, the dark over the sill, skeleton, weights, clips, blows, paint and hurt bake made in this repository
+  (docs/creature_models/zann_window_thing.md).

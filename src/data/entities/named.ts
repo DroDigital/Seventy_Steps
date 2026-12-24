@@ -138,9 +138,9 @@ export const NAMED = tier('named', [
   },
   {
     id: 'zann_window_thing', name: "The Thing Beyond Erich Zann's Window", source: 'The Music of Erich Zann', regions: ['beyond'], canonLooks: false, voice: 'viol',
-    sprite: { silhouette: 'orb', palette: 'charcoal', scale: 4, eyes: 0, tentacles: 4, glow: 'purple' },
+    sprite: { silhouette: 'orb', palette: 'charcoal', scale: 4, eyes: 0, tentacles: 4, glow: 'purple' }, model: { asset: 'zann_window_thing' }, // the model: the gable window itself, open on the dark, its curtains blown in and the pages going out; from half its strength Erich Zann at the sill, dead, and still playing (docs/creature_models/zann_window_thing.md)
     ...scripted('stationary_horror', phases(ph(1, { zann_gale: 2, zann_blackout: 1, zann_shriek: 1, zann_notes: 2 }, { hooks: ['darkness'] }), ph(0.5, { zann_gale: 2, zann_shriek: 2, zann_music: 1, zann_frenzy: 1, zann_notes: 1, zann_bow: 1 }, { hooks: ['darkness', 'camera_warp'] }))),
-    stats: st(5500, 1000, 112, 0, 4, 12), resist: ['slash', 'blunt', 'shot'], drops: { echoes: 2000 }, insightOnSight: 2, // (round 83: damage 64 to 69: the last band's blows are as they were, and its pauses cost him 0.02 lives under the 0.2 floor) (2026-11-29 calibration: health 4750 to 5500, damage 97 to 112)
+    stats: st(5000, 1000, 112, 0, 4, 12), resist: ['slash', 'blunt', 'shot'], drops: { echoes: 2000 }, insightOnSight: 2, // (round 83: damage 64 to 69: the last band's blows are as they were, and its pauses cost him 0.02 lives under the 0.2 floor) (2026-11-29 calibration: health 4750 to 5500, damage 97 to 112) (2026-12-24: health 5500 to 5000: with no pauses to heal in, and struck where its frame is, it took 102 seconds, not 88)
   },
   {
     id: 'voice_in_the_tomb', name: 'The Voice in the Tomb', source: __DEMO__ ? 'A Statement from Arkham' : 'The Statement of Randolph Carter', regions: ['arkham'], canonLooks: false, voice: 'whisper',

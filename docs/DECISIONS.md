@@ -5719,6 +5719,83 @@ Decisions 2–4 and 11–14 of Phase 19, as accepted. What they needed beyond th
 - `tools/creatures/shelled.py`: a body laid from many closed pieces is thinned piece by piece for its far levels, and no point of a
   piece may leave that piece’s own bounds. The hat had grown four centimetres in the distance.
 
+### Phase 19b — The Thing Beyond Erich Zann’s Window (2026-12-24)
+
+Decisions 5–7 and 11–14 of Phase 19, as accepted, begun 2026-12-23. What they needed beyond their words:
+
+#### The dark, and how it is really there
+
+- **What is past the sill stands past the sill.** The strings, the pages going in, the smoke and, until he is brought, Erich Zann are
+  real geometry metres behind the window’s plane; the shader only never lets them out of the opening’s outline
+  (`render/shaders/beyond.ts`). So they slide behind the sill as you go round it, which a picture in the frame would not. They are
+  set, in the depth the lens keeps, just behind the plane: the garret’s own wall and floor are nearer than they are, and would have
+  covered them. From behind, the smoke turns in the opening at less than half its light (`BEYOND_LOOK.behind`: in the black garret it
+  read as a pale plate), and nothing stands there: no strings, no man.
+- **The dark itself is drawn, not modelled**: sheets of smoke going away one behind another, no one brighter than a hint, a flash of
+  lightning when a clip asks for one, and in the smoke, small and far in and gone if you look for them, dancers (the tale’s “shadowy
+  satyrs and Bacchanals”). They are shapes in the smoke of the shader, on no bone and no part. What is pale is seen farther in than
+  what is dark, so his bald head is the first of him.
+- **A clip tells the dark what to do by moving a bone that carries nothing** (`deep`): a light behind it, how far it has drawn in from
+  the rim, a flash. No new channel in the model’s file, and the hurt bake and the blending of clips need know nothing of it.
+- **The model says so in its meta** (`beyond`), as it says everything else; another opening could be made with no new code.
+
+#### Its body
+
+- **The sheets of his music go on a clock of their own** (`adrift`, `render/models/modelAdrift.ts`). Keyed in each clip they were
+  snatched back to their places at every blow. One loop has them; a gust hurries it; the arrival and the fall, which key them, take
+  them over. So the rule that every one-shot begins and ends in the carried pose has an exception, and only for those sixteen bones:
+  a clip that takes them must leave them where the loop begins (`tools/creatures/seams.py`, `tests/creatureModels.test.ts`). Only
+  the bones a loop really moves are its own, and `tests/modelActs.test.ts`, by which an act leaves no trace, does not hold them to it.
+- **What is loose, and left out of the self-hit gate:** the two curtains, the sheets, the strings, the smoke, the dark and the bare
+  boards. At first I had excused every part of it, which switched the gate off; Erich Zann, his chair, the viol, the bow, the
+  casements, the shutter and the frame are held to it, and it found his hand in his cheek. In a body whose loose parts are left out
+  they are now out of the measure altogether (`selfhit.py`, `firm`), so that a curtain can be cut again without measuring him again.
+- **His left hand, his head and his bow are solved against each other** (`zann_solve.py`): the hand may go round the viol’s neck toward
+  its own forearm; the head is turned away from whatever at the neck comes near it; the bow is drawn no farther than his arm goes.
+  For the bow’s wide swing his forearm turns over, as a forehand’s does.
+- **The viol is Tripo’s second**, and came as a cello; its shoulders are drawn down into a viol’s. The first and the third had chin
+  rests. The writing on the sheets is ruled by the painter: the generated one was blots at that size.
+- **Every strand of the smoke is two halves joined down the middle**, thick there and nothing at its edges; the ribbons of the forms have
+  one thickness across, and on the sill that was five dark boards.
+- **The dark reaches 3.5 cm in behind the stone round it**, or a hair of sky is seen between them.
+- **Where a thin shell has closed up on itself** (the skirt of his coat) it is given two sides again before it is thinned for the farther
+  levels (`shelled.py`, `parted`); it could not be thinned at all, and the farthest level had 5,600 triangles for 3,500.
+- **He is in the model all along**, on bones drawn to nothing, far down the dark; the second phase’s clips have him (`…@1`).
+- **No blade parts it.** Its gore stays `none`, as its accepted sheet says: a leaf cut away would leave a hole in the window its fall ends by
+  shutting, and he is dead, and not he who is fought. In place of a dismemberment the proof shows the killing blow and what it does.
+- **Its fall is seen whole.** A body drawn as its model began to go at half its death, so the leaves shut on something already gone. A death may
+  now say from when (`modelFrom`, data/bossDeaths.ts): this one from 0.78, its clip's latter half quickened to 0.72 to be done by then, and
+  the sprite's shrinking upward (`move`) left off the model.
+- **It stopped the game on the frame it died** (found by photographing it): a dying body's veils go up as mist from where they shed it, and its
+  smoke sheds none, so there was no such place (render/models/formViews.ts; tests/formViews.test.ts holds it).
+- **The boards that face the sky are black with rain.** By the moon the gable's top was all but white, with a bright edge about it.
+- **What is past the sill is out of reach.** The bake of where it is hit (`hurt_bake.mjs`) puts all that is behind the plane into the frame,
+  which is what a blade would meet there; `tests/hurtShapes.test.ts` was taught the same rule.
+
+#### Its fight
+
+- **Its blows are as §74 has them**, with no weight or damage changed. It joins `RECALIBRATED`.
+- **Its health goes from 5500 to 5000**, which §74 does not have. Built, it cost the table's three fights 132 s and 0.84 of a life, over the
+  named ceilings of 90 s and 0.8. Those three are the worst of twelve such sets, so it was judged by 36 fights:
+
+  | 36 fights each | Seconds | Lives | The table's three |
+  |---|---:|---:|---:|
+  | These blows with its old pauses | 88 | 0.52 | 86 s, 0.49 |
+  | As built, 5500 | 102 | 0.69 | 132 s, 0.84 |
+  | As built, but struck as a round capsule | 93 | 0.61 | 121 s, 0.78 |
+  | **As built, 5000** | **83** | **0.55** | **88 s, 0.53** |
+  | As built, 4750 | 79 | 0.53 | 98 s, 0.62 |
+
+  So the harder contract and a frame that blades can miss made it longer, and 5000 brings it back to about the fight it was. No limit of the test
+  was moved. It clears them by little (0.53 over a floor of 0.515, 88 s under 90), for the later rebalance to know. §74's own trial had 121 s
+  and 0.78, and I had compared it with its floor alone.
+- **Of the wind, nothing it has strikes** (`STRIKES`: an empty list): `zann_gale` reaches four metres round it, and no casement does.
+  `check.py` says so and holds the clip to no sphere; every other body still names what strikes.
+- **A gust reaches the foot of a curtain late, and blunted** (`zann_kit.py`): as sharp there as at the rod, the hem turned 61° in one frame.
+- **The other window is down** (decision 7, `hallSetsLairs.ts`), and the wall is bare there; no patch was put up for it.
+- **Its own voices** are `gust` and `zannGlass`/`zannSnap` in place of a bat’s and a great death’s; fifteen recordings (`public/audio/CREDITS.md`).
+  The “shriller, steadier note that was not from the viol” is `west`, heard only where a clip is quiet enough for it.
+
 ## 2026-12-23: seventeen arrivals (asked for: "complete all 12 and also Hastur, Yig, Nug, Yeb and Bokrug")
 
 Every boss with a 3D model and an arrival scene of its own now does something in it. Five had a clip that no scene played (the Colossus, Medusa, the

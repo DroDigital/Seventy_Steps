@@ -1,9 +1,10 @@
 /**
  * A creature model's depth alone, for the moon's, the lantern's and the lamps' shadow maps (render/models/modelBatch.ts): the same skin
  * as its picture (shaders/skin.ts), the same texels gone as it dies, and a horror's own death moving it as it moves the picture
- * (shaders/deathModel.ts).
+ * (shaders/deathModel.ts). What stands past an opening it carries casts nothing here (shaders/beyond.ts).
  */
 
+import { BEYOND_CAST_FRAG, BEYOND_CAST_LAID, BEYOND_CAST_VERT } from './beyond';
 import { DEATH_MODEL_FRAG, DEATH_MODEL_VERT } from './deathModel';
 import { SKIN_BLEND, SKIN_PARTS } from './skin';
 
@@ -24,6 +25,7 @@ varying vec4 vBody;
 varying vec3 vRest;
 varying vec4 vOwn;
 ${SKIN_BLEND}
+${BEYOND_CAST_VERT}
 ${DEATH_MODEL_VERT}
 void main() {
   int row = int(aRow + 0.5);
@@ -36,7 +38,7 @@ void main() {
   vec3 stump;
   if (skinCut(row, aPart, stump)) at = stump;
   if (vBody.z > 0.0) at = deathMoved(at, position, vBody.z, vOwn.x, uBodyScale, normalize(vec3(uCamPos.z - place.z, 0.0, place.x - uCamPos.x) + vec3(1e-4, 0.0, 0.0)), vOwn.z, uTime);
-  vUv = uv;
+${BEYOND_CAST_LAID}  vUv = uv;
   vRest = position;
   gl_Position = projectionMatrix * viewMatrix * vec4(at + place.xyz, 1.0);
 }
@@ -52,8 +54,9 @@ varying vec4 vBody;
 varying vec3 vRest;
 varying vec4 vOwn;
 ${DEATH_MODEL_FRAG}
+${BEYOND_CAST_FRAG}
 void main() {
-  if (vBody.y > uCastLeast) discard;
+  if (vBody.y > uCastLeast || !beyondCasts()) discard;
   if (vBody.z > 0.0) {
     vec2 texel = floor(vUv * uPage);
     vec3 c = vec3(0.5);

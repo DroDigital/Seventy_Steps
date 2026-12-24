@@ -78,6 +78,7 @@ export interface BossDeath {
   body: DeathBody;
   move?: DeathMove;
   modelMove?: DeathMove; // in its place where it is drawn as its model, whose own clip carries it most of the way: the two would add up (Cthulhu, 2026-12-23)
+  modelFrom?: number; // the share of its death at which its model begins to go, where its own clip has more to show than half of it holds (0.5): Erich Zann's window, whose leaves shut first (2026-12-24)
   cues: readonly DeathCue[];
   gore?: boolean;
 }
@@ -116,6 +117,12 @@ export interface MoveAt {
 const NONE: MoveAt = { lift: 0, sx: 1, sy: 1, away: 0, shake: 0 };
 /** The move that death `d` lays on a body, drawn as its model or as its picture. */
 export const moveOfDeath = (d: BossDeath, modelled: boolean): DeathMove | undefined => (modelled && d.modelMove ? d.modelMove : d.move);
+const GONE_FROM = 0.5; // the share of its death at which a fallen body begins to go, texel by texel
+/** How far a body drawn as its model has gone, `t` (0..1) through its death: it lies as it fell first, or plays its own clip out (`modelFrom`). */
+export function modelGone(d: BossDeath | undefined, t: number): number {
+  const from = d?.modelFrom ?? GONE_FROM;
+  return Math.min(1, Math.max(0, (t - from) / (1 - from)));
+}
 export function deathMoveAt(move: DeathMove | undefined, t: number, time: number): MoveAt {
   if (!move) return NONE;
   const from = move.from ?? 0.08;

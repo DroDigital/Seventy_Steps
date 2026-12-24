@@ -14,6 +14,7 @@
 
 import { clipBase, staged } from '../../data/modelStages';
 import { decayAt, decayOf, NO_DECAY, type Decay } from '../inertia';
+import { createAdrift } from './modelAdrift';
 import type { CreatureModel, ModelClip } from './modelFormat';
 import { MORPHS_MOST } from './modelMorphs';
 import { copyPose, createPose, layPose, mixPose, sampleClip, type Pose } from './modelPose';
@@ -112,6 +113,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
   };
   let { idle, walk, run, turn, fly, speak, stoop } = loops();
   const steps = Array.isArray(model.meta.steps) ? Uint8Array.from(model.bones, (_, b) => ((model.meta.steps as number[]).includes(b) ? 1 : 0)) : null; // (2026-12-13) the bones that shuffle round as its turn loop's while a blow turns it (its maker's `TURN_STEPS`)
+  const adrift = createAdrift(model); // (2026-12-23) what goes its own way about it, on a clock of its own
   const tracker = createTracker(model); // (2026-12-14) a body held at its post: what comes round to its facing
   const runAt = (model.meta.run as readonly [number, number] | undefined) ?? MODEL_PLAY.run; // a small body breaks into its run sooner (its maker's `run`)
   const cadence = typeof model.meta.cadence === 'number' ? model.meta.cadence : Infinity; // the most gait cycles a second its maker allows: a small body's short legs cannot plant at the swarm's speed, and past it they glide
@@ -137,6 +139,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
   let slideDecay: Decay = NO_DECAY;
   let blendAt = -Infinity;
   let blendFor = MODEL_PLAY.blend; // how long the transition under way lasts: its slowest bone's
+  let playing: { clip: ModelClip; frame: number } | null = null; // the clip a move plays, and its frame (none while it is carried)
   const state: ModelPlayer['state'] = { clip: 'idle', frame: 0, walk: 0, run: 0, turn: 0, act: null };
 
   const passed = (c: ModelClip, a: number, b: number, hear: (name: string) => void): void => {
@@ -210,6 +213,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
       const under = acting && wholeSeconds(acting.clip) > 0 && time >= acting.at && (time - acting.at) * 60 < acting.clip.frames ? acting : null; // an act of the whole body, under way
       let now: string;
       let frame = 0;
+      playing = null;
       if (input.kind === 'carried' || (input.kind === 'evade' && !clip('evade'))) { // (a model with an evade of its own plays it through the move, as a blow: 2026-12-12)
         const speed = dt > 0 ? input.travelled / dt : 0;
         const moving = speed > MODEL_PLAY.walk[wWalk > 0 ? 1 : 0] || input.kind === 'evade' ? 1 : 0;
@@ -268,6 +272,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
         } else wStep = 0;
         if (marker && key === now && frame > lastFrame) passed(c, lastFrame, frame, marker);
         state.clip = c.name;
+        playing = { clip: c, frame };
         [wWalk, wRun, wTurn] = [0, 0, 0];
       }
       state.frame = frame; state.walk = wWalk; state.run = wRun; state.turn = wTurn;
@@ -350,6 +355,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
         sampleClip(speak, (said * 60) % speak.frames, layer);
         layPose(out, from, layer, Math.min(1, voice * MODEL_PLAY.speak));
       }
+      adrift?.lay(out, acting && state.act ? { clip: acting.clip, frame: state.act.frame } : null, playing, dt);
       copyPose(drawn, drawnBefore);
       copyPose(out, drawn);
       tracker?.lay(out, input.look ?? 0, clipBase(state.clip), input.kind === 'death', dt); // (after `drawn`: a change of clip blends the clips' poses, not the turn)

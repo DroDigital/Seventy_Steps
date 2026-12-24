@@ -194,8 +194,11 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **Phase 19a is built** (2026-12-23): Beyond the Gate, part 1, `zkauba` in two bodies. In his costume (15,100 / 7,200 / 3,700
   triangles, 73 bones, 20 clips) and `zkauba_eldritch`, out of it (16,700 / 8,100 / 4,000, 75 bones, 19 clips), 1024 px page each,
   and in both the clock he goes into. Thirteen Tripo HD parts made alone, unrigged, on our own skeletons; `zkauba_*`; `check.py`
-  clean, photographed by moon, by lantern and on the Terraces of Yaddith. No damage was changed. 19b (the window) and 19c (’Umr
-  at-Tawil) are not begun.
+  clean, photographed by moon, by lantern and on the Terraces of Yaddith. No damage was changed.
+- **Phase 19b is built** (2026-12-24): Beyond the Gate, part 2, `zann_window_thing`, the window with the dark in it, and Erich Zann
+  brought to its sill at half its strength (16,080 / 7,516 / 3,544 triangles, 1024 px page, 128 bones, 33 clips). Nine Tripo HD
+  parts made alone, unrigged, on our own skeleton; `zann_*`. The game learned an opening with a real depth behind it. `check.py` clean,
+  photographed by moon, by lantern and in the garret. No damage was changed; its health is 5000, not 5500. 19c (’Umr at-Tawil) is not begun.
 - **Phase 16d is built** (2026-12-22): the Dreamlands, part 4, the last two horrors of Phase 16, at the horror's budget
   (14,000 / 6,800 / 3,000 triangles, 1024 px page): `bokrug` (Tripo HD `a3`, unrigged, its muzzle widened, its head and tail
   grown and its own sail cut away; the fin `p1` and four fronds of the lake-weed `p1` Tripo parts of their own; our own 79
@@ -276,8 +279,8 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **[Phase 19 is on paper](CREATURE_REVIEWS.md#phase-19-decisions)** (2026-12-23). Beyond the Gate follows Yuggoth in the
   order of play. All its standard enemies are models already. Three sheets cover its horrors: Zkauba the Wizard, the Thing
   Beyond Erich Zann’s Window and ’Umr at-Tawil. The attack tables (§§73–75) include every link, and the proposed blows were
-  fought with in a scratch copy of the game. Its fourteen decisions were accepted as written the same day, and Phase 19a
-  (Zkauba, both bodies and the clock) is built.
+  fought with in a scratch copy of the game. Its fourteen decisions were accepted as written the same day; Phases 19a
+  (Zkauba, both bodies and the clock) and 19b (the window and Erich Zann) are built.
 - **[Phase 18 is on paper](CREATURE_REVIEWS.md#phase-18-decisions)** (2026-12-22). Yuggoth follows Mu and R’lyeh in the order
   of play, and was reviewed beside Phases 16 and 17 on a branch of its own. Four sheets cover the Venusian man-lizard, the
   Yekubian, Rhan-Tegoth and Hastur. The attack tables (§§71–72) include every link, and the proposed blows were fought with

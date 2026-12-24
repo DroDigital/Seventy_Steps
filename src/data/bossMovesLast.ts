@@ -25,15 +25,18 @@ export const LAST_MOVES = {
     zkauba_sweep: own('sweep_beam', { range: [0, 12.5], sweep: { arms: 2, arc: [60, -60], length: 14 }, by: 'key', from: 'key' }, 'Two rays sweep at once, back to back. Roll through the one that reaches you.'),
     zkauba_suns: own('starfall', { marks: { count: 5, ring: [0, 9], stagger: 11, radius: 1.8 }, by: 'claws', from: 'key' }, 'The five suns of Yaddith fall, slowly, one by one. Step off each mark.'),
   },
+  // (2026-12-23, Phase 19b, with its model: docs/creature_models/zann_window_thing.md) the window's wind, its dark and its strings; after half
+  // its strength, Erich Zann's viol and his bow. The wind is given a breath more warning and blown only at someone it will reach; the dark falls
+  // on someone who stands off, whom its ring then finds; the shriek and the bow are picked where they are heard and where the bow reaches.
   zann_window_thing: {
-    zann_gale: own('wind_push', { windup: 24, arc: [180, -180], reach: 3, push: 3 }, 'The wind from the window blows out all round. Guard it.'),
-    zann_blackout: own('darkness', { windup: 48, follow: 'zann_chord' }, 'The light goes, and a chord rings out through the dark. Roll the ring as it reaches you.'),
-    zann_chord: link('quake', { windup: 18, power: 0.9, wave: { speed: 7, width: 0.8, reach: 12 } }),
-    zann_shriek: own('roar', { windup: 16, active: 30 }, 'The viol shrieks, and the mind with it. Steady yourself.'),
-    zann_notes: own('rebound', { windup: 40, bolts: { count: 5, spread: 90, speed: 8 } }, 'Five notes off the walls. Watch where each glances.'),
-    zann_music: own('projectile_fan', { bolts: { count: 9, spread: 140, speed: 9, radius: 0.25 } }, 'The music goes out in a fan of nine. The gaps are narrow: find one.'),
-    zann_frenzy: own('barrage', { barrage: { arms: 5, spin: 11 } }, 'Zann plays wildly, and the notes turn about the window. Weave through them.'),
-    zann_bow: own('sweep_beam', { windup: 40, active: 36, sweep: { arc: [100, -100], length: 14, width: 0.5 } }, 'The bow sweeps fast across the room. Roll through it.'),
+    zann_gale: own('wind_push', { windup: 28, range: [0, 4.2], arc: [180, -180], reach: 3, push: 3, by: 'curtains', from: 'sill' }, 'The wind from the window blows out all round. Guard it.'),
+    zann_blackout: own('darkness', { windup: 48, range: [4, 10.5], follow: 'zann_chord', by: 'fumes', from: 'dark' }, 'The light goes, and a chord rings out through the dark. Roll the ring as it reaches you.'),
+    zann_chord: link('quake', { windup: 18, power: 0.9, wave: { speed: 7, width: 0.8, reach: 12 }, by: 'strings', from: 'sill' }),
+    zann_shriek: own('roar', { windup: 16, active: 30, range: [0, 16.5], by: 'strings', from: 'strings' }, 'The viol shrieks, and the mind with it. Steady yourself.'),
+    zann_notes: own('rebound', { windup: 40, bolts: { count: 5, spread: 90, speed: 8 }, by: 'strings', from: 'dark' }, 'Five notes off the walls. Watch where each glances.'),
+    zann_music: own('projectile_fan', { bolts: { count: 9, spread: 140, speed: 9, radius: 0.25 }, by: 'viol', from: 'viol' }, 'The music goes out in a fan of nine. The gaps are narrow: find one.'),
+    zann_frenzy: own('barrage', { barrage: { arms: 5, spin: 11 }, by: 'viol', from: 'viol' }, 'Zann plays wildly, and the notes turn about the window. Weave through them.'),
+    zann_bow: own('sweep_beam', { windup: 40, active: 36, range: [3, 11], sweep: { arc: [100, -100], length: 14, width: 0.5 }, by: 'bow', from: 'bow' }, 'The bow sweeps fast across the room. Roll through it.'),
   },
   daemon_pipers: {
     pipers_drone: own('roar', { windup: 20, active: 40 }, 'The thin, monotonous piping takes the mind while it lasts. Steady yourself.'),

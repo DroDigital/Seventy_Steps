@@ -131,7 +131,8 @@ def layout(ribs, page):
         length = float(np.linalg.norm(np.diff(mid, axis=0), axis=1).sum())
         sizes.append((max(breadth, 0.03), max(length, 0.03)))
     area = sum(w * h for w, h in sizes)
-    for k in np.linspace(1.6, 0.5, 60):  # the largest texels to the metre at which every rectangle fits the page
+    steps = np.concatenate([np.linspace(1.6, 0.5, 60), np.linspace(0.48, 0.1, 20)])  # (the last for what is long and thin: a string)
+    for k in steps:  # the largest texels to the metre at which every rectangle fits the page
         scale = k * np.sqrt(page * page / area)
         x = y = shelf = 0
         rects, fits = [], True

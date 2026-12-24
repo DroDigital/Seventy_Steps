@@ -114,6 +114,8 @@ export const WAKING_DEATHS: Readonly<Record<string, BossDeath>> = {
     lore: 'The Music of Erich Zann: past the high window there was no city, only the blackness of space illimitable, alive with motion and music, and the wind took Zann\'s manuscript out into it. The viol\'s shriek breaks off, the dark draws back into its own space, and the wind takes the pages after it.',
     body: { order: 'rim', motion: 'shrink', rim: [0.72, 0.74, 0.9], lit: true, tint: [0.02, 0.02, 0.04], tintBy: 0.5 },
     move: { y: 0.15, sx: 0.3, sy: 0.3, ease: 'in' },
+    modelMove: {}, // (its own clip takes him back into the dark and shuts the leaves on bare boards: only then does it go, from the rim in)
+    modelFrom: 0.78,
     cues: [{ at: 0, set: 'snap', gain: 0.9, pitch: 1.3 }, { at: 0.05, set: 'gust', gain: 0.8, pitch: 0.9 }, { at: 0.08, until: 0.65, stream: 'pages', n: 28 }, { at: 0.3, until: 0.9, stream: 'void_stars', n: 30 }],
   },
   high_priest: {

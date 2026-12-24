@@ -105,7 +105,7 @@ export function createFormViews(g: Game, halo: Halo, fx?: Particles): FormViews 
       const [bx, by, bz] = [d.rows[d.o + 12], d.rows[d.o + 13], d.rows[d.o + 14]]; // (where it stands: modelViews.ts writes it)
       const near = Math.hypot(bx - d.eye.x, bz - d.eye.z) < FORM_FX.mist.reach;
       const matter = matterOf(laid.layers.matter?.kind);
-      if (gone > 0 && !b.burst) { // it dies: all of it goes up as mist
+      if (gone > 0 && !b.burst && laid.tips.length) { // it dies: all of it goes up as mist (but veils that shed none)
         b.burst = true;
         for (let k = 0; k < matter.death; k++) {
           const tip = laid.tips[k % laid.tips.length];

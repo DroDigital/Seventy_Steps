@@ -203,6 +203,17 @@ export const SAMPLE_SETS = {
   zkaubaKey: set(takes('zkauba_key', 2), 0.62, [0.9, 1.06]),
   zkaubaMask: set(takes('zkauba_mask', 1), 0.6, [0.94, 1.04]),
   zkaubaDoor: set(takes('zkauba_door', 2), 0.62, [0.86, 0.98]),
+  // The window's (2026-12-23, Phase 19b; the same): the shutter banging, the casement thrown and its glass, the sheets caught up, the air of the room
+  // going out, and "a calm, deliberate, purposeful, mocking note from far away in the west"; Erich Zann's chair set down on the sill, his viol, and
+  // the string that goes at last
+  zannShutter: set(takes('zann_shutter', 2), 0.55, [0.9, 1.06]),
+  zannGlass: set(takes('zann_glass', 2), 0.5, [0.9, 1.06]),
+  zannPaper: set(takes('zann_paper', 2), 0.45, [0.92, 1.08]),
+  zannDraw: set(takes('zann_draw', 2), 0.75, [0.88, 1]),
+  zannWest: set(takes('zann_west', 2), 0.16, [0.96, 1.02]),
+  zannChair: set(takes('zann_chair', 1), 0.7, [0.94, 1.02]),
+  zannViol: set(takes('zann_viol', 2), 0.45, [0.94, 1.04]),
+  zannSnap: set(takes('zann_snap', 2), 0.8, [0.94, 1.02]),
   // creatures, a family to a set (round 20: data/creatureSounds.ts says whose is whose): calls, cries when struck, and dying
   troll: set(takes('troll', 3), 0.4, [0.85, 1.1]),
   beast: set(takes('beast', 4), 0.55, [0.85, 1.1]),

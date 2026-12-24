@@ -121,6 +121,7 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   hastur: 0.2, // a dull old yellow going brown and black: stays yellow by moon rather than greying (2026-12-23, Phase 18c)
   zkauba: 0.2, // near-black cloth, candle-yellow wax and off-white mittens: each keeps its own colour by moon (2026-12-23, Phase 19a)
   zkauba_eldritch: 0.2, // a grey wrinkled hide and black claws: stays grey by moon rather than turning blue (2026-12-23, Phase 19a)
+  zann_window_thing: 0.2, // weathered oak, violet-grey rags, yellowed sheets and a red-brown viol: each keeps its own colour by moon (2026-12-24, Phase 19b)
   hypnos: 0.2, // a pale face and paler hands on black: by moon the realm's colour turned them turquoise (2026-12-22, Phase 16c)
   bokrug: 0.2, // sea-green stone, then a wet green hide: by moon the idol of Ib greyed to a pale lilac (2026-12-22, Phase 16d)
   great_ones: 0.2, // a warm pale stone skin, an ochre sash, old gold and a dusk-violet hem: each keeps its own colour by moon (2026-12-22, Phase 16d)

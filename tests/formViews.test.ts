@@ -10,15 +10,18 @@ import { describe, expect, it } from 'vitest';
 import type { Game } from '../src/systems/components';
 import { FORM_FX } from '../src/data/formTuning';
 import { SKIN_WOUNDS } from '../src/render/shaders/skin';
-import { parseModel } from '../src/render/models/modelFormat';
-import { formOf, isForm } from '../src/render/models/formRibbons';
+import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
+import { formOf, hasVeils, isForm } from '../src/render/models/formRibbons';
 import { createFormViews, type FormDraw } from '../src/render/models/formViews';
 import { boneMatrices, createPose, createScratch } from '../src/render/models/modelPose';
 import type { Particles } from '../src/render/particles';
 import type { Look } from '../src/render/creatureLook';
 
-const bytes = readFileSync(join(__dirname, '..', 'public', 'creatures', 'models', 'moon_bog_wraith.s7m'));
-const model = parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
+const load = (id: string): CreatureModel => {
+  const bytes = readFileSync(join(__dirname, '..', 'public', 'creatures', 'models', `${id}.s7m`));
+  return parseModel(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
+};
+const model = load('moon_bog_wraith');
 
 describe('the bodiless plan', () => {
   it('a form is strips of rows of two points, each on its bones, with its veil, how far along and a seed', () => {
@@ -77,5 +80,21 @@ describe('the bodiless plan', () => {
     motes = 0;
     draw(5, 0.1);
     expect(motes, 'it unravels into mist as it dies').toBeGreaterThanOrEqual(FORM_FX.mist.death);
+  });
+
+  it('a body whose veils shed no mist dies without any (2026-12-24: the window of Erich Zann stopped the game on the frame it died)', () => {
+    const window_ = load('zann_window_thing');
+    expect(hasVeils(window_)).toBe(true);
+    expect(formOf(window_).tips).toHaveLength(0);
+    let motes = 0;
+    const g = { events: { on: () => () => undefined }, ecs: { c: {} }, player: { id: 1 } } as unknown as Game;
+    const views = createFormViews(g, () => undefined, { spawn: () => void motes++ } as unknown as Particles);
+    const n = window_.bones.length;
+    const mats = new Float32Array(n * 12);
+    boneMatrices(window_, createPose(n), { x: 0, y: 0, z: 0, yaw: 0, scale: 1 }, createScratch(n), mats, 0);
+    const d = { id: 2, model: window_, mats, scale: 1, rows: new Float32Array(256), o: 0, time: 5, dt: 1 / 60, eye: { x: 0, y: 1.6, z: -3 }, look: { opacity: 1 } as Look, out: 0, dissolve: 0.1, gaps: false };
+    views.begin();
+    expect(() => views.draw(d as FormDraw)).not.toThrow();
+    expect(motes).toBe(0);
   });
 });
