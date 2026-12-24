@@ -23,16 +23,19 @@ ELBOW = (0.8, -0.6, 0.1)  # that elbow stands off his ribs: there is a weapon be
 LOOPS = ((-0.135, 1.005, 0.190), (0.55, -0.75, 0.10), (-0.9, -0.2, -0.45))  # the loops at his belt: the place, which way his fingers go into them, the elbow's way
 RIBS = np.array(F.JOINTS['chest'][1], float)
 # in the crook of his arm, in his ribs' frame: the middle of the grip, which way the weapon runs from it, and its edge, away from his face
-CROOK = {'cane': ((0.095, -0.138, 0.238), (0.19, 0.95, -0.25), (0.6, 0.0, 0.8)), 'axe': ((0.095, -0.120, 0.240), (0.245, 0.94, -0.25), (0.85, 0.0, 0.5)),
-         'cutlass': ((0.100, -0.138, 0.244), (0.21, 0.95, -0.24), (0.7, 0.0, 0.7)), 'rapier': ((0.095, -0.150, 0.254), (0.19, 0.95, -0.25), (0.7, 0.0, 0.7))}
+# (each leans as far out from him as leaves it clear of the brim of his hat when he bows to the gun)
+CROOK = {'cane': ((0.095, -0.138, 0.234), (0.24, 0.95, -0.25), (0.6, 0.0, 0.8)), 'axe': ((0.095, -0.120, 0.238), (0.26, 0.94, -0.25), (0.85, 0.0, 0.5)),
+         'cutlass': ((0.100, -0.138, 0.236), (0.27, 0.95, -0.24), (0.7, 0.0, 0.7)), 'rapier': ((0.095, -0.150, 0.248), (0.23, 0.95, -0.25), (0.7, 0.0, 0.7))}
 POCKET = ((-0.185, 0.145, 0.150), (0.82, -0.55, -0.14), (-0.36, -0.69, 0.63), 56.0, (-0.85, -0.05, -0.5))  # the same of the razor under the pocket's flap, from his hips; its slant in the fist; his elbow's way
 # his right arm on the way there and on the way back, between how he goes with the weapon and where he puts it by: (frame, his wrist's place, its bends (flex, lean, twist: motion/wrist.py), how far
 # below square the weapon lies in his fist, the elbow's way). A long blade needs none
 WAYS = {
     'cane': ([(4.2, (-0.27, 1.05, 0.28), (4, 20, 42), 76, (-0.8, -0.4, -0.45)), (8.3, (-0.14, 1.11, 0.33), (-6, 10, 4), 56, (-0.75, -0.55, -0.35))],  # (its foot swung out ahead of him and up)
              [(61, (-0.09, 1.13, 0.33), (-14, 4, 2), 34, (-0.75, -0.6, -0.3)), (67, (-0.22, 1.07, 0.31), (-2, 18, 16), 66, (-0.8, -0.45, -0.4)), (72, (-0.29, 1.02, 0.26), (4, 20, 46), 76, (-0.8, -0.35, -0.5))]),
-    'axe': ([(4.0, (-0.20, 1.29, 0.38), (-4, 6, -10), 16, (-0.40, -0.88, -0.25)), (8.9, (-0.08, 1.17, 0.36), (-6, 4, -12), 16, (-0.65, -0.72, -0.3))],  # (off his shoulder, and upright past the brim of his hat)
-            [(61, (-0.09, 1.19, 0.37), (-6, 5, -12), 17, (-0.65, -0.72, -0.3)), (71, (-0.20, 1.29, 0.38), (-4, 6, -10), 16, (-0.40, -0.88, -0.25))]),
+    'axe': ([(2.2, (-0.27, 1.34, 0.30), (-6, 2, -55), 24, (-0.65, -0.45, -0.3)), (5.0, (-0.21, 1.27, 0.38), (-4, 6, -26), 16, (-0.40, -0.88, -0.25)),
+              (8.9, (-0.08, 1.17, 0.36), (-6, 4, -12), 16, (-0.65, -0.72, -0.3))],  # (off his shoulder, and out past the brim of his hat to stand upright)
+            [(61, (-0.09, 1.19, 0.37), (-6, 5, -12), 17, (-0.65, -0.72, -0.3)), (69, (-0.20, 1.29, 0.38), (-4, 6, -20), 16, (-0.40, -0.88, -0.25)),
+             (75, (-0.27, 1.34, 0.31), (-6, 2, -55), 24, (-0.65, -0.45, -0.3))]),
     'razor': ([(6.0, (-0.28, 1.12, 0.165), (18, 7, 32), 52, (-0.85, -0.1, -0.5))],  # (in under the flap along its own length, and out again)
               [(59, (-0.30, 1.14, 0.19), (22, 6, 42), 52, (-0.85, -0.1, -0.5)), (68, (-0.31, 1.07, 0.12), (8, 11, 4), 54, (-0.75, -0.15, -0.65))]),
 }

@@ -39,6 +39,10 @@ function offArm(f: Figure, line: THREE.Line3): number {
   const off = Array.from({ length: 21 }, (_, k) => elbow.clone().lerp(wrist, k / 20)).map((p) => line.closestPointToPoint(p, true, new THREE.Vector3()).distanceTo(p));
   return Math.min(...off);
 }
+/** Whether it goes through the brim of his hat, an oval over his brow, somewhere along it. */
+function throughBrim(f: Figure, line: THREE.Line3): boolean {
+  return Array.from({ length: 101 }, (_, k) => f.head.worldToLocal(line.at(k / 100, new THREE.Vector3()))).some((p) => p.y > 0.19 && p.y < 0.245 && Math.hypot(p.x, p.z - 0.06) < 0.195);
+}
 const moved = (a: THREE.Line3, b: THREE.Line3): number => Math.max(a.start.distanceTo(b.start), a.end.distanceTo(b.end));
 
 describe('the revolver loaded', () => {
@@ -61,6 +65,7 @@ describe('the revolver loaded', () => {
         if (has.inHand !== last.inHand) expect(far, `${name}: jumps from the one to the other`).toBeLessThan(0.1);
       }
       if (has && !has.inHand) expect(offArm(f, has.line), `${name}: through the arm it lies in`).toBeGreaterThan(0.045);
+      if (has) expect(throughBrim(f, has.line), `${name}: through the brim of his hat`).toBe(false);
       last = has!;
     }
   });
