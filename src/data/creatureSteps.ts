@@ -63,8 +63,9 @@ export const FEET: Readonly<Record<Silhouette, Feet | null>> = {
 };
 
 /** Bodies whose build has feet and that never set one down: they hang off the floor, and nothing of them is heard on it or left in it
- * (render/traceless.ts). 'Umr at-Tawil's cloth ends 0.3 m over it ("seemed to glide"; 2026-12-24, Phase 19c). */
-export const AFLOAT: ReadonlySet<string> = new Set(__DEMO__ ? [] : ['umr_at_tawil']);
+ * (render/traceless.ts). 'Umr at-Tawil's cloth ends 0.3 m over it ("seemed to glide"; 2026-12-24, Phase 19c); Nodens's shell rides on two
+ * dolphins that swim a hand above it, and his tritons swim beside them ("floated into that room from the deep"; Phase 21a). */
+export const AFLOAT: ReadonlySet<string> = new Set(__DEMO__ ? [] : ['umr_at_tawil', 'nodens', 'tritons']);
 
 /**
  * A body heard by its own sound at each footfall rather than the ground's (2026-12-05, docs/CREATURE_REVIEWS.md §6): the Black Man, "His

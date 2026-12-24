@@ -18,7 +18,7 @@ import { beamLine } from '../src/systems/strikes';
 
 const horror = (id: string) => {
   const g = createGame({ creature: id });
-  const e = [...g.ecs.c.fight.keys()][0]!;
+  const e = [...g.ecs.c.fight.keys(), ...g.ecs.c.brain.keys()][0]!; // (an ally fights nobody by itself: it has only its mind)
   const at = (move: string | null, frame = 0): void => {
     const a = g.ecs.c.actor.get(e)!;
     if (move) startMove(a, move);
@@ -29,9 +29,9 @@ const horror = (id: string) => {
 };
 
 describe('what gathers for a blow (2026-12-22, Phase 16d: data/blowAir.ts)', () => {
-  it('is told of moves the horrors have, inside their frames', () => {
-    const moves = Object.assign({}, ...ENTITIES.filter((d) => d.bossScript).map((d) => toCombatant(d).moves)) as ReturnType<typeof toCombatant>['moves'];
-    expect(Object.keys(BLOW_STREAMS).sort()).toEqual(['bokrug_doom', 'greatones_cloud']);
+  it('is told of moves the horrors have, and one of an ally\'s (2026-12-24, Phase 21c), inside their frames', () => {
+    const moves = Object.assign({}, ...ENTITIES.filter((d) => d.bossScript || d.tier === 'ally').map((d) => toCombatant(d).moves)) as ReturnType<typeof toCombatant>['moves'];
+    expect(Object.keys(BLOW_STREAMS).sort()).toEqual(['bokrug_doom', 'greatones_cloud', 'nasht_step']);
     for (const [move, s] of Object.entries(BLOW_STREAMS)) {
       expect(moves[move], move).toBeDefined();
       expect(s.frames[0], move).toBeLessThan(s.frames[1]);
@@ -46,7 +46,7 @@ describe('what gathers for a blow (2026-12-22, Phase 16d: data/blowAir.ts)', () 
   });
 
   it('comes in to its caster while the blow winds up and at no other time, and stands where a god went and where it comes', () => {
-    for (const [id, move] of [['bokrug', 'bokrug_doom'], ['great_ones', 'greatones_cloud']] as const) {
+    for (const [id, move] of [['bokrug', 'bokrug_doom'], ['great_ones', 'greatones_cloud'], ['nasht_kaman_thah', 'nasht_step']] as const) {
       const { g, e, at } = horror(id);
       const laid: ParticleSpec[] = [];
       const air = createBlowAir(g, { spawn: (p: ParticleSpec) => void laid.push(p), update: () => {} } as Particles);

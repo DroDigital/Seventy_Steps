@@ -1,9 +1,11 @@
 /**
  * Every creature's own blows (2026-11-24; data/bossMoveKit.ts): the tables of the bands a horror is met in (data/bossPunish.ts), gathered,
  * and with them the standard enemies' (2026-12-02; data/foeMoves.ts, docs/CREATURE_MODELS.md §10). Each blow is its creature's alone; the
- * library's blows are those of the common foes not yet given their own (and blind Azathoth's, which no other strikes). Pure data.
+ * library's blows are those of the common foes not yet given their own (and blind Azathoth's, which no other strikes). The allies' are
+ * theirs alone too (2026-12-24; data/allyMoves.ts). Pure data.
  */
 
+import { ALLY_MOVES } from './allyMoves';
 import type { OwnIds, OwnSpec } from './bossMoveKit';
 import { DEEP_MOVES } from './bossMovesDeep';
 import { DREAM_MOVES } from './bossMovesDream';
@@ -12,9 +14,9 @@ import { FOE_MOVES } from './foeMoves';
 import { LAST_MOVES } from './bossMovesLast';
 import { MIDDLE_MOVES } from './bossMovesMiddle';
 
-export type OwnAttackId = OwnIds<typeof FIRST_MOVES> | OwnIds<typeof MIDDLE_MOVES> | OwnIds<typeof DREAM_MOVES> | OwnIds<typeof DEEP_MOVES> | OwnIds<typeof LAST_MOVES> | OwnIds<typeof FOE_MOVES>;
+export type OwnAttackId = OwnIds<typeof FIRST_MOVES> | OwnIds<typeof MIDDLE_MOVES> | OwnIds<typeof DREAM_MOVES> | OwnIds<typeof DEEP_MOVES> | OwnIds<typeof LAST_MOVES> | OwnIds<typeof FOE_MOVES> | OwnIds<typeof ALLY_MOVES>;
 
-const TABLES: readonly Readonly<Record<string, Readonly<Record<string, OwnSpec>>>>[] = [FIRST_MOVES, MIDDLE_MOVES, DREAM_MOVES, DEEP_MOVES, LAST_MOVES, FOE_MOVES];
+const TABLES: readonly Readonly<Record<string, Readonly<Record<string, OwnSpec>>>>[] = [FIRST_MOVES, MIDDLE_MOVES, DREAM_MOVES, DEEP_MOVES, LAST_MOVES, FOE_MOVES, ALLY_MOVES];
 
 /** Every creature's own blows, by id. */
 export const OWN_SPECS: Readonly<Record<string, OwnSpec>> = Object.fromEntries(TABLES.flatMap((t) => Object.values(t).flatMap((blows) => Object.entries(blows))));

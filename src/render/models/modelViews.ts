@@ -53,7 +53,7 @@ import { createFormViews } from './formViews';
 import { capsulesNow } from './modelParts';
 import { layMarks } from './modelMarks';
 import { layContacts, MODEL_STEPS } from './modelSteps';
-import { artTexel, eyesOf, gazeOf, headOf } from './modelWeather';
+import { artTexel, beamOf, eyesOf, gazeOf, headOf } from './modelWeather';
 import { swarmOf } from './modelSwarm';
 import { createSwarmBody, drawSwarm, type SwarmBody } from './modelSwarmViews';
 import type { Blood } from '../blood';
@@ -100,6 +100,8 @@ export interface ModelViews {
   gaze(id: Entity): readonly Readonly<{ x: number; y: number; z: number }>[] | undefined;
   /** Where its eyes are, as last drawn as its model: where its look leaves it (render/gazes.ts). */
   eyes(id: Entity): Readonly<{ x: number; y: number; z: number }> | undefined;
+  /** Where its beams leave it, as last drawn as its model (a model with such a point: data/beamStyles.ts `BEAM_FROM`). */
+  beam(id: Entity): Readonly<{ x: number; y: number; z: number }> | undefined;
   /** For the proof's pictures (tools/creature_shots.mjs): creatures drawn as their sprite though the switch is on, and creatures held at a frame of a clip. */
   readonly sprites: Set<Entity>;
   readonly pins: Map<Entity, { clip: string; frame: number }>;
@@ -107,7 +109,7 @@ export interface ModelViews {
   readonly stats: { drawn: number; triangles: number; markers: number; playing: Map<Entity, ModelPlayer['state']> };
 }
 
-interface Body { fur?: FurState; player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; shown?: Float32Array; caps?: Float32Array; gaze?: { x: number; y: number; z: number }[]; head?: { x: number; y: number; z: number }; eyes?: { x: number; y: number; z: number }; swarm?: SwarmBody; press?: Press; fell?: { input: PlayInput; place: Placement } }
+interface Body { fur?: FurState; player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; shown?: Float32Array; caps?: Float32Array; gaze?: { x: number; y: number; z: number }[]; head?: { x: number; y: number; z: number }; eyes?: { x: number; y: number; z: number }; beam?: { x: number; y: number; z: number }; swarm?: SwarmBody; press?: Press; fell?: { input: PlayInput; place: Placement } }
 const HEAD = new Float32Array(16); // a row's first four texels, as the body being drawn has them
 const LIT = new Float32Array(3); // the colour of a light it carries, as far as that light burns now
 const SHINE: Shine = { rgb: [0, 0, 0], level: 0 }; // and what the light in a body is now (modelGleam.ts)
@@ -274,6 +276,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     head: (id) => (sizes.has(id) ? bodies.get(id)?.head : undefined), // (only one drawn as its model this frame)
     gaze: (id) => (sizes.has(id) ? bodies.get(id)?.gaze : undefined),
     eyes: (id) => (sizes.has(id) ? bodies.get(id)?.eyes : undefined),
+    beam: (id) => (sizes.has(id) ? bodies.get(id)?.beam : undefined),
     begin(now, camera) {
       frame = Math.min(0.1, Math.max(0, now - time));
       time = now;
@@ -423,6 +426,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       body.head = headOf(model, mats, body.head); // where the rain breaks on it (render/bodyWeather.ts)
       body.gaze = gazeOf(model, mats, body.gaze); // where a gaze that is bent on the investigator comes from (render/stoneGaze.ts)
       body.eyes = eyesOf(model, mats, body.eyes);
+      body.beam = beamOf(model, mats, body.beam);
       if (struck) {
         gore.settle(struck, { id: d.id, model, skin: recipe.skin ?? 'base', key, mats, scale, rows, o, time, dissolve: d.look.dissolve ?? 0 });
         gore.fill(struck, rows, o);

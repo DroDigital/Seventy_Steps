@@ -4424,6 +4424,74 @@ Decisions 1, 5–7 and 10–12 of Phase 18, as accepted. What they needed beyond
   sheets, none made.
 - Hypnos (0.27 lives) and the High Priest (0.16) sit far under their `RECALIBRATED` floors (0.454, 0.463): recalibrate as built.
 
+### Phase 21 on paper — the allies (2026-12-24)
+
+- “Phase 21 (allies)” read as the roadmap’s “the allies last” (CREATURE_MODELS §15), opened on paper as Phases 15–20
+  were: six sheets (§§83–88) and a [review](CREATURE_REVIEWS.md#phase-21-decisions) with twelve decisions. No
+  generation, no game change and no approval in this pass.
+- The author, 2026-12-24: “make sure this doesn't clash with the already made or currently in progress models”. Read
+  three ways: the look (each sheet names its nearest models, on the trunk and on the branches of Phases 19 and 20, and
+  what keeps it apart), the blows (no name or rounded shape shared with any own blow on the three branches) and the
+  files (a table of their own for the blows, and nothing of either phase edited).
+- The review stands before Phase 17’s, its lines in MAP.md and CREATURE_MODELS.md among the older phases’, and this
+  entry before Phase 17’s on paper and not at the end of the file: both live branches add at the ends, and so no merge
+  has to choose.
+- The author, 2026-12-24: “I will remodel the yithian soon because it looks crude right now”. The archivist is of its
+  race, so he is put last, in a group of his own that waits for the new model and takes his body from it (review
+  decisions 7 and 12). Nothing of `yithian` is touched here.
+- §10’s rule that a new set keeps the sum of the old powers is an enemy’s. Allies have so few shared blows that it would
+  leave them about a third as strong; they keep instead the damage a second at each distance, reckoned and not fought.
+  An ally’s cry does nothing (`systems/sanity.ts`), so none is proposed.
+- For the later rebalance: today three allies do nothing at some distances they stand at (the triton at 2.5–4 m, the
+  archivist at 4–6, the priests within 5). The drafts fill these, so an ally will do somewhat more over a whole fight
+  than the table’s matched distances say.
+- Nodens has three pictures that clearly show him, not the brief’s ten; searched for on ArtStation and the open web and
+  said on his sheet. Wikimedia Commons’ search refused (too many requests) and was left alone.
+- Five field notes are at odds with the tales (a drawn chariot and a smile, tritons as bearers, cats guarding the
+  cotter’s town, a studio kept, priests of the wrong temple who know the way); corrections are on the sheets, none made.
+
+### Phase 21a — Nodens and the tritons built (2026-12-24)
+
+- The author, 2026-12-24: “why no trident for nodens ?”, and, told that it is Neptune’s in the tale, “leave it out, all
+  accepted, start nodens and the tritons”. The twelve decisions stand as written; 21a alone was built.
+- The picks end where the blow does. The paper’s let an ally strike from further than its blow came (Nodens’s bellow
+  from 6 m, his ring from 9, the triton’s tune from 5.2): measured in the game with their capsules, and drawn in
+  (`data/allyMoves.ts`). `tests/allyMovesets.test.ts` holds it, with a blow at every distance out to 16 m.
+- An ally’s cry touches nobody’s mind, so none of the sixteen has a `sanity` or an effect; the same test holds that.
+- Their body fields were taken for the ridden shell and the tail before the author has seen the models (Nodens’s radius
+  0.58 → 0.96 m, `hover` for the tritons, no footfall or print for either: `AFLOAT`). So the sprites, drawn until then,
+  stand a little wide and go without a sound. The fight with Nyarlathotep sets him down with 1 m clear, not 0.8.
+- The triton’s own fluke was kept and widened by a third, the better joined of the two; the part made for it is unused.
+- The scallop’s lower valve was laid again along its own ribs, read off Tripo’s surface: any reducing kept its barnacles
+  and lost its ribs. The flames in Nodens’s hair are drawn in code: they are light, not a part of a body.
+- Hair, beard, moustache and flames are `LOOSE_PARTS`: the locks lie on the breast and on each other as wet hair does,
+  said by the self-hit pass and never a fault (the author’s rule for loose things, 2026-12-20). A dolphin’s tail was a
+  real fault, through the shell on a full stroke, and is kept from it on every frame (`nodens_tails.py`).
+- The triton’s far blow was the thrown `conch`; it is a `blast` of air and spray, dull grey-blue, since in its caster’s
+  own light it blazed like a flare. Nodens’s beam is gold ribbons, no longer the prism’s colours, which are
+  Nyarlathotep’s and Zkauba’s. They leave the palm he turns outward (`BEAM_FROM`: a point of a model that its beams are
+  seen to leave by) and stay in it as his arm is driven back; the blow’s own line still runs from his axis.
+- **Both wear Tripo’s own textures** (the author’s rule of 2026-12-24, given while these were being painted: the original
+  textures, brought down and baked, on every model; one look over a model’s parts; true to the tale; the game’s light alone).
+  Their first pages kept only the textures’ lights and darks and laid colours chosen here over them; those are gone.
+  `swim_page.py` reads each piece’s own colour on the side that faces the same way, evens out the light painted into it, and
+  brings each piece to one lightness and cast with a gain for each channel. Old and new were compared in the game.
+- What the gains do: Nodens’s flesh came a cold blue-grey, which the moon makes blue, and goes most of the way to the warmth
+  of the shell and the locks; the triton’s tail is held to steel and navy, which the moon made a loud blue; both shells are
+  brought down, or the lantern bleaches them.
+- The scallop’s inside is levelled apart from its crust: as pale as generated, its bowl lay open to the moon and burned
+  white in every blow.
+- What is still laid on: the flames, which are light; a stain of weed and wet toward the ends of the “weedy locks”, through
+  which the hank’s own strands show; the triton’s two eyes, a texel or two each. The scales that thin out over the triton’s
+  hip, where Tripo stopped the tail in a line, are its own texels carried up.
+- The cloth about Nodens’s hips is his body’s own surface, so a hand laid on it is measured against it (`CLOTH`).
+- The triton’s idle is ten seconds, and the last three are quiet: he had played with the shell the whole loop, and the
+  hurt shape, one middle pose, stood where his hands never were.
+- Nodens has nothing a killing cut takes: his gore was `none` before (`data/gore.ts`), and he sinks whole.
+  `tests/modelGore.test.ts` asked a part of every body without a death of its own; it leaves out those whose gore is none.
+- Both stay voiceless, as they were: only their blows sound, all from sounds already in the game. No recording was made.
+- Two field notes were corrected in the four languages, as the sheets proposed. No recorded line changed.
+
 ### Phase 17 on paper — Mu & R’lyeh (2026-12-21)
 
 - "Phase 17" read as the next realm of the programme after the Dreamlands (CREATURE_MODELS §15, `regions.ts`), and opened as
@@ -6212,3 +6280,77 @@ Shapes, weights and clips did not change.
 
 ### The trunk merged into Phase 20 again (2026-12-24)
 The remodelled Yithian and Dunwich Horror, and the other branch's repainting with 57 pages put back. Only this file and docs/MAP.md conflicted; both sides are kept, the trunk's first.
+
+### Phase 21b — the old general of Ulthar and Pickman built (2026-12-24)
+
+- The author: “21b”, and while it was being built, “automatically continue with the remaining models when finished”: 21c and 21d
+  follow without being asked for. Nothing in either message approves a model’s look, so all four allies built are still drawn as
+  their sprites in play, and as models under `?models`, `?spawn` and `?bestiary`.
+- **Tripo’s highlights stay** (the author’s rule, the same day: “I actually liked all the highlights”). Neither page is evened or held
+  down. What is put right is hue where the tale contradicts it: the generator had lit Pickman from a cold sky, and by moon the
+  blue-white of it made him a white thing beside the ghoul. Those places take the olive of the rest of him, each as light as it
+  was, and he keeps his own colour by moon to the share of the game’s other olive bodies (`creatureFx.ts`, 0.1). His page is as bright as
+  the deep one’s, which the author kept. 21a’s two pages were evened before the rule was read rightly; they wait for the author.
+- **Picks end where the blow does** (as 21a’s): the general’s spring 1.6–5.3 (5.5 on paper) and leap 3–8.1 (8.5), Pickman’s butt 0–2.1
+  (2.4). The general’s cuffs are turned about: by the game’s bearings a negative arc is the creature’s own left, and the left paw
+  comes from the left.
+- The thrown javelin leaves from its own point, 1.62 m before him at 1.6 m up (`bolts.at`), where the clip has let go of it.
+- **Two new looks of marked ground**, as the sheets asked: `cats`, the town’s small cats leaping in from outside the ring in the
+  tale’s six coats (“black, grey, striped, yellow, and white”, and the general’s brown), and `javelin`, which falls out of the dark
+  and stands in the ground a moment. Neither shakes the ground or scars it.
+- Neither body needed a second Tripo part: the ears, tail and hands were good as they came. The general’s tail was short and is grown
+  by a half along its own line. Pickman was asked for half-hooved feet four times and given toes; his foot bends as a hoof
+  does, and the toes stay, because the rest of him was the best of the four.
+- His hands are found, not keyed: a javelin’s point is brought to its place by the whole arm within a man’s wrist (`pickman_hold.py`).
+  The two fists of the lever are kin to the shaft for the self-hit pass, since both are closed on it.
+- What a blade takes off Pickman is his head, ears, arms and legs. Neither the jaw nor the whole of him over the hips is among them:
+  the one left a hole in his face, and the other, cut on a slope, rocked on its two shoulders and never lay still.
+- His idle holds the one watching pose for most of its ten seconds: with the glances and the shift of the javelin as close together as
+  they first were, the shape the blows are read against was nobody’s in particular (`tests/hurtShapes.test.ts`).
+- Both stay with the voices they had. Their blows sound from sounds already in the game; no recording was made. Two field notes were
+  corrected in the four languages, as the sheets proposed.
+
+### Phase 21c — the priests Nasht and Kaman-Thah built (2026-12-24)
+
+- Built on the author’s “automatically continue with the remaining models when finished”. Drawn as their sprite in play until
+  the look is approved, as the other allies are.
+- **One body, two men.** The game knows one capsule, one bar of health and one death. The model is two skeletons in one file,
+  each solved in his own frame, so either can turn, kneel or be struck without the other.
+- **Tripo’s highlights stay** on both men and on the crowns. Kaman-Thah came pale and his robe violet: his skin takes Nasht’s
+  brown and his robe the walnut asked for, each place as light as it was. The two takes of the crown are brought to one red.
+- **Their whites are let down as a whole**, not evened: wool, beards and linen came as white as paper, and the moon burnt
+  them out, folds and all. Each is brought in one measure to the lightness of the game’s other pale cloth, so its own
+  highlights show. Kaman-Thah’s hands came lighter than his face, and are brought to it. By moon they keep most of their own
+  colour (tone share 0.2, `creatureFx.ts`).
+- **Their shins stop 25 cm above the ground**, under the skirts, which never lift so far: longer, they showed through the cloth.
+- **One root for two bodies**: the game asks one root of a model’s parts, so what both stand on is told as Nasht’s.
+- **The crowns have no curl.** Neither take of the pshent had one, and the third try was refused for want of credits on the
+  service. No part is modelled in code, so it is left out and said on the sheet.
+- **Folded arms ride the breast** (`ride<side>`, `priests_rig.py`): hands kept in the sleeves are placed from the chest and not
+  from the ground, so a bow or a stride no longer puts them through the belly, and what swings is only the little they lag.
+- The four palms are picked from 0 to 3.3 m, where they reach, not to 4 as on paper. The fire of their step is the game’s own.
+- Where the two take hold of one another they touch: Nasht’s hand lies on Kaman-Thah’s sleeve as he is rocked, and at the end
+  Kaman-Thah kneels against him. The death is not held to the self-hit gate (the author’s rule of 2026-12-20).
+- They bleed nothing, as before (`gore.ts`), and their blows sound from sounds already in the game; no
+  recorded line changed. The figure that speaks in the cavern
+  (`src/render/npcFigures.ts`) keeps its staff until the model stands there.
+- `tests/modelDrapeBuilt.test.ts` read only a model's first garment; it now judges every one, since the priests are two robed men in one model. Both robes keep their legs in every clip.
+
+### Phase 21d — the Yithian archivist built, and Phase 21 with him (2026-12-24)
+
+- Built on the author’s “automatically continue with the remaining models when finished”. Drawn as his sprite in play until the look
+  is approved, as the other allies are.
+- **He is the remodelled Yithian** (PR #481), by import: its pieces, its laying, its page, its solver. Nothing of the Yithian’s is
+  changed, so a later change to it reaches him at his next build. He takes its budget (10,920 / 4,900 / 2,000 triangles, and
+  his things on top: 13,323 / 6,082 / 2,556; a 512 px page) and not the 5,000 and 256 of his sheet: the two stand in one realm, and
+  he would have looked the poorer copy.
+- **Nothing was generated for him.** Tripo refused the first of his four pieces: the account’s credits had run out. Rather than model
+  them in code (the author’s rule: extra parts are Tripo’s) each is cut from a Tripo piece already made for another creature. If the
+  author wants a satchel, a case and a mirror of his own, the prompts stand on his sheet.
+- **The two arcs of his remark are swapped** from the paper: the nipper on his left strikes in from the left, the case on his right from the right.
+- **His blows are picked from where they come to.** The sheet’s ranges were longer than the blows at his scale
+  (`tests/allyMovesets.test.ts`): 1.9 m for the nip and the case, 2 for the remark, 2.5 for the reach, and the glint from 2.4.
+- **He throws a shape of his own**, `glint`: he threw the coil of lightning of his soldiers’ weapon, and he has no weapon. A hard
+  point, the thin round of the glass, four fine rays, in a reading lamp’s yellow. The Yithian keeps `helix`.
+- **He steps aside bowed over the case.** Drawn in like the Yithian’s, the clip was the Yithian’s (`tests/creatureModels.test.ts`).
+- **The case is let down to a darker grey** than Tripo’s steel: the moon burnt half of it white and its figures with it. Its highlights stand.

@@ -184,27 +184,27 @@ export const ES_CREATURESLAST: StoryTable = {
   nodens: {
     "Nodens": "Nodens",
     "The Strange High House in the Mist": "La extraña casa alta en la niebla",
-    "Nodens, Lord of the Great Abyss, who drives a chariot of a great shell drawn by dolphins and wears a smile that is not for you. A friend of Earth's gods, and old.": "Nodens, Señor del Gran Abismo, que conduce un carro hecho de una gran concha tirado por delfines y luce una sonrisa que no es para ti. Amigo de los dioses de la Tierra, y antiguo.",
+    "Nodens, hoary and primal, Lord of the Great Abyss, who rides in a great shell balanced on the backs of dolphins. The night-gaunts bow to him, and not to Nyarlathotep. He once held out a wizened hand to a philosopher at a high window.": "Nodens, canoso y primigenio, Señor del Gran Abismo, que viaja en una gran concha sostenida sobre lomos de delfines. Los descarnados nocturnos se inclinan ante él, y no ante Nyarlathotep. Una vez tendió una mano marchita a un filósofo, en una alta ventana.",
   },
   tritons: {
     "Tritons of Nodens' Court": "Tritones de la corte de Nodens",
     "The Strange High House in the Mist": "La extraña casa alta en la niebla",
-    "The tritons of Nodens' court, who blow their curled conches on the Kingsport cliffs when his chariot comes. Bearers, not warriors. It is the first time anyone has asked them.": "Los tritones de la corte de Nodens, que soplan sus caracolas retorcidas en los acantilados de Kingsport cuando llega su carro. Portadores, no guerreros. Es la primera vez que alguien se lo pide.",
+    "The sportive tritons of Nodens' train. Their conches gave weird blasts when he came to the strange high house in the mist, and the tunes, they say, were learned from the Elder Ones.": "Los tritones juguetones del séquito de Nodens. Sus caracolas lanzaron extraños toques cuando él llegó a la extraña casa alta en la niebla, y las melodías, dicen, las aprendieron de los Antiguos.",
   },
   cats_of_ulthar: {
     "Cats of Ulthar": "Gatos de Ulthar",
     "The Cats of Ulthar": "Los gatos de Ulthar",
-    "The cats of Ulthar, who have stood between the town and its enemies since the cottager and his wife. They will not hurt you if you have not hurt them.": "Los gatos de Ulthar, que se interponen entre el pueblo y sus enemigos desde el viejo labriego y su mujer. No te harán daño si tú no se lo has hecho.",
+    "The cats of Ulthar, where no man may kill a cat. The old cotter and his wife did, until the night there was not a cat to be found in the town. They remember a kindness as long as an injury.": "Los gatos de Ulthar, donde ningún hombre puede matar a un gato. El viejo labriego y su mujer lo hacían, hasta la noche en que no se encontró un solo gato en el pueblo. Recuerdan una bondad tanto tiempo como una ofensa.",
   },
   pickman: {
     "Richard Upton Pickman": "Richard Upton Pickman",
     "Pickman's Model": "El modelo de Pickman",
-    "Richard Upton Pickman, painter of Boston, who disappeared and came back as one of the things he painted. Good company, in his way, and keeps a fine studio.": "Richard Upton Pickman, pintor de Boston, que desapareció y volvió convertido en una de las cosas que pintaba. Buena compañía, a su manera, y tiene un estudio magnífico.",
+    "Richard Upton Pickman, painter of Boston, who is now one of the things he painted. He sits on a gravestone stolen from the Granary Burying Ground, commands a good many ghouls, and still remembers a little English.": "Richard Upton Pickman, pintor de Boston, que ahora es una de las cosas que pintaba. Se sienta en una lápida robada del Granary Burying Ground, manda a un buen número de gules y todavía recuerda un poco de inglés.",
   },
   nasht_kaman_thah: {
     "Nasht & Kaman-Thah": "Nasht y Kaman-Thah",
     "The Dream-Quest of Unknown Kadath": "La búsqueda onírica de la desconocida Kadath",
-    "Nasht and Kaman-Thah, priests of Ulthar's Temple of the Elder Ones, who know the way to the Onyx Castle and will say if asked politely, and in the right order.": "Nasht y Kaman-Thah, sacerdotes del Templo de los Antiguos de Ulthar, que conocen el camino al castillo de ónice y lo dirán si se les pregunta con educación, y en el orden correcto.",
+    "Nasht and Kaman-Thah, the bearded priests of the cavern of flame, at the foot of the seventy steps. They will tell you that no man knows where unknown Kadath lies, and that to look for it will be the death of your soul.": "Nasht y Kaman-Thah, los barbudos sacerdotes de la Caverna de la Llama, al pie de los setenta escalones. Te dirán que ningún hombre sabe dónde se halla la desconocida Kadath, y que buscarla será la muerte de tu alma.",
   },
   algol_light_being: {
     "The Brother of Light": "El Hermano de Luz",

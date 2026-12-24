@@ -129,7 +129,12 @@ def build_mesh(mod, work, alt=None):
         bi[shared, 0], bi[shared, 1] = two[shared, 0, 0], two[shared, 1, 0]
         bw[shared, 0], bw[shared, 1] = two[shared, 0, 1], two[shared, 1, 1]
         owner[rigid] = fix[rigid]
-        ao = 0.5 + 0.5 * mesh_ops.occlusion(p, smooth, tris)  # (half of it: the texture carries its own shade, and the game's lights the rest)
+        open_ = mesh_ops.occlusion(p, smooth, tris)
+        if getattr(mod, 'SHADED_CARRIED', False):  # (a body carried far from how it was made, its arms folded: what is open to the light as made or as carried is not dark in the other)
+            rot, pos, _ = mod.solve(sk, mod.base(sk))
+            seen = sk.skin(p, bi, bw, sk.skin_matrices(rot, pos))
+            open_ = np.maximum(open_, mesh_ops.occlusion(seen, mesh_ops.normals(seen, tris), tris))
+        ao = 0.5 + 0.5 * open_  # (half of it: the texture carries its own shade, and the game's lights the rest)
         ao[rigid] = np.maximum(ao[rigid], 0.75)
         source, uv, out_tris = mesh_ops.split_corners(p, tris, cuv)
         lods.append({'pos': p[source], 'nrm': smooth[source], 'uv': uv, 'ao': ao[source], 'bi': bi[source], 'bw': bw[source],
@@ -238,9 +243,9 @@ def main():
         'anchors': [{'name': n, 'bone': sk.index(b), 'at': [round(float(v), 5) for v in np.add(at, shift)] if shift.any() else list(at)} for n, (b, at) in mod.ANCHORS.items()],
         'chains': [{**c, 'bones': [sk.index(b) for b in c['bones']]} for c in getattr(mod, 'CHAINS', [])],
     }
-    if hasattr(mod, 'DRAPE'):  # a long garment hung as cloth (drape.py; render/models/modelDrape.ts)
-        d = mod.DRAPE
-        meta['drapes'] = [{**d, 'columns': [[sk.index(b) for b in c] for c in d['columns']], 'legs': [sk.index(b) for b in d['legs']]}]
+    if hasattr(mod, 'DRAPE'):  # a long garment hung as cloth (drape.py; render/models/modelDrape.ts), or a list of them (two robed men in one body)
+        worn = mod.DRAPE if isinstance(mod.DRAPE, list) else [mod.DRAPE]
+        meta['drapes'] = [{**d, 'columns': [[sk.index(b) for b in c] for c in d['columns']], 'legs': [sk.index(b) for b in d['legs']]} for d in worn]
     if mod.PLAN == 'swarm':  # how many fill the swarm's capsule, how they scatter, each one's place and phase (render/models/modelSwarm.ts)
         meta['members'] = mod.MEMBERS
     if hasattr(mod, 'CADENCE'):  # the most gait cycles a second it is played at (render/models/modelPlayer.ts): past it a small body's feet glide

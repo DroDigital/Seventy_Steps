@@ -5,6 +5,7 @@
  * picture by whole texels (shaders/skin.ts, data/creatureFx.ts MIND_SLIP). Pure: no Three.js.
  */
 
+import { BEAM_FROM } from '../../data/beamStyles';
 import { MIND_SLIP } from '../../data/creatureFx';
 import type { EntityDef } from '../../data/schema';
 import type { CreatureModel, ModelAnchor } from './modelFormat';
@@ -46,6 +47,16 @@ export function gazeOf(model: CreatureModel, mats: Float32Array, out?: { x: numb
   if (!three) return undefined;
   const at = out ?? three.map(() => ({ x: 0, y: 0, z: 0 }));
   three.forEach((a, i) => pointOn(mats, 0, a.bone, a.at, at[i]));
+  return at;
+}
+
+/** Where the point of a body drawn as `model` that its beams leave by is now (data/beamStyles.ts `BEAM_FROM`): undefined for a model with none. */
+export function beamOf(model: CreatureModel, mats: Float32Array, out?: { x: number; y: number; z: number }): { x: number; y: number; z: number } | undefined {
+  const name = BEAM_FROM[model.id];
+  const a = name && model.anchors.find((n) => n.name === name);
+  if (!a) return undefined;
+  const at = out ?? { x: 0, y: 0, z: 0 };
+  pointOn(mats, 0, a.bone, a.at, at);
   return at;
 }
 

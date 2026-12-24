@@ -16,6 +16,7 @@ import { LANDS } from './audio/impact';
 import { isQuiet } from './attackLook';
 import { createBlowKit } from './blowKit';
 import { createCasts } from './foeCast';
+import type { PointOf } from './gazes';
 import { blowFor, createFoeCtx, freshTrack, type Track } from './foeCtx';
 import { createCrowd, type Crowd } from './foeCrowd';
 import { createStrikes } from './foeStrike';
@@ -28,8 +29,9 @@ export interface FoeFx {
   crowd: Crowd;
 }
 
-/** What a test may stand in: the blow each creature draws, the dice, the crowd. */
+/** What a test may stand in: the blow each creature draws, the dice, the crowd; and where a body drawn as its model has the point its beams leave by. */
 export interface FoeFxOptions {
+  mouth?: PointOf;
   blows?: (who: string) => FoeBlow;
   rng?: () => number;
   crowd?: Crowd;
@@ -43,7 +45,7 @@ export function createFoeFx(g: Game, fx: Particles, ground: GroundFx, o: FoeFxOp
   const crowd = o.crowd ?? createCrowd();
   const ctx = createFoeCtx(g, fx, ground, kit, crowd, o.blows ?? blowFor);
   const strikes = createStrikes(ctx);
-  const casts = createCasts(ctx);
+  const casts = createCasts(ctx, o.mouth);
   const enemy = (id: number): boolean => id !== g.player.id && c.combatant.get(id)?.faction === 'enemy';
   const tracks = new Map<number, Track>();
 

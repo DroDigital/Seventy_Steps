@@ -458,3 +458,37 @@ now. Of every other model it means what it says.
   relief of its face is read, to press the cloth; none rigged by Tripo), their cutting and joining, the nimbus, the
   light, skeleton, weights, clips, blows, paint and hurt bake made in this repository
   (docs/creature_models/umr_at_tawil.md).
+- `nodens.s7m` (Phase 21a, 2026-12-24): Nodens, his shell, one dolphin and one lock of hair generated with Tripo AI on the
+  author's account from the sheet's prompts (text to model; god task 01a2a735-ee77-7efb-9708-01b11e4ac6e2, gen `a2`, GLB export
+  task 01a2a737-aed3-7dec-afbf-202b678135fa; shell task 01a2a732-643f-7de8-8a5b-ecf5b62ade0d, part `p1`, GLB export task
+  01a2a735-5107-78be-bb71-4c2c338c1314, its lower valve laid again along its own ribs; dolphin task
+  01a2a732-67f3-7d02-afb8-17657a9ee1ac, part `p1`, GLB export task 01a2a733-a52d-7d2e-9239-77040b94a2df, laid twice; lock task
+  01a2a736-abb0-7dc7-b78f-6dcf0cd7a072, part `p2`, GLB export task 01a2a737-ebe8-77fa-90a1-d1082406f17a, laid twelve times; none
+  rigged by Tripo), worn in Tripo's own textures, baked and evened here; their joining, the flames, skeleton, weights, morphs, clips,
+  blows and hurt bake made in this repository (docs/creature_models/nodens.md).
+- `tritons.s7m` (Phase 21a, 2026-12-24): a triton of Nodens's court and his conch generated with Tripo AI on the author's account
+  from the sheet's prompts (text to model; body task 01a2a732-39b9-7c6f-a0ad-1ebf1b8a0a01, gen `a1b`, GLB export task
+  01a2a733-a2b5-72ee-acdd-e0a6308a8efa; conch task 01a2a732-b15a-7d68-adb2-c83604407a4f, part `p1`, GLB export task
+  01a2a735-5363-7761-aadf-9748fa62be0c; none rigged by Tripo), worn in Tripo's own textures, baked and evened here; its hip evened and its
+  fluke widened, its skeleton, weights, morphs, clips, blows and hurt bake made in this repository (docs/creature_models/tritons.md).
+- `cats_of_ulthar.s7m` (Phase 21b, 2026-12-24): the old general of Ulthar's cats generated with Tripo AI on the author's account from
+  the sheet's prompt (text to model; task 01a2a8a9-f01f-7d8d-a2fc-b5ea2c247e90, gen `a2`, GLB export task
+  01a2a8ad-45bb-7022-a68f-f78ee25e3e16; not rigged by Tripo), worn in Tripo's own texture, baked here; stood square, its tail
+  grown, its skeleton, weights, morph, clips, blows and hurt bake made in this repository (docs/creature_models/cats_of_ulthar.md).
+- `pickman.s7m` (Phase 21b, 2026-12-24): Richard Upton Pickman generated with Tripo AI on the author's account from the sheet's
+  prompt (text to model; task 01a2a8ae-e7aa-77c7-8f7b-2dfeb29769fc, gen `a4`, GLB export task
+  01a2a8b1-66ad-7889-81e0-0132dcb522a9; not rigged by Tripo), and the javelin the man of Leng's spear (above); worn in Tripo's
+  own textures, baked here; its fingers and jaw parted, its skeleton, weights, clips, blows and hurt bake made in this repository
+  (docs/creature_models/pickman.md).
+- `nasht_kaman_thah.s7m` (Phase 21c, 2026-12-24): the priests Nasht and Kaman-Thah generated with Tripo AI on the author's account
+  from the sheet's prompts (text to model; Nasht task 01a2a91d-5812-7101-a451-d741847268a4, gen `nasht-a2`; Kaman-Thah task
+  01a2a91d-5bac-705f-8d72-35b914e876eb, gen `kaman-a2`; their crowns of two takes, tasks 01a2a919-8060-7ead-b806-f3f136ac65a1
+  and 01a2a91d-5f15-7e5d-ad99-ca6f34a213ce; not rigged by Tripo), worn in Tripo's own textures, baked here; sleeves, beards and
+  robes parted, their skeletons, weights, clips, blows and hurt bake made in this repository
+  (docs/creature_models/nasht_kaman_thah.md).
+- `yithian_archivist.s7m` (Phase 21d, 2026-12-24): the body is the Yithian's own eight pieces (`yithian.s7m`, above); what he carries is cut here from
+  pieces generated with Tripo AI on the author's account for other creatures' sheets, in their own textures: the satchels and straps from Simon Orne's
+  body (model 01a2526a-cd0e-7cc5-a7d2-b74763a51dfd), the cases from the Yekubian's box (01a29e63-9379-7bc5-b285-0f53a79a73fb), the mirror and wheels
+  from Hastur's clasp (01a2a06c-5082-74da-95a4-d59d9c579e3e), the rods and the pen from the Man-Lizard's tube
+  (01a29e63-4acf-73ae-9de9-0acf362d56b9); his skeleton, weights, clips, blows and hurt bake made in this repository
+  (docs/creature_models/yithian_archivist.md).

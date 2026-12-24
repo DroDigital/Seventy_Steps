@@ -10,7 +10,7 @@ export const SHOT_FORMS = [
   // the fallbacks: a creature with no shot of its own
   'shard', 'glob',
   // the sea
-  'fish', 'conch', 'bubbles', 'gout',
+  'fish', 'blast', 'bubbles', 'gout',
   // flesh, ichor, slime
   'ooze', 'eyeglob', 'viper', 'fang', 'venom', 'hand', 'pod', 'bone',
   // eyes and faces
@@ -20,7 +20,7 @@ export const SHOT_FORMS = [
   // things a sorcerer made or kept
   'page', 'flask', 'phial', 'urn', 'salts', 'chainlink', 'coin', 'cipherhook', 'cipherfork', 'ciphereye', 'brand',
   // what a standard enemy throws (2026-12-02, Phase 3: its own blows, data/foeMovesLesser.ts)
-  'masonry', 'cranium', 'lantern', 'carrion', 'loam', 'ichor', 'ice', 'blister', 'sandstone', 'canopic', 'squall', 'lozenge', 'paving', 'splinter', 'fieldstone', 'javelin', 'muck', 'meander', 'flame', 'menhir', 'slime', 'nitre', 'blowdart', 'spark',
+  'masonry', 'cranium', 'lantern', 'carrion', 'loam', 'ichor', 'ice', 'blister', 'sandstone', 'canopic', 'squall', 'lozenge', 'paving', 'splinter', 'fieldstone', 'javelin', 'muck', 'meander', 'flame', 'menhir', 'slime', 'nitre', 'blowdart', 'spark', 'glint',
   // shapes of the night
   'crescent', 'note', 'ripple', 'skirl', 'tone', 'ankh', 'poppy', 'sign', 'tablet',
 ] as const;
@@ -37,13 +37,14 @@ export interface ShotChoice {
 const one = (f: ShotForm): ShotChoice => ({ bolt: f, lob: f });
 
 /**
- * By roster id, with the tale it comes from. The same three words are kept for a kin: the Archivist throws what the Yithians do.
+ * By roster id, with the tale it comes from.
  * A creature not named here throws a `shard`, or a `glob` if it spits (render/shotLook.ts).
  */
 export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   // the sea (Innsmouth, the Dream-Quest)
   deep_one: one('gout'), // sea-water from the wide mouth, as its Mother's (2026-12-07, Phase 9: invented, kin to hers)
-  tritons: one('conch'), // Nodens' tritons blow conches; here the shell is flung
+  tritons: { ...one('blast'), hues: { triton_blast: [0.36, 0.46, 0.5] } }, // "the conches of the tritons gave weird blasts": a knot of blown air and spray, in the spray's own dull grey: in its caster's light it blazed (2026-12-24, Phase 21; it was the shell itself, flung)
+  nodens: { hues: { nodens_ribbons: [1, 0.78, 0.36] } }, // his "ribbons of light", in the gold of the "tongues of dim gold flame" in his beard (2026-12-24, Phase 21; it was his faction's blue)
   gnorri: { bolt: 'meander', lob: 'bubbles', hues: { gnorri_stone: [0.38, 0.49, 0.41], gnorri_brine: [0.4, 0.55, 0.44] } }, // a block of its "singular labyrinths", a meander cut round it (2026-12-21, Phase 16b; the throw invented, fitting), and brine and froth, three bubbles of it that cling: stone and sea-water in their own dull colours, since in their caster's light they flew as lamps (as the bhole's slime and the gug's stone)
   mother_hydra: one('gout'), // sea-water from her wide mouth: a gout of it, foam at its head and drops strung out behind (2026-12-07: it was a tangle of kelp and tendrils, which the tale has not)
   // the slime and the flesh
@@ -65,6 +66,7 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   night_gaunt: one('fieldstone'), // a stone let fall from the paw as it climbs: a rough grey fieldstone, lichen on its crown (2026-12-21, Phase 16a; invented, fitting)
   moon_beast: one('javelin'), // the moon-beasts' slaves bear spears; the beast throws one of their javelins, an iron head on a shaft (2026-12-21, Phase 16a; invented, fitting)
   man_of_leng: { bolt: 'javelin', lob: 'brand' }, // the Men of Leng's iron javelin, and the torch it lobs, which burns where it lands (2026-12-21, Phase 16a: "torches", The Dream-Quest)
+  pickman: { ...one('javelin'), hues: { pickman_javelin: [0.4, 0.41, 0.44] } }, // "the scattered spears and javelins he had observed" (The Dream-Quest): one of the moon-beasts' iron javelins, thrown, in its own dull iron (2026-12-24, Phase 21b)
   ghoul: one('bone'), // what a ghoul's larder leaves: a thigh bone clawed from the grave's dirt, a clod still on it (2026-12-02, its own blows: data/foeMoves.ts)
   thousand_young: one('ichor'), // the Goat's brood retches a black gout of its ichor, strung out behind (2026-12-08, Phase 11; the retch invented, fitting)
   martense_degenerate: one('loam'), // "the narrow burrow", "Molehills": a clod of its burrow's loam, stones bedded in it (2026-12-08, Phase 11; the throw invented, fitting)
@@ -83,7 +85,7 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   yog_sothoth: one('globes'), // "a congeries of iridescent globes"
   elder_thing: one('pentastar'), // the five-pointed head
   yithian: one('helix'), // the Great Race's tubular weapons: a coil of lightning
-  yithian_archivist: one('helix'),
+  yithian_archivist: { ...one('glint'), hues: { archive_thought: [0.9, 0.82, 0.56] } }, // "The central mirror was circular and convex": one hard round glint off it, in the yellow of a reading lamp (2026-12-24, Phase 21d; it was his soldiers' coil of lightning, and no weapon of theirs is his)
   flying_polyp: one('squall'), // compressed twisting air-shear loosed from its whistling siphon ("control and military use of great winds"; 2026-12-17, Phase 14b)
   venusian_man_lizard: { ...one('blowdart'), hues: { eryx_dart: [0.46, 0.52, 0.3] } }, // "swords and poison darts": a thin sliver of wood, its head wet and green, a tuft of down behind (2026-12-22, Phase 18a: it was a shard of the crystal they pray to and never use)
   great_ones: { ...one('crag'), hues: { greatones_glance: [1, 0.5, 0.22] } }, // gods of the earth throw its stone; their look is the sunset's fire on Ngranek (2026-12-22, Phase 16d)
@@ -96,7 +98,7 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   whisperer: one('ripple'), // a voice's ripple: the pulse its hand points, the speech machine's three words (2026-12-14, Phase 12: it was Akeley's wax cylinder)
   terrible_old_man: one('coin'), // the old Spanish gold he sold for the things that he feared
   zkauba: { ...one('cipherhook'), among: ['cipherhook', 'cipherfork', 'ciphereye'] }, // the Silver Key is "covered from end to end with hieroglyphs of the most bizarre description": its signs, cut out of light, no two in a row the same (2026-12-23, Phase 19a: it was a small key each, and he has the one and never lets it go)
-  nasht_kaman_thah: one('brand'), // the torches of the Cavern of Flame
+  nasht_kaman_thah: { ...one('flame'), hues: { nasht_flame: [1, 0.72, 0.34] } }, // "whose cavern-temple with its pillar of flame lies not far from the gates of the waking world": a tongue of that pillar (2026-12-24, Phase 21c; it was a torch, and the tale gives them none)
   // the night
   lilith: one('crescent'), // the Black Moon
   zann_window_thing: one('note'), // a note of the viol that held it back

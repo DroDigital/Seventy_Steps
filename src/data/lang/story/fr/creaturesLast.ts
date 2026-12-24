@@ -184,27 +184,27 @@ export const FR_CREATURESLAST: StoryTable = {
   nodens: {
     "Nodens": "Nodens",
     "The Strange High House in the Mist": "L'Étrange Maison haute dans la brume",
-    "Nodens, Lord of the Great Abyss, who drives a chariot of a great shell drawn by dolphins and wears a smile that is not for you. A friend of Earth's gods, and old.": "Nodens, Seigneur du Grand Abîme, qui conduit un char fait d'un grand coquillage tiré par des dauphins, et porte un sourire qui n'est pas pour vous. Un ami des dieux de la Terre, et ancien.",
+    "Nodens, hoary and primal, Lord of the Great Abyss, who rides in a great shell balanced on the backs of dolphins. The night-gaunts bow to him, and not to Nyarlathotep. He once held out a wizened hand to a philosopher at a high window.": "Nodens, chenu et primordial, Seigneur du Grand Abîme, qui va dans un grand coquillage posé sur le dos de dauphins. Les maigres bêtes de la nuit s'inclinent devant lui, et non devant Nyarlathotep. Il tendit un jour une main flétrie à un philosophe, à une haute fenêtre.",
   },
   tritons: {
     "Tritons of Nodens' Court": "Tritons de la cour de Nodens",
     "The Strange High House in the Mist": "L'Étrange Maison haute dans la brume",
-    "The tritons of Nodens' court, who blow their curled conches on the Kingsport cliffs when his chariot comes. Bearers, not warriors. It is the first time anyone has asked them.": "Les tritons de la cour de Nodens, qui soufflent dans leurs conques torses sur les falaises de Kingsport quand vient son char. Des porteurs, non des guerriers. C'est la première fois que quelqu'un le leur demande.",
+    "The sportive tritons of Nodens' train. Their conches gave weird blasts when he came to the strange high house in the mist, and the tunes, they say, were learned from the Elder Ones.": "Les tritons folâtres du cortège de Nodens. Leurs conques jetèrent d'étranges appels quand il vint à l'étrange maison haute dans la brume, et leurs airs, dit-on, furent appris des Anciens.",
   },
   cats_of_ulthar: {
     "Cats of Ulthar": "Chats d'Ulthar",
     "The Cats of Ulthar": "Les Chats d'Ulthar",
-    "The cats of Ulthar, who have stood between the town and its enemies since the cottager and his wife. They will not hurt you if you have not hurt them.": "Les chats d'Ulthar, qui se tiennent entre la ville et ses ennemis depuis le vieux paysan et sa femme. Ils ne vous feront pas de mal si vous ne leur en avez pas fait.",
+    "The cats of Ulthar, where no man may kill a cat. The old cotter and his wife did, until the night there was not a cat to be found in the town. They remember a kindness as long as an injury.": "Les chats d'Ulthar, où nul homme ne peut tuer un chat. Le vieux paysan et sa femme le faisaient, jusqu'à la nuit où l'on ne trouva plus un seul chat dans la ville. Ils se souviennent d'une bonté aussi longtemps que d'une offense.",
   },
   pickman: {
     "Richard Upton Pickman": "Richard Upton Pickman",
     "Pickman's Model": "Le Modèle de Pickman",
-    "Richard Upton Pickman, painter of Boston, who disappeared and came back as one of the things he painted. Good company, in his way, and keeps a fine studio.": "Richard Upton Pickman, peintre de Boston, qui disparut et revint sous la forme de l'une des choses qu'il peignait. De bonne compagnie, à sa manière, et il tient un bel atelier.",
+    "Richard Upton Pickman, painter of Boston, who is now one of the things he painted. He sits on a gravestone stolen from the Granary Burying Ground, commands a good many ghouls, and still remembers a little English.": "Richard Upton Pickman, peintre de Boston, qui est maintenant l'une des choses qu'il peignait. Il est assis sur une pierre tombale volée au Granary Burying Ground, commande à bon nombre de goules, et se souvient encore d'un peu d'anglais.",
   },
   nasht_kaman_thah: {
     "Nasht & Kaman-Thah": "Nasht et Kaman-Thah",
     "The Dream-Quest of Unknown Kadath": "La Quête onirique de Kadath l'inconnue",
-    "Nasht and Kaman-Thah, priests of Ulthar's Temple of the Elder Ones, who know the way to the Onyx Castle and will say if asked politely, and in the right order.": "Nasht et Kaman-Thah, prêtres du temple des Anciens d'Ulthar, qui connaissent le chemin du château d'onyx et le diront si on le leur demande poliment, et dans le bon ordre.",
+    "Nasht and Kaman-Thah, the bearded priests of the cavern of flame, at the foot of the seventy steps. They will tell you that no man knows where unknown Kadath lies, and that to look for it will be the death of your soul.": "Nasht et Kaman-Thah, les prêtres barbus de la Caverne de la Flamme, au pied des soixante-dix marches. Ils vous diront que nul homme ne sait où se trouve Kadath l'inconnue, et que la chercher sera la mort de votre âme.",
   },
   algol_light_being: {
     "The Brother of Light": "Le Frère de lumière",

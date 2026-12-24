@@ -353,8 +353,33 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   shub_niggurath: s('whale', undefined, 'slime', 'dieSlime', 0.42, 0.5, { tentacle_burst: 'slime', shub_bleat: 'goatsWithin' }), // (2026-12-24, Phase 20b: the whale and the slime for the mass of her; the troll is gone, and her mouths' bleating, her hoofs and her young are her clips' (creatureFoley.ts))
   nyarlathotep: s('laugh', undefined, 'nyarLinen', 'nyarHowl', 0.5, 0.6, { nyar_howl: 'nyarHowl' }), // (2026-12-24, Phase 20e: the choir is gone, and the shriek: struck, there is linen; what is heard besides is his clips' (creatureFoley.ts), and his last form's cry is one howl with a hall full of people in it)
   // Allies that have a voice
-  cats_of_ulthar: s('yowl', undefined, 'yelp', 'dieMid', 1.05, 1.25),
-  pickman: s('chatter', undefined, 'yelp', 'dieMid', 0.65, 0.75),
+  // (their own blows, 2026-12-24, Phase 21b: a tick of teeth, the claws' rip, soft feet and one long yowl; and the javelin's wood, its iron, his wet snap,
+  // the whistle of the throw, which is heard as he sights, and the meep, which is heard as his head goes up)
+  cats_of_ulthar: { ...s('yowl', undefined, 'yelp', 'dieMid', 1.05, 1.25),
+    attacks: { ulthar_bite: 'click', ulthar_throat: 'snarl', ulthar_cuff: 'swipe', ulthar_cuff_2: 'rip', ulthar_cuff_3: 'flesh', ulthar_spring: 'smack', ulthar_leap: 'thud', ulthar_clan: 'yowl' },
+    tells: { ulthar_cuff: 'hiss', ulthar_spring: 'growl', ulthar_leap: 'growl', ulthar_clan: 'yowl' } },
+  pickman: { ...s('chatter', undefined, 'yelp', 'dieMid', 0.65, 0.75),
+    attacks: { pickman_butt: 'chop', pickman_lever: 'clang', pickman_gnaw: 'stab', pickman_gnaw_2: 'rip', pickman_gnaw_3: 'snap', pickman_thrust: 'stab', pickman_javelin: 'whip', pickman_meep: 'chatter' },
+    tells: { pickman_javelin: 'whisper', pickman_meep: 'chatter' } },
+  // Allies that keep quiet (2026-12-24, Phase 21: their blows alone sound). Nodens: the hand's sweep, the palm's boom, the dolphins' smack, flesh and the
+  // shell's fall, the light's hum, the bellow itself and the thunder; the light is heard to gather, the thunder to roll before it. The tritons: the
+  // tail's slap, wet, wetter and wettest, the shell's stab, the dart's thud; the conch's two notes are heard before they strike, as the lines on them say.
+  nodens: { pitch: [0.7, 0.8],
+    attacks: { nodens_hand: 'swipe', nodens_palm: 'boom', nodens_dolphins: 'smack', nodens_dolphins_2: 'flesh', nodens_dolphins_3: 'crunch', nodens_ribbons: 'choral', nodens_bellow: 'bellow', nodens_thunder: 'thunder' },
+    tells: { nodens_ribbons: 'charge', nodens_thunder: 'rumble' } },
+  tritons: { pitch: [1.05, 1.2],
+    attacks: { triton_fluke: 'swipe', triton_conch: 'stab', triton_sport: 'smack', triton_sport_2: 'splat', triton_sport_3: 'boom', triton_dart: 'thud', triton_blast: 'gust', triton_tune: 'wail' },
+    tells: { triton_blast: 'whale', triton_tune: 'whale' } },
+  // (the priests' own, 2026-12-24, Phase 21c: the flame catching as his hand opens, and its hiss; the pillar's roar out of the ground, sung up; low
+  // fire all round; the air of four palms; and what carries them)
+  nasht_kaman_thah: { pitch: [0.92, 1.02],
+    attacks: { nasht_flame: 'hiss', nasht_pillar: 'rumble', nasht_ward: 'hiss', nasht_palms: 'gust', nasht_step: 'gust' },
+    tells: { nasht_flame: 'match', nasht_pillar: 'choral', nasht_ward: 'match' } },
+  // (the archivist's own, 2026-12-24, Phase 21d: "a kind of clicking and scraping", the race's speech: a click where a nipper raps, chatter before
+  // the remark of three; the book case a thin clang, much too light for its size; the machine's wheels clicking round, and the glint)
+  yithian_archivist: { pitch: [1.08, 1.22],
+    attacks: { archive_nip: 'click', archive_case: 'clang', archive_clack: 'click', archive_clack_2: 'clang', archive_clack_3: 'clang', archive_reach: 'swipe', archive_thought: 'zap' },
+    tells: { archive_clack: 'chatter', archive_reach: 'whisper', archive_thought: 'click' } },
 };
 
 /** A creature's sounds, or undefined for one that keeps to its tier's voice (or is silent). */

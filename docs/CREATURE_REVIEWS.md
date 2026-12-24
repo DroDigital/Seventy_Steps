@@ -4993,6 +4993,198 @@ fitting” on each sheet.
 - H. P. Lovecraft, [The Other Gods](https://www.hplovecraft.com/writings/texts/fiction/og.aspx): the gods of earth on
   Hatheg-Kla (§65).
 
+# Phase 21 on paper — The allies
+
+[Standing brief](CREATURE_MODELS.md#brief-holds-for-every-phase) · [Decisions requested](#phase-21-decisions) ·
+[Sources](#phase-21-sources)
+
+**Review, 2026-12-24.** The roadmap (§15) leaves “the allies last”. There are seven; the Brother of Light has been a
+model since Phase 7. The six that are still sprites are Nodens, his tritons, the cats of Ulthar, Pickman, the priests
+Nasht and Kaman-Thah, and the Yithian archivist. I propose six model files. Phases 19 and 20 are still being built on
+branches of their own, and nothing here waits for them or touches a model, a sheet or a table of theirs. This section
+stands before Phase 17’s and not at the end only because Phase 20’s branch appends there.
+
+## Where the bodies have to work
+
+| Place | Encounters to check |
+|---|---|
+| Kingsport Cliffs, Providence | Nodens at (472,48) and one triton at (416,40), in the open, both falling in beside the investigator. The two are seen together. See [§83](creature_models/nodens.md), [§84](creature_models/tritons.md). |
+| The hall of the Black Pharaoh | Nodens called to the fight with Nyarlathotep, 2–4 m from the investigator, once met (`signatures/nyarlathotep.ts`). Among twelve columns and eight giants, beside a god in a lit crown. |
+| Ulthar, on the road to Kadath | The general in the hall `ulthar`; a cat from Saturn next door in `cats_lane`; small-life cats in the streets. See [§85](creature_models/cats_of_ulthar.md). |
+| The Vaults of Zin | Pickman in the hall `zin`, with gugs and ghasts on one side and ghouls further on, above Koth. See [§86](creature_models/pickman.md). |
+| The Cavern of Flame | The priests in their place in `cavern`, who speak, and whose word opens the way down. See [§87](creature_models/nasht_kaman_thah.md). |
+| The Archives of Pnakotus | The archivist in the hall `reading`, with Yithians in the rooms around. See [§88](creature_models/yithian_archivist.md). |
+| Everywhere after | An ally follows: stairs, doors 3.2 m wide, corridors 4 m wide, and the investigator’s back. |
+
+Sources in `src/data/` include `entities/allies.ts`, `sites.ts`, `dungeonsDeep.ts`, `attacks.ts`, `shotForms.ts`,
+`beamStyles.ts`, `foeBlows.ts`, `gore.ts`, `creatureSounds.ts` and `bestiaryNotes.ts`, with
+`src/systems/{brain,allyTrail,sanity}.ts`.
+
+## Nothing here may clash
+
+The author, 2026-12-24: “make sure this doesn't clash with the already made or currently in progress models”. I looked
+at the made models’ pictures and at both live branches as they stood that day (Phase 19 at `ba13b27e`, Phase 20 at
+`886b1d79`). No branch has a model, a sheet or a tool for any of the six. What could still clash, and what each sheet
+does about it:
+
+| Ally | Nearest model | Made, or on a branch | Kept apart by |
+|---|---|---|---|
+| Nodens | Nyarlathotep, slim, prismatic, crowned with light; Zkauba’s prism beam | Phases 20 and 19 | Old, grey, broad, bareheaded, in a shell on dolphins; gold ribbons in place of his prism |
+| Tritons | Deep one, gnorri, being of Ib, Innsmouth hybrid | Made | No legs, a fish’s tail, a man’s face, no green, no crest, no beard. The sprite is a fourth green fish-man |
+| Cats of Ulthar | Cat from Saturn; the small-life cat | Made | Thickset grey-brown tabby with a collar against a lean violet-black; other clips, other blows |
+| Pickman | Ghoul | Made | Olive, broad, upright, short-faced, an iron javelin in his hand; no ghoul blow or clip |
+| Nasht and Kaman-Thah | Nyarlathotep’s golden pshent; the Ancient Ones’ mitres; the Pipers, also two in one body | Phase 20 | Dull cloth pshents, never gold or lit; bare bearded faces; side by side, not in file |
+| Yithian archivist | Yithian | Made, and **to be remade by the author** | One race by the tale, so he waits for the new model and is built from it. His own: satchels, a book case, no weapon, limbs drawn in, and a bolt that is not the Yithian’s |
+
+**Blows.** All 44 proposed blows were compared, by the rounded shape `tests/bossMovesets.test.ts` uses, with the shared
+library and with every own blow on the trunk (701), on Phase 19’s branch (701) and on Phase 20’s (702). None has the
+name or the shape of another. Six first drafts did, and were redrawn.
+
+**Files.** Each ally gets its own files under `tools/creatures/creatures/`, its own `.s7m` and its own hurt shape. Their
+blows go into a new table, `src/data/allyMoves.ts`. `FOE_MOVES` must stay exactly the 44 standard enemies
+(`tests/foeMovesets.test.ts`), and no new line then falls in a table the two branches are writing in. The files all
+three phases must touch are one line per creature (`gore.ts`, `shotForms.ts`, `beamStyles.ts`, `foeBlows.ts`,
+`creatureSounds.ts`, `bestiaryNotes.ts` and the languages): whichever group comes second merges the trunk first. One
+line is Phase 20e’s ground. Nyarlathotep’s call puts Nodens down with 0.8 m of clear ground, and in his shell he needs
+1.0.
+
+**What is borrowed** is read and never changed: the man of Leng’s javelin for Pickman, as the moon-beast has it, and the
+new Yithian’s body for the archivist, once there is one.
+
+**The Yithian.** The author, 2026-12-24: “I will remodel the yithian soon because it looks crude right now”. Nothing in
+this phase touches `yithian`, in its model, its tools, its sheet or its blows. If the new one gets new blows, the
+archivist’s seven are compared again.
+
+## Reading the sheets
+
+The sheets are in the form of [Phase 15](#reading-the-sheets) and every rule there holds here. **H / R / aim** are the
+live capsule; `k = max(1, reachOf / 1.9)`. Budgets: 5,000 / 2,500 / 1,150 triangles, one 256 px page and ≤128 bones; for
+Nodens 17,000 / 8,200 / 3,500, one 1024 px page and ≤256 bones (decision 11). Unrigged Tripo HD bases, four weights,
+nearest filtering, no added eye lights. Extra parts are Tripo’s, each a first try and up to two retries.
+
+**The pictures.** The brief asks ten for a boss. I looked for ten of Nodens as if he were one and found **three that
+clearly show him**; his sheet says which, and which sea gods were studied beside them for age and hair. For the others
+the tales are full enough, but for the tritons and the pshent, whose classical forms are linked on their sheets. Nothing
+was generated in this review. Names of new parts, moves, mark looks and shot forms are proposals.
+
+## Allies’ attacks, §10
+
+| § | Sheet | Current shared moves | Attacks now → proposed |
+|---|---|---|---:|
+| 83 | [Nodens](creature_models/nodens.md) | slam, beam, wind_push | 3 → 6 |
+| 84 | [Tritons](creature_models/tritons.md) | sweep, projectile | 2 → 6 |
+| 85 | [Cats of Ulthar](creature_models/cats_of_ulthar.md) | bite, lunge | 2 → 6 |
+| 86 | [Pickman](creature_models/pickman.md) | bite, sweep | 2 → 6 |
+| 87 | [Nasht and Kaman-Thah](creature_models/nasht_kaman_thah.md) | projectile, teleport | 2 → 5 |
+| 88 | [Yithian archivist](creature_models/yithian_archivist.md) | projectile, sweep | 2 → 5 |
+
+A chain counts once. Read the sheets’ tables as in [Phase 15](#standard-enemies-10). §10 was written for enemies, and
+three things differ for an ally:
+
+- **His cries do nothing.** `systems/sanity.ts` lets only enemies wear a mind, and only the investigator’s. A far attack
+  must therefore strike the body, so none of the six has a gaze or a roar.
+- **His power is held by the second, not by the sum.** An enemy’s new set shares the sum of its old powers. An ally has
+  so few blows today that sharing two among six would leave him about a third as strong, and Nodens half. I kept instead
+  the damage a second he does at each distance, blow, wait and all, if every blow lands:
+
+| Ally | Up close, now → proposed | Far, now → proposed | In between |
+|---|---:|---:|---|
+| Nodens | 29.7 → 29.6 | 35.0 → 22.7 at 8 m, 28.2 at 10 m, 33.4 beyond | 11.7 → 22.7 at 4–6 m, where he only had the wind |
+| Tritons | 10.6 → 10.5, 8.6 at 2 m | 7.7 → 6.3–7.5 | Nothing at 2.5–4 m today, 5.7–8.2 |
+| Cats of Ulthar | 6.4 → 6.4 | 7.4 → 7.2 | Nothing at 2 m or past 5.5 m today, 6.9–7.2 out to 9 m |
+| Pickman | 12.2 → 12.3 | None → 7.8 | Nothing past 2 m today, 8.7–9.9 |
+| Nasht and Kaman-Thah | None → 6.6, 4.1 at 3 m | 9.1 and 5.2 → 8.0 and 5.8 | Nothing within 5 m today |
+| Yithian archivist | 11.5 → 11.3–11.5 | 8.4 → 8.0 | Nothing at 4–6 m today, 8.0–10.5 |
+
+- **Two exceptions, with their reasons on the sheets.** The cats have one ranged attack and two leaps, because a cat
+  throws nothing. The priests have five attacks, no blow of the body and no chain, because they hold off and strike with
+  a fire.
+
+Every other floor holds: opening wind-ups by weight and travel, 14 frames for a link, 40 for anything from afar, bolts
+at 10–12 m/s. An ally does not always have two choices: past about 14 m Nodens and Pickman have one, past 5.6 m the
+triton and past 5.1 m the archivist; the priests have one between 2.6 and 3.2 m. He walks in, as he does today.
+
+## What to check when built
+
+- **Nobody mistakes them.** Each ally beside its nearest model, at twenty metres, by moonlight and by lantern, before a
+  clip is made.
+- **They never strike the investigator** and announce themselves once (`tests/foesStrike.test.ts`). Marks, waves and
+  bolts carry their owner’s side already; look at the thunder’s ring and the clan with the investigator in the midst.
+- **The way behind.** `allyTrail.ts` must know the priests’ step by its base, or they are left on the stairs. Walk all
+  six down one stair, and Nodens through every door on the cliffs’ way and round the Pharaoh’s columns.
+- **Two new mark looks** (`cats`, `javelin`) come from outside and from above, and one new shot form (the mirror’s
+  `glint`). The triton’s `conch` becomes a blast, and the priests’ `brand` a flame.
+- **The light.** Nodens’s flames and the priests’ fire are drawn and cast nothing; the only lit double crown is
+  Nyarlathotep’s.
+- **Hands**: palm leading in the sweep, down on the slap, forward in the priests’ push, each following its forearm, from
+  more than one side.
+- **Idling is most of what is seen of an ally.** Each needs two idles at least, and a walk that does not tire beside
+  one’s own for an hour.
+- **Sound.** Four of the six are silent today. The recorded words of the priests are not touched.
+- **Tables and tests that name them**: `reviewedMerge.ts`, `alliedArtwork`, `reviewedCreatureAssets`, `shotLook`,
+  `cavernPriests`, `slumberRealm`, `outerGods`, `hallucinations`. `tests/foeMovesets.test.ts` leaves allies out;
+  `tests/bossMovesets.test.ts` will hold them, and one short test should hold the three rules above.
+
+**Paper checks.** Matched the six forms to the reviewed atlas. Checked the 44 drafts in a temporary harness against the
+library’s powers and poises, the wind-up floors, the bolts’ speed, the rounded shapes and the picks at every 0.05 m, and
+reckoned the table of damage a second from the live wait between blows; the clan is counted at 4.2 hits of its seven and
+the javelins at 1.8 of three. The quotations were checked against the texts. **No fight was run**: these numbers are
+arithmetic, not play. No mesh, strike, motion, light, performance or sound has been made or accepted.
+
+## Phase 21 decisions
+
+**Accepted, 2026-12-24.** The author asked of decision 2 “why no trident for nodens ?” and then wrote “leave it out, all
+accepted, start nodens and the tritons”: all twelve as written. 21a, 21b, 21c and 21d are built; the author asked for
+the rest to follow on by themselves (2026-12-24).
+
+What was recommended:
+
+1. **Take the allies now, beside Phases 19 and 20.** No model, sheet or table of theirs is touched, and the groups below
+   merge the trunk before they are built. The alternative waits until both are in.
+2. **Let Nodens ride his shell.** Two dolphins carry it a hand above the ground, 2.2 m wide, his capsule grown from 0.58
+   to 0.96 m to match, and no trident, which is Neptune’s. The alternative keeps the sprite’s old man on foot, and
+   leaves shell and dolphins in the mist off the cliffs.
+3. **Give the tritons a fish’s tail.** A man above, one long tail below, swimming a little off the ground, blowing his
+   conch and not throwing it. One alternative is two tails, as on Bernini’s fountain. The other keeps the sprite’s green
+   legged fish-man, which would stand beside four models like it.
+4. **Make the cats one cat, the old general of Ulthar**, with his collar of rank, and let the rest come when he calls.
+   The alternative is three cats in one file with one health between them, at a third of the triangles each.
+5. **Make Pickman a ghoul of his own, with a javelin.** The alternative leaves him empty-handed, claws and teeth only,
+   which brings him nearer the ghoul you already have.
+6. **Crown the priests and take off their hoods.** The tale’s “pshent-bearing heads”, in dull cloth so that
+   Nyarlathotep’s stays the only golden one. Their staff goes. The alternative keeps the sprite’s hoods.
+7. **Build the archivist last, from your new Yithian.** Same race, hide, head and claws; his own are the satchels, the
+   book case, the unarmed manner and the blows. The alternative builds him now on a cone of his own, and risks two
+   Yithians that do not look like one race.
+8. **Let the Great Race bleed “deep-greenish ichor”.** One word in `gore.ts` for the archivist, and one for the Yithian
+   that can go in with your remodel, whose cut surfaces would be painted to match. The alternative leaves both pale.
+9. **Adopt the 44 blows**, in their own table `allyMoves.ts`, with the two exceptions above. The alternative keeps the
+   shared blows and only fits them to the bodies.
+10. **Correct five field notes**, in every language, as worded on the sheets: Nodens, the tritons, the cats, Pickman,
+    the priests. The archivist’s holds. No recorded line changes.
+11. **Give Nodens a horror’s budget** and the other five a standard enemy’s. He is a god, met at two metres, and stands
+    in the last fight. The alternative is the standard budget, with a face of some forty pixels.
+12. **Work in four groups.** 21a — Nodens and the tritons, one court, and in time for Phase 20e, where he is called. 21b
+    — the cats and Pickman. 21c — the priests. 21d — the archivist, when the new Yithian is in the trunk.
+
+## Phase 21 sources
+
+Read in the H. P. Lovecraft Archive on 2026-12-24. The short quotations here and on the sheets come from these texts.
+The game’s look and powers are identified separately; what was inferred where the text is silent is listed under
+“Invented, fitting” on each sheet. The pictures are credited on the sheets, with their links.
+
+- H. P. Lovecraft, [The Strange High House in the Mist](https://www.hplovecraft.com/writings/texts/fiction/shh.aspx):
+  Nodens, the shell, the tritons and their conches (§§83–84).
+- H. P. Lovecraft, [The Dream-Quest of Unknown Kadath](https://www.hplovecraft.com/writings/texts/fiction/dq.aspx):
+  Nodens and the night-gaunts, the war of the cats, Pickman among the ghouls, the cavern of flame, and Nyarlathotep’s
+  golden pshent (§§83, 85–87).
+- H. P. Lovecraft, [The Cats of Ulthar](https://www.hplovecraft.com/writings/texts/fiction/cu.aspx): the law of Ulthar
+  and its cause (§85).
+- H. P. Lovecraft, [Pickman’s Model](https://www.hplovecraft.com/writings/texts/fiction/pm.aspx): the ghouls he painted
+  (§86).
+- H. P. Lovecraft, [The Shadow out of Time](https://www.hplovecraft.com/writings/texts/fiction/sot.aspx): the Great
+  Race, its books, its satchels, its blood, and the machine of mirrors (§88).
+
 # Phase 17 on paper — Mu and R’lyeh
 
 [Standing brief](CREATURE_MODELS.md#brief-holds-for-every-phase) · [Decisions requested](#phase-17-decisions) · [Sources](#phase-17-sources)

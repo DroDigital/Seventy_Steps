@@ -3,9 +3,11 @@
  * horror's beam as it fires, as camera-facing ribbons along their segments. Each is two ribbons: a wide
  * aura that crawls and breathes, and the beam itself with a hot core that holds steady in the horror's
  * own light (`attackLook` `beamLook`); energy runs out along it from its source, and its edge is ragged. Hypnos's is
- * a still shaft with no aura, and falls on his own head before he looses it from his brow (`BEAM_FALLS`, `source`); a Great
- * One's is a look, and comes down out of its eyes on to the line it sweeps (`BEAM_GAZES`, `looking`). The ends' flares and the scorch it draws on the ground are `attackFx`'s. Dithered, self-lit. Driven by
- * the sweeping moves and the Shot event. Read-only on the simulation.
+ * a still shaft with no aura, and falls on his own head before he looses it from his brow (`BEAM_FALLS`, `source`);
+ * Nodens's leaves his palm in three flat ribbons (`BEAM_FROM`); a Great One's is a look, and comes down
+ * out of its eyes on to the line it sweeps (`BEAM_GAZES`, `looking`). The ends' flares and the scorch it
+ * draws on the ground are `attackFx`'s. Dithered, self-lit. Driven by the sweeping moves and the Shot
+ * event. Read-only on the simulation.
  */
 
 import * as THREE from 'three';
@@ -29,6 +31,8 @@ const CAPACITY = 160; // ribbons: two to a beam, two to a segment of a bolt of l
 const FLASH = 0.42; // seconds a fired beam lingers (round 59: at 0.26 s, thinning from the first frame, it was gone before it was seen)
 const HOLD = 0.3; // of which it holds at its full width before it thins
 const SHAFT = BEAM_PATTERNS.indexOf('shaft');
+const RIBBONS = BEAM_PATTERNS.indexOf('ribbons');
+const OPENS: readonly number[] = [SHAFT, RIBBONS]; // those with no aura, that open from a brow's or a palm's width to their own (`MOUTH`)
 const MOUTH = { width: 0.3, opens: 2.4, steps: 4, below: 0.1, ahead: 0.14 }; // a shaft, solid to its edge, leaves a brow no wider than the brow: metres across there, metres on to its full width, and the ribbons that takes; and the brow, below the top of the head and ahead of it
 const SHOT = { wide: 1.5, shaft: 0.75 }; // how wide a fired beam is drawn: most of it a glow that falls away, but a shaft's is all light, so it is as wide as what it strikes
 const FALL = { opens: 12, closes: 8, light: 1.3, reach: 0.95, before: 0.4 }; // the light that falls on its caster: frames to open and to close, and the lamp that lights the head alone (its strength, its range, how far before the head it hangs, metres)
@@ -102,16 +106,28 @@ void main() {
   } else if (pat > 8.5 && pat < 9.5) { // fracture: broken strands shift in and out of registration
     x += 0.16 * sin(floor(along * 1.8) * 2.7 + floor(uTime * 3.0));
     beads = 0.45 + 0.55 * step(0.32, fract(along * 0.75 - uTime * 0.8 + abs(x) * 0.65));
-  } else if (pat > 9.5) rag = 0.0; // shaft: its edge is still
+  } else if (pat > 9.5 && pat < 10.5) rag = 0.0; // shaft: its edge is still
+  else if (pat > 10.5) { // ribbons: three flat bands, each swinging across at its own pace and turning over as it runs, flat and edge on by turns, the nearest drawn
+    vec3 swing = vec3(0.62 * sin(along * 1.3 - uTime * 6.0), 0.56 * sin(along * 1.05 - uTime * 6.0 + 2.1), 0.5 * sin(along * 1.55 - uTime * 6.0 + 4.2));
+    vec3 wide = 0.045 + 0.135 * abs(cos(along * vec3(0.75, 0.62, 0.88) - uTime * 4.0 + vec3(0.0, 2.1, 4.2)));
+    vec3 off = abs(vec3(x) - swing) / wide;
+    float near = min(off.x, min(off.y, off.z));
+    beads = near == off.x ? 1.0 : near == off.y ? 0.86 : 0.72; // (one behind another: a little less of each)
+    x = near;
+    rag = 0.0;
+  }
   float d = clamp(abs(x) + rag * abs(x), 0.0, 1.0);
   float run = 0.5 + 0.5 * sin(along * 1.1 - uTime * 16.0); // energy running out from the source
   float breath = 0.82 + 0.18 * sin(uTime * 23.0 + along * 0.4);
   float core = (1.0 - smoothstep(vStyle.y, vStyle.y + 0.22, d)) * breath;
   float glow = pow(1.0 - d, 1.6) * (0.65 + 0.35 * run);
-  if (pat > 9.5) { // shaft: an even light to a hard edge, that hardly stirs
+  if (pat > 9.5 && pat < 10.5) { // shaft: an even light to a hard edge, that hardly stirs
     run = 0.5 + 0.08 * sin(along * 0.7 - uTime * 1.3);
     core = 1.0 - smoothstep(0.1, 0.75, d);
     glow = 1.0 - smoothstep(0.7, 0.98, d);
+  } else if (pat > 10.5) { // ribbons: flat, each to a clean edge
+    core = (1.0 - smoothstep(0.1, 0.45, d)) * breath;
+    glow = 1.0 - smoothstep(0.78, 1.0, d);
   }
   float a = vColor.a * max(core, glow) * beads;
   if (a < bayer4(gl_FragCoord.xy)) discard;
@@ -124,13 +140,17 @@ void main() {
   } else if (pat > 5.5 && pat < 6.5) c = mix(tint * vec3(1.0, 0.62, 0.38), vCore, core); // flame: red at its edge
   else if (pat > 7.5 && pat < 8.5) c = mix(tint, vec3(0.02, 0.01, 0.04), core * 0.9); // void: a dark core
   else if (pat > 8.5 && pat < 9.5) c = mix(tint * vec3(0.85, 0.55, 1.0), vCore, core * 0.8);
-  else if (pat > 9.5) c = tint * mix(vec3(0.9, 0.5, 0.42), vec3(1.0, 1.42, 1.3), core * (0.75 + 0.25 * run)); // shaft: red at its edge, gold at its heart, never white
-  gl_FragColor = vec4(mix(c, uFogColor, vFog * uFogAmount * vStyle.x), pat > 9.5 && uMarkCharacters > 0.5 ? 0.75 : 1.0); // (a shaft is marked as a creature is and keeps its colour: no realm's 64 colours hold a red gold, and its caster's own made it grey)
+  else if (pat > 9.5 && pat < 10.5) c = tint * mix(vec3(0.9, 0.5, 0.42), vec3(1.0, 1.42, 1.3), core * (0.75 + 0.25 * run)); // shaft: red at its edge, gold at its heart, never white
+  else if (pat > 10.5) c = mix(tint * 0.8, vCore, core * 0.45); // ribbons: gold through, only a little paler down the middle
+  gl_FragColor = vec4(mix(c, uFogColor, vFog * uFogAmount * vStyle.x), pat > 9.5 && pat < 10.5 && uMarkCharacters > 0.5 ? 0.75 : 1.0); // (a shaft is marked as a creature is and keeps its colour: no realm's 64 colours hold a red gold, and its caster's own made it grey)
 }
 `;
 
-/** `head`, `eyes`: where a body drawn as its model has its head and its eyes now (render/models/modelViews.ts); any other's are told by its height. */
-export function createBeams(scene: THREE.Scene, g: Game, head: PointOf = () => undefined, eyes: PointOf = () => undefined): Beams {
+/**
+ * `head`, `eyes`: where a body drawn as its model has its head and its eyes now (render/models/modelViews.ts); any other's are told by its height.
+ * `mouth`: where such a body's beams leave it, if it has a point for them (data/beamStyles.ts `BEAM_FROM`).
+ */
+export function createBeams(scene: THREE.Scene, g: Game, head: PointOf = () => undefined, eyes: PointOf = () => undefined, mouth: PointOf = () => undefined): Beams {
   const geo = new THREE.BufferGeometry();
   const pos = new THREE.BufferAttribute(new Float32Array(CAPACITY * 4 * 3), 3).setUsage(THREE.DynamicDrawUsage);
   const col = new THREE.BufferAttribute(new Float32Array(CAPACITY * 4 * 4), 4).setUsage(THREE.DynamicDrawUsage);
@@ -150,14 +170,14 @@ export function createBeams(scene: THREE.Scene, g: Game, head: PointOf = () => u
   mesh.frustumCulled = false;
   scene.add(mesh);
 
-  const flashes: { from: V3; to: V3; at: number; color: Rgb; core: Rgb; pat: number }[] = [];
+  const flashes: { id: number; from: V3; to: V3; at: number; color: Rgb; core: Rgb; pat: number }[] = [];
   const bolts: { path: BoltPath; at: number; life: number; width: number; color: Rgb; core: Rgb }[] = [];
   let now = 0;
   g.events.on('Shot', ({ shooter, from, to }) => {
     if (shooter === g.player.id) return;
     const look = beamLook(g, shooter);
     const pat = patternOf(shooter);
-    flashes.push({ from: { ...source(shooter, from, to, pat) }, to: { ...to }, at: now, color: look.line, core: look.core, pat });
+    flashes.push({ id: shooter, from: { ...source(shooter, from, to, pat) }, to: { ...to }, at: now, color: look.line, core: look.core, pat });
   });
 
   const patternOf = (id: number): number => BEAM_PATTERNS.indexOf(BEAM_STYLES[creatureOf(g, id)?.id ?? ''] ?? 'plain');
@@ -167,8 +187,10 @@ export function createBeams(scene: THREE.Scene, g: Game, head: PointOf = () => u
     const p = g.ecs.c.transform.get(id)?.pos;
     return p && (head(id) ?? { x: p.x, y: p.y + (g.ecs.c.body.get(id)?.height ?? 1.8) * 0.9, z: p.z });
   };
-  /** Where a beam along `from`-`to` is seen to leave `id`: a shaft its caster's brow (the blow's own line runs lower, from its axis, to the same end), any other the line's start. */
+  /** Where a beam along `from`-`to` is seen to leave `id`: a shaft its caster's brow (the blow's own line runs lower, from its axis, to the same end), a model's by its own point for it, any other the line's start. */
   const source = (id: number, from: V3, to: V3, pat: number): V3 => {
+    const out = mouth(id);
+    if (out) return out;
     const at = pat === SHAFT ? headAt(id) : undefined;
     if (!at) return from;
     const k = MOUTH.ahead / (Math.hypot(to.x - from.x, to.z - from.z) || 1);
@@ -180,8 +202,8 @@ export function createBeams(scene: THREE.Scene, g: Game, head: PointOf = () => u
   const side = new THREE.Vector3();
   const view = new THREE.Vector3();
   let n = 0;
-  /** `start`: its width at `a`, where it is another's than at `b`. */
-  const ribbon = (a: V3, b: V3, width: number, color: Rgb, white: Rgb, alpha: number, mix = 0.5, hot = 0.08, pat = 0, start = width): void => {
+  /** `start`: its width at `a`, where it is another's than at `b`. `run`: metres of its beam before `a`, so that its pattern runs on over a join. */
+  const ribbon = (a: V3, b: V3, width: number, color: Rgb, white: Rgb, alpha: number, mix = 0.5, hot = 0.08, pat = 0, start = width, run = 0): void => {
     if (n >= CAPACITY) return;
     dir.set(b.x - a.x, b.y - a.y, b.z - a.z);
     const length = dir.length();
@@ -197,20 +219,20 @@ export function createBeams(scene: THREE.Scene, g: Game, head: PointOf = () => u
     for (let i = 0; i < 4; i++) {
       col.setXYZW(k + i, color[0], color[1], color[2], alpha);
       core.setXYZ(k + i, white[0], white[1], white[2]);
-      across.setXY(k + i, i % 2 === 0 ? -1 : 1, i < 2 ? 0 : length);
+      across.setXY(k + i, i % 2 === 0 ? -1 : 1, i < 2 ? run : run + length);
       style.setXYZ(k + i, mix, hot, pat);
     }
     n++;
   };
-  /** A beam's two ribbons: its aura, wide and faint, and the beam (a shaft has no aura: "no glow to disperse the darkness"). */
+  /** A beam's two ribbons: its aura, wide and faint, and the beam (a shaft has no aura: "no glow to disperse the darkness"; nor have ribbons, flat and clean at their edges). */
   const beam = (a: V3, b: V3, width: number, look: { line: Rgb; core: Rgb }, alpha: number, mix = 0.5, hot = 0.08, pat = 0): void => {
-    if (pat !== SHAFT) ribbon(a, b, width * 2.8, look.line, look.core, alpha * (hot > 0.2 ? 0.6 : 0.45), mix, hot, pat);
+    if (!OPENS.includes(pat)) ribbon(a, b, width * 2.8, look.line, look.core, alpha * (hot > 0.2 ? 0.6 : 0.45), mix, hot, pat);
     ribbon(a, b, width, look.line, look.core, alpha, mix, hot, pat);
   };
-  /** A beam as it leaves its caster: a shaft opens from a brow's width to its own (`MOUTH`), any other is as wide from the first. */
+  /** A beam as it leaves its caster: a shaft or ribbons open from a brow's or a palm's width to their own (`MOUTH`), any other is as wide from the first. */
   const leaving = (a: V3, b: V3, width: number, look: { line: Rgb; core: Rgb }, alpha: number, mix: number, hot: number, pat: number): void => {
     const length = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
-    if (pat !== SHAFT || length < 0.1 || width <= MOUTH.width) return beam(a, b, width, look, alpha, mix, hot, pat);
+    if (!OPENS.includes(pat) || length < 0.1 || width <= MOUTH.width) return beam(a, b, width, look, alpha, mix, hot, pat);
     const opens = Math.min(MOUTH.opens, length);
     let from = a;
     let was = MOUTH.width;
@@ -219,11 +241,11 @@ export function createBeams(scene: THREE.Scene, g: Game, head: PointOf = () => u
       const k = (opens * t) / length;
       const to = { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k };
       const is = MOUTH.width + (width - MOUTH.width) * t * (2 - t);
-      ribbon(from, to, is, look.line, look.core, alpha, mix, hot, pat, was);
+      ribbon(from, to, is, look.line, look.core, alpha, mix, hot, pat, was, k * length - opens / MOUTH.steps);
       from = to;
       was = is;
     }
-    if (opens < length) ribbon(from, b, width, look.line, look.core, alpha, mix, hot, pat);
+    if (opens < length) ribbon(from, b, width, look.line, look.core, alpha, mix, hot, pat, width, opens);
   };
   /** The rays of a look, out of the eyes of `id` to where on its line each comes down, and where the nearest does: the line's light begins there. */
   const looking = (id: number, from: V3, to: V3, look: { line: Rgb; core: Rgb }, alpha: number): V3 => {
@@ -294,7 +316,8 @@ export function createBeams(scene: THREE.Scene, g: Game, head: PointOf = () => u
         }
         const thin = t < HOLD ? 0 : (t - HOLD) / (1 - HOLD); // full, then thinning to a thread as it fades
         const wide = f.pat === SHAFT ? SHOT.shaft : SHOT.wide;
-        leaving(f.from, f.to, seen(f.from, f.to, wide * (1 - thin) + 0.18), { line: f.color, core: f.core }, 1 - thin * thin, 0.4, 0.14, f.pat);
+        const from = mouth(f.id) ?? f.from; // (it stays in the hand it leaves, as that is driven back)
+        leaving(from, f.to, seen(from, f.to, wide * (1 - thin) + 0.18), { line: f.color, core: f.core }, 1 - thin * thin, 0.4, 0.14, f.pat);
       }
       for (let i = bolts.length - 1; i >= 0; i--) {
         const b = bolts[i]!;
