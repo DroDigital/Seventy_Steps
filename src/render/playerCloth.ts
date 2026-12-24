@@ -56,8 +56,8 @@ interface Hung {
   lay(drive: THREE.Vector3, h: number): void;
 }
 
-/** One solver per actor. Call once after pose blending and placement, never per draw call. `floor`: what he sits on, when he does. */
-export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, sheltered?: boolean, floor?: number) => void) | undefined {
+/** One solver per actor. Call once after pose blending and placement, never per draw call. `floor`: what he sits on, when he does; `snow`: metres of it over the ground he stands on, whose face his skirts lie on. */
+export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, sheltered?: boolean, floor?: number, snow?: number) => void) | undefined {
   const skin = f.skin;
   const coat = skin?.coat;
   if (!skin?.fitted || !coat) return;
@@ -173,7 +173,7 @@ export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, 
     });
   }
 
-  return (time, paused = false, sheltered = false, floor) => {
+  return (time, paused = false, sheltered = false, floor, snow = 0) => {
     const dt = time - timeWas;
     if (dt === 0) return;
     timeWas = time;
@@ -192,7 +192,7 @@ export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, 
         else if (i % NODES === 1 && front[i] > 0.5) seat.sat[i] = up ** 6; // (and the crease of his lap)
       }
     }
-    frame.floor = (floor ?? f.root.matrixWorld.elements[13]) + 0.012;
+    frame.floor = (floor ?? f.root.matrixWorld.elements[13] + snow) + 0.012;
     frame.time = time;
     wind[0] = sheltered ? 0 : 0.5 * Math.sin(1.1 * time) + 0.22 * Math.sin(2.7 * time + 1);
     wind[2] = sheltered ? 0 : 0.36 * Math.sin(0.83 * time + 2);

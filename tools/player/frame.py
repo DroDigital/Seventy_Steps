@@ -7,7 +7,7 @@ the joint's world position plus itself.
 """
 import numpy as np
 
-# skeleton('humanoid', { hip: 0.92, shoulder: [0.18, 0.565], hipX: 0.11, neck: [0.64, 0], leg: 0.9, thigh: 0.42, upper: 0.3, fore: 0.28, ankle: 0.07, spine: ... })
+# skeleton('humanoid', { hip: 0.92, shoulder: [0.18, 0.565], hipX: 0.11, neck: [0.64, 0], leg: 0.91, thigh: 0.42, upper: 0.3, fore: 0.28, ankle: 0.08, ... }) (to the sole of the boot he wears: 1 cm under what LEG and ANKLE say here; the joints are the same)
 HIP, SHOULDER_X, SHOULDER_Y, HIP_X, NECK_Y = 0.92, 0.18, 0.565, 0.11, 0.64  # (2026-12-22: the shoulders are a man's, 36 cm between the joints; they were 56)
 LEG, THIGH, UPPER, FORE, ANKLE = 0.9, 0.42, 0.30, 0.28, 0.07
 SHIN = LEG - THIGH

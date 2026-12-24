@@ -62,7 +62,7 @@ describe('a print', () => {
 
 describe('a body walking in soft ground', () => {
   it('lays a print at each stride, alternating its feet about the way it goes, and none while it stands', () => {
-    const { g, prints, mesh, walk, walker } = setup('snow');
+    const { g, prints, mesh, walk, walker } = setup('mud');
     const me = walker();
     const start = g.ecs.c.transform.get(me)!.pos;
     prints.update({ x: start.x, z: start.z }, 0, 1, false); // (seen first)
@@ -86,7 +86,7 @@ describe('a body walking in soft ground', () => {
   });
 
   it('leaves none on ground that is not soft, or in a room under a roof', () => {
-    for (const [texture, enclosed] of [['slab', false], ['snow', true]] as const) {
+    for (const [texture, enclosed] of [['slab', false], ['mud', true]] as const) {
       const { g, prints, mesh, walk, walker } = setup(texture);
       const me = walker();
       const p = g.ecs.c.transform.get(me)!.pos;
@@ -99,7 +99,7 @@ describe('a body walking in soft ground', () => {
   });
 
   it('leaves none for the investigator: round 80 lays theirs', () => {
-    const { g, prints, mesh, walk } = setup('snow');
+    const { g, prints, mesh, walk } = setup('mud');
     const me = g.player.id;
     const p = g.ecs.c.transform.get(me)!.pos;
     for (let step = 0; step <= 12; step++) {
@@ -129,7 +129,7 @@ describe('a body walking in soft ground', () => {
   });
 
   it('takes over the oldest print once the ring is full', () => {
-    const { g, prints, mesh, walk, walker } = setup('snow');
+    const { g, prints, mesh, walk, walker } = setup('mud');
     const me = walker();
     const p = g.ecs.c.transform.get(me)!.pos;
     prints.update({ x: p.x, z: p.z }, 0, 1, false);

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { PLAYER_CLIPS } from '../src/data/player/playerClips';
-import { PLAYER_JOINTS } from '../src/data/player/playerIndex';
+import { PLAYER_JOINTS, PLAYER_WEAPON_ENDS } from '../src/data/player/playerIndex';
 import { SIM } from '../src/data/tuning';
 import { armedMoves, WEAPON_IDS } from '../src/data/weapons';
 import { createActorViews } from '../src/render/actorViews';
@@ -18,7 +18,9 @@ import type { PlayerInput } from '../src/render/playerPose';
 import { pose } from '../src/render/poses';
 import { cadence } from '../src/render/stridePhase';
 import { startMove } from '../src/systems/actions';
+import { createWorldGame } from '../src/systems/game';
 import { STILL } from './figureSkinPoses';
+import { findGround } from './footHelpers';
 import { place, scriptedGame, steps } from './helpers';
 
 beforeAll(async () => {
@@ -284,6 +286,49 @@ describe('the skirts of his coat (render/coatCloth.ts, playerCloth.ts)', () => {
       expect(held, `${weapon} ${move}: it lands`).toBeGreaterThan(0);
       expect(off, `${weapon} ${move}: off his belt`).toBeLessThan(0.002);
     }
+  });
+});
+
+describe('deep in snow (render/snowPrints.ts lets him down into it)', () => {
+  it('has his boots in it, and his lantern, his skirts and what he drops on its face', () => {
+    const g = createWorldGame();
+    const { x, z } = findGround(g, 'mountains', 'snow', 20)!;
+    const [tr, a] = [g.ecs.c.transform.get(g.player.id)!, g.ecs.c.actor.get(g.player.id)!];
+    for (const id of [...g.ecs.c.model.keys()]) if (id !== g.player.id) g.ecs.c.model.delete(id);
+    g.overworld!.region = 'mountains';
+    tr.pos = { x, y: g.world.ground(x, z), z };
+    [tr.prev, tr.yaw, tr.prevYaw] = [{ ...tr.pos }, 0, 0];
+    const views = createActorViews(new THREE.Scene(), g);
+    let time = 0;
+    const draw = (frames = 1) => {
+      for (let i = 0; i < frames; i++) views.update(1, (time += 1 / 60), false);
+      const f = new Map(views.figures()).get(g.player.id)!;
+      f.root.updateMatrixWorld(true);
+      return f;
+    };
+    const over = (p: THREE.Vector3): number => p.y - g.world.ground(p.x, p.z);
+    const f = draw(90);
+    for (const foot of [f.footR, f.footL]) expect(over(at(foot)) - f.ankle, 'his boots').toBeLessThan(-0.04);
+    a.dir = { x: 0, z: 1 };
+    startMove(a, 'roll');
+    for (let frame = 0; frame < a.moves.roll.frames; frame++) {
+      a.frame = frame;
+      expect(over(at(draw().flame!)), `his flame, @${frame} of a roll`).toBeGreaterThan(0.03);
+    }
+    [a.move, a.frame] = [null, 0];
+    g.player.kneeling = { x, z: z + 1 };
+    draw(150);
+    const skirts = Array.from({ length: POINTS }, (_, i) => over(new THREE.Vector3().fromArray(f.skin!.coat!.now, 3 * i)));
+    expect(Math.min(...skirts), 'his skirts about his knee').toBeGreaterThan(-0.01);
+    g.player.kneeling = null;
+    draw(120);
+    startMove(a, 'death');
+    a.frame = a.moves.death.frames - 1;
+    draw(60);
+    const weapon = Object.values(f.arms!).find((m) => m.visible)!;
+    const ends = PLAYER_WEAPON_ENDS[g.player.weapon].map((p) => over(f.hold!.localToWorld(new THREE.Vector3(...p))));
+    expect(weapon.visible).toBe(true);
+    expect(Math.min(...ends), 'and the end of what he held').toBeGreaterThan(-0.02);
   });
 });
 

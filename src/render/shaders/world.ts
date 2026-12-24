@@ -19,6 +19,8 @@ import { RELIEF_GLSL, RELIEF_VIEW_GLSL, RELIEF_VIEW_SPLIT_GLSL } from './relief'
 import { SURFACE_RELIEF } from '../../data/surfaceRelief';
 import { PLAYER_SHADE_FRAG } from './playerShade';
 import { SHADOW_GLSL } from './shadow';
+import { SNOW } from '../../data/snowTuning';
+import { SNOW_APPLY_GLSL, SNOW_FRAG, SNOW_GLINT_GLSL } from './snow';
 import { SURFACE_APPLY, SURFACE_UNIFORMS } from './surfaces';
 import { BLAST_BEND_GLSL, BLAST_GLSL } from './blast';
 import { FOLIAGE_FRAG, FOLIAGE_VERT } from './foliage';
@@ -361,6 +363,7 @@ ${TILE_GLSL}
 ${NEAR_UNIFORMS}
 ${NEAR_CUT_FRAG}
 ${ELDRITCH_FRAG}
+${SNOW_FRAG}
 #ifdef PANES
 varying float vPane;
 varying vec2 vPaneUv;
@@ -395,6 +398,9 @@ float bombed; // 1: what is sampled now is organic (uBomb, or a laid ground's ow
 vec3 sampleMap(sampler2D map, vec2 uv, vec2 gx, vec2 gy, vec4 slot, vec2 key, out vec4 rel, out float form) {
   rel = RELIEF_NONE;
   form = -1.0;
+#ifdef SNOW
+  if (slot.x < -1.5) return texelAt(map, uv, gx, gy).rgb; // (snow is no picture: one look, and its shape is the field's and the wind's)
+#endif
   bool bump = slot.x > -0.5 && reliefK > 0.0;
   if (bombed < 0.5) {
     vec3 m = reliefMarch(slot, uv, gx, gy, key);
@@ -537,6 +543,9 @@ void main() {
   float relH = -1.0, slotH; // 2026-12-21, the review: and the form the eye sees there (-1: none), by which the slots meet and water stands
   float relMean = 1.0, relPool = 0.0; // (the review) the mean of the form so blended, about which the next layer meets it (relief.ts heightShareAbout), and the share of the wettest level its hollows hold water to (data/surfaceRelief.ts pool)
   bool relief = false, oldRoad = false;
+#ifdef SNOW
+  float snow = float(uReliefSlot[0].x < -1.5), snowFirm = 0.0; // 2026-12-23: how much of what is seen here is snow, and how trodden a road of it is (shaders/snow.ts)
+#endif
 #ifdef FOLIAGE
   vec4 leaf = textureGrad(uMap, uv, gx, gy);
   foliageCut(leaf.a * foliageEdge(dpx, dpy, vWorld, vCard));
@@ -561,6 +570,8 @@ void main() {
   lampShades(vWorld, n); // and the lamps' (shaders/common.ts)
 #ifdef FOLIAGE
   vec3 tex = uBomb < 0.5 && uPatternOffset == vec2(0.0) ? leaf.rgb : sampleMap(uMap, uv, gx, gy, vec4(-1.0, 0.0, 0.0, 0.0), vec2(0.0), slotRel, slotH);
+#elif defined(SNOW_ALONE)
+  vec3 tex = texelAt(uMap, uv, gx, gy).rgb; // 2026-12-23: all of it is snow, whatever is laid over what: one look, and none of the relief's work or of its layers' meetings (they are not in this shader at all)
 #else
   relief = uReliefOn.x > 0.0 && max(max(max(uReliefSlot[0].x, uReliefSlot[1].x), max(uReliefSlot[2].x, uReliefSlot[3].x)), uReliefSlot[4].x) > -0.5;
   if (relief) {
@@ -595,6 +606,10 @@ void main() {
   }
 #endif
   float shift = glossShift(tex, uGlossVariation[0]);
+#ifdef SNOW_ALONE
+  float rut = 0.0;
+  if (uSnowRoad > 0.5 && vSplat > 0.01) snowFirm = smoothstep(0.3, 0.8, vSplat + 0.35 * (vnoise(vWorld.xz * 0.9) - 0.5)); // (a road of it is only trodden)
+#else
   if (uHasMap4 > 0.5 && vEdge > 0.003) {
     vec3 beside = sampleMap(uMap4, uv, gx, gy, uReliefSlot[3], reliefKey, slotRel, slotH);
     float besideMean = reliefK > 0.0 ? reliefMean(uReliefSlot[3]) : 1.0;
@@ -605,6 +620,9 @@ void main() {
     relMean = mix(relMean, besideMean, e);
     relPool = mix(relPool, uReliefSlot[3].w, e);
     shift = mix(shift, glossShift(beside, uGlossVariation[3]), e);
+#ifdef SNOW
+    snow = mix(snow, float(uReliefSlot[3].x < -1.5), e);
+#endif
   }
   float rut = 0.0; // water standing in a road's hollows (uRoad.z), rain or no rain
 #ifdef LAID_GROUND
@@ -613,6 +631,9 @@ void main() {
     vec4 overRel, besideRel;
     float overH, besideH;
     vec3 over = sampleMap(uMap2, uv, gx, gy, uReliefSlot[1], reliefKey, overRel, overH);
+#ifdef SNOW
+    float overSnow = float(uReliefSlot[1].x < -1.5);
+#endif
     float overMean = reliefK > 0.0 ? reliefMean(uReliefSlot[1]) : 1.0, overPool = uReliefSlot[1].w, overShift = glossShift(over, uGlossVariation[1]);
     if (uHasMap5 > 0.5 && vEdge > 0.003) {
       vec3 beside = sampleMap(uMap5, uv, gx, gy, uReliefSlot[4], reliefKey, besideRel, besideH);
@@ -624,6 +645,9 @@ void main() {
       overMean = mix(overMean, besideMean, e);
       overPool = mix(overPool, uReliefSlot[4].w, e);
       overShift = mix(overShift, glossShift(beside, uGlossVariation[4]), e);
+#ifdef SNOW
+      overSnow = mix(overSnow, float(uReliefSlot[4].x < -1.5), e);
+#endif
     }
     float lay = heightShareAbout(vSplat, relH, relMean, overH, overMean);
     tex = mix(tex, over, lay);
@@ -632,11 +656,17 @@ void main() {
     relMean = mix(relMean, overMean, lay);
     relPool = mix(relPool, overPool, lay);
     shift = mix(shift, overShift, lay);
+#ifdef SNOW
+    snow = mix(snow, overSnow, lay);
+#endif
     bombed = uBomb;
   }
   float underPatch = uLaid.y < 0.0 ? 1.0 - smoothstep(0.1, 0.5, vSplat) : 1.0 - uLaid.y * 4.0 * vSplat * (1.0 - vSplat);
 #else
   float underPatch = 1.0 - smoothstep(0.1, 0.5, vSplat);
+#ifdef SNOW
+  if (uSnowRoad > 0.5 && vSplat > 0.01) snowFirm = smoothstep(0.3, 0.8, vSplat + 0.35 * (vnoise(vWorld.xz * 0.9) - 0.5)); // (a road of the land's own snow is only trodden)
+#endif
   if (uHasMap2 > 0.5 && vSplat > 0.01) {
     float edge = vSplat + 0.35 * (vnoise(vWorld.xz * 0.9) - 0.5) + uRoad.w * (vnoise(vWorld.xz * 2.9 + 4.0) - 0.5) * (1.0 - smoothstep(0.6, 1.0, vSplat)); // a ragged edge: bays of turf into the paving, tongues of it out
     vec3 roadAt = oldRoad ? vec3(parallaxUv(uMap2, uv, ray * uRelief.y, gx, gy), 1.0) : reliefMarch(uReliefSlot[1], uv, gx, gy, reliefKey);
@@ -651,6 +681,9 @@ void main() {
     roadRel.w = roadAt.z;
     float roadMean = reliefK > 0.0 ? reliefMean(uReliefSlot[1]) : 1.0, roadPool = uReliefSlot[1].w;
     float roadShift = glossShift(road, uGlossVariation[1]);
+#ifdef SNOW
+    float roadSnow = float(uReliefSlot[1].x < -1.5);
+#endif
     if (uHasMap5 > 0.5 && vEdge > 0.003) {
       vec3 besideAt = reliefMarch(uReliefSlot[4], uv, gx, gy, reliefKey);
       vec3 beside = texelAt(uMap5, besideAt.xy, gx, gy).rgb;
@@ -669,6 +702,9 @@ void main() {
       roadPool = mix(roadPool, uReliefSlot[4].w, e);
       road = mix(road, beside, e);
       roadShift = mix(roadShift, glossShift(beside, uGlossVariation[4]), e);
+#ifdef SNOW
+      roadSnow = mix(roadSnow, float(uReliefSlot[4].x < -1.5), e);
+#endif
     }
     float on = smoothstep(0.35, 0.65, edge);
     float worn = 0.6 * vnoise(vWorld.xz * 0.31 + 51.0) + 0.4 * vnoise(vWorld.xz * 1.7 + 8.0);
@@ -685,6 +721,9 @@ void main() {
     relPool = mix(relPool, roadPool, lay);
     shift = mix(shift, roadShift, lay * (1.0 - dirtW));
     tex *= 1.0 - 0.22 * gone;
+#ifdef SNOW
+    snow = mix(snow, mix(roadSnow, snow, dirtW), lay);
+#endif
     rut = uRoad.z * on * smoothstep(0.66, 0.74, 0.55 * worn + 0.45 * vnoise(vWorld.xz * 0.6 + 77.0));
   }
 #endif
@@ -698,12 +737,22 @@ void main() {
       relH = formMix(relH, slotH, pm);
       relPool = mix(relPool, uReliefSlot[2].w, pm);
       shift = mix(shift, glossShift(patchTex, uGlossVariation[2]), pm);
+#ifdef SNOW
+      snow = mix(snow, float(uReliefSlot[2].x < -1.5), pm);
+#endif
     }
   }
+#endif
   if (uVary > 0.0) {
     float vn = 0.45 * vnoise(vWorld.xz * 0.018 + 2.0) + 0.35 * vnoise(vWorld.xz * 0.06) + 0.2 * vnoise(vWorld.xz * 0.3 + 5.0);
-    tex *= 1.0 + uVary * (vn - 0.5) * 0.9;
-    tex *= 1.0 + uVary * vec3(0.16, 0.02, -0.18) * (vnoise(vWorld.xz * 0.012 + 40.0) - 0.5); // drier and warmer here, damper and cooler there: no field is one colour
+    float light = uVary * (vn - 0.5) * 0.9;
+    vec3 hue = uVary * vec3(0.16, 0.02, -0.18) * (vnoise(vWorld.xz * 0.012 + 40.0) - 0.5); // drier and warmer here, damper and cooler there: no field is one colour
+#ifdef SNOW
+    light *= mix(1.0, ${SNOW.look.spare.toFixed(3)}, snow); // (2026-12-23: but snow is one white: warm here and cool there it was pink and violet)
+    hue *= 1.0 - snow;
+#endif
+    tex *= 1.0 + light;
+    tex *= 1.0 + hue;
   }
 #ifdef SHORE
   { // Ground under the sea (round 55): the red of the light goes first, so the bed is green and then dark, and the swell lays its light on it in moving nets.
@@ -725,6 +774,7 @@ void main() {
   float keyLit = rel.w; // 2026-12-21: the share of the key light the form lets reach this point (shaders/relief.ts reliefMarch)
   float hollowWater = 0.0; // 2026-12-21, the review: water standing in the form's hollows in the wet, to a level by how wet: a puddle, still and level
   float formGloss = 1.0; // and how much of a highlight the form lets this point take: none at a hollow's floor (grit and dust lie there), all on a crest
+#ifndef SNOW_ALONE
   if (reliefK > 0.0) {
     if (relH >= 0.0 && uEmissive < 0.5 && uCharacter < 0.5) {
       float soaked = max(max(uWet, uSoak), max(uDamp, rut));
@@ -738,7 +788,9 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
     nl = n - grad;
     nh = normalize(nl);
   }
-  float poolNoise = 0.0;
+#endif
+  bool hollowed = reliefK > 0.0;
+${SNOW_APPLY_GLSL}  float poolNoise = 0.0;
   if (max(uWet, uSoak) > 0.01 && uEmissive < 0.5 && uCharacter < 0.5 && n.y > 0.86) {
     poolNoise = 0.55 * vnoise(vWorld.xz * 0.19 + 7.0) + 0.3 * vnoise(vWorld.xz * 0.55 + 1.0) + 0.15 * vnoise(vWorld.xz * 1.7);
   }
@@ -824,7 +876,7 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
   lamp *= (1.0 - uEmissive) * vTint;
   vec3 lit = vLight - vMoon * (1.0 - moonVis) * uShadow.x + lamp; // what stands between a point and the moon takes the moon's light
   if (relief) lit += vMoon * (1.0 - (1.0 - moonVis) * uShadow.x) * (reliefLight(n, nl, uLightDir, 1.0 / max(dot(n, uLightDir), 0.05), keyLit) - 1.0); // 2026-12-21: and its relief takes the moon's as the lantern's
-  if (reliefK > 0.0) lit -= (vLight - vMoon - vGlow) * (1.0 - cav); // a hollow keeps less of the sky's and the mist's light, a crest a little more (shaders/relief.ts)
+  if (hollowed) lit -= (vLight - vMoon - vGlow) * (1.0 - cav); // a hollow keeps less of the sky's and the mist's light, a crest a little more (shaders/relief.ts)
   lit += uCoatCol * coated * 0.14;
   if (character > 0.5 && uEmissive < 0.5) {
     // Cool moonlight rim on shoulders/hat brim + warm hip-lantern up-bounce on coat folds so the investigator never merges into dark houses.
@@ -877,6 +929,9 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
 #endif
   if (floorish > 0.01) { // a streak of the lights across damp stone: stronger where the stone is pale and the ground wet, broken up so it glints
     float gloss = uSheen.x * (0.35 + 0.65 * vnoise(vWorld.xz * 2.3 + 4.0)) * (0.4 + 1.2 * dot(tex, vec3(0.33))) + 0.6 * wet;
+#ifdef SNOW
+    gloss *= 1.0 - 0.8 * snow; // (powder throws no streak)
+#endif
     col += streak * gloss * floorish * min(vTint.r + vTint.g + vTint.b, 1.5) * 0.45;
   }
   float glossy = (uGloss.x + 0.3 * wet * (1.0 - character)) * (1.0 - uEmissive); // 2026-12-12: a highlight on any face by what it is made of, and on every face in the wet (shaders/material.ts)
@@ -885,7 +940,7 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
   glossy = uGloss.x * pageGloss; // a mount's page says texel by texel what shines (render/mountModels.ts): brass and enamel, not hair or oak
   glint = 0.7;
 #endif
-  if (glossy > 0.004) {
+${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
     float power = (uGloss.x > 0.004 ? uGloss.y : 26.0) * tightness;
     vec3 spec = uLightColor * glossAt(nh, uLightDir, toEye, power) * moonVis * 1.4 * formGloss * keyLit; // (2026-12-21, the review: the moon's glint on the facets too; its second look: none where a crest keeps the light from them, as the lamps' and the floor's streak)
     if (falloff > 0.0) spec += uLanternColor * falloff * lanternVis * glossAt(nh, toLamp / max(ld, 0.001), toEye, power) * glint * formGloss * keyLit;

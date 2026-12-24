@@ -57,6 +57,7 @@ export function easeLook(from: Look, to: Look, k: number): Look {
     pane: lerp3(from.pane, to.pane, k),
     lens: lerp(from.lens, to.lens, k),
     leaf: lerp3(from.leaf, to.leaf, k),
+    tones: to.tones, // (there from the first step into the realm: a colour the palette has besides, never one it lacks)
   };
 }
 
@@ -84,7 +85,7 @@ function apart(a: Look, b: Look): number {
   add(a.accents[0], b.accents[0]);
   add(a.accents[1], b.accents[1]);
   add(a.mist, b.mist);
-  return sum;
+  return a.tones === b.tones ? sum : 1;
 }
 
 export function createRealmLook(post: PostPass): RealmLook {
@@ -105,6 +106,7 @@ export function createRealmLook(post: PostPass): RealmLook {
     tints.forEach((t, i) => worldUniforms.uSpriteTints.value[i].set(t[0], t[1], t[2])); // and the creatures drawn on take it too (round 83)
     if (!built || apart(eased, built) > 0.003) {
       layPalette(u.tPalette.value, buildRealmPalette(eased));
+      u.uTones.value = eased.tones.length;
       built = eased;
     }
     worldUniforms.uFogColor.value.set(...now.haze);

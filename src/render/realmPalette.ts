@@ -81,6 +81,15 @@ export const PLAIN_FROM = ANOMALY_TO + MIST_STEPS.length;
 export const PLAIN_DEAR = 0.0006;
 
 /**
+ * A realm's tones (2026-12-23, `Look.tones`): what its land itself is in its light, where all of it is of one matter, as cheap to match as the realm's own. The grade's ramp has
+ * its hues by brightness alone, a step of each: the snow of the mountains, blue under the moon and white by the lantern, was slate-green, lilac and mint in patches. Chosen by
+ * measure as `PLAIN` was, over pictures of the realm at each hour, near and far, for the colour a dithered patch has as a whole and how unlike its texels are. How many there is
+ * room for; a realm without them has the first of its ramp there, which nothing is nearer to than to that (and the shader does not look: `uTones`).
+ */
+export const TONES = 24;
+export const TONES_FROM = PLAIN_FROM + PLAIN.length;
+
+/**
  * An anomaly's light where it lies on something (2026-12-23): on stone, snow or grass, in the mist, at the thin edge of a glow. Its hue had only the steps above, at full strength and
  * dear, so there it was shown as slate, cream, tan or olive: three blocks in ten of the violet about an Elder Sign, of a gate's glow, of a secret's ring. Chosen by measure as `PLAIN`
  * was, over the pictures of thirty-five such lights and each hue laid thick and thin on every realm's ground; one in a hundred is off now.
@@ -94,7 +103,7 @@ const ANOMALY_LIT: readonly Rgb[] = [
   [0.063, 0.203, 0.135], [0.152, 0.356, 0.263], [0.173, 0.461, 0.316], [0.258, 0.606, 0.392], [0.425, 0.725, 0.567], [0.332, 0.855, 0.586], [0.327, 0.952, 0.621], // green
 ];
 /** Where they begin in a palette (they run to the fires'), and how much dearer they are to match for a pixel wholly of an anomaly's hue: so many times more the less it is, as the anomalies' own are, and one that is of none never takes them. */
-export const ANOMALY_LIT_FROM = PLAIN_FROM + PLAIN.length;
+export const ANOMALY_LIT_FROM = TONES_FROM + TONES;
 export const ANOMALY_LIT_DEAR = 0.0006;
 
 /** The heats of a flame the picture has a colour for. */
@@ -136,7 +145,7 @@ export function matched(palette: readonly Rgb[], c: Rgb, flame = false): number 
   const n = flame ? palette.length : c[0] > c[2] ? FIRE_TO : FIRE_FROM; // (every colour of the common fire is warm: a cold pixel looks no farther than what comes before)
   for (let i = 0; i < n; i++) {
     const q = palette[i];
-    const toll = i >= FIRE_FROM ? dear : flame ? FLAME_DEAR : i >= ANOMALY_LIT_FROM ? ANOMALY_LIT_DEAR * odd : i >= PLAIN_FROM ? PLAIN_DEAR : i >= ANOMALY_FROM && i < ANOMALY_TO ? ANOMALY_DEAR * odd : 0;
+    const toll = i >= FIRE_FROM ? dear : flame ? FLAME_DEAR : i >= ANOMALY_LIT_FROM ? ANOMALY_LIT_DEAR * odd : i >= TONES_FROM ? 0 : i >= PLAIN_FROM ? PLAIN_DEAR : i >= ANOMALY_FROM && i < ANOMALY_TO ? ANOMALY_DEAR * odd : 0;
     const d = 0.3 * (c[0] - q[0]) ** 2 + 0.5 * (c[1] - q[1]) ** 2 + 0.2 * (c[2] - q[2]) ** 2 + toll;
     if (d < least) [best, least] = [i, d];
   }
@@ -144,13 +153,13 @@ export function matched(palette: readonly Rgb[], c: Rgb, flame = false): number 
 }
 
 /** The post shader's numbers of the palette. */
-export const PALETTE_DEFINES = { ANOMALY_FROM, ANOMALY_TO, PLAIN_FROM, ANOMALY_LIT_FROM, FIRE_FROM, FIRE_TO, PLAIN_DEAR: PLAIN_DEAR.toFixed(5), ANOMALY_LIT_DEAR: ANOMALY_LIT_DEAR.toFixed(5), FLAME_DEAR: FLAME_DEAR.toFixed(5), ANOMALY_DEAR: ANOMALY_DEAR.toFixed(5), FIRE_DEAR: FIRE_DEAR.toFixed(5), FIRE_EASE: FIRE_EASE.toFixed(3) } as const;
+export const PALETTE_DEFINES = { ANOMALY_FROM, ANOMALY_TO, PLAIN_FROM, TONES_FROM, ANOMALY_LIT_FROM, FIRE_FROM, FIRE_TO, PLAIN_DEAR: PLAIN_DEAR.toFixed(5), ANOMALY_LIT_DEAR: ANOMALY_LIT_DEAR.toFixed(5), FLAME_DEAR: FLAME_DEAR.toFixed(5), ANOMALY_DEAR: ANOMALY_DEAR.toFixed(5), FIRE_DEAR: FIRE_DEAR.toFixed(5), FIRE_EASE: FIRE_EASE.toFixed(3) } as const;
 
 const clamp = (c: Rgb): Rgb => [Math.min(c[0], 1), Math.min(c[1], 1), Math.min(c[2], 1)];
 const atLuma = (c: Rgb, l: number): Rgb => scaleRgb(c, l / Math.max(luma(c), 0.05));
 
 /**
- * The graded ramp, each accent as it comes out of the grade, the lamplight's own colours, the anomalies' ramps, the mist's steps (64 in all), then the plain ones, the anomalies' light, fire's, and the strange flames'.
+ * The graded ramp, each accent as it comes out of the grade, the lamplight's own colours, the anomalies' ramps, the mist's steps (64 in all), then the plain ones, the tones of its land, the anomalies' light, fire's, and the strange flames'.
  * 2026-12-12: a lamp's light keeps its own colour through the grade (shaders/lightKeep.ts), so the picture needs colours for it to land on: the
  * lantern has six steps of its own (warmer at the rim of its pool, its flame's colour at the middle, almost none of the grade in them) and
  * each accent one as lamplight shows it (the realm's brick, ivy or moss under a warm light). Three graded steps of the lantern's hue stay for
@@ -176,7 +185,9 @@ export function buildRealmPalette(look: Look): Rgb[] {
   }
   for (const a of Object.values(ANOMALY)) out.push(scaleRgb(a, 0.5), scaleRgb(a, 0.75), a, mixRgb(a, WHITE, 0.35), mixRgb(a, WHITE, 0.65));
   for (const k of MIST_STEPS) out.push(clamp(scaleRgb(look.mist, k)));
-  out.push(...PLAIN, ...ANOMALY_LIT);
+  out.push(...PLAIN);
+  for (let i = 0; i < TONES; i++) out.push(look.tones[i] ?? out[0]!);
+  out.push(...ANOMALY_LIT);
   for (const heat of FLAME_STEPS) out.push(flameColour('warm', heat));
   out.push(...FIRELIT);
   for (const hue of HUE_ORDER) if (hue !== 'warm') for (const heat of FLAME_STEPS) out.push(flameColour(hue, heat));

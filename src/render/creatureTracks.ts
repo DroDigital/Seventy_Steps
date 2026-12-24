@@ -4,7 +4,7 @@
  * stride, a pressed hollow in an ellipse set along the way it went, with a lip pushed up about it, in the colour of that ground, dithered as the blob shadows are, and
  * fading out in its own time (snow keeps it longest). The investigator's own are round 80's (render/footprints.ts, laid by render/atm/steps.ts), as
  * are their breath and dust (render/breath.ts, footPuffs.ts). A flyer, a spectre, a body in the sea and what is hidden or unseen leave none (render/traceless.ts); nor
- * does a room under a roof, nor ground that is not soft. A ring of the last few hundred.
+ * does a room under a roof, nor ground that is not soft; nor, since 2026-12-23, snow, which is pressed in truth (render/snowPrints.ts). A ring of the last few hundred.
  */
 
 import * as THREE from 'three';
@@ -14,6 +14,7 @@ import { getRegion } from '../data/regions';
 import { SIM, WORLD } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { createGroundLie, tilt } from './groundLie';
+import { snowAt } from './snowPrints';
 import { leavesNone } from './traceless';
 import { worldUniforms } from './worldMaterial';
 
@@ -129,7 +130,7 @@ export function createCreatureTracks(scene: THREE.Scene, g: Game): CreatureTrack
             continue;
           }
           if (Math.hypot(dx, dz) < stride) continue;
-          lay(x, z, Math.atan2(dx, dz), body.radius, track.side, time, soft);
+          if (!snowAt(g, x, z)) lay(x, z, Math.atan2(dx, dz), body.radius, track.side, time, soft);
           [track.x, track.z, track.side] = [x, z, -track.side];
         }
       }

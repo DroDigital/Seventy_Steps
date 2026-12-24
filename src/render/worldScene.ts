@@ -10,6 +10,7 @@
 
 import * as THREE from 'three';
 import { createSlicer } from '../core/slicer';
+import { REGIONS } from '../data/regions';
 import { WORLD } from '../data/tuning';
 import { chunkContent } from '../world/chunks';
 import { worldLayout } from '../world/placements';
@@ -25,7 +26,7 @@ import { propJob } from './propMeshes';
 import type { PropMat } from './propShapes';
 import { markCourt } from './courtsBuilt';
 import { arenaJob, dungeonJob } from './siteMeshes';
-import { laidMaterial, terrainJob } from './terrainMesh';
+import { groundMaterial, laidMaterial, terrainJob } from './terrainMesh';
 import type { LightSpot, WorldLights } from './worldLights';
 import { createSea } from './sea';
 import { createWaterMap } from './waterMap';
@@ -82,11 +83,17 @@ export function createWorldScene(lights?: WorldLights): WorldScene {
   scene.add(sea.group);
   const waters = createWaterMap(sea); // where water lies, for the mist
   // The ground a coast is laid with has a shader of its own (LAID_GROUND), and no coast is near where a game begins: one face of it stands far under the world,
-  // never drawn, so that it is compiled with all the rest behind the veil and not at the first sight of the sea (2026-12-23).
-  const ahead = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3)), laidMaterial({ texture: 'rock', over: 'sand', patches: 0 }));
-  ahead.position.y = -1e4;
-  ahead.visible = false;
-  scene.add(ahead);
+  // never drawn, so that it is compiled with all the rest behind the veil and not at the first sight of the sea (2026-12-23). And so have the lands of snow, theirs
+  // and their coasts', where they are nothing but snow and where they are not (render/shaders/snow.ts).
+  const snowy = REGIONS.some((r) => r.biome.texture === 'snow') ? [
+    groundMaterial('snow', 'snow'), groundMaterial('snow', 'snow', undefined, { texture: 'rock', road: 'snow' }), laidMaterial({ texture: 'snow', over: 'snow', patches: 0 }), laidMaterial({ texture: 'rock', over: 'snow', patches: 0 }),
+  ] : [];
+  for (const material of [laidMaterial({ texture: 'rock', over: 'sand', patches: 0 }), ...snowy]) {
+    const ahead = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3)), material);
+    ahead.position.y = -1e4;
+    ahead.visible = false;
+    scene.add(ahead);
+  }
   let at = -1; // the investigator's chunk key
 
   const add = (list: THREE.Mesh[], m: THREE.Mesh): void => {

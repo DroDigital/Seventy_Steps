@@ -10,6 +10,8 @@ import { buildRealmPalette } from '../src/render/realmPalette';
 import { FOG_LANTERN_GLSL } from '../src/render/shaders/fogLantern';
 import { POST_FRAG } from '../src/render/shaders/post';
 import { WORLD_FRAG } from '../src/render/shaders/world';
+import { propMaterial } from '../src/render/propMeshes';
+import { groundMaterial } from '../src/render/terrainMesh';
 import { worldUniforms } from '../src/render/worldMaterial';
 
 describe("the lantern's shafts in the mist (round 116)", () => {
@@ -56,7 +58,8 @@ describe("the lantern's shafts in the mist (round 116)", () => {
 
   // 2026-12-20, surface relief (docs/SURFACE_MAPS.md): the world shader takes one sampler more, the relief's array. Every uniform it
   // declares is counted, whatever define would leave it out, with the three three.js declares for it (viewMatrix, cameraPosition,
-  // isOrthographic): an upper bound of what any of its programs holds.
+  // isOrthographic): an upper bound of what any of its programs holds. 2026-12-23: but for the snow's texture and a mirror's picture, which no program has both of:
+  // the one is the open land's, the other a glass's, and each is declared under its own define alone.
   it('the world shader holds no more uniform vectors and samplers than every WebGL2 device gives a fragment shader (224 and 16)', () => {
     const slots: Record<string, number> = { float: 1, int: 1, uint: 1, bool: 1, vec2: 1, vec3: 1, vec4: 1, mat2: 2, mat3: 3, mat4: 4, sampler2D: 0, sampler2DShadow: 0, sampler2DArray: 0, usampler2D: 0 };
     const seen = new Map<string, [string, number]>();
@@ -70,6 +73,13 @@ describe("the lantern's shafts in the mist (round 116)", () => {
     expect(WORLD_FRAG.match(/\buniform\b/g)!.length).toBeGreaterThanOrEqual(seen.size); // (the count found every declaration)
     expect(seen.has('uReliefMaps')).toBe(true);
     expect(vectors).toBeLessThanOrEqual(224);
-    expect(samplers).toBeLessThanOrEqual(16);
+    for (const [name, define] of [['uSnowMap', 'SNOW'], ['uMirrorMap', 'SURF_MIRROR']]) {
+      const at = WORLD_FRAG.search(new RegExp(`uniform[^;]*\\b${name};`));
+      expect(WORLD_FRAG.slice(WORLD_FRAG.lastIndexOf('#if', at), at), name).toMatch(new RegExp(`^#ifdef ${define}\\n(?![\\s\\S]*#endif)`));
+    }
+    const has = (m: { defines?: Record<string, unknown> }, define: string): boolean => define in (m.defines ?? {});
+    const [land, glass] = [groundMaterial('snow', 'snow'), propMaterial('mirror')];
+    expect([has(land, 'SNOW'), has(land, 'SURF_MIRROR'), has(glass, 'SNOW'), has(glass, 'SURF_MIRROR')]).toEqual([true, false, false, true]);
+    expect(samplers - 1).toBeLessThanOrEqual(16);
   });
 });

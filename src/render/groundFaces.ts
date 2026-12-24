@@ -15,7 +15,6 @@ const REALM: Readonly<Record<string, Readonly<Partial<Record<TextureKind, Textur
   rlyeh: { stone: 'cyclops' },
   yuggoth: { flesh: 'fungus' }, // its fungous gardens
   beyond: { water: 'mere' },
-  cloud_summit: { stone: 'crag' },
   black_wood: { flesh: 'sinew' },
   pale_lattice: { slab: 'lattice' },
   piping_dark: { slab: 'flag' },

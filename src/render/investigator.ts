@@ -16,7 +16,7 @@ import { BODY_JOINTS, hangPlayer, jointOf } from './playerFrame';
 import { partGeometry } from './playerParts';
 
 /** What `skeleton` wants to know of his frame; his joints are then hung as tools/player/frame.py has them (playerFrame.ts). */
-const FRAME = { hip: 0.92, shoulder: [0.18, 0.565], hipX: 0.11, neck: [0.64, 0], leg: 0.9, thigh: 0.42, upper: 0.3, fore: 0.28, ankle: 0.07 } as const;
+const FRAME = { hip: 0.92, shoulder: [0.18, 0.565], hipX: 0.11, neck: [0.64, 0], leg: 0.91, thigh: 0.42, upper: 0.3, fore: 0.28, ankle: 0.08 } as const;
 
 export function investigator(): Figure {
   const f = skeleton('humanoid', FRAME);

@@ -17,6 +17,7 @@
  *    (`aside`), a picture a half the size and less, where a joint's depth is under a pixel: the flat faces are, whole.
  */
 import * as THREE from 'three';
+import { SNOW } from '../data/snowTuning';
 import { SURFACE_RELIEF } from '../data/surfaceRelief';
 import type { DisplaceSource } from './displaceMesh';
 import { SHAPES, TABLE_WIDTH, shapeSides } from './displaceTess';
@@ -99,7 +100,7 @@ export function nearMaterial(src: THREE.ShaderMaterial): NearMaterial {
   const told = new THREE.ShaderMaterial({
     name: `${src.name}:near`, vertexShader: src.vertexShader, fragmentShader: NEAR_TOLD_FRAG, glslVersion: THREE.GLSL3, side: src.side, blending: THREE.NoBlending,
     uniforms: { ...src.uniforms, uNearId, uNearLaid: { value: new THREE.Vector2(src.polygonOffsetFactor, src.polygonOffsetUnits) } },
-    defines: { NEAR_RELIEF: '', ...('SWAY' in has && { SWAY: '' }), ...('LAID_GROUND' in has && { LAID_GROUND: '' }), ...(src.uniforms.uNearOn?.value > 0.5 && { NEAR_FADES: '' }), ...(src.polygonOffset && { NEAR_LAID: '' }) }, // (those its vertex stage is made by, and no others: a few programs draw every material's)
+    defines: { NEAR_RELIEF: '', ...('SWAY' in has && { SWAY: '' }), ...('LAID_GROUND' in has && { LAID_GROUND: '' }), ...('SNOW' in has && { SNOW: '' }), ...(src.uniforms.uNearOn?.value > 0.5 && { NEAR_FADES: '' }), ...(src.polygonOffset && { NEAR_LAID: '' }) }, // (those its vertex stage is made by, and no others: a few programs draw every material's)
   });
   const lit = new THREE.ShaderMaterial();
   THREE.Material.prototype.copy.call(lit, src);
@@ -176,8 +177,8 @@ export function sourceOf(mesh: THREE.Mesh, material: THREE.ShaderMaterial): Disp
   const { uReliefSlot, uUvScale, uUvScroll, uPatternOffset, uBomb } = material.uniforms;
   const slots = uReliefSlot.value as Float32Array;
   let deep = 0, forms = 0;
-  for (let i = 0; i < slots.length; i += 4) if (slots[i] >= 0) {
-    deep = Math.max(deep, slots[i + 2]);
+  for (let i = 0; i < slots.length; i += 4) if (slots[i] >= 0 || slots[i] < -1.5) {
+    deep = Math.max(deep, slots[i] >= 0 ? slots[i + 2] : SNOW.field.down); // (snow, 2026-12-23: as deep as it may be pressed)
     forms++;
   }
   const tile = (uUvScale.value as THREE.Vector2).toArray();

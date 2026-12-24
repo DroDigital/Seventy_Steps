@@ -38,7 +38,8 @@ export interface PoseInput {
   time: number;
   travelX?: number; // direction of motion relative to facing during a locked strafe
   travelZ?: number;
-  ground?: Ground; // the lie of the land about the feet (flat when absent)
+  ground?: Ground; // the lie of the land about the feet (flat when absent)...
+  snow?: number; // ...and how deep in snow they stand, metres
   kneel?: number; // 0–1: kneeling before an Elder Sign, eased in and out (round 15)
   act?: { kind: ActKind; k: number }; // what a person is doing, and how far into it (0–1: they sit down, take it up; round 39)
   weapon?: string; // the investigator's: what is in his hand (his clips are made for it)

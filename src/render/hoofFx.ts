@@ -16,6 +16,7 @@ import { LEGS } from './horseLegs';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Particles } from './particles';
 import { ROLLING } from './rolling';
+import { pressHoof, snowAt } from './snowPrints';
 import { raisedBy } from './wheelDust';
 import { createWheelTracks, trackOn } from './wheelTracks';
 import { wetness } from './wetness';
@@ -36,7 +37,7 @@ export interface HoofFx {
 export function createHoofFx(g: Game, fx: Particles, scene?: THREE.Scene): HoofFx {
   let [wetUntil, now, road, rolled, seen] = [-1, 0, 0, 0, 0]; // when the wheels are dry again, the second drawn, metres ridden and those told in dust, the last contacts seen
   const groundOf = (x: number, z: number) => groundAt(g, x, g.world.ground(x, z), z);
-  const tracks = scene && createWheelTracks(scene, (x, z) => g.world.ground(x, z), (x, z) => trackOn(groundOf(x, z), wetness.value, (wetUntil - now) / TRACKS.dripping.seconds));
+  const tracks = scene && createWheelTracks(scene, (x, z) => g.world.ground(x, z), (x, z) => (snowAt(g, x, z) ? null : trackOn(groundOf(x, z), wetness.value, (wetUntil - now) / TRACKS.dripping.seconds))); // (2026-12-23: snow is pressed in truth: snowPrints.ts)
   let was = 0;
   let before = -1;
   let exhaustTimer = 0;
@@ -111,7 +112,7 @@ export function createHoofFx(g: Game, fx: Particles, scene?: THREE.Scene): HoofF
       for (const horse of horses) for (const leg of touchdowns(was + horse.d, mount.phase + horse.d, speed)) {
         const plan = LEGS[leg];
         const shoe = id === 'grey' ? ROLLING.hooves[leg] : undefined; // the very hoof that is seen to land
-        if (shoe) tracks?.stamp(shoe.x, shoe.z, ROLLING.yaw, time, road);
+        if (shoe) (tracks?.stamp(shoe.x, shoe.z, ROLLING.yaw, time, road), pressHoof(g, shoe.x, shoe.z, ROLLING.yaw));
         const p = shoe ? { x: shoe.x, y: g.world.ground(shoe.x, shoe.z), z: shoe.z } : where(tr.pos, tr.yaw, horse.x + plan.hip[0], horse.z + plan.hip[2] + (plan.front ? 0.04 : 0) + Math.min(1.5, gait.duty * gait.length) / 2);
         if (id === 'chariot') fx.spawn({ x: p.x, y: p.y + 0.1, z: p.z, vx: rand(-0.4, 0.4), vy: rand(0.5, 1.1), vz: rand(-0.4, 0.4), life: rand(0.5, 0.9), size: 0.16, grow: 0.5, color: EMBER, glow: true, alpha: 0.7, drag: 1.5 });
         else {

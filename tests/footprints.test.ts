@@ -252,10 +252,13 @@ describe('the part: it lays, kicks and follows, and writes nothing to the game',
   }
   const state = (g: ReturnType<typeof createWorldGame>): string => JSON.stringify({ mind: g.mind, hp: [...g.ecs.c.health], st: [...g.ecs.c.stamina], echoes: g.player.echoes, frame: g.frame, rng: g.rng });
 
-  it('walking on snow lays prints, and running kicks powder; walking on stone lays nothing', () => {
+  it('walking on mud lays prints; on snow it lays none (the boots press it in truth: tests/snowPrints.test.ts), and running kicks powder; walking on stone lays nothing', () => {
+    const mud = rig('innsmouth', 'mud');
+    mud.walk(12, 6); // 2 m/s
+    expect(mud.mesh().count).toBeGreaterThan(8);
     const snow = rig('mountains', 'snow');
-    snow.walk(12, 6); // 2 m/s
-    expect(snow.mesh().count).toBeGreaterThan(8);
+    snow.walk(12, 6);
+    expect(snow.mesh().count).toBe(0);
     expect(snow.specs).toEqual([]); // (a walk kicks up nothing)
     snow.walk(30, 5); // 6 m/s
     expect(snow.specs.length).toBeGreaterThan(5);
@@ -265,7 +268,7 @@ describe('the part: it lays, kicks and follows, and writes nothing to the game',
   });
 
   it('no print is laid mounted, and none in the arena', () => {
-    const r = rig('mountains', 'snow');
+    const r = rig('innsmouth', 'mud');
     r.g.player.mount.active = 'grey';
     r.walk(12, 4);
     expect(r.mesh().count).toBe(0);
@@ -280,10 +283,10 @@ describe('the part: it lays, kicks and follows, and writes nothing to the game',
   });
 
   it('a followed mind lays a second set of bare prints; a lucid one does not', () => {
-    const lucid = rig('mountains', 'snow');
+    const lucid = rig('innsmouth', 'mud');
     lucid.walk(14, 7);
     const own = lucid.mesh().count;
-    const dread = rig('mountains', 'snow');
+    const dread = rig('innsmouth', 'mud');
     dread.g.mind.band = 'unmoored';
     dread.walk(14, 7);
     expect(dread.mesh().count).toBeGreaterThan(own * 1.3);

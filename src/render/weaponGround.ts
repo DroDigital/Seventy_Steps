@@ -105,8 +105,9 @@ const [end, to] = [new THREE.Vector3(), new THREE.Vector3()];
 const back = new THREE.Quaternion();
 const PASSES = 4; // an end brought down swings in under his hand as it goes, to where the ground is not as high as it was: it is looked for again there
 
-/** The weapon's end put on the ground or kept out of it: `clear` is how high his clip has it over the floor it was made on (`endOf`, before the boots were laid). */
-export function layWeapon(b: BodyPose, weapon: string, clear: number, ground?: Ground): void {
+/** The weapon's end put on the ground or kept out of it: `clear` is how high his clip has it over the floor it was made on (`endOf`, before the boots were laid). `snow`: metres of it over
+ * the ground he stands on: a stick is planted down through it as his boots are, and what lies along it lies on its face. */
+export function layWeapon(b: BodyPose, weapon: string, clear: number, ground?: Ground, snow = 0): void {
   endOf(b, weapon, end);
   if (!Number.isFinite(end.y)) return;
   const { most, least, planted, passing } = WEAPON_GROUND;
@@ -115,9 +116,10 @@ export function layWeapon(b: BodyPose, weapon: string, clear: number, ground?: G
   for (let pass = 0; pass < PASSES; pass++) {
     const h = ground ? ground(end.x, end.z) : 0;
     const near = clamp(h, -most, most) * (1 - smoothstep(Math.abs(h), most, 2 * most)); // (a wall's top or a ledge's foot is neither)
-    const by = lerp(Math.max(end.y, near + least), near + Math.max(clear, least), on) - end.y;
-    if (Math.abs(by) < 1e-4) break;
     const steep = smoothstep((W.y - end.y) / W.distanceTo(end), 0.72, 0.92);
+    const face = near + snow * (1 - steep);
+    const by = lerp(Math.max(end.y, face + least), face + Math.max(clear, least), on) - end.y;
+    if (Math.abs(by) < 1e-4) break;
     const up = by * steep;
     if (Math.abs(up) > 1e-4) lift(up);
     lowest(weapon, to);

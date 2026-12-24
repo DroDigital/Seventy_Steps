@@ -43,6 +43,7 @@ export interface PlayerInput {
   travelZ?: number;
   rollYaw?: number; // the roll's direction relative to his facing (locked on, he rolls aside or back without turning)
   ground?: Ground;
+  snow?: number; // metres of snow over the ground he stands on
   hz?: number; // strides a second (stridePhase.ts `cadence` where it is not said)
   back?: number; // 0 to 1: how far he has gone over to stepping backward
   fight?: number; // 0 at his ease, 1 on guard while a fight lasts
@@ -151,7 +152,7 @@ function lay(b: BodyPose, p: PlayerInput, go: number, bare = false): void {
   const clear = endOf(b, p.weapon, END).y;
   layBoots(b, p.ground, go, p.travelX, p.travelZ);
   if (p.footing?.was === 'carried') keepBoots(b, p.footing, go, !!p.ground);
-  if (!bare) layWeapon(b, p.weapon, clear, p.ground);
+  if (!bare) layWeapon(b, p.weapon, clear, p.ground, p.snow);
 }
 
 /** The figure standing, walking, running or kneeling, the guard's arms up if it is raised. Returns false if there are no clips for the weapon he has. */

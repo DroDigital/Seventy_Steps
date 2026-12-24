@@ -22,9 +22,9 @@ it.skipIf(!chrome && !process.env.CI)('the shader shows a colour as the very ste
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('pageerror', (e) => errors.push(e.message));
     await page.addScriptTag({ content: result.output[0].code });
-    const r = await page.evaluate<ReturnType<typeof renderMatch>>("fixture.renderMatch(['arkham', 'vermont', 'yuggoth', 'dreamlands'])");
+    const r = await page.evaluate<ReturnType<typeof renderMatch>>("fixture.renderMatch(['arkham', 'vermont', 'yuggoth', 'dreamlands', 'mountains', 'cloud_summit'])");
     expect(errors).toEqual([]);
-    expect(r.asked).toBe(16384);
+    expect(r.asked).toBe(24576);
     expect(r.wrong.length, r.wrong.slice(0, 5).join('\n')).toBeLessThan(r.asked * 0.001); // (two steps as near as one another may go either way)
   } finally {
     await browser.close();

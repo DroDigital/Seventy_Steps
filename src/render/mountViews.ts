@@ -14,6 +14,7 @@ import { lowAbout, riseOver } from '../systems/mountJolts';
 import { poseJoints } from './poseBlend';
 import { rollOn } from './rolling';
 import { burnRigLamps } from './rigLamps';
+import { rutOf } from './snowPrints';
 import { worldUniforms } from './worldMaterial';
 
 /** `place` and `mate` say how high the cushion they sit on is, in the world, while there is one: what the skirts of a coat lie on. */
@@ -105,7 +106,7 @@ export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure
       const low = id ? lowAbout(g, rx, rz) : [];
       current.update({ time, dt, speed, turn, bend, cue, idleToss: id === 'grey' && g.player.mount.speed < 0.5 ? g.player.mount.idleToss : null, rider: !!id, cycle: g.player.mount.phase, ground: (x, z) => {
         const [wx, wz] = [rx + x * c + z * s, rz - x * s + z * c];
-        const y = g.world.ground(wx, wz);
+        const y = g.world.ground(wx, wz) - rutOf(g, wx, wz, id === 'automobile'); // (2026-12-23: down in the snow, as deep as its ruts: snowPrints.ts)
         return Math.max(-3.2, Math.min(3.2, y + (low.length ? riseOver(low, wx, wz, y) : 0) - ry)); // (its wheels and hooves go up over what is knee-high)
       } });
       for (const material of current.materials) if (material.uniforms.uGhost) material.uniforms.uGhost.value = 1 - shown;
