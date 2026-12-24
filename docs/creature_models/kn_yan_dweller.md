@@ -96,3 +96,10 @@ Negative prompt: `sword, weapon, staff, hat, crown, feathers, headdress, beard, 
 
 - [kn_yan_dweller_turn_moon.png](kn_yan_dweller_turn_moon.png)
 - [kn_yan_dweller_strike.png](kn_yan_dweller_strike.png) (`tsathian_draw`, `tsathian_measure --volumes`)
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the page is Tripo's own texture (`kn_yan_dweller_paint.py`, `tripo_page.worn`): the blue-black robe with its woven
+pattern, the narrow gold edging, the fillet, the face, the bare hands and feet. Cloth, gold and flesh are each held at a brightness of their own (.095, .27,
+.27): the gold and the sword burned by the lantern before. No hue is changed; the sleeves are a quarter lighter, as this sheet asks above. Painted still: the
+sword, its guard the sharpest gilt.

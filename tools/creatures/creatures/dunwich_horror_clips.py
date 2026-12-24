@@ -18,7 +18,8 @@ import dunwich_horror_limbs as limbs
 import dunwich_horror_life as life
 
 WALK = (60, 2.0, 0.74, 0.34)  # frames a cycle, metres a cycle, the share of it a leg stands, how high it lifts
-RUN = (40, 2.5, 0.62, 0.42)
+RUN = (40, 2.2, 0.62, 0.42)
+RUN_WIDE = {1: 0.12, 2: 0.18, 4: 0.18, 8: 0.18, 10: 0.18, 11: 0.12}  # its long stride wants room: the great legs tread that much wider
 TURN = (60, 0.35, 0.74, 0.3)  # (radians a cycle)
 
 
@@ -28,9 +29,31 @@ def made(c, amount=1.0, toss=1.0, maws=1.0, calm=None):
     return life.swells(c)
 
 
+HALF = 480  # frames of its standing
+
+
 def idle(sk, mod):
-    """Standing, the egg heaving slowly, the ropes writhing over it, the trunks tossing and the maws working."""
-    c = Clip('idle', 480, loop=True, base=mod.base(sk))
+    """Standing, the egg heaving slowly, the ropes writhing over it, the trunks tossing and the maws working. It is never at peace in it: its
+    weight goes from one side to the other, the half face turning late after it to look for what it hears; twice a trunk rears out of the rest,
+    gapes and feels the air; and a leg is lifted here and there and trodden down again."""
+    b = mod.base(sk)
+    c = Clip('idle', HALF, loop=True, base=b)
+    keyed(c, b, lean=[(70, (1.5, 5.0, 4.0)), (150, (2.5, 6.0, 3.0)), (230, (-1.5, 0.0, 0.0)), (310, (2.0, -6.0, -4.5)), (400, (1.0, -5.0, -3.0))],
+          lift=[(70, (0.16, -0.06, 0.05)), (150, (0.20, -0.02, 0.10)), (230, (0.0, 0.10, -0.08)), (310, (-0.20, -0.08, 0.06)), (400, (-0.15, 0.0, 0.05))],
+          look=[(60, (0.0, 0.0, 0.0)), (96, (5.0, 14.0, 5.0)), (176, (3.0, 17.0, -4.0)), (214, (-9.0, 2.0, 0.0)), (262, (-7.0, -3.0, 2.0)), (334, (6.0, -17.0, -6.0)),
+                (424, (2.0, -12.0, 3.0))],
+          brow=[(96, [4.0]), (150, [-5.0]), (214, [-9.0]), (262, [2.0]), (334, [6.0]), (424, [-3.0])],
+          gape=[(196, [0.0]), (218, [11.0]), (246, [7.0]), (268, [0.0]), (350, [0.0]), (366, [6.0]), (392, [0.0])],
+          morph_spread=[(150, [0.10]), (230, [-0.05]), (310, [0.10])], morph_gather=[(150, [0.0]), (226, [0.35]), (300, [0.0])])
+    for j, at in ((0, 90), (7, 170), (4, 262), (9, 340)):  # one and another of its trunks reared, held there gaping, and let down
+        keyed(c, b, **{f'trunk{j}': [(at, (-6.0, 0.0, 8.0, 0.0)), (at + 34, (26.0, 12.0, -20.0, 10.0)), (at + 66, (20.0, -10.0, -12.0, -8.0)), (at + 104, (-3.0, 0.0, 4.0, 0.0))],
+                       f'reach{j}': [(at, [-0.03]), (at + 36, [0.14]), (at + 70, [0.10]), (at + 104, [0.0])],
+                       f'maw{j}': [(at + 14, [-0.4]), (at + 34, [0.5]), (at + 56, [-0.1]), (at + 70, [0.45]), (at + 104, [0.0])]})
+    for i, at in ((2, 100), (14, 190), (10, 282), (17, 352), (5, 416)):  # a leg shifted where it stands
+        g = np.array(limbs.LEGS[i]['ground'], float)
+        c.key(at, **{f'sole{i}': g, f'shut{i}': [0.0]})
+        c.key(at + 13, **{f'sole{i}': g + [0.0, 0.34, 0.0] + limbs.LEGS[i]['out'] * 0.12, f'shut{i}': [1.0]})
+        c.key(at + 27, **{f'sole{i}': g, f'shut{i}': [0.0]})
     return made(c)
 
 
@@ -44,7 +67,7 @@ def walk(sk, mod):
 def run(sk, mod):
     frames, stride, duty, lift = RUN
     c = Clip('run', frames, loop=True, stride=stride, base=mod.base(sk))
-    life.gait(c, duty, lift, sway=1.4)
+    life.gait(c, duty, lift, sway=1.4, wide=RUN_WIDE)
     return made(c, toss=1.3)
 
 
@@ -66,6 +89,30 @@ def keyed(c, b, **values):
     return c
 
 
+FLURRY = 7  # frames, at most, between the first of its trunks to answer and the last
+
+
+def own_time(j, flurry=FLURRY):
+    """Trunk j's lateness (frames) and how far it goes (a share): no two of them answer the same thing alike or at once, and none beside the
+    next in turn (the golden cut scatters them)."""
+    a, b = (0.6180339887 * (j + 1)) % 1.0, (0.7548776662 * (j + 1)) % 1.0
+    return int(round(flurry * a)), 0.72 + 0.56 * b
+
+
+def flung(c, b, trunk=(), reach=(), maw=(), of=None, flurry=FLURRY):
+    """What every trunk does together, each in its own time and by its own measure (`own_time`): keys as `keyed`'s, for the trunks `of` (all)."""
+    for j in range(limbs.NTRUNKS) if of is None else of:
+        late, far = own_time(j, flurry)
+
+        def at(f):
+            return min(c.frames - 2, f + late)
+        turn = 1.0 if j % 3 else -0.35  # (some swing against the rest)
+        keyed(c, b, **{f'trunk{j}': [(at(f), np.asarray(v, float) * far * np.array([1.0, turn, 1.0, 1.0])) for f, v in trunk]} if trunk else {})
+        keyed(c, b, **{f'reach{j}': [(at(f), np.asarray(v, float) * far) for f, v in reach]} if reach else {})
+        keyed(c, b, **{f'maw{j}': [(at(f), v) for f, v in maw]} if maw else {})
+    return c
+
+
 def _trunks(b, delta):
     """Every trunk's (lift, swing, curl, roll) the same delta from the carried."""
     return {f'trunk{j}': np.asarray(b[f'trunk{j}'], float) + delta for j in range(limbs.NTRUNKS)}
@@ -78,9 +125,9 @@ def flinch(name, lean, lift, curl):
         c = Clip(name, 30, base=b)
         keyed(c, b, lean=[(6, lean), (16, np.asarray(lean) * -0.25)], lift=[(6, lift), (16, np.asarray(lift) * -0.2)],
               morph_spread=[(6, [0.25]), (16, [-0.05])])
-        for j in range(limbs.NTRUNKS):
-            keyed(c, b, **{f'trunk{j}': [(7, [-4.0, 0.0, curl, 0.0]), (18, [1.0, 0.0, -curl * 0.2, 0.0])],
-                                 f'maw{j}': [(5, [-life.MAW_HALF]), (14, [-0.2])]})
+        flung(c, b, trunk=[(5, [-6.0, 6.0, curl, 0.0]), (15, [3.0, -3.0, -curl * 0.4, 0.0])], reach=[(5, [-0.08]), (15, [0.03])],
+              maw=[(4, [-life.MAW_HALF]), (13, [0.2])], flurry=5)
+        keyed(c, b, look=[(8, np.asarray(lean) * -1.3), (18, np.asarray(lean) * 0.5)], brow=[(6, [8.0]), (18, [-2.0])], gape=[(5, [0.0]), (10, [12.0]), (22, [2.0])])
         return made(c, 0.6)
     return make
 
@@ -90,12 +137,12 @@ hurt_back = flinch('hurt_back', (5.0, 0.0, 0.0), (0.0, -0.08, 0.25), 14.0)
 hurt_left = flinch('hurt_left', (0.0, 2.0, -5.0), (-0.25, -0.08, 0.0), 14.0)
 hurt_right = flinch('hurt_right', (0.0, -2.0, 5.0), (0.25, -0.08, 0.0), 14.0)
 
-STOOP = {'lift': (0.0, -0.55, 0.9), 'lean': (0.0, 0.0, 0.0), 'slump': (1.0,), 'morph_slump': (1.0,), 'gape': (6.0,), 'look': (0.0, 0.0, 0.0),
+STOOP = {'lift': (0.0, -0.55, 0.9), 'lean': (0.0, 0.0, 0.0), 'slump': (1.0,), 'morph_slump': (1.0,), 'gape': (9.0,), 'look': (-24.0, 0.0, 0.0),
          'brow': (0.0,)}
 
 
 STEP_OUT = 1.4  # metres the legs either side of the foremost step out as it stoops
-DRAW_IN = 0.6  # and the foremost is drawn back under it
+DRAW_IN, BEHIND = 0.45, 0.55  # and the foremost is drawn back under it, the two lesser behind it further yet
 
 
 def stoop_pose(b, share=1.0):
@@ -107,6 +154,8 @@ def stoop_pose(b, share=1.0):
         if leg['ring'] == 'outer' and leg['out'][2] > 0.6:
             step = -DRAW_IN if leg['out'][2] > 0.99 else STEP_OUT
             out[f'sole{i}'] = np.asarray(b.get(f'sole{i}', leg['ground']), float) + leg['out'] * (step * share)
+        elif leg['ring'] == 'inner' and leg['out'][2] > 0.9:
+            out[f'sole{i}'] = np.asarray(b.get(f'sole{i}', leg['ground']), float) + np.array([0.12 * np.sign(leg['out'][0]), 0.0, -BEHIND]) * share
     return out
 
 
@@ -116,6 +165,8 @@ def stoop(sk, mod):
     b.update(stoop_pose(b))
     c = Clip('stoop', 120, loop=True, base=b)
     c.layer(lambda f, ch: ch.add('lift', (0.0, 0.06 * np.sin(2 * np.pi * f / 120), 0.0)))
+    c.layer(lambda f, ch: ch.add('look', (3.0 * np.sin(2 * np.pi * f / 120 - 0.9), 5.0 * np.sin(2 * np.pi * f / 120), 4.0 * np.sin(2 * np.pi * f / 120 - 1.7))))
+    c.layer(lambda f, ch: ch.add('gape', (4.0 + 4.0 * np.sin(4 * np.pi * f / 120 - 0.5),)))
     return made(c)
 
 
@@ -158,12 +209,9 @@ def phase(sk, mod):
           gape=[(28, [34.0]), (74, [28.0]), (104, [2.0])], look=[(28, (-14.0, 0.0, 0.0)), (74, (-10.0, 0.0, 0.0)), (104, (-1.0, 0.0, 0.0))],
           brow=[(28, [-10.0]), (74, [-8.0]), (104, [0.0])],
           morph_spread=[(30, [0.6]), (74, [0.5]), (104, [0.04])], morph_gather=[(14, [0.3]), (28, [0.0])])
-    for j in range(limbs.NTRUNKS):
-        k = j % 4
-        keyed(c, b, **{f'trunk{j}': [(14, (-8.0, 0.0, 10.0, 0.0)), (28 + k, (52.0, 0.0, -24.0, 0.0)), (48 + k, (40.0, 0.0, -14.0, 0.0)),
-                                     (74, (46.0, 0.0, -20.0, 0.0)), (106, (2.0, 0.0, -1.0, 0.0))],
-                       f'reach{j}': [(28 + k, [0.35]), (74, [0.25]), (106, [0.0])],
-                       f'maw{j}': [(14, [-life.MAW_HALF]), (26 + j % 3, [life.MAW_OPEN - life.MAW_HALF]), (74, [0.45]), (106, [0.05])]})
+    flung(c, b, trunk=[(12, (-8.0, 0.0, 10.0, 0.0)), (26, (48.0, 6.0, -24.0, 0.0)), (46, (36.0, -14.0, -12.0, 8.0)), (60, (46.0, 12.0, -22.0, -8.0)),
+                       (76, (40.0, -6.0, -14.0, 0.0)), (100, (2.0, 0.0, -1.0, 0.0))], reach=[(26, [0.35]), (74, [0.25]), (102, [0.0])],
+          maw=[(12, [-life.MAW_HALF]), (25, [0.5]), (44, [0.1]), (58, [0.5]), (74, [0.45]), (102, [0.05])], flurry=10)
     c.mark(cry=28)
     return made(c, amount=1.0, toss=2.0, maws=1.5)
 

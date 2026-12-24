@@ -1,20 +1,23 @@
 """
-The Deep One's page (docs/creature_models/deep_one.md): the texture Tripo AI painted on the body it made from the sheet's words, found
-again on the baked mesh and brought to its kin's colours with Mother Hydra's and Father Dagon's (tripo_paint.py: "their predominant colour
-was a greyish-green, though they had white bellies"), but for the reds of the gills' frills and of the mouth. Tripo painted the frill red
-on its left only and a red crest down the back of the head: the right frill takes the left's colours (the body is near symmetric), and the
-crest is brought to the hide's grey-green with the rest ("the ridges of their backs were scaly"; no fin). Tripo painted the eyes as white
-balls: they are filmed over a dead grey-white, no pupil, as the pair's ("prodigious bulging eyes that never closed"), with a wet light.
+The Deep One's page (docs/creature_models/deep_one.md): the texture Tripo AI painted on the body it made from the sheet's words, worn as it was made
+(tripo_page.py; the author, 2026-12-24): its own cold grey-green, its pale scaled belly, the dark red frills of the gills, the scales down its back. The
+light painted into it is evened, its highlights are held (by the moon its brow and arms burned white), and three things are put right, for the tale's
+sake: the hide is brought a little toward its kin's green ("their predominant colour was a greyish-green, though they had white bellies"); the right
+gill's frill takes the left's colours (Tripo painted only the left red); and the eyes Tripo left as white balls are filmed over a dead grey-white with
+no pupil, as Mother Hydra's and Father Dagon's ("prodigious bulging eyes that never closed"), with a wet light.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
+import tripo_page as page
 import tripo_paint as tp
 
-GLASS = np.array([0.6, 0.63, 0.58])  # filmed, as the kin's: no pupil
+GLASS = np.array([0.42, 0.45, 0.40])  # filmed, as the kin's: no pupil
 EYE_R = 0.06  # each ball's size (m): prodigious
+MIDDLE = 0.225  # the page's middle brightness
+KIN = 0.5  # how far its hide goes to the kin's greyish green
 
 
 def _frills(p):
@@ -24,16 +27,14 @@ def _frills(p):
 
 def paint(surf, kit, skin_name, mod, sk):
     body = mod.made()
-    col = np.zeros(surf.pos.shape)
     m = surf.mask
-    col[m] = body.colour(surf.pos[m])
-    right = m & (surf.pos[..., 0] < 0) & (_frills(surf.pos) > 0)  # the right frill painted as the left
-    col[right] = body.colour(surf.pos[right] * [-1.0, 1.0, 1.0])
-    mouth = tp.ramp(1.56, 1.59, surf.pos[..., 1]) * tp.ramp(1.68, 1.65, surf.pos[..., 1]) * tp.ramp(0.12, 0.2, surf.pos[..., 2])
-    keep = tp.reds(col) * np.maximum(_frills(surf.pos), mouth)
-    col = tp.kin(col, 0.8, 0.05, keep)
-    col *= (0.78 + 0.3 * surf.ao)[..., None]
-    glow = np.zeros(m.shape)
+
+    def find(p, n):
+        right = (p[:, 0] < 0) & (_frills(p) > 0)
+        return body.colour(np.where(right[:, None], p * [-1.0, 1.0, 1.0], p))
+    col, raw = page.worn(surf, find, MIDDLE, share=0.35, knee=1.5, top=2.1, rich=1.25)  # (little evened: its pale belly is its own)
+    col = page.toward(col, tp.HIDE, KIN * (1.0 - tp.reds(raw)))
+    col *= page.shade(surf)
     centres = [np.array(mod.ANCHORS[k][1]) - [0.0, 0.0, EYE_R] for k in ('eyeL', 'eyeR')]
-    col, glow = tp.eyes(col, glow, surf, centres, EYE_R, GLASS, None, shine=0.4)
+    col, glow = tp.eyes(col, np.zeros(m.shape), surf, centres, EYE_R, GLASS, None, shine=0.4)
     return np.clip(col, 0, 1) * m[..., None], glow * m

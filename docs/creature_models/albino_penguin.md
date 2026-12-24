@@ -97,6 +97,7 @@ tracks and peaceful indifference; left to invent:
 
 ## Page and paint
 
+(As first painted; the page it wears now is "Its own texture again", at the end.)
 One 256 px page. Matte bone-white and pale cool grey plumage—kept below 0.78 luminance so snow light and the investigator's lantern never
 blow it to flat white—with darker cool-grey feather seams down the back and flanks, soiled pale grey near the tail and feet, pallid
 flesh-grey webbed feet, pale horn-grey beak with dark nostril grooves, and sunken pale-pinkish atrophied eye-slits with **no eye pupils
@@ -138,7 +139,7 @@ smiling, bowtie, tuxedo, snow base, pedestal, wings feathered like eagle`
 3. **Weights by region** (`albino_penguin_body.py`): flippers isolated along the exact measured air-gap midpoint between flank and
    paddle (`y = 0.40..1.18`) so flapping flippers never pull torso flank vertices; lower mandible (`jaw`) hinged under the beak slit;
    short legs and broad webbed feet weighted below `y = 0.30`; stiff wedged tail behind `z = -0.28`.
-4. **Page and paint** (`albino_penguin_paint.py`): Tripo's texture reprojected onto the 256 px page, compressed to `MEAN_LUMA = 0.33`
+4. **Page and paint** (as first built; now "Its own texture again", at the end): Tripo's texture reprojected onto the 256 px page, compressed to `MEAN_LUMA = 0.33`
    and capped at `MAX_LUMA = 0.45` (the initial 0.54 luminance pass bloomed to flat white under the investigator's lantern), with AO
    hollows deepened, subtle damp cool-grey staining near the lower belly/tail/ankles, cool horn-grey beak shading, pale-pinkish
    webbing and eye-slits preserved, and strictly **zero emissive glow anywhere** (`MODEL_EYES.albino_penguin = null` and
@@ -178,3 +179,10 @@ exact measured air-gap midpoint removed all flank stretching across `walk`, `run
 - **Self-hit advisory in `death`**: `body` and `footR` overlap up to 8.0 cm while lying collapsed on its right flank (advisory; zero
   faults across all active clips, with a single-frame 2.8 cm brief touch on `body`/`footL` in `run`).
 - **Motion in play**: verified from stills and motion strips, not a live snow-march run across the Mountains of Madness.
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the page is Tripo's own texture (`albino_penguin_paint.py`, `tripo_page.worn`): the layered down, the horn-grey beak,
+the fleshy pink of the feet and the closed eyes. The light Tripo painted in is evened, and its middle held at .39 so that white down does not burn by the
+lantern. Put right by "combined albinism" and "white": the down's faint cast goes 0.6 of the way to a bone white, the pinks spared. Nothing is painted
+over it, and nothing glows.

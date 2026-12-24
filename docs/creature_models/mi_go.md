@@ -191,8 +191,8 @@ biped).
 5. **The nippers** (`mi_go_nippers.py`): Tripo made the front claws hooked, not the tale's "pairs of saw-toothed nippers projected in
    opposite directions" from "a central pad". So two flat blades, 17 cm long and toothed along their edges (seven teeth), are made on
    each foreclaw's pad, one pointing in and forward, one out and back; 216 triangles in every level.
-6. **The page** (`mi_go_paint.py`): Tripo's colours, its baked light drawn in; the first's wings, a little redder, drawn halfway toward
-   the body's own pinkish mauve; the hollows shaded, the ellipsoid's knots deeper than the rest so its rings read from afar; the
+6. **The page** (`mi_go_paint.py`): Tripo's colours, its baked light drawn in; the first's wings, a little redder, drawn most of the way
+   to the body's own pinkish mauve; the hollows shaded, the ellipsoid's knots deeper than the rest so its rings read from afar; the
    nippers a dull pinkish horn, darker in the teeth's gaps. The **eldritch page** lights bands round the ellipsoid's knots and the
    feeler tufts violet (glowing), the hollows between left dark: never an eye.
 7. **The mesh**: Tripo's two HD bodies collapsed by our own decimation (`mesh_ops.py`) to a standard enemy's budget, more texels to
@@ -302,3 +302,11 @@ legs folding in under it and its wings slumped.
   middle legs passing in the run, a hind leg on its slumped wing in the death.
 - **Its far level** is 1,679 triangles, over the budget's 1,150 (Numbers, above).
 - **Motion in play**: frame strips and stills only, no played fight and no video; the flight only as the game shows it in Yuggoth.
+
+## Its own texture again (2026-12-24)
+
+The page wears Tripo's own colours now, their painted-in light evened and their highlights held (its crown and legs burned white): a
+pinkish, veined hide. The wings, made apart, are brought three quarters of the way to the body's own colour and to its brightness
+("pinkish things"), so that the two read as one hide. Put right: the pinks that lean to magenta are let down (more on the
+eldritch page), for the night's grade kept them vivid, and red patches stood on the wings by lantern. Painted still: the nippers'
+horn, the deeper hollows of the head's rings, and the eldritch page's violet.

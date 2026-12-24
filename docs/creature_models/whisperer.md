@@ -398,3 +398,11 @@ man's was; the gown, the scarf, the hood, the bandaged feet, the face and the ha
 - The Mi-Go's fight: its numbers are first guesses (speed 3.2, hover 0.4 m, its four blows' frames and reach), fitted to no balance
   band; whether a low hover reads as flight, and whether the stoop's climb is fair.
 - Whether the Mi-Go should ever again be seen by a failing mind before the change (it no longer is).
+
+## Its own texture again (2026-12-24)
+
+Both bodies' pages wear Tripo's own colours now, their painted-in light evened and their highlights held. The first: each stuff has
+its own brightness, so that the face, the hands and the scarf stand out of a dark chair ("the white blur of a man's face and hands")
+without burning. Put right: the face and hands go three quarters of the way to a waxen grey ("pale and corpselike"), the gown part
+of the way to a dull old brown. Painted still: the clamps, and the table with its machines, made in code. The second
+(`whisperer_eldritch`): the pink and mauve plates; the membranes go half way to the "dusky rose" (Tripo's is a hot crimson).

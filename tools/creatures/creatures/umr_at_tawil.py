@@ -22,6 +22,7 @@ HEIGHT, RADIUS = 3.60, 0.80
 TRIS = (17000, 8200, 3500)
 PAGE = 1024
 MESHED = True
+OWN_MATTER = True  # its page's own colour is what the game tones it from (2026-12-24)
 LINED = True
 VEIL_PAGE = 128
 KEYED = ('life', 'blows', 'change', 'fall')  # the files his clips are in (umr_<name>.py)

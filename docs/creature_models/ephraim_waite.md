@@ -119,13 +119,12 @@ weights the skin's. Two Tripo tasks in all.
    Dagon's), not the coat's width, so the cloth hangs clear of them.
 3. **The right eye repainted**: Tripo painted her eyes unlike (the right a pale blue, the left dark); the right is painted from the left,
    mirrored (`ephraim_waite_paint.py`).
-4. **The greyish cast**: every hue swung a little toward the kin's greyish green and held dull (`tripo_paint.kin`, 0.3 of the way), the
-   lips spared: the Innsmouth look at its first stage, no more.
+4. **The greyish cast**: her flesh taken part of the way to the kin's greyish green, the lips spared: the Innsmouth look at its first stage, no more.
 5. **A faint pale light in the eyes** (2026-12-07, Phase 9's fixes: was 0.32 of the page's glow on the dark irises' own colour, a
    pixel or two): the iris and a rim of the white about each pupil (8.5 mm across, 5.5 mm up) painted the sprite's pale eye glint
    (`PALE_EYE`) and lit of itself 0.35 at the rim to 0.75 at the pupil (the Hound's: 0.6 to 0.95 over 16 mm), the same on both
    pages, so "Ephraim's soul glaring out of that she-devil's eyes" reads in the study's dark.
-6. **The eldritch page** painted in code from the first on the same body: the skin grey-green and black in blotches, the whites
+6. **The eldritch page** made from the first on the same body: the skin grey-green and black in blotches, the whites
    yellowed, the sockets sunk, the coat stained ("Asenath's rotting carcass", "liquescent horror"), its hem and cuffs soaked dark
    with a grey-green sheen in streaks (`soaked`); the same light in the eyes.
 7. **Her colour is her page's** (`OWN_MATTER`, as the other Tripo bodies).
@@ -271,3 +270,11 @@ in every clip of her phase and his in every clip of his. `npm run check`: 578 fi
 **What I could not judge**: the face's four morphs are a few millimetres each, so in the game they read on her face at close range
 and as a darker, harder set of it at the fight's distance; and from the three-quarter view, as her hands are drawn down (50 to 60),
 the near hand passes in front of her mouth.
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) both pages begin from Tripo's own texture (`ephraim_waite_paint.py`, `tripo_page.worn`): the long dark coat with its wear,
+the brown hair, her face. Cloth and flesh are each held at a brightness of their own (.115 and .37): face and hands no longer burn white by the lantern. Put
+right by the Innsmouth look at its first stage: her pink goes 0.55 of the way to the kin's greyish green, the lips spared. Painted still: the right eye from
+the left, and the pale light in both. The eldritch page is the same one rotted: Tripo's flesh taken most of the way to a grey-green, going black in blotches,
+the hem and the cuffs soaked as before.

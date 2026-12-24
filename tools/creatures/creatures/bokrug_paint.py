@@ -1,16 +1,18 @@
 """
-Bokrug's two pages (docs/creature_models/bokrug.md). What Tripo AI painted on the body, the fin and the weed is found again on the joined
-mesh, shell by shell, and kept as light and dark: every wart, crease and band of the belly is its drawing.
+Bokrug's two pages (docs/creature_models/bokrug.md): what Tripo AI painted on the body, the fin and the weed, found again on the joined mesh, shell by
+shell.
 
     base    the idol: "a sea-green stone idol chiselled in the likeness of Bokrug, the great water-lizard", "an exceedingly ancient idol
-            coated with seaweed". One stone all over, the drawing on it worn low as water wears it, the lowest on the head; the marks of the
-            tool in it, patch by patch each its own way; pale veins, a few dark cracks; the lake's slime on what faces up and in every
-            hollow. The eyes are blank as a statue's, and what is within the jaws is stone too
-    woken   the god: the same drawing wet and full, a back near black, sea-green flanks blotched as a newt's are, the throat and the belly pale
-            and banded; the web of the fin a thin yellow-green between dark spines, rust along its edge; the mouth raw; and the eyes open, a
-            dull green gold with a slit in it. Nothing on him is lit: the lights are the doom's, under the water
+            coated with seaweed". The textures as they were made (tripo_page.py; the author, 2026-12-24): the weathered stone of the hide, its
+            warts, its creases and the bands of its belly, the pale worn spines of the fin. The light painted in is evened (one side of the back
+            came pale and the other dark, the muzzle nearly white), body and fin are brought to one brightness, and the blue in the grey goes
+            two thirds of the way to the tale's sea green. Laid over it: the marks of the tool, faint; a few dark cracks; the lake's slime on what faces up
+            and in every hollow. The eyes are blank as a statue's, and what is within the jaws is stone too
+    woken   the god: the same drawing wet and full, kept as light and dark, a back near black, sea-green flanks blotched as a newt's are, the throat
+            and the belly pale and banded; the web of the fin a thin yellow-green between dark spines, rust along its edge; the mouth raw; and the
+            eyes open, a dull green gold with a slit in it. Nothing on him is lit: the lights are the doom's, under the water
 
-The page turns from the one to the other as he wakes (bokrug.py `TURN`), from the jaws back.
+The weed is one on both, its own dark olive and brown. The page turns from the one to the other as he wakes (bokrug.py `TURN`), from the jaws back.
 """
 
 from __future__ import annotations
@@ -21,6 +23,8 @@ import bokrug_body as made
 import bokrug_fin as fin
 import bokrug_skin as skin
 import bokrug_weed as weed
+import tripo_colours as colours
+import tripo_page as page
 import tripo_paint as tp
 
 smooth = made.smooth
@@ -30,9 +34,10 @@ def _c(rgb):
     return np.array([rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255]) / 255
 
 
-STONE = _c(0x4e6c59)  # the idol's: sea-green stone, dry
+STONE = _c(0x4e6c59)  # the sea green the idol's stone goes toward
+GREEN = 0.65  # how far
+IDOL, WEEDY = 0.29, 0.15  # the middle brightness of the stone and of the weed
 WORN = _c(0x6c8671)  # where it is rubbed pale: its warts, its edges (no paler, nor PALE: by the investigator's lantern a paler skin burnt white, as Hypnos's did)
-VEIN = _c(0x859a80)
 SLIME = _c(0x39452a)  # the lake's own green-brown film
 CRACK = _c(0x1f2a24)
 BACK = _c(0x1c332c)  # the living hide: along the back, nearly black
@@ -49,7 +54,6 @@ WEBROOT = _c(0x31533e)
 RUST = _c(0x84502a)
 SPINE = _c(0x2a3a2a)
 HORN = _c(0x8f8a66)
-WEEDS = _c(0x181f12), _c(0x434a20)  # the weed's dark and its light
 EYE = _c(0x7c9040)  # woken: a dull green gold
 EYERIM = _c(0x3a3f1e)
 SLIT = _c(0x0c0f0b)
@@ -100,7 +104,8 @@ class Hide:
         x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
         self.tone = _evened(p, lum)
         cut = np.linalg.norm(p - np.array(made.at(0.0, 0.163, 0.366)), axis=1)  # (where the wisp under his chin was cut away)
-        self.tone += (1.0 - self.tone) * 0.8 * smooth(0.55, 0.25, cut)
+        self.cut = 0.8 * smooth(0.55, 0.25, cut)
+        self.tone += (1.0 - self.tone) * self.cut
         warm = raw[:, 0] - raw[:, 2]
         trunk = smooth(-2.6, -1.9, z) * smooth(1.30, 1.05, x)
         self.belly = smooth(0.005, 0.07, warm) * trunk * smooth(2.2, 1.7, y) * smooth(0.35, -0.10, n[:, 1])
@@ -109,7 +114,7 @@ class Hide:
         self.up = smooth(-0.15, 0.75, n[:, 1])
         self.mouth, self.teeth = _mouth(p, n, raw, lum, self.ao)
         self.noise = {k: kit.noise(s, seed=q, octaves=o)[m] for k, (s, q, o) in
-                      {'broad': (0.55, 3, 3), 'mottle': (1.5, 11, 3), 'fine': (7.0, 23, 2), 'vein': (0.75, 31, 2), 'crack': (0.62, 47, 3)}.items()}
+                      {'broad': (0.55, 3, 3), 'mottle': (1.5, 11, 3), 'fine': (7.0, 23, 2), 'crack': (0.62, 47, 3)}.items()}
         self.facets = [f[m] for f in kit.cells(1.15, seed=5)]
         self.spots = [f[m] for f in kit.cells(1.7, seed=9)]
         self.small = [f[m] for f in kit.cells(4.2, seed=13)]
@@ -150,26 +155,28 @@ def _tooled(h):
     return (saw - 0.5) * smooth(0.95, 0.55, h.facets[0])
 
 
+def _stone(p, n, raw, warm=0.0):
+    """A shell's own colours as the idol's stone: evened, held, and gone to the tale's sea green (`warm`: what is spared of that)."""
+    even = colours.evened((p, n, raw), 0.35, 0.7)
+    col = colours.held(even * IDOL / float(np.median(tp.luma(even))), 1.35 * IDOL, 1.75 * IDOL)
+    return page.toward(col, STONE, GREEN * (1.0 - np.asarray(warm) * np.ones(len(p))))
+
+
 def _idol(h):
-    worn = 0.42 + 0.30 * (1.0 - h.head) + 0.10 * h.noise['broad']
-    tone = h.tone ** worn
-    tone = tone * (1.0 + 0.24 * _tooled(h) * (1.0 - 0.65 * h.belly))
-    col = STONE * tone[:, None]
-    col = _over(col, WORN * np.minimum(tone, 1.25)[:, None], 0.60 * smooth(1.18, 1.50, h.tone))
-    col = _over(col, STONE * [1.10, 1.06, 0.98] * tone[:, None], 0.8 * h.belly)
-    vein = _ridges(h.noise['vein'], 0.020) * smooth(0.42, 0.60, h.noise['broad'])
-    col = _over(col, VEIN * tone[:, None], 0.55 * vein)
+    col = _stone(h.p, h.n, _over(h.raw, np.median(h.raw, axis=0), h.cut), 0.4 * h.belly)
+    tone = tp.luma(col) / IDOL
+    col = col * (1.0 + 0.16 * _tooled(h) * (1.0 - 0.65 * h.belly))[:, None]
     crack = _ridges(h.noise['crack'], 0.0085) * smooth(0.60, 0.46, h.noise['broad'])
-    col = _over(col, CRACK, 0.75 * crack)
+    col = _over(col, CRACK, 0.65 * crack)
     film = h.up * smooth(0.42, 0.66, h.noise['mottle']) * (1.0 - 0.5 * h.head)
-    pits = smooth(0.86, 0.62, h.ao) + 0.7 * smooth(0.62, 0.30, h.tone)
+    pits = smooth(0.86, 0.62, h.ao) + 0.7 * smooth(0.62, 0.30, tone)
     tide = smooth(0.75, 0.20, h.p[:, 1] + 0.35 * (h.noise['mottle'] - 0.5))
-    col = _over(col, SLIME * (0.65 + 0.6 * h.noise['fine'])[:, None], np.clip(0.60 * film + 0.55 * pits + 0.40 * tide, 0.0, 0.85))
+    col = _over(col, SLIME * (0.65 + 0.6 * h.noise['fine'])[:, None], np.clip(0.45 * film + 0.45 * pits + 0.35 * tide, 0.0, 0.75))
     col = _over(col, STONE * 0.42, 0.85 * h.mouth)
-    col = _over(col, WORN * 0.95, 0.7 * h.teeth)
+    col = _over(col, WORN * 0.85, 0.7 * h.teeth)
     ball, rim, way = _ball(h.p)
     col = _over(col, CRACK * 1.3, 0.55 * rim)
-    return _over(col, WORN * (0.80 + 0.22 * way[:, 1])[:, None], ball)
+    return _over(col, WORN * (0.74 + 0.20 * way[:, 1])[:, None], ball)
 
 
 def _god(h):
@@ -228,9 +235,8 @@ def _fin(surf, kit, m, woken):
     spine = np.maximum(smooth(0.13, 0.07, off), smooth(0.045, 0.075, np.abs(p[:, 0])))
     fine, broad = kit.noise(6.0, seed=61, octaves=3)[m], kit.noise(1.1, seed=67, octaves=2)[m]
     if not woken:
-        col = STONE * (0.80 * tone ** 0.55)[:, None]
-        col = _over(col, WORN * 0.95, 0.45 * spine * smooth(0.55, 1.0, up))
-        slime = smooth(0.45, 0.70, broad) * 0.55 + 0.35 * (1.0 - spine) * smooth(0.5, 0.1, up)
+        col = _stone(p, surf.nrm[m], raw)
+        slime = smooth(0.45, 0.70, broad) * 0.40 + 0.30 * (1.0 - spine) * smooth(0.5, 0.1, up)
         return _over(col, SLIME * (0.7 + 0.6 * fine)[:, None], slime)
     web = _over(np.broadcast_to(WEBROOT, p.shape), WEB, smooth(0.12, 0.60, up))
     ribs = _ridges(kit.noise(2.6, seed=71, octaves=2)[m], 0.035)  # (the veins in it)
@@ -242,21 +248,13 @@ def _fin(surf, kit, m, woken):
     return _over(col, bone * np.clip(tone, 0.6, 1.4)[:, None], spine)
 
 
-def _weed(surf, kit, m, name):
-    """A frond: Tripo's own drawing of it, its rib and its streaks, in the lake's dark olive."""
+def _weed(surf, m, name):
+    """A frond as it was generated, its rib and its streaks, no two of one brightness."""
     p = surf.pos[m]
     raw = weed.colour(name, p)
-    lum = tp.luma(raw)
-    k = list(weed.STRANDS).index(name)
-    lies = weed.flat(name, p)
-    along, across = lies[:, 0] / weed._measured(weed.line(name))[-1], np.abs(lies[:, 1])
-    wide = max(float(np.percentile(across, 95)), 0.02)
-    grain, patch = kit.noise(14.0, seed=80 + k, octaves=2)[m], kit.noise(2.4, seed=120 + k, octaves=2)[m]
-    light = 0.62 * lum / max(float(np.percentile(lum, 90)), 0.02) + 0.30 * smooth(0.45, 1.0, across / wide) + 0.35 * (grain - 0.5) + 0.12 * along
-    light *= 1.0 - 0.45 * smooth(0.10, 0.03, across / wide)  # (the rib)
-    col = WEEDS[0] + (WEEDS[1] - WEEDS[0]) * np.clip(light, 0.0, 1.15)[:, None]
-    col = 0.70 * col + 0.30 * raw * [0.78, 1.05, 0.70]
-    return _over(col, _c(0x24351d), 0.60 * smooth(0.48, 0.68, patch)) * (0.88 + 0.28 * np.sin(1.7 * k) ** 2)
+    middle = WEEDY * (0.88 + 0.28 * np.sin(1.7 * list(weed.STRANDS).index(name)) ** 2)
+    col = raw * middle / max(float(np.median(tp.luma(raw))), 0.02)
+    return page.toward(colours.held(col, 1.4 * middle, 2.2 * middle), SLIME, 0.35)
 
 
 def paint(surf, kit, skin_name, mod, sk):
@@ -273,6 +271,6 @@ def paint(surf, kit, skin_name, mod, sk):
         elif name == 'fin':
             col[m] = _fin(surf, kit, m, woken)
         else:
-            col[m] = _weed(surf, kit, m, name)
+            col[m] = _weed(surf, m, name)
     col *= (0.76 + 0.26 * surf.ao)[..., None]
     return np.clip(col, 0, 1) * surf.mask[..., None], np.zeros(surf.mask.shape)

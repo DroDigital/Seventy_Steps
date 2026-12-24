@@ -333,7 +333,7 @@ unrigged: `tripo_body.py shoggoth_boss_tentacle --ahead y` (32,780 points, 59,89
 3. **Twelve pods, no two alike** (`shoggoth_boss_pods.py`). The tentacle is lightened and bent along each pod's line, its root sunk
    into the mass. Each has its own length (1.9 to 4.2 m), girth (its root 0.24 to 0.46 m in radius), taper, droop, sweep,
    swellings, twist and turns; half are mirrored, so no two show the same folds the same way. Its colour is the tentacle's own,
-   brought to the mass's (`shoggoth_boss_paint.py`, four tenths of its own kept). A point's weights are read within its own piece,
+   brought to the mass's (`shoggoth_boss_paint.py`, three tenths of its own kept). A point's weights are read within its own piece,
    so a pod lying close to the mass never takes the mass's.
 4. **They live.** Six lie out at rest, whips, middling arms and fat stubs about the mass, each feeling about at its own pace; the
    rest bud and sink at their roots, one after another. Out of a blow each comes a frame or two late or early and a little more or
@@ -426,3 +426,12 @@ mouths at fighting distance in the cave's dark; and how the piping (1.9 s) sits 
 bubbles, faintly self-luminous, and with myriads of temporary eyes forming and unforming". What the dark gives back is low and spread, with
 no eye open in it; they open one after another, from the floor to the crest; it heaves itself up behind them till it fills the picture,
 comes on in three surges with its limbs poured out along the walls, and pipes from every mouth.
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) both pages are Tripo's own textures (`shoggoth_paint.py`, `shoggoth_boss_paint.py`, `tripo_page.worn`): the pits and hanging
+folds of wet tar, and the dull small eyes it set all over the mass, "myriads of temporary eyes forming and unforming", which the old pages had painted
+out: they are back, unlit, their whites held, so that the ones that swell are still the only light. The light painted in is evened, the middle held at
+.10 on both. The Elder's twelve pods are brought to the mass's brightness and 0.7 of the way to its hue. Put right: the small one came navy, and goes
+0.55 of the way to a petrol black (the Elder, black as it came, 0.35), with the violet turning through it where it faces away, by "fetid black
+iridescence". Painted still: the lit pustules, the throat, the Elder's five shut mouths.

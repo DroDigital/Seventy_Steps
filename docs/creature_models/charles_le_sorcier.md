@@ -227,7 +227,7 @@ exported as glb (export `01a28f88-8d00-7df4-9daf-55514a064da6`); `glb_plain.mjs`
 5. **Two morphs for his change** (`MORPHS`): `withered` (the cheeks and temples sunk to the skull, the eyes' caves deeper, the hands
    drawn to bone, the frame within the tunic fallen away from the shoulders to the hips) and `bristle` (the beard spread wide and
    forward, the hair lifted from the skull and the neck).
-6. **His page** (`charles_le_sorcier_paint.py`): Tripo's texture, its pink flesh taken out to marble white with its lines kept as
+6. **His page** (as first remade; now "Its own texture again", at the end): Tripo's texture, its pink flesh taken out to marble white with its lines kept as
    grey, the hair and the beard taken down to black, the sockets black with nothing in them, the whole brought to the frames' mean.
 
 **Every finger on its own bones, and the sleeves swung** (the author, 2026-12-19: "add bones to each finger to make the animations
@@ -279,3 +279,11 @@ charles_le_sorcier`: 53 capsules). The self-hit pass takes about an hour on this
 In the game (`creature_shots.mjs ... clip phase --frames 13,47,72,100`): the change reads at the game's frame, the retch doubled
 over, the hands before the face, the phial high at the break; the arena's grade takes his marble flesh to its pale blue, as it takes
 his sprite's.
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the page is Tripo's own texture (`charles_le_sorcier_paint.py`, `tripo_page.worn`): the tunic's coarse dark wool with its
+seams and folds, the cap, the hair and the beard strand by strand. Cloth and flesh are each evened and held at a brightness of their own (.12 and .46): the
+face and the hands no longer burn white by the lantern. Put right by the tale's words: his pink goes 0.75 of the way to "marble", his hair
+and beard are taken down toward "a terrible and intense black", and the caves of his eyes are black with nothing in them. Its colour is now its page's own
+(`OWN_MATTER`).

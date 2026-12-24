@@ -118,8 +118,8 @@ morphs, clips and paint are this repository's (`dhole.py` the tables, `_body`, `
   dragged under the length, in `LOOSE_PARTS`. `check.py` is clean; the strikes' surface is 0.1 to 1.2 m inside the hit spheres on
   every active frame, and the mouth is where the slime leaves (0 cm).
 - **Paint**: Tripo's fine folds over a dead grey-white, a faint yellow in the folds, the underside dulled with dust, wet lights
-  painted along the back, a pale bruised grey inside the lip that goes dark with the depth. Nothing pink, nothing lit. The whole is
-  laid at two thirds of full, the wet lights higher (`LEVEL`): seen by moon in the game at paper white it glared like a lamp.
+  painted along the back, a pale bruised grey inside the lip that goes dark with the depth. Nothing pink, nothing lit. It is
+  laid well under full (Tripo's own colours since 2026-12-24: the last section): seen by moon in the game at paper white it glared like a lamp.
 
 ### Tripo
 
@@ -150,3 +150,10 @@ Negative prompt: `eyes, eye sockets, nostrils, ears, face, skull, fish, eel, sna
 - [dhole_slime.png](dhole_slime.png): `dhole_slime`, frames 10–72 (loosed on 44)
 - [dhole_tunnel.png](dhole_tunnel.png): `dhole_tunnel`, frames 10–86 (the ridge starts on 48)
 - [dhole_death.png](dhole_death.png): the death, frames 4–80
+
+## Its own texture again (2026-12-24)
+
+The page wears Tripo's own colours now, its painted-in light evened (one side warm, the other blue, the ring's underside nearly
+black) and its highlights held: the folds, the lip, and the mouth's own pale bruised grey that goes dark with the depth, which had
+been painted over. Put right: the hide goes over half of the way to one "dead grey-white". Painted still: the faint yellow in the
+folds, the dust below, the wet lights along the back, fainter. It is laid a quarter lower than it was: by the moon it still glared.

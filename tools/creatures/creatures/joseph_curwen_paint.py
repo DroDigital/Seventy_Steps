@@ -1,47 +1,52 @@
 """
-Joseph Curwen's page (docs/creature_models/joseph_curwen.md): the texture Tripo AI painted on the body it made from the portrait's words
-(the dark-blue coat, the embroidered waistcoat, the black satin breeches, the white silk stockings and buckled shoes, the powdered wig, the
-thin calm face), found again on the baked mesh. Two hand changes: the face and hands taken toward "that lean, pallid visage" (Tripo
-painted them a living pink), and the "slight scar or pit in the smooth brow above the right eye", which Tripo set above the left, put
-where the tale has it (the brow's two sides exchanged about the middle within a small round). The eyes are left as painted: the tale
-gives them no light.
+Joseph Curwen's page (docs/creature_models/joseph_curwen.md): the texture Tripo AI painted on the body it made from the portrait's words, worn as it was made
+(tripo_page.py; the author, 2026-12-24): "dark-blue coat, embroidered waistcoat, black satin small-clothes, and white silk stockings", the buckled shoes, the
+"neat Albemarle wig", the thin calm face. The light painted into it is evened, and its three stuffs are each held at a brightness of their own: the dark
+cloth, the white linen, silk and wig (they burned out by the lantern), the flesh. Put right for the tale's sake: his flesh, a living pink, goes part of the
+way to "that lean, pallid visage"; and the "slight scar or pit in the smooth brow above the right eye", which Tripo set above the left, is put where the tale
+has it (the brow's two sides exchanged within a small round). The eyes are as painted: the tale gives them no light.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
+import tripo_page as page
 import tripo_paint as tp
 
+CLOTH = 0.12  # the coat's and the breeches' middle brightness
+WHITE = 0.36  # the wig's, the cravat's, the stockings'
+FLESH = 0.33
+PALLOR = np.array([0.93, 0.89, 0.83])  # "pallid"
+PALE = 0.55  # how far his pink goes to it
 PIT = np.array([0.045, 1.69, 0.11])  # where Tripo painted the pit (his left brow); joseph_curwen.py's `scar` is its mirror
 PIT_R = 0.016  # the round whose two sides are exchanged
-PALLOR = np.array([0.93, 0.92, 0.9])  # "pallid": the pink taken toward an old, bloodless white
 
 
-def _sides(pos, m, body):
+def _found(body, p):
     """The texture's colour, the brow's sides exchanged within PIT_R of the pit and its mirror: the pit goes over to his right brow."""
-    col = np.zeros(pos.shape)
-    col[m] = body.colour(pos[m])
+    col = body.colour(p)
     for c in (PIT, PIT * [-1.0, 1.0, 1.0]):
-        d = np.linalg.norm(pos - c, axis=-1)
-        near = m & (d < PIT_R)
-        if near.any():
-            mirror = pos[near] * [-1.0, 1.0, 1.0]
-            k = tp.ramp(PIT_R, PIT_R * 0.55, d[near])[..., None]
-            col[near] = col[near] * (1 - k) + body.colour(mirror) * k
+        k = tp.ramp(PIT_R, PIT_R * 0.55, np.linalg.norm(p - c, axis=-1))
+        near = k > 0
+        col[near] += (body.colour(p[near] * [-1.0, 1.0, 1.0]) - col[near]) * k[near, None]
     return col
 
 
 def paint(surf, kit, skin_name, mod, sk):
     body = mod.made()
     m = surf.mask
-    pos = surf.pos
-    col = _sides(pos, m, body)
-    lum = tp.luma(col)
     bone = np.array(sk.names)[surf.bone]
+    raw = np.zeros(surf.pos.shape)
+    raw[m] = _found(body, surf.pos[m])
+    lum = tp.luma(raw)
     bare = m & np.isin(bone, ['head', 'jaw', 'neck', 'handL', 'handR', 'f1L', 'f1R', 'f2L', 'f2R', 'thL', 'thR'])
-    skin = bare * np.clip(tp.reds(col) * 4.0, 0, 1) * tp.ramp(0.2, 0.32, lum)  # his skin (not the wig's white, the cravat or the cuffs)
-    wan = np.clip(PALLOR * (0.36 + 0.72 * lum[..., None]), 0, 1)
-    col = col + (wan - col) * (0.55 * skin)[..., None]
-    col *= (0.8 + 0.24 * surf.ao)[..., None]
+    skin = bare * np.clip(tp.reds(raw) * 4.0, 0, 1) * tp.ramp(0.2, 0.32, lum)  # (not the wig's white, the cravat or the cuffs)
+    white = m & (skin < 0.5) & (lum > 0.4)
+    dark = m & ~white
+    cloth, _ = page.worn(surf, lambda p, n: raw[dark], CLOTH, share=0.5, knee=1.7, top=2.8, rich=0.85, where=dark)
+    linen, _ = page.worn(surf, lambda p, n: raw[white], WHITE, reach=0.12, share=0.5, knee=1.12, top=1.35, where=white)
+    on = skin > 0.05
+    flesh, _ = page.worn(surf, lambda p, n: raw[on], FLESH, reach=0.05, share=0.4, knee=1.15, top=1.5, where=on)
+    col = page.mixed(cloth + linen, page.toward(flesh, PALLOR, PALE), skin) * page.shade(surf)
     return np.clip(col, 0, 1) * m[..., None], np.zeros(m.shape)

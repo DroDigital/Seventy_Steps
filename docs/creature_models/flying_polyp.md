@@ -215,3 +215,11 @@ and the five pads flex underneath. The existing death leaves its five round prin
 temporary lapses of visibility". So while the whistling is all there is, the winds go round nothing: the body is not drawn (a clip's
 `lapses`, `render/models/modelShows.ts`) until the lamps are out. Then it is overhead. It lapses twice more, and is each time somewhere
 else, lower and nearer; and it lets itself down on its five round toes. How far it hangs and that it lapses twice are invented.
+
+## Its own texture again (2026-12-24)
+
+The lesser one's page wears Tripo's own colours now, not a ramp of ours laid by its light and dark: its smoked flesh, its painted-in
+light evened. Put right: its indigo has two fifths of its strength (at its own the night's grade keeps it a neon's) and goes half
+way to the "charcoal-violet" above. Its feelers and pads, made in code, take that colour and keep their own lights and pale rims.
+The Swarm wore Tripo's own skin already; its highlights are held now, its gums are liver red and not magenta, and its feelers,
+striking limbs and pads, made in code, are brought to the skin's own bruised grey, no longer a brighter purple beside it.

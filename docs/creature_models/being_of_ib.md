@@ -179,3 +179,11 @@ eyes) and a4 (task `01a29a71-1784-709f-af98-b3e9748e7209`, model `01a29a72-63a6-
 - [being_of_ib_lurch.png](being_of_ib_lurch.png): `ib_lurch`, the platter pressed away, the sag, the fall and the gathering up
 - [being_of_ib_mist.png](being_of_ib_mist.png): `ib_mist`, the breath drawn in and the mist let go on 50, the lips close
 - [being_of_ib_fall.png](being_of_ib_fall.png): the four hurts, the stagger, and the death
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the pages are Tripo's own textures for the body, the scallop ears and the platter (`being_of_ib_paint.py`,
+`tripo_page.worn`): the mottled hide with its paler breast, the red of the swollen lips, the beaten gold of the dish. The light painted into them is
+evened and their highlights are held (its crown had burned white by the moon). Put right for the tale: the hide goes part of the way from Tripo's
+olive to the lake's green ("in hue as green as the lake and the mists that rise above it"), the ears, made apart, to the body's own colour, and the
+dish's magenta stones to red. The clouded eyes and the flames are still painted here.

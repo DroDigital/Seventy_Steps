@@ -201,7 +201,7 @@ triangles, a horror's budget; never Tripo's Smart Mesh):
    arcs out before the turning chest; the lurch pitched less with its head lifted more, its paws 7 cm lower and 6 cm further out at
    the strike and let fall before it rises (its face came down onto its forearms); the stumble's paws caught out before its chest.
 6. **The page** (`the_outsider_paint.py`): Tripo's colour found again on the baked mesh; each hue swung toward the sheet's grey-green
-   (`tripo_paint.kin`, the flesh three-quarters of the way, the cloth half), the bone Tripo laid bare (the ribs, the brow, the teeth,
+   (half of the way since 2026-12-24: the last section), the bone Tripo laid bare (the ribs, the brow, the teeth,
    the knuckles) kept a yellow-white, the pale skull's light held to three-quarters about its mean (by the moon it would read as a
    lamp), the glassy eyes painted pale in dark sunken sockets, shaded by its occlusion, its mean brought to the painted frames'
    (`MATTER`). No scan is used. Nothing keeps its own light.
@@ -230,3 +230,10 @@ a few places eaten through (it is the tale's "bone-revealing outlines", but more
 the knee behind and mid-shin before, not above the ankles; its shoes are open at the toes; as the clay body, it reads dark under the
 moon beside its bright sprite, and its face only close up; the page uses 34% of its area (Tripo's charts are many and small); the file
 is 14% larger than the clay body's (18% gzipped).
+
+## Its own texture again (2026-12-24)
+
+The page wears Tripo's own colours now, its painted-in light evened and its highlights held: the mould and holes of the jacket, the
+flesh gone brown and black, the bare bone. Put right: flesh and cloth go half way to the sheet's grey-green (three quarters before),
+for Tripo's lean to a dry tan; the bone keeps its yellow-white, the raw flesh its red. Painted still: the pale glassy eyes in their
+dark sockets.

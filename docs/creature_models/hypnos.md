@@ -236,8 +236,8 @@ the blows, `_fall` his wounds, his coming, his change and his end).
 The pages are Tripo's textures found again on the joined skin, each shell from the body it was drawn from. The marble is
 laid at 0.55 of Tripo's light and the whitened hair no paler: by the investigator's lantern at 2.6 m a paler face burnt to
 pure white with a glow about it, the eyes, the moustache and the beard lost in it, and the tale's friend has no halo. Marble
-`#6c6b68`, its lights `#82807d`; the locks `#11110f` with grey lights of `#3d403e`; the coat `#121113`, `#27262a` at a
-fold's edge, so that it parts from the night; the hands `#4f4e4a` to `#706e6a`; the poppies `#54040f`, `#78161f` where they
+`#6c6b68`, its lights `#82807d`; the locks `#11110f` with grey lights of `#3d403e`; the coat Tripo's own black, twice as
+light at a fold's edge, so that it parts from the night; the hands `#4f4e4a` to `#706e6a`; the poppies `#54040f`, `#78161f` where they
 take the light, black at the heart; the eyes black, with one wet glint of Tripo's own, and the lids' edges of the marble.
 The second page differs only in the hair, the beard and the brows (`#656564`, lights `#9d9d9c`) and in the lines of his age.
 No glow and no violet.
@@ -258,3 +258,9 @@ its effects; the change of phase, a wound and his fall. (The green wisps over a 
 of them, and the dark blocks behind are the arena's own.)
 
 ![Hypnos in the running game](hypnos_game.png)
+
+## Its own texture again (2026-12-24)
+
+The head, the hands and the poppies wore Tripo's own colours already. The coat does now: the black Tripo gave it, a little warm, its
+folds drawn apart as before (it was a neutral black of ours, and stood blue by moon). Each piece is told by its whole connected
+shell now: point by point, the skirt under his fingertips could be taken for the hand and stood bone white.

@@ -31,6 +31,7 @@ HEIGHT, RADIUS = 1.82, 0.728  # data/bodies.ts: `crustacean` at a sprite scale o
 OVER = 0.25  # what its spread wings show above it, in the buzz and in Yuggoth's flight (its entity's `model.over`)
 TRIS = (5000, 2500, 1150)  # a standard enemy's budget (docs/CREATURE_MODELS.md, Triangles)
 PAGE = 256
+OWN_MATTER = True  # its page's own colour is what the game tones it from (2026-12-24)
 SKINS = ['base', 'eldritch']
 VIEW = (3.4, (0.0, 0.95, 0.0))
 DENSITY = {'head': 1.5, 'legN1L': 1.3, 'legN1R': 1.3}

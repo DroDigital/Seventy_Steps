@@ -297,3 +297,9 @@ man, dead white, his stoop, thrust face, torn smock and bloodied hands read at t
 the lantern its white skin takes a pinkish-lilac cast and its bald crown a faint bloom; its face is not quite square (the eyes 0.8 cm off
 the middle, kept where Tripo put them); the batter's second blow drives the brow in on a body whose face stands 5 cm further out than the
 clay's, so the brow is deeper in its sphere than it was (10 cm inside, never out).
+
+## Its own texture again (2026-12-24)
+
+The page wears Tripo's own colours now, its painted-in light evened and its highlights held: the torn, soaked smock, the dark
+trousers, the blood, the yellowed eyes, the dirty feet. The trousers are no longer taken to the frames' dark. Put right: the skin
+goes three quarters of the way to a cold dead white ("it was white"; "never pink"), the blood left red.

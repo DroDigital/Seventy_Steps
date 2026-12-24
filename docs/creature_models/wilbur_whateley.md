@@ -507,3 +507,10 @@ jump (seams.py). The feelers and the trunk are `LOOSE_PARTS` (the author: their 
 where they pass in, up to 8 cm on a few clips, and no fault; every other pair holds the gate. Hurt shapes: 155 capsules, 23 clips.
 Two warnings stay as they were: the run's loop does not quite close, and the death's right hand comes 1.9 cm short of its reach.
 
+## Its own texture again (2026-12-24)
+
+The page wears Tripo's own three textures now (the body, the leg, the feeler), their painted-in light evened and their highlights
+held, each at its own brightness beside the others. Put right: the face and hands go half way to a sallow yellow ("large-pored,
+yellowish skin"), and no brighter than the lantern bears; the fur under the coat takes the leg's own black, so that the two read as
+one pelt. Painted still, and brought down into line: the dark eyes, the lip, the scalp, the coat's dirt, the hide and the piebald
+back under the coat, the hip eyes, the trunk's purple rings, the book.

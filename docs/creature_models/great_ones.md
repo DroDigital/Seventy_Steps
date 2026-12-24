@@ -278,10 +278,9 @@ the weights, `_air` what hangs and streams, `_feet` how it stands, `_charts` and
   on one another; said to be cloth: the gown's hem.
 
 The page is Tripo's textures found again on the joined skin, each shell from the body it was drawn from, and brought to one
-god's colours: the skin a smooth pale stone with a warm cast, `#746e65` at its lightest and darker down the arms; the gown
-`#211d26` in its folds to `#716d6e` on their ridges, a violet dusk toward the hem (`#4a424f`), the mantle to `#858489`; the
-sash and the girdle ochre, `#734e24`; the gown's edges, the armlets, the crown and the ring old gold, `#6e562d`; the hair
-`#262221`; the lips `#54433d`, the eyes `#080606`. It was darkened twice after the first looks in the game: by the moon and by
+god's colours (they are Tripo's own since 2026-12-24: the last section): the skin a smooth pale stone with a warm cast, darker down
+the arms; the gown and the mantle a grey-white, the gown with a violet dusk toward the hem; the sash and the girdle ochre; the gown's
+edges, the armlets, the crown and the ring old gold; the hair all but black; the lips `#54433d`, the eyes `#080606`. It was darkened twice after the first looks in the game: by the moon and by
 the investigator's lantern a paler stone burnt to white. No light but the glance's.
 
 ## Proof (drawn offline from the built model; without the game's light, its stone and its cloth)
@@ -299,3 +298,11 @@ By moon and by lantern under the Dreamlands' sky, beside its sprite; each blow a
 effects; the change of phase and its end. (The dark blocks behind are the arena's own.)
 
 ![A Great One in the running game](great_ones_game.png)
+
+## Its own texture again (2026-12-24)
+
+The page wears Tripo's own colours now, not ramps of ours laid by its light and dark: the pale stone skin, the gown and the mantle
+of one warm ivory (they came each under a light of its own), the black hair, the old gold of the crown and the ring; each stuff's
+lights and darks held in one span, so that nothing burns white. Put right by the words above: the gown goes to "a dusk violet at its
+hem", which Tripo left ivory (0.8 of the way), the girdle and the sash to ochre (0.85), and the gown's edges, drawn here on Tripo's
+pale cloth, to dull gold. Painted still: the eyes, the brows, the lips.

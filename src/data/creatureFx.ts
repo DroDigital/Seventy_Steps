@@ -90,12 +90,25 @@ export const FAR_READ: Readonly<Record<string, FarRead>> = {
 export const NIGHT_READ: Readonly<Record<string, readonly [sky: number, moon: number]>> = __DEMO__ ? {} : { cthulhu: [8, 4.5], star_spawn: [4, 2.5] }; // (his spawn, of his own hide, beside him: black lumps at his feet else; none in the demo, which has neither)
 
 /**
+ * The models given back the texture Tripo made for them (2026-12-24, the author: "Please apply the original textures to all existing 3D models ... that
+ * light interactions are accurate"; docs/CREATURE_MODELS.md §6): each keeps those colours by any realm's moon, as the ones named below had come to one by one.
+ */
+const OWN_TEXTURE: readonly string[] = __DEMO__ ? [] : [
+  'black_man', 'cat_from_saturn', 'charles_le_sorcier', 'cthulhu_cultist', 'curwen_pit_thing', 'dagon_priest', 'deep_one', 'dr_munoz',
+  'edward_hutchinson', 'elder_thing', 'ephraim_waite', 'exham_troglodyte', 'father_dagon', 'ghoul', 'gyaa_yothn', 'high_priest', 'innsmouth_hybrid',
+  'joseph_curwen', 'keziah_mason', 'kn_yan_dweller', 'lilith', 'man_of_leng', 'martense_degenerate', 'martins_beach_horror', 'medusa_gorgon', 'mi_go',
+  'mother_hydra', 'night_gaunt', 'nug', 'reanimated_corpse', 'simon_orne', 'terrible_old_man', 'the_hound', 'the_outsider', 'thousand_young',
+  'tsathoggua', 'whisperer', 'wilbur_whateley', 'winged_hybrid', 'yeb', 'yig', 'ym_bhi',
+];
+
+/**
  * By model: the share of its realm's colour its model takes, against what any other body takes (render/models/modelViews.ts; the
  * tone itself is render/spriteTone.ts toneOf). A grey body otherwise takes half the realm's colour as its own. The Dunwich Horror
  * (2026-12-13): "all grey, with kinder blue or purple rings", where by moon the night's blue filled its grey and it read blue.
  */
 export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} : {
-  dunwich_horror: 0.3, // (none in the demo, which has no Horror)
+  ...Object.fromEntries(OWN_TEXTURE.map((id) => [id, 0.2])),
+  dunwich_horror: 0.1, // (none in the demo, which has no Horror; 0.3 until 2026-12-24: so near a pure grey, the lift a dull body is given made its faint rings and its half face vivid)
   albino_penguin: 0.22, // bone-white albino plumage: stays pale grey-white under the moon instead of turning bright blue (2026-12-16, Phase 13a)
   gnoph_keh: 0.24, // weathered hoar-grey / dirty off-white polar fur: reads hoar-grey rather than bright blue under the moon (2026-12-16, Phase 13a)
   shoggoth: 0.16, // wet obsidian-black iridescent protoplasm & greenish eye-pustules: keeps dark oil sheen by moon without washing purple (2026-12-17, Phase 13b)

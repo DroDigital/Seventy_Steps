@@ -99,3 +99,9 @@ Negative prompt: `head turned, looking sideways, looking at viewer, twisted neck
 - [cat_from_saturn_strike.png](cat_from_saturn_strike.png): `saturn_pin` 22, 34, 37; `saturn_rake` 12, 20, 23; `saturn_spring` 18, 36
 - [cat_from_saturn_poses.png](cat_from_saturn_poses.png) (`check.py`, brightened): `saturn_yowl` 16–82, `saturn_stare` 22–80, `death`
   8–79 (front, then left), `stagger` 5–25
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the page is Tripo's own texture (`cat_from_saturn_paint.py`, `tripo_page.worn`): the blue-black fur with its sheen, the
+violet eyes with their slits, as it painted them. Its light is evened, its middle held at .095, so the fur is told from the night and not lost in
+it. Painted still: the tip of the tail black, where Tripo left it pale, and the lips and the mouth's inside half gone to the sprite's purple-dark.

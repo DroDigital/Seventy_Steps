@@ -1,5 +1,9 @@
 # The Dunwich Horror
 
+**Remodelled 2026-12-24**, asked for by the author ("address the Dunwich Horror model as well"): the body, its bones, its page and all twenty-two clips are
+new, and are told in the last section, "The remodel". What stands before it is Phase 11's: the tale's words, the capsule, the blows and their numbers hold;
+its budget, its counts of legs and bones, its page, "How it was made", "What it came to", "Proof" and "What I could not judge" are the first body's, kept as history.
+
 Phase 11 on paper (2026-12-08; docs/CREATURE_REVIEWS.md §28); **built in Phase 11b** (2026-12-12; How it was made, below). A colossal
 horror of Dunwich (`src/data/entities/named.ts`, `boss`, standing 32, middle band, `unseen: true`, resistant to shot), fought on the
 summit of Sentinel Hill (`src/data/dungeonsWaking.ts`, `hallSetsEarth.ts`); it has no summons, and begins unseen until dusted with
@@ -333,3 +337,184 @@ this distance.
 - **Its traces** were photographed in the open world by the first night's start, Arkham's houses behind, not on Sentinel Hill, and
   only as stills; at night its fans show faintly even with the ground lit a little.
 - **Motion in play**: frame strips and stills only, no played fight and no video.
+
+## The remodel (2026-12-24)
+
+### Why the first was crude
+
+Its egg was one Tripo piece, but its two dozen legs and twelve trunks were tubes modelled in code, all of one size and set round it like the spokes of a
+wheel, its page was painted over in code to one slate grey, and its half face was a small patch lost on the egg. Every part of this one is a piece
+Tripo made, wearing the texture Tripo gave it; no two legs, trunks or ropes are of one size or carried alike.
+
+### The tale, read again
+
+*"Bigger'n a barn ... all made o' squirmin' ropes ... hull thing sort o' shaped like a hen's egg bigger'n anything, with dozens o' legs like hogsheads that
+haff shut up when they step ... nothin' solid abaout it—all like jelly, an' made o' sep'rit wrigglin' ropes pushed clost together ... great bulgin' eyes all
+over it ... ten or twenty maouths or trunks a-stickin' aout all along the sides, big as stovepipes, an' all a-tossin' an' openin' an' shuttin' ... all grey,
+with kinder blue or purple rings ... an' Gawd in Heaven—that haff face on top!"*; and the face: *"red eyes an' crinkly albino hair, an' no chin, like the
+Whateleys ... a octopus, centipede, spider kind o' thing, but they was a haff-shaped man's face on top of it, an' it looked like Wizard Whateley's, only it
+was yards an' yards acrost"*.
+
+### Reference synthesis
+
+Pictures of the Horror by twenty artists on DeviantArt were studied (499 found, 223 looked through; kept in the scratchpad, never committed), each a picture that
+clearly shows it: Loneanimator, nathanrosario (two), kingsofevilart, mateuzzzs, cezacherl, linkgamecube23, thunderalchemist18, serenoarts, andreask87,
+dawn-of-cthulhu, solarstoneenterprise, mediocre-grimm, my-god-issa-girl, artofsidhenderson, valleytroll, disezno, gomro (two), eitherangel and killer2466687.
+The design keeps what the clearest of them share:
+
+- **The half face is large, and it is a man's.** It crowns the thing, lopsided, with white hair blown back from it (Loneanimator, linkgamecube23,
+  mediocre-grimm, artofsidhenderson; chinless into the egg, dawn-of-cthulhu). Here it is four metres of the nine.
+- **Ropes of very different thickness**, wound and knotted, some standing free of the mass (nathanrosario, my-god-issa-girl, serenoarts, andreask87).
+- **Legs very thick, ringed and unevenly splayed**, not a fringe (Loneanimator, kingsofevilart, mediocre-grimm), on feet like palm-leaf fans
+  (dawn-of-cthulhu, solarstoneenterprise), as the tale's prints have them.
+- **Trunks that curve well clear of the body**, each to a flared round mouth (nathanrosario, kingsofevilart, cezacherl, linkgamecube23, artofsidhenderson).
+- **Eyes of many sizes, in clusters** (nathanrosario, thunderalchemist18, serenoarts).
+- **A restless, irregular outline** (mateuzzzs's tangle tossing on the hill).
+
+### What was chosen
+
+| the tale | the model |
+|---|---|
+| a hen's egg of squirming ropes, bulging eyes all over it | one Tripo egg, 6.75 m through, its ropes and its clustered eyes as made; twelve loose ropes that stand off it and writhe |
+| "that haff face on top", yards across, red eyes, crinkly albino hair, no chin | a half face 3.95 m high sunk in the egg's top, bowed to whoever stands before it, its brow and its jaw moving |
+| "dozens o' legs like hogsheads that haff shut up when they step" | twenty: twelve great ones splayed 2.4 to 3.6 m out, eight lesser beneath; each foot folds its fan and draws up as it lifts |
+| "ten or twenty maouths or trunks ... big as stovepipes, an' all a-tossin'" | twelve, 3.5 to 4.7 m long, each a girth and a curve of its own, tossing and opening in times of their own |
+| "all grey, with kinder blue or purple rings" | one grey over every piece; the dark bands Tripo gave the trunks lean to blue, those of the legs and the ropes to purple |
+
+- **Twenty legs, not two dozen.** With feet a metre and more across, more than twenty tread on each other; fewer and thicker reads as "hogsheads".
+- **27,680 / 11,940 / 5,170 triangles, one 1024 px page, 209 bones, 22 clips** (1,933 frames). The hairlines a collapse leaves in long limbs, a tenth to a third
+  of their triangles, are taken out (`tools/creatures/hairlines.py`) and spent on their shape.
+- **The page is Tripo's own** (`dunwich_horror_paint.py`): the light painted into each piece evened out; the egg, sallow before and blue behind as it was made,
+  brought to one cast, and the egg, the legs, the trunks and the ropes, made apart, to one grey; the eyes, the mouths' flesh and the face keep their own hues in
+  it. Laid over: the rings' lean, tar at the soles ("a kind o' tar-like stuff that smells awful") and a small wet light in each of the half face's red eyes.
+- **It takes a tenth of the realm's colour** (`MODEL_TONE_SHARE`, 0.3 before): the lift the game gives a dull body's colour is greatest for one so near a pure grey,
+  and made its faint rings and its face vivid.
+- **Its fight is unchanged**: the nine blows, their numbers and their ranges are as `src/data/bossMovesMiddle.ts` has them.
+
+### Its movement
+
+- *At rest* nothing on it is still: every trunk writhes in a wave of its own and works its mouth, the loose ropes curl, the egg heaves.
+- *Nothing goes through anything* (`dunwich_horror_clear.py`): all twelve trunks are laid beside each other at once in every frame, each bending along its whole
+  length off the others, the egg, the half face and its jaw, the legs and the ground; one that strikes gives way to none, and the loose ropes give way to all.
+- *Its creep* runs in waves from front to back, the right side half a wave after the left; each leg is let off that wave by as little as keeps its fan from
+  treading on the next.
+- *Its blows* are staged as before with the new limbs: the trunks aimed and drawn out as jelly (`dunwich_horror_aim.py`), the foremost legs trodden down, the
+  whole mass launched; the half face reared and howling in the cry. Each trunk of the sweep is followed from its first frame and from its last, and the way
+  round that does better is taken, so none leaps from under its own knees to over them. A trunk that reaches goes over its knees.
+- *Its run* treads its great legs up to 18 cm wider and its stride is 2.2 m (2.5 before), so that no foot treads on the next.
+- *Its death*: the egg sinks and empties, each trunk falls until it lies on the ground, swung aside just enough that none comes down on another, and the ropes go
+  slack over what is under them (`dunwich_horror_fall.py` `SPLAY` and `HANG`, both searched).
+- *What grows out of the egg goes with its skin*: the roots of the trunks and the ropes are moved by the same morphs as the egg (`dunwich_horror_morphs.seated`) and
+  are kept off its outline as it is at that moment, so nothing hangs in the air where the egg was when it stoops or dies.
+
+### Invented, fitting
+
+The loose ropes that stand off the egg; how the trunks make room for each other; the wind in which its legs step; the splay and the slackening of its death.
+The tale gives no order to its trunks and no number to its legs but "dozens".
+
+### Proof (2026-12-24)
+
+Photographed in the game as before (from a scratch copy of the tool that holds it revealed), alone, `--gap 16 --dist 24 --h 6 --aim 4.6`, the strips at 19 m.
+
+![four sides and two quarters by moon](dunwich_horror_remodel_moon.png)
+![the same by the investigator's lantern](dunwich_horror_remodel_lantern.png)
+![each blow on a frame it strikes, from its front, with --volumes](dunwich_horror_remodel_strike.png)
+![motion strips from its quarter: the creep, the ropes, the crash, the cry, its death, phase](dunwich_horror_remodel_motion.png)
+
+`check.py` clean; the self-hit pass clean but for `death` and `phase`, which are said and no fault (the author's rule).
+
+### What I could not judge (2026-12-24)
+
+- Stills and frame strips only: no played fight and no video.
+- The stoop still brings the face no nearer than before: struck there, it is struck at its legs and its lower egg.
+- Its traces unseen and dusted were not photographed again with this body; what draws them is unchanged.
+
+### Its pieces, made with Tripo AI on the author's account
+
+Text to model, family `hd`, `v3.5-20261108`, textured, unrigged. Six generations on 2026-12-24.
+
+| piece | key | task | model | |
+|---|---|---|---|---|
+| egg (the body's 4th of 5) | `r1-dunwich-body-d1-20261224` | `01a2a761-ca4d-7320-a897-62ed0bbc30d1` | `01a2a763-e124-7deb-823b-a28f089e05d0` | **kept** |
+| half face | `r1-dunwich-face-p1-20261224` | `01a2a761-cf13-7c9f-a2d2-38fc4bf49d24` | `01a2a764-a501-73b7-92f2-ef6877fcd328` | **kept** |
+| leg | `r1-dunwich-leg-p1-20261224` | `01a2a761-d26f-7642-bfef-c9300a1ebbc5` | `01a2a763-d806-7e4a-9a68-28d0db753bb9` | **kept** |
+| trunk | `r1-dunwich-trunk-p1b-20261224` | `01a2a761-fe1e-7ce5-86b3-82972ed4405c` | `01a2a763-3b1b-76cd-9e45-7b176d86daf5` | a snake's jaws |
+| trunk | `r1-dunwich-trunk-p2-20261224` | `01a2a767-b22d-7871-90a8-c0aff2f3fd14` | `01a2a769-b784-7e71-8864-09afd615eff7` | **kept** |
+| loose rope | `r1-dunwich-rope-p1-20261224` | `01a2a798-97fd-7623-accb-b1de1dfe6705` | `01a2a799-dae8-7e68-8a55-61c6a7f68be0` | **kept** |
+
+### The prompts
+
+**`r1-dunwich-body-d1-20261224`**
+
+> The body alone of the Dunwich Horror from H. P. Lovecraft's tale: a gigantic heaving mass shaped like a hen's egg standing on its broad
+> end, bigger than a barn, made entirely of squirming ropes of living flesh pushed close together. The ropes are of many thicknesses, from
+> great cables as thick as tree trunks to thin cords, wound round each other, knotted, looped, sliding under and over one another in long
+> slanting coils, some loops standing free of the mass, so the outline is uneven and restless. Each rope is ringed and wrinkled like an
+> earthworm. Between the ropes great bulging wet eyes push out all over it, of very different sizes, from fists to cartwheels, some alone,
+> some crowded in clusters of three to seven, staring every way, their lids torn from the ropes round them. Here and there round puckered
+> sockets and sores like suckers. Ash-grey, jelly-wet flesh with rings and bands of bruise-blue and purple on the ropes, darker and tarry
+> in the gaps between them. No face, no head, no legs, no arms. Vast, obscene, heavy, realistic creature sculpture, extremely detailed.
+
+Negative: `face, human face, head, nose, mouth, teeth, legs, feet, arms, hands, claws, octopus, squid, suckers in rows, brain, beehive,
+wicker basket, ball of yarn, rope with fibres, regular pattern, evenly spaced eyes, pedestal, stone base, statue, cartoon, cute, toy,
+glowing`
+
+**`r1-dunwich-face-p1-20261224`**
+
+> A monstrous giant half face, alone, like a mask of living flesh growing out of a mass of ropes: the upper face of a very old, cruel,
+> gaunt backwoods wizard, seen from the front. A high wrinkled forehead, a heavy brow ridge, deep eye sockets with two large bulging
+> blood-red eyes looking straight ahead, a long hooked crooked nose, sunken cheeks, a wide thin-lipped mouth hanging open on a few long
+> brown teeth, and under the mouth no chin and no jaw at all: the flesh there simply runs down into thick grey worm-like ropes. The left
+> side of the face is swollen and half melted, sliding into the ropes, so it is lopsided. Crinkly coarse white albino hair grows in thin
+> matted tufts back from the forehead and temples. Sickly pinkish-white and grey skin with blue veins, warts and large pores. The edges of
+> the face break up into thick ringed ropes of grey flesh. Hideous, sad and evil, realistic horror sculpture, extremely detailed.
+
+Negative: `chin, jaw, beard, neck, shoulders, body, whole head, ears, young, woman, smiling, clown, mask with straps, skull, zombie,
+glasses, hat, pedestal, stone base, bust, statue, cartoon, cute, toy, glowing`
+
+**`r1-dunwich-leg-p1-20261224`**
+
+> A single leg of a gigantic boneless monster, alone, standing upright: a massive barrel-thick ringed column of flesh, as thick as a
+> hogshead cask, bulging and sagging in uneven swollen rings and folds like the leg of an elephant and the body of a huge caterpillar in
+> one, about three times as tall as it is thick, slightly bent outward at the middle where the rings are squeezed together on one side and
+> stretched on the other. It narrows a little above the foot and ends in a broad round flat foot that spreads wide on the ground like a
+> palm-leaf fan, with thick fleshy ribs running out from its middle to its scalloped edge. Ash-grey wet leathery flesh with bands of
+> bruise-blue and purple between the rings, tarry black stains at the foot, warts, veins and scars. The top is cut off flat. No toes, no
+> claws, no knee bone. Realistic creature sculpture, extremely detailed, isolated object.
+
+Negative: `toes, toenails, claws, hoof, human leg, body, elephant head, trunk, eyes, mouth, face, shoe, boot, column, pillar, tree,
+pedestal, stone base, statue, cartoon, cute, toy, glowing`
+
+**`r1-dunwich-rope-p1-20261224`**
+
+> A single long thick tentacle of a gigantic boneless sea monster for a horror video game, alone, standing straight up along its length,
+> about nine times as long as it is thick. It is a rope of living flesh: two or three fat worm-like strands twisted slowly round each
+> other into one cable, each strand ringed and wrinkled like an earthworm, thick at its root and tapering evenly to a blunt rounded tip.
+> Ash-grey, jelly-wet leathery flesh with bands of bruise-blue and purple, tarry dark in the grooves between the strands, a few warts. The
+> root end cut off flat. Realistic creature sculpture, extremely detailed, isolated object.
+
+Negative: `suckers, octopus, eyes, mouth, teeth, face, claw, hand, snake head, rope fibres, hemp, knot, curl, coil, spiral stairs, tree,
+branch, root, horn, pedestal, stone base, statue, cartoon, cute, toy, glowing`
+
+**`r1-dunwich-trunk-p1b-20261224`**
+
+> A long lamprey-like sea monster tentacle for a horror video game, laid out straight along its length, about seven times as long as it is
+> wide. Its hide is grey leathery elephant skin folded in uneven rings, with bands of dark blue and purple between the rings, warts and
+> old scars. It ends in a wide round lamprey mouth like a funnel, open to the front, with ring behind ring of small crooked horny teeth
+> around a dark throat, dark red inside. The other end is cut off flat. No eyes, no suckers. Realistic fantasy creature sculpture,
+> extremely detailed, isolated object.
+
+Negative: `elephant, eyes, face, suckers, octopus, tongue, jaw, hand, machine, hose, pipe, curl, coil, spiral, pedestal, base, statue,
+cartoon, cute, toy, glowing`
+
+**`r1-dunwich-trunk-p2-20261224`**
+
+> A tall sea-monster column for a horror video game, standing perfectly upright and straight, round on every side, about six times as tall
+> as it is thick. It is one thick ringed body of grey leathery elephant hide, folded in uneven bulging rings with bands of dark blue and
+> purple between them, warts and old scars, a little thicker at its foot. At its top it widens into one large round open funnel mouth
+> facing straight up, perfectly circular like the mouth of a sea lamprey, twice as wide as the column: a thick puckered lip all round, and
+> inside it ring below ring of small crooked horny teeth going down into a deep dark hollow throat, dark red and purple inside. The foot
+> is cut off flat. Realistic fantasy creature sculpture, extremely detailed, isolated object.
+
+Negative: `jaws, upper jaw, lower jaw, snout, tongue, snake, worm head, elephant, eyes, face, octopus, suckers, hand, bend, curve, curl,
+coil, spiral, flat underside, tree, roots, vase, machine, hose, pipe, pedestal, base, statue, cartoon, cute, toy, glowing`

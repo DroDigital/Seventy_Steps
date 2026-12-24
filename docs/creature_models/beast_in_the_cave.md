@@ -100,3 +100,10 @@ Negative prompt: `shirt, tunic, vest, apron, robe, clothing on chest, clothing a
 - [beast_in_the_cave_turn_moon.png](beast_in_the_cave_turn_moon.png)
 - [beast_in_the_cave_strike.png](beast_in_the_cave_strike.png) (`cave_pin`)
 - [beast_in_the_cave_run.png](beast_in_the_cave_run.png) (`clip run --view left`, frames 0 to 38: the scramble on palms and soles)
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the page is Tripo's own texture (`beast_in_the_cave_paint.py`, `tripo_page.worn`): the long snow-white hair lock by
+lock, the wrinkled skin under it, the claws. Its light is evened and held at .35: it burned to a lamp before, by moon and lantern. Put right by
+the sheet's words, "the cold white hair from the warmer white skin": the hair goes to a cold white and the skin to a warm one. Painted
+still: the eyes, jetty black with no iris, and no light in them.

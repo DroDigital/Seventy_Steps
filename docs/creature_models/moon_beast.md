@@ -89,7 +89,7 @@ before the breast, under the snout, the head held up over it (bowed, its jowls s
 paws, each on the killing cut. It makes no sound.
 
 Seen by moon in the running game on 2026-12-22 (Phase 16b; its proofs of 16a were drawn offline) it glared like a lamp: its hide
-is now laid at 0.70 of full (`_paint.py` `LEVEL`), greyish-white again, and toned less than the realm (0.2), or it went powder
+was laid at 0.70 of full (lower since 2026-12-24, below), greyish-white again, and toned less than the realm (0.2), or it went powder
 blue. A pinhole and a small fold in the smooth of its belly, which the reduction left as a slit and a notch in every clip, are
 smoothed away as the eye mounds are (`_body.py` `DIMPLES`); what Tripo had painted of the eyes' sockets and of those creases is
 plain hide now (`_paint.py` `_forgotten`). The pole and the javelin were a broken line of scraps: the spear they are laid from
@@ -133,3 +133,11 @@ The pole and the javelin: the man of Leng's spear, model `01a298f3-20b7-7d12-930
 - [moon_beast_pole.png](moon_beast_pole.png): frames 10-37, drawn, back, the thrust and the hold for `_pole_2`
 - [moon_beast_javelin.png](moon_beast_javelin.png): frames 8-60, drawn out, raised by the cheek, the throw (loosed on 52)
 - [moon_beast_flute.png](moon_beast_flute.png): frames 6-96, drawn out, held across the breast, filled, played, put away
+
+## Its own texture again (2026-12-24)
+
+The page wears Tripo's own colours now, its painted-in light evened and its highlights held: the greyish-white slippery hide with
+its creases, laid lower so that it no longer glares by the lantern. Put right by the page's words above: the hide goes over half of
+the way to one greyish white, the least bit warm (a dead grey took the moon's blue whole), a faint green in its folds; the feelers
+go to a "fleshy pink", darker at the roots (Tripo's is a hot rose). The pole and the javelin wear the spear's own iron, the shaft
+turned to dark wood. Painted still: the sockets and creases it lost (`_forgotten`), and the flute's ivory.

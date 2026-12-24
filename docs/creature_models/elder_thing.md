@@ -182,7 +182,7 @@ octopus head, Cthulhu, cartoon, cute, toy, plant pot, flower, base, pedestal`
     `tripo_body.py elder_thing --ahead x` into `tools/creatures/build/elder_thing/body.npz` (1,028,668 points, 1,971,338 triangles).
 - **Strict 5-fold geometry, skeleton & emitter prop** (`tools/creatures/creatures/elder_thing*.py`): because Tripo drifts off exact
   pentaradial counts, the entire body is built with strict 72° 5-fold radial symmetry (`elder_thing_body.py`, analytical bone weights)
-  while sampling Tripo's organic leather/barrel surface detail folded 5-fold in `elder_thing_paint.py`. Rigged onto our **78-bone
+  while each part wears the part of Tripo's texture that answers to it (`elder_thing_paint.py`; "Its own texture again", at the end). Rigged onto our **78-bone
   pentaradial skeleton** (`elder_thing.py`, ≤ 128 cap):
   - Core & horizontal starfish crown (14 bones): `root`, `base`, `belly`, `chest`, `neck`, `head`, `eyeStalk0..4`, `mouthRing`, `ciliaL/R`.
   - Five branching light-grey crinoid arm-systems (15 bones): `armStalk0..4`, `armBranch0..4`, `armTips0..4`.
@@ -195,7 +195,7 @@ octopus head, Cthulhu, cartoon, cute, toy, plant pot, flower, base, pedestal`
     `elder_disturb`.
 - **Mesh, page & paint**: `public/creatures/models/elder_thing.s7m` (645,700 bytes) — **4,939 / 2,500 / 1,152 triangles** across 3 LODs
   (`WAYS = {'unwrap': 'smart66'}`, `ACROSS_SEAMS = CLOSED = (1, 2)`), **78 bones**, **256 px page** (43 texels/m, density 0.82–1.66 of
-  median, worst pull 1.51), standing **2.37 m** tall in its 2.38 m capsule (`0.2 cm` off ground at rest). Painted (`elder_thing_paint.py`)
+  median, worst pull 1.51), standing **2.37 m** tall in its 2.38 m capsule (`0.2 cm` off ground at rest). First painted
   to Lake's exact palette below the bloom ceiling (`max <= 0.44`), with zero emissive glow (glossy dark crimson-red eye globes carry a
   painted wet specular glint only).
 - **Clips, moveset & hurt shape**: 16 clips, 961 frames, 0 warnings, **0.0 cm deepest self-hit across all 16 clips including `death`**
@@ -215,3 +215,12 @@ octopus head, Cthulhu, cartoon, cute, toy, plant pot, flower, base, pedestal`
   - At rest (`walk` / `turn`), the five wings sit slightly flared out of the furrows so their serrated silhouette and lighter tubular
     struts remain clearly legible at play distance, then open wide in `elder_radiate`, `elder_pipe`, `stagger`, and `death`.
   - `guardBreak` and `parried` borrow `stagger`; `evade` borrows `run`.
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the page is Tripo's own texture (`elder_thing_paint.py`). The body stays the code's, five times about, for
+Tripo's has six ways and a face; each part of it now wears the part of Tripo's that answers to it, place for place: the ridged barrel its dark riveted leather,
+the wings its ribbed webs, the neck and the arms its light grey, the crown the faceless back of its yellow star, the base and the feet its dark green (a
+grain on flat colours before). Middle .21. Only the green is put right: near a blue and near black, it is lightened and goes half the way to "greenish".
+Painted still: the wings' lighter struts, the red-irised globes, the reddish tubes and their teeth, the slit, the dulled cilia, the metal of the device. Its
+colour is now its page's own (`OWN_MATTER`). Nothing glows.

@@ -1,24 +1,29 @@
 """
-The Thing in Curwen's Pits: its page (docs/creature_models/curwen_pit_thing.md). The texture Tripo AI painted on the body it made from
-the sheet's words (dark grey old flesh dusted bluish-grey, wet pink in the folds), found again on the baked mesh and held a little
-darker ("something dark"). Tripo's two round eyes, pressed back into the hide (curwen_pit_thing_body.py), are painted over with the hide
-about them; the sheet's three are painted where eyes should not be (`eyeA` high on its left, `eyeB`, `eyeC` low together on its
-right: invented, fitting), small, milky and yellowed, with a faint light of their own so they read in the dark of the pit. The stump
-takes the hide nearest it, darker, its swollen end pinker. The well's lip: old brick, dark red and soot-grey in courses, its mortar
-dark, its top worn paler; the shaft's face going down into the dark, and its mouth black.
+The Thing in Curwen's Pits: its page (docs/creature_models/curwen_pit_thing.md). The flesh wears the texture Tripo AI painted on the body it made, as it
+was made (tripo_page.py; the author, 2026-12-24): old grey flesh dusted bluish with the salts it was raised from, the raw pink of the folds and the lips,
+the yellow teeth. The light painted into it is evened and it is laid dark ("something dark"); its blue alone goes part of the way to grey, for the moon lays
+its own over it. Tripo's two round eyes, pressed back into the hide (curwen_pit_thing_body.py), are painted over with the hide about them; the sheet's
+three are painted where eyes should not be (`eyeA` high on its left, `eyeB`, `eyeC` low together on its right: invented, fitting), small, milky and
+yellowed, with a faint light of their own so they read in the dark of the pit. The stump takes the hide nearest it, its swollen end pinker. The well's lip
+is made in code, and so is its paint: old brick, dark red and soot-grey in courses, its mortar dark, its top worn paler; the shaft's face going down into
+the dark, and its mouth black.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
-import tripo_paint as tp
-
 import curwen_pit_thing_body as made_by
 import curwen_pit_thing_well as well
+import tripo_page as page
+import tripo_paint as tp
 
+MIDDLE = 0.18  # the flesh's middle brightness: dark, its folds told
+ASH = np.array([0.34, 0.33, 0.32])  # the grey its blue is dulled toward
+DULL = 0.6
+SWOLLEN = np.array([0.42, 0.24, 0.24])  # the stump's end
 EYE = 0.034  # each wrong eye's radius (m)
-GLASS = np.array([0.74, 0.7, 0.5])  # milky, yellowed
+GLASS = np.array([0.62, 0.58, 0.40])  # milky, yellowed
 PUPIL = np.array([0.08, 0.05, 0.04])
 BRICK = np.array([0.36, 0.17, 0.12])
 SOOT = np.array([0.2, 0.18, 0.17])
@@ -62,22 +67,17 @@ def paint(surf, kit, skin_name, mod, sk):
     stump = m & (bone == 'stump')
     flesh = m & ~lip
     body = made_by.made()
-    col = np.zeros(pos.shape)
-    col[flesh] = body.colour(pos[flesh])
     fine = kit.noise(40.0, seed=5, octaves=2)
+    col, raw = page.worn(surf, lambda p, n: body.colour(p), MIDDLE, share=0.55, knee=1.5, top=2.3, where=flesh)
+    col = page.toward(col, ASH, DULL * (1.0 - np.clip(tp.reds(raw) * 4.0, 0, 1)))  # (the pink in the folds kept)
     if stump.any():  # the hide nearest it, darker, its end pinker
         a, b = (np.asarray(v, float) for v in well.STUMP)
         t = np.clip(((pos[stump] - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1)
-        col[stump] = col[stump] * (0.8 + 0.1 * fine[stump])[:, None]
-        col[stump] += (np.array([0.42, 0.24, 0.24]) - col[stump]) * (0.45 * tp.ramp(0.55, 1.0, t))[:, None]
-    lum = tp.luma(col)[..., None]
-    wet = np.clip(tp.reds(col) * 4.0, 0, 1)[..., None]  # the pink in the folds kept
-    dull = lum + (col - lum) * 0.7  # the salts' blue dulled toward grey
-    col = np.where(flesh[..., None], (col + (dull - col) * (1 - wet)) * (0.66 + 0.16 * wet), col)  # "something dark"
+        col[stump] = page.toward(col[stump] * 0.85, SWOLLEN, 0.6 * tp.ramp(0.55, 1.0, t))
     for e in _tripo_eyes():  # Tripo's eyes painted over with the hide about them
         d = np.linalg.norm(pos - e, axis=-1)
         ring = flesh & (d > made_by.EYE_R * made_by.K * 1.4) & (d < made_by.EYE_R * made_by.K * 2.0)
-        hide = col[ring].mean(0) if ring.any() else np.array([0.3, 0.3, 0.32])
+        hide = col[ring].mean(0) if ring.any() else ASH * 0.5
         over = flesh & (d < made_by.EYE_R * made_by.K * 1.4)
         k = tp.ramp(made_by.EYE_R * made_by.K * 1.4, made_by.EYE_R * made_by.K * 1.05, d)
         col = np.where(over[..., None], col + (hide * (0.9 + 0.2 * fine[..., None]) - col) * k[..., None], col)
@@ -86,7 +86,7 @@ def paint(surf, kit, skin_name, mod, sk):
     col = np.where(dark[..., None], col * tp.ramp(well.DARK, well.TOP, pos[..., 1])[..., None] * 0.6, col)  # the shaft's face into the dark
     mouth = lip & (np.abs(pos[..., 1] - well.DARK) < 0.003) & (np.hypot(pos[..., 0], pos[..., 2]) < well.INNER - 0.002)
     col = np.where(mouth[..., None], np.array([0.012, 0.01, 0.01]), col)  # and its mouth black
-    col *= (0.75 + 0.3 * surf.ao)[..., None]
+    col *= page.shade(surf)
     glow = np.zeros(m.shape)
     centres = [np.asarray(mod.ANCHORS[k][1], float) for k in ('eyeA', 'eyeB', 'eyeC')]
     col, glow = tp.eyes(col, glow, surf, centres, EYE, GLASS, pupil=PUPIL, look=(0.0, 0.3, 0.95), shine=0.35)

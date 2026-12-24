@@ -5884,3 +5884,60 @@ Decisions 8–14 of Phase 19, as accepted, asked for as “19c”. What they nee
 - **His own sounds** are twelve recordings (`public/audio/CREDITS.md`). The wail is gone and so is his last breath: he has no throat. The chant stays.
 - **His own hall was photographed only as he comes into it**: the renderer here needs minutes for a second of it. Over the void he was looked at in
   the test arena, in his realm’s colours: the platforms’ edges can be read beside his light, and without insight there is only the dark.
+
+## 2026-12-24: Tripo’s own textures, on every model
+
+The author asked first why it had not been so: *“one quick question: why are you never using the original tripo-made textures and just decimate/bake them ?”*
+Then: *“Please apply the original textures to all existing 3D models and formalize this as a standard decision for future projects. Ensure color consistency
+across components, particularly for models comprising multiple parts. Furthermore, communicate this directive to all ongoing sessions.”* And: *“Furthermore,
+ensure that all elements remain consistent with the established lore, that light interactions are accurate, and that the visual presentation is both logical
+and aesthetically superior to previous iterations.”*
+
+**The standing rule** (docs/CREATURE_MODELS.md §6): a model’s page is the texture Tripo made for it, decimated and baked. Until now a page kept only that
+texture’s light and dark, and its colours were painted over in code. What I read into the rest of the author’s words, and did:
+
+- **The light painted into a texture is taken out.** Tripo paints a lamp into what it makes: a bright top, dark undersides, white glints. Under the game’s own
+  moon that is a second light from nowhere. So the broad light and dark is evened out and the glints are held down; the small relief stays
+  (`tripo_colours.py`).
+- **Brightness is set, hue is not.** Each page is brought to one middle brightness that neither burns white by the moon nor sinks into the night.
+- **Pieces made apart are brought to one look**, in brightness and in cast, so an ear, a wing or an arm does not stand out from the body it was added to. A thing of
+  another stuff (a gold dish, a rifle, a crown) keeps its own.
+- **Where a texture contradicts the tale, the tale wins, by the least that will do**: a hue is leaned toward the words, not replaced. Eyes, glows and second skins
+  that a tale or the game needs are laid over as before. Each sheet says what was put right and by which words.
+- **A model keeps its colours by any realm’s moon.** At the full share of the realm’s colour a grey body in its own colours went purple or teal; at a fifth of it, the
+  share most reviewed bodies had come to one by one, it keeps them (`OWN_TEXTURE`, `src/data/creatureFx.ts`).
+- **Only the page was changed** in the models already made (`repaint.py`): their skins, bones, clips and hurt shapes are byte for byte what they were.
+- **Each was photographed beside its old self** in the game, by moon and by lantern. One that came out no better keeps its old page, and is named below.
+- **Models with no Tripo piece keep the pages they have**: there is no texture to give back.
+
+**What came of it.** Of the 93 models drawn on the campaign’s branch, two were remodelled (below) and seventy-five repainted; sixteen keep their pages.
+
+- **Better than before**, by moon and by lantern side by side: all but those of the next line. The widest gain is in those that burned to a white glare (Nug, Yig, Father
+  Dagon, Mother Hydra, the Whisperer, Umr at-Tawil, the mi-go) and in those whose hide was a flat paint (the colossus of the pyramids, royal blue before; the shoggoths, whose
+  small eyes Tripo had made are back).
+- **About as good as before**, now in Tripo’s own colours: the Curwen pit-thing, the Thousand Young, the hybrid mummy, the albino penguin, Hypnos, Rhan-Tegoth (his first try was worse, and
+  was done again: his pale rings and his brown are laid by his sheet’s words).
+- **Kept, already in Tripo’s texture**: the high priest and his unveiled body (its silk was never painted over), and **Cthulhu**, whose hide keeps about two thirds of Tripo’s hue. The rest
+  of his can be given back once the picture his wings were painted from is at hand: his painter cannot run without it, and it lies in an ElevenLabs flow this account could not open.
+- **Kept, made in code alone** (thirteen): the algol light-being, the being from beyond, Brown Jenkin, the child of Yig, the colour out of space, the formless spawn, the Haunter of the
+  Dark, the moon-bog wraith, the rat swarm, the serpent man’s eldritch body, the shunned house’s entity, the Unnamable, the voice in the tomb.
+- **A page’s small rare colours can be lost** when it is cut to its palette (Mother Hydra’s pale eyes went grey, and were held by a corner of the page nothing wears): look at the eyes.
+- **A match by the nearest skin takes a hand for the coat it rests on** (Hypnos): where two stuffs touch, match each by its own piece or bones.
+- Not photographed: Wilbur’s shed coat, legs and feelers, the moon-beast’s pole, javelin and flute, Hypnos’s white-haired page and Umr’s gazing page (compared as pages only), Bokrug
+  woken, Mother Hydra’s necks. No fight was played.
+
+**The Yithian and the Dunwich Horror remodelled** (docs/creature_models/{yithian,dunwich_horror}.md, “The remodel”). Judgement calls:
+
+- **Every part is a piece Tripo made**, in the skeleton’s own places: nineteen generations on the author’s account (thirteen for the Yithian, six for the Horror).
+- **Their fights are unchanged**: the same blows, frames, ranges and numbers (the author rebalances every enemy later). What was re-staged is what of the body strikes.
+- **The Yithian’s base stays 1.80 m across**, not the tale’s ten feet, for its capsule’s sake, as before. **The colour of its blood is not decided here**: “deep-greenish ichor” waits for
+  the author, as Phase 21’s review has it. The allies’ archivist, of the same race, can take its body from this one.
+- **The Horror has twenty legs and twelve trunks** for “dozens” and “ten or twenty”: with feet a metre across more would tread on each other.
+- **Its trunks make room for each other in every frame** (`dunwich_horror_clear.py`), all at once and along their whole length. Turned at their roots alone, as at first, they jammed
+  and leapt.
+- **What grows out of a soft body goes with its skin**: the trunks’ and the ropes’ roots are moved by the same morphs as the egg (`dunwich_horror_morphs.seated`). In its death the egg
+  sank and left rope ends hanging in the air.
+- **The Horror takes a tenth of the realm’s colour**, not a fifth: the lift the game gives a dull body’s colour is greatest for one so near a pure grey, and made its faint rings and
+  its face vivid (`MODEL_TONE_SHARE`).
+- **Hairlines are taken out of a collapsed limb** (`tools/creatures/hairlines.py`): a tenth to a third of a long limb’s triangles were pairs lying back to back, millimetres wide.
+- **Self-hit**: both are clean but for `death` and `phase`, which the author’s rule says and does not fail.

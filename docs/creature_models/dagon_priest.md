@@ -130,7 +130,7 @@ generation and one rig, no second take.
 4. **The lead charm** on its cord from the right paw (`dagon_priest_charm.py`, 86 triangles: the cord and the lump): a rough lump of
    cast lead, a little out of round, rigid on a bone of its own that swings on a chain and hangs from the paw whichever way it turns;
    the call lets it go (`let_go`, `free`: the bone carried from the paw by an offset of its own while it is down).
-5. **The page**: the robes brought to the frames' colours (decided, point 14: the sprite's dull `sea` grey-green over Tripo's
+5. **The page** (as first built; now "Its own texture again", at the end): the robes brought to the frames' colours (decided, point 14: the sprite's dull `sea` grey-green over Tripo's
    grey-brown, its folds and the darker stole kept by their brightness); the skin where it shows (snout, paws) brought to the kin's greyish-green
    (`tripo_paint.kin`); the face under the tiara darkened ("indeterminate"); the bulging eyes filmed pale with no pupil; the tiara's
    near-white brought to a pale gold (under the lantern it shone like a lamp).
@@ -217,3 +217,11 @@ tale's horror (the narrator's "some unknown loathsomeness").
   aside while the clip carries it (`render/models/modelPose.ts`: a chain bone with an offset of its own is the clip's); a call cut short
   by a blow brings it back to the paw over the blend. Seen in stills and frame strips, not in a played fight.
 - **Motion in play**: frame strips and stills only, no played fight.
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the page is Tripo's own texture (`dagon_priest_paint.py`, `tripo_page.worn`): the heavy grey-brown robe with its folds and
+its dark stole (the frames' sea-green, laid over it before, is off it), the scales of the snout and of the paws, the chased gold of the tiara. Robe, skin and
+gold are each held at a brightness of their own (.17, .30, .33). Put right: the skin, a frog's yellow green, goes 0.9 of the way to the
+greyish-green the Deep One wears, so the two are kin; the tiara, near white where Tripo lit it, goes 0.7 of the way to a pale gold ("predominantly gold").
+The tiara's shadow on the face is Tripo's own, lightened a little. Painted still: the filmed eyes with their wet light.

@@ -113,3 +113,9 @@ Negative prompt: `tail, dinosaur, lizard, reptile, crocodile, raptor, spikes, sp
 - [ghast_strike_maul_3.png](ghast_strike_maul_3.png) (`ghast_maul_3`, frame 36: the leap onto both hind hooves)
 - [ghast_fling.png](ghast_fling.png) (drawn by `check.py --clip ghast_fling`, not the game: frames 12, 27, 38, 46, 52 and 80,
   from the side and the quarter; the game's clip shots crashed on a shared machine)
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the page is Tripo's own texture (`ghast_paint.py`, `tripo_page.worn`): the starved ribs and tendons, the scabbed skin, the
+black hooves. Its light is evened, its hide held at .37 and the black horn at .09: it burned white before, by moon and lantern. Put right by "scabrous" and by the
+two near greys above: the flesh's pink goes 0.35 of the way to a sick grey. Painted still: the "yellowish-red eyes" and the dull red line of the gums.

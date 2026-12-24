@@ -152,3 +152,9 @@ pedestal, cartoon, cute, toy`
   scutes/flanks) so cloth drapes flush cleanly without floating twigs; `nameless_rend`/`nameless_rend_2` hit arcs are `[-55, 35]`/`[55, -35]`
   (`reach: 1.0`, `by: armL`/`armR`) so the physical left-then-right forehand sweep tracks the hit sphere cleanly; `death` self-hit check is
   advisory.
+
+## Its own texture again (2026-12-24)
+
+The page wears Tripo's own colours now, its painted-in light evened and its highlights held: the pale ochre-sand scales, the dark
+folds, the straps and buckles. Put right: the back's ridge goes a little toward "darker charcoal-olive". Painted still, being made
+in code: the horns, the royal strips (cream and plum), the clasps' gold and lapis, the shard.

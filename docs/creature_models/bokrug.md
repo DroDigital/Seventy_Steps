@@ -286,11 +286,11 @@ his end).
 - `check.py` is clean. Said to be loose: the `weed`, which lies on the hide it is set in, and the `fin`, which is laid along
   the back in folds.
 
-The pages are Tripo's textures found again on the joined skin, kept as light and dark only (its painted light taken out) and
-coloured here. *The idol*: stone `#4e6c59`, worn to `#6c8671` where water would wear it, the veins `#859a80`, the cracks
+The pages are Tripo's textures found again on the joined skin (its painted light taken out). *The idol*'s, as first built, kept
+of them the light and dark only; it now wears their colours ("Its own texture again", at the end). It was coloured so: stone `#4e6c59`, worn to `#6c8671` where water would wear it, the veins `#859a80`, the cracks
 `#1f2a24`, the slime of the lake `#39452a` on what faces up and in every hollow. *The god*: a back of `#1c332c`, flanks
 `#3d6a52` blotched `#15241f`, limbs `#35594a`, throat and belly `#6d7251` with patches of `#836338`; the web `#76853e`, its
-edge `#84502a`; the mouth `#7a2a2c`, the teeth `#b9ad84`; the eyes `#7c9040` with a slit, unlit. The weed `#181f12` to
+edge `#84502a`; the mouth `#7a2a2c`, the teeth `#b9ad84`; the eyes `#7c9040` with a slit, unlit. The weed was `#181f12` to
 `#434a20`. The palest were brought down after the first look in the game: by the investigator's lantern the stone and the
 throat burnt to white. Nothing on him is lit: the lights are the doom's.
 
@@ -309,3 +309,10 @@ By moon and by lantern under the Dreamlands' sky, beside his sprite; each blow a
 effects; the change of phase and his fall. (The dark blocks behind are the arena's own.)
 
 ![Bokrug in the running game](bokrug_game.png)
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the idol's page is Tripo's own textures (`bokrug_paint.py`): the weathered stone with its creases, warts and belly bands, the
+fin's worn spines, the weed's own dark olive and brown. The light painted in is evened, body and fin brought to one brightness (.29) and the brightest
+held. Put right by "a sea-green stone idol": the blue in the grey goes 0.65 of the way there. Laid over it still, and lighter than before: the tool's marks,
+the cracks, the slime; the blank eyes. The god's page, the second, is as it was but for the weed, which both wear.

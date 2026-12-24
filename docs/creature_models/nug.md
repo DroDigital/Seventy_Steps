@@ -164,3 +164,11 @@ the flank in the hold, is still there: weighted as well as it could be (`SOFTEN`
 ## What I could not judge
 
 Its stiffness only in small pictures (the clips' frames at 512 px), never in the running game; its fight beside Yeb only by the bot.
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the page is Tripo's own textures (`nug_paint.py`, `tripo_page.worn`): the warty ivory-pink hide, the black globe eyes, the
+horns, the teeth, the tentacle's rings, the stalks' warts. The light painted in (a pink front, a grey back) is evened and its middle
+held at .31: he burned to a lilac white before. The tentacles, a raw pink, and the stalks, nearly white, are balanced 0.7 and 0.6 of the way to the
+body's hue. Painted still, by the page's order above: the wet red within the maw and the dark lip round it; and the stalks' ends black
+globes with a faint light, as before: Tripo's own eye on that part lies on the far side of its ball, looking back.

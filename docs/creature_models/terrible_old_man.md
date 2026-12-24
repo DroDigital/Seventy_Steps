@@ -203,3 +203,9 @@ cm inside the hit sphere upright (check.py), as it was stooped: his reach is unc
 **Sounds** (`CLIP_SOUNDS.terrible_old_man`): `creak` (12, the cane bearing his weight), `crack` (42 and 54, the spine), `breath`
 (56), `cane` (88, set down), `laugh` (96). ElevenLabs v3, one take of two kept each (public/audio/CREDITS.md).
 
+## Its own texture again (2026-12-24)
+
+The page wears Tripo's own colours, as before, with its painted-in light evened and its highlights held: face, hair and beard ran
+into one white by the lantern, and now read apart. Put right: the skin goes over half of the way from a ruddy tan to a thin pale one
+("thin spotted skin"), its spots kept, a shade under the white of his hair. Painted still: the right eye from the left, the yellow
+irises with their faint light, the hollows about them.

@@ -1,5 +1,9 @@
 # The Yithian
 
+**Remodelled 2026-12-24**, asked for by the author ("Please refine the new Yithian 3D model, as the current version appears rudimentary"): the body,
+its bones, its page and all eighteen clips are new, and are told in the last section, "The remodel". What stands before it is Phase 14's: the tale's
+words, the capsule, the blows and their numbers hold; its budget, its body plan, its page, its prompt and "Built" are the first body's, kept as history.
+
 Phase 14 on paper (2026-12-17; docs/CREATURE_REVIEWS.md §36): no model, no clip, no code, no Tripo generation until the author decides. A
 greater enemy of Pnakotus and the Pale Lattice (`src/data/entities/greater.ts:37`, `caster`, `canonLooks: true`), met in Pnakotus's spawn
 table (`regions.ts:103`: weight 2) and Pale Lattice (`regions.ts:149`: weight 2), at four places (`poisBeyond.ts:23-34` Archive of Cylinders,
@@ -160,3 +164,246 @@ robot, sci-fi armor, stone base, pedestal, cartoon, cute`
 - **Open notes for the author's eye**: converted the 4 trumpet mouths and 4 crown blossom cups into closed recessed manifold cups in
   `yithian_body.py` with `CLOSED = ()` and verified full balanced manifold volumes across LOD 0/1/2 on re-shot PNGs; `yith_nip`/`yith_nip_2`
   `by` aligned cleanly to right-then-left arcs; `death` self-hit check is advisory (`head`/`tendrils` `5.6 cm` graze on frame `40` during slump).
+
+## The remodel (2026-12-24)
+
+### Why the first was crude
+
+A lathe's cone with four code-built limbs on it: the limbs ended in primitives, the page was painted in code over the relief of one Tripo cone, and the
+whole stood on 4,990 triangles and 256 px. The rule since is that no part is modelled in code. So every part of this one is a piece Tripo made, wearing the
+texture Tripo gave it; code lays them, joins them and moves them.
+
+### The tale, read again
+
+*"Immense rugose cones ten feet high, and with head and other organs attached to foot-thick, distensible limbs spreading from the apexes"*; the limbs *"were
+sometimes contracted almost to nothing, and sometimes extended to any distance up to about ten feet"*; *"the clicking or scraping of their enormous claws"*;
+they moved *"by the expansion or contraction of a viscous layer attached to their vast, ten-foot bases"*.
+
+| the tale | the model |
+|---|---|
+| a rugose, iridescent cone on a vast base, fringed with a rubbery grey stuff | one Tripo cone widened to 1.80 m at its fringe, its own folds kept; the fringe is eight lengths, each its own bone, and creeps |
+| four flexible, cylindrical members, foot-thick, ridgy like the cone | one ringed tube laid four times out of the apex and made one skin with the cone |
+| contracted almost to nothing, extended to any distance | no elbows: each limb is a curve whose joints are laid evenly along whatever length a clip asks, thinner as it is drawn out |
+| two enormous claws or nippers | each a great jaw and a toothed one that shuts on it, .74 m |
+| four red, trumpet-like appendages | four trumpets, open to a dark throat, that spread and close |
+| an irregular yellowish globe, three great dark eyes along its middle | the globe .62 m through, its three eyes ahead, **no glow**, a wet point of light in each |
+| four slender grey stalks with flower-like appendages; eight greenish antennae below | four flowers that turn, eight feelers, no two moving alike |
+| camera-like weapons | a riveted box of iron and brass with a lens, clamped on the right limb behind the claw |
+
+### What was chosen
+
+- **The weapon is clamped astride the right limb, behind the claw**, not held in it: both nippers stay free for the blows, and the lens looks out over the claw.
+- **The head leans to its right and the trumpets to its left**, so that from ahead all four members are seen at once.
+- **10,920 / 4,900 / 2,000 triangles and one 512 px page, 81 bones, 18 clips**, over a standard enemy's 5,000 and 256: twenty organs on four members, each seen
+  against the sky. The budgets are floors (docs/DECISIONS.md, "No ceilings on quality").
+- **The page is Tripo's own** (`yithian_paint.py`, `tripo_colours.py`): each piece's colours found again where it was laid, the light the generator painted into
+  them evened out, one brightness for all of the hide so that cone and limbs do not part at the join. Laid over: a little more of the hide's own sheen, for
+  the night's one light shows less of it than the generator's did; the fringe's grey; a point of light in each eye and a glint in the lens.
+- **Its fight is unchanged**: the six blows, their numbers and their ranges are as `src/data/foeMovesGreater.ts` has them.
+
+### Its movement
+
+- *Standing* it studies what is before it: the globe is drawn out to a thing, held, turned a little on its side and taken back; the left nipper opens, waits
+  and clicks to twice; the trumpets feel round behind. Under all of it the cone breathes, the fringe creeps and something is swallowed along the limbs.
+- *Under way* the fringe goes under it in steps, from the back forward, and the globe is carried level, as a hand carries a full cup.
+- *Struck* it snatches its limbs in and lets them out again one at a time. *Out of the way of a blow* it contracts nearly to a stump.
+- *`yith_nip`, `yith_nip_2`*: one long limb whipped across and then the other, drawn thin by the reach, the open jaws leading the way it is swung.
+  *`yith_clamp`*: both shot out and shut on what is between, which is dragged in and shaken. *`yith_arc`*: the whole top wound round and let go, the two
+  nippers flung opposite ways so that between them they go all the way round.
+- *`yith_bolt`*: levelled by the right limb, sighted along by the globe, worked by a click of the left nipper; the shot shunts the limb back. *`yith_beam`*:
+  both nippers steady it, the cone braces, the globe is turned from the light. *`yith_probe`*: the three eyes alone, drawn out and held before a mind.
+- *Death*: the limbs are shot up to their length, then the cone empties from the top and they come down on it one after another, the globe last.
+
+### Invented, fitting
+
+The looks and the clicks between two of them; what is swallowed; the clamp the weapon sits in; the evade by contraction; the turn of `yith_arc`; the emptying of the
+death. The base stays 1.80 m across and not ten feet, for its capsule's sake, as before.
+
+### Its pieces, made with Tripo AI on the author's account (2026-12-24)
+
+Text to model, family `hd`, `v3.5-20261108`, textured, unrigged. Thirteen generations: a first try and up to two retries a piece.
+
+| piece | key | task | model | |
+|---|---|---|---|---|
+| cone | `r1-yithian-cone-b1-20261224` | `01a2a75f-f489-78a6-8959-d670f4b8c74f` | `01a2a762-2870-72a6-9ea5-4775c86a5e34` | **kept** |
+| head | `r1-yithian-head-p1-20261224` | `01a2a75f-f7e0-70e6-87bd-cfa2245e34ea` | `01a2a761-7e0d-7e7f-9b90-667aa42bc39d` | five eyes |
+| head | `r1-yithian-head-p2-20261224` | `01a2a766-426f-7ed6-a057-53ca1143698a` | `01a2a767-c114-7728-8fa9-2635336d891c` | **kept** |
+| claw | `r1-yithian-claw-p1-20261224` | `01a2a760-267f-732b-9c68-667e74186ee3` | `01a2a762-3463-7542-a644-96725b36b90c` | **kept** (two of its three jaws) |
+| claw | `r1-yithian-claw-p2-20261224` | `01a2a766-3ec4-70a8-b257-f1726afe897f` | `01a2a767-8082-7988-b634-f98c2215c1a9` | a whole lobster |
+| claw | `r1-yithian-claw-p3-20261224` | `01a2a769-11b1-72c4-8ea1-0589467489ef` | `01a2a76b-3664-7e9a-a170-d226cd26559e` | a horned ring |
+| limb | `r1-yithian-limb-p1-20261224` | `01a2a760-29d1-74f9-8843-28692bda5acd` | `01a2a761-8e80-7243-bcc1-38a96fba9117` | hollow beneath |
+| limb | `r1-yithian-limb-p2-20261224` | `01a2a766-4c51-7d15-85b2-ef81609d4b47` | `01a2a768-5174-7ad9-9892-e49f029e3509` | lobes that run lengthwise |
+| limb | `r1-yithian-limb-p3-20261224` | `01a2a76a-caeb-73cb-8a01-c50e5ab1205a` | `01a2a76b-ef8f-7141-a873-c282de994f5a` | **kept** |
+| trumpet | `r1-yithian-trumpet-p1-20261224` | `01a2a760-5413-70cd-8e42-0b7101fa2c73` | `01a2a761-b534-742b-8e51-395c50465a34` | **kept** |
+| flower | `r1-yithian-flower-p1-20261224` | `01a2a760-5771-7d41-aad6-256af89569a8` | `01a2a761-d891-7f1f-8ef4-1f228b708eed` | **kept** |
+| weapon | `r1-yithian-weapon-p1-20261224` | `01a2a760-7ffa-7c92-a1a1-f3d50b92fb61` | `01a2a762-b032-7f1a-99fd-42f8fac8ab27` | **kept** |
+| feeler | `r1-yithian-feeler-p1-20261224` | `01a2a760-8382-7a8e-b3bc-7ea4b0b37ede` | `01a2a761-8096-71ff-abff-044fa29456ff` | **kept** |
+
+To build it again, export each kept model as a GLB and bring it in (docs/TOOLS.md, `tripo_body.py --ahead x`) as `tools/creatures/build/yithian_<piece>/body.npz`: `cone`,
+`head2`, `claw`, `limb3`, `trumpet`, `flower`, `weapon`, `feeler`.
+
+### The prompts
+
+**`r1-yithian-claw-p1-20261224`**
+
+> One enormous nipper claw of an alien being, the end of a tentacle, alone: two massive curved horny pincer jaws, an upper and a lower,
+> almost the same size, set opposite each other and held wide open so that a clear gap is seen between them from root to tip. Each jaw is
+> thick at the root, curves like a sickle and ends in a blunt worn hook, its inner edge a row of uneven rounded crushing teeth. The horn
+> is dark brown-black and grey, ridged, chipped and pitted like an old lobster claw or a rhinoceros beetle's horn, paler and worn at the
+> tips. The two jaws grow out of a swollen muscular collar of ridgy, scaly grey-olive hide with deep ring folds, which narrows to a short
+> thick cylindrical stump cut off flat at the back. The claw points straight ahead along its length. No arm, no hand, no fingers.
+> Realistic creature sculpture, highly detailed, isolated object.
+
+Negative: `crab, lobster, whole animal, legs, body, hand, fingers, thumb, eyes, mouth, face, teeth of a shark, closed claw, pedestal,
+base, statue, metal, robot, cartoon, cute, toy, glowing`
+
+**`r1-yithian-claw-p2-20261224`**
+
+> One single giant pincer, like the great crusher claw of an old lobster, alone, with exactly two jaws and nothing else: one thick upper
+> jaw and one thick lower jaw of nearly equal size, facing each other and held wide open like a pair of tongs, with one clear empty gap
+> between them. Both jaws are massive, curved, blunt-hooked at the tip, with a row of low rounded knobs along the inner edge. Dark brown-
+> black and slate-grey horn, ridged, chipped, scarred and pitted, worn pale cream at the tips and edges. Behind the jaws a swollen round
+> wrist of grey-olive wrinkled leathery hide folded in deep rings, cut off flat at the back. The whole piece lies straight along one line:
+> wrist, then the two open jaws pointing straight ahead. Realistic creature sculpture, highly detailed, isolated object.
+
+Negative: `third claw, three jaws, extra pincers, small claws, second claw, whole lobster, crab, legs, arm, elbow, hand, fingers, thumb,
+sharp fangs, teeth, eyes, mouth, face, closed claw, pedestal, base, statue, metal, robot, cartoon, cute, toy, glowing`
+
+**`r1-yithian-claw-p3-20261224`**
+
+> One single giant pincer by itself, a huge nipper of dark grey-brown horn, standing upright on a short thick round stalk, its two jaws
+> pointing up and opened in a wide V. Exactly two jaws: a thick heavy curved lower jaw and a slimmer curved upper jaw hinged beside it at
+> a swollen knuckle, both bending toward each other at the points like a pair of pliers, blunt uneven teeth along the inner edges, a clear
+> wide gap between them. Old, chipped, ridged horn with growth lines, pale worn tips and edges, cracked at the hinge. Under the knuckle a
+> cuff of wrinkled rubbery grey-green hide in thick rings, cut off flat at the bottom. Realistic creature prop sculpture, extremely
+> detailed, isolated object.
+
+Negative: `whole animal, lobster, crab body, scorpion, insect, legs, tail, antennae, shell body, second claw, pair of claws, three jaws,
+fingers, hand, human, eyes, face, mouth, metal tool, robot, machine, closed claw, pedestal, base, statue, cartoon, cute, toy, glowing`
+
+**`r1-yithian-cone-b1-20261224`**
+
+> The trunk alone of a colossal alien being, one of the Great Race of Yith from H. P. Lovecraft's "The Shadow out of Time": a single
+> enormous upright cone of living flesh, as wide at its base as it is tall, its sides sweeping inward in one smooth concave curve from a
+> very broad spreading foot to a blunt, rounded, closed top. The hide is ridgy, scaly and semi-elastic: dozens of uneven overlapping
+> horizontal folds and wrinkles run round it like the rings of an old tree fern, thick and sagging low down, fine and tight near the top,
+> broken by long vertical creases, small rough scales, pits and old scars. All round the foot hangs a thick rubbery grey fringe, a ruffled
+> muscular skirt of soft folded lobes, like the foot of a giant sea snail, spread flat and wet on the ground. Iridescent grey-olive hide
+> with a faint sheen of violet and petrol green, pale cream along the crests of the folds, dark in the creases. No limbs, no head, no
+> eyes, no mouth. Ancient, heavy, living, realistic creature sculpture, highly detailed. Isolated object, symmetrical upright stance.
+
+Negative: `eyes, face, head, mouth, teeth, arms, tentacles, legs, claws, horns, volcano, mountain, tree, shell, seashell, tent, dress,
+fabric, hat, vase, pedestal, stone base, statue, rope, hole at the top, crater, cartoon, cute, toy, glowing, crystals, robot`
+
+**`r1-yithian-feeler-p1-20261224`**
+
+> A single slender fleshy feeler of an alien being, laid out straight along its length, thick and slightly bulbous at its root and
+> tapering steadily to a soft rounded tip, about ten times as long as its root is wide. Sea-green and grey-green skin, glistening, with
+> fine close ring wrinkles all the way along, small pale nodules in two rows down its underside, darker green mottling on its upper side,
+> the tip a little paler and swollen like a snail's horn. The root end cut off flat. Living muscle. No suckers, no eyes, no mouth, no
+> claw. Realistic creature anatomy, highly detailed, isolated object.
+
+Negative: `suckers, octopus, snake, head, eyes, mouth, leaves, plant, vine, curl, coil, spiral, pedestal, base, statue, cartoon, cute,
+toy, glowing`
+
+**`r1-yithian-flower-p1-20261224`**
+
+> A single slender grey sense stalk of an alien being, laid out straight along its length: a thin smooth ringed fleshy stalk, a little
+> thicker at its root, ending in one flower-like organ, an open cup of six thick fleshy petal-shaped lobes spread wide like a sea anemone
+> or a carrion flower, their edges curled and frilled, with a wrinkled, ribbed, hollow heart. Ash-grey skin, the inner faces of the lobes
+> dusky mauve and pale grey with fine dark veins. The flower is about four times as wide as the stalk. The root end of the stalk is cut
+> off flat. Flesh, not a plant: no leaves. Realistic creature anatomy, highly detailed, isolated object.
+
+Negative: `leaves, green, garden flower, rose, vase, pot, soil, roots, eyes, mouth, teeth, face, body, pedestal, base, statue, cartoon,
+cute, toy, glowing, metal`
+
+**`r1-yithian-head-p1-20261224`**
+
+> The head alone of an alien being of the Great Race of Yith from H. P. Lovecraft's "The Shadow out of Time": an irregular, lumpy,
+> yellowish globe of living flesh, slightly wider than it is tall, like a swollen gourd or a great pale sea urchin without spines. Three
+> enormous dark glossy eyes, round and black and wet, each a third as wide as the globe, are set side by side around the front of its
+> middle, one facing straight ahead and one on either side, each bulging from a thick wrinkled fleshy lid. The hide between them is
+> wrinkled, pitted and warty, dull parchment yellow and ochre with brown creases and faint olive stains. The top is a low crown of four
+> small round fleshy knobs, the underside is puckered in folds like the underside of a mushroom around a short thick stump of a neck. No
+> mouth, no nose, no ears, no hair. Intelligent, ancient, utterly inhuman, realistic creature sculpture, highly detailed. Isolated object,
+> symmetrical, facing front.
+
+Negative: `human face, nose, mouth, teeth, lips, ears, hair, skull, body, shoulders, arms, tentacles, horns, spider, insect, frog,
+pumpkin, pedestal, base, statue, cartoon, cute, toy, smiling, glowing, iris, white of the eye, coloured pupils, robot`
+
+**`r1-yithian-head-p2-20261224`**
+
+> The head alone of an alien being: an irregular, lumpy, yellowish globe of living flesh, slightly wider than it is tall, like a swollen
+> gourd. It has exactly three eyes and no more: three enormous dark glossy eyes, round, black and wet, each a third as wide as the globe,
+> all three on its front half in one level row, one in the middle facing straight ahead, one to its left and one to its right, each
+> bulging from a thick heavy wrinkled lid that half hoods it. The whole back half of the globe is blind: only bare wrinkled hide, pitted
+> and warty. Dull parchment yellow and ochre hide with brown creases and faint olive stains, sagging folds under the eyes. The top is a
+> low crown of small round fleshy knobs, the underside is puckered in folds round a short thick stump of a neck. No mouth, no nose, no
+> ears, no hair. Ancient, intelligent, utterly inhuman, realistic creature sculpture, highly detailed. Isolated object, facing front.
+
+Negative: `four eyes, five eyes, six eyes, eyes on the back, eyes all around, human face, nose, mouth, teeth, lips, ears, hair, skull,
+body, shoulders, arms, tentacles, horns, spider, insect, frog, pumpkin, pedestal, base, statue, cartoon, cute, toy, smiling, glowing,
+iris, white of the eye, coloured pupils, robot`
+
+**`r1-yithian-limb-p1-20261224`**
+
+> A single thick flexible cylindrical limb of an alien being, laid out straight along its length, about six times as long as it is thick,
+> almost the same thickness from end to end, only a little thicker at its root. It is made of ridgy, scaly, semi-elastic hide: uneven
+> overlapping ring folds pressed close together like the trunk of an elephant or a contracted earthworm, some folds swollen and sagging,
+> some pinched tight, with fine scales, long shallow muscle cords under the skin, warts and old scars. Grey-olive hide with a faint sheen
+> of violet and petrol green, pale cream along the crests of the folds, dark in the creases. Both ends cut off flat. No suckers, no hand,
+> no claw, no head, no mouth, no eyes. Realistic creature sculpture, highly detailed, isolated object.
+
+Negative: `suckers, octopus, snake head, worm head, eyes, mouth, teeth, hand, fingers, claw, curl, coil, spiral, pedestal, base, statue,
+pipe, hose, machine, cartoon, cute, toy, glowing`
+
+**`r1-yithian-limb-p2-20261224`**
+
+> A thick round trunk of living flesh standing perfectly upright and straight like a column, alone, about six times as tall as it is
+> thick, fully round on every side, the same all the way round, a little thicker at its foot than at its top. It is one flexible muscle in
+> ridgy, scaly, semi-elastic hide: uneven soft overlapping ring folds pressed close together like the trunk of an old elephant, some folds
+> swollen and sagging, some pinched tight, fine scales, long shallow muscle cords under the skin, old scars. Grey-olive hide with a faint
+> sheen of violet and petrol green, pale cream along the crests of the folds, dark in the creases. Both ends cut off flat. No suckers, no
+> hand, no claw, no head, no mouth, no eyes. Realistic creature sculpture, highly detailed, isolated object.
+
+Negative: `flat underside, belly, hollow, caterpillar, slug, larva, beads, pearls, suckers, octopus, snake head, worm head, eyes, mouth,
+teeth, hand, fingers, claw, bend, curve, curl, coil, spiral, tree bark, roots, pedestal, base, statue, pipe, hose, machine, cartoon, cute,
+toy, glowing`
+
+**`r1-yithian-limb-p3-20261224`**
+
+> A very tall thin perfectly straight round column of living rubbery hide, like the trunk of an elephant standing straight up on end or a
+> huge earthworm stretched upright, seven times as tall as it is thick, the same thickness from bottom to top. All its folds run round it:
+> about thirty horizontal ring-shaped ridges stacked one above another like the bellows of an accordion, each ridge a little uneven,
+> overlapping the next like a scale, with fine wrinkles in the grooves between. Grey-olive leathery skin with a faint oily green and
+> violet sheen and pale worn crests. Round on every side, front and back the same, both ends cut off flat. Realistic creature sculpture,
+> extremely detailed, isolated object.
+
+Negative: `vertical grooves, vertical ridges, lobes, bundle of tubes, tree trunk, bark, short, squat, flat underside, hollow, mouth,
+teeth, eyes, face, head, snake, caterpillar legs, warts, beads, suckers, curved, bent, coiled, tapering, pedestal, base, statue, machine,
+pipe, cartoon, cute, toy, glowing`
+
+**`r1-yithian-trumpet-p1-20261224`**
+
+> A single red trumpet-shaped feeding organ of an alien being, laid out straight along its length: a slender fleshy tube, ringed with fine
+> wrinkles, that widens slowly and then flares at its end into a broad open bell like the mouth of a trumpet or a pitcher plant, its soft
+> thick rim rolled back and slightly ruffled, uneven, wet. The inside of the bell is hollow and deep, lined with rows of small fleshy
+> ridges running down into a dark throat. Dull crimson and dark blood-red flesh, darker purple veins along the outside, paler pink at the
+> rolled rim, brownish at the root. The root end is a plain round stump cut off flat. Living muscle, not metal, not a flower with separate
+> petals. Realistic creature anatomy, highly detailed, isolated object.
+
+Negative: `brass, metal, musical instrument, valves, gramophone, petals, leaves, stem, plant pot, teeth, eyes, face, tongue, body,
+pedestal, base, statue, cartoon, cute, toy, glowing`
+
+**`r1-yithian-weapon-p1-20261224`**
+
+> An ancient alien electrical weapon shaped like an old box camera, made a hundred and fifty million years ago by a pre-human race: a
+> heavy oblong case of tarnished dark bronze and black iron with thick bevelled edges and rows of round rivets, its sides cut with rows of
+> small curving hieroglyphs. From the middle of its front a short stout barrel sticks out in three stepped rings, like the lens of an old
+> camera, ending in a deep dark round glass lens. Behind the lens ring two thick coiled copper windings stand on the top of the case
+> beside a row of three black ceramic insulators. At the back a stout ridged grip bar made for a great claw, not for a hand. Heavy, worn,
+> scratched, green corrosion in the corners, realistic, highly detailed, isolated object.
+
+Negative: `gun, pistol, rifle, trigger, tripod, strap, modern camera, digital camera, screen, buttons, text, letters, logo, hand, person,
+neon, glowing, cartoon, cute, toy, pedestal, base`
+

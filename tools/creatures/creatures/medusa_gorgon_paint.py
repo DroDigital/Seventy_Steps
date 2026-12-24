@@ -1,34 +1,33 @@
 """
-The Gorgon's page (docs/creature_models/medusa_gorgon.md): the texture Tripo AI painted on the body it made from the sheet's words (the
-high-collared charcoal-black gown, the laced boots, the pale face with dark lips, the hair drawn tight), found again on the baked mesh,
-and by hand what the tale asks and must read at the game's distance:
-
-- her skin "a deep olive—like old ivory": the pale skin Tripo painted drawn toward old ivory with olive in it, its lightness kept;
-- "her eyes were large and very dark": each eye laid again larger than Tripo's, near black, a cold wet glint at its top (no glow of its
-  own: the tale's eyes, not the frames' white light), the lids about them shadowed so they read as two dark pits from afar;
-- her dark lips and her dark nails ("claws out like a leopard's") kept dark;
-- the hair on her scalp and the ten ropes jet black ("jet black hair"; "oily inkiness"), the ropes crinkled and lit with an oily sheen
-  along them ("half-oily, half-crinkly"), their knotted ends a shade duller so the swelling reads.
+The Gorgon's page (docs/creature_models/medusa_gorgon.md): the texture Tripo AI painted on the body it made from the sheet's words, worn as it was made
+(tripo_page.py; the author, 2026-12-24): the worn charcoal of the high-collared gown, the laced boots, the pale face with its dark lips, the hair drawn
+tight. The light painted into it is evened and its highlights are held: by the lantern her face and hands burned white. Her skin goes most of the way to
+the tale's "deep olive—like old ivory", for Tripo's is a cold pink. The ten ropes are made in code and have no texture of Tripo's: jet black as the
+scalp they grow from ("jet black hair"; "oily inkiness"), crinkled and lit with an oily sheen along them ("half-oily, half-crinkly"). Painted still, for
+they must read at the game's distance: "her eyes were large and very dark", each laid again larger than Tripo's, near black, a cold wet glint at its top
+(no glow of its own: the tale's eyes, not the frames' white light), the lids about them shadowed; her lips and her nails ("claws out like a leopard's")
+kept dark.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
+import medusa_gorgon_hair as hair
+import tripo_page as page
 import tripo_paint as tp
 
-import medusa_gorgon_hair as hair
-
-IVORY = np.array([0.80, 0.74, 0.60])  # old ivory with olive in it: the hue her skin is drawn toward (its lightness its own)
+GOWN = 0.085  # the gown's middle brightness: charcoal black
+SKIN = 0.33  # her skin's: a pale face in the dark, and not a lamp by the lantern
+IVORY = np.array([0.80, 0.735, 0.58])  # old ivory with olive in it: the hue her skin is drawn toward (its lightness its own)
 INK = np.array([0.045, 0.043, 0.052])  # the hair: jet black, a breath of blue
 SHEEN = np.array([0.30, 0.31, 0.34])  # its oily light
 EYE = np.array([0.035, 0.028, 0.03])  # large and very dark
 LIP = np.array([0.20, 0.09, 0.09])
 EYE_R = (0.017, 0.0115)  # each eye laid again across and high (m): larger than Tripo's, so it reads
-DRESS = 0.15  # the gown's luma at most: charcoal black
 
 
-def _skin(col, lum, p, sk, surf):
+def _skin(lum, p, sk, surf):
     """Where her skin is: the face and the throat above the collar, the hands; pale, and on those bones."""
     bone = np.array(sk.names)[surf.bone]
     face = np.isin(bone, ['head', 'jaw', 'neck']) & (p[..., 2] > -0.02) & (p[..., 1] < 1.71)
@@ -39,19 +38,17 @@ def _skin(col, lum, p, sk, surf):
 def paint(surf, kit, skin, mod, sk):
     body = mod.made()
     m, p = surf.mask, surf.pos
-    col = np.zeros(p.shape)
-    col[m] = body.colour(p[m])
-    lum = tp.luma(col)
-    flesh = m & _skin(col, lum, p, sk, surf)
-    warm = IVORY / tp.luma(IVORY) * lum[..., None]
-    col = np.where(flesh[..., None], col + (warm - col) * 0.65, col)
+    raw = np.zeros(p.shape)
+    raw[m] = body.colour(p[m])
     rope = m & (surf.tri >= len(surf.lod['tris']) - hair.TRIS)
+    flesh = m & ~rope & _skin(tp.luma(raw), p, sk, surf)
     bone = np.array(sk.names)[surf.bone]
-    cloth = m & ~flesh & ~rope & ~np.isin(bone, ['head', 'jaw'])
-    col = np.where((cloth & (lum > DRESS))[..., None], col * (DRESS / np.maximum(lum, 1e-6))[..., None] * 0.6 + col * 0.4 * (DRESS / np.maximum(lum, 1e-6))[..., None], col)
-    scalp = m & np.isin(bone, ['head']) & ((p[..., 2] < -0.0) | (p[..., 1] > 1.7)) & ~rope
-    col = np.where(scalp[..., None], INK * (0.8 + 0.6 * tp.luma(col) / 0.2)[..., None].clip(0.8, 1.6), col)
-    col *= (0.78 + 0.26 * surf.ao)[..., None]
+    find = lambda q, n: body.colour(q)  # noqa: E731
+    col = page.worn(surf, find, GOWN, share=0.5, knee=1.5, top=2.2, where=m & ~flesh & ~rope)[0]
+    col += page.toward(page.worn(surf, find, SKIN, reach=0.08, share=0.4, knee=1.2, top=1.45, where=flesh)[0], IVORY, 0.7)
+    scalp = m & (bone == 'head') & ((p[..., 2] < 0.0) | (p[..., 1] > 1.7)) & ~rope
+    col = np.where(scalp[..., None], page.toward(col, INK, 0.7) * (tp.luma(INK) / GOWN), col)  # (Tripo's own drawn hair, as dark as the ropes)
+    col *= page.shade(surf)
     for name in ('eyeL', 'eyeR'):  # the large very dark eyes: the ball laid again, the lids shadowed about it
         c = np.array(mod.ANCHORS[name][1])
         d = np.sqrt(((p[..., 0] - c[0]) / EYE_R[0]) ** 2 + ((p[..., 1] - c[1]) / EYE_R[1]) ** 2)
@@ -70,5 +67,4 @@ def paint(surf, kit, skin, mod, sk):
         sheen = tp.ramp(0.2, 0.9, n[..., 1] * 0.5 + np.abs(n[..., 0]) * 0.6) * (0.35 + 0.65 * kit.noise(40.0, seed=11))
         ink = INK * crinkle[..., None] + (SHEEN - INK) * (0.55 * sheen)[..., None]
         col = np.where(rope[..., None], ink, col)
-    glow = np.zeros(m.shape)
-    return np.clip(col, 0, 1) * m[..., None], glow * m
+    return np.clip(col, 0, 1) * m[..., None], np.zeros(m.shape)

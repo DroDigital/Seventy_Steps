@@ -1,24 +1,29 @@
 """
-Yig's page (docs/creature_models/yig.md, the reference synthesis: "Dark olive-bronze with ochre diamond bands down the back, the
-rattlesnake of the tale; the belly plates bone-pale"). One hide from the head to the rattle, the torso part's: above the waist the
-texture Tripo AI painted on the torso part (the hooded horned head, the plated chest, the long clawed arms) as it is; below it the coil
-and the tail wear that same texture, read off the torso's back for their upper side and off its plated belly for their under side, laid
-along the spine (mirrored back and forth so it never jumps); the wings keep the a4's veins and folds but are brought to the torso's
-colours (each channel's mean and spread matched to the torso's arms). The rattle a dry horn ringed darker, the forked tongue near black.
+Yig's page (docs/creature_models/yig.md, the reference synthesis: "Dark olive-bronze with ochre diamond bands down the back, the rattlesnake of the
+tale; the belly plates bone-pale"), all of it the textures Tripo AI painted, worn as they were made (tripo_page.py; the author, 2026-12-24). Above the
+waist the torso part's own (the hooded horned head with its amber eyes, the plated chest, the long clawed arms); below it the coil and the tail, built in
+code, wear that same texture, read off the torso's back for their upper side and off its plated belly for their under side, laid along the spine
+(mirrored back and forth so it never jumps); the wings are the a4's, their rust membranes and dark bones kept, brought to the torso's brightness and
+balanced half the way to its hide (tripo_match.py). The torso was painted under a lamp before him, his back grey in its shade: most of that is evened, the
+belly's pale left. The rattle is a dry horn ringed darker, the forked tongue near black: code's own, for Tripo made neither.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
+import tripo_match as match
+import tripo_page as page
 import tripo_paint as tp
 
 HORN = np.array([0x6c, 0x60, 0x48]) / 255
 NEAR = (0.06, 0.02)  # the torso's colour comes in as a point comes within these of its surface (metres)
 BACK = {'x': 0.42, 'y': (2.0, 3.0), 'span': 1.0}  # the torso's back the coil's upper side is read off: half its width, its heights,
 BELLY = {'x': 0.28, 'y': (1.7, 2.5), 'span': 0.8}  # the plated belly its under side is read off; metres of spine to one pass
-LIFT = 1.3  # the coil's upper side lifted over the back it is read off (his darkest hide: the coil was lost on the floor)
-ARMS = ((1.2, 1.2), 2.2)  # the torso's arms (outside |x|, over this height) and under this height: the wings are brought to their colours
+LIFT = 1.2  # the coil's upper side lifted over the back it is read off (his darkest hide: the coil was lost on the floor)
+MIDDLE = 0.17
+ALIKE = 0.5  # how far the wings are balanced to the torso's hide
+EYE_R = 0.13  # how near an eye's middle its amber is left as Tripo made it (m)
 _READ = {}
 
 
@@ -75,22 +80,15 @@ def _read(name, keep, spec, side, s):
     return made_by.made().colour(np.column_stack([xy, z]))
 
 
-def _stats(c):
-    return c.mean(0), c.std(0) + 1e-4
-
-
-def _to_torso(c):
-    """Wing colours brought to the torso's: each channel's mean and spread matched to the torso's arms (worked out once)."""
+def _wings(p, side):
+    """The a4's own colours at points of the wing on `side`, brought to the torso's hide."""
     import yig_body as made_by
     import yig_wings as wings
-    if 'match' not in _READ:
-        P = made_by.made().P
-        (out, low), high = ARMS
-        arms = made_by.made().colour(P[(np.abs(P[:, 0]) > out) & (P[:, 1] > low) & (P[:, 1] < high)][::7])
-        own = wings.colour(wings.placed(1.0)[::5], 1.0)
-        _READ['match'] = (_stats(own), _stats(arms))
-    (m0, s0), (m1, s1) = _READ['match']
-    return np.clip((c - m0) / s0 * s1 + m1, 0.0, 1.0)
+    if 'casts' not in _READ:
+        hide, theirs = made_by.made().colour(made_by.made().P[::97]), wings.colour(wings.placed(1.0)[::5], 1.0)
+        _READ['casts'] = match.cast(theirs), match.cast(hide), float(np.median(tp.luma(hide)) / np.median(tp.luma(theirs)))
+    have, want, light = _READ['casts']
+    return match.matched(wings.colour(p, side) * light, have, want, ALIKE)
 
 
 def paint(surf, kit, skin, mod, sk):
@@ -113,15 +111,16 @@ def paint(surf, kit, skin, mod, sk):
     for sx in (1.0, -1.0):
         mine = which == sx
         if mine.any():
-            own[mine] = _to_torso(wings.colour(flat[mine], sx))
+            own[mine] = _wings(flat[mine], sx)
             on[mine] = 1.0
     hide = hide + (own - hide) * on[:, None]
-    col = np.zeros(p.shape)
-    col[m] = hide
+    col, raw = page.worn(surf, lambda at, n: hide, MIDDLE, reach=0.45, share=0.5, knee=1.5, top=2.4)
+    for k in ('eyeL', 'eyeR'):
+        near = tp.ramp(EYE_R, 0.5 * EYE_R, np.linalg.norm(p - np.array(mod.ANCHORS[k][1]), axis=-1))
+        col = page.mixed(col, raw, near * tp.ramp(0.1, 0.25, raw[..., 0] - raw[..., 2]))
     rattle = bone == 'rattle'
     ring = np.sin(np.linalg.norm(p - np.asarray(mod.RATTLE[0]), axis=-1) * 2 * np.pi / 0.055) > 0.55
     col = np.where(rattle[..., None], np.where(ring[..., None], HORN * 0.55, HORN), col)
     col = np.where(np.isin(bone, ['tongue1', 'tongue2'])[..., None], np.array(pieces.TONGUE_COLOUR) / 255, col)
-    col *= (0.78 + 0.26 * surf.ao)[..., None]
-    glow = np.zeros(m.shape)
-    return np.clip(col, 0, 1) * m[..., None], glow * m
+    col *= page.shade(surf)
+    return np.clip(col, 0, 1) * m[..., None], np.zeros(m.shape)

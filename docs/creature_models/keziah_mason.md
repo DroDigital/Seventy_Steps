@@ -198,7 +198,7 @@ loops stalled it at 4,292):
    behind her left hand is drawn in before the skirts. Tripo's thighs lean forward to its bent knees, close behind the gown's front: as
    she holds the throat her hips are drawn back over her feet (`HOLD`), her trunk straightened by her spine more than her pelvis, and
    lying dead her pelvis is turned on past level, or her knees came through the gown's front. Never a blow's number or frame.
-5. **The page** (`keziah_mason_paint.py`): Tripo's colour found again on the baked mesh, shaded by its occlusion and its mean brought
+5. **The page** (as first remade; now "Its own texture again", at the end): Tripo's colour found again on the baked mesh, shaded by its occlusion and its mean brought
    to the painted frames' (`MATTER`, at 1.0: `EXPOSURE`, as the clay body's), the pale above the mean lifted (`PALE` 0.6); the knife and bowl painted as before. No
    scan is used.
 
@@ -223,3 +223,10 @@ reads crouched more than bowed; her claws came reddish from Tripo's colour; she 
 light; her blows' clips are reshaped round the new body (the rite's knife raised out at her side, the throttle's claws wider), each
 still within its hit sphere; the page uses 26% of its area (Tripo's charts are many and small: 2,025 of them); the file is 18% larger
 than the clay body's.
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the page is Tripo's own texture (`keziah_mason_paint.py`, `tripo_page.worn`): the ragged brown wool, the creased and
+spotted face, the claws, the thin grey hair. Wool, flesh and hair are each held at a brightness of their own (.15, .27, .27), so that her face and her hands
+are seen at play distance (she was dark all over). Put right: her raw red pink goes 0.45 of the way to a sallow one. Painted still: the knife and the
+bowl, made by hand. Its colour is now its page's own (`OWN_MATTER`).

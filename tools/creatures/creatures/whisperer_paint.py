@@ -1,43 +1,46 @@
 """
-The Whisperer in Akeley's Chair: its first body's page (the sheet: docs/creature_models/whisperer.md, Page and paint). The texture Tripo
-AI painted on the body it made from the sheet's words, found again on the baked mesh (whisperer_body.py) and brought to the sheet's
-colours: the face and hands paler and greyer, waxen ("pale and corpselike"), their creases and the beard kept; the scarf's vivid
-yellow dulled a little toward ochre by dust, the one colour; the gown (Tripo's grey-green) turned a dull old brown, its folds' lights
-kept so the crests read worn pale; the bandages a soiled off-white; the chair's leather dark and worn, its wood near black. The table
-and what stands on it (whisperer_table.py) painted by place: the table's wood near black, the cylinder a dull unknown metal (a cold grey
-with a faint violet cast) and its sockets dark, the instruments dark lacquer, the lenses glassy, the tubes dark glass, the
-sounding-board dark cloth, the disc a dull metal, the cords black. No light of its own anywhere (decided 9).
+The Whisperer in Akeley's Chair: its first body's page (the sheet: docs/creature_models/whisperer.md, Page and paint): the texture Tripo AI painted on
+the body it made from the sheet's words (whisperer_body.py), worn as it was made (tripo_page.py; the author, 2026-12-24): the lined face with its
+cropped, grizzled beard, the "vivid yellow scarf or hood", the worn gown, the foot-bandages, the buttoned leather of the great chair. The light
+painted into it is evened, the highlights are held, and each stuff is brought to its own brightness, so that by moon and lantern the face, the hands
+and the scarf stand out of a dark chair ("the white blur of a man's face and hands"). Put right by the tale's words: the face and the hands go most of
+the way to a waxen grey ("pale and corpselike": Tripo's are a living man's); the gown goes part of the way to a dull old brown, for Tripo's is a
+grey-green. The clamps are painted, a dark metal rim at the face's edge and a band at each cuff. The table and what stands on it (whisperer_table.py)
+are made in code and painted by place: the table's wood near black, the cylinder a dull unknown metal (a cold grey with a faint violet cast) and its
+sockets dark, the instruments dark lacquer, the lenses glassy, the tubes dark glass, the sounding-board dark cloth, the disc a dull metal, the cords
+black. No light of its own anywhere (decided 9).
 """
 
 from __future__ import annotations
 
+from copy import copy
+
 import numpy as np
 
-import tripo_paint as tp
-
+import tripo_page as page
 import whisperer_table as tb
 
-WAX = np.array([0.66, 0.64, 0.6])  # the face's and hands' pale waxen grey
-BROWN = np.array([0.36, 0.28, 0.2])  # the gown's dull old brown
-OCHRE = np.array([0.78, 0.62, 0.16])  # the scarf's yellow, dulled by dust
-BANDAGE = np.array([0.7, 0.66, 0.56])  # soiled off-white
-WOOD = np.array([0.08, 0.06, 0.05])  # near black
-METAL = np.array([0.4, 0.39, 0.45])  # "a metal": a cold grey, a faint violet cast
-LACQUER = np.array([0.14, 0.12, 0.11])
-GLASS = np.array([0.5, 0.56, 0.58])
+FACE = 0.34  # the face's and the hands' middle brightness: a "white blur", and not a lamp
+SCARF = 0.33  # its one colour
+GOWN = 0.115
+FEET = 0.26  # the bandages
+CHAIR = 0.105  # its leather and its wood: dark, in a dark corner
+WAX = np.array([0.66, 0.64, 0.60])  # the face's and hands' pale waxen grey
+BROWN = np.array([0.36, 0.28, 0.20])  # the gown's dull old brown
+WOOD = np.array([0.08, 0.06, 0.05])  # the table's, near black
+METAL = np.array([0.32, 0.31, 0.36])  # "a metal": a cold grey, a faint violet cast
+LACQUER = np.array([0.13, 0.11, 0.10])
+GLASS = np.array([0.40, 0.45, 0.46])
 TUBE = np.array([0.1, 0.1, 0.09])
-CLOTH = np.array([0.2, 0.16, 0.12])
-DISC = np.array([0.42, 0.4, 0.37])
+CLOTH = np.array([0.18, 0.145, 0.11])
+DISC = np.array([0.33, 0.315, 0.29])
 CORD = np.array([0.05, 0.05, 0.05])
-PINK = np.array([0.56, 0.4, 0.42])  # the second body's thing: a dull pink
-MAUVE = np.array([0.44, 0.34, 0.46])  # mottled with mauve
-MEMBRANE = np.array([0.36, 0.27, 0.32])  # its wings' skin, darker
 CLAMP = np.array([0.17, 0.17, 0.19])  # the clamps (invented, fitting 2): a thin dark metal rim at the face's edge, bands at the wrists
 RIM, BAND = 0.008, 0.012  # their breadths (m)
-CHAIR = ('root', 'chairBack', 'chairWingL', 'chairWingR', 'chairArmL', 'chairArmR')
-PALE = ('face', 'handL', 'handR', 'indexL', 'indexR', 'fingersL', 'fingersR', 'thumbL', 'thumbR')
-FEET = ('footL', 'footR')
-TABLE = ('table', 'lens', 'discTop')
+OF_CHAIR = ('root', 'chairBack', 'chairWingL', 'chairWingR', 'chairArmL', 'chairArmR')
+OF_HANDS = ('handL', 'handR', 'indexL', 'indexR', 'fingersL', 'fingersR', 'thumbL', 'thumbR')
+OF_FEET = ('footL', 'footR')
+OF_TABLE = ('table', 'lens', 'discTop')
 
 
 def _hue_sat(rgb):
@@ -46,12 +49,6 @@ def _hue_sat(rgb):
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     hue = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
     return hue, (mx - mn) / np.maximum(mx, 1e-6)
-
-
-def _to(col, target, keep):
-    """`col` brought to `target`'s colour at its own lightness (its darks and lights kept), `keep` of its own colour left."""
-    lum = tp.luma(col)[..., None]
-    return target * lum / tp.luma(target) * (1 - keep) + col * keep
 
 
 def _segment_d(p, a, b):
@@ -102,54 +99,36 @@ def _edge(pos, inner, outer, width):
 
 def paint(surf, kit, skin_name, mod, sk):
     m = surf.mask
-    pos = surf.pos
     bone = np.array(sk.names)[surf.bone]
-    copies = getattr(mod, 'shed', None)
-    if copies:  # the loose copies of the face and the hands are painted as what they copy, where it is (whisperer_shed.py)
-        pos = pos.copy()
-        for name, (src, _, _, _) in copies.SHED.items():
-            own = m & (bone == name)
-            pos[own] = copies.home(name, pos[own])
-            bone = np.where(own, src[0], bone)
-    table = m & np.isin(bone, TABLE)
-    chair = m & np.isin(bone, CHAIR)
-    thing = m & np.isin(bone, getattr(mod, 'THING', ()))  # (the second body's: whisperer_eldritch.py)
-    wings = m & np.isin(bone, ('wingL', 'wingR'))
+    at = copy(surf)  # the page's texels where their colours are found: the loose copies of the face and the hands wear what they copy, where it is
+    pos = at.pos = surf.pos.copy()
+    for name, (src, *_) in mod.shed.SHED.items():
+        own = m & (bone == name)
+        pos[own] = mod.shed.home(name, pos[own])
+        bone = np.where(own, src[0], bone)
+    table = m & np.isin(bone, OF_TABLE)
+    chair = m & np.isin(bone, OF_CHAIR)
     made = m & ~table
     body = mod.made_by.made(sk)
-    col = np.zeros(pos.shape)
-    col[made] = body.colour(pos[made])
-    fine = kit.noise(60.0, seed=3, octaves=2)
-    hue, sat = _hue_sat(col)
+    raw = np.zeros(pos.shape)
+    raw[made] = body.colour(pos[made])
+    hue, sat = _hue_sat(raw)
     scarf = made & ~chair & (sat > 0.55) & (hue > 36) & (hue < 62)
-    pale = made & np.isin(bone, PALE) & ~scarf
-    feet = made & np.isin(bone, FEET) & ~scarf
-    gown = made & ~chair & ~scarf & ~pale & ~feet & ~thing & ~wings & ~np.isin(bone, ('head', 'neck'))
-    gown |= made & np.isin(bone, ('head', 'neck')) & ~scarf & (sat < 0.3) & (pos[..., 2] < 0.02)  # (the gown's collar under the hood)
-    lum = tp.luma(col)[..., None]
-    grey = lum + (col - lum) * 0.45
-    for part in (pale & (bone == 'face'), pale & (bone != 'face')):  # the face, then the hands: each brought to the wax's pale, every
-        if part.any():  # texel kept as light against its part's middle as Tripo made it (the creases, the beard, the moustache darker)
-            rel = tp.luma(col[part]) / max(float(np.median(tp.luma(col[part]))), 1e-3)
-            col[part] = WAX * np.clip(rel, 0.35, 1.3)[:, None] * 0.74 + grey[part] * 0.18
-    col[scarf] = col[scarf] * 0.75 + OCHRE * tp.luma(col[scarf])[:, None] / tp.luma(OCHRE) * 0.25
-    col[gown] = _to(col[gown], BROWN, 0.2) * 0.95
-    col[feet] = _to(col[feet], BANDAGE, 0.35)
-    leather = chair & (tp.luma(col) > 0.12)
-    col[leather] = (lum[leather] + (col[leather] - lum[leather]) * 0.7) * 0.62  # dark and worn
-    wood = chair & ~leather
-    col[wood] = col[wood] * 0.4 + WOOD * 0.6
     face = made & (bone == 'face')
-    rim = _edge(pos, face, made & ~face & ~chair, RIM)  # (under the scarf in the first body, against the thing in the second)
-    hands = made & np.isin(bone, [n for n in PALE if n != 'face'])
+    hands = made & np.isin(bone, OF_HANDS)
+    feet = made & np.isin(bone, OF_FEET) & ~scarf
+    gown = made & ~chair & ~scarf & ~face & ~hands & ~feet
+    fine = kit.noise(60.0, seed=3, octaves=2)
+    col = np.zeros(pos.shape)
+    find = lambda p, n: body.colour(p)  # noqa: E731
+    for part, middle, knee, top in ((chair, CHAIR, 1.6, 2.4), (gown, GOWN, 1.6, 2.4), (feet, FEET, 1.25, 1.6), (scarf, SCARF, 1.2, 1.5),
+                                    (face & ~scarf, FACE, 1.1, 1.3), (hands & ~scarf, FACE, 1.1, 1.3)):
+        if part.any():
+            col += page.worn(at, find, middle, reach=0.15, share=0.4, knee=knee, top=top, where=part)[0]
+    col = page.toward(col, WAX, 0.75 * ((face | hands) & ~scarf))
+    col = page.toward(col, BROWN, 0.6 * gown)
+    rim = _edge(pos, face, made & ~face & ~chair, RIM)  # (under the scarf)
     band = _edge(pos, hands, made & np.isin(bone, ('foreArmL', 'foreArmR')), BAND)  # (at the cuffs)
-    lit = (0.8 + 0.4 * fine)[..., None]
-    col = np.where((rim | band)[..., None], CLAMP * lit, col)
+    col = np.where((rim | band)[..., None], CLAMP * (0.8 + 0.4 * fine)[..., None], col)
     col[table] = _table(pos[table], fine[table])
-    if (thing | wings).any():  # dull pink and mauve plates mottled with fungoid ridges (the Mi-Go's tale-words); Tripo's darks kept
-        mottle = kit.noise(14.0, seed=11, octaves=3)
-        own = thing | wings
-        pink = _to(col[own], PINK, 0.25) * 0.85
-        col[own] = pink + (_to(col[own], MAUVE, 0.0) * 0.85 - pink) * tp.ramp(0.4, 0.7, mottle[own])[:, None]
-        col[wings] = _to(col[wings], MEMBRANE, 0.2)
-    return np.clip(col, 0.0, 1.0), np.zeros(m.shape)
+    return np.clip(col * page.shade(surf), 0.0, 1.0), np.zeros(m.shape)

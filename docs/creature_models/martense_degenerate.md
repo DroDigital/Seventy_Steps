@@ -232,3 +232,9 @@ rears and rakes across, the drop goes flat and springs, it dies sitting and then
   hand's own set, not turned toward the stroke; turned with it, the forearm snapped past the game's 60 degrees a frame.
 - **The `q34b` view by moon** needed a second run: the first lost the page after five views.
 - **Motion in play**: frame strips and stills only, no played fight and no video.
+
+## Its own texture again (2026-12-24)
+
+The page wears Tripo's own colours now, its painted-in light evened and its highlights held: the whitish fur in tufts over raw skin,
+the snarling face, the yellow fangs. By the lantern it stood clean white; the tale's is "filthy". No hue is changed. Painted still:
+thin burrow earth low on the limbs and in the folds, and the two eyes, blue and brown, at their anchors.

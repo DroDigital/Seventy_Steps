@@ -18,6 +18,10 @@ Universal License"; no credit is required). The author's painted frames (public/
 
 ## Generated with Tripo AI (2026-12-07)
 
+Since 2026-12-24 every model with a Tripo AI piece named below wears the texture Tripo AI made with that piece, baked onto its smaller page, its
+painted-in light evened and its pieces brought to one colour (docs/DECISIONS.md; each creature's sheet says what was changed). Where an entry below
+says "repainted", that is what it means now; the few whose pages were left as they were are named in that decision.
+
 - `father_dagon.s7m`: body generated with Tripo AI on the author's account from the tale's words (text to model, task
   01a24fc9-8fb2-78fa-9fff-fa416e8de2e0; rigged by Tripo, task 01a24fd3-9d4e-740c-a0a1-c81762063f04). Decimated, re-skeletoned,
   repainted and animated in this repository (docs/creature_models/father_dagon.md).
@@ -119,10 +123,10 @@ Universal License"; no credit is required). The author's painted frames (public/
   as a biped, task 01a2682c-3b63-7723-89be-90a813ca554b), its skeleton fitted to the game's biped kit with a jaw added, decimated and
   repainted, his coat cut open down the front and its skirts hung as cloth, the thing under it (the under-skin, the ten feelers, the
   trunk) and the book made by hand, animated in this repository (docs/creature_models/wilbur_whateley.md).
-- `dunwich_horror.s7m`: body generated with Tripo AI on the author's account from its sheet's prompt (text to model, task
-  01a26c4b-351c-7a74-a0e8-5677bd5bb0ff; not rigged by Tripo: its skeleton is this repository's), turned, closed, its clawed stubs cut
-  away, grown, decimated and repainted (grey between blue and purple bands, the half face's red eyes and albino hair), its two dozen
-  legs and twelve trunks made by hand, animated in this repository (docs/creature_models/dunwich_horror.md).
+- `dunwich_horror.s7m`: every piece generated with Tripo AI on the author's account from its sheet's prompts (text to model, 2026-12-24; not rigged by Tripo:
+  its skeleton is this repository's): the egg of ropes and eyes, the half face, one leg laid twenty times, one trunk laid twelve times, one loose rope laid
+  twelve times; decimated, wearing the textures Tripo made for them with the light painted into them evened out and the pieces brought to one grey, animated in
+  this repository (the tasks and the prompts: docs/creature_models/dunwich_horror.md, "The remodel").
 - `albino_penguin.s7m`: body generated with Tripo AI on the author's account from its sheet's prompt (text to model, task
   01a2800b-022d-7142-aaaa-200991568ae1; not rigged by Tripo: its skeleton is this repository's), grown to 1.80 m, decimated, skinned to
   its own 24-bone penguin skeleton with jaw hinged under the beak slit, matte albino plumage toned below bloom with zero glow,
@@ -154,12 +158,12 @@ Universal License"; no credit is required). The author's painted frames (public/
   composite mummy skeleton with hinged pitch-stitched crocodile jaw and four two-bone trailing linen bandage strips added in code (`CLOTH`),
   decimated, painted in weathered tea-stained wraps and dark bitumen sutures with zero glow, animated and hurt-baked in this repository
   (docs/creature_models/hybrid_mummy.md).
-- `yithian.s7m` (Phase 14a, 2026-12-17): organic cone leather donor generated with Tripo AI on the author's account from its sheet's prompt
-  (text to model, task 01a2825a-b70d-7df6-a506-5d986043350e; unrigged); code-built 10-ft horizontally ridged semi-elastic cone with flared
-  grey viscous base, strictly all four canonical apex members (2 giant clicking claw stalks, 4 recessed manifold dull-crimson trumpets,
-  irregular 3-eyed yellow globe + 4 ash-grey crown flower stalks + 8 sea-green tendrils), and dark iron/brass camera electrical projector held in
-  `clawR`, decimated, skinned to its own 57-bone skeleton with 4 basal/elastic morphs, painted with Tripo's folded organic relief and zero glow,
-  animated and hurt-baked in this repository (docs/creature_models/yithian.md).
+- `yithian.s7m` (remodelled 2026-12-24; the first was Phase 14a's, 2026-12-17): eight pieces generated with Tripo AI on the author's account from
+  its sheet's prompts (text to model, unrigged): cone 01a2a75f-f489-78a6-8959-d670f4b8c74f, head 01a2a766-426f-7ed6-a057-53ca1143698a, claw
+  01a2a760-267f-732b-9c68-667e74186ee3, limb 01a2a76a-caeb-73cb-8a01-c50e5ab1205a, trumpet 01a2a760-5413-70cd-8e42-0b7101fa2c73, flower
+  01a2a760-5771-7d41-aad6-256af89569a8, weapon 01a2a760-7ffa-7c92-a1a1-f3d50b92fb61, feeler 01a2a760-8382-7a8e-b3bc-7ea4b0b37ede; laid together,
+  decimated, wearing their own textures evened and baked onto one page, skinned to its own 81-bone skeleton, animated and hurt-baked in this
+  repository (docs/creature_models/yithian.md, "The remodel").
 - `flying_polyp.s7m` and `flying_polyp_boss.s7m` (Phase 14b, 2026-12-17): eyeless wingless half-polypous core bodies generated with Tripo AI on
   the author's account from their sheet's prompt (text to model, tasks 01a284d1-a261-737d-aad6-4f134a5d8280 and gen `b2`
   01a284d7-2b7a-7de2-90a3-e24e8207b23e; unrigged), fused with 4 asymmetric fluted secondary Swarm lobes on the boss, fitted in code with

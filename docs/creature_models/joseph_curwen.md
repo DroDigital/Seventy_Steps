@@ -205,3 +205,10 @@ the eyes are dark in the pallid face under the moon, the wig blown out white by 
 **What I could not judge**: whether the pit should read at all (a darker texel or two would make it); whether he is frightening
 enough to the author as a calm gentleman (the tale's horror of him is that he looks undistinguished); how the coat's skirts lie in
 the game's cloth when he kneels to die and falls to his salts.
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the page is Tripo's own texture (`joseph_curwen_paint.py`, `tripo_page.worn`): the dark-blue coat, the embroidered
+waistcoat, the black satin, the stockings, the wig, the thin calm face. Dark cloth, white and flesh are each held at a brightness of their own (.12, .36, .33):
+the wig, the face and the stockings burned to white lamps before, every line of them lost. Put right: his pink goes 0.55 of the way to "that lean, pallid
+visage", the coat's blue is held a little duller, and the pit stands over the right brow as before. The eyes are as Tripo painted them.

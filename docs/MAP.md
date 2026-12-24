@@ -280,13 +280,7 @@ New work adds its line here, not to CLAUDE.md.
   (data/groundSkin.ts, a body's own lane), `PRINTS.own` (data/fxTuning.ts, a body's own prints, laid by `creatureTracks.ts` on any
   ground), `OWN_STEP`'s `feet` and `gap` (data/creatureSteps.ts).
 - 2026-12-12, the Dunwich Horror (Phase 11b; docs/creature_models/dunwich_horror.md): `tools/creatures/creatures/dunwich_horror*.py`
-  (module: its 189 bones, anchors, strikes, the chains and their swells; `_body` the Tripo egg turned, closed, its stubs cut away and
-  grown, the half face found (`Face`); `_limbs` the two dozen four-bone legs and twelve seven-bone trunks made in code, posed from
-  their channels (a leg drawn out as a telescope, `REACH`; a trunk drawn out as jelly, `reach<j>`); `_morphs` the egg's quiver, slump,
-  gather, spread, gape and split; `_life` the carried pose, what never rests (the trunks' toss, the maws' work, the ropes' writhe) and
-  the creep in travelling waves; `_aim` a trunk's maw sent to a point; `_paint` the grey egg, its bands, the face's red eyes and albino
-  hair, the tar fan soles; `_clips` idle, walk, run, turn, flinches, stoop; `_blows` ropes, tread (two), crash, furrow, cry, rush,
-  foetor, suck; `_fall` stagger, death); its blows `dunwich_*` in `data/bossMovesMiddle.ts`; tar blood (`gore.ts`, `'tar'`).
+  (its body and parts until the remodel of 2026-12-24, below); its blows `dunwich_*` in `data/bossMovesMiddle.ts`; tar blood (`gore.ts`, `'tar'`).
   2026-12-13: the share of its realm's colour a model takes, `MODEL_TONE_SHARE` in `data/creatureFx.ts` (read in
   `render/models/modelViews.ts`); a capsule ending on a child's joint posed by that child, `farBones` in `data/hurt/shape.ts` (read by
   `tools/creatures/hurt_bake.mjs` and `tests/hurtShapes.test.ts`).
@@ -315,10 +309,9 @@ New work adds its line here, not to CLAUDE.md.
   royal desert strips under `CLOTH` & medallions in `_parts`, `'sandstone'` shot in `shotForms.ts` & `render/shotShapesCast.ts`, `_blows`
   `nameless_*` in `data/foeMovesLesser.ts`), `hybrid_mummy*.py` (Tripo HD gen `a2` on 38 bones, stitched crocodile skull & hinged jaw, 4 frayed
   linen bandage strips under `CLOTH`, `'canopic'` shot in `shotForms.ts` & `render/shotShapesCast.ts`, `_blows` `mummy_*` in
-  `data/foeMovesLesser.ts`, `'chip'` dismemberment parity via `GORE_FX.chipDrop` in `render/models/modelGore.ts`), and `yithian*.py` (code-built
-  ringed cone with Tripo HD organic relief/colour donor, 57 bones, `PLAN = 'soft'`, 4 basal glide/elastic morphs, 2 giant claws + 4 recessed
-  manifold crimson trumpets + 3-eyed yellow globe / 4 flowers / 8 tendrils + brass/iron camera projector in `_parts`, `_blows` `yith_*` in
-  `data/foeMovesGreater.ts`, `evade` clip); `MODEL_EYES = null` and `MODEL_TONE_SHARE` in `data/creatureFx.ts`, `OWN_BLOWS` in `data/foeBlows.ts`,
+  `data/foeMovesLesser.ts`, `'chip'` dismemberment parity via `GORE_FX.chipDrop` in `render/models/modelGore.ts`), and `yithian*.py` (its
+  body until the remodel of 2026-12-24, below; `_blows` `yith_*` in `data/foeMovesGreater.ts`, `evade` clip); `MODEL_EYES = null` and
+  `MODEL_TONE_SHARE` in `data/creatureFx.ts`, `OWN_BLOWS` in `data/foeBlows.ts`,
   sounds/tells in `data/creatureSounds.ts`, DE/ES/FR translations in `lang/story/{de,es,fr}/blowsFoes.ts`, baked hurt shapes
   `src/data/hurt/shapes/{nameless_city_reptile,hybrid_mummy,yithian}.ts`.
 - 2026-12-17, Pnakotus, part 2 (Phase 14b; `docs/creature_models/{flying_polyp,colossus_pyramids}.md`):
@@ -687,3 +680,15 @@ New work adds its line here, not to CLAUDE.md.
   `<id>_arrive.py` each for `the_outsider`, `keziah_mason`, `dr_munoz`, `black_man`, `charles_le_sorcier`, `shoggoth_boss`, `colossus_pyramids`,
   `medusa_gorgon`, `flying_polyp_boss`, `colour_out_of_space`, `hastur`, `yig`, `nug`, `yeb`, `bokrug` (`wilbur_whateley_fall.py` and `whisperer_fall.py` hold
   theirs); `render/models/modelShows.ts` `Lapse`: a body not drawn between two frames of a clip (the model's `unseen.lapses`).
+- 2026-12-24, Tripo's own textures on every model (docs/CREATURE_MODELS.md §6; docs/DECISIONS.md): `tools/creatures/tripo_colours.py` (a Tripo piece's own
+  colours with the light painted into them evened out and its hot glints held: `own`, `evened`, `held`), `tripo_match.py` (pieces made apart brought to one
+  cast), `tripo_page.py` (the page of a body whose colours are found by place: `worn`, a crease's `shade`, a hue leaned `toward` another, magenta pinks let down: `calm`), `repaint.py` (a
+  shipped `.s7m` given its page anew from its `_paint.py`, every other byte kept); each creature's `_paint.py` says what is laid over them and why;
+  `OWN_TEXTURE` in `src/data/creatureFx.ts` (the models that keep their own colours by any realm's moon).
+- 2026-12-24, the Yithian and the Dunwich Horror remodelled (docs/creature_models/{yithian,dunwich_horror}.md), both of shells (`shelled.py`), every part a
+  piece Tripo made: `laying.py` (a piece laid along a line, its faces turned out, a posed point carried along), `hairlines.py` (the hairline pairs of
+  triangles a collapse leaves in a long limb, taken out). `tools/creatures/creatures/yithian*.py`:
+  `_rig` its 81 bones, `_whole` its pieces laid and joined, `_limbs` four limbs that are curves of any length, `_life` what never rests, `_gait`, `_clips`,
+  `_blows`, `_fall`, `_far` its far levels, `_paint`. `dunwich_horror*.py`: `_rig` where its twenty legs, twelve trunks and loose ropes stand, `_whole` the
+  egg, the half face, the legs, the trunks and the ropes laid, `_limbs` how they are posed, `_clear` how the trunks and the ropes give way
+  to each other and to the body, `_morphs`, `_life` the carried pose, what never rests and the creep, `_aim` a trunk's maw sent to a point, `_clips`, `_blows`, `_fall`, `_paint`.

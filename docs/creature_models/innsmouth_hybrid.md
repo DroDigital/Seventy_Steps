@@ -134,7 +134,7 @@ generations of the same words (the brief's one more) and one rig.
 3. **The lantern** in the left hand (`innsmouth_hybrid_lantern.py`, 160 triangles): a tin hurricane lantern of the time, its wire bail
    in the hand, a cap, a smoked amber globe and a tank, rigid on a bone of its own that hangs from the hand by the bail whatever way the
    hand turns, and swings on a chain; put away by a morph of its own (`stowed`) once it is thrown.
-4. **The page**: Tripo's living pink skin greyed ("coarse-pored, greyish cheeks"), its bright blue clothes dulled to a worn
+4. **The page** (as first built; now "Its own texture again", at the end): Tripo's living pink skin greyed ("coarse-pored, greyish cheeks"), its bright blue clothes dulled to a worn
    grey-blue and darkened ("shabby blue"), the yellow hairs kept, the bright blue eyes faded to a watery one with a wet light. The **eldritch skin** (the far
    stage) is the same body repainted: the skin gone to its kind's greyish-green, darker and mottled, the eyes paler and larger.
 5. **The mesh**: Tripo's HD body welded and collapsed by our own decimation (`mesh_ops.decimate`) to the standard budget.
@@ -204,7 +204,7 @@ the stoop, the unwinking eyes and the hands. The fright is in its far stage and 
 
 ## What I could not judge
 
-- **The clothes' blue under the moon.** Dulled three times, now a worn grey-blue on the page and by the lantern; the arena's moon
+- **The clothes' blue under the moon** (of the page before 2026-12-24). Dulled three times, now a worn grey-blue on the page and by the lantern; the arena's moon
   still blues the whole figure (face and cap too). A fourth dulling would lose "blue" by the lantern; in the town's fog and lamplight
   it may sit right.
 - **The far stage** is a repaint of the same body (invented item 7), not the gills, webbed fingers and the changed head the sheet
@@ -212,3 +212,11 @@ the stoop, the unwinking eyes and the hands. The fright is in its far stage and 
 - **The lantern put away** at the frame it is thrown and back in the hand as the next clip begins (over the blend into it, it grows
   from the hand): seen in stills, not in a played fight.
 - **Motion in play**: frame strips and stills only, no played fight.
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) both pages begin from Tripo's own texture (`innsmouth_hybrid_paint.py`, `tripo_page.worn`): the patched blue work clothes,
+the frayed cap, the scabbed face, the yellow hairs, the broken shoes. Cloth and flesh are each held at a brightness of their own (.165 and .27): the face and
+the hands no longer burn white by the lantern. Put right: Tripo's new blue is faded half way ("shabby blue civilian clothes"), its pink goes 0.7 of
+the way to the kin's grey ("coarse-pored, greyish cheeks"), the hands to a blue one ("a very unusual greyish-blue tinge"). Painted still: the watery eyes and
+their wet light, and the lantern. The far stage is the same page, the flesh gone wholly to the Deep One's greyish-green, mottled, the eyes filmed.

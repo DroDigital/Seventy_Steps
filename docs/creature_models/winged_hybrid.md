@@ -196,3 +196,10 @@ crouches, climbs and comes down feet first; the flop heaves up and falls forward
 - **The swoop's height**: the game lifts the body over `aloft`; the clip only tucks the feet and beats the wings, and I did not see it
   played aloft.
 - **Motion in play**: frame strips, stills and a walk video only, no played fight.
+
+## Its own texture again (2026-12-24)
+
+The page wears Tripo's own colours, as before, with its painted-in light evened and its highlights held (by the lantern its head and
+wrists burned white): the feathers, the ragged grey membranes, the dead grey skin of the legs, the horn bill. Put right: its sheen,
+a strong blue that the moon made bluer, goes two thirds of the way to a cold black ("the crow's black"). Painted still: the eyes'
+dim film.

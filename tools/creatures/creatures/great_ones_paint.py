@@ -1,8 +1,10 @@
 """
-The Great One's page (docs/creature_models/great_ones.md). Tripo's own textures found again on the joined mesh, each shell from the body it
-was drawn from, and brought to one god's colours: a skin of "carved and polished" stone, pale grey with a warm cast; a gown and a mantle of
-pale vapour with dusk in their folds (the sprite's violet-grey), a faint dull gold at its hem, its neck and its girdle; an ochre sash (the
-sprite's); long dark hair; the crown and the halo's ring old gold with no light of their own; the long narrow eyes dark.
+The Great One's page (docs/creature_models/great_ones.md; its own texture again, 2026-12-24). Tripo's own textures found again on the joined mesh,
+each shell from the body it was drawn from, and worn as they were made: the "carved and polished" stone, its gown and its mantle of the same warm
+ivory, the gold at its neck and its armlets, the long dark hair, the crown and the halo's ring of old gold. The pieces came each under a light of its
+own: they are brought to one ivory (`tripo_match`), and each stuff's lights and darks to one span of brightness, a pale one well under white, or by
+lantern it burns. By the sheet's words: the sash is swung to ochre (the sprite's), the gown darkens downward into a dusk violet, and its hem is dull
+gold. The long narrow eyes are dark. No light of its own.
 """
 
 from __future__ import annotations
@@ -19,7 +21,9 @@ import great_ones_mouth as mouth
 import great_ones_regalia as regalia
 import great_ones_shells as shells
 import tripo
+import tripo_page as page_
 import tripo_paint as tp
+from tripo_match import cast, matched
 
 smooth = body.smooth
 
@@ -27,14 +31,16 @@ READ = 7  # bumped when how Tripo's colours are read changes: the kept file is m
 TAPS = ((0.0, 0.0), (0.62, 0.25), (-0.25, 0.62), (-0.62, -0.25), (0.25, -0.62))  # where in and about a texel they are read, in texels
 CELLS, SOFT = (0.008, 0.012), (0.8, 2.2)  # cloth and hair are read on a table, a cell so many metres across and down, evened by so many cells
 
-STONE = np.array([0.455, 0.430, 0.395])  # the skin where it is neither lit nor shaded (by lantern a paler one burns white)
-GOWN = (np.array([0.130, 0.115, 0.150]), np.array([0.445, 0.428, 0.432]))  # in a fold's bottom, and on its ridge
-DUSK = (np.array([0.075, 0.062, 0.098]), np.array([0.290, 0.258, 0.310]))  # and the same at its hem: it darkens downward like a cloud's foot
-MANTLE = (np.array([0.165, 0.158, 0.205]), np.array([0.520, 0.518, 0.538]))
-SASH = (np.array([0.145, 0.086, 0.044]), np.array([0.450, 0.305, 0.140]))
-LINEN = (np.array([0.150, 0.132, 0.125]), np.array([0.430, 0.398, 0.360]))  # the wrapped shins
-GOLD = (np.array([0.125, 0.092, 0.048]), np.array([0.430, 0.335, 0.175]))
-HAIR = (np.array([0.020, 0.018, 0.022]), np.array([0.150, 0.132, 0.130]))
+IVORY = np.array([1.06, 1.0, 0.89])  # the colour its stone and its cloth lean to
+STONE = 0.432  # how bright the skin is where it is neither lit nor shaded (by lantern a paler one burns white)
+VIOLET, OCHRE, OLD = np.array([0.290, 0.258, 0.310]), np.array([0.450, 0.305, 0.140]), np.array([0.430, 0.335, 0.175])
+# each stuff: how bright it is in a fold's bottom and on its ridge, and the hue its own is swung to, by what share
+GOWN, MANTLE = (0.145, 0.50, IVORY, 0.0), (0.175, 0.53, IVORY, 0.0)
+DUSK = (0.082, 0.33, VIOLET, 0.80)  # the gown at its hem
+SASH = (0.110, 0.36, OCHRE, 0.85)
+LINEN = (0.135, 0.40, IVORY, 0.0)  # the wrapped shins
+GOLD, CROWN = (0.115, 0.41, OLD, 0.90), (0.115, 0.41, OLD, 0.45)  # its trimmings, drawn on Tripo's pale cloth; its crown and ring, gold as made
+HAIR = (0.019, 0.135, IVORY, 0.0)
 DARK = np.array([0.075, 0.018, 0.020])  # the mouth's inside
 LIP = np.array([0.330, 0.262, 0.240])
 BALL, IRIS = np.array([0.150, 0.138, 0.130]), np.array([0.030, 0.022, 0.022])
@@ -128,7 +134,7 @@ def raw(surf, of):
     return col
 
 
-# ---- the god's own colours
+# ---- what is made of them
 
 def _ranked(lum, lo=4, hi=96):
     """Each texel's light as its share of the way from the darkest to the lightest of its like."""
@@ -144,8 +150,12 @@ def _among(lum, these):
     return k
 
 
-def _between(pair, k):
-    return pair[0] + (pair[1] - pair[0]) * np.clip(k, 0.0, 1.0)[:, None]
+def _between(stuff, k, told):
+    """A stuff in the colours Tripo gave it, `k` of the way from its darkest to its lightest."""
+    low, high, to, share = stuff
+    own = told + 0.03 * IVORY  # (black has no hue to go by)
+    lum = low + (high - low) * np.clip(k, 0.0, 1.0)
+    return page_.toward(own * (lum / tp.luma(own))[:, None], to, share)
 
 
 def _about(p, lum, wide, of=None, on=None):
@@ -161,12 +171,13 @@ def _about(p, lum, wide, of=None, on=None):
 
 
 def _stone(told, lum, ao, grain, middle, even=0.0):
-    """Its skin: Tripo's light and shade in it kept, on one stone; `middle`, the light that is to be the stone's own; `even`, how far each
-    place is that stone alone (toward the neck's foot, where two heads' worth of light meet)."""
+    """Its skin as Tripo made it; `middle`, the light that is to be the stone's own; `even`, how far each place is the plain stone (toward the
+    neck's foot, where two heads' worth of light meet)."""
     shade = np.clip(0.30 + 0.70 * lum / middle, 0.22, 1.22)
     shade = (shade + (1.0 - shade) * even) * (0.72 + 0.30 * ao) * (0.93 + 0.14 * grain)
-    hue = 0.30 * (told - lum[:, None]) / np.reshape(middle, (-1, 1)) * np.reshape(1.0 - even, (-1, 1))
-    return (STONE + hue * STONE.mean()) * shade[:, None]
+    own = (told + 0.05 * IVORY) / (lum + 0.05 * tp.luma(IVORY))[:, None]
+    own = own + (IVORY / tp.luma(IVORY) - own) * np.reshape(even, (-1, 1))
+    return own * (STONE * shade)[:, None]
 
 
 def _joined(p):
@@ -201,11 +212,11 @@ def _face(p, col):
     line = np.interp(a, (0.018, 0.040, 0.066, 0.092, 0.116, 0.130), (4.012, 4.0235, 4.031, 4.0335, 4.027, 4.017))
     half = np.interp(a, (0.018, 0.030, 0.080, 0.128), (0.0022, 0.0046, 0.0044, 0.0016))
     brow = front * smooth(half + 0.0026, half - 0.0010, np.abs(y - line)) * smooth(0.016, 0.022, a) * smooth(0.122, 0.108, a)
-    col = col + (HAIR[0] + 0.05 - col) * (0.50 * brow)[:, None]
+    col = col + (np.array([0.070, 0.068, 0.072]) - col) * (0.50 * brow)[:, None]
     up = y - mouth.LINE
     across = np.sqrt(np.clip(1.0 - (a / 0.049) ** 2, 0.0, 1.0))
     lips = front * (a < 0.049) * smooth(1.2, 0.8, np.where(up > 0.0, up / (0.0095 * across + 1e-4), -up / (0.0125 * across + 1e-4)))
-    col = col + (LIP * (0.70 + 0.55 * tp.luma(col) / STONE.mean())[:, None] - col) * (0.62 * lips)[:, None]
+    col = col + (LIP * (0.70 + 0.55 * tp.luma(col) / STONE)[:, None] - col) * (0.62 * lips)[:, None]
     seam = front * np.exp(-((up / 0.0021) ** 2)) * smooth(0.052, 0.044, a)
     col = col * (1.0 - 0.55 * seam)[:, None]
     return col + (DARK - col) * (mouth.inside(p) * smooth(0.0430, 0.0385, a))[:, None]
@@ -225,7 +236,7 @@ def _head(p, told, ao, grain, fray):
     middle += (round_about - middle) * smooth(3.74, 3.68, p[:, 1])  # (the neck comes to the breast's own tone, which joins it)
     skin = _face(p, _stone(told * (lum / np.maximum(tp.luma(told), 1e-3))[:, None], lum, ao, grain, middle, _joined(p)))
     strands = np.minimum(tp.luma(told), 0.5)
-    strands = _between(HAIR, 0.10 + 0.80 * _among(strands, hair > 0.5) * smooth(4.21, 4.05, p[:, 1])) * (0.6 + 0.4 * ao)[:, None]  # (darkest under the crown)
+    strands = _between(HAIR, 0.10 + 0.80 * _among(strands, hair > 0.5) * smooth(4.21, 4.05, p[:, 1]), told) * (0.6 + 0.4 * ao)[:, None]  # (darkest under the crown)
     return skin + (strands - skin) * hair[:, None]
 
 
@@ -266,12 +277,12 @@ def _bust(p, told, ao, grain, limb):
     skin *= 1.0 - 0.13 * smooth(0.12, 0.28, a)[:, None]  # (the shoulders and the arms take the moon and the lantern square on, and burnt white where the face did not)
     rest = ~arm & ~breast
     belt = rest & (y < GIRDLE)
-    cloth = _between(GOWN, 0.08 + 0.92 * _among(lum, rest & ~belt)) * (0.80 + 0.22 * ao)[:, None]
+    cloth = _between(GOWN, 0.08 + 0.92 * _among(lum, rest & ~belt), told) * (0.80 + 0.22 * ao)[:, None]
     ring = arm & (np.abs(_from_armlet(p)) < 0.0145)
     edge = ~arm & (np.abs(y - _collar(p)) < 0.040) & (z > 0.0) & (a < 0.24) & (sat > 0.27)
     hem = rest & ~belt & (sat > 0.42) & (lum > 0.30) & (np.abs(y - (3.10 - 1.78 * p[:, 0])) < 0.09)  # (the edge of the fold across the breast)
-    gold = _between(GOLD, 0.25 + 0.75 * _ranked(lum)) * (0.75 + 0.25 * ao)[:, None]
-    ochre = _between(SASH, 0.10 + 0.90 * _among(lum, belt)) * (0.75 + 0.25 * ao)[:, None]
+    gold = _between(GOLD, 0.25 + 0.75 * _ranked(lum), told) * (0.75 + 0.25 * ao)[:, None]
+    ochre = _between(SASH, 0.10 + 0.90 * _among(lum, belt), told) * (0.75 + 0.25 * ao)[:, None]
     col = np.where((arm | breast)[:, None], skin, cloth)
     col = np.where((ring | edge | hem)[:, None], gold, col)
     return np.where(belt[:, None], ochre, col)
@@ -281,7 +292,7 @@ def _leg(p, told, ao, grain):
     lum = tp.luma(told)
     wound = smooth(0.545, 0.575, p[:, 1]) * smooth(1.22, 1.18, p[:, 1])
     skin = _stone(told, lum, ao, grain, np.maximum(_about(p, lum, 0.10), 0.2))
-    linen = _between(LINEN, _ranked(lum)) * (0.75 + 0.25 * ao)[:, None]
+    linen = _between(LINEN, _ranked(lum), told) * (0.75 + 0.25 * ao)[:, None]
     return skin + (linen - skin) * wound[:, None]
 
 
@@ -296,14 +307,14 @@ def _cloth(name, p, told, ao):
             if (row == i).any():
                 k[row == i] = _ranked(lum[row == i])
         k = 0.14 + 0.46 * np.maximum(k, 0.12) + 0.40 * (0.5 + 0.5 * cloth._folds(360.0 * u))
-        col = _between(GOWN, k)
-        col += (_between(DUSK, k) - col) * smooth(0.05, 1.0, v)[:, None]
+        col = _between(GOWN, k, told)
+        col += (_between(DUSK, k, told) - col) * smooth(0.05, 1.0, v)[:, None]
         band = np.maximum(smooth(0.958, 0.966, v), smooth(0.0085, 0.0045, np.abs(v - 0.925)))
-        col += (_between(GOLD, 0.05 + 0.70 * k) - col) * (0.85 * band)[:, None]
+        col += (_between(GOLD, 0.05 + 0.70 * k, told) - col) * (0.85 * band)[:, None]
     elif name == 'mantle':
-        col = _between(MANTLE, (0.05 + 0.95 * _ranked(lum)) * (1.0 - 0.75 * smooth(0.35, 1.0, v)))
+        col = _between(MANTLE, (0.05 + 0.95 * _ranked(lum)) * (1.0 - 0.75 * smooth(0.35, 1.0, v)), told)
     else:
-        col = _between(SASH, (0.12 + 0.88 * _ranked(lum)) * (1.0 - 0.30 * smooth(0.70, 1.0, v)))
+        col = _between(SASH, (0.12 + 0.88 * _ranked(lum)) * (1.0 - 0.30 * smooth(0.70, 1.0, v)), told)
     return col * (0.80 + 0.22 * ao)[:, None]
 
 
@@ -318,6 +329,8 @@ def paint(surf, kit, skin, mod, sk):
         if not at.any():
             continue
         p, own, ao, g = surf.pos[at], told[at], surf.ao[at], grain[at]
+        if name not in regalia.BONES:
+            own = matched(own, cast(own), IVORY, 0.8)
         if name == 'trunk':
             up = headed(p)
             out = np.zeros(p.shape)
@@ -326,9 +339,9 @@ def paint(surf, kit, skin, mod, sk):
         elif name in ('legL', 'legR'):
             out = _leg(p, own, ao, g)
         elif name in regalia.BONES:
-            out = _between(GOLD, 0.12 + 0.80 * _ranked(tp.luma(own))) * (0.70 + 0.32 * ao)[:, None]
+            out = _between(CROWN, 0.12 + 0.80 * _ranked(tp.luma(own)), own) * (0.70 + 0.32 * ao)[:, None]
         elif name in shells.hair.LOCKS:
-            out = _between(HAIR, 0.10 + 0.80 * _ranked(tp.luma(own))) * (0.72 + 0.30 * ao)[:, None]
+            out = _between(HAIR, 0.10 + 0.80 * _ranked(tp.luma(own)), own) * (0.72 + 0.30 * ao)[:, None]
         else:
             out = _cloth(name, p, own, ao)
         col[at] = out

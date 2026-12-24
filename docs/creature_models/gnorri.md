@@ -64,6 +64,7 @@ unseen block over in its hands and looks at it. Dying, it goes to its knees, bea
 
 ## Page and paint
 
+(The sheet's order, and the page as first built; the one it wears now is "Its own texture again", at the end.)
 On the 256 px page paint the hide a deep sea teal going olive on the back, the fins thin and paler at the edges, the
 face-plate bone-white and worn, the beard a darker wet green-black. Seen by moon in the running game (2026-12-22) that teal went
 electric blue and the plate blew out to white with its eyes lost in it: the moon lays its own blue on whatever is pale or blue. So the
@@ -150,3 +151,11 @@ Negative prompt: `fish, body, head, eyes, tail, shark fin, wing, feathers, leaf,
 - [gnorri_build.png](gnorri_build.png): the chain, right palm, left palm, both
 - [gnorri_brine.png](gnorri_brine.png): the brine (loosed on 44) and the stone drawn, borne and thrown (loosed on 50)
 - [gnorri_fall.png](gnorri_fall.png): the flinches, the stagger and the death
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the page is the textures Tripo painted on its three pieces, brought to one look (`gnorri_paint.py`, `tripo_page.worn`,
+`tripo_match.py`): the hide with its olive back and barnacled shoulders, the veined sail, the bone plate; the fans, balanced to the hide they stand on; the wet
+kelp of the beard with its yellow-green ends. Hide, fans, beard and plate are each held at a brightness of their own (.20, .21, .09, .34). Put right
+for the moon, which lays its own blue over a teal: the teal goes 0.45 of the way to a sea green. Painted still: the slit's dark flesh, the depth of the
+plate's holes, the small wet eyes, and the block it throws.

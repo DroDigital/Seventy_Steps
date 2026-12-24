@@ -31,6 +31,7 @@ OVER = 0.7  # its wings' raised wrists and ribs above its capsule, at the top of
 HOVER = 0.4  # metres the game draws it above its ground (its variant's `hover`): check.py holds what strikes there
 TRIS = (14000, 6800, 3000)  # a horror's budget (docs/CREATURE_MODELS.md, Triangles; the author: "Keep them")
 PAGE = 1024
+OWN_MATTER = True  # its page's own colour is what the game tones it from (2026-12-24)
 SKINS = ['base']
 VIEW = (4.6, (0.0, 1.1, 0.0))
 DENSITY = {'head': 1.4, 'legAL3': 1.3, 'legAR3': 1.3, 'nipAL': 1.3, 'nipAR': 1.3}

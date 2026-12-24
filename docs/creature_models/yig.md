@@ -141,7 +141,7 @@ head and shoulders fumbling slowly toward her", higher than it should go and nev
 and stops; the rattle begins again; and he bends down to you over his coil. He dies slack from the head down and topples forward over the coil,
 the wings slumping and folding, the tail settling last.
 
-The paint is one hide, the torso part's (`yig_paint.py`). Above the waist its own texture. Below it the coil and the tail wear
+The paint is one hide, the torso part's (`yig_paint.py`; its colours now: "Its own texture again", at the end). Above the waist its own texture. Below it the coil and the tail wear
 that same texture, read off its back for their upper side and off its belly plates for their under side. The wings keep the a4's
 veins and folds, brought to the torso's colours. No gore: his death is his own. `check.py` is clean.
 
@@ -172,3 +172,10 @@ The torso, generated on its own (§13 of CREATURE_MODELS.md: a try and up to two
 > and a skull-like lipless snout, the mouth closed over long fangs. Symmetrical front-facing pose. Dark, menacing, realistic.
 
 Negative prompt: `wings, tail, coil, legs, feet, hips, snake neck, cartoon, cute, toy, clothing, armour, jewellery, crown, staff, weapon, multiple heads, pedestal, stone base, ground`
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the page is Tripo's own textures (`yig_paint.py`, `tripo_page.worn`): the torso's scales, hood, plated belly and amber eyes; the
+same texture read off its back and its belly for the coil and the tail; the a4's rust membranes and dark bones on the wings, balanced half the way
+to the torso's hide. The light painted in is evened and its middle held at .17: the belly's plates, burnt to a white bar before, are seen each by
+each. No hue of the torso is changed: it came the "dark olive-bronze" asked. Painted still: the rattle and the tongue, which Tripo did not make.

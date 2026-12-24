@@ -133,9 +133,9 @@ they are cut, laid and joined, the skeleton, weights, clips and paint are this r
   hit sphere on every active frame (the rake's talons by 11 cm at the least, the others by half a metre and more), and the palms
   are where the stone leaves (0 cm).
 
-The page is Tripo's three textures found again on the joined skin and brought to one hide: fur `#2f251f` with lights of `#685545`,
-the ape's broad pale places taken out of it; palms and pads `#a28078`; talons `#d6b054`, darker at the root; fangs `#e2c86c`; eyes
-`#e07e8c`, veined `#9c2e3a`, with a black pupil; the mouth `#5e1012`, dark in the throat. The stone is grey rock (`#747470`) with
+The page is Tripo's three textures found again on the joined skin and brought to one hide (their own colours since 2026-12-24: the
+last section), the ape's broad pale places taken out of it; palms and pads toward `#a28078`; talons `#a68640`, darker at the root;
+fangs `#b49c54`; eyes `#b67c7e`, veined `#9c2e3a`, with a black pupil; the mouth `#4a0e10`, dark in the throat. The stone is grey rock (`#4e4e4b`) with
 pale lichen at its crown and earth on its foot. No glow.
 
 ### Tripo
@@ -201,3 +201,10 @@ Negative prompt: `skull, bare bone, nose bone, nose, nostrils, snout, muzzle, be
   shoulder, thrown (loosed on 56)
 - [gug_grimace.png](gug_grimace.png): frames 10–80, down onto four knuckles, the face shut, open, closing
 - [gug_death.png](gug_death.png): frames 9–80, reared, down on its paws, on its face; the lowest row from its left
+
+## Its own texture again (2026-12-24)
+
+The page wears Tripo's own three textures now (the body, the paw, the head), not a fur of two colours of ours: brown-black strands,
+the knuckles, the wrinkled gums. The arm and the head are brought to the trunk's own colour and to one brightness ("black-furred"),
+the painted-in light evened, the highlights held. Put right by the page's words above: palms and pads toward grey-pink, the long
+mouth's inside dark red. Painted still, being made in code, and brought down into line: the talons, the fangs, the eyes, the stone.

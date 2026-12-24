@@ -106,3 +106,9 @@ Negative prompt: `cartoon, cute, toy, chibi, frog toy, tail, wings, fur, hair, h
 - [zoog_turn_moon.png](zoog_turn_moon.png) (front, left; back, right; the two quarters: the model left, its sprite right)
 - [zoog_strike.png](zoog_strike.png) (`zoog_nibble`, `zoog_pounce`, `zoog_worry --volumes`, enlarged twice)
 - [zoog_clips.png](zoog_clips.png) (`clip idle` and `clip death`, frames 0, 8, 16, 24, 32, enlarged twice)
+
+## Its own texture again (2026-12-24)
+
+The page wears Tripo's own colours now, its painted-in light evened and its highlights held, laid dark so that the eyes lead: the
+warty hide, the creased throat and belly. Put right: the hide goes under half of the way to a wet brown ("slippery brown"), for its
+back leans to violet, and the throat is paler and less orange. Painted still: the full amber over the eyes' own iris and slit.

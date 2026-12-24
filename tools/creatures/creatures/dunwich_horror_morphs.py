@@ -3,18 +3,19 @@ The Dunwich Horror's soft body (morphs.py): offsets of the egg's skin from its r
 not moved by any of them (their bones move them). "nothin' solid abaout it - all like jelly, an' made o' sep'rit wrigglin' ropes pushed
 clost together": two patterns of writhing along its ropes (`quiver`, `quiver2`), weighted a quarter turn apart so the squirm travels
 (the first also run on by the shader's own quiver, SOFT_QUIVER); the jelly slumping forward over its front (`slump`, the stoop); drawn in
-and up (`gather`) and spread out low (`spread`), the heave of its whole bulk; its round mouth under the half face opened (`gape`); and
+and up (`gather`) and spread out low (`spread`), the heave of its whole bulk; the half face's mouth opened (`gape`); and
 its death, the ropes parting from each other and sinking as it is "split up into what it was originally made of" (`split`).
 """
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 import numpy as np
 
-from dunwich_horror_body import CORE, FACE_BONES
+from dunwich_horror_rig import CORE_AT, EGG_AT, EGG_TALL, FACE_AT, MOUTH, egg_r
 
-EGG = set(CORE) | set(FACE_BONES) | {'root'}
-MOUTH = np.array([0.0, 7.4, 1.92])  # the round mouth under the half face, on the egg's surface
+EGG = set(CORE_AT) | set(FACE_AT) | {'root'}
 
 
 def _egg(bones, w):
@@ -31,14 +32,20 @@ def _ropes(p, a, b, c, turn=0.0):
 
 
 QUIVER = 0.075  # metres the ropes writhe out and in
+FACE = 0.22  # what of it the half face takes: it is flesh, and must stay a face
+
+
+def _squirm(p, n, bones, w, turn):
+    face = (w * np.isin(bones, list(FACE_AT))).sum(1)
+    return n * (QUIVER * _ropes(p, 7.0, 2.3, 1.1, turn) * (_egg(bones, w) - (1.0 - FACE) * face))[:, None]
 
 
 def quiver(p, n, bones, w):
-    return n * (QUIVER * _ropes(p, 7.0, 2.3, 1.1) * _egg(bones, w))[:, None]
+    return _squirm(p, n, bones, w, 0.0)
 
 
 def quiver2(p, n, bones, w):
-    return n * (QUIVER * _ropes(p, 7.0, 2.3, 1.1, np.pi / 2) * _egg(bones, w))[:, None]
+    return _squirm(p, n, bones, w, np.pi / 2)
 
 
 def slump(p, n, bones, w):
@@ -71,15 +78,13 @@ def spread(p, n, bones, w):
 
 
 def gape(p, n, bones, w):
-    """The round mouth under the half face opened wide: its rim drawn out from its middle, its depth pushed in."""
-    d = p - MOUTH
-    r = np.linalg.norm(d[:, :2], axis=1)
-    near = np.clip(1.0 - r / 0.75, 0.0, 1.0) * (p[:, 2] > 1.0)
+    """The half face's mouth opened wide: its lips drawn apart from its middle, its corners in a little."""
+    d = p - np.asarray(MOUTH)
+    near = np.clip(1.0 - np.hypot(d[:, 0] / 0.75, d[:, 1] / 0.55), 0.0, 1.0) * (d[:, 2] > -0.9) * (w * np.isin(bones, list(FACE_AT))).sum(1)
     out = np.zeros_like(p)
-    out[:, 0] = d[:, 0] / np.maximum(r, 1e-6) * 0.28 * near * (1.0 - near)
-    out[:, 1] = d[:, 1] / np.maximum(r, 1e-6) * 0.28 * near * (1.0 - near)
-    out[:, 2] = -0.35 * near * near
-    return out * _egg(bones, w)[:, None]
+    out[:, 1] = np.sign(d[:, 1]) * 0.16 * near * np.where(d[:, 1] > 0.0, 0.4, 1.0) * np.clip(np.abs(d[:, 1]) / 0.05, 0.0, 1.0)
+    out[:, 0] = -0.12 * d[:, 0] * near
+    return out
 
 
 def split(p, n, bones, w):
@@ -89,6 +94,37 @@ def split(p, n, bones, w):
     out = n * np.array([1.0, 0.2, 1.0]) * (0.55 + 0.45 * band)[:, None] * 0.9  # (out, not down through the ground under it)
     out[:, 1] -= 1.6 * np.clip((p[:, 1] - 2.0) / 7.0, 0.0, 1.0) * (0.7 + 0.3 * band)
     return out * _egg(bones, w)[:, None]
+
+
+BULK = {'slump': slump, 'gather': gather, 'spread': spread, 'split': split}
+
+
+def bulk(ch):
+    """How much of each morph of its whole bulk the pose `ch` has."""
+    return tuple(float(np.ravel(ch.get(f'morph_{name}', 0.0))[0]) for name in BULK)
+
+
+def seated(at, out, much):
+    """How far the egg's skin is moved at the places `at` (N, 3; their ways out of the egg `out`) by the morphs of its bulk, `much` of each: a trunk or a
+    rope that comes out of it there goes with it, or it would hang in the air where the egg was."""
+    p, n = np.atleast_2d(np.asarray(at, float)), np.atleast_2d(np.asarray(out, float))
+    bones, w = np.full((len(p), 1), 'chest'), np.ones((len(p), 1))
+    moved = np.zeros_like(p)
+    for of, share in zip(BULK.values(), much):
+        if share:
+            moved += of(p, n, bones, w) * share
+    return moved
+
+
+@lru_cache(maxsize=4096)
+def outline(much):
+    """The egg's radius by its height with its bulk moved so (heights, radii): what the trunks and the ropes are kept off."""
+    y = np.linspace(EGG_AT, EGG_AT + EGG_TALL, 90)
+    p = np.stack([egg_r(y), y, np.zeros(len(y))], 1)
+    p = p + seated(p, np.tile([1.0, 0.0, 0.0], (len(p), 1)), much)
+    p = p[np.argsort(p[:, 1])]
+    r = p[:, 0]
+    return p[:, 1], (np.concatenate([r[:1], r[:-1]]) + r + np.concatenate([r[1:], r[-1:]])) / 3.0
 
 
 MORPHS = {'quiver': quiver, 'quiver2': quiver2, 'slump': slump, 'gather': gather, 'spread': spread, 'gape': gape, 'split': split}

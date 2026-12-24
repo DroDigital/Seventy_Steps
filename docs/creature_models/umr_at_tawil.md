@@ -271,3 +271,10 @@ photographed only as he comes into it: over the void he was looked at in the tes
 - [umr_at_tawil_letting_go.png](umr_at_tawil_letting_go.png): 25%: it stops, and the folds fall
 - [umr_at_tawil_cut.png](umr_at_tawil_cut.png): a cut, and how it closes
 - [umr_at_tawil_fall.png](umr_at_tawil_fall.png): the fall
+
+## Its own texture again (2026-12-24)
+
+The page wears Tripo's own colours now: the grey it made the cloth in, which is "some neutral-coloured fabric" as it stands, and the
+sphere's dark metal. The light painted down its front is evened and its highlights are held (by the lantern he burned white), and
+the shroud and its two loose folds, made apart, are of one brightness. No hue is changed but for the least lean to the warm: a grey
+with no hue at all the moon makes blue. Painted still: the close weave, and the second page's gaze.

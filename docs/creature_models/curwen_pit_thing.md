@@ -105,7 +105,7 @@ budget and 1,024 px page; never Tripo's Smart Mesh):
    well, and pressed into it.
 5. **Its eyes set wrong**: three small eyes, milky and yellowed, painted where eyes should not be (`eyeA` high on its left of the
    crown, `eyeB` and `eyeC` low together on its right flank), with a faint light of their own (0.22 of the page's glow).
-6. **Its colour**: Tripo's texture, held darker and its blue dulled toward grey, the pink in the folds kept ("something dark");
+6. **Its colour**: Tripo's texture, its light evened and its blue dulled toward grey, the pink in the folds kept ("something dark");
    its colour is its page's (`OWN_MATTER`).
 7. **The skeleton is ours** (`curwen_pit_thing.py`): a short spine (`pith`, the haunches; `hulk`, the trunk; `crown`, with the
    mouth), the lower jaw (`maw`), the long limb's five bones (`longA`..`longE`), the hand's three (`handA`..`handC`) and the stump's
@@ -189,3 +189,10 @@ moon its dark grey goes deep blue (the page itself is a near-neutral dark grey, 
 in Curwen's pit room in the dungeon (only the arena and the shots' world were seen); the long limb's soft end as the game swings it
 (`CHAINS`: the shots hold no spring); the treatment's sink at death (`move: y -0.5`) takes the well's lip down with the body; the three
 painted eyes are small at the game's resolution (a few pixels each), the pressed-back hollows of Tripo's two eyes still read as sockets.
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the page is Tripo's own texture (`curwen_pit_thing_paint.py`, `tripo_page.worn`): the folds, the stitched seams, the pink
+of the raw places, the lips and the teeth. Its light is evened, its middle held at .18. Put right by "something dark" and by the salts it was raised from:
+Tripo's blue goes 0.6 of the way to an ash grey, the pinks spared. Painted still: the three eyes set wrong with their faint light, the stump, and the
+brick lip and the dark of the well.

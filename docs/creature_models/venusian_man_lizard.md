@@ -150,8 +150,8 @@ and its arms held level. So its arms are let down by Tripo’s own weights and t
 lumps are smoothed away, the feet cut off above the ankle, a stump joined under each calf and the snout to the face, and the whole
 is one skin (`venusian_man_lizard_body.py`, `_snout.py`). The four tentacles are one Tripo part dressed on four chains of six bones
 (`_tentacles.py`). The sword rides the right fist, the tube and the pouch the hips, until a clip says where else they are
-(`_arms.py`). Its weights are Tripo’s but for the stumps, the jaw, the throat and the eyes (`_skin.py`); its paint keeps Tripo’s
-light and dark under this sheet’s colours (`_paint.py`); its clips are this repository’s (`_clips`, `_talk`, `_steps`, `_blows`,
+(`_arms.py`). Its weights are Tripo’s but for the stumps, the jaw, the throat and the eyes (`_skin.py`); its paint is Tripo’s
+own, led toward this sheet’s colours (`_paint.py`); its clips are this repository’s (`_clips`, `_talk`, `_steps`, `_blows`,
 `_blade`, `_hold`, `_far`, `_fall`).
 
 Each sucker has a joint at its fore rim, so that it is peeled off the ground from the heel. The tentacles’ talk is a wave that
@@ -272,3 +272,11 @@ the rhythm. Beside its sprite it is the greener and, at 25 m, the plainer to rea
 - [venusian_man_lizard_tread.png](venusian_man_lizard_tread.png): the two treads (24-28, then 28-32) and the laugh
 - [venusian_man_lizard_dart.png](venusian_man_lizard_dart.png): the tube drawn, the dart seated and blown (loosed on 46)
 - [venusian_man_lizard_fall.png](venusian_man_lizard_fall.png): the flinches, the stagger, the death, and an arm cut off
+
+## Its own texture again (2026-12-24)
+
+The page wears Tripo's own colours now, their painted-in light evened: the body, the stump, the snout and the tentacles came green
+before and grey behind, leaf green and yellow, and are brought together. Put right: the greyest places go up to three quarters of
+the way to frog green ("the green, slimy, frog-like skin"), the belly, the throat, the snout and the tentacles to a paler yellowish
+green. The sword is a crude dark plate and the tube a reed, each its own. Painted still, for the words ask it: the brown blotches
+down the back, the mud, the small dull eyes in place of Tripo's great gold ones, the strap.
