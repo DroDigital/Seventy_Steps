@@ -5283,6 +5283,8 @@ mesh, strike, motion, light, performance, sound or feel in play has been accepte
 
 ## Phase 20 decisions
 
+**Accepted as written, all fifteen, by the author on 2026-12-23.**
+
 I recommend the following for the build. The seven sheets and the 80 rows above are proposals. **Thirty-two keeps,
 seventeen re-stagings, twenty-seven reshapes, three new blows, one replacement (a servant), no cuts.** Keep the recorded
 lines, the deaths, the arrivals’ shots and beats, and the phase thresholds.

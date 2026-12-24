@@ -275,8 +275,7 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **[Phase 20 is on paper](CREATURE_REVIEWS.md#phase-20-decisions)** (2026-12-23). The outer realms, the six of the Outer Dark,
   end the journey. All their standard enemies are models already. Seven sheets cover the Other Gods, Shub-Niggurath, the Ancient
   Ones, the Daemon Pipers, Yog-Sothoth, Azathoth and Nyarlathotep. The attack tables (§§76–82) include every link and the blows
-  Nyarlathotep borrows, and the proposed blows were fought with in a scratch copy of the game. Fifteen decisions are with the
-  author. All seven still use their existing sprites and moves.
+  Nyarlathotep borrows, and the proposed blows were fought with in a scratch copy of the game. All fifteen decisions were accepted as written (2026-12-23). 20a is built: the Other Gods, and the shapes in the dark. All seven still use their existing sprites and moves.
 - **Phase 15c is built** (2026-12-18, redrawn the same day from the reference synthesis, §6): K’n-yan, the two gods, at the horror
   budget (14,000 / 7,000 / 3,000 triangles, 1024 px page): `yig` (a winged serpent-man on a coil, the author's override of review
   decision 5: the Tripo HD torso part `p1` and the a4's wings joined in one distance field to a coil built in code, 37 bones, 21

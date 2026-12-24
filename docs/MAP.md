@@ -654,3 +654,6 @@ New work adds its line here, not to CLAUDE.md.
   `<id>_arrive.py` each for `the_outsider`, `keziah_mason`, `dr_munoz`, `black_man`, `charles_le_sorcier`, `shoggoth_boss`, `colossus_pyramids`,
   `medusa_gorgon`, `flying_polyp_boss`, `colour_out_of_space`, `hastur`, `yig`, `nug`, `yeb`, `bokrug` (`wilbur_whateley_fall.py` and `whisperer_fall.py` hold
   theirs); `render/models/modelShows.ts` `Lapse`: a body not drawn between two frames of a clip (the model's `unseen.lapses`).
+- 2026-12-24, Phase 20a, the Other Gods: the shapes in the dark round a horror's place, `data/darkDancers.ts` (a row for each) and
+  `render/darkDancers.ts` (tests/darkDancers.test.ts); its model `tools/creatures/creatures/other_gods*.py`, its fight tests/otherGods.test.ts,
+  its sheet `docs/creature_models/other_gods.md`.

@@ -108,6 +108,7 @@ A row is done when its `phase` clip meets all five. Blood is `data/gore.ts`'s; "
 | The Unnamable | 96 | black | |
 | Tsathoggua | 110 | black | |
 | The Whisperer (and `whisperer_eldritch`) | 200 | pale | 2026-12-20 (rework 3): the change is a change of body, shown on both at once (below, "A change of body"): the gown heaves and splits, the Mi-Go's ellipsoid comes up through the hood and the waxen face falls, the great nippers burst out and fling the hands off, the lesser limbs crack out, it rears and its wings snap open over the chair, and it lifts out of the sagging gown and comes forward on the wing with its buzzing cry |
+| The Other Gods | 156 | none | 2026-12-24 (Phase 20a): the dance stops on a lifted foot; a rim of light closes round the summit, and others like it are seen to have stopped on the same foot beyond the crags; then all of them step together (`snd_hush`, `snd_together`). Nothing is wounded: no blood |
 | Yeb | 130 | black | 2026-12-21 (Phase 15d): a shudder runs up the pod from its root, the supports' claws gripping; both plates fold down and in over the eye, the pincers crossing before the shrinking cleft, the crests bowed, the lashes drawn in; it holds folded, shuddering, then lifts and lets the plates part again only a little (`snd_fold`, `snd_open`). Nothing is wounded: no blood |
 | Yig | 120 | red | |
 

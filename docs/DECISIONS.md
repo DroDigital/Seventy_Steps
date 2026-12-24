@@ -5688,3 +5688,15 @@ checked against the stories' texts at hplovecraft.com.
   written again from the picture.
 - A borrowed blow’s pick is its owner’s, scaled. With the picks proposed for Yog-Sothoth, Nyarlathotep would use the ray only from 1.4 to
   4.0 m; the build must reckon it from what the blow can touch on him.
+
+### Phase 20a: the Other Gods, built (2026-12-24)
+
+- The author accepted all fifteen decisions of Phase 20 as written.
+- **The shapes in the dark are the horror's own model**, one pose for all of them, in the sky's dark, not a picture in the far land's shader:
+  they keep its time exactly, and a row of data gives the next place its own. Only the Other Gods have a row; the other two places get
+  theirs when they are built. They are seen only where the model is drawn (`?models`, `?spawn`), as everything of a body not yet approved.
+- **They stand 25 m up**: at the floor's height the crags hid them all.
+- **Its idle was calmed** so that three quarters of it lies within its standing hurt shape: a fair blow over a wider sway.
+- **Its phase holds its next blow for 156 frames and breaks off the one it is in**, so the stop is seen.
+- **No new recordings**: its feet, paws and breath are sets already in the game; the one voice kept is Barzai's shriek.
+- `docs/BALANCE.md` is not rewritten: the audit runs once after the list.
