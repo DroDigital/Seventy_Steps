@@ -207,3 +207,8 @@ from the forearms and no longer reach his knees. The hem flared over his feet re
 browser: amber, pale blue, red), but in the strike pictures the links and their trails read a cream white under the cast's glow and the
 volumes, so whether the change of colour reads in play is for the author's eye; whether the long beard Tripo gave him (kept) is right
 for the man; how the flared hem looks under the game's cloth when he runs.
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

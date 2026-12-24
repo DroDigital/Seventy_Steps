@@ -271,3 +271,8 @@ in every clip of her phase and his in every clip of his. `npm run check`: 578 fi
 **What I could not judge**: the face's four morphs are a few millimetres each, so in the game they read on her face at close range
 and as a darker, harder set of it at the fight's distance; and from the three-quarter view, as her hands are drawn down (50 to 60),
 the near hand passes in front of her mouth.
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

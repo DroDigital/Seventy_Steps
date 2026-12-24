@@ -201,3 +201,8 @@ least of it (filmed grey, they read dead rather than comic).
 - **The webs.** The paws are long and clawed; the webbing is in the texture more than in the shape, as with the pair.
 - **Its page** is 47% used (the build's own unwrap of Tripo's body).
 - **Motion in play**: frame strips and stills only, no played fight; the summons' Deep One (the priest's) is this model.
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

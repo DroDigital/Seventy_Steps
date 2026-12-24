@@ -279,3 +279,8 @@ charles_le_sorcier`: 53 capsules). The self-hit pass takes about an hour on this
 In the game (`creature_shots.mjs ... clip phase --frames 13,47,72,100`): the change reads at the game's frame, the retch doubled
 over, the hands before the face, the phial high at the break; the arena's grade takes his marble flesh to its pale blue, as it takes
 his sprite's.
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

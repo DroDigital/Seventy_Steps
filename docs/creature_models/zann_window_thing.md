@@ -351,3 +351,8 @@ are seen by someone who has not been told of them: they are meant to be doubted.
 - [zann_window_thing_change.png](zann_window_thing_change.png): he is brought to the sill
 - [zann_window_thing_second.png](zann_window_thing_second.png): the music, the frenzy, the bow and the wind with him in it
 - [zann_window_thing_fall.png](zann_window_thing_fall.png): the fall, and what a killing blow does in the fight
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

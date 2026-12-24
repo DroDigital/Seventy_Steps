@@ -11,6 +11,8 @@ beard and brows "snow-white", and "deep lines in the face"; nothing else differs
 from __future__ import annotations
 
 import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
 import hypnos_body as made
@@ -25,7 +27,7 @@ smooth = made.smooth
 LEVEL = 0.55  # Tripo's marble laid at this much of its light: by lantern at 2.6 m a paler face burnt white, its eyes and beard lost
 MARBLE = np.array([0.80, 0.79, 0.765])  # the marble where Tripo had none to give (the neck in the collar, a finger's inside)
 RAVEN = 1.35  # the hair's black lifted, so that the locks are told apart by night
-CLOTH = np.array([0.100, 0.099, 0.108])  # the coat's black, at a fold's lit edge about twice as light: it must part from the night
+CLOTH = 0.100  # how light the coat's black is, at a fold's lit edge about twice as light: it must part from the night
 WEAVE = ((0.0, 0.5, 0.85, 1.0), (0.50, 0.66, 1.08, 1.75))  # Tripo's own light and dark in it, ranked from its darkest to its lightest, to shares of CLOTH
 THROAT = np.array([0.080, 0.012, 0.014])  # the mouth's inside
 PETAL = 1.12
@@ -49,10 +51,17 @@ SUNK = (  # and what is sunk in shadow, seen from farther off: about (+-across, 
 
 
 def shells(surf, sk):
-    """Which shell each texel is of (hypnos_body.PARTS; 4 and on the poppies, one by one)."""
+    """Which shell each texel is of (hypnos_body.PARTS; 4 and on the poppies, one by one): the one most of its connected piece lies on (point by
+    point, the skirt under his fingertips was taken here and there for the hand, and stood marble white)."""
     lod = surf.lod
     P, _, part = made.joined()
-    of = part[cKDTree(P).query(lod['pos'])[1]]
+    near = part[cKDTree(P).query(lod['pos'])[1]]
+    at = np.unique(np.round(lod['pos'], 5), axis=0, return_inverse=True)[1].ravel()  # (a page's seams split its points)
+    a, b = at[lod['tris'][:, [0, 1]].ravel()], at[lod['tris'][:, [1, 2]].ravel()]
+    piece = connected_components(coo_matrix((np.ones(len(a)), (a, b)), shape=(at.max() + 1,) * 2), directed=False)[1][at]
+    votes = np.zeros((piece.max() + 1, len(made.PARTS)))
+    np.add.at(votes, (piece, near), 1.0)
+    of = votes.argmax(1)[piece]
     owner = np.array(sk.names)[lod['bi'][np.arange(len(lod['pos'])), lod['bw'].argmax(1)]]
     for i, name in enumerate(crown.BONES):
         of = np.where(owner == name, len(made.PARTS) + i, of)
@@ -159,15 +168,18 @@ def _skin(col, lum, share):
 
 
 def _coat(p, ao):
-    """Black cloth all over: the light and dark Tripo painted in its folds, drawn apart, and nowhere the marble of the hands it had made
-    with it."""
-    lum = tp.luma(made.coat().colour(p))
+    """Black cloth all over, of the black Tripo gave it: the light and dark it painted in its folds, drawn apart, and nowhere the marble of
+    the hands it had made with it."""
+    told = made.coat().colour(p)
+    lum = tp.luma(told)
     pale = smooth(0.17, 0.26, lum)
     middle = float(np.median(lum[pale == 0.0]))
     lit = lum + (middle - lum) * pale
     ranked = np.sort(lit[:: max(1, len(lit) // 20000)])
     rank = np.searchsorted(ranked, lit) / len(ranked)
-    return CLOTH * np.interp(rank, WEAVE[0], WEAVE[1])[:, None]
+    hue = (told + 0.03) / (lum + 0.03)[:, None]  # (black has little hue to go by)
+    hue += (np.median(hue[pale == 0.0], axis=0) - hue) * pale[:, None]
+    return hue * (CLOTH * np.interp(rank, WEAVE[0], WEAVE[1]))[:, None]
 
 
 def _hand(p, side, ao):

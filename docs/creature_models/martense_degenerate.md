@@ -232,3 +232,8 @@ rears and rakes across, the drop goes flat and springs, it dies sitting and then
   hand's own set, not turned toward the stroke; turned with it, the forearm snapped past the game's 60 degrees a frame.
 - **The `q34b` view by moon** needed a second run: the first lost the page after five views.
 - **Motion in play**: frame strips and stills only, no played fight and no video.
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

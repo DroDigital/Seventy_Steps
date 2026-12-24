@@ -26,6 +26,7 @@ PLAN = 'jointed'
 HEIGHT, RADIUS = 1.87, 0.484  # data/bodies.ts: hunched, scale 2.2
 TRIS = (5000, 2500, 1150)  # a jointed standard enemy's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles, 2026-12-05)
 PAGE = 256
+OWN_MATTER = True  # its page's own colour is what the game tones it from (2026-12-24)
 SKINS = ['base', 'eldritch']
 SEAMS = {'chest': (0, 0, -1), 'hips': (0, 0, -1), 'armL': (-0.9, -0.42, 0), 'armR': (0.9, -0.42, 0), 'foreL': (-0.9, -0.42, 0), 'foreR': (0.9, -0.42, 0),
          'thighL': (-1, 0, 0), 'thighR': (1, 0, 0), 'shinL': (-1, 0, 0), 'shinR': (1, 0, 0)}  # its tubes opened down the back and the inner limbs (uv_seams.py)

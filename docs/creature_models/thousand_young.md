@@ -257,3 +257,8 @@ and crashes, it dies sinking onto its belly.
 - **Three creases are allowed** to the self-hit pass (`kin`): the upper arm to the spine and the forearm to the chest (the legs rise
   out of the barrel's underside and the elbow tucks under its overhang) and the shin to the hips (the hock under the haunch).
 - **Motion in play**: frame strips and stills only, no played fight and no video.
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

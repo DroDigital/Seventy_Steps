@@ -28,6 +28,7 @@ GROWN = 1.75  # the matted hair's top, standing as made: a lean man of 1.75 m, a
 TRIS = (5000, 2500, 1150)  # a jointed standard enemy's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles, 2026-12-05)
 EXTRA_TRIS = hair.BACK_TRIS  # the back under its hair's curtain (cthulhu_cultist_hair.py `back`; its knife is gone, 2026-12-04)
 PAGE = 256
+OWN_MATTER = True  # its page's own colour is what the game tones it from (2026-12-24)
 ACROSS_SEAMS = CLOSED = (1, 2)  # the lighter levels collapsed as bare meshes, the hair's and the mud's loops closed first (mesh_close.py):
 #   their loops held most of the middle level's triangles, its limbs slabs; 14 m away and more (a smear along a seam unseen)
 SKINS = ['base']  # (it has no eldritch variant: no `eldritchVariant` in its row, no frames of one)

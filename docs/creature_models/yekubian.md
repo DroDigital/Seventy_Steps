@@ -265,3 +265,8 @@ first. Near, by the lantern or with the moon on it, the model is the better of t
 - [yekubian_topple.png](yekubian_topple.png): the topple (34-39) and the tail that comes round after it (26-39)
 - [yekubian_box.png](yekubian_box.png): the spark (plucked from 17, loosed on 48) and the mirror (50-75)
 - [yekubian_fall.png](yekubian_fall.png): the flinches, the stagger, the death, and the raised half cut off
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

@@ -398,3 +398,8 @@ man's was; the gown, the scarf, the hood, the bandaged feet, the face and the ha
 - The Mi-Go's fight: its numbers are first guesses (speed 3.2, hover 0.4 m, its four blows' frames and reach), fitted to no balance
   band; whether a low hover reads as flight, and whether the stoop's climb is fair.
 - Whether the Mi-Go should ever again be seen by a failing mind before the change (it no longer is).
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

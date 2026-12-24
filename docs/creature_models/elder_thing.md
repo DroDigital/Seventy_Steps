@@ -215,3 +215,8 @@ octopus head, Cthulhu, cartoon, cute, toy, plant pot, flower, base, pedestal`
   - At rest (`walk` / `turn`), the five wings sit slightly flared out of the furrows so their serrated silhouette and lighter tubular
     struts remain clearly legible at play distance, then open wide in `elder_radiate`, `elder_pipe`, `stagger`, and `death`.
   - `guardBreak` and `parried` borrow `stagger`; `evade` borrows `run`.
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

@@ -203,3 +203,7 @@ cm inside the hit sphere upright (check.py), as it was stooped: his reach is unc
 **Sounds** (`CLIP_SOUNDS.terrible_old_man`): `creak` (12, the cane bearing his weight), `crack` (42 and 54, the spine), `breath`
 (56), `cane` (88, set down), `laugh` (96). ElevenLabs v3, one take of two kept each (public/audio/CREDITS.md).
 
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

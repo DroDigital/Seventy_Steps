@@ -29,6 +29,7 @@ PLAN = 'jointed'
 HEIGHT, RADIUS = 1.96, 0.70  # data/bodies.ts: the horns' tips at 1.96 m
 TRIS = (5000, 2500, 1150)  # a standard enemy's budget (docs/CREATURE_MODELS.md, Triangles)
 PAGE = 256
+OWN_MATTER = True  # its page's own colour is what the game tones it from (2026-12-24)
 VIEW = (3.6, (0.0, 1.0, 0.0))
 DENSITY = {'head': 1.3, 'handL': 1.3, 'handR': 1.3, 'clawsL': 1.3, 'clawsR': 1.3}
 HOVER = 2.5  # metres the game draws it above its ground (flyer_swoop's hover): check.py holds what strikes there

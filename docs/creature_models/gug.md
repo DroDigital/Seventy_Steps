@@ -201,3 +201,8 @@ Negative prompt: `skull, bare bone, nose bone, nose, nostrils, snout, muzzle, be
   shoulder, thrown (loosed on 56)
 - [gug_grimace.png](gug_grimace.png): frames 10–80, down onto four knuckles, the face shut, open, closing
 - [gug_death.png](gug_death.png): frames 9–80, reared, down on its paws, on its face; the lowest row from its left
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

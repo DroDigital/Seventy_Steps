@@ -113,3 +113,8 @@ Negative prompt: `tail, dinosaur, lizard, reptile, crocodile, raptor, spikes, sp
 - [ghast_strike_maul_3.png](ghast_strike_maul_3.png) (`ghast_maul_3`, frame 36: the leap onto both hind hooves)
 - [ghast_fling.png](ghast_fling.png) (drawn by `check.py --clip ghast_fling`, not the game: frames 12, 27, 38, 46, 52 and 80,
   from the side and the quarter; the game's clip shots crashed on a shared machine)
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

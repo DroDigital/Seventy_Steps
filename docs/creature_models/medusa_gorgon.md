@@ -329,3 +329,7 @@ behind her head, and the right braid crawls off alone.
   blow's, not the paint's.
 - **Motion in play**: frame strips and stills only, no played fight and no video.
 
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

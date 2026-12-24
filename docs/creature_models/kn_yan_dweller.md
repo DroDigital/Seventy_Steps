@@ -96,3 +96,8 @@ Negative prompt: `sword, weapon, staff, hat, crown, feathers, headdress, beard, 
 
 - [kn_yan_dweller_turn_moon.png](kn_yan_dweller_turn_moon.png)
 - [kn_yan_dweller_strike.png](kn_yan_dweller_strike.png) (`tsathian_draw`, `tsathian_measure --volumes`)
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

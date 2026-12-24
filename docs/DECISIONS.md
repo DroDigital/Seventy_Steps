@@ -5884,3 +5884,107 @@ Decisions 8–14 of Phase 19, as accepted, asked for as “19c”. What they nee
 - **His own sounds** are twelve recordings (`public/audio/CREDITS.md`). The wail is gone and so is his last breath: he has no throat. The chant stays.
 - **His own hall was photographed only as he comes into it**: the renderer here needs minutes for a second of it. Over the void he was looked at in
   the test arena, in his realm’s colours: the platforms’ edges can be read beside his light, and without insight there is only the dark.
+
+## 2026-12-24: Tripo’s own textures, on every model
+
+The author asked first why it had not been so: *“one quick question: why are you never using the original tripo-made textures and just decimate/bake them ?”*
+Then: *“Please apply the original textures to all existing 3D models and formalize this as a standard decision for future projects. Ensure color consistency
+across components, particularly for models comprising multiple parts. Furthermore, communicate this directive to all ongoing sessions.”* And: *“Furthermore,
+ensure that all elements remain consistent with the established lore, that light interactions are accurate, and that the visual presentation is both logical
+and aesthetically superior to previous iterations.”*
+
+**The standing rule** (docs/CREATURE_MODELS.md §6): a model’s page is the texture Tripo made for it, decimated and baked. Until now a page kept only that
+texture’s light and dark, and its colours were painted over in code. What I read into the rest of the author’s words, and did:
+
+- **The light painted into a texture is taken out.** Tripo paints a lamp into what it makes: a bright top, dark undersides, white glints. Under the game’s own
+  moon that is a second light from nowhere. So the broad light and dark is evened out and the glints are held down; the small relief stays
+  (`tripo_colours.py`).
+- **Brightness is set, hue is not.** Each page is brought to one middle brightness that neither burns white by the moon nor sinks into the night.
+- **Pieces made apart are brought to one look**, in brightness and in cast, so an ear, a wing or an arm does not stand out from the body it was added to. A thing of
+  another stuff (a gold dish, a rifle, a crown) keeps its own.
+- **Where a texture contradicts the tale, the tale wins, by the least that will do**: a hue is leaned toward the words, not replaced. Eyes, glows and second skins
+  that a tale or the game needs are laid over as before. Each sheet says what was put right and by which words.
+- **A model keeps its colours by any realm’s moon.** At the full share of the realm’s colour a grey body in its own colours went purple or teal; at a fifth of it, the
+  share most reviewed bodies had come to one by one, it keeps them (`OWN_TEXTURE`, `src/data/creatureFx.ts`).
+- **Only the page was changed** in the models already made (`repaint.py`): their skins, bones, clips and hurt shapes are byte for byte what they were.
+- **Each was photographed beside its old self** in the game, by moon and by lantern. One that came out no better keeps its old page, and is named below.
+- **Models with no Tripo piece keep the pages they have**: there is no texture to give back.
+
+**What came of it.** Of the 93 models drawn on the campaign’s branch, two were remodelled (below) and seventy-five repainted; sixteen keep their pages. **Fifty-seven of the
+seventy-five were put back the same day** (“The highlights stay”, below): what the next lines say of one of them is history, and “better than before” was wrong of most.
+
+- **Better than before**, by moon and by lantern side by side: all but those of the next line. The widest gain is in those that burned to a white glare (Nug, Yig, Father
+  Dagon, Mother Hydra, the Whisperer, Umr at-Tawil, the mi-go) and in those whose hide was a flat paint (the colossus of the pyramids, royal blue before; the shoggoths, whose
+  small eyes Tripo had made are back).
+- **About as good as before**, now in Tripo’s own colours: the Curwen pit-thing, the Thousand Young, the hybrid mummy, the albino penguin, Hypnos, Rhan-Tegoth (his first try was worse, and
+  was done again: his pale rings and his brown are laid by his sheet’s words).
+- **Kept, already in Tripo’s texture**: the high priest and his unveiled body (its silk was never painted over), and **Cthulhu**, whose hide keeps about two thirds of Tripo’s hue. The rest
+  of his can be given back once the picture his wings were painted from is at hand: his painter cannot run without it, and it lies in an ElevenLabs flow this account could not open.
+- **Kept, made in code alone** (thirteen): the algol light-being, the being from beyond, Brown Jenkin, the child of Yig, the colour out of space, the formless spawn, the Haunter of the
+  Dark, the moon-bog wraith, the rat swarm, the serpent man’s eldritch body, the shunned house’s entity, the Unnamable, the voice in the tomb.
+- **A page’s small rare colours can be lost** when it is cut to its palette (Mother Hydra’s pale eyes went grey, and were held by a corner of the page nothing wears): look at the eyes.
+- **A match by the nearest skin takes a hand for the coat it rests on** (Hypnos): where two stuffs touch, match each by its own piece or bones.
+- Not photographed: Wilbur’s shed coat, legs and feelers, the moon-beast’s pole, javelin and flute, Hypnos’s white-haired page and Umr’s gazing page (compared as pages only), Bokrug
+  woken, Mother Hydra’s necks. No fight was played.
+
+**The Yithian and the Dunwich Horror remodelled** (docs/creature_models/{yithian,dunwich_horror}.md, “The remodel”). Judgement calls:
+
+- **Every part is a piece Tripo made**, in the skeleton’s own places: nineteen generations on the author’s account (thirteen for the Yithian, six for the Horror).
+- **Their fights are unchanged**: the same blows, frames, ranges and numbers (the author rebalances every enemy later). What was re-staged is what of the body strikes.
+- **The Yithian’s base stays 1.80 m across**, not the tale’s ten feet, for its capsule’s sake, as before. **The colour of its blood** waited for the
+  author, who decided it the same day (“The Yithian’s blood”, below). The allies’ archivist, of the same race, can take its body from this one.
+- **The Horror has twenty legs and twelve trunks** for “dozens” and “ten or twenty”: with feet a metre across more would tread on each other.
+- **Its trunks make room for each other in every frame** (`dunwich_horror_clear.py`), all at once and along their whole length. Turned at their roots alone, as at first, they jammed
+  and leapt.
+- **What grows out of a soft body goes with its skin**: the trunks’ and the ropes’ roots are moved by the same morphs as the egg (`dunwich_horror_morphs.seated`). In its death the egg
+  sank and left rope ends hanging in the air.
+- **The Horror takes a tenth of the realm’s colour**, not a fifth: the lift the game gives a dull body’s colour is greatest for one so near a pure grey, and made its faint rings and
+  its face vivid (`MODEL_TONE_SHARE`).
+- **Hairlines are taken out of a collapsed limb** (`tools/creatures/hairlines.py`): a tenth to a third of a long limb’s triangles were pairs lying back to back, millimetres wide.
+- **Self-hit**: both are clean but for `death` and `phase`, which the author’s rule says and does not fail.
+
+## 2026-12-24: The highlights stay
+
+The author, having seen the repainted models, named twenty-four and wrote: *“liked the old ones better. revert them again. idk why but I actually liked all the highlights..”*, then:
+*“can you find out why I liked them more and revert others too that regressed? but for example the ghoul is better because it got more details”*.
+
+**Why.** Each page was measured old against new on points spread evenly over the body, and each creature in the game by moon and by lantern (medians of the two lights; one is
+no change):
+
+| | how many | highlights | detail seen | overall light |
+|---|---|---|---|---|
+| the author's own list | 24 | 0.67 | 0.83 | 0.87 |
+| put back with them | 33 | 0.69 | 0.82 | 0.81 |
+| kept (the ghoul among them) | 18 | 1.00 | 1.05 | 1.00 |
+
+(Highlights: the brightest fiftieth of the body. Detail: how much its light and dark changes from one pixel to those about it.) The repaint evened out the light Tripo had painted
+in and held the bright tops down (`tripo_colours.evened`, `held`), and set many bodies darker. That light is what drew the form: the moon white on a chest, a brow, a hand, a wet
+glint, and the dark beside it. Without it a body is flat and dull at the game's size. The ghoul's old page was a nearly plain brown, so Tripo's texture gave it more, not less.
+
+- **Put back at the author's word, 24**: `curwen_pit_thing`, `dagon_priest`, `elder_thing`, `great_ones`, `gug`, `hastur`, `kn_yan_dweller`, `lilith`,
+  `man_of_leng`, `medusa_gorgon`, `mi_go`, `nug`, `reanimated_corpse`, `star_spawn`, `terrible_old_man`, `the_hound`, `the_outsider`, `umr_at_tawil`,
+  `wilbur_whateley`, `winged_hybrid`, `yeb`, `yekubian`, `yig`, `ym_bhi`.
+- **Put back by the measure and by eye, 33**: `beast_in_the_cave`, `being_of_ib`, `bokrug`, `charles_le_sorcier`, `deep_one`, `dhole`, `dr_munoz`,
+  `edward_hutchinson`, `ephraim_waite`, `father_dagon`, `ghast`, `ghatanothoa`, `gnorri`, `gyaa_yothn`, `innsmouth_hybrid`, `joseph_curwen`,
+  `martense_degenerate`, `martins_beach_horror`, `moon_beast`, `mother_hydra`, `nameless_city_reptile`, `serpent_man`, `shantak`, `shoggoth`, `simon_orne`,
+  `thousand_young`, `venusian_man_lizard`, `wamp`, `whisperer`, `whisperer_eldritch`, `zann_window_thing`, `zkauba`, `zkauba_eldritch`.
+- **Kept, 18**: `albino_penguin`, `black_man`, `cat_from_saturn`, `colossus_pyramids`, `cthulhu_cultist`, `exham_troglodyte`, `flying_polyp`,
+  `flying_polyp_boss`, `ghoul`, `gnoph_keh`, `hybrid_mummy`, `hypnos`, `keziah_mason`, `night_gaunt`, `rhan_tegoth`, `shoggoth_boss`, `tsathoggua`, `zoog`.
+- What went back went whole: the model, its painter and its hurt shape are the files they were, and its name is out of `OWN_TEXTURE` (`src/data/creatureFx.ts`), so the night tints
+  it as before.
+- **Close calls.** Kept: the Exham troglodyte, whose lantern highlights fell by a third, because his old page set a flesh-pink head on a mint-green body, and the author asks that the
+  parts of a body agree; the shoggoth boss, a fifth darker, for the small eyes all over her; Gnoph-keh, whose old page was full of black specks that measure as detail. Put back: Mother
+  Hydra, brighter overall but without her white breast; Bokrug and the Venusian man-lizard, by little; Zkauba's own body with his cloaked one, since one painter paints both.
+- **Two loans between painters**, found on the way: `tar` moved from the shoggoth's painter to the boss's, and `_soft`, which Hastur's painter asks of Rhan-Tegoth's, is there
+  again. The boss, Rhan-Tegoth and the ghoul were painted again and came out byte for byte as shipped.
+- **The rule is changed where it was wrong** (docs/CREATURE_MODELS.md §6, 1 and 2). “Light interactions are accurate” had been read to mean that Tripo's painted highlights must go. They
+  stay. The rest holds: Tripo's own textures, the pieces of a body in one look, the tale's words.
+- The Yithian and the Dunwich Horror are new models, made with the light evened in the same way; nobody has asked for their old ones, and they are as they were built.
+
+## 2026-12-24: The Yithian's blood
+
+The author: *“yithian blood should be like the tale”*, whose words are “deep-greenish ichor”.
+
+- **A blood of its own, `green`** (`src/data/gore.ts`), a deep green. The ichor the sea's creatures bleed was tried first, photographed on the arena's floor: it lies there black.
+  This one is as green as the rule for blood allows (no hue near the Void Green, `tests/gore.test.ts`), so it leans to moss.
+- **The archivist bleeds it too**, being of the same race. The Mi-Go's pale sap, which the Yithian had shared, is as it was.

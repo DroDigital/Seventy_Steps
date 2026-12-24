@@ -108,3 +108,10 @@ its brain kept for the lookups alone); the sprite floats above, as it does in pl
 - [night_gaunt_turn_moon.png](night_gaunt_turn_moon.png) (front, left, back, quarter: the `fly` loop)
 - [night_gaunt_strike.png](night_gaunt_strike.png) (`gaunt_tickle`, `gaunt_lash`, `gaunt_clutch`, `gaunt_swoop --volumes`)
 - [night_gaunt_clips.png](night_gaunt_clips.png) (`gaunt_drop` 40 and 48, `gaunt_blank` 40, `death` 20, 40 and 79)
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the page is Tripo's own texture (`night_gaunt_paint.py`, `tripo_page.worn`): its own blue-black, its folds, ribs,
+horns and webs, and the oily lights along its limbs ("smooth, oily, whale-like surfaces"). It is laid dark ("shocking and uncouth black") with the
+light painted into it evened, so only the moon and the lantern light it. Put right for the tale: the webs keep a violet-black in their middles, and
+the blank where a face ought to be is given no feature at all, the generator's included.

@@ -302,3 +302,8 @@ legs folding in under it and its wings slumped.
   middle legs passing in the run, a hind leg on its slumped wing in the death.
 - **Its far level** is 1,679 triangles, over the budget's 1,150 (Numbers, above).
 - **Motion in play**: frame strips and stills only, no played fight and no video; the flight only as the game shows it in Yuggoth.
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

@@ -32,6 +32,7 @@ DX = 0.028  # how far Tripo's rig and body stood to her left of the middle (the 
 TRIS = (14000, 6800, 3000)  # a horror's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles: about 14,000, 2026-12-05)
 EXTRA_TRIS = 280  # of the first level's: the knife and the bowl, made by hand (keziah_mason_held.py)
 PAGE = 1024  # a horror's page (docs/CREATURE_MODELS.md, Textures: 1024 px from 2026-12-05)
+OWN_MATTER = True  # its page's own colour is what the game tones it from (2026-12-24)
 ACROSS_SEAMS = CLOSED = (2,)  # the far level collapsed as a bare mesh, its hair's strands and its rags' loops closed first (mesh_close.py):
 #   alone it stalled at 4,292 of 3,000; 25 m away and more
 SKINS = ['base']

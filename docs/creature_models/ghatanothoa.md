@@ -366,3 +366,8 @@ calls (the spec allows 150) and 704,000 triangles, shadows included. I have no g
 - [ghatanothoa_arrive.png](ghatanothoa_arrive.png): he comes up through the floor
 - [ghatanothoa_gaze.png](ghatanothoa_gaze.png): the gaze as it was and as it is
 - [ghatanothoa_hall.png](ghatanothoa_hall.png): the hall as it was and as it is
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

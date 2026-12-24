@@ -297,3 +297,8 @@ man, dead white, his stoop, thrust face, torn smock and bloodied hands read at t
 the lantern its white skin takes a pinkish-lilac cast and its bald crown a faint bloom; its face is not quite square (the eyes 0.8 cm off
 the middle, kept where Tripo put them); the batter's second blow drives the brow in on a body whose face stands 5 cm further out than the
 clay's, so the brow is deeper in its sphere than it was (10 cm inside, never out).
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

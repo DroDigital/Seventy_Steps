@@ -152,3 +152,8 @@ pedestal, cartoon, cute, toy`
   scutes/flanks) so cloth drapes flush cleanly without floating twigs; `nameless_rend`/`nameless_rend_2` hit arcs are `[-55, 35]`/`[55, -35]`
   (`reach: 1.0`, `by: armL`/`armR`) so the physical left-then-right forehand sweep tracks the hit sphere cleanly; `death` self-hit check is
   advisory.
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

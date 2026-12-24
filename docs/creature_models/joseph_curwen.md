@@ -205,3 +205,8 @@ the eyes are dark in the pallid face under the moon, the wig blown out white by 
 **What I could not judge**: whether the pit should read at all (a darker texel or two would make it); whether he is frightening
 enough to the author as a calm gentleman (the tale's horror of him is that he looks undistinguished); how the coat's skirts lie in
 the game's cloth when he kneels to die and falls to his salts.
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

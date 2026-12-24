@@ -324,3 +324,7 @@ checks), 2.08 m tall in her 1.89 m capsule. **hurt_bake**: 27 capsules, 25 clips
 it like a cowl rather than lying down her back, as the fold is limited so the two membranes do not cross; and how the titter (2 s) sits
 under her recorded voice in the fight.
 
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

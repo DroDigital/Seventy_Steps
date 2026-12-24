@@ -318,3 +318,8 @@ strangled cry cut short), `slacken` (42, the flesh loosening, wet and quiet), `s
 
 **What I could not judge**: check.py's pictures draw no shading, so the darkening is seen only in the game's own pictures; the seeps
 are laid on a body of 14,000 triangles, so their runs are as fine as its vertices allow (136 at the collar, 106 at the cuffs).
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
