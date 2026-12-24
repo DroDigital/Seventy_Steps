@@ -217,3 +217,8 @@ tale's horror (the narrator's "some unknown loathsomeness").
   aside while the clip carries it (`render/models/modelPose.ts`: a chain bone with an offset of its own is the clip's); a call cut short
   by a blow brings it back to the paw over the blend. Seen in stills and frame strips, not in a played fight.
 - **Motion in play**: frame strips and stills only, no played fight.
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

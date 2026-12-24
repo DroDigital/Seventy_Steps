@@ -31,6 +31,7 @@ PLAN = 'jointed'
 HEIGHT, RADIUS = 1.53, 0.396  # data/bodies.ts: hunched, scale 1.8
 TRIS = (5000, 2500, 1150)  # a jointed standard enemy's budget, its headroom used (docs/CREATURE_MODELS.md, Triangles, 2026-12-05)
 PAGE = 256
+OWN_MATTER = True  # its page's own colour is what the game tones it from (2026-12-24)
 SKINS = ['base']  # (it has no eldritch variant: no `eldritchVariant` in its row, no frames of one)
 SEAMS = {'chest': (0, -1, 0), 'hips': (0, -1, 0), 'armL': (-1, 0, 0), 'armR': (1, 0, 0), 'foreL': (-1, 0, 0), 'foreR': (1, 0, 0),
          'thighL': (-1, 0, 0), 'thighR': (1, 0, 0), 'shinL': (-1, 0, 0), 'shinR': (1, 0, 0)}  # its tubes opened underneath and on the inner limbs

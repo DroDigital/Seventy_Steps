@@ -172,3 +172,8 @@ The torso, generated on its own (§13 of CREATURE_MODELS.md: a try and up to two
 > and a skull-like lipless snout, the mouth closed over long fangs. Symmetrical front-facing pose. Dark, menacing, realistic.
 
 Negative prompt: `wings, tail, coil, legs, feet, hips, snake neck, cartoon, cute, toy, clothing, armour, jewellery, crown, staff, weapon, multiple heads, pedestal, stone base, ground`
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

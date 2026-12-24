@@ -1,42 +1,30 @@
 """
-The ghoul's hide (docs/CREATURE_MODELS.md, "The ghoul", and "The ghoul remade with Tripo"). Remade 2026-12-09: the texture Tripo AI painted on
-the body it made from the tale's words (the rubbery, mould-caked hide mottled olive, ochre and grey-green and pocked dark, the dog face
-paler, the "glaring red eyes", the yellowed teeth of the open maw, the bony claws), found again on the baked mesh as squared by hand
-(ghoul_body.py). Its hue is taken a share of the way to the painted frames' olive (`MATTER`, what its realm tone is measured on: Tripo's is
-a little bluer), its baked highlights drawn in, and the page brought to a little over their mean, as the first ghoul's was (its ink outline is no part of a body). Each
-eye's red is laid again small at its anchor, so it is never lost to the collapse. The eldritch form opens a third eye in the brow, void
-green, and its light seeps from cracks on the hump and shoulders.
+The ghoul's hide (docs/CREATURE_MODELS.md, "The ghoul", and "The ghoul remade with Tripo"): the texture Tripo AI painted on the body it made from the
+tale's words (the rubbery, mould-caked hide mottled olive, ochre and grey-green and pocked dark, the dog face paler, the "glaring red eyes", the yellowed
+teeth, the bony claws), worn as it was made (tripo_page.py; the author, 2026-12-24): the light painted into it is evened and its highlights are held (by
+the moon the raised parts first read white-grey), and no hue of it is changed. Each eye's red is laid again small at its anchor, so it is never lost to
+the collapse. The eldritch form opens a third eye in the brow, void green, and its light seeps from cracks on the hump and shoulders.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
+import tripo_page as page
 import tripo_paint as tp
 
-MATTER = np.array([0.244, 0.22, 0.133])  # the painted frames' mean colour (data/reviewedLook.ts REVIEWED_MATTER: what its realm tone was measured on)
-EXPOSURE = 0.85  # the page's mean brought to this share of it: below the first ghoul's 1.18, as Tripo laid its pale hide on the faces seen and its dark in the folds
-HUE = 0.85  # how far each channel is taken toward the frames' balance of colour
+MIDDLE = 0.185  # the page's middle brightness
 RED = np.array([0xb8, 0x26, 0x18]) / 255  # "glaring red eyes"
 DARK = np.array([0x1a, 0x1a, 0x0e]) / 255
 VOID_GREEN = np.array([0x2b, 0xff, 0xa0]) / 255
-KNEE = 0.14  # Tripo baked its own light into the hide: lumas above this are drawn in (by the moon the raised parts first read white-grey)
-SOFT = 0.2  # the share of each luma above the knee that is kept
 IRIS = 0.016  # each eye's red, laid again at its anchor (m): two texels and more at the head's density
 
 
 def paint(surf, kit, skin, mod, sk):
     body = mod.made_by.made()
     m, p = surf.mask, surf.pos
-    col = np.zeros(p.shape)
-    col[m] = body.colour(p[m])
-    have = col[m].mean(0)
-    balance = (MATTER / tp.luma(MATTER)) / (have / tp.luma(have))
-    col = col * (1.0 + (balance - 1.0) * HUE)
-    lum = tp.luma(col)
-    col = col * (np.where(lum > KNEE, KNEE + (lum - KNEE) * SOFT, lum) / np.maximum(lum, 1e-6))[..., None]
-    col *= (0.82 + 0.24 * surf.ao)[..., None]  # shade in the folds, as a texture of its time carries
-    col = col * (tp.luma(MATTER) * EXPOSURE / max(tp.luma(col[m]).mean(), 1e-6))
+    col, _ = page.worn(surf, lambda q, n: body.colour(q), MIDDLE, knee=1.35, top=2.0)
+    col *= page.shade(surf)
     for name in ('eyeL', 'eyeR'):
         r = np.linalg.norm(p - np.array(mod.ANCHORS[name][1]), axis=-1)
         col = np.where((m & (r < IRIS * 1.8))[..., None], col + (DARK - col) * (0.6 * tp.ramp(IRIS * 1.8, IRIS, r))[..., None], col)

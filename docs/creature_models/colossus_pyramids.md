@@ -176,8 +176,8 @@ The hand generation grew more than five faces and little feet. Its hairy back fo
 fold into the sole and the extra faces disappear under locks sampled from the back. Five separately hinged heads
 grow directly from the pad, in proportions 0.43, 0.91, 1.24, 1.24 and 0.66. Each pair of hooks starts in a mouth.
 The two project at different pitches and times. The wrist shares skin weights with the pad. Both hands lie flat at
-impact and spread apart before the larger muzzle comes down. The mane, pads and smaller heads use the same
-ochre ramp, with dark roots and streaks that follow the locks.
+impact and spread apart before the larger muzzle comes down. The mane, pads and smaller heads used the same
+ochre ramp, with dark roots and streaks that follow the locks (until 2026-12-24: "Its own texture again", at the end).
 
 ### After the second review
 
@@ -239,3 +239,11 @@ as the hammer comes down, then watch the mane when the great head lifts.
 The near and middle levels bend each lock halfway along its length. At the far level a single
 line carries the tip. Motion comes from shared springs along the skeleton. Hairs do not collide
 with one another or cast individual shadows. The offline mesh checker shows the underlying skin.
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the page is Tripo's own textures (`colossus_pyramids_paint.py`): the body's wrinkled hide and matted mane, the hands'
+shaggy back, the feeding heads' golden hair, dark muzzles and teeth. The light painted in is evened, and the three coats, a red brown, an ochre and a gold
+as they came, are balanced to the hands' ochre at one brightness (.40). Put right by "the blue-black chest, belly and inner legs between the locks": the
+hide, a grey brown as it came, goes 0.6 of the way there and is held at .125; it was a bright royal blue. Painted still: the line where hair ends and
+hide begins (the game grows the coat on the ochre: as much of the page grows it as before), the hollow of the face, the wet, the feelers, the hooks.

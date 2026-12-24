@@ -374,3 +374,7 @@ low), not by ear.
 - **Whether the gills should be on the ribs** as the design said. They are at the head's sides, where Tripo put them; Mother
   Hydra's red frills are at her neck, so the two are nearer each other there than the design meant.
 
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

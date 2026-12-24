@@ -206,3 +206,8 @@ in any clip (0.0 cm). Its parts are the head, the jaw, the fore-body, the trunk 
 - **The eye from the front**: a clean frontal is above (2026-12-07). From the investigator's own height, below the brow, the socket's
   lower rim hides part of the iris; it shows the more as the lens rises.
 - **Motion** only in strips and still frames: the heave of its walk and the breaker's weight on the flood I could not see at speed.
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

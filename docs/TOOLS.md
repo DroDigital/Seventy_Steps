@@ -17,6 +17,10 @@ each needs and the doc that explains it.
 - `node tools/creatures/hurt_bake.mjs <id> [more] | --all | --check` (2026-12-07): bakes a creature model's hurt shape (each part's
   capsules through every clip) into `src/data/hurt/shapes/<id>.ts`; rerun after every `build.py` of that creature (`npm run check`
   fails on a stale bake); `--check` only names the stale ones. It prints how far each colossus's parts stand inside its capsule.
+- `python3 -I tools/creatures/repaint.py <id> [more] [--out dir] [--page out.png] [--dry]` (2026-12-24): paints a shipped creature model's page anew from its
+  `creatures/<id>_paint.py` and the Tripo pieces in `build/`, and keeps the skin, the bones and every clip as they are; about 40 s a creature. It writes the
+  record of the self-hit pass and the hurt shape's mark anew with it (their measures do not change). `--out` leaves the shipped file alone and writes the
+  try elsewhere, to be photographed beside it.
 - `python3 -I tools/creatures/reclip.py <id> --clips arrive [--dry] [--no-hit] [--sheet out.png [--frames 0,40,80] [--views q34,front] [--span 4]]`
   (2026-12-23): solves the named clips of a creature's module and writes them into its shipped `.s7m`, new or in the place of the old; the skin, the
   pages and every other clip keep their bytes, so a creature whose Tripo body is not in the repository can be given a clip. Holds them to the seams and the

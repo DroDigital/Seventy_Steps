@@ -150,3 +150,8 @@ Negative prompt: `eyes, eye sockets, nostrils, ears, face, skull, fish, eel, sna
 - [dhole_slime.png](dhole_slime.png): `dhole_slime`, frames 10–72 (loosed on 44)
 - [dhole_tunnel.png](dhole_tunnel.png): `dhole_tunnel`, frames 10–86 (the ridge starts on 48)
 - [dhole_death.png](dhole_death.png): the death, frames 4–80
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

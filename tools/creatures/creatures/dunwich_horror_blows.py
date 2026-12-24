@@ -18,7 +18,7 @@ from keykit import Clip
 
 import dunwich_horror_aim as aiming
 import dunwich_horror_limbs as limbs
-from dunwich_horror_clips import keyed, made
+from dunwich_horror_clips import flung, keyed, made
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = json.load(open(os.path.join(os.path.dirname(HERE), 'build', 'game.json')))['dunwich_horror']['moves']
@@ -51,17 +51,20 @@ def lash(c, b, sk, mod, j, frames):
     first, last = min(frames), max(frames)
     rest_t, rest_r = np.asarray(b[f'trunk{j}'], float), np.asarray(b[f'reach{j}'], float)
     keys = [(0, rest_t, rest_r), (max(1, first - 18), rest_t, rest_r), (first - 7, rest_t + [30.0, -25.0, -14.0, 0.0], rest_r * 1.25)]
-    near = None
-    for f, target in sorted(frames.items()):
-        near = aiming.aim(sk, mod, c.at(f), j, target, near)
-        keys.append((f, near[0], np.array([near[1]])))
+    for f, (turned, drawn, _) in sorted(aiming.path(sk, mod, c, j, frames).items()):
+        keys.append((f, turned, np.array([drawn])))
     keys += [(last + 8, rest_t + [-12.0, 8.0, 10.0, 0.0], rest_r * 1.1), (min(c.frames - 1, last + 26), rest_t, rest_r), (c.frames, rest_t, rest_r)]
     for f, t, st in keys:
         c.key(f, **{f'trunk{j}': t, f'reach{j}': st})
+    for f, much in ((first - 16, 0.0), (first - 4, 1.0), (last + 2, 1.0), (min(c.frames - 1, last + 18), 0.0)):  # (while it strikes the others give way to it: limbs.clear_trunks)
+        c.key(f, **{f'lead{j}': [much]})
     c.key(first - 7, **{f'maw{j}': [0.1]})
     c.key(first, **{f'maw{j}': [1.0]})
     c.key(last + 10, **{f'maw{j}': [0.3]})
     return c
+
+
+HOLDS = 14.0  # degrees of the arc a trunk that is striking keeps from the next
 
 
 def ropes(sk, mod):
@@ -71,13 +74,16 @@ def ropes(sk, mod):
     c, m = blow('dunwich_ropes', b)
     keyed(c, b, lean=[(30, (2.0, -9.0, -2.0)), (46, (3.0, 0.0, 0.0)), (54, (2.0, 9.0, 2.0)), (72, (0.0, 2.0, 0.0))])
     a, z = m['hit']['window']
-    side = {}  # which trunk covers each frame of the window: the one along the flank nearest the arc then
+    side, best = {}, None  # which trunk covers each frame of the window: the one along the flank nearest the arc then, the last to strike a little before the next
     for f in range(a, z + 1):
         th = arc_at(m, f)
-        best = min(range(limbs.NTRUNKS), key=lambda j: abs(_arc_of(j) - th))
+        best = min(range(limbs.NTRUNKS), key=lambda j: abs(_arc_of(j) - th) - HOLDS * (j == best))
         side.setdefault(best, {})[f] = aiming.toward(th, 8.8, 2.0)
     for j, frames in side.items():
         lash(c, b, sk, mod, j, frames)
+    flung(c, b, of=[j for j in range(limbs.NTRUNKS) if j not in side], trunk=[(28, (12.0, -20.0, -8.0, 0.0)), (46, (-4.0, 22.0, 12.0, 0.0)), (62, (2.0, 6.0, -5.0, 0.0))],
+          maw=[(28, [-0.3]), (46, [0.4]), (68, [0.0])])
+    keyed(c, b, look=[(28, (2.0, -14.0, -4.0)), (48, (-4.0, 4.0, 0.0)), (58, (-2.0, 14.0, 4.0)), (74, (0.0, 3.0, 0.0))], gape=[(30, [0.0]), (46, [18.0]), (66, [4.0])], brow=[(30, [5.0]), (46, [-6.0])])
     return made(c, toss=0.8, calm=(a - 2, z + 2))
 
 
@@ -115,6 +121,9 @@ def tread(sk, mod):
         g = np.array(limbs.LEGS[i]['ground'], float)
         _stamp(c, i, 8, 37, g + limbs.LEGS[i]['out'] * out, 1.3)
         _home(c, i, 44, 56, 0.3)
+    flung(c, b, trunk=[(22, (20.0, -12.0, -14.0, 0.0)), (34, (-10.0, 14.0, 14.0, 0.0)), (44, (3.0, -3.0, -5.0, 0.0))], reach=[(22, [0.06]), (36, [0.12]), (48, [0.0])],
+          maw=[(20, [-0.4]), (35, [0.5]), (48, [0.0])], flurry=6)
+    keyed(c, b, look=[(24, (-7.0, 0.0, 0.0)), (39, (9.0, 0.0, 0.0)), (50, (2.0, 0.0, 0.0))], gape=[(22, [0.0]), (36, [16.0]), (50, [2.0])], brow=[(24, [-6.0]), (38, [7.0])])
     c.mark(**{f'sole{i}': 37 for i in limbs.FORE})
     return made(c)
 
@@ -134,6 +143,9 @@ def tread_2(sk, mod):
         g = np.array(limbs.LEGS[i]['ground'], float)
         _stamp(c, i, 6, 24, g + limbs.LEGS[i]['out'] * 0.4 + [0.0, 0.0, 1.2], 0.8)
         _home(c, i, 40, 62, 0.35)
+    flung(c, b, trunk=[(10, (12.0, -16.0, -10.0, 0.0)), (22, (-8.0, 20.0, 12.0, 0.0)), (36, (4.0, 4.0, -6.0, 0.0)), (56, (1.0, 0.0, 0.0, 0.0))],
+          reach=[(22, [0.14]), (44, [0.02])], maw=[(10, [-0.3]), (22, [0.5]), (44, [0.0])], flurry=7)
+    keyed(c, b, look=[(12, (-4.0, 0.0, 0.0)), (26, (-12.0, 0.0, 0.0)), (40, (-6.0, 0.0, 0.0))], gape=[(10, [2.0]), (22, [20.0]), (40, [6.0])], brow=[(20, [8.0]), (44, [0.0])])
     c.mark(**{'sole0': 23, f'sole1': 24, f'sole{limbs.OUTER - 1}': 24})
     return made(c)
 
@@ -176,14 +188,11 @@ def crash(sk, mod):
     def tuck(f):
         return min(_ramp(40, 45, f), 1.0 - _ramp(62, 68, f))
     _all_legs(c, lift_at, tuck)
-    for j in range(limbs.NTRUNKS):
-        rest = np.asarray(b[f'trunk{j}'], float)
-        c.key(0, **{f'trunk{j}': rest})
-        c.key(40, **{f'trunk{j}': rest + [18.0, -28.0, -6.0, 0.0]})
-        c.key(60, **{f'trunk{j}': rest + [22.0, -34.0, -10.0, 0.0]})
-        c.key(72, **{f'trunk{j}': rest + [-14.0, 22.0, 18.0, 0.0]})
-        c.key(92, **{f'trunk{j}': rest})
-        c.key(c.frames, **{f'trunk{j}': rest})
+    flung(c, b, trunk=[(24, (-8.0, 8.0, 10.0, 0.0)), (38, (18.0, -28.0, -6.0, 0.0)), (56, (24.0, -34.0, -14.0, 0.0)), (70, (-16.0, 22.0, 20.0, 0.0)), (82, (5.0, -6.0, -8.0, 0.0)),
+                       (94, (0.0, 0.0, 0.0, 0.0))], reach=[(24, [-0.10]), (46, [0.12]), (70, [0.20]), (90, [0.0])],
+          maw=[(26, [-0.5]), (44, [0.3]), (68, [0.5]), (90, [0.0])])
+    keyed(c, b, look=[(30, (6.0, 0.0, 0.0)), (46, (-12.0, 0.0, 0.0)), (64, (-8.0, 0.0, 0.0)), (74, (10.0, 0.0, 0.0)), (90, (0.0, 0.0, 0.0))], gape=[(34, [0.0]), (46, [26.0]), (66, [22.0]), (84, [4.0])],
+          brow=[(30, [6.0]), (46, [-8.0]), (74, [8.0])])
     c.mark(**{f'sole{i}': z for i in range(limbs.NLEGS)})
     return made(c)
 
@@ -206,9 +215,9 @@ def furrow(sk, mod):
     def tuck(f):
         return min(_ramp(19, 25, f), 1.0 - _ramp(w - 4, w, f))
     _all_legs(c, lift_at, tuck)
-    for j in range(limbs.NTRUNKS):
-        rest = np.asarray(b[f'trunk{j}'], float)
-        keyed(c, b, **{f'trunk{j}': [(20, (24.0, 0.0, -10.0, 0.0)), (w + 2, (-18.0, 0.0, 16.0, 0.0)), (54, (-4.0, 0.0, 4.0, 0.0))]})
+    flung(c, b, trunk=[(17, (26.0, -10.0, -14.0, 0.0)), (w, (-18.0, 12.0, 18.0, 0.0)), (46, (6.0, -4.0, -8.0, 0.0)), (60, (-2.0, 0.0, 3.0, 0.0))],
+          reach=[(18, [0.10]), (w + 2, [0.16]), (54, [0.0])], maw=[(16, [-0.4]), (w, [0.5]), (56, [0.0])])
+    keyed(c, b, look=[(20, (-9.0, 0.0, 0.0)), (w + 3, (12.0, 0.0, 0.0)), (54, (2.0, 0.0, 0.0))], gape=[(18, [2.0]), (w, [22.0]), (56, [2.0])], brow=[(20, [-7.0]), (w + 2, [8.0]), (54, [0.0])])
     c.mark(**{f'sole{i}': w for i in range(limbs.NLEGS)})
     return made(c)
 
@@ -222,9 +231,8 @@ def cry(sk, mod):
     keyed(c, b, lean=[(20, (-9.0, 0.0, 0.0)), (s1 + 6, (-8.0, 0.0, 0.0)), (64, (-2.0, 0.0, 0.0))], lift=[(20, (0.0, 0.3, 0.0)), (s1 + 6, (0.0, 0.25, 0.0))],
           gape=[(s0 - 2, [24.0]), (s1 + 4, [20.0]), (s1 + 16, [4.0])], look=[(20, (-12.0, 0.0, 0.0)), (s1 + 6, (-10.0, 0.0, 0.0))], brow=[(s0, [10.0])],
           morph_gather=[(20, [0.8]), (s1 + 6, [0.7]), (66, [0.0])], morph_gape=[(s0 - 2, [1.0]), (s1 + 4, [0.9]), (s1 + 16, [0.0])])
-    for j in range(limbs.NTRUNKS):
-        keyed(c, b, **{f'trunk{j}': [(22, (34.0, 0.0, -22.0, 0.0)), (s1 + 4, (30.0, 0.0, -18.0, 0.0)), (64, (4.0, 0.0, -2.0, 0.0))],
-                       f'maw{j}': [(s0 - 4, [0.5]), (s1 + 4, [0.5]), (s1 + 18, [0.0])]})
+    flung(c, b, trunk=[(10, (-8.0, 0.0, 10.0, 0.0)), (20, (36.0, 8.0, -22.0, 0.0)), ((s0 + s1) // 2, (28.0, -8.0, -14.0, 8.0)), (s1 + 2, (32.0, 4.0, -20.0, 0.0)),
+                       (62, (3.0, 0.0, -2.0, 0.0))], reach=[(20, [0.18]), (s1 + 2, [0.16]), (62, [0.0])], maw=[(8, [-0.3]), (s0 - 5, [0.5]), (s1 + 3, [0.5]), (s1 + 16, [0.0])])
     c.mark(cry=s0)
     return made(c, toss=1.4, maws=0.3)
 
@@ -237,11 +245,10 @@ def rush(sk, mod):
     a, z = m['hit']['window']
     keyed(c, b, lean=[(24, (-5.0, 0.0, 0.0)), (a + 3, (8.0, 0.0, 0.0)), (z + 6, (4.0, 0.0, 0.0))], lift=[(24, (0.0, 0.1, -0.3)), (a + 3, (0.0, -0.1, 0.9)), (z + 8, (0.0, -0.05, 0.6))],
           morph_gather=[(24, [0.8]), (a, [0.0])], morph_spread=[(a - 1, [0.0]), (a + 4, [0.7]), (z + 12, [0.1])])
-    for j in range(limbs.NTRUNKS):
-        if j in (R['trunkL0'], R['trunkR0']):
-            continue
-        keyed(c, b, **{f'trunk{j}': [(24, (8.0, 30.0, -10.0, 0.0)), (z, (0.0, 34.0, -6.0, 0.0)), (z + 20, (0.0, 8.0, 0.0, 0.0))],
-                       f'maw{j}': [(a - 4, [-0.4]), (a + 1, [0.5]), (z + 10, [0.0])]})
+    flung(c, b, of=[j for j in range(limbs.NTRUNKS) if j not in (R['trunkL0'], R['trunkR0'])], flurry=5,
+          trunk=[(20, (10.0, -18.0, -12.0, 0.0)), (a, (0.0, 32.0, 6.0, 0.0)), (z, (2.0, 26.0, -8.0, 0.0)), (z + 18, (0.0, 4.0, 2.0, 0.0))],
+          reach=[(20, [-0.05]), (a, [0.18]), (z + 14, [0.0])], maw=[(a - 7, [-0.4]), (a - 1, [0.5]), (z + 8, [0.0])])
+    keyed(c, b, look=[(22, (6.0, 0.0, 0.0)), (a + 2, (-10.0, 0.0, 0.0)), (z + 8, (-3.0, 0.0, 0.0))], gape=[(a - 6, [0.0]), (a + 1, [24.0]), (z + 10, [4.0])], brow=[(22, [5.0]), (a + 2, [-7.0])])
     mid = (a + z) // 2
     lash(c, b, sk, mod, R['trunkR0'], {f: aiming.toward(arc_at(m, f), 7.2, 2.2) for f in range(a, mid + 1)})
     lash(c, b, sk, mod, R['trunkL0'], {f: aiming.toward(arc_at(m, f), 7.2, 2.2) for f in range(mid, z + 1)})
@@ -256,10 +263,9 @@ def foetor(sk, mod):
     w = m['cloud']['frame']
     keyed(c, b, lean=[(30, (-4.0, 0.0, 0.0)), (w + 2, (5.0, 0.0, 0.0)), (66, (2.0, 0.0, 0.0))], lift=[(30, (0.0, 0.2, 0.0)), (w + 2, (0.0, -0.2, 0.0))],
           morph_gather=[(30, [0.9]), (w, [0.0])], morph_spread=[(w - 2, [0.0]), (w + 3, [0.8]), (70, [0.1])])
-    for j in range(limbs.NTRUNKS):
-        keyed(c, b, **{f'trunk{j}': [(28, (-12.0, 24.0, 6.0, 0.0)), (w + 2, (-18.0, 30.0, -6.0, 0.0)), (70, (-6.0, 8.0, 0.0, 0.0))],
-                       f'reach{j}': [(w - 2, [0.0]), (w + 3, [0.25]), (70, [0.05])],
-                       f'maw{j}': [(w - 6, [-0.5]), (w + 1, [0.5]), (64, [0.4]), (78, [0.0])]})
+    flung(c, b, trunk=[(26, (10.0, -10.0, 14.0, 0.0)), (w, (-14.0, 26.0, -8.0, 0.0)), (54, (-8.0, 14.0, 6.0, 6.0)), (70, (-3.0, 5.0, 0.0, 0.0))],
+          reach=[(26, [-0.10]), (w + 1, [0.25]), (70, [0.03])], maw=[(w - 9, [-0.5]), (w - 1, [0.5]), (62, [0.4]), (76, [0.0])])
+    keyed(c, b, look=[(28, (6.0, 0.0, 0.0)), (w + 4, (-11.0, 0.0, 0.0)), (66, (-3.0, 0.0, 0.0))], gape=[(28, [0.0]), (w + 1, [28.0]), (60, [18.0]), (76, [2.0])], brow=[(28, [8.0]), (w + 2, [-8.0]), (66, [0.0])])
     c.mark(foetor=w)
     return made(c, toss=1.3, maws=0.4)
 
@@ -274,6 +280,9 @@ def suck(sk, mod):
           morph_slump=[(a, [0.3]), (z + 8, [0.2])])
     for j, th in ((R['trunkR0'], 14.0), (R['trunkL0'], -14.0)):
         lash(c, b, sk, mod, j, {f: aiming.toward(th, 4.3, 1.6) for f in range(a - 1, z + 2)})
+    flung(c, b, of=[j for j in range(limbs.NTRUNKS) if j not in (R['trunkL0'], R['trunkR0'])],
+          trunk=[(24, (14.0, -12.0, -10.0, 0.0)), (a, (-6.0, 16.0, 10.0, 0.0)), (z + 8, (-3.0, 8.0, -6.0, 0.0)), (72, (0.0, 0.0, 2.0, 0.0))], maw=[(24, [-0.3]), (a, [0.4]), (72, [0.0])])
+    keyed(c, b, look=[(24, (-4.0, 0.0, 0.0)), (a + 2, (6.0, 0.0, 0.0)), (z + 8, (4.0, 5.0, 3.0)), (72, (0.0, 0.0, 0.0))], gape=[(24, [2.0]), (a, [14.0]), (70, [2.0])])
     return made(c, toss=0.8, calm=(a - 2, z + 2))
 
 

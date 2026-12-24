@@ -145,3 +145,10 @@ sci-fi, sword, staff, shield, stone base, pedestal, cartoon, cute`
 - **Open notes for the author's eye**: `mummy_swipe`/`mummy_swipe_2` hit arcs are `[65, -55]`/`[-60, 60]` matching the right-then-left arm
   order in `by` (`armR` then `armL`); `clavicleL/R` ride in `PARTS['body']` so `armL/R` sever cleanly at the upper shoulder outside the chest
   capsule; `death` self-hit check is advisory (`clear`).
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the page is Tripo's own texture (`hybrid_mummy_paint.py`, `tripo_page.worn`): the tea-stained linen with the dark between
+its bands, the green-black hide and the yellow teeth of the crocodile, the cracked gold of the collar; the hanging strips wear the linen they hang beside.
+Its light is evened, its middle held at .27; no hue of it is changed. Painted still: the pitch at the neck where the head is joined on (laid half over
+Tripo's own), the black sockets, and the clay jar.

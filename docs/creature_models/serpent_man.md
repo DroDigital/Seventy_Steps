@@ -115,3 +115,8 @@ Negative prompt: `tail, lizard tail, reptile tail, snake tail, tail on the groun
 - [serpent_man_turn_moon.png](serpent_man_turn_moon.png), [serpent_man_strike.png](serpent_man_strike.png) (`valusia_nip`, `valusia_weave --volumes`)
 - [serpent_man_eldritch_turn_moon.png](serpent_man_eldritch_turn_moon.png), [serpent_man_eldritch_strike.png](serpent_man_eldritch_strike.png)
   (`--variant eldritch`: `valusia_nip`, `valusia_butt --volumes`)
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

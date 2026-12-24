@@ -299,3 +299,8 @@ By moon and by lantern under the Dreamlands' sky, beside its sprite; each blow a
 effects; the change of phase and its end. (The dark blocks behind are the arena's own.)
 
 ![A Great One in the running game](great_ones_game.png)
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

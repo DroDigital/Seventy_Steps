@@ -16,17 +16,16 @@ import numpy as np
 import dunwich_horror_limbs as limbs
 from dunwich_horror_morphs import MORPHS
 
-TRUNK_REST = (-6.0, 0.0, 22.0, 0.0)  # each trunk carried: (lift, swing, curl, roll) degrees: held out from the flank, hung at its end
+TRUNK_REST = (0.0, 0.0, 0.0, 0.0)  # each trunk carried as it lies at rest (dunwich_horror_rig.py), no two alike: (lift, swing, curl, roll) degrees past that
 MAW_HALF = 0.5  # each maw carried half open
 MAW_SHUT, MAW_OPEN = 0.38, 1.22  # its lip's swell shut and wide open
 FAN_IN = 0.12  # what a shut foot loses of its breadth (the fan itself keeps limbs.SHUT of its)
 TOSS = 6.5  # degrees each trunk's bone writhes
 EASE = 12  # frames a clip that does not loop eases its life in, and out
 
-WAVE = 0.8  # of a cycle, the phase from the foremost leg to the hindmost: under one wave along it, so no leg treads on the next
-_Z = np.array([leg['ground'][2] for leg in limbs.LEGS])  # (one wave along it, the inner legs in it by where they stand)
-PHASE = np.array([(WAVE * (_Z.max() - z) / (_Z.max() - _Z.min()) + (0.5 if leg['side'] == 'R' else 0.0)) % 1.0
-                  for z, leg in zip(_Z, limbs.LEGS)])
+# each leg's place in the creep, a share of the cycle: a wave from front to back along each side, the right half a wave from the left, and each leg let
+# off it by as little as keeps its fan from treading on the next one's as they pass (walking, running and turning; found by search, 2026-12-24)
+PHASE = np.array([0.00, 0.16, 0.16, 0.37, 0.54, 0.53, 0.60, 0.17, 0.11, 0.91, 0.69, 0.78, 0.03, 0.28, 0.38, 0.56, 0.07, 0.94, 0.92, 0.89])
 
 
 def carried():
@@ -39,6 +38,9 @@ def carried():
         b[f'tw{j}'] = np.zeros(2 * limbs.TRUNK_BONES)
         b[f'reach{j}'] = np.ones(1)
         b[f'maw{j}'] = np.array([MAW_HALF])
+        b[f'lead{j}'] = np.zeros(1)
+    for k in range(limbs.NROPES):
+        b[f'rope{k}'] = np.zeros(2 * limbs.ROPE_BONES)
     for name in MORPHS:
         b['morph_' + name] = np.zeros(1)
     return b
@@ -87,6 +89,9 @@ def life(c, amount=1.0, toss=1.0, maws=1.0, calm=None):
             ch.add(f'trunk{j}', np.array([5.0 * sin(tau * n2 * u + p1), 4.0 * sin(tau * n1 * u + p2), 0.0, 6.0 * sin(tau * n1 * u + p1 + 1.0)]) * t)
             nm = turns(70 + 11 * ((j * 7) % 6))
             ch.add(f'maw{j}', [0.5 * sin(tau * nm * u + 2.9 * j) * e * maws])
+        for k in range(limbs.NROPES):  # the loose ropes feel about them, each in its own time
+            n1, n2 = turns(80 + 11 * (k % 4)), turns(110 + 13 * (k % 5))
+            ch.add(f'rope{k}', np.array([[10.0 * sin(tau * n1 * u + 2.1 * k - 0.9 * i), 9.0 * sin(tau * n2 * u + 1.3 * k - 0.8 * i)] for i in range(limbs.ROPE_BONES)]).ravel() * e * toss)
         nq = turns(90)
         ch.add('morph_quiver', [0.8 * sin(tau * nq * u) * e])
         ch.add('morph_quiver2', [0.8 * cos(tau * nq * u) * e])
@@ -135,10 +140,10 @@ def tread(i, v, duty, stride, angle, lift):
     return np.array([g[0] * ca + g[2] * sa, up, -g[0] * sa + g[2] * ca + dz]), _shut(s) if v >= duty else 0.0
 
 
-def gait(c, duty, lift, angle=0.0, sway=1.0):
+def gait(c, duty, lift, angle=0.0, sway=1.0, wide=None):
     """The creep laid on clip `c` (a loop: its `stride` metres a cycle ahead, or `angle` radians a cycle round to its left): each leg
     by its phase, its landing marked (its sole's anchor: render/models/modelSteps.ts lays a print, raises dust and is heard there) and,
-    walking, its stance planted (keykit's check: nothing slides)."""
+    walking, its stance planted (keykit's check: nothing slides). `wide`: how many metres further out than at rest a leg treads, by leg."""
     F = c.frames
 
     def layer(f, ch):
@@ -146,7 +151,7 @@ def gait(c, duty, lift, angle=0.0, sway=1.0):
         for i in range(limbs.NLEGS):
             v = (u - PHASE[i]) % 1.0
             p, s = tread(i, v, duty, c.stride if not angle else 0.0, angle, lift)
-            ch[f'sole{i}'] = p
+            ch[f'sole{i}'] = p + limbs.LEGS[i]['out'] * (wide or {}).get(i, 0.0)
             ch[f'shut{i}'] = np.array([s])
         ch.add('lift', np.array([0.0, -0.04 * cos(2 * tau * u), 0.0]) * sway)
         ch.add('lean', np.array([3.0, 0.0, 1.2 * sin(tau * u)]) * sway if not angle else np.array([0.0, 2.0, 1.2 * sin(tau * u)]) * sway)

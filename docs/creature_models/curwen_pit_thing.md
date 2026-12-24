@@ -189,3 +189,8 @@ moon its dark grey goes deep blue (the page itself is a near-neutral dark grey, 
 in Curwen's pit room in the dungeon (only the arena and the shots' world were seen); the long limb's soft end as the game swings it
 (`CHAINS`: the shots hold no spring); the treatment's sink at death (`move: y -0.5`) takes the well's lip down with the body; the three
 painted eyes are small at the game's resolution (a few pixels each), the pressed-back hollows of Tripo's two eyes still read as sockets.
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

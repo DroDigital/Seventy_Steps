@@ -202,3 +202,8 @@ hip. Under the moon the brass of the hilt and the satchel's buckle catch a few w
 **What I could not judge**: whether the satchel at his right hip (where Tripo put it, not the sheet's left) reads wrong to the author;
 whether the salts' eleven grains read as salts and not as sparks at a distance; how the coat's skirts swing in the game's cloth when
 he kneels.
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

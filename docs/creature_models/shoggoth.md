@@ -426,3 +426,8 @@ mouths at fighting distance in the cave's dark; and how the piping (1.9 s) sits 
 bubbles, faintly self-luminous, and with myriads of temporary eyes forming and unforming". What the dark gives back is low and spread, with
 no eye open in it; they open one after another, from the floor to the crest; it heaves itself up behind them till it fills the picture,
 comes on in three surges with its limbs poured out along the walls, and pipes from every mouth.
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

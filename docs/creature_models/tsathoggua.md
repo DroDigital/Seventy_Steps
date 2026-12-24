@@ -111,7 +111,7 @@ swelling before the jaw drops on each, the cheeks filling, the lids half down (`
 burst. The ears move through every clip (`tsathoggua_twitch.py`): drowsing, each flicks back on its own now and then, the
 right a beat after the left; they lie flat back over the windup of every blow and prick forward as it goes; they droop out to the
 sides as it slumbers and rise forward as it wakes. It dies spreading, the lids shutting left then right, the ears falling out
-slack. The paint is Tripo's texture (the shaggy black fur, the warty belly)
+slack. The paint, as first built (now "Its own texture again", at the end), was Tripo's texture (the shaggy black fur, the warty belly)
 drawn toward a black-brown, the throat and belly a little paler, the mouth's lining and the tongue a dark wet red
 (`tsathoggua_paint.py`). No gore: its death is its own. `check.py` is clean.
 
@@ -134,3 +134,10 @@ task `01a28a53-0ee7-767d-9d0f-f60d06696501`, model `01a28a54-8b36-7e26-89a8-8997
 > with raised veins and a few folds, the rim ragged. Thick, solid, upright, the base cut off flat. Dark, realistic.
 
 Negative prompt: `head, face, body, two ears, pair, rabbit, cat, elf, cartoon, cute, toy, earring, jewellery, pedestal, base, stand`
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the page is Tripo's own textures (`tsathoggua_paint.py`, `tripo_page.worn`): the shaggy fur lock by lock, the warts of the
+belly and throat, the claws, the dull pale eyes under their lids. The light painted in is evened a little and its middle held at .14; the ears, a
+blue black as they came, are balanced to the body. Put right by "black-brown": the fur goes a third of the way there; the belly's grey-green, which fits,
+is left. He was one flat mauve brown before. Painted still: the mouth's lining and the tongue. No glow.

@@ -212,7 +212,7 @@ triangles, a standard enemy's budget; never Tripo's Smart Mesh):
    make about 200 loops in the surface, and a collapse can take no triangle off a loop, so it stalled at 2,382 triangles. That level is
    voxel-remeshed (2.2 cm) first, then collapsed to 1,150; its corners take the page's uv where they lie on the finer level. Only a
    level that stalls is closed (`ACROSS_SEAMS = (2,)`); the rats' far level collapses as before.
-3. **The page** (`cthulhu_cultist_paint.py`): Tripo's texture found again on the baked mesh; what it left a living pink of bare skin is
+3. **The page** (as first remade; now "Its own texture again", at the end): Tripo's texture found again on the baked mesh; what it left a living pink of bare skin is
    taken most of the way to the morass's grey; the whole page brought to the painted frames' mean, as the clay body's was, so its realm
    tone is unchanged.
 4. **The clips** are the clay body's (the same files, names and strike frames), with three mends for a body whose thighs are thicker with
@@ -297,3 +297,10 @@ Its back at rest and with the curtain lifted 25°; the head bowed, before and no
 ![the back under the curtain](cthulhu_cultist_tripo_back.png) ![the locks with the head bowed](cthulhu_cultist_tripo_locks.png)
 
 **What still falls short**: the eyes do not read beyond about 3 m (a pixel or two in the game's frame; no glint, the tale gives none).
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the page is Tripo's own texture (`cthulhu_cultist_paint.py`, `tripo_page.worn`): the mud caked and cracked on a man's
+flesh, the matted hair, the open screaming mouth. Its light is evened, its middle held at .15. Put right by the morass he comes from: what Tripo left a clean
+living pink goes 0.45 of the way to the mud's grey, and the orange of a fire it painted on him goes with it, for the game lights him. Painted still: the
+sooted sockets, the pale eyes, and the back under the hair where Tripo's locks lay. Its colour is now its page's own (`OWN_MATTER`).
