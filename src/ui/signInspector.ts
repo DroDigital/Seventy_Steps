@@ -5,7 +5,7 @@
  * the mouse; the picture stays while the lines are about the same thing.
  */
 
-import { grouped, story, t } from '../core/i18n';
+import { grouped, percentSign, story, t } from '../core/i18n';
 import { PLAYER_MOVES } from '../data/moves';
 import { GUN, LEVELS, REINFORCE, UPGRADES, type LevelId, type UpgradeId } from '../data/tuning';
 import { WEAPONS, type WeaponId } from '../data/weapons';
@@ -22,7 +22,7 @@ import { keyed } from './keyCaps';
 import { chips, type Chip } from './menuChips';
 import { reducedMotion } from './menuFx';
 import { item, showArt, type LeafArt } from './leafArt';
-import { ACCENT, BAD, GOOD, box, el } from './menuParts';
+import { ACCENT, BAD, GOOD, box, el, fades, titled } from './menuParts';
 
 export interface InspectBar {
   label: string;
@@ -81,7 +81,7 @@ export function bodyInspect(g: Game, id: LevelId, bought: number, full: boolean)
     bars: [
       { label: t('stat.health'), before: hp0, after: hp1, max: Math.round(healthAt(LEVELS.vigour.max) * hb), color: BAR_COLOR.health },
       { label: t('stat.stamina'), before: st0, after: st1, max: Math.round(staminaAt(LEVELS.endurance.max) * sb), color: BAR_COLOR.stamina },
-      { label: t('stat.damage'), before: m0, after: m1, max: Math.round((mightAt(LEVELS.might.max) - 1) * 100), color: BAR_COLOR.might, prefix: '+', suffix: '%' },
+      { label: t('stat.damage'), before: m0, after: m1, max: Math.round((mightAt(LEVELS.might.max) - 1) * 100), color: BAR_COLOR.might, prefix: '+', suffix: percentSign() },
     ],
     note: full ? t('sign.grown', { name: levelName(id) }) : levelGain(id, bought, hb, sb),
   };
@@ -99,9 +99,9 @@ export function mindInspect(g: Game, id: UpgradeId, level: number, full: boolean
     art: id === 'draught' ? item('laudanum') : { kind: 'figure', weapon: g.player.weapon },
     bars: [
       id === 'resolve'
-        ? { label: upgradeName(id), before: res0, after: res1, max: Math.round(u.max * (u.resist ?? 0.1) * 100), color: BAR_COLOR.sanity, suffix: '%' }
+        ? { label: upgradeName(id), before: res0, after: res1, max: Math.round(u.max * (u.resist ?? 0.1) * 100), color: BAR_COLOR.sanity, suffix: percentSign() }
         : { label: upgradeName(id), before: dos0, after: dos1, max: Math.max(dos1, 6), color: BAR_COLOR.stamina },
-      { label: t('sign.insightLabel'), before: g.mind.insight, after: can ? g.mind.insight - u.cost : g.mind.insight, max: Math.max(g.mind.insight, u.cost, 12), color: BAR_COLOR.insight },
+      { label: titled(t('sign.insightLabel')), before: g.mind.insight, after: can ? g.mind.insight - u.cost : g.mind.insight, max: Math.max(g.mind.insight, u.cost, 12), color: BAR_COLOR.insight },
     ],
     note: full ? t('sign.grown', { name: upgradeName(id) }) : gainText,
     warning: warning || undefined,
@@ -165,7 +165,7 @@ function statLine(parent: HTMLElement, b: InspectBar): void {
 }
 
 /** What a leaf says under (or beside) its picture. */
-export function leafWords(pane: HTMLElement, spec: InspectSpec): void {
+function leafWords(pane: HTMLElement, spec: InspectSpec): void {
   if (spec.kicker) box(pane, 'kicker', spec.kicker);
   if (spec.title) el(pane, 'h2', spec.title);
   if (spec.subtitle) box(pane, 'under', spec.subtitle);
@@ -191,6 +191,9 @@ export function leafWords(pane: HTMLElement, spec: InspectSpec): void {
 export function createInspector(parent: HTMLElement, list: HTMLElement, fallback: InspectSpec, beside = false): HTMLElement {
   const pane = box(parent, `sanctuary-inspector${beside ? ' beside' : ''}`);
   const [art, says] = [box(pane, 'art'), box(pane, 'says')];
+  const reads = beside ? says : pane; // what turns where the leaf is longer than it shows (menuKit's `readOn`)
+  reads.dataset.reads = '';
+  const more = fades(reads);
   let current: InspectSpec | null = null;
   const draw = (spec: InspectSpec): void => {
     if (spec === current) return;
@@ -199,7 +202,8 @@ export function createInspector(parent: HTMLElement, list: HTMLElement, fallback
     showArt(art, spec.art);
     says.replaceChildren();
     leafWords(says, spec);
-    pane.scrollTop = says.scrollTop = 0;
+    reads.scrollTop = 0;
+    more();
     if (!first && !reducedMotion() && typeof says.animate === 'function') says.animate([{ opacity: 0.35, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 170, easing: 'ease-out' });
   };
   const inspectFrom = (target: EventTarget | null): void => {

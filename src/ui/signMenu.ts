@@ -110,11 +110,11 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
       const can = !full && g.mind.insight >= u.cost;
       const shut = can ? closedBy(g.mind.insight, u.cost, read) : [];
       const costs = shut.length ? t(shut.length === 1 ? 'sign.shuts1' : 'sign.shutsN', { cost: u.cost, list: listed(shut, 3) }) : '';
-      const b = option(panel, upgradeName(id), () => (buyUpgrade(g, id), afterPurchase(`mind:${id}`)), can, full ? t('sign.grown', { name: upgradeName(id) }) : t('sign.noInsight', { cost: u.cost, have: g.mind.insight }), costs);
+      const b = option(panel, upgradeName(id), () => (buyUpgrade(g, id), afterPurchase(`mind:${id}`)), can, full ? t('sign.grown', { name: upgradeName(id) }) : t('sign.noInsight', { cost: u.cost, have: g.mind.insight }));
       b.dataset.ignite = `mind:${id}`;
       count(b, level, u.max);
       withSign(b, LEVEL_SIGN[id]);
-      const list: Chip[] = [{ text: GAINS()[id], tone: 'good' }];
+      const list: Chip[] = full ? [] : [{ text: GAINS()[id], tone: 'good' }];
       if (shut.length) list.push({ text: shut.length === 1 ? t('sign.shutsChip1') : t('sign.shutsChipN', { n: shut.length }), tone: 'bad' });
       chips(b, list);
       meter(b, level / u.max);
@@ -177,10 +177,10 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
   }
 
   /** What stands over the tabs, whichever is open: a stone that does more than its fellows. */
-  const pinned = (panel: HTMLElement, name: string): HTMLElement => {
+  const pinned = (panel: HTMLElement, name = ''): HTMLElement => {
     const place = box(panel, 'call');
     place.dataset.pin = '';
-    heading(place, name);
+    if (name) heading(place, name);
     return place;
   };
 
@@ -201,7 +201,7 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
     ]);
     if (!__DEMO__ && courtEndings(g, ow.sign).length) box(pinned(panel, t('sign.court')), 'prose', t('sign.courtLine'));
     if (here?.dream) {
-      const place = pinned(panel, t('sign.sleeper'));
+      const place = pinned(panel); // (the page bears the stone's own name already)
       if (descentOpen(g) && g.demo) box(place, 'fine', t('demo.closed'));
       else if (descentOpen(g)) withSign(button(place, t('sign.descend'), () => (close(), go(t('sign.descendCard'), () => dream(g), story(DESCENT_LINE)))), 'steps');
       else box(place, 'fine', t('sign.stairShut'));

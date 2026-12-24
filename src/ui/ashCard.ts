@@ -55,7 +55,7 @@ export function createAshCard(stage: HTMLElement, words: CardWords, seed: number
     (c as unknown as { letterSpacing: string }).letterSpacing = words.telegram ? '1px' : '0px';
     let [y, line] = [32, ''];
     const out: string[] = [];
-    for (const word of words.body.split(/\s+/)) {
+    for (const word of words.body.split(/[^\S\u00A0]+/)) {
       const t = line ? `${line} ${word}` : word;
       if (c.measureText(t).width > width && line) {
         out.push(line);

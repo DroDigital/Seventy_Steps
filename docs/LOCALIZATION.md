@@ -13,8 +13,9 @@ Two lookups, both in `core/i18n.ts`:
   `es.ts` are typed `Record<Key, string>`, so a line added to English **fails their compile** until it is translated. Some areas keep
   their lines in tables of their own, spread into each language's: `data/lang/pages/` (the journal, the lead, the bestiary's words,
   the ending card), `data/lang/screens/` (the Elder Sign's menu, the levels and the mind's upgrades, reinforcement moved, the relics,
-  the arms page, the find card, the shop, the prompts of a fight, the omens of the night, the mounts' names) and `data/lang/map/` (the
-  map's key, its row of keys and its marks' cards). `tests/i18n.test.ts` keeps their `{places}` the same as the English, none empty,
+  the arms page, the find card, the shop, the prompts of a fight, the omens of the night, the mounts' names), `data/lang/map/` (the
+  map's key, its row of keys and its marks' cards; and what a key or a mouse button is called, `keyname.*`) and `data/lang/menus/` (what
+  the menus' leaves say of the chosen line). `tests/i18n.test.ts` keeps their `{places}` the same as the English, none empty,
   none left over from a line that is gone, lines in capitals in capitals, and every hint's `{button}` a button that exists.
 - **The story: `story(text)`.** A line of the story is looked up by its English words in `data/lang/story/<lang>/`, and is the English
   where a language has none. The data files keep their English, so a voice's recording, which is named by its words
@@ -53,6 +54,10 @@ Two lookups, both in `core/i18n.ts`:
   Uralten*, *les Très-Anciens*, *los Ancestrales*; the Old Ones *die Großen Alten*, *les Grands Anciens*, *los Primigenios*; the
   Crawling Chaos *das Kriechende Chaos*, *le Chaos rampant*, *el Caos Reptante*. Lovecraft's tales go by their published titles
   (*Cthulhus Ruf*, *L'Appel de Cthulhu*, *La llamada de Cthulhu*). Untranslatable chants (*Ph'nglui mglw'nafh…*, *Tekeli-li*) stay.
+- **Spaces that hold (2026-12-24).** Write French with plain spaces before `: ; ! ? %` and inside « »: `data/lang/bound.ts` makes each of
+  them one that does not break as the tables are read, so no line opens with a mark, and does the same for the space before a `%` in
+  every language. A percentage put together in code ends in `percentSign()` (`core/i18n.ts`), which has the space where the language does.
+- **Keys.** A key or a mouse button is named in the language chosen (*Leertaste*, *Échap*, *Clic izq.*) by `keyName` (`core/bindings.ts`).
 - **Left out.** The courts' discoveries (`discover_*` quests, the vigil's omens in `systems/vigilCall.ts`) were switched off in round 69
   and are not shown, so they are not translated. The developer pages (`?bestiary`, `?mounts`, `?bench`, the debug panel and console)
   stay English. The pad's buttons keep the names printed on them (View, Menu, Options, Create).
@@ -61,10 +66,12 @@ Two lookups, both in `core/i18n.ts`:
 
 ## Fonts
 
-The serif stack (`hudKit.SERIF`) leads with IM Fell English (round 74, `public/fonts`), which covers English, German, French and
-Spanish (Basic Latin, Latin-1, Latin Extended-A, œ). It has no Cyrillic, Greek, arrows, minus sign, ≥, ▲ or ◇: those, and Chinese,
-Japanese and Korean, fall back to the system serifs behind it. A language that needs more than Latin would need its own face added to
-`ui/fonts` and the stack.
+The serif stack (`hudKit.SERIF`) leads with Vollkorn (2026-12-24, `public/fonts`; IM Fell English and EB Garamond in its place where
+chosen in Settings › Accessibility), and titles (`hudKit.DISPLAY`) with Seventy Titling, the game's own cut. Both hold what English,
+German, French and Spanish need (Basic Latin, Latin-1, œ), and little of Latin Extended-A: Polish, Czech or Turkish would need them cut
+again with more (`tools/fonts/build_fonts.py`). Neither has Cyrillic, Greek, arrows, ≥, ▲ or ◇: those, and Chinese, Japanese and
+Korean, fall back to the system serifs behind them. A language that needs more than Latin would need its own face added to `ui/fonts` and
+the stack.
 
 ## Adding a language
 
@@ -73,7 +80,8 @@ Japanese and Korean, fall back to the system serifs behind it. A language that n
 2. `src/data/lang/story/xx/`: a table for each domain (copy the Spanish ones), registered in `index.ts` there and in `STORY` in
    `data/lang/story/index.ts`.
 3. Add it to `LANGS` in `data/lang/index.ts`. `npm run check` says what is missing.
-4. Look at the settings page, the HUD and the Elder Sign's menu in it: longer words (German) wrap in the menus and the HUD's lines.
+4. Look at every menu in it, at both text sizes: `node tools/menu_shots.mjs <out> --check --query "lang=xx&ui=1.5"` photographs them all and
+   names what runs over its box (a long German word may want a soft hyphen, `\u00AD`, in its table). Then the HUD.
 
 ## Moving a line over
 

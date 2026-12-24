@@ -7,21 +7,20 @@
 import { grouped, story, t } from '../core/i18n';
 import { ACHIEVEMENT_IDS } from '../data/achievements';
 import type { Key } from '../data/lang';
-import { QUESTS } from '../data/quests';
 import { getRegion } from '../data/regions';
 import { RELICS } from '../data/relics';
 import { GUN, SANITY, SIM } from '../data/tuning';
 import { WEAPONS, type WeaponId } from '../data/weapons';
 import { hourOf, phaseOf } from '../systems/clock';
 import type { Band, Game } from '../systems/components';
-import { exploredShare } from '../systems/exploration';
+import { realmShare } from '../systems/exploration';
 import { newFinds } from '../systems/finds';
-import { currentLead } from '../systems/lead';
+import { currentLead, underway } from '../systems/lead';
 import { canLevel, LEVEL_IDS, levelsBought } from '../systems/levels';
-import { isDone, stageOf, UNSTARTED } from '../systems/quests';
 import { loadRecords } from '../systems/records';
 import { slotsOf } from '../systems/relics';
 import type { SaveStore } from '../systems/save';
+import { realmOf } from '../world/mapData';
 import { realmAt } from '../world/worldMap';
 import { HOUR_LABEL } from './hourCards';
 import { BLOOD } from './hudKit';
@@ -145,10 +144,10 @@ export function pauseDossier(stage: HTMLElement, g: Game): HTMLElement[] {
 /** What stands at the end of the pause menu's lines: how far each thing has come. */
 export function pauseFacts(g: Game, store: SaveStore | null, companion: boolean): PauseFacts {
   const ow = g.overworld;
-  const realm = ow?.region ? getRegion(ow.region) : undefined;
-  const open = ow ? Object.keys(QUESTS).filter((id) => stageOf(g, id) !== UNSTARTED && !isDone(g, id)).length : 0;
+  const seen = ow?.region ? realmShare(ow.explored, realmOf(ow.region)) : null; // (as the map says of it)
+  const open = underway(g);
   return {
-    map: ow && realm ? t('pause.charted', { n: Math.round(100 * exploredShare(ow.explored, realm)) }) : '',
+    map: seen === null ? '' : seen >= 0.005 ? t('pause.charted', { n: Math.round(100 * seen) }) : t('map.surveyBegun'),
     journal: open ? t('pause.open', { n: open }) : '',
     achievements: `${loadRecords(store).achievements.length} / ${ACHIEVEMENT_IDS.length}`,
     coop: companion ? t('pause.withYou') : '',

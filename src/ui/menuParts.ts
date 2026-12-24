@@ -258,7 +258,7 @@ export const tabJustChanged = (): boolean => performance.now() - tabbedAt < 80;
 
 const underWas = new WeakMap<HTMLElement, readonly [number, number]>(); // where the light under the open tab last stood, by panel: it glides on from there
 
-/** A row of tabs under a page's name: the one open is lit; choosing another calls `pick`. PageUp and PageDown (the bumpers) step along them. */
+/** A row of tabs under a page's name: the one open is lit; choosing another calls `pick`. Q and E, PageUp and PageDown and the bumpers step along them. */
 export function tabs(parent: HTMLElement, names: readonly string[], open: number, pick: (i: number) => void, page: Page): HTMLElement {
   const go = (i: number): void => {
     tabbedAt = performance.now(); // the page drawn next comes in by its body only
@@ -306,11 +306,12 @@ export function columns(parent: HTMLElement, share = ''): Columns {
   return { split, list };
 }
 
-/** The words of a body that scrolls fade toward an edge with more beyond it. */
-export function fades(body: HTMLElement): void {
+/** The words of a body that scrolls fade toward an edge with more beyond it. What it returns looks again, once what the body holds has changed. */
+export function fades(body: HTMLElement): () => void {
   const more = (): void => void (body.dataset.more = moreAt(body.scrollTop, body.clientHeight, body.scrollHeight));
   body.addEventListener('scroll', more, { passive: true });
-  new ResizeObserver(more).observe(body);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(more).observe(body);
+  return more;
 }
 
 /** A page's foot: a hint line (what the chosen line is: set by `data-hint`), and Back, which goes back when clicked (the keys have their own). A page with neither has no foot at all. Round 49: the line of keys that stood here ("↑ ↓ Choose · Enter Select · Esc Back") is gone: a player knows how to use a menu. `on`: what the way is called where it leads on and not back (the credits after an ending). */

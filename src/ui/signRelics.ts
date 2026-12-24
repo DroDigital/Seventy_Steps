@@ -10,7 +10,7 @@ import type { Game } from '../systems/components';
 import { clearNew } from '../systems/finds';
 import { owned, relicEffects, slotsOf, wear } from '../systems/relics';
 import { icon, item, mark } from './leafArt';
-import { chips } from './menuChips';
+import { beside, chips } from './menuChips';
 import { button, footer, heading, title, type Page } from './menuKit';
 import { box, columns, pictured } from './menuParts';
 import { createInspector, tagInspect, type InspectSpec } from './signInspector';
@@ -70,7 +70,7 @@ export function slotPage(g: Game, slot: number, back: () => void, on?: RelicId):
       const choose = (id: Parameters<typeof wear>[2]): void => void (wear(g, slot, id), back());
       const emptySpec: InspectSpec = { kicker, title: t('relic.wearNothing'), art: { kind: 'sign', sign: 'relic' }, note: t('relic.takeOff') };
       const noneBtn = button(list, t('relic.wearNothing'), () => choose(null));
-      if (slots[slot] === null) box(noneBtn, 'of', t('relic.asItIs').replace(/^[\s·]+/u, ''), 'span');
+      if (slots[slot] === null) beside(noneBtn, t('relic.asItIs').replace(/^[\s·]+/u, ''));
       pictured(noneBtn, mark('relic'));
       tagInspect(noneBtn, emptySpec);
       const all = owned(g);
@@ -78,7 +78,7 @@ export function slotPage(g: Game, slot: number, back: () => void, on?: RelicId):
         const at = slots.indexOf(id);
         const here = at === slot ? t('relic.wornHere') : at >= 0 ? t('relic.wornIn', { n: NUMERALS[at]! }) : '';
         const b = button(list, story(RELICS[id].name), () => choose(id));
-        if (here) box(b, 'of', here.replace(/^[\s·]+/u, ''), 'span');
+        if (here) beside(b, here.replace(/^[\s·]+/u, ''));
         pictured(b, icon(id));
         effectChips(b, id);
         tagInspect(b, relicSpec(kicker, id));

@@ -29,7 +29,7 @@ export interface Page {
   backKeys?: readonly string[]; // keys besides Esc that go back
   keys?: (e: KeyboardEvent) => void; // hears every key pressed while it is open (the map pans and zooms)
   pad?: (pad: PadReading) => void; // reads the pad each frame while it is open
-  tab?: (by: 1 | -1) => void; // PageUp / PageDown, or the pad's bumpers: the neighbouring tab
+  tab?: (by: 1 | -1) => void; // Q and E, PageUp and PageDown, or the pad's bumpers: the neighbouring tab
   focus?: number; // the choice the focus begins on when it is first opened (else the first)
   wide?: number; // the panel's most width in px (else 640, a page of a few choices)
   high?: number; // the panel's height in px, kept whatever it holds, so its pages and tabs never jump (else as tall as its words); a small window gives less
@@ -111,7 +111,7 @@ function move(panel: HTMLElement, by: number): void {
   const i = list.indexOf(document.activeElement as HTMLElement);
   const box = scroller(panel);
   const room = by < 0 ? box.scrollTop : box.scrollHeight - box.clientHeight - box.scrollTop;
-  if ((!list.length || (i >= 0 && !list[i + by])) && room > 1) box.scrollBy({ top: by * box.clientHeight * 0.6, behavior: 'smooth' }); // (a page of reading only, the achievements, is scrolled by the arrows)
+  if ((!list.length || (i >= 0 && !list[i + by])) && room > 1) box.scrollBy({ top: by * box.clientHeight * 0.6, behavior: reducedMotion() ? 'auto' : 'smooth' }); // (a page of reading only, the achievements, is scrolled by the arrows)
   else if (list.length) list[i < 0 ? 0 : (i + by + list.length) % list.length].focus();
   else return;
   menuSound('move');
@@ -188,11 +188,15 @@ function leave(layer: HTMLElement, panel: HTMLElement): HTMLElement {
   return ghost;
 }
 
+/** The leaf at the right, where it is longer than it shows (a creature's page, large text), or null. */
+function longLeaf(panel: HTMLElement): HTMLElement | null {
+  const leaf = panel.querySelector<HTMLElement>('[data-reads]');
+  return leaf && leaf.scrollHeight > leaf.clientHeight + 4 ? leaf : null;
+}
+
 /** The right stick turns the leaf at the right where that is longer than it shows (a page being read), else the list. */
 function readOn(panel: HTMLElement, by: number): void {
-  const leaf = panel.querySelector<HTMLElement>('.sanctuary-inspector');
-  const over = leaf && leaf.scrollHeight > leaf.clientHeight + 4 ? leaf : scroller(panel);
-  over.scrollTop += by;
+  (longLeaf(panel) ?? scroller(panel)).scrollTop += by;
 }
 
 function back(top: Entry): void {
@@ -202,7 +206,7 @@ function back(top: Entry): void {
   }
 }
 
-/** Left and Right: the tab beside, a value's next, or the choice that stands there. Whether they did anything. */
+/** Left and Right: the tab beside, a value's next, or the choice that stands there; with none there, a long leaf is read on, or back. Whether they did anything. */
 function nudge(by: 1 | -1, top: Entry): boolean {
   const el = document.activeElement;
   if (!(el instanceof HTMLElement) || !top.panel.contains(el)) return false;
@@ -214,11 +218,18 @@ function nudge(by: 1 | -1, top: Entry): boolean {
     return el.dispatchEvent(new Event('input', { bubbles: true })), true;
   }
   const next = neighbour(top.panel, by < 0 ? 'left' : 'right');
-  if (!next) return false;
+  if (!next) {
+    const leaf = longLeaf(top.panel);
+    leaf?.scrollBy({ top: by * leaf.clientHeight * 0.6, behavior: reducedMotion() ? 'auto' : 'smooth' });
+    return Boolean(leaf);
+  }
   next.focus();
   menuSound('move');
   return true;
 }
+
+/** The keys that step along a page's tabs: Q and E, as they turn the map's realms. */
+const TAB_KEYS = new Map<string, 1 | -1>([['KeyQ', -1], ['PageUp', -1], ['KeyE', 1], ['PageDown', 1]]);
 
 /** Keys: capture phase, so the game's own listeners never hear a key pressed in a menu. */
 function onKey(e: KeyboardEvent): void {
@@ -229,13 +240,15 @@ function onKey(e: KeyboardEvent): void {
   // game never hears the keys, while the browser can still handle input and IME.
   if (e.target instanceof HTMLInputElement && e.target.dataset.menuText !== undefined && e.code !== 'Escape' && !top.page.backKeys?.includes(e.code)) return;
   e.stopImmediatePropagation();
-  top.page.keys?.(e);
+  const [page, stopped] = [top.page, e.defaultPrevented];
+  page.keys?.(e);
+  if (top.page !== page || (e.defaultPrevented && !stopped)) return; // (the page has taken the key itself: one it waited for, or one that turned it)
   if (e.code === 'Escape' || top.page.backKeys?.includes(e.code)) {
     e.preventDefault();
     if (!e.repeat) back(top);
-  } else if (top.page.tab && !e.repeat && (e.code === 'PageUp' || e.code === 'PageDown')) {
+  } else if (page.tab && !e.repeat && TAB_KEYS.has(e.code) && (e.code.startsWith('Page') || !page.backKeys?.some((k) => TAB_KEYS.has(k)))) { // (never one of the two where the other leaves: E at an Elder Sign)
     e.preventDefault();
-    top.page.tab(e.code === 'PageUp' ? -1 : 1);
+    page.tab(TAB_KEYS.get(e.code)!);
   } else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
     const on = document.activeElement;
     if (on instanceof HTMLInputElement) return; // (a slider takes the arrows itself, held or not)

@@ -1,8 +1,8 @@
 /**
  * The map's names, set without overlapping (playtest round 12: sign names lay over the people's).
- * Each name tries the right of its mark, then the left, above and below; one that finds no free
+ * Each name tries the right of its mark, then the left, above and below (drawn in from the chart's edge); one that finds no free
  * spot is left out, so the names asked for first (the regions, then the Elder Signs) always show.
- * Marks are kept clear as well, and no name runs off the chart where another side of its mark would hold it.
+ * Marks are kept clear as well, and no mark's name is cut by the chart's edge.
  */
 
 import { canvasPeriod, canvasSerif } from './hudKit';
@@ -34,6 +34,7 @@ export function drawLabels(ctx: CanvasRenderingContext2D, labels: readonly MapLa
   ctx.textBaseline = 'top';
   ctx.lineJoin = 'round';
   const wide = ctx.canvas?.width ?? Infinity;
+  const inward = (x: number, w: number): number => (x < 0 || x > wide ? x - w / 2 : Math.max(4, Math.min(wide - 4 - w, x - w / 2))); // over or under its mark, and whole where the mark stands by an edge
   ctx.strokeStyle = 'rgba(5,5,6,0.8)';
   for (const l of labels) {
     const spread = l.centred ? l.size * 0.2 : l.size * 0.012;
@@ -43,9 +44,9 @@ export function drawLabels(ctx: CanvasRenderingContext2D, labels: readonly MapLa
     const [w, h] = [ctx.measureText(l.text).width - spread, l.size];
     const spots: readonly [number, number][] = l.centred
       ? [[l.x - w / 2, l.y]]
-      : [[l.x + l.gap, l.y - h / 2], [l.x - l.gap - w, l.y - h / 2], [l.x - w / 2, l.y - l.gap - h], [l.x - w / 2, l.y + l.gap]];
+      : [[l.x + l.gap, l.y - h / 2], [l.x - l.gap - w, l.y - h / 2], [inward(l.x, w), l.y - l.gap - h], [inward(l.x, w), l.y + l.gap]];
     const free = spots.filter(([x, y]) => clear({ x0: x, y0: y, x1: x + w, y1: y + h }, taken));
-    const spot = free.find(([x]) => x >= 4 && x + w <= wide - 4) ?? free[0];
+    const spot = l.centred ? free[0] : free.find(([x]) => x >= 4 && x + w <= wide - 4); // (a name the chart's edge would cut is left out; a region's goes off the chart with its land)
     if (!spot) continue;
     const [x, y] = spot;
     taken.push({ x0: x - 1, y0: y - 1, x1: x + w + 1, y1: y + h + 1 });

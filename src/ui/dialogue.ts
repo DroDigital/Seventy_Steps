@@ -27,8 +27,8 @@ export interface Dialogue {
   readonly reading: boolean; // a page read: the world stands still
 }
 
-/** The words of a line. */
-const words = (text: string): string[] => text.split(/\s+/).filter(Boolean);
+/** The words of a line (what a space that never breaks holds together is one). */
+const words = (text: string): string[] => text.split(/[^\S\u00A0]+/).filter(Boolean);
 /** A style string as an object (for `Object.assign` onto an element's style). */
 const parse = (css: string): Record<string, string> => Object.fromEntries(css.split(';').filter(Boolean).map((d) => d.split(':') as [string, string]).map(([k, v]) => [k.replace(/-(\w)/g, (_, c: string) => c.toUpperCase()), v]));
 

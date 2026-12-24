@@ -24,7 +24,7 @@ export interface RiseMenu {
 }
 
 export function createRiseMenu(g: Game): RiseMenu {
-  const screen = createScreen(10, 'transparent', 'left:50%;bottom:1.5%;transform:translateX(-50%);width:min(800px,94%);max-height:40%;overflow:hidden auto;box-sizing:border-box;padding:6px 34px 26px'); // above the veil (8), below UNMADE's word
+  const screen = createScreen(10, 'transparent', 'left:50%;bottom:1.5%;transform:translateX(-50%);width:min(980px,94%);max-height:41%;overflow:hidden auto;box-sizing:border-box;padding:6px 34px 10px'); // above the veil (8), below UNMADE's word
   g.player.ask = true;
   const choose = (where: 'candle' | 'sign'): void => (screen.close(true), riseAt(g, where));
   g.events.on('RiseChoice', ({ wall }) => {

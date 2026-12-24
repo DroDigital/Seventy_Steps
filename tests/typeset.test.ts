@@ -23,6 +23,10 @@ describe('a text as it is printed (2026-12-24)', () => {
     expect(typeset('— 3 / 4 —')).toBe('— 3 / 4 —');
   });
 
+  it('keeps a change of a figure on one line', () => {
+    expect(typeset('Move one level  ·  +2 → +3')).toBe('Move one level  ·  +2\u00a0→\u00a0+3');
+  });
+
   it('opens and closes every saying of every document', () => {
     for (const [name, doc] of Object.entries(DOCUMENTS)) {
       const set = doc.text.map(typeset).join('\n');

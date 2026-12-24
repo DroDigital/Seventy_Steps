@@ -1,7 +1,7 @@
 // Dev only (tools/menu_shots.mjs): the game's menus opened one at a time over a still of the world, as main.ts makes them, for an
 // investigator halfway through the dream. No 3D renderer: a menu costs a second, where the game itself costs a minute.
 import { loadFonts } from '/src/ui/fonts.ts';
-import { setLocale, story } from '/src/core/i18n.ts';
+import { setLocale, story, t } from '/src/core/i18n.ts';
 import { useDevice } from '/src/core/device.ts';
 import { createShell } from '/src/ui/shell.ts';
 import { createWorldGame } from '/src/systems/game.ts';
@@ -98,7 +98,7 @@ export async function startLab() {
   if (q.has('lang')) shell.change('language', ['en', 'de', 'fr', 'es'].indexOf(q.get('lang')));
   if (q.has('font')) shell.change('font', Number(q.get('font')));
   if (q.has('ui')) shell.change('uiScale', Number(q.get('ui')));
-  const g = halfway();
+  const g = q.get('new') ? createWorldGame() : halfway(); // (`new=1`: a journey just begun, its pages all but empty)
   if (q.get('state') !== 'new') {
     saveGame(g, shell.store, 1, Date.now());
     const older = JSON.parse(shell.store.getItem(slotKey(1)));
@@ -175,7 +175,7 @@ export async function startLab() {
     for (const id of ['cane', 'axe', 'razor', 'rapier', 'cutlass', 'gun', 'laudanum', 'reagent', 'vial', 'rounds', 'oil', ...CURIO_IDS]) for (const t of turns) one(id, (c) => paint(c, showpiece(id), 78, 78, t, 1), 78, 78);
     await wait(300);
   };
-  const rested = () => { g.events.emit('Rested', { sign: 'innsmouth_square', name: 'Innsmouth Square' }); return wait(700); };
+  const rested = (sign = 'innsmouth_square') => { g.events.emit('Rested', { sign, name: signPlace(sign).name }); return wait(700); };
   const paused = () => { esc(); return wait(700); };
   const developer = () => {
     const made = createDeveloperCommands(g, { setFlight: () => undefined, flightEnabled: () => false });
@@ -187,5 +187,5 @@ export async function startLab() {
     card.style.cssText = 'position:fixed;inset:0;margin:auto;height:100%;width:auto;z-index:60;image-rendering:auto';
     document.body.append(card);
   };
-  return { story, developer, plate, curios, chart, g, shell, sign, pause, dialogue, finds, ending, map, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
+  return { story, t, developer, plate, curios, chart, g, shell, sign, pause, dialogue, finds, ending, map, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
 }

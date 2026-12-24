@@ -13,7 +13,7 @@ import { QUESTS, type Goal } from '../data/quests';
 import type { Game } from '../systems/components';
 import { COURT_SIGN } from '../systems/endings';
 import { parts } from '../systems/journey';
-import { mainLead } from '../systems/lead';
+import { mainLead, underway } from '../systems/lead';
 import { canTrack, isDone, stageOf, track, UNSTARTED } from '../systems/quests';
 import { sealsBroken } from '../systems/sealCount';
 import { beastIcon, isDrawn } from './beastView';
@@ -79,7 +79,7 @@ function questsTab(p: HTMLElement, g: Game, again: () => void): void {
   const done = begun.filter((id) => isDone(g, id));
   const [followed, lead, part] = [g.overworld?.tracked ?? null, mainLead(g), parts(g).find((x) => x.state === 'now')];
   const chapter = part ? `${t('journey.part', { n: roman(part.n) })}  ·  ${partName(part.def.id)}` : t('journal.story');
-  if (open.length) resources(p, [{ label: t('journal.tab.quests'), value: open.length, hot: true, mark: 'quill' }]);
+  if (underway(g)) resources(p, [{ label: t('journal.tab.quests'), value: underway(g), hot: true, mark: 'quill' }]);
   const { split, list } = columns(p);
   list.classList.add('emblems');
   let first: InspectSpec | undefined;

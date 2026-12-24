@@ -220,4 +220,23 @@ export function picture(parent: HTMLElement, a: LeafArt, style = ''): HTMLElemen
   return host;
 }
 
+/**
+ * What the menus show first, made ready while the world loads (main.ts), a picture to a step: the investigator with the weapon in hand (the
+ * pause menu), a thing with glass in it (the wares, the relics) and someone met (the journal). Each is kept once it is built, and so are the
+ * shaders it needs; without this the first page to show one stood still until they were made (2026-12-24).
+ */
+export function warmArt(weapon: WeaponId): readonly (() => void)[] {
+  const ctx = canShow() ? document.createElement('canvas').getContext('2d') : null;
+  if (!ctx) return [];
+  const once = (x: Exhibit, lit?: Parameters<typeof paint>[6]): void => void paint(ctx, x, 16, 16, 0, 0, lit);
+  return [
+    () => {
+      const { x, lit } = standing('investigator', weapon);
+      once(x, lit);
+    },
+    () => once(showpiece('vial')),
+    () => once(person('peaslee')),
+  ];
+}
+
 export type { ShowId } from '../render/showpieces';

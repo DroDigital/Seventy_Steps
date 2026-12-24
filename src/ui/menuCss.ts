@@ -25,6 +25,8 @@ export const BAD = '#ea8b7b';
 /** A line that comes out of the dark and goes back into it. */
 const hair = (hex: string, from = '16%', to = '84%'): string => `linear-gradient(90deg,transparent,${hex} ${from},${hex} ${to},transparent)`;
 const EASE = 'cubic-bezier(.16,.84,.3,1)';
+/** How high a leaf's picture stands: by the height its page has, so that what is said of the thing stays in sight under it. */
+const high = (share: number, less: number, most: number, least = 104): string => `min(var(--widest,${most}px),clamp(${least}px,calc(${share}cqh - ${less}px),${most}px))`;
 
 const TYPE = `
 [data-menu] .crown{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;min-height:69px;box-sizing:border-box;padding:0 4px 11px;margin:0 0 14px;background:linear-gradient(90deg,${BRASS}80,${ACCENT}66 38%,transparent) 0 100%/100% 1px no-repeat}
@@ -35,6 +37,7 @@ const TYPE = `
 [data-menu] .crown.small h1{font-size:27px}
 [data-menu] .kicker{font-size:13px;line-height:1.3;${STRONG};letter-spacing:2.2px;text-transform:uppercase;color:${BRASS}}
 [data-menu] .crown .kicker{margin-bottom:5px}
+[data-menu] .crown:not(.centre) .kicker{width:max-content}
 [data-menu] .count{font-size:14px;letter-spacing:.3px;color:${DIM};font-variant-numeric:lining-nums tabular-nums}
 [data-menu] .head{display:flex;align-items:center;gap:14px;margin:20px 0 6px;padding:0 4px;font-size:13px;line-height:1.35;${STRONG};letter-spacing:1.9px;text-transform:uppercase;color:${LILAC}}
 [data-menu] .head::after{content:'';flex:1;min-width:20px;height:1px;background:linear-gradient(90deg,${ACCENT}55,transparent)}
@@ -46,7 +49,7 @@ const TYPE = `
 [data-menu] .call>.prose,[data-menu] .call>.fine,[data-menu] .scroll>.fine,[data-menu] .scroll>.prose{padding:0 34px 0 4px}
 [data-menu] .fine{font-size:14px;line-height:1.5;color:${DIM};text-wrap:pretty}
 [data-menu] .strong{${STRONG};color:${BRIGHT}}
-[data-menu] .mid{text-align:center}
+[data-menu] .mid{text-align:center;text-wrap:balance}
 [data-menu] .row-chips{display:flex;flex-wrap:wrap;gap:3px 20px;font-size:16px;font-variant-numeric:lining-nums tabular-nums}
 [data-menu] .row-chips .good{color:${GOOD}}
 [data-menu] .row-chips .bad{color:${BAD}}
@@ -93,7 +96,8 @@ const ROWS = `
 [data-menu] button.pictured .words{flex:1;min-width:0}
 [data-menu] button .mark{flex:none;width:26px;text-align:center;font-size:20px;line-height:1;color:${DIM};transition:color .16s,text-shadow .2s}
 [data-menu] button:focus .mark,[data-menu] button:hover:not(:disabled) .mark{color:${LILAC};text-shadow:0 0 12px ${ACCENT}}
-[data-menu] button .of{margin-left:9px;white-space:nowrap;font-size:14.5px;color:${DIM};font-variant-numeric:lining-nums tabular-nums}
+[data-menu] button .gap{word-spacing:5px}
+[data-menu] button .of{white-space:nowrap;font-size:14.5px;color:${DIM};font-variant-numeric:lining-nums tabular-nums}
 [data-menu] button .of b{${STRONG};font-size:17px;color:${BRIGHT}}
 [data-menu] button .meter{position:relative;display:block;height:2px;margin-top:5px;background:linear-gradient(90deg,${INK}2e,${INK}14)}
 [data-menu] button .meter i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,${ACCENT}99,${LILAC});transition:width .3s ${EASE}}
@@ -121,7 +125,6 @@ const ROWS = `
 [data-menu] button .held{margin-left:auto;font-size:15px;color:${BRASS}}
 [data-menu] button .new-dot{display:inline-flex;align-items:center;gap:7px;margin-left:auto;font-size:13px;${STRONG};letter-spacing:1.2px;text-transform:uppercase;color:${LILAC}}
 [data-menu] button .new-dot::before{content:'';width:6px;height:6px;border-radius:50%;background:${LILAC};box-shadow:0 0 9px ${ACCENT};animation:menu-breathe 2.4s ease-in-out infinite}
-[data-menu] .sub-row-flex{display:flex;align-items:center;gap:8px}
 @keyframes menu-breathe{50%{opacity:.45;transform:scale(.8)}}`;
 
 /** Choices that stand on the middle of the page, one under another (the title's, a card's): a lozenge at each side of the one chosen. */
@@ -133,22 +136,22 @@ const MIDDLE = `
 [data-menu] .pause button:focus,[data-menu] .pause button:hover:not(:disabled){transform:none!important;letter-spacing:1px}
 [data-menu] .pause button:focus::after,[data-menu] .pause button:hover:not(:disabled)::after{opacity:1;transform:rotate(45deg) scale(1);background:${LILAC};box-shadow:0 0 10px ${ACCENT},0 0 3px ${LILAC}}
 [data-menu] .pause button.exit{font-size:16px;color:${DIM}}
-[data-menu] .cards{display:flex;justify-content:center;align-items:stretch;gap:14px}
-[data-menu] button.card{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:16px 18px 20px;text-align:center;font-size:20px}
+[data-menu] .cards{display:flex;justify-content:center;align-items:stretch;gap:14px;padding-bottom:10px}
+[data-menu] button.card{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:16px 18px 20px;text-align:center;text-wrap:balance;font-size:20px}
 [data-menu] button.card::before{left:50%;top:auto;bottom:4px;margin:0 0 0 -3px}
 [data-menu] button.card::after{content:'';position:absolute;z-index:-1;inset:-14px -10px -10px;opacity:0;background:radial-gradient(ellipse 50% 50% at 50% 46%,${ACCENT}40,${ACCENT}16 55%,transparent);transition:opacity .28s ease}
 [data-menu] button.card:focus::after,[data-menu] button.card:hover:not(:disabled)::after{opacity:1}
 [data-menu] button.card .mark{width:auto;font-size:52px;color:${DIM}}
 [data-menu] button.card .sub{margin-top:0;font-size:14.5px;line-height:1.5}
 [data-menu] .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:2px 0 4px}
-[data-menu] button.tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-height:126px;padding:7px 6px 8px;text-align:center;font-size:14px;line-height:1.24;text-wrap:balance}
+[data-menu] button.tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-height:126px;padding:7px 6px 8px;text-align:center;font-size:14px;line-height:1.24;text-wrap:balance;overflow-wrap:anywhere}
 [data-menu] button.tile::before{left:50%;top:auto;bottom:1px;margin:0 0 0 -3px;width:5px;height:5px}
 [data-menu] button.tile::after{content:'';position:absolute;z-index:-1;inset:0;opacity:0;background:${hair(`${LILAC}73`, '20%', '80%')} 0 0/100% 1px no-repeat,${hair(`${LILAC}4a`, '20%', '80%')} 0 100%/100% 1px no-repeat,radial-gradient(ellipse 54% 58% at 50% 42%,${ACCENT}42,${ACCENT}16 58%,transparent);transition:opacity .2s ease}
 [data-menu] button.tile:focus::after,[data-menu] button.tile:hover:not(:disabled)::after{opacity:1}
 [data-menu] button.tile .icon{margin:0}
 [data-menu] button.tile.off{color:${DIM}}
 [data-menu] button.tile .worn{position:absolute;right:9px;top:9px;width:8px;height:8px;transform:rotate(45deg);background:${BRASS};box-shadow:0 0 9px ${BRASS}aa}
-[data-menu] button.tile .new-dot{position:absolute;left:9px;top:8px;margin:0;font-size:11.5px}`;
+[data-menu] button.tile .new-dot{position:absolute;left:5px;top:6px;margin:0;gap:5px;letter-spacing:.5px}`;
 
 const TABS = `
 [data-menu] .tabs{position:relative;display:flex;flex-wrap:nowrap;gap:4px;margin:0 0 14px;padding:0}
@@ -205,9 +208,10 @@ const BODY = `
 [data-menu] .scroll{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;margin:0 -10px;padding:0 10px;scrollbar-width:thin;scrollbar-color:${ACCENT}66 transparent}
 [data-menu] .scroll::-webkit-scrollbar{width:6px}
 [data-menu] .scroll::-webkit-scrollbar-thumb{background:${ACCENT}58;border-radius:3px}
-[data-menu] .scroll[data-more=below]{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
-[data-menu] .scroll[data-more=above]{-webkit-mask-image:linear-gradient(transparent,#000 34px);mask-image:linear-gradient(transparent,#000 34px)}
-[data-menu] .scroll[data-more=both]{-webkit-mask-image:linear-gradient(transparent,#000 34px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(transparent,#000 34px,#000 calc(100% - 34px),transparent)}
+[data-menu] .scroll{scroll-padding:36px 0}
+[data-menu] [data-more=below]{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
+[data-menu] [data-more=above]{-webkit-mask-image:linear-gradient(transparent,#000 34px);mask-image:linear-gradient(transparent,#000 34px)}
+[data-menu] [data-more=both]{-webkit-mask-image:linear-gradient(transparent,#000 34px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(transparent,#000 34px,#000 calc(100% - 34px),transparent)}
 [data-menu] .foot{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:28px;margin-top:12px;padding:10px 4px 0;background:${hair(`${ACCENT}44`, '10%', '90%')} 0 0/100% 1px no-repeat}
 [data-menu] .hint{flex:1;min-width:0;min-height:2.9em;white-space:pre-line;font-size:14.5px;line-height:1.45;color:${INK};text-wrap:pretty}
 [data-menu] .hint.why-only{min-height:1.45em;color:${BAD}}
@@ -241,9 +245,11 @@ const LEAF = `
 [data-menu] .sanctuary-inspector .chips{display:flex;flex-wrap:wrap;gap:3px 18px;margin-top:10px;font-size:16px;font-variant-numeric:lining-nums tabular-nums}
 [data-menu] .sanctuary-inspector .warn{margin-top:12px;font-size:15px;line-height:1.5;color:${BAD}}
 [data-menu] .stats{display:flex;flex-direction:column;gap:12px;margin-top:14px}
-[data-menu] .stats.two{display:grid;grid-template-columns:1fr 1fr;gap:12px 26px}
-[data-menu] .stats .line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;font-variant-numeric:lining-nums tabular-nums}
+[data-menu] .stats.two{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:12px 26px}
+[data-menu] .beside .stats.two{grid-template-columns:1fr}
+[data-menu] .stats .line{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px;font-size:15px;font-variant-numeric:lining-nums tabular-nums}
 [data-menu] .stats .line span:first-child{color:${INK}}
+[data-menu] .stats .line span:last-child{margin-left:auto;white-space:nowrap}
 [data-menu] .stats .line b{${STRONG};font-size:17px;color:${BRIGHT}}
 [data-menu] .stats .line i{font-style:normal;${STRONG}}
 [data-menu] .facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 18px;margin-top:12px;font-size:15.5px;line-height:1.4;font-variant-numeric:lining-nums tabular-nums}
@@ -251,6 +257,7 @@ const LEAF = `
 [data-menu] .facts b{${STRONG};color:${BRIGHT}}
 [data-menu] .stat-bar{position:relative;height:5px;background:rgba(255,255,255,.09);overflow:hidden;margin-top:6px}
 [data-menu] .stat-bar i{position:absolute;top:0;bottom:0;left:0;display:block;transition:width .3s ${EASE}}
+[data-menu] .sanctuary-split{--art:${high(65, 236, 232)}}
 [data-menu] .art{position:relative;flex:none;height:var(--art,232px);margin:0 0 12px;pointer-events:none}
 [data-menu] .art.turns{pointer-events:auto;cursor:grab;touch-action:none}
 [data-menu] .art.turns:active{cursor:grabbing}
@@ -269,7 +276,7 @@ const LEAF = `
 [data-menu] button.past .mark{color:${BRASS};opacity:.75}
 [data-menu] button .held.on{color:${LILAC}}
 [data-menu] .icon.view.unseen{display:flex;align-items:center;justify-content:center;font-size:24px;font-style:normal;color:${ACCENT};opacity:.5;background:radial-gradient(closest-side,${ACCENT}30,transparent)}
-[data-menu] .nothing{align-self:center;justify-self:center;max-width:440px;text-align:center;font-size:18px;line-height:1.6;font-style:italic;color:${DIM}}
+[data-menu] .nothing{align-self:center;justify-self:center;max-width:440px;text-align:center;text-wrap:balance;font-size:18px;line-height:1.6;font-style:italic;color:${DIM}}
 [data-menu] .steps{display:flex;flex-direction:column;gap:7px;margin-top:16px;font-size:15px;line-height:1.4}
 [data-menu] .steps div{position:relative;padding-left:22px;color:${DIM}}
 [data-menu] .steps div::before{content:'';position:absolute;left:4px;top:7px;width:6px;height:6px;transform:rotate(45deg);background:${BRASS};opacity:.85}
@@ -356,7 +363,7 @@ const TITLED = `
 [data-menu] .depths button.card .mark{font-size:60px}
 [data-menu] .anew{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:30px;align-items:center;padding:6px 4px}
 [data-menu] .anew .card{display:flex;flex-direction:column;align-items:center;text-align:center}
-[data-menu] .anew .prose{padding:0 8px 14px;text-align:center}
+[data-menu] .anew .prose{padding:0 8px 14px;text-align:center;text-wrap:balance}
 [data-menu] .rolls{padding:min(150px,18vh) 20px 70px;text-align:center}
 [data-menu] .rolls>.mark{font:400 74px/1 ${SERIF};color:${LILAC};text-shadow:0 0 34px ${ACCENT}}
 [data-menu] .rolls>.game{margin:20px 0 120px;font:400 58px/1.05 ${DISPLAY};letter-spacing:3px;color:${BRIGHT};text-shadow:0 0 44px ${ACCENT}66}
@@ -387,8 +394,9 @@ const COMPANION = `
 
 /** The settings' leaf, whose pictures are larger, and the controls: a line for each act, its key and its button in two columns. */
 const SETTINGS = `
-[data-menu] .sanctuary-split.shown{--art:266px}
-[data-menu] .sanctuary-split.tall{--art:330px}
+[data-menu] .sanctuary-split.shown{--art:${high(95, 418, 266, 98)}}
+[data-menu] .sanctuary-split.tall{--art:${high(100, 390, 330)}}
+[data-menu] .sample{font-size:calc(min(19px,var(--art,232px)*.095)*var(--caption,1))}
 [data-menu] .sanctuary-split.beasts{grid-template-columns:minmax(0,1fr) minmax(0,2.16fr);gap:26px}
 [data-menu] .beasts>.sanctuary-inspector.beside{gap:26px}
 [data-menu] .beasts>.sanctuary-inspector.beside>.art{flex-basis:51%}
@@ -429,7 +437,7 @@ const CHART = `
 [data-menu] .chart{pointer-events:none}
 [data-menu] .chart-head{position:absolute;left:0;top:0;box-sizing:border-box;min-width:560px;max-width:100%;padding:26px 210px 66px 40px}
 [data-menu] .chart-head::before{content:'';position:absolute;z-index:-1;inset:0;${CORNER('90deg', '180deg')}}
-[data-menu] .chart-head h1{margin:0;font:400 36px/1.1 ${DISPLAY};letter-spacing:1.7px;color:${BRIGHT};text-shadow:0 2px 6px #000,0 0 30px ${ACCENT}3a}
+[data-menu] .chart-head h1{margin:0;font:400 min(36px,calc(3.85vw/var(--ui,1)))/1.1 ${DISPLAY};letter-spacing:1.7px;color:${BRIGHT};text-shadow:0 2px 6px #000,0 0 30px ${ACCENT}3a}
 [data-menu] .chart-head .count{margin-top:6px;font-size:15.5px;color:${BRASS}}
 [data-menu] .realms{pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;width:max-content;max-width:100%;margin:13px 0 0;left:-4px;position:relative;user-select:none}
 [data-menu] .realm{position:relative;padding:5px 13px 8px;font-size:15.5px;letter-spacing:.3px;color:${DIM};cursor:pointer;text-shadow:0 1px 3px #000;transition:color .15s}
@@ -467,22 +475,22 @@ const CHART = `
 
 /** Where to rise, the endings and the last page of a run: words on the dark, with little about them. */
 const PARTINGS = `
-[data-menu] .rises{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
-[data-menu] .rises+.fine{margin-top:10px}
-[data-menu] button.rise{display:flex;align-items:center;gap:16px;padding:10px 16px 10px 10px;font-size:18px;white-space:normal}
+[data-menu] .rises{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+[data-menu] .rises+.fine{margin-top:6px}
+[data-menu] button.rise{display:flex;align-items:center;gap:14px;padding:7px 14px 7px 8px;font-size:17.5px;white-space:normal}
 [data-menu] button.rise::before{display:none}
 [data-menu] button.rise::after{content:'';position:absolute;z-index:-1;inset:-10px -18px;opacity:0;transition:opacity .2s ease;background:radial-gradient(closest-side,${ACCENT}3d,${ACCENT}1c 60%,transparent)}
 [data-menu] button.rise:focus-visible::after{opacity:1}
 [data-menu] button.rise:focus-visible,[data-menu] button.rise:hover{background:none;box-shadow:none}
-[data-menu] .rise .light{flex:none;width:112px;height:74px;display:flex;align-items:center;justify-content:center;font-size:44px;color:${ACCENT};background-size:cover;background-position:50% 45%;-webkit-mask:radial-gradient(closest-side,#000 62%,transparent);mask:radial-gradient(closest-side,#000 62%,transparent);opacity:.72;transition:opacity .2s ease}
+[data-menu] .rise .light{flex:none;width:98px;height:65px;display:flex;align-items:center;justify-content:center;font-size:44px;color:${ACCENT};background-size:cover;background-position:50% 45%;-webkit-mask:radial-gradient(closest-side,#000 62%,transparent);mask:radial-gradient(closest-side,#000 62%,transparent);opacity:.72;transition:opacity .2s ease}
 [data-menu] .rise .light.flame{color:#f0b35c;text-shadow:0 0 22px #e88a2c}
 [data-menu] .rise:focus-visible .light,[data-menu] .rise:hover .light{opacity:1}
 [data-menu] .rise .words{flex:1;min-width:0;text-align:left}
 [data-menu] .emblem{text-align:center;font-size:62px;line-height:1.1;color:${BRASS};text-shadow:0 0 34px ${BRASS}66}
-[data-menu] .closing{max-width:640px;margin:20px auto 0;text-align:center;font:19px/1.72 ${PERIOD};color:${INK};text-wrap:pretty}
+[data-menu] .closing{max-width:640px;margin:20px auto 0;text-align:center;font:19px/1.72 ${PERIOD};color:${INK};text-wrap:balance}
 [data-menu] .closing div{margin:0 0 12px}
-[data-menu] .go-on{width:230px;margin:26px auto 0}
-[data-menu] .fates{max-width:760px;margin:18px auto 0;display:flex;flex-direction:column;gap:16px}
+[data-menu] .go-on{width:230px;margin:20px auto 0}
+[data-menu] .fates{max-width:760px;margin:16px auto 0;display:flex;flex-direction:column;gap:13px}
 [data-menu] .fate{display:flex;align-items:center;gap:20px;font-size:17px;line-height:1.55;color:${INK};text-wrap:pretty}
 [data-menu] .fate .icon{flex:none;width:64px;height:64px}
 [data-menu] .fate .mark{flex:none;width:64px;text-align:center;font-size:30px}
@@ -522,13 +530,17 @@ const CONSOLE = `
 [data-menu] .commands+button{margin-top:10px}
 [data-menu] .commands button{padding-top:6px;padding-bottom:7px;font-size:16px}`;
 
-/** By the room a panel has, whatever the window: a large UI scale leaves as little as a small screen does. */
+/** By the room a panel has, whatever the window: a large UI scale leaves as little as a small screen does. The least there is, a window 540 tall with the largest text, is 640 by 360: words stay, pictures go. */
 const NARROW = `
 @container menu (max-width:1040px){[data-menu] .binds{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@container menu (max-width:980px){[data-menu] .purse:has(>span:nth-child(4)) .mark~.what{display:none}[data-menu] .purse{column-gap:22px}[data-menu] .sanctuary-split.beasts{grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);gap:18px}[data-menu] label{grid-template-columns:minmax(0,1.2fr) minmax(78px,1fr) 64px;gap:12px}[data-menu] .pause-stage{grid-template-columns:minmax(280px,360px) minmax(280px,340px);justify-content:space-between}[data-menu] .pause-figure{display:none}[data-menu] .crown h1{font-size:29px}[data-menu] .crown{min-height:0;margin-bottom:10px}[data-menu] .sanctuary-split{gap:26px}[data-menu] .art{--art:180px}[data-menu] .sanctuary-inspector h2{font-size:24px}[data-menu] button.tab{padding:5px 10px 8px;font-size:15px}}
-@container menu (max-height:560px){[data-menu] .slot .view{aspect-ratio:16/6.4;margin-bottom:2px}[data-menu] button.slot{padding:2px 8px 12px}[data-menu] .slot.empty .view{font-size:44px}[data-menu] .card .name{font-size:19px}[data-menu] .depths button.card{padding:4px 12px 12px}[data-menu] .depths button.card .mark{font-size:42px}[data-menu] .depths button.card .name{font-size:21px;margin-top:2px}[data-menu] .asked{max-width:700px;margin:8px auto 10px;gap:7px;font-size:15px}[data-menu] .asked>*{font-size:15px;line-height:1.42}[data-menu]:has(>.rises)>.crown,[data-menu] .rises+.fine,[data-menu] .rise .light{display:none}[data-menu] button.rise{padding:8px 14px;font-size:17px}[data-menu] .rises{margin-top:8px}[data-menu] .run .facts{gap:4px 24px;margin-top:10px;font-size:15.5px}[data-menu] .run .emblem{font-size:42px}[data-menu] .reckoning{margin-top:10px}[data-menu] .next button{padding-top:7px;padding-bottom:8px}[data-menu] .pause-held{display:none}[data-menu] .pause-rail .gap{height:7px}[data-menu] .pause-left .crown h1{font-size:32px}[data-menu] .pause-rail button{padding-top:4px;padding-bottom:4px}}
-@container menu (max-height:500px){[data-menu] .pause-ledger h2{font-size:24px}[data-menu] .pause-ledger .stats{margin-top:12px}[data-menu] .pause-figures{gap:6px 18px;margin-top:12px}[data-menu] .art{--art:124px}[data-menu] .hint{min-height:1.45em}}
-@container menu (max-width:740px){[data-menu] .rises,[data-menu] .reckoning{grid-template-columns:minmax(0,1fr)}[data-menu] .companion{grid-template-columns:minmax(0,1fr)}[data-menu] .companion>.art{display:none}[data-menu] .binds{grid-template-columns:minmax(0,1fr)}[data-menu] .crown h1{font-size:25px}[data-menu] .sanctuary-split{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:10px}[data-menu] .sanctuary-inspector{max-height:42%}[data-menu] .sanctuary-inspector .art{display:none}[data-menu] .found{grid-template-columns:minmax(0,1fr);gap:6px}[data-menu] .found>.art{height:150px}[data-menu] .pause-stage{grid-template-columns:minmax(0,372px);justify-content:center}[data-menu] .pause-figure,[data-menu] .pause-ledger{display:none}[data-menu] button.tab{padding:5px 7px 8px;font-size:14px;letter-spacing:0}[data-menu] label{grid-template-columns:minmax(0,1fr) minmax(90px,36%) 52px;gap:10px}}
+@container menu (max-width:980px){[data-menu] .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}[data-menu] .fates{gap:10px}[data-menu] .fate{gap:14px;font-size:16px;line-height:1.45}[data-menu] .fate .icon{width:50px;height:50px}[data-menu] .fate .mark{width:50px}[data-menu] .purse:has(>span:nth-child(4)) .mark~.what{display:none}[data-menu] .purse{column-gap:22px}[data-menu] .sanctuary-split.beasts{grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);gap:18px}[data-menu] label{grid-template-columns:minmax(0,1.36fr) minmax(70px,1fr) 62px;gap:12px}[data-menu] .stats.two{grid-template-columns:auto auto;gap:10px 12px}[data-menu] .stats.two .line{gap:0 6px;font-size:13px}[data-menu] .stats.two .line b{font-size:15px}[data-menu] .sanctuary-inspector.beside{gap:16px}[data-menu] .sanctuary-inspector.beside>.art{flex-basis:33%}[data-menu] .beasts>.sanctuary-inspector.beside>.art{flex-basis:43%}[data-menu] .sanctuary-inspector .note,[data-menu] .quote{line-height:1.46}[data-menu] .pause-stage{grid-template-columns:minmax(280px,360px) minmax(280px,340px);justify-content:space-between}[data-menu] .pause-figure{display:none}[data-menu] .crown h1{font-size:29px}[data-menu] .crown{min-height:0;margin-bottom:10px}[data-menu]{--widest:180px}[data-menu] .sanctuary-split{gap:26px}[data-menu] .sanctuary-inspector h2{font-size:24px}[data-menu] .sanctuary-inspector.beside h2{font-size:21px;letter-spacing:.5px}[data-menu] button.tab{padding:5px 10px 8px;font-size:15px}[data-menu] button.pictured{gap:9px}[data-menu] button .mark{width:22px}[data-menu] button .gap{word-spacing:2px}[data-menu] button .icon.view{width:62px;height:35px}[data-menu] button.pictured.priced .cost{margin-left:5px;font-size:14.5px}}
+@container menu (max-height:700px){[data-menu]:has(>.rises)>.crown,[data-menu] .rises+.fine{display:none}}
+@container menu (max-height:560px){[data-menu] .slot .view{aspect-ratio:16/5;margin-bottom:0}[data-menu] button.slot{padding:2px 6px 12px}[data-menu] .slot.empty .view{font-size:44px}[data-menu] .card .name{font-size:19px}[data-menu] .slot .name{font-size:17px;letter-spacing:.2px}[data-menu] .depths button.card{padding:2px 10px 6px;gap:4px}[data-menu] .depths button.card .mark{font-size:34px}[data-menu] .depths button.card .name{font-size:21px;margin-top:2px}[data-menu] .asked{max-width:700px;margin:8px auto 10px;gap:7px;font-size:15px}[data-menu] .asked>*{font-size:15px;line-height:1.42}[data-menu] .rise .light{display:none}[data-menu] button.rise{padding:8px 14px;font-size:17px}[data-menu] .rises{margin-top:8px}[data-menu] .run .facts{gap:4px 24px;margin-top:10px;font-size:15.5px}[data-menu] .run .emblem{font-size:42px}[data-menu] .reckoning{margin-top:10px}[data-menu] .next button{padding-top:7px;padding-bottom:8px}[data-menu] .pause-held{display:none}[data-menu] .pause-rail .gap{height:7px}[data-menu] .pause-left .crown h1{font-size:32px}[data-menu] .pause-rail button{padding-top:4px;padding-bottom:4px}}
+@container menu (max-height:500px){[data-menu] .pause-ledger h2{font-size:24px}[data-menu] .pause-ledger .stats{margin-top:12px}[data-menu] .pause-figures{gap:6px 18px;margin-top:12px}[data-menu] .art{margin-bottom:8px}[data-menu] .sample{font-size:calc(var(--art)*.13*var(--caption,1))}[data-menu] .sample .rest{display:none}[data-menu] .sanctuary-inspector .note,[data-menu] .quote,[data-menu] .sanctuary-inspector .chips,[data-menu] .stats{margin-top:9px}[data-menu] .hint{min-height:1.45em}}
+@container menu (max-width:740px){[data-menu] .companion{grid-template-columns:minmax(0,1fr)}[data-menu] .companion>.art{display:none}[data-menu] .binds{grid-template-columns:minmax(0,1fr)}[data-menu] .crown h1{font-size:25px}[data-menu] .sanctuary-split,[data-menu] .sanctuary-split.beasts{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:18px}[data-menu] .sanctuary-inspector .art{display:none}[data-menu] .found>.art{height:150px}[data-menu] .pause-stage{grid-template-columns:minmax(0,372px);justify-content:center}[data-menu] .pause-figure,[data-menu] .pause-ledger{display:none}[data-menu] button.tab{padding:5px 7px 8px;font-size:14px;letter-spacing:0}[data-menu] label{grid-template-columns:minmax(0,1fr) minmax(64px,32%) 48px;gap:8px}}
+@container menu (max-width:740px) and (min-height:521px){[data-menu] .rises,[data-menu] .reckoning,[data-menu] .found{grid-template-columns:minmax(0,1fr)}[data-menu] .found{gap:6px}[data-menu] .sanctuary-split,[data-menu] .sanctuary-split.beasts{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:10px}[data-menu] .sanctuary-inspector{max-height:42%}}
+@container menu (max-width:740px) and (max-height:520px){[data-menu] .sanctuary-split button.pictured>.icon,[data-menu] .sanctuary-split button.pictured>.mark,[data-menu] .purse .mark~.what{display:none}[data-menu] .sanctuary-split button.pictured{min-height:34px;padding-left:28px}[data-menu] button.pictured.priced .cost{margin-left:4px}}
+@container menu (max-height:440px){[data-menu]:has(>.rises)>.prose,[data-menu] .found>.art{display:none}[data-menu] .found{grid-template-columns:minmax(0,1fr)}[data-menu] .found .words>.prose,[data-menu] .found .words>.row-chips,[data-menu] .found .words>.fine{margin-top:5px;line-height:1.4}[data-menu] .found .does{margin-top:6px}[data-menu] .crown{margin-bottom:5px;padding-bottom:5px}[data-menu] .crown .kicker{display:none}[data-menu] .crown h1{font-size:23px}[data-menu] .sanctuary-inspector:not(.beside)>.art{display:none}[data-menu] .sanctuary-inspector h2{font-size:20px}[data-menu] .foot{margin-top:5px;padding-top:5px}[data-menu] .hint{min-height:0;font-size:13px;line-height:1.35}[data-menu] .title-lines button{font-size:18px;padding-top:3px;padding-bottom:3px}[data-menu] .title-lines button.primary{font-size:22px;padding-bottom:6px;margin-bottom:0}[data-menu] .title-lines button.secondary{font-size:16px;padding-top:2px;padding-bottom:2px}[data-menu] .title-lines .gap{height:4px}[data-menu] .pause-left .crown h1{font-size:26px}[data-menu] .pause-rail .gap{height:3px}[data-menu] .pause-rail button{font-size:16.5px;padding-top:2px;padding-bottom:2px}[data-menu] .pause-rail button.primary{font-size:20px}[data-menu] .pause-rail button.secondary{font-size:15px;padding-top:2px;padding-bottom:2px}[data-menu] button.rise{padding:4px 10px;font-size:15.5px}[data-menu] .rise .words .sub{font-size:13px;line-height:1.35}[data-menu] .depths button.card .mark{display:none}}
 ${STILL.join('\n')}`;
 
 export const CSS = [TYPE, PURSE, ROWS, MIDDLE, TABS, CONTROLS, BODY, LEAF, ASTROLABE, PAUSED, TITLED, COMPANION, SETTINGS, CHART, PARTINGS, TALK, CONSOLE, NARROW].join('');

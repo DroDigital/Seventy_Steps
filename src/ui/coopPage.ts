@@ -16,7 +16,7 @@ import type { Page } from './menuKit';
 import { box, button, el, footer, heading, title } from './menuParts';
 
 /** The buttons, each as printed on its pad, and what it does: the line of them taken apart at its dots, a button named by its act or by the cross's arrow. */
-export const padKeys = (line: string): readonly (readonly [cap: string, does: string])[] =>
+const padKeys = (line: string): readonly (readonly [cap: string, does: string])[] =>
   line.split(' · ').map((part) => {
     const [, cap, does] = /^(\{\w+\}|\S+ [←→↑↓])\s+(.+)$/u.exec(part) ?? ['', '', part];
     return [cap!, does!];

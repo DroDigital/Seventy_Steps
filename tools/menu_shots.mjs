@@ -2,11 +2,12 @@
  * Photographs every menu of the game (2026-12-23): each opened by itself over a still of the world, for an investigator halfway through
  * the dream, with no 3D renderer (tools/menu_shots.html), so a menu costs a second or two.
  *
- *   node tools/menu_shots.mjs <out dir> [--url u] [--keep] [--size 1280x720] [--scale 1] [--world still.png] [--query "lang=de&ui=1.5&font=1&pad=1"] [--reduced] [--check] [--jobs 4] [state ...]
+ *   node tools/menu_shots.mjs <out dir> [--url u] [--keep] [--size 1280x720] [--scale 1] [--world still.png] [--query "lang=de&ui=1.5&font=1&pad=1&new=1"] [--reduced] [--check] [--jobs 4] [state ...]
  *
  * No states: every one (STATES below). `--world`: the picture behind the menus (a still of tools/scene_shots.mjs); black without one.
+ * `--query`: the language, the size of the interface, the typeface (0 to 2), a controller in hand, and `new=1` a journey just begun, its pages all but empty.
  * The page is bundled once (a few seconds; `--url` uses a running dev server instead, `--keep` the last bundle) and served from here.
- * `--check` says of each page what runs over its box and what is hard to read (under 4.5:1, or 3:1 for large words); `--jobs` how many are taken side by side. Needs Playwright with a Chromium (PLAYWRIGHT_MODULE names another path to it).
+ * `--check` says of each page what runs over its box, what is under 13 px and what is hard to read (under 4.5:1, or 3:1 for large words); `--jobs` how many are taken side by side. Needs Playwright with a Chromium (PLAYWRIGHT_MODULE names another path to it).
  */
 
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
@@ -29,13 +30,14 @@ const asked = args.slice(1).filter((a, i) => !a.startsWith('--') && !taken.has(i
 
 /** Each state: how it is come to (run in the page with the lab, `l`). */
 const STATES = {
-  title: (l) => l.title(),
+  title: async (l) => { await l.title(); await l.wait(3500); }, // (its letters form one after another)
   title_new: async (l) => { await l.title(); await l.click(1, 700); },
   title_load: async (l) => { await l.title(); await l.click(2, 700); },
   title_confirm: async (l) => { await l.title(); await l.click(1, 700); await l.click(0, 700); },
   title_difficulty: async (l) => { await l.title(); await l.click(1, 700); await l.click(2, 900); },
   title_credits: async (l) => { await l.title(); await l.click(4, 700); await l.wait(6000); },
   settings_display: async (l) => { await l.paused(); await l.click(6, 900); },
+  settings_sharp: async (l) => { await l.paused(); await l.click(6, 700); await l.click(l.t('set.resolutionHigher'), 700); await l.focus(9); },
   settings_sound: async (l) => { await l.paused(); await l.click(6, 700); await l.tab(1, 500); await l.focus(6); },
   settings_play: async (l) => { await l.paused(); await l.click(6, 700); await l.tab(2, 500); await l.focus(6); },
   settings_access: async (l) => { await l.paused(); await l.click(6, 700); await l.tab(3, 500); await l.focus(6); },
@@ -57,6 +59,7 @@ const STATES = {
   coop: async (l) => { await l.paused(); await l.click(5, 900); },
   sign_level: (l) => l.rested(),
   sign_level_might: async (l) => { await l.rested(); await l.focus(7); },
+  sign_full: async (l) => { Object.assign(l.g.player, { cycle: 1, difficulty: 'nightmare' }); l.g.overworld.sign = 'hub_dream'; l.g.mind.insight = 31; Object.assign(l.g.mind.upgrades, { resolve: 4, draught: 2 }); await l.rested('hub_dream'); },
   sign_weapons: async (l) => { await l.rested(); await l.tab(1, 600); await l.focus(6); },
   sign_relics: async (l) => { await l.rested(); await l.tab(2, 600); await l.focus(5); },
   sign_travel: async (l) => { await l.rested(); await l.tab(3, 600); await l.focus(6); },
@@ -119,14 +122,13 @@ if (!base) {
 const pw = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const { chromium } = pw.chromium ? pw : pw.default;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: process.getuid?.() === 0 ? ['--no-sandbox'] : [] });
-const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor, reducedMotion: args.includes('--reduced') ? 'reduce' : 'no-preference' });
-/** The screens that cannot be left by a key: each is taken on a page of its own. */
-const ALONE = /^(find_|title|settings_title|ending|demo_end|crash|intro|pause_arena|console|run_card|curios|people)/;
+/** The screens that cannot be left by a key, and what is another journey's: each is taken on a page of its own. */
+const ALONE = /^(find_|title|settings_title|sign_full|ending|demo_end|crash|intro|pause_arena|console|run_card|curios|people)/;
 const left = [...names].sort((a, b) => Number(ALONE.test(b)) - Number(ALONE.test(a)));
 let bad = 0;
 /** One page of the lab, taking the states that are left one after another. */
 async function worker() {
-  const page = await context.newPage();
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor, reducedMotion: args.includes('--reduced') ? 'reduce' : 'no-preference' }); // (in a browser of its own: each page lays its own saves)
   await page.route('**/__world.png', (r) => (world && existsSync(world) ? r.fulfill({ path: world }) : r.fulfill({ status: 204, body: '' })));
   await page.route((url) => /^\/(audio|music|voice)\//.test(url.pathname), (r) => r.abort()); // (nothing is heard: the recordings are hundreds of megabytes)
   page.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 300)));
@@ -146,6 +148,7 @@ async function worker() {
       fresh = false;
       console.log(`${name}: ${String(e).split('\n')[0].slice(0, 700)}`);
     }
+    await page.waitForFunction(() => !document.getAnimations().some((a) => a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().endTime)), null, { timeout: 2500 }).catch(() => {}); // (the page has come in, and the light under the chosen line has come to rest)
     await page.screenshot({ path: `${out}/${name}.png` });
     if (args.includes('--check')) for (const line of await page.evaluate(overruns)) console.log(`${name}: ${line}`);
   }
@@ -164,6 +167,8 @@ function overruns() {
   if (!panel) return ['no page is open'];
   const at = panel.getBoundingClientRect();
   if (at.left < -1 || at.right > innerWidth + 1 || at.top < -1 || at.bottom > innerHeight + 1) said.push(`the panel is off the screen: ${[at.left, at.top, at.right, at.bottom].map(Math.round)}`);
+  for (const n of panel.querySelectorAll('.sanctuary-astrolabe')) n.style.display = 'none'; // (what is drawn behind the words may go past the page)
+  if (getComputedStyle(panel).overflowY !== 'visible' && panel.scrollHeight > panel.clientHeight + 2) said.push(`the page is taller than its panel by ${panel.scrollHeight - panel.clientHeight}`); // (what may be long scrolls in a body of its own)
   const dot = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   const light = (rgb) => rgb.reduce((sum, v, i) => sum + [0.2126, 0.7152, 0.0722][i] * (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4), 0);
   const ground = [10, 9, 16]; // what the pages' words stand on: near enough black
@@ -183,9 +188,11 @@ function overruns() {
     const style = getComputedStyle(n);
     const what = `${n.tagName.toLowerCase()}${n.className ? `.${String(n.className).replace(/\s+/g, '.')}` : ''} "${(n.textContent ?? '').trim().slice(0, 40)}"`;
     if (n.scrollWidth > n.clientWidth + 1 && n.clientWidth > 0 && style.display !== 'inline' && !['auto', 'scroll'].includes(style.overflowX) && [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) said.push(`words wider than their box by ${n.scrollWidth - n.clientWidth}: ${what}`);
+    const [held, mine] = [n.closest('button, label')?.getBoundingClientRect(), n.getBoundingClientRect()];
+    if (held && n.textContent.trim() && (mine.left < held.left - 2 || mine.right > held.right + 2) && [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) said.push(`words past the choice they name, by ${Math.round(Math.max(held.left - mine.left, mine.right - held.right))}: ${what}`);
     const size = parseFloat(style.fontSize);
     const words = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
-    if (size < 11 && words) said.push(`${size}px: ${what}`);
+    if (size < 12.99 && words) said.push(`${size}px: ${what}`);
     if (!words || !/[\p{L}\p{N}]/u.test(n.textContent) || n.closest(':disabled, .off, [aria-disabled=true]')) continue; // (marks, and what cannot be chosen, may stand back)
     const stands = contrast(n, style.color);
     if (stands < (size >= 24 ? 3 : 4.5)) said.push(`hard to read, ${stands.toFixed(1)}:1 (${size}px): ${what}`);

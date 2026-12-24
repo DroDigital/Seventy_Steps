@@ -23,6 +23,9 @@ export function grouped(n: number, places?: number): string {
   return formats.get(key)!.format(n);
 }
 
+/** The percent sign as the language chosen sets it after a figure: 15% in English, 15 % in the others (a space that never breaks). */
+export const percentSign = (): string => (localeId() === 'en' ? '%' : '\u00A0%');
+
 export function setLocale(i: number): void {
   current = Number.isInteger(i) && i >= 0 && i < LANGS.length ? i : 0;
 }

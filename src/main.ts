@@ -104,6 +104,7 @@ import { loadFigureModels } from './render/figureModels';
 import { loadMountModels } from './render/mountModels';
 import { loadFireBook } from './render/fireBook';
 import { loadFlora } from './render/floraData';
+import { warmArt } from './ui/leafArt';
 import { nextFrame, spriteAtlas } from './ui/loading';
 import { installGameEvidence } from './ui/gameEvidence';
 import { installFxLab } from './ui/fxLab';
@@ -344,6 +345,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   graphicsStage('the shaders compiling');
   void pipeline.compile(scene, camera); // compiling while the chunks are built (in parallel, where the browser can)
   await made(0.55);
+  for (const show of warmArt(game.player.weapon)) (show(), await nextFrame()); // the first pictures of the menus, or the first Esc would wait for them (2026-12-24)
 
   let lowRes = state.enabled.pixelate;
   let scale = settings.resolution;

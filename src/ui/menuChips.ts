@@ -16,12 +16,15 @@ export interface Chip {
   tone?: 'good' | 'bad' | 'dim';
 }
 
+/** A figure stays with the word before it, and with its unit. */
+const held = (text: string): string => text.replace(/ (?=[+−×]?\d)/g, '\u00A0').replace(/(\d) (?=[ms]\b)/g, '$1\u00A0');
+
 /** A row of figures under a choice's name (or, with `style`, on a line of its own). */
 export function chips(parent: HTMLElement, list: readonly Chip[], style = ''): void {
   if (!list.length) return;
   const row = el(parent.querySelector<HTMLElement>(':scope > .words') ?? parent, 'span', '', style);
   row.className = 'chips';
-  for (const c of list) el(row, 'span', c.text).className = c.tone ?? '';
+  for (const c of list) el(row, 'span', held(c.text)).className = c.tone ?? '';
 }
 
 /** The price at the right of a choice: `ok` can be paid, `no` cannot, `max` there is nothing more to buy. */
@@ -30,9 +33,15 @@ export function price(b: HTMLElement, text: string, state: 'ok' | 'no' | 'max' =
   el(b, 'span', text).className = `cost ${state === 'ok' ? '' : state}`;
 }
 
+/** What stands beside a choice's name, smaller. In a narrow row a long name keeps its line, and this goes under it. */
+export function beside(b: HTMLElement, text = ''): HTMLElement {
+  box(b, 'gap', ' ', 'span');
+  return box(b, 'of', text, 'span');
+}
+
 /** How many of how many, after a choice's name: the first of them bright. */
 export function count(b: HTMLElement, have: number | string, of?: number | string): void {
-  const span = box(b, 'of', '', 'span');
+  const span = beside(b);
   el(span, 'b', String(have));
   if (of !== undefined) span.append(` / ${of}`);
 }

@@ -10,7 +10,7 @@ import { t } from '../core/i18n';
 import { CAMERA_MODE_IDS } from '../data/cameraModes';
 import { LANGS } from '../data/lang';
 import { RENDER, SETTINGS } from '../data/tuning';
-import { CAPTION_BAND, captionSize } from './captions';
+import { CAPTION_BAND } from './captions';
 import { glyph } from './glyphs';
 import { DISPLAY, FACES, PERIOD } from './hudKit';
 import { run, sign, type LeafArt } from './leafArt';
@@ -50,6 +50,8 @@ const layer = (host: HTMLElement, style = '', className = ''): HTMLDivElement =>
   d.className = className;
   return d;
 };
+/** A size drawn for a picture of the full height, less where a small window or large text leaves the picture less, and never under `least`. */
+const fit = (px: number, least: number): string => `max(${least}px,min(${px}px,calc(var(--art,232px)*${(px / 190).toFixed(3)})))`;
 const photo = (host: HTMLElement, src: string, style = ''): HTMLDivElement => layer(host, `background-image:url("${src}");${style}`, 'plate');
 const svg = (host: HTMLElement, box4: string, inner: string, style = ''): SVGSVGElement => {
   const d = layer(host, `position:absolute;inset:0;display:flex;align-items:center;justify-content:center;${style}`);
@@ -95,7 +97,7 @@ const brightness: View = (host, s) => {
   const node = layer(host);
   const canvas = box(node, 'plate', '', 'canvas');
   canvas.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:76%;object-fit:cover;image-rendering:auto';
-  const row = layer(node, `position:absolute;left:0;right:0;bottom:0;height:22%;display:flex;justify-content:center;align-items:center;gap:64px;font-size:44px;line-height:1`);
+  const row = layer(node, `position:absolute;left:0;right:0;bottom:0;height:22%;display:flex;justify-content:center;align-items:center;gap:64px;font-size:min(44px,calc(var(--art,232px)*.21));line-height:1`);
   const marks = [0.052, 0.11, 0.25].map((v) => [el(row, 'span', SIGNS.elder), v] as const);
   let from: ImageData | null = null;
   const update = (): void => {
@@ -119,13 +121,13 @@ const brightness: View = (host, s) => {
 
 /** The screen in small, with what stands on it at the size chosen. */
 const uiScale: View = (host, s) => {
-  const node = layer(host);
+  const node = layer(host, 'font-size:calc(var(--art,232px)/232)'); // (its parts are measured in shares of the picture, as the HUD's are of the screen)
   photo(node, ROAD, 'position:absolute;inset:0');
   const bars = layer(node, 'position:absolute;left:11%;bottom:13%;transform-origin:0 100%');
-  for (const [w, colour] of [[96, '#a83c36'], [78, '#8fa35e'], [64, '#5f94b8']] as const) layer(bars, `width:${w}px;height:5px;margin-top:4px;background:${colour}`);
-  const dial = layer(node, `position:absolute;right:11%;top:14%;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle,#2b2a22 30%,#17161a);box-shadow:0 0 0 1px ${BRASS}66;transform-origin:100% 0`);
-  layer(dial, `position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;transform:rotate(45deg);background:${BRIGHT}`);
-  const words = el(node, 'div', 'Arkham', `position:absolute;left:0;right:0;top:40%;text-align:center;font:400 22px/1.1 ${DISPLAY};letter-spacing:1px;color:${BRIGHT};text-shadow:0 1px 3px #000,0 0 14px #000`);
+  for (const [w, colour] of [[96, '#a83c36'], [78, '#8fa35e'], [64, '#5f94b8']] as const) layer(bars, `width:${w}em;height:5em;margin-top:4em;background:${colour}`);
+  const dial = layer(node, `position:absolute;right:11%;top:14%;width:58em;height:58em;border-radius:50%;background:radial-gradient(circle,#2b2a22 30%,#17161a);box-shadow:0 0 0 1px ${BRASS}66;transform-origin:100% 0`);
+  layer(dial, `position:absolute;left:50%;top:50%;width:6em;height:6em;margin:-3em;transform:rotate(45deg);background:${BRIGHT}`);
+  const words = el(node, 'div', 'Arkham', `position:absolute;left:0;right:0;top:40%;text-align:center;font:400 22em/1.1 ${DISPLAY};letter-spacing:1px;color:${BRIGHT};text-shadow:0 1px 3px #000,0 0 14px #000`);
   return [node, () => {
     for (const e of [bars, dial, words]) e.style.transform = `scale(${s.uiScale.toFixed(2)})`;
   }];
@@ -251,20 +253,23 @@ const runLatch: View = (host, s) => {
 /** The face chosen, by its name, its figures and a line of the tales. */
 const NAMES = ['Vollkorn', 'IM Fell English', 'EB Garamond'] as const;
 const font: View = (host, s) => {
-  const node = layer(host, 'display:flex;flex-direction:column;justify-content:center;gap:9px;text-align:center;padding:0 6%;box-sizing:border-box');
-  const [name, figures, line] = [el(node, 'div', '', `font-size:40px;line-height:1.1;color:${BRIGHT}`), el(node, 'div', 'Aa Bb Gg Qq & 1928 · 0123456789', `font-size:19px;color:${BRASS}`), el(node, 'div', t(EXAMPLE), `font-size:17px;line-height:1.5;color:${INK};text-wrap:balance`)];
+  const node = layer(host, 'display:flex;flex-direction:column;justify-content:center;gap:calc(var(--art,232px)*.038);text-align:center;padding:0 6%;box-sizing:border-box');
+  const [name, figures, line] = [el(node, 'div', '', `font-size:${fit(40, 24)};line-height:1.1;color:${BRIGHT}`), el(node, 'div', 'Aa Bb Gg Qq & 1928 · 0123456789', `font-size:${fit(19, 14)};line-height:1.3;color:${BRASS}`), el(node, 'div', t(EXAMPLE), `font-size:${fit(17, 13)};line-height:1.42;color:${INK};text-wrap:balance`)];
   return [node, () => {
     name.textContent = NAMES[s.font] ?? NAMES[0];
     for (const e of [name, figures, line]) e.style.fontFamily = FACES[s.font] ?? FACES[0];
   }];
 };
 
-/** A line as it is said aloud, over the picture. */
+/** A line as it is said aloud, over the picture: no more of it than its first clause where the picture is small (menuCss.ts `.sample`). */
 const captions: View = (host) => {
   const node = layer(host);
   photo(node, ROAD, 'position:absolute;inset:0;filter:brightness(1.35)');
-  const says = layer(node, `position:absolute;left:7%;right:7%;bottom:11%;text-align:center;font-style:italic;font-family:${PERIOD};font-size:${captionSize(19)};line-height:1.5;color:${BRIGHT};text-shadow:0 1px 3px #000,0 0 10px #000`);
-  el(says, 'span', t(EXAMPLE), CAPTION_BAND);
+  const says = layer(node, `position:absolute;left:7%;right:7%;bottom:11%;text-align:center;font-style:italic;font-family:${PERIOD};line-height:1.5;color:${BRIGHT};text-shadow:0 1px 3px #000,0 0 10px #000`, 'sample');
+  const [line, words] = [el(says, 'span', '', CAPTION_BAND), t(EXAMPLE)];
+  const end = words.includes(',') ? words.indexOf(',') : words.length;
+  el(line, 'span', words.slice(0, end));
+  el(line, 'span', words.slice(end)).className = 'rest';
   return [node, () => undefined]; // (the size and the band are the page's own variables, set as the setting is)
 };
 
@@ -349,6 +354,7 @@ const rumble: View = (host, s) => {
 const stillness: View = (host) => {
   const node = layer(host, 'inset:0;top:0;opacity:.95;align-items:center', 'sanctuary-astrolabe');
   node.innerHTML = elderAstrolabeSvg(214, LILAC);
+  Object.assign((node.firstElementChild as SVGElement).style, { width: 'auto', height: 'calc(var(--art,232px)*.92)' });
   return [node, () => undefined];
 };
 
@@ -365,9 +371,9 @@ const fullscreen: View = (host) => {
 
 /** The languages by their own names, the one chosen lit. */
 const language: View = (host, s) => {
-  const node = layer(host, 'display:flex;flex-direction:column;justify-content:center;gap:6px;text-align:center');
-  const lines = LANGS.map((l) => el(node, 'div', l.name, `font:400 27px/1.3 ${DISPLAY};letter-spacing:1px;transition:color .2s,text-shadow .2s`));
-  return [node, () => lines.forEach((l, i) => Object.assign(l.style, i === s.language ? { color: BRIGHT, textShadow: `0 0 22px ${ACCENT}` } : { color: DIM, textShadow: 'none', opacity: '.62' }))];
+  const node = layer(host, 'display:flex;flex-direction:column;justify-content:center;gap:calc(var(--art,232px)*.026);text-align:center'); // (all of them, however little room a small window leaves the picture)
+  const lines = LANGS.map((l) => el(node, 'div', l.name, `font:400 min(27px,calc(var(--art,232px)*.17))/1.3 ${DISPLAY};letter-spacing:1px;transition:color .2s,text-shadow .2s`));
+  return [node, () => lines.forEach((l, i) => Object.assign(l.style, i === s.language ? { color: BRIGHT, textShadow: `0 0 22px ${ACCENT}` } : { color: DIM, textShadow: 'none', opacity: '.82' }))];
 };
 
 const set = (name: string): string => plateOf(`set_${name}`);

@@ -49,16 +49,16 @@ export function keyGlyph(act: Act): string {
     case 'look':
       return t('key.mouse');
     case 'light':
-      return 'LMB';
+      return t('keyname.lmb');
     case 'heavy':
-      return 'Shift+LMB';
+      return `${t('keyname.shift')}+${t('keyname.lmb')}`;
     case 'block':
-      return 'RMB';
+      return t('keyname.rmb');
     case 'parry':
-      return 'Shift+RMB';
+      return `${t('keyname.shift')}+${t('keyname.rmb')}`;
     case 'pause':
     case 'back':
-      return 'Esc';
+      return t('keyname.esc');
     default:
       return keyName(k[act]);
   }

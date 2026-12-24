@@ -53,7 +53,7 @@ function lay(from: THREE.BufferGeometry, per: number): THREE.BufferGeometry {
 }
 
 /** The way a weapon lies in its own frame, from its grip (near the origin) to its business end: the line its faces are strung along, read from the form itself, whatever frame the hand has it in. */
-export function lengthOf(geo: THREE.BufferGeometry): THREE.Vector3 {
+function lengthOf(geo: THREE.BufferGeometry): THREE.Vector3 {
   const pos = geo.getAttribute('position');
   const [a, b, c, mid] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   const faces: { at: THREE.Vector3; area: number }[] = [];

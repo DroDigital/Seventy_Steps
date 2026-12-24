@@ -150,6 +150,12 @@ export function mainLead(g: Game): Lead | null {
   return null;
 }
 
+/** How many things are under way, as the journal lists them: the quests begun and not done, and the story's next step while no quest of its own is open. */
+export function underway(g: Game): number {
+  const open = Object.keys(QUESTS).filter((id) => stageOf(g, id) !== UNSTARTED && !isDone(g, id));
+  return open.length + (!open.some((id) => QUESTS[id].main) && mainLead(g) ? 1 : 0);
+}
+
 /** The step of the side quest being followed (quests.ts `track`), or null when none is, or it is done. */
 export function trackedLead(g: Game): Lead | null {
   const id = g.overworld?.tracked;

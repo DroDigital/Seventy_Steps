@@ -10,7 +10,7 @@ import type { Game } from '../systems/components';
 import { saltName, saltNote } from '../systems/salts';
 import { buy, canBuy, carried, grantOf, hasRoom, priceOf, stockLeft } from '../systems/trade';
 import { icon, item } from './leafArt';
-import { chips, price, resources } from './menuChips';
+import { beside, chips, price, resources } from './menuChips';
 import { elderAstrolabeSvg } from './menuFx';
 import { createScreen, footer, option, title, type Page } from './menuKit';
 import { box, columns, pictured } from './menuParts';
@@ -35,7 +35,7 @@ export function createShopMenu(g: Game): ShopMenu {
       return {
         kicker: story(name),
         title: ware,
-        subtitle: left === 0 ? t('shop.soldOut') : `${t('sign.echoes', { n: grouped(priceOf(g, id)) })}${left !== undefined ? `  ·  ${t('shop.left', { n: left })}` : ''}`,
+        subtitle: left === 0 ? undefined : `${t('sign.echoes', { n: grouped(priceOf(g, id)) })}${left !== undefined ? `  ·  ${t('shop.left', { n: left })}` : ''}`,
         art: item(id),
         bars: c ? [{ label: ware, before: c.have, after: Math.min(c.most, c.have + (ok ? grantOf(id) : 0)), max: c.most, color: BAR_COLOR.might }] : undefined,
         note: isSalt(id) ? saltNote(g, id) : story(w.note),
@@ -60,7 +60,7 @@ export function createShopMenu(g: Game): ShopMenu {
           const why = left === 0 ? t('shop.soldOut') : !room ? t('shop.noRoom') : t('shop.noEchoes');
           const c = carried(g, id);
           const b = option(list, nameOf(id), () => (buy(g, id), screen.pulse?.(), page.redraw?.()), ok, why);
-          if (left) box(b, 'of', t('shop.left', { n: left }), 'span');
+          if (left) beside(b, t('shop.left', { n: left }));
           pictured(b, icon(id));
           if (c) chips(b, [{ text: t(`shop.carried.${isSalt(id) ? 'salt' : (id as 'oil' | 'rounds' | 'vial')}`, { have: c.have, most: c.most }), tone: 'dim' }]);
           if (left === 0) price(b, t('shop.soldOutChip'), 'max');

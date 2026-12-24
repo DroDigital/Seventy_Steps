@@ -14,7 +14,7 @@ import type { RegionDef } from '../data/regions';
 import { signBeyondDemo, signPlace } from '../systems/checkpoints';
 import type { Game } from '../systems/components';
 import { DEMO } from '../systems/demo';
-import { exploredShare } from '../systems/exploration';
+import { realmShare } from '../systems/exploration';
 import { nextGift, secretsFound } from '../systems/poiGifts';
 import { poiTotals } from '../systems/pois';
 import { allRealms, realmOf, realmRect } from '../world/mapData';
@@ -78,8 +78,7 @@ export function realmTurn(e: Pick<KeyboardEvent, 'code' | 'repeat'>, mapKey: str
 export function realmStats(g: Game, rs: readonly RegionDef[]): string {
   const ow = g.overworld;
   if (!ow || !rs.length) return '';
-  const area = (x: RegionDef): number => x.area[2] * x.area[3];
-  const charted = rs.reduce((s, x) => s + exploredShare(ow.explored, x) * area(x), 0) / rs.reduce((s, x) => s + area(x), 0);
+  const charted = realmShare(ow.explored, rs);
   const found = rs.flatMap((x) => placesOf(x.id)).filter((p) => ow.places.has(p.id)).length; // round 18
   const secrets = poiTotals(g, rs); // round 61
   const gift = nextGift(g); // round 68: the gifts for the secrets found, in all the realms

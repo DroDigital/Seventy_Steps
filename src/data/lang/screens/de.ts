@@ -39,6 +39,8 @@ export const DE_SCREENS: Readonly<Record<ScreenKey, string>> = {
   'sign.wants': 'Etwas noch Verborgenes verlangt {need} gehaltene Einsicht. Ihr haltet {n}.',
   'sign.shuts1': '{cost} Einsicht auszugeben schließt {list} wieder, bevor ihr hindurchgegangen seid.',
   'sign.shutsN': '{cost} Einsicht auszugeben schließt {list} wieder, bevor ihr hindurchgegangen seid.',
+  'sign.passage': '{place}: {room}',
+  'sign.passageNext': '; ',
   'sign.noInsight': 'Nicht genug Einsicht: {cost}, und ihr habt {have}. Einsicht kommt aus Folianten und aus dem, was der Geist ertragen hat.',
   'sign.shutsChip1': 'schließt 1 Durchgang',
   'sign.shutsChipN': 'schließt {n} Durchgänge',
@@ -68,7 +70,6 @@ export const DE_SCREENS: Readonly<Record<ScreenKey, string>> = {
   'sign.shardsLabel': 'SPLITTER',
   'sign.court': 'DER HOF DES AZATHOTH',
   'sign.courtLine': 'Der silberne Schlüssel hängt vor dem Stein. Schließt die Hand um ihn und verlangt nichts. Der hochgewachsene Mann wartet abseits, in seinem guten Mantel.',
-  'sign.sleeper': 'DAS ZEICHEN DES SCHLÄFERS',
   'sign.descend': 'Die siebzig Stufen des leichten Schlummers hinabsteigen',
   'sign.descendCard': 'DIE SIEBZIG STUFEN DES LEICHTEN SCHLUMMERS',
   'sign.stairShut': 'Die Treppe öffnet sich nicht, solange Keziah Mason die Schläfer quält, im Hexenhaus in Arkham.',
@@ -181,5 +182,5 @@ export const DE_SCREENS: Readonly<Record<ScreenKey, string>> = {
   'omen.nearer': 'ES RUFT WIEDER, UND DER BODEN ANTWORTET. ES IST NICHT MEHR SO FERN',
   'mounts.name.grey': 'Wagen',
   'mounts.name.chariot': 'Der Geisterwagen',
-  'mounts.name.automobile': 'Der messingbeschlagene Motorwagen',
+  'mounts.name.automobile': 'Der messing\u00ADbeschlagene Motorwagen',
 };

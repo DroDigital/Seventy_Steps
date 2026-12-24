@@ -31,7 +31,7 @@ import { creditsPage } from './credits';
 import { ENDING_SIGNS } from './endingSigns';
 import { personIcon } from './leafArt';
 import { button, createScreen, heading, type Page } from './menuKit';
-import { box, title } from './menuParts';
+import { box, fades, title } from './menuParts';
 import { SIGNS } from './signs';
 
 /** Set before a reload: the page opens straight into a new game with its opening (main.ts). */
@@ -126,7 +126,9 @@ export function createEndingCard(g: Game, store: SaveStore | null, theme?: () =>
       back: () => screen.show(card),
       build(page) {
         const name = title(page, tr('end.afterwards'), { centre: true });
-        const all = box(page, 'fates');
+        const body = box(page, 'scroll'); // (with large text they are more than the screen holds: they turn under the heading, and the way on stays in sight)
+        const all = box(body, 'fates');
+        fades(body);
         const rows = told.map(({ who, line }) => {
           const row = box(all, 'fate');
           row.append(personIcon(who));

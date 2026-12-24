@@ -19,7 +19,7 @@ vi.mock('../src/ui/menuKit', () => ({
 }));
 vi.mock('../src/ui/menuParts', () => ({ box: drawn, columns: () => ({ split: drawn(), list: drawn() }), pictured: () => undefined }));
 vi.mock('../src/ui/leafArt', () => ({ icon: drawn, item: (id: string) => ({ kind: 'item', id }) }));
-vi.mock('../src/ui/menuChips', () => ({ chips: () => undefined, price: () => undefined, resources: () => undefined }));
+vi.mock('../src/ui/menuChips', () => ({ beside: () => undefined, chips: () => undefined, price: () => undefined, resources: () => undefined }));
 vi.mock('../src/ui/signInspector', () => ({
   BAR_COLOR: { might: '' },
   tagInspect: (_row: HTMLElement, spec: InspectSpec) => void seen.rows.push(spec),

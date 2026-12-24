@@ -77,6 +77,12 @@ export function exploredShare(ex: Explored, r: RegionDef): number {
   return a ? a.reduce((n, v) => n + (v ? 1 : 0), 0) / a.length : 0;
 }
 
+/** The share (0..1) of a realm seen: its regions', each counted by how much land it has. */
+export function realmShare(ex: Explored, realm: readonly RegionDef[]): number {
+  const land = (r: RegionDef): number => r.area[2] * r.area[3];
+  return realm.reduce((s, r) => s + exploredShare(ex, r) * land(r), 0) / realm.reduce((s, r) => s + land(r), 0);
+}
+
 /** Looks around every few frames, once the investigator has moved to a new cell. */
 export function explorationSystem(g: Game): void {
   const ow = g.overworld;
