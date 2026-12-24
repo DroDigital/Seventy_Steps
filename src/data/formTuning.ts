@@ -40,6 +40,7 @@ export const FORM_FX = {
     gases: { rate: 1.6, life: [1.4, 2.4], size: [0.1, 0.22], grow: 2.6, alpha: 0.2, colour: [0.66, 0.67, 0.64], death: 46 }, // the Voice in the Tomb's "effluence of miasmal gases" (2026-12-06): they thin upward off the wisps' ends, a pale grey with nothing added
     radiance: { rate: 0, life: [0.7, 1.4], size: [0.05, 0.12], grow: 1.6, alpha: 0.8, colour: [1, 1, 1], glow: true, death: 36 }, // the Brother of Light (2026-12-06): it sheds nothing, and goes out into white light, not grey mist
     reek: { rate: 1.4, life: [1.2, 2.2], size: [0.06, 0.14], grow: 2.2, alpha: 0.3, colour: [0.78, 0.74, 0.5], accent: [0.62, 0.7, 0.36], death: 80 }, // the Shunned House entity's head "dissolved at the top to a thin stream of mist which curled putridly about" (2026-12-08): yellowish, a greener thread in it, off the thread's end
+    soot: { rate: 1.8, life: [2.2, 4.2], size: [0.35, 0.8], grow: 2.4, alpha: 0.34, colour: [0.07, 0.065, 0.075], accent: [0.13, 0.12, 0.13], death: 130 }, // Shub-Niggurath's "evil cloud-like entity" (2026-12-24): slow and black off the tops of her banks, and nothing lit in it
   } as Readonly<Record<string, MatterKind>>,
 } as const;
 

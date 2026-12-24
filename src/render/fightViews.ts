@@ -22,10 +22,11 @@ import { attackLook, isThemed } from './attackLook';
 import { createAlertViews } from './boats/alertView';
 import { createBoltViews } from './boltViews';
 import { box, tint } from './meshKit';
-import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
+import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Particles } from './particles';
 import type { WorldLights } from './worldLights';
 import { createFloodMaterial } from './floodWater';
+import { globeOrb } from './globeOrb';
 import { createWorldMaterial } from './worldMaterial';
 import { coolLava, lavaPool, leavesLava } from './yaddithGho/lava';
 import { standingStone } from './yaddithGho/standingStone';
@@ -90,15 +91,8 @@ function root(): THREE.Group {
   return root;
 }
 
-/** One of Yog-Sothoth's iridescent spheres, bobbing where it floats. */
-function sphere(): THREE.Group {
-  const root = new THREE.Group();
-  const orb = new THREE.Mesh(tint(new THREE.IcosahedronGeometry(0.9, 1), mixRgb(ANOMALY.green, BASE.bone, 0.35)), createWorldMaterial({ texture: 'water', uvScroll: [0.2, 0.1], emissive: 0.85, vertexColors: true }));
-  orb.name = 'orb';
-  orb.position.y = YOG.height;
-  root.add(orb);
-  return root;
-}
+/** One of Yog-Sothoth's iridescent spheres, bobbing where it floats: no two hold the same moment. */
+const sphere = (at: V3): THREE.Group => (__DEMO__ ? new THREE.Group() : globeOrb(Math.abs(Math.sin(at.x * 12.9898 + at.z * 78.233)) % 1));
 
 /** What each kind of prop is drawn as; `at` its place, `heart` the fight's own. */
 const PROPS: Record<Exclude<Prop['kind'], 'ship'>, (at: V3, heart: XZ) => THREE.Group> = { lamp, monolith: __DEMO__ ? () => new THREE.Group() : standingStone, root, sphere };

@@ -22,7 +22,7 @@ export const SHOT_FORMS = [
   // what a standard enemy throws (2026-12-02, Phase 3: its own blows, data/foeMovesLesser.ts)
   'masonry', 'cranium', 'lantern', 'carrion', 'loam', 'ichor', 'ice', 'blister', 'sandstone', 'canopic', 'squall', 'lozenge', 'paving', 'splinter', 'fieldstone', 'javelin', 'muck', 'meander', 'flame', 'menhir', 'slime', 'nitre', 'blowdart', 'spark',
   // shapes of the night
-  'crescent', 'note', 'ripple', 'skirl', 'panpipe', 'ankh', 'poppy', 'sign', 'tablet',
+  'crescent', 'note', 'ripple', 'skirl', 'tone', 'ankh', 'poppy', 'sign', 'tablet',
 ] as const;
 export type ShotForm = (typeof SHOT_FORMS)[number];
 
@@ -100,7 +100,7 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   // the night
   lilith: one('crescent'), // the Black Moon
   zann_window_thing: one('note'), // a note of the viol that held it back
-  daemon_pipers: one('panpipe'), // the reeds the flute-players pipe on
+  daemon_pipers: one('tone'), // "the thin, monotonous whine of accursed flutes": a small pale ring of breath (2026-12-24, Phase 20c: it was a raft of reeds, which the tale has not)
   high_priest: { ...one('skirl'), hues: { priest_lamp: [1, 0.78, 0.42], priest_lamp_2: [1, 0.78, 0.42], priest_sweep: [1, 0.78, 0.42] } }, // "certain loathsome sounds from beneath its flowing yellow mask": a note of the ivory flute, writhing; its beams a lamp's flame (2026-12-22, Phase 16c: it was the mask, which it is never without)
   nyarlathotep: one('ankh'), // the Black Pharaoh's crux ansata
   hypnos: { ...one('poppy'), hues: { hypnos_ray: [0.93, 0.42, 0.16], hypnos_ray_2: [0.93, 0.42, 0.16], hypnos_circle: [0.93, 0.42, 0.16] } }, // sleep's flower; his beams the "shaft of horrible red-gold light" (2026-12-22, Phase 16c)

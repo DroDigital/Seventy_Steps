@@ -13,6 +13,7 @@ import { FX, LIGHTING, RENDER, SETTINGS } from '../data/tuning';
 import { createLanternShadow, type LanternShadow } from './lanternShadow';
 import { createLampShadows, type LampShadows } from './lampShadows';
 import { createMirrorView, type MirrorView } from './mirrorView';
+import { createMoments } from './moments';
 import { createReflection, type Reflection } from './reflection';
 import { createMoonShadow, type MoonShadow } from './moonShadow';
 import { createPostPass, type PostPass } from './postPass';
@@ -82,6 +83,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   const lamps = createLampShadows();
   const reflection = createReflection();
   const mirror = createMirrorView();
+  const moments = createMoments();
   worldUniforms.uMarkCharacters.value = 1; // the post pass reads characters from the target's alpha
   const size = new THREE.Vector2(RENDER.width, RENDER.height);
 
@@ -104,6 +106,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     renderer.setRenderTarget(target);
     if (soft) drawSoft(renderer, target, softDepth, soft, camera, () => renderer.render(scene, camera));
     else renderer.render(scene, camera);
+    moments.take(renderer, target.texture);
     renderer.setRenderTarget(picture);
     renderer.render(post.scene, post.camera);
     renderer.setRenderTarget(null);

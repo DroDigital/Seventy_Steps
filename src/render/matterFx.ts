@@ -31,7 +31,7 @@ export function createMatterFx(g: Game, fx: Particles, ground: GroundFx, beams: 
   const whoIs = (id: number): string | undefined => creatureOf(g, id)?.id;
 
   g.events.on('Erupted', ({ at, radius, by, look: kind }) => {
-    if (!kind || kind === 'tentacle' || kind === 'arms') return;
+    if (!kind || kind === 'tentacle' || kind === 'arms' || kind === 'pedestal') return;
     const look = matterLook(attackLook(g, by), kind);
     const pieces = FALLEN[kind];
     if (kind === 'star') {

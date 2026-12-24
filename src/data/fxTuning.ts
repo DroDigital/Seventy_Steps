@@ -151,6 +151,24 @@ export const GROUND_CONTACT = {
 
 
 /**
+ * The lights Nyarlathotep has a say in (2026-12-24, Phase 20e, render/pharaohLights.ts), in frames of his changes of phase, as his clips have
+ * them (tools/creatures/creatures/nyarlathotep_change.py, nyarlathotep_beats.py): the lamps go out as his raised hand closes, and are lit
+ * again once the curtain is drawn; the crown is out on the frame his face is in another hand.
+ */
+export const PHARAOH_LIGHTS = {
+  lampsOut: 50,
+  snap: 9, // frames they take to go,
+  lampsLit: 214,
+  relight: 70, // and to come up again
+  hall: 26, // metres past his ring that the hall's lamps stand
+  crownOut: 128,
+  dims: 22,
+  brow: 2.1, // metres from his feet to his crown's band, where he is drawn as his picture
+  above: 0.35, // and the light is that far over his head's middle
+  strength: 5, // times a carried lantern's: his hall is paved with black stone, and a lantern's own light is hardly seen on it (one lantern's in the arena, on its pale ground)
+} as const;
+
+/**
  * Lights that last a moment (round 83, render/flashLights.ts): the flash at the heart of a foe's blow and a foe's bolt in flight light the ground, the bodies and the mist about them. They take the slots of the farthest of the world's own lamps, so no shader gets a loop longer.
  * Round 87 (XDro: the hit flashes were too much, and a blow of the investigator's already lights the creature it lands on): the investigator's shot and blow lay no light, only a foe's blows, shots and bolts do, and the lights are small and short: the strongest is about a torch's (1.1; a fire is 1.8, a street lamp 2.6), the usual about half of it.
  */

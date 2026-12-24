@@ -10,7 +10,7 @@ import { place, steps } from './helpers';
  * Those that land no blow on one who stands before them, by design: the harmless, the unseen by the
  * sane, and those that work on the mind from where they are (their roars and gazes take sanity).
  */
-const MIND_ONLY = new Set(['albino_penguin', 'being_from_beyond', 'moon_bog_wraith', 'voice_in_the_tomb', 'azathoth', 'ancient_ones']);
+const MIND_ONLY = new Set(['albino_penguin', 'being_from_beyond', 'moon_bog_wraith', 'voice_in_the_tomb', 'azathoth']);
 
 const foeIn = (g: Game, id: string): Entity => [...g.ecs.c.model].find(([, m]) => m === creatureModel(id))![0];
 

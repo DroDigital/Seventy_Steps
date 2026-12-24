@@ -24,7 +24,7 @@ BRIEF_DEPTH = 3.0  # times its limit (7.5 cm skin on skin): deeper is a real pas
 # hand, spear and torch touch 5 to 7 cm on 1 to 5 frames; the author: "a graze or brief touch should never count as a hit"; capcheck's DEEP)
 GRAZE_DEPTH = 1.6  # times its limit: a pair never deeper than this (4 cm skin on skin), however long, only grazes (2026-12-21)
 ADVISORY = ('death', 'phase')  # clips whose self-hit pass is said, never a fault (a death: 2026-12-12; a change of phase: 2026-12-20)
-OPENS = ('priest_slip', 'whisperer_unfold', 'zkauba_unmask')  # and the moves a second body opens its phase with (a phase's `opening`, src/data/entities/named.ts)
+OPENS = ('priest_slip', 'whisperer_unfold', 'zkauba_unmask', 'nyar_unmask')  # and the moves a second body opens its phase with (a phase's `opening`, src/data/entities)
 
 
 def said(name):

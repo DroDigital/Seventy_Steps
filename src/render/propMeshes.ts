@@ -25,6 +25,8 @@ import { createWorldMaterial, type WorldMaterialOptions } from './worldMaterial'
 import { BOUGHS } from '../data/boughTuning';
 import { ensureWind, windAttribute, windBytes } from './windKit';
 import { FOLIAGE_CASTER } from './foliageShadow';
+import { courtPlaysFor } from './courtPlays';
+import { seatsItself } from './models/modelSeated';
 
 const STONE: Rgb = [0.86, 0.86, 0.84];
 /** The stone of a region's props: the pale stone leaned toward the ground (the arenas' gates are stood in it too, render/gateViews.ts). */
@@ -108,6 +110,19 @@ function placed(geo: THREE.BufferGeometry, piece: Piece, p: Prop): THREE.BufferG
   return geo.rotateY(p.yaw).translate(p.x, p.y - 0.15, p.z);
 }
 
+/** One prop's pieces on their own, about its foot, for what moves it (render/courtPlays.ts). */
+export function standingPieces(p: Prop, region: RegionDef): { geo: THREE.BufferGeometry; material: THREE.ShaderMaterial }[] {
+  const pieces = propPieces(p, regionStone(region), region.id);
+  const put = pieces.map((piece) => piece.geo && placed(piece.geo, piece, p));
+  settleOnLand(put, p, surface);
+  return pieces.flatMap((piece, k) => {
+    const geo = put[k];
+    if (!geo) return [];
+    if (SWAYS.has(piece.mat)) addSway(geo, p);
+    return [{ geo: geo.translate(-p.x, 0.15 - p.y, -p.z), material: propMaterial(piece.mat) }];
+  });
+}
+
 /** Builds the chunk's props; `done` receives one mesh per material used, and the lights among them. */
 export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshes: THREE.Mesh[], lights: LightSpot[], chimneys: Top[]) => void, cover?: Partial<Record<PropMat, THREE.BufferGeometry>>): Generator<void, void> {
   const c = regionStone(region);
@@ -122,6 +137,8 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
   const casters: THREE.BufferGeometry[] = []; // the bodies of the props, for the moon's shadow
   let spent = 0;
   for (const p of props) {
+    if (p.set?.standsFor && seatsItself(p.set.standsFor)) continue; // (the creature it stands for sits there itself: render/models/modelSeated.ts)
+    if (!__DEMO__ && p.set?.plays && courtPlaysFor(p.set.plays.of)) continue; // (it is moved as it plays: render/courtPlays.ts)
     const [s, cs] = [Math.sin(p.yaw), Math.cos(p.yaw)];
     const pieces = p.kind === 'house' ? housePieces(p, c, region.id) : propPieces(p, c, region.id); // in the realm's own forms (round 111)
     const put = pieces.map((piece) => piece.geo && placed(piece.geo, piece, p));

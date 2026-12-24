@@ -20,7 +20,7 @@ import { isForm } from '../src/render/models/formRibbons';
 import { swarmOf } from '../src/render/models/modelSwarm';
 import { OWN_ASSET, assetOwner } from '../src/data/modelAssets';
 import { partJoints, partNear, restOf } from '../src/render/models/modelParts';
-import { boneMatrices, createPose, createScratch, pointOn, sampleClip, skinTexels, swells } from '../src/render/models/modelPose';
+import { boneMatrices, createPose, createScratch, pointOn, sampleClip, sizeOf, skinTexels, swells } from '../src/render/models/modelPose';
 
 const DIR = join(__dirname, '..', 'public', 'creatures', 'models');
 const models = new Map<string, CreatureModel>(readdirSync(DIR).filter((f) => f.endsWith('.s7m')).map((f) => {
@@ -68,6 +68,7 @@ describe('a model as a body that is struck and cut', () => {
       boneMatrices(m, pose, { x: 12, y: 3, z: -40, yaw: 1.1, scale: 1.2 }, createScratch(n), mats, 0);
       m.parts.forEach((p, i) => {
         for (const c of p.capsules) {
+          if (sizeOf(mats, 0, c[0]) < 1e-3) continue; // (gone out by then: one of Yog-Sothoth's globes, of which nothing is left to be found)
           const mid: [number, number, number] = [(c[1] + c[4]) / 2, (c[2] + c[5]) / 2, (c[3] + c[6]) / 2];
           pointOn(mats, 0, c[0], mid, at);
           const hit = partNear(m, mats, 1.2, at.x, at.y, at.z, (q) => q === i)!;

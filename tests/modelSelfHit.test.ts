@@ -10,7 +10,7 @@
  * the chains of one soft part (`SOFT_PARTS`) may press each other as deep as cloth gives (`SOFT_DEPTH`): both the author's,
  * 2026-12-12. What a creature names loose (`LOOSE_PARTS`: a score of thin feelers) is said by the build where it passes in, never a
  * fault, for it is not seen in play (the author, 2026-12-19); the parts so named are its own. A colossus (`COLOSSAL` metres or more) may
- * be measured by its own height (`own`, 2026-12-23): brought down to a man's, so that the same limits lie as deep in it as in him.
+ * be measured by its own height (`own`, 2026-12-23; from 18 m since 2026-12-24): brought down to a man's, so that the same limits lie as deep in it as in him.
  */
 
 import { createHash } from 'node:crypto';
