@@ -87,7 +87,7 @@ export const FAR_READ: Readonly<Record<string, FarRead>> = {
  * and stays so, his court with it: only his wet hide takes more of the light there is, so the moon still shapes him and the realm still
  * colours him. He has no light of his own: his tale gives him none.
  */
-export const NIGHT_READ: Readonly<Record<string, readonly [sky: number, moon: number]>> = __DEMO__ ? {} : { cthulhu: [8, 4.5], star_spawn: [4, 2.5] }; // (his spawn, of his own hide, beside him: black lumps at his feet else; none in the demo, which has neither)
+export const NIGHT_READ: Readonly<Record<string, readonly [sky: number, moon: number]>> = __DEMO__ ? {} : { cthulhu: [8, 4.5], star_spawn: [4, 2.5], shub_niggurath: [6, 3.5], azathoth: [4, 2.5] }; // (his spawn, of his own hide, beside him: black lumps at his feet else; the last two in their own dark colours, 2026-12-24; none in the demo, which has none of them)
 
 /**
  * By model: the share of its realm's colour its model takes, against what any other body takes (render/models/modelViews.ts; the
@@ -133,6 +133,9 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   cthulhu: 0.2, // a grey-green wet hide, bone-pale barnacles, olive weed: stays green by moon rather than washing violet (2026-12-23, Phase 17c)
   ancient_ones: 0.2, // old bone-grey cloth on a green-black stone: by a lantern its cloth burnt out white, and by moon it washed blue (2026-12-24, Phase 20c)
   daemon_pipers: 0.2, // grey-rose flesh, never of one colour for long: keeps its own by moon (2026-12-24, Phase 20c)
+  shub_niggurath: 0.2, // black-brown matted hair and grey hide: it went slate by moon (2026-12-24, in its own colours)
+  other_gods: 0.2, // a wet near-black: it went teal by moon and violet by a lantern (2026-12-24, in its own colours)
+  azathoth: 0.2, // a black that is no colour, whatever stands behind it (2026-12-24, Phase 20d)
 };
 
 /**

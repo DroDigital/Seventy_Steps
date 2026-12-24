@@ -14,6 +14,7 @@ import { SKIN_HEADER } from './skinRow';
 /** How fast it goes round of itself, in radians a second (tools/creatures/creatures/azathoth_seethe.py `TURNS`): no clip need close on it. */
 export const WHIRL_TURNS = Math.PI / 6;
 /** And the small cold light that goes round him, from dancer to dancer. */
+const KEEPS = 0.6; // the share of a light that falls on him which he gives back
 const COLD_TURNS = '0.21';
 
 /** Within shaders/skin.ts's own: its bone's row read once a vertex. */
@@ -80,6 +81,8 @@ export const WHIRL_FRAG = /* glsl */ `
     float in_ = smoothstep(1.02, 0.66, r + ragged) * smoothstep(-0.9, -0.3, up) * smoothstep(1.1, 0.7, up) * smoothstep(0.02, 0.10, vWhirl.y);
     vec3 toIt = vWhirlAt - vWorld;
     float far = length(toIt);
+    // a black that is no colour, and that keeps some of what falls on it
+    col = mix(mix(vec3(dot(col, vec3(0.30, 0.59, 0.11))), col, 0.5) * ${KEEPS.toFixed(2)}, col, in_);
     if (in_ > 0.0) {
       vec3 view = toEye; // (what is deeper in slides under what is over it as the eye moves)
       vec3 out_ = normalize(vWhirlOut);
@@ -104,7 +107,8 @@ export const WHIRL_FRAG = /* glsl */ `
     vec2 about = normalize(vWorld.xz - vWhirlAt.xz + 1e-3);
     float goes = pow(0.5 + 0.5 * dot(about, vec2(sin(uTime * ${COLD_TURNS}), cos(uTime * ${COLD_TURNS}))), 5.0);
     float slick = clamp(dot(tex, vec3(1.7)), 0.15, 1.3) * (1.0 - in_);
-    col += uFogColor * (0.55 * graze + 0.22 * brow) * slick + vec3(0.115, 0.125, 0.165) * (0.75 * graze + 0.30 * brow) * goes * slick;
+    vec3 sky = uFogColor * min(1.0, 0.09 / max(dot(uFogColor, vec3(0.333)), 1e-3)); // (his own court's dark at most: under a bright mist it made him pale)
+    col += sky * (0.55 * graze + 0.22 * brow) * slick + vec3(0.115, 0.125, 0.165) * (0.75 * graze + 0.30 * brow) * goes * slick;
     // and its light lies on what is about it, as far as it gets out
     float face = max(dot(n, toIt / max(far, 0.01)), 0.0) * 0.8 + 0.2;
     float reach = 1.0 / (1.0 + far * far / (vWhirl.w * vWhirl.w * uWhirl.z * uWhirl.z * 1.1));

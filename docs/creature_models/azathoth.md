@@ -185,5 +185,10 @@ Guard break and parried borrow the stagger. His blows are `src/data/attacks.ts`'
 Looked at in the running game, in his own court: standing, his main blows, the changes at 72% and 20%, and the fall. **Not judged:** how he and his court
 sound, his blows against a real player, and his cost on a real GPU (the largest page and the most bones of any horror, and a court that moves).
 
-![In his court, a blow of his](azathoth_game.png)
-![Put to sleep](azathoth_fall.png)
+**Seen by other lights than his court’s** (2026-12-24): in the arena his edge took the mist’s blue and he stood there pale. The cold light on his edge follows the
+dark about him now and no bright mist, he gives back six tenths of what falls on him, half drained of its colour (`KEEPS` in `whirl.ts`), and he takes a fifth of
+his realm’s colour. In his court’s deep night he takes more of what little sky and moon there is (`NIGHT_READ`), so his folds can be made out: he stands far
+beyond any lantern, and the author had said of his old picture that it was barely visible.
+
+![In his court, standing](azathoth_game.png)
+![Put to sleep, before that](azathoth_fall.png)

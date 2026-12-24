@@ -28,8 +28,8 @@ def _rgb(h):
 
 PIT, HIDE, WORN = _rgb('08070b'), _rgb('26232d'), _rgb('474452')  # a fold's bottom; and its feelers, which have no piece of their own: root and rings
 BARE = _rgb('9b8481')  # (their tips)
-MIDDLE, KNEE, TOP = 0.130, 1.6, 3.4  # how light the hide is at its middle, and from where to where, in those, its wet lights are bent over
-CAST = np.array([0.020, -0.012, 0.010])  # which way the hide's middle leans from grey, to violet (the sheet): each of the three is turned to it, for they were made blue and the moon is
+MIDDLE, KNEE, TOP = 0.118, 1.6, 3.4  # how light the hide is at its middle, and from where to where, in those, its wet lights are bent over
+CAST = np.array([0.011, -0.003, -0.003])  # which way the hide's middle leans from grey: a little warm, for the moon is blue and makes of it the little violet of the sheet; each of the three is turned to it
 STRONG, PINK = 0.036, 0.095  # how strong a colour is let stand, in the hide and in the bare flesh
 
 

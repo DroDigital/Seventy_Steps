@@ -199,13 +199,14 @@ kept out of the body’s own posed skin, `_rope` and `_touch`). No limb passes i
 - **Its sounds** are recordings the game already had. Nothing was generated.
 - **Its colours are the ones Tripo made it with** (2026-12-24): the black of the hide with its wet lights held down, the flesh’s pink
   drained to a dead one. The light painted into them is taken out, and body, sleeve and paw are brought to one brightness and one cast,
-  a little violet. Shape, weights and clips did not change.
+  a trace warm, of which the moon makes the sheet’s little violet. It takes a fifth of its realm’s colour, as other black bodies do
+  (`MODEL_TONE_SHARE`): before, it went teal by moon and purple by lantern. Shape, weights and clips did not change.
 - To build it again: the three GLBs through `glb_plain.mjs`, then `tripo_body.py … --ahead=x` for each of the three (body, `_arm`,
   `_paw`). Any other turn gives a body that faces aside and stands on its own feet.
 
-Looked at in the running game by moon on its own summit: standing, and with the others up. **Not judged:** its look by
-lantern close to, its blows and its fall in play, how it sounds, its cost on a real GPU, and its balance row, which
+Looked at in the running game on its own summit: standing, and with the others up; and in the arena by moon and by lantern.
+**Not judged:** its blows and its fall in play, how it sounds, its cost on a real GPU, and its balance row, which
 `npm run audit` rewrites once after the list.
 
 ![On its summit by moon](other_gods_game.png)
-![From half its life: the others beyond the crags](other_gods_phase.png)
+![From half its life: the others beyond the crags, in the colours it had before](other_gods_phase.png)

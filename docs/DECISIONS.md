@@ -6052,3 +6052,12 @@ The author's rule of the same day, on the models of this branch: the Other Gods,
 
 - Seventeen files held both sides' additions and keep both. `hurtShapes.test.ts` took the Ancient Ones for its body with no model; they have one here, and
   the tritons stand in for them.
+
+### Three of Phase 20's horrors by every light (2026-12-24)
+The author's words of the same day: "that light interactions are accurate". The five models of this branch were looked at by moon, by lantern and in their own courts.
+- **The Other Gods, Shub-Niggurath and Azathoth take a fifth of their realm's colour** (`MODEL_TONE_SHARE`), as the Ancient Ones and the Pipers did already. At the full share the
+  first went teal by moon and purple by lantern, and its page had been leaned to plum against that; the lean is taken back.
+- **Azathoth's edge follows the dark about him and no bright mist** (`whirl.ts`): in the arena he stood pale blue. What falls on him he gives back in part, half drained.
+- **Azathoth and Shub-Niggurath are read by night as Cthulhu is** (`NIGHT_READ`): both stand beyond any lantern, and with their own dark colours they were black shapes.
+- **A picture's fault that was no fault of the game's**: her feet stood blue in the red wood. The camera's script had jumped there from Arkham, and the mist eases from one place's
+  colour to the next over many seconds. A script that jumps between realms calls `window.mist.snap()` (`?debug`) before it photographs.

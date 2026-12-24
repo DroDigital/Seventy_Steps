@@ -189,6 +189,8 @@ goat’s muzzle laid seven times. They are joined, weighted, painted and moved i
 - **Her colours are the ones Tripo made her with** (2026-12-24): hair, horn and lip each their own, the light painted into them taken
   out. They were made a plain grey-black, which the game’s moon turns blue; so the middle of each piece leans to a burnt brown, and what
   differs in it differs still. Laid over: the dark of her folds and underside, and of the throats.
+  She takes a fifth of her realm’s colour (`MODEL_TONE_SHARE`) and stays black-brown by moon and by lantern; and in the deep of her wood’s
+  night she takes more of its sky and moon (`NIGHT_READ`), for no lantern reaches past her knees and she stood there a black lump.
 - **She has no front.** Eight cloven legs stand round her, seven mouths look every way, and her horns are weather. She turns
   by stepping.
 - **She boils.** What swells low in her goes up through her, lobe after lobe, and black vapour stands off her tops and
