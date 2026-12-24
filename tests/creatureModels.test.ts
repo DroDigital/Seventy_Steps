@@ -10,9 +10,11 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { bodyOf } from '../src/data/bodies';
 import { BREATH, FAR_READ } from '../src/data/creatureFx';
-import { FEET, OWN_STEP } from '../src/data/creatureSteps';
+import { AFLOAT, FEET, OWN_STEP } from '../src/data/creatureSteps';
 import { ENTITIES, variantOf } from '../src/data/registry';
 import type { EntityDef } from '../src/data/schema';
+import { adriftOf } from '../src/render/models/modelAdrift';
+import { beyondOf } from '../src/render/models/modelBeyond';
 import { parseModel, type CreatureModel, type ModelClip } from '../src/render/models/modelFormat';
 import { clipFrame, createModelPlayer, type PlayInput } from '../src/render/models/modelPlayer';
 import { swarmOf } from '../src/render/models/modelSwarm';
@@ -35,7 +37,7 @@ const models = new Map(withModel.map((d) => [d.id, read(d.model!.asset)]));
 const horror = (d: EntityDef): boolean => !!d.bossScript || !!d.assembly || d.tier === 'named';
 const LEGLESS_SWARMS = new Set(['child_of_yig']); // (2026-12-18, Phase 15b: young rattlers, "no footfalls or prints", docs/creature_models/child_of_yig.md)
 const footless = (id: string): boolean => { // afloat: no step, no print (data/creatureSteps.ts); a swarm's members have feet of their own, but for a knot of snakes
-  if (LEGLESS_SWARMS.has(id)) return true;
+  if (LEGLESS_SWARMS.has(id) || AFLOAT.has(id)) return true;
   const d = withModel.find((e) => e.id === id);
   const look = d?.sprite;
   const still = !!d && toCombatant(d).brain?.params.mobile === false; // (2026-12-14, raised for every creature: one that never leaves its place, seated or rooted, never steps: the Whisperer in its chair)
@@ -168,6 +170,9 @@ describe('the creatures that have a model', () => {
     };
     const turn = (p: Float32Array, q: Float32Array, j: number): number => 2 * Math.acos(Math.min(1, Math.abs(p[j * 4] * q[j * 4] + p[j * 4 + 1] * q[j * 4 + 1] + p[j * 4 + 2] * q[j * 4 + 2] + p[j * 4 + 3] * q[j * 4 + 3])));
     const carried = (k: number, into: ReturnType<typeof createPose>) => sampleClip(m.clips.get(k ? `stagger@${k}` : 'stagger') ?? m.clips.get('stagger')!, 0, into); // the carried pose every one-shot leaves from, in each phase of its own look (src/data/modelStages.ts)
+    const own = adriftOf(m);
+    const adrift = own?.loop; // the loop that has some of its bones on a clock of its own (render/models/modelAdrift.ts): no clip's to bring back, but one that takes them leaves them where it begins
+    const loose = new Set(own?.bones);
     const ends = (name: string): readonly [number, number] => m.stages[name] ?? [clipStage(name), clipStage(name)]; // (a second change of phase, `phase@2`, is named among the stages: from the second to the third)
     for (const clip of m.clips.values()) {
       sampleClip(clip, 0, a);
@@ -191,11 +196,15 @@ describe('the creatures that have a model', () => {
         const linked = link ? m.clips.get(k0 ? `${link}@${k0}` : link) ?? m.clips.get(link) : undefined; // a chain's link begins as the link before it ends, and that one runs on into it
         const before = linked && m.stages[linked.name] && ends(linked.name)[1] !== k0 ? undefined : linked; // (but a link another phase alone plays leads into that phase's clip, not this one)
         const from = before ? (sampleClip(before, before.frames, b), b) : (carried(k0, first), first);
-        for (let j = 0; j < n; j++) under(turn(a.rot, from.rot, j), 0.02, () => `${clip.name} begins as ${before ? `${before.name} ends` : 'it is carried'}, at ${m.bones[j].name}`);
+        for (let j = 0; j < n; j++) if (!loose.has(j)) under(turn(a.rot, from.rot, j), 0.02, () => `${clip.name} begins as ${before ? `${before.name} ends` : 'it is carried'}, at ${m.bones[j].name}`);
         if (own !== 'death' && !(moves[own]?.then && m.clips.has(moves[own].then!))) {
           carried(k1, first);
           sampleClip(clip, clip.frames, b);
-          for (let j = 0; j < n; j++) under(turn(b.rot, first.rot, j), 0.02, () => `${clip.name} ends as it is carried, at ${m.bones[j].name}`);
+          for (let j = 0; j < n; j++) if (!loose.has(j)) under(turn(b.rot, first.rot, j), 0.02, () => `${clip.name} ends as it is carried, at ${m.bones[j].name}`);
+          if (adrift && clip.tracks.some((t) => loose.has(t.bone))) {
+            sampleClip(adrift, 0, first);
+            for (const j of loose) under(turn(b.rot, first.rot, j), 0.02, () => `${clip.name} ends as ${adrift.name} begins, at ${m.bones[j].name}`);
+          }
         }
       }
     }
@@ -268,7 +277,7 @@ describe('the creatures that have a model', () => {
         const c = [qy * p[2] - qz * p[1] + qw * p[0], qz * p[0] - qx * p[2] + qw * p[1], qx * p[1] - qy * p[0] + qw * p[2]];
         const turned = [p[0] + 2 * (qy * c[2] - qz * c[1]), p[1] + 2 * (qz * c[0] - qx * c[2]), p[2] + 2 * (qx * c[1] - qy * c[0])];
         expect(Math.hypot(place.x + tx + size * turned[0] - by.x, place.y + ty + size * turned[1] - by.y, place.z + tz + size * turned[2] - by.z), `${id} ${m.bones[b].name}`).toBeLessThan(2e-3);
-        expect(Math.hypot(tx, ty, tz), 'measured from the body, not from the world').toBeLessThan(Math.max(10, m.box[4] * 2, m.height * 2)); // (a colossus's own bones lie further from its feet than 10 m; and a bone turned right about carries its origin twice as far off as it stands itself, as the end of Ghatanothoa's trunk does, twenty metres up: 2026-12-22)
+        expect(Math.hypot(tx, ty, tz), 'measured from the body, not from the world').toBeLessThan(Math.max(10, m.box[4] * 2, m.height * 2, beyondOf(m) ? 40 : 0)); // (a colossus's own bones lie further from its feet than 10 m, and what is far down the dark of a window further than its frame; and a bone turned right about carries its origin twice as far off as it stands itself, as the end of Ghatanothoa's trunk does, twenty metres up: 2026-12-22)
       }
     }
   });

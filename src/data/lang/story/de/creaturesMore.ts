@@ -177,7 +177,7 @@ export const DE_CREATURESMORE: StoryTable = {
   zann_window_thing: {
     "The Thing Beyond Erich Zann's Window": "Das Ding hinter Erich Zanns Fenster",
     "The Music of Erich Zann": "Die Musik des Erich Zann",
-    "A chaos of music-fed darkness beyond a mansard window in the Rue d'Auseil, at the end of a street no one has found since. A viol held it back for years. The viol has stopped.": "Ein Chaos aus musikgenährter Finsternis hinter einem Mansardenfenster in der Rue d'Auseil, am Ende einer Straße, die seither niemand gefunden hat. Eine Viola hielt es jahrelang zurück. Die Viola ist verstummt.",
+    "A chaos of music-fed darkness beyond a gable window in the Rue d’Auseil, at the end of a street no one has found since. A viol held it back for years. The player is dead, and still playing.": "Ein Chaos aus musikgenährter Finsternis hinter einem Giebelfenster in der Rue d'Auseil, am Ende einer Straße, die seither niemand gefunden hat. Eine Viola hielt es jahrelang zurück. Der Spieler ist tot und spielt noch immer.",
     "A window that opens on no street of this world": "Ein Fenster, das auf keine Straße dieser Welt hinausgeht",
     "The viol is still. Nothing presses at the window on the Rue d’Auseil.": "Die Viola schweigt. Nichts drückt mehr gegen das Fenster in der Rue d'Auseil.",
   },

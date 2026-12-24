@@ -77,6 +77,15 @@ export function drawSprite(r: SpriteRecipe, state: SpriteState, frame: number, s
 /** The atlas key of an entity (or one of its variants). */
 export const spriteKey = (id: string, variant?: Variant): string => (variant ? `${id}#${variant}` : id);
 
+/**
+ * The drawing a creature's form wears: its own, or its creature's where none was `drawn` for it (2026-12-23: Zkauba out of his clothes was
+ * only ever made as a model, and with the models off there was nothing there at all).
+ */
+export function drawnKey(id: string, variant: Variant | undefined, drawn: (key: string) => boolean): string {
+  const [own, base] = [spriteKey(id, variant), spriteKey(id)];
+  return !drawn(own) && drawn(base) ? base : own;
+}
+
 /** Every sprite the game can show: each sprite entity and each variant that is drawn as a sprite. */
 export function spriteRecipes(): { key: string; recipe: SpriteRecipe }[] {
   const out: { key: string; recipe: SpriteRecipe }[] = [];

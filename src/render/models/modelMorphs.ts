@@ -15,7 +15,7 @@ export const MORPHS_MOST = 16;
 export const MORPHS_OWN = 4;
 
 interface RawMorphLod { n: number; scale: number; idx: number; d: number }
-interface RawMorph { name: string; lods: RawMorphLod[]; shade?: number; reach?: number }
+interface RawMorph { name: string; lods: RawMorphLod[]; shade?: number; reach?: number; bends?: boolean }
 
 const raw = (model: CreatureModel): RawMorph[] => ((model.meta.morphs as RawMorph[] | undefined) ?? []).slice(0, MORPHS_MOST);
 
@@ -54,6 +54,44 @@ export function morphOffsets(model: CreatureModel, lod: number): Float32Array[] 
     for (let i = 0; i < l.n; i++) for (let c = 0; c < 3; c++) out[idx[i] * 3 + c] = d[i * 3 + c] * s;
     return out;
   });
+}
+
+/** The unit normal of each vertex of a mesh at `pos`, vertices at one place in the rest pose (a seam's) as one: three floats a vertex. */
+function normalsOf(pos: Float32Array, index: Uint16Array, one: Uint32Array): Float32Array {
+  const sum = new Float32Array(pos.length);
+  for (let t = 0; t < index.length; t += 3) {
+    const [a, b, c] = [index[t] * 3, index[t + 1] * 3, index[t + 2] * 3];
+    const [ux, uy, uz] = [pos[b] - pos[a], pos[b + 1] - pos[a + 1], pos[b + 2] - pos[a + 2]];
+    const [vx, vy, vz] = [pos[c] - pos[a], pos[c + 1] - pos[a + 1], pos[c + 2] - pos[a + 2]];
+    const n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]; // (as long as the triangle is large)
+    for (let k = 0; k < 3; k++) for (let i = 0; i < 3; i++) sum[one[index[t + k]] * 3 + i] += n[i];
+  }
+  const out = new Float32Array(pos.length);
+  for (let v = 0; v < one.length; v++) {
+    const at = one[v] * 3;
+    const len = Math.hypot(sum[at], sum[at + 1], sum[at + 2]) || 1;
+    for (let i = 0; i < 3; i++) out[v * 3 + i] = sum[at + i] / len;
+  }
+  return out;
+}
+
+/** The morph that turns the skin it moves, so the light shows its shape (a module's `BENDS`: tools/creatures/morphs.py; one a body, of
+ * the first four), and by how much it turns each vertex of level `lod` at its full weight: what is added to its normal (three floats),
+ * nothing where its triangles stay. For shaders/skin.ts SKIN_BEND; null for a body with none (its morphs only move). */
+export function morphBend(model: CreatureModel, lod: number): { morph: number; turns: Float32Array } | null {
+  const morph = raw(model).slice(0, MORPHS_OWN).findIndex((m) => m.bends);
+  const level = model.lods[lod];
+  if (morph < 0 || !level) return null;
+  const first = new Map<string, number>();
+  const one = Uint32Array.from({ length: level.verts }, (_, v) => {
+    const key = level.pos.subarray(v * 3, v * 3 + 3).join();
+    if (!first.has(key)) first.set(key, v);
+    return first.get(key)!;
+  });
+  const by = morphOffsets(model, lod)[morph];
+  const was = normalsOf(level.pos, level.index, one);
+  const is = normalsOf(level.pos.map((p, i) => p + by[i]), level.index, one);
+  return { morph, turns: is.map((n, i) => n - was[i]) };
 }
 
 /** Each morph's offsets past the fourth, every level's vertices one after another, a texel each (four floats, the fourth unused), in

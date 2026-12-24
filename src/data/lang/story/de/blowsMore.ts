@@ -157,7 +157,7 @@ export const DE_BLOWSMORE: StoryTable = {
   zkauba: {
     "Two bolts, almost one. Step well off their line.": "Zwei Geschosse, fast eines. Tretet weit aus ihrer Bahn.",
     "Two rays of Yaddith, one after the other. Move, then move again.": "Zwei Strahlen von Yaddith, einer nach dem anderen. Bewegt euch, dann bewegt euch wieder.",
-    "The clock strikes and he is beside you, its hands sweeping round. Roll through them.": "Die Uhr schlägt, und er ist neben euch, ihre Zeiger fegen herum. Rollt durch sie hindurch.",
+    "The clock opens beside you, and his claws come round out of it. Roll through them.": "Die Uhr öffnet sich neben euch, und seine Klauen kommen aus ihr herum. Rollt durch sie hindurch.",
     "Four bolts fan out and glance once off the walls. Watch the walls.": "Vier Geschosse fächern sich auf und gleiten einmal von den Wänden ab. Achtet auf die Wände.",
     "Six bolts in a wide fan. Stand in a gap.": "Sechs Geschosse in einem weiten Fächer. Stellt euch in eine Lücke.",
     "Two rays sweep at once, back to back. Roll through the one that reaches you.": "Zwei Strahlen fegen zugleich, Rücken an Rücken. Rollt durch den, der euch erreicht.",
@@ -220,8 +220,8 @@ export const DE_BLOWSMORE: StoryTable = {
   },
   umr_at_tawil: {
     "The veiled one regards you. Break its sight.": "Der Verhüllte betrachtet euch. Brecht seine Sicht.",
-    "It is beside you, the staff already thrust. Step aside as it comes.": "Er ist neben euch, der Stab schon gestoßen. Tretet beiseite, wenn er kommt.",
-    "The light of the Gate comes down where you stand. Leave the line.": "Das Licht des Tores kommt herab, wo ihr steht. Verlasst die Bahn.",
+    "He is beside you, and the sphere is put forward, cold. Step aside as it comes.": "Er ist neben euch, und die Kugel wird vorgestreckt, kalt. Tretet beiseite, wenn sie kommt.",
+    "The sphere flares, and its cold light goes straight out at you. Leave the line.": "Die Kugel flammt auf, und ihr kaltes Licht fährt geradewegs auf euch zu. Verlasst die Bahn.",
     "The beam sweeps from its right. Roll through it toward where it began.": "Der Strahl fegt von seiner Rechten. Rollt hindurch, dorthin, wo er begann.",
     "The seals are marked about you, one under you. Leave the ring before it breaks.": "Die Siegel sind um euch markiert, eines unter euch. Verlasst den Ring, bevor er bricht.",
     "It yields, and steps away. Let it go.": "Er gibt nach und tritt beiseite. Lasst ihn gehen.",

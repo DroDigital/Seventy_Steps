@@ -13,6 +13,7 @@ import type { Game } from '../../systems/components';
 import { GORE_SETTING, type Blood } from '../blood';
 import { SKIN_BONE, SKIN_HEADER, SKIN_PARTS, SKIN_WOUNDS } from '../shaders/skin';
 import { BLOW_CODE, createBlowReader, type Blow } from './modelBlows';
+import { CLOSES, CLOSING, gleamOf, onCloth } from './modelGleam';
 import type { CreatureModel } from './modelFormat';
 import { cutLoose, fall, floorUnder, type Falling } from './modelLie';
 import { cordGone, cordOf, layCord, stepCord, type Cord } from './modelLimp';
@@ -34,6 +35,7 @@ export const MODEL_GORE = {
 export interface GoreBody {
   cut: Int8Array; // for each part: -1, or the part whose joint it is cut away at
   wounds: Float32Array; // SKIN_WOUNDS.most x (x, y, z, radius, dx, dy, dz, kind)
+  born: Float64Array; // when each was made: cloth with a light behind it closes over a cut (modelGleam.ts)
   next: number;
   kick: { bone: number; ax: number; ay: number; az: number; angle: number; speed: number };
   blows: Blow[]; // landed since it was last drawn
@@ -63,6 +65,7 @@ export interface ModelGore {
 }
 
 const P = { x: 0, y: 0, z: 0 };
+const AXIS = { x: 0, y: 0, z: 0 };
 
 export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Entity) => boolean): ModelGore {
   const bodies = new Map<Entity, GoreBody>();
@@ -142,10 +145,19 @@ export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Ent
     blood?.pool(at.x, at.z, blood.kindOf(p.owner), GORE_FX.poolSize[0] * 0.6, time);
   };
 
+  /** The cuts in cloth that closes, each as far shut as its age has it. */
+  const close = (b: GoreBody, time: number): void => {
+    for (let i = 0; i < SKIN_WOUNDS.most; i++) {
+      const age = (time - b.born[i]) / CLOSES.seconds;
+      if (age >= 1) b.wounds[i * 8 + 3] = 0;
+      else if (b.wounds[i * 8 + 3] > 0) b.wounds[i * 8 + 7] = CLOSING + age;
+    }
+  };
+
   return {
     body(id, model) {
       let b = bodies.get(id);
-      if (!b || b.cut.length !== model.parts.length) bodies.set(id, (b = { cut: new Int8Array(model.parts.length).fill(-1), wounds: new Float32Array(SKIN_WOUNDS.most * 8), next: 0, kick: { bone: -1, ax: 1, ay: 0, az: 0, angle: 0, speed: 0 }, blows: [], pooled: false }));
+      if (!b || b.cut.length !== model.parts.length) bodies.set(id, (b = { cut: new Int8Array(model.parts.length).fill(-1), wounds: new Float32Array(SKIN_WOUNDS.most * 8), born: new Float64Array(SKIN_WOUNDS.most), next: 0, kick: { bone: -1, ax: 1, ay: 0, az: 0, angle: 0, speed: 0 }, blows: [], pooled: false }));
       return b;
     },
     flinch(b, model, pose, yaw, dt) {
@@ -181,11 +193,14 @@ export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Ent
         blood?.pool(c.rows[c.o + 12], c.rows[c.o + 14], kind, Math.min(GORE_FX.poolSize[1], GORE_FX.poolSize[0] * (0.6 + 0.4 * c.scale * c.model.height)), c.time);
       }
       const joints = partJoints(c.model);
+      const lit = gleamOf(c.model)?.part ?? -1; // it does not bleed: "The cloth is cut and there is light behind it, and the cut closes"; the metal the light is in is not cut
+      const closes = lit >= 0;
+      if (closes) close(b, c.time);
       for (const blow of b.blows.splice(0)) {
-        if (!GORE_SETTING.on || goreOf(c.key)[0] === 'none') continue;
+        if (!GORE_SETTING.on || (goreOf(c.key)[0] === 'none' && !closes)) continue;
         let hit = null as ReturnType<typeof partNear>;
         for (let i = 0; i < blow.points.length; i += 3) {
-          const near = partNear(c.model, c.mats, c.scale, blow.points[i], blow.points[i + 1], blow.points[i + 2], (p) => b.cut[p] < 0 && c.model.parts[p].name !== 'rags');
+          const near = partNear(c.model, c.mats, c.scale, blow.points[i], blow.points[i + 1], blow.points[i + 2], (p) => b.cut[p] < 0 && p !== lit && c.model.parts[p].name !== 'rags');
           if (near && (!hit || near.gap < hit.gap)) hit = near;
         }
         if (!hit || hit.gap > MODEL_GORE.near * c.scale) continue;
@@ -195,9 +210,14 @@ export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Ent
         const across = Math.hypot(sx, sy, sz);
         [sx, sy, sz] = across > 0.2 ? [sx / across, sy / across, sz / across] : [blow.ax, 0, blow.az];
         restOf(c.mats, hit.bone, hit.nx + sx * hit.r, hit.ny + sy * hit.r, hit.nz + sz * hit.r, P);
-        b.wounds.set([P.x, P.y, P.z, MODEL_GORE.wound[blow.kind] * (0.8 + 0.5 * blow.weight)], w);
+        if (closes) {
+          restOf(c.mats, hit.bone, hit.nx, hit.ny, hit.nz, AXIS);
+          onCloth(c.model, hit.part, AXIS, P);
+        }
+        b.wounds.set([P.x, P.y, P.z, MODEL_GORE.wound[blow.kind] * (0.8 + 0.5 * blow.weight) * (closes ? CLOSES.longer : 1)], w);
+        b.born[w / 8] = c.time;
         restWay(c.mats, hit.bone, blow.dx, blow.dy, blow.dz, P);
-        b.wounds.set([P.x, P.y, P.z, BLOW_CODE[blow.kind]], w + 4);
+        b.wounds.set([P.x, P.y, P.z, closes ? CLOSING : BLOW_CODE[blow.kind]], w + 4);
         const level = Math.hypot(blow.dx, blow.dz) || 1; // the struck part is thrown the way the blow went
         b.kick = { bone: joints[hit.part].bone, ax: blow.dz / level, ay: 0, az: -blow.dx / level, angle: b.kick.angle * 0.3, speed: MODEL_GORE.kick[blow.heavy ? 1 : 0] * (0.6 + 0.4 * blow.weight) };
         const breaks = goreOf(c.key)[0];

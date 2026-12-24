@@ -9,6 +9,10 @@ A morph its module names in `SHADES` ({morph: share}) also darkens the skin it m
 offset (its `reach`, metres, of the first level), so a skin goes dark as it slackens (shaders/skin.ts SKIN_SHADE). Only the first four
 morphs can.
 
+A morph its module names in `BENDS` turns the skin it moves as well, so the light shows the shape it presses (a face under a cloth); the
+others only move it, which is all a quiver or a swelling needs. One a body, of the first four: the game makes the turned normals from
+the mesh itself (modelMorphs.ts morphBend, shaders/skin.ts SKIN_BEND).
+
 In the file each morph is, for each level, the vertices it moves and their offsets as 16-bit numbers of a scale: sparse, a vertex the
 morph leaves where it is not stored. The game's reader is src/render/models/modelMorphs.ts; keep the two in step.
 """
@@ -62,6 +66,9 @@ def block(blob, mod, sk, lods):
             assert i < 4, f'{name}: only the first four morphs can darken the skin'
             out[-1]['shade'] = shade
             out[-1]['reach'] = float(np.linalg.norm(per_lod[0][i], axis=1).max())
+        if name in getattr(mod, 'BENDS', ()):
+            assert i < 4 and len(mod.BENDS) == 1, f'{name}: one morph a body turns the skin, of its first four'
+            out[-1]['bends'] = True
     return out
 
 

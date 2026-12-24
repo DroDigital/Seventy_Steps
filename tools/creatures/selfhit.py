@@ -279,13 +279,17 @@ def clip_pairs(body, sk, clip, cloth=(), soft=()):
 
 
 def firm(mod, lod):
-    """The skin that is measured against. A body that is nearly all loose cloth (a creature's `LOOSE_LEFT`: Hastur, a robe with nobody in it)
-    leaves the faces of its `LOOSE_PARTS` out: what passes into those is never a fault (build.py), and to look for it takes hours."""
+    """The skin that is measured. A body that is nearly all loose cloth (a creature's `LOOSE_LEFT`: Hastur, a robe with nobody in it)
+    leaves its `LOOSE_PARTS` out: what passes into those is never a fault (build.py), nor they into it, and to look for it takes hours. They
+    are left out points and all (2026-12-24), so a curtain made again does not have the rest measured again."""
     if not getattr(mod, 'LOOSE_LEFT', False):
         return lod
     loose = [i for i, p in enumerate(mod.PARTS) if p in mod.LOOSE_PARTS]
-    keep = ~np.isin(np.asarray(lod['part'])[lod['tris']], loose).any(1)
-    return {**lod, 'tris': np.asarray(lod['tris'])[keep]}
+    part, tris = np.asarray(lod['part']), np.asarray(lod['tris'])
+    held = ~np.isin(part, loose)
+    to = np.cumsum(held) - 1
+    each = {k: np.asarray(v)[held] for k, v in lod.items() if k != 'tris' and isinstance(v, np.ndarray) and len(v) == len(part)}
+    return {**lod, **each, 'tris': to[tris[held[tris].all(1)]], 'morphs': [np.asarray(m)[held] for m in lod.get('morphs', [])]}
 
 
 def measure(sk, lod, parts, clips, log=None, cloth=(), keep=None, jobs=None, soft=()):

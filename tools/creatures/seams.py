@@ -31,10 +31,13 @@ def stages(name, table=None):
     return tuple((table or {}).get(name, (k, k)))
 
 
-def faults(clips, moves, names, table=None):
+def faults(clips, moves, names, table=None, adrift=None):
     """clips: [{name, loop, rot}] as keykit.bake gives them; moves: the game's moves by id (build/game.json); names: the bones'; `table`:
-    the module's STAGES. Lines, one a fault."""
+    the module's STAGES; `adrift`: its ADRIFT, the loop that has some of its bones on a clock of its own (render/models/modelAdrift.ts): those
+    are no clip's to bring back, but one that takes them (an arrival) leaves them where that loop begins. Lines, one a fault."""
     by = {c['name']: c for c in clips}
+    loose = by.get((adrift or {}).get('clip'))
+    away = _turn(np.asarray(loose['rot'])[:1], np.asarray(loose['rot'])).max(0) > 1e-3 if loose else np.zeros(len(names), bool)
 
     def carried(k):
         c = by.get(f'stagger@{k}' if k else 'stagger') or by.get('stagger')
@@ -57,15 +60,19 @@ def faults(clips, moves, names, table=None):
         before = next((n for n, m in moves.items() if m.get('then') == own and n in by), None)
         before = f'{before}@{k0}' if before and k0 and f'{before}@{k0}' in by else before
         before = None if before in (table or {}) and stages(before, table)[1] != k0 else before  # (a link another phase alone plays leads into that phase's clip, not this)
-        _seam(out, f'{name} begins as {before + " ends" if before else "it is carried"}', rot[0], by[before]['rot'][-1] if before else carried(k0), names)
+        _seam(out, f'{name} begins as {before + " ends" if before else "it is carried"}', rot[0], by[before]['rot'][-1] if before else carried(k0), names, away)
         then = moves.get(own, {}).get('then')
         if own != 'death' and not (then and then in by):
-            _seam(out, f'{name} ends as it is carried', rot[-1], carried(k1), names)
+            _seam(out, f'{name} ends as it is carried', rot[-1], carried(k1), names, away)
+            if loose and (_turn(rot[:1], rot).max(0)[away] > 1e-3).any():
+                _seam(out, f'{name} ends as {loose["name"]} begins', rot[-1], np.asarray(loose['rot'])[0], names, ~away)
     return out
 
 
-def _seam(out, what, a, b, names):
+def _seam(out, what, a, b, names, but=None):
     t = _turn(a, b)
+    if but is not None:
+        t = np.where(but, 0.0, t)
     if t.max() >= SEAM:
         j = int(np.argmax(t))
         out.append(f'{what}: {names[j]} is {t[j]:.3f} rad off (under {SEAM})')

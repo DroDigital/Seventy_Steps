@@ -124,7 +124,8 @@ export function fall(p: Falling, dt: number, ground: (x: number, z: number) => n
     return high;
   };
   const [now, back, over] = [stands(0), stands(-LIE.tip), stands(LIE.tip)];
-  const lies = Math.min(back, over) > now - 0.002 - 0.002 * thick;
+  const settled = (level: number, ...tips: number[]): boolean => Math.min(...tips) > level - 0.002 - 0.002 * thick;
+  const lies = settled(now, back, over);
 
   const steps = Math.max(1, Math.ceil(dt / LIE.step));
   const h = dt / steps;
@@ -166,6 +167,7 @@ export function fall(p: Falling, dt: number, ground: (x: number, z: number) => n
   p.vel = [ux * go, rise, uz * go];
   if (!touched) return;
   if (Math.abs(p.rate) > LIE.urge[0] && (p.rate > 0 ? over : back) < now) p.down = true;
-  if (lies) p.landed = Math.hypot(rise, go) < LIE.slow[0] && Math.abs(p.rate) < LIE.slow[1];
+  if (lies) p.landed = Math.hypot(rise, go) < LIE.slow[0] && Math.abs(p.rate) < LIE.slow[1]
+    && settled(stands(0), stands(-LIE.tip), stands(LIE.tip)); // (as it is now, not as the step found it: a fast one turned on past lying, stopped dead and stayed on its end, 2026-12-23)
   else if (Math.abs(p.rate) < LIE.urge[0]) p.rate += (p.down && back < over ? -1 : 1) * LIE.urge[1] * dt; // (at first, the way the blade went)
 }

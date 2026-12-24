@@ -27,7 +27,7 @@ export const BEAM_STYLES: Readonly<Record<string, BeamPattern>> = {
   joseph_curwen: 'flame', // the alchemist's fire
   charles_le_sorcier: 'flame',
   edward_hutchinson: 'frost', // dashes of ice
-  zkauba: 'arc', // lightning off Yaddith
+  zkauba: 'prism', // the light of Yaddith's five suns, "a blaze of diverse solar colour" (2026-12-23, Phase 19a: it was lightning)
   yithian: 'arc',
   mi_go: 'arc',
   nyarlathotep: 'arc', // "electrical" wonders

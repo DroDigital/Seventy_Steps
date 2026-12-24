@@ -4282,6 +4282,232 @@ are listed under “Invented, fitting” on each sheet.
   of N’kai (§47). Hazel Heald and H. P. Lovecraft, [Out of the Aeons](https://www.hplovecraft.com/writings/texts/fiction/oa.aspx),
   T’yog’s proposed allies (§§46, 48–49).
 
+# Phase 19 on paper — Beyond the Gate
+
+[Standing brief](CREATURE_MODELS.md#brief-holds-for-every-phase) · [Decisions requested](#phase-19-decisions) · [Sources](#phase-19-sources)
+
+**Review, 2026-12-23.** After Yuggoth the open world’s order (`regions.ts`) comes to `beyond`. Every standard enemy that walks
+there is a model already (the bhole, the Yekubian, the being from beyond, the cat from Saturn, the flying polyp), and it has no
+ally. Its three horrors are still sprites: Zkauba the Wizard, the Thing Beyond Erich Zann’s Window and ’Umr at-Tawil. I propose
+four model files: two bodies for Zkauba, one for each of the others, and forms of light and dark over two of them.
+
+## Where the bodies have to work
+
+| Place | Encounters to check |
+|---|---|
+| The Terraces of Yaddith | Zkauba alone at (440,120), ring 24 m, an open court between terrace walls 11 m high, a gate 8 m wide to the west, five suns over it. Past 50% he may leave by one side of the ring and come in at the other. See [§73](#73-zkauba-the-wizard). |
+| Zann’s garret, the Rue d’Auseil | The Thing alone in `garret`, a hall 48 m across with a ring 23 m in radius, posts in a ring, papers on the walls, no fire. It stands in the middle and never leaves it. Another window hangs on the far wall. See [§74](#74-the-thing-beyond-erich-zanns-window). |
+| The Ultimate Gate | ’Umr at-Tawil in `ultimate`, a hall 48 m across, ring 23 m, six shards for pillars, an arch and a gate at the far end. From 60% the floor is a void but for six platforms 5.2 m wide. See [§75](#75-umr-at-tawil). |
+| Beside him | Up to two `ancient_ones`, 2.88 m, called up by ’Umr from 60%: sprites until their own realm. |
+
+Sources in `src/data/` include `regions.ts`, `sites.ts`, `dungeonsFar.ts`, `lairs.ts`, `hallLore.ts`, `hallLoreLairs.ts`,
+`hallSets{Far,Lairs}.ts`, `arenaHousesBeyond.ts`, `entities/{named,outerGods}.ts`, `bossMovesLast.ts` and `bestiaryNotes.ts`,
+with `src/world/places/zkauba.ts` and `src/systems/signatures/umr.ts`.
+
+## Reading the sheets
+
+The sheets give the tale’s words, the atlas frames, the rig, the parts, the motion, the field note, the pictures studied and
+the proposed moves, in the form of [Phase 15](#reading-the-sheets); every rule there holds here. Frames index
+`public/creatures/reviewed/index.json` from zero (front, left, back, right at rest, then the second and last front attack;
+**m** mirrors). **H / R / aim** are the live capsule; `k = max(1, reachOf / 1.9)`. Budgets: 17,000 / 8,200 / 3,500 triangles,
+one 1024 px page and ≤256 bones for each file. Unrigged Tripo HD bases, four weights, nearest filtering, no added eye lights.
+
+**The pictures.** For each of the three, pictures were looked for and studied as the brief asks (§6). Twelve artists clearly
+show Zkauba or his people, and 20 the window or its player. **Ten name ’Umr at-Tawil**, just the brief’s ten; two more, of
+Yog-Sothoth veiled with a sphere, were studied beside them and are marked. No picture found shows Zkauba in his disguise as
+the tale tells it, so that body comes from its words. Each sheet names the pictures that settled the design, says what was
+kept from whom, and gives the prompt drawn from them. The pictures stay in the scratchpad. Nothing was generated in this
+review. Names of new parts, moves and shot forms are proposals.
+
+## Horror attacks, §9
+
+**How measured.** The moves of `zkauba`, `zann_window_thing` and `umr_at_tawil` as the game compiles them from
+`bossMovesLast.ts`, `attacks.ts`, `bossPace.ts` and `bossPunish.ts`, with `attackRange` and `reachOf` and the phase weights in
+`entities/{named,outerGods}.ts`. W/A/R are the compiled frames; **pick** the current selection bracket in metres; weights in
+phase order, a dash for a compulsory link. Contact, release and the 2.5 m segment rule as in [Phase 15](#horror-attacks-9).
+Numbers in a verdict are proposed world-space targets before the player’s 0.40 m hurt radius: reach/radius, then the edge the
+two make together.
+
+**Size against room.** Six blows are chosen from farther than they can touch. The chord after the blackout dies 15.8 m from the
+middle of the window and is chosen from 44.2; the bow is 17.0 m long and chosen from 22.1; the light of the arch 22.0 and
+28.4; the two turning rays 15.1 and 17.5; the light of the Gate 38.5 and 41.7; the wind ends at 6.2 m and is chosen to 7.4. Close
+to, it is the other way about: in their first phases Zkauba has nothing at all for anyone within 3.5 m of him, and ’Umr
+nothing within 5.7 m but his gaze.
+
+**Weight.** `docs/BOSS_WEIGHT.md` asks 22, 27 and 31 frames of wind-up from bodies 1.83, 2.8 and 3.6 m tall, and lets their
+mass move no faster than about 10, 13 and 14 m/s, the end of a limb about twice that. Two blows fail it. The wind comes after 24
+frames. The sweep that follows Zkauba’s clock goes the whole way round in a tenth of a second, 117 m/s at the claws. Light, wind
+and sound have no mass and are exempt.
+
+**Warnings.** By the author’s rule of 2026-12-21 (`docs/FX_FIDELITY.md`, rule 3) a warning stays only where the body cannot
+give one. Here it stays for the five suns, the shriek, the blackout, ’Umr’s regard and his seals. The bolts, the turning rays and
+the ring of the chord are seen as they travel. The claws out of the clock, the wind, the sphere and the straight rays of light
+will have none, so each of their wind-ups must read from the body alone.
+
+## 73. Zkauba the Wizard
+
+[Body and shots](creature_models/zkauba.md) · phase two below 50% HP, in a second body
+
+The tale says that he weaves spells and never shows one. His blows are made of what he has: the Silver Key, four claws, a clock,
+and the five suns of his world. No weight changes. The shot form of all his bolts is today a small key; the signs cut in the key
+fly instead (decision 4).
+
+| Blow · weight | W/A/R · pick | Live shape | Performer, source and verdict |
+|---|---|---|---|
+| `zkauba_spell` · 2/0 | 36/1/38 · 4.65–20.94 | 2 bolts, 4° apart, radius 0.27, 13 m/s | **Reshape.** The `key` is turned as in a lock and two signs go off it: “weaving spells”. Pick 0–20.94, so that he answers someone at his feet. |
+| `zkauba_rays` · 1/2 | 46/1/10 · 5.82–25.59 | light 25.88 long | **Keep.** The `key` is levelled in his right upper claw, the left (`clawL`) under it: “Bands and rays of colour utterly foreign to any spectrum of our universe”. |
+| `zkauba_rays_2` · link | 28/1/40 · — | light 30.20 long | **Keep.** The same again; the claws only shift their hold. |
+| `zkauba_clock` · 1/1 | 32/1/20 · 0–34.89 (6.98 as accepted) | gone, then beside you, then `zkauba_hands` | **Re-stage.** The `clock` stands behind him; he “entered the coffin-shaped case and pulled the door shut after” him. It is beside you, and the door is opening. New lesson. |
+| `zkauba_hands` · link | 29/6/33 · — | hit 1.86/0.58/1.30, 180° to −180° | **Reshape.** `clawR`, the key in it, comes round out of the case on a straight arm: 84° to −72° before it, over 18 active frames (18 m/s). The lower claws follow and strike nothing. |
+| `zkauba_prism` · 1/0 | 42/1/46 · 3.49–17.45 | 4 bolts across 72°, one glance off a wall | **Keep.** He drops to a squat, as the tale has him “squatted on his prism”, and fans the `clawL` across. |
+| `zkauba_fan` · 0/1 | 44/1/40 · 3.49–16.28 | 6 bolts across 70° | **Keep.** All four claws are flung open. |
+| `zkauba_sweep` · 0/2 (0/1 as accepted) | 46/44/35 · 3.49–17.45 | two lights back to back, 60° to −60°, 15.10 long, 0.75 wide | **Reshape.** One from the `key`, one from `clawL`, his arms out straight and his whole body turning between them. Pick 0–14.54. |
+| `zkauba_suns` · 0/2 (0/1 as accepted) | 44/1/50 · 0–20.94 | 5 marks within 9.71, radius 1.94, one every 11 frames, 48 to fall | **Keep.** He lifts all four claws to the “five multi-coloured suns”, and a light of each colour comes down. |
+
+## 74. The Thing Beyond Erich Zann’s Window
+
+[Body and shots](creature_models/zann_window_thing.md) · phase two below 50% HP · it never moves from its place
+
+In the tale it does nothing but be heard, blow out two candles and take some paper. What strikes a man there is the wind and the
+bow. All its blows are one of three things coming out of a window: wind, dark, or music. No weight changes: the three that are
+Zann’s own playing belong to the second phase already, and he is brought to the sill for them.
+
+| Blow · weight | W/A/R · pick | Live shape | Performer, source and verdict |
+|---|---|---|---|
+| `zann_gale` · 2/2 | 24/8/33 · 0–7.37 | hit 4.42/1.77/1.30 all round, pushes 3.64 | **Reshape.** The `casements` are thrown back and the `curtains` go out straight: “the chill wind rushed in”. Wind-up 28, pick 0–6.19, its edge. |
+| `zann_blackout` · 1/0 | 48/1/30 · 5.89–44.21 | darkness, then `zann_chord` | **Reshape.** The `dark` comes over the `sill` and the room goes: “savage and impenetrable darkness”. Pick 5.89–15.47, where the chord can reach. |
+| `zann_chord` · link | 18/1/42 · — | ring 8.5 m/s, 0.97 wide, to 14.57 m from its rim | **Keep.** Every one of the `strings` at once: “the blackness screamed with shocking music”. |
+| `zann_shriek` · 1/2 | 16/30/33 · 0–17.68 | mind 12, no sight needed | **Reshape.** “the shrieking and whining of that desperate viol”. A sound fills a garret: 0–24.32, to the walls. Without it someone at 18 m or more is left one blow, and one that is never played twice running. |
+| `zann_notes` · 2/1 | 40/1/46 · 4.42–22.11 | 5 bolts across 90°, two glances off the walls | **Keep.** They are seen coming from far down in the `dark`: “a calm, deliberate, purposeful, mocking note”. |
+| `zann_music` · 0/1 | 46/1/40 · 4.42–20.63 | 9 bolts across 140° | **Re-stage.** Out of the `viol`: Zann has played it into the room. |
+| `zann_frenzy` · 0/1 | 38/70/48 · 0–20.63 | five arms of notes, one every 9 frames, turning 11° | **Re-stage.** Its lesson says “Zann plays wildly”, and now he does: “the wildest playing I had ever heard”. |
+| `zann_bow` · 0/1 | 40/36/35 · 4.42–22.11 | a line sweeping 100° to −100°, 17.00 long, 0.61 wide | **Reshape.** The `bow`’s stroke, and its long shadow goes round the garret with it: “the madly sawing bow struck me”. Pick 4.42–16.21. |
+
+## 75. ’Umr at-Tawil
+
+[Body and shots](creature_models/umr_at_tawil.md) · phases at 60% and 25% HP; in the last he yields
+
+He is the one horror of the three who holds something, and the game gave him the wrong thing. The sphere takes the place of the
+staff and all his light comes out of it. No weight changes, and nothing in how he yields.
+
+| Blow · weight | W/A/R · pick | Live shape | Performer, source and verdict |
+|---|---|---|---|
+| `umr_veil` · 2/2/0 | 44/18/33 · 0–37.89 | gaze, mind 9, needs sight | **Keep.** He has no eye-holes and “did not need to gaze”. The `shroud` smooths over the head until you can nearly see a face in it, and it is turned to you. |
+| `umr_step` · 1/1/0 | 28/1/20 · 11.37–56.84 | gone, then beside you, then `umr_staff` | **Re-stage.** The outline of the `shroud` gives, and he is elsewhere, the cloth already still. New lesson. |
+| `umr_staff` · link | 33/6/35 · — | hit 4.17/0.95/1.30, straight ahead | **Replace** with `umr_sphere`: he “put it forward”. The `folds` thrust the `sphere` at your breast, and he comes with it: 2.84/0.95 and 1.34 m of travel, which touch as far as today’s to a centimetre, at the same power. |
+| `umr_light` · 1/2/0 | 52/1/40 · 9.47–41.68 | light 38.54 long | **Reshape.** It goes level out of the `sphere`: “a cold, pulsating light”. Pick 9.47–37.89. Its lesson has it come down from above: new lesson. |
+| `umr_arch` · 1/0/0 | 46/44/35 · 5.68–28.42 | light sweeping 120° to −30°, 22.02 long, 0.96 wide | **Reshape.** The `sphere` is carried round in one outflung fold. Pick 0–20.84, from his foot. |
+| `summon` · 0/1/0 | 40/1/33 · 7.58–56.84 | one of the `ancient_ones` | **Keep.** “a gesture of the Most Ancient One”, and a Companion is there. |
+| `umr_seals` · 0/1/0 | 34/1/44 · 0–30.32 | 4 marks on a ring of 4.82, radius 2.34, one every 7 frames, 48 to break | **Keep.** The `sphere` is lowered, and where its light touches the floor are the “more hexagonal than otherwise” feet of thrones that are not there. |
+| `umr_yield` · 0/0/1 | 36/1/33 · 11.37–56.84 | gone, and farther off | **Keep.** He lets the `folds` fall and is a little farther away. |
+
+## What to check when built
+
+| Boss | Current solo seconds | Current solo lives | Floor on joining `RECALIBRATED` |
+|---|---:|---:|---:|
+| Zkauba the Wizard | 122 | 0.50 | 0.511 |
+| The Thing Beyond Erich Zann’s Window | 87 | 0.50 | 0.515 |
+| ’Umr at-Tawil | 123 | 0.50 | 0.541 |
+
+The first two columns are the rounded rows of `BALANCE.md` at the standing (rows 38, 39 and 45); the last applies
+`tests/balance.test.ts`’s rank formula to the 47 entries. None is yet in `RECALIBRATED`, and all three stand just under the
+floors they would have there. **The nine reshapes and the sphere were fought in a scratch copy**, with all three in
+`RECALIBRATED` and today’s health and damage:
+
+| Boss | The table’s three fights | Twelve fights | The same twelve today |
+|---|---:|---:|---:|
+| Zkauba the Wizard | 97 s, 0.61 lives | 113 s, 0.76 | 113 s, 0.62 |
+| The Thing Beyond Erich Zann’s Window | 121 s, 0.78 | 89 s, 0.57 | 86 s, 0.50 |
+| ’Umr at-Tawil, the void waived as in the table | 132 s, 0.57 | 136 s, 0.48 | 123 s, 0.41 |
+
+All were won, and by the table’s fights all three clear their floors. **’Umr clears his by little,** and over twelve fights he
+does not. If the built fight falls short, his damage goes up by a point or two in its own phase; he has room under the ceiling
+for a single blow (decision 13). Run `BALANCE_WRITE=1 npm run audit` after the bosses, with `npm run check`, `npm run
+check:demo`, the model checks and the §13 proof.
+
+- **Zkauba’s change of body** is made as the Whisperer’s and the High Priest’s are: `eldritch` on the second phase, an
+  `opening`, `variantByPhase`, a `husk`. `arena_reconnect` begins in the same phase: he must not walk off one side of
+  the ring while the coat is still falling at the other. `tests/hurtShapes.test.ts` names him as a creature without a model.
+- **The clock** has a big brother: the realm’s monument `beyond_coffin_clock` is the same clock as tall as a tower. His must
+  be plainly one of its kind.
+- **The window that turns.** It is `stationary_horror`: it turns and does not move. Fight it from behind, from the side and from
+  2 m, and look at the depth behind the sill while it turns, by lantern and without. The frame must be hit where it is seen,
+  open and shut. The second window on the far wall comes down (`hallSetsLairs.ts`), and
+  `tests/courtAttacks.test.ts` holds that it always has a second blow to choose.
+- **’Umr over the void.** Look at him from each platform, by insight and without it. The light of the sphere must not hide the
+  edge of a platform. `endingNarration`, `endings`, `outerGods` and `umrGateReach` hold what follows his yielding; none of it
+  changes.
+- **Every blow.** Give each of the 25 its `by` part and `from` anchor (none has one today). The three corrected lessons need
+  their words under UNMADE, and the two corrected notes theirs, in every language. None is done until its body is heard
+  (`docs/BOSS_WEIGHT.md`); each sheet lists what it needs.
+
+**Paper checks.** Matched the three forms to the reviewed atlas and the game export. Checked the 25 rows against the compiled
+windows, hit spheres, marks, picks and phase weights, and the three rings against the arenas the game lays out. Wrote the
+proposed blows into a scratch copy of the game and ran its whole everyday set there: 6,105 of 6,107 tests passed. One of the
+two failures was a fault in the proposal, the window left with one blow at some distances; the shriek’s wider reach mended it,
+and the tests of moves and bosses were run again and pass. The other is right to fail: the new lessons are not yet in the
+other languages. Quotations were checked against the texts, and the pictures in the sheets’ tables were looked at again beside
+what is said of them. These are design checks: no mesh, strike, motion, light, performance, sound or feel in play has been
+accepted.
+
+## Phase 19 decisions
+
+I recommend the following for the build. The three sheets and the 25 rows above are proposals. **Eleven keeps, four
+re-stagings, nine reshapes, one replacement, no cuts.** Keep the recorded lines, the deaths, the arrival beats and the phase
+thresholds.
+
+1. **Take Beyond the Gate now.** `regions.ts` meets it next, and only documents change here. Phase 17 is still open on a branch
+   of its own; whichever is built second merges the trunk first.
+2. **Give Zkauba two bodies.** Until 50% he is the tale’s thing in disguise, a wax face, a loose coat and white mittens; then
+   the mask comes loose and he climbs out. His first line, his omen and his arrival already say so. Leave out the turban, the
+   beard and the false nationality: they are a caricature, and the tale does without them once the mask is off. The alternative
+   is one body, the wizard of Yaddith from the first.
+3. **Build that wizard by the tale.** Four thin arms jointed like an insect’s, a tapir’s short snout, wrinkles and patches of
+   scale, in the sprite’s grey. The alternative keeps the sprite’s ape build, two arms and long trunk.
+4. **Let him keep his key.** The signs cut in it fly, not up to six keys; and the clock he steps into is there to be seen. The
+   alternative leaves the bolts as keys.
+5. **Make the Thing a window.** A tall broken casement standing in the middle of the garret, always turned to you, with a depth
+   behind it that is made of dark and light. The alternative keeps the sprite’s idea, a hollow in torn curtains with no frame.
+6. **Bring Erich Zann to the sill at 50%, dead and still playing.** He is not fought; the three blows that are his playing come
+   from him. The alternative has the music come out of the dark to the end and shows nobody.
+7. **Take down the other window** on the garret’s far wall. The alternative leaves two.
+8. **Give ’Umr at-Tawil the sphere and take away his staff.** The tale gives sceptres to his Companions and the sphere to him.
+   This is the one replacement: `umr_sphere` for `umr_staff`, at the same reach and power. The alternative keeps the staff and
+   lets the sphere only shine.
+9. **Build him at the tale’s size:** 2.7 m, floating, with the nimbus filling his 3.6 m above. Nothing in his numbers changes.
+   The alternative fills all 3.6 m with cloth.
+10. **Leave the Ancient Ones to their own realm,** the Pale Lattice, the third after this one. Until then he calls up a
+    sprite. The alternative builds them here, as one more model, and that realm has one fewer.
+11. **Adopt the nine reshapes.** Set the wind’s new wind-up, 28 frames, and the claws’ 18 active frames before any clip is keyed.
+    The damages stay as they are.
+12. **Correct two field notes and three lessons.** Zkauba’s note and the Thing’s, as worded on their sheets; ’Umr’s holds. The
+    lessons are those of the clock, the step and the light:
+    - “The clock opens beside you, and his claws come round out of it. Roll through them.”
+    - “He is beside you, and the sphere is put forward, cold. Step aside as it comes.”
+    - “The sphere flares, and its cold light goes straight out at you. Leave the line.”
+13. **All three join `RECALIBRATED` as they are built,** with today’s health and damage, and are kept above their floors (0.511,
+    0.515 and 0.541 lives).
+14. **Work in three groups.** 19a — Zkauba, both bodies and the clock. 19b — the window and Erich Zann. 19c — ’Umr at-Tawil.
+
+## Decided (2026-12-23, Phase 19)
+
+- **Decision**: `"Accept all fourteen decisions as written and start Phase 19a"`: all fourteen recommendations above are
+  adopted as written, and the work goes in the three groups of decision 14. **19a** (`zkauba`, both bodies and the clock) is
+  built. **19b** (`zann_window_thing`, the window and Erich Zann, asked for the same evening) is built. **19c**
+  (`umr_at_tawil`, asked for on 2026-12-24) is built, and Phase 19 with it.
+
+## Phase 19 sources
+
+Read on 2026-12-23, in the H. P. Lovecraft Archive. The short quotations on the sheets come from these texts. The game’s look,
+powers and deaths are identified separately; the designs inferred where the text is silent are listed under “Invented, fitting”
+on each sheet. The pictures are credited on the sheets, with their links.
+
+- H. P. Lovecraft and E. Hoffmann Price, [Through the Gates of the Silver
+  Key](https://www.hplovecraft.com/writings/texts/fiction/tgsk.aspx): Yaddith, Zkauba, the disguise and the clock (§73); the
+  Guide, the sphere, the Companions and the nimbus (§75).
+- H. P. Lovecraft, [The Music of Erich Zann](https://www.hplovecraft.com/writings/texts/fiction/mez.aspx): the garret, the
+  window, the viol and its player (§74).
+
 # Phase 18 on paper — Yuggoth
 
 [Standing brief](CREATURE_MODELS.md#brief-holds-for-every-phase) · [Decisions requested](#phase-18-decisions) · [Sources](#phase-18-sources)
