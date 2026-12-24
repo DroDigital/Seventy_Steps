@@ -164,8 +164,8 @@ Built and drawn under `?models` and `?spawn=azathoth`: 33,760 / 19,032 / 5,800 t
 mass laid twice, eight mouths, twelve ropes and four domes are Tripo's; they are joined, weighted, painted and moved in this repository
 (`tools/creatures/creatures/azathoth*.py`).
 
-- **His colours are the ones Tripo made him with**, wet blue-black with rust at the torn edges; the light painted into them is taken out, and the pieces
-  are brought to one brightness. Only the domes' orange heat is drawn in, and the mouths’ insides, their dark and their teeth are laid over.
+- **His colours are the ones Tripo made him with**, wet blue-black with rust at the torn edges; the light Tripo painted into them stays, its highlights
+  with it (2026-12-24), and the pieces are brought to one brightness. Only the domes' orange heat is drawn in, and the mouths’ insides, their dark and their teeth are laid over.
 - **He boils.** A wave goes out from the middle of him to the edge every four seconds, and each of his 42 lobes, knobs and domes swells and is
   heaved out as it goes under; every clip is laid on that, and he boils harder in each part of the fight.
 - **The whirl** in the hollow of the heaped part is the game's (`src/render/shaders/whirl.ts`): two depths of three arms, near black between them, a dead

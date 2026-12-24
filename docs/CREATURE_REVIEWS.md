@@ -5458,6 +5458,9 @@ with them:** a borrowed pick is the owner’s, scaled to his size, and what suit
 the picks above he would use Yog-Sothoth’s ray only between 1.4 and 4.0 m. Reckon it from what the blow can touch on
 him.
 
+**As built** (2026-12-24, Phase 20e): the table as accepted, on a last body of 4.2 m by 1.2. At that size `nyar_chaos` reaches 2.1 and no longer 2.8, as far as its hands are
+drawn. His health, poise and damage are not changed. Borrowed blows are struck with the last body's own clips (`src/data/borrowedBlows.ts`).
+
 ## What to check when built
 
 | Boss | Current solo seconds | Current solo lives | Floor on joining `RECALIBRATED` |

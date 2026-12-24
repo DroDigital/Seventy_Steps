@@ -36,6 +36,7 @@ import { WAVER_GLSL } from './bodyMatter';
 import { DEATH_MODEL_FRAG, DEATH_MODEL_VERT } from './deathModel';
 import { GLOBE_FRAG_HEAD, GLOBE_VERT, GLOBE_VERT_HEAD } from './globes';
 import { WHIRL_FRAG_HEAD, WHIRL_VERT, WHIRL_VERT_HEAD } from './whirl';
+import { PRISM_FRAG_HEAD } from './prism';
 import { SKIN_HEADER, SKIN_PARTS, SKIN_WOUNDS } from './skinRow';
 
 const glf = (n: number): string => n.toFixed(4);
@@ -186,6 +187,10 @@ varying vec2 vBreath; // how far this is of a part tinged, of a part ringed, as 
 uniform float uSightParts; // the parts whose colour is not certain, as bits by part (data/creatureFx.ts SIGHT)
 varying vec3 vSight; // how far this is of one, and the way it faces the eye round its own upright, as a sine and a cosine
 #endif
+#ifdef SKIN_PRISM
+uniform vec2 uPrism; // the parts that are of cloth that splits the light, as bits by part (shaders/prism.ts)
+varying float vPrism;
+#endif
 #ifdef SKIN_SHADE
 uniform vec4 uMorphShade; // how far each of its first four morphs darkens the skin, a metre of its offset (render/models/modelMorphs.ts morphShades)
 varying float vShade; // how far this vertex is darkened by its morphs
@@ -246,6 +251,9 @@ void skinBody(vec3 p, vec3 n, out vec3 wp, out vec3 wn) {
   vRest = p; vRow = aRow; vCut = 0.0;
   float partBit = exp2(floor(aPart + 0.5));
   vBreath = vec2(mod(floor(uBreath.x / partBit), 2.0), mod(floor(uBreath.y / partBit), 2.0));
+#ifdef SKIN_PRISM
+  vPrism = mod(floor(uPrism.x / partBit), 2.0);
+#endif
 #ifdef SKIN_SIGHT
   { // the eye's way round it, against the way the bone it hangs on faces
     vec3 ahead = skinTurn(texelFetch(uBones, ivec2(${SKIN_HEADER}, row), 0), vec3(0.0, 0.0, 1.0));
@@ -316,6 +324,7 @@ uniform float uBodyScale; // its height in the rest pose
 ${DEATH_MODEL_FRAG}
 ${GLOBE_FRAG_HEAD}
 ${WHIRL_FRAG_HEAD}
+${PRISM_FRAG_HEAD}
 `;
 
 /** A second page the skin goes over to as a morph is weighed (`SKIN_TURN`, the morph's index; tools/creatures/build.py `TURN`,
@@ -375,6 +384,9 @@ export const SKIN_FRAG_APPLY = /* glsl */ `
 #endif
     float shown = smoothstep(uSpriteReveal.x, uSpriteReveal.y, lanternLuma);
     col = spriteGraded(col, spriteToneBack(vTone, 1.0 - shown * uSpriteRevealMost)); // its realm's colours; its own in the lantern's light (shaders/spriteGrade.ts)
+#ifdef SKIN_PRISM
+    if (vPrism > 0.5) col = prismed(col, tex4.rgb, n, toEye);
+#endif
     float grit = hash12(floor(uv * vec2(textureSize(uMap, 0))) * 0.61 + 7.3);
 #ifdef SKIN_SHADE
     col = mix(col, col * vec3(${MORPH_SHADE.to.map(glf).join(', ')}), vShade); // darkened where its morphs have moved it (never an anomaly hue: a dull dark brown)

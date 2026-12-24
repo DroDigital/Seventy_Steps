@@ -17,6 +17,7 @@ import { phaseBrain } from '../src/systems/fightPhase';
 import { createWorldGame } from '../src/systems/game';
 import { REALITY_TRICKS } from '../src/systems/realityTricks';
 import { NYARLATHOTEP_SIGNATURE } from '../src/systems/signatures/nyarlathotep';
+import { syncVariant } from '../src/systems/variantSwap';
 import { bossGame, hookFight } from './bossHelpers';
 import { record } from './worldHelpers';
 
@@ -103,7 +104,8 @@ describe('the punish windows (round 83)', () => {
     g.overworld = createWorldGame().overworld;
     g.overworld!.slain = new Set(['boss:cthulhu']);
     fight.phase = fight.script.phases.length - 1;
-    NYARLATHOTEP_SIGNATURE.step!(g, boss, fight); // the true form rebuilds the native moveset before it borrows
+    fight.engaged = true;
+    syncVariant(g, boss); // what comes out of the robe has its own moveset, before it borrows
     const actor = g.ecs.c.actor.get(boss)!;
     expect(actor.moves.cthulhu_feelers).toBeUndefined();
     const extra = NYARLATHOTEP_SIGNATURE.extra!(g, boss, fight);

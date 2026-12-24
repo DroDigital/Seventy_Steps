@@ -191,7 +191,7 @@ export const FR_BLOWSMORE: StoryTable = {
     "The Crawling Chaos looks at you, long. Break its sight.": "Le Chaos rampant vous regarde, longuement. Rompez sa vue.",
     "Two beams sweep from the screen, back to back. Roll the one that reaches you.": "Deux rayons balaient depuis l'écran, dos à dos. Roulez à travers celui qui vous atteint.",
     "Four small dreams drift after you. Keep out of them.": "Quatre petits rêves dérivent après vous. Restez-en dehors.",
-    "The Crawling Chaos lashes all round. Be beyond it, or roll.": "Le Chaos rampant fouette tout autour. Soyez au-delà, ou roulez.",
+    "Its hands go round before it, one after another. Get behind it, or roll.": "Ses mains font le tour devant lui, l'une après l'autre. Passez derrière, ou roulez.",
     "Its grip is quick and long. Roll the moment it reaches.": "Sa prise est rapide et longue. Roulez dès qu'il tend la main.",
     "It howls in the voice of a crowd. Steady yourself.": "Il hurle d'une voix de foule. Reprenez-vous.",
     "The chaos opens and draws you in. Run hard, then roll as it breaks.": "Le chaos s'ouvre et vous attire. Courez de toutes vos forces, puis roulez quand il éclate.",

@@ -177,8 +177,8 @@ export const ES_CREATURESLAST: StoryTable = {
   nyarlathotep: {
     "Nyarlathotep": "Nyarlathotep",
     "Nyarlathotep, the Crawling Chaos": "Nyarlathotep, el Caos Reptante",
-    "Nyarlathotep, the Crawling Chaos, the Soul and Messenger of the Other Gods: the tall dark man with the kind, polite voice, in every tongue and age, with a key on his watch chain.": "Nyarlathotep, el Caos Reptante, el Alma y Mensajero de los Otros Dioses: el hombre alto y moreno de voz amable y cortés, en toda lengua y época, con una llave en la cadena del reloj.",
-    "The Crawling Chaos, in a good coat": "El Caos Reptante, con un buen abrigo",
+    "Nyarlathotep, the Crawling Chaos, soul and messenger of the Other Gods: a tall, slim man with the young face of an antique Pharaoh, who buys instruments of glass and metal and shows people things. He has a thousand other forms. He is laughing at all of it.": "Nyarlathotep, el Caos Reptante, alma y mensajero de los Otros Dioses: un hombre alto y esbelto, con el rostro joven de un faraón antiguo, que compra instrumentos de cristal y metal y enseña cosas a la gente. Tiene otras mil formas. Se ríe de todo ello.",
+    "The Crawling Chaos, with a Pharaoh’s face": "El Caos Reptante, con rostro de faraón",
     "The Crawling Chaos smiles as it goes. It will come again; it always has.": "El Caos Reptante sonríe al marcharse. Volverá; siempre lo ha hecho.",
   },
   nodens: {

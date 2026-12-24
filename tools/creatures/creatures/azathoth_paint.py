@@ -18,7 +18,7 @@ import azathoth_rig as rig_
 import azathoth_whole as whole
 import mesh_ops
 from azathoth_pieces import smooth
-from shells import coloured
+from shells import STAYS, coloured
 
 
 def _hex(c):
@@ -29,9 +29,9 @@ NIGHT = _hex(0x090808)  # the hollow, and what is far down in a fold
 GUM, DEAD, THROAT = _hex(0x4c3f4c), _hex(0x3a2b43), _hex(0x07060a)
 TOOTH = _hex(0x9c927a)
 MIDDLE = 0.20  # how light the middle of him is: every piece's is brought to it
-OWN = {  # how far about a point (piece heights) its broad light is judged, how much of that is taken out, and how strong a colour is let stand
-    'mass': dict(reach=0.30, share=0.70, most=0.10), 'mouth': dict(reach=0.25, share=0.75, most=0.10),
-    'rope': dict(reach=0.14, share=0.75, most=0.10), 'dome': dict(reach=0.45, share=0.90, most=0.030)}
+OWN = {  # how far about a point (piece heights) its broad light is judged, and how strong a colour is let stand (how much of that light is taken out: `STAYS`)
+    'mass': dict(reach=0.30, most=0.10), 'mouth': dict(reach=0.25, most=0.10),
+    'rope': dict(reach=0.14, most=0.10), 'dome': dict(reach=0.45, most=0.030)}
 
 
 def _over(col, to, share):
@@ -67,7 +67,7 @@ def _raw(p, kind, place):
 
 def _own(raw, faced, kind):
     """The piece's own colour there, and how light it is against the middle of the piece."""
-    return coloured(pieces.piece(kind)[:3], raw, faced, MIDDLE, **OWN[kind])
+    return coloured(pieces.piece(kind)[:3], raw, faced, MIDDLE, **STAYS, **OWN[kind])
 
 
 def _folds(col, ao, share=0.55):

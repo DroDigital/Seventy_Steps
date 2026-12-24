@@ -163,6 +163,14 @@ def _hung(mod, sk, ribs):
     return False
 
 
+def _drawn(sk, ribs, scale):
+    """Which ribbons are drawn at a size to be seen on a frame (its bones' `scale`s, or None: all): what is next to nothing crosses nothing (selfhit.py `UNSEEN`)."""
+    if scale is None:
+        return ribs
+    size = np.asarray(scale, float).max(1)
+    return [r for r in ribs if max(size[sk.index(b)] for row in formkit.extrude(r)[2] for b in row) >= selfhit.UNSEEN]
+
+
 def _measure_clip(mod, sk, ribs, c, joined, hung):
     """One clip's crossings. Where nothing the ribbons ride swings, one phase, once round, and nothing to settle first: the same poses."""
     pairs = {}
@@ -178,8 +186,9 @@ def _measure_clip(mod, sk, ribs, c, joined, hung):
             if f < (n if c['loop'] and hung else 0):
                 continue
             rot, pos = _locals(sk, wq, wp, None)
-            posed = formkit.posed_points(sk, ribs, rot, pos)
-            for key, k in frame_pairs(ribs, posed, joined).items():
+            there = ribs if c.get('scale') is None else _drawn(sk, ribs, c['scale'][fr])
+            posed = formkit.posed_points(sk, there, rot, pos)
+            for key, k in frame_pairs(there, posed, joined).items():
                 r = pairs.setdefault(key, [0, fr, 0])
                 r[0] += 1
                 if k > r[2]:
@@ -219,7 +228,7 @@ def measure_kept(work, mod, sk, ribs, clips, log=None):
     h = hashlib.sha256(repr((VERSION, WARM, PHASES, sk.names, getattr(mod, 'CHAINS', []), getattr(mod, 'JOINED', []))).encode())
     for r in ribs:
         h.update(r.name.encode() + np.ascontiguousarray(formkit.extrude(r)[0]).tobytes())
-    own = lambda c: c['name'].encode() + np.ascontiguousarray(c['rot']).tobytes() + np.ascontiguousarray(c['pos']).tobytes()
+    own = lambda c: c['name'].encode() + np.ascontiguousarray(c['rot']).tobytes() + np.ascontiguousarray(c['pos']).tobytes() + (b'' if c.get('scale') is None else np.ascontiguousarray(c['scale']).tobytes())
     return clipcache.kept(os.path.join(work, 'formhit.json'), h, clips, lambda c: c['name'], own, lambda todo: measure(mod, sk, ribs, todo, log))
 
 

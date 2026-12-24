@@ -167,8 +167,8 @@ Built and drawn under `?models` and `?spawn=daemon_pipers`: 17,000 / 8,140 / 3,4
 bones, 37 clips, 5.0 MB. The mass with its two necks, the one paw laid five times and the flute laid twice are Tripo’s;
 they are joined, weighted, painted and moved in this repository (`tools/creatures/creatures/daemon_pipers*.py`).
 
-- **Its colours are the ones Tripo made it with** (2026-12-24): the clay’s violet and its creases, the bone’s grain. The light painted
-  into them is taken out, mass and paws are brought to one clay, and the flutes, made orange, to old ivory. Laid over: the pucker where
+- **Its colours are the ones Tripo made it with** (2026-12-24): the clay’s violet and its creases, the bone’s grain. The light Tripo painted
+  into them stays, its highlights with it, mass and paws are brought to one clay, and the flutes, made orange, to old ivory. Laid over: the pucker where
   it closes on a flute, and the crack.
 - **Two players out of one heap.** The heap goes on twelve lobes as a snail’s foot goes, and the necks are dragged after it.
   There is no face: a mouth closed on a flute, and nothing over it.

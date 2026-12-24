@@ -102,7 +102,7 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   umr_at_tawil: "'Umr at-Tawil, the Prolonged of Life, Guardian of the Gate, the one the Silver Key is for: ancient beyond comfort. He opens the last door for those who have paid.",
   ancient_ones: 'The Ancient Ones, cloaked and mitred on their pedestals beyond the First Gate. They nod and sway, and what they dream opens the way to the Ultimate one. One pedestal is empty.',
   shub_niggurath: 'Shub-Niggurath, the Black Goat of the Woods with a Thousand Young, whose name is cried at every rite and whose shape no one has set down. A cloud, one letter says. It bleats.',
-  nyarlathotep: 'Nyarlathotep, the Crawling Chaos, the Soul and Messenger of the Other Gods: the tall dark man with the kind, polite voice, in every tongue and age, with a key on his watch chain.',
+  nyarlathotep: 'Nyarlathotep, the Crawling Chaos, soul and messenger of the Other Gods: a tall, slim man with the young face of an antique Pharaoh, who buys instruments of glass and metal and shows people things. He has a thousand other forms. He is laughing at all of it.',
   // Those who do not wish you harm
   nodens: 'Nodens, Lord of the Great Abyss, who drives a chariot of a great shell drawn by dolphins and wears a smile that is not for you. A friend of Earth\'s gods, and old.',
   tritons: "The tritons of Nodens' court, who blow their curled conches on the Kingsport cliffs when his chariot comes. Bearers, not warriors. It is the first time anyone has asked them.",

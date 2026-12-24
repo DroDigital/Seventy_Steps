@@ -204,7 +204,10 @@ def _near(body, p, tri):
     come nearer than another's middle is not measured. The pairs are measured PAIRS at a time."""
     cen = tri.mean(1)
     rad = np.linalg.norm(tri - cen[:, None], axis=2).max(1)
-    vi, fi = body.knots.near(p, body.bone, cen, rad, MARGIN + SLACK)
+    at = p
+    if body.gone is not None:  # (what is not there is put out of the way of the search, each point by itself)
+        at = np.where(body.gone[:, None], 1e4 + 10.0 * np.arange(len(p))[:, None], p)
+    vi, fi = body.knots.near(at, body.bone, cen, rad, MARGIN + SLACK)
     mid = np.linalg.norm(p[vi] - cen[fi], axis=1)
     keep = mid <= MARGIN + rad[fi] + SLACK
     if body.gone is not None:  # (what a morph has put away is neither measured nor measured against)
@@ -246,6 +249,19 @@ def depths(body, p):
     return out, inside
 
 
+UNSEEN = 0.12  # a point whose bones are drawn at less than this of their size is not seen, and touches nothing
+
+
+def unseen(body, scale):
+    """The points drawn as next to nothing on a frame (its bones' `scale`s), or None for none (2026-12-24: a body not yet come, or a hand not yet
+    out of its sleeve, is a heap of points in one place, each of them near every face; to measure those took a quarter of an hour a clip)."""
+    if scale is None:
+        return None
+    size = np.asarray(scale, float).max(1)[np.asarray(body.bi, int)]
+    gone = (size * body.bw).sum(1) < UNSEEN * np.maximum(body.bw.sum(1), 1e-9)
+    return gone if gone.any() else None
+
+
 def frame_pairs(body, p):
     """The parts that pass into each other in one pose: {(part, part) in order of name: the deepest a point of one lies in the other}."""
     d, into = depths(body, p)
@@ -270,7 +286,10 @@ def clip_pairs(body, sk, clip, cloth=(), soft=()):
     name, rot, pos, *more = clip
     pairs = {}
     for f in range(len(rot)):
-        body.gone = hidden(body, more[0][f] if more else None)
+        put_away, small = hidden(body, more[0][f] if more else None), unseen(body, more[1][f] if len(more) > 1 else None)
+        body.gone = small if put_away is None else put_away if small is None else put_away | small
+        if body.gone is not None and body.gone.all():
+            continue
         for key, deep in frame_pairs(body, skin(body, *dual_quats(sk, rot[f], pos[f]), more[0][f] if more else None, more[1][f] if len(more) > 1 else None)).items():
             r = pairs.setdefault(key, [0.0, 0, 0])
             r[2] += deep > limit(key, cloth, soft)

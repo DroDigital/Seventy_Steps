@@ -401,6 +401,16 @@ Universal License"; no credit is required). The author's painted frames (public/
   01a2a755-7b46-7a24-9d65-8451dc79cfde, laid twelve times; dome task 01a2a754-6314-7a01-901e-06665585ca33, part `a2`, GLB export
   01a2a756-a21a-7c65-87e6-8730f9cfdbf4, laid four times; none rigged by Tripo), their joining, the teeth, the whirl, skeleton,
   weights, clips, blows, paint and hurt bake made in this repository (docs/creature_models/azathoth.md).
+- `nyarlathotep.s7m` and `nyarlathotep_eldritch.s7m` (Phase 20e, 2026-12-24): Nyarlathotep, the Pharaoh and the Crawling Chaos, their
+  pieces generated with Tripo AI on the author's account from the sheet's prompts (text to model; the Pharaoh in his linen task
+  01a2a8a3-7f19-7088-b8fd-4b21546fbdb8, gen `a1`, GLB export 01a2a8a5-8d84-768a-a8a8-2431595f8587; his face task
+  01a2a8a3-829a-71c9-9115-95c906bb84d4, part `a1`, GLB export 01a2a8a5-ef1c-7494-8ad5-dfa34a06df99; his crown task
+  01a2a8a8-834e-75fb-a79b-2e7032d8825c, part `a3`, GLB export 01a2a8aa-228f-7636-8020-5242a12f651d; his instrument task
+  01a2a8a3-8cee-70e3-b301-c7eb36e18d5d, part `a1`, GLB export 01a2a8a5-8f4c-7c41-9b9d-c701b4651f3a; the arm task
+  01a2a8a5-0ebd-77c9-afe8-3b7b4e7ba50c, part `a2`, GLB export 01a2a8a8-e271-72ea-8d24-8c511d4bdac8, laid twice on the one and ten
+  times on the other, and its fingers twelve times under the hem; the grey robe task 01a2a8a7-ad7e-7a75-ba7a-b8ea69b5026a, gen `a2`,
+  GLB export 01a2a8ac-6898-709f-b70c-c277e05dbe38; none rigged by Tripo), their joining, the wires, the screen and what is on it,
+  the hollow, skeletons, weights, clips, blows, paint and hurt bake made in this repository (docs/creature_models/nyarlathotep.md).
 - `zkauba.s7m` (Phase 19a, 2026-12-23): Zkauba in his disguise, the suit of clothes, wax mask, hat, muffler, mitten, claw,
   Silver Key, clock and clock hand generated with Tripo AI on the author's account from the sheet's prompts (text to model;
   clothes task 01a2a3ea-54e2-73af-add4-bbff95306341, gen `a1`, GLB export 01a2a3ec-8cf0-7718-99e5-20afaeb2ec76; mask task

@@ -32,10 +32,11 @@ who “howls blindly”.
 ## Body, contact and motion
 
 **H / R / aim** 2.340 / 0.468 / 1.404 m, `k` 1.232 (√k 1.110). 5,150 HP, 3,000 poise, damage 22, speed 3.4, aura 8,
-sanity damage 20; he keeps 3 to 10 m and circles. The last form is drawn to about 5 m on the same capsule. Gore `none`:
+sanity damage 20; he keeps 3 to 10 m and circles. The last form is drawn to about 5 m and has a body of its own size:
+4.200 / 1.200 / 2.520 m (built: on the man’s capsule nothing could have struck what was drawn). Gore `none`:
 nobody has seen him bleed, and he would be interested. **Two files**, as today’s two sprites are: `nyarlathotep`, a
-man’s skeleton of about 75 bones with the robe in eight chains and the crown its own; and `nyarlathotep_chaos`, about
-160, with ten arms.
+man’s skeleton with the robe in chains and the crown its own (built: 93 bones); and `nyarlathotep_eldritch` (as every second body’s
+file is named), with ten arms (195).
 
 He does not hurry. He walks as at the head of a procession, and his hands are a lecturer’s: they show things. He looks
 at you with liking. When he is struck he looks at the place, and then back at you, and is more amused. His stillness is
@@ -125,7 +126,7 @@ Looked for on two sites with seven queries: 858 results, 553 kept to look throug
   head is common too, and comes from the tabletop game; left out.
 - **What makes it frightening.** He is glad you came, and he means it.
 
-Draft Tripo prompts for Nyarlathotep (nothing is generated until the author has decided)
+Draft Tripo prompts for Nyarlathotep, as they were before anything was generated (what was sent is under Tripo, below)
 
 > *The Pharaoh.* A tall, very slim, regal young man, an ancient Egyptian pharaoh, seen whole from the front, standing: a
 > beautiful, calm, clean-shaven young face with dark brown skin, half-lowered eyes and the beginning of a smile; the
@@ -141,3 +142,99 @@ Draft Tripo prompts for Nyarlathotep (nothing is generated until the author has 
 > no eyes, no teeth, no tentacles, no crown, no blood, no base.
 >
 > Parts: one small intricate old scientific instrument of brass, glass bulbs and coiled wire, held by a handle.
+
+## Tripo
+
+Ten generations: a first try of six pieces, and four more of the three that were wrong. Six are worn. Text to model, family `hd`, `v3.5-20261108`, textured,
+none rigged. Each prompt was sent exactly as it stands here.
+
+**`s20-nyar-body-a1-20261224`**, **kept, the Pharaoh in his linen, without the head, hands and feet it was made with**. Task `01a2a8a3-7f19-7088-b8fd-4b21546fbdb8`, model `01a2a8a4-8e6b-7250-94ff-c36b19689046`, GLB export `01a2a8a5-8d84-768a-a8a8-2431595f8587`.
+
+> A tall, very slim, regal young man, an ancient Egyptian pharaoh of the New Kingdom, seen whole from the front, standing perfectly upright and symmetrical in an A-pose: both arms straight and held well out from the body to the sides, clear of the robe, palms forward, long elegant slender hands open with the fingers apart. Dark brown skin, a smooth shaved bare head, a beautiful calm clean-shaven young face. He wears ONE LONG THIN FINELY PLEATED NEAR-WHITE LINEN ROBE closed all round, falling straight from the chest to the ground and covering the feet, with many narrow vertical pleats; wide short pleated linen sleeves that end above the elbow, bare slim forearms; a broad flat plain gold collar lying round the neck and shoulders, a plain narrow gold belt. Nine heads tall, narrow shoulders, aristocratic, dignified, realistic human proportions.
+
+Negative: crown, hat, headdress, nemes, striped headcloth, hair, wig, beard, false beard, mask, horns, staff, crook, flail, sceptre, sword, snake, cobra, jewels on the face, wings, cape, cloak, open robe, split skirt, slit, bare legs, shorts, bare chest, muscular, fat, old, wrinkles, skull, mummy, bandages, armour, tentacles, glow, light, base, pedestal, stand, crossed arms, arms against the body, hands touching the body, fists, gloves, cartoon, chibi, statue, stone
+
+**`s20-nyar-head-a1-20261224`**, **kept, his face**. Task `01a2a8a3-829a-71c9-9115-95c906bb84d4`, model `01a2a8a4-e80a-71e9-9de4-633caa60236f`, GLB export `01a2a8a5-ef1c-7494-8ad5-dfa34a06df99`.
+
+> Only the head and long slender neck of a very beautiful young ancient Egyptian king, a single isolated part cut off flat at the base of the neck, seen from the front, symmetrical, upright, looking straight ahead: smooth dark brown skin, a smooth shaved bare skull, a long fine oval face like the young Tutankhamun and the bust of Akhenaten's court, high cheekbones, a straight fine nose, full closed lips with the beginning of a faint amused smile, large long almond-shaped dark eyes with heavy half-lowered lids, thin arched black eyebrows, a thin line of black kohl round the eyes. Calm, kind, proud, faintly mocking. Realistic, natural human skin, fine even features.
+
+Negative: crown, hat, headdress, nemes, striped cloth, hair, wig, beard, false beard, moustache, stubble, mask, gold skin, gold face, statue, stone, plaster, horns, snake, jewels, earrings, necklace, collar, shoulders, chest, body, arms, wrinkles, old, scars, tattoos, open mouth, teeth, tongue, closed eyes, glowing eyes, white eyes, missing eye, damaged, cracks, alien, demon, monster, base, pedestal, stand, cartoon, anime
+
+**`s20-nyar-instrument-a1-20261224`**, **kept, his instrument**. Task `01a2a8a3-8cee-70e3-b301-c7eb36e18d5d`, model `01a2a8a4-9e24-7368-9945-ddef3120a521`, GLB export `01a2a8a5-8f4c-7c41-9b9d-c701b4651f3a`.
+
+> One small intricate strange old scientific instrument, on its own, a single isolated object standing upright, held by a plain straight dark metal handle at the bottom as long as a hand is wide. Above the handle an open round frame of thin tarnished brass rings set one inside another at different angles like a small armillary sphere, and inside the rings three thin blown clear pale glass bulbs of different sizes joined by a bent glass tube, with a tight coil of copper wire wound round the stem and two short brass rods with little brass balls at their ends. Delicate, precise, made by hand, dark old brass and pale greenish glass. Twice as tall as it is wide.
+
+Negative: hand, fingers, arm, person, weapon, gun, sword, staff, lamp, lantern, candle, flame, fire, light bulb, glow, glowing, clock, clock face, numbers, letters, gears, cogs, steampunk hat, robot, screen, plastic, box, table, stand, tripod, base, pedestal, planet, globe map, earth, jewel, crystal, magic wand
+
+**`s20-nyar-crown-a1-20261224`**, aside: a cone set on a pot. Task `01a2a8a3-8984-7cb7-b748-6abc9c0416a3`, model `01a2a8a4-aef0-7546-aab7-b34e8c6e1177`.
+
+> The pshent, the double crown of Upper and Lower Egypt, on its own, a single isolated object standing upright, made entirely of smooth plain polished gold: a tall narrow smooth bulb-topped cone like a slender skittle, rising out of a lower flat-topped cylindrical cap whose back rises in one tall straight flat blade behind it. The lower edge is a plain round band that would sit round a head above the ears. Very smooth, simple, elegant, symmetrical left and right, twice as tall as it is wide, seen whole.
+
+Negative: head, face, eyes, person, pharaoh, body, neck, bust, hair, beard, horns, snake, cobra, uraeus, vulture, feathers, sun disc, jewels, gems, stones, engraving, hieroglyphs, pattern, stripes, red, white, blue, spikes, points, european crown, helmet visor, chin strap, stand, base, pedestal, cushion, glow, light
+
+**`s20-nyar-crown-a2-20261224`**, aside: a bowling pin on a mask. Task `01a2a8a5-887d-73c4-b276-7801eea93e3d`, model `01a2a8a7-c4af-71fa-9a8b-0913cf116e47`.
+
+> Ancient Egyptian pshent, the double crown of the pharaohs, an empty museum replica of the crown alone, all of it in smooth plain gold. It is two crowns in one: THE OUTER CROWN, the Deshret, is a low round cap that flares outward toward its flat open top, AND ITS BACK RISES IN ONE VERY TALL NARROW FLAT UPRIGHT PANEL BEHIND, twice as high as its front; INSIDE IT STANDS THE INNER CROWN, the Hedjet, a tall smooth swelling bowling-pin shape like a white bulbous bottle, wide in the middle, narrowing to a neck and ending in a small round knob, rising above the cap and in front of the tall back panel. The lower edge is cut low behind the ears and curves up over the brow. Seen from the side the tall back panel and the bulbous inner crown stand one behind the other. Smooth, clean, elegant, symmetrical left and right.
+
+Negative: cone, traffic cone, candle snuffer, bell, lamp, pot, bucket, plinth, stand, base, pedestal, head, face, eyes, person, pharaoh, body, neck, bust, hair, beard, horns, snake, cobra, uraeus, vulture, feathers, sun disc, jewels, gems, engraving, hieroglyphs, pattern, stripes, spikes, european crown, chin strap, glow, light
+
+**`s20-nyar-crown-a3-20261224`**, **kept, the double crown**. Task `01a2a8a8-834e-75fb-a79b-2e7032d8825c`, model `01a2a8a9-afb5-7f14-8959-8ab20ca65f6a`, GLB export `01a2a8aa-228f-7636-8020-5242a12f651d`.
+
+> Ancient Egyptian royal statue head of a pharaoh wearing the PSHENT, the tall double crown of Upper and Lower Egypt, all in smooth polished gold, museum piece, seen whole, upright, symmetrical. The crown is very tall, one and a half times as high as the face: the tall smooth rounded bulbous white crown of Upper Egypt rises out of the flat-topped flaring red crown of Lower Egypt, whose back stands up behind it in one tall narrow slanting blade. The crown fits close round the brow and behind the ears as on the statues of Horus at Edfu and of Amenhotep III. The crown is plain and smooth, without any ornament on the forehead. Correct Egyptian proportions, elegant.
+
+Negative: bowling pin, bottle, cone, bell, nemes, striped headcloth, blue crown, khepresh, feathers, sun disc, horns, cobra, uraeus, vulture, snake, curl, wire, jewels, gems, hieroglyphs, engraving, body, arms, hands, legs, broken, cracked, stone, european crown, helmet, glow
+
+**`s20-nyar-chaos-a1-20261224`**, aside: a hooded reaper, and a man’s shoulders under the hood. Task `01a2a8a3-9075-7323-b8a6-5fed14b9be1a`, model `01a2a8a5-ed14-7a16-aec3-0608e2638eb8`, GLB export `01a2a8a8-e439-7271-a239-69783d1c2c47`.
+
+> ONE HUGE EMPTY ANCIENT EGYPTIAN LINEN ROBE STANDING UPRIGHT BY ITSELF WITH NOBODY IN IT, seen whole from the front, very tall and stooping a little forward: a torn, wet, grey, finely pleated linen garment, narrow at the shoulders, falling in long ragged vertical pleats and heavy wet folds and spreading wide where it trails on the ground. THERE IS NO HEAD: the wide standing collar opens upward and forward into ONE DEEP ROUND BLACK EMPTY HOLLOW, a great dark hole as wide as the shoulders with a ragged torn rim of cloth curling outward round it. Two wide empty sleeves hang open at the sides, and there are several long torn openings in the cloth of the chest and the skirt with darkness behind them. Majestic, sinister, realistic wet grey cloth.
+
+Negative: head, face, skull, eyes, teeth, mouth, person, hands, arms, fingers, feet, legs, hair, crown, hat, hood, pointed hood, monk, wizard, grim reaper, scythe, ghost face, tentacles, blood, red, gold, belt buckle, armour, skeleton, bones, wings, mannequin, hanger, pole, stand, base, pedestal, glow, light, flames, smoke, clean white cloth
+
+**`s20-nyar-chaos-a2-20261224`**, **kept, the grey robe and its hollow**. Task `01a2a8a7-ad7e-7a75-ba7a-b8ea69b5026a`, model `01a2a8aa-88c0-7c39-9a71-00dbc3d19f26`, GLB export `01a2a8ac-6898-709f-b70c-c277e05dbe38`.
+
+> AN EMPTY HEADLESS NECKLESS LINEN ROBE STANDING UP BY ITSELF like a tall narrow torn tent, nobody in it, seen whole from the front. AT THE VERY TOP, BETWEEN THE SHOULDERS, THE NECKLINE IS A WIDE ROUND OPEN HOLE, like the mouth of a large jar or a deep well tipped a little toward the viewer, black and empty inside, and round its edge the torn cloth curls outward in a low ragged ring like the petals of a withered flower. NOTHING STANDS ABOVE THE SHOULDERS BUT THIS LOW RAGGED RING. Below it the garment falls in many long narrow vertical pleats, ancient Egyptian pleated linen gone grey, wet and heavy, spreading wide in trailing folds on the ground, with two wide empty ragged sleeves hanging open at the sides and several long vertical tears in the cloth with darkness behind them. Very tall, narrow shoulders. Realistic wet grey cloth.
+
+Negative: hood, hooded, cowl, hooded cloak, monk, wizard, grim reaper, ghost, nazgul, cape, head, face, skull, neck, eyes, teeth, mouth, person, hands, arms, fingers, feet, legs, hair, crown, hat, scythe, tentacles, blood, red, gold, belt, buttons, armour, skeleton, bones, wings, mannequin, hanger, pole, stand, base, pedestal, glow, light, flames, smoke, clean white cloth, flower, plant
+
+**`s20-nyar-arm-a1-20261224`**, aside: skin on bones, a dead man’s. Task `01a2a8a3-93c1-79f5-9518-b3c3fdf7e697`, model `01a2a8a4-6e43-7154-ba0c-81c015c8da35`.
+
+> One single very long very thin dark arm that is almost human but wrong, on its own, a single isolated part cut off flat at the shoulder, hanging perfectly straight down: smooth dark brown-black skin stretched over long thin muscles and tendons, a long slender upper arm, a knotted elbow, a forearm half as long again as it should be, a narrow bony wrist, and at the end ONE LONG THIN HAND WITH SIX VERY LONG STRAIGHT FINGERS spread apart like a fan, clear of each other, each finger with one joint too many, thin and tapering, with small dark natural nails. Elegant, starved, inhuman, realistic. Eight times as long as it is wide.
+
+Negative: claws, talons, pointed nails, long nails, blood, wounds, red, bones, skeleton, skull, body, shoulder, chest, head, face, second arm, two arms, second hand, leg, foot, glove, sleeve, cloth, bracelet, ring, gold, tentacle, suckers, scales, fur, hair, fist, closed hand, robot, zombie, green, glow, base, stand, cartoon, mitten, fused fingers, webbed fingers
+
+**`s20-nyar-arm-a2-20261224`**, **kept, its arm**, laid ten times, no two of one size or one count of fingers. Task `01a2a8a5-0ebd-77c9-afe8-3b7b4e7ba50c`, model `01a2a8a5-f67f-74d4-a26e-36f594fffc09`, GLB export `01a2a8a8-e271-72ea-8d24-8c511d4bdac8`.
+
+> One single very elegant long slender human-like forearm and hand of a tall dark-skinned man, on its own, a single isolated part cut off flat above the elbow, held perfectly straight up and down with THE HAND AT THE TOP, OPEN FLAT, PALM TO THE FRONT, ALL ITS FINGERS STRAIGHT AND SPREAD WIDE APART LIKE A FAN, clear of each other. THE HAND IS WRONG: IT HAS SIX VERY LONG THIN FINGERS AND A THUMB, each finger twice as long as it should be, with four joints instead of three, tapering to small plain dark nails. Smooth living dark brown skin, soft flesh, faint tendons, a slim wrist, a long smooth forearm. Beautiful and unnatural, realistic healthy skin.
+
+Negative: skeleton, bones, skeletal, mummy, dried, rotten, zombie, holes, torn skin, blood, wounds, red, claws, talons, pointed nails, long nails, body, shoulder, chest, head, face, second arm, two arms, second hand, foot, glove, sleeve, cloth, bracelet, ring, gold, tentacle, suckers, scales, fur, hair, fist, closed hand, bent fingers, crossed fingers, fused fingers, webbed fingers, robot, green, glow, base, stand, cartoon, mitten
+
+## Built (Phase 20e, 2026-12-24)
+
+Built and drawn under `?models`, `?spawn=nyarlathotep` and `&variant=eldritch`. **The Pharaoh** (`tools/creatures/creatures/nyarlathotep*.py`): 27,965 triangles over
+three levels, one page of 1024 px, 93 bones, 38 clips, 3.2 MB. **The Crawling Chaos** (`nyarlathotep_eldritch*.py`): 27,048 over three levels, one page of 1024 px, 195 bones,
+19 clips, 3.6 MB. The robe, the head with its crown, the hands, the instrument, the arms, the short arm and the hem of fingers are Tripo's (above); they are cut, joined, weighted,
+painted and moved in this repository. The screen in his robe, the wind in the hollow and the three burning lobes are drawn in code.
+
+- **Their colours are the ones Tripo made them with**, their light and dark left in. Two things are the tale's against Tripo: the pshent, which came white and red, is gold; and
+  the last form's linen, the Pharaoh's own, is grey and wet: set darker, its folds and its ridges further apart than in the dry cloth.
+- **"Gay with prismatic robes"**: the linen is near white, and what falls on it is split over its seven broad pleats by where you stand (`src/render/shaders/prism.ts`), from a dull
+  red to blue. It is light, not dye. A tenth of it is left in the last form's.
+- **His crown lights the floor** and the decoys' do not (`src/render/pharaohLights.ts`). The place is paved in black stone, on which a lantern's own light is hardly seen, so it is
+  a strong one.
+- **At six tenths** (262 frames) a hand goes up and the hall's lamps go out; the robe is drawn open like a curtain, and there is no body in it but a lit screen, with this hall on it and
+  someone small standing where you stand. It is drawn to, and the lamps come up again.
+- **At three tenths** (210 frames, both bodies on the same frames, `nyarlathotep_beats.py`): he looks at where he was struck and at you, lets go of his instrument, which stays on the
+  air, takes the crown in both hands, and the face comes away with it. The robe is empty; something fills it, grey goes over the white, and as the crown goes out the face is in the
+  second body's hand, where the first held it. It holds it up, puts it away inside itself, stands to its height, and howls.
+- **The last form** stoops, and its robe drags on some forty fingers. Six of its ten arms bear on the floor by turns. No two of the hands are of one shade. It strikes with them: a rake by three, a clutch, a
+  fist made of four. What it has in place of a head is a hole, with a slow black wind going round in it; in the maw three lobes of fire open far down in it, once.
+- **What it takes from the horrors slain last** is struck with those same clips (`src/data/borrowedBlows.ts`).
+- **He comes** down the lane between the giants with his instruments put together in his hands, and **he falls** smiling: he steps into his shadow, and it goes off in black threads.
+
+The guard break and the parry of both borrow the stagger. Health, poise and damage are not changed; what of his blows is, stands in docs/DECISIONS.md
+(Phase 20e). The model is the size of the capsule: 4.2 m by 1.2, not the sheet's five.
+
+![In his hall: the robe drawn open at six tenths; at three tenths, his face taken off, held by what filled the robe, and the howl](nyarlathotep_game.png)
+
+Looked at in the running game, in his hall and from where you stand: both changes from beginning to end, the last form's clutch, rake, howl, fist and stars, and the fall, with nothing left lying. Not
+judged: his sounds, which nobody has yet listened to in play; how the fight plays; what two bodies and their light cost on a real graphics card (here it is drawn in software).

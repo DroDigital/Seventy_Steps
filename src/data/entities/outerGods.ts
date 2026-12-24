@@ -7,6 +7,10 @@
 
 import { ph, phases, scripted, st, tier } from './kit';
 
+/** Nyarlathotep's blows once he has put the lamps out and shown the pictures, and the Crawling Chaos's, his other body's. */
+const PICTURES = { nyar_fan: 2, nyar_glare: 2, nyar_vanish: 1, nyar_eye: 1, nyar_screen: 1, nyar_dream: 1, nyar_pharaoh: 1 } as const;
+const CHAOS = { nyar_chaos: 2, nyar_grip: 1, nyar_howl: 1, nyar_maw: 1, nyar_stars: 1, nyar_fist: 1 } as const;
+
 export const OUTER_GODS = tier('outer_god', [
   {
     id: 'azathoth', name: 'Azathoth', source: 'The Dream-Quest of Unknown Kadath', regions: ['court_centre'], canonLooks: false, voice: 'pipes',
@@ -85,13 +89,24 @@ export const OUTER_GODS = tier('outer_god', [
   {
     id: 'nyarlathotep', name: 'Nyarlathotep', source: 'Nyarlathotep', regions: ['court_centre'], canonLooks: true,
     sprite: { silhouette: 'humanoid', palette: 'sand', scale: 2.6, eyes: 2, glow: 'purple', gear: ['tall', 'coat', 'chain'] },
+    // the Black Pharaoh, his instrument of glass and metal in his hand (docs/creature_models/nyarlathotep.md, 2026-12-24, Phase 20e); under three tenths of his health he takes off his face, and what he was keeps nothing
+    model: { asset: 'nyarlathotep', over: 0.24, husk: true },
     ...scripted('boss', phases(
-      ph(1, { nyar_instruments: 2, nyar_vanish: 1, summon: 1, nyar_glare: 1, nyar_sparks: 1, nyar_pharaoh: 1 }, { summons: ['night_gaunt'], hooks: ['decoys'] }),
-      ph(0.6, { nyar_fan: 2, nyar_glare: 2, nyar_vanish: 1, nyar_eye: 1, nyar_screen: 1, nyar_dream: 1, nyar_pharaoh: 1 }, { hooks: ['decoys', 'camera_warp'] }),
-      ph(0.3, { nyar_chaos: 2, nyar_grip: 1, nyar_howl: 1, nyar_maw: 1, nyar_stars: 1, nyar_fist: 1 }, { hooks: ['darkness', 'camera_warp'] }), // the Crawling Chaos: it borrows the slain bosses' attacks too
+      ph(1, { nyar_instruments: 2, nyar_vanish: 1, summon: 1, nyar_glare: 1, nyar_sparks: 1, nyar_pharaoh: 1 }, { summons: ['moon_beast'], hooks: ['decoys'] }), // (2026-12-24, Phase 20e: it is he "that the fungous moon-beasts serve"; the night-gaunts he called "own not Nyarlathotep but hoary Nodens as their lord")
+      ph(0.6, PICTURES, { hooks: ['decoys', 'camera_warp'], settles: 250, breaksOff: true }), // (he shows the pictures: the lamps go out, his robe is a curtain, and what is on the screen in it is this hall, docs/PHASE_CHANGES.md)
+      ph(0.3, PICTURES, { hooks: ['darkness', 'camera_warp'], eldritch: true }), // (his other body's from here: it strikes by the script of its own below)
     ), { range: [3, 10], strafe: 0.4 }),
+    variantByPhase: true, // (2026-12-24: his true form is his fight's last body, and no failing mind alone sees it before)
     stats: st(5150, 3000, 22, 3.4, 8, 20), drops: { echoes: 35000 }, insightOnSight: 5, // (round 97: health 4300 to 5150, its highest in the tables) (round 60: health 5150 and damage 100, which cost the balance bot 2.01 lives where a person first meets it; then damage 42, no blow over 18% of a person's health: a great mark from afar, a crushing blow in its last form) (2026-11-29: damage 37, 1.4 lives with the mercy) (2026-11-29 calibration: damage 31 to 22)
     // its true form is drawn a lanky figure five metres tall, not a mass: struck at its legs' stance, its body and upper arms (1.2 m either side; the long hands hang out of it), up to its shoulders and neck; the curl over them is out of reach
-    eldritchVariant: { name: 'Nyarlathotep, the Crawling Chaos', sprite: { silhouette: 'blob', palette: 'ichor', scale: 6, tentacles: 10, eyes: 1, body: [0.7, 0.2] } },
+    eldritchVariant: {
+      name: 'Nyarlathotep, the Crawling Chaos', sprite: { silhouette: 'blob', palette: 'ichor', scale: 6, tentacles: 10, eyes: 1, body: [0.7, 0.2] },
+      model: { asset: 'nyarlathotep_eldritch', over: 2.6, husk: false }, // a robe gone grey with a hollow in it and too many hands, five metres to the rim (Phase 20e)
+      ...scripted('boss', phases(
+        ph(1, CHAOS, { eldritch: true }),
+        ph(0.6, CHAOS, { eldritch: true }),
+        ph(0.3, CHAOS, { hooks: ['darkness', 'camera_warp'], eldritch: true, opening: { move: 'nyar_unmask', frames: 210, untouched: 172 } }), // it borrows the slain bosses' attacks too
+      ), { range: [3, 10], strafe: 0.4 }),
+    },
   },
 ]);

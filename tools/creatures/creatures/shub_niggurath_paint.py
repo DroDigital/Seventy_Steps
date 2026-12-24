@@ -17,7 +17,7 @@ import shub_niggurath_pieces as pieces
 import shub_niggurath_rig as rig_
 import shub_niggurath_whole as whole
 from shub_niggurath_pieces import smooth
-from shells import coloured
+from shells import STAYS, coloured
 
 
 def _hex(c):
@@ -86,7 +86,7 @@ def paint(surf, kit, skin, mod, sk):
             continue
         p, n, ao = surf.pos[m], surf.nrm[m], surf.ao[m]
         raw, faced = _raw(p, kind, place)
-        col, _ = coloured(pieces.piece('rope' if kind == 'root' else kind)[:3], raw, faced, **OWN[kind])
+        col, _ = coloured(pieces.piece('rope' if kind == 'root' else kind)[:3], raw, faced, **STAYS, **OWN[kind])
         if kind == 'mass':
             page[m] = _mass(p, n, ao, raw, col)
         elif kind == 'mouth':

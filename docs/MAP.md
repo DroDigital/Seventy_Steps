@@ -712,5 +712,11 @@ New work adds its line here, not to CLAUDE.md.
   `render/shaders/whirl.ts`; where a creature's row of texels holds what `render/shaders/skinRow.ts`.
 - 2026-12-24, the court of Azathoth plays its part: its time, stamps, beats and stops `render/courtTime.ts` (pure; tests/azathothCourt.test.ts), the pieces that move
   `render/courtPlays.ts`, marked `plays` in `world/places/azathoth.ts`.
+- 2026-12-24, Phase 20e, Nyarlathotep: the Pharaoh's model `tools/creatures/creatures/nyarlathotep*.py` (`_pieces` what is cut from each generated piece, `_arm`, `_hands`, `_wires`
+  the instrument's, `_rig`, `_pose`, `_kit`, `_face`, `_veil` the light in the crown and the glass, `_screen` what is on the screen, `_ways`, `_shows`, `_change`, `_paint`), the Crawling
+  Chaos's `nyarlathotep_eldritch*.py` (the same names, and `_blows`), the frames both keep as he takes off his face `nyarlathotep_beats.py`; the two held to each other
+  `tests/nyarlathotepBodies.test.ts`.
+- 2026-12-24, light split over pleats `render/shaders/prism.ts` (by model, `PRISM` in `data/creatureFx.ts`); his crown's light on the floor and his hall's lamps put out
+  `render/pharaohLights.ts`; which of the last body's clips strikes a blow taken from a slain horror `data/borrowedBlows.ts`.
 - 2026-12-24, the colours a Tripo piece was made with, on a body's page: `tools/creatures/tripo_colours.py` (`own`: the painted light evened, the highlights
   held down), and for a body of several pieces `shells.py` `coloured` (its `cast` turns a piece's middle to what the sheet asks).

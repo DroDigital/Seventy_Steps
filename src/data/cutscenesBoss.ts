@@ -129,18 +129,20 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
       named(4.8, name, epithet, 3.8),
     ]),
 
-  // A tall man in a good coat, who thanks you for coming.
+  // Lit from above by his own crown, down the lane between the giants, and glad you came.
   nyarlathotep: (name, epithet) =>
     scene('nyarlathotep', [
       behind(3, to(180, 175), to(2.6, 2.1), to(1.6, 1.7), to(0.7, 0.85), to(54, 46), { sway: 0.4 }),
       shot({ dur: 2.8, yaw: to(14, 4), dist: to(1.6, 1.2), up: to(0.85, 0.85), look: to(0.7, 0.86), fov: to(40, 34), body: true, sway: 0.3 }),
       behind(2.8, to(168, 180), to(2, 3.4), to(1.7, 2.4), to(0.6, 0.7), to(48, 60), { roll: to(0, -4) }),
     ], [
-      { at: 0.6, caption: 'A tall man in a good coat.', hold: 2, set: 'whisper', gain: 0.8, pitch: 0.85 },
-      { at: 3.3, caption: 'There is a key on his watch chain.', hold: 2.4 },
+      { at: 0.1, does: 'arrive' }, // the model: he comes on as at the head of a procession, and stops, and what he has bought is put together for you out of what he had (tools/creatures/creatures/nyarlathotep_change.py)
+      { at: 0.3, fade: 'clear', over: 0.8 }, // out of the black, his crown first: and where he begins his walk he is by then
+      { at: 0.6, caption: 'A tall man, with the young face of a Pharaoh.', hold: 2, set: 'whisper', gain: 0.8, pitch: 0.85 },
+      { at: 3.3, caption: 'He has been buying instruments again.', hold: 2.4 },
       { at: 5.6, burst: { kind: 'embers', on: 'target', count: 20 } },
       named(5.8, name, epithet, 3.6),
-    ]),
+    ], { dark: true }),
 
   // The woods answer.
   shub_niggurath: (name, epithet) =>

@@ -28,8 +28,9 @@ def _rgb(h):
 
 PIT, HIDE, WORN = _rgb('08070b'), _rgb('26232d'), _rgb('474452')  # a fold's bottom; and its feelers, which have no piece of their own: root and rings
 BARE = _rgb('9b8481')  # (their tips)
-MIDDLE, KNEE, TOP = 0.118, 1.6, 3.4  # how light the hide is at its middle, and from where to where, in those, its wet lights are bent over
+MIDDLE, KNEE, TOP = 0.132, 2.6, 5.0  # how light the hide is at its middle, and from where to where, in those, its wet lights are bent over
 CAST = np.array([0.011, -0.003, -0.003])  # which way the hide's middle leans from grey: a little warm, for the moon is blue and makes of it the little violet of the sheet; each of the three is turned to it
+EVENED = 0.35  # the highlights stay (the author, 2026-12-24): all of it was taken out before, and the body was flat of it
 STRONG, PINK = 0.036, 0.095  # how strong a colour is let stand, in the hide and in the bare flesh
 
 
@@ -42,7 +43,7 @@ def _many(c, n):
 
 
 def _light():
-    """For each point of the sack's skin, the middle light Tripo painted about it: what is taken out."""
+    """For each point of the sack's skin, the middle light Tripo painted about it: of it `EVENED` is taken out."""
     P, N, T = flesh._sack()
 
     def make():
@@ -102,9 +103,10 @@ def _bare(raw, lum):
 def _sack(q, nrm):
     raw = source.made().colour(q)
     middle, fold = _at_skin(q)
+    middle = np.maximum(middle, 0.012) ** EVENED * float(np.median(np.maximum(_light()[0], 0.012))) ** (1.0 - EVENED)
     lum = tp.luma(raw)
     red = tp.reds(raw) * smooth(0.55, 0.42, q[:, 1])
-    out = _hide(raw, np.clip(lum / np.maximum(middle, 0.012), 0.1, 4.0), fold, _turn('body'))
+    out = _hide(raw, np.clip(lum / middle, 0.1, 5.0), fold, _turn('body'))
     sole = smooth(-0.70, -0.92, nrm[:, 1]) * smooth(0.06, 0.02, q[:, 1])
     under = _cushions(q)
     bare = _mix(_bare(raw, np.clip(lum / 0.42, 0.3, 1.6)), _bare(under, np.clip(tp.luma(under) / 0.46, 0.3, 1.5)), smooth(0.4, 0.6, sole))

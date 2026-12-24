@@ -197,8 +197,8 @@ kept out of the body’s own posed skin, `_rope` and `_touch`). No limb passes i
   sky’s dark, drawn before the world so the crags hide what they stand behind. Only their tops are seen. They stop with it,
   step with it and stamp with its tremors. A cold rim closes round the summit behind them in 32 frames.
 - **Its sounds** are recordings the game already had. Nothing was generated.
-- **Its colours are the ones Tripo made it with** (2026-12-24): the black of the hide with its wet lights held down, the flesh’s pink
-  drained to a dead one. The light painted into them is taken out, and body, sleeve and paw are brought to one brightness and one cast,
+- **Its colours are the ones Tripo made it with** (2026-12-24): the black of the hide with its wet lights left bright, the flesh’s pink
+  drained to a dead one. A third of the broad light painted into them is evened, no more, and body, sleeve and paw are brought to one brightness and one cast,
   a trace warm, of which the moon makes the sheet’s little violet. It takes a fifth of its realm’s colour, as other black bodies do
   (`MODEL_TONE_SHARE`): before, it went teal by moon and purple by lantern. Shape, weights and clips did not change.
 - To build it again: the three GLBs through `glb_plain.mjs`, then `tripo_body.py … --ahead=x` for each of the three (body, `_arm`,

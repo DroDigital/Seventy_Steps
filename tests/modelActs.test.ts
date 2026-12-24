@@ -35,6 +35,8 @@ const apart = (a: Float32Array, b: Float32Array): number => Math.max(...a.map((v
 /** The bones that go their own way about a body on a clock of their own, whatever it does (Erich Zann's sheets of music): no act has them but one that keys them. tests/zannWindow.test.ts holds them. */
 const loose = (m: CreatureModel): ReadonlySet<number> => new Set(adriftOf(m)?.bones);
 /** A pose's turns without theirs. */
+/** Whether the player lays this clip on as an act: a first body's own `phase` beside a `phase@1` is played by what it leaves behind (render/models/modelHusk.ts), and by nothing else (2026-12-24, Nyarlathotep). */
+const laidOn = (m: CreatureModel, c: ModelClip): boolean => staged((n) => m.clips.get(n), clipBase(c.name), Math.max(1, clipStage(c.name))) === c;
 const held = (m: CreatureModel, rot: Float32Array): Float32Array => {
   const own = loose(m);
   return own.size ? rot.map((v, i) => (own.has(i >> 2) ? 0 : v)) : rot;
@@ -83,7 +85,7 @@ describe("a horror's acts on its model", () => {
       };
     };
     for (const act of m.clips.values()) {
-      if (!['phase', 'howl'].includes(clipBase(act.name)) || wholeSeconds(act) > 0 || act.markers.swap) continue; // (what these add is off the pose they begin in or end in: the next test's)
+      if (!['phase', 'howl'].includes(clipBase(act.name)) || wholeSeconds(act) > 0 || act.markers.swap || !laidOn(m, act)) continue; // (what these add is off the pose they begin in or end in: the next test's)
       const [stands, sets] = [pair(act, false), pair(act, true)];
       for (let f = 1; f < act.frames; f++) {
         const [one, other] = [stands(1 + f / 60, f), sets(1 + f / 60, f)];
@@ -116,7 +118,8 @@ describe("a horror's acts on its model", () => {
       for (let f = 0; f < 40; f++) { time += 1 / 60; most = Math.max(most, unlike(acting.update(idle(time, 1)), still.update(idle(time)))); }
       expect(most, `${id}'s words move it`).toBeGreaterThan(0.02);
       for (let f = 0; f < 3; f++) { time += 1 / 60; acting.update(idle(time, 0)); still.update(idle(time)); }
-      expect(unlike(acting.update(idle((time += 1 / 60), 0)), still.update(idle(time))), `${id} silent is as it was`).toBeLessThan(1e-4);
+      const [hushed, mute] = [acting.update(idle((time += 1 / 60), 0)), still.update(idle(time))];
+      expect(m.meta.globes ? unlike(hushed, mute) : apart(held(m, hushed.rot), held(m, mute.rot)), `${id} silent is as it was`).toBeLessThan(1e-4); // (but for what the act before left turning of itself, as above)
     }
   });
 });

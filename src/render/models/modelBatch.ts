@@ -8,7 +8,7 @@
  */
 
 import * as THREE from 'three';
-import { BREATH, FAR_READ, MODEL_RIM, SIGHT, SMOKE_EDGE } from '../../data/creatureFx';
+import { BREATH, FAR_READ, MODEL_RIM, PRISM, SIGHT, SMOKE_EDGE } from '../../data/creatureFx';
 import { CAST } from '../../data/fxTuning';
 import { BLOOD, goreOf } from '../../data/gore';
 import { castSilhouettes } from '../silhouetteCasters';
@@ -122,6 +122,11 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     if (sight) {
       m.defines = { ...m.defines, SKIN_SIGHT: '' };
       Object.assign(m.uniforms, { uSightParts: { value: partBits(model, sight.parts) }, uSightTints: { value: sight.tints.map((t) => new THREE.Vector3(...t)) }, uSightPatch: { value: sight.patch } });
+    }
+    const prism = PRISM[model.id]; // cloth that splits the light (data/creatureFx.ts)
+    if (prism && !ribbons) {
+      m.defines = { ...m.defines, SKIN_PRISM: '' };
+      m.uniforms.uPrism = { value: new THREE.Vector2(partBits(model, prism.parts), prism.share) };
     }
     if (globes) { // a body of globes: its film, and this place in each a moment off (shaders/globes.ts)
       m.defines = { ...m.defines, SKIN_GLOBE: '' };

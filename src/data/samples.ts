@@ -178,6 +178,16 @@ export const SAMPLE_SETS = {
   azathothDrum: set(takes('azathoth_drum', 2), 0.85, [0.94, 1.03]),
   azathothDraw: set(takes('azathoth_draw', 2), 0.7, [0.94, 1.02]),
   azathothFlute: set(takes('piper_low', 2), 0.5, [0.5, 0.54]),
+  // Nyarlathotep's (2026-12-24, Phase 20e; the same): his pleated linen; his instruments of glass and metal, spun; their sparks; the lamps of his hall put out all
+  // at once; a crowd in the dark, behind something; and the Crawling Chaos's many bare hands going over the floor, brought down together, and its howl, with a hall full of people in it.
+  nyarLinen: set(takes('nyar_linen', 3), 0.4, [0.88, 1.08]),
+  nyarGlass: set(takes('nyar_glass', 3), 0.34, [0.9, 1.06]),
+  nyarSpark: set(takes('nyar_spark', 3), 0.42, [0.88, 1.08]),
+  nyarOut: set(takes('nyar_out', 2), 0.6, [0.92, 1.04]),
+  nyarCrowd: set(takes('nyar_crowd', 2), 0.4, [0.92, 1.03]),
+  nyarHands: set(takes('nyar_hands', 3), 0.5, [0.8, 1.04]),
+  nyarSlap: set(takes('nyar_slap', 2), 0.85, [0.88, 1.04]),
+  nyarHowl: set(takes('nyar_howl', 2), 0.75, [0.95, 1.03]),
   // The Alert's (2026-12-23; the same): her whistle out of the fog, the brass gun in her bows, her side stove in.
   alertWhistle: set(takes('alert_whistle', 2), 0.7, [0.96, 1.02]),
   alertGun: set(takes('alert_gun', 2), 1, [0.92, 1.02]),

@@ -6061,3 +6061,47 @@ The author's words of the same day: "that light interactions are accurate". The 
 - **Azathoth and Shub-Niggurath are read by night as Cthulhu is** (`NIGHT_READ`): both stand beyond any lantern, and with their own dark colours they were black shapes.
 - **A picture's fault that was no fault of the game's**: her feet stood blue in the red wood. The camera's script had jumped there from Arkham, and the mist eases from one place's
   colour to the next over many seconds. A script that jumps between realms calls `window.mist.snap()` (`?debug`) before it photographs.
+
+### Phase 20e: Nyarlathotep, the last of the phase (2026-12-24)
+Built to his sheet (`docs/creature_models/nyarlathotep.md`, §82); decisions 9 to 11 of the phase as accepted. What was settled while building:
+- **Two files, and the second has a size of its own.** The sheet had the last form five metres tall on the man's capsule. Nothing could then have struck what is drawn, so
+  the Crawling Chaos has 4.2 m, a radius of 1.2 and its aim at 2.52. Its file is `nyarlathotep_eldritch`, as every second body's is, and not `nyarlathotep_chaos`.
+- **It comes for good at three tenths** (`variantByPhase`), and never before for a failing mind, as the High Priest's, Zkauba's and the Whisperer's last bodies do.
+- **`nyar_chaos` reaches 2.1 and no longer 2.8**, and goes from 100 to -100 degrees and no longer all round. At 2.8 with ten arms it struck 6.2 m out where no hand was drawn;
+  now it is struck by hands that are there, and one can stand behind it. Its lesson says so.
+- **`nyar_glare` is picked from 2 to 16.2 m and `nyar_screen` to 14.4**: both had been picked from past where they go.
+- **The pshent is gold.** Tripo made it white and red, as the real one was; the tale has it "golden" and glowing "with inherent light". Its own light and dark are kept and
+  all of it is turned to gold, the white crown's part paler. Of the author's rule on Tripo's colours this is the one part where the tale says otherwise.
+- **"Prismatic" is light and no dye** (`render/shaders/prism.ts`): the linen's page is Tripo's near-white, and the shader splits what falls on it over the pleats, by where you
+  stand. It ends at blue, for violet is the anomaly's. Seven broad pleats: seventeen fine ones read as noise.
+- **His crown lights the floor, and only his** (`render/pharaohLights.ts`): of the three of him the decoys throw none, and that is how he is told from them. At six
+  tenths he puts the hall's lamps out and they are lit again; at three tenths the crown goes out. It holds for the sprite too.
+- **What he takes from the six horrors slain last is struck with what he has** (`data/borrowedBlows.ts`): by what a blow is made of it plays one of his own seven clips. The blow
+  itself, its frames and its reach, stays the horror's.
+- **His two recorded lines, and the laugh, stay.** The choir and the shriek are gone. Twenty sounds were made for him (`public/audio/CREDITS.md`): linen, his instruments, their
+  sparks, the lamps put out, a crowd behind something, many hands, and one howl with a hall full of people in it. Nobody has yet listened to them in play.
+- **His doubles go when he takes off his face** (`variantSwap.ts`): one had stood by, crowned and smiling, through all of it.
+- **The last form is read in his unlit hall** (`NIGHT_READ`), as Cthulhu is: it takes more of the little sky and moon there is, and no light of its own. Its linen is the Pharaoh's own,
+  grey and wet, its folds further apart than in the dry cloth: set white it burnt out in the lantern, set one dark grey it was flat.
+- **His crown's light is five lanterns' in his hall and one in the arena**: on his black paving one lantern's is not seen, and five burnt the arena's pale ground white.
+- **The screen in his robe stands before its inner cloth, and the curtain opens three times as wide.** In the game nothing of the picture could be seen: it hung behind the lining, and the gap was a
+  hand's breadth. It is shaped to the robe now, narrow at the belt and wide at the hem.
+- **His scene opens in black** and clears on his crown, for his model begins its walk 3.7 m back, and in the light he slid there.
+- **Two clips named `phase` in one file**: `phase@1` is the act at six tenths, and the plain `phase` what the emptied first body does at three tenths, played by `modelHusk.ts` alone. `tests/modelActs.test.ts`
+  passes over a clip the player never lays on. What spins of itself (his instrument's wheel) is left out of both halves of its test of acts and words now, and not only of the first.
+- **He walks and is heard to**: his feet are in the linen, but they come down, and each clip says on which frame; the last form's four walking hands say so too.
+- **The last form's clutch goes the way its reach does**: the right hand is there first and then the left, and they close together. Both had come in at once, before the reach had got to them.
+- **What is drawn at next to nothing touches nothing** (`selfhit.py` `UNSEEN`, and `formhit.py` with it). A body not yet come is a heap of points in one place, each of them near every face, and the self-hit
+  pass took a quarter of an hour over that one clip.
+
+#### The highlights stay, on this branch's horrors too (2026-12-24)
+The author, of the pages painted anew: "liked the old ones better. revert them again. idk why but I actually liked all the highlights..", and "can you find out why I liked them more and revert others
+too that regressed? but for example the ghoul is better because it got more details". The rule since: a new page is kept only with at least the old one's detail and highlights. This branch's five
+horrors were repainted on the same day, before those words, with the light Tripo painted evened out and its highlights held. Measured on the page (its brightest fiftieth, and what differs from texel
+to texel), the first page against the one that stands now:
+- **The Daemon Pipers, Shub-Niggurath and Azathoth are painted again with that light left in** (`shells.py` `STAYS`): against the pages held down, highlights 1.17, 2.53 and 1.42 times as bright, detail 1.03, 1.44
+  and 1.08 times. By lantern, old beside new, each shows more of its form.
+- **The Other Gods too**, with a third of the broad light evened, for one flank was lit and the other in shade: against their first page highlights 1.10, detail 1.02.
+- **The Ancient Ones keep the page they had**: it shows 1.42 of the detail of their first and highlights as bright (1.05). With nothing held, knees and sceptre, all but white already, went to flat white in
+  the lantern's light, and what was painted there was lost.
+Shapes, weights and clips did not change.

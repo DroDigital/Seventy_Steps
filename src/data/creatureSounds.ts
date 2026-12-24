@@ -351,7 +351,7 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   yog_sothoth: s('choral', 'rumble', 'yogKnock', 'dieBig', 0.42, 0.5), // (2026-12-24, Phase 20d: struck, there is glass, and the chant is gone; the choir and the rumble lower)
   ancient_ones: s('choral', 'chant', 'ancientsCloth', 'dieBreath', 0.48, 0.56), // (2026-12-24, Phase 20c: struck, there is cloth, and nobody cries out)
   shub_niggurath: s('whale', undefined, 'slime', 'dieSlime', 0.42, 0.5, { tentacle_burst: 'slime', shub_bleat: 'goatsWithin' }), // (2026-12-24, Phase 20b: the whale and the slime for the mass of her; the troll is gone, and her mouths' bleating, her hoofs and her young are her clips' (creatureFoley.ts))
-  nyarlathotep: s('laugh', 'choral', 'shriek', 'dieBig', 0.5, 0.6),
+  nyarlathotep: s('laugh', undefined, 'nyarLinen', 'nyarHowl', 0.5, 0.6, { nyar_howl: 'nyarHowl' }), // (2026-12-24, Phase 20e: the choir is gone, and the shriek: struck, there is linen; what is heard besides is his clips' (creatureFoley.ts), and his last form's cry is one howl with a hall full of people in it)
   // Allies that have a voice
   cats_of_ulthar: s('yowl', undefined, 'yelp', 'dieMid', 1.05, 1.25),
   pickman: s('chatter', undefined, 'yelp', 'dieMid', 0.65, 0.75),

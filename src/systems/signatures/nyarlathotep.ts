@@ -2,7 +2,7 @@
  * Nyarlathotep (spec §3E). It appears as avatars throughout the game: the Black Man and the Haunter
  * of the Dark are its avatars, and whenever a region boss falls it stands watching a moment, then is
  * gone (registerNyarlathotep, the open world). In its last phase it takes its true form, the Crawling
- * Chaos, for good, and borrows the movesets of the bosses slain before it (in the arena, its
+ * Chaos (its own data's change of body: `variantByPhase`, data/entities/outerGods.ts), and borrows the movesets of the bosses slain before it (in the arena, its
  * avatars'). Nodens, once beheld, can be called to its fight as an ally. Pure: no Three.js.
  */
 
@@ -18,7 +18,7 @@ import type { MoveDef } from '../../data/moves';
 import type { AttackId } from '../../data/schema';
 import { NYARLATHOTEP } from '../../data/tuning';
 import type { Fight, Game } from '../components';
-import { creatureOf, defOf, morph, spawnCreature } from '../creatures';
+import { creatureOf, defOf, spawnCreature } from '../creatures';
 import type { Signature } from '../signatures';
 import { groundNear } from '../specials';
 
@@ -86,11 +86,6 @@ export function registerNyarlathotep(g: Game): void {
 }
 
 export const NYARLATHOTEP_SIGNATURE: Signature = {
-  step(g, e, f) {
-    if (!lastPhase(f) || creatureOf(g, e)?.variant === 'eldritch') return;
-    g.ecs.c.swap.delete(e); // the true form now, whatever the mind
-    morph(g, e, ID, 'eldritch');
-  },
   extra(g, e, f) {
     if (!lastPhase(f)) return [];
     const a = g.ecs.c.actor.get(e)!;

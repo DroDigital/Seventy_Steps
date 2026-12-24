@@ -10,7 +10,7 @@ from __future__ import annotations
 import numpy as np
 
 import daemon_pipers_rig as rig_
-from shells import coloured, hexed, over, smooth
+from shells import STAYS, coloured, hexed, over, smooth
 
 PIT, INNER = hexed(0x0d0b0f), hexed(0x1c1117)
 CRACK, EDGE = hexed(0x060505), hexed(0xaba084)
@@ -55,6 +55,6 @@ def paint(surf, kit, skin, mod, sk):
             continue
         p = surf.pos[m]
         raw = rig_.LAID.raw(shell, p)
-        col, _ = coloured(rig_.PIECES.raw(shell.kind)[:3], raw, rig_.LAID.faced(shell, p), **OWN[shell.kind])
+        col, _ = coloured(rig_.PIECES.raw(shell.kind)[:3], raw, rig_.LAID.faced(shell, p), **STAYS, **OWN[shell.kind])
         page[m] = of[shell.kind](p, surf.nrm[m], surf.ao[m], raw, col)
     return np.clip(page, 0.0, 1.0), np.zeros(surf.mask.shape)

@@ -56,6 +56,7 @@ class Piece:
     faced: Callable | None = None
     larger: Callable | None = None  # (points) -> what is drawn larger while it is brought down (gug_reduce.collapsed)
     version: int = 1  # of the cut: raised when `cut` or `larger` changes
+    far: Callable | None = None  # (points, triangles, how many) -> the same: how its farther levels are made from its first, where the collapse will not go so far
 
 
 @dataclass
@@ -132,17 +133,21 @@ class Pieces:
     def mesh(self, kind, level=0):
         """One of a kind at a level of detail, in its own frame: points, triangles."""
         p = self.of[kind]
+        far = level > 0 and p.far is not None
 
         def make():
             import gug_reduce
             import mesh_ops
+            if far:
+                q, t = p.far(*self.mesh(kind, 0), p.share[level])
+                return {'P': q, 'T': t}
             P, T = self.whole(kind)
             many = max(6000, 5 * p.share[0])
             if len(T) > many:
                 P, T = mesh_ops.decimate(P, T, many)
             q, t = gug_reduce.collapsed(P, T, p.share[level], p.larger(P) if p.larger else ())
             return {'P': q, 'T': t}
-        d = self.kept(f'{kind}{level}', (p.source, p.voxel, p.closed, p.version, p.share), make)
+        d = self.kept(f'{kind}{level}{"far" if far else ""}', (p.source, p.voxel, p.closed, p.version, p.share), make)
         return d['P'], np.asarray(d['T'], int)
 
     def own(self, kind, at, power=0.6, least=0.3, most=1.5):
@@ -156,15 +161,20 @@ class Pieces:
         return np.clip(((lum[i] * w).sum(1) / max(float(np.median(lum)), 1e-3)) ** power, least, most), (rgb[i] * w[:, :, None]).sum(1)
 
 
-def coloured(cloud, raw, faced, middle, reach=0.3, share=0.75, most=0.12, cast=None, thin=3):
+STAYS = dict(share=0.20, knee=50.0, top=60.0)  # a piece's light as Tripo painted it, but that no one flank is lit and the other in shade: what `coloured` is asked for
+
+
+def coloured(cloud, raw, faced, middle, reach=0.3, share=0.75, most=0.12, cast=None, thin=3, knee=1.5, top=2.2):
     """The colours a piece was generated with, at points of it as generated (`raw`, facing `faced`), brought to the brightness `middle` (tripo_colours.py
     `own`: the author's rule of 2026-12-24), and how light each is about its middle one. A colour stronger than half of `most` is bent over, so that it
     never passes that: pieces generated apart are of one body then. `cast`: the colour the piece's middle leans to, where what it was made with is not its
     sheet's (a grey with no lean at all is plain blue under the game's moon); every point is turned by as much, so what differs in it differs still.
+    `share`: how much of the broad light it was painted with is evened; `knee` and `top`: from where, in middles, its highlights are bent over, and to
+    what they are held (the author, 2026-12-24: they are liked, and stay; a new page asks for little of the one and a `knee` out of reach).
     `cloud` is the piece's points, normals and colours."""
     import tripo_colours
     P, N, rgb = (np.asarray(v)[::thin] for v in cloud)
-    col, lum, _ = tripo_colours.own(raw, faced, (P, N, rgb, P), middle, reach=reach, share=share)
+    col, lum, _ = tripo_colours.own(raw, faced, (P, N, rgb, P), middle, reach=reach, share=share, knee=knee, top=top)
     grey = tripo_colours.luma(col)[:, None]
     if cast is not None:
         was = tripo_colours.luma(rgb)[:, None]

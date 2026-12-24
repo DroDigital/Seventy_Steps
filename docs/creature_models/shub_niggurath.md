@@ -186,8 +186,8 @@ storm of hair, one leg laid eight times, one root laid as four ropes and twelve 
 goat’s muzzle laid seven times. They are joined, weighted, painted and moved in this repository
 (`tools/creatures/creatures/shub_niggurath*.py`).
 
-- **Her colours are the ones Tripo made her with** (2026-12-24): hair, horn and lip each their own, the light painted into them taken
-  out. They were made a plain grey-black, which the game’s moon turns blue; so the middle of each piece leans to a burnt brown, and what
+- **Her colours are the ones Tripo made her with** (2026-12-24): hair, horn and lip each their own, the light Tripo painted into them left
+  in, its highlights with it. They were made a plain grey-black, which the game’s moon turns blue; so the middle of each piece leans to a burnt brown, and what
   differs in it differs still. Laid over: the dark of her folds and underside, and of the throats.
   She takes a fifth of her realm’s colour (`MODEL_TONE_SHARE`) and stays black-brown by moon and by lantern; and in the deep of her wood’s
   night she takes more of its sky and moon (`NIGHT_READ`), for no lantern reaches past her knees and she stood there a black lump.
