@@ -286,6 +286,22 @@ class Take:
                 d[s] = d[s] @ R if own or what == 'clav' else M.T(self.C) @ R @ self.C @ d[s]
         return self
 
+    def upright(self, most=44.0, free=22.0):
+        """He bends no further off the upright than `most` degrees at his ribs, three quarters of that at his waist and half at his hips, and as far as `free` (and the same shares of it) as he did: a
+        performer bows to a blow till his trunk lies level. His arms, and what he has in his hands, go the ways they went, from where his shoulders are now, and he looks where he looked."""
+        was = self.C
+        for part, share in (('B', 0.5), ('T', 0.75), ('C', 1.0)):
+            X, a, b = getattr(self, part), np.radians(free * share), np.radians(most * share)
+            up = X[:, :, 1]
+            bent = np.arccos(np.clip(up[:, 1], -1, 1))
+            left = np.where(bent > a, a + (b - a) * (1 - np.exp(-(bent - a) / (b - a))), bent)
+            setattr(self, part, M.from_rotvec(M.unit(np.cross(up, [0.0, 1.0, 0.0]) + 1e-12) * (bent - left)[:, None]) @ X)
+        Q = M.T(self.C) @ was
+        for s in SIDES:
+            self.wrist[s], self.pole[s] = (np.einsum('nij,nj->ni', Q, d[s]) for d in (self.wrist, self.pole))
+            self.hand[s] = Q @ self.hand[s]
+        return self
+
     def reach(self, side, keys, own=False, **kw):
         """The wrist moved by the curve through `keys` [(frame, (x, y, z) metres)], in his actor's axes or the ribs' `own`; the hand keeps its turn."""
         v = self.curve(keys, **kw)

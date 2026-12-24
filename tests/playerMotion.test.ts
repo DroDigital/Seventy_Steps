@@ -367,6 +367,23 @@ describe('weight, follow-through and attention', () => {
     }
   });
 
+  it('strikes standing: no blow bows him till his head is at his belt, or in the foe', () => {
+    const f = buildFigure('player'), [head, hips, up] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+    for (const weapon of WEAPON_IDS) {
+      for (const [move, def] of Object.entries(armedMoves(weapon))) {
+        if (!def.hit) continue;
+        for (let frame = 0; frame < def.frames; frame++) {
+          pose(f, { ...STILL, move, def, frame, weapon, fight: 1, draw: 1 });
+          f.root.updateMatrixWorld(true);
+          const bent = THREE.MathUtils.radToDeg(up.setFromMatrixColumn(f.chest!.matrixWorld, 1).normalize().angleTo(f.root.up));
+          expect(bent, `${weapon}.${move} @${frame}: his ribs`).toBeLessThan(50);
+          const over = f.head.getWorldPosition(head).y - f.body.getWorldPosition(hips).y;
+          expect(over, `${weapon}.${move} @${frame}: his head over his hips`).toBeGreaterThan(0.36);
+        }
+      }
+    }
+  });
+
   it('looks down to read, flinches at the shot and comes to rest in the held death pose', () => {
     const f = buildFigure('player'), moves = armedMoves('cane');
     const show = (move: string, frame: number) => pose(f, { ...STILL, move, frame, def: moves[move] });
