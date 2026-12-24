@@ -50,7 +50,12 @@ in the tell; `brood_prick` raises the lead head over the knot, the rattle stops,
 `_clips`, `_paint`). Tan and brown blotches over a pale belly, the horn rings of the rattle, dark eyes. No part severs (a
 swarm). `check.py` is clean.
 
+**On the ground (2026-12-24).** Its slither had been written into the hips' place and not their turn, and it swam metres above and below
+the ground; its raised tail and its fallen body went under it (docs/DECISIONS.md, "The Children of Yig on the ground"). All clips but
+`hurt_left` and `hurt_right` were baked again on the same mesh and page: it lies on the ground on every frame, but for what it raises, and in its death each
+length rolls about itself. Still wrong, and the mesh's: the head stands 3 cm clear of the neck, whose last length was never laid (`clay()`).
+
 ## Proof sheets (`tools/creature_shots.mjs`)
 
-- [child_of_yig_turn_moon.png](child_of_yig_turn_moon.png)
+- [child_of_yig_turn_moon.png](child_of_yig_turn_moon.png): the brood at rest from six sides (2026-12-24; the picture before it had them as specks in the sky)
 - [child_of_yig_strike.png](child_of_yig_strike.png) (`brood_prick`)

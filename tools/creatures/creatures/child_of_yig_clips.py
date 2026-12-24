@@ -20,7 +20,9 @@ from keykit import Clip
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = json.load(open(os.path.join(os.path.dirname(HERE), 'build', 'game.json')))['child_of_yig']
-WAVE = ('rise', 'chest', 'spine', 'hips', 'tail1', 'tail2', 'tail3')  # from the neck back to the rattle
+# from the neck back to the rattle, each by the channel that turns it, in degrees. (`hips_rot`, not `hips`, which is where the hips are, in
+# metres: the slither written there swam the brood four to sixteen metres up and down, 2026-12-24, tests/modelRootHeights.test.ts)
+WAVE = ('rise', 'chest', 'spine', 'hips_rot', 'tail1', 'tail2', 'tail3')
 KEYED = ('spine', 'chest', 'rise', 'neck', 'head', 'jaw', 'tail1', 'tail2', 'tail3')
 
 
@@ -41,9 +43,9 @@ def wave(ch, u, amount, lag=0.9, start=0):
 
 
 def buzz(ch, f, amount):
-    """The rattle shaken: the tail's tip raised and quivering fast."""
-    ch.add('tail2', (-8.0 * min(1.0, amount), 0.0, 0.0))
-    ch.add('tail3', (-14.0 * min(1.0, amount), amount * 12.0 * sin(tau * f / 2.5), 0.0))
+    """The rattle shaken: the tail's tip raised and quivering fast. (The tail lies behind: it is a pitch over nought that lifts it.)"""
+    ch.add('tail2', (8.0 * min(1.0, amount), 0.0, 0.0))
+    ch.add('tail3', (14.0 * min(1.0, amount), amount * 12.0 * sin(tau * f / 2.5), 0.0))
 
 
 def idle(sk, mod):
@@ -95,8 +97,8 @@ def turn(sk, mod):
     return c
 
 
-hurt_front = gaitkit.flinch('hurt_front', 18, 3, hips=(0.0, 0.0, -0.012), rise=(-14, 0, 0), neck=(-10, 0, 0), head=(-12, 0, 0), jaw=(24, 0, 0), tail2=(-10, 0, 0))
-hurt_back = gaitkit.flinch('hurt_back', 18, 3, hips=(0.0, 0.0, 0.008), rise=(8, 0, 0), head=(8, 0, 0), jaw=(12, 0, 0), tail1=(0, 18, 0), tail2=(-12, 10, 0))
+hurt_front = gaitkit.flinch('hurt_front', 18, 3, hips=(0.0, 0.0, -0.012), rise=(-14, 0, 0), neck=(-10, 0, 0), head=(-12, 0, 0), jaw=(24, 0, 0), tail2=(10, 0, 0))
+hurt_back = gaitkit.flinch('hurt_back', 18, 3, hips=(0.0, 0.0, 0.008), rise=(8, 0, 0), head=(8, 0, 0), jaw=(12, 0, 0), tail1=(0, 18, 0), tail2=(12, 10, 0))
 hurt_left = gaitkit.flinch('hurt_left', 18, 3, hips=(-0.006, 0.0, 0.0), chest=(0, -8, 0), rise=(0, -12, 0), neck=(0, -10, 0), head=(-6, -14, 0), jaw=(18, 0, 0), tail1=(0, 14, 0))
 hurt_right = gaitkit.flinch('hurt_right', 18, 3, hips=(0.006, 0.0, 0.0), chest=(0, 8, 0), rise=(0, 12, 0), neck=(0, 10, 0), head=(-6, 14, 0), jaw=(18, 0, 0), tail1=(0, -14, 0))
 
@@ -107,7 +109,7 @@ def stagger(sk, mod):
     c = Clip('stagger', f, base=mod.base(sk))
     c.key(0, **zero())
     back = zero(hips=(0.0, 0.0, -0.025), hips_rot=(0, 8, 0), chest=(0, -6, 0), rise=(-22, 0, 0), neck=(-14, 10, 0), head=(-18, 12, 0), jaw=(36, 0, 0),
-                tail1=(0, 10, 0), tail2=(-8, 0, 0), tail3=(-14, 0, 0))
+                tail1=(0, 10, 0), tail2=(8, 0, 0), tail3=(14, 0, 0))
     c.key(5, ease='out', **back)
     c.key(14, ease='smooth', **{**back, 'head': (-12, 18, 0), 'jaw': (24, 0, 0)})
     c.key(24, ease='in', **zero(rise=(4, 0, 0), head=(-4, 0, 0), jaw=(6, 0, 0)))
@@ -121,17 +123,19 @@ def stagger(sk, mod):
 
 
 def death(sk, mod):
-    """It rears, mouth wide; the neck falls onto the ground and the body uncoils and rolls a little onto its side, the tail twitching twice."""
+    """It rears, mouth wide; the neck falls its length along the ground and the body uncoils and rolls a little onto its side where it
+    lies (`side`: each length of it about itself, so none of it goes under), the tail twitching twice."""
     f = GAME['moves']['death']['frames']
     c = Clip('death', f, base=mod.base(sk))
-    c.key(0, **zero())
-    c.key(8, ease='out', **zero(rise=(-20, 0, 0), neck=(-12, 0, 0), head=(-20, 0, 0), jaw=(40, 0, 0), tail2=(-10, 0, 0)))
-    down = zero(hips_rot=(0, 0, 34), spine=(0, -14, 0), chest=(0, -18, 0), rise=(52, 10, 0), neck=(30, 0, 0), head=(-6, 0, -10), jaw=(22, 0, 0),
+    c.key(0, **zero(side=(0.0,)))
+    c.key(8, ease='out', **zero(side=(0.0,), rise=(-20, 0, 0), neck=(-12, 0, 0), head=(-20, 0, 0), jaw=(40, 0, 0), tail2=(10, 0, 0)))
+    down = zero(side=(34.0,), spine=(0, -14, 0), chest=(0, -18, 0), rise=(62, 10, 0), neck=(38, 0, 0), head=(-100, 0, -10), jaw=(22, 0, 0),
                 tail1=(0, 14, 0), tail2=(0, 12, 0), tail3=(0, 8, 0))
     c.key(26, ease='in', **down)
-    c.key(36, ease='out', **{**down, 'tail2': (-10, 20, 0), 'tail3': (-10, 16, 0)})  # a twitch
+    c.key(31, ease='out', **{**down, 'side': (28.0,), 'chest': (0, -15, 0), 'rise': (54, 12, 0), 'neck': (33, 3, 0), 'head': (-90, 5, -4), 'jaw': (30, 0, 0)})  # it gives once as it lands
+    c.key(38, ease='smooth', **{**down, 'tail2': (10, 20, 0), 'tail3': (10, 16, 0)})  # and lies; a twitch
     c.key(46, ease='smooth', **down)
-    c.key(54, ease='out', **{**down, 'tail2': (-6, 18, 0)})  # and another, weaker
+    c.key(54, ease='out', **{**down, 'tail2': (6, 18, 0)})  # and another, weaker
     still = {**down, 'jaw': (14, 0, 0)}
     c.key(64, ease='smooth', **still)
     c.key(f, ease='hold', **still)
@@ -146,7 +150,7 @@ def brood_prick(sk, mod):
     w0, w1 = mv['hit']['window']
     c = Clip('brood_prick', f, base=mod.base(sk))
     c.key(0, **zero())
-    rise = zero(hips=(0.0, 0.0, -0.02), rise=(-26, 0, 0), neck=(-16, 0, 0), head=(20, 0, 0), jaw=(6, 0, 0), tail2=(-8, 0, 0), tail3=(-14, 0, 0))
+    rise = zero(hips=(0.0, 0.0, -0.02), rise=(-26, 0, 0), neck=(-16, 0, 0), head=(20, 0, 0), jaw=(6, 0, 0), tail2=(8, 0, 0), tail3=(14, 0, 0))
     c.key(12, ease='smooth', **rise)
     c.key(w0 - 2, ease='smooth', **{**rise, 'rise': (-30, 0, 0), 'neck': (-20, 0, 0), 'jaw': (14, 0, 0)})  # the rattle stops: drawn back to strike
     dart = zero(hips=(0.0, 0.0, 0.09), rise=(40, -10, 0), neck=(30, -14, 0), head=(-6, -12, 0), jaw=(42, 0, 0))

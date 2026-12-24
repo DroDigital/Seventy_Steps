@@ -32,7 +32,7 @@ each needs and the doc that explains it.
   try elsewhere, to be photographed beside it.
 - `python3 -I tools/creatures/reclip.py <id> --clips arrive [--dry] [--no-hit] [--sheet out.png [--frames 0,40,80] [--views q34,front] [--span 4]]`
   (2026-12-23): solves the named clips of a creature's module and writes them into its shipped `.s7m`, new or in the place of the old; the skin, the
-  pages and every other clip keep their bytes, so a creature whose Tripo body is not in the repository can be given a clip. Holds them to the seams and the
+  pages and every other clip keep their bytes (a clip's two ends are laid on the carried pose, but a death's last), so a creature whose Tripo body is not in the repository can be given a clip. Holds them to the seams and the
   self-hit pass; `--dry` writes nothing. `--prove idle,phase` solves clips the file already has and says how far they lie from it. Then
   `hurt_bake.mjs <id>` and `check.py <id>`. Not for a bodiless one (`form`: `build.py`).
 - The self-hit pass faster to iterate on (2026-12-11, docs/CREATURE_MODELS.md "Foreseen by capsules"): `python3 -I
