@@ -8,7 +8,7 @@
 
 import { printedOn } from './keyPrint';
 
-export const ACTIONS = ['forward', 'back', 'left', 'right', 'dodge', 'shoot', 'reload', 'lock', 'heal', 'item', 'throw', 'interact', 'map', 'journal', 'mount'] as const;
+export const ACTIONS = ['forward', 'back', 'left', 'right', 'dodge', 'shoot', 'reload', 'lock', 'heal', 'item', 'throw', 'salt', 'interact', 'map', 'journal', 'mount'] as const;
 export type Action = (typeof ACTIONS)[number];
 export type KeyLayout = Record<Action, string>;
 
@@ -24,6 +24,7 @@ export const DEFAULT_KEYS: Readonly<KeyLayout> = {
   heal: 'KeyR',
   item: 'KeyT',
   throw: 'KeyG', // a flask of lamp oil (round 12)
+  salt: 'KeyC', // the salt that goes in the next one (2026-12-23)
   interact: 'KeyE',
   map: 'KeyM',
   journal: 'KeyJ', // the journal at a key, not only in the pause menu (round 39)

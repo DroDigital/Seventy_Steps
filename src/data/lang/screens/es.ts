@@ -149,6 +149,7 @@ export const ES_SCREENS: Readonly<Record<ScreenKey, string>> = {
   'shop.noEchoes': 'No hay Ecos suficientes.',
   'shop.left': 'quedan {n}',
   'shop.carried.oil': 'Llevas {have} de {most} frascos',
+  'shop.carried.salt': 'Llevas {have} de {most} papeles',
   'shop.carried.rounds': 'Llevas {have} de {most} balas de repuesto',
   'shop.carried.vial': 'Llevas {have} de {most} dosis',
   'shop.soldOutChip': 'AGOTADO',

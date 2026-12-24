@@ -117,8 +117,8 @@ describe('the trader as a person', () => {
     }
   });
 
-  it('sells lamp oil and cartridges without end, and none of the rare things Morgan keeps', () => {
-    expect(SHOPS.wayside).toEqual(['oil', 'rounds']);
+  it('sells lamp oil, the salts for it and cartridges without end, and none of the rare things Morgan keeps', () => {
+    expect(SHOPS.wayside).toEqual(['oil', 'copper', 'verdigris', 'potash', 'rounds']);
     for (const w of SHOPS.wayside) expect(WARES[w].stock).toBeUndefined();
     const g = createWorldGame();
     g.player.echoes = WARES.oil.price * 2;

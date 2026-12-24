@@ -3,6 +3,7 @@
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
 import type { MarkLook, PoolDef } from '../data/moves';
+import type { SaltId } from '../data/salts';
 import type { ArenaChange, BossScript, RealityHook } from '../data/schema';
 import type { Collider } from '../world/colliders';
 
@@ -77,6 +78,7 @@ export interface Bolt {
   passed: Entity[]; // bodies it flew through (a roll's i-frames)
   pool?: PoolDef; // spreads where it lands
   bounces?: number; // round 107: walls, pillars and its court's rim it may yet glance off
+  salt?: SaltId; // a flask's: what was stirred into its oil (2026-12-23)
 }
 
 /** A lingering pool on the ground (spec §3E): it hurts each hostile inside it, one tick at a time. */
@@ -90,6 +92,7 @@ export interface Hazard {
   life: number; // frames left
   next: number; // frames to the next tick
   fire?: boolean; // burning oil (round 12)
+  salt?: SaltId; // ...and the salt in it, which colours it (2026-12-23)
   cloud?: 'toxic' | 'dream'; // round 70: a bank of air that drifts after its target, drawn as a cloud and not as a pool
   drift?: number; // metres a frame it creeps toward its owner's target
   heading?: number; // 2026-10-29: a blind horror's bank creeps this way instead (radians, yaw 0 = +z), after no one

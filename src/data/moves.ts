@@ -4,6 +4,8 @@
  * Each combatant owns a MoveSet; poses are derived from these fields, so a move needs no anim code.
  */
 
+import type { SaltId } from './salts';
+
 export type Window = readonly [from: number, to: number];
 
 export interface HitDef {
@@ -51,6 +53,7 @@ export interface VolleyDef {
   lob: boolean; // arcs to land where the target stood (spit)
   pool?: PoolDef; // left where it lands
   bounces?: number; // round 107: walls and pillars (and the court's rim) it glances off before a wall stops it
+  salt?: SaltId; // 2026-12-23: what was stirred into the flask (systems/saltedFire.ts)
 }
 
 /** What a burst of marked ground is made of (round 70): the picture and the sound of it, and what it leaves. */
