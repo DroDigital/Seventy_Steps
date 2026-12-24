@@ -123,6 +123,22 @@ export const DE_BLOWS: StoryTable = {
     "One weird blast of the conch, and a knot of air and spray goes where he points it. The note begins before the blow.": "Ein unheimlicher Stoß ins Muschelhorn, und ein Knäuel aus Luft und Gischt fliegt, wohin er es richtet. Der Ton beginnt vor dem Schlag.",
     "A long wild tune, learned, they say, from the Elder Ones. All that stands before it gives ground.": "Eine lange, wilde Weise, gelernt, so heißt es, von den Älteren. Alles, was davor steht, weicht zurück.",
   },
+  cats_of_ulthar: { // (2026-12-24, Phase 21b)
+    "He goes in low and nips, and is out again. While they look down at him, strike high.": "Er geht tief hinein, zwickt zu und ist wieder draußen. Während sie zu ihm hinabsehen, schlagt hoch.",
+    "He goes up them at the throat and holds on an instant. That instant is yours.": "Er springt ihnen an die Kehle und hält sich einen Augenblick fest. Dieser Augenblick gehört euch.",
+    "A cuff, a faster cuff, and then all of him at once. Come in behind the third.": "Ein Tatzenhieb, ein schnellerer, und dann er mit allem, was er hat. Kommt hinter dem dritten nach.",
+    "His haunches tread, and he goes flat along the ground faster than you can follow. He will be there first.": "Seine Hinterläufe treten, und er schießt flach über den Boden, schneller, als ihr folgen könnt. Er ist zuerst da.",
+    "The leap of the cats is very swift, and comes down from above. What it lands on is looking the wrong way.": "Der Sprung der Katzen ist sehr schnell und kommt von oben. Worauf er niedergeht, das sieht in die falsche Richtung.",
+    "One long yowl, and seven cats come out of the dark at one throat. They leave you alone: this is Ulthar.": "Ein langes Jaulen, und sieben Katzen kommen aus dem Dunkel an eine Kehle. Euch lassen sie in Ruhe: Dies ist Ulthar.",
+  },
+  pickman: { // (2026-12-24, Phase 21b)
+    "He clubs across with the butt of the javelin, and thinks nothing of it. Keep to his other side.": "Er schlägt mit dem stumpfen Ende des Wurfspießes quer herüber und denkt sich nichts dabei. Haltet euch an seine andere Seite.",
+    "Both hands go up, and the iron comes down as on a tombstone. It splits what it falls on.": "Beide Hände gehen hoch, und das Eisen fährt nieder wie auf einen Grabstein. Es spaltet, worauf es fällt.",
+    "A jab, a hook of the claws, and then he remembers what he is, and bites. Do not look at the third.": "Ein Stich, ein Haken mit den Klauen, und dann fällt ihm ein, was er ist, und er beißt. Seht beim dritten nicht hin.",
+    "Two running steps, and the javelin at the length of his arm. Leave him the straight line.": "Zwei Laufschritte, und der Wurfspieß auf Armeslänge voraus. Überlasst ihm die gerade Linie.",
+    "He sights along the javelin like a man measuring with a pencil, and throws. He was always exact.": "Er visiert über den Wurfspieß wie einer, der mit dem Bleistift Maß nimmt, und wirft. Genau war er schon immer.",
+    "A brisk meep, and three javelins come down out of the dark, from ghouls nobody sees. They know you for his friend.": "Ein munteres Miepen, und drei Wurfspieße fallen aus dem Dunkel, von Ghulen, die niemand sieht. Sie kennen euch als seinen Freund.",
+  },
   algol_light_being: {
     "The Brother of Light burns what stands in its way. It is no foe of yours; keep out of the line of its light.": "Der Bruder des Lichts verbrennt, was ihm im Weg steht. Er ist nicht euer Feind; bleibt aus der Bahn seines Lichts.",
   },

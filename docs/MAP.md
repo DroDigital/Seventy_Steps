@@ -541,6 +541,14 @@ New work adds its line here, not to CLAUDE.md.
   `_surge` dolphins and thunder, `_fall`, `_paint`. The tritons, `tritons_*.py`: `tritons` the table and rig, `_body`, `_conch`,
   `_poses`, `_clips`, `_blows` the tail’s, `_blasts` the shell’s, `_fall`, `_paint`.
   `src/data/hurt/shapes/{nodens,tritons}.ts`.
+- 2026-12-24, Phase 21b, the old general of Ulthar and Pickman. The clan that answers his call: `src/render/clanCats.ts`, in the
+  small cats’ frames recoloured, `src/render/sprites/clanCats.ts`; the javelins of Pickman’s ghouls: `src/render/fallenJavelins.ts`
+  (both on marked ground, the looks `cats` and `javelin`, `src/render/matterLook.ts`); tests/allyMarks.test.ts. The general,
+  `tools/creatures/creatures/cats_of_ulthar_*.py`: `cats_of_ulthar` the table and bones, `_body` stood square, `_whiskers`, `_pose`,
+  `_clips`, `_blows`, `_fall`, `_paint`; `tools/creatures/soft_skin.py` eases a skin’s weights along its own surface where a limb
+  meets a trunk. Pickman, `pickman_*.py`: `pickman` the table, `_body` his fingers parted and his jaw cut free, `_spear` the
+  javelin, `_rig` how a biped holds a shaft, `_hold` a hand and a point brought to a place within what a wrist can do, `_pose`,
+  `_clips`, `_blows` by hand, `_throws` from afar, `_fall`, `_paint`. `src/data/hurt/shapes/{cats_of_ulthar,pickman}.ts`.
 - 2026-12-21, Phase 16 on paper, the Dreamlands. [The review](CREATURE_REVIEWS.md#phase-16-decisions) covers §§50–65, the
   twelve standard movesets and the four boss tables.
   `docs/creature_models/{ghast,zoog,night_gaunt,moon_beast,man_of_leng,cat_from_saturn,wamp,gnorri,being_of_ib,gug,dhole,shantak}.md`

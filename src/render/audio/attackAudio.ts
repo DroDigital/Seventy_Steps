@@ -43,7 +43,7 @@ export function createAttackAudio(g: Game, sampleAt: Sample): void {
   });
   g.events.on('Erupted', ({ at, radius, by, look }) => {
     play(by, 'burst', at, ATTACK_MIX.burst * (look ? 0.7 : 1), RANGE.burst);
-    sampleAt('boom', at, { gain: 0.35 + 0.08 * radius, pitch: 0.75 + 0.1 * Math.random(), range: RANGE.burst });
+    if (!look || !MATTER[look].light) sampleAt('boom', at, { gain: 0.35 + 0.08 * radius, pitch: 0.75 + 0.1 * Math.random(), range: RANGE.burst });
     if (look) sampleAt(MATTER[look].sound, at, { gain: MATTER[look].gain, pitch: 0.85 + 0.2 * Math.random(), range: RANGE.burst }); // (round 70: a tentacle's wet crack, a star's strike, a gust of flame, thunder)
   });
   g.events.on('Quaked', ({ at, by, lane }) => {

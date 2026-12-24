@@ -123,6 +123,22 @@ export const ES_BLOWS: StoryTable = {
     "One weird blast of the conch, and a knot of air and spray goes where he points it. The note begins before the blow.": "Un extraño toque de caracola, y un nudo de aire y espuma va adonde él apunta. La nota empieza antes que el golpe.",
     "A long wild tune, learned, they say, from the Elder Ones. All that stands before it gives ground.": "Una larga melodía salvaje, aprendida, dicen, de los Antiguos. Todo lo que tiene delante cede terreno.",
   },
+  cats_of_ulthar: { // (2026-12-24, Phase 21b)
+    "He goes in low and nips, and is out again. While they look down at him, strike high.": "Entra por lo bajo, da un mordisco y ya está fuera. Mientras miran hacia abajo, golpea alto.",
+    "He goes up them at the throat and holds on an instant. That instant is yours.": "Se les sube a la garganta y se aferra un instante. Ese instante es tuyo.",
+    "A cuff, a faster cuff, and then all of him at once. Come in behind the third.": "Un zarpazo, otro más rápido y luego todo él de golpe. Entra detrás del tercero.",
+    "His haunches tread, and he goes flat along the ground faster than you can follow. He will be there first.": "Sus ancas pisotean, y sale a ras de suelo más deprisa de lo que puedes seguirlo. Llegará primero.",
+    "The leap of the cats is very swift, and comes down from above. What it lands on is looking the wrong way.": "El salto de los gatos es muy veloz, y cae desde arriba. Aquello sobre lo que cae está mirando hacia otro lado.",
+    "One long yowl, and seven cats come out of the dark at one throat. They leave you alone: this is Ulthar.": "Un largo maullido, y siete gatos salen de la oscuridad hacia una sola garganta. A ti te dejan en paz: esto es Ulthar.",
+  },
+  pickman: { // (2026-12-24, Phase 21b)
+    "He clubs across with the butt of the javelin, and thinks nothing of it. Keep to his other side.": "Golpea de través con el regatón de la jabalina, y no le da importancia. Quédate a su otro lado.",
+    "Both hands go up, and the iron comes down as on a tombstone. It splits what it falls on.": "Alza las dos manos, y el hierro cae como sobre una lápida. Parte aquello sobre lo que cae.",
+    "A jab, a hook of the claws, and then he remembers what he is, and bites. Do not look at the third.": "Una estocada, un gancho con las garras, y entonces recuerda lo que es, y muerde. No mires el tercero.",
+    "Two running steps, and the javelin at the length of his arm. Leave him the straight line.": "Dos pasos a la carrera, y la jabalina a todo lo que da su brazo. Déjale la línea recta.",
+    "He sights along the javelin like a man measuring with a pencil, and throws. He was always exact.": "Apunta por la jabalina como quien mide con un lápiz, y la lanza. Siempre fue exacto.",
+    "A brisk meep, and three javelins come down out of the dark, from ghouls nobody sees. They know you for his friend.": "Un vivo gañido, y tres jabalinas caen de la oscuridad, de gules que nadie ve. Saben que eres su amigo.",
+  },
   algol_light_being: {
     "The Brother of Light burns what stands in its way. It is no foe of yours; keep out of the line of its light.": "El Hermano de Luz quema lo que se interpone en su camino. No es tu enemigo; apártate de la línea de su luz.",
   },

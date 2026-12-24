@@ -17,14 +17,14 @@ export const ALLIES = tier('ally', [
   },
   {
     id: 'cats_of_ulthar', name: 'Cats of Ulthar', source: 'The Cats of Ulthar', regions: ['dreamlands'], canonLooks: true, voice: 'meow',
-    sprite: { silhouette: 'quadruped', palette: 'sand', scale: 1, eyes: 2 },
-    behavior: { archetype: 'ally', params: { range: [0, 1.4] }, attacks: ['bite', 'lunge'] },
+    sprite: { silhouette: 'quadruped', palette: 'sand', scale: 1, eyes: 2 }, model: { asset: 'cats_of_ulthar' },
+    behavior: { archetype: 'ally', params: { range: [0, 1.4] }, attacks: ['ulthar_bite', 'ulthar_throat', 'ulthar_cuff', 'ulthar_spring', 'ulthar_leap', 'ulthar_clan'] }, // his own blows (2026-12-24, Phase 21b: data/allyMoves.ts)
     stats: st(300, 20, 14, 5.5, 0, 0), drops: { echoes: 0 }, insightOnSight: 0,
   },
   {
     id: 'pickman', name: 'Richard Upton Pickman', source: "Pickman's Model", regions: ['dreamlands', 'providence'], canonLooks: true, voice: 'meep',
-    sprite: { silhouette: 'hunched', palette: 'mold', scale: 2.2, eyes: 2 },
-    behavior: { archetype: 'ally', attacks: ['bite', 'sweep'] },
+    sprite: { silhouette: 'hunched', palette: 'mold', scale: 2.2, eyes: 2 }, model: { asset: 'pickman', over: 0.08 },
+    behavior: { archetype: 'ally', attacks: ['pickman_butt', 'pickman_lever', 'pickman_gnaw', 'pickman_thrust', 'pickman_javelin', 'pickman_meep'] }, // his own blows (2026-12-24, Phase 21b: data/allyMoves.ts)
     stats: st(900, 80, 26, 4, 0, 0), drops: { echoes: 0 }, insightOnSight: 1,
   },
   {

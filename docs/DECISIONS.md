@@ -5952,3 +5952,32 @@ Decisions 8–14 of Phase 19, as accepted, asked for as “19c”. What they nee
 - **His own sounds** are twelve recordings (`public/audio/CREDITS.md`). The wail is gone and so is his last breath: he has no throat. The chant stays.
 - **His own hall was photographed only as he comes into it**: the renderer here needs minutes for a second of it. Over the void he was looked at in
   the test arena, in his realm’s colours: the platforms’ edges can be read beside his light, and without insight there is only the dark.
+
+### Phase 21b — the old general of Ulthar and Pickman built (2026-12-24)
+
+- The author: “21b”, and while it was being built, “automatically continue with the remaining models when finished”: 21c and 21d
+  follow without being asked for. Nothing in either message approves a model’s look, so all four allies built are still drawn as
+  their sprites in play, and as models under `?models`, `?spawn` and `?bestiary`.
+- **Tripo’s highlights stay** (the author’s rule, the same day: “I actually liked all the highlights”). Neither page is evened or held
+  down. What is put right is hue where the tale contradicts it: the generator had lit Pickman from a cold sky, and by moon the
+  blue-white of it made him a white thing beside the ghoul. Those places take the olive of the rest of him, each as light as it
+  was, and he keeps his own colour by moon to the share of the game’s other olive bodies (`creatureFx.ts`, 0.1). His page is as bright as
+  the deep one’s, which the author kept. 21a’s two pages were evened before the rule was read rightly; they wait for the author.
+- **Picks end where the blow does** (as 21a’s): the general’s spring 1.6–5.3 (5.5 on paper) and leap 3–8.1 (8.5), Pickman’s butt 0–2.1
+  (2.4). The general’s cuffs are turned about: by the game’s bearings a negative arc is the creature’s own left, and the left paw
+  comes from the left.
+- The thrown javelin leaves from its own point, 1.62 m before him at 1.6 m up (`bolts.at`), where the clip has let go of it.
+- **Two new looks of marked ground**, as the sheets asked: `cats`, the town’s small cats leaping in from outside the ring in the
+  tale’s six coats (“black, grey, striped, yellow, and white”, and the general’s brown), and `javelin`, which falls out of the dark
+  and stands in the ground a moment. Neither shakes the ground or scars it.
+- Neither body needed a second Tripo part: the ears, tail and hands were good as they came. The general’s tail was short and is grown
+  by a half along its own line. Pickman was asked for half-hooved feet four times and given toes; his foot bends as a hoof
+  does, and the toes stay, because the rest of him was the best of the four.
+- His hands are found, not keyed: a javelin’s point is brought to its place by the whole arm within a man’s wrist (`pickman_hold.py`).
+  The two fists of the lever are kin to the shaft for the self-hit pass, since both are closed on it.
+- What a blade takes off Pickman is his head, ears, arms and legs. Neither the jaw nor the whole of him over the hips is among them:
+  the one left a hole in his face, and the other, cut on a slope, rocked on its two shoulders and never lay still.
+- His idle holds the one watching pose for most of its ten seconds: with the glances and the shift of the javelin as close together as
+  they first were, the shape the blows are read against was nobody’s in particular (`tests/hurtShapes.test.ts`).
+- Both stay with the voices they had. Their blows sound from sounds already in the game; no recording was made. Two field notes were
+  corrected in the four languages, as the sheets proposed.

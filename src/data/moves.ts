@@ -59,7 +59,7 @@ export interface VolleyDef {
 export type Spot = readonly [left: number, up: number, ahead: number];
 
 /** What a burst of marked ground is made of (round 70): the picture and the sound of it, and what it leaves. */
-export type MarkLook = 'tentacle' | 'star' | 'flame' | 'bolt' | 'rift' | 'rubble' | 'stone' | 'arms';
+export type MarkLook = 'tentacle' | 'star' | 'flame' | 'bolt' | 'rift' | 'rubble' | 'stone' | 'arms' | 'cats' | 'javelin';
 
 /**
  * Where marked ground lies (round 70): in a ring about the target, as a shower over the whole court, in lines out from the attacker, or creeping after the target until it locks.

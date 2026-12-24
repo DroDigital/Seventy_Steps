@@ -419,3 +419,12 @@ Universal License"; no credit is required). The author's painted frames (public/
   01a2a733-a2b5-72ee-acdd-e0a6308a8efa; conch task 01a2a732-b15a-7d68-adb2-c83604407a4f, part `p1`, GLB export task
   01a2a735-5363-7761-aadf-9748fa62be0c; none rigged by Tripo), worn in Tripo's own textures, baked and evened here; its hip evened and its
   fluke widened, its skeleton, weights, morphs, clips, blows and hurt bake made in this repository (docs/creature_models/tritons.md).
+- `cats_of_ulthar.s7m` (Phase 21b, 2026-12-24): the old general of Ulthar's cats generated with Tripo AI on the author's account from
+  the sheet's prompt (text to model; task 01a2a8a9-f01f-7d8d-a2fc-b5ea2c247e90, gen `a2`, GLB export task
+  01a2a8ad-45bb-7022-a68f-f78ee25e3e16; not rigged by Tripo), worn in Tripo's own texture, baked here; stood square, its tail
+  grown, its skeleton, weights, morph, clips, blows and hurt bake made in this repository (docs/creature_models/cats_of_ulthar.md).
+- `pickman.s7m` (Phase 21b, 2026-12-24): Richard Upton Pickman generated with Tripo AI on the author's account from the sheet's
+  prompt (text to model; task 01a2a8ae-e7aa-77c7-8f7b-2dfeb29769fc, gen `a4`, GLB export task
+  01a2a8b1-66ad-7889-81e0-0132dcb522a9; not rigged by Tripo), and the javelin the man of Leng's spear (above); worn in Tripo's
+  own textures, baked here; its fingers and jaw parted, its skeleton, weights, clips, blows and hurt bake made in this repository
+  (docs/creature_models/pickman.md).

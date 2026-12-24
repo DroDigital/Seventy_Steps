@@ -10,9 +10,9 @@ import { createCanvas, GLINT, LIT, type Canvas } from './raster';
 export const CRITTER_CELL = 16;
 const COLUMNS = 16;
 
-type Palette = Readonly<Record<string, number>>;
-type Stamp = (x: number, y: number, rows: readonly string[], mirror?: boolean) => void;
-type Draw = (stamp: Stamp, frame: number) => void;
+export type Palette = Readonly<Record<string, number>>;
+export type Stamp = (x: number, y: number, rows: readonly string[], mirror?: boolean) => void;
+export type Draw = (stamp: Stamp, frame: number) => void;
 type Clip = readonly [Draw, number];
 
 export interface CritterFrames {
@@ -28,7 +28,7 @@ export interface CritterAtlas {
 }
 
 /** A dot leaves the layer beneath it visible. Only g, a cat or rat eye, carries shader glint. */
-function painter(canvas: Canvas, palette: Palette): Stamp {
+export function painter(canvas: Canvas, palette: Palette): Stamp {
   return (left, top, rows, mirror = false) => {
     rows.forEach((row, y) => {
       for (let x = 0; x < row.length; x++) {
@@ -156,8 +156,8 @@ const moth = (moving: boolean): Draw => (p, f) => {
   p(6, top, ['k..k', '.ll', '.aa', '.ks', '.hl', '.ms', '.ks']);
 };
 
-const BLACK_CAT = { k: 0x1a1924, s: 0x292b39, m: 0x414352, l: 0x585d71, h: 0x858391, a: 0x987479, b: 0x6b6470, g: 0xb9c586 };
-const TABBY = { k: 0x30252b, s: 0x523d3b, m: 0x82614e, l: 0xa58060, h: 0xc3a483, a: 0xb9877b, b: 0x9a7e6b, g: 0xc8d391 };
+export const BLACK_CAT = { k: 0x1a1924, s: 0x292b39, m: 0x414352, l: 0x585d71, h: 0x858391, a: 0x987479, b: 0x6b6470, g: 0xb9c586 };
+export const TABBY = { k: 0x30252b, s: 0x523d3b, m: 0x82614e, l: 0xa58060, h: 0xc3a483, a: 0xb9877b, b: 0x9a7e6b, g: 0xc8d391 };
 const sittingCat: Draw = (p, f) => {
   if (f) p(1, 9, ['l', 'ms', 'ms', '.mk', '.ms', '..ssk']);
   else p(0, 12, ['ms', 'kml', '.kmsk']);

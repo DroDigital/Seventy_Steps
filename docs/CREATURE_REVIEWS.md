@@ -5134,7 +5134,8 @@ arithmetic, not play. No mesh, strike, motion, light, performance or sound has b
 ## Phase 21 decisions
 
 **Accepted, 2026-12-24.** The author asked of decision 2 “why no trident for nodens ?” and then wrote “leave it out, all
-accepted, start nodens and the tritons”: all twelve as written. 21a is built; 21b, 21c and 21d wait to be asked for.
+accepted, start nodens and the tritons”: all twelve as written. 21a and 21b are built; the author asked for
+the rest to follow on by themselves (2026-12-24).
 
 What was recommended:
 

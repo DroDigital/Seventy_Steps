@@ -206,7 +206,7 @@ describe('a horror\'s blows are as they were, and every other creature\'s are qu
     expect(c.combatant.get(ally)!.faction).toBe('player');
     update();
     const a = c.actor.get(ally)!;
-    startMove(a, 'sweep');
+    startMove(a, 'pickman_butt');
     a.frame = moveDef(a)!.hit!.window[0];
     g.events.emit('Swung', { entity: ally, at: { ...c.transform.get(ally)!.pos }, yaw: 0 });
     for (let f = a.frame; f < moveDef(a)!.hit!.window[1]; f++) {

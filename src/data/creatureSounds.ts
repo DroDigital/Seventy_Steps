@@ -353,8 +353,14 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   shub_niggurath: s('whale', 'troll', 'slime', 'dieSlime', 0.42, 0.5, { tentacle_burst: 'slime' }),
   nyarlathotep: s('laugh', 'choral', 'shriek', 'dieBig', 0.5, 0.6),
   // Allies that have a voice
-  cats_of_ulthar: s('yowl', undefined, 'yelp', 'dieMid', 1.05, 1.25),
-  pickman: s('chatter', undefined, 'yelp', 'dieMid', 0.65, 0.75),
+  // (their own blows, 2026-12-24, Phase 21b: a tick of teeth, the claws' rip, soft feet and one long yowl; and the javelin's wood, its iron, his wet snap,
+  // the whistle of the throw, which is heard as he sights, and the meep, which is heard as his head goes up)
+  cats_of_ulthar: { ...s('yowl', undefined, 'yelp', 'dieMid', 1.05, 1.25),
+    attacks: { ulthar_bite: 'click', ulthar_throat: 'snarl', ulthar_cuff: 'swipe', ulthar_cuff_2: 'rip', ulthar_cuff_3: 'flesh', ulthar_spring: 'smack', ulthar_leap: 'thud', ulthar_clan: 'yowl' },
+    tells: { ulthar_cuff: 'hiss', ulthar_spring: 'growl', ulthar_leap: 'growl', ulthar_clan: 'yowl' } },
+  pickman: { ...s('chatter', undefined, 'yelp', 'dieMid', 0.65, 0.75),
+    attacks: { pickman_butt: 'chop', pickman_lever: 'clang', pickman_gnaw: 'stab', pickman_gnaw_2: 'rip', pickman_gnaw_3: 'snap', pickman_thrust: 'stab', pickman_javelin: 'whip', pickman_meep: 'chatter' },
+    tells: { pickman_javelin: 'whisper', pickman_meep: 'chatter' } },
   // Allies that keep quiet (2026-12-24, Phase 21: their blows alone sound). Nodens: the hand's sweep, the palm's boom, the dolphins' smack, flesh and the
   // shell's fall, the light's hum, the bellow itself and the thunder; the light is heard to gather, the thunder to roll before it. The tritons: the
   // tail's slap, wet, wetter and wettest, the shell's stab, the dart's thud; the conch's two notes are heard before they strike, as the lines on them say.

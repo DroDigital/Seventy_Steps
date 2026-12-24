@@ -194,12 +194,12 @@ export const FR_CREATURESLAST: StoryTable = {
   cats_of_ulthar: {
     "Cats of Ulthar": "Chats d'Ulthar",
     "The Cats of Ulthar": "Les Chats d'Ulthar",
-    "The cats of Ulthar, who have stood between the town and its enemies since the cottager and his wife. They will not hurt you if you have not hurt them.": "Les chats d'Ulthar, qui se tiennent entre la ville et ses ennemis depuis le vieux paysan et sa femme. Ils ne vous feront pas de mal si vous ne leur en avez pas fait.",
+    "The cats of Ulthar, where no man may kill a cat. The old cotter and his wife did, until the night there was not a cat to be found in the town. They remember a kindness as long as an injury.": "Les chats d'Ulthar, où nul homme ne peut tuer un chat. Le vieux paysan et sa femme le faisaient, jusqu'à la nuit où l'on ne trouva plus un seul chat dans la ville. Ils se souviennent d'une bonté aussi longtemps que d'une offense.",
   },
   pickman: {
     "Richard Upton Pickman": "Richard Upton Pickman",
     "Pickman's Model": "Le Modèle de Pickman",
-    "Richard Upton Pickman, painter of Boston, who disappeared and came back as one of the things he painted. Good company, in his way, and keeps a fine studio.": "Richard Upton Pickman, peintre de Boston, qui disparut et revint sous la forme de l'une des choses qu'il peignait. De bonne compagnie, à sa manière, et il tient un bel atelier.",
+    "Richard Upton Pickman, painter of Boston, who is now one of the things he painted. He sits on a gravestone stolen from the Granary Burying Ground, commands a good many ghouls, and still remembers a little English.": "Richard Upton Pickman, peintre de Boston, qui est maintenant l'une des choses qu'il peignait. Il est assis sur une pierre tombale volée au Granary Burying Ground, commande à bon nombre de goules, et se souvient encore d'un peu d'anglais.",
   },
   nasht_kaman_thah: {
     "Nasht & Kaman-Thah": "Nasht et Kaman-Thah",

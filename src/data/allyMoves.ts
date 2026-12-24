@@ -39,4 +39,33 @@ export const ALLY_MOVES = {
     triton_blast: own('projectile', { windup: 46, active: 1, recovery: 36, power: 0.9, poise: 0.5, range: [3.4, 18], bolts: { speed: 11, radius: 0.38, at: [-0.11, 1.78, 0.68] }, by: 'conch', from: 'conchMouth' }, 'One weird blast of the conch, and a knot of air and spray goes where he points it. The note begins before the blow.'),
     triton_tune: own('wind_push', { windup: 48, active: 14, recovery: 30, power: 0.4, poise: 2, range: [1.4, 3.4], reach: 2.2, radius: 1, height: 0.6, arc: [35, -35], push: 2.6, by: 'conch', from: 'conchMouth' }, 'A long wild tune, learned, they say, from the Elder Ones. All that stands before it gives ground.'),
   },
+  // The old general of Ulthar's cats (The Dream-Quest: "the call of the clan had been given", "a cloud of smothering fur and a phalanx of
+  // murderous claws", "They would leap seven strong at the throat of an almost-human", "the leap of the cats through space was very swift";
+  // docs/creature_models/cats_of_ulthar.md). A cat throws nothing: he bites low (`ulthar_bite`), goes up at the throat (`ulthar_throat`), cuffs
+  // left, right and with all of him (`ulthar_cuff`..`_3`), springs flat along the ground (`ulthar_spring`) or drops from above
+  // (`ulthar_leap`), and from afar gives the call the whole clan answers (`ulthar_clan`): one far blow where the brief asks two, as written.
+  cats_of_ulthar: {
+    ulthar_bite: own('bite', { windup: 18, active: 4, recovery: 18, power: 0.75, poise: 0.5, range: [0, 1.7], reach: 0.8, radius: 0.3, height: 0.8, arc: [0, 0], lunge: 0.6, by: 'jaws' }, 'He goes in low and nips, and is out again. While they look down at him, strike high.'),
+    ulthar_throat: own('seize', { windup: 30, active: 8, recovery: 32, power: 1.05, poise: 0.8, range: [0, 1.9], reach: 0.8, radius: 0.4, height: 1.3, arc: [0, 0], lunge: 0.9, by: 'forepaws' }, 'He goes up them at the throat and holds on an instant. That instant is yours.'),
+    ulthar_cuff: own('combo', { windup: 18, active: 4, recovery: 6, power: 0.35, poise: 0.4, range: [0, 1.8], reach: 0.8, radius: 0.35, height: 0.8, arc: [-45, 20], lunge: 0.5, follow: 'ulthar_cuff_2', by: 'forepawL' }, 'A cuff, a faster cuff, and then all of him at once. Come in behind the third.'),
+    ulthar_cuff_2: link('combo_2', { windup: 14, active: 4, recovery: 6, power: 0.35, poise: 0.4, reach: 0.8, radius: 0.35, height: 0.8, arc: [45, -20], lunge: 0.4, follow: 'ulthar_cuff_3', by: 'forepawR' }),
+    ulthar_cuff_3: link('combo_3', { windup: 26, active: 5, recovery: 30, power: 0.9, poise: 1, reach: 0.9, radius: 0.45, height: 0.9, arc: [0, 0], lunge: 1, by: 'body' }),
+    ulthar_spring: own('lunge', { windup: 30, active: 12, recovery: 32, power: 1.3, poise: 1, range: [1.6, 5.3], reach: 0.8, radius: 0.4, height: 0.7, arc: [0, 0], lunge: 3.8, by: 'forepaws' }, 'His haunches tread, and he goes flat along the ground faster than you can follow. He will be there first.'),
+    ulthar_leap: own('dive', { windup: 36, active: 14, recovery: 34, power: 1.5, poise: 1.4, range: [3, 8.1], reach: 0.6, radius: 0.7, height: 0.6, arc: [0, 0], lunge: 6.5, by: 'forepaws' }, 'The leap of the cats is very swift, and comes down from above. What it lands on is looking the wrong way.'),
+    ulthar_clan: own('eruption', { windup: 48, active: 1, recovery: 40, power: 0.3, poise: 0.4, range: [1.5, 9], marks: { count: 7, ring: [0.4, 1.8], delay: 40, stagger: 6, radius: 0.75, look: 'cats' }, by: 'head', from: 'mouth' }, 'One long yowl, and seven cats come out of the dark at one throat. They leave you alone: this is Ulthar.'),
+  },
+  // Richard Upton Pickman (The Dream-Quest: "that proud and influential ghoul", "at a brisk meep from Pickman the whole shocking army rose",
+  // "javelins began to fly from both sides", three ghouls working "a tombstone lever"; docs/creature_models/pickman.md). One of the moon-beasts'
+  // iron javelins is in his hand: its butt clubs (`pickman_butt`), it comes down in both fists (`pickman_lever`), it jabs before a hook and a
+  // bite (`pickman_gnaw`..`_3`), it is run in with (`pickman_thrust`) and thrown (`pickman_javelin`); at his meep his ghouls throw (`pickman_meep`).
+  pickman: {
+    pickman_butt: own('sweep', { windup: 20, active: 5, recovery: 20, power: 0.75, poise: 0.7, range: [0, 2.1], reach: 1.4, radius: 0.35, height: 0.5, arc: [-70, 45], by: 'spear' }, 'He clubs across with the butt of the javelin, and thinks nothing of it. Keep to his other side.'),
+    pickman_lever: own('slam', { windup: 40, active: 5, recovery: 34, power: 1.2, poise: 1.5, range: [0, 2.6], reach: 1.6, radius: 0.5, height: 0.35, arc: [0, 0], lunge: 0.3, by: 'spear' }, 'Both hands go up, and the iron comes down as on a tombstone. It splits what it falls on.'),
+    pickman_gnaw: own('combo', { windup: 24, active: 6, recovery: 6, power: 0.45, poise: 0.5, range: [0, 2.4], reach: 1.5, radius: 0.3, height: 0.55, arc: [20, -20], lunge: 0.5, follow: 'pickman_gnaw_2', by: 'spear' }, 'A jab, a hook of the claws, and then he remembers what he is, and bites. Do not look at the third.'),
+    pickman_gnaw_2: link('combo_2', { windup: 16, active: 6, recovery: 8, power: 0.45, poise: 0.5, reach: 1.1, radius: 0.45, height: 0.6, arc: [-60, 40], lunge: 0.5, follow: 'pickman_gnaw_3', by: 'clawL' }),
+    pickman_gnaw_3: link('combo_3', { windup: 34, active: 5, recovery: 36, power: 1, poise: 1.4, reach: 1, radius: 0.45, height: 0.65, arc: [0, 0], lunge: 0.9, by: 'jaw' }),
+    pickman_thrust: own('lunge', { windup: 30, active: 8, recovery: 32, power: 1, poise: 1, range: [1.8, 4.6], reach: 1.8, radius: 0.3, height: 0.55, arc: [0, 0], lunge: 2.4, by: 'spear' }, 'Two running steps, and the javelin at the length of his arm. Leave him the straight line.'),
+    pickman_javelin: own('projectile', { windup: 48, active: 1, recovery: 40, power: 0.9, poise: 0.6, range: [4, 17], bolts: { speed: 12, radius: 0.28, at: [-0.1, 1.6, 1.62] }, by: 'handR', from: 'spearTip' }, 'He sights along the javelin like a man measuring with a pencil, and throws. He was always exact.'),
+    pickman_meep: own('eruption', { windup: 46, active: 1, recovery: 38, power: 0.4, poise: 0.6, range: [2.4, 14], marks: { count: 3, ring: [0.4, 1.1], delay: 42, stagger: 10, radius: 0.6, look: 'javelin' }, by: 'head', from: 'mouth' }, 'A brisk meep, and three javelins come down out of the dark, from ghouls nobody sees. They know you for his friend.'),
+  },
 } as const satisfies OwnTable;

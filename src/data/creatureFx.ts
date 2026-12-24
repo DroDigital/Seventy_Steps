@@ -127,6 +127,8 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   hypnos: 0.2, // a pale face and paler hands on black: by moon the realm's colour turned them turquoise (2026-12-22, Phase 16c)
   bokrug: 0.2, // sea-green stone, then a wet green hide: by moon the idol of Ib greyed to a pale lilac (2026-12-22, Phase 16d)
   great_ones: 0.2, // a warm pale stone skin, an ochre sash, old gold and a dusk-violet hem: each keeps its own colour by moon (2026-12-22, Phase 16d)
+  pickman: 0.1, // olive going to grey-green, with the mould on it: at 0.2 the moon still made him a grey-white thing (2026-12-24, Phase 21b)
+  cats_of_ulthar: 0.2, // a brown tabby with a pale chin: brown by moon, not violet (2026-12-24, Phase 21b)
   tritons: 0.2, // warm brown skin, a blue tail pearl down its front, a cream and rose shell: each keeps its own colour by moon (2026-12-24, Phase 21a)
   nodens: 0.2, // grey sea-worn flesh, a bone beard, a pearl shell and slate dolphins: grey by moon rather than violet (2026-12-24, Phase 21a)
   zoog: 0.2, // slick dark brown hide and amber eyes: stays brown by moon rather than sinking to black-violet beside its rust sprite (2026-12-21, Phase 16a)

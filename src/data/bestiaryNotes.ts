@@ -106,8 +106,8 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   // Those who do not wish you harm
   nodens: "Nodens, hoary and primal, Lord of the Great Abyss, who rides in a great shell balanced on the backs of dolphins. The night-gaunts bow to him, and not to Nyarlathotep. He once held out a wizened hand to a philosopher at a high window.", // (2026-12-24, Phase 21 decision 10: the shell balanced, not drawn, and no smile)
   tritons: "The sportive tritons of Nodens' train. Their conches gave weird blasts when he came to the strange high house in the mist, and the tunes, they say, were learned from the Elder Ones.", // (2026-12-24, Phase 21 decision 10: the tale's words)
-  cats_of_ulthar: 'The cats of Ulthar, who have stood between the town and its enemies since the cottager and his wife. They will not hurt you if you have not hurt them.',
-  pickman: 'Richard Upton Pickman, painter of Boston, who disappeared and came back as one of the things he painted. Good company, in his way, and keeps a fine studio.',
+  cats_of_ulthar: 'The cats of Ulthar, where no man may kill a cat. The old cotter and his wife did, until the night there was not a cat to be found in the town. They remember a kindness as long as an injury.',
+  pickman: 'Richard Upton Pickman, painter of Boston, who is now one of the things he painted. He sits on a gravestone stolen from the Granary Burying Ground, commands a good many ghouls, and still remembers a little English.',
   nasht_kaman_thah: "Nasht and Kaman-Thah, priests of Ulthar's Temple of the Elder Ones, who know the way to the Onyx Castle and will say if asked politely, and in the right order.",
   algol_light_being: 'The Brother of Light comes to sleepers in their deepest dreams, a being of liquid light, with no malice. If anything it is curious about the human mind.',
   yithian_archivist: 'An archivist of the Great Race, set to keep the Archives, with the gentle manner of one who has seen every age of the Earth and found them equally interesting.',

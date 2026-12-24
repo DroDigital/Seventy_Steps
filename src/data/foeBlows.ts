@@ -94,8 +94,8 @@ export const FOE_BLOWS: Readonly<Record<string, FoeBlow>> = {
   being_of_ib: blow('plume', 'settle', 'spore', [0xe6f0c5, 0x67a365, 0x234e57]), // Sarnath's old gelatinous things, it spits and bites: a plume of spores settling; mould green to deep teal
   nodens: blow('swirl', 'bloom', 'mote', [0xc5e7f0, 0x7c88d6, 0x275c61], 'glint'), // ally; the lord of the great abyss (its own blows since 2026-12-24, OWN_BLOWS): a swirl, a glint; silver-blue to abyssal teal
   nasht_kaman_thah: blow('sigil', 'bloom', 'ember', [0xc5dcf0, 0x8b77d9, 0x522718], 'swirl'), // ally; two priests who send and are gone: a sigil that blooms, a swirl where they step, rite-embers; violet to coal
-  cats_of_ulthar: blow('eye', 'snap', 'down', [0xdaf0c5, 0x65a870, 0x235755], 'jaws'), // ally; the avenging cats, bite and leap: an eye opening in the dark, jaws at the wound, fur; cat-eye green to deep teal
-  pickman: blow('dash', 'drag', 'ash', [0xf0d1c5, 0xbd6d8b, 0x235727], 'jaws'), // ally; the painter turned ghoul, a hand that draws the blow: ticks like charcoal strokes, jaws at the wound, grave ash; madder rose to bottle green
+  cats_of_ulthar: blow('eye', 'snap', 'down', [0xdaf0c5, 0x65a870, 0x235755], 'jaws'), // ally; the avenging cats (their own blows since 2026-12-24, OWN_BLOWS): an eye opening in the dark, jaws at the wound, fur; cat-eye green to deep teal
+  pickman: blow('dash', 'drag', 'ash', [0xf0d1c5, 0xbd6d8b, 0x235727], 'rake'), // ally; the painter turned ghoul, a hand that draws the blow (his own since 2026-12-24, OWN_BLOWS): ticks like charcoal strokes, claws at the wound (his teeth are the last of a chain's), grave ash; madder rose to bottle green
   // K'n-yan and the Mound (the blue-lit dark under the earth)
   serpent_man: blow('swirl', 'bloom', 'none', [0xc5ebf0, 0x5da885, 0x305723], 'eye'), // a Valusian serpent, spit, bite and a mind's bolt: a swirl blooming, an eye at the wound; emerald to deep moss
   kn_yan_dweller: blow('glint', 'snap', 'none', [0xc5d7f0, 0xc7ac5a, 0x542819], 'swirl'), // gold-skinned, blade and a vanishing: a glint, a swirl where it goes; the blue light of Yoth, then gold, then bronze
@@ -512,6 +512,26 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     triton_dart: mine('tritons', 'dash', 'drag', 'brine'), // shoulders first, as a fish goes
     triton_blast: mine('tritons', 'ripple', 'snap', 'brine', 'dash'), // the knot of air and spray: the creature's two marks, turned about
     triton_tune: mine('tritons', 'swirl', 'bloom', 'brine'), // the tune winding out
+  },
+  cats_of_ulthar: {
+    ulthar_bite: mine('cats_of_ulthar', 'jaws', 'snap', 'none'), // the nip, and nothing shed
+    ulthar_throat: mine('cats_of_ulthar', 'jaws', 'settle', 'down', 'rake'), // up at the throat with both forepaws, and held
+    ulthar_cuff: mine('cats_of_ulthar', 'rake', 'snap', 'none'), // the left, claws out
+    ulthar_cuff_2: mine('cats_of_ulthar', 'rake', 'snap', 'down'), // the right, faster, and fur comes with it
+    ulthar_cuff_3: mine('cats_of_ulthar', 'rake', 'flutter', 'down', 'jaws'), // all of him, a ball of fur and feet
+    ulthar_spring: mine('cats_of_ulthar', 'dash', 'drag', 'dust', 'rake'), // flat along the ground
+    ulthar_leap: mine('cats_of_ulthar', 'eye', 'snap', 'down', 'rake'), // down out of the dark: the eyes are seen first
+    ulthar_clan: mine('cats_of_ulthar', 'eye', 'pulse', 'down', 'jaws'), // the clan's: the creature's own line, seven times
+  },
+  pickman: {
+    pickman_butt: mine('pickman', 'dash', 'drag', 'none'), // the butt's stroke across, as a stick of charcoal is dragged
+    pickman_lever: mine('pickman', 'glint', 'settle', 'dust', 'ripple'), // iron on stone: a cold light, and the ground ringing under it
+    pickman_gnaw: mine('pickman', 'dash', 'snap', 'none'), // the jab
+    pickman_gnaw_2: mine('pickman', 'rake', 'drag', 'ash'), // the claws hooked round behind it
+    pickman_gnaw_3: mine('pickman', 'jaws', 'snap', 'ichor', 'splat'), // the bite, wet
+    pickman_thrust: mine('pickman', 'dash', 'snap', 'dust', 'glint'), // the point at the length of his arm
+    pickman_javelin: mine('pickman', 'glint', 'snap', 'none', 'dash'), // the point where it goes in
+    pickman_meep: mine('pickman', 'dash', 'settle', 'dust', 'ripple'), // the javelins standing in the ground
   },
 };
 

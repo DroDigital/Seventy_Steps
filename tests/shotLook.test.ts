@@ -48,7 +48,7 @@ describe('shot looks', () => {
       byForm.set(f, [...(byForm.get(f) ?? []), e.id]);
     }
     const shared = [...byForm.values()].filter((ids) => ids.length > 1);
-    expect(shared.map((ids) => [...ids].sort())).toEqual([['deep_one', 'mother_hydra'], ['man_of_leng', 'moon_beast'], ['yithian', 'yithian_archivist']]); // (2026-12-07: the Deep One spits its Mother's gout, its kin; 2026-12-21: the Men of Leng serve the moon-beasts, and the javelin is theirs)
+    expect(shared.map((ids) => [...ids].sort())).toEqual([['deep_one', 'mother_hydra'], ['man_of_leng', 'moon_beast', 'pickman'], ['yithian', 'yithian_archivist']]); // (2026-12-24, Phase 21b: Pickman throws one of the moon-beasts' javelins, taken from them; 2026-12-07: the Deep One spits its Mother's gout, its kin; 2026-12-21: the Men of Leng serve the moon-beasts, and the javelin is theirs)
   });
 
   it('throws a glob when a creature with no shot of its own spits, and a shard when it casts; spit is spit', () => {

@@ -13,7 +13,7 @@ import type { Beams } from './beams';
 import { burst, column, ELEMENTS, flash } from './fxKit';
 import type { GroundFx } from './groundFx';
 import { boltPath } from './lightningPath';
-import { CLOUDS, FALLEN, matterLook } from './matterLook';
+import { CLOUDS, FALLEN, MATTER, matterLook } from './matterLook';
 import type { Rgb } from './palette';
 import type { Particles } from './particles';
 
@@ -31,7 +31,7 @@ export function createMatterFx(g: Game, fx: Particles, ground: GroundFx, beams: 
   const whoIs = (id: number): string | undefined => creatureOf(g, id)?.id;
 
   g.events.on('Erupted', ({ at, radius, by, look: kind }) => {
-    if (!kind || kind === 'tentacle' || kind === 'arms') return;
+    if (!kind || kind === 'tentacle' || kind === 'arms' || MATTER[kind].light) return;
     const look = matterLook(attackLook(g, by), kind);
     const pieces = FALLEN[kind];
     if (kind === 'star') {

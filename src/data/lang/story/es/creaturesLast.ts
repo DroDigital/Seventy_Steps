@@ -194,12 +194,12 @@ export const ES_CREATURESLAST: StoryTable = {
   cats_of_ulthar: {
     "Cats of Ulthar": "Gatos de Ulthar",
     "The Cats of Ulthar": "Los gatos de Ulthar",
-    "The cats of Ulthar, who have stood between the town and its enemies since the cottager and his wife. They will not hurt you if you have not hurt them.": "Los gatos de Ulthar, que se interponen entre el pueblo y sus enemigos desde el viejo labriego y su mujer. No te harán daño si tú no se lo has hecho.",
+    "The cats of Ulthar, where no man may kill a cat. The old cotter and his wife did, until the night there was not a cat to be found in the town. They remember a kindness as long as an injury.": "Los gatos de Ulthar, donde ningún hombre puede matar a un gato. El viejo labriego y su mujer lo hacían, hasta la noche en que no se encontró un solo gato en el pueblo. Recuerdan una bondad tanto tiempo como una ofensa.",
   },
   pickman: {
     "Richard Upton Pickman": "Richard Upton Pickman",
     "Pickman's Model": "El modelo de Pickman",
-    "Richard Upton Pickman, painter of Boston, who disappeared and came back as one of the things he painted. Good company, in his way, and keeps a fine studio.": "Richard Upton Pickman, pintor de Boston, que desapareció y volvió convertido en una de las cosas que pintaba. Buena compañía, a su manera, y tiene un estudio magnífico.",
+    "Richard Upton Pickman, painter of Boston, who is now one of the things he painted. He sits on a gravestone stolen from the Granary Burying Ground, commands a good many ghouls, and still remembers a little English.": "Richard Upton Pickman, pintor de Boston, que ahora es una de las cosas que pintaba. Se sienta en una lápida robada del Granary Burying Ground, manda a un buen número de gules y todavía recuerda un poco de inglés.",
   },
   nasht_kaman_thah: {
     "Nasht & Kaman-Thah": "Nasht y Kaman-Thah",

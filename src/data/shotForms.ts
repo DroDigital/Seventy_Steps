@@ -66,6 +66,7 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   night_gaunt: one('fieldstone'), // a stone let fall from the paw as it climbs: a rough grey fieldstone, lichen on its crown (2026-12-21, Phase 16a; invented, fitting)
   moon_beast: one('javelin'), // the moon-beasts' slaves bear spears; the beast throws one of their javelins, an iron head on a shaft (2026-12-21, Phase 16a; invented, fitting)
   man_of_leng: { bolt: 'javelin', lob: 'brand' }, // the Men of Leng's iron javelin, and the torch it lobs, which burns where it lands (2026-12-21, Phase 16a: "torches", The Dream-Quest)
+  pickman: { ...one('javelin'), hues: { pickman_javelin: [0.4, 0.41, 0.44] } }, // "the scattered spears and javelins he had observed" (The Dream-Quest): one of the moon-beasts' iron javelins, thrown, in its own dull iron (2026-12-24, Phase 21b)
   ghoul: one('bone'), // what a ghoul's larder leaves: a thigh bone clawed from the grave's dirt, a clod still on it (2026-12-02, its own blows: data/foeMoves.ts)
   thousand_young: one('ichor'), // the Goat's brood retches a black gout of its ichor, strung out behind (2026-12-08, Phase 11; the retch invented, fitting)
   martense_degenerate: one('loam'), // "the narrow burrow", "Molehills": a clod of its burrow's loam, stones bedded in it (2026-12-08, Phase 11; the throw invented, fitting)

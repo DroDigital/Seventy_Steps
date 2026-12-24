@@ -13,6 +13,7 @@ import type { AttackId } from '../src/data/schema';
 import { tipOf } from '../src/systems/deathNotes';
 
 const PERSON = 0.35; // the radius of the smallest it fights, metres
+const THROWS_NOTHING: Readonly<Record<string, number>> = { cats_of_ulthar: 9 }; // a cat has no blow to throw, only the clan's call: as far as he is heard, metres (docs/creature_models/cats_of_ulthar.md)
 const allies = Object.keys(ALLY_MOVES).map((id) => ({ id, def: getEntity(id)! }));
 
 describe('an ally with blows of its own', () => {
@@ -23,11 +24,11 @@ describe('an ally with blows of its own', () => {
     }
   });
 
-  it('has a blow for every distance from its own skin to sixteen metres, and two to choose between wherever a blade would reach it', () => {
+  it('has a blow for every distance from its own skin to sixteen metres (a cat, to nine), and two to choose between wherever a blade would reach it', () => {
     for (const { id, def } of allies) {
       const { height, radius } = bodyOf(def);
       const picks = def.behavior.attacks.map((a) => attackRange(a as AttackId, height));
-      for (let d = radius + PERSON; d <= 16; d += 0.1) {
+      for (let d = radius + PERSON; d <= (THROWS_NOTHING[id] ?? 16); d += 0.1) {
         const fit = picks.filter(([lo, hi]) => d >= lo && d <= hi).length;
         expect(fit, `${id} at ${d.toFixed(1)} m`).toBeGreaterThanOrEqual(d <= radius + PERSON + 1.2 ? 2 : 1);
       }
@@ -39,6 +40,7 @@ describe('an ally with blows of its own', () => {
       const { height } = bodyOf(def);
       for (const a of def.behavior.attacks as readonly AttackId[]) {
         const m = compileAttack(a, def.stats, height);
+        if (m.marks) continue; // laid about its foe, wherever it stands
         const [, far] = attackRange(a, height);
         const comes = m.hit ? m.hit.reach + m.hit.radius + (m.motion?.distance ?? 0) + PERSON : m.wave ? m.wave.reach : (m.shot?.range ?? m.volley!.range);
         expect(far, `${id}'s ${a} comes to ${comes.toFixed(2)} m`).toBeLessThanOrEqual(comes);

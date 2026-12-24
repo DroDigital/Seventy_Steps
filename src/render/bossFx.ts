@@ -10,7 +10,9 @@ import { createAttackFx } from './attackFx';
 import { createAzathothFloor } from './azathothFloor';
 import { createBeams, type Beams } from './beams';
 import { createBlowAir } from './blowAir';
+import { createClanCats } from './clanCats';
 import { createDecals } from './decals';
+import { createFallenJavelins } from './fallenJavelins';
 import { createFlaskFx } from './flaskFx';
 import { createFogGates } from './fogGates';
 import { createFoeFx } from './foeFx';
@@ -42,6 +44,8 @@ export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, 
   const matter = createMatterFx(g, particles, ground, beams); // round 70: falling stars, lightning, flame and clouds
   const tentacles = createStrikeTentacles(scene, g); // the tentacles that rise from marked ground
   const arms = createStrikeArms(scene, g); // the webbed arms of Mother Hydra's children, breaking the water (2026-12-07)
+  const clan = createClanCats(scene, g); // the cats of Ulthar that answer the old general's call (2026-12-24, Phase 21b)
+  const javelins = createFallenJavelins(scene, g); // the javelins Pickman's ghouls throw out of the dark
   const rifts = createRifts(scene, g);
   const surge = createSurgeView(scene, g, particles); // the wall of water of a tidal surge
   const ridge = createRidgeView(scene, g, particles); // the ridge of earth a bhole sends out (2026-12-21, Phase 16b)
@@ -60,6 +64,8 @@ export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, 
       matter.update(alpha);
       tentacles.update(time);
       arms.update(time);
+      clan.update(camera, alpha);
+      javelins.update(alpha);
       rifts.update(time, camera);
       surge.update(alpha);
       ridge.update(alpha, time);
