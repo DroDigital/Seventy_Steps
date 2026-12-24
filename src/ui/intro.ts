@@ -17,6 +17,7 @@ import { ACCENT, createScreen, el, muteMenus, type Page } from './menuKit';
 import { BRIGHT, INK } from './menuParts';
 import { introMist } from './skins/mist';
 import { keyLayout } from '../core/bindings';
+import { deviceInUse } from '../core/device';
 import { PAD_BUTTON } from '../core/padMap';
 import { glyph } from './glyphs';
 
@@ -37,7 +38,7 @@ const KEY_CSS = `display:inline-flex;align-items:center;justify-content:center;m
 
 function cornerPrompt(parent: HTMLElement, key: string, label: string, onClick: () => void): { box: HTMLElement; text: HTMLElement } {
   const box = el(parent, 'div', '', `display:inline-flex;align-items:center;gap:9px;cursor:pointer;color:${INK}c2;transition:color .2s ease,opacity .2s ease`);
-  el(box, 'span', key, KEY_CSS);
+  el(box, 'span', key, KEY_CSS + (deviceInUse() === 'pad' ? ';border-radius:11px' : '')); // (a pad's buttons are round, as on every page)
   const text = el(box, 'span', label, 'font-size:13px;letter-spacing:2.4px;text-transform:uppercase;text-shadow:0 1px 3px #000c');
   box.addEventListener('pointerenter', () => void (box.style.color = BRIGHT));
   box.addEventListener('pointerleave', () => void (box.style.color = `${INK}c2`));
