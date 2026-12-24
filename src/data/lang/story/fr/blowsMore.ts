@@ -220,8 +220,8 @@ export const FR_BLOWSMORE: StoryTable = {
   },
   umr_at_tawil: {
     "The veiled one regards you. Break its sight.": "Le Voilé vous observe. Rompez sa vue.",
-    "It is beside you, the staff already thrust. Step aside as it comes.": "Il est à côté de vous, le bâton déjà lancé. Écartez-vous quand il vient.",
-    "The light of the Gate comes down where you stand. Leave the line.": "La lumière de la Porte descend là où vous êtes. Quittez la ligne.",
+    "He is beside you, and the sphere is put forward, cold. Step aside as it comes.": "Il est à côté de vous, et la sphère est tendue en avant, froide. Écartez-vous quand elle vient.",
+    "The sphere flares, and its cold light goes straight out at you. Leave the line.": "La sphère s'embrase, et sa lumière froide part droit sur vous. Quittez la ligne.",
     "The beam sweeps from its right. Roll through it toward where it began.": "Le rayon balaie depuis sa droite. Roulez au travers vers là où il a commencé.",
     "The seals are marked about you, one under you. Leave the ring before it breaks.": "Les sceaux sont marqués autour de vous, l'un sous vous. Quittez l'anneau avant qu'il ne se rompe.",
     "It yields, and steps away. Let it go.": "Il cède, et s'écarte. Laissez-le aller.",

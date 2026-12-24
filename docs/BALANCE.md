@@ -16,7 +16,7 @@ nothing in its way.
 
 - On the first journey bosses keep their authored maximum health at every level, and their damage is fixed: 0.3% for each level a person has bought when they meet it (the standing below), whatever levels the one who comes has (2026-11-29: the horrors do not scale with the player's level). Boss health rises on later journeys, capped at NG+7. **Boss health** is the maximum in that run.
 - Every horror is calibrated to one band of challenge at its standing, rising by when it is met (about 0.3 lives for the first to 0.75 for the last, a little more for the great fights, with eight doses; 2026-11-29: with ten, every fight from the twentieth on is 8 to 16% lighter, and Cthulhu was lifted to stay in its band).
-- No horror is easy (2026-12-05, the soulslike's contract): one recalibrated as it is modelled costs at least 0.35 lives for the first met, rising to 0.55 for the last, at its standing, and gives no pause in its pattern to heal in (Dr. Muñoz, The Hound, Charles le Sorcier, The Outsider, Keziah Mason, Brown Jenkin, The Black Man, The Colossus Beneath the Pyramids, Hypnos, High Priest Not to Be Described, Rhan-Tegoth, Ghatanothoa, Cthulhu, Hastur, Zkauba the Wizard, The Thing Beyond Erich Zann's Window).
+- No horror is easy (2026-12-05, the soulslike's contract): one recalibrated as it is modelled costs at least 0.35 lives for the first met, rising to 0.55 for the last, at its standing, and gives no pause in its pattern to heal in (Dr. Muñoz, The Hound, Charles le Sorcier, The Outsider, Keziah Mason, Brown Jenkin, The Black Man, The Colossus Beneath the Pyramids, Hypnos, High Priest Not to Be Described, Rhan-Tegoth, Ghatanothoa, Cthulhu, Hastur, Zkauba the Wizard, The Thing Beyond Erich Zann's Window, 'Umr at-Tawil).
 - No true combos (2026-12-04, `systems/escape.ts`, in place of 2026-11-29's mercy after any blow): a foe's blow that staggers the investigator lets no other land until the stagger is over and 18 frames more; a blow that only hurts buys nothing.
 - **Seconds** is how long the boss took with this bot's choices; actual players' fight times will differ.
 - **Lives** is the damage taken against the health a person has there and the Reagent they carry there (4 doses of 40% at the start, a vial more as the horrors fall, to 10):
@@ -76,12 +76,12 @@ nothing in its way.
 | 42 | Nyarlathotep | 19/9/19 | 5 | 5150 | 232 | 1357 | 464 | 10 | 0.59 | 0 |
 | 43 | The Ancient Ones | 19/9/19 | 5 | 5750 | 83 | 618 | 464 | 10 | 0.27 | 0 |
 | 44 | Yog-Sothoth | 19/9/19 | 5 | 6100 | 211 | 1406 | 464 | 10 | 0.61 | 0 |
-| 45 | 'Umr at-Tawil | 19/9/19 | 5 | 6350 | 123 | 1155 | 464 | 10 | 0.50 | 0 |
+| 45 | 'Umr at-Tawil | 19/9/19 | 5 | 6350 | 206 | 2006 | 464 | 10 | 0.86 | 0 |
 | 46 | Shub-Niggurath | 19/9/19 | 5 | 7650 | 188 | 1214 | 464 | 10 | 0.52 | 0 |
 | 47 | Azathoth | 19/9/19 | 5 | 15075 | 425 | 3257 | 464 | 10 | 1.40 | 0 |
 
 Bounds held by the test: each non-exempt boss finishes within 6 to 450 seconds, and costs at most 1.5 lives (a colossus, 2; a Great Old One or an Outer God, 1.35), and the bot does not die, subject to the named pressure exceptions below.
-Each tier has its band: a named horror takes 14 to 90 seconds and costs 0.15 to 0.8 lives; one of the 17 great fights takes 35 to 170 seconds and costs 0.4 to 1 lives. Named exceptions are brown jenkin 14–120 seconds; colossus pyramids 14–110 seconds; daemon pipers 14–145 seconds; zkauba 14–130 seconds; hypnos 14–120 seconds; mother hydra 0.15–1 lives; father dagon 0.15–1 lives; ghatanothoa 35–330 seconds; nyarlathotep 35–430 seconds 0.4–1.1 lives; shub niggurath 35–250 seconds 0.4–1.1 lives; hastur 35–240 seconds; other gods 14–120 seconds; ancient ones 14–120 seconds; yog sothoth 35–400 seconds 0.4–1.1 lives; umr at tawil 0.3–1 lives; colour out of space 14–135 seconds 0.15–1 lives. Yog-Sothoth is additionally capped at 1.1 lives at its expected standing.
+Each tier has its band: a named horror takes 14 to 90 seconds and costs 0.15 to 0.8 lives; one of the 17 great fights takes 35 to 170 seconds and costs 0.4 to 1 lives. Named exceptions are brown jenkin 14–120 seconds; colossus pyramids 14–110 seconds; daemon pipers 14–145 seconds; zkauba 14–130 seconds; hypnos 14–120 seconds; mother hydra 0.15–1 lives; father dagon 0.15–1 lives; ghatanothoa 35–330 seconds; nyarlathotep 35–430 seconds 0.4–1.1 lives; shub niggurath 35–250 seconds 0.4–1.1 lives; hastur 35–240 seconds; other gods 14–120 seconds; ancient ones 14–120 seconds; yog sothoth 35–400 seconds 0.4–1.1 lives; umr at tawil 35–220 seconds 0.3–1 lives; colour out of space 14–135 seconds 0.15–1 lives. Yog-Sothoth is additionally capped at 1.1 lives at its expected standing.
 
 ## At the cap
 
@@ -133,7 +133,7 @@ The same bot, from 9 starts (6 to 14 metres off), with every level bought (30 Vi
 | 42 | Nyarlathotep | 30/30/30 | 10 | 5150 | 59 | 351 | 640 | 10 | 0.11 | 0 |
 | 43 | The Ancient Ones | 30/30/30 | 10 | 5750 | 44 | 508 | 640 | 10 | 0.16 | 0 |
 | 44 | Yog-Sothoth | 30/30/30 | 10 | 6100 | 65 | 376 | 640 | 10 | 0.12 | 0 |
-| 45 | 'Umr at-Tawil | 30/30/30 | 10 | 6350 | 59 | 478 | 640 | 10 | 0.15 | 0 |
+| 45 | 'Umr at-Tawil | 30/30/30 | 10 | 6350 | 74 | 707 | 640 | 10 | 0.22 | 0 |
 | 46 | Shub-Niggurath | 30/30/30 | 10 | 7650 | 104 | 646 | 640 | 10 | 0.20 | 0 |
 | 47 | Azathoth | 30/30/30 | 10 | 15075 | 170 | 1281 | 640 | 10 | 0.40 | 0 |
 

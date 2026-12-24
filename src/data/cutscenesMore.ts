@@ -81,6 +81,7 @@ export const MORE: Readonly<Record<string, Maker>> = {
       shot({ dur: 3, yaw: to(20, 6), dist: to(2.4, 1.9), up: to(0.75, 0.8), look: to(0.8, 0.85), fov: to(44, 36), body: true, sway: 0.1, ease: 'glide' }),
       shot({ dur: 2.4, yaw: to(-30, -14), dist: to(2.6, 2), up: to(0.2, 0.4), look: to(0.5, 0.6), fov: to(56, 48), body: true, sway: 0.2 }),
     ], [
+      { at: 0.1, does: 'arrive' }, // no one, only a length of cloth hanging in the air by its middle; then it is filled from inside, not all at once, and not as a man would fill it (tools/creatures/creatures/umr_change.py)
       { at: 0.1, fade: 'white', over: 0.5, sound: 'teleport', gain: 0.7 },
       { at: 0.7, fade: 'clear', over: 1.6, set: 'bell', gain: 0.6, pitch: 0.55 },
       { at: 3.2, set: 'choral', gain: 0.5, pitch: 0.7 },

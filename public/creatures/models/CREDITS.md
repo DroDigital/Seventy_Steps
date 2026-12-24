@@ -397,3 +397,12 @@ Universal License"; no credit is required). The author's painted frames (public/
   export 01a2a519-16b2-727c-8d51-40e7758ca8d4; none rigged by Tripo), their cutting and joining, the writing on the sheets,
   the strings, the dark over the sill, skeleton, weights, clips, blows, paint and hurt bake made in this repository
   (docs/creature_models/zann_window_thing.md).
+- `umr_at_tawil.s7m` (Phase 19c, 2026-12-24): ’Umr at-Tawil, his cloth, the sphere, one fold and a veiled head generated
+  with Tripo AI on the author's account from the sheet's prompts (text to model; cloth task
+  01a2a6d8-827e-7d02-8084-308d0bbc7f45, gen `a4`, GLB export 01a2a6da-6950-74b3-8f9e-a0f4f87bf930; sphere task
+  01a2a6d0-5ffc-7299-ab47-347b238fb13b, part `p1`, GLB export 01a2a6d2-4b34-7e1a-a331-b535dcf04b01; fold task
+  01a2a6d0-634b-75d2-b0d8-f93effca6b09, part `p1`, GLB export 01a2a6d2-28d8-757c-a4fa-64602fb22221, set twice; head task
+  01a2a6d9-2f69-73d1-aaff-5fc5f6d100a5, part `p1`, GLB export 01a2a6da-bf99-7864-be97-0eef1dfd4d6f, of which only the
+  relief of its face is read, to press the cloth; none rigged by Tripo), their cutting and joining, the nimbus, the
+  light, skeleton, weights, clips, blows, paint and hurt bake made in this repository
+  (docs/creature_models/umr_at_tawil.md).

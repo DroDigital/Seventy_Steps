@@ -214,6 +214,15 @@ export const SAMPLE_SETS = {
   zannChair: set(takes('zann_chair', 1), 0.7, [0.94, 1.02]),
   zannViol: set(takes('zann_viol', 2), 0.45, [0.94, 1.04]),
   zannSnap: set(takes('zann_snap', 2), 0.8, [0.94, 1.02]),
+  // 'Umr at-Tawil's (2026-12-24, Phase 19c; the same): "the utterances" heard under everything, "rhythmic even though" they "followed no rhythm of
+  // earth" (one take is the other's swells laid in another order and further apart), the sphere's cold hum and its waking, the cloth thrown, struck and
+  // come down over nothing (these two pitched to be heard as deep as his voice is, data/creatureSounds.ts)
+  umrPulse: set(takes('umr_pulse', 2), 0.3, [0.9, 1.02]),
+  umrHum: set(takes('umr_hum', 2), 0.32, [0.94, 1.02]),
+  umrSwing: set(takes('umr_swing', 2), 0.42, [0.84, 1.04]),
+  umrWake: set(takes('umr_wake', 2), 0.55, [0.92, 1.04]),
+  umrStruck: set(takes('umr_struck', 2), 0.6, [1.4, 1.58]),
+  umrFall: set(takes('umr_fall', 2), 0.75, [1.42, 1.58]),
   // creatures, a family to a set (round 20: data/creatureSounds.ts says whose is whose): calls, cries when struck, and dying
   troll: set(takes('troll', 3), 0.4, [0.85, 1.1]),
   beast: set(takes('beast', 4), 0.55, [0.85, 1.1]),

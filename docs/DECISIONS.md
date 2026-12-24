@@ -5825,3 +5825,62 @@ checked against the stories' texts at hplovecraft.com.
   as the lens is on his face.
 - **Nug's skin draws out into a web under a raised fist.** It does the same in its `nug_pound`: the weights of the shipped body, which this did not touch. The
   arrival keeps the fists low.
+
+## 2026-12-24: Phase 19c, ’Umr at-Tawil
+
+Decisions 8–14 of Phase 19, as accepted, asked for as “19c”. What they needed beyond their words:
+
+### The light
+
+- **One number lights him** (`render/models/modelGleam.ts`, told by the model’s meta, `gleam`). The metal, what it sheds on the cloth near it, his
+  halo at a distance and the slit of a cut all take the same brightness and colour. It beats at four rates of which none divides another. The clips
+  say only how far it is lit and how much of that beats, by the swell of a bone that carries nothing.
+- **In his second phase the ball is lit less than I first had it** (0.62, where the third stands at 0.80): at full strength it was a white disc with
+  yellow and green rings, for the palette has no brighter pale. His halo is never brighter than its own colour, and grows by less than its light.
+- **Nothing on him is a lamp but the metal, its light and the nimbus.** The cloth is painted darker than the grey it is meant to be (0x605f5d),
+  because the game’s own lights bring it up to it.
+- **In the last phase the sphere stays in the air**, lit, where the folds let go of it. His sheet has the folds fall and the light stand still, and
+  does not say what becomes of the sphere; the tale’s glow is “petrifiedly fixed”. In the fall it goes in with the light, as the sheet has it (“not
+  among them”).
+
+### The cloth
+
+- **The face is pressed through the cloth, never opened to.** A morph of the shroud draws it taut over the relief of a generated veiled head. A morph
+  only moved the skin until now, and with the old light on it a face could not be seen: one a body may now turn the light too (`BENDS`). And the folds
+  painted on the page stayed lying across it, so he turns to a second page as he looks (`gazing`, by the mechanism Hypnos’s hair has). It is kept
+  faint: seen close, by lantern.
+- **A cut closes, though his gore is `none`.** Bodies with no gore bore no mark at all; one with a light in it now does, and it shuts in 1.6 seconds.
+  It is laid on the cloth: on the capsule, where every other wound is laid, it was up to 5 cm off it, and opened in the air (found by photographing
+  it; tests/umrAtTawil.test.ts).
+- **The sphere can be struck, and is not cut.** It is metal, half a metre through, held out before him, and a cane went through it as if it were not
+  there. What meets it wounds the cloth beside it.
+- **The inside of the cloth is darkened by 0.72 and not 0.35** on a body with this light: in its creases, single points of the inside showed as black
+  specks.
+- **His outline goes on a clock of its own** (`drift`, 40 seconds, by the mechanism of Erich Zann’s sheets), so no blow snatches it back.
+- **He speaks without lips** (`speak`): “certain motions of his robe which may or may not have involved the lifting of an arm”. His words are laid on
+  the cloth by his voice’s loudness, as another’s are on its jaw.
+- **The nimbus’s tongues may cross**: it is light through light. The cloth is loose in the self-hit gate: it lies on itself, and on what is wrapped in
+  it. The measure of crossing ribbons (`formhit.py`) runs across the cores, and goes once round where nothing they ride swings, for the poses are then
+  the same.
+- **He has no step** (`AFLOAT`, `data/creatureSteps.ts`). His build is a robed man’s, whose feet are heard and leave prints; he hangs 0.3 m off the
+  floor, and nothing of him is heard on it or left in it.
+
+### His fight
+
+- **His blows are as §75 has them**, with no weight, damage or health changed. He joins `RECALIBRATED`, well over his floor of 0.541, so decision 13’s
+  point or two of damage is not needed.
+- **His fight is longer, and his band goes from 170 seconds to 220** (tests/balance.test.ts). A blow meets him where his cloth is, which is narrower
+  than the capsule he had: in twelve fights 69 of a hundred of the player’s strikes landed, where 74 did on the capsule. The table’s three are among
+  the longest of twelve such sets, so it was judged by 36:
+
+  | 36 fights each, the void waived | Seconds | Lives | The table’s three |
+  |---|---:|---:|---:|
+  | These blows, struck as a round capsule | 133 | 0.51 | 132 s, 0.57 |
+  | Struck where his cloth is | 163 | 0.70 | 219 s, 0.79 |
+  | **As built: his cloth and the sphere** | **161** | **0.71** | **206 s, 0.86** |
+
+  The mean is inside the old band and the three are not. His second phase alone lasts from 24 to 105 seconds by the draw. I did not lower his health
+  for it, because decision 13 keeps today’s; the later rebalance should know that he is the longest of the three by far.
+- **His own sounds** are twelve recordings (`public/audio/CREDITS.md`). The wail is gone and so is his last breath: he has no throat. The chant stays.
+- **His own hall was photographed only as he comes into it**: the renderer here needs minutes for a second of it. Over the void he was looked at in
+  the test arena, in his realm’s colours: the platforms’ edges can be read beside his light, and without insight there is only the dark.

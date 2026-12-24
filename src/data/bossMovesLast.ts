@@ -91,14 +91,14 @@ export const LAST_MOVES = {
     yog_maw: own('vortex', { windup: 26, active: 60, pull: { speed: 3.6, range: 14 }, follow: 'yog_maw_burst' }, 'All draws toward the gate. Run, then roll as it breaks.'),
     yog_maw_burst: link('vortex_burst', { windup: 24, radius: 4.8 }),
   },
-  umr_at_tawil: {
-    umr_veil: own('gaze', { windup: 44, active: 18 }, 'The veiled one regards you. Break its sight.'),
-    umr_step: own('teleport', { windup: 28, follow: 'umr_staff' }, 'It is beside you, the staff already thrust. Step aside as it comes.'),
-    umr_staff: link('sweep', { windup: 18, arc: [0, 0], reach: 2.2, radius: 0.5, power: 1.3 }),
-    umr_light: own('beam', { shot: 28 }, 'The light of the Gate comes down where you stand. Leave the line.'),
-    umr_arch: own('sweep_beam', { sweep: { arc: [120, -30], length: 16 } }, 'The beam sweeps from its right. Roll through it toward where it began.'),
-    umr_seals: own('eruption', { windup: 34, marks: { count: 4, ring: [3.5, 3.5], delay: 46 } }, 'The seals are marked about you, one under you. Leave the ring before it breaks.'),
-    umr_yield: own('teleport', { windup: 36 }, 'It yields, and steps away. Let it go.'),
+  umr_at_tawil: { // (2026-12-24, Phase 19c, docs/CREATURE_REVIEWS.md §75: "a large sphere or apparent sphere" he "put forward" in the staff's place, at its power and reaching as far; his light goes level out of it, and it is carried round in one fold)
+    umr_veil: own('gaze', { windup: 44, active: 18, by: 'shroud', from: 'face' }, 'The veiled one regards you. Break its sight.'),
+    umr_step: own('teleport', { windup: 28, follow: 'umr_sphere', by: 'shroud', from: 'breast' }, 'He is beside you, and the sphere is put forward, cold. Step aside as it comes.'),
+    umr_sphere: link('sweep', { windup: 18, arc: [0, 0], reach: 1.5, lunge: 0.97, radius: 0.5, power: 1.3, by: 'sphere', from: 'sphere' }),
+    umr_light: own('beam', { shot: 28, range: [5, 20], by: 'sphere', from: 'sphere' }, 'The sphere flares, and its cold light goes straight out at you. Leave the line.'),
+    umr_arch: own('sweep_beam', { range: [0, 11], sweep: { arc: [120, -30], length: 16 }, by: 'folds', from: 'sphere' }, 'The beam sweeps from its right. Roll through it toward where it began.'),
+    umr_seals: own('eruption', { windup: 34, marks: { count: 4, ring: [3.5, 3.5], delay: 46 }, by: 'sphere', from: 'sphere' }, 'The seals are marked about you, one under you. Leave the ring before it breaks.'),
+    umr_yield: own('teleport', { windup: 36, by: 'folds', from: 'breast' }, 'It yields, and steps away. Let it go.'),
   },
   ancient_ones: {
     ancients_regard: own('gaze', { active: 30 }, 'They regard you long from their pedestals. Break their sight.'),

@@ -240,4 +240,11 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     out: far('zannDraw'),
     shut: far('zannShutter', 1.1),
   },
+  umr_at_tawil: { // (Phase 19c: a deep beat out of the metal, the cold hum of the light in it, the whole cloth taken through the air, what the sphere does as it wakes and as it stops, and the chanting that "followed no rhythm of earth" while the ritual lasts; he has no step and no voice)
+    pulse: near('umrPulse'),
+    hum: near('umrHum'),
+    swing: near('umrSwing'),
+    wake: far('umrWake'),
+    chant: far('chant', 0.8),
+  },
 };

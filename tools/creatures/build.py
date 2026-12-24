@@ -254,6 +254,9 @@ def main():
     if hasattr(mod, 'BEYOND'):  # an opening on somewhere else that one of its bones carries, and what each part is to it (render/models/modelBeyond.ts)
         meta['beyond'] = mod.BEYOND
         assert set(mod.BEYOND['parts']) | {mod.BEYOND['into']} <= set(mod.PARTS), 'BEYOND names parts it has not'
+    if hasattr(mod, 'GLEAM'):  # a light it carries in a thing of its own: the bone that tells of it, the part lit from within, how big (render/models/modelGleam.ts)
+        meta['gleam'] = mod.GLEAM
+        assert mod.GLEAM['light'] in sk.names and mod.GLEAM['light'] in mod.SCALES and mod.GLEAM['part'] in mod.PARTS, 'GLEAM names what it has not'
     if hasattr(mod, 'ADRIFT'):  # what goes its own way about it, in a loop of its own on a clock of its own (render/models/modelAdrift.ts)
         meta['adrift'] = mod.ADRIFT
     if hasattr(mod, 'unseen'):  # a body never seen whole: the parts not drawn but when a clip shows them, and each clip's showings (render/models/modelShows.ts)

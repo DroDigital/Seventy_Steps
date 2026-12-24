@@ -272,7 +272,7 @@ describe('the simulation reads the picture\'s clip and frame', () => {
     const p = { x: 40.3, y: 1.1, z: 40.5 };
     expect(capsuleGap2(g, e, p, p)).toEqual(capsuleGap2(g, e, p, p));
     const g2 = createGame();
-    for (const id of ['umr_at_tawil', 'colour_out_of_space', 'rat_swarm']) { // (the Deep One has its model since 2026-12-07, the ghast and the wamp since 2026-12-21, the man-lizard since 2026-12-22, Phase 18a, Zkauba since 2026-12-23, Phase 19a: ’Umr at-Tawil has none; the other two keep the capsule by their plan)
+    for (const id of ['ancient_ones', 'colour_out_of_space', 'rat_swarm']) { // (the Deep One has its model since 2026-12-07, the ghast and the wamp since 2026-12-21, the man-lizard since 2026-12-22, Phase 18a, Zkauba since 2026-12-23, Phase 19a, ’Umr at-Tawil since 2026-12-24, Phase 19c: the Ancient Ones have none; the other two keep the capsule by their plan)
       const foe = spawnCreature(g2, id, { x: 40, z: 40, yaw: 0 })!;
       const b = g2.ecs.c.body.get(foe)!;
       expect(partsNow(g2, foe), id).toBeNull();

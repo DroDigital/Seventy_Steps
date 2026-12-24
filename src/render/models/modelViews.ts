@@ -32,6 +32,7 @@ import { worldUniforms } from '../worldMaterial';
 import { createFurState, type FurState } from './colossusFur';
 import { createModelBatch, type ModelBatch } from './modelBatch';
 import { createAdrift } from './modelAdrift';
+import { gleamOf, layGleam, type Shine } from './modelGleam';
 import type { CreatureModel } from './modelFormat';
 import { createModelGlimpses } from './modelGlimpse';
 import { loadedModel, loadedModels } from './modelLoad';
@@ -106,6 +107,7 @@ export interface ModelViews {
 interface Body { fur?: FurState; player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; shown?: Float32Array; caps?: Float32Array; gaze?: { x: number; y: number; z: number }[]; head?: { x: number; y: number; z: number }; eyes?: { x: number; y: number; z: number }; swarm?: SwarmBody; press?: Press; fell?: { input: PlayInput; place: Placement } }
 const HEAD = new Float32Array(16); // a row's first four texels, as the body being drawn has them
 const LIT = new Float32Array(3); // the colour of a light it carries, as far as that light burns now
+const SHINE: Shine = { rgb: [0, 0, 0], level: 0 }; // and what the light in a body is now (modelGleam.ts)
 
 export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number, reach?: number) => void, blood?: Blood): ModelViews {
   const batches = new Map<string, ModelBatch>();
@@ -325,6 +327,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       if (!s) scratch.set(model, (s = createScratch(model.bones.length)));
       if (mats.length < model.bones.length * 12) mats = new Float32Array(model.bones.length * 12);
       const far = FAR_READ[model.id]?.halos; // a model's own lights that carry far off (data/creatureFx.ts FAR_READ)
+      const gleam = gleamOf(model); // a light it carries in a thing of its own (modelGleam.ts): its halo is of the colour and the brightness the light has now
       const glint = far ? far.rgb : key in MODEL_EYES ? MODEL_EYES[key] : REVIEWED_GLINTS[key]; // (its tale's eyes over its frames', data/creatureFx.ts)
       const prefix = far?.prefix ?? 'eye';
       /** Its eyes (or its lights) look out of the dark as the investigator nears, and out of a mist once it has seen them: those of a head toward the lens. */
@@ -343,10 +346,10 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
             halo(ex, ey, ez, 0.03 * size, glint, 1, d.look, d.out, FAR_READ[model.id]?.marks);
             continue;
           }
-          const lit = sizeOf(mats, 0, anchor.bone) / size; // a light is as wide and as bright as its bone leaves it: a lamp not yet lit has none
+          const lit = gleam ? SHINE.level : sizeOf(mats, 0, anchor.bone) / size; // a light is as wide and as bright as its bone leaves it: a lamp not yet lit has none
           if (lit < 0.05) continue;
-          for (let c = 0; c < 3; c++) LIT[c] = glint[c] * Math.min(1, lit);
-          halo(ex, ey, ez, far.size * size * lit, LIT, 1, d.look, d.out, FAR_READ[model.id].marks);
+          for (let c = 0; c < 3; c++) LIT[c] = gleam ? SHINE.rgb[c] / Math.max(1, SHINE.level) : glint[c] * Math.min(1, lit); // (never past its own colour: a pale light over-bright rings yellow in the palette)
+          halo(ex, ey, ez, far.size * size * (gleam ? Math.sqrt(lit) : lit), LIT, 1, d.look, d.out, FAR_READ[model.id].marks);
         }
       };
       if (body.swarm && spec) { // its members, each a row (modelSwarmViews.ts)
@@ -379,6 +382,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const struck = isForm(model) ? null : gore.body(d.id, model); // (a form is not struck: steel goes through it)
       boneMatrices(model, struck ? gore.flinch(struck, model, pose, place.yaw, dt) : pose, place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)
       skinTexels(model, s, place, rows, o + SKIN_HEADER * 4);
+      if (gleam) layGleam(gleam, mats, rows, o, scale, time, SHINE);
       if (!__DEMO__) batch.fur?.(row, lod, body.fur ??= createFurState(model.bones.length), s.wp, dt, scale);
       MODEL_STEPS.own.add(d.id);
       if (kind === 'carried') layContacts(model, heard, mats, { id: d.id, yaw: place.yaw, scale, time }); // a hand, a hoof or a foot come down: its print, its dust, its ring on the water and its sound are there (modelSteps.ts)

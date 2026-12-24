@@ -106,6 +106,8 @@ export const DEEP_DEATHS: Readonly<Record<string, BossDeath>> = {
   umr_at_tawil: {
     lore: 'Through the Gates of the Silver Key: \'Umr at-Tawil, the Prolonged of Life, the Guide, a shape veiled before the Ultimate Gate. The veil falls back over nothing (what stood behind it was never there to strike), and its empty folds settle to the floor in the light of the Gate.',
     body: { order: 'centre', motion: 'sink', rim: [0.92, 0.86, 0.66], lit: true },
+    modelMove: {}, // (its own clip lets the cloth down over nothing and lays its folds on the floor: only then does it go)
+    modelFrom: 0.72,
     cues: [{ at: 0.05, light: [0.95, 0.88, 0.66], strength: 1.6, range: 12, seconds: 2 }, { at: 0.05, set: 'choral', gain: 0.6, pitch: 1.2 }, { at: 0.1, until: 0.6, stream: 'gate_motes', n: 30 }],
   },
   ancient_ones: {

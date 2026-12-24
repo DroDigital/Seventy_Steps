@@ -22,7 +22,8 @@ import { createWorldMaterial } from '../worldMaterial';
 import { formOf, hasVeils, isForm, veilPage, type FormLaid } from './formRibbons';
 import type { CreatureModel, ModelLod } from './modelFormat';
 import { beyondOf, beyondVerts, type Beyond } from './modelBeyond';
-import { MORPHS_OWN, morphNames, morphOffsets, morphShades, morphTexels, morphTurn } from './modelMorphs';
+import { gleamOf, gleamVerts, type Gleam } from './modelGleam';
+import { MORPHS_OWN, morphBend, morphNames, morphOffsets, morphShades, morphTexels, morphTurn } from './modelMorphs';
 import { swells } from './modelPose';
 import { partJoints } from './modelParts';
 import { MODELS, type ModelFilter } from './modelSwitch';
@@ -43,7 +44,7 @@ export interface ModelBatch {
   readonly triangles: number;
 }
 
-function geometryOf(lod: ModelLod, capacity: number, morphs: readonly Float32Array[], morphAt = -1, beyond: Beyond | null = null): { geo: THREE.InstancedBufferGeometry; row: THREE.InstancedBufferAttribute } {
+function geometryOf(lod: ModelLod, capacity: number, morphs: readonly Float32Array[], morphAt = -1, beyond: Beyond | null = null, gleam: Gleam | null = null): { geo: THREE.InstancedBufferGeometry; row: THREE.InstancedBufferAttribute } {
   const geo = new THREE.InstancedBufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(lod.pos, 3));
   geo.setAttribute('normal', new THREE.BufferAttribute(lod.nrm, 4, true));
@@ -55,6 +56,7 @@ function geometryOf(lod: ModelLod, capacity: number, morphs: readonly Float32Arr
   geo.setAttribute('aSkinWeight', new THREE.BufferAttribute(lod.weights, 4, true));
   geo.setAttribute('aPart', new THREE.BufferAttribute(lod.part, 1, false));
   if (beyond) geo.setAttribute('aBeyond', new THREE.BufferAttribute(beyondVerts(beyond, lod.part), 1, false)); // what its part is to the opening it carries (shaders/beyond.ts)
+  if (gleam) geo.setAttribute('aGleam', new THREE.BufferAttribute(gleamVerts(gleam, lod.part), 1, false)); // what is lit from within (shaders/gleam.ts)
   morphs.slice(0, MORPHS_OWN).forEach((m, i) => geo.setAttribute(`aMorph${i}`, new THREE.BufferAttribute(m, 3))); // a soft body's (shaders/skin.ts SKIN_MORPHS: four, the absent ones none)
   for (let i = morphs.length; morphs.length > 0 && i < MORPHS_OWN; i++) geo.setAttribute(`aMorph${i}`, new THREE.BufferAttribute(new Float32Array(lod.verts * 3), 3));
   if (morphAt >= 0) geo.setAttribute('aMorphAt', new THREE.BufferAttribute(Float32Array.from({ length: lod.verts }, (_, v) => morphAt + v), 1)); // its texels in the morphs past the fourth (SKIN_MORPHS_MORE)
@@ -97,6 +99,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     return j ? new THREE.Vector4(j.at[0], j.at[1], j.at[2], j.bone) : new THREE.Vector4();
   });
   const beyond = beyondOf(model);
+  const gleam = gleamOf(model);
   const opening: Record<string, THREE.IUniform> = beyond ? {
     uBeyondAt: { value: new THREE.Vector4(beyond.at, beyond.frame, beyond.deep, 0) },
     uBeyondRect: { value: new THREE.Vector4(...beyond.outline) },
@@ -125,6 +128,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
       m.defines = { ...m.defines, SKIN_BEYOND: '' };
       Object.assign(m.uniforms, opening);
     }
+    if (gleam) m.defines = { ...m.defines, SKIN_GLEAM: '' }; // a light carried in a thing of its own (shaders/gleam.ts)
     if (swells(model)) m.defines = { ...m.defines, SKIN_SCALES: '' }; // (its rows' bones are four texels: a veil reads them as the body does)
     return m;
   };
@@ -150,6 +154,8 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     material.defines = { ...material.defines, SKIN_SHADE: '' };
     material.uniforms.uMorphShade = { value: new THREE.Vector4(...shades) };
   }
+  const bend = morphBend(model, 0);
+  if (bend) material.defines = { ...material.defines, SKIN_BEND: String(bend.morph) };
   const turn = morphTurn(model);
   if (turn) { // a second page one of its morphs turns the skin to (shaders/skin.ts SKIN_FRAG_TURN)
     material.defines = { ...material.defines, SKIN_TURN: String(turn.morph) };
@@ -166,8 +172,9 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     defines: { ...morphed, ...(beyond && { SKIN_BEYOND: '' }) },
   });
   const level = (lod: ModelLod, i: number, ribbons: FormLaid | null, m: THREE.ShaderMaterial) => {
-    const { geo, row } = geometryOf(lod, capacity, ribbons ? [] : soft[i], !ribbons && more ? more.start[i] : -1, beyond);
+    const { geo, row } = geometryOf(lod, capacity, ribbons ? [] : soft[i], !ribbons && more ? more.start[i] : -1, beyond, gleam);
     if (ribbons) geo.setAttribute('aForm', new THREE.BufferAttribute(ribbons.form, 3));
+    if (!ribbons && bend) geo.setAttribute('aBend', new THREE.BufferAttribute(morphBend(model, i)!.turns, 3)); // a shape pressed in it is lit as one (shaders/skin.ts SKIN_BEND)
     const mesh = new THREE.Mesh(geo, m);
     mesh.frustumCulled = false; // (the bones place it: its own box says nothing of where it is)
     mesh.name = `creature:${model.id}:${skin}`;

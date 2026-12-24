@@ -511,6 +511,17 @@ New work adds its line here, not to CLAUDE.md.
   `_veils` strings and smoke, `_solve` channels into bones, `_kit` how it stands and what never rests, `_life`, `_blows`,
   `_change` its arrival and his coming, `_fall`, `_window_thing_paint`; `tools/creatures/pieces.py`, loading what Tripo made, for
   it and for Zkauba. `src/data/hurt/shapes/zann_window_thing.ts`; tests/zannWindow.test.ts.
+- 2026-12-24, Phase 19c, ’Umr at-Tawil: his reshaped blows in `data/bossMovesLast.ts`; his sounds, `public/audio/sfx/umr_*`
+  (`samples.ts`, `creatureSounds.ts`, `creatureFoley.ts`). A light in a thing a body carries, for any whose model’s meta names
+  one (`gleam`): `src/render/models/modelGleam.ts` (how it beats, its colour, where it is, and a cut that closes on it, laid
+  on the cloth itself), `src/render/shaders/gleam.ts` (the metal, what it sheds on the cloth, the slit). A morph that turns
+  the light on the skin it moves (`BENDS`, `tools/creatures/morphs.py`): `morphBend`, `render/models/modelMorphs.ts`. Bodies
+  that never set a foot down though their build has feet: `AFLOAT`, `data/creatureSteps.ts`, read by `render/traceless.ts`.
+  His model, `tools/creatures/creatures/umr_*.py`: `umr_at_tawil` his table, `_rig` the 122 bones, `_whole` cloth, folds,
+  sphere and the face pressed into it, `_veils` the nimbus, `_solve` channels into bones, `_kit` how he hangs and what never
+  rests, `_life` (and `drift`, the outline that will not stay), `_blows`, `_change` his arrival and both changes, `_heap` and
+  `_fall` the cloth come down, `_at_tawil_paint` his two pages. `src/data/hurt/shapes/umr_at_tawil.ts`;
+  tests/umrAtTawil.test.ts.
 - 2026-12-22, Phase 18 on paper, Yuggoth. [The review](CREATURE_REVIEWS.md#phase-18-decisions) covers §§69–72, the movesets
   of the man-lizard and the Yekubian and the attack tables of Rhan-Tegoth and Hastur. The sheets are
   `docs/creature_models/{venusian_man_lizard,yekubian,rhan_tegoth,hastur}.md`.

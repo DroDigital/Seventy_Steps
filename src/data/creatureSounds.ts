@@ -346,7 +346,9 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   daemon_pipers: s(undefined, 'gust', 'bat', 'dieBreath', 0.8, 0.9),
   other_gods: s('choral', 'wail', 'shriek', 'dieBig', 0.72, 0.82),
   yog_sothoth: s('choral', 'rumble', 'chant', 'dieBig', 0.5, 0.6),
-  umr_at_tawil: s('chant', 'choral', 'wail', 'dieBreath', 0.5, 0.6),
+  // (2026-12-24, Phase 19c: he has no throat to cry with or to breathe his last: the cloth is heard, cut and then come down over nothing; the chanting,
+  // "no sound" of a voice, stays, and his own half-rhythm goes under it in his clips, data/creatureFoley.ts)
+  umr_at_tawil: s('chant', 'choral', 'umrStruck', 'umrFall', 0.5, 0.6),
   ancient_ones: s('choral', 'chant', 'whisper', 'dieBreath', 0.48, 0.56),
   shub_niggurath: s('whale', 'troll', 'slime', 'dieSlime', 0.42, 0.5, { tentacle_burst: 'slime' }),
   nyarlathotep: s('laugh', 'choral', 'shriek', 'dieBig', 0.5, 0.6),

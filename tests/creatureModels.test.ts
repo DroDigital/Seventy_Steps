@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { bodyOf } from '../src/data/bodies';
 import { BREATH, FAR_READ } from '../src/data/creatureFx';
-import { FEET, OWN_STEP } from '../src/data/creatureSteps';
+import { AFLOAT, FEET, OWN_STEP } from '../src/data/creatureSteps';
 import { ENTITIES, variantOf } from '../src/data/registry';
 import type { EntityDef } from '../src/data/schema';
 import { adriftOf } from '../src/render/models/modelAdrift';
@@ -37,7 +37,7 @@ const models = new Map(withModel.map((d) => [d.id, read(d.model!.asset)]));
 const horror = (d: EntityDef): boolean => !!d.bossScript || !!d.assembly || d.tier === 'named';
 const LEGLESS_SWARMS = new Set(['child_of_yig']); // (2026-12-18, Phase 15b: young rattlers, "no footfalls or prints", docs/creature_models/child_of_yig.md)
 const footless = (id: string): boolean => { // afloat: no step, no print (data/creatureSteps.ts); a swarm's members have feet of their own, but for a knot of snakes
-  if (LEGLESS_SWARMS.has(id)) return true;
+  if (LEGLESS_SWARMS.has(id) || AFLOAT.has(id)) return true;
   const d = withModel.find((e) => e.id === id);
   const look = d?.sprite;
   const still = !!d && toCombatant(d).brain?.params.mobile === false; // (2026-12-14, raised for every creature: one that never leaves its place, seated or rooted, never steps: the Whisperer in its chair)

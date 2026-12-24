@@ -16,6 +16,7 @@ import { SHADOW_GLSL } from './shadow';
 import { FORM_FRAG, FORM_VERT } from './formRibbon';
 import { SKIN_FRAG_APPLY, SKIN_FRAG_HEAD, SKIN_FRAG_LINED, SKIN_FRAG_TURN, SKIN_VERT } from './skin';
 import { BEYOND_FRAG, BEYOND_FRAG_GATE, BEYOND_VERT, BEYOND_VERT_LAID } from './beyond';
+import { GLEAM_FRAG, GLEAM_VERT, GLEAM_VERT_LAID } from './gleam';
 import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT } from './figureSkin';
 import { CARVED_FRAG, EMBER_FRAG, EMBER_FRAG_HEAD, EMBER_VERT, EMBER_VERT_HEAD } from './emberLight';
 import { FIGURE_STONE_FRAG, FIGURE_STONE_HEAD, FIGURE_STONE_LIT } from './figureStone';
@@ -75,6 +76,7 @@ ${FOLIAGE_VERT}
 #ifdef CREATURE_MODEL
 ${SKIN_VERT}
 ${BEYOND_VERT}
+${GLEAM_VERT}
 #endif
 #ifdef FIGURE_SKIN
 ${FIGURE_SKIN_VERT}
@@ -117,7 +119,7 @@ ${FIGURE_SKIN_PLACE} // 2026-12-06: the investigator and the people, one skin on
   wn = normalize(mat3(modelMatrix * instanceMatrix) * normal);
 #endif
   vWorld = wp.xyz;
-${BEYOND_VERT_LAID}  float gusted = 0.0; // the gust on this point (shaders/wind.ts), which a bowed leaf or blade shows as a sheen
+${BEYOND_VERT_LAID}${GLEAM_VERT_LAID}  float gusted = 0.0; // the gust on this point (shaders/wind.ts), which a bowed leaf or blade shows as a sheen
 #ifdef PANES
   vPane = aPane;
   vPaneUv = aPaneUv;
@@ -283,6 +285,7 @@ ${SPRITE_GRADE_GLSL}
 ${WADE_GLSL}
 ${SKIN_FRAG_TURN}
 ${BEYOND_FRAG}
+${GLEAM_FRAG}
 #ifdef CREATURE_FORM
 ${FORM_FRAG}
 #endif
@@ -523,6 +526,9 @@ ${SKIN_FRAG_APPLY}
 #endif
 #ifdef CREATURE_FORM
   col = mix(col, tex4.rgb * 1.2, tex4.a); // its own light keeps at any distance: where a face would be, and its fingertips
+#endif
+#ifdef SKIN_GLEAM
+  col = gleamed(col, tex, lit, n, toEye); // the light in a thing it carries (shaders/gleam.ts)
 #endif
 #ifdef SKIN_BEYOND
   col = beyondColour(col, tex4); // an opening on somewhere else, and what stands in it (shaders/beyond.ts)

@@ -166,6 +166,9 @@ def form_block(blob: s7m.Blob, sk, ribs, parts, extra):
     return {'version': 1, 'ribbons': layers, **extra}
 
 
+_BODIES = {}
+
+
 def posed_points(sk, ribs, rot, pos):
     """Every ribbon's points as the shader poses them (dual quaternions, selfhit.py's), for one frame's bones."""
     import selfhit
@@ -173,7 +176,9 @@ def posed_points(sk, ribs, rot, pos):
     q, d = selfhit.dual_quats(sk, rot, pos)
     out = []
     for r in ribs:
-        p, tris, bi, bw, _, _ = extrude(r)
-        body = SimpleNamespace(rest=p, bi=np.array([[sk.index(b) for b in row] for row in bi]), bw=bw)
+        if r.name not in _BODIES or _BODIES[r.name][0] is not r:  # (a ribbon's points at rest, made once: this is asked for on every frame of every clip)
+            p, tris, bi, bw, _, _ = extrude(r)
+            _BODIES[r.name] = (r, SimpleNamespace(rest=p, bi=np.array([[sk.index(b) for b in row] for row in bi]), bw=bw), tris)
+        _, body, tris = _BODIES[r.name]
         out.append((selfhit.skin(body, q, d), tris))
     return out

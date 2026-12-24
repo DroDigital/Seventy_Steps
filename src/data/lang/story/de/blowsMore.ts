@@ -220,8 +220,8 @@ export const DE_BLOWSMORE: StoryTable = {
   },
   umr_at_tawil: {
     "The veiled one regards you. Break its sight.": "Der Verhüllte betrachtet euch. Brecht seine Sicht.",
-    "It is beside you, the staff already thrust. Step aside as it comes.": "Er ist neben euch, der Stab schon gestoßen. Tretet beiseite, wenn er kommt.",
-    "The light of the Gate comes down where you stand. Leave the line.": "Das Licht des Tores kommt herab, wo ihr steht. Verlasst die Bahn.",
+    "He is beside you, and the sphere is put forward, cold. Step aside as it comes.": "Er ist neben euch, und die Kugel wird vorgestreckt, kalt. Tretet beiseite, wenn sie kommt.",
+    "The sphere flares, and its cold light goes straight out at you. Leave the line.": "Die Kugel flammt auf, und ihr kaltes Licht fährt geradewegs auf euch zu. Verlasst die Bahn.",
     "The beam sweeps from its right. Roll through it toward where it began.": "Der Strahl fegt von seiner Rechten. Rollt hindurch, dorthin, wo er begann.",
     "The seals are marked about you, one under you. Leave the ring before it breaks.": "Die Siegel sind um euch markiert, eines unter euch. Verlasst den Ring, bevor er bricht.",
     "It yields, and steps away. Let it go.": "Er gibt nach und tritt beiseite. Lasst ihn gehen.",

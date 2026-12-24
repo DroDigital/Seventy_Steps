@@ -4493,8 +4493,8 @@ thresholds.
 
 - **Decision**: `"Accept all fourteen decisions as written and start Phase 19a"`: all fourteen recommendations above are
   adopted as written, and the work goes in the three groups of decision 14. **19a** (`zkauba`, both bodies and the clock) is
-  built. **19b** (`zann_window_thing`, the window and Erich Zann, asked for the same evening) is built. 19c waits to be asked
-  for; until then ’Umr at-Tawil keeps his sprite, blows, note and lessons.
+  built. **19b** (`zann_window_thing`, the window and Erich Zann, asked for the same evening) is built. **19c**
+  (`umr_at_tawil`, asked for on 2026-12-24) is built, and Phase 19 with it.
 
 ## Phase 19 sources
 
