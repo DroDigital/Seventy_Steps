@@ -30,12 +30,12 @@ export function createShopMenu(g: Game): ShopMenu {
       const c = carried(g, id);
       const ok = canBuy(g, id);
       const why = left === 0 ? t('shop.soldOut') : !hasRoom(g, id) ? t('shop.noRoom') : t('shop.noEchoes');
-      const name = nameOf(id);
+      const ware = nameOf(id);
       return {
         kicker: story(name),
-        title: name,
+        title: ware,
         subtitle: left === 0 ? t('shop.soldOutChip') : left !== undefined ? t('shop.left', { n: left }) : t('sign.echoes', { n: priceOf(g, id) }),
-        bars: c ? [{ label: name, before: c.have, after: Math.min(c.most, c.have + (ok ? grantOf(id) : 0)), max: c.most, color: BAR_COLOR.might }] : undefined,
+        bars: c ? [{ label: ware, before: c.have, after: Math.min(c.most, c.have + (ok ? grantOf(id) : 0)), max: c.most, color: BAR_COLOR.might }] : undefined,
         note: fill(isSalt(id) ? saltNote(g, id) : story(w.note)),
         warning: ok ? undefined : why,
       };
