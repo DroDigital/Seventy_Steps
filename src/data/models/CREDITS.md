@@ -11,7 +11,7 @@ They were made again for the game by `tools/models/bake_models.py`: each model w
 ## Graveyard Kit 5.0
 https://kenney.nl/assets/graveyard-kit
 
-`crypt_small`, `grave_cross`, `grave_round`, `grave_wide`, `grave_broken`, `cross`, `cross_wood`, `coffin`, `altar_stone`, `column`, `urn`, `iron_fence`, `iron_fence_broken`, `iron_gate`, `lightpost`, `pine_crooked`, `rocks_tall`, `candles`, `bench`, `lantern`, `skeleton`, `hay_bale`, `shovel_dirt`, `chalice`, `bowl`
+`crypt_small`, `grave_cross`, `grave_round`, `grave_wide`, `grave_broken`, `cross`, `cross_wood`, `coffin`, `altar_stone`, `column`, `urn`, `iron_fence`, `iron_fence_broken`, `iron_gate`, `lightpost`, `rocks_tall`, `candles`, `bench`, `lantern`, `hay_bale`, `shovel_dirt`, `chalice`, `bowl`
 
 ## Nature Kit
 https://kenney.nl/assets/nature-kit
@@ -57,12 +57,12 @@ By chilly_durango, https://chilly-durango.itch.io/medieval-building-parts, licen
 ## Pack 02 — Nature Kit
 By Kenney, https://kenney.nl/assets/nature-kit, licensed CC0 1.0.
 
-`nt_menhir_a`, `nt_menhir_b`, `nt_menhir_c`, `nt_menhir_d`, `nt_stone_flat`, `nt_canoe`, `nt_log`, `nt_stump`, `nt_reed`, `nt_lily`, `nt_bush`
+`nt_menhir_a`, `nt_menhir_b`, `nt_menhir_c`, `nt_menhir_d`, `nt_stone_flat`, `nt_canoe`, `nt_log`, `nt_stump`, `nt_reed`, `nt_lily`
 
 ## Pack 03 — Ultimate Stylized Nature
 By Quaternius, https://quaternius.com/packs/ultimatestylizednature.html, licensed CC0 1.0.
 
-`st_maple_3`, `st_rock_1`, `st_rock_3`, `st_rock_4`, `st_rock_5`
+`st_rock_1`, `st_rock_3`, `st_rock_4`, `st_rock_5`
 
 ## Pack 04 — 3D Retro Shacks Shanties Sheds & Gantries
 By chilly_durango, https://chilly-durango.itch.io/3dretroshacks, licensed CC0 1.0.
@@ -72,7 +72,7 @@ By chilly_durango, https://chilly-durango.itch.io/3dretroshacks, licensed CC0 1.
 ## Pack 05 — PSX Style Modular Low Poly Graveyard — Free Edition
 By BlenderVoyage, https://blendervoyage.itch.io/psx-style-low-poly-modular-graveyard, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); modified as above.
 
-`gy_wall`, `gy_pillar`, `gy_rail`, `gy_stone_1`, `gy_stone_4`, `gy_stone_7`, `gy_coffin`, `gy_coffin_lid`, `gy_grave`, `gy_tree_1`, `gy_tree_2`, `gy_flag`
+`gy_wall`, `gy_pillar`, `gy_rail`, `gy_stone_1`, `gy_stone_4`, `gy_stone_7`, `gy_coffin`, `gy_coffin_lid`, `gy_grave`, `gy_flag`
 
 ## Pack 06 — PSX Style Low Poly Modular Castle
 By BlenderVoyage, https://blendervoyage.itch.io/psx-style-modular-castle, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); modified as above.
@@ -220,7 +220,7 @@ The `wk_*` models of the `web` set (`webIndex.ts` + `webPack.ts`, baked from `to
 ## Web source kenney — Kenney's kits
 https://kenney.nl/assets (Graveyard Kit, Space Kit, Nature Kit, Tower Defense Kit, Mini Arena, City Kit (Industrial)), **CC0 1.0**.
 
-`wk_coffin` (coffin-old), `wk_crypt` (crypt-large), `wk_skeleton` (character-skeleton), `wk_cross` (gravestone-cross-large), `wk_keeper` (character-keeper), `wk_meteor` (meteor_detailed), `wk_crater` (craterLarge), `wk_crystals` (rock_crystalsLargeA), `wk_crystal` (detail-crystal-large), `wk_mushroom_a`, `wk_mushroom_b` (mushroom_redTall, mushroom_tanTall), `wk_statue` (mini-arena statue), `wk_generator` (machine_generatorLarge), `wk_pipe_ring` (pipe_ringHigh), `wk_tank` (detail-tank-large). Changes: welded and flattened to the game's faces, sized in metres, a figure's separate parts made one.
+`wk_coffin` (coffin-old), `wk_crypt` (crypt-large), `wk_cross` (gravestone-cross-large), `wk_keeper` (character-keeper), `wk_meteor` (meteor_detailed), `wk_crater` (craterLarge), `wk_crystals` (rock_crystalsLargeA), `wk_crystal` (detail-crystal-large), `wk_mushroom_a`, `wk_mushroom_b` (mushroom_redTall, mushroom_tanTall), `wk_statue` (mini-arena statue), `wk_generator` (machine_generatorLarge), `wk_pipe_ring` (pipe_ringHigh), `wk_tank` (detail-tank-large). Changes: welded and flattened to the game's faces, sized in metres, a figure's separate parts made one.
 
 ## Web source quaternius — Quaternius's packs on OpenGameArt
 https://opengameart.org/users/quaternius (Ultimate Space Kit, Modular Dungeon, Medieval Village Pack), **CC0 1.0**.
@@ -300,14 +300,14 @@ By RotoPoly, https://rotopoly.itch.io/sewers-modular-assets, CC0 1.0: credited f
 `sw_pipe_big`, `sw_pipe_huge`, `sw_grille`, `sw_bars`, `sw_support`, `sw_rubble`
 
 ## Pack 44 — Kyle's Mushroom Pack
-By Kyle Fuji, https://kyle-fuji.itch.io/kyles-mushroom-pack, CC0 1.0: credited for provenance. Changes: five mushrooms (a turkey tail, a reishi, a blue oyster, a morel, a lantern mushroom) grown to the height of a knee and more and tinted by each place.
+By Kyle Fuji, https://kyle-fuji.itch.io/kyles-mushroom-pack, CC0 1.0: credited for provenance. Changes: four mushrooms (a turkey tail, a reishi, a blue oyster, a morel) grown to the height of a knee and more and tinted by each place.
 
-`mu_bracket`, `mu_reishi`, `mu_oyster`, `mu_morel`, `mu_lantern`
+`mu_bracket`, `mu_reishi`, `mu_oyster`, `mu_morel`
 
 ## Pack 45 — Poly Haven
-'Ornate Mirror 01', 'Modular Industrial Pipes 01', 'Old Military Compressor', 'Wine Bottles 01' and 'Pine Roots', https://polyhaven.com, CC0 1.0: credited for provenance. Changes: each reduced hard (the mirror to 1,100 faces, the pipes to 2,500, the compressor to 700, the roots to 2,800), the bottle taken singly with its label left out and its glass, wine and cork given the classes of glassware, liquid and wood, the mirror's glass made a mirror, the compressor's gauge glass made glass, scaled and given colliders where they stand in the way.
+'Ornate Mirror 01', 'Old Military Compressor', 'Wine Bottles 01' and 'Pine Roots', https://polyhaven.com, CC0 1.0: credited for provenance. Changes: each reduced hard (the mirror to 1,100 faces, the compressor to 700, the roots to 2,800), the bottle taken singly with its label left out and its glass, wine and cork given the classes of glassware, liquid and wood, the mirror's glass made a mirror, the compressor's gauge glass made glass, scaled and given colliders where they stand in the way.
 
-`ph_mirror`, `ph_pipes`, `ph_compressor`, `ph_bottle`, `ph_roots`
+`ph_mirror`, `ph_compressor`, `ph_bottle`, `ph_roots`
 
 ## Pack 46 — Lab Assets
 By MilkAndBanana, https://opengameart.org/content/lab-assets, CC0 1.0: credited for provenance. Changes: a retort, a Florence flask, a round-bottomed flask, a reagent bottle, a ring stand, a Bunsen burner and a microscope taken singly (none of the counters, electronics or safety gear), their glass tinted amber and grey, scaled.
@@ -354,11 +354,10 @@ This work is based on "Bust of Apollo" (https://sketchfab.com/3d-models/bust-of-
 
 `ba_bust`
 
-## Flames, smoke and surface patterns (round 79)
+## Flames and smoke (round 79)
 
 - **Pixel flames.** 'Fire' by ZomBCool, https://opengameart.org/content/fire-0, CC0 1.0: credited for provenance. Changes: its four frames of `fire_3.gif` reduced to a heat mask and a coverage mask (`tools/flames/bake_flames.py`, `src/data/flameAtlas.ts`) and coloured in code (`src/render/flames.ts`).
 - **Smoke puffs.** 'Smoke Particles' by Kenney (Kenney Vleugels), https://kenney.nl/assets/smoke-particles, CC0 1.0: credited for provenance. Changes: four of the white puffs reduced to 24 x 24 coverage masks, in the same atlas.
-- **PS1 surface patterns.** The 64 x 64 textures `TEX_Wall_03`, `TEX_Ground_04` and `TEX_Planks_01` of Pack 40 (Goblinatron's PSX Dungeon, https://goblinatron.itch.io/psx-dungeon, licensed CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Changes: reduced to each texel's brightness against the texture's own average (`tools/psx/bake_psx_textures.py`, `src/data/psxDetail.ts`), laid over the world's procedural stone, flagstone and plank textures (`src/render/textures.ts`) and coloured by the realms' grades.
 
 ## Particle marks (round 90, the quiet blows)
 

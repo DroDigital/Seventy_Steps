@@ -28,7 +28,7 @@ import type { GameAudio } from './audio/gameAudio';
 import { burst } from './cinemaBursts';
 import { fogKeeper } from './cinemaFog';
 import { advanceScene, beatsBetween, frameOf, holdOf, keepGrain, sceneLength, shotAt, tremor, type Anchor } from './cinemaPlan';
-import { closeHand, noteScene, openHand, resetHand } from './finalePose';
+import { closeHand, noteScene, openHand, raiseHand, resetHand } from './finalePose';
 import type { Particles } from './particles';
 
 const GRACE = 0.6; // seconds before a key skips (the one that began it is not a skip)
@@ -163,7 +163,8 @@ export function createCinema(g: Game, ui: CinemaUi, audio: GameAudio, particles:
       const s = g.overworld && signPlace(r.cast.sign ?? g.overworld.sign);
       if (s) g.player.kneeling = { x: s.x, z: s.z };
     }
-    if (b.hand === 'close') closeHand();
+    if (b.hand === 'raise') raiseHand();
+    else if (b.hand === 'close') closeHand();
     else if (b.hand === 'open') openHand();
     if (b.burst) {
       const at = anchorOf(b.burst.on, 1);
@@ -206,7 +207,7 @@ export function createCinema(g: Game, ui: CinemaUi, audio: GameAudio, particles:
     audio.holdVoice?.(false); // after the stop, so a paused line is not started again
     resetHand();
     ui.hint(false);
-    ui.clear(0.8);
+    ui.clear(0.8, skipped); // (a scene that ran its length leaves its words up for the time they were given)
     if (skipped && !r.scene.shut) ui.fade('clear', 0.5);
     r.resolve();
     if (r.scene.shut) queueMicrotask(() => ui.wipe()); // the ending's card comes up first, out of the black
@@ -233,6 +234,7 @@ export function createCinema(g: Game, ui: CinemaUi, audio: GameAudio, particles:
     ui.ask?.(null);
     run.skipAt = run.t;
     ui.hint(false);
+    ui.hush?.(); // its words go as the dark comes, not lit upon it
     ui.fade('black', SKIP_FADE);
   };
 
@@ -248,6 +250,7 @@ export function createCinema(g: Game, ui: CinemaUi, audio: GameAudio, particles:
     },
     true,
   );
+  for (const end of ['Died', 'Fell'] as const) g.events.on(end, (e: { entity?: Entity }) => void (!run && (e.entity ?? g.player.id) === g.player.id && ui.hush?.())); // UNMADE stands alone
   document.addEventListener('pointerlockchange', () => document.pointerLockElement === null && skip()); // Esc lets the mouse go: that is a skip too
 
   return {

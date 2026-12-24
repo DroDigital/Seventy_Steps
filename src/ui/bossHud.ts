@@ -1,7 +1,7 @@
 /**
  * The HUD's boss half (spec §3E): a bar for each boss fighting the investigator (its name, its
- * health, ticks where its later phases begin, and its signature's line), the gaze and petrification buildups above the
- * vitals while they grow, a flash when time skips or the room rewires, Hastur's name flickering
+ * health, ticks where its later phases begin, and its signature's line), the gaze and petrification buildups under the
+ * vitals' rows while they grow, a flash when time skips or the room rewires, Hastur's name flickering
  * across the screen, a set piece's titles, and notices for what the hooks and signatures do (body
  * theft, a full gaze, stone, the powder, the lamps).
  */
@@ -11,7 +11,8 @@ import { engagedFights } from '../systems/bossFight';
 import type { Game } from '../systems/components';
 import { hooksOf } from '../systems/reality';
 import { SIGNATURES } from '../systems/signatures';
-import { bar, BLOOD, BONE, el, percent, setStyle, setText } from './hudKit';
+import { BONE, el, GOLD, percent, setStyle, setText } from './hudKit';
+import { gauge } from './gauges';
 import { createTally } from './damageTally';
 import { fill as buttons } from './glyphs';
 
@@ -23,28 +24,31 @@ export interface BossHud {
   update(): void;
 }
 
-export function createBossHud(g: Game, root: HTMLElement, say: (text: string) => void, show: (title: string) => void): BossHud {
-  const box = el('position:absolute;left:50%;bottom:38px;width:38%;margin-left:-19%;opacity:.88;display:flex;flex-direction:column-reverse', '', root); // bottom centre, low, thin and quiet (round 52: it cluttered the picture)
+/** `vitals`: the vitals' own column, under whose rows the buildups stand. */
+export function createBossHud(g: Game, root: HTMLElement, say: (text: string) => void, show: (title: string) => void, vitals: HTMLElement): BossHud {
+  const box = el('position:absolute;left:50%;bottom:30px;width:44%;margin-left:-22%;opacity:.96;display:flex;flex-direction:column-reverse', '', root);
   const slots = Array.from({ length: BARS }, () => {
-    const slot = el('margin-bottom:4px', '', box);
-    const head = el('display:flex;justify-content:space-between;align-items:baseline', '', slot);
-    const name = el('letter-spacing:3px;font-size:11px;opacity:.85', '', head);
-    const sum = el('font-size:11px;letter-spacing:1px', '', head); // the run of blows, as soulslikes show it (round 14)
-    const fill = bar(slot, BLOOD, 7);
-    const chip = el(`position:absolute;left:0;top:0;height:100%;background:${BONE}99`, '', fill.parentElement!);
+    const slot = el('margin-bottom:6px', '', box);
+    const head = el('display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px', '', slot);
+    const name = el('letter-spacing:2.6px;font-size:12px;color:#eee6d4;-webkit-text-stroke:.2px currentColor', '', head);
+    const sum = el(`font-size:12px;letter-spacing:.5px;color:${GOLD};-webkit-text-stroke:.18px currentColor`, '', head); // the run of blows, as soulslikes show it (round 14)
+    const fill = gauge(slot, 'linear-gradient(180deg,#d15748 0%,#9b2d28 54%,#5c1614 100%)', 9, true);
+    const chip = el('position:absolute;left:0;top:0;height:100%;background:rgba(226,184,158,.46)', '', fill.parentElement!);
     fill.parentElement!.insertBefore(chip, fill);
     fill.style.position = 'relative';
-    const status = el('letter-spacing:2px;font-size:10px;opacity:.7', '', slot);
+    const status = el('letter-spacing:1.6px;font-size:10.5px;opacity:.82;margin-top:3px', '', slot);
     return { slot, name, sum, chip, fill, status, ticks: [] as HTMLDivElement[] };
   });
-  const gaze = el('position:absolute;left:16px;top:136px;width:290px;display:none;font-size:10px;letter-spacing:2px', '', root);
+  const gaze = el('color:#d8c4f0', '', vitals);
+  gaze.className = 'v-buildup';
   const gazeLabel = el('', '', gaze); // its words set as it shows, so a language chosen mid-game is followed
-  const gazeFill = bar(gaze, '#9468b6', 8);
-  const stone = el('position:absolute;left:16px;top:168px;width:290px;display:none;font-size:10px;letter-spacing:2px', '', root);
+  const gazeFill = gauge(gaze, 'linear-gradient(180deg,#c18ee6 0%,#8450ab 56%,#472662 100%)', 7);
+  const stone = el('color:#cfd4cc', '', vitals);
+  stone.className = 'v-buildup';
   const stoneLabel = el('', '', stone);
-  const stoneFill = bar(stone, '#9ca29a', 8);
+  const stoneFill = gauge(stone, 'linear-gradient(180deg,#c4cac2 0%,#8d948b 56%,#4f544d 100%)', 7);
   const flash = el('position:absolute;inset:0;background:#e8e0cc;opacity:0', '', root);
-  const name = el(`position:absolute;left:0;right:0;top:36%;text-align:center;font-size:72px;letter-spacing:28px;color:${BONE};opacity:0`, '', root);
+  const name = el(`position:absolute;left:0;right:0;top:36%;text-align:center;font-size:72px;letter-spacing:28px;padding-left:28px;color:${BONE};opacity:0`, '', root);
   const tally = createTally(g);
   let nameUntil = 0;
   let flashUntil = 0;
@@ -88,7 +92,7 @@ export function createBossHud(g: Game, root: HTMLElement, say: (text: string) =>
         setStyle(s.sum, 'opacity', shown.toFixed(2));
         setText(s.status, buttons(SIGNATURES[f.id]?.status?.(g, e, f) ?? '', true)); // a button named in it ({interact}) is the device in hand's
         const marks = f.script.phases.slice(1).map((p) => p.hpBelow);
-        while (s.ticks.length < marks.length) s.ticks.push(el(`position:absolute;top:-2px;bottom:-2px;width:1px;background:${BONE}aa`, '', s.fill.parentElement!));
+        while (s.ticks.length < marks.length) s.ticks.push(el(`position:absolute;top:-2px;bottom:-2px;width:1px;background:${BONE}aa;z-index:3`, '', s.fill.parentElement!));
         s.ticks.forEach((t, k) => {
           setStyle(t, 'display', k < marks.length ? 'block' : 'none');
           if (k < marks.length) setStyle(t, 'left', percent(marks[k], 1));

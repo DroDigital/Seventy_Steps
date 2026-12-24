@@ -1,7 +1,7 @@
 /**
  * The shortcuts' barred doors, drawn and moved (round 127: systems/shortcuts.ts, data/shortcutLooks.ts): each stands shut in its doorway
  * with its bar across it on the side it is opened from (a beam in iron brackets, a bolt in its keepers, or a lever on the wall beside a
- * slab), and does not open as a body nears, as the other doors do. Worked from beyond, the bar goes first (the beam lifted out and leant
+ * slab; a bolt is fixed to its leaf and goes with it), and does not open as a body nears, as the other doors do. Worked from beyond, the bar goes first (the beam lifted out and leant
  * against the wall, the bolt drawn back, the lever thrown down), then the leaves swing away from whoever opened it, or the slab sinks, and
  * there it stays. Tried from the wrong side, it shudders on its bar. A door is made only while the camera is near it. Render only.
  */
@@ -16,15 +16,17 @@ import { isOpened } from '../systems/shortcuts';
 import { worldLayout } from '../world/placements';
 import type { ShortcutPlace } from '../world/shortcutPlan';
 import type { GameAudio } from './audio/gameAudio';
-import { doorParts } from './doorShapes';
+import { doorParts, GRILLE_DEPTH } from './doorShapes';
 import { pose } from './doorViews';
 import { box } from './meshKit';
+import { trueUv } from './trueUv';
 import { createWorldMaterial } from './worldMaterial';
 
 const MAKE = 70; // metres: nearer than this a door is made...
 const KEEP = 100; // ...and farther than this it is put away
 const RANGE = 26; // metres its sounds carry
 const SHAKE = 0.45; // seconds a door tried from the wrong side shudders
+const BOLT_SIZE = 0.09; // square section of the sliding bolt
 
 interface View {
   s: ShortcutPlace;
@@ -32,39 +34,49 @@ interface View {
   group: THREE.Group | null;
   leaves: [THREE.Group, THREE.Group] | null;
   bar: THREE.Group | null;
+  fixed: THREE.Group | null; // a beam's brackets, which stay
   since: number | null; // when its bar was worked, in this sitting
   heard: boolean; // its swing has been sounded
   tried: number; // when it was last tried from the wrong side
 }
 
 const ease = (k: number): number => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
-let barMaterial: THREE.ShaderMaterial | null = null;
+// Keep the original painted pattern on the hardware, but give its highlights the iron finish.
+const barOptions = { texture: 'wood', seed: 8, vertexColors: true, vary: 0.4, vertexSnap: false } as const;
+let beamMaterial: THREE.ShaderMaterial | undefined;
+let ironMaterial: THREE.ShaderMaterial | undefined;
 const WOOD: [number, number, number] = [0.72, 0.56, 0.4];
 const IRON: [number, number, number] = [0.42, 0.4, 0.43];
 
 /** The bar of a door `w` wide, in the doorway's frame (local -z is the side it is opened from), as a group the update moves. */
-function barOf(look: ShortcutLook, w: number): THREE.Group {
-  barMaterial ??= createWorldMaterial({ texture: 'wood', seed: 8, vertexColors: true, vary: 0.4 });
+function barOf(look: ShortcutLook, w: number): { bar: THREE.Group; fixed: THREE.Group } {
+  const iron = ironMaterial ??= createWorldMaterial({ ...barOptions, texture: 'hewn', finish: 'metal' });
+  const material = look.bar === 'beam' ? (beamMaterial ??= createWorldMaterial(barOptions)) : iron;
   const g = new THREE.Group();
-  const add = (geo: THREE.BufferGeometry): void => void g.add(new THREE.Mesh(geo, barMaterial!));
+  const fixed = new THREE.Group(); // what stays on the wall when the bar is worked (2026-12-14: a beam's brackets had gone with it, and hung in the air)
+  const add = (geo: THREE.BufferGeometry): void => void g.add(new THREE.Mesh(geo, material));
   if (look.bar === 'beam') {
-    add(box(w + 0.7, 0.22, 0.16, 0, 0, 0, WOOD));
-    for (const s of [-1, 1]) add(box(0.1, 0.34, 0.3, s * (w / 2 + 0.12), 0, 0.06, IRON)); // its brackets' outer arms (the bar lies in them)
+    add(trueUv(box(w + 0.7, 0.22, 0.16, 0, 0, 0, WOOD), barOptions.seed));
+    const home = barHome(look, w);
+    for (const s of [-1, 1]) fixed.add(new THREE.Mesh(box(0.1, 0.34, 0.3, s * (w / 2 + 0.12), home.y, home.z + 0.06, IRON), iron)); // its brackets' outer arms (the bar lies in them)
   } else if (look.bar === 'bolt') {
-    add(box(0.95, 0.09, 0.09, 0, 0, 0, IRON));
+    add(box(0.95, BOLT_SIZE, BOLT_SIZE, 0, 0, 0, IRON));
     add(box(0.07, 0.24, 0.07, 0.32, -0.08, 0, IRON)); // its handle
   } else {
     add(box(0.07, 0.62, 0.07, 0, 0.31, 0, IRON)); // the handle, from its pivot up
     add(box(0.16, 0.16, 0.16, 0, 0.62, 0, IRON)); // its knob
   }
-  return g;
+  return { bar: g, fixed };
 }
 
-/** Where a bar rests while barred, in the doorway's frame. */
+/** How far a beam stood against the wall leans from upright. */
+const LEAN = 0.09;
+
+/** The bolt sits flush against the left leaf in hinge coordinates. The beam and lever sit in the doorway's frame. */
 function barHome(look: ShortcutLook, w: number): THREE.Vector3 {
+  if (look.bar === 'bolt') return new THREE.Vector3(w / 2, 1.15, -(GRILLE_DEPTH + BOLT_SIZE) / 2);
   const back = -(DUNGEON.wall / 2 + (look.bar === 'lever' ? 0.06 : 0.22)); // before the leaves, or on the wall's face beside a slab
   if (look.bar === 'beam') return new THREE.Vector3(0, 1.3, back);
-  if (look.bar === 'bolt') return new THREE.Vector3(0, 1.15, back);
   return new THREE.Vector3(w / 2 + 0.85, 1.05, back);
 }
 
@@ -73,13 +85,14 @@ function barPose(look: ShortcutLook, bar: THREE.Group, w: number, k: number): vo
   const home = barHome(look, w);
   bar.position.copy(home);
   bar.rotation.set(0, 0, 0);
-  if (look.bar === 'beam') { // lifted clear of its brackets, then carried aside and leant against the wall
+  if (look.bar === 'beam') { // lifted clear of its brackets, then stood on its end against the wall beside the jamb, its foot on the floor (2026-12-14: it had been leant at a slant a hand off the wall, and hung there)
     const up = ease(Math.min(1, k / 0.35));
     const aside = ease(Math.max(0, (k - 0.35) / 0.65));
-    bar.position.y += 0.32 * up - 0.55 * aside;
-    bar.position.x += (w / 2 + 1.1) * aside;
-    bar.position.z -= 0.12 * aside;
-    bar.rotation.z = -1.35 * aside;
+    const half = (w + 0.7) / 2;
+    const stood = new THREE.Vector3(w / 2 + 0.36, half * Math.cos(LEAN) + 0.08 * Math.sin(LEAN) + 0.01, -(DUNGEON.wall / 2) - 0.08 * Math.cos(LEAN) - half * Math.sin(LEAN));
+    bar.position.y += 0.32 * up;
+    bar.position.lerp(stood, aside);
+    bar.rotation.set(LEAN * aside, 0, (Math.PI / 2) * aside);
   } else if (look.bar === 'bolt') bar.position.x -= 0.5 * ease(k); // drawn back into its keeper
   else bar.rotation.x = 0.5 - 2.1 * ease(k); // thrown from up and out to down
 }
@@ -89,7 +102,7 @@ export interface ShortcutViews {
 }
 
 export function createShortcutViews(scene: THREE.Scene, g: Game, audio: GameAudio): ShortcutViews {
-  const views: View[] = worldLayout().shortcuts.map((s) => ({ s, look: shortcutLook(s.kit), group: null, leaves: null, bar: null, since: null, heard: false, tried: -Infinity }));
+  const views: View[] = worldLayout().shortcuts.map((s) => ({ s, look: shortcutLook(s.kit), group: null, leaves: null, bar: null, fixed: null, since: null, heard: false, tried: -Infinity }));
   const byId = new Map(views.map((v) => [v.s.id, v]));
   const worked = new Set<string>(); // opened in the simulation since the last frame: its motion begins at the next
   const shaken = new Set<string>();
@@ -121,15 +134,18 @@ export function createShortcutViews(scene: THREE.Scene, g: Game, audio: GameAudi
     v.leaves = [leaf(parts.left, slab ? 0 : -s.width / 2), leaf(parts.right, s.width / 2)];
     if (slab) v.leaves[1].visible = false;
     if (parts.frame) group.add(new THREE.Mesh(parts.frame, parts.solid));
-    v.bar = barOf(look, s.width);
-    group.add(v.bar);
+    const made = barOf(look, s.width);
+    v.bar = made.bar;
+    v.fixed = made.fixed;
+    group.add(made.fixed);
+    (look.bar === 'bolt' ? v.leaves[0] : group).add(v.bar); // a bolt is mounted on its leaf and swings away with it
     scene.add(group);
     v.group = group;
   };
   const drop = (v: View): void => {
     if (v.group) scene.remove(v.group);
-    v.bar?.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); // (its bar is its own; the leaves and frame are doorShapes.ts's, shared and kept)
-    v.group = v.leaves = v.bar = null;
+    for (const o of [v.bar, v.fixed]) o?.traverse((m) => (m as THREE.Mesh).geometry?.dispose()); // (its bar is its own; the leaves and frame are doorShapes.ts's, shared and kept)
+    v.group = v.leaves = v.bar = v.fixed = null;
   };
 
   return {
@@ -164,9 +180,9 @@ export function createShortcutViews(scene: THREE.Scene, g: Game, audio: GameAudi
           audio.recipe(`door:${materialOf(v.look.door)}:open`, made.sound, { at: { x: v.s.x, y: v.s.y + 1.7, z: v.s.z }, range: RANGE, gain: DOOR_GAIN[materialOf(v.look.door)], vary: 0.5, fit: SHORTCUT.swingSeconds });
         }
         barPose(v.look, v.bar!, v.s.width, barK);
+        const [l, r] = v.leaves!;
         const p = pose(v.look.door, ease(swingK), -1, v.s.height, v.s.width, time); // away from the side it was opened from
         const shudder = time - v.tried < SHAKE ? Math.sin((time - v.tried) * 70) * 0.025 * (1 - (time - v.tried) / SHAKE) : 0;
-        const [l, r] = v.leaves!;
         l.rotation.copy(p.left);
         r.rotation.copy(p.right);
         l.rotation.y += shudder;

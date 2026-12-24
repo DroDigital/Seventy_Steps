@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { PLAYER_MOVES, type MoveDef } from '../src/data/moves';
 import { buildFigure, type Figure } from '../src/render/figures';
 import { newPose, playerClip, sampleClip } from '../src/render/playerClips';
+import { TRACK } from '../src/render/playerFrame';
 import { playerStride } from '../src/render/playerPose';
 import { pose, type PoseInput } from '../src/render/poses';
 import { WEAPON_IDS } from '../src/data/weapons';
@@ -34,7 +35,7 @@ describe('the investigator posed from his clips (render/playerPose.ts)', () => {
 
   it('rolls in the direction he is going, not forward, when he is locked on and rolls aside', () => {
     const f = buildFigure('player');
-    const frames = [6, 12, 18, 24, 30];
+    const frames = [6, 12, 18, 24, 28]; // (coming up out of it he turns back to what he faces)
     for (const yaw of [Math.PI / 2, -Math.PI / 2, Math.PI]) {
       for (const frame of frames) {
         const ahead = handAt(f, 'roll', frame, 0);
@@ -52,7 +53,7 @@ describe('the investigator posed from his clips (render/playerPose.ts)', () => {
       const input = { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: true, time: 0.4, weapon };
       expect(playerStride(f, input), weapon).toBe(true);
       sampleClip(playerClip(`${weapon}.guard`)!, input.time * 60, want);
-      const [x, y, z, w] = [...want.q.subarray(5 * 4, 5 * 4 + 4)];
+      const [x, y, z, w] = [...want.q.subarray(TRACK.handR * 4, TRACK.handR * 4 + 4)];
       const angle = 2 * Math.acos(Math.min(1, Math.abs(f.handR.quaternion.x * x + f.handR.quaternion.y * y + f.handR.quaternion.z * z + f.handR.quaternion.w * w)));
       expect(angle, `${weapon} guard`).toBeLessThan(2e-3);
     }

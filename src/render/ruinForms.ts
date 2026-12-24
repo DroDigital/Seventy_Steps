@@ -30,17 +30,41 @@ export const stoneLength = (rest: number, len: readonly [number, number], rng: R
   return rest - l < Math.max(0.25, len[0] * 0.6) ? rest : l;
 };
 
+/** A stretch of a course that bears: from, to. */
+type Span = readonly [number, number];
+/** A lintel over an opening: where it lies, and (written by `masonry`) whether jambs were left standing under both its ends. */
+interface Lintel {
+  x0: number;
+  x1: number;
+  course: number;
+  stands?: boolean;
+}
+
 /** Coursed masonry from x0 to x1, `rows` courses of `ch`, every stone `keep` keeps (a stone left out leaves its gap). */
-function masonry(x0: number, x1: number, rows: number, ch: number, depth: number, len: [number, number], rng: Rng, c: Rgb, keep: Keep): THREE.BufferGeometry[] {
+function masonry(x0: number, x1: number, rows: number, ch: number, depth: number, len: [number, number], rng: Rng, c: Rgb, keep: Keep, lintel?: Lintel): THREE.BufferGeometry[] {
   const out: THREE.BufferGeometry[] = [];
+  let under: Span[] = []; // the course below, as it was laid
   for (let k = 0; k < rows; k++) {
+    const laid: Span[] = [];
+    if (lintel && k === lintel.course) { // the lintel lies in this course if a jamb stands under each of its ends, and then bears what is laid over it
+      const on = (a: number, b: number): boolean => under.some(([u0, u1]) => Math.min(u1, b) - Math.max(u0, a) > 0.08);
+      lintel.stands = on(lintel.x0, lintel.x0 + 0.3) && on(lintel.x1 - 0.3, lintel.x1);
+      if (lintel.stands) laid.push([lintel.x0, lintel.x1]);
+    }
     for (let x = x0; x < x1 - 0.05; ) {
       const l = stoneLength(x1 - x, len, rng);
       const d = depth * (0.88 + 0.12 * rng());
       const tone = scaleRgb(c, 0.8 + 0.3 * rng());
-      if (keep(x, x + l, k * ch, (k + 1) * ch)) out.push(tileUv(box(l, ch, d, x + l / 2, k * ch + ch / 2, (rng() - 0.5) * (depth - d), tone), l, ch));
+      if (keep(x, x + l, k * ch, (k + 1) * ch)) {
+        const g = tileUv(box(l, ch, d, x + l / 2, k * ch + ch / 2, (rng() - 0.5) * (depth - d), tone), l, ch);
+        // 2026-12-12: a stone lies on stone. Each was kept by where its own middle lay under the ragged line, so where the line fell steeply
+        // one stood with its whole length over a gap. It is laid only if a third of it rests on the course below.
+        const rests = k === 0 || under.reduce((s, [a, b]) => s + Math.max(0, Math.min(b, x + l) - Math.max(a, x)), 0) >= l / 3;
+        if (rests) out.push(g), laid.push([x, x + l]);
+      }
       x += l;
     }
+    under = laid;
   }
   return out;
 }
@@ -49,7 +73,7 @@ function masonry(x0: number, x1: number, rows: number, ch: number, depth: number
 function rubble(p: Prop, rng: Rng, c: Rgb, n: number): THREE.BufferGeometry[] {
   return Array.from({ length: n }, (_, k) => { // each in its own stretch of the wall, so no two lie in one another
     const r = 0.12 + 0.14 * rng();
-    const g = tint(new THREE.IcosahedronGeometry(1, 0).scale(r * 1.3, r, r), scaleRgb(c, 0.75 + 0.25 * rng()));
+    const g = tint(new THREE.IcosahedronGeometry(1, 1).scale(r * 1.3, r, r), scaleRgb(c, 0.75 + 0.25 * rng()));
     const x = -p.w + ((k + 0.5 + (rng() - 0.5) * 0.3) * p.w * 2) / n;
     return roughen(g, 0.2, rng() * 100).rotateY(rng() * 3).translate(x, r * 0.4, (k % 2 ? -1 : 1) * (p.d + 0.25 + 0.5 * rng()));
   });
@@ -84,8 +108,9 @@ function gable(p: Prop, rng: Rng, c: Rgb, look: PropLook, mat: PropMat): Piece[]
     const fallen = mid * fall > cut ? p.h * (0.35 + 0.5 * top(mid)) : standing;
     return y0 < 1e-6 || y1 <= Math.min(standing, fallen) + 0.02;
   };
-  const parts = masonry(-p.w, p.w, rows, ch, p.d * 2, mat === 'brick' ? [0.5, 0.9] : [0.45, 0.95], rng, c, keep);
-  parts.push(tileUv(box(1.36, ch, p.d * 2, wx, lintel * ch + ch / 2, 0, scaleRgb(c, 0.7)), 1.4, ch)); // the lintel
+  const over: Lintel = { x0: wx - 0.68, x1: wx + 0.68, course: lintel };
+  const parts = masonry(-p.w, p.w, rows, ch, p.d * 2, mat === 'brick' ? [0.5, 0.9] : [0.45, 0.95], rng, c, keep, over);
+  if (over.stands) parts.push(tileUv(box(1.36, ch, p.d * 2, wx, lintel * ch + ch / 2, 0, scaleRgb(c, 0.7)), 1.4, ch)); // the lintel, where its jambs still stand (2026-12-12: it hung in the air, and the gable over it, where the wall had fallen from under it)
   return done(mat, [...parts, ...rubble(p, rng, c, 5)], look);
 }
 
@@ -96,8 +121,8 @@ function chimney(p: Prop, rng: Rng, c: Rgb, look: PropLook, mat: PropMat, brick:
   const tall = p.h * 1.5 + 2.2;
   const tone = mat === 'brick' ? brick : scaleRgb(c, 0.9);
   const stack = [
-    tileUv(box(0.48, 1.0, p.d * 2, cx - 0.56, 0.5, 0, tone), 0.5, 1), tileUv(box(0.48, 1.0, p.d * 2, cx + 0.56, 0.5, 0, tone), 0.5, 1), // the hearth's jambs
-    tileUv(box(1.6, tall * 0.4 - 1, p.d * 2, cx, 1 + (tall * 0.4 - 1) / 2, 0, tone), 1.6, tall * 0.4), // its breast over the hearth
+    tileUv(box(0.48, 1.0, p.d * 2 + 0.06, cx - 0.56, 0.5, 0, tone), 0.5, 1), tileUv(box(0.48, 1.0, p.d * 2 + 0.06, cx + 0.56, 0.5, 0, tone), 0.5, 1), // the hearth's jambs
+    tileUv(box(1.6, tall * 0.4 - 1, p.d * 2 + 0.06, cx, 1 + (tall * 0.4 - 1) / 2, 0, tone), 1.6, tall * 0.4), // its breast over the hearth
     tileUv(box(0.64, 1.0, p.d * 1.2, cx, 0.5, -p.d * 0.4, scaleRgb(tone, 0.55)), 0.6, 1), // the fireback, sooted
     tileUv(box(1.1, tall * 0.6, p.d * 1.7, cx, tall * 0.4 + tall * 0.3, 0, tone), 1.1, tall * 0.6), // the stack, stepped in at its shoulders
     tileUv(box(1.36, 0.16, p.d * 1.7 + 0.26, cx, tall + 0.08, 0, scaleRgb(tone, 0.8)), 1.3, 0.2), // its cap, standing well out
@@ -156,11 +181,11 @@ function colonnade(p: Prop, rng: Rng, c: Rgb, look: PropLook): Piece[] {
   xs.forEach((x, k) => {
     const up = k === whole || k === whole + 1;
     const h = up ? tall : tall * (0.2 + 0.55 * rng());
-    parts.push(cyl(r * 1.25, r * 1.1, 0.18, 8, scaleRgb(c, 0.9)).translate(x, 0.25, 0), fluted(r, r * 0.88, h - 0.43, 8, c, !up, rng() * 100).translate(x, 0.43, 0));
+    parts.push(cyl(r * 1.25, r * 1.1, 0.18, 16, scaleRgb(c, 0.9)).translate(x, 0.25, 0), fluted(r, r * 0.88, h - 0.43, 8, c, !up, rng() * 100).translate(x, 0.43, 0));
     if (up) parts.push(tileUv(box(r * 2.6, 0.2, r * 2.6, x, tall + 0.1, 0, scaleRgb(c, 0.9)), 0.6, 0.2));
   });
   parts.push(tileUv(box(xs[whole + 1] - xs[whole] + r * 2.4, 0.4, r * 2.2, (xs[whole] + xs[whole + 1]) / 2, tall + 0.4, 0, scaleRgb(c, 0.85)), 2, 0.4)); // the architrave they still carry
-  parts.push(cyl(r, r, 0.9, 8, scaleRgb(c, 0.85)).translate(0, -0.45, 0).rotateZ(Math.PI / 2).rotateY(rng() - 0.5).translate((rng() - 0.5) * p.w, r * 0.9, p.d + r + 0.25)); // a drum fallen
+  parts.push(cyl(r, r, 0.9, 16, scaleRgb(c, 0.85)).translate(0, -0.45, 0).rotateZ(Math.PI / 2).rotateY(rng() - 0.5).translate((rng() - 0.5) * p.w, r * 0.9, p.d + r + 0.25)); // a drum fallen
   return done('stone', [...parts, ...rubble(p, rng, c, 3)], look);
 }
 

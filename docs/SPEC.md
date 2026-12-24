@@ -7,12 +7,12 @@ Built with Claude Code, one phase per session. At the start of each session, rea
 - Write a plan of 15 lines or fewer, then execute without asking for confirmation. Stop only if blocked.
 - If something is ambiguous, pick the simplest option that fits this spec, log it as one line in `docs/DECISIONS.md`, and keep going.
 - Never echo file contents or large diffs in chat. End each phase with a summary of 10 lines or fewer, plus a git commit.
-- Make surgical edits. Never rewrite a whole file for a small change. Keep one responsibility per file: split a file when it does two jobs, not at a line count (past about 500 lines, look). Data tables and generated files have no limit. Never pack several statements onto a line to save lines (2026-12-09, the author).
+- Make surgical edits. Never rewrite a whole file for a small change. Keep one responsibility to a file (2026-12-12: the 300-line limit was taken out): split a file when it does two jobs, not at a line count. Data tables and generated files have no limit. Never pack several statements onto a line to save lines (2026-12-09, the author).
 - Verify with `npm run check` (typecheck + tests). Read only the failing output. Never open `node_modules/` or `dist/`.
-- No asset files. Textures, sprites, meshes, and audio are all generated in code. (The exceptions asked for since are listed in `CLAUDE.md`; 2026-11-29: the adversaries' models, `docs/CREATURE_MODELS.md`.)
-- Creatures are data, not classes. A typical entity is 15–30 lines of data. Bosses get phase scripts, and those are data too.
-- Dependencies are limited to `three`, `typescript`, `vite`, and `vitest`. Ask before adding anything else.
-- Out of scope: online multiplayer (local co-op is in: 2026-11-30, docs/COOP.md), skeletal animation, imported models/textures, mobile. (2026-11-29, asked for: the adversaries alone may be skinned meshes on skeletons, built from free CC0 or CC BY sources and code, `docs/CREATURE_MODELS.md` §4 and §5; everything else stays as written. 2026-12-06, asked for: the investigator and the people are skinned on the joints they always had, `render/figureSkin.ts`; no asset, pose or clip changes.)
+- Assets (2026-12-12: the rule 'no asset files' was taken out): a thing may be made in code or brought in as a file, whichever makes it best; what is brought in is credited with its licence, and nothing ships whose licence forbids it.
+- Creatures are data, not classes (2026-12-12: of whatever length they need). Bosses get phase scripts, and those are data too.
+- Dependencies (2026-12-12: no asking first): add what the work needs and say in `docs/DECISIONS.md` what was added and why.
+- Nothing is out of scope by rule (2026-12-12: the list was taken out): online play and mobile are not built yet, and may be (local co-op is in: 2026-11-30, docs/COOP.md; the adversaries are skinned meshes on skeletons: 2026-11-29, `docs/CREATURE_MODELS.md` §4 and §5; and so are the investigator and the people: `docs/PLAYER.md`, `docs/FIGURE_MODELS.md`).
 
 ## 1. Stack & architecture
 - TypeScript (strict) + Three.js (WebGL2) + Vite, with Vitest for tests. Runs in the browser, with keyboard/mouse and the Gamepad API for input.
@@ -44,7 +44,7 @@ The look is Doom's billboarded sprites plus PS1-era low-poly worlds, with a thir
   - vertex snapping
   - affine texture wobble, emulated because WebGL2 has no `noperspective`: pass uv·w and divide in the fragment shader
   - dense fog fading to near-black, which also hides chunk streaming
-- **Creatures:** instanced billboard sprites, generated at startup from each entity's `sprite` recipe. (2026-11-29: the adversaries are becoming 3D models, a creature at a time, to the late PlayStation 2's ceiling: an entity's `model` recipe beside its `sprite`, drawn with the world's material and GPU skinning. Until the author flips the switch the game draws the sprites; models show with `?models` and in `?spawn` and `?bestiary`. `docs/CREATURE_MODELS.md`.)
+- **Creatures:** instanced billboard sprites, generated at startup from each entity's `sprite` recipe. (2026-11-29: the adversaries are becoming 3D models, a creature at a time, to the late PlayStation 2's ceiling: an entity's `model` recipe beside its `sprite`, drawn with the world's material and GPU skinning. Since 2026-12-24 the author has approved every one and the game draws them; `?models=off` draws the sprites. `docs/CREATURE_MODELS.md`.)
   - A recipe is a silhouette archetype + palette + feature params (eye count, tentacles, wings, limbs, glow, scale).
   - Each state gets 2–4 frames, and everything is packed into one atlas.
   - Colossal bosses are low-poly primitive assemblies (segment-chain tentacles, lathed bodies) built from the same data.
@@ -53,8 +53,9 @@ The look is Doom's billboarded sprites plus PS1-era low-poly worlds, with a thir
   1. Color isolation: desaturate toward bone/sepia, except hues near the anomaly colors, which get boosted by an `anomalyProximity` uniform.
   2. Palette quantization (64 colors or fewer) with 4×4 Bayer dithering.
   3. Sanity warp: UV ripple and chromatic split, scaled by (1 − sanity/100).
+  4. (2026-12-12) The scene is drawn brighter than white where something shines and toned back before step 1, with a bloom of its brightest; what a lamp lit keeps its own colour through step 1 (the realm's hue is the night's), short of the anomaly hues, which stay the anomalies' alone.
 - **Non-Euclidean distortion:** sanity-driven vertex displacement is injected into all world materials, plus camera FOV "breathing" and a slight projection skew. Clamp it so combat stays readable, and expose an intensity cap in settings for accessibility.
-- **Budgets:** 60 fps on integrated GPUs, at most 150 draw calls, at most 60 active AI, and roughly 80 m view distance.
+- **No budgets (2026-12-12, the author: "remove the face budgets and all other budgets and rules that hold back the game's true potential").** Nothing caps what may be authored: no limit of faces, triangles, particles, draw calls or file size on a model, a place, a figure, an effect or a recording, and no test holds one. How the game runs is measured, not presumed: the frame meter (F3 or `?perf`), the benchmark (`?bench`, docs/PERFORMANCE.md), `node tools/boss_shots.mjs --info`, and the first launch's quality ladder, which fits the picture to the computer. What the engine itself keeps stays, as tunable numbers and not as rules: the creatures awake at once (`WORLD.maxActive`), the particle pools, the crowd's thinning, the time slicer.
 
 ## 3. Core systems
 
@@ -96,7 +97,7 @@ The look is Doom's billboarded sprites plus PS1-era low-poly worlds, with a thir
   - candidates are scored by distance plus angle from the camera's forward direction
   - the player can switch targets left/right
   - lock breaks automatically on range or LOS loss
-- Animation is procedural (tweened primitives and sprite frames). No skeletal assets, but for the adversaries' models (2026-11-29, `docs/CREATURE_MODELS.md` §8: clips on skeletons, made for the game's frame data and carrying its markers), and the investigator and the people, whose parts are one skin on their joints since 2026-12-06 (the poses and clips are as they were).
+- Animation is procedural (tweened primitives and sprite frames), but for the adversaries' models (2026-11-29, `docs/CREATURE_MODELS.md` §8: clips on skeletons, made for the game's frame data and carrying its markers) and the investigator (`docs/PLAYER.md`); nothing is forbidden (2026-12-12).
 - Death: the player drops currency ("Echoes") where they fell and respawns at the last Elder Sign (checkpoint). Non-boss enemies reset. Touching the drop recovers it. Every arrival (round 88: a rising, fast travel, a rest, a game continued at its stone) is at peace: nothing notices or reaches the investigator until they have moved or acted and a few seconds more have passed, or at once if they strike, shoot or throw first, or come to a sleeping horror's ring, which they then wake as ever.
 
 ### C. Entity registry
@@ -155,16 +156,16 @@ The look is Doom's billboarded sprites plus PS1-era low-poly worlds, with a thir
 | Mountains of Madness | Elder Thing city | Elder Shoggoth (boss variant of Shoggoth) |
 | Pnakotus | Archives of the Great Race | Polyp Swarm (boss variant of Flying Polyp) |
 | K'n-yan & N'kai | Tsath | Yig; Tsathoggua; Nug & Yeb (optional) |
-| Dreamlands | Ulthar → Leng → Vaults of Zin → Kadath | High Priest Not to Be Described; Bokrug; the Great Ones & Nyarlathotep |
+| Dreamlands | Ulthar → Leng → Vaults of Zin → Kadath | High Priest Not to Be Described; Bokrug; the Great Ones |
 | Mu & R'lyeh | Risen R'lyeh | Ghatanothoa; Cthulhu |
 | Yuggoth | Mi-Go cities | Rhan-Tegoth; Hastur |
-| Beyond the Gate | The Ultimate Void | 'Umr at-Tawil → Yog-Sothoth → Azathoth's Court |
+| Beyond the Gate | The Ultimate Void | 'Umr at-Tawil → Yog-Sothoth → Azathoth's Court; Nyarlathotep (in his own hall in the Court: the main line leads to him, an ending passes over him) |
 
 Place every other entity in the spawn tables of its best-fitting region.
 
 ### E. Bosses
 - `bossScript` is data: `phases[] {hpBelow, attacks[] (weighted ids), summons?, realityHooks?, arenaChange?, eldritch?}`.
-- Bosses never scale with the investigator's level (2026-11-29). Boss health starts at the authored maximum for its current form, grows to 115% on NG+1, then by five percentage points per journey to 145% at NG+7 and beyond. On the first journey a boss's damage gains +0.3% for each level a person has bought at its expected standing (`data/bossStanding.ts`, `standingBossDamage`), whatever levels the investigator has. Every level the investigator has bought counts in a boss's fight as anywhere (2026-12-04: the measure that held them to a boss's standing is gone; as in the soulslikes, levelling past the road is the player's own way to make a boss easier). Later journeys use a fixed reference (`JOURNEY_REFERENCE`) and regional damage progression through NG+7 (`docs/NGPLUS.md`); the chosen difficulty still applies. Every Vigour and Endurance level grants its full benefit, while Might gives half its damage per level past level 18 (`LEVELS.might.knee`). Leveling leaves a living boss's health and wounds unchanged. When a boss's blow lands on the investigator, it and any boss beside it in its arena wait their band's longest gap and its mercy before the next (`systems/mercy.ts`), at every difficulty. Ordinary enemies receive regional journey scaling; encounter servants keep authored health and inherit the encounter's journey damage growth.
+- Bosses never scale with the investigator's level (2026-11-29). Boss health starts at the authored maximum for its current form, grows to 115% on NG+1, then by five percentage points per journey to 145% at NG+7 and beyond. On the first journey a boss's damage gains +0.3% for each level a person has bought at its expected standing (`data/bossStanding.ts`, `standingBossDamage`), whatever levels the investigator has. Every level the investigator has bought counts in a boss's fight as anywhere (2026-12-04: the measure that held them to a boss's standing is gone; as in the soulslikes, levelling past the road is the player's own way to make a boss easier). Later journeys use a fixed reference (`JOURNEY_REFERENCE`) and regional damage progression through NG+7 (`docs/NGPLUS.md`); the chosen difficulty still applies. Every Vigour and Endurance level grants its full benefit, while Might gives half its damage per level past level 18 (`LEVELS.might.knee`). Leveling leaves a living boss's health and wounds unchanged. Ordinary enemies receive regional journey scaling; encounter servants keep authored health and inherit the encounter's journey damage growth.
 - Every boss keeps one contract of fair play, a soulslike's (2026-12-04; revised 2026-12-05, the author: "change the fairness rule to your liking in order to make this a great soulslike"), each rule held by a test. What is fair: every blow shows itself before it lands (`tests/bossPace`, `fairness`); no true combos: a foe's blow that staggers the investigator lets no other land until they have risen and drawn a breath (`systems/escape.ts`); every string of blows leaves an opening to punish, longer the earlier the boss is met (`PUNISH`, `tests/bossPunish`); no blow kills from full health, however Nightmare and a failing mind stack on it (`BOSS.blowMost`). What is not softened: a horror's heaviest blow may take up to 40% of the health a person has where they meet it (it was 30%; `tests/bossBlows`), so two leave them standing and three do not; a horror recalibrated as it is modelled (`RECALIBRATED`, data/bossPunish.ts) gives no pause in its pattern to heal in: one drinks in the openings its strings leave, and a dose (56 frames) taken in the wrong one is paid for (the others keep their breath, `PUNISH.breath`, `tests/bossBreath`, until they are recalibrated); and each recalibrated horror costs the balance bot at least 0.35 lives at its standing if it is the first met, rising to 0.55 for the last (`tests/balance`). Within it each boss fights as its tale has it, and is as hard as its tale makes it.
 - The High Priest reveals its eldritch form in phases two and three regardless of sanity. Dagon and Hydra coordinate attacks while engaged together in the same arena, waiting through the partner's complete recovery plus 48 rest frames before another wind-up, and after every three blows between them both hold back until the last is 150 frames behind them. The waiting boss yields 0.75 m beyond the two collision radii, leaving room to dodge while remaining within blade reach. Their authored health is 2550/2450 and damage 32/33, balanced as one combined encounter. Their flood remains, while second-phase darkness and servant packs are removed to preserve visible ground cues and space to counterattack.
 - Arenas have no decorative neon floor symbols. Markings on arena props and functional combat or puzzle markings remain.
@@ -237,4 +238,4 @@ Each phase is one session, and each ends with `npm run check` passing and a comm
 - **Phase 6: Audio & polish**
   - Procedural WebAudio: drones, stingers, and per-entity cues such as the polyps' whistling and the shoggoth's "Tekeli-li" piping.
   - Main menu and settings: FX intensity cap, sensitivity, resolution scale.
-  - Performance pass to meet the §2 budgets.
+  - Performance pass (the budgets it met were taken out of §2 on 2026-12-12).

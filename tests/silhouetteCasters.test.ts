@@ -199,6 +199,28 @@ describe('the shadow passes', () => {
     expect(bound()).toBeNull(); // the target the pass found is bound again
   });
 
+  it('filters both cascades and refreshes the far map immediately after a jump', () => {
+    const { renderer } = fake();
+    const moon = createMoonShadow();
+    const scene = new THREE.Scene();
+    const u = worldUniforms;
+    const comparison = (map: THREE.DepthTexture) => {
+      expect(map.compareFunction).toBe(THREE.LessEqualCompare);
+      expect(map.magFilter).toBe(THREE.LinearFilter);
+    };
+    comparison(u.uShadowMap.value); // first draw can be under a roof
+    moon.enabled = true;
+    u.uLightDir.value.set(0, 1, 0);
+    moon.render(renderer, scene);
+    comparison(u.uShadowMap.value);
+    comparison(u.uShadowFarMap.value);
+    expect(u.uShadowFarMap.value).not.toBe(u.uShadowMap.value);
+    const mat = u.uShadowFarMat.value.clone();
+    moon.focus.x += 400;
+    moon.render(renderer, scene);
+    expect(mat.equals(u.uShadowFarMat.value)).toBe(false);
+  });
+
   it('and into none when the moon casts none', () => {
     const { renderer, calls } = fake();
     adopted();

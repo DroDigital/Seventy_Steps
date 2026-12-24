@@ -6,22 +6,25 @@
 
 import { MODEL_INFO } from '../data/models/index';
 import type { LightKind } from '../data/tuning';
-import { scaleOf, type Prop } from '../world/props';
-import { fireSpot, flameSize } from './fireSpot';
+import { scaleOf, type Prop, type WallSpan } from '../world/props';
+import { bowlFire, candleFire, fireSpot, flameSize } from './fireSpot';
 import { modelPieces } from './modelKit';
 import { modelLantern } from './modelLantern';
 import { LANTERN_MODELS } from '../world/lanternModels';
 import { ashlar, colonnade, crystal, dam, cliff, grove, hedge, kerb, slabs as slabWall, spill, terrace } from './setShapesHouse';
 import { gatehouse, keep } from './setShapesKeep';
+import { bonesLaid } from './setShapesBones';
 import { bookcase, bookcaseLow, bookpile, bookshelf } from './setShapesBooks';
 import { petrified, trapdoor } from './setShapesCrypt';
-import { cylinderShelf } from './setShapesYuggoth';
 import { banner, idol, meteor, pipes } from './setShapesRelic';
 import { hornTree, skullPole, totem } from './setShapesRite';
-import { hexped, pylon, slab, sphinx, trilith, ziggurat } from './setShapesStone';
+import { pylon, sphinx, ziggurat } from './setShapesMonument';
+import { hexped, slab, trilith } from './setShapesStone';
 import { cleft, priest, vent } from './setShapesDream';
 import { towerHorn, towerRound, towerSpire, towerSquare } from './setShapesTower';
+import { LORE_SHAPES } from './lore/index';
 import type { Rgb } from './palette';
+import { workGalley, workMole, workPier, workPile, workSkiff } from './pierShapes';
 import type { Piece } from './propShapes';
 import { workBell, workClock, workColossus, workFrame, workGallows, workGem, workGnomon, workHorn, workRing, workSails, workWheel } from './workShapesFigures';
 import { workBelfry, workCap, workColumn, workDome, workDrum, workLighthouse, workStar, workTwist } from './workShapesTowers';
@@ -37,9 +40,9 @@ const KITS: Readonly<Record<string, (p: Prop, c: Rgb) => Piece[]>> = {
   totem, skull_pole: skullPole, horn_tree: hornTree,
   pylon, sphinx, trilith, ziggurat, slab, hexped, idol, pipes, banner, meteor,
   cleft, priest, vent, // round 122: the Cavern of Flame's flame and its priests' effigies; round 123: the fissures fire breaks out of
+  bones_laid: bonesLaid, // 2026-12-22: the dead where they fell
   bookcase, bookcase_low: bookcaseLow, bookshelf, bookpile, // round 79: a reading room's furniture
   ...(__DEMO__ ? {} : { petrified, tyog: petrified, trapdoor }), // 2026-12-22: the crypt on Yaddith-Gho's, which the demo has not
-  cylinder_shelf: cylinderShelf, // 2026-12-14: the Outer Ones' brain cylinders, three to a high shelf (Akeley's study)
   house_ashlar: ashlar, house_dam: dam, house_cliff: cliff, house_grove: grove, house_colonnade: colonnade, house_hedge: hedge, house_slabs: slabWall, house_crystal: crystal, house_terrace: terrace, // round 63: the walls of a house, and its towers
   house_tower_square: towerSquare, house_tower_round: towerRound, house_tower_spire: towerSpire, house_tower_horn: towerHorn,
   house_keep: keep, house_gatehouse: gatehouse, // round 67: a walled court's keep, and the span over its gate
@@ -48,7 +51,30 @@ const KITS: Readonly<Record<string, (p: Prop, c: Rgb) => Piece[]>> = {
   work_wall: workWall, work_roof: workRoof, work_gable: workGable, work_lintel: workLintel, work_arch: workArchSpan, work_stair: workStair, work_floor: workFloor,
   work_column: workColumn, work_belfry: workBelfry, work_lighthouse: workLighthouse, work_drum: workDrum, work_dome: workDome, work_cap: workCap, work_twist: workTwist, work_star: workStar,
   work_colossus: workColossus, work_ring: workRing, work_frame: workFrame, work_horn: workHorn, work_gnomon: workGnomon, work_sails: workSails, work_gallows: workGallows, work_bell: workBell, work_clock: workClock, work_gem: workGem, work_wheel: workWheel,
+  work_pier: workPier, work_pile: workPile, work_mole: workMole, work_skiff: workSkiff, work_galley: workGalley, // the harbours' (world/piers.ts)
+  ...LORE_SHAPES, // 2026-12-12: the lore pass's own (render/lore/shapes*.ts)
 };
+
+/** Fit a wall's render geometry to the planes shared with its neighbours. */
+function joinWall(pieces: Piece[], half: number, span: WallSpan): void {
+  const { min, max, minSlope = 0, maxSlope = 0 } = span;
+  for (const { geo } of pieces) {
+    if (!geo) continue;
+    const position = geo.getAttribute('position');
+    const normal = geo.getAttribute('normal');
+    for (let i = 0; i < position.count; i++) {
+      const z = position.getZ(i);
+      const across = (position.getX(i) + half) / (2 * half);
+      const low = min + z * minSlope;
+      const high = max + z * maxSlope;
+      position.setX(i, low + (high - low) * across);
+      // Transform normals with the local scale and shear of the wall section.
+      const nx = normal.getX(i) * (2 * half) / (high - low);
+      const shear = minSlope + (maxSlope - minSlope) * across;
+      normal.setXYZ(i, nx, normal.getY(i), normal.getZ(i) - nx * shear);
+    }
+  }
+}
 
 /** A set piece's pieces in its own frame. */
 export function setPieces(p: Prop, c: Rgb): Piece[] {
@@ -60,10 +86,15 @@ export function setPieces(p: Prop, c: Rgb): Piece[] {
     if (LANTERN_MODELS[look.id]) out.push(...modelLantern(p));
     else if (look.lit) {
       const [sx, sy, sz] = scaleOf(look);
-      if (info.anchors?.length) for (const [x, y, z] of info.anchors) out.push(flame(look.lit, [x * sx, y * sy, z * sz], look.flame)); // a fixture's own flame, in its bowl (the baker's anchors)
-      else out.push(flame(look.lit, [0, info.y1 * sy * 0.98, 0], look.flame));
+      const [bowls, wicks] = [(info.anchors ?? []).filter((a) => a[3] > 0), (info.anchors ?? []).filter((a) => a[3] === 0)]; // a fixture's own fire, filling its bowl, or its candles' flames (the baker's anchors)
+      for (const [x, y, z, r] of bowls) out.push({ mat: 'glow', ...bowlFire(look.lit, [x * sx, y * sy, z * sz], r * sx, look.flame === undefined ? undefined : flameSize(look.flame)) });
+      if (wicks.length) out.push({ mat: 'glow', ...candleFire(look.lit, wicks.map(([x, y, z]) => [x * sx, y * sy, z * sz] as const), look.flame === undefined ? 0.6 : flameSize(look.flame) * 0.6) });
+      if (!info.anchors?.length) out.push(flame(look.lit, [0, info.y1 * sy * 0.98, 0], look.flame));
     }
+    if (look.wallSpan) joinWall(out, p.w, look.wallSpan);
     return out;
   }
-  return KITS[look.id]?.(p, c) ?? [];
+  const pieces = KITS[look.id]?.(p, c) ?? [];
+  if (look.wallSpan) joinWall(pieces, p.w, look.wallSpan);
+  return pieces;
 }

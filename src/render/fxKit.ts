@@ -13,6 +13,7 @@ import type { AoeMotif } from './aoeLook';
 import type { AttackLook } from './attackLook';
 import { FLASH_LIGHTS } from '../data/fxTuning';
 import { flashLight } from './flashLights';
+import { blaze, pillar, splash } from './foeFire';
 import { groundUnder, signature } from './fxForms';
 import type { Particles, ParticleShape } from './particles';
 import type { Rgb } from './palette';
@@ -28,10 +29,11 @@ export interface Element {
   glint: ParticleShape | null; // a few bright specks over the rest
   halo: boolean; // a ring of light opens with the flash
   streaks: boolean; // light thrown outward in rays
+  burns: boolean; // fire: flames are flung with it (render/foeFire.ts), and no star of light at its heart
 }
 
 const el = (chunk: ParticleShape, gravity: number, glow: boolean, tint: Element['tint'], mist: number, o: Partial<Element> = {}): Element => ({
-  chunk, gravity, glow, cools: false, tint, mist, smoke: false, glint: null, halo: false, streaks: false, ...o,
+  chunk, gravity, glow, cools: false, tint, mist, smoke: false, glint: null, halo: false, streaks: false, burns: false, ...o,
 });
 
 export const ELEMENTS: Readonly<Record<AoeMotif, Element>> = {
@@ -39,7 +41,7 @@ export const ELEMENTS: Readonly<Record<AoeMotif, Element>> = {
   tide: el('disc', 13, false, 'line', 1.1, { glint: 'spark' }),
   glyph: el('spark', -0.8, true, 'line', 0.9, { halo: true, glint: 'spark' }),
   crack: el('shard', 15, false, 'ring', 0.5, { glint: 'spark' }),
-  flame: el('spark', -2.5, true, 'danger', 2.4, { cools: true, smoke: true }),
+  flame: el('streak', -2.5, true, 'line', 2.4, { cools: true, smoke: true, burns: true }),
   spore: el('wisp', -0.7, true, 'line', 0.7, { glint: 'disc' }),
   coil: el('streak', 3, true, 'line', 0.6, { streaks: true }),
   eye: el('spark', 0, true, 'line', 0.4, { halo: true, glint: 'spark' }),
@@ -74,7 +76,7 @@ export function flash(fx: Particles, e: Element, at: V3, radius: number, look: A
   const y = at.y + lift;
   if (lit) glow(at, radius, look, lift); // and it lights what is about it (round 83)
   fx.spawn({ x: at.x, y, z: at.z, life: 0.18, size: Math.min(7, radius * 0.9 + 0.4), grow: 1.5, color: look.core, colorEnd: look.line, glow: true, hold: 0.35, shape: 'wisp' });
-  fx.spawn({ x: at.x, y, z: at.z, life: 0.24, size: Math.min(9, radius * 1.5 + 0.5), grow: 0.5, color: look.core, glow: true, hold: 0.2, shape: 'spark', rot: rand(0, tau), spin: rand(-2, 2) });
+  if (!e.burns) fx.spawn({ x: at.x, y, z: at.z, life: 0.24, size: Math.min(9, radius * 1.5 + 0.5), grow: 0.5, color: look.core, glow: true, hold: 0.2, shape: 'spark', rot: rand(0, tau), spin: rand(-2, 2) });
   if (e.halo) fx.spawn({ x: at.x, y, z: at.z, life: 0.45, size: Math.min(5, radius * 0.7 + 0.3), grow: 4, color: look.line, glow: true, shape: 'ring', thick: 0.12, alpha: 0.9 });
   signature(fx, look, 'flash', { x: at.x, y, z: at.z }, radius);
 }
@@ -87,6 +89,7 @@ export function burst(fx: Particles, e: Element, at: V3, radius: number, look: A
   const size = chunkSize(radius);
   const rest = groundUnder(fx, at) + 0.02; // what falls lies on the ground under it
   if (!dull) flash(fx, e, at, radius * 0.5, look, 0.4, lit);
+  if (e.burns && !dull) blaze(at, radius, look.line, strength);
   const crown = Math.round((8 + radius * 3.5) * power);
   for (let i = 0; i < crown; i++) {
     const a = (i / crown) * tau + rand(-0.2, 0.2);
@@ -130,6 +133,7 @@ export function impact(fx: Particles, e: Element, at: V3, dir: { x: number; z: n
   const c = colorOf(e, look);
   const end = endOf(e, look, c);
   flash(fx, e, at, size * 1.2, look, 0.3, lit);
+  if (e.burns) splash(at, dir, size, look.line);
   const rest = groundUnder(fx, at) + 0.02; // a wound's or a wall's spray falls to the ground under it, not to the height it struck
   const back = Math.atan2(-dir.z, -dir.x);
   const n = 8 + Math.round(size * 14);
@@ -147,9 +151,9 @@ export function impact(fx: Particles, e: Element, at: V3, dir: { x: number; z: n
 export function trail(fx: Particles, e: Element, at: V3, vel: V3, radius: number, look: AttackLook, lit: boolean): void {
   const speed = Math.hypot(vel.x, vel.y, vel.z) || 1;
   const c = colorOf(e, look);
-  fx.spawn({ x: at.x, y: at.y, z: at.z, life: 0.1, size: radius * 4.4, grow: 0.8, color: look.line, glow: true, shape: 'wisp', alpha: 0.85 });
+  if (!e.burns) fx.spawn({ x: at.x, y: at.y, z: at.z, life: 0.1, size: radius * 4.4, grow: 0.8, color: look.line, glow: true, shape: 'wisp', alpha: 0.85 }); // (2026-12-23: what burns glows by its own flames: shotFire.ts)
   fx.spawn({ x: at.x, y: at.y, z: at.z, vx: -vel.x * 0.12 + rand(-0.4, 0.4), vy: -vel.y * 0.12 + rand(-0.2, 0.6), vz: -vel.z * 0.12 + rand(-0.4, 0.4), life: rand(0.3, 0.55), size: radius * rand(0.9, 1.5), grow: e.mist < 0 ? 1.4 : 2.2, color: lit ? look.core : c, colorEnd: endOf(e, look, c), shape: e.chunk === 'disc' ? 'disc' : 'wisp', glow: e.glow || lit, alpha: 0.8, drag: 2, gravity: Math.max(0, e.gravity) * 0.2, hold: 0.2 });
-  if (Math.random() < 0.55) fx.spawn({ x: at.x, y: at.y, z: at.z, vx: -vel.x * 0.25 + rand(-1.5, 1.5), vy: rand(-0.5, 1.5), vz: -vel.z * 0.25 + rand(-1.5, 1.5), life: rand(0.2, 0.5), size: radius * 0.6 + 0.06, color: WHITE, colorEnd: look.line, glow: true, shape: e.glint ?? 'spark', gravity: 3, spin: 6, hold: 0.3 });
+  if (e.burns || Math.random() < 0.55) fx.spawn({ x: at.x, y: at.y, z: at.z, vx: -vel.x * 0.25 + rand(-1.5, 1.5), vy: rand(-0.5, 1.5), vz: -vel.z * 0.25 + rand(-1.5, 1.5), life: rand(0.2, 0.5), size: radius * 0.6 + 0.06, color: WHITE, colorEnd: look.line, glow: true, shape: e.glint ?? 'spark', gravity: 3, spin: 6, hold: 0.3 });
   if (speed > 6 && Math.random() < 0.5) fx.spawn({ x: at.x, y: at.y, z: at.z, vx: vel.x * 0.1, vy: vel.y * 0.1, vz: vel.z * 0.1, life: 0.14, size: radius * 0.9, color: look.core, glow: true, shape: 'streak', stretch: 0.05, alpha: 0.9 });
   signature(fx, look, 'trail', at, radius, undefined, vel);
 }
@@ -163,7 +167,7 @@ export function charge(fx: Particles, e: Element, at: V3, range: number, t: numb
     const h = rand(-0.4, 0.9) * range * 0.5;
     const life = rand(0.28, 0.45);
     const k = r / life;
-    const spiral = e.chunk === 'streak' ? 3 : 1.2;
+    const spiral = e.chunk === 'streak' && !e.burns ? 3 : 1.2;
     fx.spawn({ x: at.x + Math.cos(a) * r, y: at.y + h, z: at.z + Math.sin(a) * r, vx: -Math.cos(a) * k - Math.sin(a) * spiral, vy: -h / life, vz: -Math.sin(a) * k + Math.cos(a) * spiral, life, size: 0.1 + range * 0.025, grow: 0.3, color: look.line, colorEnd: look.core, glow: true, shape: i % 3 === 0 ? 'streak' : e.glint ?? 'disc', stretch: 0.05, alpha: 0.9, hold: 0.4 });
   }
   if (t > 0.8) fx.spawn({ x: at.x, y: at.y, z: at.z, life: 0.1, size: range * 0.35 + 0.3, grow: 1.4, color: look.core, glow: true, shape: 'wisp', alpha: 0.5 + 0.5 * t });
@@ -172,6 +176,7 @@ export function charge(fx: Particles, e: Element, at: V3, range: number, t: numb
 
 /** A column of light and matter rising from `at`: a summoning's pillar, an arrival's. */
 export function column(fx: Particles, e: Element, at: V3, radius: number, height: number, look: AttackLook, density = 1): void {
+  if (e.burns) pillar(at, radius, height, look.line, density);
   const n = Math.round((8 + radius * 5) * density);
   for (let i = 0; i < n; i++) {
     const a = rand(0, tau);

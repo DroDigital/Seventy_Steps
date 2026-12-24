@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { PLAYER_MOVES, type MoveDef } from '../src/data/moves';
 import { WEAPON_IDS } from '../src/data/weapons';
 import { buildFigure } from '../src/render/figures';
-import { cadence } from '../src/render/gait';
+import { stepKneel } from '../src/render/playerBearing';
 import { pose, type PoseInput } from '../src/render/poses';
+import { cadence } from '../src/render/stridePhase';
 
 const BASE: PoseInput = { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, flinch: 0, rollYaw: 0, time: 0 };
 const FRAME = 1 / 60;
@@ -24,19 +25,19 @@ function lowest(f: ReturnType<typeof buildFigure>, weapon: string): number {
 describe('getting up from a rest and walking off (the kneel over his clips)', () => {
   it('turns no part more than a stride’s clip does between frames, and keeps weapon and boots off the floor, as the kneel lets go while he gathers speed', () => {
     const f = buildFigure('player');
-    const boots = (): number => Math.min(...[f.footR, f.footL].map((foot) => new THREE.Box3().setFromObject(foot).min.y));
+    const boots = (): number => Math.min(...[f.footR, f.footL].map((foot) => new THREE.Box3().setFromObject(foot, true).min.y));
     for (const weapon of WEAPON_IDS) {
-      for (const target of [1.6, 4.2]) { // (the kneel lets go at 3 a second and his speed comes at 14: actorViews.ts)
+      for (const target of [1.6, 4.2]) { // (his speed comes at 14 a second: actorViews.ts)
         for (let start = 0; start < 6; start++) {
           let [speed, stride, kneel, time] = [0, (start / 6) * 2 * Math.PI, 1, 0];
           let last: THREE.Quaternion[] | undefined;
           for (let n = 0; n < 120; n++) {
             speed += (target - speed) * Math.min(1, FRAME * 14);
             stride += 2 * Math.PI * cadence(speed) * FRAME;
-            kneel = kneel - kneel * Math.min(1, FRAME * 3) < 0.004 ? 0 : kneel - kneel * Math.min(1, FRAME * 3);
+            kneel = stepKneel(kneel, false, speed > 0.2, FRAME);
             time += FRAME;
             pose(f, { ...BASE, speed, stride, time, kneel, weapon });
-            const turned = [f.handR, f.kneeR, f.kneeL, f.legR, f.legL, f.elbowR].map((j) => j.quaternion.clone());
+            const turned = [f.handR, f.kneeR, f.kneeL, f.legR, f.legL, f.elbowR, f.armL, f.elbowL, f.handL].map((j) => j.quaternion.clone());
             if (last) turned.forEach((q, i) => expect(q.angleTo(last![i]), `${weapon} to ${target} m/s, part ${i}, step ${n}`).toBeLessThan(0.8)); // (a run's own knee turns 0.54 in a frame)
             last = turned;
             if (kneel > 0) {

@@ -104,7 +104,7 @@ describe('a horse\'s gait (round 50)', () => {
   it('cycles are counted by metres: a longer stride is less of a cycle per metre; none for no distance', () => {
     expect(cyclesFor(0, 11 * K)).toBe(0);
     expect(cyclesFor(-1, 11 * K)).toBe(0);
-    expect(cyclesFor(4.4, 11 * K)).toBeCloseTo(1, 1);
+    expect(cyclesFor(3.55, 11 * K)).toBeCloseTo(1, 1); // (a heavy horse's own canter: 3.5 m)
     expect(cyclesFor(5, 18 * K)).toBeLessThan(cyclesFor(5, 3 * K));
   });
 

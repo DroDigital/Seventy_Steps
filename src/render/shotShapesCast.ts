@@ -158,15 +158,16 @@ export const nitre = (): THREE.BufferGeometry =>
     rock(0.22, DARK, [-0.15, -0.1, -0.55], [1.2, 0.6, 1], 97),
   ]);
 
-/** The uncouth flame of an Ib platter (2026-12-21, Phase 16b): a tongue of fire tipped out whole, its heart ahead, its points streaming behind. */
+/** The uncouth flame of an Ib platter (2026-12-21, Phase 16b): a tongue of fire tipped out whole, its heart ahead, its points streaming behind. It is fire
+ * through and through (hot, but for a cinder at its tail), wreathed in the book's flames as whatever burns is (render/shotFire.ts). */
 export const flame = (): THREE.BufferGeometry =>
   solid([
     ball(0.5, HOT, [0, 0, 0.55], [0.9, 0.9, 1.1], BREATHE),
-    ball(0.62, BODY, [0, 0.05, 0.15], [0.95, 0.95, 1.35], BREATHE),
-    gem(0.5, BODY, [0.16, 0.22, -0.75], [0.55, 0.55, 1.6], [0.2, 0.1, 0]),
-    gem(0.4, PALE, [-0.22, 0.1, -0.6], [0.5, 0.5, 1.7], [0.1, -0.2, 0]),
-    gem(0.3, BODY, [0.02, -0.18, -0.95], [0.5, 0.5, 1.5]),
-    ball(0.12, PALE, [0.2, 0.4, -1.45]),
+    ball(0.62, HOT, [0, 0.05, 0.15], [0.95, 0.95, 1.35], BREATHE),
+    gem(0.5, HOT, [0.16, 0.22, -0.75], [0.55, 0.55, 1.6], [0.2, 0.1, 0]),
+    gem(0.4, HOT, [-0.22, 0.1, -0.6], [0.5, 0.5, 1.7], [0.1, -0.2, 0]),
+    gem(0.3, HOT, [0.02, -0.18, -0.95], [0.5, 0.5, 1.5]),
+    ball(0.12, DARK, [0.2, 0.4, -1.45]),
   ]);
 
 /** A Flying Polyp's whistling wind-shear (Phase 14b): a spiraling ribbon-vortex of compressed pale mist-slate air and suction rings. */

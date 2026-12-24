@@ -34,7 +34,7 @@ describe('the three endings (spec §5)', () => {
     const loaded = createWorldGame();
     applySave(loaded, parseSave(JSON.stringify(snapshot(g)))!);
     expect(loaded.overworld!.ending).toBe('herald');
-    expect(parseSave(JSON.stringify({ ...snapshot(g), ending: 'dreamless' }))).toBeNull();
+    expect(parseSave(JSON.stringify({ ...snapshot(g), ending: 'dreamless' }))!.ending).toBeUndefined(); // an ending the game does not have is not kept (2026-12-08: it no longer voids the run)
   });
 
   it('the dream ends once: the Court offers nothing after an ending, and a second choice tells nothing more (round 55)', () => {

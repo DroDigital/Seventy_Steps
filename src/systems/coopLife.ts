@@ -9,7 +9,8 @@
 import { distXZ } from '../core/geom';
 import type { InputFrame } from '../core/input';
 import { COOP, GUN, SIM } from '../data/tuning';
-import type { Game } from './components';
+import type { ArenaCircle, Game } from './components';
+import { floorGap } from './bossArena';
 import { besideHost, companionDoses, faceToward, syncSeat } from './coop';
 import { restore } from './death';
 import { createBuffer } from './inputBuffer';
@@ -89,9 +90,9 @@ function raise(g: Game): void {
 }
 
 /** A horror's fight held about where the host stands. */
-function heldFight(g: Game): { x: number; z: number; radius: number } | null {
+function heldFight(g: Game): ArenaCircle | null {
   const hp = g.ecs.c.transform.get(g.coop!.host.id)!.pos;
-  for (const f of g.ecs.c.fight.values()) if (f.engaged && distXZ(hp, f.arena) <= f.arena.radius + 2) return f.arena;
+  for (const f of g.ecs.c.fight.values()) if (f.engaged && floorGap(f.arena, hp) <= 2) return f.arena;
   return null;
 }
 
@@ -134,7 +135,7 @@ export function coopSystem(g: Game): void {
   if (c.aboard) return bringBack(g, null); // down from the rig, beside it
   const me = transform.get(id)!.pos;
   const fight = heldFight(g);
-  const shut = fight && distXZ(me, fight) > fight.radius + 1; // the host is in a horror's fight and the companion is not
+  const shut = fight && floorGap(fight, me) > 1; // the host is in a horror's fight and the companion is not
   if (shut || distXZ(me, host.pos) > COOP.warp || Math.abs(me.y - host.pos.y) > 8) setBeside(g);
 }
 

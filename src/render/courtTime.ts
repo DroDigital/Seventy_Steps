@@ -1,6 +1,6 @@
 /**
  * How the court of Azathoth keeps his time (2026-12-24, Phase 20d; docs/creature_models/azathoth.md, "The court plays its part"): the thirteen on
- * the wall, the four beyond it, the great flutes, the drums, and the small cold lights over the dancers' heads. Four of his blows are theirs, so
+ * the wall, the five beyond it, the great flutes, the drums, and the small cold lights over the dancers' heads. Four of his blows are theirs, so
  * they are seen to make them: a dancer comes down as its stamp breaks, the drums are struck, the flutes lean in as the sound goes out. Otherwise
  * they dance "slowly, awkwardly, and absurdly", a little faster in each part of the fight. Frames are data/attacks.ts'. Pure: no Three.js.
  */

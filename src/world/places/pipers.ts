@@ -7,7 +7,9 @@
  * every other one stands on a plinth of the old temple, and every fourth is a raft of pipes bound together; ribs brace them. Beyond the pipes, where they are low enough to be seen
  * over, four gigantic gods stand in the dark, caught in their dance, blind and black, and between them columns of a temple go up past them and carry nothing. Two great drums stand
  * out before the gate and four small ones at the foot of the pipes, and all of them ring; two great flutes keep the gate, a raft either side of the way in and a gallows of bone chimes
- * beyond it. Now and then the organ plays its scale: a note runs up each side from the gate, pipe to pipe, and the two meet at the tallest in a chord. The organ of bone is the game's
+ * beyond it. 2026-12-12: the flute-player itself sits out in the dark behind the tallest pipes, a heap of nameless flesh with a bone flute held to its puckered mouth by five paws,
+ * rocking as it plays (`pip_player`); every drum is a drum, a barrel of hide laced with gut, its beater rising and falling on its post (`pip_drum`); and between the pipes, inward and
+ * outward by turns, black stone flutes lean as if blown over, their holes alight (`pip_flute`). Now and then the organ plays its scale: a note runs up each side from the gate, pipe to pipe, and the two meet at the tallest in a chord. The organ of bone is the game's
  * (the text names only flutes and drums); the gods' number and the columns' are designed from the hints. Notes rise from the open tops, thin and purple. Pure: no Three.js.
  */
 
@@ -65,7 +67,7 @@ export const pipers: PlaceFn = (c: Court, h: House) => {
     bearings.forEach((th, i) => {
       if (side > 0 && i === bearings.length - 1) return; // (the back's is one pipe)
       const r = ring(th);
-      const tall = 9 + 21 * (th / Math.PI) ** 1.2 + ((k * 7) % 3) * 0.8;
+      const tall = Math.max(9, 9 + 19 * (th / Math.PI) ** 1.2 + (((k * 37) % 11) - 5) * 1.15); // (no organ's rank: each flute its own height, the tall ones toward the back)
       pipe(Math.cos(th) * r, side * Math.sin(th) * r, tall, k++, S);
       scale[side > 0 ? 1 : 0]!.push(sky(c, Math.cos(th) * r, side * Math.sin(th) * r, tall + 0.6));
       const mid = i + 1 < bearings.length ? (th + bearings[i + 1]!) / 2 : th;
@@ -76,7 +78,7 @@ export const pipers: PlaceFn = (c: Court, h: House) => {
   // the gate's two great pipes, a raft of reeds before each, the gallows of chimes outside, and the drums at the foot of the pipes where the court is widest
   for (const side of [-1, 1]) {
     pipe(G - 0.6, side * (gate + 3.2), 15, 1, 3.4);
-    c.add('bn_pile_skull', G - 4, side * (gate + 1.4), { ...BONE, s: 1.5, jitter: 0.3, walk: true });
+    c.add('bn_pile_skull', G - 4, side * (gate + 1.4), { ...BONE, s: 1.5, jitter: 0.3 });
     c.add('px_panpipe', G - 12, side * 10, { ...BONE, s: 1.3, keep: 0.6, face: 'front', turn: side * 20 });
     c.add('px_chimes', G + 9, side * (gate + 8), { ...BLACK, s: 1.2, face: 'front', keep: 0.5 });
   }
@@ -88,17 +90,34 @@ export const pipers: PlaceFn = (c: Court, h: House) => {
       c.add(GODS[(i + (side > 0 ? 2 : 0)) % 4]!, Math.cos(th) * out, side * Math.sin(th) * out, { tint: [0.15, 0.14, 0.2], keep: 0.25, s: k, stretch: [1.5 + i * 0.3, 1, 1.3], face: 'in', turn: side * (70 + i * 40), y: 0.25, walk: true });
     }
     for (const [deg, tall] of [[84, 30], [140, 36]] as const) c.add('hs_col_tall', Math.cos(deg * RAD) * (ring(deg * RAD) + 9), side * Math.sin(deg * RAD) * (ring(deg * RAD) + 9), { ...BLACK, s: 1.5, height: tall, round: true });
-    c.add('px_drum', G + 4, side * 19, { tint: [0.34, 0.26, 0.22], keep: 0.6, s: 2, face: 'front' });
-    c.emit({ at: [G + 4, side * 19], y: [6.2, 6.6], r: 0.8, rate: 0.4, life: [1.6, 2.4], size: [1.8, 2.4], grow: 3, colour: [0.75, 0.6, 1], alpha: 0.45, shape: 'ring', glow: true, reach: 120 });
+    c.built('pip_drum', G + 4, side * 19, { s: 1.9, face: 'front', turn: side * 70 });
+    c.emit({ at: [G + 4, side * 19], y: [5.4, 5.8], r: 0.8, rate: 0.4, life: [1.6, 2.4], size: [1.8, 2.4], grow: 3, colour: [0.75, 0.6, 1], alpha: 0.45, shape: 'ring', glow: true, reach: 120 });
   }
   for (const side of [-1, 1]) {
     for (const th of [0.45, 0.72]) {
       const [a, cc] = [Math.cos(th) * (c.R + 5.4), side * Math.sin(th) * (c.R + 5.4)];
-      c.add('px_drum', a, cc, { tint: [0.34, 0.26, 0.22], keep: 0.6, s: 0.8, face: 'in' });
+      c.built('pip_drum', a, cc, { s: 0.85, face: 'in', turn: side * 90 });
       drums.push([a, cc]);
     }
   }
-  for (const [a, cc] of drums) c.emit({ at: [a, cc], y: [2.4, 2.8], r: 0.5, rate: 0.5, life: [1.4, 2], size: [0.9, 1.3], grow: 3, colour: [0.75, 0.6, 1], alpha: 0.5, shape: 'ring', glow: true, reach: 100 });
+  for (const [a, cc] of drums) c.emit({ at: [a, cc], y: [2, 2.4], r: 0.5, rate: 0.5, life: [1.4, 2], size: [0.9, 1.3], grow: 3, colour: [0.75, 0.6, 1], alpha: 0.5, shape: 'ring', glow: true, reach: 100 });
+
+  // the amorphous flute-player behind the tallest pipes, taller than they, holding its flute of bone down to the floor beside it, its nameless
+  // paws on the holes; it sways as it plays (render/lore/placesEPipers.ts); a note goes up from the open hole
+  const player = -(back + 11.5);
+  c.built('pip_player', player, 0, { face: 'in', turn: 15, size: [5.2, 5.2, 36] });
+  c.emit({ at: [player + 4.5, -5], y: [12, 16], r: 2.6, rate: 2.2, life: [4, 7], size: [0.5, 0.8], colour: [0.75, 0.6, 1], alpha: 0.9, rise: 1, drift: 0.4, shape: 'note', glow: true, reach: 140 });
+  // flutes of black stone stood leaning among the court's, some out over the dark, some in over the court, open at the top, light in their holes
+  for (let i = 0; i < 12; i++) {
+    const th = 0.55 + i * 0.22;
+    for (const side of [-1, 1]) {
+      if ((i + (side > 0 ? 1 : 0)) % 2) continue;
+      const inward = (i * 5 + (side > 0 ? 3 : 0)) % 3 === 0;
+      const rad = ring(th) + (inward ? 4.2 : 5.4);
+      const tall = 15 + 14 * (th / Math.PI) + ((i * 13) % 5) * 1.3;
+      c.built('pip_flute', Math.cos(th) * rad, side * Math.sin(th) * rad, { face: inward ? 'in' : 'out', turn: ((i * 29) % 40) - 20, size: [0.95, 0.95, tall], v: inward ? 0.45 + ((i * 7) % 3) * 0.12 : 0.55 + ((i * 3) % 4) * 0.12 });
+    }
+  }
 
   // notes from the open tops of a few, and a slow mote over the tiles
   for (let i = 0; i < 7; i++) {

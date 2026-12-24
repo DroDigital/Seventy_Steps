@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import type { Rng } from '../../core/rng';
-import { finish } from '../../core/slicer';
+import { drain } from '../../core/slicer';
 import type { Vec3 } from '../../data/tuning';
 import { CRYPT } from '../../data/yaddithGho';
 import { DUNGEON } from '../../data/tuning';
@@ -116,4 +116,4 @@ export function* kindle(room: RoomLayout): Generator<void, Under> {
 }
 
 /** The same, at once: for whoever comes to it when it has been planned. */
-export const fireUnder = (room: RoomLayout): Under => planned.get(room) ?? finish(kindle(room));
+export const fireUnder = (room: RoomLayout): Under => planned.get(room) ?? drain(kindle(room));

@@ -21,7 +21,7 @@ export const stageOf = (g: Game, id: string): number => g.overworld?.quests.get(
 export const isDone = (g: Game, id: string): boolean => stageOf(g, id) >= (QUESTS[id]?.stages.length ?? Infinity);
 
 /** Whether a side quest is under way and can be followed (the main line leads by itself). */
-export const canTrack = (g: Game, id: string): boolean => !!QUESTS[id] && !QUESTS[id].main && stageOf(g, id) !== UNSTARTED && !isDone(g, id);
+export const canTrack = (g: Game, id: string): boolean => Object.hasOwn(QUESTS, id) && !QUESTS[id].main && stageOf(g, id) !== UNSTARTED && !isDone(g, id);
 
 /** Follows a side quest: the minimap and the map lead to it in place of the main line. Again, it is let go. False when it cannot be followed. */
 export function track(g: Game, id: string): boolean {
@@ -81,6 +81,8 @@ function advance(g: Game, id: string, to = stageOf(g, id) + 1, paid = true): voi
  * give is not given. Short of that a stage with a gift is not passed over: it waits for its own goal (a word with someone), so what it
  * gives is not lost, and the stages after it that are met close as soon as it does. With `lenient: 'last'`, only the final goal can
  * skip earlier stages: a discovery's horror already slain closes it, but a later page or rite does not hide an unfinished gate requirement.
+ * A stage marked `optional` is never the one that closes the stages before it, whatever the leniency: its own goal closes it alone (2026-12-08:
+ * the Crawling Chaos's stage, which may be met before the horrors whose stages stand before his).
  */
 function settle(g: Game, id: string): void {
   const q = QUESTS[id];
@@ -88,6 +90,7 @@ function settle(g: Game, id: string): void {
   let last = -1;
   q.stages.forEach((s, k) => {
     if (q.lenient === 'last' && k !== q.stages.length - 1) return;
+    if (s.optional) return; // an optional stage's goal closes itself alone: it never closes the stages before it
     if (k > open && s.goal.kind !== 'talk' && s.goal.kind !== 'give' && met(g, s.goal)) last = k;
   });
   if (last < 0) return;

@@ -35,6 +35,7 @@ export interface Frame {
   c: Rgb; // the kit's stone
   rng: Rng;
   out: Out;
+  light?: Rgb; // the light of what grows here, where the place says one (render/growths.ts)
 }
 
 export const DARK: Rgb = [0.34, 0.27, 0.2];
@@ -48,7 +49,7 @@ export const wb = (f: Frame, s: number, d: number, ws: number, wd: number, h: nu
   return box(f.wall.alongX ? ws : wd, h, f.wall.alongX ? wd : ws, p.x, f.y + y + h / 2, p.z, c);
 };
 /** An upright cylinder (or a cone, by `top`) on the wall, its foot `y` over the floor. */
-export const round = (f: Frame, s: number, d: number, r: number, h: number, y: number, c: Rgb, sides = 8, top = r): THREE.BufferGeometry => {
+export const round = (f: Frame, s: number, d: number, r: number, h: number, y: number, c: Rgb, sides = 12, top = r): THREE.BufferGeometry => {
   const p = f.wall.at(f.s + s, d);
   return tint(new THREE.CylinderGeometry(top, r, h, sides).translate(p.x, f.y + y + h / 2, p.z), c);
 };

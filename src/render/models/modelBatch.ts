@@ -130,7 +130,9 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     }
     if (globes) { // a body of globes: its film, and this place in each a moment off (shaders/globes.ts)
       m.defines = { ...m.defines, SKIN_GLOBE: '' };
-      const balls = Array.from({ length: GLOBES_MOST }, (_, i) => new THREE.Vector4(...(globes.balls[i] ?? [0, 0, 0, 1])));
+      const balls = new THREE.DataTexture(new Float32Array(Array.from({ length: GLOBES_MOST }, (_, k) => globes.balls[k] ?? [0, 0, 0, 1]).flat()), GLOBES_MOST, 1, THREE.RGBAFormat, THREE.FloatType);
+      balls.magFilter = balls.minFilter = THREE.NearestFilter;
+      balls.needsUpdate = true;
       Object.assign(m.uniforms, { uBalls: { value: balls }, uGlobeRing: { value: globes.ring }, ...MOMENTS });
     }
     if (whirl) { // what stands in a hollow of it (shaders/whirl.ts)

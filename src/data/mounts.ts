@@ -26,6 +26,31 @@ export const MOUNT_TRAVERSAL = Object.freeze({
   damageCooldown: 120,
 });
 
+/**
+ * What each mount takes up of the ground, as circles along its length (metres ahead of the seat, radius): the wagon as wide as its wheels and the horse
+ * before it as wide as a horse; the car as long as a car (2026-12-23: both were a slab 2 m wide and 6.8 m long, and caught on what they plainly cleared).
+ */
+export type MountShape = readonly (readonly [ahead: number, radius: number])[];
+const RIG: MountShape = Object.freeze([[-1, 0.95], [0, 0.95], [0.85, 0.7], [1.7, 0.45], [2.45, 0.45], [3.2, 0.45], [3.8, 0.35]] as const);
+const COACH: MountShape = Object.freeze([[-1.2, 1], [0, 1], [1.2, 0.95], [2.2, 0.85], [3, 0.85], [3.75, 0.8]] as const); // two abreast
+export const MOUNT_SHAPES: Readonly<Record<MountId, MountShape>> = Object.freeze({ grey: RIG, chariot: COACH, automobile: Object.freeze([[-1.05, 0.85], [0, 0.85], [1.05, 0.8]] as const) });
+export const noseOf = (id: MountId): number => Math.max(...MOUNT_SHAPES[id].map(([ahead, r]) => ahead + r));
+
+/** Its axles: metres ahead of the seat, and from the middle to a wheel. */
+export const MOUNT_AXLES: Readonly<Record<MountId, readonly (readonly [ahead: number, half: number])[]>> = Object.freeze({ grey: [[0.52, 0.91], [-1.16, 0.96]], chariot: [[0.52, 0.86], [-1.16, 0.95]], automobile: [[1.25, 0.71], [-1.15, 0.71]] });
+
+/** How a mount goes by what stands in its way: round it of itself, off it with a shoulder, or over it. */
+export const MOUNT_SENSE = Object.freeze({
+  ahead: [2.5, 0.85] as const, // metres past its nose, and seconds of its pace, it looks
+  veer: 0.5, // radians off the way asked it will go, at the most, to pass something narrow
+  narrow: 1.7, // metres from the middle of a thing to its side, at the most, for it to be gone round: a tree, a stone, a post, not a house
+  room: 0.14, // metres it likes to leave
+  drag: 34, // m/s² lost against what it rubs along, by how much of its way that takes
+  over: 0.1, // the share of its pace a knee-high thing takes as it is gone over
+  steep: 1.05, // the steepest ground it goes over, a metre up for each along or across...
+  laboured: 0.5, // ...slower from this on
+});
+
 /** How a rig comes round (round 52). The horse-drawn ones follow a circle: the tighter, the slower, and a horse can step round almost on the spot; the car keeps its old arcade steering. */
 export interface MountTurning {
   arcade: boolean; // steers at a fixed rate, braking while it points the wrong way (never to a standstill)

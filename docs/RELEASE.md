@@ -25,6 +25,8 @@ machine of each platform; the second half is what only the author can do, becaus
   The Mac apps are packed without an asar (`-c.asar=false`): the two architectures then differ only in their native files, which is
   what `@electron/universal` needs to merge them. The universal app holds both apps whole (`app-arm64`, `app-x64`) behind a small
   launcher, so it is about the size of the two together (913 MB zipped, against 469 and 476) and starts the one that fits the Mac.
+  Electron Builder 27 is currently a prerelease; its native-binary check warns because Steamworks deliberately includes binaries for
+  several platforms. Review any warnings for other modules before shipping.
 - **A packed game is started, not only packed** (`npm run smoke`, `tools/smoke_packaged.mjs`, the shell's `--smoke-test`): it must
   reach the title, find the shell's bridge, load the Steam binding and start the controllers' worker, or it fails. It runs against a
   temporary data folder, never a player's saves, and an uncaught error in the shell ends it with the error printed instead of the
@@ -89,8 +91,15 @@ because a Steam build started outside Steam would relaunch itself through it.
   must show in its report) and pushed with butler to the channels `windows`, `osx` (the universal app) and `linux`, as version
   `package.json`'s. It needs the repository secret `BUTLER_API_KEY` (itch.io › Settings › API keys); without it only the plan is shown.
   The project is `digitaldro/seventy-steps` unless the *itch_target* input says another.
+- **When the Mac does not come out:** GitHub looks for a free Mac for fifteen minutes and then gives the job up ("The job was not acquired by
+  Runner of type hosted even after multiple attempts"): Windows and Linux are out by then, the Mac is not, and the version is not tagged.
+  *Release builds, tried again* (`.github/workflows/release-again.yml`, `tools/release_retry.mjs`) begins that job again by itself, six attempts
+  in all, about an hour and a half. It leaves alone a job that began and failed, a run somebody cancelled, and a release there is a newer one
+  than, whose Mac would go out over the newer. After the sixth, or for a run from before this was in `main`: open the run, *Re-run failed jobs*.
+  `GITHUB_REPOSITORY=<owner/name> node tools/release_retry.mjs <run id>` says what it would do. The game and the demo run side by side.
 - **From a machine:** `npm run package:win -- -c.extraMetadata.channel=itch` (likewise `package:linux`; the Mac: `npm run package:mac --
-  --universal --channel itch`), then `ITCH_TARGET=digitaldro/seventy-steps npm run itch:push -- --get-butler` (shows the plan) and again
+  --universal --channel itch`), then `ITCH_TARGET=digitaldro/seventy-steps npm run itch:push -- --get-butler` (downloads a pinned,
+  checksum-verified Butler release and shows the plan) and again
   with `--run` (sends it; `butler login` once, or `BUTLER_API_KEY`).
 - **What a player meets.** *Windows:* the exe is not code-signed, so a download from the website can show SmartScreen's "unknown publisher"
   (More info › Run anyway). *macOS:* an app that is not notarised is stopped by Gatekeeper when it comes from a browser download ("cannot be

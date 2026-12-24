@@ -1,3 +1,4 @@
+import type { BufferGeometry, Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
 import { WORLD } from '../src/data/tuning';
 import { createSea, SEA } from '../src/render/sea';
@@ -34,12 +35,57 @@ describe('the sea (round 30)', () => {
     const counts = sea.group.children.map((m) => (m as unknown as { geometry: { index: { count: number } } }).geometry.index.count);
     expect(counts[0]).toBeGreaterThan(counts[1]); // a whole square, then squares with their middles out
     sea.update(103.7, -58.2);
-    const steps = [3.2, 6.4, 12.8, 25.6];
     sea.group.children.forEach((m, k) => {
-      expect(m.position.x / steps[k]).toBeCloseTo(Math.round(m.position.x / steps[k]), 6);
+      const at = (m as Mesh<BufferGeometry>).geometry.getAttribute('position');
+      const step = (at.getX(1) - at.getX(0)) * 2; // two of its cells
+      expect(step).toBeCloseTo(3.25 * 2 ** k, 6);
+      expect(m.position.x / step).toBe(Math.round(m.position.x / step));
       expect(m.position.y).toBe(0); // the shader lifts the water to the sea level
     });
     expect(WORLD.seaLevel).toBeLessThan(0);
+  });
+
+  // 2026-12-23: the hole in a ring ended just where the finer ring does whenever the two stood a step apart (half of all places, either way), and there the finer's edge had a
+  // corner in the middle of each of the coarser's: a broken dark line lay on the water, opening and closing with the waves; where they overlapped, the shallows were laid twice.
+  it('is one surface wherever it is carried, its rings joined corner for corner: no crack between two, and nothing of it drawn twice', () => {
+    const sea = createSea();
+    const rings = sea.group.children as Mesh<BufferGeometry>[];
+    const places = Array.from({ length: 27 }, (_, i) => [i * 0.97, i * 7.3]);
+    for (const [x, z] of [...places, [295.1, 1059.4], [8224.2, 3741.9], [-3411.7, -6120.3]]) {
+      sea.update(x, z);
+      const ids = [new Map<number, number>(), new Map<number, number>()]; // each number a corner has in the shader (32 bits), across and along
+      const idOf = (axis: number, v: number): number => ids[axis].get(v) ?? (ids[axis].set(v, ids[axis].size), ids[axis].size - 1);
+      const edges = new Map<number, number>(); // an edge, the way it is gone along: how many faces have it so
+      let area = 0;
+      for (const m of rings) {
+        const at = m.geometry.getAttribute('position');
+        const index = m.geometry.getIndex()!;
+        const px = Array.from({ length: at.count }, (_, i) => Math.fround(at.getX(i) + Math.fround(m.position.x)));
+        const pz = Array.from({ length: at.count }, (_, i) => Math.fround(at.getZ(i) + Math.fround(m.position.z)));
+        const corner = px.map((v, i) => idOf(0, v) * 1024 + idOf(1, pz[i]));
+        for (let t = 0; t < index.count; t += 3) {
+          const [a, b, c] = [index.getX(t), index.getX(t + 1), index.getX(t + 2)];
+          const twice = (px[c] - px[a]) * (pz[b] - pz[a]) - (px[b] - px[a]) * (pz[c] - pz[a]);
+          expect(twice).toBeGreaterThanOrEqual(0); // (every face looks up)
+          area += twice / 2;
+          for (const [i, j] of [[a, b], [b, c], [c, a]]) {
+            const e = corner[i] * 2 ** 20 + corner[j];
+            edges.set(e, (edges.get(e) ?? 0) + 1);
+          }
+        }
+      }
+      const open = [...edges].filter(([e, n]) => n !== 1 || edges.get((e % 2 ** 20) * 2 ** 20 + Math.floor(e / 2 ** 20)) !== 1).map(([e]) => e);
+      const side = 2 * rings[3].geometry.getAttribute('position').getX(48);
+      const rim = [rings[3].position.x - side / 2, rings[3].position.x + side / 2, rings[3].position.z - side / 2, rings[3].position.z + side / 2];
+      const [xs, zs] = ids.map((m) => [...m.keys()]);
+      const ends = (e: number): number[][] => [Math.floor(e / 2 ** 20), e % 2 ** 20].map((c) => [xs[Math.floor(c / 1024)], zs[c % 1024]]);
+      const within = open.filter((e) => { // an edge with nothing on its other side must be of the sea's own rim
+        const [p, q] = ends(e);
+        return !rim.some((r, k) => p[k >> 1] === r && q[k >> 1] === r);
+      });
+      expect(within.length, `${within.length} open edges within the sea at ${x}, ${z}: ${within.slice(0, 2).map((e) => JSON.stringify(ends(e))).join(' ')}`).toBe(0);
+      expect(area).toBeCloseTo(side * side, 3); // the whole square, once
+    }
   });
 
   it('is driven harder by a gale, by rain, and in R\'lyeh', () => {

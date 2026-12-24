@@ -1,9 +1,9 @@
 # Seventy Steps
 
-A Lovecraftian open-world soulslike in retro 3D: Doom-style billboarded sprites in PS1-era low-poly
-worlds, from Miskatonic University and Arkham down the Seventy Steps into the Dreamlands and out past
-the Ultimate Gate. Its textures, effects and most sounds are generated in code; the creatures' pictures, the
-music and the voices are made with generative AI tools, and the code and text were written with Claude (see
+A Lovecraftian open-world soulslike in retro 3D: low-poly horrors, to the budgets of the late PlayStation 2, in
+PS1-era worlds, from Miskatonic University and Arkham down the Seventy Steps into the Dreamlands and out past
+the Ultimate Gate. Its textures, effects and most sounds are generated in code; most of the creatures' bodies,
+the music and the voices are made with generative AI tools, and the code and text were written with Claude (see
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)). The spec is [`docs/SPEC.md`](docs/SPEC.md) and every
 judgment call is logged in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
@@ -32,6 +32,7 @@ creature), `?spawn=<id>`, `?look`, `?debug` (the debug panel).
 | Revolver | F | X |
 | Lock on | Q | R3 |
 | West's Reagent / Laudanum / lamp oil | R / T / G | Y / D-pad ↓ / D-pad ↑ |
+| Choose the salt for the next flask of oil | C | D-pad → |
 | Rest, talk, act | E | A |
 | Summon / dismiss mount | B | L3 |
 | Map / pause | M / Esc | View / Menu |

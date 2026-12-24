@@ -7,36 +7,42 @@
  * called, where the map opens on one not stood in, the heading's line of what is charted, and the row of names.
  */
 
+import { keyName } from '../core/bindings';
 import { story, t } from '../core/i18n';
 import type { XZ } from '../core/geom';
 import type { RegionDef } from '../data/regions';
 import { signBeyondDemo, signPlace } from '../systems/checkpoints';
 import type { Game } from '../systems/components';
+import { DEMO } from '../systems/demo';
 import { exploredShare } from '../systems/exploration';
 import { nextGift, secretsFound } from '../systems/poiGifts';
 import { poiTotals } from '../systems/pois';
 import { allRealms, realmOf, realmRect } from '../world/mapData';
 import { placesOf } from '../world/namedPlaces';
 import { worldLayout } from '../world/placements';
-import { regionAt } from '../world/worldMap';
+import { realmAt } from '../world/worldMap';
+import { padButton } from './glyphs';
 import { BONE, DIM } from './mapIconKit';
 import { el } from './menuKit';
 
 /** The realm the investigator stands in (none, `[]`, between realms): one of `allRealms()`'s arrays. */
 export function realmHere(g: Game): RegionDef[] {
   const p = g.ecs.c.transform.get(g.player.id)!.pos;
-  return realmOf(g.overworld?.region ?? regionAt(p.x, p.z)?.id ?? '');
+  return realmOf(g.overworld?.region ?? realmAt(p.x, p.z)?.id ?? '');
 }
 
 /**
- * The realms the map can show, in the world's order: `here` (the one stood in, if any) and every one with an Elder Sign lit (in the
- * demo, none beyond its realms). The arrays are `allRealms()`'s own, so `realmOf`'s answer is found among them by identity.
+ * The realms the map can show, in the world's order: `here` (the one stood in, if any) and every one with an Elder Sign lit or ground
+ * charted (in the demo, none beyond its realms). The arrays are `allRealms()`'s own, so `realmOf`'s answer is found among them by identity.
  */
 export function knownRealms(g: Game, here: readonly RegionDef[]): RegionDef[][] {
   const ow = g.overworld;
-  const lit = new Set<string>();
-  if (ow) for (const s of worldLayout().signs) if (ow.discovered.has(s.id) && !signBeyondDemo(g, s.id)) lit.add(s.region);
-  return allRealms().filter((rs) => rs === here || rs.some((r) => lit.has(r.id)));
+  const seen = new Set<string>();
+  if (ow) {
+    for (const s of worldLayout().signs) if (ow.discovered.has(s.id) && !signBeyondDemo(g, s.id)) seen.add(s.region);
+    for (const [id, cells] of ow.explored) if ((!g.demo || DEMO.regions.has(id)) && cells.some((v) => v > 0)) seen.add(id);
+  }
+  return allRealms().filter((rs) => rs === here || rs.some((r) => seen.has(r.id)));
 }
 
 /** A realm's name: its one region's, or, for the realm of many (the waking world, in the full game and the demo), what it is. */
@@ -100,7 +106,7 @@ export function buildRealmBar(head: HTMLElement, realms: readonly (readonly Regi
   const row = el(head, 'div', '', `display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 6px;margin:8px auto 0;max-width:88%;pointer-events:auto;user-select:none`);
   row.addEventListener('contextmenu', (e) => e.preventDefault());
   const cap = (text: string): void => void el(row, 'span', text, `border:1px solid ${BONE}55;border-radius:3px;padding:0 5px;font-size:calc(10px * ${ui});color:${BONE};background:#d9d0b81a;letter-spacing:.5px`);
-  if (!pad) cap('Q');
+  if (!pad) cap(keyName('KeyQ'));
   realms.forEach((rs, i) => {
     const on = i === shown;
     const chip = el(row, 'div', realmName(rs).toUpperCase(), `padding:2px 9px;letter-spacing:2px;font-size:calc(10px * ${ui});color:${on ? BONE : DIM};border:1px solid ${on ? '#d9d0b899' : '#d9d0b826'};background:${on ? '#d9d0b81f' : '#050506b0'};cursor:${on ? 'default' : 'pointer'};white-space:nowrap`);
@@ -111,6 +117,6 @@ export function buildRealmBar(head: HTMLElement, realms: readonly (readonly Regi
     chip.addEventListener('mouseleave', () => void (chip.style.color = DIM));
     chip.addEventListener('click', () => pick(i));
   });
-  cap(pad ? 'L3' : 'E');
+  cap(pad ? padButton('l3') : keyName('KeyE'));
   return { holds: (target) => target instanceof Node && row.contains(target) };
 }

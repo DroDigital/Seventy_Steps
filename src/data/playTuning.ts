@@ -79,6 +79,7 @@ export const SETTINGS = {
   brightness: [0.9, 1.9, 0.05, 1], // 100% is the old 85% look; higher values lift the dark
   font: [0, 1, 1, 0], // 0: IM Fell English; 1: EB Garamond
   uiScale: [0.75, 1.5, 0.05, 1], // × the scale the window's height gives (ui/uiScale.ts; round 12)
+  relief: [0, 1, 1, 1], // 2026-12-20: 0: the textures show no surface relief to the lantern and the lamps (render/reliefAtlas.ts; docs/SURFACE_MAPS.md), the frame as it was before it
   shake: [0, 1, 0.25, 1], // the camera's jolts when struck and at hitstop (round 12)
   rumble: [0, 1, 0.25, 1], // the controller's rumble (2026-11-03: render/rumbleFx.ts); 0: the motors are never driven
   captions: [0.8, 1.6, 0.1, 1], // the size of what is said aloud and shown: cutscene lines, a talk, what is overheard (round 47)
@@ -91,6 +92,8 @@ export const SETTINGS = {
   devRevealed: [0, 1, 1, 0], // 1: the developer options are shown in Settings › Play (revealed and hidden again by Ctrl+Alt+Shift+D: ui/devReveal.ts); never drawn as a slider
   devConsole: [0, 1, 1, 0], // 1: < (or D-pad Right twice) opens the developer console (ui/developerConsole.ts); only while devRevealed
   padSwap: [0, 1, 1, 0], // 1: the pad's A and B are read the other way round (round 45: a pad that reports them swapped; Settings › Controls)
+  reducedMotion: [0, 1, 1, 0], // 1: the one switch for a calmer picture: no camera jolt, lightning at its softest, the dream's effects at their gentlest (2026-12-08: the system's own "reduce motion" reached the menus only); a settings entry that never had it takes the system's
+  runLatch: [0, 1, 1, 0], // 0: hold the dodge button to run; 1: a hold sets the run off and it goes on without holding (2026-12-08: a hand that cannot hold a button could not run)
   // The sound's levels (round 61, asked with a picture of Settings › Sound: all five at 100%; round 60 had 0.5, 0.5, 1, 0.45 and 0.55, the best mix a
   // player had found, and before it the volume was 0.7 and the others 1)
   volume: [0, 1, 0.05, 1], // everything
@@ -108,7 +111,7 @@ export const SETTINGS = {
 export const DIFFICULTIES = {
   light: { name: 'Light Slumber', foe: 0.6, note: 'For the story and the dream\u2019s places. Its creatures strike gently; everything else is as it is.' },
   deep: { name: 'Deep Slumber', foe: 1, note: 'The dream as it was made.' },
-  nightmare: { name: 'Nightmare', foe: 1.5, note: 'Every blow lands half as hard again. For those who have died here before.' },
+  nightmare: { name: 'Nightmare', foe: 1.5, note: 'The dream’s creatures deal 50% more damage. For those who have died here before.' },
 } as const;
 export type DifficultyId = keyof typeof DIFFICULTIES;
 export const DIFFICULTY_IDS = Object.keys(DIFFICULTIES) as DifficultyId[];
@@ -236,20 +239,21 @@ export const LIGHTS = {
   reach: 42, // metres: the farthest a light is chosen to light the world about it
   haloReach: 120, // metres: the farthest a halo is drawn (round 32: was 75; a town's windows are seen lit from across the fields)
   haloFog: 0.55, // halos pierce the fog: they fade by only this share of it
-  paneHalo: 0.55, // metres: a lit window's glow, on its glass (round 13; the window kind's halo was a ball before the wall)
+  paneHalo: 1.05, // metres: a lit window's glow, on its glass and the wall about it (2026-12-12: it was 0.55, the glass alone: a lit room warms its own wall now) (round 13; the window kind's halo was a ball before the wall)
+  sway: { fire: 0.05, torch: 0.028 } as Partial<Record<LightKind, number>>, // metres a flame's light sways about its place, and the shadows it throws with it (2026-12-22: render/flameLight.ts)
   flameReach: 70, // metres: the farthest a flame's pixels are drawn (round 79: render/flames.ts; beyond it the halo is all that is seen of a fire)
   flames: {
-    torch: { height: 0.5, base: -0.2, count: 1, spread: 0 }, // a flame: its height, how far under the light it stands, how many of them make the fire and how far about it
-    lamp: { height: 0.22, base: -0.1, count: 1, spread: 0 },
-    fire: { height: 1.05, base: -0.45, count: 4, spread: 0.28 },
-  } as Partial<Record<LightKind, { height: number; base: number; count: number; spread: number }>>,
+    torch: { height: 0.5, base: -0.2, count: 1, spread: 0, bed: 0.062, heap: 0.7 }, // a flame: its height, how far under the light it stands, how many of them make the fire and how far about it; and (2026-12-22, render/emberBed.ts) how far its coals reach and how high they are heaped, a share of that
+    lamp: { height: 0.22, base: -0.1, count: 1, spread: 0, bed: 0, heap: 0 },
+    fire: { height: 1.05, base: -0.45, count: 4, spread: 0.21, bed: 0.36, heap: 0.2 },
+  } as Record<'torch' | 'lamp' | 'fire', { height: number; base: number; count: number; spread: number; bed: number; heap: number }> & Partial<Record<LightKind, { height: number; base: number; count: number; spread: number; bed: number; heap: number }>>,
   sight: { perFrame: 10, pull: 0.1, lift: 0.4, rise: 12, fall: 16, forget: 1 }, // what the eye sees of them (render/lightSight.ts, round 37): lights looked at a frame, the metres before a light and above it that the ray is sent to, the share's ease in and out (a second), and the seconds out of reach before one starts afresh
   lantern: { color: [1, 0.82, 0.58] as Vec3, halo: 0.34, haloGain: 0.6 }, // the investigator's own, which lights by its own rules (lantern.ts)
   kinds: {
     lamp: { color: [1, 0.8, 0.52], strength: 2.6, range: 11, halo: 1.4, haloGain: 0.8, flicker: 0.03 }, // a pool about six metres across under a lamp three and a half up, and the walls about it
-    window: { color: [1, 0.76, 0.48], strength: 1.1, range: 6.5, halo: 0.9, haloGain: 0.38, flicker: 0 }, // a warm patch on the wall and ground before it
-    fire: { color: [1, 0.66, 0.36], strength: 1.8, range: 9, halo: 1.1, haloGain: 0.45, flicker: 0.2 },
-    torch: { color: [1, 0.72, 0.42], strength: 1.1, range: 6.5, halo: 0.65, haloGain: 0.4, flicker: 0.1 }, // local warm pools, with dark stone between sconces
+    window: { color: [1, 0.76, 0.48], strength: 1.1, range: 6.5, halo: 0.9, haloGain: 0.44, flicker: 0 }, // a warm patch on the wall and ground before it
+    fire: { color: [1, 0.66, 0.36], strength: 1.8, range: 9, halo: 1.1, haloGain: 0.45, flicker: 0.24 },
+    torch: { color: [1, 0.72, 0.42], strength: 1.1, range: 6.5, halo: 0.65, haloGain: 0.4, flicker: 0.17 }, // local warm pools, with dark stone between sconces
     ship: { color: [1, 0.8, 0.52], strength: 2, range: 11, halo: 0.8, haloGain: 0.42, flicker: 0.05 }, // a ship's lantern (the Alert's): it moves, so it casts no shadow, and it is mute
     // A lit Elder Sign: a pale violet light, too grey to count as an anomaly hue, so madness's colour
     // isolation never floods its ground (playtest round 12); its halo and carving keep Cosmic Purple.
@@ -288,15 +292,22 @@ export const REAGENT = {
 /** How a blow taken reads without making the investigator blink: a red edge from the blow's side, a shake, a health bar that drains behind. */
 /** Volumetric fog (round 16; render/volumetricFog.ts, the regions' mists in data/fogs.ts). */
 export const FOG = {
-  steps: 10, // samples along each pixel's ray (their start dithered, as the picture is)
+  steps: 16, // samples along each pixel's ray (their start dithered, as the picture is)
+  tailSteps: 6, // and past its reach, of the banks and the ceiling alone (data/fogBanks.ts FORMATION.tail; 2026-12-15)
   far: 56, // metres the march reaches; the far fog (FX.fogFar) takes over past it
   hazeHeight: 9, // metres over which the thin haze (FogDef.haze) thins to a third: the lamps' height and above (round 23)
   glow: 1, // how strongly the lamps shine in the mist (round 23: the mist is lower, so they meet less of it)...
   lantern: 0.35, // ...and the investigator's own lantern, that is in the low mist itself, and would wash the stones about them
+  glowLimit: 0.12, // peak channel the lantern and all local lights together can add through the mist
   start: 5, // metres from the lens where the mist begins to gather...
-  full: 24, // ...and where it is whole: the ground about the investigator, where a fight is, keeps its contrast (round 23)
+  full: 15, // ...and where it is whole: the ground about the investigator, where a fight is, keeps its contrast (round 23)
   madness: 0.6, // a failing mind thickens it: this much more at full stress
   ease: 0.5, // share a second by which it turns to a new place's mist
+  // 2026-12-15, asked for: distant lights come through the mist. What the mist takes from a lamp, fire or lit window it gives back
+  // as an aureole about it (shaders/lighting.ts bloomThrough): wider (`wide`: how much brighter the wide scales are taken, as they
+  // are spread thinner) and stronger as more mist lies between, so a far light is a soft
+  // glow in a bank where it was swallowed, and its core still fades; past `fade` metres it dims toward `farthest` of itself.
+  scatter: { gain: 2.2, wide: 2.5, deep: 0.4, fade: [60, 150] as const, farthest: 0.55, from: [8, 24] as const }, // (from: metres where a light begins to count as far, and wholly does: a nearer one's glow is not scattered, as there is little mist before it; render/bloom.ts)
 };
 
 export const HURT = {
@@ -395,6 +406,7 @@ export const FALL = {
  */
 export const WATER = {
   gravity: 9.81, // m/s²: in the air above the water it falls as a body does (a pit's drop is the game's own, FALL.gravity)
+  thrown: 3.4, // m/s: how fast at the least it goes off a ledge of the cliff it strikes on the way down
   entryKeep: 0.42, // the share of its fall's speed it keeps on meeting the water (the rest is the water's: a body does not plunge on at a walk's speed)
   entryAcross: 0.38, // ...and of its run-up
   afloat: 1.0, // metres: how deep the feet hang when it floats, chest-deep: the lungs' air holds a body up there...

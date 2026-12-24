@@ -14,7 +14,7 @@ import type { House } from '../data/arenaHouses';
 import { HOUSE } from '../data/arenaHouses';
 import { planHouse } from './arenaHouse';
 import type { Enclosure, EnclosureSite, Living } from './enclosure';
-import { wall } from './houseParts';
+import { ringWallSpan, wall } from './houseParts';
 import { polygonFootprint, type Footprint, type Pad } from './sitePads';
 import type { Prop } from './props';
 
@@ -36,11 +36,12 @@ export function planRiver(h: House, boss: string, s: EnclosureSite): Enclosure {
   const n = Math.max(HOUSE.least, Math.ceil((Math.PI * 2 * Ri) / HOUSE.segment));
   const step = (Math.PI * 2) / n;
   const len = 2 * Ri * Math.sin(step / 2) + thick * 0.5 + 0.5;
+  const span = ringWallSpan(Ri, step);
   for (let k = 0; k < n; k++) { // the island's kerb, round, open where the ford lands
     const th = gateAt + (k + 0.5) * step;
     const off = Math.abs(Ri * Math.sin(th - gateAt));
     if (Math.cos(th - gateAt) > 0 && off - len / 2 < r.ford / 2) continue; // (a piece whose end would reach into the ford's mouth is left out)
-    props.push(wall(h, s.y, s.x + Math.cos(th) * Ri, s.z + Math.sin(th) * Ri, Math.atan2(-Math.cos(th), -Math.sin(th)), len, 5000 + k));
+    props.push(wall(h, s.y, s.x + Math.cos(th) * Ri, s.z + Math.sin(th) * Ri, Math.atan2(-Math.cos(th), -Math.sin(th)), len, 5000 + k, span));
   }
   const from = Ri - 0.5; // the ford's two kerbs, from the island to the gate's towers
   const pieces = Math.max(1, Math.ceil((P - from) / HOUSE.segment));
@@ -48,9 +49,12 @@ export function planRiver(h: House, boss: string, s: EnclosureSite): Enclosure {
     const c = sign * (r.ford / 2 + thick / 2);
     const [a0, a1] = [from, P - 0.5];
     const long = (a1 - a0) / pieces;
+    const lap = thick * 0.25 + 0.25;
     for (let k = 0; k < pieces; k++) {
       const at = put(a0 + (k + 0.5) * long, c);
-      props.push(wall(h, s.y, at.x, at.z, Math.atan2(-sign * l.x, -sign * l.z), long + thick * 0.5 + 0.5, 6000 + k + (sign > 0 ? 50 : 0))); // (its inward face toward the ford, and its stones laid end to end on it)
+      const index = sign < 0 ? k : pieces - 1 - k;
+      const span = { min: -long / 2 - (index === 0 ? lap : 0), max: long / 2 + (index === pieces - 1 ? lap : 0) };
+      props.push(wall(h, s.y, at.x, at.z, Math.atan2(-sign * l.x, -sign * l.z), long + 2 * lap, 6000 + k + (sign > 0 ? 50 : 0), span));
     }
   }
 

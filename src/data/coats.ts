@@ -45,8 +45,15 @@ export const COATS: Readonly<Record<string, CoatDef>> = {
   cloud_summit: { cap: [0.84, 0.86, 0.92], capShare: 0.65, wind: 0.3 },
   // The Pnakotic desert: sand drifted on the tops and laid thin on the faces turned to the wind.
   pnakotus: { cap: [0.76, 0.66, 0.5], capShare: 0.7, wind: 0.6 },
-  // Innsmouth: the weed-slimed, salt-crusted stone of a drowned quay, stained dark and green to a line the tide kept, a pale crust dried on it.
-  innsmouth: { stain: [0.5, 0.64, 0.58], stainShare: 0.9, line: 1.3, soft: 1.0, wobble: 1.3, crust: 0.6 },
+  // Innsmouth: the weed-slimed, salt-crusted stone of a drowned quay, stained dark and green to a line the tide kept, a pale crust dried on it;
+  // 2026-12-12: and salt dried grey-green on the tops of things and on the boards turned to the sea wind.
+  innsmouth: { cap: [0.46, 0.53, 0.47], capShare: 0.3, wind: 0.5, stain: [0.5, 0.64, 0.58], stainShare: 0.9, line: 1.3, soft: 1.0, wobble: 1.3, crust: 0.6 },
+  // 2026-12-12: Miskatonic's October: fallen leaves lying russet on the sills, steps and wall tops.
+  hub: { cap: [0.4, 0.31, 0.26], capShare: 0.3, wind: 0 },
+  // Arkham: the heath's grey ash settled on what faces the sky.
+  arkham: { cap: [0.33, 0.33, 0.29], capShare: 0.32, wind: 0.15 },
+  // Dunwich: lichen, rust-brown and dry, on stone and rail left untended.
+  dunwich: { cap: [0.38, 0.33, 0.25], capShare: 0.34, wind: 0.1 },
   // R'lyeh: the greenish slime of the cyclopean masonry, thicker and higher than the town's, lying dark on the tops as well.
   rlyeh: { cap: [0.27, 0.35, 0.3], capShare: 0.5, stain: [0.44, 0.6, 0.52], stainShare: 1, line: 2.2, soft: 1.4, wobble: 1.8, crust: 0.35 },
   // Yuggoth: soot of the Mi-Go's works laid on the tops, streaked down the wind's face.

@@ -10,8 +10,8 @@ try {
   const { ACTS } = await server.ssrLoadModule('/src/data/npcActs.ts');
   const { NPCS } = await server.ssrLoadModule('/src/data/npcs.ts');
   const result = {};
-  for (const id of ['investigator', ...NPCS.filter((n) => !n.creature).map((n) => n.id)]) {
-    const f = buildFigure(id === 'investigator' ? 'player' : 'npc:' + id);
+  for (const id of NPCS.filter((n) => !n.creature).map((n) => n.id)) {
+    const f = buildFigure('npc:' + id);
     const { names, bones, inverseBind, mesh, blends } = f.skin;
     const joints = bones.map((joint, i) => ({
       name: names[i],

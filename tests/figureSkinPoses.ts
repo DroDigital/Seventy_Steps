@@ -15,7 +15,7 @@ export function playerPoses(f: Figure, each: (what: string) => void, step = 1): 
   for (const weapon of WEAPON_IDS) {
     const moves = armedMoves(weapon) as Record<string, MoveDef>;
     for (const [move, def] of Object.entries(moves)) {
-      if (weapon !== WEAPON_IDS[0] && move in PLAYER_MOVES && !/guard|parry|roll|backstep/.test(move)) continue; // (a move that is not the weapon's own is the same with each)
+      if (weapon !== WEAPON_IDS[0] && /^(drink|inject|chant|helm)$/.test(move)) continue; // (what he does the same way whatever he carries)
       for (let frame = 0; frame < def.frames; frame += step) {
         for (const rollYaw of def.motion?.dir === 'input' ? [0, 2] : [0]) {
           pose(f, { ...STILL, move, def, frame, rollYaw, weapon });
@@ -34,6 +34,10 @@ export function playerPoses(f: Figure, each: (what: string) => void, step = 1): 
     for (const kneel of [0.3, 0.7, 1]) {
       pose(f, { ...STILL, kneel, time: 1, weapon });
       each(`${weapon} kneel ${kneel}`);
+    }
+    for (const [out, closed] of [[0.5, 0], [1, 0], [1, 1]] as const) { // his free hand held out for the silver key
+      pose(f, { ...STILL, offered: { out, closed }, time: 1, weapon });
+      each(`${weapon} offered ${out} ${closed}`);
     }
   }
   for (let t = 0; t < 3; t += 0.1 * step) {

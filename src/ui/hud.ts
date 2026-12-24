@@ -3,12 +3,14 @@
  * (mindHud.ts), carried Echoes and insight, the lock-on reticle with the target's name and health, short notices
  * (combat, bands, first sights, insight, Elder Signs), titles for regions entered, places reached and
  * bosses vanquished, the interact prompt near an Elder Sign or gate (or for a boss fight's
- * action), the death banner, the boss fights' half (bossHud.ts) and the minimap (minimap.ts). Round 80: a realm's first card with its epigraph
+ * action), the death banner, the boss fights' half (bossHud.ts) and the minimap (minimap.ts). 2026-12-23: a press that cannot be met is
+ * answered (the bar or the row that wanted flinches), the Reagent and the reload are called for with their keys as Laudanum is
+ * (hudCalls.ts), what a run of kills pays adds up beside the Echoes, and a line under them says how near the next level is. Round 80: a realm's first card with its epigraph
  * (realmCards.ts), the night's hours (hourCards.ts), and the quiet walk, when nothing threatens: the bars, map and quest line sink to a third (calm.ts).
  */
 
 import { CAPTION_BAND } from './captions';
-import { story, t as tr } from '../core/i18n';
+import { grouped, story, t as tr } from '../core/i18n';
 import type { Key } from '../data/lang';
 import { Vector3, type Camera } from 'three';
 import { GUN, HEARD, HURT } from '../data/tuning';
@@ -35,24 +37,32 @@ import { createRealmCards } from './realmCards';
 import { threatWords } from './threatWords';
 import { QUIET } from '../data/uiMood';
 import { DYING_MS } from './journeys';
-import { gauge, pipRow } from './gauges';
-import { blend, BLOOD, BONE, el, LEAF, PAPER, percent, SERIF, setStyle, setText } from './hudKit';
+import { BONE, createHudCounters, createHudRibbons, el, flinch, GOLD, PAPER, percent, SERIF, setStyle, setText } from './hudKit';
 import { bleeding } from '../systems/sanity';
+import { oilCarry } from '../systems/keepsakes';
+import { saltColour, saltName } from '../systems/salts';
+import { createRun } from './damageTally';
+import { callsForReagent, callsForReload, levelShare } from './hudCalls';
 import { HEART } from '../render/feel';
 import type { MapPainter } from './mapPainter';
 import { menuOpen } from './menuKit';
 import { createHints } from './hints';
 import { createSteps, stepTips, tipWaiting } from './firstSteps';
-import { createTipCard } from './tipCard';
+import { createTipCard, HUD_KEYCAP_CSS } from './tipCard';
 import { createNoticeBoard } from './noticeFade';
-import { createMindHud, MAGENTA } from './mindHud';
+import { createMindHud, mendingInLight } from './mindHud';
 import { createMinimap, minimapYaw } from './minimap';
 import { PICTURE_LAYER, uiScale } from './uiScale';
 import { mountUnlocked } from '../systems/mounts';
 import { signCalls, type SignCall } from '../systems/signCalls';
+import { createVitalsCluster, HP_CALM, HP_HOT } from './vitals';
 
-const HOT = '#d2674f'; // the health bar at a stroke of the heart
+const GAIN_MS = { hold: 2600, fade: 700 }; // what a run of kills has paid stands beside the count this long after the last
+const ASKED_MS = 1600; // an empty oil row, asked for, is seen this long
+const CALLED = '#f0a894'; // a row whose key is called for
+const LABEL = '#d6cdb6';
 const MOUNT_TIP_MS = 5000; // the summon and ride lines leave; they are not a permanent prompt
+const cap = (s: string): string => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
 /** Notices for outcomes involving the player: [when the player dealt it, when the player took it]. */
 const NOTICES: Partial<Record<HitOutcome, readonly [dealt: Key | '', taken: Key | '']>> = {
@@ -84,47 +94,37 @@ export interface HudOptions {
 /** `held`: Echoes earned but still on their way to the investigator (render/echoFx.ts): the count rises as they land. */
 /** `tracker`: whether the quest tracker is asked for (Settings › Play). */
 export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainter, held: () => number = () => 0, tracker: () => boolean = () => true, opts: HudOptions = {}): Hud {
-  const root = el(`${PICTURE_LAYER};pointer-events:none;font:13px/1.4 ${SERIF};font-variant-numeric:lining-nums tabular-nums;color:${BONE};text-shadow:0 0 3px #000,0 1px 2px #000c;z-index:1`); // drawn at the UI scale, in the period face (round 14); a dark halo on all of its words (round 38: INSIGHT and ECHOES vanished into a pale floor)
+  const root = el(`${PICTURE_LAYER};pointer-events:none;font:400 13.5px/1.45 ${SERIF};font-synthesis:none;font-variant-numeric:lining-nums tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;color:${BONE};text-shadow:0 1px 2px #000,0 1px 4px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.78);z-index:1`); // drawn at the UI scale, in the period face (round 14); a dark halo on all of its words (round 38: INSIGHT and ECHOES vanished into a pale floor)
   const dim = el('position:absolute;inset:0;transition:opacity .22s', '', root); // the quiet walk's layer: the bars, counters and map sink together (and fade behind open menus)
   const questLayer = el('position:absolute;inset:0', '', root); // the objective stays readable when the other HUD recedes
   const northUp = opts.northUp ?? (() => false);
   const minimap = createMinimap(g, dim, painter, northUp);
   const steps = createSteps(g); // before the hints: what a save loaded had been told already
   const hints = createHints(g);
-  const vitals = el('position:absolute;left:18px;top:14px;width:196px', '', dim); // (the vitals at the upper left)
-  const hp = gauge(vitals, BLOOD, 9, true);
-  const chip = el(`position:absolute;left:0;top:0;height:100%;width:100%;background:${BONE}aa`, '', hp.parentElement!);
-  hp.parentElement!.insertBefore(chip, hp);
-  hp.style.position = 'relative';
-  let chipPct = 100;
+  const vitals = createVitalsCluster(dim, tr('hud.reagent'), tr('hud.revolver'), tr('hud.oil'));
+  const initH = g.ecs.c.health.get(g.player.id);
+  let chipPct = initH ? (100 * initH.hp) / (initH.max || 1) : 100;
   let chipHold = 0;
-  const stamina = gauge(vitals, LEAF, 6);
-  const mind = createMindHud(g, vitals, (text: string) => say(text));
-  const reagent = pipRow(vitals, tr('hud.reagent'), 'diamond', '#8a8678'); // doses as diamonds, cartridges as rounds, each full or hollow (round 33)
-  const gun = pipRow(vitals, tr('hud.revolver'), 'round', '#8a8678'); // the cylinder's six and the spare rounds (round 22)
-  const counters = el('position:absolute;right:18px;bottom:14px;font-size:11px;letter-spacing:3px;text-align:right;opacity:.85', '', dim);
-  const insight = el('', '', counters);
-  const echoes = el('margin-top:1px', '', counters);
+  g.events.on('Hit', (e) => e.target === g.player.id && e.damage > 0 && !e.lingering && vitals.pulseHit()); // a blow, each one; never a bleed's or a pool's tick
+  const mind = createMindHud(g, vitals.barsHost, (text: string) => say(text), { fill: vitals.sanity, frame: vitals.sanityFrame, chip: vitals.sanityChip, line: vitals.mindLine });
+  const { insight: insightRow, echoes: echoesRow } = createHudCounters(dim);
   const reticle = el('position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;display:none', '', root);
   el(`position:absolute;inset:1px;border:1.5px solid ${BONE};transform:rotate(45deg);box-shadow:0 0 0 1px #000e,inset 0 0 0 1px #000b,0 0 7px #000d`, '', reticle);
   el(`position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:${PAPER};box-shadow:0 0 0 1px #000e`, '', reticle);
-  const notice = el('position:absolute;left:0;right:0;top:64%;text-align:center;font-size:16px;letter-spacing:4px', '', root);
-  const prompt = el('position:absolute;left:50%;transform:translateX(-50%);bottom:60px;padding:4px 30px;white-space:nowrap;text-align:center;letter-spacing:2px;opacity:.92;display:none;background:linear-gradient(90deg,#07060900,#070609cc 18%,#070609cc 82%,#07060900)', '', root);
-  const heard = el('position:absolute;left:0;right:0;bottom:96px;padding:0 14%;text-align:center;font-style:italic;line-height:1.5;font-size:calc(var(--caption, 1) * 1em);letter-spacing:1px;opacity:0;text-shadow:0 0 6px #000,0 0 2px #000', '', root); // what someone near says to themselves (round 34)
+  const { notice, noticeText, prompt, promptKey, promptMain, promptCall } = createHudRibbons(root, HUD_KEYCAP_CSS);
+  const heard = el('position:absolute;left:0;right:0;bottom:98px;padding:0 14%;text-align:center;font-style:italic;line-height:1.55;font-size:calc(var(--caption, 1) * 1.04em);letter-spacing:.5px;opacity:0;text-shadow:0 0 6px #000,0 1px 3px #000', '', root); // what someone near says to themselves (round 34)
   let heardAt = -Infinity;
   document.body.append(root);
 
   let mountTip = '';
   let mountTipUntil = 0;
   let dying = false; // from UNMADE until the next waking: nothing else is written on the screen (round 54)
-  const board = createNoticeBoard((text) => (notice.textContent = fill(text, true))); // a notice may name a button: {pause}
-  const say = (text: string): void => {
-    if (!dying) board.say(text, performance.now());
-  };
+  const board = createNoticeBoard((text) => (noticeText.textContent = fill(text, true))); // a notice may name a button: {pause}
+  const say = (text: string): void => void (dying || board.say(text, performance.now()));
   const banner = createBanner(); // a death, a horror's fall, a place: the great words (banner.ts)
   const great = { ...banner, show: ((...a: Parameters<typeof banner.show>) => void (dying || banner.show(...a))) as typeof banner.show };
   const show = (text: string): void => great.show(text, 'place');
-  const bosses = createBossHud(g, root, say, show);
+  const bosses = createBossHud(g, root, say, show, vitals.root);
   let screenHeld = false; // a cutscene has the screen (hide)
   const cardsHeld = (): boolean => screenHeld || menuOpen() || !!opts.held?.();
   const realms = createRealmCards(g, great, cardsHeld); // a realm's name inked in, with its epigraph the first time (round 80)
@@ -138,12 +138,14 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   const questSigns = createQuestMarks(g, root); // the sign over someone with a quest for the investigator (round 39)
   const quest = createQuestTracker(g, questLayer, () => !dying && !menuOpen() && tracker(), () => minimapYaw(g, northUp())); // what the quest followed asks, at the right under the minimap
   const me = g.player.id;
+  const gains = createRun(GAIN_MS.hold, GAIN_MS.fade);
+  let oilAsked = -Infinity;
+  let counts = ''; // what is carried, as it was last written: a change of it ends the quiet walk's dimness, so it is seen
   let calls = { at: -Infinity, of: new Map<string, SignCall[]>() };
-  /** What resting at this sign is for now, after its name (systems/signCalls.ts; render/signCallViews.ts hangs the marks). */
-  const restWhy = (sign: string): string => {
+  /** Subtle single-glyph cue when an Elder Sign has pending levels, star-stones, or relics, keeping the interact prompt clean and uncluttered. */
+  const restMark = (signId: string): string => {
     if (g.frame - calls.at >= 20) calls = { at: g.frame, of: signCalls(g) };
-    const list = calls.of.get(sign);
-    return list?.length ? ` · ${list.map((c) => tr(`sign.call.${c}` as Key)).join(' · ')}` : '';
+    return calls.of.get(signId)?.length ? '◆' : '';
   };
   g.events.on('Hit', (e) => {
     const n = NOTICES[e.outcome];
@@ -151,9 +153,27 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
     else if (n && e.target === me) say(n[1] && tr(n[1]));
   });
   g.events.on('Echoes', (e) => {
-    if (e.change === 'recovered') say(tr('hud.echoesRecovered', { n: e.amount }));
-    else if (e.change === 'earned') say(tr('hud.echoesEarned', { n: e.amount }));
+    if (e.change === 'recovered') say(tr('hud.echoesRecovered', { n: grouped(e.amount) }));
+    else if (e.change === 'earned' && e.on !== 'foe') say(tr('hud.echoesEarned', { n: grouped(e.amount) })); // (a kill's is told beside the count alone: 2026-12-23, three kills' lines stood in the way of a guard broken)
+    if (e.change === 'recovered' || e.change === 'earned') gains.add(e.amount, performance.now());
   });
+  const askOil = (): void => {
+    oilAsked = performance.now();
+    setStyle(vitals.oil.row, 'display', 'flex');
+  };
+  g.events.on('Refused', (e) => {
+    if (e.entity !== me) return;
+    calm.poke();
+    if (e.want === 'stamina') vitals.refuseBreath();
+    else if (e.want === 'reagent') flinch(vitals.reagent.row);
+    else if (e.want === 'laudanum') mind.refuse();
+    else {
+      askOil();
+      flinch(vitals.oil.row);
+    }
+  });
+  g.events.on('SaltChosen', () => (calm.poke(), askOil())); // (a salt chosen with no flask to put it in is still seen)
+  g.events.on('DryFire', (e) => e.entity === me && (calm.poke(), flinch(vitals.gun.row)));
   g.events.on('Died', (e) => {
     if (e.entity !== me) return;
     dying = true; // UNMADE alone: the bars, notices and plates fade, and no other great words are shown over it
@@ -208,6 +228,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       hours.update();
       calmNow = calm.update();
       const open = menuOpen();
+      banner.suppress(open);
       setStyle(dim, 'opacity', open ? '0' : calmNow.hud > 0 ? (1 - (1 - QUIET.hudTo) * calmNow.hud).toFixed(2) : '1');
       setStyle(questLayer, 'opacity', open ? '0' : calmNow.hud > 0 ? (1 - 0.15 * calmNow.hud).toFixed(2) : '1');
       if (!open) hints.update();
@@ -219,36 +240,75 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       const c = g.ecs.c;
       const h = c.health.get(me)!;
       const s = c.stamina.get(me)!;
-      setStyle(hp, 'width', percent(h.hp, h.max));
-      setStyle(hp, 'background', HEART.swell > 0.02 ? blend(BLOOD, HOT, Math.min(1, HEART.swell * (0.4 + 0.6 * HEART.need))) : BLOOD); // near death the bar throbs with the heart (round 23)
+      const hpRatio = h.hp / (h.max || 1);
+      const stRatio = s.value / (s.max || 1);
+      const isBleeding = bleeding(g);
+      vitals.setStates(hpRatio, stRatio, g.mind.band, isBleeding, mendingInLight(g));
+      setStyle(vitals.hp, 'width', percent(h.hp, h.max));
+      const swell = HEART.swell > 0.02 ? Math.min(1, HEART.swell * (0.4 + 0.6 * HEART.need)) : 0;
+      setStyle(vitals.hp, 'background', swell > 0.45 ? HP_HOT : HP_CALM);
+      vitals.setHeart(swell);
       const now0 = performance.now();
       const pct = (100 * h.hp) / h.max;
       if (pct >= chipPct) chipPct = pct;
       else if (chipHold === 0) chipHold = now0 + HURT.chipDelay * 1000;
       else if (now0 > chipHold) chipPct = Math.max(pct, chipPct - HURT.chipRate / 60);
       if (chipPct <= pct) chipHold = 0;
-      setStyle(chip, 'width', `${chipPct.toFixed(1)}%`);
-      setStyle(hp.parentElement!, 'boxShadow', `0 0 0 1px #000d,inset 0 0 3px #000${bleeding(g) ? `,0 0 ${(3 + 3 * Math.sin(now0 / 320)).toFixed(0)}px ${MAGENTA}` : ''}`); // the Unmoored mind wearing the body away, shown where it is felt
-      setStyle(stamina, 'width', percent(s.value, s.max));
+      setStyle(vitals.hpChip, 'width', `${chipPct.toFixed(1)}%`);
+      setStyle(vitals.stamina, 'width', percent(s.value, s.max));
       mind.update(now0);
-      setText(reagent.label, tr('hud.reagent'));
-      reagent.set(g.player.reagent, g.player.reagentMax);
-      setText(reagent.after, g.player.oil > 0 ? tr('hud.oil', { n: g.player.oil }) : ''); // flasks once any are carried (round 12)
-      setText(gun.label, tr('hud.revolver'));
-      gun.set(g.player.ammo, GUN.chamber);
-      setText(gun.after, `· ${g.player.rounds}`);
-      setStyle(gun.after, 'color', g.player.ammo === 0 ? '#b0604f' : BONE); // dry: it reddens
-      setText(insight, tr('hud.insight', { n: g.mind.insight }));
+      setText(vitals.reagent.label, tr('hud.reagent'));
+      vitals.reagent.set(g.player.reagent, g.player.reagentMax);
+      const hurt = callsForReagent(g);
+      vitals.reagent.call(hurt ? glyph('heal').toUpperCase() : '');
+      setStyle(vitals.reagent.label, 'color', hurt ? CALLED : LABEL);
+      setText(vitals.oil.label, tr('hud.oil'));
+      vitals.oil.set(g.player.oil, Math.max(g.player.oil, oilCarry(g)));
+      const salt = g.player.salt; // what goes in the next flask (2026-12-23): the drops take its colour, and its name and its papers follow them
+      vitals.oil.tint(salt ? saltColour(g, salt) : '');
+      setText(vitals.oil.after, salt ? `· ${saltName(g, salt)} ×${g.player.salts[salt]}` : '');
+      setStyle(vitals.oil.after, 'color', salt ? saltColour(g, salt) : BONE);
+      setStyle(vitals.oil.row, 'display', g.player.oil > 0 || now0 - oilAsked < ASKED_MS ? 'flex' : 'none'); // flasks once any are carried (round 12), or asked for
+      setText(vitals.gun.label, tr('hud.revolver'));
+      vitals.gun.call(callsForReload(g) ? glyph('reload').toUpperCase() : '');
+      vitals.gun.set(g.player.ammo, GUN.chamber);
+      setText(vitals.gun.after, `· ${g.player.rounds}`);
+      setStyle(vitals.gun.after, 'color', g.player.ammo === 0 ? '#d86e5c' : BONE); // dry: it reddens
+      setText(insightRow.label, tr('hud.insight', { n: '' }).trim());
+      setText(insightRow.value, String(g.mind.insight));
       const ready = LEVEL_IDS.some((id) => canLevel(g, id)); // a level within reach: rest at an Elder Sign
-      setText(echoes, `${tr('hud.echoes', { n: Math.max(0, g.player.echoes - held()) })}${ready ? '  ▲' : ''}`);
+      setText(echoesRow.label, tr('hud.echoes', { n: '' }).trim());
+      const echoes = Math.max(0, g.player.echoes - held());
+      setText(echoesRow.value, grouped(echoes));
+      const [gained, gainShown] = gains.total(now0);
+      if (gained > 0) setText(echoesRow.gain, `+${grouped(gained)}`);
+      setStyle(echoesRow.gain, 'opacity', gainShown.toFixed(2));
+      const share = levelShare(g, echoes);
+      setStyle(echoesRow.level.track, 'visibility', share === null ? 'hidden' : 'inherit');
+      setStyle(echoesRow.level.fill, 'width', percent(share ?? 0, 1));
+      setStyle(echoesRow.level.fill, 'background', ready ? '#9cd8a9' : GOLD);
+      const { reagent, laudanum, oil, ammo, rounds, salts } = g.player;
+      const carried = [reagent, laudanum, oil, salt, ...Object.values(salts), ammo, rounds, echoes, g.mind.insight].join();
+      if (carried !== counts) {
+        if (counts) calm.poke();
+        counts = carried;
+      }
+      setText(echoesRow.extra, ready ? '▲' : '');
+      setStyle(echoesRow.extra, 'display', ready ? 'inline' : 'none');
       const now = performance.now();
       board.step(now);
-      setStyle(notice, 'opacity', board.opacity(now).toFixed(2));
+      const mot = board.motion(now);
+      setStyle(notice, 'opacity', (mot.opacity * 0.9).toFixed(2));
+      if (mot.opacity > 0.005) {
+        const red = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        notice.style.filter = red || mot.blur < 0.1 ? 'none' : `blur(${mot.blur.toFixed(1)}px)`;
+        notice.style.transform = red ? 'translate(-50%,0)' : `translate(-50%,${mot.y.toFixed(1)}px)`;
+      }
       const [age, left] = [now - heardAt, HEARD.shown * 1000 - (now - heardAt)]; // in over half a second, out over the last second and a half
       setStyle(heard, 'opacity', String(Math.min(1, Math.max(0, Math.min(age / 500, left / 1500))).toFixed(2)));
       const act = fightAction(g);
       const near = interactable(g);
-      const verb = tr(near?.kind === 'npc' ? 'hud.talkTo' : near?.kind === 'sign' ? 'hud.restAt' : 'hud.passThrough');
+      const verb = cap(tr(near?.kind === 'npc' ? 'hud.talkTo' : near?.kind === 'sign' ? 'hud.restAt' : 'hud.passThrough'));
       const e = glyph('interact');
       const mounted = g.player.mount.active;
       const mountKey = mounted ? mounted : mountUnlocked(g) && !(tipsOn() && tipWaiting(steps, 'mount')) ? `summon:${g.player.mount.selected}` : ''; // the first steps' card teaches the summons first
@@ -257,10 +317,27 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       const mountShown = mountKey !== '' && now < mountTipUntil;
       const mountLine = fill(tr(mounted ? 'hud.mountRide' : 'hud.mountSummon', { name: tr(`mounts.name.${mounted ?? g.player.mount.selected}`) }));
       const gate = !act && !near ? gateNear(g) : null; // a gate has no key to press: nearing it says where it leads (round 60)
-      const hands = fightPrompt(g);
-      const promptText = hands ? fill(hands) : gate ? `${tr('hud.gateLeads', { name: story(gate.leads) })}${threatWords(gateGrade(g, gate.id))}` : mountShown && (mounted || (!act && !near)) ? mountLine : act ? `${e} · ${act.label}` : near ? `${e} · ${verb} ${story(near.name)}${near.kind === 'sign' ? restWhy(near.id) : near.kind === 'fog' ? threatWords(fogThreat(g, near.id)) : ''}` : '';
-      setText(prompt, promptText);
-      setStyle(prompt, 'display', promptText ? 'block' : 'none');
+      const hands = fightPrompt(g); // (a fight that has its own keys says them: the Alert's helm)
+      const [keyText, mainText, callText] = hands
+        ? ['', fill(hands), '']
+        : gate
+        ? ['', `${tr('hud.gateLeads', { name: story(gate.leads) })}${threatWords(gateGrade(g, gate.id))}`, '']
+        : mountShown && (mounted || (!act && !near))
+          ? ['', mountLine, '']
+          : act
+            ? [e, cap(act.label), '']
+            : near
+              ? [e, `${verb} ${story(near.name)}${near.kind === 'fog' ? threatWords(fogThreat(g, near.id)) : ''}`, near.kind === 'sign' ? restMark(near.id) : '']
+              : ['', '', ''];
+      setText(promptKey, keyText);
+      setStyle(promptKey, 'display', keyText ? 'inline-flex' : 'none');
+      setText(promptMain, mainText);
+      setText(promptCall, callText);
+      setStyle(promptCall, 'display', callText ? 'inline-block' : 'none');
+      if (callText) setStyle(promptCall, 'opacity', (0.68 + 0.28 * Math.sin(now / 520)).toFixed(2));
+      const showPrompt = mainText !== '';
+      setStyle(prompt, 'opacity', showPrompt ? '0.92' : '0');
+      prompt.style.transform = showPrompt ? 'translate(-50%,0)' : 'translate(-50%,4px)';
       bosses.update();
       foes.update(camera, canvas);
       questSigns.update(camera, canvas);

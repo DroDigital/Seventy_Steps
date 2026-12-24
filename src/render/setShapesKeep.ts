@@ -11,7 +11,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Prop } from '../world/props';
 import { box, tileUv } from './meshKit';
-import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
+import { glowOf } from './workKit';
+import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Piece } from './propShapes';
 
 const merged = (parts: THREE.BufferGeometry[]): THREE.BufferGeometry => mergeGeometries(parts.map((g) => (g.index ? g.toNonIndexed() : g)));
@@ -31,7 +32,7 @@ function parapet(p: Prop, length: number, depth: number, y: number, ends: boolea
 /** A lightning rod: a mast with two cross-bars and a point of light on its top (`HOUSE.rodTip` above the piece's top, data/arenaHouses.ts), standing at (0, y, 0). */
 function rod(p: Prop, y: number, length: number): Piece[] {
   const mast = [box(0.4, length, 0.4, 0, y + length / 2, 0, IRON), box(2.2, 0.16, 0.16, 0, y + length * 0.62, 0, IRON), box(1.4, 0.16, 0.16, 0, y + length * 0.82, 0, IRON)];
-  return [{ mat: 'stone', geo: merged(mast) }, { mat: 'glow', geo: box(0.7, 0.7, 0.7, 0, y + length + 0.2, 0, ANOMALY[p.set?.glow ?? 'purple']) }];
+  return [{ mat: 'stone', geo: merged(mast) }, { mat: 'glow', geo: box(0.7, 0.7, 0.7, 0, y + length + 0.2, 0, glowOf(p)) }];
 }
 
 /** The keep: `p.w`, `p.d` its half breadth and half depth, `p.h` its height to the parapet; the mast above it is `p.set.rod`. */
@@ -39,7 +40,7 @@ export function keep(p: Prop): Piece[] {
   const [L, T, H] = [p.w * 2, p.d * 2, p.h];
   const crown = H - 0.7; // the middle of the crown: its top is the keep's height
   const parts = [
-    block(L * 1.1, 2.4, T * 1.1, 0, 1.2, 0, stone(p, 0.72)), // the plinth, in two steps
+    block(L * 1.06, 2.4, T * 1.06, 0, 1.2, 0, stone(p, 0.72)), // the plinth, in two steps (2026-12-12: within reach of its collider; its corner stood half a metre outside it)
     block(L * 1.04, 1.4, T * 1.04, 0, 3.1, 0, stone(p, 0.82)),
     block(L, crown - 0.7 - 3.8, T, 0, 3.8 + (crown - 0.7 - 3.8) / 2, 0, stone(p)), // the body
     block(L * 1.05, 0.5, T * 1.05, 0, H * 0.36, 0, stone(p, 1.12)), // the string courses
@@ -58,7 +59,7 @@ export function keep(p: Prop): Piece[] {
     }
   }
   for (const sx of [-1, 1]) for (const z of [-T * 0.18, T * 0.18]) slits.push(box(0.16, 2.2, 0.4, sx * (L / 2 + 0.02), H * 0.5, z, dark)); // and on its flanks
-  const lit = [-0.18, 0.18].map((u) => box(0.9, 2.8, 0.18, u * L, H * 0.84, T / 2 + 0.06, ANOMALY[p.set?.glow ?? 'purple'])); // the laboratory under the roof: two windows lit from within
+  const lit = [-0.18, 0.18].map((u) => box(0.9, 2.8, 0.18, u * L, H * 0.84, T / 2 + 0.06, glowOf(p))); // the laboratory under the roof: two windows lit from within
   return [{ mat: 'stone', geo: merged([...parts, ...slits]) }, { mat: 'glow', geo: merged(lit) }, ...rod(p, H + 0.3, p.set?.rod ?? 0)];
 }
 
@@ -73,6 +74,6 @@ export function gatehouse(p: Prop): Piece[] {
   ];
   const dark = scaleRgb(BASE.charcoal, 0.6);
   const slits = [-0.3, 0, 0.3].map((u) => box(0.4, 1.6, 0.16, u * L, H * 0.62, T / 2 + 0.02, dark));
-  const lit = box(0.7, 1.4, 0.18, 0, H * 0.22, T / 2 + 0.06, ANOMALY[p.set?.glow ?? 'purple']); // a light over the arch
+  const lit = box(0.7, 1.4, 0.18, 0, H * 0.22, T / 2 + 0.06, glowOf(p)); // a light over the arch
   return [{ mat: 'stone', geo: merged([...parts, ...slits]) }, { mat: 'glow', geo: lit }, ...rod(p, H + 0.3, p.set?.rod ?? 0)];
 }

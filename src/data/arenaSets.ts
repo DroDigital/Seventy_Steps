@@ -15,6 +15,7 @@ export type Glow = 'magenta' | 'purple' | 'green';
 /** The look of a piece: what it is and how it is dressed. */
 export interface Piece {
   of: string; // a model's id, a built piece's, or 'prop:<kind>'
+  form?: string; // flora: a specific library form (e.g. 'dead', 'windswept', 'sinew') when `of` is 'prop:tree' | 'prop:pine' | 'prop:bush'
   size?: number | readonly [number, number]; // × its own size; a range draws each one's between
   tint?: Vec3; // the colour its stone leans toward
   keep?: number; // 0..1: how much of its own colours a model keeps

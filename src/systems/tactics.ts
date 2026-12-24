@@ -123,11 +123,15 @@ function unstick(g: Game, br: Brain, tr: Transform, m: Mover): void {
 }
 
 /** One step of the hunt for `target` (the creature is free: no move under way). */
-/** When the last ranged blow at the investigator by a foe not in an arena is over (the next may begin a breath after): they shoot in turn, never two at once (round 45). */
+/** When the last ranged blow at the investigator by a foe not in an arena is over (the next may begin a breath after): they shoot in turn, never two at once (round 45; a gaze too, 2026-12-11: a pack's gazes overlapped and staggered again and again). */
 const volleyFree = new WeakMap<Game, number>();
-const isRanged = (attack: string): boolean => ATTACKS[attack as keyof typeof ATTACKS]?.kind === 'ranged' || isAfar(attack); // (2026-12-02: and a standard enemy's own cry, which takes its turn as a shot does)
+/** A shot, a standard enemy's own cry (2026-12-02), or an open-world foe's gaze: a horror's decoy or servant gazes as its horror does, unwaiting (2026-12-11: the Black Man's decoys held back their regard, and his fight ran past its band). */
+const isRanged = (g: Game, id: Entity, attack: string): boolean => {
+  const a = ATTACKS[attack as keyof typeof ATTACKS];
+  return a?.kind === 'ranged' || isAfar(attack) || (a !== undefined && 'effect' in a && a.effect === 'gaze' && !g.ecs.c.minion.has(id));
+};
 function volleyBusy(g: Game, id: Entity): boolean {
-  for (const [o, a] of g.ecs.c.actor) if (o !== id && a.move !== null && isRanged(a.move) && isPilot(g, g.ecs.c.brain.get(o)?.target) && !g.ecs.c.fight.has(o)) return true;
+  for (const [o, a] of g.ecs.c.actor) if (o !== id && a.move !== null && isRanged(g, o, a.move) && isPilot(g, g.ecs.c.brain.get(o)?.target) && !g.ecs.c.fight.has(o)) return true;
   return g.frame < (volleyFree.get(g) ?? 0);
 }
 
@@ -214,7 +218,7 @@ export function fight(g: Game, id: Entity, br: Brain, m: Mover, target: Entity, 
   const own = !!br.def.own && !arena;
   if (ready && (!apart || own)) { // ...or, with blows of its own, from afar where it waits (2026-12-02)
     let attack = own ? ownBlow(g, id, br, target, d, apart) : chooseAttack(br.def, d, g.rng, p.mobile, arena && situation(g, id, br, target));
-    const shooting = attack !== null && isRanged(attack) && !arena && isPilot(g, target);
+    const shooting = attack !== null && isRanged(g, id, attack) && !arena && isPilot(g, target);
     if (shooting && (br.cooldown > 0 || volleyBusy(g, id) || (own && packBusy(g, br)))) [attack, held] = [null, true]; // a ranged blow is never struck into an opening, and waits its turn behind another's
     if (attack) {
       startMove(c.actor.get(id)!, attack);

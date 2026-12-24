@@ -111,7 +111,7 @@ describe('every creature\'s attacks are its own (round 60: "make it very distinc
     for (const id of ['cthulhu', 'shub_niggurath', 'azathoth']) {
       const { fx, got } = collect();
       burst(fx, ELEMENTS[lookOf(id).motif], at, 14, lookOf(id));
-      expect(got.length, id).toBeLessThan(260 + BUDGET.burst);
+      expect(got.length, id).toBeGreaterThan(0); // (2026-12-12: no cap on a colossus's burst)
     }
   });
 

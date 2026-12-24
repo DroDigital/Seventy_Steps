@@ -9,9 +9,11 @@
 
 import { FOG_GLSL } from './fog';
 import { CONTACT_GLSL } from './contact';
+import { INDIRECT_GLSL } from './indirect';
 import { LIGHTING_GLSL } from './lighting';
 import { BURNING, STONE_GAZE_GLSL } from './stoneGaze';
 import { WET_REFLECT_GLSL } from './wetReflect';
+import { TONE_GLSL } from './tone';
 
 export const POST_VERT = /* glsl */ `
 void main() {
@@ -48,10 +50,13 @@ uniform vec2 uChar; // a character (alpha 0.75: render/shaders/world.ts and spri
 uniform float uQuantize;
 uniform float uDither;
 uniform float uGamma; // inverse of the scaled brightness setting: below 1 lifts the dark
-uniform vec3 uPalette[PALETTE_SIZE];
+uniform int uTones; // how many tones of its own land the realm has (render/realmPalette.ts TONES)
+uniform highp sampler2D tPalette; // the realm's colours in a row (2026-12-22: they were uniforms, and with fire's own there are more of them than a device must hold)
+${TONE_GLSL}
 ${FOG_GLSL}
 ${LIGHTING_GLSL}
 ${CONTACT_GLSL}
+${INDIRECT_GLSL}
 ${WET_REFLECT_GLSL}
 
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
@@ -70,6 +75,11 @@ float hueNear(float h, float target) {
   return 1.0 - smoothstep(uHueWidth * 0.5, uHueWidth, d);
 }
 
+// How far a colour's hue is an anomaly's: 0 none of it, 1 wholly.
+float anomalyHue(float h) {
+  return max(max(hueNear(h, uAnomalyHues.x), hueNear(h, uAnomalyHues.y)), hueNear(h, uAnomalyHues.z));
+}
+
 // The realm's grade at brightness l (render/realmPalette.ts mirrors it): a gradient map over four stops.
 vec3 gradeTint(float l) {
   vec3 t = mix(uInk, uShade, smoothstep(0.0, 0.08, l));
@@ -81,9 +91,7 @@ vec3 gradeTint(float l) {
 // split of all of them) everywhere except anomaly hues, which anomalyProximity boosts.
 vec3 isolate(vec3 c, float share) {
   vec3 hsv = rgb2hsv(c);
-  float near = max(max(hueNear(hsv.x, uAnomalyHues.x), hueNear(hsv.x, uAnomalyHues.y)),
-                   hueNear(hsv.x, uAnomalyHues.z));
-  float mask = near * smoothstep(uMinSat, uMinSat + 0.15, hsv.y) * smoothstep(0.03, 0.1, hsv.z);
+  float mask = anomalyHue(hsv.x) * smoothstep(uMinSat, uMinSat + 0.15, hsv.y) * smoothstep(0.03, 0.1, hsv.z);
   float l = dot(c, LUMA);
   vec3 graded = mix(c, l * gradeTint(l), uDesat * share);
   float boost = clamp(uAnomalyProximity + uAnomalyStress, 0.0, 1.0);
@@ -142,18 +150,39 @@ float bayer4(vec2 p) {
   return (m[q.x + q.y * 4] + 0.5) / 16.0 - 0.5;
 }
 
-vec3 quantize(vec3 c, vec2 cell) {
-  c += bayer4(cell) * uDither;
-  vec3 best = uPalette[0];
-  float bestD = 1e9;
-  for (int i = 0; i < PALETTE_SIZE; i++) {
-    vec3 d = c - uPalette[i];
-    float dist = dot(d * d, vec3(0.3, 0.5, 0.2));
-    if (i >= ANOMALY_FROM && i < ANOMALY_TO) dist += 0.006; // an anomaly's colour is matched only by a pixel nearly its own (a warm pool on cold snow once snapped to green and pink)
-    if (dist < bestD) {
-      bestD = dist;
-      best = uPalette[i];
+/** The nearest colour to \`c\` in a stretch of the palette, each dearer to match by \`dear\`, if it is nearer than what was found before: a stretch dearer than that is not read at all. */
+void nearer(int from, int to, float dear, vec3 c, inout vec3 best, inout float least) {
+  if (dear >= least) return;
+  for (int i = from; i < to; i++) {
+    vec3 q = texelFetch(tPalette, ivec2(i, 0), 0).rgb;
+    vec3 d = c - q;
+    float dist = dot(d * d, vec3(0.3, 0.5, 0.2)) + dear;
+    if (dist < least) {
+      least = dist;
+      best = q;
     }
+  }
+}
+
+// (Its twin in code is matched, in realmPalette.ts. 2026-12-23: stretch by stretch, the cheapest first, and only those a pixel may take: it was one loop over them all.)
+vec3 quantize(vec3 c, vec2 cell, bool flame) {
+  c += bayer4(cell) * uDither;
+  vec3 best = vec3(0.0);
+  float least = 1e9;
+  if (flame) { // a flame is the colours of fire, whatever the realm, unless something has laid itself over it
+    nearer(FIRE_FROM, PALETTE_SIZE, 0.0, c, best, least);
+    nearer(0, FIRE_FROM, FLAME_DEAR, c, best, least);
+    return best;
+  }
+  nearer(0, ANOMALY_FROM, 0.0, c, best, least);
+  nearer(ANOMALY_TO, PLAIN_FROM, 0.0, c, best, least);
+  if (uTones > 0) nearer(TONES_FROM, TONES_FROM + uTones, 0.0, c, best, least); // what its land is, where it is all of one matter (2026-12-23: snow)
+  nearer(PLAIN_FROM, TONES_FROM, PLAIN_DEAR, c, best, least); // the plain colours are for what the realm has none for
+  if (c.r > c.b) nearer(FIRE_FROM, FIRE_TO, FIRE_DEAR * max(0.0, 1.0 - FIRE_EASE * (c.r - c.b)), c, best, least); // the common fire's, all warm, for what a flame lit, not for the moonlit night
+  float near = anomalyHue(rgb2hsv(c).x); // an anomaly's colour, and its light where it lies on something, is matched only by a pixel nearly of its hue, and never by one of another
+  if (near > ANOMALY_DEAR) {
+    nearer(ANOMALY_LIT_FROM, FIRE_FROM, ANOMALY_LIT_DEAR / near, c, best, least);
+    nearer(ANOMALY_FROM, ANOMALY_TO, ANOMALY_DEAR / near, c, best, least);
   }
   return best;
 }
@@ -205,15 +234,17 @@ void main() {
 
   vec4 centre = texture(tScene, uv);
   if (centre.a < 0.5) {
-    gl_FragColor = vec4(pow(plunge(centre.rgb, uv), vec3(uGamma)), 1.0); // outside the palette: no grade, no quantising
+    gl_FragColor = vec4(pow(plunge(toneMap(centre.rgb), uv), vec3(uGamma)), 1.0); // outside the palette: no grade, no quantising
     return;
   }
   bool person = centre.a < 0.9; // marked 0.75; the Colour's own mark (0.31) was dealt with above
-  vec3 a = texture(tScene, uv + split).rgb;
-  vec3 b = centre.rgb;
-  vec3 e = texture(tScene, uv - split).rgb;
+  bool flame = centre.a > 1.5; // marked 2 (render/flames.ts): it is no surface, and its colours are its own in every realm
+  // 2026-12-12: the scene holds more than white (render/pipeline.ts); each sample is brought within it, its hue kept (shaders/tone.ts), before anything else reads it
+  vec3 a = toneMap(texture(tScene, uv + split).rgb);
+  vec3 b = toneMap(centre.rgb);
+  vec3 e = toneMap(texture(tScene, uv - split).rgb);
   if (ghostK > 0.002) {
-    vec3 gh = texture(tScene, uv + ghostAt).rgb; // the second picture
+    vec3 gh = toneMap(texture(tScene, uv + ghostAt).rgb); // the second picture
     a = mix(a, gh, ghostK);
     b = mix(b, gh, ghostK);
     e = mix(e, gh, ghostK);
@@ -221,39 +252,54 @@ void main() {
   float soft = uBlur * edgeOf(uv); // the edges of sight lose their focus
   if (soft > 0.05) {
     vec2 o = vec2(soft) / uRes;
-    vec3 s = 0.25 * (texture(tScene, uv + vec2(o.x, 0.0)).rgb + texture(tScene, uv - vec2(o.x, 0.0)).rgb + texture(tScene, uv + vec2(0.0, o.y)).rgb + texture(tScene, uv - vec2(0.0, o.y)).rgb);
+    vec3 s = 0.25 * (toneMap(texture(tScene, uv + vec2(o.x, 0.0)).rgb) + toneMap(texture(tScene, uv - vec2(o.x, 0.0)).rgb) + toneMap(texture(tScene, uv + vec2(0.0, o.y)).rgb) + toneMap(texture(tScene, uv - vec2(0.0, o.y)).rgb));
     float k = min(1.0, soft);
     b = mix(b, s, k * 0.7);
     a = mix(a, b, k);
     e = mix(e, b, k);
   }
   if (uIsolate > 0.5) {
-    float share = person ? uChar.x : 1.0;
+    float share = person ? uChar.x : flame ? clamp((uDesat - KEEP_MOST) / (1.0 - KEEP_MOST), 0.0, 1.0) / max(uDesat, 1e-3) : 1.0; // (a failing mind drains the fire too, as it does all lamplight: shaders/lightKeep.ts)
     a = isolate(a, share);
     b = isolate(b, share);
     e = isolate(e, share);
   }
-  vec4 fog = fogAlong(uv, bayer4(cell) + 0.5); // the mist between the lens and the scene (round 16)
-  float crease = mix(contactAo(uv, bayer4(cell) + 0.5), 1.0, person ? 0.6 : 0.0); // the corners of the world take less light (round 39); a person only a little less
-  if (!person) crease *= contactShadow(uv, bayer4(cell) + 0.5); // and what stands a hand's breadth between a point and the moon or the lantern shades it (round 113; a body is shaded by its own light: shaders/bodyLight.ts)
-  vec3 lit = vec3(a.r, b.g, e.b) * crease;
-  bool burning = abs(centre.a - ${BURNING}) < 0.006; // (stoneGaze.ts)
-  if (!person && !burning && centre.a < 0.995) { // wet ground: what stands over it, mirrored (round 113: shaders/wetReflect.ts)
-    vec4 mirrored = wetReflect(uv, (1.0 - centre.a) / 0.08, bayer4(cell) + 0.5);
-    lit = mix(lit, mirrored.rgb, mirrored.a);
+  // Reconstruct the receiver once. All four surface effects use the same side of a depth edge.
+  float jitter = bayer4(cell) + 0.5;
+  float depth = texture(tDepth, uv).r;
+  vec3 p = contactView(uv, depth);
+  // Keep outdoor mist independent of the palette's dither and stable between frames.
+  float fogJitter = fract(52.9829189 * fract(dot(cell, vec2(0.06711056, 0.00583715))));
+  vec4 fog = fogAlong(p, uFogAir.w > 0.0 ? fogJitter : jitter);
+  vec3 lit = vec3(a.r, b.g, e.b);
+  bool burning = abs(centre.a - ${BURNING}) < 0.006; // his lava, the fire in the joints (stoneGaze.ts)
+  bool wet = !person && !burning && centre.a < 0.995 && uWetMirror.x > 0.0;
+  if (depth < 0.99999 && !flame && (wet || -p.z < max(uAo.z, uContact.w))) { // (a flame is light: nothing about it darkens it)
+    vec3 n = contactNormal(uv, p);
+    vec4 indirect = indirectLight(uv, p, n, jitter, person);
+    float crease = indirect.a;
+    if (!person) crease *= contactShadow(p, n, jitter);
+    lit *= crease;
+    lit += indirect.rgb * (0.32 + min(b, vec3(0.5))) * (1.0 - b);
+    if (wet) {
+      vec4 mirrored = wetReflect(p, n, (1.0 - centre.a) / 0.08, jitter);
+      lit = mix(lit, mirrored.rgb, mirrored.a);
+    }
   }
-  lit += bloomAt(uv); // and what shines spills over what is about it
+  // And what shines spills over what is about it, as far as there is room under white: laid on whole, pale ground in the lantern's light (snow, marble, sand), which is
+  // itself bright enough to be gathered, bloomed over itself into one flat disc (2026-12-23). A flame's heart may burn out.
+  vec3 glow = bloomAt(uv);
+  lit += flame ? glow : glow * max(1.0 - lit, 0.0);
   vec3 gazed = vec3(0.0);
   if (uGaze.x > 0.0) { // a petrifying gaze: his sight is a light, stopped by what stands in it (2026-12-22: shaders/stoneGaze.ts)
-    float deep = texture(tDepth, uv).x;
-    vec3 ray = (uCamWorld * vec4(contactView(uv, min(deep, 0.99995)), 1.0)).xyz - uCamPos;
-    if (deep < 0.9999) lit = gazeLight(lit, uv, uCamPos + ray, person, burning);
-    gazed = gazeShafts(ray, bayer4(cell) + 0.5) + gazeBeams(ray, dot(lit, LUMA));
+    vec3 ray = (uCamWorld * vec4(contactView(uv, min(depth, 0.99995)), 1.0)).xyz - uCamPos;
+    if (depth < 0.9999) lit = gazeLight(lit, uv, uCamPos + ray, person, burning || flame);
+    gazed = gazeShafts(ray, jitter) + gazeBeams(ray, dot(lit, LUMA));
   }
-  vec3 seen = faint(hurt(lit * fog.a + fog.rgb + gazed, uv), uv);
+  vec3 seen = faint(hurt(lit * fog.a + fog.rgb + bloomThrough(uv, 1.0 - fog.a, length(p)) + gazed, uv), uv);
   bool stone = crusted(seen, uv); // the plates of stone over the edges of sight, whoever stands behind them: they are the lens's own, and keep their grey as a body keeps its colours
   vec3 col = pow(plunge(seen, uv) * vignette((cell + 0.5) / uRes), vec3(uGamma));
-  if (uQuantize > 0.5) col = person || stone ? posterize(col, cell) : quantize(col, cell);
+  if (uQuantize > 0.5) col = person || stone ? posterize(col, cell) : quantize(col, cell, flame);
   gl_FragColor = vec4(col, 1.0);
 }
 `;

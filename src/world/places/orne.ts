@@ -27,7 +27,9 @@ function rank(c: Court, from: readonly [number, number], to: readonly [number, n
   for (let i = 0; i <= n; i++) {
     const [a, cc] = [from[0] + ((to[0] - from[0]) * i) / n, from[1] + ((to[1] - from[1]) * i) / n];
     if (skip(a, cc)) continue;
-    c.add(SLATES[(i * 5 + k * 3) % SLATES.length]!, a, cc, { face: 'front', jitter: 0.12, turn: ((i * 7 + k) % 5) * 3 - 6 });
+    const turn = ((i * 7 + k) % 5) * 3 - 6;
+    if ((i + k) % 3 === 0) c.add(SLATES[(i * 5 + k * 3) % SLATES.length]!, a, cc, { face: 'front', jitter: 0.12, turn });
+    else c.built('orn_slate', a, cc, { face: 'front', turn, s: 0.9 + ((i * 3 + k * 5) % 4) * 0.12, v: i * 7 + k }); // a slate of Orne's century, its winged death's head
   }
 }
 
@@ -73,7 +75,7 @@ export const orne: PlaceFn = (c: Court, h: House) => {
   c.run('iron_fence', [f1, g0], [f1, g1], { s: 1.2, face: 'front' });
   c.run('iron_fence', [f0, g1], [f1, g1], { s: 1.2, face: 'front' });
   c.run('iron_fence', [f0, g0], [f1 - 4.4, g0], { s: 1.2, face: 'front' });
-  c.add('iron_gate', f1 - 2.2, g0, { s: 1.4, face: 'front', turn: 90, walk: true }); // (the gate stands open in its gap: a body walks through, never shut in)
+  c.add('iron_gate', f1 - 4.3, g0 + 1.6, { s: 1.4, face: 'front' }); // (the gate stands open on the fence's end, swung in: a body walks through, never shut in; 2026-12-22: it was set across the gap to be walked through, and so sunk to its finials)
   // the open grave and what was in it, by the chapel
   c.add('gy_grave', -B + 14, 14, { yaw: 0.4, walk: true });
   c.add('gy_coffin', -B + 14.4, 14.2, { yaw: 0.4 + 0.15, walk: true, y: 0.05 });
@@ -86,11 +88,11 @@ export const orne: PlaceFn = (c: Court, h: House) => {
   c.add('bn_skull_pyramid', -B + 12.8, -S + 13.2, { face: 'in', s: 1.4, walk: true });
   const altar = -(c.R + 3.4);
   c.add('altar_stone', altar, 0, { face: 'in', s: 1.25 });
-  for (const cc of [-0.6, 0.6]) c.add('candles', altar, cc, { y: 1.4, s: 1.4, lit: 'torch', walk: true, face: 'in' });
+  for (const cc of [-0.6, 0.6]) c.add('candles', altar, cc, { y: 1.27, s: 1.4, lit: 'torch', walk: true, face: 'in' });
   // the jars of lead in their two kinds, a rank on a trestle either side of the altar: the tall Custodes to the left, the squat Materia to the right
   for (const side of [-1, 1]) {
-    c.add('fh_table', altar, side * 5.9, { face: 'left', stretch: [1.1, 1.15, 2.6], tint: [0.3, 0.27, 0.25], keep: 0.3 });
-    for (let i = 0; i < 5; i++) c.add(side > 0 ? 'tp_vase_1' : 'tp_vase_3', altar, side * (4.3 + i * 0.8), { ...LEAD, y: 0.8, s: side > 0 ? 0.95 : 0.7, face: 'in', turn: i * 40 });
+    c.built('orn_rack', altar - 0.4, side * 5.9, { face: 'in', v: side > 0 ? 0 : 1, s: 1.05 }); // the shelves of the Salts, each under its word
+    c.add(side > 0 ? 'tp_vase_1' : 'tp_vase_3', altar + 1.2, side * 7.9, { ...LEAD, s: side > 0 ? 1.1 : 0.85, face: 'in', turn: side * 40 }); // one set down before them, its stopper out
   }
   // the night's work: two graves open with the earth heaped by them, a cart to carry the boxes with one on it, pulled stones stacked by it, and the diggers' lantern left burning
   for (const [a, cc, yaw] of [[-13.6, -26.2, 0.2], [-21.4, -23.4, 1.3]] as const) {
@@ -99,25 +101,28 @@ export const orne: PlaceFn = (c: Court, h: House) => {
   }
   c.add('rn_cart', -17.2, -20.4, { yaw: 2.5, s: 1.05, tint: [0.36, 0.32, 0.3], keep: 0.4 });
   c.add('gy_coffin', -17.2, -20.4, { yaw: 2.5 + 1.5708, y: 1.05, s: 0.9 });
-  for (const [i, id] of (['gy_stone_1', 'gy_stone_7', 'grave_broken'] as const).entries()) c.add(id, -19.6 - i * 0.45, -18.2 + i * 0.3, { yaw: 0.9 + i * 0.12, walk: true, y: 0.25 });
+  for (const [i, id] of (['gy_stone_1', 'gy_stone_7', 'grave_broken'] as const).entries()) c.add(id, -19.6 - i * 0.45, -18.2 + i * 0.3, { yaw: 0.9 + i * 0.12, walk: true, y: 0.12 });
   c.add('lantern', -15.4, -22.8, { s: 2.4, lit: 'lamp', round: true });
-  c.add('chalice', altar, 0, { y: 1.4, s: 1.6, walk: true, face: 'in' });
+  // the hanging tree of Salem over the night's work, its limb out toward the gate and three ropes from it, turning in no wind
+  c.built('orn_gallows', -B + 7, -21, { face: 'left', s: 1.1 });
+  c.add('chalice', altar, 0, { y: 1.34, s: 1.6, walk: true, face: 'in' });
   // dug up and not put back (web parts, docs/WEB_PARTS.md): coffins half out of the ground, one of the dead risen at the back, crosses by the chapel's path, a candelabrum either side of the altar
-  for (const [a, cc, yaw] of [[-B + 14, -12, 0.5], [-B + 13.4, -19.5, 2.4], [-B + 13, 27, 1.1]] as const) c.add('wk_coffin', a, cc, { yaw, y: -0.3, tint: [0.4, 0.34, 0.3], keep: 0.5 });
+  for (const [a, cc, yaw] of [[-B + 14, -12, 0.5], [-B + 13.4, -19.5, 2.4], [-B + 13, 27, 1.1]] as const) c.add('wk_coffin', a, cc, { yaw, y: 0.02, tint: [0.4, 0.34, 0.3], keep: 0.5 });
   c.add('wk_crypt', -B + 5.2, 22, { face: 'in', s: 0.85, tint: [0.55, 0.55, 0.58], keep: 0.4 }); // a mausoleum by the chapel
-  c.add('wk_skeleton', -B + 9.5, -24, { face: 'in', turn: 30, tint: [0.78, 0.74, 0.66], keep: 0.5 });
+  c.built('bones_laid', -B + 11.4, -15.6, { face: 'in', turn: 30, walk: true }); // (2026-12-22: laid by the coffin it came out of; it was a toy's skeleton, upright, its parts apart in the air)
   for (const side of [-1, 1]) {
     c.add('wk_cross', -B + 13, side * 11.4, { face: 'front', turn: side * 12, tint: [0.5, 0.5, 0.52], keep: 0.4 });
     c.add('wk_candelabrum', altar, side * 2.5, { face: 'in', lit: 'torch', flame: 0.45, s: 1.1 });
   }
 
   // trees over the wall, and two bare ones taller than they beyond its back corners
-  for (const side of [-1, 1]) c.add('gt_dead_5', -B - 6, side * (S + 4), { height: 10, round: true, yaw: side * 2.1 });
-  for (const [a, cc, id, hgt] of [[G - 6, S - 5, 'gy_tree_2', 8], [G - 4, -S + 6, 'gy_tree_1', 6.5], [-B + 6, S - 5, 'gy_tree_1', 7.5], [-B + 5, -S + 6, 'gy_tree_2', 8.5], [0, S - 3, 'gy_tree_2', 7], [6, -S + 3, 'gy_tree_1', 6]] as const) {
-    c.add(id, a, cc, { height: hgt, round: true, yaw: a * 3 });
+  for (const side of [-1, 1]) c.flora('tree', -B - 6, side * (S + 4), { form: 'dead', h: 10.5, yaw: side * 2.1 });
+  for (const [a, cc, form, hgt] of [[G - 6, S - 5, 'dead', 8], [G - 4, -S + 6, 'blasted', 6.5], [-B + 6, S - 5, 'dead', 7.5], [-B + 5, -S + 6, 'dead', 8.5], [0, S - 3, 'blasted', 7], [6, -S + 3, 'dead', 6]] as const) {
+    c.flora('tree', a, cc, { form, h: hgt, yaw: a * 3 });
   }
   // what rises from it: a low mist lying along the lots, and over the open grave a thin violet wisp, as of something let go
-  c.emit({ at: [altar + 1.4, 0], r: 1.1, y: [0.2, 1.2], rate: 2.6, life: [3, 5], size: [0.7, 1.3], grow: 2, colour: [0.15, 0.2, 0.16], end: [0.1, 0.12, 0.1], alpha: 0.4, rise: 0.7, drift: 0.2, shape: 'wisp', reach: 70 }); // the greenish-black vapour of a raising
+  c.emit({ at: [altar + 1.4, 0], r: 1.1, y: [0.2, 1.2], rate: 2.6, life: [3, 5], size: [0.7, 1.3], grow: 2, colour: [0.15, 0.2, 0.16], end: [0.1, 0.12, 0.1], alpha: 0.4, rise: 0.7, drift: 0.2, shape: 'wisp', reach: 70 });
+  c.emit({ at: [altar, 0], r: 0.6, y: [1.6, 2.4], rate: 3.2, life: [6, 9], size: [1, 1.8], grow: 2.8, colour: [0.2, 0.3, 0.2], end: [0.06, 0.08, 0.07], alpha: 0.34, rise: 1.5, drift: 0.25, flow: { x: 0.12, z: 0.05 }, shape: 'wisp', reach: 110 }); // and its column, going up over the burying ground as the formula is said // the greenish-black vapour of a raising
   for (const side of [-1, 1]) c.emit({ at: [-S + 14, side * (c.R + 9)], to: [S - 14, side * (c.R + 9)], y: [0.1, 0.7], rate: 2.2, life: [6, 9], size: [2.2, 3.6], grow: 1.5, colour: [0.46, 0.5, 0.52], alpha: 0.2, drift: 0.12, flow: { x: 0.08, z: 0 }, shape: 'wisp', reach: 60 });
   c.emit({ at: [-B + 14, 14], r: 0.7, y: [0.2, 0.6], rate: 1.4, life: [3, 4.5], size: [0.5, 0.9], grow: 1.8, colour: [0.52, 0.4, 0.7], end: [0.3, 0.28, 0.4], alpha: 0.32, rise: 0.5, drift: 0.2, shape: 'wisp', glow: true, reach: 50 });
   c.emit({ at: [-B + 8, -S + 8], to: [G - 8, -S + 8], y: [0.3, 1.8], rate: 1.6, life: [3, 5], size: [0.08, 0.14], colour: [0.6, 0.55, 0.9], alpha: 0.7, drift: 0.4, rise: 0.1, shape: 'spark', glow: true, reach: 70 }); // and cold lights low over the graves, as of what the earth has not quite kept

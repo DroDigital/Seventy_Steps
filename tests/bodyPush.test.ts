@@ -83,7 +83,7 @@ describe('the bodies that part the grass', () => {
 describe('the uniforms it fills', () => {
   const eye = { x: 0, z: 0 };
 
-  it('hold the bodies, with the empty slots far away and of no radius, and are emptied under a roof', () => {
+  it('hold the bodies, with the empty slots far away and of no radius, under the sky and under a roof (2026-12-15: the moss of a dungeon), and are emptied for a body absent', () => {
     const g = createWorldGame();
     atPlayer(g, 20, 20);
     body(g, 21, 20);
@@ -97,6 +97,10 @@ describe('the uniforms it fills', () => {
     expect(c.y).toBeLessThan(-1000);
     expect(worldUniforms.uTrampleBox.value.w).toBe(TRAMPLE.size / 2);
     push.update({ x: 20, z: 20 }, 1.02, true, 1);
+    expect(worldUniforms.uBodies.value[0].w).toBe(BODY_PUSH.foot);
+    expect(worldUniforms.uTrampleBox.value.w).toBe(TRAMPLE.size / 2);
+    g.ecs.c.transform.delete(g.player.id);
+    push.update({ x: 20, z: 20 }, 1.04, true, 1);
     expect(worldUniforms.uBodies.value.every((v) => v.w === 0 && v.y < -1000)).toBe(true);
     expect(worldUniforms.uTrampleBox.value.w).toBe(0);
   });
@@ -172,9 +176,10 @@ describe('the shaders', () => {
     expect(sway).toContain('uBodies');
     expect(sway).toContain('uTrample');
     expect(sway).toMatch(/smoothstep\(0\.9, 1\.7, wp\.y - b\.y\)/);
-    expect(WORLD_VERT.slice(0, WORLD_VERT.indexOf('#ifdef SWAY'))).not.toContain('uBodies');
+    expect(WORLD_VERT.slice(0, WORLD_VERT.indexOf('#if defined(SWAY) || defined(TREAD)'))).not.toContain('uBodies'); // (declared for the grass and, 2026-12-15, the moss alone)
     expect(WORLD_FRAG).toMatch(/uWet > 0\.01 && uEmissive < 0\.5 && uCharacter < 0\.5/);
     expect(WORLD_FRAG).toContain('smoothstep(0.86, 0.97, n.y)');
     expect(WORLD_FRAG).toContain('footRings(vWorld.xz) * pud');
+    expect(WORLD_FRAG.match(/footRings\(vWorld\.xz\)/g)).toHaveLength(1); // a boot rings a puddle only, never the soaked ground about it
   });
 });

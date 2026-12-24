@@ -1,7 +1,8 @@
 """A small solid-modelling kit for the investigator (tools/player/model.py): the figures' own forms (src/render/bodyKit.ts: a convex hull of eight corners, each
 shaved into three, so every edge has a chamfer) and a few more for what a body needs and a box does not give: a loft through rings (a sleeve, a coat, a
 skull), a lathe, a wedge. Pure numpy + scipy, no Blender: a `Shape` is vertices, triangles and one colour for each triangle, in the joint's own frame
-(game axes: y up, +z ahead, the figure's left at +x), so a part is written as the TypeScript writes it and built by tools/player/build_blend.py.
+(game axes: y up, +z ahead, the figure's left at +x), so a part is written as the TypeScript writes it, and baked by bake.py. A face has a gloss beside its colour
+(2026-12-23: 0 dull, 1 polished metal), by which it catches the moon and the flames (src/render/shaders/playerShade.ts); `glossy` gives a shape one.
 Faces wind counter-clockwise seen from outside.
 """
 import numpy as np
@@ -9,29 +10,30 @@ from scipy.spatial import ConvexHull
 
 
 class Shape:
-    def __init__(self, v=None, f=None, c=None, tag=None):
+    def __init__(self, v=None, f=None, c=None, tag=None, g=None):
         self.v = np.zeros((0, 3)) if v is None else np.asarray(v, float)
         self.f = np.zeros((0, 3), int) if f is None else np.asarray(f, int)
         self.c = np.zeros((0, 3)) if c is None else np.asarray(c, float)
+        self.g = np.zeros(len(self.f)) if g is None else np.asarray(g, float)
         self.tag = tag
 
     def __add__(self, o):
         if o is None:
             return self
-        return Shape(np.vstack([self.v, o.v]), np.vstack([self.f, o.f + len(self.v)]), np.vstack([self.c, o.c]), self.tag)
+        return Shape(np.vstack([self.v, o.v]), np.vstack([self.f, o.f + len(self.v)]), np.vstack([self.c, o.c]), self.tag, np.concatenate([self.g, o.g]))
 
     __radd__ = lambda self, o: self if o in (0, None) else self.__add__(o)
 
     def copy(self):
-        return Shape(self.v.copy(), self.f.copy(), self.c.copy(), self.tag)
+        return Shape(self.v.copy(), self.f.copy(), self.c.copy(), self.tag, self.g.copy())
 
     def move(self, x=0, y=0, z=0):
-        return Shape(self.v + np.array([x, y, z], float), self.f, self.c, self.tag)
+        return Shape(self.v + np.array([x, y, z], float), self.f, self.c, self.tag, self.g)
 
     def scale(self, sx=1, sy=None, sz=None):
         sy = sx if sy is None else sy
         sz = sx if sz is None else sz
-        return Shape(self.v * np.array([sx, sy, sz]), self.f, self.c, self.tag)
+        return Shape(self.v * np.array([sx, sy, sz]), self.f, self.c, self.tag, self.g)
 
     def turn(self, rx=0.0, ry=0.0, rz=0.0):
         """Rotates about x, then z, then y (three.js `rotateX(rx).rotateZ(rz).rotateY(ry)`, as the TypeScript parts are written), about the origin."""
@@ -42,17 +44,17 @@ class Shape:
             c, s = np.cos(a), np.sin(a)
             m = {'x': [[1, 0, 0], [0, c, -s], [0, s, c]], 'y': [[c, 0, s], [0, 1, 0], [-s, 0, c]], 'z': [[c, -s, 0], [s, c, 0], [0, 0, 1]]}[axis]
             v = v @ np.array(m).T
-        return Shape(v, self.f, self.c, self.tag)
-
-    def mirror_x(self):
-        """The shape mirrored across x = 0 (its triangles re-wound)."""
-        return Shape(self.v * np.array([-1, 1, 1]), self.f[:, ::-1], self.c, self.tag)
+        return Shape(v, self.f, self.c, self.tag, self.g)
 
     def shade(self, k):
-        return Shape(self.v, self.f, self.c * k, self.tag)
+        return Shape(self.v, self.f, self.c * k, self.tag, self.g)
 
     def tinted(self, c):
-        return Shape(self.v, self.f, np.tile(np.asarray(c, float), (len(self.f), 1)), self.tag)
+        return Shape(self.v, self.f, np.tile(np.asarray(c, float), (len(self.f), 1)), self.tag, self.g)
+
+    def glossy(self, g):
+        """The shape with a gloss: one for all of it, or one for each face."""
+        return Shape(self.v, self.f, self.c, self.tag, np.broadcast_to(np.asarray(g, float), (len(self.f),)).copy())
 
     def tris(self):
         return self.v[self.f]
@@ -79,6 +81,11 @@ def mix(a, b, t):
 
 def shade(c, k):
     return np.asarray(c, float) * k
+
+
+def glossy(g, *shapes):
+    """[Shape]: each of them with the gloss `g`."""
+    return [s.glossy(g) for s in shapes]
 
 
 # ---- hulls (bodyKit.ts `hull`, `prism`, `bevel`) ---------------------------------------------------------------------------------------------------
@@ -181,7 +188,7 @@ def outward(shape):
     t = shape.tris() - shape.v.mean(axis=0)
     if np.einsum('ij,ij->i', t[:, 0], np.cross(t[:, 1], t[:, 2])).sum() >= 0:
         return shape
-    return Shape(shape.v, np.asarray(shape.f)[:, ::-1], shape.c, shape.tag)
+    return Shape(shape.v, np.asarray(shape.f)[:, ::-1], shape.c, shape.tag, shape.g)
 
 
 def fix_winding(shape, inside=None):
@@ -192,7 +199,7 @@ def fix_winding(shape, inside=None):
     out = np.einsum('ij,ij->i', n, t.mean(axis=1) - inside) < 0
     f = shape.f.copy()
     f[out] = f[out][:, ::-1]
-    return Shape(shape.v, f, shape.c, shape.tag)
+    return Shape(shape.v, f, shape.c, shape.tag, shape.g)
 
 
 def lathe(profile, c, n=8, cols=None, rot=0.0, aspect=1.0, cx=0.0, cz=0.0):

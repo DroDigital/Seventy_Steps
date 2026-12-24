@@ -1,5 +1,6 @@
 /** Baked lanterns' burners, measured in the models' own frame. Shared by their flames, light and moth haunts. */
 import type { V3 } from '../core/geom';
+import { propDrop } from './propDrop';
 import type { Prop } from './props';
 
 interface LanternModel {
@@ -21,5 +22,5 @@ export function lanternModelFlame(p: Prop): V3 | null {
   const k = p.set!.scale ?? 1;
   const [x, y, z] = l.at.map((v) => v * k);
   const [s, c] = [Math.sin(p.yaw), Math.cos(p.yaw)];
-  return { x: p.x + x * c + z * s, y: p.y - 0.15 + y, z: p.z - x * s + z * c };
+  return { x: p.x + x * c + z * s, y: p.y - propDrop(p) + y, z: p.z - x * s + z * c };
 }

@@ -1,3 +1,4 @@
+import { REALITY } from '../src/data/tuning';
 import { describe, expect, it } from 'vitest';
 import { distXZ } from '../src/core/geom';
 import { compileAttack } from '../src/data/attacks';
@@ -48,7 +49,7 @@ describe('boss fights (spec §3E)', () => {
     expect(attacks()).toEqual(['slam']);
     expect(po.value).toBe(po.max);
     expect(fight.minions.map((m) => g.ecs.c.model.get(m))).toEqual(['creature:rat_swarm', 'creature:ghoul']);
-    expect(fight.props).toHaveLength(4);
+    expect(fight.props).toHaveLength(REALITY.lamps);
     h.hp = h.max * 0.29;
     steps(g, 1);
     expect(fight.phase).toBe(2);

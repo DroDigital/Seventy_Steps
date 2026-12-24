@@ -15,7 +15,7 @@ export const OUTER_GODS = tier('outer_god', [
   {
     id: 'azathoth', name: 'Azathoth', source: 'The Dream-Quest of Unknown Kadath', regions: ['court_centre'], canonLooks: false, voice: 'pipes',
     assembly: { body: 'mound', palette: 'charcoal', scale: 30, tentacles: 12, eyes: 0, glow: 'purple' },
-    model: { asset: 'azathoth', over: 3.8 }, // black, sprawled over his own steps, all lobes and domes and mouths, a whirl in the middle of him (docs/creature_models/azathoth.md, 2026-12-24, Phase 20d)
+    model: { asset: 'azathoth', approved: true, over: 3.8 }, // black, sprawled over his own steps, all lobes and domes and mouths, a whirl in the middle of him (docs/creature_models/azathoth.md, 2026-12-24, Phase 20d)
     ...scripted('boss', phases(
       // Blind, it lays its rays, rifts and rhythms across the court rather than tracking the investigator. It answers loud sounds; the court deteriorates while the fight lasts.
       ph(1, { blind_rays: 3, rift_tentacles: 3, dirge: 2, dance: 1, drumbeat: 1 }),
@@ -28,7 +28,7 @@ export const OUTER_GODS = tier('outer_god', [
   {
     id: 'daemon_pipers', name: 'The Daemon Pipers', source: 'The Dream-Quest of Unknown Kadath', regions: ['piping_dark'], canonLooks: false, voice: 'pipes',
     sprite: { silhouette: 'spectre', palette: 'charcoal', scale: 2.8, eyes: 0, glow: 'purple' },
-    model: { asset: 'daemon_pipers', over: 0.28 }, // two boneless players out of one mass, each with its cracked flute (docs/creature_models/daemon_pipers.md, 2026-12-24, Phase 20c)
+    model: { asset: 'daemon_pipers', approved: true, over: 0.28 }, // two boneless players out of one mass, each with its cracked flute (docs/creature_models/daemon_pipers.md, 2026-12-24, Phase 20c)
     ...scripted('caster', phases(
       ph(1, { pipers_drone: 2, pipers_phrase: 1, pipers_whirl: 1 }),
       ph(0.5, { pipers_drone: 1, pipers_chord: 2, pipers_hush: 1, pipers_whirl: 1, pipers_echo: 1 }, { hooks: ['camera_warp'], settles: 144, breaksOff: true }), // (the second catches the first up: PHASE_CHANGES.md)
@@ -37,7 +37,7 @@ export const OUTER_GODS = tier('outer_god', [
   },
   {
     id: 'other_gods', name: 'The Other Gods', source: 'The Other Gods', regions: ['cloud_summit'], canonLooks: false,
-    model: { asset: 'other_gods', over: 0.6 }, // a black eyeless slug that stands on two short legs and dances: four long arms, blunt paws, a crown of feelers (docs/creature_models/other_gods.md, 2026-12-23, Phase 20a)
+    model: { asset: 'other_gods', approved: true, over: 0.6 }, // a black eyeless slug that stands on two short legs and dances: four long arms, blunt paws, a crown of feelers (docs/creature_models/other_gods.md, 2026-12-23, Phase 20a)
     sprite: { silhouette: 'spectre', palette: 'pallid', scale: 6, eyes: 0, tentacles: 4, glow: 'magenta' },
     ...scripted('brute', phases(ph(1, { othergods_smite: 2, othergods_scream: 1, othergods_eclipse: 1, othergods_tremor: 1 }), ph(0.5, { othergods_smite: 2, othergods_fall: 1, othergods_eclipse: 1, othergods_scream: 1, othergods_tremor: 1, othergods_spokes: 1 }, { hooks: ['darkness'], settles: 156, breaksOff: true }))),
     stats: st(4600, 800, 60, 2.6, 7, 16), drops: { echoes: 6000 }, insightOnSight: 4, // (2026-12-23, Phase 20a: health 3700 to 4600, recalibrated with its reshaped blows) (round 97: health 3250 to 3700, its highest in the tables) (2026-11-29 calibration: health 4600 to 3700; its blows are pinned by their guard costs: its fight shortened instead)
@@ -48,7 +48,7 @@ export const OUTER_GODS = tier('outer_god', [
       body: 'spheres', palette: 'pallid', scale: 20, spheres: 14, glow: 'green',
       hit: [[0.01, 0.718, 0.092], [-0.184, 0.544, 0.175], [0.199, 0.544, 0.165], [0.01, 0.398, 0.218], [-0.262, 0.223, 0.18], [0.248, 0.228, 0.184], [0, 0.107, 0.107]], // fitted to the front view's painted spheres: across from the picture's middle, up from the physical sphere cluster's foot, which the renderer grounds through REVIEWED_GROUND
     },
-    model: { asset: 'yog_sothoth' }, // a congeries of iridescent globes and nothing else, each with this place in it a moment off (docs/creature_models/yog_sothoth.md, 2026-12-24, Phase 20d)
+    model: { asset: 'yog_sothoth', approved: true }, // a congeries of iridescent globes and nothing else, each with this place in it a moment off (docs/creature_models/yog_sothoth.md, 2026-12-24, Phase 20d)
     ...scripted('boss', phases(
       ph(1, { yog_ray: 2, yog_gate: 1, yog_spheres: 1, yog_quarters: 1, yog_storm: 1, yog_keeper: 1 }, { hooks: ['arena_reconnect'], arena: 'spheres' }),
       ph(0.6, { yog_ray: 2, yog_volley: 1, yog_gate: 1, yog_iris_sweep: 1, yog_globes: 1, yog_keeper: 1 }, { summons: ['dhole'], hooks: ['arena_reconnect', 'camera_warp'], settles: 180, breaksOff: true }), // (the gate is opened, and the dhole comes out of it: docs/PHASE_CHANGES.md) (2026-11-29: and a summons among its blows, whose dholes dealt half of what the fight cost the balance bot; the phase's own dhole is called still)
@@ -58,7 +58,7 @@ export const OUTER_GODS = tier('outer_god', [
   },
   {
     id: 'umr_at_tawil', name: "'Umr at-Tawil", source: 'Through the Gates of the Silver Key', regions: ['beyond'], canonLooks: true,
-    sprite: { silhouette: 'robed', palette: 'charcoal', scale: 4, eyes: 0, glow: 'purple', gear: ['cowl', 'staff'] }, model: { asset: 'umr_at_tawil' }, // the model: a tall thing under one grey cloth with no opening in it, a sphere of dark metal in its two long folds, that wakes at three fifths and is let go, lit and still, at a quarter (docs/creature_models/umr_at_tawil.md)
+    sprite: { silhouette: 'robed', palette: 'charcoal', scale: 4, eyes: 0, glow: 'purple', gear: ['cowl', 'staff'] }, model: { asset: 'umr_at_tawil', approved: true }, // the model: a tall thing under one grey cloth with no opening in it, a sphere of dark metal in its two long folds, that wakes at three fifths and is let go, lit and still, at a quarter (docs/creature_models/umr_at_tawil.md)
     ...scripted('boss', phases(
       ph(1, { umr_veil: 2, umr_step: 1, umr_light: 1, umr_arch: 1 }, { hooks: ['time_skip'] }),
       ph(0.6, { umr_veil: 2, umr_light: 2, umr_step: 1, summon: 1, umr_seals: 1 }, { summons: ['ancient_ones'], hooks: ['time_skip', 'hidden_platforms'] }),
@@ -69,7 +69,7 @@ export const OUTER_GODS = tier('outer_god', [
   {
     id: 'ancient_ones', name: 'The Ancient Ones', source: 'Through the Gates of the Silver Key', regions: ['pale_lattice'], canonLooks: true,
     sprite: { silhouette: 'robed', palette: 'pallid', scale: 3.2, eyes: 0, gear: ['cowl'] },
-    model: { asset: 'ancient_ones', over: 0.1 }, // a cloaked, mitred Shape on its own six-sided stone, a sceptre in a fold of it (docs/creature_models/ancient_ones.md, 2026-12-24, Phase 20c)
+    model: { asset: 'ancient_ones', approved: true, over: 0.1 }, // a cloaked, mitred Shape on its own six-sided stone, a sceptre in a fold of it (docs/creature_models/ancient_ones.md, 2026-12-24, Phase 20c)
     ...scripted('stationary_horror', phases(
       ph(1, { ancients_regard: 2, ancients_chant: 1, ancients_arc: 1, ancients_sceptre: 2 }),
       ph(0.5, { ancients_regard: 2, ancients_chant: 1, ancients_pillar: 1, ancients_pedestals: 1, ancients_sceptre: 2 }, { hooks: ['time_skip'], settles: 144, breaksOff: true }), // (it goes to sleep: PHASE_CHANGES.md)
@@ -79,7 +79,7 @@ export const OUTER_GODS = tier('outer_god', [
   {
     id: 'shub_niggurath', name: 'Shub-Niggurath', source: 'The Whisperer in Darkness', regions: ['black_wood'], canonLooks: false,
     assembly: { body: 'mound', palette: 'rubber', scale: 18, tentacles: 12 }, // (no eyes since 2026-12-24: "an evil cloud-like entity" has none)
-    model: { asset: 'shub_niggurath', over: 1.6 }, // a storm cloud of matted hair on eight cloven legs, seven goats' mouths in it and no front (docs/creature_models/shub_niggurath.md, 2026-12-24, Phase 20b)
+    model: { asset: 'shub_niggurath', approved: true, over: 1.6 }, // a storm cloud of matted hair on eight cloven legs, seven goats' mouths in it and no front (docs/creature_models/shub_niggurath.md, 2026-12-24, Phase 20b)
     ...scripted('boss', phases(
       ph(1, { shub_ropes: 2, shub_stampede: 1, shub_birth: 1, summon: 1, shub_roots: 1, shub_musk: 1, shub_hoof: 1 }, { summons: ['thousand_young'], arena: 'roots' }),
       ph(0.5, { shub_ropes: 2, shub_birth: 2, shub_stampede: 1, summon: 1, shub_bleat: 1, shub_young: 1, shub_musk: 1, shub_womb: 1, shub_hoof: 1 }, { summons: ['thousand_young'], hooks: ['darkness'], settles: 156, breaksOff: true }),
@@ -90,7 +90,7 @@ export const OUTER_GODS = tier('outer_god', [
     id: 'nyarlathotep', name: 'Nyarlathotep', source: 'Nyarlathotep', regions: ['court_centre'], canonLooks: true,
     sprite: { silhouette: 'humanoid', palette: 'sand', scale: 2.6, eyes: 2, glow: 'purple', gear: ['tall', 'coat', 'chain'] },
     // the Black Pharaoh, his instrument of glass and metal in his hand (docs/creature_models/nyarlathotep.md, 2026-12-24, Phase 20e); under three tenths of his health he takes off his face, and what he was keeps nothing
-    model: { asset: 'nyarlathotep', over: 0.24, husk: true },
+    model: { asset: 'nyarlathotep', approved: true, over: 0.24, husk: true },
     ...scripted('boss', phases(
       ph(1, { nyar_instruments: 2, nyar_vanish: 1, summon: 1, nyar_glare: 1, nyar_sparks: 1, nyar_pharaoh: 1 }, { summons: ['moon_beast'], hooks: ['decoys'] }), // (2026-12-24, Phase 20e: it is he "that the fungous moon-beasts serve"; the night-gaunts he called "own not Nyarlathotep but hoary Nodens as their lord")
       ph(0.6, PICTURES, { hooks: ['decoys', 'camera_warp'], settles: 250, breaksOff: true }), // (he shows the pictures: the lamps go out, his robe is a curtain, and what is on the screen in it is this hall, docs/PHASE_CHANGES.md)

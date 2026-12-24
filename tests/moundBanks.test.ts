@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { DUNGEON } from '../src/data/tuning';
 import { kitOfRoom } from '../src/world/dungeonKit';
-import { MOUND_BAND, type BoxPart, type Part } from '../src/world/dungeonParts';
-import { bankEnds, grounded, outerFace, sweeps } from '../src/world/moundBanks';
+import type { BoxPart, Part } from '../src/world/dungeonParts';
+import { bankEnds, grounded, outerFace } from '../src/world/moundBanks';
+import { underHill } from '../src/world/moundHill';
 import { worldLayout, type Dungeon } from '../src/world/placements';
-import { DIRS } from '../src/world/worldMap';
+import { DIRS, rectDistance } from '../src/world/worldMap';
 
 /** Every mound-shelled dungeon, with its grounded outer walls under a mound. */
 function mounds(): { d: Dungeon; walls: BoxPart[] }[] {
@@ -21,34 +22,33 @@ function endPoint(p: BoxPart, e: 0 | 1): [number, number] {
 }
 
 const inside = (parts: readonly Part[], x: number, z: number): boolean =>
-  parts.some((q) => q.shape === 'box' && q.look === 'none' && q.solid && q.min.x <= x && x <= q.max.x && q.min.z <= z && z <= q.max.z);
+  parts.some((q) => q.look === 'none' && q.solid && (q.shape === 'cyl' ? Math.hypot(q.x - x, q.z - z) <= q.radius : q.min.x <= x && x <= q.max.x && q.min.z <= z && z <= q.max.z));
 
 describe('the earth heaped over mound dungeons (round 19: its banks crossed like a tent at every corner)', () => {
   it('there are mound dungeons to heap it on', () => {
     expect(mounds().length).toBeGreaterThan(5);
   });
 
-  it('each corner the dungeon ends at is swept round by exactly one of its two walls, and the unseen band covers it', () => {
+  it('two walls meet at each corner the dungeon ends at, and what stops feet at the hill covers it', () => {
     let corners = 0;
     for (const { d, walls } of mounds()) {
-      const claims = new Map<string, { sweep: number; walls: number; at: [number, number]; out: [number, number] }>();
+      const claims = new Map<string, { walls: number; at: [number, number]; out: [number, number] }>();
       for (const p of walls) {
         bankEnds(d.layout, d.parts, p).forEach((end, e) => {
           if (end !== 'corner') return;
           const at = endPoint(p, e as 0 | 1);
           const key = at.map((v) => v.toFixed(2)).join(',');
           const n = DIRS[p.outer!];
-          const c = claims.get(key) ?? { sweep: 0, walls: 0, at, out: [0, 0] };
+          const c = claims.get(key) ?? { walls: 0, at, out: [0, 0] as [number, number] };
           c.walls++;
           c.out = [c.out[0] + n.x, c.out[1] + n.z];
-          if (sweeps(p, e as 0 | 1)) c.sweep++;
           claims.set(key, c);
         });
       }
       for (const [key, c] of claims) {
+        if (!d.layout.rooms.some((r) => underHill(d.layout, r) && rectDistance(r.rect, c.at[0], c.at[1]) < 1)) continue; // (the Stairs' halls lie far under theirs)
         expect(c.walls, `${d.layout.def.id} ${key}`).toBe(2); // two walls meet there, turned apart
-        expect(c.sweep, `${d.layout.def.id} ${key}`).toBe(1);
-        expect(inside(d.parts, c.at[0] + c.out[0] * MOUND_BAND * 0.5, c.at[1] + c.out[1] * MOUND_BAND * 0.5), `${d.layout.def.id} ${key}`).toBe(true);
+        expect(inside(d.parts, c.at[0] + c.out[0], c.at[1] + c.out[1]), `${d.layout.def.id} ${key}`).toBe(true);
         corners++;
       }
     }

@@ -89,6 +89,7 @@ function lead(g: Game, at: string) {
   expect(briefLine(l!.goal, sealsBroken(g)), at).not.toMatch(/[{}]|undefined/);
   if (l!.goal.kind !== 'seals') expect(goalPlace(l!.goal), `${at}: the lead has no place`).not.toBeNull();
   if (l!.goal.kind === 'slay') expect(bossAwake(g, l!.goal.boss), `${at}: leads to ${l!.goal.boss}, which still sleeps`).toBe(true);
+  if (l!.goal.kind === 'slay') expect(g.overworld!.slain.has(`boss:${l!.goal.boss}`), `${at}: leads to ${l!.goal.boss}, already slain`).toBe(false);
   return l!;
 }
 
@@ -124,20 +125,49 @@ const WAKING: Step[] = [
 ];
 
 describe('the story walked in several orders: the next step is always told, and it can be done', () => {
-  it('in order, from Peaslee to the last choice at the Court', () => {
+  it('in order, from Peaslee to the Crawling Chaos: the ending passes over him', () => {
     const g = walk([...WAKING, ...DREAM, ...BEYOND]);
     expect(isDone(g, 'kadath')).toBe(true);
+    expect(stageOf(g, 'silver_key')).toBe(3);
+    expect(lead(g, 'after Azathoth').goal).toEqual({ kind: 'slay', boss: 'nyarlathotep' }); // (2026-12-08: the main line leads to his hall)
+    const court = worldLayout().signs.find((x) => x.id === COURT_SIGN)!;
+    goTo(g, court.x + 3, court.z + 3);
+    expect(lead(g, 'at the Court').at).toEqual(goalPlace({ kind: 'slay', boss: 'nyarlathotep' })); // (in the Court at the Centre itself, so the lead is the hall itself)
+    expect(courtEndings(g, COURT_SIGN)).toEqual(['seal', 'herald']); // the Court's sign needs no one's leave
+    endGame(g, 'herald');
+    run(g, 31);
+    expect(isDone(g, 'silver_key')).toBe(true); // the ending closes his stage though he never fell
+    expect(mainLead(g)).toBeNull(); // nothing more is asked of a dream that has ended
+  });
+
+  it('with the Crawling Chaos put down after Azathoth: the last lead is the Court', () => {
+    const g = walk([...WAKING, ...DREAM, ...BEYOND, ['the Crawling Chaos', (g) => fell(g, 'nyarlathotep')]]);
+    expect(stageOf(g, 'silver_key')).toBe(4);
     const court = worldLayout().signs.find((x) => x.id === COURT_SIGN)!;
     goTo(g, court.x + 3, court.z + 3);
     const l = lead(g, 'at the Court');
     expect(l.goal).toEqual({ kind: 'ending' });
     expect(l.at).toEqual(goalPlace({ kind: 'ending' })); // (in the Court at the Centre itself, so the lead is the sign itself)
-    expect(courtEndings(g, COURT_SIGN)).toEqual(['seal', 'herald']);
-    expect(stageOf(g, 'silver_key')).toBe(3);
-    endGame(g, 'herald');
+  });
+
+  it('with the Crawling Chaos put down before Azathoth: the lead stays on Azathoth, and his own stage closes as it falls', () => {
+    const g = walk([...WAKING, ...DREAM, ...BEYOND.slice(0, 4), ['the Crawling Chaos', (g) => fell(g, 'nyarlathotep')]]);
+    expect(stageOf(g, 'silver_key')).toBe(2); // (an optional stage never closes the stages before it: the Court offers no ending while Azathoth lives)
+    expect(lead(g, 'after the Crawling Chaos').goal).toEqual({ kind: 'slay', boss: 'azathoth' });
+    fell(g, 'azathoth');
     run(g, 31);
-    expect(isDone(g, 'silver_key')).toBe(true);
-    expect(mainLead(g)).toBeNull(); // nothing more is asked of a dream that has ended
+    expect(stageOf(g, 'silver_key')).toBe(4); // his stage was met already: it closes on the next half second
+    expect(lead(g, 'after Azathoth').goal).toEqual({ kind: 'ending' });
+  });
+
+  it('with the Crawling Chaos put down before the Guide: the line still asks for the Guide, then Yog-Sothoth and Azathoth', () => {
+    const g = walk([...WAKING, ...DREAM, ...BEYOND.slice(0, 2), ['the Crawling Chaos', (g) => fell(g, 'nyarlathotep')]]);
+    expect(stageOf(g, 'silver_key')).toBe(0);
+    expect(lead(g, 'after the Crawling Chaos').goal).toEqual({ kind: 'slay', boss: 'umr_at_tawil' });
+    for (const b of ['umr_at_tawil', 'yog_sothoth', 'azathoth']) fell(g, b);
+    run(g, 31);
+    expect(stageOf(g, 'silver_key')).toBe(4);
+    expect(lead(g, 'after them all').goal).toEqual({ kind: 'ending' });
   });
 
   it('with Keziah put down before anyone asked: Gilman is glad of it, the quests close as they begin, and the stair is open', () => {
@@ -174,7 +204,9 @@ describe('the story walked in several orders: the next step is always told, and 
     expect(lead(g, 'unasked').goal).toEqual({ kind: 'talk', npc: 'carter' });
     expect(courtEndings(g, COURT_SIGN)).toEqual(['seal', 'herald']); // the Court's sign needs no one's leave
     meet(g, 'carter');
-    expect(lead(g, 'asked').goal).toEqual({ kind: 'ending' });
+    expect(lead(g, 'asked').goal).toEqual({ kind: 'slay', boss: 'nyarlathotep' }); // (the quest settles at the horrors already slain)
+    fell(g, 'nyarlathotep');
+    expect(lead(g, 'with the Crawling Chaos down').goal).toEqual({ kind: 'ending' });
   });
 
   it("'Umr at-Tawil gone through the Gate with: the line closes, though Yog-Sothoth and Azathoth never fell", () => {
@@ -187,7 +219,7 @@ describe('the story walked in several orders: the next step is always told, and 
     expect(courtEndings(g, COURT_SIGN)).toEqual([]);
   });
 
-  it('each horror of the Beyond is led to only once the one before has fallen, and the last lead is the Court', () => {
+  it('each horror of the Beyond is led to only once the one before has fallen, then the Crawling Chaos, and the last lead is the Court', () => {
     const g = walk([...WAKING, ...DREAM, ...BEYOND.slice(0, 2)]);
     const goals = [];
     for (const b of ['umr_at_tawil', 'yog_sothoth', 'azathoth']) {
@@ -196,7 +228,9 @@ describe('the story walked in several orders: the next step is always told, and 
       fell(g, b);
     }
     expect(goals).toEqual([{ kind: 'slay', boss: 'umr_at_tawil' }, { kind: 'slay', boss: 'yog_sothoth' }, { kind: 'slay', boss: 'azathoth' }]);
-    expect(lead(g, 'after them all').goal).toEqual({ kind: 'ending' });
+    expect(lead(g, 'after them all').goal).toEqual({ kind: 'slay', boss: 'nyarlathotep' });
+    fell(g, 'nyarlathotep');
+    expect(lead(g, 'after the Crawling Chaos').goal).toEqual({ kind: 'ending' });
   });
 });
 

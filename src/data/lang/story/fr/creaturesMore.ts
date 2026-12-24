@@ -37,7 +37,7 @@ export const FR_CREATURESMORE: StoryTable = {
   formless_spawn: {
     "Formless Spawn of Tsathoggua": "Rejeton informe de Tsathoggua",
     "The Mound": "Le Tertre",
-    "Tsathoggua's spawn: a black mass that spreads and draws back, taking its shape from the last thing it ate. Fire is the one thing it prefers not to.": "Le rejeton de Tsathoggua : une masse noire qui s'étale et se retire, et prend la forme de la dernière chose qu'elle a mangée. Le feu est la seule chose qu'elle préfère ne pas manger.",
+    "Tsathoggua's spawn: a black mass that spreads and draws back, taking its shape from the last thing it ate. Fire is the one thing it prefers not to swallow.": "Le rejeton de Tsathoggua : une masse noire qui s'étale et se retire, et prend la forme de la dernière chose qu'elle a mangée. Le feu est la seule chose qu'elle préfère ne pas manger.",
   },
   yekubian: {
     "Yekubian": "Yékubien",

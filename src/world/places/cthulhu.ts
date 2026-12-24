@@ -34,11 +34,13 @@ const LAGOON: PoolSpec = {
   depth: 1.2, bank: 2.6, tint: [0.06, 0.2, 0.17], foam: [0.5, 0.72, 0.62], flow: [-0.15, 0.1], glow: 0.4,
 };
 const DOOR_FLOOR: TerraceSpec = { pts: [[-66.2, -14], [-66.2, 14], [-53.5, 14], [-53.5, -14]], rise: UP, blend: 2.4 };
-const DOOR = -63.6; // where the Great Door stands, on its platform
+const DOOR = -63.2; // where the Great Door stands, on its platform
 // the titan stair: blocks about the fight's ring at either flank as (a, c to either side, metres high, degrees turned), each higher than the last toward the door
 const STAIR: readonly (readonly [number, number, number, number])[] = [[-27, 46.5, 7, 14], [-37.5, 38.5, 12, -9], [-45, 30, 18, 21], [-51.5, 21.5, 24, -6]];
 // the flags of the court's floor, within the fight (walked over): (a, c, length, breadth, degrees)
 const FLAGS: readonly (readonly [number, number, number, number, number])[] = [[-20, 12, 26, 18, 17], [14, -22, 22, 16, -31], [24, 20, 18, 24, 52], [-12, -32, 20, 14, 74], [-31, -13, 16, 22, -12], [4, 4, 14, 14, 38], [35, -4, 16, 12, 9]];
+// the citadel's blocks about the monolith: (a, c, half breadth, height, degrees turned)
+const CITADEL: readonly (readonly [number, number, number, number, number])[] = [[-84, -24, 7, 30, 14], [-86, 21, 8, 34, -11], [-96, -32, 6, 24, 31], [-97, 30, 6.5, 27, -24], [-90, 2, 9, 18, 4]];
 // the citadel beyond the door and the masonry beyond the side walls: (a, c, scale, degrees turned, metres sunk)
 const BEYOND: readonly (readonly [number, number, number, number, number])[] = [[-85, 27, 5, 12, 4], [-87, -33, 5.4, -18, 4], [-74, -47, 3.4, 33, 2], [-75, 47, 3.6, -27, 2], [8, 83, 3.6, 8, 2], [-45, 67, 3.2, -40, 2], [-20, -80, 3.8, -11, 2], [37, -75, 3.3, 24, 2], [57, 69, 2.9, 50, 1]];
 
@@ -49,7 +51,7 @@ export const cthulhu: PlaceFn = (c: Court, h: House) => {
   const [bedY, surfY] = [bed(LAGOON), -LAGOON.depth * SURFACE];
   // eight walls, none of them at a right angle to the next; the front's middle is the gate
   const pts: [number, number][] = [[G, 0], [G, 46], [40, 70], [-20, 66], [-62, 40], [-70, -12], [-48, -60], [10, -68], [G, -46]];
-  wallAbout(c, 'px_slab', pts, gate, { ...SLAB, s: 2, lap: 0.8 });
+  wallAbout(c, 'px_slab', pts, h.gate.width / 2 + 4.4, { ...SLAB, s: 2, lap: 0.8 }); // (2026-12-22: from the piers' outer faces, half a metre lapped: it ran through them, and their glyphs were inside it)
 
   // the gate's flanking cyclopean piers and outer obelisks, and one at each corner the wall turns most
   for (const side of [-1, 1]) {
@@ -59,8 +61,12 @@ export const cthulhu: PlaceFn = (c: Court, h: House) => {
   for (const [a, cc] of [[40, 70], [-62, 40], [-70, -12], [-48, -60], [10, -68]] as const) c.add('px_obelisk', a, cc, { ...SLAB, s: 1.7, face: 'in', height: 24 });
 
   // the citadel behind the door: blocks of unbelievable size, and over them the great carven monolith; more of the city's masonry leaning over the side walls
-  c.add('px_monolith', -96, -3, { ...SLAB, keep: 0.4, s: 7.5, face: 'front', turn: 7, y: -3, dye: GLYPH });
-  for (const [a, cc, s, turn, sink] of BEYOND) c.add('px_slab', a, cc, { ...DEEP, s, stretch: [1, 1, 2], face: 'in', turn, y: -sink });
+  c.built('rly_monolith', -104, -3, { face: 'front', turn: 7, size: [8, 6, 92], y: -3, tint: DEEP.tint, walk: true }); // (2026-12-12: four courses, each leaned and turned from the one under it, the squid-dragon cut in the second, its hieroglyphs lit green; render/lore/shapesRlyeh.ts)
+  for (const [a, cc, w, h, turn] of CITADEL) c.built('rly_block', a, cc, { face: 'front', turn, size: [w, w * 0.7, h], y: -2, tint: DEEP.tint, walk: true, v: 1 }); // the citadel's blocks about the monolith's foot, thirty metres high
+  for (const [i, [a, cc, s, turn, sink]] of BEYOND.entries()) {
+    if (i % 3 === 1) c.built('rly_block', a, cc, { face: 'in', turn, size: [2.5 * s, 2.4 * s, 7 * s * 0.8], y: -sink, tint: DEEP.tint, walk: true, glow: 'green' }); // (the city's own masonry, a seam of the green light in a joint)
+    else c.add('px_slab', a, cc, { ...DEEP, s, stretch: [1, 1, 2], face: 'in', turn, y: -sink });
+  }
   for (const side of [-1, 1]) c.add('px_obelisk', -82, side * 13 - 3, { ...DEEP, s: 3.6, face: 'front', turn: side * 9, y: -2 });
 
   // the titan stair: from either flank, blocks rising step on step to the door, three courses each, no step a mortal one
@@ -71,24 +77,19 @@ export const cthulhu: PlaceFn = (c: Court, h: House) => {
     const th = ((i + 0.3) * 2 * Math.PI) / 14 + 0.17;
     if (bearing(th) < 0.5 || bearing(th) > Math.PI - 1.15) continue; // (the gate's way is kept clear, and the stair's flanks are its own)
     const rad = c.R + 8 + (i % 3) * 2.8;
-    c.add('px_slab', Math.cos(th) * rad, Math.sin(th) * rad, { ...OOZE, s: 1.1 + (i % 4) * 0.2, face: 'in', turn: (i * 67) % 90 - 45, jitter: 0.8 });
+    if (i % 3 === 0) c.built('rly_block', Math.cos(th) * rad, Math.sin(th) * rad, { face: 'in', turn: (i * 67) % 90 - 45, size: [2.4 + (i % 4) * 0.4, 1.8, 6 + (i % 4) * 1.6], tint: OOZE.tint });
+    else c.add('px_slab', Math.cos(th) * rad, Math.sin(th) * rad, { ...OOZE, s: 1.1 + (i % 4) * 0.2, face: 'in', turn: (i * 67) % 90 - 45, jitter: 0.8 });
   }
   // the angle that should not be there: two walls meeting far too sharply by the way in, its point toward the fight
-  c.run('px_slab', [44, -30], [59, -38.5], { ...OOZE, s: 1.3, lap: 0.6 });
-  c.run('px_slab', [44, -30], [60, -22.5], { ...SLAB, s: 1.3, lap: 0.6 });
+  c.built('rly_angle', 51.6, -30, { face: 'front', size: [7, 8, 10], tint: OOZE.tint }); // (2026-12-12: its two walls shaded as an open corner is and turning, one against the other, about the edge they share)
 
   // the floor: flags too great for any builder, laid at no angle to one another
   for (const [i, [a, cc, len, wide, deg]] of FLAGS.entries()) c.add('tp_floor', a, cc, { ...(i % 2 ? OOZE : MUD), face: 'front', turn: deg, stretch: [len / 2.4, 1, wide / 2.4], walk: true });
 
   // the Great Door at the back on its raised platform: a doorway between two jambs of coursed blocks under a lintel, one leaf shut in it, bas-reliefs on the jambs, a threshold of broad steps
-  c.add('tp_doorway', DOOR, 0, { ...SLAB, face: 'in', s: 3.4, y: UP });
-  c.add('tp_door_leaf', DOOR - 0.3, 0, { ...OOZE, face: 'in', s: 3.4, walk: true, y: UP });
-  c.add('px_slab', DOOR, 0, { ...SLAB, face: 'in', stretch: [5.8, 0.9, 3], y: UP + 23.6, walk: true }); // (the lintel: three courses across both jambs, over a body's head)
-  for (const side of [-1, 1]) {
-    c.add('px_slab', DOOR + 0.6, side * 12.7, { ...SLAB, face: 'in', turn: 90, s: 2.8, height: 22, y: UP });
-    c.add(side > 0 ? 'tp_door_sun' : 'tp_door_moon', DOOR + 8.3, side * 12.7, { ...OOZE, face: 'front', s: 3, y: UP + 4 });
-  }
-  c.add('tp_stairs', -53.4 + 1.7, 0, { ...SLAB, face: 'front', turn: 180, stretch: [8, UP / 2.76, 0.7], walk: true });
+  c.built('rly_door', DOOR, 0, { face: 'in', size: [13.8, 2.8, 27], y: UP, tint: SLAB.tint }); // (2026-12-12: the one great leaf, carved with the squid-dragon, balanced and given inward at the top, green light in its seams, weed down its lintel; render/lore/shapesRlyeh.ts)
+  for (const side of [-1, 1]) c.built('rly_block', DOOR - 1, side * 21, { face: 'in', turn: side * 8, size: [5, 4, 19 + side * 3], y: UP - 0.6, tint: SLAB.tint }); // the citadel's first courses either side of the door
+  c.add('tp_stairs', -53.4 + 1.7, 0, { ...SLAB, face: 'front', turn: 180, stretch: [8, UP / 2.76, 0.7], walk: true, bank: true });
 
   // the lagoon: a quay of bollards about its bank, steps going down into it on the court's side, an anchor, a hull sunk to its ribs, lilies on the water, and the boat the men landed in
   for (let k = 0; k < 12; k++) {
@@ -106,13 +107,19 @@ export const cthulhu: PlaceFn = (c: Court, h: House) => {
   const banks = [[G - 5, -24, 0, 1.3], [G - 5.5, 16.5, 0, 0.9], [22, -58.5, 22, 1.2], [-28, -58, -8, 1.3], [-57, -31, -65, 1.1], [-56, 33, 58, 1.1], [-2, 62, 0, 1.3], [G + 9, -17, 12, 1.4], [G + 10, 18, -10, 1.5], [G + 17, -33, 30, 1.2], [G + 16, 35, -26, 1.2]] as const;
   for (const [i, [a, cc, turn, s]] of banks.entries()) {
     c.add('px_dune', a, cc, { ...MUD, face: 'front', turn, s, stretch: [1, 0.42, 1] });
-    for (const k of [-1, 0, 1]) c.add(k ? 'nt_reed' : 'nt_bush', a + (k * 3.4 + (i % 2)) * Math.cos(turn * 0.0175), cc + k * 3.1 * (i % 2 ? 1 : -1), { ...WEED, s: 1.5 + ((i + k + 1) % 3) * 0.3, y: 0.3, turn: i * 50 + k * 70 });
+    for (const k of [-1, 0, 1]) {
+      const [wa, wc] = [a + (k * 3.4 + (i % 2)) * Math.cos(turn * 0.0175), cc + k * 3.1 * (i % 2 ? 1 : -1)];
+      const sz = 1.5 + ((i + k + 1) % 3) * 0.3;
+      if (k === 0) c.flora('bush', wa, wc, { form: i % 2 ? 'tendril' : 'scrub', h: 1.2 * sz, r: 1.0 * sz, y: 1.12 * s - 0.3, tint: WEED.tint, turn: i * 50 + k * 70 });
+      else c.add('nt_reed', wa, wc, { ...WEED, s: sz, y: -0.05, ground: true, turn: i * 50 + k * 70 });
+    }
   }
 
   // what stirs: a green light in the door's seams and a darkness out from under it, bubbles and a mist on the lagoon, spores crossing the court, the miasma welling in the angle and about the monolith
   c.emit({ at: [DOOR + 1, 0], y: [1, 22], r: 6, rate: 5, life: [3, 5], size: [0.16, 0.3], colour: [0.2, 0.95, 0.6], alpha: 0.8, rise: 0.4, drift: 0.4, shape: 'spark', glow: true, reach: 150 });
   c.emit({ at: [DOOR + 2, -8], to: [DOOR + 2, 8], y: [0.2, 3], rate: 2, life: [4, 7], size: [3, 5], grow: 1.5, colour: [0.2, 0.55, 0.4], alpha: 0.14, rise: 0.12, shape: 'wisp', glow: true, reach: 140 });
   c.emit({ at: [DOOR + 3, -6], to: [DOOR + 3, 6], y: [1.4, 6], rate: 1.6, life: [5, 9], size: [4, 7], grow: 1.6, colour: [0.02, 0.04, 0.04], alpha: 0.3, rise: 0.5, flow: { x: 0.3, z: 0 }, shape: 'wisp', reach: 140 });
+  c.emit({ at: [DOOR + 3.4, -12], to: [DOOR + 3.4, 12], y: [12, 24], rate: 3, life: [1.6, 2.8], size: [0.1, 0.2], colour: [0.12, 0.26, 0.18], alpha: 0.85, gravity: 7, drift: 0.05, shape: 'disc', reach: 140 }); // (the sea still running off the lintel and its weed)
   c.emit({ at: [PA, PC], y: [surfY, surfY + 0.7], r: 7, rate: 3.4, life: [2.4, 4], size: [0.12, 0.22], colour: [0.4, 1, 0.7], alpha: 0.7, rise: 0.3, drift: 0.2, shape: 'bubble', glow: true, reach: 120 });
   c.emit({ at: [PA, PC], y: [surfY + 0.1, surfY + 1.2], r: 7.4, rate: 2, life: [4, 7], size: [2.4, 4], grow: 1.4, colour: [0.28, 0.6, 0.46], alpha: 0.16, rise: 0.15, flow: { x: -0.3, z: 0.2 }, shape: 'wisp', reach: 120 });
   c.emit({ at: [-40, -40], to: [30, -40], y: [0.3, 6], rate: 3, life: [5, 8], size: [0.1, 0.18], colour: [0.3, 1, 0.65], alpha: 0.6, drift: 0.5, flow: { x: 0.8, z: 0.3 }, shape: 'spark', glow: true, reach: 130 });

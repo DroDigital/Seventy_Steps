@@ -21,6 +21,9 @@ const OLD_MIX: Partial<Settings> = { volume: 0.7, music: 1, ambience: 1, speech:
 /** Round 60's (the best mix a player found): kept by every save of version 18, chosen or not, and moved to the full levels of round 61 once. */
 const ROUND_60_MIX: Partial<Settings> = { volume: 0.5, music: 0.5, ambience: 0.45, speech: 0.55 };
 
+/** The system's own "reduce motion": what a settings entry that never had the switch starts from (2026-12-08). */
+const systemReducedMotion = (): number => (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0);
+
 export function defaultSettings(): Settings {
   return Object.fromEntries(SETTING_IDS.map((id) => [id, SETTINGS[id][3]])) as Settings;
 }
@@ -42,7 +45,7 @@ export function parseSettings(json: string | null): Settings {
     // A broken entry: the defaults.
   }
   const r = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
-  const s = Object.fromEntries(SETTING_IDS.map((id) => [id, clampSetting(id, r[id])])) as Settings;
+  const s = Object.fromEntries(SETTING_IDS.map((id) => [id, id === 'reducedMotion' && r.reducedMotion === undefined ? systemReducedMotion() : clampSetting(id, r[id])])) as Settings;
   // Keep a choice made since version 13 (snapped to today's steps above); 13 and 14's higher ones were made without the warning, so they, and anything older, take the default.
   const v = typeof r.v === 'number' ? r.v : 0;
   const warned = v >= 15;

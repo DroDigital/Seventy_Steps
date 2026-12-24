@@ -28,6 +28,7 @@ import { createDirector, wakeKneeling } from './render/cinemaDirector';
 import { createCombatFx } from './render/combatFx';
 import { createHoofFx } from './render/hoofFx';
 import { createEchoFx } from './render/echoFx';
+import { createLootTake } from './render/lootTake';
 import { createImpactFx } from './render/impactFx';
 import { createShadows } from './render/shadows';
 import { createFinaleLook } from './render/finaleLook';
@@ -38,6 +39,7 @@ import { createPortalViews } from './render/portalViews';
 import { createRealmLook } from './render/realmLook';
 import { createSky } from './render/sky';
 import { createMistWakes } from './render/mistWakes';
+import { createMistCurrent } from './render/mistCurrent';
 import { createSwingTrails } from './render/swingTrails';
 import { courtAt } from './render/courtMist';
 import { createVolumetricFog, woodOf } from './render/volumetricFog';
@@ -45,6 +47,7 @@ import { descentAt } from './world/descent';
 import { createWorldLife } from './render/worldLife';
 import { weatherHaze } from './render/weather';
 import { createGroundFx } from './render/groundFx';
+import { createLooseFires } from './render/looseFires';
 import { createWorldLights } from './render/worldLights';
 import { createHurtFx } from './render/hurtFx';
 import { createStoneGaze } from './render/stoneGaze';
@@ -57,7 +60,6 @@ import { createBodyWeather } from './render/bodyWeather';
 import { createWetSheen } from './render/wetSheen';
 import { createPipeSmoke } from './render/pipeSmoke';
 import { createCreatureViews } from './render/creatureViews';
-import { loadFigureModels } from './render/figureModels';
 import { loadCreatureModels, MODEL_LOAD } from './render/models/modelLoad';
 import { MODELS, readModelSwitch } from './render/models/modelSwitch';
 import { modelQuality } from './render/autoQuality';
@@ -70,6 +72,7 @@ import { createHiddenViews } from './render/hiddenViews';
 import { createPaperViews } from './render/paperViews';
 import { createTomeViews } from './render/tomeViews';
 import { createWorldScene } from './render/worldScene';
+import { createDungeonLantern } from './render/dungeonLantern';
 import { lightNight, placeLantern } from './render/lantern';
 import { lanternGain } from './render/lanternLife';
 import { applyLens } from './render/lens';
@@ -80,6 +83,7 @@ import { applyReality, lightReality } from './render/realityFx';
 import { updateWorldUniforms, worldUniforms } from './render/worldMaterial';
 import { FEEL, HEART } from './render/feel';
 import { createGame, createWorldGame, stepGame } from './systems/game';
+import { RUN } from './systems/runSetting';
 import { clearSave, loadSave, takeRecovery } from './systems/save';
 import { JOURNEY_BALANCE_VERSION } from './data/ngPlusTuning';
 import { haltAutosave, saveNow, startAutosave } from './ui/autosave';
@@ -89,12 +93,21 @@ import { startBestiary } from './ui/bestiary';
 import { HINTS, panelOptions, playerStats, spawnHint, worldStats } from './ui/debugHooks';
 import { createCinemaUi } from './ui/cinemaUi';
 import { createDebugPanel } from './ui/debugPanel';
+import { snowClear, snowSend, snowTick } from './render/snow';
+import { snowField } from './render/snowField';
+import { createSnowPrints } from './render/snowPrints';
+import { holdRelief, reliefFinish, reliefHeld, reliefIsOn, reliefStats, reliefTick, setRelief, setReliefView } from './render/reliefAtlas';
+import { createNearField, nearStats } from './render/displaceField';
+import { warmGrounds } from './render/groundWarm';
 import { createEndingCard, NEW_GAME_FLAG } from './ui/endingCard';
 import { createDemoEnd } from './ui/demoEnd';
 import { createHud } from './ui/hud';
 import { createPhoto } from './ui/photo';
 import { startLookTest } from './ui/lookTest';
 import { loadModels } from './render/modelKit';
+import { loadFigureModels } from './render/figureModels';
+import { loadMountModels } from './render/mountModels';
+import { loadFireBook } from './render/fireBook';
 import { loadFlora } from './render/floraData';
 import { nextFrame, spriteAtlas } from './ui/loading';
 import { installGameEvidence } from './ui/gameEvidence';
@@ -104,6 +117,7 @@ import { createMapScreen } from './ui/mapScreen';
 import { noteLockAsked, noteLockRefused } from './core/mouseLock';
 import { menuOpen, onMenusClear } from './ui/menuKit';
 import { createPauseMenu } from './ui/pauseMenu';
+import { readPauseLedger } from './ui/pauseLedger';
 import { createDialogue } from './ui/dialogue';
 import { showIntro, type Intro } from './ui/intro';
 import { journalPage } from './ui/journal';
@@ -169,12 +183,13 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const canvas = pipeline.renderer.domElement;
   canvas.addEventListener('webglcontextlost', (e) => (e.preventDefault(), graphicsLost(), saveNow(), showCrash('lost', lostWhen()))); // (three.js draws nothing once lost, and throws not: the loop goes on behind the screen)
   const store = opts.arena ? null : shell.store;
-  if (store && opts.fresh) clearSave(store);
+  const uncleared = !!store && !!opts.fresh && !clearSave(store); // the store kept some of the old run: a new game never loads it, and says so
   const carry = store && opts.fresh ? takeCarry(store) : null; // a new journey, begun from an ending (NG+)
-  const saved = store ? loadSave(store) : null;
+  const saved = store && !opts.fresh ? loadSave(store) : null;
   const game = !__DEMO__ && opts.arena ? createGame({ creature, variant, bare: true }) : createWorldGame({ save: saved ?? undefined, carry: carry ?? undefined, difficulty: opts.difficulty, demo: EDITION === 'demo' });
   void refreshMountEntitlement(game);
   addEventListener('focus', () => void refreshMountEntitlement(game));
+  if (uncleared) setTimeout(() => game.events.emit('Notice', { text: t('n.slotUncleared') }), 6000);
   if (!opts.arena && takeRecovery()) setTimeout(() => game.events.emit('Notice', { text: t('n.recovered') }), 6000); // (systems/save.ts)
   if (saved?.cycle && (saved.balance ?? 0) < JOURNEY_BALANCE_VERSION) setTimeout(() => game.events.emit('Notice', { text: t('n.journeyBalance') }), 6500);
   if (opts.intro && !opts.arena) wakeKneeling(game); // the wake (render/cinema.ts) begins on one knee
@@ -208,6 +223,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const journeys = createJourneys(game, veil, () => {
     const p = game.ecs.c.transform.get(game.player.id)!.pos;
     world?.ensureNear(p.x, p.z);
+    reliefFinish(); // 2026-12-22: and the forms of what stands there, or its faces would be flat until theirs came
     graphicsStage('the world warming');
     return pipeline.warm(scene, camera).then(nextFrame);
   }); // before the veil lifts, once near chunks stand and the GPU has caught up
@@ -217,6 +233,11 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const lights = createWorldLights(() => game.world); // what the eye can see of them stops at a wall (rounds 36 and 37: render/lightSight.ts)
   const world = opts.arena ? null : createWorldScene(lights);
   const scene = world?.scene ?? createArenaScene(true);
+  let debris: { update(time: number): void } | undefined;
+  // Stream the optional physics module alongside the scene. The rest of the effects also work without WASM.
+  if (world) void import('./render/debris').then(({ createDebris }) => {
+    debris = createDebris(world, game);
+  }).catch((err) => console.warn('Debris unavailable', err));
   scene.add(lights.halos);
   scene.add(lights.flames);
   const menu: SignMenu | null = opts.arena ? null : createSignMenu(game, journeys.go);
@@ -233,13 +254,14 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
     news: () => newFinds(game),
     achievements: opts.arena ? undefined : (back) => achievementsPage(store, back),
     coop: (back) => coopPage(game, coop, back), // local co-op (2026-11-30): a companion on a second controller
+    ledger: () => readPauseLedger(game),
     quit: () => void veil.cover('', 0.8).then(() => (location.href = location.pathname)),
     held: () => building || cinema.active || journeys.busy, // check building first: cinema is not made yet while the sprites load; leaving during loading or a cutscene must not pause
   });
   if (store) startAutosave(game, store);
   if (!opts.arena) watchAchievements(game, store);
   const views = createActorViews(scene, game);
-  await Promise.all([loadModels(), loadFlora(), loadFigureModels(), MODELS.on ? loadCreatureModels() : undefined]); // the arenas' models and (round 125) the flora library, read before the world is built about them
+  await Promise.all([loadModels(), loadFlora(), loadFigureModels(), loadMountModels(__DEMO__ ? ['horse', 'wagon'] : undefined), loadFireBook(), MODELS.on ? loadCreatureModels() : undefined]); // the arenas' models and (round 125) the flora library, read before the world is built about them
   const particles = createParticles(scene, (x, z) => game.world.ground(x, z)); // what falls from a blow rests on the ground under it (round 60)
   pipeline.softParticles(particles.mesh); // round 113: drawn after the world, thinned where they meet it
   const marks = createBloodPools(scene, (x, z) => game.world.ground(x, z)); // round 113: what lies on the ground and the water a moment: blood, spatter, a wader's rings
@@ -254,10 +276,13 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const tomes = createTomeViews(scene, game, { audio, particles }); // a tome is a book that hangs open over its lectern, turning its own leaves; it shuts and goes when its page is put away (2026-11-29)
   const pipeSmoke = createPipeSmoke(particles); // a smoker's thread and breath (round 39)
   const combatFx = createCombatFx(game, particles, () => views.muzzle);
-  const hoofFx = createHoofFx(game, particles); // round 50: the dust, spray and sparks of a ride, on the gait's own footfalls
+  snowClear(); // (new snow for a new game)
+  const snowPrints = createSnowPrints(game, views.figures, particles);
+  const hoofFx = createHoofFx(game, particles, scene); // round 50: the dust, spray and sparks of a ride, on the gait's own footfalls
   const impactFx = createImpactFx(game, particles); // round 20: the weight of the investigator's blows
-  const bodyWeather = createBodyWeather(game, particles, marks, creatures.figure, creatures.painted, (id) => creatures.models.head(id)); // round 113: rain on the creatures, rings where they wade (a model's: on its head, at its contacts)
+  const bodyWeather = createBodyWeather(game, particles, creatures.figure, creatures.painted, (id) => creatures.models.head(id)); // round 113: rain on the creatures, rings where they wade (a model's: on its head)
   const echoFx = createEchoFx(game, particles, audio); // round 20: a slain foe's Echoes leave the body and are drawn into the investigator
+  const lootTake = createLootTake(scene, game, { particles, audio }); // 2026-12-10: a find taken up lifts, turns and is drawn in
   const cinema = createCinema(game, createCinemaUi(), audio, particles, { enabled: () => true, rise: views.rise, figure: creatures.figure }); // round 20: wake, arrivals, falls, endings
   const director = createDirector(game, cinema, (id) => ending.show(id));
   const demoEnd = game.demo ? createDemoEnd(game, () => cinema.active || journeys.busy) : null; // round 56: the demo's end, once Keziah Mason has fallen
@@ -266,6 +291,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const finale = __DEMO__ ? null : createFinaleLook(scene);
   const portals = createPortalViews(scene, game, particles); // round 60: the gates' veils, walked through
   const ground = createGroundFx(); // what blows and bolts leave on the ground and send along it, shared by the horrors' attacks and the storm's (round 51, 52)
+  const looseFires = createLooseFires(scene); // the fires that belong to no place: a flask's, a horror's, a trap's (2026-12-22)
   const bossFx = createBossFx(scene, game, particles, ground, (id) => creatures.models.head(id), (id) => creatures.models.eyes(id), (id) => creatures.models.beam(id));
   const pharaoh = __DEMO__ ? null : createPharaohLights(game, lights, (id) => creatures.models.head(id)); // what his crown throws on the floor, and the lamps he puts out (2026-12-24, Phase 20e)
   const shadows = createShadows(scene, game, creatures.painted, creatures.stands);
@@ -274,15 +300,19 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const mist = createVolumetricFog(pipeline.post); // round 16
   const sheen = createWetSheen(game, pipeline.post); // round 113: wet ground mirrors
   const mistWakes = createMistWakes(game); // what moves through it parts it (round 83)
+  const mistCurrent = createMistCurrent(pipeline.post, game.world);
   const swingTrails = createSwingTrails(scene); // the track a blow leaves (round 83)
   const skyline = createSkyline(scene, look, (sky.mesh.material as ShaderMaterial).uniforms); // round 117: the far land melts into the sky's own light
   const life = createWorldLife(scene, game, audio, { sky: sky.mesh, post: pipeline.post, sheet: creatures.sheet, skyline, particles, lights, ground, beams: bossFx.beams, creatures }); // round 18: the world's own life
-  const deaths = createBossDeathFx(game, { particles, ground, beams: bossFx.beams, lightning: life.lightning, audio, figure: creatures.figure, painted: creatures.painted }); // each horror's own death, as it goes (data/bossDeaths.ts)
+  const deaths = createBossDeathFx(game, { particles, ground, pools: bossFx.pools, beams: bossFx.beams, lightning: life.lightning, audio, figure: creatures.figure, painted: creatures.painted }); // each horror's own death, as it goes (data/bossDeaths.ts)
   scene.add(sky.mesh);
   const hurt = createHurtFx(game);
   const gaze = createStoneGaze(game, particles, (id) => creatures.models.gaze(id)); // 2026-12-22: Ghatanothoa's sight is a light the stones cast shadows in
   const rumble = createRumbleFx(game); // the game felt in the hands: a pad's motors (2026-11-03)
   const camera = new PerspectiveCamera(RENDER.fovDeg, RENDER.width / RENDER.height, RENDER.near, RENDER.far);
+  const nearField = createNearField(scene, { compile: (o) => pipeline.prepare(o, camera), rows: () => worldUniforms.uRes.value.y }); // 2026-12-21: the faces near the eye displaced by their forms (render/displaceField.ts)
+  pipeline.nearField(nearField);
+  const nearEye = new Vector3(); // (where the picture is drawn from: the photo tools put their own eye there, camera.getWorldPosition)
   const input = createInput(canvas, () => !menuOpen());
   const dialogue = createDialogue(game);
   const shop = createShopMenu(game);
@@ -293,7 +323,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const coop = createCoopSession(game, () => pause.pause()); // its Start pauses; the pause menu calls and dismisses it
   const coopHud = createCoopHud(game);
   const photo = createPhoto(game, () => pipeline.shot(), () => audio.sample('clang', { gain: 0.4, pitch: 1.6 })); // round 26: P keeps a picture (the low-res one, before it is spread over the screen)
-  const map = createMapScreen(game, painter, capture, journeys.go);
+  const map = createMapScreen(game, painter, journeys.go);
   const panel = debug || opts.arena ? createDebugPanel(state, [...HINTS, ...(!__DEMO__ && opts.arena ? spawnHint(creature, variant) : [])], panelOptions(game, settings, shell.change)) : null;
   const flight = createFreeCamera();
   const editor = !__DEMO__ && import.meta.env.DEV && world ? (await import('./editor/worldEditor')).installWorldEditor({ canvas, world, resetInput: () => input.reset(), held: () => building || menuOpen() || cinema.active || journeys.busy || veil.active || flight.active || developerConsole.open, openNow: !!opts.edit }) : null; // F8: the world editor (round 110; a development build only, so never in a release)
@@ -310,11 +340,12 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   });
   if (debug && editor) Object.assign(window, { editor }); // (scripted checks of the world editor)
   lightNight();
+  const dungeonLantern = createDungeonLantern();
   worldUniforms.uGlowColor.value.set(...ANOMALY.green).multiplyScalar(LIGHT.echoGlowIntensity); // Echo drops glow
   worldUniforms.uGlowRange.value = LIGHT.echoGlowRange;
   const noGlow = new Vector3(0, -1e4, 0);
   if (debug) Object.assign(window, { coop });
-  if (debug) Object.assign(window, { game, world, audio: shell.engine, life, cinema, pipeline, sky, scene, camera, settings, look, mist, creatures, notes, tomes, models: { switch: MODELS, load: MODEL_LOAD } });
+  if (debug) Object.assign(window, { game, world, audio: shell.engine, life, cinema, pipeline, sky, scene, camera, settings, look, mist, creatures, notes, tomes, models: { switch: MODELS, load: MODEL_LOAD }, relief: { set: holdRelief, on: reliefIsOn, view: setReliefView, stats: reliefStats, finish: reliefFinish }, snow: snowField, near: { stats: nearStats, finish: () => nearField.finish(camera.getWorldPosition(nearEye), camera, performance.now() / 1000), clear: nearField.clear, hold: nearField.hold, group: nearField.group } });
   if (debug) installGameEvidence(game, creatures);
   setCameraMode(game.camera, cameraModeOf(settings.camera)); // the look chosen in Settings › Play (round 77)
   placeCamera(camera, game, 1);
@@ -324,7 +355,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
 
   let lowRes = state.enabled.pixelate;
   let scale = settings.resolution;
-  const resize = (): void => (Object.assign(MODELS, modelQuality(scale)), pipeline.resize(lowRes, scale, true)); // (and the creatures' models' detail and shadows by the same rung: render/autoQuality.ts) // every picture pixel the same size on the screen (2026-11-03: render/evenPixels.ts)
+  const resize = (): void => (Object.assign(MODELS, modelQuality(scale)), pipeline.resize(lowRes, scale, true)); // (the creatures' models' detail and shadows by the same rung: render/autoQuality.ts) every picture pixel the same size on the screen (2026-11-03: render/evenPixels.ts)
   resize();
   addEventListener('resize', resize);
 
@@ -335,10 +366,13 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   game.lit = (p) => lights.lightAt(p.x, p.y, p.z, simTime); // the mind mends faster in lamplight (round 22: sanity.ts)
   game.seaTime = () => simTime; // a body that falls into the sea meets the wave that is drawn (round 55: waterFall.ts)
   let frames = 0;
+  let probes = 0; // frames drawn, for the reflection's look about the camera: the panel's `frames` only counts while a panel is shown
+  let lampAt = -1; // the render clock when the lamps' shadows were last eased
   let statsAt = performance.now();
 
   building = false;
   let waterNow = false;
+  const probed = { x: Infinity, z: Infinity }; // where that was last asked: a journey asks again at once
   let heldAt = 0; // when a talk or a menu last held the investigator
   let wasPaused = false;
   startLoop(
@@ -375,9 +409,11 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         extras.tick();
         input.sensitivity = settings.sensitivity;
         input.invertY = settings.invertY > 0.5;
-        [FEEL.shake, FEEL.flashes] = [settings.shake, settings.flashes];
+        const calm = settings.reducedMotion > 0.5; // the one switch (Settings › Accessibility): no camera jolt, lightning at its softest, the dream's effects at their gentlest
+        [FEEL.shake, FEEL.flashes] = [calm ? 0 : settings.shake, calm ? Math.min(settings.flashes, 0.25) : settings.flashes];
+        RUN.latch = settings.runLatch > 0.5;
         pipeline.post.uniforms.uGamma.value = brightnessGamma(settings.brightness);
-        state.cap = settings.fxCap;
+        state.cap = calm ? Math.min(settings.fxCap, 0.25) : settings.fxCap;
         if (lowRes !== state.enabled.pixelate || scale !== settings.resolution || pipeline.dpr !== (devicePixelRatio || 1)) {
           [lowRes, scale] = [state.enabled.pixelate, settings.resolution];
           resize(); // (and when the window has moved to a screen of another pixel ratio, which need not fire a resize)
@@ -397,8 +433,9 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         const feet = playerAt.y;
         const fallen = endingSanity(cinema.sceneId, cinema.time, game.mind.sanity); // an ending: the picture goes, and stays gone through the last fade
         const mind = fallen ?? game.mind.sanity;
-        mist.update(camera, time, { region: game.overworld?.region ?? null, enclosed, hall, ground: feet, descent: descentAt(playerAt.x, feet, playerAt.z), stress: Math.min(1 - mind / 100, settings.fxCap), setting: 1, wood: world ? woodOf(game.overworld?.region ?? null, camera.position.x, camera.position.z) : 0, court: world && !enclosed ? courtAt(camera.position.x, camera.position.z) : null, dark: look.dark });
+        mist.update(camera, time, { region: game.overworld?.region ?? null, enclosed, hall, ground: feet, at: playerAt, descent: descentAt(playerAt.x, feet, playerAt.z), stress: Math.min(1 - mind / 100, settings.fxCap), setting: 1, wood: world ? woodOf(game.overworld?.region ?? null, camera.position.x, camera.position.z) : 0, court: world && !enclosed ? courtAt(camera.position.x, camera.position.z) : null, dark: look.dark });
         mistWakes.update(pipeline.post, camera.position, alpha);
+        mistCurrent(time, playerAt, !!game.overworld && !enclosed && (__DEMO__ || game.overworld.region !== 'slumber_stairs'));
         skyline.update(camera, time, game.overworld?.region ?? null, enclosed);
         const health = game.ecs.c.health.get(game.player.id);
         HEART.update(time, health ? health.hp / health.max : 1); // near death: the sound, the picture's edge and the health bar keep to it (round 23)
@@ -416,12 +453,15 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         tomes.update(time, dialogue.reading, at);
         placeLantern(game, alpha);
         if (game.player.mount.active && views.flame) worldUniforms.uLanternPos.value.copy(views.flame);
+        worldUniforms.uFlamePos.value = views.flame ?? worldUniforms.uLanternPos.value; // and on himself it falls from where it swings (shaders/playerShade.ts)
         pharaoh?.update(alpha);
         lights.update(camera.position, time, views.flame, { x: at.x, y: at.y + 1.25, z: at.z }, 1 - (1 - views.flameCover(camera.position)) * lantern); // (a flame gone dark has no halo)
-        pipeline.reflection.enabled = !!world && (frames % 30 === 0 ? (waterNow = waterAbout(game.world.ground, camera.position.x, camera.position.z)) : waterNow); // mirrored only where the sea is about (round 35)
+        pipeline.reflection.enabled = !!world && (probes++ % 30 === 0 || Math.hypot(camera.position.x - probed.x, camera.position.z - probed.z) > 8 ? (Object.assign(probed, { x: camera.position.x, z: camera.position.z }), (waterNow = waterAbout(game.world.ground, camera.position.x, camera.position.z))) : waterNow); // mirrored only where the sea is about (round 35)
         pipeline.lamps.enabled = !!world;
         worldUniforms.uRelight.value = 1; // the horrors' bodies lit over their folds (shaders/sprite.ts)
-        pipeline.lamps.update(lights.casters, 1 / 60); // which lamps cast this frame, before they are drawn (round 35)
+        const lampsDt = lampAt < 0 ? 1 / SIM.hz : Math.min(0.1, Math.max(0, time - lampAt)); // eased on the render clock, as the moon's shafts are (moonShafts.ts), not at a fixed 1/60
+        lampAt = time;
+        pipeline.lamps.update(lights.casters, lampsDt); // which lamps cast this frame, before they are drawn (round 35)
         GORE_SETTING.on = settings.gore > 0.5; // round 113: the cut and the blood (Settings › Accessibility)
         creatures.update(alpha, time, camera);
         blood.update(time);
@@ -432,6 +472,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         combatFx.update();
         hoofFx.update(time);
         echoFx.update(time);
+        lootTake.update(time);
         signs.update(time, camera.position);
         signCallMarks.update(time, camera.position);
         portals.update(time, camera.position, veil.active);
@@ -440,21 +481,31 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         shadows.update(alpha);
         pipeSmoke.update(camera, time, views.smokers);
         swingTrails.update(views.swingEdge, time);
+        debris?.update(time);
         particles.update(time, camera);
         fxController.update(state, camera.position, time);
         if (fallen !== null) state.sanity = fallen; // drawn, not saved; the cap is applied in computeFx
         const fx = computeFx(state);
         sky.strange(fx.strange, fx.spin);
-        look.apply(fx);
+        look.apply(fx, state);
         applyReality(fx, game.reality);
         weatherHaze(fx, game.overworld?.weather, enclosed); // round 52: rain and storm close the world in
         lightReality(game.reality, keepScale(game, 'lantern'));
+        if (world) dungeonLantern(time, at);
         life.update(camera, time, enclosed, alpha, gloom); // after the night's light: the lightning adds to it
+        looseFires.update(camera.position, time); // (after all that lays a fire of its own this frame)
         if (spawned) audio.update(fx, time, camera, still, cinema.active, cinema.active ? undefined : free ? camera.position : nearLens(camera, game));
         const lens = lensAt(fx, time, fovOf(game, alpha));
         applyLens(camera, cinema.lensFov(lens.fovDeg), lens.skew);
+        const reliefWanted = reliefHeld() ?? settings.relief > 0.5; // 2026-12-20: Settings › Display › Surface relief, unless the session holds it (render/reliefAtlas.ts `holdRelief`)
+        if (reliefWanted !== reliefIsOn()) setRelief(reliefWanted);
+        reliefTick(veil.covered ? journeys.budget : undefined); // the surface relief's sets, made a little each frame while it is on, and under the veil as much as the chunks are (render/reliefAtlas.ts)
+        snowPrints.update(time, alpha); // 2026-12-23: what comes down on the snow presses it (render/snowPrints.ts)
+        snowTick(veil.covered ? Infinity : 1); // the wind's drifts, made once where there is snow (render/snow.ts)
+        nearField.tick(camera.getWorldPosition(nearEye), camera, performance.now() / 1000); // and the faces near the eye displaced by them (render/displaceField.ts)
         updateWorldUniforms(fx, time, cinema.active || free ? camera.position : nearLens(camera, game), views.glow ?? noGlow, pipeline.size);
         updatePostUniforms(pipeline.post, fx, time, pipeline.size);
+        snowSend(pipeline.renderer); // what has been pressed into the snow, given to the GPU
         if (!veil.covered) (pipeline.render(scene, camera, world ? at : null, !enclosed), photo.after(), worldDrawn()); // nothing shows under the veil: its frames go to the making
         if (!veil.covered) editor?.draw(pipeline.renderer, camera); // over the finished picture
         hud.update(camera);
@@ -486,11 +537,13 @@ const launch = (opts: StartOptions, shell: Shell): void => void startGame(opts, 
 
 const params = new URLSearchParams(location.search);
 const variant = params.get('variant');
-readModelSwitch(params, params.has('spawn') || params.has('bestiary')); // the one switch: sprites, until `?models` (docs/CREATURE_MODELS.md §7)
+readModelSwitch(params, params.has('spawn') || params.has('bestiary')); // the one switch: every creature as its model since 2026-12-24, their sprites with `?models=off` (docs/CREATURE_MODELS.md §7)
+if (params.has('relief')) holdRelief(params.get('relief') !== '0'); // 2026-12-20: the surface relief held one way for the session, over Settings › Display (render/reliefAtlas.ts; docs/SURFACE_MAPS.md)
 if (params.has('mounts')) void startMountGallery().catch(failedStart);
 else if (params.has('look')) startLookTest();
 else if (params.has('bestiary')) void startBestiary().catch(failedStart);
 else {
+  warmGrounds(); // 2026-12-23: the leaf atlas and the grounds painted off the frame while the title stands
   const opts: StartOptions = {
     debug: params.has('debug'),
     arena: !__DEMO__ && (params.has('arena') || params.has('spawn')), // (the developers' combat arena: not in the demo)

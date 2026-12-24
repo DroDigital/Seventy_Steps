@@ -13,6 +13,8 @@ on:
   pull_request:
     paths:
       - 'desktop/**'
+      - 'public/people/**'
+      - 'public/mounts/**'
       - 'packaging/**'
       - 'package.json'
       - 'package-lock.json'
@@ -21,6 +23,7 @@ on:
       - 'src/ui/brightnessCalibration.ts'
       - 'src/ui/settings.ts'
       - 'tools/package_mac.mjs'
+      - 'tools/sdl_links.mjs'
       - 'tools/smoke_packaged.mjs'
       - 'tools/steam_upload.mjs'
       - 'tools/itch_push.mjs'
@@ -48,7 +51,7 @@ permissions:
   contents: read
 
 concurrency: # a push cancels the run it replaces, but a manual run (an itch.io push) is never cancelled, nor cancels a pull request's
-  group: release-builds-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+  group: release-builds-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}${{ inputs.demo && '-demo' || '' }} # (the demo beside the game: neither waits for the other's Mac)
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
@@ -56,12 +59,15 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: The Steam build carries the app id Steamworks gave it (tools/check_release.mjs)
+        if: ${{ !inputs.itch && github.event_name != 'pull_request' }}
+        run: node tools/check_release.mjs --channel steam
       - name: The build carries the version itch.io shows (its crash reports, its saves, the exe's own)
         if: ${{ inputs.itch_version != '' }}
         shell: bash
@@ -91,7 +97,7 @@ jobs:
       - name: Zip the depot
         shell: pwsh
         run: Compress-Archive -Path release/win-unpacked -DestinationPath seventy-steps-windows.zip -CompressionLevel Fastest
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: seventy-steps${{ inputs.demo && '-demo' || '' }}-windows
           path: seventy-steps-windows.zip
@@ -114,12 +120,15 @@ jobs:
     env:
       HAS_DEVELOPER_ID: ${{ secrets.MAC_CERT_P12_BASE64 != '' }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: The Steam build carries the app id Steamworks gave it (tools/check_release.mjs)
+        if: ${{ !inputs.itch && github.event_name != 'pull_request' }}
+        run: node tools/check_release.mjs --channel steam
       - name: The build carries the version itch.io shows (its crash reports, its saves, the app's own)
         if: ${{ inputs.itch_version != '' }}
         env:
@@ -190,7 +199,7 @@ jobs:
             [ -d "release/$d/Seventy Steps.app" ] && ditto -c -k --sequesterRsrc --keepParent "release/$d/Seventy Steps.app" "seventy-steps-$d.zip" || true
           done
           ls -la *.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: seventy-steps${{ inputs.demo && '-demo' || '' }}-mac
           path: seventy-steps-*.zip
@@ -210,12 +219,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: The Steam build carries the app id Steamworks gave it (tools/check_release.mjs)
+        if: ${{ !inputs.itch && github.event_name != 'pull_request' }}
+        run: node tools/check_release.mjs --channel steam
       - name: The build carries the version itch.io shows (its crash reports, its saves, the binary's own)
         if: ${{ inputs.itch_version != '' }}
         env:
@@ -231,7 +243,7 @@ jobs:
         run: xvfb-run -a -s "-screen 0 1280x720x24" node tools/smoke_packaged.mjs ${{ inputs.itch && '--channel itch' || '' }} ${{ inputs.demo && '--edition demo' || '' }}
       - name: Pack the depot (tar keeps the executable bit)
         run: tar -czf seventy-steps-linux.tar.gz -C release linux-unpacked
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: seventy-steps${{ inputs.demo && '-demo' || '' }}-linux
           path: seventy-steps-linux.tar.gz
@@ -255,7 +267,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Tag the commit with the version itch.io shows
         env:
           HAS_KEY: ${{ secrets.BUTLER_API_KEY != '' }}

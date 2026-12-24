@@ -48,7 +48,7 @@ blows and wounds (`render/rumbleFx.ts` with a `who`).
 - **Tethered**: past 16 m from the host, the part of its step that leads further away is held back.
 - **Never left behind**: past 32 m (a journey, a gate, a fall, a drop), or outside a horror's fight the host is in, it is set
   down beside the host.
-- **Aboard**: while the host rides a rig the companion rides with them (not drawn, not reached), and gets down beside it.
+- **Aboard**: while the host rides a rig the companion rides with them, seen in a place of their own (sideways on the bench along the wagon's bed, or beside the driver of the car: `render/mountSeats.ts`) and out of the world's reach, and gets down beside it.
 - **Out of reach** while the host is in a cutscene, a talk, a trade or a sign's menu, and while the host is at peace on arriving;
   its own setting out (or blow) counts as the host's for ending that peace, so the peace cannot be held to shelter it.
 - Foes hunt it as they hunt the host, taking turns on each of them (`systems/tactics.ts` tokens per pilot); a struck-down
@@ -67,7 +67,7 @@ takes more than `BOSS.blowMost` of its health, and a foe's blow that staggers ei
   holds a lock, so the foe stays framed) and the boom runs longer as they part (up to 8 m more). The host's stick turns it;
   the companion's stick walks relative to it.
 - **The companion's figure** is the investigator's, every clip of it, in a sea-grey coat lifted toward bone
-  (`render/companionFigure.ts`): no colour is added.
+  (`render/companionFigure.ts`): no colour is added, and what has one of its own, the face, the leather, the scarf, keeps it.
 - **HUD** (`ui/coopHud.ts`): its vitals, weapon, Reagent and rounds at the lower right; a small "II" over its head, held at the
   screen's edge with a pointer when it is out of the picture; its lock as a small brass lozenge; struck down, its time left
   draining and the host's prompt to kneel; a brass lozenge on the minimap.

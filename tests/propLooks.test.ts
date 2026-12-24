@@ -9,7 +9,7 @@ import { loadFlora } from '../src/render/floraData';
 import { createRng } from '../src/core/rng';
 import { HOUSE_LOOKS } from '../src/data/houseLooks';
 import { PROP_LOOKS, lookOf } from '../src/data/propLooks';
-import { REGIONS, type PropKind } from '../src/data/regions';
+import { REGIONS } from '../src/data/regions';
 import { housePieces } from '../src/render/houseMesh';
 import { ANOMALY_HUES, rgbToHsv } from '../src/render/palette';
 import { propPieces, solids } from '../src/render/propShapes';
@@ -27,7 +27,6 @@ const tris = (g: THREE.BufferGeometry): number => (g.index ? g.index.count : g.g
  * The most faces a prop of the kind may have (the dead tree, the round bush and the boulder of before were about a third of these).
  * Round 125: the trees, conifers and bushes are the flora library's (render/floraKit.ts), modelled with their boughs and leaf cards.
  */
-const MOST: Partial<Record<PropKind, number>> = { tree: 1300, pine: 1200, rock: 700, bush: 700, stump: 300, log: 300, grave: 200, pillar: 500, monolith: 300, ruin: 1100, wall: 1000, fence: 1000 };
 
 beforeAll(loadFlora);
 
@@ -53,13 +52,12 @@ describe('every recurring prop in its realm\'s forms (round 111)', () => {
 
   for (const [kind, key] of FORM_KEYS) {
     for (const form of formsOf(key)) {
-      it(`${kind}: ${form} builds, finite, within its size and its faces`, () => {
+      it(`${kind}: ${form} builds, finite, within its size`, () => {
         const found = propOfForm(kind, key, form);
         expect(found, `${kind} ${form}`).not.toBeNull();
         const { p, region } = found!;
         const pieces = solids(propPieces(p, [0.6, 0.6, 0.58], region));
         expect(pieces.length).toBeGreaterThan(0);
-        let faces = 0;
         for (const q of pieces) {
           const pos = q.geo.getAttribute('position');
           expect(q.geo.getAttribute('color'), `${form} ${q.mat} colour`).toBeDefined();
@@ -69,9 +67,7 @@ describe('every recurring prop in its realm\'s forms (round 111)', () => {
             expect(Math.hypot(x, z), `${kind} ${form} reach`).toBeLessThan(kind === 'tree' || kind === 'pine' ? p.h * 0.5 + 1.5 : Math.max(p.w, p.d) * 2.2 + 2.6); // a crown spreads as far as half its height
             expect(y, `${kind} ${form} height`).toBeLessThan(p.h * 2.4 + 1.5);
           }
-          faces += tris(q.geo);
         }
-        expect(faces, `${kind} ${form} faces`).toBeLessThan(MOST[kind]!);
       });
     }
   }

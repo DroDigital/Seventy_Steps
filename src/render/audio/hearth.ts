@@ -10,6 +10,7 @@ import type { V3 } from '../../core/geom';
 import { HEARTH, type HearthKind } from '../../data/lightSounds';
 import type { AudioEngine } from './engine';
 import { hearthPlan, type Voicing } from './hearthPlan';
+import { spatialHearth, type SpatialVoice } from './hearthSpatial';
 import { flameTexture } from './hearthTexture';
 import type { HeardLight } from './heardLights';
 import { noiseSource } from './synth';
@@ -19,15 +20,14 @@ export const HEARTH_NOW: { sounding: number; kind: string; d: number } = { sound
 
 export interface Hearth {
   /** Each frame: the lights in earshot, where the listener is, which way is right, `open` (0..1) for how clear each is to the ear, and `lamps` (0..1) for how far the street lamps are lit by the hour. */
-  update(heard: readonly HeardLight[], listener: V3, right: V3, open: (h: HeardLight) => number, paused: boolean, lamps?: number): void;
+  update(heard: readonly HeardLight[], listener: V3, right: V3, open: (h: HeardLight) => number, paused: boolean, lamps?: number, binaural?: boolean): void;
 }
 
-interface Voice {
+interface Voice extends SpatialVoice {
   key: number; // the light it follows (0: free)
   kind: HearthKind;
   lp: BiquadFilterNode;
   flick: GainNode;
-  level: GainNode;
   pan: StereoPannerNode;
   sources: AudioScheduledSourceNode[];
   freeAt: number; // audio-clock seconds it may be taken again, once faded
@@ -49,6 +49,7 @@ function idle(voices: readonly Voice[], now: number): Voice | null {
 
 export function createHearth(e: AudioEngine): Hearth {
   const voices: Voice[] = [];
+  let spatial: ReturnType<typeof spatialHearth> | undefined;
   const textures = new Map<string, AudioBuffer>();
 
   function texture(ctx: AudioContext, kind: 'fire' | 'torch' | 'lamp'): AudioBuffer {
@@ -131,10 +132,16 @@ export function createHearth(e: AudioEngine): Hearth {
   }
 
   return {
-    update(heard, listener, right, open, paused, lamps = 1) {
+    update(heard, listener, right, open, paused, lamps = 1, binaural = true) {
       const { ctx, bed } = e;
       if (!ctx || !bed) return;
-      if (!voices.length) for (let i = 0; i < HEARTH.voices; i++) voices.push(make(ctx, bed));
+      if (!voices.length) {
+        const stereo = ctx.createGain();
+        stereo.connect(bed);
+        for (let i = 0; i < HEARTH.voices; i++) voices.push(make(ctx, stereo));
+        spatial = spatialHearth(ctx, bed, voices, stereo);
+      }
+      spatial?.(binaural);
       const now = ctx.currentTime;
       const plan = paused ? [] : hearthPlan(heard, listener, right, open, lamps);
       [HEARTH_NOW.kind, HEARTH_NOW.d] = !paused && heard[0] ? [heard[0].kind, heard[0].d] : ['', Infinity]; // (the list is nearest first)
@@ -148,6 +155,7 @@ export function createHearth(e: AudioEngine): Hearth {
         }
         v.fading = false;
         v.freeAt = 0;
+        if (binaural) v.spatial?.setPosition(p.direction.x, p.direction.y, p.direction.z);
         const s = v.sent;
         if (!near(p.level, s.level, Math.max(0.0006, s.level * 0.03))) v.level.gain.setTargetAtTime((s.level = p.level), now, HEARTH.ease);
         if (!near(Math.log(p.cutoff), Math.log(s.cutoff), 0.03)) v.lp.frequency.setTargetAtTime((s.cutoff = p.cutoff), now, 0.15);

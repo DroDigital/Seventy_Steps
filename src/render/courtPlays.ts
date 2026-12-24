@@ -12,6 +12,7 @@ import type { Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
 import { actBegins } from '../systems/fightPhase';
 import { worldLayout } from '../world/placements';
+import { propDrop } from '../world/propDrop';
 import { regionAt } from '../world/worldMap';
 import type { Prop } from '../world/props';
 import { COURT_TEMPO, courtPose, tempoAt, type CourtBeat, type CourtPart } from './courtTime';
@@ -58,7 +59,7 @@ export function createCourtPlays(scene: THREE.Scene, g: Game): CourtPlays {
       }
       root.rotation.order = 'YXZ';
       const to = new THREE.Vector2(c.x - p.x, c.z - p.z).normalize();
-      c.pieces.push({ part: plays.part, n: plays.n, at: new THREE.Vector3(p.x, p.y - 0.15, p.z), yaw: Math.atan2(to.x, to.y), to, root, tall: top });
+      c.pieces.push({ part: plays.part, n: plays.n, at: new THREE.Vector3(p.x, p.y - propDrop(p), p.z), yaw: Math.atan2(to.x, to.y), to, root, tall: top });
       c.root.add(root);
     }
     scene.add(c.root);

@@ -1,24 +1,33 @@
 /** The single fullscreen post pass: material, fullscreen triangle, per-frame uniform update. Round 16: it reads the scene's depth for the volumetric fog (shaders/fog.ts, volumetricFog.ts). */
 
 import * as THREE from 'three';
+import { mistNoise } from './mistNoise';
+import { flowTexture } from './mistCurrent';
 import { LOOKS } from '../data/looks';
 import { LANTERN_SHAFT, SHAFT } from '../data/mistLight';
-import { brightnessGamma, FOG, FX, LIGHT, LIGHTING } from '../data/tuning';
+import { brightnessGamma, FOG, FX, HDR, LIGHT, LIGHTING } from '../data/tuning';
 import type { FxParams } from './fx';
 import { gazeGrain, gazeRound } from './gazeRound';
 import { ANOMALY_HUES } from './palette';
-import { ANOMALY_FROM, ANOMALY_TO, buildRealmPalette, gradeTints } from './realmPalette';
+import type { Rgb } from './palette';
+import { buildRealmPalette, gradeTints, PALETTE_DEFINES } from './realmPalette';
 import { WAKE_SLOTS } from './shaders/fog';
 import { POST_FRAG, POST_VERT } from './shaders/post';
 import { LAMP_SLOTS } from './shaders/world';
+import { WATER_MAP } from './waterMap';
 import { worldUniforms } from './worldMaterial';
 
-function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, palette: Float32Array) {
+function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, palette: THREE.DataTexture) {
   const w = worldUniforms; // the lantern and the lamps, shared: they light the mist as they light the world
   const [ink, shade, mid, high] = gradeTints(LOOKS.hub); // until a realm's own is laid (render/realmLook.ts)
   return {
     tScene: { value: source },
     tDepth: { value: depth },
+    tMist: { value: mistNoise() },
+    tFlow: { value: flowTexture() },
+    uFlow: { value: new THREE.Vector4(0, 0, 0, 0) },
+    tWaterMap: { value: WATER_MAP.texture }, // where water lies, which the mist is thin over (render/waterMap.ts; 2026-12-23)
+    uWaterMap: WATER_MAP.window,
     uProjInv: { value: new THREE.Matrix4() },
     uCamWorld: { value: new THREE.Matrix4() },
     uCamPos: { value: new THREE.Vector3() },
@@ -27,10 +36,13 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uMoonDir: { value: new THREE.Vector3(...LIGHT.nightMoonDir).normalize() }, // the sky's moon (sky.ts)
     uFogColor: { value: new THREE.Vector3() },
     uFogDrift: { value: new THREE.Vector3() },
-    uFogFar: { value: FOG.far },
+    uFlameCavern: { value: new THREE.Vector3() },
     uFogGlow: { value: FOG.glow },
     uFogLantern: { value: FOG.lantern },
     uFogStart: { value: new THREE.Vector2(FOG.start, FOG.full) },
+    uBank: { value: new THREE.Vector4(0, 1, 1, 1 / 60) }, // the mist's banks and ceiling (data/fogBanks.ts; volumetricFog.ts sets them): none until a frame does
+    uDeck: { value: new THREE.Vector4(0, 30, 10, 1) },
+    uBankDrift: { value: new THREE.Vector4() },
     uWakeCount: { value: 0 }, // the bodies parting the mist, and where (mistWakes.ts)
     uWakeSeg: { value: Array.from({ length: WAKE_SLOTS }, () => new THREE.Vector4()) },
     uWakeInfo: { value: Array.from({ length: WAKE_SLOTS }, () => new THREE.Vector4()) },
@@ -45,12 +57,16 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uShadowMap: w.uShadowMap, // the moon's depth map, which the mist is lit by as the surfaces are (moonShadow.ts fills them; render/moonShafts.ts; round 80)
     uShadowMat: w.uShadowMat,
     uShadow: w.uShadow,
+    uShadowFarMap: w.uShadowFarMap,
+    uShadowFarMat: w.uShadowFarMat,
+    uShadowFar: w.uShadowFar,
     uShaft: { value: new THREE.Vector4(0, SHAFT.floor, SHAFT.reach, 0) }, // none until a frame sets it
     uLShadowMap: w.uLShadowMap, // round 116: the lantern's depth map, which cuts its glow in the mist into shafts (shaders/fogLantern.ts; lanternShadow.ts fills them)
     uLShadowMat: w.uLShadowMat,
     uLShadowNF: w.uLShadowNF,
     uLShadow: w.uLShadow,
     uLanternShaft: { value: new THREE.Vector4(LANTERN_SHAFT.gain, LANTERN_SHAFT.floor, 0, 0) },
+    uBlastCount: w.uBlastCount,
     uBlasts: w.uBlasts, // round 116: the blasts' waves, which throw the mist out of their rings (render/blastWaves.ts, shaders/blast.ts)
     uRes: { value: new THREE.Vector2(1, 1) },
     uTime: { value: 0 },
@@ -85,6 +101,7 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uBlur: { value: 0 }, // a failing mind: the edges of sight lose their focus (round 22)
     uAnomalyHues: { value: new THREE.Vector3(...ANOMALY_HUES) },
     uChar: { value: new THREE.Vector2(FX.charShare, FX.charLevels) }, // what a character keeps (round 34)
+    uGi: { value: new THREE.Vector2(LIGHTING.gi.strength, LIGHTING.gi.radius) },
     uAo: { value: new THREE.Vector3(LIGHTING.ao.strength, LIGHTING.ao.radius, LIGHTING.ao.reach) },
     uContact: { value: new THREE.Vector4(LIGHTING.contact.strength, LIGHTING.contact.reach, LIGHTING.contact.depth, LIGHTING.contact.far) }, // fine shadows (round 113: shaders/contact.ts); x 0 while the shadows are off
     uWetMirror: { value: new THREE.Vector4(LIGHTING.sheenMirror.strength, LIGHTING.sheenMirror.reach, LIGHTING.sheenMirror.depth, LIGHTING.sheenMirror.ripple) }, // wet ground mirrors (round 113: shaders/wetReflect.ts)
@@ -93,13 +110,30 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uLightDir: w.uLightDir,
     uLightColor: w.uLightColor,
     uAmbient: w.uAmbient,
-    uBloom: { value: new THREE.Vector4(LIGHTING.bloom.strength, LIGHTING.bloom.from, LIGHTING.bloom.knee, LIGHTING.bloom.radius) },
+    uBloom: { value: new THREE.Vector4(LIGHTING.bloom.strength, LIGHTING.bloom.from, LIGHTING.bloom.knee, LIGHTING.bloom.wide) },
+    tBloom: { value: null as THREE.Texture | null }, // what shines, gathered over several scales (render/bloom.ts; the pipeline sets it)
+    tBloomWide: { value: null as THREE.Texture | null }, // its wider scales alone (render/bloom.ts wide): what the mist scatters a far light into (2026-12-15)
     uVig: { value: LIGHTING.vignette },
     uQuantize: { value: 0 },
     uDither: { value: 0 },
     uGamma: { value: brightnessGamma(1) }, // the default brightness until the first frame
-    uPalette: { value: palette },
+    tPalette: { value: palette },
+    uTones: { value: 0 },
   };
+}
+
+/** A palette as the post shader reads it: its colours in a row, in bytes, as the screen has them (2026-12-23: they were floats, four times as much to fetch for each colour a pixel asks about). */
+export function paletteTexture(palette: readonly Rgb[]): THREE.DataTexture {
+  const t = new THREE.DataTexture(new Uint8Array(palette.length * 4), palette.length, 1); // (nearest, and no smaller copies: a DataTexture's own ways)
+  layPalette(t, palette);
+  return t;
+}
+
+/** Lays another palette of as many colours in its place. */
+export function layPalette(t: THREE.DataTexture, palette: readonly Rgb[]): void {
+  const data = t.image.data as unknown as Uint8Array;
+  palette.forEach((c, i) => data.set([Math.round(c[0] * 255), Math.round(c[1] * 255), Math.round(c[2] * 255), 255], i * 4));
+  t.needsUpdate = true;
 }
 
 export interface PostPass {
@@ -110,9 +144,9 @@ export interface PostPass {
 
 export function createPostPass(source: THREE.Texture, depth: THREE.Texture | null = null): PostPass {
   const palette = buildRealmPalette(LOOKS.hub);
-  const uniforms = createUniforms(source, depth, new Float32Array(palette.flat()));
+  const uniforms = createUniforms(source, depth, paletteTexture(palette));
   const material = new THREE.ShaderMaterial({
-    defines: { PALETTE_SIZE: palette.length, ANOMALY_FROM, ANOMALY_TO, FOG_STEPS: FOG.steps, SHAFT_STEPS: SHAFT.steps, LANTERN_SHAFT_STEPS: LANTERN_SHAFT.steps, LANTERN_SHAFT_LEAST: LANTERN_SHAFT.least.toFixed(4) },
+    defines: { PALETTE_SIZE: palette.length, ...PALETTE_DEFINES, KEEP_MOST: HDR.keepMost.toFixed(2), FOG_STEPS: FOG.steps, FOG_TAIL_STEPS: FOG.tailSteps, SHAFT_STEPS: SHAFT.steps, LANTERN_SHAFT_STEPS: LANTERN_SHAFT.steps, LANTERN_SHAFT_LEAST: LANTERN_SHAFT.least.toFixed(4) },
     uniforms,
     vertexShader: POST_VERT,
     fragmentShader: POST_FRAG,
@@ -140,6 +174,7 @@ export function updatePostUniforms(post: PostPass, fx: FxParams, time: number, r
   u.uShock.value.set(fx.shock, fx.shockAt);
   u.uIsolate.value = fx.isolate ? 1 : 0;
   u.uDesat.value = fx.desaturate;
+  worldUniforms.uGradeShare.value = fx.isolate ? fx.desaturate : 0; // what a lamp's light is written proof against (shaders/lightKeep.ts)
   u.uAnomalyProximity.value = fx.anomalyProximity;
   u.uAnomalyStress.value = fx.anomalyStress;
   u.uQuantize.value = fx.quantize ? 1 : 0;

@@ -4,11 +4,12 @@ This file lists third-party material only. The project's own licence is in `LICE
 © 2026 Alessandro A. Foddis (DigitalDro), all rights reserved. The Creative Commons and other licences
 named below apply to the third-party material they are listed against, never to the game.
 
-Its textures, effects, synthesised sounds and the investigator's model and animations are made in code.
-Other parts are made with generative AI tools: the pictures of the creatures (`public/creatures`: ChatGPT's
-image generation, and ElevenLabs' image model for some walks, with frames the author drew afterwards), the
-voices (ElevenLabs, Eleven v4) and the music (Suno), and the code and the text were written with the help of
-Claude (Anthropic). What it ships from others is listed here, with each licence as its authors require.
+Its textures, effects and synthesised sounds are made in code. Other parts are made with generative AI tools:
+the bodies of most of the creatures (`public/creatures/models/CREDITS.md`), of the investigator and the
+townspeople, the draft horse and the motor car's coachwork (Tripo Studio, then cut, rigged and animated for the
+game), the pictures of the creatures (`public/creatures`: ChatGPT's image generation, and ElevenLabs' image
+model for some walks, with frames the author drew afterwards), the voices (ElevenLabs, Eleven v4) and the music
+(Suno), and the code and the text were written with the help of Claude (Anthropic). What it ships from others is listed here, with each licence as its authors require.
 
 ## three.js
 
@@ -37,6 +38,12 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
+
+## Atmospheric effects, physics and spatial audio
+
+The game bundles three-custom-shader-material, three.quarks, quarks.core and three-mesh-bvh
+under the MIT licence. Rapier 3D, Resonance Audio and Omnitone use Apache 2.0. See
+[the bundled notices](public/RENDERER-LICENSES.txt) and the [Apache 2.0 text](public/fonts/LICENSE-SpecialElite.txt).
 
 ## Electron
 

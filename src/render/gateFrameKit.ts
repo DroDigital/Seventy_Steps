@@ -11,36 +11,39 @@ import { hash2 } from '../core/rng';
 import { box, tileUv, tint } from './meshKit';
 import { scaleRgb, type Rgb } from './palette';
 import type { TextureKind } from './textures';
+import { trueUv } from './trueUv';
 
 /** The veil's opening a frame keeps clear: half its breadth and its height. */
 export const OPENING = { half: 1.65, height: 3.8 } as const;
 
-/** A frame's geometry by texture, and how much each glows of itself (a glyph, a fungus, an eye: 1; the stone: a little, so it reads in the dark). */
+/** A frame's geometry by texture, and how much each glows of itself (the stone: a little, so it reads in the dark; a glyph, a fungus, an eye: `wake`, faint from afar, waking and pulsing as the investigator comes near: GLYPH_WAKE). */
 export interface FramePiece {
   texture: TextureKind;
   emissive: number;
+  wake: number;
   geo: THREE.BufferGeometry;
 }
 
 /** Collects a frame's shapes by texture and glow. */
 export class Frame {
-  private groups = new Map<string, { texture: TextureKind; emissive: number; geos: THREE.BufferGeometry[] }>();
+  private groups = new Map<string, { texture: TextureKind; emissive: number; wake: number; geos: THREE.BufferGeometry[] }>();
 
-  add(texture: TextureKind, geo: THREE.BufferGeometry | readonly THREE.BufferGeometry[], emissive = 0.1): this {
-    const key = `${texture}:${emissive}`;
-    const g = this.groups.get(key) ?? { texture, emissive, geos: [] };
+  add(texture: TextureKind, geo: THREE.BufferGeometry | readonly THREE.BufferGeometry[], emissive = 0.1, wake = 0): this {
+    if (texture === 'stone' || texture === 'slab') texture = 'hewn'; // (2026-12-23: every piece of a frame is one stone; what it is of, its tint says)
+    const key = `${texture}:${emissive}:${wake}`;
+    const g = this.groups.get(key) ?? { texture, emissive, wake, geos: [] };
     for (const one of Array.isArray(geo) ? geo : [geo]) g.geos.push(one.index ? one.toNonIndexed() : one);
     this.groups.set(key, g);
     return this;
   }
 
-  /** The glowing parts (glyphs, eyes, fungus): drawn with the frame's own light. */
+  /** The glowing parts (glyphs, eyes, fungus): drawn with the frame's own light, waking as the investigator nears (2026-12-14). */
   glow(geo: THREE.BufferGeometry | readonly THREE.BufferGeometry[]): this {
-    return this.add('stone', geo, 1);
+    return this.add('hewn', geo, 0.55, 1);
   }
 
   pieces(): FramePiece[] {
-    return [...this.groups.values()].map((g) => ({ texture: g.texture, emissive: g.emissive, geo: mergeGeometries(g.geos.map(clean)) }));
+    return [...this.groups.values()].map((g) => ({ texture: g.texture, emissive: g.emissive, wake: g.wake, geo: trueUv(mergeGeometries(g.geos.map(clean)), g.texture === 'wood' ? 1 : undefined) }));
   }
 }
 
@@ -58,15 +61,15 @@ export const block = (w: number, h: number, d: number, x: number, y: number, z: 
 export const post = (w: number, d: number, x: number, y0: number, y1: number, z: number, c: Rgb): THREE.BufferGeometry => block(w, y1 - y0, d, x, (y0 + y1) / 2, z, c);
 
 /** An upright cylinder (or a cone, `r1` 0) from `y0` to `y1`. */
-export const column = (r0: number, r1: number, x: number, y0: number, y1: number, z: number, c: Rgb, sides = 8): THREE.BufferGeometry =>
+export const column = (r0: number, r1: number, x: number, y0: number, y1: number, z: number, c: Rgb, sides = 12): THREE.BufferGeometry =>
   tileUv(tint(new THREE.CylinderGeometry(r1, r0, y1 - y0, sides).translate(x, (y0 + y1) / 2, z), c), Math.PI * (r0 + r1), y1 - y0);
 
 /** A low-poly ball. */
-export const ball = (r: number, x: number, y: number, z: number, c: Rgb, detail = 0): THREE.BufferGeometry => tint(new THREE.IcosahedronGeometry(r, detail).translate(x, y, z), c);
+export const ball = (r: number, x: number, y: number, z: number, c: Rgb, detail = 1): THREE.BufferGeometry => tint(new THREE.IcosahedronGeometry(r, detail).translate(x, y, z), c);
 
 /** A ring (or an arc of one, `arc` radians from +x anticlockwise) in the plane of the opening, centred at (x, y, z). */
-export const ring = (radius: number, tube: number, x: number, y: number, z: number, c: Rgb, arc = Math.PI * 2, start = 0, segments = 16): THREE.BufferGeometry =>
-  tileUv(tint(new THREE.TorusGeometry(radius, tube, 5, segments, arc).rotateZ(start).translate(x, y, z), c), radius * arc, tube * 4);
+export const ring = (radius: number, tube: number, x: number, y: number, z: number, c: Rgb, arc = Math.PI * 2, start = 0, segments = 24): THREE.BufferGeometry =>
+  tileUv(tint(new THREE.TorusGeometry(radius, tube, 8, segments, arc).rotateZ(start).translate(x, y, z), c), radius * arc, tube * 4);
 
 /** A shape from (x0, y0) to (x1, y1) in the opening's plane, `w` thick and `d` deep: a strut, a branch, a bolt's stroke. */
 export function strut(x0: number, y0: number, x1: number, y1: number, w: number, d: number, z: number, c: Rgb): THREE.BufferGeometry {
@@ -106,8 +109,8 @@ export const shade = scaleRgb;
 
 /** A flat fan (a disc, or a sector of one from `start`, `arc` radians) in the opening's plane, seen from both faces: an arch's tympanum. */
 export function fan(r: number, x: number, y: number, z: number, c: Rgb, start = 0, arc = Math.PI): THREE.BufferGeometry {
-  const front = new THREE.CircleGeometry(r, 12, start, arc).translate(x, y, z + 0.01);
-  const back = new THREE.CircleGeometry(r, 12, start, arc).rotateY(Math.PI).translate(x, y, z - 0.01);
+  const front = new THREE.CircleGeometry(r, 24, start, arc).translate(x, y, z + 0.01);
+  const back = new THREE.CircleGeometry(r, 24, start, arc).rotateY(Math.PI).translate(x, y, z - 0.01);
   return tileUv(tint(mergeGeometries([front, back]), c), r * 2, r);
 }
 

@@ -1,13 +1,17 @@
 // The trader at the lamps (2026-11-06): Morgan met again at every second Elder Sign on the land, against a street lamp of his own.
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { distXZ, wrapAngle } from '../src/core/geom';
 import { ACTS } from '../src/data/npcActs';
 import { NPCS, TRADERS, TRADER_SITES, npcDef } from '../src/data/npcs';
 import { performed } from '../src/data/speechLines';
-import { TRADER_EVERY } from '../src/data/traders';
+import { TRADER_EVERY, TRADER_LAMP, lampBeside } from '../src/data/traders';
 import { REGIONS } from '../src/data/regions';
 import { SITES } from '../src/data/sites';
 import { SHOPS, WARES } from '../src/data/wares';
+import { lampPostRadius } from '../src/render/propShapes';
+import { npcFigure } from '../src/render/npcFigures';
+import { pose } from '../src/render/poses';
 import { actFor } from '../src/systems/actFor';
 import { createWorldGame } from '../src/systems/game';
 import { npcEntity, npcPlace, talk } from '../src/systems/npcs';
@@ -113,8 +117,8 @@ describe('the trader as a person', () => {
     }
   });
 
-  it('sells lamp oil and cartridges without end, and none of the rare things Morgan keeps', () => {
-    expect(SHOPS.wayside).toEqual(['oil', 'rounds']);
+  it('sells lamp oil, the salts for it and cartridges without end, and none of the rare things Morgan keeps', () => {
+    expect(SHOPS.wayside).toEqual(['oil', 'copper', 'verdigris', 'potash', 'rounds']);
     for (const w of SHOPS.wayside) expect(WARES[w].stock).toBeUndefined();
     const g = createWorldGame();
     g.player.echoes = WARES.oil.price * 2;
@@ -129,11 +133,67 @@ describe('the trader as a person', () => {
       const e = npcEntity(g, t.id);
       expect(e, t.id).toBeDefined();
       const act = actFor(t.id)!;
-      expect(act.kind).toBe('lounge');
+      expect(act.kind).toBe(traderSpot(t.id)!.lean);
       expect(act.post?.fixture).toBe('post');
       expect(act.post?.rise).toBe(ACTS.morgan.post!.rise);
       expect(npcPlace(t)).toMatchObject({ x: act.post!.x, z: act.post!.z });
       expect(distXZ(g.ecs.c.transform.get(e!)!.pos, act.post!)).toBeLessThan(0.01);
     }
   });
+
+  it('leans on his lamp by turns with his back and with a shoulder, the first and Morgan in the Quad with his back', () => {
+    const leans = TRADER_SITES.map((t) => t.tries[0]?.lean);
+    expect(leans[0]).toBe('lounge');
+    leans.forEach((l, i) => expect(l, TRADER_SITES[i]!.id).toBe(i % 2 ? 'shoulder' : 'lounge'));
+    expect(ACTS.morgan.kind).toBe('lounge');
+    const hub = REGIONS.find((r) => r.id === 'hub')!;
+    const mp = ACTS.morgan.post!;
+    const morganLamp = [...regionPlan(hub).props.values()].flat().filter((q) => q.kind === 'lamp').sort((u, v) => distXZ(u, mp) - distXZ(v, mp))[0]!;
+    expect(distXZ(lampBeside(mp, mp.yaw, 'lounge'), morganLamp), 'Morgan in the Quad stands where a trader leaning back would to his lamp').toBeLessThan(0.02);
+  });
+
+  for (const lean of ['lounge', 'shoulder'] as const) {
+    it(`rests his ${lean === 'lounge' ? 'back' : 'shoulder'} on his lamp post, his head and hat no more than touching it, his coat clear of it`, () => {
+      const post = { x: TRADER_LAMP[lean].left, z: -TRADER_LAMP[lean].back }; // in his own frame: +x his left, +z his front
+      const f = npcFigure('morgan');
+      const hat = f.loose?.hat?.group;
+      const under = (o: THREE.Object3D, j: THREE.Object3D | undefined): boolean => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p === j) return true; return false; };
+      const v = new THREE.Vector3();
+      let deepest = -Infinity; // how far the post goes into him (negative: a gap)
+      let at = 0;
+      let headClear = Infinity; // his head, but for the hat
+      let hatClear = Infinity;
+      let lowClear = Infinity; // below the chest: his coat's skirt, his legs
+      for (let t = 0; t < 30; t += 0.25) {
+        for (const tilt of [-0.13, 0.13]) { // a gale's tilt of the hat, back and forward
+          pose(f, { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, flinch: 0, rollYaw: 0, time: t, act: { kind: lean, k: 1 } });
+          if (hat) hat.rotation.x = tilt;
+          f.root.updateMatrixWorld(true);
+          f.root.traverse((o) => {
+            // Measure the posed parts that feed the fallback skin. Its merged
+            // vertex buffer stays in bind space until the vertex shader runs.
+            if (!(o instanceof THREE.Mesh) || o === f.skin?.mesh || (!o.visible && !f.skin?.parts.includes(o))) return;
+            const pos = o.geometry.getAttribute('position');
+            const [top, worn] = [under(o, f.head), under(o, hat)];
+            for (let i = 0; i < pos.count; i++) {
+              v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+              const into = lampPostRadius(Math.max(0, v.y), 3.4) - Math.hypot(v.x - post.x, v.z - post.z);
+              if (!top && into > deepest) [deepest, at] = [into, v.y]; // his body: the head and hat are held apart below
+              if (worn) hatClear = Math.min(hatClear, -into);
+              else if (top) headClear = Math.min(headClear, -into);
+              else if (v.y < 1.1) lowClear = Math.min(lowClear, -into);
+            }
+          });
+        }
+      }
+      expect(deepest, 'leaning on it, not on the air beside it').toBeGreaterThan(-0.015);
+      expect(deepest, 'no deeper than his coat would give').toBeLessThan(0.025);
+      expect(at, lean === 'lounge' ? 'with his back' : 'with his shoulder').toBeGreaterThan(1.15);
+      expect(at).toBeLessThan(1.6);
+      const [head, worn] = lean === 'lounge' ? [-0.08, -0.08] : [0.01, 0.03]; // (2026-12-11, asked: "if it's clipping a little bit it's not a big deal": his back's lean, the original one, lets his head tip into the post and his brim rest in it, as before #379)
+      expect(headClear, 'his head').toBeGreaterThan(head);
+      expect(hatClear, 'his hat').toBeGreaterThan(worn);
+      expect(lowClear, 'his coat and legs').toBeGreaterThan(0);
+    });
+  }
 });

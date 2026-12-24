@@ -6,7 +6,7 @@
  */
 
 import * as THREE from 'three';
-import type { ActKind, Post } from '../data/npcActs';
+import { isPostLean, type ActKind, type Post } from '../data/npcActs';
 import { bevel } from './bodyKit';
 import { part, type Figure } from './figures';
 import { box } from './meshKit';
@@ -90,6 +90,7 @@ const HELD: Readonly<Record<ActKind, readonly { hand: 'R' | 'L'; geo: () => THRE
   ],
   smoke: smoking,
   lounge: smoking,
+  shoulder: smoking,
   gaze: [],
   drink: [{ hand: 'R', geo: () => bottle(BOTTLE, true) }],
   whittle: [
@@ -222,7 +223,7 @@ export function addProps(f: Figure, kind: ActKind, seated: boolean, post?: Post)
     f.fixture = chairSet(f);
     seated = false; // the chair is the world's, not the figure's
   }
-  if (kind === 'lounge') {
+  if (isPostLean(kind)) {
     f.pipe = new THREE.Object3D(); // the bowl's top, in the right hand's own frame
     f.pipe.position.set(0, 0.053, 0.148);
     f.mouth = new THREE.Object3D();
@@ -234,7 +235,7 @@ export function addProps(f: Figure, kind: ActKind, seated: boolean, post?: Post)
     mesh.visible = false;
     p.held.push(mesh);
   }
-  if (kind === 'lounge') p.held[0].add(f.pipe!);
+  if (isPostLean(kind)) p.held[0].add(f.pipe!);
   if (kind === 'read') {
     const paperLeaf = [box(0.112, 0.162, 0.001, 0.056, 0, 0, paper)];
     for (let i = 0; i < 8; i++) paperLeaf.push(box(i === 7 ? 0.052 : 0.08, 0.003, 0.002, 0.058, 0.048 - 0.013 * i, 0, hide));

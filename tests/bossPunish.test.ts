@@ -25,7 +25,7 @@ const BANDS: readonly PunishBand[] = ['first', 'middle', 'deep', 'last'];
 const forms = ENTITIES.flatMap((e) => [e, variantOf(e, 'eldritch'), variantOf(e, 'boss')]).filter((d): d is EntityDef => !!d); // the Elder Shoggoth and the Polyp Swarm fight by a script only in a form
 const bosses = forms.filter((e) => e.bossScript);
 
-/** How the investigator's moves measure a window: a roll started when the blow lands is out of it 34 frames on, one read eight frames sooner 26, and a light blow strikes on its own frame. */
+/** How the investigator's moves measure a window: a roll started when the blow lands is out of it 31 frames on, one read eight frames sooner 23, and a light blow strikes on its own frame. */
 const strike = PLAYER_MOVES.light1.hit!.window[0];
 const lateRoll = PLAYER_MOVES.roll.release;
 const readRoll = lateRoll - 8;

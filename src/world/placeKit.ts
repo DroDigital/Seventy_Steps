@@ -6,14 +6,16 @@
  * Deterministic from where the arena stands. Pure: no Three.js.
  */
 
-import { walkOver } from './walkOver';
+import { walkedThrough, standsInstead, walkOver } from './walkOver';
 import type { XZ } from '../core/geom';
 import { createRng, hash2, type Rng } from '../core/rng';
-import { MODEL_INFO } from '../data/models/index';
+import { isWallModel, MODEL_INFO } from '../data/models/index';
 import { WORLD } from '../data/tuning';
 import type { EnclosureSite } from './enclosure';
 import type { Emit } from './placeEmit';
-import type { Dye, Prop, SetLook } from './props';
+import type { Glow } from '../data/arenaSets';
+import { SET_KITS } from '../data/setKits';
+import type { Dye, FireHue, Prop, SetLook, Stuff } from './props';
 import type { LightKind } from '../data/tuning';
 
 /** Which way a piece's front (+z) looks. */
@@ -34,12 +36,51 @@ export interface Put {
   keep?: number; // how much of the model's own colour it keeps (0..1)
   dye?: Dye;
   lit?: LightKind; // a flame at each of the model's anchors
+  hue?: FireHue; // the colour it burns in, where that is not fire's own
   flame?: number; // its size
   walk?: boolean; // walked over: no collider
   round?: boolean;
   standsFor?: string; // a still figure in the stead of this creature, left out where that is drawn as its model (data/keepingTime.ts)
   plays?: SetLook['plays']; // it plays its part in a creature's fight (render/courtPlays.ts)
   jitter?: number; // metres it is moved at random, and a few degrees turned
+  ground?: boolean; // snap y to the final terrain surface under it (with `y` as offset) once the arena's pads are laid
+  bank?: boolean; // a flight of steps up a bank the place raised: walked over, and drawn where it is planned (2026-12-22: the Great Door's were sunk under its platform, as steps on the level are)
+}
+
+/** How a piece built in code is set (2026-12-12; render/lore/shapes*.ts draws it, data/lore/kits*.ts or `size` says how big it is). */
+export interface BuiltPut {
+  size?: readonly [w: number, d: number, h: number]; // its half length (along its own x), half depth and height in metres; else its kit's (data/setKits.ts `SET_KITS`), times `s`
+  s?: number;
+  face?: Face; // default 'in'
+  turn?: number; // degrees added to the facing
+  yaw?: number; // radians, absolute
+  y?: number; // metres off the court's ground
+  tint?: readonly [number, number, number];
+  glow?: Glow; // which anomaly colour it glows in
+  lit?: LightKind;
+  hue?: FireHue;
+  flame?: number;
+  walk?: boolean; // overhead or underfoot: no collider
+  round?: boolean; // its collider a cylinder of radius `w` (else its kit's)
+  v?: number; // its variant
+  stuff?: Stuff;
+  dye?: Dye;
+  ground?: boolean; // snap y to the final terrain under it
+  standsFor?: string; // (as `Put`'s)
+  plays?: SetLook['plays'];
+}
+
+/** How a high-fidelity library plant (`tree`, `pine`, `bush`) is set in a court. */
+export interface FloraPut {
+  form?: string; // library form ('spruce', 'hemlock', 'fir', 'windswept', 'snag', 'dead', 'blasted', 'sinew', 'swamp', 'round', 'scrub', 'thorn', 'bracken', 'juniper', 'tendril')
+  h?: number; // height in metres
+  r?: number; // trunk radius (trees/pines) or crown radius (bushes), in metres
+  y?: number; // metres off the final terrain surface (default 0; negative sinks roots deeper on slopes)
+  face?: Face;
+  turn?: number;
+  yaw?: number;
+  jitter?: number;
+  tint?: readonly [number, number, number];
 }
 
 /** A run of a model along a line. */
@@ -64,6 +105,10 @@ export interface Court {
   put(a: number, c: number): XZ;
   /** A model standing at (a, c). */
   add(id: string, a: number, c: number, o?: Put): Prop;
+  /** A piece built in code standing at (a, c): no baked model, its form is a builder's (render/lore/shapes*.ts). */
+  built(id: string, a: number, c: number, o?: BuiltPut): Prop;
+  /** A high-fidelity library plant (`tree`, `pine`, `bush`) standing at (a, c), snapped to the terrain surface. */
+  flora(kind: 'tree' | 'pine' | 'bush', a: number, c: number, o?: FloraPut): Prop;
   /** A model repeated along the line from (a0, c0) to (a1, c1), cut to fit it. */
   run(id: string, from: readonly [number, number], to: readonly [number, number], o?: Run): Prop[];
   /** `n` of a model about (a, c) at `radius`, between `arc` degrees (a full ring when absent), turned in toward the middle (or out). */
@@ -108,14 +153,53 @@ export function makeCourt(s: EnclosureSite): Court {
     const j = o.jitter ?? 0;
     const [dx, dz] = j ? [(rng() - 0.5) * 2 * j, (rng() - 0.5) * 2 * j] : [0, 0];
     const yaw = (o.yaw ?? yawAt(at, o.face ?? 'in')) + (o.turn ?? 0) * RAD + (j ? (rng() - 0.5) * 0.3 : 0);
-    const over = o.walk ? walkOver(id, ((info.x1 - info.x0) / 2) * sx, ((info.z1 - info.z0) / 2) * sz, (info.y1 - info.y0) * sy, (o.y ?? 0) - (o.floor ?? 0)) : { drop: 0, walk: false }; // (2026-11-27: no leg sunk in a piece walked over)
+    const [hw, hd] = [((info.x1 - info.x0) / 2) * sx, ((info.z1 - info.z0) / 2) * sz];
+    const asked: ReturnType<typeof walkOver> = o.bank ? { drop: 0, walk: true, laid: true } : o.walk ? walkOver(id, hw, hd, (info.y1 - info.y0) * sy, (o.y ?? 0) - (o.floor ?? 0)) : { drop: 0, walk: false }; // (2026-11-27: no leg sunk in a piece walked over)
+    const over = !asked.laid && standsInstead(asked.drop, a, c, Math.max(hw, hd) + j, s.radius) ? { drop: 0, walk: false } : asked;
     const look: SetLook = {
       id, scale: k, round: o.round ?? info.round, walk: o.walk && over.walk,
       ...(st[0] !== 1 || st[1] !== 1 || st[2] !== 1 ? { stretch: st } : {}),
       ...(o.tint && { tint: o.tint }), ...(o.keep !== undefined && { keep: o.keep }), ...(o.dye && { dye: o.dye }),
-      ...(o.lit && { lit: o.lit }), ...(o.flame && { flame: o.flame }), ...(o.standsFor && { standsFor: o.standsFor }), ...(o.plays && { plays: o.plays }),
+      ...(o.lit && { lit: o.lit }), ...(o.hue && { hue: o.hue }), ...(o.flame && { flame: o.flame }), ...(o.standsFor && { standsFor: o.standsFor }), ...(o.plays && { plays: o.plays }),
     };
-    const prop: Prop = { kind: 'set', x: at.x + dx, y: s.y + (o.y ?? 0) + over.drop, z: at.z + dz, w: ((info.x1 - info.x0) / 2) * sx, d: ((info.z1 - info.z0) / 2) * sz, h: (info.y1 - info.y0) * sy, yaw, seed: seed++, set: look };
+    const off = (o.y ?? 0) + over.drop;
+    const prop: Prop = { kind: 'set', x: at.x + dx, y: s.y + off, z: at.z + dz, w: ((info.x1 - info.x0) / 2) * sx, d: ((info.z1 - info.z0) / 2) * sz, h: (info.y1 - info.y0) * sy, yaw, seed: seed++, ...(o.ground && { ground: off }), set: look, ...(over.laid && { laid: true }) };
+    props.push(prop);
+    return prop;
+  };
+
+  const built = (id: string, a: number, c: number, o: BuiltPut = {}): Prop => {
+    const kit = SET_KITS[id];
+    if (!kit && !o.size) throw new Error(`place: no built piece '${id}' (give it a size, or a kit in data/lore/kits*.ts)`);
+    const k = o.s ?? 1;
+    const [w, d, h] = o.size ?? [kit!.w * k, kit!.d * k, kit!.h * k];
+    const at = put(a, c);
+    const yaw = (o.yaw ?? yawAt(at, o.face ?? 'in')) + (o.turn ?? 0) * RAD;
+    const asked = o.walk ?? kit?.walk ?? false;
+    const walk = asked && walkedThrough(id, w, d, h, o.y ?? 0); // (2026-12-14, asked: every piece as solid as it is drawn)
+    const look: SetLook = {
+      id, scale: k, round: o.round ?? kit?.round ?? false, walk,
+      ...(o.tint && { tint: o.tint }), ...(o.glow && { glow: o.glow }), ...(o.lit && { lit: o.lit }), ...(o.hue && { hue: o.hue }), ...(o.flame && { flame: o.flame }),
+      ...(o.v !== undefined && { v: o.v }), ...(o.stuff && { stuff: o.stuff }), ...(o.dye && { dye: o.dye }), ...(o.standsFor && { standsFor: o.standsFor }), ...(o.plays && { plays: o.plays }),
+    };
+    const off = o.y ?? 0;
+    const prop: Prop = { kind: 'set', x: at.x, y: s.y + off, z: at.z, w, d, h, yaw, seed: seed++, ...(o.ground && { ground: off }), set: look };
+    props.push(prop);
+    return prop;
+  };
+
+  const flora = (kind: 'tree' | 'pine' | 'bush', a: number, c: number, o: FloraPut = {}): Prop => {
+    const at = put(a, c);
+    const j = o.jitter ?? 0;
+    const [dx, dz] = j ? [(rng() - 0.5) * 2 * j, (rng() - 0.5) * 2 * j] : [0, 0];
+    const h = o.h ?? (kind === 'pine' ? 10 : kind === 'tree' ? 8 : 1.2);
+    const r = o.r ?? (kind === 'bush' ? h * 0.85 : Math.max(0.24, Math.min(0.45, h * 0.032)));
+    const yaw = (o.yaw ?? (o.face ? yawAt(at, o.face) : rng() * Math.PI * 2)) + (o.turn ?? 0) * RAD + (j ? (rng() - 0.5) * 0.3 : 0);
+    const off = o.y ?? 0;
+    const prop: Prop = {
+      kind, x: at.x + dx, y: s.y + off, z: at.z + dz, w: r, d: 0, h, yaw, seed: seed++, ground: off,
+      ...(o.form && { form: o.form }), ...(o.tint && { tint: o.tint }),
+    };
     props.push(prop);
     return prop;
   };
@@ -143,6 +227,12 @@ export function makeCourt(s: EnclosureSite): Court {
       const [a, c] = [(at.x - s.x) * f.x + (at.z - s.z) * f.z, (at.x - s.x) * l.x + (at.z - s.z) * l.z];
       const yaw = o.yaw ?? Math.atan2(toward.x * sign(o.face), toward.z * sign(o.face));
       const piece = add(id, a, c, { ...o, yaw, length: step + (o.lap ?? 0.15), height: o.height });
+      // The collision boxes overlap. What is laid straight on shares a render seam at the midpoint (2026-12-22: rails, beams and floors too, not walls alone: their ends lay over each other in one plane).
+      const along = Math.cos(piece.yaw) * dx - Math.sin(piece.yaw) * dz;
+      if (n > 1 && piece.w > step / 2 && (isWallModel(id) || o.lap === undefined) && !o.jitter && Math.abs(along) > 1 - 1e-6) {
+        const index = along > 0 ? i : n - 1 - i;
+        piece.set!.wallSpan = { min: index === 0 ? -piece.w : -step / 2, max: index === n - 1 ? piece.w : step / 2 };
+      }
       out.push(piece);
     }
     return out;
@@ -170,5 +260,5 @@ export function makeCourt(s: EnclosureSite): Court {
     emits.push({ kind: 'emit', ...rest, x: p.x, z: p.z, ...(q && { to: q }) });
   };
 
-  return { s, f, l, R: s.radius, props, emits, rng, put, add, run, ring, emit, yawAt };
+  return { s, f, l, R: s.radius, props, emits, rng, put, add, built, flora, run, ring, emit, yawAt };
 }

@@ -62,9 +62,9 @@ function horn(line: readonly P3[], thick: readonly number[], sides: number, c: R
   return g;
 }
 
-/** A lump of the carving, squashed toward what it is cut on. */
+/** A lump of the carving, squashed toward what it is cut on. (Round: what has a light of its own shows every flat of a coarse one, tests/growths.test.ts.) */
 const lump = (x: number, y: number, z: number, rx: number, ry: number, rz: number, turn: number, c: Rgb): THREE.BufferGeometry =>
-  tint(new THREE.IcosahedronGeometry(1, 0).scale(rx, ry, rz).rotateZ(turn).translate(x, y, z), c);
+  tint(new THREE.IcosahedronGeometry(1, 1).scale(rx, ry, rz).rotateZ(turn).translate(x, y, z), c);
 
 /** Something of too many limbs in relief, climbing the way `turn` points, its limbs each bent another way and ending in a hook. */
 function crawler(out: THREE.BufferGeometry[], x: number, y: number, z: number, size: number, turn: number, limbs: number, seed: number): void {
@@ -125,7 +125,7 @@ export function ivoryThrone(): THREE.BufferGeometry[] {
   }
   let n = 0; // the climbers: over the back in three uneven rows, along the seat's front and the steps'
   for (const [x, y, size] of [[-1.12, 1.98, 0.74], [-0.38, 2.12, 0.86], [0.46, 1.94, 0.8], [1.16, 2.1, 0.7], [-0.82, 3.06, 0.78], [0.04, 3.2, 0.92], [0.86, 3.12, 0.74], [-0.34, 3.98, 0.6], [0.4, 3.9, 0.56]]) {
-    crawler(out, x, y, 0.5 + 0.06 * (1 - Math.abs(x) / 1.6), size, 0.55 * Math.sin(GOLDEN * ++n) - 0.2 * x, 6 + (n % 3), GOLDEN * n);
+    crawler(out, x, y, 0.5 + 0.06 * (1 - Math.abs(x) / 1.6) - 0.19 * Math.max(0, y - 3.2), size, 0.55 * Math.sin(GOLDEN * ++n) - 0.2 * x, 6 + (n % 3), GOLDEN * n); // (the highest set back with the tusks, which bow toward the wall up there: 2026-12-24, one had hung a hand's breadth before them)
   }
   for (const [x, y, z, size] of [[-1.02, 0.82, 1.08, 0.5], [-0.34, 0.8, 1.08, 0.56], [0.38, 0.83, 1.08, 0.52], [1.04, 0.8, 1.08, 0.48]]) crawler(out, x, y, z, size, Math.PI / 2 + 0.35 * Math.sin(GOLDEN * ++n), 8, GOLDEN * n);
   return out.map(shaded);

@@ -10,7 +10,8 @@ import { RENDER } from '../data/tuning';
 import { inView, mirrorCamera, pickMirror, type MirrorSpot } from './mirrorMath';
 import { worldUniforms } from './worldMaterial';
 
-const WIDTH = 256;
+const WIDTH = 256; // until the pipeline sizes it to the picture (`setSize`)
+const SHARE = 0.4; // of the picture's width: 256 at the default 640 × 360, less at a lower resolution setting and more at a higher one
 const EVERY = 2; // the picture is drawn every this many frames while the same mirror is in view (the second picture is the dearest thing the dungeons do)
 const LOOK_EVERY = 0.4; // seconds between looks through the scene for mirror meshes (chunks come and go: by the clock, not the frame count, so a slow picture finds them too)
 
@@ -21,6 +22,8 @@ export interface MirrorView {
   readonly state: { found: number; drawn: boolean };
   /** Draws the mirror's picture, before the frame, if there is a mirror to be seen. */
   render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): void;
+  /** Sizes the picture to the one it is shown in (a share of its width), so a lower resolution setting costs less and a higher one is not stretched. */
+  setSize(width: number, height: number): void;
 }
 
 export function createMirrorView(): MirrorView {
@@ -35,6 +38,10 @@ export function createMirrorView(): MirrorView {
   return {
     target,
     state,
+    setSize(width) {
+      const w = Math.max(1, Math.round(width * SHARE));
+      target.setSize(w, Math.max(1, Math.round((w * RENDER.height) / RENDER.width)));
+    },
     render(renderer, scene, camera) {
       state.drawn = false;
       const now = performance.now() / 1000;

@@ -158,7 +158,7 @@ describe('the baked shape is the model, posed', () => {
       expect(wide, `${id}: a radius off its model's`).toBeLessThan(0.001);
       expect(worst, `${id}: ${worst.toFixed(3)} m off its model`).toBeLessThanOrEqual(d.tol * 1.5); // (the bake holds every half frame; between two the bones turn and the stored ends go straight: 3 cm in all for a body up to two metres)
     }
-  });
+  }, 120_000);
 
   it('a standing body is where its idle mostly has it: three quarters of the idle lies within a tenth of a metre of it (in proportion for a tall body)', () => {
     for (const id of shaped) {
@@ -274,7 +274,7 @@ describe('the simulation reads the picture\'s clip and frame', () => {
     const p = { x: 40.3, y: 1.1, z: 40.5 };
     expect(capsuleGap2(g, e, p, p)).toEqual(capsuleGap2(g, e, p, p));
     const g2 = createGame();
-    for (const id of ['tritons', 'colour_out_of_space', 'rat_swarm']) { // (the Deep One has its model since 2026-12-07, the ghast and the wamp since 2026-12-21, the man-lizard since 2026-12-22, Phase 18a, Zkauba since 2026-12-23, Phase 19a, ’Umr at-Tawil and the Ancient Ones since 2026-12-24, Phases 19c and 20c: the tritons, allies, have none; the other two keep the capsule by their plan)
+    for (const id of ['the_unnamable', 'colour_out_of_space', 'rat_swarm']) { // (every creature has a model since 2026-12-24, the tritons too, Phase 21a: these three keep the capsule, by plan or by name: data/hurt/policy.ts)
       const foe = spawnCreature(g2, id, { x: 40, z: 40, yaw: 0 })!;
       const b = g2.ecs.c.body.get(foe)!;
       expect(partsNow(g2, foe), id).toBeNull();

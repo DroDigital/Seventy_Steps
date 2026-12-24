@@ -15,9 +15,9 @@ const DEF = ENTITIES.find((d) => d.id === 'azathoth')!;
 const PLAYED = worldLayout().arenas.flatMap((a) => a.house?.props ?? []).flatMap((p) => (p.set?.plays ? [p.set.plays] : []));
 
 describe('who plays in it', () => {
-  it('thirteen on the wall with a light each, four beyond, four flutes, and drums', () => {
+  it('thirteen on the wall with a light each, five beyond, four flutes, and drums', () => {
     const many = (part: string): number[] => PLAYED.filter((p) => p.of === 'azathoth' && p.part === part).map((p) => p.n).sort((a, b) => a - b);
-    expect(many('dancer')).toEqual([...Array(17).keys()]);
+    expect(many('dancer')).toEqual([...Array(18).keys()]);
     expect(many('light')).toEqual([...Array(13).keys()]);
     expect(many('flute')).toEqual([0, 1, 2, 3]);
     expect(many('drum').length).toBeGreaterThanOrEqual(2);

@@ -15,7 +15,7 @@ import { tome } from './skins/tome';
 import { spokenFor } from '../data/speechLines';
 import type { Game } from '../systems/components';
 import { BONE } from './hudKit';
-import { button, createScreen, el, frame as panelFrame, type Page, type Screen } from './menuKit';
+import { button, createScreen, el, type Page, type Screen } from './menuKit';
 import { keyLayout } from '../core/bindings';
 import { glyph } from './glyphs';
 
@@ -62,7 +62,7 @@ export function showDocument(name: string, label = `${glyph('interact')} · ${t(
 
 export function createDialogue(g: Game): Dialogue {
   const talk = createScreen(8, 'transparent', 'left:50%;bottom:17%;transform:translateX(-50%);width:min(680px,92vw);padding:14px 18px', true, true); // no box: the words stand on the world (round 30)
-  const read = createScreen(8, '#050506cc', `left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,92vw);max-height:84vh;overflow:auto;${panelFrame()}`);
+  const read = createScreen(8, '#050506cc'); // borderless Obsidian Veil mist for plain reading sheets
 
   /** Closes the talk, and whoever is speaking is cut off (the voices). */
   const leave = (): void => {
@@ -206,7 +206,7 @@ export function documentPage(name: string, back: () => void, label = t('keys.bac
     build(p) {
       el(p, 'div', story(name).toUpperCase(), `letter-spacing:3px;color:${BONE};margin-bottom:4px`);
       el(p, 'div', doc?.kind === 'tome' ? t('read.tome') : t('read.note'), 'opacity:.45;font-size:11px;margin-bottom:14px');
-      for (const para of doc?.text ?? []) el(p, 'p', story(para), 'font-size:15px;line-height:1.6;margin:0 0 10px');
+      for (const para of doc?.text ?? []) el(p, 'p', story(para), `font-size:${captionSize(15)};line-height:1.6;margin:0 0 10px`); // (2026-12-08: a tome or a note ignored the caption size)
       button(p, label, back);
     },
   };

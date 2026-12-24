@@ -15,14 +15,16 @@ import { generatedOf } from '../src/render/audio/bedTextures';
 import { dullness } from '../src/render/audio/cues';
 import { pickTake, setFiles } from '../src/render/audio/sampler';
 import { createGame, createWorldGame } from '../src/systems/game';
+import { ENGINE_LOOPS, RIDE_LOOPS } from '../src/data/rideTuning';
 import { chunkContent } from '../src/world/chunks';
 import { worldLayout } from '../src/world/placements';
 import { chunkOf } from '../src/world/worldMap';
 
+const RIDE_BEDS = [...Object.values(RIDE_LOOPS.wood), ...Object.values(RIDE_LOOPS.tyre), RIDE_LOOPS.brush, ...ENGINE_LOOPS.files.map(([f]) => f)];
 const AUDIO = 'public/audio';
 const files = (dir: string): string[] => readdirSync(`${AUDIO}/${dir}`).map((f) => `${dir}/${f.replace(/\.mp3$/, '')}`);
 const places: Partial<Ambience>[] = [...Object.values(AMBIENCE), ...Object.values(DUNGEON_AMBIENCE), ...Object.values(KIT_AMBIENCE), ...Object.values(DUNGEON_ACCENTS)]; // (round 124: the dungeons' own, and their tales')
-const beds = [...places.flatMap((a) => (a.beds ?? []).filter(([f]) => !generatedOf(f)).map(([f]) => `amb/${f}`)), ...Object.values(RAIN_BEDS), ...Object.values(LEAF_SOUND.beds)]; // (the rain's are the weather bed's: round 59; the trees' the leaf bed's: round 126; the made ones are drawn in code: round 124)
+const beds = [...places.flatMap((a) => (a.beds ?? []).filter(([f]) => !generatedOf(f)).map(([f]) => `amb/${f}`)), ...Object.values(RAIN_BEDS), ...Object.values(LEAF_SOUND.beds), ...RIDE_BEDS.map((f) => `amb/${f}`)]; // (the rain's are the weather bed's: round 59; the trees' the leaf bed's: round 126; the made ones are drawn in code: round 124; the wheels' and the engine's the ride's: 2026-12-23)
 
 describe('the recorded sounds (data/samples.ts, public/audio)', () => {
   it('every file a set or a bed names is there, and every file there is named', () => {
@@ -85,8 +87,8 @@ describe('playing them (render/audio)', () => {
 
   it('strides lengthen with pace; a moment is reached once; spots come within their interval; far sounds are dull', () => {
     expect(strideAt(1)).toBeCloseTo(0.66, 1); // (2026-11-28: the ground the drawn legs cover between two heel strikes, render/stridePhase.ts)
-    expect(strideAt(4.2)).toBeCloseTo(1.19, 1);
-    expect(strideAt(6.4)).toBeCloseTo(1.61, 1);
+    expect(strideAt(4.2)).toBeCloseTo(1.4, 1); // (2026-12-22: his gaits' own strides, tools/player/clips/gaits.py)
+    expect(strideAt(6.4)).toBeCloseTo(1.86, 1);
     expect(strideAt(4)).toBeGreaterThan(strideAt(2));
     expect(reached(5, 6, 3)).toBe(true);
     expect(reached(5, 6, 5)).toBe(false);

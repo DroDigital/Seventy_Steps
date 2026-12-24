@@ -6,7 +6,8 @@ a cypress's flame clothed all over; fronds arching from a crown. A card's normal
 import math
 from mathutils import Quaternion, Vector
 
-from grow import UP, perpendicular
+from grow import UP, perpendicular, top_of
+from tubes import sprigged
 import slots as S
 
 CELLS = ['broad', 'maple', 'small', 'bare', 'fir', 'spruce', 'pine', 'scale', 'frond', 'strand', 'moss', 'thorn', 'grass', 'reeds', 'growth', 'solid']
@@ -63,8 +64,9 @@ def place(trunk, spec, rng, reach_at, flex, height):
     cards = []
     tips = [b.pts[-1] for b in trunk.walk() if b.level >= 1] or [trunk.pts[-1]]
     centre, radii = crown_of(tips)
+    top = top_of(trunk)
     if 'crown' in spec:
-        centre.y = spec['crown'] * trunk.pts[-1].y
+        centre.y = spec['crown'] * top.y
     for layer in spec.get('leaves', []):
         mode = layer.get('mode', 'cluster')
         if mode == 'column':
@@ -80,16 +82,20 @@ def place(trunk, spec, rng, reach_at, flex, height):
                 continue
             n = layer.get('per', 3)
             n = int(n * rng.uniform(0.75, 1.25) + rng.random())
+            held = b.drawn or sprigged(b, spec)  # 2026-12-12, no leaf in the air: its bough has bark, or will be drawn as a sprig for holding it...
+            b.leafed = b.leafed or n > 0
             for k in range(n):
                 t = layer.get('from_', 0.4) + (1 - layer.get('from_', 0.4)) * ((k + rng.random()) / max(n, 1))
+                size = rng.uniform(*layer.get('size', (0.6, 0.9)))
+                if not held:  # ...or the card is the twig itself: held where the twig leaves the bough that is drawn
+                    t = min(t, 0.12 * size / max(b.length, 1e-3))
                 at, d, r = b.point(t)
                 reach = reach_at(b, t, flex) + layer.get('reach', 0.15)
-                size = rng.uniform(*layer.get('size', (0.6, 0.9)))
                 slot = slot_of(layer, rng, i)
                 if mode == 'cluster':
                     off = perpendicular(d)
                     off = Quaternion(d, rng.uniform(0, math.tau)) @ off
-                    at = at + off * rng.uniform(0, layer.get('spread', 0.25))
+                    at = at + off * rng.uniform(0, layer.get('spread', 0.25)) * 0.4  # (a cluster's foot stays on its twig)
                     out = (at - centre)
                     out = out.normalized() if out.length > 1e-6 else UP.copy()
                     head = (d * layer.get('along', 0.6) + out * 0.8 + UP * layer.get('lift', 0.15) + Vector((rng.gauss(0, 0.35), rng.gauss(0, 0.35), rng.gauss(0, 0.35)))).normalized()
@@ -111,10 +117,11 @@ def place(trunk, spec, rng, reach_at, flex, height):
                     u = side * size * 0.5 * layer.get('aspect', 0.8)
                     c = at + v * 0.7 + UP * rng.uniform(-0.05, 0.08)
                     face = u.cross(v).normalized()
-                    normal = (Vector((c.x - trunk.pts[0].x, 0.0, c.z - trunk.pts[0].z)).normalized() * 0.75 + UP * (0.35 + 0.4 * c.y / max(trunk.pts[-1].y, 1))).normalized()
+                    normal = (Vector((c.x - trunk.pts[0].x, 0.0, c.z - trunk.pts[0].z)).normalized() * 0.75 + UP * (0.35 + 0.4 * c.y / max(top.y, 1))).normalized()
                     cards.append(Card(c, u, v, layer['cell'], slot, (normal * 0.8 + (face if face.y > 0 else -face) * 0.2).normalized(), reach, b.phase, opacity=layer.get('opacity', 0.6)))
                 elif mode == 'hang':
                     length = rng.uniform(*layer.get('length', (1.2, 2.4)))
+                    length = min(length, max(0.3, (at.y - 0.3) / 0.975))  # (a strand ends above the ground, not in it)
                     width = size
                     turn = rng.uniform(0, math.tau)
                     across = Vector((math.cos(turn), 0.0, math.sin(turn)))

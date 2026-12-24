@@ -16,7 +16,7 @@ export const KEEP = {
   gates: ['hub_antarctic', 'hub_australia'],
   dungeons: ['library', 'munoz_rooms', 'alchemist_cellars', 'outsider_crypt', 'witch_house', 'hound_churchyard', 'deserted_house', 'swamp_tomb'],
   /** Dungeon rooms whose set of furniture the demo keeps ('dungeon/room'). */
-  roomSets: ['library/foyer', 'library/reading', 'library/periodicals', 'library/restricted', 'library/bindery'],
+  roomSets: ['library/foyer', 'library/reading', 'library/periodicals', 'library/restricted', 'library/bindery', 'hound_churchyard/charnel', 'munoz_rooms/coal_room'],
   /** The horrors of the open arenas, which have a court, a house, a gate and a discovery of their own. */
   arenas: ['colour_out_of_space', 'black_man'],
   /** Every dungeon kit a room of the demo stands in, with the one below and the default (data/kits.ts). */
@@ -62,17 +62,19 @@ export const KEEP = {
     'al_still', 'ca_column', 'fh_beam', 'fh_beam_drop', 'fh_beam_lean', 'fh_bed', 'fh_crate', 'fh_floor', 'fh_hearth', 'fh_post', 'fh_roof_c', 'fh_shelf', 'fh_stove', 'fh_table', 'fh_trunk', 'fh_wall',
     'fh_wall_door', 'fh_wall_thin', 'fh_wall_win', 'gt_dead_3', 'gt_dead_4', 'gt_dead_5', 'gt_dead_6', 'gt_dead_8', 'gt_dead_9', 'lb_florence', 'lb_retort', 'lb_round', 'lb_stand', 'nt_canoe', 'nt_lily',
     'nt_log', 'nt_menhir_a', 'nt_menhir_b', 'nt_menhir_c', 'nt_menhir_d', 'nt_reed', 'nt_stone_flat', 'nt_stump', 'pd_chandelier', 'pd_debris', 'pd_pillar_broken', 'pd_pillar_fallen', 'pd_spikes',
-    'ph_compressor', 'ph_mirror', 'ph_pipes', 'ph_roots', 'px_brazier', 'px_chimney', 'px_well', 'rh_boarded_window', 'rh_door', 'rh_plank', 'rh_shutter', 'rn_barrel', 'rn_bricks', 'rn_cart', 'rn_wall_broken',
-    'sw_pipe_huge', 'sw_rubble',
+    'ph_compressor', 'ph_roots', 'px_brazier', 'px_chimney', 'px_well', 'rh_boarded_window', 'rh_door', 'rh_plank', 'rh_shutter', 'rn_barrel', 'rn_bricks', 'rn_cart', 'rn_wall_broken',
+    'sw_rubble', 'tp_rubble_1', 'tp_rubble_2', // (2026-12-08: the tomb's own fallen stone, where the Voice is met)
     // Kenney's
     'altar_stone', 'barrel', 'bedroll', 'bench', 'bowl', 'candles', 'chalice', 'chest', 'coffin', 'crate', 'cross', 'crypt_small', 'grave_broken', 'grave_cross', 'grave_wide', 'hay_bale', 'iron_gate',
-    'lantern', 'signpost', 'skeleton', 'tent', 'urn', 'wall_ruin',
+    'lantern', 'signpost', 'tent', 'urn', 'wall_ruin',
     // the gates'
     'gate_boulder', 'gate_timber_l', 'gate_timber_r',
     // the web's
-    'wk_crater', 'wk_keeper', 'wk_meteor',
+    'wk_crater', 'wk_keeper', 'wk_meteor', 'wk_tank', // (2026-12-08: the cold plant's tank, where Muñoz is met)
     // what the Gardner place and the island stand since they were laid again (2026-11-28)
-    'px_brazier', 'wf_barn', 'ms_platform', 'ms_rail', 'bn_ribcage', 'gy_wall', 'ms_shack', 'ms_leanto', 'nt_bush', 'rowboat',
+    'px_brazier', 'wf_barn', 'ms_platform', 'ms_rail', 'bn_ribcage', 'gy_wall', 'ms_shack', 'ms_leanto', 'rowboat',
+    // the headstones about the Outsider's crypt, the Holland churchyard and the swamp's tombs (2026-12-23: data/dungeonShells.ts BARROWS)
+    'grave_round', 'gy_grave', 'gy_stone_1', 'gy_stone_4', 'gy_stone_7', 'px_obelisk_s',
   ],
   /** The pieces of a court or a hall that are built in code, not baked (data/setKits.ts, render/setShapes.ts). */
   setKits: ['pipes', 'skull_pole', 'meteor', 'bookcase', 'bookcase_low', 'bookshelf', 'bookpile'],

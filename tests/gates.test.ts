@@ -4,7 +4,7 @@ import { FOG_THEMES, fogThemeOf } from '../src/data/fogThemes';
 import { KITS } from '../src/data/kits';
 import { REGIONS } from '../src/data/regions';
 import { DUNGEON } from '../src/data/tuning';
-import { wantOpen, pose } from '../src/render/doorViews';
+import { DOOR_KINDS, minimumOpen, wantOpen, pose } from '../src/render/doorViews';
 import { fogSeen, wallGap } from '../src/render/bossFog';
 import { gatePlan } from '../src/world/gatePlan';
 import { worldLayout } from '../src/world/placements';
@@ -12,6 +12,16 @@ import { worldLayout } from '../src/world/placements';
 const plan = gatePlan(worldLayout());
 
 describe('the doors and the fog of the dungeons (round 27)', () => {
+  it('clears every automatic door before a body reaches the sweep, even in one frame', () => {
+    const doors = gatePlan(worldLayout()).doors;
+    expect(doors.some((d) => d.id === 'library:1')).toBe(true);
+    for (const d of doors) {
+      const { reach } = DOOR_KINDS[d.look.kind];
+      expect(minimumOpen(reach, reach, d.width), d.id).toBe(0);
+      expect(minimumOpen(d.width / 2 + 0.5, reach, d.width), d.id).toBe(1);
+    }
+  });
+
   it('every look is of a kit that exists, and every theme has colours that are colours', () => {
     for (const k of Object.keys(DOOR_LOOKS)) expect(KITS, k).toHaveProperty(k);
     for (const [id, t] of Object.entries(FOG_THEMES)) {
@@ -115,7 +125,7 @@ describe('the doors and the fog of the dungeons (round 27)', () => {
     expect(wantOpen({ ajar: false, touched: false }, 30, 4, false)).toBe(0);
   });
 
-  it('swings plank doors away, draws drapes, sinks or slides slabs', () => {
+  it('swings plank doors away, sinks or slides slabs, and leaves a drape to its cloth', () => {
     const p = plan.doors.find((x) => x.look.kind === 'plank')!;
     expect(pose(p.look, 1, 1, 3.4, 3.2, 0).left.y).toBeGreaterThan(1);
     expect(pose(p.look, 1, -1, 3.4, 3.2, 0).left.y).toBeLessThan(-1);
@@ -125,7 +135,7 @@ describe('the doors and the fog of the dungeons (round 27)', () => {
     const slide = plan.doors.find((x) => x.look.slide)!;
     expect(pose(slide.look, 1, 1, 3.4, 3.2, 0).slide).toBeGreaterThan(3.2);
     const drape = plan.doors.find((x) => x.look.kind === 'curtain')!;
-    expect(pose(drape.look, 1, 1, 3.4, 3.2, 0).scaleX).toBeLessThan(0.2);
+    expect(pose(drape.look, 1, 1, 3.4, 3.2, 0).scaleX).toBe(1); // (2026-12-15: pushed aside by a body, render/curtainCloth.ts)
   });
 
   it('a wall shows near and thins to nothing far, and is measured to its middle', () => {

@@ -1,14 +1,14 @@
 /**
  * Akeley's study made the tale's (Phase 12, decided 3 and 5; docs/creature_models/whisperer.md): the Whisperer's chair "in the farther,
- * darker corner of the room", its back to the walls and turned to the room, the fight's ring moved to take it in; and the set's glass
- * jars made the tale's foot-high metal cylinders on high shelves.
+ * darker corner of the room", its back to the walls and turned to the room, the fight's ring moved to take it in; and the tale's foot-high
+ * metal cylinders on their shelves, once.
  */
 
 import { describe, expect, it } from 'vitest';
 import { distXZ } from '../src/core/geom';
 import { EARTH_HALLS } from '../src/data/hallSetsEarth';
-import { SET_KITS } from '../src/data/setKits';
 import { DUNGEON } from '../src/data/tuning';
+import { ROOM_OWN } from '../src/render/lore/index';
 import { solidGap } from '../src/world/candlePlan';
 import { roomPoint } from '../src/world/dungeonKit';
 import { hallProps } from '../src/world/hallSet';
@@ -52,7 +52,7 @@ describe("the Whisperer's seat in Akeley's study", () => {
     const before = { x: seat.at.x + Math.sin(seat.at.yaw) * 1.5, z: seat.at.z + Math.cos(seat.at.yaw) * 1.5 }; // where a blade is swung at it from
     expect(distXZ(before, ring)).toBeLessThan(ring.radius - 0.4);
     expect(solidGap(farm.parts, before.x, before.z, study.level)).toBeGreaterThan(0.4);
-    expect(ring).toEqual(bossRing(study, seat.at));
+    expect(ring).toMatchObject(bossRing(study, seat.at));
     expect(Math.abs(ring.x - study.x) + Math.abs(ring.z - study.z), 'moved').toBeGreaterThan(1);
     expect(Math.max(Math.abs(ring.x - study.x), Math.abs(ring.z - study.z)), 'its centre in the room').toBeLessThan(study.half - DUNGEON.wall);
   });
@@ -63,7 +63,7 @@ describe("the Whisperer's seat in Akeley's study", () => {
         if (!r.def.boss || r.def.bossAt) continue;
         for (const id of r.def.boss) {
           const s = w.spawns.find((x) => x.id === `boss:${id}`)!;
-          expect(s.arena, id).toEqual({ x: r.x, z: r.z, radius: r.half - DUNGEON.wall });
+          expect(s.arena, id).toMatchObject({ x: r.x, z: r.z, radius: r.half - DUNGEON.wall });
         }
       }
     }
@@ -71,15 +71,9 @@ describe("the Whisperer's seat in Akeley's study", () => {
 });
 
 describe("the study's brain cylinders", () => {
-  it('are no glass jars but the tale\'s foot-high metal cylinders, three to a high shelf, nine in all', () => {
-    const set = EARTH_HALLS.whisperer.puts;
-    expect(set.some((p) => p.piece.of === 'mg_jar')).toBe(false);
-    expect(SET_KITS.cylinder_shelf).toBeDefined();
-    const shelves = hallProps('whisperer', study, farm.parts, []).filter((p) => p.set?.id === 'cylinder_shelf');
-    expect(shelves.length * 3).toBe(9);
-    for (const s of shelves) {
-      expect(s.y - study.level, 'high on the wall').toBeGreaterThan(1.5);
-      expect(distXZ(s, seat.at), 'none in its corner').toBeGreaterThan(3);
-    }
+  it('are the far wall\'s, shelved from floor to roof (render/lore/roomsAkeley.ts): no glass jars, no second lot, and no second chair', () => {
+    expect(ROOM_OWN['akeley/study']).toBeDefined();
+    const set = EARTH_HALLS.whisperer.puts.map((p) => p.piece.of);
+    for (const id of ['mg_jar', 'cylinder_shelf', 'ak_chair']) expect(set, id).not.toContain(id);
   });
 });

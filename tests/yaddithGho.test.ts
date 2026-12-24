@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createRng } from '../src/core/rng';
-import { finish } from '../src/core/slicer';
+import { drain } from '../src/core/slicer';
 import { HALL_LOOKS } from '../src/data/hallLooks';
 import { LOOKS, type Look } from '../src/data/looks';
 import { getEntity } from '../src/data/registry';
@@ -128,7 +128,7 @@ describe('the crypt on Yaddith-Gho', () => {
 
   it('has a floor flat enough for what a fight lays on it, and whole but for its joints', () => {
     const w = stonework({ x: 0, z: 0 });
-    finish(layFlags(w, fireUnder(room).plan, inner, mid, createRng(1)));
+    drain(layFlags(w, fireUnder(room).plan, inner, mid, createRng(1)));
     for (const p of points(w.done())) expect(p.y).toBeLessThanOrEqual(CRYPT.floor.top + 0.001);
     let open = 0;
     const [across, all] = [40, 41 * 41];
@@ -183,7 +183,7 @@ describe('the crypt on Yaddith-Gho', () => {
   it('keeps its walls\' prisms out of the hall', () => {
     for (const side of WALL_SIDES) {
       const w = stonework({ x: 0, z: 0 });
-      finish(layWall(w, side, room.half, mid, [], createRng(7)));
+      drain(layWall(w, side, room.half, mid, [], createRng(7)));
       const deep = Math.max(...points(w.done()).map((p) => inner - Math.max(Math.abs(p.x), Math.abs(p.z))));
       expect(deep, side).toBeLessThan(WALL.proud + 0.12);
     }
@@ -199,7 +199,7 @@ describe('the crypt on Yaddith-Gho', () => {
   });
 
   it('takes the place of its own room\'s parts, and of no other\'s', () => {
-    const whole = drawn(dungeon.layout, dungeon.parts);
+    const whole = drawn(dungeon.parts);
     const left = aboutCrypt(room, whole);
     expect(left.some((p) => p.part.room === room.index)).toBe(false);
     const others = whole.filter((p) => p.part.room !== room.index);

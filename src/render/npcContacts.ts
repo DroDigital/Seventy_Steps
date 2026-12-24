@@ -2,7 +2,7 @@
  * converted from the face, lap or ground. Only joint rotations and prop transforms change. */
 import * as THREE from 'three';
 import { TIMING as T } from '../data/actBeats';
-import type { ActKind } from '../data/npcActs';
+import { isPostLean, type ActKind } from '../data/npcActs';
 import type { Figure } from './figures';
 import type { Ground } from './gait';
 import { actProps } from './npcProps';
@@ -201,6 +201,7 @@ export function contactPose(f: Figure, kind: ActKind, k: number, t: number, puls
       grip(held[1], v(0, -0.051, 0.03), pen);
       break;
     }
+    case 'shoulder':
     case 'lounge':
     case 'smoke': {
       const draw = pulse(t, ...T.pipe.draw);
@@ -208,12 +209,12 @@ export function contactPose(f: Figure, kind: ActKind, k: number, t: number, puls
       const pipe = rotation(0.12, -0.49 - 0.16 * draw);
       const hand = v(0, 0, 0.1).applyQuaternion(pipe).add(tip);
       right(
-        (kind === 'lounge' ? v(-0.17, 0.416, 0.324) : v(-0.225, 0.222, 0.382)).lerp(hand, draw),
+        (isPostLean(kind) ? v(-0.17, 0.416, 0.324) : v(-0.225, 0.222, 0.382)).lerp(hand, draw),
         0.28 + 0.09 * draw,
         along(pipe, v(0, 0, 1)),
       );
       for (const mesh of held) grip(mesh, v(0, 0, 0.106), pipe);
-      if (kind === 'lounge') left(ground(v(0.341, 0.844, -0.13)), 0.36, along(world, v(0, 0, 1)));
+      if (isPostLean(kind)) left(ground(kind === 'shoulder' ? v(0.30, 0.88, 0.29) : v(0.341, 0.844, -0.13)), 0.36, along(world, v(0, 0, 1)));
       else left(pelvis(v(0.164, 0.184, 0.314)));
       break;
     }

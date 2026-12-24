@@ -57,5 +57,62 @@ export function setStyle(e: HTMLElement, key: 'width' | 'background' | 'opacity'
   if (e.style[key] !== value) e.style[key] = value;
 }
 
+/** A bar or a row starts and reddens for a moment: a press asked for what it has not got (2026-12-23). Pressed again, it starts again. */
+export function flinch(e: HTMLElement): void {
+  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const at = (x: number, glow: number): Keyframe => ({ transform: still ? 'none' : `translateX(${x}px)`, filter: `brightness(${1 + 0.7 * glow}) drop-shadow(0 0 ${5 * glow}px rgba(236,88,66,${glow}))` });
+  e.animate([at(0, 1), at(-3, 1), at(3, 0.8), at(-2, 0.55), at(1, 0.3), at(0, 0)], { duration: 420, easing: 'ease-out' });
+}
+
 /** A bar fill's width for `value` of `max`, to a tenth of a percent. */
 export const percent = (value: number, max: number): string => `${Math.max(0, Math.min(100, (100 * value) / max)).toFixed(1)}%`;
+
+export interface CounterRow {
+  label: HTMLSpanElement;
+  value: HTMLSpanElement;
+  extra: HTMLSpanElement;
+}
+
+/** The Echoes' row: `gain`, what a run of kills and finds has paid, to the left of the count; `level`, how near the next level is, a thin line under it. */
+export interface EchoesRow extends CounterRow {
+  gain: HTMLSpanElement;
+  level: { track: HTMLDivElement; fill: HTMLDivElement };
+}
+
+/** Bottom-right Insight & Echoes currency counters floating cleanly with crisp text shadow. */
+export function createHudCounters(parent: HTMLElement): { insight: CounterRow; echoes: EchoesRow } {
+  const box = el('position:absolute;right:18px;bottom:14px;text-align:right', '', parent);
+  const row = (glyph: string, glyphCol: string, valCol: string): CounterRow => {
+    const r = el('display:flex;justify-content:flex-end;align-items:baseline;gap:7px;margin-top:2px', '', box);
+    el(`font-size:9px;color:${glyphCol};opacity:.88`, glyph, r);
+    const label = document.createElement('span');
+    label.style.cssText = 'font-size:10.5px;letter-spacing:1.8px;color:#d6cdb6dd';
+    const value = document.createElement('span');
+    value.style.cssText = `font-size:15px;letter-spacing:.4px;color:${valCol};-webkit-text-stroke:.24px currentColor`;
+    const extra = document.createElement('span');
+    extra.style.cssText = 'font-size:10px;color:#9cd8a9;margin-left:-2px;display:none';
+    r.append(label, value, extra);
+    return { label, value, extra };
+  };
+  const insight = row('◈', '#a98fd6', '#d8cbf0');
+  const echoes = row('✦', GOLD, '#f2ead9');
+  const gain = document.createElement('span');
+  gain.style.cssText = 'font-size:13px;letter-spacing:.4px;color:#e5cf94;opacity:0;margin-right:5px;-webkit-text-stroke:.2px currentColor';
+  echoes.label.parentElement!.prepend(gain); // (to the left of everything: the count does not move as it comes and goes)
+  const track = el('position:relative;height:2px;width:104px;margin:2px 0 0 auto;background:linear-gradient(90deg,#3a3222,#4d4229);box-shadow:0 0 0 1px rgba(0,0,0,.72),0 1px 3px #000', '', box);
+  const fill = el(`height:100%;width:0;background:${GOLD};transition:width .3s ease-out,background .4s`, '', track);
+  return { insight, echoes: { ...echoes, gain, level: { track, fill } } };
+}
+
+/** Centered world notice ribbon and subtle broad interact prompt floating cleanly with zero rectangular boxes. */
+export function createHudRibbons(parent: HTMLElement, keycapCss: string) {
+  const notice = el('position:absolute;left:50%;top:65%;padding:6px 48px;max-width:min(680px,86vw);text-align:center;font-size:14.5px;letter-spacing:1.6px;color:#efe8d6;text-shadow:0 1px 4px #000,0 0 14px rgba(0,0,0,.92),0 0 26px rgba(0,0,0,.72);opacity:0;transform:translate(-50%,0)', '', parent);
+  el(`position:absolute;left:22%;right:22%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,${GOLD}55 50%,transparent)`, '', notice);
+  const noticeText = el('', '', notice);
+  const prompt = el('position:absolute;left:50%;bottom:50px;display:flex;align-items:center;justify-content:center;gap:10px;min-width:300px;padding:7px 48px;white-space:nowrap;text-align:center;font-size:13.5px;letter-spacing:1.1px;color:#ece4d2;text-shadow:0 1px 4px #000,0 0 14px rgba(0,0,0,.92),0 0 24px rgba(0,0,0,.7);opacity:0;transform:translate(-50%,4px);transition:opacity .26s ease,transform .28s cubic-bezier(.16,.84,.3,1)', '', parent);
+  el(`position:absolute;left:24%;right:24%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,${GOLD}44 50%,transparent)`, '', prompt);
+  const promptKey = el(`${keycapCss};display:none`, '', prompt);
+  const promptMain = el('opacity:.96', '', prompt);
+  const promptCall = el('color:#c2ade6;font-size:10px;text-shadow:0 0 8px rgba(176,144,232,.8);opacity:.9', '', prompt);
+  return { notice, noticeText, prompt, promptKey, promptMain, promptCall };
+}

@@ -30,7 +30,7 @@ function openIn(id: string): { x: number; z: number } {
 }
 
 /** The field about `at`, made whole: where each clump stands (none for an empty cell). */
-function field(id: string, at = openIn(id), enclosed = false): { clumps: THREE.Vector3[]; mesh: THREE.InstancedMesh; move: (dx: number, dz: number) => THREE.Vector3[] } {
+function field(id: string, at = openIn(id), enclosed = false): { clumps: THREE.Vector3[]; meshes: readonly THREE.InstancedMesh[]; close: THREE.InstancedMesh; move: (dx: number, dz: number) => THREE.Vector3[] } {
   const g = createWorldGame();
   const tr = g.ecs.c.transform.get(g.player.id)!;
   const place = (x: number, z: number): void => void ([tr.pos.x, tr.pos.z, tr.prev.x, tr.prev.z] = [x, z, x, z]);
@@ -40,13 +40,15 @@ function field(id: string, at = openIn(id), enclosed = false): { clumps: THREE.V
     for (let i = 0; i < 40; i++) near.update(enclosed);
     const out: THREE.Vector3[] = [];
     const m = new THREE.Matrix4();
-    for (let i = 0; i < near.mesh.count; i++) {
-      near.mesh.getMatrixAt(i, m);
-      if (Math.abs(m.elements[5]) > 1e-6) out.push(new THREE.Vector3().setFromMatrixPosition(m));
+    for (const mesh of near.meshes) { // (2026-12-23: a mesh to a kind of clump)
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, m);
+        if (Math.abs(m.elements[5]) > 1e-6) out.push(new THREE.Vector3().setFromMatrixPosition(m));
+      }
     }
     return out;
   };
-  return { clumps: fill(), mesh: near.mesh, move: (dx, dz) => (place(at.x + dx, at.z + dz), fill()) };
+  return { clumps: fill(), meshes: near.meshes, close: near.close, move: (dx, dz) => (place(at.x + dx, at.z + dz), fill()) };
 }
 
 describe('the grass at the investigator\'s feet (render/nearGrass.ts)', () => {
@@ -57,12 +59,31 @@ describe('the grass at the investigator\'s feet (render/nearGrass.ts)', () => {
     expect(vermont.clumps.length).toBeGreaterThan(cells * 0.35);
     const sand = field('pnakotus').clumps.length;
     expect(sand).toBeLessThan(vermont.clumps.length * 0.25);
-    expect(field('mountains').clumps.length).toBe(0);
+    const ice = field('mountains');
+    expect(ice.clumps.length).toBe(0);
+    expect(ice.meshes.every((m) => m.count === 0)).toBe(true);
+    expect(ice.close.count).toBe(0);
+    expect(vermont.meshes.reduce((sum, m) => sum + m.count, 0)).toBe(vermont.clumps.length);
+    expect(vermont.meshes.filter((m) => m.count > 0).length).toBeGreaterThan(1); // (no meadow is one clump over and over)
   });
 
   it('is none under a roof', () => {
     const roofed = field('vermont', openIn('vermont'), true);
-    expect(roofed.mesh.visible).toBe(false);
+    expect([...roofed.meshes, roofed.close].some((m) => m.visible)).toBe(false);
+  });
+
+  it('has real blades among the clumps close to, at their own places, and none farther off (2026-12-23)', () => {
+    const fresh = field('vermont');
+    const at = openIn('vermont');
+    const stands = new Set(fresh.clumps.map((p) => `${p.x.toFixed(3)},${p.z.toFixed(3)}`));
+    const m = new THREE.Matrix4();
+    expect(fresh.close.count).toBeGreaterThan(200);
+    for (let i = 0; i < fresh.close.count; i++) {
+      fresh.close.getMatrixAt(i, m);
+      const p = new THREE.Vector3().setFromMatrixPosition(m);
+      expect(stands.has(`${p.x.toFixed(3)},${p.z.toFixed(3)}`)).toBe(true);
+      expect(Math.max(Math.abs(p.x - at.x), Math.abs(p.z - at.z))).toBeLessThan(NEAR_GRASS.close + 1.5);
+    }
   });
 
   it('stays where it grew as they walk: the cells still in the square keep their clumps', () => {

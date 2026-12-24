@@ -16,7 +16,7 @@ import { useDevice } from './device';
 import { PAD_BUTTON } from './padMap';
 import { activePad, recalibratePads, takeResync } from './pads';
 
-export const BUTTONS = ['light', 'heavy', 'dodge', 'block', 'parry', 'shoot', 'reload', 'lock', 'item', 'heal', 'throw', 'interact', 'mount'] as const;
+export const BUTTONS = ['light', 'heavy', 'dodge', 'block', 'parry', 'shoot', 'reload', 'lock', 'item', 'heal', 'throw', 'salt', 'interact', 'mount'] as const;
 export type Button = (typeof BUTTONS)[number];
 export type Buttons = Record<Button, boolean>;
 
@@ -43,6 +43,7 @@ export const noButtons = (): Buttons => ({
   item: false,
   heal: false,
   throw: false,
+  salt: false,
   interact: false,
   mount: false,
 });
@@ -54,10 +55,12 @@ export function emptyInput(): InputFrame {
 }
 
 /** The buttons the keyboard presses, by the action whose key presses them. */
-const KEYED: readonly (readonly [Action, Button])[] = [['dodge', 'dodge'], ['shoot', 'shoot'], ['reload', 'reload'], ['lock', 'lock'], ['heal', 'heal'], ['item', 'item'], ['throw', 'throw'], ['interact', 'interact'], ['mount', 'mount']];
+const KEYED: readonly (readonly [Action, Button])[] = [['dodge', 'dodge'], ['shoot', 'shoot'], ['reload', 'reload'], ['lock', 'lock'], ['heal', 'heal'], ['item', 'item'], ['throw', 'throw'], ['salt', 'salt'], ['interact', 'interact'], ['mount', 'mount']];
+/** A key that opens a screen, which lets the mouse go at once: it must not ask for the mouse first, or a late grant leaves the screen open with the cursor captured. */
+const opensScreen = (code: string): boolean => code === keyLayout.map || code === keyLayout.journal;
 const keyButton = (code: string): Button | undefined => KEYED.find(([a]) => keyLayout[a] === code)?.[1];
-/** Standard-mapping pad: RB light, RT heavy, LB block, LT parry, B dodge, X revolver, d-pad left its reload, Y Reagent, d-pad down Laudanum, d-pad up a flask of oil, R3 lock-on, A interact. */
-export const PAD: Readonly<Record<Button, number>> = { light: PAD_BUTTON.rb, heavy: PAD_BUTTON.rt, block: PAD_BUTTON.lb, parry: PAD_BUTTON.lt, dodge: PAD_BUTTON.b, shoot: PAD_BUTTON.x, reload: PAD_BUTTON.left, lock: PAD_BUTTON.r3, heal: PAD_BUTTON.y, item: PAD_BUTTON.down, throw: PAD_BUTTON.up, interact: PAD_BUTTON.a, mount: PAD_BUTTON.l3 };
+/** Standard-mapping pad: RB light, RT heavy, LB block, LT parry, B dodge, X revolver, d-pad left its reload, Y Reagent, d-pad down Laudanum, d-pad up a flask of oil, d-pad right the salt that goes in it, R3 lock-on, A interact. */
+export const PAD: Readonly<Record<Button, number>> = { light: PAD_BUTTON.rb, heavy: PAD_BUTTON.rt, block: PAD_BUTTON.lb, parry: PAD_BUTTON.lt, dodge: PAD_BUTTON.b, shoot: PAD_BUTTON.x, reload: PAD_BUTTON.left, lock: PAD_BUTTON.r3, heal: PAD_BUTTON.y, item: PAD_BUTTON.down, throw: PAD_BUTTON.up, salt: PAD_BUTTON.right, interact: PAD_BUTTON.a, mount: PAD_BUTTON.l3 };
 
 /** The buttons the game reads as held (guard, and the dodge that sprints): every other acts on its press alone, so one that stays down for seconds is stuck. */
 const HOLDS: ReadonlySet<Button> = new Set<Button>(['dodge', 'block']);
@@ -155,7 +158,7 @@ export function createInput(canvas: HTMLCanvasElement, free: () => boolean = () 
   addEventListener('keydown', (e) => {
     if (e.metaKey && !isMeta(e.code)) return; // a Command shortcut (on macOS a key pressed with Command is never heard to rise, so one taken for the game stays down): not the game's
     if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
-    if (e.code !== 'Escape' && !captured()) (e.repeat ? request : capture)(); // a key is a gesture the browser takes as leave to capture the mouse: coming back from a menu, the first key press takes it (round 39)
+    if (e.code !== 'Escape' && !opensScreen(e.code) && !captured()) (e.repeat ? request : capture)(); // a key is a gesture the browser takes as leave to capture the mouse: coming back from a menu, the first key press takes it (round 39)
     keys.set(e.code, performance.now()); // held, even by a repeat: a key held down through a menu or a talk walks on once it closes (round 17)
     if (e.repeat) return void repeats.add(e.code);
     repeats.clear(); // a key newly pressed takes the system's repeating from the rest: they are silent now, and still held (round 53)
@@ -225,18 +228,30 @@ export function createInput(canvas: HTMLCanvasElement, free: () => boolean = () 
   });
   canvas.style.cursor = 'none'; // the world has no pointer; the menus draw their own (ui/cursor.ts)
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-  let settleUntil = 0; // when a mouse just granted has settled (INPUT.lockSettleMs)
+  let settleUntil = 0;
+  let initialMoves = 0;
+  let locked = captured();
   document.addEventListener('pointerlockchange', () => {
-    if (!captured()) return;
-    settleUntil = performance.now() + INPUT.lockSettleMs; // (round 60: opening the map lets the mouse go, closing it takes it again, and the first movement the browser reports with it can be the cursor's jump to the middle: the camera turned to another view)
     mouseX = mouseY = flick = 0;
+    locked = captured();
+    settleUntil = locked ? performance.now() + INPUT.lockSettleMs : 0;
+    initialMoves = INPUT.lockGuardMoves;
   });
   document.addEventListener('pointerlockerror', () => noteLockRefused()); // a request the browser refuses ends its wait at once: the mouse looks about free as it did (round 87)
   addEventListener('mousemove', (e) => {
     reconcile(e);
-    if (!captured() && !free()) return; // (not captured, and the game in play: the mouse looks about all the same, till a key or a click takes it)
-    if (!captured() && lockJustAsked(INPUT.lockAskMs)) return; // (asked for and not yet granted: a move reported then, such as the cursor's warp to the middle on the grant, is no look; the wait ends at the grant, at a refusal, or after lockAskMs; round 87)
-    if (performance.now() < settleUntil) return;
+    // Chromium can change pointerLockElement before delivering the event.
+    // Wait for that event to clear accumulated motion and arm the warp filter.
+    if (locked !== captured()) return;
+    if (!locked && (!free() || lockJustAsked(INPUT.lockAskMs))) return;
+    if (performance.now() < settleUntil || !(e.movementX || e.movementY)) return;
+    // Some browsers deliver the cursor warp only when the hand next moves,
+    // sometimes after a small real delta. Ignore only the outlier, even if
+    // both reports arrive in one poll, and leave subsequent flicks unlimited.
+    if (initialMoves > 0) {
+      initialMoves--;
+      if (Math.hypot(e.movementX, e.movementY) > INPUT.lockWarpPixels) return;
+    }
     mouseX += e.movementX;
     mouseY += e.movementY;
   });
@@ -257,6 +272,7 @@ export function createInput(canvas: HTMLCanvasElement, free: () => boolean = () 
     invertY: false,
     reset() {
       away = null;
+      mouseX = mouseY = flick = 0;
       letGo();
       muted.clear();
       recalibratePads();

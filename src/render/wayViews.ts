@@ -1,18 +1,19 @@
 /**
  * The built things of the ways drawn and lit (round 62; systems/ways.ts holds their state, render/wayShapes.ts their shapes): the plates of a
  * hazard, each a hexagon in the ground with a rune glowing on it that brightens as it wakes and goes dark when it has burst; the tablet at a
- * field's head with the rune that is safe; and the lights of a rite, a faint cold gleam while they wait and a flame and a halo in the rite's own
- * colour once taken. Made only while the camera is by a way and put away when it is not. Render only.
+ * field's head with the rune that is safe; and the lights of a rite, a faint cold gleam while they wait and, once taken, real fire (2026-12-23:
+ * render/looseFires.ts `kindle`; it was a cone that swelled and shrank) and a halo in the rite's own colour. Made only while the camera is by a way and put away when it is not. Render only.
  */
 
 import * as THREE from 'three';
 import type { Game } from '../systems/components';
 import { along } from '../world/arenaWay';
-import { calmed, wayRuns, type WayRun } from '../systems/ways';
+import { calmed, wayRuns, type Light, type WayRun } from '../systems/ways';
 import { createHalos } from './halos';
+import { kindle } from './looseFires';
 import { tint } from './meshKit';
 import { ANOMALY, type Rgb } from './palette';
-import { lightShape, plateShape, tabletShape } from './wayShapes';
+import { lightShape, plateShape, tabletShape, type LightShape } from './wayShapes';
 import { wayLook } from './wayFx';
 import { createWorldMaterial } from './worldMaterial';
 
@@ -22,6 +23,7 @@ const SEEN = 55; // a halo is drawn this far
 const RITE_SEEN = 95; // a rite's lights are drawn this far, so the candles of a court are found down its length
 const COLD = [0.5, 0.55, 0.75] as const;
 const FLAME: Rgb = [1, 0.8, 0.45];
+const FOOT = { lamp: 0.1, torch: 0.2, fire: 0.45 } as const; // metres a fire's light stands over its flames' foot
 
 export interface WayViews {
   update(eye: THREE.Vector3, time: number, hidden: boolean): void;
@@ -30,17 +32,17 @@ export interface WayViews {
 interface Made {
   group: THREE.Group;
   plates: { glow: THREE.ShaderMaterial; at: THREE.Vector3 }[];
-  lights: { flame: THREE.Mesh; top: number }[];
+  lights: { crystal: THREE.Mesh | null; shape: LightShape }[];
   own: THREE.Material[]; // the materials made for this run alone (the shared ones are the views' for good)
 }
 
 export function createWayViews(scene: THREE.Scene, g: Game): WayViews {
   const halos = createHalos(48, 0.5);
   scene.add(halos.mesh);
-  const stone = createWorldMaterial({ texture: 'stone', seed: 5, vertexColors: true, vary: 0.3 });
+  const stone = createWorldMaterial({ texture: 'hewn', seed: 5, vertexColors: true, vary: 0.3 });
   const body = createWorldMaterial({ texture: 'cloth', seed: 7, vertexColors: true, vary: 0.3, neutralCloth: true });
   const shine = (): THREE.ShaderMaterial => createWorldMaterial({ texture: 'cloth', seed: 5, vertexColors: true, emissive: 1 });
-  const flameMat = createWorldMaterial({ texture: 'cloth', seed: 5, vertexColors: true, emissive: 1 });
+  const crystalMat = createWorldMaterial({ texture: 'cloth', seed: 5, vertexColors: true, emissive: 1 });
   const made = new Map<WayRun, Made>();
 
   const make = (run: WayRun): Made => {
@@ -74,18 +76,23 @@ export function createWayViews(scene: THREE.Scene, g: Game): WayViews {
       const at = new THREE.Group();
       at.position.set(l.x, l.y - 0.04, l.z);
       at.add(new THREE.Mesh(shape.body, body)); // keep the pale wax and stone distinct from the dark iron supports
-      const f = new THREE.Mesh(tint(shape.flame, FLAME), flameMat);
-      at.add(f);
+      const crystal = shape.crystal && new THREE.Mesh(shape.crystal, crystalMat);
+      if (crystal) at.add(crystal);
       group.add(at);
-      m.lights.push({ flame: f, top: shape.top });
+      m.lights.push({ crystal, shape });
     }
     scene.add(group);
     return m;
   };
 
+  /** What burns at a light taken: its flames, its coals and its light (its halo is the rite's own, below); null: it is out. */
+  const burn = (l: Light, fire: LightShape['fire']): void =>
+    kindle(l, fire && l.lit ? { x: l.x, y: l.y - 0.04 + fire.foot + FOOT[fire.kind], z: l.z, kind: fire.kind, seat: -FOOT[fire.kind], flame: fire.flame, bed: fire.bed, haloGain: 0, power: 1 } : null);
+
   /** A run's views put away: out of the scene, and their geometry and their own materials given back (three.js keeps a buffer until it is told, and a way walked past again is made anew). */
   const drop = (run: WayRun): void => {
     const m = made.get(run);
+    for (const l of run.lights) burn(l, null);
     if (m) {
       scene.remove(m.group);
       m.group.traverse((o) => void (o instanceof THREE.Mesh && o.geometry.dispose()));
@@ -125,9 +132,9 @@ export function createWayViews(scene: THREE.Scene, g: Game): WayViews {
         const rite = run.plan.way.rite;
         run.lights.forEach((l, i) => {
           const view = m!.lights[i]!;
-          view.flame.visible = l.lit;
-          if (view.flame && l.lit) view.flame.scale.set(1, 0.85 + 0.3 * Math.sin(time * 9 + i * 1.7) * Math.sin(time * 5.3 + i), 1);
-          const y = l.y + view.top;
+          if (view.crystal) view.crystal.visible = l.lit;
+          burn(l, view.shape.fire);
+          const y = l.y + view.shape.top;
           if (Math.hypot(l.x - eye.x, l.z - eye.z) > (rite ? RITE_SEEN : SEEN)) return;
           const hue = rite ? ANOMALY[rite.glow] : FLAME;
           if (l.lit) halos.put(l.x, y, l.z, 2.1 + 0.2 * Math.sin(time * 7 + i), hue, 0.95);

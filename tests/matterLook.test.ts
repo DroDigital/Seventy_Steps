@@ -51,7 +51,8 @@ describe('the matter of the new attacks (round 70)', () => {
     expect(geo.boundingBox!.max.y).toBeGreaterThan(0.9);
     expect(geo.boundingBox!.max.y).toBeLessThanOrEqual(1.05);
     expect(new Set(Array.from({ length: pos.count }, (_, i) => pos.getY(i).toFixed(3))).size).toBeGreaterThan(8);
-    expect(geo.getAttribute('color').count).toBe(pos.count);
+    expect(geo.getAttribute('uv').count).toBe(pos.count); // (across it, and up its profile: what its shader draws the water by, render/shaders/surge.ts)
+    expect(geo.boundingBox!.max.z).toBeLessThanOrEqual(0.12); // its lip hangs forward, but it reaches no further than the simulation's own front
   });
 
   it('brings a tentacle up fast, holds it, and takes it down', () => {

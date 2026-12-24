@@ -1,0 +1,129 @@
+/**
+ * Photographs the HUD in the states it is read in (2026-12-23): at rest, wounded, spent, each band of the mind, out of rounds, a
+ * prompt, a notice, a foe locked on to, a horror's fight. The world behind it is drawn once for each scene and then left standing
+ * (tools/shot_page.mjs, `blind`), while the HUD goes on being written at sixty frames a second, so a state costs a second or two.
+ *
+ *   node tools/hud_shots.mjs <out dir> [--url http://127.0.0.1:5173] [--size 1280x720] [--clip left|right|bottom] [--quick] [state ...]
+ *
+ * No states: every one. Needs Playwright with a Chromium, and `npm run dev` running.
+ */
+
+import { mkdirSync } from 'node:fs';
+import { blind, drawn, openGame, PAGE_FLAGS, pageOptions } from './shot_page.mjs';
+
+const args = process.argv.slice(2);
+const out = args[0];
+if (!out || out.startsWith('--')) throw new Error('usage: hud_shots.mjs <out dir> [--url u] [--size WxH] [--clip c] [state ...]');
+const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
+const base = flag('--url', 'http://127.0.0.1:5173');
+const [width, height] = flag('--size', '1280x720').split('x').map(Number);
+const clip = flag('--clip', '');
+const taken = new Set(['--url', '--size', '--clip', ...PAGE_FLAGS].flatMap((f) => (args.includes(f) ? [args[args.indexOf(f) + 1]] : [])));
+const asked = args.slice(1).filter((a) => !a.startsWith('--') && !taken.has(a));
+mkdirSync(out, { recursive: true });
+
+/** Each state: the scene it is seen in, and what holds the investigator so while it is photographed (run in the page every 16 ms; `h` helpers). */
+const STATES = {
+  rest: { scene: 'sign', hold: { hp: 1, st: 1, san: 100 } },
+  quiet: { scene: 'sign', hold: { hp: 1, st: 1, san: 100 }, wait: 14000 },
+  wounded: { scene: 'sign', hold: { hp: 0.5, st: 0.35, san: 64, reagent: 2, ammo: 3 } },
+  critical: { scene: 'sign', hold: { hp: 0.16, st: 0.08, san: 38, reagent: 2, ammo: 0, laudanum: 2, echoes: 90 } },
+  pad: { scene: 'sign', pad: true, hold: { hp: 0.16, st: 0.5, san: 38, reagent: 10, reagentMax: 10, ammo: 0, rounds: 24, oil: 5 } },
+  unmoored: { scene: 'sign', hold: { hp: 0.8, st: 0.7, san: 12, laudanum: 0 } },
+  rich: { scene: 'sign', hold: { hp: 1, st: 0.9, san: 88, reagent: 10, reagentMax: 10, oil: 5, rounds: 24, echoes: 128450, insight: 27, laudanum: 5 } },
+  notice: { scene: 'sign', hold: { hp: 0.9, st: 1, san: 90 }, say: 'The door is sealed. Something on the other side has been waiting for you to try it.', wait: 700 },
+  hurt: { scene: 'sign', hold: { hp: 0.9, st: 1, san: 90 }, blow: 34, wait: 260 },
+  gain: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, echoes: 212 }, events: [['Echoes', { change: 'earned', amount: 48, total: 212, on: 'foe' }], ['Echoes', { change: 'earned', amount: 64, total: 212, on: 'foe' }]], wait: 200 },
+  refused: { scene: 'sign', hold: { hp: 0.6, st: 0, san: 80, reagent: 0, laudanum: 0, oil: 0 }, events: ['stamina', 'reagent', 'laudanum', 'oil'].map((want) => ['Refused', { want }]), wait: 70 },
+  buildup: { scene: 'sign', hold: { hp: 0.6, st: 0.6, san: 60, oil: 3, gaze: 0.6, petrify: 0.35 } },
+  salt: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, oil: 4, salts: { copper: 3, verdigris: 1, potash: 0 }, salt: 'copper' } },
+  saltKnown: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, oil: 4, salts: { copper: 0, verdigris: 2, potash: 0 }, salt: 'verdigris', known: ['verdigris'] } },
+  foe: { scene: 'foe', hold: { hp: 0.7, st: 0.6, san: 80 }, wait: 1200 },
+  boss: { scene: 'boss', hold: { hp: 0.6, st: 0.5, san: 55, laudanum: 1 }, wait: 1200 },
+};
+/** What is carried where a state does not say (or a state would show the last one's). */
+const USUAL = { reagent: 4, reagentMax: 4, ammo: 6, rounds: 12, laudanum: 3, oil: 0, salts: { copper: 0, verdigris: 0, potash: 0 }, salt: null, echoes: 0, insight: 0, gaze: 0, petrify: 0 };
+const names = asked.length ? asked : Object.keys(STATES);
+
+const { browser, page } = await openGame(base, pageOptions(args));
+await page.setViewportSize({ width, height });
+await page.evaluate(() => {
+  window.settings.fxCap = 0; // the HUD is what is photographed: no distortion of the picture behind it
+  document.querySelectorAll('body > div').forEach((d) => { if (/fx cap|H hides/i.test(d.textContent ?? '')) d.style.display = 'none'; });
+  const g = window.game;
+  window.__hold = null;
+  setInterval(() => {
+    const h = window.__hold;
+    if (!h) return;
+    const [hp, st] = [g.ecs.c.health.get(g.player.id), g.ecs.c.stamina.get(g.player.id)];
+    if (!h.free) hp.hp = Math.max(1, Math.round(hp.max * h.hp));
+    st.value = st.max * h.st;
+    g.mind.sanity = h.san;
+    for (const k of ['reagent', 'reagentMax', 'ammo', 'laudanum', 'oil', 'salts', 'salt', 'rounds', 'echoes']) if (h[k] !== undefined) g.player[k] = h[k];
+    for (const id of h.known ?? []) g.overworld.told.add(`salt:${id}`);
+    if (h.insight !== undefined) g.mind.insight = h.insight;
+    for (const k of ['gaze', 'petrify']) if (h[k] !== undefined) g.reality[k] = h[k];
+  }, 16);
+});
+
+/** Stands the investigator in a scene and draws it once. */
+async function scene(name) {
+  await blind(page, true);
+  await page.evaluate(async (which) => {
+    const g = window.game;
+    const me = g.ecs.c.transform.get(g.player.id);
+    if (which === 'foe') {
+      me.yaw += Math.PI; g.camera.yaw += Math.PI; // away from the sign's stone, which would stand between the eye and them
+      me.pos.x += Math.sin(me.yaw) * 7; me.pos.z += Math.cos(me.yaw) * 7;
+      const { spawnCreature } = await import('/src/systems/creatures.ts');
+      const at = { x: me.pos.x + Math.sin(me.yaw) * 5, y: me.pos.y, z: me.pos.z + Math.cos(me.yaw) * 5 };
+      for (const [i, id] of ['deep_one', 'ghoul'].entries()) {
+        const e = spawnCreature(g, id, { x: at.x + i * 1.6, z: at.z + i * 1.2, yaw: me.yaw + Math.PI });
+        if (i === 0) window.__foe = e;
+      }
+    }
+    if (which === 'boss') {
+      const { worldLayout } = await import('/src/world/placements.ts');
+      const a = worldLayout().arenas.find((p) => p.house) ?? worldLayout().arenas[0];
+      window.__arena = a.bosses[0];
+      me.pos.x = a.x; me.pos.z = a.z + 6;
+      window.__hold = { hp: 1, st: 1, san: 90 };
+    }
+  }, name);
+  for (let i = 0; i < 1200; i++) {
+    if (await page.evaluate(() => window.world.pending === 0).catch(() => false)) break;
+    await page.waitForTimeout(250);
+  }
+  for (let i = 0; i < 12; i++) { // a horror's arrival is passed over: the fight is what is photographed
+    await page.evaluate(() => window.cinema.active && window.cinema.skip());
+    await page.waitForTimeout(250);
+  }
+  await blind(page, false);
+  await drawn(page);
+  await blind(page, true);
+}
+
+const boxes = { left: { x: 0, y: 0, width: width * 0.32, height: height * 0.4 }, right: { x: width * 0.72, y: 0, width: width * 0.28, height: height * 0.5 }, bottom: { x: 0, y: height * 0.6, width, height: height * 0.4 } };
+let standing = '';
+for (const name of names) {
+  const s = STATES[name];
+  if (!s) throw new Error(`no such state: ${name} (${Object.keys(STATES).join(', ')})`);
+  if (s.scene !== standing) await scene((standing = s.scene));
+  await page.evaluate(async ({ st, usual }) => {
+    window.__hold = { ...usual, ...st.hold };
+    (await import('/src/core/device.ts')).useDevice(st.pad ? 'pad' : 'keys');
+    if (st.say) window.game.events.emit('Notice', { text: st.say });
+    if (window.__foe && st.scene === 'foe') window.game.lock.target = window.__foe;
+  }, { st: s, usual: USUAL });
+  await page.waitForTimeout(1400);
+  if (s.blow) await page.evaluate((n) => {
+    const g = window.game;
+    window.__hold = { ...window.__hold, hp: (g.ecs.c.health.get(g.player.id).hp - n) / g.ecs.c.health.get(g.player.id).max };
+    g.events.emit('Hit', { attacker: -1, target: g.player.id, damage: n, outcome: 'hit' });
+  }, s.blow);
+  if (s.events) await page.evaluate((list) => list.forEach(([name, e]) => window.game.events.emit(name, { entity: window.game.player.id, ...e })), s.events);
+  await page.waitForTimeout(s.wait ?? 0);
+  await page.screenshot({ path: `${out}/${name}.png`, ...(clip ? { clip: boxes[clip] } : {}) });
+  console.log(name);
+}
+await browser.close();

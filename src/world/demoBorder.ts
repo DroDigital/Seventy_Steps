@@ -2,7 +2,8 @@
  * The demo's border (round 56): where the land of its realms (systems/demo.ts) meets land beyond them, as straight runs
  * along the chunk grid, each with the side the demo lies on. The investigator is held at it (systems/demo.ts) and a bank
  * of mist stands along it (render/demoMist.ts). Where the demo's land meets the sea there is no border: that edge is the
- * world's own. Pure.
+ * world's own; but a run that ends at the shore goes on over the coast, out past its last headland (2026-12-22: the land
+ * goes on past the realms' own tiles, world/coast.ts, and the bank of mist stopped short of its beach). Pure.
  */
 
 import type { XZ } from '../core/geom';
@@ -17,6 +18,7 @@ export interface BorderRun {
 }
 
 const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+const OVER = 110; // metres a run goes on from the shore: past the longest headland, and the sixty its mist thins out over
 
 /** Every run of the border between the realms `kept` and the land beyond them. */
 export function borderRuns(kept: ReadonlySet<string>): BorderRun[] {
@@ -51,5 +53,11 @@ export function borderRuns(kept: ReadonlySet<string>): BorderRun[] {
     }
     runs.push(cur);
   }
-  return runs;
+  const ends = runs.flatMap((r) => [r.a, r.b]).map((p) => `${p.x},${p.z}`);
+  const meets = (p: XZ): boolean => ends.filter((e) => e === `${p.x},${p.z}`).length > 1;
+  return runs.map((r) => {
+    const len = Math.hypot(r.b.x - r.a.x, r.b.z - r.a.z);
+    const [ux, uz] = [(r.b.x - r.a.x) / len, (r.b.z - r.a.z) / len];
+    return { ...r, a: meets(r.a) ? r.a : { x: r.a.x - ux * OVER, z: r.a.z - uz * OVER }, b: meets(r.b) ? r.b : { x: r.b.x + ux * OVER, z: r.b.z + uz * OVER } };
+  });
 }

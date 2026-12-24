@@ -1,6 +1,5 @@
 """Fit an unrigged T-pose to the exported figure without moving a single game pivot."""
 import numpy as np
-import gloves
 
 
 def ramp(a, b, x):
@@ -13,9 +12,8 @@ def middle(points):
 
 
 class Fit:
-    def __init__(self, rig, p, grip, player):
-        self.joints = gloves.joints(rig) if player else rig["joints"]
-        self.player = player
+    def __init__(self, rig, p, grip):
+        self.joints = rig["joints"]
         self.rig = rig
         self.j = {b['name']: np.array(b['at']) for b in self.joints}
         self.names = list(self.j)
@@ -38,7 +36,7 @@ class Fit:
         self.ankle = middle(abs(x[(y>.07) & (y<.13)]-self.center))
         self.heel = middle(z[(y>.07) & (y<.13)])
 
-    def place(self, p, panel=None):
+    def place(self, p):
         x,y,z = p.T
         j = self.j
         x = x - self.center
@@ -68,8 +66,6 @@ class Fit:
         put('body',(1-upper)*hip)
         for side, sign in [('L',1), ('R',-1)]:
             share = ramp(-.038,.038,sign*sx)
-            if panel is not None:
-                share += (1-ramp(.399,.455,y))*((panel==sign)-share)
             leg = (1-hip)*(1-upper)*share
             knee = 1-ramp(-.075,.075,sy-j['knee'+side][1])
             boot = 1-ramp(-.005,.06,sy-j['foot'+side][1])
@@ -114,9 +110,6 @@ class Fit:
             put('arm'+side,ramp(.74,1,arm)*(1-elbow))
             put('elbow'+side,arm*(elbow-hand))
             put('hand'+side,arm*hand)
-        if self.player:
-            for side in "RL":
-                gloves.place(side, p, out, w, self, ramp)
         # Correct the small loss at the soles and crown during voxelisation and collapse.
         out[:,1] += (bottom-out[:,1].min())*(1-ramp(.04,.14,y))
         out[:,1] += (top-out[:,1].max())*ramp(.87,.97,y)

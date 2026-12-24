@@ -80,6 +80,7 @@ export function addWave(at: { x: number; z: number }, s: number, time: number): 
 export function writeWaves(time: number): void {
   BLASTS.time = time;
   BLASTS.waves = BLASTS.waves.filter((w) => time - w.t0 < waveLife() && time >= w.t0 - 1);
+  worldUniforms.uBlastCount.value = BLASTS.waves.length;
   const u = worldUniforms.uBlasts.value;
   for (let i = 0; i < BLAST.slots; i++) {
     const w = BLASTS.waves[i];

@@ -16,7 +16,7 @@ import { chunkContent } from '../src/world/chunks';
 import { colliderBounds } from '../src/world/colliders';
 import { houseAddons } from '../src/world/houseAddons';
 import { propColliders } from '../src/world/props';
-import { applyProps, originOf, refOf, siteAt, specProp } from '../src/world/edits/editApply';
+import { applyProps, originOf, propSpec, refOf, siteAt, specProp } from '../src/world/edits/editApply';
 import { editKey, editProblem, propKey, readDataFile, takeExport, writeDataFile } from '../src/world/edits/editFile';
 import { putInForce } from '../src/world/edits/editRefresh';
 import { setActiveEdits } from '../src/world/edits/editStore';
@@ -171,6 +171,22 @@ describe('the working set', () => {
     const touched = touchedChunks([], [{ prop: ref, set: { x: 500 } }]);
     expect(touched).toContain(chunkKey(chunkOf(10), chunkOf(20)));
     expect(touched).toContain(chunkKey(chunkOf(500), chunkOf(20)));
+  });
+
+  it('preserves flora form and tint when duplicating and editing themed arena vegetation', () => {
+    const arena = worldLayout().arenas.find((a) => a.bosses[0] === 'medusa_gorgon')!;
+    const burnt = arena.decor.find((p) => p.kind === 'tree' && p.form && p.tint)!;
+    expect(burnt).toBeDefined();
+    const spec = propSpec(burnt);
+    expect(spec.form).toBe(burnt.form);
+    expect(spec.tint).toEqual(burnt.tint);
+    const dup = specProp(JSON.parse(JSON.stringify(spec)))!;
+    expect(dup.form).toBe(burnt.form);
+    expect(dup.tint).toEqual(burnt.tint);
+    const moved = setProp([{ add: 'dup1', region: 'dunwich', prop: spec }], { add: 'dup1', region: 'dunwich' }, { x: spec.x + 2 });
+    const after = (moved[0] as Extract<WorldEdit, { add: string; prop: unknown }>).prop;
+    expect(after.form).toBe(burnt.form);
+    expect(after.tint).toEqual(burnt.tint);
   });
 });
 

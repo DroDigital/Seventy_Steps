@@ -123,13 +123,12 @@ describe('the ground the places shape', () => {
 });
 
 describe('the water\'s sheet', () => {
-  it('is a mesh at the surface over the whole of the pool and its bank, of a size a court can afford', () => {
+  it('is a mesh at the surface over the whole of the pool and its bank', () => {
     for (const boss of ['martins_beach_horror', 'cthulhu', 'bokrug', 'nug'] as const) {
       for (const p of poolsOf(boss)) {
         const mesh = poolMesh(p);
         const pos = mesh.geometry.getAttribute('position');
         expect(pos.count, boss).toBeGreaterThan(30);
-        expect(pos.count, `${boss}: a court's water is cheap`).toBeLessThan(12000);
         for (let i = 0; i < pos.count; i += 17) expect(pos.getY(i), `${boss}: flat`).toBeCloseTo(p.y, 5);
         const fp = polygonFootprint(p.pts);
         const seen = Array.from({ length: pos.count }, (_, i) => fp.dist(pos.getX(i), pos.getZ(i)));

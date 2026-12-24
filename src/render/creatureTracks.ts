@@ -4,8 +4,9 @@
  * stride, a pressed hollow in an ellipse set along the way it went, with a lip pushed up about it, in the colour of that ground, dithered as the blob shadows are, and
  * fading out in its own time (snow keeps it longest). The investigator's own are round 80's (render/footprints.ts, laid by render/atm/steps.ts), as
  * are their breath and dust (render/breath.ts, footPuffs.ts). A flyer, a spectre, a body in the sea and what is hidden leave none (render/traceless.ts); nor
- * does a room under a roof, nor ground that is not soft. A body whose tale gives its prints (PRINTS.own, 2026-12-12: the Dunwich Horror, unseen
- * or seen) presses its own into any ground: round, sunk deep, fan-lined, in its tar. A ring of the last few hundred.
+ * does a room under a roof, nor ground that is not soft; nor, since 2026-12-23, snow, which is pressed in truth (render/snowPrints.ts). A body whose tale gives
+ * its prints (PRINTS.own, 2026-12-12: the Dunwich Horror, unseen or seen) presses its own into any ground: round, sunk deep, fan-lined, in its tar. A ring of the
+ * last few hundred.
  */
 
 import * as THREE from 'three';
@@ -15,7 +16,9 @@ import { getRegion } from '../data/regions';
 import { SIM, WORLD } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { MODEL_PREFIX } from '../systems/creatures';
+import { createGroundLie, tilt } from './groundLie';
 import { MODEL_STEPS, stepReader } from './models/modelSteps';
+import { snowAt } from './snowPrints';
 import { leavesNone } from './traceless';
 import { worldUniforms } from './worldMaterial';
 
@@ -103,7 +106,7 @@ export function createCreatureTracks(scene: THREE.Scene, g: Game): CreatureTrack
   const laid = Array.from({ length: n }, () => ({ born: 0, life: 0, strength: 0 }));
   const m4 = new THREE.Matrix4();
   const [q, pos, scale] = [new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3()];
-  const up = new THREE.Vector3(0, 1, 0);
+  const lie = createGroundLie(g);
   const tracks = new Map<Entity, { x: number; z: number; side: number }>();
   const contacts = stepReader(); // where a body drawn as its model sets a foot down (models/modelSteps.ts)
   let [next, used] = [0, 0];
@@ -113,7 +116,7 @@ export function createCreatureTracks(scene: THREE.Scene, g: Game): CreatureTrack
     const [along, across] = own ? [own.size, own.size] : [0.26 + 0.6 * radius, 0.15 + 0.3 * radius];
     const off = own ? radius * side : (0.06 + 0.3 * radius) * side;
     const [px, pz] = [x - Math.cos(yaw) * off, z + Math.sin(yaw) * off]; // to the body's right (yaw 0 faces +z) is (-cos, sin)
-    q.setFromAxisAngle(up, yaw);
+    tilt(lie, px, pz, 0.3, yaw, q);
     m4.compose(pos.set(px, g.world.ground(px, pz) + LIFT, pz), q, scale.set(across, 1, along));
     mesh.setMatrixAt(next, m4);
     tints.setXYZ(next, ...(own ? own.tar : soft.tint));
@@ -153,7 +156,7 @@ export function createCreatureTracks(scene: THREE.Scene, g: Game): CreatureTrack
           }
           if (Math.hypot(dx, dz) < stride) continue;
           if (own) for (let k = 0; k < own.feet; k++) lay(x, z, Math.atan2(dx, dz), body.radius * 0.7 * ((k + 0.5) / own.feet * 2 - 1 + 0.15 * track.side), 1, time, soft, own); // (its soles across the lane it goes in)
-          else lay(x, z, Math.atan2(dx, dz), body.radius, track.side, time, soft);
+          else if (!snowAt(g, x, z)) lay(x, z, Math.atan2(dx, dz), body.radius, track.side, time, soft);
           [track.x, track.z, track.side] = [x, z, -track.side];
         }
       }
@@ -161,7 +164,7 @@ export function createCreatureTracks(scene: THREE.Scene, g: Game): CreatureTrack
         for (const s of contacts(time)) {
           const own = ownOf(s.id);
           const soft = ground ?? (own ? HARD : undefined);
-          if (soft && !leavesNone(g, s.id) && Math.hypot(s.x - at.x, s.z - at.z) <= PRINTS.reach) lay(s.x, s.z, s.yaw, own ? 0 : s.radius, 0, time, soft, own);
+          if (soft && !leavesNone(g, s.id) && Math.hypot(s.x - at.x, s.z - at.z) <= PRINTS.reach && (own || !snowAt(g, s.x, s.z))) lay(s.x, s.z, s.yaw, own ? 0 : s.radius, 0, time, soft, own);
         }
       }
       for (const id of tracks.keys()) if (!g.ecs.c.body.has(id)) tracks.delete(id);

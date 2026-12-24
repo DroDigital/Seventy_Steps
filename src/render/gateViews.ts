@@ -50,7 +50,7 @@ export function createGateView(scene: THREE.Scene, g: Game, id: Entity, def: Hid
   const seconds = secondsOf(def);
   const phase = (def.x * 0.37 + def.z * 0.61) % 6.28;
   const away = -(door.out ?? 1); // which way a leaf swings: from the investigator
-  const glowMat = createWorldMaterial({ texture: 'stone', seed: 5, emissive: 0, vertexColors: true });
+  const glowMat = createWorldMaterial({ texture: 'hewn', seed: 5, emissive: 0, vertexColors: true, vertexSnap: false, wake: 1 }); // its runes wake as the investigator nears, and pulse (GLYPH_WAKE)
   const gate = def.minFound;
   let [k, grit, tried] = [layer().open, 0, false];
   let rig: GateRig | null = null;
@@ -66,8 +66,8 @@ export function createGateView(scene: THREE.Scene, g: Game, id: Entity, def: Hid
       const node = new THREE.Group();
       node.position.set(...p.pivot);
       for (const piece of p.pieces) {
-        if (piece.mat === 'leaf' || piece.mat === 'wood' || piece.mat === 'cloth') piece.geo.setAttribute('aSway', new THREE.BufferAttribute(new Float32Array(piece.geo.getAttribute('position').count), 1));
-        node.add(new THREE.Mesh(piece.geo, propMaterial(piece.mat)));
+        if (piece.mat === 'leaf' || piece.mat === 'cloth') piece.geo.setAttribute('aSway', new THREE.BufferAttribute(new Float32Array(piece.geo.getAttribute('position').count), 1));
+        node.add(new THREE.Mesh(piece.geo, propMaterial(piece.mat === 'stone' ? 'hewn' : piece.mat, true)));
       }
       if (p.glow) node.add(new THREE.Mesh(p.glow, glowMat));
       group.add(node);
@@ -112,10 +112,12 @@ export function createGateView(scene: THREE.Scene, g: Game, id: Entity, def: Hid
       const l = layer();
       k += (l.open - k) * Math.min(1, dt * 18);
       if (Math.abs(l.open - k) < 0.002) k = l.open;
-      const awake = gate !== undefined ? (l.shown ? 1 : 0.3 + 0.4 * answered()) : l.shown ? 1 : 0; // the more of its acts are done, the brighter its runes burn
+      // Idle (none of its acts done) is quiet; the more of its acts are done, the brighter its runes burn, to a level that reads.
+      const lit = l.shown ? 1 : gate !== undefined ? answered() : 0;
+      const seen = l.shown || gate !== undefined ? 1 : 0;
       const pulse = 0.5 + 0.5 * Math.sin(now * 1.7 + phase);
       const flare = k > 0 ? Math.sin(Math.PI * clamp01(k / 0.45)) : 0; // the runes flare as it wakes
-      glowMat.uniforms.uEmissive.value = awake * (0.55 + 0.12 * pulse + 0.9 * flare) * (1 - smooth(0.7, 1, k));
+      glowMat.uniforms.uEmissive.value = seen * (0.12 + 0.43 * lit + 0.12 * lit * pulse + 0.9 * flare) * (1 - smooth(0.7, 1, k));
       if (!rig) return;
       const open = (rig.open * Math.PI) / 180;
       const angles: number[] = [];

@@ -64,7 +64,7 @@ describe('the eight behind', () => {
       const away = Math.hypot(s.at.x - arena.x, s.at.z - arena.z);
       expect(away).toBeGreaterThan(arena.radius + 4);
       expect(Math.cos(s.yaw - Math.atan2(arena.x - s.at.x, arena.z - s.at.z))).toBeGreaterThan(0.999);
-      expect(arena.house!.props.filter((p) => p.set?.standsFor === s.of && Math.hypot(p.x - s.at.x, p.z - s.at.z) < 2.5).length, 'priest, mitre, rod and head').toBe(4);
+      expect(arena.house!.props.filter((p) => p.set?.standsFor === s.of && Math.hypot(p.x - s.at.x, p.z - s.at.z) < 2.5).length, 'the Shape in its mitre, its sceptre beside it: one thing (render/lore/shapesAncients.ts)').toBe(1);
     }
     const gaps = seats.slice(1).map((s, i) => Math.hypot(s.at.x - seats[i].at.x, s.at.z - seats[i].at.z));
     expect(gaps.indexOf(Math.max(...gaps))).toBe(3); // (where the ninth is, and nobody on it)

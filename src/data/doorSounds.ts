@@ -26,7 +26,7 @@ export function materialOf(look: DoorLook): DoorMaterial {
     case 'curtain':
       return 'cloth';
     default:
-      return look.tone[0] > 0.8 ? 'lacquer' : look.glow ? 'bronze' : 'oak'; // white-lacquered and gilt, bronze with its green serpent, or oak
+      return look.glow ? 'bronze' : look.tone[0] > 0.55 ? 'lacquer' : 'oak'; // white-lacquered and gilt, bronze with its green serpent, or oak
   }
 }
 

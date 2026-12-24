@@ -123,6 +123,13 @@ function markProps(plan: WayPlan, m: Mark, rng: Rng, blocked?: (p: Prop) => bool
       if (along(plan, p.x, p.z).dist < plan.width / 2 + reach(p) + 0.3) continue; // nor over another reach of the path, where it bends back on itself
       const row = m.mirror ? 0 : sign; // (a mirrored pair, an avenue, ends on both sides at once)
       if (ended.has(row) || (blocked?.(p) && ended.add(row))) continue;
+      if (p.kind === 'set' && !m.piece.lift) { // seat wide waymarks into slopes so downhill edges stay grounded
+        const [s, c] = [Math.sin(p.yaw), Math.cos(p.yaw)];
+        const [w, dd] = [p.w, p.d || p.w];
+        let low = p.y;
+        for (const [lx, lz] of [[w, dd], [-w, dd], [w, -dd], [-w, -dd]] as const) low = Math.min(low, surface(p.x + lx * c + lz * s, p.z - lx * s + lz * c));
+        p.y -= Math.min(p.y - low, Math.min(p.h * 0.3, 0.85));
+      }
       out.push(p);
     }
   }

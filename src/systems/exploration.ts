@@ -7,7 +7,7 @@
 import type { XZ } from '../core/geom';
 import { REGIONS, type RegionDef } from '../data/regions';
 import { EXPLORE } from '../data/tuning';
-import { regionAt, regionRect } from '../world/worldMap';
+import { nearestLand, regionAt, regionRect } from '../world/worldMap';
 import type { Game } from './components';
 
 /** Seen cells by region: one byte a cell, row by row from the region's south-west corner. */
@@ -35,11 +35,13 @@ function cellsFor(ex: Explored, r: RegionDef): Uint8Array {
   return a;
 }
 
-/** Whether the ground at (x, z) has been seen. */
+/** Whether the ground at (x, z) has been seen: past the land's border, whether the land its coast is of has (2026-12-22). */
 export function isExplored(ex: Explored, x: number, z: number): boolean {
-  const r = regionAt(x, z);
-  const i = r ? cellAt(r, x, z) : -1;
-  return i >= 0 && (ex.get(r!.id)?.[i] ?? 0) > 0;
+  const land = nearestLand(x, z);
+  if (!land) return false;
+  const rc = regionRect(land.region);
+  const i = cellAt(land.region, Math.min(land.x, rc.x1 - 1), Math.min(land.z, rc.z1 - 1));
+  return (ex.get(land.region.id)?.[i] ?? 0) > 0;
 }
 
 /** Marks every cell whose centre lies within `radius` of `at` as seen; the regions that gained any. */
@@ -112,4 +114,19 @@ export function unpackExplored(o: Record<string, string> | undefined): Explored 
     for (let i = 0; i < cells.length; i++) cells[i] = (raw.charCodeAt(i >> 3) >> (i & 7)) & 1;
   }
   return ex;
+}
+
+/** Adds every cell seen in `from` into `into`, preserving what `into` already holds. */
+export function mergeExplored(into: Explored, from: Explored): void {
+  for (const r of REGIONS) {
+    const src = from.get(r.id);
+    if (!src) continue;
+    const dst = cellsFor(into, r);
+    for (let i = 0; i < dst.length && i < src.length; i++) if (src[i]) dst[i] = 1;
+  }
+}
+
+/** Marks every cell of region `r` as seen. */
+export function revealRegion(ex: Explored, r: RegionDef): void {
+  cellsFor(ex, r).fill(1);
 }

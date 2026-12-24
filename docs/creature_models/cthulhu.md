@@ -364,7 +364,7 @@ the game's own camera, close to him, his head and the whole of his arms are abov
 his longer warnings are read from the feet, the shins and the marks on the ground is for a player to say. The frame's cost I know by count
 alone (at most 141 draw calls
 and some 620,000 triangles with him, his two star-spawn and the *Alert* in the court; the spec allows 150 calls); I have no graphics card to time it on. The water he sinks into hardly reads as water under the court's mist. It is the same
-flood four other fights stand in, and I left it as it was. (Mended with the boats, 2026-12-23: `render/floodWater.ts`.)
+flood four other fights stand in, and I left it as it was. (Mended with the boats, 2026-12-23; since 2026-12-24 it is the look of every water, `render/waterSheet.ts`, docs/WATER.md.)
 
 ## Proof sheets (in the running game)
 

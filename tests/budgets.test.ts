@@ -1,4 +1,4 @@
-/** Phase 6 performance pass: the spec §2 budgets that can be checked without a GPU. */
+/** Phase 6 performance pass: what the engine itself keeps (a colossus batched into three draws, the creatures awake, the fog before the far plane). 2026-12-12: the spec has no budgets; nothing here caps what may be authored. */
 
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
@@ -17,7 +17,8 @@ const draws = (root: THREE.Object3D): number => {
   return n;
 };
 
-describe('draw calls (at most 150 a frame)', () => {
+describe('draw calls', () => {
+  // (a frame's whole count takes a renderer: F3 or `?perf`, and tools/boss_shots.mjs --info, measure it; what can be counted without one is here)
   it('every colossus draws in at most three calls, however many segments it has', () => {
     const looks = ENTITIES.flatMap((d) => [d, ...[d.eldritchVariant, d.bossVariant].filter((o) => o !== undefined).map((o) => applyOverride(d, o))]);
     const colossi = looks.filter((d) => d.assembly);

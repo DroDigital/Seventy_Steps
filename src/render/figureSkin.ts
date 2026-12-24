@@ -12,6 +12,7 @@
 
 import * as THREE from 'three';
 import type { HandPoses } from './figureGrip';
+import type { CoatRig } from './playerBody';
 import { fittedSkin } from './figureModels';
 import { attachBones } from './figureBones';
 import { HUMAN_BLENDS, type JointBlend, type PlacedBlend } from './figureJoints';
@@ -25,7 +26,11 @@ export interface FigureSkin {
   fitted?: boolean;
   grip?: () => void;
   hands?: HandPoses;
-  release?: number; // signed distance from the investigator’s flask release, in clip frames
+  breathing?: number; // effort at the collar and spine
+  gaze?: THREE.Vector2;
+  blink?: number; // fitted investigator, 0 open to 1 shut
+  coat?: CoatRig; // the investigator's coat below the belt: where its cloth hangs now (playerBody.ts)
+  release?: number; // signed distance from the investigator’s off-hand release, in clip frames
   mesh: THREE.Mesh & { skin?: FigureSkin }; // (it names its skin: how a tool finds the figures' skins in a scene, to draw the parts in their place and compare)
   root: THREE.Object3D;
   names: readonly string[]; // the figure's joints, then the two made at each joint that swings (figureJoints.ts)

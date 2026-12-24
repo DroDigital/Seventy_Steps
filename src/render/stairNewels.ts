@@ -16,6 +16,7 @@ import { ABYSS, stepTop } from '../world/abyssStair';
 import { roomPoint, type DungeonLayout, type RoomLayout } from '../world/dungeonKit';
 import { stepsOf } from '../world/dungeonParts';
 import type { Dressed } from './dungeonDressing';
+import { bowlFire, fireLight } from './fireSpot';
 import { box, tint, worldUv } from './meshKit';
 import { scaleRgb, type Rgb } from './palette';
 
@@ -36,7 +37,8 @@ function newel(r: RoomLayout, u: number, v: number, y: number, c: Rgb, lit: bool
   const top = y + h + 0.14;
   const bowl = tint(new THREE.CylinderGeometry(BOWL.r, BOWL.foot, BOWL.h, 8).translate(p.x, top + BOWL.h / 2, p.z), scaleRgb(c, 0.75));
   geos.push(bowl.index ? bowl.toNonIndexed() : bowl);
-  lights.push({ kind: 'glow', kit, light: { x: p.x, y: top + BOWL.h + 0.35, z: p.z, kind: 'fire' } });
+  const fire = bowlFire('fire', [p.x, top + BOWL.h, p.z], BOWL.r * 0.92); // (2026-12-23: its coals level with the rim; they had lain ten centimetres down in the bowl's own stone, seen by no one)
+  lights.push({ kind: 'glow', kit, light: { x: p.x, y: fire.at[1], z: p.z, kind: 'fire', ...fireLight(fire) } });
 }
 
 /** Which of a flight's newel fires burn (round 120): its middle row's newel on `side` and both pylons on the seventy steps; one pylon, on `side`, down the first half; one on every other flight below. */

@@ -1,7 +1,8 @@
 /**
  * A skinned figure's joints as they fold (2026-12-06, Phase 6c): the rings laid into the parts (render/figureSlice.ts) change nothing of
  * their shape, and a folded elbow or knee stays closed: the upper ring of the forearm and of the shin lies on the sleeve and the thigh,
- * where the rigid parts' rings stood off them.
+ * where the rigid parts' rings stood off them. (2026-12-24: the investigator's here are what stands in for him where the body he has had since
+ * 2026-12-22 cannot be read: its coarsest level cut at the joints, whose rings are not level: tests/figureSkin.test.ts.)
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
@@ -74,9 +75,10 @@ function toTriangle(p: THREE.Vector3, tri: THREE.Triangle, scratch: THREE.Vector
 /**
  * How far each point of the upper ring of the part on `child` stands from the surface of the part on `parent` (metres), in the order the
  * skin has them: as the skin carries them, or as rigid parts would. Of the ring's `outer` half only, front (1) or back (-1): the outside of
- * the fold, where a rigid joint gapes (inside it the two shells crease into one another, and nothing shows).
+ * the fold, where a rigid joint gapes (inside it the two shells crease into one another, and nothing shows). `deep`: how far below its
+ * highest point the ring is read, metres.
  */
-function ringGaps(f: Figure, child: string, parent: string, rigid: boolean, outer: 1 | -1): number[] {
+function ringGaps(f: Figure, child: string, parent: string, rigid: boolean, outer: 1 | -1, deep: number): number[] {
   const s = f.skin as FigureSkin;
   const bones = bonesNow(s);
   const [p, ix, w] = ['position', 'aSkinIndex', 'aSkinWeight'].map((n) => s.mesh.geometry.getAttribute(n) as THREE.BufferAttribute);
@@ -91,11 +93,12 @@ function ringGaps(f: Figure, child: string, parent: string, rigid: boolean, oute
   const blend = s.blends.find((b) => b.child === child)!;
   let top = -Infinity; // the child's ring nearest its parent: its points highest up the limb at rest
   const along = (i: number): number => -((p.getX(i) - blend.pivot[0]) * blend.line[0] + (p.getY(i) - blend.pivot[1]) * blend.line[1] + (p.getZ(i) - blend.pivot[2]) * blend.line[2]);
-  for (let i = 0; i < s.own.length; i++) if (s.own[i] === ci) top = Math.max(top, along(i));
+  const mine = (i: number): boolean => s.own[i] === ci && (p.getZ(i) - blend.pivot[2]) * outer >= 0;
+  for (let i = 0; i < s.own.length; i++) if (mine(i)) top = Math.max(top, along(i));
   const out: number[] = [];
   const scratch = new THREE.Vector3();
   for (let i = 0; i < s.own.length; i++) {
-    if (s.own[i] !== ci || along(i) < top - 1e-4 || (p.getZ(i) - blend.pivot[2]) * outer < 0) continue;
+    if (!mine(i) || along(i) < top - deep) continue;
     const here = at(i);
     out.push(Math.min(...tris.map((t) => toTriangle(here, t, scratch))));
   }
@@ -103,20 +106,21 @@ function ringGaps(f: Figure, child: string, parent: string, rigid: boolean, oute
 }
 
 describe('a folded joint stays closed (render/figureSkin.ts)', () => {
-  const cases: [string, string, string, string, 1 | -1, (f: Figure, a: number) => void][] = [
-    ['player', 'the investigator’s elbow', 'elbowR', 'armR', -1, (f, a) => void (f.elbowR.rotation.x = -a)],
-    ['player', 'the investigator’s knee', 'kneeL', 'legL', 1, (f, a) => void (f.kneeL.rotation.x = a)],
-    ['npc:peaslee', 'a person’s elbow', 'elbowL', 'armL', -1, (f, a) => void (f.elbowL.rotation.x = -a)],
-    ['npc:morgan', 'a person’s knee', 'kneeR', 'legR', 1, (f, a) => void (f.kneeR.rotation.x = a)],
+  const LEVEL = 1e-4;
+  const cases: [string, string, string, string, 1 | -1, (f: Figure, a: number) => void, deep: number, least: number][] = [
+    ['player', 'the investigator’s elbow', 'elbowR', 'armR', -1, (f, a) => void (f.elbowR.rotation.x = -a), 0.015, 5],
+    ['player', 'the investigator’s knee', 'kneeL', 'legL', 1, (f, a) => void (f.kneeL.rotation.x = a), 0.015, 1], // (his stand-in's shin comes to one point before the knee)
+    ['npc:peaslee', 'a person’s elbow', 'elbowL', 'armL', -1, (f, a) => void (f.elbowL.rotation.x = -a), LEVEL, 5],
+    ['npc:morgan', 'a person’s knee', 'kneeR', 'legR', 1, (f, a) => void (f.kneeR.rotation.x = a), LEVEL, 5],
   ];
-  for (const [id, name, child, parent, outer, fold] of cases) {
+  for (const [id, name, child, parent, outer, fold, deep, least] of cases) {
     it(`${name}: at 90 and at 140 degrees its upper ring is within 12 mm of where it lay on the part above at rest, nearer than the rigid ring`, () => {
-      const rest = ringGaps(buildFigure(id), child, parent, false, outer); // (at rest the ring lies a little inside the part above: the shells overlap)
-      expect(rest.length).toBeGreaterThan(4);
+      const rest = ringGaps(buildFigure(id), child, parent, false, outer, deep); // (at rest the ring lies a little inside the part above: the shells overlap)
+      expect(rest.length).toBeGreaterThanOrEqual(least);
       for (const degrees of [90, 140]) {
         const f = buildFigure(id);
         fold(f, (degrees * Math.PI) / 180);
-        const moved = (rigid: boolean): number => Math.max(...ringGaps(f, child, parent, rigid, outer).map((d, i) => Math.abs(d - rest[i])));
+        const moved = (rigid: boolean): number => Math.max(...ringGaps(f, child, parent, rigid, outer, deep).map((d, i) => Math.abs(d - rest[i])));
         const [skin, rigid] = [moved(false), moved(true)];
         console.log(`${name} at ${degrees}: the ring is ${(skin * 1000).toFixed(1)} mm from where it lay as skin, ${(rigid * 1000).toFixed(1)} mm as rigid parts`);
         expect(skin, `${name} at ${degrees}`).toBeLessThan(0.012);

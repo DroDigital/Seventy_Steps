@@ -13,11 +13,13 @@ import { SIGIL } from '../data/tuning';
 import { signPlace } from '../systems/checkpoints';
 import type { Game } from '../systems/components';
 import { PLINTH, SHRINE } from '../world/shrine';
+import { ADDED } from './blend';
+import { kindle, standFire } from './looseFires';
 import { BASE, mixRgb, type Rgb } from './palette';
 import { casting } from './moonShadow';
 import type { Particles } from './particles';
 import { SPACE_GLSL } from './shaders/world';
-import { GLOW_REACH, shrineGeometry } from './signMeshes';
+import { CANDLE_WICKS, GLOW_REACH, shrineGeometry } from './signMeshes';
 import type { WorldLights } from './worldLights';
 import { createWorldMaterial, worldUniforms } from './worldMaterial';
 
@@ -30,9 +32,11 @@ const EDGE: Rgb = [0.62, 0.22, 1]; // the glow's rim, Cosmic Purple brightened
 const CORE: Rgb = BASE.bone; // its heart
 /** The model an Elder Sign's entity carries (checkpoints.ts): drawn here, not as a figure. */
 export const SHRINE_MODEL = 'elderSign';
-const LIGHT_KEY = -1; // the world lights' key for the lit signs (chunk keys are never negative)
+const LIGHT_KEY = Symbol('Elder Signs'); // numeric keys belong to chunks and sites, including -1 for the first dungeon
 const GLYPH_MID = PLINTH + 1.3; // about the middle of the carved sign
 const [RING_IN, RING_OUT] = SHRINE.runes;
+/** Its candles: how far off their flames are drawn, and the light they give; a flame's height; where that light stands, out before the stone and up; its share of a lamp's. */
+const CANDLE = { seen: 45, lights: 26, flame: 0.13, out: 0.8, high: PLINTH + 0.4, power: 0.3 };
 
 const GLOW_VERT = /* glsl */ `
 ${SPACE_GLSL}
@@ -106,7 +110,7 @@ function glowMaterial(mode: number): THREE.ShaderMaterial {
     },
     vertexShader: GLOW_VERT,
     fragmentShader: GLOW_FRAG,
-    blending: THREE.AdditiveBlending,
+    ...ADDED,
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
@@ -123,7 +127,7 @@ interface View {
   glow: THREE.ShaderMaterial;
   runes: THREE.Mesh;
   wave: THREE.Mesh;
-  flames: THREE.Mesh;
+  wicks: THREE.Vector3[]; // where its candles' flames stand
   lit: number; // 0 dark .. 1 glowing
   flare: { at: number; k: number } | null; // `at` NaN: it starts at the next drawn frame
   motes: number; // owed, fractional
@@ -133,7 +137,7 @@ interface View {
 const rand = (a: number, b: number): number => a + (b - a) * Math.random();
 
 export function createSignViews(scene: THREE.Scene, g: Game, particles: Particles, lights: WorldLights): SignViews {
-  const stone = createWorldMaterial({ texture: 'rock', seed: 5, vertexColors: true, vary: 0.4, nearFade: true });
+  const stone = createWorldMaterial({ texture: 'starstone', seed: 5, vertexColors: true, vary: 0.4, nearFade: true });
   const wax = createWorldMaterial({ texture: 'cloth', vertexColors: true, neutralCloth: true });
   const views = new Map<Entity, View>();
   const bySign = new Map<string, View>();
@@ -145,13 +149,13 @@ export function createSignViews(scene: THREE.Scene, g: Game, particles: Particle
     root.position.set(tr.pos.x, tr.pos.y, tr.pos.z);
     root.rotation.y = tr.yaw;
     const geo = shrineGeometry(signPlace(sign)?.stones); // the lesser stones its room leaves standing
-    const glyph = createWorldMaterial({ texture: 'rock', seed: 5, vertexColors: true, nearFade: true });
+    const glyph = createWorldMaterial({ texture: 'hewn', seed: 5, vertexColors: true, nearFade: true });
     const glow = glowMaterial(0);
-    const flameMat = createWorldMaterial({ texture: 'cloth', emissive: 1, vertexColors: true });
-    const [runes, wave, flames] = [new THREE.Mesh(geo.runes, glowMaterial(1)), new THREE.Mesh(geo.runes, glowMaterial(2)), new THREE.Mesh(geo.flames, flameMat)];
-    root.add(casting(new THREE.Mesh(geo.stone, stone)), new THREE.Mesh(geo.glyph, glyph), new THREE.Mesh(geo.glow, glow), new THREE.Mesh(geo.wax, wax), runes, wave, flames);
+    const [runes, wave] = [new THREE.Mesh(geo.runes, glowMaterial(1)), new THREE.Mesh(geo.runes, glowMaterial(2))];
+    root.add(casting(new THREE.Mesh(geo.stone, stone)), new THREE.Mesh(geo.glyph, glyph), new THREE.Mesh(geo.glow, glow), new THREE.Mesh(geo.wax, wax), runes, wave);
     scene.add(root);
-    return { sign, root, glyph, glow, runes, wave, flames, lit: 0, flare: null, motes: 0, phase: Math.random() * 6 };
+    root.updateMatrixWorld();
+    return { sign, root, glyph, glow, runes, wave, wicks: CANDLE_WICKS.map((w) => root.localToWorld(new THREE.Vector3(...w))), lit: 0, flare: null, motes: 0, phase: Math.random() * 6 };
   }
 
   function sync(): void {
@@ -204,6 +208,14 @@ export function createSignViews(scene: THREE.Scene, g: Game, particles: Particle
     litCount = spots.length;
   }
 
+  /** Its candles: a flame on each wick, and a hand's breadth of warm light on their step (the picture's alone, `kindle`: what mends the mind there is the sign's own light). */
+  function candles(v: View, far: number): void {
+    const up = far < CANDLE.seen ? Math.min(1, Math.max(0, v.lit * 2 - 0.6)) : 0; // (they take as it wakes, a little after its carving)
+    if (up > 0) v.wicks.forEach((w, i) => standFire(w.x, w.y, w.z, CANDLE.flame * up * (0.88 + 0.08 * i), { form: 'wick', own: (v.phase * 0.17 + i * 0.29) % 1 }));
+    const { position: p, rotation: r } = v.root;
+    kindle(v, up > 0 && far < CANDLE.lights ? { x: p.x + Math.sin(r.y) * CANDLE.out, y: p.y + CANDLE.high, z: p.z + Math.cos(r.y) * CANDLE.out, kind: 'lamp', flame: 0, haloGain: 0, power: CANDLE.power * up, slight: true } : null);
+  }
+
   return {
     update(time, eye) {
       sync();
@@ -236,9 +248,8 @@ export function createSignViews(scene: THREE.Scene, g: Game, particles: Particle
         runes.uniforms.uGlow.value = v.lit * (0.75 + 0.25 * breath) + boost;
         v.runes.visible = runes.uniforms.uGlow.value > 0.005;
         v.runes.rotation.y = time * SIGIL.turn;
-        v.flames.visible = v.lit > 0.5;
-        (v.flames.material as THREE.ShaderMaterial).uniforms.uEmissive.value = 0.78 + 0.22 * Math.random();
         const p = v.root.position;
+        candles(v, p.distanceTo(eye));
         if (v.lit < 0.5 || p.distanceTo(eye) > SIGIL.moteReach) continue;
         v.motes += dt * SIGIL.motes;
         while (v.motes >= 1) mote(p, v);

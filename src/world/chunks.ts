@@ -1,10 +1,12 @@
 /**
  * Chunk content (spec §3D): a chunk's share of its region's plan (regionPlan.ts: roads, towns,
  * features, scattered props and posted foes) and of the fixed sites (placements.ts), with the
- * colliders of both. Deterministic; cached until the streamer forgets the chunk. Pure: no Three.js.
+ * colliders of both; past the land's border, what lies on its coast (coastPlan.ts). Deterministic; cached until the streamer
+ * forgets the chunk. Pure: no Three.js.
  */
 
 import type { RegionDef } from '../data/regions';
+import { coastPlan } from './coastPlan';
 import type { Collider } from './colliders';
 import { worldLayout, type SpawnPoint } from './placements';
 import type { Prop } from './props';
@@ -17,6 +19,7 @@ export interface ChunkContent {
   cx: number;
   cz: number;
   region: RegionDef | undefined;
+  coast: RegionDef | undefined; // past the land's border: the realm whose coast lies in it (2026-12-22)
   props: Prop[];
   colliders: Collider[]; // the props' and the fixed sites'
   spawns: SpawnPoint[]; // posted foes and fixed sites
@@ -38,18 +41,30 @@ function roadsOver(cx: number, cz: number, key: number): readonly RoadSeg[] {
   return out;
 }
 
+/** The realms whose land a chunk past the border lies beside: what any of them stands out there is in its plan. */
+function landsBeside(cx: number, cz: number): RegionDef[] {
+  const out = new Set<RegionDef>();
+  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+    const r = regionOfChunk(cx + a, cz + b);
+    if (r) out.add(r);
+  }
+  return [...out];
+}
+
 function generate(cx: number, cz: number): ChunkContent {
   const region = regionOfChunk(cx, cz);
   const st = worldLayout().chunk(cx, cz);
   const key = chunkKey(cx, cz);
-  const plan = region ? regionPlan(region) : undefined;
+  const shore = region ? null : coastPlan(cx, cz);
+  const plans = (region ? [region] : shore ? landsBeside(cx, cz) : []).map((r) => regionPlan(r)); // (past the border too: a harbour's pier, a secret by the water)
   return {
     cx,
     cz,
     region,
-    props: plan?.props.get(key) ?? [],
-    colliders: [...st.colliders, ...(plan?.colliders.get(key) ?? [])],
-    spawns: [...st.spawns, ...(plan?.spawns.get(key) ?? [])],
+    coast: shore?.realm,
+    props: [...plans.flatMap((p) => p.props.get(key) ?? []), ...(shore?.props ?? [])],
+    colliders: [...st.colliders, ...plans.flatMap((p) => p.colliders.get(key) ?? []), ...(shore?.colliders ?? [])],
+    spawns: [...st.spawns, ...plans.flatMap((p) => p.spawns.get(key) ?? [])],
     roads: roadsOver(cx, cz, key),
   };
 }

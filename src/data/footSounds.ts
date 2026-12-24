@@ -3,10 +3,12 @@
  * stood for snow, sand, mud, leaves, grass and the flesh of Yuggoth; boards a library or a townhouse is floored with played the stone's.
  * Each ground now adds a short recipe to the recorded step (the recording carries the weight, the recipe the character), the recorded step
  * itself takes the ground's `FEEL`, and the body has its coat, its satchel and its breath (round 83: and no lantern's bail). Same layers as data/sounds.ts,
- * each under the level of a footfall (tests/footSounds.test.ts keeps them in it). Data only.
+ * each under the level of a footfall (tests/footSounds.test.ts keeps them in it). 2026-12-12: leaves, snow, sand, gravel, mud and boards
+ * have recordings of their own instead (`OWN_STEPS`); grass, flesh and rot keep the recipe. Data only.
  */
 
 import type { GroundKind } from '../world/groundKind';
+import type { SampleSetId } from './samples';
 import { noise, tone, type Layer, type Sound } from './sounds';
 
 /** A recipe at `k` of the level it was written at. */
@@ -60,34 +62,25 @@ export const STEP_VOICE = {
   backstep: 0.75, // a backstep's two scuffs (round 80: 0.8; round 83: 0.5)
 } as const;
 
-/** The recipe laid over the recorded step on each ground (the others keep the recording as it was: stone, road, slab, the sea). 0.08 to 0.25 s. Round 83: snow, sand, leaves and gravel, whose bright grains were the loudest part of their step, are trimmed to sit under it (0.35, 0.5, 0.45 and 0.9 to 0.22, 0.24, 0.2 and 0.65). */
+/**
+ * The grounds with a recording of their own (2026-12-12, tools/step_sounds.py: leaves, snow, sand, gravel, mud and boards, CC0, one pair of
+ * boots). They had the dirt's recording (boards the stone's) taken softer and duller with a recipe made in code over it, and the code did
+ * not sound like the ground: the leaves' six even ticks over 3.8 kHz were a cricket's chirp at every step. The recording is the whole step.
+ */
+export const OWN_STEPS: Readonly<Partial<Record<GroundKind, SampleSetId>>> = { leaves: 'stepLeaves', snow: 'stepSnow', sand: 'stepSand', gravel: 'stepGravel', mud: 'stepMud', boards: 'stepBoards' };
+
+/** The recipe laid over the recorded step on the grounds that have none of their own (the others keep the recording as it was: stone, road, slab, the sea, and those of `OWN_STEPS`). 0.08 to 0.25 s. */
 export const STEP_LAYERS: Partial<Record<GroundKind, Sound>> = {
-  // Snow: three grains of crust giving way, a squeak of one grain on another.
-  snow: trim([noise('highpass', 2800, 0.06, 0.6, { q: 0.7 }), noise('bandpass', 3700, 0.05, 0.5, { at: 0.04, q: 2 }), noise('highpass', 2300, 0.06, 0.4, { at: 0.085 }), tone('sine', 1900, 0.1, 0.07, { at: 0.02, to: 2450, vibrato: [14, 30] })], 0.22),
-  sand: trim([noise('bandpass', 3000, 0.2, 0.38, { to: 2100, q: 0.7, attack: 0.07 }), noise('lowpass', 600, 0.1, 0.25, { attack: 0.02 })], 0.24),
-  gravel: trim([...[0, 0.025, 0.052, 0.082, 0.115].map((at, k) => noise('bandpass', 1300 + 560 * ((k * 3) % 5), 0.022, 0.55, { at, q: 3 })), noise('lowpass', 520, 0.1, 0.3)], 0.65),
-  leaves: trim([...[0, 0.03, 0.058, 0.1, 0.13, 0.17].map((at, k) => noise('highpass', 3800 + 450 * ((k * 2) % 4), 0.02, 0.45, { at, attack: 0.002 })), noise('bandpass', 2200, 0.2, 0.3, { to: 1400, q: 0.9, attack: 0.05 })], 0.2),
   grass: trim([noise('bandpass', 2400, 0.16, 0.34, { to: 1500, q: 0.8, attack: 0.05 }), tone('sine', 92, 0.1, 0.22, { to: 70, attack: 0.01 })], 0.55),
-  mud: trim([tone('sine', 180, 0.12, 0.3, { to: 72, attack: 0.008 }), noise('lowpass', 620, 0.16, 0.45, { to: 260, attack: 0.01 }), tone('sine', 90, 0.1, 0.13, { at: 0.12, to: 210, attack: 0.02 }), noise('bandpass', 700, 0.08, 0.2, { at: 0.12, to: 1400, q: 2 })], 0.6),
-  boards: trim([tone('sine', 135, 0.14, 0.4, { to: 92, attack: 0.004 }), noise('bandpass', 900, 0.07, 0.34, { q: 2.2 }), tone('triangle', 610, 0.05, 0.07, { at: 0.01, to: 480 })], 0.5),
   flesh: trim([noise('lowpass', 950, 0.09, 0.55, { to: 380, attack: 0.005 }), tone('sine', 92, 0.16, 0.32, { to: 58, attack: 0.008 }), tone('sine', 70, 0.09, 0.12, { at: 0.14, to: 150, attack: 0.02 })], 0.55),
   rot: trim([tone('sine', 150, 0.12, 0.28, { to: 62, attack: 0.008 }), noise('lowpass', 520, 0.15, 0.4, { to: 220, attack: 0.01 }), noise('bandpass', 600, 0.07, 0.18, { at: 0.11, to: 1200, q: 2 })], 0.65),
 };
 /** The creak a board gives now and then (one step in seven). */
 export const BOARD_CREAK: Sound = [tone('sawtooth', 215, 0.26, 0.3, { to: 190, attack: 0.04, vibrato: [7, 55], filter: { type: 'bandpass', hz: 780, q: 3 } }), noise('bandpass', 1500, 0.2, 0.14, { q: 6, attack: 0.05 })];
 
-/**
- * How the recorded step is taken on each ground: its level against a dirt step's, its pitch, and the high end closed (Hz). Snow and sand are
- * soft and dull under the recipe's grit; boards and flesh are a different body than the stone and the dirt they were recorded on.
- */
+/** How the dirt's recording is taken on a ground with a recipe and none of its own: its level against a dirt step's, its pitch, and the high end closed (Hz). Flesh and rot are a different body than the dirt it was recorded on. */
 export const FEEL: Partial<Record<GroundKind, { gain: number; pitch: number; lowpass?: number }>> = {
-  snow: { gain: 0.55, pitch: 0.95, lowpass: 2400 },
-  sand: { gain: 0.5, pitch: 0.92, lowpass: 2600 },
-  mud: { gain: 0.6, pitch: 0.84, lowpass: 1800 },
   grass: { gain: 0.72, pitch: 0.96, lowpass: 3400 },
-  leaves: { gain: 0.5, pitch: 1.04 },
-  gravel: { gain: 0.8, pitch: 1.06 },
-  boards: { gain: 0.5, pitch: 0.88, lowpass: 3200 },
   flesh: { gain: 0.55, pitch: 0.78, lowpass: 1500 },
   rot: { gain: 0.6, pitch: 0.82, lowpass: 1700 },
 };

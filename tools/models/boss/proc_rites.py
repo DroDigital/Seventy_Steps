@@ -3,7 +3,7 @@ the summit of the Other Gods; a raft of pipes, a drum and a gallows of chimes fo
 an Elder Thing's barrel and a five-pointed stele for the Ancient Ones. Same frame and rules as proc.py. Offline only; their licence is this repository's."""
 import math
 import sources as S
-from proc import Shape, box, lathe, ellipsoid, loft, STONE, IRON, BONE
+from proc import Shape, box, circle, lathe, ellipsoid, loft, STONE, IRON, BONE
 
 PALE = (0.5, 0.49, 0.56)
 WOOD = (0.3, 0.24, 0.2)
@@ -95,15 +95,13 @@ def chimes(height=6.0, width=4.0, **_):
 def armillary(radius=3.0, **_):
     """Rings of light turned about one another on a stone foot and a thin stem, a sphere of light at their middle."""
     s = Shape()
-    cy, n = radius + 0.9, 16
+    cy, n = radius + 0.9, 72
     box(s, 1.2, 0.5, 1.2, col=STONE, taper=0.7)
-    loft(s, [(0, 0.5, 0), (0, cy - radius * 0.3, 0)], [0.15, 0.1], sides=5, col=IRON, cls=S.METAL)
+    loft(s, [(0, 0.5, 0), (0, cy - radius * 0.3, 0)], [0.15, 0.1], sides=10, col=IRON, cls=S.METAL)
     for a in (0.0, math.pi / 3, 2 * math.pi / 3):
-        ring = [(math.cos(2 * math.pi * i / n) * radius * math.cos(a), cy + math.sin(2 * math.pi * i / n) * radius, -math.cos(2 * math.pi * i / n) * radius * math.sin(a)) for i in range(n)]
-        loft(s, ring + [ring[0]], [0.12] * (n + 1), sides=5, col=(0.7, 0.72, 0.95), cls=S.GLOW)
-    flat = [(math.cos(2 * math.pi * i / n) * radius * 0.75, cy, math.sin(2 * math.pi * i / n) * radius * 0.75) for i in range(n)]
-    loft(s, flat + [flat[0]], [0.1] * (n + 1), sides=5, col=(0.78, 0.7, 1.0), cls=S.GLOW)
-    ellipsoid(s, (0, cy, 0), (0.5, 0.5, 0.5), 4, 8, (0.9, 0.92, 1.0), S.GLOW)
+        loft(s, circle(radius, n, lambda c, h: (c * math.cos(a), cy + h, -c * math.sin(a))), [0.12] * n, sides=8, col=(0.7, 0.72, 0.95), cls=S.GLOW, closed=True)
+    loft(s, circle(radius * 0.75, n, lambda c, h: (c, cy, h)), [0.1] * n, sides=8, col=(0.78, 0.7, 1.0), cls=S.GLOW, closed=True)
+    ellipsoid(s, (0, cy, 0), (0.5, 0.5, 0.5), 14, 24, (0.9, 0.92, 1.0), S.GLOW)
     return s.out(55, 0.03)
 
 def globes(radius=1.4, **_):
@@ -112,18 +110,18 @@ def globes(radius=1.4, **_):
     spec = [(0, 1.0, 0, 1.0), (1.15, 0.8, 0.3, 0.62), (-0.9, 0.7, 0.8, 0.55), (0.1, 2.0, -0.2, 0.7), (-0.6, 1.7, -0.9, 0.5), (0.7, 1.9, 0.9, 0.46), (1.5, 1.6, -0.7, 0.4)]
     cols = [(0.8, 0.84, 1.0), (0.9, 0.75, 1.0), (0.7, 0.9, 0.95), (0.85, 0.8, 1.0), (0.95, 0.8, 0.9), (0.75, 0.85, 1.0), (0.8, 0.95, 0.9)]
     for (x, y, z, r), c in zip(spec, cols):
-        ellipsoid(s, (x * radius, y * radius, z * radius), (r * radius,) * 3, 5, 8, c, S.GLOW)
+        ellipsoid(s, (x * radius, y * radius, z * radius), (r * radius,) * 3, 18, 32, c, S.GLOW)
     return s.out(57, 0.04)
 
 def helix(height=10.0, radius=0.9, **_):
     """Two strands of crystal wound about each other round a pale core, standing on a stone foot."""
     s = Shape()
     box(s, radius * 3, 0.4, radius * 3, col=STONE, taper=0.8)
-    loft(s, [(0, 0.4, 0), (0, height, 0)], [radius * 0.3, radius * 0.2], sides=6, col=PALE, cls=S.SLAB)
-    n = 18
+    loft(s, [(0, 0.4, 0), (0, height, 0)], [radius * 0.3, radius * 0.2], sides=14, col=PALE, cls=S.SLAB)
+    n = 96
     for ph, col in ((0.0, (0.75, 0.8, 1.0)), (math.pi, (0.85, 0.72, 1.0))):
         path = [(math.cos(ph + 4 * math.pi * i / n) * radius, 0.4 + (height - 0.4) * i / n, math.sin(ph + 4 * math.pi * i / n) * radius) for i in range(n + 1)]
-        loft(s, path, [radius * 0.26 * (1 - 0.6 * i / n) for i in range(n + 1)], sides=5, col=col, cls=S.GLOW)
+        loft(s, path, [radius * 0.26 * (1 - 0.6 * i / n) for i in range(n + 1)], sides=10, col=col, cls=S.GLOW)
     return s.out(59, 0.03)
 
 def shard(height=6.0, **_):
@@ -160,8 +158,24 @@ def _prism(s, poly, y, t, col, cls):
         tris += [((a[0], a[1] + y, -t), (b[0], b[1] + y, -t), (b[0], b[1] + y, t)), ((a[0], a[1] + y, -t), (b[0], b[1] + y, t), (a[0], a[1] + y, t))]
     s.part(tris, (cx, cy + y, 0), col, cls)
 
+def _gem(s, poly, y, z0, z1, cut):
+    """A cut stone let into a face of the xy plane and into the back of it: `poly` its girdle at z0, its table the same drawn in by `cut` at z1, and between them three facets a side, each giving back the light in its own strength."""
+    cx, cy = sum(p[0] for p in poly) / len(poly), sum(p[1] for p in poly) / len(poly)
+    n = len(poly)
+    table = [(cx + (x - cx) * cut, cy + (v - cy) * cut) for x, v in poly]
+    mid = [((poly[i][0] + poly[(i + 1) % n][0]) / 2, (poly[i][1] + poly[(i + 1) % n][1]) / 2) for i in range(n)]
+    at = lambda p, z: (p[0], p[1] + y, z)
+    for sz in (-1, 1):
+        put = lambda tri, col: s.part([tri], (cx, cy + y, 0), col, S.GLOW)
+        for i in range(n):
+            j = (i + 1) % n
+            put(((cx, cy + y, sz * z1), at(table[i], sz * z1), at(table[j], sz * z1)), (0.72, 0.78, 1.0))
+            put((at(mid[i], sz * z0), at(table[i], sz * z1), at(table[j], sz * z1)), (0.5, 0.56, 0.9))
+            put((at(poly[i], sz * z0), at(mid[i], sz * z0), at(table[i], sz * z1)), (0.42, 0.46, 0.82) if i % 2 else (0.36, 0.4, 0.76))
+            put((at(mid[i], sz * z0), at(poly[j], sz * z0), at(table[j], sz * z1)), (0.3, 0.33, 0.68) if i % 2 else (0.4, 0.44, 0.8))
+
 def star(radius=4.0, thick=0.5, **_):
-    """A stele cut as a five-pointed star, one point up and two on the ground, with a pentagon of light let into its middle."""
+    """A stele cut as a five-pointed star, one point up and two on the ground, with a five-sided gem of light let into its middle."""
     s = Shape()
     cy, inner = radius * 0.81, radius * 0.382
     out = [(math.cos(math.radians(90 + 72 * k)) * radius, math.sin(math.radians(90 + 72 * k)) * radius) for k in range(5)]
@@ -169,7 +183,7 @@ def star(radius=4.0, thick=0.5, **_):
     _prism(s, inn, cy, thick, (0.62, 0.64, 0.7), S.SLAB)
     for k in range(5):
         _prism(s, [out[k], inn[(k - 1) % 5], inn[k]], cy, thick, (0.66, 0.68, 0.74), S.SLAB)
-    _prism(s, [(x * 0.5, y * 0.5) for x, y in inn], cy, thick + 0.04, LIGHT, S.GLOW)
+    _gem(s, [(x * 0.5, y * 0.5) for x, y in inn], cy, thick - 0.01, thick + 0.22, 0.52)  # (2026-12-23: it was a flat pentagon of one white)
     return s.out(65)
 
 PROC = dict(monolith=monolith, cairn=cairn, spire=spire, dais=dais, panpipe=panpipe, drum=drum, chimes=chimes, armillary=armillary, globes=globes, helix=helix, shard=shard, barrel=barrel, star=star)

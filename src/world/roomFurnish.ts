@@ -78,8 +78,9 @@ export function furnish(w: WorldLayout, region: RegionDef, dungeon: string, r: R
   (d.boss ?? []).forEach((id, k) => {
     const [u, v] = d.bossAt ?? s.centre;
     const p = pt([u + (k - ((d.boss?.length ?? 1) - 1) / 2) * spread, v]);
+    const gap = (q: XZ): number => Math.max(Math.abs(q.x - r.x), Math.abs(q.z - r.z)) - (r.half - DUNGEON.wall / 2); // its floor the whole room, corners and all, to its walls' inner face: the doorways' mouths hold a held fight
     const yaw = d.bossAt ? yawOf(r.x - p.x, r.z - p.z) : face; // (seated off the middle: turned to it, its back to the walls)
-    spawn({ id: `boss:${id}`, entity: id, variant: d.variant, region: region.id, at: { x: p.x, z: p.z, yaw }, unique: true, arena: d.bossAt ? bossRing(r, p) : { x: r.x, z: r.z, radius: r.half - DUNGEON.wall } }); // (a pit's or a well's boss stands off its middle in a ring of the room's own, as ever)
+    spawn({ id: `boss:${id}`, entity: id, variant: d.variant, region: region.id, at: { x: p.x, z: p.z, yaw }, unique: true, arena: { ...(d.bossAt ? bossRing(r, p) : { x: r.x, z: r.z, radius: r.half - DUNGEON.wall }), gap } }); // (a pit's or a well's boss stands off its middle in a ring of the room's own, as ever)
   });
   const ring = [...s.ring];
   const next = (): XZ => roomPoint(r, ...(ring.shift() ?? [0, 0]));

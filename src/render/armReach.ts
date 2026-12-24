@@ -1,6 +1,6 @@
 /**
  * Two-bone reach for an arm (playtest round 13, the heavy blows): the hand is put at a point in the
- * torso's frame with the blade pointing a given way, the elbow bending toward a pole. Shoulder,
+ * torso's frame (or whatever the arm hangs from: figures.ts `intoParent`) with the blade pointing a given way, the elbow bending toward a pole. Shoulder,
  * elbow and wrist are set as quaternions, so a sweep can be written as where the hand goes rather
  * than as angles on each joint.
  */

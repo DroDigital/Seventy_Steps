@@ -39,6 +39,9 @@ export const FIGURE_STONE_FRAG = /* glsl */ `
     rock += ${v3(body.vein)} * 0.42 * smoothstep(-0.1, 0.0, up - line) * (1.0 - smoothstep(0.93, 1.0, uStoneBody.x)); // it is palest where it has just taken hold
     tex = mix(tex, ${v3(body.vein)} * 0.8, crack * (1.0 - stoned) * (1.0 - smoothstep(0.0, 0.26, up - line)) * 0.85); // and its veins run on before it
     tex = mix(tex, rock, stoned);
+#ifdef FIGURE_LIT
+    sheen.x *= 1.0 - stoned; // (nor does leather or brass shine that is stone: shaders/playerShade.ts)
+#endif
   }
 #endif
 `;

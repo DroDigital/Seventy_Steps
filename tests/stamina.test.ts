@@ -279,7 +279,7 @@ describe('stamina in play', () => {
     expect(s.value).toBe(0);
   });
 
-  it('does not sprint without enough stamina for the next simulation step', () => {
+  it('does not sprint without enough stamina for the next simulation step, nor again until the bar recovers', () => {
     const { g } = scriptedGame();
     const s = g.ecs.c.stamina.get(g.player.id)!;
     s.value = STAMINA.sprintDrain * dt / 2;
@@ -293,8 +293,11 @@ describe('stamina in play', () => {
     expect(s.value).toBeCloseTo(STAMINA.sprintDrain * dt / 2);
     s.value = STAMINA.sprintDrain * dt;
     stepGame(g, input);
+    expect(g.player.sprinting).toBe(false); // winded: a sliver does not start the run again
+    s.value = STAMINA.sprintResume;
+    stepGame(g, input);
     expect(g.player.sprinting).toBe(true);
-    expect(s.value).toBeCloseTo(0);
+    expect(s.value).toBeCloseTo(STAMINA.sprintResume - STAMINA.sprintDrain * dt);
   });
 
   it('applies the same sprint threshold to mounted galloping', () => {
@@ -308,6 +311,9 @@ describe('stamina in play', () => {
     controlMount(g, input);
     expect(g.player.sprinting).toBe(false);
     s.value = STAMINA.sprintDrain * dt;
+    controlMount(g, input);
+    expect(g.player.sprinting).toBe(false);
+    s.value = STAMINA.sprintResume;
     controlMount(g, input);
     expect(g.player.sprinting).toBe(true);
   });

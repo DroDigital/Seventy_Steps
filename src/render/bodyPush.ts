@@ -3,8 +3,9 @@
  * world shader's SWAY block reads `uBodies`), lay a lane of it down that rises again over a few seconds (render/trample.ts), and, in
  * soaked weather, ring the puddles where a boot or a hoof lands (the fragment shader's `uStep`). Dunwich's unseen horror parts it too
  * (2026-12-12, the author, overturning round 80's choice to keep it out): "a great swath wider'n a barn is matted daown", and it stays
- * down the longer (data/groundSkin.ts SWATH). Render only; it reads the simulation and writes the shared uniforms
- * (render/worldMaterial.ts) and nothing else.
+ * down the longer (data/groundSkin.ts SWATH). 2026-12-15: under a roof too, where the dungeons' moss is pressed by the same bodies (the
+ * shader's TREAD block); only the puddles' rings stay out under the sky. Render only; it reads the simulation and writes the shared
+ * uniforms (render/worldMaterial.ts) and nothing else.
  */
 
 import type { Entity } from '../core/ecs';
@@ -122,7 +123,7 @@ export function createBodyPush(g: Game): BodyPush {
       const dt = last < 0 ? 0 : Math.min(0.1, Math.max(0, time - last));
       last = time;
       const tr = g.ecs.c.transform.get(g.player.id);
-      if (enclosed || !tr || !g.overworld || isAbsent(g, g.player.id)) return empty();
+      if (!tr || !g.overworld || isAbsent(g, g.player.id)) return empty();
       const n = chooseBodies(g, eye, alpha, slots);
       if (n === 0) return empty();
       const me = slots[0];
@@ -149,7 +150,7 @@ export function createBodyPush(g: Game): BodyPush {
       trample.sweep(fromX, fromZ, me.x, me.z, Math.max(T.least, me.r * T.reach)); // (the investigator's lane is unbroken, however slow the frame)
       trample.upload();
       u.uTrampleBox.value.set(trample.cx, trample.cz, 1 / T.cell, T.size / 2);
-      if (wetness.value > F.wet && moved < B.leap) {
+      if (!enclosed && wetness.value > F.wet && moved < B.leap) { // (no puddles under a roof)
         walked += moved;
         if (walked >= stride(g).len) {
           walked = 0;

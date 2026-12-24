@@ -4,35 +4,50 @@ import { PLAYER } from '../src/data/tuning';
 import { brainSystem } from '../src/systems/brain';
 import { shove, strike, targetsOf } from '../src/systems/combat';
 import { spawnCreature } from '../src/systems/creatures';
-import { createWorldGame } from '../src/systems/game';
+import { createGame, createWorldGame } from '../src/systems/game';
 import { movementSystem } from '../src/systems/movement';
 import { npcEntity, talk } from '../src/systems/npcs';
 import { populationSystem } from '../src/systems/population';
 import { hasLineOfSight, resolveCapsule } from '../src/world/colliders';
-import { kitOfRoom, roomPoint } from '../src/world/dungeonKit';
+import { roomPoint } from '../src/world/dungeonKit';
 import { grounded, outerFace } from '../src/world/moundBanks';
+import { beforeMouth, cutAt, hillOf, hillOver } from '../src/world/moundHill';
 import { worldLayout } from '../src/world/placements';
 import { createWorldCollision } from '../src/world/worldCollision';
-import { DIRS } from '../src/world/worldMap';
+import { DIRS, rectDistance } from '../src/world/worldMap';
 
 const world = createWorldCollision();
 
 describe('the outside of a dungeon stops feet', () => {
-  it('the steep mound shell is outside the walking boundary, on every exposed wall', () => {
+  it('no one walks in under a hill: from the land toward every wall it lies against, a body is held out where it has begun to rise', () => {
     let checked = 0;
-    for (const d of worldLayout().dungeons) for (const p of d.parts) {
-      if (!grounded(d.layout, p) || kitOfRoom(d.layout, d.layout.rooms[p.room]).shell !== 'mound') continue;
-      const n = DIRS[p.outer];
-      const face = outerFace(p);
-      const centre = { x: (p.min.x + p.max.x) / 2, z: (p.min.z + p.max.z) / 2 };
-      const at = { ...centre, x: n.x ? face + n.x * 2.4 : centre.x, z: n.z ? face + n.z * 2.4 : centre.z };
-      const pos = { ...at, y: world.ground(at.x, at.z) };
-      resolveCapsule(world, pos, PLAYER.radius, PLAYER.height);
-      const out = (pos.x - at.x) * n.x + (pos.z - at.z) * n.z;
-      expect(out, `${d.layout.def.id}/${d.layout.rooms[p.room].def.id}/${p.outer}`).toBeGreaterThan(0.5);
-      checked++;
+    for (const d of worldLayout().dungeons) {
+      const h = hillOf(d.layout);
+      if (!h) continue;
+      for (const p of d.parts) {
+        if (!grounded(d.layout, p)) continue;
+        const n = DIRS[p.outer];
+        const face = outerFace(p);
+        for (const along of [0.25, 0.5, 0.75]) {
+          const [x, z] = [p.min.x + (p.max.x - p.min.x) * along, p.min.z + (p.max.z - p.min.z) * along];
+          const at = (out: number) => ({ x: n.x ? face + n.x * out : x, z: n.z ? face + n.z * out : z });
+          let from = 0;
+          while (from < 24 && hillOver([d], at(from).x, at(from).z) > 0) from += 0.5;
+          if (from < 2 || from >= 24 || d.layout.rooms.some((r) => rectDistance(r.rect, at(from).x, at(from).z) < 1)) continue; // no hill before this wall, or another room beyond it
+          if (h.mouths.some((m) => { const w = beforeMouth(m, at(from).x, at(from).z); return w.o > 0 && w.o < 16 && Math.abs(w.a) < cutAt(w.o) + 1; })) continue; // the way in
+          const pos = { ...at(from + 1.5), y: 0 };
+          for (let k = 0; k < 200; k++) { // at a run, a frame at a time
+            pos.x -= n.x * 0.12;
+            pos.z -= n.z * 0.12;
+            pos.y = world.ground(pos.x, pos.z);
+            resolveCapsule(world, pos, PLAYER.radius, PLAYER.height);
+          }
+          expect(hillOver([d], pos.x, pos.z), `${d.layout.def.id}/${d.layout.rooms[p.room].def.id}/${p.outer} at ${pos.x.toFixed(1)}, ${pos.z.toFixed(1)}`).toBeLessThan(2.2);
+          checked++;
+        }
+      }
     }
-    expect(checked).toBeGreaterThan(100);
+    expect(checked).toBeGreaterThan(150);
   });
 
   it('the added boundary leaves every outside doorway open to feet and eyes', () => {
@@ -50,6 +65,18 @@ describe('the outside of a dungeon stops feet', () => {
         { x: door.x + n.x * 3, y: door.level + 1.5, z: door.z + n.z * 3 }), `${d.layout.def.id}: doorway eyes`).toBe(true);
     }
   });
+});
+
+it('a creature pressing into the player cannot push them through a wall after movement', () => {
+  const g = createGame();
+  const { body, transform } = g.ecs.c;
+  const player = transform.get(g.player.id)!;
+  player.pos = { x: PLAYER.radius, y: 0, z: 0 };
+  g.world.colliders.push({ kind: 'box', min: { x: -1, y: -1, z: -2 }, max: { x: 0, y: 3, z: 2 } });
+  const foe = [...body.keys()].find(id => id !== g.player.id && !body.get(id)!.fixed)!;
+  transform.get(foe)!.pos = { x: PLAYER.radius + 0.3, y: 0, z: 0 };
+  movementSystem(g, 1 / 60);
+  expect(player.pos.x).toBeGreaterThanOrEqual(PLAYER.radius);
 });
 
 function cavern() {

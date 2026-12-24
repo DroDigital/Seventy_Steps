@@ -16,14 +16,14 @@ export type PillarForm =
   | 'menhir' | 'stalagmite' | 'coral' | 'bones' | 'basalt' | 'onyx' | 'fungal' | 'shard' | 'toad' | 'lotus';
 
 /** The relief carved in a band round a roofed hall under its cornice. */
-export type Frieze = 'none' | 'dentils' | 'meander' | 'waves' | 'stars' | 'eyes' | 'skulls' | 'tentacles' | 'runes' | 'fivefold' | 'zigzag' | 'boards';
+export type Frieze = 'none' | 'dentils' | 'meander' | 'waves' | 'boards';
 
 /** What hangs under a roofed room's ceiling: 'ribs' are the vault's ribs or the beams' joists, as before round 108. */
 export type RoofDress = 'ribs' | 'groin' | 'coffers' | 'rafters' | 'stalactites' | 'roots' | 'pipes';
 
 /** What stands along a hall's walls (render/dungeonFurniture.ts and, round 108, render/loreItems.ts). */
 export type WallItem =
-  | 'shelves' | 'crate' | 'barrel' | 'coffin' | 'statue' | 'stele' | 'pew' | 'growth' | 'rubble' | 'bones'
+  | 'shelves' | 'crate' | 'barrel' | 'coffin' | 'statue' | 'stele' | 'pew' | 'growth' | 'coral' | 'rubble' | 'bones'
   | 'lectern' | 'ossuary' | 'apparatus' | 'cases' | 'idol' | 'nets' | 'pipes' | 'specimens' | 'slab' | 'cylinders' | 'chains' | 'roots' | 'bust';
 
 export interface DungeonLook {
@@ -32,6 +32,7 @@ export interface DungeonLook {
   roof: RoofDress;
   items?: readonly WallItem[]; // its own kit's halls: else the kit's (render/dungeonFurniture.ts ITEMS)
   tint?: Vec3; // its stone, multiplied
+  grows?: Vec3; // the light of what grows along its walls, else a cold white (2026-12-23; render/growths.ts): never an anomaly's hue
 }
 
 /** The pillars of a room of each kit, wherever its dungeon says nothing (round 122: the Stairs of Slumber's kits have their own, `KIT_LOOKS`). */
@@ -45,29 +46,29 @@ export const KIT_PILLARS: Readonly<Record<KitId, PillarForm>> = {
 export const DUNGEON_LOOKS: Readonly<Record<string, DungeonLook>> = {
   // The waking world's great dungeons.
   library: { pillar: 'fluted', frieze: 'dentils', roof: 'coffers', items: ['shelves', 'shelves', 'lectern', 'shelves', 'bust'], tint: [1.04, 1, 0.94] },
-  witch_house: { pillar: 'post', frieze: 'runes', roof: 'rafters', items: ['shelves', 'crate', 'bones', 'barrel', 'chains'], tint: [0.86, 0.82, 0.8] }, // the old house leans, its timbers black, scratched with Keziah's marks
+  witch_house: { pillar: 'post', frieze: 'none', roof: 'rafters', items: ['shelves', 'crate', 'bones', 'barrel', 'chains'], tint: [0.86, 0.82, 0.8] }, // the old house leans, its timbers black
   sentinel_hill: { pillar: 'menhir', frieze: 'none', roof: 'ribs', items: ['stele', 'rubble', 'bones'], tint: [0.9, 0.92, 0.86] },
-  yhanthlei: { pillar: 'coral', frieze: 'waves', roof: 'stalactites', items: ['growth', 'nets', 'stele', 'growth', 'bones'], tint: [0.88, 0.98, 0.96] },
-  curwen_catacombs: { pillar: 'square', frieze: 'skulls', roof: 'groin', items: ['coffin', 'ossuary', 'specimens', 'coffin', 'chains'], tint: [0.94, 0.96, 0.9] }, // nitre-white, and his saltes on the shelves
-  starry_wisdom: { pillar: 'cluster', frieze: 'stars', roof: 'rafters', items: ['pew', 'pew', 'statue', 'lectern', 'coffin'], tint: [0.9, 0.88, 0.92] },
+  yhanthlei: { pillar: 'coral', frieze: 'waves', roof: 'stalactites', items: ['coral', 'nets', 'stele', 'coral', 'bones'], tint: [0.88, 0.98, 0.96], grows: [0.36, 0.66, 0.8] },
+  curwen_catacombs: { pillar: 'square', frieze: 'none', roof: 'groin', items: ['coffin', 'ossuary', 'specimens', 'coffin', 'chains'], tint: [0.94, 0.96, 0.9] }, // nitre-white, and his saltes on the shelves
+  starry_wisdom: { pillar: 'cluster', frieze: 'none', roof: 'rafters', items: ['pew', 'pew', 'statue', 'lectern', 'coffin'], tint: [0.9, 0.88, 0.92] },
   akeley: { pillar: 'post', frieze: 'boards', roof: 'ribs', items: ['shelves', 'crate', 'apparatus', 'barrel', 'cylinders'], tint: [0.96, 0.92, 0.86] },
-  elder_city: { pillar: 'fivefold', frieze: 'fivefold', roof: 'ribs', items: ['stele', 'slab', 'rubble', 'stele'], tint: [0.96, 0.98, 1.04] },
-  archives: { pillar: 'basalt', frieze: 'runes', roof: 'coffers', items: ['cases', 'cases', 'stele', 'cases'], tint: [0.9, 0.9, 0.96] },
+  elder_city: { pillar: 'fivefold', frieze: 'none', roof: 'ribs', items: ['stele', 'slab', 'rubble', 'stele'], tint: [0.96, 0.98, 1.04] },
+  archives: { pillar: 'basalt', frieze: 'none', roof: 'coffers', items: ['cases', 'cases', 'stele', 'cases'], tint: [0.9, 0.9, 0.96] },
   tsath: { pillar: 'onyx', frieze: 'none', roof: 'ribs', items: ['idol', 'statue', 'stele'], tint: [0.9, 0.94, 1.06] },
   ulthar_kadath: { pillar: 'onyx', frieze: 'none', roof: 'ribs', items: ['stele', 'statue', 'idol'] },
   // The far realms.
-  risen_rlyeh: { pillar: 'twisted', frieze: 'none', roof: 'ribs', items: ['slab', 'growth', 'slab', 'stele'], tint: [0.9, 0.98, 0.92] },
-  migo_cities: { pillar: 'fungal', frieze: 'none', roof: 'ribs', items: ['growth', 'cylinders', 'growth', 'apparatus'] },
+  risen_rlyeh: { pillar: 'twisted', frieze: 'none', roof: 'ribs', items: ['slab', 'coral', 'slab', 'stele'], tint: [0.9, 0.98, 0.92], grows: [0.4, 0.62, 0.72] },
+  migo_cities: { pillar: 'fungal', frieze: 'none', roof: 'ribs', items: ['growth', 'cylinders', 'growth', 'apparatus'], grows: [0.92, 0.74, 0.67] },
   ultimate_void: { pillar: 'shard', frieze: 'none', roof: 'ribs', items: [] },
   // The lairs.
-  munoz_rooms: { pillar: 'pipe', frieze: 'dentils', roof: 'pipes', items: ['shelves', 'pipes', 'crate', 'pipes'], tint: [0.94, 0.96, 1.02] }, // the refrigerating plant's pipes run through the house
-  alchemist_cellars: { pillar: 'cluster', frieze: 'runes', roof: 'groin', items: ['specimens', 'barrel', 'shelves', 'coffin'], tint: [0.94, 0.92, 0.88] },
-  outsider_crypt: { pillar: 'square', frieze: 'skulls', roof: 'groin', items: ['coffin', 'ossuary', 'stele', 'coffin'], tint: [0.86, 0.88, 0.86] },
-  hound_churchyard: { pillar: 'bones', frieze: 'skulls', roof: 'roots', items: ['ossuary', 'coffin', 'bones', 'stele'], tint: [0.88, 0.92, 0.86] },
+  munoz_rooms: { pillar: 'pipe', frieze: 'none', roof: 'pipes', items: ['shelves', 'pipes', 'crate', 'pipes'], tint: [0.94, 0.96, 1.02] }, // the refrigerating plant's pipes run through the house
+  alchemist_cellars: { pillar: 'cluster', frieze: 'none', roof: 'groin', items: ['specimens', 'barrel', 'shelves', 'coffin'], tint: [0.94, 0.92, 0.88] },
+  outsider_crypt: { pillar: 'square', frieze: 'none', roof: 'groin', items: ['coffin', 'ossuary', 'stele', 'coffin'], tint: [0.86, 0.88, 0.86] },
+  hound_churchyard: { pillar: 'bones', frieze: 'none', roof: 'roots', items: ['ossuary', 'coffin', 'bones', 'stele'], tint: [0.88, 0.92, 0.86] },
   deserted_house: { pillar: 'post', frieze: 'none', roof: 'rafters', items: ['crate', 'barrel', 'shelves', 'chains'], tint: [0.8, 0.78, 0.76] },
-  swamp_tomb: { pillar: 'square', frieze: 'runes', roof: 'roots', items: ['coffin', 'roots', 'stele', 'coffin'], tint: [0.86, 0.94, 0.84] },
+  swamp_tomb: { pillar: 'square', frieze: 'none', roof: 'roots', items: ['coffin', 'roots', 'stele', 'coffin'], tint: [0.86, 0.94, 0.84] },
   shunned_cellar: { pillar: 'post', frieze: 'none', roof: 'ribs', items: ['shelves', 'crate', 'roots'], tint: [0.94, 0.9, 0.86] },
-  red_hook_vaults: { pillar: 'brick', frieze: 'zigzag', roof: 'groin', items: ['barrel', 'crate', 'chains', 'stele'], tint: [0.92, 0.84, 0.8] },
+  red_hook_vaults: { pillar: 'brick', frieze: 'none', roof: 'groin', items: ['barrel', 'crate', 'chains', 'stele'], tint: [0.92, 0.84, 0.8] },
   old_man_house: { pillar: 'mast', frieze: 'waves', roof: 'ribs', items: ['shelves', 'nets', 'barrel', 'crate'], tint: [0.9, 0.92, 0.94] },
   whateley_farm: { pillar: 'post', frieze: 'none', roof: 'rafters', items: ['crate', 'barrel', 'bones', 'shelves'], tint: [0.84, 0.8, 0.76] },
   waite_house: { pillar: 'post', frieze: 'waves', roof: 'ribs', items: ['shelves', 'shelves', 'nets', 'crate'], tint: [0.86, 0.92, 0.92] },
@@ -79,14 +80,14 @@ export const DUNGEON_LOOKS: Readonly<Record<string, DungeonLook>> = {
  * The looks of the kits that are one place's alone, wherever their rooms are (round 122, asked: the Cavern of Flame and the whole of the
  * stairs "way more lore accurate"). The Dream-Quest of Unknown Kadath gives the Stairs of Slumber little, and every piece of it is kept:
  * the seventy steps of light slumber come down to a cavern of flame where the bearded priests Nasht and Kaman-Thah shake their
- * pshent-bearing heads, so the light slumber's halls are an Egyptian priests' temple (papyrus columns under a starry frieze and a coffered
+ * pshent-bearing heads, so the light slumber's halls are an Egyptian priests' temple (papyrus columns under a coffered
  * ceiling, their statues and stelae along the walls); the cavern is a cavern, raw rock with its stalagmites and its dripping roof (its
  * flame and its priests' effigies are its set's: data/roomSets.ts); the seven hundred steps of deeper slumber go down bare and plain; and
  * below the span, nearing the Gate of Deeper Slumber, which opens on "the enchanted wood, whose low prodigious oaks twine groping boughs,
  * and shine dim with the phosphorescence of strange fungi", the oaks' roots come down through the vaults and the fungi grow on the walls.
  */
 export const KIT_LOOKS: Readonly<Partial<Record<KitId, DungeonLook>>> = {
-  dream: { pillar: 'lotus', frieze: 'stars', roof: 'coffers', items: ['statue', 'stele', 'statue', 'stele'], tint: [1.04, 1, 0.92] },
+  dream: { pillar: 'lotus', frieze: 'none', roof: 'coffers', items: ['statue', 'stele', 'statue', 'stele'], tint: [1.04, 1, 0.92] },
   dreamflame: { pillar: 'stalagmite', frieze: 'none', roof: 'stalactites', items: ['stele', 'rubble'] },
   dreamdeep: { pillar: 'square', frieze: 'none', roof: 'groin', items: ['stele', 'rubble'] },
   dreamabyss: { pillar: 'menhir', frieze: 'none', roof: 'roots', items: ['roots', 'growth', 'roots', 'growth'] },

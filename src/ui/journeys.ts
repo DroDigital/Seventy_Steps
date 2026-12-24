@@ -21,7 +21,7 @@ import { WORLD } from '../data/tuning';
 import { gatePlace, signPlace } from '../systems/checkpoints';
 import type { Game } from '../systems/components';
 import { deathLine } from '../systems/deathNotes';
-import { regionAt } from '../world/worldMap';
+import { realmAt } from '../world/worldMap';
 import { firstEpigraph } from './loreLine';
 import type { Veil } from './veil';
 
@@ -36,7 +36,7 @@ export interface Journeys {
   update(pending: number): void;
   readonly still: boolean; // the world waits (no step this frame)
   readonly busy: boolean; // a journey, an arrival or a fall is under way (the pause menu keeps out of it)
-  readonly budget: number; // ms of chunk building this frame
+  readonly budget: number; // ms of chunk building this frame (and, under the veil, as many for the surface relief's sets: main.ts)
 }
 
 const HOLD_MS = [900, 4000] as const; // under the veil after a jump, from its first drawn frame: at least (the sign shows), and at most while chunks build
@@ -103,7 +103,7 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
     arrive(after) {
       const at = g.ecs.c.transform.get(g.player.id)!.pos;
       if (g.overworld) {
-        const realm = regionAt(at.x, at.z)?.name;
+        const realm = realmAt(at.x, at.z)?.name;
         veil.darken(realm && story(realm).toUpperCase());
       }
       hold(after);

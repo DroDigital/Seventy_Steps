@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_KEYS, keyLayout, keyName, parseKeys, rebind, type KeyLayout } from '../src/core/bindings';
+import { DEFAULT_KEYS, keyLayout, keyName, parseKeys, rebind, swapOf, type KeyLayout } from '../src/core/bindings';
 import { useDevice } from '../src/core/device';
 import { fill, glyph } from '../src/ui/glyphs';
 import { scaleFor } from '../src/ui/uiScale';
@@ -12,6 +12,14 @@ describe('key bindings (playtest round 12)', () => {
     expect(k.heal).toBe('KeyE');
     expect(k.interact).toBe('KeyR');
     expect(new Set(Object.values(k)).size).toBe(Object.keys(k).length);
+  });
+
+  it('says which action a key would be taken from, so the change can be told (2026-12-08)', () => {
+    const k: KeyLayout = { ...DEFAULT_KEYS };
+    expect(swapOf(k, 'heal', 'KeyE')).toBe('interact'); // E is Interact's
+    expect(swapOf(k, 'heal', 'KeyP')).toBeNull(); // free
+    expect(swapOf(k, 'heal', 'Escape')).toBeNull(); // the menus' own
+    expect(swapOf(k, 'heal', k.heal)).toBeNull(); // its own
   });
 
   it('the menus\' own keys, and Shift (the heavy blow\'s modifier), cannot be taken', () => {

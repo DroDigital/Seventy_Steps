@@ -18,6 +18,11 @@ const SCALE = 0.54; // of the icon's side per unit of stroke
 const FOOT = [0.5, 0.835];
 const WIDTH = 0.047; // a stroke's half width: heavy enough to read at 16 px
 
+/**
+ * @param {number} px
+ * @param {number} py
+ * @param {readonly number[]} seg
+ */
 function segDist(px, py, [ax, ay, bx, by]) {
   const [dx, dy] = [bx - ax, by - ay];
   const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));

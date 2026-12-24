@@ -72,10 +72,17 @@ export function stepPlace(a: ArenaPlace, step: Step): Place | null {
   return i >= 0 ? (a.court?.acts[i] ?? null) : null;
 }
 
-/** The marks and altars of the discovery's vigils and offerings, stood in the court. */
+/**
+ * Whether the marks and altars of the acts are stood in the courts. Round 69 switched the acts off (systems/discovery.ts `arenasHere` finds
+ * no house), and their furniture stood on in every court with nothing to do at it until 2026-12-08, when it was taken out. The pages stay:
+ * they are read as the lore they are.
+ */
+const ACTS_STOOD = false;
+
+/** The marks and altars of the discovery's vigils and offerings, stood in the court (none, while no act is played). */
 export function discoveryProps(a: ArenaPlace): Prop[] {
   const disc = discoveryOf(a);
-  if (!disc || !a.court) return [];
+  if (!ACTS_STOOD || !disc || !a.court) return [];
   const rng = createRng((hash2(Math.round(a.x), Math.round(a.z), WORLD.seed + 64) * 4294967296) >>> 0);
   const out: Prop[] = [];
   disc.steps.forEach((s, i) => {

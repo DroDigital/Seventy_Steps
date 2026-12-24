@@ -93,7 +93,7 @@ vec3 globeSkin(vec3 dir, vec3 v, float c, float seed, float light, float full, f
 /** The vertex stage's own (within shaders/skin.ts, after the row's reading). */
 export const GLOBE_VERT_HEAD = /* glsl */ `
 #ifdef SKIN_GLOBE
-uniform vec4 uBalls[${GLOBES_MOST}]; // each bone's ball at rest: its middle, and how large
+uniform highp sampler2D uBalls; // each bone's ball at rest: its middle, and how large (a texel a bone, 2026-12-24: as ${GLOBES_MOST} uniforms they were more than every WebGL2 device gives)
 flat varying vec4 vGlobe; // how large it is, how much light is in it, what stands in it, and which bone
 flat varying vec4 vGlobeAt; // its middle in the world, and how large
 varying vec3 vGlobeDir;
@@ -106,13 +106,14 @@ export const GLOBE_VERT = /* glsl */ `
     int gx = ${SKIN_HEADER} + gb * SKIN_STEP;
     vec4 gt = texelFetch(uBones, ivec2(gx + 1, row), 0);
     vec4 gq = texelFetch(uBones, ivec2(gx, row), 0);
+    vec4 ball = texelFetch(uBalls, ivec2(gb, 0), 0);
     vGlobe = vec4(texelFetch(uBones, ivec2(gx + 2, row), 0).xyz, float(gb));
-    vGlobeAt = vec4(gt.w * skinTurn(gq, uBalls[gb].xyz) + gt.xyz + place.xyz, uBalls[gb].w * vGlobe.x * gt.w);
-    vGlobeDir = (p - uBalls[gb].xyz) / uBalls[gb].w;
+    vGlobeAt = vec4(gt.w * skinTurn(gq, ball.xyz) + gt.xyz + place.xyz, ball.w * vGlobe.x * gt.w);
+    vGlobeDir = (p - ball.xyz) / ball.w;
     if (vBody.x > 0.0) for (int i = 0; i < ${SKIN_WOUNDS.most}; i++) { // struck, it rings: round and round from where the blow landed
       vec4 w = texelFetch(uBones, ivec2(${SKIN_WOUNDS.at} + i * 2, row), 0);
       if (w.w <= 0.0) continue;
-      vec3 r = (w.xyz - uBalls[gb].xyz) / uBalls[gb].w;
+      vec3 r = (w.xyz - ball.xyz) / ball.w;
       if (abs(length(r) - 1.0) > 0.35) continue;
       float round_ = acos(clamp(dot(normalize(r), vGlobeDir), -1.0, 1.0));
       wp += wn * vGlobeAt.w * 0.045 * vBody.x * sin(round_ * 9.0 - uTime * 38.0) * (1.0 - 0.2 * round_);
@@ -124,7 +125,7 @@ export const GLOBE_VERT = /* glsl */ `
 /** The fragment stage's own, before \`main\`. */
 export const GLOBE_FRAG_HEAD = /* glsl */ `
 #ifdef SKIN_GLOBE
-uniform vec4 uBalls[${GLOBES_MOST}];
+uniform highp sampler2D uBalls;
 uniform float uGlobeRing; // the bone of the disc the other place stands in
 flat varying vec4 vGlobe;
 flat varying vec4 vGlobeAt;
@@ -166,16 +167,18 @@ export const GLOBE_FRAG = /* glsl */ `
         if (abs(float(b) - vGlobe.w) < 0.5) continue;
         int x = ${SKIN_HEADER} + b * 4;
         vec4 t = texelFetch(uBones, ivec2(x + 1, row), 0);
-        vec3 at = t.w * globeTurn(texelFetch(uBones, ivec2(x, row), 0), uBalls[b].xyz) + t.xyz + texelFetch(uBones, ivec2(3, row), 0).xyz;
-        float deep = 1.0 - distance(at, vWorld) / max(uBalls[b].w * texelFetch(uBones, ivec2(x + 2, row), 0).x * t.w, 0.01);
+        vec4 ball = texelFetch(uBalls, ivec2(b, 0), 0);
+        vec3 at = t.w * globeTurn(texelFetch(uBones, ivec2(x, row), 0), ball.xyz) + t.xyz + texelFetch(uBones, ivec2(3, row), 0).xyz;
+        float deep = 1.0 - distance(at, vWorld) / max(ball.w * texelFetch(uBones, ivec2(x + 2, row), 0).x * t.w, 0.01);
         layers += smoothstep(0.0, 0.03, deep);
       }
       layers = min(layers, 3.0);
       float full = vGlobe.y;
+      vec4 own = texelFetch(uBalls, ivec2(int(vGlobe.w + 0.5), 0), 0);
       for (int i = 0; i < ${SKIN_WOUNDS.most}; i++) { // struck, it goes dark, till three others have been struck after it
         vec4 w = texelFetch(uBones, ivec2(${SKIN_WOUNDS.at} + i * 2, row), 0);
         if (w.w <= 0.0) continue;
-        vec3 r = (w.xyz - uBalls[int(vGlobe.w + 0.5)].xyz) / uBalls[int(vGlobe.w + 0.5)].w;
+        vec3 r = (w.xyz - own.xyz) / own.w;
         if (abs(length(r) - 1.0) < 0.35) full = min(full, 0.34);
       }
       vec3 v = normalize((viewMatrix * vec4(g, 0.0)).xyz);

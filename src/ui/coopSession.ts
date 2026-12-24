@@ -8,6 +8,7 @@ import { t } from '../core/i18n';
 import { deviceInUse } from '../core/device';
 import { createClaimWatch, createCompanionInput, type CompanionInput } from '../core/coopInput';
 import { emptyInput } from '../core/input';
+import { padFamily, type PadFamily } from '../core/padFamily';
 import { allPads, handKey } from '../core/pads';
 import { createRumbler, sendToKey } from '../core/rumble';
 import { createRumbleFx, type RumbleFx } from '../render/rumbleFx';
@@ -23,6 +24,8 @@ export interface CoopSession {
   readonly lost: boolean;
   /** The name the companion's controller gives, and how many controllers are heard that could be one. */
   readonly padName: string;
+  /** Whose make it is, or the one waiting to be claimed, for the names of its buttons; undefined where there is neither. */
+  readonly family: PadFamily | undefined;
   readonly free: number;
   call(): void;
   cancel(): void;
@@ -40,6 +43,7 @@ export function createCoopSession(g: Game, pause: () => void): CoopSession {
   let lost = false;
   let wasHeld = false;
   let name = '';
+  let family: PadFamily | undefined;
   let free = 0;
   const watch = createClaimWatch();
   const say = (text: string): void => g.events.emit('Notice', { text });
@@ -50,7 +54,7 @@ export function createCoopSession(g: Game, pause: () => void): CoopSession {
   const end = (): void => {
     pad?.release();
     rumble?.dispose(); // (its listeners go with it: a companion called again has a rumble of its own)
-    [pad, rumble, lost, name] = [null, null, false, ''];
+    [pad, rumble, lost, name, family] = [null, null, false, '', undefined];
     state = 'off';
     redrawMenu();
   };
@@ -64,6 +68,9 @@ export function createCoopSession(g: Game, pause: () => void): CoopSession {
     },
     get padName() {
       return name;
+    },
+    get family() {
+      return family;
     },
     get free() {
       return free;
@@ -85,7 +92,9 @@ export function createCoopSession(g: Game, pause: () => void): CoopSession {
     },
     step(held) {
       const all = state === 'here' ? [] : allPads();
-      const heard = all.filter((p) => p.key !== hostKey()).length;
+      const others = all.filter((p) => p.key !== hostKey());
+      const heard = others.length;
+      if (state === 'waiting') family = heard ? padFamily(others[0].reading.id) : undefined;
       if (state === 'waiting' && heard !== free) redrawMenu(); // (a controller plugged in while the page waits)
       free = heard;
       if (state === 'waiting') {
@@ -93,7 +102,9 @@ export function createCoopSession(g: Game, pause: () => void): CoopSession {
         if (key && joinCompanion(g)) {
           pad = createCompanionInput(key);
           pad.mute(); // the A that claimed it is not a blow
-          name = all.find((p) => p.key === key)?.reading.id.replace(/\s*\(.*$/, '').slice(0, 40) ?? '';
+          const id = all.find((p) => p.key === key)?.reading.id ?? '';
+          name = id.replace(/\s*\(.*$/, '').slice(0, 40);
+          family = padFamily(id); // (from the whole of it: the maker is in the part the name leaves out)
           rumble = createRumbleFx(g, () => performance.now(), createRumbler(sendToKey(key)), () => g.coop?.seat.id ?? -1);
           state = 'here';
           redrawMenu();

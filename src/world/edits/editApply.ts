@@ -42,6 +42,8 @@ export function patchProp(p: Prop, s: PropPatch): Prop {
   const y = s.y ?? (x !== p.x || z !== p.z ? p.y + surface(x, z) - surface(p.x, p.z) : p.y);
   const out: Prop = { ...p, x, y, z, yaw: s.yaw ?? p.yaw, w: s.w ?? p.w, d: s.d ?? p.d, h: s.h ?? p.h, seed: s.seed ?? p.seed };
   if (s.style) out.style = s.style;
+  if (s.form) out.form = s.form;
+  if (s.tint) out.tint = [...s.tint];
   if (p.set && s.look) out.set = lookOn(p.set, s.look);
   return out;
 }
@@ -64,6 +66,8 @@ export function pieceSize(id: string): readonly [number, number, number] | null 
 export function specProp(spec: PropSpec): Prop | null {
   const p: Prop = { kind: spec.kind, x: spec.x, y: spec.y, z: spec.z, w: spec.w, d: spec.d, h: spec.h, yaw: spec.yaw, seed: spec.seed };
   if (spec.style) p.style = spec.style;
+  if (spec.form) p.form = spec.form;
+  if (spec.tint) p.tint = [...spec.tint];
   if (spec.kind === 'set') {
     const look = spec.piece ? pieceLook(spec.piece) : null;
     if (!look) return null;
@@ -76,6 +80,8 @@ export function specProp(spec: PropSpec): Prop | null {
 export function propSpec(p: Prop): PropSpec {
   const spec: PropSpec = { kind: p.kind, x: cm(p.x), y: cm(p.y), z: cm(p.z), w: cm(p.w), d: cm(p.d), h: cm(p.h), yaw: Math.round(p.yaw * 1e4) / 1e4, seed: p.seed };
   if (p.style) spec.style = p.style;
+  if (p.form) spec.form = p.form;
+  if (p.tint) spec.tint = [...p.tint];
   if (p.set) {
     spec.piece = p.set.id;
     const look: LookPatch = {};

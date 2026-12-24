@@ -21,8 +21,8 @@ import { spawnDrop } from './spawn';
 import { dismissMount } from './mounts';
 import { isCompanion } from './seats';
 
-function echoes(g: Game, change: GameEvents['Echoes']['change'], amount: number): void {
-  g.events.emit('Echoes', { change, amount, total: g.player.echoes });
+function echoes(g: Game, change: GameEvents['Echoes']['change'], amount: number, on?: 'foe'): void {
+  g.events.emit('Echoes', { change, amount, total: g.player.echoes, ...(on && { on }) });
 }
 
 function dropEchoes(g: Game, at: V3): void {
@@ -46,7 +46,7 @@ export function registerDeath(g: Game): void {
     if (killer !== g.player.id || bounty <= 0) return;
     const earned = bountyOf(g, bounty);
     g.player.echoes += earned;
-    echoes(g, 'earned', earned);
+    echoes(g, 'earned', earned, 'foe');
   });
 }
 
@@ -93,7 +93,7 @@ function respawn(g: Game, candle: Place | null): void {
   const at = candle ?? p.checkpoint;
   restore(g, p.id, at);
   resetFoes(g);
-  Object.assign(p, { buffer: createBuffer(), dodgeHeld: -1, sprinting: false, blockRaised: false });
+  Object.assign(p, { buffer: createBuffer(), dodgeHeld: -1, sprinting: false, runLatched: false, blockRaised: false });
   setLock(g, null);
   const sign = g.overworld ? signPlace(g.overworld.sign) : undefined;
   p.kneeling = !candle && sign && distXZ(sign, p.checkpoint) < 8 ? { x: sign.x, z: sign.z } : null; // up from the stone on one knee, as after fast travel (round 31)
