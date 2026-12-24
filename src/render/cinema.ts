@@ -28,7 +28,7 @@ import type { GameAudio } from './audio/gameAudio';
 import { burst } from './cinemaBursts';
 import { fogKeeper } from './cinemaFog';
 import { advanceScene, beatsBetween, frameOf, holdOf, keepGrain, sceneLength, shotAt, tremor, type Anchor } from './cinemaPlan';
-import { closeHand, noteScene, openHand, resetHand } from './finalePose';
+import { closeHand, noteScene, openHand, raiseHand, resetHand } from './finalePose';
 import type { Particles } from './particles';
 
 const GRACE = 0.6; // seconds before a key skips (the one that began it is not a skip)
@@ -161,7 +161,8 @@ export function createCinema(g: Game, ui: CinemaUi, audio: GameAudio, particles:
       const s = g.overworld && signPlace(r.cast.sign ?? g.overworld.sign);
       if (s) g.player.kneeling = { x: s.x, z: s.z };
     }
-    if (b.hand === 'close') closeHand();
+    if (b.hand === 'raise') raiseHand();
+    else if (b.hand === 'close') closeHand();
     else if (b.hand === 'open') openHand();
     if (b.burst) {
       const at = anchorOf(b.burst.on, 1);

@@ -192,6 +192,23 @@ export const HDR = {
 };
 
 /**
+ * The light on the investigator (2026-12-23; render/shaders/playerShade.ts): a flame's light on him by the way he faces it, where everyone else takes an even share. Of a
+ * pair, the first is what a side turned wholly from the flame takes and the second what looks straight into it; over a body they come to the first and a third of the rest.
+ */
+export const PLAYER_LIGHT = {
+  own: [0.5, 1.9] as const, // his own lantern's light (LANTERN.self), from its flame at his hip...
+  near: [1.7, 0.75, 1.1] as const, // ...which is this much stronger on the cloth beside it, and this much weaker by so many metres off: his hem and his boots are in it, his hat is not
+  lamps: [0.35, 2.1] as const, // a lamp's, a fire's, a window's
+  shoulder: 0.7, // the brightness (a lit colour's brightest channel) past which he is held back softly, never past LANTERN.selfMax: his brightest side keeps its shape
+  bounce: 0.06, // what the ground he lights throws back at what of him faces down
+  power: [5, 46] as const, // how tight a highlight is on dull wool, and on polished metal
+  gloss: 0.62, // how strong it is on what is wholly glossy (it goes by the gloss squared)
+  metal: [0.72, 0.92] as const, // the gloss from which a highlight takes the colour of what it lies on, and where it is all of that colour: brass glints gold, wet leather white
+  glint: 0.4, // his own lantern's share of a highlight on him: it is never out of reach
+  plain: [0.5, 0.62] as const, // the gloss from which a thing he carries shows nothing of its part's drawn pattern (wood's grain, cloth's patches): lacquer, horn and metal are plain
+};
+
+/**
  * The body of what shines of itself (2026-12-23): it is as bright as its colour where it is looked straight into, and `rim` of that at its edge, where there is less of it behind; `whole`: how
  * nearly it must face the eye to be seen whole. What lies on the ground is seen aslant from a man's height and keeps `lies` of a face turned to the eye, or a floor's glyphs would dim ahead.
  */

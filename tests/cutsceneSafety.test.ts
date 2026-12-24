@@ -207,6 +207,8 @@ describe('cutscene protection', () => {
 
     const idle = createWorldGame();
     for (const id of idle.ecs.c.model.keys()) if (id !== idle.player.id) idle.ecs.c.model.delete(id);
+    const [here, there] = [g, idle].map((game) => game.ecs.c.transform.get(game.player.id)!); // (on the same ground, which his boots lie to)
+    Object.assign(there, { pos: { ...here.pos }, prev: { ...here.pos }, yaw: here.yaw, prevYaw: here.yaw });
     const idleScene = new THREE.Scene();
     createActorViews(idleScene, idle).update(1, time);
     const leg = scene3d.children[1].children[0].children[1];

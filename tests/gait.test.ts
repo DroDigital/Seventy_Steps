@@ -2,17 +2,27 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { PLAYER_MOVES, type MoveDef } from '../src/data/moves';
 import { buildFigure, type Figure } from '../src/render/figures';
-import { cadence, strideAt, type Ground, type Leg } from '../src/render/gait';
+import { strideAt, type Ground, type Leg } from '../src/render/gait';
 import { pose, type PoseInput } from '../src/render/poses';
+import { cadence, walkersCadence } from '../src/render/stridePhase';
 
 const SPEEDS = [1.4, 2.2, 4.2, 6.4]; // a stroll, the guarded walk, the run, the sprint
 const STILL: PoseInput = { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, flinch: 0, rollYaw: 0, time: 0 };
 const STANDING = Object.keys(PLAYER_MOVES).filter((m) => !['death', 'roll', 'helm'].includes(m)); // every move on the feet
 
-/** The lowest point of everything hung from a joint, in the figure's frame (the ground under its origin is 0). */
-function lowest(f: Figure, joint: THREE.Object3D): number {
+/** The lowest any point of everything hung from a joint comes to the ground under it, in the figure's frame (the ground under its origin is 0). */
+function lowest(f: Figure, joint: THREE.Object3D, ground: Ground = () => 0): number {
   f.root.updateMatrixWorld(true);
-  return new THREE.Box3().setFromObject(joint).min.y;
+  const at = new THREE.Vector3();
+  let low = Infinity;
+  joint.traverse((o) => {
+    const points = o instanceof THREE.Mesh ? (o.geometry as THREE.BufferGeometry).getAttribute('position') : undefined;
+    for (let i = 0; points && i < points.count; i++) {
+      at.fromBufferAttribute(points, i).applyMatrix4(o.matrixWorld);
+      low = Math.min(low, at.y - ground(at.x, at.z));
+    }
+  });
+  return low;
 }
 
 /** Where a planted foot's ankle sits ahead of its hip (metres). */
@@ -22,15 +32,15 @@ describe('gait (render/gait.ts)', () => {
   it('stands straight when still, and quickens its cadence with speed', () => {
     const s = strideAt(0, 1.3);
     expect([s.right.thigh, s.right.knee, s.left.thigh, s.left.knee, s.lift]).toEqual([0, 0, 0, 0, 0]);
-    for (let i = 1; i < SPEEDS.length; i++) expect(cadence(SPEEDS[i])).toBeGreaterThan(cadence(SPEEDS[i - 1]));
+    for (const hz of [cadence, walkersCadence]) for (let i = 1; i < SPEEDS.length; i++) expect(hz(SPEEDS[i])).toBeGreaterThan(hz(SPEEDS[i - 1]));
   });
 
   it('keeps the planted foot at the pace of the ground, so the feet do not skate', () => {
     for (const v of SPEEDS) {
       const { stance } = strideAt(v, 0);
       const swept = footAhead(strideAt(v, 0).right) - footAhead(strideAt(v, 2 * Math.PI * stance).right);
-      expect((swept * cadence(v)) / stance / v, `${v} m/s`).toBeGreaterThan(0.85);
-      expect((swept * cadence(v)) / stance / v, `${v} m/s`).toBeLessThan(1.15);
+      expect((swept * walkersCadence(v)) / stance / v, `${v} m/s`).toBeGreaterThan(0.85);
+      expect((swept * walkersCadence(v)) / stance / v, `${v} m/s`).toBeLessThan(1.15);
     }
   });
 
@@ -97,8 +107,8 @@ describe('gait (render/gait.ts)', () => {
     const f = buildFigure('player');
     const ground: Ground = (x) => 0.3 * x; // falling away to the right
     pose(f, { ...STILL, ground });
-    for (const [knee, x] of [[f.kneeR, f.legR.position.x], [f.kneeL, f.legL.position.x]] as const) {
-      const gap = lowest(f, knee) - ground(x, 0);
+    for (const knee of [f.kneeR, f.kneeL]) {
+      const gap = lowest(f, knee, ground);
       expect(gap).toBeGreaterThan(-0.03);
       expect(gap).toBeLessThan(0.05);
     }

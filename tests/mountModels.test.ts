@@ -126,7 +126,7 @@ describe.each([['wagon', wagon, 'grey'], ['car', car, 'automobile']] as const)('
       root.updateMatrixWorld(true);
       const driver = investigator(), mate = investigator();
       for (const [f, seat] of [[driver, m.seat], [mate, m.mate.at]] as const) seat.add(f.root);
-      poseDriver(driver, m.holds, id, t, speed, turn);
+      poseDriver(driver, m, id, t, speed, turn);
       poseMate(mate, m.mate, t, speed, turn);
       root.updateMatrixWorld(true);
       for (const [f, holds] of [[driver, m.holds], [mate, m.mate]] as const) {

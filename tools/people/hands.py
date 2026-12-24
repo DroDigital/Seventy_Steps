@@ -27,16 +27,11 @@ def ramp(a, b, d):
 
 
 def rig_hands(meta, blob, rig):
-    """Add the same 17 joints per hand to both kinds of source.
-    The investigator already has weighted open fingers from gloves.py. The others have
-    curled knuckles with the fingertips touching the palm. Never move a bind vertex.
-    """
-    player = meta['id'] == 'investigator'
+    """Add the same 17 joints to each hand: curled knuckles with the fingertips touching the palm. Never move a bind vertex."""
     old = meta['bones']
     base = len(rig['joints'])
     joints = old[:base]
     by_name = {b['name']: i for i,b in enumerate(joints)}
-    existing = {b['name']: b for b in old[base:]}
     def add(name, parent, at):
         by_name[name] = len(joints)
         joints.append(dict(name=name, parent=by_name[parent], at=np.asarray(at).tolist()))
@@ -46,34 +41,19 @@ def rig_hands(meta, blob, rig):
         add('forearmRoll'+side, 'elbow'+side, wrist+[0,.125,0])
         add('palm'+side, 'hand'+side, wrist)
         sign = 1 if side == 'L' else -1
-        if not player:
-            center = np.array(GRIPS[meta['id']][hand])*.001
+        center = np.array(GRIPS[meta['id']][hand])*.001
         add('thumbBase'+side, 'palm'+side, wrist+[-sign*.009,-.023,.026])
         for k, digit in enumerate(('index','middle','ring','little','thumb')):
             parent = ('thumbBase' if k==4 else 'palm') + side
             for i in range(2 if k==4 else 3):
                 name = digit+side+str(i)
-                if player:
-                    at = existing[name]['at']
-                elif k==4:
+                if k==4:
                     at = wrist + center + [[-.017*sign,.029,-.016],[-.016*sign,.018,.009]][i]
                 else:
                     # Spread across the back of the fist. The knuckles curve under the thumb.
                     at = wrist + center + [sign*(.019-.015*i),[-.01,-.036,-.039][i],.014-.019*k+.009*i]
                 add(name,parent,at)
                 parent = name
-
-    if player:
-        # Helpers follow the original tracks. The waist and shoulder sockets never move.
-        hip = joints[by_name['body']]['at'][1]
-        add('spine', 'torso', [0, hip, 0])
-        for i, side in enumerate('RL'):
-            sign = 2*i - 1
-            add('clavicle'+side, 'torso', [sign*.065, hip+.51, 0])
-            for face, z in [('Front', .128), ('Back', -.128)]:
-                chain = 'coat'+face+side
-                add(chain, 'skirt'+str(i), [sign*.114, hip-.07, z])
-                add(chain+'Hem', chain, [sign*.114, hip-.235, z])
 
     # Start with exactly the same bytes as the shipped material and geometry. Remap the
     # virtual shoulder slots as well as the real joints when inserting the new chains.
@@ -94,12 +74,6 @@ def rig_hands(meta, blob, rig):
             cuff = get('hand')*ramp(.035,-.013,y)
             weights[:,by_name['hand'+side]] -= cuff
             weights[:,by_name['palm'+side]] += cuff
-            if player:
-                thumb = weights[:,by_name['thumb'+side+'0']]
-                share = thumb*ramp(-.063,-.018,y)*.66
-                thumb -= share
-                get('thumbBase')[:] += share
-                continue
             sign = 1 if side == 'L' else -1
             dx,dy,dz = (delta - np.array(GRIPS[meta['id']][hand])*.001).T
             thumb = ramp(-.024,.018,dy)*ramp(-.035,.001,dz)
@@ -120,24 +94,6 @@ def rig_hands(meta, blob, rig):
                     weights[:,parent] -= part
                     parent = by_name[name]
                     weights[:,parent] += part
-        if player:
-            x,y,z = pos.T
-            def transfer(parent, child, portion):
-                source = weights[:,by_name[parent]]
-                moved = source * portion
-                source -= moved
-                weights[:,by_name[child]] += moved
-            transfer('torso', 'spine', ramp(hip+.49, hip+.06, y))
-            for i, side in enumerate('RL'):
-                transfer('torso', 'clavicle'+side,
-                         ramp(.055,.185,x*(2*i-1))*ramp(hip+.39,hip+.56,y))
-                # Partition the existing cloth influence. No skin from the legs
-                # or accessories is transferred into the simulated chains.
-                skirt = 'skirt'+str(i)
-                for face, half in [('Front', z>=0), ('Back', z<0)]:
-                    chain = 'coat'+face+side
-                    transfer(skirt, chain, half*ramp(hip-.07,hip-.16,y))
-                    transfer(chain, chain+'Hem', ramp(hip-.19,hip-.36,y))
         assert np.min(weights)>-1e-6 and np.allclose(weights.sum(1),1)
         bi = np.argsort(-weights,axis=1)[:,:4]
         bw = np.take_along_axis(weights,bi,axis=1)
@@ -146,8 +102,7 @@ def rig_hands(meta, blob, rig):
             start = layout[key]
             data[start:start+array.size] = array.astype(np.uint8).tobytes()
     meta['bones'] = joints
-    if not player:
-        meta['palms'] = GRIPS[meta['id']]
+    meta['palms'] = GRIPS[meta['id']]
     out = s7m.Blob()
     out.add(np.frombuffer(data,np.uint8))
     return s7m.pack(meta,out)

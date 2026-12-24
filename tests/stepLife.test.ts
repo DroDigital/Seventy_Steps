@@ -3,6 +3,7 @@ import { STEP_VOICE } from '../src/data/footSounds';
 import type { AudioEngine } from '../src/render/audio/engine';
 import { createFoley } from '../src/render/audio/foley';
 import { createStepMood, stepLife } from '../src/render/audio/footing';
+import { stepLength } from '../src/render/stridePhase';
 import { createSampler, pickTake, type Sampler, type SampleOptions } from '../src/render/audio/sampler';
 import { createWorldGame } from '../src/systems/game';
 import { findGround, stride } from './footHelpers';
@@ -113,7 +114,7 @@ describe('no two footfalls alike (2026-11-28)', () => {
       stride(g, 4.2 / 60, 0);
       foley.update(i / 60, () => ({ gain: 1, pan: 0 }), () => undefined);
     }
-    expect(played.length).toBeGreaterThan(30);
+    expect(played.length).toBeGreaterThanOrEqual(Math.floor(42 / stepLength(4.2)) - 2);
     for (const o of played) expect(o.life?.under).toBeDefined();
     expect(new Set(played.map((o) => o.life!.under!.delay.toFixed(7))).size).toBeGreaterThan(played.length * 0.9);
     expect(new Set(played.map((o) => Math.sign(o.pan!))).size).toBe(2); // each foot to its own side still

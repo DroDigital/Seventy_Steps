@@ -66,7 +66,7 @@ takes more than `BOSS.blowMost` of its health, and a blow landed on either buys 
   holds a lock, so the foe stays framed) and the boom runs longer as they part (up to 8 m more). The host's stick turns it;
   the companion's stick walks relative to it.
 - **The companion's figure** is the investigator's, every clip of it, in a sea-grey coat lifted toward bone
-  (`render/companionFigure.ts`): no colour is added.
+  (`render/companionFigure.ts`): no colour is added, and what has one of its own, the face, the leather, the scarf, keeps it.
 - **HUD** (`ui/coopHud.ts`): its vitals, weapon, Reagent and rounds at the lower right; a small "II" over its head, held at the
   screen's edge with a pointer when it is out of the picture; its lock as a small brass lozenge; struck down, its time left
   draining and the host's prompt to kneel; a brass lozenge on the minimap.

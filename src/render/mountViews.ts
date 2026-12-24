@@ -9,7 +9,7 @@ import { slabCover } from './lanternCover';
 import { raycast } from '../world/colliders';
 import { carriedLight } from './flashLights';
 import { createMount, riderCue, type MountVisual } from './mounts';
-import { afoot, GRIP, poseDriver, poseMate } from './mountSeats';
+import { afoot, benchOf, cushionOf, lampOf, poseDriver, poseMate, REIN, stow } from './mountSeats';
 import { lowAbout, riseOver } from '../systems/mountJolts';
 import { poseJoints } from './poseBlend';
 import { rollOn } from './rolling';
@@ -17,7 +17,8 @@ import { burnRigLamps } from './rigLamps';
 import { rutOf } from './snowPrints';
 import { worldUniforms } from './worldMaterial';
 
-export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure, time: number, dt: number, alpha?: number): void; cover(eye: THREE.Vector3, lamp: THREE.Vector3): number; mate(f: Figure, time: number, aboard: boolean): void } {
+/** `place` and `mate` say how high the cushion they sit on is, in the world, while there is one: what the skirts of a coat lie on. */
+export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure, time: number, dt: number, alpha?: number): number | undefined; cover(eye: THREE.Vector3, lamp: THREE.Vector3): number; mate(f: Figure, time: number, aboard: boolean): number | undefined } {
   const visuals = new Map<string, MountVisual>();
   let current: MountVisual | null = null;
   let shown = 0;
@@ -129,12 +130,16 @@ export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure
         standing.copy(f.body.position);
         joints.forEach((j, i) => (turns[i] ??= new THREE.Quaternion()).copy(j.quaternion));
       }
-      poseDriver(f, current.holds, seat, time, speed, id ? turn : 0, cue, g.player.mount.phase);
+      poseDriver(f, current, seat, time, speed, id ? turn : 0, cue, g.player.mount.phase);
       if (joints) {
         joints.forEach((j, i) => j.quaternion.slerp(turns[i], 1 - blend));
         f.body.position.lerp(standing, 1 - blend);
+        stow(f, lampOf(seat, current.holds), blend); // (the lantern goes from the belt to its hook as they sit down)
       }
-      if (!id) return;
+      if (!id) {
+        f.root.updateMatrixWorld(true);
+        return f.root.matrixWorld.elements[13] + blend * cushionOf(seat, current.holds); // (the ground comes back under them as they step down)
+      }
       const back = current.back; // the seat back stands between the lantern at the driver's hip and what lies behind it: the shaders take the lantern's light off that
       if (back) {
         const { halfX, y0, y1, z } = back.slab;
@@ -142,8 +147,9 @@ export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure
         worldUniforms.uLSlabInv.value.copy(back.at.matrixWorld).invert();
       } else slabOff();
       f.root.updateMatrixWorld(true); // the hands are where they are posed: the reins are drawn from them
-      const hold = (hand: THREE.Object3D): [number, number, number] => { current!.root.worldToLocal(hand.localToWorld(fist.copy(GRIP))); return [fist.x, fist.y, fist.z]; };
+      const hold = (hand: THREE.Object3D): [number, number, number] => { current!.root.worldToLocal(hand.localToWorld(fist.copy(REIN))); return [fist.x, fist.y, fist.z]; };
       current.holdReins({ left: hold(f.handL), right: hold(f.handR) }, cue!);
+      return f.root.matrixWorld.elements[13] + blend * cushionOf(id, current.holds);
     },
     /** Seats one who comes along (their figure posed standing already), or keeps where they stand for when the mount comes. */
     mate(f, time, aboard) {
@@ -168,7 +174,10 @@ export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure
       if (joints) {
         joints.forEach((j, i) => j.quaternion.slerp(turns[i], 1 - blend));
         f.body.position.lerp(standing, 1 - blend);
+        stow(f, current.mate.lamp ?? null, blend, current.mate.sideways);
       }
+      f.root.updateMatrixWorld(true);
+      return f.root.matrixWorld.elements[13] + blend * benchOf(current.mate);
     },
     /** How much of a light at `lamp` the seat back takes from `eye`, 0 to 1 (the lantern's halo is drawn by what it leaves). */
     cover(eye, lamp) {

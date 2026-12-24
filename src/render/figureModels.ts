@@ -7,6 +7,7 @@ import { partMaterial, type Figure } from './figures';
 import { parseModel, type CreatureModel, type ModelLod } from './models/modelFormat';
 import { MODEL_LOD } from './models/modelSwitch';
 import type { Rgb } from './palette';
+import { playerSkin } from './playerBody';
 
 function pageTexture(model: CreatureModel): THREE.DataTexture {
   const p = model.pages[0];
@@ -50,7 +51,7 @@ export async function loadFigureModels(ids = __FIGURE_ASSETS__): Promise<void> {
         const response = await fetch(`${import.meta.env.BASE_URL}people/${id}.s7m`);
         if (!response.ok) throw Error(String(response.status));
         const model = parseModel(await response.arrayBuffer());
-        if (model.id !== id || model.plan !== 'figure' || model.clips.size || model.lods.length !== 3 || model.pages.length !== 1)
+        if (model.id !== id || model.plan !== (id === 'investigator' ? 'player' : 'figure') || model.clips.size || model.lods.length !== 3 || model.pages.length !== 1)
           throw Error('Expected three levels of one figure, one page and no clips');
         for (const [i, level] of model.lods.entries()) {
           if (!level.tris || (i && level.tris >= model.lods[i - 1].tris) || level.index.some((v) => v >= level.verts))
@@ -88,6 +89,7 @@ function geometry(level: ModelLod, hip: number): THREE.BufferGeometry {
 export function fittedSkin(f: Figure, id: string, rig: Omit<FigureSkin, 'mesh' | 'own'>): FigureSkin | undefined {
   const model = bodies.get(id);
   if (!model) return;
+  if (model.plan === 'player') return playerSkin(f, model, rig, pageTexture(model));
   const base = model.bones.slice(0, rig.bones.length);
   const extra = model.bones.slice(rig.bones.length);
   const landmarks = model.meta.palms;
@@ -96,8 +98,8 @@ export function fittedSkin(f: Figure, id: string, rig: Omit<FigureSkin, 'mesh' |
     landmarks.length === 2 &&
     landmarks.every((hand) => Array.isArray(hand) && hand.length === 3 && hand.every(Number.isFinite));
   const stale =
-    (id === 'investigator' ? !!landmarks : !valid) ||
-    !validGloves(extra, rig, id === 'investigator') ||
+    !valid ||
+    !validGloves(extra, rig) ||
     base.length !== rig.bones.length ||
     base.some(
       ({ name, parent, at }, i) =>
@@ -110,23 +112,17 @@ export function fittedSkin(f: Figure, id: string, rig: Omit<FigureSkin, 'mesh' |
     return;
   }
 
-  rig = gloveRig(f, rig, extra, valid ? landmarks : undefined);
+  rig = gloveRig(f, rig, extra, landmarks);
   const material = partMaterial(f, 'cloth', 0, true);
   const texture = pageTexture(model);
   material.uniforms.uMap.value = texture;
   material.uniforms.uUvScale.value.set(1, 1);
   material.defines.FITTED_FIGURE = '';
-  if (id === 'investigator') material.side = THREE.DoubleSide; // both sides of the parted coat tails
-  const gaze = id === 'investigator' ? new THREE.Vector2() : undefined;
   const eyes = model.meta.eyes;
-  if (Array.isArray(eyes) && eyes.length === 4 && (id === 'investigator' || f.loose?.eyes)) {
+  if (Array.isArray(eyes) && eyes.length === 4 && f.loose?.eyes) {
     material.defines.FIGURE_EYES = '';
     material.uniforms.uEyes = { value: new THREE.Vector4().fromArray(eyes).multiplyScalar(0.001) };
     material.uniforms.uBlink = { value: 0 };
-    if (gaze) {
-      material.defines.PLAYER_EYES = '';
-      material.uniforms.uGaze = { value: gaze };
-    }
   }
   material.addEventListener('dispose', () => texture.dispose());
   const levels = new THREE.LOD();
@@ -137,13 +133,13 @@ export function fittedSkin(f: Figure, id: string, rig: Omit<FigureSkin, 'mesh' |
     mesh.visible = !i;
     return mesh;
   });
-  const skin: FigureSkin = { ...rig, gaze, mesh: meshes[0], own: model.lods[0].part, fitted: true };
+  const skin: FigureSkin = { ...rig, mesh: meshes[0], own: model.lods[0].part, fitted: true };
   skin.mesh.skin = skin;
   attachBones(skin);
   const update = skin.mesh.onBeforeRender;
   for (const mesh of meshes)
     mesh.onBeforeRender = function (...args) {
-      if (material.uniforms.uBlink) material.uniforms.uBlink.value = f.loose?.eyes ? (1 - f.loose.eyes.scale.y) / 0.92 : skin.blink ?? 0;
+      if (material.uniforms.uBlink) material.uniforms.uBlink.value = (1 - f.loose!.eyes!.scale.y) / 0.92;
       update.apply(this, args);
     };
   f.root.add(levels);

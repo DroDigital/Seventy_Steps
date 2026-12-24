@@ -32,6 +32,8 @@ export function comparisonMap(size: number): THREE.DepthTexture {
 export const blankMoonMap = comparisonMap(1);
 blankMoonMap.needsUpdate = true;
 
+const lanternPos = new THREE.Vector3();
+
 /** Shared by every world material (same uniform objects), so one update reaches them all. */
 export const worldUniforms = {
   uTime: { value: 0 },
@@ -58,7 +60,8 @@ export const worldUniforms = {
   uGlowPos: { value: new THREE.Vector3() },
   uGlowColor: { value: v3(ANOMALY.magenta).multiplyScalar(LIGHT.glowIntensity) },
   uGlowRange: { value: LIGHT.glowRange },
-  uLanternPos: { value: new THREE.Vector3() },
+  uLanternPos: { value: lanternPos },
+  uFlamePos: { value: lanternPos }, // 2026-12-23: the investigator's flame itself, by which he is lit (shaders/playerShade.ts); the lantern's own place where nothing says otherwise
   uLanternColor: { value: new THREE.Vector3() }, // black: off until a scene lights it (lantern.ts)
   uLanternRange: { value: LANTERN.range },
   uLanternDecay: { value: LANTERN.decay },
@@ -152,6 +155,7 @@ export interface WorldMaterialOptions {
   vertexColors?: boolean;
   figure?: boolean;
   character?: 'player' | 'creature'; // takes a fixed share of the lantern without N·L, so its values hold as it turns
+  faced?: boolean; // 2026-12-23: ...but is lit by the way it faces (the investigator and what he carries: shaders/playerShade.ts)
   vary?: number; // world-space tone variation, 0..1 (ground and walls), so repeats do not show
   bomb?: boolean; // organic textures never repeat: eight shifted, turned copies blended by the world's noise (shaders/world.ts sampleMap)
   patternOffset?: readonly [number, number]; // blend a second sample shifted along a material's pattern, in units of one texture repeat
@@ -357,7 +361,7 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
     fragmentShader: WORLD_FRAG,
     vertexColors: o.vertexColors ?? false,
     side: o.foliage ? THREE.DoubleSide : THREE.FrontSide,
-    defines: { ...(o.figure && { FIGURE_SKIN: '' }), ...(o.vertexSnap === false && { NO_VERTEX_SNAP: '' }), ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.laid && { LAID_GROUND: '' }), ...(snow && { SNOW: '' }), ...(alone && { SNOW_ALONE: '' }), ...(o.sway && { SWAY: '' }), ...(o.move && { MOVE: '' }), ...(o.tread && { TREAD: '' }), ...(o.wake && { WAKE: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }), ...(near && { NEAR_CUT: '' }) },
+    defines: { ...(o.figure && { FIGURE_SKIN: '' }), ...(o.faced && { FIGURE_LIT: '' }), ...(o.vertexSnap === false && { NO_VERTEX_SNAP: '' }), ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.laid && { LAID_GROUND: '' }), ...(snow && { SNOW: '' }), ...(alone && { SNOW_ALONE: '' }), ...(o.sway && { SWAY: '' }), ...(o.move && { MOVE: '' }), ...(o.tread && { TREAD: '' }), ...(o.wake && { WAKE: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }), ...(near && { NEAR_CUT: '' }) },
   });
   if (near) {
     material.userData.nearRelief = true;

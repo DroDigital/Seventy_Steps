@@ -1,153 +1,201 @@
-# Investigator model and animation
+# The investigator: body, motion, and what he carries
 
-The game uses a textured, skinned investigator with three levels of detail. [Figure models](FIGURE_MODELS.md#investigator-motion) covers the current body, glove rig, moving equipment, cloth and rebuild steps. Run `npm run dev` and open `/tools/people/review.html?live&ids=investigator` to scrub the actions with any of the five weapons.
+Rebuilt on 2026-12-22 (docs/DECISIONS.md). He is one skinned body on a frame of twenty-three joints, and a twenty-fourth the weapon hangs on in his hand, moved by 125 clips made in Python from keyed poses and fifteen CC0
+performances, with his coat, scarf, hat and lantern moving of themselves and his boots standing where they are set down. Nothing in `src/data/player/` or `public/people/investigator.s7m` is edited by hand.
 
-The Blender scripts under `tools/player/` supply the fallback body, equipment and 60 Hz joint tracks for movement, combat and interactions. [Clip sampling](../src/render/playerClips.ts) interpolates rotations and maps action cues to the timings in `src/data/moves.ts` and `weapons.ts`. [The player pose](../src/render/playerPose.ts) layers balance and follow-through over those tracks. Foot placement, hand articulation and cloth motion run on the posed figure. The simulation owns movement, hit detection, stamina costs and action timing.
+To look at him: `npm run dev`, then `/tools/people/review.html?live&ids=investigator` (any move, gait, weapon and view), or `?arena&debug` in the game.
 
-## Blender pipeline
+![How he stands with each weapon: at ease from three sides, wary, ready from three sides, on guard](figure_models/investigator.webp)
+
+![The sword-cane's first light blow, the axe's heavy, the cutlass's second light, the razor's lunge, the rapier's, the roll and the sprint](figure_models/investigator_moves.webp)
+
+## The tools
+
+Run each from the repository root with `python3 -I` (needs `pip install numpy scipy pillow`; the body also needs `bpy`, Blender's own Python module, for its unwrapping, its thinning and its rays).
 
 ```
-node tools/player/export_data.mjs        game's numbers (moves, weapons, colours)   -> build/game.json
-python3 tools/player/build_blend.py      the model, rig and props                    -> build/investigator.blend
-python3 tools/player/animate.py          clips/*.py solved -> an Action each, read back through Blender's own evaluation (--check)
-python3 tools/player/bake_player.py      model parts -> src/data/player/playerIndex.ts + playerPack.ts
-python3 tools/player/clipbake.py         the Actions -> src/data/player/playerClips.ts
+node tools/player/export_data.mjs              the game's numbers (moves, weapons, colours) -> tools/player/build/game.json. Run it first, and after any change of a move's timing.
+tools/player/body/build.py [mesh paint pack]   the body -> public/people/investigator.s7m (needs the Studio's source, see "The body")
+tools/player/bake.py [parts hands clips]       what he carries, how his hands close, and the clips -> src/data/player/*.ts   (all: about a minute; --only id,id for some clips)
+tools/player/motion/sheet.py <clip id[,id]> <out.png> [--n 10] [--yaw 90,0,180] [--every]     a clip as a stick figure, in seconds: what you run again and again while keying
 ```
 
-`build/` is gitignored: the `.blend` is regenerated from code. Blender is the `bpy` module (`pip install bpy numpy scipy pillow`; headless; the previews need
-`libegl1 libgl1-mesa-dri`). Run each tool with `python3 -I` from the repository root.
+Then `npm run check`. `PLAYWRIGHT_MODULE=… node tools/player_shots.mjs <out> turn|clip <move>|gait` photographs him in the running game.
 
-Without Blender, `python3 -I tools/player/check.py <clip id> --module <module>` solves a clip, prints the QA report (`qa.py`) and draws a contact sheet (stick figure, the weapon, the
-game's hit sphere, the tip's trail) in seconds. **That is what you run again and again while keying.** The modelled figure's own picture is
-`preview.py sheet` (Workbench, from the keyed Actions); the game's picture is `tools/player_shots.mjs` (from the running game, `?arena&debug`, `window.fxlab`).
+## The frame
 
-## What a clip is
+`tools/player/frame.py` is the one table of his joints; `bake.py` writes it to `playerIndex.ts` and `src/render/playerFrame.ts` hangs him by it.
 
-`tools/player/clips/<module>.py` has `build() -> [Clip]`. Modules: `locomotion` (idle, walk, run, sprint, `<weapon>.guard`), `cane`, `axe`, `razor`, `cutlass`, `rapier`
-(`light1`…, `heavy1`…, `parry`), `actions` (roll, backstep, shoot, reload, drink, inject, throw), `rites` (scatter, kindle, chant, helm), `reactions` (stagger, guardBreak, parried,
-death). A clip's id is what the game looks up: `<weapon>.<move>` for `light*`, `heavy*`, `parry` and `guard`, else the move's own name (`playerPose.ts`: `idOf`). Start from
-`clips/cane.py::light1`, the worked example; `clips/common.py` has the helpers (`clips/aim.py`: an arm whose joints are found each frame to point the blade where the clip keys it in the world, near a posture; the roll's weapon arm); `clipkit.py`'s docstring is the full DSL.
+- `body` (the pelvis, 0.92 m up; the only joint that also moves), `torso` (the waist), `chest` (the ribs), `head`; for each side `clav`, `arm`, `elbow`, `hand`, `leg`, `knee`, `foot`, `toe`; the two coat
+  joints `skirtR`, `skirtL`; `lantern`, the hook at his belt; and `hold`, the weapon in his right hand, whose place follows from how it is turned there.
+- Metres; y up, +z ahead, **his right is −x**. A joint at rest has no turn: arms and legs hang straight down. Degrees in the tools are Euler 'YXZ': x pitches forward, y turns to his left, z leans to his right.
+- The ribs turn on the waist and the collarbones on the ribs, so a blow winds up the shoulders past the hips and a reach takes the shoulder with it.
+
+## The body
+
+`tools/player/body/` makes it from the Studio's figure (a Tripo Studio generation, 150,000 triangles; its file is kept out of the repo, `tools/people/sources.json` names it; put it at
+`tools/people/build/investigator.glb` or say where in `INVESTIGATOR_GLB`).
+
+- `studio.py` brings the source into the pose he is bound in: arms 42° out from his sides (`bindpose.py`), half-way between hanging and raised, so a shoulder never has to fold or unfold through a right angle.
+- `pieces.py`, `skirt.py`, `gloves.py` cut it into what it is made of, each with an edge of its own that goes in under its neighbour: head, coat to the waist, legs and boots, the skirt as two
+  lined cloths that lap in front and part behind, and gloves modelled anew with every finger free.
+- `gear.py` makes what he wears over the coat as the coat is made: the strap laid along the cloth and going with it, the satchel, the holster, the flask's loop, the brass on them and the iron the lantern
+  hangs from. All of it is his one skin, painted on his one page.
+- `charts.py` cuts the page: few and broad islands, opened where the form turns and not at every crease, turned and nested by their outlines, so that two thirds of the page is him.
+- `surface.py` bakes one page of 1024² (colour in 256 shades) off the full source: its stains evened out, each cloth given its own colour, worn at the edges, dark in the folds, muddy at the hem; the belt, its
+  buckle and keepers, the stitching and the brass are painted anew by where a point lies on them. Beside it go a page of forms (which way each texel looks) and one of gloss, at half the size.
+- `packed.py` writes three levels (43,676, 14,749 and 5,340 triangles; the game changes them at 14 and 30 m) on 120 bones: his joints, then a shoulder and forearm bone each side, the hat, the scarf's two, sixteen
+  in each glove, seven columns of coat each side, and one each for the satchel, the holster and the flask. Skinning is by dual quaternions, up to four bones a point.
+- Where the file cannot be read he is drawn from its coarsest level cut at the joints, baked with his parts.
+
+What he carries is modelled in code: `model_arms.py` (the five weapons; the sword-cane as a stick and as a drawn blade), `model_revolver.py`, `model_gear.py` (the lantern, the flask, and what the left hand takes
+up), assembled by `model.py`. `kit.py` and `kit_forms.py` are what they are built with: a curve through a few points (`curve`, `turned`), a bowl beaten into lobes (`gadrooned`), a plate with its edges broken
+(`pillow`), a groove down a blade (`fullered_section`), a haft's grain (`grained`). Each face has a colour and a **gloss** (`Shape.glossy`: 0 for cloth and paper, about 0.4 for leather and waxed wood, 0.64 for lacquer,
+0.76 for forged iron, 0.9 and up for bright metal), and two faces that meet at under 33° are shaded as one round surface (`playerParts.ts` `CREASE`): give a turned thing sixteen sides or more, and keep an edge that is
+meant to be seen sharper than that.
+
+## How a hand holds a thing
+
+A weapon is modelled in its own frame, the grip on the line (0, y, 0.02), the business end down −y, its edge +z. It hangs in his right hand on a joint of its own, `hold`, in one of two ways, or on its way from the
+one to the other (`grip.py`; the same sums in `src/render/weaponHold.ts`):
+
+- **In the fist**, aslant across the palm and out by the thumb, as flat or as square as his wrist likes it: from 12° past square (the axe let lie back over his shoulder) to 58° below it (a thrust).
+- **Under the palm**, his hand laid over the silver knob, the stick free to lean any way: the sword-cane, whole, is the walking-stick it passes for. He kneels so on the cutlass and the axe too.
+
+Until 2026-12-23 a weapon was fast in the hand at one slant, and the wrist did all the rest: with his stick at his ease it was bent sixty to eighty degrees toward the little finger, twice as far as a wrist goes.
+
+`OFF` in `grip.py` has the same for each thing in the left hand, which has one way to hold each. `body/holds.py` curls every finger until it lies on the thing, about a weapon at each of four slants and over
+a knob; `src/render/playerHands.ts` goes between those, and from one hold to the next a finger at a time. The revolver has two: the first finger along the
+frame (`gun:clear`), and on the trigger (`gun`), where it goes as he levels it.
+
+### The wrist, the elbow and the shoulder
+
+A clip keys the weapon, not the hand. `motion/wrist.py` then finds the arm: over all the frames of a clip at once it weighs how far the wrist bends (50° back, 44° to the palm, 15° to the thumb, 27° to the little finger), how
+far the forearm is turned (about 80° either way) and how far the upper arm is rolled in its shoulder against what a man's allow, how quickly the elbow goes, and whether the arm is in his trunk, and moves the elbow, the weapon's
+slant in the fist and, by a few degrees, its line, until all are easy.
 
 ```python
-m = timing('cane', 'light1')        # the game's numbers: m.frames, m.hit0/hit1/arc, m.item, m.shot, m.volley, m.parry, m.iframes, m.cancel, m.release, m.motion, m.hold
-c = Clip(m, 'cane.light1')          # frames = m.frames; Clip(m, id, loop=True, root_speed=...) for a cycle
-c.drawn = True                      # the sword-cane's blade is out for it (the stick swaps for the sword as the move begins)
-c.props = ['flask']                 # what the left hand holds: flask, laudanum, syringe, powder, match (its flame by the game: render/matchFlame.ts, on the frames he strikes and shakes it), book; 'gun' is the revolver (left hand, muzzle flash by the game)
-c.mark(hit0=m.hit0, hit1=m.hit1)    # the frames this clip puts the game's markers at (see Markers)
-c.key(t, ease='cr', still=False, pelvis=(x,y,z), pelvis_rot=(x,y,z), torso=..., head=..., look=..., armR=..., armL=..., footR=..., footL=...)
+t.settle('R', line=0.5, quick=1.6, pin=ends)     # the arm that has the weapon put to it as a man would put it; pin: frames other clips join on, left as they are
+t.elbowed('L')                                   # an empty hand's elbow swung to where a shoulder can have it, the hand where it was
+t.limber('L', flex=(-34, 42))                    # an empty hand kept to what a wrist does
 ```
 
-Units: metres and degrees, the game's axes (+z ahead, his right is **−x**, up +y), 'YXZ' Euler (x pitches forward). Positions are in the **actor's frame**, which travels with him
-through the move's `motion` window (so the clip's world is where he started): except a boot's, which is in the **clip's world** (it stays put on the floor while he travels past it),
-or `space='root'` for the actor's frame.
+`python3 -I` a few lines on `wrist.of` (the bends) and `wrist.shouldered` (the roll) says where a clip still asks too much; `tests/playerArms.test.ts` asks it of every move of every weapon as the game plays them. In a blow an arm may
+go some 15% past a man's limit for a few frames, standing or going never.
 
-* `pelvis` = where the hips are (standing: 0.912 high), `pelvis_rot`, `torso`, `head` = angles, `look` = a point the head turns to (adds to `head`).
-* `armR` / `armL`: `Swing(reach=(az, el, dist), blade=(az, el), toward=…, roll=…, pole=…)` puts the wrist `dist` (≤ 0.58) from the shoulder at that bearing, the weapon pointing along
-  `blade`, its edge facing `toward` (a direction: the way a cut goes; use `toward=tangent(az)` for each key of a cut) or rolled; `Grip(pos, aim, edge, pole)` the same by vectors;
-  `Arm(arm=(x,y,z), elbow=x, hand=(x,y,z))` the joints' own angles (the off-hand's gestures). **az is degrees toward his RIGHT** (the game's hit arcs: an arc [70, −70] sweeps right
-  to left), el is up. The elbow bends toward `pole`.
-* `footR` / `footL`: `Foot(x, z, yaw, pitch, lift, space, out)` a boot placed on the floor (the solver bends the leg to it and brings the pelvis down to where the legs reach:
-  `Clip.auto_pelvis`), or `Leg(thigh, knee, foot)` the joints' own angles (a kick, a fall). `c.steps(side, start, moves)` does footwork: lift, swing, plant heel first.
-  `stand_feet(clip, t)` both boots flat as at ease. A planted boot (lift 0) must not slide (QA says).
-* `ease`: how the stretch **ending** at a key moves: `'cr'` a spline through the keys (carries speed through them: the default), `'linear'` (a blow's constant pace: use it through the
-  hit window), `'out'` (fast then settling), `'in'` (slow then fast: the wind-up into a blow), `'smooth'`, `'snap'`, `'hold'`. `still=True` brings a key to rest.
-* Every clip begins and ends at (or near) the **carried pose**, `at_rest(...)` and `stand_feet`: the game eases from one move into the next (`poseBlend`: round 116, inertialization over at most 0.15 s, keeping each joint's speed at the change), so a clip that begins
-  where he stands needs nothing hidden. A move that **chains** (`combo` in the data) is entered from its predecessor's `cancel` frame, with the crossfade: begin each attack from
-  a ready stance, not mid-swing of the last.
-* The lantern's pendulum is simulated for every clip afterwards (`lantern.py`); do not key it. Round 116: the game solves the same pendulum live from how the pivot truly moves (`src/render/lanternSwing.ts`) and plays no baked swing; the baked one is for Blender's previews.
+At run time two poses are never blended joint by joint where an arm is concerned: `src/render/armMix.ts` swings the upper arm the way an arm goes (never through his chest) and mixes the wrist as bends and a turn.
 
-### Markers
+## The clips
 
-`c.mark(...)` says which clip frame is the game's frame, by name: `hit0`, `hit1` (the hit window), `item` (the swallow, the Reagent, the reload's last round), `shot`, `volley` (the
-flask leaves), `parry0`, `parry1`. `playerClips.clipTime` retimes the clip through them if the data is changed later, so **what the clip draws at a marker is what the game does
-then**: mark them where the clip puts them (normally the very frames of the data: `c.mark(hit0=m.hit0, hit1=m.hit1)`). `c.mark(props=frame)`: the off-hand's prop is gone from this
-frame (a flask once thrown, a match once the lamp is lit). A door's bar is lifted by the clip that lights a lamp, `kindle`, with nothing in the hand (`playerPose.ts` `idOf`, the move `unbar`).
+`tools/player/clips/<module>.py` has `build()`, a list of clips. An id is what the game looks up:
 
-### What the game does with a clip
+- `<weapon>.<move>` for everything he does with his whole body, the roll and the shot too, since he begins it and ends it on guard with the weapon he has;
+- `drink`, `inject`: done as he walks on. The game takes the ribs, the head and the arm that does it, and leaves the rest to his stride;
+- `<weapon>.reload`: done as he walks on too, but with both arms (`both`): see below;
+- `chant`, `helm`: the two rites; `take`: his free hand held out open for the silver key, in the last scene (read by how far it is out: `finalePose.ts`);
+- the loops `<weapon>.idle`, `.ready`, `.guard`, `.walk`, `.run`, `.sprint`, and `cane.wary` (on guard with the sword-cane still whole); `<weapon>.kneel`; `cane.sheathe`.
 
-* Blows (`light*`, `heavy*`): the hit sphere sits at `hit['reach']` along `hit['arc']` (a sweep from `arc[0]` to `arc[1]` over the window, `hit_path`) at `hit['height']`, radius
-  `hit['radius']`. The weapon's outer half must pass through it through the window: QA reports the distance. Don't change the data. `motion` is where the root travels (the clip sees
-  it: `Clip.root`). The tip may go a little faster than the sphere (QA allows 1.4×) and slower is fine: slowing before the window and then a fast cut reads best.
-* `stagger`, `guardBreak`, `parried` are reactions to a blow: a flinch is added on top (`f.body.rotateX`), the figure is knocked back by the game.
-* `reload`, `drink`, `inject` (data: `walk` > 0): the figure keeps **walking**: the clip's **torso, head and arms only** are laid over the carried gait (`playerMove`); its pelvis and
-  legs are not used. So key their arms and torso so they read over a walking body, with the legs at ease.
-* `guard`: a 120-frame loop of the upper body only, laid over idle/walk/run for each weapon (raised weapon, held steady).
-* A weapon in the right hand (`handR`) is the model's `arm:<weapon>` group; the revolver and every prop is in the **left** hand (`handL`). `LENGTH` in `clipkit.py` is each weapon's
-  reach from the wrist. 2026-12-09, the hold (`tools/player/grip.py`): the fist (`model_fist.py`) closes on a channel across the palm, 40° below square to the forearm, so a weapon
-  leaves it by the thumb and what is behind the little finger (a knob, a pommel, an axe's foot) shows there; a weapon is modelled in its own frame (`model_arms.py`: the grip on
-  (0, y, 0.02), the business end down −y, the edge +z on the knuckles' side, so a knuckle-bow or shell is on +z, over them) and `grip.GRIP` places that frame in the hand's.
-  The solver keys the weapon (`weaponR` in a solved rig), not the hand: Swing's `blade`/`toward` and Grip's `aim`/`edge` name where the weapon points and a key's point is the
-  weapon's origin; `wrist.py` seats the wrist behind it, and `clipkit.Clip.plan_hold` chooses for every frame at once the elbow's swing about the shoulder-wrist line and the
-  weapon's roll about its own line (free for the two-edged cane and rapier, dear for a single edge, which must lead a fast cut) so the forearm turns no further than about 55°
-  from a handshake and nothing turns about on a frame; a clip's first and last frames, his carried pose, are as keyed. `kit_forms.py` has the forms the weapons need: outlines extruded, tubes and bands swept, blade sections.
-* `death` holds its last frame (`m.hold`): end lying still. `chant` and `helm` are `iframes` for their whole length: they are long, slow and must be able to loop their middle (no
-  pop at the ends; the game plays frames `0 … frames`).
+A clip is a rotation for each joint, and the pelvis's place, on every 60 Hz frame of its move (a loop is kept at a coarser step). Its `marks` name the frames the game acts on: `hit0`, `hit1`, `item`, `shot`, `volley`,
+`parry0`, `parry1`. If the data moves later, `playerClips.clipTime` carries the clip through them, so the blade is still where the blow lands; but bake again, so that the timing is meant.
 
-### Weight and stride timing
+A blow is counted by the simulation as soon as its sweep (`hit.radius`, as broad as a man) comes near a foe, which is a frame or two before the blade is there, and stops them both. `src/render/blowLands.ts` draws the clip on into that stop to
+the frame the weapon's line comes to the one struck, and holds it there till the simulation has caught up. So key `hit0` for where the blade enters, not for the frame a foe is first counted.
 
-[The gait layer](../src/render/gaitLife.ts) adds the lean into a start or turn, the weight rocking back at a stop and the shoulders following the feet. It compensates at the hips to keep the boots on the ground. These offsets enter the [pose transition](../src/render/poseBlend.ts) along with the rest of the carried pose and ease out by the first active frame of an action. Hit reactions run after the blend.
+### The reload, and a weapon put by
 
-[The stride clock](../src/render/stridePhase.ts) waits at the first step while the investigator stands. Keep the right heel strike at the start of the loop and the left halfway through when re-keying a gait. Footstep audio and footprints use those phases.
+Loading the revolver wants both his hands (`clips/reload.py`), so what he has in his right is stood up in the crook of his left arm, a razor put in his coat's pocket, and taken up again before he can strike with it. Such a clip has
+`stow`: from which frame to which the weapon is out of his hand, and where on his ribs it `lies` meanwhile (nowhere, if it is not to be seen). `src/render/weaponStow.ts` hangs it there and back; whichever it goes to it begins where it
+was, so a reload broken off by a blow (he cannot dodge out of one before the weapon is long in his hand again) brings it to his fist over a tenth of a second. `rounds` says when he has a cartridge in his fingers: the frame he has the first, the frame it is home, and the frames from one to the next. Move them and
+move the clicks in `src/data/sounds.ts` `reload` with them.
 
-## Style
+What his left hand takes up has two marks in its clip: `took`, the frame it is in his hand from, and `props`, the frame it goes. For the revolver those are the frames his hand is at its holster (`items.py` `holstered`: the hand on the
+gun where it stands in the leather, the elbow out past the coat), and `hangGun` in `weaponStow.ts` carries it between the two; for a vial or a syringe, his coat. Key the hand there on both frames: his arm is out of the blend from the
+last move by `took` (`poseBlend.ts`, `reach`), and in a move he may walk out of it stays with the clip until the thing is home. The gun turns the last of its way into the leather under his palm, as no wrist turns: key the hand there for
+`HOMED` frames more (`STOW.home` in `weaponStow.ts`). `atHolster` there says how much of that arm the gun still wants after a shot cut short, and `putAway` in `playerPose.ts` lays it over a step back or his walk.
 
-True to the game: retro 3D at a tiny resolution, flat-shaded rigid parts, a scholar who has learned to fight, not a knight. Poses must **read as silhouettes** at 100 px high: big
-arms and weapon arcs, a clear wind-up (anticipation), the cut, then the follow-through and recovery. Weight: the pelvis drops into a blow and rises out of it, the torso leads the arm,
-the head looks at what he cuts, the off-arm balances. Each weapon has its own hand: the cane-sword is a fencer's flick and thrust; the axe heavy and wide with the body behind it; the
-razor quick, close and low, short steps; the cutlass a sailor's broad slash with a swaying stance; the rapier a duellist's line, front foot first, the off-hand back. Heavy blows hang
-longer in their wind-up and carry further after. Nothing may look like another NPC's pose copied: they are his.
+The way to the crook and back is keyed as the *bends of his wrist* and the weapon's slant in his fist (`swing`, `wrist.bend`), not as places for the weapon: eased so, it goes where such an arm takes it, where eased places had his wrist turn
+sixty degrees in a frame. A blade needs nothing between the two ends; the cane and the axe go by a point or two, past his face and his hat.
 
-## QA (qa.py): what to get clean
+### Making one
 
-`check.py` prints `WARN` lines for: a limb asked for what it cannot reach, the pelvis pulled below where it was keyed (boots too far from the hips), the weapon not passing through the
-hit sphere, a one-edged weapon's edge not leading its cut, an elbow/knee/thigh/head/torso past what a body does, a hand through the chest, the tip or the pelvis below the floor, a
-joint turning more than 75° in a frame or the tip moving implausibly fast, a planted boot sliding. **Get every `WARN` out, or say in your report why one stays** (a roll's whole-body
-spin and a death's fall are exempt as the code says). Then look at the picture: the stick sheet (`check.py … --out`), and the modelled figure
-(`preview.py sheet`, below). QA does not catch what looks wrong: look at every clip from the side and the front.
-
-## Gotchas the first clips found
-
-* **A channel is held back to frame 0.** `Series.at` returns a channel's first key's value before it. So an arm's `pole` or `toward`, a boot's `space`, first named in a mid-clip key is
-  already turned at frame 0: name them on the frame-0 key (`cane.HANG_EDGE`). QA's `carried` line catches the result.
-* **One arm, one kind.** Within a clip an arm is all `Swing`, all `Arm` or all `Grip`: once any `Swing` key exists its `reach` wins everywhere, so an `Arm` rest at the ends is silently
-  replaced. Write the rest as a `Swing` (`HANG`), as the cane's and axe's modules do. Likewise give `edge` on every key of a `Grip` or on none.
-* **The edge flips.** `toward` is interpolated as a vector and projected perpendicular to the blade: where the blade sweeps through the direction `toward` points, or `toward` turns
-  through near-opposite directions between two keys, the hand flips 80–170° in one frame (QA `pops: handR`). Give an intermediate key about 90° round, or choose `toward` along the
-  natural roll (`tangent`). A `pole` nearly along the arm, or nearly opposite a raised arm, flips the upper arm's roll the same way: keep poles about perpendicular to the wrist's direction.
-  `edge_of` also flips above about 72° of blade elevation.
-* **Angles interpolate raw.** A whole-body spin that passes 360° (a whirl) swings `Swing` az, blade az and `Foot` yaw a full turn between keys unless the numbers are unwrapped: key
-  such a clip every frame or two with unwrapped values.
-* **Hit sphere versus shoulder.** The hit sphere's bearing is about the root, but the shoulders are 0.28 m to each side: the weapon's `az` is offset by 12–17° from the sphere's to pass through it.
-* **`Clip.steps` keys frame 0 and has no `out`**: a boot that does more than one run of footwork needs `cane.steps_on` (copy it), and a flight where a boot must keep up with a long `motion`
-  is keyed per frame from `Clip.root(f)`. `Foot(space=…)` is one string for a clip: a boot cannot change between the actor's frame and the world's within it.
-* **`look` clamps** the head at 40° pitch and 63° yaw, and flips sign through 180°; in a deep lean or a full spin key `head` itself.
-* **The carried weapon.** The game turns the hand about its x by `grip.CARRY[weapon]` in the carried gait only (`PLAYER_CARRY` in `data/player/playerIndex.ts`, baked from
-  grip.py; + lowers the weapon toward plumb, − raises it toward level), not in a clip and not over a guard clip, and by `WALK_TIP` more through the walk's speeds (the walk clip lets
-  the hand hang lower than the idle's). Every weapon clip's first and last key is that carried pose (`clips/common.py carried(weapon)`), so a blow begins where he stood. At the kneel
-  `poses.ts KNEEL_AIM` lays the weapon out ahead of him (negative: forward of the hanging line), the way the fist carries it, so getting up never passes the straight-down hang;
-  `tests/playerPose.test.ts` measures the lowest point of every weapon over every speed, stride phase and kneel. A Swing whose blade passes through its own `toward` flips the edge
-  in a frame: key the edge round by the side between (`axe.heavy1`'s frames 2 and 3).
-* **Never add to or lerp a clipped joint's Euler angles.** A clip sets a joint's quaternion and three.js reads its Euler (YXZ) back: past a right angle that is x = π − bend with y = z = π, so `rotation.x += d` turns the other way. Pose code that works on a clipped figure uses quaternions (`slerp`, `rotateX`) or `render/hinge.ts` (`bendOf`, `bendTo`: a joint's bend about x, its swing kept); `tests/playerKneel.test.ts` gets up from a rest at a run to keep it so.
-* **Parts are wound outward.** `kit.loft` turns a shape whose volume comes out negative inside out again (a loft given from the top down, a skirt on the left) so the faces the game draws are the outer ones; `tests/playerWinding.test.ts` checks every baked piece.
-* **Previews crop.** `preview.py sheet` frames a 2.15 m portrait tile, which crops a lunge or a raised blade: widen `preview.aim`'s `height` in a throwaway wrapper.
-* `__pycache__` goes stale if a clip file is edited to the same length within a second of a run: delete `tools/player/clips/__pycache__/<module>*.pyc` if numbers do not move.
-
-## Working in parallel (agents)
-
-Several people (or agents) key different modules at once. Each: edits **only its own `clips/<module>.py`** (new module → add it to `MODULES` in `clips/__init__.py` once), never the
-shared toolkit (`clipkit.py`, `solve.py`, `rigmath.py`, `qa.py`, `common.py`, `locomotion.py`, `check.py`, `animate.py`, …): if one has a bug or lacks a helper, put a helper in your own
-module and report the bug. Never touch `build/investigator.blend`, `src/data/player/` or commit. For Blender, work on **a private copy** of the blend and a private scratch:
-
-```
-S=<your scratch dir>; export PLAYER_SCRATCH=$S/shots; mkdir -p $PLAYER_SCRATCH
-cp tools/player/build/investigator.blend $S/mine.blend
-$PY -I tools/player/animate.py --blend $S/mine.blend --module <module> [--only <clip id>]       # keys the Actions (and reports 'out of reach')
-$PY -I tools/player/preview.py sheet --blend $S/mine.blend --clip <clip id> --frames 0,4,8,… --views q34,side --out $S/<id>.png
+```python
+m = timing('cutlass', 'light1')                 # the move as the game has it: m.frames, m.hit0, m.hit1, m.arc, m.motion, m.ease, m.cancel, m.release, m.item, m.parry …
+r = stance.ready('cutlass')                     # one pose, as a Take of one frame
+t = Take.keyed(n, [(0, r), (6, wound), (m.hit0, cut), (m.hit1, through), (m.cancel, spent), (n, r)], lag={'hips': -1, 'C': 0, 'H': -1.5, 'R': .5})
+t.steps('L', (x, z, yaw), [(4, 11, x1, z1, yaw1, lift, toe)], heel=[(frame, degrees), …])     # footwork: a boot stands where it is put until it steps
+return Played(m, 'cutlass.light1', t)
 ```
 
-(`$PY` is a Python with `bpy`.) `python3 -I tools/player/check.py <id> --module <module>` needs no Blender. The shared 4-view sheet of a whole clip: `--every 3`. Look at the pictures.
+or `Take.perform('source name', the source's frame for each of ours)` for a performance (and `.upright()` where the performer bows too far to it). A `Take` (motion/take.py) is a body in the world: where the hips are, how pelvis, waist, ribs and head are turned, where each boot
+stands and which way each knee points, and each wrist, elbow and hand from the ribs. What is done to it: `add` (a turn laid over a part), `shift`, `reach`, `put_wrist`, `aim` (where the weapon points), `both` (two
+hands on one haft), `plant` and `steps` (boots), `mix`, `mirrored`, `cut`, `then`; `easy`, `free` and `calm` find an elbow for a key pose or a small thing taken up (and `settle`, above, the whole arm). `Played` carries it over the
+ground as the game will, brings the hips down to where the legs reach, and solves the joints.
+
+- `stance.py`: how he stands with each weapon, on guard and at ease. Every blow begins from it and ends in it; a chained blow begins from the last one at its `cancel` frame (`blow.pose_of`).
+- `blow.py`: a performance timed to a move and set between two stances. `dodges.py`, `parries.py`, `items.py`, `hurts.py`, `rest.py`: one of each for every weapon.
+- `gaits.py`: the loops. A boot that is down goes back at exactly the ground's speed (`treadmill`), the right heel strikes as a loop begins and the left's half way on: sound and prints use those phases.
+
+### What to hold to
+
+- **The sword-cane** (the owner's rule): he blocks with the whole cane; a blow or a parry draws the blade; from guard the blade goes straight to the parry. Lowering the guard never brings it back out. At his ease he
+  leans on it, the knob under his palm; with a foe before him and no blow struck he has it whole and low before him in both hands (`cane.wary`); drawn, the sheath is in his left.
+- He is a scholar who has learnt to fight, not a knight. A weapon must be told by his outline alone, from behind, at 100 pixels: the cane low and trailing, the axe over his shoulder in both hands, the razor close behind a raised
+  left hand, the cutlass high and broad, the rapier side-on.
+- A blow is wound up, struck and followed through: hips first, then ribs, then arm, and the head on what he strikes. The weapon passes through the hit sphere (`hit.reach` along `hit.arc`) during the hit window.
+- Boots stand still while they are down. The rear boot can be no more than about 0.6 m behind the hips: drag it up behind, low and on its ball, or the hips are pulled down after it.
+- For two hands, end a cut from the right with the blade 12 to 25° left of the breastbone and the ribs turned 60 to 90°. A one-edged weapon leads with its edge both ways.
+- Shoulders stay low (round 81). His free hand goes over the lantern, not through it.
+
+## In the game
+
+`src/render/playerPose.ts` puts a frame together as a body in space (`playerRig.ts`): the gait by speed and direction (`playerGait.ts`), how far he is on guard, crouched to it, or walking backward (`playerBearing.ts`), an item or
+a guard laid over the ribs and arms, or the move's own clip; then the boots on the ground as it lies, hills and slopes too (`layBoots`), the weapon's far end kept out of it (`weaponGround.ts`), and the joints solved.
+
+**Where his boots stand** (`playerFooting.ts`, 2026-12-23; numbers `FOOTING` in `src/data/gaitTuning.ts`). The simulation starts, turns and stops him in a frame, and his clips have his boots where his root is: so they turned under him as
+he kept his face to a foe, and slid in beneath him as he stopped. Now each boot is kept in the world. One that is down stays where it was set down while he gathers pace or turns over it, and is back in its stride once it is lifted. Standing,
+one that is too far from its place, or turned too far from it, is picked up and set down there, and then the other. Stopping, the boot in the air comes down before him and stops him, his knees give over it, and the other is brought up. His
+hips are carried on a little as he stops and left behind a little as he starts. The legs are solved last of all (`standFast`, after the easing of `poseBlend.ts`), so nothing laid over him moves a boot that stands. Moves, the saddle,
+a scene and a jump of more than 1.2 m are let alone (`forget`). It is a picture: where he is, and when a step is heard, are as they were.
+
+Over that, and render only:
+
+- `gaitLife.ts`: his weight as he starts, stops and turns. `poseBlend.ts`: how one move becomes the next, each joint keeping its speed. `hitReact.ts`: the way a blow came.
+- `coatCloth.ts`: the coat's skirts, a cloth solved in the world about his legs and hips, the ground and what he sits on (seated, `CoatSeat`: the front laid along his thighs and falling before his shins, the tails under him). `playerCloth.ts`: the scarf's end and the hat on springs, and the satchel, the holster and the flask as weights
+  that swing from his belt and strap and come to rest (`WEIGHTS`).
+- `lanternSwing.ts`: the lantern, a pendulum hung from his belt; where his belt is too low for it to hang, in a roll, a kneel or a fall, it tips over away from him and lies on its side.
+- `playerHands.ts`: the gloves and the sleeves. `playerActing.ts`: his eyes, blinks and breath. `riderPose.ts`: driving; the cushion's height and what his hands and boots are on are the mount's own say (`mountSeats.ts` `Holds`, docs/MOUNTS.md).
+- A door's bar (the move `unbar`) is lifted by the clip that lights a lamp, `kindle`, with nothing in the hand (`playerClips.ts` `clipOf`, `playerPose.ts`). The match in that clip takes fire by the game (`matchFlame.ts`), on the frames he strikes it and shakes it out.
+- `systems/travel.ts`: how a move covers its ground: it gathers speed and settles (`motion.ease` in the data; `clipkit.covered` is the same formula). `stridePhase.ts`: his cadence at each speed, for legs, sound and prints.
+
+## The light on him
+
+Everyone else takes an even share of the lantern whichever way they face, as the drawn creatures do. He carries it a hand's breadth from his hip, and lit so he was one flat shape. Since 2026-12-23 he is lit by the way he
+faces it (`src/render/shaders/playerShade.ts`, compiled into his own materials alone; the numbers are `PLAYER_LIGHT` in `src/data/fxTuning.ts`):
+
+- **From where the flame is.** His own lantern lights him from its flame as it swings (`uFlamePos`), most of all the cloth beside it: the coat's left side, the hem and the boots are warm, his face and his right side
+  are the moon's. The light it throws on the land still comes from ahead of him (`lantern.ts`).
+- **By each texel's own way.** The page of forms turns the light on every fold, seam and stitch; his bones turn it with his skin. A side turned from a flame keeps a good part of its light: no side of him is ever black.
+  Over the whole of him he is about as bright as he was.
+- **Gloss.** Wool and felt have next to none, leather some, brass and steel most: on metal a highlight takes the metal's colour. What he carries shines by its faces' own gloss, and what is plain (lacquer, horn, metal)
+  shows nothing of the drawn cloth its part shares.
+- His brightest side is held back softly and never passes `LANTERN.selfMax`, so that his face does not outshine the flame he carries.
+
+To judge it, look at him in the game's own night (`tools/player_shots.mjs … --bright 0`), from behind and small, before looking close.
+
+## What goes wrong, and how it shows
+
+- **A clip is made for a timing.** After changing a move in `src/data/moves.ts` or `weapons.ts`: `export_data.mjs`, then `bake.py clips`.
+- **Never add to, or lerp, a clipped joint's Euler angles.** Past a right angle three.js reads x as π minus the bend, so `rotation.x += d` turns the other way. Use quaternions, or `render/hinge.ts`.
+- **Keys in frames must rise.** `heel` and pivot keys out of order fold a boot. A pole nearly along an arm flips the elbow: keep it about square to the reach.
+- **A part has at most 65,535 points and 255 colours**, a colour with another gloss counted as another: quantise a shade that varies.
+- New bones in the body's file go to a joint for the fallback (`bake.py fallback()`), and new pieces go at the end of `build.PIECES` (`playerBody.ts` counts on the order).
+- With the dev server running, restart it after a bake: a page may otherwise hold two copies of a module.
 
 ## Tests
 
-`tests/playerClips.test.ts` (the everyday set): every move of every weapon has a clip (once all are made), the baked data decodes, no joint is NaN, the markers are the game's frames,
-clips begin and end at the carried pose, a loop closes, the rig's maths round-trips. `tests/gait.test.ts` and `tests/poseBlend.test.ts` keep the figure's feet on the ground and its crossfades continuous with the clips in.
+`playerClips` (every move of every weapon has a clip, as long as its move, its markers on the game's frames, beginning and ending on guard, no joint turned implausibly in a frame, loops closed), `playerTransitions` (no hand,
+elbow or point whipped from one move into the next), `playerFootwork` and `gait` (boots do not slide at any speed or in any direction, on the level or a slope), `weaponGround` (nothing he has goes into the ground, whatever he does),
+`playerHands` (fingers lie on what they hold), `playerReload` (the revolver loaded with both hands: his weapon put by and in his fist again, never jumping, six rounds seen and heard to go in), `playerHolster` (the revolver in its leather until his hand is on it, home by his hand, his arm not through his coat), `blowLands` (every blow that lands is seen at the one it struck while it stops them both), `playerArms` (no wrist, forearm or shoulder asked for more than a man's gives, and no arm in his trunk), `playerFooting` (each boot stands where it was set down as he goes, turns and stops, his
+hips never jerked, his boots back in their places within the second), `riderKit` (aboard a mount, driving or beside the driver: his coat laid in his lap and not in his legs, his lantern in its place, an idle hand open on his thigh, and all as it was once he is down), `playerMotion` (coat, scarf and hat through rolls, stops, pauses and teleports, the same at 30, 60 and 144 pictures a second), `playerPose`, `playerKneel`, `playerWinding`, `bodyMotion`, `travel`,
+`figureModels`, `playerLight` (what is turned is shaded round and a blade keeps its ridge; each thing's gloss; the page of forms against his skin), and `figuresWebGL`, which draws him with every weapon and everything he
+drives in a real WebGL context, lights him from either side, and counts the textures a material of his reads (WebGL2 promises sixteen).

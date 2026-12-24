@@ -7,18 +7,26 @@
  * is drawn (a test, a headless run) a footfall is counted by the ground covered, at the same length. Pure but for `GAIT`. No Three.js.
  */
 
-/** Stride cycles per second at a ground speed (m/s), fitted so the stance foot keeps pace with the ground. */
-const CADENCE: readonly (readonly [speed: number, hz: number])[] = [[0, 0.75], [1, 0.76], [1.4, 1.03], [2.2, 1.36], [2.6, 1.5], [3, 1.62], [4.2, 1.76], [5, 1.93], [6.4, 1.99]];
+type Cadence = readonly (readonly [speed: number, hz: number])[];
 
-export function cadence(speed: number): number {
-  for (let i = 1; i < CADENCE.length; i++) {
-    const [[s0, h0], [s1, h1]] = [CADENCE[i - 1], CADENCE[i]];
+/** The investigator's stride cycles per second at a ground speed (m/s): a man's, whose steps lengthen more than they quicken as he goes faster (2026-12-22: at his walk, run and sprint the strides his gaits are made with, 1.46, 2.8 and 3.72 m, tools/player/clips/gaits.py; they were 2.4 and 3.2 at the last two, short and pattering). */
+const HIS: Cadence = [[0, 0.75], [1, 0.76], [1.4, 0.96], [1.8, 1.17], [2.2, 1.33], [2.6, 1.39], [3, 1.43], [4.2, 1.5], [5, 1.58], [6.4, 1.72]];
+/** Everyone else's, who walk by gait.ts: fitted to those legs so the stance foot keeps pace with the ground. */
+const THEIRS: Cadence = [[0, 0.75], [1, 0.76], [1.4, 1.03], [2.2, 1.36], [2.6, 1.5], [3, 1.62], [4.2, 1.76], [5, 1.93], [6.4, 1.99]];
+
+function at(table: Cadence, speed: number): number {
+  for (let i = 1; i < table.length; i++) {
+    const [[s0, h0], [s1, h1]] = [table[i - 1], table[i]];
     if (speed <= s1) return h0 + ((h1 - h0) * Math.max(0, speed - s0)) / (s1 - s0);
   }
-  return CADENCE[CADENCE.length - 1][1];
+  return table[table.length - 1][1];
 }
 
-/** Metres between two footfalls at `speed`: half the ground a stride cycle covers (0.66 m at a creep, 1.19 m as he is carried, 1.61 m at a sprint). */
+/** The investigator's, which his footfalls heard and printed keep. */
+export const cadence = (speed: number): number => at(HIS, speed);
+export const walkersCadence = (speed: number): number => at(THEIRS, speed);
+
+/** Metres between two footfalls at `speed`: half the ground a stride cycle covers (0.66 m at a creep, 1.4 m as he is carried, 1.86 m at a sprint). */
 export const stepLength = (speed: number): number => Math.max(0.3, speed) / (2 * cadence(speed));
 
 export const STRIDE_START = {

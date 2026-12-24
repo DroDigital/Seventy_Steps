@@ -1,18 +1,27 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { clipTime, newPose, playerClip, sampleClip } from '../src/render/playerClips';
 import { PLAYER_CLIPS } from '../src/data/player/playerClips';
-import { buildFigure, type Figure } from '../src/render/figures';
+import { PLAYER_JOINTS, PLAYER_WEAPON_ENDS } from '../src/data/player/playerIndex';
+import { SIM } from '../src/data/tuning';
+import { armedMoves, WEAPON_IDS } from '../src/data/weapons';
+import { createActorViews } from '../src/render/actorViews';
+import { COLUMNS, NODES, POINTS } from '../src/render/coatCloth';
 import { bonesNow } from '../src/render/figureBones';
 import { loadFigureModels } from '../src/render/figureModels';
-import { coatFold, createPlayerCloth } from '../src/render/playerCloth';
+import { skinPoint } from '../src/render/figureSkinMath';
+import { buildFigure, type Figure } from '../src/render/figures';
+import { clipOf, clipTime, newPose, playerClip, sampleClip } from '../src/render/playerClips';
+import { createPlayerCloth } from '../src/render/playerCloth';
+import { TRACK } from '../src/render/playerFrame';
+import type { PlayerInput } from '../src/render/playerPose';
 import { pose } from '../src/render/poses';
 import { cadence } from '../src/render/stridePhase';
-import { PLAYER_GRIP_ALONG } from '../src/data/player/playerIndex';
-import { idOf } from '../src/render/playerPose';
-import { armedMoves, WEAPON_IDS } from '../src/data/weapons';
+import { startMove } from '../src/systems/actions';
+import { createWorldGame } from '../src/systems/game';
 import { STILL } from './figureSkinPoses';
+import { findGround } from './footHelpers';
+import { place, scriptedGame, steps } from './helpers';
 
 beforeAll(async () => {
   vi.stubGlobal('fetch', async () => new Response(Uint8Array.from(readFileSync('public/people/investigator.s7m')).buffer));
@@ -22,76 +31,61 @@ beforeAll(async () => {
     vi.unstubAllGlobals();
   }
 });
+
 const bone = (f: Figure, name: string) => f.skin!.bones[f.skin!.names.indexOf(name)];
-const walk = (f: Figure, speed: number, cycle: number, x = 0, z = 1) => {
-  pose(f, { ...STILL, speed, stride: cycle * 2 * Math.PI, time: cycle / cadence(speed), travelX: x, travelZ: z });
+const at = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3());
+const walk = (f: Figure, speed: number, cycle: number, x = 0, z = 1, more: Partial<PlayerInput> = {}) => {
+  pose(f, { ...STILL, speed, stride: cycle * 2 * Math.PI, time: cycle / cadence(speed), travelX: x, travelZ: z, ...more });
 };
 
-describe('investigator locomotion', () => {
-  it('leaves the free arm relaxed and clear of the lantern through breathing and glances', () => {
-    const f = buildFigure('player');
-    const wrist = new THREE.Vector3(), pivot = new THREE.Vector3();
-    for (let i = 0; i <= 160; i++) {
-      pose(f, { ...STILL, time: i / 10 });
-      expect(-f.elbowL.rotation.x).toBeGreaterThan(0.10);
-      expect(-f.elbowL.rotation.x).toBeLessThan(0.27);
-      f.handL.getWorldPosition(wrist);
-      f.lantern!.getWorldPosition(pivot);
-      expect(wrist.z - pivot.z).toBeGreaterThan(0.07);
-      expect(wrist.y - pivot.y).toBeLessThan(0.045);
-    }
-  });
+/** The points of his skin that go with the bones whose names match (every `step`-th), as the vertex stage would put them. */
+function skinOf(f: Figure, names: RegExp, step = 3): () => THREE.Vector3[] {
+  const skin = f.skin!;
+  const g = skin.mesh.geometry;
+  const four = (key: string, v: number) => {
+    const a = g.attributes[key];
+    return [a.getX(v), a.getY(v), a.getZ(v), a.getW(v)];
+  };
+  const list: { p: [number, number, number]; index: number[]; weight: number[] }[] = [];
+  for (let i = 0; i < g.attributes.position.count; i += step) {
+    const [index, weight] = [four('aSkinIndex', i), four('aSkinWeight', i)];
+    if (names.test(skin.names[index[weight.indexOf(Math.max(...weight))]])) list.push({ p: [g.attributes.position.getX(i), g.attributes.position.getY(i), g.attributes.position.getZ(i)], index, weight });
+  }
+  expect(list.length).toBeGreaterThan(100);
+  return () => {
+    const bones = bonesNow(skin);
+    return list.map(({ p, index, weight }) => new THREE.Vector3(...skinPoint(bones, index, weight, p).at).applyMatrix4(f.root.matrixWorld));
+  };
+}
 
-  it('keeps a level midstance, a small weight shift and the original cadence', () => {
+describe('the investigator as he stands and goes', () => {
+  it('keeps his free hand out of the lantern at his hip, at his ease, on guard and at every pace', () => {
     const f = buildFigure('player');
-    const at = new THREE.Vector3();
-    const heights: number[] = [];
-    for (let i = 0; i < 120; i++) {
-      walk(f, 1.4, i / 120);
-      heights.push(f.body.position.y);
-    }
-    const bob = Math.max(...heights) - Math.min(...heights);
-    expect(bob).toBeLessThan(0.055);
-    expect(bob).toBeGreaterThan(0.03);
-    for (const speed of [1.4, 2.2, 4.2, 6.4]) {
-      for (const sign of [-1, 1]) {
-        const planted: number[] = [];
-        for (let i = 9; i <= 17; i++) {
-          const phase = i / 100;
-          walk(f, speed, phase, 0, sign);
-          f.footR.getWorldPosition(at);
-          planted.push(at.z + (sign * speed * phase) / cadence(speed));
-          expect(Math.abs(at.y - 0.09)).toBeLessThan(0.012);
+    const glove = skinOf(f, /^(handL|palmL|(thumb|index|middle|ring|little)\w*L)/);
+    for (const weapon of WEAPON_IDS) {
+      for (const speed of [0, 1.4, 4.2, 6.4]) {
+        for (const fight of [0, 1]) {
+          for (let i = 0; i < 12; i++) {
+            walk(f, speed, i / 12, 0, 1, { weapon, fight, ...(speed ? {} : { time: 0.8 * i }) });
+            const pivot = at(f.lantern!);
+            let into = 0;
+            for (const p of glove()) if (p.y < pivot.y - 0.09 && p.y > pivot.y - 0.35) into = Math.max(into, 0.065 - Math.hypot(p.x - pivot.x, p.z - pivot.z)); // (the cage: 14 cm across, 25 high)
+            expect(into, `${weapon} ${speed} m/s, fight ${fight}, ${i}/12`).toBeLessThan(0.012);
+          }
         }
-        expect(Math.max(...planted) - Math.min(...planted)).toBeLessThan(0.012);
       }
-    }
-  });
-  it('keeps the head steady through slow starts, walking, running and sprinting', () => {
-    const f = buildFigure('player');
-    const at = new THREE.Vector3();
-    for (const speed of [0.45, 1.4, 2.2, 3, 4.2, 6.4]) {
-      const heights = Array.from({ length: 120 }, (_, i) => {
-        walk(f, speed, i / 120);
-        return f.head.getWorldPosition(at).y;
-      });
-      expect(Math.max(...heights) - Math.min(...heights), String(speed)).toBeLessThan(0.04);
     }
   });
 
-  it('rolls off the planted forefoot without dragging the toe', () => {
+  it('holds his head steady at every pace, and still goes up and down on his legs', () => {
     const f = buildFigure('player');
-    for (const [speed, start, end] of [[1.4, 0.39, 0.53], [4.2, 0.22, 0.31], [6.4, 0.18, 0.26]]) {
-      const toe = new THREE.Vector3();
-      const track = [];
-      for (let i = 0; i <= 16; i++) {
-        const phase = start + (end - start) * i / 16;
-        walk(f, speed, phase);
-        f.footR.localToWorld(toe.set(0, -f.ankle, 0.195));
-        track.push(toe.z + speed * phase / cadence(speed));
-        expect(Math.abs(toe.y - 0.02)).toBeLessThan(0.012);
-      }
-      expect(Math.max(...track) - Math.min(...track)).toBeLessThan(0.012);
+    for (const speed of [0.45, 1.4, 2.2, 3, 4.2, 6.4]) {
+      const [head, hips] = [f.head, f.body].map((j) => {
+        const y = Array.from({ length: 60 }, (_, i) => (walk(f, speed, i / 60), at(j).y));
+        return Math.max(...y) - Math.min(...y);
+      });
+      expect(head, `${speed}: his head`).toBeLessThan(0.056);
+      if (speed > 1) expect(hips, `${speed}: his hips`).toBeGreaterThan(0.02);
     }
   });
 
@@ -114,16 +108,6 @@ describe('investigator locomotion', () => {
     }
   });
 
-  it('steps sideways without crossing the ankles or reversing a knee', () => {
-    const f = buildFigure('player');
-    const at = new THREE.Vector3();
-    for (const side of [-1, 1])
-      for (let i = 0; i < 120; i++) {
-        walk(f, 2.2, i / 120, side, 0);
-        expect(f.footL.getWorldPosition(at).x - f.footR.getWorldPosition(at).x).toBeGreaterThan(0.085);
-        expect(f.kneeR.rotation.x).toBeGreaterThan(0);
-      }
-  });
   it('preserves every keyed cue and samples finite unit rotations between keys', () => {
     const out = newPose();
     for (const id of Object.keys(PLAYER_CLIPS)) {
@@ -143,157 +127,280 @@ describe('investigator locomotion', () => {
   });
 });
 
-describe('coat and upper-body deformation', () => {
-  it('samples the NeDO response continuously and lifts the front fold over a bent thigh', () => {
-    for (const link of [0, 1] as const) {
-      expect(coatFold(0, 0, link)).toBe(0);
-      expect(coatFold(90, 0.2, link)).toBe(coatFold(32, 0.04, link));
-      for (let load = -20; load <= 32; load += 4) {
-        for (const knee of [0, 0.02, 0.04]) {
-          const a = coatFold(load - 1e-5, knee - 1e-7, link);
-          const b = coatFold(load + 1e-5, knee + 1e-7, link);
-          expect(Math.abs(a - b)).toBeLessThan(0.00001);
+describe('the skirts of his coat (render/coatCloth.ts, playerCloth.ts)', () => {
+  /** Metres: the longest any length of the cloth is over what it was cut to, down its columns. */
+  function stretched(f: Figure): number {
+    const { rest, now } = f.skin!.coat!;
+    let most = 0;
+    for (let i = 0; i < POINTS; i++) {
+      if (i % NODES === NODES - 1) continue;
+      const d = (p: Float32Array) => Math.hypot(p[3 * i] - p[3 * i + 3], p[3 * i + 1] - p[3 * i + 4], p[3 * i + 2] - p[3 * i + 5]);
+      most = Math.max(most, d(now) - d(rest));
+    }
+    return most;
+  }
+  /** How deep any of its points is in one of his legs, metres. */
+  function inLegs(f: Figure): number {
+    const { now } = f.skin!.coat!;
+    let most = 0;
+    for (const [a, b, r0, r1] of [[f.legR, f.kneeR, 0.104, 0.092], [f.kneeR, f.footR, 0.092, 0.066], [f.legL, f.kneeL, 0.104, 0.092], [f.kneeL, f.footL, 0.092, 0.066]] as const) {
+      const bone = new THREE.Line3(at(a), at(b));
+      const p = new THREE.Vector3(), q = new THREE.Vector3();
+      for (let i = 0; i < POINTS; i++) {
+        if (i % NODES < 1) continue;
+        p.fromArray(now, 3 * i);
+        const t = bone.closestPointToPointParameter(p, true);
+        bone.at(t, q);
+        most = Math.max(most, r0 + (r1 - r0) * t - p.distanceTo(q));
+      }
+    }
+    return most;
+  }
+  const hem = (f: Figure): THREE.Vector3[] => Array.from({ length: POINTS / NODES }, (_, c) => new THREE.Vector3().fromArray(f.skin!.coat!.now, 3 * (c * NODES + NODES - 1)));
+  const hips = (f: Figure) => at(f.body);
+
+  it('hangs about where it was cut to while he stands, and moves no joint the game reads', () => {
+    const f = buildFigure('player'), step = createPlayerCloth(f)!;
+    const { rest, now } = f.skin!.coat!;
+    for (let i = 0; i < 90; i++) {
+      pose(f, { ...STILL, time: i / 60 });
+      const before = bonesNow(f.skin!).slice(0, PLAYER_JOINTS.length * 8);
+      step(i / 60, false, true);
+      expect(bonesNow(f.skin!).slice(0, before.length)).toEqual(before);
+    }
+    f.root.updateMatrixWorld(true);
+    const p = new THREE.Vector3();
+    let far = 0;
+    for (let i = 0; i < POINTS; i++) far = Math.max(far, p.fromArray(rest, 3 * i).applyMatrix4(f.body.matrixWorld).distanceTo(new THREE.Vector3().fromArray(now, 3 * i)));
+    expect(far).toBeLessThan(0.16);
+    expect(inLegs(f)).toBeLessThan(0.02);
+  });
+
+  it('is on every level of his body', () => {
+    const skin = buildFigure('player').skin!;
+    for (const { object } of (skin.mesh.parent as THREE.LOD).levels) {
+      const g = (object as THREE.Mesh).geometry;
+      const used = new Set<number>();
+      for (let i = 0; i < g.attributes.position.count; i++) for (let k = 0; k < 4; k++) if (g.attributes.aSkinWeight.getComponent(i, k) > 0.01) used.add(g.attributes.aSkinIndex.getComponent(i, k));
+      const coat = skin.names.map((n, i) => [n, i] as const).filter(([n]) => n.startsWith('coat'));
+      expect(coat).toHaveLength(2 * COLUMNS * (NODES - 1));
+      expect(coat.filter(([, i]) => !used.has(i)).map(([n]) => n)).toEqual([]);
+    }
+  });
+
+  it('streams behind him as he runs, keeps its lengths, stays out of his legs and under his belt, and comes to hang again', () => {
+    const f = buildFigure('player'), step = createPlayerCloth(f)!;
+    let [long, deep, over] = [0, 0, -Infinity];
+    let trail = 0;
+    let [speed, stride] = [0, 0];
+    const play = (from: number, to: number, top: number) => {
+      for (let i = from; i < to; i++) {
+        speed += THREE.MathUtils.clamp(top - speed, -0.7, 0.5); // (as quickly as he starts and stops)
+        stride += (2 * Math.PI * cadence(speed)) / 60;
+        f.root.position.z += speed / 60;
+        pose(f, { ...STILL, speed, stride, time: i / 60 });
+        step(i / 60, false, true);
+        const at0 = hips(f);
+        long = Math.max(long, stretched(f));
+        deep = Math.max(deep, inLegs(f));
+        for (const p of hem(f)) (over = Math.max(over, p.y - at0.y)), (trail = Math.min(trail, p.z - at0.z));
+      }
+    };
+    play(0, 150, 6.4);
+    expect(long, 'stretched').toBeLessThan(0.04);
+    expect(deep, 'in his legs').toBeLessThan(0.105); // (pressed to a thigh as it drives through, and for a moment behind its face: the trousers are drawn behind the coat, shaders/figureSkin.ts)
+    expect(over, 'its hem over his hips').toBeLessThan(0.05);
+    expect(trail, 'its tails behind him').toBeLessThan(-0.4);
+    play(150, 270, 0);
+    expect(Math.min(...hem(f).map((p) => p.z - hips(f).z)), 'at rest again').toBeGreaterThan(-0.34);
+  });
+
+  it('goes over his legs as he strikes, and is not left within them', () => {
+    let [pictures, within] = [0, 0];
+    for (const weapon of WEAPON_IDS) {
+      for (const [move, def] of Object.entries(armedMoves(weapon))) {
+        if (!def.hit) continue;
+        const f = buildFigure('player'), step = createPlayerCloth(f)!;
+        for (let i = 0; i < 30; i++) (pose(f, { ...STILL, weapon, fight: 1, draw: 1, time: i / 60 }), step(i / 60, false, true));
+        for (let i = 0; i < def.frames; i++) {
+          pose(f, { ...STILL, weapon, move, def, frame: i, fight: 1, draw: 1 });
+          step((30 + i) / 60, false, true, undefined, 0, true);
+          pictures++;
+          if (inLegs(f) > 0.06) within++; // (deeper than his trousers are drawn behind the coat: they would be seen through it)
         }
       }
     }
-    const f = buildFigure('player'), step = createPlayerCloth(f)!;
-    f.legR.rotation.x = -0.3;
-    for (let i = 0; i < 90; i++) step(i / 60, false, true);
-    expect(bone(f, 'coatFrontR').rotation.x).toBeLessThan(-0.1);
-    expect(Math.abs(bone(f, 'coatBackR').rotation.x)).toBeLessThan(0.001);
-    expect(Math.abs(bone(f, 'coatFrontL').rotation.x)).toBeLessThan(0.001);
+    expect(within / pictures, `${within} of ${pictures} pictures`).toBeLessThan(0.1);
   });
 
-  it('moves the hem on all levels without altering any original joint, including through rolls', () => {
-    const f = buildFigure('player'),
-      skin = f.skin!;
-    const step = createPlayerCloth(f)!;
-    for (const { object } of (skin.mesh.parent as THREE.LOD).levels) {
-      const geo = (object as THREE.Mesh).geometry,
-        indices = geo.attributes.aSkinIndex,
-        weights = geo.attributes.aSkinWeight;
-      const used = new Set<number>();
-      for (let i = 0; i < indices.count; i++)
-        for (let j = 0; j < 4; j++) if (weights.getComponent(i, j) > 0.01) used.add(indices.getComponent(i, j));
-      for (const b of skin.bones.slice(-13)) expect(used.has(skin.names.indexOf(b.name)), b.name).toBe(true);
+  it('comes down about his legs again after a roll or a leap back, with any weapon', () => {
+    for (const weapon of WEAPON_IDS) {
+      for (const move of ['roll', 'backstep']) {
+        const f = buildFigure('player'), step = createPlayerCloth(f)!;
+        const def = armedMoves(weapon)[move];
+        for (let i = 0; i < 30; i++) (pose(f, { ...STILL, weapon, time: i / 60 }), step(i / 60, false, true));
+        for (let i = 0; i < def.frames + 45; i++) {
+          pose(f, i < def.frames ? { ...STILL, weapon, move, def, frame: i } : { ...STILL, weapon, time: i / 60 });
+          step((30 + i) / 60, false, true);
+          expect(f.skin!.coat!.now.every(Number.isFinite)).toBe(true);
+        }
+        const y = hips(f).y;
+        for (const p of hem(f)) expect(p.y, `${weapon} ${move}: its hem`).toBeLessThan(y - 0.3);
+        expect(stretched(f), `${weapon} ${move}`).toBeLessThan(0.02);
+      }
     }
-    let peak = 0;
-    for (let i = 0; i < 48; i++) {
-      pose(f, { ...STILL, move: 'roll', def: armedMoves('cane').roll, frame: i });
-      const before = bonesNow(skin);
-      step(i / 60);
-      const after = bonesNow(skin);
-      expect(after.slice(0, 18 * 8)).toEqual(before.slice(0, 18 * 8));
-      expect(after.every(Number.isFinite)).toBe(true);
-      peak = Math.max(peak, Math.abs(bone(f, 'coatBackRHem').rotation.x));
-    }
-    expect(peak).toBeGreaterThan(0.04);
-    expect(peak).toBeLessThanOrEqual(0.38);
   });
-  it('keeps the shoulder strap and lamp fastened while the satchel follows the coat, including after a scrub', () => {
-    const f = buildFigure('player'), step = createPlayerCloth(f)!;
-    const gear = f.skin!.parts.find(mesh => mesh.parent === f.torso)!;
-    const { start } = gear.geometry.drawRange, pos = gear.geometry.attributes.position;
-    const point = (i: number) => new THREE.Vector3().fromBufferAttribute(pos, i);
-    let lamp = start, strap = start, bag = start;
-    for (let i = start; i < pos.count; i++) {
-      if (pos.getX(i) > pos.getX(lamp)) lamp = i;
-      if (pos.getY(i) > pos.getY(strap)) strap = i;
-      if (pos.getY(i) < pos.getY(bag)) bag = i;
-    }
-    const pin = point(lamp), corner = point(bag), shoulder = bone(f, 'clavicleL');
-    const anchor = point(strap).sub(shoulder.position);
-    const def = armedMoves('cane').throw;
-    let swing = 0;
-    for (let frame = 0; frame < def.frames; frame++) {
-      pose(f, { ...STILL, move: 'throw', def, frame });
-      step(frame / 60);
-      const top = anchor.clone().applyQuaternion(shoulder.quaternion).add(shoulder.position);
-      expect(point(strap).applyQuaternion(gear.quaternion).distanceTo(top)).toBeLessThan(1e-6);
-      expect(point(lamp).applyQuaternion(gear.quaternion).distanceTo(pin)).toBeLessThan(1e-6);
-      swing = Math.max(swing, corner.distanceTo(point(bag)));
-    }
-    expect(swing).toBeGreaterThan(0.005);
-    createPlayerCloth(f)!(0);
-    expect(point(bag).distanceTo(corner)).toBeLessThan(1e-6);
-    expect(point(lamp).applyQuaternion(gear.quaternion).distanceTo(pin)).toBeLessThan(1e-6);
-  });
-  it('follows through after a stop, settles, and resets after a teleport', () => {
-    const result = [30, 60, 144].map((hz) => {
-      const f = buildFigure('player'),
-        step = createPlayerCloth(f)!;
-      const hem = bone(f, 'coatBackLHem');
-      for (let i = 0; i <= hz; i++) {
+
+  it('hangs the same whatever the picture’s rate, waits while he is held still, and is laid afresh after a jump', () => {
+    const tails = [30, 60, 144].map((hz) => {
+      const f = buildFigure('player'), step = createPlayerCloth(f)!;
+      for (let i = 0; i <= 2 * hz; i++) {
         f.root.position.z = (4 * i) / hz;
         step(i / hz, false, true);
       }
-      const moving = hem.rotation.x;
-      step(1, false, true);
-      expect(hem.rotation.x).toBe(moving);
-      step(1 + 1 / hz, true);
-      expect(hem.rotation.x).toBe(moving);
-      for (let i = 2; i <= hz * 2; i++) step(1 + i / hz, false, true);
-      expect(Math.abs(hem.rotation.x)).toBeLessThan(0.001);
-      f.root.position.z += 10;
-      step(3 + 1 / hz);
-      expect(Math.abs(hem.rotation.x)).toBe(0);
-      return moving;
+      const { now } = f.skin!.coat!;
+      const was = now.slice();
+      step(2 + 1 / hz, true); // held in a blow
+      expect(now).toEqual(was);
+      const back = Math.min(...hem(f).map((p) => p.z - hips(f).z));
+      f.root.position.x += 30;
+      step(2 + 2 / hz, false, true);
+      expect(Math.min(...hem(f).map((p) => p.x)), 'it goes with him').toBeGreaterThan(29);
+      expect(stretched(f)).toBeLessThan(0.01);
+      f.root.position.x -= 1; // held for good and set down by hand a while after, as a picture is taken (tools/player_shots.mjs)
+      step(2.3 + 2 / hz, true);
+      expect(Math.max(...hem(f).map((p) => Math.abs(p.x - hips(f).x))), 'laid about him again').toBeLessThan(0.45);
+      return back;
     });
-    expect(Math.min(...result)).toBeGreaterThan(0.08);
-    expect(Math.max(...result) - Math.min(...result)).toBeLessThan(0.01);
+    expect(Math.max(...tails), 'blown back').toBeLessThan(-0.21);
+    expect(Math.max(...tails) - Math.min(...tails)).toBeLessThan(0.06);
+  });
+
+  // 2026-12-23: a blow that lands holds him for a few frames, and he still goes the rest of that step's way: his skirts stayed where they were in the world, 4 to 20 cm off his belt
+  it('stays on his belt while a blow that lands holds him, with any weapon', () => {
+    for (const weapon of WEAPON_IDS) for (const move of ['light1', 'heavy1']) {
+      const { g, player, dummy } = scriptedGame();
+      for (const id of [...g.ecs.c.model.keys()]) if (id !== player) g.ecs.c.model.delete(id);
+      place(g, player, 0, 0, 0);
+      place(g, dummy, 0, 1.6, Math.PI);
+      const a = g.ecs.c.actor.get(player)!;
+      a.moves = armedMoves(weapon);
+      g.player.weapon = weapon;
+      const scene = new THREE.Scene();
+      const views = createActorViews(scene, g);
+      const p = new THREE.Vector3(), q = new THREE.Vector3();
+      let [held, off] = [0, 0];
+      startMove(a, move);
+      for (let i = 0; i < a.moves[move].frames; i++) {
+        steps(g, 1);
+        views.update(0.5, (i + 0.5) / SIM.hz);
+        scene.updateMatrixWorld(true);
+        const { skin } = scene.getObjectByName('skin') as THREE.Mesh & { skin: NonNullable<Figure['skin']> };
+        const { rest, now } = skin.coat!;
+        const belt = skin.bones[skin.names.indexOf('torso')].matrixWorld;
+        for (let n = 0; n < POINTS; n += NODES) off = Math.max(off, p.fromArray(rest, 3 * n).applyMatrix4(belt).distanceTo(q.fromArray(now, 3 * n)));
+        if (a.hitstop > 0) held++;
+      }
+      expect(held, `${weapon} ${move}: it lands`).toBeGreaterThan(0);
+      expect(off, `${weapon} ${move}: off his belt`).toBeLessThan(0.002);
+    }
+  });
+});
+
+describe('deep in snow (render/snowPrints.ts lets him down into it)', () => {
+  it('has his boots in it, and his lantern, his skirts and what he drops on its face', () => {
+    const g = createWorldGame();
+    const { x, z } = findGround(g, 'mountains', 'snow', 20)!;
+    const [tr, a] = [g.ecs.c.transform.get(g.player.id)!, g.ecs.c.actor.get(g.player.id)!];
+    for (const id of [...g.ecs.c.model.keys()]) if (id !== g.player.id) g.ecs.c.model.delete(id);
+    g.overworld!.region = 'mountains';
+    tr.pos = { x, y: g.world.ground(x, z), z };
+    [tr.prev, tr.yaw, tr.prevYaw] = [{ ...tr.pos }, 0, 0];
+    const views = createActorViews(new THREE.Scene(), g);
+    let time = 0;
+    const draw = (frames = 1) => {
+      for (let i = 0; i < frames; i++) views.update(1, (time += 1 / 60), false);
+      const f = new Map(views.figures()).get(g.player.id)!;
+      f.root.updateMatrixWorld(true);
+      return f;
+    };
+    const over = (p: THREE.Vector3): number => p.y - g.world.ground(p.x, p.z);
+    const f = draw(90);
+    for (const foot of [f.footR, f.footL]) expect(over(at(foot)) - f.ankle, 'his boots').toBeLessThan(-0.04);
+    a.dir = { x: 0, z: 1 };
+    startMove(a, 'roll');
+    for (let frame = 0; frame < a.moves.roll.frames; frame++) {
+      a.frame = frame;
+      expect(over(at(draw().flame!)), `his flame, @${frame} of a roll`).toBeGreaterThan(0.03);
+    }
+    [a.move, a.frame] = [null, 0];
+    g.player.kneeling = { x, z: z + 1 };
+    draw(150);
+    const skirts = Array.from({ length: POINTS }, (_, i) => over(new THREE.Vector3().fromArray(f.skin!.coat!.now, 3 * i)));
+    expect(Math.min(...skirts), 'his skirts about his knee').toBeGreaterThan(-0.01);
+    g.player.kneeling = null;
+    draw(120);
+    startMove(a, 'death');
+    a.frame = a.moves.death.frames - 1;
+    draw(60);
+    const weapon = Object.values(f.arms!).find((m) => m.visible)!;
+    const ends = PLAYER_WEAPON_ENDS[g.player.weapon].map((p) => over(f.hold!.localToWorld(new THREE.Vector3(...p))));
+    expect(weapon.visible).toBe(true);
+    expect(Math.min(...ends), 'and the end of what he held').toBeGreaterThan(-0.02);
   });
 });
 
 describe('weight, follow-through and attention', () => {
-  it('lets the weapon swing with a sprint and reverses the free arm in retreat', () => {
+  it('lets the weapon swing with a sprint, and swings his free arm with the other leg, the other way about in retreat', () => {
     const f = buildFigure('player');
-    const neutral = new THREE.Quaternion();
     const world = new THREE.Quaternion();
     for (const weapon of WEAPON_IDS) {
-      let bend = 0;
-      for (const speed of [1.4, 3, 4.2, 6.4]) {
-        for (const [travelX, travelZ] of [[0, 1], [1, 0], [0, -1]]) {
-          for (let i = 0; i < 32; i++) {
-            pose(f, { ...STILL, weapon, speed, stride: i * Math.PI / 16, travelX, travelZ });
-            bend = Math.max(bend, neutral.angleTo(f.handR.quaternion));
-          }
-        }
-      }
-      expect(bend, weapon).toBeLessThan(0.86);
-      const point = [0, Math.PI].map(stride => {
-        pose(f, { ...STILL, stride, speed: 6.4, weapon });
-        return new THREE.Vector3(...PLAYER_GRIP_ALONG).applyQuaternion(f.handR.getWorldQuaternion(world));
+      const point = Array.from({ length: 16 }, (_, i) => {
+        pose(f, { ...STILL, stride: (i * Math.PI) / 8, speed: 6.4, weapon });
+        return new THREE.Vector3(0, -1, 0).applyQuaternion(f.hold!.getWorldQuaternion(world));
       });
-      expect(point[0].angleTo(point[1]), weapon).toBeGreaterThan(0.25);
+      expect(Math.max(...point.flatMap((a) => point.map((b) => a.angleTo(b)))), weapon).toBeGreaterThan(0.15);
     }
     for (const dir of [-1, 1]) {
-      const z = [0, 0.5].map(t => {
-        walk(f, 1.6, t, 0, dir);
-        return f.handL.getWorldPosition(new THREE.Vector3()).z;
-      });
-      expect(dir * (z[0] - z[1])).toBeGreaterThan(0.18);
+      // the right heel strikes at 0: going ahead his left hand is ahead then, and behind as the left one does
+      const z = [0, 0.5].map((t) => (walk(f, 1.6, t, 0, dir), at(f.handL).z));
+      expect(dir * (z[0] - z[1]), String(dir)).toBeGreaterThan(0.1);
     }
   });
 
   it('keeps the keyed weapon arc throughout every active hit and parry window', () => {
     const f = buildFigure('player'), raw = newPose(), q = new THREE.Quaternion();
-    const chain = [f.body, f.torso, f.head, f.armR, f.elbowR, f.handR];
-    let lag = 0;
-    for (const weapon of WEAPON_IDS) for (const [move, def] of Object.entries(armedMoves(weapon))) {
-      const window = def.hit?.window ?? def.parry;
-      if (!window) continue;
-      const clip = playerClip(idOf(weapon, move))!;
-      for (let frame = window[0]; frame <= window[1]; frame += 0.5) {
-        sampleClip(clip, clipTime(clip, def, frame), raw);
-        pose(f, { ...STILL, move, def, frame, weapon });
-        for (const j of [0, 1, 3, 4, 5]) {
-          q.fromArray(raw.q, j * 4).normalize();
-          expect(q.angleTo(chain[j].quaternion), clip.id + ' @' + frame).toBeLessThan(1e-6);
+    const chain = ['body', 'torso', 'chest', 'clavR', 'armR', 'elbowR', 'handR', 'hold'] as const;
+    for (const weapon of WEAPON_IDS) {
+      for (const [move, def] of Object.entries(armedMoves(weapon))) {
+        const window = def.hit?.window ?? def.parry;
+        if (!window) continue;
+        const clip = clipOf(weapon, move)!;
+        for (let frame = window[0]; frame <= window[1]; frame += 0.5) {
+          sampleClip(clip, clipTime(clip, def, frame), raw);
+          pose(f, { ...STILL, move, def, frame, weapon });
+          for (const j of chain) expect(q.fromArray(raw.q, TRACK[j] * 4).normalize().angleTo(f[j]!.quaternion), `${clip.id} @${frame}: ${j}`).toBeLessThan(1e-3);
         }
-        lag = Math.max(lag, q.fromArray(raw.q, 8 * 4).normalize().angleTo(f.handL.quaternion));
       }
     }
-    expect(lag).toBeGreaterThan(0.05);
+  });
+
+  it('strikes standing: no blow bows him till his head is at his belt, or in the foe', () => {
+    const f = buildFigure('player'), [head, hips, up] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+    for (const weapon of WEAPON_IDS) {
+      for (const [move, def] of Object.entries(armedMoves(weapon))) {
+        if (!def.hit) continue;
+        for (let frame = 0; frame < def.frames; frame++) {
+          pose(f, { ...STILL, move, def, frame, weapon, fight: 1, draw: 1 });
+          f.root.updateMatrixWorld(true);
+          const bent = THREE.MathUtils.radToDeg(up.setFromMatrixColumn(f.chest!.matrixWorld, 1).normalize().angleTo(f.root.up));
+          expect(bent, `${weapon}.${move} @${frame}: his ribs`).toBeLessThan(50);
+          const over = f.head.getWorldPosition(head).y - f.body.getWorldPosition(hips).y;
+          expect(over, `${weapon}.${move} @${frame}: his head over his hips`).toBeGreaterThan(0.36);
+          expect(head.z, `${weapon}.${move} @${frame}: his head ahead of where he stands`).toBeLessThan(0.4); // (the nearest foe's body begins some 40 cm off)
+        }
+      }
+    }
   });
 
   it('looks down to read, flinches at the shot and comes to rest in the held death pose', () => {
@@ -316,35 +423,81 @@ describe('weight, follow-through and attention', () => {
     expect(f.skin!.breathing).toBe(1);
   });
 
-  it('keeps the free hand braced against the knee while resting', () => {
+  it('rests with his left hand about the shaft his other leans on, or laid on that fist, or on his knee if the weapon lies beside him, and it stays there as he breathes', () => {
     const f = buildFigure('player');
-    const wrist = new THREE.Vector3();
-    const relative = (time: number) => {
-      pose(f, { ...STILL, time, kneel: 1 });
-      return f.body.worldToLocal(f.handL.getWorldPosition(wrist)).sub(f.kneeL.position.clone()
-        .applyQuaternion(f.legL.quaternion).add(f.legL.position));
-    };
-    const rest = relative(0).clone();
-    expect(rest.length()).toBeLessThan(0.22);
-    for (let i = 1; i <= 80; i++) expect(relative(i / 10).distanceTo(rest)).toBeLessThan(0.01);
+    for (const weapon of WEAPON_IDS) {
+      const on = weapon === 'razor' || weapon === 'rapier' ? f.kneeL : f.handR;
+      const apart = Array.from({ length: 20 }, (_, i) => {
+        pose(f, { ...STILL, weapon, time: i / 5, kneel: 1 });
+        return on.worldToLocal(at(f.handL));
+      });
+      expect(apart[0].length(), weapon).toBeLessThan(on === f.kneeL ? 0.15 : 0.22);
+      for (const p of apart) expect(p.distanceTo(apart[0]), weapon).toBeLessThan(0.01);
+    }
   });
 
-  it('lets the scarf and hat settle independently and discards momentum on teleport', () => {
+  it('lets the scarf’s end and the hat settle, each by itself, and discards momentum on teleport', () => {
     const f = buildFigure('player'), step = createPlayerCloth(f)!;
-    const hat = bone(f, 'hat'), scarf = bone(f, 'scarf');
-    const at = (i: number, x: number, paused = false) => {
+    const [hat, scarf, end] = ['hat', 'scarf0', 'scarf1'].map((n) => bone(f, n));
+    const turn = (j: THREE.Object3D) => Math.abs(j.rotation.x) + Math.abs(j.rotation.z);
+    const move = (i: number, x: number, paused = false) => {
       f.root.position.x = x;
       step(i / 60, paused, true);
-      return [hat.rotation.z, scarf.rotation.z];
+      return [hat, scarf, end].map((j) => j.rotation.z);
     };
-    at(0, 0);
-    at(1, 0);
-    const [brim, tail] = at(2, 0.08);
-    expect(brim).toBeGreaterThan(0);
-    expect(tail).toBeLessThan(-brim);
-    expect(at(3, 0.08, true)).toEqual([brim, tail]);
-    for (let i = 4; i < 90; i++) at(i, 0.08);
-    expect(Math.abs(hat.rotation.z) + Math.abs(scarf.rotation.z)).toBeLessThan(0.0001);
-    expect(at(90, 8)).toEqual([0, 0]);
+    for (let i = 0; i < 90; i++) move(i, 0);
+    const [brim0, tail0] = move(90, 0);
+    const [brim, tail] = move(91, 0.08);
+    expect(brim - brim0).toBeGreaterThan(0);
+    expect(tail - tail0).toBeLessThan(-(brim - brim0));
+    expect(move(92, 0.08, true).slice(0, 2)).toEqual([brim, tail]);
+    for (let i = 93; i < 260; i++) move(i, 0.08);
+    const rest = [hat, scarf, end].map(turn);
+    for (let i = 260; i < 280; i++) move(i, 0.08);
+    [hat, scarf, end].forEach((j, i) => expect(Math.abs(turn(j) - rest[i])).toBeLessThan(0.0005));
+    expect(turn(hat)).toBeLessThan(0.001);
+    expect(move(280, 8).map(Math.abs)).toEqual([0, 0, 0]);
+  });
+
+  it('swings the satchel, the holster and the oil flask from his belt as he runs, on the coat and not in it, and they hang again', () => {
+    const f = buildFigure('player'), step = createPlayerCloth(f)!;
+    const { rest, now } = f.skin!.coat!;
+    f.root.updateMatrixWorld(true);
+    const p = new THREE.Vector3(), inverse = new THREE.Matrix4();
+    // the coat's nodes that each lies on as he is built, and how far off it they are there
+    const weights = ([['satchel', 0.12], ['holster', 0.06], ['flask', 0.06]] as const).map(([name, wide]) => {
+      const joint = bone(f, name), nodes: [number, number][] = [];
+      inverse.copy(joint.matrixWorld).invert();
+      for (let i = 0; i < rest.length; i += 3) {
+        p.fromArray(rest, i).applyMatrix4(f.body.matrixWorld).applyMatrix4(inverse);
+        if (i % (3 * NODES) && Math.abs(p.x) < wide && p.y < -0.05 && p.y > -0.19 && Math.abs(p.z) < 0.1) nodes.push([i, p.z]);
+      }
+      return { name, joint, nodes, still: joint.quaternion.clone(), most: 0 };
+    });
+    expect(weights[0].nodes.length, 'the coat under the satchel').toBeGreaterThan(1);
+    let [speed, stride] = [0, 0];
+    const play = (from: number, to: number, top: number) => {
+      for (let i = from; i < to; i++) {
+        speed += THREE.MathUtils.clamp(top - speed, -0.7, 0.5);
+        stride += (2 * Math.PI * cadence(speed)) / 60;
+        f.root.position.z += speed / 60;
+        pose(f, { ...STILL, speed, stride, time: i / 60 });
+        step(i / 60, false, true);
+        f.root.updateMatrixWorld(true);
+        for (const w of weights) {
+          w.most = Math.max(w.most, w.joint.quaternion.angleTo(w.still));
+          inverse.copy(w.joint.matrixWorld).invert();
+          for (const [n, off] of w.nodes) expect(p.fromArray(now, n).applyMatrix4(inverse).z - off, `the coat through the ${w.name}, frame ${i}`).toBeLessThan(0.03);
+        }
+      }
+    };
+    play(0, 90, 0);
+    for (const w of weights) (expect(w.joint.quaternion.angleTo(w.still), `${w.name} hangs as it was made, but for the folds of the coat under it`).toBeLessThan(0.3), (w.most = 0));
+    play(90, 240, 6.4);
+    for (const w of weights) (expect(w.most, `${w.name} swings`).toBeGreaterThan(0.06), expect(w.most, `${w.name} flies up`).toBeLessThan(0.95));
+    play(240, 420, 0);
+    const settled = weights.map((w) => w.joint.quaternion.clone());
+    play(420, 440, 0);
+    weights.forEach((w, i) => expect(w.joint.quaternion.angleTo(settled[i]), `${w.name} still swings`).toBeLessThan(0.02));
   });
 });
