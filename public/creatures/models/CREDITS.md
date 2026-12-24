@@ -438,3 +438,9 @@ now. Of every other model it means what it says.
   and 01a2a91d-5f15-7e5d-ad99-ca6f34a213ce; not rigged by Tripo), worn in Tripo's own textures, baked here; sleeves, beards and
   robes parted, their skeletons, weights, clips, blows and hurt bake made in this repository
   (docs/creature_models/nasht_kaman_thah.md).
+- `yithian_archivist.s7m` (Phase 21d, 2026-12-24): the body is the Yithian's own eight pieces (`yithian.s7m`, above); what he carries is cut here from
+  pieces generated with Tripo AI on the author's account for other creatures' sheets, in their own textures: the satchels and straps from Simon Orne's
+  body (model 01a2526a-cd0e-7cc5-a7d2-b74763a51dfd), the cases from the Yekubian's box (01a29e63-9379-7bc5-b285-0f53a79a73fb), the mirror and wheels
+  from Hastur's clasp (01a2a06c-5082-74da-95a4-d59d9c579e3e), the rods and the pen from the Man-Lizard's tube
+  (01a29e63-4acf-73ae-9de9-0acf362d56b9); his skeleton, weights, clips, blows and hurt bake made in this repository
+  (docs/creature_models/yithian_archivist.md).

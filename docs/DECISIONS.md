@@ -6111,3 +6111,22 @@ The author: *“yithian blood should be like the tale”*, whose words are “de
   recorded line changed. The figure that speaks in the cavern
   (`src/render/npcFigures.ts`) keeps its staff until the model stands there.
 - `tests/modelDrapeBuilt.test.ts` read only a model's first garment; it now judges every one, since the priests are two robed men in one model. Both robes keep their legs in every clip.
+
+### Phase 21d — the Yithian archivist built, and Phase 21 with him (2026-12-24)
+
+- Built on the author’s “automatically continue with the remaining models when finished”. Drawn as his sprite in play until the look
+  is approved, as the other allies are.
+- **He is the remodelled Yithian** (PR #481), by import: its pieces, its laying, its page, its solver. Nothing of the Yithian’s is
+  changed, so a later change to it reaches him at his next build. He takes its budget (10,920 / 4,900 / 2,000 triangles, and
+  his things on top: 13,323 / 6,082 / 2,556; a 512 px page) and not the 5,000 and 256 of his sheet: the two stand in one realm, and
+  he would have looked the poorer copy.
+- **Nothing was generated for him.** Tripo refused the first of his four pieces: the account’s credits had run out. Rather than model
+  them in code (the author’s rule: extra parts are Tripo’s) each is cut from a Tripo piece already made for another creature. If the
+  author wants a satchel, a case and a mirror of his own, the prompts stand on his sheet.
+- **The two arcs of his remark are swapped** from the paper: the nipper on his left strikes in from the left, the case on his right from the right.
+- **His blows are picked from where they come to.** The sheet’s ranges were longer than the blows at his scale
+  (`tests/allyMovesets.test.ts`): 1.9 m for the nip and the case, 2 for the remark, 2.5 for the reach, and the glint from 2.4.
+- **He throws a shape of his own**, `glint`: he threw the coil of lightning of his soldiers’ weapon, and he has no weapon. A hard
+  point, the thin round of the glass, four fine rays, in a reading lamp’s yellow. The Yithian keeps `helix`.
+- **He steps aside bowed over the case.** Drawn in like the Yithian’s, the clip was the Yithian’s (`tests/creatureModels.test.ts`).
+- **The case is let down to a darker grey** than Tripo’s steel: the moon burnt half of it white and its figures with it. Its highlights stand.

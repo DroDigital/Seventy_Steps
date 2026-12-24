@@ -547,6 +547,11 @@ New work adds its line here, not to CLAUDE.md.
   joined, `_whole` one body of them, `_skin` which bone holds which point, `_rig` a man solved in his own frame (and his folded
   arms, which ride his breast), `_pose` how they stand and what a hand is set to, `_clips`, `_blows`, `_fall`.
   `src/data/hurt/shapes/nasht_kaman_thah.ts`.
+- 2026-12-24, Phase 21d, the Yithian archivist, on the Yithian’s own body (`yithian_*.py`, read and not changed).
+  `tools/creatures/creatures/yithian_archivist.py` the table, `_paint` his page over the race’s; `archivist_pieces` what he carries,
+  cut from other creatures’ Tripo pieces, `_whole` where it is laid on him, `_rig` its bones, `_limbs` his members solved (and the
+  wheels, turned about their axle), `_life` what never stops in him, `_clips`, `_gait`, `_blows`, `_fall`.
+  `src/data/hurt/shapes/yithian_archivist.ts`; his mirror’s glint is `glint` in `src/render/shotShapesCast.ts`.
 - 2026-12-21, Phase 16 on paper, the Dreamlands. [The review](CREATURE_REVIEWS.md#phase-16-decisions) covers §§50–65, the
   twelve standard movesets and the four boss tables.
   `docs/creature_models/{ghast,zoog,night_gaunt,moon_beast,man_of_leng,cat_from_saturn,wamp,gnorri,being_of_ib,gug,dhole,shantak}.md`

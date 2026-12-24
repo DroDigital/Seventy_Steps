@@ -145,6 +145,7 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   tritons: 0.2, // warm brown skin, a blue tail pearl down its front, a cream and rose shell: each keeps its own colour by moon (2026-12-24, Phase 21a)
   nodens: 0.2, // grey sea-worn flesh, a bone beard, a pearl shell and slate dolphins: grey by moon rather than violet (2026-12-24, Phase 21a)
   nasht_kaman_thah: 0.2, // undyed cream wool, walnut wool, brown skin and brick-red leather: each keeps its own colour by moon (2026-12-24, Phase 21c)
+  yithian_archivist: 0.24, // the Yithian's own hide and globe, brown bags and a grey case: read as his race's by moon, and the bags stay brown (2026-12-24, Phase 21d)
   zoog: 0.2, // slick dark brown hide and amber eyes: stays brown by moon rather than sinking to black-violet beside its rust sprite (2026-12-21, Phase 16a)
   star_spawn: 0.24, // grey-green octopus skin, cream undersides: stays a wet green by moon rather than washing blue (2026-12-22, Phase 17a)
   ghatanothoa: 0.2, // slate-grey wrinkled hide, plum in the folds, mauve at the tentacles' ends: stays a dead slate and plum by moon rather than washing violet all over (2026-12-22, Phase 17b)

@@ -375,6 +375,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   nasht_kaman_thah: { pitch: [0.92, 1.02],
     attacks: { nasht_flame: 'hiss', nasht_pillar: 'rumble', nasht_ward: 'hiss', nasht_palms: 'gust', nasht_step: 'gust' },
     tells: { nasht_flame: 'match', nasht_pillar: 'choral', nasht_ward: 'match' } },
+  // (the archivist's own, 2026-12-24, Phase 21d: "a kind of clicking and scraping", the race's speech: a click where a nipper raps, chatter before
+  // the remark of three; the book case a thin clang, much too light for its size; the machine's wheels clicking round, and the glint)
+  yithian_archivist: { pitch: [1.08, 1.22],
+    attacks: { archive_nip: 'click', archive_case: 'clang', archive_clack: 'click', archive_clack_2: 'clang', archive_clack_3: 'clang', archive_reach: 'swipe', archive_thought: 'zap' },
+    tells: { archive_clack: 'chatter', archive_reach: 'whisper', archive_thought: 'click' } },
 };
 
 /** A creature's sounds, or undefined for one that keeps to its tier's voice (or is silent). */

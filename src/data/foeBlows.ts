@@ -122,7 +122,7 @@ export const FOE_BLOWS: Readonly<Record<string, FoeBlow>> = {
   gnoph_keh: blow('rake', 'drag', 'frost', [0xc5f0e0, 0x63a9c7, 0x2a2357]), // the hairy white horror of the ice, sweep and bite: a rake dragged, frost; glacier cyan to indigo
   mi_go: blow('swirl', 'pulse', 'spore', [0xe3c5f0, 0xc280aa, 0x3a2459], 'dash'), // winged fungi of Yuggoth, bolt, grab and a beam: a swirl in two beats, spores, a tick; pale orchid to violet
   yithian: blow('glint', 'drag', 'mote', [0xc5dff0, 0x7b76cc, 0x4a2357], 'swirl'), // the Great Race's cone, bolt, beam and sweep: a glint dragged, a swirl at the wound, motes; periwinkle to violet
-  yithian_archivist: blow('eye', 'bloom', 'mote', [0xd3c5f0, 0xbd79b7, 0x57232b], 'glint'), // ally; the archivist's gaze and bolt: an eye blooming, a glint, motes; orchid to wine
+  yithian_archivist: blow('eye', 'bloom', 'mote', [0xd3c5f0, 0xbd79b7, 0x57232b], 'glint'), // ally; the keeper of the Archives (his own blows since 2026-12-24, OWN_BLOWS): an eye blooming, a glint, motes; orchid to wine
   algol_light_being: blow('glint', 'pulse', 'ember', [0xffffff, 0xbad0ff, 0x243a66]), // ally; the Brother of Light, its one blow the burning beam (2026-12-06: the bolt cut; "white, plain light": the whitest path the drift rule allows, white to a barely cooler white to dusk, so its beam's line is 0xe7efff and its core whiter): a glint pulsing, embers
   yekubian: blow('eye', 'pulse', 'mote', [0xc5e1f0, 0x7770c2, 0x234e57]), // a mind from Yekub (its own blows since 2026-12-22, OWN_BLOWS, none of them an eye: it has none), an eye in two beats, motes; periwinkle to deep teal
   being_from_beyond: blow('plume', 'pulse', 'ichor', [0xf0c5cf, 0xaf78c2, 0x232b57]), // "semi-fluid" ink: a cloud of it spreading in two beats, dark beads; the resonator's orchid to blue (2026-12-04: its filaments and the eye at the wound are gone, which its tale never gave it)
@@ -539,6 +539,15 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
     nasht_ward: mine('nasht_kaman_thah', 'ripple', 'bloom', 'ember', 'plume'), // low fire opening round them
     nasht_palms: mine('nasht_kaman_thah', 'swirl', 'bloom', 'none'), // no fire in it: a turning of the air
     nasht_step: mine('nasht_kaman_thah', 'plume', 'drag', 'ember', 'swirl'), // one upright tongue, and gone
+  },
+  yithian_archivist: {
+    archive_nip: mine('yithian_archivist', 'dash', 'snap', 'none'), // a rap of the shut nipper
+    archive_case: mine('yithian_archivist', 'sigil', 'settle', 'dust', 'ripple'), // "decorated with mathematical designs": one of the case's figures where it lands, and the dust it raises
+    archive_clack: mine('yithian_archivist', 'dash', 'drag', 'none'), // a click on one side
+    archive_clack_2: mine('yithian_archivist', 'sigil', 'snap', 'none'), // the case, flat, from the other
+    archive_clack_3: mine('yithian_archivist', 'sigil', 'bloom', 'dust', 'dash'), // both, the full stop
+    archive_reach: mine('yithian_archivist', 'dash', 'pulse', 'none', 'ripple'), // the end of a long limb
+    archive_thought: mine('yithian_archivist', 'glint', 'bloom', 'mote', 'eye'), // the mirror's one round glint, and what looks out of it
   },
 };
 

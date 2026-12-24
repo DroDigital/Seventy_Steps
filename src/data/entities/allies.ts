@@ -41,8 +41,8 @@ export const ALLIES = tier('ally', [
   },
   {
     id: 'yithian_archivist', name: 'Yithian Archivist', source: 'The Shadow out of Time', regions: ['pnakotus'], canonLooks: true,
-    sprite: { silhouette: 'cone', palette: 'bone', scale: 3.4, eyes: 3 },
-    behavior: { archetype: 'ally', params: { range: [4, 9] }, attacks: ['projectile', 'sweep'] },
+    sprite: { silhouette: 'cone', palette: 'bone', scale: 3.4, eyes: 3 }, model: { asset: 'yithian_archivist' },
+    behavior: { archetype: 'ally', params: { range: [4, 9] }, attacks: ['archive_thought', 'archive_nip', 'archive_case', 'archive_clack', 'archive_reach'] }, // his own blows (2026-12-24, Phase 21d: data/allyMoves.ts)
     stats: st(700, 90, 24, 2.6, 0, 0), drops: { echoes: 0 }, insightOnSight: 1,
   },
 ]);

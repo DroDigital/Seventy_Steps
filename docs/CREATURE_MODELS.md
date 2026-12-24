@@ -278,7 +278,7 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   sheets cover Nodens, his tritons, the cats of Ulthar, Pickman, Nasht and Kaman-Thah, and the Yithian archivist
   (§§83–88); the Brother of Light is a model since Phase 7. It was reviewed beside Phases 19 and 20, on a branch of its
   own, and says what each must not be taken for among the models made and in hand. The author has adopted all
-  twelve decisions as written (2026-12-24). It is built in four groups (decision 12), of which 21a, 21b and 21c are built.
+  twelve decisions as written (2026-12-24). It is built in four groups (decision 12), all four of them built.
 - **Phase 21a is built** (2026-12-24): `nodens`, at the horror budget (16,100 / 7,540 / 3,340 triangles, 1024 px page; four Tripo HD
   pieces, unrigged: the god, a scallop’s valve laid again along its own ribs, one dolphin laid twice, one lock laid twelve times; our own
   100-bone skeleton, 18 clips, `nodens_*`), riding a hand above the ground with gold flames in his hair and no trident; and `tritons`, a
@@ -295,6 +295,11 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   own textures with every highlight kept. Two men are two skeletons in one file, each solved by himself, and their robes
   hang as cloth in the game. Their five blows are in `src/data/allyMoves.ts`. Seen by moon and by lantern in the running
   game.
+- **Phase 21d is built** (2026-12-24), and with it Phase 21: `yithian_archivist`, the remodelled Yithian’s own body, page and
+  budget (91 bones, 18 clips; no file of the Yithian’s changed) with no weapon and a scholar’s things: three satchels, a cased
+  book in his nipper, a pen, and the machine with its round mirror. They are cut from Tripo pieces made for other creatures,
+  for the account’s credits had run out. His seven blows are in `src/data/allyMoves.ts`, and what his mirror throws has a shape
+  of its own. Seen by moon and by lantern in the running game.
 - **[Phase 17 is on paper](CREATURE_REVIEWS.md#phase-17-decisions)** (2026-12-21). Mu and R’lyeh follow the Dreamlands in the
   order of play, reviewed beside Phase 16 on a branch of their own. Three sheets cover the star-spawn, Ghatanothoa and
   Cthulhu, each read from pictures by thirty artists or more, and Cthulhu’s from Lovecraft’s own two drawings as well. The

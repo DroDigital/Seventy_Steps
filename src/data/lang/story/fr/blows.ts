@@ -146,6 +146,13 @@ export const FR_BLOWS: StoryTable = {
     "Four palms come up together, and what is before them is put gently back, as they would turn a dreamer round.": "Quatre paumes se lèvent ensemble, et ce qui est devant elles est repoussé doucement, comme ils feraient rebrousser chemin à un rêveur.",
     "The flame takes them, and sets them down at your back. They would rather you had turned round yourself.": "La flamme les prend et les repose dans votre dos. Ils auraient préféré que vous fassiez demi-tour de vous-même.",
   },
+  yithian_archivist: { // (2026-12-24, Phase 21d)
+    "The free nipper comes across him, shut, and raps as on a desk. What it turns aside is looking away from you.": "La pince libre passe devant lui, fermée, et frappe comme sur un pupitre. Ce qu'elle détourne ne vous regarde plus.",
+    "The book goes up in its case, and comes down flat. The metal is very light; what is written in it is not.": "Le livre s'élève dans son étui et retombe à plat. Le métal est très léger ; ce qui y est écrit ne l'est pas.",
+    "A click from one side, the case from the other, and both together for the full stop. Let him finish.": "Un claquement d'un côté, l'étui de l'autre, et les deux ensemble pour le point final. Laissez-le finir.",
+    "He puts out one limb to all its length, as to a high shelf. It goes past any blade, and in a straight line.": "Il tend un membre de toute sa longueur, comme vers une haute étagère. Il va plus loin que toute lame, et tout droit.",
+    "A satchel opens, wheels turn, and the round mirror throws one hard glint. Do not stand where it is looking.": "Une sacoche s'ouvre, des roues tournent, et le miroir rond jette un éclat dur. Ne vous tenez pas là où il regarde.",
+  },
   algol_light_being: {
     "The Brother of Light burns what stands in its way. It is no foe of yours; keep out of the line of its light.": "Le Frère de lumière brûle ce qui se dresse sur son chemin. Il n'est pas votre ennemi ; écartez-vous de la ligne de sa lumière.",
   },

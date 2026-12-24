@@ -20,7 +20,7 @@ export const SHAPES: Readonly<Record<ShotForm, () => THREE.BufferGeometry>> = {
   crescent: work.crescent, note: work.note, ripple: work.ripple, skirl: work.skirl, panpipe: work.panpipe, ankh: work.ankh, poppy: work.poppy, sign: work.sign, tablet: work.tablet,
   masonry: work.masonry, cranium: life.cranium, lantern: work.lantern, carrion: life.carrion, loam: cast.loam, ichor: life.ichor, ice: cast.ice, sandstone: cast.sandstone, canopic: cast.canopic, squall: cast.squall, lozenge: cast.lozenge, paving: cast.paving, splinter: life.splinter, fieldstone: cast.fieldstone, javelin: work.javelin,
   muck: life.muck, meander: work.meander, flame: cast.flame, menhir: cast.menhir, slime: life.slime, nitre: cast.nitre, // (2026-12-21, Phase 16b)
-  blowdart: work.blowdart, spark: cast.spark, // (2026-12-22, Phase 18a)
+  blowdart: work.blowdart, spark: cast.spark, glint: cast.glint, // (2026-12-22, Phase 18a)
 };
 
 /**
@@ -47,5 +47,5 @@ export const FLIGHT: Readonly<Record<ShotForm, Flight>> = {
   crescent: f('point', 9, 1.45), note: f('turn', 5, 1.5), ripple: f('point', 2, 1.5), skirl: f('point', 2.6, 1.5), panpipe: f('point', 1.2, 1.35), ankh: f('turn', 6, 1.5), poppy: f('point', 2.4, 1.5), sign: f('point', 7, 1.45), tablet: f('tumble', 2.6, 1.4),
   masonry: f('tumble', 3.6, 1.4), cranium: f('tumble', 4.2, 1.4), lantern: f('tumble', 3, 1.4), carrion: f('tumble', 1.4, 1.45), loam: f('tumble', 2.6, 1.4), ichor: f('float', 1.3, 1.45), ice: f('tumble', 3.4, 1.4), sandstone: f('tumble', 3.4, 1.4), canopic: f('tumble', 4.2, 1.35), squall: f('point', 10, 1.45), lozenge: f('point', 6, 1.45), paving: f('flip', 6, 1.4), splinter: f('tumble', 5, 1.4), fieldstone: f('tumble', 2.4, 1.4), javelin: f('point', 0, 1.35),
   muck: f('tumble', 2, 1.4), meander: f('tumble', 2.8, 1.4), flame: f('point', 1.5, 1.5), menhir: f('tumble', 2.2, 0.9), slime: f('point', 0, 1.5), nitre: f('tumble', 5, 1.4),
-  blowdart: f('point', 9, 1), spark: f('point', 13, 2.4), // (a dart about 0.45 m long, a thread of lightning about 0.7)
+  blowdart: f('point', 9, 1), spark: f('point', 13, 2.4), glint: f('point', 0.7, 1.5), // (a dart about 0.45 m long, a thread of lightning about 0.7)
 };

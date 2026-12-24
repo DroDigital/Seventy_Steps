@@ -20,7 +20,7 @@ export const SHOT_FORMS = [
   // things a sorcerer made or kept
   'page', 'flask', 'phial', 'urn', 'salts', 'chainlink', 'coin', 'cipherhook', 'cipherfork', 'ciphereye', 'brand',
   // what a standard enemy throws (2026-12-02, Phase 3: its own blows, data/foeMovesLesser.ts)
-  'masonry', 'cranium', 'lantern', 'carrion', 'loam', 'ichor', 'ice', 'blister', 'sandstone', 'canopic', 'squall', 'lozenge', 'paving', 'splinter', 'fieldstone', 'javelin', 'muck', 'meander', 'flame', 'menhir', 'slime', 'nitre', 'blowdart', 'spark',
+  'masonry', 'cranium', 'lantern', 'carrion', 'loam', 'ichor', 'ice', 'blister', 'sandstone', 'canopic', 'squall', 'lozenge', 'paving', 'splinter', 'fieldstone', 'javelin', 'muck', 'meander', 'flame', 'menhir', 'slime', 'nitre', 'blowdart', 'spark', 'glint',
   // shapes of the night
   'crescent', 'note', 'ripple', 'skirl', 'panpipe', 'ankh', 'poppy', 'sign', 'tablet',
 ] as const;
@@ -37,7 +37,7 @@ export interface ShotChoice {
 const one = (f: ShotForm): ShotChoice => ({ bolt: f, lob: f });
 
 /**
- * By roster id, with the tale it comes from. The same three words are kept for a kin: the Archivist throws what the Yithians do.
+ * By roster id, with the tale it comes from.
  * A creature not named here throws a `shard`, or a `glob` if it spits (render/shotLook.ts).
  */
 export const SHOTS: Readonly<Record<string, ShotChoice>> = {
@@ -85,7 +85,7 @@ export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   yog_sothoth: one('globes'), // "a congeries of iridescent globes"
   elder_thing: one('pentastar'), // the five-pointed head
   yithian: one('helix'), // the Great Race's tubular weapons: a coil of lightning
-  yithian_archivist: one('helix'),
+  yithian_archivist: { ...one('glint'), hues: { archive_thought: [0.9, 0.82, 0.56] } }, // "The central mirror was circular and convex": one hard round glint off it, in the yellow of a reading lamp (2026-12-24, Phase 21d; it was his soldiers' coil of lightning, and no weapon of theirs is his)
   flying_polyp: one('squall'), // compressed twisting air-shear loosed from its whistling siphon ("control and military use of great winds"; 2026-12-17, Phase 14b)
   venusian_man_lizard: { ...one('blowdart'), hues: { eryx_dart: [0.46, 0.52, 0.3] } }, // "swords and poison darts": a thin sliver of wood, its head wet and green, a tuft of down behind (2026-12-22, Phase 18a: it was a shard of the crystal they pray to and never use)
   great_ones: { ...one('crag'), hues: { greatones_glance: [1, 0.5, 0.22] } }, // gods of the earth throw its stone; their look is the sunset's fire on Ngranek (2026-12-22, Phase 16d)

@@ -1,6 +1,6 @@
 # 88. Yithian Archivist
 
-[Phase 21 review](../CREATURE_REVIEWS.md#phase-21-decisions) · `yithian_archivist` · ally · `ally` · design for review
+[Phase 21 review](../CREATURE_REVIEWS.md#phase-21-decisions) · `yithian_archivist` · ally · `ally` · built (Phase 21d, 2026-12-24); his sprite is drawn until the author has seen the model
 
 [The Shadow out of Time](https://www.hplovecraft.com/writings/texts/fiction/sot.aspx) describes the body in full; it is
 quoted on the [Yithian’s sheet](yithian.md) and is the same here: “enormous iridescent cones, about ten feet high and
@@ -103,3 +103,35 @@ Draft Tripo prompt for the archivist’s trunk
 > semi-elastic hide in horizontal folds, pale grey-green and horn with a faint iridescence, two worn leather straps
 > crossing it from the top with three full leather satchels hanging on them. No arms, no head, no face, no legs, no
 > machine, no base.
+
+## Built (Phase 21d, 2026-12-24)
+
+Drawn under `?models` and `?spawn=yithian_archivist`: 13,323 / 6,082 / 2,556 triangles, one 512 px page, 91 bones, 18 clips, 2.1 MB (the Yithian’s 1.8). The skeleton, weights and clips are this
+repository’s (`tools/creatures/creatures/yithian_archivist*.py`, `archivist_*.py`).
+
+- **One race.** The author’s new Yithian was in the trunk by the time he was begun (PR #481), so his cone, four members, claws, globe, feelers, flowers
+  and trumpets are its own pieces, laid by its own code and read from it: no file of the Yithian’s is changed. He has its budget and its page for the same
+  reason, over the paper’s 5,000 triangles and 256 px: beside it he would have looked the poorer copy.
+- **What is his.** No weapon. Three brown satchels hang from the top of the cone on two crossed straps, a cased book standing up out of each side one; a
+  fourth book, in its grey case graven with figures, is in his right nipper; a pen is held in two of his feelers; and in the front satchel is the machine,
+  “a queer mixture of rods, wheels, and mirrors”, its round convex mirror as tall as the bag.
+- **Pieces already made.** The account’s Tripo credits had run out, so nothing was generated for him, and nothing was modelled in code either. Each is cut
+  from a Tripo piece made for another creature and re-dressed: the satchel and its strap from Simon Orne’s, the case from the Yekubian’s box drawn flat,
+  the mirror and the two wheels from Hastur’s clasp, the rods and the pen from the Man-Lizard’s tube. A satchel and a case of his own can still be made.
+- **The page.** His hide, globe and organs are the Yithian’s page, laid by its own painter, so that the race stays one. What he carries wears Tripo’s own
+  textures with every highlight: the bags one brown, the case let to a rustless grey with its figures drawn on it, the machine old bronze.
+- **How he moves.** His members are half drawn in. At rest he reads what the case says, the pen writes in the air, a flap is lifted and let down, the free
+  nipper clicks a remark, and the globe goes to whatever stirred. He glides with the bags swinging late. Struck, he takes the case in out of the way before
+  himself; and he steps aside bowed over it, where the Yithian draws in like a snail.
+- **His end.** He is shot upright; then the case is put on the ground, flat, before anything of him gives. The free limb falls, the trumpets after it, the
+  cone empties into its folds, and last the globe comes down beside the case.
+
+What is not as the paper had it: the Yithian’s budget and page, and 91 bones; each arm strikes in from its own side in the remark of three (on paper the two
+arcs were the other way about, and each limb would have had to cross him first); and he picks his blows only from where they come to, at the size he is: 0–1.9
+for the nip and the case, 0–2 for the remark, 1.2–2.5 for the reach, and the glint from 2.4.
+
+## Proof pictures (photographed in the running game)
+
+- [yithian_archivist_turn.png](yithian_archivist_turn.png): his four sides by moon and by lantern, and beside his sprite
+- [yithian_archivist_clips.png](yithian_archivist_clips.png): reading, writing, going, struck, reeling, dying; and beside the Yithian
+- [yithian_archivist_blows.png](yithian_archivist_blows.png): the seven blows at the frames they strike

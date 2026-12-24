@@ -60,6 +60,19 @@ export const spark = (): THREE.BufferGeometry => {
   ]);
 };
 
+/** The glint of the archivist's mirror (2026-12-24, Phase 21d: "The central mirror was circular and convex"): one hard point of light, the thin
+ * round of the glass about it with the dark between, and the four fine rays a hard glint throws, two long and two short. */
+export const glint = (): THREE.BufferGeometry =>
+  solid([
+    ball(0.26, HOT, [0, 0, 0.06], [1, 1, 0.7]),
+    ring(0.56, 0.035, BODY, [0, 0, 0], [0, 0, 0], [1, 1, 1], 16),
+    ...around(4, (a, i) => {
+      const [reach, tone] = i % 2 ? [0.92, PALE] : [1.42, HOT];
+      return limb([Math.cos(a) * 0.12, Math.sin(a) * 0.12, 0.05], [Math.cos(a) * reach, Math.sin(a) * reach, -0.12], 0.075, 0.01, tone);
+    }),
+    ...around(3, (a) => gem(0.06, BODY, [Math.cos(a + 0.5) * 0.2, Math.sin(a + 0.5) * 0.2, -0.42 - 0.12 * a], [0.7, 0.7, 1.8])),
+  ]);
+
 /** A gods' stone: a rough boulder with a second and a third knocked against it. */
 export const crag = (): THREE.BufferGeometry => solid([rock(0.85, BODY, [0, 0, 0], [1.1, 0.85, 1], 3), rock(0.5, PALE, [0.55, 0.35, 0.2], [1, 1, 1], 7), rock(0.4, DARK, [-0.5, -0.3, 0.3], [1, 1, 1], 11)]);
 

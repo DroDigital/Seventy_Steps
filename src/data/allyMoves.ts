@@ -79,4 +79,19 @@ export const ALLY_MOVES = {
     nasht_palms: own('wind_push', { windup: 40, active: 8, recovery: 30, power: 0.4, poise: 2, range: [0, 3.3], reach: 2, radius: 1, height: 0.6, arc: [45, -45], push: 3, by: 'palms', from: 'palms' }, 'Four palms come up together, and what is before them is put gently back, as they would turn a dreamer round.'),
     nasht_step: own('teleport', { windup: 24, active: 1, recovery: 22, range: [6, 30], by: 'nasht' }, 'The flame takes them, and sets them down at your back. They would rather you had turned round yourself.'),
   },
+  // The Yithian archivist (The Shadow out of Time: "getting books from the shelves and taking them to the great tables", "the huge nippers were
+  // used in carrying books and in conversation", books "kept in individual cases of a strange, extremely light rustless metal", "a queer mixture
+  // of rods, wheels, and mirrors", "the central mirror was circular and convex"; docs/creature_models/yithian_archivist.md). No weapon of the
+  // race's army: the free nipper raps (`archive_nip`), the book in its case comes down (`archive_case`), the two make a remark in their own
+  // clicking (`archive_clack`..`_3`, each from its own side), a limb goes out to its whole length (`archive_reach`), and from afar the machine in
+  // his front satchel throws a glint (`archive_thought`). None has the shape of the Yithian's own (`yith_*`, data/foeMovesGreater.ts).
+  yithian_archivist: {
+    archive_nip: own('sweep', { windup: 22, active: 6, recovery: 22, power: 0.85, poise: 0.7, range: [0, 1.9], reach: 1.3, radius: 0.4, height: 0.45, arc: [-60, 30], by: 'clawL' }, 'The free nipper comes across him, shut, and raps as on a desk. What it turns aside is looking away from you.'),
+    archive_case: own('slam', { windup: 42, active: 5, recovery: 36, power: 1.2, poise: 1.6, range: [0, 1.9], reach: 1.15, radius: 0.6, height: 0.35, arc: [0, 0], by: 'case' }, 'The book goes up in its case, and comes down flat. The metal is very light; what is written in it is not.'),
+    archive_clack: own('combo', { windup: 24, active: 6, recovery: 8, power: 0.5, poise: 0.5, range: [0, 2], reach: 1.25, radius: 0.4, height: 0.4, arc: [-50, 20], lunge: 0.3, follow: 'archive_clack_2', by: 'clawL' }, 'A click from one side, the case from the other, and both together for the full stop. Let him finish.'),
+    archive_clack_2: link('combo_2', { windup: 18, active: 6, recovery: 10, power: 0.5, poise: 0.5, reach: 1.25, radius: 0.4, height: 0.4, arc: [50, -20], lunge: 0.3, follow: 'archive_clack_3', by: 'case' }),
+    archive_clack_3: link('combo_3', { windup: 40, active: 6, recovery: 38, power: 1.05, poise: 1.5, reach: 1.3, radius: 0.55, height: 0.6, arc: [0, 0], lunge: 0.4, by: 'case' }),
+    archive_reach: own('tentacle_burst', { windup: 36, active: 8, recovery: 32, power: 1.1, poise: 1, range: [1.2, 2.5], reach: 1.95, radius: 0.35, height: 0.5, arc: [0, 0], by: 'clawL' }, 'He puts out one limb to all its length, as to a high shelf. It goes past any blade, and in a straight line.'),
+    archive_thought: own('projectile', { windup: 48, active: 1, recovery: 38, power: 0.9, poise: 0.5, range: [2.4, 18], bolts: { speed: 10, radius: 0.3, at: [0.07, 1.51, 0.33] }, by: 'machine', from: 'mirror' }, 'A satchel opens, wheels turn, and the round mirror throws one hard glint. Do not stand where it is looking.'),
+  },
 } as const satisfies OwnTable;

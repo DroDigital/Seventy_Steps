@@ -146,6 +146,13 @@ export const ES_BLOWS: StoryTable = {
     "Four palms come up together, and what is before them is put gently back, as they would turn a dreamer round.": "Cuatro palmas se alzan a la vez, y lo que hay ante ellas es devuelto con suavidad, como harían volver a un soñador.",
     "The flame takes them, and sets them down at your back. They would rather you had turned round yourself.": "La llama se los lleva y los deja a tu espalda. Habrían preferido que te dieras la vuelta tú.",
   },
+  yithian_archivist: { // (2026-12-24, Phase 21d)
+    "The free nipper comes across him, shut, and raps as on a desk. What it turns aside is looking away from you.": "La pinza libre cruza ante él, cerrada, y golpea como sobre un pupitre. Lo que aparta ya no te está mirando.",
+    "The book goes up in its case, and comes down flat. The metal is very light; what is written in it is not.": "El libro se alza en su estuche y cae de plano. El metal es muy ligero; lo que lleva escrito dentro, no.",
+    "A click from one side, the case from the other, and both together for the full stop. Let him finish.": "Un chasquido por un lado, el estuche por el otro, y ambos a la vez como punto final. Déjalo terminar.",
+    "He puts out one limb to all its length, as to a high shelf. It goes past any blade, and in a straight line.": "Extiende un miembro en toda su longitud, como hacia un estante alto. Llega más lejos que cualquier hoja, y en línea recta.",
+    "A satchel opens, wheels turn, and the round mirror throws one hard glint. Do not stand where it is looking.": "Se abre una cartera, giran unas ruedas, y el espejo redondo lanza un destello duro. No te pongas donde está mirando.",
+  },
   algol_light_being: {
     "The Brother of Light burns what stands in its way. It is no foe of yours; keep out of the line of its light.": "El Hermano de Luz quema lo que se interpone en su camino. No es tu enemigo; apártate de la línea de su luz.",
   },

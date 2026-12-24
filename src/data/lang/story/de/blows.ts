@@ -146,6 +146,13 @@ export const DE_BLOWS: StoryTable = {
     "Four palms come up together, and what is before them is put gently back, as they would turn a dreamer round.": "Vier Handflächen heben sich zugleich, und was vor ihnen steht, wird sanft zurückgeschoben, wie sie einen Träumer umkehren ließen.",
     "The flame takes them, and sets them down at your back. They would rather you had turned round yourself.": "Die Flamme nimmt sie und setzt sie hinter euch wieder ab. Lieber wäre ihnen, ihr wärt selbst umgekehrt.",
   },
+  yithian_archivist: { // (2026-12-24, Phase 21d)
+    "The free nipper comes across him, shut, and raps as on a desk. What it turns aside is looking away from you.": "Die freie Schere fährt geschlossen quer vor ihm herüber und klopft wie auf ein Pult. Was sie ablenkt, sieht euch gerade nicht an.",
+    "The book goes up in its case, and comes down flat. The metal is very light; what is written in it is not.": "Das Buch hebt sich in seinem Kasten und fällt flach herab. Das Metall ist sehr leicht; was darin geschrieben steht, ist es nicht.",
+    "A click from one side, the case from the other, and both together for the full stop. Let him finish.": "Ein Klicken von der einen Seite, der Kasten von der anderen, und beide zugleich als Schlusspunkt. Lasst ihn ausreden.",
+    "He puts out one limb to all its length, as to a high shelf. It goes past any blade, and in a straight line.": "Er streckt ein Glied in seiner ganzen Länge aus, wie nach einem hohen Regal. Es reicht weiter als jede Klinge, und schnurgerade.",
+    "A satchel opens, wheels turn, and the round mirror throws one hard glint. Do not stand where it is looking.": "Eine Tasche öffnet sich, Räder drehen sich, und der runde Spiegel wirft einen harten Schimmer. Steht nicht dort, wohin er blickt.",
+  },
   algol_light_being: {
     "The Brother of Light burns what stands in its way. It is no foe of yours; keep out of the line of its light.": "Der Bruder des Lichts verbrennt, was ihm im Weg steht. Er ist nicht euer Feind; bleibt aus der Bahn seines Lichts.",
   },
