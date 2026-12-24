@@ -25,16 +25,15 @@ export const fish = (): THREE.BufferGeometry =>
     ...[-1, 1].map((s) => ball(0.14, HOT, [s * 0.3, 0.16, 0.72])),
   ]);
 
-/** The triton's conch: whorls that dwindle to a point, a flared lip, and the spiral banded. */
-export const conch = (): THREE.BufferGeometry =>
+/** The blast of a triton's conch (2026-12-24, Phase 21: "the conches of the tritons gave weird blasts"): blown air made plain by the spray it
+ * carries. Three thin rings of it widening as they leave the shell, a small heart of breath ahead of them, and drops flung round and after. */
+export const blast = (): THREE.BufferGeometry =>
   solid([
-    ball(0.72, BODY, [0, 0, -0.25], [1, 1, 1.15]),
-    ball(0.52, PALE, [0.1, 0.08, 0.5]),
-    ball(0.36, BODY, [-0.06, 0.12, 0.98]),
-    ball(0.22, PALE, [0, 0.1, 1.34]),
-    ring(0.52, 0.14, PALE, [0, -0.08, -0.85], [0.35, 0, 0]),
-    ball(0.2, HOT, [0, -0.05, -0.82]),
-    ...[0, 1, 2].map((i) => gem(0.2, PALE, [Math.cos(i * 2.1) * 0.7, Math.sin(i * 2.1) * 0.7, -0.15 + i * 0.1])),
+    ball(0.2, PALE, [0, 0, 0.95], [0.8, 0.8, 1.9], BREATHE),
+    ring(0.36, 0.055, PALE, [0, 0, 0.5], [0.12, 0, 0], [1, 1, 1], 12),
+    ring(0.6, 0.045, BODY, [0.03, 0, -0.05], [-0.16, 0.1, 0.5], [1, 1, 1], 12),
+    ring(0.84, 0.035, PALE, [-0.03, 0.02, -0.68], [0.1, -0.14, 1.1], [1, 1, 1], 12),
+    ...Array.from({ length: 11 }, (_, i) => ball(0.045 + 0.03 * (i % 3), i % 2 ? BODY : PALE, [Math.cos(i * 2.4) * (0.35 + 0.05 * i), Math.sin(i * 2.4) * (0.35 + 0.05 * i), 0.5 - 0.17 * i], [1, 1, 1.6])),
   ]);
 
 /** Mother Hydra's gout of sea-water (2026-12-07): a heavy head of it with foam on its brow, drawn out behind into a tail and three drops. */

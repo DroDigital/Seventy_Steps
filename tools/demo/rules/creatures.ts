@@ -52,6 +52,7 @@ export const rules: readonly PruneRule[] = [
   byEntity('src/data/bossMovesLast.ts', 'LAST_MOVES'),
   byEntity('src/data/foeMovesLesser.ts', 'LESSER_FOE_MOVES', false), // the standard enemies' own blows (2026-12-02), by creature: so far all the demo's own (it keeps every one)
   byEntity('src/data/foeMovesGreater.ts', 'GREATER_FOE_MOVES', false),
+  byEntity('src/data/allyMoves.ts', 'ALLY_MOVES'), // the allies' own (2026-12-24, Phase 21)
   byEntity('src/data/bossAttackTheme.ts', 'BOSS_ATTACK_THEME'),
   byEntity('src/data/bossStanding.ts', 'BOSS_STANDING'),
   byEntity('src/data/bossAuras.ts', 'BOSS_AURAS'),

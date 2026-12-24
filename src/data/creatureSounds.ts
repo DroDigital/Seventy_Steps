@@ -355,6 +355,15 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   // Allies that have a voice
   cats_of_ulthar: s('yowl', undefined, 'yelp', 'dieMid', 1.05, 1.25),
   pickman: s('chatter', undefined, 'yelp', 'dieMid', 0.65, 0.75),
+  // Allies that keep quiet (2026-12-24, Phase 21: their blows alone sound). Nodens: the hand's sweep, the palm's boom, the dolphins' smack, flesh and the
+  // shell's fall, the light's hum, the bellow itself and the thunder; the light is heard to gather, the thunder to roll before it. The tritons: the
+  // tail's slap, wet, wetter and wettest, the shell's stab, the dart's thud; the conch's two notes are heard before they strike, as the lines on them say.
+  nodens: { pitch: [0.7, 0.8],
+    attacks: { nodens_hand: 'swipe', nodens_palm: 'boom', nodens_dolphins: 'smack', nodens_dolphins_2: 'flesh', nodens_dolphins_3: 'crunch', nodens_ribbons: 'choral', nodens_bellow: 'bellow', nodens_thunder: 'thunder' },
+    tells: { nodens_ribbons: 'charge', nodens_thunder: 'rumble' } },
+  tritons: { pitch: [1.05, 1.2],
+    attacks: { triton_fluke: 'swipe', triton_conch: 'stab', triton_sport: 'smack', triton_sport_2: 'splat', triton_sport_3: 'boom', triton_dart: 'thud', triton_blast: 'gust', triton_tune: 'wail' },
+    tells: { triton_blast: 'whale', triton_tune: 'whale' } },
 };
 
 /** A creature's sounds, or undefined for one that keeps to its tier's voice (or is silent). */

@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import type { Entity } from '../core/ecs';
 import { wrapAngle, yawOf } from '../core/geom';
+import { BEAM_FROM } from '../data/beamStyles';
 import { SWING_TRAIL } from '../data/fxTuning';
 import { PAPER_MODELS } from '../data/paperTuning';
 import { TOME_MODELS } from '../data/tomeTuning';
@@ -14,7 +15,7 @@ import { FEEDBACK, SIM } from '../data/tuning';
 import { moveDef } from '../systems/actions';
 import { hourOf, phaseOf } from '../systems/clock';
 import type { Game } from '../systems/components';
-import { MODEL_PREFIX } from '../systems/creatures';
+import { creatureOf, MODEL_PREFIX } from '../systems/creatures';
 import { buildFigure, type Figure } from './figures';
 import { createPlayerCloth } from './playerCloth';
 import { showCarriedOil } from './investigator';
@@ -129,6 +130,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     if (v && from && to && !e.lingering) kickByBlow(v.react, from.pos, { ...to.pos, yaw: to.yaw }, e.outcome, e.damage); // (round 116: rocked the way it was struck)
   });
   g.events.on('Shot', ({ shooter, from: body, to }) => {
+    if (BEAM_FROM[creatureOf(g, shooter)?.id ?? '']) return; // (a beam that leaves a palm: the straight line from its caster's axis would stand apart from it)
     const from = shooter === g.player.id && muzzle ? muzzle : body; // the investigator's bullet leaves the muzzle, not their chest (round 22)
     tracer.position.set(from.x, from.y, from.z);
     tracer.lookAt(to.x, to.y, to.z);

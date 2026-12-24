@@ -98,7 +98,7 @@ export const NYARLATHOTEP_SIGNATURE: Signature = {
       run() {
         f.sig.nodens = 1;
         const tr = g.ecs.c.transform.get(g.player.id)!;
-        const ally: Entity | undefined = spawnCreature(g, 'nodens', { ...groundNear(g, tr.pos, [2, 4], 0.8, f.arena), yaw: tr.yaw });
+        const ally: Entity | undefined = spawnCreature(g, 'nodens', { ...groundNear(g, tr.pos, [2, 4], 1, f.arena), yaw: tr.yaw });
         if (ally !== undefined) f.minions.push(ally); // it leaves with the fight
         g.events.emit('Notice', { text: t('sig.nodens') });
       },

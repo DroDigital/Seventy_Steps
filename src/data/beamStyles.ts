@@ -2,11 +2,11 @@
  * The character of each caster's beam (round 69: asked for attacks "visually distinct ... aligned with each boss's thematic identity
  * and lore"). Every beam was two ribbons with a hot core, one picture in many colours; now the pattern drawn in the ribbon is the
  * caster's own (render/beams.ts, shader): a braid of two strands, running beads, a crackle, a slow wave, bands of colour, a flame's
- * tongue, dashes of ice, a dark core with a bright rim, a still hard-edged shaft. The light a beam is drawn in is its caster's, or the
+ * tongue, dashes of ice, a dark core with a bright rim, a still hard-edged shaft, flat ribbons that cross. The light a beam is drawn in is its caster's, or the
  * blow's own (data/shotForms.ts `hues`). Data only: no Three.js.
  */
 
-export const BEAM_PATTERNS = ['plain', 'braid', 'beads', 'arc', 'wave', 'prism', 'flame', 'frost', 'void', 'fracture', 'shaft'] as const;
+export const BEAM_PATTERNS = ['plain', 'braid', 'beads', 'arc', 'wave', 'prism', 'flame', 'frost', 'void', 'fracture', 'shaft', 'ribbons'] as const;
 export type BeamPattern = (typeof BEAM_PATTERNS)[number];
 
 /** By roster id (a beam, a sweeping beam). A creature not named keeps the plain ribbon. */
@@ -14,7 +14,7 @@ export const BEAM_STYLES: Readonly<Record<string, BeamPattern>> = {
   azathoth: 'fracture', // the blind god's rays break into shifting, dithered facets
   colour_out_of_space: 'prism', // the colour that was not of this earth, in its bands
   algol_light_being: 'plain', // "my brother of light": plain light, nothing added (2026-12-06; it was the prism's bands)
-  nodens: 'prism',
+  nodens: 'ribbons', // "ribbons of light" (The Dream-Quest): three flat bands that cross and part again (2026-12-24, Phase 21: it was the prism's colours)
   yog_sothoth: 'braid', // strands of the spheres' light, woven
   umr_at_tawil: 'braid',
   medusa_gorgon: 'braid', // her snakes, twined
@@ -34,6 +34,12 @@ export const BEAM_STYLES: Readonly<Record<string, BeamPattern>> = {
   black_man: 'void', // darkness with a bright rim
   high_priest: 'flame', // the merchant's "small clay lamp", the one light in its dark (2026-12-22, Phase 16c: it was the void)
 };
+
+/**
+ * By roster id (2026-12-24, Phase 21): the named point of its model a beam is seen to leave it by (the blow's own line runs from its axis, to the
+ * same end). Nodens turns his palm outward, and the ribbons go out of it.
+ */
+export const BEAM_FROM: Readonly<Record<string, string>> = __DEMO__ ? {} : { nodens: 'palmR' }; // (none in the demo, which has no Nodens)
 
 /** A light that comes to a caster before its beam goes out of it. */
 export interface BeamFall {

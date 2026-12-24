@@ -30,8 +30,9 @@ const models = new Map<string, CreatureModel>(readdirSync(DIR).filter((f) => f.e
 // a swarm's members are not cut, thrown or wounded as one body is: modelSwarm.ts throws and kills them (tests/modelSwarm.test.ts)
 const bodies = new Map([...models].filter(([, m]) => !swarmOf(m)));
 // a horror that dies its own death is parted by a blade only where its tale lets it (`gore` in data/bossDeaths*.ts): no other has a part a killing cut may take
+// (nor has one with no such death whose gore is none, data/gore.ts: Nodens, who sinks with his shell, 2026-12-24)
 // (a form's own file, `<id>_eldritch` or `<id>_boss`, dies its form's death and bleeds its creature's gore: data/modelAssets.ts)
-const cuttable = new Map([...bodies].filter(([id]) => { const form = OWN_ASSET.exec(id)?.[2]; const own = deathOf(form === 'boss' ? `${assetOwner(id)}#boss` : assetOwner(id)); return !own || !!own.gore; }));
+const cuttable = new Map([...bodies].filter(([id]) => { const form = OWN_ASSET.exec(id)?.[2]; const own = deathOf(form === 'boss' ? `${assetOwner(id)}#boss` : assetOwner(id)); return own ? !!own.gore : goreOf(assetOwner(id))[0] !== 'none'; }));
 // a body whose gore is none (data/gore.ts: the Black Man, as Nyarlathotep, whom the tale makes him) is neither thrown nor marked by a blow, as every body is with gore off
 const struck = new Map([...bodies].filter(([id]) => goreOf(assetOwner(id))[0] !== 'none'));
 const fakeGame = { events: { on: () => () => undefined }, ecs: { c: {} }, world: { ground: () => 0 }, player: { id: 0 } } as unknown as Game;

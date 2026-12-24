@@ -107,6 +107,22 @@ export const FR_BLOWS: StoryTable = {
     "The voice from the tomb takes the mind. Steady yourself, and do not linger near it.": "La voix venue du tombeau prend l'esprit. Reprenez-vous, et ne vous attardez pas près d'elle.",
     "Miasmal gases rush up out of the open tomb. Start back from them, and keep out until they thin.": "Des gaz miasmatiques jaillissent du tombeau ouvert. Reculez devant eux, et tenez-vous à l'écart jusqu'à ce qu'ils se dissipent.",
   },
+  nodens: { // (2026-12-24, Phase 21a)
+    "A long wizened hand goes out over the rim of the shell and across. It is no foe of yours; what it brushes aside is.": "Une longue main flétrie passe le bord du coquillage et balaie en travers. Elle n'est pas votre ennemie ; ce qu'elle écarte l'est.",
+    "The hand opens above his head, the flames run up his beard, and the palm comes down flat. Leave him that ground.": "La main s'ouvre au-dessus de sa tête, les flammes courent dans sa barbe, et la paume s'abat à plat. Laissez-lui ce terrain.",
+    "One dolphin drives in under the rim, then the other, then both go down and the shell falls. Strike when it has fallen.": "Un dauphin fonce sous le bord, puis l'autre, puis tous deux plongent et laissent tomber le coquillage. Frappez quand il est tombé.",
+    "He turns his palm out, and ribbons of light beat back the fiends from outside. They run in one line: keep it clear.": "Il tourne la paume vers le dehors, et des rubans de lumière repoussent les démons du dehors. Ils frappent sur une seule ligne : laissez-la-lui libre.",
+    "He draws breath, and bellows as he did from unhinted deeps. What stood before you is flung back; use the room.": "Il prend son souffle, et mugit comme jadis depuis des abîmes insoupçonnés. Ce qui se tenait devant vous est rejeté en arrière ; profitez de l'espace.",
+    "The shell is lifted and set down, and echoes of thunder go out along the ground. They pass under your feet, not theirs.": "Le coquillage est soulevé puis reposé, et les échos du tonnerre s'en vont le long du sol. Ils passent sous vos pieds, et non sous les leurs.",
+  },
+  tritons: { // (2026-12-24, Phase 21a)
+    "His tail comes round from behind him, low and wide. Stand at his shoulder, not at his heels: he has none.": "Sa queue vient de derrière lui, basse et large. Tenez-vous à son épaule, non à ses talons : il n'en a pas.",
+    "Both hands lift the conch over his head and bring its point down. It is the one blow he is in earnest about.": "Ses deux mains lèvent la conque au-dessus de sa tête et en abattent la pointe. C'est le seul coup qu'il porte sérieusement.",
+    "He rolls and slaps, rolls back and slaps higher, then turns over and brings the whole tail down. To him it is play.": "Il roule et claque, roule en sens inverse et claque plus haut, puis fait la culbute et abat toute la queue. Pour lui, c'est un jeu.",
+    "He folds his arms back and goes through them like a fish, shoulders first. Follow him in while they are scattered.": "Il ramène les bras en arrière et les traverse comme un poisson, épaules en avant. Suivez-le pendant qu'ils sont dispersés.",
+    "One weird blast of the conch, and a knot of air and spray goes where he points it. The note begins before the blow.": "Un étrange appel de conque, et un nœud d'air et d'embruns part où il la pointe. La note commence avant le coup.",
+    "A long wild tune, learned, they say, from the Elder Ones. All that stands before it gives ground.": "Un long air sauvage, appris, dit-on, des Anciens. Tout ce qui se tient devant recule.",
+  },
   algol_light_being: {
     "The Brother of Light burns what stands in its way. It is no foe of yours; keep out of the line of its light.": "Le Frère de lumière brûle ce qui se dresse sur son chemin. Il n'est pas votre ennemi ; écartez-vous de la ligne de sa lumière.",
   },

@@ -107,6 +107,22 @@ export const DE_BLOWS: StoryTable = {
     "The voice from the tomb takes the mind. Steady yourself, and do not linger near it.": "Die Stimme aus der Gruft nimmt den Geist. Fasst euch, und verweilt nicht in ihrer Nähe.",
     "Miasmal gases rush up out of the open tomb. Start back from them, and keep out until they thin.": "Miasmatische Gase strömen aus der offenen Gruft herauf. Weicht vor ihnen zurück, und bleibt fern, bis sie sich lichten.",
   },
+  nodens: { // (2026-12-24, Phase 21a)
+    "A long wizened hand goes out over the rim of the shell and across. It is no foe of yours; what it brushes aside is.": "Eine lange, welke Hand fährt über den Rand der Muschel hinaus und quer herüber. Sie ist nicht euer Feind; was sie beiseitefegt, ist es.",
+    "The hand opens above his head, the flames run up his beard, and the palm comes down flat. Leave him that ground.": "Die Hand öffnet sich über seinem Haupt, die Flammen laufen seinen Bart hinauf, und die flache Hand fährt nieder. Überlasst ihm diesen Boden.",
+    "One dolphin drives in under the rim, then the other, then both go down and the shell falls. Strike when it has fallen.": "Ein Delfin stößt unter dem Rand vor, dann der andere, dann tauchen beide ab und lassen die Muschel fallen. Schlagt zu, wenn sie gefallen ist.",
+    "He turns his palm out, and ribbons of light beat back the fiends from outside. They run in one line: keep it clear.": "Er kehrt die Handfläche nach außen, und Bänder aus Licht schlagen die Unholde von draußen zurück. Sie schlagen entlang einer Linie: Haltet sie ihm frei.",
+    "He draws breath, and bellows as he did from unhinted deeps. What stood before you is flung back; use the room.": "Er holt Atem und brüllt wie einst aus ungeahnten Tiefen. Was vor euch stand, wird zurückgeschleudert; nutzt den Raum.",
+    "The shell is lifted and set down, and echoes of thunder go out along the ground. They pass under your feet, not theirs.": "Die Muschel wird gehoben und niedergesetzt, und das Echo des Donners läuft über den Boden hinaus. Es zieht unter euren Füßen vorüber, unter ihren nicht.",
+  },
+  tritons: { // (2026-12-24, Phase 21a)
+    "His tail comes round from behind him, low and wide. Stand at his shoulder, not at his heels: he has none.": "Sein Schwanz kommt von hinten herum, tief und weit. Steht an seiner Schulter, nicht an seinen Fersen: Er hat keine.",
+    "Both hands lift the conch over his head and bring its point down. It is the one blow he is in earnest about.": "Beide Hände heben das Muschelhorn über seinen Kopf und stoßen die Spitze herab. Es ist der eine Schlag, mit dem es ihm ernst ist.",
+    "He rolls and slaps, rolls back and slaps higher, then turns over and brings the whole tail down. To him it is play.": "Er rollt sich und klatscht zu, rollt zurück und klatscht höher, dann überschlägt er sich und lässt den ganzen Schwanz niederfahren. Für ihn ist es Spiel.",
+    "He folds his arms back and goes through them like a fish, shoulders first. Follow him in while they are scattered.": "Er legt die Arme an und fährt durch sie hindurch wie ein Fisch, die Schultern voran. Folgt ihm, solange sie zerstreut sind.",
+    "One weird blast of the conch, and a knot of air and spray goes where he points it. The note begins before the blow.": "Ein unheimlicher Stoß ins Muschelhorn, und ein Knäuel aus Luft und Gischt fliegt, wohin er es richtet. Der Ton beginnt vor dem Schlag.",
+    "A long wild tune, learned, they say, from the Elder Ones. All that stands before it gives ground.": "Eine lange, wilde Weise, gelernt, so heißt es, von den Älteren. Alles, was davor steht, weicht zurück.",
+  },
   algol_light_being: {
     "The Brother of Light burns what stands in its way. It is no foe of yours; keep out of the line of its light.": "Der Bruder des Lichts verbrennt, was ihm im Weg steht. Er ist nicht euer Feind; bleibt aus der Bahn seines Lichts.",
   },

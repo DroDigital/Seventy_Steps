@@ -1,0 +1,42 @@
+/**
+ * The allies' own blows (2026-12-24, Phase 21; docs/CREATURE_REVIEWS.md "Phase 21 on paper", decision 9). An ally drew its blows from the
+ * shared library as the rank and file once did; each written here fights as itself, near and far, with the horrors' kit
+ * (data/bossMoveKit.ts). They stand apart from the standard enemies' (data/foeMoves.ts), which are paced and take turns in a pack as
+ * enemies do: an ally's brain is its own (systems/brain.ts `steady`), and the forty-four standard enemies stay forty-four. An ally's
+ * marks, waves and bolts carry its faction and never strike the investigator; its voice pushes and never touches the mind. The line on
+ * how each is met says what it does for the one it walks beside. By roster id. Pure data: no Three.js.
+ */
+
+import { link, own, type OwnTable } from './bossMoveKit';
+
+export const ALLY_MOVES = {
+  // Nodens ("The Strange High House in the Mist": "upon dolphins' backs was balanced a vast crenulate shell wherein rode the grey and awful
+  // form of primal Nodens", who "reached forth a wizened hand"; The Dream-Quest: "bellowing his guidance", "ribbons of light", "the echoes
+  // of thunder"; docs/creature_models/nodens.md). No weapon: the trident is Neptune's. His hand sweeps (`nodens_hand`) or comes down flat
+  // (`nodens_palm`), the dolphins strike from under the rim, one, the other and both with the shell (`nodens_dolphins`..`_3`), his light
+  // goes out in ribbons (`nodens_ribbons`), his voice throws back (`nodens_bellow`), the shell's fall runs along the ground (`nodens_thunder`).
+  nodens: {
+    nodens_hand: own('sweep', { windup: 26, active: 6, recovery: 24, power: 0.8, poise: 0.8, range: [0, 2.2], reach: 1.3, radius: 0.5, height: 0.55, arc: [50, -45], lunge: 0.3, by: 'handR' }, 'A long wizened hand goes out over the rim of the shell and across. It is no foe of yours; what it brushes aside is.'),
+    nodens_palm: own('slam', { windup: 44, active: 5, recovery: 34, power: 1.25, poise: 1.6, range: [0, 2.3], reach: 1.35, radius: 0.85, height: 0.35, arc: [0, 0], by: 'handL' }, 'The hand opens above his head, the flames run up his beard, and the palm comes down flat. Leave him that ground.'),
+    nodens_dolphins: own('combo', { windup: 26, active: 6, recovery: 8, power: 0.45, poise: 0.6, range: [0, 2.2], reach: 1.2, radius: 0.4, height: 0.3, arc: [40, -10], lunge: 0.6, follow: 'nodens_dolphins_2', by: 'dolphinR' }, 'One dolphin drives in under the rim, then the other, then both go down and the shell falls. Strike when it has fallen.'),
+    nodens_dolphins_2: link('combo_2', { windup: 18, active: 6, recovery: 10, power: 0.45, poise: 0.6, reach: 1.2, radius: 0.4, height: 0.3, arc: [-40, 10], lunge: 0.6, follow: 'nodens_dolphins_3', by: 'dolphinL' }),
+    nodens_dolphins_3: link('combo_3', { windup: 40, active: 6, recovery: 38, power: 1, poise: 1.6, reach: 0.9, radius: 1, height: 0.25, arc: [0, 0], lunge: 1, by: 'shell' }),
+    nodens_ribbons: own('beam', { windup: 60, active: 1, recovery: 40, power: 1.4, poise: 1, range: [2.6, 22], shot: 28, by: 'handR', from: 'palmR' }, 'He turns his palm out, and ribbons of light beat back the fiends from outside. They run in one line: keep it clear.'),
+    nodens_bellow: own('wind_push', { windup: 42, active: 10, recovery: 30, power: 0.4, poise: 2, range: [1.6, 3.9], reach: 2.6, radius: 1.2, height: 0.7, arc: [30, -30], push: 4, by: 'head', from: 'mouth' }, 'He draws breath, and bellows as he did from unhinted deeps. What stood before you is flung back; use the room.'),
+    nodens_thunder: own('quake', { windup: 48, active: 1, recovery: 42, power: 0.9, poise: 1.4, range: [0, 7.9], wave: { speed: 6.5, width: 0.9, reach: 10 }, by: 'shell' }, 'The shell is lifted and set down, and echoes of thunder go out along the ground. They pass under your feet, not theirs.'),
+  },
+  // The tritons of his train (the same tale: "sportive tritons", "the conches of the tritons gave weird blasts", "conches in seaweed cities
+  // blow wild tunes learned from the Elder Ones"; docs/creature_models/tritons.md). A man above and a fish below, he slaps with the fluke
+  // (`triton_fluke`), brings the conch's point down (`triton_conch`), plays (`triton_sport`..`_3`) and darts (`triton_dart`); the conch he
+  // blows and never throws: one blast of it (`triton_blast`) and a long wild phrase (`triton_tune`).
+  tritons: {
+    triton_fluke: own('sweep', { windup: 20, active: 6, recovery: 22, power: 0.75, poise: 0.7, range: [0, 2.1], reach: 1.4, radius: 0.45, height: 0.45, arc: [-95, 60], by: 'fluke' }, 'His tail comes round from behind him, low and wide. Stand at his shoulder, not at his heels: he has none.'),
+    triton_conch: own('slam', { windup: 36, active: 5, recovery: 30, power: 1.15, poise: 1.5, range: [0, 2.1], reach: 1, radius: 0.5, height: 0.6, arc: [0, 0], lunge: 0.4, by: 'conch' }, 'Both hands lift the conch over his head and bring its point down. It is the one blow he is in earnest about.'),
+    triton_sport: own('combo', { windup: 22, active: 6, recovery: 6, power: 0.5, poise: 0.5, range: [0, 2.4], reach: 1.3, radius: 0.45, height: 0.35, arc: [90, -50], lunge: 0.6, follow: 'triton_sport_2', by: 'fluke' }, 'He rolls and slaps, rolls back and slaps higher, then turns over and brings the whole tail down. To him it is play.'),
+    triton_sport_2: link('combo_2', { windup: 16, active: 6, recovery: 8, power: 0.5, poise: 0.5, reach: 1.3, radius: 0.45, height: 0.75, arc: [-90, 50], lunge: 0.6, follow: 'triton_sport_3', by: 'fluke' }),
+    triton_sport_3: link('combo_3', { windup: 34, active: 8, recovery: 34, power: 0.95, poise: 1.4, reach: 1.15, radius: 0.75, height: 0.6, arc: [20, -20], lunge: 0.9, by: 'fluke' }),
+    triton_dart: own('lunge', { windup: 36, active: 12, recovery: 32, power: 1, poise: 1, range: [2, 5], reach: 0.7, radius: 0.5, height: 0.6, arc: [0, 0], lunge: 3.6, by: 'chest' }, 'He folds his arms back and goes through them like a fish, shoulders first. Follow him in while they are scattered.'),
+    triton_blast: own('projectile', { windup: 46, active: 1, recovery: 36, power: 0.9, poise: 0.5, range: [3.4, 18], bolts: { speed: 11, radius: 0.38, at: [-0.11, 1.78, 0.68] }, by: 'conch', from: 'conchMouth' }, 'One weird blast of the conch, and a knot of air and spray goes where he points it. The note begins before the blow.'),
+    triton_tune: own('wind_push', { windup: 48, active: 14, recovery: 30, power: 0.4, poise: 2, range: [1.4, 3.4], reach: 2.2, radius: 1, height: 0.6, arc: [35, -35], push: 2.6, by: 'conch', from: 'conchMouth' }, 'A long wild tune, learned, they say, from the Elder Ones. All that stands before it gives ground.'),
+  },
+} as const satisfies OwnTable;

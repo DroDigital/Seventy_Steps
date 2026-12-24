@@ -76,7 +76,7 @@ export const FOE_BLOWS: Readonly<Record<string, FoeBlow>> = {
   dagon_priest: blow('sigil', 'pulse', 'mote', [0xc5e6f0, 0x6b88d6, 0x4b256b], 'swirl'), // a rite spoken over the water, a thing summoned: a pulsing sigil with a swirl at the wound; sea-blue to violet
   cthulhu_cultist: blow('sigil', 'snap', 'ember', [0xf0d1c5, 0xb85367, 0x491f4c], 'crescent'), // a rite and its blows: the cult's sigil, a swing's arc at the wound, embers of the fire it kneels at; crimson to plum
   gnorri: blow('splat', 'bloom', 'brine', [0xecf0c5, 0x7dad65, 0x235750], 'ripple'), // a labyrinth-builder of the sea floor, it spits and sweeps: a splat, a ring on the water; kelp-olive to the deep green
-  tritons: blow('dash', 'snap', 'brine', [0xc5f0e9, 0x88b9db, 0x372e66], 'glint'), // ally; a trident's points stitch the blow, a glint at the tines; pearl blue to dusk indigo
+  tritons: blow('dash', 'snap', 'brine', [0xc5f0e9, 0x88b9db, 0x372e66], 'ripple'), // ally; the tail's slap and the conch's blast (its own blows since 2026-12-24, OWN_BLOWS; it was a trident's points, and the tale gives no trident): a dash, a ring on the water; pearl blue to dusk indigo
   star_spawn: blow('lash', 'settle', 'ichor', [0xc5f0c5, 0x4ca891, 0x233857], 'eye'), // Cthulhu's kin, tentacles bursting and slamming: a lash, one eye opening at the wound; drowned green to ink
   elder_thing: blow('glint', 'snap', 'frost', [0xc5d8f0, 0x6dc7c4, 0x23572b], 'lash'), // a barrel of cold crystal, five-lobed and piping, tentacles and a bolt: a glint, a tentacle's lash; aqua frost to dark moss
   // The Dreamlands (the old dream-creatures; Kadath's bestiary)
@@ -92,7 +92,7 @@ export const FOE_BLOWS: Readonly<Record<string, FoeBlow>> = {
   dhole: blow('jaws', 'bloom', 'dust', [0xf0e1c5, 0x9ba858, 0x235745], 'ripple'), // a burrowing worm, bite, slam and spit: jaws bloom in the dust, a ripple at the wound; earth-olive to deep green
   shantak: blow('rake', 'flutter', 'dust', [0xd1f0c5, 0x65ad87, 0x302357]), // the scaled horse-headed bird of the Plateau, it dives and rakes: wings turning, grit from the stone; sea-stone green to indigo
   being_of_ib: blow('plume', 'settle', 'spore', [0xe6f0c5, 0x67a365, 0x234e57]), // Sarnath's old gelatinous things, it spits and bites: a plume of spores settling; mould green to deep teal
-  nodens: blow('swirl', 'bloom', 'mote', [0xc5e7f0, 0x7c88d6, 0x275c61], 'glint'), // ally; the lord of the great abyss, a slam, a beam, a wind that pushes: a swirl, a glint; silver-blue to abyssal teal
+  nodens: blow('swirl', 'bloom', 'mote', [0xc5e7f0, 0x7c88d6, 0x275c61], 'glint'), // ally; the lord of the great abyss (its own blows since 2026-12-24, OWN_BLOWS): a swirl, a glint; silver-blue to abyssal teal
   nasht_kaman_thah: blow('sigil', 'bloom', 'ember', [0xc5dcf0, 0x8b77d9, 0x522718], 'swirl'), // ally; two priests who send and are gone: a sigil that blooms, a swirl where they step, rite-embers; violet to coal
   cats_of_ulthar: blow('eye', 'snap', 'down', [0xdaf0c5, 0x65a870, 0x235755], 'jaws'), // ally; the avenging cats, bite and leap: an eye opening in the dark, jaws at the wound, fur; cat-eye green to deep teal
   pickman: blow('dash', 'drag', 'ash', [0xf0d1c5, 0xbd6d8b, 0x235727], 'jaws'), // ally; the painter turned ghoul, a hand that draws the blow: ticks like charcoal strokes, jaws at the wound, grave ash; madder rose to bottle green
@@ -491,6 +491,27 @@ export const OWN_BLOWS: Readonly<Record<string, Readonly<Record<string, FoeBlow>
   being_from_beyond: { // (2026-12-02, Phase 3)
     being_devour: mine('being_from_beyond', 'splat', 'bloom', 'ichor'), // it closes over: a blot of its ink swelling where it falls
     being_quiver: mine('being_from_beyond', 'ripple', 'pulse', 'ichor'), // it quivers all round: a ring run out twice, as its jelly shakes
+  },
+  // The allies (2026-12-24, Phase 21)
+  nodens: {
+    nodens_hand: mine('nodens', 'crescent', 'drag', 'mote'), // the hand's long arc over the rim
+    nodens_palm: mine('nodens', 'ripple', 'settle', 'mote', 'glint'), // the palm flat on the ground, the flames' sparks about it
+    nodens_dolphins: mine('nodens', 'dash', 'drag', 'brine'), // a dolphin's snout driven in
+    nodens_dolphins_2: mine('nodens', 'dash', 'snap', 'brine'), // the other's
+    nodens_dolphins_3: mine('nodens', 'ripple', 'pulse', 'brine', 'splat'), // the shell let fall
+    nodens_ribbons: mine('nodens', 'swirl', 'bloom', 'mote', 'glint'), // the ribbons where they strike: the creature's own line, as it was drawn
+    nodens_bellow: mine('nodens', 'ripple', 'bloom', 'none'), // the bellow: the ring of a voice, and nothing shed
+    nodens_thunder: mine('nodens', 'ripple', 'pulse', 'dust'), // the thunder running along the ground
+  },
+  tritons: {
+    triton_fluke: mine('tritons', 'crescent', 'drag', 'brine'), // the fluke's wide low arc
+    triton_conch: mine('tritons', 'dash', 'snap', 'none', 'glint'), // the shell's point, straight down
+    triton_sport: mine('tritons', 'crescent', 'snap', 'brine'), // the slap
+    triton_sport_2: mine('tritons', 'splat', 'snap', 'brine'), // the slap back, higher
+    triton_sport_3: mine('tritons', 'splat', 'settle', 'brine', 'ripple'), // the whole tail brought down out of the roll
+    triton_dart: mine('tritons', 'dash', 'drag', 'brine'), // shoulders first, as a fish goes
+    triton_blast: mine('tritons', 'ripple', 'snap', 'brine', 'dash'), // the knot of air and spray: the creature's two marks, turned about
+    triton_tune: mine('tritons', 'swirl', 'bloom', 'brine'), // the tune winding out
   },
 };
 

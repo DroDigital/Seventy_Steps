@@ -10,7 +10,7 @@ export const SHOT_FORMS = [
   // the fallbacks: a creature with no shot of its own
   'shard', 'glob',
   // the sea
-  'fish', 'conch', 'bubbles', 'gout',
+  'fish', 'blast', 'bubbles', 'gout',
   // flesh, ichor, slime
   'ooze', 'eyeglob', 'viper', 'fang', 'venom', 'hand', 'pod', 'bone',
   // eyes and faces
@@ -43,7 +43,8 @@ const one = (f: ShotForm): ShotChoice => ({ bolt: f, lob: f });
 export const SHOTS: Readonly<Record<string, ShotChoice>> = {
   // the sea (Innsmouth, the Dream-Quest)
   deep_one: one('gout'), // sea-water from the wide mouth, as its Mother's (2026-12-07, Phase 9: invented, kin to hers)
-  tritons: one('conch'), // Nodens' tritons blow conches; here the shell is flung
+  tritons: { ...one('blast'), hues: { triton_blast: [0.36, 0.46, 0.5] } }, // "the conches of the tritons gave weird blasts": a knot of blown air and spray, in the spray's own dull grey: in its caster's light it blazed (2026-12-24, Phase 21; it was the shell itself, flung)
+  nodens: { hues: { nodens_ribbons: [1, 0.78, 0.36] } }, // his "ribbons of light", in the gold of the "tongues of dim gold flame" in his beard (2026-12-24, Phase 21; it was his faction's blue)
   gnorri: { bolt: 'meander', lob: 'bubbles', hues: { gnorri_stone: [0.38, 0.49, 0.41], gnorri_brine: [0.4, 0.55, 0.44] } }, // a block of its "singular labyrinths", a meander cut round it (2026-12-21, Phase 16b; the throw invented, fitting), and brine and froth, three bubbles of it that cling: stone and sea-water in their own dull colours, since in their caster's light they flew as lamps (as the bhole's slime and the gug's stone)
   mother_hydra: one('gout'), // sea-water from her wide mouth: a gout of it, foam at its head and drops strung out behind (2026-12-07: it was a tangle of kelp and tendrils, which the tale has not)
   // the slime and the flesh

@@ -406,3 +406,16 @@ Universal License"; no credit is required). The author's painted frames (public/
   relief of its face is read, to press the cloth; none rigged by Tripo), their cutting and joining, the nimbus, the
   light, skeleton, weights, clips, blows, paint and hurt bake made in this repository
   (docs/creature_models/umr_at_tawil.md).
+- `nodens.s7m` (Phase 21a, 2026-12-24): Nodens, his shell, one dolphin and one lock of hair generated with Tripo AI on the
+  author's account from the sheet's prompts (text to model; god task 01a2a735-ee77-7efb-9708-01b11e4ac6e2, gen `a2`, GLB export
+  task 01a2a737-aed3-7dec-afbf-202b678135fa; shell task 01a2a732-643f-7de8-8a5b-ecf5b62ade0d, part `p1`, GLB export task
+  01a2a735-5107-78be-bb71-4c2c338c1314, its lower valve laid again along its own ribs; dolphin task
+  01a2a732-67f3-7d02-afb8-17657a9ee1ac, part `p1`, GLB export task 01a2a733-a52d-7d2e-9239-77040b94a2df, laid twice; lock task
+  01a2a736-abb0-7dc7-b78f-6dcf0cd7a072, part `p2`, GLB export task 01a2a737-ebe8-77fa-90a1-d1082406f17a, laid twelve times; none
+  rigged by Tripo), worn in Tripo's own textures, baked and evened here; their joining, the flames, skeleton, weights, morphs, clips,
+  blows and hurt bake made in this repository (docs/creature_models/nodens.md).
+- `tritons.s7m` (Phase 21a, 2026-12-24): a triton of Nodens's court and his conch generated with Tripo AI on the author's account
+  from the sheet's prompts (text to model; body task 01a2a732-39b9-7c6f-a0ad-1ebf1b8a0a01, gen `a1b`, GLB export task
+  01a2a733-a2b5-72ee-acdd-e0a6308a8efa; conch task 01a2a732-b15a-7d68-adb2-c83604407a4f, part `p1`, GLB export task
+  01a2a735-5363-7761-aadf-9748fa62be0c; none rigged by Tripo), worn in Tripo's own textures, baked and evened here; its hip evened and its
+  fluke widened, its skeleton, weights, morphs, clips, blows and hurt bake made in this repository (docs/creature_models/tritons.md).

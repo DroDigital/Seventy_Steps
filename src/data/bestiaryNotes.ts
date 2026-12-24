@@ -104,8 +104,8 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   shub_niggurath: 'Shub-Niggurath, the Black Goat of the Woods with a Thousand Young. The cry of the cloven, the cry of the forest; she gives; she devours; she has not been seen from the front.',
   nyarlathotep: 'Nyarlathotep, the Crawling Chaos, the Soul and Messenger of the Other Gods: the tall dark man with the kind, polite voice, in every tongue and age, with a key on his watch chain.',
   // Those who do not wish you harm
-  nodens: 'Nodens, Lord of the Great Abyss, who drives a chariot of a great shell drawn by dolphins and wears a smile that is not for you. A friend of Earth\'s gods, and old.',
-  tritons: "The tritons of Nodens' court, who blow their curled conches on the Kingsport cliffs when his chariot comes. Bearers, not warriors. It is the first time anyone has asked them.",
+  nodens: "Nodens, hoary and primal, Lord of the Great Abyss, who rides in a great shell balanced on the backs of dolphins. The night-gaunts bow to him, and not to Nyarlathotep. He once held out a wizened hand to a philosopher at a high window.", // (2026-12-24, Phase 21 decision 10: the shell balanced, not drawn, and no smile)
+  tritons: "The sportive tritons of Nodens' train. Their conches gave weird blasts when he came to the strange high house in the mist, and the tunes, they say, were learned from the Elder Ones.", // (2026-12-24, Phase 21 decision 10: the tale's words)
   cats_of_ulthar: 'The cats of Ulthar, who have stood between the town and its enemies since the cottager and his wife. They will not hurt you if you have not hurt them.',
   pickman: 'Richard Upton Pickman, painter of Boston, who disappeared and came back as one of the things he painted. Good company, in his way, and keeps a fine studio.',
   nasht_kaman_thah: "Nasht and Kaman-Thah, priests of Ulthar's Temple of the Elder Ones, who know the way to the Onyx Castle and will say if asked politely, and in the right order.",

@@ -13,6 +13,7 @@ import type { MoveDef } from '../data/moves';
 import type { Actor } from '../systems/components';
 import { partsOf } from './blowKit';
 import type { FoeCtx, Track } from './foeCtx';
+import type { PointOf } from './gazes';
 import { GATHER, releaseFrame } from './windup';
 
 const tau = Math.PI * 2;
@@ -39,7 +40,8 @@ export interface Casts {
   trails(alpha: number): void;
 }
 
-export function createCasts(c: FoeCtx): Casts {
+/** `mouth`: where a body drawn as its model has the point its beams leave by (data/beamStyles.ts `BEAM_FROM`); any other's leave its axis. */
+export function createCasts(c: FoeCtx, mouth: PointOf = () => undefined): Casts {
   const { g, kit } = c;
   const ecs = g.ecs.c;
   const lastTrail = new Map<Entity, number>(); // the step each bolt last left a smear in
@@ -71,7 +73,7 @@ export function createCasts(c: FoeCtx): Casts {
       const dir = unit({ x: to.x - from.x, z: to.z - from.z });
       const got = c.ask(shooter, 'mark', 2 * B.marks);
       const size = s.scale * B.size;
-      if (got >= 1) kit.mark(s.blow, s.blow.mark, { at: from, dir, size, parts: B.marks, who: s.who, floor: g.world.ground(from.x, from.z) });
+      if (got >= 1) kit.mark(s.blow, s.blow.mark, { at: mouth(shooter) ?? from, dir, size, parts: B.marks, who: s.who, floor: g.world.ground(from.x, from.z) });
       if (got >= 2) kit.mark(s.blow, s.blow.mark, { at: to, dir, size, parts: B.marks, who: s.who, floor: g.world.ground(to.x, to.z) });
       const n = c.ask(shooter, 'speck', B.specks);
       if (n) kit.specks(s.blow, to, n, { x: -dir.x, z: -dir.z });
@@ -134,7 +136,7 @@ export function createCasts(c: FoeCtx): Casts {
 
     winding(id, a, def, st) {
       const s = c.style(id);
-      const body = s && c.bodyAt(id, 0.8);
+      const body = s && ((def.shot && mouth(id)) || c.bodyAt(id, 0.8));
       if (!s || !body) return;
       const f = a.frame;
       const rel = releaseFrame(def);

@@ -4450,6 +4450,48 @@ Decisions 1, 5–7 and 10–12 of Phase 18, as accepted. What they needed beyond
 - Five field notes are at odds with the tales (a drawn chariot and a smile, tritons as bearers, cats guarding the
   cotter’s town, a studio kept, priests of the wrong temple who know the way); corrections are on the sheets, none made.
 
+### Phase 21a — Nodens and the tritons built (2026-12-24)
+
+- The author, 2026-12-24: “why no trident for nodens ?”, and, told that it is Neptune’s in the tale, “leave it out, all
+  accepted, start nodens and the tritons”. The twelve decisions stand as written; 21a alone was built.
+- The picks end where the blow does. The paper’s let an ally strike from further than its blow came (Nodens’s bellow
+  from 6 m, his ring from 9, the triton’s tune from 5.2): measured in the game with their capsules, and drawn in
+  (`data/allyMoves.ts`). `tests/allyMovesets.test.ts` holds it, with a blow at every distance out to 16 m.
+- An ally’s cry touches nobody’s mind, so none of the sixteen has a `sanity` or an effect; the same test holds that.
+- Their body fields were taken for the ridden shell and the tail before the author has seen the models (Nodens’s radius
+  0.58 → 0.96 m, `hover` for the tritons, no footfall or print for either: `AFLOAT`). So the sprites, drawn until then,
+  stand a little wide and go without a sound. The fight with Nyarlathotep sets him down with 1 m clear, not 0.8.
+- The triton’s own fluke was kept and widened by a third, the better joined of the two; the part made for it is unused.
+- The scallop’s lower valve was laid again along its own ribs, read off Tripo’s surface: any reducing kept its barnacles
+  and lost its ribs. The flames in Nodens’s hair are drawn in code: they are light, not a part of a body.
+- Hair, beard, moustache and flames are `LOOSE_PARTS`: the locks lie on the breast and on each other as wet hair does,
+  said by the self-hit pass and never a fault (the author’s rule for loose things, 2026-12-20). A dolphin’s tail was a
+  real fault, through the shell on a full stroke, and is kept from it on every frame (`nodens_tails.py`).
+- The triton’s far blow was the thrown `conch`; it is a `blast` of air and spray, dull grey-blue, since in its caster’s
+  own light it blazed like a flare. Nodens’s beam is gold ribbons, no longer the prism’s colours, which are
+  Nyarlathotep’s and Zkauba’s. They leave the palm he turns outward (`BEAM_FROM`: a point of a model that its beams are
+  seen to leave by) and stay in it as his arm is driven back; the blow’s own line still runs from his axis.
+- **Both wear Tripo’s own textures** (the author’s rule of 2026-12-24, given while these were being painted: the original
+  textures, brought down and baked, on every model; one look over a model’s parts; true to the tale; the game’s light alone).
+  Their first pages kept only the textures’ lights and darks and laid colours chosen here over them; those are gone.
+  `swim_page.py` reads each piece’s own colour on the side that faces the same way, evens out the light painted into it, and
+  brings each piece to one lightness and cast with a gain for each channel. Old and new were compared in the game.
+- What the gains do: Nodens’s flesh came a cold blue-grey, which the moon makes blue, and goes most of the way to the warmth
+  of the shell and the locks; the triton’s tail is held to steel and navy, which the moon made a loud blue; both shells are
+  brought down, or the lantern bleaches them.
+- The scallop’s inside is levelled apart from its crust: as pale as generated, its bowl lay open to the moon and burned
+  white in every blow.
+- What is still laid on: the flames, which are light; a stain of weed and wet toward the ends of the “weedy locks”, through
+  which the hank’s own strands show; the triton’s two eyes, a texel or two each. The scales that thin out over the triton’s
+  hip, where Tripo stopped the tail in a line, are its own texels carried up.
+- The cloth about Nodens’s hips is his body’s own surface, so a hand laid on it is measured against it (`CLOTH`).
+- The triton’s idle is ten seconds, and the last three are quiet: he had played with the shell the whole loop, and the
+  hurt shape, one middle pose, stood where his hands never were.
+- Nodens has nothing a killing cut takes: his gore was `none` before (`data/gore.ts`), and he sinks whole.
+  `tests/modelGore.test.ts` asked a part of every body without a death of its own; it leaves out those whose gore is none.
+- Both stay voiceless, as they were: only their blows sound, all from sounds already in the game. No recording was made.
+- Two field notes were corrected in the four languages, as the sheets proposed. No recorded line changed.
+
 ### Phase 17 on paper — Mu & R’lyeh (2026-12-21)
 
 - "Phase 17" read as the next realm of the programme after the Dreamlands (CREATURE_MODELS §15, `regions.ts`), and opened as

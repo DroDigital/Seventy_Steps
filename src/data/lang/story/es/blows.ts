@@ -107,6 +107,22 @@ export const ES_BLOWS: StoryTable = {
     "The voice from the tomb takes the mind. Steady yourself, and do not linger near it.": "La voz de la tumba se lleva la mente. Serénate, y no te entretengas cerca de ella.",
     "Miasmal gases rush up out of the open tomb. Start back from them, and keep out until they thin.": "Gases miasmáticos brotan de la tumba abierta. Retrocede ante ellos, y no vuelvas hasta que se disipen.",
   },
+  nodens: { // (2026-12-24, Phase 21a)
+    "A long wizened hand goes out over the rim of the shell and across. It is no foe of yours; what it brushes aside is.": "Una mano larga y marchita asoma por el borde de la concha y barre de lado. No es tu enemiga; lo que aparta, sí.",
+    "The hand opens above his head, the flames run up his beard, and the palm comes down flat. Leave him that ground.": "La mano se abre sobre su cabeza, las llamas le suben por la barba y la palma cae plana. Déjale ese terreno.",
+    "One dolphin drives in under the rim, then the other, then both go down and the shell falls. Strike when it has fallen.": "Un delfín embiste por debajo del borde, luego el otro, luego los dos se hunden y dejan caer la concha. Golpea cuando haya caído.",
+    "He turns his palm out, and ribbons of light beat back the fiends from outside. They run in one line: keep it clear.": "Vuelve la palma hacia fuera, y cintas de luz rechazan a los demonios del exterior. Golpean en una sola línea: déjasela libre.",
+    "He draws breath, and bellows as he did from unhinted deeps. What stood before you is flung back; use the room.": "Toma aliento y brama como lo hizo desde abismos insospechados. Lo que tenías delante sale despedido; aprovecha el espacio.",
+    "The shell is lifted and set down, and echoes of thunder go out along the ground. They pass under your feet, not theirs.": "La concha se alza y vuelve a posarse, y los ecos del trueno corren por el suelo. Pasan bajo tus pies, y no bajo los suyos.",
+  },
+  tritons: { // (2026-12-24, Phase 21a)
+    "His tail comes round from behind him, low and wide. Stand at his shoulder, not at his heels: he has none.": "Su cola llega desde atrás, baja y amplia. Ponte junto a su hombro, no a sus talones: no tiene.",
+    "Both hands lift the conch over his head and bring its point down. It is the one blow he is in earnest about.": "Con las dos manos alza la caracola sobre la cabeza y descarga la punta. Es el único golpe que da en serio.",
+    "He rolls and slaps, rolls back and slaps higher, then turns over and brings the whole tail down. To him it is play.": "Rueda y da un coletazo, rueda de vuelta y lo da más alto, luego da la voltereta y descarga la cola entera. Para él es un juego.",
+    "He folds his arms back and goes through them like a fish, shoulders first. Follow him in while they are scattered.": "Pliega los brazos hacia atrás y los atraviesa como un pez, con los hombros por delante. Síguelo mientras estén dispersos.",
+    "One weird blast of the conch, and a knot of air and spray goes where he points it. The note begins before the blow.": "Un extraño toque de caracola, y un nudo de aire y espuma va adonde él apunta. La nota empieza antes que el golpe.",
+    "A long wild tune, learned, they say, from the Elder Ones. All that stands before it gives ground.": "Una larga melodía salvaje, aprendida, dicen, de los Antiguos. Todo lo que tiene delante cede terreno.",
+  },
   algol_light_being: {
     "The Brother of Light burns what stands in its way. It is no foe of yours; keep out of the line of its light.": "El Hermano de Luz quema lo que se interpone en su camino. No es tu enemigo; apártate de la línea de su luz.",
   },

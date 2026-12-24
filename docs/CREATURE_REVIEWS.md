@@ -5133,7 +5133,10 @@ arithmetic, not play. No mesh, strike, motion, light, performance or sound has b
 
 ## Phase 21 decisions
 
-I recommend the following. Nothing is built, and no Tripo or ElevenLabs credit is spent, until you answer.
+**Accepted, 2026-12-24.** The author asked of decision 2 “why no trident for nodens ?” and then wrote “leave it out, all
+accepted, start nodens and the tritons”: all twelve as written. 21a is built; 21b, 21c and 21d wait to be asked for.
+
+What was recommended:
 
 1. **Take the allies now, beside Phases 19 and 20.** No model, sheet or table of theirs is touched, and the groups below
    merge the trunk before they are built. The alternative waits until both are in.

@@ -184,12 +184,12 @@ export const FR_CREATURESLAST: StoryTable = {
   nodens: {
     "Nodens": "Nodens",
     "The Strange High House in the Mist": "L'Étrange Maison haute dans la brume",
-    "Nodens, Lord of the Great Abyss, who drives a chariot of a great shell drawn by dolphins and wears a smile that is not for you. A friend of Earth's gods, and old.": "Nodens, Seigneur du Grand Abîme, qui conduit un char fait d'un grand coquillage tiré par des dauphins, et porte un sourire qui n'est pas pour vous. Un ami des dieux de la Terre, et ancien.",
+    "Nodens, hoary and primal, Lord of the Great Abyss, who rides in a great shell balanced on the backs of dolphins. The night-gaunts bow to him, and not to Nyarlathotep. He once held out a wizened hand to a philosopher at a high window.": "Nodens, chenu et primordial, Seigneur du Grand Abîme, qui va dans un grand coquillage posé sur le dos de dauphins. Les maigres bêtes de la nuit s'inclinent devant lui, et non devant Nyarlathotep. Il tendit un jour une main flétrie à un philosophe, à une haute fenêtre.",
   },
   tritons: {
     "Tritons of Nodens' Court": "Tritons de la cour de Nodens",
     "The Strange High House in the Mist": "L'Étrange Maison haute dans la brume",
-    "The tritons of Nodens' court, who blow their curled conches on the Kingsport cliffs when his chariot comes. Bearers, not warriors. It is the first time anyone has asked them.": "Les tritons de la cour de Nodens, qui soufflent dans leurs conques torses sur les falaises de Kingsport quand vient son char. Des porteurs, non des guerriers. C'est la première fois que quelqu'un le leur demande.",
+    "The sportive tritons of Nodens' train. Their conches gave weird blasts when he came to the strange high house in the mist, and the tunes, they say, were learned from the Elder Ones.": "Les tritons folâtres du cortège de Nodens. Leurs conques jetèrent d'étranges appels quand il vint à l'étrange maison haute dans la brume, et leurs airs, dit-on, furent appris des Anciens.",
   },
   cats_of_ulthar: {
     "Cats of Ulthar": "Chats d'Ulthar",

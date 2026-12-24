@@ -184,12 +184,12 @@ export const ES_CREATURESLAST: StoryTable = {
   nodens: {
     "Nodens": "Nodens",
     "The Strange High House in the Mist": "La extraña casa alta en la niebla",
-    "Nodens, Lord of the Great Abyss, who drives a chariot of a great shell drawn by dolphins and wears a smile that is not for you. A friend of Earth's gods, and old.": "Nodens, Señor del Gran Abismo, que conduce un carro hecho de una gran concha tirado por delfines y luce una sonrisa que no es para ti. Amigo de los dioses de la Tierra, y antiguo.",
+    "Nodens, hoary and primal, Lord of the Great Abyss, who rides in a great shell balanced on the backs of dolphins. The night-gaunts bow to him, and not to Nyarlathotep. He once held out a wizened hand to a philosopher at a high window.": "Nodens, canoso y primigenio, Señor del Gran Abismo, que viaja en una gran concha sostenida sobre lomos de delfines. Los descarnados nocturnos se inclinan ante él, y no ante Nyarlathotep. Una vez tendió una mano marchita a un filósofo, en una alta ventana.",
   },
   tritons: {
     "Tritons of Nodens' Court": "Tritones de la corte de Nodens",
     "The Strange High House in the Mist": "La extraña casa alta en la niebla",
-    "The tritons of Nodens' court, who blow their curled conches on the Kingsport cliffs when his chariot comes. Bearers, not warriors. It is the first time anyone has asked them.": "Los tritones de la corte de Nodens, que soplan sus caracolas retorcidas en los acantilados de Kingsport cuando llega su carro. Portadores, no guerreros. Es la primera vez que alguien se lo pide.",
+    "The sportive tritons of Nodens' train. Their conches gave weird blasts when he came to the strange high house in the mist, and the tunes, they say, were learned from the Elder Ones.": "Los tritones juguetones del séquito de Nodens. Sus caracolas lanzaron extraños toques cuando él llegó a la extraña casa alta en la niebla, y las melodías, dicen, las aprendieron de los Antiguos.",
   },
   cats_of_ulthar: {
     "Cats of Ulthar": "Gatos de Ulthar",

@@ -11,7 +11,7 @@ import * as work from './shotShapesWork';
 
 export const SHAPES: Readonly<Record<ShotForm, () => THREE.BufferGeometry>> = {
   shard: life.shard, glob: life.glob,
-  fish: life.fish, conch: life.conch, bubbles: life.bubbles, gout: life.gout,
+  fish: life.fish, blast: life.blast, bubbles: life.bubbles, gout: life.gout,
   ooze: life.ooze, blister: life.blister, eyeglob: life.eyeglob, viper: life.viper, fang: life.fang, venom: life.venom, hand: life.hand, pod: life.pod, bone: life.bone,
   eyeball: life.eyeball, trilobe: life.trilobe,
   globes: cast.globes, pentastar: cast.pentastar, helix: cast.helix, flare: cast.flare, crag: cast.crag,
@@ -38,7 +38,7 @@ const f = (mode: Flight['mode'], rate: number, size = 1.45): Flight => ({ mode, 
 
 export const FLIGHT: Readonly<Record<ShotForm, Flight>> = {
   shard: f('tumble', 7), glob: f('float', 1.5),
-  fish: f('point', 0, 1.5), conch: f('point', 6, 1.4), bubbles: f('float', 1.2, 1.5), gout: f('point', 0, 1.5),
+  fish: f('point', 0, 1.5), blast: f('point', 5, 1.35), bubbles: f('float', 1.2, 1.5), gout: f('point', 0, 1.5),
   ooze: f('float', 1.6, 1.5), blister: f('float', 1.4, 1.45), eyeglob: f('float', 1.2, 1.45), viper: f('point', 0, 1.35), fang: f('point', 5, 1.5), venom: f('point', 0, 1.4), hand: f('point', 1.5, 1.5), pod: f('tumble', 2, 1.4), bone: f('flip', 9, 1.5),
   eyeball: f('point', 0.8, 1.45), trilobe: f('point', 4.5, 1.4),
   globes: f('tumble', 2.4, 1.4), pentastar: f('point', 6, 1.4), helix: f('point', 8, 1.35), flare: f('tumble', 5, 1.45), crag: f('tumble', 3.2, 1.35),

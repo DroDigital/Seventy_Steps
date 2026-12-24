@@ -528,6 +528,19 @@ New work adds its line here, not to CLAUDE.md.
 - 2026-12-24, Phase 21 on paper, the allies. [The review](CREATURE_REVIEWS.md#phase-21-decisions) covers §§83–88, the
   six movesets and what keeps each ally apart from the models beside it. The sheets are
   `docs/creature_models/{nodens,tritons,cats_of_ulthar,pickman,nasht_kaman_thah,yithian_archivist}.md`.
+- 2026-12-24, Phase 21a, Nodens and the tritons. The allies’ own blows: `src/data/allyMoves.ts` (their marks and tempers in
+  `foeBlows.ts`, their lessons in `lang/story/*/blows.ts`); tests/allyMovesets.test.ts. Ribbons of light: `ribbons` in
+  `src/data/beamStyles.ts` and `src/render/beams.ts`, and the point of a model a beam leaves by, `BEAM_FROM` there (`beamOf`,
+  `src/render/models/modelWeather.ts`); a blast of a conch: `blast`, `src/render/shotShapesLife.ts`. What both
+  models share, `tools/creatures/creatures/swim_*.py`: `_rig` the solver of a body that floats, `_trail` the water that
+  everything on it swings in, `_strike` a blow held to the fight’s own sphere, `_poses` hands and the small life, `_page` Tripo’s own
+  textures baked, evened and brought to one look. Nodens,
+  `nodens_*.py`: `nodens` his table, `_plan` the 100 bones, `_shell` the scallop laid along its ribs, `_pieces` and `_whole`
+  what Tripo made and the joining of it, `_locks` hair, beard and flames, `_skin` weights, `_solve` how the dolphins bear the
+  shell and it him, `_tails` their tails kept from it, `_morphs`, `_poses`, `_clips` his life, `_blows` hands, light and voice,
+  `_surge` dolphins and thunder, `_fall`, `_paint`. The tritons, `tritons_*.py`: `tritons` the table and rig, `_body`, `_conch`,
+  `_poses`, `_clips`, `_blows` the tail’s, `_blasts` the shell’s, `_fall`, `_paint`.
+  `src/data/hurt/shapes/{nodens,tritons}.ts`.
 - 2026-12-21, Phase 16 on paper, the Dreamlands. [The review](CREATURE_REVIEWS.md#phase-16-decisions) covers §§50–65, the
   twelve standard movesets and the four boss tables.
   `docs/creature_models/{ghast,zoog,night_gaunt,moon_beast,man_of_leng,cat_from_saturn,wamp,gnorri,being_of_ib,gug,dhole,shantak}.md`

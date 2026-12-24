@@ -32,11 +32,11 @@ export interface BossFx {
   beams: Beams;
 }
 
-/** `head`, `eyes`: where a body drawn as its model has its head and its eyes now (a light that falls on one, a look that leaves by the others: beams.ts). */
-export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, ground: GroundFx, head?: PointOf, eyes?: PointOf): BossFx {
+/** `head`, `eyes`, `mouth`: where a body drawn as its model has its head, its eyes and the point its beams leave by now (a light that falls on one, a look that leaves by the others: beams.ts). */
+export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, ground: GroundFx, head?: PointOf, eyes?: PointOf, mouth?: PointOf): BossFx {
   const telegraphs = createTelegraphs(g, createDecals(scene), ground);
   const floor = createAzathothFloor(scene, g);
-  const beams = createBeams(scene, g, head, eyes);
+  const beams = createBeams(scene, g, head, eyes, mouth);
   const fx = createAttackFx(g, particles, ground, eyes);
   const air = createBlowAir(g, particles); // what comes in to a horror as a blow of its winds up: vapour, lights under the water (2026-12-22, Phase 16d)
   const matter = createMatterFx(g, particles, ground, beams); // round 70: falling stars, lightning, flame and clouds
@@ -46,7 +46,7 @@ export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, 
   const surge = createSurgeView(scene, g, particles); // the wall of water of a tidal surge
   const ridge = createRidgeView(scene, g, particles); // the ridge of earth a bhole sends out (2026-12-21, Phase 16b)
   const melee = createMeleeFx(g, particles, ground);
-  const foes = createFoeFx(g, particles, ground); // round 90: every creature that is not a horror draws its blow quietly, in a mark of its own
+  const foes = createFoeFx(g, particles, ground, { mouth }); // round 90: every creature that is not a horror draws its blow quietly, in a mark of its own
   const fog = createFogGates(g, particles);
   const flasks = createFlaskFx(scene, g, particles); // round 29: a flask of lamp oil, in flight and burning
   return {

@@ -5,14 +5,14 @@ import { st, tier } from './kit';
 export const ALLIES = tier('ally', [
   {
     id: 'nodens', name: 'Nodens', source: 'The Strange High House in the Mist', regions: ['dreamlands', 'providence'], canonLooks: true,
-    sprite: { silhouette: 'humanoid', palette: 'bone', scale: 3.2, eyes: 2, gear: ['beard'] },
-    behavior: { archetype: 'ally', attacks: ['slam', 'beam', 'wind_push'] },
+    sprite: { silhouette: 'humanoid', palette: 'bone', scale: 3.2, eyes: 2, gear: ['beard'], body: [0.9, 0.3] }, model: { asset: 'nodens' }, // (2026-12-24, Phase 21a: 0.96 m round, the shell he rides in; 0.58 as the painted man on foot)
+    behavior: { archetype: 'ally', attacks: ['nodens_hand', 'nodens_palm', 'nodens_dolphins', 'nodens_ribbons', 'nodens_bellow', 'nodens_thunder'] }, // his own blows (2026-12-24, Phase 21a: data/allyMoves.ts)
     stats: st(6000, 1000, 70, 3, 0, 0), drops: { echoes: 0 }, insightOnSight: 2,
   },
   {
     id: 'tritons', name: "Tritons of Nodens' Court", source: 'The Strange High House in the Mist', regions: ['providence'], canonLooks: true,
-    sprite: { silhouette: 'humanoid', palette: 'sea', scale: 2.2, eyes: 2 },
-    behavior: { archetype: 'ally', attacks: ['sweep', 'projectile'] },
+    sprite: { silhouette: 'humanoid', palette: 'sea', scale: 2.2, eyes: 2 }, model: { asset: 'tritons' },
+    behavior: { archetype: 'ally', params: { hover: 0.25 }, attacks: ['triton_fluke', 'triton_conch', 'triton_sport', 'triton_dart', 'triton_blast', 'triton_tune'] }, // his own blows (2026-12-24, Phase 21a: data/allyMoves.ts)
     stats: st(400, 60, 22, 3.6, 0, 0), drops: { echoes: 0 }, insightOnSight: 0,
   },
   {
