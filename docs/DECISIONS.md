@@ -6354,3 +6354,29 @@ The remodelled Yithian and Dunwich Horror, and the other branch's repainting wit
   point, the thin round of the glass, four fine rays, in a reading lamp’s yellow. The Yithian keeps `helix`.
 - **He steps aside bowed over the case.** Drawn in like the Yithian’s, the clip was the Yithian’s (`tests/creatureModels.test.ts`).
 - **The case is let down to a darker grey** than Tripo’s steel: the moon burnt half of it white and its figures with it. Its highlights stand.
+
+### The weight pass: the great bodies given their weight, and their sounds (2026-12-24)
+
+Asked for: "continue with the next phase that comes after the enemy 3D remodelling"; "also review the weight MD for anything that can be
+better and apply it"; "it doesn't matter if anything changes the balancing as long as it looks good, as the rebalance comes in a later
+phase anyway". The rules, the measure and what the review changed are in docs/BOSS_WEIGHT.md.
+
+- **The pace is changed and the poses are not.** Each clip goes along its own path at another pace, so nothing new touches, no planted
+  foot slides and no hand turns otherwise. The alternative, keying some 180 clips anew, would have put approved pictures at risk.
+- **The blows as written stay as they are**; `src/data/heft.ts` lays the frames over them. The rebalance can read or change either.
+- **Mass is read off the skin**, by the volume it closes, and a sheet of skin by its area and a hide's thickness. The old measure took the
+  middle bone (`tools/creatures/weight.mjs`, retired).
+- **Not held**: bodies of light, Azathoth (he keeps the music's time), Yig's strike and fangs, the shared `summon`, and the Shantak's wings,
+  which beat and do not fall. Changes of phase keep their length.
+- **What waits is what is done with the weight**: blows, sweeps, the stamp that sends a wave, what is struck up from the ground. A cry, a
+  gaze, a spit or a drawing-in keeps its time.
+- **A landing is found, not written**, and one of a body that sinks into limbs already on the ground counts at 0.6 of a fall. What dies into
+  the ground has none.
+- **70 sounds of 31 kinds were made** with the author's ElevenLabs connection. No person has heard them: they were judged by their waveforms,
+  spectra and levels.
+- **The Colossus has no breath**: stone and sand speak for it. Hastur, ’Umr at-Tawil, the Polyp and the Yithians land nowhere.
+- **For the rebalance**, what this moved (tests loosened, each with its date):
+  - 176 of the great bodies' 269 blows are longer, the middle one of those by 25%. Dagon's arms take 232 frames (84), Hydra's hop 229 (100).
+  - The bot loses 0.34 of a life to the pair of sea gods from 10 m (it was over 0.35), and their recoveries are from 96 frames of 461 (120).
+  - The second foot of the Other Gods' tremor asks 0.7 more stamina than a roll and a light blow. A body that borrows Cthulhu's feelers recovers in 72 frames (34).
+  - A great body turns slower by the root of its size, so one may get behind the Colossus and Cthulhu more easily.

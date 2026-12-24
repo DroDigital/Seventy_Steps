@@ -173,7 +173,7 @@ export interface MoveDef {
   volley?: VolleyDef;
   pool?: PoolDef & { frame: number }; // spreads under the target on this frame
   effect?: { window: Window; kind: EffectKind; range: number; ahead?: boolean }; // range: how far a gaze reaches; ahead: a teleport lands where its target is going (2026-12-05)
-  motion?: { window: Window; distance: number; dir: 'facing' | 'input' | 'back' };
+  motion?: { window: Window; distance: number; dir: 'facing' | 'input' | 'back'; rise?: number; brake?: number }; // rise, brake: the shares of the window over which it gets up its speed and loses it (data/heft.ts `travelled`)
   track?: { window: Window; rate: number }; // turn toward the target during these frames (rad/s)
   sanity?: SanityDef;
   item?: number; // the frame a consumable takes effect

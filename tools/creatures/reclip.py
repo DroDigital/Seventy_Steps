@@ -138,13 +138,16 @@ def solved(mod, sk, clips):
     return out
 
 
-def moved(sk, a, b):
-    """How far apart two poses stand, the furthest bone's joint of every frame (metres), and which."""
+def moved(sk, a, b, near=0):
+    """How far apart two clips stand, the furthest bone's joint of every frame (metres), and which. `near`: each frame of the first against the
+    nearest within so many frames of the second (a clip laid out by its weight, whose pace a hair's breadth in its poses moves by a frame or two)."""
+    def joints(c):
+        return np.array([sk.world({n: c[0][f, i] for i, n in enumerate(sk.names)}, {n: c[1][f, i] for i, n in enumerate(sk.names)})[1] for f in range(len(c[0]))])
+    pa, pb = joints(a), joints(b)
     far, who = 0.0, ''
-    for f in range(len(a[0])):
-        pa = np.array(sk.world({n: a[0][f, i] for i, n in enumerate(sk.names)}, {n: a[1][f, i] for i, n in enumerate(sk.names)})[1])
-        pb = np.array(sk.world({n: b[0][f, i] for i, n in enumerate(sk.names)}, {n: b[1][f, i] for i, n in enumerate(sk.names)})[1])
-        d = np.linalg.norm(pa - pb, axis=1)
+    for f, at in enumerate(pa):
+        d = np.linalg.norm(pb[max(0, f - near):f + near + 1] - at, axis=2)
+        d = d[d.max(axis=1).argmin()]
         if d.max() > far:
             far, who = float(d.max()), sk.names[int(d.argmax())]
     return far, who
@@ -207,13 +210,19 @@ def carried_over(meta, blob, gone):
 
 def write(mod, sk, meta, blob, fresh, hit, path):
     """The model with `fresh` clips in it: the shipped bytes as they are, but for the clips these replace, and the new tracks after them."""
+    import foley
+    import weigh
+    meta = {**meta}
+    if hasattr(mod, 'unseen'):  # (what the other clips show lies on their own frames already)
+        own = {c['name'] for c in fresh}
+        meta['unseen'] = {k: ({n: r for n, r in v.items() if n in own} | {n: r for n, r in meta['unseen'].get(k, {}).items() if n not in own}) if k in ('shows', 'lapses') else v
+                          for k, v in mod.unseen().items()}
+    fresh = foley.marked(mod.ID, meta, blob, weigh.laid_out(mod.ID, meta, blob, fresh))  # (on the frames its mass needs, its sounds and landings marked)
     out, kept = carried_over(meta, blob, {c['name'] for c in fresh})
     rows = {c['name']: keykit.clip_block(out, sk, c) for c in fresh}
     meta = {**meta, 'clips': [rows.pop(c['name'], c) for c in kept] + [rows[c['name']] for c in fresh if c['name'] in rows]}
     if getattr(mod, 'STAGES', None):
         meta['stages'] = {name: list(ends) for name, ends in mod.STAGES.items()}
-    if hasattr(mod, 'unseen'):
-        meta['unseen'] = mod.unseen()
     if hasattr(mod, 'ADRIFT'):
         meta['adrift'] = mod.ADRIFT
     rec = dict(meta['selfHit'])
@@ -252,12 +261,13 @@ def main():
     mod, sk, meta, blob, lod = load(a.creature)
     have = {c['name']: c for c in meta['clips']}
     if a.prove:
-        for c in solved(mod, sk, named(mod, sk, a.prove.split(','))):
+        import weigh  # (the shipped ones lie on the frames their mass needs: so are these laid)
+        for c in weigh.laid_out(mod.ID, {**meta}, blob, solved(mod, sk, named(mod, sk, a.prove.split(',')))):
             if c['name'] not in have or have[c['name']]['frames'] != c['frames']:
                 print(f'  {c["name"]}: not in the shipped model, or of another length')
                 continue
             was = tracks(meta, blob, sk, have[c['name']])
-            far, who = moved(sk, (c['rot'], c['pos']), was)
+            far, who = moved(sk, (c['rot'], c['pos']), was, 8 if 'when' in c else 0)
             line = f'  {c["name"]}: the furthest joint ({who}) {far * 100:.2f} cm from the shipped clip'
             if 'morph' in c:
                 line += f'; a morph by {np.abs(c["morph"] - was[2]).max():.3f}'

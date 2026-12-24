@@ -16,6 +16,7 @@ import { HURT, IMPACT } from '../data/tuning';
 import type { Game, GameEvents } from '../systems/components';
 import { blowWeight, landedBlow, LANDS } from './audio/impact';
 import { HEART } from './feel';
+import { landReader } from './models/modelMarks';
 
 export interface RumbleFx {
   /** Mixes and sends this frame's rumble; `gain` is the Vibration setting, `held` stops it (a pause, a menu, the title). */
@@ -82,6 +83,8 @@ export function createRumbleFx(g: Game, now: () => number = () => performance.no
   events.on('WayOmen', (e) => omen(e.shake));
   events.on('Foreboding', (e) => omen(e.shake));
 
+  const landed = landReader(Infinity); // (read every frame, whatever clock its marks keep)
+
   let beats = HEART.beats;
   return {
     rumbler,
@@ -91,6 +94,7 @@ export function createRumbleFx(g: Game, now: () => number = () => performance.no
     },
     update(gain, held) {
       const t = now();
+      for (const l of landed(0)) if (l.hard * l.height >= RUMBLE.landing) ground(l, Math.min(1, 0.35 + l.hard) * Math.min(1, l.height / 8)); // a great body's weight come down (2026-12-24)
       if (HEART.beats !== beats) { // a stroke of the heart near death, and its softer second
         beats = HEART.beats;
         const h = RUMBLE.heart;

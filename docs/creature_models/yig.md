@@ -177,3 +177,11 @@ Negative prompt: `wings, tail, coil, legs, feet, hips, snake neck, cartoon, cute
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
+
+## Its weight and its sounds (2026-12-24)
+
+Of its 9 blows (each phase's taken apart), 6 were quicker than a body of 4.5 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed: `yig_coils_3`
+lands on frame 55 (was 26), `yig_slither` lands on frame 56 (was 44), `yig_fangs` lands on frame 34 (was 33).
+
+Heard: the rattle, first, as his warning; the coils over dry ground, drawn tight and let go; the strike.

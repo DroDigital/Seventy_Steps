@@ -11,9 +11,14 @@ each needs and the doc that explains it.
 - `node tools/monument_sites.mjs [--n 5] [--r 24] [--apart 150] [--shore 60] [region ...]` (2026-11-28): suggests places a new monument's row may name in each realm (dry, level, clear of every site, road, town, feature and secret; a monument finds its own ground near the place its row names, `world/monumentSite.ts`); `node tools/monument_shots.mjs <out> [--views front,high,inside] [--bright 0.25] [id or region ...]` (Playwright, `npm run dev`): photographs the monuments in the game (docs/MONUMENTS.md).
 - `node tools/dungeon_map.mjs [--cells] [id ...]` (round 127): prints each dungeon's plan as text: its rooms, floors, foes, signs, horrors, veils, lurkers, shortcuts, drops and windows (docs/LEVEL_DESIGN.md).
 - `node tools/ride_ab.mjs <out> [port=5190] [case ...]` (2026-11-28; needs Playwright and `npx vite --port <port>`): a 74 s scripted ride (`chariot`|`car`-`dirt`|`road`|`stone`|`water`, `-amb` beside Arkham's ambience, `-bed` the beds alone, `-wet`) rendered offline through the game's own ride audio, to WAVs with its loudness by stretch and how much each band moves (docs/SOUND.md).
-- `node tools/creatures/weight.mjs [--md]` (2026-12-19): how heavy each model's blows look, as the game plays them: each blow's delivery
-  speed (v / √(gH)) and windup (t / √(H / 1.8)) against the blows of bodies up to 2.4 m, naming a body of 3 m or more that moves quicker
-  than a man for its size (docs/BOSS_WEIGHT.md). Writes nothing.
+- `python3 -I tools/creatures/weigh.py --need|--measure|--lay [ids] [--write] [--base REV] [--md]` (2026-12-24; docs/BOSS_WEIGHT.md): a
+  great body's blows given the time its mass needs. `--measure`: how fast the mass of every body of 3 m or more goes, how hard it falls and
+  how long it gathers, as the game plays it now (`--base REV`: as keyed at that revision; `--base REV --md`: both, a row a body). `--need`:
+  the frames its blows ask for (`--write`: into `src/data/heft.ts`). `--lay ids`: the shipped clips laid out on them. Run
+  `export_data.mjs` for all the ids first, and again after `--write`; `--base` names the revision whose clips are not laid out yet.
+- `python3 -I tools/creatures/foley.py [ids] [--write]` (2026-12-24): what each great body's clips mark, the places its mass lands
+  (`land<k>_<bone>`, found) and the sounds of its motion (`snd_<name>`, from `foley_table.py`). `--write`: into the shipped files. Then
+  `hurt_bake.mjs` for the same ids.
 - `node tools/creatures/hurt_bake.mjs <id> [more] | --all | --check` (2026-12-07): bakes a creature model's hurt shape (each part's
   capsules through every clip) into `src/data/hurt/shapes/<id>.ts`; rerun after every `build.py` of that creature (`npm run check`
   fails on a stale bake); `--check` only names the stale ones. It prints how far each colossus's parts stand inside its capsule.

@@ -380,3 +380,12 @@ flood four other fights stand in, and I left it as it was. (Mended with the boat
 - [cthulhu_phase.png](cthulhu_phase.png): the change at two thirds of his life with the two star-spawn, the change at one third, the *Alert*'s
   bows through his head, and his end
 - [cthulhu_alert.png](cthulhu_alert.png): the *Alert* as she is since 2026-12-23: lying to, under way, her stem in him, and his head bursting
+
+## Its weight and its sounds (2026-12-24)
+
+Of its 26 blows (each phase's taken apart), 18 were quicker than a body of 40 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed: `cthulhu_fall`
+lands on frame 200 (was 120), `cthulhu_drown_burst` lands on frame 94 (was 22), `cthulhu_rise` lands on frame 102 (was 40).
+
+Heard: "slobberingly": the wet drag of him along the ground, the slap of his paws, the feelers' lash, the wings' thump, the
+water he throws aside; his mass is heard under all of it.

@@ -511,3 +511,11 @@ Two warnings stay as they were: the run's loop does not quite close, and the dea
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
+
+## Its weight and its sounds (2026-12-24)
+
+Of its 10 blows (each phase's taken apart), 1 were quicker than a body of 3 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed:
+`wilbur_sabbat` lands on frame 45 (was 40).
+
+Heard: the coat straining over what it hides, the feelers spilling out, and heavy boots; his fall when he dies.

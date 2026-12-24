@@ -8,4 +8,5 @@ No asset files: textures, sprites, meshes and audio are generated in code. Excep
 Since 2026-12-19 (asked for: a boss's change of phase with "specialized sound design"; docs/PHASE_CHANGES.md), a creature's own
 sounds may also be sound effects made with the author's ElevenLabs connection where no CC0 recording gives them, kept in
 `public/audio/sfx` and treated as the rest, each credited in `public/audio/CREDITS.md` with its prompt and date (Wilbur Whateley's
-five). Whether the author's ElevenLabs plan grants commercial use is the author's to confirm before a release.
+five; since 2026-12-24 the great bodies' weight and motion, seventy files of thirty-one kinds, docs/BOSS_WEIGHT.md). The plan they were
+made on (Starter) grants commercial use; that it still does is the author's to confirm before a release.

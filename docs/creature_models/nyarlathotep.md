@@ -238,3 +238,11 @@ The guard break and the parry of both borrow the stagger. Health, poise and dama
 
 Looked at in the running game, in his hall and from where you stand: both changes from beginning to end, the last form's clutch, rake, howl, fist and stars, and the fall, with nothing left lying. Not
 judged: his sounds, which nobody has yet listened to in play; how the fight plays; what two bodies and their light cost on a real graphics card (here it is drawn in software).
+
+## Its weight and its sounds (his true form) (2026-12-24)
+
+Of its 7 blows (each phase's taken apart), 3 were quicker than a body of 4.2 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed:
+`nyar_maw_burst` lands on frame 43 (was 26), `nyar_fist` lands on frame 64 (was 48), `nyar_grip` lands on frame 40 (was 36).
+
+Heard: the howl, the slap of the great hands, the crowd in his maw, and the ground under his fist.

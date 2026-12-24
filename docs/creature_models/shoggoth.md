@@ -431,3 +431,13 @@ comes on in three surges with its limbs poured out along the walls, and pipes fr
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## Its weight and its sounds (the great form) (2026-12-24)
+
+Of its 11 blows (each phase's taken apart), 7 were quicker than a body of 6.3 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed:
+`shoggoth_train` lands on frame 66 (was 49), `shoggoth_crush` lands on frame 56 (was 41), `shoggoth_maw_burst` lands on frame 22
+(was 12).
+
+Heard: the rush of a thing "vaster than any subway train"; the mass shouldering the air aside; and jelly coming down in one
+slump.

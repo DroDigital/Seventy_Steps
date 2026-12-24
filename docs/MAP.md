@@ -369,8 +369,13 @@ New work adds its line here, not to CLAUDE.md.
   `tests/hurtShapes.test.ts` every shaped body that is not a colossus met by the cane's light blow from ahead.
 - 2026-12-19, the rebalance planned (`docs/REBALANCE.md`: the soulslikes' balancing researched, the phase after the model programme,
   its personas and bands); `tests/botHelpers.ts` `lamps` (the boss bot walks to a lamp in a fight hurt only by lamplight).
-- 2026-12-19, the weight of the great bodies (`docs/BOSS_WEIGHT.md`): `tools/creatures/weight.mjs` (each blow's delivery and windup by
-  dynamic similarity, against a man's).
+- 2026-12-24, the weight of the great bodies and how they are heard (`docs/BOSS_WEIGHT.md`): `src/data/heft.ts` (the rules' numbers,
+  `HEFT` the frames each blow's mass needs, `REEL` its staggers' and deaths', `turnShare`; laid over the blows in `data/attacks.ts`),
+  `src/data/landings.ts` (what a mass coming down does: shake, thump, dust by the ground, `LAND_VOICE`), `src/render/landings.ts` (does it),
+  `render/models/modelMarks.ts` (`land<k>_<bone>` markers handed on beside the sounds), `data/creatureFoley.ts` (each body's own sounds),
+  `data/creatureSteps.ts` (the thump under a great step); `tools/creatures/weigh.py` (measures the mass and lays the clips out on their new
+  frames), `foley.py` (finds the landings, marks the sounds), `foley_table.py` (which clip sounds where); `tests/modelWeight.ts` (the measure),
+  `tests/bossWeight.test.ts`, `tests/landings.test.ts`; 70 recordings in `public/audio/sfx`.
 - 2026-12-19, the Elder Shoggoth reworked as jelly (rework 7; `docs/creature_models/shoggoth.md`, Rework):
   `tools/creatures/creatures/shoggoth_boss_pods.py` (the twelve pods dressed in one Tripo tentacle, each its own length, girth, taper,
   swellings and twist; `thickness`, a pod's girth as it comes out), `shoggoth_boss_jelly.py` (the top's spring-lag over a planted foot,

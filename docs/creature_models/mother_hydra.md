@@ -320,3 +320,12 @@ and every neck are held to the gate.
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## Its weight and its sounds (2026-12-24)
+
+Of its 15 blows (each phase's taken apart), 15 were quicker than a body of 10.5 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed: `hydra_hop`
+lands on frame 135 (was 46), `hydra_clasp` lands on frame 100 (was 41), `hydra_depths_burst` lands on frame 71 (was 16).
+
+Heard: her stride through water, her breath, the leap and the fall of all of her, the arms heard coming, the eels' hiss and
+their snap.

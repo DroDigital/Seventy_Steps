@@ -11,6 +11,7 @@ import { OWN_SPECS, isFoeBlow } from './bossMoves';
 import type { OwnSpec } from './bossMoveKit';
 import { leastWindup, pacedMarks } from './bossPace';
 import { leastFoeWindup } from './foePace';
+import { HEFT, turnShare, type Heft, type Travel } from './heft';
 import { recoveryFor, type PunishBand } from './bossPunish';
 import type { CloudDef, EffectKind, LaneLook, MarkLook, MarkPattern, MoveDef, Spot } from './moves';
 import type { AttackId, LibraryId, Stats } from './schema';
@@ -29,6 +30,7 @@ export interface AttackDef {
   height?: number; // fraction of body height
   arc?: readonly [from: number, to: number];
   lunge?: number; // metres travelled while striking
+  travel?: Travel; // (2026-12-24) how a great body is carried through its lunge, getting up its speed and losing it (data/heft.ts)
   ahead?: boolean; // 2026-12-05: a teleport lands ahead of its target, where it is going (the Black Man, "waiting" there)
   leap?: number; // 2026-12-04: metres it leaps back once the blow is struck (Charles le Sorcier, who "leapt backward into the black wood")
   shot?: number; // metres: hitscan range (the beam)
@@ -140,8 +142,19 @@ export function resolveOwn(s: OwnSpec): AttackDef {
   return out as unknown as AttackDef;
 }
 
-/** Every attack: the library's, and every creature's own (data/bossMoves.ts: the horrors', and the standard enemies' of data/foeMoves.ts). */
-export const ATTACKS = { ...LIBRARY, ...Object.fromEntries(Object.entries(OWN_SPECS).map(([id, s]) => [id, resolveOwn(s)])) } as Readonly<Record<AttackId, AttackDef>>;
+/** A blow with the frames its body's mass needs laid over its own (data/heft.ts): never fewer than it had. */
+export const weighed = (a: AttackDef, h: Heft | undefined): AttackDef => (h ? {
+  ...a,
+  windup: Math.max(a.windup, h.windup ?? 0),
+  active: Math.max(a.active, h.active ?? 0),
+  recovery: Math.max(a.recovery, h.recovery ?? 0),
+  ...(h.travel && { travel: h.travel }),
+} : a);
+
+const HEFTS: Readonly<Record<string, Heft>> = Object.assign({}, ...Object.values(HEFT)); // by blow: each is one body's own
+
+/** Every attack: the library's, and every creature's own (data/bossMoves.ts: the horrors', and the standard enemies' of data/foeMoves.ts), a great body's as its mass needs it. */
+export const ATTACKS = { ...LIBRARY, ...Object.fromEntries(Object.entries(OWN_SPECS).map(([id, s]) => [id, weighed(resolveOwn(s), HEFTS[id])])) } as Readonly<Record<AttackId, AttackDef>>;
 
 /** What leads into each link of a chain (the blow whose `follow` it is). */
 const LEAD: ReadonlyMap<AttackId, AttackDef> = new Map(Object.values(ATTACKS).filter((a) => a.follow).map((a) => [a.follow!, a]));
@@ -201,10 +214,11 @@ export function compileAttack(id: AttackId, stats: Stats, height: number, band?:
   const poise = Math.round(a.poise * stats.damage);
   const hitstop = a.kind === 'ranged' ? 2 : a.power >= 1.4 ? 4 : 3;
   const pool = a.pool && { radius: a.pool.radius * Math.sqrt(k), life: a.pool.life, tick: a.pool.tick, damage: Math.max(1, Math.round(a.pool.power * stats.damage)) };
+  const { lead, trail, ...ease } = a.travel ?? { lead: 6, trail: 0 }; // (a great body gets up its speed before it strikes and loses it after: data/heft.ts)
   const motion = a.lunge
-    ? { window: [Math.max(0, a.windup - 6), a.windup + a.active] as const, distance: a.lunge * Math.sqrt(k), dir: 'facing' as const }
+    ? { window: [Math.max(0, a.windup - lead), Math.min(frames, a.windup + a.active + trail)] as const, distance: a.lunge * Math.sqrt(k), dir: 'facing' as const, ...ease }
     : undefined;
-  const move: MoveDef = { frames, track: { window: [0, Math.max(1, a.windup - 4)], rate: 3 }, motion };
+  const move: MoveDef = { frames, track: { window: [0, Math.max(1, a.windup - Math.max(4, a.lunge ? lead - 2 : 0))], rate: 3 * turnShare(height) }, motion }; // (once it is under way it holds its line, and a great body comes round slowly)
   if (a.leap) move.motion = { window: [a.windup + a.active, a.windup + a.active + LEAP_FRAMES], distance: a.leap * Math.sqrt(k), dir: 'back' }; // (its blow struck, it leaps back: the blow has no lunge)
   if (a.aloft) move.aloft = [a.aloft[0], Math.min(a.aloft[1], a.windup)]; // (never past its wind-up: it strikes on the ground)
   if (a.sweep?.blind) delete move.track;

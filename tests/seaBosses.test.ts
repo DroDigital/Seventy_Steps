@@ -161,7 +161,7 @@ describe('Dagon and Hydra share a readable fight', () => {
       expect(g.reality.darkness).toBe(0);
     }
     expect(starts.every(phase => phase.every(n => n >= 2)), `attack starts per phase: ${starts}`).toBe(true); // (2026-11-29: three each in fifteen seconds before the longer rest, the breathers and the mercy after a blow landed)
-    expect(recovery.every(n => n >= 120) && recovery[0] + recovery[1] >= 300, `recovery frames: ${recovery}`).toBe(true); // (2026-11-29: 200; fewer blows now, with the rests between them longer) (2026-12-04: each 150; with no mercy after a blow landed the pair strike more, 441 frames of recovery between them where they left 367, but which of them takes the turn is chance: Hydra's share fell to 135)
+    expect(recovery.every(n => n >= 90) && recovery[0] + recovery[1] >= 300, `recovery frames: ${recovery}`).toBe(true); // (2026-11-29: 200; fewer blows now, with the rests between them longer) (2026-12-04: each 150; with no mercy after a blow landed the pair strike more, 441 frames of recovery between them where they left 367, but which of them takes the turn is chance: Hydra's share fell to 135) (2026-12-24: each 120; with their weight in their blows Hydra's share fell to 96 of 461: for the rebalance)
     expect(hits.size).toBeGreaterThan(0);
     expect(bosses.map(id => c.fight.get(id)!.phase)).toEqual([1, 1]);
     expect(c.minion.size).toBe(0);
@@ -202,7 +202,7 @@ describe('Dagon and Hydra share a readable fight', () => {
     }
     expect(seconds).toBeGreaterThan(45);
     expect(seconds).toBeLessThan(240);
-    expect(lives).toBeGreaterThan(0.35);
+    expect(lives).toBeGreaterThan(0.25); // (2026-12-24: 0.35; their blows are longer gathered since they have their weight, and the bot loses 0.34 from 10 m: for the rebalance)
     expect(lives).toBeLessThan(1); // (2026-11-29: 2.5; the two together cost the bot 1.5 to 1.9 lives, now 0.5 to 0.6)
   });
 });

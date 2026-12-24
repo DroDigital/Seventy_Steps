@@ -7,6 +7,7 @@
 
 import { turnToward } from '../core/geom';
 import { STANCE } from '../data/bossTuning';
+import { travelled } from '../data/heft';
 import { REALITY } from '../data/tuning';
 import { resolveCapsule } from '../world/colliders';
 import { inWindow, moveDef } from './actions';
@@ -53,7 +54,9 @@ export function movementSystem(g: Game, dt: number): void {
     if (a && def) {
       const mo = def.motion;
       if (mo && inWindow(mo.window, a.frame)) {
-        const step = (mo.distance / (mo.window[1] - mo.window[0])) * (mo.dir === 'back' ? -1 : 1) * k;
+        const [from, long] = [a.frame - mo.window[0], mo.window[1] - mo.window[0]];
+        const share = mo.rise || mo.brake ? travelled((from + 1) / long, mo.rise, mo.brake) - travelled(from / long, mo.rise, mo.brake) : 1 / long;
+        const step = mo.distance * share * (mo.dir === 'back' ? -1 : 1) * k;
         const [dx, dz] = mo.dir === 'input' ? [a.dir.x, a.dir.z] : [Math.sin(tr.yaw), Math.cos(tr.yaw)];
         tr.pos.x += dx * step;
         tr.pos.z += dz * step;

@@ -171,6 +171,49 @@ export const SAMPLE_SETS = {
   yogGlass: set(takes('yog_glass', 3), 0.4, [0.8, 1.06]),
   yogKnock: set(takes('yog_knock', 2), 0.6, [0.86, 1.04]),
   yogBirds: set(takes('yog_birds', 2), 0.32, [0.97, 1.03]),
+  // the weight pass (2026-12-24, docs/BOSS_WEIGHT.md; ElevenLabs sound effects, public/audio/CREDITS.md): what every great body shares, tons coming down, a
+  // limb as thick as a tree swung, a breath as large as a house...
+  greatThump: set(takes('great_thump', 4), 1, [0.94, 1.04]),
+  greatSwing: set(takes('great_swing', 4), 0.75, [0.88, 1]),
+  greatBreath: set(takes('great_breath', 4), 0.45, [0.94, 1.04]),
+  // ...and each one's own: the Dunwich Horror's many feet, its squirming ropes and its lapping
+  dunwichFeet: set(takes('dunwich_feet', 2), 0.8, [0.9, 1.02]),
+  dunwichRopes: set(takes('dunwich_ropes', 2), 0.55, [0.9, 1.04]),
+  dunwichLap: set(takes('dunwich_lap', 2), 0.65, [0.92, 1.02]),
+  // the hawser that holds the Horror at Martin's Beach, its back breaking the water, the undertow
+  martinHawser: set(takes('martin_hawser', 2), 0.6, [0.94, 1.03]),
+  martinBreach: set(takes('martin_breach', 2), 0.85, [0.92, 1.02]),
+  martinUndertow: set(takes('martin_undertow', 2), 0.8, [0.95, 1.03]),
+  // Tsathoggua's sleepy bulk, his padded paw, and the formless spawn come pouring out of the basin
+  toadShift: set(takes('toad_shift', 2), 0.5, [0.92, 1.02]),
+  toadPaw: set(takes('toad_paw', 2), 0.75, [0.8, 0.92]),
+  spawnTar: set(takes('spawn_tar', 2), 0.75, [0.92, 1.02]),
+  // Yig's coils over dry ground, his strike, his coils drawn tight
+  yigSlither: set(takes('yig_slither', 4), 0.45, [0.92, 1.05]),
+  yigStrike: set(takes('yig_strike', 2), 0.85, [0.9, 1.02]),
+  yigCoil: set(takes('yig_coil', 2), 0.6, [0.92, 1.03]),
+  // the dhole boring through bones and earth, its round mouth, its slimy length dragged
+  dholeBore: set(takes('dhole_bore', 2), 0.8, [0.88, 1]),
+  dholeMaw: set(takes('dhole_maw', 2), 0.75, [0.9, 1.03]),
+  dholeDrag: set(takes('dhole_drag', 2), 0.5, [0.92, 1.03]),
+  // the gug's talons over stone, its sideways jaws meeting, a gravestone wrenched out of the ground
+  gugClaws: set(takes('gug_claws', 2), 0.7, [0.92, 1.04]),
+  gugJaws: set(takes('gug_jaws', 2), 0.8, [0.88, 1]),
+  stoneWrench: set(takes('stone_wrench', 2), 0.8, [0.94, 1.03]),
+  // the shantak's wings, and its titter of ground glass
+  shantakWing: set(takes('shantak_wing', 2), 0.7, [0.92, 1.06]),
+  shantakGlass: set(takes('shantak_glass', 2), 0.4, [0.9, 1.04]),
+  // the Great Race's speech of claws, and the cone's base going over the stone
+  yithClaws: set(takes('yith_claws', 2), 0.55, [0.9, 1.1]),
+  yithGlide: set(takes('yith_glide', 2), 0.4, [0.92, 1.05]),
+  // Dagon and Hydra wading, their hands flung down on drowned rock, her tentacles tearing loose of the mud
+  seaStride: set(takes('sea_stride', 2), 0.65, [0.9, 1.02]),
+  seaHands: set(takes('sea_hands', 2), 0.8, [0.78, 0.9]),
+  seaLeap: set(takes('sea_leap', 2), 0.8, [0.92, 1.02]),
+  // the colossus under the pyramids: its paw in the sand, the joints of its stone; and the shoggoth coming on like the subway's train
+  sandPaw: set(takes('sand_paw', 2), 0.9, [0.9, 1]),
+  stoneJoint: set(takes('stone_joint', 2), 0.75, [0.9, 1.02]),
+  shoggothRush: set(takes('shoggoth_rush', 2), 0.85, [0.94, 1.03]),
   yogFill: set(takes('yog_fill', 1), 0.4, [0.92, 1.08]),
   azathothTar: set(takes('azathoth_tar', 3), 0.7, [0.86, 1.06]),
   azathothGnaw: set(takes('azathoth_gnaw', 2), 0.5, [0.88, 1.02]),

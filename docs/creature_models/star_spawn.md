@@ -287,3 +287,11 @@ drawn over it.
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
+
+## Its weight and its sounds (2026-12-24)
+
+Of its 7 blows (each phase's taken apart), 1 were quicker than a body of 4.2 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed: `spawn_fall`
+lands on frame 91 (was 44), `spawn_seize` lands on frame 39 (was 38).
+
+Heard: the suck of a soft body peeling off the ground, its sigh, a limb heard coming, and wet weight on stone.

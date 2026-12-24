@@ -214,3 +214,12 @@ her balance row, which `npm run audit` rewrites once after the list.
 
 ![In the Black Wood](shub_niggurath_game.png)
 ![Her ropes going round, by moon in the arena](shub_niggurath_ropes.png)
+
+## Its weight and its sounds (2026-12-24)
+
+Of its 17 blows (each phase's taken apart), 12 were quicker than a body of 18 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed: `shub_roots`
+lands on frame 68 (was 32), `shub_young` lands on frame 68 (was 40), `shub_womb_burst` lands on frame 37 (was 20).
+
+Heard: the young within her bleating, the drag of her roots and ropes, the creak of black wood, the stamp and the gallop, the
+water she stands in.

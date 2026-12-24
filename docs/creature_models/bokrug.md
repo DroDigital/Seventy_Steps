@@ -314,3 +314,12 @@ effects; the change of phase and his fall. (The dark blocks behind are the arena
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## Its weight and its sounds (2026-12-24)
+
+Of its 11 blows (each phase's taken apart), 10 were quicker than a body of 5 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed: `bokrug_flood`
+lands on frame 97 (was 50), `bokrug_lunge` lands on frame 86 (was 47), `bokrug_jaws` lands on frame 61 (was 36).
+
+Heard: its breath; its bellow; the fin along its back; the water-lizard's limbs heard coming, and its weight on the lake's
+shore.

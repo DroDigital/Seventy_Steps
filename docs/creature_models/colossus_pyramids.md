@@ -247,3 +247,13 @@ shaggy back, the feeding heads' golden hair, dark muzzles and teeth. The light p
 as they came, are balanced to the hands' ochre at one brightness (.40). Put right by "the blue-black chest, belly and inner legs between the locks": the
 hide, a grey brown as it came, goes 0.6 of the way there and is held at .125; it was a bright royal blue. Painted still: the line where hair ends and
 hide begins (the game grows the coat on the ochre: as much of the page grows it as before), the hollow of the face, the wet, the feelers, the hooks.
+
+## Its weight and its sounds (2026-12-24)
+
+Of its 12 blows (each phase's taken apart), 12 were quicker than a body of 14 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed:
+`colossus_dunes` lands on frame 60 (was 30), `colossus_sands` lands on frame 60 (was 36), `colossus_jaws` lands on frame 60 (was
+41).
+
+Heard: stone turning on stone in every joint as it gathers; the sand running off it after each blow; its hooks' clack; the paw
+on sand. It has no breath: it is the thing the Sphinx was cut to look like, and its stone and sand speak for it.

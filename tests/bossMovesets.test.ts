@@ -7,7 +7,7 @@
  * same rules beside the horrors; what more is asked of it, and which are still on the shared blows, is tests/foeMovesets.test.ts.
  */
 import { describe, expect, it } from 'vitest';
-import { ATTACKS, LIBRARY, compileAttack } from '../src/data/attacks';
+import { ATTACKS, LIBRARY, compileAttack, resolveOwn } from '../src/data/attacks';
 import { OWNER, OWN_SPECS, baseOf } from '../src/data/bossMoves';
 import { ENTITIES } from '../src/data/registry';
 import type { AttackId, EntityDef } from '../src/data/schema';
@@ -37,9 +37,10 @@ function blowsOf(def: EntityDef, script: boolean): Set<AttackId> {
 const SHARED: readonly string[] = ['summon']; // what it calls up is each horror's own (its phases' summons)
 const q = (x: number | undefined, step: number): number | undefined => (x === undefined ? undefined : Math.round(x / step));
 
-/** What a blow does, as a player reads it: its timing and its shape, not its weight (power, poise, recovery and the AI's bracket are balance). */
+/** What a blow does, as a player reads it: its timing and its shape, not its weight (power, poise, recovery and the AI's bracket are balance). As it was
+ * written: the frames a great body's mass adds (data/heft.ts) are its body's, and two bodies as great ask for the same (2026-12-24). */
 function shape(id: AttackId, depth = 0): string {
-  const a = ATTACKS[id];
+  const a = id in OWN_SPECS ? resolveOwn(OWN_SPECS[id]) : ATTACKS[id];
   const m = a.marks;
   return JSON.stringify({
     kind: a.kind, effect: a.effect, windup: q(a.windup, 6), active: q(a.active, 6),
