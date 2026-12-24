@@ -1,75 +1,41 @@
 """
-The Hybrid Mummy's 256 px page (docs/creature_models/hybrid_mummy.md, Phase 14a).
-Tea-and-sand stained dirty linen bandages in banded warm buff, raw umber, and ochre (`MEAN_LUMA ~0.27`, `MAX_LUMA <= 0.43`),
-charred bitumen-blackened neck/collar suture (`y = 1.58..1.66`), desiccated charcoal-olive crocodile skull scales with cracked
-ivory teeth and faded gold pectoral plates, sunken dark empty pitch eye sockets (ZERO glow, `MODEL_EYES.hybrid_mummy = null`),
-and frayed trailing linen wraps.
+The Hybrid Mummy's page (docs/creature_models/hybrid_mummy.md): the texture Tripo AI painted on the body it made from the sheet's words, worn as it was made
+(tripo_page.py; the author, 2026-12-24): the tea-stained, sand-dusted linen with the dark between its bands, the dried green-black hide of the crocodile's
+head with its yellow teeth, the cracked gold plates of the collar. The light painted into it is evened and its highlights are held. The frayed strips made
+in code wear the linen they hang beside. Painted still: the pitch the head is joined on with ("the artificial union of human trunks and limbs with the
+heads of animals"; the sheet: "black asphaltum resin"), the sunk black sockets with nothing lit in them, and the clay jar it offers, which is code's own.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
-import tripo_paint as tp
 import hybrid_mummy_body as made_by
+import tripo_page as page
+import tripo_paint as tp
 
-MEAN_LUMA = 0.27
-KNEE = 0.32
-SOFT = 0.32
-MAX_LUMA = 0.42
-WRAP_LINEN = np.array([0.42, 0.35, 0.22])
-BITUMEN = np.array([0.06, 0.055, 0.05])
-PITCH_EYE = np.array([0.03, 0.03, 0.03])
+MIDDLE = 0.27  # the linen's middle brightness
+PITCH = np.array([0.06, 0.055, 0.05])
+CLAY, OXIDE, LID = np.array([0.30, 0.17, 0.12]), np.array([0.11, 0.09, 0.08]), np.array([0.33, 0.29, 0.22])  # the jar, its bands, its stopper
+
+
+def _jar(y, noise):
+    """The sun-baked offering jar: dark bands on terracotta, a limestone stopper."""
+    band = (np.abs(np.sin((y - 1.50) * 58.0)) > 0.82) & (y < 1.62)
+    col = np.where(band[..., None], OXIDE, CLAY)
+    return np.where((y > 1.63)[..., None], LID, col) * (0.86 + 0.24 * noise)[..., None]
 
 
 def paint(surf, kit, skin_name, mod, sk):
     body = made_by.made()
     m, p = surf.mask, surf.pos
-    col = np.zeros(p.shape)
-    col[m] = body.colour(p[m])
-    lum = tp.luma(col)
-    comp = np.where(lum > KNEE, KNEE + (lum - KNEE) * SOFT, lum)
-    col = col * (comp / np.maximum(lum, 1e-6))[..., None]
-    col *= (0.72 + 0.36 * surf.ao)[..., None]
-
-    bone = np.array(sk.names)[surf.bone]
-    is_wrap = m & (np.char.startswith(bone, 'wrap'))
-    is_urn = m & (bone == 'urn')
-    base_m = m & ~is_wrap & ~is_urn
-    if base_m.any():
-        col[base_m] *= MEAN_LUMA / max(float(tp.luma(col[base_m]).mean()), 1e-6)
-
-    # Darken the artificial asphaltum/bitumen stitching ring where crocodile head meets bandaged human neck
-    seam = base_m & (p[..., 1] > 1.57) & (p[..., 1] < 1.66) & (np.abs(p[..., 0]) < 0.16)
-    if seam.any():
-        sk_f = 0.55 * (1.0 - np.abs(p[..., 1] - 1.615) / 0.045)
-        col = np.where(seam[..., None], col * (1.0 - sk_f[..., None]) + BITUMEN * sk_f[..., None], col)
-
-    # Ensure sunken crocodile eye sockets are matte pitch-black (no glowing or bright eyeballs)
-    sockets = base_m & (p[..., 1] > 1.85) & (p[..., 1] < 1.94) & (p[..., 2] > 0.00) & (p[..., 2] < 0.15) & (np.abs(p[..., 0]) > 0.04) & (np.abs(p[..., 0]) < 0.12)
-    if sockets.any():
-        col = np.where(sockets[..., None], PITCH_EYE * (0.75 + 0.25 * surf.ao)[..., None], col)
-
-    # Paint frayed trailing linen wraps in tea/sand stained ochre linen
-    if is_wrap.any():
-        stain = 0.80 + 0.32 * kit.noise(36.0, seed=19, octaves=3)
-        band = 0.88 + 0.14 * np.sin(p[..., 1] * 72.0)
-        wcol = WRAP_LINEN * stain[..., None] * band[..., None] * (0.74 + 0.32 * surf.ao)[..., None]
-        col = np.where(is_wrap[..., None], wcol, col)
-
-    # Sun-baked terracotta canopic offering jar with dark oxide bands & limestone stopper (`urn`)
-    if is_urn.any():
-        yu = p[..., 1]
-        grit = 0.86 + 0.24 * kit.noise(44.0, seed=29, octaves=3)
-        band = (np.abs(np.sin((yu - 1.50) * 58.0)) > 0.82) & (yu < 1.62)
-        lid = yu > 1.63
-        ucol = np.where(band[..., None], np.array([0.11, 0.09, 0.08]), np.array([0.34, 0.19, 0.13]))
-        ucol = np.where(lid[..., None], np.array([0.36, 0.32, 0.24]), ucol)
-        ucol *= grit[..., None] * (0.76 + 0.30 * surf.ao)[..., None]
-        col = np.where(is_urn[..., None], ucol, col)
-
-    lum2 = tp.luma(col)
-    over = lum2 > MAX_LUMA
-    col = np.where(over[..., None], col * (MAX_LUMA / np.maximum(lum2, 1e-6))[..., None], col)
-    glow = np.zeros(m.shape)  # strictly zero glow (`MODEL_EYES.hybrid_mummy = null`)
-    return np.clip(col, 0.0, 1.0) * m[..., None], glow
+    x, y, z = np.abs(p[..., 0]), p[..., 1], p[..., 2]
+    jar = m & (surf.bone == sk.index('urn'))
+    linen = m & ~jar  # (a strip's nearest place on the body is the linen it hangs beside)
+    col, _ = page.worn(surf, lambda q, n: body.colour(q), MIDDLE, share=0.5, knee=1.25, top=1.6, where=linen)
+    joint = linen * tp.ramp(0.045, 0.0, np.abs(y - 1.615)) * (x < 0.16)
+    col = page.mixed(col, PITCH, 0.5 * joint)
+    socket = linen & (y > 1.85) & (y < 1.94) & (z > 0.0) & (z < 0.15) & (x > 0.04) & (x < 0.12)
+    col = page.mixed(col, PITCH * 0.6, 0.8 * socket)
+    col = np.where(jar[..., None], _jar(y, kit.noise(44.0, seed=29, octaves=3)), col) * page.shade(surf)
+    return np.clip(col, 0, 1) * m[..., None], np.zeros(m.shape)

@@ -152,7 +152,7 @@ and one good limb.
 **The colours were found by two lights.** At the words’ own colours the proboscis, the crown and the locks burnt white by the
 lantern, striped like a zebra, and the eyes were a toy’s. Made near black, he could not be made out in his own hall, the
 darkest in the realm. So the skin is a wet brown, the locks’ paler stripe a tan one, the brightest of Tripo’s own lights are
-held down (`_paint.py` `_soft`), and each eye is a clouded yellow about a great black pupil, sunk a third under the rim of
+held down (`_paint.py`), and each eye is a clouded yellow about a great black pupil, sunk a third under the rim of
 its socket. By moon he takes 0.2 of the realm’s blue (`MODEL_TONE_SHARE`).
 
 **He is a bag of water carried on six ropes.** A limb is five bones of one length bent as a rope with a spine in it bends,
@@ -311,3 +311,12 @@ read as what it is: the note and the beat at his arrival say it is his meal, and
 - [rhan_tegoth_second.png](rhan_tegoth_second.png): fed: the embrace, the charge (44-74), the trumpet and the pounding
 - [rhan_tegoth_change.png](rhan_tegoth_change.png): the change of phase: the hide wrung, seen from before him, and flung away
 - [rhan_tegoth_fall.png](rhan_tegoth_fall.png): the flinches, the stagger and the fall
+
+## Its own texture again (2026-12-24)
+
+The page wears Tripo's own colours now, each piece's found where it was laid: the warts of the globe and the head, the red gills,
+the wrinkled limbs, the claws, each filament of the fur, the paper of the hide; their painted-in light evened, their highlights
+held. Put right: the pieces came grey, blue-black and a strong blue, and are brought to one wet brown, the shadows browner, for a
+blue one the moon turned ultramarine; the limbs' rust flecks go with it. What the texture has in hair lines is drawn broad enough to
+be seen: the locks' spiral, dark and tan, the wrinkles round the proboscis, the rings of the limbs. Painted still: the three eyes,
+the holes in the hide.

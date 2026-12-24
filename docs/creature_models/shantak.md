@@ -141,3 +141,8 @@ spheres on their active frames, the yellow one the place the shards leave.
 - [shantak_blockout.png](shantak_blockout.png) (standing, and aloft, a man of 1.75 m beside it)
 - [shantak_clips.png](shantak_clips.png) (`fly` twice over; idle, walk, run, turn; the flinches and the stagger; the scream; the death)
 - [shantak_blows.png](shantak_blows.png) (bite, buffet, stoop, skim, the three tosses, nitre)
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

@@ -1,200 +1,90 @@
 """
-The Great Race Yithian's 256 px page ("The Shadow out of Time"; docs/creature_models/yithian.md, Phase 14a):
-- Olive-ochre / slate-grey horizontally ridged semi-elastic cone trunk modulated subtly by the Tripo HD cone donor
-  (`yithian_body.tripo_donor()`), fading at the base into a darker wet rubbery grey-slate viscous pedestal (`base`).
-- Two olive-grey ridgy claw-stalks ending in darker bone-ivory/tan serrated chitinous pincers (`clawL`, `clawR`).
-- One dorsal-rear flexible stalk branching cleanly into four flared dull-crimson trumpet feeding organs (`trumpets`).
-- One front neck stalk crowned by the irregular matte yellowish globe (`head`) with 3 glossy pitch-dark eyes (high specular wet glint,
-  zero glow), 4 pale ash-grey flower crown stalks (`flowers`), and 8 muted sea-green drooping tendrils (`tendrils`).
-- One archaic dark-iron and tarnished-brass camera-like electrical weapon (`weapon`) held clasped in `clawR`.
+The Yithian's page (docs/creature_models/yithian.md, the remodel of 2026-12-24). Its colours are the ones Tripo AI gave each piece, found again where
+that piece was laid (tripo_colours.py) and evened, not repainted: a wet grey hide that shines blue and brass along its ridges ("iridescent", "ridgy"), a
+warted yellow globe with "three great dark eyes", red trumpets veined to their throats, violet-grey flowers on pale stalks, greenish feelers beaded
+with pale points, black horn nippers with worn teeth, and a weapon of riveted iron and brass. Laid over them: a little more of the hide's sheen, for one
+light at night shows less of it; the fringe's grey "rubbery" stuff; what a lamp must not burn; and two small lights, a wet point in each eye and a glint in the lens.
 """
 
 from __future__ import annotations
 
-from math import radians, sin, cos
-
 import numpy as np
 
-import yithian_body as made_by
+import yithian_rig as rig
+import yithian_whole as made
+from rhan_tegoth_paint import _hex, _mist, _over
+from shelled import painted
+from tripo_colours import own
+from yithian_rig import smooth
+
+PETROL, VIOLET, BRASSY = _hex(0x1f5552), _hex(0x54405c), _hex(0x705a28)
+RUBBER, GLINT, SPARK = _hex(0x3a3a34), _hex(0xe2e8f2), _hex(0x9fc4dc)
+WARM = np.array([1.07, 1.0, 0.86])  # the hide leant a little warm, or the night's blue takes all of its grey
+LENS = (0.0, 0.44, 0.135)  # in the weapon as generated: the middle of its glass and how wide it is
 
 
-def _smoothstep(edge0, edge1, x):
-    t = np.clip((x - edge0) / max(edge1 - edge0, 1e-9), 0.0, 1.0)
-    return t * t * (3.0 - 2.0 * t)
+def shade(ao, least):
+    return (least + (1.0 - least) * ao)[:, None]
 
 
-def _hash_noise(p):
-    """Cheap deterministic 3D leathery skin grain in -1..+1."""
-    s = (
-        np.sin(p[:, 0] * 29.3 + p[:, 1] * 21.7 + p[:, 2] * 17.9)
-        * np.cos(p[:, 0] * 15.1 - p[:, 1] * 35.3 + p[:, 2] * 27.1)
-        + 0.5 * np.sin(p[:, 0] * 61.7 + p[:, 1] * 49.3 - p[:, 2] * 43.9)
-    )
-    return np.clip(s, -1.0, 1.0)
+def sheen(col, lum, n, y, mist, much):
+    """The hide's iridescence, on its lit ridges most: which of three colours a place turns to goes by the way it faces and how high it is, as oil on water."""
+    turn = 1.7 * n[:, 0] + 1.1 * n[:, 1] - 0.9 * n[:, 2] + 2.1 * y + 1.5 * (mist(1.3, 3) - 0.5)
+    for k, c in enumerate((PETROL, VIOLET, BRASSY)):
+        on = smooth(0.30, 0.95, 0.5 + 0.5 * np.sin(np.pi * turn + 2.1 * k))
+        col = _over(col, c * np.clip(lum, 0.3, 1.8)[:, None], much * on)
+    return col
+
+
+def skin(p, n, ao, mist, cloud):
+    y, r = p[:, 1], np.hypot(p[:, 0], p[:, 2])
+    col, lum, _ = own(p, n, cloud, 0.27, rich=1.3)
+    col = col * WARM
+    brow = smooth(1.46, 1.58, y) * smooth(2.16, 2.08, y) * smooth(0.02, 0.14, p[:, 2]) * smooth(0.36, 0.28, np.abs(p[:, 0]))
+    col = col * (1.0 + (np.maximum(lum, 1.0) / np.maximum(lum, 0.1) - 1.0) * brow)[:, None]  # (three folds that read, from ahead, as a small smiling face)
+    col = sheen(col, lum, n, y, mist, 0.36)
+    fringe = smooth(0.30, 0.10, y + 0.10 * (mist(2.5, 7) - 0.5)) * smooth(0.40, 0.66, r)
+    col = _over(col, RUBBER * np.clip(lum, 0.3, 1.6)[:, None], 0.6 * fringe)
+    return col * shade(np.maximum(ao, 0.85 * brow), 0.55)
+
+
+def globe(p, n, ao, mist, cloud):
+    q = (p - rig.HEAD) / rig.HEAD_SIZE + [0.0, rig.CHIN, 0.0]
+    col = own(p, n, cloud, 0.36, reach=0.12, share=0.6, knee=1.3, top=1.8, rich=1.2)[0] * shade(ao, 0.60)
+    light = np.zeros(len(p))
+    for at in made.EYES:
+        lit = rig.unit(rig.unit(at - [0.0, 0.53, 0.0]) + np.array([0.30, 0.42, 0.10]))
+        point = smooth(0.40, 0.24, np.linalg.norm(q - (at + 0.72 * made.EYE * lit), axis=1) / made.EYE)
+        col = _over(col, GLINT, point)
+        light = np.maximum(light, 0.30 * point)
+    return col, light
+
+
+def weapon(p, n, ao, mist, cloud):
+    col, _, raw = own(p, n, cloud, 0.22, reach=0.2, share=0.3, knee=1.8, top=3.0, rich=1.3, facing=0.05)
+    on = smooth(0.42, 0.50, raw[:, 2])
+    glint = smooth(0.40, 0.20, np.hypot(raw[:, 0] - LENS[0] + 0.35 * LENS[2], raw[:, 1] - LENS[1] - 0.35 * LENS[2]) / LENS[2]) * on
+    return _over(col * shade(ao, 0.60), SPARK, glint), 0.35 * glint
+
+
+# each other piece: its middle brightness, and how it is evened
+PIECES = {
+    'jaw': dict(middle=0.27, reach=0.15, share=0.5, rich=1.5, knee=1.6, top=2.6),
+    'trumpet': dict(middle=0.24, reach=0.10, share=0.4, knee=1.5, top=2.2, facing=0.35),
+    'flower': dict(middle=0.35, reach=0.05, share=0.4, knee=1.3, top=1.9, facing=0.2),
+    'feeler': dict(middle=0.30, reach=0.08, share=0.6, rich=1.9, knee=1.5, top=2.4),
+}
 
 
 def paint(surf, kit, skin_name, mod, sk):
-    """Per-texel RGB (0..1) + zero glow `(H, W)`, kept safely below lantern bloom floor (`mean ~0.23`, `max <= 0.44`)."""
-    mask = surf.mask
-    P = surf.pos[mask]
-    occ = surf.ao[mask]
-    part_names = list(mod.PARTS)
-    pidx = {n: i for i, n in enumerate(part_names)}
-    bone_to_part = np.zeros(len(sk.names), np.int32)
-    for pn, bns in mod.PARTS.items():
-        for bn in bns:
-            bone_to_part[sk.index(bn)] = pidx[pn]
-    parts = bone_to_part[surf.bone[mask]]
-    x, y, z = P[:, 0], P[:, 1], P[:, 2]
-
-    # Sample organic luminance/chroma variation from Tripo HD cone donor
-    q = np.stack([x, np.clip(y, 0.02, made_by.CONE_H - 0.02), z], -1)
-    donor = made_by.tripo_donor().colour(q)
-    d_luma = donor @ np.array([0.2126, 0.7152, 0.0722])
-    d_mod = np.clip(0.88 + 0.24 * ((d_luma - float(np.median(d_luma))) / 0.14 + 0.5), 0.78, 1.16)
-    grain = _hash_noise(P)
-
-    rgb = np.zeros((len(P), 3), float)
-
-    # 1. Viscous grey basal pedestal & directional skirt (`base`)
-    m_base = parts == pidx['base']
-    if m_base.any():
-        yb = y[m_base]
-        gb = grain[m_base]
-        rb = np.hypot(x[m_base], z[m_base])
-        wet_rim = 0.03 * np.sin(rb * 22.0) * (1.0 - _smoothstep(0.05, 0.24, yb))
-        base_col = np.array([0.14, 0.15, 0.16]) + wet_rim[:, None] + 0.012 * gb[:, None]
-        # Blend upward into lower cone tones near y ~ 0.22..0.28
-        t_up = _smoothstep(0.18, 0.30, yb)
-        cone_low = np.array([0.21, 0.23, 0.19]) + 0.016 * gb[:, None]
-        rgb[m_base] = (base_col * (1.0 - t_up[:, None]) + cone_low * t_up[:, None]) * d_mod[m_base, None]
-
-    # 2. Horizontally ringed semi-elastic conical trunk (`cone`)
-    m_cone = parts == pidx['cone']
-    if m_cone.any():
-        yc = y[m_cone]
-        gc = grain[m_cone]
-        ring_wave = np.sin(yc / made_by.CONE_H * np.pi * 24.0)
-        mottle = 0.018 * np.sin(x[m_cone] * 11.0 + z[m_cone] * 13.0)
-        col = np.stack([
-            0.235 + 0.042 * ring_wave + mottle + 0.016 * gc,
-            0.250 + 0.038 * ring_wave + mottle + 0.016 * gc,
-            0.195 + 0.024 * ring_wave + mottle + 0.012 * gc,
-        ], -1)
-        # Subtle transition into wet basal grey at very bottom of coneLo
-        t_skirt = 1.0 - _smoothstep(0.12, 0.28, yc)
-        skirt_col = np.array([0.15, 0.16, 0.17]) + 0.012 * gc[:, None]
-        rgb[m_cone] = (col * (1.0 - t_skirt[:, None]) + skirt_col * t_skirt[:, None]) * d_mod[m_cone, None]
-
-    # 3. Left & right 1-ft-thick ridgy stalks ending in serrated chitinous claws (`clawL`, `clawR`)
-    for pn in ('clawL', 'clawR'):
-        mc = parts == pidx[pn]
-        if mc.any():
-            yc = y[mc]
-            zc = z[mc]
-            gc = grain[mc]
-            t_nip = _smoothstep(0.42, 0.56, zc)
-            stalk_r = 0.024 * np.sin((yc + zc) * 32.0)
-            stalk_col = np.stack([0.23 + stalk_r + 0.015 * gc, 0.245 + stalk_r + 0.015 * gc, 0.20 + stalk_r], -1)
-            # Dark chitinous bone-ivory serrated pincers with grooved dark jaw edge
-            serr = 0.035 * np.sin(zc * 55.0) * _smoothstep(0.55, 0.90, zc)
-            pincer_col = np.stack([0.33 + serr + 0.014 * gc, 0.305 + serr + 0.014 * gc, 0.23 + serr], -1)
-            rgb[mc] = stalk_col * (1.0 - t_nip[:, None]) + pincer_col * t_nip[:, None]
-
-    # 4. Dorsal-rear stalk and four flared crimson trumpet organs (`trumpets`)
-    mt = parts == pidx['trumpets']
-    if mt.any():
-        yt = y[mt]
-        zt = z[mt]
-        gt = grain[mt]
-        t_red = _smoothstep(2.48, 2.66, yt + (zt + 0.42) * -0.5)
-        stalk_col = np.array([0.23, 0.22, 0.19]) + 0.016 * gt[:, None]
-        rim = 0.028 * np.sin(yt * 42.0 + zt * 36.0)
-        crimson_col = np.stack([0.34 + rim + 0.015 * gt, 0.115 + rim * 0.4, 0.125 + rim * 0.4], -1)
-        dist_hub = np.hypot(x[mt], np.hypot(yt - 2.52, zt + 0.42))
-        mouth = _smoothstep(0.32, 0.44, dist_hub)
-        crimson_col *= (1.0 - 0.28 * mouth[:, None])
-        rgb[mt] = stalk_col * (1.0 - t_red[:, None]) + crimson_col * t_red[:, None]
-
-    # 5. Neck stalk & irregular mottled parchment-ochre cranium with three deeply recessed dark eyes (`head`)
-    mh = parts == pidx['head']
-    if mh.any():
-        yh = y[mh]
-        xh = x[mh]
-        zh = z[mh]
-        gh = grain[mh]
-        t_globe = _smoothstep(2.44, 2.58, yh)
-        neck_col = np.array([0.23, 0.24, 0.19]) + 0.015 * gh[:, None]
-        wrinkle = 0.022 * np.sin(yh * 40.0 + xh * 24.0)
-        mottle_v = 0.018 * np.cos(xh * 32.0 - zh * 28.0)
-        # Desaturated organic parchment-ochre/olive cranium with dark age veins (not toy yellow)
-        yellow_col = np.stack([0.315 + wrinkle + mottle_v + 0.016 * gh, 0.285 + wrinkle + mottle_v + 0.014 * gh, 0.175 + 0.012 * gh], -1)
-        col = neck_col * (1.0 - t_globe[:, None]) + yellow_col * t_globe[:, None]
-        # Three great glossy obsidian eyes in bruised fleshy sockets along cranial circumference
-        hc = np.array([0.0, 2.72, 0.26])
-        for ang_deg in (0.0, 56.0, -56.0):
-            a = radians(ang_deg)
-            ec = hc + np.array([0.255 * sin(a), 0.005, 0.255 * cos(a)])
-            de = np.linalg.norm(P[mh] - ec[None, :], axis=1)
-            m_socket = (de >= 0.068) & (de < 0.095)
-            if m_socket.any():
-                col[m_socket] *= 0.68
-            m_eye = de < 0.072
-            if m_eye.any():
-                rim_lid = _smoothstep(0.056, 0.072, de[m_eye])
-                eye_rgb = np.array([0.032, 0.032, 0.042])[None, :] * (1.0 - rim_lid[:, None]) + np.array([0.16, 0.14, 0.09])[None, :] * rim_lid[:, None]
-                glint = np.linalg.norm(P[mh][m_eye] - (ec + np.array([0.014 * sin(a), 0.024, 0.046 * cos(a)]))[None, :], axis=1) < 0.020
-                eye_rgb[glint] = np.array([0.27, 0.28, 0.30])
-                col[m_eye] = eye_rgb
-        rgb[mh] = col
-
-    # 6. Four ash-grey fluted blossom crown stalks (`flowers`)
-    mf = parts == pidx['flowers']
-    if mf.any():
-        yf = y[mf]
-        gf = grain[mf]
-        t_petals = _smoothstep(3.00, 3.12, yf)
-        stem = np.array([0.255, 0.260, 0.270]) + 0.012 * gf[:, None]
-        petal = np.array([0.355, 0.345, 0.365]) + 0.014 * gf[:, None]
-        rgb[mf] = stem * (1.0 - t_petals[:, None]) + petal * t_petals[:, None]
-
-    # 7. Eight heavier drooping greenish tendrils (`tendrils`)
-    mten = parts == pidx['tendrils']
-    if mten.any():
-        yten = y[mten]
-        gten = grain[mten]
-        t_tip = 1.0 - _smoothstep(2.12, 2.52, yten)
-        rgb[mten] = np.stack([
-            0.165 - 0.025 * t_tip + 0.012 * gten,
-            0.265 - 0.030 * t_tip + 0.014 * gten,
-            0.200 - 0.020 * t_tip + 0.012 * gten,
-        ], -1)
-
-    # 8. Enlarged antique brass & gunmetal camera electrical weapon (`weapon`)
-    mw = parts == pidx['weapon']
-    if mw.any():
-        zw = z[mw]
-        yw = y[mw]
-        rw = np.hypot(x[mw] + 0.76, yw - 2.18)
-        gw = grain[mw]
-        t_brass = _smoothstep(0.945, 0.968, zw)
-        rib = 0.028 * np.sin(zw * 110.0)
-        iron = np.array([0.095, 0.100, 0.115]) + 0.010 * gw[:, None]
-        brass = np.stack([0.375 + rib, 0.285 + rib * 0.8, 0.125 + rib * 0.4], -1)
-        col = iron * (1.0 - t_brass[:, None]) + brass * t_brass[:, None]
-        # Top capacitor fins and side dial read as antique brass accents on iron box
-        m_trim = (yw > 2.265) | (x[mw] < -0.852)
-        if m_trim.any():
-            col[m_trim] = np.array([0.36, 0.27, 0.12])
-        # Cold slate-teal focusing glass aperture inside flared lens hood front (z > 1.115, r < 0.056)
-        m_lens = (zw > 1.115) & (rw < 0.056)
-        if m_lens.any():
-            col[m_lens] = np.array([0.085, 0.185, 0.225])
-        rgb[mw] = col
-
-    # Apply subtle AO shading and enforce conservative luminance ceiling (no bloom)
-    rgb = np.clip(rgb * (0.76 + 0.24 * occ[:, None]), 0.018, 0.44)
-    glow = np.zeros(surf.mask.shape, float)
-    out = np.zeros((*surf.mask.shape, 3), float)
-    out[mask] = rgb
-    return out, glow
+    def colour(shell, p, n, ao):
+        def mist(scale, seed, q=p):
+            return _mist(q, scale, seed)
+        if shell.name == 'skin':
+            return skin(p, n, ao, mist, shell.cloud), None
+        if shell.name == 'globe':
+            return globe(p, n, ao, mist, shell.cloud)
+        if shell.name == 'weapon':
+            return weapon(p, n, ao, mist, shell.cloud)
+        return own(p, n, shell.cloud, **PIECES['jaw' if shell.kin.startswith('jaw') else shell.kin])[0] * shade(ao, 0.60), None
+    return painted(surf, mod.whole(), colour)

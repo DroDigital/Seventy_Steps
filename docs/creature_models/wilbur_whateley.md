@@ -507,3 +507,7 @@ jump (seams.py). The feelers and the trunk are `LOOSE_PARTS` (the author: their 
 where they pass in, up to 8 cm on a few clips, and no fault; every other pair holds the gate. Hurt shapes: 155 capsules, 23 clips.
 Two warnings stay as they were: the run's loop does not quite close, and the death's right hand comes 1.9 cm short of its reach.
 
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

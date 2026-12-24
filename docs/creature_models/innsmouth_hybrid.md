@@ -212,3 +212,8 @@ the stoop, the unwinking eyes and the hands. The fright is in its far stage and 
 - **The lantern put away** at the frame it is thrown and back in the hand as the next clip begins (over the blend into it, it grows
   from the hand): seen in stills, not in a played fight.
 - **Motion in play**: frame strips and stills only, no played fight.
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

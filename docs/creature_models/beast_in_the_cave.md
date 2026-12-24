@@ -100,3 +100,8 @@ Negative prompt: `shirt, tunic, vest, apron, robe, clothing on chest, clothing a
 - [beast_in_the_cave_turn_moon.png](beast_in_the_cave_turn_moon.png)
 - [beast_in_the_cave_strike.png](beast_in_the_cave_strike.png) (`cave_pin`)
 - [beast_in_the_cave_run.png](beast_in_the_cave_run.png) (`clip run --view left`, frames 0 to 38: the scramble on palms and soles)
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

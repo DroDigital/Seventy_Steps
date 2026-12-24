@@ -159,7 +159,7 @@ antlers, two horns, moose, clothing, weapon, armor, snow base, pedestal`
   our own 44-bone six-limbed skeleton (`gnoph_keh.py`, with hinged cannibal lower jaw).
 - **Mesh, page & paint**: `public/creatures/models/gnoph_keh.s7m` (630,932 bytes) — **4,898 / 2,500 / 1,150 triangles** across 3 LODs
   (`WAYS = {'unwrap': 'smart66'}`, `ACROSS_SEAMS = CLOSED = (1, 2)`), **44 bones**, **256 px page** (43 texels/m, density 0.70–1.84 of
-  median, worst pull 1.88). Painted (`gnoph_keh_paint.py`) with Tripo's shaggy hoar-grey/off-white polar fur toned under the game's bloom
+  median, worst pull 1.88). First painted with Tripo's shaggy hoar-grey/off-white polar fur toned under the game's bloom
   ceiling (`MEAN_LUMA = 0.29`, `MAX_LUMA = 0.43`), striated weathered ivory snout horn, shaggy hoar-grey middle rib-limbs grading into dark
   claws, dried-blood muzzle rust, and strictly zero glow (`MODEL_EYES.gnoph_keh = null`, `MODEL_TONE_SHARE.gnoph_keh = 0.24` so moonlight
   reads hoar-grey rather than bright blue).
@@ -180,3 +180,10 @@ antlers, two horns, moose, clothing, weapon, armor, snow base, pedestal`
     grafting the single curved snout horn + muscular shaggy middle rib-limbs in code honours both *Polaris* and *The Horror in the Museum*
     cleanly while keeping Tripo's shaggy polar fur silhouette.
   - `guardBreak` and `parried` borrow `stagger`.
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the page is Tripo's own texture (`gnoph_keh_paint.py`, `tripo_page.worn`): the matted hoar fur with its dark roots, the
+cracked dark skin of the hands, the feet and the breast. The parts made in code wear it too: the middle limbs the long arms' fur and hands, place for place down
+the limb (they were a flat grey), the horn the ivory of the horn Tripo grew at the wrong place. The light is evened, the middle held at .29. Put right by
+"hoar-grey" and "dirty": Tripo's clean blue-white goes 0.45 of the way to a dirty off-white. No glow.

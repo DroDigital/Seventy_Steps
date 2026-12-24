@@ -272,3 +272,8 @@ the rhythm. Beside its sprite it is the greener and, at 25 m, the plainer to rea
 - [venusian_man_lizard_tread.png](venusian_man_lizard_tread.png): the two treads (24-28, then 28-32) and the laugh
 - [venusian_man_lizard_dart.png](venusian_man_lizard_dart.png): the tube drawn, the dart seated and blown (loosed on 46)
 - [venusian_man_lizard_fall.png](venusian_man_lizard_fall.png): the flinches, the stagger, the death, and an arm cut off
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

@@ -1,68 +1,92 @@
 """
-The Gnoph-keh's page (docs/creature_models/gnoph_keh.md, 256 px). Tripo's shaggy hoar-grey / dirty off-white polar fur texture
-reprojected onto the baked mesh, toned cleanly under the game's bloom ceiling (`MEAN_LUMA = 0.29`, `MAX_LUMA = 0.44`) with dark
-dried-blood rust around the cannibal muzzle and claws, dark frost-cracked grey skin on the palms and soles, weathered bone-grey
-striated ivory on the single curved snout horn, shaggy hoar-grey fur grading into dark claws on the added middle rib-limbs, and
-strictly ZERO emissive glow anywhere (`MODEL_EYES.gnoph_keh = null`).
+The Gnoph-keh's page (docs/creature_models/gnoph_keh.md): the texture Tripo AI painted on the body it made from the sheet's words, worn as it was made
+(tripo_page.py; the author, 2026-12-24): the thick matted hoar-grey fur, the dark frost-cracked skin of the hands, the feet and the open breast, the
+stained muzzle. The light painted into it is evened and its highlights are held (white fur burns by moon and lantern). The parts made in code wear Tripo's
+own as well: the middle pair of limbs the fur and the dark hands of the long arms above them, place for place down the limb; the one horn the ivory of the
+horn Tripo grew at the wrong place, pressed back into the skull (gnoph_keh_body.py), from its root to its point. Put right by the sheet's words: Tripo's fur
+is a clean blue-white, and goes part of the way to a "hoar-grey and dirty off-white". No glow anywhere.
 """
 
 from __future__ import annotations
 
 import numpy as np
+from scipy.spatial import cKDTree
 
-import tripo_paint as tp
 import gnoph_keh_body as made_by
+import tripo
+import tripo_page as page
+import tripo_paint as tp
 
-MEAN_LUMA = 0.29  # weathered hoar-grey / dirty off-white polar fur without blooming under the lantern
-KNEE = 0.34
-SOFT = 0.35
-MAX_LUMA = 0.43
-HORN_BASE = np.array([0.26, 0.25, 0.22])  # weathered dark-ridged horn base
-HORN_TIP = np.array([0.42, 0.40, 0.35])  # pale weathered ivory horn tip
-MID_FUR = np.array([0.34, 0.35, 0.36])  # matted hoar-grey shaggy fur on middle limbs
-CLAW_DARK = np.array([0.11, 0.10, 0.11])  # frost-cracked dark slate claws
-RUST = np.array([0.22, 0.10, 0.09])  # dried blood / dark rust around cannibal muzzle and claws
+MIDDLE = 0.29  # the fur's middle brightness
+DIRTY = np.array([0.52, 0.49, 0.44])  # a dirty off-white
+OFF = 0.45  # how far the fur goes to it
+HORN = 0.34
+SPECK = 0.011  # how far about each place its colour is read, metres (a texel is wider than the paint's own tufts)
+
+
+def _along(p, chain):
+    """How far down a chain of joints each point lies, in joints (its nearest place on it), and which way it stands off it."""
+    chain = np.asarray(chain, float)
+    best, t, off = np.full(len(p), np.inf), np.zeros(len(p)), np.zeros(p.shape)
+    for k, (a, b) in enumerate(zip(chain[:-1], chain[1:])):
+        d = b - a
+        u = np.clip((p - a) @ d / (d @ d), 0.0, 1.0)
+        away = p - (a + u[:, None] * d)
+        far = np.linalg.norm(away, axis=1)
+        on = far < best
+        best[on], t[on], off[on] = far[on], k + u[on], away[on]
+    return t, off
+
+
+def _arm(p, J):
+    """The place on the long arms that each place of the middle limbs answers to: as far down the limb, and standing off it the same way."""
+    side = np.where(p[:, :1] > 0, 1.0, -1.0) * [1.0, 0.0, 0.0] + [0.0, 1.0, 1.0]
+    t, off = _along(p * side, J['mid'])
+    arm = np.asarray(J['arm'][1:], float)  # (its shoulder, elbow, wrist, hand and claw: as many as the middle limb's joints)
+    k = np.minimum(t.astype(int), len(arm) - 2)
+    at = arm[k] + (arm[k + 1] - arm[k]) * (t - k)[:, None]
+    return (at + off / np.maximum(np.linalg.norm(off, axis=1, keepdims=True), 1e-6) * 0.09) * side
+
+
+def _read(body, P, N):
+    """The body's own colour at each place: the mean of nine about it on the skin."""
+    across = np.cross(N, np.where(np.abs(N[:, 1:2]) < 0.8, [[0.0, 1.0, 0.0]], [[1.0, 0.0, 0.0]]))
+    across /= np.maximum(np.linalg.norm(across, axis=1, keepdims=True), 1e-9)
+    up = np.cross(N, across)
+    ring = [np.pi * k / 4 for k in range(8)]
+    return (body.colour(P) + sum(body.colour(P + SPECK * (np.cos(a) * across + np.sin(a) * up)) for a in ring)) / 9.0
+
+
+def _ivory():
+    """Tripo's own horn before it was pressed back: how far from its root to its point each of its places lies, 0..1, and its colour."""
+    body = tripo.Body('gnoph_keh', made_by.GROWN)
+    was = made_by._turn(body.P, made_by.YAW) - [made_by.DX, 0.0, made_by.DZ]
+    gone = np.linalg.norm(was - made_by._trim_brow_horns(was), axis=1)
+    at = np.flatnonzero(gone > 0.1)[::3]
+    col = body.colour(body.P[at])
+    horn = col[:, 0] - col[:, 2] > 0.08
+    return gone[at][horn] / gone[at][horn].max(), col[horn]
 
 
 def paint(surf, kit, skin_name, mod, sk):
     body = made_by.made()
     m, p = surf.mask, surf.pos
-    col = np.zeros(p.shape)
-    col[m] = body.colour(p[m])
-    # Compress Tripo's bright fur highlights
-    lum = tp.luma(col)
-    comp = np.where(lum > KNEE, KNEE + (lum - KNEE) * SOFT, lum)
-    col = col * (comp / np.maximum(lum, 1e-6))[..., None]
-    col *= (0.72 + 0.36 * surf.ao)[..., None]
     bone = np.array(sk.names)[surf.bone]
-    # Normalise base body luminance (excluding added parts which we paint explicitly below)
-    is_horn = m & (bone == 'horn')
-    is_mid = m & np.char.startswith(bone, 'mid')
-    base_m = m & ~is_horn & ~is_mid
-    if base_m.any():
-        col[base_m] *= MEAN_LUMA / max(float(tp.luma(col[base_m]).mean()), 1e-6)
-    # Paint the single sharp curved snout horn: dark ridged base grading to weathered bone-ivory tip
-    if is_horn.any():
-        t = tp.ramp(mod.J['horn'][2] - 0.02, mod.J['hornTip'][2], p[..., 2])
-        ridge = 0.85 + 0.22 * np.sin((p[..., 2] - mod.J['horn'][2]) * 120.0)
-        hcol = (HORN_BASE + (HORN_TIP - HORN_BASE) * t[..., None]) * ridge[..., None] * (0.75 + 0.32 * surf.ao)[..., None]
-        col = np.where(is_horn[..., None], hcol, col)
-    # Paint the shaggy clawed middle rib-limbs: hoar-grey fur on upper/fore grading to dark frost-cracked hands & claws
-    if is_mid.any():
-        fur_n = 0.82 + 0.34 * kit.noise(28.0, seed=13, octaves=3)
-        distal = tp.ramp(0.84, 0.44, p[..., 1])
-        mcol = (MID_FUR * fur_n[..., None] * (1.0 - distal[..., None]) + CLAW_DARK * distal[..., None]) * (0.72 + 0.36 * surf.ao)[..., None]
-        is_mc = is_mid & (np.char.startswith(bone, 'midClaw'))
-        mcol = np.where(is_mc[..., None], CLAW_DARK * (0.75 + 0.3 * surf.ao)[..., None], mcol)
-        col = np.where(is_mid[..., None], mcol, col)
-    # Subtle dark dried-blood rust around the cannibal muzzle/jaws and fore-claw tips
-    muzzle = m & ((bone == 'jaw') | ((bone == 'head') & (p[..., 2] > 0.36) & (p[..., 1] < 1.44)))
-    if muzzle.any():
-        rk = tp.ramp(0.36, 0.50, p[..., 2]) * 0.35
-        col = np.where(muzzle[..., None], col + (RUST - col) * rk[..., None], col)
-    # Enforce luminance ceiling below bloom blowout
-    lum2 = tp.luma(col)
-    over = lum2 > MAX_LUMA
-    col = np.where(over[..., None], col * (MAX_LUMA / np.maximum(lum2, 1e-6))[..., None], col)
-    glow = np.zeros(m.shape)  # strictly no eye glow
-    return np.clip(col, 0.0, 1.0) * m[..., None], glow
+    horn = m & (bone == 'horn')
+    mid = m & np.char.startswith(bone, 'mid')
+
+    def find(q, n):
+        at = q.copy()
+        on = mid[m & ~horn]
+        at[on] = _arm(q[on], mod.J)
+        return _read(body, at, n)
+    col, raw = page.worn(surf, find, MIDDLE, share=0.6, knee=1.25, top=1.55, where=m & ~horn)
+    col = page.toward(col, DIRTY, OFF * (1.0 - tp.reds(raw)))
+    if horn.any():
+        t, ivory = _ivory()
+        root, tip = (np.asarray(mod.J[k], float) for k in ('horn', 'hornTip'))
+        u = np.clip((p[horn] - root) @ (tip - root) / ((tip - root) @ (tip - root)), 0.0, 1.0)
+        c = ivory[cKDTree(t[:, None]).query(u[:, None], k=12)[1]].mean(1)
+        col[horn] = c * (HORN / max(float(np.median(tp.luma(c))), 1e-3)) * (0.7 + 0.45 * u)[:, None]
+    col *= page.shade(surf)
+    return np.clip(col, 0, 1) * m[..., None], np.zeros(m.shape)

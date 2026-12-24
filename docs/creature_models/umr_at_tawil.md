@@ -271,3 +271,8 @@ photographed only as he comes into it: over the void he was looked at in the tes
 - [umr_at_tawil_letting_go.png](umr_at_tawil_letting_go.png): 25%: it stops, and the folds fall
 - [umr_at_tawil_cut.png](umr_at_tawil_cut.png): a cut, and how it closes
 - [umr_at_tawil_fall.png](umr_at_tawil_fall.png): the fall
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

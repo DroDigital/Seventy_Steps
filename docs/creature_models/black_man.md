@@ -202,7 +202,7 @@ triangles, a horror's budget; never Tripo's Smart Mesh):
    His **carriage** is the clay body's again (the chest a degree forward, the neck on, the regard level) and the shoulders let down 2°.
    **The hips lowered** in the walk (1.5 cm) and the run (4 cm), and **held low** in the choke and the seize (not lifted as he holds
    the throat): Tripo's legs are 2 cm shorter, and the feet could not reach the ground. Never a blow's number or frame.
-6. **The page** (`black_man_paint.py`): Tripo's colour found again on the baked mesh, its lightness kept but its hue dropped for the
+6. **The page** (as first remade; now "Its own texture again", at the end): Tripo's colour found again on the baked mesh, its lightness kept but its hue dropped for the
    sheet's cold, dead black (`SKIN` for the head, neck and hands, a shade darker than `ROBE`), half its mottling kept (`FLAT`; the
    face's still less, its painted sockets read as a band), shaded by its occlusion (the face's hollows half as deep), and its mean
    brought to the painted frames' (`MATTER`). No scan is used.
@@ -238,3 +238,10 @@ lantern; at his standing his hands rest 2.8 cm into the robe's skirts (cloth may
 he is a near-black silhouette under the moon, his features lost at play distance; the page uses 33% of its area (Tripo's charts are many and small); the file is 4% larger than the
 clay body's (but 25% smaller gzipped); the bot's fight with him is 3 s longer than with the clay body, the leaner body struck as
 it is drawn.
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the page is Tripo's own texture (`black_man_paint.py`, `tripo_page.worn`; it takes the place of the flat colours above):
+the robe's folds and its worn cloth, the face's bones, the lines of the hands. Its light is evened, its middle held at .095. Put right by "dead
+black colouration": every hue goes 0.6 of the way to a cold black, and the skin is laid a little darker than the robe. Nothing glows. Its colour is now its
+page's own (`OWN_MATTER`), not the painted frames' mean.

@@ -3,6 +3,8 @@ The page of a body whose texture Tripo AI made, worn as it was made (the author,
 models ... Ensure color consistency across components ... that light interactions are accurate"): `worn` finds the generated colour of every texel again
 (tripo.Body.colour, or whatever a creature's module finds it with), and puts right in it only what is not the creature's: the light the generator painted
 in is evened, its highlights are held under what a lantern would burn white, and its middle brightness is set. No hue of it is changed.
+For a new page leave the highlights alone (`knee` and `top` above the brightest texel, little `share`): the author wants them, and holding them down lost
+the form of fifty-seven models that had to be put back (docs/DECISIONS.md, 2026-12-24, "The highlights stay"). The defaults are those of the pages kept.
 
 A creature's `<id>_paint.py` calls it for its base, and lays over that only what its tale asks and the texture has not (a glow, an eye the generator left
 blind, tar on a sole), saying which words ask it. `shade` lays the creases' shade on; `toward` puts a hue the tale contradicts right, by the share named; `calm`

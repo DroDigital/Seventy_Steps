@@ -1,128 +1,95 @@
 """
-The Dunwich Horror ("The Dunwich Horror", 1929): its skeleton and what the game reads of its body. The sheet is
-docs/creature_models/dunwich_horror.md, its table docs/CREATURE_REVIEWS.md §28 (decided 2026-12-08, Phase 11). Curtis Whateley's
-words through the telescope: "shaped like a hen's egg bigger'n anything, with dozens o' legs like hogsheads that haff shut up when they
-step... nothin' solid abaout it - all like jelly, an' made o' sep'rit wrigglin' ropes pushed clost together... great bulgin' eyes all
-over it... ten or twenty maouths or trunks a-stickin' aout all along the sides, big as stovepipes, an' all a-tossin' an' openin' an'
-shuttin'... all grey, with kinder blue or purple rings... an' Gawd in heaven—that haff face on top!" Nothing of the tale's sneering at
-country people goes into it.
+The Dunwich Horror ("The Dunwich Horror", 1929): what the build and the game read of its body. The sheet is docs/creature_models/dunwich_horror.md
+(the remodel of 2026-12-24, asked for by the author), its table docs/CREATURE_REVIEWS.md §28. Curtis Whateley's words through the telescope: "shaped
+like a hen's egg bigger'n anything, with dozens o' legs like hogsheads that haff shut up when they step... nothin' solid abaout it - all like jelly, an'
+made o' sep'rit wrigglin' ropes pushed clost together... great bulgin' eyes all over it... ten or twenty maouths or trunks a-stickin' aout all along the
+sides, big as stovepipes, an' all a-tossin' an' openin' an' shuttin'... all grey, with kinder blue or purple rings... an' Gawd in heaven—that haff face
+on top!" Nothing of the tale's sneering at country people goes into it.
 
-Its egg was generated with Tripo AI from the sheet's prompt and brought unrigged (dunwich_horror_body.py: turned, closed on voxels, its
-clawed stubs cut away, grown to 9 m); its two dozen legs and its twelve trunks are made in code on chains of their own
-(dunwich_horror_limbs.py). The skeleton is ours: the egg's core from its base to its crown (hips, belly, waist, chest, crown), the half
-face on the chest (the face, its brow, its jaw under the round mouth), four bones a leg (thigh, shin, foot, sole) and seven a trunk (six,
-and the maw). What a turn of a bone cannot make is made by its own swell (SCALES: each sole's fan half shut, each foot drawn up into its
-shin, each maw opened and shut) and by the soft body's morphs (dunwich_horror_morphs.py). Its left is +x, it faces +z; metres.
+Every part of it is a piece Tripo AI made, wearing its own texture (dunwich_horror_whole.py lays them, dunwich_horror_paint.py bakes them); the bones are
+dunwich_horror_rig.py's, posed by dunwich_horror_limbs.py. What a turn of a bone cannot make is made by its own swell (SCALES: each sole's fan half shut,
+each foot drawn up into its shin, each maw opened and shut) and by the soft body's morphs (dunwich_horror_morphs.py). Its left is +x, it faces +z; metres.
 """
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 import numpy as np
 
 import tripo
-from rig import IDENT, Skeleton, euler, qmul, quat
+from rig import IDENT, euler, qmul, quat
+from shelled import Skin, Whole
 
-import dunwich_horror_body as made_by
+import dunwich_horror_clear as clearing
 import dunwich_horror_limbs as limbs
-from dunwich_horror_morphs import MORPHS as _MORPHS
+import dunwich_horror_morphs as soft
+import dunwich_horror_rig as rig_
+from dunwich_horror_morphs import MORPHS  # noqa: F401 (build.py reads it here)
 
 ID = 'dunwich_horror'
 PLAN = 'colossus'
 HEIGHT, RADIUS = 9.0, 2.7  # data/bodies.ts: colossus at scale 9
-TRIS = (14000, 6800, 3000)  # a horror's budget (docs/CREATURE_MODELS.md, Triangles)
+TRIS = (27000, 12000, 5200)  # forty-six shells, nine metres: past a horror's fourteen thousand, which are a floor (docs/CREATURE_MODELS.md)
 PAGE = 1024  # a horror's page
 KIND = 'horror'
+MESHED = True
 OWN_MATTER = True  # its page's own colour measured into the meta (build.py), as the other Tripo bodies'
 SKINS = ['base']
 VIEW = (12.0, (0.0, 4.5, 0.0))
-DENSITY = {'face': 1.45, 'brow': 1.35, 'jaw': 1.35}  # (the half face: where the eye goes)
-
-CORE_AT = {'hips': ((0.0, 2.35, 0.0), (0.0, 3.7, 0.0)), 'belly': ((0.0, 3.7, 0.0), (0.0, 5.0, 0.0)), 'waist': ((0.0, 5.0, 0.0), (0.0, 6.3, 0.0)),
-           'chest': ((0.0, 6.3, 0.0), (0.0, 7.5, 0.0)), 'crown': ((0.0, 7.5, 0.0), (0.0, 9.0, 0.0))}
-FACE_AT = {'face': ('chest', (0.0, 7.3, 0.6), (0.0, 7.8, 1.7)), 'brow': ('face', (0.0, 8.05, 1.2), (0.0, 8.3, 1.65)),
-           'jaw': ('face', (0.0, 7.3, 1.2), (0.0, 7.05, 1.85))}
 LEAN = {'hips': 0.2, 'belly': 0.25, 'waist': 0.25, 'chest': 0.15, 'crown': 0.15}  # each core bone's share of the egg's lean
-SLUMP = {'belly': 20.0, 'waist': 30.0, 'chest': 34.0, 'crown': 12.0}  # degrees each bends forward as the jelly slumps whole (the stoop:
-# its upper two thirds poured forward over its front, so the half face hangs low before it)
+SLUMP = {'belly': 14.0, 'waist': 32.0, 'chest': -4.0, 'crown': -16.0}  # degrees each bends forward as the jelly slumps whole (the stoop: its
+# belly and waist pour forward over its front, and the half face hangs low before it, still looking at whoever stands there)
 
 
-class _Whole:
-    """The body build.py collapses, as the weights read it: the egg's points and then every limb's (made_by.body)."""
-
-    def __init__(self):
-        self.P = made_by.body()[0]
-        self.egg = len(made_by.egg()[0])
-
-
-_WHOLE = []
-
-
+@lru_cache(maxsize=1)
 def whole():
-    if not _WHOLE:
-        _WHOLE.append(_Whole())
-    return _WHOLE[0]
+    import dunwich_horror_whole
+    return Whole(dunwich_horror_whole.shells())
 
 
-class Horror(tripo.Fitted):
-    """Its own skeleton, its skin weighted here: the egg's points by height to its core and the face's to the face's bones
-    (made_by.egg_weights), each limb's points to the bones its ring lies on (made_by.limb_weights)."""
-
-    @property
-    def body(self):
-        return whole()
-
-    def dense(self):
-        if getattr(self, '_w', None) is None:
-            from scipy.spatial import cKDTree
-            w = whole()
-            egg = made_by.egg_weights(w.P[:w.egg], self.names, self, made_by.Face())
-            self._w = np.concatenate([egg, made_by.limb_weights(self.names)])
-            self._near = cKDTree(w.P)
-        return self._w
-
-
-def skeleton() -> Skeleton:
-    sk = Skeleton()
-    sk.bone('root', None, (0.0, 0.0, 0.0))
-    parent = 'root'
-    for name, (a, b) in CORE_AT.items():
-        sk.bone(name, parent, a, b)
-        parent = name
-    for name, (up, a, b) in FACE_AT.items():
-        sk.bone(name, up, a, b, kin=('waist', 'crown'))
-    limbs.add(sk)
-    sk.__class__ = Horror
+def skeleton() -> Skin:
+    sk = rig_.bones(Skin())
+    sk.whole = whole
     return sk
 
 
 def body():
-    return made_by.body()
+    return whole().body()
+
+
+def few(n):
+    """The mesh as it was brought down piece by piece (dunwich_horror_whole.py `TRIS`)."""
+    return whole().P, whole().T
+
+
+def twins(points, tris):
+    return whole().twins(points, tris)
+
+
+def lighter(level, points, tris, corner_uv, target):
+    return whole().lighter(level, points, tris, corner_uv, target)
 
 
 def clay():
-    """No clay: a capsule about what each of the egg's bones holds of it (build.py reads them as its parts' capsules), and about each limb
-    bone its girth there."""
-    c = tripo.clay(skeleton(), whole(), skip=tuple(limbs.ALL_LEGS) + tuple(limbs.ALL_TRUNKS))
-    for bone, a, b, r in limbs.capsules():
-        c.cone(bone, np.asarray(a, float), np.asarray(b, float), r, r)
-    return c
-
-
-def spare(sk, points, owner):
-    """The legs and the trunks are made at the count they are drawn at: kept whole; then the half face."""
-    names = np.array(sk.names)[owner]
-    limb = np.isin(names, limbs.ALL_LEGS + limbs.ALL_TRUNKS)
-    return np.where(limb, 1.0, 0.3 * np.isin(names, list(made_by.FACE_BONES)))
+    """A capsule about what each bone holds (build.py reads them as its parts' capsules)."""
+    sk = skeleton()
+    return tripo.clay(sk, sk.body, skip=('root',))
 
 
 # --- what the game reads ---
 
+
+def _at(p):
+    return tuple(float(round(v, 4)) for v in p)
+
+
 ANCHORS = {
-    **{f'sole{i}': (f'sole{i}', tuple(leg['ground'])) for i, leg in enumerate(limbs.LEGS)},  # each fan pad's middle, on the ground
-    **{limbs.MAWS[j]: (limbs.MAWS[j], tuple(limbs.trunk_joints(j)[-1])) for j in range(limbs.NTRUNKS)},  # each round sucking mouth
-    'mouth': ('jaw', (0.0, 7.35, 1.92)),  # the round mouth under the half face (the cry)
-    'eyeL': ('face', (0.5, 7.8, 1.56)), 'eyeR': ('face', (-0.5, 7.8, 1.53)),  # its red eyes
-    'front': ('belly', (0.0, 4.4, 2.62)),  # the egg's front at its widest (the crash)
+    **{f'sole{i}': (f'sole{i}', _at(leg['ground'])) for i, leg in enumerate(limbs.LEGS)},  # each fan pad's middle, on the ground
+    **{limbs.MAWS[j]: (limbs.MAWS[j], _at(limbs.trunk_joints(j)[-1])) for j in range(limbs.NTRUNKS)},  # each round sucking mouth
+    'mouth': ('jaw', rig_.MOUTH),  # the half face's (the cry)
+    'eyeL': ('face', rig_.EYE_L), 'eyeR': ('face', rig_.EYE_R),  # its red eyes
+    'front': ('belly', (0.0, 4.4, 2.70)),  # the egg's front at its widest (the crash)
     'crown': ('crown', (0.0, 9.0, 0.0)),
 }
 _MAWS = tuple(limbs.MAWS)
@@ -139,22 +106,21 @@ LOOSES = {}  # it throws nothing
 BORROWS = {'guardBreak': 'stagger', 'parried': 'stagger'}
 
 PARTS = {
-    'body': list(CORE_AT),
-    'face': list(FACE_AT),
+    'body': ['belly', 'root', 'hips', 'waist', 'chest', 'crown'],
+    'face': list(rig_.FACE_AT),
     **{limbs.leg_part(i): limbs.leg_bones(i) for i in range(limbs.NLEGS)},
     **{limbs.TRUNKS[j]['name']: limbs.trunk_bones(j) for j in range(limbs.NTRUNKS)},
+    'ropes': list(limbs.ALL_ROPES),
 }
+SOFT_PARTS = ('body', 'ropes')
+LOOSE_PARTS = ('ropes',)  # thin ropes worked loose of the egg's, that brush what they hang from
 SEVER = {}  # (a jelly: a blade's killing cut takes nothing away; its death splits it whole)
+DENSITY = {'face': 1.9, 'brow': 1.9, 'jaw': 1.9, **{b: 1.1 for b in limbs.MAWS}, **{b: 0.8 for b in ('hips', 'crown')}}  # (the half face: where the eye goes)
 CHAINS = [  # the trunks never rest: their ends late behind every move, each its own (the game's, so no change of clip breaks it)
-    {'bones': limbs.trunk_bones(j)[3:], 'stiff': 46.0 + 3.0 * (j % 4), 'damp': 6.0, 'weight': 0.0, 'sway': [1.3 + 0.17 * (j % 5), 0.05]}
-    for j in range(limbs.NTRUNKS)
+    *({'bones': limbs.trunk_bones(j)[3:], 'stiff': 46.0 + 3.0 * (j % 4), 'damp': 6.0, 'weight': 0.0, 'sway': [1.3 + 0.17 * (j % 5), 0.05]} for j in range(limbs.NTRUNKS)),
+    *({'bones': rope['bones'], 'stiff': 38.0 + 5.0 * (k % 3), 'damp': 4.6, 'weight': 0.10, 'sway': [1.9 + 0.23 * (k % 4), 0.09]} for k, rope in enumerate(limbs.ROPES)),
 ]
-# the trunks pushed out of each other (chainapart.py; each maw, too short to turn clear, carried on its trunk); kept off the egg and the
-# legs by the solver (limbs.clear_trunks)
-CHAIN_APART = [limbs.trunk_bones(j)[:-1] for j in range(limbs.NTRUNKS)]
-CHAIN_RADIUS = limbs.TRUNK_R[0]
 SCALES = limbs.SOLES + limbs.FEET + list(_MAWS)  # the fans that half shut, the feet drawn up, the maws that open and shut
-MORPHS = _MORPHS
 RUN = (2.6, 3.4)  # (its walk becomes its run between these speeds: it creeps)
 TURN_STEPS = tuple(limbs.ALL_LEGS)  # its legs shuffle round as its turn loop's while a blow turns it (render/models/modelPlayer.ts)
 
@@ -171,10 +137,10 @@ def _turn(v):
     return euler(*v)
 
 
-def solve(sk, ch):
+def solve(sk, ch, clear=True):
     """The egg leant (`lean`: pitch forward, yaw left, roll; shared along its core) and slumped (`slump`, 0..1), lifted from where it
     stands (`lift`, metres); the face looking (`look`), its brow (`brow`) and its jaw (`gape`, degrees open); every leg to its sole's place
-    (`sole<i>`, on the ground ahead of it: its rest if not keyed) half shut by `shut<i>`; every trunk as limbs.pose_trunks has it."""
+    (`sole<i>`, on the ground ahead of it: its rest if not keyed) half shut by `shut<i>`; every trunk as limbs.pose_trunks has it, and then laid `clear` of the others and of the body."""
     rot, pos = {}, {}
     pos['root'] = _v(ch, 'lift')
     lean = _v(ch, 'lean')
@@ -188,17 +154,23 @@ def solve(sk, ch):
     soles = [_v(ch, f'sole{i}') if f'sole{i}' in ch else leg['ground'] for i, leg in enumerate(limbs.LEGS)]
     said = limbs.pose_legs(sk, ch, rot, pos, wq, wp, soles)
     limbs.pose_trunks(sk, ch, rot, pos)
-    wq, wp = sk.world(rot, pos)
-    limbs.clear_trunks(sk, rot, pos, wq, wp, max(0.0, float(_v(ch, 'morph_spread', 1)[0])))
+    limbs.pose_ropes(ch, rot, pos)
+    if clear:
+        leads = [float(_v(ch, f'lead{j}', 1)[0]) for j in range(limbs.NTRUNKS)]
+        clearing.clear(sk, rot, pos, *sk.world(rot, pos), soft.bulk(ch), leads)
     rot.setdefault('root', IDENT)
     return rot, pos, said
 
 
-def base(sk, mod=None, hang=True):
-    """The carried pose: the egg standing on its two dozen legs, every fan open on the ground, the trunks held out from its flanks and
-    hung a little, each mouth half open."""
+def base(sk=None, mod=None, hang=True):
+    """The carried pose: the egg standing on its legs, every fan open on the ground, the trunks as they are carried, each mouth half open."""
     import dunwich_horror_life as life
     return life.carried()
+
+
+def paint(*a):
+    import dunwich_horror_paint
+    return dunwich_horror_paint.paint(*a)
 
 
 def clips(sk):

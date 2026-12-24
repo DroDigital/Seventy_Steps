@@ -307,3 +307,8 @@ open mantle is read as Aldebaran’s: the lesson says it, and nothing on him doe
 - [hastur_third.png](hastur_third.png): the mantle open: the star, the Sign, the lake and the stride
 - [hastur_change.png](hastur_change.png): the two changes of phase: the face, and the mantle
 - [hastur_fall.png](hastur_fall.png): the flinches, the stagger and the fall
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

@@ -179,3 +179,8 @@ eyes) and a4 (task `01a29a71-1784-709f-af98-b3e9748e7209`, model `01a29a72-63a6-
 - [being_of_ib_lurch.png](being_of_ib_lurch.png): `ib_lurch`, the platter pressed away, the sag, the fall and the gathering up
 - [being_of_ib_mist.png](being_of_ib_mist.png): `ib_mist`, the breath drawn in and the mist let go on 50, the lips close
 - [being_of_ib_fall.png](being_of_ib_fall.png): the four hurts, the stagger, and the death
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

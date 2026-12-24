@@ -282,3 +282,8 @@ drawn over it.
   brighter than the game’s; below, through a test wall whose opening is 1.7 by 2.5 m, narrower and lower than itself
 - [star_spawn_cut.png](star_spawn_cut.png): a killing cut takes the left great arm; it falls, lies, comes home and goes (frames from
   the blow, sixty a second)
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

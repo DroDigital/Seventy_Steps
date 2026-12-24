@@ -401,3 +401,8 @@ first flash is seen by someone who does not expect it: it is there for a third o
 - [zkauba_second.png](zkauba_second.png): out of it: the rays, the wide fan, the clock, the turning rays and the five suns
 - [zkauba_cut.png](zkauba_cut.png): what a killing cut takes, of the one and of the other
 - [zkauba_fall.png](zkauba_fall.png): the two falls
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

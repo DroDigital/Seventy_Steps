@@ -133,3 +133,8 @@ The pole and the javelin: the man of Leng's spear, model `01a298f3-20b7-7d12-930
 - [moon_beast_pole.png](moon_beast_pole.png): frames 10-37, drawn, back, the thrust and the hold for `_pole_2`
 - [moon_beast_javelin.png](moon_beast_javelin.png): frames 8-60, drawn out, raised by the cheek, the throw (loosed on 52)
 - [moon_beast_flute.png](moon_beast_flute.png): frames 6-96, drawn out, held across the breast, filled, played, put away
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

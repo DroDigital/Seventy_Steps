@@ -230,3 +230,8 @@ a few places eaten through (it is the tale's "bone-revealing outlines", but more
 the knee behind and mid-shin before, not above the ankles; its shoes are open at the toes; as the clay body, it reads dark under the
 moon beside its bright sprite, and its face only close up; the page uses 34% of its area (Tripo's charts are many and small); the file
 is 14% larger than the clay body's (18% gzipped).
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

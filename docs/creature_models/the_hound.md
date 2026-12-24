@@ -273,3 +273,8 @@ gallop (0, 6, 12) from its left; the last row the dive at the frames it strikes 
 skull are bone); its two wings are not each other's mirror (each side has its own joints); its legs are longer than the clay body's
 and its muzzle carried at 1.2 m, not 1.05; by the moon it reads as pale bone beside its green sprite; the page uses 30% of its area
 (Tripo's charts are many and small); the file is 12% larger than the clay body's (11% gzipped).
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

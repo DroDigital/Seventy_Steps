@@ -150,3 +150,8 @@ Negative prompt: `fish, body, head, eyes, tail, shark fin, wing, feathers, leaf,
 - [gnorri_build.png](gnorri_build.png): the chain, right palm, left palm, both
 - [gnorri_brine.png](gnorri_brine.png): the brine (loosed on 44) and the stone drawn, borne and thrown (loosed on 50)
 - [gnorri_fall.png](gnorri_fall.png): the flinches, the stagger and the death
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

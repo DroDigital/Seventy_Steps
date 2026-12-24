@@ -264,7 +264,7 @@ triangles, a standard enemy's budget; never Tripo's Smart Mesh):
 4. **Its hands go flat on their palms**, as Tripo made them (`WRIST` 20 degrees and rolled 15 against the forearm's lean, the fingers
    closed 8): folded onto their backs, as the clay body's were, Tripo's long single-jointed fingers read as claws. The gait plants the
    pad under the knuckles (`knuckL`, `knuckR`, their names kept) and closes the fingers a little as a hand swings.
-5. **The page** (`exham_troglodyte_paint.py`): Tripo's texture found again on the baked mesh, its colour taken 0.6 of the way toward the
+5. **The page** (as first remade; now "Its own texture again", at the end): Tripo's texture found again on the baked mesh, its colour taken 0.6 of the way toward the
    painted frames' balance, its baked highlights drawn in above a knee (`KNEE` 0.38, 0.3 kept), the trunk and the upper limbs taken
    toward the clay page's grey-green mould (`GROWTH`: 0.35 of the way everywhere, 0.75 in its blotches, most on what faces up: Tripo's
    pale skin read pink under the moon), the soles and palms it walks on horned dark, and the page set to 0.72 of the frames' mean
@@ -300,7 +300,7 @@ Beside the clay body (`exham_troglodyte_6b.png`, left), by the moon:
 
 **What falls short**:
 
-- By the moon it reads pale lavender, not the clay body's green: the game toned the clay body before 2026-12-07, and since then a model
+- (Until 2026-12-24.) By the moon it reads pale lavender, not the clay body's green: the game toned the clay body before 2026-12-07, and since then a model
   whose painted frames' hue lies far round from its realm's is crossed to the realm's colour (render/spriteTone.ts), so its page's
   grey-green shows by the lantern but not under the moon. It is lower than its sprite, which crouches upright.
 - Its fingers are single-jointed, so its hands cannot close into a fist: it goes on its palms, not its knuckles as the sprite does.
@@ -311,3 +311,10 @@ Mended (2026-12-09, at the author's word, "fix what fell short"): burlier than f
 pressed down); its back sloping up from a low rump and its body 1.5 m long (now level, 1.3 m); its hands folded onto their fingers'
 backs, reading as claws (now flat on their palms); its page pale and pink by the lantern (now grey-green); the frenzy's trunk turning less
 than the clay body's (now as far).
+
+## Its own texture again (2026-12-24)
+
+At the author's word (2026-12-24) the page is Tripo's own texture (`exham_troglodyte_paint.py`, `tripo_page.worn`): the pale flabby skin with its folds, the
+sores, the yellow-green mould where it grew on the shoulders, the bald man's face. The green laid all over it before is off: it hid the skin and burned by the
+lantern. Its light is evened, its middle held at .29. Put right by "pale": the living pink goes 0.35 of the way to a cellar's white. Painted still: the
+filth of the soles and the palms it walks on. Its colour is now its page's own (`OWN_MATTER`).

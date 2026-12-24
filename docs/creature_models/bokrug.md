@@ -309,3 +309,8 @@ By moon and by lantern under the Dreamlands' sky, beside his sprite; each blow a
 effects; the change of phase and his fall. (The dark blocks behind are the arena's own.)
 
 ![Bokrug in the running game](bokrug_game.png)
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
+author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.

@@ -93,3 +93,8 @@ Negative prompt: `glowing eyes, machinery, metal implants, cyborg, robot parts, 
 
 - [ym_bhi_turn_moon.png](ym_bhi_turn_moon.png)
 - [ym_bhi_strike.png](ym_bhi_strike.png) (`bhi_check`, `bhi_take --volumes`)
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.

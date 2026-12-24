@@ -196,3 +196,8 @@ crouches, climbs and comes down feet first; the flop heaves up and falls forward
 - **The swoop's height**: the game lifts the body over `aloft`; the clip only tucks the feet and beats the wings, and I did not see it
   played aloft.
 - **Motion in play**: frame strips, stills and a walk video only, no played fight.
+
+## Its page, tried anew and taken back (2026-12-24)
+
+Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
+better, for its highlights, and it was put back as it was. Leave it so.
