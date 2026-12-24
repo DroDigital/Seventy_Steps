@@ -4,7 +4,7 @@ import { LOOKS, PUFFS, PUFF_OF, STEPS } from '../src/data/bodyTuning';
 import { createStrideClock, followed, type Footfall } from '../src/render/footfalls';
 import { laid, printOn } from '../src/render/footprintPlan';
 import { createFootprints } from '../src/render/footprints';
-import { puffsOf } from '../src/render/footPuffs';
+import { puffsOf, tumblePuffs } from '../src/render/footPuffs';
 import { createFootsteps } from '../src/render/atm/steps';
 import type { ParticleSpec } from '../src/render/particles';
 import { wetness } from '../src/render/wetness';
@@ -171,6 +171,23 @@ describe('what a heel kicks up', () => {
     const dry = puffsOf(foot({ ground: 'dirt', speed: 5 }), 0, rand)[0];
     const wet = puffsOf(foot({ ground: 'dirt', speed: 5 }), 1, rand)[0];
     expect(wet.color[0]).toBeLessThan(dry.color[0]);
+  });
+
+  it('a dodge kicks up the ground it goes over, from all about the body and never as one solid disc', () => {
+    const at = { x: 10, y: 1, z: 20 };
+    for (const ground of ['stone', 'snow', 'sand', 'mud', 'leaves', 'water', 'grass'] as const) {
+      const bits = tumblePuffs(at, ground, STEPS.tumble.dive, 0, Math.random);
+      expect(bits.length, ground).toBe(STEPS.tumble.dive);
+      const like = PUFFS[PUFF_OF[ground] ?? 'brushed'];
+      expect(bits.every((s) => s.shape === like.shape && s.color.every((v, i) => Math.abs(v - like.color[i]) < 1e-9)), ground).toBe(true);
+      for (const [i, s] of bits.entries()) {
+        const out = [s.x - at.x, s.z - at.z];
+        expect(Math.hypot(...out), ground).toBeGreaterThan(0.15);
+        expect(s.vx! * out[0] + s.vz! * out[1], ground).toBeGreaterThan(0); // away from the body
+        for (const o of bits.slice(i + 1)) expect(Math.hypot(s.x - o.x, s.z - o.z), ground).toBeGreaterThan(0.08);
+      }
+    }
+    expect(PUFFS.brushed.alpha).toBeLessThan(PUFFS.dust.alpha); // stone gives the least
   });
 });
 
