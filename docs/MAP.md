@@ -532,7 +532,7 @@ New work adds its line here, not to CLAUDE.md.
   `src/render/models/modelWeather.ts`); a blast of a conch: `blast`, `src/render/shotShapesLife.ts`. What both
   models share, `tools/creatures/creatures/swim_*.py`: `_rig` the solver of a body that floats, `_trail` the water that
   everything on it swings in, `_strike` a blow held to the fight’s own sphere, `_poses` hands and the small life, `_page` Tripo’s own
-  textures baked, evened and brought to one look. Nodens,
+  textures baked, their light left in, brought to one look. Nodens,
   `nodens_*.py`: `nodens` his table, `_plan` the 100 bones, `_shell` the scallop laid along its ribs, `_pieces` and `_whole`
   what Tripo made and the joining of it, `_locks` hair, beard and flames, `_skin` weights, `_solve` how the dolphins bear the
   shell and it him, `_tails` their tails kept from it, `_morphs`, `_poses`, `_clips` his life, `_blows` hands, light and voice,

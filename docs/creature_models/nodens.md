@@ -266,10 +266,12 @@ valve, one dolphin laid twice, one lock laid twelve times. Skeleton, weights and
   palm leads; it is flat on the slam; it is turned out before the ribbons go.
 - **The ribbons** are three flat bands of gold that cross and turn over as they run, not the prism; they go out of his
   palm and stay in it as the light drives his arm back (`beamStyles.ts`, `BEAM_FROM`).
-- **His page is Tripo’s own textures**, baked piece by piece (`nodens_paint.py`, `swim_page.py`). The light painted into
-  them is evened out, and the pieces are brought to one look: his flesh, a cold blue-grey as generated, went blue under the
-  moon and is a stone grey now, near the warmth of shell and locks. Only the flames, and the weed and wet that darken
-  the locks toward their ends, are laid on it.
+- **His page is Tripo’s own textures**, baked piece by piece (`nodens_paint.py`, `swim_page.py`). The light Tripo painted
+  into them stays (the author, 2026-12-24: “yes i want the after”; the first page had it evened out). Two things are done.
+  The hue of each piece is brought toward one stone grey, his flesh having gone blue under the moon. And where a whole
+  patch was so light that the moon or a near lantern burnt it white (his left arm, the bowl of the shell, the dolphins’
+  heads), the patch is let down together, its lights and darks as far apart as before. Only the flames, and the weed and
+  wet that darken the locks toward their ends, are laid on it.
 - **He leaves no body.** The dolphins turn down, shell and god sink out of sight, the hand last, the locks floating up
   after him.
 

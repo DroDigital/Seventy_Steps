@@ -6355,6 +6355,23 @@ The remodelled Yithian and Dunwich Horror, and the other branch's repainting wit
 - **He steps aside bowed over the case.** Drawn in like the Yithian’s, the clip was the Yithian’s (`tests/creatureModels.test.ts`).
 - **The case is let down to a darker grey** than Tripo’s steel: the moon burnt half of it white and its figures with it. Its highlights stand.
 
+### Nodens and the tritons repainted: their highlights left in (2026-12-24)
+
+- Asked for: the author, shown Nodens before and after with Tripo’s painted light left in, said “yes i want the after”. The page of
+  Phase 21a had it evened out, against the rule of the same day (“The highlights stay”, above). The tritons’ page was made the same
+  way and is mended the same way. Only the two pages change: mesh, clips, blows and what they are struck by do not.
+- **What is let down, and only where it burnt.** Nodens’s left arm and the bowl of his shell went pure white under the moon and
+  lost their form, and with the lantern a pace off, where he is fought, so did his face and the dolphins’ heads. A wide patch
+  lighter than a limit (0.47 on him, 0.48 on the shell, 0.36 on a dolphin; 0.52 and 0.42 on the triton and his conch) is now
+  brought down as a whole (`swim_page.Wide.burnt`), so what is lit and dark within it stays as far apart.
+- **What is raised.** The back of the triton’s tail and his fluke are near black as Tripo made them, and by night were lost on the
+  ground; their darks are raised, their lights not touched (`raised`).
+- Measured in the game, old and new from the same places. Nodens: by the lantern the brightest fiftieth .510 to .624 and detail +9 to
+  +12%; by the moon as bright as before and detail +8%. The tritons: by the lantern .473 to .526, detail +2 to +5%. At most 0.2% of a
+  picture is white.
+- `tests/hurtShapes.test.ts` still named the tritons as a body with no model; it failed in CI after Phases 20 and 21 met. Only the
+  two that keep the capsule by their plan, the Colour and the rats, are left in that list.
+
 ### The weight pass: the great bodies given their weight, and their sounds (2026-12-24)
 
 Asked for: "continue with the next phase that comes after the enemy 3D remodelling"; "also review the weight MD for anything that can be

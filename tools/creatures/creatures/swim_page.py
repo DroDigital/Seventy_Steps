@@ -3,8 +3,10 @@ What Nodens and the tritons wear (Phase 21a): the textures Tripo AI painted, the
 original textures on every model, not a page painted over them). Nothing here chooses a colour:
 
   own      a piece's own colour at each place, read on the side of it that faces the same way (a shell's inside is not its outside)
-  Even     takes out the light Tripo painted in: what one side has over the other, what a wide patch has over its kind, and a skin's wet sheen
-  levels   what brings one piece to the look of the rest: a gain for each channel, the same over the whole piece
+  cast     what brings one piece's hue to that of the rest, and takes no light from it
+  raised   what keeps a piece's darks off the black of a night, its lights as they are
+  Wide     the light Tripo painted in, read wide. It stays (the author, 2026-12-24: "I actually liked all the highlights"): only a wide patch so light
+           that the moon would burn it white is brought down, all of it together (`burnt`)
 """
 
 from __future__ import annotations
@@ -61,8 +63,8 @@ def own(body, P, N, speck):
     return out / 9.0
 
 
-class Even:
-    """The light painted into a body's texture, read wide: `sides` evens its two sides, `patches` a wide patch with all of its kind."""
+class Wide:
+    """The light painted into a body's texture, read wide (`shade` metres)."""
 
     def __init__(self, body, shade, points=60000):
         step = max(1, len(body.P) // points)
@@ -81,36 +83,21 @@ class Even:
         w = np.exp(-(d / self.shade) ** 2) + 1e-9
         return (self.lum[i] * w).sum(1) / w.sum(1)
 
-    def sides(self, p):
-        here, there = self.wide(p), self.wide(p * [-1.0, 1.0, 1.0])
-        return np.clip(0.5 * (here + there) / np.maximum(here, 1e-3), 0.55, 1.8)[:, None]
-
-    def patches(self, p, kinds, strength):
-        """`kinds`: a mask for each stuff of the body, evened within itself."""
-        here, out = self.wide(p), np.ones(len(p))
-        for kind in kinds:
-            if kind.any():
-                out[kind] = np.clip(np.median(here[kind]) / np.maximum(here[kind], 1e-3), 0.5, 2.0) ** strength
-        return out[:, None]
+    def burnt(self, p, most):
+        """The gain that lets a wide patch lighter than `most` down to it; what is light and dark within the patch keeps its share."""
+        return np.minimum(1.0, most / np.maximum(self.wide(p), 1e-3))[:, None]
 
 
-    def matt(self, p, col, dull, bright):
-        """Takes a wet sheen off a coloured skin: where it is this dull and this much over the middle's light, the mean colour of the skin about it."""
-        lum = luma(col)
-        k = 1.0 - (col.min(1) / np.maximum(col.max(1), 1e-3))
-        on = np.clip((dull[1] - k) / (dull[1] - dull[0]), 0, 1) * np.clip((lum / np.median(lum) - bright[0]) / (bright[1] - bright[0]), 0, 1)
-        d, i = self.tree.query(p, k=160)
-        less = np.exp(-(d / self.shade) ** 2) * (self.lum[i] < bright[0] * np.median(lum)) + 1e-9
-        about = (self.rgb[i] * less[..., None]).sum(1) / less.sum(1)[:, None]
-        return col + (about - col) * on[:, None]
+def raised(col, foot, hue):
+    """What is dark in a piece raised toward `foot`, by a light of this hue; its lights as they were."""
+    lum = np.maximum(luma(col), 1e-3)
+    more = np.hypot(lum, foot * np.exp(-lum / foot)) - lum
+    return col + more[:, None] * np.asarray(hue, float) / luma(np.asarray(hue, float)[None])[0]
 
 
-def levels(col, light, cast=None, share=1.0):
-    """The gain that brings a piece's middle to this lightness, and its cast (a hue's three channels, any lightness) this share of the way."""
-    mid = np.median(col, 0)
-    gain = np.ones(3)
-    if cast is not None:
-        want = np.asarray(cast, float) / luma(np.asarray(cast, float)[None])[0]
-        have = mid / max(luma(mid[None])[0], 1e-3)
-        gain = (want / np.maximum(have, 1e-3)) ** share
-    return gain * light / max(luma((mid * gain)[None])[0], 1e-3)
+def cast(col, want, share):
+    """The gain that swings a piece's middle this share of the way to a hue (three channels, any lightness), as light as it was."""
+    mid = np.maximum(np.median(col, 0), 1e-3)
+    want = np.asarray(want, float) / luma(np.asarray(want, float)[None])[0]
+    gain = (want * luma(mid[None])[0] / mid) ** share
+    return gain * luma(mid[None])[0] / luma((mid * gain)[None])[0]

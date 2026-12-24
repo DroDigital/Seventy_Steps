@@ -3,10 +3,11 @@ The triton's page (docs/creature_models/tritons.md, Phase 21a): the textures Tri
 again on the baked mesh: a brown man with wet black curls, a tail dark blue down the back and paler down the front of it, a cream shell with a rose
 lip. No colour is chosen here. What is done to them:
 
-  the light   Tripo's, from the body's left, is evened between its two sides, the sheen it painted down the tail's front brought down, and the wet
-              white it laid on his breastbone and shoulders taken off
+  the light   Tripo's own, with every highlight: the sheen down the tail, the wet white on his breastbone and shoulders (the author, 2026-12-24: "yes i
+              want the after"; the first page, the same day, had them evened out). Only a wide patch so light that the moon would burn it white is
+              brought down, all of it together
+  the dark    the tail's back and the fluke, near black as generated, are raised off the black of the ground; their lights are as they were
   the cast    the tail's blue is held to the steel and navy it has by daylight, which the game's moon would make a loud blue
-  the level   the man, the tail and the shell are each set where the moon keeps his colour and the lantern, a pace off, does not bleach it
   the waist   Tripo ended the tail in a line. Its own texels are carried up over the hip a hand's breadth, scale by scale, thinning as they go
 
 A texel is over a centimetre, so each reads the mean of the few places about it; on the tail it reads the place alone, or the scales would melt into
@@ -22,24 +23,20 @@ import numpy as np
 import region_skin as rs
 import tritons_body as made_by
 import tritons_conch as conch
-from swim_page import Even, levels, own, unit
+from swim_page import Wide, cast, own, raised, unit
 
-SKIN, CURLS, TAIL, FLUKE, SHELL = 0.300, 0.075, 0.225, 0.345, 0.375  # how light each stuff's middle is
+MOST, SHELL = 0.52, 0.42  # how light a wide patch of him, and of his shell, may be before the moon burns it
+TAIL, FLUKE = 0.18, 0.34  # how dark the back of the tail may be, and the fluke: Tripo's are near black, and were lost on the ground by night
 STEEL = (0.84, 1.02, 1.16)  # the cast the tail is brought to: Tripo's blue is navy and steel by daylight, and by the game's blue moon went a loud blue
 WHITE, IRIS, LID = (np.array(c) / 255 for c in ((150, 140, 126), (24, 24, 24), (70, 42, 30)))
 EYES = ((0.0345, 1.853), (-0.0355, 1.854))  # where each looks out, on the body: across, up
-SPECK, SHADE = 0.006, 0.075  # how far about each place its colour is read; how wide the painted light is read, metres
+SPECK, SHADE = 0.006, 0.05  # how far about each place its colour is read; how wide the painted light is read, metres
 ROW, ROUND = 0.026, 26  # a scale's height, metres, and how many go round, where they thin out over the hip
 
 
 @lru_cache(maxsize=None)
-def _even():
-    return Even(made_by.made(), SHADE)
-
-
-@lru_cache(maxsize=None)
-def _far():
-    return Even(made_by.made(), 0.10, 9000)
+def _wide():
+    return Wide(made_by.made(), SHADE)
 
 
 def _chance(i, j):
@@ -83,15 +80,14 @@ def _fish(P, N):
     y = np.where(P[:, 1] > under, 2.0 * under - P[:, 1], P[:, 1])
     q = np.column_stack([P[:, 0], y, P[:, 2] - made_by.tail_at(P[:, 1]) + made_by.tail_at(y)])
     fine, wide = own(made_by.made(), q, N, 0.0015), own(made_by.made(), q, N, 0.010)
-    col = (0.55 * fine + 0.45 * wide) * _even().sides(q)
-    return col * _even().patches(q, (np.ones(len(q), bool),), 0.6)
+    return (0.55 * fine + 0.45 * wide) * _wide().burnt(q, MOST)
 
 
 def _man(P, N):
     """The man's own colour, and under the waist the colour he has as far over it."""
     over = made_by.WAIST + 0.03
     q = np.column_stack([P[:, 0], np.where(P[:, 1] < over, 2.0 * over - P[:, 1], P[:, 1]), P[:, 2]])
-    return _far().matt(q, own(made_by.made(), q, N, SPECK), (0.20, 0.34), (1.35, 1.75)) * _even().sides(q)
+    return own(made_by.made(), q, N, SPECK) * _wide().burnt(q, MOST)
 
 
 def paint(surf, kit, skin, mod, sk):
@@ -108,19 +104,13 @@ def paint(surf, kit, skin, mod, sk):
     out = np.zeros((len(P), 3))
 
     upper = y > made_by.WAIST - 0.12
-    man = _man(P[upper], N[upper])
-    lum = man @ [0.2126, 0.7152, 0.0722]
-    curls = head[upper] & (y[upper] > 1.77) & (rs.smooth(0.30, 0.16, lum) * rs.smooth(0.16, 0.06, man[:, 0] - man[:, 2]) > 0.25)
-    curls &= ~((z[upper] > 0.05) & (y[upper] < 1.915))
-    man[~curls] *= levels(man[~curls], SKIN)
-    man[curls] *= levels(man[curls], CURLS)
-    out[upper] = man
+    out[upper] = _man(P[upper], N[upper])
 
     lower = y < made_by.WAIST + 0.17
     fish = _fish(P[lower], N[lower])
     fin = web[lower]
-    fish[~fin] *= levels(fish[~fin], TAIL, STEEL, 0.9)
-    fish[fin] *= levels(fish[fin], FLUKE, STEEL, 0.9)
+    for part, foot in ((~fin, TAIL), (fin, FLUKE)):
+        fish[part] = raised(fish[part] * cast(fish[part], STEEL, 0.9), foot, STEEL)
     there = (_over_hip(P[lower]) * ~head[lower])[:, None]
     out[lower] = out[lower] + (fish - out[lower]) * np.where((y[lower] < made_by.WAIST - 0.10)[:, None], 1.0, there)
 
@@ -135,8 +125,7 @@ def paint(surf, kit, skin, mod, sk):
 
     if shell.any():
         q = conch.from_laid(p[shell])
-        own_ = own(conch.made(), q, _turned(unit(surf.nrm[shell])), 0.004)
-        col[shell] = own_ * levels(own_, SHELL) * (0.74 + 0.28 * surf.ao[shell])[:, None]
+        col[shell] = own(conch.made(), q, _turned(unit(surf.nrm[shell])), 0.004) * Wide(conch.made(), 0.03).burnt(q, SHELL) * (0.74 + 0.28 * surf.ao[shell])[:, None]
     return np.clip(col, 0, 1) * m[..., None], glow
 
 
