@@ -1,8 +1,8 @@
 /**
  * What hangs in the sky of each dimension of the Outer Dark (round 73; render/shaders/skyCosmos.ts, eased in as the investigator crosses a gate: render/sky.ts). The Outer
  * Gods are gone out of the earth and the dream, each into a dimension of its own, and each dimension's sky is its god's: a gold moon over a sea of cloud and an aurora the
- * colour of the Other Gods' light, a wood whose limbs close over the stars with eyes in them, a lattice of pale facets where time has stopped, a staff of five lines across
- * the dark and the notes on it, a cluster of iridescent globes, and over the court at the centre a black hole with a ring of white fire. The numbers are strengths
+ * colour of the Other Gods' light, a wood whose limbs close over the stars with eyes in them, a hung roof of glass and quartz where time has stopped, a pipe's black mouth
+ * and the ringing strings wound out of it, a cluster of iridescent globes, and over the court at the centre a black hole with a ring of white fire. The numbers are strengths
  * (0 is none); the sky's older numbers (the moon, the stars, the cloud) are in `SKY.regions`. Data only.
  */
 
@@ -14,8 +14,8 @@ export interface Cosmos {
   nebB: Vec3;
   storm: number; // a wall of cloud on the horizon with a light inside it, and sheet lightning
   canopy: number; // black limbs closing over the sky, and eyes in them
-  lattice: number; // facets of pale light across the vault
-  staff: number; // five lines across the dark, notes on them, rings of sound
+  lattice: number; // a roof of glass panes and the long spires of quartz that hang from it
+  staff: number; // a pipe's black mouth, and ribbons of ringing strings wound out of it with notes on them
   orbs: number; // iridescent globes
   hole: number; // the great black centre and its ring of fire
   still: number; // how stopped time is: 1 freezes the sky's clock (the stars do not twinkle, the cloud does not drift)

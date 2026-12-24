@@ -1,0 +1,23 @@
+/**
+ * The gates' veils in numbers (2026-12-24; docs/PORTALS.md): how they wake, what they light, and how the picture of the land beyond is laid out
+ * (tools/gates/capture_views.mjs takes it, tools/gates/finish_views.py makes the file, render/shaders/portal.ts looks through it). Data only.
+ */
+
+export const PORTAL = {
+  height: 3.8, // the veil up to the least of the lintels, metres: what its motes and rings are laid out by
+  heart: 1.95, // metres over the threshold: its middle, which it opens from
+  wake: [2.5, 17] as readonly [number, number], // metres off at which it is wide awake, and at which it begins to stir
+  ease: 1.1, // its waking and sleeping, per second
+  reach: 90, // drawn this close to the eye
+  ahead: 230, // its frame is built this near (render/gateFrameAhead.ts): well before it can be seen
+  motes: 14, // a second, drawn in, wide awake
+  burst: 70, // motes torn in as they step in, and blown out as they come through
+  out: 2.6, // seconds the coming-through blazes
+  air: 9, // specks a second of the far realm's own air, blown out over the threshold, wide awake
+  wisps: 3.2, // breaths of its mist a second, spilling over the sill
+  /** The light it gives: how strong asleep and wide awake (a street lamp is about 1), how much a flare adds, how far it reaches, and how far out of the pane it hangs, on the side the eye is. */
+  light: { asleep: 3, awake: 6, flare: 5, range: 13, out: 2.2, up: 1.7 },
+} as const;
+
+/** How the picture of the land beyond is taken: metres the eye stood behind the veil and over its foot, its field from top to bottom (degrees), and its breadth over its height. */
+export const FAR_VIEW = { back: 2.5, up: 1.9, fov: 100, aspect: 1.5 } as const;

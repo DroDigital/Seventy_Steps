@@ -8,7 +8,9 @@ import * as THREE from 'three';
 import type { Entity } from '../core/ecs';
 import { wrapAngle, yawOf } from '../core/geom';
 import { SWING_TRAIL } from '../data/fxTuning';
+import { isGateFrame } from '../data/gateFrames';
 import { PAPER_MODELS } from '../data/paperTuning';
+import { PORTAL } from '../data/portalTuning';
 import { SNOW } from '../data/snowTuning';
 import { TOME_MODELS } from '../data/tomeTuning';
 import { FEEDBACK, SIM } from '../data/tuning';
@@ -17,6 +19,7 @@ import { hourOf, phaseOf } from '../systems/clock';
 import type { Game } from '../systems/components';
 import { MODEL_PREFIX } from '../systems/creatures';
 import { buildFigure, type Figure } from './figures';
+import { frameReady } from './gateFrameAhead';
 import { createPlayerCloth } from './playerCloth';
 import { showCarriedOil } from './investigator';
 import { livePerson, newLife, type Life, type Standing } from './personLife';
@@ -53,6 +56,8 @@ import { lanternGain } from './lanternLife';
 import { isPilot, pilotOf } from '../systems/seats';
 import { newBearing, quicker, stepBearing, stepKneel, type Bearing } from './playerBearing';
 import { forget, goTo, newFooting, standFast, type Footing } from './playerFooting';
+
+const GATE_PREFIX = 'gate:';
 
 interface View {
   figure: Figure;
@@ -146,9 +151,16 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     tracerUntil = simTime() + FEEDBACK.tracerSeconds;
   });
 
+  /** Whether a gate is near enough to be stood and its frame is built (asked for if it is not: gateFrameAhead.ts). */
+  function gateNear(id: Entity, frame: string): boolean {
+    const [at, me] = [g.ecs.c.transform.get(id)?.pos, g.ecs.c.transform.get(g.player.id)?.pos];
+    return !!at && !!me && Math.hypot(at.x - me.x, at.z - me.z) < PORTAL.ahead && frameReady(isGateFrame(frame) ? frame : 'miskatonic');
+  }
+
   function sync(): void {
     for (const [id, model] of g.ecs.c.model) {
       if (views.has(id) || model.startsWith(MODEL_PREFIX) || model.startsWith(FX_PREFIX) || model === SHRINE_MODEL || PAPER_MODELS.has(model) || TOME_MODELS.has(model)) continue; // roster creatures: creatureViews; bolts, pools and props: fightViews; Elder Signs: signViews; notes: paperViews
+      if (model.startsWith(GATE_PREFIX) && !gateNear(id, model.slice(GATE_PREFIX.length))) continue;
       const figure = buildFigure(model);
       if (figure.rig === 'humanoid') {
         const shadow = personShadow(figure.hip, id !== g.player.id);
