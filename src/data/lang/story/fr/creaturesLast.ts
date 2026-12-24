@@ -170,7 +170,7 @@ export const FR_CREATURESLAST: StoryTable = {
   shub_niggurath: {
     "Shub-Niggurath": "Shub-Niggurath",
     "The Whisperer in Darkness": "Celui qui chuchotait dans les ténèbres",
-    "Shub-Niggurath, the Black Goat of the Woods with a Thousand Young. The cry of the cloven, the cry of the forest; she gives; she devours; she has not been seen from the front.": "Shub-Niggurath, la Chèvre Noire des Bois aux Mille Chevreaux. Le cri des sabots fendus, le cri de la forêt ; elle donne ; elle dévore ; nul ne l'a vue de face.",
+    "Shub-Niggurath, the Black Goat of the Woods with a Thousand Young, whose name is cried at every rite and whose shape no one has set down. A cloud, one letter says. It bleats.": "Shub-Niggurath, la Chèvre Noire des Bois aux Mille Chevreaux, dont le nom est crié à chaque rite et dont nul n'a consigné la forme. Un nuage, dit une lettre. Il bêle.",
     "The Black Goat of the Woods with a Thousand Young": "La Chèvre Noire des Bois aux Mille Chevreaux",
     "The Black Goat of the Woods lies down among her thousand young.": "La Chèvre Noire des Bois se couche parmi ses mille chevreaux.",
   },

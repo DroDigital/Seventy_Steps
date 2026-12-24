@@ -152,6 +152,11 @@ export const SAMPLE_SETS = {
   cthulhuPeel: set(takes('cthulhu_peel', 2), 0.75, [0.5, 0.58]),
   cthulhuBurst: set(takes('cthulhu_burst', 2), 1, [0.5, 0.56]),
   cthulhuSeethe: set(takes('cthulhu_seethe', 2), 0.7, [0.55, 0.62]),
+  // Shub-Niggurath's (2026-12-24, Phase 20b; ElevenLabs sound effects): one goat, near and quite ordinary; others further in, and not in time with it; a cloven hoof on wet leaf; her young turned over under the hide
+  goatBleat: set(takes('goat_bleat', 3), 0.5, [0.84, 0.98]),
+  goatsWithin: set(takes('goats_within', 2), 0.7, [0.88, 1.02]),
+  hoofLeaf: set(takes('hoof_leaf', 3), 0.85, [0.62, 0.78]),
+  youngRoll: set(takes('young_roll', 1), 0.6, [0.85, 1.05]),
   // The Alert's (2026-12-23; the same): her whistle out of the fog, the brass gun in her bows, her side stove in.
   alertWhistle: set(takes('alert_whistle', 2), 0.7, [0.96, 1.02]),
   alertGun: set(takes('alert_gun', 2), 1, [0.92, 1.02]),

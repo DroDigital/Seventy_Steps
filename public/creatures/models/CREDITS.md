@@ -369,3 +369,11 @@ Universal License"; no credit is required). The author's painted frames (public/
   01a2a4df-fa0b-724b-917e-1f60f3033654, laid four times; paw task 01a2a4e6-b6da-736a-b593-73f6a061ddbd, part `q3`, GLB export
   01a2a4e9-40d9-7d87-9266-0da36453d30b, set four times; none rigged by Tripo), their joining, the feelers, skeleton, weights,
   clips, blows, paint and hurt bake made in this repository (docs/creature_models/other_gods.md).
+- `shub_niggurath.s7m` (Phase 20b, 2026-12-24): Shub-Niggurath, her cloud, leg, rope, horn and mouth generated with Tripo AI on the
+  author's account from the sheet's prompts (text to model; cloud task 01a2a592-a407-7791-b581-0a7b09b5933b, gen `a3`, GLB export
+  01a2a596-5f51-7293-ac93-22c5e2ac327c; leg task 01a2a591-dc53-7e7a-a406-2bc7e0beeeeb, part `a2`, GLB export
+  01a2a594-6e1c-74fd-9607-bb536507dae9, laid eight times; rope task 01a2a591-4701-7898-a641-e2e5b8a1e2a7, part `a2`, GLB export
+  01a2a593-15a9-7009-aecf-80e4d981a42f, for four ropes and twelve roots; horn task 01a2a591-4a7f-7d16-9769-848b0cfe9901, part `a1`,
+  GLB export 01a2a595-8a3e-71ba-b17b-6c9329ca8218, laid twice; mouth task 01a2a58e-5f86-7986-97f2-07da3f59c179, part `a1`,
+  GLB export 01a2a593-6c5c-7ba6-aeb9-5acf24f128c7, its muzzle laid seven times; none rigged by Tripo), their joining, the
+  vapour, skeleton, weights, clips, blows, paint and hurt bake made in this repository (docs/creature_models/shub_niggurath.md).

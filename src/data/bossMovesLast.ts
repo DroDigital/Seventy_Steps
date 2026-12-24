@@ -105,15 +105,19 @@ export const LAST_MOVES = {
     ancients_pedestals: own('cave_in', { marks: { ring: [0, 10] } }, 'Stone falls about the pedestals nearest you. Step into the open.'),
   },
   shub_niggurath: {
-    shub_ropes: own('tentacle_burst', { windup: 36, arc: [60, -180], reach: 2.6 }, 'Her ropes sweep from one side, far round. Go to the side they came from.'),
-    shub_stampede: own('charge', { lunge: 6, radius: 1.4 }, 'She tramples forward. Step aside at the last.'),
-    shub_birth: own('pool', { windup: 32, pool: { radius: 2.6, life: 270 } }, 'The ground births black spawn under you. Leave it.'),
-    shub_roots: own('eruption', { windup: 32, marks: { look: 'tentacle', count: 6, ring: [2.5, 4.5], delay: 46 } }, 'Roots burst about you, one under your feet. Leave the marks.'),
-    shub_musk: own('toxic_cloud', { windup: 40, cloud: { count: 3, radius: 2.2, drift: 0.8, life: 300 } }, 'Her musk rises in three banks. Walk out of them.'),
-    shub_hoof: own('crushing_blow', { windup: 58, radius: 1.3 }, 'A hoof lifted a long breath. Roll as it falls, then strike.'),
-    shub_bleat: own('roar', { windup: 22, active: 26 }, 'The Black Goat bleats, and the mind with it. Steady yourself.'),
-    shub_young: own('tentacle_rise', { marks: { count: 4, seek: { speed: 3.6, lock: 24 } } }, 'Her young creep after your feet, four of them. Roll as they stop.'),
-    shub_womb: own('vortex', { windup: 34, pull: { speed: 2.6, range: 13 }, follow: 'shub_womb_burst' }, 'The womb of the wood draws you in. Run, then roll as it breaks.'),
-    shub_womb_burst: link('vortex_burst', { windup: 20 }),
+    // §77 reshapes (2026-12-24, Phase 20b; k = 9.474, s = 3.078, a body 18 m high and 9 m to its rim, in a ring of 32): five blows cut down to
+    // what a mass like hers can do (docs/BOSS_WEIGHT.md: 68 frames from 18 m, about 32 m/s for the whole of it). The ropes go round in one bundle,
+    // 14.00/3.51 m, and no farther; the trampling the same 18.5 m at 30.8 m/s, 8.93/5.23 m; the hoof 12.00/4.62 m; the black water 4.92 m; one of her
+    // young, and not a house, in each mark, 2.77 m; and what she did only from 19 m out, in a ring where nobody stands so far, from 9.5 m
+    shub_ropes: own('tentacle_burst', { windup: 68, active: 42, recovery: 35, range: [0, 1.89], arc: [90, -90], reach: 4.5486, radius: 1.1404, tight: true, by: 'ropes' }, 'Her ropes sweep from one side, far round. Go to the side they came from.'),
+    shub_stampede: own('charge', { windup: 68, active: 30, recovery: 37, range: [1.3, 3.44], lunge: 6, reach: 2.9013, radius: 1.6992, tight: true, by: 'cloud' }, 'She tramples forward. Step aside at the last.'),
+    shub_birth: own('pool', { windup: 36, recovery: 33, range: [1, 3.4], pool: { radius: 1.6, life: 270 }, by: 'belly' }, 'The ground births black spawn under you. Leave it.'),
+    shub_roots: own('eruption', { windup: 32, marks: { look: 'tentacle', count: 6, ring: [2.5, 4.5], delay: 46 }, by: 'cloud' }, 'Roots burst about you, one under your feet. Leave the marks.'),
+    shub_musk: own('toxic_cloud', { windup: 40, cloud: { count: 3, radius: 2.2, drift: 0.8, life: 300 }, by: 'mouths', from: 'mouth1' }, 'Her musk rises in three banks. Walk out of them.'),
+    shub_hoof: own('crushing_blow', { windup: 72, recovery: 44, range: [0, 1.79], reach: 3.8988, radius: 1.501, tight: true, by: 'hoof_1' }, 'A hoof lifted a long breath. Roll as it falls, then strike.'),
+    shub_bleat: own('roar', { windup: 22, active: 26, by: 'mouths', from: 'mouth1' }, 'The Black Goat bleats, and the mind with it. Steady yourself.'),
+    shub_young: own('tentacle_rise', { marks: { count: 4, radius: 0.9, seek: { speed: 3.6, lock: 24 } }, by: 'belly' }, 'Her young creep after your feet, four of them. Roll as they stop.'),
+    shub_womb: own('vortex', { windup: 34, range: [1, 3.4], pull: { speed: 2.6, range: 3.4 }, follow: 'shub_womb_burst', by: 'womb' }, 'The womb of the wood draws you in. Run, then roll as it breaks.'),
+    shub_womb_burst: link('vortex_burst', { windup: 20, by: 'womb' }),
   },
 } as const satisfies OwnTable;

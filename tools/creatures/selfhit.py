@@ -18,7 +18,8 @@ other as any two parts are, but may press each other as deep as SOFT_DEPTH, as c
 
 These are a man's metres. A colossus (COLOSSAL and taller) that asks for it (`OWN_MEASURE = True`) is brought down to a man's height before
 he is measured: every limit is then as deep in him as it is in a man, and nothing else of the gate changes (2026-12-23, Cthulhu). On a
-body of 40 m a finger's breadth is a five-hundredth of a thigh, and two heaps of flesh cannot lie together as near as that.
+body of 40 m a finger's breadth is a five-hundredth of a thigh, and two heaps of flesh cannot lie together as near as that. (From 30 m
+first; from 18 since 2026-12-24, Shub-Niggurath: ten men high, her hoof is as wide as a man is tall.)
 """
 
 from __future__ import annotations
@@ -41,7 +42,7 @@ REACH = 2  # bones this many joints apart or nearer are neighbours at a joint
 MARGIN = 0.08  # how far about a point the skin it may be inside is sought: more than DEPTH and the skin's longest edge
 OWN = 0.1  # a bone that weighs this much on a point is one of its own
 MAN = 1.75  # metres: the height the limits are meant for
-COLOSSAL = 30.0  # metres: the least a body has that may be measured by its own
+COLOSSAL = 18.0  # metres: the least a body has that may be measured by its own
 MANY = 1000  # points past which it is worth finding those that answer for others (winding.py spoken_for): the same answers, sooner
 PAIRS, SLACK = 200_000, 1e-9  # how the pairs are sought and held (_near): neither changes what is measured
 

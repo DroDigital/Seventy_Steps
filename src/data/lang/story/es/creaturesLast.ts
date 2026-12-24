@@ -170,7 +170,7 @@ export const ES_CREATURESLAST: StoryTable = {
   shub_niggurath: {
     "Shub-Niggurath": "Shub-Niggurath",
     "The Whisperer in Darkness": "El que susurraba en la oscuridad",
-    "Shub-Niggurath, the Black Goat of the Woods with a Thousand Young. The cry of the cloven, the cry of the forest; she gives; she devours; she has not been seen from the front.": "Shub-Niggurath, la Cabra Negra de los Bosques con un Millar de Crías. El grito de la pezuña hendida, el grito del bosque; ella da; ella devora; nadie la ha visto de frente.",
+    "Shub-Niggurath, the Black Goat of the Woods with a Thousand Young, whose name is cried at every rite and whose shape no one has set down. A cloud, one letter says. It bleats.": "Shub-Niggurath, la Cabra Negra de los Bosques con un Millar de Crías, cuyo nombre se grita en cada rito y cuya forma nadie ha dejado escrita. Una nube, dice una carta. Bala.",
     "The Black Goat of the Woods with a Thousand Young": "La Cabra Negra de los Bosques con un Millar de Crías",
     "The Black Goat of the Woods lies down among her thousand young.": "La Cabra Negra de los Bosques se tiende entre sus mil crías.",
   },

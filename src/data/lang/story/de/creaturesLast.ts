@@ -170,7 +170,7 @@ export const DE_CREATURESLAST: StoryTable = {
   shub_niggurath: {
     "Shub-Niggurath": "Shub-Niggurath",
     "The Whisperer in Darkness": "Der Flüsterer im Dunkeln",
-    "Shub-Niggurath, the Black Goat of the Woods with a Thousand Young. The cry of the cloven, the cry of the forest; she gives; she devours; she has not been seen from the front.": "Shub-Niggurath, die Schwarze Ziege der Wälder mit den Tausend Jungen. Der Schrei der Gespaltenen, der Schrei des Waldes; sie gibt; sie verschlingt; niemand hat sie je von vorn gesehen.",
+    "Shub-Niggurath, the Black Goat of the Woods with a Thousand Young, whose name is cried at every rite and whose shape no one has set down. A cloud, one letter says. It bleats.": "Shub-Niggurath, die Schwarze Ziege der Wälder mit den Tausend Jungen, deren Name bei jedem Ritus gerufen wird und deren Gestalt niemand niedergeschrieben hat. Eine Wolke, sagt ein Brief. Sie blökt.",
     "The Black Goat of the Woods with a Thousand Young": "Die Schwarze Ziege der Wälder mit den Tausend Jungen",
     "The Black Goat of the Woods lies down among her thousand young.": "Die Schwarze Ziege der Wälder legt sich nieder unter ihren tausend Jungen.",
   },

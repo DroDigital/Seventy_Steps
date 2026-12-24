@@ -146,6 +146,7 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
       shot({ dur: 3.4, yaw: to(40, 20), dist: to(1.0, 1.25), up: to(0.1, 0.3), look: to(0.4, 0.8), fov: to(66, 56), body: true, sway: 0.3 }),
       behind(2.8, to(180, 172), to(3, 2.4), to(1.2, 1.5), to(0.5, 0.6), to(60, 52)),
     ], [
+      { at: 0.1, does: 'arrive' }, // her model leans over the altar, dark over the trees, and the first cloven leg is put down out of it as the whale is heard (tools/creatures/creatures/shub_niggurath_fall.py)
       { at: 0.2, set: 'gust', gain: 0.9, pitch: 0.6, shake: 0.2, hold: 1.4 },
       { at: 1, caption: 'The forest is breathing.', hold: 2.4 },
       { at: 2.4, set: 'whale', gain: 0.8, pitch: 0.5, burst: { kind: 'ash', on: 'target', count: 20 } },

@@ -101,7 +101,7 @@ export const FIELD_NOTES: Readonly<Record<string, string>> = {
   yog_sothoth: 'Yog-Sothoth is the gate. Yog-Sothoth is the key and the guardian of the gate. Past, present and future are one in Yog-Sothoth, which knows where the Old Ones broke through.',
   umr_at_tawil: "'Umr at-Tawil, the Prolonged of Life, Guardian of the Gate, the one the Silver Key is for: ancient beyond comfort. He opens the last door for those who have paid.",
   ancient_ones: 'The Ancient Ones wait beyond the last gate, at the end of the dream: those who give the key the right to be turned.',
-  shub_niggurath: 'Shub-Niggurath, the Black Goat of the Woods with a Thousand Young. The cry of the cloven, the cry of the forest; she gives; she devours; she has not been seen from the front.',
+  shub_niggurath: 'Shub-Niggurath, the Black Goat of the Woods with a Thousand Young, whose name is cried at every rite and whose shape no one has set down. A cloud, one letter says. It bleats.',
   nyarlathotep: 'Nyarlathotep, the Crawling Chaos, the Soul and Messenger of the Other Gods: the tall dark man with the kind, polite voice, in every tongue and age, with a key on his watch chain.',
   // Those who do not wish you harm
   nodens: 'Nodens, Lord of the Great Abyss, who drives a chariot of a great shell drawn by dolphins and wears a smile that is not for you. A friend of Earth\'s gods, and old.',

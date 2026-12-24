@@ -64,10 +64,11 @@ export const OUTER_GODS = tier('outer_god', [
   },
   {
     id: 'shub_niggurath', name: 'Shub-Niggurath', source: 'The Whisperer in Darkness', regions: ['black_wood'], canonLooks: false,
-    assembly: { body: 'mound', palette: 'rubber', scale: 18, tentacles: 12, eyes: 8 },
+    assembly: { body: 'mound', palette: 'rubber', scale: 18, tentacles: 12 }, // (no eyes since 2026-12-24: "an evil cloud-like entity" has none)
+    model: { asset: 'shub_niggurath', over: 1.6 }, // a storm cloud of matted hair on eight cloven legs, seven goats' mouths in it and no front (docs/creature_models/shub_niggurath.md, 2026-12-24, Phase 20b)
     ...scripted('boss', phases(
       ph(1, { shub_ropes: 2, shub_stampede: 1, shub_birth: 1, summon: 1, shub_roots: 1, shub_musk: 1, shub_hoof: 1 }, { summons: ['thousand_young'], arena: 'roots' }),
-      ph(0.5, { shub_ropes: 2, shub_birth: 2, shub_stampede: 1, summon: 1, shub_bleat: 1, shub_young: 1, shub_musk: 1, shub_womb: 1, shub_hoof: 1 }, { summons: ['thousand_young'], hooks: ['darkness'] }),
+      ph(0.5, { shub_ropes: 2, shub_birth: 2, shub_stampede: 1, summon: 1, shub_bleat: 1, shub_young: 1, shub_musk: 1, shub_womb: 1, shub_hoof: 1 }, { summons: ['thousand_young'], hooks: ['darkness'], settles: 156, breaksOff: true }),
     )),
     stats: st(7650, 3000, 22, 1.2, 9, 20), drops: { echoes: 30000 }, insightOnSight: 5, // (round 97: health 3600 to 5450, its highest in the tables) (round 83: health 3100 to 3600, which the longer pauses after her blows had left 0.36 lives and 0.33 at the cap; round 73: damage 36 to 41: she is met in the Black Wood, the last ring, so a person at the cap has outgrown her less and the bot lost 0.35 lives of her at it, under the 0.4 floor; round 60: health 5450 and damage 100, which cost the balance bot 4.13 lives where a person first meets it; then 3800 and 34, no blow over 17% of a person's health, and a crushing blow given it) (2026-11-29: damage 31, 1.4 lives with the mercy) (2026-11-29 calibration: damage 26 to 22)
   },

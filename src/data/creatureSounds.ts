@@ -342,7 +342,7 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   yog_sothoth: s('choral', 'rumble', 'chant', 'dieBig', 0.5, 0.6),
   umr_at_tawil: s('chant', 'choral', 'wail', 'dieBreath', 0.5, 0.6),
   ancient_ones: s('choral', 'chant', 'whisper', 'dieBreath', 0.48, 0.56),
-  shub_niggurath: s('whale', 'troll', 'slime', 'dieSlime', 0.42, 0.5, { tentacle_burst: 'slime' }),
+  shub_niggurath: s('whale', undefined, 'slime', 'dieSlime', 0.42, 0.5, { tentacle_burst: 'slime', shub_bleat: 'goatsWithin' }), // (2026-12-24, Phase 20b: the whale and the slime for the mass of her; the troll is gone, and her mouths' bleating, her hoofs and her young are her clips' (creatureFoley.ts))
   nyarlathotep: s('laugh', 'choral', 'shriek', 'dieBig', 0.5, 0.6),
   // Allies that have a voice
   cats_of_ulthar: s('yowl', undefined, 'yelp', 'dieMid', 1.05, 1.25),

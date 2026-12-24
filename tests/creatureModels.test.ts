@@ -80,7 +80,7 @@ describe('the creatures that have a model', () => {
     const body = bodyOf(d);
     expect(m.height).toBeCloseTo(body.height, 2);
     expect(m.radius).toBeCloseTo(body.radius, 2);
-    if (d.model?.over) expect(body.height + d.model.over, 'what stands above its capsule stays within its frames').toBeLessThanOrEqual(d.sprite!.scale);
+    if (d.model?.over && d.sprite) expect(body.height + d.model.over, 'what stands above its capsule stays within its frames').toBeLessThanOrEqual(d.sprite.scale); // (a colossus of masses has no frames)
     const [tris, bones] = horror(d) ? [8000, 256] as const : [2500, 128] as const; // the fewest triangles, and the most bones a vertex's 8-bit index names (2026-12-12); no ceiling on triangles or the page (2026-12-19, docs/DECISIONS.md "No ceilings on quality")
     const form = isForm(m) ? formOf(m) : null; // the bodiless: ribbons in place of a mesh, few, and no lighter levels (docs/CREATURE_MODELS.md "The formats")
     const veils = hasVeils(m) ? formOf(m) : null; // a body's veils over it (tools/creatures/formveil.py): held as a form's ribbons are
