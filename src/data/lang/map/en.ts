@@ -24,7 +24,7 @@ export const EN_MAP = {
   'mapkey.lead': 'Story leads here',
   'mapkey.leadHint': 'an arrow at the edge points to it',
   'mapkey.marker': 'Your markers',
-  'mapkey.markerHint': 'right-click or press F or Y to place or remove a marker. The minimap points to each one.',
+  'mapkey.markerHint': 'the minimap points to each one',
   'maphint.zoom': 'Zoom',
   'maphint.aim': 'Aim / switch',
   'maphint.pan': 'Pan',

@@ -7,7 +7,7 @@
  * No states: every one (STATES below). `--world`: the picture behind the menus (a still of tools/scene_shots.mjs); black without one.
  * `--query`: the language, the size of the interface, the typeface (0 to 2), a controller in hand, and `new=1` a journey just begun, its pages all but empty.
  * The page is bundled once (a few seconds; `--url` uses a running dev server instead, `--keep` the last bundle) and served from here.
- * `--check` says of each page what runs over its box, what is under 13 px and what is hard to read (under 4.5:1, or 3:1 for large words); `--jobs` how many are taken side by side. Needs Playwright with a Chromium (PLAYWRIGHT_MODULE names another path to it).
+ * `--check` says of each page what runs over its box or is cut off by what holds it, what is under 13 px and what is hard to read (under 4.5:1, or 3:1 for large words); `--jobs` how many are taken side by side. Needs Playwright with a Chromium (PLAYWRIGHT_MODULE names another path to it).
  */
 
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
@@ -83,7 +83,8 @@ const STATES = {
   demo_end: async (l) => { l.g.events.emit('DemoEnded', {}); await l.wait(1700); },
   crash: async (l) => { l.showCrash('lost', 'WebGL context lost while the world was being drawn'); await l.wait(500); },
   map: async (l) => { l.map.show(); await l.chart(); await l.wait(900); },
-  map_key: async (l) => { localStorage.setItem('lovecraft-souls-like/map-key', '1'); l.map.show(); await l.chart(); await l.wait(600); dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyL' })); await l.wait(500); dispatchEvent(new KeyboardEvent('keydown', { code: 'Tab' })); await l.wait(700); },
+  map_sign: async (l) => { l.map.show(); await l.chart(); await l.wait(600); l.press('Tab'); await l.wait(700); },
+  map_key: async (l) => { localStorage.setItem('lovecraft-souls-like/map-key', '1'); l.map.show(); await l.chart(); await l.wait(600); l.press('KeyL'); await l.wait(500); l.press('Tab'); await l.wait(700); },
   console: async (l) => { l.developer(); await l.wait(900); },
   run_card: async (l) => { l.plate(); await l.wait(500); },
   curios: (l) => l.curios(),
@@ -183,6 +184,25 @@ function overruns() {
     const lit = light([r, g, b].map((v, i) => v * share + ground[i] * (1 - share)));
     return (lit + 0.05) / (light(ground) + 0.05);
   };
+  /** What of an element's own words lies past the edge of what holds them, where no scrolling brings it back. */
+  const cutOff = (n) => {
+    const own = [...n.childNodes].filter((c) => c.nodeType === 3 && c.textContent.trim());
+    let holder = n;
+    while (holder && getComputedStyle(holder).overflowY === 'visible') holder = holder === panel ? null : holder.parentElement;
+    if (!own.length || !holder || getComputedStyle(n).visibility !== 'visible') return '';
+    const range = document.createRange();
+    range.setStartBefore(own[0]);
+    range.setEndAfter(own.at(-1));
+    const [words, edge] = [range.getBoundingClientRect(), holder.getBoundingClientRect()];
+    const { fontStyle, fontWeight, fontSize, fontFamily } = getComputedStyle(n); // (`font` whole is empty where the figures are set to line up)
+    dot.font = `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`;
+    const ink = dot.measureText(own.map((c) => c.textContent.trim()).join(' ')); // (a line's box is taller than what is drawn in it)
+    const grown = n.getBoundingClientRect().height / (n.offsetHeight || 1);
+    const over = edge.top - words.top - (ink.fontBoundingBoxAscent - ink.actualBoundingBoxAscent) * grown;
+    const under = words.bottom - edge.bottom - (ink.fontBoundingBoxDescent - ink.actualBoundingBoxDescent) * grown;
+    if (over > 3 && holder.scrollTop < 1) return `at its top by ${Math.round(over)}`;
+    return under > 3 && !['auto', 'scroll'].includes(getComputedStyle(holder).overflowY) ? `at its foot by ${Math.round(under)}` : '';
+  };
   for (const n of panel.querySelectorAll('*')) {
     if (n.closest('svg, canvas') || !n.getClientRects().length) continue;
     const style = getComputedStyle(n);
@@ -190,6 +210,8 @@ function overruns() {
     if (n.scrollWidth > n.clientWidth + 1 && n.clientWidth > 0 && style.display !== 'inline' && !['auto', 'scroll'].includes(style.overflowX) && [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) said.push(`words wider than their box by ${n.scrollWidth - n.clientWidth}: ${what}`);
     const [held, mine] = [n.closest('button, label')?.getBoundingClientRect(), n.getBoundingClientRect()];
     if (held && n.textContent.trim() && (mine.left < held.left - 2 || mine.right > held.right + 2) && [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) said.push(`words past the choice they name, by ${Math.round(Math.max(held.left - mine.left, mine.right - held.right))}: ${what}`);
+    const cut = cutOff(n);
+    if (cut) said.push(`cut off ${cut}: ${what}`);
     const size = parseFloat(style.fontSize);
     const words = [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
     if (size < 12.99 && words) said.push(`${size}px: ${what}`);

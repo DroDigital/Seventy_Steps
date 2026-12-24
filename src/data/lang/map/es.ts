@@ -23,7 +23,7 @@ export const ES_MAP: Readonly<Record<MapKey, string>> = {
   'mapkey.lead': 'La historia lleva aquí',
   'mapkey.leadHint': 'una flecha en el borde lo señala',
   'mapkey.marker': 'Tus marcadores',
-  'mapkey.markerHint': 'haz clic derecho o pulsa F o Y para colocar o quitar un marcador. El minimapa señala cada uno.',
+  'mapkey.markerHint': 'el minimapa señala cada uno',
   'maphint.zoom': 'Zoom',
   'maphint.aim': 'Apuntar / cambiar',
   'maphint.pan': 'Desplazar',

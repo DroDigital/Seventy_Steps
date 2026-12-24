@@ -57,7 +57,7 @@ export const FR: Readonly<Record<Key, string>> = {
   'pause.journal': "Journal",
   'pause.arms': "Armes",
   'pause.achievements': "Succès",
-  'pause.new': 'NOUVEAU',
+  'pause.new': 'À VOIR',
   'pause.quitTitle': "Retour au titre",
   'pause.quitDesktop': "Quitter vers le bureau",
   'set.title': "RÉGLAGES",

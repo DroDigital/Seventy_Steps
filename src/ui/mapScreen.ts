@@ -41,7 +41,8 @@ const ZOOM = [1, 10] as const;
 const PAN = 0.6; // screen widths a second, held
 const ART_MS = 6; // milliseconds a frame for drawing the map's art while the map is open
 const CLEAR_AGAIN = 3000; // ms between the two presses that clear every marker
-const [CARD_REACH, CARD_DEEP] = [390, 430]; // UI pixels from the right and from the top that a sign's card lies over (ui/menuCss.ts)
+/** UI pixels from the right and from the top that a sign's card lies over, and what it lies over in a window lower than `LOW` (ui/menuCss.ts, `@container chart`). */
+const [CARD, CARD_LOW, LOW] = [[390, 430], [300, 270], 620] as const;
 const CLICK_PX = 5; // a press that moves less than this is a click, not a drag
 const FINEST = 2; // canvas pixels to one of the page's, at most
 let px = 1; // on this screen
@@ -161,7 +162,8 @@ export function createMapScreen(g: Game, painter: MapPainter, go: (words: string
     canvas.style.cursor = drag ? 'grabbing' : hover ? 'pointer' : 'grab';
     if (hover && hover !== target) drawRing(ctx, view, hover, false, false, now, k);
     if (target) drawRing(ctx, view, target, true, !!barOf(target), now, k);
-    if (target) card?.aside(screenX(view, target.x) > view.w - CARD_REACH * k && screenY(view, target.z) < CARD_DEEP * k); // (never over the sign it is of)
+    const [reach, deep] = view.h / k > LOW ? CARD : CARD_LOW;
+    if (target) card?.aside(screenX(view, target.x) > view.w - reach * k && screenY(view, target.z) < deep * k); // (never over the sign it is of)
     drawCompass(ctx, view.w - 62 * k, 74 * k, 30 * k);
     if (pad) drawCrosshair(ctx, view.aim.x, view.aim.y, 9 * k);
     const tip = !pad && pointer && !drag ? markAt(marks, pointer.x, pointer.y, 4 * k) : null;

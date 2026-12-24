@@ -23,7 +23,7 @@ export const FR_MAP: Readonly<Record<MapKey, string>> = {
   'mapkey.lead': 'L’histoire mène ici',
   'mapkey.leadHint': 'une flèche au bord la désigne',
   'mapkey.marker': 'Vos repères',
-  'mapkey.markerHint': 'clic droit, F ou Y pour poser ou retirer un repère. La minicarte les indique tous.',
+  'mapkey.markerHint': 'la mini-carte les indique tous',
   'maphint.zoom': 'Zoom',
   'maphint.aim': 'Viser / changer',
   'maphint.pan': 'Déplacer',

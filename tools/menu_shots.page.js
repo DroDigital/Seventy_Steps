@@ -2,7 +2,7 @@
 // investigator halfway through the dream. No 3D renderer: a menu costs a second, where the game itself costs a minute.
 import { loadFonts } from '/src/ui/fonts.ts';
 import { setLocale, story, t } from '/src/core/i18n.ts';
-import { useDevice } from '/src/core/device.ts';
+import { deviceInUse, useDevice } from '/src/core/device.ts';
 import { createShell } from '/src/ui/shell.ts';
 import { createWorldGame } from '/src/systems/game.ts';
 import { saveGame, snapshot, slotKey } from '/src/systems/save.ts';
@@ -133,7 +133,9 @@ export async function startLab() {
   const focus = async (want, ms = 260) => { const b = find(want); if (!b) throw new Error(`no choice "${want}" to focus among: ${choices().map((c) => c.textContent).join(' | ').slice(0, 600)}`); b.focus(); await wait(ms); };
   const chart = async () => { for (let i = 0; i < 10; i++) { await wait(120); workArt(30000); } }; // the map's sheets, drawn whole (each is asked for as a frame of the map is first drawn)
   const tab = async (n, ms = 420) => { [...panel().querySelectorAll('.tab')][n].click(); await wait(ms); };
-  const esc = () => dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true }));
+  /** A key pressed by the lab, which leaves the device in hand what it was: a page asked for with `pad=1` keeps the pad's buttons. */
+  const press = (code, key = code) => { const held = deviceInUse(); dispatchEvent(new KeyboardEvent('keydown', { code, key, bubbles: true })); useDevice(held); };
+  const esc = () => press('Escape');
   const title = (ms = 1900) => {
     showTitle({ slots: () => slotLines(shell.store), active: 1, useSlot: go, settings: shell.settings, change: shell.change, saveKeys: shell.saveKeys, byItself: Promise.resolve(), open: () => { document.getElementById('world').style.display = 'none'; shell.veil.haunt?.(true); }, start: go });
     return wait(ms);
@@ -187,5 +189,5 @@ export async function startLab() {
     card.style.cssText = 'position:fixed;inset:0;margin:auto;height:100%;width:auto;z-index:60;image-rendering:auto';
     document.body.append(card);
   };
-  return { story, t, developer, plate, curios, chart, g, shell, sign, pause, dialogue, finds, ending, map, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
+  return { story, t, developer, plate, curios, chart, press, g, shell, sign, pause, dialogue, finds, ending, map, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
 }

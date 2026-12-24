@@ -23,7 +23,7 @@ export const DE_MAP: Readonly<Record<MapKey, string>> = {
   'mapkey.lead': 'Hierhin führt es',
   'mapkey.leadHint': 'ein Pfeil am Rand zeigt darauf',
   'mapkey.marker': 'Eure Markierungen',
-  'mapkey.markerHint': 'Rechtsklick, F oder Y setzt oder entfernt eine Markierung. Die Minikarte weist auf jede Markierung.',
+  'mapkey.markerHint': 'die Minikarte weist auf jede',
   'maphint.zoom': 'Zoom',
   'maphint.aim': 'Zielen / wechseln',
   'maphint.pan': 'Verschieben',

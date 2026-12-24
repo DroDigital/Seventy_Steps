@@ -203,10 +203,12 @@ A new page gets a state in `tools/menu_shots.mjs` and is photographed with `--ch
 
 **How it was checked.**
 
-- **Photographed and measured** (`tools/menu_shots.mjs --check`, 59 states): every page in English, German, French and Spanish, each at the
-  usual text size and at ×1.5, at 1280×720; and every page at 960×540 with a controller in hand, at 1920×1080 with reduced motion, in each of
-  the two other typefaces and for a journey just begun. Nothing runs over its box, past its panel or out of the choice that holds it; no
-  words are under 13 px of a window 720 tall, and none under 4.5:1 (3:1 from 24 px).
+- **Photographed and measured** (`tools/menu_shots.mjs --check`, 60 states): every page in English, German, French and Spanish, each at the
+  usual text size and at ×1.5, at 1280×720; and every page with a controller in hand at 960×540, there also at ×1.5, and at the Steam Deck's
+  1280×800 with its larger text; at 1920×1080 with reduced motion, in each of the two other typefaces and for a journey just begun. Nothing
+  runs over its box, past its panel or out of the choice that holds it, and nothing is cut off where no scrolling brings it back; no words
+  are under 13 px of a window 720 tall, and none under 4.5:1 (3:1 from 24 px). In the smallest window with the largest text (960×540 at ×1.5)
+  an ending's choices and a long letter are a little taller than the screen and turn; each way on stays in sight.
 - **Looked through by eye**, which finds what a measure does not: a name's one word on a second line, a list that fades with nothing after
   it, a picture too large for its place, two figures of the same thing that differ.
 - **Played** by the keys alone in the running game: the pause menu, journal, settings and map open, turn and close; E and Q turn tabs, and
