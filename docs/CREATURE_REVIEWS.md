@@ -5097,6 +5097,8 @@ in what each is, but five are cut down to what a body 18 m tall can do in a ring
 | `shub_womb` · 0/1 | 34/54/1 · 20–104.21 | pull 2.6 m/s to 123.16 | **Reshape.** The underside of her opens, dark, and the leaves go in. Pick and pull 9.47–32.21, the ring. |
 | `shub_womb_burst` · link | 20/6/44 · — | burst all round, 12.93 | **Keep.** It closes: “All-Mother”. |
 
+**As built** (2026-12-24, Phase 20b): the table as accepted, to the frame. Her health, poise and damage are not changed.
+
 ## 78. The Ancient Ones
 
 [Body and shots](creature_models/ancient_ones.md) · phase two below 50% HP · it never leaves its pedestal

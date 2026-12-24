@@ -657,3 +657,6 @@ New work adds its line here, not to CLAUDE.md.
 - 2026-12-24, Phase 20a, the Other Gods: the shapes in the dark round a horror's place, `data/darkDancers.ts` (a row for each) and
   `render/darkDancers.ts` (tests/darkDancers.test.ts); its model `tools/creatures/creatures/other_gods*.py`, its fight tests/otherGods.test.ts,
   its sheet `docs/creature_models/other_gods.md`.
+- 2026-12-24, Phase 20b, Shub-Niggurath: her model `tools/creatures/creatures/shub_niggurath*.py` (`_pieces` cuts what Tripo made, `_whole` lays it,
+  `_rig`, `_pose` the bones and how the ropes, roots and legs are solved, `_weather` how a cloud moves, `_clips`, `_blows`, `_fall`, `_veil` her vapour,
+  `_paint`), her fight tests/shubNiggurath.test.ts, her sheet `docs/creature_models/shub_niggurath.md`.

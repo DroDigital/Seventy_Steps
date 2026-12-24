@@ -5700,3 +5700,25 @@ checked against the stories' texts at hplovecraft.com.
 - **Its phase holds its next blow for 156 frames and breaks off the one it is in**, so the stop is seen.
 - **No new recordings**: its feet, paws and breath are sets already in the game; the one voice kept is Barzai's shriek.
 - `docs/BALANCE.md` is not rewritten: the audit runs once after the list.
+### Phase 20b: Shub-Niggurath, built (2026-12-24)
+
+- **A colossus is measured by its own height from 18 m, not 30** (`COLOSSAL`, selfhit.py): she is ten men high, and a finger's breadth on her is
+  nothing to be seen. The limits are the same, brought up to her size.
+- **Her cloud, belly, womb, horns, hanging roots and mouths (their beards) are loose parts** (`LOOSE_PARTS`), and only her legs, hoofs, ropes and vapour are
+  measured against (`LOOSE_LEFT`, as Hastur's robe): what passes into matted hair and cloud is lost in it (the author's rule of 2026-12-19).
+- **The horns are cloud and hair**, one generated curl laid twice, not bone: they are horns from far off and weather from near.
+- **Her ropes and roots are solved, not keyed joint by joint** (`_pose.rope`, `hanging`): each lies along a line through a few places, and what is
+  too long for its height lies on the ground.
+- **Both halves of the fight have clips of their own** (`@1`): from half her life she hangs lower and wider, and the womb is near the leaves.
+- **A new vapour, `soot`** (`formTuning.ts`): slow and black off the tops of her banks, lit by nothing.
+- **New recordings, made with ElevenLabs**: no goat was among the game's. One near goat, others further in, a hoof on wet leaf, her young turned
+  over under the hide. The whale and the slime stay; the troll goes. Nobody has yet listened to them in play.
+- **Her phase holds her next blow for 156 frames and breaks off the one she is in** (`settles`, `breaksOff`), so the quiet is kept.
+- **The first three links of each rope belong with the hanging roots** (`ROPE_ROOTS`): they come out of her hair beside a hip, and were the only
+  places where a rope and a leg passed into each other. The rest of each rope is held to the gate, goes round outside of her legs, and passes it.
+- **A rope's line is taken between the frames just before and after** (`NEAR`, `_loosened`): laid frame by frame it could snap from one way
+  round to another. The sweep's hit and the ropes go round together (`LEAD`).
+- **The vapour has no hem**: each bank fades downward as well as up, or it hangs over her like a tent when it lifts.
+- **She is solid to her rim** (`SOLID` in tests/hurtShapes.test.ts, with Hastur), now to a hand's breadth (0.15 m), and what stands over a
+  colossus's capsule is no longer held to a sprite's frames, which it has not (tests/creatureModels.test.ts).
+- Her power is not changed; `docs/BALANCE.md` is not rewritten: the audit runs once after the list.
