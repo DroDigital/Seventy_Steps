@@ -318,7 +318,7 @@ export function buildAlert(): AlertModel {
     root.add(mesh);
     return mesh;
   };
-  const metal = createWorldMaterial({ texture: 'cloth', seed: 8, neutralCloth: true, vary: 0.2, vertexColors: true });
+  const metal = createWorldMaterial({ texture: 'cloth', finish: 'metal', seed: 8, neutralCloth: true, vary: 0.2, vertexColors: true }); // (as every other iron thing: propMeshes.ts `metal`)
   add(joined(stuff.paint), createWorldMaterial({ texture: 'cloth', seed: 5, uvScale: [0.5, 0.5], neutralCloth: true, vary: 0.35, vertexColors: true }), 'hull');
   add(joined(stuff.wood), createWorldMaterial({ texture: 'wood', uvScale: [0.5, 0.5], vertexColors: true }), 'wood');
   add(joined(stuff.iron), metal, 'iron');

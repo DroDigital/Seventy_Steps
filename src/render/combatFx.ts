@@ -1,6 +1,6 @@
 /**
  * Combat's particles (render only): blood and ichor where blows land, sparks off a guard or a
- * parry, dust where the investigator dives into a roll and comes up out of it, muzzle smoke, the
+ * parry, what the investigator's dodges kick up off the ground, muzzle smoke, the
  * Reagent's green glow, and the dust of the fallen. A creature winding up a grab (no guard stops it)
  * flares crimson about the head; a hallucination struck comes apart into dark smoke and violet motes
  * (playtest round 7). Driven by game events and the actors' moves.
@@ -8,10 +8,14 @@
 
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
+import { STEPS } from '../data/bodyTuning';
 import { moveDef } from '../systems/actions';
 import type { Game } from '../systems/components';
+import { groundAt } from '../world/groundKind';
+import { tumblePuffs } from './footPuffs';
 import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Particles } from './particles';
+import { wetness } from './wetness';
 import { woundPoint } from './wound';
 
 export interface CombatFx {
@@ -46,8 +50,13 @@ export function createCombatFx(g: Game, fx: Particles, muzzle: () => V3 | null =
   const dust = (at: V3, n: number, spread: number, size = 0.35): void => {
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + rand(0, 0.5);
-      fx.spawn({ x: at.x, y: at.y + 0.1, z: at.z, vx: Math.cos(a) * spread, vy: rand(0.2, 0.6), vz: Math.sin(a) * spread, life: rand(0.5, 0.9), size, grow: 2.2, color: DUST, alpha: 0.6, drag: 3 });
+      const r = size * rand(0.5, 1.2); // (2026-12-24: from about it: all from one point they stood there as a solid disc)
+      fx.spawn({ x: at.x + Math.cos(a) * r, y: at.y + 0.1, z: at.z + Math.sin(a) * r, vx: Math.cos(a) * spread, vy: rand(0.2, 0.6), vz: Math.sin(a) * spread, life: rand(0.5, 0.9), size, grow: 2.2, color: DUST, alpha: 0.45, drag: 3, shape: 'wisp' });
     }
+  };
+  /** A dodge's own: `n` bits of the ground it goes over. */
+  const kick = (at: V3, n: number): void => {
+    for (const s of tumblePuffs(at, groundAt(g, at.x, at.y, at.z), n, wetness.value, Math.random)) fx.spawn(s);
   };
 
   g.events.on('Hit', (e) => {
@@ -122,7 +131,7 @@ export function createCombatFx(g: Game, fx: Particles, muzzle: () => V3 | null =
     for (const id of winding.keys()) if (!c.actor.has(id)) winding.delete(id);
   };
 
-  let rolling = false;
+  let was: string | null = null;
   let landed = false;
   return {
     update() {
@@ -134,14 +143,17 @@ export function createCombatFx(g: Game, fx: Particles, muzzle: () => V3 | null =
       const p = pos(g.player.id);
       if (!a || !p) return;
       const roll = a.move === 'roll';
-      if (roll && !rolling) dust(p, 8, 1.2); // the dive
+      if (a.move !== was) {
+        if (roll) kick(p, STEPS.tumble.dive);
+        else if (a.move === 'backstep') kick(p, STEPS.tumble.back);
+      }
       const mo = a.moves.roll?.motion;
       if (roll && !landed && mo && a.frame >= mo.window[0] + 0.8 * (mo.window[1] - mo.window[0])) { // as the tumble comes round
-        dust(p, 10, 1.6); // coming up out of it
+        kick(p, STEPS.tumble.land); // coming up out of it
         landed = true;
       }
       if (!roll) landed = false;
-      rolling = roll;
+      was = a.move;
     },
   };
 }

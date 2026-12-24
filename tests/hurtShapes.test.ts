@@ -158,7 +158,7 @@ describe('the baked shape is the model, posed', () => {
       expect(wide, `${id}: a radius off its model's`).toBeLessThan(0.001);
       expect(worst, `${id}: ${worst.toFixed(3)} m off its model`).toBeLessThanOrEqual(d.tol * 1.5); // (the bake holds every half frame; between two the bones turn and the stored ends go straight: 3 cm in all for a body up to two metres)
     }
-  });
+  }, 120_000);
 
   it('a standing body is where its idle mostly has it: three quarters of the idle lies within a tenth of a metre of it (in proportion for a tall body)', () => {
     for (const id of shaped) {

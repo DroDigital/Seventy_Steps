@@ -51,6 +51,8 @@ import { createSkyLife } from './skyLife';
 import { createWatchers } from './watchers';
 import { createDragTentacle } from './dragTentacle';
 import { createSplashFx } from './splashFx';
+import { createWading } from './wading';
+import { worldUniforms } from './worldMaterial';
 import { createTentacles } from './tentacles';
 import { createWayFx } from './wayFx';
 import { createVigilMarks } from './vigilMarks';
@@ -101,6 +103,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const deep = createTentacles(scene, g, parts.particles, audio); // round 30: now and then, far out, a tentacle in the water
   const drag = createDragTentacle(scene, g, parts.particles); // round 55: the one that takes hold of the investigator in the water...
   const splash = createSplashFx(g, parts.particles); // ...and what the water throws up as they go in
+  const wading = createWading(g); // 2026-12-23: and the rings of a body that wades, in any water
   const doors = createDoors(scene, g, audio); // round 27: a door in each doorway that has one
   const shortcuts = createShortcutViews(scene, g, audio); // round 127: the barred doors of the shortcuts
   createLurkFx(g, parts.particles, audio); // round 127: an ambush sprung, a body landing off a ledge
@@ -160,6 +163,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       deep.update(camera, time, !outside);
       drag.update(time, alpha);
       splash.update(time);
+      wading.update(camera.position, time, worldUniforms.uTime.value as number);
       fog.update(camera, time, !g.overworld);
       demoMist?.update(camera, time, !outside);
       doors.update(camera, time, !g.overworld);

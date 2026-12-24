@@ -9,17 +9,20 @@ import { POI_KINDS, POIS, hoardName, poiKey, poisOf, type PoiDef } from '../src/
 import { LANDLESS, REGIONS } from '../src/data/regions';
 import { ENTITIES, getEntity } from '../src/data/registry';
 import { START_SIGN } from '../src/data/sites';
-import { POI } from '../src/data/tuning';
+import { POI, WORLD } from '../src/data/tuning';
+import { spawnCreature } from '../src/systems/creatures';
 import { explore } from '../src/systems/exploration';
 import { createWorldGame } from '../src/systems/game';
 import { poiMark, reachOf } from '../src/systems/pois';
 import { parseSave, snapshot } from '../src/systems/save';
+import { chunkContent } from '../src/world/chunks';
 import { CELLS, mazeWalls, planPois } from '../src/world/poiPlan';
 import { allPoiSites, poiSitesOf } from '../src/world/poiSites';
 import { FIRST_HOUR, gentle, groundOf } from '../src/world/planSpawns';
 import { worldLayout } from '../src/world/placements';
 import { regionPlan } from '../src/world/regionPlan';
-import { regionRect } from '../src/world/worldMap';
+import { ground, standable, surface } from '../src/world/terrain';
+import { chunkOf, realmAt, regionAt, regionRect } from '../src/world/worldMap';
 import { goTo, record, run } from './worldHelpers';
 
 const ANOMALY_HUES = ['magenta', 'purple', 'green', 'bone'];
@@ -72,6 +75,8 @@ describe('the points of interest: what is written', () => {
   });
 });
 
+const byTheSea = (s: { def: PoiDef }): boolean => 'near' in s.def.at && s.def.at.as === 'shore';
+
 describe('the points of interest: where they stand', () => {
   const sites = allPoiSites();
 
@@ -80,12 +85,46 @@ describe('the points of interest: where they stand', () => {
     for (const s of sites) {
       const region = REGIONS.find((r) => r.id === s.def.region)!;
       const rc = regionRect(region);
-      expect(s.x > rc.x0 && s.x < rc.x1 && s.z > rc.z0 && s.z < rc.z1, s.def.id).toBe(true);
+      if (byTheSea(s)) expect(realmAt(s.x, s.z)?.id, s.def.id).toBe(region.id); // (its coast goes on past its border: 2026-12-23)
+      else expect(s.x > rc.x0 && s.x < rc.x1 && s.z > rc.z0 && s.z < rc.z1, s.def.id).toBe(true);
       if (s.def.hoard) expect(s.chest, `${s.def.id}'s chest`).not.toBeNull();
       if (s.chest) expect(Math.hypot(s.chest.x - s.x, s.chest.z - s.z), `${s.def.id}'s chest is at its heart`).toBeLessThan(s.r + 8);
       const guard = [...regionPlan(region).spawns.values()].flat().filter((x) => x.id.startsWith(`poi:${s.def.id}:`));
       expect(guard.length, `${s.def.id}'s guard`).toBe(s.def.foes?.n ?? 0);
       for (const f of guard) expect(Math.hypot(f.at.x - s.x, f.at.z - s.z), f.id).toBeLessThan(s.r + 12);
+    }
+  });
+
+  it('a secret by the sea is down at the water, with its chest and its guard about it on the strand', () => {
+    const shores = sites.filter(byTheSea);
+    expect(shores.map((s) => s.def.id).sort()).toEqual(['dream_ib_shore', 'innsmouth_devil_reef', 'innsmouth_slip', 'rlyeh_landing']);
+    for (const s of shores) {
+      const h = ground(s.x, s.z) - WORLD.seaLevel;
+      expect(h, `${s.def.id} over the sea`).toBeGreaterThan(0.5);
+      expect(h, `${s.def.id} over the sea`).toBeLessThan(2.5);
+      let sea = Infinity;
+      for (let d = 1; d < 40 && sea === Infinity; d++) for (let k = 0; k < 24; k++) if (surface(s.x + Math.sin(k * 0.2618) * d, s.z + Math.cos(k * 0.2618) * d) < WORLD.seaLevel) sea = d;
+      expect(sea, `${s.def.id}: metres to the water`).toBeLessThan(10);
+      const [chunk, posts] = [chunkContent(chunkOf(s.x), chunkOf(s.z)), regionPlan(REGIONS.find((r) => r.id === s.def.region)!).spawns];
+      expect(chunk.region?.id ?? chunk.coast?.id, s.def.id).toBe(s.def.region);
+      for (const f of [...posts.values()].flat().filter((x) => x.id.startsWith(`poi:${s.def.id}:`))) {
+        expect(standable(f.at.x, f.at.z), `${f.id} stands`).toBe(true);
+        expect(chunkContent(chunkOf(f.at.x), chunkOf(f.at.z)).spawns.some((x) => x.id === f.id), `${f.id} is posted in the chunk it stands in`).toBe(true);
+      }
+      if (s.chest) expect(standable(s.chest.x, s.chest.z), `${s.def.id}'s chest`).toBe(true);
+      for (const p of chunk.props) if (s.chest) expect(Math.hypot(p.x - s.chest.x, p.z - s.chest.z), `${s.def.id}: a ${p.kind} on its chest`).toBeGreaterThan(p.kind === 'rock' ? p.w : 0.5);
+    }
+  });
+
+  it('a guard out on the strand is as strong as its realm makes it, on every journey', () => {
+    const s = sites.find((x) => x.def.id === 'dream_ib_shore')!;
+    const post = [...regionPlan(REGIONS.find((r) => r.id === 'dreamlands')!).spawns.values()].flat().find((f) => f.id.startsWith('poi:dream_ib_shore:') && !regionAt(f.at.x, f.at.z))!;
+    const rc = regionRect(REGIONS.find((r) => r.id === s.def.region)!);
+    for (const cycle of [0, 2]) {
+      const g = createWorldGame();
+      g.player.cycle = cycle;
+      const [out, within] = [{ x: post.at.x, z: post.at.z }, { x: rc.x0 + 40, z: post.at.z }].map((at) => g.ecs.c.health.get(spawnCreature(g, post.entity, { ...at, yaw: 0 })!)!.max);
+      expect(out, `journey ${cycle + 1}`).toBe(within);
     }
   });
 
@@ -96,9 +135,10 @@ describe('the points of interest: where they stand', () => {
       const mine = poiSitesOf(r.id);
       const posts = [...plan.spawns.values()].flat();
       for (const s of mine) {
-        if (s.chest) expect(base.clear(s.chest.x, s.chest.z), `${s.def.id}'s chest`).toBe(true);
+        const clear = byTheSea(s) ? base.ashore : base.clear;
+        if (s.chest) expect(clear(s.chest.x, s.chest.z), `${s.def.id}'s chest`).toBe(true);
         for (const f of posts.filter((x) => x.id.startsWith(`poi:${s.def.id}:`))) {
-          expect(base.clear(f.at.x, f.at.z), f.id).toBe(true);
+          expect(clear(f.at.x, f.at.z), f.id).toBe(true);
           for (const o of posts) if (o !== f) expect(Math.hypot(o.at.x - f.at.x, o.at.z - f.at.z), `${f.id} with ${o.id}`).toBeGreaterThan(1.2);
         }
       }

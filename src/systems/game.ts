@@ -56,6 +56,7 @@ import { registerTally, tallySystem } from './tally';
 import { overheardSystem } from './overheard';
 import { registerRoomWords, roomWordsSystem } from './roomWords';
 import { registerPeace, peaceSystem } from './peace';
+import { noSalts } from './salts';
 import { registerPerception } from './perception';
 import { playerControl } from './playerControl';
 import { npcSystem, spawnNpcs } from './npcs';
@@ -81,6 +82,7 @@ import { easeSeaChop } from './seaChop';
 import { weatherSystem } from './weather';
 import { refreshSeals, registerSeals, sealSystem } from './seals';
 import { createReality, realitySystem, registerReality } from './reality';
+import { keptLampSystem } from './keptLamps';
 import { reagentSystem, registerReagent } from './reagent';
 import { ALERT } from '../data/alertTuning';
 import { registerAlert } from './signatures/alert';
@@ -120,7 +122,7 @@ function baseGame(world: CollisionWorld, spawn: Place, seed: number): Game {
     ecs,
     world,
     events: createEventBus<GameEvents>(),
-    player: { id, mount: createMountState(), buffer: createBuffer(), dodgeHeld: -1, sprinting: false, blockHeld: false, blockRaised: false, echoes: 0, levels: { vigour: 0, endurance: 0, might: 0 }, arms: ['cane'], weapon: 'cane', stones: 0, shards: 0, reinforced: unreinforced(), checkpoint: { ...spawn }, laudanum: LAUDANUM.doses, reagent: REAGENT.doses, reagentMax: REAGENT.doses, oil: 0, ammo: GUN.chamber, rounds: GUN.start, gun: 0, difficulty: DEFAULT_DIFFICULTY, cycle: 0, steady: 0, mended: 0, escape: 0, listening: null, glance: false, kneeling: null, falling: null, ask: false, rising: null, fogPass: null, gatePass: null, peace: null },
+    player: { id, mount: createMountState(), buffer: createBuffer(), dodgeHeld: -1, sprinting: false, runLatched: false, blockHeld: false, blockRaised: false, echoes: 0, levels: { vigour: 0, endurance: 0, might: 0 }, arms: ['cane'], weapon: 'cane', stones: 0, shards: 0, reinforced: unreinforced(), checkpoint: { ...spawn }, laudanum: LAUDANUM.doses, reagent: REAGENT.doses, reagentMax: REAGENT.doses, oil: 0, salts: noSalts(), salt: null, flask: null, ammo: GUN.chamber, rounds: GUN.start, gun: 0, difficulty: DEFAULT_DIFFICULTY, cycle: 0, steady: 0, mended: 0, escape: 0, listening: null, glance: false, kneeling: null, falling: null, ask: false, rising: null, fogPass: null, gatePass: null, peace: null },
     mind: createMind(),
     camera: createCameraRig(spawn.yaw),
     lock: { target: null, unseen: 0 },
@@ -282,6 +284,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   gunSystem(g);
   fightSystem(g);
   realitySystem(g);
+  keptLampSystem(g); // 2026-12-14: the lamp left at a light-bound horror's middle stands solid
   lockSystem(g);
   cameraSystem(g, input.lookX, input.lookY, dt);
   insightSystem(g);

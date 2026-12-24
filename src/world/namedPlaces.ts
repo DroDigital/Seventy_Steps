@@ -13,7 +13,7 @@ import { POIS, poisOf } from '../data/pois';
 import { REGIONS } from '../data/regions';
 import type { FeatureKind } from './features';
 import { regionPlan } from './regionPlan';
-import { regionAt } from './worldMap';
+import { realmAt } from './worldMap';
 
 export interface NamedPlace extends XZ {
   id: string; // region:index, or region:c:<civic> for a town's named building (2026-11-28)
@@ -77,7 +77,7 @@ export function placesOf(region: string): readonly NamedPlace[] {
 
 /** The named place the investigator stands in at (x, z), if any. */
 export function placeAt(x: number, z: number): NamedPlace | null {
-  const region = regionAt(x, z);
+  const region = realmAt(x, z);
   if (!region) return null;
   for (const p of placesOf(region.id)) if (Math.hypot(p.x - x, p.z - z) <= p.r) return p;
   return null;

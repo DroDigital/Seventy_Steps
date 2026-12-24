@@ -11,7 +11,7 @@ import type { Entity } from '../core/ecs';
 import { dist3, distXZ } from '../core/geom';
 import { LORE, PLAYER, REAGENT, SANITY, SIM, UPGRADES, type UpgradeId } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
-import { isAbsent, isConcealed, isSheltered, isUnseen, type Game, type GameEvents } from './components';
+import { isAbsent, isConcealed, isSheltered, isUnseen, type Game, type GameEvents, type Tome } from './components';
 import { aimPoint, playerEye, viewAngle } from './lockOn';
 import { giveStones, takeUp } from './arms';
 import { grantKeepsake, oilCarry } from './keepsakes';
@@ -68,11 +68,11 @@ export function insightSystem(g: Game): void {
     if (t.rounds && !takeRounds(g, t)) continue; // more than they can carry: it lies where it is
     if (t.oil !== undefined) { // lamp oil: taken whole when the pockets hold all of it, else left where it lies (round 106)
       if (!takeOil(g, t)) continue;
-      g.ecs.despawn(id);
+      takeAway(g, id, t);
       g.overworld?.read.add(t.name); // taken for good
       continue;
     }
-    g.ecs.despawn(id);
+    takeAway(g, id, t);
     if (t.keep) {
       grantKeepsake(g, t.keep);
       g.overworld?.read.add(t.name); // taken for good
@@ -162,6 +162,14 @@ function takeOil(g: Game, t: { oil?: number; warned?: number }): boolean {
     g.events.emit('Notice', { text: tr('n.oilFull') });
   }
   return false;
+}
+
+/** Takes a find off the ground; a thing of the loot (not a tome or a note) says so as it goes, for its picture to be drawn in (render/lootTake.ts; 2026-12-10). */
+function takeAway(g: Game, id: Entity, t: Tome): void {
+  const at = g.ecs.c.transform.get(id);
+  const loot = !!(t.keep || t.weapon || t.rounds || t.echoes || t.vial || t.oil !== undefined);
+  if (loot && at) g.events.emit('Taken', { model: g.ecs.c.model.get(id) ?? '', at: { ...at.pos }, yaw: at.yaw, echoes: t.echoes });
+  g.ecs.despawn(id);
 }
 
 /** A box of cartridges taken up if all its rounds can be carried; else it stays, and says so now and then. */

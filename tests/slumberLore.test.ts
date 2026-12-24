@@ -66,7 +66,7 @@ describe('the Stairs of Slumber as the tale has them (round 122)', () => {
   });
 
   it('the light slumber is the priests\' Egyptian temple, the deeper slumber bare, and its last reach overgrown by the enchanted wood', () => {
-    expect(lookOf('slumber', 'dream', 'dream')).toMatchObject({ pillar: 'lotus', frieze: 'stars', roof: 'coffers' });
+    expect(lookOf('slumber', 'dream', 'dream')).toMatchObject({ pillar: 'lotus', frieze: 'none', roof: 'coffers' });
     expect(roomSetProps('slumber/threshold', room('threshold'), d.parts).filter((p) => p.set?.id === 'sphinx')).toHaveLength(2);
     expect(lookOf('slumber', 'dreamdeep', 'dream')).toMatchObject({ frieze: 'none' });
     const wood = lookOf('slumber', 'dreamabyss', 'dream');

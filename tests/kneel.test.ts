@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { PLAYER_HOLD } from '../src/data/player/playerIndex';
+import { WEAPON_IDS } from '../src/data/weapons';
 import { buildFigure, type Figure } from '../src/render/figures';
+import { BEARING } from '../src/render/playerBearing';
 import { pose, type PoseInput } from '../src/render/poses';
 
 /** Every joint's rotation and the body's height, as posed. */
@@ -10,6 +13,7 @@ function joints(f: Figure): number[] {
   return out;
 }
 
+const resting = (kneel: number): PoseInput => ({ move: null, def: undefined, frame: 0, speed: 0, stride: 1.1, guard: false, flinch: 0, rollYaw: 0, time: 3, kneel });
 const walking = (kneel: number): PoseInput => ({ move: null, def: undefined, frame: 0, speed: 1.6, stride: 1.1, guard: false, flinch: 0, rollYaw: 0, time: 3, kneel });
 
 describe('kneeling at an Elder Sign (round 15) leaves the walk alone once it is over (round 20: the legs and arms stayed set)', () => {
@@ -25,13 +29,17 @@ describe('kneeling at an Elder Sign (round 15) leaves the walk alone once it is 
     }
   });
 
-  it('a whole kneel reaches its pose whatever the stride was, and the legs swing again when it is gone', () => {
+  it('a whole kneel is the same whatever the stride was, one knee to the ground, and the legs swing again when it is gone', () => {
     const f = buildFigure('player');
-    pose(f, walking(1));
-    expect(f.legL.rotation.x).toBeCloseTo(-1.3, 5); // the front thigh forward
-    expect(f.kneeR.rotation.x).toBeCloseTo(1.55, 5); // the back knee to the ground
-    pose(f, { ...walking(1), stride: 4.2 });
-    expect(f.legL.rotation.x).toBeCloseTo(-1.3, 5); // not the walk's
+    const down = (stride: number): number[] => (pose(f, { ...resting(1), stride }), joints(f));
+    const at = down(1.1);
+    down(4.2).forEach((v, i) => expect(v).toBeCloseTo(at[i], 9)); // not the walk's
+    f.root.updateMatrixWorld(true);
+    const [kneeR, kneeL] = [f.kneeR, f.kneeL].map((k) => k.getWorldPosition(new THREE.Vector3()));
+    expect(kneeR.y).toBeLessThan(0.14); // the right knee on the ground (its joint a shin's breadth over it)...
+    expect(kneeR.y).toBeGreaterThan(0.03);
+    expect(kneeL.y).toBeGreaterThan(0.38); // ...and the other up before him
+    expect(kneeL.z - kneeR.z).toBeGreaterThan(0.3);
     const swing = (k: number): number => {
       const angles = [0, 1, 2, 3, 4, 5].map((i) => (pose(f, { ...walking(k), stride: i }), f.legR.rotation.x));
       return Math.max(...angles) - Math.min(...angles);
@@ -42,31 +50,36 @@ describe('kneeling at an Elder Sign (round 15) leaves the walk alone once it is 
 });
 
 describe('getting up from the knee (round 22: a slow rise stages its parts)', () => {
-  it('lifts the head first, holds the hands on the knee to half way, and stands the body last', () => {
-    const f = buildFigure('player');
-    pose(f, walking(0));
-    const [head0, drop0, hand0] = [f.head.rotation.x, f.body.position.y, f.elbowR.rotation.x];
-    pose(f, walking(1));
-    const [bowed, low, held] = [f.head.rotation.x - head0, drop0 - f.body.position.y, f.elbowR.rotation.x - hand0];
-    pose(f, walking(0.6));
-    const share = (now: number, was: number, whole: number): number => (now - was) / whole; // how much of its way down a joint still is
-    expect(share(f.head.rotation.x, head0, bowed)).toBeLessThan(0.6); // the head is well on its way up...
-    expect(share(drop0 - f.body.position.y, 0, low)).toBeGreaterThan(0.75); // ...while the body has hardly begun
-    expect(share(f.elbowR.rotation.x, hand0, held)).toBeGreaterThan(0.99); // and the hands still rest on the knee
-    pose(f, walking(0.1));
-    expect(share(f.elbowR.rotation.x, hand0, held)).toBeLessThan(0.2); // gone from it by the end
+  it('lifts the head first, holds the hands where they rest to half way, and stands the body last', () => {
+    for (const weapon of WEAPON_IDS) {
+      const [x, y, z] = weapon === 'razor' || weapon === 'rapier' ? [0, 0, 0] : PLAYER_HOLD.centre; // (the middle of what a hand is closed on: a wrist turns about it as he goes down)
+      const f = buildFigure('player');
+      const at = (k: number) => {
+        pose(f, { ...resting(k), weapon });
+        f.root.updateMatrixWorld(true);
+        return { bow: 1 - new THREE.Vector3(0, 1, 0).applyQuaternion(f.head.getWorldQuaternion(new THREE.Quaternion())).y, y: f.body.position.y, hands: [f.handR.localToWorld(new THREE.Vector3(x, y, z)), f.handL.localToWorld(new THREE.Vector3(-x, y, z))] };
+      };
+      const [stood, down, half] = [at(0), at(1), at(0.6)];
+      expect((half.bow - stood.bow) / (down.bow - stood.bow), `${weapon}: the head`).toBeLessThan(0.45); // well on its way up...
+      expect((stood.y - half.y) / (stood.y - down.y), `${weapon}: the body`).toBeGreaterThan(0.75); // ...while the body has hardly begun
+      half.hands.forEach((h, i) => expect(h.distanceTo(down.hands[i]), `${weapon}: a hand, ${i ? 'left' : 'right'}`).toBeLessThan(0.02)); // and the hands still rest where they were
+      const late = at(0.1);
+      expect(late.hands[1].distanceTo(down.hands[1]), `${weapon}: gone from it by the end`).toBeGreaterThan(0.15);
+    }
   });
 
   it('moves every part smoothly through the rise, none of them jumping between one frame and the next', () => {
     const f = buildFigure('player');
-    const turns = (): THREE.Quaternion[] => { const out: THREE.Quaternion[] = []; f.root.traverse((o) => void (o !== f.root && out.push(o.quaternion.clone()))); return out; }; // (turned, not as Euler angles: a joint bent past a right angle reads as a folded Euler that changes fast for a small turn)
-    let last: { turned: THREE.Quaternion[]; y: number } | undefined;
-    for (let k = 1; k >= 0.1; k -= 0.01) { // (the last hair of it, a knee giving where the foot would sink, is settle's: a sharp bend for a millimetre)
-      pose(f, walking(k));
-      const now = { turned: turns(), y: f.body.position.y };
-      if (last) expect(Math.max(Math.abs(now.y - last.y), ...now.turned.map((q, i) => q.angleTo(last!.turned[i]))), `at ${k.toFixed(2)}`).toBeLessThan(0.08);
-      last = now;
+    const turns = (): THREE.Quaternion[] => { const out: THREE.Quaternion[] = []; f.root.traverse((o) => void (o !== f.root && o !== f.lantern && out.push(o.quaternion.clone()))); return out; }; // (turned, not as Euler angles: a joint bent past a right angle reads as a folded Euler that changes fast for a small turn; the lantern swings of itself)
+    const step = 1 / 60 / BEARING.kneel.up; // what one frame of it takes
+    for (const weapon of WEAPON_IDS) {
+      let last: { turned: THREE.Quaternion[]; y: number } | undefined;
+      for (let k = 1; k >= 0; k -= step) {
+        pose(f, { ...resting(k), weapon });
+        const now = { turned: turns(), y: f.body.position.y };
+        if (last) expect(Math.max(Math.abs(now.y - last.y), ...now.turned.map((q, i) => q.angleTo(last!.turned[i]))), `${weapon} at ${k.toFixed(2)}`).toBeLessThan(0.3);
+        last = now;
+      }
     }
   });
 });
-

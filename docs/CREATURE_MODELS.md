@@ -13,7 +13,12 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 [Foreseen by capsules](#foreseen-by-capsules-a-few-clips-at-a-time-and-chains-kept-apart-2026-12-11) · [What a full Blender adds](#what-a-full-blender-adds-2026-12-02) ·
 [Phase 2](#phase-2-the-ghouls-fight-2026-12-02) · [The first message's other parts](#the-message-that-began-it-outside-the-brief-2026-11-29) · [Sources](#sources)
 
-## Where it stands (2026-12-04)
+## Where it stands (2026-12-24)
+
+- **Approved, every one** (2026-12-24): the author, "approve all new models". All 100 creatures, with the seven forms that have a
+  body of their own, carry `approved: true`, and the game draws them as their models by default; `?models=off` draws the sprites. The
+  107 files weigh 206 MB: measured in headless Chromium from a local server, the world is ready after 15 s for 10, and the page
+  holds 1.2 GB of array buffers for 0.38. What is written below about sprites drawn until then was true when it was written.
 
 - **Phase 1 is done and sent**: the machinery, the ghoul's picture and twelve clips, its proof (below). It is on the branch
   `claude/adversaries-3d-models-5p44dj` (pull request #335), not yet on `main`. The game draws sprites; `?models`, `?spawn`
@@ -327,7 +332,7 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **[Phase 20 is on paper](CREATURE_REVIEWS.md#phase-20-decisions)** (2026-12-23). The outer realms, the six of the Outer Dark,
   end the journey. All their standard enemies are models already. Seven sheets cover the Other Gods, Shub-Niggurath, the Ancient
   Ones, the Daemon Pipers, Yog-Sothoth, Azathoth and Nyarlathotep. The attack tables (§§76–82) include every link and the blows
-  Nyarlathotep borrows, and the proposed blows were fought with in a scratch copy of the game. All fifteen decisions were accepted as written (2026-12-23). 20a is built: the Other Gods, and the shapes in the dark. 20b is built: Shub-Niggurath (2026-12-24). 20c is built: the Ancient Ones, with the eight who keep time behind, and the Daemon Pipers (2026-12-24). 20d is built: Yog-Sothoth, and Azathoth with his court (2026-12-24). 20e is built: Nyarlathotep, as the Pharaoh and as the Crawling Chaos (2026-12-24): the phase is done. The game still draws their sprites until the author approves the models.
+  Nyarlathotep borrows, and the proposed blows were fought with in a scratch copy of the game. All fifteen decisions were accepted as written (2026-12-23). 20a is built: the Other Gods, and the shapes in the dark. 20b is built: Shub-Niggurath (2026-12-24). 20c is built: the Ancient Ones, with the eight who keep time behind, and the Daemon Pipers (2026-12-24). 20d is built: Yog-Sothoth, and Azathoth with his court (2026-12-24). 20e is built: Nyarlathotep, as the Pharaoh and as the Crawling Chaos (2026-12-24): the phase is done. The game drew their sprites until the author approved the models (2026-12-24).
 - **Phase 15c is built** (2026-12-18, redrawn the same day from the reference synthesis, §6): K’n-yan, the two gods, at the horror
   budget (14,000 / 7,000 / 3,000 triangles, 1024 px page): `yig` (a winged serpent-man on a coil, the author's override of review
   decision 5: the Tripo HD torso part `p1` and the a4's wings joined in one distance field to a coil built in code, 37 bones, 21
@@ -989,7 +994,7 @@ badly): the first thing to mend in Phase 2 is the unwrap, which is worth about 7
 **The recipe and the switch.** An entity has `model: { asset, skin? }` beside its `sprite` or `assembly` (`data/schema.ts`;
 a variant's override names another skin of its base's model). Its size and capsule stay the sprite's (`data/bodies.ts`).
 `render/models/modelSwitch.ts` is the one switch (2026-12-04): a creature whose recipe the author has approved
-(`model.approved`) is drawn as its model by default, the rest as their sprites; `?models` shows every model (`?models=bilinear`
+(`model.approved`; since 2026-12-24 every one) is drawn as its model by default, one not approved as its sprite; `?models` shows every model (`?models=bilinear`
 filters the textures), `?models=off` keeps every sprite; `?spawn` and `?bestiary` show every model. Nothing in `src/systems`
 reads it. Before, it was one switch for all, off: a model was seen only with a flag, and never played.
 

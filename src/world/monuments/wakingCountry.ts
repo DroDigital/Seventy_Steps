@@ -54,7 +54,7 @@ export function mill(k: Kit): void {
   k.built('work_wheel', 1, -6.6, [4.4, 1, 8.8], { y: -2.2, face: 90, walk: true });
   k.built('work_wheel', -5, 6.4, [1.6, 0.4, 3.2], { face: 90, walk: true }); // a spare stone's frame, leaned on the wall
   hall(k, -3, 10.5, 3.4, 3, 3.4, { stuff: 'wood', door: 0, sides: 2.6, roof: 'gable', rise: 2, thick: 0.4 });
-  for (const s of [-1, 1]) k.wall('work_wall', [9, -9.1 + s * 2.6], [-9, -9.1 + s * 2.6], 0.9, 0.5, { y: 0 });
+  for (const s of [-1, 1]) k.wall('work_wall', [9, -9.1 + s * 2.6], [-9, -9.1 + s * 2.6], 2.5, 0.5, { y: -1.6 }); // (2026-12-22: down into the race's banks: they stood at the yard's level, over them)
   k.wall('work_wall', [12, -9.1], [18, -9.1], 2.6, 0.5, { stuff: 'wood', v: 0, y: 0.6, walk: true }); // the flume that fed it
   for (const [a, c] of [[3.4, 2.6], [4.6, 3.4], [-5, -3.2]] as const) k.model('rn_barrel', a, c, { round: true });
   k.model('rn_cart', 12.5, 4.5, { face: 70 });
@@ -93,6 +93,7 @@ export function depot(k: Kit): void {
   for (const [da, dc] of [[1.5, 1.5], [1.5, -1.5], [-1.5, 1.5], [-1.5, -1.5]] as const) k.built('work_column', -11 + da, 13 + dc, [0.24, 0.24, 7], { v: 1, stuff: 'wood', round: true });
   k.model('wk_tank', -11, 13, { y: 7, walk: true, round: true, keep: 0.5 });
   k.built('work_cap', -11, 13, [2.5, 2.5, 2], { y: 9.8, walk: true, v: 10 });
+  for (const a of [-5.7, -4.3]) for (const c of [-12.2, -11.2, -6.8, -5.8]) k.built('work_wheel', a, c, [0.42, 0.08, 0.84], { y: 0.25, face: 0, stuff: 'metal', walk: true }); // (2026-12-22: the box car's wheels, on the rails: it hung over them)
   k.built('work_wall', -5, -9, [4.6, 1.35, 3.1], { y: 0.5, face: 0, stuff: 'wood' }); // a box car, left where it stopped
   k.built('work_roof', -5, -9, [4.7, 1.4, 0.5], { y: 3.6, walk: true, face: 0, stuff: 'metal' });
   k.built('work_column', -8, 3, [0.13, 0.13, 9], { v: 1, stuff: 'metal', round: true }); // the signal
@@ -131,7 +132,7 @@ export function arcade(k: Kit): void {
   }
   for (const s of [-1, 1]) {
     k.wall('work_wall', [11, s * 6.2], [-11, s * 6.2], 8.8, 0.9, { y: 0.8, stuff: 'brick', v: 2 });
-    for (const a of [6, -6]) k.prop('lamp', a, s * 4.8);
+    for (const a of [6, -6]) k.prop('lamp', a, s * 4.8, undefined, undefined, 0.8);
   }
   k.built('work_roof', 0, 0, [13.4, 6.7, 2.6], { y: 9.9, walk: true, face: 90, v: 2 });
   k.model('fountain', 0, 0, { y: 0.8, round: true });
@@ -143,18 +144,19 @@ export function arcade(k: Kit): void {
 export function minehead(k: Kit): void {
   k.radius = 21;
   k.ground = paving('gravel', [0.42, 0.42, 0.4], { gain: 1 });
-  k.mound(7, 3.4, 6, [-15, 0]);
-  k.model('kc_gate_rock', -8.4, 0, { s: 1.5, face: 0 });
-  k.built('work_floor', -9.2, 0, [1.6, 0.4, 0.3], { face: 0, walk: true, lit: 'sigil' });
+  k.mound(4.6, 4.4, 5, [-16.4, 0]);
+  k.model('kc_gate_rock', -8.4, 0, { s: 1.35, face: 0 }); // (2026-12-22: at the hill's foot, its rails running in under it: it stood to its middle in the hill, and the rails and the sill's light with it)
+  k.built('work_wall', -8.6, 0, [2.6, 0.3, 5.2], { face: 0, tint: [0.012, 0.014, 0.014], glow: undefined }); // the adit's dark
+  k.built('work_floor', -5.6, 0, [1.5, 0.35, 0.3], { face: 0, walk: true, lit: 'sigil' });
   k.model('px_derrick', -1.5, 10, { s: 1.75, face: 90, keep: 0.6 });
   k.model('ms_shed_a', 5, -9.5, { s: 0.8, face: 90, keep: 0.6 });
-  k.court.run('ms_rail', [-7, 0.7], [13, 0.7], { walk: true });
-  k.court.run('ms_rail', [-7, -0.7], [13, -0.7], { walk: true });
+  k.court.run('ms_rail', [-8.2, 0.7], [13, 0.7], { walk: true });
+  k.court.run('ms_rail', [-8.2, -0.7], [13, -0.7], { walk: true });
   k.model('rn_cart', 4.5, 0, { face: 90 });
   for (const [a, c, id] of [[8, 5, 'ms_barrel'], [9.2, 5.8, 'ms_barrel'], [0, -4, 'fh_crate'], [1, -4.8, 'fh_crate'], [12.5, -6, 'wk_generator']] as const) k.model(id, a, c, { face: a * 23, round: id === 'ms_barrel' });
-  for (const [a, c] of [[-3, -11], [-10, 10]] as const) k.model('rocks_tall', a, c, { round: true, face: 50 });
+  for (const [a, c] of [[-3, -11], [-9, 12]] as const) k.model('rocks_tall', a, c, { round: true, face: 50 });
   for (const s of [-1, 1]) k.prop('lamp', 14, s * 4.8);
-  k.chest(-5.4, 2.6);
+  k.chest(-4.6, 5.6);
   k.flask(5, -5.5);
   for (const [a, c] of [[-4.5, 0], [0, 2.6], [0, -2.6], [7, 2], [10, 0], [3, 6], [12, 7], [15, -5]] as const) k.post(a, c);
 }

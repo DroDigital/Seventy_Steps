@@ -49,6 +49,12 @@ export const weaponPartsOrOther = (): ((id: string) => boolean) => {
   return (id) => !(id.startsWith('arm_') && weapons.has(id.slice(4)) && !keptWeapons.has(id.slice(4)));
 };
 
+/** For the ways the investigator's right hand closes: about a weapon the demo does not keep (`grip:axe:0`, `palm:axe`) is cut; every other way stays. */
+export const weaponGripsOrOther = (): ((id: string) => boolean) => {
+  const keptWeapons = new Set<string>(KEEP.weapons);
+  return (id) => !/^(grip|palm):/.test(id) || keptWeapons.has(id.split(':')[1]!);
+};
+
 /** Every realm of the full game that the demo does not keep is cut from a list of realms; a list's other words stay. */
 export const realmsNotKept = (): ((id: string) => boolean) => {
   const keptRealms = new Set<string>(KEEP.regions);

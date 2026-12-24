@@ -7,18 +7,20 @@
 import type { Entity } from '../core/ecs';
 import type { XZ } from '../core/geom';
 import type { PoolDef } from '../data/moves';
+import type { SaltId } from '../data/salts';
 import { drift } from './clouds';
 import { hostiles, strike } from './combat';
 import { live } from './targets';
 import { onGround } from './hurtParts';
 import { foeDamage } from './cycles';
 import type { Combatant, Game } from './components';
+import { flameWeight } from './saltedFire';
 
-export function spawnPool(g: Game, owner: Entity, faction: Combatant['faction'], at: XZ, pool: PoolDef, capturedScale?: number): Entity {
+export function spawnPool(g: Game, owner: Entity, faction: Combatant['faction'], at: XZ, pool: PoolDef, capturedScale?: number, salt?: SaltId): Entity {
   const e = g.ecs.spawn();
   const pos = { x: at.x, y: g.world.ground(at.x, at.z), z: at.z };
   g.ecs.c.transform.set(e, { pos, prev: { ...pos }, yaw: 0, prevYaw: 0 });
-  g.ecs.c.hazard.set(e, { owner, faction, enemyScale: faction === 'enemy' ? capturedScale ?? (g.ecs.c.phantom.has(owner) ? 0 : foeDamage(g, owner)) : undefined, radius: pool.radius, damage: pool.damage, tick: pool.tick, life: pool.life, next: 0, ...(pool.fire && { fire: true }) });
+  g.ecs.c.hazard.set(e, { owner, faction, enemyScale: faction === 'enemy' ? capturedScale ?? (g.ecs.c.phantom.has(owner) ? 0 : foeDamage(g, owner)) : undefined, radius: pool.radius, damage: pool.damage, tick: pool.tick, life: pool.life, next: 0, ...(pool.fire && { fire: true }), ...(salt && { salt }) });
   g.ecs.c.model.set(e, 'fx:pool');
   return e;
 }
@@ -36,7 +38,7 @@ export function hazardSystem(g: Game): void {
     const at = transform.get(id)!.pos;
     for (const t of live(g, hostiles(g, h.faction, false, false))) {
       if (!onGround(g, t, at, h.radius, 1.5)) continue; // (where its parts stand over the pool, for a body that has them: hurtParts.ts)
-      strike(g, h.owner, t, { damage: h.damage, enemyScale: h.enemyScale, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false, unblockable: true, lingering: true }, at);
+      strike(g, h.owner, t, { damage: h.damage * flameWeight(g, h, t), enemyScale: h.enemyScale, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false, unblockable: true, lingering: true }, at);
     }
   }
 }

@@ -60,14 +60,24 @@ describe('each dungeon\'s own build and each boss hall\'s lore (round 108)', () 
     }
   });
 
+  it('keeps the Witch House and cold rooms free of luminous wall decorations', () => {
+    for (const id of ['witch_house', 'munoz_rooms']) {
+      const { d, r } = bossHalls.find(({ d }) => d.def.id === id)!;
+      expect(DUNGEON_LOOKS[id].frieze).toBe('none');
+      const parts = hallLore(d, r, kitOfRoom(d, r), [0.5, 0.5, 0.5], { x: 0, z: 0 }, []);
+      expect(parts.filter(p => p.kind === 'shine' || p.kind === 'glow').map(p => p.kind), id).toEqual([]);
+    }
+  });
+
   it('draws all of a hall inside its walls', () => {
     for (const { d, r } of bossHalls) {
       const kit = kitOfRoom(d, r);
       const floor = floorRange(r)[1];
       const name = `${d.def.id}/${r.def.id}`;
       for (const dressed of hallLore(d, r, kit, [0.5, 0.5, 0.5], { x: 0, z: 0 }, [])) {
-        expect(dressed.geo, name).toBeDefined();
-        for (const p of points(dressed.geo!)) {
+        const at = dressed.light; // (2026-12-23: a lamp's or a candle's light, with no geometry of its own)
+        if (!at) expect(dressed.geo, name).toBeDefined();
+        for (const p of at ? [at] : points(dressed.geo!)) {
           expect(Number.isFinite(p.x + p.y + p.z), name).toBe(true);
           const [u, v] = local(r, p);
           expect(Math.max(Math.abs(u), Math.abs(v)), `${name} ${dressed.kind}`).toBeLessThan(r.half + 0.05);

@@ -4,6 +4,8 @@
  * round). So in every frame of every clip the sleeve holds what it held, its rim lies on the chest as it does at rest, the chest stays one
  * closed cloth, nothing jumps from one frame to the next, and what is laid on the chest (lapels, strap, collar) keeps its place. Past 120
  * degrees of swing the cloth by the armhole is wound tighter than its triangles follow: how much of it then lies reversed is bounded here.
+ * 2026-12-24: read on the people. Until 2026-12-22 the investigator was sewn of parts as they are, and his clips were what was read; he has a body
+ * of his own now (render/playerBody.ts), and what stands in for him is cut open at the joints, with no shell to be whole.
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
@@ -14,7 +16,7 @@ import { pieces, volume6 } from '../src/render/figureSlice';
 import { BONE_FLOATS, skinPoint, turn, type Q, type V3 } from '../src/render/figureSkinMath';
 import { buildFigure } from '../src/render/figures';
 import { NPCS } from '../src/data/npcs';
-import { playerPoses, STILL } from './figureSkinPoses';
+import { personPoses, STILL } from './figureSkinPoses';
 import { pose } from '../src/render/poses';
 
 const PEOPLE = [...new Set(NPCS.filter((n) => !n.creature).map((n) => n.id))];
@@ -49,7 +51,7 @@ const left = (now: number[], rest: number[]): number => Math.max(...now.map((d, 
 
 describe('a skinned shoulder (render/figureSwing.ts, render/figureBones.ts)', () => {
   it('the chest gives in its own shell alone, within the reach of each armhole, and wholly by the armhole', () => {
-    for (const id of ['player', ...PEOPLE.map((x) => `npc:${x}`)]) {
+    for (const id of PEOPLE.map((x) => `npc:${x}`)) {
       const s = buildFigure(id).skin!;
       const [p, ix, w] = attrs(s);
       const torso = s.names.indexOf('torso');
@@ -76,10 +78,10 @@ describe('a skinned shoulder (render/figureSwing.ts, render/figureBones.ts)', ()
         for (const i of sh.sleeve.filter((_, k) => k % 5 === 0)) expect(Math.max(ix.getX(i), ix.getY(i)), `${id} ${j.child}: the sleeve is the arm's`).toBeLessThan(s.bones.length);
       }
     }
-  });
+  }, 120_000);
 
-  it('in every frame of every clip the rim lies on the chest as at rest, little of the chest’s cloth lies reversed, the sleeve holds what it held and nothing jumps', () => {
-    const f = buildFigure('player');
+  it.each(['peaslee', 'zadok', 'wilmarth'])('%s: in every stride, act and fall the rim lies on the chest as at rest, little of the chest’s cloth lies reversed, the sleeve holds what it held and nothing jumps', (id) => {
+    const f = buildFigure(`npc:${id}`);
     const s = f.skin!;
     const [p] = attrs(s);
     for (const j of s.blends.filter((b) => b.made)) {
@@ -99,19 +101,19 @@ describe('a skinned shoulder (render/figureSwing.ts, render/figureBones.ts)', ()
       const line = (bones: Float32Array, b: number): THREE.Vector3 => v(turn(Array.from(bones.subarray(b * BONE_FLOATS, b * BONE_FLOATS + 4)) as unknown as Q, j.line));
       const carried = sh.swung.flatMap((i) => [i, i + 1, i + 2]).filter((_, k) => k % 4 === 0);
       let [was, wasWhat, seen, k]: [THREE.Vector3[] | null, string, number, number] = [null, '', 0, 0];
-      playerPoses(f, (what) => {
+      personPoses(f, id, (what) => {
         const bones = bonesNow(s);
         const r = volume6({ size: { position: 3 }, data: { position: sh.sleeve.flatMap((i) => sh.at(bones, i).toArray()) } }) / restVolume;
         if (r < least.r) [least.r, least.what] = [r, what];
         const now = [...carried.map((i) => sh.at(bones, i)), ...sh.rim.map((i) => sh.at(bones, i))];
         const [m, pm] = [/^(\S+ \S+) @(\d+)$/.exec(what), /^(\S+ \S+) @(\d+)$/.exec(wasWhat)];
-        if (was && m && pm && m[1] === pm[1] && +m[2] === +pm[2] + 1) {
+        if (was && m && pm && m[1] === pm[1] && +m[2] === +pm[2] + 2) { // (a fall is read every other frame)
           const moved = now.map((x, n) => x.distanceTo(was![n]));
           const [skin, arm] = [Math.max(...moved.slice(0, carried.length)), Math.max(...moved.slice(carried.length))]; // (the chest's cloth goes no faster than the sleeve it follows)
           if (skin - arm * 1.5 > jump.d) [jump.d, jump.what] = [skin - arm * 1.5, `${what}: ${skin.toFixed(3)} m the chest, ${arm.toFixed(3)} m the rim`];
         }
         [was, wasWhat] = [now, what];
-        if (k++ % 2 && !/chant|throw|heavy/.test(what)) return; // (the costly looks: every frame of the arm's widest clips, every other of the rest)
+        if (k++ % 2) return; // (the costly looks: every other pose)
         const d = left(sh.gaps(bones), restGaps);
         if (d > gap.d) [gap.d, gap.what] = [d, what];
         const dr = left(sh.gaps(bones, true), restGaps);

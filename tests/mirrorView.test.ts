@@ -42,6 +42,14 @@ describe('the mirror view (round 79)', () => {
     expect(worldUniforms.uMirrorMap.value).toBe(view.target.texture);
   });
 
+  it('is sized from the picture it is shown in (2026-12-08: it was a fixed 256 px at every resolution setting)', () => {
+    const view = createMirrorView();
+    view.setSize(640, 360);
+    expect([view.target.width, view.target.height]).toEqual([256, 144]); // the default picture
+    view.setSize(320, 180);
+    expect([view.target.width, view.target.height]).toEqual([128, 72]); // a lower resolution setting
+  });
+
   it('draws nothing from behind the glass, from too far, or with the back turned, and says the glass is dark', () => {
     for (const cam of [eye(0, 1.6, -5, [0, 1.5, 0]), eye(0, 1.6, 60, [0, 1.5, 0]), eye(0, 1.6, 6, [0, 1.5, 12])]) {
       const { scene } = room();

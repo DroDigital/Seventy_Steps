@@ -5,6 +5,7 @@
  */
 
 import * as THREE from 'three';
+import { tintFittedPage } from './figureModels';
 import { dread } from './finaleDread';
 import { attachGrowth, type Growth } from './finaleGrowth';
 import { investigator } from './investigator';
@@ -30,10 +31,10 @@ function hue(mesh: THREE.Mesh): void {
 /** The dressed investigator, hued, with the growth hung on him. His light is a person's, not the lantern-bearer's. */
 export function tallMan(): TallMan {
   const f = investigator();
+  const fitted = tintFittedPage(f.skin, (color) => rotateHue(color, HUE));
   for (const m of f.materials) m.uniforms.uCharacter.value = 1;
   f.root.traverse((o) => {
-    const mesh = o as THREE.Mesh;
-    if (mesh.isMesh) hue(mesh);
+    if (o instanceof THREE.Mesh && o.material !== fitted) hue(o);
   });
   const growth = attachGrowth(f);
   return {

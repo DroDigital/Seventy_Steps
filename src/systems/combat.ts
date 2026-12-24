@@ -42,6 +42,7 @@ export interface Blow {
   lingering?: boolean; // a pool's or the void's tick: it hurts, but it is no blow on the mind
   critical?: boolean; // a precise heavy attack into an unguarded back earns the riposte bonus
   ranged?: boolean; // a shot: it never ripostes, the opening a parry or a shot makes is the hand's to take (round 60)
+  credit?: Entity; // who is owed for a kill when the blow itself comes from no combatant (a dungeon trap)
 }
 
 export interface Defender {
@@ -181,7 +182,7 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
   }
   if (isPilot(g, target) && foe && (outcome === 'stagger' || outcome === 'riposte')) ward(g, target, ta.hitstop); // their hands taken: what follows passes them by (escape.ts)
   g.events.emit('Hit', { attacker, target, outcome, damage, ...(blow.lingering && { lingering: true }) });
-  if (outcome === 'kill') g.events.emit('Died', { entity: target, killer: creditOf(g, attacker), at: { ...tt.pos } }); // (a companion's kill is the host's: seats.ts)
+  if (outcome === 'kill') g.events.emit('Died', { entity: target, killer: creditOf(g, blow.credit ?? attacker), at: { ...tt.pos } }); // (a companion's or trap's kill is the host's: seats.ts)
   return outcome;
 }
 

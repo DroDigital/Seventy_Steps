@@ -9,6 +9,7 @@ import { LAMP_SLOTS } from '../src/render/shaders/world';
 import { dungeonJob } from '../src/render/siteMeshes';
 import { createWorldLights, type LightSpot } from '../src/render/worldLights';
 import { worldUniforms } from '../src/render/worldMaterial';
+import { BARROWS } from '../src/data/dungeonShells';
 import { worldLayout } from '../src/world/placements';
 import type { CollisionWorld } from '../src/world/colliders';
 import type { Prop } from '../src/world/props';
@@ -53,6 +54,14 @@ describe('how well lit the ground is, for the mind to mend by (round 22)', () =>
     expect(lights.lightAt(1, 0, 0, 0)).toBe(1);
     lights.remove(2);
     expect(lights.lightAt(0.5, 0, 0, 0)).toBe(0); // a chunk's lights go with it
+  });
+
+  it('uses decorative lights in the renderer without adding sanity recovery', () => {
+    const lights = createWorldLights();
+    lights.add(1, [{ x: 2, y: 3.6, z: 0, kind: 'fire', mendsSanity: false }]);
+    lights.update(eye, 0, null);
+    expect(glow(0)).toBeGreaterThan(0);
+    expect(lights.lightAt(2, 0, 0, 0)).toBe(0);
   });
 
   it('follows a window as it is put out', () => {
@@ -199,24 +208,30 @@ describe('what reports a light', () => {
     windows.forEach((s, i) => {
       const g = glass[i];
       expect(s.kind).toBe('window');
-      expect(Math.hypot(s.x - g.x, s.y - g.y, s.z - g.z)).toBeCloseTo(0.52, 4); // turned with the house, as its glass was
+      const off = Math.hypot(s.x - g.x, s.y - g.y, s.z - g.z); // turned with the house, as its glass was: 0.52 m out from the wall's face, and the glass is set back in the wall by its reveal now (2026-12-12: render/houseDetail.ts `glassDepth`)
+      expect(off).toBeGreaterThan(0.52 - 1e-4);
+      expect(off).toBeLessThan(0.52 + 0.3);
       expect(Math.hypot(s.x - home.x, s.z - home.z)).toBeGreaterThan(Math.hypot(g.x - home.x, g.z - home.z)); // outside, not in the wall
     });
   });
 
-  it("a legacy dungeon's every sconce flame is a torch, its braziers fires", () => {
-    let total = 0;
-    for (const d of worldLayout().dungeons) {
-      const lightsOf = (p: Prop): number => (p.kind === 'firepit' ? 1 : p.kind === 'set' ? setPieces(p, [0.5, 0.5, 0.5]).filter((x) => !!x.light).length : 0);
-      let spots: LightSpot[] = [];
-      finish(dungeonJob({ ...d, decor: d.decor.filter((p) => !lightsOf(p)) }, (_, l) => (spots = l))); // the walls, and the set's pieces that give no light (2026-11-27: no torch hangs by a case of books, and a brazier steps clear of one)
-      const [torches, fires] = [spots.filter((s) => s.kind === 'torch').length, spots.filter((s) => s.kind === 'fire').length]; // wall torches, and braziers standing in the halls (round 30)
-      expect(torches + fires, d.layout.def.id).toBe(spots.length);
-      total += torches;
-      let dressed: LightSpot[] = [];
-      finish(dungeonJob(d, (_, l) => (dressed = l)));
-      expect(dressed.length - spots.length, d.layout.def.id).toBe(d.decor.reduce((n, p) => n + lightsOf(p), 0)); // and the boss room's braziers (round 13) and the lit pieces of its set (round 62: a hall's candles and lamps; round 122: the Cavern of Flame's rift, a fire and its three tongues)
-    }
+  // (2026-12-23: each dungeon a case of its own. All in one, every dungeon built whole and twice under the one limit, it was raised from 20 s to 60 and then took CI 65.)
+  let total = 0;
+  it.each(worldLayout().dungeons.map((d) => [d.layout.def.id, d] as const))("a legacy dungeon's every sconce flame is a torch, its braziers fires: %s", (id, d) => {
+    const lightsOf = (p: Prop): number => (p.kind === 'firepit' ? 1 : p.kind === 'set' ? setPieces(p, [0.5, 0.5, 0.5]).filter((x) => !!x.light).length : 0);
+    let spots: LightSpot[] = [];
+    finish(dungeonJob({ ...d, decor: d.decor.filter((p) => !lightsOf(p)) }, (_, l) => (spots = l))); // the walls, and the set's pieces that give no light (2026-11-27: no torch hangs by a case of books, and a brazier steps clear of one)
+    const [torches, fires] = [spots.filter((s) => s.kind === 'torch').length, spots.filter((s) => s.kind === 'fire').length]; // wall torches, and braziers standing in the halls (round 30)
+    const lamps = spots.filter((s) => s.kind === 'lamp'); // (2026-12-23: a room's own lanterns and candles, that lit nothing before: tests/roomLamps.test.ts)
+    expect(torches + fires + lamps.length, id).toBe(spots.length);
+    expect(lamps.filter((s) => s.mendsSanity !== false).length, id).toBe(BARROWS[id]?.lamp ? 1 : 0); // (but the lantern beside a barrow's way in, which hangs in the open: render/hillWorks.ts)
+    total += torches;
+    let dressed: LightSpot[] = [];
+    finish(dungeonJob(d, (_, l) => (dressed = l)));
+    expect(dressed.length - spots.length, id).toBe(d.decor.reduce((n, p) => n + lightsOf(p), 0)); // and the boss room's braziers (round 13) and the lit pieces of its set (round 62: a hall's candles and lamps; round 122: the Cavern of Flame's rift, a fire and its three tongues)
+  }, 30_000);
+
+  it('and there are torches in them', () => {
     expect(total).toBeGreaterThan(10);
-  }, 90_000); // every legacy dungeon built whole: seconds, more when the suite runs in parallel
+  });
 });

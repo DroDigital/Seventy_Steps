@@ -14,8 +14,10 @@
  * are the anomaly colours and streak into them, and the great stars kindle among them (shaders/skyWrong.ts).
  */
 
+import { HDR } from '../../data/fxTuning';
 import { HOURS } from '../../data/hours';
 import { WRONG_STARS } from '../../data/skyAir';
+import { CLOUDS_GLSL } from './clouds';
 import { COSMOS_GLSL } from './skyCosmos';
 import { OMEN_GLSL } from './skyOmen';
 import { SKY_TONE_GLSL } from './skyTone';
@@ -119,6 +121,7 @@ float meteor(vec3 d, float t) {
 ${COSMOS_GLSL}
 ${OMEN_GLSL}
 ${SKY_TONE_GLSL}
+${CLOUDS_GLSL}
 ${WRONG_GLSL}
 
 // the stars wheel about the pole the sky turns on
@@ -164,6 +167,11 @@ vec4 stars(vec3 d, out float tail) {
 
 void main() {
   vec3 d = normalize(vDir);
+  skyPx = clamp(max(length(dFdx(d)), length(dFdy(d))), 0.0004, 0.006);
+  if (uOpen <= 0.001 || d.y <= -0.09) {
+    gl_FragColor = vec4(uFogColor, 1.0);
+    return;
+  }
   float h = d.y;
   vec3 m = normalize(uMoonDir);
   float rise = max(h, 0.0);
@@ -175,18 +183,18 @@ void main() {
   if (uNebula > 0.001) col += nebula(d, uTime) * uNebula * smoothstep(-0.02, 0.3, h); // gas behind the stars (the Outer Dark)
 
   float lift = smoothstep(0.0, 0.18, h); // cloud and stars thin out toward the horizon
-  vec2 cp = d.xz / (rise + 0.12) * 0.9 + vec2(uTime * 0.006, uTime * 0.0025);
-  float cn = fbm(cp);
-  float cloud = smoothstep(0.42, 0.78, cn) * uClouds * lift;
-  float ov = clamp(uOver * 1.7 - 0.7 * smoothstep(0.0, 0.9, rise), 0.0, 1.0); // the ceiling closes from the horizon up
-  float cn2 = 0.0;
-  if (ov > 0.001 || uVeil > 0.001) cn2 = fbm(cp * 2.7 + 5.0); // the ceiling's finer billows
-  if (ov > 0.001) cloud = mix(cloud, smoothstep(0.1, 0.5, cn * 0.62 + cn2 * 0.38) * smoothstep(-0.03, 0.1, h), ov);
-  if (uVeil > 0.001) cloud = max(cloud, clamp(uVeil * 1.35 * (1.0 - smoothstep(0.0, 0.62, a)) * (0.45 + 0.9 * cn2) * smoothstep(-0.03, 0.08, h), 0.0, 1.0)); // a bank, thickest at the moon
+  float ov = clamp(uOver * 1.7 - 0.7 * smoothstep(0.0, 0.9, rise), 0.0, 1.0);
+  float bankCover = uVeil * (1.0 - smoothstep(0.0, 0.62, a));
+  float phase = exp(-a * 3.3);
+  float start = airDistance(rise, baseHeight);
+  col = airAlong(d, col, start, phase);
+  vec4 clouds = cloudsAlong(d, m, start, ov, bankCover, phase, hours);
+  // Cloud transmittance is applied once, after all the celestial layers.
+  float cloud = clouds.a;
 
   vec3 fig = vec3(0.0); // the Alignment: the stars fallen into a figure, which does not spin
   if (uOmen > 0.001 && dot(d, normalize(uOmenAt)) > 0.88) fig = omenLight(d);
-  float seen = uOpen > 0.001 ? lift * (1.0 - cloud) : 0.0;
+  float seen = cloud < 0.995 ? lift : 0.0;
   float tail = 0.0;
   vec4 st = seen > 0.0 ? stars(d, tail) : vec4(0.0); // spun about the sky, and not where they were
   vec3 cell = st.yzw;
@@ -198,13 +206,12 @@ void main() {
   vec3 starColor = mix(vec3(0.78, 0.8, 0.82), wrongHue(hash(cell + 2.3), ${F(WRONG_STARS.pale)} * (1.0 - tail)), gone); // ...pale at the head, the colour itself down the streak
   col += starColor * st.x * (1.0 + ${F(WRONG_STARS.glow)} * gone) * hush * twinkle * seen;
   if (seen > 0.0 && uWrong > 0.001 && uStars > 0.001) col += greatStars(d, uCrawl - uTurn) * hush * seen; // and the great stars kindle among them (shaders/skyWrong.ts): none in a realm with no stars
-  col += vec3(0.86, 0.86, 0.9) * (fig.x * 0.95 + fig.y * 0.4) * uOmen * smoothstep(0.0, 0.1, h) * (1.0 - cloud);
+  col += vec3(0.86, 0.86, 0.9) * (fig.x * 0.95 + fig.y * 0.4) * uOmen * smoothstep(0.0, 0.1, h);
 
-  float clear = lift * (1.0 - cloud) * smoothstep(0.0, 0.2, h);
+  float clear = lift * smoothstep(0.0, 0.2, h);
   col += vec3(0.55, 0.6, 0.78) * milkyWay(wheel(d, uTurn)) * 0.14 * uMilky * clear * (1.0 - 0.8 * exp(-a * 2.5)); // the moon washes it out near itself
   col += aurora(d, uTime) * uAuroraTint * 0.42 * uAurora * clear;
   col += vec3(1.0, 0.97, 0.9) * meteor(d, uTime) * 0.95 * clear;
-  if (uLattice > 0.001) col = mix(col, lattice(d, uTime, col), uLattice);
   if (uStaff > 0.001) col = mix(col, staff(d, uTime, col), uStaff);
   if (uOrbs > 0.001) col = mix(col, orbs(d, uTime, col), uOrbs);
   if (uHole > 0.001) col = mix(col, hole(d, uTime, col), uHole);
@@ -216,16 +223,14 @@ void main() {
     vec2 mp = vec2(dot(d, t1), dot(d, t2)) / mr;
     float maria = 0.8 + 0.2 * smoothstep(0.35, 0.7, vnoise(mp * 2.2 + 4.0));
     float disc = 1.0 - smoothstep(mr * 0.93, mr, a);
-    vec3 moon = mc * maria * (1.0 - 0.22 * min(dot(mp, mp), 1.0));
-    col = mix(col, moon, disc * (1.0 - 0.97 * cloud));
-    col += mc * 0.16 * exp(-max(a - mr, 0.0) * 10.0) * (1.0 - disc) * (1.0 - 0.7 * cloud); // the halo
+    vec3 moon = mc * maria * (1.0 - 0.22 * min(dot(mp, mp), 1.0)) * ${HDR.emit.moon.toFixed(2)}; // (2026-12-12: brighter than white, so it blooms as the brightest thing in the sky: the picture holds it)
+    col = mix(col, moon, disc);
+    col += mc * 0.16 * exp(-max(a - mr, 0.0) * 10.0) * (1.0 - disc); // the halo
     float ring = (a - 0.38) / 0.03;
     col += uMoonColor * 0.2 * exp(-ring * ring) * 4.0 * uVeil * (1.0 - uVeil); // the thin cloud's ring about it, at twenty-two degrees
   }
-  vec3 cloudCol = mix(mix(uHorizon, uZenith, 0.4) * 0.9, uMoonColor * 0.4, exp(-a * 3.0) * step(0.001, uMoon) * (1.0 - 0.7 * ov)); // silvered near the moon
-  cloudCol *= mix(1.0, (0.55 + 0.9 * smoothstep(0.15, 0.7, cn2)) * 0.7, ov); // a ceiling is darker than a drift of cloud, and mottled
-  cloudCol += hours * 0.7; // the afterglow lights its underside
-  col = mix(col, cloudCol, cloud * mix(0.85, 0.96, ov));
+  col = col * (1.0 - cloud) + clouds.rgb;
+  if (uLattice > 0.001) col = mix(col, lattice(d, uTime, col), uLattice); // before the moon: it hangs nearer
   if (uHeat.y > 0.001) {
     float away = atan(sin(az - uHeat.x), cos(az - uHeat.x)); // to either side of the bank's bearing
     float bank = (1.0 - smoothstep(0.0, 0.34, h)) * smoothstep(-0.02, 0.02, h) * exp(-away * away / (uHeat.z * uHeat.z)); // a bank low on the horizon
@@ -233,9 +238,8 @@ void main() {
   }
   if (uStorm > 0.001) col = mix(col, storm(d, uTime, col), uStorm);
   if (uCanopy > 0.001) col = mix(col, canopy(d, uTime, col), uCanopy);
-  float belly = smoothstep(0.3, 0.75, cn2 * 0.8 + cn * 0.3); // the lightning lights a ceiling in its structure, not as a wash
-  col += vec3(0.8, 0.85, 1.0) * uFlash * ((0.5 + 0.5 * exp(-rise * 3.0)) * (1.0 - 0.6 * ov) + (0.3 + 1.4 * belly) * cloud * ov);
-  col = mix(col, uFogColor, smoothstep(0.03, -0.09, h)); // below the horizon the mist (2026-11-29: a hard cut at the horizon showed as a line across the sky from a hilltop, now the land has hills)
+  col += vec3(0.8, 0.85, 1.0) * uFlash * (0.5 + 0.5 * exp(-rise * 3.0)) * (1.0 - 0.6 * ov);
+  col = mix(col, uFogColor, 1.0 - smoothstep(-0.09, 0.03, h)); // below the horizon the mist (2026-11-29: a hard cut at the horizon showed as a line across the sky from a hilltop, now the land has hills)
   gl_FragColor = vec4(mix(uFogColor, col, uOpen), 1.0);
 }
 `;

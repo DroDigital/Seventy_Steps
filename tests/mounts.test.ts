@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { t } from '../src/core/i18n';
 import { emptyInput } from '../src/core/input';
-import { MOUNT_IDS, MOUNTS, MOUNT_QUEST, MOUNT_TRAVERSAL, OFFERED_MOUNT_IDS } from '../src/data/mounts';
+import { MOUNT_IDS, MOUNTS, MOUNT_QUEST, MOUNT_TRAVERSAL, noseOf, OFFERED_MOUNT_IDS } from '../src/data/mounts';
 import { EN } from '../src/data/lang/en';
 import { DE } from '../src/data/lang/de';
 import { FR } from '../src/data/lang/fr';
@@ -129,12 +129,12 @@ describe('the borrowed reins', () => {
       m.vx = 0; m.vz = MOUNT_TRAVERSAL.gallop; m.face = 0;
       movementSystem(g, 1);
       const pos = g.ecs.c.transform.get(g.player.id)!.pos;
-      expect(pos.z + Math.max(...MOUNT_TRAVERSAL.offsets) + MOUNT_TRAVERSAL.radius).toBeLessThanOrEqual(246);
+      expect(pos.z + noseOf(id)).toBeLessThanOrEqual(246);
+      expect(pos.z + noseOf(id)).toBeGreaterThan(245.7); // at the wall itself, not metres short of it
       expect(g.player.mount.speed).toBe(0);
-      return pos.z;
+      return id;
     });
-    expect(results[1]).toBe(results[0]);
-    expect(results[2]).toBe(results[0]);
+    expect(results).toEqual([...MOUNT_IDS]);
   });
 
   it('refuses cramped summons without pushing or teleporting the investigator', () => {
@@ -155,7 +155,7 @@ describe('the borrowed reins', () => {
     g.ecs.c.transform.set(obstacle, { pos, prev: { ...pos }, yaw: 0, prevYaw: 0 });
     g.ecs.c.body.set(obstacle, { radius: 0.6, height: 1.8, aimHeight: 1.5, fixed: true });
     ride(g, 90);
-    expect(g.ecs.c.transform.get(g.player.id)!.pos.z + Math.max(...MOUNT_TRAVERSAL.offsets) + MOUNT_TRAVERSAL.radius).toBeLessThanOrEqual(248 - 0.6);
+    expect(g.ecs.c.transform.get(g.player.id)!.pos.z + noseOf('grey')).toBeLessThanOrEqual(248 - 0.6);
     g.ecs.c.shove.set(g.player.id, { x: 0.1, z: 0, frames: 2 });
     movementSystem(g, 1 / SIM.hz);
     expect(g.player.mount.active).toBe(null);
@@ -328,7 +328,7 @@ describe('the borrowed reins', () => {
     delete s.mount;
     expect(parseSave(JSON.stringify(s))).not.toBe(null);
     expect(createWorldGame({ save: s }).player.mount.selected).toBe('grey');
-    expect(parseSave(JSON.stringify({ ...s, mount: 'forged' }))).toBe(null);
+    expect(parseSave(JSON.stringify({ ...s, mount: 'forged' }))!.mount).toBeUndefined(); // a mount the game does not have is not kept (2026-12-08: it no longer voids the run)
   });
 
   it('offers only the included Chariot and optional Brassbound Motor Car with no prices or Spectral Chariot copy in any language', () => {

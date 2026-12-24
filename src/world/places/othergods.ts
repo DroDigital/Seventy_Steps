@@ -14,7 +14,7 @@ import type { V3 } from '../../core/geom';
 import { HOUSE, type House } from '../../data/arenaHouses';
 import type { PlaceFn } from '../enclosurePlace';
 import type { Court, Put } from '../placeKit';
-import { bearing, polar, sky } from './common';
+import { bearing, polar, sky, within } from './common';
 
 const PEAK: Put = { tint: [0.56, 0.54, 0.66], keep: 0.55 };
 const FAR: Put = { tint: [0.4, 0.4, 0.54], keep: 0.4 }; // the peaks behind, darker with the distance
@@ -26,6 +26,7 @@ const SOLID = ['hx_mountain', 'hx_hill', 'hx_rocks', 'hx_mountain'] as const;
 const SINK = { hx_mountain: 1.4, hx_hill: 1.2, hx_rocks: 0.9 } as const; // times its scale: a crag is sunk to the shoulder of its hexagonal foot
 const LIGHT = [0.8, 0.84, 1] as const;
 const SPIRE = 40; // metres: the spires' height, the highest things on the summit, where the lightning falls
+const STAGE = 6.7; // metres: the top of the hexagonal floor the gods of earth dance on, on the back crag's peaks
 const MOON = { a: 27, y: 46, s: 9 } as const; // the dark moon: metres behind the wall, its middle's height, half its breadth
 // the symbol: each cut as (a, c, length, breadth, degrees from the court's cross line); fifty cubits from end to end
 const SYMBOL: readonly (readonly [number, number, number, number, number])[] = [[0.6, 0, 23, 1.1, 8], [3.4, -6.2, 12.5, 0.9, 64], [-2.2, 6.6, 8.5, 0.9, -58], [-6.6, -3.2, 5, 0.9, 20], [6.4, 5.2, 6.2, 0.8, 96], [8.2, 7.6, 4.6, 0.8, 22]];
@@ -83,6 +84,7 @@ export const othergods: PlaceFn = (c: Court, h: House) => {
     const th = (i + 0.4) * ((2 * Math.PI) / 22);
     if (bearing(th) < 0.45) continue;
     const [a, cc] = at(th, c.R + 8.4 + (i % 3) * 1.1);
+    if (within(c, a, cc, 2.6)) continue; // (in a crag's foot)
     if (i % 4 === 0) c.add('px_cairn', a, cc, { ...PEAK, s: 1.6 + (i % 2) * 0.5, jitter: 0.6, turn: i * 47 });
     else if (i % 4 === 2) c.add('px_shard', a, cc, { ...ICE, s: 0.7 + (i % 3) * 0.25, jitter: 0.6, turn: i * 47 });
     else c.add(`st_rock_${[1, 3, 4, 5][((i - 1) / 2) % 4]}`, a, cc, { ...PEAK, s: 2.6 + (i % 3) * 0.7, jitter: 1, turn: i * 47 });
@@ -101,10 +103,19 @@ export const othergods: PlaceFn = (c: Court, h: House) => {
 
   // at the back, under the notch: the hexagonal floor the gods of earth dance on, and over it the moon gone dark, a thread of light about its rim
   const back = -(ring + MOON.a);
-  c.add('px_dais', -c.R - 11, 0, { ...CARVED, face: 'front', s: 1.7, walk: true, dye: { glow: [0.5, 0.52, 0.62] } });
-  c.add('px_sphere', back, 0, { y: MOON.y - MOON.s, s: MOON.s, dye: { glow: [0.03, 0.03, 0.06] }, keep: 0, walk: true, round: true, face: 'front' });
-  c.add('px_ring', back + 1.6, 0, { y: MOON.y - 3.19 * MOON.s * 0.345, s: MOON.s * 0.345, face: 'front', dye: { glow: LIGHT }, keep: 0.2, walk: true });
+  c.add('px_dais', -ring, 0, { ...CARVED, face: 'front', s: 1.7, y: STAGE - 1.6, walk: true, dye: { glow: [0.5, 0.52, 0.62] } }); // (2026-12-22: laid across the back crag's two peaks: it was on the ground, inside the crag)
+  // (2026-12-12, render/lore/shapesHatheg.ts: the moon as Barzai saw it last, a black disc with a thread of light about its rim, its corona in two layers turning against one another)
+  c.built('hk_eclipse', back, 0, { face: 'front', size: [MOON.s / 0.76, 0.6, MOON.y * 2] });
   const moon = sky(c, back, 0, MOON.y);
+  // "Merciful gods of earth, I am falling into the sky!": from the floor the gods dance on to the dark moon, the stones and the ice of the summit torn loose and rising, each turning
+  // slowly about the column's axis and the higher the wider; among them the wise man himself, his robe and beard streaming back at the earth
+  const FALL = 19;
+  for (let i = 0; i < FALL; i++) {
+    const t = 0.04 + (i / (FALL - 1)) * 0.86;
+    const ice = i % 3 === 1;
+    c.built('hk_skystone', -ring + t * (back + ring), 0, { y: STAGE + 0.6 + t * (MOON.y - MOON.s - STAGE - 2.9), size: [1.6 + 6.4 * t, 1, (ice ? 1.4 : 2.4) * (1.25 - 0.55 * t)], v: ice ? 1 : 0, turn: i * 137, tint: PEAK.tint });
+  }
+  c.built('hk_barzai', -ring + 0.8 * (back + ring), 0, { y: STAGE + 0.6 + 0.8 * (MOON.y - MOON.s - STAGE - 2.9), size: [3.4, 0.5, 2.4], turn: 70 });
 
   // the ships of cloud the gods of earth come in, riding the banks beyond the crags at either hand
   const ships = [[-14, ring + 17, 23, 2.3, 24], [10, -(ring + 19), 29, 1.9, -38]] as const;
@@ -119,7 +130,7 @@ export const othergods: PlaceFn = (c: Court, h: House) => {
     const th = ((i + 0.5) * 2 * Math.PI) / 6;
     c.emit({ at: at(th, ring + 12), y: [4, 16], r: 9, rate: 2.4, life: [8, 13], size: [8, 14], grow: 1.3, colour: [0.74, 0.76, 0.9], alpha: 0.13, drift: 0.4, flow: { x: -0.4, z: 0.3 }, shape: 'wisp', reach: 140 });
   }
-  c.emit({ at: [-c.R - 11, 0], y: [0.3, 5], r: 6, rate: 4, life: [5, 8], size: [2.4, 4.4], grow: 1.5, colour: [0.82, 0.84, 0.98], alpha: 0.2, rise: 0.3, drift: 0.4, shape: 'wisp', reach: 110 });
+  c.emit({ at: [-ring, 0], y: [STAGE, STAGE + 5], r: 6, rate: 4, life: [5, 8], size: [2.4, 4.4], grow: 1.5, colour: [0.82, 0.84, 0.98], alpha: 0.2, rise: 0.3, drift: 0.4, shape: 'wisp', reach: 110 });
   c.emit({ at: [back + 2, 0], y: [MOON.y - MOON.s - 1, MOON.y + MOON.s + 1], r: MOON.s + 1, rate: 5, life: [3, 5], size: [0.14, 0.26], colour: [0.85, 0.88, 1], alpha: 0.9, rise: 0.1, drift: 0.6, shape: 'spark', glow: true, reach: 170 });
   for (const tip of rods) {
     const [a, cc] = [(tip.x - c.s.x) * c.f.x + (tip.z - c.s.z) * c.f.z, (tip.x - c.s.x) * c.l.x + (tip.z - c.s.z) * c.l.z];

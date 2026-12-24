@@ -103,7 +103,7 @@ export function dungeonFaces(d: Dungeon): Face[] {
     for (const g of geos) {
       const k = g.userData.part as number | undefined;
       const p = k === undefined ? undefined : d.parts[k];
-      out.push(...faces(g, `${tex}:${p ? p.look : 'shell'}@${p ? d.layout.rooms[p.room].def.id : 'shell'}#${k ?? '-'}`, tex));
+      for (const f of faces(g, `${tex}:${p ? p.look : 'shell'}@${p ? d.layout.rooms[p.room].def.id : 'shell'}#${k ?? '-'}`, tex)) out.push(f); // a dressed room's faces are too many to spread
     }
   }
   return out;
@@ -206,6 +206,9 @@ function over(f: Face, p: THREE.Vector3, slack = -0.03): boolean {
 /** How unlike two faces look: 1 for another texture, else their difference in lightness. */
 const unlike = (a: Face, b: Face): number => (a.tex !== b.tex ? 1 : Math.abs(a.luma - b.luma) / Math.max(a.luma, b.luma, 1e-3));
 
+/** Whether a face is laid as relief: a group's name ends in '+', and in '+~' or '+^' where it moves or is pressed (render/siteMaterials.ts `Group`; 2026-12-22: those two were taken for walls). */
+const isRelief = (f: Face): boolean => /\+[~^]?$/.test(f.tex);
+
 const kindOf = (t: string): string => t.replace(/@[a-z_0-9]+#(\d+|-)/, ''); // 'texture:look'
 export const pos = (v: THREE.Vector3): string => v.toArray().map((x) => x.toFixed(1)).join(',');
 
@@ -220,7 +223,7 @@ export function judge(hits: Hit[], from: THREE.Vector3, dir: THREE.Vector3): { k
   const pa = from.clone().addScaledVector(dir, a.t);
   for (const b of hits.slice(1)) {
     if (!b.front || a.face.n.dot(b.face.n) < COS) continue;
-    if (a.face.tex.endsWith('+') || b.face.tex.endsWith('+')) continue; // relief (a trim standing off a wall) is drawn nearer than what it stands on, whichever way the snapping goes
+    if (isRelief(a.face) || isRelief(b.face)) continue; // relief (a trim standing off a wall) is drawn nearer than what it stands on, whichever way the snapping goes
     const pb = from.clone().addScaledVector(dir, b.t);
     const gap = a.face.n.dot(pb.clone().sub(pa));
     if (Math.abs(gap) >= WITHIN || unlike(a.face, b.face) < TONE) continue;

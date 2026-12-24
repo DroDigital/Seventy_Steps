@@ -50,12 +50,13 @@ describe('the quality ladder', () => {
     expect(rungOf({ resolution: 2.4 })).toBe(0); // a sharper choice is not below the default
   });
 
-  it('steps down one rung when slow, two when poor, none when smooth or unmeasured, and stops at the last', () => {
-    const at = (fps: number, frames = 300) => ({ frames, fps, low: fps, p95: 0, worst: 0 });
+  it('steps down one rung when slow, two when poor or unmeasured, none when smooth, and stops at the last (2026-12-08)', () => {
+    const at = (fps: number, frames = 300, low = fps) => ({ frames, fps, low, p95: 0, worst: 0 });
     expect(nextRung(0, at(QUALITY.smooth + 5))).toBe(0);
     expect(nextRung(0, at(40))).toBe(1);
     expect(nextRung(0, at(20))).toBe(2);
-    expect(nextRung(0, at(10, 2))).toBe(0);
+    expect(nextRung(0, at(10, 2))).toBe(2); // too few frames to judge: it steps down, where it used to stay
+    expect(nextRung(0, at(60, 300, 12))).toBe(1); // a good average that stutters: the slowest hundredth says so
     expect(nextRung(LADDER.length - 1, at(5))).toBe(LADDER.length - 1);
   });
 });
@@ -112,6 +113,29 @@ describe('first-launch picture', () => {
     expect(run.settings).toMatchObject({ resolution: last.resolution });
     expect(run.settings.resolution).toBeLessThan(defaultSettings().resolution);
     expect(run.store.getItem(AUTO_KEY)).toBe('1');
+  });
+
+  it('measures nothing while the surface relief is being made, and warms again after', () => {
+    const kept = new Map<string, string>();
+    const settings = defaultSettings();
+    const store = { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value), removeItem: (key: string) => void kept.delete(key) };
+    const shell = { settings, store, change: (id, value) => { settings[id] = value; } } as Shell;
+    const stats = createFrameStats();
+    let busy = true;
+    const quality = createAutoQuality(shell, stats, () => {}, firstLaunch(store), () => busy);
+    const slow = () => { for (let i = 0; i < 300; i++) stats.push(1000 / 30); };
+    quality.tick(1000);
+    slow();
+    quality.tick(1000 + (QUALITY.warm + QUALITY.measure) * 1000 + 1); // the making's frames are slow, and are not counted
+    expect(settings.resolution).toBe(defaultSettings().resolution);
+    expect(stats.summary().fps).toBe(0);
+    busy = false;
+    const from = 1000 + (QUALITY.warm + QUALITY.measure + 1) * 1000;
+    quality.tick(from); // still warming: the warm counts from the last frame it was busy
+    for (let i = 0; i < 300; i++) stats.push(1000 / 60);
+    quality.tick(from + (QUALITY.warm + QUALITY.measure) * 1000);
+    expect(settings.resolution).toBe(defaultSettings().resolution);
+    expect(store.getItem(AUTO_KEY)).toBe('1');
   });
 
   it('leaves a saved resolution choice out of first-launch tuning', () => {

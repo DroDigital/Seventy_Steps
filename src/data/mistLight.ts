@@ -8,7 +8,7 @@
 /** The moon's shafts: the mist's light is dimmed where the moon does not reach it (the shadows of trunks, roofs and stones carry into the air), and a little lifted where it does. */
 export const SHAFT = {
   steps: 16, // taps along each pixel's ray, their start dithered as the mist's is
-  reach: 34, // metres from the lens the shadows are read (the moon's map covers this much about the investigator)
+  reach: 56, // both moon cascades, fading out at the end of the mist march
   gain: 1.1, // how far the mist's light follows the share of its ray the moon reaches (the mist in full shadow keeps a twelfth of its light; the first cut, 1.4 against a floor of 0.8, lifted the gaps by a quarter and glared in the Vermont wood's stills; 3 was glare)
   floor: 0.9, // the share of its ray the moon is taken to reach on average: where the share is this the mist keeps the glow round 58 left it, so a gap in the shafts is lifted by a tenth of it at most and what stands in the moon's way only darkens
   moonLow: 0.18, // the moon's height (sine of its elevation) below which there are no shafts, and

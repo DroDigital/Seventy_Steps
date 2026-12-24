@@ -7,6 +7,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { bodyOf } from '../src/data/bodies';
 import { BREATH, FAR_READ } from '../src/data/creatureFx';
@@ -14,6 +15,7 @@ import { AFLOAT, FEET, OWN_STEP } from '../src/data/creatureSteps';
 import { ENTITIES, variantOf } from '../src/data/registry';
 import type { EntityDef } from '../src/data/schema';
 import { adriftOf } from '../src/render/models/modelAdrift';
+import { createModelBatch } from '../src/render/models/modelBatch';
 import { beyondOf } from '../src/render/models/modelBeyond';
 import { parseModel, type CreatureModel, type ModelClip } from '../src/render/models/modelFormat';
 import { clipFrame, createModelPlayer, type PlayInput } from '../src/render/models/modelPlayer';
@@ -26,6 +28,7 @@ import { SKIN_BONE } from '../src/render/shaders/skin';
 import { formOf, hasVeils, isForm, veilPage } from '../src/render/models/formRibbons';
 import { toCombatant } from '../src/systems/creatures';
 import { clipDistance, sameClip } from './modelClips';
+import { asks, LEAST } from './shaderUniforms';
 
 const DIR = join(fileURLToPath(new URL('../', import.meta.url)), 'public', 'creatures', 'models');
 const read = (asset: string): CreatureModel => {
@@ -54,6 +57,26 @@ describe('the creatures that have a model', () => {
     for (const d of withModel) expect(d.model!.asset, 'a model is named for the creature it is').toBe(d.id);
     for (const d of withModel) for (const asset of assetsOf(d)) expect(assetOwner(asset), `${asset} is named for its creature`).toBe(d.id);
   });
+
+  // 2026-12-24: the world shader's text holds the numbers of every strange body beside the land's (tests/lanternShafts.test.ts): what a body's own programs keep of them
+  it('no body asks more of a device than every WebGL2 device gives: vectors and samplers, of either stage of its programs', () => {
+    for (const asset of new Set(withModel.flatMap((d) => assetsOf(d)))) {
+      const scene = new THREE.Scene();
+      createModelBatch(scene, models.get(asset) ?? read(asset), 'base', 1, 'nearest');
+      const materials = new Set<THREE.ShaderMaterial>();
+      scene.traverse((o) => { if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) materials.add(o.material as THREE.ShaderMaterial); });
+      expect(materials.size, asset).toBeGreaterThan(0);
+      for (const m of materials) {
+        const defines = new Set(Object.keys(m.defines));
+        const [drawn, placed] = [asks(m.fragmentShader, defines), asks(m.vertexShader, defines)];
+        expect(drawn.vectors, `${asset}: vectors`).toBeGreaterThan(150); // (the count found what is there)
+        expect(drawn.vectors, `${asset}: vectors, ${[...defines].join(' ')}`).toBeLessThanOrEqual(LEAST.fragmentVectors);
+        expect(drawn.samplers, `${asset}: samplers, ${[...defines].join(' ')}`).toBeLessThanOrEqual(LEAST.samplers);
+        expect(placed.vectors, `${asset}: vectors that place it`).toBeLessThanOrEqual(LEAST.vertexVectors);
+        expect(placed.samplers, `${asset}: samplers that place it`).toBeLessThanOrEqual(LEAST.samplers);
+      }
+    }
+  }, 60_000);
 
   it("a far read (FAR_READ) is a model's, leaves it as it is near, and haloes anchors it has", () => {
     const drawn = new Set(withModel.flatMap((d) => assetsOf(d)));

@@ -4,18 +4,24 @@
  * the investigator, the scene is drawn once more from a camera mirrored in the sea's surface, at half
  * the picture's size, with whatever lies under the surface cut away (world material, `uClipY`) and the
  * sea itself left out; the sea's shader reads that picture, turned over, through its own ripples, as
- * much as the glancing angle makes a mirror of it. Render only.
+ * much as the glancing angle makes a mirror of it. 2026-12-23 (docs/WATER.md): a plane mirrors one height of water, so it is the nearest
+ * water's: a pool's, a river's or a canal's that stands before the eye (render/waterSheets.ts), or else the sea's; every other water keeps
+ * the sky's own light. Render only.
  */
 
 import * as THREE from 'three';
 import { RENDER, WORLD } from '../data/tuning';
+import { SHEET } from '../data/waterTuning';
+import { nearestMirror, sheetMeshes, type WaterSheet } from './waterSheets';
 import { worldUniforms } from './worldMaterial';
 
 export interface Reflection {
-  /** Whether there is water about to be seen: the picture is drawn only then. */
+  /** Whether there is sea about to be seen: with no water nearer, the picture is drawn only then. */
   enabled: boolean;
   /** Draws the mirrored scene (before the frame is drawn), if it should be. */
   render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): void;
+  /** Sizes the mirror to the picture it is drawn for (half of it), so a lower resolution setting costs less and a higher one is not stretched. */
+  setSize(width: number, height: number): void;
 }
 
 /** Whether any of a ring of points about (x, z) lies under the sea: the ground is `ground`'s. */
@@ -36,16 +42,24 @@ export function createReflection(): Reflection {
   const u = worldUniforms;
   u.uReflect.value = target.texture;
   let sea: THREE.Object3D | null | undefined;
+  const [frustum, clip, box] = [new THREE.Frustum(), new THREE.Matrix4(), new THREE.Box3()];
+  const seen = ({ bounds: b, y }: WaterSheet): boolean => frustum.intersectsBox(box.set(box.min.set(b.x0, y - 0.1, b.z0), box.max.set(b.x1, y + 0.1, b.z1)));
   const self: Reflection = {
     enabled: false,
+    setSize(width, height) {
+      target.setSize(Math.max(1, Math.round(width / 2)), Math.max(1, Math.round(height / 2)));
+    },
     render(renderer, scene, camera) {
-      const level = WORLD.seaLevel;
-      if (!self.enabled || camera.position.y < level + 0.4) {
+      camera.updateMatrixWorld();
+      frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+      const { x, y, z } = camera.position;
+      const level = nearestMirror(x, y, z, SHEET.mirror, seen)?.y ?? (self.enabled && y >= WORLD.seaLevel + 0.4 ? WORLD.seaLevel : null);
+      if (level === null) {
         u.uReflectOn.value = 0;
         return;
       }
       sea ??= scene.getObjectByName('sea') ?? null;
-      camera.updateMatrixWorld();
+      u.uReflectLevel.value = level;
       camera.getWorldDirection(dir);
       mirror.up.set(0, 1, 0);
       mirror.position.set(camera.position.x, 2 * level - camera.position.y, camera.position.z);
@@ -53,14 +67,15 @@ export function createReflection(): Reflection {
       mirror.projectionMatrix.copy(camera.projectionMatrix);
       mirror.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
       mirror.updateMatrixWorld(true);
-      const [was, hid] = [renderer.getRenderTarget(), sea?.visible ?? true];
-      if (sea) sea.visible = false;
+      const waters = [...sheetMeshes(), ...(sea ? [sea] : [])].filter((o) => o.visible); // (no water is drawn in it: its own would lie over everything, seen from beneath)
+      for (const o of waters) o.visible = false;
+      const was = renderer.getRenderTarget();
       u.uClipY.value = level - 0.02;
       renderer.setRenderTarget(target);
       renderer.render(scene, mirror);
       u.uClipY.value = -1e9;
       renderer.setRenderTarget(was);
-      if (sea) sea.visible = hid;
+      for (const o of waters) o.visible = true;
       u.uReflectOn.value = 1;
     },
   };

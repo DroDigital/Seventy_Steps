@@ -8,7 +8,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { HEFT, leastGather, REEL, turnShare, travelled, WEIGHT } from '../src/data/heft';
+import { HEFT, leastGather, REEL, turnShare, WEIGHT } from '../src/data/heft';
 import { assetOwner, OWN_ASSET } from '../src/data/modelAssets';
 import type { MoveDef } from '../src/data/moves';
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
@@ -137,15 +137,6 @@ describe('the weight of the great bodies', () => {
     expect(turnShare(WEIGHT.great)).toBe(1);
     expect(turnShare(12)).toBeCloseTo(0.5, 5);
     expect(turnShare(40)).toBeGreaterThan(0.25);
-  });
-
-  it('is carried up to its speed and brought to rest, and covers the whole of its way', () => {
-    for (const [rise, brake] of [[0, 0], [0.2, 0.1], [0.3, 0.6]]) {
-      expect(travelled(0, rise, brake)).toBeCloseTo(0, 9);
-      expect(travelled(1, rise, brake)).toBeCloseTo(1, 9);
-      for (let t = 0; t < 1; t += 0.05) expect(travelled(t + 0.05, rise, brake)).toBeGreaterThan(travelled(t, rise, brake));
-      expect(travelled(rise, rise, brake) - travelled(rise - 1e-6, rise, brake), 'with no jump from one to the next').toBeLessThan(1e-5);
-    }
   });
 
   it('names only blows and bodies there are', () => {

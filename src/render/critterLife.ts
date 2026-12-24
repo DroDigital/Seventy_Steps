@@ -31,6 +31,7 @@ export interface Life extends V3 {
   seen: number; // 0..1: how much of it shows (a firefly: how brightly it glows)
   phase: number; // its own rhythm
   high: boolean; // sitting up on something (a cat on a wall)
+  waiting?: boolean; // not yet carried onto its prop as drawn (render/fauna.ts, render/perches.ts): neither lives nor is drawn
   pass?: number; // crossing the sky (a flock passing over): seconds it takes, and then it is gone for good
   rng: Rng;
 }

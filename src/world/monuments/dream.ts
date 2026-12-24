@@ -118,13 +118,13 @@ export function hermitage(k: Kit): void {
   moundStair(k, 9.4, 4, 1.3, 0, 4.4);
   k.built('house_keep', -3.4, 0, [4.4, 3.6, 13.5], { y: 1.3, face: 0 });
   roundWall(k, 8.6, 16, 2.2, 0.7, { y: 1.3, v: 3, skip: [0] });
-  hall(k, 4.4, -4.4, 1.9, 1.8, 2.8, { y: 1.3, door: 0, sides: 1.7, roof: 'hip', rise: 1.6, thick: 0.5, roofStuff: 'slab' });
+  hall(k, 3.6, -3.6, 1.9, 1.8, 2.8, { y: 1.3, door: 0, sides: 1.7, roof: 'hip', rise: 1.6, thick: 0.5, roofStuff: 'slab' });
   for (const s of [-1, 1]) {
     row([19, s * 3.4], [12.5, s * 3.4], 3, (a, c) => k.built('banner', a, c, [1.1, 0.3, 6 + (a % 2)], { round: true, face: 90 }));
     k.built('pylon', 15.5, s * 7.6, [1.3, 1.3, 5.5], { lit: 'fire' });
   }
   k.ring(7, 12.6, (a, c, deg) => k.built('banner', a, c, [1, 0.3, 5], { round: true, face: deg }), { arc: [70, 290] });
   k.chest(2.6, 2.6);
-  k.flask(4.4, -4.4);
+  k.flask(3.6, -3.6);
   for (const [a, c] of [[5.6, 0.6], [1.5, 5], [6.4, 3.4], [-3.4, 6.4], [-3.4, -6.4], [12, 0], [16.5, 3], [16.5, -3]] as const) k.post(a, c);
 }

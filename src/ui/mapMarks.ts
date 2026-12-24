@@ -23,7 +23,7 @@ import { gravest, horrorGrade } from '../systems/threat';
 import { mapPlaces, type MapPlace } from '../world/mapData';
 import { placeAt, placesOf } from '../world/namedPlaces';
 import { poiSitesOf } from '../world/poiSites';
-import { regionAt } from '../world/worldMap';
+import { realmAt } from '../world/worldMap';
 import { BONE, DIM, type MarkKind, type MarkState, PIN_TIP, reach } from './mapIcons';
 import type { MapLabel } from './mapLabels';
 import { falseStar, slip, SLIDE } from './mapWrong';
@@ -122,7 +122,7 @@ export function gatherMarks(g: Game, view: MapView, realm: readonly RegionDef[],
   if (!full || detail >= DETAIL.people) {
     for (const n of NPCS) { // the people met in the dream: a figure where they stand, named once met
       const at = npcPlace(n);
-      if (!at || !inRealm.has(regionAt(at.x, at.z)?.id ?? '') || !isExplored(ow.explored, at.x, at.z)) continue;
+      if (!at || !inRealm.has(realmAt(at.x, at.z)?.id ?? '') || !isExplored(ow.explored, at.x, at.z)) continue;
       const [x, y] = slid(n.id, screenX(view, at.x), screenY(view, at.z));
       const met = ow.met.has(n.id);
       add(under, { kind: 'person', x, y, state: { met }, title: met ? t('mark.met') : t('mark.figure'), name: met ? story(n.name) : '', note: met ? '' : t('mark.speak') }, 0.8,

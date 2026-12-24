@@ -23,11 +23,16 @@ vec3 foliageMoon(vec3 wn, vec3 at) {
 
 /** The cut of a leaf card by its texel's cover (1: there; less, in a far mip: dithered), and the lantern's wrapped facing. */
 export const FOLIAGE_FRAG = /* glsl */ `
-void foliageCut(vec2 uv, vec2 gx, vec2 gy) {
-  float cover = textureGrad(uMap, uv, gx, gy).a;
+void foliageCut(float cover) {
   if (cover > 0.996) return;
   ivec2 cell = ivec2(mod(gl_FragCoord.xy, 4.0));
   if (cover < (BAYER4[cell.x + cell.y * 4] + 0.5) / 16.0) discard;
+}
+/** 2026-12-23: how much of a crown's card is left as it turns its edge to the eye, where it would be drawn as a plank of squeezed leaves. */
+float foliageEdge(vec3 dpx, vec3 dpy, vec3 at, float card) {
+  if (card < 0.5) return 1.0;
+  vec3 n = cross(dpx, dpy);
+  return smoothstep(${f(L.edge[0])}, ${f(L.edge[1])}, abs(dot(n, cameraPosition - at)) / max(length(n) * distance(cameraPosition, at), 1e-9));
 }
 float foliageFacing(vec3 n, vec3 toLamp) {
   return max((dot(n, toLamp) + ${f(L.lanternWrap)}) / ${f(1 + L.lanternWrap)}, 0.0);

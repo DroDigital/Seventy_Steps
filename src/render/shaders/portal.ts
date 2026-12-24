@@ -1,0 +1,184 @@
+/**
+ * The veil of a gate (2026-12-24; docs/PORTALS.md). It was a flat pane of swirled colour; it is a window now. Through it lies the land the gate opens onto,
+ * seen from where one will stand there: a picture taken in the game from behind the twin gate, with how far off everything in it is, so the far columns pass before the
+ * far hills as the eye moves, and it widens as one comes near (`land`: the ray through the pixel is carried through the gate and followed into the picture). Over
+ * the window lies the veil itself, the far realm's mist in slow arms about the heart, which draws back to the stone as the investigator comes near, its edge
+ * burning in the far realm's lamplight and, at the last of it, Cosmic Purple. The skin of it bends what is seen through it as water does: most at the stone, and in rings from
+ * whoever stands before it. Where no picture is there (it has not come yet, or the gate leads nowhere that has one: the demo's mist) the veil is all there is.
+ * It is written as a thing that keeps its own colours (alpha 0.75, and proof against the realm's grade): it is another realm's light. It is opaque: the mist
+ * before it lies over it, and its edge is cut, not faded.
+ */
+
+import { FAR_VIEW, PORTAL } from '../../data/portalTuning';
+import { FIELD } from '../portalOutline';
+import { NOISE_GLSL, SPACE_GLSL } from './common';
+import { LIGHT_KEEP_GLSL } from './lightKeep';
+import { TONE_GLSL } from './tone';
+
+const f = (n: number): string => n.toFixed(4);
+const HALF = Math.tan((FAR_VIEW.fov * Math.PI) / 360);
+
+export const PORTAL_VERT = /* glsl */ `
+${SPACE_GLSL}
+uniform float uFogNear;
+uniform float uFogFar;
+varying vec2 vAt; // metres on the pane, across and up
+varying vec3 vEye; // the eye, in the gate's own frame
+varying float vFog;
+void main() {
+  vAt = position.xy;
+  vEye = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vec4 vp = viewMatrix * vec4(displace(wp.xyz), 1.0);
+  gl_Position = projectionMatrix * vp;
+  vFog = clamp((-vp.z - uFogNear) / max(uFogFar - uFogNear, 0.001), 0.0, 1.0);
+}
+`;
+
+export const PORTAL_FRAG = /* glsl */ `
+uniform float uTime;
+uniform float uWake; // 0 asleep .. 1 wide awake
+uniform float uFlare; // stepping in (0 .. 1.4), or just come through
+uniform float uBurst; // 0 .. 1: a ring running out from the heart as one comes through (0: none)
+uniform float uSeen; // 0 .. 1: the picture of the land beyond is there
+uniform vec3 uSky; // the far realm's sky, its lamplight, its mist
+uniform vec3 uLamp;
+uniform vec3 uMist;
+uniform vec3 uEdge;
+uniform vec3 uBody; // the investigator before the pane: across, up, and how near (0 .. 1)
+uniform vec4 uOutline; // the box the outline is kept over: its corner, and 1 over its sides
+uniform sampler2D tOutline;
+uniform sampler2D tView; // the land beyond in its upper two thirds, how far off it is in the lower
+uniform vec3 uFogColor;
+varying vec2 vAt;
+varying vec3 vEye;
+varying float vFog;
+${NOISE_GLSL}
+${TONE_GLSL}
+${LIGHT_KEEP_GLSL}
+
+float inside(vec2 p) { return texture2D(tOutline, (p - uOutline.xy) * uOutline.zw).r * ${f(FIELD.span)} - ${f(FIELD.low)}; }
+
+float fbm3(vec2 p) {
+  float s = 0.5 * vnoise(p);
+  p = mat2(0.8, 0.6, -0.6, 0.8) * p * 2.03 + 11.7;
+  s += 0.27 * vnoise(p);
+  p = mat2(0.8, 0.6, -0.6, 0.8) * p * 2.01 + 5.3;
+  return (s + 0.15 * vnoise(p)) / 0.92;
+}
+
+const vec2 HALF = vec2(${f(HALF * FAR_VIEW.aspect)}, ${f(HALF)});
+const float BACK = ${f(FAR_VIEW.back)};
+
+float farAt(vec2 uv) { return texture2D(tView, vec2(uv.x, clamp(uv.y, 0.004, 0.996) / 3.0)).r; } // BACK over how far off: 1 at the veil, 0 the sky
+vec3 landAt(vec2 uv) { return texture2D(tView, vec2(uv.x, (1.0 + 2.0 * clamp(uv.y, 0.002, 0.998)) / 3.0)).rgb; }
+
+// The land where a ray meets it: from p on the pane, along d (z: out of the twin). In the picture a ray is a straight line, run from the veil (s 1) to the sky (s 0).
+vec2 land(vec2 p, vec3 d) {
+  vec2 run = d.xy / max(d.z, 0.04);
+  vec2 far = vec2(-run.x, run.y) / HALF;
+  vec2 near = vec2(-(p.x - run.x * BACK), p.y - ${f(FAR_VIEW.up)} - run.y * BACK) / BACK / HALF;
+  float s = 1.0, was = 1.0, gap = 1.0;
+  const float STEP = 1.0 / 30.0;
+  for (int i = 0; i < 30; i++) {
+    float w = farAt(0.5 + 0.5 * (far + near * s));
+    float g = s - w; // over nothing: the ray is still before what stands there
+    if (g <= 0.0) break;
+    was = s;
+    gap = g;
+    s -= STEP;
+  }
+  s = max(s, 0.0);
+  float g1 = s - farAt(0.5 + 0.5 * (far + near * s));
+  if (g1 < 0.0) s = mix(was, s, clamp(gap / max(gap - g1, 1e-4), 0.0, 1.0));
+  return 0.5 + 0.5 * (far + near * s);
+}
+
+void main() {
+  vec2 p = vAt;
+  float d = inside(p);
+  // The edge frays: tongues of the veil lick the stone, and are never still.
+  float lick = (vnoise(p * 5.0 + vec2(0.0, -uTime * 0.9)) - 0.5) * 0.09 + (vnoise(p * 13.0 + vec2(uTime * 0.7, uTime * 0.5)) - 0.5) * 0.04;
+  if (d + lick < 0.015) discard;
+  vec2 heart = p - vec2(0.0, ${f(PORTAL.heart)});
+  float r = length(heart);
+  vec2 out2 = heart / max(r, 1e-3);
+  vec2 e = vec2(0.06, 0.0);
+  vec2 lean = vec2(inside(p + e.xy) - inside(p - e.xy), inside(p + e.yx) - inside(p - e.yx)) / 0.12; // toward the middle, across the rim
+  float rim = exp(-max(d, 0.0) / 0.20);
+  float stress = min(uFlare, 1.4);
+
+  // The skin: slow swells, a lens at the stone, rings from whoever stands before it, and the ring of one come through.
+  vec2 slope = vec2(vnoise(p * 1.7 + uTime * 0.21) - vnoise(p * 1.7 + 9.0 - uTime * 0.17), vnoise(p * 1.9 + 31.0 - uTime * 0.19) - vnoise(p * 1.9 + 17.0 + uTime * 0.23)) * 0.16;
+  slope += lean * rim * (0.55 + 0.2 * sin(uTime * 1.3 + p.y * 3.0));
+  vec2 b = p - uBody.xy;
+  float bd = length(b);
+  slope += b / max(bd, 1e-3) * sin(bd * 11.0 - uTime * 6.5) * exp(-bd * 1.1) * 0.22 * uBody.z;
+  slope += out2 * sin(r * 14.0 - uTime * 16.0) * 0.12 * stress;
+  float ringAt = uBurst * 3.4;
+  float ring = uBurst > 0.0 ? exp(-pow((r - ringAt) / 0.22, 2.0)) * (1.0 - uBurst) : 0.0;
+  slope += out2 * ring * 0.6;
+
+  // The veil's own mist, in arms about the heart: it turns, and folds into itself as it goes.
+  float turn = 1.5 / (r + 0.55) + uTime * (0.10 + 0.16 * uWake + 1.4 * stress);
+  mat2 whirl = mat2(cos(turn), sin(turn), -sin(turn), cos(turn));
+  vec2 q = whirl * heart;
+  vec2 fold = vec2(fbm3(q * 1.1 + uTime * 0.05), fbm3(q * 1.1 + 7.3 - uTime * 0.06));
+  float body = fbm3(q * 1.5 + fold * 2.2);
+  float vein = 1.0 - abs(2.0 * fbm3(q * 2.3 - fold * 1.7 + 3.0) - 1.0);
+  vein *= vein * vein;
+
+  // How far it has drawn back: from the heart outward, its edge torn by its own folds.
+  float open = clamp(0.30 + 0.85 * uWake + stress, 0.0, 1.6) * uSeen;
+  float deep = clamp(d / 1.35, 0.0, 1.0); // 0 at the stone, 1 at the heart
+  float torn = deep + (body - 0.5) * 0.55 + (vein - 0.3) * 0.12;
+  float line = 1.02 - open * 1.05;
+  float clear = smoothstep(line - 0.03, line + 0.11, torn) * step(0.001, open);
+  float burn = exp(-pow((torn - line) / 0.045, 2.0)) * smoothstep(0.02, 0.2, open) * (1.0 - smoothstep(0.96, 1.3, open));
+
+  // The land beyond.
+  vec3 look = normalize(vec3(p, 0.0) - vEye);
+  look.xy += slope * (0.055 + 0.3 * rim + 0.2 * uBody.z * exp(-bd * 1.4) + 0.3 * (stress + ring)); // hardly at all in the middle, that the land is seen for what it is; strongly at the stone
+  look.xy -= out2 * r * 0.16 * stress; // stepping in, it rushes up
+  float front = look.z < 0.0 ? 1.0 : -1.0; // from before the gate, or from behind it: either way one looks out of the twin
+  vec2 from = vec2(-front * p.x, p.y) + slope * vec2(-front, 1.0) * 0.08 * (rim + stress);
+  vec3 col = uMist * 0.5;
+  if (clear > 0.002) {
+    vec2 at = land(from, vec3(-front * look.x, look.y, abs(look.z)));
+    vec2 split = slope * vec2(1.0, 0.8) * (0.004 + 0.035 * rim + 0.02 * stress);
+    col = vec3(landAt(at + split).r, landAt(at).g, landAt(at - split).b);
+    vec2 over = max(abs(at - 0.5) - 0.44, 0.0) / 0.06;
+    col = mix(col, uMist * (0.4 + 0.5 * body), clamp(max(over.x, over.y), 0.0, 1.0)); // past what the picture holds, its mist
+    col *= 0.92 + 0.25 * uWake;
+    col += uLamp * exp(-r * r * 1.1) * 0.05;
+  }
+
+  vec3 veil = mix(uEdge * 0.10 + uSky * 0.10, uSky * 0.95 + uMist * 0.15, smoothstep(0.22, 0.78, body));
+  veil += uLamp * vein * (0.16 + 0.42 * smoothstep(1.7, 0.2, r)) * (0.7 + 0.5 * uWake);
+  veil += uLamp * exp(-r * r * 1.7) * (0.20 + 0.25 * uWake);
+  vec2 cell = floor(q * 6.0);
+  float star = step(0.93, hash12(cell)) * smoothstep(0.30, 0.0, length(fract(q * 6.0) - 0.5)) * (0.55 + 0.45 * sin(uTime * 2.6 + hash12(cell + 7.0) * 40.0));
+  veil += vec3(0.95, 0.94, 1.0) * star * 0.8;
+  float thin = 0.12 + 0.55 * smoothstep(0.15, 0.6, body); // a breath of it lies over the window still, thickest at the stone
+  col = mix(col, veil, max(1.0 - clear, thin * rim * 0.8));
+
+  // The burning edge: lamplight at its heart, purple where it dies.
+  col += (uLamp * 1.25 + 0.25) * burn * burn * (0.75 + 0.5 * uWake) + uEdge * burn * 0.55;
+  // The rim, where it meets the stone: a bright thread, and threads of light that run about it.
+  float along = atan(heart.x, heart.y) * 3.0;
+  float runs = pow(vnoise(vec2(along * 2.2 + uTime * 0.7, d * 9.0 - uTime * 0.35)) * vnoise(vec2(along * 4.1 - uTime * 0.9, d * 6.0)), 1.5) * 3.2;
+  float thread = exp(-max(d + lick, 0.0) / 0.045);
+  col += mix(uEdge, uLamp, 0.35 + 0.4 * runs) * thread * (0.55 + 0.75 * uWake + 1.2 * stress);
+  col += mix(uEdge, uSky, 0.35) * rim * runs * (0.35 + 0.7 * uWake);
+  // The light on its skin.
+  vec3 n = normalize(vec3(-slope * 1.6, 1.0));
+  col += (uLamp * 0.6 + 0.4) * pow(max(dot(n, normalize(vec3(-0.35, 0.62, 0.7))), 0.0), 60.0) * (0.10 + 0.35 * uWake) * smoothstep(0.02, 0.12, length(slope));
+  // Stepping in, and coming through.
+  float rays = pow(vnoise(vec2(along * 5.0, uTime * 1.4 - r * 1.2)), 3.0);
+  col += uLamp * stress * (exp(-r * r * (3.0 - 1.8 * min(stress, 1.0))) * 1.7 + rays * 1.2 * smoothstep(0.1, 0.9, r)) + stress * stress * exp(-r * r * 2.2) * 0.8;
+  col += (uLamp + 0.3) * ring * 1.6;
+
+  col = mix(col, uFogColor, vFog * 0.45);
+  gl_FragColor = vec4(keepWhole(vec3(0.0), max(col, 0.0), 1.0), 0.75);
+}
+`;

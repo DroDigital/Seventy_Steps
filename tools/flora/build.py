@@ -22,7 +22,7 @@ sys.path.insert(0, HERE)
 import bpy  # noqa: E402,F401  (Blender's Python: it brings mathutils with it)
 
 from grow import grow  # noqa: E402
-from tubes import bark, reach_at  # noqa: E402
+from tubes import bark, prepare, reach_at  # noqa: E402
 from cards import place  # noqa: E402
 from bake import bake  # noqa: E402
 from shapes import caps, stubs  # noqa: E402
@@ -37,13 +37,14 @@ def build(name, spec, v):
     trunk, h = grow(spec, seed)
     if spec.get('extra', {}).get('stubs'):
         stubs(trunk, spec['extra']['stubs'] + rng.randint(0, 2), rng)
+    prepare(trunk, spec)
+    cards = place(trunk, spec, rng, reach_at, spec.get('flex', [0.0, 0.05, 0.12, 0.22]), h)  # (the leaves first: a twig is drawn for holding them)
     wood = bark(trunk, spec, rng)
     leaf = caps(trunk, spec, rng) if 'caps' in spec else None
-    cards = place(trunk, spec, rng, reach_at, spec.get('flex', [0.0, 0.05, 0.12, 0.22]), h)
     bake(wood, cards, leaf)
     pts = list(wood.pos) + (list(leaf.pos) if leaf else []) + [q for c in cards for q in c.corners()]
     top = max(p.y for p in pts)
-    at_metre = min(0.999, max(0.0, (1.0 + 0.25) / max(trunk.length, 1e-3)))
+    at_metre = min(0.999, max(0.0, (1.0 + 0.25) / max(trunk.length, 1e-3)))  # (a trunk parts no lower than a head's height: grow.py)
     forks = [c.pts[0].y for c in trunk.children if c.pts]
     crown_pts = [c.center for c in cards] or ([p for p in leaf.pos] if leaf else [trunk.pts[-1]])
     lo = [min(p[i] for p in crown_pts) for i in range(3)]
@@ -81,7 +82,7 @@ def main():
     only = set(filter(None, a.only.split(',')))
     import base64
     old_pack, old_index = kept() if only else ({}, {})
-    models = {k: base64.b64decode(v) for k, v in old_pack.items()}
+    models = {k: base64.b64decode(v.replace('_p', '+').replace('_s', '/')) for k, v in old_pack.items()}  # (the pack's text: export.text)
     index = dict(old_index)
     shown = []
     for name, spec in SPECIES.items():
@@ -97,7 +98,7 @@ def main():
                 print(f'{key:22s} h {info["h"]:5.2f}  r {info["r"]:.3f}  fork {info["fork"]:5.2f}  faces {info["faces"]:5d}  (wood {len(wood.tris)}, cards {len(cards)}{f", caps {len(leaf.tris)}" if leaf else ""})  {len(data)} bytes')
     if not a.dry:
         export.write(models, index)
-        size = sum(len(base64.b64encode(m)) for m in models.values())
+        size = sum(len(export.text(m)) for m in models.values())
         print(f'{len(models)} models, {size / 1024:.0f} KB of text')
     if a.sheet:
         import preview

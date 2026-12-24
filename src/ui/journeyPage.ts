@@ -52,26 +52,26 @@ export function realmRows(g: Game): RealmRow[] {
 /** The tab's body. */
 export function journeyBody(body: HTMLElement, g: Game): void {
   const pad = 'padding:0 14px';
-  heading(body, t('journey.parts')).style.margin = '0 14px 2px';
+  heading(body, t('journey.parts')).style.margin = '0 14px 6px';
   const all = parts(g);
   for (const p of all) {
     const now = p.state === 'now';
-    const row = el(body, 'div', '', `display:flex;gap:10px;align-items:baseline;margin-top:3px;font-size:14px;${pad};opacity:${now ? 1 : p.state === 'done' ? 0.55 : 0.4}`);
-    el(row, 'span', roman(p.n), `flex:none;width:26px;text-align:right;font-size:12px;letter-spacing:1px;color:${now ? GOLD : BONE}`);
-    el(row, 'span', partName(p.def.id), `flex:1;color:${BONE}`);
+    const row = el(body, 'div', '', `display:flex;gap:10px;align-items:baseline;margin-top:5px;font-size:15px;${pad};opacity:${now ? 1 : p.state === 'done' ? 0.72 : 0.54}`);
+    el(row, 'span', roman(p.n), `flex:none;width:28px;text-align:right;font-size:12px;letter-spacing:1.2px;color:${now ? GOLD : BONE};${now ? '-webkit-text-stroke:.16px currentColor' : ''}`);
+    el(row, 'span', partName(p.def.id), `flex:1;color:${now ? '#f2ede0' : BONE};${now ? '-webkit-text-stroke:.18px currentColor' : ''}`);
     el(row, 'span', p.state === 'done' ? '✓' : now ? '◆' : '', `flex:none;color:${GOLD};font-size:12px`);
-    if (now) el(body, 'div', partLine(p.def.id), 'opacity:.75;line-height:1.45;font-size:13px;padding:1px 14px 2px 50px');
+    if (now) el(body, 'div', partLine(p.def.id), 'opacity:.86;font-style:italic;line-height:1.5;font-size:13.5px;padding:3px 14px 6px 52px');
   }
-  if (all.length === PARTS.length && all.every((p) => p.state === 'done')) el(body, 'div', t('journey.ended'), `opacity:.65;line-height:1.5;margin-top:6px;${pad}`);
+  if (all.length === PARTS.length && all.every((p) => p.state === 'done')) el(body, 'div', t('journey.ended'), `opacity:.75;line-height:1.5;margin-top:6px;${pad}`);
 
-  heading(body, t('journey.realms')).style.margin = '14px 14px 4px'; // (the parts above are kept short, so this heading shows above the fold and the page is seen to go on)
-  el(body, 'div', t('journey.standing', { n: standing(g) }), `color:${GOLD};letter-spacing:2px;font-size:13px;${pad}`);
-  el(body, 'div', t('journey.standingNote'), `opacity:.55;font-size:12px;line-height:1.45;${pad}`);
+  heading(body, t('journey.realms')).style.margin = '18px 14px 6px'; // (the parts above are kept short, so this heading shows above the fold and the page is seen to go on)
+  el(body, 'div', t('journey.standing', { n: standing(g) }), `color:${GOLD};letter-spacing:2px;font-size:13.5px;-webkit-text-stroke:.16px currentColor;${pad}`);
+  el(body, 'div', t('journey.standingNote'), `opacity:.72;font-size:12.5px;line-height:1.5;margin-bottom:4px;${pad}`);
   for (const r of realmRows(g)) {
-    const row = el(body, 'div', '', `display:flex;gap:10px;align-items:baseline;margin-top:5px;${pad};font-size:14px`);
-    el(row, 'span', `${story(REGIONS.find((x) => x.id === r.id)!.name)}${r.here ? `  ·  ${t('journey.here')}` : ''}`, `flex:1;color:${BONE};opacity:${r.grade ? 1 : 0.55}`);
+    const row = el(body, 'div', '', `display:flex;gap:10px;align-items:baseline;margin-top:6px;padding:3px 14px;font-size:14.5px;border-bottom:1px solid;border-image:linear-gradient(90deg,transparent,rgba(144,120,189,.16) 18%,rgba(144,120,189,.16) 82%,transparent) 1`);
+    el(row, 'span', `${story(REGIONS.find((x) => x.id === r.id)!.name)}${r.here ? `  ·  ${t('journey.here')}` : ''}`, `flex:1;color:${r.here ? '#f2ede0' : BONE};opacity:${r.grade ? 1 : 0.68}`);
     const words = r.grade ? `${t('journey.asks', { n: r.depth })}  ·  ${t(`threat.${r.grade}`)}` : t('journey.sealBroken');
-    el(row, 'span', words, `flex:none;text-align:right;font-size:12px;color:${r.grade ? GRADE_COLOUR[r.grade] : BONE};opacity:${r.grade ? 0.95 : 0.45}`);
+    el(row, 'span', words, `flex:none;text-align:right;font-size:12.5px;color:${r.grade ? GRADE_COLOUR[r.grade] : BONE};opacity:${r.grade ? 0.96 : 0.6}`);
   }
-  el(body, 'div', t('journey.note'), `opacity:.45;font-size:12px;line-height:1.45;margin-top:12px;${pad}`);
+  el(body, 'div', t('journey.note'), `opacity:.62;font-style:italic;font-size:12.5px;line-height:1.5;margin-top:12px;${pad}`);
 }

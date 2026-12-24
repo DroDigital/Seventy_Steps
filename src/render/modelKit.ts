@@ -12,6 +12,8 @@ import { MODEL_INFO } from '../data/models/index';
 import { scaleOf, type Prop } from '../world/props';
 import { LANTERN_MODELS } from '../world/lanternModels';
 import { BUILT_KEEP, builtModel } from './boats/builtModels';
+import { mended } from './modelMends';
+import { partTwins, TWINNED } from './modelTwins';
 import { BASE, luma, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { PropMat, SolidPiece } from './propShapes';
 
@@ -42,13 +44,8 @@ interface Decoded {
 
 const decoded = new Map<string, Decoded | null>();
 
-function decode(id: string): Decoded | null {
-  if (decoded.has(id)) return decoded.get(id)!;
-  const built = builtModel(id);
-  if (built) {
-    decoded.set(id, built);
-    return built;
-  }
+/** A model as its pack has it (tests/modelTwins.test.ts reads them so). */
+export function readModel(id: string): Decoded | null {
   const text = pack?.[id];
   if (!text) return null;
   const bytes = Uint8Array.from(atob(text), (ch) => ch.charCodeAt(0));
@@ -69,9 +66,47 @@ function decode(id: string): Decoded | null {
     both[t] = bytes[at] & DOUBLE ? 1 : 0;
     colour.set(bytes.subarray(at + 1, at + 4), t * 3);
   }
-  const out = { points, faces, kind, both, colour, height: box[4] };
+  return { points, faces, kind, both, colour, height: box[4] };
+}
+
+/** The number of a face's look: its class and its colour. */
+export const lookOf = ({ kind, colour }: Pick<Decoded, 'kind' | 'colour'>) => (t: number): number => kind[t] * 16777216 + colour[t * 3] * 65536 + colour[t * 3 + 1] * 256 + colour[t * 3 + 2];
+
+function decode(id: string): Decoded | null {
+  if (decoded.has(id)) return decoded.get(id)!;
+  const built = builtModel(id);
+  if (built) {
+    decoded.set(id, built);
+    return built;
+  }
+  const read = readModel(id);
+  if (!read) return null;
+  const m = mended(id, read);
+  const out = TWINNED.has(id) ? { ...m, ...partTwins(m.points, m.faces, lookOf(m), m.both) } : m; // (2026-12-22: a face drawn in the plane of another of the model's own)
   decoded.set(id, out);
   return out;
+}
+
+/** The share of a model's faces that shine, by area, past which it is a body of light and not a thing with a lamp or a glyph on it: the baked ones are half of light or more, or under a fifth. */
+const OF_LIGHT = 0.35;
+const light = new Map<string, boolean>();
+/** Whether a model is a body of light: a globe, a ring, a helix, a pod. */
+export function ofLight(id: string): boolean {
+  const known = light.get(id);
+  if (known !== undefined) return known;
+  const m = decode(id);
+  if (!m) return false;
+  const p = (i: number, k: number): number => m.points[i * 3 + k]!;
+  let [lit, all] = [0, 0];
+  for (let t = 0; t < m.kind.length; t++) {
+    const [a, b, c] = [m.faces[t * 3]!, m.faces[t * 3 + 1]!, m.faces[t * 3 + 2]!];
+    const [u, w] = [b, c].map((q) => [0, 1, 2].map((k) => p(q, k) - p(a, k))) as [number[], number[]];
+    const area = Math.hypot(u[1]! * w[2]! - u[2]! * w[1]!, u[2]! * w[0]! - u[0]! * w[2]!, u[0]! * w[1]! - u[1]! * w[0]!);
+    all += area;
+    if (m.kind[t] === KIND.glow) lit += area;
+  }
+  light.set(id, lit > OF_LIGHT * all);
+  return lit > OF_LIGHT * all;
 }
 
 /** What the model's kinds of face are laid over, apart from the region's stone. */
@@ -115,6 +150,7 @@ function baseOf(kind: number, look: NonNullable<Prop['set']>, stone: Rgb): Rgb {
 const LAMP_BASE: readonly Rgb[] = [[0.3, 0.31, 0.3], [0.42, 0.3, 0.16], [0.22, 0.245, 0.235]]; // a lantern's iron, wood and glass-holder, by the kit's old labels
 const LAMP_GLASS: Rgb = [0.34, 0.29, 0.2];
 const CLOTH_SWAY = 0.4; // metres a hanging cloth's hem is blown at a gust's height
+const FOOT_LIFT = 0.006; // metres (2026-12-22): a base baked with both its faces has one that looks up in the plane of the model's foot, which is the floor's it stands on: that one is laid this much over it
 
 /** The model's materials in the prop's frame. Lantern iron and glass keep their own finish instead of the kit's leaf/wood labels. */
 export const modelPieces = (p: Prop, stone: Rgb): SolidPiece[] => (p.set ? modelPiecesOf(p.set, stone) : []);
@@ -143,10 +179,10 @@ export function modelPiecesOf(look: NonNullable<Prop['set']>, stone: Rgb): Solid
     const [pos, nor, uv, col] = [new Float32Array(n * 3), new Float32Array(n * 3), new Float32Array(n * 2), new Float32Array(n * 3)];
     const sway = mat === 'cloth' ? new Float32Array(n) : null;
     let v = 0;
-    const put = (a: number, b: number, c: number, nx: number, ny: number, nz: number, r: number, g: number, bl: number): void => {
+    const put = (a: number, b: number, c: number, nx: number, ny: number, nz: number, r: number, g: number, bl: number, lift: number): void => {
       for (let k = 0; k < 3; k++) {
         const i = k === 0 ? a : k === 1 ? b : c;
-        const [x, y, z] = [m.points[i * 3]! * sx, m.points[i * 3 + 1]! * sy, m.points[i * 3 + 2]! * sz];
+        const [x, y, z] = [m.points[i * 3]! * sx, m.points[i * 3 + 1]! * sy + lift, m.points[i * 3 + 2]! * sz];
         const [o3, o2] = [v * 3, v * 2];
         pos[o3] = x; pos[o3 + 1] = y; pos[o3 + 2] = z;
         nor[o3] = nx; nor[o3 + 1] = ny; nor[o3 + 2] = nz;
@@ -172,9 +208,11 @@ export function modelPiecesOf(look: NonNullable<Prop['set']>, stone: Rgb): Solid
       const base = lamp ? (mat === 'glass' ? LAMP_GLASS : m.kind[t] === 1 ? LAMP_BASE[1]! : m.kind[t] === 0 ? LAMP_BASE[0]! : LAMP_BASE[2]!) : baseOf(kind, look, stone);
       const retained = lamp ? 0 : Math.max(keep, RETAIN[kind] ?? 0);
       const lit = kind === KIND.glow ? 1 : shade;
-      const [r, g, bl] = [0, 1, 2].map((i) => base[i]! * lit * (1 - retained) + raw[i]! * retained * 1.3);
-      put(ia, ib, ic, nx, ny, nz, r!, g!, bl!);
-      if (m.both[t]) put(ia, ic, ib, -nx, -ny, -nz, r!, g!, bl!);
+      const own = kind === KIND.glow && !look.dye?.glow && ofLight(look.id); // (2026-12-23: a body of light is the light it was baked as through its place's tint, which until then reached its stone alone: "a mass of dark light" and a black sun blazed white)
+      const [r, g, bl] = [0, 1, 2].map((i) => (own ? raw[i]! * (look.tint?.[i] ?? 1) : base[i]! * lit * (1 - retained) + raw[i]! * retained * 1.3));
+      const lift = Math.max(a[1], b[1], c[1]) < FOOT_LIFT - 0.001 ? FOOT_LIFT : 0;
+      put(ia, ib, ic, nx, ny, nz, r!, g!, bl!, ny > 0 ? lift : 0);
+      if (m.both[t]) put(ia, ic, ib, -nx, -ny, -nz, r!, g!, bl!, ny < 0 ? lift : 0);
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos.subarray(0, v * 3), 3));

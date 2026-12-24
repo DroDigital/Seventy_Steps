@@ -6,7 +6,9 @@
  * given to one action is taken from any other that had it, which gets the first one's old key.
  */
 
-export const ACTIONS = ['forward', 'back', 'left', 'right', 'dodge', 'shoot', 'reload', 'lock', 'heal', 'item', 'throw', 'interact', 'map', 'journal', 'mount'] as const;
+import { printedOn } from './keyPrint';
+
+export const ACTIONS = ['forward', 'back', 'left', 'right', 'dodge', 'shoot', 'reload', 'lock', 'heal', 'item', 'throw', 'salt', 'interact', 'map', 'journal', 'mount'] as const;
 export type Action = (typeof ACTIONS)[number];
 export type KeyLayout = Record<Action, string>;
 
@@ -22,6 +24,7 @@ export const DEFAULT_KEYS: Readonly<KeyLayout> = {
   heal: 'KeyR',
   item: 'KeyT',
   throw: 'KeyG', // a flask of lamp oil (round 12)
+  salt: 'KeyC', // the salt that goes in the next one (2026-12-23)
   interact: 'KeyE',
   map: 'KeyM',
   journal: 'KeyJ', // the journal at a key, not only in the pause menu (round 39)
@@ -45,6 +48,12 @@ export function rebind(layout: KeyLayout, action: Action, code: string): boolean
   return true;
 }
 
+/** The action that holds `code` now, and would take `action`'s old key when it is given away; null when the key is free or fixed. */
+export function swapOf(layout: KeyLayout, action: Action, code: string): Action | null {
+  if (FIXED_KEYS.has(code)) return null;
+  return ACTIONS.find((a) => a !== action && layout[a] === code) ?? null;
+}
+
 /** A stored layout: every action its stored key if it is one a key could be, else its default. */
 export function parseKeys(json: string | null): KeyLayout {
   const out: KeyLayout = { ...DEFAULT_KEYS };
@@ -62,8 +71,10 @@ export function parseKeys(json: string | null): KeyLayout {
   return out;
 }
 
-/** The name a key is shown by: `KeyE` → E, `Digit1` → 1, `ShiftLeft` → Shift. */
+/** The name a key is shown by: what the board in use prints on it (keyPrint.ts), else `KeyE` → E, `Digit1` → 1, `ShiftLeft` → Shift. */
 export function keyName(code: string): string {
+  const print = printedOn(code);
+  if (print) return print;
   if (code.startsWith('Key')) return code.slice(3);
   if (code.startsWith('Digit')) return code.slice(5);
   if (code.startsWith('Numpad')) return `Num ${code.slice(6)}`;

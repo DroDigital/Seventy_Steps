@@ -4,21 +4,25 @@
  * leaning one and a pile, or ledgers and a skull, or scrolls; crates of boards in their battens, stacked, one with its lid off; casks
  * that swell to the middle in their hoops, stood or laid on chocks; a sarcophagus on its plinth under a chamfered lid, with an effigy on
  * it, or a wooden coffin on trestles, or a chest broken open; a statue robed and hooded, winged, kneeling or broken; a stele round-headed,
- * pointed or broken off; a pew with its back, ends and kneeler; growths of the deep; rubble; bones and a skull. Each on a wall's own frame
+ * pointed or broken off; a pew with its back, ends and kneeler; growths of the dark and of the deep (growths.ts); rubble; bones and a skull. Each on a wall's own frame
  * (furnitureKit.ts), none of it more than 1.1 m off the wall; what stands proud of a face by less than a hand is relief. Render only.
  */
 
 import * as THREE from 'three';
 import type { WallItem } from '../data/dungeonLooks';
 import { alongSign, blob, BONE, books, DARK, IRON, lathe, onWall, radiusAt, round, staves, wb, type Frame } from './furnitureKit';
+import { clump, reef, type Growth } from './growths';
 import { tint } from './meshKit';
 import { scaleRgb, type Rgb } from './palette';
 
-export type KitItem = Extract<WallItem, 'shelves' | 'crate' | 'barrel' | 'coffin' | 'statue' | 'stele' | 'pew' | 'growth' | 'rubble' | 'bones'>;
+export type KitItem = Extract<WallItem, 'shelves' | 'crate' | 'barrel' | 'coffin' | 'statue' | 'stele' | 'pew' | 'growth' | 'coral' | 'rubble' | 'bones'>;
 
 const PAPER: Rgb = [0.82, 0.76, 0.62];
 const STRAW: Rgb = [0.62, 0.54, 0.32];
 const pick = (f: Frame, n: number): number => Math.floor(f.rng() * n);
+
+/** Metres a case's back stands off the stone: over a wall's deepest relief (DUNGEON.relief, 18 cm). */
+const CASE_BACK = 0.195;
 
 /**
  * A case of books `w` wide and `h` high, its middle `s` along the wall: two sides, a plinth and a cornice in one wood, a back and its
@@ -30,7 +34,7 @@ export function bookcase(f: Frame, s: number, w: number, h: number, rows: number
   const mid = back + deep / 2;
   f.out.wood.push(wb(f, s - w / 2 + 0.035, mid, 0.07, deep, h, 0, wood), wb(f, s + w / 2 - 0.035, mid, 0.07, deep, h, 0, wood)); // its sides
   f.out.wood.push(wb(f, s, mid, w, deep, 0.14, 0, wood), wb(f, s, mid + 0.03, w + 0.12, deep + 0.06, 0.12, h, wood)); // its plinth and cornice
-  f.out.beam.push(wb(f, s, back + 0.015, w - 0.14, 0.03, h - 0.14, 0.14, scaleRgb(wood, 0.72))); // its back, against the wall
+  f.out.beam.push(wb(f, s, CASE_BACK - 0.015, w - 0.14, 0.03, h - 0.14, 0.14, scaleRgb(wood, 0.72))); // its back, a board before whatever the wall behind it is dressed with (2026-12-22: 6 cm off the stone, a dado's panels, a frieze or a pilaster came through it, or lay in its face)
   const gap = (h - 0.14) / rows;
   for (let r = 0; r < rows; r++) {
     const y = 0.14 + r * gap;
@@ -38,13 +42,13 @@ export function bookcase(f: Frame, s: number, w: number, h: number, rows: number
     const [s0, s1, floor, room] = [s - w / 2 + 0.08, s + w / 2 - 0.08, y + (r ? 0.035 : 0), gap - 0.07];
     if (fill === 'scrolls' && r % 2) {
       for (let k = 0; k < Math.floor((s1 - s0) / 0.42); k++) for (let row = 0; row < 3; row++) for (let j = 0; j < 3 - row; j++) { // scrolls piled in a little pyramid, their ends out
-        const g = new THREE.CylinderGeometry(0.055, 0.055, deep - 0.08, 6).rotateX(Math.PI / 2);
+        const g = new THREE.CylinderGeometry(0.055, 0.055, deep - 0.08, 8).rotateX(Math.PI / 2);
         f.out.beam.push(onWall(f, tint(g, scaleRgb(PAPER, 0.85 + 0.2 * f.rng())), s0 + 0.12 + k * 0.42 + (j - (2 - row) / 2) * 0.115, mid, floor + 0.055 + row * 0.1));
       }
       continue;
     }
     if (fill === 'ledgers' && r === 1) { // a skull among the ledgers, or a jar of something
-      f.out.wall.push(f.rng() < 0.5 ? blob(f, s1 - 0.2, mid, 0.13, floor + 0.12, BONE, 1) : round(f, s1 - 0.2, mid, 0.1, 0.26, floor, [0.32, 0.36, 0.3], 8));
+      f.out.wall.push(f.rng() < 0.5 ? blob(f, s1 - 0.2, mid, 0.13, floor + 0.12, BONE, 1) : round(f, s1 - 0.2, mid, 0.1, 0.26, floor, [0.32, 0.36, 0.3], 12));
       books(f, s0, s1 - 0.4, floor, room, back + deep - 0.02, deep - 0.08);
       continue;
     }
@@ -68,7 +72,10 @@ function crate(f: Frame, s: number, d0: number, z: number, y: number, tone: numb
   if (open) { // its lid set against it, straw spilling over its rim
     const lid = new THREE.BoxGeometry(z, z, 0.05).translate(0, z / 2, 0).rotateX(-0.25);
     f.out.beam.push(onWall(f, tint(lid, scaleRgb(c, 1.08)), s, d0 + z + 0.2, y));
-    for (let k = 0; k < 5; k++) f.out.wood.push(blob(f, s + (f.rng() - 0.5) * z * 0.7, mid + (f.rng() - 0.5) * z * 0.5, 0.12 + f.rng() * 0.06, y + z - 0.04, scaleRgb(STRAW, 0.85 + 0.3 * f.rng()), 0.5));
+    for (let k = 0; k < 5; k++) { // (each tuft turned its own way, no facet of one within seven degrees of any of another's: alike, two lay in one plane)
+      const [ds, dd, r] = [(f.rng() - 0.5) * z * 0.7, (f.rng() - 0.5) * z * 0.5, 0.12 + f.rng() * 0.06];
+      f.out.wood.push(onWall(f, tint(new THREE.IcosahedronGeometry(r, 0).rotateZ(k * 0.24).rotateX(k * 0.17).scale(1, 0.5, 1), scaleRgb(STRAW, 0.85 + 0.3 * f.rng())), s + ds, mid + dd, y + z - 0.04));
+    }
   } else for (const k of [-0.25, 0.25]) f.out.beam.push(wb(f, s, mid + k * z, z - 0.04, 0.08, t, y + z, bat)); // battens over its lid
 }
 
@@ -78,10 +85,10 @@ const caskProfile = (r: number, h: number): [number, number][] => [[0, 0.03], [r
 /** A cask, its axis upright, its foot on the floor at the item's origin: staves, a head, four hoops (relief). */
 function cask(r: number, h: number, wood: Rgb): { body: THREE.BufferGeometry; hoops: THREE.BufferGeometry[] } {
   const prof = caskProfile(r, h);
-  const body = staves(lathe(prof, 12, wood), 12, 0.84);
+  const body = staves(lathe(prof, 24, wood), 24, 0.84);
   const hoops = [0.1, 0.3, 0.7, 0.9].map((t) => {
     const rr = radiusAt(prof, h * t) + 0.012;
-    return tint(new THREE.CylinderGeometry(rr, rr, 0.045, 12).translate(0, h * t, 0), IRON);
+    return tint(new THREE.CylinderGeometry(rr, rr, 0.045, 24).translate(0, h * t, 0), IRON);
   });
   return { body, hoops };
 }
@@ -158,7 +165,7 @@ function coffin(f: Frame): void {
   f.out.wall.push(onWall(f, tint(lid, stone), 0, 0.55, 0.85));
   if (v === 1) { // the dead carved lying on it, hands joined
     const pale = scaleRgb(f.c, 1.08);
-    const body = new THREE.CylinderGeometry(0.17, 0.22, 1.25, 6).rotateZ(Math.PI / 2).scale(1, 0.62, 1);
+    const body = new THREE.CylinderGeometry(0.17, 0.22, 1.25, 12).rotateZ(Math.PI / 2).scale(1, 0.62, 1);
     f.out.wall.push(onWall(f, tint(body, pale), -0.05, 0.55, 1.07 + 0.14 * 0.62), blob(f, -0.82, 0.55, 0.15, 1.2, pale, 0.9), blob(f, 0.62, 0.55, 0.1, 1.14, pale, 0.9), blob(f, 0.7, 0.55, 0.1, 1.14, pale, 0.9));
     f.out.wall.push(blob(f, -0.3, 0.55, 0.09, 1.3, pale, 0.9));
   } else f.out.trim.push(wb(f, 0, 0.55, 0.12, 0.6, 0.05, 1.07, scaleRgb(f.c, 0.7)), wb(f, -0.15, 0.55, 0.9, 0.12, 0.05, 1.07, scaleRgb(f.c, 0.7))); // a cross cut in its lid
@@ -171,11 +178,14 @@ function statue(f: Frame): void {
   const v = pick(f, 4);
   const base = v === 2 ? 0.55 : 0.85;
   f.out.wall.push(wb(f, 0, d, 0.92, 0.88, base, 0, scaleRgb(f.c, 0.88)), wb(f, 0, d, 1.02, 0.98, 0.14, base - 0.14, scaleRgb(f.c, 0.88))); // its plinth and its cap
-  const robe = (top: number, foot: number, bottom = 0.35): THREE.BufferGeometry => staves(lathe([[0, 0], [bottom, 0], [bottom * 0.95, 0.25], [0.27, top * 0.6], [0.23, top * 0.92], [0.2, top], [0, top]], 10, pale), 10, 0.9).translate(0, foot, 0);
+  const robe = (top: number, foot: number, bottom = 0.35): THREE.BufferGeometry => staves(lathe([[0, 0], [bottom, 0], [bottom * 0.95, 0.25], [0.27, top * 0.6], [0.23, top * 0.92], [0.2, top], [0, top]], 20, pale), 20, 0.9).translate(0, foot, 0);
   if (v === 3) { // broken at the waist
     const g = robe(0.75, 0, 0.35);
     const pos = g.getAttribute('position');
-    for (let i = 0; i < pos.count; i++) if (pos.getY(i) > 0.7) pos.setY(i, pos.getY(i) - 0.22 * (0.5 + 0.5 * Math.sin(Math.atan2(pos.getX(i), pos.getZ(i)) * 3)));
+    for (let i = 0; i < pos.count; i++) { // the break: the top two rings carried down together, the higher the more (2026-12-12: the top ring alone was, and passed under the one below it: the wall between them turned inside out)
+      const y = pos.getY(i);
+      if (y > 0.5) pos.setY(i, y - 0.22 * ((y - 0.45) / 0.3) * (0.5 + 0.5 * Math.sin(Math.atan2(pos.getX(i), pos.getZ(i)) * 3)));
+    }
     g.computeVertexNormals();
     f.out.wall.push(onWall(f, g, 0, d, base), blob(f, 0.62, d + 0.28, 0.17, 0.16, pale, 1.1));
     return;
@@ -184,9 +194,9 @@ function statue(f: Frame): void {
   f.out.wall.push(onWall(f, robe(tall, 0, v === 2 ? 0.42 : 0.35), 0, d, base));
   const top = base + tall;
   f.out.wall.push(wb(f, 0, d, 0.56, 0.26, 0.2, top - 0.12, pale)); // the shoulders
-  const head = tint(new THREE.IcosahedronGeometry(0.16, 1).scale(0.9, 1.1, 1), pale);
+  const head = tint(new THREE.IcosahedronGeometry(0.16, 2).scale(0.9, 1.1, 1), pale);
   f.out.wall.push(onWall(f, head, 0, d + (v === 2 ? 0.08 : 0), top + 0.24 - (v === 2 ? 0.05 : 0)));
-  if (v === 0 && f.rng() < 0.6) f.out.wall.push(onWall(f, tint(new THREE.ConeGeometry(0.22, 0.52, 8).translate(0, 0.26, -0.03), pale), 0, d, top + 0.04)); // its hood
+  if (v === 0 && f.rng() < 0.6) f.out.wall.push(onWall(f, tint(new THREE.ConeGeometry(0.22, 0.52, 16).translate(0, 0.26, -0.03), pale), 0, d, top + 0.04)); // its hood
   f.out.wall.push(wb(f, 0, d + 0.2, 0.36, 0.14, 0.14, top - 0.46, pale)); // its arms, folded or holding what it holds
   if (v === 0) f.out.trim.push(wb(f, 0, d + 0.3, 0.24, 0.06, 0.3, top - 0.54, scaleRgb(pale, 0.95))); // a book held to its breast
   if (v === 1) for (const e of [-1, 1]) { // its wings, folded behind it: rising over the shoulders and sweeping down to its heels
@@ -203,7 +213,7 @@ function stele(f: Frame): void {
   f.out.wall.push(wb(f, 0, 0.3, 0.95, 0.42, 0.3, 0, scaleRgb(f.c, 0.85)));
   const shaft = v === 2 ? h * 0.6 : h;
   f.out.wall.push(wb(f, 0, 0.3, 0.72, 0.28, shaft, 0.3, stone));
-  if (v === 0) f.out.wall.push(onWall(f, tint(new THREE.CylinderGeometry(0.36, 0.36, 0.28, 10, 1, false, Math.PI / 2, Math.PI).rotateX(Math.PI / 2).rotateZ(0), stone), 0, 0.3, 0.3 + shaft));
+  if (v === 0) f.out.wall.push(onWall(f, tint(new THREE.CylinderGeometry(0.36, 0.36, 0.28, 14, 1, false, Math.PI / 2, Math.PI).rotateX(Math.PI / 2).rotateZ(0), stone), 0, 0.3, 0.3 + shaft));
   else if (v === 1) f.out.wall.push(onWall(f, tint(new THREE.CylinderGeometry(0, 0.5, 0.5, 4).rotateY(Math.PI / 4).scale(1, 1, 0.38).translate(0, 0.25, 0), stone), 0, 0.3, 0.3 + shaft));
   else { // its broken top on the floor before it
     const g = new THREE.BoxGeometry(0.72, 0.28, 0.5).rotateY(0.4 * (f.rng() - 0.5));
@@ -230,14 +240,17 @@ function pew(f: Frame): void {
   f.out.beam.push(onWall(f, tint(new THREE.BoxGeometry(2.56, 0.07, 0.1).translate(0, 0.74, 0).rotateX(-0.12), scaleRgb(wood, 0.85)), 0, 0.3, 0.5)); // its rail
   for (const e of [-1, 1]) {
     f.out.wood.push(wb(f, e * 1.27, 0.55, 0.07, 0.62, 0.95, 0, wood));
-    f.out.wood.push(onWall(f, tint(new THREE.CylinderGeometry(0.31, 0.31, 0.07, 10, 1, false, 0, Math.PI).rotateZ(Math.PI / 2), wood), e * 1.27, 0.55, 0.95)); // its end's round head
+    f.out.wood.push(onWall(f, tint(new THREE.CylinderGeometry(0.31, 0.31, 0.07, 14, 1, false, 0, Math.PI).rotateZ(Math.PI / 2), wood), e * 1.27, 0.55, 0.95)); // its end's round head
   }
   f.out.wood.push(wb(f, 0, 0.97, 2.4, 0.18, 0.15, 0, scaleRgb(wood, 0.9))); // the kneeler
   if (f.rng() < 0.35) f.out.beam.push(wb(f, (f.rng() - 0.5) * 1.6, 0.52, 0.2, 0.14, 0.05, 0.5, scaleRgb(BOOKS_DARK, 1)));
 }
 const BOOKS_DARK: Rgb = [0.3, 0.16, 0.14];
 
-const GLOWS: readonly Rgb[] = [[0.3, 0.7, 0.62], [0.55, 0.38, 0.75]];
+/** The seed of a growth of its own, the room's stream taken on by the forty-three numbers the old growth of five lumps took: what is stood after it in the room keeps its place. */
+const own = (f: Frame): number => Math.floor(Array.from({ length: 43 }, () => f.rng())[0]! * 0x7fffffff);
+/** Stands a growth at the wall: what shines, and what it stands in and lights (render/growths.ts). */
+const grown = (f: Frame, made: readonly Growth[]): void => { for (const { kind, geo } of made) f.out[kind === 'glow' ? 'glow' : 'faint'].push(onWall(f, geo, 0, 0)); };
 
 export const KIT_ITEMS: Readonly<Record<KitItem, (f: Frame) => void>> = {
   shelves(f) {
@@ -263,19 +276,11 @@ export const KIT_ITEMS: Readonly<Record<KitItem, (f: Frame) => void>> = {
   statue,
   stele,
   pew,
-  growth(f) {
-    for (let k = 0; k < 5; k++) {
-      const [s, d, h] = [(f.rng() - 0.5) * 1.8, 0.3 + f.rng() * 0.5, 0.35 + f.rng() * 0.9];
-      f.out.wall.push(round(f, s, d, 0.07 + f.rng() * 0.05, h, 0, [0.6, 0.62, 0.55], 5, 0.05));
-      const g = GLOWS[k % 2];
-      f.out.glow.push(tint(blob(f, s, d, 0.18 + f.rng() * 0.15, h, g, 0.45), g));
-      if (k % 2) f.out.glow.push(tint(blob(f, s, d, 0.09, h - 0.12, scaleRgb(g, 0.8), 0.4), scaleRgb(g, 0.8))); // its gills under the cap
-    }
-    for (let k = 0; k < 6; k++) f.out.wall.push(blob(f, (f.rng() - 0.5) * 2, 0.15 + f.rng() * 0.2, 0.1 + f.rng() * 0.1, 0.1, scaleRgb(f.c, 0.6), 0.8));
-  },
+  growth: (f) => grown(f, clump(own(f), f.light, scaleRgb(f.c, 0.8))),
+  coral: (f) => grown(f, reef(own(f), f.light, f.c)),
   rubble(f) {
     const drum = f.rng() < 0.4 ? (f.rng() - 0.5) * 1.2 : null; // a column's drum, fallen among the stones
-    if (drum !== null) f.out.wall.push(onWall(f, tint(new THREE.CylinderGeometry(0.3, 0.3, 0.55, 9).rotateZ(Math.PI / 2).rotateY(f.rng()), scaleRgb(f.c, 0.85)), drum, 0.55, 0.3));
+    if (drum !== null) f.out.wall.push(onWall(f, tint(new THREE.CylinderGeometry(0.3, 0.3, 0.55, 16).rotateZ(Math.PI / 2).rotateY(f.rng()), scaleRgb(f.c, 0.85)), drum, 0.55, 0.3));
     const laid: [number, number, number][] = [];
     for (let k = 0; k < 7; k++) {
       const r = 0.12 + f.rng() * 0.3;
@@ -287,8 +292,8 @@ export const KIT_ITEMS: Readonly<Record<KitItem, (f: Frame) => void>> = {
     }
   },
   bones(f) {
-    for (let k = 0; k < 6; k++) f.out.wall.push(wb(f, (f.rng() - 0.5) * 1.6, 0.2 + f.rng() * 0.8, 0.5 + f.rng() * 0.3, 0.05, 0.04, 0.03 + f.rng() * 0.08, BONE));
-    const skull = tint(new THREE.IcosahedronGeometry(0.12, 1).scale(0.9, 0.95, 1.15), BONE); // a skull, its jaw beside it
+    for (let k = 0; k < 6; k++) f.out.wall.push(wb(f, (f.rng() - 0.5) * 1.6, 0.2 + f.rng() * 0.8, 0.5 + f.rng() * 0.3, 0.05, 0.04, f.rng() * 0.015, BONE)); // lying on the floor, or on one another (2026-12-12: some lay on the air a hand over it)
+    const skull = tint(new THREE.IcosahedronGeometry(0.12, 2).scale(0.9, 0.95, 1.15), BONE); // a skull, its jaw beside it
     f.out.wall.push(onWall(f, skull, 0.1, 0.55, 0.1), wb(f, 0.32, 0.6, 0.12, 0.1, 0.04, 0, scaleRgb(BONE, 0.9)));
     f.out.wall.push(blob(f, -0.35, 0.8, 0.1, 0.1, BONE, 0.9), blob(f, 0.5, 0.35, 0.1, 0.1, BONE, 0.9));
     for (let k = 0; k < 4; k++) { // a few ribs, fallen together

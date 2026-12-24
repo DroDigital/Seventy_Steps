@@ -34,7 +34,7 @@ describe('the props reviewed (round 117)', () => {
   it('a stump\'s roots leave its foot and go into the ground', () => {
     for (const form of ['cut', 'broken', 'hollow', 'fungal']) {
       const { p, parts } = pieces('stump', 'stumps', form);
-      const wood = parts.filter((q) => q.mat === 'wood').flatMap((q) => points(q.geo));
+      const wood = parts.filter((q) => q.mat === 'bark').flatMap((q) => points(q.geo));
       expect(wood.some((v) => Math.hypot(v.x, v.z) > p.w * 1.6 && v.y < 0), form).toBe(true);
     }
   });
@@ -43,7 +43,7 @@ describe('the props reviewed (round 117)', () => {
     for (const form of ['oak', 'maple', 'birch']) {
       for (let n = 0; n < 6; n++) {
         const { p, parts } = pieces('tree', 'trees', form, n);
-        const wood = points(parts.find((q) => q.mat === 'wood')!.geo);
+        const wood = points(parts.find((q) => q.mat === 'bark')!.geo);
         const leaves = parts.find((q) => q.mat === 'leaf');
         if (!leaves) continue;
         const crownTop = Math.max(...points(leaves.geo).filter((v) => Math.hypot(v.x, v.z) < 0.5).map((v) => v.y), 0);

@@ -10,6 +10,7 @@
 
 import * as THREE from 'three';
 import { createSlicer } from '../core/slicer';
+import { REGIONS } from '../data/regions';
 import { WORLD } from '../data/tuning';
 import { chunkContent } from '../world/chunks';
 import { worldLayout } from '../world/placements';
@@ -25,12 +26,16 @@ import { propJob } from './propMeshes';
 import type { PropMat } from './propShapes';
 import { markCourt } from './courtsBuilt';
 import { arenaJob, dungeonJob } from './siteMeshes';
-import { terrainJob } from './terrainMesh';
+import { groundMaterial, laidMaterial, terrainJob } from './terrainMesh';
 import type { LightSpot, WorldLights } from './worldLights';
 import { createSea } from './sea';
+import { createWaterMap } from './waterMap';
+import { streamCulling } from './streamCulling';
 
 export interface WorldScene {
   scene: THREE.Scene;
+  /** World-space terrain and closed solids of the current chunks, for cosmetic debris only. */
+  readonly debrisSurfaces: ReadonlySet<THREE.BufferGeometry>;
   /** Streams around the investigator at (x, z) and spends this frame's generation budget (ms; more while the veil hides the world). */
   update(x: number, z: number, budgetMs?: number): void;
   /** Synchronously finishes the 3 × 3 chunks and sites about (x, z) so the veil never lifts onto a missing chunk edge. */
@@ -68,21 +73,39 @@ function sites(): Site[] {
 
 export function createWorldScene(lights?: WorldLights): WorldScene {
   const scene = new THREE.Scene();
+  const culling = streamCulling(scene);
+  const debrisSurfaces = new Set<THREE.BufferGeometry>();
   const slicer = createSlicer(() => performance.now());
   const chunks = new Map<number, THREE.Mesh[]>(); // loaded chunks and the meshes built for them so far
   const all = sites();
   const sea = createSea(worldLayout().dungeons.flatMap((d) => d.layout.rooms.map((r) => r.rect))); // waves stop at each room's walls
   sea.group.name = 'sea'; // the mirrored scene leaves it out (reflection.ts)
   scene.add(sea.group);
+  const waters = createWaterMap(sea); // where water lies, for the mist
+  // The ground a coast is laid with has a shader of its own (LAID_GROUND), and no coast is near where a game begins: one face of it stands far under the world,
+  // never drawn, so that it is compiled with all the rest behind the veil and not at the first sight of the sea (2026-12-23). And so have the lands of snow, theirs
+  // and their coasts', where they are nothing but snow and where they are not (render/shaders/snow.ts).
+  const snowy = REGIONS.some((r) => r.biome.texture === 'snow') ? [
+    groundMaterial('snow', 'snow'), groundMaterial('snow', 'snow', undefined, { texture: 'rock', road: 'snow' }), laidMaterial({ texture: 'snow', over: 'snow', patches: 0 }), laidMaterial({ texture: 'rock', over: 'snow', patches: 0 }),
+  ] : [];
+  for (const material of [laidMaterial({ texture: 'rock', over: 'sand', patches: 0 }), ...snowy]) {
+    const ahead = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3)), material);
+    ahead.position.y = -1e4;
+    ahead.visible = false;
+    scene.add(ahead);
+  }
   let at = -1; // the investigator's chunk key
 
   const add = (list: THREE.Mesh[], m: THREE.Mesh): void => {
     list.push(m);
+    culling.add(m);
     scene.add(m);
   };
   const drop = (list: readonly THREE.Mesh[]): void => {
     for (const m of list) {
       scene.remove(m);
+      culling.remove(m);
+      debrisSurfaces.delete(m.geometry);
       m.geometry.dispose(); // materials are shared
     }
   };
@@ -90,17 +113,22 @@ export function createWorldScene(lights?: WorldLights): WorldScene {
   function* chunkJob(cx: number, cz: number, list: THREE.Mesh[]): Generator<void, void> {
     const content = chunkContent(cx, cz);
     yield;
-    yield* terrainJob(cx, cz, (m) => m && add(list, m));
-    const solids = colliderShadowMesh(content.colliders); // what blocks the lantern's light (round 34)
-    if (solids) add(list, solids);
+    const solid = (mesh: THREE.Mesh | null): void => {
+      if (!mesh) return;
+      debrisSurfaces.add(mesh.geometry);
+      add(list, mesh);
+    };
+    yield* terrainJob(cx, cz, solid);
+    solid(colliderShadowMesh(content.colliders));
     yield;
-    if (!content.region) return;
+    const realm = content.region ?? content.coast; // (2026-12-22: what grows and lies on the land goes on over its coast)
+    if (!realm) return;
     let base: Partial<Record<PropMat, THREE.BufferGeometry>> = {};
-    yield* baseCoverJob(content.props, content.region, content.roads, (b) => (base = b), dungeonContactsNear(content.cx, content.cz, true)); // the plants and roots where things meet the ground (round 54), and along a dungeon's walls (2026-11-29)
+    yield* baseCoverJob(content.props, realm, content.roads, (b) => (base = b), dungeonContactsNear(content.cx, content.cz, true)); // the plants and roots where things meet the ground (round 54), and along a dungeon's walls (2026-11-29)
     let ground: Partial<Record<PropMat, THREE.BufferGeometry>> = {};
-    yield* groundCoverJob(content.cx, content.cz, content.region, content.roads, content.props, (c) => (ground = c)); // (round 116: as thick as the realm grows it, a slice at a time)
+    yield* groundCoverJob(content.cx, content.cz, realm, content.roads, content.props, (c) => (ground = c)); // (round 116: as thick as the realm grows it, a slice at a time)
     const cover = mergeCover(ground, base, (g) => mergeGeometries(g));
-    yield* propJob(content.props, content.region, (ms, spots, tops) => (ms.forEach((m) => add(list, m)), lights?.add(chunkKey(cx, cz), spots), chimneyTops.add(chunkKey(cx, cz), tops)), cover);
+    yield* propJob(content.props, realm, (ms, spots, tops) => (ms.forEach((m) => add(list, m)), lights?.add(chunkKey(cx, cz), spots), chimneyTops.add(chunkKey(cx, cz), tops)), cover);
   }
 
   const load = (cx: number, cz: number, key: number): void => {
@@ -136,6 +164,7 @@ export function createWorldScene(lights?: WorldLights): WorldScene {
 
   return {
     scene,
+    debrisSurfaces,
     rebuild(keys) {
       const these = (keys ?? [...chunks.keys()]).filter((k) => chunks.has(k));
       for (const k of these) {
@@ -193,6 +222,7 @@ export function createWorldScene(lights?: WorldLights): WorldScene {
         }
       }
       sea.update(x, z);
+      waters.update(x, z);
       slicer.run(budgetMs);
     },
     get loaded() {

@@ -4,14 +4,17 @@ import type { Boat } from './boat';
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
 import type { CloudLook, LaneLook, MarkLook, PoolDef } from '../data/moves';
+import type { SaltId } from '../data/salts';
 import type { ArenaChange, BossScript, PhaseOpening, RealityHook } from '../data/schema';
 import type { Collider } from '../world/colliders';
 
-/** Where a boss holds its fight: a circle. */
+/** Where a boss holds its fight: a circle, and the floor its walls close about it. */
 export interface ArenaCircle {
   x: number;
   z: number;
-  radius: number;
+  radius: number; // the fight's ring: a sleeping horror wakes as it is crossed, and its marks, floors and platforms are laid within it
+  /** Metres from a point to the inner line of the walls about the fight (negative within): the whole floor a held fight is fought on. Absent: the ring is the floor. */
+  gap?: (p: { x: number; z: number }) => number;
 }
 
 export interface ArenaTile {
@@ -81,6 +84,7 @@ export interface Bolt {
   passed: Entity[]; // bodies it flew through (a roll's i-frames)
   pool?: PoolDef; // spreads where it lands
   bounces?: number; // round 107: walls, pillars and its court's rim it may yet glance off
+  salt?: SaltId; // a flask's: what was stirred into its oil (2026-12-23)
 }
 
 /** A lingering pool on the ground (spec §3E): it hurts each hostile inside it, one tick at a time. */
@@ -94,6 +98,7 @@ export interface Hazard {
   life: number; // frames left
   next: number; // frames to the next tick
   fire?: boolean; // burning oil (round 12)
+  salt?: SaltId; // ...and the salt in it, which colours it (2026-12-23)
   cloud?: 'toxic' | 'dream'; // round 70: a bank of air that drifts after its target, drawn as a cloud and not as a pool
   look?: CloudLook; // 2026-12-06: a cloud drawn as this and not by its kind (the Voice in the Tomb's grey gases)
   drift?: number; // metres a frame it creeps toward its owner's target

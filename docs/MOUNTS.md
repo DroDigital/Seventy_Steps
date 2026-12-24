@@ -17,25 +17,65 @@ store prices displayed). B (rebindable) or the pad’s L3 summons/dismisses it o
 dry open ground. Hold the dodge/sprint button while moving to gallop. Acting or taking damage dismisses it;
 resting, travelling, death, forced movement and entering a boss fight also dismiss it. Riding into a dungeon
 or a boss arena dismisses it at the threshold, and it cannot be summoned again until the investigator is outside.
-Buildings, water and steep terrain still stop the ride where it stands.
+Buildings, water and cliffs still stop the ride where it stands.
 
-Every appearance uses the exact same frozen `MOUNT_TRAVERSAL` object: cruise 11 m/s, gallop 18 m/s, shared
-acceleration, braking, steering, terrain checks and a multi-circle footprint. Galloping uses normal sprint stamina.
+Every appearance uses the exact same frozen `MOUNT_TRAVERSAL` object: cruise 7 m/s, gallop 10.5 m/s, shared
+acceleration, braking, steering and terrain checks. Only the footprint is each mount's own (below). Galloping uses normal sprint stamina.
 The rider keeps the ordinary hurtbox; mounting gives no healing, stamina refill, invulnerability or combat bonus.
 Only the preferred appearance is saved. Mount use resets on load. The desktop build checks access again on load.
 Removal or failed ownership verification falls back to the included chariot.
 
-The `?mounts` coach house is a standalone visual exhibit (keys 1–2) with orbit, rest/cruise/gallop, pause and inspection
-resolution controls. It never opens a save or grants DLC access. The included chariot is a wooden coach drawn by one
-chestnut draft horse built in code (`horseBody.ts`, `horseLegs.ts`, `draftHorse.ts`). No mesh is imported.
-The Brassbound Motor Car (`render/mountAutomobile.ts`, `render/automobileMotion.ts`) is a circa-1914 touring motorcar
-with continuous swept S-curve fenders, tapered louvered bonnet, chamfered brass radiator with winged Moto-Meter and
-spinning cooling fan, rounded rear tonneau, diamond-tufted oxblood leather benches, mahogany instrument dash, left-hand
-steering wheel, animated brass gear lever and front steering tie-rod, coiled brass bulb horn, running-board Prest-O-Lite
-acetylene tank and touring chest, rear spare artillery wheel, graceful fanned folding canvas canopy with an open rear
-sightline window, volumetric acetylene headlamp beams, warm lamp halos, brake-reactive ruby tail-lamp, and damped
-4-DOF suspension (launch squat, brake dive, cornering body roll, gear-shift pitch lurch, idle engine shudder, and
-tailpipe exhaust puffs).
+The `?mounts` coach house is a standalone visual exhibit (keys 1–2) with orbit, rest/cruise/gallop, pause, a companion aboard and inspection
+resolution controls. It never opens a save or grants DLC access.
+
+## The models (2026-12-23)
+
+Asked: "make the models and animations of both mounts dramatically better in every way". Both are baked models now, `public/mounts/horse.s7m`,
+`wagon.s7m` and `car.s7m`, in the creatures' container: one skin on its own bones, one page of texture whose alpha is the gloss of each texel
+(brass and enamel take a highlight, hair and oak hardly any), three levels of detail. A wheel, a lamp, a hoof or a trace is a bone, so a mount is one
+draw. What was built in code (`draftHorse.ts`, `mountCarriage.ts`, `mountAutomobile.ts`) stays as the fallback where a file cannot be read, and is
+still the shelved Spectral Chariot.
+
+| Model | What it is | Baked by |
+| --- | --- | --- |
+| horse | a chestnut draft horse with a blaze, four white socks and a flaxen mane and tail, sculpted in Tripo Studio, its harness (collar, hames, bridle, saddle, traces) made in code to its own surface | `tools/mounts/bake_horse.py`, `horse_shape.py`, `horse_tack.py` |
+| wagon | an open spring wagon: planks, iron straps and bolts, elliptical springs, a turntable, spoked wheels, a bench on seat springs, lanterns on brackets. Carpentry in code after a Tripo sculpt's design | `tools/mounts/bake_wagon.py` |
+| car | the touring car of about 1914: its coachwork a Tripo sculpt, its wheels, axles, springs, steering and lamps forged in code so that they turn | `tools/mounts/bake_car.py` |
+
+`forge.py` and `materials.py` are what the bakers build and paint with, `glb.py` reads the sculpts, `sources.json` holds each sculpt's prompt, settings,
+Studio ids and SHA-256. Five were generated, three are used. To bake again: put the GLB files `sources.json` names into `tools/mounts/build/` (not
+committed) and run `python3 -I tools/mounts/bake_<which>.py` (needs `pip install numpy scipy pillow`).
+
+How they move:
+
+- **The horse** (`horsePose.ts`, `draftHorseModel.ts`): each foot is put down at a place and stays there while the body goes over it, the leg solved
+  from the shoulder blade or the hip to the hoof, at a walk, trot, canter and gallop that run into one another. The neck, back, haunches, ears, mane and
+  tail follow. A stride is shorter than it was (`mountGait.ts`): a horse this size cannot cover what the old one asked without sliding.
+- **The rigs** (`rigSprings.ts`): each wheel goes over the land and the road's own unevenness, the hind ones over what the fore ones met a wheelbase before, and
+  the body rides above on its springs, late, rocking and settling. Wheels roll by the road gone over, the outer ones farther in a turn.
+- **Those aboard** (`mountSeats.ts`, `limbReach.ts`): the driver's fists are on the reins or the rim as it turns, and their boots on the footboard. Each
+  seat says how high its cushion is (`Holds.top`), and the hips are set on it (`riderPose.ts` `SITS`), and where a rider's own lantern goes (`Holds.lamp`):
+  on the wagon it swings from a hook over the driver's arm rail and stands on the end of the companion's bench, in the car it stands between the two. Their
+  coats lie in their laps (docs/PLAYER.md), and a hand with nothing to hold lies open on the thigh. The reins are
+  ribbons from the hands to the bit (`reinRibbons.ts`). A companion (local co-op) sits **sideways on the bench along the wagon's bed**, a hand on the rail, or
+  **in the passenger's seat of the car**.
+- **The lamps** light the world: the two lanterns that swing on the wagon and the two oil lamps by the car's screen have a flame each behind clear glass
+  (`rigLamps.ts`), the car's headlamps throw their light ahead (`flashLights.ts` `carriedLight`), and its tail lamps brighten as it brakes.
+
+`tests/horseMotion.test.ts`, `tests/mountModels.test.ts`, `tests/riderKit.test.ts`, `tests/rigLamps.test.ts` and `tests/mountWebGL.test.ts` (every mount drawn in a browser) hold this. `node tools/mount_shots.mjs <out> <sheet> ...` photographs it
+(views, gaits, rides, the companion).
+
+## What the wheels leave and raise (2026-12-23)
+
+Asked: "the wheels should leave marks on the ground where it makes sense [...] and also throw dust accordingly, and they should disappear after a certain
+distance or time". `data/trackTuning.ts` has every number.
+
+- A ribbon is laid under each wheel that is seen and a shoe's print under each hoof (`rolling.ts` tells where they are, `wheelTracks.ts` draws them): snow
+  pressed between pale banks, mud cut black with a gleam, sand furrowed, grass laid over, earth, ooze. Rubber leaves its pattern, iron a narrow cut. Stone, slabs
+  and cobbles keep none, but wheels fresh from the shallows wet them for six seconds, and rain makes earth into mud.
+- They go over after 30 s (gravel) to 110 s (snow), or once the mount is 130 m on, whichever is sooner. 1600 pieces at most, one draw.
+- `wheelDust.ts` raises what the ground is made of by the metre rolled: dust, powder, sand, clods, leaves, gravel, spray. More at a pace, more again in a skid,
+  and none off dry stone. Rain lays the dust.
 
 A ride is heard as a body of sound (round 50; `data/mountSounds.ts`, `render/audio/mountAudio.ts`, `mountBed.ts`). They are the rider's own
 foley (not placed in the world, or the follow camera would swallow them) and presentation only: nothing here is noise the simulation
@@ -55,6 +95,12 @@ landed blow is about -18; round 61 put the whole ride one notch, 6 dB, down, and
 below full scale, a walking hoofbeat under a gallop's and above a footfall: `tests/mountAudio.test.ts`, `tests/rideSound.test.ts`. A
 recorded set can replace the recipes later without changing when they play.
 
+## How they are heard (2026-12-23)
+
+Asked: "improve the sound design of both mounts dramatically". The horse's hooves, the wagon's wheels, knocks and creaks and the car's crank,
+engine, gears, brakes and exhaust are recordings of real ones now, chosen by the ground under them and tied to what is seen: docs/SOUND.md,
+"Real wheels, real hooves, a real engine". The demo ships the wagon's sounds and not the car's.
+
 ## Turning (round 52)
 
 A horse-drawn rig follows a circle (`systems/mountSteer.ts`, numbers in `MOUNT_TURNING`): the tightest circle
@@ -65,12 +111,36 @@ place of a stop, steering front wheels, animated tie-rod, and driver hands turni
 away from the wall only while the rider is steering, and a jam of six frames backs the rig off the obstacle: a mount no longer holds still against a wall
 it is turning on. `tests/mountTurning.test.ts` holds each of these (run against the previous code the stall tests fail).
 
+## Not held up by small things (2026-12-23)
+
+Asked: "make sure the mounts don't get stuck so often anymore on small props in the open world, because it's frustrating". Measured with a rider who holds the
+stick straight ahead across the land: about fifty stops a kilometre, a third of the time held. Four causes, each mended:
+
+- **An invisible nose.** Every mount was collided as one slab 2 m by 6.8 m, which reached 2.7 m past the car's bumper. `MOUNT_SHAPES` (`data/mounts.ts`) follows
+  each body now: the wagon behind, the narrow horse before it, the car.
+- **Any touch was a dead stop.** `shoulder` (`mountGround.ts`) turns a glancing touch along the thing's side.
+- **Knee-high things stopped it like a house.** A stump, a log, a small stone is `low` (`world/props.ts` `isLow`): the wheels go over it, with a jolt that takes up to a
+  tenth of the pace (`mountJolts.ts`, the event `MountJolt`). On foot nothing has changed.
+- **Slopes over 33° were walls.** They slow it instead, up to about 46° (`MOUNT_SENSE.steep`).
+
+And the horse, or the driver, sees a tree coming: `mountSense.ts` steers round what is narrow while there is room, and comes back to the way asked.
+
+| The same rider | Stops a km before | Now | Held before | Now | Mean pace now |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Dreamlands, car | about 50 | 6.2 | 30 to 40 % | 3 % | 6.4 m/s |
+| Innsmouth, car | about 50 | 9.4 | 30 to 40 % | 6 % | 5.7 m/s |
+| Arkham, horse | about 50 | 6.4 | 30 to 40 % | 5 % | 6.3 m/s |
+| Black Wood, horse | about 50 | 7.5 | 30 to 40 % | 8 % | 6.0 m/s |
+| Vermont, car | about 50 | 5.0 | 30 to 40 % | 5 % | 6.0 m/s |
+
+(Twelve rides of twenty seconds in each, on the land as it is with its new coast. A run is under a kilometre and a half, so a few stops either way are chance.)
+What still stops it is the edges of the land, first of all, then houses and ruins. `tests/mountSense.test.ts` holds it.
+
 Peaslee’s spoken lines do not name the mount. The journal, the completion notice, the Mounts tab and `hint.mount`
 (English, German, French, Spanish) are what changed. A new voiced line would need a recording in `public/voice`.
 
 The corrected automobile brief is **1890–1940**. The model uses a coherent circa-1914 touring silhouette,
-documented in [the historical reference brief](MOUNT_CAR_REFERENCES.md). The automobile and coach are original procedural art in the
-game’s retro pipeline. The plain chariot's horse is a chestnut draft horse of sixteen hands: a lofted barrel with haunches and shoulders, an arched neck, a flaxen mane and tail, a blaze, white stockings with feathered fetlocks, ears, eyes, and a black harness with brass (collar and hames, back pad and tugs, girth, breeching, crupper, bridle, blinkers and bit) hitched to the shafts. It is rigged on a horse's joints; each leg is a two-bone solve placing the fetlock, so hooves lie flat on the ground at every speed and each foot stands still on it while down. The gait is one pure model (`mountGait.ts`: walk, trot, canter, gallop, with the cycle's length and the share a foot is down), which also drives the hooves and the dust (`hoofFx.ts`).
+documented in [the historical reference brief](MOUNT_CAR_REFERENCES.md).
 
 ## Steam entitlement
 

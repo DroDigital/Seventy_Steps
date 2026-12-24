@@ -1,10 +1,11 @@
 /**
  * Trade (playtest round 12): Echoes spent with a merchant (data/wares.ts). A ware is refused when
  * the investigator is short of Echoes, when its stock is sold out, or when they could carry no more
- * of it (five flasks of oil; a Reagent kit already at its most; the rounds a pocket holds). What has been sold is kept in the
+ * of it (five flasks of oil, and as many papers of each salt; a Reagent kit already at its most; the rounds a pocket holds). What has been sold is kept in the
  * overworld and saved. Pure: no Three.js.
  */
 
+import { isSalt, SALT_CARRY } from '../data/salts';
 import { GUN, REAGENT } from '../data/tuning';
 import { WARES, type WareId } from '../data/wares';
 import { giveStones } from './arms';
@@ -27,6 +28,7 @@ export function hasRoom(g: Game, id: WareId): boolean {
   if (id === 'oil') return g.player.oil < oilCarry(g);
   if (id === 'rounds') return roomFor(g, GUN.box);
   if (id === 'vial') return g.player.reagentMax < REAGENT.maxDoses;
+  if (isSalt(id)) return g.player.salts[id] < SALT_CARRY;
   return true;
 }
 
@@ -35,8 +37,12 @@ export function carried(g: Game, id: WareId): { have: number; most: number; unit
   if (id === 'oil') return { have: g.player.oil, most: oilCarry(g), unit: 'flasks' };
   if (id === 'rounds') return { have: g.player.rounds, most: roundsCarry(g), unit: 'spare rounds' };
   if (id === 'vial') return { have: g.player.reagentMax, most: REAGENT.maxDoses, unit: 'doses' };
+  if (isSalt(id)) return { have: g.player.salts[id], most: SALT_CARRY, unit: 'papers' };
   return undefined;
 }
+
+/** How many carried units one purchase of `id` adds (a box of cartridges grants `GUN.box` spare rounds). */
+export const grantOf = (id: WareId): number => (id === 'rounds' ? GUN.box : 1);
 
 /** What a merchant asks for a ware: its price, less what a keepsake takes off it (data/keepsakes.ts `prices`). */
 export const priceOf = (g: Pick<Game, 'overworld'>, id: WareId): number => Math.round(WARES[id].price * keepScale(g, 'prices'));
@@ -49,10 +55,11 @@ export function buy(g: Game, id: WareId): boolean {
   const price = priceOf(g, id);
   g.player.echoes -= price;
   g.overworld!.sold.set(id, soldOf(g, id) + 1);
-  g.events.emit('Echoes', { change: 'spent', amount: price, total: g.player.echoes, on: 'ware' });
   if (id === 'oil') g.player.oil++;
   else if (id === 'rounds') g.player.rounds += GUN.box;
   else if (id === 'vial') addVial(g);
+  else if (isSalt(id)) g.player.salts[id]++;
   else giveStones(g, 1);
+  g.events.emit('Echoes', { change: 'spent', amount: price, total: g.player.echoes, on: 'ware' }); // (told with the ware in the pocket: what explains a first flask or salt looks for it there, ui/hints.ts)
   return true;
 }

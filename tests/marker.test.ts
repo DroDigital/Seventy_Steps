@@ -93,9 +93,9 @@ describe('setting markers (round 68)', () => {
     expect(back.overworld!.markers[1]!.z).toBeCloseTo(b.z, 0);
     const bad = JSON.parse(json);
     bad.markers = [{ x: 'far', z: 2 }];
-    expect(parseSave(JSON.stringify(bad))).toBeNull(); // not a place: the save is not read as good
+    expect(parseSave(JSON.stringify(bad))!.markers).toEqual([]); // not a place: it is not kept, and the save still reads (2026-12-08: one torn field no longer voids the run)
     bad.markers = 'many';
-    expect(parseSave(JSON.stringify(bad))).toBeNull();
+    expect(parseSave(JSON.stringify(bad))!.markers).toBeUndefined();
     const old = JSON.parse(json); // round 60's save: one place, `marker`
     delete old.markers;
     old.marker = { x: a.x, z: a.z };

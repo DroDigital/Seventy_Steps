@@ -1,24 +1,40 @@
 /**
  * A new journey through the dream (playtest round 12: there was no NG+). After an ending, beginning
  * anew may carry the investigator's strength into a new dream: levels, arms and how far each is
- * reinforced, star-stones and the Trapezohedron's shards, the mind's upgrades, Silver Vials, the revolver's levels, Echoes and the hints given. Everything else (the
- * world, its quests and bosses) begins again. Ordinary foes become hardier; enemies strike harder
- * and leave more Echoes (NEW_GAME_PLUS). Boss health rises by journey. Pure: no Three.js.
+ * reinforced, star-stones and the Trapezohedron's shards, relics and keepsakes, the mind's upgrades,
+ * Silver Vials, the revolver's levels, Echoes, the hints given, the salts known, opened boss houses, lit Elder Signs
+ * and explored maps. Everything else (the world, its quests and bosses) begins again. Ordinary foes
+ * become hardier; enemies strike harder and leave more Echoes (NEW_GAME_PLUS). Boss health rises by
+ * journey. Pure: no Three.js.
  */
 
 import type { Entity } from '../core/ecs';
 import { foundKey } from '../data/discoveries';
 import { DISCOVERIES } from '../data/discoveriesAll';
 import { GUIDE, HINT_IDS, HINT_KEPT, hintGiven } from '../data/fieldGuide';
+import { isKeepsake, keepKey, type KeepsakeId } from '../data/keepsakes';
+import { REGIONS } from '../data/regions';
+import type { RelicId } from '../data/relics';
+import { SALT_IDS, SALT_KNOWN, type SaltId } from '../data/salts';
 import { BOSS, DEFAULT_DIFFICULTY, DIFFICULTIES, GUN, isDifficulty, LEVELS, NEW_GAME_PLUS, REAGENT, REINFORCE, UPGRADES, type DifficultyId, type LevelId, type UpgradeId } from '../data/tuning';
 import { isWeapon, WEAPON_IDS, type WeaponId } from '../data/weapons';
+import { worldLayout } from '../world/placements';
 import { equip } from './arms';
 import type { Game } from './components';
+import { DEMO } from './demo';
+import { mergeExplored, packExplored, revealRegion, unpackExplored } from './exploration';
 import { isFound } from './found';
+import { keepsakes, relicSlots } from './keepsakes';
 import { applyLevels, LEVEL_IDS } from './levels';
+import { isRelic, KEY as RELIC_KEY, owned as ownedRelics, slotsOf as relicSlotsOf } from './relicLoadout';
+import { settleRelics, wear } from './relics';
+import { knowsSalt } from './salts';
 import { journeyBossDamage, standingBossDamage } from './bossScaling';
 import { homeRung, journeyIndex } from './ngPlus';
 import type { JourneyHome } from './ngPlus';
+
+/** Kept in `overworld.told` once a later journey has carried or retrospectively restored its Elder Signs and explored maps. */
+export const NG_ATLAS_KEPT = 'ng:atlas';
 
 export interface Carry {
   cycle: number; // the journey it carries into (1: the second)
@@ -35,6 +51,12 @@ export interface Carry {
   echoes: number;
   hints: string[]; // the hints given: one who has been told how to dodge is not told again (the Field Guide goes with them)
   found: string[]; // the horrors whose houses have been opened (round 63): a second journey knows the way in, and its gates stand open
+  salts?: SaltId[]; // the salts seen to burn (2026-12-23): what is known of them is not forgotten, though the papers are spent
+  keepsakes?: KeepsakeId[]; // the keepsakes found in earlier journeys
+  relics?: RelicId[]; // the relics found in earlier journeys
+  wornRelics?: (RelicId | null)[]; // the relic loadout worn when the previous journey ended
+  discovered?: string[]; // the Elder Signs lit in earlier journeys: still visible and open to fast travel
+  explored?: Record<string, string>; // the ground seen in earlier journeys, as base64 bits by region (exploration.ts)
 }
 
 /** What the investigator carries into the next journey. */
@@ -53,18 +75,43 @@ export const carryOf = (g: Game): Carry => ({
   echoes: g.player.echoes,
   hints: HINT_IDS.filter((id) => !!g.overworld && hintGiven(g.overworld.told, id)),
   found: Object.keys(DISCOVERIES).filter((id) => isFound(g, id)),
+  salts: SALT_IDS.filter((id) => knowsSalt(g, id)),
+  keepsakes: keepsakes(g),
+  relics: ownedRelics(g),
+  wornRelics: relicSlotsOf(g),
+  discovered: g.overworld ? [...g.overworld.discovered] : [],
+  explored: g.overworld ? packExplored(g.overworld.explored) : {},
 });
 
 const num = (x: unknown, lo: number, hi: number): number => (typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, Math.round(x))) : lo);
 const counts = <K extends string>(raw: unknown, keys: readonly K[], most: (k: K) => number): Record<K, number> =>
   Object.fromEntries(keys.map((k) => [k, num((raw as Record<string, unknown> | undefined)?.[k], 0, most(k))])) as Record<K, number>;
+const isPlain = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
 /** A stored carry, every field checked and clamped; null when it is not one. */
 export function parseCarry(raw: unknown): Carry | null {
-  if (typeof raw !== 'object' || raw === null) return null;
-  const o = raw as Record<string, unknown>;
+  if (!isPlain(raw) || !Number.isFinite(raw.cycle)) return null;
+  const o = raw;
   const arms = ['cane', ...new Set((Array.isArray(o.arms) ? o.arms : []).filter((a): a is WeaponId => typeof a === 'string' && isWeapon(a) && a !== 'cane'))] as WeaponId[];
   const weapon = typeof o.weapon === 'string' && isWeapon(o.weapon) && arms.includes(o.weapon) ? o.weapon : 'cane';
+  const keptKeepsakes = Array.isArray(o.keepsakes)
+    ? [...new Set((o.keepsakes as unknown[]).filter((id): id is KeepsakeId => typeof id === 'string' && isKeepsake(id)))]
+    : undefined;
+  const keptRelics = Array.isArray(o.relics)
+    ? [...new Set((o.relics as unknown[]).filter((id): id is RelicId => typeof id === 'string' && isRelic(id)))]
+    : undefined;
+  const relicSet = new Set(keptRelics ?? []);
+  const usedSlots = new Set<RelicId>();
+  const wornRelics = Array.isArray(o.wornRelics)
+    ? (o.wornRelics as unknown[]).map((id): RelicId | null => {
+        if (typeof id !== 'string' || !isRelic(id) || !relicSet.has(id) || usedSlots.has(id)) return null;
+        usedSlots.add(id);
+        return id;
+      })
+    : undefined;
+  const signs = Array.isArray(o.discovered) ? new Set(worldLayout().signs.map((s) => s.id)) : null;
+  const discovered = signs ? [...new Set((o.discovered as unknown[]).filter((id): id is string => typeof id === 'string' && signs.has(id)))] : undefined;
+  const explored = isPlain(o.explored) ? Object.fromEntries(Object.entries(o.explored).filter((entry): entry is [string, string] => typeof entry[1] === 'string')) : undefined;
   return {
     cycle: num(o.cycle, 1, NEW_GAME_PLUS.most),
     difficulty: isDifficulty(o.difficulty) ? o.difficulty : DEFAULT_DIFFICULTY,
@@ -78,9 +125,29 @@ export function parseCarry(raw: unknown): Carry | null {
     upgrades: counts(o.upgrades, Object.keys(UPGRADES) as UpgradeId[], (k) => UPGRADES[k].max),
     reagentMax: num(o.reagentMax, REAGENT.doses, REAGENT.maxDoses),
     echoes: num(o.echoes, 0, 1e9),
-    hints: (Array.isArray(o.hints) ? o.hints : []).filter((id): id is string => typeof id === 'string' && id in GUIDE),
-    found: (Array.isArray(o.found) ? o.found : []).filter((id): id is string => typeof id === 'string' && id in DISCOVERIES),
+    hints: (Array.isArray(o.hints) ? o.hints : []).filter((id): id is string => typeof id === 'string' && Object.hasOwn(GUIDE, id)),
+    found: (Array.isArray(o.found) ? o.found : []).filter((id): id is string => typeof id === 'string' && Object.hasOwn(DISCOVERIES, id)),
+    ...(Array.isArray(o.salts) && { salts: SALT_IDS.filter((id) => (o.salts as unknown[]).includes(id)) }),
+    ...(keptKeepsakes !== undefined && { keepsakes: keptKeepsakes }),
+    ...(keptRelics !== undefined && { relics: keptRelics }),
+    ...(wornRelics !== undefined && { wornRelics }),
+    ...(discovered !== undefined && { discovered }),
+    ...(explored !== undefined && { explored }),
   };
+}
+
+/**
+ * Retrospectively restores Elder Signs and explored maps for a later journey begun before they
+ * carried over: because the prior journey's save was cleared when NG+ began, every playable Elder
+ * Sign and region map is revealed and opened for fast travel once.
+ */
+export function restoreLegacyNgAtlas(g: Game): void {
+  const ow = g.overworld;
+  if (!ow || ow.told.has(NG_ATLAS_KEPT)) return;
+  const allowed = (region: string): boolean => (!g.demo && !__DEMO__) || DEMO.regions.has(region);
+  for (const s of worldLayout().signs) if (allowed(s.region)) ow.discovered.add(s.id);
+  for (const r of REGIONS) if (allowed(r.id)) revealRegion(ow.explored, r);
+  ow.told.add(NG_ATLAS_KEPT);
 }
 
 /** Puts a carried strength into a new dream's investigator. */
@@ -89,12 +156,34 @@ export function applyCarry(g: Game, c: Carry): void {
   Object.assign(p, { cycle: c.cycle, difficulty: c.difficulty, levels: { ...c.levels }, arms: [...c.arms], reinforced: { ...c.reinforced }, stones: c.stones, shards: c.shards ?? 0, gun: c.gun, echoes: c.echoes });
   Object.assign(g.mind.upgrades, c.upgrades);
   [p.reagentMax, p.reagent] = [c.reagentMax, c.reagentMax];
+  const ow = g.overworld;
+  if (ow) {
+    for (const id of c.keepsakes ?? []) if (isKeepsake(id)) ow.told.add(keepKey(id));
+    for (const id of c.relics ?? []) if (isRelic(id)) ow.told.add(RELIC_KEY + id);
+    if (c.wornRelics !== undefined) {
+      const slots = relicSlots(g);
+      for (let i = 0; i < slots; i++) wear(g, i, c.wornRelics[i] ?? null);
+    } else if (c.relics?.length) {
+      settleRelics(ow.told);
+    }
+    for (const id of c.hints) ow.told.add(HINT_KEPT + id);
+    for (const id of c.found) ow.told.add(foundKey(id));
+    for (const id of c.salts ?? []) ow.told.add(SALT_KNOWN + id);
+    if (c.discovered !== undefined || c.explored !== undefined) {
+      const signs = new Set(worldLayout().signs.map((s) => s.id));
+      for (const id of c.discovered ?? []) if (signs.has(id)) ow.discovered.add(id);
+      mergeExplored(ow.explored, unpackExplored(c.explored));
+      ow.told.add(NG_ATLAS_KEPT);
+    } else {
+      restoreLegacyNgAtlas(g);
+    }
+  }
   applyLevels(g);
   const h = g.ecs.c.health.get(p.id)!;
   h.hp = h.max;
+  const st = g.ecs.c.stamina.get(p.id)!;
+  st.value = st.max;
   if (!equip(g, c.weapon)) equip(g, 'cane');
-  for (const id of c.hints) g.overworld?.told.add(HINT_KEPT + id);
-  for (const id of c.found) g.overworld?.told.add(foundKey(id));
 }
 
 /** How much hardier ordinary foes and encounter servants are in this journey. */

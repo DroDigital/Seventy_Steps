@@ -1,3 +1,4 @@
+import { SURFACE_RELIEF } from '../../data/surfaceRelief';
 import { LAMP_SHADOW_GLSL } from './lampShadow';
 import { WINDOW_LIGHT_GLSL as WINDOW_SPILL_GLSL } from './windowLight';
 
@@ -45,18 +46,24 @@ float windowLight(int i, vec3 p) {
 export const LAMPS_GLSL = /* glsl */ `
 ${LAMP_SHADOW_GLSL}
 ${WINDOW_LIGHT_GLSL}
+uniform vec4 uLampBounds;
+bool outsideLamps(vec3 p) {
+  return any(lessThan(p.xz, uLampBounds.xy)) || any(greaterThan(p.xz, uLampBounds.zw));
+}
 uniform float uLampSlot[${LAMP_SLOTS}]; // which lamp shadow map a lamp has (-1: none; round 35)
 uniform vec4 uLamps[${LAMP_SLOTS}]; // position, range (0: dark)
 uniform vec3 uLampColors[${LAMP_SLOTS}]; // colour × strength
 uniform vec4 uLampWindows[${LAMP_SLOTS}]; // outward normal (xz), source offset from glass, pane height over ground (0: not a window)
 ${WINDOW_SPILL_GLSL}
 vec3 lampLight(vec3 p, vec3 n, float facing) {
+  if (outsideLamps(p)) return vec3(0.0);
   vec3 sum = vec3(0.0);
   for (int i = 0; i < ${LAMP_SLOTS}; i++) {
     vec4 l = uLamps[i];
     if (l.w <= 0.0) continue;
     vec3 to = l.xyz - p;
     float d = length(to);
+    if (d >= l.w) continue; // falloff is exactly zero here, including the highlight
     float x = clamp(d / l.w, 0.0, 1.0);
     float x2 = x * x;
     float win = 1.0 - x2 * x2;
@@ -77,25 +84,61 @@ vec3 lampLight(vec3 p, vec3 n, float facing) {
  * `power` how tight the streak is; the streaks share the diffuse ceiling so overlapping torches never burn the floor white.
  */
 export const LAMPS_GLOSS_GLSL = /* glsl */ `
-vec3 lampLightGloss(vec3 p, vec3 n, float facing, vec3 eye, float power, out vec3 streak) {
+// 2026-12-21 (surface relief, the review: shaders/relief.ts): the share of a light at \`dir\` a facet of the relief takes against the flat face
+// \`n\`. \`nt\` is the face's normal less the slope, unnormalised: its length is the facet's area over the face's, so the facet takes the light of
+// its patch of the face and a tile takes in all what the flat face would (but what Lambert's law clips). Each side is lifted by the light that
+// wraps about (data/surfaceRelief.ts \`wrap\`) and one is taken over the other; above 1 the share eases toward \`most\` (a face turned full to
+// the light over the flat face) and never passes it, so no facet outshines a face that looks into the light. Exactly 1 where nt is n (a face
+// with no relief keeps its light to the bit).
+float turnedShare(vec3 n, vec3 nt, vec3 dir, float most) {
+  if (nt == n) return 1.0;
+  float r =(max(dot(nt, dir), 0.0) + ${SURFACE_RELIEF.wrap.toFixed(3)}) / (max(dot(n, dir), 0.0) + ${SURFACE_RELIEF.wrap.toFixed(3)});
+  if (r > 1.0) {
+    float room = max(most - 1.0, 1e-4);
+    r = 1.0 + room * (1.0 - exp((1.0 - r) / room));
+  }
+  return r;
+}
+
+// 2026-12-21 (the review's second look): what of each lamp the solid between lets reach a point (its shadow map's share; 1 for a lamp with
+// none), looked up once a pixel by lampShades, so the relief's key light weighs the lamps by it before the lighting (shaders/relief.ts
+// reliefKeyLight) and lampLightGloss lights by the same, with no second look through the lamps' maps. Call it first, with the point and the
+// face's normal lampLightGloss takes: it is set for every lamp that reaches the point.
+float lampShade[${LAMP_SLOTS}];
+void lampShades(vec3 p, vec3 n) {
+  bool away = outsideLamps(p);
+  for (int i = 0; i < ${LAMP_SLOTS}; i++) {
+    lampShade[i] = 1.0;
+    vec4 l = uLamps[i];
+    float slot = uLampSlot[i];
+    if (!away && slot > -0.5 && l.w > 0.0 && length(l.xyz - p) < l.w) lampShade[i] = lampShadowOf(int(slot + 0.5), p, n); // (as lampLightGloss reaches a lamp: in its range)
+  }
+}
+
+vec3 lampLightGloss(vec3 p, vec3 n, vec3 nl, vec3 nh, float facing, vec3 eye, float power, out vec3 streak) { // (nl, nh: the relief's facet, unnormalised for its light and normalised for its streak: shaders/relief.ts; n: the face's own, for the shadow; lampShades(p, n) first)
   vec3 sum = vec3(0.0);
   streak = vec3(0.0);
+  if (outsideLamps(p)) return sum;
   for (int i = 0; i < ${LAMP_SLOTS}; i++) {
     vec4 l = uLamps[i];
     if (l.w <= 0.0) continue;
     vec3 to = l.xyz - p;
     float d = length(to);
+    if (d >= l.w) continue; // falloff is exactly zero here, including the highlight
     float x = clamp(d / l.w, 0.0, 1.0);
     float x2 = x * x;
     float win = 1.0 - x2 * x2;
     vec3 dir = to / max(d, 0.001);
     float face = mix(1.0, max(dot(n, dir), 0.0), facing);
-    float sh = 1.0;
-    float slot = uLampSlot[i];
-    if (slot > -0.5) sh = lampShadowOf(int(slot + 0.5), p, n);
+#ifdef FIGURE_LIT
+    face = figureShare(nl, dir, vec2(PLAYER_LAMPS)); // (2026-12-23: the investigator, by the way he faces it: shaders/playerShade.ts)
+#else
+    face *= turnedShare(n, nl, dir, 1.0 / max(face, 0.001)); // (2026-12-21, the review: the relief's facet, bounded; the turned normal in the facing alone let a joint's wall take more than a wall facing the lamp)
+#endif
+    float sh = lampShade[i]; // (what stands between a point and a lamp takes its light, round 35: lampShades)
     vec3 c = uLampColors[i] * win * win / (1.0 + uLanternDecay * d * d) * sh * windowLight(i, p) * windowLightAt(p, l.xyz, uLampWindows[i]);
     sum += c * face;
-    streak += c * pow(max(dot(n, normalize(dir + eye)), 0.0), power);
+    streak += c * pow(max(dot(nh, normalize(dir + eye)), 0.0), power);
   }
   float peak = max(max(sum.r, sum.g), sum.b);
   streak /= 1.0 + 0.55 * peak;

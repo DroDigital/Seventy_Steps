@@ -24,6 +24,7 @@ import { worldLayout, type SpawnPoint } from './placements';
 import { planSpawns, settleSpawns } from './planSpawns';
 import { sealWings } from './sealWings';
 import { BUILT, clearHouses, propsMeet } from './footprints';
+import { harbourProps, harboursOf, inHarbourWay, landingPaths, onPath } from './piers';
 import { planPois, type PoiSite } from './poiPlan';
 import { layPaths, planMonuments, setMonumentPlanner } from './monumentPlan';
 import { planTraderLamps } from './traderPlan';
@@ -35,7 +36,8 @@ import { layTowns } from './townPlan';
 import { civicsLaid, type CivicSite } from './civics';
 import { MAZE_HALF } from './poiPlan';
 import { poisOf } from '../data/pois';
-import { apartHouses, apartMarks, clearTrunks } from './tidyProps';
+import { hillOver } from './moundHill';
+import { apartHouses, apartMarks, clearDoors, clearHills, clearTrunks } from './tidyProps';
 import { padDistance } from './sitePads';
 import { addedFoes, applyProps, applySpawn } from './edits/editApply';
 import { borderPoints, nearestOnStreets, planRoads, segmentDistance, streetEnds, type Road, type RoadTown } from './roads';
@@ -116,7 +118,16 @@ function buildPlan(region: RegionDef): RegionPlan {
   const roads = [...planRoads(go.pts, roadTowns, layout.width, (rng() * 1e9) >>> 0, go.group), ...go.spurs];
   /** Clear of every site's pad by `m` metres (the occupancy's cells are too coarse to keep a lamp off a sign's; round 13). */
   const offSites = (x: number, z: number, m: number): boolean => w.pads.every((p) => padDistance(p, x, z) > m);
-  const roadClear = (x: number, z: number, m: number): boolean => roads.every((r) => r.pts.every((p, i) => i === 0 || segmentDistance(x, z, r.pts[i - 1], p) >= r.width / 2 + m));
+  const roadClear = (x: number, z: number, m: number): boolean => {
+    for (const r of roads) {
+      const reach = r.width / 2 + m;
+      for (let i = 1; i < r.pts.length; i++) {
+        const a = r.pts[i - 1], b = r.pts[i];
+        if (nearSegment(x, z, a, b, reach) && segmentDistance(x, z, a, b) < reach) return false;
+      }
+    }
+    return true;
+  };
 
   const props: Prop[] = [];
   const put = (p: Prop, r: number): void => {
@@ -149,8 +160,12 @@ function buildPlan(region: RegionDef): RegionPlan {
   roadside(region, roads, rng, occ, (x, z) => roadClear(x, z, 0.5) && offSites(x, z, 1), props);
   scatterBiome(region, rect, rng, occ, props);
   const spawns = planSpawns(region, features, roads, towns.map((t) => ({ x: t.x, z: t.z, radius: t.radius, haven: t.town.haven })), props, rng);
+  const landings = harboursOf(region.id).flatMap((h) => landingPaths(h, roads));
+  const inLanding = (p: Prop): boolean => inHarbourWay(p.x, p.z, 0.6) || landings.some((s) => onPath(p, s));
+  for (let i = props.length - 1; i >= 0; i--) if (props[i]!.kind !== 'house' && inLanding(props[i]!)) props.splice(i, 1); // (nothing strewn on the way down to a pier)
+  for (const h of harboursOf(region.id)) props.push(...harbourProps(h)); // its harbours (piers.ts), out past its border: none of the fill, and no post, moves by them
   const ways = planWays(region, props, (x, z) => offSites(x, z, 1.5) && spawns.every((s) => Math.hypot(s.at.x - x, s.at.z - z) > 3));
-  const open = (x: number, z: number): boolean => offSites(x, z, 3) && ways.every((way) => !nearPath(way, x, z, way.width / 2 + 3)); // no secret, nor its guard, chest or walls, on a site's ground or a court's trail
+  const open = (x: number, z: number): boolean => offSites(x, z, 3) && !inHarbourWay(x, z, 2) && ways.every((way) => !nearPath(way, x, z, way.width / 2 + 3)); // no secret, nor its guard, chest or walls, on a site's ground or a court's trail
   const monuments = planMonuments(region, { roads, features, ways, props }, props, spawns); // the realm's monuments find their ground and are raised, once all else is laid (monumentPlan.ts)
   const pois = planPois(region, features, props, spawns, undefined, open); // after everything, on streams of its own: nothing earlier moves
   for (const site of pois.sites) if (site.def.maze) for (let i = props.length - 1; i >= 0; i--) if (Math.abs(props[i]!.x - site.x) < MAZE_HALF + 2 && Math.abs(props[i]!.z - site.z) < MAZE_HALF + 2) props.splice(i, 1); // nothing of the land stands in a maze's passages (2026-11-28: a rock shut one)
@@ -161,10 +176,13 @@ function buildPlan(region: RegionDef): RegionPlan {
   clearHouses(props); // (2026-11-27: no tree or rock left standing in a house's walls or wing, the wings now known)
   clearTrunks(props); // (2026-11-27: no trunk through a trunk, a headstone, a fence or a hedge)
   apartMarks(props); // (2026-11-28: no lamp a step from another, no mark in a rock: tidyProps.ts)
+  clearDoors(props, w.dungeons.flatMap((d) => (d.layout.region === region.id ? d.layout.doors.filter((o) => !o.b) : []))); // (2026-12-23: nothing the land scattered stands across a dungeon's way in)
+  clearHills(props, (x, z) => hillOver(w.dungeons, x, z)); // nor in the flank of the hill over it
   settleSpawns(region, props, spawns); // (round 110: a foe in a wall, a house's wing among them, is moved out, or left out where no place is near)
   const traders = planTraderLamps(region, props, roadClear, (x, z, m) => offSites(x, z, m), spawns); // and the trader's lamps, the very last (2026-11-06)
   const plan = bucket(layout, roads, features, ways, pois.sites, traders);
-  layPaths(plan.segs, monuments); // the path from the nearest road to each monument's front
+  layPaths(plan.segs, monuments.flatMap((m) => m.path ?? [])); // the path from the nearest road to each monument's front
+  layPaths(plan.segs, landings); // and from a town's street to its harbour
   BASE.set(plan, { region: region.id, props, spawns });
   plan.civics = civics;
   fill(plan);
@@ -212,7 +230,7 @@ function planWays(region: RegionDef, props: Prop[], offSites: (x: number, z: num
     for (let i = marks.length - 1; i >= 0; i--) if (clearsRite(plan, marks[i]!)) marks.splice(i, 1); // off the way too: each rite's light, and the walk from the court to it
     for (const other of out) for (let i = marks.length - 1; i >= 0; i--) if (clearsFor(other, marks[i]!)) marks.splice(i, 1); // not across a court already laid
     for (let i = marks.length - 1; i >= 0; i--) if (!offSites(marks[i]!.x, marks[i]!.z)) marks.splice(i, 1); // nor on a sign's, a tome's or a door's ground, nor on a foe's post
-    const things = discoveryProps(a); // the marks of its vigils and its altars (round 63), with the ground about them cleared
+    const things = discoveryProps(a); // the marks of its vigils and its altars (round 63; none since they were taken out on 2026-12-08), with the ground about them cleared
     for (const q of things) {
       for (let i = props.length - 1; i >= 0; i--) if (props[i]!.kind !== 'house' && Math.hypot(props[i]!.x - q.x, props[i]!.z - q.z) < reach(q) + reach(props[i]!) + 1.4) props.splice(i, 1);
       for (let i = marks.length - 1; i >= 0; i--) if (Math.hypot(marks[i]!.x - q.x, marks[i]!.z - q.z) < reach(q) + reach(marks[i]!) + 1.4) marks.splice(i, 1);
@@ -285,9 +303,16 @@ export function roadShare(segs: readonly RoadSeg[] | undefined, x: number, z: nu
   if (!segs) return 0;
   let best = 0;
   for (const s of segs) {
+    if (!nearSegment(x, z, s.a, s.b, s.width / 2 + 1)) continue;
     const d = segmentDistance(x, z, s.a, s.b);
     const k = 1 - Math.min(1, Math.max(0, (d - s.width / 2 + 1) / 2));
     if (k > best) best = k;
   }
   return best;
+}
+
+/** Only nearby road segments can affect placement or contribute to a terrain texel. */
+function nearSegment(x: number, z: number, a: XZ, b: XZ, reach: number): boolean {
+  return x >= Math.min(a.x, b.x) - reach && x <= Math.max(a.x, b.x) + reach &&
+    z >= Math.min(a.z, b.z) - reach && z <= Math.max(a.z, b.z) + reach;
 }

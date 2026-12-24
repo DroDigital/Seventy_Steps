@@ -24,7 +24,7 @@ export const body = (p: Prop, k = 1, fallback: PropMat = 'stone'): Rgb => {
   const own: Rgb = m === 'wood' ? [0.62, 0.55, 0.47] : m === 'metal' ? [0.5, 0.5, 0.54] : m === 'bone' ? [0.86, 0.82, 0.72] : [0.9, 0.88, 0.85];
   return scaleRgb(p.set?.tint ? mixRgb(own, p.set.tint, 0.35) : own, k);
 };
-export const glowOf = (p: Prop): Rgb => ANOMALY[p.set?.glow ?? 'purple'];
+export const glowOf = (p: Prop): Rgb => ANOMALY[p.set?.glow ?? 'purple']; // a light's own hue: keep windows, flames and eyes stay lit
 export const WARM: Rgb = mixRgb(BASE.bone, [1, 0.8, 0.5], 0.6);
 export const DARK: Rgb = scaleRgb(BASE.charcoal, 0.6);
 export const IRON: Rgb = scaleRgb(BASE.charcoal, 1.7);

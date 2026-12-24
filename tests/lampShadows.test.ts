@@ -8,6 +8,27 @@ import { worldUniforms } from '../src/render/worldMaterial';
 const lamp = (slot: number, x: number): Caster => ({ slot, x, y: 2, z: 0, key: `lamp${x}` });
 
 describe('the lamps cast shadows (round 35)', () => {
+  it('sways with its flame, light and shadow together, and is the same lamp all the while (2026-12-22)', () => {
+    const lights = createWorldLights();
+    lights.add(1, [{ x: 2, y: 2, z: 0, kind: 'torch' }, { x: 0, y: 3, z: 4, kind: 'lamp' }]);
+    const at: { torch: THREE.Vector3; lamp: THREE.Vector3; keys: string }[] = [];
+    for (let t = 0; t < 8; t += 0.1) {
+      lights.update(new THREE.Vector3(), t, null);
+      const of = (x: number): THREE.Vector3 => {
+        const c = lights.casters.find((o) => Math.round(o.x) === x)!;
+        const l = worldUniforms.uLamps.value[c.slot];
+        expect([l.x, l.y, l.z]).toEqual([c.x, c.y, c.z]); // the light and the map it is drawn from stand in one place
+        return new THREE.Vector3(c.x, c.y, c.z);
+      };
+      at.push({ torch: of(2), lamp: of(0), keys: lights.casters.map((c) => c.key).sort().join(' ') });
+    }
+    expect(new Set(at.map((a) => a.keys)).size).toBe(1);
+    const farthest = (of: (a: (typeof at)[0]) => THREE.Vector3, home: THREE.Vector3): number => Math.max(...at.map((a) => of(a).distanceTo(home)));
+    expect(farthest((a) => a.torch, new THREE.Vector3(2, 2, 0))).toBeGreaterThan(0.012);
+    expect(farthest((a) => a.torch, new THREE.Vector3(2, 2, 0))).toBeLessThan(0.05);
+    expect(farthest((a) => a.lamp, new THREE.Vector3(0, 3, 4))).toBe(0); // a wick behind glass stands still
+  });
+
   it('lets oriented windows share the existing map budget with lamps, fires and torches', () => {
     const lights = createWorldLights();
     lights.add(1, [
@@ -25,14 +46,14 @@ describe('the lamps cast shadows (round 35)', () => {
     expect(lights.casters).toHaveLength(5);
     const windows = lights.casters.filter((c) => c.aim);
     expect(windows.map((c) => c.aim)).toEqual([{ x: 1, y: -0.6, z: 0 }, { x: -1, y: -0.6, z: 0 }]);
-    expect(lights.casters.filter((c) => !c.aim).map((c) => c.x)).toEqual([0, 6, 8]);
+    expect(lights.casters.filter((c) => !c.aim).map((c) => Math.round(c.x))).toEqual([0, 6, 8]); // (a flame sways a hair about its place)
     const shadows = createLampShadows();
     shadows.enabled = true;
     shadows.update(lights.casters, 0.1);
     expect(worldUniforms.uLampSlot.value.filter((slot) => slot >= 0)).toHaveLength(LAMP_SHADOWS.count);
   });
 
-  it('keeps a window map aimed outward and down as the investigator moves, while ordinary maps follow them', () => {
+  it('keeps a window map aimed outward and down as the investigator moves, while ordinary maps follow them, each drawn every other frame (2026-12-08)', () => {
     const shadows = createLampShadows();
     shadows.enabled = true;
     const window: Caster = { ...lamp(0, 0), aim: { x: 0, y: -0.6, z: 1 } };
@@ -45,13 +66,36 @@ describe('the lamps cast shadows (round 35)', () => {
       render: (_scene: THREE.Scene, camera: THREE.PerspectiveCamera) => directions.push(camera.getWorldDirection(new THREE.Vector3())),
     } as unknown as THREE.WebGLRenderer;
     const scene = new THREE.Scene();
-    shadows.render(renderer, scene, { x: 5, y: 0, z: 2 });
-    shadows.render(renderer, scene, { x: -5, y: 0, z: -2 });
+    for (let i = 0; i < 6; i++) shadows.render(renderer, scene, i < 3 ? { x: 5, y: 0, z: 2 } : { x: -5, y: 0, z: -2 });
     const expected = new THREE.Vector3(0, -0.6, 1).normalize();
-    expect(directions[0].distanceTo(expected)).toBeLessThan(1e-6);
-    expect(directions[2].distanceTo(expected)).toBeLessThan(1e-6);
-    expect(directions[1].distanceTo(directions[3])).toBeGreaterThan(0.5);
+    const windowDraws = directions.filter((d) => d.distanceTo(expected) < 1e-6);
+    const ordinaryDraws = directions.filter((d) => d.distanceTo(expected) >= 1e-6);
+    expect(windowDraws.length).toBeGreaterThanOrEqual(2); // its aim never changes
+    expect(ordinaryDraws.length).toBeGreaterThanOrEqual(2);
+    expect(ordinaryDraws[0]!.distanceTo(ordinaryDraws[ordinaryDraws.length - 1]!)).toBeGreaterThan(0.5); // it follows the investigator, who moved
+    expect(directions.length).toBeLessThan(12); // not both maps every frame: half of them are, each on its own frame
     expect(scene.overrideMaterial).toBeNull();
+  });
+
+  it('draws the shadows of a fire from beyond the thing that holds it, which would seal it in (2026-12-22)', () => {
+    const shadows = createLampShadows();
+    shadows.enabled = true;
+    const pyre = { kind: 'cylinder', x: 0, z: 0, radius: 1.5, y0: -0.5, y1: 7 } as const;
+    const sphinx = { kind: 'obox', x: 40, z: 0, hx: 13, hz: 33, yaw: 0.4, y0: -0.5, y1: 31 } as const;
+    shadows.update([{ ...lamp(0, 0), held: [pyre] }, { ...lamp(1, 40), held: [sphinx] }, lamp(2, 6)], 0.1);
+    const nears: number[] = [];
+    const renderer = {
+      getRenderTarget: () => null,
+      setRenderTarget: () => undefined,
+      clear: () => nears.push(Infinity),
+      render: (_scene: THREE.Scene, camera: THREE.PerspectiveCamera) => nears.push(camera.near),
+    } as unknown as THREE.WebGLRenderer;
+    for (let i = 0; i < 2; i++) shadows.render(renderer, new THREE.Scene(), { x: 9, y: 0.4, z: 0 });
+    expect(nears.some((n) => n > 1.45 && n < 1.9), `${nears}`).toBe(true); // the pyre's: past its timber
+    expect(nears).toContain(LAMP_SHADOWS.near); // the lamp that nothing holds, as before
+    expect(nears).toContain(Infinity); // the sphinx reaches beyond its light: no shadow of it is drawn at all
+    const info = worldUniforms.uLSInfo.value as THREE.Vector4[];
+    expect(info.map((v) => v.x).some((x) => x > 1.45 && x < 1.9)).toBe(true); // and the shader reads the depths by the lens they were drawn through
   });
 
   it('a lamp keeps its map while it is among the nearest, the nearest few get one, and its shadow comes in over time', () => {

@@ -6,7 +6,7 @@
 
 import { fbm } from '../../core/noise';
 import { hash2 } from '../../core/rng';
-import { finish } from '../../core/slicer';
+import { drain } from '../../core/slicer';
 import type { V3 } from '../../core/geom';
 import type { Vec3 } from '../../data/tuning';
 import { CRYPT } from '../../data/yaddithGho';
@@ -99,7 +99,7 @@ export const postureOf = (p: { x: number; z: number; set?: { id: string } }): Po
 
 /** Sets one of them at `at`, turned to `yaw`, `size` times a person. */
 export function setPetrified(w: Stonework, p: Posture, at: V3, yaw: number, size: number, tone: Vec3): void {
-  const s = finish(cutPosture(p));
+  const s = drain(cutPosture(p));
   const [sin, cos] = [Math.sin(yaw) * size, Math.cos(yaw) * size];
   const put = (q: V3): V3 => v(at.x + q.x * cos + q.z * sin, at.y + q.y * size, at.z - q.x * sin + q.z * cos);
   const pts = s.at.map(put);

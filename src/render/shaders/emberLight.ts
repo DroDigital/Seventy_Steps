@@ -45,13 +45,13 @@ vec3 carved(vec3 n, vec2 texels, vec2 gx, vec2 gy, out float sunk) {
 #endif
 `;
 
-/** After the face's normal is known. */
+/** After the face's normal is known, and what stands between it and each light has been looked up by it: from here on `n`, and `fn` beside it, are the carving's. */
 export const CARVED_FRAG = /* glsl */ `
 #ifdef CARVED
   float sunk;
   vec3 faced = n;
   vec2 grain = vec2(textureSize(uMap, 0));
-  n = carved(n, uv * grain, gx * grain, gy * grain, sunk);
+  n = fn = carved(n, uv * grain, gx * grain, gy * grain, sunk);
   tex *= sunk;
 #endif
 `;
@@ -62,7 +62,12 @@ export const EMBER_FRAG = /* glsl */ `
   lit += vMoon * (max(dot(n, uLightDir), 0.0) / max(dot(faced, uLightDir), 0.12) - 1.0) * step(0.02, dot(faced, uLightDir)) * 0.8;
 #endif
 #ifdef BAKED_GLOW
-  lit += uEmber * (max(dot(n, vBaked), 0.0) + 0.14 * length(vBaked)) * vTint;
+  float baked = length(vBaked);
+  if (baked > 1e-4) {
+    vec3 from = vBaked / baked;
+    float faces = max(dot(n, from), 0.0);
+    lit += uEmber * baked * (faces * turnedShare(n, nl, from, 1.0 / max(faces, 0.05)) + 0.14) * vTint; // (the stone's own relief takes it as it takes the lantern's: shaders/relief.ts)
+  }
 #else
   if (uPit.w > 0.0 && uCharacter > 0.5) { // a body by the fire under the floor is lit by it from below: from without if it stands in the midst of it, else from its side
     vec3 off = vWorld - uPit.xyz;

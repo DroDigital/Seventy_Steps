@@ -94,7 +94,7 @@ const ALL: readonly RegionDef[] = [
   },
   {
     id: 'mountains', name: 'Mountains of Madness', dungeon: 'Elder Thing city', bosses: ['shoggoth'], area: [-4, 4, 1, 1],
-    biome: biome(15, 13, 60, 'snow', [0.52, 0.52, 0.55], true, 6, { rock: 3, monolith: 2 }, 'gravel'),
+    biome: biome(15, 13, 60, 'snow', [0.52, 0.52, 0.55], true, 6, { rock: 3, monolith: 2 }), // (2026-12-23: snow from end to end, no bare gravel showing through it)
     spawns: { density: 1.9, table: { elder_thing: 2, shoggoth: 1, albino_penguin: 3, gnoph_keh: 2 } },
   },
   {
@@ -136,7 +136,7 @@ const ALL: readonly RegionDef[] = [
   // looks.ts, their skies in cosmos.ts.
   {
     id: 'cloud_summit', name: 'The Cloud Summit', dungeon: 'None: a summit above the storm', bosses: ['other_gods'], area: [5, 7, 1, 1],
-    biome: biome(8, 3, 45, 'snow', [0.64, 0.63, 0.68], false, 4, { monolith: 3, rock: 2, pillar: 1 }, 'stone'),
+    biome: biome(8, 3, 45, 'snow', [0.64, 0.63, 0.68], false, 4, { monolith: 3, rock: 2, pillar: 1 }),
     spawns: { density: 0.9, table: { night_gaunt: 3, shantak: 1, moon_beast: 1, being_from_beyond: 1 } },
   },
   {

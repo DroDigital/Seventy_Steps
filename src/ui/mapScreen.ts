@@ -8,7 +8,7 @@
  * the arrows, WASD or the right stick pan. The left stick moves the cursor, and A travels to a lit
  * Elder Sign under it, in whichever realm is on show, or finds the investigator on empty ground (C). The shoulders, D-pad and R3 can
  * jump to signs. Click a sign twice or choose with Tab and press Enter to travel. Right-click,
- * F or pad Y toggles a marker, and Delete clears all. L (pad X) toggles the key. M or Esc (pad B) closes.
+ * F or pad Y toggles a marker, and Delete or Backspace clears all, asked for twice. L (pad X) toggles the key. M or Esc (pad B) closes.
  */
 
 import { PAD_BUTTON } from '../core/padMap';
@@ -22,7 +22,7 @@ import type { Game } from '../systems/components';
 import { currentLead } from '../systems/lead';
 import { addMarker, clearMarkers, removeMarker } from '../systems/marker';
 import type { MapPlace } from '../world/mapData';
-import { regionAt } from '../world/worldMap';
+import { realmAt } from '../world/worldMap';
 import { BONE } from './hudKit';
 import { drawBeacon } from './leadMark';
 import { workArt } from './mapArt';
@@ -41,6 +41,7 @@ import { fill } from './glyphs';
 const ZOOM = [1, 10] as const;
 const PAN = 0.6; // screen widths a second, held
 const ART_MS = 6; // milliseconds a frame for drawing the map's art while the map is open
+const CLEAR_AGAIN = 3000; // ms between the two presses that clear every marker
 const CLICK_PX = 5; // a press that moves less than this is a click, not a drag
 const pickRadius = (): number => Math.max(14, 9 * uiScale());
 export interface MapScreen {
@@ -49,7 +50,7 @@ export interface MapScreen {
 }
 
 /** `go` makes a long jump under the veil (journeys.ts). */
-export function createMapScreen(g: Game, painter: MapPainter, resume: () => void, go: (words: string, jump: () => void, line?: string, region?: string) => void): MapScreen {
+export function createMapScreen(g: Game, painter: MapPainter, go: (words: string, jump: () => void, line?: string, region?: string) => void): MapScreen {
   const screen = createScreen(7, '#050506', 'inset:0', false); // its own canvas, the screen's size
   const canvas = document.createElement('canvas');
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;cursor:grab';
@@ -108,8 +109,23 @@ export function createMapScreen(g: Game, painter: MapPainter, resume: () => void
     const on = markAt(onShow, px, py, 4 * uiScale());
     if (on?.kind === 'marker') return void (on.at && removeMarker(g, on.at));
     const [x, z] = [worldX(view, px), worldZ(view, py)];
-    if (!shown.some((r) => r.id === regionAt(x, z)?.id)) return; // on the shown realm's own ground
+    if (!shown.some((r) => r.id === realmAt(x, z)?.id)) return; // on the shown realm's own ground
     if (addMarker(g, { x, z }) === 'full') g.events.emit('Notice', { text: t('n.markersFull', { n: MARKER.most }) });
+  };
+  /** Clears every marker, asked for twice: the first press says how many there are, a second within CLEAR_AGAIN ms clears them (round 68; a stray Backspace had lost them all, with nothing said). */
+  let clearArmed = 0;
+  const clearAll = (): void => {
+    const n = g.overworld?.markers.length ?? 0;
+    if (!n) return;
+    const now = performance.now();
+    if (now - clearArmed > CLEAR_AGAIN) {
+      clearArmed = now;
+      g.events.emit('Notice', { text: t('n.markersClear', { n }) });
+      return;
+    }
+    clearArmed = 0;
+    clearMarkers(g);
+    g.events.emit('Notice', { text: t('n.markersCleared', { n }) });
   };
   const zoomBy = (k: number): void => {
     zoom = Math.min(ZOOM[1], Math.max(ZOOM[0], zoom * k));
@@ -150,7 +166,6 @@ export function createMapScreen(g: Game, painter: MapPainter, resume: () => void
   const close = (): void => {
     screen.close();
     held.clear();
-    resume();
   };
   const showPrompt = (p: MapPlace | null): void => {
     prompted = p;
@@ -194,7 +209,7 @@ export function createMapScreen(g: Game, painter: MapPainter, resume: () => void
       if (e.code === 'Minus' || e.code === 'NumpadSubtract') zoomBy(0.8);
       if (e.code === 'KeyC') centreOnPlayer();
       if (e.code === 'KeyF' && !onKey) markAtPoint(pointer?.x ?? view.w / 2, pointer?.y ?? view.h / 2);
-      if (e.code === 'Delete' || e.code === 'Backspace') clearMarkers(g); // every marker at once (round 68)
+      if ((e.code === 'Delete' || e.code === 'Backspace') && !e.repeat) clearAll(); // every marker at once, asked for twice (a key held down does not answer itself)
       if (e.code === 'KeyL' && !e.repeat) key?.toggle();
       if (e.code === 'Tab') cycle(e.shiftKey ? -1 : 1);
       if (e.code === 'Enter' || e.code === 'NumpadEnter') journey(chosen);

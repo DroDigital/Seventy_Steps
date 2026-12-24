@@ -16,8 +16,9 @@ import type { Court, Put } from '../placeKit';
 const ASH: Put = { tint: [0.6, 0.6, 0.63], keep: 0.22 };
 const WOOD: Put = { tint: [0.52, 0.5, 0.5], keep: 0.3 };
 const BRITTLE: Put = { tint: [0.56, 0.55, 0.57], keep: 0.25 };
+const ASH_FLORA = [0.54, 0.53, 0.55] as const;
 const COLOUR = { colour: [0.9, 0.35, 0.8], alpha: 0.7, shape: 'spark', glow: true } as const;
-const TREES = ['gt_dead_9', 'gt_dead_3', 'gt_dead_8', 'gt_dead_4', 'gt_dead_9', 'gt_dead_5', 'gt_dead_8'] as const;
+const TREES = ['dead', 'blasted', 'dead', 'dead', 'blasted', 'dead', 'blasted'] as const;
 
 /** The farmhouse, its back wall at `rear`: two low storeys, the left end and its gable standing, the right end down, rafters over the part that stands. Returns its eaves' height. */
 function farmhouse(c: Court, rear: number, front: number, half: number): number {
@@ -49,6 +50,7 @@ function farmhouse(c: Court, rear: number, front: number, half: number): number 
     last = cc;
   }
   c.add('fh_beam', mid, (first + last) / 2, { ...WOOD, face: 'front', length: first - last + 1.2, stretch: [1, 1.5, 3], y: top + 1.12 * k - 0.35 });
+  c.built('col_ridge', mid, (first + last) / 2, { face: 'front', size: [(first - last + 1.2) / 2, 0.15, 0.8], y: top + 1.12 * k + 0.01, walk: true }); // the Colour's fire along the ridge pole
   c.add('px_chimney', mid, 1.2, { height: 14.5, tint: [0.62, 0.6, 0.58], keep: 0.15 });
   c.add('fh_hearth', mid + 1.6, 1.2, { face: 'front', tint: [0.62, 0.58, 0.55], keep: 0.2, s: 1.4 });
   c.add('fh_beam_lean', mid - 0.4, -4.4, { ...WOOD, face: 'front', s: 2.4, turn: 12 });
@@ -73,13 +75,19 @@ export const colour: ExtraFn = (c, h, base) => {
 
   // the pit beside the well (the well is the fight's own, at its heart): scorched earth walked over, and what little is left of the stone
   const pit: readonly [number, number] = [-6.2, -5.4];
-  c.add('wk_crater', pit[0], pit[1], { tint: [0.3, 0.29, 0.33], keep: 0.3, s: 0.72, walk: true });
-  c.add('wk_meteor', pit[0] + 0.4, pit[1] - 0.3, { s: 0.4, yaw: 0.6, tint: [0.4, 0.37, 0.46], keep: 0.3, walk: true });
+  c.add('wk_crater', pit[0], pit[1], { tint: [0.3, 0.29, 0.33], keep: 0.3, s: 0.72, stretch: [1, 0.34, 1], walk: true }); // (2026-12-22: its rim a low bank a foot is lifted over: a metre and more tall, it was sunk till nothing of it showed)
+  c.add('wk_meteor', pit[0] + 2.2, pit[1] - 1.6, { s: 0.22, yaw: 0.6, tint: [0.36, 0.3, 0.3], keep: 0.3, walk: true }); // a flake of it, flung out
+  c.built('col_stone', pit[0] + 0.2, pit[1] - 0.2, { size: [1.1, 1, 0.3], face: 'in', turn: 30, walk: true }); // what is left of the stone, split and sunk in the pit's floor to the ankle (it is walked over: no collider in the fight), its globules in the break
+  c.built('col_shaft', 0, 0, { face: 'front', turn: 20 }); // the well's frame, and the Colour pouring up out of it into the sky (the well's own collider holds it)
+  // what was drawn up out of the well, laid out on the grey grass beyond the ring toward the house: Merwin's and Zenas's bones, the deer's, the dog's
+  c.add('bn_ribcage', -(R + 2.6), -6.4, { tint: [0.68, 0.66, 0.64], keep: 0.4, yaw: 2.1, walk: true, s: 1.2 });
+  c.add('bn_ribcage', -(R + 4.4), -1.6, { tint: [0.66, 0.64, 0.62], keep: 0.4, yaw: 3.6, walk: true, s: 0.9 }); // (only the ribcage: the skull pile and spine are ids the demo's bundle may not hold, tests/demoLeak.test.ts)
 
   // the great barn in the front corner, its gable on the lane (the dark within is a block: no body is shut in a barn that has no door), and its yard: the wagon, hay, a trough and its well, what is left of the stock
   const [ba, bc, bs] = [26, 31.4, 1.6];
   c.add('wf_barn', ba, bc, { tint: [0.5, 0.48, 0.48], keep: 0.4, face: 'right', s: bs });
   c.add('ms_platform', ba, bc, { face: 'right', stretch: [1.9, 1.3, 2.1], tint: [0.07, 0.07, 0.08], keep: 0 });
+  c.built('col_ridge', ba, bc, { face: 'front', size: [4 * bs, 0.15, 0.9], y: 6.05 * bs - 0.1, walk: true }); // and along the barn's (2026-12-23: it lay across it, its ends in the air five metres over the roof's slopes)
   const yard = bc - 4.135 * bs - 0.2; // the barn's front
   const pen = ba - 8.4; // the cow yard's fence: rails from the barn's corner, then a few boards still up
   for (const y of [0.6, 1.1]) c.run('ms_rail', [pen, yard], [pen, yard - 8.5], { ...BRITTLE, y, stretch: [1, 2, 2], walk: true });
@@ -100,7 +108,7 @@ export const colour: ExtraFn = (c, h, base) => {
   for (let a = -3.6; a < 4; a += 2.4) c.add('fh_crate', a, west - 1.1, { tint: [0.66, 0.66, 0.68], keep: 0.15, face: 'right', stretch: [1.3, 2, 1.3] });
 
   // the kitchen garden by the house, in rows gone to grey stalks, and the woodpile at its other end
-  for (const [i, a] of [rear + 1.4, rear + 3.6, rear + 5.8].entries()) for (let cc = half + 2.4; cc < half + 9.4 - i * 0.6; cc += 1.5) if (within(a, cc, 1.2)) c.add('nt_bush', a, cc, { ...BRITTLE, s: 0.55, walk: true, face: 'front', turn: (cc * 61) % 90 });
+  for (const [i, a] of [rear + 1.4, rear + 3.6, rear + 5.8].entries()) for (let cc = half + 2.4; cc < half + 9.4 - i * 0.6; cc += 1.5) if (within(a, cc, 1.2)) c.flora('bush', a, cc, { form: i % 2 ? 'thorn' : 'scrub', h: 0.85, r: 0.65, tint: ASH_FLORA, face: 'front', turn: (cc * 61) % 90 });
   c.add('nt_log', rear + 3.2, -half - 4.6, { ...WOOD, yaw: 0.4, s: 1.05 });
   c.add('nt_log', rear + 5.6, -half - 4.2, { ...WOOD, yaw: 0.2, s: 0.9 });
   c.add('nt_stump', rear + 5.4, -half - 8.2, { ...WOOD, s: 1.1 });
@@ -109,7 +117,7 @@ export const colour: ExtraFn = (c, h, base) => {
   for (const side of [-1, 1]) {
     for (const y of [0.6, 1.1]) c.run('ms_rail', [38.6, side * 7.2], [27.4, side * 7.2], { ...BRITTLE, y, stretch: [1, 2, 2], walk: true, ...(side < 0 && y > 1 && { to: 0.75 }) });
     for (let a = 38.6; a > 27; a -= 2.8) c.add('fh_post', a, side * 7.2, { ...WOOD, height: 1.4, stretch: [1.6, 1, 1.6] });
-    c.add(side > 0 ? 'gt_dead_6' : 'gt_dead_3', 35.4, side * 12.4, { ...WOOD, face: 'front', s: 1.3, turn: side * 40 });
+    c.built('col_tree', 35.4, side * 12.4, { size: [0.46, 0.46, 11.5], s: 1.4, face: 'front', turn: side * 40, v: side + 2 });
   }
 
   // the orchard: grey brittle trees in their rows down the other side and across the front corner, a stump where one is down
@@ -118,7 +126,9 @@ export const colour: ExtraFn = (c, h, base) => {
     if (Math.hypot(a, cc) < R + 4 || !within(a, cc, 2.6) || (cc > -20 && a > 31)) continue; // (the corner by the gate is the great tree's)
     n++;
     if (n === 9) { c.add('nt_stump', a, cc, { ...WOOD, s: 1.2 }); c.add('nt_log', a + 2.6, cc + 0.6, { ...WOOD, yaw: 0.4, s: 1 }); continue; }
-    c.add(TREES[n % TREES.length]!, a, cc, { ...BRITTLE, jitter: 0.35, face: 'front', turn: n * 77, s: 0.5 + (n % 3) * 0.045 });
+    const hh = 5.4 + (n % 3) * 0.6;
+    if (n % 4 === 3) c.flora('tree', a, cc, { form: TREES[n % TREES.length]!, h: hh, tint: ASH_FLORA, jitter: 0.35, face: 'front', turn: n * 77 }); // (one in four dead and still)
+    else c.built('col_tree', a + ((n * 37) % 7) / 10 - 0.3, cc + ((n * 53) % 7) / 10 - 0.3, { size: [Math.max(0.2, hh * 0.048), Math.max(0.2, hh * 0.048), hh], face: 'front', turn: n * 77, v: n });
   }
 
   // the rim: dead trunks standing beyond the bank, tall against the sky all the way round the back
@@ -127,7 +137,7 @@ export const colour: ExtraFn = (c, h, base) => {
     const [a, cc] = [h.basin!.ahead + R - (R * 2 + h.basin!.ahead + h.basin!.behind) * Math.sin(t), (R + h.basin!.side) * Math.cos(t)];
     const [na, nc] = [-Math.sin(t) / (R * 2 + h.basin!.ahead + h.basin!.behind), Math.cos(t) / (R + h.basin!.side)]; // (the ellipse's outward normal, not yet of unit length)
     const len = Math.hypot(na, nc);
-    c.add(TREES[(i * 3 + 1) % TREES.length]!, a + (na / len) * 5.2, cc + (nc / len) * 5.2, { ...WOOD, face: 'front', turn: i * 53, s: 1.05 + (i % 3) * 0.1 });
+    c.flora('tree', a + (na / len) * 5.2, cc + (nc / len) * 5.2, { form: TREES[(i * 3 + 1) % TREES.length]!, h: 10 + (i % 3) * 1.1, tint: ASH_FLORA, face: 'front', turn: i * 53 });
   }
 
   // what breathes: the shaft of the Colour out of the well, its fire along the ridgepoles and the orchard's boughs, the pit's last sparks, dust off the chimney and the barn
@@ -135,6 +145,8 @@ export const colour: ExtraFn = (c, h, base) => {
   c.emit({ ...COLOUR, at: [mid, half - 0.6], to: [mid, -1], y: [top + 2.2, top + 2.8], rate: 2.6, life: [1.4, 2.6], size: [0.1, 0.18], rise: 0.5, drift: 0.3, reach: 100 });
   c.emit({ ...COLOUR, at: [ba, bc - 6], to: [ba, bc + 6], y: [6.05 * bs, 6.05 * bs + 0.6], rate: 3, life: [1.4, 2.6], size: [0.1, 0.18], rise: 0.5, drift: 0.3, reach: 110 });
   for (const cc of [-29, -34.5]) c.emit({ ...COLOUR, at: [-8, cc], to: [36, cc], y: [3.4, 5.6], rate: 3, life: [2, 3.6], size: [0.09, 0.16], rise: 0.35, drift: 0.3, reach: 90 });
+  c.emit({ at: [0, 0], y: [2, 6], r: 0.9, rate: 7, life: [5, 8], size: [0.12, 0.22], colour: [0.95, 0.5, 0.9], end: [0.55, 0.2, 0.85], alpha: 0.85, rise: 5.5, drift: 0.15, shape: 'streak', glow: true, reach: 160 }); // the Colour going up the shaft into the sky, "pouring out"
+  c.emit({ at: [0, 30], to: [0, -30], y: [0.1, 0.6], r: 14, rate: 3, life: [6, 9], size: [1.6, 2.6], grow: 1.6, colour: [0.6, 0.6, 0.62], alpha: 0.16, rise: 0.05, drift: 0.2, flow: { x: 0.25, z: 0.05 }, shape: 'wisp', reach: 90 }); // the grey dust blowing low over the heath
   c.emit({ ...COLOUR, at: pit, y: [0.2, 1.6], r: 3, rate: 2.4, life: [2.4, 4], size: [0.09, 0.15], rise: 0.4, drift: 0.4, reach: 80 });
   c.emit({ at: [mid, 1.2], y: [14.5, 15], r: 0.5, rate: 3, life: [4, 6.5], size: [0.8, 1.4], grow: 2.4, colour: [0.55, 0.55, 0.58], alpha: 0.28, rise: 0.9, drift: 0.2, flow: { x: 0.35, z: 0.1 }, shape: 'wisp', reach: 110 });
   c.emit({ at: [ba, bc - 7], y: [0.3, 2], r: 4, rate: 2, life: [3, 5], size: [0.7, 1.2], grow: 1.4, colour: [0.5, 0.5, 0.52], alpha: 0.18, rise: 0.3, drift: 0.3, shape: 'wisp', reach: 80 });

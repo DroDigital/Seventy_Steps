@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PAD_BUTTON, faceSwapped, padSwapped, setPadSwap } from '../src/core/padMap';
+import { padName } from '../src/ui/glyphs';
 
 /** Round 45: A and B are the buttons that must never trade places again after an update. */
 describe('the pad map', () => {
@@ -53,9 +54,6 @@ describe('every reader of a pad names its buttons from the one table', () => {
   });
 
   it('the prompts name A for confirming and B for going back and dodging', () => {
-    const g = readFileSync('src/ui/glyphs.ts', 'utf8');
-    expect(g).toMatch(/dodge: 'B'/);
-    expect(g).toMatch(/interact: 'A'/);
-    expect(g).toMatch(/back: 'B'/);
+    expect([padName('interact', 'xbox'), padName('back', 'xbox'), padName('dodge', 'xbox')]).toEqual(['A', 'B', 'B']); // (asked of the names themselves since 2026-12-23: it read the file's text)
   });
 });

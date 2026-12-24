@@ -1,8 +1,9 @@
 /**
  * The files of the demo's build (docs/DEMO_BUILD.md): each one ships because the demo reaches it, and nothing else of public/ does.
  *   - the fonts the interface loads, with their licence texts (public/fonts), and the title's theme;
+ *   - the wagon and its horse (public/mounts);
  *   - the realm and boss tracks the demo keeps, named as the game names them (KEEP.realmTracks, KEEP.bossTracks);
- *   - every recorded sound (public/audio): the sample sets name them whole, and none of them is the story's;
+ *   - every recorded sound (public/audio) but the motor car's (FULL_SOUNDS): the sample sets name them whole, and none of them is the story's;
  *   - the voice clips of the speakers the demo keeps whose words its bundle holds (a clip is `clipOf(speaker, words)`,
  *     src/data/speech.ts), and the voice index cut down to them;
  *   - the creature art the demo's own atlases hold (tools/demo/art, made by tools/demo/pack_art.py);
@@ -31,6 +32,12 @@ const FONTS = [
   'fonts/OFL-IMFellEnglish.txt',
 ];
 
+/** The mount the demo gives: the wagon and its horse (src/render/mountModels.ts); the motor car is the full game's. */
+const MOUNTS = ['mounts/horse.s7m', 'mounts/wagon.s7m'];
+
+/** The sounds of what the demo has not (the motor car: tools/mount_sounds.py), which nothing in it asks for. */
+const FULL_SOUNDS = /^(car_|ride_engine)/;
+
 /** The title's theme (src/render/audio/music.ts). */
 const TITLE = 'music/subterranean-pulse.mp3';
 
@@ -51,12 +58,6 @@ const dashed = (id: string): string => id.replace(/_/g, '-');
 /** The files of a folder whose names match, sorted; none if the folder is not there. */
 const listed = (dir: string, match: RegExp): string[] => (existsSync(dir) ? readdirSync(dir).filter((f) => match.test(f)).sort() : []);
 
-/** Baked figure bodies present for this edition. The Trader always uses Morgan. */
-export function figureAssets(root: string, demo: boolean): string[] {
-  const allowed = new Set<string>(['investigator', ...KEEP.npcs]);
-  return listed(join(root, 'public/people'), /^[a-z]+\.s7m$/).map(file => file.slice(0, -4)).filter(id => !demo || allowed.has(id));
-}
-
 /** The voice clips of the speakers the demo keeps, each for every line among `lines` (the strings a build holds). */
 export function voiceClipsFor(lines: ReadonlySet<string>): Set<string> {
   const clips = new Set<string>();
@@ -73,16 +74,18 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
   const voiceIndex = all.filter((clip) => clips.has(clip));
   const files = [
     ...FONTS,
+    ...figureAssets(root, true).map(id => `people/${id}.s7m`),
+    ...MOUNTS,
+    'RENDERER-LICENSES.txt',
     TITLE,
     ...KEEP.realmTracks.map((id) => `music/realms/${dashed(id)}.mp3`),
     ...KEEP.bossTracks.map((id) => `music/bosses/${dashed(id)}.mp3`),
-    ...listed(join(pub, 'audio', 'sfx'), /\.mp3$/).map((f) => `audio/sfx/${f}`),
-    ...listed(join(pub, 'audio', 'amb'), /\.mp3$/).map((f) => `audio/amb/${f}`),
+    ...listed(join(pub, 'audio', 'sfx'), /\.mp3$/).filter((f) => !FULL_SOUNDS.test(f)).map((f) => `audio/sfx/${f}`),
+    ...listed(join(pub, 'audio', 'amb'), /\.mp3$/).filter((f) => !FULL_SOUNDS.test(f)).map((f) => `audio/amb/${f}`),
     ...voiceIndex.map((clip) => `voice/${clip}.mp3`),
     'voice/index.json',
     ...listed(join(art, 'reviewed'), /^(index\.json|creatures-\d+\.png)$/).map((f) => `creatures/reviewed/${f}`),
     ...listed(join(art, 'allies'), /^(index\.json|allies-\d+\.png)$/).map((f) => `creatures/allies/${f}`),
-    ...figureAssets(root, true).map(id => `people/${id}.s7m`),
     ...listed(join(pub, MODELS), /\.s7m$/).filter((f) => (KEEP.entities as readonly string[]).includes(assetOwner(f.slice(0, -4)))).map((f) => `${MODELS}/${f}`), // (a kept creature's own and its forms' own: src/data/modelAssets.ts)
   ];
   return { files, voiceIndex };
@@ -91,4 +94,13 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
 /** Where a shipped file is copied from (under the build's root). `voice/index.json` is written from the voice index, not copied. */
 export function sourceOf(root: string, file: string): string {
   return file.startsWith('creatures/') && !file.startsWith(`${MODELS}/`) ? join(root, ART_ROOT, file) : join(root, 'public', file);
+}
+
+/** Baked figure bodies present for this edition. The Trader always uses Morgan. */
+export function figureAssets(root: string, demo: boolean): string[] {
+  const cast = JSON.parse(readFileSync(join(root, 'tools/people/sources.json'), 'utf8')).cast;
+  const ids = demo ? ['investigator', ...KEEP.npcs] : Object.keys(cast);
+  const missing = ids.filter(id => !existsSync(join(root, 'public/people', id + '.s7m')));
+  if (missing.length) throw new Error('Missing character models in public/people for ' + missing.join(', '));
+  return ids.sort();
 }

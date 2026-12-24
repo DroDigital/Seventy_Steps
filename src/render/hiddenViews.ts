@@ -17,10 +17,13 @@ import { ARENA, type HiddenPieceDef } from '../data/arena';
 import { FEEDBACK } from '../data/tuning';
 import type { Game } from '../systems/components';
 import type { GameAudio } from './audio/gameAudio';
-import { box, tileUv } from './meshKit';
+import { box, worldUv } from './meshKit';
 import { ANOMALY, BASE, scaleRgb } from './palette';
 import { createPassageView, type PassageView } from './passageViews';
 import type { Particles } from './particles';
+import { wallAbout } from './passageShapes';
+import { material } from './siteMaterials';
+import { trueUv } from './trueUv';
 import { createWorldMaterial } from './worldMaterial';
 
 interface View {
@@ -39,19 +42,18 @@ function build(p: HiddenPieceDef): THREE.Group {
   const glow = ANOMALY[p.glow];
   for (const [dx, dz, hw, hd, y0, y1] of p.boxes) {
     const [x, z, h] = [p.x + dx, p.z + dz, y1 - y0];
-    stone.push(tileUv(box(hw * 2, h, hd * 2, x, (y0 + y1) / 2, z, STONE, ARENA.lightCell), Math.max(hw, hd) * 2, h));
+    stone.push(trueUv(box(hw * 2, h, hd * 2, x, (y0 + y1) / 2, z, STONE, ARENA.lightCell)));
     // Glyph bands 5 cm proud of every face (round 19: at 1.5 cm the PS1's snapping sank them into the stone and out), two per metre of height.
     for (let y = y0 + 0.3; y < y1 - 0.1; y += 0.5) glyphs.push(box(hw * 2 + 0.1, 0.09, hd * 2 + 0.1, x, y, z, glow));
     if (h < 0.5) glyphs.push(box(hw * 2 + 0.1, 0.08, hd * 2 + 0.1, x, (y0 + y1) / 2, z, glow));
   }
   const root = new THREE.Group();
   root.add(new THREE.Mesh(mergeGeometries(stone), createWorldMaterial({ texture: 'stone', seed: 5, emissive: SHEEN, vertexColors: true })));
-  root.add(new THREE.Mesh(mergeGeometries(glyphs), createWorldMaterial({ texture: 'stone', seed: 5, emissive: 1, vertexColors: true })));
+  root.add(new THREE.Mesh(mergeGeometries(glyphs), createWorldMaterial({ texture: 'hewn', seed: 5, emissive: 1, vertexColors: true })));
   return root;
 }
 
 const WALL = scaleRgb(BASE.bone, 0.9);
-
 /**
  * What stands while a piece is hidden: the plain wall a hidden door hides behind, or Kadath's sealed
  * door, a slab banded with glowing glyphs (round 12: it must read as a door that will open); an
@@ -60,8 +62,9 @@ const WALL = scaleRgb(BASE.bone, 0.9);
 function buildSeal(p: HiddenPieceDef): THREE.Object3D | null {
   if (!p.seal || p.seal.look === 'none') return null;
   if (p.seal.look === 'sealed') return build({ ...p, boxes: p.seal.boxes });
-  const parts = p.seal.boxes.map(([dx, dz, hw, hd, y0, y1]) => tileUv(box(hw * 2, y1 - y0, hd * 2, p.x + dx, (y0 + y1) / 2, p.z + dz, WALL, 1), Math.max(hw, hd) * 2, y1 - y0));
-  return new THREE.Mesh(mergeGeometries(parts), createWorldMaterial({ texture: 'stone', seed: 8, vertexColors: true }));
+  const { texture, at } = wallAbout(p);
+  const parts = p.seal.boxes.map(([dx, dz, hw, hd, y0, y1]) => worldUv(box(hw * 2, y1 - y0, hd * 2, p.x + dx, (y0 + y1) / 2, p.z + dz, WALL, 1), at));
+  return new THREE.Mesh(mergeGeometries(parts), material(texture)); // (the very material of the walls either side)
 }
 
 /** A steady pseudo-random 0..1 per flicker tick. */

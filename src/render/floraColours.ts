@@ -26,14 +26,17 @@ export interface Palette {
   shift: number; // the prop's own turn of its leaf colours
 }
 
-/** A form's palette in its realm's look. */
-export function paletteOf(look: PropLook, form: string, shift: number): Palette {
-  const bark = form === 'oak' ? scaleRgb(look.bark, 0.9) : form === 'fungal' ? scaleRgb(look.bark, 1.5) : look.bark;
+/** A form's palette in its realm's look, optionally leaned toward a place's tint (burned, blasted, wet). */
+export function paletteOf(look: PropLook, form: string, shift: number, tint?: Rgb): Palette {
+  const baseBark = form === 'oak' ? scaleRgb(look.bark, 0.9) : form === 'fungal' ? scaleRgb(look.bark, 1.5) : look.bark;
+  const baseLeaves = form === 'birch' ? BIRCH_LEAVES : look.leaves;
+  const baseNeedles = form === 'scrub' ? mixRgb(look.needles, look.top, 0.35) : look.needles;
+  const lean = (c: Rgb): Rgb => (tint ? mixRgb(c, tint, 0.72) : c);
   return {
-    leaves: form === 'birch' ? BIRCH_LEAVES : look.leaves,
-    needles: form === 'scrub' ? mixRgb(look.needles, look.top, 0.35) : look.needles,
-    bark,
-    top: look.top,
+    leaves: tint ? baseLeaves.map(lean) : baseLeaves,
+    needles: lean(baseNeedles),
+    bark: lean(baseBark),
+    top: tint ? mixRgb(look.top, tint, 0.5) : look.top,
     shift,
   };
 }

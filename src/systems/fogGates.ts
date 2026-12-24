@@ -45,6 +45,10 @@ const across = (w: Pick<FogWall, 'x' | 'z' | 'yaw'>, p: XZ): number => (p.x - w.
 
 /** Whether the step from `a` to `b` crosses the wall. */
 export function crosses(w: Pick<FogWall, 'x' | 'z' | 'yaw' | 'width'>, a: XZ, b: XZ): boolean {
+  // The crossing must be on both finite segments. Most walls are in other realms.
+  const reach = w.width / 2 + JAMB + 1e-6;
+  if (Math.max(a.x, b.x) < w.x - reach || Math.min(a.x, b.x) > w.x + reach ||
+      Math.max(a.z, b.z) < w.z - reach || Math.min(a.z, b.z) > w.z + reach) return false;
   const [sa, sb] = [sideOf(w, a), sideOf(w, b)];
   if (sa * sb > 0 || (sa === 0 && sb === 0)) return false;
   const t = sa / (sa - sb); // where along the step it meets the wall's plane
@@ -52,12 +56,15 @@ export function crosses(w: Pick<FogWall, 'x' | 'z' | 'yaw' | 'width'>, a: XZ, b:
   return Math.abs(across(w, at)) <= w.width / 2 + JAMB;
 }
 
+const withinWake = (w: Wake, p: XZ): boolean =>
+  Math.abs(p.x - w.x) <= w.radius && Math.abs(p.z - w.z) <= w.radius && distXZ(w, p) <= w.radius;
+
 /** Whether a horror's wake line lies between `a` and `b` while it sleeps: nothing it keeps sees or hears across it until it is roused (the investigator steps into its ring and it wakes). */
 export function wakeBetween(g: Game, a: XZ, b: XZ): boolean {
   const ow = g.overworld;
   if (!ow) return false;
   for (const w of allWakes()) {
-    if ((distXZ(w, a) <= w.radius) === (distXZ(w, b) <= w.radius)) continue;
+    if (withinWake(w, a) === withinWake(w, b)) continue;
     if (w.spawns.every((s) => ow.slain.has(s))) continue;
     for (const f of g.ecs.c.fight.values()) if (f.engaged && w.bosses.includes(f.id)) return false; // awake: it tracks them where it will
     return true;
@@ -66,7 +73,12 @@ export function wakeBetween(g: Game, a: XZ, b: XZ): boolean {
 }
 
 /** Whether any standing wall lies between `a` and `b`, or a sleeping horror's wake line does: nothing sees, hears or reaches across one. */
-export const fogBetween = (g: Game, a: XZ, b: XZ): boolean => fogsUp(g).some((w) => crosses(w, a, b)) || wakeBetween(g, a, b);
+export function fogBetween(g: Game, a: XZ, b: XZ): boolean {
+  const ow = g.overworld;
+  if (!ow) return false;
+  for (const w of allFogs()) if (crosses(w, a, b) && !w.spawns.every((s) => ow.slain.has(s))) return true;
+  return wakeBetween(g, a, b);
+}
 
 /** Whether the gate a wall stands in has opened, so that the wall is there to be passed (a shut gate has its seal, and the mist behind it is not to be walked to through the stone). */
 function gateOpen(g: Game, name: string): boolean {

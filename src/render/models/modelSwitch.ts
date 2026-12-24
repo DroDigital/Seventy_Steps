@@ -1,7 +1,8 @@
 /**
  * The one switch (docs/CREATURE_MODELS.md §7). A creature the author has approved (`model.approved`, data/schema.ts) is drawn as its
- * model by default (2026-12-04: models only seen with a flag were never played); the rest draw their sprites, and every model shows
- * with `?models` (and in `?spawn` and `?bestiary`, which turn it on). `?models=off` keeps every sprite. Only the picture is switched:
+ * model by default (2026-12-04: models only seen with a flag were never played; 2026-12-24: every creature's is approved); one not
+ * approved draws its sprite, and every model shows with `?models` (and in `?spawn` and `?bestiary`, which turn it on). `?models=off`
+ * keeps every sprite. Only the picture is switched:
  * nothing of how a creature fights reads this. `?models=bilinear` filters their textures (the author's choice to make; nearest is the
  * default).
  */

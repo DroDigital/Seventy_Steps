@@ -5,7 +5,7 @@
  */
 
 import type { Kit } from '../monumentKit';
-import { brazier, column, moundStair, paving, postRing, roundWall, row } from './common';
+import { brazier, column, moundStair, onMound, paving, postRing, roundWall, row } from './common';
 
 export function ribVault(k: Kit): void {
   k.radius = 22;
@@ -32,9 +32,9 @@ export function motherTree(k: Kit): void {
   k.model('gt_dead_9', 0, 0, { s: 3.3, y: 1, walk: true, face: 20, keep: 0.5 });
   k.built('work_drum', 0, 0, [2.3, 2.3, 7], { y: 1, round: true, stuff: 'wood', v: 9 });
   k.ring(6, 6.5, (a, c, deg) => k.model('px_root', a, c, { face: deg + 90, s: 1.1, keep: 0.5 }), { start: 30 });
-  k.ring(5, 9.5, (a, c, _d, i) => k.model('px_pod', a, c, { y: 5 + (i % 3) * 2.2, s: 1.6, walk: true, face: i * 50 }), { start: 60 });
+  k.ring(4, 9.8, (a, c, _d, i) => k.model('px_pod', a, c, { y: -0.1, s: 1.35 + (i % 3) * 0.3, round: true, face: i * 50 }), { start: 52 }); // her pods, fallen and rooted about her foot (2026-12-22: they hung in the air, under no bough)
   k.ring(7, 16.5, (a, c) => k.built('horn_tree', a, c, [0.55, 0.55, 8], { round: true, glow: k.spec.glow }), { start: 25 });
-  k.model('altar_stone', 8.6, 0, { face: 0 });
+  k.model('altar_stone', 8.6, 0, { y: onMound(8.6, 6, 6, 1.4), face: 0 });
   k.chest(10.6, 2.6);
   k.flask(8, -3);
   k.ring(8, 13.4, (a, c) => k.post(a, c), { start: 0 });
@@ -48,8 +48,8 @@ export function effigy(k: Kit): void {
   k.built('work_colossus', -1, 0, [5, 1.6, 15], { y: 1.6, v: 3, face: 0, glow: k.spec.glow ?? 'magenta' });
   k.ring(8, 12, (a, c) => k.built('totem', a, c, [0.7, 0.7, 4.6], { round: true }), { start: 22.5 });
   k.ring(8, 15, (a, c, _d, i) => i % 2 === 0 && k.built('skull_pole', a, c, [0.25, 0.25, 2.6], { round: true }));
-  for (const [a, c] of [[4.6, 3.4], [5, -3.2]] as const) k.prop('log', a, c, [1.6, 0.25, 0.45], a * 40);
-  for (const deg of [60, 180, 300]) brazier(k, Math.cos((deg * Math.PI) / 180) * 8, Math.sin((deg * Math.PI) / 180) * 8);
+  for (const [a, c] of [[3.9, 3], [4.1, -2.8]] as const) k.prop('log', a, c, [1.6, 0.25, 0.45], a * 40, 1.6);
+  for (const deg of [60, 180, 300]) brazier(k, Math.cos((deg * Math.PI) / 180) * 8, Math.sin((deg * Math.PI) / 180) * 8, onMound(8, 5.4, 4.6, 1.6));
   k.chest(8.6, 0);
   k.flask(6, -3);
   postRing(k, 8, 9.6, [0, 0], 10);
@@ -133,7 +133,7 @@ export function greatHarp(k: Kit): void {
   column(k, 0, 7.4, 1, 8.5, { v: 0 });
   [[-4.9, 19.6], [0, 15.4], [4.9, 11.2]].forEach(([c, y]) => k.built('work_lintel', 0, c!, [2.9, 0.8, 1.9], { y: y!, walk: true, face: 0, glow: k.spec.glow }));
   for (let i = 0; i < 13; i++) { // its strings, from the soundboard to the neck over them
-    const c = -6.4 + i * 1.02;
+    const c = -5.7 + i * 0.96; // (2026-12-22: the first stood inside the pillar)
     k.built('work_column', 0, c, [0.13, 0.13, (c < -2.45 ? 19.6 : c < 2.45 ? 15.4 : 11.2) - 1.6], { y: 1.6, v: 1, stuff: 'metal', walk: true, tint: [0.8, 0.82, 0.7] });
   }
   k.ring(6, 12, (a, c, deg) => k.built('work_drum', a, c, [0.8, 0.8, 1.2], { round: true, v: 6, face: deg }), { arc: [-60, 60] });

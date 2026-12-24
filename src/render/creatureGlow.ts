@@ -74,7 +74,7 @@ export function createCreatureGlow(g: Game, atlas: SpriteAtlas, flat: THREE.Vect
     },
     mistLook(id, time) {
       const br = g.ecs.c.brain.get(id);
-      const foggy = Math.min(1, Math.max(0, (MIST.thickness - FOG_EYES.from) / FOG_EYES.span));
+      const foggy = Math.min(1, Math.max(0, (MIST.thickness + MIST.bank - FOG_EYES.from) / FOG_EYES.span));
       const sees = foggy > 0 && !!br && br.state !== 'hidden' && br.state !== 'return' && br.state !== 'follow' && sight(g, id, g.player.id, br.def.params) >= FOG_EYES.sees;
       const was = looking.get(id) ?? 0;
       const amt = was + ((sees ? foggy : 0) - was) * Math.min(1, (sees ? FOG_EYES.rise : FOG_EYES.fall) / 60);

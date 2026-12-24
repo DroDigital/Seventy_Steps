@@ -214,9 +214,9 @@ export function compileAttack(id: AttackId, stats: Stats, height: number, band?:
   const poise = Math.round(a.poise * stats.damage);
   const hitstop = a.kind === 'ranged' ? 2 : a.power >= 1.4 ? 4 : 3;
   const pool = a.pool && { radius: a.pool.radius * Math.sqrt(k), life: a.pool.life, tick: a.pool.tick, damage: Math.max(1, Math.round(a.pool.power * stats.damage)) };
-  const { lead, trail, ...ease } = a.travel ?? { lead: 6, trail: 0 }; // (a great body gets up its speed before it strikes and loses it after: data/heft.ts)
+  const { lead, trail, rise, brake } = a.travel ?? { lead: 6, trail: 0 }; // (a great body gets up its speed before it strikes and loses it after: data/heft.ts)
   const motion = a.lunge
-    ? { window: [Math.max(0, a.windup - lead), Math.min(frames, a.windup + a.active + trail)] as const, distance: a.lunge * Math.sqrt(k), dir: 'facing' as const, ...ease }
+    ? { window: [Math.max(0, a.windup - lead), Math.min(frames, a.windup + a.active + trail)] as const, distance: a.lunge * Math.sqrt(k), dir: 'facing' as const, ...(rise !== undefined && { ease: [rise, brake ?? 0] as const }) }
     : undefined;
   const move: MoveDef = { frames, track: { window: [0, Math.max(1, a.windup - Math.max(4, a.lunge ? lead - 2 : 0))], rate: 3 * turnShare(height) }, motion }; // (once it is under way it holds its line, and a great body comes round slowly)
   if (a.leap) move.motion = { window: [a.windup + a.active, a.windup + a.active + LEAP_FRAMES], distance: a.leap * Math.sqrt(k), dir: 'back' }; // (its blow struck, it leaps back: the blow has no lunge)

@@ -16,19 +16,21 @@ import type * as THREE from 'three';
  * dungeons': no back of a face first (a hole: the underside of a roof's eaves was open sky, a rock's
  * seam was torn along its length), and no face of another look within 12 cm before or behind
  * another's. What stands off a wall (a house's frames, glass and door) is drawn nearer than it is
- * (the materials 'trim' and 'pane'), so it is set apart. The smallest props (headstones, fire pits,
+ * (the materials 'trim', 'pane' and 'dressing'), so it is set apart. The smallest props (headstones, fire pits,
  * bushes, rails) hold details finer than that, and the roofs of stone houses a hollow lid, and stand
  * outside this.
  */
 const SMALL: ReadonlySet<string> = new Set(['grave', 'firepit', 'bush', 'fence', 'altar']);
 const STYLES: readonly HouseStyle[] = ['clapboard', 'brick', 'hovel'];
-const RELIEF: ReadonlySet<string> = new Set(['trim', 'pane']);
+const RELIEF: ReadonlySet<string> = new Set(['trim', 'pane', 'dressing']); // (2026-12-12: 'dressing', the dressed stone that stands off a wall, drawn nearer as they are; tests/materialLook.test.ts holds that it is)
 /**
  * Round 125: what grows is leaf cards cut out of the atlas, drawn from both sides and crossing one another and the boughs that hold them,
  * as a crown's clumps always did: it is not a surface this audit can hold. And a library tree's bark is one mesh whose boughs leave their
  * parents (and roots the flared foot) through its skin, a darker collar at the join: its own skins crossing there are a join, not a fight.
+ * (2026-12-23: by the name of its bark too, `bark` and no longer `wood` since 2026-12-22. None was met in that day only because the scatter of
+ * rays passed them by: four times as many found the same joins in the trees as they were.)
  */
-const GROWS = (key: string, kind: string): boolean => key.includes('foliage:') || ((kind === 'tree' || kind === 'pine') && /^wood:(\S+) ~ wood:\1 /.test(key));
+const GROWS = (key: string, kind: string): boolean => key.includes('foliage:') || ((kind === 'tree' || kind === 'pine') && /^(wood|bark):(\S+) ~ \1:\2 /.test(key));
 
 beforeAll(loadFlora); // (the trees, conifers and bushes are the flora library's)
 

@@ -5,8 +5,39 @@ import { gloveRig, validGloves } from './figureGrip';
 import { attachBones } from './figureBones';
 import { partMaterial, type Figure } from './figures';
 import { parseModel, type CreatureModel, type ModelLod } from './models/modelFormat';
-import { pageTexture } from './models/modelBatch';
 import { MODEL_LOD } from './models/modelSwitch';
+import type { Rgb } from './palette';
+import { playerSkin } from './playerBody';
+
+function pageTexture(model: CreatureModel): THREE.DataTexture {
+  const p = model.pages[0];
+  const tex = new THREE.DataTexture(p.rgba, p.size, p.size, THREE.RGBAFormat, THREE.UnsignedByteType);
+  tex.name = `creature:${model.id}:${p.name}`;
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestMipmapNearestFilter;
+  tex.generateMipmaps = true;
+  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/** Recolor a figure's private page, shared by its three levels of detail. */
+export function tintFittedPage(skin: FigureSkin | undefined, tint: (color: Rgb) => Rgb): THREE.ShaderMaterial | undefined {
+  if (!skin?.fitted) return;
+  const material = skin.mesh.material as THREE.ShaderMaterial;
+  const texture = material.uniforms.uMap.value as THREE.DataTexture;
+  // The texture belongs to this figure. Its original pixels belong to the loaded model.
+  const rgba = new Uint8Array(texture.image.data as Uint8Array);
+  for (let i = 0; i < rgba.length; i += 4) {
+    const [r, g, b] = tint([rgba[i] / 255, rgba[i + 1] / 255, rgba[i + 2] / 255]);
+    rgba[i] = Math.round(r * 255);
+    rgba[i + 1] = Math.round(g * 255);
+    rgba[i + 2] = Math.round(b * 255);
+  }
+  texture.image.data = rgba;
+  texture.needsUpdate = true;
+  return material;
+}
 
 declare const __FIGURE_ASSETS__: readonly string[];
 const bodies = new Map<string, CreatureModel>();
@@ -20,7 +51,7 @@ export async function loadFigureModels(ids = __FIGURE_ASSETS__): Promise<void> {
         const response = await fetch(`${import.meta.env.BASE_URL}people/${id}.s7m`);
         if (!response.ok) throw Error(String(response.status));
         const model = parseModel(await response.arrayBuffer());
-        if (model.id !== id || model.plan !== 'figure' || model.clips.size || model.lods.length !== 3 || model.pages.length !== 1)
+        if (model.id !== id || model.plan !== (id === 'investigator' ? 'player' : 'figure') || model.clips.size || model.lods.length !== 3 || model.pages.length !== 1)
           throw Error('Expected three levels of one figure, one page and no clips');
         for (const [i, level] of model.lods.entries()) {
           if (!level.tris || (i && level.tris >= model.lods[i - 1].tris) || level.index.some((v) => v >= level.verts))
@@ -58,6 +89,7 @@ function geometry(level: ModelLod, hip: number): THREE.BufferGeometry {
 export function fittedSkin(f: Figure, id: string, rig: Omit<FigureSkin, 'mesh' | 'own'>): FigureSkin | undefined {
   const model = bodies.get(id);
   if (!model) return;
+  if (model.plan === 'player') return playerSkin(f, model, rig, pageTexture(model));
   const base = model.bones.slice(0, rig.bones.length);
   const extra = model.bones.slice(rig.bones.length);
   const landmarks = model.meta.palms;
@@ -66,8 +98,8 @@ export function fittedSkin(f: Figure, id: string, rig: Omit<FigureSkin, 'mesh' |
     landmarks.length === 2 &&
     landmarks.every((hand) => Array.isArray(hand) && hand.length === 3 && hand.every(Number.isFinite));
   const stale =
-    (id === 'investigator' ? !!landmarks : !valid) ||
-    !validGloves(extra, rig, id === 'investigator') ||
+    !valid ||
+    !validGloves(extra, rig) ||
     base.length !== rig.bones.length ||
     base.some(
       ({ name, parent, at }, i) =>
@@ -80,14 +112,13 @@ export function fittedSkin(f: Figure, id: string, rig: Omit<FigureSkin, 'mesh' |
     return;
   }
 
-  rig = gloveRig(f, rig, extra, valid ? landmarks : undefined);
+  rig = gloveRig(f, rig, extra, landmarks);
   const material = partMaterial(f, 'cloth', 0, true);
-  const texture = pageTexture(model, 0, 'nearest');
+  const texture = pageTexture(model);
   material.uniforms.uMap.value = texture;
   material.uniforms.uUvScale.value.set(1, 1);
   material.defines.FITTED_FIGURE = '';
   material.defines.FIGURE_BIND = ''; // (where a point is on them at rest: for their eyelids, and for the stone that climbs them)
-  if (id === 'investigator') material.side = THREE.DoubleSide; // both sides of the parted coat tails
   const eyes = model.meta.eyes;
   if (Array.isArray(eyes) && eyes.length === 4 && f.loose?.eyes) {
     material.defines.FIGURE_EYES = '';

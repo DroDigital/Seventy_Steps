@@ -3,7 +3,7 @@
 Asked: "include many more websourced asset parts to use online because the ones we currently have are not enough, then revisit already constructed ones for possible adjustments with the new assets".
 Eight Haiku sourcers searched the free hosts that answer from the build machine (Kenney, OpenGameArt, Quaternius, Poly Haven, 3dassets.dev and others; Sketchfab and poly.pizza refuse downloads without a sign-in) for the gaps the arena and hall surveys named
 (`docs/ARENA_MIXES.md`, `docs/HALL_MIXES.md`), checked each licence on its page, and downloaded what they kept. Rules: CC0, public domain, CC BY 3.0/4.0 and OGA-BY are taken; anything NonCommercial, NoDerivatives, ShareAlike, GPL, "no redistribution", editorial, or a store-only licence is not.
-I then looked at the sizes and shapes of the ones I meant to use, baked **24**, all CC0, and stood them in nine places that round 75 (#176) does not rebuild.
+I then looked at the sizes and shapes of the ones I meant to use, baked **24**, all CC0, and stood them in nine places that round 75 (#176) does not rebuild (23 since 2026-12-22: the toy skeleton gave way to bones built in code, `render/setShapesBones.ts`).
 
 **Why only 24:** `tests/arenaSets.test.ts` fails a baked model that no place stands, and the picture of a place is what the part is for. The rest are listed below with their pages, so they can be baked when something is to stand them
 (`tools/models/boss/manifest_web.py` is the pattern; its docstring says how the work dir is laid out). The eleven places round 75 rewrites and the 27 dungeon halls (on #174) are waiting for those branches to land.
@@ -13,7 +13,6 @@ Baked into `src/data/models/webIndex.ts` + `webPack.ts` (a set of its own, so it
 | id | what | source | stands in |
 | --- | --- | --- | --- |
 | `wk_coffin` | a lidded old coffin, 2.1 m | Kenney Graveyard Kit: coffin-old | Simon Orne (three, half out of the ground) |
-| `wk_skeleton` | a skeleton, six objects made one, 1.8 m | Kenney Graveyard Kit: character-skeleton | Simon Orne |
 | `wk_crypt` | a roofless family crypt, 3.4 m | Kenney Graveyard Kit: crypt-large | Simon Orne (a mausoleum by the chapel) |
 | `wk_cross` | a large cross gravestone, 2 m | Kenney Graveyard Kit: gravestone-cross-large | Simon Orne (by the chapel) |
 | `wk_keeper` | a hooded keeper in his robe, 2.1 m | Kenney Graveyard Kit: character-keeper | Black Man (the sabbat, ten between the stones) |
@@ -52,7 +51,7 @@ Baked into `src/data/models/webIndex.ts` + `webPack.ts` (a set of its own, so it
 - Quaternius's `Wizard`: a rigged character whose FBX is scaled oddly, 5,400 faces; Kenney's `character-keeper` does the robed figure.
 - The medieval Innansorra statue: 26,000 faces of one marble figure; the knight and the horse are lighter.
 - `demon-statue`: its Blender file holds a 740 m copy of the statue beside the real one; not cleaned.
-- Nothing from the pending #176 arenas (Martin's Beach, Cthulhu, Bokrug, Yig, Nug, Zkauba, Other Gods, Pipers, Yog-Sothoth, Azathoth, Ancient Ones): the giant bones, ships and lighthouses sourced for them wait for #176.
+- Nothing from the arenas #176 rebuilt (Martin's Beach, Cthulhu, Bokrug, Yig, Nug, Zkauba, Other Gods, Pipers, Yog-Sothoth, Azathoth, Ancient Ones): #176 landed in round 75, and the giant bones, ships and lighthouses sourced for them still wait for a bake. A bake needs Blender (`bpy`) and the packs unpacked on disk, and the Sketchfab ones a download by hand. The parts that are baked stand in the arenas, and `wk_tank` now stands in Dr Muñoz's hall as well (2026-12-08).
 
 ## What the sourcers found
 

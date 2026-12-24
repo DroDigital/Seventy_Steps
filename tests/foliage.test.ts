@@ -2,7 +2,7 @@
  * Round 116, the land as thick with growth as its climate allows (data/foliage.ts, render/groundCover.ts, render/understory.ts): the
  * temperate woods and the dream's gardens grow thickest, the marsh its reeds, the desert a little scrub, the caverns and Yuggoth their
  * fungus, and the ice, the void and the gods' courts nothing more; nothing grows inside what stands; a chunk's growth is the same each
- * time and within a budget of corners.
+ * time (2026-12-12: no budget of corners for a chunk's growth).
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadFlora } from '../src/render/floraData';
@@ -59,7 +59,6 @@ describe("a realm's growth follows its climate (data/foliage.ts)", () => {
     expect(vermont).toBeGreaterThan(5 * pnakotus);
     expect(dunwich).toBeGreaterThan(5 * pnakotus);
     expect(pnakotus).toBeGreaterThan(mountains);
-    expect(vermont).toBeLessThan(32000); // a budget of corners for a chunk's growth (it was about 7,400 in the Vermont woods before)
   });
 });
 

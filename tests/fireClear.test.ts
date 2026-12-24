@@ -39,5 +39,5 @@ describe('nothing that burns stands by a fire (2026-11-27)', () => {
     }
     expect(near).toEqual([]);
     expect(braziers).toBeGreaterThan(20); // (the halls keep their braziers: a corner its cases fill has one a step out of it)
-  });
+  }, 120_000); // (every dungeon dressed: 18 s among CI's other tests, 26.5 s of the default 30 on its slow runner of 2026-12-22)
 });

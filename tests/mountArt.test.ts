@@ -15,8 +15,7 @@ function meshes(visual: MountVisual): THREE.Mesh[] {
 }
 
 describe('procedural mount art', () => {
-  it('keeps each appearance inside its geometry budget, with fire on the spectral horses only', () => {
-    const limit = { grey: 34, chariot: 42, automobile: 15 } as const;
+  it('builds each appearance sound, with fire on the spectral horses only', () => {
     for (const id of MOUNT_IDS) {
       const visual = createMount(id);
       const horses: THREE.Object3D[] = [];
@@ -88,9 +87,8 @@ describe('procedural mount art', () => {
         visual.root.traverse(o => { expect(o.matrixWorld.elements.every(Number.isFinite)).toBe(true); });
       }
       const bodies = meshes(visual);
-      expect(bodies.length).toBeLessThanOrEqual(limit[id]);
       const triangles = bodies.reduce((sum, m) => sum + (m.geometry.index?.count ?? m.geometry.getAttribute('position').count) / 3 * (m instanceof THREE.InstancedMesh ? m.count : 1), 0);
-      expect(triangles).toBeLessThanOrEqual(id === 'automobile' ? 15000 : 30000);
+      expect(triangles).toBeGreaterThan(0); // (2026-12-12: no budget of meshes or triangles)
       visual.dispose();
     }
   });
@@ -105,20 +103,20 @@ describe('procedural mount art', () => {
     visual.dispose();
   });
 
-  it('transforms instanced limb vertices before world lighting and excludes their unsupported depth shadows', () => {
+  // 2026-12-23: this asked for the words the rig's material wrote into the world shader's text; they were there, in the wrong function, and nothing was drawn (tests/mountWebGL.test.ts looks at the picture)
+  it("has the world's own shader place its instanced limbs, its text untouched, and excludes their unsupported depth shadows", () => {
     const visual = createMount('chariot');
     const instances = meshes(visual).filter((m): m is THREE.InstancedMesh => m instanceof THREE.InstancedMesh);
     expect(instances).toHaveLength(4);
     for (const limb of instances) {
       const material = limb.material as THREE.ShaderMaterial;
-      expect(material.vertexShader).toContain('mountPosition = (instanceMatrix * vec4(position, 1.0)).xyz');
-      expect(material.vertexShader).toContain('mat3(modelMatrix) * mountNormal');
+      expect(material.vertexShader).toBe(WORLD_VERT);
+      expect(material.defines).toHaveProperty('WORLD_INSTANCED');
       expect(material.uniforms.uTime).toBe(worldUniforms.uTime);
       expect(limb.layers.isEnabled(CASTER)).toBe(false);
     }
     const ordinary = meshes(visual).find(m => !(m instanceof THREE.InstancedMesh) && !(m.material as THREE.Material).transparent)!;
     expect(ordinary.layers.isEnabled(CASTER)).toBe(true);
-    expect(WORLD_VERT).not.toContain('mountPosition');
     const other = createMount('automobile');
     const grey = createMount('grey');
     expect(visual.materials.some(m => other.materials.includes(m))).toBe(false);

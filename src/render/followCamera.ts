@@ -5,7 +5,7 @@ import { wrapAngle } from '../core/geom';
 import { CAMERA_MODES } from '../data/cameraModes';
 import { CAMERA } from '../data/tuning';
 import { QUIET } from '../data/uiMood';
-import { anchorPoint, boomDir, clearBoom, followY, hangPoint, lensPosition } from '../systems/camera';
+import { anchorClearance, anchorPoint, boomDir, clearBoom, followY, hangPoint, lensPosition } from '../systems/camera';
 import type { Game } from '../systems/components';
 import { roofedAt } from '../world/terrain';
 
@@ -28,7 +28,10 @@ export function placeCamera(camera: PerspectiveCamera, g: Game, alpha: number, c
     pivot.z += lerp(rig.prevShare?.z ?? rig.share.z, rig.share.z);
   }
   const yaw = rig.prevYaw + wrapAngle(rig.yaw - rig.prevYaw) * alpha;
-  const anchor = anchorPoint(pivot, yaw, lerp(rig.prevLead, rig.lead), lerp(rig.prevRise, rig.rise));
+  const lead = lerp(rig.prevLead, rig.lead);
+  const rise = lerp(rig.prevRise, rig.rise);
+  const free = anchorClearance(g.world, pivot, yaw, lead, rise);
+  const anchor = anchorPoint(pivot, yaw, lead * free, rise * free);
   const { read, base } = hangPoint(g.world, anchor, yaw, g.player.falling ? g.player.falling.lip.y + tune.pivotHeight : undefined, tune.shoulder);
   let pitch = lerp(rig.prevPitch, rig.pitch);
   let dist = lerp(rig.prevDist, rig.dist);

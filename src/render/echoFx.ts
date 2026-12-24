@@ -69,6 +69,9 @@ export function createEchoFx(g: Game, fx: Particles, audio: Pick<GameAudio, 'sti
     }
     release({ x: from.x, y: from.y + 0.3, z: from.z }, amount, 0.5);
   });
+  g.events.on('Taken', ({ at, echoes }) => { // a casket's Echoes leave it as wisps as it is taken up (2026-12-10: render/lootTake.ts)
+    if (echoes && echoes > 0) release({ x: at.x, y: at.y + 0.4, z: at.z }, echoes, 0.3);
+  });
   g.events.on('Respawned', () => void (wisps.length = 0));
 
   return {

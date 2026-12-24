@@ -34,8 +34,8 @@ export function verdict(rows: readonly BenchRow[]): string {
   const fps = Math.min(...rows.map((r) => r.fps));
   const low = Math.min(...rows.map((r) => r.low));
   if (fps >= 55 && low >= 40) return 'Smooth everywhere: 60 fps held, no stutter.';
-  if (fps >= 40 && low >= 25) return 'Playable: dips in the busiest places. Lower Shadows or Volumetric fog in Settings › Display.';
-  return 'Too slow here. Lower Resolution, and turn Shadows and Volumetric fog off, in Settings › Display.';
+  if (fps >= 40 && low >= 25) return 'Playable: dips in the busiest places. Lower Resolution in Settings › Display.';
+  return 'Too slow here. Lower Resolution in Settings › Display.';
 }
 
 export interface Bench {
@@ -43,7 +43,8 @@ export interface Bench {
   readonly running: boolean;
 }
 
-export function startBench(g: Game, stats: FrameStats, show: (text: string) => void): Bench {
+/** `busy`: frames that are not the place's own (the surface relief's sets still being made): the warm begins again after them. */
+export function startBench(g: Game, stats: FrameStats, show: (text: string) => void, busy: () => boolean = () => false): Bench {
   const rows: BenchRow[] = [];
   let at = -1;
   let from = 0;
@@ -65,6 +66,7 @@ export function startBench(g: Game, stats: FrameStats, show: (text: string) => v
       if (at >= SPOTS.length) return;
       const t = (now - from) / 1000;
       g.camera.yaw += 0.006; // a slow turn about the place
+      if (busy()) return void ((from = now), stats.clear());
       if (t < WARM) return stats.clear();
       show(`BENCHMARK ${at + 1}/${SPOTS.length} · ${SPOTS[at].what} · ${Math.max(0, DWELL - (t - WARM)).toFixed(0)} s`);
       if (t < WARM + DWELL) return;

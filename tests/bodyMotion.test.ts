@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { buildFigure, type Figure } from '../src/render/figures';
 import { applyHitReact, HIT_REACT, kickByBlow, kickHitReact, newHitReact, reacting, stepHitReact } from '../src/render/hitReact';
-import { LANTERN_SWING, newSwing, stepSwing, swingLantern, type Swing } from '../src/render/lanternSwing';
+import { LANTERN_SWING, newSwing, stepSwing, swingLantern, tipOver, type Swing } from '../src/render/lanternSwing';
 import { pose, type PoseInput } from '../src/render/poses';
 
 const STILL: PoseInput = { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, flinch: 0, rollYaw: 0, time: 0 };
@@ -71,6 +71,30 @@ describe("the lantern on the investigator's figure", () => {
     }
     return t;
   };
+
+  it('is tipped over as his belt comes down too low for it to hang, little by little, until it lies on its side', () => {
+    const { reach, foot, near } = LANTERN_SWING;
+    expect(tipOver(1)).toBe(0);
+    expect(tipOver(reach + near)).toBe(0);
+    let last = 0;
+    for (let high = reach + near; high > 0.02; high -= 0.002) {
+      const over = tipOver(high);
+      expect(over).toBeGreaterThanOrEqual(last - 1e-9);
+      expect(over - last).toBeLessThan(0.06);
+      const [foremost, under] = [reach * Math.cos(over), foot * Math.sin(over)]; // how far below its pivot the rim of its foot comes
+      expect(high - foremost - under).toBeGreaterThan(-1e-6);
+      last = over;
+    }
+    expect(last).toBeGreaterThan(1.5);
+    const f = buildFigure('player');
+    f.root.position.y = -0.7; // (sunk so far that his belt is 20 cm over the ground)
+    pose(f, { ...STILL, time: 1 });
+    swingLantern(f, newSwing(), 1, false, 0);
+    f.root.updateMatrixWorld(true);
+    const hang = hangOf(f);
+    expect(Math.acos(-hang.y)).toBeCloseTo(tipOver(f.lantern!.getWorldPosition(new THREE.Vector3()).y), 5);
+    expect(hang.x).toBeGreaterThan(0.5); // away from him, to his left
+  });
 
   it('hangs plumb from a still figure, however the torso stands', () => {
     const f = buildFigure('player');
@@ -165,7 +189,7 @@ describe('a blow rocks the one it lands on (render/hitReact.ts)', () => {
     const [torso, head] = [f.torso.quaternion.clone(), f.head.quaternion.clone()];
     const rest = newHitReact();
     applyHitReact(f, rest);
-    expect(f.torso.quaternion.angleTo(torso)).toBe(0);
+    expect(f.torso.quaternion.angleTo(torso)).toBeLessThan(1e-6);
     const r = struck({ x: 0, z: 2 });
     for (let i = 0; i < 5; i++) stepHitReact(r, 1 / 60);
     expect(reacting(r)).toBe(true);

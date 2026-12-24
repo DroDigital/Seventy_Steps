@@ -9,6 +9,8 @@ import { playSound } from '/src/render/audio/synth.ts';
 import { createVarier } from '/src/render/audio/vary.ts';
 import { createSampler } from '/src/render/audio/sampler.ts';
 import { RECORDED_FOR, SAMPLE_SETS, setOf, recipeShare } from '/src/data/samples.ts';
+import { ENGINE_LOOPS, HOOF_FALLS, RIDE_LOOPS } from '/src/data/rideTuning.ts';
+import { ROLLING } from '/src/render/rolling.ts';
 
 const SR = 48000;
 const FRAME = 768; // samples between the ride's updates
@@ -96,8 +98,8 @@ const b64 = (l, r) => {
   return btoa(s);
 };
 
-/** One case: `mount` (grey, automobile), `ground` (dirt, road, stone, water), `amb` (the realm's beds beside it), `bed` (the ride's beds alone: no one-shots), `wet` (0..1). */
-export async function renderRide({ mount, ground, amb = false, bed = false, wet = 0, seed = 7 }) {
+/** One case: `mount` (grey, automobile), `ground` (dirt, road, stone, water), `amb` (the realm's beds beside it), `bed` (the ride's beds alone: no one-shots), `kind` (the ground's own name: snow, mud, grass ...), `code` (no recordings: what is heard before they load), `wet` (0..1). */
+export async function renderRide({ mount, ground, kind = ground, amb = false, bed = false, code = false, wet = 0, seed = 7 }) {
   let state = seed;
   Math.random = () => ((state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296); // (the same ride every run)
   const ctx = new OfflineAudioContext(2, SR * END, SR);
@@ -111,9 +113,10 @@ export async function renderRide({ mount, ground, amb = false, bed = false, wet 
   const e = { ctx, sfx, bed: bedBus, score: null, music: null, speech: null, hushed: 0, detune: 0, playing: 0, onStart: (fn) => fn(ctx), start() {}, setVolume() {}, setSpeech() {}, setLevels() {}, setDistortion() {}, setMuffle() {}, setHush() {} };
   const sampler = createSampler(e, '/audio/');
   const want = new Set();
-  for (const s of ['stepDirt', 'stepRoad', 'stepStone', 'stepWater']) for (const f of SAMPLE_SETS[s].files) want.add(`sfx/${f}`);
+  for (const fall of Object.values(HOOF_FALLS)) for (const s of [fall.set, fall.over?.set]) if (s) for (const f of SAMPLE_SETS[s].files) want.add(`sfx/${f}`);
+  if (!code) for (const f of [...Object.values(RIDE_LOOPS.wood), ...Object.values(RIDE_LOOPS.tyre), RIDE_LOOPS.brush, ...ENGINE_LOOPS.files.map(([file]) => file)]) want.add(`amb/${f}`);
   for (const [key, id] of Object.entries(RECORDED_FOR)) if (key.startsWith('mount:')) for (const f of setOf(id).files) want.add(`sfx/${f}`);
-  await sampler.load([...want]);
+  if (!code) await sampler.load([...want]);
   if (amb) for (const [file, gain] of AMB) {
     const bytes = await (await fetch(`/audio/${file}.mp3`)).arrayBuffer();
     const src = ctx.createBufferSource();
@@ -137,7 +140,7 @@ export async function renderRide({ mount, ground, amb = false, bed = false, wet 
   const tf = g.ecs.c.transform.get(g.player.id);
   const pos = tf.pos;
   tf.yaw = Math.atan2(-0.45, 0.89); // (across the wind's default bearing, render/windField.ts: neither head wind nor tail wind)
-  const audio = createMountAudio(g, recipe, bed ? { play: () => false } : sampler, createMountBed(e), () => ground);
+  const audio = createMountAudio(g, recipe, bed ? { play: () => false } : sampler, createMountBed(e, sampler), () => ground, () => kind);
   const dt = FRAME / SR;
   let t = 0;
   const tick = () => {
@@ -150,6 +153,9 @@ export async function renderRide({ mount, ground, amb = false, bed = false, wet 
     pos.x += Math.sin(tf.yaw) * speed * dt;
     pos.z += Math.cos(tf.yaw) * speed * dt;
     m.speed = speed;
+    m.yawRate = (t > 16 && t < 18) || (t > 62 && t < 64) ? 0.8 : 0; // (it comes round twice)
+    Object.assign(ROLLING, { gone: ROLLING.gone + speed * dt, serial: ROLLING.serial + 1, wheels: ROLLING.wheels.length ? ROLLING.wheels : [{}, {}, {}, {}] }); // (as the picture tells it)
+    if (Math.abs(t - 30) < dt / 2 || Math.abs(t - 30.17) < dt / 2) g.events.emit('MountJolt', { at: { ...pos }, force: 0.8, ahead: t < 30.1 ? 0.5 : -1.2, side: 1 }); // a log gone over by its two near wheels
     m.phase += cyclesFor(speed * dt, speed);
     audio.update(dt, t, { time: t, wind: 1, wet }); // (clear weather: the trees' sway of 1)
   };

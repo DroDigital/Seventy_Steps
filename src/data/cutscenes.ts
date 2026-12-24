@@ -52,7 +52,7 @@ export interface Beat {
   act?: string; // the scene waits here until E (or the pad's A) does this; the beat itself plays as the word resumes (round 98)
   does?: string; // the target's body does this act of its own: a model's clip of that name, laid over what it plays (2026-12-04; render/models/modelPlayer.ts `act`)
   glimpse?: { as: Variant; seconds: number; back?: number }; // the target is seen as another of its bodies so long, `back` metres behind where it stands (Zkauba's flash: 2026-12-23; render/models/modelGlimpse.ts)
-  hand?: 'close' | 'open'; // the investigator's right hand, on the silver key
+  hand?: 'raise' | 'close' | 'open'; // the investigator's free hand: held out for the silver key, closed on it, and opened as it goes
   voice?: { by: string; text: string }; // a line said aloud by `boss:<id>` (data/speechLines.ts; the voices): its recording plays
 }
 

@@ -15,6 +15,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/regions.ts', decl: 'ALL', shape: 'elements', by: 'id', keep: regions }, // (the edge stubs stand after it, in the demo's list: data/regions.ts)
   { file: 'src/data/samples.ts', decl: 'AMBIENCE', shape: 'properties', keep: realmsOrOther() }, // (a scene's own keys, title and arena, stay)
   { file: 'src/data/voices.ts', decl: 'DRONES', shape: 'properties', keep: realmsOrOther() },
+  { file: 'src/data/scripts.ts', decl: 'REALM_SCRIPTS', shape: 'properties', keep: regions, mustRemove: false }, // (2026-12-14: the scripts the stones are cut in)
   { file: 'src/data/realmMusic.ts', decl: 'BY_REGION', shape: 'properties', keep: regions },
   { file: 'src/data/realmMusic.ts', decl: 'REALM_TRACKS', shape: 'properties', keep: kept('realmTracks') }, // (the titles and realms of the tracks: the demo's two only)
   { file: 'src/data/playTuning.ts', decl: 'SKY', path: ['regions'], shape: 'properties', keep: regions },
@@ -27,6 +28,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/townPlansDream.ts', decl: 'DREAM_PLANS', shape: 'properties', keep: regions },
   { file: 'src/data/looks.ts', decl: 'LOOKS', shape: 'properties', keep: regions },
   { file: 'src/data/fogs.ts', decl: 'FOGS', shape: 'properties', keep: regions },
+  { file: 'src/data/fogBanks.ts', decl: 'BANKS', shape: 'properties', keep: regions }, // (2026-12-15: the mist's formations, by realm)
   { file: 'src/data/airFields.ts', decl: 'AIR_FIELDS', shape: 'properties', keep: regions },
   { file: 'src/data/skylines.ts', decl: 'SKYLINES', shape: 'properties', keep: regions },
   { file: 'src/data/farLooks.ts', decl: 'FAR_REGIONS', shape: 'properties', keep: regions },
@@ -41,10 +43,16 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/weatherSkins.ts', decl: 'SKINS', shape: 'properties', keep: regions },
   { file: 'src/data/weatherSkins.ts', decl: 'STREAKS', shape: 'properties', keep: regions },
   { file: 'src/data/coats.ts', decl: 'COATS', shape: 'properties', keep: regions },
+  { file: 'src/data/fxTuning.ts', decl: 'MATERIAL', path: ['roads'], shape: 'properties', keep: regions }, // (2026-12-12: each realm's road wear and standing damp)
+  { file: 'src/data/fxTuning.ts', decl: 'MATERIAL', path: ['soak'], shape: 'properties', keep: regions },
   { file: 'src/data/coldBreath.ts', decl: 'COLD', shape: 'properties', keep: regions },
   { file: 'src/data/bodyTuning.ts', decl: 'COLD', shape: 'properties', keep: regions },
   { file: 'src/data/cosmos.ts', decl: 'COSMOS', shape: 'properties', keep: regions },
   { file: 'src/data/coverKinds.ts', decl: 'REGION_COVER', shape: 'properties', keep: regions },
+  { file: 'src/render/groundFaces.ts', decl: 'REALM', shape: 'properties', keep: regions }, // (2026-12-23: the ground each realm's open land wears)
+  { file: 'src/render/localStone.ts', decl: 'REALM', shape: 'properties', keep: regions }, // (2026-12-23: what each realm's stone is, and each horror's place's)
+  { file: 'src/render/localStone.ts', decl: 'PLACE', shape: 'properties', keep: kept('bosses') },
+  { file: 'src/data/coasts.ts', decl: 'COASTS', shape: 'properties', keep: regions }, // (2026-12-22: the land's edge in the way of each realm)
   { file: 'src/data/acoustics.ts', decl: 'REGION_SPACE', shape: 'properties', keep: regions },
   { file: 'src/data/ambienceRoles.ts', decl: 'BED_ROLE', shape: 'properties', keep: regions },
   { file: 'src/data/horizonLife.ts', decl: 'LAMPS', shape: 'elements', by: { prop: 'region' }, keep: regions },
@@ -56,6 +64,10 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/dungeonsFar.ts', decl: 'FAR_DUNGEONS', shape: 'elements', by: 'id', keep: dungeons },
   { file: 'src/data/lairs.ts', decl: 'LAIRS', shape: 'elements', by: 'id', keep: dungeons },
   { file: 'src/data/roomSets.ts', decl: 'ROOM_SETS', shape: 'properties', keep: (k) => KEEP.roomSets.includes(k as never) },
+  // (2026-12-13: the LairsB lore pass's single rooms and their air, keyed 'dungeon/room')
+  ...([['src/render/lore/roomsRedHook.ts', 'RED_HOOK'], ['src/render/lore/roomsOldMan.ts', 'OLD_MAN'], ['src/render/lore/roomsWhateley.ts', 'WHATELEY'],
+    ['src/render/lore/roomsWaite.ts', 'WAITE'], ['src/render/lore/roomsHypnos.ts', 'HYPNOS'], ['src/render/lore/roomsZann.ts', 'ZANN'], ['src/data/lore/airLairsB.ts', 'AIR']] as const)
+    .map(([file, decl]): PruneRule => ({ file, decl, shape: 'properties', keep: (k) => dungeons(k.split('/')[0]!) })),
   { file: 'src/data/poisWaking.ts', decl: 'POIS_WAKING', shape: 'elements', by: 'id', keep: kept('pois') },
   { file: 'src/data/pois.ts', decl: 'POIS', shape: 'elements', by: 'id', keep: kept('pois'), mustRemove: false }, // (its four tables are spread in: their own rules cut them)
   { file: 'src/data/poisBeyond.ts', decl: 'POIS_BEYOND', shape: 'elements', by: 'id', keep: kept('pois') },
@@ -77,6 +89,8 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/kits.ts', decl: 'KITS', shape: 'properties', keep: kept('kits') },
   { file: 'src/data/acoustics.ts', decl: 'KIT_SPACE', shape: 'properties', keep: kept('kits') },
   { file: 'src/data/dungeonAmbience.ts', decl: 'KIT_AMBIENCE', shape: 'properties', keep: kept('kits') }, // (round 124: each roofed kit's own sound)
+  { file: 'src/data/nicheThings.ts', decl: 'NICHE_STOCK', shape: 'properties', keep: kept('kits') }, // (2026-12-12: what each kit's cut niches hold)
+  { file: 'src/data/nicheThings.ts', decl: 'NICHED_ROOMS', shape: 'properties', keep: dungeons }, // (and the rooms niched by their tale)
   { file: 'src/data/dungeonAmbience.ts', decl: 'DUNGEON_ACCENTS', shape: 'properties', keep: dungeons }, // (and what a dungeon's tale adds to it)
   { file: 'src/data/doors.ts', decl: 'DOOR_LOOKS', shape: 'properties', keep: kept('kits') },
   // the realms' lists and tables the demo does not keep: a realm's own entry, or a realm named in a list
@@ -101,9 +115,13 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/dungeonLooks.ts', decl: 'KIT_LOOKS', shape: 'properties', keep: kept('kits') }, // (round 122: the Stairs of Slumber's kits' own looks)
   { file: 'src/data/relief.ts', decl: 'RELIEF', shape: 'properties', keep: regions }, // (2026-11-29: each realm's hills, the dungeons' outsides)
   { file: 'src/data/dungeonSkins.ts', decl: 'DUNGEON_SKINS', shape: 'properties', keep: dungeons },
+  { file: 'src/data/dungeonGreebles.ts', decl: 'DUNGEON_GREEBLES', shape: 'properties', keep: dungeons }, // (2026-12-14: what lies at each dungeon's walls)
   { file: 'src/data/dungeonShells.ts', decl: 'DUNGEON_HOUSES', shape: 'properties', keep: dungeons },
-  { file: 'src/data/dungeonShells.ts', decl: 'BARROW_CROWNS', shape: 'properties', keep: dungeons },
+  { file: 'src/data/dungeonShells.ts', decl: 'BARROWS', shape: 'properties', keep: dungeons },
   { file: 'src/data/dungeonShells.ts', decl: 'KIT_HOUSES', shape: 'properties', keep: kept('kits') },
+  // (2026-12-13, package LairsA: the Shunned House's own rooms and air, keyed 'dungeon' or 'dungeon/room')
+  { file: 'src/render/lore/lairsAShunned.ts', decl: 'ROOMS', shape: 'properties', keep: (k) => dungeons(k.split('/')[0]!) },
+  { file: 'src/data/lore/airLairsA.ts', decl: 'AIR', shape: 'properties', keep: (k) => dungeons(k.split('/')[0]!) },
 ];
 
 export const rest: readonly string[] = [];

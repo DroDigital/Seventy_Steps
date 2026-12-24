@@ -27,9 +27,9 @@ export const ECHO_FX = {
 /** The weight of the investigator's blows as they land (playtest round 20: render/audio/impact.ts and render/impactFx.ts). */
 /**
  * A prop right before the lens dissolves (2026-11-03): within `from` metres of the eye a freestanding thing (a stone, a tree,
- * a fence, a house's corner, an Elder Sign's stones) is drawn through an ordered dither, thinner the nearer, and gone within
+ * a fence, an Elder Sign's stones) is drawn through an ordered dither, thinner the nearer, and gone within
  * `gone`, so a trunk or a shrine at the frame's edge no longer fills half the picture. Never the ground, a floor or anything
- * facing up more than `flat` (its normal's height), a body, glass, or a dungeon's walls (render/worldMaterial.ts `nearFade`).
+ * facing up more than `flat` (its normal's height), a body, glass, or a wall (render/worldMaterial.ts `nearFade`).
  */
 export const NEAR_FADE = { gone: 0.35, from: 1.25, flat: 0.6 } as const;
 
@@ -42,12 +42,52 @@ export const IMPACT = {
   finisher: 3, // frames more hitstop for a blow that kills or lands as a riposte
 };
 
-/** Flasks of lamp oil (round 29): the glass in flight, its trail, the burst where it lands and the fire it leaves. Render only. */
+/** The fire of a horror's blow (render/foeFire.ts; 2026-12-22), metres: a burst's (its body and its skirts by the blow's radius), what stands up out of a mark, and a bolt's splash. */
+export const BLOW_FIRE = {
+  burst: { tall: 1.2, least: 1.2, most: 7, skirts: 3, perM: 1.6, skirt: [0.4, 0.72], fling: 1.4 }, // of the radius: how tall, how many skirts more a metre, how fast they run out; shares of its height
+  pillar: { perM: 2.4, most: 9, within: 0.16 }, // flames a metre of radius; the tallest; seconds within which they all stand
+  splash: { least: 0.8, tall: 1.6, most: 2.6, about: 3 }, // its height, by the bolt's radius; how many are thrown back
+} as const satisfies Record<string, Record<string, number | readonly [number, number]>>;
+/** The flames of a shot that burns (render/shotFire.ts; 2026-12-23), in its own size: a shot is some two units long. */
+export const SHOT_FIRE = {
+  about: [[90, 2.5], [38, 2.1], [142, 2.1], [-14, 1.8], [194, 1.8], [240, 1.5], [300, 1.5]], // the licks about it: which way each stands off the line it flies (degrees; 90: above it), and how tall
+  wide: 1.3, // how wide those are drawn
+  from: [0.2, 0.45], // how far behind its nose they all begin: a share of its length, and the most
+  mantle: { over: 1.6, least: 1.1, tail: 2, slender: 2.2, fills: 0.8 }, // the one body of flame it flies in: how much broader than it is, the narrowest, how far that outreaches its back, but no longer than so many of its breadths; the share of its picture it fills
+  body: { dark: 0.2, lit: 1.3, heart: 1.9 }, // how much of its own colour the body keeps away from them, how brightly they light it, and how hot its heart is
+} as const;
+/** A jet of fire (render/fireJet.ts; 2026-12-23): a trap's nozzle, a sorcerer's beam, of the book's own `jet` seen along its length. */
+export const FIRE_JET = {
+  body: 0.72, // the share of its picture's breadth it fills where it is broadest...
+  burns: 0.9, // ...and of its height it burns over
+  over: 1.1, // a picture is so much longer than what is left of the jet...
+  slender: 4.2, // ...but no more than so many of the jet's breadths: a longer one is of several, each begun along the way of the last
+  every: 0.3, // from the beginning of one to the next, a share of its height
+  least: 0.5, // the shortest there is, a share of the first
+  fades: 0.26, // the share of a picture over which one begun along the way comes in
+  rise: 0.3, // how far its end is lifted by its own heat, a share of its length
+  balls: { every: 1.3, least: 3, most: 9, fills: 0.74, first: 0.3 }, // as it is seen by whoever stands in its way: a ball of it to so many of its breadths, how many, the share of its picture one fills, and how great the first is
+  gain: 1.1,
+} as const;
+/** A body that burns (render/bodyFire.ts; 2026-12-23): the Alchemist's, as he dies. */
+export const BODY_FIRE = {
+  great: [[0, 1.75], [0.62, 1.3], [-0.66, 1.4]], // the tall ones behind it, that it stands dark within: to its side (1: half its breadth), and how tall, a share of its height
+  licks: 10, // the lesser ones: at its edges, and before its feet
+  tall: [0.5, 0.8], // how tall those stand at its shoulders and at its feet
+  climbs: 0.3, // the share of its burning the fire takes to run up it...
+  takes: 0.12, // ...and each flame to stand whole
+  low: 0.32, // how much of a flame's height is left it when nothing is left of the body
+  sinks: 0.14, // the last share of the burning, over which it goes out
+  light: { power: 1.1, halo: 1.7 }, // of a camp fire's; metres of its glow about a body a metre tall
+} as const;
+/** Flasks of lamp oil (round 29; 2026-12-22: their fire is the book's, render/fireBook.ts): the glass in flight, its trail, the burst where it lands and the fire it leaves. Render only. */
 export const FLASK = {
-  trail: { embers: 34, smoke: 16 }, // particles a second behind a flask in flight
-  burst: { fire: 40, ring: 24, shards: 16, smoke: 9, flash: 0.35 }, // particles at a landing; seconds of its flash
-  fire: { tongues: 10, embers: 1.6, smoke: 0.5, glow: 2.2, fade: 0.25 }, // a burning pool: tongues, embers and smoke a second per m²; its halo (× its radius); the last share of its life it dies down in
-  colour: { flame: [1, 0.55, 0.16], core: [1, 0.86, 0.45], glass: [0.5, 0.62, 0.5], smoke: [0.26, 0.24, 0.22] } as const,
+  trail: { embers: 30, smoke: 7, rag: 0.5 }, // particles a second behind a flask in flight; metres of the flame at its neck
+  burst: { tall: 1.7, skirts: 8, drops: 30, shards: 16, smoke: 7, flash: 0.3, widest: 2.2, blast: 0.95, wave: 0.8 }, // at a landing: the body of fire thrown up (× the pool's radius) and how many smaller ones are flung out about it; burning drops, glass, smoke; seconds of its flash; the widest pool it goes up as; and for a salt that goes up all at once, the share of its reach the fire fills, and how strong a wave it sends over the grass and the mist
+  pool: { perM2: 2.6, whole: 1.9, tall: [0.55, 1.3], runs: 0.3, grows: 0.18, dies: 1.3, embers: 0.9, smoke: 0.32 }, // the oil burning (and a horror's fire that burns on where it stood): flames a m² up to a pool of `whole` metres' radius (a wider one's are as many, and larger); metres tall at the rim and in the middle; seconds it takes to run out, a flame to stand up, the rim to go out before its end; embers and smoke a second a m²
+  light: { height: 0.9, burst: 1.5, power: 0.85 }, // its light: metres over the ground, and how much of a camp fire's it gives as it goes up and as it burns
+  burnt: { reach: 1.12, seconds: 14, cools: 5 }, // the ground it leaves: × its radius; seconds until the mark has gone, and until its last ember has
+  colour: { flame: [1, 0.55, 0.16], core: [1, 0.86, 0.45], glass: [0.5, 0.62, 0.5] } as const,
   capacity: 8, // flasks drawn at once
 };
 
@@ -76,6 +116,7 @@ export const LAMP_SHADOWS = {
   bias: 0.08, // metres a surface is held from its own shadow
   offset: 0.05, // metres a point is pushed off its surface before it is looked up
   fade: 0.35, // seconds a lamp's shadow takes to come in
+  every: 2, // frames between one lamp's maps: each is drawn on its own frame, half of them each frame (the moon's far map does the like)
 };
 
 /** The moon's shadows (round 34, render/moonShadow.ts): one depth map drawn from the moon over the investigator. Lengths in metres. */
@@ -122,14 +163,115 @@ export const PARTICLE_SOFT = 0.45;
 
 export const LIGHTING = {
   ao: { strength: 0.85, radius: 0.75, reach: 55 }, // contact shadow: the share of light a crease, a foot, the base of a wall loses at most; metres it looks about; metres from the lens it fades out by
+  gi: { strength: 1.25, radius: 1.65 }, // diffuse colour returned by nearby visible surfaces, radius in metres
   sheenMirror: { strength: 0.55, reach: 14, depth: 0.9, ripple: 0.025 }, // round 113, wet ground mirrors what stands over it: the most it shows, metres the mirrored ray is followed, metres deep a thing is taken to be, how much the rain ripples it
   contact: { strength: 0.6, reach: 0.6, depth: 0.3, far: 45 }, // round 113, fine shadows: the share of the moon's or lantern's light a point loses at most to what stands across its way to it; metres the way is followed; metres deep a thing is taken to be; metres from the lens they are gone by
-  bloom: { strength: 0.95, from: 0.58, knee: 0.3, radius: 7 }, // what shines bleeds into what is about it: the strength, the brightness it begins at, how soft the start is, low-res pixels it spreads
+  bloom: { strength: 0.55, from: 0.8, knee: 0.7, wide: 0.62 }, // what shines bleeds into what is about it (2026-12-12: gathered from the scene's true brightness over five scales, render/bloom.ts; it was twelve taps in two rings from 0.58, which took a pale lit wall for a light): the strength, the brightness it begins at, how soft the start is, the share each wider scale keeps of the one within it
   vignette: 0.42, // how much the picture's corners darken, so the eye is kept toward the middle
   sky: 1.05, // the ambient on a surface facing straight up (the sky's), against... (round 54: 1.3 and 0.55, which left shade too bright against what the light reaches)
   ground: 0.38, // ...one facing straight down (what the dark ground gives back)
   sheen: { stone: 0.35, power: 30 }, // stone catches a restrained glint; rain adds its own wet sheen
   flicker: { lantern: 0.045, speed: 7 }, // how much the lantern's light breathes, and how fast
+};
+
+/**
+ * The light given its range (2026-12-12, asked: "dramatically improve the overall lighting and general atmosphere"; docs/DECISIONS.md). The
+ * world is drawn into a picture that holds more than white (a half-float target: render/pipeline.ts), so what shines may be brighter than what
+ * it shines on; the post pass rolls the brightest back to the screen's white without losing its hue (shaders/tone.ts); and a lamp's own light
+ * keeps its own colour through the realm's grade, so a pool of lamplight is warm in a cold land (shaders/lightKeep.ts).
+ */
+export const HDR = {
+  knee: 0.72, // the brightness (a pixel's brightest channel) the picture is as drawn up to: below it nothing authored before is changed
+  rate: 0.62, // how quickly what is brighter rolls off to white past the knee (higher: sooner)
+  white: [1.5, 6] as const, // the brightness from which a light's core loses its hue toward white, and where it is white whole
+  blanch: 0.7, // the most of its hue it loses
+  keep: 0.8, // the share of its own colour a lamp's light keeps through the realm's grade (0: graded as the moonlight is, as before)
+  keepMost: 0.7, // ...the grade's share past which no more is taken back (a failing mind drains the lamplight with the rest)
+  // how much brighter than its drawn colour a thing that shines is (1: as before)
+  emit: { flame: 2.6, pane: 1.7, halo: 1.3, moon: 2.2, lit: 1.6 }, // a flame's pixels, a lit window's glass, a lamp's halo, the moon's disc, and whatever else is lit of itself (a lamp's glass, a rune, the lantern's wick)
+};
+
+/**
+ * The light on the investigator (2026-12-23; render/shaders/playerShade.ts): a flame's light on him by the way he faces it, where everyone else takes an even share. Of a
+ * pair, the first is what a side turned wholly from the flame takes and the second what looks straight into it; over a body they come to the first and a third of the rest.
+ */
+export const PLAYER_LIGHT = {
+  own: [0.5, 1.9] as const, // his own lantern's light (LANTERN.self), from its flame at his hip...
+  near: [1.7, 0.75, 1.1] as const, // ...which is this much stronger on the cloth beside it, and this much weaker by so many metres off: his hem and his boots are in it, his hat is not
+  lamps: [0.35, 2.1] as const, // a lamp's, a fire's, a window's
+  shoulder: 0.7, // the brightness (a lit colour's brightest channel) past which he is held back softly, never past LANTERN.selfMax: his brightest side keeps its shape
+  bounce: 0.06, // what the ground he lights throws back at what of him faces down
+  power: [5, 46] as const, // how tight a highlight is on dull wool, and on polished metal
+  gloss: 0.62, // how strong it is on what is wholly glossy (it goes by the gloss squared)
+  metal: [0.72, 0.92] as const, // the gloss from which a highlight takes the colour of what it lies on, and where it is all of that colour: brass glints gold, wet leather white
+  glint: 0.4, // his own lantern's share of a highlight on him: it is never out of reach
+  plain: [0.5, 0.62] as const, // the gloss from which a thing he carries shows nothing of its part's drawn pattern (wood's grain, cloth's patches): lacquer, horn and metal are plain
+};
+
+/**
+ * The body of what shines of itself (2026-12-23): it is as bright as its colour where it is looked straight into, and `rim` of that at its edge, where there is less of it behind; `whole`: how
+ * nearly it must face the eye to be seen whole. What lies on the ground is seen aslant from a man's height and keeps `lies` of a face turned to the eye, or a floor's glyphs would dim ahead.
+ */
+export const GLOW_FORM = { rim: 0.4, whole: 0.8, lies: 0.75 };
+
+/**
+ * How the night shows what the world is made of (2026-12-12; render/shaders/material.ts, docs/DECISIONS.md): the moon's fill on every face, each
+ * material's own answer to a light, its weathering, and the roads' wear.
+ */
+export const MATERIAL = {
+  fill: [0.7, 0.6, 0.8] as const, // the moon's fill: its share of the moon's light on a face turned to the sky, the share of that a face turned down keeps, how far it is cooled toward blue
+  // a highlight by what a face is made of: strength, tightness, the share of its own colour the highlight keeps (metal's glint is its own colour)
+  gloss: {
+    metal: [0.85, 34, 0.75], // iron and brass: a tight glint, in the metal's colour
+    hide: [0.26, 7, 0.35], // worn leather: broad and soft
+    wood: [0.1, 14, 0.2], // damp grain
+    bark: [0.1, 14, 0.2],
+    clapboard: [0.12, 16, 0.1], // old paint
+    panel: [0.14, 18, 0.2],
+    shingle: [0.2, 20, 0], // slate under the moon
+    tile: [0.22, 30, 0],
+    parquet: [0.2, 24, 0.2],
+    water: [0.5, 40, 0],
+    mere: [0.5, 40, 0], // (2026-12-23: the grounds of render/textureGroundFar.ts)
+    lava: [0.34, 26, 0], // black glass
+    cyclops: [0.2, 22, 0], // never dry
+    // (2026-12-23: what one place alone is built of, render/texturePlaces.ts)
+    obsidian: [0.4, 30, 0],
+    onyx: [0.3, 34, 0], // polished
+    marble: [0.16, 26, 0],
+    octa: [0.1, 18, 0], // worn by a hundred and fifty million years of feet
+    keyed: [0.12, 20, 0],
+    wrack: [0.34, 24, 0], // wet
+    encaustic: [0.2, 28, 0],
+    mosaic: [0.24, 30, 0],
+    tomette: [0.12, 18, 0.2], // waxed
+    boards: [0.05, 12, 0.2],
+    drowned: [0.34, 24, 0], // wet
+    mycel: [0.24, 14, 0], // slick
+    fungus: [0.16, 12, 0],
+    bone: [0.08, 14, 0],
+    starstone: [0.1, 16, 0], // soapstone
+  } as Readonly<Record<string, readonly [number, number, number]>>, // (stone, rock, brick, slab, cobble, plaster and cloth: none. Stone is rough and drinks the light)
+  // weathering by what a face is made of: rain's streaks down what stands upright, moss on its ledges
+  grime: {
+    stone: [0.8, 0.55], rock: [0.5, 0.7], slab: [0.7, 0.5], cobble: [0.5, 0.6], setts: [0.5, 0.6], brick: [1, 0.4], clapboard: [1, 0.15], shingle: [0.6, 0.45], wood: [0.6, 0.2], boards: [0.8, 0.25],
+    hewn: [0.7, 0.55], rubble: [0.7, 0.6], basalt: [0.6, 0.35], elder: [0.7, 0.4], frieze: [0.6, 0.35], onyx: [0.3, 0.15], drowned: [0.5, 0.6], wrack: [0.3, 0.6], marble: [0.5, 0.25], starstone: [0.35, 0.35], bone: [0.5, 0.2],
+    bark: [0.6, 0.2], plaster: [0.9, 0],
+  } as Readonly<Record<string, readonly [number, number]>>,
+  // a realm's roads: cobbles gone, dirt drifted in, water standing in the hollows, how ragged the edge is (0..1 each; a realm not named takes `road`)
+  road: [0.35, 0.5, 0.3, 0.3] as const,
+  roads: {
+    hub: [0.15, 0.4, 0.2, 0.2], // the college keeps its walks
+    arkham: [0.5, 0.6, 0.45, 0.35], // a town in decay
+    innsmouth: [0.8, 0.7, 0.9, 0.5], // half its cobbles gone, and the tide in the holes
+    dunwich: [0.6, 0.8, 0.8, 0.6], // ruts
+    providence: [0.2, 0.4, 0.3, 0.2],
+    vermont: [0.5, 0.7, 0.6, 0.5],
+    dreamlands: [0.1, 0.3, 0.1, 0.15], // roads no cart has worn
+    rlyeh: [0.3, 0.2, 1, 0.3],
+  } as Readonly<Record<string, readonly [number, number, number, number]>>,
+  // a realm's standing damp (0..1): its stones wet with no rain
+  soak: { rlyeh: 0.7, innsmouth: 0.22 } as Readonly<Record<string, number>>,
 };
 
 /**
@@ -141,6 +283,7 @@ export const GROUND_CONTACT = {
   dark: 0.62, // the share of its light the ground loses at the very foot of a thing, falling away smoothly to its reach (no ring, no halo)
   soil: 0.7, // how far the ground's tint is turned to bare earth at the foot
   earth: [0.5, 0.38, 0.28] as readonly [number, number, number], // the earth's tint (the terrain's own tints are about this bright)
+  snow: { dark: 0.5, soil: 0 }, // 2026-12-23: the shares of those two where what a thing stands in is snow: it lies up against it, and no earth shows
   reach0: 1.1, // how far from a footprint's edge the ground is touched: this, ...
   reachPer: 0.55, // ...and this much more for each metre of the thing's own size (its radius, or the root of its two half-sides)...
   reachMax: 3.4, // ...at most this far
@@ -332,3 +475,12 @@ export type { MatterSpec, SpeckShape } from './foeTuning';
 
 /** (2026-12-04) The hop of one that cannot fly where it is (render/aloft.ts `hopLift`: the Mi-Go on Earth): `height` metres at most, `rate` radians a second, once it moves faster than `moving` m/s. */
 export const HOP = { height: 0.7, rate: 5, moving: 0.6 };
+
+/**
+ * 2026-12-14, asked: an entrance's carved glyphs (a hidden door's jambs and lintel, a realm gate's seals and bands, a house gate's
+ * runes) wake as the investigator comes near and pulse slowly, a wave climbing them; far off they are a faint trace in the stone.
+ * `near`/`far`: metres from the lantern at which they are wide awake and begin to stir; `floor`: their share of light asleep;
+ * `rate`: the pulse's pace (radians a second); `climb`: how much the wave lags per metre up; `swell`: how deep the pulse is;
+ * `glow`: the added self-light at full wake, in the glyph's own hue (above white: the bloom takes it).
+ */
+export const GLYPH_WAKE = { near: 3, far: 15, floor: 0.22, rate: 1.1, climb: 1.5, swell: 0.32, glow: 1.15 } as const;

@@ -7,10 +7,10 @@
 
 import { turnToward } from '../core/geom';
 import { STANCE } from '../data/bossTuning';
-import { travelled } from '../data/heft';
 import { REALITY } from '../data/tuning';
 import { resolveCapsule } from '../world/colliders';
 import { inWindow, moveDef } from './actions';
+import { stepAt } from './travel';
 import { isAbsent, type Game } from './components';
 import { managed } from './npcLife';
 import { awaitsIntroduction } from './npcIntroduction';
@@ -18,6 +18,7 @@ import { dismissMount, moveMounted } from './mounts';
 import { portalVeil } from './mountPortal';
 import { footprintClear } from './mountGround';
 import { fallStep, grounded, heldAt } from './drops';
+import { stopAtRock } from './rockWall';
 import { hasStance, stancePush } from './stance';
 import { feelRoom, giveWay } from './squeeze';
 
@@ -54,9 +55,7 @@ export function movementSystem(g: Game, dt: number): void {
     if (a && def) {
       const mo = def.motion;
       if (mo && inWindow(mo.window, a.frame)) {
-        const [from, long] = [a.frame - mo.window[0], mo.window[1] - mo.window[0]];
-        const share = mo.rise || mo.brake ? travelled((from + 1) / long, mo.rise, mo.brake) - travelled(from / long, mo.rise, mo.brake) : 1 / long;
-        const step = mo.distance * share * (mo.dir === 'back' ? -1 : 1) * k;
+        const step = stepAt(mo, a.frame) * (mo.dir === 'back' ? -1 : 1) * k;
         const [dx, dz] = mo.dir === 'input' ? [a.dir.x, a.dir.z] : [Math.sin(tr.yaw), Math.cos(tr.yaw)];
         tr.pos.x += dx * step;
         tr.pos.z += dz * step;
@@ -81,14 +80,25 @@ export function movementSystem(g: Game, dt: number): void {
     }
     const jumped = Math.hypot(tr.pos.x - wasX, tr.pos.z - wasZ) > 3; // set down elsewhere (a teleport): not a step off a ledge
     if (jumped) grounded(g, id);
-    tr.pos.y = jumped ? g.world.ground(tr.pos.x, tr.pos.z) : heldAt(g, id, wasY, tr.pos); // round 127: over a ledge's drop the body keeps its height...
+    else stopAtRock(g, { x: wasX, y: wasY, z: wasZ }, tr.pos); // (2026-12-22: the coast's rock is not walked up)
+    const x = tr.pos.x, z = tr.pos.z;
+    const floor = g.world.ground(x, z);
+    tr.pos.y = jumped ? floor : heldAt(g, id, wasY, tr.pos, floor); // round 127: over a ledge's drop the body keeps its height...
     if (b.squeeze) giveWay(g.world, tr.pos, b, b.squeeze, { x: wasX, z: wasZ });
     else resolveCapsule(g.world, tr.pos, b.radius, b.height, id === g.player.id && !!g.overworld);
-    tr.pos.y = jumped ? g.world.ground(tr.pos.x, tr.pos.z) : fallStep(g, id, wasY, tr.pos, dt); // ...and falls to the floor below (drops.ts)
+    // A push across a ledge can change the floor. Otherwise keep the exact sample from before collision.
+    const landing = x === tr.pos.x && z === tr.pos.z ? floor : g.world.ground(tr.pos.x, tr.pos.z);
+    tr.pos.y = jumped ? landing : fallStep(g, id, wasY, tr.pos, dt, landing); // ...and falls to the floor below (drops.ts)
     if (b.squeeze) feelRoom(g.world, b, tr.pos, tr.yaw, dt);
   }
-  separate(g);
   const rider = transform.get(g.player.id)!;
+  const { x, z } = rider.pos;
+  separate(g);
+  // A creature can press the investigator back into a wall after the movement pass.
+  const playerBody = body.get(g.player.id);
+  if (playerBody && (x !== rider.pos.x || z !== rider.pos.z) && !g.player.falling && !g.player.mount.active) {
+    resolveCapsule(g.world, rider.pos, playerBody.radius, playerBody.height, !!g.overworld);
+  }
   if (g.player.mount.active && !(g.player.gatePass && portalVeil(g)) && !footprintClear(g, rider.pos, rider.yaw)) dismissMount(g); // the veil's walk may clip the gate; the far side is checked as any other step
 }
 
@@ -98,29 +108,34 @@ const mass = (radius: number): number => Math.max(radius, 0.3) ** 2;
 /** Pushes overlapping bodies apart, each by the share the other weighs; fixed bodies never move. A colossus with a model keeps the other off its legs only (stance.ts). */
 function separate(g: Game): void {
   const { transform, body } = g.ecs.c;
-  const ids = [...body.keys()].filter((id) => !isAbsent(g, id) && transform.has(id));
-  const stand = new Set(ids.filter((id) => hasStance(g, id)));
-  for (let i = 0; i < ids.length; i++) {
-    for (let j = i + 1; j < ids.length; j++) {
-      const ba = body.get(ids[i])!;
-      const bb = body.get(ids[j])!;
-      const fixedA = ba.fixed || (g.cutscene && ids[i] === g.player.id) || awaitsIntroduction(g, ids[i]);
-      const fixedB = bb.fixed || (g.cutscene && ids[j] === g.player.id) || awaitsIntroduction(g, ids[j]);
+  // Keep the original pair order and live positions: resolving one overlap can create another.
+  const bodies = [];
+  for (const [id, b] of body) {
+    const tr = transform.get(id);
+    if (!tr || isAbsent(g, id)) continue;
+    bodies.push({ id, pos: tr.pos, radius: b.radius, height: b.height, stands: hasStance(g, id), fixed: b.fixed || (g.cutscene && id === g.player.id) || awaitsIntroduction(g, id) });
+  }
+  for (let i = 0; i < bodies.length; i++) {
+    const ba = bodies[i];
+    const { pos: pa, fixed: fixedA } = ba;
+    for (let j = i + 1; j < bodies.length; j++) {
+      const bb = bodies[j];
+      const { pos: pb, fixed: fixedB } = bb;
       if (fixedA && fixedB) continue;
-      const pa = transform.get(ids[i])!.pos;
-      const pb = transform.get(ids[j])!.pos;
       let [nx, nz, push] = [1, 0, 0];
-      if (stand.has(ids[i]) !== stand.has(ids[j])) { // one of them a colossus that keeps the other off its legs only (stance.ts)
-        const out = stand.has(ids[i]) ? stancePush(g, ids[i], pb, bb.radius, bb.height) : stancePush(g, ids[j], pa, ba.radius, ba.height);
+      if (ba.stands !== bb.stands) { // one of them a colossus that keeps the other off its legs only (stance.ts)
+        const out = ba.stands ? stancePush(g, ba.id, pb, bb.radius, bb.height) : stancePush(g, bb.id, pa, ba.radius, ba.height);
         if (!out) continue;
         const d = Math.hypot(out.x, out.z);
         push = Math.min(d, STANCE.give); // slid out from under a foot, not thrown
-        [nx, nz] = stand.has(ids[i]) ? [out.x / d, out.z / d] : [-out.x / d, -out.z / d];
+        [nx, nz] = ba.stands ? [out.x / d, out.z / d] : [-out.x / d, -out.z / d];
       } else {
         const dx = pb.x - pa.x;
         const dz = pb.z - pa.z;
+        const reach = ba.radius + bb.radius;
+        if (Math.abs(dx) >= reach || Math.abs(dz) >= reach) continue;
         const d = Math.hypot(dx, dz);
-        push = ba.radius + bb.radius - d;
+        push = reach - d;
         if (push <= 0) continue;
         if (d > 1e-6) [nx, nz] = [dx / d, dz / d];
       }

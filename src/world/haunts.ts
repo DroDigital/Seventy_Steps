@@ -9,21 +9,24 @@
 import type { V3 } from '../core/geom';
 import { createRng, type Rng } from '../core/rng';
 import { CHUNK_CRITTERS, CRITTERS, FAUNA, type CritterId } from '../data/fauna';
+import { WORLD } from '../data/tuning';
+import { chunkContent } from './chunks';
 import type { Prop } from './props';
 import { lanternModelFlame } from './lanternModels';
 import { worldLayout } from './placements';
-import { regionPlan } from './regionPlan';
 import { inDungeon, surface } from './terrain';
-import { chunkKey, chunkOf, regionOfChunk } from './worldMap';
+import { chunkKey, chunkOf } from './worldMap';
 
 /** A critter's haunt: where it perches, what it circles, or where about the ground it keeps. */
 export interface Nest extends V3 {
   critter: CritterId;
   seed: number;
+  /** The prop it keeps to, when it perches on one (render/perches.ts sets it on what is drawn there). */
+  on?: Prop;
 }
 
 /** How far above the ground a perching critter sits at the least. */
-const PERCH_UP = 0.12;
+export const PERCH_UP = 0.12;
 
 /** Some oil lanterns draw a few moths, even in realms without other fauna; the flame is their haunt. */
 export function lanternMoths(p: Prop): Nest[] {
@@ -48,6 +51,9 @@ function arenaLamps(key: number): readonly Prop[] {
   }
   return arenaLanterns.get(key) ?? [];
 }
+
+/** The kind of prop a haunt knows a thing as: a pier's pile is a post like another. */
+const kindOf = (p: Prop): Prop['kind'] => (p.set?.id === 'work_pile' ? 'pillar' : p.kind);
 
 /** Where on a prop a critter keeps. */
 function spot(p: Prop, critter: CritterId, rng: Rng): V3 {
@@ -78,23 +84,23 @@ function spot(p: Prop, critter: CritterId, rng: Rng): V3 {
 }
 
 function place(cx: number, cz: number): Nest[] {
-  const region = regionOfChunk(cx, cz);
-  const haunts = region ? FAUNA[region.id] : undefined;
+  const { region, coast, props } = chunkContent(cx, cz);
+  const realm = region ?? coast; // (2026-12-23: its coast with it: gulls on the strand's boulders and a pier's piles, moths at the lamp out there)
+  const haunts = realm ? FAUNA[realm.id] : undefined;
   const key = chunkKey(cx, cz);
-  const props = (region && regionPlan(region).props.get(key)) || [];
   const out = [...props, ...arenaLamps(key)].flatMap(lanternMoths).slice(0, CHUNK_CRITTERS);
   if (!haunts) return out;
   const rng = createRng(chunkKey(cx, cz) * 7919 + 13);
   for (const h of haunts) {
     for (const p of props) {
       if (out.length >= CHUNK_CRITTERS) return out;
-      if (!h.on.includes(p.kind) || rng() >= h.share) continue;
+      if (!h.on.includes(kindOf(p)) || rng() >= h.share) continue;
       const n = h.count[0] + Math.floor(rng() * (h.count[1] - h.count[0] + 1));
       for (let i = 0; i < n && out.length < CHUNK_CRITTERS; i++) {
         const at = spot(p, h.critter, rng);
         const seed = Math.floor(rng() * 1e9);
-        if (inDungeon(at.x, at.z) || (CRITTERS[h.critter].habit === 'perch' && at.y - surface(at.x, at.z) < PERCH_UP)) continue; // a perch sits up on its prop, not on the ground that rises beside a low wall
-        out.push({ critter: h.critter, ...at, seed });
+        if (inDungeon(at.x, at.z) || at.y < WORLD.seaLevel + 0.4 || (CRITTERS[h.critter].habit === 'perch' && at.y - surface(at.x, at.z) < PERCH_UP)) continue; // a perch sits up on its prop, not on the ground that rises beside a low wall
+        out.push({ critter: h.critter, ...at, seed, ...(CRITTERS[h.critter].habit === 'perch' || CRITTERS[h.critter].habit === 'prowl' ? { on: p } : {}) });
       }
     }
   }

@@ -13,7 +13,7 @@ import { ATTACKS } from '../data/attacks';
 import type { AttackId } from '../data/schema';
 import { ALLY_TRAIL, SIM } from '../data/tuning';
 import { hasLineOfSight, resolveCapsule } from '../world/colliders';
-import { regionAt } from '../world/worldMap';
+import { realmAt } from '../world/worldMap';
 import type { Brain, Game } from './components';
 
 interface Point { x: number; y: number; z: number }
@@ -86,7 +86,7 @@ export function catchUp(g: Game, id: Entity, br: Brain, fighting = false): boole
   if (d < lag.best - ALLY_TRAIL.gain) [lag.best, lag.since] = [d, g.frame];
   const stuck = !fighting && g.frame - lag.since > ALLY_TRAIL.stuck * SIM.hz;
   if (d < (fighting ? ALLY_TRAIL.leave : ALLY_TRAIL.far) && !stuck) return false;
-  if (regionAt(tr.pos.x, tr.pos.z)?.id !== regionAt(me.x, me.z)?.id) return false; // left at a realm's gate, it stays
+  if (realmAt(tr.pos.x, tr.pos.z)?.id !== realmAt(me.x, me.z)?.id) return false; // left at a realm's gate, it stays
   const spot = behind(g, me);
   if (!spot) return false;
   const to = { x: spot.x, y: g.world.ground(spot.x, spot.z), z: spot.z };

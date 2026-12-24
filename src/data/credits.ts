@@ -26,7 +26,7 @@ export const CREDITS: readonly CreditBlock[] = [
       'Samuel Francis Johnson (Oneironauticus) · TheoClarke · Goblinatron (PSX Dungeon) · BlenderVoyage · bobjh · Marin PETTE · 3D Vault',
       'Bruno Macchioni · Bl4ckGh0st · mynameismary · Animex · zacharykozak',
       'dedicated to the public domain (CC0 1.0): Kenney · Quaternius · Kay Lousberg · chilly_durango · Elegant Crow · SigilsVault · RotoPoly',
-      'Kyle Fuji · Poly Haven · MilkAndBanana · rubberduck · Fertile Soil Productions · pistachio · Paul Wortmann · Goth Scarecrow · ZomBCool · ambientCG',
+      'Kyle Fuji · Poly Haven · MilkAndBanana · rubberduck · Fertile Soil Productions · pistachio · Paul Wortmann · Goth Scarecrow · ZomBCool · Mesh2Motion · ambientCG',
     ],
   },
   { heading: 'TITLE THEME', lines: ['"Subterranean Pulse"'] },
@@ -39,7 +39,8 @@ export const CREDITS: readonly CreditBlock[] = [
       'the fifteen tracks of the realms and the forty-eight boss themes were made with Suno',
       'the code was written with the help of Claude Code, from Anthropic; the text and dialogue with the help of Claude',
       'the pictures of the creatures were made with image-generation tools (ChatGPT, ElevenLabs), with frames the author drew afterwards',
-      'the textures and effects are made in code; the models are free ones, baked for the game and credited above',
+      'the bodies of most of the creatures, of the investigator and of the people, the draft horse and the motor car were generated with Tripo Studio, then cut, rigged and animated for the game',
+      'the textures and effects are made in code; the other models are free ones, baked for the game and credited above, or built in code',
     ],
   },
   {

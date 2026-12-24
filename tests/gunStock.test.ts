@@ -157,7 +157,7 @@ describe('the gun is upgraded with star-stones at an Elder Sign (round 22)', () 
     expect(before.player).toMatchObject({ ammo: GUN.chamber, rounds: GUN.start, gun: 0 }); // a save from before the limits
     const next = createWorldGame({ carry: parseCarry(JSON.parse(JSON.stringify(carryOf(g))))! });
     expect(next.player).toMatchObject({ gun: 2, ammo: GUN.chamber, rounds: GUN.start });
-    expect(parseSave(JSON.stringify({ ...snapshot(g), ammo: 'many' }))).toBeNull();
+    expect(parseSave(JSON.stringify({ ...snapshot(g), ammo: 'many' }))!.ammo).toBeUndefined(); // a torn count is not kept (2026-12-08: it no longer voids the run)
   });
 
   it('loads older twenty-four-round inventories at the new spare limit and keeps that limit when saved again', () => {

@@ -42,7 +42,7 @@ const turnTo = (a: number, b: number, k: number): number => a + (((b - a + Math.
 export function createAlertViews(scene: THREE.Scene, g: Game, particles: Particles, lights?: Pick<WorldLights, 'add' | 'remove'>): AlertViews {
   const ships = new Map<Entity, Afloat>();
   const fx = createAlertFx(scene, g, particles);
-  const ball = new THREE.InstancedMesh(tint(new THREE.IcosahedronGeometry(1, 2), BASE.charcoal), createWorldMaterial({ texture: 'cloth', neutralCloth: true, vertexColors: true }), 4);
+  const ball = new THREE.InstancedMesh(tint(new THREE.IcosahedronGeometry(1, 2), BASE.charcoal), createWorldMaterial({ texture: 'cloth', finish: 'metal', neutralCloth: true, vertexColors: true, instanced: true }), 4); // (`instanced`: or the world's shader does not place it, and the ball was never seen where it flew)
   ball.frustumCulled = false;
   ball.count = 0;
   scene.add(ball);

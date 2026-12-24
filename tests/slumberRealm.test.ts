@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { FOGS } from '../src/data/fogs';
 import { LOOKS } from '../src/data/looks';
 import { FOG, SKY, SLUMBER } from '../src/data/tuning';
-import type { PostPass } from '../src/render/postPass';
+import { createPostPass, type PostPass } from '../src/render/postPass';
 import { createVolumetricFog } from '../src/render/volumetricFog';
 import { getRegion, LANDLESS } from '../src/data/regions';
 import { mapPlaces, realmOf } from '../src/world/mapData';
@@ -55,6 +55,20 @@ describe('the Stairs of Slumber, a realm of their own (round 123)', () => {
     }
     expect(Math.max(...look.zenith, ...look.horizon)).toBeLessThan(0.08); // next to black
     expect(FOGS.slumber_stairs.color).toEqual(look.mist);
+  });
+
+  it('keeps the break in the low mist fixed to the cavern from either staircase and clears it elsewhere', () => {
+    const post = createPostPass(new THREE.Texture());
+    const fog = createVolumetricFog(post);
+    const camera = new THREE.PerspectiveCamera();
+    const cavern = stairs.rooms.find((r) => r.def.id === 'cavern')!;
+    const index = stairs.rooms.indexOf(cavern);
+    for (const at of stairs.rooms.slice(index - 1, index + 2)) {
+      fog.update(camera, at.index, { at, region: 'slumber_stairs', enclosed: true, ground: at.level, stress: 0, setting: 1, descent: 0.1 });
+      expect(post.uniforms.uFlameCavern.value.toArray()).toEqual([cavern.x, cavern.z, cavern.half]);
+    }
+    fog.update(camera, index + 2, { region: 'hub', enclosed: true, ground: 0, stress: 0, setting: 1, descent: null });
+    expect(post.uniforms.uFlameCavern.value.z).toBe(0);
   });
 
   it('on the stairs the mist thickens the dark, not the lantern\'s glow: it lights as much of it as of a crypt\'s', () => {

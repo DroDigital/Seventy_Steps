@@ -17,7 +17,7 @@ import { REVIEWED_BODY } from '../data/reviewedLook';
 import { REEL, turnShare } from '../data/heft';
 import { capFor, landScale } from '../data/regionPress';
 import { BOSS } from '../data/tuning';
-import { regionAt } from '../world/worldMap';
+import { realmAt } from '../world/worldMap';
 import type { CombatantDef } from '../data/placeholders';
 import { getEntity, variantOf, type Variant } from '../data/registry';
 import type { AssemblyRecipe, AttackId, EntityDef } from '../data/schema';
@@ -121,7 +121,7 @@ export function resolveCreature(id: string, variant?: Variant): EntityDef | unde
 
 /** The land's press on this body: 1 for a boss, and for anything stood off the land or in no harder place than its home. */
 const landOf = (def: EntityDef, at: { x: number; z: number }): number =>
-  def.bossScript ? 1 : landScale(def.regions, regionAt(at.x, at.z)?.id, def.tier, capFor(def.id, def.tier));
+  def.bossScript ? 1 : landScale(def.regions, realmAt(at.x, at.z)?.id, def.tier, capFor(def.id, def.tier));
 
 export const dreadOf = (def: EntityDef, land = 1): Dread => ({
   id: def.id,
@@ -154,7 +154,7 @@ export function spawnCreature(g: Game, id: string, at: Place, variant?: Variant,
   if (foe && g.player.cycle > 0) cd.bounty = Math.round(cd.bounty * foeBounty(g));
   const e = spawnCombatant(g, cd, at, foe ? 'enemy' : 'player');
   const br = g.ecs.c.brain.get(e);
-  if (br && def.fliesIn && !def.fliesIn.includes(regionAt(at.x, at.z)?.id ?? '')) br.hover = 0; // (2026-12-04) out of the air it flies in, it goes on the ground
+  if (br && def.fliesIn && !def.fliesIn.includes(realmAt(at.x, at.z)?.id ?? '')) br.hover = 0; // (2026-12-04) out of the air it flies in, it goes on the ground
   if (def.model?.posted) g.ecs.c.body.get(e)!.post = at.yaw; // (2026-12-14) held at its post: drawn and struck at the yaw it was set down at (hurtParts.ts, render/models/modelTrack.ts)
   if (foe) g.ecs.c.journey.set(e, home);
   g.ecs.c.dread.set(e, dreadOf(def, land));

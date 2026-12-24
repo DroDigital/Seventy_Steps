@@ -43,6 +43,28 @@ describe('arena collision', () => {
     expect(Math.hypot(q.x, q.z)).toBeCloseTo(ARENA.radius - 0.4);
   });
 
+  it('uses the displaced position for the next solid in the same step', () => {
+    const world = createArenaWorld();
+    world.colliders = [
+      { kind: 'box', min: v3(-5, 0, -5), max: v3(2, 2, 5) },
+      { kind: 'cylinder', x: 2.4, z: 0.3, y0: 0, y1: 2, radius: 0.6 },
+    ];
+    const p = v3(0, 0, 0);
+    resolveCapsule(world, p, 0.4, 1.8);
+    expect(p.x).toBeCloseTo(2.4);
+    expect(p.z).toBeCloseTo(-0.7);
+  });
+
+  it('keeps the padded corner of a rotated obstacle in a camera cast', () => {
+    const world = createArenaWorld();
+    world.colliders = [{ kind: 'obox', x: 0, z: 0, hx: 0.1, hz: 0.1, y0: 0, y1: 2, yaw: Math.PI / 4 }];
+    const a = v3(0.75, 1, -2), b = v3(0.75, 1, 2);
+    expect(raycast(world, a, b)).toBe(1);
+    expect(raycast(world, a, b, undefined, 0.5)).toBeLessThan(0.5);
+    world.off.add(world.colliders[0]);
+    expect(raycast(world, a, b, undefined, 0.5)).toBe(1);
+  });
+
   it('pillars block sight; a low wall does not hide a standing figure', () => {
     expect(hasLineOfSight(w, v3(-8, 1.6, 6), v3(-8, 1.35, -4))).toBe(false);
     expect(hasLineOfSight(w, v3(7, 1.6, 14), v3(7, 1.35, 8))).toBe(true); // over the 1.1 m wall
@@ -58,9 +80,10 @@ describe('third-person camera', () => {
     const rig = createCameraRig(0); // looks +z, so the boom reaches back toward -z
     const tune = CAMERA_MODES[rig.mode];
     stepCamera(rig, { ...still, pivot: v3(-8, 1.55, 3.5) }, w, 1 / 60); // pillar at (-8, 1), radius 0.8
-    const face = 1 + Math.sqrt(0.8 ** 2 - tune.shoulder ** 2); // where the boom, off to the right, meets it
-    const pulled = (3.5 - face) / Math.cos(tune.pitch) - CAMERA.margin;
-    expect(rig.dist).toBeCloseTo(pulled, 2);
+    const clearance = Math.hypot(rig.pos.x + 8, rig.pos.z - 1) - 0.8;
+    expect(clearance).toBeGreaterThanOrEqual(CAMERA.margin);
+    expect(clearance).toBeCloseTo(CAMERA.margin, 2);
+    const pulled = rig.dist;
     stepCamera(rig, { ...still, pivot: v3(0, 1.55, 10) }, w, 1 / 60);
     expect(rig.dist).toBeCloseTo(pulled + tune.easeOut / 60, 5);
   });

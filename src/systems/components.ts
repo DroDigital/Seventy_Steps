@@ -6,6 +6,7 @@ import type { V3, XZ } from '../core/geom';
 import type { Rng } from '../core/rng';
 import type { HiddenPieceDef, Place } from '../data/arena';
 import type { MoveSet } from '../data/moves';
+import type { SaltId } from '../data/salts';
 import type { BrainDef } from '../data/archetypes';
 import type { AssemblyRecipe, Squeeze, Tier } from '../data/schema';
 import type { DifficultyId, LevelId, UpgradeId } from '../data/tuning';
@@ -291,6 +292,8 @@ export interface Pilot {
   buffer: InputBuffer;
   dodgeHeld: number; // frames the dodge button has been down, -1 while up
   sprinting: boolean;
+  winded?: boolean; // a run emptied the bar: none again until it recovers (stamina.ts mayRun)
+  runLatched: boolean; // the run a hold set off goes on without holding (Settings › Play: "Run: hold / latch"; 2026-12-08)
   blockHeld: boolean;
   blockRaised: boolean; // block pressed since the last move began, and still held: it calls off an attack
   echoes: number; // carried currency
@@ -305,6 +308,9 @@ export interface Pilot {
   reagent: number; // West's Reagent: doses left...
   reagentMax: number; // ...and the most it holds (Silver Vials add to it)
   oil: number; // flasks of lamp oil to throw (round 12; bought from Dr. Morgan)
+  salts: Record<SaltId, number>; // papers of the salts that colour it (2026-12-23: salts.ts)...
+  salt: SaltId | null; // ...the one that is to go in the next flask (null: plain oil)...
+  flask: SaltId | null; // ...and the one in the flask last taken up to throw
   ammo: number; // rounds in the revolver's cylinder (round 22)...
   rounds: number; // ...and the spare rounds carried (gun.ts)
   gun: number; // levels of star-stones set into the revolver (gun.ts)

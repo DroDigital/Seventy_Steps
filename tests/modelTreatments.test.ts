@@ -14,8 +14,7 @@ import { BODY_MATTER } from '../src/data/bodyLight';
 import { getEntity } from '../src/data/registry';
 import { REGIONS } from '../src/data/regions';
 import { BODY_AIR } from '../src/data/fxTuning';
-import { SIM, WORLD } from '../src/data/tuning';
-import type { BloodMark, BloodPools } from '../src/render/bloodPools';
+import { SIM } from '../src/data/tuning';
 import { createBodyWeather } from '../src/render/bodyWeather';
 import { createCreatureAir } from '../src/render/creatureAir';
 import { createCreatureTracks } from '../src/render/creatureTracks';
@@ -25,9 +24,11 @@ import { layContacts, MODEL_STEPS } from '../src/render/models/modelSteps';
 import { artTexel, headAnchor, headOf } from '../src/render/models/modelWeather';
 import type { Particles, ParticleSpec } from '../src/render/particles';
 import { WAVER_GLSL, WADE_GLSL, BODY_MATTER_GLSL } from '../src/render/shaders/bodyMatter';
+import { RIPPLES } from '../src/render/seaRipples';
 import { SKIN_FRAG_APPLY, SKIN_VERT } from '../src/render/shaders/skin';
 import { SPRITE_FRAG } from '../src/render/shaders/sprite';
 import { WORLD_FRAG } from '../src/render/shaders/world';
+import { createWading, waterOver, type Wading } from '../src/render/wading';
 import { spawnCreature } from '../src/systems/creatures';
 import { createWorldGame } from '../src/systems/game';
 
@@ -78,48 +79,60 @@ function setup(texture: string) {
   };
   const puffs: ParticleSpec[] = [];
   const particles = { spawn: (p: ParticleSpec) => void puffs.push(p) } as unknown as Particles;
-  const rings: BloodMark[] = [];
-  const marks = { lay: (m: BloodMark) => void rings.push(m) } as unknown as BloodPools;
-  return { g, me, id, mats, at, puffs, particles, rings, marks };
+  return { g, me, id, mats, at, puffs, particles };
 }
 
 describe('a body drawn as its model, in the weather and the water', () => {
   it('the rain breaks on its own head', () => {
-    const { g, id, mats, at, puffs, particles, marks } = setup('grass');
+    const { g, id, mats, at, puffs, particles } = setup('grass');
     const me = g.ecs.c.transform.get(g.player.id)!.pos;
     at(me.x + 3, me.z, 0);
     const head = headOf(ghoul, mats)!;
     expect(headAnchor(ghoul)?.name).toBe('brow');
     expect(head.y).toBeGreaterThan(1.2); // (a hunched body's brow, well up)
     Object.assign(g.overworld!.weather, { kind: 'rain', amount: 1 });
-    const weather = createBodyWeather(g, particles, marks, (who) => (who === id ? { bottom: 0, top: 1.7 } : undefined), new Map([[id, 1.2]]), (who) => (who === id ? head : undefined));
+    const weather = createBodyWeather(g, particles, (who) => (who === id ? { bottom: 0, top: 1.7 } : undefined), new Map([[id, 1.2]]), (who) => (who === id ? head : undefined));
     for (let t = 0; t < 40; t += 0.05) weather.update(t, { x: me.x, z: me.z }, false);
     expect(puffs.length).toBeGreaterThan(10);
     for (const p of puffs) expect(Math.hypot(p.x - head.x, p.z - head.z, p.y - head.y - 0.05), 'on its head, not a billboard\'s top').toBeLessThanOrEqual(0.121);
   });
 
-  it('rings the sea where each hand or foot comes down in it, and leaves none from its middle as the picture does', () => {
-    const { g, id, mats, at, particles, rings, marks } = setup('grass');
-    let sea: { x: number; z: number } | null = null;
-    for (let x = -4000; x < 4000 && !sea; x += 97) if (g.world.ground(x, -3000) < WORLD.seaLevel - 0.6) sea = { x, z: -3000 };
+  it('rings the water where a hand or a foot of its own comes down in it, and not by the ground its middle covers, as the picture does', () => {
+    const { g, id, mats, at } = setup('grass');
+    const depth = (x: number, z: number): number => (waterOver(g, x, z) ?? -Infinity) - g.world.ground(x, z);
+    let sea: { x: number; z: number } | null = null; // the shallows nearest the start, wide enough to walk in
+    for (let r = 40; r < 3000 && !sea; r += 20) {
+      for (let a = 0; a < 24 && !sea; a++) {
+        const [x, z] = [257 + Math.cos((a * Math.PI) / 12) * r, 225 + Math.sin((a * Math.PI) / 12) * r];
+        if ([0, 0.8, 1.6, 2.4].every((d) => depth(x, z + d) > 0.3 && depth(x, z + d) < 1.2)) sea = { x, z };
+      }
+    }
     expect(sea).not.toBeNull();
-    const weather = createBodyWeather(g, particles, marks, (who) => (who === id ? { bottom: 0, top: 1.7 } : undefined), new Map([[id, 1.2]]), () => undefined);
+    for (const q of RIPPLES.value) q.set(0, 0, -100, 0);
+    const rings = (): THREE.Vector4[] => RIPPLES.value.filter((q) => q.w > 0).sort((a, b) => a.z - b.z);
+    const eye = { ...sea!, y: 0 };
+    /** Walks two seconds at a metre a second. */
+    const walk = (wading: Wading): void => {
+      for (let t = 0; t < 2; t += 0.05) {
+        at(sea!.x, sea!.z + t, 1);
+        wading.update(eye, t, t);
+      }
+    };
+    const wading = createWading(g);
     MODEL_STEPS.own.add(id);
-    at(sea!.x, sea!.z, 1.1);
-    for (let t = 0; t < 2; t += 0.05) weather.update(t, sea!, false);
-    expect(rings, 'none by its middle').toEqual([]);
+    walk(wading);
+    expect(rings(), 'as it is first seen there, a faint one; none by its middle as it goes').toHaveLength(1);
     layContacts(ghoul, ['palmL', 'hoofR'], mats, { id, yaw: 0, scale: 1, time: 2.05 });
-    weather.update(2.05, sea!, false);
-    expect(rings).toHaveLength(2);
+    wading.update(eye, 2.05, 2.05);
+    expect(rings(), 'one for the hand and the foot that come down together').toHaveLength(2);
     const foot = { x: 0, y: 0, z: 0 };
     const hoof = ghoul.anchors.find((a) => a.name === 'hoofR')!;
     pointOn(mats, 0, hoof.bone, hoof.at, foot);
-    expect([rings[1].x, rings[1].z]).toEqual([foot.x, foot.z]);
-    expect(rings[1].y).toBeCloseTo(WORLD.seaLevel + 0.01, 6);
-    expect(rings[1].size).toBeCloseTo(BODY_MATTER.stepRing.across + BODY_MATTER.stepRing.by * 0.1, 6);
+    expect([rings()[1]!.x, rings()[1]!.y]).toEqual([foot.x, foot.z]); // (x, z, the time, its strength)
     MODEL_STEPS.own.delete(id);
-    for (let t = 3; t < 4; t += 0.05) weather.update(t, sea!, false);
-    expect(rings.length, 'its picture rings the water from its middle, as before').toBeGreaterThan(2);
+    for (const q of RIPPLES.value) q.set(0, 0, -100, 0);
+    walk(createWading(g));
+    expect(rings().length, 'its picture rings the water by the ground it covers').toBeGreaterThan(2);
   });
 
   it('raises its dust where it sets a hand or a foot down running hard, its prints there too: one contact, each reader once', () => {

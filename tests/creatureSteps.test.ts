@@ -82,7 +82,8 @@ describe('a creature footfall', () => {
     expect(treadOf(1, { ...on, surface: 'water', ground: 'water', fore: false }).set).toBe('stepWater');
     expect(treadOf(1, { ...on, surface: 'stone', ground: 'stone', fore: false }).set).toBe('stepStone');
     expect(treadOf(1, { ...on, surface: 'road', ground: 'road', fore: false }).set).toBe('stepRoad');
-    expect(treadOf(1, { ...on, surface: 'dirt', ground: 'snow', fore: false }).set).toBe('stepDirt');
+    expect(treadOf(1, { ...on, surface: 'dirt', ground: 'dirt', fore: false }).set).toBe('stepDirt');
+    expect(treadOf(1, { ...on, surface: 'dirt', ground: 'snow', fore: false }).set, 'a ground with a recording of its own (data/footSounds.ts OWN_STEPS)').toBe('stepSnow');
   });
 
   it("is the Black Man's click, whatever the ground: \"there was a clicking whenever he changed position\"", () => {

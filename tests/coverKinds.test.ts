@@ -56,7 +56,7 @@ describe('a region\'s own litter', () => {
   });
 
   for (const id of Object.keys(REGION_COVER)) {
-    it(`${id}: a chunk's cover is the same each time, and costs a fifth more than the ground's own, or a few hundred faces where that is little`, () => {
+    it(`${id}: a chunk's cover is the same each time, and is not the ground's own (2026-12-23: what it cost was held here too; nothing caps what is authored)`, () => {
       const { cx, cz } = chunkOf(id);
       const [a, b] = [tris(cx, cz), tris(cx, cz)];
       expect(a).toBe(b);
@@ -69,7 +69,6 @@ describe('a region\'s own litter', () => {
         (REGION_COVER as Record<string, unknown>)[id] = own;
       }
       expect(a).toBeGreaterThan(0);
-      expect(a).toBeLessThan(Math.max(plain * 1.25, plain + 240));
       expect(a).not.toBe(plain); // (and it is not the ground's own)
     });
   }

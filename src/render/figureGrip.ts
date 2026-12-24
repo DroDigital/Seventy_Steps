@@ -1,4 +1,4 @@
-/** Hand detail is additive. Equipment and all game-space markers stay on the original wrists. */
+/** The people's hands (the investigator's are playerHands.ts). Hand detail is additive. Equipment and all game-space markers stay on the original wrists. */
 import * as THREE from 'three';
 import type { Figure } from './figures';
 import type { FigureSkin } from './figureSkin';
@@ -6,6 +6,7 @@ import type { ModelBone } from './models/modelFormat';
 
 type Rig = Omit<FigureSkin, 'mesh' | 'own'>;
 const STRIDE = 17;
+
 const fingers = ['index', 'middle', 'ring', 'little', 'thumb'];
 
 export interface HandPose {
@@ -29,8 +30,8 @@ export function restHands(f: Figure) {
 }
 
 /** See tools/people/hands.py. Never apply a rig to the wrong generation of mesh weights. */
-export function validGloves(extra: readonly ModelBone[], rig: Rig, player: boolean): boolean {
-  if (extra.length !== STRIDE * 2 + (player ? 11 : 0)) return false;
+export function validGloves(extra: readonly ModelBone[], rig: Rig): boolean {
+  if (extra.length !== STRIDE * 2) return false;
   let i = 0;
   const check = (name: string, parent: number) => {
     const joint = extra[i++];
@@ -52,20 +53,10 @@ export function validGloves(extra: readonly ModelBone[], rig: Rig, player: boole
       }
     }
   }
-  if (player) {
-    if (!check('spine', rig.names.indexOf('torso'))) return false;
-    for (const [k, side] of ['R', 'L'].entries()) {
-      if (!check('clavicle' + side, rig.names.indexOf('torso'))) return false;
-      for (const face of ['Front', 'Back']) {
-        const name = 'coat' + face + side;
-        if (!check(name, rig.names.indexOf('skirt' + k)) || !check(name + 'Hem', rig.bones.length + i - 1)) return false;
-      }
-    }
-  }
   return true;
 }
 
-export function gloveRig(f: Figure, rig: Rig, extra: readonly ModelBone[], landmarks?: number[][]): Rig {
+export function gloveRig(f: Figure, rig: Rig, extra: readonly ModelBone[], landmarks: number[][]): Rig {
   const bones = [...rig.bones],
     inverseBind = [...rig.inverseBind];
   const names = [...rig.names];
@@ -81,41 +72,27 @@ export function gloveRig(f: Figure, rig: Rig, extra: readonly ModelBone[], landm
     return bone;
   });
   const control = (side: number): HandPose => {
-    const rest = new THREE.Vector3().fromArray(landmarks![side]).multiplyScalar(0.001);
+    const rest = new THREE.Vector3().fromArray(landmarks[side]).multiplyScalar(0.001);
     return { rest, contact: rest.clone(), turn: new THREE.Quaternion(), curl: -0.48, point: 0 };
   };
-  const hands = landmarks ? { R: control(0), L: control(1) } : undefined;
-  const props = Object.values(f.props ?? {});
+  const hands = { R: control(0), L: control(1) };
   const identity = new THREE.Quaternion();
-  function apply(offset: number, sign: number, hand: HandPose | undefined, amount: number) {
+  function apply(offset: number, sign: number, hand: HandPose, amount: number) {
     const forearm = joints[offset],
       palm = joints[offset + 1],
       thumb = joints[offset + 2];
-    if (hand) {
-      // The Studio fists are already curled. Relax the empty hand, flatten for paper
-      // and bring the thumb across the fingertips around a narrow object.
-      palm.quaternion.copy(hand.turn);
-      thumb.rotation.set(-0.19 * amount, -sign * 0.16 * amount, 0.12 * sign * amount);
-      for (let i = 0; i < 12; i++) {
-        const joint = joints[offset + 3 + i];
-        const point = Math.max(0, 1 - i / 3) * hand.point;
-        const bend = amount * (0.87 + 0.04 * Math.floor(i / 3)) - point;
-        joint.rotation.set(-[0.24, 0.29, 0.15][i % 3] * bend, sign * 0.08 * bend, sign * 0.06 * bend);
-      }
-      joints[offset + 15].rotation.x = 0.18 * amount;
-      joints[offset + 16].rotation.x = 0.13 * amount;
-    } else {
-      // The investigator starts with an open glove. Cup the palm before closing the
-      // four chains. The book, reagent, flask and the cane have different widths.
-      palm.rotation.set(0.065 * (1 - amount), sign * 0.085 * amount, sign * 0.035 * amount);
-      thumb.rotation.set(0.21 * amount, sign * 0.12 * amount, 0);
-      for (let i = 0; i < 12; i++) {
-        const grip = amount * (0.96 + 0.015 * Math.floor(i / 3));
-        joints[offset + 3 + i].rotation.y = -sign * grip * [1.23, 1.24, 0.79][i % 3];
-      }
-      joints[offset + 15].rotation.x = 0.65 * amount;
-      joints[offset + 16].rotation.x = 0.47 * amount;
+    // The Studio fists are already curled. Relax the empty hand, flatten for paper
+    // and bring the thumb across the fingertips around a narrow object.
+    palm.quaternion.copy(hand.turn);
+    thumb.rotation.set(-0.19 * amount, -sign * 0.16 * amount, 0.12 * sign * amount);
+    for (let i = 0; i < 12; i++) {
+      const joint = joints[offset + 3 + i];
+      const point = Math.max(0, 1 - i / 3) * hand.point;
+      const bend = amount * (0.87 + 0.04 * Math.floor(i / 3)) - point;
+      joint.rotation.set(-[0.24, 0.29, 0.15][i % 3] * bend, sign * 0.08 * bend, sign * 0.06 * bend);
     }
+    joints[offset + 15].rotation.x = 0.18 * amount;
+    joints[offset + 16].rotation.x = 0.13 * amount;
     // Distribute pronation over the sleeve, independently of wrist flexion.
     const wrist = sign < 0 ? f.handR : f.handL;
     forearm.quaternion.copy(wrist.quaternion).multiply(palm.quaternion);
@@ -124,26 +101,8 @@ export function gloveRig(f: Figure, rig: Rig, extra: readonly ModelBone[], landm
     palm.updateMatrixWorld(true);
   }
   const grip = () => {
-    if (hands) {
-      apply(0, -1, hands.R, hands.R.curl);
-      apply(STRIDE, 1, hands.L, hands.L.curl);
-    } else {
-      const r = f.arms!.cane.visible ? 0.92 : 1;
-      const l = f.props!.book.visible
-        ? 0.47
-        : f.gun?.visible || f.props!.powder.visible
-          ? 0.81
-          : f.props!.syringe.visible
-            ? 1.04
-            : props.some((m) => m.visible)
-              ? 0.98
-              : 0.36;
-      apply(0, -1, undefined, r);
-      const frame = f.skin?.release;
-      const release =
-        frame === undefined ? l : 0.98 - 0.86 * THREE.MathUtils.smoothstep(frame, -2, 2) + 0.24 * THREE.MathUtils.smoothstep(frame, 3, 12);
-      apply(STRIDE, 1, undefined, release);
-    }
+    apply(0, -1, hands.R, hands.R.curl);
+    apply(STRIDE, 1, hands.L, hands.L.curl);
   };
   grip();
   return { ...rig, names, bones, inverseBind, blends, grip, hands };

@@ -3,7 +3,8 @@
 // measured: the loudness (LUFS, ungated, K-weighted) of each stretch and how far its momentary loudness strays, and over the long gallop
 // each band's share and how much its level moves (a steady noise barely does). Needs Playwright and `npx vite --port <port>`:
 //   node tools/ride_ab.mjs <out dir> [port=5190] [case ...]
-// A case is <mount>-<ground>[-amb][-bed][-wet]: chariot or car; dirt, road, stone or water; -amb lays Arkham's wind and crickets
+// A case is <mount>-<ground>[-amb][-bed][-code][-wet]: chariot or car; dirt, road, stone or water, or a ground by its own name (snow, sand,
+// mud, grass, leaves, gravel, slab, cobble); -code is what is heard before the recordings have loaded; -amb lays Arkham's wind and crickets
 // beside it on the bed bus (as the game does); -bed is the ride's beds alone; -wet a soaked ground. (No GL is used: the page is blank.)
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -31,8 +32,9 @@ const wav = (pcm) => {
 };
 const all = {};
 for (const name of cases) {
-  const [mount, ground, ...flags] = name.split('-');
-  const spec = { mount: mount === 'car' ? 'automobile' : 'grey', ground, amb: flags.includes('amb'), bed: flags.includes('bed'), wet: flags.includes('wet') ? 1 : 0 };
+  const [mount, kind, ...flags] = name.split('-');
+  const ground = ['dirt', 'road', 'stone', 'water'].includes(kind) ? kind : kind === 'slab' || kind === 'cobble' ? 'stone' : 'dirt';
+  const spec = { mount: mount === 'car' ? 'automobile' : 'grey', ground, kind, code: flags.includes('code'), amb: flags.includes('amb'), bed: flags.includes('bed'), wet: flags.includes('wet') ? 1 : 0 };
   const started = Date.now();
   const { stats, pcm } = await page.evaluate((s) => window.renderRide(s), spec);
   writeFileSync(`${out}/${name}.wav`, wav(Buffer.from(pcm, 'base64')));

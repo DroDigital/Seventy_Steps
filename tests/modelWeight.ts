@@ -5,9 +5,10 @@
  */
 
 import type { MoveDef } from '../src/data/moves';
-import { travelled, WEIGHT } from '../src/data/heft';
+import { WEIGHT } from '../src/data/heft';
 import type { CreatureModel, ModelClip } from '../src/render/models/modelFormat';
 import { boneMatrices, createPose, createScratch, pointOn, sampleClip } from '../src/render/models/modelPose';
+import { covered } from '../src/systems/travel';
 
 export const G = 9.81;
 const FALL = 0.1; // a drop of less than this share of its height is no fall
@@ -71,7 +72,7 @@ export function bulkPath(model: CreatureModel, bulk: Bulk, clip: ModelClip, scal
 export function carriedBy(move: MoveDef, f: number): number {
   const m = move.motion;
   if (!m || m.dir === 'input') return 0;
-  return m.distance * (m.dir === 'back' ? -1 : 1) * travelled((f - m.window[0]) / (m.window[1] - m.window[0]), m.rise, m.brake);
+  return m.distance * (m.dir === 'back' ? -1 : 1) * covered((f - m.window[0]) / (m.window[1] - m.window[0]), m.ease);
 }
 
 /** The fastest that all but `rest` of the body's bulk goes, over the ground, at any one frame of a move, m/s. */

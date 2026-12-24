@@ -10,12 +10,13 @@ import { BLAST } from '../../data/groundSkin';
 const f = (v: number): string => v.toFixed(4);
 
 export const BLAST_GLSL = /* glsl */ `
+uniform int uBlastCount;
 uniform vec4 uBlasts[${BLAST.slots}]; // each: x, z, when it went off (the shaders' clock), how strong (0: none)
 
 // How strongly the fronts move what stands at p at the time now: xy the push away from their hearts, z its strength.
 vec3 blastAt(vec2 p, float now) {
   vec3 o = vec3(0.0);
-  for (int i = 0; i < ${BLAST.slots}; i++) {
+  for (int i = 0; i < uBlastCount; i++) {
     vec4 b = uBlasts[i];
     if (b.w <= 0.0) continue;
     float front = (now - b.z) * ${f(BLAST.speed)};
@@ -32,7 +33,7 @@ vec3 blastAt(vec2 p, float now) {
 // The share of the low mist the waves leave at p (1: all of it; more where it is heaped at a front).
 float blastMist(vec2 p, float now) {
   float m = 1.0;
-  for (int i = 0; i < ${BLAST.slots}; i++) {
+  for (int i = 0; i < uBlastCount; i++) {
     vec4 b = uBlasts[i];
     if (b.w <= 0.0) continue;
     float age = now - b.z;
@@ -49,13 +50,13 @@ float blastMist(vec2 p, float now) {
 }
 `;
 
-/** The world shader's bending (inside its SWAY block, after the wind and the bodies): `wp` the vertex, `aSway` its sway. */
+/** The world shader's bending (inside its `swayed`, after the wind and the bodies): `wp` the point, `sway` its lean. */
 export const BLAST_BEND_GLSL = /* glsl */ `
   vec3 blast = blastAt(wp.xz, uTime);
   if (blast.z > 0.001) { // round 116: a blast's front bends what sways away from its heart as it passes, and lays the grass down for the moment
-    vec2 bend = blast.xy * aSway * ${f(BLAST.bend)};
+    vec2 bend = blast.xy * sway * ${f(BLAST.bend)};
     float bent = length(bend);
     wp.xz += bend * min(1.0, ${f(BLAST.most)} / max(bent, 1e-4));
-    if (aSway > 0.002 && aSway < 0.12) wp.y -= aSway * 6.25 * ${f(BLAST.flatten)} * min(blast.z, 1.0);
+    if (sway > 0.002 && sway < 0.12) wp.y -= sway * 6.25 * ${f(BLAST.flatten)} * min(blast.z, 1.0);
   }
 `;

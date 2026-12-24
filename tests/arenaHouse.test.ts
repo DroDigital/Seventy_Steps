@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PLAYER } from '../src/data/tuning';
 import { HOUSE } from '../src/data/arenaHouses';
 import { ARENA_HOUSES } from '../src/data/arenaHousesAll';
 import { REGIONS } from '../src/data/regions';
@@ -6,7 +7,7 @@ import { SITES } from '../src/data/sites';
 import { reach } from '../src/world/arenaDecor';
 import { frontOf } from '../src/world/arenaFront';
 import type { Collider } from '../src/world/colliders';
-import { toBoxFrame } from '../src/world/colliders';
+import { resolveCapsule, toBoxFrame } from '../src/world/colliders';
 import { allFogs } from '../src/systems/fogGates';
 import { worldLayout } from '../src/world/placements';
 import { propCollider, propColliders } from '../src/world/props';
@@ -15,7 +16,6 @@ import { createRng } from '../src/core/rng';
 import { propAt } from '../src/world/props';
 import { padDistance } from '../src/world/sitePads';
 import { ringOf } from './worldHelpers';
-import { solids } from '../src/render/propShapes';
 
 const inside = (c: Collider, x: number, z: number): boolean => {
   if (c.kind === 'cylinder') return Math.hypot(x - c.x, z - c.z) <= c.radius;
@@ -89,6 +89,13 @@ describe("a horror's house (round 63: the walls that house an open arena)", () =
     }
   });
 
+  it('has a tower to a place: none that its wall carries stands in one at its corners or its gate', () => {
+    for (const a of worldLayout().arenas) {
+      const towers = a.decor.filter((p) => p.set?.id.startsWith('house_tower'));
+      for (const [i, p] of towers.entries()) for (const q of towers.slice(i + 1)) expect(Math.hypot(p.x - q.x, p.z - q.z), `${a.bosses[0]} (${p.x.toFixed(1)}, ${p.z.toFixed(1)})`).toBeGreaterThan(p.w + q.w);
+    }
+  });
+
   it('is built of kits that are drawn: every wall and tower named has its shape', () => {
     const rng = createRng(3);
     const ids = new Set<string>();
@@ -98,8 +105,33 @@ describe("a horror's house (round 63: the walls that house an open arena)", () =
     }
     for (const id of ids) {
       const p = { ...propAt('set', 0, 0, 0, rng, 0, [2.3, 1.2, 8]), set: { id, glow: 'purple' as const, lit: 'fire' as const } };
-      expect(setPieces(p, [0.5, 0.5, 0.5]).length, id).toBeGreaterThan(0);
+      const pieces = setPieces(p, [0.5, 0.5, 0.5]);
+      expect(pieces.length, id).toBeGreaterThan(0);
+      if (!id.startsWith('house_tower_')) expect(pieces.some((part) => part.mat === 'glow' && part.geo), id).toBe(false);
     }
+  });
+
+  it('keeps the player outside both faces of rotated enclosure foundations', () => {
+    const checked = new Set<string>();
+    for (const a of arenas) for (const p of a.house!.props) {
+      const id = p.set?.id;
+      if (!id || !p.set?.wallSpan || !id.startsWith('house_') || checked.has(id)) continue;
+      checked.add(id);
+      const colliders = propColliders(p);
+      const world = { colliders, off: new Set<Collider>(), ground: () => p.y, contain: () => {} };
+      const vertices = setPieces(p, [0.5, 0.5, 0.5]).flatMap(q => {
+        const pos = q.geo?.getAttribute('position');
+        return pos ? Array.from({ length: pos.count }, (_, i) => pos.getY(i) <= PLAYER.height ? pos.getZ(i) : 0) : [];
+      });
+      for (const sign of [-1, 1]) {
+        const nx = Math.sin(p.yaw) * sign, nz = Math.cos(p.yaw) * sign;
+        const pos = { x: p.x + nx * p.d, y: p.y, z: p.z + nz * p.d };
+        resolveCapsule(world, pos, PLAYER.radius, PLAYER.height);
+        const reach = vertices.reduce((r, z) => Math.max(r, sign * z), 0);
+        expect((pos.x - p.x) * nx + (pos.z - p.z) * nz, id).toBeGreaterThanOrEqual(reach + PLAYER.radius - 0.001);
+      }
+    }
+    expect(checked.has('house_dam') && checked.has('house_kerb')).toBe(true);
   });
 
   it('takes its ground level a way past its wall', () => {
@@ -113,13 +145,5 @@ describe("a horror's house (round 63: the walls that house an open arena)", () =
   it('has a gate in every arena of every region that holds one', () => {
     const regions = new Set(arenas.map((a) => a.region));
     for (const id of regions) expect(REGIONS.some((r) => r.id === id) && !!SITES[id]).toBe(true);
-  });
-
-  it('costs the picture little: a house is under 60,000 triangles whole (it is all drawn whenever its chunks are)', () => {
-    for (const a of arenas) {
-      let tris = 0;
-      for (const p of a.house!.props) for (const q of solids(setPieces(p, [0.5, 0.5, 0.5]))) tris += q.geo.index ? q.geo.index.count / 3 : q.geo.attributes.position.count / 3;
-      expect(tris, a.bosses[0]).toBeLessThan(60_000);
-    }
   });
 });

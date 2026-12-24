@@ -1,41 +1,36 @@
 /**
  * The companion's figure (2026-11-30, local co-op): the investigator's own, every part and clip of it, in a coat of another cloth, so the
  * two are told apart at a glance in the dark: what is dark on the investigator is a weathered sea-grey on the companion, lifted toward
- * bone, and the light (the face, the hands, the brass) is left as it is. No colour is added: the world's rule that colour means
- * something is wrong holds for it too.
+ * bone, and what has a colour of its own (the face, the leather, the scarf, the brass) is left as it is (2026-12-23: it was told by
+ * brightness alone, and the whole of them was washed grey). No colour is added: the world's rule that colour means something is
+ * wrong holds for it too.
  */
 
 import * as THREE from 'three';
+import { tintFittedPage } from './figureModels';
 import type { Figure } from './figures';
 import { investigator } from './investigator';
 import { BASE, mixRgb, type Rgb } from './palette';
 
 const CLOTH: Rgb = mixRgb(BASE.seaGrey, BASE.bone, 0.5);
 const SHARE = 0.72; // how far the darkest of the coat is taken toward the cloth (less the lighter a colour already is)
+const FOLDS = [0.46, 2.1] as const; // how light the cloth is where the coat was black, and how much lighter for the coat's own light
+const OWN = [0.2, 0.42] as const; // from how much colour a thing begins to keep it, and keeps the whole (the coat has 0.04, the hat 0.29, the trousers 0.35, skin and leather 0.45 and more)
 
 /** One vertex colour of the investigator's turned to the companion's. */
 export function companionTint(c: Rgb): Rgb {
   const lum = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
-  const k = SHARE * Math.max(0, 1 - lum / 0.6);
-  return mixRgb(c, CLOTH, k);
+  const most = Math.max(...c);
+  const k = SHARE * Math.max(0, 1 - lum / 0.6) * (1 - THREE.MathUtils.smoothstep(most && 1 - Math.min(...c) / most, OWN[0], OWN[1]));
+  const own = FOLDS[0] + FOLDS[1] * lum; // the coat's own folds, seams and wear, kept in the paler cloth
+  return mixRgb(c, [CLOTH[0] * own, CLOTH[1] * own, CLOTH[2] * own], k);
 }
 
 export function companionFigure(): Figure {
   const f = investigator();
-  if (f.skin?.fitted) {
-    // All three levels share the companion's map. Leave the local investigator's source bytes alone.
-    const texture = (f.skin.mesh.material as THREE.ShaderMaterial).uniforms.uMap.value as THREE.DataTexture;
-    const rgba = new Uint8Array(texture.image.data as Uint8Array);
-    for (let i = 0; i < rgba.length; i += 4) {
-      const col = companionTint([rgba[i] / 255, rgba[i + 1] / 255, rgba[i + 2] / 255]);
-      for (let k = 0; k < 3; k++) rgba[i + k] = Math.round(col[k] * 255);
-    }
-    texture.image.data = rgba;
-    texture.needsUpdate = true;
-  }
+  const fitted = tintFittedPage(f.skin, companionTint);
   f.root.traverse((o) => {
-    if (!(o instanceof THREE.Mesh)) return;
-    if (f.skin?.fitted && o.material === f.skin.mesh.material) return;
+    if (!(o instanceof THREE.Mesh) || o.material === fitted) return;
     const geo = (o.geometry as THREE.BufferGeometry).clone(); // (the investigator's parts may be shared: playerParts.ts)
     const colour = geo.getAttribute('color') as THREE.BufferAttribute | undefined;
     if (colour) {

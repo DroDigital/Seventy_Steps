@@ -200,7 +200,7 @@ export interface AssemblyRecipe {
   glow?: Glow;
 }
 
-/** A creature's 3D model (docs/CREATURE_MODELS.md): the baked asset drawn when models are on, beside the `sprite` or `assembly` the game draws until the switch flips. Its size and capsule are still the sprite's or the assembly's (data/bodies.ts). */
+/** A creature's 3D model (docs/CREATURE_MODELS.md): the baked asset the game draws (2026-12-24: every one is approved), beside the `sprite` or `assembly` it draws with `?models=off` or where the file cannot be read. Its size and capsule are still the sprite's or the assembly's (data/bodies.ts). */
 export interface ModelRecipe {
   asset: string; // the file under public/creatures/models, without its extension: the roster id of the creature it was made for (a variant's own body: `<id>_eldritch` or `<id>_boss`, data/modelAssets.ts)
   skin?: string; // which of its texture sets a variant wears (`eldritch`); the base's by default

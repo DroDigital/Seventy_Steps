@@ -2,12 +2,12 @@
  * Beams (render only; redesigned in round 51): a sweeping beam while it sweeps, and the flash of a
  * horror's beam as it fires, as camera-facing ribbons along their segments. Each is two ribbons: a wide
  * aura that crawls and breathes, and the beam itself with a hot core that holds steady in the horror's
- * own light (`attackLook` `beamLook`); energy runs out along it from its source, and its edge is ragged. Hypnos's is
- * a still shaft with no aura, and falls on his own head before he looses it from his brow (`BEAM_FALLS`, `source`);
- * Nodens's leaves his palm in three flat ribbons (`BEAM_FROM`); a Great One's is a look, and comes down
- * out of its eyes on to the line it sweeps (`BEAM_GAZES`, `looking`). The ends' flares and the scorch it
- * draws on the ground are `attackFx`'s. Dithered, self-lit. Driven by the sweeping moves and the Shot
- * event. Read-only on the simulation.
+ * own light (`attackLook` `beamLook`); energy runs out along it from its source, and its edge is ragged (2026-12-22:
+ * an alchemist's is a jet of real fire about a thread of it: render/fireJet.ts). Hypnos's is a still shaft with no
+ * aura, and falls on his own head before he looses it from his brow (`BEAM_FALLS`, `source`); Nodens's leaves his
+ * palm in three flat ribbons (`BEAM_FROM`); a Great One's is a look, and comes down out of its eyes on to the line it
+ * sweeps (`BEAM_GAZES`, `looking`). The ends' flares and the scorch it draws on the ground are `attackFx`'s. Dithered,
+ * self-lit. Driven by the sweeping moves and the Shot event. Read-only on the simulation.
  */
 
 import * as THREE from 'three';
@@ -20,6 +20,8 @@ import { creatureOf } from '../systems/creatures';
 import { beamLine } from '../systems/strikes';
 import { beamLook } from './attackLook';
 import { FEEL } from './feel';
+import { fireJet } from './fireJet';
+import { hueOf } from './flameRamp';
 import { flashLight } from './flashLights';
 import { gazeAt, landsOf, type PointOf } from './gazes';
 import { flicker } from './lightning';
@@ -37,6 +39,8 @@ const MOUTH = { width: 0.3, opens: 2.4, steps: 4, below: 0.1, ahead: 0.14 }; // 
 const SHOT = { wide: 1.5, shaft: 0.75 }; // how wide a fired beam is drawn: most of it a glow that falls away, but a shaft's is all light, so it is as wide as what it strikes
 const FALL = { opens: 12, closes: 8, light: 1.3, reach: 0.95, before: 0.4 }; // the light that falls on its caster: frames to open and to close, and the lamp that lights the head alone (its strength, its range, how far before the head it hangs, metres)
 const LOOK = { eye: 0.12, wide: 0.55, light: 0.62 }; // a look's rays: metres across at the eyes and where they come down, and their share of the beam's light
+const FLAME = BEAM_PATTERNS.indexOf('flame'); // the alchemists': a jet of fire (2026-12-22: render/fireJet.ts)...
+const EMBER = 0.4; // ...about a thread of this share of the ribbon's width, which says where it hurts
 const SCREEN = 0.012; // the least width of a beam, as a share of its distance: it keeps its width on the screen far off, as a bolt of lightning does
 
 export interface Beams {
@@ -301,10 +305,10 @@ export function createBeams(scene: THREE.Scene, g: Game, head: PointOf = () => u
         const into = Math.min(1, (a.frame + alpha - sw.window[0]) / 6); // it opens over a tenth of a second, from a thread to its width
         for (let arm = 0; arm < (sw.arms ?? 1); arm++) {
           const { from, to } = beamLine(g, id, sw, a.frame + alpha, arm);
-          const pat = patternOf(id);
-          const look = beamLook(g, id);
+          const [pat, look] = [patternOf(id), beamLook(g, id)];
+          if (pat === FLAME) fireJet(from, to, { width: (sw.width + 0.7) * (0.35 + 0.65 * into), lift: 0, hue: hueOf(look.line), seed: id + arm * 0.37 });
           const out = looking(id, source(id, from, to, pat), to, look, flicker * into);
-          leaving(out, to, seen(from, to, (1.05 * sw.width + 0.6) * (0.35 + 0.65 * into)), look, flicker, 0.4, 0.12, pat);
+          leaving(out, to, seen(from, to, (1.05 * sw.width + 0.6) * (0.35 + 0.65 * into) * (pat === FLAME ? EMBER : 1)), look, flicker, 0.4, 0.12, pat);
         }
       }
       for (let i = flashes.length - 1; i >= 0; i--) {
@@ -317,7 +321,8 @@ export function createBeams(scene: THREE.Scene, g: Game, head: PointOf = () => u
         const thin = t < HOLD ? 0 : (t - HOLD) / (1 - HOLD); // full, then thinning to a thread as it fades
         const wide = f.pat === SHAFT ? SHOT.shaft : SHOT.wide;
         const from = mouth(f.id) ?? f.from; // (it stays in the hand it leaves, as that is driven back)
-        leaving(from, f.to, seen(from, f.to, wide * (1 - thin) + 0.18), { line: f.color, core: f.core }, 1 - thin * thin, 0.4, 0.14, f.pat);
+        if (f.pat === FLAME) fireJet(from, f.to, { width: 1.4 * (1 - 0.7 * thin), lift: 0.35, hue: hueOf(f.color), gain: 1 - 0.6 * thin, seed: f.at });
+        leaving(from, f.to, seen(from, f.to, (wide * (1 - thin) + 0.18) * (f.pat === FLAME ? EMBER : 1)), { line: f.color, core: f.core }, 1 - thin * thin, 0.4, 0.14, f.pat);
       }
       for (let i = bolts.length - 1; i >= 0; i--) {
         const b = bolts[i]!;

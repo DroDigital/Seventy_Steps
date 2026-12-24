@@ -35,7 +35,7 @@ export function rotunda(k: Kit): void {
   ringBeam(k, 8, 12, 8.2, 1.1, 1.3, { glow: k.spec.glow });
   k.built('work_dome', 0, 0, [8.7, 8.7, 4.6], { y: 9.3, walk: true, v: 3 });
   k.built('hexped', -1.5, 0, [1.5, 1.5, 1.7], { y: 1, round: true });
-  k.built('work_colossus', -1.5, 0, [0.9, 0.9, 4.6], { y: 2.9, v: 1, walk: true, face: 0 });
+  k.built('work_colossus', -1.5, 0, [0.9, 0.9, 4.6], { y: 2.76, v: 1, walk: true, face: 0 });
   for (const s of [-1, 1]) brazier(k, 13.6, s * 3.6);
   k.chest(1.8, 0);
   postRing(k, 6, 5, [0, 0], 30);
@@ -45,7 +45,7 @@ export function rotunda(k: Kit): void {
 export function campanile(k: Kit): void {
   k.radius = 16;
   k.ground = paving('cobble', COBBLE, { heart: 0.4 });
-  for (const deg of [0, 90, 180, 270]) arch(k, Math.cos((deg * Math.PI) / 180) * 3.6, Math.sin((deg * Math.PI) / 180) * 3.6, deg, 8.4, 7.4, 1.3, { stuff: 'brick' });
+  for (const deg of [0, 90, 180, 270]) arch(k, Math.cos((deg * Math.PI) / 180) * 3.6, Math.sin((deg * Math.PI) / 180) * 3.6, deg, 8.4, 7.4, 1.3, { stuff: 'brick', pier: 'left' }); // (2026-12-22: a pier to a corner: two stood in one place)
   k.built('work_belfry', 0, 0, [4.2, 4.2, 22], { y: 7.4, walk: true, stuff: 'brick', v: 0 });
   roundWall(k, 12.5, 16, 1.5, 0.5, { stuff: 'brick', skip: [0, 8] });
   for (const s of [-1, 1]) k.prop('lamp', 13.5, s * 4.8);
@@ -117,7 +117,7 @@ export function abbey(k: Kit): void {
   k.radius = 22;
   k.ground = paving('slab', COBBLE, { gain: 1.05 });
   for (const s of [-1, 1]) {
-    row([8.2, s * 5.2], [-10.2, s * 5.2], 5, (a, c) => arch(k, a, c, 90, 4.8, 9.5, 1.2));
+    row([8.1, s * 5.2], [-10.2, s * 5.2], 5, (a, c) => arch(k, a, c, 90, 4.8, 9.5, 1.2));
     k.wall('work_wall', [10.6, s * 9.4], [-12.6, s * 9.4], 5.5, 0.9, { v: 4 });
   }
   k.walls('work_wall', [[-12.6, 9.4], [-12.6, -9.4]], 12, 1.1, { v: 2 });

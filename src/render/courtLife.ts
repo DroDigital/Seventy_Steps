@@ -10,61 +10,28 @@ import type { V3 } from '../core/geom';
 import type { Game } from '../systems/components';
 import type { Living } from '../world/enclosure';
 import { worldLayout } from '../world/placements';
+import { roomEmits } from '../world/roomAir';
+import { surface } from '../world/terrain';
 import type { Rgb } from './palette';
 import type { Particles } from './particles';
-import { poolMesh } from './poolMesh';
-import { createWorldMaterial } from './worldMaterial';
+import { poolMesh, riverMesh, type River } from './poolMesh';
 
 const NEAR = 120; // metres past a court's far side that its life is drawn
-const WATER: Rgb = [0.15, 0.2, 0.26]; // black water, a little cold, and paler than the dark about it: it has to be seen from the ford
-const FOAM: Rgb = [0.52, 0.58, 0.62]; // the pale of its edges, where it frets against the kerbs
 const MIST: Rgb = [0.52, 0.58, 0.68];
 const DUST: Rgb = [0.68, 0.68, 0.72];
 const SPEED = 0.9; // m/s: how fast the mists slide along the river, and the water's flow in the same sense
 const EMIT_REACH = 70; // metres from a place's source that it lets go (round 71)
-const CELL = 1.5; // metres: the mesh's cells, small enough that the lantern's pool shows on it
 
 export interface CourtLife {
   update(camera: V3, time: number, hidden: boolean): void;
 }
 
-type River = Extract<Living, { kind: 'river' }>;
 type Spill = Extract<Living, { kind: 'spill' }>;
 type Emitter = Extract<Living, { kind: 'emit' }>;
 
-/** The river's water: an annulus between `inner` and `outer`, a sheet at `level` under the land, left open at the ford (its kerbs), the texture running round it. */
-function riverMesh(r: River): THREE.Mesh {
-  const rings = Math.max(2, Math.ceil((r.outer - r.inner) / CELL));
-  const mid = (r.inner + r.outer) / 2;
-  const open = Math.asin(Math.min(0.95, r.ford / 2 / mid)); // the angle the ford takes out of it, at its middle
-  const [from, span] = [Math.atan2(r.front.z, r.front.x) + open, Math.PI * 2 - 2 * open];
-  const around = Math.max(8, Math.ceil((span * mid) / CELL));
-  const [pos, uv, col, index] = [new Float32Array((rings + 1) * (around + 1) * 3), new Float32Array((rings + 1) * (around + 1) * 2), new Float32Array((rings + 1) * (around + 1) * 3), [] as number[]];
-  for (let j = 0; j <= rings; j++) {
-    for (let i = 0; i <= around; i++) {
-      const [rad, th] = [r.inner + ((r.outer - r.inner) * j) / rings, from + (span * i) / around];
-      const k = j * (around + 1) + i;
-      pos.set([r.x + Math.cos(th) * rad, r.y - r.level, r.z + Math.sin(th) * rad], k * 3);
-      uv.set([(i / around) * (span * mid) / 6, (j / rings) * ((r.outer - r.inner) / 6)], k * 2); // 6 m to the texture's repeat, u along the current
-      const edge = Math.max(0, 1 - Math.min(j, rings - j) / 1.5) * (0.65 + 0.35 * Math.sin(i * 0.9 + j * 1.7)); // foam at either bank, broken along its length
-      const streak = 0.85 + 0.15 * Math.sin(i * 0.37 + (j % 3) * 2.1); // and the current's own streaks across the middle
-      for (let c = 0; c < 3; c++) col[k * 3 + c] = WATER[c]! * streak * (1 - edge) + FOAM[c]! * edge;
-      if (i < around && j < rings) index.push(k, k + around + 1, k + 1, k + 1, k + around + 1, k + around + 2);
-    }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  geo.setIndex(index);
-  const mesh = new THREE.Mesh(geo, createWorldMaterial({ texture: 'water', uvScroll: [SPEED / 6, 0], emissive: 0.32, vertexColors: true }));
-  mesh.frustumCulled = false;
-  mesh.name = 'river';
-  return mesh;
-}
-
 export function createCourtLife(scene: THREE.Scene, g: Game, particles: Particles): CourtLife {
   const lives = worldLayout().arenas.flatMap((a) => (a.house?.living ?? []).map((l) => ({ l, reach: l.kind === 'emit' ? (l.reach ?? EMIT_REACH) + (l.r ?? Math.hypot((l.to?.x ?? l.x) - l.x, (l.to?.z ?? l.z) - l.z) / 2) : Math.hypot(a.house!.rect.x1 - a.house!.rect.x0, a.house!.rect.z1 - a.house!.rect.z0) / 2 + NEAR, mesh: null as THREE.Mesh | null, owed: 0, last: -1 })));
+  for (const d of worldLayout().dungeons) for (const l of roomEmits(d.layout)) lives.push({ l, reach: (l.reach ?? EMIT_REACH) + (l.r ?? Math.hypot((l.to?.x ?? l.x) - l.x, (l.to?.z ?? l.z) - l.z) / 2), mesh: null, owed: 0, last: -1 }); // 2026-12-12: the air of the dungeons' rooms (world/roomAir.ts)
   const ground = (x: number, z: number, fallback: number): number => particles.ground?.(x, z) ?? fallback;
   const rand = (lo: number, hi: number): number => lo + (hi - lo) * Math.random();
 
@@ -104,7 +71,7 @@ export function createCourtLife(scene: THREE.Scene, g: Game, particles: Particle
       const dir = Math.random() * Math.PI * 2;
       const [dx, dz] = [Math.cos(dir) * (e.drift ?? 0) * Math.random(), Math.sin(dir) * (e.drift ?? 0) * Math.random()];
       particles.spawn({
-        x, y: ground(x, z, 0) + rand(e.y[0], e.y[1]), z, vx: dx + (e.flow?.x ?? 0), vy: e.rise ?? 0, vz: dz + (e.flow?.z ?? 0), life: rand(e.life[0], e.life[1]), size: rand(e.size[0], e.size[1]), grow: e.grow,
+        x, y: (e.base ?? ground(x, z, 0)) + rand(e.y[0], e.y[1]), z, vx: dx + (e.flow?.x ?? 0), vy: e.rise ?? 0, vz: dz + (e.flow?.z ?? 0), life: rand(e.life[0], e.life[1]), size: rand(e.size[0], e.size[1]), grow: e.grow,
         color: [e.colour[0], e.colour[1], e.colour[2]], ...(e.end && { colorEnd: [e.end[0], e.end[1], e.end[2]] as [number, number, number] }), alpha: e.alpha, gravity: e.gravity, drag: e.drag, shape: e.shape ?? 'wisp', glow: e.glow, spin: e.spin, hold: e.hold,
       });
     }
@@ -115,7 +82,7 @@ export function createCourtLife(scene: THREE.Scene, g: Game, particles: Particle
       for (const c of lives) {
         const near = !hidden && Math.hypot(camera.x - c.l.x, camera.z - c.l.z) < c.reach;
         if (c.l.kind === 'river' || c.l.kind === 'pool') {
-          if (near && !c.mesh) scene.add((c.mesh = c.l.kind === 'river' ? riverMesh(c.l) : poolMesh(c.l)));
+          if (near && !c.mesh) scene.add((c.mesh = c.l.kind === 'river' ? riverMesh(c.l, surface) : poolMesh(c.l, surface)));
           if (!near && c.mesh) {
             scene.remove(c.mesh);
             c.mesh.geometry.dispose();

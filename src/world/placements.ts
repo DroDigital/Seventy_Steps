@@ -11,6 +11,7 @@ import type { HiddenPieceDef, Place } from '../data/arena';
 import type { AirSpec, CandleLook, GroundSpec } from '../data/arenaSets';
 import { leafPlaces, planCourt, type Court } from './discoveryPlan';
 import { DUNGEONS, type Dir } from '../data/dungeons';
+import { GATE_FRAME, GATE_SOLID } from '../data/gateFrames';
 import { REGIONS } from '../data/regions';
 import { DREAM_DESCENT, SITES } from '../data/sites';
 import { GUN, WORLD } from '../data/tuning';
@@ -21,6 +22,7 @@ import type { Prop } from './props';
 import { applySpawn, editInPlace, siteAt, siteFace } from './edits/editApply';
 import { colliderBounds, type Collider } from './colliders';
 import { layoutDungeon, type DungeonLayout } from './dungeonKit';
+import { hillOutside } from './hillOutside';
 import { doorwayClear, dungeonParts, partCollider, windowClear, type Part } from './dungeonParts';
 import { shortcutsOf, type ShortcutPlace } from './shortcutPlan';
 import { landHeight } from './land';
@@ -93,7 +95,7 @@ export interface SpawnPoint {
   region: string;
   at: Place;
   unique: boolean; // bosses and optional bosses stay slain
-  arena?: { x: number; z: number; radius: number }; // a boss's: its ring of stones or its room
+  arena?: { x: number; z: number; radius: number; gap?: (p: XZ) => number }; // a boss's: its ring, and the walls of its court or its room (systems/fightTypes.ts `ArenaCircle`)
   lurk?: boolean; // round 127: it lies in wait, hidden, until it springs (systems/ambush.ts)
 }
 
@@ -103,6 +105,7 @@ export interface Dungeon {
   layout: DungeonLayout;
   parts: Part[];
   decor: Prop[]; // its boss rooms' hearts and braziers (arenaDecor.ts; round 13)
+  outside: Prop[]; // what stands on its hill and about its foot (hillOutside.ts; 2026-12-23)
 }
 
 export interface ChunkStatics {
@@ -183,7 +186,10 @@ function build(): WorldLayout {
     const f = DIRS[face];
     w.gates.push({ id, name, to, region, x, z, y, face, arrive: { x: x + f.x * WORLD.gateArrive, z: z + f.z * WORLD.gateArrive, yaw: yawOfDir(face) } });
     const s = side(face);
-    for (const k of [-1.9, 1.9]) collide({ kind: 'box', min: { x: x + s.x * k - 0.25, y: y - 0.3, z: z + s.z * k - 0.25 }, max: { x: x + s.x * k + 0.25, y: y + 3.8, z: z + s.z * k + 0.25 } });
+    for (const [a0, a1, o0, o1] of GATE_SOLID[GATE_FRAME[id] ?? 'miskatonic']) for (const k of [-1, 1]) { // its frame, to either side of the way through
+      const [xs, zs] = [[a0, a1].flatMap((a) => [o0, o1].map((o) => x + s.x * k * a + f.x * o)), [a0, a1].flatMap((a) => [o0, o1].map((o) => z + s.z * k * a + f.z * o))];
+      collide({ kind: 'box', min: { x: Math.min(...xs), y: y - 0.3, z: Math.min(...zs) }, max: { x: Math.max(...xs), y: y + 3.8, z: Math.max(...zs) }, stands: true });
+    }
   };
 
   for (const region of REGIONS) {
@@ -250,7 +256,8 @@ function build(): WorldLayout {
       w.errors.push(...layout.errors.map((e) => `dungeon ${def.id}: ${e}`));
       if (def.region !== region.id) w.errors.push(`dungeon ${def.id}: placed in ${region.id} but belongs to ${def.region}`);
       const decor: Prop[] = [];
-      w.dungeons.push({ layout, parts, decor });
+      const outside = hillOutside(layout, region);
+      w.dungeons.push({ layout, parts, decor, outside });
       for (const o of layout.doors) doorways.push(doorwayClear(o));
       for (const o of layout.windows) doorways.push(windowClear(o)); // (round 127: nothing is set before a window)
       w.shortcuts.push(...shortcutsOf(layout)); // round 127
@@ -261,7 +268,9 @@ function build(): WorldLayout {
       const [caches, boxed] = [echoCaches(def), roundCaches(def)];
       for (const r of layout.rooms) decor.push(...furnish(w, region, def.id, r, sign, gate, spawn, parts, caches.get(r.def.id), boxed.get(r.def.id)));
       editInPlace(`dungeon:${def.id}`, decor); // (the world editor's edits: round 110)
-      for (const d of decor) propCollide(d, collide);
+      for (const d of decor) d.built = true; // (2026-12-22: on a floor, not in the ground: world/propDrop.ts)
+      for (const d of decor) propCollide(d, (c) => collide({ ...c, stands: true })); // (nothing stood in a room parts it from another)
+      for (const d of outside) propCollide(d, collide);
       const first = layout.rooms[0];
       const on = first && layout.rooms.find((r) => r.def.from === first.def.id); // the way on: a sealed entrance's own axis faced its back wall (round 12)
       if (def.id === DREAM_DESCENT && first) w.dream = { x: first.x, z: first.z, yaw: on ? yawOf(on.x - first.x, on.z - first.z) : yawOfDir(first.axis) };

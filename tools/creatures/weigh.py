@@ -132,7 +132,7 @@ def carried(move, frames):
     if not m or m['dir'] == 'input':
         return np.zeros(len(frames))
     a, b = m['window']
-    return m['distance'] * (-1 if m['dir'] == 'back' else 1) * share_of((np.asarray(frames, float) - a) / (b - a), m.get('rise', 0.0), m.get('brake', 0.0))
+    return m['distance'] * (-1 if m['dir'] == 'back' else 1) * share_of((np.asarray(frames, float) - a) / (b - a), *m.get('ease', (0.0, 0.0)))
 
 
 def speeds(points, bulk, q):
@@ -407,7 +407,8 @@ def as_played(body, name, row):
     if go and go['dir'] == 'facing':
         r = row.get('travel', {'lead': a - go['window'][0], 'trail': 0})
         go['window'] = [windup - r['lead'], windup + active + r['trail']]
-        go.update({k: r[k] for k in ('rise', 'brake') if k in r})
+        if 'rise' in r:
+            go['ease'] = [r['rise'], r['brake']]
     elif go and go['dir'] == 'back':
         go['window'] = [f - b + windup + active for f in go['window']]
     return move

@@ -37,6 +37,12 @@ export const CREATURE_FX = {
   stainFrom: 0.12, // the share of health lost before the first shows
 } as const;
 
+/** How much of a dying body has gone, `t` (0..1) through its death move: what the shader eats it by, and what a fire on it comes down with (render/bodyFire.ts). */
+export function dissolved(t: number): number {
+  const k = Math.min(1, Math.max(0, (t - CREATURE_FX.deathHold) / (0.97 - CREATURE_FX.deathHold)));
+  return k * k * (3 - 2 * k);
+}
+
 /**
  * A failing mind's small slips of a real creature (round 83: shaders/sprite.ts `mindSlip`; 2026-12-02, a body drawn as its model too:
  * shaders/skin.ts), by the mind's hold on what it sees (render/fx.ts `mind`): bands of its height slide aside a texel or two of the art it

@@ -12,6 +12,7 @@ import { LANDING, shakeOf, SPRAY, thrownBy, THROWN, WET } from '../data/landings
 import { WORLD } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { groundAt } from '../world/groundKind';
+import { inlandWater } from '../world/inlandWater';
 import { addWave } from './blastWaves';
 import { landReader, type ModelLanding } from './models/modelMarks';
 import type { Particles } from './particles';
@@ -67,7 +68,7 @@ export function createLandings(g: Game, particles: Particles, felt: (p: V3, stre
         const floor = g.world.ground(l.x, l.z);
         const ground = groundAt(g, l.x, floor, l.z);
         const out = 1.2 + 0.32 * Math.sqrt(9.8 * l.height) * l.hard; // m/s: as a thing that size throws
-        if (ground === 'water') splash(l, WORLD.seaLevel, out, n, time);
+        if (ground === 'water') splash(l, inlandWater(l.x, l.z) ?? WORLD.seaLevel, out, n, time);
         else earth(l, floor, ground, out, n);
         addWave(l, Math.min(1, LANDING.wave * l.height * l.hard), time);
       }

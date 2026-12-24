@@ -40,7 +40,7 @@ describe('why an Elder Sign is worth resting at', () => {
     const g = createWorldGame();
     const ow = g.overworld!;
     for (const [id, q] of Object.entries(QUESTS)) if (q.main && id !== 'silver_key') ow.quests.set(id, q.stages.length);
-    ow.quests.set('silver_key', 3);
+    ow.quests.set('silver_key', QUESTS.silver_key.stages.length - 1);
     ow.slain.add('boss:azathoth');
     const court = worldLayout().signs.find((s) => s.id === COURT_SIGN)!;
     teleport(g, { x: court.x + 3, z: court.z, yaw: 0 });

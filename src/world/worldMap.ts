@@ -51,17 +51,43 @@ export function rectDistance(r: Rect, x: number, z: number): number {
   return Math.hypot(dx, dz);
 }
 
-/** Metres from (x, z) to the nearest walkable chunk: 0 on land, at most one chunk's width. */
-export function voidDistance(x: number, z: number): number {
-  const cx = chunkOf(x);
-  const cz = chunkOf(z);
-  if (walkableChunk(cx, cz)) return 0;
-  let best = WORLD.chunk;
+/** The chunks about one, those side by side with it before those at its corners. */
+const ROUND = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const;
+
+/** The land chunk a chunk past the land's border goes on from; itself on land; null out at sea. */
+export function landChunk(cx: number, cz: number): readonly [cx: number, cz: number] | null {
+  if (walkableChunk(cx, cz)) return [cx, cz];
+  const by = ROUND.find(([dx, dz]) => walkableChunk(cx + dx, cz + dz));
+  return by ? [cx + by[0], cz + by[1]] : null;
+}
+
+/** The nearest point of the land to a point past its border, how far off it is, and whose land it is. */
+export interface Landfall extends XZ {
+  off: number;
+  region: RegionDef;
+}
+
+/** The land nearest (x, z): the point itself, 0 m off, on land; null a chunk's width or more from any. */
+export function nearestLand(x: number, z: number): Landfall | null {
+  const [cx, cz] = [chunkOf(x), chunkOf(z)];
+  const here = regionOfChunk(cx, cz);
+  if (here) return { x, z, off: 0, region: here };
+  let best: Landfall | null = null;
   for (let dx = -1; dx <= 1; dx++) {
-    for (let dz = -1; dz <= 1; dz++) if (walkableChunk(cx + dx, cz + dz)) best = Math.min(best, rectDistance(chunkRect(cx + dx, cz + dz), x, z));
+    for (let dz = -1; dz <= 1; dz++) {
+      const region = regionOfChunk(cx + dx, cz + dz);
+      if (!region) continue;
+      const r = chunkRect(cx + dx, cz + dz);
+      const [nx, nz] = [Math.min(r.x1, Math.max(r.x0, x)), Math.min(r.z1, Math.max(r.z0, z))];
+      const off = Math.hypot(x - nx, z - nz);
+      if (off < (best?.off ?? WORLD.chunk)) best = { x: nx, z: nz, off, region };
+    }
   }
   return best;
 }
+
+/** The realm a point is of, its coast with it (2026-12-22): past the border, the realm it goes on from; undefined out at sea. */
+export const realmAt = (x: number, z: number): RegionDef | undefined => regionAt(x, z) ?? nearestLand(x, z)?.region;
 
 /** Regions whose tiles lie within `margin` of the chunk (the ones whose terrain may blend into it). */
 export function regionsNearChunk(cx: number, cz: number, margin: number): RegionDef[] {

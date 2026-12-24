@@ -1,4 +1,4 @@
-"""Bake the Studio exports. See docs/FIGURE_MODELS.md."""
+"""Bake the townspeople's Studio exports. See docs/FIGURE_MODELS.md. (The investigator is made by tools/player/body/build.py.)"""
 import hashlib
 import json
 from pathlib import Path
@@ -23,23 +23,6 @@ DENSITY = {'head': 1.8, 'handR': 1.55, 'handL': 1.55}
 CAST = json.loads((HERE / 'sources.json').read_text())['cast']
 
 
-def skirts(p, t, center):
-    """Separate the two coat tails below the belt. Each seam vertex keeps its original material."""
-    middle = p[t].mean(1)
-    lower = middle[:, 1] < .463
-    right = (middle[:, 0] < center) & lower
-    def used(mask):
-        return np.bincount(t[mask].ravel(), minlength=len(p)) > 0
-    seam = used(right) & used(lower & ~right) & ~used(~lower)
-    ids = np.flatnonzero(seam)
-    copies = np.zeros(len(p), dtype=int)
-    copies[ids] = np.arange(len(ids)) + len(p)
-    side = np.where(used(right), -1, 1)
-    side[ids] = 1
-    return (np.vstack([p,p[ids]]), np.where(right[:,None] & seam[t],copies[t],t),
-            np.r_[side, -np.ones(len(ids))], np.r_[ids, copies[ids]])
-
-
 def yoke(pos, t, fit):
     """Fair out the fold at each armhole left by lowering the T pose. All joint positions stay fixed."""
     from scipy.sparse import coo_matrix
@@ -56,17 +39,7 @@ def yoke(pos, t, fit):
 
 
 def level(fit, p, t, corners):
-    side = None
-    if fit.player:
-        p, t, side, seam = skirts(p,t,fit.center)
-    pos, bi, bw = fit.place(p,side)
-    if fit.player:
-        # The decimator leaves a sawtooth along the split. Dress the exposed
-        # edges into a slight overlap below the belt, preserving the source UVs.
-        x, y, z = pos[seam].T
-        fold = ramp(.42, .53, y) * ramp(.875, .8, y) * ramp(.055, .115, abs(z))
-        pos[seam,0] -= fold * (.95*x + .009*side[seam])
-        pos[seam,2] += fold * .003 * np.sign(z) * side[seam]
+    pos, bi, bw = fit.place(p)
     yoke(pos,t,fit)
     ix, uv, tris = mo.split_corners(p, t, corners)
     ao = .62 + .38 * mo.occlusion(p*SCALE, mo.normals(p,t), t, rays=12, reach=.22)
@@ -76,8 +49,7 @@ def level(fit, p, t, corners):
 
 
 def bake(name, rig):
-    player = name == 'investigator'
-    limits = (8100, 4100, 1800) if player else (7200, 3500, 1600)
+    limits = (7200, 3500, 1600)
     if name == 'peaslee':  # the chair, table and open book share his 9,000-triangle allowance
         limits = (5350, 2650, 1200)
     assert limits[0] <= rig['triangles']
@@ -86,7 +58,7 @@ def bake(name, rig):
     if hashlib.sha256(path.read_bytes()).hexdigest() != CAST[name]['sha256']:
         raise ValueError(f'Check the Studio export for {source} before fitting')
     body = Source(path)
-    fit = Fit(rig, body.P, grip=.069 if source != name else .092, player=player)
+    fit = Fit(rig, body.P, grip=.069 if source != name else .092)
     p,t = body.welded()
     # The same 6 mm remesh and largest-component selection as Wilbur. Collapse in the T pose.
     p,t = largest_closed(p*SCALE,t,.006)
@@ -117,8 +89,7 @@ def bake(name, rig):
     meta = dict(id=name, plan='figure', height=box[4]-box[1], radius=.5, box=box, bones=fit.joints,
                 lods=[s7m.mesh_block(blob,l,box) for l in lods],
                 pages=[s7m.page_block(blob,'base',palette,texels)], clips=[])
-    if not player:
-        meta["eyes"] = EYES[name]
+    meta["eyes"] = EYES[name]
     DEST.mkdir(parents=True,exist_ok=True)
     (DEST / (name + '.s7m')).write_bytes(rig_hands(meta,blob,rig))
     print(name, [len(l['tris']) for l in lods], surf.stretch(), flush=True)

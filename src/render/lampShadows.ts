@@ -4,14 +4,17 @@
  * map budget, drawn from the flame toward the investigator (from a window outward and down), of the same solids the lantern's is
  * (render/colliderShadow.ts), and take what stands behind one of them out of that lamp's share of the
  * light (shaders/shadow.ts, `lampLit`). A lamp keeps its map while it is among the nearest, and
- * a new one's shadow comes in over a third of a second, so none pops. Render only.
+ * a new one's shadow comes in over a third of a second, so none pops. Each map is drawn every other frame
+ * (2026-12-08: they were all drawn every frame, though a lamp and what stands by it rarely move), the lens it was
+ * drawn through kept with it, so a map a frame old is still true of the ground. Render only.
  */
 
 import * as THREE from 'three';
 import type { V3 } from '../core/geom';
 import { LAMP_SHADOWS } from '../data/fxTuning';
 import { FAR_SIDE } from './lanternShadow';
-import { LANTERN_CASTER } from './colliderShadow';
+import type { Collider } from '../world/colliders';
+import { LANTERN_CASTER, reachAlong } from './colliderShadow';
 import { castSilhouettes } from './silhouetteCasters';
 import { worldUniforms } from './worldMaterial';
 
@@ -24,6 +27,8 @@ export interface Caster {
   key: string;
   /** A fixed direction relative to the source, for a window's outward projection; other lights follow the investigator. */
   aim?: V3;
+  /** The solids it burns within, if it does (worldLights.ts `LightSpot`): its map is drawn from beyond them, or it would be sealed in (2026-12-22). */
+  held?: readonly Collider[];
 }
 
 export interface LampShadows {
@@ -34,13 +39,15 @@ export interface LampShadows {
 }
 
 export function createLampShadows(): LampShadows {
-  const { count, size, fov, near, reach, strength, bias, offset, fade } = LAMP_SHADOWS;
+  const { count, size, fov, near, reach, strength, bias, offset, fade, every } = LAMP_SHADOWS;
+  const FAR = 12 + reach;
+  const ahead = new THREE.Vector3();
   const maps = Array.from({ length: count }, () => {
     const depth = new THREE.DepthTexture(size, size);
     return { target: new THREE.WebGLRenderTarget(size, size, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthBuffer: true, depthTexture: depth }), depth };
   });
   const lens = Array.from({ length: count }, () => {
-    const c = new THREE.PerspectiveCamera(fov, 1, near, 12 + reach);
+    const c = new THREE.PerspectiveCamera(fov, 1, near, FAR);
     c.layers.set(LANTERN_CASTER);
     return c;
   });
@@ -49,10 +56,11 @@ export function createLampShadows(): LampShadows {
     u.uLSMap.value[k] = m.depth;
     u.uLSView.value[k] = lens[k].matrixWorldInverse;
     u.uLSProj.value[k] = lens[k].projectionMatrix;
-    u.uLSInfo.value[k].set(near, 12 + reach, 1 / size, 0);
+    u.uLSInfo.value[k].set(near, FAR, 1 / size, 0);
   });
   u.uLSBias.value.set(strength, bias, offset, 0);
-  const held: ({ key: string; fade: number; at: THREE.Vector3; aim?: V3 } | null)[] = Array.from({ length: count }, () => null);
+  const held: ({ key: string; fade: number; at: THREE.Vector3; aim?: V3; within?: readonly Collider[]; fresh: boolean } | null)[] = Array.from({ length: count }, () => null);
+  let turn = 0; // frames drawn, to take the maps in turns
   const self: LampShadows = {
     enabled: false,
     update(casters, dt) {
@@ -69,7 +77,7 @@ export function createLampShadows(): LampShadows {
       for (const c of casters) {
         if (held.some((h) => h?.key === c.key)) continue;
         const free = held.indexOf(null);
-        if (free >= 0) held[free] = { key: c.key, fade: 0, at: new THREE.Vector3(c.x, c.y, c.z) };
+        if (free >= 0) held[free] = { key: c.key, fade: 0, at: new THREE.Vector3(c.x, c.y, c.z), fresh: true }; // drawn on its first frame, whatever the turn
       }
       held.forEach((h, k) => {
         const c = h && casters.find((x) => x.key === h.key);
@@ -80,6 +88,7 @@ export function createLampShadows(): LampShadows {
         h.fade = Math.min(1, h.fade + dt / fade);
         h.at.set(c.x, c.y, c.z);
         h.aim = c.aim;
+        h.within = c.held;
         slots[c.slot] = k;
         u.uLSInfo.value[k].w = h.fade;
       });
@@ -88,13 +97,27 @@ export function createLampShadows(): LampShadows {
       if (!self.enabled) return;
       const [was, material] = [renderer.getRenderTarget(), scene.overrideMaterial];
       scene.overrideMaterial = FAR_SIDE;
+      const frame = turn++;
       held.forEach((h, k) => {
         if (!h) return;
+        if (!h.fresh && (frame + k) % every !== 0) return; // its map was drawn a frame ago and still stands, with the lens it was drawn through
+        h.fresh = false;
         lens[k].position.copy(h.at);
         if (h.aim) lens[k].lookAt(h.at.x + h.aim.x, h.at.y + h.aim.y, h.at.z + h.aim.z);
         else lens[k].lookAt(toward.x, toward.y + 0.8, toward.z);
         lens[k].updateMatrixWorld(true);
+        const looks = lens[k].getWorldDirection(ahead);
+        const from = (h.within ?? []).reduce((r, c) => Math.max(r, reachAlong(c, h.at, looks) + 0.05), near);
+        if (from !== lens[k].near) {
+          lens[k].near = Math.min(from, FAR - 0.5);
+          lens[k].updateProjectionMatrix();
+          u.uLSInfo.value[k].x = lens[k].near;
+        }
         renderer.setRenderTarget(maps[k].target);
+        if (from > FAR * 0.8) { // (what holds it reaches as far as its light does: nothing beyond it is dark)
+          renderer.clear();
+          return;
+        }
         renderer.render(scene, lens[k]);
         castSilhouettes.draw(renderer, lens[k], { x: h.at.x, y: h.at.y, z: h.at.z, point: true }); // (round 94: the foes' own shapes, across the lamp)
       });

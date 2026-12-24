@@ -25,17 +25,8 @@ export interface Heft {
   travel?: Travel;
 }
 
-/** How a body is carried through its blow's lunge: from `lead` frames before it lands to `trail` after its active frames, over the first share of them (`rise`) getting up its speed and over the last (`brake`) losing it. */
+/** How a body is carried through its blow's lunge: from `lead` frames before it lands to `trail` after its active frames, over the first share of them (`rise`) getting up its speed and over the last (`brake`) losing it (systems/travel.ts). */
 export interface Travel { lead: number; trail: number; rise: number; brake: number }
-
-/** The share of its way a body has gone at `t` (0..1) of its travel: gathering speed, steady, then losing it. */
-export function travelled(t: number, rise = 0, brake = 0): number {
-  const u = Math.min(1, Math.max(0, t));
-  const whole = 1 - rise / 2 - brake / 2;
-  if (rise > 0 && u < rise) return (u * u) / (2 * rise) / whole;
-  if (brake > 0 && u > 1 - brake) return 1 - ((1 - u) * (1 - u)) / (2 * brake) / whole;
-  return (u - rise / 2) / whole;
-}
 
 /** The share of a turning rate a body of this height keeps: all of it under `WEIGHT.great`, less by the root of its size above (a colossus comes round slowly). */
 export const turnShare = (height: number): number => Math.min(1, Math.sqrt(WEIGHT.great / height));
