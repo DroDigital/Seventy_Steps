@@ -274,7 +274,7 @@ describe('the simulation reads the picture\'s clip and frame', () => {
     const p = { x: 40.3, y: 1.1, z: 40.5 };
     expect(capsuleGap2(g, e, p, p)).toEqual(capsuleGap2(g, e, p, p));
     const g2 = createGame();
-    for (const id of ['the_unnamable', 'colour_out_of_space', 'rat_swarm']) { // (every creature has a model since 2026-12-24, the tritons too, Phase 21a: these three keep the capsule, by plan or by name: data/hurt/policy.ts)
+    for (const id of ['colour_out_of_space', 'rat_swarm']) { // (they keep the capsule by their plan: every other creature has its model's shape since 2026-12-24, Phase 21)
       const foe = spawnCreature(g2, id, { x: 40, z: 40, yaw: 0 })!;
       const b = g2.ecs.c.body.get(foe)!;
       expect(partsNow(g2, foe), id).toBeNull();
