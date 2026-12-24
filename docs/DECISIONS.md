@@ -5722,3 +5722,40 @@ checked against the stories' texts at hplovecraft.com.
 - **She is solid to her rim** (`SOLID` in tests/hurtShapes.test.ts, with Hastur), now to a hand's breadth (0.15 m), and what stands over a
   colossus's capsule is no longer held to a sprite's frames, which it has not (tests/creatureModels.test.ts).
 - Her power is not changed; `docs/BALANCE.md` is not rewritten: the audit runs once after the list.
+
+### Phase 20c: the Ancient Ones and the Daemon Pipers, built (2026-12-24)
+
+- **The Ancient One's pieces come from two bodies and three parts**: the cloth of the second, the stone of the first, and a mitre, a fold and a sceptre
+  each made alone. No single picture gave both a stone with six sides and a cloth with nobody in it.
+- **The mitre's colour is the angle it is seen from** (`SIGHT`, data/creatureFx.ts; `SKIN_SIGHT`, shaders/skin.ts): "tall, uncertainly coloured mitres". Three tints
+  that meet along no line, mixed in the shader; its page is near grey, so that the light's colour is the only one it has of itself.
+- **Its cloth is painted darker than the sprite's and tones to the realm by a fifth** (`MODEL_TONE_SHARE` 0.2): by a lantern the sheet's bone-white burnt
+  out to paper. The Pipers' flesh has the same share, for the same reason by moon.
+- **Its cloth, hood, fold, hem and mitre are loose** (`LOOSE_PARTS`), and only the sceptre and the stone are held to the self-hit gate against each other: what
+  passes into a fold is lost in it (the author's rule of 2026-12-19). **All of the Pipers is loose**: they are one mass that has no two parts.
+- **The sceptre's sphere is 2.60/1.46 m, not the table's 2.95/1.11**: it reaches as far out (4.06 m), and in to the stone. One who stood against the stone was
+  inside of the blow and unhurt, and that is where its lesson says it falls. Its power is the table's.
+- **The stones that rise are a look of their marks** (`pedestal`, data/moves.ts; render/strikePedestals.ts), not a new kind of blow: 46/1/50 and three marks,
+  as accepted.
+- **The eight behind keep time with it only where its model is drawn** (`KEEPING_TIME`, render/models/modelSeated.ts): each is the same model, given the fought
+  one's blows, sway and sleep 0.24 s after the one before it, and the still figures of the place stand aside (`standsFor`). Wounds, staggers and its death
+  are its own alone. Where the sprite is drawn the place is as it was. Once it is dead they are found asleep.
+- **Their blows throw prisms and no longer chains** (attackSignatures.ts): nothing in the tale is chained, and their place is a ring of prisms.
+- **What leaves the Pipers' flutes is a tone**, a small pale ring (`tone`, shotForms.ts), and no longer a raft of reeds, which the tale has not.
+- **A limb that is led at both ends is carried round itself from frame to frame** (`steadylimbs.py`, `STEADY`): their five arms go from the mass to a flute that
+  moves, and aimed anew on each frame they turned over, up to 172 degrees from one to the next. No joint moves by it.
+- **An arm bows aside where its flute comes near** (`arm_line`): the flutes sway more than the paws can reach round.
+- **An arrival that rises from the floor or sits up is excused "begins as it is carried"** (`rises`, seams.py and tests/creatureModels.test.ts): it begins as a heap.
+- **New recordings, made with ElevenLabs** (public/audio/CREDITS.md): two flutes, a swallowed note, breath in a cracked tube, wet flesh shifted, a flute dropped;
+  a great deal of cloth, stone turned on stone. The bat and the gust go. Nobody has yet listened to them in play.
+- Their power is not changed; `docs/BALANCE.md` is not rewritten: the audit runs once after the list.
+
+- Found by the tests at the end of 20c, and how each was settled:
+  - The Ancient One has a `walk` and a `run` that are its sway on the spot, as the Whisperer and the Voice have: the player asks every model for
+    them, and this one's speed is nought. The Pipers got a `run` of their own (0.54 m a lobe, 64 frames round), not a borrowed walk.
+  - `by` may name a pair whose parts are called `_a` and `_b` (the Pipers' flutes), as it may one called `L` and `R` (`tests/creatureModels.test.ts`).
+    The pedestals are performed `by: 'stone'`, the name the model's part has.
+  - The Pipers' arrival takes twenty frames to have the whole body, not twelve: from a blow, a paw turned 21 degrees in a frame.
+  - `check.py` and `hitonly.py` give a clip's markers to `seams.faults`, so an arrival marked `rises` is excused there as it is in the build.
+  - The pedestals that rise are cut from the `rock` picture, one stone, not the `stone` one, whose courses made masonry of them, and are twice as light as
+    first made: by moon they were black boxes and their signs could not be seen.

@@ -660,3 +660,11 @@ New work adds its line here, not to CLAUDE.md.
 - 2026-12-24, Phase 20b, Shub-Niggurath: her model `tools/creatures/creatures/shub_niggurath*.py` (`_pieces` cuts what Tripo made, `_whole` lays it,
   `_rig`, `_pose` the bones and how the ropes, roots and legs are solved, `_weather` how a cloud moves, `_clips`, `_blows`, `_fall`, `_veil` her vapour,
   `_paint`), her fight tests/shubNiggurath.test.ts, her sheet `docs/creature_models/shub_niggurath.md`.
+- 2026-12-24, Phase 20c, the Ancient Ones and the Daemon Pipers: their models `tools/creatures/creatures/ancient_ones*.py` (`_rig`, `_pose` cloth, fold and
+  sceptre, `_rite` the sway every clip is laid on, `_clips`, `_blows`, `_fall`, `_veil` the light round its head, `_paint`) and `daemon_pipers*.py`
+  (`_rig` the arms led from shoulder to flute, `_pose`, `_tune` the two players' notes, `_clips`, `_blows`, `_fall`, `_paint`); shared by both:
+  `tools/creatures/shells.py` (a body of several generated pieces, each laid as a shell of its own), `acts.py` (a clip of a body that moves as one thing, each
+  part in its own time), `steadylimbs.py` (a limb led at both ends does not flip about itself); their fights tests/ancientOnes.test.ts, tests/daemonPipers.test.ts; their sheets in `docs/creature_models/`.
+- 2026-12-24, the eight behind the Ancient One: who does as a fought horror does, a little later, `data/keepingTime.ts`; `render/models/modelSeated.ts` (each seat's own
+  player, given the fought one's part late), the seats themselves `Enclosure.seats` (world/enclosure.ts, set in `places/ancients.ts`); the stones that come up
+  under its marks `render/strikePedestals.ts`.

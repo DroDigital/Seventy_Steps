@@ -119,3 +119,75 @@ Draft Tripo prompt for the Ancient Ones (nothing is generated until the author h
 > steps.
 >
 > Parts: one long thin stone sceptre, its head an intricate carving that suggests a different creature from each side.
+
+## Tripo
+
+Six generations, all settled. Text to model, family `hd`, `v3.5-20261108`, textured, none rigged. Each prompt was sent exactly as it
+stands here.
+
+**`s20-ancient-body-a2-20261224`**, **kept, the cloth**. Of the whole seated Shape only its cloth is worn; the hood, the hem and the panel in the hood are cut out of it. Task `01a2a6d2-ffcb-7bfa-8e59-bff84bce8269`, model `01a2a6d4-bdf1-78a1-aa52-735700321f9d`, GLB export `01a2a6d4-fa01-75e7-9dc3-b2b8d622d4a3`.
+
+> A tall seated Shape hidden completely under ONE HUGE HEAVY ANCIENT CLOTH, like a statue veiled under a sheet, sitting on top of a thick six-sided block of dark stone. Seen whole from the front. Nothing of whoever sits beneath is seen, only the cloth pushed up from below: the swell of a bowed head, broad sloping shoulders, and two knees too low and too wide apart. Over the head the cloth is folded forward into a deep wide cowl, and inside the cowl hangs a second flat cloth like a curtain with nobody behind it. The cloth is coarse, weathered, dark bone-grey, very heavy, and falls in many long deep folds over the knees and OVER THE EDGE OF THE STONE ON EVERY SIDE, down almost to the ground. At its right side ONE THICK FOLD OF THE CLOTH is raised forward and rolled round on itself into an empty upright loop. The stone is a squat thick hexagonal block of greenish-black rock, only a little wider than the Shape, cut with rows of worn unknown signs, its six corners showing between the hanging folds. Still, solemn, patient, not human. Realistic, dark fantasy.
+
+Negative: hands, fingers, arms, sleeves, feet, shoes, toes, legs, face, eyes, nose, mouth, beard, skull, hat, pointed hat, pointed hood, cone, crown, mitre, helmet, horns, staff, sceptre, stick, sword, book, belt, buttons, stole, scarf, monk, priest, wizard, man, woman, cross, christian symbols, gold, jewels, embroidery, wings, throne, chair, armrests, steps, stairs, round pedestal, square pedestal, chains, rope, armour, glow, candles, flowers, white, red, blue, torn holes, cartoon, cute, toy, chibi, ghost
+
+**`s20-ancient-body-a1-20261224`**, **kept, the stone**. Its cloth was a monk’s; its six-sided stone was the one that was asked for. Task `01a2a6ce-fb37-703d-9ae6-b4b0105ec8a5`, model `01a2a6d0-4286-7011-9a08-7afbc1138114`, GLB export `01a2a6d1-694c-7110-8c53-8c258818429f`.
+
+> A tall ancient cloaked figure SEATED on top of a low six-sided stone pedestal, figure and stone as one object, seen whole from the front, symmetrical, calm, upright. The whole body is swathed in one long heavy pale bone-grey cloth that falls in many deep long folds from the shoulders over the lap and the knees and down over the edge of the stone, hiding most of it. No hands and no feet are visible. A deep hood, and inside the hood only another hanging cloth, like a veil with nobody behind it. On top of the hood stands ONE VERY TALL NARROW POINTED MITRE, as tall as half the seated body, stiff, plain, slightly bent. At the figure's right side one thick fold of the cloth is raised forward and closed in a loop, as if gripping a staff that is not there. The pedestal is a low thick hexagonal block of dark greenish-black stone, wider than the figure, slightly irregular, its six flat sides cut deep with rows of worn unknown signs. Still, solemn, not quite human in its proportions. Realistic, dark fantasy.
+
+Negative: face, eyes, nose, mouth, beard, skull, hands, fingers, arms, feet, shoes, standing, legs, staff, sceptre, sword, book, cross, crucifix, christian symbols, gold, jewels, embroidery, crown, horns, wings, throne, chair back, armrests, steps, stairs, round pedestal, square pedestal, tall column, chains, rope, belt, armour, glow, fire, candles, flowers, red, blue, ragged, torn holes, cartoon, cute, toy, chibi, wizard hat, brim
+
+**`s20-ancient-mitre-a2-20261224`**, **kept, the mitre**. Task `01a2a6d5-de99-7cd0-adad-ba1bcddf0cfc`, model `01a2a6d6-cf5c-7115-8700-b957e63a77d8`, GLB export `01a2a6d7-a5bf-7dc4-99a5-5ce3d8967ba2`.
+
+> One single very tall narrow stone-like ceremonial headpiece, on its own, standing upright, a single isolated solid object, FOUR TIMES AS TALL AS IT IS WIDE, shaped like a tall closed flower bud or a folded pair of hands without fingers: narrow at the brow, swelling gently to its widest a third of the way up, then drawing in to a tall blunt top that is SPLIT BY ONE NARROW SHALLOW CLEFT into two rounded uneven horns, one a little higher than the other, both leaning slightly to one side. Its surface is ONE SMOOTH CONTINUOUS SHELL of something between old horn and polished dark stone, with a few long soft upright ridges flowing from the brow to the tips, and between them rows of small worn shallow unknown signs. Closed at the top, solid. Dark dull colours that melt into each other: grey-green, dusty violet, tarnished brown. Solemn, alien, older than mankind. Realistic, dark fantasy. No head, no base.
+
+Negative: bucket, barrel, basket, vase, pot, cup, open top, hollow top, wooden planks, staves, boards, wood, band, belt, hoop, ring, strap, rivets, head, face, eyes, hood, cloth, fabric, veil, white, cone, party hat, witch hat, wizard hat, brim, crown, spikes, tiara, cross, crucifix, christian symbols, gold, silver, jewels, gems, embroidery, tassels, ribbons, feathers, helmet, visor, metal, glow, stone base, pedestal, stand, mannequin, leaves, flower petals, cartoon, cute, toy
+
+**`s20-ancient-fold-a1-20261224`**, **kept, the fold that holds the sceptre**. Half of it is worn: the knot and what hangs from it. Task `01a2a6d6-f098-70bb-a9d4-4d348f7af100`, model `01a2a6d8-a814-74ce-a324-484d4f1af469`, GLB export `01a2a6d8-c8f7-76bb-8105-23e0d27caf06`.
+
+> One single long heavy HANGING FOLD OF COARSE OLD CLOTH on its own, a single isolated object, like the empty wide sleeve of a great robe stretched out level by nothing: from its broad open root at one end it reaches straight out sideways as a thick soft roll of cloth, sagging a little in the middle, and from the whole length of the roll a deep curtain of the same cloth hangs down in long heavy pleats, longest near the middle, ragged at the hem. At the far end the cloth is BUNCHED AND TWISTED TIGHT ON ITSELF INTO A THICK CLOSED KNOT OF FOLDS, like cloth gripped from inside, with nothing coming out of it. Dark bone-grey, weathered, dusty, very heavy, many deep creases. Solemn, ancient. Realistic, dark fantasy. No body, no base.
+
+Negative: hand, fingers, thumb, fist, glove, arm, wrist, skin, person, body, head, hood, whole robe, monk, wizard, hanger, pole, rod, stick, staff, rail, curtain rail, rope, cord, belt, cuff, buttons, embroidery, gold, trim, lace, fur, flag, banner, bag, scarf, white, red, blue, stone, base, pedestal, stand, mannequin, table, holes, cartoon, cute, toy
+
+**`s20-ancient-sceptre-a1-20261224`**, **kept, the sceptre**. Task `01a2a6ce-fef0-78bf-be79-0ccc570e0219`, model `01a2a6cf-991e-7484-a26b-66da4aa78720`, GLB export `01a2a6d0-3670-7198-8782-abbab0ab5e75`.
+
+> One single very long thin straight ancient stone sceptre, on its own, standing perfectly upright, twelve times as long as it is wide: a slender slightly uneven eight-sided shaft of dark grey-green worn stone with faint rings cut round it, a small plain knob at the lower end, and at the top one carved head twice as wide as the shaft and three times as tall as it is wide: a grotesque archaic knot of carving in which several unknown creatures are folded into each other, so that from every side it suggests a different animal, with deep hollows and blunt worn edges and no clear face. Extremely old, worn smooth by handling, from before mankind. Realistic, dark fantasy. No hand, no base.
+
+Negative: gold, silver, metal, jewels, gems, crystal, orb, ball, cross, crown, spear, blade, axe, mace spikes, skull, human face, human figure, dragon, snake wrapped round shaft, wings, wood, branch, rope, ribbon, feather, tassel, two staffs, hand, glow, stone base, pedestal, stand, ground, bent, curved, broken, cartoon, cute, toy
+
+**`s20-ancient-mitre-a1-20261224`**, **set aside**. It came as a bucket of staves, split down one side. Task `01a2a6d3-0370-7781-a2fc-4a03fcdac779`, model `01a2a6d4-9a3c-793d-a4b3-d23f5907f235`.
+
+> One single very tall stiff ancient ceremonial mitre, on its own, standing upright, a single isolated object, three times as tall as it is wide: SIX FLAT SIDES that swell out a little above the brow and then draw in, taller and taller, and at the top it is CLEFT IN TWO, like an old bishop's mitre seen from the side, into two blunt uneven horns, one higher than the other, leaning slightly. It is made of something between old horn, dark shell and lacquered stone, thick, heavy, its edges worn round, each side cut with a few long shallow upright grooves and worn unknown signs. A plain thick rim at the bottom, hollow underneath. Dark dull colours that run into each other without any line: grey-green, dusty violet, tarnished brown. From before mankind. Realistic, dark fantasy. No head, no base.
+
+Negative: head, face, eyes, hood, cloth, fabric, veil, white, cone, party hat, witch hat, wizard hat, brim, crown, spikes, tiara, christian cross, crucifix, symbols of christianity, gold, silver, jewels, gems, embroidery, tassels, ribbons, lappets, feathers, helmet, visor, metal, glow, stone base, pedestal, stand, mannequin, cartoon, cute, toy
+
+## Built (Phase 20c, 2026-12-24)
+
+Built and drawn under `?models` and `?spawn=ancient_ones`: 17,000 / 8,200 / 3,564 triangles, one page of 1024 px and a
+small one for its nimbus, 58 bones, 28 clips, 2.8 MB. Its pieces are Tripo’s, each made alone: the cloth of one seated
+body, the stone of another, a mitre, a fold and the sceptre. They are joined, weighted, painted and moved in this
+repository (`tools/creatures/creatures/ancient_ones*.py`), and the light behind the head is laid on there.
+
+- **Nobody is in it.** The hood is black to the back. The cloth sways as one hanging thing, from the seat up, and never
+  twice in one time; a blow goes into it, and the wave of it runs up to the mitre.
+- **The sceptre** is held by a fold of the sleeve and not by a hand. It nods with the rite, is let down on whoever stands
+  at the foot of the stone, and carries the light round from its right to behind its left.
+- **It never leaves its stone.** It is brought round on it. Its walk and run, which every model is asked for, are its
+  sway on the spot.
+- **From half its life** (`phase`) it sleeps: the mitre comes down before it, the light goes out, and the sceptre does the
+  rest. Every clip of that half is its own (`@1`).
+- **Stones of its line** rise through the floor where its marks burst, stand for most of a second and go down again
+  (`src/render/strikePedestals.ts`).
+- **The eight behind it** in the Pale Lattice are the same model on their own pedestals, and keep time with it, each a
+  quarter of a second after the one before (`src/data/keepingTime.ts`, `src/render/models/modelSeated.ts`). With the
+  models off they are the figures they were.
+- **It arrives** as a heap of cloth on the stone that is slowly drawn up; and it dies as that heap: there was nobody.
+
+Guard break and parried borrow the stagger. Its blows are in `src/data/bossMovesLast.ts`; its power is not changed.
+
+Looked at in the running game: the eight in the Pale Lattice; the one that ’Umr at-Tawil calls, beside him; and in the arena, by moon and by lantern, from every side,
+the arrival, the sceptre, the pedestals, the change and the death. **Not judged:** how it sounds (four new recordings,
+chosen by their lengths and levels, not by ear), its blows as a person fights them, the cost of nine of it on a real GPU, and its balance row, which `npm run audit` rewrites once after the list.
+
+![In the Pale Lattice, five of the eight behind it](ancient_ones_game.png)
+![The sceptre let down, by moon in the arena](ancient_ones_sceptre.png)

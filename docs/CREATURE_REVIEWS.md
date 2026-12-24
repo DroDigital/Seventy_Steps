@@ -5116,6 +5116,10 @@ the one thing added.
 | `ancients_pillar` · 0/1 | 50/1/40 · 7.58–33.35 | light 36.94 long | **Re-stage.** It is level and its lesson says that it “comes down”. In its sleep the `sceptre` dips toward you and the light goes straight out of it. New lesson. |
 | `ancients_pedestals` · 0/1 | 46/1/50 · 0–30.32 | 3 marks to 12.31, radius 1.60, 14 frames apart | **Re-stage.** Stone falls today, out of an open sky. In the tale the pedestals are what there is: six-sided pillars come up through the floor, and go back. New lesson. |
 
+**As built** (2026-12-24, Phase 20c): the table as accepted, but for the sceptre's sphere, 2.60/1.46 m: as far out as the table's, and in to the
+stone, where one who stood against it was inside of the blow and unhurt. Its health and poise are not changed; damage 86 to 87, so that its
+heaviest blow stays where it was.
+
 ## 79. The Daemon Pipers
 
 [Body and shots](creature_models/daemon_pipers.md) · phase two below 50% HP
@@ -5133,6 +5137,9 @@ They do not fight. They play, and “the aimless waves” do the rest. The secon
 | `pipers_chord_2` · link | none today | — | **New.** `flute_b` answers: 22/1/40, 5 bolts across 40°, in the gaps of the first, power 0.5. “two amorphous idiot flute-players”. |
 | `pipers_hush` · 0/1 | 18/1/30 · 5.31–39.79 | darkness, then `pipers_phrase` | **Keep.** Both `flutes` stop. It is the worst thing they do. |
 | `pipers_echo` · 0/1 | 44/1/46 · 3.98–19.89 | 2 bolts 90° apart, four glances off the walls | **Keep.** One from each: “aimless waves whose chance combining”. |
+
+**As built** (2026-12-24, Phase 20c): the table as accepted, to the frame. Their health, poise and damage are not changed. What leaves a flute is a
+small pale ring, a tone, and each leaves the flute that sounds it.
 
 ## 80. Yog-Sothoth
 
