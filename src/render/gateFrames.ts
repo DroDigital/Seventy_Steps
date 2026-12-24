@@ -13,14 +13,17 @@ const BUILD: Readonly<Record<GateFrame, (f: Frame) => void>> = {
   wood, ivory, onyx, void: voidFrame, storm, goat, crystal: crystalFrame, pipes, spheres, chaos,
 };
 
+const BUILDERS: ReadonlyMap<string, (f: Frame) => void> = new Map(Object.entries(BUILD)); // (asked by name, also from the worker's message: a map answers for no name but these)
 const built = new Map<GateFrame, FramePiece[]>();
 
 /** The frame's pieces (each a geometry of one texture and glow; shared, so not to be disposed by one gate). */
 export function gateFrame(theme: GateFrame): FramePiece[] {
   let pieces = built.get(theme);
   if (!pieces) {
+    const build = BUILDERS.get(theme);
+    if (typeof build !== 'function') throw new Error(`no gate frame '${String(theme)}'`);
     const f = new Frame();
-    BUILD[theme](f);
+    build(f);
     built.set(theme, (pieces = f.pieces()));
   }
   return pieces;
