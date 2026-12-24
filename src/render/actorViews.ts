@@ -248,7 +248,8 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       smokers.push({ bowl: f.pipe.getWorldPosition(new THREE.Vector3()), mouth: f.mouth.getWorldPosition(new THREE.Vector3()), out: beat.out * v.actK, draw: beat.draw * v.actK });
     }
     // 2026-12-23: down into the snow, to the bottom of the prints his boots press in it (snowPrints.ts); eased, off a floor and on
-    const sink = f.rig === 'humanoid' && !g.player.mount.active && Math.abs(tr.pos.y - g.world.ground(tr.pos.x, tr.pos.z)) < 0.05 ? sinkOf(g, tr.pos.x, tr.pos.z, speed) : 0;
+    const rides = aboard || (id === g.player.id && !!g.player.mount.active); // (they alone are out of it: whoever is on foot stands in it still)
+    const sink = f.rig === 'humanoid' && !rides && Math.abs(tr.pos.y - g.world.ground(tr.pos.x, tr.pos.z)) < 0.05 ? sinkOf(g, tr.pos.x, tr.pos.z, speed) : 0;
     v.sunk += (sink - v.sunk) * Math.min(1, dt * SNOW.boots.ease);
     f.root.position.y -= v.sunk;
     if (id === g.player.id && f.character === 'player') { // his weight as he goes: a start, a stop and a turn lean him, the shoulders follow the feet, no stride is the last one again (2026-11-28, gaitLife.ts)

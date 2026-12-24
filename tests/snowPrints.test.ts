@@ -2,10 +2,12 @@
  * 2026-12-23, snow that gives way: what presses it (render/snowPrints.ts), each thing in its own shape, only where snow lies, and none of it writing to the game; and the wind's
  * drifts over what no one has trodden (render/snowDrifts.ts), which must meet themselves at every edge and lean no way as a whole.
  */
+import * as THREE from 'three';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { REGIONS } from '../src/data/regions';
 import { SNOW } from '../src/data/snowTuning';
 import { drain } from '../src/core/slicer';
+import { createActorViews } from '../src/render/actorViews';
 import { snowClear, snowTick } from '../src/render/snow';
 import { driftSteps } from '../src/render/snowDrifts';
 import { snowField } from '../src/render/snowField';
@@ -41,6 +43,26 @@ describe('what presses the snow', () => {
     expect(sinkOf(g, x, z, 6), 'deeper at a run').toBeGreaterThan(sinkOf(g, x, z, 0));
     expect(sinkOf(g, x, z, 0)).toBeGreaterThan(0.04);
     for (const r of REGIONS) if (r.biome.texture === 'snow') expect((r.biome as { patch?: string }).patch, `${r.id}: snow and nothing between`).toBeUndefined();
+  });
+
+  it('lets down whoever stands on it, and lifts none but the one who rides out of it', () => {
+    const { g, x, z } = onSnow();
+    const other = [...g.ecs.c.npc.keys()][0]!;
+    for (const id of [...g.ecs.c.model.keys()]) if (id !== other && id !== g.player.id) g.ecs.c.model.delete(id);
+    const tr = g.ecs.c.transform.get(other)!;
+    tr.pos = { x: x + 3, y: g.world.ground(x + 3, z), z };
+    tr.prev = { ...tr.pos };
+    const views = createActorViews(new THREE.Scene(), g);
+    let time = 0;
+    const sunk = (id: number): number => {
+      for (let k = 0; k < 90; k++) views.update(1, (time += 1 / 60), false);
+      return g.ecs.c.transform.get(id)!.pos.y - new Map(views.figures()).get(id)!.root.position.y;
+    };
+    const depth = sinkOf(g, x + 3, z, 0);
+    expect(depth).toBeGreaterThan(0.04);
+    expect(sunk(other)).toBeCloseTo(depth, 3);
+    g.player.mount.active = 'grey';
+    expect(sunk(other), 'one on foot, while the investigator rides').toBeCloseTo(depth, 3);
   });
 
   it('a boot: as long and as broad as one, along the way it points, the toe as deep as it went', () => {

@@ -69,6 +69,31 @@ describe('the snow gives way', () => {
     expect(byte(calm, 0, 0, 0, 3)).toBe(0);
   });
 
+  it('fills in beside one who stands there pressing it picture after picture, in the texture too, and stays as trodden as its age says', () => {
+    const [f, alone] = [new SnowField(), new SnowField()];
+    for (const s of [f, alone]) {
+      s.begin();
+      s.recentre(0.5, 0.5);
+      s.press(round(0.3, 0.3, 0.12, 0.1));
+      laid(s);
+    }
+    for (let k = 0; k < 60 * 60; k++) { // a minute of it, ten times as fast as on a calm night
+      for (const s of [f, alone]) s.pass(1 / 60, 10);
+      f.press(round(1.1, 1.1, 0.12, 0.1)); // (in the same piece)
+      for (const s of [f, alone]) s.settle();
+    }
+    expect(alone.at(0.3, 0.3)).toBeLessThan(0.04);
+    expect(f.at(0.3, 0.3)).toBeCloseTo(alone.at(0.3, 0.3), 3);
+    expect(metres(byte(f, 0, 0.3, 0.3))).toBeCloseTo(alone.at(0.3, 0.3), 2);
+    expect(Math.abs(byte(f, 0, 0.3, 0.3, 1) - byte(alone, 0, 0.3, 0.3, 1))).toBeLessThanOrEqual(3);
+    expect(metres(byte(f, 0, 1.1, 1.1)), 'and under the one who stands there it is as deep as they stand').toBeGreaterThan(0.09);
+    const g = new SnowField(); // ten seconds of a calm night: hardly less trodden
+    g.begin();
+    g.recentre(0.5, 0.5);
+    for (let k = 0; k < 600; k++) (g.pass(1 / 60, 1), g.press(round(0.3, 0.3, 0.12, 0.1)), g.settle());
+    expect(byte(g, 0, 0.3, 0.3, 1)).toBeGreaterThan(235);
+  });
+
   it('is the same on both sides of the pieces it is kept in, and of nought', () => {
     const f = new SnowField();
     const side = F.tile * F.texel;

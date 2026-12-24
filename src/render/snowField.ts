@@ -123,7 +123,7 @@ export class SnowField {
     const key = keyOf(tx, tz);
     let p = this.pieces.get(key);
     if (p) {
-      this.age(p);
+      if (this.clock - p.at >= F.every) this.fillIn(p);
       return p;
     }
     if (this.pieces.size >= F.kept) this.pieces.delete(this.pieces.keys().next().value!);
@@ -158,6 +158,16 @@ export class SnowField {
       p.loose[i] = p.loose[i]! * soft;
     }
     return true;
+  }
+
+  /**
+   * A piece whose time has come brought up to the clock, all of it to be laid again; false: nothing is left in it. (Only when its time has come, also where it
+   * is pressed at every picture: aged a little each time, what is beside the boot of one who stands there was never laid again, and its bytes were rounded away.)
+   */
+  private fillIn(p: Piece): boolean {
+    const left = this.age(p);
+    this.mark(p, 0, 0, T - 1, T - 1);
+    return left;
   }
 
   private mark(p: Piece, x0: number, z0: number, x1: number, z1: number): void {
@@ -296,9 +306,7 @@ export class SnowField {
       const p = this.pieces.get(key);
       if (!p || this.clock - p.at < F.every) continue;
       looked++;
-      const left = this.age(p);
-      this.mark(p, 0, 0, T - 1, T - 1);
-      if (!left) this.pieces.delete(key);
+      if (!this.fillIn(p)) this.pieces.delete(key);
     }
     let n = 0;
     for (const [key, c] of this.changed) {
