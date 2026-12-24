@@ -155,8 +155,11 @@ water that everything trails in and the keeping of a blow to the fight’s own s
   over a hand’s breadth, and the scales thin upward one by one, Tripo’s own texels carried up over the hip. Its own fluke
   is kept and widened by a third; the part made for it is not used.
 - **His page is Tripo’s own textures**, baked (`tritons_paint.py`, `swim_page.py`): the brown man, the tail navy down its
-  back and paler down the front, the cream shell with its rose lip. The light painted into them is evened out, and the
-  tail held to steel and navy, which the game’s moon had made a loud blue. Only his eyes, a texel or two each, are drawn.
+  back and paler down the front, the cream shell with its rose lip. The light Tripo painted into them stays (the
+  author, 2026-12-24: “yes i want the after”): the wet white on his breastbone and shoulders, the sheen down the tail. Only a
+  patch so light that the moon burnt it white is let down, all together; the back of the tail and the fluke, near black as
+  generated, are raised off the black of the ground; and the tail is held to steel and navy, which the game’s moon had made
+  a loud blue. His eyes, a texel or two each, are drawn.
 - **How it moves.** One wave runs through the whole of him, breast to fluke. Tail, fluke and curls are springs in water,
   each coming late and swinging past. At rest he turns the conch over, listens to it, takes it to his lips, thinks
   better of it, and floats looking about him. The one-footed things of a walker (steps, prints, a skid) are none of his.
