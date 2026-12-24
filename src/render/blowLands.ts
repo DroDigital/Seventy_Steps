@@ -15,7 +15,7 @@ import { clipOf, clipTime, newPose, sampleClip } from './playerClips';
 import { bodyOf, newBody } from './playerRig';
 import { lineOf } from './weaponGround';
 
-/** What a figure's view keeps of the blow it draws: the simulation's frame of it the picture before, how many it has struck, the frame it was last drawn at since, and the one it lands at. */
+/** What a figure's view keeps of the blow it draws: the simulation's frame of it the picture before, how many it has struck, the frame it was last drawn at since, the one it lands at, and whether this picture went on toward that. */
 export interface Landing {
   move: string | null;
   frame: number;
@@ -23,21 +23,26 @@ export interface Landing {
   at: number;
   lands: number;
   time: number;
+  on: boolean;
 }
 
-export const newLanding = (): Landing => ({ move: null, frame: 0, struck: 0, at: 0, lands: 0, time: 0 });
+export const newLanding = (): Landing => ({ move: null, frame: 0, struck: 0, at: 0, lands: 0, time: 0, on: false });
 
 /** The frame of a move to draw, where `frame` is the simulation's: that, or in a blow that has landed the one it is seen to land at. */
 export function landing(l: Landing, g: Game, id: Entity, weapon: string, a: Actor, def: MoveDef, frame: number, time: number): number {
   const gone = Math.max(0, time - l.time) * SIM.hz;
   if (a.move !== l.move || frame < l.frame || !a.hits.size) l.struck = l.at = 0; // (another blow, or none struck yet)
-  [l.move, l.frame, l.time] = [a.move, frame, time];
+  [l.move, l.frame, l.time, l.on] = [a.move, frame, time, false];
   if (!def.hit || !a.hits.size) return frame;
   if (a.hits.size !== l.struck) {
     l.struck = a.hits.size;
     l.at = Math.max(l.at, frame);
     l.lands = a.hitstop > 0 ? landsAt(g, id, [...a.hits].at(-1)!, weapon, a.move!, def, l.at) : l.at; // (one who rolled through it stops nothing)
-  } else l.at = Math.min(l.lands, l.at + gone);
+  } else {
+    const was = l.at;
+    l.at = Math.min(l.lands, l.at + gone);
+    l.on = l.at > was && l.at > frame;
+  }
   return Math.max(frame, l.at);
 }
 

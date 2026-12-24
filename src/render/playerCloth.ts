@@ -4,7 +4,7 @@
  * is thrown out by a stride. Render only, and one for each figure: called once a frame, after he is posed, eased and placed.
  */
 import * as THREE from 'three';
-import { carryCoat, COAT, COLUMNS, createCoat, dropCoat, LEG, NODES, POINTS, stepCoat, type CoatFrame, type CoatSeat } from './coatCloth';
+import { BONES, carryCoat, COAT, COLUMNS, createCoat, dropCoat, LEG, NODES, POINTS, stepCoat, type CoatFrame, type CoatSeat } from './coatCloth';
 import type { Figure } from './figures';
 
 const { clamp, smoothstep } = THREE.MathUtils;
@@ -18,11 +18,19 @@ function integrate(s: Spring, torque: number, stiffness: number, damping: number
   if ((s.angle === min && s.speed < 0) || (s.angle === max && s.speed > 0)) s.speed = 0;
 }
 
-/** His legs as the cloth meets them: the joint each length begins and ends at, how far ahead of the bone the flesh lies there, and how thick. */
-const LEGS = (['R', 'L'] as const).flatMap((s) => [
-  { from: `leg${s}`, ahead0: 0.008, r0: 0.104, to: `knee${s}`, ahead1: 0.018, r1: 0.092 },
-  { from: `knee${s}`, ahead0: 0.018, r0: 0.092, to: `foot${s}`, ahead1: -0.004, r1: 0.066 },
-] as const);
+/**
+ * His legs as the cloth meets them: the joint each length begins and ends at, how far outward and ahead of the bone, by the first joint's own turn, the middle of what he wears on it lies
+ * at either end, and how thick that is. (His breeches blouse out over the knee, before it and on its outer side: 13 cm off the bone, and 6 behind it.)
+ */
+const LEGS = (['R', 'L'] as const).flatMap((s) => {
+  const out = s === 'R' ? -1 : 1;
+  return [
+    { from: `leg${s}`, at0: [0.006 * out, 0.008], r0: 0.1, to: `knee${s}`, at1: [0.026 * out, 0.05], r1: 0.092 },
+    { from: `knee${s}`, at0: [0.01 * out, 0.018], r0: 0.092, to: `foot${s}`, at1: [0, -0.004], r1: 0.066 },
+  ] as const;
+});
+/** ...and his hips, from side to side in their own frame: they turn within the coat as he strikes, and would come through it behind. */
+const HIPS = { x: 0.075, y: 0.02, z: 0.015, r: 0.08 };
 
 /** His coat as he sits. */
 const SAT = {
@@ -41,7 +49,7 @@ interface Weight { bone: string; long: number; wide: number; deep: number; stiff
 const WEIGHTS: readonly Weight[] = [
   { bone: 'satchel', long: 0.15, wide: 0.12, deep: 0.17, stiff: 6, aside: 60, damping: 4.6, out: 0.85, way: 0.22 },
   { bone: 'holster', long: 0.12, wide: 0.05, deep: 0.22, stiff: 95, aside: 230, damping: 10, out: 0.5, way: 0.12 },
-  { bone: 'flask', long: 0.13, wide: 0.05, deep: 0.2, stiff: 22, aside: 80, damping: 5, out: 0.65, way: 0.28 },
+  { bone: 'flask', long: 0.13, wide: 0.05, deep: 0.2, stiff: 22, aside: 80, damping: 5, out: 0.75, way: 0.28 },
 ];
 
 /** Something hung from a joint by its top, or set on one: it lags, swings and settles. `rest`: how it is turned there of itself. `loft`: how much of its weight and of the air it feels. */
@@ -56,15 +64,15 @@ interface Hung {
   lay(drive: THREE.Vector3, h: number): void;
 }
 
-/** One solver per actor. Call once after pose blending and placement, never per draw call. `floor`: what he sits on, when he does; `snow`: metres of it over the ground he stands on, whose face his skirts lie on. */
-export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, sheltered?: boolean, floor?: number, snow?: number) => void) | undefined {
+/** One solver per actor. Call once after pose blending and placement, never per draw call. `floor`: what he sits on, when he does; `snow`: metres of it over the ground he stands on, whose face his skirts lie on; `striking`: he is in a blow. */
+export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, sheltered?: boolean, floor?: number, snow?: number, striking?: boolean) => void) | undefined {
   const skin = f.skin;
   const coat = skin?.coat;
   if (!skin?.fitted || !coat) return;
   const bone = (name: string): THREE.Object3D => skin.bones[skin.names.indexOf(name)];
   const cloth = createCoat(coat.rest);
   const cut = coat.rest.slice();
-  const legs = new Float32Array(LEGS.length * LEG);
+  const legs = new Float32Array(BONES * LEG);
   const wind: [number, number, number] = [0, 0, 0];
   const fall: [number, number, number] = [0, -1, 0];
   const frame: CoatFrame = { cut, legs, floor: 0, fall, wind, time: 0 };
@@ -109,15 +117,15 @@ export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, 
       integrate(s.z, (d.x * cz + d.y * sz) / w.long, w.aside, w.damping, -w.way, w.way, h);
     })),
   ];
-  /** The nodes of the coat each of those lies on, where they are in its own place at rest: which node, how far down it, how far off it. */
+  /** The nodes of the coat each of those lies on, and how far off it they are at rest, in its own place. */
   const under = WEIGHTS.map((w) => {
     const joint = bone(w.bone);
     const rest = place.compose(joint.position, (joint.userData.rest ??= joint.quaternion.clone()) as THREE.Quaternion, axis.set(1, 1, 1)).clone().invert();
-    const nodes: { node: number; down: number; off: number }[] = [];
+    const nodes: { node: number; off: number }[] = [];
     for (let node = 0; node < 2 * COLUMNS * NODES; node++) {
       if (node % NODES === 0) continue; // (the top row goes with the belt)
       point.fromArray(coat.rest, 3 * node).applyMatrix4(rest);
-      if (Math.abs(point.x) < w.wide && -point.y > 0.03 && -point.y < w.deep + 0.06 && Math.abs(point.z) < 0.12) nodes.push({ node, down: Math.max(0.07, -point.y), off: point.z });
+      if (Math.abs(point.x) < w.wide && -point.y > 0.03 && -point.y < w.deep + 0.06 && Math.abs(point.z) < 0.12) nodes.push({ node, off: point.z });
     }
     return nodes;
   });
@@ -161,9 +169,10 @@ export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, 
     axis.set(0, -1, 0).lerp(hipsDown, smoothstep(1 + hipsDown.y, 0.12, 0.6)).normalize().toArray(fall);
     LEGS.forEach((l, i) => {
       const to = i * LEG;
-      point.set(0, 0, l.ahead0).applyMatrix4(f[l.from].matrixWorld).toArray(legs, to);
+      const [from, end] = [f[l.from].matrixWorld, f[l.to].matrixWorld];
+      point.set(l.at0[0], 0, l.at0[1]).applyMatrix4(from).toArray(legs, to);
       legs[to + 3] = l.r0;
-      point.set(0, 0, l.ahead1).applyMatrix4(f[l.to].matrixWorld).toArray(legs, to + 4);
+      point.set(l.at1[0], 0, l.at1[1]).transformDirection(from).multiplyScalar(Math.hypot(...l.at1)).add(moved.setFromMatrixPosition(end)).toArray(legs, to + 4);
       legs[to + 7] = l.r1;
       // which way its left and its front are to the coat: his hips' own, swung as the leg is, whichever way the knee is turned
       along.setFromMatrixPosition(f[l.to].matrixWorld).sub(point.setFromMatrixPosition(f[l.from].matrixWorld)).normalize();
@@ -171,9 +180,15 @@ export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, 
       axis.set(hips[0], hips[1], hips[2]).normalize().applyQuaternion(swing).toArray(legs, to + 8);
       axis.set(hips[8], hips[9], hips[10]).normalize().applyQuaternion(swing).toArray(legs, to + 11);
     });
+    const to = LEGS.length * LEG;
+    for (const s of [0, 1]) {
+      point.set(s ? HIPS.x : -HIPS.x, HIPS.y, HIPS.z).applyMatrix4(f.body.matrixWorld).toArray(legs, to + 4 * s);
+      legs[to + 3 + 4 * s] = HIPS.r;
+      axis.fromArray(hips, 8 * s).normalize().toArray(legs, to + 8 + 3 * s);
+    }
   }
 
-  return (time, paused = false, sheltered = false, floor, snow = 0) => {
+  return (time, paused = false, sheltered = false, floor, snow = 0, striking = false) => {
     const dt = time - timeWas;
     if (dt === 0) return;
     timeWas = time;
@@ -194,6 +209,7 @@ export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, 
     }
     frame.floor = (floor ?? f.root.matrixWorld.elements[13] + snow) + 0.012;
     frame.time = time;
+    frame.striking = striking;
     wind[0] = sheltered ? 0 : 0.5 * Math.sin(1.1 * time) + 0.22 * Math.sin(2.7 * time + 1);
     wind[2] = sheltered ? 0 : 0.36 * Math.sin(0.83 * time + 2);
     point.setFromMatrixPosition(f.body.matrixWorld);
@@ -214,7 +230,10 @@ export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, 
       const { joint, rest } = loose[loose.length - WEIGHTS.length + i];
       place.compose(joint.position, rest, axis.set(1, 1, 1)).premultiply(joint.parent!.matrixWorld).invert();
       let most = 0;
-      for (const n of under[i]) most = Math.max(most, (point.fromArray(coat.now, 3 * n.node).applyMatrix4(place).z - n.off) / n.down);
+      for (const n of under[i]) {
+        point.fromArray(coat.now, 3 * n.node).applyMatrix4(place);
+        most = Math.max(most, (point.z - n.off) / Math.max(0.07, -point.y)); // (a fold thrown up comes nearer its strap, and holds it off the more)
+      }
       held[i] = Math.min(w.out, Math.atan(most) * 0.92);
     });
 

@@ -24,7 +24,7 @@ export const COAT = {
   droop: [0.5, 0.34, 0.22, 0.12], // the least share of each length, from the belt down, that lies the way it falls: so it flies out behind him and never over his belt, lining outward
   swing: [0, 0.1, 0.27, 0.44, 0.6], // metres, by node, from where the cut has it: beyond this it is held back
   through: 0.02, // metres a substep: how fast a fold caught on the wrong side of a leg is drawn back over it...
-  deep: 0.035, // ...and how far in it must be to be caught there, not merely pressed
+  deep: [0.035, 0.1], // ...and how far in it must be to be caught there, not merely pressed: as he goes or rides, and as he strikes (a lunge brings a thigh 4 cm in a substep, and what was eased over it then would be left within it)
   reach: 0.4, // metres the two front edges may part, at the hem
   rub: 0.5, // the share of its slide along the ground a node loses in a substep
   fastest: 14, // m/s about the body
@@ -36,9 +36,9 @@ export const COAT = {
   flutter: 0.28, // of the air's push, shaken across the cloth
 } as const;
 
-/** Numbers a leg's bone takes in `CoatFrame.legs`: an end and its radius, twice, then which way its own left and its front face. His right leg's two bones, then his left's. */
+/** Numbers a bone takes in `CoatFrame.legs`: an end and its radius, twice, then which way its own left and its front face. His right leg's two bones, then his left's, then his hips from side to side. */
 export const LEG = 14;
-const BONES = 4;
+export const BONES = 5;
 
 export interface CoatCloth {
   p: Float32Array; // where each node is
@@ -62,6 +62,7 @@ export interface CoatFrame {
   fall: readonly [number, number, number];
   wind: readonly [number, number, number];
   time: number;
+  striking?: boolean;
   seat?: CoatSeat; // when he sits; `floor` is then the cushion
 }
 
@@ -118,8 +119,9 @@ const before = new Float32Array(3 * POINTS);
 const target = new Float32Array(3 * POINTS);
 const caught = new Uint8Array(POINTS);
 const push = new Float32Array(3);
+let pressedTo: number = COAT.deep[0]; // which of `COAT.deep` holds in this step
 
-/** How far a point of the cloth that faces (hx, hz) must go, the way it faces, to have both legs behind it: into `push`. Returns the furthest any one of their bones puts it, metres. */
+/** How far a point of the cloth that faces (hx, hz) must go, the way it faces, to have both legs and his hips behind it: into `push`. Returns the furthest any one of their bones puts it, metres. */
 function outOf(x: number, y: number, z: number, hx: number, hz: number): number {
   let most = 0;
   push[0] = push[1] = push[2] = 0;
@@ -127,6 +129,7 @@ function outOf(x: number, y: number, z: number, hx: number, hz: number): number 
     const bx = legs[l + 4] - legs[l], by = legs[l + 5] - legs[l + 1], bz = legs[l + 6] - legs[l + 2];
     const px = x + push[0] - legs[l], py = y + push[1] - legs[l + 1], pz = z + push[2] - legs[l + 2];
     let t = (px * bx + py * by + pz * bz) / (bx * bx + by * by + bz * bz + 1e-9);
+    if (t < 0 && l % (2 * LEG) === 0 && l < 4 * LEG) continue; // (behind and above a thigh it is his hips that hold it off: a thigh come up would put what hangs there under itself)
     t = t < 0 ? 0 : t > 1 ? 1 : t;
     const r = legs[l + 3] + (legs[l + 7] - legs[l + 3]) * t;
     const nx = hx * legs[l + 8] + hz * legs[l + 11], ny = hx * legs[l + 9] + hz * legs[l + 12], nz = hx * legs[l + 10] + hz * legs[l + 13];
@@ -147,7 +150,7 @@ function outOf(x: number, y: number, z: number, hx: number, hz: number): number 
 
 /** A node put out of a leg it is `deep` in: a pressed fold at once, and carried, not thrown, for `kick` of the way; one with the leg come right into it a little at a time, and gains nothing by it. */
 function shove(p: Float32Array, a: number, deep: number): void {
-  const pressed = deep <= COAT.deep;
+  const pressed = deep <= pressedTo;
   const share = pressed ? 1 : COAT.through / (COAT.passes * deep);
   const kick = pressed ? COAT.kick : 1;
   for (let x = 0; x < 3; x++) {
@@ -235,6 +238,7 @@ export function carryCoat(c: CoatCloth, f: CoatFrame): void {
 export function stepCoat(c: CoatCloth, f: CoatFrame, dt: number, calm = 1): void {
   const { p, v, pin, hips } = c;
   const { seat } = f;
+  pressedTo = COAT.deep[f.striking ? 1 : 0];
   const steps = Math.max(1, Math.ceil(dt * COAT.hz - 1e-6));
   const h = dt / steps;
   // the hips' own speed: the sides' second nodes, right and left
@@ -292,7 +296,7 @@ export function stepCoat(c: CoatCloth, f: CoatFrame, dt: number, calm = 1): void
     }
     for (let i = 0; i < POINTS; i++) {
       const deep = i % NODES && !seat?.under[i] ? outOf(p[3 * i], p[3 * i + 1], p[3 * i + 2], c.home[2 * i], c.home[2 * i + 1]) : 0;
-      caught[i] = deep > COAT.deep ? 1 : 0;
+      caught[i] = deep > pressedTo ? 1 : 0;
       if (!caught[i]) continue;
       const a = 3 * i;
       if (seat) { // (a seated leg is still about his hips: what speed the fold has into it, it loses, or it would fall there for ever and be put back as often)

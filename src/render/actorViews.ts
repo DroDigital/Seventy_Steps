@@ -302,9 +302,10 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     if (pilot) hangGun(f, f.held ? f.held.props.includes('gun') : move === 'shoot' || move === 'reload', time); // (his clips say when: playerPose.ts) the revolver comes out of its holster for a shot or a reload, and goes back (round 22)
     let cushion: number | undefined; // what they sit on, aboard
     const foot = falling || (id === g.player.id ? g.player.mount.active : aboard) ? undefined : f.root.position.y + v.sunk; // the ground his lantern comes down on, or the snow's face (he is down in it): none in a fall or aboard
-    if (id === g.player.id) (cushion = mounts.place(f, time, dt, alpha), swingLantern(f, v.swing, time, !!a && a.hitstop > 0, foot));
-    else if (pilot) (cushion = mounts.mate(f, time, aboard), swingLantern(f, v.swing, time, !!a && a.hitstop > 0, foot)); // (a companion's lantern swings as it goes, unlit: the light is the investigator's) // (round 116: the lantern swung from how his belt truly moves)
-    v.cloth?.(time, !!a && a.hitstop > 0, sheltered, cushion, v.sunk);
+    const halted = !!a && a.hitstop > 0 && !v.landing?.on; // (a blow's stop holds all that hangs of him too, once he has brought it home)
+    if (id === g.player.id) (cushion = mounts.place(f, time, dt, alpha), swingLantern(f, v.swing, time, halted, foot));
+    else if (pilot) (cushion = mounts.mate(f, time, aboard), swingLantern(f, v.swing, time, halted, foot)); // (a companion's lantern swings as it goes, unlit: the light is the investigator's) // (round 116: the lantern swung from how his belt truly moves)
+    v.cloth?.(time, halted, sheltered, cushion, v.sunk, !!move && !!def?.hit);
     const flash = isPilot(g, id) ? 0 : FEEDBACK.flashLevel * Math.max(0, 1 - since / FEEDBACK.flashSeconds); // the investigator never blinks (hurtFx.ts)
     for (const m of f.materials) m.uniforms.uEmissive.value = (m.userData.emissive as number) + flash;
     if (f.props?.match && pilot) burnMatch(v, f.props.match, move === 'kindle' ? poseFrame : null);

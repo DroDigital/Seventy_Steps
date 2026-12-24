@@ -215,6 +215,24 @@ describe('the skirts of his coat (render/coatCloth.ts, playerCloth.ts)', () => {
     expect(Math.min(...hem(f).map((p) => p.z - hips(f).z)), 'at rest again').toBeGreaterThan(-0.34);
   });
 
+  it('goes over his legs as he strikes, and is not left within them', () => {
+    let [pictures, within] = [0, 0];
+    for (const weapon of WEAPON_IDS) {
+      for (const [move, def] of Object.entries(armedMoves(weapon))) {
+        if (!def.hit) continue;
+        const f = buildFigure('player'), step = createPlayerCloth(f)!;
+        for (let i = 0; i < 30; i++) (pose(f, { ...STILL, weapon, fight: 1, draw: 1, time: i / 60 }), step(i / 60, false, true));
+        for (let i = 0; i < def.frames; i++) {
+          pose(f, { ...STILL, weapon, move, def, frame: i, fight: 1, draw: 1 });
+          step((30 + i) / 60, false, true, undefined, 0, true);
+          pictures++;
+          if (inLegs(f) > 0.06) within++; // (deeper than his trousers are drawn behind the coat: they would be seen through it)
+        }
+      }
+    }
+    expect(within / pictures, `${within} of ${pictures} pictures`).toBeLessThan(0.1);
+  });
+
   it('comes down about his legs again after a roll or a leap back, with any weapon', () => {
     for (const weapon of WEAPON_IDS) {
       for (const move of ['roll', 'backstep']) {

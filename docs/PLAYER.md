@@ -160,7 +160,7 @@ a scene and a jump of more than 1.2 m are let alone (`forget`). It is a picture:
 Over that, and render only:
 
 - `gaitLife.ts`: his weight as he starts, stops and turns. `poseBlend.ts`: how one move becomes the next, each joint keeping its speed. `hitReact.ts`: the way a blow came.
-- `coatCloth.ts`: the coat's skirts, a cloth solved in the world about his legs, the ground and what he sits on (seated, `CoatSeat`: the front laid along his thighs and falling before his shins, the tails under him). `playerCloth.ts`: the scarf's end and the hat on springs, and the satchel, the holster and the flask as weights
+- `coatCloth.ts`: the coat's skirts, a cloth solved in the world about his legs and hips, the ground and what he sits on (seated, `CoatSeat`: the front laid along his thighs and falling before his shins, the tails under him). `playerCloth.ts`: the scarf's end and the hat on springs, and the satchel, the holster and the flask as weights
   that swing from his belt and strap and come to rest (`WEIGHTS`).
 - `lanternSwing.ts`: the lantern, a pendulum hung from his belt; where his belt is too low for it to hang, in a roll, a kneel or a fall, it tips over away from him and lies on its side.
 - `playerHands.ts`: the gloves and the sleeves. `playerActing.ts`: his eyes, blinks and breath. `riderPose.ts`: driving; the cushion's height and what his hands and boots are on are the mount's own say (`mountSeats.ts` `Holds`, docs/MOUNTS.md).
