@@ -16,6 +16,7 @@ import { ENTITIES } from '../src/data/registry';
 import { BOSS_SAY } from '../src/data/speechBosses';
 import { parseModel, type CreatureModel, type ModelClip } from '../src/render/models/modelFormat';
 import { loadCreatureModels } from '../src/render/models/modelLoad';
+import { adriftOf } from '../src/render/models/modelAdrift';
 import { createModelPlayer, MODEL_PLAY, wholeSeconds, type PlayInput } from '../src/render/models/modelPlayer';
 import { createPose, sampleClip, type Pose } from '../src/render/models/modelPose';
 import { MODELS } from '../src/render/models/modelSwitch';
@@ -31,6 +32,13 @@ const read = (asset: string): CreatureModel => {
 const horrors = ENTITIES.filter((d) => d.model && d.bossScript);
 const idle = (time: number, voice = 0): PlayInput => ({ time, dt: 1 / 60, kind: 'carried', move: null, frame: 0, frames: 1, travelled: 0, turned: 0, seed: 0.3, voice });
 const apart = (a: Float32Array, b: Float32Array): number => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+/** The bones that go their own way about a body on a clock of their own, whatever it does (Erich Zann's sheets of music): no act has them but one that keys them. tests/zannWindow.test.ts holds them. */
+const loose = (m: CreatureModel): ReadonlySet<number> => new Set(adriftOf(m)?.bones);
+/** A pose's turns without theirs. */
+const held = (m: CreatureModel, rot: Float32Array): Float32Array => {
+  const own = loose(m);
+  return own.size ? rot.map((v, i) => (own.has(i >> 2) ? 0 : v)) : rot;
+};
 /** The degrees between a bone's turn in one pose and in another. */
 const between = (a: Float32Array, b: Float32Array, bone: number): number => {
   const o = bone * 4;
@@ -100,7 +108,8 @@ describe("a horror's acts on its model", () => {
       for (let f = 0; f < frames; f++) { time += 1 / 60; most = Math.max(most, unlike(acting.update(idle(time)), still.update(idle(time)))); }
       expect(most, `${id}'s ${act} is seen`).toBeGreaterThan(0.05);
       for (let f = 0; f < 3 + Math.ceil(wholeSeconds(m.clips.get(act)!) * 60); f++) { time += 1 / 60; acting.update(idle(time)); still.update(idle(time)); }
-      expect(unlike(acting.update(idle((time += 1 / 60))), still.update(idle(time))), `${id} lets go of its ${act}`).toBeLessThan(1e-4);
+      const [laid, bare] = [acting.update(idle((time += 1 / 60))), still.update(idle(time))];
+      expect(m.meta.globes ? unlike(laid, bare) : apart(held(m, laid.rot), held(m, bare.rot)), `${id} lets go of its ${act}`).toBeLessThan(1e-4);
     }
     if (m.clips.has('speak')) {
       let most = 0;
@@ -127,6 +136,7 @@ describe('an act of the whole body (2026-12-22: Ghatanothoa rears out of the flo
     const stage = clipBase(c.name) === 'phase' ? Math.max(1, clipStage(c.name)) : 0; // the phase its fight is in from the act's first frame on
     const [was, own] = [createPose(m.bones.length), createPose(m.bones.length)];
     const blow = [...m.clips.keys()].find((k) => k.endsWith('_crush')) ?? 'idle';
+    const adrift = loose(m);
     for (const [start, before] of [[1, null], [4.3, null], [7.7, blow]] as const) {
       const p = createModelPlayer(m);
       let time = start;
@@ -146,6 +156,7 @@ describe('an act of the whole body (2026-12-22: Ghatanothoa rears out of the flo
         sampleClip(c, Math.min(f - 1, c.frames), was);
         sampleClip(c, Math.min(f, c.frames), own);
         for (let i = 0; i < m.bones.length; i++) {
+          if (adrift.has(i)) continue;
           const at = `from ${start} s, frame ${f}, ${m.bones[i].name}`;
           if (f >= least && f <= lifted) expect(between(now, own.rot, i), `${at}: degrees off the act's clip`).toBeLessThan(2);
           expect(between(now, last, i) - (playing ? between(own.rot, was.rot, i) : 0), `${at}: degrees in one frame beyond the clip's own`).toBeLessThan(20);
@@ -153,7 +164,7 @@ describe('an act of the whole body (2026-12-22: Ghatanothoa rears out of the flo
         last = now.slice();
       }
       const free = createModelPlayer(m).update({ ...idle(time), stage }).rot;
-      for (let i = 0; i < m.bones.length; i++) expect(between(last, free, i), `from ${start} s, ${m.bones[i].name}: and it is as if it had never been`).toBeLessThan(1);
+      for (let i = 0; i < m.bones.length; i++) if (!adrift.has(i)) expect(between(last, free, i), `from ${start} s, ${m.bones[i].name}: and it is as if it had never been`).toBeLessThan(1);
     }
   });
 });

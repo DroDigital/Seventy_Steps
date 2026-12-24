@@ -43,14 +43,15 @@ def _drawn(P, centres):
     return out, k
 
 
-def collapsed(P, T, target, centres=()):
+def collapsed(P, T, target, centres=(), seen=None):
     """The shell collapsed to about `target` triangles, parts of it drawn larger while it is done: points, triangles. Each point carries
     where it was (three vertex groups, which the collapse blends as it merges points), so that parts that run over one another while they
-    are drawn larger are set back each to its own place."""
+    are drawn larger are set back each to its own place. `seen`: the points as the collapse is to see them, where that is not as they lie (a
+    cloth that a face will press into keeps points for the face: 'Umr at-Tawil's)."""
     import bpy  # noqa: F401
     from scipy.spatial import cKDTree
     from mesh_ops import _apply, _drop, _object
-    D, k = _drawn(P, centres)
+    D, k = _drawn(P if seen is None else seen, centres)
     obj = _object(D, T)
     lo, span = P.min(0) - 0.01, (P.max(0) - P.min(0) + 0.02).max()
     for a in range(3):

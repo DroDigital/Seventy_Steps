@@ -62,6 +62,10 @@ export const FEET: Readonly<Record<Silhouette, Feet | null>> = {
   spectre: null,
 };
 
+/** Bodies whose build has feet and that never set one down: they hang off the floor, and nothing of them is heard on it or left in it
+ * (render/traceless.ts). 'Umr at-Tawil's cloth ends 0.3 m over it ("seemed to glide"; 2026-12-24, Phase 19c). */
+export const AFLOAT: ReadonlySet<string> = new Set(__DEMO__ ? [] : ['umr_at_tawil']);
+
 /**
  * A body heard by its own sound at each footfall rather than the ground's (2026-12-05, docs/CREATURE_REVIEWS.md §6): the Black Man, "His
  * feet were indistinguishable ... but he must have been shod, since there was a clicking whenever he changed position." A hard, high

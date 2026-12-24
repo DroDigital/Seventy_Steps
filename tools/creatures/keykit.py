@@ -184,8 +184,8 @@ def _frames(mod, sk, clip, push, fix=None, hands=None, tips=None):
         easeturns.ease(mod, sk, rot, clip.loop)
     notes |= {f'{clip.name}: {limb} is {short * 100:.1f} cm out of reach at its worst (frame {f})' for limb, (short, f) in worst.items()}
     if clip.loop:
-        gap = np.abs(rot[-1] - rot[0]).max()
-        if min(gap, np.abs(rot[-1] + rot[0]).max()) > 2e-3 or np.abs(pos[-1] - pos[0]).max() > 1e-3:
+        gap = np.minimum(np.abs(rot[-1] - rot[0]).max(-1), np.abs(rot[-1] + rot[0]).max(-1)).max()  # (a bone that has gone once round is where it was, its sign turned)
+        if gap > 2e-3 or np.abs(pos[-1] - pos[0]).max() > 1e-3:
             notes.add(f'{clip.name}: the loop does not close')
     return rot, pos, notes
 

@@ -100,16 +100,22 @@ export const DEEP: Readonly<Record<string, Maker>> = {
       named(5.7, name, epithet),
     ]),
 
-  // A borrowed body, and what looks out of it: the picture flickers between a man and the shape of Yaddith.
+  // A borrowed body, and what looks out of it: the picture flickers between a man and the shape of Yaddith. (2026-12-23, Phase 19a: he stands with
+  // his back to you; behind the first flash it is the other that is there, snout and claws, for a few frames, and then the man again, turned round;
+  // behind the second he is nearer, and the wax has slipped, and he puts it straight: tools/creatures/creatures/zkauba_fall.py `arrive`)
   zkauba: (name, epithet) =>
     scene('zkauba', [
       behind(2.8, to(166, 172), to(3.4, 2.8), to(2.2, 2.4), to(0.6, 0.85), to(58, 50), { sway: 0.3 }),
       shot({ dur: 2.8, yaw: to(-20, -8), dist: to(2.2, 1.7), up: to(0.7, 0.76), look: to(0.8, 0.86), fov: to(44, 36), roll: to(2, -3), body: true, sway: 0.25 }),
       shot({ dur: 2.6, yaw: to(36, 16), dist: to(2.4, 1.9), up: to(0.3, 0.5), look: to(0.6, 0.75), fov: to(54, 46), body: true, sway: 0.4 }),
     ], [
+      { at: 0, fade: 'black', over: 0.1 },
+      { at: 0.1, does: 'arrive' },
+      { at: 0.3, fade: 'clear', over: 0.5 },
       { at: 1.4, fade: 'white', over: 0.1, sound: 'teleport', gain: 0.6 },
+      { at: 1.5, glimpse: { as: 'eldritch', seconds: 0.36, back: 1.3 } },
       { at: 1.6, fade: 'clear', over: 0.3, burst: { kind: 'runes', on: 'target', count: 18 } },
-      { at: 3.4, fade: 'white', over: 0.1, sound: 'teleport', gain: 0.6, set: 'wail', pitch: 0.7 },
+      { at: 3.4, fade: 'white', over: 0.1, sound: 'teleport', gain: 0.6, set: 'zkaubaRattle' },
       { at: 3.65, fade: 'clear', over: 0.6, burst: { kind: 'stars', on: 'target', count: 20 } },
       named(5.5, name, epithet),
     ]),

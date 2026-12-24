@@ -218,6 +218,37 @@ export const SAMPLE_SETS = {
   hasturMoan: set(takes('hastur_wind', 2), 0.6, [1.38, 1.58]),
   hasturStruck: set(takes('hastur_struck', 2), 0.6, [1.4, 1.58]),
   hasturFall: set(takes('hastur_sink', 2), 0.75, [1.42, 1.58]),
+  // Zkauba's (2026-12-23, Phase 19a; the same): the buzz under the muffler and the hollow rattle under it, the hurt broken off, the clock that keeps no
+  // time (its ticks laid so that no two are as far apart), and of his change the coat's seams, the waxen mask on the stone, the key turned and the
+  // clock's door
+  zkaubaBuzz: set(takes('zkauba_buzz', 2), 0.42, [0.9, 1.08]),
+  zkaubaRattle: set(takes('zkauba_rattle', 2), 0.55, [0.88, 1.06]),
+  zkaubaStruck: set(takes('zkauba_struck', 2), 0.42, [0.9, 1.06]),
+  zkaubaClock: set(takes('zkauba_clock', 2), 0.6, [0.86, 1.02]),
+  zkaubaSeams: set(takes('zkauba_seams', 2), 0.75, [0.88, 1.02]),
+  zkaubaKey: set(takes('zkauba_key', 2), 0.62, [0.9, 1.06]),
+  zkaubaMask: set(takes('zkauba_mask', 1), 0.6, [0.94, 1.04]),
+  zkaubaDoor: set(takes('zkauba_door', 2), 0.62, [0.86, 0.98]),
+  // The window's (2026-12-23, Phase 19b; the same): the shutter banging, the casement thrown and its glass, the sheets caught up, the air of the room
+  // going out, and "a calm, deliberate, purposeful, mocking note from far away in the west"; Erich Zann's chair set down on the sill, his viol, and
+  // the string that goes at last
+  zannShutter: set(takes('zann_shutter', 2), 0.55, [0.9, 1.06]),
+  zannGlass: set(takes('zann_glass', 2), 0.5, [0.9, 1.06]),
+  zannPaper: set(takes('zann_paper', 2), 0.45, [0.92, 1.08]),
+  zannDraw: set(takes('zann_draw', 2), 0.75, [0.88, 1]),
+  zannWest: set(takes('zann_west', 2), 0.16, [0.96, 1.02]),
+  zannChair: set(takes('zann_chair', 1), 0.7, [0.94, 1.02]),
+  zannViol: set(takes('zann_viol', 2), 0.45, [0.94, 1.04]),
+  zannSnap: set(takes('zann_snap', 2), 0.8, [0.94, 1.02]),
+  // 'Umr at-Tawil's (2026-12-24, Phase 19c; the same): "the utterances" heard under everything, "rhythmic even though" they "followed no rhythm of
+  // earth" (one take is the other's swells laid in another order and further apart), the sphere's cold hum and its waking, the cloth thrown, struck and
+  // come down over nothing (these two pitched to be heard as deep as his voice is, data/creatureSounds.ts)
+  umrPulse: set(takes('umr_pulse', 2), 0.3, [0.9, 1.02]),
+  umrHum: set(takes('umr_hum', 2), 0.32, [0.94, 1.02]),
+  umrSwing: set(takes('umr_swing', 2), 0.42, [0.84, 1.04]),
+  umrWake: set(takes('umr_wake', 2), 0.55, [0.92, 1.04]),
+  umrStruck: set(takes('umr_struck', 2), 0.6, [1.4, 1.58]),
+  umrFall: set(takes('umr_fall', 2), 0.75, [1.42, 1.58]),
   // creatures, a family to a set (round 20: data/creatureSounds.ts says whose is whose): calls, cries when struck, and dying
   troll: set(takes('troll', 3), 0.4, [0.85, 1.1]),
   beast: set(takes('beast', 4), 0.55, [0.85, 1.1]),

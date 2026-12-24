@@ -292,7 +292,8 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   the_unnamable: s('wail', 'slime', 'shriek', 'dieSlime', 0.6, 0.7, { unnamable_lash: 'rip' }), // a hoof and claws, no lash: no whip (2026-12-06)
   shunned_house_entity: s('slime', 'rumble', 'gargle', 'dieBreath', 0.65, 0.75, { shunned_mould: 'gust', shunned_elbow: 'splat' }), // (2026-12-08: its vapour laps out, no tendril's whip; the elbow of jelly comes down wet)
   lilith: s('shriek', 'cackle', 'yelp', 'dieBreath', 1.05, 1.15),
-  zann_window_thing: s(undefined, 'gust', 'bat', 'dieBig', 0.55, 0.65),
+  // (2026-12-23, Phase 19b: it squeaked as a bat does when it was struck, and died with a great beast's cry; now its glass is heard, and at the end the string)
+  zann_window_thing: s(undefined, 'gust', 'zannGlass', 'zannSnap', 0.92, 1),
   voice_in_the_tomb: s('whisper', 'wail', 'shriek', 'dieBreath', 0.55, 0.65),
   // (2026-12-22, Phase 16c: "these toad-things had no voices", so where it called as a choir, chanted and cried out as a man it now pipes on its
   // carven flute, and only its wet flesh is heard when it is struck; its blows are the flute's note, the silk's gust, and the clay lamp's flame
@@ -314,7 +315,12 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
     { hypnos_slumber: 'hypnosBreath', hypnos_hours: 'hypnosClock', hypnos_ray: 'hypnosWhine', hypnos_circle: 'hypnosWhine' }),
   the_outsider: s('zombie', 'wail', 'shriek', 'dieMan', 0.7, 0.8),
   terrible_old_man: s('cackle', 'growlMan', 'hurtMan', 'dieBreath', 0.65, 0.75),
-  zkauba: s('chant', 'roar', 'hurtMan', 'dieMid', 0.72, 0.82),
+  // (2026-12-23, Phase 19a, his own voice, "queerly alien … as if it caused the vocal apparatus some difficulty", "a buzzing sound": no man's cry and no
+  // roar. He buzzes under the muffler as he goes about, rattles hollow as he turns on you, and is struck and felled in the same shell; the key is heard
+  // to turn as each thing leaves it, and his clock before he goes into it)
+  zkauba: s('zkaubaBuzz', 'zkaubaRattle', 'zkaubaStruck', 'zkaubaRattle', 0.92, 1.04,
+    { zkauba_spell: 'zkaubaKey', zkauba_rays: 'zkaubaKey', zkauba_rays_2: 'zkaubaKey', zkauba_fan: 'zkaubaKey', zkauba_sweep: 'zkaubaKey', zkauba_suns: 'zkaubaKey', zkauba_prism: 'zkaubaRattle' },
+    { zkauba_clock: 'zkaubaClock', zkauba_suns: 'zkaubaRattle' }),
   // The great old ones
   cthulhu: s('whale', 'dragon', 'roar', 'dieBig', 0.4, 0.5, { tentacle_burst: 'slime' }),
   father_dagon: s('rumble', 'whale', 'gargle', 'dieBig', 0.62, 0.72),
@@ -336,11 +342,13 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   yeb: s('gargle', 'rumble', 'slime', 'dieBreath', 0.45, 0.55),
   great_ones: s('choral', 'chant', 'roar', 'dieBig', 0.85, 0.95),
   // The outer gods
+  // (2026-12-24, Phase 19c: he has no throat to cry with or to breathe his last: the cloth is heard, cut and then come down over nothing; the chanting,
+  // "no sound" of a voice, stays, and his own half-rhythm goes under it in his clips, data/creatureFoley.ts)
+  umr_at_tawil: s('chant', 'choral', 'umrStruck', 'umrFall', 0.5, 0.6),
   azathoth: s(undefined, 'rumble', 'azathothTar', 'dieBig', 0.4, 0.5), // (2026-12-24, Phase 20d: the bat is gone; struck, he bubbles, and what else is heard of him is his clips' (creatureFoley.ts))
   daemon_pipers: s(undefined, 'piperBreath', 'piperBreath', 'dieBreath', 0.8, 0.9), // (2026-12-24, Phase 20c: the bat and the wind are gone; what is heard of them is breath in a cracked tube, and their flutes and the wet of them are their clips' (creatureFoley.ts))
   other_gods: s(undefined, undefined, 'slime', 'dieSlime', 0.5, 0.62, { othergods_scream: 'shriek' }), // (2026-12-23, Phase 20a: "voiceless": its feet, its paws and its breath are its clips' (creatureFoley.ts); the one shriek is a man's, Barzai's, going up)
   yog_sothoth: s('choral', 'rumble', 'yogKnock', 'dieBig', 0.42, 0.5), // (2026-12-24, Phase 20d: struck, there is glass, and the chant is gone; the choir and the rumble lower)
-  umr_at_tawil: s('chant', 'choral', 'wail', 'dieBreath', 0.5, 0.6),
   ancient_ones: s('choral', 'chant', 'ancientsCloth', 'dieBreath', 0.48, 0.56), // (2026-12-24, Phase 20c: struck, there is cloth, and nobody cries out)
   shub_niggurath: s('whale', undefined, 'slime', 'dieSlime', 0.42, 0.5, { tentacle_burst: 'slime', shub_bleat: 'goatsWithin' }), // (2026-12-24, Phase 20b: the whale and the slime for the mass of her; the troll is gone, and her mouths' bleating, her hoofs and her young are her clips' (creatureFoley.ts))
   nyarlathotep: s('laugh', 'choral', 'shriek', 'dieBig', 0.5, 0.6),

@@ -25,16 +25,41 @@ export const coin = (): THREE.BufferGeometry =>
     ball(0.14, HOT, [0, 0, 0.13]),
   ]);
 
-/** Zkauba's Silver Key: a bow set with a bright stone, a shaft, a collar, a bit of two teeth. */
-export const key = (): THREE.BufferGeometry =>
+/** A stroke of a sign, bent through its points, and the bead of light at its end. */
+const stroke = (pts: [number, number][], r: number, tone: number): THREE.BufferGeometry[] => [
+  ...pts.slice(1).map((p, i) => limb([pts[i][0], pts[i][1], 0], [p[0], p[1], 0], r, r * 0.86, tone)),
+  ball(r * 1.15, HOT, [...pts[pts.length - 1], 0] as [number, number, number]),
+];
+
+/** Of the signs cut in the Silver Key: a stem that curls over at its head into a hook, crossed twice, a spark in the hook. */
+export const cipherhook = (): THREE.BufferGeometry =>
   solid([
-    ring(0.46, 0.11, PALE, [0, 0, -1.15], [0, 0, 0], [1, 1, 1], 10),
-    ball(0.14, HOT, [0, 0, -1.15]),
-    ...[-1, 1].map((s) => ball(0.17, PALE, [s * 0.48, 0, -1.15])),
-    rod(0.1, 0.1, 1.9, BODY, [0, 0, 0.05]),
-    ring(0.16, 0.06, DARK, [0, 0, -0.6]),
-    slab(0.46, 0.14, 0.18, PALE, [0.27, 0, 0.78]),
-    slab(0.34, 0.14, 0.18, PALE, [0.22, 0, 0.42]),
+    ...stroke([[-0.12, -1.1], [-0.2, -0.2], [-0.1, 0.6], [0.3, 1], [0.72, 0.72], [0.62, 0.28]], 0.13, BODY),
+    ...stroke([[-0.62, -0.42], [0.34, -0.2]], 0.1, PALE),
+    ...stroke([[0.4, -0.7], [-0.5, -0.82]], 0.09, PALE),
+    ball(0.17, HOT, [0.26, 0.52, 0]),
+    gem(0.14, HOT, [-0.16, 0.1, 0.18], [1, 1, 1.6]),
+  ]);
+
+/** Of the signs cut in the Silver Key: three tines on a bow, a ring hung under it, off its middle. */
+export const cipherfork = (): THREE.BufferGeometry =>
+  solid([
+    ...stroke([[-0.72, 0.95], [-0.62, 0.3], [0, 0.02], [0.66, 0.34], [0.6, 1.02]], 0.12, BODY),
+    ...stroke([[0.04, 1.15], [-0.02, 0.1], [0.1, -0.42]], 0.11, PALE),
+    ring(0.32, 0.1, BODY, [0.2, -0.76, 0], [0, 0, 0], [1, 1.12, 1], 9),
+    ball(0.12, HOT, [0.2, -0.76, 0]),
+    gem(0.15, HOT, [0, 0.02, 0.18], [1, 1, 1.6]),
+  ]);
+
+/** Of the signs cut in the Silver Key: a lidless eye on its side, struck through, a tail running from its corner. */
+export const ciphereye = (): THREE.BufferGeometry =>
+  solid([
+    ...stroke([[-0.95, 0.1], [-0.3, 0.56], [0.45, 0.46], [0.9, 0.02]], 0.12, BODY),
+    ...stroke([[0.9, 0.02], [0.35, -0.38], [-0.4, -0.3], [-0.95, 0.1]], 0.1, BODY),
+    ...stroke([[0.9, 0.02], [0.7, -0.6], [0.16, -0.98], [-0.3, -0.8]], 0.1, PALE),
+    ...stroke([[-0.34, 0.95], [0.1, -0.62]], 0.08, PALE),
+    ball(0.2, HOT, [-0.08, 0.08, 0.05]),
+    gem(0.13, HOT, [0.9, 0.02, 0.16], [1, 1, 1.6]),
   ]);
 
 /** A torch of the Cavern of Flame: a charred head, flames streaming back off it, a stick for a grip. */

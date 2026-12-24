@@ -85,6 +85,25 @@ export function mixPose(a: Pose, b: Pose, t: number, out: Pose): void {
   for (let i = 0; i < MORPHS_MOST; i++) out.morph[i] = a.morph[i] + (b.morph[i] - a.morph[i]) * t;
 }
 
+/** `a` toward `b` by `t`, into `out` (any of which may be another), of the bones named alone. */
+export function mixBones(a: Pose, b: Pose, t: number, out: Pose, bones: readonly number[]): void {
+  const [ra, rb, ro] = [a.rot, b.rot, out.rot];
+  for (const bone of bones) {
+    const o = bone * 4;
+    const sign = ra[o] * rb[o] + ra[o + 1] * rb[o + 1] + ra[o + 2] * rb[o + 2] + ra[o + 3] * rb[o + 3] < 0 ? -1 : 1;
+    const [x, y, z, w] = [ra[o] + (sign * rb[o] - ra[o]) * t, ra[o + 1] + (sign * rb[o + 1] - ra[o + 1]) * t, ra[o + 2] + (sign * rb[o + 2] - ra[o + 2]) * t, ra[o + 3] + (sign * rb[o + 3] - ra[o + 3]) * t];
+    const n = 1 / (Math.hypot(x, y, z, w) || 1);
+    ro[o] = x * n;
+    ro[o + 1] = y * n;
+    ro[o + 2] = z * n;
+    ro[o + 3] = w * n;
+    for (let i = bone * 3; i < bone * 3 + 3; i++) {
+      out.pos[i] = a.pos[i] + (b.pos[i] - a.pos[i]) * t;
+      out.scl[i] = a.scl[i] + (b.scl[i] - a.scl[i]) * t;
+    }
+  }
+}
+
 /** Lays a reaction over a pose: what `layer` has turned each bone from `from` (the pose the reaction began in), `weight` of it, onto `onto`;
  * with `only`, on those bones alone (1 for each laid on), their morphs left. */
 export function layPose(onto: Pose, from: Pose, layer: Pose, weight: number, only?: Uint8Array): void {

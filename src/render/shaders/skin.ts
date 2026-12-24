@@ -24,7 +24,8 @@
  *     0 for a body with none), added before its bones carry the vertex, with the jelly's own quiver laid over its first
  *     (`SOFT_QUIVER`, data/creatureFx.ts), under `SKIN_MORPHS`: the first four from the vertex's own attributes, the rest from a
  *     texture of their offsets (`uMorphs`, under `SKIN_MORPHS_MORE`, the vertex's place in it `aMorphAt`)
- *   (texels 30, 31: kept)
+ *   texels 30, 31: the light a body carries in a thing of its own: its colour at its brightness and how far its nimbus is up; where it is from the
+ *     body's place, and how big (`SKIN_GLEAM`: shaders/gleam.ts, 2026-12-24)
  * A bone whose clip swells it (a track of kind `scale`: tools/creatures/scales.py; under `SKIN_SCALES`) has two texels more: its swell
  * along the rest axes, and where that swell leaves its joint ((1 - swell) x its joint), so the point it carries is swollen about its
  * joint before it is turned (2026-12-12; a bone was a turn and a place, its size the body's).
@@ -42,6 +43,8 @@ const glf = (n: number): string => n.toFixed(4);
 export { SKIN_HEADER, SKIN_PARTS, SKIN_WOUNDS };
 /** The first texel of a row's morph weights, and how many it holds, four a texel (4 until 2026-12-12); the first four are the vertex's own. */
 export const SKIN_MORPH = { at: 26, most: 16, own: 4 };
+/** The first of the two texels of a row that tell of the light it carries (shaders/gleam.ts). */
+export const SKIN_GLEAM = 30;
 /** Texels a bone: its turn, its place and size; and with a swell (`SKIN_SCALES`), the swell and where it leaves the joint. */
 export const SKIN_BONE = { plain: 2, swollen: 4 };
 /** The width of a morph texture's rows (`uMorphs`): a vertex's offset of one morph a texel. */
@@ -189,6 +192,9 @@ varying float vShade; // how far this vertex is darkened by its morphs
 #endif
 ${GLOBE_VERT_HEAD}
 ${WHIRL_VERT_HEAD}
+#ifdef SKIN_BEND
+attribute vec3 aBend; // what one of its first four morphs (SKIN_BEND, its index) adds to its normal at full weight (render/models/modelMorphs.ts morphBend)
+#endif
 float bodyLit; // the instance's own light, where a material has uEmissive
 #define uEmissive bodyLit
 
@@ -211,6 +217,9 @@ void skinBody(vec3 p, vec3 n, out vec3 wp, out vec3 wn) {
   vec4 own = texelFetch(uBones, ivec2(2, row), 0);
   vec4 place = texelFetch(uBones, ivec2(3, row), 0);
   bodyLit = vBody.x;
+#ifdef SKIN_BEND
+  n = normalize(n + aBend * texelFetch(uBones, ivec2(${SKIN_MORPH.at}, row), 0)[SKIN_BEND]); // the shape a morph presses in it is lit as one
+#endif
   skinBlend(skinMorph(p, row, own.z, uTime), n, row, aSkinIndex, aSkinWeight, uSkinDual, wp, wn);
 #ifdef SKIN_SHADE
   { // a morph that darkens what it moves, by how far it moves it: a skin going dark as it slackens
@@ -334,11 +343,16 @@ export const SKIN_FRAG_LINED = /* glsl */ `
 #endif
 `;
 const LINING = 0.35; // how much of its light reaches in there
+const THIN = 0.72; // and through a cloth the light is behind (shaders/gleam.ts)
 
 /** After the lit colour `col` is made: `tex4` is the texel with its alpha (how far it is lit of itself), `lit` the light on it, `lanternLuma` the lantern's light there, `n` the normal, `toEye`; WADE_GLSL before it. */
 export const SKIN_FRAG_APPLY = /* glsl */ `
 #ifdef SKIN_LINED
+#ifdef SKIN_GLEAM
+  if (!gl_FrontFacing) col *= ${THIN.toFixed(2)}; // (one thin cloth, and all of it folds: a dark lining stood in every crease as a speck)
+#else
   if (!gl_FrontFacing) col *= ${LINING.toFixed(2)};
+#endif
 #endif
   {
     float lightOn = clamp(dot(col, vec3(0.333)) / max(dot(tex4.rgb, vec3(0.333)), 0.04), 0.1, 1.0); // how lit this texel is, for what is laid over it after its realm's tone (blood keeps its own colour: never an anomaly hue)
@@ -373,6 +387,12 @@ export const SKIN_FRAG_APPLY = /* glsl */ `
       vec3 r = vRest - w.xyz;
       float far = length(r) / w.w;
       if (far > 2.2) continue;
+#ifdef SKIN_GLEAM
+      if (d.w > 3.5) { // cloth with a light behind it, and the cut closes (shaders/gleam.ts)
+        col = gleamCut(col, r, d.xyz, w.w, d.w - 4.0, grit);
+        continue;
+      }
+#endif
       if (d.w < 0.5) { // a cut: a dark line the way the blade went, wet at its lips
         float along = dot(r, d.xyz);
         float across = length(r - d.xyz * along) / w.w;

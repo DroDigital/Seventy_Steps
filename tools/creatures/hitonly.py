@@ -46,7 +46,7 @@ def run(mod, sk, lods, work, names, stop, log):
             clips[-1]['scale'] = scales.of(mod, sk, c, c.frames + 1)
     for line in said:
         log('  WARN ' + line)
-    bad = [line for line in seams.faults(clips, moves, sk.names, getattr(mod, 'STAGES', None)) if line.split(' ')[0].rstrip(':') in names]
+    bad = [line for line in seams.faults(clips, moves, sk.names, getattr(mod, 'STAGES', None), getattr(mod, 'ADRIFT', None)) if line.split(' ')[0].rstrip(':') in names]
     if bad:
         log('\n'.join('  FAIL ' + line for line in bad))
         raise SystemExit(f'{mod.ID}: the clips do not hold together (above): nothing measured')

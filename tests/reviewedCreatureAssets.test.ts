@@ -8,6 +8,7 @@ import {
   attackFrame, directionForAngle, lastFrame, loopFrame, reactionFrame, resolveDirectionalClip, spriteDirection,
   type DirectionalClips,
 } from '../src/render/sprites/directional';
+import { drawnKey } from '../src/render/sprites/atlas';
 import { reviewedClips, reviewedSize, type ReviewedManifest } from '../src/render/sprites/reviewed';
 import { alphaBounds, crop, pngRgba } from './reviewedPackHelpers';
 
@@ -16,6 +17,8 @@ const hash = (bytes: Uint8Array): string => createHash('sha256').update(bytes).d
 const read = (name: string): Uint8Array => readFileSync(`${ASSET_DIR}/${name}`);
 const text = (bytes: Uint8Array): string => new TextDecoder().decode(bytes);
 const DIRECTIONS = ['front', 'back', 'left', 'right'] as const;
+/** Forms that were only ever made as models: as sprites they wear their creature's drawing (2026-12-23: Zkauba out of his clothes). */
+const MODELS_ALONE: readonly string[] = ['zkauba#eldritch'];
 const FIRST_LATER_PAGE = 4; // the library's four pages, then a page for each later delivery (tools/add_reviewed_frames.py)
 /** What the author drew after the library: the colossi's stoop and its in-between pose, the bosses' left and back attack and hurt, and the Shantak's flight cycle (round 48). */
 const later = (assetGroup: string, direction: string, action: string): boolean => // (Yog-Sothoth, drawn again whole in round 56, and Shub-Niggurath, in round 92, have front combat only: the standing rule)
@@ -49,7 +52,7 @@ describe('reviewed creature artwork imported into the game', () => {
   const redrawn = new Set(source.import_rules.filter((rule) => rule.includes('drawn again whole')).map((rule) => rule.slice(0, rule.indexOf(':'))));
 
   it('covers all 105 reviewed entries and leaves the seven allies to their own atlas', () => {
-    const expected = ENTITIES.filter((d) => d.tier !== 'ally').flatMap((d) => [d.id, ...(['eldritch', 'boss'] as const).filter((v) => variantOf(d, v)).map((v) => `${d.id}#${v}`)]);
+    const expected = ENTITIES.filter((d) => d.tier !== 'ally').flatMap((d) => [d.id, ...(['eldritch', 'boss'] as const).filter((v) => variantOf(d, v)).map((v) => `${d.id}#${v}`)]).filter((key) => !MODELS_ALONE.includes(key));
     expect(Object.keys(pack.entities).sort()).toEqual(expected.sort());
     expect(Object.keys(pack.entities).sort()).toEqual(source.entities.map((e) => e.key).sort());
     expect(pack.entityCount).toBe(105);
@@ -57,6 +60,16 @@ describe('reviewed creature artwork imported into the game', () => {
     expect(ENTITIES.filter((d) => !pack.entities[d.id]).map((d) => d.id).sort()).toEqual([
       'algol_light_being', 'cats_of_ulthar', 'nasht_kaman_thah', 'nodens', 'pickman', 'tritons', 'yithian_archivist',
     ]);
+  });
+
+  it("draws every form: by its own drawing, or by its creature's where none was made for it (2026-12-23: with the models off Zkauba was gone from half his life)", () => {
+    const drawn = (key: string): boolean => key in pack.entities;
+    for (const d of ENTITIES.filter((e) => e.tier !== 'ally')) for (const v of [undefined, 'eldritch', 'boss'] as const) {
+      if (v && !variantOf(d, v)) continue;
+      expect(drawn(drawnKey(d.id, v, drawn)), `${d.id} ${v ?? ''} has a drawing`).toBe(true);
+    }
+    expect(drawnKey('zkauba', 'eldritch', drawn)).toBe('zkauba');
+    expect(drawnKey('high_priest', 'eldritch', drawn)).toBe('high_priest#eldritch');
   });
 
   it('uses every exact registered action, frame order, frame count, scale and mirror choice', () => {

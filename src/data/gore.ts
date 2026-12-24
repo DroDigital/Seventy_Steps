@@ -11,6 +11,8 @@
  *   blood  the matter it spills: on a blow, at the cut, and in a pool under it as it dies
  */
 
+import { assetOwner } from './modelAssets';
+
 type Rgb = readonly [number, number, number];
 
 export type GoreBreak = 'sever' | 'split' | 'chip' | 'none';
@@ -79,7 +81,7 @@ export const CREEPS: Readonly<Record<string, number>> = { star_spawn: 1.5 };
 
 /** A creature's gore by its sprite key (`id` or `id#variant`): a variant comes apart as its kind does. */
 export function goreOf(key: string): Gore {
-  return GORE[key.split('#')[0]] ?? NONE;
+  return GORE[assetOwner(key.split('#')[0])] ?? NONE;
 }
 
 /** The numbers of the cut, the spray and the pools. */

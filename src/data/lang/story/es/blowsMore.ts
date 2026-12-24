@@ -157,7 +157,7 @@ export const ES_BLOWSMORE: StoryTable = {
   zkauba: {
     "Two bolts, almost one. Step well off their line.": "Dos proyectiles, casi uno solo. Apártate bien de su línea.",
     "Two rays of Yaddith, one after the other. Move, then move again.": "Dos rayos de Yaddith, uno tras otro. Muévete, y vuelve a moverte.",
-    "The clock strikes and he is beside you, its hands sweeping round. Roll through them.": "El reloj da la hora y está a tu lado, con sus agujas barriendo alrededor. Rueda a través de ellas.",
+    "The clock opens beside you, and his claws come round out of it. Roll through them.": "El reloj se abre a tu lado, y sus garras salen de él barriendo. Rueda a través de ellas.",
     "Four bolts fan out and glance once off the walls. Watch the walls.": "Cuatro proyectiles se abren en abanico y rebotan una vez en los muros. Vigila los muros.",
     "Six bolts in a wide fan. Stand in a gap.": "Seis proyectiles en un amplio abanico. Ponte en un hueco.",
     "Two rays sweep at once, back to back. Roll through the one that reaches you.": "Dos rayos barren a la vez, espalda con espalda. Rueda a través del que te alcance.",
@@ -221,8 +221,8 @@ export const ES_BLOWSMORE: StoryTable = {
   },
   umr_at_tawil: {
     "The veiled one regards you. Break its sight.": "El Velado te observa. Rompe su línea de visión.",
-    "It is beside you, the staff already thrust. Step aside as it comes.": "Está a tu lado, con el báculo ya lanzado. Apártate cuando venga.",
-    "The light of the Gate comes down where you stand. Leave the line.": "La luz de la Puerta cae donde estás. Sal de la línea.",
+    "He is beside you, and the sphere is put forward, cold. Step aside as it comes.": "Está a tu lado, y adelanta la esfera, fría. Apártate cuando venga.",
+    "The sphere flares, and its cold light goes straight out at you. Leave the line.": "La esfera se enciende, y su fría luz sale recta hacia ti. Sal de la línea.",
     "The beam sweeps from its right. Roll through it toward where it began.": "El rayo barre desde su derecha. Rueda a través de él hacia donde empezó.",
     "The seals are marked about you, one under you. Leave the ring before it breaks.": "Los sellos están marcados a tu alrededor, uno bajo ti. Sal del anillo antes de que se rompa.",
     "It yields, and steps away. Let it go.": "Cede, y se aparta. Déjalo ir.",

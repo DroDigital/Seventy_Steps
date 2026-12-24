@@ -9,26 +9,34 @@
 import { link, own, type OwnTable } from './bossMoveKit';
 
 export const LAST_MOVES = {
+  // (2026-12-23, Phase 19a, with his two models: docs/creature_models/zkauba.md) the Silver Key turned as in a lock, his claws, the coffin-shaped
+  // clock and Yaddith's suns. He answers someone at his feet (`zkauba_spell`, picked from nought, and the clock, as Hypnos and the High Priest
+  // come to your side from any distance); his step is into his clock and out of it
+  // beside you, and his claws come round out of its door, the half circle before it (they went all the way round him); the turning rays are
+  // picked where they reach.
   zkauba: {
-    zkauba_spell: own('projectile', { windup: 36, bolts: { count: 2, spread: 4, radius: 0.25 } }, 'Two bolts, almost one. Step well off their line.'),
-    zkauba_rays: own('beam', { windup: 46, recovery: 10, follow: 'zkauba_rays_2' }, 'Two rays of Yaddith, one after the other. Move, then move again.'),
-    zkauba_rays_2: link('beam', { windup: 28, shot: 28, power: 0.8 }),
-    zkauba_clock: own('teleport', { windup: 32, follow: 'zkauba_hands' }, 'The clock strikes and he is beside you, its hands sweeping round. Roll through them.'),
-    zkauba_hands: link('sweep', { windup: 16, arc: [180, -180], reach: 1.6, power: 0.8 }),
-    zkauba_prism: own('rebound', { bolts: { count: 4, spread: 72, bounces: 1 } }, 'Four bolts fan out and glance once off the walls. Watch the walls.'),
-    zkauba_fan: own('projectile_fan', { windup: 44, bolts: { count: 6, spread: 70, speed: 12 } }, 'Six bolts in a wide fan. Stand in a gap.'),
-    zkauba_sweep: own('sweep_beam', { sweep: { arms: 2, arc: [60, -60], length: 14 } }, 'Two rays sweep at once, back to back. Roll through the one that reaches you.'),
-    zkauba_suns: own('starfall', { marks: { count: 5, ring: [0, 9], stagger: 11, radius: 1.8 } }, 'The five suns of Yaddith fall, slowly, one by one. Step off each mark.'),
+    zkauba_spell: own('projectile', { windup: 36, range: [0, 18], bolts: { count: 2, spread: 4, radius: 0.25 }, by: 'key', from: 'key' }, 'Two bolts, almost one. Step well off their line.'),
+    zkauba_rays: own('beam', { windup: 46, recovery: 10, follow: 'zkauba_rays_2', by: 'key', from: 'key' }, 'Two rays of Yaddith, one after the other. Move, then move again.'),
+    zkauba_rays_2: link('beam', { windup: 28, shot: 28, power: 0.8, by: 'key', from: 'key' }),
+    zkauba_clock: own('teleport', { windup: 32, range: [0, 30], follow: 'zkauba_hands', by: 'clock', from: 'clock' }, 'The clock opens beside you, and his claws come round out of it. Roll through them.'),
+    zkauba_hands: link('sweep', { windup: 16, active: 18, arc: [84, -72], reach: 1.6, power: 0.8, by: 'clawR', from: 'clawR' }),
+    zkauba_prism: own('rebound', { bolts: { count: 4, spread: 72, bounces: 1 }, by: 'clawL', from: 'clawL' }, 'Four bolts fan out and glance once off the walls. Watch the walls.'),
+    zkauba_fan: own('projectile_fan', { windup: 44, bolts: { count: 6, spread: 70, speed: 12 }, by: 'claws', from: 'key' }, 'Six bolts in a wide fan. Stand in a gap.'),
+    zkauba_sweep: own('sweep_beam', { range: [0, 12.5], sweep: { arms: 2, arc: [60, -60], length: 14 }, by: 'key', from: 'key' }, 'Two rays sweep at once, back to back. Roll through the one that reaches you.'),
+    zkauba_suns: own('starfall', { marks: { count: 5, ring: [0, 9], stagger: 11, radius: 1.8 }, by: 'claws', from: 'key' }, 'The five suns of Yaddith fall, slowly, one by one. Step off each mark.'),
   },
+  // (2026-12-23, Phase 19b, with its model: docs/creature_models/zann_window_thing.md) the window's wind, its dark and its strings; after half
+  // its strength, Erich Zann's viol and his bow. The wind is given a breath more warning and blown only at someone it will reach; the dark falls
+  // on someone who stands off, whom its ring then finds; the shriek and the bow are picked where they are heard and where the bow reaches.
   zann_window_thing: {
-    zann_gale: own('wind_push', { windup: 24, arc: [180, -180], reach: 3, push: 3 }, 'The wind from the window blows out all round. Guard it.'),
-    zann_blackout: own('darkness', { windup: 48, follow: 'zann_chord' }, 'The light goes, and a chord rings out through the dark. Roll the ring as it reaches you.'),
-    zann_chord: link('quake', { windup: 18, power: 0.9, wave: { speed: 7, width: 0.8, reach: 12 } }),
-    zann_shriek: own('roar', { windup: 16, active: 30 }, 'The viol shrieks, and the mind with it. Steady yourself.'),
-    zann_notes: own('rebound', { windup: 40, bolts: { count: 5, spread: 90, speed: 8 } }, 'Five notes off the walls. Watch where each glances.'),
-    zann_music: own('projectile_fan', { bolts: { count: 9, spread: 140, speed: 9, radius: 0.25 } }, 'The music goes out in a fan of nine. The gaps are narrow: find one.'),
-    zann_frenzy: own('barrage', { barrage: { arms: 5, spin: 11 } }, 'Zann plays wildly, and the notes turn about the window. Weave through them.'),
-    zann_bow: own('sweep_beam', { windup: 40, active: 36, sweep: { arc: [100, -100], length: 14, width: 0.5 } }, 'The bow sweeps fast across the room. Roll through it.'),
+    zann_gale: own('wind_push', { windup: 28, range: [0, 4.2], arc: [180, -180], reach: 3, push: 3, by: 'curtains', from: 'sill' }, 'The wind from the window blows out all round. Guard it.'),
+    zann_blackout: own('darkness', { windup: 48, range: [4, 10.5], follow: 'zann_chord', by: 'fumes', from: 'dark' }, 'The light goes, and a chord rings out through the dark. Roll the ring as it reaches you.'),
+    zann_chord: link('quake', { windup: 18, power: 0.9, wave: { speed: 7, width: 0.8, reach: 12 }, by: 'strings', from: 'sill' }),
+    zann_shriek: own('roar', { windup: 16, active: 30, range: [0, 16.5], by: 'strings', from: 'strings' }, 'The viol shrieks, and the mind with it. Steady yourself.'),
+    zann_notes: own('rebound', { windup: 40, bolts: { count: 5, spread: 90, speed: 8 }, by: 'strings', from: 'dark' }, 'Five notes off the walls. Watch where each glances.'),
+    zann_music: own('projectile_fan', { bolts: { count: 9, spread: 140, speed: 9, radius: 0.25 }, by: 'viol', from: 'viol' }, 'The music goes out in a fan of nine. The gaps are narrow: find one.'),
+    zann_frenzy: own('barrage', { barrage: { arms: 5, spin: 11 }, by: 'viol', from: 'viol' }, 'Zann plays wildly, and the notes turn about the window. Weave through them.'),
+    zann_bow: own('sweep_beam', { windup: 40, active: 36, range: [3, 11], sweep: { arc: [100, -100], length: 14, width: 0.5 }, by: 'bow', from: 'bow' }, 'The bow sweeps fast across the room. Roll through it.'),
   },
   daemon_pipers: {
     // §79 reshapes (2026-12-24, Phase 20c; k = 1.326, s = 1.152, a body 2.52 m high and 0.62 m to its rim): two players, so the second has a part
@@ -95,14 +103,14 @@ export const LAST_MOVES = {
     yog_maw: own('vortex', { windup: 26, active: 60, range: [0.95, 3.27], pull: { speed: 3.6, range: 3.3 }, follow: 'yog_maw_burst', by: 'globes' }, 'All draws toward the gate. Run, then roll as it breaks.'),
     yog_maw_burst: link('vortex_burst', { windup: 24, radius: 4.8, by: 'globes' }),
   },
-  umr_at_tawil: {
-    umr_veil: own('gaze', { windup: 44, active: 18 }, 'The veiled one regards you. Break its sight.'),
-    umr_step: own('teleport', { windup: 28, follow: 'umr_staff' }, 'It is beside you, the staff already thrust. Step aside as it comes.'),
-    umr_staff: link('sweep', { windup: 18, arc: [0, 0], reach: 2.2, radius: 0.5, power: 1.3 }),
-    umr_light: own('beam', { shot: 28 }, 'The light of the Gate comes down where you stand. Leave the line.'),
-    umr_arch: own('sweep_beam', { sweep: { arc: [120, -30], length: 16 } }, 'The beam sweeps from its right. Roll through it toward where it began.'),
-    umr_seals: own('eruption', { windup: 34, marks: { count: 4, ring: [3.5, 3.5], delay: 46 } }, 'The seals are marked about you, one under you. Leave the ring before it breaks.'),
-    umr_yield: own('teleport', { windup: 36 }, 'It yields, and steps away. Let it go.'),
+  umr_at_tawil: { // (2026-12-24, Phase 19c, docs/CREATURE_REVIEWS.md §75: "a large sphere or apparent sphere" he "put forward" in the staff's place, at its power and reaching as far; his light goes level out of it, and it is carried round in one fold)
+    umr_veil: own('gaze', { windup: 44, active: 18, by: 'shroud', from: 'face' }, 'The veiled one regards you. Break its sight.'),
+    umr_step: own('teleport', { windup: 28, follow: 'umr_sphere', by: 'shroud', from: 'breast' }, 'He is beside you, and the sphere is put forward, cold. Step aside as it comes.'),
+    umr_sphere: link('sweep', { windup: 18, arc: [0, 0], reach: 1.5, lunge: 0.97, radius: 0.5, power: 1.3, by: 'sphere', from: 'sphere' }),
+    umr_light: own('beam', { shot: 28, range: [5, 20], by: 'sphere', from: 'sphere' }, 'The sphere flares, and its cold light goes straight out at you. Leave the line.'),
+    umr_arch: own('sweep_beam', { range: [0, 11], sweep: { arc: [120, -30], length: 16 }, by: 'folds', from: 'sphere' }, 'The beam sweeps from its right. Roll through it toward where it began.'),
+    umr_seals: own('eruption', { windup: 34, marks: { count: 4, ring: [3.5, 3.5], delay: 46 }, by: 'sphere', from: 'sphere' }, 'The seals are marked about you, one under you. Leave the ring before it breaks.'),
+    umr_yield: own('teleport', { windup: 36, by: 'folds', from: 'breast' }, 'It yields, and steps away. Let it go.'),
   },
   ancient_ones: {
     // §78 (2026-12-24, Phase 20c; k = 1.516, s = 1.231, a body 2.88 m high and 0.64 m to its rim, that never leaves its stone): a rite, and whoever

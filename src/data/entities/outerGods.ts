@@ -54,7 +54,7 @@ export const OUTER_GODS = tier('outer_god', [
   },
   {
     id: 'umr_at_tawil', name: "'Umr at-Tawil", source: 'Through the Gates of the Silver Key', regions: ['beyond'], canonLooks: true,
-    sprite: { silhouette: 'robed', palette: 'charcoal', scale: 4, eyes: 0, glow: 'purple', gear: ['cowl', 'staff'] },
+    sprite: { silhouette: 'robed', palette: 'charcoal', scale: 4, eyes: 0, glow: 'purple', gear: ['cowl', 'staff'] }, model: { asset: 'umr_at_tawil' }, // the model: a tall thing under one grey cloth with no opening in it, a sphere of dark metal in its two long folds, that wakes at three fifths and is let go, lit and still, at a quarter (docs/creature_models/umr_at_tawil.md)
     ...scripted('boss', phases(
       ph(1, { umr_veil: 2, umr_step: 1, umr_light: 1, umr_arch: 1 }, { hooks: ['time_skip'] }),
       ph(0.6, { umr_veil: 2, umr_light: 2, umr_step: 1, summon: 1, umr_seals: 1 }, { summons: ['ancient_ones'], hooks: ['time_skip', 'hidden_platforms'] }),

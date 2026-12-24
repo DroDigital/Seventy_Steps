@@ -157,7 +157,7 @@ export const FR_BLOWSMORE: StoryTable = {
   zkauba: {
     "Two bolts, almost one. Step well off their line.": "Deux traits, presque un seul. Écartez-vous bien de leur ligne.",
     "Two rays of Yaddith, one after the other. Move, then move again.": "Deux rayons de Yaddith, l'un après l'autre. Bougez, puis bougez encore.",
-    "The clock strikes and he is beside you, its hands sweeping round. Roll through them.": "L'horloge sonne et il est à côté de vous, ses aiguilles balayant autour. Roulez au travers.",
+    "The clock opens beside you, and his claws come round out of it. Roll through them.": "L'horloge s'ouvre à côté de vous, et ses griffes en sortent en balayant. Roulez au travers.",
     "Four bolts fan out and glance once off the walls. Watch the walls.": "Quatre traits s'éventent et ricochent une fois sur les murs. Surveillez les murs.",
     "Six bolts in a wide fan. Stand in a gap.": "Six traits en un large éventail. Placez-vous dans un espace.",
     "Two rays sweep at once, back to back. Roll through the one that reaches you.": "Deux rayons balaient à la fois, dos à dos. Roulez à travers celui qui vous atteint.",
@@ -221,8 +221,8 @@ export const FR_BLOWSMORE: StoryTable = {
   },
   umr_at_tawil: {
     "The veiled one regards you. Break its sight.": "Le Voilé vous observe. Rompez sa vue.",
-    "It is beside you, the staff already thrust. Step aside as it comes.": "Il est à côté de vous, le bâton déjà lancé. Écartez-vous quand il vient.",
-    "The light of the Gate comes down where you stand. Leave the line.": "La lumière de la Porte descend là où vous êtes. Quittez la ligne.",
+    "He is beside you, and the sphere is put forward, cold. Step aside as it comes.": "Il est à côté de vous, et la sphère est tendue en avant, froide. Écartez-vous quand elle vient.",
+    "The sphere flares, and its cold light goes straight out at you. Leave the line.": "La sphère s'embrase, et sa lumière froide part droit sur vous. Quittez la ligne.",
     "The beam sweeps from its right. Roll through it toward where it began.": "Le rayon balaie depuis sa droite. Roulez au travers vers là où il a commencé.",
     "The seals are marked about you, one under you. Leave the ring before it breaks.": "Les sceaux sont marqués autour de vous, l'un sous vous. Quittez l'anneau avant qu'il ne se rompe.",
     "It yields, and steps away. Let it go.": "Il cède, et s'écarte. Laissez-le aller.",
