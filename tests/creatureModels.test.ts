@@ -82,7 +82,7 @@ describe('the creatures that have a model', () => {
     const body = bodyOf(d);
     expect(m.height).toBeCloseTo(body.height, 2);
     expect(m.radius).toBeCloseTo(body.radius, 2);
-    if (d.model?.over) expect(body.height + d.model.over, 'what stands above its capsule stays within its frames').toBeLessThanOrEqual(d.sprite!.scale);
+    if (d.model?.over && d.sprite) expect(body.height + d.model.over, 'what stands above its capsule stays within its frames').toBeLessThanOrEqual(d.sprite.scale); // (a colossus of masses has no frames)
     const [tris, bones] = horror(d) ? [8000, 256] as const : [2500, 128] as const; // the fewest triangles, and the most bones a vertex's 8-bit index names (2026-12-12); no ceiling on triangles or the page (2026-12-19, docs/DECISIONS.md "No ceilings on quality")
     const form = isForm(m) ? formOf(m) : null; // the bodiless: ribbons in place of a mesh, few, and no lighter levels (docs/CREATURE_MODELS.md "The formats")
     const veils = hasVeils(m) ? formOf(m) : null; // a body's veils over it (tools/creatures/formveil.py): held as a form's ribbons are
@@ -131,8 +131,8 @@ describe('the creatures that have a model', () => {
       if (['stagger', 'guardBreak', 'parried', 'death', 'evade'].includes(k)) continue;
       expect(m.clips.has(k), `${id}'s ${k} has a clip of its own`).toBe(true);
       if (move.volley) expect(m.clips.get(k)?.markers.loose, `${id}'s ${k} marks the frame its bolt leaves`).toEqual([move.volley.frame]);
-      const spec = OWN_SPECS[k]; // who on the body performs it and where what it looses leaves (§9): the model has that part (or, by its plural, that pair) and that anchor
-      if (spec?.by) expect(m.parts.some((p) => p.name === spec.by) || ['L', 'R'].every((side) => m.parts.some((p) => new RegExp(`^${spec.by === 'feet' ? 'foot' : spec.by!.replace(/s$/, '')}${side}\\d*$`).test(p.name))), `${id}'s ${k} is performed by its ${spec.by}`).toBe(true);
+      const spec = OWN_SPECS[k]; // who on the body performs it and where what it looses leaves (§9): the model has that part (or, by its plural, that pair: L and R, the two Pipers' _a and _b, or the first two of a numbered lot) and that anchor
+      if (spec?.by) expect(m.parts.some((p) => p.name === spec.by) || [['L', 'R'], ['_a', '_b'], ['_0', '_1']].some((pair) => pair.every((side) => m.parts.some((p) => new RegExp(`^${spec.by === 'feet' ? 'foot' : spec.by!.replace(/s$/, '')}${side}\\d*$`).test(p.name)))), `${id}'s ${k} is performed by its ${spec.by}`).toBe(true);
       if (spec?.from) expect(m.anchors.some((n) => n.name === spec.from), `${id}'s ${k} leaves from its ${spec.from}`).toBe(true);
     }
     for (const k of attacks) {
@@ -196,7 +196,7 @@ describe('the creatures that have a model', () => {
         const linked = link ? m.clips.get(k0 ? `${link}@${k0}` : link) ?? m.clips.get(link) : undefined; // a chain's link begins as the link before it ends, and that one runs on into it
         const before = linked && m.stages[linked.name] && ends(linked.name)[1] !== k0 ? undefined : linked; // (but a link another phase alone plays leads into that phase's clip, not this one)
         const from = before ? (sampleClip(before, before.frames, b), b) : (carried(k0, first), first);
-        for (let j = 0; j < n; j++) if (!loose.has(j)) under(turn(a.rot, from.rot, j), 0.02, () => `${clip.name} begins as ${before ? `${before.name} ends` : 'it is carried'}, at ${m.bones[j].name}`);
+        if (!clip.markers.rises) for (let j = 0; j < n; j++) if (!loose.has(j)) under(turn(a.rot, from.rot, j), 0.02, () => `${clip.name} begins as ${before ? `${before.name} ends` : 'it is carried'}, at ${m.bones[j].name}`);
         if (own !== 'death' && !(moves[own]?.then && m.clips.has(moves[own].then!))) {
           carried(k1, first);
           sampleClip(clip, clip.frames, b);
@@ -272,7 +272,7 @@ describe('the creatures that have a model', () => {
       for (let b = 0; b < n; b++) {
         pointOn(mats, 0, b, at, by);
         const [qx, qy, qz, qw, tx, ty, tz, size] = texels.subarray(b * step, b * step + 8);
-        const p = step > 8 ? at.map((v, c) => v * texels[b * step + 8 + c] + texels[b * step + 12 + c]) : at; // swollen about its joint first
+        const p = step > 8 ? at.map((v, c) => v * texels[b * step + 8 + (m.meta.globes ? 0 : c)] + texels[b * step + 12 + c]) : at; // swollen about its joint first (a globe by its first number, every way alike: shaders/globes.ts)
         expect(Math.hypot(qx, qy, qz, qw), `${id} ${m.bones[b].name}`).toBeCloseTo(1, 4);
         const c = [qy * p[2] - qz * p[1] + qw * p[0], qz * p[0] - qx * p[2] + qw * p[1], qx * p[1] - qy * p[0] + qw * p[2]];
         const turned = [p[0] + 2 * (qy * c[2] - qz * c[1]), p[1] + 2 * (qz * c[0] - qx * c[2]), p[2] + 2 * (qx * c[1] - qy * c[0])];

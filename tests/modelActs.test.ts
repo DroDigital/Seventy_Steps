@@ -18,7 +18,7 @@ import { parseModel, type CreatureModel, type ModelClip } from '../src/render/mo
 import { loadCreatureModels } from '../src/render/models/modelLoad';
 import { adriftOf } from '../src/render/models/modelAdrift';
 import { createModelPlayer, MODEL_PLAY, wholeSeconds, type PlayInput } from '../src/render/models/modelPlayer';
-import { createPose, sampleClip } from '../src/render/models/modelPose';
+import { createPose, sampleClip, type Pose } from '../src/render/models/modelPose';
 import { MODELS } from '../src/render/models/modelSwitch';
 import { createModelViews, type ModelDraw } from '../src/render/models/modelViews';
 import type { Look } from '../src/render/creatureLook';
@@ -35,6 +35,8 @@ const apart = (a: Float32Array, b: Float32Array): number => Math.max(...a.map((v
 /** The bones that go their own way about a body on a clock of their own, whatever it does (Erich Zann's sheets of music): no act has them but one that keys them. tests/zannWindow.test.ts holds them. */
 const loose = (m: CreatureModel): ReadonlySet<number> => new Set(adriftOf(m)?.bones);
 /** A pose's turns without theirs. */
+/** Whether the player lays this clip on as an act: a first body's own `phase` beside a `phase@1` is played by what it leaves behind (render/models/modelHusk.ts), and by nothing else (2026-12-24, Nyarlathotep). */
+const laidOn = (m: CreatureModel, c: ModelClip): boolean => staged((n) => m.clips.get(n), clipBase(c.name), Math.max(1, clipStage(c.name))) === c;
 const held = (m: CreatureModel, rot: Float32Array): Float32Array => {
   const own = loose(m);
   return own.size ? rot.map((v, i) => (own.has(i >> 2) ? 0 : v)) : rot;
@@ -83,7 +85,7 @@ describe("a horror's acts on its model", () => {
       };
     };
     for (const act of m.clips.values()) {
-      if (!['phase', 'howl'].includes(clipBase(act.name)) || wholeSeconds(act) > 0 || act.markers.swap) continue; // (what these add is off the pose they begin in or end in: the next test's)
+      if (!['phase', 'howl'].includes(clipBase(act.name)) || wholeSeconds(act) > 0 || act.markers.swap || !laidOn(m, act)) continue; // (what these add is off the pose they begin in or end in: the next test's)
       const [stands, sets] = [pair(act, false), pair(act, true)];
       for (let f = 1; f < act.frames; f++) {
         const [one, other] = [stands(1 + f / 60, f), sets(1 + f / 60, f)];
@@ -95,6 +97,8 @@ describe("a horror's acts on its model", () => {
 
   it.each(horrors.map((d) => [d.id, d] as const))("%s's acts are laid over what it plays, and let go of after", (id, d) => {
     const m = read(d.model!.asset);
+    /** How far two poses are apart, by their bones' turns: a body of globes by where they are and how they swell and are lit as well, for they turn about nothing. */
+    const unlike = (a: Pose, b: Pose): number => (m.meta.globes ? Math.max(apart(a.rot, b.rot), apart(a.pos, b.pos), apart(a.scl, b.scl)) : apart(a.rot, b.rot));
     const [still, acting] = [createModelPlayer(m), createModelPlayer(m)];
     let time = 0;
     for (let f = 0; f < 20; f++) { time += 1 / 60; still.update(idle(time)); acting.update(idle(time)); }
@@ -103,17 +107,19 @@ describe("a horror's acts on its model", () => {
       acting.act(act, time);
       let most = 0;
       const { frames } = m.clips.get(act)!;
-      for (let f = 0; f < frames; f++) { time += 1 / 60; most = Math.max(most, apart(acting.update(idle(time)).rot, still.update(idle(time)).rot)); }
+      for (let f = 0; f < frames; f++) { time += 1 / 60; most = Math.max(most, unlike(acting.update(idle(time)), still.update(idle(time)))); }
       expect(most, `${id}'s ${act} is seen`).toBeGreaterThan(0.05);
       for (let f = 0; f < 3 + Math.ceil(wholeSeconds(m.clips.get(act)!) * 60); f++) { time += 1 / 60; acting.update(idle(time)); still.update(idle(time)); }
-      expect(apart(held(m, acting.update(idle((time += 1 / 60))).rot), held(m, still.update(idle(time)).rot)), `${id} lets go of its ${act}`).toBeLessThan(1e-4);
+      const [laid, bare] = [acting.update(idle((time += 1 / 60))), still.update(idle(time))];
+      expect(m.meta.globes ? unlike(laid, bare) : apart(held(m, laid.rot), held(m, bare.rot)), `${id} lets go of its ${act}`).toBeLessThan(1e-4);
     }
     if (m.clips.has('speak')) {
       let most = 0;
-      for (let f = 0; f < 40; f++) { time += 1 / 60; most = Math.max(most, apart(acting.update(idle(time, 1)).rot, still.update(idle(time)).rot)); }
+      for (let f = 0; f < 40; f++) { time += 1 / 60; most = Math.max(most, unlike(acting.update(idle(time, 1)), still.update(idle(time)))); }
       expect(most, `${id}'s words move it`).toBeGreaterThan(0.02);
       for (let f = 0; f < 3; f++) { time += 1 / 60; acting.update(idle(time, 0)); still.update(idle(time)); }
-      expect(apart(acting.update(idle((time += 1 / 60), 0)).rot, still.update(idle(time)).rot), `${id} silent is as it was`).toBeLessThan(1e-4);
+      const [hushed, mute] = [acting.update(idle((time += 1 / 60), 0)), still.update(idle(time))];
+      expect(m.meta.globes ? unlike(hushed, mute) : apart(held(m, hushed.rot), held(m, mute.rot)), `${id} silent is as it was`).toBeLessThan(1e-4); // (but for what the act before left turning of itself, as above)
     }
   });
 });

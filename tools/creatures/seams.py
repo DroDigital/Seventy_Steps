@@ -60,7 +60,8 @@ def faults(clips, moves, names, table=None, adrift=None):
         before = next((n for n, m in moves.items() if m.get('then') == own and n in by), None)
         before = f'{before}@{k0}' if before and k0 and f'{before}@{k0}' in by else before
         before = None if before in (table or {}) and stages(before, table)[1] != k0 else before  # (a link another phase alone plays leads into that phase's clip, not this)
-        _seam(out, f'{name} begins as {before + " ends" if before else "it is carried"}', rot[0], by[before]['rot'][-1] if before else carried(k0), names, away)
+        if 'rises' not in c.get('markers', {}):  # (an arrival drawn as it is keyed from its first frame, laid over no other pose, may begin as a heap: modelPlayer.ts `comesUp`; 2026-12-24)
+            _seam(out, f'{name} begins as {before + " ends" if before else "it is carried"}', rot[0], by[before]['rot'][-1] if before else carried(k0), names, away)
         then = moves.get(own, {}).get('then')
         if own != 'death' and not (then and then in by):
             _seam(out, f'{name} ends as it is carried', rot[-1], carried(k1), names, away)

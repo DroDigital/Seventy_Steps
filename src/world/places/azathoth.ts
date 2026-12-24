@@ -21,6 +21,7 @@ const BLACK: Put = { tint: [0.2, 0.19, 0.28], keep: 0.3 };
 const VOID: Put = { tint: [0.13, 0.12, 0.2], keep: 0.2 }; // what stands beyond the wall: darker
 const DANCERS = ['fg_dance_a', 'fg_dance_c', 'fg_dance_b', 'fg_dance_d'] as const;
 const RAD = Math.PI / 180;
+const plays = (part: 'dancer' | 'light' | 'flute' | 'drum', n: number): NonNullable<Put['plays']> => ({ of: 'azathoth', part, n }); // they play their part in his fight (render/courtPlays.ts)
 const ARMS = 7; // the arms of the vortex
 const SWEEP = 50; // degrees an arm winds through from the fight's edge to its last spire
 
@@ -39,9 +40,9 @@ export const azathoth: PlaceFn = (c: Court, h: House) => {
     const k = ((i * 5) % 7) / 6;
     const [a, cc] = [Math.cos(th) * (r(th) - 0.4), Math.sin(th) * (r(th) - 0.4)];
     const [s, tall] = [4.9 + (i % 4) * 0.4, 1 + (1 - k) * 0.25];
-    c.add(DANCERS[i % 4]!, a, cc, { tint: [0.46 - k * 0.1, 0.44, 0.62 + k * 0.1], keep: 0.5, y: 4.2, face: 'in', turn: 90 + ((i * 29) % 40) - 20, s, stretch: [1.4 + k * 0.4, tall, 1.4 - k * 0.2], walk: true });
+    c.add(DANCERS[i % 4]!, a, cc, { tint: [0.46 - k * 0.1, 0.44, 0.62 + k * 0.1], keep: 0.5, y: 4.2, face: 'in', turn: 90 + ((i * 29) % 40) - 20, s, stretch: [1.4 + k * 0.4, tall, 1.4 - k * 0.2], walk: true, plays: plays('dancer', i) });
     const y = 4.2 + 2.6 * s * tall + 1.4 + (i % 3) * 1.2;
-    c.add('px_sphere', a * 0.97, cc * 0.97, { y, s: 0.6, tint: [0.78, 0.8, 1], keep: 0.9, walk: true, round: true });
+    c.add('px_sphere', a * 0.97, cc * 0.97, { y, s: 0.6, tint: [0.78, 0.8, 1], keep: 0.9, walk: true, round: true, plays: plays('light', i) });
     heads.push(sky(c, a * 0.97, cc * 0.97, y + 0.6));
   }
 
@@ -50,7 +51,7 @@ export const azathoth: PlaceFn = (c: Court, h: House) => {
   c.add('tp_wall_mid', seat + 1.2, 0, { ...BLACK, face: 'front', stretch: [9.6, 0.25, 30] }); // the lower step: 23 m by 14.4 m, 0.6 m
   c.add('tp_wall_mid', seat, 0, { ...BLACK, face: 'front', stretch: [9, 0.5, 25], keep: 0.2 }); // the upper: 21.6 m by 12 m, 1.2 m
   c.add('wk_throne', seat - 0.4, 0, { tint: [0.1, 0.09, 0.15], keep: 0.15, face: 'front', s: 5, y: 1.2 });
-  for (const [a, cc, tall] of [[seat + 2.6, 13.6, 27], [seat + 4.8, 18.4, 20], [seat + 2.6, -13.6, 24], [seat + 4.8, -18.4, 29]] as const) c.add('wf_flute', a, cc, { ...BLACK, s: 1.5, height: tall, round: true, turn: cc * 9 });
+  for (const [i, [a, cc, tall]] of ([[seat + 2.6, 13.6, 27], [seat + 4.8, 18.4, 20], [seat + 2.6, -13.6, 24], [seat + 4.8, -18.4, 29]] as const).entries()) c.add('wf_flute', a, cc, { ...BLACK, s: 1.5, height: tall, round: true, turn: cc * 9, plays: plays('flute', i) });
 
   // the vortex: seven arms winding out from the fight's edge, through the wall and beyond it; the drums and the bubbling masses are of them
   const drums: [number, number][] = [];
@@ -63,7 +64,7 @@ export const azathoth: PlaceFn = (c: Court, h: House) => {
     const [a1, c1, t1] = at(c.R + 10.4);
     if (!throne(t1)) {
       if (k === 0 || k === ARMS - 1) c.add('px_globes', a1, c1, { tint: [0.34, 0.3, 0.6], keep: 0.8, s: 1.5, round: true, turn: k * 61 }); // (the two arms nearest the way in: a mass of dark light)
-      else { c.add('px_drum', a1, c1, { tint: [0.3, 0.26, 0.34], keep: 0.5, s: 2.1 }); drums.push([a1, c1]); }
+      else { c.add('px_drum', a1, c1, { tint: [0.3, 0.26, 0.34], keep: 0.5, s: 2.1, plays: plays('drum', drums.length) }); drums.push([a1, c1]); }
     }
     for (const [i, rad] of [wall + 5, wall + 10.2, wall + 15.5].entries()) { // beyond the wall: twisted spires, rising as the arm goes out
       const [a, cc, th] = at(rad);
@@ -74,12 +75,12 @@ export const azathoth: PlaceFn = (c: Court, h: House) => {
   // the gigantic ultimate gods beyond the wall, in the gaps between the arms: twice the dancers' height, darker, each drawn out its own way
   for (const [i, deg] of [77, 128, 232, 283].entries()) {
     const [a, cc] = [Math.cos(deg * RAD) * (wall + 11.5), Math.sin(deg * RAD) * (wall + 11.5)];
-    c.add(DANCERS[(i + 1) % 4]!, a, cc, { tint: [0.2, 0.19, 0.3], keep: 0.3, face: 'in', turn: 90 + i * 35, s: 7.6 + (i % 2) * 1.1, stretch: [1.5 + (i % 3) * 0.2, 1, 1.3], y: 0.25, walk: true });
+    c.add(DANCERS[(i + 1) % 4]!, a, cc, { tint: [0.2, 0.19, 0.3], keep: 0.3, face: 'in', turn: 90 + i * 35, s: 7.6 + (i % 2) * 1.1, stretch: [1.5 + (i % 3) * 0.2, 1, 1.3], y: 0.25, walk: true, plays: plays('dancer', 13 + i) });
   }
   // a bubbling mass either side of the throne's steps, and the two drums that keep the way in
   for (const side of [-1, 1]) {
     c.add('px_globes', seat + 7.6, side * 9.6, { tint: [0.34, 0.3, 0.6], keep: 0.8, s: 1.2, round: true, turn: side * 61 });
-    c.add('px_drum', G - 8, side * 8.5, { tint: [0.3, 0.26, 0.34], keep: 0.5, s: 1.5, face: 'front' });
+    c.add('px_drum', G - 8, side * 8.5, { tint: [0.3, 0.26, 0.34], keep: 0.5, s: 1.5, face: 'front', plays: plays('drum', drums.length) });
     drums.push([G - 8, side * 8.5]);
   }
 

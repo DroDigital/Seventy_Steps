@@ -209,8 +209,8 @@ export const FR_SCENES: StoryTable = {
     "My young will bury you all... in time.": "Mes petits vous enterreront tous... avec le temps.",
   },
   nyarlathotep: {
-    "A tall man in a good coat.": "Un homme de haute taille en bon manteau.",
-    "There is a key on his watch chain.": "Il y a une clé à sa chaîne de montre.",
+    "A tall man, with the young face of a Pharaoh.": "Un homme de haute taille, au jeune visage de pharaon.",
+    "He has been buying instruments again.": "Il a encore acheté des instruments.",
     "Ah. You came. I did so hope you would.": "Ah. Tu es venu. J'espérais tant que tu viendrais.",
     "Every ending is a door, little sleeper. I shall be waiting on the other side.": "Chaque fin est une porte, petit dormeur. Je t'attendrai de l'autre côté.",
   },

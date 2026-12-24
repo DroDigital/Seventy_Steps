@@ -35,6 +35,7 @@ export interface LightSpot {
   kind: LightKind;
   halo?: number;
   haloGain?: number;
+  gain?: number; // a light that comes and goes (pharaohLights.ts): its share of its kind's strength
   /** A lit window's pane (playtest round 13: its glow hung half a metre before the window, where the light is cast from): the glow sits on the glass, and fades as the window is seen edge on. */
   glass?: { x: number; y: number; z: number };
   pane?: number; // a lit window's seed: put out now and then, dimmed as someone passes (paneLife.ts; round 18)
@@ -99,9 +100,13 @@ function waver(s: LightSpot, amount: number, time: number): number {
   return (1 + a * (0.6 * Math.sin(time * 7.3 + phase) + 0.4 * Math.sin(time * 13.1 + phase * 0.37))) * gutter;
 }
 
+/** The lamps, torches and fires about (x, z) that something in the hall has put out: `left`, how much of each is still lit (render/pharaohLights.ts; 1: nobody has). */
+export const LAMPS_OUT = { x: 0, z: 0, reach: 0, left: 1 };
+const stillLit = (s: LightSpot): number => (LAMPS_OUT.left < 1 && s.kind !== 'window' && s.kind !== 'sigil' && s.kind !== 'ship' && Math.hypot(s.x - LAMPS_OUT.x, s.z - LAMPS_OUT.z) < LAMPS_OUT.reach ? LAMPS_OUT.left : 1);
+
 /** `world`: what stands between the eye and a light (none: every light shows). */
 /** Round 116: the share of its light a flame keeps as a blast's front passes it (render/blastWaves.ts): an open fire or torch gutters wholly, a lamp behind its glass half as much, a window and a sign not at all. */
-const guttered = (s: LightSpot, time: number): number => (s.kind === 'fire' || s.kind === 'torch' ? gutterAt(s.x, s.z, time) : s.kind === 'lamp' ? 0.5 + 0.5 * gutterAt(s.x, s.z, time) : 1);
+const guttered = (s: LightSpot, time: number): number => stillLit(s) * (s.kind === 'fire' || s.kind === 'torch' ? gutterAt(s.x, s.z, time) : s.kind === 'lamp' ? 0.5 + 0.5 * gutterAt(s.x, s.z, time) : 1);
 
 export function createWorldLights(world: () => CollisionWorld | null = () => null): WorldLights {
   const spots = new Map<number, readonly LightSpot[]>();
@@ -200,7 +205,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
           const offset = Math.hypot(dx, dz);
           if (offset > 1e-4) casters.push({ slot: i, x: n.s.x, y: n.s.y, z: n.s.z, key: `${n.s.x.toFixed(2)},${n.s.y.toFixed(2)},${n.s.z.toFixed(2)}`, aim: { x: dx / offset, y: -0.6, z: dz / offset } });
         }
-        colors[i].set(...k.color).multiplyScalar(k.strength * weight * n.v * waver(n.s, k.flicker, time) * paneGain * stairDim(n.s) * guttered(n.s, time));
+        colors[i].set(...k.color).multiplyScalar(k.strength * weight * n.v * waver(n.s, k.flicker, time) * paneGain * stairDim(n.s) * guttered(n.s, time) * (n.s.gain ?? 1));
       }
       const flashes = layFlashes(lamps, colors, casters, time, at); // a shot, a blow, a bolt in flight take the farthest slots for their moment (round 83)
       for (let k = 0; k < flashes; k++) planes[LAMP_SLOTS - 1 - k].set(0, 0, 0, 0); // (all round: no window's glass to clip a flash against)

@@ -6057,6 +6057,230 @@ The author: *“yithian blood should be like the tale”*, whose words are “de
   This one is as green as the rule for blood allows (no hue near the Void Green, `tests/gore.test.ts`), so it leans to moss.
 - **The archivist bleeds it too**, being of the same race. The Mi-Go's pale sap, which the Yithian had shared, is as it was.
 
+### Phase 20 on paper — The outer realms (2026-12-23)
+
+- “Phase 20 (The outer realms)” read as the next of the adversaries’ programme after Beyond the Gate, and as all six realms of
+  the Outer Dark (`OUTER_DARK` in `regions.ts`) at once: they are what is left of the journey, with one or two horrors each. Opened as
+  every phase since the thirteenth has been, on paper, for the author to decide. Seven sheets (§§76–82) and a
+  [review](CREATURE_REVIEWS.md#phase-20-decisions). Nothing in the game is changed.
+- The six realms’ standard foes are models already, and they have no ally. `ancient_ones`, left to this phase by Phase 19’s review,
+  is one file for the Lattice and for ’Umr at-Tawil’s summons.
+- **Fewer than ten artists show the Ancient Ones** on their pedestals, or their scene (some thirty searches, two sites). The sheet marks
+  which pictures are of another subject. The other six have twelve artists or more.
+- **What the tales do not describe is said to be ours.** Shub-Niggurath’s shape comes from a letter, read only as Wikipedia quotes it. The
+  tabletop game’s inventions (the tentacle-headed Nyarlathotep, the toad-like servitor) are proposed to go.
+- **Two things in the game contradict the tales by name**: Nyarlathotep calls night-gaunts, which “own not Nyarlathotep but hoary Nodens
+  as their lord”, and he has a good coat and a key on a watch chain, which no tale gives him. The Ancient Ones are proposed without
+  malice, for the tale denies it to them outright.
+- **The rule for a great body’s picks fails the three greatest.** `attackRange` starts an aimed blow of theirs at 20 m, so that
+  Yog-Sothoth’s ray, volley, sweep and maw and Shub-Niggurath’s trampling are never used close in. Mended blow by blow in the proposal
+  (each with its own `range`), not in the rule, which the other colossi were built on.
+- **Two lessons cannot be followed today**: Yog-Sothoth’s bursts reach past his arena or to its edge, and the marks of the riven symbol
+  overlap. Both are mended by size.
+- **The seven were fought with the proposed blows in a scratch copy** (in `RECALIBRATED`; 84 fights at the standing, all won, no deaths). The
+  table’s three fights: the Other Gods 87 s and 0.56 lives where the table has 57 s and 0.31, Shub-Niggurath 203 s and 0.68 (188 and 0.52),
+  the Ancient Ones 94 s and 0.54 (83 and 0.27), the Pipers 65 s and 0.60 (60 and 0.36), Yog-Sothoth 186 s and 0.55 (211 and 0.61),
+  Azathoth 413 s and 1.47 (425 and 1.40), Nyarlathotep 267 s and 0.93 (232 and 0.59).
+- **For the later rebalance:** the Ancient Ones, Yog-Sothoth and the Other Gods clear their floors by less than 0.04. The cap was not
+  fought in the copy. The bot stands at a foe’s feet, so the Pipers’ phrase and chord were never played to it until their picks began
+  at nought; that alone took them from 0.37 to 0.60.
+- **The copy’s own tests caught one fault in the proposal**: the new sceptre weighed 30.2% of a person’s health at a tall standing, over
+  the 30% allowed. Damage 87, not 88.
+- **Looking twice at the pictures caught another**: several rows written from memory said what a picture does not show. Every row was
+  written again from the picture.
+- A borrowed blow’s pick is its owner’s, scaled. With the picks proposed for Yog-Sothoth, Nyarlathotep would use the ray only from 1.4 to
+  4.0 m; the build must reckon it from what the blow can touch on him.
+
+### Phase 20a: the Other Gods, built (2026-12-24)
+
+- The author accepted all fifteen decisions of Phase 20 as written.
+- **The shapes in the dark are the horror's own model**, one pose for all of them, in the sky's dark, not a picture in the far land's shader:
+  they keep its time exactly, and a row of data gives the next place its own. Only the Other Gods have a row; the other two places get
+  theirs when they are built. They are seen only where the model is drawn (`?models`, `?spawn`), as everything of a body not yet approved.
+- **They stand 25 m up**: at the floor's height the crags hid them all.
+- **Its idle was calmed** so that three quarters of it lies within its standing hurt shape: a fair blow over a wider sway.
+- **Its phase holds its next blow for 156 frames and breaks off the one it is in**, so the stop is seen.
+- **No new recordings**: its feet, paws and breath are sets already in the game; the one voice kept is Barzai's shriek.
+- `docs/BALANCE.md` is not rewritten: the audit runs once after the list.
+### Phase 20b: Shub-Niggurath, built (2026-12-24)
+
+- **A colossus is measured by its own height from 18 m, not 30** (`COLOSSAL`, selfhit.py): she is ten men high, and a finger's breadth on her is
+  nothing to be seen. The limits are the same, brought up to her size.
+- **Her cloud, belly, womb, horns, hanging roots and mouths (their beards) are loose parts** (`LOOSE_PARTS`), and only her legs, hoofs, ropes and vapour are
+  measured against (`LOOSE_LEFT`, as Hastur's robe): what passes into matted hair and cloud is lost in it (the author's rule of 2026-12-19).
+- **The horns are cloud and hair**, one generated curl laid twice, not bone: they are horns from far off and weather from near.
+- **Her ropes and roots are solved, not keyed joint by joint** (`_pose.rope`, `hanging`): each lies along a line through a few places, and what is
+  too long for its height lies on the ground.
+- **Both halves of the fight have clips of their own** (`@1`): from half her life she hangs lower and wider, and the womb is near the leaves.
+- **A new vapour, `soot`** (`formTuning.ts`): slow and black off the tops of her banks, lit by nothing.
+- **New recordings, made with ElevenLabs**: no goat was among the game's. One near goat, others further in, a hoof on wet leaf, her young turned
+  over under the hide. The whale and the slime stay; the troll goes. Nobody has yet listened to them in play.
+- **Her phase holds her next blow for 156 frames and breaks off the one she is in** (`settles`, `breaksOff`), so the quiet is kept.
+- **The first three links of each rope belong with the hanging roots** (`ROPE_ROOTS`): they come out of her hair beside a hip, and were the only
+  places where a rope and a leg passed into each other. The rest of each rope is held to the gate, goes round outside of her legs, and passes it.
+- **A rope's line is taken between the frames just before and after** (`NEAR`, `_loosened`): laid frame by frame it could snap from one way
+  round to another. The sweep's hit and the ropes go round together (`LEAD`).
+- **The vapour has no hem**: each bank fades downward as well as up, or it hangs over her like a tent when it lifts.
+- **She is solid to her rim** (`SOLID` in tests/hurtShapes.test.ts, with Hastur), now to a hand's breadth (0.15 m), and what stands over a
+  colossus's capsule is no longer held to a sprite's frames, which it has not (tests/creatureModels.test.ts).
+- Her power is not changed; `docs/BALANCE.md` is not rewritten: the audit runs once after the list.
+
+### Phase 20c: the Ancient Ones and the Daemon Pipers, built (2026-12-24)
+
+- **The Ancient One's pieces come from two bodies and three parts**: the cloth of the second, the stone of the first, and a mitre, a fold and a sceptre
+  each made alone. No single picture gave both a stone with six sides and a cloth with nobody in it.
+- **The mitre's colour is the angle it is seen from** (`SIGHT`, data/creatureFx.ts; `SKIN_SIGHT`, shaders/skin.ts): "tall, uncertainly coloured mitres". Three tints
+  that meet along no line, mixed in the shader; its page is near grey, so that the light's colour is the only one it has of itself.
+- **Its cloth is painted darker than the sprite's and tones to the realm by a fifth** (`MODEL_TONE_SHARE` 0.2): by a lantern the sheet's bone-white burnt
+  out to paper. The Pipers' flesh has the same share, for the same reason by moon.
+- **Its cloth, hood, fold, hem and mitre are loose** (`LOOSE_PARTS`), and only the sceptre and the stone are held to the self-hit gate against each other: what
+  passes into a fold is lost in it (the author's rule of 2026-12-19). **All of the Pipers is loose**: they are one mass that has no two parts.
+- **The sceptre's sphere is 2.60/1.46 m, not the table's 2.95/1.11**: it reaches as far out (4.06 m), and in to the stone. One who stood against the stone was
+  inside of the blow and unhurt, and that is where its lesson says it falls. Its power is the table's.
+- **The stones that rise are a look of their marks** (`pedestal`, data/moves.ts; render/strikePedestals.ts), not a new kind of blow: 46/1/50 and three marks,
+  as accepted.
+- **The eight behind keep time with it only where its model is drawn** (`KEEPING_TIME`, render/models/modelSeated.ts): each is the same model, given the fought
+  one's blows, sway and sleep 0.24 s after the one before it, and the still figures of the place stand aside (`standsFor`). Wounds, staggers and its death
+  are its own alone. Where the sprite is drawn the place is as it was. Once it is dead they are found asleep.
+- **Their blows throw prisms and no longer chains** (attackSignatures.ts): nothing in the tale is chained, and their place is a ring of prisms.
+- **What leaves the Pipers' flutes is a tone**, a small pale ring (`tone`, shotForms.ts), and no longer a raft of reeds, which the tale has not.
+- **A limb that is led at both ends is carried round itself from frame to frame** (`steadylimbs.py`, `STEADY`): their five arms go from the mass to a flute that
+  moves, and aimed anew on each frame they turned over, up to 172 degrees from one to the next. No joint moves by it.
+- **An arm bows aside where its flute comes near** (`arm_line`): the flutes sway more than the paws can reach round.
+- **An arrival that rises from the floor or sits up is excused "begins as it is carried"** (`rises`, seams.py and tests/creatureModels.test.ts): it begins as a heap.
+- **New recordings, made with ElevenLabs** (public/audio/CREDITS.md): two flutes, a swallowed note, breath in a cracked tube, wet flesh shifted, a flute dropped;
+  a great deal of cloth, stone turned on stone. The bat and the gust go. Nobody has yet listened to them in play.
+- Their power is not changed; `docs/BALANCE.md` is not rewritten: the audit runs once after the list.
+
+- Found by the tests at the end of 20c, and how each was settled:
+  - The Ancient One has a `walk` and a `run` that are its sway on the spot, as the Whisperer and the Voice have: the player asks every model for
+    them, and this one's speed is nought. The Pipers got a `run` of their own (0.54 m a lobe, 64 frames round), not a borrowed walk.
+  - `by` may name a pair whose parts are called `_a` and `_b` (the Pipers' flutes), as it may one called `L` and `R` (`tests/creatureModels.test.ts`).
+    The pedestals are performed `by: 'stone'`, the name the model's part has.
+  - The Pipers' arrival takes twenty frames to have the whole body, not twelve: from a blow, a paw turned 21 degrees in a frame.
+  - `check.py` and `hitonly.py` give a clip's markers to `seams.faults`, so an arrival marked `rises` is excused there as it is in the build.
+  - The pedestals that rise are cut from the `rock` picture, one stone, not the `stone` one, whose courses made masonry of them, and are twice as light as
+    first made: by moon they were black boxes and their signs could not be seen.
+
+### Phase 20d: Yog-Sothoth and Azathoth, built (2026-12-24)
+
+- **Yog-Sothoth is made in code and no part of him by Tripo**: "only a congeries of iridescent globes". A ball has no surface to generate; what is seen of
+  him is a film, and the film is the shader's (`SKIN_GLOBE`, render/shaders/globes.ts). The accepted sheet asked for none.
+- **Each globe shows this place a few moments ago** (render/moments.ts: eight small copies of the picture, one every third of a second, taken only while
+  something that shows them is drawn). The sheet has the globes on gates show where the gate leads. They do not: that would need a second view of the
+  court drawn for each, and nobody would know it for the exit. The spheres that are gates in his court have the same film and the same moments.
+- **A globe's three swells are its size, its light and what stands in it**: a bone's scale is three numbers, and a ball needs one.
+- **His after-images are where a globe will be, not where it was** (the sheet's words), drawn only in the last phase (`modelGlobes.ts`).
+- **Azathoth boils by the swelling of his bones, not by morphs**: seventeen lobes, twelve at his rim, nine knobs and four domes, each grown and heaved out as a
+  wave goes under it. The same look, and his row in the skin's texture stays as small as any other's.
+- **His teeth are painted, deep, and do not grow**: "gnaws hungrily". Nothing is seen of them till the mouths stand wide, and in the first half of the fight
+  they do not.
+- **Twelve ropes, one piece**, none bent more than 66 degrees at a joint: folded sharper, a rope was pinched flat and turned over about itself from one frame to
+  the next. `EASED` (easeturns.py) shares out the rest.
+- **He is edged by the sky behind him** (whirl.ts): in his own court his front was one flat black. His rims and the brows of his folds take a little of the sky's
+  colour, and a small cold light goes round him, as his sheet has it. Yog-Sothoth's film was made lighter for the same reason (globes.ts).
+- **The whirl goes round of itself, in the shader's time** (`WHIRL_TURNS`, shaders/whirl.ts); his clips hold only what is more or less than that, in whole turns.
+- **The heaped part of him has its own place on the page**, though it is the sprawl's own piece laid smaller: squeezed, it drew that piece's paint in streaks, and
+  it is what the eye goes to. His farther levels read each triangle from one chart (`uvs_by_chart`).
+- **All of him is loose** (`LOOSE_PARTS`), as the Pipers are: what boils and gnaws itself has no two parts.
+- **His court plays its part** (render/courtTime.ts, courtPlays.ts): the dancers, their lights, the flutes and the drums are lifted out of the merged court and moved, but
+  only where his model is drawn. Four of his blows are theirs and are now seen to be made by them. They cast no moon shadow of their own, and cost some
+  forty-five to sixty draw calls while he is near. Drums and flutes are heard as his clips' sounds, from him.
+- **The great flutes are the Pipers' low recording at half its pitch**: they are the same flutes.
+- **What sheds from his blows is bubbles, a dead violet**, and no longer pink arcs (attackSignatures.ts).
+- **What Nyarlathotep borrows it uses from where it stands**: a blow with a hit from its own feet to the edge of what it touches, any other to its own length or
+  fourteen metres (`borrowedRange`, signatures/nyarlathotep.ts). The two horrors' blows are measured for bodies twenty and thirty metres high, and their ranges
+  made no sense on it.
+- **`maelstrom` begins at his rim** (0.95 of his reach, where it was 3): whoever stood at his skirt was let off the pull.
+- **New recordings, made with ElevenLabs** (public/audio/CREDITS.md): glass, one note a globe, a knock through it, whippoorwills, a globe filling; tar, gnawing, a
+  muttering with no word in it, slack drums, a breath drawn. Nobody has yet listened to them in play.
+- **His colours are Tripo's own** (the author, 2026-12-24: "why are you never using the original tripo-made textures and just decimate/bake them?"; "Please apply the
+  original textures to all existing 3D models"). His first page had kept only their light and dark, under a milk-grey skin painted here; it is gone, and he is blacker,
+  wetter and of one piece. The light Tripo painted in is taken out, and the four pieces have one brightness (tripo_colours.py; shells.py `coloured`). Laid over that:
+  the domes' orange heat drawn in, for he is black; and in the mouths the dead violet, the dark and the teeth, for he gnaws. The other models of this phase, Shub-Niggurath,
+  the Ancient Ones, the Daemon Pipers and the Other Gods, are done the same way in a commit of their own.
+- **The Ancient Ones' sceptre has power 1.25 and no longer 1.4.** Phase 20c widened its sphere so that nobody is safe against the stone, and CI's audit then found the fight
+  at 0.88 of a life, over its band (0.53 to 0.80). The accepted damage, 87, is kept; at 1.25 the bot loses 0.64.
+- Measured with the audit's own bot, for the later rebalance: Yog-Sothoth 1.07 lives in 298 seconds (his band 0.54 to 1.1), Azathoth 1.60 lives in 457 (he is held to
+  no band but a limit of 3; the last table had him at 1.40). `docs/BALANCE.md` is not rewritten: the audit runs once after the list.
+
+- **What the tests found last (2026-12-24)**: (1) Yog-Sothoth's low globes drifted up to 1.7 m from where a blade finds them (the simulation knows that he
+  stands, not where in his drift he is). His foot is heavy now, and only what is above it drifts as before (`HEFT` in `yog_sothoth_throng.py`): of all he
+  does standing, the great globes lie within a metre of their place nine tenths of the time, the two at his sides always. The sixty small ones go round
+  them and are not judged by it (`tests/hurtShapes.test.ts`). (2) A globe's three swells are its size, its light and what it shows; the matrices on the
+  processor's side read all three as sizes, so a dark globe was flat to a blood mark and to a light. They read the first alone now (`modelPose.ts`).
+  (3) The first change of phase is the clip `phase`, as every other horror has it, not `phase@1`; words that move no bone's turn are judged by place and
+  swell (`tests/modelActs.test.ts`).
+
+### The models of Phases 20a to 20c wear Tripo's own colours (2026-12-24)
+The author's rule of the same day, on the models of this branch: the Other Gods, Shub-Niggurath, the Ancient Ones and the Daemon Pipers. Shapes, weights and clips are untouched.
+- **Each texel takes the colour its piece was made with** (shells.py `coloured`, tripo_colours.py `own`), the painted light taken out. What each sheet asks beyond that is laid
+  over it: the hood's nothing, a pucker, a crack, the dark of a fold, a throat.
+- **A piece's middle colour may be turned, all of it by as much** (`coloured`, `cast`). Looked at beside the old page in the game, a grey-black Shub-Niggurath was plain blue, for
+  the moon is blue and a grey with no lean takes all of it. Her middle leans to the burnt brown of her sheet, the robes and the clay a little warm, the orange flutes to ivory.
+- **Old and new were photographed side by side, and three of the four had to be done again** before they were better than what they replaced.
+
+### The trunk merged into Phase 20 (2026-12-24)
+
+- Seventeen files held both sides' additions and keep both. `hurtShapes.test.ts` took the Ancient Ones for its body with no model; they have one here, and
+  the tritons stand in for them.
+
+### Three of Phase 20's horrors by every light (2026-12-24)
+The author's words of the same day: "that light interactions are accurate". The five models of this branch were looked at by moon, by lantern and in their own courts.
+- **The Other Gods, Shub-Niggurath and Azathoth take a fifth of their realm's colour** (`MODEL_TONE_SHARE`), as the Ancient Ones and the Pipers did already. At the full share the
+  first went teal by moon and purple by lantern, and its page had been leaned to plum against that; the lean is taken back.
+- **Azathoth's edge follows the dark about him and no bright mist** (`whirl.ts`): in the arena he stood pale blue. What falls on him he gives back in part, half drained.
+- **Azathoth and Shub-Niggurath are read by night as Cthulhu is** (`NIGHT_READ`): both stand beyond any lantern, and with their own dark colours they were black shapes.
+- **A picture's fault that was no fault of the game's**: her feet stood blue in the red wood. The camera's script had jumped there from Arkham, and the mist eases from one place's
+  colour to the next over many seconds. A script that jumps between realms calls `window.mist.snap()` (`?debug`) before it photographs.
+
+### Phase 20e: Nyarlathotep, the last of the phase (2026-12-24)
+Built to his sheet (`docs/creature_models/nyarlathotep.md`, §82); decisions 9 to 11 of the phase as accepted. What was settled while building:
+- **Two files, and the second has a size of its own.** The sheet had the last form five metres tall on the man's capsule. Nothing could then have struck what is drawn, so
+  the Crawling Chaos has 4.2 m, a radius of 1.2 and its aim at 2.52. Its file is `nyarlathotep_eldritch`, as every second body's is, and not `nyarlathotep_chaos`.
+- **It comes for good at three tenths** (`variantByPhase`), and never before for a failing mind, as the High Priest's, Zkauba's and the Whisperer's last bodies do.
+- **`nyar_chaos` reaches 2.1 and no longer 2.8**, and goes from 100 to -100 degrees and no longer all round. At 2.8 with ten arms it struck 6.2 m out where no hand was drawn;
+  now it is struck by hands that are there, and one can stand behind it. Its lesson says so.
+- **`nyar_glare` is picked from 2 to 16.2 m and `nyar_screen` to 14.4**: both had been picked from past where they go.
+- **The pshent is gold.** Tripo made it white and red, as the real one was; the tale has it "golden" and glowing "with inherent light". Its own light and dark are kept and
+  all of it is turned to gold, the white crown's part paler. Of the author's rule on Tripo's colours this is the one part where the tale says otherwise.
+- **"Prismatic" is light and no dye** (`render/shaders/prism.ts`): the linen's page is Tripo's near-white, and the shader splits what falls on it over the pleats, by where you
+  stand. It ends at blue, for violet is the anomaly's. Seven broad pleats: seventeen fine ones read as noise.
+- **His crown lights the floor, and only his** (`render/pharaohLights.ts`): of the three of him the decoys throw none, and that is how he is told from them. At six
+  tenths he puts the hall's lamps out and they are lit again; at three tenths the crown goes out. It holds for the sprite too.
+- **What he takes from the six horrors slain last is struck with what he has** (`data/borrowedBlows.ts`): by what a blow is made of it plays one of his own seven clips. The blow
+  itself, its frames and its reach, stays the horror's.
+- **His two recorded lines, and the laugh, stay.** The choir and the shriek are gone. Twenty sounds were made for him (`public/audio/CREDITS.md`): linen, his instruments, their
+  sparks, the lamps put out, a crowd behind something, many hands, and one howl with a hall full of people in it. Nobody has yet listened to them in play.
+- **His doubles go when he takes off his face** (`variantSwap.ts`): one had stood by, crowned and smiling, through all of it.
+- **The last form is read in his unlit hall** (`NIGHT_READ`), as Cthulhu is: it takes more of the little sky and moon there is, and no light of its own. Its linen is the Pharaoh's own,
+  grey and wet, its folds further apart than in the dry cloth: set white it burnt out in the lantern, set one dark grey it was flat.
+- **His crown's light is five lanterns' in his hall and one in the arena**: on his black paving one lantern's is not seen, and five burnt the arena's pale ground white.
+- **The screen in his robe stands before its inner cloth, and the curtain opens three times as wide.** In the game nothing of the picture could be seen: it hung behind the lining, and the gap was a
+  hand's breadth. It is shaped to the robe now, narrow at the belt and wide at the hem.
+- **His scene opens in black** and clears on his crown, for his model begins its walk 3.7 m back, and in the light he slid there.
+- **Two clips named `phase` in one file**: `phase@1` is the act at six tenths, and the plain `phase` what the emptied first body does at three tenths, played by `modelHusk.ts` alone. `tests/modelActs.test.ts`
+  passes over a clip the player never lays on. What spins of itself (his instrument's wheel) is left out of both halves of its test of acts and words now, and not only of the first.
+- **He walks and is heard to**: his feet are in the linen, but they come down, and each clip says on which frame; the last form's four walking hands say so too.
+- **The last form's clutch goes the way its reach does**: the right hand is there first and then the left, and they close together. Both had come in at once, before the reach had got to them.
+- **What is drawn at next to nothing touches nothing** (`selfhit.py` `UNSEEN`, and `formhit.py` with it). A body not yet come is a heap of points in one place, each of them near every face, and the self-hit
+  pass took a quarter of an hour over that one clip.
+
+#### The highlights stay, on this branch's horrors too (2026-12-24)
+The author, of the pages painted anew: "liked the old ones better. revert them again. idk why but I actually liked all the highlights..", and "can you find out why I liked them more and revert others
+too that regressed? but for example the ghoul is better because it got more details". The rule since: a new page is kept only with at least the old one's detail and highlights. This branch's five
+horrors were repainted on the same day, before those words, with the light Tripo painted evened out and its highlights held. Measured on the page (its brightest fiftieth, and what differs from texel
+to texel), the first page against the one that stands now:
+- **The Daemon Pipers, Shub-Niggurath and Azathoth are painted again with that light left in** (`shells.py` `STAYS`): against the pages held down, highlights 1.17, 2.53 and 1.42 times as bright, detail 1.03, 1.44
+  and 1.08 times. By lantern, old beside new, each shows more of its form.
+- **The Other Gods too**, with a third of the broad light evened, for one flank was lit and the other in shade: against their first page highlights 1.10, detail 1.02.
+- **The Ancient Ones keep the page they had**: it shows 1.42 of the detail of their first and highlights as bright (1.05). With nothing held, knees and sceptre, all but white already, went to flat white in
+  the lantern's light, and what was painted there was lost.
+Shapes, weights and clips did not change.
+
+### The trunk merged into Phase 20 again (2026-12-24)
+The remodelled Yithian and Dunwich Horror, and the other branch's repainting with 57 pages put back. Only this file and docs/MAP.md conflicted; both sides are kept, the trunk's first.
+
 ### Phase 21b — the old general of Ulthar and Pickman built (2026-12-24)
 
 - The author: “21b”, and while it was being built, “automatically continue with the remaining models when finished”: 21c and 21d

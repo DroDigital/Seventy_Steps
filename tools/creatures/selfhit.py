@@ -18,7 +18,8 @@ other as any two parts are, but may press each other as deep as SOFT_DEPTH, as c
 
 These are a man's metres. A colossus (COLOSSAL and taller) that asks for it (`OWN_MEASURE = True`) is brought down to a man's height before
 he is measured: every limit is then as deep in him as it is in a man, and nothing else of the gate changes (2026-12-23, Cthulhu). On a
-body of 40 m a finger's breadth is a five-hundredth of a thigh, and two heaps of flesh cannot lie together as near as that.
+body of 40 m a finger's breadth is a five-hundredth of a thigh, and two heaps of flesh cannot lie together as near as that. (From 30 m
+first; from 18 since 2026-12-24, Shub-Niggurath: ten men high, her hoof is as wide as a man is tall.)
 """
 
 from __future__ import annotations
@@ -41,7 +42,7 @@ REACH = 2  # bones this many joints apart or nearer are neighbours at a joint
 MARGIN = 0.08  # how far about a point the skin it may be inside is sought: more than DEPTH and the skin's longest edge
 OWN = 0.1  # a bone that weighs this much on a point is one of its own
 MAN = 1.75  # metres: the height the limits are meant for
-COLOSSAL = 30.0  # metres: the least a body has that may be measured by its own
+COLOSSAL = 18.0  # metres: the least a body has that may be measured by its own
 MANY = 1000  # points past which it is worth finding those that answer for others (winding.py spoken_for): the same answers, sooner
 PAIRS, SLACK = 200_000, 1e-9  # how the pairs are sought and held (_near): neither changes what is measured
 
@@ -203,7 +204,10 @@ def _near(body, p, tri):
     come nearer than another's middle is not measured. The pairs are measured PAIRS at a time."""
     cen = tri.mean(1)
     rad = np.linalg.norm(tri - cen[:, None], axis=2).max(1)
-    vi, fi = body.knots.near(p, body.bone, cen, rad, MARGIN + SLACK)
+    at = p
+    if body.gone is not None:  # (what is not there is put out of the way of the search, each point by itself)
+        at = np.where(body.gone[:, None], 1e4 + 10.0 * np.arange(len(p))[:, None], p)
+    vi, fi = body.knots.near(at, body.bone, cen, rad, MARGIN + SLACK)
     mid = np.linalg.norm(p[vi] - cen[fi], axis=1)
     keep = mid <= MARGIN + rad[fi] + SLACK
     if body.gone is not None:  # (what a morph has put away is neither measured nor measured against)
@@ -245,6 +249,19 @@ def depths(body, p):
     return out, inside
 
 
+UNSEEN = 0.12  # a point whose bones are drawn at less than this of their size is not seen, and touches nothing
+
+
+def unseen(body, scale):
+    """The points drawn as next to nothing on a frame (its bones' `scale`s), or None for none (2026-12-24: a body not yet come, or a hand not yet
+    out of its sleeve, is a heap of points in one place, each of them near every face; to measure those took a quarter of an hour a clip)."""
+    if scale is None:
+        return None
+    size = np.asarray(scale, float).max(1)[np.asarray(body.bi, int)]
+    gone = (size * body.bw).sum(1) < UNSEEN * np.maximum(body.bw.sum(1), 1e-9)
+    return gone if gone.any() else None
+
+
 def frame_pairs(body, p):
     """The parts that pass into each other in one pose: {(part, part) in order of name: the deepest a point of one lies in the other}."""
     d, into = depths(body, p)
@@ -269,7 +286,10 @@ def clip_pairs(body, sk, clip, cloth=(), soft=()):
     name, rot, pos, *more = clip
     pairs = {}
     for f in range(len(rot)):
-        body.gone = hidden(body, more[0][f] if more else None)
+        put_away, small = hidden(body, more[0][f] if more else None), unseen(body, more[1][f] if len(more) > 1 else None)
+        body.gone = small if put_away is None else put_away if small is None else put_away | small
+        if body.gone is not None and body.gone.all():
+            continue
         for key, deep in frame_pairs(body, skin(body, *dual_quats(sk, rot[f], pos[f]), more[0][f] if more else None, more[1][f] if len(more) > 1 else None)).items():
             r = pairs.setdefault(key, [0.0, 0, 0])
             r[2] += deep > limit(key, cloth, soft)
@@ -321,6 +341,8 @@ def measure_kept(work, sk, lod, parts, clips, log=None, cloth=(), others=False, 
     each clip is kept as soon as it is measured, so a build that is stopped takes up where it was. With `others` the clips kept that are
     not among `clips` stay kept (build.py --only: a few clips measured, the rest left for the build). `own`: own_measure's."""
     import clipcache
+    if not len(lod['tris']):  # (every part of it loose: there is nothing that could be passed into, Yog-Sothoth's globes)
+        return {c[0]: {} for c in clips}
     if own != 1.0:
         sk, lod, clips = brought_down(sk, lod, clips, own)
     h = hashlib.sha256(repr((VERSION, DEPTH, REACH, MARGIN, OWN, list(parts), sk.names, sk.parent, sorted((k, sorted(v)) for k, v in sk.kin.items()))

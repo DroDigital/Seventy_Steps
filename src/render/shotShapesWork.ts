@@ -146,16 +146,14 @@ export const skirl = (): THREE.BufferGeometry => {
   ]);
 };
 
-/** The Daemon Pipers' reeds: five pipes tied in a raft, each mouth lit. */
-export const panpipe = (): THREE.BufferGeometry =>
+/** The Daemon Pipers' note (2026-12-24, Phase 20c): "the thin, monotonous whine of accursed flutes", seen as breath is seen in the cold: one small pale ring, not quite round, a lesser one askew in its wake, and the thread of breath they are blown on. */
+export const tone = (): THREE.BufferGeometry =>
   solid([
-    ...[0, 1, 2, 3, 4].flatMap((i) => {
-      const len = 1.0 + 0.3 * i;
-      const x = (i - 2) * 0.38;
-      return [rod(0.16, 0.16, len, i % 2 ? BODY : PALE, [x, 0, -1 + len / 2]), rod(0.12, 0.12, 0.08, HOT, [x, 0, -1 + len])];
-    }),
-    slab(2.0, 0.12, 0.14, DARK, [0, 0, -0.55]),
-    slab(2.0, 0.12, 0.14, DARK, [0, 0, 0.1]),
+    ring(0.74, 0.085, PALE, [0, 0, 0.5], [0.14, 0.1, 0], [1, 0.86, 1], 14),
+    ring(0.4, 0.06, BODY, [0.07, -0.05, -0.25], [-0.42, 0.3, 0], [0.86, 1.12, 1], 10),
+    ring(0.2, 0.05, BODY, [-0.05, 0.04, -0.8], [0.35, -0.45, 0], [1.2, 0.8, 1], 8),
+    limb([0, 0, 0.42], [0.06, -0.04, -0.3], 0.05, 0.04, HOT, SNAKE),
+    limb([0.06, -0.04, -0.3], [-0.06, 0.05, -1.25], 0.04, 0.015, PALE, SNAKE),
   ]);
 
 /** Nyarlathotep's ankh: a loop above a crossbar and a stem, a jewel in the loop. */

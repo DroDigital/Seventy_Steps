@@ -91,7 +91,7 @@ export const FAR_READ: Readonly<Record<string, FarRead>> = {
  * and stays so, his court with it: only his wet hide takes more of the light there is, so the moon still shapes him and the realm still
  * colours him. He has no light of his own: his tale gives him none.
  */
-export const NIGHT_READ: Readonly<Record<string, readonly [sky: number, moon: number]>> = __DEMO__ ? {} : { cthulhu: [8, 4.5], star_spawn: [4, 2.5] }; // (his spawn, of his own hide, beside him: black lumps at his feet else; none in the demo, which has neither)
+export const NIGHT_READ: Readonly<Record<string, readonly [sky: number, moon: number]>> = __DEMO__ ? {} : { cthulhu: [8, 4.5], star_spawn: [4, 2.5], shub_niggurath: [6, 3.5], azathoth: [4, 2.5], nyarlathotep_eldritch: [8, 4.5] }; // (his spawn, of his own hide, beside him: black lumps at his feet else; the last two in their own dark colours, 2026-12-24; none in the demo, which has none of them)
 
 /**
  * The models given back the texture Tripo made for them (2026-12-24, the author: "Please apply the original textures to all existing 3D models ... that
@@ -150,6 +150,13 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   star_spawn: 0.24, // grey-green octopus skin, cream undersides: stays a wet green by moon rather than washing blue (2026-12-22, Phase 17a)
   ghatanothoa: 0.2, // slate-grey wrinkled hide, plum in the folds, mauve at the tentacles' ends: stays a dead slate and plum by moon rather than washing violet all over (2026-12-22, Phase 17b)
   cthulhu: 0.2, // a grey-green wet hide, bone-pale barnacles, olive weed: stays green by moon rather than washing violet (2026-12-23, Phase 17c)
+  ancient_ones: 0.2, // old bone-grey cloth on a green-black stone: by a lantern its cloth burnt out white, and by moon it washed blue (2026-12-24, Phase 20c)
+  daemon_pipers: 0.2, // grey-rose flesh, never of one colour for long: keeps its own by moon (2026-12-24, Phase 20c)
+  shub_niggurath: 0.2, // black-brown matted hair and grey hide: it went slate by moon (2026-12-24, in its own colours)
+  other_gods: 0.2, // a wet near-black: it went teal by moon and violet by a lantern (2026-12-24, in its own colours)
+  azathoth: 0.2, // a black that is no colour, whatever stands behind it (2026-12-24, Phase 20d)
+  nyarlathotep: 0.2, // near-white linen, swart skin and old gold: each keeps its own by moon (2026-12-24, Phase 20e)
+  nyarlathotep_eldritch: 0.2, // the same linen gone grey and wet, and dark hands (2026-12-24, Phase 20e)
 };
 
 /**
@@ -183,7 +190,7 @@ export const RISEN_ARMS: Readonly<Record<string, RisenArm>> = __DEMO__ ? {} : {
  * second body (2026-12-22): its hide is the tale's "greyish-white", which the rim's violet turned to lavender, and it comes out of the
  * first one's silk in mid-fight, so what both of them wear and bare must not change colour on that frame.
  */
-export const MODEL_RIM: Readonly<Record<string, number>> = __DEMO__ ? {} : { high_priest_eldritch: 0, zkauba_eldritch: 0 }; // (none in the demo, which has no such priest; Zkauba comes out of his coat in mid-fight in the same way: 2026-12-23)
+export const MODEL_RIM: Readonly<Record<string, number>> = __DEMO__ ? {} : { high_priest_eldritch: 0, zkauba_eldritch: 0, nyarlathotep_eldritch: 0 }; // (none in the demo, which has no such priest; Zkauba comes out of his coat, and the Crawling Chaos out of the Pharaoh's linen, in mid-fight in the same way: 2026-12-23, 2026-12-24)
 
 /**
  * By model: how far a body's edge goes to smoke (shaders/skin.ts `uSmoke`): where its skin turns from the eye it is torn away in
@@ -233,3 +240,27 @@ export interface Breath {
   hertz: number; // breaths a second: his idle's (three in its 300 frames)
 }
 export const BREATH: Readonly<Record<string, Breath>> = __DEMO__ ? {} : { wilbur_whateley: { tinge: ['feelers'], rings: ['trunk'], hertz: 0.6 } }; // (none in the demo, which has no Wilbur)
+
+/**
+ * By model: parts of it whose colour is not certain (shaders/skin.ts `SKIN_SIGHT`): one of three as the eye goes round them, met in
+ * patches and along no line. The Ancient Ones (2026-12-24, Phase 20c): "tall, uncertainly coloured mitres". Dull colours, each a tint
+ * the part's own is multiplied by: none is an anomaly's hue, and none is lit.
+ */
+export interface Sight {
+  parts: readonly string[];
+  tints: readonly [Tint, Tint, Tint];
+  patch: number; // patches to the metre
+}
+type Tint = readonly [r: number, g: number, b: number];
+export const SIGHT: Readonly<Record<string, Sight>> = __DEMO__ ? {} : { // (none in the demo, which has none of them)
+  ancient_ones: { parts: ['mitre'], tints: [[1.16, 0.96, 0.72], [0.74, 1.0, 0.94], [1.1, 0.8, 0.82]], patch: 3.2 }, // an old gold, a grey-green, a dead rose
+};
+
+/**
+ * By model: parts of it of a cloth that splits the light that falls on it (shaders/prism.ts `SKIN_PRISM`), and how strongly. Nyarlathotep
+ * (2026-12-24, Phase 20e): "gay with prismatic robes"; in his last form the same linen is grey and wet, and little of it is left.
+ */
+export const PRISM: Readonly<Record<string, { parts: readonly string[]; share: number }>> = __DEMO__ ? {} : { // (none in the demo, which has no Nyarlathotep)
+  nyarlathotep: { parts: ['robe', 'skirt', 'curtain', 'sleeves'], share: 0.85 },
+  nyarlathotep_eldritch: { parts: ['robe', 'skirt', 'cape', 'hood'], share: 0.1 },
+};

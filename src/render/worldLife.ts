@@ -16,6 +16,7 @@ import { createAtmosphere } from './atmosphere';
 import { createBeacons } from './beacons';
 import { createPoiFx } from './poiFx';
 import { createCourtLife } from './courtLife';
+import { createDarkDancers } from './darkDancers';
 import { createCreatureAir } from './creatureAir';
 import { createCreatureTracks } from './creatureTracks';
 import { createRodFx } from './rodFx';
@@ -121,6 +122,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const footfalls = createBossFootfalls(g, parts.particles, presence.felt); // a colossus's stride: dust, and the ground answering
   const aura = createCreatureAura(g, parts.particles, parts.creatures.figure, parts.creatures.presence); // what the great ones give off
   const bossAuras = createBossAuras(scene, g, parts.creatures.figure, parts.creatures.painted, parts.creatures.presence);
+  const dancers = __DEMO__ ? null : createDarkDancers(scene, g, parts.sky); // 2026-12-24: others like it, seen all round a horror's place (data/darkDancers.ts)
   return {
     fauna,
     lightning,
@@ -152,6 +154,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       footfalls.update(camera.position, alpha, !outside);
       aura.update(camera.position, time, alpha);
       bossAuras.update(camera, time, alpha);
+      dancers?.update(time, alpha, enclosed);
       deep.update(camera, time, !outside);
       drag.update(time, alpha);
       splash.update(time);

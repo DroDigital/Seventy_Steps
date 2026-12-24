@@ -39,6 +39,7 @@ export const MATTER: Readonly<Record<MarkLook, Matter>> = {
   // (2026-12-24, Phase 21b) the clan of Ulthar at a throat (render/clanCats.ts), and a ghoul's javelin out of the dark (render/fallenJavelins.ts)
   cats: { motif: 'ash', colours: { danger: FUR, line: FUR, ring: [0.4, 0.33, 0.28], core: [0.66, 0.56, 0.45], ember: [0.2, 0.17, 0.15] }, sound: 'yowl', gain: 0.4, dull: true, light: true },
   javelin: { motif: 'ash', colours: { danger: IRON, line: IRON, ring: [0.3, 0.3, 0.32], core: STONE_DUST, ember: [0.2, 0.2, 0.2] }, sound: 'stab', gain: 0.6, dull: true, light: true },
+  pedestal: { motif: 'ash', colours: { danger: PLASTER, line: PLASTER, ring: STONE, core: STONE_DUST, ember: [0.25, 0.25, 0.24] }, sound: 'doorStoneClose', gain: 0.6, dull: true }, // (2026-12-24, Phase 20c) a six-sided stone of the Ancient Ones' line, up through the floor (strikePedestals.ts): grey dust, no light
   bolt: { motif: 'star', colours: { danger: STORM_LOOK.danger, line: STORM_LOOK.line, ring: STORM_LOOK.ring, core: STORM_LOOK.core, ember: STORM_LOOK.ember }, sound: 'thunder', gain: 0.6 },
 };
 

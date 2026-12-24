@@ -14,7 +14,9 @@ import { LAMPS_GLOSS_GLSL, LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL, SPACE_GLSL } fr
 import { ELDRITCH_FRAG, ELDRITCH_VERT } from './eldritch';
 import { SHADOW_GLSL } from './shadow';
 import { FORM_FRAG, FORM_VERT } from './formRibbon';
+import { GLOBE_FRAG, GLOBE_ORB, GLOBE_ORB_HEAD } from './globes';
 import { SKIN_FRAG_APPLY, SKIN_FRAG_HEAD, SKIN_FRAG_LINED, SKIN_FRAG_TURN, SKIN_VERT } from './skin';
+import { WHIRL_FRAG } from './whirl';
 import { BEYOND_FRAG, BEYOND_FRAG_GATE, BEYOND_VERT, BEYOND_VERT_LAID } from './beyond';
 import { GLEAM_FRAG, GLEAM_VERT, GLEAM_VERT_LAID } from './gleam';
 import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT } from './figureSkin';
@@ -245,6 +247,7 @@ ${SKIN_FRAG_HEAD}
 #else
 uniform float uEmissive;
 #endif
+${GLOBE_ORB_HEAD}
 uniform float uVary; // world-space tone variation (0: none)
 uniform float uBomb; // 1: organic ground never repeats (sampleMap)
 uniform float uMirror; // 1: each repeat of a patterned texture mirrored at random (sampleMap)
@@ -521,8 +524,13 @@ ${FIGURE_STONE_LIT}
 #ifdef CREATURE_FORM
   formVeil(uv, lanternLuma); // a ribbon is there by its veil (shaders/formRibbon.ts)
 #endif
-#ifdef CREATURE_MODEL
+#ifdef SKIN_GLOBE
+${GLOBE_FRAG}
+#elif defined(CREATURE_MODEL)
 ${SKIN_FRAG_APPLY}
+${WHIRL_FRAG}
+#elif defined(GLOBE_ORB)
+${GLOBE_ORB}
 #endif
 #ifdef CREATURE_FORM
   col = mix(col, tex4.rgb * 1.2, tex4.a); // its own light keeps at any distance: where a face would be, and its fingertips

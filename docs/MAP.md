@@ -556,6 +556,9 @@ New work adds its line here, not to CLAUDE.md.
   twelve standard movesets and the four boss tables.
   `docs/creature_models/{ghast,zoog,night_gaunt,moon_beast,man_of_leng,cat_from_saturn,wamp,gnorri,being_of_ib,gug,dhole,shantak}.md`
   cover the standard bodies. `docs/creature_models/{hypnos,high_priest,bokrug,great_ones}.md` cover the horrors.
+- 2026-12-23, Phase 20 on paper, the outer realms. [The review](CREATURE_REVIEWS.md#phase-20-decisions) covers §§76–82, the attack
+  tables of the Other Gods, Shub-Niggurath, the Ancient Ones, the Daemon Pipers, Yog-Sothoth, Azathoth and Nyarlathotep. The sheets
+  are `docs/creature_models/{other_gods,shub_niggurath,ancient_ones,daemon_pipers,yog_sothoth,azathoth,nyarlathotep}.md`.
 - 2026-12-21, Phase 17 on paper, Mu and R’lyeh. [The review](CREATURE_REVIEWS.md#phase-17-decisions) covers §§66–68, the
   star-spawn’s moveset and the two gods’ attack tables. The sheets are `docs/creature_models/{star_spawn,ghatanothoa,cthulhu}.md`.
 - 2026-12-22, the star-spawn (Phase 17a; `docs/creature_models/star_spawn.md`): its own blows `spawn_*` in `data/foeMovesGreater.ts`.
@@ -726,3 +729,33 @@ New work adds its line here, not to CLAUDE.md.
   `_blows`, `_fall`, `_far` its far levels, `_paint`. `dunwich_horror*.py`: `_rig` where its twenty legs, twelve trunks and loose ropes stand, `_whole` the
   egg, the half face, the legs, the trunks and the ropes laid, `_limbs` how they are posed, `_clear` how the trunks and the ropes give way
   to each other and to the body, `_morphs`, `_life` the carried pose, what never rests and the creep, `_aim` a trunk's maw sent to a point, `_clips`, `_blows`, `_fall`, `_paint`.
+- 2026-12-24, Phase 20a, the Other Gods: the shapes in the dark round a horror's place, `data/darkDancers.ts` (a row for each) and
+  `render/darkDancers.ts` (tests/darkDancers.test.ts); its model `tools/creatures/creatures/other_gods*.py`, its fight tests/otherGods.test.ts,
+  its sheet `docs/creature_models/other_gods.md`.
+- 2026-12-24, Phase 20b, Shub-Niggurath: her model `tools/creatures/creatures/shub_niggurath*.py` (`_pieces` cuts what Tripo made, `_whole` lays it,
+  `_rig`, `_pose` the bones and how the ropes, roots and legs are solved, `_weather` how a cloud moves, `_clips`, `_blows`, `_fall`, `_veil` her vapour,
+  `_paint`), her fight tests/shubNiggurath.test.ts, her sheet `docs/creature_models/shub_niggurath.md`.
+- 2026-12-24, Phase 20c, the Ancient Ones and the Daemon Pipers: their models `tools/creatures/creatures/ancient_ones*.py` (`_rig`, `_pose` cloth, fold and
+  sceptre, `_rite` the sway every clip is laid on, `_clips`, `_blows`, `_fall`, `_veil` the light round its head, `_paint`) and `daemon_pipers*.py`
+  (`_rig` the arms led from shoulder to flute, `_pose`, `_tune` the two players' notes, `_clips`, `_blows`, `_fall`, `_paint`); shared by both:
+  `tools/creatures/shells.py` (a body of several generated pieces, each laid as a shell of its own), `acts.py` (a clip of a body that moves as one thing, each
+  part in its own time), `steadylimbs.py` (a limb led at both ends does not flip about itself); their fights tests/ancientOnes.test.ts, tests/daemonPipers.test.ts; their sheets in `docs/creature_models/`.
+- 2026-12-24, the eight behind the Ancient One: who does as a fought horror does, a little later, `data/keepingTime.ts`; `render/models/modelSeated.ts` (each seat's own
+  player, given the fought one's part late), the seats themselves `Enclosure.seats` (world/enclosure.ts, set in `places/ancients.ts`); the stones that come up
+  under its marks `render/strikePedestals.ts`.
+- 2026-12-24, Phase 20d, Yog-Sothoth and Azathoth: their models `tools/creatures/creatures/yog_sothoth*.py` (`_globes` what he is made of, `_throng` how the globes keep
+  together, `_clips`, `_blows`, `_fall`, `_paint`) and `azathoth*.py` (`_pieces` what is cut from each generated piece, `_rig`, `_whole` the shells laid and joined, `_pose` the
+  ropes and mouths solved, `_seethe` the boiling every clip is laid on, `_clips`, `_blows`, `_fall`, `_paint`); their fights tests/yogSothoth.test.ts; their sheets in `docs/creature_models/`.
+- 2026-12-24, a body of globes: the film and what stands in it `render/shaders/globes.ts`, what the shader is told and the after-images `render/models/modelGlobes.ts`, this
+  place at its last few moments `render/moments.ts`, the spheres that are gates in his court `render/globeOrb.ts`; the whirl in Azathoth's hollow
+  `render/shaders/whirl.ts`; where a creature's row of texels holds what `render/shaders/skinRow.ts`.
+- 2026-12-24, the court of Azathoth plays its part: its time, stamps, beats and stops `render/courtTime.ts` (pure; tests/azathothCourt.test.ts), the pieces that move
+  `render/courtPlays.ts`, marked `plays` in `world/places/azathoth.ts`.
+- 2026-12-24, Phase 20e, Nyarlathotep: the Pharaoh's model `tools/creatures/creatures/nyarlathotep*.py` (`_pieces` what is cut from each generated piece, `_arm`, `_hands`, `_wires`
+  the instrument's, `_rig`, `_pose`, `_kit`, `_face`, `_veil` the light in the crown and the glass, `_screen` what is on the screen, `_ways`, `_shows`, `_change`, `_paint`), the Crawling
+  Chaos's `nyarlathotep_eldritch*.py` (the same names, and `_blows`), the frames both keep as he takes off his face `nyarlathotep_beats.py`; the two held to each other
+  `tests/nyarlathotepBodies.test.ts`.
+- 2026-12-24, light split over pleats `render/shaders/prism.ts` (by model, `PRISM` in `data/creatureFx.ts`); his crown's light on the floor and his hall's lamps put out
+  `render/pharaohLights.ts`; which of the last body's clips strikes a blow taken from a slain horror `data/borrowedBlows.ts`.
+- 2026-12-24, the colours a Tripo piece was made with, on a body's page: `tools/creatures/tripo_colours.py` (`own`: the painted light evened, the highlights
+  held down), and for a body of several pieces `shells.py` `coloured` (its `cast` turns a piece's middle to what the sheet asks).

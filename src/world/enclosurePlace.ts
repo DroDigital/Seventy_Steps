@@ -9,7 +9,7 @@
 
 import type { V3, XZ } from '../core/geom';
 import { HOUSE, type House } from '../data/arenaHouses';
-import { STAKE, type Enclosure, type EnclosureSite, type Living, type Signal } from './enclosure';
+import { STAKE, type Enclosure, type EnclosureSite, type Living, type Seat, type Signal } from './enclosure';
 import { gatePiece } from './houseParts';
 import { makeCourt, type Court } from './placeKit';
 import { PLACES } from './places';
@@ -23,6 +23,7 @@ export interface Layout {
   rods?: readonly V3[]; // the tips of its lightning rods
   living?: readonly Living[];
   signals?: readonly Signal[]; // round 75: what the court does now and then (a chase of lights, an arc between pylons)
+  seats?: readonly Seat[]; // where others of its horror's kind sit and keep time with it (data/keepingTime.ts); the still figures there say so too (`standsFor`)
   fogHeight?: number; // unused since round 78 (see Enclosure.fogHeight)
   under?: (level: number) => Pad[]; // ground it shapes after the level: a lagoon sunk, a platform raised
   dry?: (p: XZ) => number; // where a body or a piece may stand, apart from the wall's own: negative on it (round 75: a pool's water is not)
@@ -66,6 +67,7 @@ export function planPlace(h: House, boss: string, s: EnclosureSite): Enclosure {
     stake: { x: s.x + f.x * toStake, z: s.z + f.z * toStake, yaw: Math.atan2(-f.x, -f.z) },
     rods: layout.rods,
     ...(layout.signals && { signals: layout.signals }),
+    ...(layout.seats && { seats: layout.seats }),
     living: [...(layout.living ?? []), ...court.emits],
     fogHeight: layout.fogHeight,
     gap: (p) => edge.dist(p.x, p.z),

@@ -111,6 +111,7 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
       shot({ dur: 3.2, yaw: to(80, 45), dist: to(1.0, 1.3), up: to(0.4, 0.6), look: to(0.6, 0.85), fov: to(56, 48), body: true, sway: 0.2 }),
     ], [
       { at: 0.1, fade: 'violet', over: 0.2, sound: 'teleport', gain: 0.8 },
+      { at: 0.1, does: 'arrive' }, // the model: he is there, all of him, and was; and as the words are said each globe shows this place a moment off (tools/creatures/creatures/yog_sothoth_fall.py)
       { at: 0.35, fade: 'clear', over: 1.6, burst: { kind: 'stars', on: 'target', count: 50 } },
       { at: 1.3, caption: 'Past, present, future: all are one.', hold: 2.8, set: 'choral', gain: 0.6, pitch: 0.7 },
       named(4.2, name, epithet),
@@ -122,23 +123,26 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
       behind(4.4, to(180, 174), to(2.2, 3.4), to(0.6, 1.1), to(0.1, 0.9), to(72, 64), { sway: 0.1 }),
       shot({ dur: 3.6, yaw: to(100, 60), dist: to(0.9, 1.15), up: to(0.2, 0.5), look: to(0.7, 0.9), fov: to(60, 52), body: true, sway: 0.1 }),
     ], [
+      { at: 0.1, does: 'arrive' }, // the model: he lies there and seethes, and gnaws; and at 3.6 s, for nobody, the hollow of him opens on what turns in it (tools/creatures/creatures/azathoth_fall.py)
       { at: 0.4, set: 'choral', gain: 0.8, pitch: 0.5, caption: 'It does not see you. It does not need to.', hold: 3 },
       { at: 3.6, burst: { kind: 'stars', on: 'target', count: 40 }, shake: 0.2, hold: 1.5 },
       named(4.8, name, epithet, 3.8),
     ]),
 
-  // A tall man in a good coat, who thanks you for coming.
+  // Lit from above by his own crown, down the lane between the giants, and glad you came.
   nyarlathotep: (name, epithet) =>
     scene('nyarlathotep', [
       behind(3, to(180, 175), to(2.6, 2.1), to(1.6, 1.7), to(0.7, 0.85), to(54, 46), { sway: 0.4 }),
       shot({ dur: 2.8, yaw: to(14, 4), dist: to(1.6, 1.2), up: to(0.85, 0.85), look: to(0.7, 0.86), fov: to(40, 34), body: true, sway: 0.3 }),
       behind(2.8, to(168, 180), to(2, 3.4), to(1.7, 2.4), to(0.6, 0.7), to(48, 60), { roll: to(0, -4) }),
     ], [
-      { at: 0.6, caption: 'A tall man in a good coat.', hold: 2, set: 'whisper', gain: 0.8, pitch: 0.85 },
-      { at: 3.3, caption: 'There is a key on his watch chain.', hold: 2.4 },
+      { at: 0.1, does: 'arrive' }, // the model: he comes on as at the head of a procession, and stops, and what he has bought is put together for you out of what he had (tools/creatures/creatures/nyarlathotep_change.py)
+      { at: 0.3, fade: 'clear', over: 0.8 }, // out of the black, his crown first: and where he begins his walk he is by then
+      { at: 0.6, caption: 'A tall man, with the young face of a Pharaoh.', hold: 2, set: 'whisper', gain: 0.8, pitch: 0.85 },
+      { at: 3.3, caption: 'He has been buying instruments again.', hold: 2.4 },
       { at: 5.6, burst: { kind: 'embers', on: 'target', count: 20 } },
       named(5.8, name, epithet, 3.6),
-    ]),
+    ], { dark: true }),
 
   // The woods answer.
   shub_niggurath: (name, epithet) =>
@@ -146,6 +150,7 @@ export const BESPOKE: Readonly<Record<string, Maker>> = {
       shot({ dur: 3.4, yaw: to(40, 20), dist: to(1.0, 1.25), up: to(0.1, 0.3), look: to(0.4, 0.8), fov: to(66, 56), body: true, sway: 0.3 }),
       behind(2.8, to(180, 172), to(3, 2.4), to(1.2, 1.5), to(0.5, 0.6), to(60, 52)),
     ], [
+      { at: 0.1, does: 'arrive' }, // her model leans over the altar, dark over the trees, and the first cloven leg is put down out of it as the whale is heard (tools/creatures/creatures/shub_niggurath_fall.py)
       { at: 0.2, set: 'gust', gain: 0.9, pitch: 0.6, shake: 0.2, hold: 1.4 },
       { at: 1, caption: 'The forest is breathing.', hold: 2.4 },
       { at: 2.4, set: 'whale', gain: 0.8, pitch: 0.5, burst: { kind: 'ash', on: 'target', count: 20 } },

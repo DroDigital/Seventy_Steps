@@ -367,6 +367,54 @@ now. Of every other model it means what it says.
   01a2a06b-4445-71c4-8326-aaa5440d30cc, part `p1`, GLB export 01a2a06c-c99d-7dda-87df-a81782415cbc; none rigged by Tripo), their
   cutting and joining, the Sign on the clasp, skeleton, weights, morphs, clips, blows, paint and hurt bake made in this
   repository (docs/creature_models/hastur.md).
+- `other_gods.s7m` (Phase 20a, 2026-12-23): one of the Other Gods, its body, arm and paw generated with Tripo AI on the author's
+  account from the sheet's prompts (text to model; body task 01a2a4e7-777d-76c4-9c17-1780fa5bed11, gen `a5`, GLB export
+  01a2a4ea-03c8-727e-88b7-c36204f20b9f; arm task 01a2a4dd-c0e2-7155-89a7-69193092c0f3, part `p1`, GLB export
+  01a2a4df-fa0b-724b-917e-1f60f3033654, laid four times; paw task 01a2a4e6-b6da-736a-b593-73f6a061ddbd, part `q3`, GLB export
+  01a2a4e9-40d9-7d87-9266-0da36453d30b, set four times; none rigged by Tripo), their joining, the feelers, skeleton, weights,
+  clips, blows, paint and hurt bake made in this repository (docs/creature_models/other_gods.md).
+- `shub_niggurath.s7m` (Phase 20b, 2026-12-24): Shub-Niggurath, her cloud, leg, rope, horn and mouth generated with Tripo AI on the
+  author's account from the sheet's prompts (text to model; cloud task 01a2a592-a407-7791-b581-0a7b09b5933b, gen `a3`, GLB export
+  01a2a596-5f51-7293-ac93-22c5e2ac327c; leg task 01a2a591-dc53-7e7a-a406-2bc7e0beeeeb, part `a2`, GLB export
+  01a2a594-6e1c-74fd-9607-bb536507dae9, laid eight times; rope task 01a2a591-4701-7898-a641-e2e5b8a1e2a7, part `a2`, GLB export
+  01a2a593-15a9-7009-aecf-80e4d981a42f, for four ropes and twelve roots; horn task 01a2a591-4a7f-7d16-9769-848b0cfe9901, part `a1`,
+  GLB export 01a2a595-8a3e-71ba-b17b-6c9329ca8218, laid twice; mouth task 01a2a58e-5f86-7986-97f2-07da3f59c179, part `a1`,
+  GLB export 01a2a593-6c5c-7ba6-aeb9-5acf24f128c7, its muzzle laid seven times; none rigged by Tripo), their joining, the
+  vapour, skeleton, weights, clips, blows, paint and hurt bake made in this repository (docs/creature_models/shub_niggurath.md).
+- `ancient_ones.s7m` (Phase 20c, 2026-12-24): the Ancient One that is fought, its cloth, stone, mitre, fold and sceptre generated
+  with Tripo AI on the author's account from the sheet's prompts (text to model; cloth task 01a2a6d2-ffcb-7bfa-8e59-bff84bce8269,
+  gen `a2`, GLB export 01a2a6d4-fa01-75e7-9dc3-b2b8d622d4a3; stone task 01a2a6ce-fb37-703d-9ae6-b4b0105ec8a5, gen `a1`, GLB export
+  01a2a6d1-694c-7110-8c53-8c258818429f; mitre task 01a2a6d5-de99-7cd0-adad-ba1bcddf0cfc, part `a2`, GLB export
+  01a2a6d7-a5bf-7dc4-99a5-5ce3d8967ba2; fold task 01a2a6d6-f098-70bb-a9d4-4d348f7af100, part `a1`, GLB export
+  01a2a6d8-c8f7-76bb-8105-23e0d27caf06; sceptre task 01a2a6ce-fef0-78bf-be79-0ccc570e0219, part `a1`, GLB export
+  01a2a6d0-3670-7198-8782-abbab0ab5e75; none rigged by Tripo), their joining, the signs, skeleton, weights, clips, blows, paint and
+  hurt bake made in this repository (docs/creature_models/ancient_ones.md).
+- `daemon_pipers.s7m` (Phase 20c, 2026-12-24): the two Daemon Pipers, their mass, arm and flute generated with Tripo AI on the
+  author's account from the sheet's prompts (text to model; mass task 01a2a6d7-e277-7368-a7c8-1c325b5e54ae, gen `a4`, GLB export
+  01a2a6da-1787-715f-9e51-828742e9a280; arm and paw task 01a2a6d6-f409-77d8-af9e-28bdc7f1094a, part `a3`, model
+  01a2a6d7-c499-7e63-bf4b-23237e36bcde, laid five times; flute task 01a2a6cf-086d-7e71-abce-c1c65949d60a, part `a1`, model
+  01a2a6cf-b1c0-7de8-8cd6-e9752d635223, laid twice; none rigged by Tripo), their joining, skeleton, weights, clips, blows, paint and
+  hurt bake made in this repository (docs/creature_models/daemon_pipers.md).
+- `yog_sothoth.s7m` (Phase 20d, 2026-12-24): Yog-Sothoth, his globes, skeleton, clips, blows, paint and hurt bake made in this
+  repository, and nothing of him generated: a ball has no surface but the film the game's shader lays on it
+  (docs/creature_models/yog_sothoth.md).
+- `azathoth.s7m` (Phase 20d, 2026-12-24): Azathoth, his mass, mouth, rope and dome generated with Tripo AI on the author's account
+  from the sheet's prompts (text to model; mass task 01a2a754-2457-7c94-8e99-f2d975589dc0, gen `a1`, GLB export
+  01a2a756-9ed6-7c76-be8a-42ac60323769, laid twice; mouth task 01a2a754-27cf-7792-9755-62fa79251571, part `a1`, GLB export
+  01a2a756-a06f-74ed-8cca-52885ebf7971, laid eight times; rope task 01a2a754-2b42-78da-9531-c73e6b53307a, part `a1`, GLB export
+  01a2a755-7b46-7a24-9d65-8451dc79cfde, laid twelve times; dome task 01a2a754-6314-7a01-901e-06665585ca33, part `a2`, GLB export
+  01a2a756-a21a-7c65-87e6-8730f9cfdbf4, laid four times; none rigged by Tripo), their joining, the teeth, the whirl, skeleton,
+  weights, clips, blows, paint and hurt bake made in this repository (docs/creature_models/azathoth.md).
+- `nyarlathotep.s7m` and `nyarlathotep_eldritch.s7m` (Phase 20e, 2026-12-24): Nyarlathotep, the Pharaoh and the Crawling Chaos, their
+  pieces generated with Tripo AI on the author's account from the sheet's prompts (text to model; the Pharaoh in his linen task
+  01a2a8a3-7f19-7088-b8fd-4b21546fbdb8, gen `a1`, GLB export 01a2a8a5-8d84-768a-a8a8-2431595f8587; his face task
+  01a2a8a3-829a-71c9-9115-95c906bb84d4, part `a1`, GLB export 01a2a8a5-ef1c-7494-8ad5-dfa34a06df99; his crown task
+  01a2a8a8-834e-75fb-a79b-2e7032d8825c, part `a3`, GLB export 01a2a8aa-228f-7636-8020-5242a12f651d; his instrument task
+  01a2a8a3-8cee-70e3-b301-c7eb36e18d5d, part `a1`, GLB export 01a2a8a5-8f4c-7c41-9b9d-c701b4651f3a; the arm task
+  01a2a8a5-0ebd-77c9-afe8-3b7b4e7ba50c, part `a2`, GLB export 01a2a8a8-e271-72ea-8d24-8c511d4bdac8, laid twice on the one and ten
+  times on the other, and its fingers twelve times under the hem; the grey robe task 01a2a8a7-ad7e-7a75-ba7a-b8ea69b5026a, gen `a2`,
+  GLB export 01a2a8ac-6898-709f-b70c-c277e05dbe38; none rigged by Tripo), their joining, the wires, the screen and what is on it,
+  the hollow, skeletons, weights, clips, blows, paint and hurt bake made in this repository (docs/creature_models/nyarlathotep.md).
 - `zkauba.s7m` (Phase 19a, 2026-12-23): Zkauba in his disguise, the suit of clothes, wax mask, hat, muffler, mitten, claw,
   Silver Key, clock and clock hand generated with Tripo AI on the author's account from the sheet's prompts (text to model;
   clothes task 01a2a3ea-54e2-73af-add4-bbff95306341, gen `a1`, GLB export 01a2a3ec-8cf0-7718-99e5-20afaeb2ec76; mask task

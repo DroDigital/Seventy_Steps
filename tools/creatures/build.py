@@ -88,6 +88,8 @@ def build_mesh(mod, work, alt=None):
         owner[fixed >= 0] = fixed[fixed >= 0]
         per_bone = np.array([mod.DENSITY.get(n, 1.0) for n in sk.names])
         boost = per_bone[owner][T].mean(1)
+        if hasattr(mod, 'seen'):  # and less where nobody can look: how much of its due each triangle gets
+            boost = boost * mod.seen(P, T)
     if hasattr(mod, 'twins'):  # one piece laid many times has one place on the page (mesh_alt.shared)
         P2, T2, corner_uv = mesh_alt.shared(alt, P, T, mod.twins(P, T), boost=boost, body=(mod, sk, clay, fixed))
     else:
@@ -256,6 +258,10 @@ def main():
         meta['steps'] = [sk.index(b) for b in mod.TURN_STEPS]
     if hasattr(mod, 'TRACK'):  # a body held at its post's yaw: the bones that come round to its facing, each its share, within its arc (render/models/modelTrack.ts)
         meta['track'] = {'arc': mod.ARC, 'bones': [[sk.index(b), share, clip] for b, share, clip in mod.TRACK]}
+    if hasattr(mod, 'globes'):  # a body of globes: each bone's three swells are its size, its light and what stands in it (src/render/shaders/globes.ts)
+        meta['globes'] = mod.globes(sk)
+    if hasattr(mod, 'whirl'):  # what stands in a hollow of it (src/render/shaders/whirl.ts)
+        meta['whirl'] = mod.whirl(sk)
     if hasattr(mod, 'BEYOND'):  # an opening on somewhere else that one of its bones carries, and what each part is to it (render/models/modelBeyond.ts)
         meta['beyond'] = mod.BEYOND
         assert set(mod.BEYOND['parts']) | {mod.BEYOND['into']} <= set(mod.PARTS), 'BEYOND names parts it has not'

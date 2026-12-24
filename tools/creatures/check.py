@@ -133,7 +133,7 @@ def main():
     game = json.load(open(os.path.join(HERE, 'build', 'game.json'))).get(a.creature) if os.path.exists(os.path.join(HERE, 'build', 'game.json')) else None
     import scales
     has_scales = bool(getattr(mod, 'SCALES', None))
-    posed, loops = [], {}
+    posed, loops, marks = [], {}, {}
     for clip in mod.clips(sk):
         rot, pos, notes = keykit.solve_clip(mod, sk, clip)
         row = {'rot': rot}
@@ -142,7 +142,7 @@ def main():
         if has_scales:
             row['scale'] = scales.of(mod, sk, clip, clip.frames + 1)
         posed.append((clip.name, rot, pos, *selfhit.more_of(row)))
-        loops[clip.name] = clip.loop
+        loops[clip.name], marks[clip.name] = clip.loop, clip.markers
         said = sorted(notes) + keykit.qa(mod, sk, clip, rot, pos)
         say(not said, f'clip {clip.name}: {clip.frames} frames' + (''.join(f'\n       {s}' for s in said)))
         move = game and game['moves'].get(clip.name.split('@')[0])  # (a clip for a later phase of the fight is its move's too: src/data/modelStages.ts)
@@ -173,7 +173,7 @@ def main():
                         worst = max(worst, near)
                     say(worst <= 0.15, f'  its {" or ".join(anchors)} is within the hit sphere on every active frame (at its worst {worst * 100:+.0f} cm from the sphere\'s surface; 15 cm allowed)')
     import seams  # the seams the test holds (build.py stops on them before the self-hit pass)
-    torn = seams.faults([{'name': n, 'rot': r, 'loop': loops[n]} for n, r, *_ in posed], (game or {}).get('moves', {}), sk.names, getattr(mod, 'STAGES', None), getattr(mod, 'ADRIFT', None))
+    torn = seams.faults([{'name': n, 'rot': r, 'loop': loops[n], 'markers': marks[n]} for n, r, *_ in posed], (game or {}).get('moves', {}), sk.names, getattr(mod, 'STAGES', None), getattr(mod, 'ADRIFT', None))
     say(not torn, 'the clips hold together: no snap, loops closed, each from and to the carried pose or its chain' + ''.join(f'\n       {b}' for b in torn))
     if form:  # no ribbon through another, swung (formcheck.py); the self-hit gate measures a skin, which a form has not
         formcheck.crossings(work, mod, sk, ribs, say)
