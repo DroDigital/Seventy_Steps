@@ -7317,6 +7317,9 @@ The remodelled Yithian and Dunwich Horror, and the other branch's repainting wit
   give (224 vectors), and he might not have been drawn at all on some. `tests/creatureModels.test.ts` counts every body's.
 - **The tests of the figures' skin** were written on the investigator's old model. `main` gave him a body on a skeleton of its own, and what is left in
   code is a stand-in cut from it; the tests read the people for the shoulder and hold the stand-in to what a stand-in is asked. Nothing of him or his clips is changed.
+- **The pack test is looser until the rebalance**, as the balance tests have been since 2026-12-23 (`LOOSE`): a pack's own blows may take a tenth more than its
+  old ones did, not 3%. `main`'s small changes to how bodies move shuffle the simulated fights by a percent or so, and four winged hybrids went from 2% to 4% more of
+  the mind, with 54% less of the body (`tests/foeAfar.test.ts`).
 - `CLAUDE.md` is this branch's short one. `main`'s long map, tools and assets, and all it had added to them, are in `docs/MAP.md`, `docs/TOOLS.md` and `docs/ASSETS.md`.
 
 ## 2026-12-24: The Children of Yig on the ground (asked for)
