@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
+import { COMBAT } from '../src/data/tuning';
 import { armedMoves, WEAPON_IDS, type WeaponId } from '../src/data/weapons';
 import { bonesNow } from '../src/render/figureBones';
 import { loadFigureModels } from '../src/render/figureModels';
@@ -67,20 +68,35 @@ describe('the revolver and its holster', () => {
     }
   });
 
-  it('stays in his hand from one shot to the next, and is back in its leather at once where a roll takes his hand far from it', () => {
-    for (const weapon of WEAPON_IDS) {
-      const { f, step } = drawn(weapon);
-      const { frames, cancel } = armedMoves(weapon).shoot as { frames: number; cancel: number }, { took, props: home } = clipOf(weapon, 'shoot')!.marks;
-      for (let i = 0; i < cancel; i++) step('shoot', i);
-      for (let i = 0; i < frames; i++) {
-        step('shoot', i);
-        if (i < home) expect(inHand(f), `${weapon}, the second shot @${i}`).toBe(true);
+  it.each(WEAPON_IDS)('stays in his hand from one shot to the next with the %s, and is put away on the way where a dodge cuts a shot short', (weapon) => {
+    const moves = armedMoves(weapon), { frames, cancel, shot } = moves.shoot, { props: home } = clipOf(weapon, 'shoot')!.marks;
+    const again = drawn(weapon);
+    for (let i = 0; i < cancel!; i++) again.step('shoot', i);
+    for (let i = 0; i < frames; i++) {
+      again.step('shoot', i);
+      if (i < home) expect(inHand(again.f), `the second shot @${i}`).toBe(true);
+    }
+    for (const dodge of ['backstep', 'roll']) {
+      for (const cut of [shot!.frame + 1 + COMBAT.evadeAfter, 18, home - 2]) {
+        const { f, step } = drawn(weapon, true);
+        for (let i = 0; i < cut; i++) step('shoot', i);
+        const where = () => (f.root.updateMatrixWorld(true), byHolster(f, f.gun!.matrixWorld).at);
+        let was = where(), held = true;
+        for (let i = 0; i < 24; i++) {
+          step(dodge, i);
+          const now = where(), name = `${dodge} out of a shot @${cut}, ${i} frames on`;
+          if (dodge === 'backstep') expect(now.distanceTo(was), `${name}: jumps`).toBeLessThan(0.3);
+          if (held && !inHand(f)) { // let go: at the holster, or gone from it as he goes over that hand
+            if (f.gun!.visible) expect(now.length(), `${name}: goes home through the air`).toBeLessThan(0.3);
+            else expect(dodge, `${name}: simply gone`).toBe('roll');
+          }
+          held = inHand(f);
+          if (i >= 10) expect(held, `${name}: still in his hand`).toBe(false);
+          if (i >= 14) expect(f.holstered!.visible, `${name}: not in its leather`).toBe(true);
+          expect(f.gun!.visible).toBe(!f.holstered!.visible);
+          was = now;
+        }
       }
-      for (let i = 0; i <= 14; i++) step('shoot', i);
-      expect(inHand(f)).toBe(true);
-      step('roll', 0);
-      expect([f.gun!.visible, f.holstered!.visible], `${weapon}: a gun in the air`).toEqual([false, true]);
-      expect(took).toBeGreaterThan(0);
     }
   });
 

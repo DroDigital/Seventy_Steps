@@ -18,7 +18,7 @@ import { keepBoots, noteBoots, tread, type Footing } from './playerFooting';
 import { going } from './playerGait';
 import { bodyOf, copyBody, layBoots, mixArms, mixBody, mixUpper, newBody, setBody, stepInto, turnBody, type BodyPose } from './playerRig';
 import { endOf, layWeapon } from './weaponGround';
-import { STOW } from './weaponStow';
+import { atHolster, gunOut, STOW } from './weaponStow';
 
 const { lerp, smoothstep } = THREE.MathUtils;
 
@@ -150,6 +150,13 @@ function kneeling(p: PlayerInput, k: number, out: BodyPose): void {
 }
 const X = new THREE.Vector3(1, 0, 0);
 
+/** His left arm at his holster for as long as the revolver he is done with wants it there (weaponStow.ts), whatever else he does: but in a move that needs that hand, and with his guard up. */
+function putAway(f: Figure, p: PlayerInput, out: BodyPose): void {
+  const k = p.guard || (p.move && p.move !== 'backstep') ? 0 : atHolster(f, p.time);
+  const c = k > 0 ? clipOf(p.weapon, 'shoot') : undefined;
+  if (c) mixArms(out, bodyOf(sampleClip(c, c.marks.props, pose), OVER), k, 1);
+}
+
 const END = new THREE.Vector3();
 
 /** The body put on the land: his boots, and the far end of what is in his right hand. */
@@ -167,11 +174,13 @@ export function playerStride(f: Figure, p: PlayerInput): boolean {
   carried(p, BODY);
   if (p.kneel) kneeling(p, p.kneel, BODY);
   else if (!p.guard) sheathe(p, BODY);
+  putAway(f, p, BODY);
   if (p.offered) offered(p.offered.out, BODY);
   lay(BODY, p, blendAt(p.speed).stride * (1 - (p.kneel ?? 0)));
   setBody(f, BODY);
   const drawn = isDrawn(p) && !p.guard; // (he blocks with the cane whole)
-  f.held = { drawn, props: drawn ? ['sheath'] : [] };
+  const busy = drawn && gunOut(f, p.time);
+  f.held = { drawn, props: drawn && !busy ? ['sheath'] : [], tucked: busy };
   return true;
 }
 
@@ -236,13 +245,14 @@ export function playerMove(f: Figure, p: PlayerInput): boolean {
     const back = clip.marks.took === undefined ? 0 : clip.marks.props + STOW.home * SIM.hz;
     if (k > 0) (stand({ ...p, guard: false, guarding: 0 }, STANCE), stepInto(BODY, STANCE, k, smoothstep(t, from, lerp(from, end, LEAVE.hands[p.weapon ?? 'cane'] ?? 0.6)), back > from ? smoothstep(t, back, end) : undefined));
   }
+  putAway(f, p, BODY);
   if (p.footing && !p.def.walk) noteBoots(BODY, p.footing);
   const stow = clip.stow && t >= clip.stow.from && t < clip.stow.to ? clip.stow : undefined;
   lay(BODY, p, p.def.walk ? blendAt(p.speed).stride : 0, clip.bare || !!stow);
   setBody(f, BODY);
   const [took, until] = [clip.marks.took ?? 0, p.move === 'unbar' ? -Infinity : clip.marks.props ?? Infinity]; // what the hand takes up is in it from the one frame, and goes at the other (a flask thrown, the revolver home in its leather); no match for a door's bar
   const drawn = !clip.bare && (clip.drawn || isDrawn(p));
-  const own = clip.props.length > 0;
+  const own = clip.props.length > 0 || (drawn && gunOut(f, p.time));
   f.held = { drawn, stow, yet: own && t < took ? clip.props[0] : undefined, props: own ? (t >= took && t < until ? (roundIn(clip, t) ? [...clip.props, 'round'] : clip.props) : []) : drawn ? ['sheath'] : [], tucked: (drawn && own && !clip.props.includes('sheath')) || (clip.bare && isDrawn(p)), bare: clip.bare };
   if (f.skin?.fitted && Number.isFinite(until)) f.skin.release = t - until;
   if (p.def.shot) poseFlash(f, p.frame - p.def.shot.frame);

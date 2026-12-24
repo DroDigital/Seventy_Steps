@@ -1,8 +1,8 @@
 /**
  * What he lets go of and takes up again (2026-12-24). The revolver is loaded with both hands: what he had in his right is stood up in the crook of his left arm, or, a razor, put in his pocket, from the one
  * frame to the other that his clip says (`Stowed`, tools/player/clips/reload.py), and it hangs on his ribs for as long, not on his hand. The revolver itself is drawn out of its holster to his left and goes
- * back into it. Whichever a thing goes to, it begins where it was the picture before: his hand is on it as he lets it go and as he takes it up, and where a reload is broken off, by a blow or a roll, his
- * weapon comes to his fist over a few frames. Nothing of the game reads it.
+ * back into it. Whichever a thing goes to, it begins where it was the picture before: his hand is on it as he lets it go and as he takes it up, and where a blow breaks a reload off, his weapon comes to
+ * his fist over a few frames. Nothing of the game reads it.
  */
 
 import * as THREE from 'three';
@@ -11,11 +11,13 @@ import type { Figure } from './figures';
 const { smoothstep } = THREE.MathUtils;
 
 /** Seconds in which a thing comes from where it was to where it is to be; the revolver out of its leather sooner, for he is about to fire it, and home into it under his palm, which stays for as long
- *  (tools/player/clips/items.py `HOMED`). It goes back into it only from so near (metres): farther off, as where a roll cuts a shot short, it is simply there. */
-export const STOW = { ease: 0.1, draw: 0.05, home: 4 / 60, near: 0.3 } as const;
+ *  (tools/player/clips/items.py `HOMED`). Where a dodge or a blow cuts a shot short, he has it in his hand still, till that is at the holster (`there`, metres) or for so many seconds (`along`); if it is
+ *  farther off then than `near`, his hand wanted elsewhere, it is simply in the leather. `leave`: the seconds in which his arm comes away from there. */
+export const STOW = { ease: 0.1, draw: 0.05, home: 4 / 60, there: 0.12, along: 8 / 60, near: 0.3, leave: 0.12 } as const;
 
-/** The revolver's own frame from that of the grip which stands out of its holster (tools/player/model_revolver.py `in_holster`). */
-const IN_LEATHER = new THREE.Matrix4().makeTranslation(0, 0.12, -0.02);
+/** The middle of the revolver's lock by its own frame, which is where the grip that stands out of its holster has its (tools/player/model_revolver.py `in_holster`). */
+const LOCK = new THREE.Vector3(0, -0.12, 0.02);
+const IN_LEATHER = new THREE.Matrix4().makeTranslation(-LOCK.x, -LOCK.y, -LOCK.z);
 
 type Place = readonly [on: THREE.Object3D, lies?: readonly number[]]; // what it hangs on, and where on that, x y z and its turn x y z w: at its middle where that is not said
 
@@ -28,7 +30,14 @@ interface Hung {
 }
 
 const weapons = new WeakMap<Figure, Hung>();
-const guns = new WeakMap<Figure, Hung & { hand: Place; leather: Place }>();
+interface Gun extends Hung {
+  hand: Place;
+  leather: Place;
+  taken: number; // when he last drew it...
+  done: number; // ...and when he was done with it: Infinity as long as he is not
+  out: boolean; // and whether it was then out before him, a shot of his cut short
+}
+const guns = new WeakMap<Figure, Gun>();
 const [at, turn, home, own] = [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3(), new THREE.Quaternion()];
 const [seen, back, size, still] = [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Vector3(), new THREE.Quaternion()];
 
@@ -82,6 +91,21 @@ export function hangWeapon(f: Figure, shown: string, time: number): void {
   }
 }
 
+/** Seconds his left hand has had the revolver since he drew it. */
+export const gunHeld = (f: Figure, time: number): number => time - (guns.get(f)?.taken ?? Infinity);
+
+/** The share of his left arm that is wanted at the holster, by the revolver he is done with: brought there, if a shot was cut short with it out before him, and kept there while it goes home under his
+ *  palm. */
+export function atHolster(f: Figure, time: number): number {
+  const h = guns.get(f);
+  if (!h || time < h.done) return 0;
+  const [since, there] = [time - h.done, h.out ? STOW.along : 0];
+  return (h.out ? smoothstep(since, 0, there) : 1) * (1 - smoothstep(since, there + STOW.home, there + STOW.home + STOW.leave));
+}
+
+/** Whether that hand is not free yet for anything else: the gun is in it, or on its way home under it. */
+export const gunOut = (f: Figure, time: number): boolean => guns.get(f)?.at[0] === f.handL || atHolster(f, time) > 0;
+
 /** The revolver in his left hand (`has`), or in its holster, where only its grip is seen. About to draw it (`f.held.yet`) with his hand still at it, for he has just fired it, he keeps it. */
 export function hangGun(f: Figure, has: boolean, time: number): void {
   const { gun, holstered } = f;
@@ -92,11 +116,23 @@ export function hangGun(f: Figure, has: boolean, time: number): void {
       m.decompose(at, turn, size);
       return [...at.toArray(), ...turn.toArray()];
     });
-    h = { ...hangs([holstered.parent!, leather]), hand: [gun.parent!, hand], leather: [holstered.parent!, leather] };
+    h = { ...hangs([holstered.parent!, leather]), hand: [gun.parent!, hand], leather: [holstered.parent!, leather], taken: Infinity, done: -Infinity, out: false };
     guns.set(f, h);
   }
-  const out = h.at[0] === h.hand[0] || time < h.since + h.over;
-  const to = has || (out && f.held?.yet === 'gun') ? h.hand : h.leather;
+  const [held, going] = [h.at[0] === h.hand[0], h.at[0] === h.leather[0] && time < h.since + h.over];
+  const wants = has || ((held || going) && f.held?.yet === 'gun');
+  if (wants) {
+    if (!held && !going) h.taken = time;
+    h.done = Infinity;
+  }
+  let to = wants ? h.hand : h.leather;
+  if (!wants && held) {
+    gun.updateWorldMatrix(true, false);
+    holstered.updateWorldMatrix(true, false);
+    const off = gun.localToWorld(at.copy(LOCK)).distanceTo(holstered.getWorldPosition(home));
+    if (h.done > time) [h.done, h.out] = [time, off > STOW.there];
+    if (off > STOW.there && time - h.done < STOW.along) to = h.hand;
+  }
   if (h.at[0] !== to[0]) {
     goes(h, to, time, to === h.hand ? STOW.draw : STOW.home);
     if (to === h.leather && h.off.length() > STOW.near) h.over = 0;

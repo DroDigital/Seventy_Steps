@@ -10,12 +10,14 @@ import * as THREE from 'three';
 import { wrapAngle } from '../core/geom';
 import { PLAYER_HANDS } from '../data/player/playerHands';
 import { PLAYER_HOLD } from '../data/player/playerIndex';
+import { SIM } from '../data/tuning';
 import type { Figure } from './figures';
 import type { FigureSkin } from './figureSkin';
 import { breathe } from './playerActing';
 import { clipOf, clipTime, type Clip } from './playerClips';
 import type { PoseInput } from './poses';
 import { alongOf, betweenTilts, palmShare, slantOf } from './weaponHold';
+import { gunHeld } from './weaponStow';
 
 const { lerp, smoothstep } = THREE.MathUtils;
 const JOINTS = 16; // palm, the thumb's root, three for each finger, the thumb's two
@@ -176,10 +178,7 @@ function leftHand(f: Figure, joints: readonly THREE.Object3D[], p: PoseInput | u
     if (out < 1) for (let i = 0; i < JOINTS; i++) joints[i].quaternion.copy(a.copy(hold('L', 'rest')[i]).slerp(joints[i].quaternion, smoothstep(out, 0, 0.7)));
     return;
   }
-  const clip = p?.move ? clipOf(p.weapon ?? 'cane', p.move) : undefined;
-  const t = clip && p?.def ? clipTime(clip, p.def, p.frame) : 0;
-  const gone = clip?.marks.took === undefined || release !== undefined ? undefined : clip.marks.props; // the frame he lets go of what he took up: his fingers open from it, and are not simply open
-  const prop = release !== undefined ? clip?.props[0] : f.held?.props[0] ?? (gone !== undefined && t >= gone && t < gone + 6 ? clip!.props[0] : undefined);
+  const prop = release !== undefined && p?.move ? clipOf(p.weapon ?? 'cane', p.move)?.props[0] : f.held?.props[0];
   const visible = f.gun?.visible && f.gun.parent === f.handL ? 'gun' : Object.entries(f.props ?? {}).find(([, m]) => m.visible)?.[0];
   const drawing = !p?.move && (p?.draw ?? 0) > 0 && p?.draw !== 1; // the blade on its way out of the cane, or into it: his hand is on the sheath before they part
   const item = prop ?? visible ?? (f.held?.bare ? WHEEL.L : drawing ? 'sheath' : armed ? undefined : 'fist');
@@ -202,8 +201,9 @@ function leftHand(f: Figure, joints: readonly THREE.Object3D[], p: PoseInput | u
   const held = item === 'gun' ? onStock(onTrigger(frame, def?.shot?.frame)) : bar === null ? hold('L', item) : closedOn('L', item, bar);
   // taken up over the first frames of a move and let go over its last; the sheath is in his hand from the draw on
   const kept = item === 'sheath';
-  const close = (i: number): number => (kept ? smoothstep(p?.draw ?? 1, 0.2 + 0.02 * i, 0.42 + 0.02 * i) : def ? smoothstep(frame - (i === 4 ? -0.5 : 0.3 * i), 0, 5) : 1);
-  const loosen = (i: number): number => (kept || !def || release !== undefined ? 0 : gone === undefined ? smoothstep(frame - 0.3 * i, def.frames - 7, def.frames - 1) : smoothstep(t - 0.3 * i, gone - 1, gone + 4.5));
+  const still = item === 'gun' && !!p && gunHeld(f, p.time) > (frame + 1) / SIM.hz; // (it was in his hand before the move began: another shot, or a dodge that cut one short)
+  const close = (i: number): number => (kept ? smoothstep(p?.draw ?? 1, 0.2 + 0.02 * i, 0.42 + 0.02 * i) : def && !still ? smoothstep(frame - (i === 4 ? -0.5 : 0.3 * i), 0, 5) : 1);
+  const loosen = (i: number): number => (kept || !def || release !== undefined ? 0 : smoothstep(frame - 0.3 * i, def.frames - 7, def.frames - 1));
   lay(joints, rest, held, (i) => close(i) * (1 - loosen(i)));
   if (def?.shot) {
     // the trigger: drawn in through the last frames, and let out again

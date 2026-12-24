@@ -65,14 +65,14 @@ describe('the revolver loaded', () => {
     }
   });
 
-  it.each(SHOWN)('broken off by a roll, he has the %s (its blade drawn: %s) in his hand at once, from where it was', (weapon, blade) => {
+  it.each(SHOWN)('broken off by a blow, he has the %s (its blade drawn: %s) in his hand at once, from where it was', (weapon, blade) => {
     for (const cut of [16, 30, 45, 54]) {
       const { f, step } = drawn(weapon, blade);
       for (let i = 0; i <= cut; i++) step('reload', i);
       const was = weaponOf(f);
       const gaps: number[] = []; // metres it has still to go to his fist
       for (let i = 0; i < 10; i++) {
-        step('roll', i);
+        step('stagger', i);
         const has = weaponOf(f);
         expect(has?.inHand, `${weapon} cut @${cut}, ${i} frames on`).toBe(true);
         if (i === 0 && was) expect(moved(has!.line, was.line), `${weapon} cut @${cut}: jumps to his hand`).toBeLessThan(0.2);
