@@ -136,7 +136,7 @@ export const FR_CREATURESLAST: StoryTable = {
   daemon_pipers: {
     "The Daemon Pipers": "Les Joueurs de flûte démoniaques",
     "The Dream-Quest of Unknown Kadath": "La Quête onirique de Kadath l'inconnue",
-    "The two pipers who play for Azathoth, shapeless, flute-voiced. They are the sounds the idiot god hears.": "Les deux joueurs de flûte qui jouent pour Azathoth, informes, à voix de flûte. Ils sont les sons qu'entend le dieu idiot.",
+    "The two amorphous idiot flute-players who pipe at the centre of Chaos. The flute is cracked, the paw that clutches it was never meant to, and out of the tune, by chance, come worlds.": "Les deux joueurs de flûte amorphes et idiots qui jouent au centre du Chaos. La flûte est fêlée, la patte qui l'étreint n'a jamais été faite pour cela, et de l'air, par hasard, naissent des mondes.",
     "Whose flutes keep the dance going": "Dont les flûtes entretiennent la danse",
     "The mindless flutes fall silent, for a while.": "Les flûtes sans esprit se taisent, pour un temps.",
   },
@@ -163,7 +163,7 @@ export const FR_CREATURESLAST: StoryTable = {
   ancient_ones: {
     "The Ancient Ones": "Les Très-Anciens",
     "Through the Gates of the Silver Key": "À travers les portes de la Clé d'argent",
-    "The Ancient Ones wait beyond the last gate, at the end of the dream: those who give the key the right to be turned.": "Les Très-Anciens attendent au-delà de la dernière porte, au bout du rêve : ceux qui donnent à la clé le droit d'être tournée.",
+    "The Ancient Ones, cloaked and mitred on their pedestals beyond the First Gate. They nod and sway, and what they dream opens the way to the Ultimate one. One pedestal is empty.": "Les Très-Anciens, voilés et mitrés sur leurs piédestaux, au-delà de la Première Porte. Ils hochent la tête et se balancent, et ce qu'ils rêvent ouvre le chemin vers la Dernière. Un piédestal est vide.",
     "They wait on the far side": "Ils attendent de l'autre côté",
     "The pedestals are empty. The Ancient Ones fade into the gulf.": "Les piédestaux sont vides. Les Très-Anciens s'effacent dans le gouffre.",
   },

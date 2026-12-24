@@ -136,7 +136,7 @@ export const ES_CREATURESLAST: StoryTable = {
   daemon_pipers: {
     "The Daemon Pipers": "Los Flautistas Demoníacos",
     "The Dream-Quest of Unknown Kadath": "La búsqueda onírica de la desconocida Kadath",
-    "The two pipers who play for Azathoth, shapeless, flute-voiced. They are the sounds the idiot god hears.": "Los dos flautistas que tocan para Azathoth, informes, con voz de flauta. Son los sonidos que oye el dios idiota.",
+    "The two amorphous idiot flute-players who pipe at the centre of Chaos. The flute is cracked, the paw that clutches it was never meant to, and out of the tune, by chance, come worlds.": "Los dos flautistas amorfos e idiotas que tocan en el centro del Caos. La flauta está agrietada, la zarpa que la aferra nunca fue hecha para ella, y de la melodía, por azar, salen mundos.",
     "Whose flutes keep the dance going": "Cuyas flautas mantienen la danza",
     "The mindless flutes fall silent, for a while.": "Las flautas sin mente callan, por un tiempo.",
   },
@@ -163,7 +163,7 @@ export const ES_CREATURESLAST: StoryTable = {
   ancient_ones: {
     "The Ancient Ones": "Los Ancestrales",
     "Through the Gates of the Silver Key": "A través de las puertas de la Llave de Plata",
-    "The Ancient Ones wait beyond the last gate, at the end of the dream: those who give the key the right to be turned.": "Los Ancestrales esperan más allá de la última puerta, al final del sueño: los que dan a la llave el derecho a ser girada.",
+    "The Ancient Ones, cloaked and mitred on their pedestals beyond the First Gate. They nod and sway, and what they dream opens the way to the Ultimate one. One pedestal is empty.": "Los Ancestrales, encapuchados y con mitra sobre sus pedestales, más allá de la Primera Puerta. Asienten y se mecen, y lo que sueñan abre el camino a la Última. Un pedestal está vacío.",
     "They wait on the far side": "Esperan al otro lado",
     "The pedestals are empty. The Ancient Ones fade into the gulf.": "Los pedestales están vacíos. Los Ancestrales se desvanecen en el abismo.",
   },

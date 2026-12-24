@@ -177,6 +177,10 @@ varying float vCut; // 1 at a joint something was cut away at, 0 on the skin abo
 varying float vSea; // the sea's surface it wades in, world y (far below: none)
 flat varying float vRow;
 varying vec2 vBreath; // how far this is of a part tinged, of a part ringed, as it breathes (BREATH)
+#ifdef SKIN_SIGHT
+uniform float uSightParts; // the parts whose colour is not certain, as bits by part (data/creatureFx.ts SIGHT)
+varying vec3 vSight; // how far this is of one, and the way it faces the eye round its own upright, as a sine and a cosine
+#endif
 #ifdef SKIN_SHADE
 uniform vec4 uMorphShade; // how far each of its first four morphs darkens the skin, a metre of its offset (render/models/modelMorphs.ts morphShades)
 varying float vShade; // how far this vertex is darkened by its morphs
@@ -229,6 +233,14 @@ void skinBody(vec3 p, vec3 n, out vec3 wp, out vec3 wn) {
   vRest = p; vRow = aRow; vCut = 0.0;
   float partBit = exp2(floor(aPart + 0.5));
   vBreath = vec2(mod(floor(uBreath.x / partBit), 2.0), mod(floor(uBreath.y / partBit), 2.0));
+#ifdef SKIN_SIGHT
+  { // the eye's way round it, against the way the bone it hangs on faces
+    vec3 ahead = skinTurn(texelFetch(uBones, ivec2(${SKIN_HEADER}, row), 0), vec3(0.0, 0.0, 1.0));
+    vec2 eye = normalize(uCamPos.xz - place.xz + vec2(1e-4, 0.0));
+    vec2 face = normalize(ahead.xz + vec2(1e-5, 0.0));
+    vSight = vec3(mod(floor(uSightParts / partBit), 2.0), eye.x * face.y - eye.y * face.x, dot(eye, face));
+  }
+#endif
   vec3 stump;
   if (skinCut(row, aPart, stump)) { wp = stump; vCut = 1.0; }
   if (vBody.z > 0.0) wp = deathMoved(wp, p, vBody.z, own.x, uBodyScale, normalize(vec3(uCamPos.z - place.z, 0.0, place.x - uCamPos.x) + vec3(1e-4, 0.0, 0.0)), own.z, uTime); // a horror's own death moves it (shaders/deathModel.ts)
@@ -263,6 +275,11 @@ varying float vCut;
 varying float vSea; // the sea's surface it wades in (far below: none)
 flat varying float vRow;
 varying vec2 vBreath; // how far this is of a part whose colour changes as it breathes: tinged, ringed (data/creatureFx.ts BREATH)
+#ifdef SKIN_SIGHT
+varying vec3 vSight;
+uniform vec3 uSightTints[3];
+uniform float uSightPatch;
+#endif
 #ifdef SKIN_SHADE
 varying float vShade; // how far its morphs have darkened it (SKIN_VERT)
 #endif
@@ -325,6 +342,15 @@ export const SKIN_FRAG_APPLY = /* glsl */ `
       float between = 1.0 - smoothstep(0.015, 0.06, min(tex4.r, tex4.b) - tex4.g); // (not the purple of a ring)
       col = mix(col, mix(vec3(luma * 1.2) * vec3(0.96, 0.98, 1.0), luma * vec3(1.45, 1.25, 0.5), breath), vBreath.y * between * 0.8);
     }
+#ifdef SKIN_SIGHT
+    if (vSight.x > 0.5) { // a colour that is not certain: which of three it is goes with the way it is seen from, patch by patch (data/creatureFx.ts SIGHT)
+      float way = atan(vSight.y, vSight.z) * 0.4775 + 3.0; // three to the round
+      way += (0.6 * vnoise(vec2(vRest.x + vRest.z, vRest.y) * uSightPatch) + 0.4 * vnoise(vec2(vRest.x - vRest.z, vRest.y + 7.0) * uSightPatch * 2.7) - 0.5) * 1.5;
+      float at = mod(way, 3.0), into = smoothstep(0.3, 0.7, fract(at));
+      int a = int(at), b = (a + 1) % 3;
+      col *= mix(uSightTints[a], uSightTints[b], into);
+    }
+#endif
     float shown = smoothstep(uSpriteReveal.x, uSpriteReveal.y, lanternLuma);
     col = spriteGraded(col, spriteToneBack(vTone, 1.0 - shown * uSpriteRevealMost)); // its realm's colours; its own in the lantern's light (shaders/spriteGrade.ts)
     float grit = hash12(floor(uv * vec2(textureSize(uMap, 0))) * 0.61 + 7.3);

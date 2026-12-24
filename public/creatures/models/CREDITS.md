@@ -377,3 +377,17 @@ Universal License"; no credit is required). The author's painted frames (public/
   GLB export 01a2a595-8a3e-71ba-b17b-6c9329ca8218, laid twice; mouth task 01a2a58e-5f86-7986-97f2-07da3f59c179, part `a1`,
   GLB export 01a2a593-6c5c-7ba6-aeb9-5acf24f128c7, its muzzle laid seven times; none rigged by Tripo), their joining, the
   vapour, skeleton, weights, clips, blows, paint and hurt bake made in this repository (docs/creature_models/shub_niggurath.md).
+- `ancient_ones.s7m` (Phase 20c, 2026-12-24): the Ancient One that is fought, its cloth, stone, mitre, fold and sceptre generated
+  with Tripo AI on the author's account from the sheet's prompts (text to model; cloth task 01a2a6d2-ffcb-7bfa-8e59-bff84bce8269,
+  gen `a2`, GLB export 01a2a6d4-fa01-75e7-9dc3-b2b8d622d4a3; stone task 01a2a6ce-fb37-703d-9ae6-b4b0105ec8a5, gen `a1`, GLB export
+  01a2a6d1-694c-7110-8c53-8c258818429f; mitre task 01a2a6d5-de99-7cd0-adad-ba1bcddf0cfc, part `a2`, GLB export
+  01a2a6d7-a5bf-7dc4-99a5-5ce3d8967ba2; fold task 01a2a6d6-f098-70bb-a9d4-4d348f7af100, part `a1`, GLB export
+  01a2a6d8-c8f7-76bb-8105-23e0d27caf06; sceptre task 01a2a6ce-fef0-78bf-be79-0ccc570e0219, part `a1`, GLB export
+  01a2a6d0-3670-7198-8782-abbab0ab5e75; none rigged by Tripo), their joining, the signs, skeleton, weights, clips, blows, paint and
+  hurt bake made in this repository (docs/creature_models/ancient_ones.md).
+- `daemon_pipers.s7m` (Phase 20c, 2026-12-24): the two Daemon Pipers, their mass, arm and flute generated with Tripo AI on the
+  author's account from the sheet's prompts (text to model; mass task 01a2a6d7-e277-7368-a7c8-1c325b5e54ae, gen `a4`, GLB export
+  01a2a6da-1787-715f-9e51-828742e9a280; arm and paw task 01a2a6d6-f409-77d8-af9e-28bdc7f1094a, part `a3`, model
+  01a2a6d7-c499-7e63-bf4b-23237e36bcde, laid five times; flute task 01a2a6cf-086d-7e71-abce-c1c65949d60a, part `a1`, model
+  01a2a6cf-b1c0-7de8-8cd6-e9752d635223, laid twice; none rigged by Tripo), their joining, skeleton, weights, clips, blows, paint and
+  hurt bake made in this repository (docs/creature_models/daemon_pipers.md).

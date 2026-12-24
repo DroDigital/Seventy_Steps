@@ -40,7 +40,7 @@ const HALL = (() => {
   return hall.half - DUNGEON.wall;
 })();
 /** The horrors that come up out of the ground of themselves: Cthulhu, who gropes up through his door, and (2026-12-23) those whose tales or whose rites are of what is under it. */
-const RISES_ITSELF = ['bokrug', 'colossus_pyramids', 'colour_out_of_space', 'cthulhu', 'ghatanothoa', 'nug', 'the_outsider', 'yeb', 'yig'];
+const RISES_ITSELF = ['ancient_ones', 'bokrug', 'colossus_pyramids', 'colour_out_of_space', 'cthulhu', 'daemon_pipers', 'ghatanothoa', 'nug', 'the_outsider', 'yeb', 'yig'];
 const DIRECT = ['ghatan_tentacles', 'ghatan_crush'] as const;
 const seeded = (s: number) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
 

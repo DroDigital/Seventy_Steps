@@ -136,7 +136,7 @@ export const DE_CREATURESLAST: StoryTable = {
   daemon_pipers: {
     "The Daemon Pipers": "Die Dämonischen Pfeifer",
     "The Dream-Quest of Unknown Kadath": "Die Traumsuche nach dem unbekannten Kadath",
-    "The two pipers who play for Azathoth, shapeless, flute-voiced. They are the sounds the idiot god hears.": "Die beiden Pfeifer, die für Azathoth spielen, gestaltlos, mit Flötenstimmen. Sie sind die Klänge, die der idiotische Gott hört.",
+    "The two amorphous idiot flute-players who pipe at the centre of Chaos. The flute is cracked, the paw that clutches it was never meant to, and out of the tune, by chance, come worlds.": "Die beiden amorphen, idiotischen Flötenspieler, die im Zentrum des Chaos pfeifen. Die Flöte ist gesprungen, die Pranke, die sie umklammert, war nie dafür gemacht, und aus der Weise kommen, durch Zufall, Welten.",
     "Whose flutes keep the dance going": "Deren Flöten den Tanz in Gang halten",
     "The mindless flutes fall silent, for a while.": "Die geistlosen Flöten verstummen, für eine Weile.",
   },
@@ -163,7 +163,7 @@ export const DE_CREATURESLAST: StoryTable = {
   ancient_ones: {
     "The Ancient Ones": "Die Uralten",
     "Through the Gates of the Silver Key": "Durch die Tore des Silbernen Schlüssels",
-    "The Ancient Ones wait beyond the last gate, at the end of the dream: those who give the key the right to be turned.": "Die Uralten warten jenseits des letzten Tores, am Ende des Traums: jene, die dem Schlüssel das Recht geben, gedreht zu werden.",
+    "The Ancient Ones, cloaked and mitred on their pedestals beyond the First Gate. They nod and sway, and what they dream opens the way to the Ultimate one. One pedestal is empty.": "Die Uralten, verhüllt und mit Mitren gekrönt, auf ihren Sockeln jenseits des Ersten Tores. Sie nicken und wiegen sich, und was sie träumen, öffnet den Weg zum Letzten. Ein Sockel ist leer.",
     "They wait on the far side": "Sie warten auf der anderen Seite",
     "The pedestals are empty. The Ancient Ones fade into the gulf.": "Die Sockel sind leer. Die Uralten verblassen im Abgrund.",
   },

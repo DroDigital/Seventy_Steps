@@ -23,7 +23,11 @@ export const OUTER_GODS = tier('outer_god', [
   {
     id: 'daemon_pipers', name: 'The Daemon Pipers', source: 'The Dream-Quest of Unknown Kadath', regions: ['piping_dark'], canonLooks: false, voice: 'pipes',
     sprite: { silhouette: 'spectre', palette: 'charcoal', scale: 2.8, eyes: 0, glow: 'purple' },
-    ...scripted('caster', phases(ph(1, { pipers_drone: 2, pipers_phrase: 1, pipers_whirl: 1 }), ph(0.5, { pipers_drone: 1, pipers_chord: 2, pipers_hush: 1, pipers_whirl: 1, pipers_echo: 1 }, { hooks: ['camera_warp'] }))),
+    model: { asset: 'daemon_pipers', over: 0.28 }, // two boneless players out of one mass, each with its cracked flute (docs/creature_models/daemon_pipers.md, 2026-12-24, Phase 20c)
+    ...scripted('caster', phases(
+      ph(1, { pipers_drone: 2, pipers_phrase: 1, pipers_whirl: 1 }),
+      ph(0.5, { pipers_drone: 1, pipers_chord: 2, pipers_hush: 1, pipers_whirl: 1, pipers_echo: 1 }, { hooks: ['camera_warp'], settles: 144, breaksOff: true }), // (the second catches the first up: PHASE_CHANGES.md)
+    )),
     stats: st(3900, 300, 133, 2, 6, 14), drops: { echoes: 4000 }, insightOnSight: 4, // (round 97: health 3200 to 3900, its highest in the tables) (2026-11-29 calibration: damage 89 to 133; its heaviest blow under 30% of a person there)
   },
   {
@@ -59,8 +63,12 @@ export const OUTER_GODS = tier('outer_god', [
   {
     id: 'ancient_ones', name: 'The Ancient Ones', source: 'Through the Gates of the Silver Key', regions: ['pale_lattice'], canonLooks: true,
     sprite: { silhouette: 'robed', palette: 'pallid', scale: 3.2, eyes: 0, gear: ['cowl'] },
-    ...scripted('stationary_horror', phases(ph(1, { ancients_regard: 2, ancients_chant: 1, ancients_arc: 1 }), ph(0.5, { ancients_regard: 2, ancients_chant: 1, ancients_pillar: 1, ancients_pedestals: 1 }, { hooks: ['time_skip'] }))),
-    stats: st(5750, 1000, 86, 0, 6, 14), drops: { echoes: 5000 }, insightOnSight: 4, // (round 97: health 2850 to 4050, its highest in the tables) (2026-11-29 calibration: health 5550 to 5750, damage 84 to 86; its heaviest blow under 30% of a person there)
+    model: { asset: 'ancient_ones', over: 0.1 }, // a cloaked, mitred Shape on its own six-sided stone, a sceptre in a fold of it (docs/creature_models/ancient_ones.md, 2026-12-24, Phase 20c)
+    ...scripted('stationary_horror', phases(
+      ph(1, { ancients_regard: 2, ancients_chant: 1, ancients_arc: 1, ancients_sceptre: 2 }),
+      ph(0.5, { ancients_regard: 2, ancients_chant: 1, ancients_pillar: 1, ancients_pedestals: 1, ancients_sceptre: 2 }, { hooks: ['time_skip'], settles: 144, breaksOff: true }), // (it goes to sleep: PHASE_CHANGES.md)
+    )),
+    stats: st(5750, 1000, 87, 0, 6, 14), drops: { echoes: 5000 }, insightOnSight: 4, // (round 97: health 2850 to 4050, its highest in the tables) (2026-11-29 calibration: health 5550 to 5750, damage 84 to 86; its heaviest blow under 30% of a person there) (2026-12-24, Phase 20c: 86 to 87, its heaviest blow where it was with the sceptre new)
   },
   {
     id: 'shub_niggurath', name: 'Shub-Niggurath', source: 'The Whisperer in Darkness', regions: ['black_wood'], canonLooks: false,

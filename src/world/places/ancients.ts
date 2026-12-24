@@ -12,6 +12,7 @@
 
 import type { V3 } from '../../core/geom';
 import { HOUSE, type House } from '../../data/arenaHouses';
+import type { Seat } from '../enclosure';
 import type { PlaceFn } from '../enclosurePlace';
 import type { Court, Put } from '../placeKit';
 import { bearing, sky } from './common';
@@ -55,6 +56,8 @@ export const ancients: PlaceFn = (c: Court, h: House) => {
 
   // the oddly curved line: nine hexagonal pedestals on an arc that opens as it goes (no conic), from the right of the back round to its left; a Shape on each but the middle one
   const chant: V3[] = [];
+  const seats: Seat[] = []; // (where the Ancient One is drawn as its model, so are they: data/keepingTime.ts)
+  const standsFor = 'ancient_ones';
   for (let i = 0; i < SHAPES; i++) {
     const t = i / (SHAPES - 1);
     const [th, r] = [(105 + 150 * t) * RAD, c.R + 5.4 + 6.2 * t ** 1.7];
@@ -65,12 +68,14 @@ export const ancients: PlaceFn = (c: Court, h: House) => {
     c.add('px_dais', a, cc, { ...PALE, s: 0.54, y: top - 0.2, face: 'in', turn: 90, keep: 0.6 }); // (its cornice: a hexagonal slab a little wider than the shaft)
     if (vacant) continue;
     const k = 1.45 + ((i * 3) % 4) * 0.06; // the Shapes are not of one height
-    c.add('rl_priest', a, cc, { ...CLOAK, s: k, y: top + 0.3, face: 'in' });
-    c.add('px_obelisk_s', a, cc, { tint: [0.62, 0.6, 0.7], keep: 0.3, s: 0.36, y: top + 0.3 + 3.4 * k - 0.35, face: 'in' }); // the mitre
+    c.add('rl_priest', a, cc, { ...CLOAK, s: k, y: top + 0.3, face: 'in', standsFor });
+    c.add('px_obelisk_s', a, cc, { tint: [0.62, 0.6, 0.7], keep: 0.3, s: 0.36, y: top + 0.3 + 3.4 * k - 0.35, face: 'in', standsFor }); // the mitre
     const [sa, sc] = [Math.cos(th + 1.25 / r) * (r - 0.55), Math.sin(th + 1.25 / r) * (r - 0.55)]; // the sceptre, at its right hand
     const tall = 7.2 + (i % 2) * 0.8;
-    c.add('px_rod', sa, sc, { tint: [0.66, 0.68, 0.76], keep: 0.4, s: 0.4, y: top + 0.3, height: tall });
-    c.add('px_mask', sa, sc, { tint: [0.74, 0.74, 0.8], keep: 0.4, s: 1.1, y: top + 0.3 + tall - 0.3, face: 'in' }); // its carven head
+    c.add('px_rod', sa, sc, { tint: [0.66, 0.68, 0.76], keep: 0.4, s: 0.4, y: top + 0.3, height: tall, standsFor });
+    c.add('px_mask', sa, sc, { tint: [0.74, 0.74, 0.8], keep: 0.4, s: 1.1, y: top + 0.3 + tall - 0.3, face: 'in', standsFor }); // its carven head
+    const at = sky(c, a, cc, top + 0.3);
+    seats.push({ of: standsFor, at, yaw: Math.atan2(c.s.x - at.x, c.s.z - at.z), size: 1.2 * k });
     chant.push(sky(c, sa, sc, top + tall + 1.8));
   }
   // the quasi-sphere, hung before the vacant pedestal where the Guide held it
@@ -121,5 +126,5 @@ export const ancients: PlaceFn = (c: Court, h: House) => {
   // the chant: a light goes from sceptre to sceptre along the line, and the sphere takes it and pulses
   const glint = { shape: 'ring', count: 2, size: [0.7, 1.1], life: [0.9, 1.5], colour: [0.88, 0.92, 1], alpha: 0.8, glow: true } as const;
   const signals = [{ kind: 'chase', at: chant, every: [10, 17], step: 0.5, thread: [0.85, 0.9, 1], core: [1, 1, 1], width: 0.25, puff: glint, last: { ...glint, shape: 'spark', count: 40, size: [0.15, 0.3] as const, life: [1.4, 2.4] as const, colour: [0.6, 1, 0.82] as const, spread: 4, rise: 0.6, at: sky(c, qa, 0, qy + 1.3) } }] as const;
-  return { outline: [verts[5]!, ...verts.slice(0, 5)].map(([a, cc]) => [a, cc] as [number, number]), ahead: G, outer: 16, signals, fogHeight: 4 };
+  return { outline: [verts[5]!, ...verts.slice(0, 5)].map(([a, cc]) => [a, cc] as [number, number]), ahead: G, outer: 16, signals, seats, fogHeight: 4 };
 };

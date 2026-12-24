@@ -121,6 +121,7 @@ export const DEEP: Readonly<Record<string, Maker>> = {
       shot({ dur: 2.8, yaw: to(60, 100), dist: to(2.4, 2), up: to(0.4, 0.6), look: to(0.55, 0.7), fov: to(56, 48), roll: to(4, -4), body: true, sway: 0.4 }),
       shot({ dur: 2.6, yaw: to(-70, -30), dist: to(2.8, 2.2), up: to(0.5, 0.65), look: to(0.6, 0.72), fov: to(50, 44), roll: to(-4, 4), body: true, sway: 0.4 }),
     ], [
+      { at: 0.1, does: 'arrive' }, // the model: one of them, low in its heap, a paw on its flute; at 3.2 s the second stands up out of the first (tools/creatures/creatures/daemon_pipers_fall.py)
       { at: 0.1, set: 'wail', gain: 0.5, pitch: 1.7, caption: 'Thin, monotonous piping, from nowhere.', hold: 2.6 },
       { at: 1, fade: 'violet', over: 0.15, set: 'chant', gain: 0.4, pitch: 1.2, burst: { kind: 'notes', on: 'target', count: 30 } },
       { at: 1.2, fade: 'clear', over: 0.7 },
@@ -135,6 +136,7 @@ export const DEEP: Readonly<Record<string, Maker>> = {
       shot({ dur: 2.8, yaw: to(24, 10), dist: to(1.6, 1.3), up: to(0.5, 0.7), look: to(0.75, 0.85), fov: to(48, 40), body: true, sway: 0.1, ease: 'glide' }),
       shot({ dur: 2.4, yaw: to(-30, -14), dist: to(2.2, 1.8), up: to(0.3, 0.5), look: to(0.6, 0.75), fov: to(54, 48), body: true, sway: 0.15 }),
     ], [
+      { at: 0.1, does: 'arrive' }, // the model: one more heap of cloth on a stone, until it sits up straighter, and has a mitre; its sceptre is dipped to him, once, as it is named (tools/creatures/creatures/ancient_ones_fall.py)
       { at: 0.1, fade: 'white', over: 0.6, set: 'choral', gain: 0.6, pitch: 0.5, caption: 'The Gate stands open, and nothing comes through it.', hold: 2.8 },
       { at: 0.7, fade: 'clear', over: 2.2, set: 'bell', gain: 0.5, pitch: 0.5, burst: { kind: 'stars', on: 'target', count: 40 } },
       { at: 3.6, caption: 'What waits on the far side has always waited.', hold: 2.6, sound: 'revealed', gain: 0.5, shake: 0.08 },

@@ -176,6 +176,9 @@ def _frames(mod, sk, clip, push, fix=None, hands=None, tips=None):
                 rot[f, b] = -rot[f, b]
     if push:
         push.settle(rot, loop=clip.loop)
+    if getattr(mod, 'STEADY', None):
+        import steadylimbs
+        rot, pos = steadylimbs.steady(mod, sk, rot, pos, clip.loop)
     if getattr(mod, 'EASED', None):
         import easeturns
         easeturns.ease(mod, sk, rot, clip.loop)

@@ -126,6 +126,8 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   star_spawn: 0.24, // grey-green octopus skin, cream undersides: stays a wet green by moon rather than washing blue (2026-12-22, Phase 17a)
   ghatanothoa: 0.2, // slate-grey wrinkled hide, plum in the folds, mauve at the tentacles' ends: stays a dead slate and plum by moon rather than washing violet all over (2026-12-22, Phase 17b)
   cthulhu: 0.2, // a grey-green wet hide, bone-pale barnacles, olive weed: stays green by moon rather than washing violet (2026-12-23, Phase 17c)
+  ancient_ones: 0.2, // old bone-grey cloth on a green-black stone: by a lantern its cloth burnt out white, and by moon it washed blue (2026-12-24, Phase 20c)
+  daemon_pipers: 0.2, // grey-rose flesh, never of one colour for long: keeps its own by moon (2026-12-24, Phase 20c)
 };
 
 /**
@@ -209,3 +211,18 @@ export interface Breath {
   hertz: number; // breaths a second: his idle's (three in its 300 frames)
 }
 export const BREATH: Readonly<Record<string, Breath>> = __DEMO__ ? {} : { wilbur_whateley: { tinge: ['feelers'], rings: ['trunk'], hertz: 0.6 } }; // (none in the demo, which has no Wilbur)
+
+/**
+ * By model: parts of it whose colour is not certain (shaders/skin.ts `SKIN_SIGHT`): one of three as the eye goes round them, met in
+ * patches and along no line. The Ancient Ones (2026-12-24, Phase 20c): "tall, uncertainly coloured mitres". Dull colours, each a tint
+ * the part's own is multiplied by: none is an anomaly's hue, and none is lit.
+ */
+export interface Sight {
+  parts: readonly string[];
+  tints: readonly [Tint, Tint, Tint];
+  patch: number; // patches to the metre
+}
+type Tint = readonly [r: number, g: number, b: number];
+export const SIGHT: Readonly<Record<string, Sight>> = __DEMO__ ? {} : { // (none in the demo, which has none of them)
+  ancient_ones: { parts: ['mitre'], tints: [[1.16, 0.96, 0.72], [0.74, 1.0, 0.94], [1.1, 0.8, 0.82]], patch: 3.2 }, // an old gold, a grey-green, a dead rose
+};

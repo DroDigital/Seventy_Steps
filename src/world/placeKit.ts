@@ -37,6 +37,7 @@ export interface Put {
   flame?: number; // its size
   walk?: boolean; // walked over: no collider
   round?: boolean;
+  standsFor?: string; // a still figure in the stead of this creature, left out where that is drawn as its model (data/keepingTime.ts)
   jitter?: number; // metres it is moved at random, and a few degrees turned
 }
 
@@ -111,7 +112,7 @@ export function makeCourt(s: EnclosureSite): Court {
       id, scale: k, round: o.round ?? info.round, walk: o.walk && over.walk,
       ...(st[0] !== 1 || st[1] !== 1 || st[2] !== 1 ? { stretch: st } : {}),
       ...(o.tint && { tint: o.tint }), ...(o.keep !== undefined && { keep: o.keep }), ...(o.dye && { dye: o.dye }),
-      ...(o.lit && { lit: o.lit }), ...(o.flame && { flame: o.flame }),
+      ...(o.lit && { lit: o.lit }), ...(o.flame && { flame: o.flame }), ...(o.standsFor && { standsFor: o.standsFor }),
     };
     const prop: Prop = { kind: 'set', x: at.x + dx, y: s.y + (o.y ?? 0) + over.drop, z: at.z + dz, w: ((info.x1 - info.x0) / 2) * sx, d: ((info.z1 - info.z0) / 2) * sz, h: (info.y1 - info.y0) * sy, yaw, seed: seed++, set: look };
     props.push(prop);

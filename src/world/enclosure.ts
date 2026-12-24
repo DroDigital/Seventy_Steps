@@ -86,6 +86,9 @@ export interface Signal {
   last?: Puff & { at: V3 }; // a chase's end: a flare at this point
 }
 
+/** A place where one of a horror's own kind sits, the fight about it or no: `size` times as large as the one that is fought. */
+export interface Seat { readonly of: string; readonly at: V3; readonly yaw: number; readonly size: number }
+
 export interface Enclosure {
   readonly kind: string; // 'ring'
   readonly gate: XZ; // where the gate stands, at the wall's middle
@@ -97,6 +100,7 @@ export interface Enclosure {
   readonly rods?: readonly V3[]; // the tips of its lightning rods, where a bolt falls (render/rodFx.ts)
   readonly living?: readonly Living[]; // what moves in it (round 68)
   readonly signals?: readonly Signal[]; // what it does now and then (round 75)
+  readonly seats?: readonly Seat[]; // where others of its horror's kind sit and keep time with it (data/keepingTime.ts)
   readonly fogHeight?: number; // round 71: how high the fight's ring of fog stood, where a place wanted its architecture seen over it; unused since round 78 (no ring of fog stands: the mist is in the gate), left in the planners to spare round 75's rewrite of them
   /** Metres from a point to the wall's middle line: negative within, 0 on the wall. */
   gap(p: XZ): number;

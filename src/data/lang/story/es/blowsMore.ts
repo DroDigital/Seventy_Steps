@@ -177,6 +177,7 @@ export const ES_BLOWSMORE: StoryTable = {
     "A phrase of three notes, one after another. Step off each line.": "Una frase de tres notas, una tras otra. Sal de cada línea.",
     "The pipers whirl, and notes go out every way. Weave between them.": "Los flautistas giran, y las notas salen en todas direcciones. Zigzaguea entre ellas.",
     "A chord of six notes in a fan. Find the gap.": "Un acorde de seis notas en abanico. Encuentra el hueco.",
+    "The second flute answers, and its notes come where the gaps were. Step again.": "La segunda flauta responde, y sus notas vienen por donde estaban los huecos. Apártate otra vez.",
     "The dark comes, and a phrase of notes out of it. Step off each line.": "Llega la oscuridad, y de ella una frase de notas. Sal de cada línea.",
     "Two notes echo off the walls, four times. Watch where they glance.": "Dos notas resuenan en los muros, cuatro veces. Mira hacia dónde se desvían.",
   },
@@ -229,9 +230,10 @@ export const ES_BLOWSMORE: StoryTable = {
   ancient_ones: {
     "They regard you long from their pedestals. Break their sight.": "Te observan largo rato desde sus pedestales. Rompe su línea de visión.",
     "They chant, and the mind gives. Steady yourself.": "Salmodian, y la mente cede. Serénate.",
-    "A ray sweeps from their hands, far round to one side. Roll through it.": "Un rayo barre desde sus manos, muy amplio hacia un lado. Rueda a través de él.",
-    "A pillar of light comes down where you stand. Leave the line.": "Un pilar de luz cae donde estás. Sal de la línea.",
-    "Stone falls about the pedestals nearest you. Step into the open.": "Cae piedra alrededor de los pedestales más cercanos a ti. Sal a campo abierto.",
+    "A ray goes out from the sceptre and sweeps far round to one side. Roll through it.": "Un rayo sale del cetro y barre muy amplio hacia un lado. Rueda a través de él.",
+    "The sceptre is lowered on whoever stands at the foot of the pedestal. Roll aside as it falls.": "El cetro desciende sobre quien esté al pie del pedestal. Rueda a un lado cuando caiga.",
+    "It sleeps, and the sceptre dips toward you. Its light comes straight. Leave the line.": "Duerme, y el cetro se inclina hacia ti. Su luz viene recta. Sal de la línea.",
+    "Six-sided stones rise through the floor where you stand. Step into the open.": "Piedras de seis lados se alzan a través del suelo donde estás. Sal a campo abierto.",
   },
   shub_niggurath: {
     "Her ropes sweep from one side, far round. Go to the side they came from.": "Sus cuerdas barren desde un lado, muy amplio. Ve hacia el lado del que vienen.",

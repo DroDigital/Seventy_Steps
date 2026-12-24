@@ -33,6 +33,7 @@ export const MATTER: Readonly<Record<MarkLook, Matter>> = {
   flame: { motif: 'flame', colours: { danger: FLAME, line: [1, 0.78, 0.3], ring: [1, 0.62, 0.2], core: [1, 0.96, 0.75], ember: [0.5, 0.1, 0.02] }, sound: 'gust', gain: 0.5 },
   rubble: { motif: 'ash', colours: { danger: PLASTER, line: PLASTER, ring: BRICK, core: PLASTER, ember: [0.3, 0.27, 0.24] }, sound: 'rattle', gain: 0.6 }, // "loose bricks and plaster" ("The Unnamable", 2026-12-06): no light of its own
   stone: { motif: 'ash', colours: { danger: PLASTER, line: PLASTER, ring: STONE, core: STONE_DUST, ember: [0.25, 0.25, 0.24] }, sound: 'rattle', gain: 0.75, dull: true }, // (2026-12-22, Phase 16c) blocks out of the carved dome over the High Priest's pit: grey, its dust with them
+  pedestal: { motif: 'ash', colours: { danger: PLASTER, line: PLASTER, ring: STONE, core: STONE_DUST, ember: [0.25, 0.25, 0.24] }, sound: 'doorStoneClose', gain: 0.6, dull: true }, // (2026-12-24, Phase 20c) a six-sided stone of the Ancient Ones' line, up through the floor (strikePedestals.ts): grey dust, no light
   bolt: { motif: 'star', colours: { danger: STORM_LOOK.danger, line: STORM_LOOK.line, ring: STORM_LOOK.ring, core: STORM_LOOK.core, ember: STORM_LOOK.ember }, sound: 'thunder', gain: 0.6 },
 };
 

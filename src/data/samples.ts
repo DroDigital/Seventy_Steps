@@ -157,6 +157,16 @@ export const SAMPLE_SETS = {
   goatsWithin: set(takes('goats_within', 2), 0.7, [0.88, 1.02]),
   hoofLeaf: set(takes('hoof_leaf', 3), 0.85, [0.62, 0.78]),
   youngRoll: set(takes('young_roll', 1), 0.6, [0.85, 1.05]),
+  // the Daemon Pipers' and the Ancient Ones' (2026-12-24, Phase 20c; ElevenLabs sound effects): a cracked flute's one long note, and the other's, higher and a little out with it; the note that is swallowed; breath in a split tube; the heap of them shifting; the string of them snapped, and a flute fallen. Then much cloth, moved once, and stone turned on stone
+  piperLow: set(takes('piper_low', 2), 0.42, [0.985, 1.005]),
+  piperHigh: set(takes('piper_high', 2), 0.36, [0.985, 1.02]),
+  piperSwallow: set(takes('piper_swallow', 1), 0.5, [0.98, 1.02]),
+  piperBreath: set(takes('piper_breath', 2), 0.55, [0.9, 1.06]),
+  piperWet: set(takes('piper_wet', 2), 0.6, [0.82, 1]),
+  piperSnap: set(takes('piper_snap', 1), 0.9, [0.8, 0.88]),
+  piperDrop: set(takes('piper_drop', 2), 0.7, [0.9, 1.04]),
+  ancientsCloth: set(takes('ancients_cloth', 2), 0.6, [0.82, 0.96]),
+  ancientsStone: set(takes('ancients_stone', 2), 0.75, [0.72, 0.84]),
   // The Alert's (2026-12-23; the same): her whistle out of the fog, the brass gun in her bows, her side stove in.
   alertWhistle: set(takes('alert_whistle', 2), 0.7, [0.96, 1.02]),
   alertGun: set(takes('alert_gun', 2), 1, [0.92, 1.02]),

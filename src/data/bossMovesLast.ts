@@ -31,14 +31,18 @@ export const LAST_MOVES = {
     zann_bow: own('sweep_beam', { windup: 40, active: 36, sweep: { arc: [100, -100], length: 14, width: 0.5 } }, 'The bow sweeps fast across the room. Roll through it.'),
   },
   daemon_pipers: {
-    pipers_drone: own('roar', { windup: 20, active: 40 }, 'The thin, monotonous piping takes the mind while it lasts. Steady yourself.'),
-    pipers_phrase: own('projectile', { recovery: 10, bolts: { speed: 10, radius: 0.4 }, follow: 'pipers_phrase_2' }, 'A phrase of three notes, one after another. Step off each line.'),
-    pipers_phrase_2: link('projectile', { windup: 14, recovery: 10, power: 0.6, bolts: { speed: 11, radius: 0.4 }, follow: 'pipers_phrase_3' }),
-    pipers_phrase_3: link('projectile', { windup: 14, power: 0.6, bolts: { speed: 12, radius: 0.4 } }),
-    pipers_whirl: own('barrage', { barrage: { every: 11, spin: 21, speed: 7 } }, 'The pipers whirl, and notes go out every way. Weave between them.'),
-    pipers_chord: own('projectile_fan', { windup: 44, bolts: { count: 6, spread: 50, speed: 11 } }, 'A chord of six notes in a fan. Find the gap.'),
-    pipers_hush: own('darkness', { windup: 18, follow: 'pipers_phrase' }, 'The dark comes, and a phrase of notes out of it. Step off each line.'),
-    pipers_echo: own('rebound', { windup: 44, bolts: { count: 2, spread: 90, bounces: 4 } }, 'Two notes echo off the walls, four times. Watch where they glance.'),
+    // §79 reshapes (2026-12-24, Phase 20c; k = 1.326, s = 1.152, a body 2.52 m high and 0.62 m to its rim): two players, so the second has a part
+    // of his own. The phrase goes from flute to flute and is heard at their feet too (0 to 23.87 m), and so is the chord (0 to 18.57 m), which the
+    // second answers: five notes across 40 degrees, each in a gap of the six across 50
+    pipers_drone: own('roar', { windup: 20, active: 40, by: 'flutes', from: 'flute_a' }, 'The thin, monotonous piping takes the mind while it lasts. Steady yourself.'),
+    pipers_phrase: own('projectile', { recovery: 10, range: [0, 18], bolts: { speed: 10, radius: 0.4, at: [-0.44, 1.19, 1.62] }, follow: 'pipers_phrase_2', by: 'flute_a', from: 'flute_a' }, 'A phrase of three notes, one after another. Step off each line.'),
+    pipers_phrase_2: link('projectile', { windup: 14, recovery: 10, power: 0.6, bolts: { speed: 11, radius: 0.4, at: [0.38, 1.57, 1.24] }, follow: 'pipers_phrase_3', by: 'flute_b', from: 'flute_b' }),
+    pipers_phrase_3: link('projectile', { windup: 14, power: 0.6, bolts: { speed: 12, radius: 0.4, at: [-0.43, 1.44, 1.42] }, by: 'flute_a', from: 'flute_a' }),
+    pipers_whirl: own('barrage', { barrage: { every: 11, spin: 21, speed: 7 }, by: 'flutes', from: 'parting' }, 'The pipers whirl, and notes go out every way. Weave between them.'),
+    pipers_chord: own('projectile_fan', { windup: 44, recovery: 10, range: [0, 14], bolts: { count: 6, spread: 50, speed: 11, at: [-0.04, 1.27, 1.38] }, follow: 'pipers_chord_2', by: 'flute_a', from: 'flute_a' }, 'A chord of six notes in a fan. Find the gap.'),
+    pipers_chord_2: link('projectile_fan', { windup: 22, power: 0.5, bolts: { count: 5, spread: 40, speed: 11, at: [-0.01, 1.62, 1.14] }, by: 'flute_b', from: 'flute_b' }, 'The second flute answers, and its notes come where the gaps were. Step again.'),
+    pipers_hush: own('darkness', { windup: 18, follow: 'pipers_phrase', by: 'flutes' }, 'The dark comes, and a phrase of notes out of it. Step off each line.'),
+    pipers_echo: own('rebound', { windup: 44, bolts: { count: 2, spread: 90, bounces: 4 }, by: 'flutes', from: 'parting' }, 'Two notes echo off the walls, four times. Watch where they glance.'),
   },
   nyarlathotep: {
     nyar_instruments: own('projectile', { windup: 38, bolts: { count: 2, spread: 10, speed: 12, radius: 0.36 } }, 'His instruments of glass and metal loose two bolts together. Step wide of both.'),
@@ -98,11 +102,16 @@ export const LAST_MOVES = {
     umr_yield: own('teleport', { windup: 36 }, 'It yields, and steps away. Let it go.'),
   },
   ancient_ones: {
-    ancients_regard: own('gaze', { active: 30 }, 'They regard you long from their pedestals. Break their sight.'),
-    ancients_chant: own('roar', { windup: 36, active: 14, sanity: 1.1 }, 'They chant, and the mind gives. Steady yourself.'),
-    ancients_arc: own('sweep_beam', { sweep: { arc: [60, -120], length: 16 } }, 'A ray sweeps from their hands, far round to one side. Roll through it.'),
-    ancients_pillar: own('beam', { windup: 50, shot: 30 }, 'A pillar of light comes down where you stand. Leave the line.'),
-    ancients_pedestals: own('cave_in', { marks: { ring: [0, 10] } }, 'Stone falls about the pedestals nearest you. Step into the open.'),
+    // §78 (2026-12-24, Phase 20c; k = 1.516, s = 1.231, a body 2.88 m high and 0.64 m to its rim, that never leaves its stone): a rite, and whoever
+    // stands in it is struck by it. The sceptre that no blow used is let down on whoever is at the pedestal's foot, 2.60/1.46 m (as far out as
+    // the table's 2.95/1.11, and in to the stone: its rod comes down too, and one who stood against the stone was under it unhurt); the ray goes round
+    // from its head and is met at the stone too (0 to 19.71 m); and what falls out of an open sky no longer falls: six-sided stones come up
+    ancients_regard: own('gaze', { active: 30, by: 'hood', from: 'hood' }, 'They regard you long from their pedestals. Break their sight.'),
+    ancients_chant: own('roar', { windup: 36, active: 14, sanity: 1.1, by: 'mitre', from: 'hood' }, 'They chant, and the mind gives. Steady yourself.'),
+    ancients_arc: own('sweep_beam', { range: [0, 13], sweep: { arc: [60, -120], length: 16 }, by: 'sceptre', from: 'sceptre_head' }, 'A ray goes out from the sceptre and sweeps far round to one side. Roll through it.'),
+    ancients_sceptre: own('slam', { windup: 33, active: 6, recovery: 36, power: 1.4, range: [0, 2.7], reach: 2.1121, radius: 1.186, tight: true, by: 'sceptre', from: 'sceptre_head' }, 'The sceptre is lowered on whoever stands at the foot of the pedestal. Roll aside as it falls.'),
+    ancients_pillar: own('beam', { windup: 50, shot: 30, by: 'sceptre', from: 'sceptre_head' }, 'It sleeps, and the sceptre dips toward you. Its light comes straight. Leave the line.'),
+    ancients_pedestals: own('cave_in', { marks: { ring: [0, 10], look: 'pedestal' }, by: 'stone' }, 'Six-sided stones rise through the floor where you stand. Step into the open.'),
   },
   shub_niggurath: {
     // §77 reshapes (2026-12-24, Phase 20b; k = 9.474, s = 3.078, a body 18 m high and 9 m to its rim, in a ring of 32): five blows cut down to

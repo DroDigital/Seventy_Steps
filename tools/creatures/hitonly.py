@@ -37,7 +37,7 @@ def run(mod, sk, lods, work, names, stop, log):
     for c in todo:
         rot, pos, notes = keykit.solve_clip(mod, sk, c, push)
         said += sorted(notes) + keykit.qa(mod, sk, c, rot, pos)
-        clips.append({'name': c.name, 'loop': c.loop, 'rot': rot, 'pos': pos})
+        clips.append({'name': c.name, 'loop': c.loop, 'rot': rot, 'pos': pos, 'markers': c.markers})
         if getattr(mod, 'MORPHS', None):
             import morphs
             clips[-1]['morph'] = morphs.weights(mod, c, c.frames + 1)

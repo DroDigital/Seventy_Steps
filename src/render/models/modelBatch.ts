@@ -8,7 +8,7 @@
  */
 
 import * as THREE from 'three';
-import { BREATH, FAR_READ, MODEL_RIM, SMOKE_EDGE } from '../../data/creatureFx';
+import { BREATH, FAR_READ, MODEL_RIM, SIGHT, SMOKE_EDGE } from '../../data/creatureFx';
 import { CAST } from '../../data/fxTuning';
 import { BLOOD, goreOf } from '../../data/gore';
 import { castSilhouettes } from '../silhouetteCasters';
@@ -102,6 +102,11 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     m.uniforms.uSmoke.value = SMOKE_EDGE[model.id] ?? 0; // an edge of smoke (data/creatureFx.ts)
     const breath = BREATH[model.id]; // the colour its parts change as it breathes (data/creatureFx.ts)
     if (breath) (m.uniforms.uBreath.value as THREE.Vector3).set(partBits(model, breath.tinge), partBits(model, breath.rings), breath.hertz);
+    const sight = SIGHT[model.id]; // parts whose colour is not certain (data/creatureFx.ts)
+    if (sight) {
+      m.defines = { ...m.defines, SKIN_SIGHT: '' };
+      Object.assign(m.uniforms, { uSightParts: { value: partBits(model, sight.parts) }, uSightTints: { value: sight.tints.map((t) => new THREE.Vector3(...t)) }, uSightPatch: { value: sight.patch } });
+    }
     const own = deathKey(model.id);
     m.uniforms.uDeath.value = own === undefined ? -1 : DEATH_KEYS.indexOf(own); // a horror's own death (shaders/deathModel.ts)
     const far = FAR_READ[model.id]; // how it still reads far off (data/creatureFx.ts)

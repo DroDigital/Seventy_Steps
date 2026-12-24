@@ -177,6 +177,7 @@ export const DE_BLOWSMORE: StoryTable = {
     "A phrase of three notes, one after another. Step off each line.": "Eine Phrase aus drei Tönen, einer nach dem anderen. Tretet aus jeder Bahn.",
     "The pipers whirl, and notes go out every way. Weave between them.": "Die Pfeifer wirbeln, und Töne gehen in alle Richtungen. Webt euch zwischen ihnen hindurch.",
     "A chord of six notes in a fan. Find the gap.": "Ein Akkord aus sechs Tönen in einem Fächer. Findet die Lücke.",
+    "The second flute answers, and its notes come where the gaps were. Step again.": "Die zweite Flöte antwortet, und ihre Töne kommen dort, wo die Lücken waren. Tretet noch einmal beiseite.",
     "The dark comes, and a phrase of notes out of it. Step off each line.": "Das Dunkel kommt, und eine Phrase von Tönen daraus. Tretet aus jeder Bahn.",
     "Two notes echo off the walls, four times. Watch where they glance.": "Zwei Töne hallen von den Wänden wider, viermal. Achtet darauf, wohin sie abgleiten.",
   },
@@ -229,9 +230,10 @@ export const DE_BLOWSMORE: StoryTable = {
   ancient_ones: {
     "They regard you long from their pedestals. Break their sight.": "Sie betrachten euch lange von ihren Sockeln. Brecht ihre Sicht.",
     "They chant, and the mind gives. Steady yourself.": "Sie singen, und der Geist gibt nach. Fasst euch.",
-    "A ray sweeps from their hands, far round to one side. Roll through it.": "Ein Strahl fegt aus ihren Händen, weit zu einer Seite herum. Rollt hindurch.",
-    "A pillar of light comes down where you stand. Leave the line.": "Eine Lichtsäule kommt herab, wo ihr steht. Verlasst die Bahn.",
-    "Stone falls about the pedestals nearest you. Step into the open.": "Stein fällt um die Sockel, die euch am nächsten sind. Tretet ins Freie.",
+    "A ray goes out from the sceptre and sweeps far round to one side. Roll through it.": "Ein Strahl geht vom Zepter aus und fegt weit zu einer Seite herum. Rollt hindurch.",
+    "The sceptre is lowered on whoever stands at the foot of the pedestal. Roll aside as it falls.": "Das Zepter senkt sich auf jeden, der am Fuß des Sockels steht. Rollt beiseite, wenn es fällt.",
+    "It sleeps, and the sceptre dips toward you. Its light comes straight. Leave the line.": "Es schläft, und das Zepter neigt sich euch zu. Sein Licht kommt geradeaus. Verlasst die Bahn.",
+    "Six-sided stones rise through the floor where you stand. Step into the open.": "Sechseckige Steine steigen durch den Boden, wo ihr steht. Tretet ins Freie.",
   },
   shub_niggurath: {
     "Her ropes sweep from one side, far round. Go to the side they came from.": "Ihre Stränge fegen von einer Seite, weit herum. Geht zu der Seite, von der sie kamen.",

@@ -337,11 +337,11 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   great_ones: s('choral', 'chant', 'roar', 'dieBig', 0.85, 0.95),
   // The outer gods
   azathoth: s(undefined, 'rumble', 'bat', 'dieBig', 0.4, 0.5),
-  daemon_pipers: s(undefined, 'gust', 'bat', 'dieBreath', 0.8, 0.9),
+  daemon_pipers: s(undefined, 'piperBreath', 'piperBreath', 'dieBreath', 0.8, 0.9), // (2026-12-24, Phase 20c: the bat and the wind are gone; what is heard of them is breath in a cracked tube, and their flutes and the wet of them are their clips' (creatureFoley.ts))
   other_gods: s(undefined, undefined, 'slime', 'dieSlime', 0.5, 0.62, { othergods_scream: 'shriek' }), // (2026-12-23, Phase 20a: "voiceless": its feet, its paws and its breath are its clips' (creatureFoley.ts); the one shriek is a man's, Barzai's, going up)
   yog_sothoth: s('choral', 'rumble', 'chant', 'dieBig', 0.5, 0.6),
   umr_at_tawil: s('chant', 'choral', 'wail', 'dieBreath', 0.5, 0.6),
-  ancient_ones: s('choral', 'chant', 'whisper', 'dieBreath', 0.48, 0.56),
+  ancient_ones: s('choral', 'chant', 'ancientsCloth', 'dieBreath', 0.48, 0.56), // (2026-12-24, Phase 20c: struck, there is cloth, and nobody cries out)
   shub_niggurath: s('whale', undefined, 'slime', 'dieSlime', 0.42, 0.5, { tentacle_burst: 'slime', shub_bleat: 'goatsWithin' }), // (2026-12-24, Phase 20b: the whale and the slime for the mass of her; the troll is gone, and her mouths' bleating, her hoofs and her young are her clips' (creatureFoley.ts))
   nyarlathotep: s('laugh', 'choral', 'shriek', 'dieBig', 0.5, 0.6),
   // Allies that have a voice
