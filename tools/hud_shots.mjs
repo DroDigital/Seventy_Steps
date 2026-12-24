@@ -36,11 +36,13 @@ const STATES = {
   gain: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, echoes: 212 }, events: [['Echoes', { change: 'earned', amount: 48, total: 212, on: 'foe' }], ['Echoes', { change: 'earned', amount: 64, total: 212, on: 'foe' }]], wait: 200 },
   refused: { scene: 'sign', hold: { hp: 0.6, st: 0, san: 80, reagent: 0, laudanum: 0, oil: 0 }, events: ['stamina', 'reagent', 'laudanum', 'oil'].map((want) => ['Refused', { want }]), wait: 70 },
   buildup: { scene: 'sign', hold: { hp: 0.6, st: 0.6, san: 60, oil: 3, gaze: 0.6, petrify: 0.35 } },
+  salt: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, oil: 4, salts: { copper: 3, verdigris: 1, potash: 0 }, salt: 'copper' } },
+  saltKnown: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, oil: 4, salts: { copper: 0, verdigris: 2, potash: 0 }, salt: 'verdigris', known: ['verdigris'] } },
   foe: { scene: 'foe', hold: { hp: 0.7, st: 0.6, san: 80 }, wait: 1200 },
   boss: { scene: 'boss', hold: { hp: 0.6, st: 0.5, san: 55, laudanum: 1 }, wait: 1200 },
 };
 /** What is carried where a state does not say (or a state would show the last one's). */
-const USUAL = { reagent: 4, reagentMax: 4, ammo: 6, rounds: 12, laudanum: 3, oil: 0, echoes: 0, insight: 0, gaze: 0, petrify: 0 };
+const USUAL = { reagent: 4, reagentMax: 4, ammo: 6, rounds: 12, laudanum: 3, oil: 0, salts: { copper: 0, verdigris: 0, potash: 0 }, salt: null, echoes: 0, insight: 0, gaze: 0, petrify: 0 };
 const names = asked.length ? asked : Object.keys(STATES);
 
 const { browser, page } = await openGame(base, pageOptions(args));
@@ -57,7 +59,8 @@ await page.evaluate(() => {
     if (!h.free) hp.hp = Math.max(1, Math.round(hp.max * h.hp));
     st.value = st.max * h.st;
     g.mind.sanity = h.san;
-    for (const k of ['reagent', 'reagentMax', 'ammo', 'laudanum', 'oil', 'rounds', 'echoes']) if (h[k] !== undefined) g.player[k] = h[k];
+    for (const k of ['reagent', 'reagentMax', 'ammo', 'laudanum', 'oil', 'salts', 'salt', 'rounds', 'echoes']) if (h[k] !== undefined) g.player[k] = h[k];
+    for (const id of h.known ?? []) g.overworld.told.add(`salt:${id}`);
     if (h.insight !== undefined) g.mind.insight = h.insight;
     for (const k of ['gaze', 'petrify']) if (h[k] !== undefined) g.reality[k] = h[k];
   }, 16);

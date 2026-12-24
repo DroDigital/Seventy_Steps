@@ -7,6 +7,18 @@ export const ES_WARES: StoryTable = {
     "Flask of lamp oil": "Frasco de aceite de lámpara",
     "In a medicine bottle, stoppered with rag. Thrown ({throw}), it bursts and burns where it lands.": "En un frasco de botica, tapado con un trapo. Lanzado ({throw}), estalla y arde donde cae.",
   },
+  copper: {
+    "Blue crystals": "Cristales azules",
+    "A paper of them, from a drawer without a label. Lamp oil burns blue with them. \"Don't ask me what else it does,\" says Morgan. {salt} chooses what goes in the next flask.": "Un papel de ellos, de un cajón sin etiqueta. Con ellos el aceite de lámpara arde azul. «No me preguntes qué más hace», dice Morgan. {salt} elige lo que irá en el próximo frasco.",
+  },
+  verdigris: {
+    "Green crystals": "Cristales verdes",
+    "A paper of them, scraped from an old copper roof. Lamp oil burns green with them, and spreads in a way Morgan did not care for. {salt} chooses what goes in the next flask.": "Un papel de ellos, raspados de un viejo tejado de cobre. Con ellos el aceite de lámpara arde verde, y se extiende de un modo que a Morgan no le gustó. {salt} elige lo que irá en el próximo frasco.",
+  },
+  potash: {
+    "Violet crystals": "Cristales violetas",
+    "A paper of them, all but black until the light is behind them. The flame is violet, and Morgan keeps this one well away from his pipe. {salt} chooses what goes in the next flask.": "Un papel de ellos, casi negros hasta que la luz les da por detrás. La llama es violeta, y este Morgan lo guarda bien lejos de su pipa. {salt} elige lo que irá en el próximo frasco.",
+  },
   rounds: {
     "Box of cartridges": "Caja de cartuchos",
     "Six rounds for the revolver ({shoot}), which holds six; {reload} loads it. No more than a few boxes fit a pocket.": "Seis balas para el revólver ({shoot}), que admite seis; {reload} lo recarga. En un bolsillo no caben más que unas pocas cajas.",

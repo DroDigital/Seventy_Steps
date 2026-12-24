@@ -146,5 +146,5 @@ describe('surface relief sets (2026-12-20)', () => {
       const colour = Math.min(...[2, 3, 4].map((seed) => colourMs(kind, seed)));
       expect(ms, kind).toBeLessThan(3 * colour + 8); // (a few milliseconds over, for the kinds whose colour is quickest)
     }
-  });
+  }, 120_000); // (every kind drawn seven times over: 19 s on a quick CI runner, over the usual 30 on a slow one, and what is asked is the share, not the seconds)
 });

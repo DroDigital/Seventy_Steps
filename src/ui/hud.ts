@@ -40,6 +40,7 @@ import { DYING_MS } from './journeys';
 import { BONE, createHudCounters, createHudRibbons, el, flinch, GOLD, PAPER, percent, SERIF, setStyle, setText } from './hudKit';
 import { bleeding } from '../systems/sanity';
 import { oilCarry } from '../systems/keepsakes';
+import { saltColour, saltName } from '../systems/salts';
 import { createRun } from './damageTally';
 import { callsForReagent, callsForReload, levelShare } from './hudCalls';
 import { HEART } from '../render/feel';
@@ -156,6 +157,10 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
     else if (e.change === 'earned' && e.on !== 'foe') say(tr('hud.echoesEarned', { n: grouped(e.amount) })); // (a kill's is told beside the count alone: 2026-12-23, three kills' lines stood in the way of a guard broken)
     if (e.change === 'recovered' || e.change === 'earned') gains.add(e.amount, performance.now());
   });
+  const askOil = (): void => {
+    oilAsked = performance.now();
+    setStyle(vitals.oil.row, 'display', 'flex');
+  };
   g.events.on('Refused', (e) => {
     if (e.entity !== me) return;
     calm.poke();
@@ -163,11 +168,11 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
     else if (e.want === 'reagent') flinch(vitals.reagent.row);
     else if (e.want === 'laudanum') mind.refuse();
     else {
-      oilAsked = performance.now();
-      setStyle(vitals.oil.row, 'display', 'flex');
+      askOil();
       flinch(vitals.oil.row);
     }
   });
+  g.events.on('SaltChosen', () => (calm.poke(), askOil())); // (a salt chosen with no flask to put it in is still seen)
   g.events.on('DryFire', (e) => e.entity === me && (calm.poke(), flinch(vitals.gun.row)));
   g.events.on('Died', (e) => {
     if (e.entity !== me) return;
@@ -259,6 +264,10 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       setStyle(vitals.reagent.label, 'color', hurt ? CALLED : LABEL);
       setText(vitals.oil.label, tr('hud.oil'));
       vitals.oil.set(g.player.oil, Math.max(g.player.oil, oilCarry(g)));
+      const salt = g.player.salt; // what goes in the next flask (2026-12-23): the drops take its colour, and its name and its papers follow them
+      vitals.oil.tint(salt ? saltColour(g, salt) : '');
+      setText(vitals.oil.after, salt ? `· ${saltName(g, salt)} ×${g.player.salts[salt]}` : '');
+      setStyle(vitals.oil.after, 'color', salt ? saltColour(g, salt) : BONE);
       setStyle(vitals.oil.row, 'display', g.player.oil > 0 || now0 - oilAsked < ASKED_MS ? 'flex' : 'none'); // flasks once any are carried (round 12), or asked for
       setText(vitals.gun.label, tr('hud.revolver'));
       vitals.gun.call(callsForReload(g) ? glyph('reload').toUpperCase() : '');
@@ -278,8 +287,8 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       setStyle(echoesRow.level.track, 'visibility', share === null ? 'hidden' : 'inherit');
       setStyle(echoesRow.level.fill, 'width', percent(share ?? 0, 1));
       setStyle(echoesRow.level.fill, 'background', ready ? '#9cd8a9' : GOLD);
-      const { reagent, laudanum, oil, ammo, rounds } = g.player;
-      const carried = [reagent, laudanum, oil, ammo, rounds, echoes, g.mind.insight].join();
+      const { reagent, laudanum, oil, ammo, rounds, salts } = g.player;
+      const carried = [reagent, laudanum, oil, salt, ...Object.values(salts), ammo, rounds, echoes, g.mind.insight].join();
       if (carried !== counts) {
         if (counts) calm.poke();
         counts = carried;

@@ -41,6 +41,8 @@ export interface Pips {
   set(on: number, max: number): void;
   /** The key to press, boxed after the row, while what the row holds is called for ('' takes it away; ui/hudCalls.ts). */
   call(key: string): void;
+  /** A colour the filled ones take in place of their own ('' gives it back): the salt in the next flask (2026-12-23). */
+  tint(colour: string): void;
   readonly row: HTMLDivElement;
 }
 
@@ -57,6 +59,7 @@ export function pipRow(parent: HTMLElement, label: string, shape: 'diamond' | 'r
   row.append(after, key);
   let made = -1;
   let lastOn = -1;
+  let tinted = '';
   let marks: HTMLElement[] = [];
   const isDiamond = shape !== 'round'; // (a drop is the same crystal, turned the same, three of its corners rounded: its point is up)
   const size = isDiamond ? '7px' : '7.5px';
@@ -68,6 +71,13 @@ export function pipRow(parent: HTMLElement, label: string, shape: 'diamond' | 'r
     call(text) {
       setText(key, text);
       setStyle(key, 'display', text ? 'inline-flex' : 'none');
+    },
+    tint(colour) {
+      if (colour === tinted) return;
+      tinted = colour;
+      const on = lastOn;
+      lastOn = -1;
+      if (on >= 0) this.set(on, made);
     },
     set(on, max) {
       if (max !== made) {
@@ -89,7 +99,9 @@ export function pipRow(parent: HTMLElement, label: string, shape: 'diamond' | 'r
         const full = i < on;
         if (isDiamond) {
           m.style.background = full
-            ? `linear-gradient(135deg,#fff6da 0%,${fill} 44%,#80622d 78%,#423116 100%)`
+            ? tinted
+              ? `linear-gradient(135deg,#fff6da 0%,${tinted} 44%,${tinted}a0 78%,${tinted}60 100%)`
+              : `linear-gradient(135deg,#fff6da 0%,${fill} 44%,#80622d 78%,#423116 100%)`
             : 'linear-gradient(135deg,rgba(14,12,20,.78),rgba(5,4,8,.92))';
           m.style.border = `1px solid ${full ? '#ebdaa8' : 'rgba(168,147,95,.36)'}`;
           m.style.boxShadow = full

@@ -5,6 +5,8 @@ player would notice, newest first. Versions before 1.0 were never released.
 
 ## Unreleased
 
+- **Salts for the lamp oil.** Dr. Morgan's muttering about salts that turn a flame blue has something in it now. He and the lamp traders sell three, by the colour of their crystals; C (the D-pad's right) chooses which goes in the next flask. Blue burns as light does, green runs wide and burns long, violet goes up all at once, and each is known by its name once you have burnt one.
+- **Fire hurts what fears it.** What the bestiary says fire hurts takes a quarter more from a burning flask, with a salt in it or without.
 - **Rooms are furnished without collisions.** In the University Library and every other dungeon, windows no longer cut through bookcases and doorways, pictures and cases no longer hang in one another, and a torch is no longer hung through a painting or a door frame, or left burning in a shelf of books.
 - **Nothing hangs in the air.** The stones that floated over the Library's doors are at the foot of the wall where they fell, and so is everything else that hung on nothing, in the dungeons, the horrors' courts, the monuments and the towns.
 - **Every doorway has a threshold.** Where two floors met in a ruled line under a door there is a sill now: worn stone, a saddle of boards, or trodden earth with stones bedded in it.

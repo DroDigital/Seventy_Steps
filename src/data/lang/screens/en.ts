@@ -158,6 +158,7 @@ export const EN_SCREENS = {
   'shop.noEchoes': 'Not enough Echoes.',
   'shop.left': '{n} left',
   'shop.carried.oil': 'Carried {have} of {most} flasks',
+  'shop.carried.salt': 'Carried {have} of {most} papers',
   'shop.carried.rounds': 'Carried {have} of {most} spare rounds',
   'shop.carried.vial': 'Carried {have} of {most} doses',
   'shop.soldOutChip': 'SOLD OUT',

@@ -15,6 +15,7 @@ import { COMBAT } from '../data/tuning';
 import { isAbsent, type Actor, type Game, type GameEvents } from './components';
 import { ageBuffer, takeBuffered, type ActionId } from './inputBuffer';
 import { gunAction } from './gun';
+import { saltFlask } from './salts';
 import { canStart, spend } from './stamina';
 import { targetsOf } from './targets';
 
@@ -144,6 +145,7 @@ function startAction(g: Game, a: Actor, action: ActionId): void {
   if (action === 'throw') {
     if (g.player.oil <= 0) return refuse('oil');
     g.player.oil--; // and a flask of oil (round 12)
+    saltFlask(g); // with the salt chosen for it (2026-12-23)
   }
   if (st && cost) spend(st, cost, true);
   startMove(a, move);

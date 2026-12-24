@@ -2,7 +2,7 @@
  * A new journey through the dream (playtest round 12: there was no NG+). After an ending, beginning
  * anew may carry the investigator's strength into a new dream: levels, arms and how far each is
  * reinforced, star-stones and the Trapezohedron's shards, relics and keepsakes, the mind's upgrades,
- * Silver Vials, the revolver's levels, Echoes, the hints given, opened boss houses, lit Elder Signs
+ * Silver Vials, the revolver's levels, Echoes, the hints given, the salts known, opened boss houses, lit Elder Signs
  * and explored maps. Everything else (the world, its quests and bosses) begins again. Ordinary foes
  * become hardier; enemies strike harder and leave more Echoes (NEW_GAME_PLUS). Boss health rises by
  * journey. Pure: no Three.js.
@@ -15,6 +15,7 @@ import { GUIDE, HINT_IDS, HINT_KEPT, hintGiven } from '../data/fieldGuide';
 import { isKeepsake, keepKey, type KeepsakeId } from '../data/keepsakes';
 import { REGIONS } from '../data/regions';
 import type { RelicId } from '../data/relics';
+import { SALT_IDS, SALT_KNOWN, type SaltId } from '../data/salts';
 import { BOSS, DEFAULT_DIFFICULTY, DIFFICULTIES, GUN, isDifficulty, LEVELS, NEW_GAME_PLUS, REAGENT, REINFORCE, UPGRADES, type DifficultyId, type LevelId, type UpgradeId } from '../data/tuning';
 import { isWeapon, WEAPON_IDS, type WeaponId } from '../data/weapons';
 import { worldLayout } from '../world/placements';
@@ -27,6 +28,7 @@ import { keepsakes, relicSlots } from './keepsakes';
 import { applyLevels, LEVEL_IDS } from './levels';
 import { isRelic, KEY as RELIC_KEY, owned as ownedRelics, slotsOf as relicSlotsOf } from './relicLoadout';
 import { settleRelics, wear } from './relics';
+import { knowsSalt } from './salts';
 import { journeyBossDamage, standingBossDamage } from './bossScaling';
 import { homeRung, journeyIndex } from './ngPlus';
 import type { JourneyHome } from './ngPlus';
@@ -49,6 +51,7 @@ export interface Carry {
   echoes: number;
   hints: string[]; // the hints given: one who has been told how to dodge is not told again (the Field Guide goes with them)
   found: string[]; // the horrors whose houses have been opened (round 63): a second journey knows the way in, and its gates stand open
+  salts?: SaltId[]; // the salts seen to burn (2026-12-23): what is known of them is not forgotten, though the papers are spent
   keepsakes?: KeepsakeId[]; // the keepsakes found in earlier journeys
   relics?: RelicId[]; // the relics found in earlier journeys
   wornRelics?: (RelicId | null)[]; // the relic loadout worn when the previous journey ended
@@ -72,6 +75,7 @@ export const carryOf = (g: Game): Carry => ({
   echoes: g.player.echoes,
   hints: HINT_IDS.filter((id) => !!g.overworld && hintGiven(g.overworld.told, id)),
   found: Object.keys(DISCOVERIES).filter((id) => isFound(g, id)),
+  salts: SALT_IDS.filter((id) => knowsSalt(g, id)),
   keepsakes: keepsakes(g),
   relics: ownedRelics(g),
   wornRelics: relicSlotsOf(g),
@@ -123,6 +127,7 @@ export function parseCarry(raw: unknown): Carry | null {
     echoes: num(o.echoes, 0, 1e9),
     hints: (Array.isArray(o.hints) ? o.hints : []).filter((id): id is string => typeof id === 'string' && Object.hasOwn(GUIDE, id)),
     found: (Array.isArray(o.found) ? o.found : []).filter((id): id is string => typeof id === 'string' && Object.hasOwn(DISCOVERIES, id)),
+    ...(Array.isArray(o.salts) && { salts: SALT_IDS.filter((id) => (o.salts as unknown[]).includes(id)) }),
     ...(keptKeepsakes !== undefined && { keepsakes: keptKeepsakes }),
     ...(keptRelics !== undefined && { relics: keptRelics }),
     ...(wornRelics !== undefined && { wornRelics }),
@@ -163,6 +168,7 @@ export function applyCarry(g: Game, c: Carry): void {
     }
     for (const id of c.hints) ow.told.add(HINT_KEPT + id);
     for (const id of c.found) ow.told.add(foundKey(id));
+    for (const id of c.salts ?? []) ow.told.add(SALT_KNOWN + id);
     if (c.discovered !== undefined || c.explored !== undefined) {
       const signs = new Set(worldLayout().signs.map((s) => s.id));
       for (const id of c.discovered ?? []) if (signs.has(id)) ow.discovered.add(id);

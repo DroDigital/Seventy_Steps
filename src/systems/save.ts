@@ -12,6 +12,7 @@ import type { Place } from '../data/arena';
 import { ENDING_IDS } from '../data/endings';
 import { QUESTS } from '../data/quests';
 import { shardsOpened } from '../data/pois';
+import { isSalt, SALT_CARRY, SALT_IDS } from '../data/salts';
 import { WARES } from '../data/wares';
 import { START_SIGN } from '../data/sites';
 import { FREE_MOUNT, isMount, type MountId } from '../data/mounts';
@@ -69,6 +70,8 @@ export interface SaveData {
   reagent?: number; // West's Reagent: doses left and the most it holds
   reagentMax?: number;
   oil?: number; // flasks of lamp oil (round 12)
+  salts?: Record<string, number>; // papers of the salts that colour it, and the one chosen (2026-12-23)
+  salt?: string;
   ammo?: number; // the revolver's cylinder, the spare rounds and its levels (round 22)
   rounds?: number;
   gun?: number;
@@ -133,6 +136,8 @@ export function snapshot(g: Game): SaveData {
     reagent: g.player.reagent,
     reagentMax: g.player.reagentMax,
     oil: g.player.oil,
+    salts: { ...g.player.salts },
+    ...(g.player.salt && { salt: g.player.salt }),
     ammo: g.player.ammo,
     rounds: g.player.rounds,
     gun: g.player.gun,
@@ -191,14 +196,14 @@ export function parseSave(json: string | null): SaveData | null {
   for (const k of ['discovered', 'slain', 'read', 'seen']) m[k] = strings(m[k]);
   m.upgrades = counts(m.upgrades) ?? {};
   for (const k of ['called', 'watched', 'candles', 'met', 'places', 'told', 'arms']) if (m[k] !== undefined) m[k] = strings(m[k]);
-  for (const k of ['levels', 'quests', 'sold', 'tally', 'reinforced', 'wounds']) {
+  for (const k of ['levels', 'quests', 'sold', 'tally', 'reinforced', 'wounds', 'salts']) {
     if (m[k] === undefined) continue;
     const kept = counts(m[k]);
     if (kept) m[k] = kept;
     else leave(k);
   }
   for (const k of ['named', 'ammo', 'rounds', 'gun', 'cycle', 'oil', 'stones', 'shards', 'reagent', 'reagentMax']) if (m[k] !== undefined && !isNum(m[k])) leave(k);
-  for (const k of ['sign', 'tracked', 'weapon', 'difficulty', 'made']) if (m[k] !== undefined && typeof m[k] !== 'string') leave(k);
+  for (const k of ['sign', 'tracked', 'weapon', 'difficulty', 'made', 'salt']) if (m[k] !== undefined && typeof m[k] !== 'string') leave(k);
   if (m.balance !== undefined && (!isNum(m.balance) || m.balance < 0 || !Number.isInteger(m.balance))) leave('balance');
   if (m.ending !== undefined && !(ENDING_IDS as readonly unknown[]).includes(m.ending)) leave('ending');
   if (m.explored !== undefined) {
@@ -298,6 +303,8 @@ export function applySave(g: Game, s: SaveData): void {
   g.player.reagentMax = clampInt(s.reagentMax ?? REAGENT.doses, REAGENT.doses, REAGENT.maxDoses);
   g.player.reagent = clampInt(s.reagent ?? g.player.reagentMax, 0, g.player.reagentMax);
   g.player.oil = clampInt(s.oil ?? 0, 0, oilCarry(g)); // (what was told is loaded by now: a keepsake's room counts)
+  for (const id of SALT_IDS) g.player.salts[id] = clampInt(s.salts?.[id] ?? 0, 0, SALT_CARRY);
+  g.player.salt = isSalt(s.salt) && g.player.salts[s.salt] > 0 ? s.salt : null;
   g.player.gun = clampInt(s.gun ?? 0, 0, GUN.level.max);
   g.player.rounds = clampInt(s.rounds ?? GUN.start, 0, roundsCarry(g));
   g.player.ammo = clampInt(s.ammo ?? GUN.chamber, 0, GUN.chamber); // a save from before the revolver's limits: a full cylinder

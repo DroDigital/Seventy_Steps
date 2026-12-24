@@ -20,6 +20,7 @@ import type { V3 } from '../../core/geom';
 import type { Echo } from '../../data/acoustics';
 import { baseOf } from '../../data/bossMoves';
 import { ATTACK_SOUNDS, soundOf, type AttackSound } from '../../data/creatureSounds';
+import { SALTS } from '../../data/salts';
 import { SAMPLE_SETS, type SampleSetId } from '../../data/samples';
 import { CLASS_GAIN, HAND_FRAMES, HANDS } from '../../data/foleySounds';
 import { STEP_VOICE } from '../../data/footSounds';
@@ -106,7 +107,8 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
   let underfoot: GroundKind | null = null; // the ground of the last footfall: new ground is heard whole
   let [fell, walkFrom, plantedAt, lastLevel, planted] = [-1e9, -1e9, -1e9, 0, true]; // the last footfall, the first of its walk, the last plant, the last step's level, and whether the walk's end is heard
   const play = (id: SampleSetId, gain = 1, pan = 0, pitch = 1, lowpass?: number, echoes?: SampleEcho[], life?: SampleLife): boolean => sampler.play(SAMPLE_SETS[id], { gain, pan, pitch, lowpass, echoes, ...(life ? { life } : {}) });
-  const hand = (id: keyof typeof HANDS, gain = 1): boolean => recipe(`hands:${id}`, HANDS[id], { gain: CLASS_GAIN[id === 'burst' || id === 'anvil' ? 'impact' : 'hands'] * gain });
+  const hand = (id: keyof typeof HANDS, gain = 1): boolean => recipe(`hands:${id}`, HANDS[id], { gain: CLASS_GAIN[id === 'burst' || id === 'deflagrate' || id === 'anvil' ? 'impact' : 'hands'] * gain });
+  g.events.on('SaltChosen', ({ salt }) => void hand(salt ? 'paper' : 'fold', 0.8)); // (2026-12-23: the next flask's salt, or none)
   let [arm, edge, knee]: [string, number, boolean | null] = [g.player.weapon, reinforcement(), null]; // what is in hand, how far it is reinforced, whether they kneel: heard to change
 
   /** A step on the ground at `p` (of `ground`, if known): the surface's recording as the ground takes it (round 80: snow and sand softer, mud lower, boards hollow; round 83: the bright ones dulled, and a room's faint answer; round 124: to the side of the foot that fell). `dull` closes its top further. */
@@ -224,7 +226,8 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
       burned.add(id);
       const at = transform.get(id)?.pos;
       if (!at) continue;
-      if (h.fire) recipe('hands:burst', HANDS.burst, { at: { ...at }, gain: CLASS_GAIN.impact, range: 36 });
+      if (h.salt && SALTS[h.salt].burst) recipe('hands:deflagrate', HANDS.deflagrate, { at: { ...at }, gain: CLASS_GAIN.impact, range: 48 });
+      else if (h.fire) recipe('hands:burst', HANDS.burst, { at: { ...at }, gain: CLASS_GAIN.impact, range: 36 });
       else {
         const { gain, pan } = place(at, 30);
         if (gain > 0) play('splat', gain, pan, 0.8 + 0.2 * Math.random(), dullness(gain));
