@@ -285,7 +285,7 @@
             // Move the coat anchors through the same distance as the boots. Recenter
             // the actor for the fixed camera only after the simulation has stepped.
             actor.root.position.set(t*speed*x,0,t*speed*z);
-            cloth?.(t);
+            cloth?.(t, false, false, undefined, 0, !!def?.hit);
             actor.root.position.setScalar(0);
           }
         }

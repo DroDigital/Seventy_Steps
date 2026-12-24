@@ -397,6 +397,7 @@ describe('weight, follow-through and attention', () => {
           expect(bent, `${weapon}.${move} @${frame}: his ribs`).toBeLessThan(50);
           const over = f.head.getWorldPosition(head).y - f.body.getWorldPosition(hips).y;
           expect(over, `${weapon}.${move} @${frame}: his head over his hips`).toBeGreaterThan(0.36);
+          expect(head.z, `${weapon}.${move} @${frame}: his head ahead of where he stands`).toBeLessThan(0.4); // (the nearest foe's body begins some 40 cm off)
         }
       }
     }

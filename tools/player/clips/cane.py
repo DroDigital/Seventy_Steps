@@ -8,6 +8,7 @@ from motion import maths as M
 from motion.take import Played, Take
 
 W = 'cane'
+BACK = 0.3  # metres
 
 
 def wielded(m, t, edge=4.0):
@@ -22,7 +23,7 @@ def light1():
     h0, h1, n = m.hit0, m.hit1, m.frames
     r = stance.ready(W)
     t = blow.perform(m, 'sword-regular-a', [(0, 0.8), (4, 2.3), (h0 - 3, 4.2), (h0, 5.1), (h0 + 2, 6.05), (h1, 6.9), (h1 + 6, 8.2), (n, 9.0)])
-    t.upright().shift([(0, (0, 0, 0)), (h0 - 3, (0, .07, .02)), (h1 + 4, (0, .04, .05))])
+    t.upright(34, 16).shift([(0, (0, 0, 0)), (h0 - 6, (0, .05, -.07)), (h0 - 2, (0, .06, -.06)), (h0 + 2, (0, .05, .06)), (h1 + 4, (0, .04, .06))])
     t = blow.between(m, t, r, r, (0, 6), (n - 15, n - 2), {
         'R': dict(steps=[(3, h0, -.20, .80, -8), (n - 12, n - 3, 'home')], out=.15),
         'L': dict(heel=[(0, 0), (6, 8), (h0, 38), (h1 + 6, 34), (n - 9, 26), (n - 6, 0)], pivot=[(4, 0), (h0, 26), (n - 9, 30), (n - 6, 0)], steps=[(n - 9, n - 1, 'home')])})
@@ -35,7 +36,7 @@ def light2(before=None):
     r = stance.ready(W)
     s = blow.pose_of(before or light1(), 22)
     t = blow.perform(m, 'sword-regular-b', [(0, 0), (6, 3.4), (h0 - 1, 4.75), (h0, 5.15), (h0 + 2, 6.05), (h1, 7.0), (h1 + 3, 8.1), (h1 + 9, 9.6), (n, 11)])
-    t.upright().shift([(0, (0, .06, 0)), (h0, (0, .10, .02)), (h1 + 6, (0, .06, .04))])
+    t.upright(34, 16).shift([(0, (0, .06, 0)), (h0, (0, .09, .01)), (h1 + 6, (0, .06, .02))])
     t = blow.between(m, t, s, r, (0, 5), (n - 15, n - 2), {
         'L': dict(steps=[(2, h0, .20, .80, 14), (n - 8, n - 1, 'home')], out=.15),
         'R': dict(heel=[(0, 0), (5, 14), (h0, 40), (h1 + 5, 36), (n - 11, 24), (n - 8, 0)], pivot=[(3, 0), (h0 + 1, -30), (n - 12, -34), (n - 8, 0)], steps=[(n - 11, n - 3, 'home')])})
@@ -89,10 +90,12 @@ def heavy2(before=None):
     s = blow.pose_of(before or heavy1(), 44)
     t = blow.perform(m, 'sword-regular-c-rm', [(0, 3.4), (5, 6.0), (h0 - 14, 8.4), (h0 - 8, 11), (h0 - 4, 13), (h0, 14.6), (h0 + 2, 15.4), (h1, 16.8), (h1 + 6, 18), (n, 23)])
     b = s.boots()
-    t.upright(50, 30).slide((b['R'][1][0] - t.ankle['R'][6, 0], 0, b['R'][1][1] - t.ankle['R'][6, 2]))
     f = np.arange(n + 1)
+    t.upright(42, 24).slide((b['R'][1][0] - t.ankle['R'][6, 0], 0, b['R'][1][1] - t.ankle['R'][6, 2]))
+    t.shift([(0, (0, 0, 0)), (5, (0, 0, -.14)), (10, (0, 0, -.12)), (h0 - 10, (0, 0, 0)), (n, (0, 0, 0))])
+    t.slide(np.stack([0 * f, 0 * f, -BACK * M.ramp(f, h0 - 12, h0 - 2)], -1))  # (the performer comes down well ahead of where the game has him: his head would be in the one he strikes)
     t = Take.mix(s.at(np.zeros(n + 1)), t, M.ramp(f, 0, 7))
-    blow.own_steps(t, {'R': [(0, h0 - 7, b['R'][1]), (h0 + 3, n, (-.10, .62, -46))], 'L': [(0, 1, b['L'][1]), (h0 - 1, n)]})
+    blow.own_steps(t, {'R': [(0, h0 - 7, b['R'][1]), (h0 + 3, n, (-.10, .62 - BACK, -46))], 'L': [(0, 1, b['L'][1]), (h0 - 1, n)]})
     t = Take.mix(t, r.at(np.zeros(n + 1)).slide(blow.stride(m)[-1]), M.ramp(f, n - 20, n - 2), legs=0.0)
     home, z1 = r.boots(), m.motion[2]
     t = blow.settle(t, h1 + 4, {
