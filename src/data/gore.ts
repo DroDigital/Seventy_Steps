@@ -16,7 +16,7 @@ import { assetOwner } from './modelAssets';
 type Rgb = readonly [number, number, number];
 
 export type GoreBreak = 'sever' | 'split' | 'chip' | 'none';
-export type BloodKind = 'red' | 'dark' | 'ichor' | 'black' | 'pale' | 'yellow' | 'tar' | 'dust' | 'none';
+export type BloodKind = 'red' | 'dark' | 'ichor' | 'black' | 'pale' | 'yellow' | 'tar' | 'green' | 'dust' | 'none';
 
 /** Each blood's colour: lit as the ground is, dark, never an anomaly hue (the red sits well off the Eldritch Magenta). */
 export const BLOOD: Readonly<Record<Exclude<BloodKind, 'none'>, Rgb>> = {
@@ -24,9 +24,10 @@ export const BLOOD: Readonly<Record<Exclude<BloodKind, 'none'>, Rgb>> = {
   dark: [0.2, 0.065, 0.04], // old, thick, near black: ghouls, the dead, the degenerate
   ichor: [0.1, 0.135, 0.11], // the sea's: the Deep Ones' green-black
   black: [0.045, 0.045, 0.06], // an oil: night-gaunts, shoggoths, what is made of the dark
-  pale: [0.42, 0.4, 0.3], // a sap: the fungi of Yuggoth, the cone-bodies
+  pale: [0.42, 0.4, 0.3], // a sap: the fungi of Yuggoth
   yellow: [0.34, 0.33, 0.1], // the Whateleys' "greenish-yellow ichor"
   tar: [0.07, 0.055, 0.035], // the Dunwich Horror's: "a kind o' tar-like stuff that smells awful" (2026-12-12; Wilbur's yellow until then)
+  green: [0.11, 0.19, 0.05], // the Great Race's: "deep-greenish ichor" (2026-12-24; the pale sap until then; the sea's ichor lies black on the ground, so not that)
   dust: [0.46, 0.42, 0.36], // what has long been dry: a mummy, a sorcerer older than his years, stone
 };
 
@@ -51,7 +52,7 @@ export const GORE: Readonly<Record<string, Gore>> = {
   venusian_man_lizard: S('red'), beast_in_the_cave: S('red'), child_of_yig: ['none', 'red'], albino_penguin: S('red'),
   gnoph_keh: S('red'),
   // the greater
-  mi_go: S('pale'), elder_thing: S('ichor'), shoggoth: P('black'), star_spawn: S('ichor'), yithian: S('pale'),
+  mi_go: S('pale'), elder_thing: S('ichor'), shoggoth: P('black'), star_spawn: S('ichor'), yithian: S('green'),
   flying_polyp: P('black'), gug: S('red'), dhole: P('pale'), shantak: S('dark'), formless_spawn: P('black'),
   yekubian: S('ichor'), being_from_beyond: P('pale'), thousand_young: P('black'),
   // the named
@@ -71,7 +72,7 @@ export const GORE: Readonly<Record<string, Gore>> = {
   shub_niggurath: P('black'), nyarlathotep: NONE,
   // allies, should a blow ever take one
   nodens: NONE, tritons: S('ichor'), cats_of_ulthar: S('red'), pickman: S('dark'), nasht_kaman_thah: NONE,
-  algol_light_being: NONE, yithian_archivist: S('pale'),
+  algol_light_being: NONE, yithian_archivist: S('green'),
 };
 
 /** What is cut from these is not done with: it falls limp, draws itself back over the ground to them, so many metres a second, and goes only

@@ -36,7 +36,7 @@ docs/CREATURE_REVIEWS.md, "Quotations and sources (Phase 14)"). Quotations are s
 | its head globe & eyes | irregular yellowish 2-ft globe, **three great dark eyes**, **four grey flower-stalks** on top, **eight greenish tentacles** below | `eyes: 3` (spread over twin sprite heads) | one irregular matte ochre-yellow globe with **3 great dark glossy ink-black eyes** spaced around its equator (`MODEL_EYES.yithian = null`: wet glint only, zero glow), crowned with 4 grey-stalked flower-like palps and fringed below with 8 slender greenish tendrils |
 | its weapon | *"camera-like weapons which produced tremendous electrical effects"* | no handheld device in sprite; `shotForms.ts:74: 'helix'` | small archaic geometric **camera-like copper/brass/graphite lens-projector** clasped between `clawR`'s pincers (`weapon` anchor), raised for `yith_bolt` (`'helix'`) and `yith_beam` |
 | its locomotion | *"expansion and contraction of a viscous layer attached to their... bases"* | gliding cone (`FEET.cone = null`) | peristaltic wave morphs (`ripple`/`ripple2` + basal skirt bones) undulating across the rubbery grey base; silent sliding glide (`FEET.cone = null`) |
-| its blood | pale cosmic-archaean fluid | `gore.ts:52`: `S('pale')` | pale blood (`S('pale')`) |
+| its blood | *"deep-greenish ichor"* | a pale sap (`S('pale')`) until 2026-12-24 | a deep green of its own (`data/gore.ts` `S('green')`; the author: "yithian blood should be like the tale") |
 
 ## Sheet
 

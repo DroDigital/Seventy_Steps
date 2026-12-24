@@ -5931,8 +5931,8 @@ seventy-five were put back the same day** (“The highlights stay”, below): wh
 
 - **Every part is a piece Tripo made**, in the skeleton’s own places: nineteen generations on the author’s account (thirteen for the Yithian, six for the Horror).
 - **Their fights are unchanged**: the same blows, frames, ranges and numbers (the author rebalances every enemy later). What was re-staged is what of the body strikes.
-- **The Yithian’s base stays 1.80 m across**, not the tale’s ten feet, for its capsule’s sake, as before. **The colour of its blood is not decided here**: “deep-greenish ichor” waits for
-  the author, as Phase 21’s review has it. The allies’ archivist, of the same race, can take its body from this one.
+- **The Yithian’s base stays 1.80 m across**, not the tale’s ten feet, for its capsule’s sake, as before. **The colour of its blood** waited for the
+  author, who decided it the same day (“The Yithian’s blood”, below). The allies’ archivist, of the same race, can take its body from this one.
 - **The Horror has twenty legs and twelve trunks** for “dozens” and “ten or twenty”: with feet a metre across more would tread on each other.
 - **Its trunks make room for each other in every frame** (`dunwich_horror_clear.py`), all at once and along their whole length. Turned at their roots alone, as at first, they jammed
   and leapt.
@@ -5980,3 +5980,11 @@ glint, and the dark beside it. Without it a body is flat and dull at the game's 
 - **The rule is changed where it was wrong** (docs/CREATURE_MODELS.md §6, 1 and 2). “Light interactions are accurate” had been read to mean that Tripo's painted highlights must go. They
   stay. The rest holds: Tripo's own textures, the pieces of a body in one look, the tale's words.
 - The Yithian and the Dunwich Horror are new models, made with the light evened in the same way; nobody has asked for their old ones, and they are as they were built.
+
+## 2026-12-24: The Yithian's blood
+
+The author: *“yithian blood should be like the tale”*, whose words are “deep-greenish ichor”.
+
+- **A blood of its own, `green`** (`src/data/gore.ts`), a deep green. The ichor the sea's creatures bleed was tried first, photographed on the arena's floor: it lies there black.
+  This one is as green as the rule for blood allows (no hue near the Void Green, `tests/gore.test.ts`), so it leans to moss.
+- **The archivist bleeds it too**, being of the same race. The Mi-Go's pale sap, which the Yithian had shared, is as it was.
