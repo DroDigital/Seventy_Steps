@@ -28,6 +28,7 @@ interface LookDef {
   pane?: Hex; // ...and its lit windows'
   leaf?: readonly [Hex, number]; // the light its leaves and grass give of themselves: its colour and how much (the Dreamlands' luminous growth; shaders/world.ts FOLIAGE)
   lens?: number; // 0..1: how far the lens itself is wrong here, with no mind failing (the Outer Dark; render/realmLens.ts)
+  tones?: readonly Hex[]; // 2026-12-23: what the land itself is in this light, as the grade leaves it, for a realm that is all of one matter: the palette's own for it (render/realmPalette.ts `TONES`: as many at the most)
 }
 
 export interface Look {
@@ -47,6 +48,7 @@ export interface Look {
   pane: Vec3;
   lens: number; // how far the lens is wrong here (render/realmLens.ts)
   leaf: Vec3; // the light its leaves give of themselves, colour × amount (black: none)
+  tones: readonly Vec3[];
 }
 
 export const hex = (s: string): Vec3 => {
@@ -76,6 +78,7 @@ function look(d: LookDef): Look {
     pane: hex(d.pane ?? '#ffffff'),
     lens: d.lens ?? 0,
     leaf: d.leaf ? scale(hex(d.leaf[0]), d.leaf[1]) : [0, 0, 0],
+    tones: (d.tones ?? []).map(hex),
   };
 }
 
@@ -114,6 +117,10 @@ export const LOOKS: Record<string, Look> = {
   mountains: look({
     grade: ['#10163a', '#4a58a8', '#a0d4e8', '#ffffff'], native: 0.55, accents: ['#8ad0e8', '#9c8cc8'], mist: '#a8c8e6',
     sky: ['#a8cce8', '#18305a'], ambient: ['#88a8d8', 0.5], moon: ['#d8ecff', 0.95], far: '#26406a', glow: 1.3,
+    tones: [ // snow under the moon, in the mist and by the lantern
+      '#182130', '#29323c', '#263448', '#273651', '#2f3d4c', '#33465a', '#3f4a54', '#3a5167', '#4a5b6c', '#5e6874', '#5a697b', '#566b83',
+      '#6a727d', '#5c7690', '#6b7c8f', '#66819c', '#678ca9', '#858f9c', '#8695a8', '#83a3c0', '#9ba7b6', '#83afd2', '#aebfd2', '#9bd1f7',
+    ],
   }),
   // Pnakotus: basalt and terracotta under a violet dusk.
   pnakotus: look({
@@ -150,6 +157,10 @@ export const LOOKS: Record<string, Look> = {
   cloud_summit: look({
     grade: ['#100e04', '#58461a', '#c7b447', '#f9f1a3'], native: 0.56, accents: ['#e8c868', '#7c8ca0'], mist: '#b8aa88',
     sky: ['#e0c890', '#101420'], ambient: ['#c0b090', 0.56], moon: ['#fff0c8', 1.1], far: '#2c2a3a', glow: 1.4, lens: 0.3,
+    tones: [ // snow under a gold sky and a green one
+      '#605f52', '#5b6454', '#6d6b5d', '#746d55', '#65725f', '#7e7c6c', '#788772', '#8e907b', '#928c7b', '#978f75', '#949479', '#8a9c85',
+      '#9a9484', '#a19983', '#9da082', '#99a78d', '#bbb49c', '#b2ba9f', '#b9b2a2', '#c5ccb0', '#cec5af', '#e1dac4', '#dde1c5', '#ebe5cf',
+    ],
   }),
   // The Black Wood: oxblood and the dark of a gullet; the light is the colour of the inside of a hand held against a lamp.
   black_wood: look({

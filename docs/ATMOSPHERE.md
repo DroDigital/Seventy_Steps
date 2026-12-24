@@ -153,7 +153,7 @@ Verification, honestly: everything runs in a software renderer (a frame in secon
 - Hoof prints and a hoof kick for the mounts (the optional S extension); hoofFx.ts is untouched.
 - The camera sense of breath/sprint (FOV push, step dip) from `breath-and-exertion`: it needs main.ts and `FEEL`; cut. The vapour of the breath is the AIR builder's.
 - No new recordings; the recipes were measured offline (levels, length, spectral centroid) and not judged by ear: the recorded steps still carry the weight, a bad recipe is bounded under them. Expect to tune `STEP_LAYERS` trims by ear.
-- No footprints on hard dungeon floors except after the sea; no snow fill-in animation beyond the dithered fade.
+- No footprints on hard dungeon floors except after the sea; no snow fill-in animation beyond the dithered fade (2026-12-23: snow is pressed in truth and fills in: docs/SURFACE_MAPS.md).
 - `groundAt` reads the nearest region's ground only: at the blended band between two regions the print may be of the other region's ground for a few metres.
 
 

@@ -9,7 +9,7 @@
 
 import { fbm, valueNoise } from '../core/noise';
 import { hash2 } from '../core/rng';
-import { about, blade, cells, clamp01, colourAt, dab, drawsOf, fallen, ground, GROUND_SIZE, heightAt, LEAF_FORMS, lerp, once, power, settle, smooth, stone, texel, twig, type GroundTile } from './groundPaint';
+import { about, blade, cells, clamp01, colourAt, dab, drawsOf, fallen, ground, GROUND_SIZE, heightAt, LEAF_FORMS, lerp, once, power, settle, smooth, stone, twig, type GroundTile } from './groundPaint';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
 import type { TexelFn } from './textures';
 
@@ -238,45 +238,26 @@ export const sand: TexelFn = (u, v, seed) => colourAt(dune(seed), u, v);
 /** Sand's form, 0..1 (2026-12-20, surface relief): the wind's ripples over the slow swell of its drift, and what lies on them. */
 export const sandForm = (u: number, v: number, seed: number): number => heightAt(dune(seed), u, v);
 
-/** Snow the wind has cut: long scales of old crust undercut at their windward ends, fresh drift soft in their lee, blue where it is hollow, a glitter of facets. */
-const drifts = once('snow', (seed) => {
-  const t = ground((u, v, out) => {
-    const drift = fbm(u * 4, v * 4, seed, 4, 4);
-    const crust = fbm(u * 32, v * 32, seed + 6, 3, 32);
-    put(out, ramp([[0.5, 0.58, 0.73], [0.66, 0.735, 0.855], [0.84, 0.885, 0.95]], 0.02 + 0.74 * drift + 0.26 * crust));
-    return 0.34 * drift + 0.05 * crust;
+/**
+ * Fresh snow: powder lying loose, all but even, in crumbs a finger wide where it has settled, blue between them, a grain of crystals. (2026-12-23: it was
+ * the wind's scales painted over and over. What the wind has made of it, what has trodden it and what glitters in it are the snow's own now,
+ * render/shaders/snow.ts: a picture of any of it is found again two metres on.)
+ */
+const powder = once('snow', (seed) => {
+  const t = ground((u, v, out, x, y) => {
+    const crumb = cells(u, v, 40, seed + 3);
+    const heap = (1 - Math.min(1, crumb.f1 * 1.15)) * (0.4 + 0.6 * hash2(crumb.id, 1, seed)); // (`cells` lends one answer: read before the next is asked)
+    const lump = 0.6 * heap + 0.4 * (1 - Math.min(1, cells(u, v, 92, seed + 5).f1 * 1.2)); // each a low round heap, none with an edge
+    const soft = fbm(u * 16, v * 16, seed, 3, 16);
+    const grain = hash2(x, y, seed + 1);
+    put(out, ramp([[0.72, 0.785, 0.89], [0.82, 0.865, 0.935], [0.9, 0.93, 0.965]], 0.1 + 0.44 * lump + 0.3 * soft + 0.2 * grain));
+    return 0.3 * soft + 0.4 * lump + 0.05 * grain;
   });
-  const r = drawsOf(seed, 1);
-  for (let i = 0; i < 74; i++) { // the scales, laid one over another, all to the wind
-    const [x, y] = [r(i, 1) * N, r(i, 2) * N];
-    const [long, broad] = [lerp(16, 50, power(r(i, 3), 1.6)), lerp(5, 13, r(i, 4))];
-    const a = 0.22 * (r(i, 5) - 0.5);
-    const [co, si] = [Math.cos(a), Math.sin(a)];
-    const base = t.h[texel(x, y)] + 0.05;
-    about(x, y, long + 2, (k, dx, dy) => {
-      const [p, q] = [(dx * co + dy * si) / long, (-dx * si + dy * co) / broad];
-      const edge = 1 - 0.18 * valueNoise((dx + 60) * 0.18, (dy + 60) * 0.3, seed + i, 0);
-      const run = (p + 1) / 2;
-      if (p < -edge * Math.sqrt(Math.max(0, 1 - q * q)) || p > 1 || Math.abs(q) > 1 - run * run) return;
-      const back = 1 - run; // highest at the end the wind cut, running out to nothing down it
-      const rise = back * (1 - (q / (1 - run * run)) ** 2);
-      const top = base + 0.36 * rise - 0.02;
-      if (top <= t.h[k]) return;
-      const l = 0.93 + 0.17 * rise;
-      dab(t, k, Math.min(1, t.rgb[k * 3] * l + 0.03), Math.min(1, t.rgb[k * 3 + 1] * l + 0.025), Math.min(1, t.rgb[k * 3 + 2] * l + 0.015), smooth(0.02, 0.16, rise), top);
-    });
-  }
-  const done = settle(t, [0.492, 0.545, 0.638], 1.9, 0.75); // (the land's tints are doubled for grounds half as pale as snow: at its own white the lantern burnt it out to nothing)
-  for (let i = 0; i < N * N; i++) { // the facets that catch a light, and what grit has blown over it
-    const g = hash2(i & 255, i >> 8, seed + 1);
-    if (g > 0.9955) (done.rgb[i * 3] = 1), (done.rgb[i * 3 + 1] = 1), (done.rgb[i * 3 + 2] = 1);
-    else if (g < 0.0012) (done.rgb[i * 3] = 0.36), (done.rgb[i * 3 + 1] = 0.38), (done.rgb[i * 3 + 2] = 0.44);
-  }
-  return done;
+  return settle(t, [0.492, 0.545, 0.638], 0.5, 0.3); // (the land's tints are doubled for grounds half as pale as snow: at its own white the lantern burnt it out to nothing)
 });
-export const snow: TexelFn = (u, v, seed) => colourAt(drifts(seed), u, v);
-/** Snow's form, 0..1 (2026-12-20, surface relief): its drifts and the wind's scales over them; never its glitter or grit. */
-export const snowForm = (u: number, v: number, seed: number): number => heightAt(drifts(seed), u, v);
+export const snow: TexelFn = (u, v, seed) => colourAt(powder(seed), u, v);
+/** Snow's form, 0..1 (2026-12-20, surface relief): the crumbs of it, for what is of snow and is not the land. */
+export const snowForm = (u: number, v: number, seed: number): number => heightAt(powder(seed), u, v);
 
 const STONES: readonly Rgb[] = [[0.42, 0.39, 0.35], [0.5, 0.46, 0.4], [0.35, 0.35, 0.36], [0.46, 0.41, 0.32], [0.31, 0.29, 0.28], [0.54, 0.5, 0.45]];
 

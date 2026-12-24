@@ -53,7 +53,7 @@ export function groundMaterial(texture: TextureKind, road: RoadTexture | Texture
   const wear = realm === null ? NO_WEAR : (MATERIAL.roads[realm] ?? MATERIAL.road); // 2026-12-12: the realm's roads worn as it wears them (shaders/material.ts); none on an arena's floor, which lies in the road's slot
   const key = `${texture}|${road}|${patch ?? ''}|${beside?.texture ?? ''}|${roadBeside ?? ''}|${fade ? 'fade' : ''}|${wear.join(',')}`;
   let m = materials.get(key);
-  if (!m) materials.set(key, (m = createWorldMaterial({ texture, texture2: road, texture3: patch, texture4: beside?.texture, texture5: roadBeside, patchFade: fade, vertexColors: true, vary: 0.9, bomb: ORGANIC.has(texture), shore: true, roadWear: wear })));
+  if (!m) materials.set(key, (m = createWorldMaterial({ texture, texture2: road, texture3: patch, texture4: beside?.texture, texture5: roadBeside, patchFade: fade, vertexColors: true, vary: 0.9, bomb: ORGANIC.has(texture), shore: true, snow: true, roadWear: wear })));
   return m;
 }
 
@@ -73,7 +73,7 @@ export function laidMaterial(g: Laid): THREE.ShaderMaterial {
   const fade = !!beside && beside.patch !== patch;
   const key = `laid|${texture}|${patch ?? ''}|${over}|${texture4 ?? ''}|${texture5 ?? ''}|${fade ? 'fade' : ''}|${g.patches}|${g.vary ?? ''}`;
   let m = materials.get(key);
-  if (!m) materials.set(key, (m = createWorldMaterial({ texture, texture2: over, texture3: patch, texture4, texture5, patchFade: fade, laid: { bomb: ORGANIC.has(over), patches: g.patches }, vertexColors: true, vary: g.vary ?? 0.9, bomb: ORGANIC.has(texture), shore: true })));
+  if (!m) materials.set(key, (m = createWorldMaterial({ texture, texture2: over, texture3: patch, texture4, texture5, patchFade: fade, laid: { bomb: ORGANIC.has(over), patches: g.patches }, vertexColors: true, vary: g.vary ?? 0.9, bomb: ORGANIC.has(texture), snow: true, shore: true })));
   return m;
 }
 
@@ -121,6 +121,7 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
   const four = [region, first, second, across] as const;
   const [tints, sands] = [four.map((r) => r.biome.tint), four.map((r) => coastOf(r.id).sand)];
   const ownTint = region.biome.tint;
+  const whites = four.some((r) => r.biome.texture === 'snow') ? four.map((r) => Number(r.biome.texture === 'snow')) : null; // which of the four lie under snow (2026-12-23)
   const over = past ? null : new Float32Array(beside.corner ? count : 0); // at a corner, the share of the realm across the line of z
   let blended = false;
   const reachOf = (a: ArenaGround): number => a.radius + (a.spec.reach ?? 10);
@@ -145,8 +146,10 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
     if (sand > 0) tint = mixRgb(tint, bilinear(sands, e, across), sand);
     const mark = contacts.length ? markAt(contacts, x, z) : null;
     if (mark && (mark.dark > 0 || mark.soil > 0)) {
-      k *= 1 - GROUND_CONTACT.dark * mark.dark;
-      tint = mixRgb(tint, earth, GROUND_CONTACT.soil * mark.soil);
+      const snow = whites && (1 - sand) * ((whites[0]! * (1 - e) + whites[1]! * e) * (1 - across) + (whites[2]! * (1 - e) + whites[3]! * e) * across);
+      const [dark, soil] = snow ? [1 - snow * (1 - GROUND_CONTACT.snow.dark), 1 - snow * (1 - GROUND_CONTACT.snow.soil)] : [1, 1];
+      k *= 1 - GROUND_CONTACT.dark * mark.dark * dark;
+      tint = mixRgb(tint, earth, GROUND_CONTACT.soil * mark.soil * soil);
     }
     return [tint[0] * k, tint[1] * k, tint[2] * k];
   };

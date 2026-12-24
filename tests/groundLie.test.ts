@@ -88,18 +88,18 @@ describe('what lies on the ground, on a hillside', () => {
   });
 
   it('and so does a print', () => {
-    const snow = hillside('mountains');
+    const sand = hillside('pnakotus'); // (soft; snow is pressed in truth since 2026-12-23)
     const g = createWorldGame();
-    g.overworld!.region = 'mountains';
+    g.overworld!.region = 'pnakotus';
     const scene = new THREE.Scene();
     const prints = createCreatureTracks(scene, g);
-    const id = spawnCreature(g, 'ghoul', { ...snow, yaw: 0 })!;
+    const id = spawnCreature(g, 'ghoul', { ...sand, yaw: 0 })!;
     const tr = g.ecs.c.transform.get(id)!;
     for (let step = 0; step <= 8; step++) {
-      const [x, z] = [snow.x, snow.z + step * 0.4];
+      const [x, z] = [sand.x, sand.z + step * 0.4];
       tr.pos = { x, y: ground(x, z), z };
       tr.prev = { ...tr.pos, z: z - 0.04 };
-      prints.update(snow, step * 0.2, 1, false);
+      prints.update(sand, step * 0.2, 1, false);
     }
     const mesh = scene.children[0] as THREE.InstancedMesh;
     expect(mesh.count).toBeGreaterThan(1);

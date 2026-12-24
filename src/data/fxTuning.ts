@@ -266,6 +266,7 @@ export const GROUND_CONTACT = {
   dark: 0.62, // the share of its light the ground loses at the very foot of a thing, falling away smoothly to its reach (no ring, no halo)
   soil: 0.7, // how far the ground's tint is turned to bare earth at the foot
   earth: [0.5, 0.38, 0.28] as readonly [number, number, number], // the earth's tint (the terrain's own tints are about this bright)
+  snow: { dark: 0.5, soil: 0 }, // 2026-12-23: the shares of those two where what a thing stands in is snow: it lies up against it, and no earth shows
   reach0: 1.1, // how far from a footprint's edge the ground is touched: this, ...
   reachPer: 0.55, // ...and this much more for each metre of the thing's own size (its radius, or the root of its two half-sides)...
   reachMax: 3.4, // ...at most this far

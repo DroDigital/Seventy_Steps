@@ -9,6 +9,7 @@ import type { Entity } from '../core/ecs';
 import { wrapAngle, yawOf } from '../core/geom';
 import { SWING_TRAIL } from '../data/fxTuning';
 import { PAPER_MODELS } from '../data/paperTuning';
+import { SNOW } from '../data/snowTuning';
 import { TOME_MODELS } from '../data/tomeTuning';
 import { FEEDBACK, SIM } from '../data/tuning';
 import { moveDef } from '../systems/actions';
@@ -26,6 +27,7 @@ import { pipeBeat } from './npcActs';
 import type { Smoker } from './pipeSmoke';
 import { actOf } from '../systems/npcLife';
 import { stockLeft } from '../systems/trade';
+import { sinkOf } from './snowPrints';
 import { cadence, GAIT, startPhase, STRIDE_START } from './stridePhase';
 import { applyGaitLife, newGaitLife, stepGaitLife, type GaitLife } from './gaitLife';
 import { groundAbout, placeAt } from './actorPlace';
@@ -66,6 +68,7 @@ interface View {
   cloth: ReturnType<typeof createPlayerCloth>;
   travelX: number;
   travelZ: number;
+  sunk: number; // metres the figure is down in the snow it stands in (2026-12-23)
 }
 
 export interface ActorViews {
@@ -73,6 +76,8 @@ export interface ActorViews {
   update(alpha: number, time: number, sheltered?: boolean): void;
   /** The investigator, up from the knee, takes `seconds` over it (a cutscene's slow rise); otherwise they rise as fast as they move. */
   rise(seconds: number): void;
+  /** The figures drawn, posed as they are this frame. */
+  figures(): Iterable<readonly [Entity, Figure]>;
   /** The smokers at their pipes this frame (render/pipeSmoke.ts draws the smoke). */
   readonly smokers: readonly Smoker[];
   /** Where the glow light sits this frame (the Echo drop), or null. */
@@ -149,7 +154,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
         } else figure.root.add(shadow);
       }
       scene.add(figure.root);
-      views.set(id, { figure, stride: startPhase(false), lead: false, speed: 0, lastTime: 0, hitAt: -Infinity, blend: createPoseBlend(figure), kneel: 0, act: null, actK: 0, life: newLife(), drawnUntil: -Infinity, react: newHitReact(), swing: newSwing(), cloth: createPlayerCloth(figure), travelX: 0, travelZ: 1 });
+      views.set(id, { figure, stride: startPhase(false), lead: false, speed: 0, lastTime: 0, hitAt: -Infinity, blend: createPoseBlend(figure), kneel: 0, act: null, actK: 0, life: newLife(), drawnUntil: -Infinity, react: newHitReact(), swing: newSwing(), cloth: createPlayerCloth(figure), travelX: 0, travelZ: 1, sunk: 0 });
     }
     for (const [id, v] of views) {
       if (g.ecs.c.model.has(id)) continue;
@@ -242,6 +247,11 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       const beat = pipeBeat(time + id * 1.7);
       smokers.push({ bowl: f.pipe.getWorldPosition(new THREE.Vector3()), mouth: f.mouth.getWorldPosition(new THREE.Vector3()), out: beat.out * v.actK, draw: beat.draw * v.actK });
     }
+    // 2026-12-23: down into the snow, to the bottom of the prints his boots press in it (snowPrints.ts); eased, off a floor and on
+    const rides = aboard || (id === g.player.id && !!g.player.mount.active); // (they alone are out of it: whoever is on foot stands in it still)
+    const sink = f.rig === 'humanoid' && !rides && Math.abs(tr.pos.y - g.world.ground(tr.pos.x, tr.pos.z)) < 0.05 ? sinkOf(g, tr.pos.x, tr.pos.z, speed) : 0;
+    v.sunk += (sink - v.sunk) * Math.min(1, dt * SNOW.boots.ease);
+    f.root.position.y -= v.sunk;
     if (id === g.player.id && f.character === 'player') { // his weight as he goes: a start, a stop and a turn lean him, the shoulders follow the feet, no stride is the last one again (2026-11-28, gaitLife.ts)
       const life = (v.gait ??= newGaitLife());
       const carried = move === null && v.kneel === 0 && !kneeling && !g.player.mount.active && !g.player.falling && !g.cutscene;
@@ -304,6 +314,9 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
   return {
     rise(seconds) {
       rising = seconds > 0 ? { seconds, at: null } : null;
+    },
+    *figures() {
+      for (const [id, v] of views) yield [id, v.figure] as const;
     },
     get smokers() {
       return smokers;

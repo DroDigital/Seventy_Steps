@@ -654,7 +654,7 @@ water. `render/groundFaces.ts` gives each a ground of its own (`render/textureGr
 | `fungus` | Yuggoth | bracket upon bracket of fungus over black grit, threads through the soil |
 | `sinew` | the Black Wood | sinew in bands, membrane between, veins and roots over it |
 | `mere` | the Beyond, the Gate of Spheres | still black water, rings meeting rings, a net of thin light |
-| `crag` | the Cloud Summit | rock split by frost into shards, snow in the clefts |
+| `crag` | a shore of bare rock (it was the Cloud Summit's bare patches too, until its snow lay whole) | rock split by frost into shards, snow in the clefts |
 | `setts` | every cobbled road and town | setts in rough courses, domed by wheels, some sunk or gone |
 
 A realm's ground in `data/regions.ts` keeps its name, so what it sounds like, what it prints and what grows on it are as they were.
@@ -663,3 +663,43 @@ Snow's mean is 0.72 of what it was: the land's tints are doubled for grounds hal
 
 The atlas and the seventeen grounds take 0.7 s and 0.06 to 0.2 s each to paint, so they are painted in a worker while the title stands
 (`render/groundWorker.ts`, `groundWarm.ts`); what is wanted before it comes is painted where it is wanted, as before.
+
+# Snow that gives way (2026-12-23)
+
+Reported: "I don't like the snow texture, can you make the whole floor look and behave like real snow please?", "but also make sure it doesn't
+affect FPS a lot". The snow was a painted tile of scales, found again every four metres, with prints laid on it as flat marks.
+
+## What was built
+
+- **A surface, not a picture.** The tile is loose powder now, all but even (`textureGround.ts` `powder`). What the eye reads is height: the wind's
+  swells, ridges and ripples, one tile of slopes made in code (`render/snowDrifts.ts`), laid over the land at two sizes that never fall in step and
+  lit by the true lights (`render/shaders/snow.ts`). Facets of it glitter by the moon and the lantern; before a gale powder races over it.
+- **A field of what has pressed it** (`render/snowField.ts`, pure): metres of depth on a grid of 2.5 cm, kept in pieces where they were pressed (some
+  two kilometres of trail), with a lip of what was pushed aside. It fills in by a clock of its own: a print is half gone in five minutes and whole again
+  in twenty on a calm night, seven to twelve times as fast in a gale or a storm.
+- **What presses it** (`render/snowPrints.ts`), each in its own shape: the very soles of the investigator, a companion and the people, as they are
+  posed, who stand down in it to the bottom of their prints; knees, hands, hips and backs in a roll or a fall; creatures by their stride and breadth, a
+  crawling one in a trough; wheels and hooves; a blast's crater with its clods; oil that burns and melts it; the dead, limbs flung as they fell.
+- **A road through it** is a trail many feet have used: half as deep, dented all over by old prints, duller, and so seen from far off.
+- **How it is drawn.** One texture of three layers (near, far, drifts; the ground's shader has room for no second). Within the near field the faces are
+  truly sunk by it (`shaders/displace.ts`), to 46 m it turns the slopes, throws the light's shadow into a print and lets some light through, blue.
+- **Tones of its own.** The palette's greys turned blue snow slate-green, lilac and mint. A realm that is all of one matter may name up to 24 tones
+  (`Look.tones`, `render/realmPalette.ts` `TONES`); the Mountains and the Cloud Summit do, chosen by measure from the game's own pictures.
+
+## What it costs
+
+Whole frames of the game (640 by 360, the software renderer here, the median of twenty, the investigator at one spot in the Mountains):
+
+| View | Before | Now |
+| --- | --- | --- |
+| the game's own camera | 920 ms | 844 ms |
+| at eye height | 932 ms | 875 ms |
+| down at the snow | 848 ms | 730 ms |
+| from above, far | 786 ms | 779 ms |
+
+- **Trodden all over**, 1600 prints edge to edge under that third view: 795 ms, against 780 with none in the same run.
+- **The processor**: 0.19 ms a frame at a walk (0.06 of it the prints, 0.09 the texture's bytes), and 3.6 KB a frame sent to the
+  graphics card. The drifts take 0.15 s, once, laid 1 ms at a time over some 150 frames or made whole behind the loading
+  veil; and 12 MB are kept, only once there has been snow.
+- **The shader** of a ground that is snow and nothing else is built in 1.7 s where the old took 10.5, for it holds none of the other grounds' code.
+- On a graphics card it was not measured.

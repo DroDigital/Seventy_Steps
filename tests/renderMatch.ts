@@ -30,10 +30,10 @@ export function renderMatch(realms: readonly (keyof typeof LOOKS)[]): { asked: n
     const bytes = held.image.data as unknown as Uint8Array;
     const palette = Array.from({ length: bytes.length / 4 }, (_, i) => [bytes[i * 4]! / 255, bytes[i * 4 + 1]! / 255, bytes[i * 4 + 2]! / 255] as Rgb); // (as the shader has it)
     const material = new THREE.ShaderMaterial({
-      uniforms: { tAsked: { value: asked }, tPalette: { value: held }, uDither: { value: 0 }, uHueWidth: { value: FX.hueWidth }, uAnomalyHues: { value: new THREE.Vector3(...ANOMALY_HUES) } },
+      uniforms: { tAsked: { value: asked }, tPalette: { value: held }, uTones: { value: LOOKS[realm]!.tones.length }, uDither: { value: 0 }, uHueWidth: { value: FX.hueWidth }, uAnomalyHues: { value: new THREE.Vector3(...ANOMALY_HUES) } },
       defines: { PALETTE_SIZE: palette.length, ...PALETTE_DEFINES },
       vertexShader: 'void main() { gl_Position = vec4(position.xy * 2.0, 0.0, 1.0); }',
-      fragmentShader: `uniform sampler2D tAsked; uniform sampler2D tPalette; uniform float uDither; uniform float uHueWidth; uniform vec3 uAnomalyHues;
+      fragmentShader: `uniform sampler2D tAsked; uniform sampler2D tPalette; uniform int uTones; uniform float uDither; uniform float uHueWidth; uniform vec3 uAnomalyHues;
 ${between('vec3 rgb2hsv(', '// The realm\'s grade')}
 ${between('float bayer4(', '// 3a.')}
 void main() { vec4 c = texelFetch(tAsked, ivec2(gl_FragCoord.xy), 0); gl_FragColor = vec4(quantize(c.rgb, gl_FragCoord.xy, c.a > 0.5), 1.0); }`,
