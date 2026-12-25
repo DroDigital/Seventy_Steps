@@ -7461,3 +7461,14 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
   now, and the Echoes have a line of their own (what they are enough for broke over two). In a window of 560 to 660 pixels' height (a UI scale of 1.1 to 1.25) the weapons and relics at
   its foot were cut off by the window's edge, and only a mouse could scroll to them: such a window has them closer together, and from 610 down they are left out (Arms has them). The
   pictures' check (`tools/menu_shots.mjs --check`) says now of every page what is out of sight where no key and no pad can bring it back.
+
+## 2026-12-25, a flame keeps its own pace (reported with two recordings: "the new fire flickers weirdly and doesn't flow natural")
+
+- **What it was.** A flame's place in its loop is the world's clock times its pace, and the shader read the pace off the flame's height ("a small fire flickers quicker"). Every fire's height wavers from
+  picture to picture, so its pace did, and the whole of the time gone by was multiplied by it: ten minutes into a game a hundredth more of height threw a flame seconds along its loop. Each picture showed a page
+  that had nothing to do with the last, and the longer one played the wilder it was. In the first second of a game, where the fires had been photographed, nothing was to be seen of it.
+- **The pace is said with the flame now** (`flames.ts` `paceOf`), from how tall it stands when nothing moves it (`full`), and is one number for as long as it burns. Whoever stands a flame without saying `full` gets its form's own
+  pace: slower or quicker by a little than it might be, and never one that leaps. A jet is left at that, for a beam opens, thins and changes its length as it burns.
+- **Measured** on a brazier 15 minutes in: from one picture to the next (a sixtieth of a second) a pixel changed by 13.2 of 255 on average, where any two of its pictures differ by 14.4; it is 2.4 now, and even, at two hours as at one second.
+- `tests/flames.test.ts` and `looseFires.test.ts` hold the pace of every kind of fire that wavers; `tests/fireWebGL.test.ts` draws a brazier an hour into a game and holds each picture to the last. **What moves is looked at late in a game too**:
+  a clock multiplied by anything that changes shows nothing at its start.

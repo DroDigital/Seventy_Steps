@@ -1,14 +1,15 @@
 import { existsSync } from 'node:fs';
-import { chromium } from 'playwright-core';
+import { chromium, type Page } from 'playwright-core';
 import { build } from 'vite';
 import { expect, it } from 'vitest';
 import { BODY_FROM, flameColour } from '../src/render/flameRamp';
-import type { renderFire } from './renderFire';
+import type { renderFire, renderFlow } from './renderFire';
 
 // 2026-12-23, the fires' shaders in WebGL: what glows is a flame's own, and so keeps its colours in every realm (render/shaders/post.ts reads the mark). As surfaceRoughnessWebGL.test.ts.
 const chrome = process.env.CHROME_BIN || ['/usr/bin/google-chrome', '/usr/bin/chromium', chromium.executablePath()].find((p) => existsSync(p));
 
-it.skipIf(!chrome && !process.env.CI)('coals glow as their fire does, red and orange (or its own hue) between dark crusts, the fire on them stands whole, and so does the ground a flask sets alight', async () => {
+/** Asks `ask` of the fixture in a browser's page, and holds it to no error there. */
+async function drawn(ask: (page: Page, errors: string[]) => Promise<void>): Promise<void> {
   const bundle = await build({
     configFile: false, logLevel: 'error', define: { __DEMO__: 'false' },
     build: { write: false, lib: { entry: 'tests/renderFire.ts', name: 'fixture', formats: ['iife'] } },
@@ -22,6 +23,26 @@ it.skipIf(!chrome && !process.env.CI)('coals glow as their fire does, red and or
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('pageerror', (e) => errors.push(e.message));
     await page.addScriptTag({ content: result.output[0].code });
+    await ask(page, errors);
+  } finally {
+    await browser.close();
+  }
+}
+
+it.skipIf(!chrome && !process.env.CI)('a brazier flows from picture to picture, an hour into the game as in its first second', async () => { // (2026-12-25: by then each picture was as unlike the last as any two of its loop)
+  await drawn(async (page, errors) => {
+    for (const from of [1, 3600]) {
+      const r = await page.evaluate<Awaited<ReturnType<typeof renderFlow>>>(`fixture.renderFlow(${from})`);
+      expect(errors).toEqual([]);
+      expect(r.apart, 'it moves').toBeGreaterThan(2);
+      expect(r.next, `${from} s on: from one picture to the next`).toBeLessThan(0.3 * r.apart);
+      expect(r.most, `${from} s on: at its quickest`).toBeLessThan(0.45 * r.apart);
+    }
+  });
+}, 60_000);
+
+it.skipIf(!chrome && !process.env.CI)('coals glow as their fire does, red and orange (or its own hue) between dark crusts, the fire on them stands whole, and so does the ground a flask sets alight', async () => {
+  await drawn(async (page, errors) => {
     const r = await page.evaluate<Awaited<ReturnType<typeof renderFire>>>('fixture.renderFire()');
     expect(errors).toEqual([]);
     const share = (d: { marked: unknown[]; plain: unknown[] }): number => d.marked.length / Math.max(1, d.marked.length + d.plain.length);
@@ -49,7 +70,5 @@ it.skipIf(!chrome && !process.env.CI)('coals glow as their fire does, red and or
     expect(share(r.cooling)).toBeLessThan(0.5 * share(r.alight));
     expect(r.black.marked).toEqual([]);
     expect(r.black.plain.length).toBeGreaterThan(1000);
-  } finally {
-    await browser.close();
-  }
+  });
 }, 60_000);

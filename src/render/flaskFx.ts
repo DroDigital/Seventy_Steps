@@ -110,8 +110,8 @@ export function createFlaskFx(scene: THREE.Scene, g: Game, particles: Particles)
         const hue = saltHue(b.salt);
         // Its flame streams away behind it, against the way it flies.
         blown.set(-b.vel.x, -b.vel.y, -b.vel.z).multiplyScalar(1 / Math.max(1, Math.hypot(b.vel.x, b.vel.y, b.vel.z))).add({ x: 0, y: 0.45, z: 0 }).normalize();
-        standFire(rag.x, rag.y, rag.z, FLASK.trail.rag, { hue, own: (id * 0.37) % 1, axis: [blown.x, blown.y, blown.z] });
-        standFire(rag.x, rag.y, rag.z, FLASK.trail.rag * 0.6, { hue, own: (id * 0.71) % 1, gain: 1.2, axis: [blown.x, blown.y, blown.z] });
+        standFire(rag.x, rag.y, rag.z, FLASK.trail.rag, { hue, full: FLASK.trail.rag, own: (id * 0.37) % 1, axis: [blown.x, blown.y, blown.z] });
+        standFire(rag.x, rag.y, rag.z, FLASK.trail.rag * 0.6, { hue, full: FLASK.trail.rag * 0.6, own: (id * 0.71) % 1, gain: 1.2, axis: [blown.x, blown.y, blown.z] });
         halos.put(rag.x, rag.y, rag.z, 0.95 + 0.12 * Math.sin(time * 31 + id), glowOf(hue, 'flame'), 0.5);
         some(FLASK.trail.embers, dt, () => ember(rag.x + spread(0.05), rag.y + spread(0.05), rag.z + spread(0.05), -b.vel.x * 0.12 + spread(0.6), 0.2 + rand() * 0.7, -b.vel.z * 0.12 + spread(0.6), 0.35 + rand() * 0.45, hue));
         some(FLASK.trail.smoke, dt, () => smoke(rag.x, rag.y, rag.z, 0.15 + rand() * 0.1, 0.7 + rand() * 0.5, hue));

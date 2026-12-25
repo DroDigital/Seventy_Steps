@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { FIRE_BOOK } from '../src/data/fireIndex';
+import { bodyFlames, burnBody } from '../src/render/bodyFire';
+import { fireJet } from '../src/render/fireJet';
 import { createLooseFires, kindle, putOutLooseFires, standFire, throwFire } from '../src/render/looseFires';
 import { worldUniforms } from '../src/render/worldMaterial';
 import { createWorldLights } from '../src/render/worldLights';
@@ -56,6 +58,26 @@ describe('the fires that belong to no place (2026-12-22)', () => {
     standFire(1, 0, 1, 0.4, { form: 'wick' });
     expect(b.at(1)).toHaveLength(1);
     expect(b.at(1.1)).toHaveLength(0);
+  });
+
+  it('one that shrinks, grows or wavers keeps the pace it burns at, or its pages would leap about', () => { // (2026-12-25: flames.ts `paceOf`)
+    const scene = new THREE.Scene();
+    const fires = createLooseFires(scene);
+    const axis = ((scene.children[0] as THREE.Mesh).geometry as THREE.InstancedBufferGeometry).getAttribute('aAxis');
+    const paces = (say: (k: number) => void): number => {
+      const seen = new Set<number>();
+      for (let k = 0; k <= 1; k += 0.05) {
+        putOutLooseFires();
+        say(k);
+        fires.update(EYE, 900 + k);
+        seen.add(axis.getW(0));
+      }
+      return seen.size;
+    };
+    expect(paces((k) => standFire(0, 0, 0, 0.1 + k, { full: 0.8 }))).toBe(1);
+    expect(paces((k) => standFire(0, 0, 0, 0.1 + k))).toBe(1); // (also where whoever stands it forgot to say how tall it is whole)
+    expect(paces((k) => fireJet({ x: 0, y: 1, z: 0 }, { x: 2 + 6 * k, y: 1, z: 0 }, { width: 0.6 + k }))).toBe(1); // (a beam opens and lengthens)
+    expect(paces((k) => burnBody('him', bodyFlames(0.3), { x: 0, y: 0, z: 0 }, 1.8, 0.8, { x: 1, z: 0 }, 0.2 + 0.4 * k, 1 - 0.5 * k))).toBe(1);
   });
 
   it('one that is kindled lights the world about it by as much as it burns, mends no mind, and is put out', () => {
