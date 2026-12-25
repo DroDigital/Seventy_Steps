@@ -22,13 +22,14 @@ describe('the ring about a secret', () => {
     const wrong: string[] = [];
     let rings = 0;
     for (const region of REGIONS) for (const site of poiSitesOf(region.id).filter((s) => s.def.fx?.form === 'ring')) {
+      const spot = site.fx ?? site; // (2026-12-25: where its scene has it turn, not always the secret's middle)
       g.overworld!.region = region.id;
       const camera = new THREE.PerspectiveCamera();
-      camera.position.set(site.x, ground(site.x, site.z) + 2, site.z);
+      camera.position.set(spot.x, ground(spot.x, spot.z) + 2, spot.z);
       fx.update(camera, 0, false);
-      const group = scene.children.find((c) => c.position.x === site.x && c.position.z === site.z)!;
+      const group = scene.children.find((c) => c.position.x === spot.x && c.position.z === spot.z)!;
       const at = (group.children[0] as THREE.Mesh).geometry.getAttribute('position');
-      const over = Array.from({ length: at.count }, (_, i) => group.position.y + at.getY(i) - ground(site.x + at.getX(i), site.z + at.getZ(i)));
+      const over = Array.from({ length: at.count }, (_, i) => group.position.y + at.getY(i) - ground(spot.x + at.getX(i), spot.z + at.getZ(i)));
       rings++;
       if (Math.min(...over) < 0.05 || Math.max(...over) > 0.3) wrong.push(`${site.def.name}: from ${Math.min(...over).toFixed(2)} to ${Math.max(...over).toFixed(2)} m over its ground`);
       const reach = Math.max(...Array.from({ length: at.count }, (_, i) => Math.hypot(at.getX(i), at.getZ(i))));

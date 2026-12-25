@@ -14,7 +14,7 @@ import type { MonumentSpec } from '../data/monuments';
 import type { PropKind } from '../data/regions';
 import type { LightKind, Vec3 } from '../data/tuning';
 import { makeCourt, type Court, type Put } from './placeKit';
-import type { Prop, SetLook, Stuff } from './props';
+import type { FireHue, Prop, SetLook, Stuff } from './props';
 import { circleFootprint, polygonFootprint, type Pad } from './sitePads';
 import { isPaving, isStair } from './walkOver';
 
@@ -33,6 +33,7 @@ export interface Opt {
   glow?: Glow;
   lit?: LightKind;
   flame?: number;
+  hue?: FireHue; // the colour that burns in, where that is not fire's own
   walk?: boolean; // overhead or underfoot: no collider
   round?: boolean;
   v?: number; // the piece's variant
@@ -40,10 +41,12 @@ export interface Opt {
 }
 
 export type AC = readonly [a: number, c: number];
+/** How a kit's pieces are coloured where they do not say: a monument's row, or a secret's scene, which has no blueprint to name (world/scenePlan.ts). */
+export type KitSpec = Omit<MonumentSpec, 'form'>;
 
 export interface Kit {
   readonly site: MonumentSite;
-  readonly spec: MonumentSpec;
+  readonly spec: KitSpec;
   readonly court: Court; // the boss places' kit, for baked models in runs and rings
   readonly rng: Rng;
   readonly props: Prop[];
@@ -78,7 +81,7 @@ export interface Kit {
 const RAD = Math.PI / 180;
 
 /** A kit on a site: nothing stood yet. */
-export function makeKit(site: MonumentSite, spec: MonumentSpec, id: string): Kit {
+export function makeKit(site: MonumentSite, spec: KitSpec, id: string): Kit {
   const f = site.front;
   const l = { x: -f.z, z: f.x };
   const court = makeCourt({ x: site.x, z: site.z, y: site.y, radius: 20, front: f });
@@ -92,7 +95,7 @@ export function makeKit(site: MonumentSite, spec: MonumentSpec, id: string): Kit
   const lookOf = (pid: string, o: Opt): SetLook => ({
     id: pid, scale: 1, round: !!o.round, walk: !!o.walk,
     ...((o.tint ?? spec.tint) && { tint: o.tint ?? spec.tint }), ...((o.glow ?? spec.glow) && { glow: o.glow ?? spec.glow }),
-    ...(o.lit && { lit: o.lit }), ...(o.flame && { flame: o.flame }), ...(o.v !== undefined && { v: o.v }), ...(o.stuff && { stuff: o.stuff }),
+    ...(o.lit && { lit: o.lit }), ...(o.flame && { flame: o.flame }), ...(o.hue && { hue: o.hue }), ...(o.v !== undefined && { v: o.v }), ...(o.stuff && { stuff: o.stuff }),
   });
   const kit: Kit = {
     site, spec, court, rng: court.rng, props, pads: [], posts: [], radius: 18, paved: undefined, ground: undefined, chestAt: null, flaskAt: null, at,

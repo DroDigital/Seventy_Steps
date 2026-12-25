@@ -117,7 +117,7 @@ export function abbey(k: Kit): void {
   k.radius = 22;
   k.ground = paving('slab', COBBLE, { gain: 1.05 });
   for (const s of [-1, 1]) {
-    row([8.1, s * 5.2], [-10.2, s * 5.2], 5, (a, c) => arch(k, a, c, 90, 4.8, 9.5, 1.2));
+    row([8.1, s * 5.2], [-10.2, s * 5.2], 5, (a, c) => arch(k, a, c, 90, 4.4, 9.5, 1.2)); // (each with its own two piers, side by side: at 4.8 they stood in one another)
     k.wall('work_wall', [10.6, s * 9.4], [-12.6, s * 9.4], 5.5, 0.9, { v: 4 });
   }
   k.walls('work_wall', [[-12.6, 9.4], [-12.6, -9.4]], 12, 1.1, { v: 2 });

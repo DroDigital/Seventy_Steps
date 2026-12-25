@@ -6,7 +6,7 @@
 
 import type { Game } from '../systems/components';
 import { createSpillPlans, type Pane } from './spillPlan';
-import { LIGHT_VIEW } from './worldLights';
+import { LIGHT_VIEW, moonlit } from './worldLights';
 import { worldUniforms } from './worldMaterial';
 
 export interface WindowSpill {
@@ -30,7 +30,7 @@ export function createWindowSpill(g: Game): WindowSpill {
             continue;
           }
         }
-        windows[i].set(0, 0, 0, 0);
+        windows[i].set(0, 0, 0, moonlit(s));
       }
     },
   };

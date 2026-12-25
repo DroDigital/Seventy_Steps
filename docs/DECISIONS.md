@@ -7551,3 +7551,38 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
   cone's walls: an eye at the foot of a shaft looking up it went through as little as 55% of its depth (Martin's Beach: 25.7 of 46.2 metres). It was hardly to be seen, since the light in the air is near its fullest after
   a few metres (Sentinel Hill, looking up: a mean brightness of 0.159, now 0.160). Solved as it stands now (`render/shaders/coneSpan.ts`), and the test runs the shader's
   own text over every shaft there is.
+
+## 2026-12-25, a scene for every point of interest (asked: "Make every open-world POI and their props look significantly better in every way")
+
+- Asked for: "Make every open-world POI and their props look significantly better in every way." Read as all 146: the 88 secrets on the land and the
+  58 monuments. Towns, dungeons, the courts of bosses and the Elder Signs' own places are not points of interest and are as they were.
+- **A secret was a line read out over whatever the land had there.** Each has a scene of its own now, made for the line it tells
+  (`docs/POI_SCENES.md`). No row changed: names, tales, guards, hoards and keepsakes are what they were, so no save and no quest is touched.
+- **The scene stands in the stead of the feature it was found at** (a ring of stones, a ruin). A secret in a town, on a strand or on a ledge leaves the ground as it lies.
+- **What stands where a scene puts it**: a chest or a guard set by hand among a scene's own pieces needs a body's breadth about it (`laid`), where one set by
+  chance keeps the old wider margin (0.8 m). Without it some forty scenes had a chest or a guard moved off the thing it was set beside.
+- A foe moved clear of a wall is no longer set down on top of another (`BESIDE`): it could be before, and a scene's guards made it happen.
+- **The monuments keep their blueprints, sizes and colliders**; their pieces are drawn again and each is dressed. Some of what glows is smaller than
+  it was (a slit in its frame, not a bare bar).
+- **A new kind of light, the moon through a rent in the cloud**: it is what lets a front be seen at all in this game's dark. It takes the realm's own moon's
+  colour, casts no shadow of its own, has no halo, is mute, mends no mind, and never goes out with a hall's lamps.
+- Everything new is made in code; no asset file and no dependency was added. Paid generation (Tripo) was not used, for want of an ask.
+- The demo's build drops the scenes and dressing of the realms it has not (`tools/demo/rules/world.ts`).
+- **Surfaces in one plane.** Each stone of a monument has a tone of its own now, so where two walls met at one height their tops flickered where
+  they had been one colour before. A wall, an arch or a lintel stands a few fingers off its level by the way it looks and its place in its row
+  (`offLevel`, `render/workMasonry.ts`): what meets at a corner never shares a plane. A wall over a doorway stands a finger behind those beside it.
+- `tests/sceneFights.test.ts` (an audit) holds every secret's scene to what the courts and monuments are held to: no two surfaces in one plane, nothing in the air.
+- A borrowed piece set smaller has its collider made smaller with it (`kit.put`): the flute-player at a third of its size had a wall of air about it.
+- **A scene's models are solid where they stand** (`set.boxed`, `world/props.ts` `worldColliders`). Round 112 kept a model in the open world to one box, which
+  put a wall across every arch and three metres of nothing about a dead tree. The older props keep that box; only what a scene stands has the model's own.
+  Two of them shut a door that is drawn open, its lintel joined to the wall under it (the barn at Bishop's, which made a pocket with no way out, and the garden arch):
+  their boxes are read from their faces again (`SCENE_SOLIDS`, `data/sceneKits.ts`), for the scenes alone, and the barn can be gone into.
+- **The moon over a scene is graded as the moon is**, not kept in its own colour as a lamp's light is (`lampMoon`, `render/shaders/common.ts`), and says it is the
+  moon's (`lit: 'moon'`): a monument's pieces take its anomaly's hue, and its moon had, so that forty-one of them were lit green, purple or magenta.
+- **A secret on a cliff keeps fifteen metres from a barrow's hill, and off the roads and the lanes to the bosses' courts** (`poiSpots.ts`), and may stand past its
+  realm's border where the coast goes on to its sea-cliffs, as the strands' secrets do: the Strange High House had stood with a barrow between it and its drop.
+  It is on the brow over the sea now, its back to the fall.
+  Its floor lies partly on the coast's chunks, which set the cells under it apart and never drew them (339 m² of nothing, found in review): `terrainJob` lays a floor
+  there as it lays the sand, and `tests/laidGround.test.ts` holds every floor on the map to leaving no hole.
+- The phenomena's sparks are half a metre at most, not as large as the picture let them be.
+- `BY_DESIGN` in `tests/assetAudit.test.ts` has a line for each new thing that is thin, loose or half in the earth on purpose, with its reason.

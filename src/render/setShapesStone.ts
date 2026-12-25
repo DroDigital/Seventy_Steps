@@ -24,7 +24,7 @@ export const stoneTone = (p: Prop): Rgb => (p.set?.tint ? mixRgb(scaleRgb(BASE.s
 
 /** A tapered four-sided battered frustum standing from `y0` to `y0 + h`, bottom half-extents `(w0, d0)`, top `(w1, d1)`. */
 export function frustum4(w0: number, d0: number, w1: number, d1: number, h: number, y0: number, c: Rgb): THREE.BufferGeometry {
-  const g = new THREE.CylinderGeometry(Math.SQRT2, Math.SQRT2, h, 4, Math.max(1, Math.ceil(h / 2))).rotateY(Math.PI / 4);
+  const g = new THREE.CylinderGeometry(Math.SQRT2, Math.SQRT2, h, 4, Math.max(1, Math.ceil(h / 2))).rotateY(Math.PI / 4).toNonIndexed(); // (each side shaded as one: its corners sharp, its texture laid square to it)
   const pos = g.getAttribute('position');
   for (let i = 0; i < pos.count; i++) {
     const t = (pos.getY(i) + h / 2) / Math.max(h, 1e-4);

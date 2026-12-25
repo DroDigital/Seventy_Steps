@@ -20,7 +20,7 @@ export function aimOf(s: LightSpot, out: THREE.Vector4 = new THREE.Vector4()): T
     const n = Math.hypot(nx, nz);
     if (n > 1e-4) return out.set(nx / n, 0, nz / n, BEAM.window.sharp);
   }
-  if (s.kind === 'lamp') return out.set(0, -1, 0, BEAM.lamp.sharp);
+  if (s.kind === 'lamp' || s.kind === 'moon') return out.set(0, -1, 0, BEAM.lamp.sharp); // (the moon's comes down as a lamp's does)
   if (s.kind === 'ship') return out.set(0, 0, 0, -BEAM.ship); // (under nothing: the share of its glow the mist takes, all round)
   return out.set(0, 0, 0, 0);
 }

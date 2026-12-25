@@ -77,6 +77,8 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/monumentsWaking.ts', decl: 'MONUMENTS_WAKING', shape: 'elements', by: 'id', keep: kept('pois') }, // the monuments (docs/MONUMENTS.md): secrets with ground of their own
   { file: 'src/data/monumentsDeep.ts', decl: 'MONUMENTS_DEEP', shape: 'elements', by: 'id', keep: kept('pois') },
   { file: 'src/data/monumentsDream.ts', decl: 'MONUMENTS_DREAM', shape: 'elements', by: 'id', keep: kept('pois') },
+  { file: 'src/world/scenes/index.ts', decl: 'SCENES', shape: 'properties', keep: kept('pois') }, // the secrets' scenes (docs/POI_SCENES.md), each with what it stands
+  { file: 'src/world/monumentDress.ts', decl: 'REALMS', shape: 'properties', keep: regions }, // (what each realm lays about its monuments)
   { file: 'src/world/monuments/index.ts', decl: 'BLUEPRINTS', shape: 'properties', keep: kept('monumentForms') }, // (a blueprint nothing names is dropped whole, and the models it stands with it)
   { file: 'src/data/gateStyles.ts', decl: 'GATE_STYLES', shape: 'properties', keep: kept('arenas') },
   { file: 'src/data/gateFrames.ts', decl: 'GATE_FRAME', shape: 'properties', keep: kept('gates') },

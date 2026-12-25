@@ -74,10 +74,30 @@ export function createSoftDepth(depth: THREE.DepthTexture, w: number, h: number)
   };
 }
 
+const softened = new Set<WeakRef<THREE.Mesh>>();
+/** Marks a mesh as one to be drawn after the world and thinned where it meets it (its material has `SOFT_GLSL`'s uniforms): the secrets' phenomena (2026-12-25; render/poiFx.ts). */
+export function drawnSoftly(mesh: THREE.Mesh): THREE.Mesh {
+  softened.add(new WeakRef(mesh));
+  return mesh;
+}
+/** Those of them that are seen in `scene`. */
+export function softenedIn(scene: THREE.Object3D): THREE.Mesh[] {
+  const out: THREE.Mesh[] = [];
+  for (const ref of softened) {
+    const mesh = ref.deref();
+    if (!mesh) softened.delete(ref);
+    if (!mesh) continue;
+    let [top, seen]: [THREE.Object3D, boolean] = [mesh, mesh.visible];
+    while (seen && top.parent) seen = (top = top.parent).visible;
+    if (seen && top === scene) out.push(mesh);
+  }
+  return out;
+}
+
 const stage = new THREE.Scene(); // holds the soft things for their own draw alone: each keeps its place in the world's scene
 stage.matrixWorldAutoUpdate = false;
 
-/** Draws `soft` (the lights' halos, then the particles) over what `render` drew into `target`, thinned where they meet it; `render` draws the rest without them. */
+/** Draws `soft` (the lights' halos, the phenomena, then the particles) over what `render` drew into `target`, thinned where they meet it; `render` draws the rest without them. */
 export function drawSoft(renderer: THREE.WebGLRenderer, target: THREE.WebGLRenderTarget, depth: SoftDepth, soft: readonly THREE.Mesh[], camera: THREE.Camera, render: () => void): void {
   const shown = soft.filter((m) => m.visible);
   for (const m of shown) m.visible = false;

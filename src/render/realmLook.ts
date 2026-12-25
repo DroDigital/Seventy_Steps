@@ -137,6 +137,8 @@ export function createRealmLook(post: PostPass): RealmLook {
     night.open = dark * bare;
     LAMP_TINT.lamp = [...eased.lamp]; // 2026-12-12: the realm's lamplight (render/lampTint.ts)
     LAMP_TINT.window = [...eased.pane];
+    const moon = Math.max(...eased.moon, 1e-3);
+    LAMP_TINT.moon = [eased.moon[0] / moon, eased.moon[1] / moon, eased.moon[2] / moon]; // its colour alone: how bright it falls on a scene is the light's own
     worldUniforms.uLeafGlow.value.set(...eased.leaf); // and the light its leaves give of themselves
   };
   publish();

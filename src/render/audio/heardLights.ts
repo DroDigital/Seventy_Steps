@@ -11,7 +11,7 @@ export interface HeardLight {
   x: number;
   y: number;
   z: number;
-  kind: Exclude<LightKind, 'ship'>;
+  kind: Exclude<LightKind, 'ship' | 'moon'>;
   d: number; // metres from the investigator's chest
   v: number; // the share of the light the eye can see (lightSight.ts): a torch round a corner is at 0
   flicker: number; // its waver now (about 1; a failing mind's flames gutter toward 0): the crackle swells in step with it
@@ -27,7 +27,7 @@ export function beginHeard(): void {
 }
 
 /** Adds a light to the list (nearest first); false when the list is full. */
-export function pushHeard(s: { x: number; y: number; z: number; kind: Exclude<LightKind, 'ship'> }, d: number, v: number, flicker: number): boolean {
+export function pushHeard(s: { x: number; y: number; z: number; kind: Exclude<LightKind, 'ship' | 'moon'> }, d: number, v: number, flicker: number): boolean {
   const n = HEARD_LIGHTS.length;
   if (n >= pool.length) return false;
   const h = pool[n]!;

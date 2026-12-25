@@ -10,7 +10,7 @@
 
 import type { LightKind } from './tuning';
 
-export type HearthKind = Exclude<LightKind, 'window' | 'ship'>;
+export type HearthKind = Exclude<LightKind, 'window' | 'ship' | 'moon'>;
 
 export interface HearthSound {
   range: number; // metres it is heard from (no more than 1.6 x the light's own range, data/playTuning.ts LIGHTS)

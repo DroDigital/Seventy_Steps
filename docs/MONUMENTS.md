@@ -77,6 +77,10 @@ does; the Piping Dark's horn stands in a ring of the realm's flutes.
    spans, stairs, columns in four orders, belfries, lighthouses, drums, domes, caps, a twisted spire, a five-pointed shaft, colossi, a
    ring, a lattice, a horn, a gnomon, sails, a gallows, a bell, a coffin-shaped clock, a stone in its band, a mill wheel). No asset is added: everything new is
    geometry made in code.
+4. **Its dressing** (2026-12-25) is laid after the blueprint by `world/monumentDress.ts`: the moon on its front and over its heart, lights
+   on the way in, drifts and growth against its walls, fallen stone, the litter of its kind, mist. Each realm's own; a blueprint asks for
+   nothing. The same day the pieces were drawn again in courses, frames, slates and flutes (`render/workMasonry.ts`) and the figures as
+   figures (`render/workShapesColossi.ts`), in the sizes they had.
 
 ## How it is laid on the world
 

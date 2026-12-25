@@ -85,7 +85,7 @@ export function darkChambers(k: Kit): void {
   const room = (a: number, c: number, deg: number | null, storeys: number): void => {
     const toward = deg === null ? 'all' : Math.cos(deg * RAD) > 0.5 ? 'back' : Math.cos(deg * RAD) < -0.5 ? 'front' : 'sides';
     hall(k, a, c, 3, 3, 5.6, { roof: 'none', thick: 0.9, door: toward === 'front' || toward === 'all' ? 2.6 : 0, back: toward === 'back' || toward === 'all' ? 2.6 : 0, sides: toward === 'sides' || toward === 'all' ? 2.6 : 0 });
-    k.built('work_lintel', a, c, [3.6, 3.6, 0.9], { y: 5.6, walk: true, face: 0, glow: k.spec.glow });
+    k.built('work_lintel', a, c, [3.85, 3.85, 0.9], { y: 5.57, walk: true, face: 0, glow: k.spec.glow });
     for (let s = 1; s < storeys; s++) k.built('work_drum', a, c, [3.3 - s * 0.3, 3.3 - s * 0.3, 5.2], { y: 6.5 + (s - 1) * 5.2, walk: true, round: true, v: 4, face: s * 17 });
   };
   room(0, 0, null, 3);

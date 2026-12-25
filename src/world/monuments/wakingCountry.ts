@@ -39,7 +39,7 @@ export function greatBarn(k: Kit): void {
   k.built('work_cap', 5, -10.2, [2.9, 2.9, 2.8], { y: 11, walk: true, v: 12 });
   for (const [a, c] of [[-4, 4.4], [-5.6, 3.6], [-6.5, -4.4], [3, -4.6]] as const) k.model('hay_bale', a, c, { face: a * 40 });
   k.model('cart', 14.5, 5, { face: 110 });
-  for (const [a, c, w] of [[7, 6.66, 0], [-7, 6.66, 0], [0, -6.66, 180]] as const) k.model('rh_boarded_window', a, c, { y: 2.2, face: 90 + w, walk: true });
+  for (const [a, c, w] of [[7, 6.71, 0], [-7, 6.71, 0], [0, -6.71, 180]] as const) k.model('rh_boarded_window', a, c, { y: 2.2, face: 90 + w, walk: true });
   row([17, 9], [17, -9], 7, (a, c, i) => i !== 3 && k.model('ms_rail_post', a, c, { face: 0 }));
   k.chest(-7.5, 0);
   k.flask(6, 4);
@@ -89,13 +89,13 @@ export function depot(k: Kit): void {
   k.built('work_floor', 1.9, 0, [11.8, 3.5, 0.3], { y: 0.8, walk: true, stuff: 'wood', face: 0 });
   hall(k, 2.6, 0, 2.3, 6, 4.2, { y: 0.8, stuff: 'clapboard', v: 2, door: 2.4, back: 2.4, roof: 'hip', rise: 2.8, thick: 0.4 });
   row([-1, 9], [-1, -9], 5, (a, c) => k.built('work_column', a, c, [0.14, 0.14, 3.6], { y: 0.8, v: 1, stuff: 'wood', round: true })); // the canopy's posts
-  k.built('work_roof', -0.4, 0, [10.4, 1.3, 0.7], { y: 4.4, walk: true, face: 0, v: 0 });
+  k.built('work_roof', -0.4, 0, [10.46, 1.3, 0.7], { y: 4.4, walk: true, face: 0, v: 0 });
   for (const [da, dc] of [[1.5, 1.5], [1.5, -1.5], [-1.5, 1.5], [-1.5, -1.5]] as const) k.built('work_column', -11 + da, 13 + dc, [0.24, 0.24, 7], { v: 1, stuff: 'wood', round: true });
   k.model('wk_tank', -11, 13, { y: 7, walk: true, round: true, keep: 0.5 });
   k.built('work_cap', -11, 13, [2.5, 2.5, 2], { y: 9.8, walk: true, v: 10 });
   for (const a of [-5.7, -4.3]) for (const c of [-12.2, -11.2, -6.8, -5.8]) k.built('work_wheel', a, c, [0.42, 0.08, 0.84], { y: 0.25, face: 0, stuff: 'metal', walk: true }); // (2026-12-22: the box car's wheels, on the rails: it hung over them)
-  k.built('work_wall', -5, -9, [4.6, 1.35, 3.1], { y: 0.5, face: 0, stuff: 'wood' }); // a box car, left where it stopped
-  k.built('work_roof', -5, -9, [4.7, 1.4, 0.5], { y: 3.6, walk: true, face: 0, stuff: 'metal' });
+  k.built('work_wall', -5, -9, [4.6, 1.35, 2.9], { y: 0.95, face: 0, stuff: 'wood' }); // a box car, left where it stopped
+  k.built('work_roof', -5, -9, [4.7, 1.4, 0.5], { y: 3.85, walk: true, face: 0, stuff: 'metal' });
   k.built('work_column', -8, 3, [0.13, 0.13, 9], { v: 1, stuff: 'metal', round: true }); // the signal
   k.built('work_lintel', -8, 2.1, [1.1, 0.08, 0.32], { y: 8.2, walk: true, stuff: 'metal', face: 0 });
   for (const [a, c, id] of [[4.6, 8.6, 'crate'], [4.9, -8.4, 'barrel'], [9.5, -6, 'rn_cart']] as const) k.model(id, a, c, { face: a * 37, round: id === 'barrel', y: a < 5.4 ? 0.8 : 0 });
