@@ -80,17 +80,17 @@ export interface BeastShot {
   readonly time?: number; // seconds into its round
   readonly turned?: number; // radians it has been turned by hand, where it is in the round
   readonly still?: boolean;
-  readonly casts?: boolean; // its shadow under it
+  readonly dark?: boolean; // for its shape alone: no shadow under it
 }
 
 /** Draws a creature into a canvas `w` by `h` of the screen's pixels; false while it is still being read, or where there is no picture of it. */
-export function paintBeast(ctx: CanvasRenderingContext2D, key: string, w: number, h: number, { time = 0, turned = 0, still = false, casts = true }: BeastShot = {}): boolean {
-  if (modelled(key)) return paintModel(ctx, key, w, h, { time, turned, still, shaded: casts });
-  return paintDrawn(ctx, key, w, h, time, casts);
+export function paintBeast(ctx: CanvasRenderingContext2D, key: string, w: number, h: number, { time = 0, turned = 0, still = false, dark = false }: BeastShot = {}): boolean {
+  if (modelled(key)) return paintModel(ctx, key, w, h, { time, turned, still, shape: dark });
+  return paintDrawn(ctx, key, w, h, time, dark);
 }
 
 /** The same as it was drawn. */
-function paintDrawn(ctx: CanvasRenderingContext2D, key: string, w: number, h: number, time: number, casts: boolean): boolean {
+function paintDrawn(ctx: CanvasRenderingContext2D, key: string, w: number, h: number, time: number, dark: boolean): boolean {
   if (!art) {
     whenDrawn(() => undefined);
     return false;
@@ -105,7 +105,7 @@ function paintDrawn(ctx: CanvasRenderingContext2D, key: string, w: number, h: nu
   const [ox, oy] = [Math.round(w / 2 - ((x0 + x1) / 2) * k), Math.round(h * 0.97 - y1 * k)];
   ctx.clearRect(0, 0, w, h);
   ctx.save();
-  ctx.fillStyle = casts ? 'rgba(0,0,0,.5)' : 'transparent';
+  ctx.fillStyle = dark ? 'transparent' : 'rgba(0,0,0,.5)';
   ctx.filter = `blur(${Math.max(1, h * 0.012)}px)`;
   ctx.beginPath();
   ctx.ellipse(w / 2, h * 0.965, Math.min(w * 0.46, (x1 - x0) * k * 0.42), Math.max(3, (x1 - x0) * k * 0.055), 0, 0, Math.PI * 2);
@@ -144,7 +144,7 @@ export function beastIcon(key: string, size = 40, dark = false): HTMLCanvasEleme
   else whenInSight(canvas, () => {
     if (!faces.has(kept) && !modelled(key)) return drawn(), true; // (its model could not be read)
     const face = faces.get(kept) ?? Object.assign(document.createElement('canvas'), { width: n, height: n });
-    if (!faces.has(kept) && !paintModel(face.getContext('2d')!, key, n, n, { small: dark ? 'whole' : 'face', shaded: !dark })) return false;
+    if (!faces.has(kept) && !paintModel(face.getContext('2d')!, key, n, n, { small: dark ? 'whole' : 'face', shape: dark })) return false;
     stamp(face);
     return true;
   });

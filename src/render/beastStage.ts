@@ -41,6 +41,7 @@ interface Views {
   draw(d: object): boolean;
   end(): void;
   capsules(id: Entity): Float32Array | undefined;
+  head(id: Entity): Readonly<{ x: number; y: number; z: number }> | undefined; // its crown
   readonly pins: Map<Entity, { clip: string; frame: number }>;
 }
 type Halo = (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number) => void;
@@ -83,6 +84,7 @@ const STAGE = {
   haze: [0.018, 0.09] as const, // how far such a one melts into itself, and how far off its light is still in the air, as shares of the picture's height...
   melts: 0.35, // ...how much of it does...
   sheds: 0.42, // ...how strong that light is...
+  solid: 3, // ...how many times over itself it is laid where only its outline is asked for...
   shines: 1.35, // ...and how much brighter one is by the moon than a body of flesh in the page's light
   heart: 0.1, // metres: a light as wide as this is the body's own, not an eye's
   roomy: 1.12, // how much more than itself is in the picture of one, for the light about it
@@ -682,6 +684,18 @@ function headOf(b: Body, caps: Float32Array): ((i: number) => boolean) | undefin
   return (i) => HEAD.test(names[i]!);
 }
 
+/** The same with one more over its `head`, as high as its crown is: what can be struck may end under it. */
+function crowned(b: Body, caps: Float32Array, head: (i: number) => boolean): Float32Array {
+  const top = views!.head(b.id);
+  if (!top) return caps;
+  let [x, z, n] = [0, 0, 0];
+  for (let i = 0; i < caps.length; i += 7) if (head(i / 7)) [x, z, n] = [x + caps[i]! + caps[i + 3]!, z + caps[i + 2]! + caps[i + 5]!, n + 2];
+  const all = new Float32Array(caps.length + 7);
+  all.set(caps);
+  for (const at of [0, 3]) all.set([x / n, top.y, z / n], caps.length + at);
+  return all;
+}
+
 /** Whether this creature is shown as its model here (until its model is found not to be there, or not to be fit to be seen). */
 export const modelled = (key: string): boolean => {
   const b = bodyOf(key);
@@ -692,7 +706,7 @@ export interface Shot {
   readonly time?: number; // the page's own seconds: it goes on by as much as has gone by since it was last drawn
   readonly turned?: number; // radians it has been turned by hand
   readonly still?: boolean; // one moment of it, held
-  readonly shaded?: boolean; // a little light behind it, and under the whole of it its shadow
+  readonly shape?: boolean; // for its outline alone: nothing about it, and what is only partly there (a vapour, a light) is there for it
   readonly small?: 'face' | 'whole'; // a still for a list, of which its page knows nothing: its head and shoulders, or all of it
 }
 
@@ -718,13 +732,14 @@ export function paintModel(ctx: CanvasRenderingContext2D, key: string, w: number
   else {
     const head = b.veiled ? undefined : headOf(b, caps); // (a veil and a vapour have no face)
     if (head) {
-      const e = edgesOf(caps, b.at, w / h, EXACTLY, STAGE.face[0], head);
+      const e = edgesOf(crowned(b, caps, head), b.at, w / h, EXACTLY, STAGE.face[0], (i) => i * 7 === caps.length || head(i));
       for (const i of [2, 3]) e[i]! -= STAGE.face[1] * tan * e[4]!;
       shoot(ctx, b, w, h, e);
     }
     if (!head || filled(ctx, w, h) < STAGE.least) shoot(ctx, b, w, h, whole());
   }
-  if (shot.shaded) about(ctx, b, w, h, shot.small ? null : caps);
+  if (!shot.shape) about(ctx, b, w, h, shot.small ? null : caps);
+  else if (b.veiled) for (let i = 0; i < STAGE.solid; i++) ctx.drawImage(ctx.canvas, 0, 0);
   clear();
   keep(b);
   return true;

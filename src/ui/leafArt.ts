@@ -123,7 +123,7 @@ function build(host: HTMLElement, a: LeafArt): HTMLElement {
     case 'beast': {
       let seen = false;
       const draw = (ctx: CanvasRenderingContext2D, w: number, h: number, time: number, turned = 0): boolean => {
-        const drawn = paintBeast(ctx, a.key, w, h, { time, turned, still: reducedMotion(), casts: !a.dark });
+        const drawn = paintBeast(ctx, a.key, w, h, { time, turned, still: reducedMotion(), dark: a.dark });
         if (drawn && a.dark) shade(ctx, w, h);
         if (drawn && !seen && !reducedMotion()) ctx.canvas.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); // (it had to be read first)
         seen ||= drawn;
