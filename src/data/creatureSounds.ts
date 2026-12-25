@@ -1,30 +1,47 @@
 /**
  * How each creature sounds (playtest round 20: "every enemy its own sound"). A creature's voice was
  * its tier's, so two dozen lesser horrors growled alike, every named one murmured and every great old
- * one sounded the abyss. Now each of the roster's voiced entries is its own mix of the recorded
- * families (data/samples.ts): the call it gives as it goes about, another as it turns on the
- * investigator, its cry when struck and its cry as it dies, all at its own pitch (lower for the bigger
- * and the older); and its blows may sound their own way (`attacks`) over the attack library's
- * (ATTACK_SOUNDS), a blow from afar announced as it begins (`tells`). Where a call is left out, the voice's synthesised recipe stays (the pipers' pipes,
- * the viol, the polyps' whistle). Creatures that are silent stay so: they give no cry, and only their blows may sound (the night-gaunt's, the gug's, the being of Ib's). No two enemies share all four cries.
+ * one sounded the abyss. Now each of the roster's voiced entries is its own mix: the call it gives as it
+ * goes about, another as it turns on the investigator, its cry when struck and its cry as it dies; and its
+ * blows may sound their own way (`attacks`) over the attack library's (ATTACK_SOUNDS), a blow from afar
+ * announced as it begins (`tells`). The horrors (`s`) mix the shared recordings (data/samples.ts), all at
+ * their own pitch (lower for the bigger and the older).
+ *
+ * 2026-12-25: every standard creature and ally (`own`) has recordings of its own (data/creatureSets.ts: a name that begins with a
+ * dot, `.call`), made for what it is in its tale, a few takes of each, at their own pitch; a shared recording that already suited it
+ * stays beside them, so that a cry or a blow is drawn from both (render/audio/soundPick.ts), and the rest are gone. It also cries out
+ * with its blows now and then (`effort`), and its body is heard while it is near (`loop`): its breath, its slime, its wings
+ * (render/audio/creatureVoices.ts).
+ *
+ * Where a call is left out, the voice's recipe stays (the pipers' pipes, the viol). Creatures that are silent in their tales stay so:
+ * they give no cry, and only their blows and their bodies may sound (the night-gaunt's, the gug's, the being of Ib's). No two enemies
+ * share all four cries.
  */
 
+import { CREATURE_SETS, type CreatureSetId, type CreatureWithSets } from './creatureSets';
 import type { SampleSetId } from './samples';
 import type { AttackId } from './schema';
 
+export type SoundId = SampleSetId | CreatureSetId;
+/** One sound, or several it is drawn from. */
+export type SoundPick = SoundId | readonly SoundId[];
+
 export interface CreatureSound {
-  call?: SampleSetId; // its idle call (omitted: its voice's recipe)
-  alert?: SampleSetId; // as it turns on the investigator (omitted: its call)
-  hurt?: SampleSetId; // as it is struck
-  die?: SampleSetId; // as it dies (omitted: its call, deeper)
-  pitch: readonly [lo: number, hi: number]; // playback rate of them all: lower for the bigger and the older
-  attacks?: Partial<Record<AttackId, SampleSetId>>; // its own sound for an attack, over the whoosh
-  tells?: Partial<Record<AttackId, SampleSetId>>; // heard as an attack's wind-up begins (2026-12-02: a standard enemy's blow from afar is announced by its sound, data/foePace.ts)
+  call?: SoundPick; // its idle call (omitted: its voice's recipe)
+  alert?: SoundPick; // as it turns on the investigator (omitted: its call)
+  hurt?: SoundPick; // as it is struck
+  die?: SoundPick; // as it dies (omitted: its call, deeper)
+  effort?: CreatureSetId; // with a blow, now and then
+  loop?: CreatureSetId; // its body, held while it is near
+  mute?: boolean; // it goes about without a call: neither its own nor its voice's
+  pitch: readonly [lo: number, hi: number]; // playback rate of the shared recordings among them: lower for the bigger and the older (its own are made at its pitch)
+  attacks?: Partial<Record<AttackId, SoundPick>>; // its own sound for an attack, over the whoosh
+  tells?: Partial<Record<AttackId, SoundPick>>; // heard as an attack's wind-up begins (2026-12-02: a standard enemy's blow from afar is announced by its sound, data/foePace.ts)
 }
 
 /** How a blow of the attack library sounds, at its first frame (a spit, at its volley's; a roar, at its window's). */
 export interface AttackSound {
-  set: SampleSetId;
+  set: SoundPick;
   gain: number;
   pitch?: number;
 }
@@ -53,226 +70,204 @@ export const ATTACK_SOUNDS: Partial<Record<AttackId, AttackSound>> = {
 
 const s = (call: SampleSetId | undefined, alert: SampleSetId | undefined, hurt: SampleSetId, die: SampleSetId, lo: number, hi: number, attacks?: CreatureSound['attacks'], tells?: CreatureSound['tells']): CreatureSound => ({ call, alert, hurt, die, pitch: [lo, hi], attacks, ...(tells && { tells }) });
 
+/** A creature's own recording by its name (`.call`), or a shared one. */
+type Named<C extends CreatureWithSets> = SampleSetId | `.${keyof (typeof CREATURE_SETS)[C] & string}`;
+type Draw<C extends CreatureWithSets> = Named<C> | readonly Named<C>[];
+interface Cries<C extends CreatureWithSets> {
+  call?: Draw<C>;
+  alert?: Draw<C>;
+  hurt?: Draw<C>;
+  die?: Draw<C>;
+  mute?: boolean;
+  loop?: CreatureSetId; // another's body, where it is of the same kind
+}
+
+/** A creature with recordings of its own: its cries, the pitch its shared ones are played at, its blows and what tells them. Its `effort` and its `loop` are its own if it has them. */
+function own<C extends CreatureWithSets>(id: C, { mute, loop: like, ...cries }: Cries<C>, lo: number, hi: number, attacks?: Partial<Record<AttackId, Draw<C>>>, tells?: Partial<Record<AttackId, Draw<C>>>): CreatureSound {
+  const named = (name: string): SoundId => (name.startsWith('.') ? id + name : name) as SoundId;
+  const pick = (d: Draw<C>): SoundPick => (typeof d === 'string' ? named(d) : (d as readonly string[]).map(named));
+  const all = (of: Readonly<Record<string, Draw<C> | undefined>>): Record<string, SoundPick> => Object.fromEntries(Object.entries(of).flatMap(([k, d]) => (d ? [[k, pick(d)]] : [])));
+  const has = (name: string): CreatureSetId | undefined => (name in CREATURE_SETS[id] ? (`${id}.${name}` as CreatureSetId) : undefined);
+  const [effort, loop] = [has('effort'), like ?? has('loop')];
+  return { ...all(cries as Record<string, Draw<C>>), ...(effort && { effort }), ...(loop && { loop }), ...(mute && { mute }), pitch: [lo, hi], ...(attacks && { attacks: all(attacks) }), ...(tells && { tells: all(tells) }) };
+}
+
 export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   // Innsmouth and the sea
-  // (2026-12-07, Phase 9, its own blows: the paw's swipe, the rip of the drag, the smack of the flailing arms and the wet slap of the fall, a
-  // snap as it hops, the spit of the gout and the bay itself; the throat is heard filling before the gout, and the bay begins as a croak)
-  deep_one: s('gargle', 'croak', 'frog', 'dieBreath', 0.78, 0.92,
-    { deep_rake: 'swipe', deep_drag: 'rip', deep_flail: 'smack', deep_flail_2: 'splat', deep_hop: 'snap', deep_gout: 'spit', deep_bay: 'howl' },
+  // "their croaking, baying voices": the gullet fills before the gout, a croak goes before the bay
+  deep_one: own('deep_one', { call: '.call', alert: '.alert', hurt: '.hurt', die: '.die' }, 0.78, 0.92,
+    { deep_rake: '.slap', deep_drag: '.drag', deep_flail: ['.slap', 'smack'], deep_flail_2: '.slap', deep_hop: '.land', deep_gout: '.gout', deep_bay: '.bay' },
     { deep_gout: 'gurgle', deep_bay: 'croak' }),
-  // (2026-12-07, Phase 9, its own blows: the cuff's smack, the rip of the seize, the knocks' thuds and the crunch of the battering, the grunt
-  // of the throw and its jabbering; the lantern is heard swung back on its bail, and the jabbering begins as a croak)
-  innsmouth_hybrid: s('croak', 'gargle', 'yelp', 'dieMid', 0.95, 1.1,
-    { hybrid_cuff: 'smack', hybrid_seize: 'rip', hybrid_knock: 'thud', hybrid_knock_2: 'thud', hybrid_batter: 'crunch', hybrid_lantern: 'grunt', hybrid_jabber: 'chatter' },
-    { hybrid_lantern: 'creak', hybrid_jabber: 'croak' }),
-  // (2026-12-07, Phase 9, its own blows: the paw's swipe, the hop's thud, the sleeves' gust and the crunch of the bow, the water where the
-  // charm falls, the Order's choir and the sea's slap as it rises; the charm is heard on its chain, the howling as a chant, the rite whispered)
-  dagon_priest: s('chant', 'gargle', 'hurtMan', 'dieBreath', 0.8, 0.92,
-    { order_paw: 'swipe', order_hop: 'thud', order_sleeves: 'gust', order_bow: 'crunch', order_call: 'gurgle', order_chant: 'choral', order_rite: 'splat' },
+  // a man whose throat is going: the lantern creaks as it is swung back
+  innsmouth_hybrid: own('innsmouth_hybrid', { call: '.call', alert: '.alert', hurt: '.hurt', die: '.die' }, 0.95, 1.1,
+    { hybrid_cuff: '.fist', hybrid_seize: '.seize', hybrid_knock: ['.fist', 'thud'], hybrid_knock_2: '.fist', hybrid_batter: ['.fist', 'crunch'], hybrid_lantern: '.lantern', hybrid_jabber: '.jabber' },
+    { hybrid_lantern: 'creak', hybrid_jabber: '.alert' }),
+  // robes over what hops: chains before the call, a chant before the howl; a man still when he is hurt
+  dagon_priest: own('dagon_priest', { call: '.call', alert: '.alert', hurt: ['.hurt', 'hurtMan'], die: '.die' }, 0.8, 0.92,
+    { order_paw: ['.sleeve', 'swipe'], order_hop: '.hop', order_sleeves: '.sleeve', order_bow: ['.hop', 'crunch'], order_call: ['.sea', 'gurgle'], order_chant: '.howl', order_rite: '.sea' },
     { order_call: 'chains', order_chant: 'chant', order_rite: 'whisper' }),
-  // (2026-12-21, Phase 16b, its own blows: the fin's swipe, the boom of the block set, the surge's thud, the building's smack, chop and
-  // crunch, the brine's spit and a grunt as the stone leaves its hands; the brine gurgles up first, the stone is heard drawn off the floor)
-  gnorri: s('frog', 'croak', 'gargle', 'dieSlime', 0.65, 0.8,
-    { gnorri_fin: 'swipe', gnorri_set: 'boom', gnorri_surge: 'thud', gnorri_build: 'smack', gnorri_build_2: 'chop', gnorri_build_3: 'crunch', gnorri_brine: 'spit', gnorri_stone: 'grunt' },
+  // bearded and finned, builders in brine: water gathers before the brine, stone scrapes before the throw
+  gnorri: own('gnorri', { call: '.call', alert: '.alert', hurt: ['.hurt', 'gargle'], die: '.die' }, 0.65, 0.8,
+    { gnorri_fin: '.fin', gnorri_set: '.block', gnorri_surge: ['.fin', 'thud'], gnorri_build: ['.fin', 'smack'], gnorri_brine: '.brine', gnorri_stone: '.effort', gnorri_build_2: ['.block', 'chop'], gnorri_build_3: '.block' },
     { gnorri_brine: 'gurgle', gnorri_stone: 'stepStone' }),
-  // (2026-12-21, Phase 16b: "without voice", so it has no cries; only its blows sound, by what they move: the lips' smack, the platter's
-  // clang, the soft body's flesh and slime, the feet's splat, the flame's hiss and the mist's breath; the flame is heard to catch, the mist to well up)
-  being_of_ib: { pitch: [0.75, 0.9],
-    attacks: { ib_lips: 'smack', ib_platter: 'clang', ib_lurch: 'flesh', ib_dance: 'swipe', ib_dance_2: 'slime', ib_dance_3: 'splat', ib_flame: 'hiss', ib_mist: 'gust' },
-    tells: { ib_flame: 'match', ib_mist: 'gurgle' } },
-  // (2026-12-21, Phase 16a, its own blows: the fore paw's wet slap, the feelers' slime, the boom of the swell, the pole's stab, thud and
-  // crunch, the javelin's swipe and the flute's wail; the javelin is heard lifted with a creak, the piping begins in a whisper)
-  moon_beast: s('frog', 'troll', 'squeal', 'dieSlime', 0.5, 0.62,
-    { moonbeast_cuff: 'splat', moonbeast_feelers: 'slime', moonbeast_swell: 'boom', moonbeast_pole: 'stab', moonbeast_pole_2: 'thud', moonbeast_pole_3: 'crunch', moonbeast_javelin: 'swipe', moonbeast_flute: 'wail' },
+  // "pouting, flabby lips, and curious ears, and were without voice": no cries; only their wet dance, the platter, the flame and the mist
+  being_of_ib: own('being_of_ib', {}, 0.75, 0.9,
+    { ib_lips: '.lips', ib_platter: ['.platter', 'clang'], ib_lurch: '.body', ib_dance: ['.body', 'swipe'], ib_flame: '.flame', ib_mist: '.mist', ib_dance_2: ['.body', 'slime'], ib_dance_3: ['.body', 'splat'] },
+    { ib_flame: 'match', ib_mist: 'gurgle' }),
+  // a toad's bulk and a flute: the javelin creaks in the hand, the flute begins in a breath
+  moon_beast: own('moon_beast', { call: ['.call', 'frog'], alert: ['.alert', 'troll'], hurt: '.hurt', die: '.die' }, 0.5, 0.62,
+    { moonbeast_cuff: '.slap', moonbeast_feelers: '.feelers', moonbeast_swell: ['.slap', 'boom'], moonbeast_pole: '.pole', moonbeast_javelin: '.effort', moonbeast_flute: '.flute', moonbeast_pole_2: '.pole', moonbeast_pole_3: ['.pole', 'crunch'] },
     { moonbeast_javelin: 'creak', moonbeast_flute: 'whisper' }),
   // The cults and the men
-  // (2026-12-02, its own blows; since 2026-12-04 its fists', the knife gone: the fist's smack and the two fists' crunch, the rite's swipe, whip
-  // and the fist's chop, the thud of the shoulder, the chant itself and, since 2026-12-03, the frenzy's shriek in place of a stone's throw;
-  // the chant begins as a whisper, the howling as a bellow)
-  cthulhu_cultist: s('growlMan', 'chant', 'hurtMan', 'dieMan', 1.05, 1.15,
-    { cultist_cut: 'smack', cultist_offering: 'crunch', cultist_rite: 'swipe', cultist_rite_2: 'whip', cultist_rite_3: 'chop', cultist_jostle: 'thud', cultist_chant: 'chant', cultist_howl: 'shriek' },
-    { cultist_chant: 'whisper', cultist_howl: 'bellow' }),
-  // (2026-12-21, Phase 16a, its own blows: the spear's stab, the torch's gust, the horns' crunch, the clumping rush, the dance's swipe, slash
-  // and stamp, the javelin's whip and the brand's thud where it lands; the javelin is drawn with a grunt, the new torch lit with a match)
-  man_of_leng: s('whisper', 'laugh', 'hurtMan', 'dieMan', 1.15, 1.3,
-    { leng_jab: 'stab', leng_torch: 'gust', leng_butt: 'crunch', leng_rush: 'stepStone', leng_dance: 'swipe', leng_dance_2: 'slash', leng_dance_3: 'boom', leng_javelin: 'whip', leng_brand: 'thud' },
-    { leng_javelin: 'grunt', leng_brand: 'match' }),
-  // (2026-12-02, its own blows: the nails' rip, the seized flesh, the fists' thud and the head's smack, the grunt of the heave and the
-  // scream itself; the stone is heard grinding out of the wall, and the scream begins with a groan of the dead lungs)
-  reanimated_corpse: s('zombie', 'growlMan', 'zombie', 'dieMan', 0.9, 1,
-    { corpse_claw: 'rip', corpse_seize: 'flesh', corpse_batter: 'thud', corpse_batter_2: 'smack', corpse_stone: 'grunt', corpse_scream: 'shriek' },
-    { corpse_stone: 'crunch', corpse_scream: 'groan' }),
-  // (2026-12-17, Phase 14a, its own blows: the dry crocodile snap, heavy double slam, stiff grip, alternating fore-arm clubs, shattered
-  // offering jar and hollow funeral groan; the clay jar rattles in hand first, the groan wells up from a dry throat gurgle)
-  hybrid_mummy: s('zombie', 'groan', 'hurtMan', 'dieMan', 0.65, 0.75,
-    { mummy_snap: 'snap', mummy_slam: 'boom', mummy_grab: 'flesh', mummy_swipe: 'swipe', mummy_swipe_2: 'smack', mummy_urn: 'splat', mummy_groan: 'groan' },
+  // "mongrel celebrants": men, so a man's cries stay among theirs; the chant is whispered in
+  cthulhu_cultist: own('cthulhu_cultist', { call: '.call', alert: '.alert', hurt: ['.hurt', 'hurtMan'], die: ['.die', 'dieMan'] }, 1.05, 1.15,
+    { cultist_cut: ['.fist', 'smack'], cultist_offering: ['.offering', 'crunch'], cultist_rite: '.fist', cultist_rite_2: ['.fist', 'whip'], cultist_rite_3: ['.fist', 'chop'], cultist_jostle: ['.fist', 'thud'], cultist_chant: '.chant', cultist_howl: '.howl' },
+    { cultist_chant: 'whisper', cultist_howl: '.alert' }),
+  // hooves in boots, a fire kept close: the brand is heard struck
+  man_of_leng: own('man_of_leng', { call: '.call', alert: '.alert', hurt: '.hurt', die: '.die' }, 1.15, 1.3,
+    { leng_jab: '.spear', leng_torch: '.torch', leng_butt: '.butt', leng_rush: ['.hooves', 'stepStone'], leng_dance: ['.spear', 'swipe'], leng_javelin: ['.effort', 'whip'], leng_brand: ['.torch', 'thud'], leng_dance_2: ['.spear', 'slash'], leng_dance_3: '.hooves' },
+    { leng_brand: 'match', leng_javelin: 'grunt' }),
+  // the dead made to move: the stone is heard prised up, the scream begins in a groan
+  reanimated_corpse: own('reanimated_corpse', { call: '.call', alert: '.alert', hurt: '.hurt', die: '.die' }, 0.9, 1,
+    { corpse_claw: '.nails', corpse_seize: '.seize', corpse_batter: '.fists', corpse_stone: '.effort', corpse_scream: '.scream', corpse_batter_2: ['.fists', 'smack'] },
+    { corpse_stone: '.stone', corpse_scream: 'groan' }),
+  // bandage and dry bone, a crocodile's jaw: the urn rattles before it is thrown
+  hybrid_mummy: own('hybrid_mummy', { call: ['.call', 'zombie'], alert: '.alert', hurt: '.hurt', die: '.die' }, 0.65, 0.75,
+    { mummy_snap: '.bite', mummy_slam: '.slam', mummy_grab: ['.arm', 'flesh'], mummy_swipe: '.arm', mummy_urn: '.urn', mummy_groan: '.groan', mummy_swipe_2: '.arm' },
     { mummy_urn: 'rattle', mummy_groan: 'gurgle' }),
-  // (2026-12-18, Phase 15a, its own blows: the scrape of the draw, the hilt's clang, the swish of the measuring point, the long cut's chop, the
-  // hollow vanishing, the thought's whisper and the choral command; the thought rises on a bell, the command falls in a chant)
-  kn_yan_dweller: s('choral', 'wail', 'hurtMan', 'dieMan', 0.8, 0.9,
-    { tsathian_draw: 'slash', tsathian_hilt: 'clang', tsathian_measure: 'swingLight', tsathian_measure_2: 'chop', tsathian_fade: 'ghost', tsathian_thought: 'whisper', tsathian_command: 'choral' },
+  // they speak by thought, and shimmer: a bell before the thought, a chant before the command
+  kn_yan_dweller: own('kn_yan_dweller', { call: '.call', alert: '.alert', hurt: '.hurt', die: '.die' }, 0.8, 0.9,
+    { tsathian_draw: '.blade', tsathian_hilt: ['.hilt', 'clang'], tsathian_measure: ['.blade', 'slash'], tsathian_thought: ['.thought', 'whisper'], tsathian_command: ['.command', 'choral'], tsathian_measure_2: '.blade', tsathian_fade: '.fade' },
     { tsathian_thought: 'bell', tsathian_command: 'chant' }),
   // Things of the dark and the burrow
-  // (2026-12-02, its own blows: the jaws' snap, the claws' rip, the three of its worrying, a snarl as it bounds, the grunt of the throw and
-  // the glibber itself; the bone is heard dug out of the ground, and the cry begins with a meep, before either is seen)
-  ghoul: s('chatter', 'goblin', 'squeal', 'dieMid', 0.8, 0.95,
-    { ghoul_snap: 'snap', ghoul_rake: 'rip', ghoul_worry: 'whip', ghoul_worry_2: 'smack', ghoul_worry_3: 'crunch', ghoul_bound: 'snarl', ghoul_bone: 'grunt', ghoul_glibber: 'cackle' },
-    { ghoul_bone: 'rattle', ghoul_glibber: 'squeak' }),
-  // (2026-12-21, Phase 16a, its own blows: the muzzle's snap, the forehooves' boom, the leap's thud, the mauling's rip, slash and the crunch of
-  // the stamp, the cough's grunt and the kicked shard's swipe; the cough begins in a growl, the hoof is heard scraping before the kick)
-  ghast: s('goblin', 'beast', 'yelp', 'dieBreath', 0.75, 0.9,
-    { ghast_nip: 'snap', ghast_hooves: 'boom', ghast_leap: 'thud', ghast_maul: 'rip', ghast_maul_2: 'slash', ghast_maul_3: 'crunch', ghast_cough: 'grunt', ghast_fling: 'swipe' },
+  // meeping and glibbering: the bone is heard dug out before it is thrown
+  ghoul: own('ghoul', { call: '.call', alert: '.alert', hurt: '.hurt', die: ['.die', 'dieMid'] }, 0.8, 0.95,
+    { ghoul_snap: '.bite', ghoul_rake: ['.claw', 'rip'], ghoul_worry: '.claw', ghoul_worry_2: '.claw', ghoul_worry_3: ['.bite', 'crunch'], ghoul_bound: ['.bound', 'snarl'], ghoul_bone: '.effort', ghoul_glibber: '.glibber' },
+    { ghoul_bone: '.dig', ghoul_glibber: '.call' }),
+  // hooves, and a speech that is coughing: a growl before the cough, the hoof scraping before the kick
+  ghast: own('ghast', { call: '.call', alert: '.alert', hurt: '.hurt', die: '.die' }, 0.75, 0.9,
+    { ghast_nip: '.bite', ghast_hooves: '.hooves', ghast_leap: ['.hooves', 'thud'], ghast_maul: ['.bite', 'rip'], ghast_maul_2: 'slash', ghast_maul_3: '.hooves', ghast_cough: '.cough', ghast_fling: '.effort' },
     { ghast_cough: 'growl', ghast_fling: 'stepDirt' }),
-  // (2026-12-21, Phase 16a, its own blows: the nibble's snap, the pounce's smack, the scratches' swipe and click and the bite's crunch, the dart
-  // through the grass, the spring's thud, its fluttering speech and the eyes' whisper; the speech begins in a flutter of wings, the eyes in a squeak)
-  zoog: s('chatter', 'squeak', 'squeal', 'dieMid', 1.35, 1.55,
-    { zoog_nibble: 'snap', zoog_pounce: 'smack', zoog_worry: 'swipe', zoog_worry_2: 'click', zoog_worry_3: 'crunch', zoog_dart: 'stepDirt', zoog_spring: 'thud', zoog_flutter: 'chatter', zoog_eyes: 'whisper' },
+  // small and quick: fluttering speech, begun in a flutter of wings, and the eyes in a squeak
+  zoog: own('zoog', { call: '.call', alert: ['.alert', 'squeak'], hurt: '.hurt', die: '.die' }, 1.35, 1.55,
+    { zoog_nibble: '.bite', zoog_pounce: '.scratch', zoog_worry: ['.scratch', 'swipe'], zoog_worry_2: '.scratch', zoog_worry_3: '.bite', zoog_dart: '.dart', zoog_spring: ['.scratch', 'thud'], zoog_flutter: '.flutter', zoog_eyes: 'whisper' },
     { zoog_flutter: 'wings', zoog_eyes: 'squeak' }),
-  // (2026-12-21, Phase 16a: it is silent, so it has no cries; only its blows sound, by what they move: the paw's swipe, the tail's whip, the
-  // clutch's rip and the knead's flesh, the swoop's gust, the stone's thud and the air the blank turns on; every tell is the rush of a wing beat)
-  night_gaunt: { pitch: [0.9, 1.05],
-    attacks: { gaunt_tickle: 'swipe', gaunt_lash: 'whip', gaunt_clutch: 'rip', gaunt_knead: 'flesh', gaunt_swoop: 'gust', gaunt_drop: 'thud', gaunt_blank: 'wings' },
-    tells: { gaunt_drop: 'wings', gaunt_blank: 'gust' } },
-  // (2026-12-08, Phase 11, its own blows; "They were so hideously silent; there was hardly a squeal", "a hellish panting and stifled
-  // grunting": no call, a stifled grunt as it sees you, its hurt the squeal; the fangs' snap, the claw's swipe, the talons' rip and slash,
-  // the teeth's crunch, the thud of the spring, the clod's chop of earth and a breath before the stare; the clod is heard dug, the stare
-  // begins in a wet panting)
-  martense_degenerate: s(undefined, 'grunt', 'squeal', 'dieMid', 1.1, 1.25,
-    { martense_fang: 'snap', martense_claw: 'swipe', martense_tear: 'rip', martense_tear_2: 'slash', martense_tear_3: 'crunch', martense_drop: 'thud', martense_clod: 'chop', martense_stare: 'hiss' },
+  // silent, so no cries and nothing of it heard about: only its blows, by what they move, each told by the rush of a wing beat
+  night_gaunt: own('night_gaunt', {}, 0.9, 1.05,
+    { gaunt_tickle: 'swipe', gaunt_lash: ['.lash', 'whip'], gaunt_clutch: '.clutch', gaunt_swoop: '.swoop', gaunt_drop: 'thud', gaunt_blank: '.blank', gaunt_knead: '.clutch' },
+    { gaunt_drop: '.swoop', gaunt_blank: '.swoop' }),
+  // "They were so hideously silent; there was hardly a squeal", "a hellish panting and stifled grunting": no call; the panting is its body's; the clod is heard dug
+  martense_degenerate: own('martense_degenerate', { mute: true, alert: '.alert', hurt: ['.hurt', 'squeal'], die: '.die' }, 1.1, 1.25,
+    { martense_fang: '.bite', martense_claw: '.claw', martense_tear: ['.claw', 'rip'], martense_drop: '.drop', martense_clod: '.effort', martense_stare: '.stare', martense_tear_2: '.claw', martense_tear_3: ['.bite', 'crunch'] },
     { martense_clod: 'stepDirt', martense_stare: 'gurgle' }),
-  // (2026-12-02, its own blows: the snap of the teeth, the rip as it drags, the frenzy's swipe and the crunch of the fall, its gibbering, the
-  // grunt of the lob; the skull is heard wrenched from the heap, and the gibbering begins as a growl in the throat)
-  exham_troglodyte: s('zombie', 'goblin', 'yelp', 'dieMid', 1.25, 1.4,
-    { trog_gnaw: 'snap', trog_drag: 'rip', trog_frenzy: 'swipe', trog_frenzy_2: 'crunch', trog_gibber: 'gargle', trog_skull: 'grunt' },
+  // flabby and gibbering in the dark: the skull is heard wrenched from the heap
+  exham_troglodyte: own('exham_troglodyte', { call: '.call', alert: '.alert', hurt: '.hurt', die: ['.die', 'dieMid'] }, 1.25, 1.4,
+    { trog_gnaw: '.bite', trog_drag: ['.drag', 'rip'], trog_frenzy: '.slap', trog_gibber: '.gibber', trog_skull: ['.effort', 'grunt'], trog_frenzy_2: '.bite' },
     { trog_gibber: 'growl', trog_skull: 'rattle' }),
-  rat_swarm: s('squeak', 'chatter', 'squeal', 'dieSlime', 1.3, 1.5, { rats_devour: 'crunch' }), // (2026-12-02, its own blow: lean jaws)
-  // (2026-12-18, Phase 15b, its own blows: the jaw's snap, the rip of the elbow's hook, the flat hand's smack, the brushing swipe and the
-  // shoulder's thud, the palms' boom and the broken human wail; the palms' steps are heard on the stone first, the cry begins in a groan)
-  beast_in_the_cave: s('beast', 'snarl', 'yelp', 'dieBreath', 0.9, 1,
-    { cave_chop: 'snap', cave_pin: 'rip', cave_stumble: 'smack', cave_stumble_2: 'swipe', cave_stumble_3: 'thud', cave_echo: 'boom', cave_voice: 'wail' },
+  // a hundred at once: one blow, lean jaws
+  rat_swarm: own('rat_swarm', { call: ['.call', 'squeak'], alert: '.alert', hurt: '.hurt', die: '.die' }, 1.3, 1.5,
+    { rats_devour: '.devour' }),
+  // hands and feet on the stone in the dark: the palms are heard first, the broken voice begins in a groan
+  beast_in_the_cave: own('beast_in_the_cave', { call: '.call', alert: ['.alert', 'snarl'], hurt: '.hurt', die: ['.die', 'dieBreath'] }, 0.9, 1,
+    { cave_chop: ['.bite', 'snap'], cave_pin: ['.hands', 'rip'], cave_stumble: '.hands', cave_echo: '.palms', cave_voice: '.voice', cave_stumble_2: '.hands', cave_stumble_3: ['.palms', 'thud'] },
     { cave_echo: 'stepStone', cave_voice: 'groan' }),
-  // (2026-12-16, Phase 13a, its own blows: the horn's snap, the long arm's swipe, the three-beat maul's rip/slash/crunch, the six-limb
-  // rush's thud, the ice heave's grunt and the mountain howl; the ice shard cracks out of the crust first, the howl begins in a low growl)
-  gnoph_keh: s('beast', 'troll', 'growl', 'dieBig', 0.85, 0.95,
-    { gnoph_gore: 'snap', gnoph_sweep: 'swipe', gnoph_maul: 'rip', gnoph_maul_2: 'slash', gnoph_maul_3: 'crunch', gnoph_rush: 'thud', gnoph_ice: 'grunt', gnoph_howl: 'howl' },
-    { gnoph_ice: 'rattle', gnoph_howl: 'growl' }),
-  // (2026-12-18, Phase 15a, its own blows: the arm's scrape, the tamping boom, the joints' crack as it takes hold, the flat slap after, the grunt
-  // of the throw and the heel's thud; the paving scrapes as it is scooped, the tread rumbles before the knock)
-  ym_bhi: s('zombie', 'troll', 'groan', 'dieBig', 0.7, 0.8,
-    { bhi_check: 'swipe', bhi_tamp: 'boom', bhi_take: 'crunch', bhi_take_2: 'smack', bhi_cast: 'grunt', bhi_tread: 'thud' },
+  // horned, hairy, six-limbed: the ice cracks out of the crust first, the howl begins in a low growl
+  gnoph_keh: own('gnoph_keh', { call: '.call', alert: '.alert', hurt: ['.hurt', 'growl'], die: '.die' }, 0.85, 0.95,
+    { gnoph_gore: '.horn', gnoph_sweep: '.claw', gnoph_maul: ['.claw', 'rip'], gnoph_rush: '.feet', gnoph_ice: '.effort', gnoph_howl: ['.howl', 'howl'], gnoph_maul_2: '.claw', gnoph_maul_3: ['.feet', 'crunch'] },
+    { gnoph_ice: '.ice', gnoph_howl: 'growl' }),
+  // dead flesh walked by thought: the paving scrapes as it is scooped, the tread rumbles before the knock
+  ym_bhi: own('ym_bhi', { call: '.call', alert: '.alert', hurt: '.hurt', die: '.die' }, 0.7, 0.8,
+    { bhi_check: '.arm', bhi_tamp: '.tamp', bhi_take: '.grip', bhi_cast: '.effort', bhi_tread: ['.tamp', 'thud'], bhi_take_2: '.arm' },
     { bhi_cast: 'stepStone', bhi_tread: 'rumble' }),
-  // (2026-12-18, Phase 15b, its own blows: the bark's snap, the brow's grunt, the rolling thud of the run, the shoulder's scrape and the
-  // shuffle of the hind end, the stamp's boom and the broken bellow; the stamp rumbles before it lands, the bellow begins in a growl)
-  gyaa_yothn: s('beast', 'bellow', 'roar', 'dieBig', 0.6, 0.7,
-    { gyaa_nip: 'snap', gyaa_brow: 'grunt', gyaa_bolt: 'thud', gyaa_lean: 'swipe', gyaa_lean_2: 'stepDirt', gyaa_stamp: 'boom', gyaa_alarm: 'bellow' },
+  // a great beast with something of a man: the stamp rumbles before it lands
+  gyaa_yothn: own('gyaa_yothn', { call: ['.call', 'beast'], alert: ['.alert', 'bellow'], hurt: ['.hurt', 'roar'], die: '.die' }, 0.6, 0.7,
+    { gyaa_nip: '.bite', gyaa_brow: '.ram', gyaa_bolt: ['.ram', 'thud'], gyaa_lean: ['.ram', 'swipe'], gyaa_stamp: '.stamp', gyaa_alarm: ['.alarm', 'bellow'], gyaa_lean_2: ['.stamp', 'stepDirt'] },
     { gyaa_stamp: 'rumble', gyaa_alarm: 'growl' }),
-  // (2026-12-17, Phase 14a, its own blows: the low jaw snap, tail whip, corridor rush, 3-beat human-hand rend, sandstone sling and rushing
-  // desert hiss; the sandstone scrapes on floor grit first, the hiss begins in a dry reptilian rattle)
-  nameless_city_reptile: s('rattle', 'hiss', 'squeal', 'dieBreath', 0.7, 0.8,
-    { nameless_snap: 'snap', nameless_tail: 'whip', nameless_rush: 'thud', nameless_rend: 'rip', nameless_rend_2: 'slash', nameless_rend_3: 'crunch', nameless_shard: 'grunt', nameless_hiss: 'hiss' },
+  // dry and crawling, with the desert's wind in it: sandstone scrapes on the grit first, the gale begins in a rattle
+  nameless_city_reptile: own('nameless_city_reptile', { call: ['.call', 'rattle'], alert: ['.alert', 'hiss'], hurt: ['.hurt', 'squeal'], die: '.die' }, 0.7, 0.8,
+    { nameless_snap: '.bite', nameless_tail: '.tail', nameless_rush: ['.claw', 'thud'], nameless_rend: '.claw', nameless_shard: ['.effort', 'grunt'], nameless_hiss: ['.gale', 'hiss'], nameless_rend_2: '.claw', nameless_rend_3: ['.bite', 'crunch'] },
     { nameless_shard: 'stepDirt', nameless_hiss: 'rattle' }),
-  // (2026-12-22, Phase 18a: "The sly devils hadn't made a sound", so it has no cries; only its blows sound, by what they move: the sword's
-  // stab and swipe, the sucker's smack and the splat of its whole weight, the dart's puff, the wet slap of the tentacles laughing; the dart
-  // is heard clicked into its tube, the laugh begins with a smack on its own breast)
-  venusian_man_lizard: { pitch: [0.85, 0.95],
-    attacks: { eryx_thrust: 'stab', eryx_cut: 'swipe', eryx_tread: 'smack', eryx_tread_2: 'splat', eryx_dart: 'spit', eryx_mirth: 'slime' },
-    tells: { eryx_dart: 'click', eryx_mirth: 'smack' } },
-  // (2026-12-18, Phase 15a, its own blows: the nip's snap, the brow's thud, the scale rasp of the weave and the teeth's click on its return, the
-  // spat venom and the whispered fang; the venom is warned by a wet hiss, the fang by a gathering whine)
-  serpent_man: s('rattle', 'hiss', 'hiss', 'dieBreath', 0.9, 1,
-    { valusia_nip: 'snap', valusia_butt: 'thud', valusia_weave: 'swipe', valusia_weave_2: 'click', valusia_drop: 'spit', valusia_fix: 'whisper' },
-    { valusia_drop: 'hiss', valusia_fix: 'buzz' }),
-  child_of_yig: s('rattle', 'hiss', 'squeal', 'dieSlime', 1.1, 1.3, { brood_prick: 'snap' }), // (2026-12-18, Phase 15b: its one bite, after the rattle stops)
-  albino_penguin: s('penguin', 'raven', 'squeal', 'dieMid', 0.9, 1.1),
+  // "The sly devils hadn't made a sound": no cries; the suckers and tentacles are heard, and the dart clicked into its tube
+  venusian_man_lizard: own('venusian_man_lizard', {}, 0.85, 0.95,
+    { eryx_thrust: '.sword', eryx_cut: ['.sword', 'swipe'], eryx_tread: '.tread', eryx_dart: '.dart', eryx_mirth: ['.mirth', 'slime'], eryx_tread_2: ['.tread', 'splat'] },
+    { eryx_dart: 'click', eryx_mirth: '.tread' }),
+  // a whisper in a coil of scales: a hiss before the venom and before the fang
+  serpent_man: own('serpent_man', { call: '.call', alert: '.alert', hurt: '.hurt', die: ['.die', 'dieBreath'] }, 0.9, 1,
+    { valusia_nip: '.bite', valusia_butt: '.coil', valusia_weave: ['.coil', 'swipe'], valusia_drop: '.venom', valusia_fix: '.whisper', valusia_weave_2: '.bite' },
+    { valusia_drop: 'hiss', valusia_fix: 'hiss' }),
+  // one bite, after the rattle stops
+  child_of_yig: own('child_of_yig', { call: '.call', alert: '.alert', hurt: '.hurt', die: '.die' }, 1.1, 1.3,
+    { brood_prick: '.bite' }),
+  // huge, blind and squawking
+  albino_penguin: own('albino_penguin', { call: '.call', alert: '.alert', hurt: '.hurt', die: '.die' }, 0.9, 1.1),
   // The dream's beasts
-  // (2026-12-21, Phase 16a, its own blows: the jaws' snap, the pin's smack, the spring's gust, the rakes' swipe and rip and the kick's thud, the
-  // yowl and the stare's hiss; the yowl begins in a snarl, the stare in a growl)
-  cat_from_saturn: s('yowl', 'snarl', 'yelp', 'dieMid', 1.1, 1.25,
-    { saturn_bite: 'snap', saturn_pin: 'smack', saturn_spring: 'gust', saturn_rake: 'swipe', saturn_rake_2: 'rip', saturn_rake_3: 'thud', saturn_yowl: 'yowl', saturn_stare: 'hiss' },
+  // "the large and peculiar cats from Saturn": glass and claws in a cat's shape; a snarl before the yowl, a growl before the stare
+  cat_from_saturn: own('cat_from_saturn', { call: '.call', alert: '.alert', hurt: '.hurt', die: ['.die', 'dieMid'] }, 1.1, 1.25,
+    { saturn_bite: '.bite', saturn_pin: '.pounce', saturn_spring: ['.pounce', 'gust'], saturn_rake: '.claw', saturn_yowl: ['.yowl', 'yowl'], saturn_stare: '.stare', saturn_rake_2: '.claw', saturn_rake_3: '.pounce' },
     { saturn_yowl: 'snarl', saturn_stare: 'growl' }),
-  // (2026-12-21, Phase 16b, its own blows: the jaws' snap, the web's splat, the hop's thud, the gnawing's rip, flesh and crunch, the swipe
-  // that flings the muck and the croak itself, which is its call now; the muck is heard scooped up, the croak fills the throat first)
-  wamp: s('croak', 'snarl', 'squeal', 'dieBreath', 0.95, 1.1,
-    { wamp_snap: 'snap', wamp_slap: 'splat', wamp_hop: 'thud', wamp_gnaw: 'rip', wamp_gnaw_2: 'flesh', wamp_gnaw_3: 'crunch', wamp_muck: 'swipe', wamp_croak: 'croak' },
+  // red-footed, webbed, among the dead: the muck is heard scooped up, the croak fills the throat first
+  wamp: own('wamp', { call: '.call', alert: ['.alert', 'snarl'], hurt: '.hurt', die: '.die' }, 0.95, 1.1,
+    { wamp_snap: '.bite', wamp_slap: '.slap', wamp_hop: ['.slap', 'thud'], wamp_gnaw: ['.bite', 'rip'], wamp_muck: '.muck', wamp_croak: '.croak', wamp_gnaw_2: '.bite', wamp_gnaw_3: ['.bite', 'crunch'] },
     { wamp_muck: 'stepDirt', wamp_croak: 'gurgle' }),
-  // (2026-12-07, Phase 10, its own blows: the beak's snap, the beat of the wings as it flops down, the swipe of the webbed feet and the
-  // whip of the wing come round, the thud of the swoop, the splat of the retch and the shriek itself; the retch is heard rising in the
-  // gullet, the shriek begins as a crow's caw)
-  winged_hybrid: s('raven', 'shriek', 'yelp', 'dieBreath', 0.8, 0.9,
-    { festival_beak: 'snap', festival_flop: 'wings', festival_claw: 'swipe', festival_claw_2: 'whip', festival_swoop: 'thud', festival_retch: 'splat', festival_shriek: 'shriek' },
+  // "not altogether crows, nor moles, nor buzzards": the retch is heard rising, the shriek begins as a crow's
+  winged_hybrid: own('winged_hybrid', { call: '.call', alert: '.alert', hurt: '.hurt', die: '.die' }, 0.8, 0.9,
+    { festival_beak: '.beak', festival_flop: '.wing', festival_claw: '.talon', festival_swoop: ['.wing', 'thud'], festival_retch: '.retch', festival_shriek: '.shriek', festival_claw_2: ['.talon', '.wing'] },
     { festival_retch: 'gurgle', festival_shriek: 'raven' }),
-  // (2026-12-02, its own blows: the piping, a breath drawing the body in, the bubbles as one is drawn under; the piping begins as a chorus and
-  // the beckoning as a whisper)
-  moon_bog_wraith: s('wail', 'shriek', 'hiss', 'dieBreath', 0.85, 0.95,
-    { wraith_pipes: 'ghost', wraith_beckon: 'gust', wraith_drown: 'gurgle' },
+  // pipes over the bog: they begin as a chorus, the beckoning as a whisper
+  moon_bog_wraith: own('moon_bog_wraith', { call: '.call', alert: '.alert', hurt: '.hurt', die: '.die' }, 0.85, 0.95,
+    { wraith_pipes: '.pipes', wraith_beckon: '.beckon', wraith_drown: ['.drown', 'gurgle'] },
     { wraith_pipes: 'choral', wraith_beckon: 'whisper' }),
   // The greater
-  // (2026-12-11, Phase 11, its own blows: the nipper's snap, the seize's click of horn locking, the clatter's rattle and the clap's chop, the
-  // spore pod's puff and the buzz; the pod is heard as a wet hiss of the ridges first, the buzz as its drone rising)
-  mi_go: s('buzz', 'click', 'bat', 'dieBreath', 0.85, 0.95,
-    { migo_nipper: 'snap', migo_seize: 'click', migo_clatter: 'rattle', migo_clatter_2: 'chop', migo_spore: 'gust', migo_buzz: 'buzz' },
+  // the buzzing that apes speech, and horn on horn: the ridges hiss wet before the spores, the buzz rises first
+  mi_go: own('mi_go', { call: ['.call', 'buzz'], alert: '.alert', hurt: '.hurt', die: '.die' }, 0.85, 0.95,
+    { migo_nipper: '.nipper', migo_seize: ['.nipper', 'click'], migo_clatter: '.clatter', migo_spore: '.spore', migo_buzz: '.buzz', migo_clatter_2: '.clatter' },
     { migo_spore: 'hiss', migo_buzz: 'buzz' }),
-  // (2026-12-16, Phase 13a, its own blows: the crinoid whip, the radial wing flare, the gliding slash and lower-arm thud, the emitter's
-  // zap and the musical piping; the emitter clicks metallic first, the piping begins in a rising note)
-  elder_thing: s('penguin', 'click', 'bat', 'dieBreath', 0.55, 0.7,
-    { elder_whip: 'whip', elder_radiate: 'wings', elder_stride: 'swipe', elder_stride_2: 'thud', elder_disturb: 'zap', elder_pipe: 'penguin' },
-    { elder_disturb: 'click', elder_pipe: 'wail' }),
-  // (2026-12-17, Phase 13b, its own blows alongside the Elder variant's old shared map: erupting pseudopods, return whip, twin engulf, heavy slam,
-  // bursting eye-pustules, wet spit blister and "Tekeli-li!" piping; the spit gurgles in the temporary gullet first, the piping begins in a rising wail)
-  shoggoth: s('penguin', 'slime', 'gargle', 'dieSlime', 0.95, 1.1,
-    { tentacle_burst: 'slime', grab: 'slime', slam: 'slime', shog_lash: 'slime', shog_lash_2: 'whip', shog_engulf: 'gargle', shog_slam: 'thud', shog_pustules: 'splat', shog_slime: 'spit', shog_pipe: 'penguin' },
+  // a musical piping over a wide range: the emitter clicks before it burns
+  elder_thing: own('elder_thing', { call: '.call', alert: '.alert', hurt: '.hurt', die: 'dieBreath' }, 0.55, 0.7,
+    { elder_whip: ['.whip', 'whip'], elder_radiate: ['.wings', 'wings'], elder_stride: '.whip', elder_disturb: '.spark', elder_pipe: ['.pipe', 'penguin'], elder_stride_2: ['.whip', 'thud'] },
+    { elder_disturb: 'click', elder_pipe: '.effort' }),
+  // "Tekeli-li!" out of a mass that bubbles: the slime gurgles in its throat first, the piping begins as a wail
+  shoggoth: own('shoggoth', { call: '.call', alert: '.alert', hurt: '.hurt', die: '.die' }, 0.95, 1.1,
+    { shog_lash: '.lash', shog_engulf: '.engulf', shog_slam: ['.slam', 'thud'], shog_pustules: '.pustules', shog_slime: ['.pustules', 'spit'], shog_pipe: '.pipe', shog_lash_2: ['.lash', 'whip'], tentacle_burst: 'slime', grab: 'slime', slam: 'slime' },
     { shog_slime: 'gurgle', shog_pipe: 'wail' }),
-  // (2026-12-21, Phase 17a, decision 3: it gives no cry, for the tale gives the Great Old Ones "transmitted thought" for speech; only its
-  // blows sound, by what they move: the great arm's whip, the mantle's boom on the stone, the arms' slap, the lesser arms' swipe and slime,
-  // the arm gurgling down a joint of the paving and the thought's whisper; the arm is heard thinning, wet, and the thought begins in a pulse
-  // so low that it is felt before it is heard)
-  star_spawn: { pitch: [0.6, 0.75],
-    attacks: { spawn_lash: 'whip', spawn_fall: 'boom', spawn_seize: 'splat', spawn_coil: 'swipe', spawn_coil_2: 'slime', spawn_reach: 'gurgle', spawn_dream: 'whisper' },
-    tells: { spawn_reach: 'slime', spawn_dream: 'rumble' } },
-  // (2026-12-17, Phase 14a, its own blows: projector lightning zap and heavy ray, twin pincer sweeps, scissor clamp, close overload arc and
-  // three-eyed clicking study; the projector shutter clicks first, the mind-probe begins in rapid claw-chatter)
-  yithian: s('click', 'whisper', 'bat', 'dieBreath', 0.7, 0.85,
-    { yith_bolt: 'zap', yith_beam: 'boom', yith_nip: 'rip', yith_nip_2: 'slash', yith_clamp: 'snap', yith_arc: 'crunch', yith_probe: 'whisper' },
-    { yith_bolt: 'click', yith_beam: 'click', yith_probe: 'chatter' }),
-  // (2026-12-17, Phase 14b, standard & boss blows: whistling gale, unseen tentacle snare/lash, 5-pad stomp, whistling squall, alien pipe,
-  // whirlwinds and marching whistle rows; siphon pipes/squalls begin in a rising wind-whine)
-  flying_polyp: s(undefined, 'gust', 'slime', 'dieSlime', 0.7, 0.85,
-    { polyp_gust: 'gust', polyp_snare: 'slime', polyp_flail: 'whip', polyp_flail_2: 'swipe', polyp_stamp: 'thud', polyp_squall: 'bellow', polyp_pipe: 'wail', polyp_wind: 'gust', polyp_grip: 'slime', polyp_lash: 'whip', polyp_gale: 'gust', polyp_gale_burst: 'boom', polyp_burst: 'splat', polyp_whistle: 'wail' },
+  // "transmitted thought" for speech, so no cries: its bulk and its arms alone, the thought a pulse felt before it is heard
+  star_spawn: own('star_spawn', {}, 0.6, 0.75,
+    { spawn_lash: ['.arm', 'whip'], spawn_fall: '.fall', spawn_seize: ['.clasp', 'splat'], spawn_coil: '.arm', spawn_reach: ['.reach', 'gurgle'], spawn_dream: ['.dream', 'whisper'], spawn_coil_2: ['.clasp', 'slime'] },
+    { spawn_reach: '.clasp', spawn_dream: 'rumble' }),
+  // claws clicked and scraped for speech: the projector's shutter clicks first
+  yithian: own('yithian', { call: '.call', alert: '.alert', hurt: '.hurt', die: 'dieBreath' }, 0.7, 0.85,
+    { yith_bolt: '.bolt', yith_beam: '.beam', yith_nip: '.nip', yith_clamp: '.clamp', yith_arc: ['.bolt', 'zap'], yith_probe: 'whisper', yith_nip_2: '.nip' },
+    { yith_bolt: 'click', yith_beam: 'click', yith_probe: '.call' }),
+  // the whistling and the wind it makes: each blow is told by the air moving
+  flying_polyp: own('flying_polyp', { call: '.call', alert: ['.alert', 'gust'], hurt: '.hurt', die: '.die' }, 0.7, 0.85,
+    { polyp_gust: '.gust', polyp_snare: ['.snare', 'slime'], polyp_flail: ['.lash', 'whip'], polyp_stamp: '.stamp', polyp_squall: '.squall', polyp_pipe: '.pipe', polyp_flail_2: '.lash', polyp_wind: 'gust', polyp_grip: 'slime', polyp_lash: 'whip', polyp_gale: 'gust', polyp_gale_burst: 'boom', polyp_burst: 'splat', polyp_whistle: 'wail' },
     { polyp_gust: 'gust', polyp_squall: 'hiss', polyp_pipe: 'wail', polyp_gale: 'gust', polyp_whistle: 'wail' }),
-  // (2026-12-21, Phase 16b: "gugs have no voice", so it has no cries; only its blows sound, by what they move: the talons' swipe, the pounding's
-  // boom, the rip of the seizing and the crunch of the upright mouth, the stone's thud, the flesh of the working face; the stone is heard torn
-  // out of the ground, the face begins with a creak)
-  gug: { pitch: [0.55, 0.65],
-    attacks: { gug_talons: 'swipe', gug_fists: 'boom', gug_seize: 'rip', gug_jaws: 'crunch', gug_stone: 'thud', gug_grimace: 'flesh' },
-    tells: { gug_stone: 'rumble', gug_grimace: 'creak' } },
-  // (2026-12-21, Phase 16b, its own blows; known "only by dim rumour, from the rustling they make amongst mountains of bones and the slimy
-  // touch they have": it rattles through bones where it went about with a rumble and a dragon's roar, and its blows are slime, a boom, flesh, a
-  // smack, a splat, the spat slime and the thud as it goes under; the slime gurgles up first, the ridge begins in the bones' rattle)
-  dhole: s('rattle', 'rumble', 'slime', 'dieBig', 0.7, 0.85,
-    { dhole_maw: 'slime', dhole_length: 'boom', dhole_writhe: 'flesh', dhole_writhe_2: 'smack', dhole_writhe_3: 'splat', dhole_slime: 'spit', dhole_tunnel: 'thud' },
+  // "gugs have no voice": no cries; the hands, the upright mouth and the weight alone; the stone is heard torn out, the working face begins in a creak
+  gug: own('gug', {}, 0.55, 0.65,
+    { gug_talons: '.talons', gug_fists: '.fists', gug_seize: ['.grip', 'rip'], gug_stone: 'thud', gug_grimace: ['.jaws', 'flesh'], gug_jaws: ['.jaws', 'crunch'] },
+    { gug_stone: '.rock', gug_grimace: '.creak' }),
+  // "the rustling they make amongst mountains of bones and the slimy touch they have"; slime gurgles up first, the ridge begins in the bones' rattle
+  dhole: own('dhole', { call: '.call', alert: ['.alert', 'rumble'], hurt: '.hurt', die: '.die' }, 0.7, 0.85,
+    { dhole_maw: '.maw', dhole_length: '.fall', dhole_writhe: '.slap', dhole_slime: '.slime', dhole_tunnel: ['.fall', 'thud'], dhole_writhe_2: '.slap', dhole_writhe_3: ['.slap', 'splat'] },
     { dhole_slime: 'gurgle', dhole_tunnel: 'rattle' }),
-  // (2026-12-21, Phase 16b, its own blows; "tittering hilariously", "fly screaming": it titters where it croaked as a raven, and its blows are the
-  // teeth's snap, the wings' gust, the stoop's thud, the whip of the skim, the head's swipe, smack and crunch, the scream and the click of the
-  // rime; the scream begins in a titter, the rime in a beat of the wings)
-  shantak: s('cackle', 'shriek', 'bat', 'dieBig', 0.5, 0.6,
-    { shantak_bite: 'snap', shantak_buffet: 'gust', shantak_stoop: 'thud', shantak_skim: 'whip', shantak_toss: 'swipe', shantak_toss_2: 'smack', shantak_toss_3: 'crunch', shantak_scream: 'shriek', shantak_nitre: 'click' },
+  // horse-headed, scaled, tittering: the scream begins in the titter, the nitre in a beat of the wings
+  shantak: own('shantak', { call: '.call', alert: '.alert', hurt: '.hurt', die: '.die' }, 0.5, 0.6,
+    { shantak_bite: '.bite', shantak_buffet: '.wings', shantak_stoop: '.stoop', shantak_skim: ['.wings', 'whip'], shantak_toss: '.neck', shantak_scream: '.scream', shantak_nitre: '.nitre', shantak_toss_2: '.neck', shantak_toss_3: ['.neck', 'crunch'] },
     { shantak_scream: 'cackle', shantak_nitre: 'wings' }),
-  // (2026-12-18, Phase 15b, its own blows: the flick's wet whip, the fold's sucking slime, the crest's rush and the far end's plop, the spat
-  // bead and the tearing thread; the bead bubbles up first, the thread hisses as the lobe narrows)
-  formless_spawn: s('slime', 'gargle', 'slime', 'dieSlime', 0.6, 0.75,
-    { nkai_flick: 'whip', nkai_fold: 'slime', nkai_crest: 'splat', nkai_crest_2: 'smack', nkai_glob: 'spit', nkai_thread: 'rip' },
+  // black and viscous: the bead bubbles up first, the thread hisses as the lobe narrows
+  formless_spawn: own('formless_spawn', { call: '.call', alert: '.alert', hurt: '.hurt', die: '.die' }, 0.6, 0.75,
+    { nkai_flick: ['.flick', 'whip'], nkai_fold: '.fold', nkai_crest: ['.fold', 'splat'], nkai_glob: '.glob', nkai_thread: '.thread', nkai_crest_2: ['.fold', 'smack'] },
     { nkai_glob: 'gurgle', nkai_thread: 'hiss' }),
-  // (2026-12-22, Phase 18a, its own voice and blows: "from the twistings of these came clicking, twanging sounds in measured, deliberate
-  // rhythms": the red spikes click over, rattle as it sees you and chatter as it is struck; the claws' swipe, the clasp's snap, the raised
-  // length's bodyfall and the fan's whip, the lightning's zap and the mirror's charge; the spark is told by the spikes, the mirror by a click)
-  yekubian: s('click', 'rattle', 'chatter', 'dieSlime', 0.6, 0.7,
-    { yekub_rake: 'swipe', yekub_clasp: 'snap', yekub_topple: 'bodyfall', yekub_topple_2: 'whip', yekub_spark: 'zap', yekub_mirror: 'charge' },
+  // "clicking, twanging sounds in measured, deliberate rhythms": the spark is told by the spikes, the mirror by a click
+  yekubian: own('yekubian', { call: '.call', alert: '.alert', hurt: '.hurt', die: '.die' }, 0.6, 0.7,
+    { yekub_rake: '.claws', yekub_clasp: ['.claws', 'snap'], yekub_topple: ['.fall', 'bodyfall'], yekub_spark: '.spark', yekub_mirror: '.mirror', yekub_topple_2: ['.fall', 'whip'] },
     { yekub_spark: 'rattle', yekub_mirror: 'click' }),
-  being_from_beyond: s('wail', 'shriek', 'bat', 'dieSlime', 1.1, 1.3, { being_devour: 'slime', being_quiver: 'whip' }), // (2026-12-02, its own blows)
-  // (2026-12-08, Phase 11, its own blows, all invented: the maw's snap, the tentacles' whip, the hoof's thud and the rearing crash's boom,
-  // the charge, the retch's spit and the Goat's bray; the retch is heard as a wet heave in the throat, the bray as a growl drawn in first)
-  thousand_young: s('beast', 'troll', 'squeal', 'dieSlime', 0.75, 0.85,
-    { young_snap: 'snap', young_lash: 'whip', young_trample: 'thud', young_trample_2: 'boom', young_charge: 'charge', young_ichor: 'spit', young_bleat: 'bellow' },
+  // jellies out of another plane
+  being_from_beyond: own('being_from_beyond', { call: '.call', alert: '.alert', hurt: '.hurt', die: '.die' }, 1.1, 1.3,
+    { being_devour: '.devour', being_quiver: ['.quiver', 'whip'] }),
+  // hooves, ropes and mouths, and the Goat's bleat: a wet heave before the ichor, a growl drawn in before the bleat
+  thousand_young: own('thousand_young', { call: '.call', alert: '.alert', hurt: ['.hurt', 'squeal'], die: '.die' }, 0.75, 0.85,
+    { young_snap: '.bite', young_lash: ['.lash', 'whip'], young_trample: ['.hoof', 'thud'], young_charge: ['.hoof', 'charge'], young_ichor: '.ichor', young_bleat: '.bleat', young_trample_2: ['.hoof', 'boom'] },
     { young_ichor: 'gurgle', young_bleat: 'growl' }),
   // The named
   colour_out_of_space: s('choral', 'wail', 'bat', 'dieBreath', 1.4, 1.6),
@@ -352,34 +347,34 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
   ancient_ones: s('choral', 'chant', 'ancientsCloth', 'dieBreath', 0.48, 0.56), // (2026-12-24, Phase 20c: struck, there is cloth, and nobody cries out)
   shub_niggurath: s('whale', undefined, 'slime', 'dieSlime', 0.42, 0.5, { tentacle_burst: 'slime', shub_bleat: 'goatsWithin' }), // (2026-12-24, Phase 20b: the whale and the slime for the mass of her; the troll is gone, and her mouths' bleating, her hoofs and her young are her clips' (creatureFoley.ts))
   nyarlathotep: s('laugh', undefined, 'nyarLinen', 'nyarHowl', 0.5, 0.6, { nyar_howl: 'nyarHowl' }), // (2026-12-24, Phase 20e: the choir is gone, and the shriek: struck, there is linen; what is heard besides is his clips' (creatureFoley.ts), and his last form's cry is one howl with a hall full of people in it)
-  // Allies that have a voice
-  // (their own blows, 2026-12-24, Phase 21b: a tick of teeth, the claws' rip, soft feet and one long yowl; and the javelin's wood, its iron, his wet snap,
-  // the whistle of the throw, which is heard as he sights, and the meep, which is heard as his head goes up)
-  cats_of_ulthar: { ...s('yowl', undefined, 'yelp', 'dieMid', 1.05, 1.25),
-    attacks: { ulthar_bite: 'click', ulthar_throat: 'snarl', ulthar_cuff: 'swipe', ulthar_cuff_2: 'rip', ulthar_cuff_3: 'flesh', ulthar_spring: 'smack', ulthar_leap: 'thud', ulthar_clan: 'yowl' },
-    tells: { ulthar_cuff: 'hiss', ulthar_spring: 'growl', ulthar_leap: 'growl', ulthar_clan: 'yowl' } },
-  pickman: { ...s('chatter', undefined, 'yelp', 'dieMid', 0.65, 0.75),
-    attacks: { pickman_butt: 'chop', pickman_lever: 'clang', pickman_gnaw: 'stab', pickman_gnaw_2: 'rip', pickman_gnaw_3: 'snap', pickman_thrust: 'stab', pickman_javelin: 'whip', pickman_meep: 'chatter' },
-    tells: { pickman_javelin: 'whisper', pickman_meep: 'chatter' } },
-  // Allies that keep quiet (2026-12-24, Phase 21: their blows alone sound). Nodens: the hand's sweep, the palm's boom, the dolphins' smack, flesh and the
-  // shell's fall, the light's hum, the bellow itself and the thunder; the light is heard to gather, the thunder to roll before it. The tritons: the
-  // tail's slap, wet, wetter and wettest, the shell's stab, the dart's thud; the conch's two notes are heard before they strike, as the lines on them say.
-  nodens: { pitch: [0.7, 0.8],
-    attacks: { nodens_hand: 'swipe', nodens_palm: 'boom', nodens_dolphins: 'smack', nodens_dolphins_2: 'flesh', nodens_dolphins_3: 'crunch', nodens_ribbons: 'choral', nodens_bellow: 'bellow', nodens_thunder: 'thunder' },
-    tells: { nodens_ribbons: 'charge', nodens_thunder: 'rumble' } },
-  tritons: { pitch: [1.05, 1.2],
-    attacks: { triton_fluke: 'swipe', triton_conch: 'stab', triton_sport: 'smack', triton_sport_2: 'splat', triton_sport_3: 'boom', triton_dart: 'thud', triton_blast: 'gust', triton_tune: 'wail' },
-    tells: { triton_blast: 'whale', triton_tune: 'whale' } },
-  // (the priests' own, 2026-12-24, Phase 21c: the flame catching as his hand opens, and its hiss; the pillar's roar out of the ground, sung up; low
-  // fire all round; the air of four palms; and what carries them)
-  nasht_kaman_thah: { pitch: [0.92, 1.02],
-    attacks: { nasht_flame: 'hiss', nasht_pillar: 'rumble', nasht_ward: 'hiss', nasht_palms: 'gust', nasht_step: 'gust' },
-    tells: { nasht_flame: 'match', nasht_pillar: 'choral', nasht_ward: 'match' } },
-  // (the archivist's own, 2026-12-24, Phase 21d: "a kind of clicking and scraping", the race's speech: a click where a nipper raps, chatter before
-  // the remark of three; the book case a thin clang, much too light for its size; the machine's wheels clicking round, and the glint)
-  yithian_archivist: { pitch: [1.08, 1.22],
-    attacks: { archive_nip: 'click', archive_case: 'clang', archive_clack: 'click', archive_clack_2: 'clang', archive_clack_3: 'clang', archive_reach: 'swipe', archive_thought: 'zap' },
-    tells: { archive_clack: 'chatter', archive_reach: 'whisper', archive_thought: 'click' } },
+  // Allies
+  // cats, and the clan of them: a hiss or a growl before each spring
+  cats_of_ulthar: own('cats_of_ulthar', { call: '.call', alert: '.alert', hurt: '.hurt', die: '.die' }, 1.05, 1.25,
+    { ulthar_bite: '.bite', ulthar_throat: ['.bite', 'snarl'], ulthar_cuff: '.claw', ulthar_spring: '.pounce', ulthar_leap: ['.pounce', 'thud'], ulthar_clan: ['.clan', 'yowl'], ulthar_cuff_2: '.claw', ulthar_cuff_3: ['.claw', 'flesh'] },
+    { ulthar_cuff: 'hiss', ulthar_spring: 'growl', ulthar_leap: 'growl', ulthar_clan: '.call' }),
+  // a ghoul who was a man: he whispers before the javelin and meeps before he calls them
+  pickman: own('pickman', { call: '.call', alert: '.alert', hurt: '.hurt', die: '.die' }, 0.65, 0.75,
+    { pickman_butt: 'chop', pickman_lever: 'clang', pickman_gnaw: '.gnaw', pickman_thrust: '.javelin', pickman_javelin: ['.effort', 'whip'], pickman_meep: '.meep', pickman_gnaw_2: '.gnaw', pickman_gnaw_3: '.gnaw' },
+    { pickman_javelin: 'whisper', pickman_meep: '.call' }),
+  // silent for himself: the shell, the dolphins and the light are what is heard, each gathering first
+  nodens: own('nodens', {}, 0.7, 0.8,
+    { nodens_hand: '.hand', nodens_palm: ['.hand', 'boom'], nodens_dolphins: '.dolphins', nodens_ribbons: '.light', nodens_bellow: '.bellow', nodens_thunder: 'thunder', nodens_dolphins_2: '.dolphins', nodens_dolphins_3: '.dolphins' },
+    { nodens_ribbons: 'charge', nodens_thunder: 'rumble' }),
+  // silent but for their conchs, which are blown before each blast
+  tritons: own('tritons', {}, 1.05, 1.2,
+    { triton_fluke: '.fluke', triton_conch: 'stab', triton_sport: ['.fluke', 'smack'], triton_dart: ['.fluke', 'thud'], triton_blast: 'gust', triton_tune: ['.conch', 'wail'], triton_sport_2: ['.fluke', 'splat'], triton_sport_3: '.fluke' },
+    { triton_blast: '.conch', triton_tune: '.conch' }),
+  // silent: the flame is heard taking before it is thrown
+  nasht_kaman_thah: own('nasht_kaman_thah', {}, 0.92, 1.02,
+    { nasht_flame: '.flame', nasht_pillar: '.pillar', nasht_ward: ['.flame', 'hiss'], nasht_palms: 'gust', nasht_step: 'gust' },
+    { nasht_flame: 'match', nasht_pillar: 'choral', nasht_ward: 'match' }),
+  // silent: claws and metal cases among the stacks
+  yithian_archivist: own('yithian_archivist', { loop: 'yithian.loop' }, 1.08, 1.22,
+    { archive_nip: '.clack', archive_case: ['.case', 'clang'], archive_clack: ['.clack', 'click'], archive_reach: 'swipe', archive_thought: 'zap', archive_clack_2: '.clack', archive_clack_3: '.clack' },
+    { archive_clack: 'chatter', archive_reach: 'whisper', archive_thought: 'click' }),
+  // a light and no voice: its burning alone
+  algol_light_being: own('algol_light_being', {}, 1, 1,
+    { brother_burning: '.beam' }),
 };
 
 /** A creature's sounds, or undefined for one that keeps to its tier's voice (or is silent). */

@@ -801,3 +801,6 @@ New work adds its line here, not to CLAUDE.md.
   `_clips`, `_blows`, `_cries`, `_fall`) and the Serpent Man's, made anew, `serpent_man_eldritch*.py` (`_body` Tripo's cut and closed, `_tail` and `_skin`, `_lie` the tail laid along the
   ground on every frame, `_pieces` the cloth and the tongue, `_paint`, `_poses`, `_clips`, `_blows`, `_acts`, `_fall`); which way a hand faces as it works, for any biped,
   `tools/creatures/hands_facing.py`; that no eldritch form wears its base's body unchanged: `tests/modelOwnAssets.test.ts`.
+- 2026-12-25, the standard creatures' own sounds: who has what `data/creatureSounds.ts` (`own(...)`; a list is a draw), how many takes and how loud `data/creatureSets.ts`
+  (generated), which one is drawn `render/audio/soundPick.ts`, their calls, cries, efforts and the bodies heard near by `render/audio/creatureVoices.ts`, the files
+  `public/audio/foes`; what was asked for and the cutting `tools/creature_sounds.{json,py}`; `tests/creatureVoices.test.ts`, `tests/creatureSounds.test.ts`.

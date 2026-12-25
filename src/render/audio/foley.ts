@@ -19,9 +19,9 @@ import type { Entity } from '../../core/ecs';
 import type { V3 } from '../../core/geom';
 import type { Echo } from '../../data/acoustics';
 import { baseOf } from '../../data/bossMoves';
-import { ATTACK_SOUNDS, soundOf, type AttackSound } from '../../data/creatureSounds';
+import { ATTACK_SOUNDS, soundOf, type AttackSound, type SoundPick } from '../../data/creatureSounds';
 import { SALTS } from '../../data/salts';
-import { SAMPLE_SETS, type SampleSetId } from '../../data/samples';
+import { SAMPLE_SETS, setOf, type SampleSetId } from '../../data/samples';
 import { CLASS_GAIN, HAND_FRAMES, HANDS } from '../../data/foleySounds';
 import { STEP_VOICE } from '../../data/footSounds';
 import type { Sound } from '../../data/sounds';
@@ -42,6 +42,7 @@ import { dullness } from './cues';
 import { createStepGate, stepLength } from '../stridePhase';
 import { createStepMood, echoesOf, footFeel, footPan, settleAnew, settleGain, settleStep, stepGain, stepLevel, stepLife, stepLowpass } from './footing';
 import type { Sampler, SampleEcho, SampleLife } from './sampler';
+import { drawn, isOwn } from './soundPick';
 
 export type Surface = 'water' | 'stone' | 'road' | 'dirt';
 
@@ -49,6 +50,7 @@ export const STEPS: Record<Surface, SampleSetId> = { water: 'stepWater', stone: 
 const SWING_LEAD = 4; // frames before a blow lands that its whoosh is heard
 const TICK = 0.05; // seconds: a frame this soon after the body last moved is a frame between two simulation steps, drawn faster than 60 Hz (render/footfalls.ts TICKS_BETWEEN)
 const SWING_RANGE = 26; // metres a creature's swing carries
+const OWN_BLOW = 0.9; // the level of a creature's own recording in a blow (2026-12-25): they come at one loudness, so not its library blow's, which is set to a shared recording's
 const TELL_RANGE = 34; // ...and the sound that announces its blow from afar (2026-12-02)
 
 /** What the ground is at (x, y, z): the arena's flags are stone. */
@@ -85,7 +87,7 @@ export function attackSound(rosterId: string | undefined, move: string): AttackS
 }
 
 /** The sound that announces creature `rosterId`'s attack `move` as its wind-up begins (2026-12-02: a standard enemy's blow from afar is heard before it is seen, in time to turn to it). */
-export const tellSound = (rosterId: string | undefined, move: string): SampleSetId | undefined => (rosterId ? soundOf(rosterId)?.tells?.[move as AttackId] : undefined);
+export const tellSound = (rosterId: string | undefined, move: string): SoundPick | undefined => (rosterId ? soundOf(rosterId)?.tells?.[move as AttackId] : undefined);
 
 /** Whether a move running `frame` (at `was` the frame before, or a new move) has just reached `at`. */
 export const reached = (at: number, frame: number, was: number | null): boolean => frame >= at && (was === null || was < at);
@@ -171,6 +173,12 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
     if (surface !== 'water' && wetness.value > 0.3 && Math.random() < wetness.value) play('stepWater', STEP_VOICE.splash * wetness.value * stepGain('water') * settled, footPan(foot), 1.1 + 0.25 * Math.random(), stepLowpass('water')); // a stride on ground the rain has soaked splashes (round 34; round 83: fainter and duller)
   }
 
+  /** A shared recording's rate in a creature's blows: lower for a wider body. */
+  const bySize = (id: Entity): number => Math.max(0.55, Math.min(1.2, 1.25 - 0.25 * (g.ecs.c.body.get(id)?.radius ?? 0.5)));
+  /** One of a creature's sounds for a blow heard at `gain`: its own as it was made, a shared one at `pitch` and `level` (2026-12-25). */
+  const playOf = (pick: SoundPick, gain: number, pan: number, pitch: number, level: number): boolean =>
+    drawn(pick, Math.random).some((id) => sampler.play(setOf(id), { gain: gain * (isOwn(id) ? OWN_BLOW : level), pan, pitch: isOwn(id) ? 1 : pitch, lowpass: dullness(gain) }));
+
   function moves(place: (at: V3, range: number) => { gain: number; pan: number }, warn: (at: V3) => void): void {
     const { actor, transform, body } = g.ecs.c;
     for (const [id, a] of actor) {
@@ -199,7 +207,7 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
       const tell = !player && prev === null && a.frame < 8 ? tellSound(g.ecs.c.dread.get(id)?.id, a.move) : undefined; // a bone dug out, a meep before the glibber
       if (tell) {
         const { gain, pan } = place(transform.get(id)!.pos, TELL_RANGE);
-        if (gain > 0) play(tell, gain * 0.9, pan, Math.max(0.55, Math.min(1.2, 1.25 - 0.25 * (body.get(id)?.radius ?? 0.5))), dullness(gain));
+        if (gain > 0) playOf(tell, gain, pan, bySize(id), 0.9);
       }
       const strike = player ? undefined : strikeFrame(def);
       if (strike !== undefined && reached(strike, a.frame, prev)) {
@@ -207,8 +215,7 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
         const at = transform.get(id)?.pos;
         if (sound && at) {
           const { gain, pan } = place(at, SWING_RANGE);
-          const size = body.get(id)?.radius ?? 0.5;
-          if (gain > 0) play(sound.set, gain * sound.gain, pan, Math.max(0.55, Math.min(1.2, 1.25 - 0.25 * size)) * (sound.pitch ?? 1), dullness(gain));
+          if (gain > 0) playOf(sound.set, gain, pan, bySize(id) * (sound.pitch ?? 1), sound.gain);
         }
       }
       if (!def.hit || !reached(Math.max(0, def.hit.window[0] - SWING_LEAD), a.frame, prev)) continue;

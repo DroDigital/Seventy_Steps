@@ -7400,3 +7400,26 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
 - Both keep their base's moves, frames and power; only how they are struck is keyed anew. Their hurt shapes are baked from the new bodies.
 - Both are drawn in play once merged: a second body takes its approval from its first ("Every model approved", above), and both first bodies are approved. The
   author sees them on the pull request. Sheets: `docs/creature_models/{deep_one,serpent_man}.md`, "Its eldritch form".
+
+## 2026-12-25: The standard creatures' own sounds (asked for)
+
+- Asked for: "significantly improve the sound design of all non-boss entities", with ElevenLabs sound effects v3 at 50% prompt influence, the loop and the length left to
+  judgment; then "you can keep some of the stock sounds", the ones that do not fit replaced, two retries at most for a sound, "more variety to each enemy".
+- **What was made**: 855 takes of 450 sounds for 57 creatures, allies and small lives, kept out of about a thousand. Each was asked for from what its tale says of it.
+  Bosses are untouched, and so are the blows only a boss's form of a standard creature strikes.
+- **Nobody has listened to them.** They were chosen by measure: how near a sound model (CLAP) places a take to the words it was asked for, whether it hears speech in it,
+  and the take's level, hiss, rumble and length. A take that scores well may still sound wrong: the ear that decides is the author's.
+- **What of the old stayed**: a shared recording is kept beside a creature's own where it scored at least 0.2 against that creature's own words and no more than 0.07 under
+  its new takes. The rest are gone from that creature, though not from the game.
+- **Two blows of one creature that share a recording** (a claw's sweep and its worrying) differ by the shared one kept beside it. `tests/foeMovesets.test.ts` holds a
+  creature's opening attacks apart still, by what each is drawn from.
+- **Bodies heard near by** were not asked for in so many words ("loop on/off" was): a creature was silent between its calls, so one beside you could not be heard. Most
+  have one; not the night-gaunt, silent in its tale, nor the small lives. `CREATURE_VOICE.loop.most` at 0
+  (`data/playTuning.ts`) silences them all.
+- **Silent in the tales, silent still**: the night-gaunt, the gug, the beings of Ib, the star-spawn and the lizard-men of Venus give no cry; what they have is their
+  blows and, but for the first, their bodies. The Martense brood go about without a call, and cry out only once they have been met.
+- **Loudness**: the takes come at one level and are set to where the shared sounds for the same thing were heard, so the mix is as it was.
+- **Loaded as they are needed**: the folder is 19 MB; only the kinds about are fetched, and let go 80 seconds after the last is gone. The demo ships only its own creatures'.
+- **Left undone**: the account's daily limit refused the last retries, seven dying cries. The elder thing's and the Yithian's have no take of their own (a shared
+  one stands for them); the hybrid mummy's is weak, as are the man of Leng's hooves. The being of light's hum was made twice and not kept.
+- A new dependency: none in the game. The cutter needs `av`, `numpy` and `scipy`, as the other sound tools do.

@@ -10,3 +10,6 @@ sounds may also be sound effects made with the author's ElevenLabs connection wh
 `public/audio/sfx` and treated as the rest, each credited in `public/audio/CREDITS.md` with its prompt and date (Wilbur Whateley's
 five; since 2026-12-24 the great bodies' weight and motion, seventy files of thirty-one kinds, docs/BOSS_WEIGHT.md). The plan they were
 made on (Starter) grants commercial use; that it still does is the author's to confirm before a release.
+
+Since 2026-12-25 (asked for) every standard creature and small life has sounds of its own made the same way, in `public/audio/foes`, each credited in
+`public/audio/foes/CREDITS.md` with its prompt and date.

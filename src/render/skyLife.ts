@@ -39,7 +39,7 @@ export interface SkyLife {
 
 const between = ([lo, hi]: readonly [number, number]): number => lo + (hi - lo) * Math.random();
 
-export function createSkyLife(scene: THREE.Scene, g: Game, fauna: Fauna, sheet: { atlas: SpriteAtlas; texture: THREE.Texture; reviewed?: { manifest: ReviewedManifest; textures: THREE.Texture[] } }, cry: (voice: VoiceId, at: V3) => void): SkyLife {
+export function createSkyLife(scene: THREE.Scene, g: Game, fauna: Fauna, sheet: { atlas: SpriteAtlas; texture: THREE.Texture; reviewed?: { manifest: ReviewedManifest; textures: THREE.Texture[] } }, cry: (voice: VoiceId, at: V3, who?: string) => void): SkyLife {
   const fog = { value: 1 }; // a shape against the night sky is dark, not fogged pale (FAUNA.fog)
   const batches = [spriteBatch(scene, sheet.texture, CAPACITY), ...(sheet.reviewed?.textures.map((texture) => spriteBatch(scene, texture, CAPACITY, true)) ?? [])];
   for (const batch of batches) batch.mesh.material.uniforms.uFogAmount = fog;
@@ -51,7 +51,7 @@ export function createSkyLife(scene: THREE.Scene, g: Game, fauna: Fauna, sheet: 
 
   const next = new Map<SkyVisitor, number>(); // when each comes next
   const shapes: Shape[] = [];
-  const cries: { when: number; voice: VoiceId; at: V3 }[] = [];
+  const cries: { when: number; voice: VoiceId; at: V3; who?: string }[] = [];
   let last = -1;
 
   /** One visitor's pass: out of the dark on one side, nearest at the middle, into it on the other. */
@@ -71,7 +71,7 @@ export function createSkyLife(scene: THREE.Scene, g: Game, fauna: Fauna, sheet: 
       const [lag, off] = [i * 1.4, (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 5];
       shapes.push({ x: start.x + dz * off, y: start.y + (Math.random() - 0.5) * 4, z: start.z - dx * off, frames: frames ?? [], reviewed: art, yaw, vx: dx * v.speed, vz: dz * v.speed, t: -lag, size: v.size ?? 3, phase: Math.random() * 10 });
     }
-    if (v.cry) cries.push({ when: time + FAUNA.pass / 2, voice: v.cry, at: mid });
+    if (v.cry) cries.push({ when: time + FAUNA.pass / 2, voice: v.cry, at: mid, who: v.flock ?? v.shape });
   };
 
   const m4 = new THREE.Matrix4();
@@ -93,7 +93,7 @@ export function createSkyLife(scene: THREE.Scene, g: Game, fauna: Fauna, sheet: 
       }
       for (let i = cries.length - 1; i >= 0; i--) {
         if (time < cries[i].when) continue;
-        cry(cries[i].voice, cries[i].at);
+        cry(cries[i].voice, cries[i].at, cries[i].who);
         cries.splice(i, 1);
       }
       fog.value = worldUniforms.uFogAmount.value * FAUNA.fog;

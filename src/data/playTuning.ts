@@ -40,6 +40,24 @@ export const AUDIO = {
   whisper: { from: 0.6, every: [22, 9] as readonly [number, number], gain: [0.22, 0.45] as readonly [number, number] }, // a failing mind hears a whisper at one ear (round 22): from this stress on, every so many seconds (the slow end at that stress, the quick at madness), this loud; nothing else is added to the sound
 };
 
+/** What the creatures' throats and bodies give out (2026-12-25: render/audio/creatureVoices.ts). Frames where it says so, else seconds. */
+export const CREATURE_VOICE = {
+  throat: 0.045, // how far one body's voice is higher or lower than its kind's, as a share of the rate
+  hurt: { chance: 0.75, gap: 48, gain: 0.85 }, // struck, it cries this often, and not within so many frames of its last cry
+  effort: { lead: 10, chance: 0.5, gap: 90, gain: 0.8 }, // it strikes with a cry this often, so many frames before the blow lands
+  loop: {
+    most: 4, // bodies heard at once: the nearest...
+    alike: 2, // ...and no more than these of one kind
+    range: [11, 28] as readonly [number, number], // metres one carries: the least, and the most
+    wider: 9, // metres more for each metre of its girth
+    roused: { gain: 1.35, rate: 1.05 }, // hunting: louder and quicker
+    follow: 0.12, // a time constant: how quickly its level and place are followed
+    fade: 0.2, // a time constant: how it is let go
+  },
+  look: 1, // the kinds that are about are looked over this often, to fetch their recordings...
+  forget: 80, // ...which are let go when none of the kind has been about for so long
+} as const;
+
 /** The title's theme (render/audio/music.ts; playtest rounds 5 and 6). Times in seconds. */
 export const THEME = {
   from: 3.3, // where the track first swells: its first three seconds are a near-silent lead-in (the first hit lands at 3.85)

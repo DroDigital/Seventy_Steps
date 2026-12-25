@@ -3,7 +3,8 @@
  *   - the fonts the interface loads, with their licence texts (public/fonts), and the title's theme;
  *   - the wagon and its horse (public/mounts);
  *   - the realm and boss tracks the demo keeps, named as the game names them (KEEP.realmTracks, KEEP.bossTracks);
- *   - every recorded sound (public/audio) but the motor car's (FULL_SOUNDS): the sample sets name them whole, and none of them is the story's;
+ *   - every recorded sound (public/audio) but the motor car's (FULL_SOUNDS): the sample sets name them whole, and none of them is the story's; of the
+ *     creatures' own (public/audio/foes) only those of the creatures it keeps, and the small lives';
  *   - the voice clips of the speakers the demo keeps whose words its bundle holds (a clip is `clipOf(speaker, words)`,
  *     src/data/speech.ts), and the voice index cut down to them;
  *   - the creature art the demo's own atlases hold (tools/demo/art, made by tools/demo/pack_art.py);
@@ -19,6 +20,7 @@ import { join } from 'node:path';
 import { KEEP } from '../../src/data/demoContent.ts';
 import { assetOwner } from '../../src/data/modelAssets.ts';
 import { clipOf } from '../../src/data/speech.ts';
+import { hasVoice } from './rules/keep.ts';
 
 /** The fonts the interface loads (src/ui/fonts.ts), and the licence texts that go with them. */
 const FONTS = [
@@ -81,6 +83,7 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
     ...KEEP.realmTracks.map((id) => `music/realms/${dashed(id)}.mp3`),
     ...KEEP.bossTracks.map((id) => `music/bosses/${dashed(id)}.mp3`),
     ...listed(join(pub, 'audio', 'sfx'), /\.mp3$/).filter((f) => !FULL_SOUNDS.test(f)).map((f) => `audio/sfx/${f}`),
+    ...listed(join(pub, 'audio', 'foes'), /^[a-z_]+$/).filter(hasVoice).flatMap((who) => listed(join(pub, 'audio', 'foes', who), /\.mp3$/).map((f) => `audio/foes/${who}/${f}`)),
     ...listed(join(pub, 'audio', 'amb'), /\.mp3$/).filter((f) => !FULL_SOUNDS.test(f)).map((f) => `audio/amb/${f}`),
     ...voiceIndex.map((clip) => `voice/${clip}.mp3`),
     'voice/index.json',

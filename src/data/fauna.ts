@@ -23,19 +23,20 @@ export interface Critter {
   speed: number; // m/s at its quickest: in flight, at a run
   reach: number; // metres about its haunt it keeps to (a bat's loops, a rat's runs, a firefly's drift)
   startle: number; // metres: the investigator this near sends it off (twice as far at a run); 0: it never minds them
-  cry?: VoiceId; // what it says as it goes
+  cry?: VoiceId; // what it says as it goes (its own recording if it has one: data/creatureSets.ts, by its name)
+  idle?: number; // seconds between its cries, on the average, as it goes about undisturbed near the investigator (2026-12-25; none: it cries only as it is sent off)
   glow?: boolean; // a light of its own (drawn as a glow, not a sprite)
 }
 
 export const CRITTERS: Readonly<Record<CritterId, Critter>> = {
   // Drawn larger than life, as the creatures are, or the dark and the fog would swallow them.
-  crow: { habit: 'perch', size: 0.8, speed: 7, reach: 0, startle: 8, cry: 'caw' },
-  gull: { habit: 'perch', size: 0.85, speed: 6, reach: 0, startle: 7, cry: 'squawk' },
+  crow: { habit: 'perch', size: 0.8, speed: 7, reach: 0, startle: 8, cry: 'caw', idle: 45 },
+  gull: { habit: 'perch', size: 0.85, speed: 6, reach: 0, startle: 7, cry: 'squawk', idle: 35 },
   whippoorwill: { habit: 'perch', size: 0.65, speed: 6, reach: 0, startle: 6, cry: 'flutter' },
-  bat: { habit: 'flit', size: 0.7, speed: 5, reach: 4.5, startle: 0 },
-  rat: { habit: 'scurry', size: 0.55, speed: 4, reach: 3.5, startle: 4.5, cry: 'scurry' },
+  bat: { habit: 'flit', size: 0.7, speed: 5, reach: 4.5, startle: 0, cry: 'flutter', idle: 9 },
+  rat: { habit: 'scurry', size: 0.55, speed: 4, reach: 3.5, startle: 4.5, cry: 'scurry', idle: 18 },
   moth: { habit: 'orbit', size: 0.34, speed: 2, reach: 0.6, startle: 0 },
-  cat: { habit: 'prowl', size: 0.8, speed: 3, reach: 4, startle: 3.5, cry: 'meow' },
+  cat: { habit: 'prowl', size: 0.8, speed: 3, reach: 4, startle: 3.5, cry: 'meow', idle: 50 },
   firefly: { habit: 'drift', size: 0.1, speed: 0.5, reach: 4, startle: 0, glow: true },
 };
 
