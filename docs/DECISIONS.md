@@ -7834,3 +7834,11 @@ Asked for: "continue with the rebalance".
   the eight hurts of the Haunter's foetor weigh one blow of its own together (they were held to the storm's 40); Azathoth's health is read from its data.
 - **What it came to** (47 fights, a dozen a figure): one who never dodges wins 0.2% of them at the standing and 4% with everything bought (93% and 100% before); one still learning 43% and 73%
   (96% and 100%); one who knows the fight 96% and 99%, in a median of 161 s and 136 s (74 s and 28 s).
+
+## 2026-12-25, a dungeon cut short in its building leaves nothing behind (a review's finding; asked: "fix all")
+
+- A dungeon is built a step at a time and cancelled if its chunks go first (`worldScene.ts`). Its boss hall's roofs were put on `vaultView`'s list 7 to 15 steps before the last, and are let go of as their
+  meshes leave the scene: those of one cut short there never entered it, and were walked every frame for the rest of the session.
+- **The same was so of its standing water**, found while mending it: laid up to 150 steps early, and let go as its geometry is. The mist thinned over water that was not there, and the mirror was drawn for it.
+- Both are told of now as the dungeon is handed over (`dungeonJob`), after the last step it can be cut short at. The other lists kept of what stands were looked through: they are weak, or told at the end already.
+- `tests/siteCancel.test.ts` stops five dungeons after each of their steps; it fails on the code as it was. `roofsStanding` (`vaultView.ts`) is there for it.
