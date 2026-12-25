@@ -1,15 +1,16 @@
 /**
  * The menus' showcase (2026-12-23, asked for: every menu made to look better): a thing of the game, a weapon, a relic, the investigator
  * himself, stood before a dark ground in a light of its own (a warm key from the upper left, a cool sky, a violet edge from behind) and
- * turned slowly, for the pictures beside the Elder Sign's, the merchants' and the journal's lists (ui/leafArt.ts). It has a small
- * renderer of its own, made the first time a thing is shown, so nothing of the game's pipeline, its grade, its night or its fog is in
- * it, and draws at the size of the game's own pixels. Where there is no second WebGL context to be had it says so (`paint` is false)
- * and the menus draw the thing's sign instead. Render only.
+ * turned slowly, for the pictures beside the Elder Sign's, the merchants' and the journal's lists (ui/leafArt.ts). It is drawn by the
+ * menus' own small renderer (render/showRenderer.ts), so nothing of the game's pipeline, its grade, its night or its fog is in it, and drawn
+ * finer than it is shown, so its edges are smooth. Where there is no second WebGL context to be had it says so (`paint` is false) and the menus draw the
+ * thing's sign instead. Render only.
  */
 
 import * as THREE from 'three';
 import { PLAYER_EYES_FRAG } from './shaders/figureSkin';
 import { SKIN_BLEND } from './shaders/skin';
+import { showRenderer } from './showRenderer';
 import { UV_PER_TEXTURE } from './textures';
 
 /** How a thing is shown: `lie` for what is long (its -y is laid up to the right), `stand` for what stands on its foot; turned right round, or swayed about the side it is best seen from. */
@@ -268,31 +269,18 @@ function place(x: Exhibit, w: number, h: number, angle: number): void {
   camera.lookAt(0, 0, 0);
 }
 
-let renderer: THREE.WebGLRenderer | null | undefined;
-
-/** The showcase's renderer, or null where a second context is not to be had. */
-function theRenderer(): THREE.WebGLRenderer | null {
-  if (renderer !== undefined) return renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' });
-    renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-    renderer.setPixelRatio(1);
-    renderer.setClearColor(0x000000, 0);
-    renderer.domElement.addEventListener('webglcontextlost', (e) => e.preventDefault());
-  } catch {
-    renderer = null;
-  }
-  return renderer;
-}
+const FINE = 2; // it is drawn so many times finer than it is shown...
+const LARGE = 1.4e6; // ...but a picture of more pixels than this: a screen it takes that many of has small ones
 
 /** Whether the menus can show things in the round here. */
-export const canShow = (): boolean => theRenderer() !== null;
+export const canShow = (): boolean => showRenderer() !== null;
 
 /** Draws a thing into a canvas, `w` by `h` of its pixels; false where it cannot be. */
 export function paint(ctx: CanvasRenderingContext2D, x: Exhibit, w: number, h: number, angle: number, time: number, lit?: THREE.Vector4): boolean {
-  const r = theRenderer();
+  const r = showRenderer();
   if (!r) return false;
-  if (r.domElement.width !== w || r.domElement.height !== h) r.setSize(w, h, false);
+  const fine = w * h > LARGE ? 1 : FINE;
+  if (r.domElement.width !== w * fine || r.domElement.height !== h * fine) r.setSize(w * fine, h * fine, false);
   x.tick?.(time);
   place(x, w, h, angle);
   x.scene.updateMatrixWorld(true);
@@ -300,6 +288,8 @@ export function paint(ctx: CanvasRenderingContext2D, x: Exhibit, w: number, h: n
   else lamp.w = 0;
   r.render(x.scene, x.camera);
   ctx.clearRect(0, 0, w, h);
-  ctx.drawImage(r.domElement, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(r.domElement, 0, 0, w, h);
   return true;
 }

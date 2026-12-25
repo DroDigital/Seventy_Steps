@@ -1,8 +1,9 @@
 /**
  * The pictures of the menus (2026-12-23, asked for: every menu made to look better): what a line is about, shown on the leaf beside the list
  * as the thing itself. A weapon, a relic, a flask turning slowly in the light (render/showpieces.ts), the investigator with the weapon in
- * hand, a creature as it walks (beastView.ts), a view of a realm (plates.ts), or one of the interface's own signs large in its own light.
- * A thing in the round is turned with the mouse. The same things stand small and still beside their names in the lists (`icon`).
+ * hand, a creature as it stands, walks and strikes (beastView.ts), a view of a realm (plates.ts), or one of the interface's own signs large in
+ * its own light. What is in the round is turned with the mouse, and is as sharp as the screen. The same things stand small and still beside their
+ * names in the lists (`icon`).
  * Under reduced motion each is a still picture. Where the computer gives the menus no 3D context, the drawn glyphs stand in.
  */
 
@@ -11,6 +12,7 @@ import { KEEPSAKES } from '../data/keepsakes';
 import type { RelicId } from '../data/relics';
 import { RELICS } from '../data/relics';
 import { WEAPONS, type WeaponId } from '../data/weapons';
+import { modelled } from '../render/beastStage';
 import { canShow, paint } from '../render/showcase';
 import type { Exhibit } from '../render/showcase';
 import { isShown, person, showpiece, standing, type ShowId, type Who } from '../render/showpieces';
@@ -20,6 +22,7 @@ import { reducedMotion } from './menuFx';
 import { box, el } from './menuParts';
 import { relicGlyph } from './relicGlyphs';
 import { SIGNS, type SignName } from './signs';
+import { sharpness } from './uiScale';
 import { weaponGlyph } from './weaponGlyphs';
 
 export type LeafArt =
@@ -37,20 +40,14 @@ export const sign = (name: SignName): LeafArt => ({ kind: 'sign', sign: name });
 /** The same picture, by its words: a leaf keeps what it shows while the list moves among lines about one thing. */
 const keyOf = (a: LeafArt): string => (a.kind === 'made' ? `made|${a.key}` : Object.values(a).join('|'));
 
-const TEXEL = 2; // layout pixels to one of a picture in the round: about the game's own
 const FPS = 30;
 const [LAP, SWAY, SWING] = [14, 9, 0.62]; // a slow turn (s), or a sway to and fro (s, radians)
 
-/** A drawn glyph in place of a thing in the round. */
-function glyphFor(id: string, size: number): Element | null {
-  if (id in WEAPONS) return weaponGlyph(id as WeaponId, size);
-  if (id in RELICS) {
-    const g = relicGlyph(id as RelicId);
-    g.setAttribute('width', String(size));
-    g.setAttribute('height', String(size));
-    return g;
-  }
-  return id in KEEPSAKES ? keepsakeGlyph(id as KeepsakeId, size) : null;
+/** A thing's drawn sign, `size` pixels to its side, in place of the thing in the round. */
+function glyphFor(id: string, size: number): SVGSVGElement | null {
+  const g = id in WEAPONS ? weaponGlyph(id as WeaponId) : id in RELICS ? relicGlyph(id as RelicId) : id in KEEPSAKES ? keepsakeGlyph(id as KeepsakeId) : null;
+  if (g) Object.assign(g.style, { width: `${size}px`, height: `${size}px`, margin: '0' }); // (they are made to stand before a name)
+  return g;
 }
 
 const SIGN_OF: Readonly<Partial<Record<string, SignName>>> = { gun: 'revolver', laudanum: 'laudanum', reagent: 'reagent', vial: 'reagent', rounds: 'rounds', oil: 'oil', copper: 'oil', verdigris: 'oil', potash: 'oil', star_stone: 'stone', shard: 'shard', echo: 'echo' };
@@ -63,8 +60,8 @@ function shade(ctx: CanvasRenderingContext2D, w: number, h: number): void {
   ctx.globalCompositeOperation = 'source-over';
 }
 
-/** What moves in a leaf's picture, frame by frame, until the leaf is gone. */
-export function run(canvas: HTMLCanvasElement, draw: (ctx: CanvasRenderingContext2D, w: number, h: number, seconds: number) => boolean, texel: number, still: () => boolean): () => void {
+/** What moves in a leaf's picture, frame by frame, until the leaf is gone; `w` and `h` are the screen's own pixels. */
+export function run(canvas: HTMLCanvasElement, draw: (ctx: CanvasRenderingContext2D, w: number, h: number, seconds: number) => boolean, still: () => boolean): () => void {
   const ctx = canvas.getContext('2d')!;
   const begun = performance.now();
   let [last, done] = [-1e9, false];
@@ -72,7 +69,7 @@ export function run(canvas: HTMLCanvasElement, draw: (ctx: CanvasRenderingContex
     if (!canvas.isConnected) return;
     requestAnimationFrame(frame);
     if ((done && still()) || now - last < 1000 / FPS - 4) return;
-    const [w, h] = [Math.round(canvas.clientWidth / texel), Math.round(canvas.clientHeight / texel)];
+    const [w, h] = [Math.round(canvas.clientWidth * sharpness()), Math.round(canvas.clientHeight * sharpness())];
     if (w < 8 || h < 8) return;
     last = now;
     if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
@@ -83,18 +80,12 @@ export function run(canvas: HTMLCanvasElement, draw: (ctx: CanvasRenderingContex
   return () => void (done = false);
 }
 
-/** A thing or a person in the round, turned by the mouse. */
-function round(host: HTMLElement, a: Extract<LeafArt, { kind: 'item' | 'figure' | 'person' }>): HTMLElement {
+/** What is in the round, turned by the mouse: `draw` is given how far it has been turned by hand, in radians. */
+function turning(host: HTMLElement, draw: (ctx: CanvasRenderingContext2D, w: number, h: number, t: number, turned: number) => boolean): HTMLElement {
   const canvas = box(host, '', '', 'canvas');
   host.classList.add('turns');
   let [turned, held] = [0, false];
-  const [x, lit] = a.kind === 'item' ? [showpiece(a.id), undefined] : a.kind === 'person' ? [person(a.id), undefined] : ((s) => [s.x, s.lit] as const)(standing(a.who ?? 'investigator', a.weapon, a.frame));
-  const again = run(canvas, (ctx, w, h, t) => {
-    const own = x.pose.spin === 'round' ? (t / LAP) * Math.PI * 2 : Math.sin((t / SWAY) * Math.PI * 2) * (a.kind === 'item' ? SWING : SWING * 0.55);
-    const drawn = paint(ctx, x, w, h, turned + own, t, lit);
-    if (drawn && a.kind !== 'person' && a.dark) shade(ctx, w, h);
-    return drawn;
-  }, TEXEL, () => reducedMotion() && !held);
+  const again = run(canvas, (ctx, w, h, t) => draw(ctx, w, h, t, turned), () => reducedMotion() && !held);
   host.onpointerdown = (e) => {
     e.preventDefault(); // (the chosen line keeps the focus)
     held = true;
@@ -109,6 +100,17 @@ function round(host: HTMLElement, a: Extract<LeafArt, { kind: 'item' | 'figure' 
   return canvas;
 }
 
+/** A thing or a person in the round. */
+function round(host: HTMLElement, a: Extract<LeafArt, { kind: 'item' | 'figure' | 'person' }>): HTMLElement {
+  const [x, lit] = a.kind === 'item' ? [showpiece(a.id), undefined] : a.kind === 'person' ? [person(a.id), undefined] : ((s) => [s.x, s.lit] as const)(standing(a.who ?? 'investigator', a.weapon, a.frame));
+  return turning(host, (ctx, w, h, t, turned) => {
+    const own = x.pose.spin === 'round' ? (t / LAP) * Math.PI * 2 : Math.sin((t / SWAY) * Math.PI * 2) * (a.kind === 'item' ? SWING : SWING * 0.55);
+    const drawn = paint(ctx, x, w, h, turned + own, t, lit);
+    if (drawn && a.kind !== 'person' && a.dark) shade(ctx, w, h);
+    return drawn;
+  });
+}
+
 function build(host: HTMLElement, a: LeafArt): HTMLElement {
   switch (a.kind) {
     case 'plate': {
@@ -119,17 +121,22 @@ function build(host: HTMLElement, a: LeafArt): HTMLElement {
     case 'sign': return box(host, a.won ? 'sigil won' : 'sigil', SIGNS[a.sign]);
     case 'made': return a.make(host);
     case 'beast': {
-      const canvas = box(host, '', '', 'canvas');
-      run(canvas, (ctx, w, h, t) => {
-        const drawn = paintBeast(ctx, a.key, w, h, t, !a.dark);
+      let seen = false;
+      const draw = (ctx: CanvasRenderingContext2D, w: number, h: number, time: number, turned = 0): boolean => {
+        const drawn = paintBeast(ctx, a.key, w, h, { time, turned, still: reducedMotion(), casts: !a.dark });
         if (drawn && a.dark) shade(ctx, w, h);
+        if (drawn && !seen && !reducedMotion()) ctx.canvas.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); // (it had to be read first)
+        seen ||= drawn;
         return drawn;
-      }, 1, reducedMotion);
+      };
+      if (modelled(a.key)) return turning(host, draw);
+      const canvas = box(host, '', '', 'canvas');
+      run(canvas, draw, reducedMotion);
       return canvas;
     }
     default: {
       if (canShow()) return round(host, a);
-      const g = a.kind === 'item' ? glyphFor(a.id, 150) : a.kind === 'person' ? null : weaponGlyph(a.weapon, 150);
+      const g = a.kind === 'person' ? null : glyphFor(a.kind === 'item' ? a.id : a.weapon, 150);
       if (!g) return box(host, 'sigil', SIGNS[a.kind === 'person' ? 'pair' : (a.kind === 'item' && SIGN_OF[a.id]) || 'relic']);
       const s = box(host, 'sigil');
       s.append(g);
@@ -176,17 +183,19 @@ export function icon(id: string, dark = false, size = ICON): HTMLElement {
     else span.textContent = SIGNS[SIGN_OF[id] ?? 'relic'];
     return span;
   }
-  return stillOf(`${id}|${dark}|${size}`, () => showpiece(id), w, h, dark);
+  return stillOf(`${id}|${dark}`, () => showpiece(id), w, h, dark);
 }
 
-/** A picture of a thing in the round, painted once and stamped wherever it is asked for; `fine`: how many of its pixels to one of the page's. */
-function stillOf(key: string, of: () => Exhibit, w: number, h: number, dark = false, fine = 1): HTMLCanvasElement {
+/** A picture of a thing in the round, `w` by `h` layout pixels, painted once and stamped wherever it is asked for. */
+function stillOf(name: string, of: () => Exhibit, w: number, h: number, dark = false): HTMLCanvasElement {
+  const [width, height] = [Math.round(w * sharpness()), Math.round(h * sharpness())];
+  const key = `${name}|${width}|${height}`;
   let still = stills.get(key);
   if (!still) {
-    still = Object.assign(document.createElement('canvas'), { width: w * fine, height: h * fine });
+    still = Object.assign(document.createElement('canvas'), { width, height });
     const ctx = still.getContext('2d')!;
-    paint(ctx, of(), w * fine, h * fine, 0, 0);
-    if (dark) shade(ctx, w * fine, h * fine);
+    paint(ctx, of(), width, height, 0, 0);
+    if (dark) shade(ctx, width, height);
     stills.set(key, still);
   }
   const copy = document.createElement('canvas');
@@ -199,7 +208,7 @@ function stillOf(key: string, of: () => Exhibit, w: number, h: number, dark = fa
 /** Someone's face, small, before what they have asked. */
 export function personIcon(id: string): HTMLElement {
   if (!canShow()) return mark('pair');
-  const face = stillOf(`person|${id}`, () => person(id, 'face'), 42, 42, false, 2);
+  const face = stillOf(`person|${id}`, () => person(id, 'face'), 42, 42);
   face.classList.add('face');
   return face;
 }

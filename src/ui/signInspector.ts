@@ -20,7 +20,7 @@ import { levelGain } from './levelGains';
 import { BLOOD, GOLD, LEAF } from './hudKit';
 import { keyed } from './keyCaps';
 import { chips, type Chip } from './menuChips';
-import { reducedMotion } from './menuFx';
+import { elderAstrolabeSvg, reducedMotion } from './menuFx';
 import { item, showArt, type LeafArt } from './leafArt';
 import { ACCENT, BAD, GOOD, box, el, fades, titled } from './menuParts';
 
@@ -187,8 +187,12 @@ function leafWords(pane: HTMLElement, spec: InspectSpec): void {
   if (spec.warning) box(pane, 'warn', spec.warning);
 }
 
-/** The leaf at the right of a list, which follows the line chosen in `list`. `beside`: its picture stands at its left, the height of the page (a person), not over its words. */
-export function createInspector(parent: HTMLElement, list: HTMLElement, fallback: InspectSpec, beside = false): HTMLElement {
+/**
+ * The leaf at the right of a list, which follows the line chosen in `list`. `beside`: its picture stands at its left, the height of the page (a
+ * person), not over its words. `ringed`: the Elder Sign's astrolabe turns behind its picture, which an offering kindles (skins/offering.ts).
+ */
+export function createInspector(parent: HTMLElement, list: HTMLElement, fallback: InspectSpec, beside = false, ringed = false): HTMLElement {
+  if (ringed) box(parent, 'sanctuary-astrolabe').innerHTML = elderAstrolabeSvg();
   const pane = box(parent, `sanctuary-inspector${beside ? ' beside' : ''}`);
   const [art, says] = [box(pane, 'art'), box(pane, 'says')];
   const reads = beside ? says : pane; // what turns where the leaf is longer than it shows (menuKit's `readOn`)

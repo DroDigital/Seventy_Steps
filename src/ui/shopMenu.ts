@@ -11,9 +11,8 @@ import { saltName, saltNote } from '../systems/salts';
 import { buy, canBuy, carried, grantOf, hasRoom, priceOf, stockLeft } from '../systems/trade';
 import { icon, item } from './leafArt';
 import { beside, chips, price, resources } from './menuChips';
-import { elderAstrolabeSvg } from './menuFx';
 import { createScreen, footer, option, title, type Page } from './menuKit';
-import { box, columns, pictured } from './menuParts';
+import { columns, pictured } from './menuParts';
 import { BAR_COLOR, createInspector, tagInspect, type InspectSpec } from './signInspector';
 
 export interface ShopMenu {
@@ -47,9 +46,6 @@ export function createShopMenu(g: Game): ShopMenu {
       high: 690,
       back: () => screen.close(),
       build(panel) {
-        const astro = box(panel, 'sanctuary-astrolabe');
-        astro.dataset.pin = '';
-        astro.innerHTML = elderAstrolabeSvg(300);
         title(panel, story(name));
         resources(panel, [{ label: t('sign.echoesLabel'), value: g.player.echoes, hot: true, mark: 'echo' }]);
         const { split, list } = columns(panel);
@@ -68,7 +64,7 @@ export function createShopMenu(g: Game): ShopMenu {
           else price(b, t('sign.echoes', { n: grouped(priceOf(g, id)) }), ok ? 'ok' : 'no');
           tagInspect(b, specFor(id));
         }
-        if (wares.length) createInspector(split, list, specFor(wares[0]));
+        if (wares.length) createInspector(split, list, specFor(wares[0]), false, true);
         footer(panel, '', () => screen.close());
       },
     };

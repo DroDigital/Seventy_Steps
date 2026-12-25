@@ -31,7 +31,7 @@ import { epigraphKey } from '../data/regionEpigraphs';
 import { button, createScreen, footer, heading, option, tabs, title, type Page } from './menuKit';
 import { box, columns, marked, pictured } from './menuParts';
 import { chips, count, meter, price, resources, type Chip } from './menuChips';
-import { elderAstrolabeSvg, igniteRow } from './menuFx';
+import { igniteRow } from './menuFx';
 import { icon } from './leafArt';
 import { plateIcon, plateOf, regionPlate } from './plates';
 import { SIGNS, type SignName } from './signs';
@@ -187,9 +187,6 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
   function build(panel: HTMLElement): void {
     const ow = g.overworld!;
     const here = signPlace(ow.sign);
-    const astro = box(panel, 'sanctuary-astrolabe'); // the Elder Sign's astrolabe turning behind the leaf: an offering kindles it (skins/offering.ts)
-    astro.dataset.pin = '';
-    astro.innerHTML = elderAstrolabeSvg(330);
     const kicker = [here ? regionName(here.region) : t('sign.elderSign'), g.player.cycle ? t('sign.journey', { n: g.player.cycle + 1 }) : '', g.player.difficulty === DEFAULT_DIFFICULTY ? '' : t(`diff.${g.player.difficulty}.name`)].filter(Boolean).join('  ·  ');
     title(panel, here ? story(here.name) : t('sign.elderSign'), { kicker });
     resources(panel, [
@@ -220,7 +217,7 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
       : tab === 1 ? weaponInspect(g, g.player.weapon, g.player.reinforced[g.player.weapon], false)
         : tab === 2 && worn ? relicSpec(t('relic.worn', { n: slotsOf(g).filter(Boolean).length, of: slotsOf(g).length }), worn)
           : tab === 4 ? mountSpec(g.player.mount.selected) : place;
-    createInspector(split, list, fallback, tab === 0);
+    createInspector(split, list, fallback, tab === 0, true);
     if (pulseKey) {
       const hit = list.querySelector<HTMLElement>(`[data-ignite="${pulseKey}"]`);
       igniteRow(hit, pulseKey.startsWith('arm:') ? 'gold' : 'violet');

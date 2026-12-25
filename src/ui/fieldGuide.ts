@@ -8,7 +8,7 @@ import { t } from '../core/i18n';
 import { GUIDE, GUIDE_GROUPS, HINT_IDS, hintGiven, type GuideGroup, type HintId } from '../data/fieldGuide';
 import type { Key } from '../data/lang';
 import type { Game } from '../systems/components';
-import { isDrawn } from './beastView';
+import { isPictured } from './beastView';
 import { empty } from './journalKit';
 import { keyed } from './keyCaps';
 import { BOSS_HINTS } from './hints';
@@ -45,7 +45,7 @@ const ART: Readonly<Partial<Record<HintId, LeafArt>>> = {
 const HORROR = new Map(Object.entries(BOSS_HINTS).map(([boss, id]) => [id, boss]));
 function artOf(g: Game, id: HintId): LeafArt {
   const boss = HORROR.get(id);
-  return boss && isDrawn(boss) ? { kind: 'beast', key: boss, dark: !g.mind.seen.has(boss) } : ART[id] ?? sign(signOf(id));
+  return boss && isPictured(boss) ? { kind: 'beast', key: boss, dark: !g.mind.seen.has(boss) } : ART[id] ?? sign(signOf(id));
 }
 
 /** The tab: a line for each hint given, filed by what it is about; the hint itself at the right. */
@@ -67,5 +67,5 @@ export function fieldGuideTab(p: HTMLElement, g: Game): void {
     }
   }
   if (first) createInspector(split, list, first);
-  else empty(split, t('guide.note'));
+  else empty(split, 'light', t('guide.note'));
 }

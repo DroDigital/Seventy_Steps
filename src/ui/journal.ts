@@ -16,7 +16,7 @@ import { parts } from '../systems/journey';
 import { mainLead, underway } from '../systems/lead';
 import { canTrack, isDone, stageOf, track, UNSTARTED } from '../systems/quests';
 import { sealsBroken } from '../systems/sealCount';
-import { beastIcon, isDrawn } from './beastView';
+import { beastIcon, isPictured } from './beastView';
 import { bestiaryTab } from './bestiaryPage';
 import { documentPage, showDocument } from './dialogue';
 import { fieldGuideTab } from './fieldGuide';
@@ -35,7 +35,7 @@ const TABS = (): string[] => [t('journal.tab.quests'), t('journal.tab.journey'),
 /** The horror a goal goes to, if one that has a picture: the seals' is the next of them (`boss`, systems/lead.ts). */
 function horrorOf(goal: Goal, boss?: string): string | null {
   const id = goal.kind === 'slay' || goal.kind === 'step' ? goal.boss : goal.kind === 'seals' ? boss : undefined;
-  return id && isDrawn(id) ? id : null;
+  return id && isPictured(id) ? id : null;
 }
 
 /** What a goal is about, shown: whom to speak with, what to put down (a shape only until it has been seen), the ground of a sign. */
@@ -126,7 +126,7 @@ function questsTab(p: HTMLElement, g: Game, again: () => void): void {
     put(row, { kicker: QUESTS[id].main ? t('journal.story') : from ? t('journal.favour', { name: story(from) }) : t('journal.side'), title: story(QUESTS[id].title), art: { kind: 'sign', sign: 'laurel', won: true }, note: story(QUESTS[id].done) });
   }
   if (first) createInspector(split, list, first);
-  else empty(split, t('journal.nothing'));
+  else empty(split, 'quill', t('journal.nothing'));
 }
 
 /** A page of a book or a letter, set as it was printed or written. */
@@ -153,7 +153,7 @@ function documentsTab(p: HTMLElement, g: Game, open: (name: string) => void): vo
     }
   }
   if (first) createInspector(split, list, first);
-  else empty(split, t('journal.noDocs'));
+  else empty(split, 'book', t('journal.noDocs'));
 }
 
 export function journalPage(g: Game, back: () => void, show: (p: Page) => void, at = 0): Page {

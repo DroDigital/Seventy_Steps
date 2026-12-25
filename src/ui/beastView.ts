@@ -1,13 +1,17 @@
 /**
- * The creatures as they were drawn (2026-12-23, asked for: every menu made to look better), for the bestiary, the journal and the
- * achievements: the author's own frames, unchanged, at a whole number of the page's pixels to one of theirs. A creature on its page stands,
- * comes on, turns and goes, as it does in the dream; beside its name in a list it is its head and shoulders, still.
+ * The creatures on the menus' pages (2026-12-23, asked for: every menu made to look better), for the bestiary, the journal and the
+ * achievements. A creature is its 3D model (2026-12-24, asked for: the models in place of the drawn frames; render/beastStage.ts): on its page
+ * it stands, walks and strikes, and is turned with the mouse; beside its name in a list it is its head and shoulders, still. One that has no
+ * model here is shown as it was drawn: the author's own frames, unchanged, at a whole number of the screen's pixels to one of theirs.
  */
 
+import { modelled, paintModel } from '../render/beastStage';
 import type { ReviewedArt, ReviewedEntity } from '../render/sprites/reviewed';
 import { reviewedClips } from '../render/sprites/reviewed';
 import type { SpriteAction, SpriteDirection } from '../render/sprites/directional';
+import { whenInSight } from './inSight';
 import { creatureArt } from './loading';
+import { sharpness } from './uiScale';
 
 let art: ReviewedArt | null = null;
 const waiting = new Set<() => void>();
@@ -68,11 +72,24 @@ function boxOf(a: ReviewedArt, entity: ReviewedEntity, key: string): readonly [n
   return b;
 }
 
-/** Whether there is a drawn creature by this key (a horror that is a voice alone has none). */
-export const isDrawn = (key: string): boolean => !art || key in art.manifest.entities;
+/** Whether there is a picture of a creature by this key (a horror that is a voice alone has none). */
+export const isPictured = (key: string): boolean => modelled(key) || !art || key in art.manifest.entities;
 
-/** Draws a creature into a canvas `w` by `h` of the page's pixels, `time` into its round, over its shadow if it `casts` one; false while its art is still being read, or where it has none. */
-export function paintBeast(ctx: CanvasRenderingContext2D, key: string, w: number, h: number, time: number, casts = true): boolean {
+export interface BeastShot {
+  readonly time?: number; // seconds into its round
+  readonly turned?: number; // radians it has been turned by hand, where it is in the round
+  readonly still?: boolean;
+  readonly casts?: boolean; // its shadow under it
+}
+
+/** Draws a creature into a canvas `w` by `h` of the screen's pixels; false while it is still being read, or where there is no picture of it. */
+export function paintBeast(ctx: CanvasRenderingContext2D, key: string, w: number, h: number, { time = 0, turned = 0, still = false, casts = true }: BeastShot = {}): boolean {
+  if (modelled(key)) return paintModel(ctx, key, w, h, { time, turned, still, shaded: casts });
+  return paintDrawn(ctx, key, w, h, time, casts);
+}
+
+/** The same as it was drawn. */
+function paintDrawn(ctx: CanvasRenderingContext2D, key: string, w: number, h: number, time: number, casts: boolean): boolean {
   if (!art) {
     whenDrawn(() => undefined);
     return false;
@@ -81,14 +98,14 @@ export function paintBeast(ctx: CanvasRenderingContext2D, key: string, w: number
   if (!entity) return false;
   const [x0, y0, x1, y1] = boxOf(art, entity, key);
   const fit = Math.min((w * 0.98) / (x1 - x0), (h * 0.94) / (y1 - y0));
-  const k = fit >= 1 ? Math.max(1, Math.floor(fit * 2) / 2) : fit; // whole and half pixels only: its own pixels stay square
+  const k = fit >= 1 ? Math.floor(fit) : fit; // whole pixels only: its own stay square
   const { frame, mirror } = shownAt(entity, key, time);
   const f = art.manifest.frames[frame]!;
   const [ox, oy] = [Math.round(w / 2 - ((x0 + x1) / 2) * k), Math.round(h * 0.97 - y1 * k)];
   ctx.clearRect(0, 0, w, h);
   ctx.save();
   ctx.fillStyle = casts ? 'rgba(0,0,0,.5)' : 'transparent';
-  ctx.filter = 'blur(3px)';
+  ctx.filter = `blur(${Math.max(1, h * 0.012)}px)`;
   ctx.beginPath();
   ctx.ellipse(w / 2, h * 0.965, Math.min(w * 0.46, (x1 - x0) * k * 0.42), Math.max(3, (x1 - x0) * k * 0.055), 0, 0, Math.PI * 2);
   ctx.fill();
@@ -103,26 +120,47 @@ export function paintBeast(ctx: CanvasRenderingContext2D, key: string, w: number
   return true;
 }
 
+const faces = new Map<string, HTMLCanvasElement>(); // each painted once, as it first comes into sight
+
 /** A creature's head and shoulders as a small still picture beside its name; `dark`: a shape only, of one not yet met. */
 export function beastIcon(key: string, size = 40, dark = false): HTMLCanvasElement {
-  const canvas = document.createElement('canvas');
-  const n = size * 2; // (drawn at twice its size: its own pixels stay whole on a larger screen, and a great horror keeps more of its own)
-  Object.assign(canvas, { width: n, height: n, className: 'icon face' });
-  whenDrawn(() => {
-    const entity = art!.manifest.entities[key];
+  const n = Math.round(size * sharpness());
+  const canvas = Object.assign(document.createElement('canvas'), { width: n, height: n, className: 'icon face' });
+  const kept = `${key}|${n}|${dark}`; // (a shape has no light behind it)
+  const stamp = (face: HTMLCanvasElement): void => {
+    faces.set(kept, face);
     const ctx = canvas.getContext('2d');
-    if (!entity || !ctx) return;
-    const f = art!.manifest.frames[entity.directions.front.actions.idle![0]!]!;
-    const [x0, y0, x1, y1] = f.bounds;
-    const side = Math.min(Math.max(16, Math.min(x1 - x0, (y1 - y0) * 0.62)), Math.max(x1 - x0, y1 - y0)); // the upper part of it, square
-    ctx.imageSmoothingEnabled = side > n;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(art!.pages[f.page]!, f.x + (x0 + x1) / 2 - side / 2, f.y + y0 - side * 0.04, side, side, 0, 0, n, n);
-    if (dark) {
-      ctx.globalCompositeOperation = 'source-in';
-      ctx.fillStyle = '#4b4459';
-      ctx.fillRect(0, 0, n, n);
-    }
+    if (!ctx) return;
+    ctx.drawImage(face, 0, 0);
+    if (!dark) return;
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.fillStyle = '#4b4459';
+    ctx.fillRect(0, 0, n, n);
+  };
+  const drawn = (): void => whenDrawn(() => stamp(faces.get(kept) ?? drawnFace(key, n)));
+  if (faces.has(kept)) stamp(faces.get(kept)!);
+  else if (!modelled(key)) drawn();
+  else whenInSight(canvas, () => {
+    if (!faces.has(kept) && !modelled(key)) return drawn(), true; // (its model could not be read)
+    const face = faces.get(kept) ?? Object.assign(document.createElement('canvas'), { width: n, height: n });
+    if (!faces.has(kept) && !paintModel(face.getContext('2d')!, key, n, n, { face: true, shaded: !dark })) return false;
+    stamp(face);
+    return true;
   });
   return canvas;
+}
+
+/** The upper part of a creature as it was drawn, square, `n` pixels to its side. */
+function drawnFace(key: string, n: number): HTMLCanvasElement {
+  const face = Object.assign(document.createElement('canvas'), { width: n, height: n });
+  const entity = art!.manifest.entities[key];
+  const ctx = face.getContext('2d');
+  if (!entity || !ctx) return face;
+  const f = art!.manifest.frames[entity.directions.front.actions.idle![0]!]!;
+  const [x0, y0, x1, y1] = f.bounds;
+  const side = Math.min(Math.max(16, Math.min(x1 - x0, (y1 - y0) * 0.62)), Math.max(x1 - x0, y1 - y0)); // the upper part of it, square
+  ctx.imageSmoothingEnabled = side > n;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(art!.pages[f.page]!, f.x + (x0 + x1) / 2 - side / 2, f.y + y0 - side * 0.04, side, side, 0, 0, n, n);
+  return face;
 }

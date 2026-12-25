@@ -13,7 +13,7 @@ import { goalCount, newlyEarned } from '../systems/achievements';
 import type { Game } from '../systems/components';
 import { loadRecords, noteAchievements } from '../systems/records';
 import type { SaveStore } from '../systems/save';
-import { beastIcon, isDrawn } from './beastView';
+import { beastIcon, isPictured } from './beastView';
 import { desktop } from './desktop';
 import { ENDING_SIGNS } from './endingSigns';
 import { mark, type LeafArt } from './leafArt';
@@ -74,7 +74,7 @@ export function achievementsPage(store: SaveStore | null, back: () => void, g?: 
       let first: InspectSpec | undefined;
       const line = (id: AchievementId, won: boolean): void => {
         const { name, note, goal } = ACHIEVEMENTS[id] as { name: string; note: string; goal: AchievementGoal };
-        const horror = 'slay' in goal ? goal.slay.find(isDrawn) : undefined;
+        const horror = 'slay' in goal ? goal.slay.find(isPictured) : undefined;
         const counted = g && !won ? goalCount(g, goal, records.endings.length) : null;
         const count = counted && [Math.min(...counted), counted[1]] as const;
         const row = button(list, story(name), () => undefined, true, '', story(note));

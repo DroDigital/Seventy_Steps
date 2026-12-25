@@ -290,7 +290,7 @@ const gore: View = (host, s) => {
   const whole = document.createElement('canvas');
   const again = run(canvas, (ctx, w, h) => {
     Object.assign(whole, { width: w, height: h });
-    if (!paintBeast(whole.getContext('2d')!, 'ghoul', w, h, 0)) return false;
+    if (!paintBeast(whole.getContext('2d')!, 'ghoul', w, h, { still: true })) return false;
     ctx.clearRect(0, 0, w, h);
     if (s.gore < 0.5) {
       ctx.globalAlpha = 0.38;
@@ -298,7 +298,7 @@ const gore: View = (host, s) => {
       ctx.globalAlpha = 1;
       return true;
     }
-    const [left, right] = [h * 0.6, h * 0.4]; // where the blade went, from its left side to its right
+    const [left, right, of] = [h * 0.6, h * 0.4, h / 232]; // where the blade went, from its left side to its right; and the picture's own pixels to one of the page's
     const half = (over: boolean, dx: number, dy: number, turn: number): void => {
       ctx.save();
       ctx.translate(w / 2 + dx, h * 0.5 + dy);
@@ -315,16 +315,16 @@ const gore: View = (host, s) => {
       ctx.restore();
     };
     half(false, 0, 0, 0);
-    half(true, 15, -11, 0.1);
+    half(true, 15 * of, -11 * of, 0.1);
     for (let i = 0; i < 26; i++) { // what flies from it
       const chance = (n: number): number => ((v) => v - Math.floor(v))(Math.sin(i * 12.9898 + n * 78.233) * 43758.5453);
       const [a, far] = [chance(1) * 2 - 1, chance(2)];
-      const size = 2 + ((i * 7) % 3);
+      const size = Math.round((2 + ((i * 7) % 3)) * of);
       ctx.fillStyle = i % 3 ? '#7d1f1c' : '#a4302a';
-      ctx.fillRect(Math.round(w / 2 + a * 92), Math.round(h * 0.485 - a * h * 0.1 + (far - 0.4) * 46), size, size);
+      ctx.fillRect(Math.round(w / 2 + a * 92 * of), Math.round(h * 0.485 - a * h * 0.1 + (far - 0.4) * 46 * of), size, size);
     }
     return true;
-  }, 1, () => true);
+  }, () => true);
   return [canvas, () => void again()];
 };
 
@@ -352,9 +352,8 @@ const rumble: View = (host, s) => {
 
 /** The Elder Sign's astrolabe, which turns, or stands. */
 const stillness: View = (host) => {
-  const node = layer(host, 'inset:0;top:0;opacity:.95;align-items:center', 'sanctuary-astrolabe');
+  const node = layer(host, '--ring:.92;opacity:.95', 'sanctuary-astrolabe');
   node.innerHTML = elderAstrolabeSvg(214, LILAC);
-  Object.assign((node.firstElementChild as SVGElement).style, { width: 'auto', height: 'calc(var(--art,232px)*.92)' });
   return [node, () => undefined];
 };
 

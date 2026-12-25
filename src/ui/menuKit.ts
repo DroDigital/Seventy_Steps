@@ -144,13 +144,6 @@ function bring(panel: HTMLElement, ghost: HTMLElement | null, tab: boolean): voi
     if (part.classList.contains('pause-stage')) return; // pauseMenu.ts reveals its own rail & ledger via staggerReveal without full-viewport blur hitch
     const endOpacity = parseFloat(getComputedStyle(part).opacity);
     const toOpacity = Number.isFinite(endOpacity) ? endOpacity : 1;
-    if (part.classList.contains('sanctuary-astrolabe')) {
-      part.animate(
-        [{ opacity: 0, filter: 'blur(5px)' }, { opacity: toOpacity, filter: 'blur(0)' }],
-        { duration: 420, delay: 95, easing: ease, fill: 'backwards' },
-      );
-      return;
-    }
     part.animate(
       [{ opacity: 0, filter: 'blur(7px)', transform: `translateY(${tab ? LIFT : LIFT - 2}px)` }, { opacity: toOpacity, filter: 'blur(0)', transform: 'none' }],
       { duration: tab ? 180 : 360, delay: tab ? 0 : 95 + Math.min(i, 6) * 38, easing: ease, fill: 'backwards' }, // each part gathers a moment after the one above, as the old words are going

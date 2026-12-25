@@ -20,7 +20,6 @@ import { might } from '../systems/levels';
 import { owned, relicEffects, slotsOf } from '../systems/relics';
 import { icon, item } from './leafArt';
 import { chips, count, resources } from './menuChips';
-import { elderAstrolabeSvg } from './menuFx';
 import { button, footer, heading, tabs, title, type Page } from './menuKit';
 import { box, columns, pictured, tile, tiles } from './menuParts';
 import { BAR_COLOR, createInspector, tagInspect, type InspectSpec } from './signInspector';
@@ -149,9 +148,6 @@ export function armsPage(g: Game, back: () => void, show: (p: Page) => void): Pa
     wide: 1120,
     high: 690,
     build(p) {
-      const astro = box(p, 'sanctuary-astrolabe');
-      astro.dataset.pin = '';
-      astro.innerHTML = elderAstrolabeSvg(330);
       title(p, t('arms.title'));
       const placed = placedKeepsakes();
       resources(p, [
@@ -163,7 +159,7 @@ export function armsPage(g: Game, back: () => void, show: (p: Page) => void): Pa
       const { split, list } = columns(p);
       first = undefined;
       [weapons, relics, kept][tab]!(list);
-      createInspector(split, list, first ?? { kicker: '', title: '' });
+      createInspector(split, list, first ?? { kicker: '', title: '' }, false, true);
       clearNew(g, KINDS[tab]!); // looked at: with the last of them the pause menu's mark on Arms is gone
       footer(p, '', back);
     },

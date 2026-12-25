@@ -35,8 +35,7 @@ const SIZE = { wide: 940, high: 486 } as const;
 function card(panel: HTMLElement, kind: string, id: ShowId, name: string, from: string, note: string, figures: readonly Chip[], more = ''): HTMLElement {
   const body = box(panel, 'found');
   const art = picture(body, item(id));
-  const astro = box(art, 'sanctuary-astrolabe');
-  astro.innerHTML = elderAstrolabeSvg(330);
+  box(art, 'sanctuary-astrolabe').innerHTML = elderAstrolabeSvg();
   const words = box(body, 'words');
   title(words, name, { kicker: kind, plain: true, small: true });
   if (from) box(words, 'under', from);
