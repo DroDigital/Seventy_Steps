@@ -1,13 +1,17 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { HABITS, TIER_NAMES, weaknessLine, wherever } from '../src/data/bestiaryFacts';
 import { FIELD_NOTES } from '../src/data/bestiaryNotes';
 import { DISCOVERIES } from '../src/data/discoveriesAll';
 import { DOCUMENTS, NOTE_SITES } from '../src/data/documents';
-import { ENTITIES } from '../src/data/registry';
+import { ENTITIES, getEntity } from '../src/data/registry';
 import { ARCHETYPE_IDS, TIERS } from '../src/data/schema';
 import { LANDLESS, REGIONS } from '../src/data/regions';
-import { beheld } from '../src/ui/bestiaryPage';
+import { OTHER_BODY } from '../src/systems/insight';
+import { beheld, shapesOf } from '../src/ui/bestiaryPage';
 import { worldLayout } from '../src/world/placements';
+
+const models = vi.hoisted(() => ({ read: true }));
+vi.mock('../src/render/beastStage', () => ({ modelled: () => models.read, paintModel: () => false }));
 
 describe('the bestiary (round 34)', () => {
   it('has a field note for every creature, and none for anything not in the roster', () => {
@@ -43,6 +47,19 @@ describe('the bestiary (round 34)', () => {
   it('lists only what has been beheld, in the roster\'s order', () => {
     const mind = { seen: new Set(['mi_go', 'deep_one', 'not_a_creature']) } as never;
     expect(beheld({ mind }).map((e) => e.id)).toEqual(['deep_one', 'mi_go']);
+  });
+
+  it('has a page for the other body of a creature that has been seen in it, by how it comes to be (2026-12-25)', () => {
+    const g = { overworld: { told: new Set(['deep_one', 'whisperer', 'nyarlathotep', 'dagon_priest', 'zoog'].map((id) => OTHER_BODY + id)) } } as never;
+    const of = (id: string) => shapesOf(g, getEntity(id)!).map((s) => [s.key, s.e.name, s.how]);
+    expect(of('deep_one')).toEqual([['deep_one', 'Deep One', undefined], ['deep_one#eldritch', 'Deep One', 'To a failing mind']]);
+    expect(of('whisperer')[1]).toEqual(['whisperer#eldritch', getEntity('whisperer')!.name, 'In its true form']);
+    expect(of('nyarlathotep')[1]![1], 'by the name it has then').toBe('Nyarlathotep, the Crawling Chaos');
+    expect(of('serpent_man'), 'never seen so').toHaveLength(1);
+    expect([of('dagon_priest'), of('zoog')].map((s) => s.length), 'none where it has no other').toEqual([1, 1]);
+    models.read = false;
+    expect(of('deep_one'), 'nor where there is no model to show').toHaveLength(1);
+    models.read = true;
   });
 });
 

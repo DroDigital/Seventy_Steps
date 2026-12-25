@@ -8,7 +8,7 @@
 
 import { captionSize } from './captions';
 import { CARD, HOUR, INK, readSeconds } from '../data/uiMood';
-import { BONE, GOLD, SERIF } from './hudKit';
+import { BONE, GOLD, PERIOD } from './hudKit';
 import { inkLetters, inkSeed, playIn, playOut } from './inkTitle';
 import { HALO, HALO_SMALL, shadeGround, softShade } from './softShade';
 
@@ -63,7 +63,7 @@ type Args = Parameters<Banner['show']>;
 
 export function createBanner(): Banner {
   const root = document.createElement('div');
-  root.style.cssText = `position:fixed;left:0;right:0;display:flex;justify-content:center;pointer-events:none;text-align:center;opacity:0;font-family:${SERIF};font-synthesis:none;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;padding:calc(16px * var(--ui, 1)) 0;transition:visibility .25s`;
+  root.style.cssText = `position:fixed;left:0;right:0;display:flex;justify-content:center;pointer-events:none;text-align:center;opacity:0;font-family:${PERIOD};font-synthesis:none;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;padding:calc(16px * var(--ui, 1)) 0;transition:visibility .25s`;
   const veil = document.createElement('div');
   veil.style.cssText = 'position:relative;flex:none'; // as wide as its words, and centred however wide they are: what is too wide runs out of both sides alike
   const shade = softShade(veil, 'calc(260px * var(--ui, 1))', 'calc(120px * var(--ui, 1))');

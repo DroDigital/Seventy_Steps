@@ -2,14 +2,18 @@
  * The demo's end (round 56): when Keziah Mason has fallen (systems/demo.ts: DemoEnded), and her fall's cutscene and any menu
  * are done, a card (which marks the end told in the save as it shows, not before) says that the stair under the Sleeper's Sign leads into the full game, that the save carries over, and
  * offers the game's page or the rest of Arkham. The world stands still while it is open, as under the pause menu: nothing
- * steps, so nothing left in the arena can hurt the investigator behind it, and the play time does not run (main.ts).
+ * steps, so nothing left in the arena can hurt the investigator behind it, and the play time does not run (main.ts). 2026-12-23: over a view
+ * of the road to that stair.
  */
 
 import { t } from '../core/i18n';
 import type { Game } from '../systems/components';
 import { demoEndShown } from '../systems/demo';
 import { openGamePage } from './desktop';
-import { button, createScreen, el, footer, menuOpen, title } from './menuKit';
+import { picture } from './leafArt';
+import { createScreen, menuOpen } from './menuKit';
+import { box, button, footer, title } from './menuParts';
+import { plateOf } from './plates';
 
 export interface DemoEnd {
   readonly open: boolean;
@@ -28,13 +32,14 @@ export function createDemoEnd(g: Game, busy: () => boolean): DemoEnd {
     demoEndShown(g); // told now that it is seen: a page closed before this shows it again next time
     screen.show({
       back: close,
+      wide: 760,
       build(p) {
-        title(p, t('demo.end.title'));
-        el(p, 'div', t('demo.end.line'), 'margin:0 6px 10px;line-height:1.55;text-align:center');
-        el(p, 'div', t('demo.end.save'), 'margin:0 6px 16px;font-size:12px;opacity:.65;text-align:center');
-        const list = el(p, 'div');
-        list.className = 'pause';
-        button(list, t('demo.end.buy'), openGamePage);
+        picture(p, { kind: 'plate', src: plateOf('hub_dream') }, '--art:min(250px,calc(60cqh - 182px))');
+        title(p, t('demo.end.title'), { centre: true, plain: true });
+        box(p, 'prose mid', t('demo.end.line'));
+        box(p, 'prose mid call', t('demo.end.save'));
+        const list = box(p, 'pause');
+        button(list, t('demo.end.buy'), openGamePage).className = 'primary';
         button(list, t('demo.end.stay'), close);
         footer(p, '');
       },

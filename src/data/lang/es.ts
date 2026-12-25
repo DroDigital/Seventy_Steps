@@ -3,6 +3,7 @@
 import type { Key } from './en';
 import { ES_KEEPSAKES } from './keepsakes/es';
 import { ES_COOP } from './coop/es';
+import { ES_MENUS } from './menus/es';
 import { ES_PAGES } from './pages/es';
 import { ES_MAP } from './map/es';
 import { ES_SCREENS } from './screens/es';
@@ -15,8 +16,6 @@ export const ES: Readonly<Record<Key, string>> = {
   'val.run.latch': 'Fijar',
   'val.minimap.north': "Norte arriba",
   'val.off': "No",
-  'val.onLc': "sí",
-  'val.offLc': "no",
   'menu.settings': "Ajustes",
   'menu.credits': "Créditos",
   'menu.quit': "Salir",
@@ -32,7 +31,6 @@ export const ES: Readonly<Record<Key, string>> = {
   'diff.deep.note': "El sueño tal como fue hecho.",
   'diff.nightmare.name': "Pesadilla",
   'diff.nightmare.note': "Las criaturas del sueño infligen un 50 % más de daño. Para quienes ya han muerto aquí.",
-  'title.back': "Volver",
   'title.newSlot': "PARTIDA NUEVA · ELIGE UNA RANURA",
   'title.loadSlot': "CARGAR",
   'title.slot': "Ranura {n}  ·  {line}",
@@ -48,18 +46,18 @@ export const ES: Readonly<Record<Key, string>> = {
   'talk.goOn': "Seguir",
   'talk.leave': "Marcharse",
   'talk.trade': "Comerciar",
-  'talk.rumour': "UN RUMOR",
+  'talk.rumour': "Un rumor",
   'talk.from': "De {name}",
   'talk.putAway': "Guardarlo",
-  'read.tome': "un tomo",
-  'read.note': "una nota",
+  'read.tome': "Un tomo",
+  'read.note': "Una nota",
   'pause.title': "PAUSA",
   'pause.resume': "Reanudar",
   'pause.map': "Mapa",
   'pause.journal': "Diario",
   'pause.arms': "Armas",
   'pause.achievements': "Logros",
-  'pause.new': 'NUEVO',
+  'pause.new': 'POR VER',
   'pause.quitTitle': "Salir al título",
   'pause.quitDesktop': "Salir al escritorio",
   'set.title': "AJUSTES",
@@ -107,7 +105,7 @@ export const ES: Readonly<Record<Key, string>> = {
   'set.language': "Idioma",
   'set.hint.resolution': "640×360 conserva el aspecto retro previsto. Una resolución menor puede mejorar el rendimiento.",
   'set.hint.brightness': "Sube el brillo si te cuesta ver en las sombras de tu pantalla.",
-  'set.hint.font': "Elige la fuente de la interfaz.",
+  'set.hint.font': "La letra de la interfaz: Vollkorn, una letra de libro robusta; IM Fell English, grabada en el siglo XVII; o EB Garamond.",
   'set.hint.uiScale': "El tamaño del texto, la interfaz y los menús.",
   'set.hint.relief': "La piedra, el ladrillo, la madera y el suelo muestran sus juntas y su veta a la luz del farol y las lámparas. Desactívalo si el juego va lento.",
   'set.hint.volume': "Todo lo que oyes.",
@@ -216,12 +214,12 @@ export const ES: Readonly<Record<Key, string>> = {
   'rise.sign': "En el Signo Arcano",
   'rise.signNamed': "En el Signo Arcano: {sign}",
   'rise.signHint': "Vuelve al último Signo Arcano en el que descansaste. Allí puedes fortalecerte antes de tomar el camino más largo hacia tus Ecos.",
-  'rise.footer': "La vela acorta el regreso. El Signo Arcano es el lugar para crecer. Recuperas tus dosis en ambos lugares.",
-  'crash.webgl.title': "EL SUEÑO NO PUEDE COMENZAR",
+  'rise.footer': "Recuperas tus dosis en ambos lugares.",
+  'crash.webgl.title': "El sueño no puede comenzar",
   'crash.webgl.line': "Este ordenador o navegador no pudo iniciar los gráficos que el juego necesita (WebGL 2). Actualizar el controlador gráfico o el navegador, o activar la aceleración por hardware, suele ayudar.",
-  'crash.lost.title': "SE PERDIÓ LA IMAGEN",
+  'crash.lost.title': "Se perdió la imagen",
   'crash.lost.line': "El dispositivo gráfico dejó de responder. Despierta de nuevo para volver al título y cargar tu última partida, si hay una disponible.",
-  'crash.error.title': "EL SUEÑO SE ROMPE",
+  'crash.error.title': "El sueño se rompe",
   'crash.error.line': "El juego se detuvo de forma inesperada. Despierta de nuevo para volver al título y cargar tu última partida, si hay una disponible.",
   'crash.again': "Despertar de nuevo",
   'crash.copy': "Copiar informe",
@@ -332,13 +330,10 @@ export const ES: Readonly<Record<Key, string>> = {
   'boss.lampOn': "LA LÁMPARA VUELVE A ARDER",
   'boss.lampOut': "UNA LÁMPARA SE APAGA",
   'boss.gazeBar': "MIRADA",
-  'map.travelTo': "VIAJAR A {name}  ·  {again}",
-  'map.press': "PULSA {interact}",
-  'map.clickAgain': "HAZ CLIC DE NUEVO O INTRO",
-  'travel.boss': "NINGÚN VIAJE MIENTRAS DURE EL COMBATE",
-  'travel.foes': "ENEMIGOS TE CAZAN  ·  NINGÚN VIAJE AHORA",
-  'travel.fallen': "NINGÚN VIAJE AHORA",
-  'travel.demo': "EN EL JUEGO COMPLETO",
+  'travel.boss': "Ningún viaje mientras dure el combate",
+  'travel.foes': "Enemigos te cazan: ningún viaje ahora",
+  'travel.fallen': "Ningún viaje ahora",
+  'travel.demo': "En el juego completo",
   'disc.nothing': "AÚN NO SE MUEVE NADA AQUÍ. {first}",
   'disc.asked': "ALGO SE PIDE PRIMERO",
   'disc.read': "UNA PÁGINA DEL PATIO AÚN ESTÁ POR LEER",
@@ -507,6 +502,7 @@ export const ES: Readonly<Record<Key, string>> = {
   ...ES_PAGES, // (1.5.0)
   ...ES_SCREENS, // the Elder Sign's screens (1.5.0)
   ...ES_MAP, // the map's words (1.5.0)
+  ...ES_MENUS, // the words the menus gained when they were made anew (2026-12-23)
   ...ES_KEEPSAKES, // the keepsakes' words (2026-11-29)
   ...ES_COOP, // local co-op's words (2026-11-30)
 };

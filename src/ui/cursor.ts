@@ -8,6 +8,7 @@
  */
 
 import { deviceInUse, onDeviceChange } from '../core/device';
+import { reducedMotion } from './menuFx';
 
 const SIZE = 40;
 const GOLD = '#e9c97a';
@@ -80,7 +81,7 @@ function sync(): void {
   if (on) {
     mark.style.transform = `translate3d(${at[0]}px,${at[1]}px,0)`;
     trail.length = 0; // (no wisp from where it was last time)
-    if (!frame && !matchMedia('(prefers-reduced-motion: reduce)').matches) frame = requestAnimationFrame(wisps);
+    if (!frame && !reducedMotion()) frame = requestAnimationFrame(wisps);
   } else if (frame) {
     cancelAnimationFrame(frame);
     frame = 0;
@@ -100,7 +101,7 @@ export function installCursor(): void {
   const style = document.createElement('style');
   style.textContent = CSS;
   document.head.append(style);
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = reducedMotion();
   wisp = document.createElement('div');
   wisp.id = 'menu-trail';
   for (let i = 0; i < WISP; i++) wisp.append(document.createElement('i'));

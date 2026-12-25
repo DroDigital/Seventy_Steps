@@ -6,6 +6,8 @@ export interface MapView {
   scale: number; // pixels a metre
   w: number;
   h: number;
+  title?: { w: number; h: number }; // the corner at the top left its title stands in, where no name is written
+  px?: number; // canvas pixels to one of the page's: a dense screen's map is drawn at its own fineness (1 when left out)
 }
 
 /**

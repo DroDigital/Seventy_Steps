@@ -111,6 +111,7 @@ import { loadFigureModels } from './render/figureModels';
 import { loadMountModels } from './render/mountModels';
 import { loadFireBook } from './render/fireBook';
 import { loadFlora } from './render/floraData';
+import { warmArt } from './ui/leafArt';
 import { nextFrame, spriteAtlas } from './ui/loading';
 import { installGameEvidence } from './ui/gameEvidence';
 import { installFxLab } from './ui/fxLab';
@@ -119,7 +120,7 @@ import { createMapScreen } from './ui/mapScreen';
 import { noteLockAsked, noteLockRefused } from './core/mouseLock';
 import { menuOpen, onMenusClear } from './ui/menuKit';
 import { createPauseMenu } from './ui/pauseMenu';
-import { readPauseLedger } from './ui/pauseLedger';
+import { pauseDossier, pauseFacts } from './ui/pauseLedger';
 import { createDialogue } from './ui/dialogue';
 import { showIntro, type Intro } from './ui/intro';
 import { journalPage } from './ui/journal';
@@ -131,7 +132,6 @@ import { createSkyline } from './render/skyline';
 import { achievementsPage, watchAchievements } from './ui/achievements';
 import { createShopMenu } from './ui/shopMenu';
 import { createFindCard } from './ui/findCard';
-import { newFinds } from './systems/finds';
 import { keepScale } from './systems/keepsakes';
 import { createRiseMenu } from './ui/riseMenu';
 import { graphicsBegan, graphicsLost, graphicsStage, lostWhen, worldDrawn } from './ui/graphicsWatch';
@@ -253,10 +253,10 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
     map: opts.arena ? undefined : () => map.show(),
     journal: opts.arena ? undefined : (back, show) => journalPage(game, back, show),
     arms: (back, show) => armsPage(game, back, show),
-    news: () => newFinds(game),
-    achievements: opts.arena ? undefined : (back) => achievementsPage(store, back),
+    achievements: opts.arena ? undefined : (back) => achievementsPage(store, back, game),
     coop: (back) => coopPage(game, coop, back), // local co-op (2026-11-30): a companion on a second controller
-    ledger: () => readPauseLedger(game),
+    facts: () => pauseFacts(game, store, coop.state === 'here'),
+    dossier: (stage) => pauseDossier(stage, game),
     quit: () => void veil.cover('', 0.8).then(() => (location.href = location.pathname)),
     held: () => building || cinema.active || journeys.busy, // check building first: cinema is not made yet while the sprites load; leaving during loading or a cutscene must not pause
   });
@@ -354,6 +354,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   graphicsStage('the shaders compiling');
   void pipeline.compile(scene, camera); // compiling while the chunks are built (in parallel, where the browser can)
   await made(0.55);
+  for (const show of warmArt(game.player.weapon)) (show(), await nextFrame()); // the first pictures of the menus, or the first Esc would wait for them (2026-12-24)
 
   let lowRes = state.enabled.pixelate;
   let scale = settings.resolution;

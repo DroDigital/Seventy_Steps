@@ -58,8 +58,8 @@ export function createDeveloperConsole(options: DeveloperConsoleOptions): Develo
       }
     },
     build(panel) {
-      title(panel, 'DEVELOPER CONSOLE');
-      el(panel, 'div', 'Type a command or choose one from the list. < or double-tap D-pad Right opens the console.', 'font-size:12px;opacity:.7;margin:0 0 8px');
+      title(panel, 'Developer console');
+      el(panel, 'div', 'Type a command, or choose one from the list. < or a double tap of D-pad Right opens the console.').className = 'fine';
       input = el(panel, 'input');
       input.type = 'text';
       input.dataset.menuText = '';
@@ -68,7 +68,7 @@ export function createDeveloperConsole(options: DeveloperConsoleOptions): Develo
       input.spellcheck = false;
       input.placeholder = 'Command or search…';
       input.value = line;
-      input.style.cssText = 'box-sizing:border-box;width:100%;padding:8px;color:#ece9e2;background:#0b0a09;border:1px solid #9078bd77;font:13px monospace';
+      input.className = 'command';
       // menuKit lets text editing reach this field; do not let the game hear it.
       input.addEventListener('keydown', (e) => {
         e.stopPropagation();
@@ -79,11 +79,12 @@ export function createDeveloperConsole(options: DeveloperConsoleOptions): Develo
       });
       input.addEventListener('keyup', (e) => e.stopPropagation());
       input.addEventListener('input', () => { line = input?.value ?? ''; filter(); });
-      const list = el(panel, 'div');
-      list.className = 'scroll';
-      output = el(list, 'div', result, 'padding:8px 0;color:#c4b4df;font:12px/1.4 monospace;white-space:pre-wrap');
+      output = el(panel, 'div', result);
+      output.className = 'answer';
       output.setAttribute('role', 'status');
       output.setAttribute('aria-live', 'polite');
+      const list = el(panel, 'div');
+      list.className = 'scroll commands';
       rows = options.commands.map((command) => ({
         command,
         element: button(list, command.command, () => run(command.command), true, '', command.description),

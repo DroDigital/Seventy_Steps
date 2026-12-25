@@ -51,6 +51,17 @@ describe('settings', () => {
     expect(loadSettings(store).brightness).toBe(1.5);
   });
 
+  it('reads the interface in Vollkorn, keeps a choice of EB Garamond through the change, and lets both old faces be chosen (2026-12-23)', () => {
+    const face = (font: number, v: number) => parseSettings(JSON.stringify({ ...defaultSettings(), font, v })).font;
+    expect(SETTINGS.font).toEqual([0, 2, 1, 0]);
+    expect(face(0, 23)).toBe(0); // IM Fell English, the default before, kept by every save, chosen or not: the new default once
+    expect(face(1, 23)).toBe(2); // EB Garamond was chosen: it is 2 now
+    for (const choice of [0, 1, 2]) expect(face(choice, 24)).toBe(choice);
+    const store = memoryStore();
+    storeSettings(store, { ...defaultSettings(), font: 1 });
+    expect(loadSettings(store).font).toBe(1);
+  });
+
   it('clamps into range and snaps to the step', () => {
     expect(clampSetting('fxCap', 1.7)).toBe(1);
     expect(clampSetting('fxCap', -3)).toBe(0);
@@ -120,7 +131,7 @@ describe('settings', () => {
     for (const resolution of HIGH_RESOLUTIONS) {
       expect(clampSetting('resolution', resolution)).toBe(resolution);
       storeSettings(store, { ...defaultSettings(), resolution });
-      expect(JSON.parse(store.getItem(SETTINGS_KEY)!).v).toBe(23);
+      expect(JSON.parse(store.getItem(SETTINGS_KEY)!).v).toBe(24);
       expect(loadSettings(store).resolution).toBe(resolution);
     }
     expect(clampSetting('resolution', 99)).toBe(2.4);

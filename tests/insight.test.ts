@@ -4,8 +4,8 @@ import { ARENA } from '../src/data/arena';
 import { PLAYER, SANITY, UPGRADES } from '../src/data/tuning';
 import type { Game, GameEvents } from '../src/systems/components';
 import { createGame } from '../src/systems/game';
-import { buyUpgrade, changeInsight } from '../src/systems/insight';
-import { loseSanity } from '../src/systems/sanity';
+import { buyUpgrade, changeInsight, insightSystem, OTHER_BODY } from '../src/systems/insight';
+import { loseSanity, setSanity } from '../src/systems/sanity';
 import { place, steps } from './helpers';
 
 const find = (g: Game, model: string): Entity => [...g.ecs.c.model].find(([, m]) => m === model)![0];
@@ -51,6 +51,27 @@ describe('first sight', () => {
     place(g, g.player.id, -4, 4, Math.PI);
     steps(g, 5);
     expect(g.mind.insight).toBe(1);
+  });
+});
+
+describe("the first sight of a creature's other body", () => {
+  /** What is kept told of a Deep One before a mind at `sanity`, `away` where nothing of it is to be seen. */
+  const toldOf = (sanity: number, away = false): string[] => {
+    const g = createGame({ creature: 'deep_one' });
+    steps(g, 5);
+    setSanity(g, sanity);
+    if (away) place(g, [...g.ecs.c.swap.keys()][0]!, 0, 28, 0); // behind the camera
+    const told = new Set<string>();
+    Object.assign(g, { overworld: { told } });
+    insightSystem(g);
+    insightSystem(g);
+    return [...told];
+  };
+
+  it('is kept once a failing mind has seen it so, and not before (2026-12-25: the bestiary has a page for it)', () => {
+    expect(toldOf(80)).toEqual([]);
+    expect(toldOf(30, true), 'not by one who has not looked').toEqual([]);
+    expect(toldOf(30)).toEqual([`${OTHER_BODY}deep_one`]);
   });
 });
 

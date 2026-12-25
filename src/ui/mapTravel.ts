@@ -199,10 +199,10 @@ export function drawRing(ctx: CanvasRenderingContext2D, view: MapView, p: XZ, ch
   const [x, y] = screenOf(view, p);
   const breath = 0.5 + 0.5 * Math.sin(now / 260);
   ctx.save();
-  ctx.lineWidth = chosen ? 2 : 1;
+  ctx.lineWidth = (chosen ? 1.8 : 1.2) * k;
   ctx.strokeStyle = barred ? '#8a8474' : chosen ? '#d9d0b8' : '#d9d0b899';
   ctx.shadowColor = barred ? '#000' : '#9a3cff';
-  ctx.shadowBlur = chosen ? 10 + 8 * breath : 4;
+  ctx.shadowBlur = (chosen ? 10 + 8 * breath : 4) * k;
   ctx.beginPath();
   ctx.arc(x, y, (chosen ? 12 + 2 * breath : 11) * k, 0, Math.PI * 2);
   ctx.stroke();

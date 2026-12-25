@@ -22,6 +22,7 @@ import type { SaveStore } from '../systems/save';
 import { browserStore } from './autosave';
 import { recallSlot } from '../systems/save';
 import { setMenuSound } from './menuKit';
+import { setReducedMotion } from './menuFx';
 import { setPadSwap } from '../core/padMap';
 import { detectLocale, localeId, setLocale } from '../core/i18n';
 import { clampSetting, loadSettings, SETTINGS_KEY, storeSettings, type SettingId, type Settings } from './settings';
@@ -61,7 +62,8 @@ export function createShell(): Shell {
     // No storage: the default keys.
   }
   watchKeyboard(); // what the player's board prints on its keys (core/keyPrint.ts)
-  applySerif(settings.font > 0.5);
+  applySerif(settings.font);
+  setReducedMotion(settings.reducedMotion > 0.5);
   applyUiScale(settings.uiScale);
   applyCaptions(settings.captions, settings.captionBack > 0.5);
   setPadSwap(settings.padSwap > 0.5); // (A and B the other way round: core/padMap.ts)
@@ -75,7 +77,8 @@ export function createShell(): Shell {
     }
     if (id === 'music' || id === 'sfx' || id === 'ambience') engine.setLevels(levels());
     if (id === 'speech') engine.setSpeech(settings.speech);
-    if (id === 'font') applySerif(settings.font > 0.5);
+    if (id === 'font') applySerif(settings.font);
+    if (id === 'reducedMotion') setReducedMotion(settings.reducedMotion > 0.5);
     if (id === 'uiScale') applyUiScale(settings.uiScale);
     if (id === 'captions' || id === 'captionBack') applyCaptions(settings.captions, settings.captionBack > 0.5);
     if (id === 'padSwap') setPadSwap(settings.padSwap > 0.5);

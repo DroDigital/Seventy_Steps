@@ -2,13 +2,15 @@
  * When the dream breaks (playtest round 12): the graphics cannot start (no WebGL2), the graphics
  * context is lost (a driver reset, the GPU taken away), or a frame throws. Instead of freezing on
  * black, the game saves what it can and says what happened, with a way back in (and, in the desktop
- * shell, out). Plain DOM, dependent on nothing that may itself have broken.
+ * shell, out). Plain DOM, dependent on nothing that may itself have broken: the menus' look (2026-12-24) is said again here, with
+ * their faces by name and the system's behind them.
  */
 
 import { t } from '../core/i18n';
 import type { Key } from '../data/lang';
 import { crashReport } from './crashLog';
 import { desktop } from './desktop';
+import { DISPLAY, SERIF } from './hudKit';
 
 export type CrashKind = 'webgl' | 'lost' | 'error';
 
@@ -17,6 +19,19 @@ const WORDS: Record<CrashKind, { title: Key; line: Key }> = {
   lost: { title: 'crash.lost.title', line: 'crash.lost.line' },
   error: { title: 'crash.error.title', line: 'crash.error.line' },
 };
+
+const LOOK = `
+.crash{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse 70% 60% at 50% 46%,#100d18,#050506 78%);color:#d2ccc0;font:18px/1.6 ${SERIF};text-align:center}
+.crash>div{zoom:var(--ui,1);width:min(640px,calc(88vw/var(--ui,1)))}
+.crash h1{margin:0;font:400 38px/1.15 ${DISPLAY};letter-spacing:1.4px;color:#f3eee2;text-shadow:0 0 34px #9a83cc55}
+.crash .rule{height:1px;margin:20px 0 22px;background:linear-gradient(90deg,transparent,#9a83cc99 50%,transparent)}
+.crash .says{margin-bottom:12px;text-wrap:balance}
+.crash .detail{margin-top:16px;font:13px/1.5 ui-monospace,Consolas,Menlo,monospace;color:#8f887c;word-break:break-word}
+.crash .ways{display:flex;flex-direction:column;align-items:center;margin-top:30px}
+.crash button{width:330px;padding:9px 20px;border:0;font:inherit;font-size:19px;letter-spacing:.3px;color:#d2ccc0;background:none;outline:none;cursor:pointer}
+.crash button:hover,.crash button:focus{color:#f3eee2}
+.crash button:focus{background:linear-gradient(90deg,transparent,#b9a8e473 50%,transparent) 0 0/100% 1px no-repeat,linear-gradient(90deg,transparent,#b9a8e44a 50%,transparent) 0 100%/100% 1px no-repeat,radial-gradient(ellipse 50% 120% at 50% 50%,#9a83cc40,transparent)}
+.crash button:disabled{color:#8f887c}`;
 
 let shown = false;
 
@@ -33,39 +48,40 @@ export function showCrash(kind: CrashKind, detail?: string): void {
   let report = crashReport(kind, detail);
   const root = document.createElement('div');
   root.setAttribute('role', 'alertdialog');
-  root.style.cssText =
-    'position:fixed;inset:0;z-index:50;background:#050506;color:#d9d0b8;display:flex;align-items:center;justify-content:center;font:16px/1.7 "Iowan Old Style",Palatino,"Book Antiqua",Georgia,serif;text-align:center';
+  root.className = 'crash';
+  const look = document.createElement('style');
+  look.textContent = LOOK;
   const panel = document.createElement('div');
-  panel.style.cssText = 'max-width:560px;padding:24px';
-  const title = document.createElement('div');
-  title.textContent = t(w.title);
-  title.style.cssText = 'font-size:24px;letter-spacing:8px;margin-bottom:20px';
-  const line = document.createElement('div');
-  line.textContent = t(w.line);
-  line.style.cssText = 'opacity:.8';
-  panel.append(title, line);
-  if (detail) {
-    const d = document.createElement('div');
-    d.textContent = detail.slice(0, 300);
-    d.style.cssText = 'font:11px monospace;opacity:.35;margin-top:14px;word-break:break-word';
-    panel.append(d);
-  }
-  const row = document.createElement('div');
-  row.style.cssText = 'margin-top:28px';
+  const put = (tag: string, kind: string, text = ''): HTMLElement => {
+    const n = document.createElement(tag);
+    [n.className, n.textContent] = [kind, text];
+    panel.append(n);
+    return n;
+  };
+  put('h1', '', t(w.title));
+  put('div', 'rule');
+  const line = put('div', 'says', t(w.line));
+  if (detail) put('div', 'detail', detail.slice(0, 300));
+  const row = put('div', 'ways');
   const add = (label: string, run: () => void): HTMLButtonElement => {
     const b = document.createElement('button');
     b.textContent = label;
-    b.style.cssText = 'margin:0 8px;padding:6px 18px;font:inherit;letter-spacing:2px;color:#d9d0b8;background:#141416;border:1px solid #d9d0b855;cursor:pointer';
     b.addEventListener('click', run);
+    b.addEventListener('mouseenter', () => b.focus());
     row.append(b);
     return b;
   };
+  root.addEventListener('keydown', (e) => { // the arrows go up and down its choices, as in a menu
+    const by = e.code === 'ArrowDown' ? 1 : e.code === 'ArrowUp' ? -1 : 0;
+    const all = [...row.querySelectorAll('button')];
+    const at = all.indexOf(document.activeElement as HTMLButtonElement);
+    if (by && at >= 0) all[(at + by + all.length) % all.length].focus();
+  });
   const again = add(t('crash.again'), () => void (location.href = location.pathname));
   const copy = add(t('crash.copy'), () => void navigator.clipboard?.writeText(report).then(() => (copy.textContent = t('crash.copied')), () => (copy.textContent = t('crash.copyFail'))));
   if (desktop?.openLogs) add(t('crash.logs'), () => void desktop!.openLogs!());
   if (desktop) add(t('crash.quit'), () => void desktop!.quit());
-  panel.append(row);
-  root.append(panel);
+  root.append(look, panel);
   document.body.append(root);
   again.focus();
   const asked = desktop?.graphics?.().catch(() => null) ?? Promise.resolve(null);
@@ -88,7 +104,7 @@ const AUTO_S = 6; // the seconds before a renderer that never held here is left 
 function offerRenderer(line: HTMLElement, again: HTMLButtonElement, name: string, next: string, auto: boolean): void {
   const say = document.createElement('div');
   say.textContent = t(auto ? 'crash.renderer.auto' : 'crash.renderer.line', { name, next });
-  say.style.cssText = 'opacity:.8;margin-top:12px';
+  say.className = 'says';
   line.after(say);
   const b = again.cloneNode() as HTMLButtonElement;
   const label = t('crash.renderer.try', { next });

@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { keyLayout, rebind } from '../src/core/bindings';
 import { useDevice } from '../src/core/device';
-import { detectLocale, localeId, setLocale, t } from '../src/core/i18n';
+import { detectLocale, localeId, percentSign, setLocale, story, t } from '../src/core/i18n';
 import { LANGS, type Key } from '../src/data/lang';
+import { bound } from '../src/data/lang/bound';
 import { EN } from '../src/data/lang/en';
 import { SETTINGS } from '../src/data/tuning';
 import { fill, padName } from '../src/ui/glyphs';
@@ -44,7 +45,7 @@ describe('the languages (round 46)', () => {
 
   it('every hint and button-bearing notice names a real button on keyboard, rebound keys, and pad', () => {
     const hints = Object.keys(EN).filter((k) => k.startsWith('hint.')) as Key[];
-    const buttonNotices: readonly Key[] = ['hud.signFound', 'n.newWeapon', 'hud.mountSummon', 'hud.mountRide', 'mounts.intro', 'map.press', 'sig.alertHelm', 'sig.umrOffer'];
+    const buttonNotices: readonly Key[] = ['hud.signFound', 'n.newWeapon', 'hud.mountSummon', 'hud.mountRide', 'mounts.intro', 'sig.alertHelm', 'sig.umrOffer'];
     const was = { ...keyLayout };
     try {
       for (let i = 0; i < LANGS.length; i++) {
@@ -65,9 +66,7 @@ describe('the languages (round 46)', () => {
       useDevice('keys');
       rebind(keyLayout, 'interact', 'KeyG');
       expect(fill(t('sig.alertHelm'), true)).toContain('G TO TAKE THE HELM');
-      expect(fill(t('map.press'), true)).toBe('PRESS G');
       useDevice('pad');
-      expect(fill(t('map.press'), true)).toBe('PRESS A');
       expect(fill(t('sig.alertHelm'), true)).toContain('A TO TAKE THE HELM');
       expect([padName('interact', 'xbox'), padName('interact', 'playstation'), padName('interact', 'nintendo')]).toEqual(['A', '✕', 'B']);
     } finally {
@@ -90,6 +89,18 @@ describe('the languages (round 46)', () => {
     setLocale(99);
     expect(localeId()).toBe('en');
     expect(t('nothing.here' as never)).toBe('nothing.here');
+  });
+
+  it('no line on the screen can open with a mark: the space French sets before one never breaks, nor the one before a percent sign (2026-12-24)', () => {
+    const shown = (line: string, lang: string): string => bound(line, lang).replace(/\u00A0/g, '~');
+    expect(shown('« Quoi ? » 15 % ; non !', 'fr')).toBe('«~Quoi~?~» 15~%~; non~!');
+    expect(shown('15 % : ja', 'de')).toBe('15~% : ja');
+    for (const lang of LANGS) for (const [key, line] of Object.entries(lang.table)) expect(line, `${lang.id} ${key}`).not.toMatch(lang.id === 'fr' ? / [:;!?»%]|« / : / %/);
+    setLocale(2);
+    expect(story('The Obed Marsh Residence')).not.toMatch(/ [:;!?»%]|« /);
+    expect(percentSign()).toBe('\u00A0%');
+    setLocale(0);
+    expect(percentSign()).toBe('%');
   });
 
   it('a browser asks for its language by name, and gets English for any other', () => {

@@ -6,6 +6,8 @@
  * given to one action is taken from any other that had it, which gets the first one's old key.
  */
 
+import type { Key } from '../data/lang/en';
+import { t } from './i18n';
 import { printedOn } from './keyPrint';
 
 export const ACTIONS = ['forward', 'back', 'left', 'right', 'dodge', 'shoot', 'reload', 'lock', 'heal', 'item', 'throw', 'salt', 'interact', 'map', 'journal', 'mount'] as const;
@@ -71,6 +73,10 @@ export function parseKeys(json: string | null): KeyLayout {
   return out;
 }
 
+/** The keys that go by a word: it is the language's own (Space, Leertaste, Espace, Espacio). */
+const WORDS: Readonly<Record<string, Key>> = { Space: 'keyname.space', ShiftLeft: 'keyname.shift', ShiftRight: 'keyname.shift', ControlLeft: 'keyname.ctrl', ControlRight: 'keyname.rctrl', AltLeft: 'keyname.alt', AltRight: 'keyname.ralt', CapsLock: 'keyname.caps', Backspace: 'keyname.backspace', Delete: 'keyname.del', Enter: 'keyname.enter', Escape: 'keyname.esc' };
+const MARKS: Readonly<Record<string, string>> = { Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backslash: '\\' };
+
 /** The name a key is shown by: what the board in use prints on it (keyPrint.ts), else `KeyE` → E, `Digit1` → 1, `ShiftLeft` → Shift. */
 export function keyName(code: string): string {
   const print = printedOn(code);
@@ -78,6 +84,5 @@ export function keyName(code: string): string {
   if (code.startsWith('Key')) return code.slice(3);
   if (code.startsWith('Digit')) return code.slice(5);
   if (code.startsWith('Numpad')) return `Num ${code.slice(6)}`;
-  const names: Record<string, string> = { Space: 'Space', ShiftLeft: 'Shift', ShiftRight: 'R-Shift', ControlLeft: 'Ctrl', ControlRight: 'R-Ctrl', AltLeft: 'Alt', AltRight: 'R-Alt', Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backslash: '\\', CapsLock: 'Caps', Backspace: 'Backspace' };
-  return names[code] ?? code;
+  return WORDS[code] ? t(WORDS[code]) : (MARKS[code] ?? code);
 }

@@ -130,6 +130,7 @@ export const rules: readonly PruneRule[] = [
   // the registries and tables of horrors and people the demo does not keep
   { file: 'src/render/npcFigures.ts', decl: 'WHO', shape: 'properties', keep: npcs },
   { file: 'src/systems/seaBosses.ts', decl: 'PARTNER', shape: 'properties', keep: bosses },
+  { file: 'src/render/beastStage.ts', decl: 'IN_WATER', shape: 'elements', by: 'self', keep: entities }, // (who rears out of the water on its page of the journal)
   { file: 'src/data/playTuning.ts', decl: 'SEALS', path: ['after'], shape: 'properties', keep: bosses },
   { file: 'src/data/endings.ts', decl: 'ENDING_IDS', shape: 'elements', by: 'self', keep: () => false }, // (the endings are the rest of the game's)
   { file: 'src/render/sprites/reviewedMerge.ts', decl: 'ALLIED_ART_KEYS', shape: 'elements', by: 'self', keep: entities }, // (the allies the demo keeps: its art)
