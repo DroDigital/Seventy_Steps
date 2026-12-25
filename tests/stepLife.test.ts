@@ -112,7 +112,7 @@ describe('no two footfalls alike (2026-11-28)', () => {
     const foley = createFoley(g, sampler, () => true);
     for (let i = 1; i <= 600; i++) {
       stride(g, 4.2 / 60, 0);
-      foley.update(i / 60, () => ({ gain: 1, pan: 0 }), () => undefined);
+      foley.update(i / 60, () => ({ gain: 1, pan: 0 }));
     }
     expect(played.length).toBeGreaterThanOrEqual(Math.floor(42 / stepLength(4.2)) - 2);
     for (const o of played) expect(o.life?.under).toBeDefined();

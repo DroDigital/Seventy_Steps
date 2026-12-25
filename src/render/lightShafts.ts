@@ -11,7 +11,7 @@ import type { V3 } from '../core/geom';
 import { KEY, STAGE_LIGHTS } from '../data/keyLights';
 import { stageAbout, type BossStage } from '../world/bossStages';
 import { softBatch } from './halos';
-import { stageShare } from './keyLights';
+import { stageLit } from './keyLights';
 import { hexToRgb } from './palette';
 import { CONE_SPAN_GLSL } from './shaders/coneSpan';
 import { LIGHT_KEEP_GLSL } from './shaders/lightKeep';
@@ -174,7 +174,7 @@ export function createLightShafts(): LightShafts {
       const stage = stageAbout(at, Math.max(KEY.door[0], KEY.court[0]));
       const over = stage && at.y < stage.mid.y + 30 && at.y > stage.mid.y - 10 ? stage : null;
       if (over !== shown) lay(over);
-      uniforms.uShare.value = over ? stageShare(over.kind, over.gap(at)) : 0;
+      uniforms.uShare.value = over ? stageLit(over, at) : 0;
       mesh.visible = uniforms.uShare.value > 0.01 && geo.instanceCount > 0;
       uniforms.uTime.value = time;
       camera.getWorldDirection(uniforms.uAhead.value);

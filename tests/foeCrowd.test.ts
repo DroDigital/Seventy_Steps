@@ -48,7 +48,7 @@ describe('the rolling budget (round 90)', () => {
   it('only the full tier draws what is optional, and the marks-only tier a part of the budget', () => {
     const crowd = createCrowd();
     crowd.rank(pack(1, 2, 3, 4, 5));
-    for (const want of ['speck', 'trail', 'tell', 'mote'] as const) {
+    for (const want of ['speck', 'mote'] as const) {
       expect(crowd.ask(1, want, 1, 0), `${want}: a full-tier foe`).toBe(1);
       expect(crowd.ask(4, want, 1, 0), `${want}: a marks-only foe`).toBe(0);
     }
@@ -81,7 +81,7 @@ describe('the rolling budget (round 90)', () => {
       crowd.rank(pack(...Array.from({ length: n }, (_, i) => 2 + i)));
       let total = 0;
       for (let frame = 0; frame < 30; frame++) {
-        for (let id = 1; id <= n; id++) for (const want of ['mark', 'speck', 'trail', 'mote'] as const) total += crowd.ask(id, want, 3, frame / 60);
+        for (let id = 1; id <= n; id++) for (const want of ['mark', 'speck', 'mote'] as const) total += crowd.ask(id, want, 3, frame / 60);
       }
       return total;
     };

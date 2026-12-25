@@ -1,7 +1,7 @@
 /**
  * What the quiet blows' parts share (round 90, render only): which entities are drawn this way, each one's blow, look, size and tier, the
- * clock, the crowd's answer to "may I draw this", and the little each creature remembers of the move it is in. `foeStrike.ts` (blows at close
- * quarters) and `foeCast.ts` (casters' bolts, beams, gazes and summonings) are made on it, `foeFx.ts` wires them to the game.
+ * clock, the crowd's answer to "may I draw this", and the little each creature remembers of the move it is in. `foeBody.ts` (blows at close
+ * quarters), `foeWound.ts` (what they leave) and `foeCast.ts` (casters' beams, gazes and voices) are made on it, `foeFx.ts` wires them to the game.
  */
 
 import type { V3 } from '../core/geom';
@@ -58,14 +58,12 @@ export interface FoeStyle {
 export interface Track {
   move: string | null;
   frame: number; // the move's frame when last drawn
-  piece: number; // the last stroke laid along a sweep
-  wake: number; // ...and of a charge's wake
-  mote: number; // ...and of a gather's motes
+  mote: number; // the last of a gather's motes
   gaze: number; // ...and of a gaze's
   pulse: number; // ...and of a roar's
 }
 
-export const freshTrack = (move: string | null): Track => ({ move, frame: -1, piece: -1, wake: -1, mote: -1, gaze: -1, pulse: -1 });
+export const freshTrack = (move: string | null): Track => ({ move, frame: -1, mote: -1, gaze: -1, pulse: -1 });
 
 export interface FoeCtx {
   g: Game;

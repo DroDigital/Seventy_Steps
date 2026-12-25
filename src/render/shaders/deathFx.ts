@@ -97,6 +97,10 @@ float deathOrder(vec2 p, vec2 px, float h) {
   if (o < ${O('columns')}) return 0.75 * hash12(vec2(floor(px.x / 3.0), 5.0 + vFx.w * 17.0)) + 0.25 * h;
   if (o < ${O('lids')}) return 0.85 * (1.0 - abs(p.y - 0.5) * 2.0) + 0.15 * h;
   if (o < ${O('doors')}) return 0.85 * (1.0 - abs(p.x - 0.5) * 2.0) + 0.15 * h;
+  if (o < ${O('strips')}) { // torn into long strips, from the hem up
+    float strip = floor(px.x / 3.0);
+    return 0.42 * (1.0 - p.y) + 0.46 * hash12(vec2(strip, floor(px.y / 13.0 + hash12(vec2(strip, 3.0))) + vFx.w * 13.0)) + 0.12 * h;
+  }
   return h; // even
 }
 

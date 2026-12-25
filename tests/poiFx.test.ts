@@ -8,7 +8,7 @@ import { createPoiFx } from '../src/render/poiFx';
 import { createWorldGame } from '../src/systems/game';
 import { poiSitesOf } from '../src/world/poiSites';
 import { ground } from '../src/world/terrain';
-import type { renderRing } from './renderRing';
+import type { renderRing, renderSmoke } from './renderRing';
 
 const chrome = process.env.CHROME_BIN || ['/usr/bin/google-chrome', '/usr/bin/chromium', chromium.executablePath()].find((p) => existsSync(p));
 
@@ -40,7 +40,7 @@ describe('the ring about a secret', () => {
   });
 
   // Its spokes were drawn the wrong way about: all of the band between its two lines but the spokes themselves.
-  it.skipIf(!chrome && !process.env.CI)('is a wheel of thin lines, with the ground seen between them', async () => {
+  it.skipIf(!chrome && !process.env.CI)('is a wheel of thin lines, with the ground seen between them, and a column\'s smoke is smoke hours into a game', async () => {
     const bundle = await build({
       configFile: false, logLevel: 'error', define: { __DEMO__: 'false' },
       build: { write: false, lib: { entry: 'tests/renderRing.ts', name: 'fixture', formats: ['iife'] } },
@@ -62,6 +62,11 @@ describe('the ring about a secret', () => {
       expect(r.outer, 'its outer line, in dashes').toBeGreaterThan(0.4);
       expect(r.outer).toBeLessThan(0.7);
       expect(r.within, 'nothing within it').toBe(0);
+      // 2026-12-25, the review: its cells go by with the time, and their hash ran out of digits: after an hour the smoke was in bars, after three it stood still
+      const smoke = (time: number): Promise<ReturnType<typeof renderSmoke>> => page.evaluate<number>(`fixture.renderSmoke(${time})`);
+      const first = await smoke(1);
+      expect(first).toBeGreaterThan(0.1);
+      for (const hours of [1, 3, 10]) expect(await smoke(hours * 3600) / first, `${hours} h on`).toBeGreaterThan(0.95);
     } finally {
       await browser.close();
     }

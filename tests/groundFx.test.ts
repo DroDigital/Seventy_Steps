@@ -7,7 +7,7 @@ function rig() {
   const calls: { kind: string; args: number[]; mark?: string }[] = [];
   let mark = 'plain';
   const rec = (kind: string) => (...args: unknown[]): void => void calls.push({ kind, args: args.filter((a): a is number => typeof a === 'number'), mark });
-  const decals = { begin: () => undefined, end: () => undefined, disc: rec('disc'), sector: rec('sector'), lane: rec('lane'), ring: rec('ring'), swirl: rec('swirl'), scar: rec('scar'), style: (m: { name: string }) => void (mark = m.name) } as unknown as Decals;
+  const decals = { begin: () => undefined, end: () => undefined, disc: rec('disc'), lane: rec('lane'), ring: rec('ring'), swirl: rec('swirl'), scar: rec('scar'), style: (m: { name: string }) => void (mark = m.name) } as unknown as Decals;
   const ground = createGroundFx();
   const draw = (time: number): typeof calls => (calls.length = 0, ground.draw(decals, time), [...calls]);
   return { ground, draw };
@@ -57,14 +57,6 @@ describe('what a blow leaves on the ground (round 51)', () => {
     expect(s.args[5]).toBeLessThan(1); // drawn in: not all of it yet
     expect(draw(1 + life * 0.5)[0]!.args[5]).toBe(1);
     expect(draw(1 + life * 1.01)).toEqual([]);
-  });
-
-  it('a slash lights an arc and is gone in a quarter of a second', () => {
-    const { ground, draw } = rig();
-    draw(0);
-    ground.slash(at, 4, 0.5, [80, -60], color, 'yig');
-    expect(draw(0.05)[0]!.kind).toBe('sector');
-    expect(draw(0.3)).toEqual([]);
   });
 
   it('keeps to a few dozen marks, the oldest going first', () => {

@@ -31,6 +31,9 @@ export function roofed(layout: DungeonLayout, halls: ReadonlyMap<number, readonl
   first?.addEventListener('removed', () => standing.delete(all));
 }
 
+/** How many dungeons' roofs are taken in now. */
+export const roofsStanding = (): number => standing.size;
+
 const inside = (r: RoomLayout, at: V3, by = 0): boolean => {
   const [low, high] = floorRange(r);
   return Math.abs(at.x - r.x) < r.half + by && Math.abs(at.z - r.z) < r.half + by && at.y > low - 1 && at.y < high + DUNGEON.height + 0.5;

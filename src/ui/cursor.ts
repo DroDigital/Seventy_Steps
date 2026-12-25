@@ -4,11 +4,12 @@
  * smaller motes in orbit about it and a wisp of fading light trailing the hand, and hides the system's. The
  * point of it is the middle of the mote. It swells over what can be pressed and bursts softly on a click. It is
  * there only while a menu is open and the mouse is free (a talk keeps the mouse captured, so it has none), and
- * gone in the same moment the last menu closes.
+ * gone in the same moment the last menu closes. Under reduced motion the motes stand and there is no wisp, from the moment the switch
+ * is turned (Settings › Accessibility): it is turned with this very cursor.
  */
 
 import { deviceInUse, onDeviceChange } from '../core/device';
-import { reducedMotion } from './menuFx';
+import { onReducedMotion, reducedMotion } from './menuFx';
 
 const SIZE = 40;
 const GOLD = '#e9c97a';
@@ -74,14 +75,17 @@ function wisps(now: number): void {
 
 function sync(): void {
   const on = menus && document.pointerLockElement === null && deviceInUse() === 'keys';
+  const trails = on && !reducedMotion();
   document.body.classList.toggle('menu-cursor', on); // (the system's arrow is hidden all the same: it is ours or none)
   if (!mark || !wisp) return;
   mark.style.display = on && moved ? 'block' : 'none';
-  wisp.style.display = on && moved ? 'block' : 'none';
+  wisp.style.display = trails && moved ? 'block' : 'none';
   if (on) {
     mark.style.transform = `translate3d(${at[0]}px,${at[1]}px,0)`;
     trail.length = 0; // (no wisp from where it was last time)
-    if (!frame && !reducedMotion()) frame = requestAnimationFrame(wisps);
+  }
+  if (trails) {
+    if (!frame) frame = requestAnimationFrame(wisps);
   } else if (frame) {
     cancelAnimationFrame(frame);
     frame = 0;
@@ -101,13 +105,13 @@ export function installCursor(): void {
   const style = document.createElement('style');
   style.textContent = CSS;
   document.head.append(style);
-  const reduced = reducedMotion();
   wisp = document.createElement('div');
   wisp.id = 'menu-trail';
   for (let i = 0; i < WISP; i++) wisp.append(document.createElement('i'));
   mark = document.createElement('div');
   mark.id = 'menu-cursor';
-  mark.innerHTML = art(reduced);
+  const draw = (): void => void (mark!.innerHTML = art(reducedMotion()));
+  draw();
   document.body.append(wisp, mark);
   addEventListener('pointermove', (e) => {
     at = [e.clientX, e.clientY];
@@ -123,4 +127,8 @@ export function installCursor(): void {
   addEventListener('pointerup', () => mark?.classList.remove('down'), true);
   document.addEventListener('pointerlockchange', sync);
   onDeviceChange(sync);
+  onReducedMotion(() => {
+    draw();
+    sync();
+  });
 }

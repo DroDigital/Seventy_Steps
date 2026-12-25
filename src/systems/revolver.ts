@@ -18,17 +18,21 @@ import type { ShotDef } from '../data/moves';
 import { capsuleGap2, strike, targetsOf, type Blow } from './combat';
 import { isAbsent, type Game } from './components';
 import { falloff, scatterAt, shotDamage } from './gun';
+import { nearestPart } from './hurtParts';
+import { aimPoint } from './lockOn';
 import { asSeat } from './seats';
 
 const AIMED = 0.8; // metres either side of the line a foe may stand and still be the one a shot is aimed at
 const INTERRUPTS = 0.5; // the share of its damage a shot must keep to interrupt a wind-up
 
+/** The way a shot is aimed: at the aim point of the foe locked on, or, where that is the air between its parts (a body with a model is struck only where they are: under Cthulhu's hips, off the dhole's coils), at the middle of the part nearest it; else straight ahead. */
 function aimDir(g: Game, shooter: Entity, from: V3, yaw: number): V3 {
   const target = shooter === g.player.id ? g.lock.target : null;
-  const p = target === null ? undefined : g.ecs.c.transform.get(target)?.pos;
-  const body = target === null ? undefined : g.ecs.c.body.get(target);
-  if (p && body) {
-    const d = { x: p.x - from.x, y: p.y + body.aimHeight - from.y, z: p.z - from.z };
+  const mid = target === null ? null : aimPoint(g, target);
+  if (mid) {
+    const part = nearestPart(g, target!, mid);
+    const at = part && part.gap > 0 ? part : mid;
+    const d = { x: at.x - from.x, y: at.y - from.y, z: at.z - from.z };
     const len = Math.hypot(d.x, d.y, d.z);
     if (len > 1e-6) return { x: d.x / len, y: d.y / len, z: d.z / len };
   }

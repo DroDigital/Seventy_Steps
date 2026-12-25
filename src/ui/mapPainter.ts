@@ -112,7 +112,7 @@ function drawChartChrome(ctx: CanvasRenderingContext2D, w: number, h: number, px
   ctx.beginPath();
   for (let i = 0; i < 16; i++) {
     const a = (i * Math.PI) / 8;
-    ctx.moveTo(rx + Math.cos(a) * 32, ry + Math.sin(a) * 32);
+    ctx.moveTo(rx + Math.cos(a) * 32 * px, ry + Math.sin(a) * 32 * px);
     ctx.lineTo(rx + Math.cos(a) * maxR, ry + Math.sin(a) * maxR);
   }
   ctx.stroke();
@@ -211,9 +211,13 @@ export function createMapPainter(g: Game): MapPainter {
     paint(ctx, view, realm, full, you = true) {
       const ow = g.overworld;
       if (typeof fog === 'string') fog = fogPattern(ctx) ?? FOG;
-      ctx.fillStyle = fog;
-      ctx.fillRect(0, 0, view.w, view.h);
       const px = view.px ?? 1;
+      ctx.save();
+      ctx.scale(px, px); // the paper's squares and its grain are of the page's size, however fine the screen
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = fog;
+      ctx.fillRect(0, 0, view.w / px, view.h / px);
+      ctx.restore();
       if (full) drawChartChrome(ctx, view.w, view.h, px);
       if (!ow) return [];
       const sx = (x: number): number => screenX(view, x);
@@ -239,7 +243,7 @@ export function createMapPainter(g: Game): MapPainter {
       if (full) drawLabels(ctx, labels, marks.map((m) => ({ x: m.x, y: m.y, r: m.r * 1.2 })), view.title);
       const tr = g.ecs.c.transform.get(g.player.id)!;
       const [sanity, bucket] = [g.mind.sanity, Math.floor(performance.now() / 1000 / SLIDE)];
-      const s2 = slip('you', sanity, bucket);
+      const s2 = slip('you', sanity, bucket, px);
       const lie = falseSign(g, view); // a star where there is none, for a moment of each slide
       if (lie) drawMark(ctx, 'sign', lie.x, lie.y, unit, { lit: false });
       if (you) drawMark(ctx, 'you', sx(tr.pos.x) + s2.dx, sy(tr.pos.z) + s2.dy, unit * 1.05, { turn: -tr.yaw });

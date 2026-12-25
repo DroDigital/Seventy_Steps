@@ -72,17 +72,19 @@ export function gatherMarks(g: Game, view: MapView, realm: readonly RegionDef[],
   const [sanity, bucket] = [g.mind.sanity, Math.floor(performance.now() / 1000 / SLIDE)];
   const detail = view.scale / k;
   const slain = (id: string): boolean => ow.slain.has(`boss:${id}`);
-  const near = (x: number, y: number): boolean => x > -20 && y > -20 && x < view.w + 20 && y < view.h + 20;
+  const px = view.px ?? 1;
+  const off = 2 * unit; // past the edge by more than any mark reaches, at whatever size it is drawn
+  const near = (x: number, y: number): boolean => x > -off && y > -off && x < view.w + off && y < view.h + off;
   const [under, middle, over]: [Mark[], Mark[], Mark[]] = [[], [], []];
   const labels: Record<'signs' | 'regions' | 'doors' | 'people' | 'places', MapLabel[]> = { signs: [], regions: [], doors: [], people: [], places: [] };
   const add = (list: Mark[], m: Omit<Mark, 'r' | 'label' | 'badge' | 'place'> & Partial<Pick<Mark, 'badge' | 'place'>>, scale: number, label: MapLabel | null, row: keyof typeof labels): void => {
     const r = unit * scale;
-    const placed = label ? { ...label, gap: reach(m.kind, r) + 3 } : null;
+    const placed = label ? { ...label, gap: reach(m.kind, r) + 3 * px } : null;
     list.push({ badge: null, place: null, ...m, r, label: placed });
     if (placed) labels[row].push(placed);
   };
   const slid = (id: string, x: number, y: number): [number, number] => {
-    const o = slip(id, sanity, bucket); // a failing mind's map slides (round 26)
+    const o = slip(id, sanity, bucket, px); // a failing mind's map slides (round 26)
     return [x + o.dx, y + o.dy];
   };
 

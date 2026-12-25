@@ -8,6 +8,7 @@
  *   node tools/creature_shots.mjs <out dir> <creature> video <name|move> [--view q34] [--seconds 3]   an .mp4 (needs ffmpeg), the model beside the sprite
  *   --world: the same pictures in the open world (the university's grounds at the game's start: its mist, its moon's and lantern's shadows) instead of the arena
  *   strike <its move> [--frames 22,25,28] [--view q34]   the simulation's move at the frames it strikes on (what it throws flies at the investigator, who then stands 9 m before it; with --volumes: its hit volume over the model; --marks: the lens on the ground it marked, and frames past the move's end counted from its start)
+ *     --held 24: the blow held back so many frames more (data/heldBlows.ts; 2026-12-25); --frames are then steps from its start, for its own frames run slower meanwhile
  *   cut <the investigator's move> [--kill] [--frames 2,8,18] [--view q34] [--wide]   he strikes it: so many frames after the blow lands
  *   --h, --aim: the lens's height and where it looks (metres): lower for a small body
  *   --gap 14 --dist 30 --dists 20,40,80: a colossus: the two stood further apart, the lens further off (2026-12-07)
@@ -255,28 +256,34 @@ if (mode === 'strike') { // the simulation's own move, stepped to the frames it 
   const throws = await page.evaluate((what) => !!window.game.ecs.c.actor.get(window.__stage.model).moves[what]?.volley, what);
   await place(X, Z, YAW, GAP, light === 'lantern' ? [-0.4, -3.6] : throws ? [9, -GAP / 2] : far, VIEWS[view]); // (what is thrown flies at him: he stands before the thrower, or it would leave over its shoulder)
   await settle();
-  const frames = await page.evaluate(async ({ what, asked }) => {
+  const held = Number(flag('--held', '0'));
+  const frames = await page.evaluate(async ({ what, asked, held }) => {
     const { startMove } = await import('/src/systems/actions.ts');
     const a = window.game.ecs.c.actor.get(window.__stage.model);
     startMove(a, what);
+    const d = a.moves[what];
+    if (held) {
+      const { HELD } = await import('/src/data/heldBlows.ts');
+      const until = d.hit.window[0] - HELD.sign;
+      a.held = { from: HELD.from, until, ticks: until - HELD.from + held, at: 0 };
+    }
     window.fxlab.skip(1 / 60);
     window.__stage.steps = 1;
-    const d = a.moves[what];
     if (asked) return asked.split(',').map(Number);
     const [w0, w1] = d.hit?.window ?? d.sanity?.window ?? [d.volley?.frame ?? Math.round(d.frames / 2), (d.volley?.frame ?? Math.round(d.frames / 2)) + 4];
     return [w0, Math.round((w0 + w1) / 2), w1];
-  }, { what, asked: args.includes('--frames') ? flag('--frames', '') : null });
+  }, { what, asked: args.includes('--frames') ? flag('--frames', '') : null, held });
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))); // (its first frame drawn: the picture eases into a blow from the frame it first draws of it, so with none drawn yet the first photograph was of the body as it stood before)
   for (const f of frames) {
-    const at = await page.evaluate((f) => {
+    const at = await page.evaluate(({ f, held }) => {
       const c = window.game.ecs.c, s = window.__stage;
       const a = c.actor.get(s.model);
-      for (let i = 0; i < 240 && (a.move ? a.frame < f : (s.steps ?? 0) < f); i++) { window.fxlab.skip(1 / 60); s.steps = (s.steps ?? 0) + 1; } // (past the move's end: so many steps from its start, for what it left on the ground)
+      for (let i = 0; i < 240 && (a.move && !held ? a.frame < f : (s.steps ?? 0) < f); i++) { window.fxlab.skip(1 / 60); s.steps = (s.steps ?? 0) + 1; } // (past the move's end: so many steps from its start, for what it left on the ground)
       const p = c.transform.get(s.model).pos;
       const spots = [...c.mark.keys()].map((e) => c.transform.get(e).pos);
       if (spots.length && !s.marked) s.marked = [spots.reduce((n, q) => n + q.x, 0) / spots.length, spots.reduce((n, q) => n + q.z, 0) / spots.length]; // the middle of the ground it marked
       return [p.x, p.z, [...c.mark.values()].map((m) => `${m.look ?? 'plain'}:${m.delay}`).join(' '), s.marked];
-    }, f);
+    }, { f, held });
     if (args.includes('--verbose')) console.log(f, 'marks', at[2]);
     const on = args.includes('--marks') && at[3] ? at[3] : at; // --marks: the lens on the ground the blow marked, the whole frame kept
     await lens(on[0], on[1], YAW, VIEWS[view], Number(flag('--dist', '4.6')), H(1.3), AIM(0.85), 50);

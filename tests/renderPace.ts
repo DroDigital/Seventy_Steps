@@ -1,6 +1,7 @@
-/** WebGL fixture for paceWebGL.test.ts: what moves the quicker the further on it is (a gate's veil as one comes near and as one steps in, a blow's mark as it fills, a ghost horse's fire as it speeds up), filmed by the game's own views. */
+/** WebGL fixture for paceWebGL.test.ts: what moves the quicker the further on it is (a gate's veil as one comes near and as one steps in, a blow's mark as it fills, a ghost horse's fire as it speeds up, the foam at a boat's stem), filmed by the game's own views. */
 import * as THREE from 'three';
 import type { Game } from '../src/systems/components';
+import { createBowWave } from '../src/render/boats/wake';
 import { createDecals } from '../src/render/decals';
 import { horseFlame } from '../src/render/mountEffects';
 import { createPortalViews } from '../src/render/portalViews';
@@ -11,7 +12,7 @@ import { strip } from '../src/world/places/water';
 const SIZE = 160;
 const PICTURES = 60; // a second of it
 
-export type Subject = 'waking' | 'entering' | 'mark' | 'ghost';
+export type Subject = 'waking' | 'entering' | 'mark' | 'ghost' | 'bow';
 export interface Paced { next: number; most: number }
 
 /** A thing in a scene, how it is brought to `i` pictures on, at `time`, and where in the picture it is looked at (by the share of the picture's half from its middle; everywhere). */
@@ -72,6 +73,14 @@ function ghost(scene: THREE.Scene): Staged {
   return { camera: facing(40, [2.4, 0.5, 0], [0, 0.3, 0]), at: (i, time) => fire.update(time, (10 * i) / PICTURES) };
 }
 
+/** The water a hull throws aside at her stem, at half her speed. */
+function bow(scene: THREE.Scene): Staged {
+  const wave = createBowWave(6, 1.5, (z) => (6.4 - z) * 0.3);
+  wave.set(0.5);
+  scene.add(wave.mesh);
+  return { camera: facing(40, [7, 2.4, 6.5], [0.8, 0.3, 4]), at: () => undefined };
+}
+
 /** How far a picture is from the next, a sixtieth of a second on: the mean over a second from `from` on, and the most (the mean difference of a pixel's three colours). */
 export function renderPace(subject: Subject, from: number): Paced {
   THREE.ColorManagement.enabled = false;
@@ -80,7 +89,7 @@ export function renderPace(subject: Subject, from: number): Paced {
   const target = new THREE.WebGLRenderTarget(SIZE, SIZE);
   renderer.setRenderTarget(target);
   const scene = new THREE.Scene();
-  const staged = subject === 'mark' ? mark(scene) : subject === 'ghost' ? ghost(scene) : gate(scene, subject === 'entering');
+  const staged = subject === 'mark' ? mark(scene) : subject === 'ghost' ? ghost(scene) : subject === 'bow' ? bow(scene) : gate(scene, subject === 'entering');
   const [least, most] = staged.from ?? [0, Infinity];
   const looked = Array.from({ length: SIZE * SIZE }, (_, k) => k).filter((k) => {
     const off = Math.hypot((k % SIZE) + 0.5 - SIZE / 2, Math.floor(k / SIZE) + 0.5 - SIZE / 2) / (SIZE / 2);

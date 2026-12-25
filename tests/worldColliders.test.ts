@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { REGIONS } from '../src/data/regions';
+import { regionPlan } from '../src/world/regionPlan';
+import { scenesOf } from '../src/world/scenePlan';
 import { propCollider, propColliders, worldColliders, type Prop } from '../src/world/props';
 
 // A model with boxes about its opening: the planner reads its several boxes, the world its one box, as before round 110 (round 112).
@@ -21,6 +24,19 @@ describe("the world holds a prop's own collider (round 112)", () => {
       const p: Prop = { ...model, x: 0, y: 0, z: 0, yaw: 0, set: { id, boxed: true } };
       const stopped = (at: number): boolean => worldColliders(p).some((c) => c.kind === 'obox' && (c.y0 ?? -Infinity) < 1.7 && Math.abs(at - c.x) < c.hx + 0.45 && Math.abs(z - c.z) < c.hz + 0.45);
       expect([stopped(x), stopped(beside)], id).toEqual([false, true]);
+    }
+  });
+
+  it("a scene's knee-high litter is gone over by a mount, and light falls through its lanterns, as anywhere else (2026-12-25)", () => {
+    const bricks: Prop = { ...model, w: 0.6, d: 0.5, h: 0.3, set: { id: 'rn_bricks', boxed: true } };
+    expect(worldColliders(bricks).length).toBeGreaterThan(0);
+    for (const c of worldColliders(bricks)) expect(c.low).toBe(true);
+    for (const c of worldColliders({ ...bricks, h: 1.4 })) expect(c.low).toBeUndefined();
+    const props = REGIONS.flatMap((r) => (regionPlan(r), scenesOf(r.id))).flatMap((s) => s.props).filter((p) => p.set?.boxed);
+    expect(props.length).toBeGreaterThan(500);
+    for (const p of props) {
+      const one = propCollider(p);
+      for (const c of worldColliders(p)) expect([c.low, c.lightPass], p.set!.id).toEqual([one?.low, one?.lightPass]);
     }
   });
 

@@ -220,7 +220,7 @@ export function drawCrosshair(ctx: CanvasRenderingContext2D, x: number, y: numbe
   ctx.strokeStyle = 'rgba(217,208,184,0.7)';
   ctx.lineWidth = Math.max(1.5, r / 6);
   ctx.shadowColor = '#000';
-  ctx.shadowBlur = 3;
+  ctx.shadowBlur = r / 3;
   ctx.beginPath();
   for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
     ctx.moveTo(x + dx * r * 0.35, y + dy * r * 0.35);

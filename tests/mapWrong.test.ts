@@ -22,6 +22,11 @@ describe('a failing mind draws the map wrong (round 26)', () => {
     expect(Math.hypot(slip('x', 30, 1).dx, slip('x', 30, 1).dy)).toBeLessThan(Math.hypot(slip('x', 0, 1).dx, slip('x', 0, 1).dy) + 8);
   });
 
+  it("marks slide as far on a dense screen as on a plain one, in the page's own pixels", () => {
+    const [plain, dense] = [slip('sign:a', 0, 4), slip('sign:a', 0, 4, 2)];
+    expect([dense.dx, dense.dy]).toEqual([plain.dx * 2, plain.dy * 2]);
+  });
+
   it('a star where there is none comes within the map\'s reach, from a third of madness on', () => {
     for (let b = 0; b < 30; b++) {
       const s = falseStar(10, b, 60)!;

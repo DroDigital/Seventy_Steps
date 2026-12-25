@@ -283,7 +283,7 @@ describe('Azathoth\'s attacks, played in its Court', () => {
 describe('Azathoth\'s blows are drawn within the sprites a picture can hold', () => {
   it('no forked bolt it throws is ten metres across, whatever the size of the blow (a ring out of a body fifteen metres wide drew them thirteen)', () => {
     const look = lookOf('azathoth');
-    for (const moment of ['burst', 'flash', 'gather'] as const) {
+    for (const moment of ['burst', 'flash', 'rise'] as const) {
       for (const radius of [4, 16.5, 24, 40]) {
         const got: ParticleSpec[] = [];
         signature({ spawn: (p) => void got.push(p), update: () => undefined }, look, moment, { x: 0, y: 0, z: 0 }, radius);

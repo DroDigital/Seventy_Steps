@@ -156,22 +156,34 @@ def moved(sk, a, b, near=0):
 SEAT = (18, 0.6)  # over so many frames a clip is brought onto the pose it leaves from and returns to; and the most it may be off, radians
 
 
-def seated(c, carried):
-    """A solved clip's two ends laid on the shipped model's carried pose (its stagger's first frame), where the stand-in put the solver a
-    little beside it (a pod's root, a strip's top): what each end is off by, let go over SEAT frames."""
-    if c['loop'] or carried is None:
+def ends(meta, blob, sk, have, moves, name):
+    """The two poses a clip lies between, each (rot, pos): the carried one (its phase's stagger's first frame), or, for a link of a string of blows
+    (2026-12-25), where the shipped clip it replaces met the link before it or the one after."""
+    base, at, stage = name.partition('@')
+    r = tracks(meta, blob, sk, have.get(f'stagger{at}{stage}') or have['stagger'])
+    carried = (r[0][0], r[1][0])
+    was = tracks(meta, blob, sk, have[name]) if name in have else None
+    led = was is not None and any(m.get('then') == base for m in moves.values())
+    leads = was is not None and moves.get(base, {}).get('then') is not None
+    return (was[0][0], was[1][0]) if led else carried, (was[0][-1], was[1][-1]) if leads else carried
+
+
+def seated(c, between):
+    """A solved clip's two ends laid on the poses it lies between in the shipped model (`ends`), where the stand-in put the solver a
+    little beside them (a pod's root, a strip's top): what each end is off by, let go over SEAT frames."""
+    if c['loop']:
         return c
     n = c['frames']
     rot, pos = np.array(c['rot']), np.array(c['pos'])
-    for end, on in ((0, 1.0), (n, -1.0)):
+    for end, on, (at, by_pos) in ((0, 1.0, between[0]), (n, -1.0, between[1])):
         if end and c['name'].split('@')[0] == 'death':  # (a death ends where it lies, in every phase)
             continue
-        by = np.array([qmul(carried['rot'][0][j], qinv(rot[end][j])) for j in range(rot.shape[1])])
+        by = np.array([qmul(at[j], qinv(rot[end][j])) for j in range(rot.shape[1])])
         off = 2 * np.arccos(np.minimum(1.0, np.abs(by[:, 3])))
         rises = 'rises' in c['markers'] and end == 0  # (one that comes up out of the ground begins under it)
-        step = np.zeros((rot.shape[1], 3)) if rises else carried['pos'][0] - pos[end]
+        step = np.zeros((rot.shape[1], 3)) if rises else by_pos - pos[end]
         if off.max() > SEAT[1]:
-            raise SystemExit(f'{c["name"]}: frame {end} is {off.max():.2f} rad off the carried pose: key it there')
+            raise SystemExit(f'{c["name"]}: frame {end} is {off.max():.2f} rad off the pose it lies on: key it there')
         for k in range(min(SEAT[0], n // 2)):
             f, w = end + int(on) * k, 0.5 + 0.5 * np.cos(np.pi * k / SEAT[0])
             for j in np.nonzero(off > 1e-6)[0]:
@@ -277,14 +289,18 @@ def main():
         return
     names = [n for n in a.clips.split(',') if n]
     fresh = solved(mod, sk, named(mod, sk, names))
-    if 'stagger' in have:
-        r = tracks(meta, blob, sk, have['stagger'])
-        fresh = [seated(c, {'rot': r[0], 'pos': r[1]}) for c in fresh]
-    import seams
     game = os.path.join(HERE, 'build', 'game.json')
     moves = json.load(open(game)).get(mod.ID, {}).get('moves', {}) if os.path.exists(game) else {}
+    if 'stagger' in have:
+        fresh = [seated(c, ends(meta, blob, sk, have, moves, c['name'])) for c in fresh]
+    import seams
     near = []
-    for n in ('stagger', 'idle'):
+    strung = []  # the links either side of one of a string, in its own phase
+    for n in names:
+        base, at, stage = n.partition('@')
+        either = [k for k, m in moves.items() if m.get('then') == base] + [t for t in [moves.get(base, {}).get('then')] if t]
+        strung += [f'stagger{at}{stage}'] + either + [k + at + stage for k in either]
+    for n in dict.fromkeys(('stagger', 'idle', *strung)):
         if n in have and n not in names:
             r = tracks(meta, blob, sk, have[n])
             near.append({'name': n, 'loop': have[n]['loop'], 'rot': r[0], 'pos': r[1], **({'morph': r[2]} if r[2].shape[1] else {}), **({'scale': r[3]} if r[3] is not None else {})})

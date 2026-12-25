@@ -359,10 +359,6 @@ This work is based on "Bust of Apollo" (https://sketchfab.com/3d-models/bust-of-
 - **Pixel flames.** 'Fire' by ZomBCool, https://opengameart.org/content/fire-0, CC0 1.0: credited for provenance. Changes: its four frames of `fire_3.gif` reduced to a heat mask and a coverage mask (`tools/flames/bake_flames.py`, `src/data/flameAtlas.ts`) and coloured in code (`src/render/flames.ts`).
 - **Smoke puffs.** 'Smoke Particles' by Kenney (Kenney Vleugels), https://kenney.nl/assets/smoke-particles, CC0 1.0: credited for provenance. Changes: four of the white puffs reduced to 24 x 24 coverage masks, in the same atlas.
 
-## Particle marks (round 90, the quiet blows)
-
-- **Marks of a blow.** 'Particle Pack' (1.1) by Kenney (Kenney Vleugels), https://kenney.nl/assets/particle-pack, CC0 1.0: credited for provenance (its `License.txt` reads: Creative Commons Zero, CC0). Changes: the mottle of `smoke_05.png`, reduced to 32 x 32, gives the fray of the 'smear' mark, a 32 x 32 coverage mask made in the baker (`tools/marks/bake_marks.py`, `src/data/markAtlas.ts`, drawn by `src/render/particles.ts` and `src/render/markAtlas.ts`, coloured in code). The 'splat' mark beside it is made in the baker and is not from any sprite.
-
 ## The endings (round 98)
 
 These are not stood in any arena (`MODEL_INFO` does not name them). `tools/finale/bake_finale.py` welds them, classes each face, sets the foot on the ground and centres the footprint. `src/data/models/finalePack.ts`, `finaleIndex.ts`.

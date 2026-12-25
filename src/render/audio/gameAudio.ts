@@ -307,7 +307,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
       }
       whispers(fx.heard, seconds); // (round 80: the mind's pressure leans the whispers in: fx.ts)
       throats.update(seconds);
-      foley.update(seconds, place, (at) => play({ sound: 'danger', at: { ...at } }));
+      foley.update(seconds, place);
       treads.update(seconds, place);
       marked.update(seconds);
       acts.update(seconds);

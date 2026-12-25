@@ -9,7 +9,6 @@
 import type { Entity } from '../core/ecs';
 import { distXZ, yawOf, type XZ } from '../core/geom';
 import type { MoveDef } from '../data/moves';
-import { RECALIBRATED } from '../data/bossPunish';
 import { BOSS } from '../data/tuning';
 import { hasLineOfSight, resolveCapsule } from '../world/colliders';
 import { inWindow, moveDef, startMove } from './actions';
@@ -65,8 +64,8 @@ export function teleport(g: Game, id: Entity, range: readonly [number, number] =
 
 /**
  * (2026-12-05) Where a teleport lands: within reach of the blow it runs into, as each one's tip has it ("beside you", "ahead of you"). It
- * lands `BOSS.teleport` off, 3.5 to 8 m, from which a grab or a cut after it could never reach. Held to the horrors as each is modelled
- * and recalibrated (`RECALIBRATED`, docs/DECISIONS.md 2026-12-05); one that runs into no blow of its own reach lands where a teleport does.
+ * landed `BOSS.teleport` off, 3.5 to 8 m, from which a grab or a cut after it could never reach (2026-12-25: every horror's; until the
+ * rebalance only those recalibrated as they were modelled). One that runs into no blow of its own reach lands where a teleport does.
  */
 export function landing(def: MoveDef, moves: Readonly<Record<string, MoveDef>>, r: number): readonly [number, number] {
   const next = def.then ? moves[def.then] : undefined;
@@ -168,8 +167,7 @@ export function specialSystem(g: Game): void {
     const ef = def.effect;
     if (ef && a.frame === ef.window[0]) {
       if (ef.kind === 'teleport') {
-        const by = defOf(g, id)?.id ?? '';
-        teleport(g, id, RECALIBRATED.has(by) ? landing(def, a.moves, g.ecs.c.body.get(id)?.radius ?? 0.5) : BOSS.teleport, !!ef.ahead);
+        teleport(g, id, landing(def, a.moves, g.ecs.c.body.get(id)?.radius ?? 0.5), !!ef.ahead);
       }
       else if (ef.kind === 'summon') summonOne(g, id);
       else if (ef.kind === 'darkness') {

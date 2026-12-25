@@ -137,7 +137,7 @@ Roughly in the order I would take them.
 | 4 | Petrification drains the colour, closes the edges and cracks the picture (`uStone`); the monoliths are proved to be cover and reachable in time (`tests/stoneCover.test.ts`). Its numbers are as they were. |
 | 5 | Every boss that asks for more than striking says so once before the fight (`bossHints`). |
 | 7 | `?spawn=<colossus>` stands the investigator off the body's near edge. |
-| 8 | `tests/balance.test.ts`, `tests/balanceModel.ts`, `tests/botHelpers.ts`: the table. |
+| 8 | `tests/balance.test.ts` (since 2026-12-25 `tests/bands*.test.ts`), `tests/balanceModel.ts`, `tests/botHelpers.ts`: the table. |
 | 9 | Not changed: the note makes it conditional on nobody using the gun, which this pass could not see. `WARES.rounds` and `GUN.find` are the levers. |
 | 10 | The shop says what is carried. |
 | 11 | The veil says what has come up before it says anything else. |

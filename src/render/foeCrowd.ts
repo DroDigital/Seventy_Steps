@@ -2,7 +2,7 @@
  * How much of its blow a creature in a crowd draws (round 90; data/foeTuning.ts `FOE_FX.crowd`). A pack of twelve is not twelve times the
  * eeriness of a pack of four: the creatures nearest the investigator draw all of theirs (`full`), the next few only their marks, the rest only
  * what is within a short range, and nothing farther than each tier's range; and the whole crowd shares one rolling budget of particles, of
- * which what is optional (specks, trails, tells, motes) may spend only a share, and the marks-only tier a share too, so the nearest foes'
+ * which what is optional (specks, motes) may spend only a share, and the marks-only tier a share too, so the nearest foes'
  * marks are never crowded out by the farthest foes'. Pure: no Three.js, no game; `foeFx.ts` asks it before it draws.
  */
 
@@ -10,7 +10,7 @@ import { FOE_FX } from '../data/fxTuning';
 
 export type Tier = 'full' | 'marks' | 'none';
 /** What is asked for: a mark of the blow itself, or one of the optional things. */
-export type Want = 'mark' | 'tell' | 'speck' | 'trail' | 'mote';
+export type Want = 'mark' | 'speck' | 'mote';
 
 export interface Foe {
   id: number;
