@@ -20,6 +20,7 @@ player would notice, newest first. Versions before 1.0 were never released.
 - **Moonlight comes up softly.** At most monuments and secrets it snapped on or off as you walked. It rises and fades by degrees now, and a torch beside it stays warm.
 - **A dark house is dark.** The lights of a boss's hall shone through its walls onto the street outside.
 - **A secret's smoke goes on rising.** The columns and curtains of light over the secrets went coarse after an hour's play and stopped after a few.
+- **The Alert's wake is foam.** It was drawn in ruled rows of dashes, and the water at her bow stood still when you had played for hours.
 - **Bricks and bones do not stop a horse.** Your ride goes over the small litter of the monuments and secrets as it does everywhere else.
 - **Fire keeps its colour.** A flame is the colours of fire in every realm, and so are its coals and the ground a flask of oil sets alight: they were graded with the land, so torches came out dusty brown, coals maroon, and a blue flame green or mauve with a purple edge. The stone about a torch is lit as stone, with no green or red ring where the light runs out. Jets of fire, from a trap's nozzle or a sorcerer's hand, roll and break as a real jet does, also when one is coming at you.
 - **Fire is fire.** Torches, braziers, camp fires, hearths, lamps and candles burn with flames that were simulated for the game: they climb, curl, tear off and flicker, over a bed of glowing coals, in brackets and bowls remade to hold them, and their light on wood and stone has its own colours.

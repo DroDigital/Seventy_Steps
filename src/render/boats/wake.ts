@@ -1,11 +1,13 @@
 /**
  * The water a hull throws aside: the wake, a ribbon of foam laid along where her stern has been, widening and breaking up as it ages, brightest
  * along its two edges; and the bow wave, two sheets that stand up at her stem and fall away aft along her sides, as high as she is fast. One
- * foam, eaten into by noise in the shader, that takes the realm's fog and light. Render only.
+ * foam, eaten into by the world's own noise in the shader (one with greater factors ran out of a float's digits, far out on the map and late in a
+ * game: the wake was ruled in dashes, the bow's foam stood still), that takes the realm's fog and light. Render only.
  */
 
 import * as THREE from 'three';
 import { BASE, mixRgb } from '../palette';
+import { NOISE_GLSL } from '../shaders/common';
 import { worldUniforms } from '../worldMaterial';
 
 const VERT = /* glsl */ `
@@ -39,16 +41,11 @@ varying float vFade;
 varying vec2 vAt;
 varying vec3 vWorld;
 varying float vDepth;
-float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
+${NOISE_GLSL}
 void main() {
   // drawn out along her course, as churned water is: long threads, not patches
-  vec2 q = uEdges > 0.5 ? vec2(vAt.x * 1.1 + 0.6 * noise(vWorld.xz * 0.8), vAt.y * 4.6) + vec2(0.0, 0.5 * noise(vWorld.xz * 0.6 + 7.0)) : vAt * vec2(5.0, 2.4) + vec2(uTime * 3.4, 0.0);
-  float n = noise(q * vec2(1.4, 1.7) + uTime * 0.1) * 0.5 + noise(q * vec2(3.1, 4.3) - uTime * 0.16) * 0.32 + noise(vWorld.xz * 6.0) * 0.18;
+  vec2 q = uEdges > 0.5 ? vec2(vAt.x * 1.1 + 0.6 * vnoise(vWorld.xz * 0.8), vAt.y * 4.6) + vec2(0.0, 0.5 * vnoise(vWorld.xz * 0.6 + 7.0)) : vAt * vec2(5.0, 2.4) + vec2(uTime * 3.4, 0.0);
+  float n = vnoise(q * vec2(1.4, 1.7) + uTime * 0.1) * 0.5 + vnoise(q * vec2(3.1, 4.3) - uTime * 0.16) * 0.32 + vnoise(vWorld.xz * 6.0) * 0.18;
   float across = abs(vAt.y);
   float body = uEdges > 0.5 ? mix(0.5, 1.0, smoothstep(0.45, 0.8, across)) * (1.0 - smoothstep(0.86, 1.0, across)) : 1.0 - smoothstep(0.55, 1.0, vAt.y);
   float a = smoothstep(1.0 - vFade * body, 1.55 - vFade * body * 0.75, n + 0.42) * uStrength * (uEdges > 0.5 ? 0.35 + 0.65 * vFade : 1.0);

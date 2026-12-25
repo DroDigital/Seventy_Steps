@@ -7856,6 +7856,13 @@ Asked for: "continue with the rebalance".
 - The seventh, a dungeon cut short in its building, was mended on `main` meanwhile, its water with its roof (`tests/siteCancel.test.ts`): that mend is kept, and the one made here dropped.
 - Seen and left, for not being asked for: the wake of a boat (`boats/wake.ts`) has a hash of the same make.
 
+## 2026-12-25, the foam of a boat (asked: "Fix the bow foam")
+
+- **The Alert's bow wave and wake had the hash the secrets' smoke had** (`boats/wake.ts`), and use the world's now. At her stem it showed later than was said: the foam looks right an hour into a game, and is streaks
+  that all but stand still at three (a pixel's change from one picture to the next 0.28 in the first second, 0.21 at an hour, 0.08 at three; now 0.22, 0.33 and 0.22).
+- **Her wake had it from the first second**, for its noise is by the place in the world, and the court lies 2.7 km from the map's corner: it was ruled in rows of dashes. It is torn threads now.
+- `tests/paceWebGL.test.ts` holds the foam at her stem to running on at an hour and at three, and fails on the code as it was.
+
 ## 2026-12-25, three findings of the review of PR 430, the K'n-yan models (asked: "fix all 3"; all real)
 
 - **Part of a pack was not drawn, and still hunted.** A model's batch had 24 rows, the world lets sixty creatures live at once, and one with no row was said to be drawn, so its sprite did not stand in for it
