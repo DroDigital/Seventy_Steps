@@ -7337,3 +7337,25 @@ The remodelled Yithian and Dunwich Horror, and the other branch's repainting wit
   stride, the undertow) is named with them, each with why, and a name no longer needed fails.
 - **Seen and left**: the snakes' heads are not joined to their necks. `FRONT` has five bones for the six lengths from `BODY[3]` to `BODY[9]`, so `clay()`
   never lays the last, and 3 cm of air shows between them. It is the mesh's, which was to stay as it is.
+
+### Two eldritch forms: the Deep One given one, the Serpent Man's made anew (2026-12-24)
+
+- Asked for: "The deep one eldritch looks exactly the same like the normal one, and the serpent man eldritch looks crude/bad"; "i mean the new 3d models"; "don't take
+  inspo from the 2d sprites"; "only from the tale"; "you could just use the same deep one but remodel and texture it a little bit in code without tripo".
+- **Why the Deep One looked the same**: its variant changed only its sprite (`eyes`, `glow`) and named no model, so the base's was drawn for both. It has a body of its
+  own now, `deep_one_eldritch`. `tests/modelOwnAssets.test.ts` holds every modelled creature's eldritch form to a body or a page of its own. **The Dagon priest's has
+  the same fault** and is named there as waiting: the author named two, and what a third should look like is theirs to say.
+- **The Deep One** leans to the fish, so its eldritch form goes over to the tale's other half, "half ichthyic and half batrachian": the same body and texture
+  stretched bone by bone into a toad's build, squatting on all fours. Its webs are made in code, by the author's word for this body; the standing rule
+  (extra parts are Tripo's) is unchanged for others.
+- **The Serpent Man**: the hooded coil built in code is gone. The new one is a man to the waist and a serpent below it, on a body Tripo had already made for the
+  standing form and which was passed over for its tail. Nothing was generated: the account has no credits. No hood: the author asked whether it would "still be
+  looking like an ordinary cobra".
+- **What is let down, and only where it burnt**: the cream of the Serpent Man's plates and the white of the Deep One's throat went to bare white under the moon and
+  lost their form (as Nodens's arm had, above). His `MODEL_TONE_SHARE` is the standing body's, 0.14, so that the two read as one kind.
+  The Deep One's is 0.2: by moon its greyish-green went slate.
+- **Their eyes** (`MODEL_EYES`): the Deep One's glint had been measured off its 2D frames, green; the tale gives those eyes no colour, so it is the pale catch of a
+  fish's eye now. The Serpent Man's had none, and at a fight's distance his eyes were two holes: it is the amber they are painted.
+- Both keep their base's moves, frames and power; only how they are struck is keyed anew. Their hurt shapes are baked from the new bodies.
+- Both are drawn in play once merged: a second body takes its approval from its first ("Every model approved", above), and both first bodies are approved. The
+  author sees them on the pull request. Sheets: `docs/creature_models/{deep_one,serpent_man}.md`, "Its eldritch form".

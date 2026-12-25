@@ -52,6 +52,13 @@ describe("a variant's or a phase's own model", () => {
     for (const d of ENTITIES) if (d.model) expect(assetsOf(d)[0], 'its base first').toBe(d.model.asset);
   });
 
+  // The author, 2026-12-24: "The deep one eldritch looks exactly the same like the normal one": its variant had named neither.
+  it('is asked for by every eldritch form of a modelled creature: a body of its own, or a page', () => {
+    const waiting = ['dagon_priest']; // drawn as its base still: told to the author, theirs to decide
+    const same = ENTITIES.filter((d) => d.model && d.eldritchVariant && !d.eldritchVariant.model?.asset && !d.eldritchVariant.model?.skin);
+    expect(same.map((d) => d.id)).toEqual(waiting);
+  });
+
   it('is loaded with its creature when the switch shows the creature', () => {
     lend(true);
     MODELS.all = true;

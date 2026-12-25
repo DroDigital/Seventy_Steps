@@ -35,6 +35,8 @@ now. Of every other model it means what it says.
 - `deep_one.s7m`: body generated with Tripo AI on the author's account from its sheet's prompt (text to model, task
   01a25132-5264-78c3-85e5-f97974264f23; rigged by Tripo, task 01a2513b-2d30-70df-a7f1-51c89212f6e5). Decimated, re-skeletoned (the
   jaw, gills and throat by hand), repainted and animated in this repository (docs/creature_models/deep_one.md).
+- `deep_one_eldritch.s7m` (2026-12-24): the same body, rig and texture, remodelled, webbed, repainted and animated in this repository
+  (no generation of its own; docs/creature_models/deep_one.md, "Its eldritch form").
 - `innsmouth_hybrid.s7m`: the same (text to model, task 01a25129-0f62-7359-86f2-c60b644d7fd1; rigged, task
   01a25132-863a-77bc-b55a-45e164e95b2d). Its ears drawn in and its lantern made by hand (docs/creature_models/innsmouth_hybrid.md).
 - `dagon_priest.s7m`: the same (text to model, task 01a25126-5c03-775c-a07e-43dd517085f8; rigged, task
@@ -181,8 +183,9 @@ now. Of every other model it means what it says.
 - `serpent_man.s7m` (Phase 15a, 2026-12-18): lean upright serpent-man generated with Tripo AI on the author's account from its sheet's
   prompt (text to model, task 01a28700-bff9-76b3-a53d-fd879b15985e, gen `a4`) and rigged by Tripo as a biped (task
   01a28703-11f0-7acb-bc07-214fc7ab338b); jaw, clips, blows, paint and hurt bake in this repository (docs/creature_models/serpent_man.md).
-- `serpent_man_eldritch.s7m` (Phase 15a, 2026-12-18): the hooded coil, built wholly in code in this repository (no generation;
-  docs/creature_models/serpent_man.md).
+- `serpent_man_eldritch.s7m` (2026-12-24): body generated with Tripo AI on the author's account from the standing form's prompt (text to
+  model, task 01a286f7-2539-7059-8571-826c94155c43, gen `a2`; not rigged by Tripo: its skeleton is this repository's). Its legs cut away, its
+  tail regrown, its mouth opened, animated in this repository; the forked tongue made here (docs/creature_models/serpent_man.md).
 - `kn_yan_dweller.s7m` (Phase 15a, 2026-12-18): robed K'n-yan dweller generated with Tripo AI on the author's account from its sheet's
   prompt (text to model, task 01a286f5-beda-70d3-bd36-f3f5b2cda77a) and rigged by Tripo as a biped (task 01a286f9-75be-772a-b778-42b09c6820ae);
   the robe's cloth, the short sword, clips, blows, paint and hurt bake in this repository (docs/creature_models/kn_yan_dweller.md).

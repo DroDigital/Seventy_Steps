@@ -359,8 +359,8 @@ New work adds its line here, not to CLAUDE.md.
   cover the standard bodies. `docs/creature_models/{yig,tsathoggua,nug,yeb}.md` cover the horrors.
 - 2026-12-18, K’n-yan, part 1 (Phase 15a; `docs/creature_models/{serpent_man,kn_yan_dweller,ym_bhi}.md`):
   `tools/creatures/creatures/serpent_man*.py` (Tripo HD gen `a4` rigged biped, 29 bones; `_clips`, `_blows`, `_afar` the drop and the
-  fixing stare, `_fall`, `_paint`), `serpent_man_eldritch*.py` (the eldritch variant's own asset by §13, built in code: two-loop coil,
-  reared trunk, ribbed hood, 25 bones), `kn_yan_dweller*.py` (Tripo HD rigged biped, 46 bones, drape robe, `_sword` the short sword
+  fixing stare, `_fall`, `_paint`), `serpent_man_eldritch*.py` (the eldritch variant's own asset by §13, made anew on 2026-12-24:
+  a man to the waist, a serpent's tail below; its entry is that day's), `kn_yan_dweller*.py` (Tripo HD rigged biped, 46 bones, drape robe, `_sword` the short sword
   as its own part, `_thought` the pointing and the command), `ym_bhi*.py` (Tripo HD rigged biped, 29 bones); their own blows
   `valusia_*`, `tsathian_*`, `bhi_*` in `data/foeMovesLesser.ts`, their looks in `data/foeBlows.ts`, the `lozenge` and `paving` shot
   forms (`data/shotForms.ts`, `render/shotShapes*.ts`); baked hurt shapes
@@ -791,3 +791,7 @@ New work adds its line here, not to CLAUDE.md.
   held down), and for a body of several pieces `shells.py` `coloured` (its `cast` turns a piece's middle to what the sheet asks).
 - 2026-12-24, no clip carries a body off the ground by mistake: `tests/modelRootHeights.test.ts` (every shipped model's root against where it stands, the leaps,
   flights and risings named with why; the Children of Yig on the ground, skin and all, on every frame).
+- 2026-12-24, two eldritch forms: the Deep One's `tools/creatures/creatures/deep_one_eldritch*.py` (the lean one's body remodelled: `_shape`; `_webs`, `_paint`, `_poses`,
+  `_clips`, `_blows`, `_cries`, `_fall`) and the Serpent Man's, made anew, `serpent_man_eldritch*.py` (`_body` Tripo's cut and closed, `_tail` and `_skin`, `_lie` the tail laid along the
+  ground on every frame, `_pieces` the cloth and the tongue, `_paint`, `_poses`, `_clips`, `_blows`, `_acts`, `_fall`); which way a hand faces as it works, for any biped,
+  `tools/creatures/hands_facing.py`; that no eldritch form wears its base's body unchanged: `tests/modelOwnAssets.test.ts`.
