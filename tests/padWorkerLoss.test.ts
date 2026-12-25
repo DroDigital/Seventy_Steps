@@ -22,6 +22,7 @@ async function worker(): Promise<{ port: EventEmitter; fail: (e: Error | null) =
   vi.doMock('gamepad-node', () => ({ GamepadManager, getSdl: () => ({ controller, joystick: new EventEmitter() }) }));
   const port = Object.assign(new EventEmitter(), { postMessage: vi.fn() });
   vi.stubGlobal('process', Object.assign(Object.create(process), { parentPort: port }));
+  // @ts-expect-error the worker is a program, not a module: it exports nothing and has no types
   await import('../desktop/padWorker.js');
   expect(port.postMessage).toHaveBeenCalledWith({ type: 'ready' });
   return { port, fail: (e) => void (error = e), open: () => controller.openDevice(), played };

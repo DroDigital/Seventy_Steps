@@ -23,7 +23,8 @@ const ASKS_MORE = ['cthulhu', 'ghatanothoa', 'shub_niggurath'];
 // teleports, takes about 310 seconds (the balance audit's bot, which dodges and keeps its distance, 91); six minutes, and still a kill.
 // Round 107: Hypnos's time skips now keep to each blow's rest, so the bot waits longer for one; it falls at about 246 s, so five minutes.
 // 2026-11-24: Hypnos's own blows (his sleep, his crown of stars, his hours): this bot, which never walks out of a cloud or drinks Laudanum, fells him at about 311 s; six minutes (the balance audit's bot still takes the 75 s it did).
-const SLOW: Record<string, number> = { yog_sothoth: 60 * 780, daemon_pipers: 60 * 300, hastur: 60 * 300, other_gods: 60 * 300, azathoth: 60 * 300, ancient_ones: 60 * 300, zkauba: 60 * 360, hypnos: 60 * 360, umr_at_tawil: 60 * 420 }; // (2026-12-04: 'Umr, which keeps 4 to 14 m off, breathes after every fourth blow, and this bot, which never waits out the void, took longer than four minutes) // (2026-11-01: the Ancient Ones grew to meet this bot's capped build; 2026-11-29 they no longer do)
+// 2026-12-25: the rebalance gave the horrors their health by what a person strikes with where they meet them: this bot fells Bokrug at 244 s and 'Umr at 432; five minutes and 520 s.
+const SLOW: Record<string, number> = { yog_sothoth: 60 * 780, daemon_pipers: 60 * 300, hastur: 60 * 300, other_gods: 60 * 300, azathoth: 60 * 300, ancient_ones: 60 * 300, zkauba: 60 * 360, hypnos: 60 * 360, umr_at_tawil: 60 * 520, bokrug: 60 * 300 }; // (2026-12-04: 'Umr, which keeps 4 to 14 m off, breathes after every fourth blow, and this bot, which never waits out the void, took longer than four minutes) // (2026-11-01: the Ancient Ones grew to meet this bot's capped build; 2026-11-29 they no longer do)
 
 /**
  * The build it fights with (2026-11-29): a person a little ahead of the road (`AHEAD`: its standing's levels and reinforcement and a few more;

@@ -399,14 +399,14 @@ New work adds its line here, not to CLAUDE.md.
   `tests/hurtShapes.test.ts` every shaped body that is not a colossus met by the cane's light blow from ahead.
 - 2026-12-25, the rebalance measured (docs/REBALANCE.md, written again): `tests/personas.ts` (the three players that fight in place of a person: masher, learner,
   adept; one fight with a horror, `personaFight`, or with ordinary creatures, `foeFight`), `tests/threats.ts` (what is about to hit the investigator, and how long until a
-  foe can), `tests/bandRuns.ts` (every horror at its standing and at the cap, and what many fights come to), `tests/foeRuns.ts` (every ordinary creature where it is first
+  foe can), `tests/bandRuns.ts` (every horror at its standing, at the cap and on later journeys, and what many fights come to), `tests/foeRuns.ts` (every ordinary creature where it is first
   met and where it is hardest, alone and three together), `tools/bands.mjs` (runs them all, docs/TOOLS.md).
 - 2026-12-25, the rebalance built (docs/REBALANCE.md, its rules): `data/bossAnswers.ts` + `systems/bossAnswers.ts` (a horror answers the blow struck past its opening,
   and a dose drunk within its reach), `data/bossStance.ts` + `systems/bossStance.ts` (its stance by its band: heavy blows and blows in a recovery break it, light ones never),
   `data/heldBlows.ts` + `systems/heldBlows.ts` (a blow sometimes held in its windup; `render/models/modelPlayer.ts` `MODEL_PLAY.held` keeps the body breathing over it),
   `systems/measure.ts` + `MEASURE` in `data/playTuning.ts` (what one has past a horror's standing counts less and less in its fight). Held by `tests/bossAnswers`, `bossStance`,
   `heldBlows`, `heldLook`, `measure`, `rollThrough`; the bands themselves by `tests/bands.ts` (the figures), `bandAudit.ts`, `bandsFirst`, `bandsMiddle`, `bandsDeep`, `bandsLast` (the
-  audits, a file to a band) and `bandsFoes` (the ordinary enemies'), `bands` (three horrors, every day); `tests/balanceTable.ts` writes docs/BALANCE.md. In place of `tests/balance.test.ts` and its bot's table.
+  audits, a file to a band) and `bandsFoes` (the ordinary enemies'), `bands` (three horrors, every day); `tests/balanceTable.ts` writes docs/BALANCE.md and docs/NGPLUS_RESULTS.md. In place of `tests/balance.test.ts` and its bot's table.
 - 2026-12-19, the rebalance planned (`docs/REBALANCE.md`: the soulslikes' balancing researched, the phase after the model programme,
   its personas and bands); `tests/botHelpers.ts` `lamps` (the boss bot walks to a lamp in a fight hurt only by lamplight).
 - 2026-12-24, the weight of the great bodies and how they are heard (`docs/BOSS_WEIGHT.md`): `src/data/heft.ts` (the rules' numbers,
@@ -466,10 +466,10 @@ New work adds its line here, not to CLAUDE.md.
   the crown where it comes down, the breach, the bow wave, the tide drawn back, the voice), `bossPhaseFx.ts` (its change of phase),
   `bodyTrails.ts` (the sheets a limb draws, one mesh), `fxSheets.ts` (crowns, walls and foam, one instanced mesh), `matterForms.ts` (what
   matter does where a body meets it or lets it go; it was `waterForms.ts`), `keptWarnings.ts` (the warnings that stay, drawn), `shaders/fxMatter.ts` (their light, fog and
-  dither). Tests: `bodyFx.test.ts`, `warnings.test.ts`. Tool: `tools/fx_shots.mjs`. The ordinary enemies (the same day): `src/data/foeTrails.ts`
+  dither). Tests: `bodyFx.test.ts`, `warnings.test.ts`, `warned.test.ts` (whoever does it: a boss's kind on the road, a boss called as a servant), `bossPhaseFx.test.ts` (a change of phase met again). Tool: `tools/fx_shots.mjs`. The ordinary enemies (the same day): `src/data/foeTrails.ts`
   (what each mark of `foeBlows.ts` is as a track behind the limb, and its numbers), `src/render/foeBody.ts` (their blows: track, mark, what
   comes down), `src/render/foeWound.ts` (the mark at a wound), `render/models/limbMotion.ts` (how fast a limb goes, from picture to picture: theirs and the
-  horrors'). Test: `foeBody.test.ts` (every blow of every one of them). Every other horror and every projectile (the same day): `src/data/matterKinds.ts`
+  horrors'). Tests: `foeBody.test.ts` (every blow of every one of them), `swarmBlows.test.ts` (a swarm's bite, through the game's own views). Every other horror and every projectile (the same day): `src/data/matterKinds.ts`
   (the fourteen matters: colours, how each stands, lies, falls and breaks), `src/render/shaders/matterKinds.ts` (their shapes: `matterWall`, `matterFlat`,
   `matterStrip`), `src/data/horrorFx.ts` (which two each horror's blows are of, and how its limbs draw them), `src/render/fxChips.ts` (pieces with a
   body: lumps, slivers, flakes, drops), `src/render/castFx.ts` (a horror's casts, beams, pulls, clouds and the ground they open), `bossPhaseFx.ts` in both

@@ -9,9 +9,8 @@
 
 import type { Entity } from '../core/ecs';
 import { BOSS_STANDING } from '../data/bossStanding';
-import { JOURNEY_REFERENCE } from '../data/ngPlusTuning';
-import { MEASURE, REAGENT } from '../data/tuning';
-import { edgeAt, STONE_LEVELS } from './arms';
+import { MEASURE } from '../data/tuning';
+import { edgeAt } from './arms';
 import type { Game } from './components';
 import { healthAt, mightAt, staminaAt, staminaRegen } from './levelWorth';
 import { metAs } from './threat';
@@ -19,28 +18,32 @@ import { metAs } from './threat';
 /** What a person has where a horror is met. */
 interface Standing {
   health: number;
-  force: number; // the weight Might and the weapon's reinforcement give a blow
+  might: number; // the weight Might gives a blow...
+  edge: number; // ...and the weapon's reinforcement one struck with it
   stamina: number; // the whole of their breath...
   breath: number; // ...and what of it they regain a second
   doses: number;
 }
 
-/** The standing a horror of roster id `id` is made to be met at, on this journey; undefined for one with none. */
-function standingOf(g: Pick<Game, 'player'>, id: string): Standing | undefined {
-  if (g.player.cycle > 0) return { health: healthAt(JOURNEY_REFERENCE.vigour), force: mightAt(JOURNEY_REFERENCE.might) * edgeAt(STONE_LEVELS), stamina: staminaAt(JOURNEY_REFERENCE.endurance), breath: staminaRegen(JOURNEY_REFERENCE.endurance), doses: REAGENT.maxDoses };
+/** The standing a horror of roster id `id` is made to be met at, on every journey; undefined for one with none. */
+function standingOf(id: string): Standing | undefined {
   const s = BOSS_STANDING[metAs(id) ?? ''];
-  return s && { health: healthAt(s[0]), force: mightAt(s[1]) * edgeAt(s[2]), stamina: staminaAt(s[3] - s[0] - s[1]), breath: staminaRegen(s[3] - s[0] - s[1]), doses: s[4] };
+  return s && { health: healthAt(s[0]), might: mightAt(s[1]), edge: edgeAt(s[2]), stamina: staminaAt(s[3] - s[0] - s[1]), breath: staminaRegen(s[3] - s[0] - s[1]), doses: s[4] };
 }
 
 /** `x` times what the standing has, as it counts: in full up to it, and at a falling rate past it, never `most` more. */
 export const counted = (x: number, most: number): number => (x <= 1 ? x : 1 + most * (1 - Math.exp(-(x - 1) / most)));
 
-/** The share of their blows' weight that counts against the horror `target`, or a servant it has called up (1 for anything else). */
-export function givenShare(g: Game, target: Entity): number {
+/**
+ * The share of a blow's weight that counts against the horror `target`, or a servant it has called up (1 for anything else). `edge`: what the
+ * weapon's reinforcement gave that blow. One it gave nothing (a shot, a flask, a pool that burns, the Alert's ram) is measured by Might alone: a
+ * cane made better takes nothing from it.
+ */
+export function givenShare(g: Game, target: Entity, edge?: number): number {
   const f = g.ecs.c.fight.get(target) ?? g.ecs.c.fight.get(g.ecs.c.minion.get(target) ?? target);
-  const s = f && standingOf(g, f.id);
+  const s = f && standingOf(f.id);
   if (!s) return 1;
-  const x = (mightAt(g.player.levels.might) * edgeAt(g.player.reinforced[g.player.weapon])) / s.force;
+  const x = (mightAt(g.player.levels.might) / s.might) * (edge === undefined ? 1 : edge / s.edge);
   return counted(x, MEASURE.force) / x;
 }
 
@@ -48,7 +51,7 @@ export function givenShare(g: Game, target: Entity): number {
 function heldTo(g: Game, mine: number, theirs: (s: Standing) => number, most: number): number {
   let share = 0;
   for (const f of g.ecs.c.fight.values()) {
-    const s = f.engaged ? standingOf(g, f.id) : undefined;
+    const s = f.engaged ? standingOf(f.id) : undefined;
     if (!s) continue;
     const x = mine / theirs(s);
     share = Math.max(share, counted(x, most) / x);
@@ -72,7 +75,7 @@ export const breathShare = (g: Game): number => heldTo(g, staminaRegen(g.player.
 export function doseShare(g: Game): number {
   let share = 1;
   for (const f of g.ecs.c.fight.values()) {
-    const s = f.engaged ? standingOf(g, f.id) : undefined;
+    const s = f.engaged ? standingOf(f.id) : undefined;
     if (!s) continue;
     const drunk = ((f.drunk ??= {})[g.player.id] = (f.drunk[g.player.id] ?? 0) + 1);
     share = Math.min(share, MEASURE.dose ** Math.max(0, drunk - s.doses));

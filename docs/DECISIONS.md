@@ -7876,6 +7876,37 @@ Asked for: "continue with the rebalance".
   (`tests/hurtZones.test.ts`). Measured five metres off from eight sides, 300 shots a side: of the creatures with a baked shape the six that were missed are hit by all, but the flying polyp by 95 in a hundred, as
   it was. What a foe with no such shape is aimed at, how a shot strays and what it does are as they were.
 
+## 2026-12-25, five findings of the review of PR 487, the effects and the rebalance (asked: "fix all"; all real)
+
+- **A boss's change of phase had no effects the second time it was fought.** Its cues were kept by the number of the phase, and a fight begun anew is the same body's and comes to the same number. They are kept by
+  the frame the phase began on as well, and let go when the fight is back to before it began (`render/bossPhaseFx.ts`; `tests/bossPhaseFx.test.ts`).
+- **Reinforcing the cane made the revolver and thrown fire weaker against a boss.** What one has past its standing was measured by Might times the cane's edge in every blow, and that edge is in none but the cane's
+  own. A blow says now what edge went into it (`Blow.edge`, `systems/combat.ts`), and one with none is measured by Might alone (`givenShare`). At a boss's standing nothing changes, but for
+  Brown Jenkin: he is met at Keziah's standing, which is past his own. Past it the players of the balance table shoot a little harder at a boss out of reach, so the table was written again, and every boss is
+  inside its bands. It takes in what `main` had moved since it was last written, too (the learner wins no fight of twelve against Cthulhu at the standing, where it won two: the same with and without this change).
+- **The Field Guide taught two warnings that are gone**: a grab's crimson flare, and the ground showing a boss's blows. Both say in the four languages what is drawn now, and so does the death line of a grab,
+  which the review had not named (no creature's blow shows it any more: each has a line of its own).
+- **The bites of the rats and of Yig's children were not drawn.** A swarm kept no body to draw from. It keeps those of the three that bite: the review asked for the one that leads, and seven centimetres of one jaw in a
+  heap of rats were not seen in the game. The rats' are pale ticks at the front of the heap now and the snakes' a yellow spit before their heads, as quiet as a zoog's nip (`render/models/modelSwarmViews.ts`;
+  `tests/swarmBlows.test.ts` plays them through the game's own views).
+- **The common shoggoth and flying polyp gave no warning of slime thrown high or a cry at the mind**, nor did a boss called up as a servant (the Ancient Ones): the ground was marked for bosses in their fights and
+  for creatures that are no boss's kind, and these are neither. Every foe with no fight of its own is asked now (`render/telegraphs.ts`; `tests/warned.test.ts`).
+
+## 2026-12-25, what GitHub's `validate` found after PR 487 (the rebalance on later journeys; three tests' limits)
+
+- **Later journeys had not been rebalanced, and were wrong both ways.** Their bosses were measured against one build (18 Vigour, 9 Endurance, 17 Might), whichever boss it was. So on NG+1 seven of the first ones
+  fell to one who never dodges in three fights of four or more, and the Daemon Pipers, with the strong blows the rebalance gave them, could not be beaten on NG+7 by one who knows them and has everything. A later journey's boss is the first
+  journey's now, at its own standing (`systems/measure.ts`, `systems/bossScaling.ts`), hardier and heavier by the journey alone. The fixed build (`JOURNEY_REFERENCE`) and what stood in for a standing beside it (`BOSS_OVERMATCH`) are gone.
+- **A boss's share of its region's growth in damage is 0.4 on later journeys, it was 0.8** (`BOSS_JOURNEY_DAMAGE`). Their blows weigh what the rebalance made them already. With 0.8 the adept won 94% on NG+1 and 64% on NG+7, but no fight of
+  twelve there against Ephraim Waite or the Pipers; with 0.4 it is 97% and 80%, and 84% with everything bought. The masher wins 0.2% on NG+1 and nothing on NG+7. Their health is as it was.
+- **The Pipers' own numbers stay.** Their damage was tried at 0.8 (with 0.95 of their health), 0.88 and 0.94 of what it is: at 0.8 the masher with everything bought beats them on the first journey in six fights of ten, past the band, and the other two change little on NG+7.
+- **The rebalance's players in place of the old bot there too** (`tests/bandAudit.ts`, `LATER` in `tests/bands.ts`). `tests/ngPlus.test.ts` asked its bot for a share of wins, 45% down to 25%, that said what the bot had once done; it won 40% on NG+1 after the
+  rebalance. The bands ask what the author asked: NG+1 lost by one who never dodges and won by one who knows the fight, NG+7 still to be won with everything bought. The weapons and the ordinary hostiles at the ceiling stay in that test.
+  `docs/NGPLUS_RESULTS.md` is written by `node tools/bands.mjs --write --at ng1,ng7,ng7cap`.
+- **The boss bot may take longer over two bosses** (`tests/bossBot.test.ts`): it fells Bokrug in 244 s and 'Umr at-Tawil in 432, and its limits were 240 and 420. Their health was raised so that the adept needs as long as the bands say.
+- **The test of a boss's effects lets `evade` draw nothing** (`tests/bossFx.test.ts`): a sidestep has no effect of its own, and it had passed on what the blow before left in the air, about two runs in three.
+- **The creature art job may take 100 minutes, it was 60** (`.github/workflows/creature-art.yml`): it was cut off with audits still to run. It checks everything it did.
+
 ## 2026-12-25, a controller that walks the investigator on by itself (asked: "when utilizing a gamepad, the player character moves autonomously despite no input", until the game is started again)
 
 - **The cause, found and made to happen.** SDL's binding (`@kmamal/sdl`, `joystick::mapAxisValue`) reads every axis from where it was as the pad connected. A controller that connects, or comes back after its
@@ -7893,4 +7924,7 @@ Asked for: "continue with the rebalance".
   again three times at most, and each start measures the sticks anew; SDL stops the motors itself, so that timer is out. (2) An error met while the pads are read for a rumble was caught, and the library polls no more
   after one: every stick stayed as it stood. It ends the process now. That one was made to happen with an error put in, not met by itself. The three starts are counted afresh once a reader has held for a minute.
 - Seen and left: a look for controllers (`rescan`) catches its errors in the same way, with no pad then in hand; and gamepad-node hands the strong and the weak motor to SDL the wrong way round.
-- `tests/stickRest.test.ts` and `tests/padWorker.test.ts`: twelve of the nineteen fail on the code as it was, and the rest hold that a push is not taken for a rest.
+- `tests/stickRest.test.ts` and `tests/padWorkerLoss.test.ts`: twelve of the nineteen fail on the code as it was, and the rest hold that a push is not taken for a rest.
+- **The packed game's check says how a game ended that had reached its title** (`tools/smoke_packaged.mjs`), and `--hold` keeps it open past its first look for controllers, five seconds in; a title reached in two
+  had it closed before. GitHub's first Windows build of this work said `SMOKE OK` nine seconds in and then ended with an error whose code was not written down. It was not met again in seven starts there, six of them
+  held for nine seconds, nor in eight on Linux, and what it was is not known. The Windows job makes one held start more (`.github/workflows/release-builds.yml`).

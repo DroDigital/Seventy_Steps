@@ -1,6 +1,7 @@
-/** What `node tools/bands.mjs --write` writes: docs/BALANCE.md, from the fights measured, and data/bossStanding.ts, from the balance model. */
+/** What `node tools/bands.mjs --write` writes: docs/BALANCE.md and docs/NGPLUS_RESULTS.md, from the fights measured, and data/bossStanding.ts, from the balance model. */
 
 import { BOSS_BAND } from '../src/data/bossPunish';
+import { BOSS_JOURNEY_HEALTH } from '../src/data/ngPlusTuning';
 import { getEntity, variantOf, type Variant } from '../src/data/registry';
 import type { EntityDef } from '../src/data/schema';
 import { LEVELS, MEASURE, REAGENT, REINFORCE } from '../src/data/tuning';
@@ -12,6 +13,7 @@ import { MATES, type PersonaId } from './personas';
 
 const WHO: readonly PersonaId[] = ['masher', 'learner', 'adept'];
 const PLACES = ['standing', 'cap'] as const;
+const JOURNEYS = ['ng1', 'ng7', 'ng7cap'] as const;
 const formOf = (id: string, variant?: Variant): EntityDef => (variant ? variantOf(getEntity(id)!, variant)! : getEntity(id)!);
 const nameOf = (id: string, variant?: Variant): string => formOf(id, variant).name;
 const percent = (x: number): string => `${Math.round(x * 100)}%`;
@@ -20,7 +22,7 @@ const percent = (x: number): string => `${Math.round(x * 100)}%`;
 export const standingFile = (list: readonly Standing[] = bosses()): string => `/**
  * What a person has when they meet each horror (round 68; written by \`node tools/bands.mjs --write\` from the balance model's standings,
  * tests/balanceModel.ts, and held fresh by tests/bossStanding.test.ts), in the order they are met in: its Vigour and Might levels, the weapon's
- * edge, every level bought and the doses of Reagent carried (systems/measure.ts). On the first journey a horror's blows weigh what those levels
+ * edge, every level bought and the doses of Reagent carried (systems/measure.ts). On every journey a horror's blows weigh what those levels
  * put on them, whatever the investigator has (systems/bossScaling.ts \`standingBossDamage\`; 2026-11-29: the horrors do not scale with the
  * player's level); its health is authored.
  */
@@ -32,7 +34,7 @@ ${list.map((s) => `  ${s.id}: [${s.levels.vigour}, ${s.levels.might}, ${s.reinfo
 const bandText = (b: Band): string => `${b.won.map(percent).join(' to ')} won${b.seconds ? `, in ${b.seconds.join(' to ')} s` : ''}`;
 const cell = (r: Tally | undefined): string => (r ? `${percent(r.wins)} · ${r.seconds.toFixed(0)} s · ${r.cost.toFixed(2)}` : '');
 
-function table(rows: readonly Tally[], place: (typeof PLACES)[number]): string {
+function table(rows: readonly Tally[], place: (typeof PLACES | typeof JOURNEYS)[number]): string {
   const lines = encounters().map((s, i) => {
     const mate = MATES[s.id];
     const health = formOf(s.id, s.variant).stats.hp + (mate ? getEntity(mate)!.stats.hp : 0);
@@ -83,4 +85,30 @@ counts at a falling rate in its fight (\`src/systems/measure.ts\`): at the most 
 each dose past its standing's heals ${percent(MEASURE.dose)} of what the last did.
 
 ${table(rows, 'cap')}
+`;
+
+/** docs/NGPLUS_RESULTS.md, from the same fights on later journeys. */
+export const journeysDoc = (rows: readonly Tally[]): string => `# The horrors on later journeys
+
+Written by \`node tools/bands.mjs --write --at ng1,ng7,ng7cap\` (2026-12-25; it took the place of a bot's benchmark). The three players of
+[the balance table](BALANCE.md) fight every scripted boss again, ${rows[0]?.fights ?? 0} fights a figure, which read as that table's do: the share won, how
+long, and what the whole fight costs in lives. The health in the tables is the first journey's.
+
+A later journey's boss is the first's at the same standing (\`src/systems/measure.ts\`): what a person has past it counts at the same falling
+rate, so the first boss is no easier to one who comes back to it. The journey alone makes it hardier (${percent(BOSS_JOURNEY_HEALTH[1] - 1)} more health on NG+1, ${percent(BOSS_JOURNEY_HEALTH[7] - 1)} on NG+7) and
+its blows heavier (\`BOSS_JOURNEY_DAMAGE\` of what the region's foes gain). \`tests/bandAudit.ts\` holds the masher and the adept on NG+1 and the
+adept with everything bought on NG+7 to \`LATER\` in \`tests/bands.ts\`. These are regression figures from players of code in clear arenas: no
+prediction of how people fare, nor a playtest of the dungeons.
+
+## NG+1, with what a person has as the first journey ends
+
+${table(rows, 'ng1')}
+
+## NG+7, with the same
+
+${table(rows, 'ng7')}
+
+## NG+7, with everything bought
+
+${table(rows, 'ng7cap')}
 `;

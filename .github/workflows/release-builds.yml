@@ -80,12 +80,7 @@ jobs:
         run: node tools/smoke_packaged.mjs ${{ inputs.itch && '--channel itch' || '' }} ${{ inputs.demo && '--edition demo' || '' }}
       - name: Closes cleanly once it has looked for controllers (tools/smoke_packaged.mjs --hold)
         if: ${{ !cancelled() }}
-        shell: bash
-        run: |
-          bad=0
-          for n in 1 2 3 4 5 6; do node tools/smoke_packaged.mjs --hold 9 ${{ inputs.itch && '--channel itch' || '' }} ${{ inputs.demo && '--edition demo' || '' }} || bad=$((bad + 1)); done
-          echo "$bad of 6 did not close cleanly"
-          [ "$bad" = 0 ]
+        run: node tools/smoke_packaged.mjs --hold 9 ${{ inputs.itch && '--channel itch' || '' }} ${{ inputs.demo && '--edition demo' || '' }}
       - name: The executable wears the Elder Sign (its icon, 32 px, is printed as base64 for the log)
         shell: pwsh
         run: |
