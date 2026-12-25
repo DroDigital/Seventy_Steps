@@ -31,14 +31,12 @@ const unit = (x: number, y: number, z: number): [number, number, number] => {
   return l > 1e-6 ? [x / l, y / l, z / l] : [0, 0, 1];
 };
 
-/** Watches shots (their Hit follows them in the same tick) and says what each landed blow was. */
+/** Watches shots (their Hit follows them in the same tick: one whose Hit is not read, a wind-up broken or a dodge, is no part of a later blow) and says what each landed blow was. */
 export function createBlowReader(g: Game): { read(attacker: Entity, target: Entity, outcome: string, damage: number): Blow | null } {
   const shots = new Map<Entity, { from: V; to: V; frame: number }>();
-  let frame = 0;
-  g.events.on('Shot', (e) => { if (e.target !== null) shots.set(e.target, { from: e.from, to: e.to, frame }); });
+  g.events.on('Shot', (e) => { if (e.target !== null) shots.set(e.target, { from: e.from, to: e.to, frame: g.frame }); });
   return {
     read(attacker, target, outcome, damage) {
-      frame++;
       const c = g.ecs.c;
       const [at, tt, body] = [c.transform.get(attacker), c.transform.get(target), c.body.get(target)];
       if (!tt || !body) return null;
@@ -46,7 +44,7 @@ export function createBlowReader(g: Game): { read(attacker: Entity, target: Enti
       const toward = (x: number, z: number): { ax: number; az: number } => { const [ux, , uz] = unit(x - tt.pos.x, 0, z - tt.pos.z); return { ax: ux, az: uz }; };
       const base = { heavy: false, cuts: false, kill: outcome === 'kill', weight: Math.min(1, damage / 60), ...(at ? toward(at.pos.x, at.pos.z) : { ax: 0, az: 1 }) };
       const shot = shots.get(target);
-      if (shot && frame - shot.frame <= 2) { // the round's line, where it passes the body
+      if (shot && shot.frame === g.frame) { // the round's line, where it passes the body
         shots.delete(target);
         const [dx, dy, dz] = unit(shot.to.x - shot.from.x, shot.to.y - shot.from.y, shot.to.z - shot.from.z);
         const t = (mid.x - shot.from.x) * dx + (mid.y - shot.from.y) * dy + (mid.z - shot.from.z) * dz;

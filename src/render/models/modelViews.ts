@@ -25,7 +25,7 @@ import type { Look } from '../creatureLook';
 import { drawnMatter, modelMatter } from '../creatureMatter';
 import { WRONGNESS } from '../eldritch';
 import { FAR_READ, MODEL_EYES, MODEL_TONE_SHARE, RISEN_ARMS } from '../../data/creatureFx';
-import { SIM } from '../../data/tuning';
+import { SIM, WORLD } from '../../data/tuning';
 import { SKIN_HEADER, SKIN_MORPH } from '../shaders/skin';
 import { spriteKey } from '../sprites/atlas';
 import { PLAIN, toneForForm } from '../spriteTone';
@@ -58,7 +58,7 @@ import { swarmOf } from './modelSwarm';
 import { createSwarmBody, drawSwarm, type SwarmBody } from './modelSwarmViews';
 import type { Blood } from '../blood';
 
-const CAPACITY = 24; // creatures of one model and skin drawn at once
+const CAPACITY = WORLD.maxActive + 36; // creatures of one model and skin drawn at once: all the world lets live, though all are of one kind, and room for the dying, what deaths leave and severed pieces (2026-12-25: it was 24, and the rest of a pack was not drawn)
 const REACTIONS = new Set(['stagger', 'guardBreak', 'parried', 'burst']); // (`burst`: Cthulhu, run down by the Alert: systems/signatures/cthulhu.ts)
 export { MODEL_LOD };
 const SPENT = 0.85; // so far gone, a body no longer drawn is past its death
@@ -405,6 +405,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
           ground: (x, z) => d.y + Math.min(0.3, Math.max(-0.3, g.world.ground(x, z) - base)),
         });
         heard.length = 0;
+        if (!drawn.rows) return false; // (none of it had a row: its sprite is drawn)
         MODEL_STEPS.own.add(d.id);
         body.caps = drawn.caps;
         body.head = headOf(model, mats, body.head);
@@ -415,7 +416,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       }
       const lod = lodAt(d.x, d.y, d.z);
       const row = batch.put(lod);
-      if (row < 0) return (heard.length = 0), true; // (its markers are let go with it, not laid as the next body's)
+      if (row < 0) return (heard.length = 0), false; // no row left: its sprite is drawn (its markers are let go with it, not laid as the next body's)
       const o = row * batch.stride;
       const rows = batch.rows;
       rows.set(HEAD, o);
