@@ -61,6 +61,7 @@ export interface LightSpot {
   slight?: true; // a candle's end, a match, a lantern on a rig: it lights what is about it, casts no shadow map (one that is carried would have it drawn anew for every picture) and is not heard to hiss as a street's lamp is
   walled?: true; // a lamp within walls: unlike a street's, one may stand between it and the eye (render/lightSight.ts)
   power?: number; // how much of its light it gives now (1): a pool of oil that has flared up, or is burning out (render/looseFires.ts); a candle's end; 0: seen to burn, and lights nothing
+  wide?: number; // how far its light reaches, as a multiple of its kind's (1): the moon over a whole monument, which lights it from as much farther off
   flame?: number; // the size of its pixel flame, as a multiple of its kind's (`LIGHTS.flames`; round 87, from the cone it replaced: a great brazier burns higher than a candle)
 }
 
@@ -142,7 +143,9 @@ function toneOf(s: LightSpot): readonly [number, number, number] {
 
 /** The lamps, torches and fires about (x, z) that something in the hall has put out: `left`, how much of each is still lit (render/pharaohLights.ts; 1: nobody has). */
 export const LAMPS_OUT = { x: 0, z: 0, reach: 0, left: 1 };
-const stillLit = (s: LightSpot): number => (LAMPS_OUT.left < 1 && s.kind !== 'window' && s.kind !== 'sigil' && s.kind !== 'ship' && Math.hypot(s.x - LAMPS_OUT.x, s.z - LAMPS_OUT.z) < LAMPS_OUT.reach ? LAMPS_OUT.left : 1);
+/** What says to the shader that a light is the moon's, for the realm's grade to take as it takes the moon's own (shaders/common.ts `lampMoon`): the height of a window's pane, under nothing. */
+export const moonlit = (s: LightSpot | undefined): number => (s?.kind === 'moon' ? -1 : 0);
+const stillLit = (s: LightSpot): number => (LAMPS_OUT.left < 1 && s.kind !== 'window' && s.kind !== 'sigil' && s.kind !== 'ship' && s.kind !== 'moon' && Math.hypot(s.x - LAMPS_OUT.x, s.z - LAMPS_OUT.z) < LAMPS_OUT.reach ? LAMPS_OUT.left : 1);
 
 /** `world`: what stands between the eye and a light (none: every light shows). */
 /** Round 116: the share of its light a flame keeps as a blast's front passes it (render/blastWaves.ts): an open fire or torch gutters wholly, a lamp behind its glass half as much, a window and a sign not at all. */
@@ -217,7 +220,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
       for (const n of near) {
         if (n.d > HEARTH.reach) break;
         const { kind } = n.s;
-        if (kind !== 'window' && kind !== 'ship' && !n.s.slight && !pushHeard({ x: n.s.x, y: n.s.y, z: n.s.z, kind }, n.d, n.v, waver(n.s, LIGHTS.kinds[kind].flicker, time))) break; // (a lit window is mute, and a ship's lantern)
+        if (kind !== 'window' && kind !== 'ship' && kind !== 'moon' && !n.s.slight && !pushHeard({ x: n.s.x, y: n.s.y, z: n.s.z, kind }, n.d, n.v, waver(n.s, LIGHTS.kinds[kind].flicker, time))) break; // (a lit window is mute, and a ship's lantern)
       }
       const reach = Math.min(LIGHTS.reach, seen[LAMP_SLOTS]?.d ?? Infinity); // the next in line is at nothing
       casters.length = 0;
@@ -225,11 +228,12 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
       const colors = worldUniforms.uLampColors.value;
       const planes = worldUniforms.uLampPlane.value;
       for (let i = 0; i < LAMP_SLOTS; i++) {
-        worldUniforms.uLampWindows.value[i].set(0, 0, 0, 0); // the atmosphere fills window projection data after this selection
         const n = seen[i];
+        worldUniforms.uLampWindows.value[i].set(0, 0, 0, moonlit(n?.s)); // the atmosphere fills window projection data after this selection
         const k = n ? LIGHTS.kinds[n.s.kind] : null;
         planes[i].set(0, 0, 0, 0);
-        const weight = n && k ? 1 - THREE.MathUtils.smoothstep(n.d, reach * 0.7, reach) : 0;
+        const farther = n && k ? k.range * ((n.s.wide ?? 1) - 1) * LIGHTS.farther : 0;
+        const weight = n && k ? 1 - THREE.MathUtils.smoothstep(n.d - farther, reach * 0.7, reach) : 0;
         if (!n || !k || weight <= 0) {
           lamps[i].w = 0;
           continue;
@@ -240,7 +244,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
         const strays = LIGHTS.sway[n.s.kind] ?? 0; // (2026-12-22: a flame does not stand still, nor what it throws on the wall)
         const [dx, dy, dz] = strays ? dance(lightSeed(n.s), time) : STILL;
         const [x, y, z] = [n.s.x + dx * strays, n.s.y + dy * strays, n.s.z + dz * strays];
-        lamps[i].set(x, y, z, k.range * scale ** 0.65);
+        lamps[i].set(x, y, z, k.range * scale ** 0.65 * (n.s.wide ?? 1));
         const g = n.s.glass;
         if (g) {
           const [dx, dz] = [n.s.x - g.x, n.s.z - g.z];
@@ -277,7 +281,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
       for (const { s, v } of visible) {
         if (v <= 0.02) continue;
         const k: LightDef = LIGHTS.kinds[s.kind];
-        const glow = k.haloColor ?? toneOf(s);
+        const glow = s.hue ? toneOf(s) : k.haloColor ?? toneOf(s); // (one that burns in a colour of its own hazes in it: 2026-12-25)
         if (s.glass) {
           const face = glassFacing(s, eye) * v * (s.pane === undefined ? 1 : paneLit(s.pane, time));
           if (face > 0 && !batch.put(s.glass.x, s.glass.y, s.glass.z, LIGHTS.paneHalo, glow, k.haloGain * face)) break;

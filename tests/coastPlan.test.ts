@@ -68,10 +68,12 @@ describe('what grows and lies on the coast (world/coastPlan.ts)', () => {
       const own = c.colliders.filter((k) => c.props.some((p) => Math.hypot((colliderBounds(k).x0 + colliderBounds(k).x1) / 2 - p.x, (colliderBounds(k).z0 + colliderBounds(k).z1) / 2 - p.z) < 0.6));
       for (const k of own) {
         const b = colliderBounds(k);
-        if (b.x0 < x0 || b.z0 < z0 || b.x1 > x0 + WORLD.chunk || b.z1 > z0 + WORLD.chunk) wrong.push(`${id} a collider over the edge of ${cx},${cz}`);
+        const over = b.x0 < x0 || b.z0 < z0 || b.x1 > x0 + WORLD.chunk || b.z1 > z0 + WORLD.chunk;
+        const held = [b.x0, b.x1].every((x) => [b.z0, b.z1].every((z) => chunkContent(Math.floor(x / WORLD.chunk), Math.floor(z / WORLD.chunk)).colliders.includes(k))); // (a secret's things are its realm's own plan's, which files each in every chunk it touches: regionPlan.ts)
+        if (over && !held) wrong.push(`${id} a collider over the edge of ${cx},${cz}`);
       }
       const pads = worldLayout().chunk(cx, cz).pads;
-      for (const p of c.props) if (pads.some((q) => padDistance(q, p.x, p.z) <= 0)) wrong.push(`${id} ${p.kind} on a site at ${p.x.toFixed(0)},${p.z.toFixed(0)}`);
+      for (const p of coastPlan(cx, cz)?.props ?? []) if (pads.some((q) => padDistance(q, p.x, p.z) <= 0)) wrong.push(`${id} ${p.kind} on a site at ${p.x.toFixed(0)},${p.z.toFixed(0)}`);
     }
     expect(wrong).toEqual([]);
   });

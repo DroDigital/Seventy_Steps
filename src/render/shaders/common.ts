@@ -53,7 +53,7 @@ bool outsideLamps(vec3 p) {
 uniform float uLampSlot[${LAMP_SLOTS}]; // which lamp shadow map a lamp has (-1: none; round 35)
 uniform vec4 uLamps[${LAMP_SLOTS}]; // position, range (0: dark)
 uniform vec3 uLampColors[${LAMP_SLOTS}]; // colour × strength
-uniform vec4 uLampWindows[${LAMP_SLOTS}]; // outward normal (xz), source offset from glass, pane height over ground (0: not a window)
+uniform vec4 uLampWindows[${LAMP_SLOTS}]; // outward normal (xz), source offset from glass, pane height over ground (0: not a window; under 0: the moon over a scene, worldLights.ts moonlit)
 ${WINDOW_SPILL_GLSL}
 vec3 lampLight(vec3 p, vec3 n, float facing) {
   if (outsideLamps(p)) return vec3(0.0);
@@ -115,6 +115,7 @@ void lampShades(vec3 p, vec3 n) {
   }
 }
 
+vec3 lampMoon = vec3(0.0); // of what lampLightGloss last gave, the moon's part: the realm's grade takes it as it takes the moon's own (shaders/world.ts), where a lamp's colour is kept
 vec3 lampLightGloss(vec3 p, vec3 n, vec3 nl, vec3 nh, float facing, vec3 eye, float power, out vec3 streak) { // (nl, nh: the relief's facet, unnormalised for its light and normalised for its streak: shaders/relief.ts; n: the face's own, for the shadow; lampShades(p, n) first)
   vec3 sum = vec3(0.0);
   streak = vec3(0.0);
@@ -138,9 +139,11 @@ vec3 lampLightGloss(vec3 p, vec3 n, vec3 nl, vec3 nh, float facing, vec3 eye, fl
     float sh = lampShade[i]; // (what stands between a point and a lamp takes its light, round 35: lampShades)
     vec3 c = uLampColors[i] * win * win / (1.0 + uLanternDecay * d * d) * sh * windowLight(i, p) * windowLightAt(p, l.xyz, uLampWindows[i]);
     sum += c * face;
+    if (uLampWindows[i].w < 0.0) lampMoon += c * face;
     streak += c * pow(max(dot(nh, normalize(dir + eye)), 0.0), power);
   }
   float peak = max(max(sum.r, sum.g), sum.b);
+  lampMoon /= 1.0 + 0.55 * peak;
   streak /= 1.0 + 0.55 * peak;
   return sum / (1.0 + 0.55 * peak);
 }

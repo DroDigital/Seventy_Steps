@@ -19,6 +19,7 @@ import { GROUND_CONTACT, MATERIAL } from '../data/fxTuning';
 import { WORLD } from '../data/tuning';
 import { groundMark, type ArenaGround } from '../world/arenaGround';
 import { monumentGrounds } from '../world/monumentPlan';
+import { sceneGrounds } from '../world/scenePlan';
 import { contactsNearChunkJob, markAt, type Contact } from '../world/groundContact';
 import { worldLayout } from '../world/placements';
 import { inDungeon, strandAt, surface } from '../world/terrain';
@@ -126,8 +127,9 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
   let blended = false;
   const reachOf = (a: ArenaGround): number => a.radius + (a.spec.reach ?? 10);
   const arenas: ArenaGround[] = worldLayout().arenas.flatMap((a) => (a.ground && Math.hypot(a.x - (x0 + WORLD.chunk / 2), a.z - (z0 + WORLD.chunk / 2)) < reachOf({ ...a, front: a.front, spec: a.ground }) + WORLD.chunk * 0.71 ? [{ x: a.x, z: a.z, radius: a.radius, front: a.front, spec: a.ground }] : []));
-  arenas.push(...monumentGrounds(x0 + WORLD.chunk / 2, z0 + WORLD.chunk / 2, WORLD.chunk * 0.71)); // and a monument's paving (world/monumentPlan.ts)
   const floor = roads.length === 0 ? arenas[0]?.spec.texture : undefined; // a road crossing it keeps its own ground: the arena's colour only
+  /** The monuments' paving (world/monumentPlan.ts) and the floors of the secrets' scenes (world/scenePlan.ts): each drawn in its own cells, in its own texture, whatever road or court shares the chunk (2026-12-25: the chunk's first floor was every floor's, and beside a road there was none). */
+  const works = [monumentGrounds, sceneGrounds].flatMap((of) => of(x0 + WORLD.chunk / 2, z0 + WORLD.chunk / 2, WORLD.chunk * 0.71)).map((a) => ({ a, splat: new Float32Array(count), index: [] as number[] }));
   let contacts: Contact[] = []; // what stands on this ground: its foot is darkened and turned to earth (world/groundContact.ts)
   yield* contactsNearChunkJob(cx, cz, (c) => (contacts = c));
   const earth = GROUND_CONTACT.earth;
@@ -169,6 +171,15 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
         share = m.share;
         arena = { k: (arena?.k ?? 1) * (1 + (m.k - 1) * m.share), tint: mixRgb(ownTint, m.tint ?? arena?.tint ?? ownTint, m.share) };
       }
+      let most = share;
+      for (const f of works) {
+        const m = groundMark(f.a, x, z);
+        if (!m) continue;
+        f.splat[v] = m.share;
+        if (m.share <= most) continue;
+        most = m.share;
+        arena = { k: (arena?.k ?? 1) * (1 + (m.k - 1) * m.share), tint: mixRgb(ownTint, m.tint ?? arena?.tint ?? ownTint, m.share) };
+      }
       const shares = beside.x || beside.z ? sharesAt(beside, x, z) : NEITHER; // beside another region: its ground and its tint come in over the last of this one's, in a band the noise makes uneven
       edge[v] = shares[0];
       if (shares[0] > 0) blended = true;
@@ -191,6 +202,17 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
     const fall = Math.max(...y) - Math.min(...y);
     return fall > ((a || b || c || d) ? CLIFF_LIP : CLIFF_BANK);
   };
+  /** The cells of the work whose floor lies thickest over a cell's four corners, if any does more than the road there. */
+  const laidIn = (...corners: number[]): number[] | null => {
+    const sum = (of: Float32Array): number => corners.reduce((t, v) => t + of[v]!, 0);
+    let best: number[] | null = null;
+    let most = works.length ? (floor ? 0 : sum(splat)) : 0;
+    for (const f of works) {
+      const t = sum(f.splat);
+      if (t > most) [best, most] = [f.index, t];
+    }
+    return best;
+  };
   const parts: number[][] = [[], [], []]; // the cells beside no realm or the first of them; beside the second; and at the corner of four
   const cliffs: [number, number][] = [];
   for (let j = 0; j < n; j++) {
@@ -204,7 +226,8 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
       if (inDungeon(mx, mz)) continue; // the room lays its own floor
       const a = j * (n + 1) + i;
       const [b, c, d] = [a + 1, a + n + 1, a + n + 2];
-      parts[beside.corner && reaches(beside.z, mx, mz) ? (reaches(beside.x, mx, mz) ? 2 : 1) : 0]!.push(a, c, b, b, c, d);
+      const realm = beside.corner && reaches(beside.z, mx, mz) ? (reaches(beside.x, mx, mz) ? 2 : 1) : 0;
+      ((realm === 0 && laidIn(a, b, c, d)) || parts[realm]!).push(a, c, b, b, c, d);
     }
     if (j % (ROWS_PER_STEP * 2) === ROWS_PER_STEP * 2 - 1) yield;
   }
@@ -245,6 +268,7 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
   const besideAs = (r: RegionDef): Beside => ({ texture: face(r), road: roadOf(r), patch: patchOf(r) });
   const lay = floor ? (localStone(region.id, arenas[0]!.x, arenas[0]!.z).floor ?? laidFace(floor as TextureKind)) : roadOf(region);
   part(parts[0]!, splat, edge, () => groundMaterial(texture, lay, patch, blended ? besideAs(first) : undefined, floor ? null : region.id));
+  for (const f of works) part(f.index, f.splat, edge, () => groundMaterial(texture, laidFace(f.a.spec.texture as TextureKind), patch, blended ? besideAs(first) : undefined, null));
   if (!over?.length) return;
   part(parts[1]!, splat, over, () => groundMaterial(texture, lay, patch, besideAs(second), floor ? null : region.id));
   part(parts[2]!, over, edge, () => laidMaterial({ texture, patch, over: face(second), beside: { texture: face(first), over: face(across), patch: patchOf(first) }, patches: patchOf(second) === patch ? 0 : 1 }));

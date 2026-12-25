@@ -259,10 +259,13 @@ const buriedBoxes: ShapeFn = (p) => {
   const earth: Rgb = [0.24, 0.2, 0.16];
   const ground = turned([[w * 1.05, -0.05], [w, 0.05], [w * 0.7, 0.22], [w * 0.3, 0.3], [0.01, 0.31]], 0, 0, 0, earth, 12).scale(1, 1, d / w);
   const wood: Geo[] = [];
+  const heap: { x: number; z: number; top: number }[] = [];
   for (let k = 0; k < 6; k++) {
     const [bw, bh, bd] = [0.5 + rng() * 0.5, 0.35 + rng() * 0.4, 0.4 + rng() * 0.4];
-    const [x, z] = [(rng() - 0.5) * w * 1.2, (rng() - 0.5) * d * 1.2];
-    const y = k < 4 ? 0.18 : 0.18 + 0.55;
+    const under = heap[k - 4]; // the last two are stood on the first
+    const [x, z] = [(rng() - 0.5) * (under ? 0.2 : w * 1.2) + (under?.x ?? 0), (rng() - 0.5) * (under ? 0.2 : d * 1.2) + (under?.z ?? 0)];
+    const y = under ? under.top - 0.03 : 0.18;
+    heap.push({ x, z, top: y + bh });
     wood.push(bx(bw, bh, bd, x, y + bh / 2, z, mix([0.42, 0.32, 0.22], [0.3, 0.24, 0.18], rng()), rng() * 1.2, (rng() - 0.5) * 0.15, (rng() - 0.5) * 0.15));
   }
   const spade = [rod([w * 0.9, 0.05, -d * 0.4], [w * 0.75, h * 0.9, -d * 0.2], 0.025, [0.4, 0.3, 0.2], 6), bx(0.22, 0.3, 0.03, w * 0.92, 0.12, -d * 0.43, IRON, 0.3, 0.2)];
@@ -378,7 +381,7 @@ const ironBed: ShapeFn = (p) => {
     frame.push(bx(0.04, 1.0, 0.04, sx * w, 0.5, -d, iron), bx(0.04, 0.7, 0.04, sx * w, 0.35, d, iron));
     frame.push(bx(0.03, 0.03, d * 2, sx * w, 0.36, 0, iron));
   }
-  for (let k = 0; k < 7; k++) frame.push(bx(0.018, 0.6, 0.018, -w + (k / 6) * w * 2, 0.6, -d, iron), bx(0.018, 0.3, 0.018, -w + (k / 6) * w * 2, 0.5, d, iron));
+  for (let k = 0; k < 7; k++) frame.push(bx(0.018, 0.68, 0.018, -w + (k / 6) * w * 2, 0.64, -d, iron), bx(0.018, 0.3, 0.018, -w + (k / 6) * w * 2, 0.5, d, iron));
   frame.push(bx(w * 2 + 0.04, 0.03, 0.03, 0, 0.98, -d, iron), bx(w * 2 + 0.04, 0.03, 0.03, 0, 0.68, d, iron));
   const cloth = [bx(w * 2 - 0.08, 0.1, d * 2 - 0.06, 0, 0.42, 0, [0.6, 0.56, 0.48]), bx(w * 2 - 0.02, 0.05, d * 1.3, 0, 0.5, d * 0.3, [0.36, 0.36, 0.38], 0, 0.04), bx(w * 1.2, 0.08, 0.3, 0, 0.52, -d + 0.25, [0.72, 0.7, 0.64])];
   return [P('metal', ...frame), P('cloth', ...cloth)];
@@ -411,7 +414,7 @@ const sheets: ShapeFn = (p) => {
       staves.push(bx(0.17, 0.002, 0.006, x + sin * along, y + 0.0035, z + cos * along, [0.2, 0.18, 0.16], ry));
     }
   });
-  return [P('wood', ...leaves), P('trim', ...staves)];
+  return [P('wood', ...leaves), ...(staves.length ? [P('trim', ...staves)] : [])]; // (a drift may have no stave in it)
 };
 
 /** A piece with a room's own light above it, `y` metres over its foot: the moon at Ephraim's window, the Crown at the dreamer's, the void

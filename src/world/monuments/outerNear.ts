@@ -112,7 +112,7 @@ export function soundMirror(k: Kit): void {
   k.radius = 22;
   k.ground = paving('gravel', [0.32, 0.3, 0.28], { rays: 9 });
   roundWall(k, 15, 24, 13.5, 2.2, { arc: [112, 248], at: [7, 0], v: 1 });
-  roundWall(k, 15.6, 24, 3, 3.4, { arc: [112, 248], at: [7, 0] }); // its foot, thicker
+  roundWall(k, 15.6, 24, 3, 3.8, { arc: [112, 248], at: [7, 0] }); // its foot, thicker
   k.built('hexped', 7, 0, [1.3, 1.3, 1.5], { round: true, glow: k.spec.glow });
   k.ring(5, 5.4, (a, c) => k.built('work_drum', a, c, [0.8, 0.8, 1.3], { round: true, v: 6, glow: k.spec.glow }), { at: [7, 0], arc: [120, 240] });
   for (const s of [-1, 1]) {

@@ -67,6 +67,7 @@ export interface SetLook {
   wax?: boolean; // a figure of wax: its stone, bone, cloth and wood drawn as wax (round 79)
   glow?: Glow; // a built piece's glow
   lit?: LightKind; // a flame in its lantern housing, or at the top of other pieces
+  boxed?: boolean; // a secret's piece (2026-12-25): the world holds the model's own boxes, so an arch is walked through and a tree is its trunk (`worldColliders`)
   hue?: FireHue; // the colour its fire burns in, where that is not fire's own (render/flameRamp.ts)
   rod?: number; // a lightning rod's mast on its top, this many metres (a keep, a gatehouse: round 67)
   drop?: number; // metres it reaches below its foot (a river's kerb, down to the bed: round 68)
@@ -207,9 +208,9 @@ export function propWalls(p: Prop): Collider[] {
   }));
 }
 
-/** The colliders the world holds for a prop (round 112): a house's walls and its wing, bay and porch posts; any other prop its one collider, as before round 110 (a model's boxes are the planner's: `propColliders`). */
+/** The colliders the world holds for a prop (round 112): a house's walls and its wing, bay and porch posts; any other prop its one collider, as before round 110 (a model's boxes are the planner's: `propColliders`), but a secret's (`boxed`). */
 export function worldColliders(p: Prop): Collider[] {
-  if (p.kind === 'house' || p.kind === 'cone' || p.kind === 'block') return standing(p, propColliders(p));
+  if (p.kind === 'house' || p.kind === 'cone' || p.kind === 'block' || p.set?.boxed) return standing(p, propColliders(p));
   const c = propCollider(p);
   return c ? standing(p, [c]) : [];
 }

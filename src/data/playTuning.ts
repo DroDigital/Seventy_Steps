@@ -222,7 +222,7 @@ export const SKY = {
   farKnee: 26, // degrees: below this a far silhouette fills the sky it truly would
 };
 
-export type LightKind = 'lamp' | 'window' | 'fire' | 'torch' | 'sigil' | 'ship';
+export type LightKind = 'lamp' | 'window' | 'fire' | 'torch' | 'sigil' | 'ship' | 'moon';
 
 export interface LightDef {
   color: Vec3;
@@ -237,6 +237,7 @@ export interface LightDef {
 /** The world's lights (playtest round 5, render/worldLights.ts): street lamps, fires, torches and lit windows. */
 export const LIGHTS = {
   reach: 42, // metres: the farthest a light is chosen to light the world about it
+  farther: 2.4, // metres beyond `reach` that a wide light (the moon over a monument: `wide`) is still chosen, for every metre it reaches past its kind's range
   haloReach: 120, // metres: the farthest a halo is drawn (round 32: was 75; a town's windows are seen lit from across the fields)
   haloFog: 0.55, // halos pierce the fog: they fade by only this share of it
   paneHalo: 1.05, // metres: a lit window's glow, on its glass and the wall about it (2026-12-12: it was 0.55, the glass alone: a lit room warms its own wall now) (round 13; the window kind's halo was a ball before the wall)
@@ -255,6 +256,7 @@ export const LIGHTS = {
     fire: { color: [1, 0.66, 0.36], strength: 1.8, range: 9, halo: 1.1, haloGain: 0.45, flicker: 0.24 },
     torch: { color: [1, 0.72, 0.42], strength: 1.1, range: 6.5, halo: 0.65, haloGain: 0.4, flicker: 0.17 }, // local warm pools, with dark stone between sconces
     ship: { color: [1, 0.8, 0.52], strength: 2, range: 11, halo: 0.8, haloGain: 0.42, flicker: 0.05 }, // a ship's lantern (the Alert's): it moves, so it casts no shadow, and it is mute
+    moon: { color: [0.95, 0.95, 0.95], strength: 1.5, range: 15, halo: 0, haloGain: 0, flicker: 0 }, // the moon through a rent in the cloud, over a secret's scene (2026-12-25, world/sceneKit.ts `moon`): the realm's own moon's colour (render/lampTint.ts); no lamp, so it has no halo, is mute and mends no mind
     // A lit Elder Sign: a pale violet light, too grey to count as an anomaly hue, so madness's colour
     // isolation never floods its ground (playtest round 12); its halo and carving keep Cosmic Purple.
     sigil: { color: [0.8, 0.72, 1], strength: 1.1, range: 8, halo: 1.3, haloGain: 0.3, haloColor: [0.62, 0.26, 1], flicker: 0 },

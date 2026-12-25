@@ -11,6 +11,11 @@ describe("the world holds a prop's own collider (round 112)", () => {
     expect(worldColliders(model)).toEqual([propCollider(model)]);
   });
 
+  it("a secret's model is solid where it stands: an arch is walked through (2026-12-25)", () => {
+    const own: Prop = { ...model, set: { id: 'fh_wall_door', boxed: true } };
+    expect(worldColliders(own).length).toBe(propColliders(model).length);
+  });
+
   it("a house's world colliders are its walls and its wing, bay and porch posts", () => {
     expect(worldColliders(house)).toEqual(propColliders(house));
   });

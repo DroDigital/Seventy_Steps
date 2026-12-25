@@ -1,13 +1,15 @@
 /**
- * Where water stands on the land (2026-12-23; docs/WATER.md): the pools and the river of the courts (world/enclosure.ts `Living`), and the
+ * Where water stands on the land (2026-12-23; docs/WATER.md): the pools and the river of the courts (world/enclosure.ts `Living`), the pools of
+ * the secrets' scenes (scenePlan.ts), and the
  * height of the surface at a point of them. What a foot lands in (world/groundKind.ts, the foley), what a body wades in
  * (render/bodyGround.ts, render/wading.ts). The sea is `WORLD.seaLevel`, and a dungeon's floors are dry to all of them. Pure.
  */
 
 import type { Living } from './enclosure';
 import { worldLayout } from './placements';
+import { scenesOf } from './scenePlan';
 import { polygonFootprint } from './sitePads';
-import type { Rect } from './worldMap';
+import { realmAt, type Rect } from './worldMap';
 
 interface Water {
   y: number;
@@ -28,11 +30,21 @@ function waterOf(l: Living): Water | null {
 
 let waters: { of: ReturnType<typeof worldLayout>; all: Water[] } | null = null;
 
-/** The height of the water's surface over (x, z), where a court's pool or river reaches; null on dry land. The bed may stand out of it: ask the ground. */
+const pools = new Map<string, Water[]>();
+/** The pools of a realm's scenes, once it is planned. */
+function poolsAt(x: number, z: number): readonly Water[] {
+  const id = realmAt(x, z)?.id;
+  if (!id) return [];
+  let mine = pools.get(id);
+  if (!mine) pools.set(id, (mine = scenesOf(id).flatMap((s) => s.living).map(waterOf).filter((w): w is Water => w !== null)));
+  return mine;
+}
+
+/** The height of the water's surface over (x, z), where a court's pool or river, or a scene's pool, reaches; null on dry land. The bed may stand out of it: ask the ground. */
 export function inlandWater(x: number, z: number): number | null {
   const layout = worldLayout();
   if (waters?.of !== layout) waters = { of: layout, all: layout.arenas.flatMap((a) => (a.house?.living ?? []).map(waterOf).filter((w): w is Water => w !== null)) };
-  for (const w of waters.all) {
+  for (const w of [...waters.all, ...poolsAt(x, z)]) {
     const b = w.bounds;
     if (x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && w.within(x, z)) return w.y;
   }

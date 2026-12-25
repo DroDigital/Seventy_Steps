@@ -954,7 +954,8 @@ ${SNOW_APPLY_GLSL}  float poolNoise = 0.0;
   lamp = mix(vec3(dot(lamp, vec3(0.2126, 0.7152, 0.0722))), lamp, uSpriteWarm); // all of a light's brightness and a share of its hue, as the drawn creatures took it (round 87)
   lamp *= min(1.0, 1.15 / max(max(lamp.r, lamp.g), max(lamp.b, 0.001))); // a limb held against the lantern's glass does not burn white: a body's own colours are kept
 #else
-  lamp += lampLightGloss(vWorld, n, nl, nh, 0.92 * (1.0 - character), toEye, finish, streak) * mix(1.0, uCharacterLight, character) * keyLit; // the world's lamps, fires and windows: a face turned from a lamp takes little of it (round 36: half, so a torch on the inside of a wall lit the wall's outside)
+  float lampShare = mix(1.0, uCharacterLight, character) * keyLit;
+  lamp += lampLightGloss(vWorld, n, nl, nh, 0.92 * (1.0 - character), toEye, finish, streak) * lampShare; // the world's lamps, fires and windows: a face turned from a lamp takes little of it (round 36: half, so a torch on the inside of a wall lit the wall's outside)
 #endif
   if (floorish > 0.01 && falloff > 0.0) streak += 0.4 * uLanternColor * falloff * lanternVis * pow(max(dot(nh, normalize(toLamp / max(ld, 0.001) + toEye)), 0.0), uSheen.y * tightness);
   streak *= keyLit * formGloss; // (a hollow in a crest's shadow catches no highlight; the review: nor a joint's floor)
@@ -1012,7 +1013,7 @@ ${GLOBE_ORB}
 #endif
 #if !defined(CREATURE_MODEL) && !defined(GLOBE_ORB) // (a creature is shown in its own colours by the lantern's reveal of them: shaders/skin.ts; an orb has its film's)
   if (uEldritch <= 0.0 && uEmissive < 0.5) { // 2026-12-12: what the lantern and the lamps lit keeps its own colour through the realm's grade (shaders/lightKeep.ts): warm against cold
-    vec3 warm = tex * lamp * held;
+    vec3 warm = tex * max(lamp - lampMoon * lampShare, 0.0) * held; // (the moon over a scene is moonlight: with what the sky lit)
     col = keepWhole(max(col - warm, 0.0), warm, character);
   }
 #endif

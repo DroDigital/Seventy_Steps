@@ -86,7 +86,7 @@ export function bmBook(p: Prop): Piece[] {
   boards.push(drum(0.05, 0.05, d * 2, 8, -d, board).rotateX(Math.PI / 2).translate(0, 0.03, 0)); // the spine
   // the pen of iron across the right leaf, the dish beside, and its drops
   iron.push(rod([w * 0.25, 0.025 + thick + 0.02, d * 0.75], [w * 0.95, 0.025 + thick + 0.03, -d * 0.3], 0.012, IRON, 5));
-  iron.push(turned([[0.001, 0], [0.09, 0.005], [0.13, 0.04], [0.14, 0.05], [0.001, 0.02]], 10, scaleRgb([0.7, 0.66, 0.56], 0.9)).translate(w * 1.25, 0, d * 0.7)); // a dish of bone
+  iron.push(...([[[0.001, 0], [0.09, 0.005], [0.13, 0.04], [0.14, 0.05]], [[0.14, 0.05], [0.1, 0.028], [0.001, 0.02]]] as [number, number][][]).map((q) => turned(q, 10, scaleRgb([0.7, 0.66, 0.56], 0.9)).translate(w * 1.25, 0, d * 0.7))); // a dish of bone, and its hollow
   writing.push(tint(new THREE.CircleGeometry(0.1, 10).rotateX(-Math.PI / 2).translate(w * 1.25, 0.03, d * 0.7), blood));
   // two black candles at its far corners, guttered
   for (const e of [-1, 1]) wax.push(drum(0.05, 0.045, 0.32 + 0.08 * (e + 1), 8, 0, [0.12, 0.1, 0.11]).translate(e * w * 1.15, 0, -d * 0.95), ball(0.07, e * w * 1.15, 0.02, -d * 0.95, [0.14, 0.12, 0.13], 1, 0.35, 1, 7));

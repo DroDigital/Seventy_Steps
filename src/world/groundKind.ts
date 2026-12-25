@@ -14,6 +14,7 @@ import { chunkContent } from './chunks';
 import { coastOf } from './coast';
 import { groundMark } from './arenaGround';
 import { monumentGrounds } from './monumentPlan';
+import { sceneGrounds } from './scenePlan';
 import { kitOfRoom } from './dungeonKit';
 import { pierAt } from './harbours';
 import { inlandWater } from './inlandWater';
@@ -67,7 +68,7 @@ export function groundAt(g: Game, x: number, y: number, z: number): GroundKind {
     const m = groundMark({ x: a.x, z: a.z, radius: a.radius, front: a.front, spec: a.ground }, x, z);
     if (m && m.share >= 0.5) return OF_TEXTURE[a.ground.texture] ?? 'slab';
   }
-  for (const a of monumentGrounds(x, z, 2)) { // and a monument's paving, laid the same way (world/monumentPlan.ts)
+  for (const a of [...monumentGrounds(x, z, 2), ...sceneGrounds(x, z, 2)]) { // and a monument's paving, laid the same way (world/monumentPlan.ts), and a scene's (scenePlan.ts)
     const m = groundMark(a, x, z);
     if (m && m.share >= 0.5) return OF_TEXTURE[a.spec.texture] ?? 'slab';
   }

@@ -18,7 +18,7 @@ export function hypostyle(k: Kit): void {
     const [a, c] = [15 - i * 5, (j - 2.5) * 4.4 + (j < 3 ? -1.4 : 1.4)]; // a broader aisle up its middle
     const broken = (i * 7 + j * 3) % 5 === 0;
     column(k, a, c, 0.95, broken ? 8 : 11.5, { v: broken ? 3 : 2 });
-    if (!broken && j % 3 !== 2 && (i * 7 + (j + 1) * 3) % 5 !== 0) k.built('work_lintel', a, c + 2.2, [3.2, 0.9, 1.2], { y: 11.5, walk: true, face: 0, glow: k.spec.glow });
+    if (!broken && j % 3 !== 2 && (i * 7 + (j + 1) * 3) % 5 !== 0) k.built('work_lintel', a, c + 2.2, [2.25, 0.9, 1.2], { y: 11.5, walk: true, face: 0, glow: k.spec.glow });
   }
   k.wall('work_wall', [-19, 13], [-19, -13], 13, 1.4, { v: 1 });
   k.built('work_colossus', -15.4, 0, [2.6, 3, 10], { v: 0, face: 0, glow: k.spec.glow });
@@ -50,7 +50,7 @@ export function greatBridge(k: Kit): void {
   for (const s of [-1, 1]) {
     k.wall('work_wall', [15, s * 4.8], [-15, s * 4.8], 1.6, 1, { v: 3 });
     for (const e of [-1, 1]) k.built('house_tower_square', e * 15.6, s * 5.6, [2.4, 2.4, 17], { lit: e > 0 ? 'fire' : undefined });
-    row([-5, s * 5.9], [5, s * 5.9], 3, (a, c) => k.built('work_arch', a, c, [2.6, 0.5, 3.2], { y: -3.6, walk: true, face: 90 }));
+    row([-5, s * 5.9], [5, s * 5.9], 3, (a, c) => k.built('work_arch', a, c, [2.42, 0.5, 3.2], { y: -3.6, walk: true, face: 90 }));
   }
   for (const e of [-1, 1]) arch(k, e * 15.6, 0, 0, 8.6, 10, 2.2, { glow: k.spec.glow });
   row([9, 0], [-9, 0], 4, (a, _c, i) => void k.model('px_bollard', a, i % 2 ? 3.4 : -3.4, { round: true }));
