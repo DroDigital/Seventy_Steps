@@ -30,7 +30,13 @@ const THINNEST = 0.12;
 /** How far the end of a flame that burns sideways turns up, a share of its height, unless it is said. */
 const BEND = 0.3;
 /** The height in metres each burns at its own pace at: a small fire flickers quicker than a great one. */
-const PACED = { hearth: 1.1, torch: 0.6, burst: 1, jet: 4.4, stream: 4.4, front: 1.6, lick: 1.8, mantle: 3.2, wick: 0.2 } as const;
+const PACED: Readonly<Record<FlameForm, number>> = { hearth: 1.1, torch: 0.6, burst: 1, jet: 4.4, stream: 4.4, front: 1.6, lick: 1.8, mantle: 3.2, wick: 0.2 };
+/**
+ * How quickly a flame of `form` burns that stands `full` metres tall when nothing moves it (its form's own pace where that is not said). Its clock is the world's times this, so it must be one number for as
+ * long as the flame lives: it was read off the flame's height in each picture (until 2026-12-25), which wavers, and a hundredth more of a clock ten minutes on is seconds of its loop. Every
+ * fire showed pages out of all order, the wilder the longer one had played.
+ */
+export const paceOf = (form: FlameForm, full?: number): number => (full === undefined ? 1 : Math.min(1.6, Math.max(0.75, Math.sqrt(PACED[form] / Math.max(full, 0.02)))));
 const WICK = { aspect: 0.5 } as const;
 /** The surface tag of a flame's body, in the picture's alpha: neither dry nor wet nor a person, but light: the post pass lays no crease or contact shadow on it, nor takes it for a thing that throws one (shaders/post.ts, contact.ts, indirect.ts; 2026-12-22: a fire was stippled dark where two of its flames met, and the wall behind a torch about its edge). A target of bytes holds it as 1, dry. */
 export const FLAME_MARK = 2;
@@ -38,7 +44,7 @@ export const FLAME_MARK = 2;
 const COMMON = /* glsl */ `
 #define FRONT ${FORM_ORDER.indexOf('front')}
 uniform vec4 uFires[${FORM_ORDER.length}]; // its first page, how many (0: a wick), its width over its height, the share of a page it takes across
-uniform vec4 uPaces[${FORM_ORDER.length}]; // how far a full step of its motion reaches (x, y: shares of a page), the height it is paced for, 1 when it goes round
+uniform vec3 uPaces[${FORM_ORDER.length}]; // how far a full step of its motion reaches (x, y: shares of a page), 1 when it goes round
 `;
 
 const VERT = /* glsl */ `
@@ -46,7 +52,7 @@ ${COMMON}
 attribute vec4 aFlame; // the middle of its foot, its height
 attribute vec4 aBeat; // its phase, its turn (+1/-1), its hue, how hot it burns
 attribute vec4 aForm; // which fire; its age in seconds (under 0: it goes round by the world's clock); how wide it is drawn (1: as it was simulated); how far it turns up where it burns sideways
-attribute vec3 aAxis; // the way it burns, of length 1: up, or the way it is thrown or blown
+attribute vec4 aAxis; // the way it burns, of length 1: up, or the way it is thrown or blown; and how quickly (paceOf: the same in every picture of it)
 uniform float uFogNear;
 uniform float uFogFar;
 uniform float uTime;
@@ -60,24 +66,25 @@ flat varying int vForm;
 void main() {
   int form = int(aForm.x + 0.5);
   vec4 fire = uFires[form];
-  vec4 pace = uPaces[form];
+  vec3 pace = uPaces[form];
+  vec3 axis = aAxis.xyz;
   vec3 base = aFlame.xyz;
   float h = aFlame.w;
   vec3 toEye = cameraPosition - base;
-  vec3 right = normalize(cross(aAxis, toEye) + vec3(1e-5, 0.0, 0.0));
+  vec3 right = normalize(cross(axis, toEye) + vec3(1e-5, 0.0, 0.0));
   // Seen from above it leans back a little, as a body of fire would show more than its edge. (A jet lies where it hurts.)
-  vec3 rise = normalize(mix(aAxis, cross(normalize(toEye), right), form == ${FORM_ORDER.indexOf('jet')} || form == ${FORM_ORDER.indexOf('stream')} ? 0.0 : 0.3));
-  vClock = uTime * clamp(inversesqrt(max(h, 0.02) / pace.z), 0.75, 1.6) + aBeat.x * 37.0;
+  vec3 rise = normalize(mix(axis, cross(normalize(toEye), right), form == ${FORM_ORDER.indexOf('jet')} || form == ${FORM_ORDER.indexOf('stream')} ? 0.0 : 0.3));
+  vClock = uTime * aAxis.w + aBeat.x * 37.0;
   float n = max(fire.y, 1.0);
   float at = aForm.y < 0.0 ? mod(vClock * ${FIRE_BOOK.fps.toFixed(1)}, n) : min(aForm.y * ${FIRE_BOOK.fps.toFixed(1)}, n - 1.0);
   float page = floor(at);
-  vPages = vec4(fire.x + page, fire.x + (pace.w > 0.5 ? mod(page + 1.0, n) : min(page + 1.0, n - 1.0)), at - page, aBeat.z);
+  vPages = vec4(fire.x + page, fire.x + (pace.z > 0.5 ? mod(page + 1.0, n) : min(page + 1.0, n - 1.0)), at - page, aBeat.z);
   vForm = form;
   float up = position.y + 0.5;
   vec3 wp = base + right * (position.x * h * fire.z * aForm.z) + rise * (up * h);
   // The wind takes it: little at the foot, most at the tip. And one that burns sideways turns up toward its end. (One that must not turn is not blown either.)
   wp.xz += uWindDir * h * up * up * clamp((uWind - 0.75) * 0.16, 0.0, 0.5) * min(1.0, aForm.w * ${(1 / BEND).toFixed(3)});
-  wp.y += h * aForm.w * up * up * (1.0 - aAxis.y);
+  wp.y += h * aForm.w * up * up * (1.0 - axis.y);
   if (vForm == FRONT) { // (a disc of it, turned to the eye: its middle where the others have their foot)
     right = normalize(cross(vec3(0.0, 1.0, 0.0), toEye) + vec3(1e-5, 0.0, 0.0));
     wp = base + right * (position.x * h * fire.z * aForm.z) + cross(normalize(toEye), right) * (position.y * h);
@@ -88,9 +95,9 @@ void main() {
   vAt = vec2(position.x * aBeat.y, up);
   float fog = clamp((length(mv.xyz) - uFogNear) / max(uFogFar - uFogNear, 0.001), 0.0, 1.0);
   // It thins only as the eye comes into the plume itself: a great fire still burns up close.
-  vHeat = aBeat.w * (1.0 - 0.9 * fog) * smoothstep(0.08, min(1.1, h * 0.4) + 0.15, vForm == FRONT ? length(toEye) - 0.3 : length(cross(aAxis, toEye)));
+  vHeat = aBeat.w * (1.0 - 0.9 * fog) * smoothstep(0.08, min(1.1, h * 0.4) + 0.15, vForm == FRONT ? length(toEye) - 0.3 : length(cross(axis, toEye)));
   // A jet is a long thing from its side and a ball of fire to whoever stands in its way: each of its pictures is seen from where it is true.
-  float headOn = smoothstep(${HEAD_ON.from.toFixed(2)}, ${HEAD_ON.to.toFixed(2)}, abs(dot(aAxis, normalize(vForm == FRONT ? toEye : toEye - aAxis * h * up))));
+  float headOn = smoothstep(${HEAD_ON.from.toFixed(2)}, ${HEAD_ON.to.toFixed(2)}, abs(dot(axis, normalize(vForm == FRONT ? toEye : toEye - axis * h * up))));
   if (${isForm('jet', 'stream')}) vHeat *= 1.0 - headOn;
   if (vForm == FRONT) vHeat *= headOn;
 }
@@ -105,12 +112,12 @@ varying float vHeat;
 varying float vClock;
 flat varying vec4 vPages;
 flat varying int vForm;
-vec2 carried(vec2 uv, float page, vec4 fire, vec4 pace) {
+vec2 carried(vec2 uv, float page, vec4 fire, vec3 pace) {
   return (texture(uPages, vec3(uv, page)).gb * 255.0 - 128.0) / 127.0 * pace.xy * vec2(fire.w, 1.0);
 }
 float bookHeat() {
   vec4 fire = uFires[vForm];
-  vec4 pace = uPaces[vForm];
+  vec3 pace = uPaces[vForm];
   vec2 uv = vec2(0.5 + vAt.x * fire.w, vAt.y);
   float k = vPages.z;
   float heat = mix(texture(uPages, vec3(uv - carried(uv, vPages.x, fire, pace) * k, vPages.x)).r, texture(uPages, vec3(uv + carried(uv, vPages.y, fire, pace) * (1.0 - k), vPages.y)).r, k);
@@ -192,9 +199,9 @@ export interface Flames {
   /**
    * A flame `height` metres tall standing on (x, y, z), at its own beat (`phase`, 0..1), turned `mirror` (+1 or -1), `hue`, `gain` hot, of `form`; `age`: the seconds since it was lit, for one seen once;
    * `axis`: the way it burns, of length 1, where that is not up; `wide`: how wide it is drawn, 1 as it was simulated; `bend`: how far the end of one that burns sideways turns up, a share of its
-   * height. False once the batch is full.
+   * height; `full`: how tall it stands when nothing moves it, which sets how quickly it burns (`paceOf`): never a height that wavers. False once the batch is full.
    */
-  put(x: number, y: number, z: number, height: number, phase: number, mirror: number, hue: FlameHue, gain: number, form?: FlameForm, age?: number, axis?: readonly [number, number, number], wide?: number, bend?: number): boolean;
+  put(x: number, y: number, z: number, height: number, phase: number, mirror: number, hue: FlameHue, gain: number, form?: FlameForm, age?: number, axis?: readonly [number, number, number], wide?: number, bend?: number, full?: number): boolean;
   /** Shows this frame's flames. */
   end(): void;
 }
@@ -220,7 +227,7 @@ export function flameAtlasTexture(): THREE.DataTexture {
 const FIRES = FORM_ORDER.map((form) => {
   const of = PAGES_OF[form];
   const f = of && FIRE_BOOK.fires[of];
-  return { fire: f ? new THREE.Vector4(f.from, f.frames, f.aspect, f.w / PAGE.w) : new THREE.Vector4(0, 0, WICK.aspect, 1), pace: new THREE.Vector4(f?.reach[0] ?? 0, f?.reach[1] ?? 0, PACED[form], !f || f.loops ? 1 : 0) };
+  return { fire: f ? new THREE.Vector4(f.from, f.frames, f.aspect, f.w / PAGE.w) : new THREE.Vector4(0, 0, WICK.aspect, 1), pace: new THREE.Vector3(f?.reach[0] ?? 0, f?.reach[1] ?? 0, !f || f.loops ? 1 : 0) };
 });
 
 const UP = [0, 1, 0] as const;
@@ -234,9 +241,9 @@ export function createFlames(capacity: number): Flames {
     geo.setAttribute(name, a);
     return a;
   };
-  const [flame, beat, forms, axes] = [attribute('aFlame', 4), attribute('aBeat', 4), attribute('aForm', 4), attribute('aAxis', 3)];
+  const [flame, beat, forms, axes] = [attribute('aFlame', 4), attribute('aBeat', 4), attribute('aForm', 4), attribute('aAxis', 4)];
   // Laid as they come, then written in the order they are drawn in.
-  const LAID = 15; // numbers a flame: its foot and height, its beat, its form, age, width and bend, its axis
+  const LAID = 16; // numbers a flame: its foot and height, its beat, its form, age, width and bend, its axis and its pace
   const laid = new Float32Array(capacity * LAID);
   const away = new Float32Array(capacity);
   const order = new Uint16Array(capacity);
@@ -271,13 +278,13 @@ export function createFlames(capacity: number): Flames {
       sorted = !!eye;
       if (eye) from.set(eye.x, eye.y, eye.z);
     },
-    put(x, y, z, height, phase, mirror, hue, gain, form = 'torch', age = -1, axis = UP, wide = 1, bend = BEND) {
+    put(x, y, z, height, phase, mirror, hue, gain, form = 'torch', age = -1, axis = UP, wide = 1, bend = BEND, full) {
       if (count >= capacity) return false;
       const k = count * LAID;
       laid[k] = x, laid[k + 1] = y, laid[k + 2] = z, laid[k + 3] = height;
       laid[k + 4] = phase, laid[k + 5] = mirror, laid[k + 6] = HUE_ORDER.indexOf(hue), laid[k + 7] = gain;
       laid[k + 8] = FORM_ORDER.indexOf(form), laid[k + 9] = age, laid[k + 10] = wide, laid[k + 11] = bend;
-      laid[k + 12] = axis[0], laid[k + 13] = axis[1], laid[k + 14] = axis[2];
+      laid[k + 12] = axis[0], laid[k + 13] = axis[1], laid[k + 14] = axis[2], laid[k + 15] = paceOf(form, full);
       away[count] = (x - from.x) ** 2 + (z - from.z) ** 2;
       order[count] = count;
       count++;
@@ -290,7 +297,7 @@ export function createFlames(capacity: number): Flames {
         flame.setXYZW(i, laid[k], laid[k + 1], laid[k + 2], laid[k + 3]);
         beat.setXYZW(i, laid[k + 4], laid[k + 5], laid[k + 6], laid[k + 7]);
         forms.setXYZW(i, laid[k + 8], laid[k + 9], laid[k + 10], laid[k + 11]);
-        axes.setXYZ(i, laid[k + 12], laid[k + 13], laid[k + 14]);
+        axes.setXYZW(i, laid[k + 12], laid[k + 13], laid[k + 14], laid[k + 15]);
       }
       geo.instanceCount = count;
       stamp.visible = count > 0;

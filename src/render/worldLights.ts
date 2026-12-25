@@ -300,9 +300,9 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
         const size = (s.flame ?? 1) * (0.4 + 0.6 * low) * stairFlame(s) * (0.8 + 0.2 * now); // (it bows in place: its foot never lifts off the fuel)
         const [bx, by, bz] = borne(s, footOf(s), time);
         if (bed.reach > 0) beds.put(s.x + bx, footOf(s) - 0.12 * bed.reach + by, s.z + bz, bed.reach, bed.heap, seed, s.hue ?? 'warm', gain);
-        const full = !layFlames(s, size, seed, (x, y, z, height, form, own) => {
+        const full = !layFlames(s, size, seed, (x, y, z, height, form, own, whole) => {
           const [fx, fy, fz] = borne(s, y, time, x, z); // (each by its own foot, 2026-12-23: the tips of one twitching bough do not go one way)
-          return flameBatch.put(x + fx, y + fy, z + fz, height, own, (own * 11) % 2 < 1 ? 1 : -1, s.hue ?? 'warm', gain, form, undefined, s.leans);
+          return flameBatch.put(x + fx, y + fy, z + fz, height, own, (own * 11) % 2 < 1 ? 1 : -1, s.hue ?? 'warm', gain, form, undefined, s.leans, undefined, undefined, whole);
         });
         if (full) break;
       }

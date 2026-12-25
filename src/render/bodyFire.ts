@@ -59,7 +59,7 @@ export function burnBody(key: string, flames: readonly BodyFlame[], at: V3, heig
     if (now.height < 0.04) continue;
     alight += now.height / f.height / flames.length;
     const [side, front] = [f.side * breadth * 0.5, f.front * (0.08 + 0.06 * f.own) * breadth];
-    standFire(at.x + right.x * side - right.z * front, at.y + now.up * height - 0.03, at.z + right.z * side + right.x * front, now.height * height, { own: f.own, gain: 1.1, hue, form: f.form });
+    standFire(at.x + right.x * side - right.z * front, at.y + now.up * height - 0.03, at.z + right.z * side + right.x * front, now.height * height, { own: f.own, gain: 1.1, hue, form: f.form, full: f.height * height });
   }
   const { power, halo } = BODY_FIRE.light;
   kindle(key, { x: at.x, y: at.y + height * (0.2 + 0.4 * left), z: at.z, kind: 'fire', flame: 0, halo: halo * Math.sqrt(height), haloGain: 0.4 * alight, power: power * Math.min(1, alight * 1.2), hue });
