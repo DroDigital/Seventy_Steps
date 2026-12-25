@@ -23,7 +23,7 @@ describe('the sights that cross the dream (round 26)', () => {
 
   it('come out of the dark far off, pass the investigator at some tens of metres, and go on', () => {
     const g = createWorldGame();
-    place(g, g.player.id, -300, 250, 0); // Arkham's heath
+    place(g, g.player.id, -360, 200, 0); // Arkham's heath, off from the blasted well and its fence (2026-12-25)
     const me = g.ecs.c.transform.get(g.player.id)!.pos;
     let path = null;
     for (let i = 0; i < 40 && !path; i++) path = pathFor(g, me, 'arkham');

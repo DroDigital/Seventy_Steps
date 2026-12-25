@@ -25,6 +25,7 @@ export const AUDITS = [
   'tests/planeFights.test.ts', // (2026-12-22: every face of every dungeon against those in its plane)
   'tests/afloat.test.ts', // (2026-12-22: every bit of every dungeon followed to what holds it)
   'tests/landFights.test.ts', // (2026-12-22: both, for every boss's court and every monument)
+  'tests/sceneFights.test.ts', // (2026-12-25: and for every secret's scene)
   'tests/clipping.test.ts', // (2026-12-22: every two things of every dungeon tried against each other)
   'tests/fireSeats.test.ts', // (2026-12-22: what is under every flame in the game, and what is across it)
   'tests/swallowed.test.ts', // (2026-12-22: every piece of every court, monument and hall asked whether it is seen)

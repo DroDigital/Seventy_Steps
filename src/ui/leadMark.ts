@@ -14,7 +14,7 @@ import { BONE, drawMark, PIN_TIP, VERDIGRIS } from './mapIcons';
 import { stampMark } from './markSprites';
 import { screenX, screenY, type MapView } from './mapView';
 
-const EDGE = 26; // pixels the full map's pointer keeps from the screen's edge
+const EDGE = 2.6; // radii of a mark the full map's pointer keeps from the screen's edge: 26 pixels at the interface's own size, and as much more as the pointer grows with it and with the screen's fineness (its head reaches 1.5)
 const LEAD_REACH = 1.9; // radii: the key's longest ray (mapIconsLive.ts `lead`). An off-screen lead is set in by this.
 const LEAD_RIM = 0.8; // an off-screen key is a little smaller, so the point in front of it still fits the rim
 
@@ -31,9 +31,9 @@ export interface Placed {
 /**
  * Where `at` falls on `view`, or on its edge (`rim`: the minimap's round one, or the full map's screen), or null if it lies off it and
  * there is no rim. `yaw` turns it about the view's middle, as the minimap's picture is turned (ctx.rotate(yaw)). `inset` pulls that edge
- * in by so many pixels, so a figure larger than the plain pointer (the story's key) stays whole.
+ * in by so many pixels, so a figure larger than the plain pointer (the story's key) stays whole. `unit`: a mark's radius, pixels.
  */
-export function beaconPlace(view: MapView, at: XZ, rim: Rim, yaw = 0, inset = 0): Placed | null {
+export function beaconPlace(view: MapView, at: XZ, rim: Rim, yaw = 0, inset = 0, unit = 10): Placed | null {
   const [cx, cy] = [view.w / 2, view.h / 2];
   let [dx, dy] = [screenX(view, at.x) - cx, screenY(view, at.z) - cy];
   if (yaw) [dx, dy] = [dx * Math.cos(yaw) - dy * Math.sin(yaw), dx * Math.sin(yaw) + dy * Math.cos(yaw)];
@@ -44,7 +44,7 @@ export function beaconPlace(view: MapView, at: XZ, rim: Rim, yaw = 0, inset = 0)
     beyond = d > edge;
     if (beyond && d > 0) [x, y] = [cx + (dx / d) * edge, cy + (dy / d) * edge];
   } else if (rim === 'screen') {
-    const edge = Math.min(EDGE + inset, Math.min(cx, cy) - 8);
+    const edge = Math.min(EDGE * unit + inset, Math.min(cx, cy) - 8);
     beyond = Math.abs(dx) > cx - edge || Math.abs(dy) > cy - edge;
     if (beyond) {
       const t = Math.min((cx - edge) / Math.abs(dx || 1e-6), (cy - edge) / Math.abs(dy || 1e-6));
@@ -83,7 +83,7 @@ function pointLead(ctx: CanvasRenderingContext2D, x: number, y: number, angle: n
 export function drawBeacon(ctx: CanvasRenderingContext2D, view: MapView, at: XZ | null, realm: readonly RegionDef[], rim: Rim, unit: number, kind: Beacon, yaw = 0, arrowOnly = false): void {
   if (!at || !realm.some((r) => r.id === realmAt(at.x, at.z)?.id)) return;
   const rimUnit = unit * LEAD_RIM;
-  const p = beaconPlace(view, at, rim, yaw, kind === 'lead' ? rimUnit * LEAD_REACH : 0);
+  const p = beaconPlace(view, at, rim, yaw, kind === 'lead' ? rimUnit * LEAD_REACH : 0, unit);
   if (!p) return;
   const now = performance.now();
   if (!p.beyond) {
@@ -106,7 +106,7 @@ export function drawBeacon(ctx: CanvasRenderingContext2D, view: MapView, at: XZ 
   ctx.lineTo(-u * 0.6, u * 0.8);
   ctx.closePath();
   ctx.lineJoin = 'round';
-  ctx.lineWidth = 3.5;
+  ctx.lineWidth = 3.5 * (view.px ?? 1);
   ctx.strokeStyle = '#000';
   ctx.stroke();
   ctx.fillStyle = VERDIGRIS;

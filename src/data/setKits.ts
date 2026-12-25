@@ -4,6 +4,7 @@
  */
 
 import { LORE_KITS } from './lore/index';
+import { SCENE_KITS } from './sceneKits';
 
 export interface SetKit {
   w: number;
@@ -42,5 +43,5 @@ const OLD_KITS: Readonly<Record<string, SetKit>> = {
   trapdoor: { w: 2.6, d: 1.3, h: 5 }, // the crypt's trap-door, thrown up and leaning where it fell: its carved face toward the way it faces
 };
 
-/** Every built piece's size: the older ones above and the lore pass's (2026-12-12; data/lore/kits*.ts). */
-export const SET_KITS: Readonly<Record<string, SetKit>> = { ...OLD_KITS, ...LORE_KITS };
+/** Every built piece's size: the older ones above, the lore pass's (2026-12-12; data/lore/kits*.ts) and the secrets' scenes' (2026-12-25; data/sceneKits.ts). */
+export const SET_KITS: Readonly<Record<string, SetKit>> = { ...OLD_KITS, ...LORE_KITS, ...SCENE_KITS };

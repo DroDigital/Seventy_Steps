@@ -16,10 +16,12 @@ import { MONUMENTS, type MonumentDef } from '../data/monuments';
 import { getRegion, type PropKind, type RegionDef } from '../data/regions';
 import { WORLD } from '../data/tuning';
 import type { ArenaGround } from './arenaGround';
+import type { Living } from './enclosure';
 import { landHeight } from './land';
-import { makeKit, type Kit } from './monumentKit';
+import { dressMonument } from './monumentDress';
 import { findSite, roadNear, SOFT, type SiteWorld } from './monumentSite';
 import { BLUEPRINTS } from './monuments/index';
+import { makeSceneKit, type SceneKit } from './sceneKit';
 import { worldLayout } from './placements';
 import { colliderReach, propAt, propColliders, type Prop } from './props';
 import { segmentDistance } from './roads';
@@ -43,6 +45,7 @@ export interface MonumentPlace {
   flask: XZ | null;
   ground?: GroundSpec;
   path: { a: XZ; b: XZ; width: number } | null; // the way to its front from the nearest road
+  living: Living[]; // what it breathes: its fires' smoke, its mists (render/courtLife.ts)
 }
 
 export const MONUMENT = {
@@ -56,12 +59,14 @@ export const MONUMENT = {
 };
 
 /** A floor's colour leaned toward the land's own, so it reads as that realm's stone and earth. */
-const blendTint = (a: readonly [number, number, number], b: readonly [number, number, number]): [number, number, number] => [a[0] * 0.6 + b[0] * 0.4, a[1] * 0.6 + b[1] * 0.4, a[2] * 0.6 + b[2] * 0.4];
+export const blendTint = (a: readonly [number, number, number], b: readonly [number, number, number]): [number, number, number] => [a[0] * 0.6 + b[0] * 0.4, a[1] * 0.6 + b[1] * 0.4, a[2] * 0.6 + b[2] * 0.4];
 
 /** A blueprint raised on a site: its kit, with everything it stood. */
-function raise(def: MonumentDef, region: RegionDef, x: number, z: number, front: XZ): Kit {
-  const kit = makeKit({ x, z, y: 0, front }, { ...def.monument, tint: def.monument.tint ?? region.biome.tint }, def.id); // in its realm's stone, unless it has its own
+function raise(def: MonumentDef, region: RegionDef, x: number, z: number, front: XZ): SceneKit {
+  const kit = makeSceneKit({ x, z, y: 0, front }, { ...def.monument, tint: def.monument.tint ?? region.biome.tint }, def.id); // in its realm's stone, unless it has its own
+  kit.radius = 18; // (as the monuments' own kit has it)
   BLUEPRINTS[def.monument.form](kit);
+  dressMonument(kit, def);
   return kit;
 }
 
@@ -71,8 +76,8 @@ function rimKinds(region: RegionDef): PropKind[] {
   return own.flatMap(([k, n]) => Array<PropKind>(Math.max(1, Math.round(n))).fill(k));
 }
 
-/** Stands the realm's own trees and stones again about a monument's rim, off its floor, its way in and everything it built. */
-function dressRim(m: MonumentPlace, region: RegionDef): void {
+/** Stands the realm's own trees and stones again about a monument's rim (or a secret's scene's: scenePlan.ts), off its floor, its way in and everything it built. */
+export function dressRim(m: Pick<MonumentPlace, 'x' | 'z' | 'y' | 'front' | 'radius' | 'paved' | 'props' | 'pads' | 'posts' | 'chest' | 'flask'>, region: RegionDef): void {
   const kinds = rimKinds(region);
   if (!kinds.length) return;
   const rng = createRng((Math.round(m.x) * 73856093) ^ (Math.round(m.z) * 19349663) ^ WORLD.seed);
@@ -129,7 +134,7 @@ export function planMonuments(region: RegionDef, world: SiteWorld, props: Prop[]
     ];
     const edge = { x: at.x + front.x * radius, z: at.z + front.z * radius };
     const path = road && road.d - radius > 1 && road.d - radius < MONUMENT.path.most ? { a: edge, b: { x: road.x, z: road.z }, width: MONUMENT.path.width } : null;
-    const m: MonumentPlace = { def, region: region.id, x: at.x, z: at.z, y, front, radius, paved, props: kit.props, pads, posts: kit.posts, chest: kit.chestAt, flask: kit.flaskAt, ground: kit.ground && { ...kit.ground, tint: blendTint(kit.ground.tint ?? region.biome.tint, region.biome.tint) }, path };
+    const m: MonumentPlace = { def, region: region.id, x: at.x, z: at.z, y, front, radius, paved, props: kit.props, pads, posts: kit.posts, chest: kit.chestAt, flask: kit.flaskAt, ground: kit.ground && { ...kit.ground, tint: blendTint(kit.ground.tint ?? region.biome.tint, region.biome.tint) }, path, living: kit.court.emits };
     dressRim(m, region);
     for (const p of pads) worldLayout().lay(p);
     for (let i = props.length - 1; i >= 0; i--) {

@@ -6,6 +6,7 @@ import { loadFireBook } from '../src/render/fireBook';
 import { createFlames, FLAME_MARK } from '../src/render/flames';
 import type { FlameHue } from '../src/render/flameRamp';
 import { worldUniforms } from '../src/render/worldMaterial';
+import { createWorldLights } from '../src/render/worldLights';
 
 const SIZE = 128;
 const STONE = [0.2, 0.2, 0.22] as const; // what stands behind it...
@@ -14,6 +15,42 @@ const SKY = [0.44, 0.5, 0.7] as const; // ...or a pale one
 export interface Drawn {
   marked: [number, number, number][]; // the colours of what is marked a flame's own
   plain: [number, number, number][]; // ...and of the rest of the thing drawn
+}
+
+/** How far a brazier's picture is from the next (a sixtieth of a second on), and from one of half a second on: the mean difference of a pixel's red, over a second from `from` on. */
+export async function renderFlow(from: number): Promise<{ next: number; most: number; apart: number }> {
+  THREE.ColorManagement.enabled = false;
+  await loadFireBook();
+  [worldUniforms.uFogNear.value, worldUniforms.uFogFar.value] = [40, 120];
+  const renderer = new THREE.WebGLRenderer();
+  const target = new THREE.WebGLRenderTarget(SIZE, SIZE);
+  renderer.setRenderTarget(target);
+  const camera = new THREE.PerspectiveCamera(26, 1, 0.05, 20);
+  camera.position.set(0, 1.1, 3.2);
+  camera.lookAt(0, 0.6, 0);
+  const lights = createWorldLights();
+  lights.add(1, [{ x: 0, y: 0.55, z: 0, kind: 'fire' }]);
+  const scene = new THREE.Scene();
+  scene.add(lights.flames);
+  const film = Array.from({ length: 61 }, (_, i) => {
+    const time = from + i / 60;
+    lights.update(camera.position, time, null);
+    worldUniforms.uTime.value = time;
+    renderer.clear();
+    renderer.render(scene, camera);
+    const raw = new Uint8Array(SIZE * SIZE * 4);
+    renderer.readRenderTargetPixels(target, 0, 0, SIZE, SIZE, raw);
+    return raw;
+  });
+  const between = (a: Uint8Array, b: Uint8Array): number => {
+    let sum = 0;
+    for (let i = 0; i < a.length; i += 4) sum += Math.abs(a[i]! - b[i]!);
+    return sum / (SIZE * SIZE);
+  };
+  const steps = film.slice(1).map((f, i) => between(film[i]!, f));
+  const apart = film.slice(30).map((f, i) => between(film[i]!, f));
+  const mean = (a: number[]): number => a.reduce((s, v) => s + v, 0) / a.length;
+  return { next: mean(steps), most: Math.max(...steps), apart: mean(apart) };
 }
 
 export async function renderFire(): Promise<Record<'coals' | 'blue' | 'fire' | 'sky' | 'alight' | 'cooling' | 'black', Drawn>> {

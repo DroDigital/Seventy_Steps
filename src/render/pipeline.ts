@@ -22,7 +22,7 @@ import { createPostPass, type PostPass } from './postPass';
 import { createPresent } from './present';
 import { castSilhouettes } from './silhouetteCasters';
 import { halosIn } from './halos';
-import { createSoftDepth, drawSoft } from './softParticles';
+import { createSoftDepth, drawSoft, softenedIn } from './softParticles';
 import { worldUniforms } from './worldMaterial';
 
 export interface Pipeline {
@@ -137,7 +137,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       pu.uView.value.copy(camera.matrixWorldInverse);
       near?.draw(renderer, camera, target.width, target.height);
       renderer.setRenderTarget(target);
-      drawSoft(renderer, target, softDepth, [...halosIn(scene), ...(soft ? [soft] : [])], camera, () => renderer.render(scene, camera));
+      drawSoft(renderer, target, softDepth, [...halosIn(scene), ...softenedIn(scene), ...(soft ? [soft] : [])], camera, () => renderer.render(scene, camera));
     } finally {
       scene.matrixWorldAutoUpdate = auto;
     }

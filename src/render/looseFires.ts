@@ -23,6 +23,7 @@ export interface FireLook {
 }
 export interface StandingFire extends FireLook {
   form?: FlameForm; // (a torch's tongue)
+  full?: number; // metres it stands when it burns whole, which sets how quickly it burns: one number while it lives, whatever its height does (flames.ts `paceOf`; its form's own pace where it is not said)
 }
 export interface ThrownFire extends FireLook {
   delay?: number; // seconds before it begins
@@ -92,8 +93,8 @@ export interface LooseFires {
 export function createLooseFires(scene: THREE.Scene): LooseFires {
   const batch = createFlames(MOST * 2);
   scene.add(batch.mesh);
-  const put = (x: number, y: number, z: number, height: number, own: number, o: FireLook, form: FlameForm, age: number): boolean =>
-    batch.put(x, y, z, height, own, (own * 11) % 2 < 1 ? 1 : -1, o.hue ?? 'warm', o.gain ?? 1, form, age, o.axis, o.wide, o.bend);
+  const put = (x: number, y: number, z: number, height: number, own: number, o: FireLook, form: FlameForm, age: number, full?: number): boolean =>
+    batch.put(x, y, z, height, own, (own * 11) % 2 < 1 ? 1 : -1, o.hue ?? 'warm', o.gain ?? 1, form, age, o.axis, o.wide, o.bend, full);
   return {
     update(eye, time) {
       batch.begin(eye);
@@ -107,7 +108,7 @@ export function createLooseFires(scene: THREE.Scene): LooseFires {
           put(f.x + (f.o.vx ?? 0) * gone, f.y + (f.o.vy ?? 0) * gone, f.z + (f.o.vz ?? 0) * gone, f.height, f.own, f.o, 'burst', t * pace);
         }
       }
-      for (const s of standing) put(s.x, s.y, s.z, s.height, s.o.own ?? 0, s.o, s.o.form ?? 'torch', -1);
+      for (const s of standing) put(s.x, s.y, s.z, s.height, s.o.own ?? 0, s.o, s.o.form ?? 'torch', -1, s.o.full);
       standing.length = 0;
       batch.end();
     },

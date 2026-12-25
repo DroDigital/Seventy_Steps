@@ -75,6 +75,9 @@ export const KEEP = {
     'px_brazier', 'wf_barn', 'ms_platform', 'ms_rail', 'bn_ribcage', 'gy_wall', 'ms_shack', 'ms_leanto', 'rowboat',
     // the headstones about the Outsider's crypt, the Holland churchyard and the swamp's tombs (2026-12-23: data/dungeonShells.ts BARROWS)
     'grave_round', 'gy_grave', 'gy_stone_1', 'gy_stone_4', 'gy_stone_7', 'px_obelisk_s',
+    // what the secrets' scenes and the grounds of the monuments stand (2026-12-25: docs/POI_SCENES.md)
+    'bn_leg', 'bn_pile_skull', 'bn_spine', 'cross_wood', 'fh_wall_winl', 'gy_coffin_lid', 'iron_fence', 'iron_fence_broken', 'lb_burner', 'lb_microscope', 'lb_reagent', 'lightpost', 'ms_barrel', 'ms_rail_post',
+    'px_bollard', 'shovel_dirt', 'st_rock_1', 'st_rock_3', 'st_rock_5', 'statue_obelisk', 'tp_vase_3', 'wk_well',
   ],
   /** The pieces of a court or a hall that are built in code, not baked (data/setKits.ts, render/setShapes.ts). */
   setKits: ['pipes', 'skull_pole', 'meteor', 'bookcase', 'bookcase_low', 'bookshelf', 'bookpile'],

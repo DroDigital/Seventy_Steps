@@ -65,6 +65,7 @@ describe('what a change of phase leaves', () => {
   it('plays its change once, and lies as it ended when a later phase begins', () => {
     const { g, boss, fight, h, frame } = changed();
     const torn = Object.values(loadedModel('whisperer')!.clips.get(HUSK_CLIP)!.markers).flat().length;
+    for (const loop of ['idle', 'fly']) loadedModel('whisperer_eldritch')!.clips.get(loop)!.markers = {}; // (the beat of the later body's wings, heard since 2026-12-25: only what the first one's change marks is counted here)
     expect(fight.phase).toBe(1);
     Object.assign(g.ecs.c.actor.get(boss)!, { move: null, frame: 0 }); // (the later body stands, and marks nothing of its own)
     frame();

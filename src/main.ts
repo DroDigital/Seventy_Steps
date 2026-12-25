@@ -41,14 +41,17 @@ import { createSky } from './render/sky';
 import { createMistWakes } from './render/mistWakes';
 import { createMistCurrent } from './render/mistCurrent';
 import { createSwingTrails } from './render/swingTrails';
-import { courtAt } from './render/courtMist';
+import { courtHere } from './render/courtMist';
+import { vaultView } from './render/vaults/vaultView';
 import { createVolumetricFog, woodOf } from './render/volumetricFog';
 import { descentAt } from './world/descent';
 import { createWorldLife } from './render/worldLife';
 import { weatherHaze } from './render/weather';
 import { createGroundFx } from './render/groundFx';
 import { createLooseFires } from './render/looseFires';
+import { createLightShafts } from './render/lightShafts';
 import { createWorldLights } from './render/worldLights';
+import { keysAbout } from './render/keyLights';
 import { createHurtFx } from './render/hurtFx';
 import { createStoneGaze } from './render/stoneGaze';
 import { createRumbleFx } from './render/rumbleFx';
@@ -231,7 +234,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const intro: Intro | null = opts.intro ? showIntro(() => (capture(), journeys.arrive(reveal)), shell.engine) : null; // the world is made behind it
   if (!intro) journeys.arrive(reveal); // names where the investigator wakes while the world is made
   await made(0.1);
-  const lights = createWorldLights(() => game.world); // what the eye can see of them stops at a wall (rounds 36 and 37: render/lightSight.ts)
+  const lights = createWorldLights(() => game.world, opts.arena ? undefined : keysAbout); // what the eye can see of them stops at a wall (rounds 36 and 37: render/lightSight.ts)
   const world = opts.arena ? null : createWorldScene(lights);
   const scene = world?.scene ?? createArenaScene(true);
   let debris: { update(time: number): void } | undefined;
@@ -240,6 +243,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
     debris = createDebris(world, game);
   }).catch((err) => console.warn('Debris unavailable', err));
   scene.add(lights.halos);
+  const shafts = createLightShafts(); // 2026-12-25: the light in the air of a boss's place
+  scene.add(shafts.mesh);
   scene.add(lights.flames);
   const menu: SignMenu | null = opts.arena ? null : createSignMenu(game, journeys.go);
   const ending = createEndingCard(game, store, () => (shell.music = playMenuMusic(shell.engine, settings.volume))); // the title's theme again, under an ending
@@ -429,13 +434,15 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         const lantern = lanternGain(game, alpha); // (the eye widens where it has gone out: world/gloom.ts)
         const gloom = enclosed ? gloomAt(camera.position.x, camera.position.z) : 0; // how dark the room under a roof is kept: the lantern is what is walked by (round 58)
         const hall = world ? hallAt(camera.position.x, camera.position.z) : null; // a boss's hall may have a look of its own (data/hallLooks.ts)
-        look.update(time, game.overworld?.region ?? null, enclosed, camera.position, false, game.overworld ? adapted(enclosed ? darkOf(CLOCK.start) * darkShare(gloom) : darkOf(phaseOf(time)), lantern) : 0, hall);
+        const court = world && !enclosed ? courtHere(camera.position.x, camera.position.z) : null; // and an open horror's court (data/courtLooks.ts)
+        vaultView(camera.position); // (a boss hall's raised roof, or the hill over it: render/vaults/)
+        look.update(time, game.overworld?.region ?? null, enclosed, camera.position, false, game.overworld ? adapted(enclosed ? darkOf(CLOCK.start) * darkShare(gloom) : darkOf(phaseOf(time)), lantern) : 0, hall, court);
         sky.update(camera, time, game.overworld?.region ?? null, enclosed);
         const playerAt = game.ecs.c.transform.get(game.player.id)!.pos;
         const feet = playerAt.y;
         const fallen = endingSanity(cinema.sceneId, cinema.time, game.mind.sanity); // an ending: the picture goes, and stays gone through the last fade
         const mind = fallen ?? game.mind.sanity;
-        mist.update(camera, time, { region: game.overworld?.region ?? null, enclosed, hall, ground: feet, at: playerAt, descent: descentAt(playerAt.x, feet, playerAt.z), stress: Math.min(1 - mind / 100, settings.fxCap), setting: 1, wood: world ? woodOf(game.overworld?.region ?? null, camera.position.x, camera.position.z) : 0, court: world && !enclosed ? courtAt(camera.position.x, camera.position.z) : null, dark: look.dark });
+        mist.update(camera, time, { region: game.overworld?.region ?? null, enclosed, hall, ground: feet, at: playerAt, descent: descentAt(playerAt.x, feet, playerAt.z), stress: Math.min(1 - mind / 100, settings.fxCap), setting: 1, wood: world ? woodOf(game.overworld?.region ?? null, camera.position.x, camera.position.z) : 0, court, dark: look.dark });
         mistWakes.update(pipeline.post, camera.position, alpha);
         mistCurrent(time, playerAt, !!game.overworld && !enclosed && (__DEMO__ || game.overworld.region !== 'slumber_stairs'));
         skyline.update(camera, time, game.overworld?.region ?? null, enclosed);
@@ -458,6 +465,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         worldUniforms.uFlamePos.value = views.flame ?? worldUniforms.uLanternPos.value; // and on himself it falls from where it swings (shaders/playerShade.ts)
         pharaoh?.update(alpha);
         lights.update(camera.position, time, views.flame, { x: at.x, y: at.y + 1.25, z: at.z }, 1 - (1 - views.flameCover(camera.position)) * lantern); // (a flame gone dark has no halo)
+        shafts.update(camera.position, time, camera);
         pipeline.reflection.enabled = !!world && (probes++ % 30 === 0 || Math.hypot(camera.position.x - probed.x, camera.position.z - probed.z) > 8 ? (Object.assign(probed, { x: camera.position.x, z: camera.position.z }), (waterNow = waterAbout(game.world.ground, camera.position.x, camera.position.z))) : waterNow); // mirrored only where the sea is about (round 35)
         pipeline.lamps.enabled = !!world;
         worldUniforms.uRelight.value = 1; // the horrors' bodies lit over their folds (shaders/sprite.ts)

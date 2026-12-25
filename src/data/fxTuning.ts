@@ -109,6 +109,7 @@ export const LAMP_SHADOWS = {
   count: 3, // lamps at a time
   size: 512, // texels a side
   fov: 150, // degrees, drawn from the flame toward the investigator
+  great: 128, // degrees, of a stage's great light (render/keyLights.ts), drawn from it over the whole of the fight
   near: 0.3,
   reach: 2, // metres past the lamp's own range the map looks
   strength: 0.85, // the share of that lamp's light a shadow takes
@@ -152,6 +153,7 @@ export const INDICATOR = {
   body: 0.6, // ...the fill, the ring band, the swirl and the hatching
   flash: 0.5, // ...the flash and pulse of a mark that is full, as the blow falls
   outline: 0.6, // ...the dark line about an edge
+  beat: [4.9, 4.55] as readonly [number, number], // radians its light beats through as it fills, by the fill and by its square: quicker and quicker, a beat and a half in all, however long the wind-up (0.6 s, most of them)
   scar: 0.3, // a scar's life (seconds): burnt ground goes in a third of the time
   hold: 0.6, // a held ring's life (the ways' wearing ground): drawn in, held and let go
 };

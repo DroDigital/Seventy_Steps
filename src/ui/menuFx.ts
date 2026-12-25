@@ -10,11 +10,17 @@ let still: boolean | null = null; // what Settings › Accessibility › Reduced
 export const reducedMotion = (): boolean =>
   still ?? (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-/** The switch as it is set: for the code that asks `reducedMotion`, and for the style sheets (`data-motion` on the page). */
+const listeners = new Set<() => void>();
+
+/** The switch as it is set: for the code that asks `reducedMotion`, for the style sheets (`data-motion` on the page), and for what is moving already. */
 export function setReducedMotion(on: boolean): void {
   still = on;
   document.documentElement.dataset.motion = on ? 'still' : 'full';
+  for (const fn of listeners) fn();
 }
+
+/** Calls `fn` whenever the switch is set: for what was made to move, or not to, before it was. */
+export const onReducedMotion = (fn: () => void): void => void listeners.add(fn);
 
 /**
  * A row's offering taken (a level bought, a stone set, a relic worn): a band of candle-light passes along it from its mark,

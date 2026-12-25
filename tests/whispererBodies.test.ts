@@ -70,7 +70,8 @@ describe("the change, on both bodies at once", () => {
 
   it("the Mi-Go's clip carries what is heard, each sound the Whisperer's own; the first body's bleeds and is silent", () => {
     const sounds = Object.keys(unfold.markers).filter((k) => k.startsWith(SOUND_MARK)).map((k) => k.slice(SOUND_MARK.length));
-    expect(sounds.sort()).toEqual(Object.keys(CLIP_SOUNDS.whisperer).sort());
+    expect(sounds.sort()).toEqual(Object.keys(CLIP_SOUNDS.whisperer).filter((k) => k !== 'flap').sort());
+    for (const loop of ['idle', 'fly']) expect(thing.clips.get(loop)!.markers[`${SOUND_MARK}flap`]?.length, `its wings beat in its ${loop}`).toBeGreaterThan(1); // (2026-12-25: and once it is out, each beat of them)
     expect(Object.keys(unfold.markers).filter((k) => k.startsWith(GORE_MARK)).length).toBeGreaterThanOrEqual(8);
     expect(Object.keys(torn.markers).filter((k) => k.startsWith(SOUND_MARK))).toEqual([]);
     expect(Object.keys(torn.markers).filter((k) => k.startsWith(GORE_MARK)).length).toBeGreaterThanOrEqual(4);

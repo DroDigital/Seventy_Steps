@@ -1,12 +1,13 @@
 /**
  * A floor's inlay drawn (playtest round 32; world/roomStyle.ts says where each lies): a flat piece laid
  * over the slabs, drawn nearer than them as a trim is on a wall (the `+` groups of siteMeshes.ts): the
- * floor's own slabs paler or darker (2026-11-27: the wall's had been), a carpet (each kit's own colour, round 30's choices), or a gilt
+ * floor's own slabs paler or darker (2026-11-27: the wall's had been), a carpet (its kit's own colour, round 30's choices, or its boss's hall's: data/hallLooks.ts `cloth`), or a gilt
  * border. Its top only (it is four centimetres deep), cut into metre cells so that the lamps' light
  * crosses it as it does the floor. Render only.
  */
 
 import * as THREE from 'three';
+import { HALL_LOOKS } from '../data/hallLooks';
 import { KITS, type DungeonKit } from '../data/kits';
 import type { RoomLayout } from '../world/dungeonKit';
 import type { BoxPart, Part } from '../world/dungeonParts';
@@ -287,7 +288,7 @@ export function floorInlay(p: Part, c: Rgb, kit: DungeonKit, at: { x: number; z:
     artworkUv(flat, room, x, z, alongX ? d : w, alongX ? w : d);
     return { kind: tone, geo: tint(flat, [1, 1, 1]) };
   }
-  const carpet = CARPET[Object.entries(KITS).find(([, k]) => k === kit)?.[0] ?? ''] ?? RUG;
+  const carpet = HALL_LOOKS[room.def.boss?.[0] ?? '']?.cloth ?? CARPET[Object.entries(KITS).find(([, k]) => k === kit)?.[0] ?? ''] ?? RUG;
   const colour = tone === 'rug' ? carpet : tone === 'gilt' ? GILT : scaleRgb(c, tone === 'pale' ? STONE_TONE.pale : STONE_TONE.dark);
   return { kind: tone === 'rug' || tone === 'gilt' ? 'cloth' : 'inlay', geo: tint(worldUv(flat, at), colour) };
 }

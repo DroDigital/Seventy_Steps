@@ -50,6 +50,7 @@ export interface Piece {
   bed?: number;
   wicks?: readonly (readonly [number, number, number, number?])[];
   power?: number; // how much of its kind's light it gives (1; 0: seen to burn, and lights nothing)
+  wide?: number; // how far its light reaches, as a multiple of its kind's (1): the moon over a whole monument
   leans?: readonly [number, number, number]; // the way its flames go, of length 1, in the prop's frame, where that is not up
   hue?: FlameHue; // the colour it burns in, where neither fire's own nor its prop's (`SetLook.hue`)
   swings?: Move; // the motion of what it burns in, in the prop's frame, where that moves (render/motion.ts)

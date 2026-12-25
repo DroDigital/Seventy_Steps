@@ -27,6 +27,8 @@ export interface Caster {
   key: string;
   /** A fixed direction relative to the source, for a window's outward projection; other lights follow the investigator. */
   aim?: V3;
+  /** How far its map looks, metres, where that is not a lamp's (a stage's great light: keyLights.ts). */
+  far?: number;
   /** The solids it burns within, if it does (worldLights.ts `LightSpot`): its map is drawn from beyond them, or it would be sealed in (2026-12-22). */
   held?: readonly Collider[];
 }
@@ -39,8 +41,8 @@ export interface LampShadows {
 }
 
 export function createLampShadows(): LampShadows {
-  const { count, size, fov, near, reach, strength, bias, offset, fade, every } = LAMP_SHADOWS;
-  const FAR = 12 + reach;
+  const { count, size, fov, great: GREAT_FOV, near, reach, strength, bias, offset, fade, every } = LAMP_SHADOWS;
+  const FAR = 12 + reach; // (a stage's great light looks farther, and less wide: LAMP_SHADOWS.great)
   const ahead = new THREE.Vector3();
   const maps = Array.from({ length: count }, () => {
     const depth = new THREE.DepthTexture(size, size);
@@ -59,7 +61,7 @@ export function createLampShadows(): LampShadows {
     u.uLSInfo.value[k].set(near, FAR, 1 / size, 0);
   });
   u.uLSBias.value.set(strength, bias, offset, 0);
-  const held: ({ key: string; fade: number; at: THREE.Vector3; aim?: V3; within?: readonly Collider[]; fresh: boolean } | null)[] = Array.from({ length: count }, () => null);
+  const held: ({ key: string; fade: number; at: THREE.Vector3; aim?: V3; far: number; within?: readonly Collider[]; fresh: boolean } | null)[] = Array.from({ length: count }, () => null);
   let turn = 0; // frames drawn, to take the maps in turns
   const self: LampShadows = {
     enabled: false,
@@ -77,7 +79,7 @@ export function createLampShadows(): LampShadows {
       for (const c of casters) {
         if (held.some((h) => h?.key === c.key)) continue;
         const free = held.indexOf(null);
-        if (free >= 0) held[free] = { key: c.key, fade: 0, at: new THREE.Vector3(c.x, c.y, c.z), fresh: true }; // drawn on its first frame, whatever the turn
+        if (free >= 0) held[free] = { key: c.key, fade: 0, at: new THREE.Vector3(c.x, c.y, c.z), far: c.far ?? FAR, fresh: true }; // drawn on its first frame, whatever the turn
       }
       held.forEach((h, k) => {
         const c = h && casters.find((x) => x.key === h.key);
@@ -88,6 +90,7 @@ export function createLampShadows(): LampShadows {
         h.fade = Math.min(1, h.fade + dt / fade);
         h.at.set(c.x, c.y, c.z);
         h.aim = c.aim;
+        h.far = c.far ?? FAR;
         h.within = c.held;
         slots[c.slot] = k;
         u.uLSInfo.value[k].w = h.fade;
@@ -108,13 +111,16 @@ export function createLampShadows(): LampShadows {
         lens[k].updateMatrixWorld(true);
         const looks = lens[k].getWorldDirection(ahead);
         const from = (h.within ?? []).reduce((r, c) => Math.max(r, reachAlong(c, h.at, looks) + 0.05), near);
-        if (from !== lens[k].near) {
-          lens[k].near = Math.min(from, FAR - 0.5);
+        if (from !== lens[k].near || h.far !== lens[k].far) {
+          lens[k].near = Math.min(from, h.far - 0.5);
+          lens[k].far = h.far;
+          lens[k].fov = h.far > FAR ? GREAT_FOV : fov;
           lens[k].updateProjectionMatrix();
           u.uLSInfo.value[k].x = lens[k].near;
+          u.uLSInfo.value[k].y = h.far;
         }
         renderer.setRenderTarget(maps[k].target);
-        if (from > FAR * 0.8) { // (what holds it reaches as far as its light does: nothing beyond it is dark)
+        if (from > h.far * 0.8) { // (what holds it reaches as far as its light does: nothing beyond it is dark)
           renderer.clear();
           return;
         }

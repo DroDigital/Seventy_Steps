@@ -221,7 +221,7 @@ export function createTrapViews(scene: THREE.Scene, g: Game, particles: Particle
     }
     const after = v.shut === undefined ? 1 : Math.min(1, (time - v.shut) / JET.after);
     const lip = Math.max(0.42 * (1 - after), state === 'warn' ? 0.12 + 0.3 * warn * (0.75 + 0.25 * Math.sin(time * 31)) : 0);
-    if (lip > 0.04) standFire(from.x - x * (JET.mouth - 0.04), from.y - 0.04, from.z - z * (JET.mouth - 0.04), lip, { hue, own: 0.3, axis: [x * 0.6, 0.8, z * 0.6] });
+    if (lip > 0.04) standFire(from.x - x * (JET.mouth - 0.04), from.y - 0.04, from.z - z * (JET.mouth - 0.04), lip, { hue, full: 0.42, own: 0.3, axis: [x * 0.6, 0.8, z * 0.6] });
     if (after < 1 || state === 'warn') light(0.35, Math.max(0.9 * (1 - after) ** 2, state === 'warn' ? 0.15 + 0.25 * warn : 0));
     else kindle(v, null);
   };

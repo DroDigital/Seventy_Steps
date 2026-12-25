@@ -1,28 +1,26 @@
 /**
- * Where the points of interest stand (round 61; data/pois.ts): each resolved to the feature of the region plan it belongs at, or to a
- * spot found on the land (the strand a stride or two over the water, a cliff's flat brow over a drop, a clearing broad enough for a maze),
- * with the guard that stands about it (posts like any other foe's, and so kept, rested and saved as theirs are), the place its chest
+ * Where the points of interest stand (round 61; data/pois.ts): each at the ground laid for it (a monument's: monumentPlan.ts; a secret's
+ * scene: scenePlan.ts) or, with none, at its spot on the land (poiSpots.ts), with the guard that stands about it (posts like any other foe's, and so kept, rested and saved as theirs are), the place its chest
  * is set down, its maze of walls, and what else is raised about it. Planned after everything else in the region, on streams of its own,
  * so that no earlier prop, post or id moves. Pure: no Three.js.
  */
 
 import type { XZ } from '../core/geom';
 import { createRng, type Rng } from '../core/rng';
-import { COAST } from '../data/coasts';
 import { poisOf, type PoiDef } from '../data/pois';
 import type { RegionDef } from '../data/regions';
-import { civicsLaid } from './civics';
-import { local } from './features';
 import { getEntity } from '../data/registry';
 import { START_SIGN } from '../data/sites';
 import { POI, WORLD } from '../data/tuning';
 import type { Feature } from './features';
-import { monumentOf, monumentsOf, type MonumentPlace } from './monumentPlan';
+import { monumentOf, type MonumentPlace } from './monumentPlan';
 import { FIRST_HOUR, gentle, groundOf } from './planSpawns';
+import { CELLS, MAZE_HALF, spots } from './poiSpots';
 import { worldLayout, type SpawnPoint } from './placements';
 import { makeProp, type Prop } from './props';
-import { ground, standable, surface } from './terrain';
-import { regionRect, toWorld } from './worldMap';
+import { mazeScene, sceneOf, type ScenePlace } from './scenePlan';
+
+export { CELLS, MAZE_HALF } from './poiSpots';
 
 export interface PoiSite {
   def: PoiDef;
@@ -32,7 +30,12 @@ export interface PoiSite {
   chest: XZ | null; // where the hoard is set down, if it has one
   flask: XZ | null; // where its flasks of lamp oil lie, if it has any (round 106)
   keep: XZ | null; // where its keepsake lies, if it has one (data/keepsakes.ts)
+  yaw: number; // the way it looks
+  fx?: { x: number; y: number; z: number; r?: number }; // where its phenomenon stands, if its scene says (world/sceneKit.ts `fx`), and how far that reaches
 }
+
+/** Ground laid for a place before this is planned: a monument's (monumentPlan.ts), or a secret's scene (scenePlan.ts). */
+type Laid = Pick<MonumentPlace, 'x' | 'z' | 'front' | 'radius' | 'posts' | 'chest' | 'flask'> & Partial<Pick<ScenePlace, 'r' | 'keep' | 'fx'>>;
 
 export interface PoiPlan {
   sites: PoiSite[];
@@ -42,34 +45,6 @@ export interface PoiPlan {
 
 const SEED = 0x70c1;
 const hashOf = (s: string): number => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0;
-const EIGHT: readonly (readonly [number, number])[] = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [0.7, -0.7], [-0.7, 0.7], [-0.7, -0.7]];
-export const CELLS = 7; // a maze is this many passages each way
-export const MAZE_HALF = (CELLS * POI.cell) / 2;
-
-/** A place at the water's edge: dry, no more than a stride or two over the sea, the sea within nine metres of it, and room to stand about most of it (2026-12-23: the land goes on past its border into a coast, coast.ts; before, any ground with the sea twenty-two metres off). */
-export const shoreAt = (x: number, z: number): boolean => {
-  const h = ground(x, z);
-  if (h < WORLD.seaLevel + COAST.dry + 0.15 || h > WORLD.seaLevel + 2.3 || !EIGHT.some(([dx, dz]) => surface(x + dx * 9, z + dz * 9) < WORLD.seaLevel - 0.2)) return false;
-  return [4.5, 9].reduce((n, d) => n + EIGHT.filter(([dx, dz]) => standable(x + dx * d, z + dz * d)).length, 0) >= 9;
-};
-/** The flat top of a drop: high ground, level about the feet, and the land falling away by four metres or more within nine. */
-export const cliffAt = (x: number, z: number): boolean => {
-  const h = ground(x, z);
-  return h > WORLD.seaLevel + 3 && EIGHT.every(([dx, dz]) => Math.abs(ground(x + dx * 2.5, z + dz * 2.5) - h) < 1.4) && EIGHT.some(([dx, dz]) => ground(x + dx * 9, z + dz * 9) < h - 4);
-};
-
-/** The nearest point to (cx, cz), searched outward, that `ok` accepts and stands within the region (`inset` metres from its edge; less than none, so far past it); null if there is none within 220 m. */
-function nearest(region: RegionDef, cx: number, cz: number, ok: (x: number, z: number) => boolean, inset = 30): XZ | null {
-  const rect = regionRect(region);
-  for (let d = 0; d <= 220; d += 6) {
-    const n = d === 0 ? 1 : Math.ceil((2 * Math.PI * d) / 6);
-    for (let k = 0; k < n; k++) {
-      const [x, z] = [cx + Math.sin((k / n) * 6.2832) * d, cz + Math.cos((k / n) * 6.2832) * d];
-      if (x > rect.x0 + inset && x < rect.x1 - inset && z > rect.z0 + inset && z < rect.z1 - inset && ok(x, z)) return { x, z };
-    }
-  }
-  return null;
-}
 
 /** The passages of a maze: walls kept between cells, carved by a walk that never closes on itself, with its mouth in the south wall. */
 export function mazeWalls(rng: Rng): { right: boolean[][]; up: boolean[][]; mouth: number } {
@@ -101,7 +76,7 @@ function mazeProps(cx: number, cz: number, rng: Rng): { props: Prop[]; cell: (i:
   const c = POI.cell;
   const [x0, z0] = [cx - MAZE_HALF, cz - MAZE_HALF];
   const props: Prop[] = [];
-  const wall = (x: number, z: number, half: number, along: 'x' | 'z'): void => void props.push(makeProp('wall', x, z, rng, along === 'x' ? 0 : -Math.PI / 2, [half + 0.3, 0.3, POI.walls]));
+  const wall = (x: number, z: number, half: number, along: 'x' | 'z', a: number): void => void props.push(makeProp('wall', x, z, rng, along === 'x' ? 0 : -Math.PI / 2, [half + (along === 'x' ? 0.38 : 0.235), 0.3 - (a % 4) * 0.008, POI.walls])); // (no two that lap in one plane)
   for (let line = 0; line <= CELLS; line++) {
     for (const along of ['x', 'z'] as const) {
       for (let k = 0, run = 0; k <= CELLS; k++) {
@@ -113,8 +88,8 @@ function mazeProps(cx: number, cz: number, rng: Rng): { props: Prop[]; cell: (i:
           for (let a = 0; a < run; a += 2) { // in pieces of two passages at most, each standing on the ground at its own middle (a long run on a slope would float at one end and sink at the other)
             const half = (Math.min(2, run - a) * c) / 2;
             const mid = (k - run + a) * c + half;
-            if (along === 'x') wall(x0 + mid, z0 + line * c, half, 'x');
-            else wall(x0 + line * c, z0 + mid, half, 'z');
+            if (along === 'x') wall(x0 + mid, z0 + line * c, half, 'x', a);
+            else wall(x0 + line * c, z0 + mid, half, 'z', a);
           }
           run = 0;
         }
@@ -132,41 +107,16 @@ export function planPois(region: RegionDef, features: readonly Feature[], props:
   const w = worldLayout();
   const start = w.signs.find((s) => s.id === START_SIGN);
   const early = (x: number, z: number): boolean => !!start && Math.hypot(start.x - x, start.z - z) < FIRST_HOUR;
-  const found: { def: PoiDef; x: number; z: number; r: number; rng: Rng; maze?: ReturnType<typeof mazeProps>; work?: MonumentPlace }[] = [];
+  const found: { def: PoiDef; x: number; z: number; r: number; yaw: number; rng: Rng; maze?: ReturnType<typeof mazeProps>; work?: Laid }[] = [];
+  const spotOf = spots(region, features, props, posts, open);
   for (const def of defs) {
     const rng = createRng(hashOf(def.id) ^ SEED ^ WORLD.seed);
-    let spot: (XZ & { r: number }) | null = null;
-    const work = 'site' in def.at ? monumentOf(def.id) : undefined; // a monument stands on ground of its own, already raised among `props`
-    if ('site' in def.at) {
-      if (work) spot = { x: work.x, z: work.z, r: work.radius };
-    } else if ('feature' in def.at) {
-      const f = features.filter((x) => x.kind === (def.at as { feature: string }).feature)[(def.at as { nth: number }).nth];
-      if (f) spot = { x: f.x, z: f.z, r: f.r };
-    } else if ('civic' in def.at) { // at a town's named building, before its door (2026-11-28; the realm's, as regionPlan.ts laid them)
-      const c = civicsLaid(region.id).find((x) => x.def.id === (def.at as { civic: string }).civic);
-      if (c) spot = { ...local(c, 0, c.r * 0.62), r: c.r * 0.8 };
-    } else {
-      const { near, as } = def.at;
-      const grounds = monumentsOf(region.id); // (a secret found on the land keeps off a monument's ground)
-      const offWorks = (px: number, pz: number): boolean => open(px, pz) && grounds.every((m) => Math.hypot(m.x - px, m.z - pz) > m.radius + MAZE_HALF);
-      const [cx, cz] = ((p) => [p.x, p.z])(toWorld(region, near));
-      if (as === 'clearing') {
-        const roomy = (x: number, z: number): boolean => {
-          const h = ground(x, z);
-          if (posts.some((p) => Math.hypot(p.at.x - x, p.at.z - z) < MAZE_HALF + 4) || !base.clear(x, z)) return false;
-          for (let a = -MAZE_HALF - 2; a <= MAZE_HALF + 2; a += 4) for (let b = -MAZE_HALF - 2; b <= MAZE_HALF + 2; b += 4) if (base.solid(x + a, z + b) || !offWorks(x + a, z + b) || Math.abs(ground(x + a, z + b) - h) > 2.2) return false;
-          return true;
-        };
-        const at = nearest(region, cx, cz, roomy);
-        if (at) spot = { ...at, r: MAZE_HALF };
-      } else {
-        const at = as === 'shore' ? nearest(region, cx, cz, (x, z) => shoreAt(x, z) && base.ashore(x, z) && offWorks(x, z), -COAST.head) : nearest(region, cx, cz, (x, z) => cliffAt(x, z) && base.clear(x, z) && offWorks(x, z));
-        if (at) spot = { ...at, r: 14 };
-      }
-    }
+    const work: Laid | undefined = 'site' in def.at ? monumentOf(def.id) : sceneOf(region.id, def.id); // ground laid for it already, its pieces among `props`: a monument's, or a secret's scene
+    const spot = 'site' in def.at ? work && { x: work.x, z: work.z, r: work.radius } : work ? { x: work.x, z: work.z, r: work.r ?? work.radius } : spotOf(def);
     if (!spot) continue;
     const maze = def.maze ? mazeProps(spot.x, spot.z, rng) : undefined;
-    if (maze) plan.props.push(...maze.props);
+    const dressed = maze && mazeScene(region, def, spot, maze.cell); // what stands in its passages (scenePlan.ts)
+    if (maze) plan.props.push(...maze.props, ...(dressed?.props ?? []));
     for (const [kind, n] of def.dress ?? []) {
       for (let k = 0, tries = 0; k < n && tries < n * 12; tries++) {
         const [a, d] = [rng() * 6.2832, 2 + rng() * Math.max(2, spot.r * 0.8)];
@@ -176,29 +126,30 @@ export function planPois(region: RegionDef, features: readonly Feature[], props:
         k++;
       }
     }
-    found.push({ def, x: spot.x, z: spot.z, r: spot.r, rng, maze, work });
+    found.push({ def, x: spot.x, z: spot.z, r: spot.r, yaw: work ? Math.atan2(work.front.x, work.front.z) : 'yaw' in spot ? spot.yaw : 0, rng, maze, work: work ?? dressed });
   }
   const set = groundOf(region, [...props, ...plan.props]); // with what was just raised in it
-  for (const { def, x, z, r, rng, maze, work } of found) {
+  for (const { def, x, z, r, yaw, rng, maze, work } of found) {
     const clear = 'near' in def.at && def.at.as === 'shore' ? set.ashore : set.clear;
+    const free = (p: XZ, own?: XZ | null): boolean => (p === own ? set.laid : clear)(p.x, p.z) && open(p.x, p.z) && !set.beyond(p.x, p.z); // (`own`: where its scene has it; not shut in a house's wing: round 112)
     let chest: XZ | null = null;
     if (def.hoard) {
       const tries = maze ? [maze.cell(CELLS >> 1, CELLS >> 1), maze.cell(CELLS >> 1, (CELLS >> 1) + 1), maze.cell((CELLS >> 1) + 1, CELLS >> 1)] : [...(work?.chest ? [work.chest] : []), { x, z }, ...Array.from({ length: 30 }, (_, k) => ({ x: x + Math.sin(k * 1.9) * (1.5 + (k % 5) * r * 0.1), z: z + Math.cos(k * 1.9) * (1.5 + (k % 5) * r * 0.1) })), ...Array.from({ length: 60 }, (_, k) => ({ x: x + Math.sin(k * 2.4) * (3 + (k % 6) * r * 0.12), z: z + Math.cos(k * 2.4) * (3 + (k % 6) * r * 0.12) }))]; // (and further out, only where the near ground is crowded: a landmark's pyramids)
-      chest = tries.find((p) => clear(p.x, p.z) && open(p.x, p.z) && !set.beyond(p.x, p.z)) ?? null; // (not shut in a house's wing: round 112)
+      chest = tries.find((p) => free(p, work?.chest)) ?? null;
     }
     let flask: XZ | null = null;
     if (def.flasks) { // a flask or two of lamp oil lie about the heart, clear of the chest (round 106)
       const spots = [...(work?.flask ? [work.flask] : []), ...Array.from({ length: 48 }, (_, k) => ({ x: x + Math.cos(k * 2.3 + 0.7) * (2.5 + (k % 6) * r * 0.1), z: z + Math.sin(k * 2.3 + 0.7) * (2.5 + (k % 6) * r * 0.1) }))];
-      flask = spots.find((p) => clear(p.x, p.z) && open(p.x, p.z) && !set.beyond(p.x, p.z) && (!chest || Math.hypot(p.x - chest.x, p.z - chest.z) > 2)) ?? null;
+      flask = spots.find((p) => free(p, work?.flask) && (!chest || Math.hypot(p.x - chest.x, p.z - chest.z) > 2)) ?? null;
     }
     let keep: XZ | null = null;
     if (def.keep) { // its keepsake lies at the heart too, clear of the chest and the flasks (no foe's post is moved for it: the land is as it was)
       const mid = CELLS >> 1;
       const apart = (p: XZ, q: XZ | null): boolean => !q || Math.hypot(p.x - q.x, p.z - q.z) > 2;
-      const spots = maze ? [maze.cell(mid, mid + 1), maze.cell(mid + 1, mid), maze.cell(mid - 1, mid), maze.cell(mid, mid - 1), maze.cell(mid, mid)] : Array.from({ length: 96 }, (_, k) => ({ x: x + Math.cos(k * 2.3 + 3.6) * (2.5 + (k % 8) * r * 0.1), z: z + Math.sin(k * 2.3 + 3.6) * (2.5 + (k % 8) * r * 0.1) }));
-      keep = spots.find((p) => clear(p.x, p.z) && open(p.x, p.z) && !set.beyond(p.x, p.z) && apart(p, chest) && apart(p, flask)) ?? null;
+      const spots = maze ? [maze.cell(mid, mid + 1), maze.cell(mid + 1, mid), maze.cell(mid - 1, mid), maze.cell(mid, mid - 1), maze.cell(mid, mid)] : [...(work?.keep ? [work.keep] : []), ...Array.from({ length: 96 }, (_, k) => ({ x: x + Math.cos(k * 2.3 + 3.6) * (2.5 + (k % 8) * r * 0.1), z: z + Math.sin(k * 2.3 + 3.6) * (2.5 + (k % 8) * r * 0.1) }))];
+      keep = spots.find((p) => free(p, work?.keep) && apart(p, chest) && apart(p, flask)) ?? null;
     }
-    plan.sites.push({ def, x, z, r, chest, flask, keep });
+    plan.sites.push({ def, x, z, r, chest, flask, keep, yaw, ...(work?.fx && { fx: work.fx }) });
     const foes = def.foes;
     if (!foes) continue;
     const cells = maze ? Array.from({ length: CELLS * CELLS }, (_, k) => maze.cell(k % CELLS, Math.floor(k / CELLS))).filter((p) => Math.hypot(p.x - x, p.z - (z - MAZE_HALF)) > 6) : null;
@@ -209,7 +160,7 @@ export function planPois(region: RegionDef, features: readonly Feature[], props:
       const fixed = work?.posts[k]; // a monument's guard stands where its blueprint posts it, first
       const a = fixed ? Math.atan2(fixed.x - x, fixed.z - z) : rng() * 6.2832;
       const at = fixed ?? (cells ? cells[Math.floor(rng() * cells.length)] : { x: x + Math.sin(a) * (2.5 + rng() * Math.max(2.5, r * 0.7)), z: z + Math.cos(a) * (2.5 + rng() * Math.max(2.5, r * 0.7)) });
-      if (!clear(at.x, at.z) || !open(at.x, at.z) || plan.spawns.some((s) => Math.hypot(s.at.x - at.x, s.at.z - at.z) < 1.6) || posts.some((s) => Math.hypot(s.at.x - at.x, s.at.z - at.z) < 1.6) || (chest && Math.hypot(chest.x - at.x, chest.z - at.z) < 1.5) || (flask && Math.hypot(flask.x - at.x, flask.z - at.z) < 1.5)) continue;
+      if (!(fixed ? set.laid : clear)(at.x, at.z) || !open(at.x, at.z) || plan.spawns.some((s) => Math.hypot(s.at.x - at.x, s.at.z - at.z) < 1.6) || posts.some((s) => Math.hypot(s.at.x - at.x, s.at.z - at.z) < 1.6) || (chest && Math.hypot(chest.x - at.x, chest.z - at.z) < 1.5) || (flask && Math.hypot(flask.x - at.x, flask.z - at.z) < 1.5)) continue;
       plan.spawns.push({ id: `poi:${def.id}:${placed}`, entity: id, region: region.id, at: { x: at.x, z: at.z, yaw: a }, unique: false });
       placed++;
     }

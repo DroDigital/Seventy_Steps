@@ -10,6 +10,7 @@ be made: `src/data/plannedSounds.ts`. Credits and licences: `public/audio/CREDIT
 | Event stingers | `data/sounds.ts` (`STINGERS`), `render/audio/cues.ts` | recipes: oscillators and noise through filters and envelopes, played by `synth.ts`; some with a recording in front (`data/samples.ts` `STINGER_SAMPLES`) |
 | Recorded sounds | `data/samples.ts`, `public/audio/sfx` | 291 CC0 recordings (55 of them found in round 40 for the doors, hands, mist and acts: `data/plannedSounds.ts`), a few takes to a set, one drawn at random (never the last twice) at a pitch drawn from the set's range |
 | A horror's blows | `render/audio/attackAudio.ts`, `data/plannedSounds.ts` `atk(...)`, `public/audio/sfx/atk_*`, `swipe*` | CC0 recordings by element for a bolt's landing, a burst and a throw; a foe's swing its own whoosh. Caster attacks add no procedural tones or fallback while recordings load. |
+| The standard creatures (2026-12-25) | `data/creatureSounds.ts` (who has what), `data/creatureSets.ts` (generated), `render/audio/creatureVoices.ts`, `public/audio/foes` | ElevenLabs sound effects of each creature's own (its call, its start, its hurts, its death, its effort, its blows, its body), beside the shared recordings that suit it (below) |
 | Rain and a bolt on the ground (round 59) | `render/audio/weatherBed.ts`, `public/audio/amb/rain_*`, `sfx/strike*` | a light rain and a downpour recorded, each read twice and panned apart; four close strikes |
 | Ambience | `data/samples.ts` `AMBIENCE`, `public/audio/amb`, `render/audio/ambience.ts` | looped beds with spot sounds, breathing |
 | The trees (round 126) | `render/audio/leafBed.ts`, `data/windTuning.ts` `LEAF_SOUND`, `public/audio/amb/{canopy,pines,boughs}`, `sfx/tree_creak*` | three CC0 recordings of wind in trees, mixed by the stand about the listener and the gust on it; a trunk's groan placed where it stands |
@@ -74,6 +75,29 @@ if a fight begins before the file has loaded, and the theme takes over by a 2.5 
   3.8 to 20.8 dB across their ten seconds of crossfade (gradually; and drum-smeared, the reason for cutting the others on the beat): they
   are the ones to listen to, with `OVERRIDES.<id>.loop` to mend them.
   `tests/bossMusic.test.ts` keeps the table, the files, the credits and the map in agreement; `tests/bossThemes.test.ts` the player.
+
+## The standard creatures (2026-12-25)
+
+Asked for: every creature that is not a boss given better sound and more of it, made with ElevenLabs sound effects (`eleven_text_to_sound_v3`, prompt influence
+0.5), the shared recordings that suited them kept. Each has recordings of its own in `public/audio/foes/<creature>`; the bosses are as they were.
+
+- **Who has what** is `data/creatureSounds.ts`. Every field takes a sound or a list of them (`SoundPick`), and one is drawn each time, a creature's own twice as often
+  as each shared one (`render/audio/soundPick.ts`). `deep_one.call` is a recording of its own, `gargle` a shared one. Its own is heard at the pitch it was made
+  at; a shared one is still bent to the creature's size. Until a creature's own have loaded, or where one is missing, the shared one or the recipe is heard.
+- **A throat to each.** Each body is up to 4.5% higher or lower than its kind, and keeps that (`throat`).
+- **`effort`**: a breath or grunt let out as a blow comes, now and then; never over a cry just given, never with a blow that has its own warning (`tells`).
+- **`loop`**: the body heard close by (breath, wet skin, chitin). The nearest four at most, two of a kind, from where they stand, a little louder and
+  quicker once they hunt; gone as they fall, hide, or the game is paused. It follows no motion: what is seen to beat is no loop's.
+- **`flap`**: a wing driven down, heard on the frame it is seen (the Mi-Go, the winged hybrid, the Whisperer's Mi-Go, the Haunter, the Hound, Lilith; the shantak's `snd_wing` is a shared recording). Its clips mark
+  each stroke (`snd_flap`, laid by `tools/creatures/wingbeats.py`), and `data/creatureFoley.ts` says what is heard there. `tests/wingbeats.test.ts` holds every beat to a stroke down.
+- **What a body does of itself** (`snd_<name>` on the loop it stands in, the one it turns by, a stoop, a wound's flinch) is heard on the frame drawn, a
+  standing loop's at `AT_REST` of its gain and giving way to the blows (`tests/restSounds.test.ts`).
+- **`mute`**: no call from one the tales give no voice.
+- **The small lives** cry in their own voices, and now and then with nothing to alarm them (`Critter.idle`, `data/fauna.ts`).
+- **What is loaded**: only the files of the kinds that are about, let go again some while after the last has gone. The numbers are `CREATURE_VOICE` (`data/playTuning.ts`).
+- **The files** are cut, cleaned and levelled by `tools/creature_sounds.py` from `tools/creature_sounds.json`, where each take's prompt, length and day are kept; it also
+  writes the credits (`public/audio/foes/CREDITS.md`). Every take is brought to one loudness, so `gain` in the set is what places it in the mix, to where the shared
+  sounds for the same thing stood. `tools/audio_levels.py` does not read them.
 
 ## Footsteps (round 124)
 
@@ -323,3 +347,5 @@ creaks' pace and that the recordings are there, measured, credited and not doubl
   `tests/roomSounds.test.ts`); a bed made in code in `render/audio/bedTextures.ts`, named `gen_<id>`, with a `BED_MANNER` row.
 - A recording: see `src/data/plannedSounds.ts` for the planned ones; for any other, a set in `data/samples.ts`, a row in `public/audio/CREDITS.md`
   (CC0, or made with Suno Sounds with its date and plan), and `python3 tools/audio_levels.py`.
+- A standard creature's own recording: its takes in `tools/creature_sounds.json`, `python3 -I tools/creature_sounds.py <the downloads>`, and its place in
+  `data/creatureSounds.ts` (`tests/creatureSounds.test.ts` wants every one used).

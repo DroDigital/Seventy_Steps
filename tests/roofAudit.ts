@@ -33,7 +33,7 @@ function roofed(d: Dungeon, room: Dungeon['layout']['rooms'][number]): boolean {
 }
 
 export function auditRoof(d: Dungeon): Roof[] {
-  const grid = new FaceGrid(dungeonFaces(d));
+  const grid = new FaceGrid(dungeonFaces(d).filter((f) => f.only !== 'within')); // (a boss hall's raised roof is not drawn from without: 2026-12-25)
   const out = new Map<string, Roof & { n: number }>();
   const note = (kind: Roof['kind'], room: string, key: string, at: string): void => {
     const k = `${kind} ${key} ${room}`;

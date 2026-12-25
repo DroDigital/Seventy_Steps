@@ -13,6 +13,7 @@ import { LIVING } from '../data/mistLight';
 import { strewn } from '../world/planFill';
 import { ARENA_MISTS } from '../data/arenaMists';
 import { dungeonFogOf, FOGS, type FogDef } from '../data/fogs';
+import { COURT_LOOKS } from '../data/courtLooks';
 import { HALL_LOOKS } from '../data/hallLooks';
 import { BANKS, FORMATION, NO_BANKS, type BankDef } from '../data/fogBanks';
 import { coverLevel, formationAt, type BankField } from './fogBankField';
@@ -55,15 +56,16 @@ export const mistDrive = (gust: number): number => 1 + (LIVING.gale * Math.max(0
 /** The mist's thickness (a multiple of its place's own) with the rain just fallen: `thick` is what it was, `wet` how soaked the ground is; never past LIVING.thickMax, nor below what it was. */
 export const thickAfterRain = (thick: number, wet: number): number => Math.min(thick * (1 + LIVING.afterRain * Math.min(1, Math.max(0, wet))), Math.max(thick, LIVING.thickMax));
 
-/** The mist wanted where the investigator stands, in its realm's colour as it is now (data/looks.ts); in an open arena's court, the realm's thickened toward the court's own; in a hall with a look of its own, that hall's. */
+/** The mist wanted where the investigator stands, in its realm's colour as it is now (data/looks.ts); in an open arena's court, the realm's thickened toward the court's own and in its colour; in a hall with a look of its own, that hall's. */
 export function fogOf(region: string | null, enclosed: boolean, court?: Court | null, hall?: string | null): FogDef {
   const own = hall ? HALL_LOOKS[hall] : undefined;
   if (own) return { ...(FOGS[region ?? ''] ?? FOGS.hub), ...own.mist, color: own.look.mist };
   if (enclosed) return dungeonFogOf(region);
   const base: FogDef = { ...(FOGS[region ?? ''] ?? FOGS.hub), color: lookOf(region).mist };
-  const m = court && court.share > 0 ? ARENA_MISTS[court.boss] : undefined;
-  if (!m || !court) return base;
-  return easeFog(base, { ...base, density: base.density * m.density, height: base.height * m.height, haze: base.haze * (m.haze ?? 1), patchy: m.patchy ?? base.patchy }, court.share);
+  if (!court || court.share <= 0) return base;
+  const [m, c] = [ARENA_MISTS[court.boss], COURT_LOOKS[court.boss]]; // (how thick it lies, and its colour: 2026-12-25)
+  const lies = m ? { density: base.density * m.density, height: base.height * m.height, haze: base.haze * (m.haze ?? 1), patchy: m.patchy ?? base.patchy } : {};
+  return easeFog(base, { ...base, ...lies, ...(c && { color: c.look.mist, moon: c.moon ?? base.moon }) }, court.share);
 }
 
 /** `from` turned toward `to` by share `k` (0–1). */

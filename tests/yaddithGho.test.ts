@@ -31,6 +31,7 @@ import { standingStone } from '../src/render/yaddithGho/standingStone';
 import { layWall, WALL, WALL_SIDES } from '../src/render/yaddithGho/walls';
 import { spawnPool } from '../src/systems/hazards';
 import { colliderGap, raycast } from '../src/world/colliders';
+import { bossStages } from '../src/world/bossStages';
 import { worldLayout } from '../src/world/placements';
 import { hallAt } from '../src/world/terrain';
 import { drawn } from '../src/world/wallJoins';
@@ -282,12 +283,19 @@ describe('the looks of the halls that have one of their own', () => {
     return [0.12, 0.3, 0.6].flatMap((b) => gradeTint(t, b).map((c) => c * b));
   };
 
-  it('are unlike every realm\'s, and light nothing in a colour the isolation takes for an anomaly (tests/palette.test.ts asks the same of the realms)', () => {
+  const apart = (one: Look, other: Look): number => {
+    const [a, b] = [signature(one), signature(other)];
+    return Math.sqrt(a.reduce((s, x, k) => s + (x - b[k]) ** 2, 0));
+  };
+
+  // (2026-12-25: there was one, held a tenth from every realm; now every boss's hall has its own, and a hall is seen as one steps in out of its own realm:
+  // it stands the tenth from that one, as two realms do from each other, and is no other realm's or hall's picture over again)
+  it('are unlike their realm\'s, no two of them alike, and light nothing in a colour the isolation takes for an anomaly (tests/palette.test.ts asks the same of the realms)', () => {
+    const own = new Map(bossStages().filter((s) => s.kind === 'hall').map((s) => [s.boss, s.region]));
     for (const [id, { look }] of Object.entries(HALL_LOOKS)) {
-      for (const [realm, l] of Object.entries(LOOKS)) {
-        const [a, b] = [signature(look), signature(l)];
-        expect(Math.sqrt(a.reduce((s, x, k) => s + (x - b[k]) ** 2, 0)), `${id} and ${realm}`).toBeGreaterThan(0.1);
-      }
+      expect(own.has(id), `${id}: a boss with a hall`).toBe(true);
+      for (const [realm, l] of Object.entries(LOOKS)) expect(apart(look, l), `${id} and ${realm}`).toBeGreaterThan(realm === own.get(id) ? 0.1 : 0.03);
+      for (const [other, l] of Object.entries(HALL_LOOKS)) if (other !== id) expect(apart(look, l.look), `${id} and ${other}`).toBeGreaterThan(0.03);
       for (const [what, c] of [['ambient', look.ambient], ['moon', look.moon], ['horizon', look.horizon], ['zenith', look.zenith], ['far', look.far]] as const) expect(reads(c), `${id}: ${what}`).toBe(false);
       expect(look.native, id).toBeLessThan(0.8);
       expect(luma(look.grade[3]), id).toBeGreaterThan(0.7);

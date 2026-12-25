@@ -39,18 +39,24 @@ export function bedOf(s: LightSpot, size = s.flame || 1): { reach: number; heap:
   return { reach: FIRES[burns].bed * size * (s.bed ?? 1), heap: FIRES[burns].heap };
 }
 
-/** Calls `put` with each flame of a spot burning `size` times its kind's: its foot's middle, its height, which fire it is, and a number of its own (0..1). False from `put` ends it. */
-export function layFlames(s: LightSpot, size: number, seed: number, put: (x: number, y: number, z: number, height: number, form: FlameForm, own: number) => boolean): boolean {
+/** Calls `put` with each flame of a spot burning `size` times its kind's: its foot's middle, its height, which fire it is, a number of its own (0..1), and how tall it stands when nothing moves it (`size` wavers). False from `put` ends it. */
+export function layFlames(s: LightSpot, size: number, seed: number, put: (x: number, y: number, z: number, height: number, form: FlameForm, own: number, full: number) => boolean): boolean {
   const burns = burnsAt(s);
   if (!burns) return true;
   const f = FIRES[burns];
-  if (s.wicks) return s.wicks.every(([x, y, z, k = 1], i) => put(x, y, z, k * f.height * TALLEST * size * (0.85 + 0.3 * ((seed * 5 + i * 0.61) % 1)), burns === 'wick' ? 'wick' : 'torch', (seed + i * 0.37) % 1));
+  const whole = s.flame ?? 1;
+  if (s.wicks) {
+    return s.wicks.every(([x, y, z, k = 1], i) => {
+      const tall = k * f.height * TALLEST * (0.85 + 0.3 * ((seed * 5 + i * 0.61) % 1));
+      return put(x, y, z, tall * size, burns === 'wick' ? 'wick' : 'torch', (seed + i * 0.37) % 1, tall * whole);
+    });
+  }
   const foot = footOf(s);
   for (let i = 0; i < f.count; i++) { // a tall plume in the middle draws the shorter flames about it inward
     const a = (seed + i / Math.max(1, f.count - 1)) * Math.PI * 2;
     const out = i === 0 ? 0 : f.spread * size * (s.bed ?? 1);
     const high = i === 0 ? TALLEST : 0.59 + 0.43 * ((seed * 7 + i * 0.37) % 1);
-    if (!put(s.x + Math.cos(a) * out, foot, s.z + Math.sin(a) * out, f.height * size * high, i && burns === 'hearth' ? 'torch' : burns, (seed * 3 + i * 0.27) % 1)) return false;
+    if (!put(s.x + Math.cos(a) * out, foot, s.z + Math.sin(a) * out, f.height * size * high, i && burns === 'hearth' ? 'torch' : burns, (seed * 3 + i * 0.27) % 1, f.height * whole * high)) return false;
   }
   return true;
 }

@@ -7462,6 +7462,193 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
   its foot were cut off by the window's edge, and only a mouse could scroll to them: such a window has them closer together, and from 610 down they are left out (Arms has them). The
   pictures' check (`tools/menu_shots.mjs --check`) says now of every page what is out of sight where no key and no pad can bring it back.
 
+## 2026-12-25, the far bodies' striped plates (asked, of a picture of Shub-Niggurath: "does he really look like that ingame? the texture looks buggy/glitchy for some reason")
+
+- **It did look so in the game, from 14 m off, and eighteen bodies with it.** The farther levels of detail (`MODEL_LOD`, 14 and 30 m) had each corner of a triangle read from whichever island of the page that corner
+  lay on. A far triangle is large and often lies across a cut of the unwrap; its corners then stood on two or three islands, and it was drawn with all that is between them, the islands' grown edges (`paint.pad_islands`)
+  in nested stripes. Her middle level took 93 pages' worth of texture where her first takes 1.2. Near by she was always right, which is why the sheets' pictures did not show it.
+- **Which:** the Ancient Ones, the cultist, the Daemon Pipers, the elder thing, the flying polyp and its boss, the Gnoph-Keh, the hybrid mummy, the Martense, the Nameless City's reptile, Nyarlathotep in both bodies,
+  Rhan-Tegoth, the shoggoth and Shub-Niggurath at both farther levels; Keziah Mason, the rats and Yig at the last. That "a smear along a seam is never seen" (`ACROSS_SEAMS`) was said of bodies a few pixels high; it was not
+  true of them at 14 m either.
+- **Mended at its root:** `mesh_ops._uvs_from` is gone, and `uvs_by_chart` (Hastur's, 2026-12-23: a triangle's three corners from the one island most of it lies on) stands in all its places, so a build cannot bring it back.
+- **The shipped files were mended from what they hold themselves** (`tools/creatures/far_pages.py`), not built again: the first level, the pages, the bones and the clips are the bytes they were, and so is where every
+  point of the farther levels stands. No page was painted. The hurt shapes keep their numbers and take the files' new hash. The files are 6.3 MB smaller together (45.5 to 39.1), for a point no longer has to be split for every triangle.
+- **Measured:** the colour a far body has at a place against the near body's there, as a mean of 255: Nyarlathotep 14.6 and 20.8 before (middle, far), 2.4 and 3.2 now; Yig's last 19.5, now 5.2; Shub-Niggurath 25.6 and 30.3,
+  now about 14 at both, where her near body against itself is 13.1. `tests/modelFarPages.test.ts` holds every model to it: a farther level takes no more of the page than the first.
+
+## 2026-12-25: The standard creatures' own sounds (asked for)
+
+- Asked for: "significantly improve the sound design of all non-boss entities", with ElevenLabs sound effects v3 at 50% prompt influence, the loop and the length left to
+  judgment; then "you can keep some of the stock sounds", the ones that do not fit replaced, two retries at most for a sound, "more variety to each enemy".
+- **What was made**: 860 takes of 452 sounds for 57 creatures, allies and small lives, kept out of about a thousand. Each was asked for from what its tale says of it.
+  Bosses are untouched, and so are the blows only a boss's form of a standard creature strikes.
+- **Nobody has listened to them.** They were chosen by measure: how near a sound model (CLAP) places a take to the words it was asked for, whether it hears speech in it,
+  and the take's level, hiss, rumble and length. A take that scores well may still sound wrong: the ear that decides is the author's.
+- **What of the old stayed**: a shared recording is kept beside a creature's own where it scored at least 0.2 against that creature's own words and no more than 0.07 under
+  its new takes. The rest are gone from that creature, though not from the game.
+- **Two blows of one creature that share a recording** (a claw's sweep and its worrying) differ by the shared one kept beside it. `tests/foeMovesets.test.ts` holds a
+  creature's opening attacks apart still, by what each is drawn from.
+- **Bodies heard near by** were not asked for in so many words ("loop on/off" was): a creature was silent between its calls, so one beside you could not be heard. Most
+  have one; not the night-gaunt, silent in its tale, nor the small lives. `CREATURE_VOICE.loop.most` at 0
+  (`data/playTuning.ts`) silences them all.
+- **Silent in the tales, silent still**: the night-gaunt, the gug, the beings of Ib, the star-spawn and the lizard-men of Venus give no cry; what they have is their
+  blows and, but for the first, their bodies. The Martense brood go about without a call, and cry out only once they have been met.
+- **Loudness**: the takes come at one level and are set to where the shared sounds for the same thing were heard, so the mix is as it was.
+- **Loaded as they are needed**: the folder is 19 MB; only the kinds about are fetched, and let go 80 seconds after the last is gone. The demo ships only its own creatures'.
+- **Left as it is**: the being of light's hum was made twice and not kept, so its body is not heard; the man of Leng's hooves and the Martense bite are the best of a weak lot.
+- A new dependency: none in the game. The cutter needs `av`, `numpy` and `scipy`, as the other sound tools do.
+
+## 2026-12-25, a flame keeps its own pace (reported with two recordings: "the new fire flickers weirdly and doesn't flow natural")
+
+- **What it was.** A flame's place in its loop is the world's clock times its pace, and the shader read the pace off the flame's height ("a small fire flickers quicker"). Every fire's height wavers from
+  picture to picture, so its pace did, and the whole of the time gone by was multiplied by it: ten minutes into a game a hundredth more of height threw a flame seconds along its loop. Each picture showed a page
+  that had nothing to do with the last, and the longer one played the wilder it was. In the first second of a game, where the fires had been photographed, nothing was to be seen of it.
+- **The pace is said with the flame now** (`flames.ts` `paceOf`), from how tall it stands when nothing moves it (`full`), and is one number for as long as it burns. Whoever stands a flame without saying `full` gets its form's own
+  pace: slower or quicker by a little than it might be, and never one that leaps. A jet is left at that, for a beam opens, thins and changes its length as it burns.
+- **Measured** on a brazier 15 minutes in: from one picture to the next (a sixtieth of a second) a pixel changed by 13.2 of 255 on average, where any two of its pictures differ by 14.4; it is 2.4 now, and even, at two hours as at one second.
+- `tests/flames.test.ts` and `looseFires.test.ts` hold the pace of every kind of fire that wavers; `tests/fireWebGL.test.ts` draws a brazier an hour into a game and holds each picture to the last. **What moves is looked at late in a game too**:
+  a clock multiplied by anything that changes shows nothing at its start.
+
+### Every place a boss is fought in, lit, roofed and floored anew (2026-12-25)
+
+- Asked for: "review every boss arena and boss room, and make them look significantly better in every way"; "except the Ghatanothoa one because it already got a
+  significant upgrade". His hall is as it was: he has no entry in any of the new tables (`tests/bossStages.test.ts` holds that), and its look, mist and fire are untouched.
+- **What the review found.** All forty-seven were photographed first. The halls are forty-eight metres across and lit by torches that reach six, so their furniture and
+  carving, much of it good, was not seen: a picture's mean brightness was 0.02 to 0.04 of white. Their roofs were flat at six metres. The courts were the other way:
+  bright mist up to the waist over a tiled picture of paving, with one tint on everything. So the light, the roofs and the floors were made new, and the furniture kept.
+- **The light** (`data/keyLights.ts`): each place has two to four great lights laid for it, one of which throws the shadows, and shafts where a window or a gap would give
+  them. They are not flames: they are not heard, mend no mind, and are nothing to the rules. They come up as one comes in at the door. A hall has a faint one more within its
+  door (`KEY.porch`): the pillars either side of the way in stood black against the rest. None lays more than `KEY.pool` on the floor right under it: one hung at a man's height
+  burnt the ground beneath it white where one hung over the roofs, as strong, lit it softly.
+- **The looks**: each place has a grade, a mist, a sky and an ambient of its own (`hallLooks*.ts`, `courtLooks.ts`). `tests/yaddithGho.test.ts` held the one hall that had a
+  look a tenth from every realm's; with twenty-seven halls and twenty realms that would push them all to loud tints. It now holds each a tenth from its own realm's, which it is
+  seen beside, and 0.03 from every other realm's and every other hall's, which was not asked before.
+- **Raised roofs** (`data/hallVaults.ts`): the eighteen roofed halls and Curwen's pit open upward: vaults, domes, a barn's gambrel, a garret askew, a ship's hull. The slab at six metres is
+  still what holds the lens (a camera's collision is as it was) and still what the walls reach; the light passes it. What hung from the slab is hung from the
+  new roof (`render/vaults/hang.ts`): what was all up there goes up whole and is bent to it, a rope or a post is drawn up after it, and what else comes down is hung by a cord (`tests/afloat.test.ts` finds what is held by nothing).
+  Its upper walls stand 4 cm in from the walls below, since the house beside a hall may go up in the same plane. Four rooms had built a ceiling of their own under the slab (the attic, the garret of the Rue d'Auseil, the farm, the steeple): it is left out where the roof is raised.
+- **A pillar in the way.** In five halls (the Hound's, the Old Man's, Akeley's, the Archives', the Rue d'Auseil's) one of the ring of ten stood in the middle of the way in and hid the boss. The ring is turned by half a
+  step in a boss's hall (`world/roomStyle.ts`): the one change here that a body can feel.
+- **Laid floors** (`data/courtFloors.ts`): fifteen courts are paved a stone at a time to a plan with a middle: fans of setts, a serpent's scales, a spiral, graves' ledgers.
+  They stand under 4 cm out of the land and are walked over. Five have none: the heath, the island, the sands and the grove are ground, and Azathoth's floor is his fight's own.
+- **The heath's, the island's and Orne's ground** had each a pale disc or ring drawn under the fight (`data/arenaSetsEarth.ts` bands, round 61), made for a ground nothing lit. Under a great light it burnt
+  white, so the three are toned down; the rings of the courts that are now paved are under their paving.
+- **Its own cloth.** One red carpet lay in nearly every hall, and under the Elder City's blue light it turned magenta, which is an anomaly's. Twenty halls have a colour of their own
+  (`cloth` in their look, laid by `render/floorInlay.ts`); the rest keep their kit's.
+- **What the audits had to be told.** Four of them took a boss's hall to end at the six-metre slab, or drew at once what the game never draws together (`render/vaults/vaultView.ts`: from the hall and the
+  rooms on it, the raised roof and not the heap or house over it; from anywhere else, the other way round). `rayAudit.ts` marks each face `within` or `without` and looks from each room at what is drawn from
+  it; `roofAudit.ts` and `outsideAudit.ts` leave out what is only seen from within. `swallowed.test.ts` passes the paving under a platform. None of their tolerances moved, and what
+  they then found was mended: panes and posts with no back, a hair of sky where a wall met its web, stones laid over one another, upper walls in the plane of a house's.
+- **Two audits by the clock.** `airAudit.ts` halved a roof's long slopes to the last centimetre against the rafters a hand under them, and the steeple took over a minute of its sixty seconds: it now drops at each step what is farther
+  off than the piece is wide, which changes no answer (the steeple: twelve seconds). `dungeonView` and `roofView` have more faces to look at, and were near their limits on a busy machine: 120 s to 300 s, and 300 s to 600 s.
+- **What it costs**, the old code against the new, each the middle of eight counts a second apart (a single count says little: the same court gave 1.3 and 3.7 million triangles as its horror came
+  near): the five courts counted seventeen draw calls more at most and 0.17 million triangles (Medusa's 171 to 183 and 1.43 to 1.60 million, Cthulhu's 96 to 113 and 0.23 to 0.31), the three halls three more at most and fewer triangles
+  than they had: the hill over a raised roof is no longer drawn from within (the laboratory 184 to 163 and 1.08 to 0.91 million). A laid floor is 4 to 90 thousand triangles, built in slices as its ground is. What the great
+  lights ask of a graphics card's shaders was not measured: all of this was seen in a software renderer (F3 says how it runs).
+- **Stones under the ground.** `walkOver.test.ts` found that a slab four metres broad leaned a side of itself into the soil (a third of Cthulhu's floor) and that a few jutted half a metre from a bank. A stone's lean is held to a
+  centimetre, it follows the land at its corners, and one that would bridge a step is left out. `courtFloors.test.ts` asks it of every stone of every court; `walkOver.test.ts` leaves those squares to it.
+- **A shaft seen up its own length** (a review of the pull request found it). The shader held the first term of the cone's equation over nothing, and it is less than nothing for a sight nearer to the axis than the
+  cone's walls: an eye at the foot of a shaft looking up it went through as little as 55% of its depth (Martin's Beach: 25.7 of 46.2 metres). It was hardly to be seen, since the light in the air is near its fullest after
+  a few metres (Sentinel Hill, looking up: a mean brightness of 0.159, now 0.160). Solved as it stands now (`render/shaders/coneSpan.ts`), and the test runs the shader's
+  own text over every shaft there is.
+
+## 2026-12-25, a scene for every point of interest (asked: "Make every open-world POI and their props look significantly better in every way")
+
+- Asked for: "Make every open-world POI and their props look significantly better in every way." Read as all 146: the 88 secrets on the land and the
+  58 monuments. Towns, dungeons, the courts of bosses and the Elder Signs' own places are not points of interest and are as they were.
+- **A secret was a line read out over whatever the land had there.** Each has a scene of its own now, made for the line it tells
+  (`docs/POI_SCENES.md`). No row changed: names, tales, guards, hoards and keepsakes are what they were, so no save and no quest is touched.
+- **The scene stands in the stead of the feature it was found at** (a ring of stones, a ruin). A secret in a town, on a strand or on a ledge leaves the ground as it lies.
+- **What stands where a scene puts it**: a chest or a guard set by hand among a scene's own pieces needs a body's breadth about it (`laid`), where one set by
+  chance keeps the old wider margin (0.8 m). Without it some forty scenes had a chest or a guard moved off the thing it was set beside.
+- A foe moved clear of a wall is no longer set down on top of another (`BESIDE`): it could be before, and a scene's guards made it happen.
+- **The monuments keep their blueprints, sizes and colliders**; their pieces are drawn again and each is dressed. Some of what glows is smaller than
+  it was (a slit in its frame, not a bare bar).
+- **A new kind of light, the moon through a rent in the cloud**: it is what lets a front be seen at all in this game's dark. It takes the realm's own moon's
+  colour, casts no shadow of its own, has no halo, is mute, mends no mind, and never goes out with a hall's lamps.
+- Everything new is made in code; no asset file and no dependency was added. Paid generation (Tripo) was not used, for want of an ask.
+- The demo's build drops the scenes and dressing of the realms it has not (`tools/demo/rules/world.ts`).
+- **Surfaces in one plane.** Each stone of a monument has a tone of its own now, so where two walls met at one height their tops flickered where
+  they had been one colour before. A wall, an arch or a lintel stands a few fingers off its level by the way it looks and its place in its row
+  (`offLevel`, `render/workMasonry.ts`): what meets at a corner never shares a plane. A wall over a doorway stands a finger behind those beside it.
+- `tests/sceneFights.test.ts` (an audit) holds every secret's scene to what the courts and monuments are held to: no two surfaces in one plane, nothing in the air.
+- A borrowed piece set smaller has its collider made smaller with it (`kit.put`): the flute-player at a third of its size had a wall of air about it.
+- **A scene's models are solid where they stand** (`set.boxed`, `world/props.ts` `worldColliders`). Round 112 kept a model in the open world to one box, which
+  put a wall across every arch and three metres of nothing about a dead tree. The older props keep that box; only what a scene stands has the model's own.
+  Two of them shut a door that is drawn open, its lintel joined to the wall under it (the barn at Bishop's, which made a pocket with no way out, and the garden arch):
+  their boxes are read from their faces again (`SCENE_SOLIDS`, `data/sceneKits.ts`), for the scenes alone, and the barn can be gone into.
+- **The moon over a scene is graded as the moon is**, not kept in its own colour as a lamp's light is (`lampMoon`, `render/shaders/common.ts`), and says it is the
+  moon's (`lit: 'moon'`): a monument's pieces take its anomaly's hue, and its moon had, so that forty-one of them were lit green, purple or magenta.
+- **A secret on a cliff keeps fifteen metres from a barrow's hill, and off the roads and the lanes to the bosses' courts** (`poiSpots.ts`), and may stand past its
+  realm's border where the coast goes on to its sea-cliffs, as the strands' secrets do: the Strange High House had stood with a barrow between it and its drop.
+  It is on the brow over the sea now, its back to the fall.
+  Its floor lies partly on the coast's chunks, which set the cells under it apart and never drew them (339 m² of nothing, found in review): `terrainJob` lays a floor
+  there as it lays the sand, and `tests/laidGround.test.ts` holds every floor on the map to leaving no hole.
+- The phenomena's sparks are half a metre at most, not as large as the picture let them be.
+- `BY_DESIGN` in `tests/assetAudit.test.ts` has a line for each new thing that is thin, loose or half in the earth on purpose, with its reason.
+
+## 2026-12-25, a clock that may change its pace (asked: "yes fix them if they are still an issue", of what else had the fires' fault)
+
+- **The fault was the fires' own** (above, "a flame keeps its own pace"): a thing drawn at `time * pace`, where the pace changes. Filmed on `main` at 1 s, 15 min and an hour into a game before anything
+  was touched; the mean change of a pixel from one picture to the next: a gate's veil as one comes near 1.4, 25.6 and 22.9; stepped into 7.1, 21.8 and 22.0. After: 0.7 and 2.7 at every hour.
+- **What may change its pace adds up what goes by** (`render/pacedClock.ts`), and is never the time multiplied. A gate's arms are turned by it (`uTurn`; the rates are what they were, and are data now:
+  `PORTAL.turn`), and so is a ghost horse's fire (`uStir`). The arms turn slower than they were seen to even early in a game: the old product turned them by the rise of the rate too.
+- **The ground marks' beat is told by their fill** (`INDICATOR.beat`), not by a clock: a mark has no name from one frame to the next to keep a clock by, and its fill is its time. A beat and a half
+  over the wind-up, quicker and quicker, as it was in one of 0.7 s; a longer one beats slower. It was a slight thing: the edge jumped five in a hundred lighter or darker.
+- **The ghost horse's fire is mended though no one can see it**: it is the shelved chariot's alone (`OFFERED_MOUNT_IDS`).
+- **Left as they are, for not being seen or not being asked for**: the plates of the ways (`wayViews.ts`: none is laid since round 68), the draught horse built in code (it stands in until the model has come),
+  the Alert's puffs of smoke; the flutter of the investigator's coat (`coatCloth.ts`) and the drift of light in a lit pool that runs, near its bank (`shaders/waterSheet.ts`), which were found by reading, not by eye.
+- `tests/paceWebGL.test.ts` films the four at 1 s, 15 min and an hour, and fails on the code as it was. No dependency and no asset was added.
+
+## 2026-12-25, the light in a running pool, and the coat looked at (asked: "yes", to seeing whether the two left above show, and mending them if so)
+
+- **A lit pool that runs did show it, and badly.** Its light was carried along by the time at each point's own pace, and the current is slack at the bank (over 2 m): so the light was sheared by the time, and a quarter of an
+  hour into a game Nug and Yeb's channels of slime, all bank from side to side, were drawn in lines one pixel thick (a pixel's green from the next row's: 0.6 at first, 22.7 at 15 min, 28.5 at an hour; now under 0.6 at
+  any). Martin's Beach's and Cthulhu's pools had it along their banks.
+- **The light goes along in one piece** (`uDrift`, `SheetLook.flow`, `SHEET.drift`), at the pace it had in the middle of the pool. The waves and the foam were never at fault: they are begun again every few seconds, in two pictures.
+- **The coat does not show it, and is left as it was.** Carried along with still legs at a sprint, its hem flutters 3 mm to a beat of 3.25 a second at first; a minute into a game the beat is gone and 2 mm of
+  shaking are left. His stride swings the same hem 70 to 140 mm. Nobody will see it; one beat for all the cloth, added up in `stepCoat`, would mend it.
+- `tests/paceWebGL.test.ts` holds the channel's light to being whole at 15 min and an hour, and fails on the code as it was.
+
+## 2026-12-25: The wings heard on the flaps that are seen (asked for)
+
+- Asked: "are the wing sounds synced with the actual visible flaps of the wings?" They were not: the Mi-Go's and the winged hybrid's wings were in their body loops, which follow no motion.
+- **Each stroke down is marked now** (`snd_flap`) where the middle of the wings falls at a metre a second or more by at least 5.5% of the body's height, three frames before it is fastest, so that the sound is
+  in full there. A slower sway is not heard (the Mi-Go's at a walk). A stroke that is the blow itself is left to the blow's own sound.
+- **The hybrid's loop is its breath alone**, made anew. **The Mi-Go's buzz stays, 8 dB quieter**: it is its kind's voice, and its beats have to be heard over it.
+- **A flight's markers were never heard**: `modelPlayer.ts` played a walk's and a run's, a blow's and an act's, not the `fly` loop's, so the shantak hung in the air on silent wings though its beats were marked.
+  They are heard now, and its flight with them.
+- The night-gaunt's wings stay silent, as its tale has them; the elder thing's hardly move, and its creak stays in its loop.
+- Seven takes of the two beats and one of the breath, kept out of ten, chosen by measure (CLAP), not by ear.
+
+## 2026-12-25: What a boss does of itself, heard as it is seen (asked for)
+
+- Asked: "fix all the boss sounds that are not synced with their visible motion yet as well". The player passed the marks of a walk, a run, a blow and an act, and no others. Marks nobody had ever heard lay in
+  the standing loops of thirty creatures, the turn loops of seventeen, one stoop and the flinches of eight (thirty-three creatures in all, most of them bosses): a breath, a drag, a pipe, a globe's note.
+- **All of them are passed now, on the frame drawn** (`modelPlayer.ts`): the standing loop's while the body stands and does nothing else with the whole of itself; the turn's as it goes round, either way, and
+  under a blow that turns it; a stoop's once as it comes down; a flinch's once for each wound.
+- **What a standing loop marks is played at 0.6 of its gain** (`AT_REST`) and gives way to the blows when the voices are taken: the same recordings serve the acts, where they were set to be heard over an
+  arena, and here they come round every few seconds. Those already made for it (`under`) keep their level.
+- **A turn's footfalls came with it**, for every creature and not the bosses alone: a foot seen set down as a body turns where it stands is heard, and leaves its print and its dust, as a walking one does.
+- **Four bosses beat wings nobody heard**: the Whisperer's Mi-Go, the Haunter, the Hound and Lilith. `wingbeats.py` marks their strokes too, at a tenth of the body's height and 1.5 m/s at the least (theirs are
+  never quite still). The Hound's and Lilith's are heard only where they throw them down (a leap, a dive, a step out of nothing): they stand and walk with them folded. A clip whose maker marked its own
+  sounds (the Whisperer's unfolding, Lilith's change) keeps those alone.
+- The Haunter's and the Hound's beats are new (three takes each of four, chosen by measure and not by ear); the Whisperer has his unfolding's `wingThump` and Lilith her own `lilithWingSnap`, both quieter.
+- Not tied to any motion, and left so: a creature's `call`, given now and then as it stands (`creatureVoices.ts`), and the eight who sit behind the Ancient One, who are pictures and silent.
+
+## 2026-12-25, three findings of the review of PR 480, the menus (asked: "fix all"; all real)
+
+- **The demo's motor car had no picture.** The Mounts page shows a row of every mount offered, in the demo as in the full game, and the demo shipped the wagon's view alone. The car's row was there before the
+  pictures were, so it stays and its view ships (118 KB): the car itself, its model and its sounds are still the full game's. `tools/demo/assets.ts` reads `OFFERED_MOUNT_IDS`, the list the page reads, and
+  `tests/demo/plates.test.ts` holds that every view the demo's pages ask for is shipped (the car's was the only one missing).
+- **The pointer to a marker off the map's screen was cut by the screen's edge**: its middle stood 26 pixels in, and its head reaches one and a half radii of a mark, which grow with the interface and with a dense
+  screen's fineness. The review saw it at two pixels to one; it ran to the edge on a plain window 1440 tall as well. It keeps 2.6 radii now (`EDGE`, `ui/leadMark.ts`): the same place on every screen.
+- The map's other sizes in bare pixels went with it: a mark is kept until it is two radii past the edge (it went out while part of it still showed), and by the screen's fineness a failing mind's slide, the room
+  between a mark and its name, the pointer's outline, and the squares of the chart's paper, which were half as large on a dense screen.
+- **Reduced motion did not still the menus' cursor**, which read the switch once: its motes went on round it and its trail followed the hand on the very page the switch is on. `onReducedMotion` (`ui/menuFx.ts`)
+  says when the switch is set; the cursor is drawn again and its trail stops or starts. Begun with the switch on, the trail had also lain unmoved in the window's top left corner: it is not shown then.
+- Left as they were, and older than the menus' round: the HUD's own small motions (`hud.ts`, `hudKit.ts`, `vitalsCss.ts`, `inkTitle.ts`) ask the system's wish and not the game's switch.
+
 ## 2026-12-25: The effects rework begun: the plan reviewed, the foundation, Father Dagon (docs/FX_FIDELITY.md)
 
 Asked for: "review the next phase, make it better, and then start it".

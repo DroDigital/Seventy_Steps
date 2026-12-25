@@ -36,6 +36,7 @@ const FIRST_FOES: ReadonlySet<string> = new Set([...VERMIN_PRESS, 'reanimated_co
 export const gentle = (id: string): boolean => FIRST_FOES.has(id);
 const PATROL = 95; // metres of road between patrols
 const MARGIN = 0.8; // metres a foe keeps from a prop's collider
+const LAID = 0.45; // ...and what a scene or a monument has set by hand: a body's breadth, no more
 const BODY_CLEAR = 0.3; // metres a foe's own body keeps clear of a wall beyond its radius (round 110: a dhole placed a metre from a wall stood half in it)
 const INDEX = 3; // the widest margin asked of any foe: colliders are filed this far about their bounds, so the search finds each one a body could touch
 
@@ -85,14 +86,16 @@ const ABOUT = [[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]] as const; // a 
  * Two tests (round 110). `clear` and `solid` are the plan's own, as they were before round 110 (a house's walls alone, the fixed margin), so a post is taken or
  * refused as it was and the plan's random stream does not move. `settled(x, z, r)` is the true one for a body of radius `r`: a house's wing, bay and porch
  * posts too, and the margin the body needs. settleSpawns applies it once the plan is whole. `ashore` is `clear` for what belongs by the sea (2026-12-23):
- * the realm's coast past its border as well as its land up to it.
+ * the realm's coast past its border as well as its land up to it. `laid` is for a place that was set by hand among its own pieces (2026-12-25): as near
+ * one as a body may stand.
  */
-export function groundOf(region: RegionDef, props: readonly Prop[]): { clear: (x: number, z: number) => boolean; solid: (x: number, z: number) => boolean; settled: (x: number, z: number, r: number) => boolean; beyond: (x: number, z: number) => boolean; ashore: (x: number, z: number) => boolean } {
+export function groundOf(region: RegionDef, props: readonly Prop[]): Record<'clear' | 'solid' | 'beyond' | 'ashore' | 'laid', (x: number, z: number) => boolean> & { settled: (x: number, z: number, r: number) => boolean } {
   const w = worldLayout();
   const rect = regionRect(region);
   const safe = [...w.signs.filter((s) => s.region === region.id).map((s) => s.rest), ...w.gates.filter((g) => g.region === region.id).map((g) => g.arrive)];
   const dressing = w.arenas.filter((a) => a.region === region.id).flatMap((a) => a.decor); // and an arena's dressing (round 13)
   const walls = solidsOf([...props, ...dressing].flatMap((p) => propWalls(p)), () => MARGIN, MARGIN);
+  const close = solidsOf([...props, ...dressing].flatMap((p) => propWalls(p)), () => LAID, LAID);
   const full = solidsOf([...props, ...dressing].flatMap((p) => propColliders(p)), marginOf, INDEX);
   const beyond = solidsOf([...props, ...dressing].flatMap((p) => (p.kind === 'house' ? houseSolids(p) : [])), () => MARGIN, MARGIN); // a house's wing, bay and porch posts (round 110): not where a chest or flask is set (round 112)
   const inland = (x: number, z: number): boolean => x > rect.x0 + 6 && x < rect.x1 - 6 && z > rect.z0 + 6 && z < rect.z1 - 6;
@@ -108,10 +111,12 @@ export function groundOf(region: RegionDef, props: readonly Prop[]): { clear: (x
     settled: (x, z, r) => (inland(x, z) || coastal(x, z)) && ground(x, z, full, r),
     beyond: (x, z) => beyond(x, z),
     ashore: (x, z) => coastal(x, z) && ground(x, z, walls, 0),
+    laid: (x, z) => (inland(x, z) || coastal(x, z)) && ground(x, z, close, 0),
   };
 }
 
 const SPOT_REACH = 10; // metres a foe may be moved to clear of a wall (round 110)
+const BESIDE = 1.25; // ...and how near another it may then stand
 /** The nearest point about `at` that `fits`: rings of half a metre out, sixteen ways about each (no draw from the stream). */
 function nearestFit(at: XZ, fits: (x: number, z: number) => boolean): XZ | undefined {
   for (let d = 0.5; d <= SPOT_REACH; d += 0.5) for (let k = 0; k < 16; k++) {
@@ -137,7 +142,8 @@ export function settleSpawns(region: RegionDef, props: readonly Prop[], spawns: 
     const r = radiusOf(s.entity);
     const fits = (x: number, z: number): boolean => settled(x, z, r) && (!early(x, z) || gentle(s.entity));
     if (fits(s.at.x, s.at.z)) continue;
-    const spot = nearestFit(s.at, fits);
+    const alone = (x: number, z: number): boolean => spawns.every((o) => o === s || Math.hypot(o.at.x - x, o.at.z - z) > BESIDE); // (2026-12-25: one moved clear of a wall was set down on another)
+    const spot = nearestFit(s.at, (x, z) => fits(x, z) && alone(x, z));
     if (spot) {
       s.at.x = spot.x;
       s.at.z = spot.z;

@@ -16,11 +16,13 @@ import { createWorldGame } from '../src/systems/game';
 import { poiMark, reachOf } from '../src/systems/pois';
 import { parseSave, snapshot } from '../src/systems/save';
 import { chunkContent } from '../src/world/chunks';
+import { monumentsOf } from '../src/world/monumentPlan';
 import { CELLS, mazeWalls, planPois } from '../src/world/poiPlan';
 import { allPoiSites, poiSitesOf } from '../src/world/poiSites';
 import { FIRST_HOUR, gentle, groundOf } from '../src/world/planSpawns';
 import { worldLayout } from '../src/world/placements';
 import { regionPlan } from '../src/world/regionPlan';
+import { scenesOf } from '../src/world/scenePlan';
 import { ground, standable, surface } from '../src/world/terrain';
 import { chunkOf, realmAt, regionAt, regionRect } from '../src/world/worldMap';
 import { goTo, record, run } from './worldHelpers';
@@ -76,6 +78,7 @@ describe('the points of interest: what is written', () => {
 });
 
 const byTheSea = (s: { def: PoiDef }): boolean => 'near' in s.def.at && s.def.at.as === 'shore';
+const onTheCoast = (s: { def: PoiDef }): boolean => 'near' in s.def.at && s.def.at.as !== 'clearing'; // a strand, or a cliff's brow (2026-12-25)
 
 describe('the points of interest: where they stand', () => {
   const sites = allPoiSites();
@@ -85,7 +88,7 @@ describe('the points of interest: where they stand', () => {
     for (const s of sites) {
       const region = REGIONS.find((r) => r.id === s.def.region)!;
       const rc = regionRect(region);
-      if (byTheSea(s)) expect(realmAt(s.x, s.z)?.id, s.def.id).toBe(region.id); // (its coast goes on past its border: 2026-12-23)
+      if (onTheCoast(s)) expect(realmAt(s.x, s.z)?.id, s.def.id).toBe(region.id); // (its coast goes on past its border: 2026-12-23)
       else expect(s.x > rc.x0 && s.x < rc.x1 && s.z > rc.z0 && s.z < rc.z1, s.def.id).toBe(true);
       if (s.def.hoard) expect(s.chest, `${s.def.id}'s chest`).not.toBeNull();
       if (s.chest) expect(Math.hypot(s.chest.x - s.x, s.chest.z - s.z), `${s.def.id}'s chest is at its heart`).toBeLessThan(s.r + 8);
@@ -134,8 +137,10 @@ describe('the points of interest: where they stand', () => {
       const base = groundOf(r, [...plan.props.values()].flat());
       const mine = poiSitesOf(r.id);
       const posts = [...plan.spawns.values()].flat();
+      const set = [...scenesOf(r.id), ...monumentsOf(r.id)].flatMap((w) => (w.chest ? [w.chest, ...w.posts] : w.posts)); // the places set by hand among a scene's own pieces: a body's breadth is room enough there (planSpawns.ts `laid`)
       for (const s of mine) {
-        const clear = byTheSea(s) ? base.ashore : base.clear;
+        const free = onTheCoast(s) ? base.ashore : base.clear;
+        const clear = (x: number, z: number): boolean => (set.some((q) => Math.hypot(q.x - x, q.z - z) < 0.01) ? base.laid(x, z) : free(x, z));
         if (s.chest) expect(clear(s.chest.x, s.chest.z), `${s.def.id}'s chest`).toBe(true);
         for (const f of posts.filter((x) => x.id.startsWith(`poi:${s.def.id}:`))) {
           expect(clear(f.at.x, f.at.z), f.id).toBe(true);

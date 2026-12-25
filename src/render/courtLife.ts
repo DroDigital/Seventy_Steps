@@ -9,8 +9,10 @@ import * as THREE from 'three';
 import type { V3 } from '../core/geom';
 import type { Game } from '../systems/components';
 import type { Living } from '../world/enclosure';
+import { monumentsOf } from '../world/monumentPlan';
 import { worldLayout } from '../world/placements';
 import { roomEmits } from '../world/roomAir';
+import { scenesOf } from '../world/scenePlan';
 import { surface } from '../world/terrain';
 import type { Rgb } from './palette';
 import type { Particles } from './particles';
@@ -30,8 +32,19 @@ type Spill = Extract<Living, { kind: 'spill' }>;
 type Emitter = Extract<Living, { kind: 'emit' }>;
 
 export function createCourtLife(scene: THREE.Scene, g: Game, particles: Particles): CourtLife {
-  const lives = worldLayout().arenas.flatMap((a) => (a.house?.living ?? []).map((l) => ({ l, reach: l.kind === 'emit' ? (l.reach ?? EMIT_REACH) + (l.r ?? Math.hypot((l.to?.x ?? l.x) - l.x, (l.to?.z ?? l.z) - l.z) / 2) : Math.hypot(a.house!.rect.x1 - a.house!.rect.x0, a.house!.rect.z1 - a.house!.rect.z0) / 2 + NEAR, mesh: null as THREE.Mesh | null, owed: 0, last: -1 })));
-  for (const d of worldLayout().dungeons) for (const l of roomEmits(d.layout)) lives.push({ l, reach: (l.reach ?? EMIT_REACH) + (l.r ?? Math.hypot((l.to?.x ?? l.x) - l.x, (l.to?.z ?? l.z) - l.z) / 2), mesh: null, owed: 0, last: -1 }); // 2026-12-12: the air of the dungeons' rooms (world/roomAir.ts)
+  interface Life { l: Living; reach: number; mesh: THREE.Mesh | null; owed: number; last: number }
+  const lives: Life[] = [];
+  /** A source let go within its own reach; a sheet of water, a river or a spillway seen from `past` metres of its middle. */
+  const live = (l: Living, past: number): void => void lives.push({ l, reach: l.kind === 'emit' ? (l.reach ?? EMIT_REACH) + (l.r ?? Math.hypot((l.to?.x ?? l.x) - l.x, (l.to?.z ?? l.z) - l.z) / 2) : past, mesh: null, owed: 0, last: -1 });
+  for (const a of worldLayout().arenas) for (const l of a.house?.living ?? []) live(l, Math.hypot(a.house!.rect.x1 - a.house!.rect.x0, a.house!.rect.z1 - a.house!.rect.z0) / 2 + NEAR);
+  for (const d of worldLayout().dungeons) for (const l of roomEmits(d.layout)) live(l, NEAR); // 2026-12-12: the air of the dungeons' rooms (world/roomAir.ts)
+  const entered = new Set<string>();
+  /** What a realm's secrets and monuments breathe, and their pools, from the first time it is stood in (2026-12-25; world/scenePlan.ts, monumentPlan.ts). */
+  const enter = (region: string): void => {
+    if (entered.has(region)) return;
+    entered.add(region);
+    for (const s of [...scenesOf(region), ...monumentsOf(region)]) for (const l of s.living) live(l, NEAR);
+  };
   const ground = (x: number, z: number, fallback: number): number => particles.ground?.(x, z) ?? fallback;
   const rand = (lo: number, hi: number): number => lo + (hi - lo) * Math.random();
 
@@ -79,6 +92,7 @@ export function createCourtLife(scene: THREE.Scene, g: Game, particles: Particle
 
   return {
     update(camera, time, hidden) {
+      if (g.overworld?.region) enter(g.overworld.region);
       for (const c of lives) {
         const near = !hidden && Math.hypot(camera.x - c.l.x, camera.z - c.l.z) < c.reach;
         if (c.l.kind === 'river' || c.l.kind === 'pool') {

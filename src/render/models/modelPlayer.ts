@@ -61,8 +61,8 @@ export interface PlayInput {
 }
 
 export interface ModelPlayer {
-  /** The pose to draw now. `marker`, if given, hears each marker a clip passes (a foot's contact, a strike, a cry), and which clip that is. */
-  update(input: PlayInput, marker?: (name: string, clip: string) => void): Pose;
+  /** The pose to draw now. `marker`, if given, hears each marker a clip passes (a foot's contact, a strike, a cry), and which clip that is; `rest`, it is one of the loop it stands in, come round again and again. */
+  update(input: PlayInput, marker?: (name: string, clip: string, rest?: boolean) => void): Pose;
   /** A wound from `side`: its flinch begins. */
   hurt(side: HurtSide, time: number): void;
   /** An act of its own (`phase`, `howl`): its clip once through, laid over whatever plays; nothing if it has no such clip. `stage`: the phase
@@ -124,16 +124,18 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
   let key = '';
   let lastFrame = 0;
   let drawnAt = -Infinity;
+  let rested: { clip: ModelClip; frame: number } | null = null; // the loop it stood or flew in when last drawn, and how far it was: its sounds are heard from there on (2026-12-25)
   let cycle = 0; // the gaits' phase, in cycles of ground covered
   let turnCycle = 0;
   let wStep = 0; // how much of the turn's shuffle a blow's legs take as the move's track turns it
   let [wWalk, wRun, wTurn] = [0, 0, 0]; // (a start and a stop are whole at once and taken up by the blend below: a gait eased in over its first third of a second slid)
-  let flinch: { clip: ModelClip; at: number } | null = null;
+  let flinch: { clip: ModelClip; at: number; heard: number } | null = null; // (`heard`: the frame its markers are heard to)
   let acting: { clip: ModelClip; at: number; swapped: boolean; heard: number } | null = null; // (`swapped`: the phase's clips changed under it at its `swap` marker; `heard`: the frame its markers are heard to)
   let leaves = 0; // seconds the last act takes to have the whole body, and to give it back (`wholeSeconds`)
   // (`stoop`, a colossus's: the pose its head zone comes down to, docs/CREATURE_MODELS.md §8; by data, any model that has the loop)
   let bowed = 0; // how far down into it, 0..1
   let breathing = 0; // seconds of breath laid over a blow held back
+  let stooping = -1; // the frames since it began to come down: its stoop's sounds are counted from there, once, whatever its loop's clock says (2026-12-25)
   let said = 0; // the speak loop's own clock, run only while it is heard
   // the transition under way: each bone's difference off the new pose, about an axis, decaying
   const axes = new Float32Array(n * 3);
@@ -147,6 +149,11 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
 
   const passed = (c: ModelClip, a: number, b: number, hear: (name: string, clip: string) => void): void => {
     for (const name in c.markers) for (const f of c.markers[name]) if ((a < b && f > a && f <= b) || (a > b && (f > a || f <= b))) hear(name, c.name); // (a loop that wrapped passes what lies beyond its end and before its start)
+  };
+  /** The same of a loop gone round by turning, `from` and `to` in turns of it: the way it goes, or back (a body that turns to its right). */
+  const round = (c: ModelClip, from: number, to: number, hear: (name: string, clip: string) => void): void => {
+    const at = (x: number): number => (((x % 1) + 1) % 1) * c.frames;
+    passed(c, at(Math.min(from, to)), at(Math.max(from, to)), hear);
   };
 
   /** How long bone `b` takes over a transition: a blend, or its settle over a start or a stop if that is longer. */
@@ -190,7 +197,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
     state,
     hurt(side, time) {
       const c = clip(`hurt_${side}`);
-      if (c) flinch = { clip: c, at: time };
+      if (c) flinch = { clip: c, at: time, heard: -1 };
     },
     act(name, time, stage = shown) {
       const c = staged(own, name, stage);
@@ -238,9 +245,11 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
         else sampleClip(flying || idle, (time * MODEL_PLAY.idleRate + input.seed * 2.5) * 60, target);
         if (flying || risen) [wWalk, wRun, wTurn] = [0, 0, 0]; // (its wings carry it: no gait is laid over the beat; nor over what is still half under the ground)
         if (wTurn > 0.01 && turn && !flying) {
+          const wasTurned = turnCycle;
           turnCycle += input.turned / (turn.stride || 1);
           sampleClip(turn, (((turnCycle % 1) + 1) % 1) * turn.frames, mixed);
           mixPose(target, mixed, wTurn, target);
+          if (marker && wTurn > 0.5) round(turn, wasTurned, turnCycle, marker);
         }
         if (wWalk > 0.01) {
           const phase = ((cycle % 1) + 1) % 1;
@@ -255,9 +264,16 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
             passed(gait, (((was % 1) + 1) % 1) * gait.frames, phase * gait.frames, marker);
           }
         }
+        // What it does of itself where it stands or hangs in the air: heard while that is what is seen of it, and not a stride, a turn, a stoop or an act of all of it.
+        const loop = flying || idle;
+        const stands = !under && wWalk <= 0.5 && (flying || wTurn <= 0.5) && bowed <= 0.5;
+        const standsAt = ((time * MODEL_PLAY.idleRate + input.seed * 2.5) * 60) % loop.frames;
+        if (marker && stands && rested?.clip === loop && time - drawnAt <= MODEL_PLAY.stale) passed(loop, rested.frame, standsAt, flying ? marker : (name, clip) => marker(name, clip, true));
+        rested = stands ? { clip: loop, frame: standsAt } : null;
         state.clip = flying ? 'fly' : wWalk > 0.5 ? (wRun > 0.5 ? 'run' : 'walk') : wTurn > 0.5 ? 'turn' : 'idle';
         frame = cycle;
       } else {
+        rested = null;
         const c = (input.kind === 'death' ? clip('death') : of(input.move) ?? (input.kind === 'reaction' ? clip('stagger') : undefined)) ?? idle;
         now = `${input.kind}:${input.move}@${shown}`;
         frame = input.kind === 'attack' ? clipFrame(c, input.frame, input.frames, input.window) : (input.frame / Math.max(1, input.frames)) * c.frames;
@@ -278,7 +294,9 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
           const turning = Math.min(1, Math.abs(input.turned) / Math.max(dt, 1e-4) / MODEL_PLAY.turn);
           wStep += (turning - wStep) * Math.min(1, 10 * dt);
           if (wStep > 0.01) {
+            const wasTurned = turnCycle;
             turnCycle += input.turned / (turn.stride || 1);
+            if (marker && wStep > 0.5) round(turn, wasTurned, turnCycle, marker);
             sampleClip(idle, 0, from);
             sampleClip(turn, (((turnCycle % 1) + 1) % 1) * turn.frames, layer);
             layPose(target, from, layer, wStep, steps);
@@ -335,14 +353,19 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
         if (bowed > 0) {
           sampleClip(stoop, (time * 60) % stoop.frames, layer);
           mixPose(out, layer, bowed * bowed * (3 - 2 * bowed), out);
-        }
+          if (marker) passed(stoop, stooping, stooping + dt * 60, marker);
+          stooping += dt * 60;
+        } else stooping = -1;
       }
       if (flinch && input.kind !== 'death') { // a wound's flinch from its side, over whatever plays
         const age = time - flinch.at;
         if (age >= MODEL_PLAY.flinch) flinch = null;
         else {
+          const f = (age / MODEL_PLAY.flinch) * flinch.clip.frames;
+          if (marker && f > flinch.heard) passed(flinch.clip, flinch.heard, f, marker);
+          flinch.heard = f;
           sampleClip(flinch.clip, 0, from);
-          sampleClip(flinch.clip, (age / MODEL_PLAY.flinch) * flinch.clip.frames, layer);
+          sampleClip(flinch.clip, f, layer);
           layPose(out, from, layer, input.kind === 'reaction' ? 0.4 : 1);
         }
       }

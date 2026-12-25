@@ -92,6 +92,7 @@ describe('the ground the places shape', () => {
       const e = a.house!;
       const pads = e.under!(a.y).map((p) => (p.kind === 'shape' ? { fp: p.shape, level: p.level } : null)).filter((p) => p !== null);
       for (const p of e.props) {
+        if (p.set?.paves) continue; // (a square of the court's laid floor: each of its stones finds the ground by itself, and none is laid off its level: render/floors/lay.ts)
         const on = [...pads].reverse().find((q) => q!.fp.dist(p.x, p.z) < -0.4); // (the pad laid last that holds it: a causeway lies over the pool it crosses)
         if (!on) continue;
         if (p.set?.walk) expect(p.y + p.h, `${boss}: ${p.set?.id} walked over shows at its ground`).toBeGreaterThan(on.level - 0.05); // (2026-11-27: a piece walked over is sunk to the ankle, world/walkOver.ts)

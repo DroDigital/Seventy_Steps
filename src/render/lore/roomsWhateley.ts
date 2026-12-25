@@ -55,7 +55,7 @@ const upstairs: RoomOwnFn = (x) => {
     const v = j * 8.5;
     L.add('beam', bx(2 * L.half - 1.2, 0.32, 0.3, 0, beamY, v, OLD));
     for (const e of [-1, 1]) L.add('beam', bar([e * (L.half - 0.6), beamY - 1.6, v], [e * (L.half - 2.4), beamY, v], 0.2, 0.2, mul(OLD, 0.9)));
-    L.add('beam', bx(0.26, L.h - beamY - 0.16, 0.26, 0, (beamY + L.h) / 2 + 0.08, v, mul(OLD, 0.85))); // the king post up to the ridge
+    if (!x.raised) L.add('beam', bx(0.26, L.h - beamY - 0.16, 0.26, 0, (beamY + L.h) / 2 + 0.08, v, mul(OLD, 0.85))); // the king post up to the ridge
   }
   let k = 0; // the whippoorwills, waiting along them for a soul
   for (let j = -2; j <= 2; j++) {

@@ -185,12 +185,11 @@ def pack(points, tris, cuv, gutter, boost=None, columns=512):
 
 def lighter(points, tris, corner_uv, target_tris: int, seams=True, close=False):
     """A lighter level of detail of an unwrapped mesh, its UVs carried through the collapse (across the charts' seams too when `seams` is
-    False: a body so small its far levels are a few pixels, where a smear along a seam is never seen, but the seams leave nothing to collapse;
-    `close`: its loops closed first, mesh_close.py)."""
-    if not seams:  # collapsed as a bare mesh, each corner then given the page's uv where it lies on the finer one (Blender's collapse keeps every seam)
+    False: a body whose seams leave nothing to collapse; `close`: its loops closed first, mesh_close.py)."""
+    if not seams:  # collapsed as a bare mesh, each triangle then given its place on the page where it lies on the finer one (Blender's collapse keeps every seam)
         import mesh_close
         p2, t2 = mesh_close.collapse(points, tris, target_tris, close)  # (closed by voxels first if `close`, or if its loops stall the collapse)
-        return p2, t2, _uvs_from(points, tris, corner_uv, p2, t2)
+        return p2, t2, uvs_by_chart(points, tris, corner_uv, p2, t2)
     bpy = _bpy()
     obj = _object(points, tris)
     layer = obj.data.uv_layers.new(name='uv')
@@ -221,24 +220,10 @@ def _closest(q, a, b, c):
     return bary, np.linalg.norm(at - q, axis=1)
 
 
-def _uvs_from(points, tris, corner_uv, p2, t2):
-    """Each corner of the lighter mesh: the uv of the finer mesh where it lies, looked for a little inside its own triangle, so a corner
-    on a seam takes the chart its triangle mostly covers."""
-    a, b, c = points[tris[:, 0]], points[tris[:, 1]], points[tris[:, 2]]
-    out = np.zeros((len(t2), 3, 2))
-    for t, tri in enumerate(t2):
-        mid = p2[tri].mean(0)
-        for k in range(3):
-            q = 0.85 * p2[tri[k]] + 0.15 * mid
-            bary, dist = _closest(q, a, b, c)
-            i = int(dist.argmin())
-            out[t, k] = bary[i] @ corner_uv[i]
-    return out
-
-
 def uvs_by_chart(points, tris, corner_uv, p2, t2):
-    """As `_uvs_from`, but a triangle's three corners are all read from one chart, the one that most of it lies on: a body cut into many charts
-    (a robe in its panels) has far triangles that lie across a cut, and corners read from two charts draw all that is between them on the page."""
+    """Each corner of the lighter mesh: its uv where it lies on the finer one, a triangle's three all read from one chart, the one that most of it
+    lies on. A far triangle often lies across a cut, and corners each read from the chart it lay on drew all that is between those on the page: striped
+    plates on eighteen bodies from 14 m off (2026-12-25; far_pages.py mended the shipped files, tests/modelFarPages.test.ts holds them)."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
     _, at = np.unique(np.column_stack([tris.reshape(-1), np.round(corner_uv.reshape(-1, 2) * 1e5)]), axis=0, return_inverse=True)

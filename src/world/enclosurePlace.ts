@@ -11,6 +11,7 @@ import type { V3, XZ } from '../core/geom';
 import { HOUSE, type House } from '../data/arenaHouses';
 import { STAKE, type Enclosure, type EnclosureSite, type Living, type Seat, type Signal } from './enclosure';
 import { gatePiece } from './houseParts';
+import { courtPaving } from './courtPaving';
 import { makeCourt, type Court } from './placeKit';
 import { PLACES } from './places';
 import { polygonFootprint, type Pad } from './sitePads';
@@ -49,6 +50,7 @@ function straightFront(outline: Layout['outline'], ahead: number): [number, numb
 export function planPlace(h: House, boss: string, s: EnclosureSite): Enclosure {
   const court = makeCourt(s);
   const layout = PLACES[boss]!(court, h);
+  court.props.push(...courtPaving(court, boss));
   const f = s.front;
   const outline = straightFront(layout.outline, layout.ahead).map(([a, c]) => court.put(a, c));
   const edge = polygonFootprint(outline);

@@ -8,6 +8,7 @@ export const PORTAL = {
   heart: 1.95, // metres over the threshold: its middle, which it opens from
   wake: [2.5, 17] as readonly [number, number], // metres off at which it is wide awake, and at which it begins to stir
   ease: 1.1, // its waking and sleeping, per second
+  turn: { asleep: 0.1, awake: 0.16, flare: 1.4 }, // radians a second its arms go round the heart: asleep, so much more wide awake, and so much more for each of a flare
   reach: 90, // drawn this close to the eye
   ahead: 230, // its frame is built this near (render/gateFrameAhead.ts): well before it can be seen
   motes: 14, // a second, drawn in, wide awake

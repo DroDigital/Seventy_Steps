@@ -3,11 +3,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { FLAME_ATLAS, FLAME_CELLS, PUFF_CELLS } from '../src/data/flameAtlas';
 import { LIGHTS } from '../src/data/tuning';
 import { createFireLife } from '../src/render/fireLife';
-import { createFlames, flameAtlasTexture, FLAME_HUES, FLAME_MARK } from '../src/render/flames';
+import { createFlames, flameAtlasTexture, FLAME_HUES, FLAME_MARK, FORM_ORDER, paceOf } from '../src/render/flames';
 import type { ParticleSpec, Particles } from '../src/render/particles';
 import { PARTICLE_SHAPES } from '../src/render/particles';
 import { worldUniforms } from '../src/render/worldMaterial';
-import { createWorldLights, type LightSpot } from '../src/render/worldLights';
+import { createWorldLights, LIGHT_NERVES, type LightSpot } from '../src/render/worldLights';
 
 const atlas = (): Uint8Array => Uint8Array.from(atob(FLAME_ATLAS.data), (c) => c.charCodeAt(0));
 const cover = (x0: number, y0: number, w: number, h: number): number => {
@@ -147,6 +147,44 @@ describe('the flames of the world lights', () => {
     for (let i = 0; i < f.count; i++) {
       expect(a.getY(i)).toBeCloseTo(fire.y + f.base * fire.flame);
       if (i !== mid) expect(a.getW(i)).toBeLessThan(a.getW(mid));
+    }
+  });
+
+  // 2026-12-25 (reported: "the new fire flickers weirdly and doesn't flow natural"): the clock of a flame's pages is the world's times its pace, and the pace was read off a height that wavers. Ten minutes on, each picture was a page seconds away from the last.
+  it('burn at one pace for as long as they burn, however their height wavers', () => {
+    const eye = new THREE.Vector3(0, 1.5, 3);
+    const spots: LightSpot[] = [spot('torch', 0), spot('lamp', 2), { ...spot('fire', 4), flame: 1.6 }, { ...spot('fire', 7), stairs: 1 }, { ...spot('torch', 9), wicks: [[9, 1.5, 0], [9.2, 1.5, 0, 0.6]] }];
+    for (const madness of [0, 1]) {
+      LIGHT_NERVES.madness = madness;
+      const lights = createWorldLights();
+      lights.add(1, spots);
+      const [foot, axis, beat] = ['aFlame', 'aAxis', 'aBeat'].map((n) => lights.flames.geometry.getAttribute(n));
+      const seen = new Map<string, { paces: Set<number>; heights: number[] }>();
+      for (let t = 900; t < 906; t += 1 / 30) {
+        lights.update(eye, t, null);
+        for (let i = 0; i < (lights.flames.geometry as THREE.InstancedBufferGeometry).instanceCount; i++) {
+          const own = beat.getX(i).toFixed(5);
+          const f = seen.get(own) ?? { paces: new Set(), heights: [] };
+          f.paces.add(axis.getW(i));
+          f.heights.push(foot.getW(i));
+          seen.set(own, f);
+        }
+      }
+      LIGHT_NERVES.madness = 0;
+      expect(seen.size).toBe(1 + 1 + 2 * LIGHTS.flames.fire!.count + 2);
+      for (const [own, { paces, heights }] of seen) {
+        expect(paces.size, `the paces of flame ${own}`).toBe(1);
+        expect(Math.max(...heights) / Math.min(...heights), `flame ${own} wavers`).toBeGreaterThan(1.005);
+      }
+    }
+  });
+
+  it('burn the quicker the smaller they are when whole, and at their form\'s own pace where nobody said how tall that is', () => {
+    expect(paceOf('torch', 0.3)).toBeGreaterThan(paceOf('torch', 0.6));
+    expect(paceOf('hearth', 1.1)).toBeCloseTo(1, 5);
+    for (const form of FORM_ORDER) {
+      expect(paceOf(form)).toBe(1);
+      for (const full of [0, 0.05, 1, 40]) expect(paceOf(form, full) >= 0.75 && paceOf(form, full) <= 1.6, `${form} ${full} m`).toBe(true);
     }
   });
 

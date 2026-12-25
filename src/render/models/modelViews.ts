@@ -149,10 +149,13 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
   const at = { x: 0, y: 0, z: 0 };
   const heard: string[] = []; // the markers the body being drawn has just passed
   const heardIn: string[] = []; // and the clip each of them is of
-  const hear = (name: string, clip: string): void => {
+  const resting = new Set<string>(); // and those of them that are of the loop it stands in
+  const hear = (name: string, clip: string, rest = false): void => {
+    if (!heard.length) resting.clear();
     stats.markers++;
     heardIn[heard.length] = clip;
     heard.push(name);
+    if (rest) resting.add(name);
   };
 
   g.events.on('Hit', (e) => {
@@ -438,7 +441,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       if (!__DEMO__) batch.fur?.(row, lod, body.fur ??= createFurState(model.bones.length), s.wp, dt, scale);
       MODEL_STEPS.own.add(d.id);
       if (kind === 'carried') layContacts(model, heard, mats, { id: d.id, yaw: place.yaw, scale, time }); // a hand, a hoof or a foot come down: its print, its dust, its ring on the water and its sound are there (modelSteps.ts)
-      layMarks(model, heard, mats, { id: d.id, yaw: place.yaw, scale, time, clips: heardIn }, blood); // its own sounds and its blood, wherever its clips mark them (modelMarks.ts)
+      layMarks(model, heard, mats, { id: d.id, yaw: place.yaw, scale, time, clips: heardIn }, blood, resting); // its own sounds and its blood, wherever its clips mark them (modelMarks.ts)
       heard.length = 0;
       body.head = headOf(model, mats, body.head); // where the rain breaks on it (render/bodyWeather.ts)
       body.gaze = gazeOf(model, mats, body.gaze); // where a gaze that is bent on the investigator comes from (render/stoneGaze.ts)

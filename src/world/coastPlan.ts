@@ -39,7 +39,6 @@ export function coastPlan(cx: number, cz: number): CoastPlan | null {
   if (LANDLESS.has(realm.id)) return plan;
   const rng = createRng(chunkKey(cx, cz) * 5099 + 61);
   const s = WORLD.chunk;
-  const pads = worldLayout().chunk(cx, cz).pads;
   const others: Prop[] = []; // what the realm's own plan stands here (a pier), and what stands just across the border
   const kept: (XZ & { r: number })[] = []; // ...and the ground a secret by the sea has: its heart, what lies in it, and where its guard stands
   for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
@@ -47,6 +46,7 @@ export function coastPlan(cx: number, cz: number): CoastPlan | null {
     others.push(...(plan.props.get(key) ?? []));
     kept.push(...(plan.spawns.get(key) ?? []).map((p) => ({ ...p.at, r: 0.7 })));
   }
+  const pads = worldLayout().chunk(cx, cz).pads; // (once the realm is planned: a secret on its cliff lays its own ground)
   for (const p of regionPlan(realm).pois) if (Math.abs(p.x - (cx + 0.5) * s) < s && Math.abs(p.z - (cz + 0.5) * s) < s) kept.push({ x: p.x, z: p.z, r: 2 }, ...[p.chest, p.flask, p.keep].flatMap((q) => (q ? [{ ...q, r: 1.6 }] : [])));
   const spread = (p: Prop): number => Math.max(p.w, p.d, colliderReach(p));
   const clear = (x: number, z: number, room: number): boolean =>

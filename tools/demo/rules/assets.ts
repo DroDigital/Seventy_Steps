@@ -13,6 +13,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/render/boats/builtModels.ts', decl: 'BUILT', shape: 'properties', keep: models }, // (those built in code under a kit's name)
   ...modelFiles.map((f): PruneRule => ({ file: `src/data/models/${f}.ts`, decl: modelDecl[f]!, shape: 'properties', keep: models })),
   { file: 'src/data/models/solidsFill.ts', decl: 'SOLIDS_FILL', shape: 'properties', keep: models, mustRemove: false }, // (2026-12-14: the boxes read from a model's faces)
+  { file: 'src/data/sceneKits.ts', decl: 'SCENE_SOLIDS', shape: 'properties', keep: models, mustRemove: false }, // (2026-12-25: what a model is solid in where a secret's scene stands it)
   { file: 'src/data/models/index.ts', decl: 'ENCLOSURE_MODELS', shape: 'elements', by: 'self', keep: models, mustRemove: false },
   // the investigator's clips and parts: the weapons the demo keeps (a move of another weapon is `axe.guard`)
   { file: 'src/data/player/playerClips.ts', decl: 'PLAYER_CLIPS', shape: 'properties', keep: weaponsOrOther() },

@@ -47,7 +47,7 @@ export function streaming(vel: V3): [number, number, number] {
   return [x / len, y / len, z / len];
 }
 
-/** A flame of a burning thing in flight, begun at `at` and streaming `axis`, `height` metres long, `own` a number of its own (0..1): in the next picture. */
+/** A flame of a burning thing in flight, begun at `at` and streaming `axis`, `height` metres long (the same for as long as it flies), `own` a number of its own (0..1): in the next picture. */
 export function stream(at: V3, axis: readonly [number, number, number], height: number, hue: FlameHue, own: number, wide = 1, form: FlameForm = 'torch'): void {
-  standFire(at.x, at.y, at.z, height, { hue, own, gain: 1.1, axis, wide, form });
+  standFire(at.x, at.y, at.z, height, { hue, own, gain: 1.1, axis, wide, form, full: height });
 }

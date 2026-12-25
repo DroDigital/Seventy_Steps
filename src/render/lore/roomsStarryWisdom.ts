@@ -163,7 +163,8 @@ const steeple: RoomOwnFn = (x) => {
   fallenChair(p, 2.2, 17.4);
   ladder(p, 'u-', 6);
   lillibridge(p, -p.inner + 2.4, 8.6);
-  spireWell(p, 5.5, 3.45);
+  if (x.raised) p.put('trim', bx(0.1, p.h - 4.6, 0.1, 0, 4.6, 3.45, [0.18, 0.17, 0.18])); // the iron the bell hangs by, drawn up into the spire (render/vaults/hang.ts)
+  else spireWell(p, 5.5, 3.45);
   cobwebs(p, 30, 3.4);
   const heads: [number, number][] = [six[2]!, [0, p.inner - 0.6], six[3]!]; // "titanic ropes of cobweb" from the head of each image to the next, sagging over the chairs, and up to the spire's rafters
   const ring: [number, number][] = [six[0]!, six[1]!, ...heads, six[4]!, six[5]!];

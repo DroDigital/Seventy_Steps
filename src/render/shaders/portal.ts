@@ -37,6 +37,7 @@ void main() {
 
 export const PORTAL_FRAG = /* glsl */ `
 uniform float uTime;
+uniform float uTurn; // radians its arms have gone round (render/portalViews.ts adds them up: they go the faster the wider it is awake)
 uniform float uWake; // 0 asleep .. 1 wide awake
 uniform float uFlare; // stepping in (0 .. 1.4), or just come through
 uniform float uBurst; // 0 .. 1: a ring running out from the heart as one comes through (0: none)
@@ -120,7 +121,7 @@ void main() {
   slope += out2 * ring * 0.6;
 
   // The veil's own mist, in arms about the heart: it turns, and folds into itself as it goes.
-  float turn = 1.5 / (r + 0.55) + uTime * (0.10 + 0.16 * uWake + 1.4 * stress);
+  float turn = 1.5 / (r + 0.55) + uTurn;
   mat2 whirl = mat2(cos(turn), sin(turn), -sin(turn), cos(turn));
   vec2 q = whirl * heart;
   vec2 fold = vec2(fbm3(q * 1.1 + uTime * 0.05), fbm3(q * 1.1 + 7.3 - uTime * 0.06));

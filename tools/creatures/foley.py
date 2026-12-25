@@ -5,9 +5,10 @@ of marker are laid on a clip as the game plays it, by build.py, reclip.py and, o
   - `land<k>_<bone>`: a mass comes down here. Found, not written: a frame on which what was sinking is stopped at the ground, the bone it
     comes down on, and how hard, `k` in tenths of the speed a body of its size falls at (1..9: `landings`). render/landings.ts answers it
     with the thump, the shake, the dust and what the ground throws up, in that place.
-  - `snd_<name>`: a sound of the body's own (src/data/creatureFoley.ts), as TABLE below says for the clips whose module marks none.
+  - `snd_<name>`: a sound of the body's own (src/data/creatureFoley.ts), as TABLE below says for the clips whose module marks none; and
+    `snd_flap` at each stroke of the wings of a winged creature that is no great body (wingbeats.py), which has no landings marked.
 
-    python3 -I tools/creatures/foley.py [ids] [--write]     what each great body's clips mark; --write: into the shipped files (their bytes
+    python3 -I tools/creatures/foley.py [ids] [--write]     what each great or winged body's clips mark; --write: into the shipped files (their bytes
                                                             are not touched, only the clips' markers, so nothing need be measured again)
 """
 
@@ -26,6 +27,7 @@ import numpy as np  # noqa: E402
 import capfit  # noqa: E402
 import s7m  # noqa: E402
 import weigh  # noqa: E402
+import wingbeats  # noqa: E402
 from foley_table import TABLE  # noqa: E402
 
 SPAN = 4  # frames either side of a landing its speed is read over
@@ -172,18 +174,26 @@ def when(word, clip, at):
     return int(np.clip(f, 1, n - 2))
 
 
+def heard(body):
+    """Whether this marks a body's clips: a great one's, and a winged one's of any size."""
+    return body.height >= weigh.W['great'] or body.name in wingbeats.WINGS
+
+
 def marks(body, c):
     """The markers a clip is to carry besides its module's own: its landings and its sounds."""
     base = c['name'].split('@')[0]
     move = body.played.get(base)
     at = weigh.strike(move) if move else None
+    own = {k for k in c['markers'] if k.startswith('snd_')} - set(c.get('laid', ()))
+    if body.name in wingbeats.WINGS:
+        flaps = [] if own else wingbeats.flaps(body, c, at)
+        return {'snd_flap': flaps} if flaps else {}
     points = body.points(c)
     out = {}
     if not c['loop']:
         for f, bone, k in landings(body, c['name'], points, move):
             out.setdefault(f'land{k}_{bone}', []).append(f)
     rows = TABLE.get(body.name, {})
-    own = {k for k in c['markers'] if k.startswith('snd_')} - set(c.get('laid', ()))
     for name, times in rows.get(c['name'], rows.get(base, {})).items():
         if name == 'beats':
             for f in beats(body, points, c['loop']):
@@ -204,7 +214,7 @@ def marked(name, meta, blob, clips):
         return clips
     data = bytes(blob.bytes() if hasattr(blob, 'bytes') else blob)
     body = weigh.Body(name, meta, data, s7m.lod(meta, data, 0))
-    if body.height < weigh.W['great']:
+    if not heard(body):
         return clips
     out, meta['foley'] = [], {**meta.get('foley', {})}
     for c in clips:
@@ -221,7 +231,7 @@ def lay(name):
     if not meta['lods']:
         return None
     body = weigh.Body(name, meta, blob, s7m.lod(meta, blob, 0))
-    if body.height < weigh.W['great']:
+    if not heard(body):
         return None
     laid = meta.get('foley', {})  # (what this laid before, to be laid anew)
     meta['foley'] = {}
@@ -249,7 +259,7 @@ def told(name):
     if not weigh.shipped_at(name)[0]['lods']:  # (a form drawn of ribbons and light, with no body to come down)
         return []
     body = weigh.Body(name)
-    if not body.great:
+    if not body.great and body.name not in wingbeats.WINGS:
         return []
     out = [f'{name} ({body.height:.1f} m)']
     for clip in body.meta['clips']:

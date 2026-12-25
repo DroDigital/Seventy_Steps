@@ -22,11 +22,14 @@ import { pylon, sphinx, ziggurat } from './setShapesMonument';
 import { hexped, slab, trilith } from './setShapesStone';
 import { cleft, priest, vent } from './setShapesDream';
 import { towerHorn, towerRound, towerSpire, towerSquare } from './setShapesTower';
+import { paving } from './floors/lay';
 import { LORE_SHAPES } from './lore/index';
+import { SCENE_SHAPES } from './scenes/index';
 import type { Rgb } from './palette';
 import { workGalley, workMole, workPier, workPile, workSkiff } from './pierShapes';
 import type { Piece } from './propShapes';
-import { workBell, workClock, workColossus, workFrame, workGallows, workGem, workGnomon, workHorn, workRing, workSails, workWheel } from './workShapesFigures';
+import { workColossus } from './workShapesColossi';
+import { workBell, workClock, workFrame, workGallows, workGem, workGnomon, workHorn, workRing, workSails, workWheel } from './workShapesFigures';
 import { workBelfry, workCap, workColumn, workDome, workDrum, workLighthouse, workStar, workTwist } from './workShapesTowers';
 import { workArchSpan, workFloor, workGable, workLintel, workRoof, workStair, workWall } from './workShapesWalls';
 
@@ -40,6 +43,7 @@ const KITS: Readonly<Record<string, (p: Prop, c: Rgb) => Piece[]>> = {
   totem, skull_pole: skullPole, horn_tree: hornTree,
   pylon, sphinx, trilith, ziggurat, slab, hexped, idol, pipes, banner, meteor,
   cleft, priest, vent, // round 122: the Cavern of Flame's flame and its priests' effigies; round 123: the fissures fire breaks out of
+  ...(__DEMO__ ? {} : { court_paving: paving }), // 2026-12-25: a court's floor, a stone at a time
   bones_laid: bonesLaid, // 2026-12-22: the dead where they fell
   bookcase, bookcase_low: bookcaseLow, bookshelf, bookpile, // round 79: a reading room's furniture
   ...(__DEMO__ ? {} : { petrified, tyog: petrified, trapdoor }), // 2026-12-22: the crypt on Yaddith-Gho's, which the demo has not
@@ -53,6 +57,7 @@ const KITS: Readonly<Record<string, (p: Prop, c: Rgb) => Piece[]>> = {
   work_colossus: workColossus, work_ring: workRing, work_frame: workFrame, work_horn: workHorn, work_gnomon: workGnomon, work_sails: workSails, work_gallows: workGallows, work_bell: workBell, work_clock: workClock, work_gem: workGem, work_wheel: workWheel,
   work_pier: workPier, work_pile: workPile, work_mole: workMole, work_skiff: workSkiff, work_galley: workGalley, // the harbours' (world/piers.ts)
   ...LORE_SHAPES, // 2026-12-12: the lore pass's own (render/lore/shapes*.ts)
+  ...SCENE_SHAPES, // 2026-12-25: the secrets' scenes' (render/scenes/)
 };
 
 /** Fit a wall's render geometry to the planes shared with its neighbours. */

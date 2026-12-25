@@ -88,7 +88,7 @@ export function createPoolFire(g: Game, particles: Particles, burnt: BurntGround
       const now = flameNow(f, age, left);
       if (now.height < 0.05) continue;
       share += now.height / f.height;
-      standFire(p.x + f.x, p.y + f.y - 0.02, p.z + f.z, now.height, { hue, form: f.form, own: f.own, gain: now.gain });
+      standFire(p.x + f.x, p.y + f.y - 0.02, p.z + f.z, now.height, { hue, form: f.form, full: f.height, own: f.own, gain: now.gain });
     }
     share /= pool.flames.length;
     if (!rock) burnt.burn(id, p, radius * FLASK.burnt.reach, 0.25 + 0.75 * Math.min(1, age / FLASK.pool.runs), Math.min(1, share * 1.3), time, { hue, seconds: FLASK.burnt.seconds, cools: FLASK.burnt.cools });

@@ -72,7 +72,7 @@ function wallShowing(d: Dungeon, face: { tag: string; n: THREE.Vector3 }, o: THR
 }
 
 export function auditOutside(d: Dungeon): Outside[] {
-  const seen = dungeonFaces(d);
+  const seen = dungeonFaces(d).filter((f) => f.only !== 'within'); // (a boss hall's raised roof is not drawn from without: 2026-12-25)
   const hill = hillOf(d.layout);
   if (hill) for (const [mat, geos] of hillWorks(d.layout, hill).groups) for (const g of geos) for (const f of faces(g, `${mat}:works@shell#-`, 'stone')) seen.push(f); // (2026-12-23: what is built at its way in stands before the wall beside it)
   const grid = new FaceGrid(seen);
