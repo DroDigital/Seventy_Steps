@@ -33,7 +33,6 @@ describe('the matter of the new attacks (round 70)', () => {
     expect(Math.max(...stone) - Math.min(...stone)).toBeLessThan(0.08);
     expect(FALLEN.stone![0]).toBeGreaterThan(FALLEN.rubble![0]);
     for (const k of LOOKS) if (k !== 'rubble' && k !== 'stone') expect(FALLEN[k], k).toBeUndefined();
-    expect(MATTER.stone.dull).toBe(true);
   });
 
   it('gives the two clouds colours of their own', () => {

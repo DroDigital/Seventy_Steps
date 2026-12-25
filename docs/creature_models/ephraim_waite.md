@@ -152,10 +152,10 @@ blow is open (check.py). No number changed but those the decision named (the sto
 | `ephraim_storm` (97 f, marks at 39) | (the marks) | her right hand raised over her head and worked, the fingers crooking; thrown down at the marks on 38 as the lightning comes in at the windows | no hit sphere |
 | `ephraim_hold` (92 f, hit 36..42, reach 1.4) | `palmR`, `knuckleR` | she steps in on her left foot and lays her right hand on the shoulder, leaning after it and turning with it across to her left; held; let go | 2 cm inside (15 allowed): her hand on the shoulder at the sphere's near side |
 | `ephraim_knock` (45 f, hit 33..39) | `knuckleR` | the first knock: the right fist drawn back by her ear and struck forward | on the surface |
-| `ephraim_knock_2` (32 f, hit 18..24) | `knuckleL` | the second, the left fist | 1 cm outside |
-| `ephraim_knock_3` (48 f, hit 18..24) | `knuckleR` | the third, the right; then the pause (10 frames held) | 1 cm outside |
+| `ephraim_knock_2` (37 f, hit 23..29) | `knuckleL` | the second, the left fist | 1 cm outside |
+| `ephraim_knock_3` (53 f, hit 23..29) | `knuckleR` | the third, the right; then the pause (10 frames held) | 1 cm outside |
 | `ephraim_knock_4` (38 f, hit 24..30, reach 1.5) | `nailsL`, `palmL` | the nails: the left hand opened and raked down and across, low, her weight leaning after them | 2 cm outside (15 allowed): the low rake's nails at the sphere's near side |
-| `ephraim_knock_5` (82 f, hit 26..31, reach 1.5, low) | `nailsR`, `palmR` | the second rake, the right, lower and harder, her weight after it | 5 cm inside |
+| `ephraim_knock_5` (88 f, hit 32..37, reach 1.5, low) | `nailsR`, `palmR` | the second rake, the right, lower and harder, her weight after it | 5 cm inside |
 | `ephraim_drawn` (77 f) | her right hand | the motions of her right hand, circling before her, the eyes fixed | no hit sphere |
 | `ephraim_drawn_out` (71 f, hit 10..16, round her, 3.4 m) | `chest`, `palmL`, `palmR` | the shudder through her body: the hands gathered to her chest and flung out | 2.79 m inside |
 
@@ -276,3 +276,11 @@ the near hand passes in front of her mouth.
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## The rebalance (2026-12-25)
+
+The second and the third knock and the last rake come 5, 5 and 6 frames later (docs/REBALANCE.md): each had come before a roll out of the
+one ahead of it was over. Her hand is up already when a link begins, so with the longer wind-up she stood still under it. She gathers
+herself now in all four (`ephraim_waite_knock.py`, `deep`): the hand goes back over the shoulder, the trunk winds away and leans over
+her heels, the knees give, and it all goes out of her through the eight frames before the blow. Made with `reclip.py`; no part touches
+another by more than 0.9 cm.

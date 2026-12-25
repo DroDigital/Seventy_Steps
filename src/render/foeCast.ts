@@ -1,18 +1,19 @@
 /**
- * What a caster does, drawn quietly (round 90, render only; data/foeTuning.ts `FOE_FX`): a few motes drawn in over its wind-up (`GATHER`
- * frames before the frame it looses what it winds toward, `windup.ts`), a small mark at the muzzle as a bolt leaves, a faint smear every few
- * frames along its flight, the mark and a few specks where it lands, a mark at each end of a beam, and a few rising motes where
- * something is summoned, two swirls for a teleport, an eye and a few motes for a gaze and a few motes thrown up by a roar's front. No scar, no
- * flash: the horrors' machinery (`attackFx.ts`) is not used here, and a bolt's landing keeps the small, short light every foe's has (round 87, `fxKit.glow`, laid by `attackFx.ts`).
+ * What an ordinary caster does, drawn quietly (round 90, render only; data/foeTuning.ts `FOE_FX`): a few motes drawn in over its wind-up
+ * (`GATHER` frames before the frame it looses what it winds toward, `windup.ts`), a mark at each end of a beam, two swirls for a teleport, an
+ * eye and a few motes for a gaze, a few motes thrown up by a roar's front and its breath out of its mouth, a grain of grit thrown up by the
+ * front of its heel's wave. No scar, no flash. A bolt is render/shotFx.ts', what it calls up render/callFx.ts'.
  */
 
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
+import { FOE_BODY } from '../data/foeTrails';
 import { FOE_FX } from '../data/fxTuning';
 import type { MoveDef } from '../data/moves';
 import type { Actor } from '../systems/components';
 import { partsOf } from './blowKit';
 import type { FoeCtx, Track } from './foeCtx';
+import { ELEMENTS } from './fxKit';
 import type { PointOf } from './gazes';
 import { GATHER, releaseFrame } from './windup';
 
@@ -23,49 +24,32 @@ const unit = (v: { x: number; z: number }): { x: number; z: number } => {
 };
 
 export interface Casts {
-  /** A bolt leaves its caster. */
-  loosed(e: { owner: Entity; at: V3; vel: V3; fire: boolean }): void;
-  /** A bolt's end. */
-  landed(e: { owner: Entity; at: V3; vel: V3; on: 'body' | 'ground' | 'wall' | 'spent'; radius: number; fire: boolean }): void;
   /** A beam from `from` to `to`. */
   shot(e: { shooter: Entity; from: V3; to: V3 }): void;
-  summoned(e: { entity: Entity; by: Entity }): void;
   teleported(e: { entity: Entity; from: V3; to: V3 }): void;
   gazed(e: { by: Entity }): void;
   /** A marked spot bursts: one mark on the ground and a few specks thrown up. */
   erupted(e: { at: V3; radius: number; by: Entity }): void;
   /** While a caster winds up, builds a gaze or roars: what is due this frame of its move. */
   winding(id: Entity, a: Actor, def: MoveDef, st: Track): void;
-  /** Each frame: a faint smear behind every bolt in flight that is due one. */
-  trails(alpha: number): void;
+  /** Each frame: what the fronts of their waves throw up. */
+  fronts(alpha: number): void;
 }
 
-/** `mouth`: where a body drawn as its model has the point its beams leave by (data/beamStyles.ts `BEAM_FROM`); any other's leave its axis. */
-export function createCasts(c: FoeCtx, mouth: PointOf = () => undefined): Casts {
+/**
+ * Where a body drawn as its model has the point its beams leave by (`mouth`: data/beamStyles.ts `BEAM_FROM`), its eyes, and the hand or
+ * mouth that looses what its move looses (`source`: render/models/modelStrikers.ts); any other's leave its axis.
+ */
+export interface CastPoints { mouth?: PointOf; eyes?: PointOf; source?: PointOf }
+
+export function createCasts(c: FoeCtx, from: CastPoints = {}): Casts {
+  const none: PointOf = () => undefined;
+  const [mouth, eyes, source] = [from.mouth ?? none, from.eyes ?? none, from.source ?? none];
   const { g, kit } = c;
   const ecs = g.ecs.c;
-  const lastTrail = new Map<Entity, number>(); // the step each bolt last left a smear in
-  let muzzled = { owner: -1, frame: -1 }; // a volley of bolts leaves under one mark
+  let pictures = 0;
 
   return {
-    loosed({ owner, at, vel, fire }) {
-      const s = c.style(owner);
-      if (!s || fire || !c.near(at) || (muzzled.owner === owner && muzzled.frame === g.frame)) return;
-      muzzled = { owner, frame: g.frame };
-      if (c.ask(owner, 'mark', 1)) kit.mark(s.blow, s.blow.mark, { at, dir: unit(vel), size: s.scale * FOE_FX.bolt.muzzle, parts: 1, who: s.who, floor: g.world.ground(at.x, at.z) });
-    },
-
-    landed({ owner, at, vel, on, radius, fire }) {
-      const s = c.style(owner);
-      if (!s || fire || on === 'spent' || !c.near(at)) return;
-      const L = FOE_FX.bolt.land;
-      const dir = unit(vel);
-      const parts = c.ask(owner, 'mark', Math.min(L.marks, partsOf(s.blow.mark)));
-      if (parts) kit.mark(s.blow, s.blow.mark, { at, dir, size: s.scale * L.size * (1 + radius), parts, who: s.who, floor: g.world.ground(at.x, at.z) });
-      const n = c.ask(owner, 'speck', L.specks);
-      if (n) kit.specks(s.blow, at, n, { x: -dir.x, z: -dir.z });
-    },
-
     shot({ shooter, from, to }) {
       const s = c.style(shooter);
       if (!s || !c.near(from)) return;
@@ -77,21 +61,6 @@ export function createCasts(c: FoeCtx, mouth: PointOf = () => undefined): Casts 
       if (got >= 2) kit.mark(s.blow, s.blow.mark, { at: to, dir, size, parts: B.marks, who: s.who, floor: g.world.ground(to.x, to.z) });
       const n = c.ask(shooter, 'speck', B.specks);
       if (n) kit.specks(s.blow, to, n, { x: -dir.x, z: -dir.z });
-    },
-
-    summoned({ entity, by }) {
-      const s = c.style(by);
-      const p = ecs.transform.get(entity)?.pos;
-      if (!s || !p || !c.near(p) || !c.ask(by, 'mark', 1)) return;
-      const U = FOE_FX.summon;
-      const r = U.radius + (ecs.body.get(entity)?.radius ?? 0.5) * U.perRadius;
-      const floor = g.world.ground(p.x, p.z);
-      const n = c.ask(by, 'mote', U.motes);
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * tau + kit.pen.rng() * 0.6;
-        const d = r * (0.55 + 0.35 * kit.pen.rng());
-        kit.riser(s.blow, { x: p.x + Math.cos(a) * d, y: floor + 0.1, z: p.z + Math.sin(a) * d }, U.rise[0] + (U.rise[1] - U.rise[0]) * kit.pen.rng(), 0.9 + 0.5 * kit.pen.rng(), FOE_FX.gather.size);
-      }
     },
 
     teleported({ entity, from, to }) {
@@ -110,7 +79,7 @@ export function createCasts(c: FoeCtx, mouth: PointOf = () => undefined): Casts 
     erupted({ at, radius, by }) {
       const s = c.style(by);
       if (!s || !c.near(at)) return;
-      const L = FOE_FX.bolt.land;
+      const L = FOE_FX.erupts;
       const floor = g.world.ground(at.x, at.z);
       const parts = c.ask(by, 'mark', Math.min(L.marks, partsOf(s.blow.mark)));
       if (parts) kit.mark(s.blow, s.blow.mark, { at: { x: at.x, y: floor, z: at.z }, dir: { x: 0, z: 1 }, size: s.scale * L.size * (1 + radius), parts, who: s.who, floor });
@@ -120,7 +89,7 @@ export function createCasts(c: FoeCtx, mouth: PointOf = () => undefined): Casts 
 
     gazed({ by }) {
       const s = c.style(by);
-      const eye = c.bodyAt(by, 0.95);
+      const eye = eyes(by) ?? c.bodyAt(by, 0.95);
       const to = c.bodyAt(g.player.id, 0.8);
       if (!s || !eye || !to || !c.near(eye)) return;
       const G = FOE_FX.gaze;
@@ -136,7 +105,8 @@ export function createCasts(c: FoeCtx, mouth: PointOf = () => undefined): Casts 
 
     winding(id, a, def, st) {
       const s = c.style(id);
-      const body = s && ((def.shot && mouth(id)) || c.bodyAt(id, 0.8));
+      const lips = source(id);
+      const body = s && ((def.shot && mouth(id)) || lips || c.bodyAt(id, 0.8));
       if (!s || !body) return;
       const f = a.frame;
       const rel = releaseFrame(def);
@@ -158,7 +128,7 @@ export function createCasts(c: FoeCtx, mouth: PointOf = () => undefined): Casts 
       if (ef?.kind === 'gaze' && f >= ef.window[0] && f < ef.window[1] && g.reality.gaze > 0) { // a gaze while it builds: a mote now and then along the look
         const idx = Math.floor((f - ef.window[0]) / FOE_FX.gaze.every);
         const head = c.bodyAt(g.player.id, 1);
-        const eye = c.bodyAt(id, 0.95);
+        const eye = eyes(id) ?? c.bodyAt(id, 0.95);
         if (idx > st.gaze && head && eye) {
           st.gaze = idx;
           if (c.ask(id, 'mote', 1)) {
@@ -178,28 +148,36 @@ export function createCasts(c: FoeCtx, mouth: PointOf = () => undefined): Casts 
           if (c.ask(id, 'mote', 1)) {
             const ang = kit.pen.rng() * tau;
             const r = s.radius + t * sa.range;
-            const x = body.x + Math.cos(ang) * r;
-            const z = body.z + Math.sin(ang) * r;
+            const p = ecs.transform.get(id)?.pos ?? body;
+            const x = p.x + Math.cos(ang) * r;
+            const z = p.z + Math.sin(ang) * r;
             kit.riser(s.blow, { x, y: g.world.ground(x, z) + 0.15, z }, P.rise[0] + (P.rise[1] - P.rise[0]) * kit.pen.rng(), 0.5 + 0.2 * kit.pen.rng(), P.size);
+          }
+          if (lips && c.ask(id, 'mote', 1)) { // and its breath, out of the mouth that gives it
+            const B = FOE_BODY.breath;
+            const yaw = (ecs.transform.get(id)?.yaw ?? 0) + (kit.pen.rng() - 0.5) * 0.7;
+            const far = B.reach * (0.7 + 0.6 * kit.pen.rng());
+            kit.mote(s.blow, lips, { x: lips.x + Math.sin(yaw) * far, y: lips.y + (kit.pen.rng() - 0.3) * 0.4, z: lips.z + Math.cos(yaw) * far }, B.life, B.size);
           }
         }
       }
     },
 
-    trails(alpha) {
-      const B = FOE_FX.bolt;
-      if (lastTrail.size > 64) for (const e of lastTrail.keys()) if (!ecs.bolt.has(e)) lastTrail.delete(e);
-      for (const [e, b] of ecs.bolt) {
-        if (b.pool?.fire) continue;
-        const last = lastTrail.get(e);
-        if (last !== undefined && g.frame - last < B.trailEvery) continue;
-        const s = c.style(b.owner);
-        if (!s) continue;
-        lastTrail.set(e, g.frame); // (a trail asked for and refused is not asked again before its turn)
-        const p = ecs.transform.get(e)!;
-        const at = { x: p.prev.x + (p.pos.x - p.prev.x) * alpha, y: p.prev.y + (p.pos.y - p.prev.y) * alpha, z: p.prev.z + (p.pos.z - p.prev.z) * alpha };
-        if (!c.near(at) || !c.ask(b.owner, 'trail', 1)) continue;
-        kit.trace(s.blow, at, { x: -b.vel.x * B.trail.back, y: -b.vel.y * B.trail.back, z: -b.vel.z * B.trail.back }, B.trail.size * (0.7 + b.radius), B.trail.life, B.trail.alpha);
+    fronts(alpha) {
+      const F = FOE_FX.front;
+      if (pictures++ % F.every) return;
+      for (const [e, w] of ecs.wave) {
+        const s = w.lane ? undefined : c.style(w.owner); // (a ridge of earth is its own: ridgeView.ts)
+        const p = s && ecs.transform.get(e)?.pos;
+        if (!p) continue;
+        const a = Math.random() * tau;
+        const [r, out] = [w.r + w.speed * alpha, { x: Math.cos(a), z: Math.sin(a) }];
+        const at = { x: p.x + out.x * r, z: p.z + out.z * r };
+        const y = g.world.ground(at.x, at.z); // on the ground it runs over, not at the height of where it began
+        if (!c.near({ ...at, y }, F.seen)) continue;
+        const chunk = ELEMENTS[s.look.motif].chunk;
+        const [vy, turn] = [F.up[0] + (F.up[1] - F.up[0]) * Math.random(), 8 * (2 * Math.random() - 1)];
+        c.fx.spawn({ x: at.x, y: y + 0.2, z: at.z, vx: out.x * F.out, vy, vz: out.z * F.out, life: F.life, size: F.size + w.width * 0.1, grow: chunk === 'shard' ? 1 : 2, color: s.look.line, shape: chunk, gravity: 6, alpha: 0.7, drag: 2, spin: turn });
       }
     },
   };

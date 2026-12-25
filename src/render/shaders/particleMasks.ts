@@ -2,9 +2,9 @@
  * The particles' shapes (render/particles.ts), as GLSL: `float mask(vec2 q, int shape, float thick)`, q in -1..1 across the sprite, its coverage 0..1
  * (the batch dithers it, so a thin or dim shape is a sparser one, never a blur). `shapeDefines` gives each name of PARTICLE_SHAPES its index as
  * `SH_<NAME>`, so no number here can drift from the list. Round 51 drew the first thirteen, round 79 the puff (a free smoke sprite of
- * data/flameAtlas.ts); round 90 (the quiet blows, data/foeBlows.ts) the crescent, lash, cross, dash and arc, drawn here, and the 'mark' and 'trace'
- * that take one of the masks of data/markAtlas.ts (`uMarks`, one row of N cells; `thick` chooses it). Local +x of the aligned shapes (streak,
- * crescent, lash, dash, trace) is the way the particle flies, set in the vertex shader. Sprites must stay readable at 20 to 60 pixels: no
+ * data/flameAtlas.ts); round 90 (the quiet blows, data/foeBlows.ts) the crescent, lash, cross, dash and arc, drawn here, and the 'mark'
+ * that takes one of the masks of data/markAtlas.ts (`uMarks`, one row of N cells; `thick` chooses it); the effects rework the written 'sign'. Local +x of the aligned shapes (streak,
+ * crescent, lash, dash) is the way the particle flies, set in the vertex shader. Sprites must stay readable at 20 to 60 pixels: no
  * stroke has a half-width under about 0.05 where it is meant to be seen, and a taper to a point is the one place it may.
  */
 
@@ -122,6 +122,18 @@ float arcMask(vec2 q, float thick) { // an open ring: a gap on the -x side, tape
   float w = th * (0.25 + 0.75 * pow(s, 0.7));
   return (1.0 - smoothstep(w * 0.45, w, abs(r - (1.0 - th)))) * (0.5 + 0.5 * t) * smoothstep(0.0, 0.05, min(t, 1.0 - t));
 }
+float strokeOf(vec2 q, vec2 a, vec2 b) { // one stroke of a pen, from a to b
+  vec2 ab = b - a;
+  return 1.0 - smoothstep(0.1, 0.17, length(q - a - ab * clamp(dot(q - a, ab) / dot(ab, ab), 0.0, 1.0)));
+}
+float signMask(vec2 q, float thick) { // a written sign, one of four, by thick: the letters that the matters' writing stands in rows of (render/shaders/fxMatter.ts)
+  float k = floor(clamp(thick, 0.0, 0.999) * 4.0);
+  float stave = strokeOf(q, vec2(-0.1, -0.85), vec2(0.05, 0.85));
+  if (k < 1.0) return max(stave, max(strokeOf(q, vec2(0.05, 0.8), vec2(0.62, 0.25)), strokeOf(q, vec2(-0.55, -0.35), vec2(-0.05, 0.1))));
+  if (k < 2.0) return max(max(strokeOf(q, vec2(-0.55, 0.75), vec2(0.5, 0.75)), strokeOf(q, vec2(0.5, 0.75), vec2(-0.45, -0.2))), strokeOf(q, vec2(-0.45, -0.2), vec2(0.45, -0.8)));
+  if (k < 3.0) return max(max(strokeOf(q, vec2(-0.6, -0.8), vec2(0.0, 0.8)), strokeOf(q, vec2(0.0, 0.8), vec2(0.55, -0.1))), strokeOf(q, vec2(-0.2, -0.75), vec2(0.6, -0.55)));
+  return max(stave, max(strokeOf(q, vec2(-0.6, 0.35), vec2(0.6, 0.6)), 1.0 - smoothstep(0.12, 0.2, length(q - vec2(0.5, -0.45)))));
+}
 float markMask(vec2 q, float thick) { // one cell of the mark atlas, by thick
   float k = floor(clamp(thick, 0.0, 0.999) * ${MARK_ATLAS.names.length}.0);
   vec2 uv = clamp(q * 0.5 + 0.5, 0.0, 0.9999);
@@ -142,7 +154,8 @@ float mask(vec2 q, int shape, float thick) {
   if (shape == SH_CROSS) return crossMask(q);
   if (shape == SH_DASH) return dashMask(q);
   if (shape == SH_ARC) return arcMask(q, thick);
-  if (shape == SH_MARK || shape == SH_TRACE) return markMask(q, thick);
+  if (shape == SH_MARK) return markMask(q, thick);
+  if (shape == SH_SIGN) return signMask(q, thick);
   return oldMask(q, shape, thick);
 }
 `;

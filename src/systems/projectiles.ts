@@ -74,14 +74,14 @@ export function loose(g: Game, owner: Entity, from: V3, vel: V3, v: Pick<VolleyD
   const faction = c.combatant.get(owner)?.faction ?? 'enemy';
   c.bolt.set(e, { owner, faction, enemyScale: faction === 'enemy' ? foeDamage(g, owner) : undefined, vel, radius: v.radius, damage: conjured ? 0 : v.damage, poise: conjured ? 0 : v.poise, life, lob: v.lob, conjured, passed: [], pool: v.pool, ...(v.bounces && { bounces: v.bounces }), ...(v.salt && { salt: v.salt }) });
   c.model.set(e, 'fx:bolt');
-  g.events.emit('BoltLoosed', { owner, at: { ...from }, vel: { ...vel }, fire: !!v.pool?.fire, conjured });
+  g.events.emit('BoltLoosed', { bolt: e, owner, at: { ...from }, vel: { ...vel }, fire: !!v.pool?.fire, conjured });
 }
 
 function land(g: Game, e: Entity, at: V3, on: 'body' | 'ground' | 'wall' | 'spent'): void {
   const b = g.ecs.c.bolt.get(e)!;
   if (b.salt) flareUp(g, b, at);
   if (b.pool && !b.conjured) spawnPool(g, b.owner, b.faction, at, b.pool, b.enemyScale, b.salt);
-  g.events.emit('BoltLanded', { owner: b.owner, faction: b.faction, at: { ...at }, vel: { ...b.vel }, on, radius: b.radius, lob: b.lob, fire: !!b.pool?.fire, conjured: b.conjured });
+  g.events.emit('BoltLanded', { bolt: e, owner: b.owner, faction: b.faction, at: { ...at }, vel: { ...b.vel }, on, radius: b.radius, lob: b.lob, fire: !!b.pool?.fire, conjured: b.conjured });
   g.ecs.despawn(e);
   if (b.salt) learnSalt(g, b.salt);
 }
@@ -119,7 +119,7 @@ function rim(g: Game, e: Entity, b: Bolt, to: V3): boolean {
 
 function bounce(g: Game, e: Entity, b: Bolt, at: V3, vel: V3): void {
   const tr = g.ecs.c.transform.get(e)!;
-  g.events.emit('BoltLanded', { owner: b.owner, faction: b.faction, at: { ...at }, vel: { ...b.vel }, on: 'wall', radius: b.radius, lob: b.lob, fire: false, conjured: b.conjured });
+  g.events.emit('BoltLanded', { bolt: e, owner: b.owner, faction: b.faction, at: { ...at }, vel: { ...b.vel }, on: 'wall', radius: b.radius, lob: b.lob, fire: false, conjured: b.conjured });
   b.vel = vel;
   b.bounces = (b.bounces ?? 1) - 1;
   b.passed = []; // what it flew past before may meet it on the way back

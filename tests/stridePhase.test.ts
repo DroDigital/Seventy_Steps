@@ -88,7 +88,7 @@ describe('one stride for the eye and the ear (2026-11-28)', () => {
         GAIT.phase += (2 * Math.PI * cad) / hz;
         GAIT.serial++;
         strikes += Math.floor(GAIT.phase / Math.PI) - before;
-        foley.update((i + 1) / hz, () => ({ gain: 1, pan: 0 }), () => undefined);
+        foley.update((i + 1) / hz, () => ({ gain: 1, pan: 0 }));
         if (clock.step((i + 1) / hz)) prints++;
       }
       expect(strikes, `${hz} Hz`).toBeGreaterThanOrEqual(Math.floor(8 * 2 * cad) - 1);

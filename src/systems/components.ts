@@ -1,5 +1,6 @@
 /** Components, events and the Game state shared by the systems. Pure: no Three.js. */
 
+import type { Held } from './heldBlows';
 import type { Ecs, Entity } from '../core/ecs';
 import type { EventBus } from '../core/events';
 import type { V3, XZ } from '../core/geom';
@@ -69,6 +70,7 @@ export interface Poise {
   max: number;
   calm: number; // frames since the last poise damage
   grace?: number; // frames left in which it cannot break again...
+  broken?: boolean; // a horror's stance is broken, and the critical blow into it not yet struck (bossStance.ts)
   respite?: number; // ...and the grace each break gives (the investigator's, round 12: blow on blow held them staggered to death)
 }
 
@@ -90,6 +92,7 @@ export interface Actor {
   last: string | null; // the move that finished most recently, for combo chains
   idle: number; // frames since it finished
   guard: boolean; // blocking this step
+  held?: Held; // the stretch of this move's wind-up that is drawn out (heldBlows.ts)
 }
 
 export interface Combatant {
@@ -109,6 +112,7 @@ export interface Brain {
   lost: number; // frames since the target was last perceived
   strafe: 1 | -1; // circling direction
   cooldown: number; // frames before the next attack
+  loosens?: number; // the frame from which an ordinary creature may strike from afar again (tactics.ts)
   speed: number;
   hover?: number; // (2026-12-04) metres it is drawn above the ground, where not its archetype's: 0 for one that flies only elsewhere (EntityDef `fliesIn`)
   evadeIn?: number; // frames before it may try to slip another blow

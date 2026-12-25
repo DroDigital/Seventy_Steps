@@ -9,6 +9,7 @@ import type { XZ } from '../core/geom';
 import type { Rng } from '../core/rng';
 import type { RegionDef } from '../data/regions';
 import { bodyOf } from '../data/bodies';
+import { VERMIN_PRESS } from '../data/regionPress';
 import { getEntity } from '../data/registry';
 import { START_SIGN } from '../data/sites';
 import { WORLD } from '../data/tuning';
@@ -29,11 +30,10 @@ import { hillOver } from './moundHill';
 const HELD = 0.68;
 const SAFE = WORLD.signClear; // metres of peace around every Elder Sign and gate
 export const FIRST_HOUR = 140; // metres about the first Elder Sign where only the gentlest foes stand: a first fight is learned on a rat or a corpse, not on what cannot be seen
-/** A foe for a first fight: of the lesser kind, hitting for little, and in plain sight, on its feet. */
-export const gentle = (id: string): boolean => {
-  const d = getEntity(id);
-  return !!d && d.tier === 'lesser' && d.stats.damage <= 14 && !['invisible_stalker', 'ambusher', 'burrower', 'mind_thief', 'caster', 'hover_ranged'].includes(d.behavior.archetype);
-};
+/** Who may stand there: the vermin, and the university's own two. By name (2026-12-25): a creature's `damage` says how hard it hits only beside what its blows weigh, and since the rebalance no figure of it tells these from a ghoul. */
+const FIRST_FOES: ReadonlySet<string> = new Set([...VERMIN_PRESS, 'reanimated_corpse', 'exham_troglodyte']);
+/** A foe for a first fight: hitting for little, and in plain sight, on its feet. */
+export const gentle = (id: string): boolean => FIRST_FOES.has(id);
 const PATROL = 95; // metres of road between patrols
 const MARGIN = 0.8; // metres a foe keeps from a prop's collider
 const LAID = 0.45; // ...and what a scene or a monument has set by hand: a body's breadth, no more

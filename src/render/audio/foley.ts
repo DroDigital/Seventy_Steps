@@ -5,7 +5,7 @@
  * and swings, a creature's lower the bigger it is); a roll's tumble and a backstep's scuffs; the
  * Laudanum's cork and its swallow, the Reagent's needle, a flask lobbed and burst, a guard taken up, an arm taken
  * up, an arm reinforced, a knee bent and risen from (round 40: each placed on its move's own frames, data/foleySounds.ts
- * HAND_FRAMES); and a warning as a grab winds up. Read-only on the simulation. Round 83: the footsteps are understated (quieter at every
+ * HAND_FRAMES); read-only on the simulation. Round 83: the footsteps are understated (quieter at every
  * pace, a lilt between the feet, no two alike, the bright recordings dulled: data/footSounds.ts `STEP_VOICE`) and a room that answers a
  * footfall (data/acoustics.ts `Echo`) is heard giving it back, faintly. Round 86: a step on a dungeon room's floor is lifted back (`STEP_VOICE.indoors`, footing.ts `indoorLift`, foley.ts `indoorsAt`): round 83 had left it almost unheard there.
  * Round 124: the steps back at round 80's level everywhere, each foot a little to its own side, the ear settling into a long walk
@@ -93,8 +93,8 @@ export const tellSound = (rosterId: string | undefined, move: string): SoundPick
 export const reached = (at: number, frame: number, was: number | null): boolean => frame >= at && (was === null || was < at);
 
 export interface Foley {
-  /** `place` says how a sound at a spot is heard; `warn` sounds a grab winding up there. */
-  update(seconds: number, place: (at: V3, range: number) => { gain: number; pan: number }, warn: (at: V3) => void): void;
+  /** `place` says how a sound at a spot is heard */
+  update(seconds: number, place: (at: V3, range: number) => { gain: number; pan: number }): void;
 }
 
 /** Plays a recipe where `at` is (null: in the head): gameAudio's. */
@@ -179,7 +179,7 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
   const playOf = (pick: SoundPick, gain: number, pan: number, pitch: number, level: number): boolean =>
     drawn(pick, Math.random).some((id) => sampler.play(setOf(id), { gain: gain * (isOwn(id) ? OWN_BLOW : level), pan, pitch: isOwn(id) ? 1 : pitch, lowpass: dullness(gain) }));
 
-  function moves(place: (at: V3, range: number) => { gain: number; pan: number }, warn: (at: V3) => void): void {
+  function moves(place: (at: V3, range: number) => { gain: number; pan: number }): void {
     const { actor, transform, body } = g.ecs.c;
     for (const [id, a] of actor) {
       const was = seen.get(id);
@@ -203,7 +203,6 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
         if (a.move === 'throw' && reached(HAND_FRAMES.throw.glug, a.frame, prev)) hand('glug');
         if (a.move === 'throw' && reached(HAND_FRAMES.throw.lob, a.frame, prev)) hand('lob');
       }
-      if (!player && def.hit?.unblockable && prev === null) warn(transform.get(id)!.pos); // a grab: no guard will stop it
       const tell = !player && prev === null && a.frame < 8 ? tellSound(g.ecs.c.dread.get(id)?.id, a.move) : undefined; // a bone dug out, a meep before the glibber
       if (tell) {
         const { gain, pan } = place(transform.get(id)!.pos, TELL_RANGE);
@@ -266,9 +265,9 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
   }
 
   return {
-    update(seconds, place, warn) {
+    update(seconds, place) {
       steps(seconds);
-      moves(place, warn);
+      moves(place);
       things(place);
     },
   };

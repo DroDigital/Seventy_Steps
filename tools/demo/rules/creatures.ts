@@ -39,6 +39,12 @@ export const rules: readonly PruneRule[] = [
   byEntity('src/data/creatureFoley.ts', 'CLIP_SOUNDS'), // (2026-12-19: a creature's own marked sounds, a boss's change of phase)
   byEntity('src/data/heft.ts', 'HEFT'), // (2026-12-24, the weight pass: what each great body's mass asks of its blows, its falls, and what it sounds like coming down)
   byEntity('src/data/heft.ts', 'REEL'),
+  byEntity('src/data/horrorFx.ts', 'HORROR_FX'), // (2026-12-25, the effects rework: what each horror's blows are made of, and what their changes of phase do to the water and the air)
+  byEntity('src/data/bossPhaseFx.ts', 'PHASE_FX'),
+  byEntity('src/data/bossArrivalFx.ts', 'COMING_FX'), // (the other moments, 2026-12-25: how each comes, how each comes down, and those that are called up other than out of the ground)
+  byEntity('src/data/bossArrivalFx.ts', 'ARRIVAL_FX'),
+  byEntity('src/data/bossFallFx.ts', 'FALL_FX'),
+  byEntity('src/data/calledTuning.ts', 'CALLED'),
   byEntity('src/data/landings.ts', 'LAND_VOICE'),
   byEntity('src/data/reviewedLook.ts', 'REVIEWED_EYES'),
   byEntity('src/data/reviewedLook.ts', 'REVIEWED_BODY'),
@@ -48,7 +54,6 @@ export const rules: readonly PruneRule[] = [
   byEntity('src/data/attackSignatures.ts', 'HORRORS'),
   byEntity('src/data/attackSignatures.ts', 'THEMED_GREATER'),
   byEntity('src/data/bossPunish.ts', 'BOSS_BAND'),
-  { file: 'src/data/bossPunish.ts', decl: 'RECALIBRATED', shape: 'elements', by: 'self', keep: entities }, // (the horrors recalibrated as modelled: only the demo's own)
   byEntity('src/data/bossMovesFirst.ts', 'FIRST_MOVES'), // every horror's own blows (2026-11-24), by horror
   byEntity('src/data/bossMovesMiddle.ts', 'MIDDLE_MOVES'),
   byEntity('src/data/bossMovesDream.ts', 'DREAM_MOVES'),

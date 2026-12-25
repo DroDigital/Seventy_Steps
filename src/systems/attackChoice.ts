@@ -14,6 +14,7 @@
 import type { Rng } from '../core/rng';
 import type { AttackChoice, BrainDef } from '../data/archetypes';
 import { ATTACKS, type AttackDef } from '../data/attacks';
+import { ANSWER } from '../data/bossAnswers';
 import { CHOICE } from '../data/tuning';
 import type { HitOutcome } from './gameEvents';
 
@@ -24,6 +25,7 @@ export interface Situation {
   now: number;
   hidden: boolean; // its quarry stands behind something: no clear line from its chest to theirs
   healing: boolean; // its quarry is swallowing a dose or taking a shot of Reagent
+  answering?: boolean; // its patience is out, or it answers a dose: its quick blows come first (bossAnswers.ts)
   learnt?: Readonly<Record<string, number>>; // -1..1 for each blow: how it has fared against this quarry in this fight (learnFrom)
 }
 
@@ -51,6 +53,7 @@ export function leaning(a: AttackChoice, d: number, s: Situation): number {
   if (t >= CHOICE.sweet[0] && t <= CHOICE.sweet[1]) w *= CHOICE.sweet[2];
   if (def && s.hidden) w *= needsSight(def) ? CHOICE.hidden.sight : goesRound(def) ? CHOICE.hidden.round : 1;
   if (def && s.healing && def.windup <= CHOICE.quick) w *= CHOICE.healing;
+  if (def && s.answering) w *= Math.min(1, CHOICE.quick / Math.max(1, def.windup)) ** ANSWER.quick;
   w *= 1 + CHOICE.learn.most * Math.max(-1, Math.min(1, s.learnt?.[a.move] ?? 0));
   return w;
 }

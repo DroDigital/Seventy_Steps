@@ -43,7 +43,7 @@ function ownDeath(g: Game, id: Entity, t: number, time: number): Partial<Look> |
   const d = Math.hypot(tr.pos.x - from.x, tr.pos.z - from.z) || 1;
   const [ax, az] = [(tr.pos.x - from.x) / d, (tr.pos.z - from.z) / d];
   const [rx, rz] = [-Math.cos(tr.yaw), Math.sin(tr.yaw)]; // its right
-  return { sink: 0, lift: m.lift, sx: m.sx, sy: m.sy, drift: { x: ax * m.away + rx * m.shake, z: az * m.away + rz * m.shake } };
+  return { sink: 0, dissolve: Math.min(1, t / (death.body.by ?? 1)), lift: m.lift, sx: m.sx, sy: m.sy, drift: { x: ax * m.away + rx * m.shake, z: az * m.away + rz * m.shake } };
 }
 
 /** How opaque an outer god's echo of its body is: its own ghostliness, less as far as the body itself has gone or is not yet formed (an echo is not dressed in a texel style of its own, so it goes with the body by opacity, as it did before round 83). */

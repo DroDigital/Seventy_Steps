@@ -122,7 +122,7 @@ function clearArena(g: Game, f: Fight): void {
 export function resetFight(g: Game, e: Entity, f: Fight): void {
   if (f.engaged) SIGNATURES[f.id]?.reset?.(g, e, f);
   clearArena(g, f);
-  Object.assign(f, { engaged: false, frames: 0, phase: 0, phasedAt: undefined, stood: undefined, coming: undefined, sig: {}, veiled: false });
+  Object.assign(f, { engaged: false, frames: 0, phase: 0, phasedAt: undefined, stood: undefined, coming: undefined, sig: {}, veiled: false, pressed: 0, dose: undefined, drunk: undefined });
   syncVariant(g, e);
   refreshBrain(g, e, f);
   const h = g.ecs.c.health.get(e);

@@ -280,18 +280,18 @@ describe('a ride is present in the mix, not a hush (round 50: the first set was 
     const sampler = { play } as unknown as Sampler;
     const foley = createFoley(g, sampler, () => true);
     const place = () => ({ gain: 1, pan: 0 });
-    foley.update(0, place, () => undefined);
+    foley.update(0, place);
     for (let i = 1; i <= 120; i++) {
       pos.x += 0.2;
-      foley.update(i / 60, place, () => undefined);
+      foley.update(i / 60, place);
     }
     expect(play).not.toHaveBeenCalled();
     g.player.mount.active = null;
-    foley.update(121 / 60, place, () => undefined);
+    foley.update(121 / 60, place);
     expect(play).not.toHaveBeenCalled();
     for (let i = 122; i <= 140; i++) {
       pos.x += 0.1;
-      foley.update(i / 60, place, () => undefined);
+      foley.update(i / 60, place);
     }
     expect(play).toHaveBeenCalled();
   });

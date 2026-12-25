@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AOE_MOTIFS } from '../src/render/aoeLook';
 import { lookOf } from '../src/render/attackLook';
-import { burst, charge, column, ELEMENTS, flash, impact, trail } from '../src/render/fxKit';
+import { burst, column, ELEMENTS, flash } from '../src/render/fxKit';
 import { PARTICLE_SHAPES, type ParticleSpec, type Particles } from '../src/render/particles';
 
 const rig = () => {
@@ -59,48 +59,9 @@ describe('a blow\'s particles by element (round 51)', () => {
     }
   });
 
-  it('a dull burst opens without a flash: its matter alone is flung (2026-12-22, Phase 16c: the High Priest\'s stones)', () => {
-    const [plain, dull] = [rig(), rig()];
-    burst(plain.fx, ELEMENTS.ash, at, 1.4, look, 1, false);
-    burst(dull.fx, ELEMENTS.ash, at, 1.4, look, 1, false, true);
-    expect(plain.out.some((p) => p.glow)).toBe(true);
-    expect(dull.out.some((p) => p.glow)).toBe(false);
-    expect(dull.out.length).toBeGreaterThan(20);
-  });
-
-  it('a bolt\'s landing throws its spray back along the way it came, and its trail is a few particles a step', () => {
-    const el = ELEMENTS.crack;
-    const { fx, out } = rig();
-    impact(fx, el, at, { x: 1, z: 0 }, 0.4, look);
-    valid(out, 'impact');
-    const flung = out.filter((p) => p.shape === el.chunk);
-    expect(flung.length).toBeGreaterThan(5);
-    expect(flung.filter((p) => (p.vx ?? 0) < 0).length).toBeGreaterThan(flung.length * 0.7); // back toward the caster
-    for (const motif of AOE_MOTIFS) {
-      const t = rig();
-      trail(t.fx, ELEMENTS[motif], at, { x: 10, y: 0, z: 0 }, 0.3, look, motif === 'plain');
-      valid(t.out, `trail ${motif}`);
-      expect(t.out.length, motif).toBeGreaterThanOrEqual(2);
-      expect(t.out.length, motif).toBeLessThanOrEqual(4);
-    }
-  });
-
-  it('a charge draws matter inward toward its heart, more as it nears its end; a column rises', () => {
-    const el = ELEMENTS.eye;
-    const early = rig();
-    const late = rig();
-    for (let i = 0; i < 40; i++) {
-      charge(early.fx, el, at, 2, 0.1, look);
-      charge(late.fx, el, at, 2, 1, look);
-    }
-    valid(late.out, 'charge');
-    expect(late.out.length).toBeGreaterThan(early.out.length);
-    for (const p of late.out.filter((q) => q.shape !== 'wisp')) {
-      const [dx, dz] = [p.x - at.x, p.z - at.z];
-      expect(dx * (p.vx ?? 0) + dz * (p.vz ?? 0), 'drawn in').toBeLessThan(0.5);
-    }
+  it('a column rises', () => {
     const col = rig();
-    column(col.fx, el, at, 1, 4, look);
+    column(col.fx, ELEMENTS.eye, at, 1, 4, look);
     valid(col.out, 'column');
     expect(col.out.filter((p) => (p.vy ?? 0) > 3).length).toBeGreaterThan(8);
   });

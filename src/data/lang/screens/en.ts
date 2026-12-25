@@ -38,6 +38,7 @@ export const EN_SCREENS = {
   'sign.body': 'BODY',
   'sign.mind': 'MIND',
   'sign.grown': '{name} is fully grown.',
+  'sign.measure': 'In a horror’s fight, what you have past what one who came there by the road would have counts for less and less.',
   'sign.noEchoesLevel': 'Not enough Echoes: the next level costs {cost}, and you carry {have}.',
   'sign.held1': 'Insight holds 1 hidden passage open. Spending it shuts it.',
   'sign.heldN': 'Insight holds {n} hidden passages open. Spending it shuts them.',

@@ -81,21 +81,20 @@ describe('shot looks', () => {
 describe('shot bodies', () => {
   const sizeOf = (geo: THREE.BufferGeometry): THREE.Vector3 => geo.boundingBox!.getSize(new THREE.Vector3());
 
-  it('builds every form: finite, flat-shaded, toned, about two units long', () => {
+  it('builds every form: finite, rounded, told what each part of it is made of, about two units long', () => {
     const seen = new Map<string, string>();
     for (const form of SHOT_FORMS) {
       const geo = SHAPES[form]();
       geo.computeBoundingBox();
       const pos = geo.getAttribute('position');
-      expect(pos.count % 3, form).toBe(0);
-      expect(pos.count / 3, form).toBeGreaterThan(8);
-      for (const name of ['normal', 'aTone', 'aMove']) expect(geo.getAttribute(name)?.count, `${form} ${name}`).toBe(pos.count);
+      const faces = geo.getIndex()!;
+      expect(faces.count % 3, form).toBe(0);
+      expect(faces.count / 3, `${form}: a thing with a shape, not a handful of faces`).toBeGreaterThan(200);
+      for (const name of ['normal', 'aPaint', 'aStuff', 'aMove']) expect(geo.getAttribute(name)?.count, `${form} ${name}`).toBe(pos.count);
       for (let i = 0; i < pos.count * 3; i++) expect(Number.isFinite(pos.array[i]), form).toBe(true);
       const size = sizeOf(geo);
       expect(Math.max(size.x, size.y, size.z), form).toBeGreaterThan(1.5);
       expect(Math.max(size.x, size.y, size.z), form).toBeLessThan(3.6);
-      const tones = new Set(geo.getAttribute('aTone').array);
-      expect(tones.size, `${form} tones`).toBeGreaterThan(1);
       const key = [...pos.array].slice(0, 90).map((n) => n.toFixed(2)).join(',');
       expect(seen.get(key), `${form} is another form`).toBeUndefined();
       seen.set(key, form);

@@ -33,6 +33,7 @@ export const DE_SCREENS: Readonly<Record<ScreenKey, string>> = {
   'sign.body': 'LEIB',
   'sign.mind': 'GEIST',
   'sign.grown': '{name} ist voll ausgebildet.',
+  'sign.measure': 'Im Kampf mit einem Grauen zählt, was ihr über das hinaus habt, was hätte, wer auf dem Weg dorthin kam, immer weniger.',
   'sign.noEchoesLevel': 'Nicht genug Echos: Die nächste Stufe kostet {cost}, und ihr tragt {have}.',
   'sign.held1': 'Einsicht hält 1 verborgenen Durchgang offen. Gebt ihr sie aus, schließt er sich.',
   'sign.heldN': 'Einsicht hält {n} verborgene Durchgänge offen. Gebt ihr sie aus, schließen sie sich.',

@@ -4,6 +4,7 @@
  *   hold(true)           the world stands still until it is stepped
  *   advance(seconds)     steps the simulation, in tenths of a second with a picture drawn between each, and resolves
  *   skip(seconds)        steps the simulation with no picture drawn at all (to get to the weather's turn quickly)
+ *   pass(seconds)        moves the clock the effects go by and not the simulation, as a scene that holds the world still does
  *   target(id)           which roster creature the rest is about (default: the nearest that fights the investigator)
  *   moves()              the names of its moves
  *   fire(name)           that creature begins that move now
@@ -24,6 +25,7 @@ export interface FxLab {
   hold(on: boolean): void;
   advance(seconds: number): Promise<void>;
   skip(seconds: number): void;
+  pass(seconds: number): void;
   target(id: string | null): void;
   moves(): string[];
   fire(name: string): void;
@@ -43,6 +45,8 @@ declare global {
 export interface LabHooks {
   /** Steps the simulation `n` frames and the clock with it. */
   step(n: number): void;
+  /** Moves the clock alone, `n` frames. */
+  pass(n: number): void;
   hold: { on: boolean };
   /** The game's particle batch (`spawn` only). */
   particles: { spawn(p: ParticleSpec): void };
@@ -101,6 +105,7 @@ export function installFxLab(game: Game, camera: THREE.PerspectiveCamera, hooks:
     skip(seconds) {
       hooks.step(Math.round(seconds * 60));
     },
+    pass: (seconds) => hooks.pass(Math.round(seconds * 60)),
     target: (id) => void (only = id),
     moves: () => Object.keys(c.actor.get(foe() ?? -1)?.moves ?? {}),
     fire(name) {

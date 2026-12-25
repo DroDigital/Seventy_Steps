@@ -23,6 +23,7 @@ CLAW = dict(curl=(38,), thumb=(18,))
 COCK = {'R': [-0.27, 1.42, 0.2], 'L': [0.27, 1.42, 0.2]}  # a fist raised beside her face
 RAISE = {'R': [-0.28, 1.48, 0.3], 'L': [0.28, 1.48, 0.3]}  # a clawed hand raised before her shoulder
 RECOIL = {'R': [-0.24, 1.02, 0.36], 'L': [0.24, 1.02, 0.36]}  # a fist drawn back from a blow, low before her
+GATHER = {'R': [-0.07, 0.10, -0.24], 'L': [0.07, 0.10, -0.24]}  # and how much further back and up it goes as she gathers herself for a blow that is long in coming
 OTHER = ('hand', 'wrist', 'elbow', 'curl', 'thumb')
 
 
@@ -36,16 +37,22 @@ def _turned(rest, yaw, pitch=0.0, ahead=0.0):
                 chest=(pitch * 0.5, yaw * 0.6, 0), neck=(0, -yaw * 0.4, 0), head=(3, -yaw * 0.5, 0))
 
 
-def ready(mod, sk, b, s, anchor, how, yaw, recoil=True):
+def ready(mod, sk, b, s, anchor, how, yaw, recoil=True, deep=0.0):
     """A hand drawn back to strike: `s` raised at COCK (a fist) or RAISE (a claw), the other drawn back from its blow (RECOIL) or
-    closed at her side."""
+    closed at her side. `deep` (0 to 1): how far she gathers herself behind it, her trunk wound away and back over her heels, her knees giving."""
     o = 'L' if s == 'R' else 'R'
-    keys = _hand(_hand(_turned(carried(b), yaw, 2.0), s, how), o, FIST)
+    keys = _hand(_hand(_turned(carried(b), yaw + (18 if s == 'R' else -18) * deep, 2.0 - 9.0 * deep, -0.07 * deep), s, how), o, FIST)
+    keys['hips'] = tuple(np.asarray(keys['hips'], float) + [0.0, -0.055 * deep, 0.0])
     keys['elbow' + s] = (0.8 if s == 'L' else -0.8, -0.5, -0.2)
     if recoil:
         keys['elbow' + o] = (0.85 if o == 'L' else -0.85, -0.5, -0.1)
         keys = place(mod, sk, keys, o, 'knuckle' + o, RECOIL[o])
-    return place(mod, sk, keys, s, anchor, (COCK if how is FIST else RAISE)[s])
+    return place(mod, sk, keys, s, anchor, np.asarray((COCK if how is FIST else RAISE)[s], float) + np.asarray(GATHER[s]) * deep)
+
+
+def lead_in(name):
+    """The string's first blow: its hand comes up from her side, which is gathering enough."""
+    return name == 'ephraim_knock'
 
 
 def link(sk, mod, name, s, anchor, how, start, end, lead, back=0.45, drop=0.0, pitch=8.0, pause=0, lean=0.22):
@@ -60,15 +67,18 @@ def link(sk, mod, name, s, anchor, how, start, end, lead, back=0.45, drop=0.0, p
     rest = carried(b)
     c.key(0, **start)
     yaw0 = -hit['arc'][0] * 0.6
-    cocked = ready(mod, sk, b, s, anchor, how, yaw0 + (14 if s == 'R' else -14))
+    deep = 0.0 if lead_in(name) else min(1.0, max(0.0, (h0 - 14) / 14))  # (2026-12-25: the links come slower, so that each can be rolled; the hand is up already, and she stood still under it)
+    cocked = ready(mod, sk, b, s, anchor, how, yaw0 + (14 if s == 'R' else -14), deep=deep)
     c.key(max(4, h0 - 10), ease='smooth', **cocked)
-    first = np.asarray(COCK[s] if how is FIST else RAISE[s], float)
+    first = np.asarray(COCK[s] if how is FIST else RAISE[s], float) + np.asarray(GATHER[s]) * deep
     prev = cocked
     for fr in range(h0 - 8, h1 + 1):
         go = ease((fr - h0 + 8) / (h1 - h0 + 8))
         yaw = -(hit['arc'][0] + (hit['arc'][1] - hit['arc'][0]) * min(1.0, max(0.0, (fr - h0) / max(1, h1 - h0)))) * 0.6
         o = 'L' if s == 'R' else 'R'
-        keys = _hand(_turned(prev, yaw, pitch * go, 0.0), s, how)
+        wound = deep * (1.0 - ease(min(1.0, (fr - h0 + 8) / 8)))  # (what she gathered goes out of her through the eight frames before it lands)
+        keys = _hand(_turned(prev, yaw + (18 if s == 'R' else -18) * wound, pitch * go - 9.0 * wound, -0.07 * wound), s, how)
+        keys['hips'] = tuple(np.asarray(keys['hips'], float) + [0.0, -0.055 * wound, 0.0])
         for ch in OTHER:  # the other hand on its way to where the next link wants it
             a, z = np.asarray(cocked[ch + o], float), np.asarray(end[ch + o], float)
             keys[ch + o] = a + (z - a) * go
