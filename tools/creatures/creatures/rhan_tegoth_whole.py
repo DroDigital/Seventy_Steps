@@ -168,7 +168,7 @@ def lighter(level, points, tris, corner_uv, target):
         page.setdefault(shells[of[t]][3], []).append(t)
     uv = []
     for name, p, t, kin in kept:
-        uv.append(mesh_ops._uvs_from(*_one(kin, shells, corner_uv, points, tris, of), *_as_first(kin, shells, t)))
+        uv.append(mesh_ops.uvs_by_chart(*_one(kin, shells, corner_uv, points, tris, of), *_as_first(kin, shells, t)))
     keep = np.flatnonzero(~is_fur)
     used, local = np.unique(tris[keep], return_inverse=True)
     q, s, quv = mesh_ops.lighter(points[used], local.reshape(-1, 3), corner_uv[keep], target - len(T), False, False)
