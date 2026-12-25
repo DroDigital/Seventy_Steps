@@ -828,3 +828,4 @@ New work adds its line here, not to CLAUDE.md.
   `snd_flap`), `data/creatureFoley.ts` (`CLIP_SOUNDS`: a set may be a creature's own), `render/models/modelPlayer.ts` (the markers of a flight, a standing loop, a turn, a stoop and a flinch heard),
   `render/models/modelMarks.ts` (`rest`: a mark of the standing loop); `tests/wingbeats.test.ts`, `tests/restSounds.test.ts`.
 - 2026-12-25, Reduced motion heard by what moves already: `ui/menuFx.ts` `onReducedMotion` (the menus' cursor, `ui/cursor.ts`; `tests/menuCursor.test.ts`). The demo's menu views: `tests/demo/plates.test.ts`.
+- 2026-12-25, a dungeon's roofs and waters told of only once it stands: the end of `dungeonJob` (`render/siteMeshes.ts`), `roofsStanding` (`render/vaults/vaultView.ts`); `tests/siteCancel.test.ts`.

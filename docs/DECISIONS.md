@@ -7648,3 +7648,11 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
 - **Reduced motion did not still the menus' cursor**, which read the switch once: its motes went on round it and its trail followed the hand on the very page the switch is on. `onReducedMotion` (`ui/menuFx.ts`)
   says when the switch is set; the cursor is drawn again and its trail stops or starts. Begun with the switch on, the trail had also lain unmoved in the window's top left corner: it is not shown then.
 - Left as they were, and older than the menus' round: the HUD's own small motions (`hud.ts`, `hudKit.ts`, `vitalsCss.ts`, `inkTitle.ts`) ask the system's wish and not the game's switch.
+
+## 2026-12-25, a dungeon cut short in its building leaves nothing behind (a review's finding; asked: "fix all")
+
+- A dungeon is built a step at a time and cancelled if its chunks go first (`worldScene.ts`). Its boss hall's roofs were put on `vaultView`'s list 7 to 15 steps before the last, and are let go of as their
+  meshes leave the scene: those of one cut short there never entered it, and were walked every frame for the rest of the session.
+- **The same was so of its standing water**, found while mending it: laid up to 150 steps early, and let go as its geometry is. The mist thinned over water that was not there, and the mirror was drawn for it.
+- Both are told of now as the dungeon is handed over (`dungeonJob`), after the last step it can be cut short at. The other lists kept of what stands were looked through: they are weak, or told at the end already.
+- `tests/siteCancel.test.ts` stops five dungeons after each of their steps; it fails on the code as it was. `roofsStanding` (`vaultView.ts`) is there for it.
