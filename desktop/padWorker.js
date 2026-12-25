@@ -18,6 +18,10 @@ const EVERY_MS = 8; // twice a frame: a press is never older than half of one
 
 try {
   const { GamepadManager, getSdl } = await import('gamepad-node');
+  // SDL stops a pad's motors itself when their time is up. The library's own timer does it over again, and throws when the pad has gone meanwhile: a controller lost while it rumbled ended this process (2026-12-25).
+  const { controller } = getSdl();
+  const openDevice = controller.openDevice.bind(controller);
+  controller.openDevice = (device) => Object.assign(openDevice(device), { stopRumble: () => undefined });
   let manager = new GamepadManager();
   let last = [];
   const send = (force = false) => {
@@ -52,8 +56,9 @@ try {
   // The pad's motors (2026-11-03: core/rumble.ts): the page numbers the pads as the snapshot lists them, the connected ones in order, so the same list is read here.
   // The two strengths are handed over exchanged (2026-12-25): gamepad-node 1.5.0 passes SDL's rumble(low, high) the weak one first, where the strong is the low-frequency motor's. tests/padWorker.test.ts fails on a release that mends it: pass them straight then.
   const rumble = ({ index, strong, weak, ms }) => {
+    // Read outside the try: an error met while SDL is polled leaves the library polling no more, every pad as it stood, a pushed stick pushed for good. It must end this process, which main.js starts again (2026-12-25).
+    const pad = Array.from(manager.getGamepads() ?? []).filter((p) => p && p.connected !== false)[index];
     try {
-      const pad = Array.from(manager.getGamepads() ?? []).filter((p) => p && p.connected !== false)[index];
       void pad?.vibrationActuator?.playEffect('dual-rumble', { startDelay: 0, duration: ms, strongMagnitude: weak, weakMagnitude: strong })?.catch?.(() => undefined);
     } catch { /* a pad that cannot rumble is still a pad */ }
   };

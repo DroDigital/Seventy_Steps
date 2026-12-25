@@ -8,6 +8,7 @@
  */
 
 import { faceSwapped, PAD_BUTTON } from './padMap';
+import { createSticks, fromRest, recentreSticks, trackSticks, type Sticks, type StickSource } from './stickRest';
 
 /** A pad as the Gamepad API gives it, and as the desktop shell's bridge does. */
 interface PadLike {
@@ -39,13 +40,13 @@ export interface PadReading {
  * none of these can then hold a button down, or push the stick, for ever.
  */
 interface Seen {
-  rest: number[];
+  sticks: Sticks; // where its axes rest (core/stickRest.ts)
+  from: StickSource; // how far that is to be believed
   stuck: Set<number>; // buttons down since first seen, ignored until let go
   armedAt: number; // timestamp of the last real use (0: not yet used)
   raw: number[]; // the axes as last read, and the buttons then down: what a recalibration takes as the pad's rest
   down: number[];
   triggerValues: number[]; // last raw trigger readings for an explicit released-position calibration
-  still: { at: number; v: number }[]; // for each axis, where it has lain and since when (a stick that has drifted lies quite still, a thumb does not)
   trig: Trig[]; // the two triggers' rest, learned apart from a stick's (macOS, below)
 }
 /** A trigger is ordinary, uncalibrated, or has an explicitly recorded released position. */
@@ -55,9 +56,6 @@ interface Trig {
 }
 const seen = new Map<string, Seen>();
 const PUSH = 0.5; // how far off its rest an axis must be to count as used
-const DRIFT_MAX = 0.4; // a stick lying still this far or less off its rest has drifted: that is its rest now (further off, it is held)
-const DRIFT_MS = 4000; // ...once it has lain so long
-const STEADY = 0.015; // and has not moved more than this
 let report = '';
 let listed = -1; // how many devices the browser lists (-1: it has not been asked)
 let blocked = ''; // why it could not be asked
@@ -114,23 +112,17 @@ function read(p: PadLike, from: Source, now = performance.now()): { reading: Pad
   const key = `${from}:${p.index}:${p.id}`;
   let s = seen.get(key);
   if (!s) {
-    s = { rest: [...p.axes], stuck: new Set(downOf(p)), armedAt: 0, raw: [...p.axes], down: [], triggerValues: [0, 0], still: p.axes.map((v) => ({ at: now, v })), trig: [{ rest: 0, mode: 'unknown' }, { rest: 0, mode: 'unknown' }] };
+    s = { sticks: createSticks(p.axes, now), from: { standard: p.mapping === 'standard', recentred: from === 'shell' }, stuck: new Set(downOf(p)), armedAt: 0, raw: [...p.axes], down: [], triggerValues: [0, 0], trig: [{ rest: 0, mode: 'unknown' }, { rest: 0, mode: 'unknown' }] };
     seen.set(key, s);
   }
   [s.raw, s.down] = [[...p.axes], downOf(p)];
   s.triggerValues = [p.buttons[PAD_BUTTON.lt]?.value ?? 0, p.buttons[PAD_BUTTON.rt]?.value ?? 0];
-  const axes = p.axes.map((v, i) => {
-    if (p.mapping === 'standard' && i < 4 && Math.abs(v) < 0.1) s.rest[i] = 0; // a stick seen at centre rests at centre
-    const lay = (s.still[i] ??= { at: now, v });
-    if (Math.abs(v - lay.v) > STEADY) [lay.at, lay.v] = [now, v];
-    else if (i < 4 && now - lay.at > DRIFT_MS && Math.abs(v - (s.rest[i] ?? 0)) < DRIFT_MAX && !s.down.length) s.rest[i] = v; // round 49: a stick that has drifted off centre and lies there is at rest there (it walked the investigator on alone); round 53: not while a button is held (a stick held steady through a sprint is not a stick at rest)
-    const r = s.rest[i] ?? 0;
-    const d = v - r;
-    return Math.abs(r) > 0.3 ? (Math.abs(d) > 0.2 ? d : 0) : Math.abs(r) > 0.02 ? d : v; // an axis that lay off centre is read from where it lay
-  });
+  const { stuck, sticks } = s;
+  trackSticks(sticks, p.axes, now, s.from, s.down.some((i) => !stuck.has(i)));
+  const axes = p.axes.map((v, i) => fromRest(sticks, i, v));
   const buttons = p.buttons.map((b, i) => {
     const trig = i === 6 ? s.trig[0] : i === 7 ? s.trig[1] : undefined;
-    const src = trig ? mendTrigger(trig, b, p.axes[i === 6 ? 4 : 5], s.rest[i === 6 ? 4 : 5] ?? 0) : b;
+    const src = trig ? mendTrigger(trig, b, p.axes[i === 6 ? 4 : 5], sticks.rest[i === 6 ? 4 : 5] ?? 0) : b;
     const down = src.pressed || src.value > 0.5;
     if (s.stuck.has(i)) {
       if (!down) s.stuck.delete(i);
@@ -138,7 +130,7 @@ function read(p: PadLike, from: Source, now = performance.now()): { reading: Pad
     }
     return { pressed: src.pressed, value: src.value };
   });
-  const used = buttons.some((b) => b.pressed || b.value > 0.5) || p.axes.some((v, i) => Math.abs(v - (s.rest[i] ?? 0)) > PUSH) ? p.timestamp : 0;
+  const used = buttons.some((b) => b.pressed || b.value > 0.5) || p.axes.some((v, i) => Math.abs(v - (sticks.rest[i] ?? 0)) > PUSH) ? p.timestamp : 0;
   if (used) s.armedAt = Math.max(s.armedAt, used);
   return { reading: { id: p.id, mapping: p.mapping, axes, buttons }, used: s.armedAt, key };
 }
@@ -215,12 +207,10 @@ export function calibratePadTriggers(): boolean {
   return true;
 }
 
-/** Takes every pad's sticks, where they lie now, for where they rest (one off by up to `DRIFT_MAX`), and ignores the buttons held now until they are let go: what pausing does, so that a pad that has drifted, or has a button that stuck, is set right by it. */
-export function recalibratePads(): void {
+/** Takes every pad's sticks, where they lie now, for where they rest (unless one is pushed too far to be lying: core/stickRest.ts), and ignores the buttons held now until they are let go: what pausing does, so that a pad that has drifted, or has a button that stuck, is set right by it. */
+export function recalibratePads(now = performance.now()): void {
   for (const s of seen.values()) {
-    s.raw.forEach((v, i) => {
-      if (i < 4 && Math.abs(v - (s.rest[i] ?? 0)) < DRIFT_MAX) s.rest[i] = v;
-    });
+    recentreSticks(s.sticks, s.raw, now, s.from);
     s.stuck = new Set(s.down);
   }
 }
