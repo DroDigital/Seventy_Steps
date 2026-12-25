@@ -801,3 +801,7 @@ New work adds its line here, not to CLAUDE.md.
   `_clips`, `_blows`, `_cries`, `_fall`) and the Serpent Man's, made anew, `serpent_man_eldritch*.py` (`_body` Tripo's cut and closed, `_tail` and `_skin`, `_lie` the tail laid along the
   ground on every frame, `_pieces` the cloth and the tongue, `_paint`, `_poses`, `_clips`, `_blows`, `_acts`, `_fall`); which way a hand faces as it works, for any biped,
   `tools/creatures/hands_facing.py`; that no eldritch form wears its base's body unchanged: `tests/modelOwnAssets.test.ts`.
+- 2026-12-25, the scenes of the bosses' changes of phase: `data/cutscenesPhase.ts` (`phaseScene`), the scenes themselves `cutscenesPhaseEarth.ts` (the waking
+  world's) and `cutscenesPhaseDeep.ts` (the sea's, the Dreamlands', the Beyond's), what they are made with `cutscenesPhaseKit.ts`; played, and kept from being skipped
+  until seen, by `render/cinemaDirector.ts` (`Scene.firm`); the fight waiting under them `systems/bossFight.ts` (`staged`, `restsThrough`); tests/cinemaPhase.test.ts,
+  `tools/phase_shots.mjs`.

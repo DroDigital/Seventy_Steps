@@ -1,6 +1,7 @@
 /**
  * Which scene plays when (playtest round 20): a horror's arrival, the first time it turns on the
- * investigator (remembered in the save: it is not shown again after a death); its fall, slowed; the
+ * investigator (remembered in the save: it is not shown again after a death); each of its changes of phase, by a scene of that change's own
+ * (data/cutscenesPhase.ts, 2026-12-25), which cannot be skipped until it has once been seen to its end; its fall, slowed; the
  * wake of a new game; an ending's, and then its card. Nothing plays in the arena test or while
  * another scene has the screen, except an ending, which waits its turn. Its size, from its body,
  * chooses how the camera treats it (data/cutscenes.ts), unless it has an arrival or a fall of its own (data/cutscenesBoss.ts, data/cutscenesMore.ts, data/cutscenesFall.ts). A horror that speaks
@@ -17,6 +18,7 @@ import { arrival, fall, scaleOf, WAKE, type Scene } from '../data/cutscenes';
 import { ENDING_SCENES } from '../data/cutscenesEndings';
 import { bespokeFall } from '../data/cutscenesFall';
 import { arrivalOf } from '../data/cutscenesMore';
+import { phaseScene } from '../data/cutscenesPhase';
 import { bossLine, spokenFor, type Moment } from '../data/speechLines';
 import { signPlace } from '../systems/checkpoints';
 import { COURT_SIGN, UMR } from '../systems/endings';
@@ -60,10 +62,12 @@ export interface Director {
 }
 
 export function createDirector(g: Game, cinema: Cinema, opens: (endingId: string) => void): Director {
-  const memory = new Set<string>(); // the arrivals shown, where no save keeps them (the arena)
+  const memory = new Set<string>(); // the arrivals and changes of phase shown, where no save keeps them (the arena)
   const height = (e: Entity): number => cinema.heightOf(e); // as it is drawn: the size its scenes are chosen by
   const alive = (): boolean => g.ecs.c.actor.get(g.player.id)?.move !== 'death';
   const rosterId = (e: Entity): string | undefined => g.ecs.c.fight.get(e)?.id ?? g.ecs.c.dread.get(e)?.id;
+  /** What has been shown of a horror: in the save, but for one called up by a developer, or in the arena. */
+  const seenBy = (e: Entity): Set<string> => (g.ecs.c.combatant.get(e)?.showcase ? memory : g.overworld?.watched ?? memory);
   const notice = (id: string | undefined, moment: Moment): void => {
     const line = id ? bossLine(id, moment) : undefined;
     if (!line || !alive()) return;
@@ -78,11 +82,20 @@ export function createDirector(g: Game, cinema: Cinema, opens: (endingId: string
 
   g.events.on('BossEngaged', ({ entity, name }) => {
     const f = g.ecs.c.fight.get(entity);
-    const seen = g.ecs.c.combatant.get(entity)?.showcase ? memory : g.overworld?.watched ?? memory;
+    const seen = seenBy(entity);
     if (!f || !worth(entity) || seen.has(f.id) || cinema.active) return;
     seen.add(f.id);
     const [shown, epithet] = [story(name), EPITHETS[f.id] && story(EPITHETS[f.id])]; // the title in the language chosen (1.5.0)
     void cinema.play(speaking(arrivalOf(f.id, shown, epithet) ?? arrival(scaleOf(height(entity)), shown, epithet), f.id, 'arrive'), { target: entity }); // the great horrors of the story each come their own way (round 34)
+  });
+  g.events.on('BossPhase', ({ entity, phase }) => {
+    const f = g.ecs.c.fight.get(entity);
+    const scene = f && phase > 0 ? phaseScene(f.id, phase) : undefined;
+    if (!f || !scene || !alive()) return;
+    const seen = seenBy(entity);
+    const key = `${f.id}@${phase}`;
+    if (seen.has(key) && f.frames <= 1) return; // a fight taken up again where its wounds left it: that change is behind it, and has been shown
+    void cinema.play({ ...scene, firm: !seen.has(key) }, { target: entity }).then(() => void seen.add(key)); // (counted once it has been seen through: one cut off by leaving the game is shown whole again)
   });
   g.events.on('FirstSight', ({ entity }) => {
     if (!g.ecs.c.fight.has(entity) && !cinema.active) notice(rosterId(entity), 'arrive'); // the Voice in the Tomb has words, but no phase script to send BossEngaged
