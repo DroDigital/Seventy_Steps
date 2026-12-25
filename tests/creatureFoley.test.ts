@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
 import { CLIP_SOUNDS } from '../src/data/creatureFoley';
 import { assetOwner } from '../src/data/modelAssets';
 import { ROSTER_IDS } from '../src/data/roster';
-import { SAMPLE_SETS } from '../src/data/samples';
+import { fileOf, setOf } from '../src/data/samples';
 import type { Blood } from '../src/render/blood';
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
 import { GORE_MARK, layMarks, markReader, SEEP_MARK, SOUND_MARK } from '../src/render/models/modelMarks';
@@ -43,7 +43,7 @@ describe("a creature's own marked sounds and blood", () => {
         expect(s.gain, `${id} ${name}`).toBeGreaterThan(0);
         expect(s.gain, `${id} ${name}`).toBeLessThanOrEqual(1.5);
         expect(s.range, `${id} ${name}`).toBeGreaterThan(5);
-        for (const f of SAMPLE_SETS[s.set].files) expect(existsSync(join(__dirname, '..', 'public', 'audio', 'sfx', `${f}.mp3`)), f).toBe(true);
+        for (const f of setOf(s.set).files) expect(existsSync(join(__dirname, '..', 'public', 'audio', `${fileOf(f)}.mp3`)), f).toBe(true);
       }
     }
   });

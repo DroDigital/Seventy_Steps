@@ -24,6 +24,7 @@ export interface ModelMark {
   id: Entity;
   owner: string; // the creature whose model's clip marked it (data/modelAssets.ts `assetOwner`): whose sounds it is one of
   name: string; // the sound's, without its `snd_`
+  rest: boolean; // of the loop it stands in, and so come round again and again
   x: number; y: number; z: number; // where the body's root is
   time: number; // the render second it was passed
   n: number; // its place in the feed
@@ -64,8 +65,8 @@ export const MARK_SEEP = {
   pool: 0.3, // metres across, the stain it leaves under the bone
 };
 
-/** What body `id` (drawn as `model`, its bones' matrices in `mats` from 0) has just passed of its clip's marks: its sounds handed on, its blood spilt (`blood`, where there is one, and its `kind`). */
-export function layMarks(model: CreatureModel, markers: readonly string[], mats: Float32Array, body: { id: Entity; yaw: number; scale: number; time: number }, blood?: Blood): void {
+/** What body `id` (drawn as `model`, its bones' matrices in `mats` from 0) has just passed of its clip's marks: its sounds handed on, its blood spilt (`blood`, where there is one, and its `kind`); `resting`, those of them that are of the loop it stands in. */
+export function layMarks(model: CreatureModel, markers: readonly string[], mats: Float32Array, body: { id: Entity; yaw: number; scale: number; time: number }, blood?: Blood, resting?: ReadonlySet<string>): void {
   const at = { x: 0, y: 0, z: 0 };
   const root = { x: 0, y: 0, z: 0 };
   let rooted = false;
@@ -87,7 +88,7 @@ export function layMarks(model: CreatureModel, markers: readonly string[], mats:
       rooted = true;
     }
     if (sound) {
-      MODEL_MARKS.last.push({ id: body.id, owner: assetOwner(model.id), name: name.slice(SOUND_MARK.length), x: root.x, y: root.y, z: root.z, time: body.time, n: ++MODEL_MARKS.serial });
+      MODEL_MARKS.last.push({ id: body.id, owner: assetOwner(model.id), name: name.slice(SOUND_MARK.length), rest: resting?.has(name) ?? false, x: root.x, y: root.y, z: root.z, time: body.time, n: ++MODEL_MARKS.serial });
       continue;
     }
     const kind = blood?.kindOf(body.id) ?? 'none';

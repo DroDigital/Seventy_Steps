@@ -824,3 +824,6 @@ New work adds its line here, not to CLAUDE.md.
   `public/audio/foes`; what was asked for and the cutting `tools/creature_sounds.{json,py}`; `tests/creatureVoices.test.ts`, `tests/creatureSounds.test.ts`.
 - 2026-12-25, what quickens keeps its own clock: `render/pacedClock.ts` (time added up at the pace of the moment, never the time multiplied by a pace that changes): a gate's arms (`portalViews.ts`), a ghost horse's
   fire (`mountEffects.ts`); a ground mark beats by its fill (`decals.ts`, `INDICATOR.beat`). Held to it an hour into a game by `tests/paceWebGL.test.ts` (its film: `tests/renderPace.ts`).
+- 2026-12-25, a wing heard on the stroke that is seen: `tools/creatures/wingbeats.py` (finds each stroke down of a winged creature's clips, the great ones' apart; `foley.py` lays them as
+  `snd_flap`), `data/creatureFoley.ts` (`CLIP_SOUNDS`: a set may be a creature's own), `render/models/modelPlayer.ts` (the markers of a flight, a standing loop, a turn, a stoop and a flinch heard),
+  `render/models/modelMarks.ts` (`rest`: a mark of the standing loop); `tests/wingbeats.test.ts`, `tests/restSounds.test.ts`.
