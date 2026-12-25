@@ -26,6 +26,7 @@ import type { Lamp } from './lampForms';
 import type { Move } from './motion';
 import { ROOM_OWN } from './lore/index';
 import { RoomLedger } from './roomLedger';
+import { vaultOf } from './vaults/vaultPieces';
 import type { Rgb } from './palette';
 import type { LightSpot } from './worldLights';
 
@@ -38,6 +39,7 @@ export interface RoomCtx {
   floor: number; // the height of its floor (its upper level, where it has two)
   top: number; // the underside of its roof (an open room: the height a roof would be at)
   open: boolean; // open to the sky
+  raised: boolean; // its roof is a boss hall's own (2026-12-25: data/hallVaults.ts), far over `top`: nothing built up to a flat one is wanted
   half: number; // metres from its centre to each wall
   rng: Rng;
   avoid: readonly Spot[]; // its torches and its set's pieces: stand clear of them
@@ -71,7 +73,7 @@ export function beginRoom(d: DungeonLayout, r: RoomLayout, kit: DungeonKit, c: R
   const [o, ahead] = [roomPoint(r, 0, 0), roomPoint(r, 0, 1)];
   const lore = r.def.boss ? HALL_LORE[r.def.boss[0]!] : undefined;
   const x: RoomCtx = {
-    d, r, kit, c, glow: lore?.glow ?? WARM, floor, top: floor + DUNGEON.height - 0.05, open: kit.roof === 'open', half: r.half, avoid, ledger, out,
+    d, r, kit, c, glow: lore?.glow ?? WARM, floor, top: floor + DUNGEON.height - 0.05, open: kit.roof === 'open', raised: !!vaultOf(d, r), half: r.half, avoid, ledger, out,
     rng: createRng((hash2(Math.round(r.x), Math.round(r.z), 1212) * 4294967296) >>> 0),
     at: (u, v) => roomPoint(r, u, v),
     light: (kind, x, y, z, o = {}) => void lit.push({ kind: 'glow', kit, light: { x, y, z, kind, ...o } }),

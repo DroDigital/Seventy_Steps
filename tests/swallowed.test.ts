@@ -21,11 +21,12 @@ const wanted = <T extends { id: string }>(all: readonly T[]): T[] => all.filter(
 
 /** What is out of sight by design: whose place, what it is, and why. */
 const HIDDEN: readonly { at: string; what: RegExp; why: string }[] = [
+  { at: '*', what: /^court_paving$/, why: "a court's laid floor (2026-12-25) runs on under the platforms that stand on it, and no stone of it is more than 3 cm out of the land (tests/courtFloors.test.ts)" },
   { at: 'yig', what: /^tp_col_base$/, why: 'the column foot the gate\'s great serpent lies coiled about' },
   { at: 'innsmouth_branch_station', what: /^ms_rail$/, why: 'a rock of the land has come down on the line: no train has run to Innsmouth in years' },
 ];
 
-const said = (id: string, s: Swallowed): string | null => (HIDDEN.some((h) => h.at === id && h.what.test(s.what)) ? null
+const said = (id: string, s: Swallowed): string | null => (HIDDEN.some((h) => (h.at === '*' || h.at === id) && h.what.test(s.what)) ? null
   : `${s.what} ${s.how === 'in' ? `is inside ${s.by}, ${(s.share * 100).toFixed(0)}% of it seen` : s.how === 'under' ? `is under the land, its top ${s.share.toFixed(2)} m over it` : s.how === 'twin' ? `stands in another of its kind, ${s.share.toFixed(1)} m from it` : 'burns shut in'} ${s.at}`);
 
 /** The props of the land within `r` metres of (x, z). */

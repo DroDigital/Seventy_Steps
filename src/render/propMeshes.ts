@@ -32,6 +32,7 @@ import { CLEAR_GLASS, createWorldMaterial, type WorldMaterialOptions } from './w
 import { BOUGHS } from '../data/boughTuning';
 import { ensureWind, windAttribute, windBytes } from './windKit';
 import { carried, carryMove, isMoving } from './motion';
+import { pavingOf } from './floors/lay';
 import { FOLIAGE_CASTER } from './foliageShadow';
 import { courtPlaysFor } from './courtPlays';
 import { seatsItself } from './models/modelSeated';
@@ -53,6 +54,7 @@ function matOf(piece: Piece, p: Prop, local: LocalStone): Mat {
   if (piece.mat !== 'stone' || COURSED.has(p.kind)) return piece.mat;
   if (p.kind !== 'set') return local.block;
   const id = p.set?.id ?? '';
+  if (p.set?.paves) return pavingOf(p.set.paves.boss);
   if (HOUSE_STONE[id]) return HOUSE_STONE[id];
   if (id.startsWith('house_') || isWallModel(id)) return local.wall;
   return !(id in MODEL_INFO) && broad > WALL_FACE ? local.wall : local.block;
@@ -149,7 +151,7 @@ export const propMaterial = (m: Mat, wall = false, move = false, laid = false): 
 
 /** A piece's geometry darkened toward the ground, turned as its prop is and set down where it stands. */
 function placed(geo: THREE.BufferGeometry, piece: Piece, p: Prop): THREE.BufferGeometry {
-  if (!UNSHADED.has(piece.mat)) groundShade(geo, p.kind === 'house' ? 0.62 : 0.55, p.kind === 'house' ? 2.2 : 1.6, MOSSY.has(piece.mat) ? FOOT_DAMP : undefined); // darker toward the ground, and green with damp where stone and timber stand in it (2026-12-12)
+  if (!UNSHADED.has(piece.mat) && !p.set?.paves) groundShade(geo, p.kind === 'house' ? 0.62 : 0.55, p.kind === 'house' ? 2.2 : 1.6, MOSSY.has(piece.mat) ? FOOT_DAMP : undefined); // darker toward the ground, and green with damp where stone and timber stand in it (2026-12-12)
   return geo.rotateY(p.yaw).translate(p.x, p.y - propDrop(p), p.z);
 }
 
@@ -221,7 +223,7 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
         lights.push({ x: m.x, y: m.y, z: m.z, kind: piece.light, flame: piece.flame, seat: piece.seat });
       }
     }
-    spent += p.kind === 'house' ? 4 : 1;
+    spent += p.set?.paves ? BUDGET : p.kind === 'house' ? 4 : 1;
     if (spent >= BUDGET) {
       spent = 0;
       yield;

@@ -80,7 +80,7 @@ export const LAIR_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('coffin', ring(0.92, 6, { arc: [60, 300], face: 'out' }), { size: 1.2 }),
       put('bones_laid', scatter(4, [0.82, 0.97], { face: 'free' }), {}),
       put('urn', scatter(5, [0.82, 0.97], { face: 'free' }), { size: 1.2 }),
-      put('cross', at(0.95, 260, { face: 'in' }), { size: 1.2 }),
+      put('cross', at(0.95, 232, { face: 'in' }), { size: 1.2 }),
       put('grave_cross', scatter(3, [0.86, 0.97], { arc: [70, 290], face: 'free' })),
       put('chest', at(0.94, 140, { face: 'in' }), { size: 1.2 }),
       put('bench', at(0.93, 40, { face: 'in' }), { size: 1.2 }),

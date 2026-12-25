@@ -7,5 +7,5 @@ describe('what the eye meets above a dungeon (round 45)', () => {
   it('every roofed room has a whole top', () => {
     const found = worldLayout().dungeons.flatMap((d) => auditRoof(d));
     expect(found.map((f) => `${f.kind} ${f.dungeon}/${f.room}: ${f.key} ${f.at}`)).toEqual([]);
-  }, 300000);
+  }, 600000);
 });

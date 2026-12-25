@@ -108,9 +108,11 @@ export function pillarsOf(s: RoomStyle, r: RoomLayout, spots: readonly (readonly
       if (wide) for (let k = 0; k < 8; k++) at.push([17 * Math.cos((k + 0.5) * (Math.PI / 4)), 17 * Math.sin((k + 0.5) * (Math.PI / 4))]);
       else at.push([5, 5], [-5, 5], [5, -5], [-5, -5]);
       break;
-    case 'ring':
-      for (let k = 0; k < 10; k++) at.push([17.5 * Math.cos((k + 0.5) * (Math.PI / 5)), 17.5 * Math.sin((k + 0.5) * (Math.PI / 5))]);
+    case 'ring': { // (2026-12-25: a boss's is turned by half a step: one of its ten stood in the middle of the way in, before the horror)
+      const turn = s === WIDE ? 0.5 : 0;
+      for (let k = 0; k < 10; k++) at.push([17.5 * Math.cos((k + turn) * (Math.PI / 5)), 17.5 * Math.sin((k + turn) * (Math.PI / 5))]);
       break;
+    }
     case 'pairs':
       for (const u of [-3.4, 3.4]) for (const v of [-(h - 2.6), h - 2.6]) at.push([u, v]);
       break;

@@ -33,14 +33,14 @@ const garret: RoomOwnFn = (x) => {
   const L = locOf(x);
   const [eave, ridge] = [4.3, L.h - 0.12];
   // The roof's slopes: rafters from the side walls up to the ridge, boards over them, a ridge-beam the length of the room.
-  for (const e of [-1, 1]) {
+  if (!x.raised) for (const e of [-1, 1]) {
     const run = L.half - 0.5;
     const len = Math.hypot(run, ridge - eave);
     const tilt = Math.atan2(ridge - eave, run);
     L.add('wood', bx(len, 0.08, 2 * L.half - 1.04, e * run / 2, (eave + ridge) / 2 + 0.12, 0, mul(BOARDS, 0.8), 0, 0, e * -tilt));
     for (let v = -L.half + 2; v < L.half - 1; v += 2.4) L.add('beam', bar([e * run, eave, v], [0, ridge, v], 0.16, 0.2, mul(BOARDS, 0.6)));
   }
-  L.add('beam', bx(0.26, 0.3, 2 * L.half - 1.1, 0, ridge - 0.02, 0, mul(BOARDS, 0.55)));
+  if (!x.raised) L.add('beam', bx(0.26, 0.3, 2 * L.half - 1.1, 0, ridge - 0.02, 0, mul(BOARDS, 0.55)));
   // Bare boards on the walls, under the eaves; the gable's boards to the ridge.
   let k = 0;
   for (const side of ['right', 'left', 'entry'] as Side[]) {
@@ -66,7 +66,8 @@ const garret: RoomOwnFn = (x) => {
   for (let j = 0; j < 6; j++) {
     const v = -L.half + 6 + j * 6.5;
     const u = (j % 2 ? 1 : -1) * 15;
-    L.sway('cloth', { pivot: [u, eave + 1.2, v], axis: [0, 0, 1], swing: 0.16, rate: 1.6 + j * 0.2, phase: j * 1.1 }, ...strand(u, eave + 1.2, v, 0.3, IRON, 0.01, 0), bx(0.34, 0.46, 0.01, u, eave + 0.66, v, j % 2 ? PAPER : mul(PAPER, 0.9)));
+    const top = x.raised ? L.h - 0.02 : eave + 1.2; // (under a raised roof the string is drawn up after it: render/vaults/hang.ts)
+    L.sway('cloth', { pivot: [u, top, v], axis: [0, 0, 1], swing: 0.16, rate: 1.6 + j * 0.2, phase: j * 1.1 }, ...strand(u, top, v, top - eave - 0.9, IRON, 0.01, 0), bx(0.34, 0.46, 0.01, u, eave + 0.66, v, j % 2 ? PAPER : mul(PAPER, 0.9)));
   }
 };
 

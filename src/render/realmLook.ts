@@ -8,9 +8,11 @@
  */
 
 import * as THREE from 'three';
+import { COURT_LOOKS } from '../data/courtLooks';
 import { HALL_LOOKS } from '../data/hallLooks';
 import { LOOKS, lookOf, type Look } from '../data/looks';
 import { DUNGEON_LIGHT, NIGHT_DARK, SKY, type Vec3 } from '../data/tuning';
+import type { Court } from './courtMist';
 import type { FxParams, FxState } from './fx';
 import { layPalette, type PostPass } from './postPass';
 import { createCoatLayer } from './coat';
@@ -26,8 +28,8 @@ export interface RealmLook {
   readonly dark: number;
   /** Every realm's own, to be tuned live (the debug panel: `window.look.looks`). */
   readonly looks: typeof LOOKS;
-  /** Lays this frame's: eased toward the realm's (or that of the hall of the boss `hall`), or at once when the camera has leapt (a journey) and `snap` says so. */
-  update(time: number, region: string | null, enclosed: boolean, camera?: THREE.Vector3, snap?: boolean, dark?: number, hall?: string | null): void;
+  /** Lays this frame's: eased toward the realm's (or that of the hall of the boss `hall`, or toward that of an open horror's `court` by how far it is entered), or at once when the camera has leapt (a journey) and `snap` says so. */
+  update(time: number, region: string | null, enclosed: boolean, camera?: THREE.Vector3, snap?: boolean, dark?: number, hall?: string | null, court?: Court | null): void;
   /** What a failing mind drains from the grade (after computeFx, before the reality hooks). */
   apply(fx: FxParams, state?: Pick<FxState, 'cap' | 'enabled'>): void;
   /** Lays the realm's own look at once, whatever it was easing from (the debug panel and the tests). */
@@ -69,10 +71,21 @@ export function indoors(look: Look): Look {
   return { ...look, mist: dim(look.mist, 0.55), haze: dim(look.grade[1], 0.6), far: dim(look.far, 0.6) };
 }
 
-/** The look of where the camera is: its hall's own, or its realm's, in a darker key under a roof. */
-export function lookAt(region: string | null, enclosed: boolean, hall: string | null = null): Look {
+/** The look of where the camera is: its hall's own, or its realm's, in a darker key under a roof, and turned toward an open horror's own by how far its court is entered (2026-12-25: data/courtLooks.ts). */
+export function lookAt(region: string | null, enclosed: boolean, hall: string | null = null, court: Court | null = null): Look {
   const own = hall ? HALL_LOOKS[hall]?.look : undefined;
-  return own ?? (enclosed ? indoors(lookOf(region)) : lookOf(region));
+  if (own) return own;
+  if (enclosed) return indoors(lookOf(region));
+  const there = court && court.share > 0 ? COURT_LOOKS[court.boss]?.look : undefined;
+  return there && court ? easeLook(lookOf(region), there, court.share) : lookOf(region);
+}
+
+/** The most a night is laid where the camera is (1: however deep it is), of a place that is not to be lost in it. */
+export function darkMost(hall: string | null, court: Court | null = null): number {
+  const own = hall ? HALL_LOOKS[hall]?.dark : undefined;
+  if (own) return own;
+  const there = court ? COURT_LOOKS[court.boss]?.dark : undefined;
+  return there && court ? lerp(1, there, court.share) : 1;
 }
 
 /** A look in the dark of the night (round 35): its sky, mist, far land and both lights turned down by how deep the dark is (0: as the realm gives them). */
@@ -103,7 +116,7 @@ export function createRealmLook(post: PostPass): RealmLook {
   let bare = 1; // how far the sky is open overhead, eased with it
   let built: Look | null = null;
   let want = eased;
-  let at: readonly [region: string | null, enclosed: boolean, hall: string | null] = [null, false, null];
+  let at: readonly [region: string | null, enclosed: boolean, hall: string | null, court: Court | null] = [null, false, null, null];
   let last = -1;
   const was = new THREE.Vector3(1e9, 0, 0);
   const coat = createCoatLayer(); // round 80: the realm's matter on its stones (data/coats.ts), eased with the rest
@@ -135,15 +148,15 @@ export function createRealmLook(post: PostPass): RealmLook {
     get dark() {
       return dark;
     },
-    update(time, region, enclosed, camera, snap = false, deep = 0, hall = null) {
+    update(time, region, enclosed, camera, snap = false, deep = 0, hall = null, court = null) {
       const leapt = !!camera && was.distanceToSquared(camera) > SKY.jump * SKY.jump;
       if (camera) was.copy(camera);
       const dt = last < 0 || leapt || snap ? 1e9 : Math.min(0.1, Math.max(0, time - last));
       last = time;
-      at = [region, enclosed, hall];
+      at = [region, enclosed, hall, court];
       want = lookAt(...at);
       eased = dt >= 1e9 ? want : easeLook(eased, want, Math.min(1, dt / SKY.fade));
-      const most = Math.min(deep, (hall && HALL_LOOKS[hall]?.dark) || 1);
+      const most = Math.min(deep, darkMost(hall, court));
       const over = enclosed ? 0 : 1;
       const step = dt >= 1e9 ? 1 : Math.min(1, dt * DUNGEON_LIGHT.ease);
       dark += (most - dark) * step;

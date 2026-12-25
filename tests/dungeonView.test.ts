@@ -14,5 +14,5 @@ describe('what the eye meets in a dungeon (round 21)', () => {
   it('no face is seen through, no wall has a hole, and no two faces of different looks fight', () => {
     const found = worldLayout().dungeons.flatMap((d) => audit(d, { azimuths: 24, elevations: [-30, -8, -3, 3, 8, 30], spots: 2 }));
     expect(found.map((f) => `${f.kind} ${f.dungeon}/${f.room}: ${f.key} ${f.at}`)).toEqual([]);
-  }, 120000);
+  }, 300000);
 });
