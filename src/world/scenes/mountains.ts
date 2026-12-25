@@ -97,7 +97,6 @@ export function shoggothTunnel(k: SceneKit): void {
   k.radius = 15;
   k.paved = 10;
   k.ground = { ...paving('basalt', [0.27, 0.3, 0.34], { gain: 1, reach: 5 }), bands: [{ r0: 0, r1: 0.4, k: 0.72 }] };
-  k.mound(5.6, 3.4, 3.6, [-11, 0]);
   k.put('sc_bore', -4.8, 0, { s: 1.06 });
   k.glow(-6, 0, 'green', 2.2, 2);
   for (const [a, c, s] of [[1.4, 1.4, 1.7], [4.2, -1, 1.3], [6.6, 0.8, 0.9]] as const) k.put('lb_ooze', a, c, { s, face: a * 40, walk: true, glow: 'green' });

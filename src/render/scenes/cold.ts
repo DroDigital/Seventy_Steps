@@ -135,21 +135,34 @@ const bore: ShapeFn = (p) => {
   const R = Math.min(w * 0.6, h * 0.42);
   const cyy = R * 0.86;
   const at = (a: number): readonly [number, number] => [Math.cos(a) * R, Math.max(0.02, cyy + Math.sin(a) * R)];
+  const across = (a: number): number => (Math.sin(a) > 0 ? Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** 0.3 * 1.06 : Math.cos(a) * (1 + 0.06 * (1 - Math.abs(Math.sin(a))))); // (broad at its foot: it stands in the ground, not on it)
   const face = sheet(40, 7, (u, v) => mix(k(c, 0.75 + 0.35 * Math.abs(Math.sin(u * 47 + v * 11))), SNOW, v > 0.8 && Math.sin(u * Math.PI * 2) < 0 ? 0.6 : 0), (u, v) => { // the rock about it
     const a = u * Math.PI * 2;
     const [x, y] = at(-a);
     const out = 1 + 0.12 * Math.sin(a * 5 + p.seed) + 0.07 * Math.sin(a * 13);
-    const [ox, oy] = [Math.cos(a) * w * out, Math.max(0, h * 0.5 - Math.sin(a) * h * 0.5 * out)];
+    const [ox, oy] = [across(a) * w * out, Math.max(-0.1, h * 0.5 - Math.sin(a) * h * 0.5 * out)];
     const f = v ** 0.8;
     return [x + (ox - x) * f, y + (oy - y) * f, d * (0.75 - f * f * 1.35) + 0.12 * Math.sin(a * 17 + v * 14) * v];
+  });
+  const body = sheet(40, 12, (u, v) => { // and the rock it goes into, shut behind it
+    const top = Math.sin(u * Math.PI * 2) < 0;
+    const ledge = Math.abs(Math.sin(u * 47 + v * 19 + Math.sin(v * 9) * 2));
+    return mix(k(c, 0.62 + 0.35 * ledge), SNOW, top ? 0.55 * (1 - v * 0.6) : 0);
+  }, (u, v) => {
+    const a = u * Math.PI * 2;
+    const t = v * Math.PI * 0.5;
+    const out = 1 + (0.12 * Math.sin(a * 5 + p.seed) + 0.07 * Math.sin(a * 13)) * (1 - v * 0.5) + 0.05 * Math.sin(v * Math.PI) * Math.sin(a * 9 + v * 23);
+    const s = Math.cos(t) ** 0.62;
+    return [across(a) * w * out * s, Math.max(-0.1, h * 0.5 - Math.sin(a) * h * 0.5 * out) * s, -d * (0.6 + 0.55 * Math.sin(t)) + 0.12 * Math.sin(a * 17 + 14) * (1 - v)];
   });
   const slime: G[] = [];
   const tube1 = (z0: number, z1: number, k0: number, k1: number): G => sheet(30, 3, (_, v) => k(mix(c, [0.16, 0.3, 0.26], 0.6), k0 + (k1 - k0) * v), (u, v) => {
     const [x, y] = at(u * Math.PI * 2);
-    const s = 1 + 0.025 * Math.sin(u * 40 + v * 5);
-    return [x * s, y * s, z0 + (z1 - z0) * v];
+    const z = z0 + (z1 - z0) * v;
+    const s = 1 + 0.025 * Math.sin(Math.round(u * 30) * 2.1 + (z / d) * 7); // (by its depth, so that one length meets the next)
+    return [x * s, y * s, z];
   });
-  slime.push(tube1(d * 0.76, d * 0.1, 0.95, 0.5), tube1(d * 0.1, -d * 0.5, 0.5, 0.16), tube1(-d * 0.5, -d * 1.2, 0.16, 0.02));
+  slime.push(tube1(d * 0.76, d * 0.1, 0.95, 0.5), tube1(d * 0.1, -d * 0.4, 0.5, 0.16), tube1(-d * 0.4, -d * 0.95, 0.16, 0.02));
   const lip = placed(ring(R * 1.01, R * 0.05, 0, 0, 0, k([0.3, 0.42, 0.38], 1.1), 'z', 34), 0, cyy, d * 0.78);
   const rng = rngOf(p);
   const drips = Array.from({ length: 13 }, (_, i) => {
@@ -160,9 +173,9 @@ const bore: ShapeFn = (p) => {
   });
   const trail = Array.from({ length: 7 }, (_, i) => placed(sheet(9, 2, k([0.24, 0.36, 0.3], 0.8 + rng() * 0.4), (u, v) => [(u - 0.5) * R * (1.2 - i * 0.07), 0.05 + 0.03 * Math.sin(u * 9 + v * 3), (0.5 - v) * 0.9]), (rng() - 0.5) * 0.4, 0, d * 0.8 + i * 0.5));
   const glow = p.set?.glow ?? 'green';
-  const back = placed(disc(R * 0.9, 0, 0, 0, VOID), 0, cyy, -d * 1.18, 0, Math.PI / 2);
-  const eyes = Array.from({ length: 16 }, () => sp(0.03 + rng() * 0.05, (rng() - 0.5) * R * 1.3, cyy + (rng() - 0.5) * R, -d * (0.75 + rng() * 0.3), k(ANOMALY[glow], 0.7 + rng() * 0.5), 1, 1, 1, 6));
-  return [...build({ rock: [face, back], glassware: [], liquid: [], slab: [...slime, lip, ...drips, ...trail] }, [], { low: 0.55, reach: 1.2, metres: 2.4 }), { mat: 'glow', geo: build({ glow: eyes })[0]!.geo! }, { mat: 'glow', light: 'sigil', hue: HUE[glow], at: [0, cyy, -d * 0.2], haloGain: 0.12, power: 1.5 }, { mat: 'glow', light: 'moon', at: [w * 0.2, h * 0.9, d + 2.4], power: 0.9 }];
+  const back = placed(disc(R * 1.05, 0, 0, 0, VOID), 0, cyy, -d * 0.93, 0, Math.PI / 2);
+  const eyes = Array.from({ length: 16 }, () => sp(0.03 + rng() * 0.05, (rng() - 0.5) * R * 1.3, cyy + (rng() - 0.5) * R, -d * (0.55 + rng() * 0.3), k(ANOMALY[glow], 0.7 + rng() * 0.5), 1, 1, 1, 6));
+  return [...build({ rock: [face, body, back], glassware: [], liquid: [], slab: [...slime, lip, ...drips, ...trail] }, [], { low: 0.55, reach: 1.2, metres: 2.4 }), { mat: 'glow', geo: build({ glow: eyes })[0]!.geo! }, { mat: 'glow', light: 'sigil', hue: HUE[glow], at: [0, cyy, -d * 0.2], haloGain: 0.12, power: 1.5 }, { mat: 'glow', light: 'moon', at: [w * 0.2, h * 0.9, d + 2.4], power: 0.9 }];
 };
 
 /** A metal cylinder a foot high, with a plate of curved marks and a cap: its foot at (x, y, z), or lying. */

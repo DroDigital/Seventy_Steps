@@ -50,6 +50,18 @@ const godFace: ShapeFn = (p) => {
     const [x, y] = [(u - 0.5) * 2, v];
     return [x * w, y * h, -d * 0.25 + relief(x, y) * d * 1.25];
   });
+  const cliff = sheet(40, 26, (u, v) => { // the mountain at its back: up from the ground and over the crown, in ledges
+    const ledge = Math.abs(Math.sin(v * 23 + Math.sin(u * 11) * 1.4));
+    return k(c, (0.42 + 0.2 * v) * (0.8 + 0.35 * ledge) * (0.94 + 0.08 * Math.sin(u * 71 + v * 37)));
+  }, (u, v) => {
+    const x = (0.5 - u) * 2;
+    const out = Math.sqrt(Math.max(0, 1 - x * x)); // (its sides end at the face's own edges)
+    const over = Math.max(0, (v - 0.72) / 0.28) ** 1.6; // how far it has leant in to the brow
+    const rough = out * Math.sin(v * Math.PI) * (0.1 * Math.sin(v * 23 + Math.sin(u * 11) * 1.4) + 0.07 * Math.sin(u * 27 + v * 9) + 0.05 * Math.sin(u * 53 - v * 31));
+    const back = -d * (0.81 + out * (0.42 - 0.22 * v) + rough);
+    const front = -d * 0.25 + relief(x, 1) * d * 1.25;
+    return [x * w, -0.4 + (h + 0.4) * Math.min(1, Math.sin(Math.min(1, v * 1.12) * Math.PI * 0.5) ** 1.15), back + (front - back) * over];
+  });
   const ears: G[] = [];
   for (const s of [-1, 1]) { // long lobed, down to the jaw
     ears.push(strand([[s * w * 0.62, h * 0.65, -d * 0.05], [s * w * 0.74, h * 0.68, d * 0.06], [s * w * 0.78, h * 0.52, d * 0.1], [s * w * 0.72, h * 0.36, d * 0.14], [s * w * 0.68, h * 0.27, d * 0.1]], h * 0.022, h * 0.032, k(c, 1.15), 9, 16), sp(h * 0.04, s * w * 0.69, h * 0.275, d * 0.12, k(c, 1.2), 1, 1.6, 0.8, 10), sp(h * 0.03, s * w * 0.69, h * 0.55, d * 0.02, k(c, 0.45), 1, 2.4, 0.7, 8));
@@ -61,11 +73,15 @@ const godFace: ShapeFn = (p) => {
     const s = h * (0.1 + rng() * 0.08);
     rock.push(placed(lump(s, s * 1.6, rng, k(c, 0.45 + rng() * 0.15), k(c, 0.7), 0.4, { seg: 9, rows: 6, rough: 0.35 }), Math.cos(a) * w * (1.02 + rng() * 0.1), Math.max(-0.3, h * 0.52 + Math.sin(a) * h * 0.5 - s * 0.6), -d * (0.62 + rng() * 0.3), rng() * 6));
   }
+  for (const side of [-1, 1]) for (let i = 0; i < 6; i++) { // and down to the ground under them
+    const s = h * (0.12 + rng() * 0.05);
+    rock.push(placed(lump(s, s * 1.5, rng, k(c, 0.42 + rng() * 0.14), k(c, 0.66), 0.4, { seg: 9, rows: 6, rough: 0.35 }), side * w * (0.86 + rng() * 0.16), -0.3 + (i / 5) * h * 0.38, -d * (0.6 + rng() * 0.3), rng() * 6));
+  }
   for (let i = 0; i < 12; i++) {
     const s = 0.3 + rng() * 0.6;
     rock.push(placed(lump(s, s, rng, k(c, 0.6), k(c, 0.9), 0.4, { seg: 8, rows: 5, rough: 0.35 }), (rng() - 0.5) * 2 * w, -0.15, d * (0.3 + rng() * 0.6), rng() * 6));
   }
-  return build({ rock: [face, ...ears, ...rock] }, [], { low: 0.55, reach: 1.8, metres: 5 });
+  return build({ rock: [face, cliff, ...ears, ...rock] }, [], { low: 0.55, reach: 1.8, metres: 5 });
 };
 
 /** Bokrug, the great water lizard, in sea-green stone: seated upon its tail, its hands on its knees, its long head lowered to whoever comes. */
