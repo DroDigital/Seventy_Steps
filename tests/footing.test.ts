@@ -192,7 +192,7 @@ function rig(region = 'dunwich', ground: Parameters<typeof findGround>[2] = 'gra
       if (metres) stride(g, metres / steps, yaw);
       t += seconds / steps;
       body.update(t, stress);
-      foley.update(t, () => ({ gain: 1, pan: 0 }), () => undefined);
+      foley.update(t, () => ({ gain: 1, pan: 0 }));
     }
   };
   /** One frame of `dt` seconds in which the body is carried `metres` (a frame drawn faster than the simulation moves it on only some). */
@@ -200,7 +200,7 @@ function rig(region = 'dunwich', ground: Parameters<typeof findGround>[2] = 'gra
     if (metres) stride(g, metres, yaw);
     t += dt;
     body.update(t, stress);
-    foley.update(t, () => ({ gain: 1, pan: 0 }), () => undefined);
+    foley.update(t, () => ({ gain: 1, pan: 0 }));
   };
   return { g, heard, played, tick, frame, setStress: (s: number) => void (stress = s), tr, at: () => t, setTime: (s: number) => void (t = s) };
 }

@@ -13,8 +13,10 @@ import { wrapAngle, yawOf, type V3 } from '../core/geom';
 import type { MoveDef, MoveSet, Window } from '../data/moves';
 import { COMBAT } from '../data/tuning';
 import { isAbsent, type Actor, type Game, type GameEvents } from './components';
+import { heldFrame } from './heldBlows';
 import { ageBuffer, takeBuffered, type ActionId } from './inputBuffer';
 import { gunAction } from './gun';
+import { spentShare } from './measure';
 import { saltFlask } from './salts';
 import { canStart, spend } from './stamina';
 import { targetsOf } from './targets';
@@ -64,6 +66,7 @@ export function startMove(a: Actor, id: string): void {
   a.frame = 0;
   a.hits.clear();
   a.guard = false;
+  a.held = undefined;
 }
 
 /** One step: hitstop freezes the actor; a finished move frees it, except `hold` moves (death). */
@@ -74,7 +77,9 @@ export function advance(a: Actor): void {
     return;
   }
   const def = moveDef(a);
-  if (!def) {
+  if (def && a.held && a.frame >= a.held.from && a.held.at < a.held.ticks) {
+    a.frame = Math.floor(heldFrame(a.held, ++a.held.at)); // drawn out (heldBlows.ts)
+  } else if (!def) {
     a.move = null;
     a.idle++;
   } else if (a.frame + 1 < def.frames) {
@@ -149,7 +154,7 @@ function startAction(g: Game, a: Actor, action: ActionId): void {
     g.player.oil--; // and a flask of oil (round 12)
     saltFlask(g); // with the salt chosen for it (2026-12-23)
   }
-  if (st && cost) spend(st, cost, true);
+  if (st && cost) spend(st, cost * spentShare(g), true);
   startMove(a, move);
   if (move === 'reload') g.events.emit('Reloading', { entity: id });
   g.player.blockRaised = false; // a blow struck from behind a raised guard plays out

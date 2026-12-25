@@ -2,7 +2,7 @@
  * The javelins that come down out of the dark at Pickman's meep (2026-12-24, Phase 21b; marked ground with the look `javelin`,
  * data/moves.ts): "javelins began to fly from both sides" ("The Dream-Quest of Unknown Kadath"), thrown by ghouls nobody sees. One for each
  * mark: it falls on a slant over its last frames, strikes as the mark does, stands in the ground shivering, and is let sink. The shape of
- * the thrown one (render/shotShapesWork.ts `javelin`), in the same paint as a bolt in flight (boltViews.ts). Render only.
+ * the thrown one (render/shotShapesWork.ts `javelin`), of the same matter as a bolt in flight (shaders/shotMatter.ts). Render only.
  */
 
 import * as THREE from 'three';
@@ -10,9 +10,9 @@ import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
 import type { Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
-import { BOLT_FRAG, BOLT_VERT } from './boltViews';
+import { SHOT_FRAG, SHOT_VERT } from './shaders/shotMatter';
+import { bodyOf } from './shotBodies';
 import { shotLook } from './shotLook';
-import { SHAPES } from './shotShapes';
 import { worldUniforms } from './worldMaterial';
 
 export const FALLEN_JAVELIN = {
@@ -49,9 +49,9 @@ export function createFallenJavelins(scene: THREE.Scene, g: Game): FallenJavelin
   let last = g.frame;
 
   const make = (): THREE.InstancedMesh => {
-    const geo = SHAPES.javelin();
+    const geo = bodyOf('javelin');
     geo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(new Float32Array(J.pool), 1));
-    const material = new THREE.ShaderMaterial({ uniforms: { ...worldUniforms }, vertexShader: BOLT_VERT, fragmentShader: BOLT_FRAG, side: THREE.DoubleSide });
+    const material = new THREE.ShaderMaterial({ uniforms: { ...worldUniforms }, vertexShader: SHOT_VERT, fragmentShader: SHOT_FRAG, side: THREE.DoubleSide });
     const made = new THREE.InstancedMesh(geo, material, J.pool);
     made.frustumCulled = false;
     made.count = 0;

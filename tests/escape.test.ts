@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { REACTIONS } from '../src/data/moves';
 import { ESCAPE } from '../src/data/tuning';
+import { startMove } from '../src/systems/actions';
 import { strike, type Blow } from '../src/systems/combat';
 import { escaping } from '../src/systems/escape';
 import { bossGame, engage } from './bossHelpers';
@@ -48,6 +49,7 @@ describe('no true combos (2026-12-04)', () => {
   it('the investigator\'s own blows on a foe buy the foe nothing', () => {
     const b = bossGame('dr_munoz');
     engage(b);
+    startMove(b.g.ecs.c.actor.get(b.g.player.id)!, 'heavy1'); // (2026-12-25: a horror's stance breaks to heavy blows alone, data/bossStance.ts)
     expect(strike(b.g, b.g.player.id, b.boss, blow(1, { poise: 1e4 }))).toBe('stagger');
     expect(strike(b.g, b.g.player.id, b.boss, blow(1))).not.toBe('dodged');
   });

@@ -17,7 +17,7 @@ export function ringOf(a: Pick<ArenaPlace, 'bosses' | 'house'>): RingEnclosure {
   return a.house as RingEnclosure;
 }
 
-/** Kills `target` (the investigator) with blows of `attacker`: no foe's blow takes more than BOSS.blowMost of their greatest health (round 68), so it takes two. */
+/** Kills `target` (the investigator) with blows of `attacker`: no foe's blow takes more than BOSS.blowMost of their greatest health (round 68), so it takes three (2026-12-25; two before). */
 export function slay(g: Game, attacker: Entity, target: Entity = g.player.id): void {
   for (let i = 0; i < 4 && (g.ecs.c.health.get(target)?.hp ?? 0) > 0; i++) strike(g, attacker, target, deathblow);
 }

@@ -43,6 +43,7 @@ import { worldUniforms } from './worldMaterial';
 import { createCreatureGlow } from './creatureGlow';
 import { createModelViews, type ModelViews } from './models/modelViews';
 import { createBossPresence, type BossPresence } from './bossPresence';
+import { createServantRise } from './servantRise';
 import { CELL, drawnKey, spriteKey, type SpriteAtlas } from './sprites/atlas';
 import { spriteBatch, reviewedTextures } from './sprites/batch';
 import { SELF_LIT } from '../data/bodyLight';
@@ -152,6 +153,7 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
   const scale = new THREE.Vector3();
   const seen = new Set<Entity>(); // reused each frame: no garbage per frame
   const roofSeen = new Set<Entity>(); // reviewed sprites actually drawn this frame
+  const servants = createServantRise(g); // those just called up, on their way
   const arrivals = createArrivals(); // the bosses not yet roused, and when each came into view (round 60)
   const roofs = createCreatureRoof(); // how far each creature stands under a dungeon's roof, eased (round 96)
   const walks = createWalkCycles(); // the walk cycles each has covered (round 113)
@@ -223,6 +225,8 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
         const walked = walks.at(id, x, z, g.ecs.c.body.get(id)?.height ?? 2, time - lastTime);
         const direction = entry && art ? spriteDirection(yaw, { x, z }, camera.position, directions.get(id)) : undefined;
         const look = lookOf(g, id, beat, { ...(direction && clips.get(key) ? clipCounts(clips.get(key)!, direction) : {}), ...stoops.known(bow) }, bow?.age, bow?.rise, arrival, walked);
+        const rise = servants.of(id, time); // one just called up is on its way (render/servantRise.ts)
+        if (look && rise) Object.assign(look, { lift: (look.lift ?? 0) + rise.lift, appear: Math.min(look.appear ?? 1, rise.appear) });
         const gone = fx.gone(id, def, model, look, time); // (told of every creature, hidden or not: a hidden one rises when it shows)
         const hover = hoverOf(g.ecs.c.brain.get(id));
         const died = diedAt.get(id);

@@ -307,6 +307,7 @@ export const ES: Readonly<Record<Key, string>> = {
   'n.survey': "LAS PÁGINAS TRAZAN UN CAMINO HACIA {name} · MARCADO EN EL MAPA",
   'n.inHand': "EN LA MANO · {name}",
   'n.newWeapon': "{name} · ARMA ENCONTRADA · EQUÍPALA EN {pause} › ARMAS",
+  'n.doseWanes': 'TU CUERPO SE ACOSTUMBRA AL REACTIVO',
   'n.noRounds': "SIN BALAS",
   'n.roundsFound': "BALAS · +{n}",
   'n.allySide': "{name} · A TU LADO",

@@ -168,7 +168,7 @@ export function beamLook(g: Game, id: Entity, move = g.ecs.c.actor.get(id)?.move
 /** Whether roster id `id` is one of the horrors with colours of its own. */
 export const isThemed = (id: string | undefined): boolean => !!id && !!BOSS_ATTACK_THEME[id];
 
-/** Whether entity `id` is a creature of the roster that is not one of the horrors (round 90): its blows are the quiet ones of `render/foeFx.ts`, and the horrors' machinery (`meleeFx`, `attackFx`) leaves it be. */
+/** Whether entity `id` is a creature of the roster that is not one of the horrors (round 90): its blows are the quiet ones of `render/foeFx.ts`, and the horrors' machinery (`bodyFx`, `castFx`) leaves it be. */
 export const isQuiet = (g: Game, id: Entity): boolean => {
   const model = g.ecs.c.model.get(id);
   if (!model) return false;

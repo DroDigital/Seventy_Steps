@@ -80,7 +80,7 @@ export const HEFT: Readonly<Record<string, Readonly<Record<string, Heft>>>> = {
   cthulhu: {
     cthulhu_feelers: { windup: 141, active: 23, recovery: 72 },
     cthulhu_claw: { windup: 135 },
-    cthulhu_claw_2: { windup: 21, active: 51, recovery: 79 },
+    cthulhu_claw_2: { windup: 21, active: 36, recovery: 94 }, // (2026-12-25, the rebalance: 51 active, and it lay 32 frames on whoever stood before him, where a roll is safe for 22; now a roll into it passes, and no point of the claw is past 40 m/s)
     cthulhu_seize: { windup: 143, recovery: 89 },
     cthulhu_call: { windup: 57, active: 28 },
     cthulhu_surge: { windup: 105, recovery: 85 },

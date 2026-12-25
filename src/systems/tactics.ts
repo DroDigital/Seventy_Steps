@@ -17,11 +17,13 @@ import { distXZ, yawOf, type XZ } from '../core/geom';
 import type { BrainDef } from '../data/archetypes';
 import { AI, BOSS, RANK, SEA_BOSSES, SIM } from '../data/tuning';
 import { ATTACKS } from '../data/attacks';
-import { PUNISH, RECALIBRATED, bandOf } from '../data/bossPunish';
+import { PUNISH, bandOf } from '../data/bossPunish';
 import { moveDef, startMove } from './actions';
+import { answersDose, outOfPatience } from './bossAnswers';
+import { holdFor } from './heldBlows';
 import { evade, holdInside, rimGap } from './bossArena';
 import { isAbsent, type ArenaCircle, type Brain, type Game, type Mover, type Transform } from './components';
-import { seaGod, seaPartnerBusy, seaStruck } from './seaBosses';
+import { seaPartnerBusy, seaStruck } from './seaBosses';
 import { chooseAttack, remember, type Situation } from './attackChoice';
 import { chooseOwn, isAfar } from './foeChoice';
 import { hasLineOfSight } from '../world/colliders';
@@ -135,6 +137,9 @@ function volleyBusy(g: Game, id: Entity): boolean {
   return g.frame < (volleyFree.get(g) ?? 0);
 }
 
+/** Whether a creature has rested from its last blow from afar long enough to loose another (`AI.rangedGap`): its hands need no such rest. */
+const loosed = (g: Game, br: Brain): boolean => g.frame >= (br.loosens ?? 0);
+
 /**
  * When the next blow from afar of one that closes in to strike may begin (2026-12-02, Phase 3): a pack that also closes in keeps its own long
  * breath, `RANK.afarGap`, between its blows from afar, apart from the turns every ranged blow takes (`volleyFree`), so that it does not hold
@@ -149,21 +154,6 @@ const gapFor = (own: readonly [number, number], boss: string | undefined): [numb
   const gap = (boss && bandOf(boss) && PUNISH[bandOf(boss)!].gap) || BOSS.gap;
   return [Math.max(own[0], gap[0]), Math.max(own[1], gap[1])];
 };
-
-/**
- * (2026-12-04) The pause in a horror's pattern: after every `PUNISH.breath[0]` blows it chooses in its arena (a chain is one), it holds back
- * `breath[1]` frames after the last, the time a person heals in. The sea pair keeps the pair's breather (seaBosses.ts); a horror recalibrated
- * under the soulslike's contract (`RECALIBRATED`, 2026-12-05) has none: one heals in the openings its strings leave.
- */
-function breathe(g: Game, id: Entity, cooldown: number): number {
-  const f = g.ecs.c.fight.get(id);
-  const band = f && !seaGod(f.id) ? bandOf(f.id) : undefined;
-  if (!f || !band) return cooldown;
-  f.struck = (f.struck ?? 0) + 1;
-  if (RECALIBRATED.has(f.id)) return cooldown; // (2026-12-05) no pause to heal in
-  const [after, frames] = PUNISH[band].breath;
-  return f.struck % after === 0 ? Math.max(cooldown, frames) : cooldown;
-}
 
 /** Whether nothing stands between a creature's chest and its quarry's. */
 function clearLine(g: Game, id: Entity, target: Entity): boolean {
@@ -185,7 +175,7 @@ function situation(g: Game, id: Entity, br: Brain, target: Entity): Situation {
  * clear line; `apart`: it waits out of reach, and strikes nothing else.
  */
 function ownBlow(g: Game, id: Entity, br: Brain, target: Entity, d: number, apart: boolean): string | null {
-  const shoot = (): boolean => (!isPilot(g, target) || (br.cooldown === 0 && !volleyBusy(g, id) && !packBusy(g, br))) && clearLine(g, id, target);
+  const shoot = (): boolean => (!isPilot(g, target) || (br.cooldown === 0 && loosed(g, br) && !volleyBusy(g, id) && !packBusy(g, br))) && clearLine(g, id, target);
   return chooseOwn(br.def, d, g.rng, br.def.params.mobile, { last: br.recent?.[0], only: apart, shoot });
 }
 
@@ -212,24 +202,30 @@ export function fight(g: Game, id: Entity, br: Brain, m: Mover, target: Entity, 
   const punish = pressed ? RANK.punish : AI.punish;
   const into = (pressed || !arena) && isPilot(g, target) && br.cooldown <= hi * (1 - punish) && opening(g, target);
   const seaWaiting = seaPartnerBusy(g, id, target);
-  const ready = (br.cooldown === 0 || into) && !seaWaiting;
+  const answering = !!arena && !servant && (outOfPatience(g, id) || answersDose(g, id, target)); // greed ends a horror's wait (data/bossAnswers.ts)
+  const ready = (br.cooldown === 0 || into || answering) && !seaWaiting;
   let [dart, held] = [false, false];
   const apart = waiting && d > p.range[1] + 1; // one waiting its turn strikes only what comes to it...
   const own = !!br.def.own && !arena;
   if (ready && (!apart || own)) { // ...or, with blows of its own, from afar where it waits (2026-12-02)
-    let attack = own ? ownBlow(g, id, br, target, d, apart) : chooseAttack(br.def, d, g.rng, p.mobile, arena && situation(g, id, br, target));
+    let attack = own ? ownBlow(g, id, br, target, d, apart) : chooseAttack(br.def, d, g.rng, p.mobile, arena && { ...situation(g, id, br, target), answering });
     const shooting = attack !== null && isRanged(g, id, attack) && !arena && isPilot(g, target);
-    if (shooting && (br.cooldown > 0 || volleyBusy(g, id) || (own && packBusy(g, br)))) [attack, held] = [null, true]; // a ranged blow is never struck into an opening, and waits its turn behind another's
+    if (shooting && (br.cooldown > 0 || !loosed(g, br) || volleyBusy(g, id) || (own && packBusy(g, br)))) [attack, held] = [null, true]; // a ranged blow is never struck into an opening, and waits its turn behind another's
     if (attack) {
       startMove(c.actor.get(id)!, attack);
       if (arena || own) Object.assign(br, remember(br.recent, br.usedAt, attack, g.frame));
       if (arena) seaStruck(g, id);
+      const f = c.fight.get(id);
+      if (f) {
+        f.pressed = 0;
+        const actor = c.actor.get(id)!;
+        actor.held = holdFor(f.id, actor.moves, attack, g.rng);
+      }
       br.cooldown = lo + Math.floor(g.rng() * (hi - lo + 1));
-      if (arena) br.cooldown = breathe(g, id, br.cooldown);
       if (shooting) {
-        br.cooldown = Math.max(br.cooldown, AI.rangedGap);
         const a = ATTACKS[attack as keyof typeof ATTACKS];
         const over = g.frame + a.windup + a.active + a.recovery;
+        br.loosens = over + AI.rangedGap; // (2026-12-25: it held back every blow, and whoever closed in on one that had just loosed felled it before it might raise a hand)
         volleyFree.set(g, over + AI.volleyGap);
         if (own && closesIn(br)) packFree.set(g, over + RANK.afarGap); // (2026-12-02, Phase 3: the pack's long breath, its own clock)
       }
@@ -249,7 +245,7 @@ export function fight(g: Game, id: Entity, br: Brain, m: Mover, target: Entity, 
       holdInside(arena, pos, m, br.speed);
       return;
     }
-    if (br.cooldown > hi && !fleeing && d <= p.range[1]) return void holdInside(arena, pos, m, br.speed); // (2026-12-04) in its breath it holds its ground: an opening to close in and punish, as to heal (breathe)
+    if (br.cooldown > hi && !fleeing && d <= p.range[1]) return void holdInside(arena, pos, m, br.speed); // held back longer than its own wait, it holds its ground: an opening to close in and punish
     const [near, far] = fleeing ? [Math.min(p.range[1], 5), p.range[1] + 1] : [Math.min(p.range[0], 4), p.range[1]];
     const cornered = rimGap(arena, pos) < BOSS.rim + 2;
     if (d > far || dart) walk(m, pos, tp, br.speed);

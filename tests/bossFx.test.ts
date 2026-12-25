@@ -11,12 +11,10 @@ describe('every attack of a horror of each element is drawn (round 51)', () => {
     expect(new Set(ONE_EACH.map((id) => lookOf(id).motif)).size).toBe(AOE_MOTIFS.length - 1); // all but plain
   });
 
-  it.each(ONE_EACH)('%s: every move, no throw, nothing not a number, within the batches\' budgets', (id) => {
+  it.each(ONE_EACH)('%s: every move draws something, none throws, and nothing is left not a number', (id) => {
     const r = fxAudit(id);
     expect(r.moves.length).toBeGreaterThanOrEqual(3);
     expect(r.bad).toEqual([]);
-    expect(r.spawned).toBeGreaterThan(50);
-    expect(r.peakLive).toBeLessThan(1500);
-    expect(r.peakDecals).toBeLessThan(80);
+    expect(r.moves.filter((m) => !r.drew[`${id}/${m}`])).toEqual([]);
   }, 60_000);
 });

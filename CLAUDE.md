@@ -14,9 +14,11 @@ or blows.
   (the creatures drawn as their sprites again; `=bilinear` filters the models' textures), `?look`, `?perf` (F3 anywhere), `?bench`, `?trailer`, `?edit`
   (the world editor, dev only), `?debug` (sliders, and `window.game`/`world`/`audio`/`pipeline`/`camera`/`settings`...).
 - `npm run check`: typecheck (the game and its shell) + the everyday Vitest set. **Must pass before every commit.** `npm run audit`:
-  the slow tests (soak, bots, walks, `tests/balance.test.ts`; `BALANCE_WRITE=1` rewrites `docs/BALANCE.md`): left to GitHub, which runs
+  the slow tests (soak, bots, walks, the horrors' bands): left to GitHub, which runs
   them on every pull request and on `main` (see the rule on long checks), but for the numbers they write. `npm run check:all`: both
   (CI). `npm run check:demo`: the demo build's tests.
+- `node tools/bands.mjs [id ...] [--foes]`: how hard each horror or ordinary enemy is to three players (docs/REBALANCE.md); `--write` rewrites
+  `docs/BALANCE.md` and `src/data/bossStanding.ts`: run it after any change to a horror's numbers or blows.
 - `npm run build` / `build:demo`; `npm run desktop` (the Electron shell); `npm run package[:win|:linux|:mac]`, `npm run smoke`
   (docs/RELEASE.md, docs/STEAM.md).
 - The creatures' models (docs/CREATURE_MODELS.md; `pip install bpy numpy pillow scipy`, Python 3.13):

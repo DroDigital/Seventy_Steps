@@ -26,25 +26,31 @@ const told = (id: string): number | null => {
 /** The ring a horror belongs to: the first its realms are met in (as the balance model has it). */
 const ringOf = (id: string): number => Math.min(...(getEntity(id)?.regions ?? []).map((r) => REALM_RING[r] ?? Infinity));
 
-let rings: Map<number, number> | null = null;
+let rings: Map<number, string> | null = null;
 
-/** The standing the first horror of a ring is met at, or null where the ring has none. */
-function ringDepth(ring: number): number | null {
+/** The first horror of a ring, or null where the ring has none. */
+function ringFirst(ring: number): string | null {
   if (!rings) {
     rings = new Map();
     for (const id of Object.keys(BOSS_STANDING)) {
-      const [k, s] = [ringOf(id), told(id)!];
-      if (Number.isFinite(k)) rings.set(k, Math.min(rings.get(k) ?? Infinity, s));
+      const k = ringOf(id);
+      if (Number.isFinite(k) && told(id)! < (told(rings.get(k) ?? '') ?? Infinity)) rings.set(k, id);
     }
   }
   return rings.get(ring) ?? null;
 }
 
+/** The horror whose standing `id` is met at: its own, else its ring's first (a boss form of an ordinary creature has none of its own). */
+export const metAs = (id: string): string | null => (BOSS_STANDING[id] ? id : ringFirst(ringOf(id)));
+
+/** The standing the first horror of a ring is met at, or null where the ring has none. */
+const ringDepth = (ring: number): number | null => told(ringFirst(ring) ?? '');
+
 /** The investigator's standing: the Vigour and Might they have bought. */
 export const standing = (g: Pick<Game, 'player'>): number => g.player.levels.vigour + g.player.levels.might;
 
 /** The standing a horror is met at: its own, else its ring's (a boss form of an ordinary creature has none of its own). */
-export const horrorStanding = (id: string): number | null => told(id) ?? ringDepth(ringOf(id));
+export const horrorStanding = (id: string): number | null => told(metAs(id) ?? '');
 
 const depths = new Map<string, number | null>();
 

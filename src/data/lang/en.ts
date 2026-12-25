@@ -321,6 +321,7 @@ export const EN = {
   'n.survey': 'THE PAGES SKETCH A WAY TO {name} · MARKED ON THE MAP',
   'n.inHand': 'IN HAND · {name}',
   'n.newWeapon': '{name} · WEAPON FOUND · EQUIP IN {pause} › ARMS',
+  'n.doseWanes': 'YOUR BODY GROWS USED TO THE REAGENT',
   'n.noRounds': 'NO ROUNDS',
   'n.roundsFound': 'ROUNDS · +{n}',
   'n.allySide': '{name} · AT YOUR SIDE',

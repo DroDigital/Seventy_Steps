@@ -14,7 +14,7 @@ export const BOSS = {
   riposte: 1.1, // ...and its modest damage bonus on a boss (a common foe: COMBAT.riposte)
   shot: 0.3, // the share of the investigator's shot a boss takes: the revolver breaks a horror's wind-up and chips it, the blade fells it (round 60: a full carry of rounds, alone, felled most of the human-sized ones)...
   rearm: 240, // ...and frames after a shot breaks its wind-up before another can: no holding it in place with the trigger
-  blowMost: 0.6, // the most of the investigator's greatest health any one blow of a foe takes (round 68, "bosses never one-hit kill": a horror's heaviest blow is at most 40% where it is met (2026-12-05; it was 30%), but Nightmare (x1.5), a mind Unmoored (x1.35), a relic that costs (x1.08), the scaling of levels and a second journey (x1.35 each) stack on it; from full health it always takes two)
+  blowMost: 0.48, // (2026-12-25, the rebalance: 0.6 to 0.48, so that two blows running are survived from full health, whatever stacks on them) the most of the investigator's greatest health any one blow of a foe takes (round 68, "bosses never one-hit kill": a horror's heaviest blow is at most 40% where it is met (2026-12-05; it was 30%), but Nightmare (x1.5), a mind Unmoored (x1.35), a relic that costs (x1.08), the scaling of levels and a second journey (x1.35 each) stack on it; from full health it always takes two)
   evadeRange: 3.5, // metres (past its body) inside which a quick foe may slip a blow...
   evadeEvery: 75, // ...and frames between its tries
   minions: 2, // summons alive at once per summoner (round 46: three with the boss's own blows was a crowd no one could read)
@@ -22,7 +22,7 @@ export const BOSS = {
   summonEvery: 810, // frames before a summoner calls again (round 46; round 100: 540, now one and a half times as long)
   gap: [60, 110] as const, // frames between a boss's blows are never fewer than these (round 46: the hound struck every half-second)
   servantGap: [60, 110] as const, // and a summon's, whose own pace is longer still by 1.4x: the boss is the fight, its servants the weather
-  servantDamage: 0.6, // what a summon's blow weighs against its kind's own (2026-11-29: 0.7; a horror's servants are the weather, not the fight, and Yog-Sothoth's dholes dealt half its fight)
+  servantDamage: 0.3, // what a summon's blow weighs against its kind's own (2026-12-25: 0.6, before its kind's own blows were made to weigh about twice as much; 2026-11-29: 0.7; a horror's servants are the weather, not the fight, and Yog-Sothoth's dholes dealt half its fight)
   summonRing: [2.5, 4.5] as const, // a summon rises this far from its summoner
   teleport: [3.5, 8] as const, // a teleport lands this far from its target
   gazeRate: 0.025, // gaze buildup per frame of a gaze in sight: half a gaze's worth...
