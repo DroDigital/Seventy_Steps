@@ -7862,3 +7862,16 @@ Asked for: "continue with the rebalance".
   that all but stand still at three (a pixel's change from one picture to the next 0.28 in the first second, 0.21 at an hour, 0.08 at three; now 0.22, 0.33 and 0.22).
 - **Her wake had it from the first second**, for its noise is by the place in the world, and the court lies 2.7 km from the map's corner: it was ruled in rows of dashes. It is torn threads now.
 - `tests/paceWebGL.test.ts` holds the foam at her stem to running on at an hour and at three, and fails on the code as it was.
+
+## 2026-12-25, three findings of the review of PR 430, the K'n-yan models (asked: "fix all 3"; all real)
+
+- **Part of a pack was not drawn, and still hunted.** A model's batch had 24 rows, the world lets sixty creatures live at once, and one with no row was said to be drawn, so its sprite did not stand in for it
+  either (33 martense_degenerate live near one chunk). A batch has `WORLD.maxActive` + 36 rows now (`CAPACITY`, `render/models/modelViews.ts`): a whole house of one kind, with room for the dying, what deaths
+  leave and severed pieces. One past even that is given back to be drawn as its sprite. The cost: the rows of all 108 models take 42 MB of memory where they took 10.5; a frame sends the graphics card only the
+  rows in use (`modelBatch.ts` `finish`), where it sent all 24 of every kind in sight.
+- **A riposte after a shot that broke a wind-up was drawn as the shot**, and took no limb. The reader of blows counted the blows it read, not ticks, and an interrupting shot's Hit is not read, so that shot was
+  laid to the next blow. A shot is matched to a Hit of its own tick alone (`render/models/modelBlows.ts`).
+- **A locked shot flew through the air between a body's parts** (Cthulhu's legs, the formless spawn, the dhole's side; the nameless city's reptile too, which the review had not named). Where the aim point is no
+  part of the body, the revolver aims at the middle of the part nearest it (`aimDir`, `systems/revolver.ts`); where the body is there, at the usual height as before, a colossus stooped or standing
+  (`tests/hurtZones.test.ts`). Measured five metres off from eight sides, 300 shots a side: of the creatures with a baked shape the six that were missed are hit by all, but the flying polyp by 95 in a hundred, as
+  it was. What a foe with no such shape is aimed at, how a shot strays and what it does are as they were.

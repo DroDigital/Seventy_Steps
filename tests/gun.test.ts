@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { emptyInput } from '../src/core/input';
 import { PLAYER_MOVES } from '../src/data/moves';
 import { BOSS, GUN, PLAYER } from '../src/data/tuning';
 import { startMove } from '../src/systems/actions';
@@ -89,6 +90,30 @@ describe('a shot falls away with distance (round 22: it was seven damage from tw
     expect(small.hits.length).toBeLessThan(big.hits.length);
     expect(big.hits.length).toBeGreaterThan(150); // a broad foe at nine metres is more often struck than not...
     expect(small.hits.length).toBeLessThan(big.hits.length * 0.7); // ...and a narrow one, much less
+  });
+
+  it('is aimed by lock-on at a part of the body, not at the air between its parts (a body with a model is struck only where its parts are)', () => {
+    for (const id of ['cthulhu', 'formless_spawn', 'dhole', 'nameless_city_reptile']) {
+      for (let side = 0; side < 8; side++) {
+        const g = createGame({ creature: id });
+        const foe = [...g.ecs.c.brain.keys()][0];
+        g.ecs.c.brain.delete(foe); // it stands still to be shot
+        const [at, off, a] = [g.ecs.c.transform.get(foe)!, g.ecs.c.body.get(foe)!.radius + 5, g.ecs.c.actor.get(g.player.id)!];
+        const yaw = at.yaw + (side * Math.PI) / 4;
+        place(g, g.player.id, at.pos.x + Math.sin(yaw) * off, at.pos.z + Math.cos(yaw) * off, yaw + Math.PI);
+        let [shots, found] = [0, 0];
+        g.events.on('Shot', (e) => (shots++, (found += e.target === foe ? 1 : 0)));
+        for (let i = 0; i < 40; i++) {
+          [g.lock.target, g.player.ammo, a.hitstop] = [foe, GUN.chamber, 0];
+          g.ecs.c.health.get(foe)!.hp = g.ecs.c.health.get(foe)!.max;
+          startMove(a, 'shoot');
+          a.frame = SHOT.frame - 1;
+          stepGame(g, emptyInput());
+        }
+        expect(shots, id).toBe(40);
+        expect(found, `${id} from ${side * 45} degrees`).toBeGreaterThanOrEqual(39);
+      }
+    }
   });
 
   it('interrupts a wind-up only while it keeps half its damage, and its poise falls with it', () => {

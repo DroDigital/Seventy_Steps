@@ -21,6 +21,9 @@ import { swarmOf } from '../src/render/models/modelSwarm';
 import { OWN_ASSET, assetOwner } from '../src/data/modelAssets';
 import { partJoints, partNear, restOf } from '../src/render/models/modelParts';
 import { boneMatrices, createPose, createScratch, pointOn, sampleClip, sizeOf, skinTexels, swells } from '../src/render/models/modelPose';
+import { startMove } from '../src/systems/actions';
+import { range } from './gunHelpers';
+import { press, steps } from './helpers';
 
 const DIR = join(__dirname, '..', 'public', 'creatures', 'models');
 const models = new Map<string, CreatureModel>(readdirSync(DIR).filter((f) => f.endsWith('.s7m')).map((f) => {
@@ -283,5 +286,23 @@ describe('a model as a body that is struck and cut', () => {
     piece.fill(0);
     go(1);
     expect(piece.every((v) => v === 0), 'it is drawn no more').toBe(true);
+  });
+});
+
+describe('what a landed blow was', () => {
+  it("a riposte after a shot that broke a wind-up is the blade's, not the shot's", () => {
+    const { g, player, deepOne, hits, fire } = range(1.5);
+    g.ecs.c.brain.delete(deepOne); // it stands still but for the blow it is given
+    const body = createModelGore(g, undefined, () => true).body(deepOne, models.get('deep_one')!);
+    fire(1);
+    expect(body.blows.map((b) => b.kind), 'a shot that lands is a shot').toEqual(['shot']);
+    startMove(g.ecs.c.actor.get(deepOne)!, 'claw');
+    steps(g, 1);
+    fire(1);
+    steps(g, 1, press('light'));
+    for (let f = 0; f < 60 && hits.length < 3; f++) steps(g, 1);
+    expect(hits.map((h) => h.outcome)).toEqual(['hit', 'interrupted', 'riposte']);
+    expect(hits[2].attacker).toBe(player);
+    expect(body.blows.slice(1).map((b) => [b.kind, b.cuts])).toEqual([['cut', true]]);
   });
 });

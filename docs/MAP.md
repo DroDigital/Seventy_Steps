@@ -865,3 +865,5 @@ New work adds its line here, not to CLAUDE.md.
 - 2026-12-25, a dungeon's roofs and waters told of only once it stands: the end of `dungeonJob` (`render/siteMeshes.ts`), `roofsStanding` (`render/vaults/vaultView.ts`); `tests/siteCancel.test.ts`.
 - 2026-12-25, the lit places' review (docs/DECISIONS.md): `render/keyLights.ts` `stageLit` (a roofed hall lights nothing outside its dungeon), `render/worldLights.ts` `nearness` (the one measure a light is chosen and faded by),
   `world/props.ts` `marksOf` (what a prop's solids are besides); `tests/warmWebGL.test.ts` (a torch beside a moon), and cases in `bossStages`, `worldLights`, `worldColliders` and `poiFx`.
+- 2026-12-25, a crowd of one kind drawn whole: `render/models/modelViews.ts` `CAPACITY` (the rows of a kind's batch; one past them is drawn as its sprite), `render/models/modelBatch.ts` `finish` (only the rows in
+  use sent to the graphics card); `tests/modelCrowd.test.ts`. Where a locked shot is aimed: `systems/revolver.ts` `aimDir`; `tests/gun.test.ts`.

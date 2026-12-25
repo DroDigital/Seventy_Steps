@@ -278,7 +278,11 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
         l.mesh.visible = l.geo.instanceCount > 0;
         if (l.geo.instanceCount > 0) l.row.needsUpdate = true;
       }
-      if (used > 0) bones.needsUpdate = true;
+      if (used > 0) { // only the rows in use are sent: most are room for a crowd (2026-12-25)
+        bones.clearUpdateRanges();
+        for (let r = 0; r < used; r++) bones.addUpdateRange(r * stride, stride);
+        bones.needsUpdate = true;
+      }
       if (used > 0 && globes) wantMoments();
       material.uniforms.uSkinDual.value = cast.uniforms.uSkinDual.value = MODELS.dual;
       layNightRead(model.id, material.uniforms.uNightSky.value, material.uniforms.uNightMoon.value); // a body beyond any lantern
