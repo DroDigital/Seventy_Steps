@@ -61,7 +61,8 @@ the 1.82 m capsule. Opened in Yuggoth flight, the vast wings span roughly 3.5 m 
 
 **Hitboxes where the body is**: on Earth (`fliesIn: ['yuggoth']`), `systems/creatures.ts` grounds it (`Brain.hover = 0`, `HOVER = 0` on
 Earth), so its baked hurt capsules stand on the ground where the body walks; on Yuggoth, `systems/hurtParts.ts` raises the baked parts
-by `hoverOf(brain)` so a blade or shot meets the flying body where it is drawn.
+by `hoverOf(brain)` so a blade or shot meets the flying body where it is drawn. It flies 1.2 m up (2026-12-25; the archetype's 2 m until
+then): its legs are drawn up under it, and at 2 m the cane passed below them, so that one took fifty seconds to fell instead of eleven.
 
 **Budget**: standard enemy — 5,000 / 2,500 / 1,150 triangles, one 256 px page (plus one eldritch page lighting the head's colour-changing
 rings in violet), at most 64 bones.

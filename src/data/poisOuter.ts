@@ -17,9 +17,9 @@ export const POIS_OUTER: readonly PoiDef[] = [
 
   // The Black Wood: the Black Goat of the Woods with a Thousand Young.
   { id: 'wood_thousand_young', region: 'black_wood', at: { feature: 'grove', nth: 0 }, name: 'The Grove of the Thousand', kind: 'den', story: 'The Whisperer in Darkness',
-    line: 'Dark trunks as thick as barrels, and beneath them the soft, stamping, hoofless sound of a thing that is very young and very many.', foes: { ids: ['thousand_young', 'rat_swarm'], n: 7 }, hoard: 7600 },
+    line: 'Dark trunks as thick as barrels, and beneath them the soft, stamping, hoofless sound of a thing that is very young and very many.', foes: { ids: ['thousand_young', 'rat_swarm'], n: 4 }, hoard: 7600 },
   { id: 'wood_black_altar', region: 'black_wood', at: { feature: 'circle', nth: 1 }, name: 'The Goat\'s Altar', kind: 'rite', story: 'The Dunwich Horror',
-    line: 'A stone of the dark wood stained black and glossy, and a track of cloven prints around it, going in at the sunset and out at the dawn. Ia! Shub-Niggurath!', foes: { ids: ['thousand_young', 'mi_go'], n: 5 }, hoard: 6800, shard: true, fx: { form: 'column', hue: 'magenta' }, aura: -0.45 },
+    line: 'A stone of the dark wood stained black and glossy, and a track of cloven prints around it, going in at the sunset and out at the dawn. Ia! Shub-Niggurath!', foes: { ids: ['thousand_young', 'mi_go'], n: 2 }, hoard: 6800, shard: true, fx: { form: 'column', hue: 'magenta' }, aura: -0.45 },
   { id: 'wood_that_counts', region: 'black_wood', at: { feature: 'grove', nth: 5 }, name: 'The Tree That Counts', kind: 'anomaly', story: 'The Whisperer in Darkness',
     line: 'One trunk, notched in fives from root to bough, the notches going on out of the bark into the air. The wood is counting, and has been, since long before there was anything to count.', again: 'There is one more notch than there was.', fx: { form: 'motes', hue: 'bone' }, aura: -0.35, insight: 1, hoard: 1500 },
 
@@ -27,13 +27,13 @@ export const POIS_OUTER: readonly PoiDef[] = [
   { id: 'lattice_first_facet', region: 'pale_lattice', at: { feature: 'landmark', nth: 0 }, name: 'The First Facet', kind: 'tale', story: 'Through the Gates of the Silver Key',
     line: 'A prism the height of a house, clear as water, and inside it a man in a coat of the old cut, walking toward you at the speed of a thing that has not yet moved.', again: 'He has walked a step.', aura: -0.25, insight: 1, hoard: 1800 },
   { id: 'lattice_ring_of_hours', region: 'pale_lattice', at: { feature: 'circle', nth: 2 }, name: 'The Ring of Hours', kind: 'rite', story: 'Through the Gates of the Silver Key',
-    line: 'Twelve prisms in a ring, and in each one the same hour, seen from twelve sides. The Ancient Ones do not speak; they wait, and the ring waits with them.', foes: { ids: ['yithian', 'being_from_beyond'], n: 5 }, hoard: 7400, fx: { form: 'ring', hue: 'bone' }, aura: -0.3 },
+    line: 'Twelve prisms in a ring, and in each one the same hour, seen from twelve sides. The Ancient Ones do not speak; they wait, and the ring waits with them.', foes: { ids: ['yithian', 'being_from_beyond'], n: 2 }, hoard: 7400, fx: { form: 'ring', hue: 'bone' }, aura: -0.3 },
   { id: 'lattice_stilled_court', region: 'pale_lattice', at: { feature: 'ruin', nth: 1 }, name: 'The Stilled Court', kind: 'anomaly', story: 'Through the Gates of the Silver Key',
     line: 'Dust hangs in the air here and does not fall. A lantern-flame leans, held at the angle of a draught that is no longer blowing.', again: 'The flame has leaned the other way.', fx: { form: 'motes', hue: 'bone' }, aura: -0.2, insight: 1, hoard: 1500 },
 
   // The Piping Dark: the daemon pipers at the throne of the blind idiot.
   { id: 'flute_rest', region: 'piping_dark', at: { feature: 'circle', nth: 0 }, name: 'The Cracked Reed-Bed', kind: 'rite', story: 'The Dream-Quest of Unknown Kadath',
-    line: 'Reeds as tall as a man, cut for flutes, and the cut ends all bleeding the same dark. Somewhere beyond them a thin, monotonous whine is being kept up by no breath.', foes: { ids: ['flying_polyp', 'night_gaunt'], n: 5 }, hoard: 7000, fx: { form: 'ring', hue: 'magenta' }, aura: -0.5 },
+    line: 'Reeds as tall as a man, cut for flutes, and the cut ends all bleeding the same dark. Somewhere beyond them a thin, monotonous whine is being kept up by no breath.', foes: { ids: ['flying_polyp', 'night_gaunt'], n: 3 }, hoard: 7000, fx: { form: 'ring', hue: 'magenta' }, aura: -0.5 },
   { id: 'flute_zann_stair', region: 'piping_dark', at: { feature: 'ruin', nth: 1 }, name: 'The Stair in the Rue d\'Auseil', kind: 'tale', story: 'The Music of Erich Zann',
     line: 'A stair of black steps going up into nothing, and a viol left on the fourth. The window at the top was never there. Zann played to keep it shut.', again: 'The viol\'s string is drawn tight, and trembles with a note no one is playing.', aura: -0.35, insight: 1, hoard: 1800 },
   { id: 'flute_mute_choir', region: 'piping_dark', at: { feature: 'outcrop', nth: 0 }, name: 'The Mute Choir', kind: 'anomaly', story: 'The Dream-Quest of Unknown Kadath',
@@ -43,7 +43,7 @@ export const POIS_OUTER: readonly PoiDef[] = [
   { id: 'spheres_wormius_stone', region: 'spheres', at: { feature: 'landmark', nth: 1 }, name: 'The Stone of the Key', kind: 'tale', story: 'The Dunwich Horror',
     line: 'A slab cut with a single line, in no tongue, that you read at once: Yog-Sothoth is the gate, and the key, and the guardian of the gate.', again: 'The line has more in it than before.', aura: -0.3, insight: 1, hoard: 1800 },
   { id: 'spheres_globe_choir', region: 'spheres', at: { feature: 'circle', nth: 1 }, name: 'The Choir of Globes', kind: 'rite', story: 'The Dunwich Horror',
-    line: 'Iridescent globes drift in a ring above a basin of black water, each a little larger than the one before. Something is being counted, and you are in the count.', foes: { ids: ['being_from_beyond', 'dhole'], n: 5 }, hoard: 7800, fx: { form: 'ring', hue: 'green' }, aura: -0.4 },
+    line: 'Iridescent globes drift in a ring above a basin of black water, each a little larger than the one before. Something is being counted, and you are in the count.', foes: { ids: ['being_from_beyond', 'dhole'], n: 3 }, hoard: 7800, fx: { form: 'ring', hue: 'green' }, aura: -0.4 },
   { id: 'spheres_threshold', region: 'spheres', at: { feature: 'ruin', nth: 0 }, name: 'The Door That Is Everywhere', kind: 'anomaly', story: 'Through the Gates of the Silver Key',
     line: 'A door stands in the open, and from any side it is the door you came in at. It opens on the same place from each. It opens on a different place from each.', again: 'The door has been opened from the other side.', fx: { form: 'sheet', hue: 'green' }, aura: -0.45, insight: 1, hoard: 1500, shard: true },
 

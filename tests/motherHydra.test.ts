@@ -27,10 +27,10 @@ const HYDRA = ENTITIES.find((d) => d.id === 'mother_hydra')!;
 const moves = toCombatant(HYDRA).moves;
 
 describe('Mother Hydra as decided, on her reworked body', () => {
-  it('sweeps her two arms where her heads swept, at the same numbers, one arm and then the other', () => {
+  it('sweeps her two arms where her heads swept, one arm and then the other, the second the lighter', () => {
     const [a, b, lib] = [resolveOwn(OWN_SPECS.hydra_paws), resolveOwn(OWN_SPECS.hydra_paws_2), ATTACKS.tentacle_burst]; // (as they are written: her mass gives them more, data/heft.ts)
     expect([a.windup, a.active, a.recovery, a.power, a.arc]).toEqual([lib.windup, lib.active, 10, 0.6, [100, -100]]); // (as `hydra_heads` was)
-    expect([b.windup, b.power, b.arc]).toEqual([16, 0.6, [-100, 100]]);
+    expect([b.windup, b.power, b.arc]).toEqual([16, 0.45, [-100, 100]]); // (2026-12-25: 0.6 to 0.45, what catches a dodge weighs less)
     expect(a.follow).toBe('hydra_paws_2');
     expect([OWN_SPECS.hydra_paws.by, OWN_SPECS.hydra_paws_2.by]).toEqual(['handR', 'handL']);
     expect('hydra_heads' in ATTACKS || 'hydra_brine' in ATTACKS).toBe(false);

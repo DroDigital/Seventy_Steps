@@ -22,6 +22,7 @@ import { colliderBounds, type Collider } from './colliders';
 import { FEATURE_KINDS, FEATURE_RADIUS, featureProps, type Feature } from './features';
 import { worldLayout, type SpawnPoint } from './placements';
 import { planSpawns, settleSpawns } from './planSpawns';
+import { thinLand } from './crowds';
 import { sealWings } from './sealWings';
 import { BUILT, clearHouses, propsMeet } from './footprints';
 import { harbourProps, harboursOf, inHarbourWay, landingPaths, onPath } from './piers';
@@ -182,6 +183,7 @@ function buildPlan(region: RegionDef): RegionPlan {
   clearHills(props, (x, z) => hillOver(w.dungeons, x, z)); // nor in the flank of the hill over it
   settleSpawns(region, props, spawns); // (round 110: a foe in a wall, a house's wing among them, is moved out, or left out where no place is near)
   const traders = planTraderLamps(region, props, roadClear, (x, z, m) => offSites(x, z, m), spawns); // and the trader's lamps, the very last (2026-11-06)
+  thinLand(region, spawns); // (2026-12-25: and where the land's posts crowd each other, or a place's guard, some are left out: nothing else moves)
   const plan = bucket(layout, roads, features, ways, pois.sites, traders);
   layPaths(plan.segs, monuments.flatMap((m) => m.path ?? [])); // the path from the nearest road to each monument's front
   layPaths(plan.segs, landings); // and from a town's street to its harbour

@@ -8,6 +8,7 @@ import { hoverOf } from '../src/systems/components';
 import { spawnCreature } from '../src/systems/creatures';
 import { createGame } from '../src/systems/game';
 import { partsGap, partsNow } from '../src/systems/hurtParts';
+import { foePlaces, measureFoe } from './foeRuns';
 
 describe('a hovering body is struck where it is drawn', () => {
   it('the Haunter of the Dark: its parts stand its hover above the ground, as it is drawn', () => {
@@ -38,5 +39,15 @@ describe('a hovering body is struck where it is drawn', () => {
     const mid = (low + high) / 2;
     expect(partsGap(g, e, { x: 36, y: mid, z: 40 }, { x: 44, y: mid, z: 40 }, 2)).toBe(0);
     if (low > 0.2) expect(partsGap(g, e, { x: 36, y: low - 0.15, z: 40 }, { x: 44, y: low - 0.15, z: 40 }, 2)!).toBeGreaterThan(0);
+  });
+
+  // 2026-12-25: the Mi-Go flew over Yuggoth at two metres, its legs drawn up out of the cane's reach: one took fifty seconds to fell and two could not be beaten.
+  it('an ordinary enemy that flies in some realms is no harder to reach in the air than on its feet', () => {
+    const flyers = foePlaces().filter((f) => f.flies && f.count === 1);
+    expect(flyers.map((f) => f.key)).toContain('mi_go@yuggoth');
+    for (const f of flyers) {
+      const seconds = (flies: boolean): number => measureFoe({ ...f, flies }, 'masher', 4).reduce((sum, o) => sum + o.seconds, 0) / 4;
+      expect(seconds(true), f.key).toBeLessThan(seconds(false) * 1.6);
+    }
   });
 });

@@ -10,10 +10,11 @@ Before this round, every dungeon was a tree of rooms. Each room had one way in, 
 - something **lies in wait** where the room invites a careless step;
 - through a **window** you see a place you have not reached yet.
 
-This document covers four things:
+This document covers five things:
 
 - [the vocabulary](#the-vocabulary): how to write each of those five things;
 - [the rules the layout enforces](#the-rules-the-layout-enforces);
+- [how thick the enemies stand](#how-thick-the-enemies-stand), in the dungeons and on the land;
 - [the audits](#the-audits) that keep every dungeon honest;
 - [the 28 dungeons](#the-28-dungeons), one line each.
 
@@ -77,8 +78,45 @@ What a link changes elsewhere:
 - A room that a link passes through is no dead end, so the Echo caches move (`world/caches.ts`).
 - The boss fog and door plan skips shortcuts and drops (`world/gatePlan.ts`): they have their own doors.
 
+## How thick the enemies stand
+
+2026-12-25. The author played the rebalance ([REBALANCE.md](REBALANCE.md)) and said: "in some dungeons or POIs the enemy density is too high and can be frustrating". The crowds had been written for enemies that cost a third to a half of what they cost after it, and nothing counted what stood together: a camp was laid beside a guarded place, a patrol beside the camp, and one fight drew them all in. A test player walked through every place met ten at once at Arkham's ghoul warren, eleven at the Dunwich farmhouse and thirteen at the bayou rite in R'lyeh.
+
+**In a dungeon** the measure is the one the author settled by play for the Stairs of Slumber (rounds 120 and 121: 44 enemies were far too many, six "way too few", "15-25 total" right; they hold nineteen). It holds in every dungeon, for what stands in a room and what lies in wait there together:
+
+| Where | At most |
+|---|---|
+| A corridor, stair, well, pit or bridge | two, one of them a greater creature |
+| A hall | three, two of them greater |
+| One room after another | two that hold anyone, whichever way one goes; then a quiet one |
+| Two rooms side by side | together, no more than the region's own measure, below |
+
+**On the land and at its places** a crowd is counted by weight: a swarm is half an enemy, a greater creature two, and one that only a sunken mind can see is one.
+
+| Region | Within a call (16 m) | As far as a fight is carried (40 m) |
+|---|---|---|
+| The university, Arkham | 3 | 6 |
+| Dunwich, Innsmouth, Providence, Vermont; the Dreamlands, the pale lattice, the piping dark | 4 | 8 |
+| Every other realm | 5 | 10 |
+
+- A creature calls its kind from 16 m (`AI.call`), so all that stand within that come to one fight. Whoever gives ground in it is driven on into the next group: a camp 24 m from Brown Jenkin's Run made its four swarms a fight of seven, and patrols between the Mill at the Falls and the farmhouse 42 m off made one of nine.
+- **A place's guard is written within the measure** (`foes`, `data/pois*.ts` and `data/monuments*.ts`).
+- **The land gives way.** Camps, patrols and scatter are laid as they always were, then gone through in that order, and a post that would crowd the ones before it, or a place's guard, is left out (`world/crowds.ts`). Nothing is moved, nobody's id changes, and nothing is drawn from the plan's stream, so the rest of the world stands where it stood.
+- **Nothing is emptied.** Three rooms in ten hold someone at the least, and every place that had a guard has one.
+
+The numbers live in `src/data/crowdTuning.ts` (`CROWD`). What it came to:
+
+| | Before | After |
+|---|---|---|
+| The land | 1489 | 1357 |
+| 110 guarded places | 563 | 407 |
+| 395 rooms of the 28 dungeons | 347 | 268 |
+
+The test player, walked twice through every camp and guarded place of the waking world, had six or more on them at once in 31% of them before, eleven at the worst; now in 3%, and never more than six.
+
 ## The audits
 
+- **`tests/crowds.test.ts`** holds the measure above over every room, every place and every post of the land, and that none is left empty for it.
 - **`tests/levelDesign.test.ts`** reads every dungeon as a graph. Tree doorways and open links go both ways; a shortcut goes both ways once opened and not at all before; a drop goes one way, down. It checks that:
   - every dungeon lays out with no fault;
   - every dungeon but the Stairs of Slumber and the Ultimate Void has a shortcut or a drop, and every one with an Elder Sign has a shortcut;

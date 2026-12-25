@@ -19,10 +19,10 @@ export const MIDDLE_MOVES = {
     hutchinson_arc: own('sweep_beam', { windup: 44, sweep: { arc: [110, -40], length: 18, width: 0.6 }, by: 'handR', from: 'palmR' }, 'The beam sweeps from his right, far past you. Roll through it toward where it began.'),
   },
   simon_orne: {
-    orne_salts: own('projectile', { bolts: { count: 2, spread: 6, speed: 12, radius: 0.35 }, by: 'handL', from: 'palmL' }, 'Two jars of salts, thrown close together. Step well off their line.'),
+    orne_salts: own('projectile', { power: 0.7, bolts: { count: 2, spread: 6, speed: 12, radius: 0.35 }, by: 'handL', from: 'palmL' }, 'Two jars of salts, thrown close together. Step well off their line.'), // (2026-12-25, eased after it was played: power 0.9 to 0.7, what catches a dodge weighs less)
     orne_thrust: own('sweep', { windup: 18, arc: [10, -10], reach: 1.8, radius: 0.55, lunge: 0.8, by: 'sword', from: 'swordTip' }, "A duellist's thrust, straight and far. Step aside, not back."),
     orne_riposte: own('combo', { windup: 26, arc: [40, -40], follow: 'orne_riposte_2', by: 'sword', from: 'swordTip' }, 'He parries the air, ripostes, and cuts. Guard the riposte; roll the cut.'),
-    orne_riposte_2: link('combo_2', { windup: 12, arc: [0, 0], reach: 1.7, lunge: 1, follow: 'orne_riposte_3', by: 'sword', from: 'swordTip' }),
+    orne_riposte_2: link('combo_2', { power: 0.5, windup: 12, arc: [0, 0], reach: 1.7, lunge: 1, follow: 'orne_riposte_3', by: 'sword', from: 'swordTip' }), // (2026-12-25, eased after it was played: power 0.8 to 0.5, what catches a dodge weighs less)
     orne_riposte_3: link('combo_3', { windup: 26, arc: [90, -90], reach: 1.4, radius: 0.6, lunge: 0.6, by: 'sword', from: 'swordTip' }),
     orne_fan: own('projectile_fan', { windup: 44, bolts: { count: 5, spread: 36, speed: 12 }, by: 'handL', from: 'palmL' }, 'A handful of his salts flung in a narrow fan, burning as they fly. Go round it, not through it.'), // re-staged 2026-12-07 (docs/CREATURE_REVIEWS.md §17): salts, not bolts
     orne_vanish: own('teleport', { windup: 28, follow: 'orne_thrust' }, "He steps out of Salem's past at your side and thrusts. Step aside as he lands."),
@@ -31,10 +31,10 @@ export const MIDDLE_MOVES = {
   },
   lilith: {
     lilith_embrace: own('grab', { windup: 26, reach: 1.6, arc: [60, -60], by: 'hands', from: 'clawR' }, 'Her embrace is wide. Roll back out of it as soon as she opens her arms.'),
-    lilith_curse: own('projectile', { windup: 34, power: 1, bolts: { speed: 11, radius: 0.5 }, by: 'handR', from: 'palmR' }, 'Her curse comes slow and large. Get well off its line.'),
+    lilith_curse: own('projectile', { windup: 34, power: 0.6, bolts: { speed: 11, radius: 0.5 }, by: 'handR', from: 'palmR' }, 'Her curse comes slow and large. Get well off its line.'), // (2026-12-25, eased after it was played: power 1 to 0.6, what catches a dodge weighs less)
     lilith_talons: own('combo', { power: 0.9, arc: [-80, 60], follow: 'lilith_talons_2', by: 'handL', from: 'clawL' }, 'Talons from one side, then the other, then she tears in. Guard two; roll the third.'),
-    lilith_talons_2: link('combo_2', { power: 0.9, arc: [80, -60], follow: 'lilith_tear', by: 'handR', from: 'clawR' }),
-    lilith_tear: link('combo_3', { windup: 30, reach: 1.3, lunge: 2.2, by: 'hands', from: 'clawR' }),
+    lilith_talons_2: link('combo_2', { power: 0.6, arc: [80, -60], follow: 'lilith_tear', by: 'handR', from: 'clawR' }), // (2026-12-25, eased after it was played: power 0.9 to 0.6, what catches a dodge weighs less)
+    lilith_tear: link('combo_3', { power: 0.95, timed: 1.5, windup: 30, reach: 1.3, lunge: 2.2, by: 'hands', from: 'clawR' }), // (2026-12-25, eased after it was played: power 1.5 to 0.95, what catches a dodge weighs less)
     lilith_hymn: own('projectile_fan', { windup: 48, power: 0.8, bolts: { count: 7, spread: 100, speed: 10 }, by: 'hands', from: 'palmR' }, '"Gorgo, Mormo, thousand-faced moon": the hymn to her goes out in a fan of seven. Stand in a gap and let it pass.'), // re-staged 2026-12-08 (docs/CREATURE_REVIEWS.md §19): the hymn sung to her
     lilith_rite: own('procession', { power: 0.95, marks: { rings: 3, count: 8 }, by: 'feet' }, "The rite's rows come out three deep, a gap in each. Find it, and find it again."),
     lilith_waters: own('vortex', { windup: 30, pull: { speed: 3.2, range: 10 }, follow: 'lilith_waters_burst', by: 'hands' }, 'The black water under Red Hook draws you in. Run from it, and roll as it closes.'),
@@ -81,7 +81,7 @@ export const MIDDLE_MOVES = {
     // (2026-12-12, Phase 11b, its model, docs/creature_models/dunwich_horror.md: each blow's performer and origin named; ¶ marks a change)
     dunwich_ropes: own('tentacle_burst', { windup: 28, arc: [120, -90], reach: 2.4, by: 'trunks' }, 'Ropy tentacles sweep from one side, far round. Go to the side they came from.'), // ¶ re-staged: the trunks along its flanks lash out one after another round it, drawn out as jelly; numbers kept
     dunwich_tread: own('slam', { windup: 34, recovery: 14, power: 0.6, radius: 1, follow: 'dunwich_tread_2', by: 'legs' }, 'It treads twice where you stand, prints as big as barrels. Roll the first, then the second.'),
-    dunwich_tread_2: link('slam', { windup: 24, reach: 1.8, power: 1.2, by: 'legs' }),
+    dunwich_tread_2: link('slam', { windup: 24, reach: 1.8, power: 0.5, timed: 1.2, by: 'legs' }), // (2026-12-25, eased after it was played: power 1.2 to 0.5, what catches a dodge weighs less)
     dunwich_crash: own('charge', { windup: 36, lunge: 7, radius: 1, by: 'body' }, 'It crashes through the trees at you. Step aside at the last.'),
     dunwich_furrow: own('quake', { wave: { speed: 7, width: 1, reach: 13 }, by: 'legs' }, 'The ground ploughs up in a ring from it. Roll through it as it reaches you.'),
     dunwich_cry: own('roar', { windup: 26, active: 14, range: [0, 14], by: 'face', from: 'mouth' }, '"Father! Father! Yog-Sothoth!": the cry takes the mind. Steady yourself.'),

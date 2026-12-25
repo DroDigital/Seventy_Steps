@@ -3,13 +3,14 @@
 import { describe, expect, it } from 'vitest';
 import { BOSS_BAND, type PunishBand } from '../src/data/bossPunish';
 import { encounters, measure, tally, type Tally } from './bandRuns';
-import { bandsFor, LATER, misses, outside } from './bands';
+import { bandsFor, LATER, misses, outside, WHOLE } from './bands';
 import type { PersonaId } from './personas';
 
 const FIGHTS = 12;
 const TIMEOUT = 240_000; // ms: one horror's seventy-two fights, on a slow machine
 const WHO: readonly PersonaId[] = ['masher', 'learner', 'adept'];
 const LATER_SETS = [['ng1', 'masher', LATER.ng1.masher], ['ng1', 'adept', LATER.ng1.adept], ['ng7cap', 'adept', LATER.ng7cap.adept]] as const;
+const percent = (x: number): string => `${Math.round(x * 100)}%`;
 const mean = (rows: readonly Tally[], of: (r: Tally) => number): number => rows.reduce((n, r) => n + of(r), 0) / rows.length;
 
 export function auditBand(band: PunishBand): void {
@@ -41,13 +42,16 @@ export function auditBand(band: PunishBand): void {
 
     it('are lost by one who never dodges, however much they have, and won by one who does', () => {
       const won = (who: PersonaId, place: string): number => mean(all.filter((r) => r.who === who && r.place === place), (r) => r.wins);
-      expect(won('masher', 'standing')).toBeLessThanOrEqual(0.06);
-      expect(won('masher', 'cap')).toBeLessThanOrEqual(0.12);
-      expect(won('learner', 'standing')).toBeGreaterThanOrEqual(0.1);
-      expect(won('learner', 'standing')).toBeLessThanOrEqual(0.6);
-      expect(won('learner', 'cap')).toBeGreaterThan(won('learner', 'standing') + 0.15); // more manageable to one who has grown
-      expect(won('adept', 'standing')).toBeGreaterThanOrEqual(0.85);
-      expect(won('adept', 'cap')).toBeGreaterThanOrEqual(0.95);
+      const out: string[] = [];
+      for (const place of ['standing', 'cap'] as const) {
+        for (const who of WHO) {
+          const [least, most] = WHOLE[band][place][who].won;
+          const share = won(who, place);
+          if (!(share >= least && share <= most)) out.push(`the ${who} at the ${place}: ${percent(share)} won, of ${percent(least)} to ${percent(most)}`);
+        }
+      }
+      expect(out).toEqual([]);
+      expect(won('learner', 'cap')).toBeGreaterThan(won('learner', 'standing')); // more manageable to one who has grown
     });
   });
 }

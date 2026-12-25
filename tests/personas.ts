@@ -402,9 +402,9 @@ function mateOf(g: Game, boss: Entity, id: string): Entity {
 }
 
 /** One fight with `count` of an ordinary creature that comes on together, as hard as `land` presses it (data/regionPress.ts). */
-export const foeFight = (run: FightRun & { count: number; land: number }): Outcome => trying(run.id, run.tried, () => foeFightNow(run));
+export const foeFight = (run: FightRun & { count: number; land: number; flies?: boolean }): Outcome => trying(run.id, run.tried, () => foeFightNow(run));
 
-function foeFightNow(run: FightRun & { count: number; land: number }): Outcome {
+function foeFightNow(run: FightRun & { count: number; land: number; flies?: boolean }): Outcome {
   const rng = createRng(run.seed * 7919 + 77);
   const { g, boss: first } = bossGame(run.id, run.variant, 7 + rng() * 3);
   g.rng = createRng(run.seed * 104729 + 5);
@@ -416,6 +416,7 @@ function foeFightNow(run: FightRun & { count: number; land: number }): Outcome {
     const h = c.health.get(e)!;
     h.hp = h.max = Math.round(h.max * run.land);
     c.dread.set(e, { ...c.dread.get(e)!, land: run.land });
+    if (run.flies) delete c.brain.get(e)!.hover; // (2026-12-25) in the air it flies in: the arena is no realm's, and grounds it (creatures.ts)
     hunts(g, e);
   }
   equipFor(g, run.kit);

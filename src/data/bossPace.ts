@@ -31,6 +31,7 @@ interface Paced {
   kind: 'melee' | 'ranged' | 'area' | 'special';
   windup: number;
   power: number;
+  timed?: number;
   range: readonly [number, number];
   lunge?: number;
   effect?: string;
@@ -51,7 +52,7 @@ export const strikesDirect = (a: Paced): boolean => a.kind === 'melee' || (a.kin
 export function leastWindup(a: Paced, lead: Paced | undefined, band: PunishBand, root: number): number {
   if (!strikesDirect(a)) return 0;
   if (lead?.pull) return 0; // (the pull's swirl and the blast at its heart are drawn the whole while it draws)
-  const past = Math.max(0, a.power - 1);
+  const past = Math.max(0, (a.timed ?? a.power) - 1);
   if (lead && lead.kind !== 'special') return Math.round(PACE.link + PACE.linkHeavy * past); // a chain's link, its blow before it seen
   const heavy = PACE.heavy * past;
   const size = PACE.size * Math.min(1, Math.max(0, root - 1));
