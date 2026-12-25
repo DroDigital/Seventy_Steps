@@ -7586,3 +7586,16 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
   there as it lays the sand, and `tests/laidGround.test.ts` holds every floor on the map to leaving no hole.
 - The phenomena's sparks are half a metre at most, not as large as the picture let them be.
 - `BY_DESIGN` in `tests/assetAudit.test.ts` has a line for each new thing that is thin, loose or half in the earth on purpose, with its reason.
+
+## 2026-12-25, a clock that may change its pace (asked: "yes fix them if they are still an issue", of what else had the fires' fault)
+
+- **The fault was the fires' own** (above, "a flame keeps its own pace"): a thing drawn at `time * pace`, where the pace changes. Filmed on `main` at 1 s, 15 min and an hour into a game before anything
+  was touched; the mean change of a pixel from one picture to the next: a gate's veil as one comes near 1.4, 25.6 and 22.9; stepped into 7.1, 21.8 and 22.0. After: 0.7 and 2.7 at every hour.
+- **What may change its pace adds up what goes by** (`render/pacedClock.ts`), and is never the time multiplied. A gate's arms are turned by it (`uTurn`; the rates are what they were, and are data now:
+  `PORTAL.turn`), and so is a ghost horse's fire (`uStir`). The arms turn slower than they were seen to even early in a game: the old product turned them by the rise of the rate too.
+- **The ground marks' beat is told by their fill** (`INDICATOR.beat`), not by a clock: a mark has no name from one frame to the next to keep a clock by, and its fill is its time. A beat and a half
+  over the wind-up, quicker and quicker, as it was in one of 0.7 s; a longer one beats slower. It was a slight thing: the edge jumped five in a hundred lighter or darker.
+- **The ghost horse's fire is mended though no one can see it**: it is the shelved chariot's alone (`OFFERED_MOUNT_IDS`).
+- **Left as they are, for not being seen or not being asked for**: the plates of the ways (`wayViews.ts`: none is laid since round 68), the draught horse built in code (it stands in until the model has come),
+  the Alert's puffs of smoke; the flutter of the investigator's coat (`coatCloth.ts`) and the drift of light in a lit pool that runs, near its bank (`shaders/waterSheet.ts`), which were found by reading, not by eye.
+- `tests/paceWebGL.test.ts` films the four at 1 s, 15 min and an hour, and fails on the code as it was. No dependency and no asset was added.

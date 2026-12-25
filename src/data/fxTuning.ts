@@ -154,6 +154,7 @@ export const INDICATOR = {
   body: 0.6, // ...the fill, the ring band, the swirl and the hatching
   flash: 0.5, // ...the flash and pulse of a mark that is full, as the blow falls
   outline: 0.6, // ...the dark line about an edge
+  beat: [4.9, 4.55] as readonly [number, number], // radians its light beats through as it fills, by the fill and by its square: quicker and quicker, a beat and a half in all, however long the wind-up (0.6 s, most of them)
   scar: 0.3, // a scar's life (seconds): burnt ground goes in a third of the time
   hold: 0.6, // a held ring's life (the ways' wearing ground): drawn in, held and let go
 };

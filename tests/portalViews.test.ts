@@ -40,6 +40,34 @@ describe('the gates\' veils (round 60: "more ambitious, visually compelling anim
     expect(at('hub_australia').uniforms.uWake.value).toBeGreaterThan(0.5);
   });
 
+  it('its arms go round without a jump as it wakes and as one steps in, an hour into the game', () => { // (2026-12-25: they were turned by the time at a rate that rose, and were flung round some ninety radians a second as one came near)
+    const { g, views, at } = rig();
+    const gate = gatePlace('hub_australia')!;
+    const eye = new THREE.Vector3(gate.x, 2, gate.z + 8);
+    goTo(g, gate.x + 40, gate.z + 40);
+    views.update(3600, eye, false);
+    const turned = (): number => at('hub_australia').uniforms.uTurn.value;
+    const turn = (from: number, seconds: number): number[] => {
+      let was = turned();
+      return Array.from({ length: seconds * 60 }, (_, i) => {
+        views.update(from + (i + 1) / 60, eye, false);
+        const by = turned() - was;
+        was = turned();
+        return by * 60;
+      });
+    };
+    const { asleep, awake, flare } = PORTAL.turn;
+    goTo(g, gate.arrive.x, gate.arrive.z);
+    const waking = turn(3600, 2);
+    expect(Math.min(...waking)).toBeGreaterThan(asleep * 0.99);
+    expect(Math.max(...waking)).toBeLessThan((asleep + awake) * 1.01);
+    goTo(g, gate.x + (gate.arrive.x - gate.x) * 0.08, gate.z + (gate.arrive.z - gate.z) * 0.08); // at the veil
+    enterGate(g, gate);
+    const entering = turn(3602, 1);
+    expect(Math.max(...entering)).toBeGreaterThan(asleep + awake + 0.5 * flare); // the quicker
+    expect(Math.max(...entering)).toBeLessThan((asleep + awake + 1.4 * flare) * 1.01);
+  });
+
   it('stepping in, it blazes and motes are torn in; coming through, the twin bursts outward once the journey\'s veil lifts', () => {
     const { g, got, views, at } = rig();
     const gate = gatePlace('hub_australia')!;

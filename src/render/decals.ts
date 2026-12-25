@@ -116,6 +116,7 @@ const float K_LINE = ${f3(INDICATOR.line)};
 const float K_BODY = ${f3(INDICATOR.body)};
 const float K_FLASH = ${f3(INDICATOR.flash)};
 const float K_OUT = ${f3(INDICATOR.outline)};
+const vec2 BEAT = vec2(${f3(INDICATOR.beat[0])}, ${f3(INDICATOR.beat[1])});
 void main() {
   int kind = int(vShape.x + 0.5);
   float fill = vShape.y;
@@ -180,7 +181,8 @@ void main() {
   float kFlash = mix(1.0, K_FLASH, quiet);
   float ready = solid && fill >= 0.999 ? 1.0 : 0.0; // the blow is falling
   float flash = ready * mix(0.5, 0.5 + 0.5 * sin(uTime * 38.0), uFlash);
-  float pulse = mix(0.5, 0.5 + 0.5 * sin(uTime * (7.0 + 13.0 * fill)), uFlash);
+  float beat = ready > 0.5 ? uTime * 20.0 : solid ? fill * (BEAT.x + BEAT.y * fill) : uTime * 7.0; // (told by the fill, not by the time at a rate that rises: that jumped about the more the longer the game had run)
+  float pulse = mix(0.5, 0.5 + 0.5 * sin(beat), uFlash);
   float hatch = solid && fill < 0.999 ? 0.2 * kBody * step(0.55, fract((vP.x * vScale.x + vP.y * vScale.y) / 0.75)) : 0.0; // the whole of it, promised from the first frame
   float cover = vColor.a * max(max(max(edge * 0.95 * kLine, front * 0.95 * kLine), body * kBody * (lit + 0.5 * ready * kFlash + 0.3 * chev)), max(hatch, glow));
   float shade = vColor.a * max(outline * 0.85 * mix(1.0, K_OUT, quiet), dark);
