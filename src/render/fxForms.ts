@@ -2,14 +2,14 @@
  * A creature's signature drawn over its element (round 60; data/attackSignatures.ts): every flash, burst, landing,
  * trail, gathering and column of a blow sheds a few of its own things (bubbles, runes, eyes, forked arcs, fangs,
  * feathers, a swarm, crystals, petals, voids, a prism's sparks, sand, chains, grasping smoke, notes, cinders, motes),
- * thrown in its own way (a fountain, a spiral, drawn in, a rain, an orbit, scattered), in its own light. The element
+ * thrown in its own way (a fountain, a spiral, drawn in, a rain, shed from a crown, an orbit, scattered), in its own light. The element
  * says what a blow is made of; this says whose it is. Render only.
  */
 
 import type { V3 } from '../core/geom';
 import type { Form, Motion, Signature } from '../data/attackSignatures';
-import type { AttackLook } from './attackLook';
-import { mixRgb, type Rgb } from './palette';
+import { rgbOf, type AttackLook } from './attackLook';
+import { mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Particles, ParticleShape } from './particles';
 
 /** The moments a blow's effects are made at (fxKit.ts). */
@@ -61,6 +61,8 @@ export const FORM_SPECS: Readonly<Record<Form, FormSpec>> = {
 const rand = (a: number, b: number): number => a + (b - a) * Math.random();
 const tau = Math.PI * 2;
 const INK: Rgb = [0.03, 0.025, 0.05];
+/** A creature's own matter is as large as it is, however wide the blow: a petal of Hypnos's crown is a tenth of a metre long, and more of them, not larger ones, make the width (2026-12-22; they were ovals half as wide as he is). */
+const MATTER = { scale: 0.38, many: 2.4 };
 /** How far a forked bolt grows with the blow it is drawn for: a colossus's (a ring of sound out of a body fifteen metres across, 2026-10-29) drew it thirteen metres wide, and no sprite is ten (`tests/bossFxAudit.test.ts`). */
 const ARC_MOST = 3.3;
 
@@ -94,6 +96,10 @@ export function launch(m: Motion, i: number, n: number, r: number, speed: number
       const d = Math.sqrt(Math.random()) * r;
       return { o: { x: c * d, y: rand(2.5, 4.5) + r * 0.4, z: s * d }, v: { x: rand(-0.3, 0.3), y: -speed * rand(1.5, 2.5), z: rand(-0.3, 0.3) } };
     }
+    case 'shed': { // from a head's height (Hypnos's poppies, off his crown: 2026-12-22), down and out as far as the blow goes
+      const d = rand(0.1, 0.35);
+      return { o: { x: c * d, y: rand(1.6, 2.1), z: s * d }, v: { x: c * r * rand(0.4, 1.7), y: -speed * rand(0.5, 1.3), z: s * r * rand(0.4, 1.7) } };
+    }
     case 'orbit': {
       const d = r * 0.75 + 0.35;
       return { o: { x: c * d, y: rand(0.3, 1.3), z: s * d }, v: { x: -s * speed * 1.5, y: speed * 0.15, z: c * speed * 1.5 } };
@@ -103,8 +109,11 @@ export function launch(m: Motion, i: number, n: number, r: number, speed: number
   }
 }
 
-/** The signature's colour: its accent, or (for a dark thing) the accent sunk into the horror's ink. */
-const toneOf = (f: FormSpec, look: AttackLook): Rgb => (f.dark ? mixRgb(look.accent, look.ink, 0.65) : look.accent);
+/** The signature's colour: its things' own where they are matter, else its accent, or (for a dark thing) the accent sunk into the horror's ink. */
+function toneOf(f: FormSpec, look: AttackLook): Rgb {
+  if (look.sig?.own !== undefined) return rgbOf(look.sig.own);
+  return f.dark ? mixRgb(look.accent, look.ink, 0.65) : look.accent;
+}
 /** A prism's sparks turn as they fly: the accent's channels turned a third about. */
 const turned = (c: Rgb): Rgb => [c[1], c[2], c[0]];
 
@@ -119,30 +128,34 @@ export function signature(fx: Particles, look: AttackLook, moment: Moment, at: V
   const sig = look.sig;
   if (!sig) return;
   const f = FORM_SPECS[sig.form];
-  const n = countOf(moment, radius, f.many, look.punch);
+  const matter = sig.own !== undefined; // (it is lit, and gives no light: a petal withers in its own colour)
+  const n = countOf(moment, radius, (f.many ?? 1) * (matter ? MATTER.many : 1), look.punch);
   if (!n) return;
   let left = BUDGET[moment];
   const out: Particles = { spawn: (q) => void (left-- > 0 && fx.spawn(q)), update: fx.update, ground: fx.ground };
   const base = groundUnder(fx, at);
-  const scale = moment === 'trail' ? 0.5 : moment === 'gather' ? 0.45 : moment === 'land' ? 0.75 : Math.min(2.5, 0.6 + radius * 0.25);
+  const scale = matter ? MATTER.scale : moment === 'trail' ? 0.5 : moment === 'gather' ? 0.45 : moment === 'land' ? 0.75 : Math.min(2.5, 0.6 + radius * 0.25);
   const motion: Motion = moment === 'gather' ? 'implode' : sig.motion;
   const r = moment === 'gather' ? radius : moment === 'trail' ? 0.2 : moment === 'flash' ? radius * 0.5 : radius;
   const back = dir ? Math.atan2(-dir.z, -dir.x) : undefined;
+  const foot = motion === 'shed' ? base : at.y; // (what is shed falls from a head's height over the ground, wherever the blow was struck)
   const tone = toneOf(f, look);
+  const glow = f.glow && !matter;
+  const last = matter ? scaleRgb(tone, 0.5) : glow ? look.line : look.ink;
   for (let i = 0; i < n; i++) {
     const life = f.life * rand(0.75, 1.2) * (moment === 'trail' ? 0.6 : moment === 'gather' ? 0.5 : 1);
     const speed = f.speed * (moment === 'burst' ? 0.7 + radius * 0.25 : moment === 'land' ? 0.8 : 0.5);
     const { o, v } = moment === 'trail' && vel
       ? { o: { x: 0, y: 0, z: 0 }, v: { x: -vel.x * 0.1 + rand(-0.6, 0.6), y: -vel.y * 0.1 + rand(-0.2, 0.6), z: -vel.z * 0.1 + rand(-0.6, 0.6) } }
       : launch(motion, i, n, r, speed, life, back);
-    const p = { x: at.x + o.x, y: at.y + o.y, z: at.z + o.z };
+    const p = { x: at.x + o.x, y: (moment === 'trail' ? at.y : foot) + o.y, z: at.z + o.z };
     const size = f.size * scale * rand(0.75, 1.25) * (moment === 'gather' ? 0.7 + t * 0.6 : 1);
     if (f.draw && moment !== 'trail') { // (a trail's step sheds one thing, the form's own: a bolt fires many a step)
       drawn(out, f, look, tone, p, v, size, life, base, r);
       continue;
     }
     const rot = f.level ? 0 : f.shape === 'fang' ? Math.atan2(v.z, v.x) : rand(0, tau);
-    out.spawn({ ...p, vx: v.x, vy: v.y, vz: v.z, life, size, grow: f.grow, color: tone, colorEnd: f.glow ? look.line : look.ink, glow: f.glow, shape: f.shape, gravity: f.gravity, drag: f.drag, spin: f.level ? 0 : rand(-f.spin, f.spin), rot, alpha: 0.95, hold: f.hold, ...(f.rest && { floor: base + 0.03, bounce: 0.25 }) });
+    out.spawn({ ...p, vx: v.x, vy: v.y, vz: v.z, life, size, grow: f.grow, color: tone, colorEnd: last, glow, own: matter, shape: f.shape, gravity: f.gravity, drag: f.drag, spin: f.level ? 0 : rand(-f.spin, f.spin), rot, alpha: 0.95, hold: f.hold, ...(f.rest && { floor: base + 0.03, bounce: 0.25 }) });
   }
 }
 

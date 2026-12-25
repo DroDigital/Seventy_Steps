@@ -16,6 +16,7 @@ import { beyondReach, targetsOf } from '../src/systems/targets';
 import { place, scriptedGame, steps } from './helpers';
 import { createClaimWatch } from '../src/core/coopInput';
 import { createRumbler } from '../src/core/rumble';
+import { companionTint } from '../src/render/companionFigure';
 import { createRumbleFx } from '../src/render/rumbleFx';
 import { GUN } from '../src/data/tuning';
 import { deathblow } from './worldHelpers';
@@ -262,6 +263,13 @@ describe('local co-op', () => {
     expect(g.ecs.c.health.get(deepOne)!.hp).toBe(0);
     expect(g.player.echoes).toBeGreaterThan(purse);
     expect(g.player).toBe(g.coop!.host);
+  });
+
+  it('the companion’s coat is of a paler cloth, and nothing else of them is', () => {
+    const light = (c: readonly number[]): number => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+    expect(light(companionTint([0.25, 0.26, 0.255]))).toBeGreaterThan(light([0.25, 0.26, 0.255]) * 1.4);
+    const own = { skin: [0.62, 0.42, 0.32], glove: [0.3, 0.16, 0.11], scarf: [0.45, 0.12, 0.1], brass: [0.5, 0.36, 0.16] } as const;
+    for (const [what, c] of Object.entries(own)) companionTint([...c]).forEach((v, i) => expect(v, what).toBeCloseTo(c[i], 6));
   });
 
   it('a companion’s rumble, disposed of, hears nothing more', () => {

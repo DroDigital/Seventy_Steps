@@ -53,13 +53,16 @@ How they move:
   tail follow. A stride is shorter than it was (`mountGait.ts`): a horse this size cannot cover what the old one asked without sliding.
 - **The rigs** (`rigSprings.ts`): each wheel goes over the land and the road's own unevenness, the hind ones over what the fore ones met a wheelbase before, and
   the body rides above on its springs, late, rocking and settling. Wheels roll by the road gone over, the outer ones farther in a turn.
-- **Those aboard** (`mountSeats.ts`, `limbReach.ts`): the driver's fists are on the reins or the rim as it turns, and their boots on the footboard. The reins are
+- **Those aboard** (`mountSeats.ts`, `limbReach.ts`): the driver's fists are on the reins or the rim as it turns, and their boots on the footboard. Each
+  seat says how high its cushion is (`Holds.top`), and the hips are set on it (`riderPose.ts` `SITS`), and where a rider's own lantern goes (`Holds.lamp`):
+  on the wagon it swings from a hook over the driver's arm rail and stands on the end of the companion's bench, in the car it stands between the two. Their
+  coats lie in their laps (docs/PLAYER.md), and a hand with nothing to hold lies open on the thigh. The reins are
   ribbons from the hands to the bit (`reinRibbons.ts`). A companion (local co-op) sits **sideways on the bench along the wagon's bed**, a hand on the rail, or
   **in the passenger's seat of the car**.
 - **The lamps** light the world: the two lanterns that swing on the wagon and the two oil lamps by the car's screen have a flame each behind clear glass
   (`rigLamps.ts`), the car's headlamps throw their light ahead (`flashLights.ts` `carriedLight`), and its tail lamps brighten as it brakes.
 
-`tests/horseMotion.test.ts`, `tests/mountModels.test.ts`, `tests/rigLamps.test.ts` and `tests/mountWebGL.test.ts` (every mount drawn in a browser) hold this. `node tools/mount_shots.mjs <out> <sheet> ...` photographs it
+`tests/horseMotion.test.ts`, `tests/mountModels.test.ts`, `tests/riderKit.test.ts`, `tests/rigLamps.test.ts` and `tests/mountWebGL.test.ts` (every mount drawn in a browser) hold this. `node tools/mount_shots.mjs <out> <sheet> ...` photographs it
 (views, gaits, rides, the companion).
 
 ## What the wheels leave and raise (2026-12-23)

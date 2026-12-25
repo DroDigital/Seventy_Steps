@@ -158,20 +158,21 @@ describe('authored counts in the live creature state selector', () => {
   it.each([3, 4])('plays every %i-frame attack pose and keeps the damaging beat on its simulation window', (count) => {
     const { g, id, actor } = renderedActor();
     actor.move = 'light1';
+    const [hit, over] = PLAYER_MOVES.light1.hit!.window;
     const frames = Array.from({ length: PLAYER_MOVES.light1.frames }, (_, frame) => {
       actor.frame = frame;
       const look = lookOf(g, id, 100, { attack: count })!;
       expect(look.state).toBe('attack');
       expect(look.frame).toBeLessThan(count);
-      expect(look.lash === 1).toBe(frame >= 9 && frame < 13);
+      expect(look.lash === 1).toBe(frame >= hit && frame < over);
       return look.frame;
     });
     expect([...new Set(frames)]).toEqual(Array.from({ length: count }, (_, i) => i));
-    expect(frames[8]).toBe(0);
-    expect(frames[9]).toBe(1);
-    expect(frames[12]).toBe(1);
-    expect(frames[13]).toBe(2);
-    actor.frame = 12;
+    expect(frames[hit - 1]).toBe(0);
+    expect(frames[hit]).toBe(1);
+    expect(frames[over - 1]).toBe(1);
+    expect(frames[over]).toBe(2);
+    actor.frame = over - 1;
     actor.frozen = true;
     expect(lookOf(g, id, 200, { attack: count })).toEqual(lookOf(g, id, 400, { attack: count }));
   });
@@ -193,16 +194,16 @@ describe('authored counts in the live creature state selector', () => {
     }
   });
 
-  it('retains hidden, unrevealed and absent visibility rules for imported art', () => {
+  it('retains hidden and absent visibility rules for imported art, and draws the unrevealed as nothing', () => {
     const { g, id } = renderedActor();
     const brain = g.ecs.c.brain.get(id)!;
     brain.state = 'hidden';
     expect(lookOf(g, id, 0, { move: 8 })).toBeNull();
     brain.state = 'idle';
     g.ecs.c.unseen.set(id, { revealed: 0 });
-    expect(lookOf(g, id, 0)).toBeNull();
+    expect(lookOf(g, id, 0)).toMatchObject({ opacity: 0 }); // posed, treading, and not seen (2026-12-12: it was not posed at all)
     g.ecs.c.unseen.set(id, { revealed: 1 });
-    expect(lookOf(g, id, 0)).not.toBeNull();
+    expect(lookOf(g, id, 10)).toMatchObject({ opacity: 1 }); // dusted: seen whole once the powder has taken (render/unseenFade.ts)
     g.ecs.c.layer.set(id, { shown: false, open: 0 });
     expect(lookOf(g, id, 0)).toBeNull();
     g.ecs.c.layer.delete(id);

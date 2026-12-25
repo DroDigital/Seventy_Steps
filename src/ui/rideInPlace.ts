@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { MOUNT_TRAVERSAL, MOUNT_TURNING, type MountId } from '../data/mounts';
 import { buildFigure, type Figure } from '../render/figures';
 import { createMount, riderCue, type MountVisual } from '../render/mounts';
-import { GRIP, poseDriver, poseMate } from '../render/mountSeats';
+import { poseDriver, poseMate, REIN } from '../render/mountSeats';
 import { cyclesFor } from '../systems/mountGait';
 import { createReins, stepReins } from '../systems/mountReins';
 
@@ -33,7 +33,7 @@ export function rideInPlace(id: MountId, scene: THREE.Scene): RideInPlace {
   scene.add(visual.root, driver.root, mate.root);
   const reins = createReins();
   let [time, speed, cycle, rate, seated, shown, along] = [0, 0, 0, 0, true, true, false];
-  const hold = (hand: THREE.Object3D): [number, number, number] => { visual.root.worldToLocal(hand.localToWorld(fist.copy(GRIP))); return [fist.x, fist.y, fist.z]; };
+  const hold = (hand: THREE.Object3D): [number, number, number] => { visual.root.worldToLocal(hand.localToWorld(fist.copy(REIN))); return [fist.x, fist.y, fist.z]; };
   const place = (): void => { visual.root.visible = shown; driver.root.visible = shown && seated; mate.root.visible = shown && along; };
   const sit = (f: Figure, at: THREE.Object3D): void => { at.getWorldPosition(f.root.position); at.getWorldQuaternion(f.root.quaternion); };
   place();
@@ -56,7 +56,7 @@ export function rideInPlace(id: MountId, scene: THREE.Scene): RideInPlace {
       }
       if (!seated) return;
       sit(driver, visual.seat);
-      poseDriver(driver, visual.holds, id, time, speed, lean, cue, cycle);
+      poseDriver(driver, visual, id, time, speed, lean, cue, cycle);
       driver.root.updateMatrixWorld(true);
       visual.holdReins({ left: hold(driver.handL), right: hold(driver.handR) }, cue);
     },

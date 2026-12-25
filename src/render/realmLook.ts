@@ -3,10 +3,12 @@
  * from one to the next (a journey under the veil arrives to it at once): the post pass's grade and its
  * palette, the moon and the ambient light, what the land fades into with distance, and (through `now`)
  * the sky's colours and the far silhouettes'. A dungeon's roofed rooms take the realm's grade in a
- * darker key. The mind's failing drains what colour the grade leaves (`apply`).
+ * darker key, and a boss's hall that has a look of its own takes that (data/hallLooks.ts). The mind's
+ * failing drains what colour the grade leaves (`apply`).
  */
 
 import * as THREE from 'three';
+import { HALL_LOOKS } from '../data/hallLooks';
 import { LOOKS, lookOf, type Look } from '../data/looks';
 import { DUNGEON_LIGHT, NIGHT_DARK, SKY, type Vec3 } from '../data/tuning';
 import type { FxParams, FxState } from './fx';
@@ -24,16 +26,16 @@ export interface RealmLook {
   readonly dark: number;
   /** Every realm's own, to be tuned live (the debug panel: `window.look.looks`). */
   readonly looks: typeof LOOKS;
-  /** Lays this frame's: eased toward the realm's, or at once when the camera has leapt (a journey) and `snap` says so. */
-  update(time: number, region: string | null, enclosed: boolean, camera?: THREE.Vector3, snap?: boolean, dark?: number): void;
+  /** Lays this frame's: eased toward the realm's (or that of the hall of the boss `hall`), or at once when the camera has leapt (a journey) and `snap` says so. */
+  update(time: number, region: string | null, enclosed: boolean, camera?: THREE.Vector3, snap?: boolean, dark?: number, hall?: string | null): void;
   /** What a failing mind drains from the grade (after computeFx, before the reality hooks). */
   apply(fx: FxParams, state?: Pick<FxState, 'cap' | 'enabled'>): void;
   /** Lays the realm's own look at once, whatever it was easing from (the debug panel and the tests). */
   snap(): void;
 }
 
-/** The night's light as this realm lays it, before the darkness hook (render/realityFx.ts) takes some away. */
-export const night = { ambient: new THREE.Vector3(), moon: new THREE.Vector3() };
+/** The night's light as this realm lays it, before the darkness hook (render/realityFx.ts) takes some away; and how deep the night is laid under the open sky (0..1; none under a roof: render/nightRead.ts). */
+export const night = { ambient: new THREE.Vector3(), moon: new THREE.Vector3(), open: 0 };
 
 const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
 const lerp3 = (a: Vec3, b: Vec3, k: number): Vec3 => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
@@ -67,6 +69,12 @@ export function indoors(look: Look): Look {
   return { ...look, mist: dim(look.mist, 0.55), haze: dim(look.grade[1], 0.6), far: dim(look.far, 0.6) };
 }
 
+/** The look of where the camera is: its hall's own, or its realm's, in a darker key under a roof. */
+export function lookAt(region: string | null, enclosed: boolean, hall: string | null = null): Look {
+  const own = hall ? HALL_LOOKS[hall]?.look : undefined;
+  return own ?? (enclosed ? indoors(lookOf(region)) : lookOf(region));
+}
+
 /** A look in the dark of the night (round 35): its sky, mist, far land and both lights turned down by how deep the dark is (0: as the realm gives them). */
 export function darkened(look: Look, dark: number): Look {
   if (dark <= 0) return look;
@@ -92,9 +100,10 @@ export function createRealmLook(post: PostPass): RealmLook {
   let eased = lookOf(null); // the realm's look, eased from realm to realm
   let now = eased; // and as the night leaves it
   let dark = 0; // the night's darkness as laid, eased (a door's threshold is not a step in the light)
+  let bare = 1; // how far the sky is open overhead, eased with it
   let built: Look | null = null;
   let want = eased;
-  let at: readonly [string | null, boolean] = [null, false];
+  let at: readonly [region: string | null, enclosed: boolean, hall: string | null] = [null, false, null];
   let last = -1;
   const was = new THREE.Vector3(1e9, 0, 0);
   const coat = createCoatLayer(); // round 80: the realm's matter on its stones (data/coats.ts), eased with the rest
@@ -112,6 +121,7 @@ export function createRealmLook(post: PostPass): RealmLook {
     worldUniforms.uFogColor.value.set(...now.haze);
     night.ambient.set(...now.ambient);
     night.moon.set(...now.moon);
+    night.open = dark * bare;
     LAMP_TINT.lamp = [...eased.lamp]; // 2026-12-12: the realm's lamplight (render/lampTint.ts)
     LAMP_TINT.window = [...eased.pane];
     worldUniforms.uLeafGlow.value.set(...eased.leaf); // and the light its leaves give of themselves
@@ -125,20 +135,24 @@ export function createRealmLook(post: PostPass): RealmLook {
     get dark() {
       return dark;
     },
-    update(time, region, enclosed, camera, snap = false, deep = 0) {
+    update(time, region, enclosed, camera, snap = false, deep = 0, hall = null) {
       const leapt = !!camera && was.distanceToSquared(camera) > SKY.jump * SKY.jump;
       if (camera) was.copy(camera);
       const dt = last < 0 || leapt || snap ? 1e9 : Math.min(0.1, Math.max(0, time - last));
       last = time;
-      at = [region, enclosed];
-      want = enclosed ? indoors(lookOf(region)) : lookOf(region);
+      at = [region, enclosed, hall];
+      want = lookAt(...at);
       eased = dt >= 1e9 ? want : easeLook(eased, want, Math.min(1, dt / SKY.fade));
-      dark = dt >= 1e9 ? deep : dark + (deep - dark) * Math.min(1, dt * DUNGEON_LIGHT.ease);
+      const most = Math.min(deep, (hall && HALL_LOOKS[hall]?.dark) || 1);
+      const over = enclosed ? 0 : 1;
+      const step = dt >= 1e9 ? 1 : Math.min(1, dt * DUNGEON_LIGHT.ease);
+      dark += (most - dark) * step;
+      bare += (over - bare) * step;
       publish();
       coat.update(region, enclosed, dt);
     },
     snap() {
-      want = at[1] ? indoors(lookOf(at[0])) : lookOf(at[0]);
+      want = lookAt(...at);
       eased = want;
       publish();
       coat.update(at[0], at[1], 1e9);

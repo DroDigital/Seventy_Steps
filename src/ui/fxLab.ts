@@ -10,12 +10,15 @@
  *   place({ ... })       puts the investigator `dist` metres from it, on the bearing `bearing` (radians, 0 = in front of it)
  *   look({ ... })        the camera: at `yaw` (about the creature), `dist`, `up` metres up, looking at `aim` metres up, at the point `mix`
  *                        of the way from the creature to the investigator (default 0); `look(null)`: the game's
+ *   volumes(on)          draws its hurt capsule, its model's parts and its blow's hit sphere over it (docs/CREATURE_MODELS.md §9)
  *   spawn(spec)          pushes one particle into the game's batch (round 90: to lay out the shapes and judge them by eye)
  */
 import * as THREE from 'three';
 import type { ParticleSpec } from '../render/particles';
 import { startMove } from '../systems/actions';
 import type { Game } from '../systems/components';
+import { MODELS } from '../render/models/modelSwitch';
+import { createFxVolumes } from './fxVolumes';
 
 export interface FxLab {
   hold(on: boolean): void;
@@ -27,6 +30,8 @@ export interface FxLab {
   place(o: { dist: number; bearing?: number }): void;
   look(o: { yaw: number; dist: number; up: number; aim: number; fov?: number; mix?: number } | null): void;
   spawn(spec: ParticleSpec): void;
+  /** Draws the fight's volumes over the creature the lab is about: its hurt capsule, its model's parts, its blow's hit sphere (ui/fxVolumes.ts). */
+  volumes(on: boolean, of?: number): void;
 }
 
 declare global {
@@ -41,6 +46,9 @@ export interface LabHooks {
   hold: { on: boolean };
   /** The game's particle batch (`spawn` only). */
   particles: { spawn(p: ParticleSpec): void };
+  /** For the volumes' overlay: the scene, and a creature's model parts as capsules in the world (seven floats each), if it is drawn as one. */
+  scene?: THREE.Scene;
+  parts?: (id: number) => Float32Array | undefined;
 }
 
 const frames = (n: number): Promise<void> => new Promise((done) => (n <= 0 ? done() : requestAnimationFrame(() => void frames(n - 1).then(done))));
@@ -79,7 +87,10 @@ export function installFxLab(game: Game, camera: THREE.PerspectiveCamera, hooks:
     }
     original(force);
   };
+  let shown: number | undefined; // the creature whose volumes are drawn, if one was named
+  const volumes = hooks.scene ? createFxVolumes(game, hooks.scene, camera, () => shown ?? foe(), hooks.parts ?? (() => undefined)) : { on: false };
   window.fxlab = {
+    volumes: (on, of) => void ([volumes.on, MODELS.volumes, shown] = [on, on, of]),
     hold: (on) => void (hooks.hold.on = on),
     async advance(seconds) {
       for (let left = Math.round(seconds * 60); left > 0; left -= 6) {

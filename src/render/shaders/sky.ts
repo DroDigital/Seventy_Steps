@@ -167,6 +167,7 @@ vec4 stars(vec3 d, out float tail) {
 
 void main() {
   vec3 d = normalize(vDir);
+  skyPx = clamp(max(length(dFdx(d)), length(dFdy(d))), 0.0004, 0.006);
   if (uOpen <= 0.001 || d.y <= -0.09) {
     gl_FragColor = vec4(uFogColor, 1.0);
     return;
@@ -211,7 +212,6 @@ void main() {
   col += vec3(0.55, 0.6, 0.78) * milkyWay(wheel(d, uTurn)) * 0.14 * uMilky * clear * (1.0 - 0.8 * exp(-a * 2.5)); // the moon washes it out near itself
   col += aurora(d, uTime) * uAuroraTint * 0.42 * uAurora * clear;
   col += vec3(1.0, 0.97, 0.9) * meteor(d, uTime) * 0.95 * clear;
-  if (uLattice > 0.001) col = mix(col, lattice(d, uTime, col), uLattice);
   if (uStaff > 0.001) col = mix(col, staff(d, uTime, col), uStaff);
   if (uOrbs > 0.001) col = mix(col, orbs(d, uTime, col), uOrbs);
   if (uHole > 0.001) col = mix(col, hole(d, uTime, col), uHole);
@@ -230,6 +230,7 @@ void main() {
     col += uMoonColor * 0.2 * exp(-ring * ring) * 4.0 * uVeil * (1.0 - uVeil); // the thin cloud's ring about it, at twenty-two degrees
   }
   col = col * (1.0 - cloud) + clouds.rgb;
+  if (uLattice > 0.001) col = mix(col, lattice(d, uTime, col), uLattice); // before the moon: it hangs nearer
   if (uHeat.y > 0.001) {
     float away = atan(sin(az - uHeat.x), cos(az - uHeat.x)); // to either side of the bank's bearing
     float bank = (1.0 - smoothstep(0.0, 0.34, h)) * smoothstep(-0.02, 0.02, h) * exp(-away * away / (uHeat.z * uHeat.z)); // a bank low on the horizon

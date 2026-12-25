@@ -14,7 +14,6 @@ export const KITS: Readonly<Record<string, SetKit>> = {
   sw_desk: { w: 0.9, d: 0.5, h: 1.2 }, // the vestry's desk and the record book in cryptogram
   sw_organ: { w: 1.8, d: 1.1, h: 4.9 }, // the organ of the loft
   // "The Whisperer in Darkness": Akeley's farmhouse and the Outer Ones' diggings
-  ak_chair: { w: 0.48, d: 0.52, h: 1.25 }, // the Morris-chair, the gown, the waxen face and hands
   ak_shelf: { w: 1.5, d: 0.18, h: 2.44 }, // a rack of brain-cylinders
   ak_machine: { w: 0.9, d: 0.5, h: 1.5 }, // the machines: vacuum tubes, the sounding-board, the lens
   ak_stone: { w: 0.36, d: 0.32, h: 1.2 }, // the Black Stone on its easel

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 import struct
 
 import numpy as np
@@ -66,9 +67,29 @@ def mesh_block(blob: Blob, lod, box):
     }
 
 
+TOKEN = re.compile(rb'hf_[A-Za-z0-9]{34}')  # what a host's push protection reads as an access token (the shape GitHub refused, 2026-12-20)
+
+
+def unspelt(palette, texels):
+    """The page, with two of its palette's colours changed places where its texels' bytes (indices into the palette) happen to spell
+    what a host reads as a secret: a model whose dull pink ran `hf_` and 34 letters was refused by GitHub's push protection
+    (2026-12-20). The picture is the same texel for texel; a page that spells nothing is returned as it came."""
+    palette, texels = np.array(palette, np.uint8), np.array(texels, np.uint8)
+    mark = ord('_')
+    spare = [int(i) for i in np.argsort(np.bincount(texels.ravel(), minlength=256)[:len(palette)], kind='stable') if i != mark]
+    while spare and TOKEN.search(texels.tobytes()):
+        other = spare.pop(0)  # the least used colour takes the mark's place
+        was, new = texels == mark, texels == other
+        texels[was], texels[new] = other, mark
+        palette[[mark, other]] = palette[[other, mark]]
+    assert not TOKEN.search(texels.tobytes()), 'the page still spells a token: give it another palette order'
+    return palette, texels
+
+
 def page_block(blob: Blob, name, palette, texels):
     """A texture: `palette` (N, 4) bytes whose alpha is how far the colour is lit of itself, `texels` (S, S) indices, top row first."""
     assert len(palette) <= 256 and texels.shape[0] == texels.shape[1]
+    palette, texels = unspelt(palette, texels)
     return {'name': name, 'size': int(texels.shape[0]), 'colours': int(len(palette)),
             'palette': blob.add(np.asarray(palette, np.uint8)), 'texels': blob.add(np.asarray(texels, np.uint8))}
 

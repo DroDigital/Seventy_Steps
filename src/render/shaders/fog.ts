@@ -251,7 +251,8 @@ vec4 fogAlong(vec3 view, float jitter) {
   if (dot(halo, vec3(0.333)) > LANTERN_SHAFT_LEAST) halo *= lanternShaft(uCamPos, dir, len, uLanternRange * 1.2, k, jitter); // (round 116: cut by its own shadows, fogLantern.ts; not marched where the halo is too faint for its cut to show)
   for (int i = 0; i < ${LAMP_SLOTS}; i++) {
     vec4 l = uLamps[i];
-    if (l.w > 0.0) halo += glowAlong(uCamPos, dir, len, l.xyz, uLampColors[i] * uFogGlow, l.w, k, uLampAim[i], uLampPlane[i]);
+    float faint = uLampAim[i].w < 0.0 ? -uLampAim[i].w : 1.0; // (a ship's lanterns, many and close together, light her and hardly the mist)
+    if (l.w > 0.0) halo += faint * glowAlong(uCamPos, dir, len, l.xyz, uLampColors[i] * uFogGlow, l.w, k, max(uLampAim[i], vec4(-1.0, -1.0, -1.0, 0.0)), uLampPlane[i]);
   }
   // These halos are added after scene tone mapping. Ease their sum toward one limit
   // so a bank of candles keeps its colour without washing out the stone behind it.

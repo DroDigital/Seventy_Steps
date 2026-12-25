@@ -36,7 +36,11 @@ export function createReality(): Reality {
 
 const approach = (v: number, to: number): number => (v < to ? Math.min(to, v + REALITY.ease) : Math.max(to, v - REALITY.ease));
 
-export const hooksOf = (f: Fight): readonly RealityHook[] => f.script.phases[f.phase]?.realityHooks ?? [];
+/** A phase's hooks: none yet while a change of body is still unfolding (it is seen before the light fails: the Whisperer, 2026-12-20; and before a later phase's fails, where both were entered at once, 2026-12-22). */
+export const hooksOf = (f: Fight): readonly RealityHook[] => {
+  if (f.stood && f.frames - f.stood.frames < f.stood.opening.untouched) return [];
+  return f.script.phases[f.phase]?.realityHooks ?? [];
+};
 
 /** The lamps in a fight's arena. */
 export const lampsOf = (g: Game, f: Fight): Entity[] => f.props.filter((p) => g.ecs.c.prop.get(p)?.kind === 'lamp');
@@ -117,10 +121,14 @@ const petrify: HookStep = (g, fights) => {
   g.events.emit('Died', { entity: g.player.id, killer: seer[0], at: { ...c.transform.get(g.player.id)!.pos } });
 };
 
+const wasLit = new WeakMap<Fight, boolean>(); // (a cue to its body only, not kept in a save)
+
 const lightBound: HookStep = (g, fights) => {
   for (const [e, f] of fights) {
     const h = g.ecs.c.health.get(e)!;
     const lit = litNear(g, f, e);
+    if (lit && !wasLit.get(f)) g.events.emit('BodyAct', { entity: e, act: 'flinch' }); // the light finds it: its body shrinks from it (a model's `flinch`, render/models/modelPlayer.ts)
+    wasLit.set(f, lit);
     h.ward = (h.ward ?? 1) * (lit ? REALITY.inLight : REALITY.inDark); // on top of any signature's (bossFight.ts clears it each step)
     if (lit) h.hp = Math.max(1, h.hp - REALITY.lightBurn / SIM.hz);
   }

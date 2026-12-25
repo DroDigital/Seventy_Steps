@@ -13,18 +13,21 @@
  */
 
 import type { V3 } from '../core/geom';
+import { BEAM_STYLES } from '../data/beamStyles';
 import { moveDef } from '../systems/actions';
 import { isAbsent, type Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
-import { beamLine } from '../systems/strikes';
-import { attackLook, isQuiet } from './attackLook';
-import { matterLook } from './matterLook';
+import { beamLine, blowOrigin } from '../systems/strikes';
+import { attackLook, beamLook, isQuiet } from './attackLook';
+import { FALLEN, MATTER, matterLook } from './matterLook';
 
 import { FLASH_LIGHTS } from '../data/fxTuning';
 import { flashLight } from './flashLights';
 import { burst, charge, column, ELEMENTS, flash, glow, impact, trail, whiteOf } from './fxKit';
+import { gazeAt, landsOf, type PointOf } from './gazes';
 import type { GroundFx } from './groundFx';
 import type { Particles } from './particles';
+import { petrifies } from './stoneGaze';
 import { GATHER, releaseFrame } from './windup';
 
 const MARKS_WHOLE = 6; // one horror's marks in waiting that each glint and burst whole (round 107)...
@@ -36,8 +39,10 @@ export interface AttackFx {
 
 const rand = (a: number, b: number): number => a + (b - a) * Math.random();
 const FAR = 90; // metres beyond which an effect is not drawn: it could not be seen
+const GAZE = 0.55; // how wide about its eyes a look's light gathers, metres
 
-export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): AttackFx {
+/** `eyes`: where a body drawn as its model has its eyes now (render/gazes.ts). */
+export function createAttackFx(g: Game, fx: Particles, ground: GroundFx, eyes: PointOf = () => undefined): AttackFx {
   const c = g.ecs.c;
   const whoIs = (id: number): string | undefined => creatureOf(g, id)?.id;
   const near = (p: V3, range = FAR): boolean => {
@@ -53,16 +58,21 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
     const look = attackLook(g, id);
     return { look, el: ELEMENTS[look.motif], lit: foe(id) };
   };
+  /** ...and of the beam it fires in the blow it is in: in that blow's light, and lighting nothing about it where the beam is a shaft (data/beamStyles.ts). */
+  const beamStyle = (id: number) => {
+    const look = beamLook(g, id);
+    return { look, el: ELEMENTS[look.motif], lit: foe(id) && BEAM_STYLES[whoIs(id) ?? ''] !== 'shaft' };
+  };
 
   g.events.on('BoltLoosed', ({ owner, at, vel, fire, conjured }) => {
-    if (fire || !near(at) || isQuiet(g, owner)) return; // (a creature that is not a horror draws its own: foeFx.ts)
+    if (fire || !near(at) || owner === g.player.id || isQuiet(g, owner)) return; // (the Alert's gun: boats/alertFx.ts) // (a creature that is not a horror draws its own: foeFx.ts)
     const { look, el, lit } = style(owner);
     flash(fx, el, { ...at, y: at.y - 0.4 }, 0.5, look, 0.4, lit);
     const sp = Math.hypot(vel.x, vel.z) || 1;
     for (let i = 0; i < 5; i++) fx.spawn({ x: at.x, y: at.y, z: at.z, vx: (vel.x / sp) * rand(4, 9) + rand(-1.5, 1.5), vy: rand(-0.5, 1), vz: (vel.z / sp) * rand(4, 9) + rand(-1.5, 1.5), life: 0.25, size: 0.2, color: conjured ? look.mind : look.core, colorEnd: look.line, glow: true, shape: 'streak', stretch: 0.14, hold: 0.3 });
   });
   g.events.on('BoltLanded', ({ owner, faction, at, vel, on, radius, fire, conjured }) => {
-    if (fire || !near(at)) return;
+    if (fire || !near(at) || owner === g.player.id) return;
     const lit = faction === 'enemy' && owner !== g.player.id; // (the bolt's own faction: its owner may be gone by now)
     if (isQuiet(g, owner)) { // (a creature that is not a horror draws its own: foeFx.ts; its bolt still lights what it lands on, as a foe's does)
       if (lit && on !== 'spent') glow(at, (conjured ? radius * 0.6 : radius) * 1.2, attackLook(g, owner), 0.3);
@@ -81,7 +91,7 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
 
   g.events.on('Shot', ({ shooter, from, to }) => { // a horror's beam: a flare at its source, a burst where it ends
     if (shooter === g.player.id || !near(from) || isQuiet(g, shooter)) return;
-    const { look, el, lit } = style(shooter);
+    const { look, el, lit } = beamStyle(shooter);
     const [dx, dz] = [to.x - from.x, to.z - from.z];
     const len = Math.hypot(dx, dz) || 1;
     flash(fx, el, from, 0.9, look, 0, lit);
@@ -95,12 +105,14 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
     return Math.max(MARKS_LEAST, Math.min(1, MARKS_WHOLE / n));
   };
   g.events.on('Erupted', ({ at, radius, by, look: kind }) => { // (round 70: ground with a look is flame, a star, a bolt or a tentacle, whoever strikes it)
+    if (isQuiet(g, by)) return; // (a creature that is not a horror draws its own: foeCast.ts, 2026-12-07)
     const look = matterLook(attackLook(g, by), kind);
-    burst(fx, ELEMENTS[look.motif], at, radius, look, crowd(by), foe(by));
+    burst(fx, ELEMENTS[look.motif], at, radius, look, crowd(by), foe(by) && !(kind && FALLEN[kind]), !!kind && MATTER[kind].dull); // (fallen brick and stone light nothing)
     ground.scar(at, radius * 1.1, look.line, whoIs(by), 10);
     ground.shock(at, radius * 0.5, radius * 2.4, look.ring, whoIs(by), 0.5, 0.9 + radius * 0.2);
   });
   g.events.on('Quaked', ({ at, by }) => {
+    if (isQuiet(g, by)) return; // (a creature that is not a horror knocks its heel in its own few motes: foeFx.ts, 2026-12-18, Phase 15a)
     const { look, el, lit } = style(by);
     const r = (c.body.get(by)?.radius ?? 1) + 1.5;
     burst(fx, el, at, r, look, 0.8, lit);
@@ -143,7 +155,7 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
   g.events.on('GazeBurst', ({ by }) => {
     const to = bodyAt(g.player.id);
     const from = bodyAt(by, 0.95);
-    if (!to || isQuiet(g, by)) return;
+    if (!to || isQuiet(g, by) || petrifies(g, by)) return; // (a petrifying one breaks on them as stone: render/stoneGaze.ts)
     const { look, el, lit } = style(by);
     flash(fx, el, { ...to, y: to.y - 0.4 }, 0.9, { ...look, core: look.mind, line: look.mind }, 0.4, lit);
     fx.spawn({ x: to.x, y: to.y, z: to.z, life: 0.4, size: 1.2, grow: 4, color: look.mind, glow: true, shape: 'ring', thick: 0.1 });
@@ -167,6 +179,7 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
 
   /** A gaze while it builds: the look streams from the eye to the investigator's head, thicker as the mind gives, and a ring closes about it. */
   function gazing(id: number): void {
+    if (petrifies(g, id)) return; // (its look is a light of its own: render/stoneGaze.ts)
     const eye = bodyAt(id, 0.95);
     const head = bodyAt(g.player.id, 1);
     const k = g.reality.gaze;
@@ -216,6 +229,7 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
       for (const mk of c.mark.values()) marks.set(mk.owner, (marks.get(mk.owner) ?? 0) + 1);
       for (const [e, mk] of c.mark) {
         const p = c.transform.get(e)!.pos;
+        if (isQuiet(g, mk.owner)) continue; // (its warning is the telegraph's disc alone: telegraphs.ts)
         const k = 1 - mk.delay / mk.total; // 0 just marked ... 1 about to burst
         const { look, el } = style(mk.owner);
         if (Math.random() > (0.35 + 0.9 * k) * Math.min(1, MARKS_WHOLE / marks.get(mk.owner)!)) continue; // a court's worth of marks each glints thinner (round 107)
@@ -230,7 +244,9 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
         const p = c.transform.get(e)!.pos;
         const { look, el } = style(w.owner);
         const r = w.r + w.speed * alpha;
-        const n = Math.min(16, 3 + Math.round(r * 0.45)); // round 59: four to a frame left a colossus's front a scatter of specks; it is thrown up along its whole round
+        const quiet = isQuiet(g, w.owner); // a lesser foe's narrow wave (the Y’m-bhi's tread) throws a grain of grit every fourth frame, not a colossus's round (2026-12-18, Phase 15a)
+        if (quiet && tick % 4) continue;
+        const n = quiet ? 1 : Math.min(16, 3 + Math.round(r * 0.45)); // round 59: four to a frame left a colossus's front a scatter of specks; it is thrown up along its whole round
         for (let i = 0; i < n; i++) {
           const a = rand(0, Math.PI * 2);
           const x = p.x + Math.cos(a) * r;
@@ -246,10 +262,11 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
         const body = bodyAt(id, 0.7);
         if (!body || !near(body)) continue;
         const rel = releaseFrame(def);
-        if (rel !== undefined && a.frame < rel && a.frame >= rel - GATHER && tick % 2 === 0) {
-          const { look, el } = style(id);
+        if (rel !== undefined && a.frame < rel && a.frame >= rel - GATHER && tick % 2 === 0 && !(def.effect?.kind === 'gaze' && petrifies(g, id))) {
+          const { look, el } = def.shot || def.sweep ? beamStyle(id) : style(id);
           const r = Math.min(4, Math.max(0.9, (c.body.get(id)?.radius ?? 0.5) * 1.2));
-          charge(fx, el, bodyAt(id, def.effect?.kind === 'gaze' ? 0.95 : 0.85)!, r, 1 - (rel - a.frame) / GATHER, look);
+          const eye = def.sweep && gazeAt(g, id, eyes); // (a look's light gathers at the eyes it leaves by, no wider than the face)
+          charge(fx, el, eye || bodyAt(id, def.effect?.kind === 'gaze' ? 0.95 : 0.85)!, eye ? GAZE : r, 1 - (rel - a.frame) / GATHER, look);
         }
         const ef = def.effect;
         if (ef?.kind === 'gaze' && a.frame >= ef.window[0] && a.frame < ef.window[1]) gazing(id);
@@ -257,7 +274,7 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
         if (sa && !sa.sight && a.frame >= sa.window[0] && a.frame < sa.window[1] && tick % 2 === 0) pulse(id, sa, a.frame + alpha);
         const pl = def.pull;
         if (pl && a.frame >= pl.window[0] - 20 && a.frame < pl.window[1]) {
-          const p = c.transform.get(id)!.pos;
+          const p = blowOrigin(g, id, pl.heart);
           const { look } = style(id);
           for (let i = 0; i < 2; i++) {
             const ang = rand(0, Math.PI * 2);
@@ -268,12 +285,12 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx): Attack
         }
         const sw = def.sweep;
         if (sw && a.frame >= sw.window[0] && a.frame < sw.window[1]) {
-          const { look, el } = style(id);
+          const { look, el } = beamStyle(id);
           for (let arm = 0; arm < (sw.arms ?? 1); arm++) {
             const { to, from } = beamLine(g, id, sw, a.frame + alpha, arm);
             fx.spawn({ x: to.x, y: to.y + 0.3, z: to.z, life: 0.12, size: 1 + sw.width, grow: 1.3, color: look.core, glow: true, shape: 'wisp', alpha: 0.9 });
             for (let i = 0; i < 3; i++) fx.spawn({ x: to.x, y: to.y + 0.2, z: to.z, vx: rand(-3, 3), vy: rand(1.5, 5), vz: rand(-3, 3), life: rand(0.3, 0.7), size: rand(0.1, 0.2), color: look.core, colorEnd: look.line, glow: true, shape: el.glint ?? 'spark', gravity: 7, spin: 8, hold: 0.3 });
-            if (arm === 0) fx.spawn({ x: from.x, y: from.y, z: from.z, life: 0.1, size: 0.9 + sw.width, grow: 1.2, color: look.core, glow: true, shape: 'wisp', alpha: 0.8 });
+            if (arm === 0 && !landsOf(g, id)) fx.spawn({ x: from.x, y: from.y, z: from.z, life: 0.1, size: 0.9 + sw.width, grow: 1.2, color: look.core, glow: true, shape: 'wisp', alpha: 0.8 }); // (a look has no flare in the middle of its body)
             if ((a.frame - sw.window[0]) % 5 === 0) ground.scar({ x: to.x, y: g.world.ground(to.x, to.z), z: to.z }, 0.9 + sw.width, look.line, whoIs(id), 1.6);
           }
         }

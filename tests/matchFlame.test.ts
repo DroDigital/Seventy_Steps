@@ -50,7 +50,7 @@ describe('the match', () => {
     const flare = heights.indexOf(Math.max(...heights));
     expect(flare).toBeGreaterThanOrEqual(7);
     expect(flare).toBeLessThanOrEqual(12);
-    for (let f = 14; f <= 24; f++) {
+    for (let f = 14; f <= 25; f++) { // (at the twenty-fifth it is still in the lamp)
       expect(heights[f]!, `frame ${f}`).toBeGreaterThan(0.025);
       expect(heights[f]!, `frame ${f}`).toBeLessThan(heights[flare]!);
     }

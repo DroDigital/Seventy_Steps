@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { PLAYER_MOVES, type MoveDef } from '../src/data/moves';
 import { buildFigure, type Figure } from '../src/render/figures';
-import { createPoseBlend, type PoseBlend } from '../src/render/poseBlend';
+import { createPoseBlend, POSE_BLEND, type PoseBlend } from '../src/render/poseBlend';
 import { pose, type PoseInput } from '../src/render/poses';
 
 const STILL: PoseInput = { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, flinch: 0, rollYaw: 0, time: 0 };
@@ -40,16 +40,17 @@ describe('pose crossfade (render/poseBlend.ts)', () => {
   it("eases the pelvis a clip had moved fore and aft back to the new pose's, rather than jumping", () => {
     const f = buildFigure('player');
     const blend = createPoseBlend(f);
-    const heavy = PLAYER_MOVES.heavy1 as MoveDef;
-    const lunge: PoseInput = { ...STILL, move: 'heavy1', def: heavy, frame: Math.floor(heavy.frames * 0.45), weapon: 'rapier' };
-    draw(f, blend, lunge, 0);
+    const thrust = PLAYER_MOVES.light3 as MoveDef;
+    pose(f, STILL);
+    const stands = f.body.position.z;
+    draw(f, blend, { ...STILL, move: 'light3', def: thrust, frame: thrust.hit!.window[1] }, 0);
     const off = f.body.position.z;
-    expect(Math.abs(off)).toBeGreaterThan(0.1); // the lunge leans the pelvis well off the root
-    draw(f, blend, { ...STILL, weapon: 'rapier' }, 1 / 60);
-    const [first, ...later] = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => (draw(f, blend, { ...STILL, weapon: 'rapier' }, (1 + i) / 60), f.body.position.z));
+    expect(Math.abs(off)).toBeGreaterThan(0.1); // at the end of the thrust his pelvis is well behind the root
+    draw(f, blend, STILL, 1 / 60);
+    const [first, ...later] = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => (draw(f, blend, STILL, (1 + i) / 60), f.body.position.z - stands));
     expect(Math.abs(first)).toBeGreaterThan(0.2 * Math.abs(off)); // still most of the way from where it was
     for (let i = 1; i < later.length; i++) expect(Math.abs(later[i])).toBeLessThanOrEqual(Math.abs(later[i - 1]) + 1e-9);
-    draw(f, blend, { ...STILL, weapon: 'rapier' }, 0.3);
+    draw(f, blend, STILL, 0.3);
     expect(Math.abs(f.body.position.z)).toBeLessThan(0.05);
   });
 
@@ -65,10 +66,17 @@ describe('pose crossfade (render/poseBlend.ts)', () => {
     const f = buildFigure('player');
     const blend = createPoseBlend(f);
     const roll = PLAYER_MOVES.roll as MoveDef;
+    pose(f, STILL);
+    const stands = f.body.quaternion.clone();
     draw(f, blend, { ...STILL, move: 'roll', def: roll, frame: roll.frames - 1 }, 0);
-    for (let i = 1; i <= 8; i++) {
+    let from = f.body.quaternion.angleTo(stands); // what is left of it as it ends: his guard is a little turned from his ease
+    expect(from).toBeLessThan(0.6);
+    for (let i = 1; i <= Math.ceil(POSE_BLEND.settle * 60) + 1; i++) {
       draw(f, blend, STILL, i / 60);
-      expect(f.body.quaternion.angleTo(new THREE.Quaternion()), `step ${i}`).toBeLessThan(0.2);
+      const left = f.body.quaternion.angleTo(stands);
+      expect(left, `step ${i}`).toBeLessThan(from + 0.03);
+      from = left;
     }
+    expect(from).toBeLessThan(0.02);
   });
 });

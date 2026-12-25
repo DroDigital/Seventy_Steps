@@ -1,15 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { Mesh, Scene, type ShaderMaterial } from 'three';
+import { Mesh, type ShaderMaterial } from 'three';
 import { DOOR_LOOKS } from '../src/data/doors';
 import { doorParts } from '../src/render/doorShapes';
-import { createFightViews } from '../src/render/fightViews';
+import { buildAlert } from '../src/render/boats/alert';
 import { material } from '../src/render/siteMaterials';
 import { dungeonPieces } from '../src/render/siteMeshes';
 import { propMaterial } from '../src/render/propMeshes';
 import { groundMaterial } from '../src/render/terrainMesh';
 import { createTexture, createWorldMaterial, type WorldMaterialOptions } from '../src/render/worldMaterial';
-import { spawnProp } from '../src/systems/arenaChanges';
-import { createGame } from '../src/systems/game';
 import { worldLayout } from '../src/world/placements';
 
 const profile = (m: ShaderMaterial): Float32Array => m.uniforms.uGlossVariation.value;
@@ -46,16 +44,16 @@ describe('roughness in the original world lighting', () => {
     expect(profile(trim)[1]).toBeGreaterThan(0);
   });
 
-  it('gives the Alert’s ironwork the metal finish, on one dressed stone and no wall’s courses (2026-12-23)', () => {
-    const game = createGame({ creature: 'cthulhu' });
-    const scene = new Scene();
-    spawnProp(game, game.player.id, 'ship', { x: 0, z: 0 });
-    createFightViews(scene, game).update(1, 0);
-    const materials: ShaderMaterial[] = [];
-    scene.traverse(o => { if (o instanceof Mesh) materials.push(o.material); });
-    const iron = materials.find(m => m.uniforms?.uMap?.value === createTexture('hewn', 1))!;
-    expect(profile(iron)[1]).toBe(profile(propMaterial('metal'))[1]);
-    expect(iron.uniforms.uGloss.value.x).toBe(0);
+  it('gives the Alert’s ironwork the metal finish, as every other thing of iron has it (2026-12-23)', () => {
+    const { root } = buildAlert();
+    const made = new Map<string, ShaderMaterial>();
+    root.traverse(o => { if (o instanceof Mesh) made.set(o.name, o.material); });
+    for (const part of ['iron', 'wheel', 'gun']) {
+      const iron = made.get(part)!;
+      expect(profile(iron), part).toEqual(profile(propMaterial('metal')));
+      expect(iron.uniforms.uGloss.value, part).toEqual(propMaterial('metal').uniforms.uGloss.value);
+    }
+    expect(profile(made.get('hull')!).every(x => x === 0), 'her paint is no metal').toBe(true);
   });
 
   it('keeps ground, paving, patches and both sides of a border independent', () => {

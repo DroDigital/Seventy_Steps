@@ -11,6 +11,7 @@ export const DEEP_DEATHS: Readonly<Record<string, BossDeath>> = {
     lore: 'The Call of Cthulhu: the Alert drove into him, a bursting as of an exploded bladder, a slushy nastiness as of a cloven sunfish, and a green acrid cloud over the eddying, foaming brine; the scattered plasticity recombined, and R\'lyeh went down. He sinks slowly in the foam and the green cloud, his body seething as it goes back together.',
     body: { order: 'feet', motion: 'boil', first: 0.1, rim: [0.84, 0.9, 0.88], tint: [0.12, 0.18, 0.17], tintBy: 0.5 },
     move: { y: -1.1, from: 0.05 },
+    modelMove: { y: -0.4, from: 0.35 }, // (his clip draws him down until his crown is 9 m above the stones; this takes him the rest of the way)
     cues: [{ at: 0, burst: 'acrid', n: 14 }, { at: 0.05, until: 0.85, stream: 'foam', n: 60, where: 'ground' }, { at: 0.1, ring: [0.84, 0.9, 0.88], to: 9, life: 1.6 }, { at: 0.4, set: 'gurgle', gain: 0.8, pitch: 0.5 }, { at: 0.5, ring: [0.84, 0.9, 0.88], to: 7, life: 1.8 }, { at: 0.55, until: 0.98, stream: 'bubbles_sea', n: 40, where: 'feet' }],
   },
   father_dagon: {
@@ -20,7 +21,7 @@ export const DEEP_DEATHS: Readonly<Record<string, BossDeath>> = {
     cues: [{ at: 0.12, sting: 'splash', gain: 1 }, { at: 0.14, ring: [0.8, 0.86, 0.86], to: 8, life: 1.3 }, { at: 0.15, until: 0.6, stream: 'spray', n: 40 }, { at: 0.5, until: 0.95, stream: 'bubbles_sea', n: 30, where: 'feet' }],
   },
   mother_hydra: {
-    lore: 'The Shadow over Innsmouth: Mother Hydra, with Father Dagon the oldest of the Deep Ones, whose city Y\'ha-nthlei lies under the reef. She coils down into a whirl of the deep she rose from, turning as she goes under, and her brood are let go of, and rise.',
+    lore: 'The Shadow over Innsmouth: Mother Hydra, with Father Dagon the oldest of the Deep Ones, whose city Y\'ha-nthlei lies under the reef. She sinks into a whirl of the deep she rose from, turning as she goes under, and her brood are let go of, and rise.',
     body: { order: 'centre', motion: 'spiral', strength: 1.2, rim: [0.6, 0.78, 0.76], tint: [0.1, 0.15, 0.16], tintBy: 0.4 },
     move: { y: -0.9, sx: 0.85, ease: 'in', from: 0.1 },
     cues: [{ at: 0.1, sting: 'splash', gain: 0.8, pitch: 0.8 }, { at: 0.1, until: 0.8, stream: 'whirl', n: 60, where: 'feet' }, { at: 0.3, ring: [0.6, 0.78, 0.76], to: 5, life: 1.6 }, { at: 0.7, burst: 'brood', n: 20 }],
@@ -57,7 +58,7 @@ export const DEEP_DEATHS: Readonly<Record<string, BossDeath>> = {
   },
   bokrug: {
     lore: 'The Doom that Came to Sarnath: Bokrug, the great water-lizard of Ib, whose sea-green stone idol the men of Sarnath carried off; on the night of their feast the doom came, and only the mist and the lake were left. He sets into the sea-green stone of his idol and goes down into the still lake as its mist comes up.',
-    body: { order: 'top', motion: 'none', first: 0.55, rim: [0.5, 0.62, 0.55], tint: [0.36, 0.5, 0.42], tintBy: 1 },
+    body: { order: 'top', motion: 'none', first: 0.55, rim: [0.5, 0.62, 0.55], tint: [0.36, 0.5, 0.42], tintBy: 1, sets: true },
     move: { y: -0.8, ease: 'in', from: 0.5 },
     cues: [{ at: 0.3, set: 'crunch', gain: 0.6, pitch: 0.6 }, { at: 0.45, until: 0.95, stream: 'lake_mist', n: 34 }, { at: 0.55, ring: [0.6, 0.7, 0.68], to: 6, life: 1.8 }, { at: 0.6, set: 'gurgle', gain: 0.6, pitch: 0.6 }],
   },
@@ -75,7 +76,7 @@ export const DEEP_DEATHS: Readonly<Record<string, BossDeath>> = {
   },
   great_ones: {
     lore: 'The Dream-Quest of Unknown Kadath and The Other Gods: the mild and feeble gods of earth, who dance in the clouds on the high peaks and flee from men, their faces as the face carved on Ngranek. They set as that face is set, into grey stone, and the cloud they dance in comes down over the stone and carries them back to Kadath.',
-    body: { order: 'even', motion: 'rise', strength: 0.8, first: 0.5, rim: [0.86, 0.86, 0.9], tint: [0.36, 0.36, 0.38], tintBy: 1 },
+    body: { order: 'even', motion: 'rise', strength: 0.8, first: 0.5, rim: [0.86, 0.86, 0.9], tint: [0.36, 0.36, 0.38], tintBy: 1, sets: true },
     move: { y: 0.3, ease: 'in', from: 0.55 },
     cues: [{ at: 0.05, set: 'choral', gain: 0.6, pitch: 0.8 }, { at: 0.35, set: 'crunch', gain: 0.5, pitch: 0.7 }, { at: 0.5, until: 0.98, stream: 'cloud', n: 30 }],
   },
@@ -105,6 +106,8 @@ export const DEEP_DEATHS: Readonly<Record<string, BossDeath>> = {
   umr_at_tawil: {
     lore: 'Through the Gates of the Silver Key: \'Umr at-Tawil, the Prolonged of Life, the Guide, a shape veiled before the Ultimate Gate. The veil falls back over nothing (what stood behind it was never there to strike), and its empty folds settle to the floor in the light of the Gate.',
     body: { order: 'centre', motion: 'sink', rim: [0.92, 0.86, 0.66], lit: true },
+    modelMove: {}, // (its own clip lets the cloth down over nothing and lays its folds on the floor: only then does it go)
+    modelFrom: 0.72,
     cues: [{ at: 0.05, light: [0.95, 0.88, 0.66], strength: 1.6, range: 12, seconds: 2 }, { at: 0.05, set: 'choral', gain: 0.6, pitch: 1.2 }, { at: 0.1, until: 0.6, stream: 'gate_motes', n: 30 }],
   },
   ancient_ones: {

@@ -26,7 +26,7 @@ import { worldUniforms } from './worldMaterial';
 
 const CAPACITY = 64;
 
-const BOLT_VERT = /* glsl */ `
+export const BOLT_VERT = /* glsl */ `
 uniform float uFogNear;
 uniform float uFogFar;
 uniform float uTime;
@@ -63,7 +63,7 @@ void main() {
 `;
 
 const { dark, lit, heart } = SHOT_FIRE.body;
-const BOLT_FRAG = /* glsl */ `
+export const BOLT_FRAG = /* glsl */ `
 uniform vec3 uFogColor;
 uniform float uFogAmount;
 varying vec3 vColor;
@@ -151,15 +151,17 @@ export function createBoltViews(scene: THREE.Scene, g: Game): BoltViews {
   const seat = new THREE.Vector3();
   const size = new THREE.Vector3();
   const tint = new THREE.Color();
+  const loosedIn = new Map<number, string | null>(); // each bolt's blow, read off its caster when first drawn (2026-12-07: Orne's salts, Hutchinson's lights)
 
   return {
     update(alpha, time) {
       for (const f of flocks.values()) f.n = 0;
       for (const [id, b] of g.ecs.c.bolt) {
-        if (b.pool?.fire && b.faction === 'player') continue;
+        if (b.faction === 'player' && (b.pool?.fire || b.owner === g.player.id)) continue; // (a flask of oil; the ball of the Alert's gun, boats/alertView.ts)
         const tr = g.ecs.c.transform.get(id);
         if (!tr) continue;
-        const look = shotLook(creatureOf(g, b.owner)?.id, b.lob);
+        if (!loosedIn.has(id)) loosedIn.set(id, g.ecs.c.actor.get(b.owner)?.move ?? null);
+        const look = shotLook(creatureOf(g, b.owner)?.id, b.lob, loosedIn.get(id), id);
         const hue = fireOf(look.form, look.color, ELEMENTS[attackLook(g, b.owner).motif].burns);
         const flock = flockOf(look.form, hue !== null);
         const { mesh, n } = flock;
@@ -191,6 +193,7 @@ export function createBoltViews(scene: THREE.Scene, g: Game): BoltViews {
           stream(seat, back, f.tall * s, hue, (id * 0.37 + i * 0.29) % 1, f.wide, f.form);
         });
       }
+      for (const id of loosedIn.keys()) if (!g.ecs.c.bolt.has(id)) loosedIn.delete(id);
       for (const { mesh, seeds, backs, n } of flocks.values()) {
         mesh.count = n;
         mesh.visible = n > 0;

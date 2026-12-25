@@ -42,6 +42,7 @@ export interface ParticleSpec {
   color: Rgb;
   alpha?: number; // at birth, fading to 0
   glow?: boolean; // self-lit
+  own?: boolean; // a creature's own matter (a petal of its crown, 2026-12-22): lit, and it keeps its colour through the realm's grade as the creature does
   gravity?: number; // m/s² downward
   drag?: number; // per second
   shape?: ParticleShape; // default: a disc
@@ -77,7 +78,7 @@ uniform float uFogFar;
 uniform vec3 uAmbient;
 uniform vec3 uLightColor;
 attribute vec4 aColor; // rgb, alpha
-attribute float aGlow;
+attribute float aGlow; // 1 self-lit, 0 lit, -1 lit and a creature's own
 attribute vec4 aShape; // shape, rotation, length (sizes), thickness
 attribute vec3 aVel; // the flight, for a streak
 varying vec2 vUv;
@@ -88,6 +89,12 @@ varying float vFog;
 varying vec2 vShape;
 ${LANTERN_GLSL}
 void main() {
+#ifdef MARKS_OWN
+  if (aGlow >= 0.0) { // (nobody's: nothing to mark)
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    return;
+  }
+#endif
   vec3 origin = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
   float s = length(instanceMatrix[0].xyz);
   vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
@@ -127,6 +134,7 @@ void main() {
 const FRAG = /* glsl */ `
 uniform vec3 uFogColor;
 uniform float uFogAmount;
+uniform float uMarkCharacters;
 varying vec2 vUv;
 varying vec4 vColor;
 varying vec3 vLight;
@@ -151,7 +159,12 @@ void main() {
   bool misty = sh == SH_DISC || sh == SH_WISP || sh == SH_PUFF || sh == SH_BUBBLE || sh == SH_MARK || sh == SH_TRACE;
   float alpha = misty ? clamp(a * 0.88, 0.0, 1.0) : (a < bayer4(gl_FragCoord.xy) ? 0.0 : 1.0);
   if (alpha < 0.02) discard;
+#ifdef MARKS_OWN
+  if (alpha < 0.5) discard;
+  gl_FragColor = vec4(0.0, 0.0, 0.0, uMarkCharacters > 0.5 ? 0.75 : 1.0); // (the mark of a character's pixels, which the post pass keeps the colour of: shaders/post.ts)
+#else
   gl_FragColor = vec4(col, alpha);
+#endif
 }
 `;
 
@@ -208,6 +221,27 @@ export function createParticles(scene: THREE.Scene, ground?: (x: number, z: numb
   batch.count = 0;
   scene.add(batch);
 
+  // What is a creature's own is drawn over a second time, its colour untouched and its pixels marked as the creature's are (they keep what lies under them else, a wet floor's mark or a body's).
+  const marking = new THREE.ShaderMaterial({
+    defines: { MARKS_OWN: 1 },
+    uniforms: material.uniforms,
+    vertexShader: VERT,
+    fragmentShader: FRAG,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.ZeroFactor,
+    blendDst: THREE.OneFactor,
+    blendSrcAlpha: THREE.OneFactor,
+    blendDstAlpha: THREE.ZeroFactor,
+  });
+  const marks = new THREE.InstancedMesh(geo, marking, 0);
+  marks.instanceMatrix = batch.instanceMatrix;
+  marks.frustumCulled = false;
+  marks.renderOrder = 1;
+  marks.visible = false;
+  batch.add(marks);
+
   const live: Live[] = [];
   const m4 = new THREE.Matrix4();
   let last = -1;
@@ -219,7 +253,7 @@ export function createParticles(scene: THREE.Scene, ground?: (x: number, z: numb
       if (live.length >= CAPACITY) live.shift();
       const { shape, colorEnd, colorMid, ...rest } = p;
       live.push({
-        vx: 0, vy: 0, vz: 0, grow: 1, alpha: 1, glow: false, gravity: 0, drag: 0, spin: 0, rot: 0, stretch: 0.12, hold: 0, thick: 0.18, floor: -Infinity, bounce: 0.3, drift: 0, wander: 0,
+        vx: 0, vy: 0, vz: 0, grow: 1, alpha: 1, glow: false, own: false, gravity: 0, drag: 0, spin: 0, rot: 0, stretch: 0.12, hold: 0, thick: 0.18, floor: -Infinity, bounce: 0.3, drift: 0, wander: 0,
         ...rest, shape: shape ? PARTICLE_SHAPES.indexOf(shape) : 0, colorEnd: colorEnd ?? null, colorMid: colorMid ?? null, age: 0,
       });
     },
@@ -227,6 +261,7 @@ export function createParticles(scene: THREE.Scene, ground?: (x: number, z: numb
       const dt = last < 0 ? 0 : Math.min(0.1, Math.max(0, time - last));
       last = time;
       let n = 0;
+      let own = false;
       for (let i = 0; i < live.length; i++) {
         const p = live[i];
         p.age += dt;
@@ -252,7 +287,8 @@ export function createParticles(scene: THREE.Scene, ground?: (x: number, z: numb
         batch.setMatrixAt(n, m4.makeScale(size, size, size).setPosition(p.x, p.y, p.z));
         const fade = t < p.hold ? 1 : 1 - (t - p.hold) / Math.max(1e-3, 1 - p.hold);
         colors.setXYZW(n, lifeColor(p.color, p.colorMid, p.colorEnd, t, 0), lifeColor(p.color, p.colorMid, p.colorEnd, t, 1), lifeColor(p.color, p.colorMid, p.colorEnd, t, 2), p.alpha * fade);
-        glows.setX(n, p.glow ? 1 : 0);
+        glows.setX(n, p.own ? -1 : p.glow ? 1 : 0);
+        own ||= p.own;
         const speed = Math.hypot(p.vx, p.vy, p.vz);
         shapes.setXYZW(n, p.shape, p.rot + p.spin * p.age, p.shape === 2 ? Math.max(1, 1 + p.stretch * speed) : 1, p.thick);
         vels.setXYZ(n, p.vx, p.vy, p.vz);
@@ -260,6 +296,8 @@ export function createParticles(scene: THREE.Scene, ground?: (x: number, z: numb
       }
       live.length = n;
       batch.count = n;
+      marks.count = n;
+      marks.visible = own;
       batch.instanceMatrix.needsUpdate = true;
       colors.needsUpdate = true;
       glows.needsUpdate = true;

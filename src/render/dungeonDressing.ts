@@ -38,6 +38,7 @@ import { doorsOn, local, wallOf } from './roomWalls';
 import { roomPassages } from './doorClear';
 import { torchesMakeWay } from './torchWay';
 import type { LightSpot } from './worldLights';
+import { cryptOf } from './yaddithGho/crypt';
 import type { Stain } from './wallWash';
 
 export type Dressed = { kind: 'wall' | 'wood' | 'trim' | 'beam' | 'iron' | 'polishedWood' | 'glow' | 'cloth' | 'paper' | 'shine' | 'faint' | 'glassware' | 'pool'; kit: DungeonKit; geo?: THREE.BufferGeometry; light?: LightSpot; stains?: Stain[]; hung?: readonly Piece[] }; // (`hung`: what may hang on its walls, reliefWay.ts) // (a light alone has no geometry: round 87)
@@ -209,7 +210,9 @@ export const dressing = (d: DungeonLayout, colour: (kit: DungeonKit) => Rgb, at:
 /** The same a room at a time (2026-12-22: it was one step, however many rooms: a frame that stood still as a dungeon came near). */
 export function* dressRooms(d: DungeonLayout, colour: (kit: DungeonKit) => Rgb, at: Origin, lights: LightSpot[], decor: readonly Prop[] = [], log?: DressLog): Generator<Dressed[], void> {
   const torches = lights.filter((l) => l.kind === 'torch');
+  const crypt = __DEMO__ ? undefined : cryptOf(d);
   for (const r of d.rooms) {
+    if (r === crypt) continue; // (2026-12-22: drawn by its own hand, render/yaddithGho/)
     const result: Dressed[] = [];
     const out: Out = { wall: [], wood: [], beam: [], trim: [], glow: [], shine: [], faint: [] };
     const kitId = kitIdOfRoom(d, r);

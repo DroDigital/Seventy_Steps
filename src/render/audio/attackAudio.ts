@@ -27,12 +27,12 @@ export function createAttackAudio(g: Game, sampleAt: Sample): void {
   };
 
   g.events.on('BoltLoosed', ({ owner, at, fire, conjured }) => {
-    if (fire || g.frame - (loose.get(owner) ?? -99) < 8) return; // a fan of bolts is one sound
+    if (fire || owner === g.player.id || g.frame - (loose.get(owner) ?? -99) < 8) return; // a fan of bolts is one sound (and the Alert's ball is shipAudio.ts's)
     loose.set(owner, g.frame);
     play(owner, 'loose', at, ATTACK_MIX.loosed * (conjured ? 0.5 : 1), RANGE.bolt);
   });
   g.events.on('BoltLanded', ({ owner, at, on, fire, conjured }) => {
-    if (fire || on === 'spent') return;
+    if (fire || on === 'spent' || owner === g.player.id) return;
     play(owner, 'land', at, ATTACK_MIX.landed * (on === 'body' ? 0.55 : 1) * (conjured ? 0.5 : 1), RANGE.bolt);
   });
   g.events.on('Shot', ({ shooter, to }) => {
@@ -43,12 +43,13 @@ export function createAttackAudio(g: Game, sampleAt: Sample): void {
   });
   g.events.on('Erupted', ({ at, radius, by, look }) => {
     play(by, 'burst', at, ATTACK_MIX.burst * (look ? 0.7 : 1), RANGE.burst);
-    sampleAt('boom', at, { gain: 0.35 + 0.08 * radius, pitch: 0.75 + 0.1 * Math.random(), range: RANGE.burst });
+    if (!look || !MATTER[look].light) sampleAt('boom', at, { gain: 0.35 + 0.08 * radius, pitch: 0.75 + 0.1 * Math.random(), range: RANGE.burst });
     if (look) sampleAt(MATTER[look].sound, at, { gain: MATTER[look].gain, pitch: 0.85 + 0.2 * Math.random(), range: RANGE.burst }); // (round 70: a tentacle's wet crack, a star's strike, a gust of flame, thunder)
   });
   g.events.on('Quaked', ({ at, by, lane }) => {
     play(by, 'burst', at, ATTACK_MIX.burst * 0.9, RANGE.burst);
-    if (lane) {
+    if (lane === 'earth') sampleAt('rumble', at, { gain: 0.6, pitch: 1.1, range: RANGE.burst }); // the ground heaving up as the burrower goes under it
+    else if (lane) {
       sampleAt('gurgle', at, { gain: 0.8, pitch: 0.7, range: RANGE.burst }); // the sea gathering itself, and the roar of it
       sampleAt('rumble', at, { gain: 0.6, pitch: 0.8, range: RANGE.burst });
     }

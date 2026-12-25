@@ -27,6 +27,8 @@ export interface CreatureGlow {
   end(): void;
   /** A halo about a horror's body at (x, y, z), `radius` metres, in `rgb` at `gain`. */
   halo(x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number): void;
+  /** An eye (or a lit mark) of a creature's model at (x, y, z), `spread` metres wide: it looks out of the dark as the investigator nears, and out of a mist once it has seen them, as a drawn one's do. */
+  spot(x: number, y: number, z: number, spread: number, rgb: ArrayLike<number>, look: Look, eye: THREE.Vector3, out: number, reach?: number): void;
   /** A faint glow about the eyes of a generated sprite drawn at (x, y, z), `size` metres, in atlas cell `cell`. */
   eyes(cell: number, x: number, y: number, z: number, size: number, flip: boolean, look: Look, eye: THREE.Vector3, out?: number): void;
   /** The eyes of a reviewed form seen from the front (the art holds them only there), where `REVIEWED_EYES` has them; `flare` (0..1): its voice. */
@@ -41,8 +43,8 @@ export function createCreatureGlow(g: Game, atlas: SpriteAtlas, flat: THREE.Vect
   const looking = new Map<Entity, number>(); // 0..1: how far a creature's eyes have come out of the mist (round 35)
   const rgbOf = new Float32Array(3);
   /** A faint glow at (px, py, pz), `spread` metres wide, in colour `rgb`: eyes, or a mark that glows, that look out of the dark as the investigator nears, or out of a mist once they have seen them. */
-  const glow = (px: number, py: number, pz: number, spread: number, rgb: ArrayLike<number>, look: Look, eye: THREE.Vector3, out = 0, flare = 0): void => {
-    const [lo, hi] = LIGHT.eyes;
+  const glow = (px: number, py: number, pz: number, spread: number, rgb: ArrayLike<number>, look: Look, eye: THREE.Vector3, out = 0, flare = 0, reach = 0): void => {
+    const [lo, hi] = reach > 0 ? [reach * 0.6, reach] : LIGHT.eyes; // (a model's lights that carry further: data/creatureFx.ts FAR_READ)
     const d = Math.hypot(px - eye.x, py - eye.y, pz - eye.z);
     const near = Math.max(1 - THREE.MathUtils.smoothstep(d, lo, hi), out * (1 - THREE.MathUtils.smoothstep(d, hi, hi + FOG_EYES.reach))); // in a mist, one that has seen the investigator looks out of it from far off
     const mind = worldUniforms.uMind.value; // a failing mind sees them swell and burn
@@ -54,6 +56,7 @@ export function createCreatureGlow(g: Game, atlas: SpriteAtlas, flat: THREE.Vect
     begin: glows.begin,
     end: glows.end,
     halo: (x, y, z, radius, rgb, gain) => void glows.put(x, y, z, radius, rgb, gain),
+    spot: (x, y, z, spread, rgb, look, eye, out, reach) => glow(x, y, z, spread, rgb, look, eye, out, 0, reach),
     eyes(cell, x, y, z, size, flip, look, eye, out = 0) {
       const k = cell * 4;
       if (!atlas.eyes[k + 3]) return;

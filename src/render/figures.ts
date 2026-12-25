@@ -22,6 +22,9 @@ import { isGateFrame } from '../data/gateFrames';
 import { gateFrame } from './gateFrames';
 import { createWorldMaterial } from './worldMaterial';
 import type { FigureSkin } from './figureSkin';
+import type { WeaponHold } from './weaponHold';
+import type { Stowed } from '../data/player/playerClips';
+import { takesStone } from './figureStone';
 import { echoFigure } from './echoFigure';
 import { ammoFigure, armRackFigure, cacheFigure, keepsakeFigure, oilFigure, shardCacheFigure, vialFigure } from './groundPickups';
 
@@ -45,14 +48,21 @@ export interface Figure {
   kneeL: THREE.Group;
   footR: THREE.Group; // ankles: the feet, kept level on the ground (gait.ts)
   footL: THREE.Group;
+  chest?: THREE.Group; // the investigator's own (2026-12-22, investigator.ts): the ribs, turned on the waist, carry the head and the collarbones...
+  clavR?: THREE.Group; // ...these the arms...
+  clavL?: THREE.Group;
+  toeR?: THREE.Group; // ...and a boot bends at the ball of the foot
+  toeL?: THREE.Group;
+  hold?: WeaponHold; // the weapon in his right hand hangs on a joint of its own, turned there as his fist or his palm has it (weaponHold.ts)
   skirt: THREE.Group[]; // coat panels hung at the hips, right then left, swinging with the thighs (poses.ts)
   flash: THREE.Object3D | null; // muzzle flash
   gun?: THREE.Object3D; // the investigator's revolver in the hand, shown only while it is drawn (shot or reload)...
   beltOil?: THREE.Mesh; // separate from the coat, visible only when carrying oil
   holstered?: THREE.Object3D; // ...and its grip in the holster the rest of the time (actorViews.ts; round 22)
   arms?: Record<string, THREE.Object3D>; // the investigator's weapons in hand, one shown at a time (actorViews.ts); the sword-cane has two, `cane` and `cane_drawn`
-  props?: Record<string, THREE.Object3D>; // what the off-hand takes up for a move, shown while it does (flask, laudanum, syringe, powder, match, book; poses.ts)
-  held?: { drawn: boolean; props: readonly string[] }; // what a clip has the investigator hold: the sword-cane's blade drawn, and the off-hand's prop (playerPose.ts; actorViews.ts shows them)
+  props?: Record<string, THREE.Object3D>; // what his hands take up for a move, shown while they do (flask, laudanum, syringe, powder, match, book, a round for the revolver; playerPose.ts)
+  held?: { drawn: boolean; props: readonly string[]; tucked?: boolean; bare?: boolean; stow?: Stowed; yet?: string; idle?: { L?: boolean; R?: boolean } }; // what the investigator holds: the sword-cane's blade drawn, the off-hand's prop, the cane's sheath put through his belt while that hand is wanted, the weapon laid by while both are, or `stow`: put where he takes it up again (playerPose.ts; actorViews.ts shows them, weaponStow.ts hangs it), what he is about to take up (`yet`); `idle`: a hand that has nothing to do, laid open (mountSeats.ts)
+  tucked?: THREE.Object3D; // the sheath there
   lantern?: THREE.Object3D; // the investigator's lantern, hung from the belt: a joint of its own that swings (clips baked from Blender: playerClips.ts); the flame and its cage are its children
   flame?: THREE.Object3D; // the investigator's lantern flame: its halo hangs here (worldLights.ts)
   flameMesh?: THREE.Mesh; // ...and the flame drawn there, which goes dark when the mind is Unmoored (lanternLife.ts)
@@ -69,6 +79,23 @@ export interface Figure {
   skin?: FigureSkin; // the body drawn as one surface on these joints, its parts kept undrawn where they hang (figureSkin.ts; 2026-12-06)
   materials: THREE.ShaderMaterial[];
 }
+
+/** Where an arm hangs from in the torso's frame, as the figure stands posed: the shoulder's own place, or, on the investigator, where his ribs and collarbone have carried it. */
+export function shoulderAt(f: Figure, side: 'R' | 'L', out = new THREE.Vector3()): THREE.Vector3 {
+  const arm = side === 'R' ? f.armR : f.armL;
+  out.copy(arm.position);
+  for (let o = arm.parent; o && o !== f.torso; o = o.parent) out.applyQuaternion(o.quaternion).add(o.position);
+  return out;
+}
+
+/** A point of the torso's frame carried into the one that `joint`, a joint of his upper body, hangs in. */
+export function intoParent(f: Figure, joint: THREE.Object3D, p: THREE.Vector3): THREE.Vector3 {
+  const line: THREE.Object3D[] = [];
+  for (let o = joint.parent; o && o !== f.torso; o = o.parent) line.push(o);
+  for (const o of line.reverse()) p.sub(o.position).applyQuaternion(turned.copy(o.quaternion).invert());
+  return p;
+}
+const turned = new THREE.Quaternion();
 
 /** What a person has on a joint of its own (round 83): hung from `group`'s pivot; `k` is how freely a hat sits; `wares`, what a merchant shows while any is left. */
 export interface Loose {
@@ -146,8 +173,9 @@ export function skeleton(rig: Rig, f: Frame): Figure {
 }
 
 /** A figure's own world material, so a hit flash lights only this figure; `figure`: for its skin, placed by its joints (figureSkin.ts). */
-export function partMaterial(fig: Figure, texture: TextureKind, emissive = 0, figure = false, wake = 0, scale = 0.5): THREE.ShaderMaterial {
-  const material = createWorldMaterial({ texture, uvScale: [scale, scale], emissive, ...(wake && { wake }), vertexColors: true, character: fig.character, coat: fig.character === 'creature' ? true : undefined, ...(figure && { figure }) }); // (the people take the realm's matter on what faces up, in the world shader: round 83)
+export function partMaterial(fig: Figure, texture: TextureKind, emissive = 0, figure = false, wake = 0, scale = 0.5, move = false): THREE.ShaderMaterial {
+  const material = createWorldMaterial({ texture, uvScale: [scale, scale], emissive, ...(wake && { wake }), ...(move && { move }), vertexColors: true, character: fig.character, faced: fig.character === 'player', coat: fig.character === 'creature' ? true : undefined, ...(figure && { figure }) }); // (the people take the realm's matter on what faces up, in the world shader: round 83)
+  if (fig.character === 'player' && !emissive) takesStone(material); // (a gaze can turn them to it, but not the flame they carry)
   fig.materials.push(material);
   return material;
 }
@@ -208,7 +236,7 @@ function tome(): Figure {
 /** A gate to another realm: a frame in the look of where it leads (round 104: gateFrames.ts; the veil between its jambs is portalViews.ts's: round 60). */
 function gate(theme: string): Figure {
   const f = skeleton('prop', { hip: 0, shoulder: [0, 0], hipX: 0, neck: [0, 0] });
-  for (const p of gateFrame(isGateFrame(theme) ? theme : 'miskatonic')) f.body.add(new THREE.Mesh(p.geo.clone(), partMaterial(f, p.texture, p.emissive, false, p.wake, 1)));
+  for (const p of gateFrame(isGateFrame(theme) ? theme : 'miskatonic')) f.body.add(new THREE.Mesh(p.geo, partMaterial(f, p.texture, p.emissive, false, p.wake, 1, p.move))); // (the geometry is the frame's, shared by every gate that wears it)
   return f;
 }
 

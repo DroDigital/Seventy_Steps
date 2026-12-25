@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { DEATHS, DEATH_KEYS, DEATH_MOTIONS, DEATH_ORDERS, DEATH_STYLE_BASE, deathKey, deathMoveAt, deathOf, deathStyleOf, type DeathCue } from '../src/data/bossDeaths';
+import { DEATHS, DEATH_KEYS, DEATH_MOTIONS, DEATH_ORDERS, DEATH_STYLE_BASE, deathKey, deathMoveAt, deathOf, deathStyleOf, modelGone, type DeathCue } from '../src/data/bossDeaths';
 import { MATTER } from '../src/data/bossDeathMatter';
 import { FX_STYLE } from '../src/data/creatureFx';
 import { goreOf } from '../src/data/gore';
@@ -21,6 +21,7 @@ import { createGroundFx } from '../src/render/groundFx';
 import { createLooseFires, kindled, putOutLooseFires } from '../src/render/looseFires';
 import { PARTICLE_SHAPES, type ParticleSpec } from '../src/render/particles';
 import { CAST_FRAG } from '../src/render/shaders/castSprite';
+import { DEATH_TABLES_GLSL } from '../src/render/shaders/deathFx';
 import { SPRITE_FRAG } from '../src/render/shaders/sprite';
 import { startMove } from '../src/systems/actions';
 import { spawnCreature } from '../src/systems/creatures';
@@ -90,13 +91,37 @@ describe('each horror\'s own death (data/bossDeaths.ts)', () => {
     expect(deathKey('shoggoth')).toBeUndefined();
     expect(deathKey('shoggoth#eldritch')).toBeUndefined();
     expect(deathKey('deep_one')).toBeUndefined();
+    for (const id of ['whisperer', 'high_priest', 'zkauba']) expect(deathKey(`${id}_eldritch`), `${id}'s second body, by its model's file (2026-12-23)`).toBe(id);
+    expect(deathKey('shoggoth_boss')).toBe('shoggoth#boss');
+    expect(deathKey('serpent_man_eldritch')).toBeUndefined();
     DEATH_KEYS.forEach((k, i) => expect(deathStyleOf(k)).toBe(DEATH_STYLE_BASE + i));
     expect(DEATH_STYLE_BASE).toBeGreaterThan(Math.max(...Object.values(FX_STYLE)));
   });
 
-  it('cuts and pools only those whose tale is a blade or a tearing: Wilbur, torn by the dog, and the Gorgon, by the machete', () => {
-    expect(DEATH_KEYS.filter((k) => DEATHS[k].gore).sort()).toEqual(['medusa_gorgon', 'wilbur_whateley']);
-    for (const k of ['medusa_gorgon', 'wilbur_whateley']) expect(goreOf(k)[0]).not.toBe('none');
+  it('cuts and pools only those whose tale is a blade or a tearing, Wilbur, torn by the dog, and the Gorgon, by the machete; and Zkauba, whose thin arms a blade takes as he goes to his clock (2026-12-23, Phase 19a)', () => {
+    expect(DEATH_KEYS.filter((k) => DEATHS[k].gore).sort()).toEqual(['medusa_gorgon', 'wilbur_whateley', 'zkauba']);
+    for (const k of ['medusa_gorgon', 'wilbur_whateley', 'zkauba']) expect(goreOf(k)[0]).not.toBe('none');
+  });
+
+  it('sets three into stone before they go: Bokrug into his idol, the Great Ones as the face on Ngranek, and Hypnos, who was found a marble head (2026-12-22, Phases 16c and 16d)', () => {
+    const SET = ['bokrug', 'great_ones', 'hypnos'];
+    expect(DEATH_KEYS.filter((k) => DEATHS[k].body.sets).sort()).toEqual(SET);
+    for (const k of SET) {
+      expect(DEATHS[k].body.first, `${k} has the time to set before it goes`).toBeGreaterThanOrEqual(0.4);
+      expect(DEATHS[k].body.tintBy, k).toBe(1);
+    }
+    const idol = DEATHS.bokrug.body.tint!;
+    expect(idol[1], 'the sea-green stone of Ib').toBeGreaterThan(idol[2]);
+    expect(idol[2]).toBeGreaterThan(idol[0]);
+    const face = DEATHS.great_ones.body.tint!;
+    expect(Math.max(...face) - Math.min(...face), 'the grey stone of Ngranek').toBeLessThan(0.06);
+    const { tint, order } = DEATHS.hypnos.body;
+    expect(order).toBe('feet'); // (from the feet up, the face last)
+    expect(Math.max(...tint!) - Math.min(...tint!), 'stone, no colour').toBeLessThan(0.06);
+    for (const v of tint!) [expect(v, 'white where it is lit').toBeGreaterThan(0.4), expect(v, 'its folds and its face not burnt away').toBeLessThan(0.6)];
+    expect(getEntity('hypnos')!.model!.keeps).toContain('head'); // ("a godlike head of such marble as only old Hellas could yield")
+    const table = /DEATH_SETS\[\d+\] = float\[\d+\]\(([^)]*)\)/.exec(DEATH_TABLES_GLSL)![1].split(',').map(Number);
+    expect(table).toEqual(DEATH_KEYS.map((k) => (SET.includes(k) ? 1 : 0)));
   });
 
   it('moves its whole picture as its move says: in at the start, whole at the end, a tremble that dies away', () => {
@@ -109,6 +134,17 @@ describe('each horror\'s own death (data/bossDeaths.ts)', () => {
     expect(Math.abs(deathMoveAt(DEATHS.keziah_mason.move, 0.2, 1.3).shake)).toBeGreaterThan(0);
     expect(Math.abs(deathMoveAt(DEATHS.keziah_mason.move, 1, 1.3).shake)).toBe(0);
     expect(deathMoveAt(undefined, 0.7, 0)).toEqual({ lift: 0, sx: 1, sy: 1, away: 0, shake: 0 });
+  });
+});
+
+describe('a body drawn as its model', () => {
+  it('lies as it fell for half its death before it goes, or for as long as its own clip has more to show (2026-12-24: Erich Zann\'s window shuts first)', () => {
+    for (const d of [undefined, DEATHS.joseph_curwen]) expect([0, 0.5, 0.75, 1].map((t) => modelGone(d, t))).toEqual([0, 0, 0.5, 1]);
+    const window_ = DEATHS.zann_window_thing;
+    expect(modelGone(window_, window_.modelFrom!)).toBe(0);
+    expect(modelGone(window_, 0.7)).toBe(0);
+    expect(modelGone(window_, 1)).toBe(1);
+    for (const k of DEATH_KEYS) expect(DEATHS[k].modelFrom ?? 0.5, k).toBeLessThanOrEqual(0.85); // (it has still to be seen to go)
   });
 });
 

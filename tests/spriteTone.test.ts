@@ -157,6 +157,12 @@ describe('a form drawn in a strong colour keeps it (round 93: the Zoog was turne
     }
   });
 
+  it('is given a turn of nothing, never of a negative zero, whichever way round its realm lies', () => {
+    for (const form of [[0.5, 0.33, 0.09], [0.1, 0.4, 0.5]] as Rgb[]) { // (a yellow silk and a blue: the realm's hue is the other way round from one of them)
+      for (const id of Object.keys(LOOKS)) for (const cross of [false, true]) expect(toneOf(form, gradeTints(LOOKS[id])[2] as Rgb, 1, cross).sin, id).toBe(0);
+    }
+  });
+
   it('holds exactly those forms, and no form is part held: every form is dull enough to be turned, or strong enough to be held', () => {
     const held = Object.keys(REVIEWED_MATTER).filter((k) => k === 'azathoth' || strength(REVIEWED_MATTER[k] as Rgb) >= OWN_TO);
     expect(held.sort()).toEqual([...STRONG].sort()); // (a form redrawn into the band, or across it, is a decision: say whether it keeps its colour)

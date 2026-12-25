@@ -1,10 +1,11 @@
 /** Boss-fight state (spec §3E): fights, arena props, bolts, pools and the reality the hooks bend. Pure: no Three.js. */
 
+import type { Boat } from './boat';
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
-import type { MarkLook, PoolDef } from '../data/moves';
+import type { CloudLook, LaneLook, MarkLook, PoolDef } from '../data/moves';
 import type { SaltId } from '../data/salts';
-import type { ArenaChange, BossScript, RealityHook } from '../data/schema';
+import type { ArenaChange, BossScript, PhaseOpening, RealityHook } from '../data/schema';
 import type { Collider } from '../world/colliders';
 
 /** Where a boss holds its fight: a circle, and the floor its walls close about it. */
@@ -40,15 +41,19 @@ export interface Fight {
   id: string; // roster id; a signature mechanic is keyed by it
   script: BossScript;
   phase: number; // index into script.phases
+  phasedAt?: number; // (2026-12-13) `frames` when it entered that phase
+  stood?: { x: number; z: number; yaw: number; frames: number; opening: PhaseOpening }; // (2026-12-22) where its body stood, how it faced and when (`frames`), as a phase gave it another, and the move that one opened with: what the first leaves is left there (`model.husk`, data/schema.ts)
   engaged: boolean;
   veiled?: boolean; // the fog has closed about the ring behind the investigator (round 12): no leaving until one of them falls
   arena: ArenaCircle;
   frames: number; // since it was engaged
   minions: Entity[]; // its summons and decoys
+  coming?: { at: number; who: readonly string[] }; // (2026-12-23) summons its phase holds back, and when they come (`frames`; data/schema.ts `calls`)
   props: Entity[]; // what its arena changes put up
   changes: Set<ArenaChange>; // applied since it was engaged
   decoyIn: number; // frames to its next decoy
   sig: Record<string, number>; // its signature mechanic's counters
+  struck?: number; // (2026-12-04) the blows it has chosen (a chain is one), toward its breath (tactics.ts, `PUNISH.breath`)
   form: string; // the model its brain was built for: a variant swap rebuilds it
   stoopUntil: number; // a colossus is stooped, its head within reach, until this frame (hurt.ts; round 24)
   interruptedAt?: number; // the frame a shot last broke its wind-up (round 60: BOSS.rearm)
@@ -61,6 +66,7 @@ export interface Prop {
   owner: Entity; // the boss whose arena it stands in
   lit: boolean; // a lamp's flame
   colliders: Collider[];
+  boat?: Boat; // the ship's own: how she lies and handles (boat.ts)
 }
 
 /** A bolt in flight (spec §3E). */
@@ -94,6 +100,7 @@ export interface Hazard {
   fire?: boolean; // burning oil (round 12)
   salt?: SaltId; // ...and the salt in it, which colours it (2026-12-23)
   cloud?: 'toxic' | 'dream'; // round 70: a bank of air that drifts after its target, drawn as a cloud and not as a pool
+  look?: CloudLook; // 2026-12-06: a cloud drawn as this and not by its kind (the Voice in the Tomb's grey gases)
   drift?: number; // metres a frame it creeps toward its owner's target
   heading?: number; // 2026-10-29: a blind horror's bank creeps this way instead (radians, yaw 0 = +z), after no one
   mind?: number; // sanity a second it takes of the investigator within it (before the horror's weight)
@@ -126,7 +133,7 @@ export interface Wave {
   damage: number;
   poise: number;
   struck: Entity[]; // each body it passes it strikes once
-  lane?: { dx: number; dz: number; half: number; push: number }; // round 70 (the tidal surge): a straight wall along this line instead of a ring
+  lane?: { dx: number; dz: number; half: number; push: number; look?: LaneLook }; // round 70 (the tidal surge): a straight wall along this line instead of a ring
 }
 
 /** The world as the bosses' reality hooks bend it (spec §3E); the renderer and HUD read it. */

@@ -95,9 +95,9 @@ export const LIBRARY_IDS = [
   'cave_in',
 ] as const;
 export type LibraryId = (typeof LIBRARY_IDS)[number];
-/** A blow of the library, or a horror's own (2026-11-24: data/bossMoves.ts, every horror's moveset its own). */
+/** A blow of the library, or a creature's own (2026-11-24: data/bossMoves.ts, every horror's moveset its own; 2026-12-02: data/foeMoves.ts, the standard enemies'). */
 export type AttackId = LibraryId | OwnAttackId;
-/** Every attack there is: the library's, then the horrors' own. */
+/** Every attack there is: the library's, then the creatures' own. */
 export const ATTACK_IDS: readonly AttackId[] = [...LIBRARY_IDS, ...OWN_IDS];
 
 /** Boss reality hooks (spec §3E). */
@@ -200,6 +200,18 @@ export interface AssemblyRecipe {
   glow?: Glow;
 }
 
+/** A creature's 3D model (docs/CREATURE_MODELS.md): the baked asset the game draws (2026-12-24: every one is approved), beside the `sprite` or `assembly` it draws with `?models=off` or where the file cannot be read. Its size and capsule are still the sprite's or the assembly's (data/bodies.ts). */
+export interface ModelRecipe {
+  asset: string; // the file under public/creatures/models, without its extension: the roster id of the creature it was made for (a variant's own body: `<id>_eldritch` or `<id>_boss`, data/modelAssets.ts)
+  skin?: string; // which of its texture sets a variant wears (`eldritch`); the base's by default
+  over?: number; // metres its rest pose stands above its capsule where its frames paint it so (raised wings), within the frames' own height; 0 by default
+  approved?: boolean; // (2026-12-04) the author has approved it: the game draws it as its model by default, its sprite only with `?models=off` (render/models/modelSwitch.ts)
+  posted?: boolean; // (2026-12-14) held at its post: drawn and struck at the yaw it was set down at, never turned; what its model's `track` names comes round to its facing within its arc (the Whisperer in its chair; render/models/modelTrack.ts)
+  still?: boolean; rooted?: boolean; // (2026-12-05) still: its face never moves, its lines play with no `speak` clip (the Black Man); (2026-12-06) rooted: a place, not a body, drawn as it lies, never turned to its prey (the Voice in the Tomb)
+  husk?: boolean; // (2026-12-19) left where it was when its fight's change of phase gives it another body: drawn on at its post, or where one that walks stood (`Fight.stood`), playing its own `phase` clip, then held (render/models/modelHusk.ts; the Whisperer's gown torn open in the chair, the High Priest's cape and sleeves on the floor)
+  keeps?: readonly string[]; // (2026-12-14) the parts its death leaves behind, by name: posed by its death clip, never gone, held at its last pose until its room is left (render/models/modelRemains.ts; the Whisperer's chair, gown, face and hands)
+}
+
 export interface Stats {
   hp: number;
   poise: number;
@@ -226,6 +238,7 @@ export interface ArchetypeParams {
   turnRate: number; // rad/s
   evade: number; // 0..1: chance it slips a blow winding up close by (bossArena.ts)
   roam: number; // metres: idle in the open world, it ambles about its post this far (round 18: roam.ts; 0 keeps it still)
+  rears: number; // frames it stands and rises to its height as it first makes out its quarry, unless struck (its model's clip `sight`; 2026-12-22, Phase 17a; 0: it comes at once)
 }
 
 export interface Behavior {
@@ -242,6 +255,23 @@ export interface BossPhase {
   realityHooks?: readonly RealityHook[];
   arenaChange?: ArenaChange;
   eldritch?: boolean; // this phase reveals the eldritch variant regardless of the investigator's sanity
+  asset?: string; // (2026-12-14) the model this phase draws and is struck as, a body of its own (`<id>_phase<k>`: data/modelAssets.ts); its creature's otherwise
+  opening?: PhaseOpening;
+  settles?: number; // (2026-12-22) frames, the least it waits before its next blow as this phase begins, while its change is seen: a lamp brought out before it is used (the High Priest)
+  calls?: number; // (2026-12-23) frames into this phase before its summons come: they walk out from under a body once it has risen off them (Cthulhu's two star-spawn); at once otherwise
+  breaksOff?: boolean; // (2026-12-22) the blow it is in is broken off as this phase begins, and it stands up out of its stoop: a body that changes its whole carriage cannot finish a blow it began in the old one (Ghatanothoa)
+}
+
+/**
+ * (2026-12-19) What a phase that changes its creature's body begins with (the Whisperer's Mi-Go unfolding out of the gown): a move it is
+ * held in from the frame of the change, which its new body's clip of that name plays whole (systems/bossFight.ts). No blow finds it
+ * before `untouched`; `advance` carries it forward out of where the first body sat.
+ */
+export interface PhaseOpening {
+  move: string;
+  frames: number;
+  untouched: number;
+  advance?: { window: readonly [number, number]; distance: number };
 }
 
 export interface BossScript {
@@ -251,15 +281,31 @@ export interface BossScript {
   joins?: { with: string; below: number }; // waits hidden until the boss `with` falls below this share of its health, then joins it (round 17: Brown Jenkin)
 }
 
+/**
+ * A body with no bones in it (2026-12-22, Phase 17a; systems/squeeze.ts): it goes through a gap narrower and lower than itself, as an
+ * octopus does, its arms drawn in clear of the walls and its bag pressed down under what hangs over it. The arms are its model's parts.
+ */
+export interface Squeeze {
+  radius: number; // metres: half the breadth it can be pressed to...
+  height: number; // ...and the height
+  ahead: readonly string[]; // the arms it sends on before it
+  behind: readonly (readonly string[])[]; // and those that trail after it, the outermost first
+  bulk: readonly [trunk: string, head: string, bag: string]; // what of it is pressed
+  crowns: readonly string[]; // the highest of its head and of its bag: its model's anchors
+}
+
 export interface EntityDef {
   id: string;
   name: string;
   tier: Tier;
   source: string; // the story title
   regions: readonly string[];
+  fliesIn?: readonly string[]; // (2026-12-04) one whose archetype hovers flies only in these regions, and elsewhere goes on the ground with a clumsy hop (render/aloft.ts `hopLift`): the Mi-Go, whose wings are "too poor at steering to be of much use in helping them about on earth"
   canonLooks: boolean; // false where Lovecraft barely describes it
   sprite?: SpriteRecipe;
   assembly?: AssemblyRecipe;
+  model?: ModelRecipe;
+  squeeze?: Squeeze;
   behavior: Behavior;
   stats: Stats;
   resist?: readonly DamageType[];
@@ -267,6 +313,7 @@ export interface EntityDef {
   drops: { echoes: number };
   insightOnSight: number;
   eldritchVariant?: EntityOverride; // at Fractured sanity or lower (Phase 3)
+  variantByPhase?: boolean; // (2026-12-19) its eldritch variant is its fight's later body, shown by a phase that reveals it (`eldritch`) and never by a failing mind alone (the Whisperer's Mi-Go)
   bossVariant?: EntityOverride; // a boss version of a regular entry (Elder Shoggoth, Polyp Swarm)
   hidden?: { minInsight?: number; maxSanity?: number };
   bossScript?: BossScript;
@@ -278,6 +325,7 @@ export interface EntityOverride {
   name?: string;
   sprite?: Partial<SpriteRecipe>;
   assembly?: Partial<AssemblyRecipe>;
+  model?: Partial<ModelRecipe>;
   behavior?: Partial<Behavior>;
   stats?: Partial<Stats>;
   resist?: readonly DamageType[];

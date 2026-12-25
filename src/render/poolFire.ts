@@ -9,12 +9,14 @@ import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
 import { FLASK } from '../data/fxTuning';
 import { SALTS, type SaltId } from '../data/salts';
+import { CRYPT } from '../data/yaddithGho';
 import type { Game } from '../systems/components';
 import type { BurntGround } from './burntGround';
 import { flameColour, type FlameHue } from './flameRamp';
 import { kindle, standFire } from './looseFires';
 import { flameNow, poolFlames, type PoolFlame } from './oilFire';
 import type { Particles, ParticleSpec } from './particles';
+import { leavesLava } from './yaddithGho/lava';
 
 type Rgb3 = [number, number, number];
 const SMOKE: Rgb3 = [0.13, 0.115, 0.11]; // burning oil's: black
@@ -67,19 +69,19 @@ export function createPoolFire(g: Game, particles: Particles, burnt: BurntGround
   const some = (perSecond: number, dt: number, make: () => void): void => {
     for (let k = perSecond * dt; k > 0; k--) if (k >= 1 || rand() < k) make();
   };
-  const lay = (id: Entity | Heap, x: number, y: number, z: number, radius: number, time: number): Pool => {
+  const lay = (id: Entity | Heap, x: number, y: number, z: number, radius: number, time: number, most: number): Pool => {
     const own = Math.abs(Math.sin(x * 12.9898 + z * 78.233 + (typeof id === 'number' ? id : 0))) % 1;
     const over = (dx: number, dz: number): number => {
       const d = g.world.ground(x + dx, z + dz) - y;
       return Math.abs(d) > STEP ? 0 : d;
     };
-    const pool = { born: time, flames: poolFlames(radius, own).map((f) => ({ ...f, y: over(f.x, f.z) })) };
+    const pool = { born: time, flames: poolFlames(radius, own).filter((f) => f.own <= most).map((f) => ({ ...f, y: over(f.x, f.z) })) };
     pools.set(id, pool);
     return pool;
   };
-  /** One of them, `left` seconds from its end; `flask`: a flask's oil, that goes up as it lands. */
-  const show = (id: Entity | Heap, p: V3, radius: number, left: number, flask: boolean, time: number, dt: number, hue: FlameHue = 'warm'): void => {
-    const pool = pools.get(id) ?? lay(id, p.x, p.y, p.z, radius, time);
+  /** One of them, `left` seconds from its end; `flask`: a flask's oil, that goes up as it lands; `rock`: lava, whose fire is less, that neither smokes nor chars (it is drawn as what it is: render/yaddithGho/lava.ts). */
+  const show = (id: Entity | Heap, p: V3, radius: number, left: number, flask: boolean, time: number, dt: number, hue: FlameHue = 'warm', rock = false): void => {
+    const pool = pools.get(id) ?? lay(id, p.x, p.y, p.z, radius, time, !__DEMO__ && rock ? CRYPT.lava.flames : 1);
     const age = time - pool.born;
     let share = 0; // of its fire that stands now
     for (const f of pool.flames) {
@@ -89,13 +91,13 @@ export function createPoolFire(g: Game, particles: Particles, burnt: BurntGround
       standFire(p.x + f.x, p.y + f.y - 0.02, p.z + f.z, now.height, { hue, form: f.form, own: f.own, gain: now.gain });
     }
     share /= pool.flames.length;
-    burnt.burn(id, p, radius * FLASK.burnt.reach, 0.25 + 0.75 * Math.min(1, age / FLASK.pool.runs), Math.min(1, share * 1.3), time, { hue, seconds: FLASK.burnt.seconds, cools: FLASK.burnt.cools });
+    if (!rock) burnt.burn(id, p, radius * FLASK.burnt.reach, 0.25 + 0.75 * Math.min(1, age / FLASK.pool.runs), Math.min(1, share * 1.3), time, { hue, seconds: FLASK.burnt.seconds, cools: FLASK.burnt.cools });
     const flare = flask ? Math.max(0, 1 - age / 0.5) : 0; // (a flask's oil goes up as it lands)
     const power = Math.min(1, share * 1.25) * FLASK.light.power + flare * flare * (FLASK.light.burst - FLASK.light.power);
     kindle(id, { x: p.x, y: p.y + FLASK.light.height, z: p.z, kind: 'fire', hue, flame: 0, halo: Math.min(4, radius * 1.5), haloGain: 0.42, power });
     const area = Math.min(MOST_AREA, radius * radius * Math.PI) * Math.min(1, share);
     some(FLASK.pool.embers * area, dt, () => particles.spawn(emberOf(p.x + spread(radius * 0.75), p.y + 0.3 + rand() * 0.5, p.z + spread(radius * 0.75), spread(0.7), 1.5 + rand() * 1.9, spread(0.7), 0.8 + rand() * 0.9, rand, hue)));
-    some(FLASK.pool.smoke * area, dt, () => particles.spawn(oilSmoke(p.x + spread(radius * 0.6), p.y + 1 + rand() * 0.5, p.z + spread(radius * 0.6), 0.42 + rand() * 0.25, 1.6 + rand() * 1.2, rand, hue)));
+    if (!rock) some(FLASK.pool.smoke * area, dt, () => particles.spawn(oilSmoke(p.x + spread(radius * 0.6), p.y + 1 + rand() * 0.5, p.z + spread(radius * 0.6), 0.42 + rand() * 0.25, 1.6 + rand() * 1.2, rand, hue)));
   };
   return {
     heap: (at, radius, seconds) => void heaps.add({ at: { ...at }, radius, seconds }),
@@ -105,7 +107,7 @@ export function createPoolFire(g: Game, particles: Particles, burnt: BurntGround
       const c = g.ecs.c;
       for (const [id, h] of c.hazard) {
         const p = h.fire ? c.transform.get(id)?.pos : undefined;
-        if (p) show(id, p, h.radius, h.life / 60, h.faction === 'player', time, dt, saltHue(h.salt));
+        if (p) show(id, p, h.radius, h.life / 60, h.faction === 'player', time, dt, saltHue(h.salt), !__DEMO__ && leavesLava(g, h.owner));
       }
       for (const h of heaps) {
         const left = h.seconds - (time - (pools.get(h)?.born ?? time));

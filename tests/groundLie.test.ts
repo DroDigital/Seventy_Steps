@@ -116,7 +116,7 @@ describe('what lies on the ground, on a hillside', () => {
     const g = createWorldGame();
     spawnPool(g, g.player.id, 'enemy', at, { radius: 1.8, life: 300, tick: 30, damage: 5 } as never);
     const scene = new THREE.Scene();
-    createFightViews(scene, g).update(1, 0);
+    createFightViews(scene, g, { spawn: () => undefined } as never).update(1, 0);
     const pool = scene.children.find((o): o is THREE.Mesh => o instanceof THREE.Mesh && Math.hypot(o.position.x - at.x, o.position.z - at.z) < 0.01)!;
     const p = pool.geometry.getAttribute('position');
     const off = Array.from({ length: p.count }, (_, i) => pool.position.y + p.getY(i) - ground(at.x + p.getX(i), at.z + p.getZ(i)));

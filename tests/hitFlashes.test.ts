@@ -68,7 +68,7 @@ describe('who lights the world as they strike (round 87)', () => {
     place(g, foe, 0, 2, Math.PI);
     createMeleeFx(g, fresh(), createGroundFx());
     const a = c.actor.get(foe)!;
-    startMove(a, 'slam');
+    startMove(a, 'gug_fists'); // (its own slam since 2026-12-21, Phase 16b)
     a.frame = moveDef(a)!.hit!.window[0];
     const t = c.transform.get(foe)!;
     g.events.emit('Swung', { entity: foe, at: { ...t.pos }, yaw: t.yaw });

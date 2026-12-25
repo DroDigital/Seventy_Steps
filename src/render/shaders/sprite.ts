@@ -14,7 +14,7 @@ import { VOID_GLSL } from './eldritch';
 import { LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL } from './common';
 import { SHADOW_GLSL } from './shadow';
 import { GORE_FX } from '../../data/gore';
-import { CREATURE_FX } from '../../data/creatureFx';
+import { CREATURE_FX, MIND_SLIP } from '../../data/creatureFx';
 import { SPRITE_FX_GLSL } from './spriteFx';
 import { BODY_LIGHT_GLSL } from './bodyLight';
 import { BODY_MATTER_GLSL } from './bodyMatter';
@@ -181,12 +181,12 @@ vec2 slip(vec2 uv) {
   return vec2(clamp(uv.x, vCell.x, vCell.z), uv.y);
 }
 
-/** A failing mind sees a creature's rows slide a texel or two now and then, never more, and always whole texels (so nothing shimmers): the more, the less it holds. */
+/** A failing mind sees a creature's rows slide a texel or two now and then, never more, and always whole texels (so nothing shimmers): the more, the less it holds (data/creatureFx.ts MIND_SLIP; a model's: shaders/skin.ts). */
 vec2 mindSlip(vec2 uv) {
-  float rows = floor((uv.y - vCell.y) / (vCell.w - vCell.y) * 8.0);
-  float beat = floor(uTime * (1.2 + 2.4 * uMind) + vFx.w * 13.0);
-  float on = step(1.0 - 0.14 * uMind, hash12(vec2(rows + vFx.w * 31.0, beat)));
-  float shift = clamp(floor((hash12(vec2(beat + 3.0, rows)) - 0.5) * (2.0 + 3.0 * uMind) + 0.5), -2.0, 2.0);
+  float rows = floor((uv.y - vCell.y) / (vCell.w - vCell.y) * ${glf(MIND_SLIP.bands)});
+  float beat = floor(uTime * (${glf(MIND_SLIP.beat[0])} + ${glf(MIND_SLIP.beat[1])} * uMind) + vFx.w * 13.0);
+  float on = step(1.0 - ${glf(MIND_SLIP.chance)} * uMind, hash12(vec2(rows + vFx.w * 31.0, beat)));
+  float shift = clamp(floor((hash12(vec2(beat + 3.0, rows)) - 0.5) * (${glf(MIND_SLIP.spread[0])} + ${glf(MIND_SLIP.spread[1])} * uMind) + 0.5), -${glf(MIND_SLIP.most)}, ${glf(MIND_SLIP.most)});
   return vec2(clamp(uv.x + on * shift / float(textureSize(uAtlas, 0).x), vCell.x, vCell.z), uv.y);
 }
 

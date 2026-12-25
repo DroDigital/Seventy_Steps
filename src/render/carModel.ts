@@ -27,6 +27,7 @@ const PIN = 0.642, ARM = 0.159; // metres: a king pin from the middle, and its s
 const LOCK = 0.62; // radians the fore wheels come round to, at most
 const COLUMN = new THREE.Vector3(0, 0.56, -0.83).normalize(); // the way the steering wheel faces: to the driver
 const RIM = 0.185;
+const CUSHION = 0.46; // metres its seat is over the marker, sat down into its springs
 const BASE = CAR.fore.z - CAR.hind.z;
 const LENS: Rgb = [1, 0.95, 0.8], CLEAR: Rgb = [0.88, 0.86, 0.78], RUBY: Rgb = [0.72, 0.05, 0.04];
 
@@ -86,8 +87,8 @@ export function modelledCar(b: MountBuilder, root: THREE.Group, model: CreatureM
 
   return {
     seat, back: { at: body, slab: SEAT_BACK },
-    holds: { hands: { L: rim(1), R: rim(-1) }, feet },
-    mate: { at: mate, sideways: false, hands: { R: hold(body, [-0.6, 1.405, -0.1], new THREE.Vector3(-0.25, 1, 0), new THREE.Vector3(0, 0.12, 1)) }, feet: { L: floor(0.1), R: floor(-0.12) } },
+    holds: { hands: { L: rim(1), R: rim(-1) }, feet, top: CUSHION, lamp: { left: -0.28, top: CUSHION } },
+    mate: { at: mate, sideways: false, top: CUSHION, hands: { R: hold(body, [-0.6, 1.405, -0.1], new THREE.Vector3(-0.25, 1, 0), new THREE.Vector3(0, 0.12, 1)) }, feet: { L: floor(0.1), R: floor(-0.12) } },
     wheels: (['FL', 'FR', 'RL', 'RR'] as const).map((k) => ({ hub: bones[`wheel${k}`], radius: CAR.fore.radius, half: 0.049, rubber: true, hind: k[0] === 'R' })),
     get brake() { return brake; },
     lamps: [

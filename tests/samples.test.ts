@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { REGIONS } from '../src/data/regions';
 import { ENTITIES } from '../src/data/registry';
@@ -33,11 +33,16 @@ describe('the recorded sounds (data/samples.ts, public/audio)', () => {
     for (const f of [...files('sfx'), ...files('amb')]) expect(named.has(f), `${f} is played by nothing`).toBe(true);
   });
 
-  it('every file is credited (found on Freesound or OpenGameArt), and every one is public domain (CC0) or made with Suno Sounds on a paid plan', () => {
+  it('every file is credited (found on Freesound or OpenGameArt), and every one is public domain (CC0), made with Suno Sounds on a paid plan or made with ElevenLabs sound effects (a boss\'s own, 2026-12-19: docs/ASSETS.md)', () => {
     const credits = readFileSync(`${AUDIO}/CREDITS.md`, 'utf8');
     const rows = new Map([...credits.matchAll(/^\| `([^`]+)\.mp3` \| \[[^\]]+\]\((https:\/\/(?:freesound\.org\/people\/[^/]+\/sounds\/\d+\/|opengameart\.org\/content\/[^)]+))\) \| ([^|]+) \| ([^|]+) \|/gm)].map((m) => [m[1], m[4].trim()]));
     const suno = new Map([...credits.matchAll(/^\| `([^`]+)\.mp3` \| Suno Sounds \| ([^|]+) \| (\d{4}-\d{2}-\d{2}) \| ([^|]+) \|/gm)].map((m) => [m[1], m[4].trim()])); // made, not found: a row says the day and the plan
-    for (const f of [...files('sfx'), ...files('amb')]) expect(rows.get(f) ?? (suno.has(f) && /Pro|Premier/.test(suno.get(f)!) ? 'Suno' : undefined), f).toMatch(/^(CC0|Suno)$/);
+    const eleven = new Set([...credits.matchAll(/^\| `([^`]+)\.mp3` \| ElevenLabs sound effects [^|]* \| [^|]{20,} \| \d{4}-\d{2}-\d{2} \|/gm)].map((m) => m[1])); // made, not found: a row says its prompt and the day
+    for (const f of [...files('sfx'), ...files('amb')]) expect(rows.get(f) ?? (suno.has(f) && /Pro|Premier/.test(suno.get(f)!) ? 'Suno' : eleven.has(f) ? 'ElevenLabs' : undefined), f).toMatch(/^(CC0|Suno|ElevenLabs)$/);
+  });
+
+  it('every recording is there and holds sound (no ceiling on their sizes since 2026-12-19: docs/DECISIONS.md, "No ceilings on quality")', () => {
+    for (const f of [...files('sfx'), ...files('amb')]) expect(statSync(`${AUDIO}/${f}.mp3`).size, f).toBeGreaterThan(1024);
   });
 
   it('every region, the arena and a dungeon have their ambience; every set is sane', () => {
@@ -82,8 +87,8 @@ describe('playing them (render/audio)', () => {
 
   it('strides lengthen with pace; a moment is reached once; spots come within their interval; far sounds are dull', () => {
     expect(strideAt(1)).toBeCloseTo(0.66, 1); // (2026-11-28: the ground the drawn legs cover between two heel strikes, render/stridePhase.ts)
-    expect(strideAt(4.2)).toBeCloseTo(1.19, 1);
-    expect(strideAt(6.4)).toBeCloseTo(1.61, 1);
+    expect(strideAt(4.2)).toBeCloseTo(1.4, 1); // (2026-12-22: his gaits' own strides, tools/player/clips/gaits.py)
+    expect(strideAt(6.4)).toBeCloseTo(1.86, 1);
     expect(strideAt(4)).toBeGreaterThan(strideAt(2));
     expect(reached(5, 6, 3)).toBe(true);
     expect(reached(5, 6, 5)).toBe(false);

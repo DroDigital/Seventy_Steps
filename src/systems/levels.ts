@@ -12,7 +12,6 @@ import { LAUDANUM, LEVEL_COST, LEVELS, UPGRADES, type LevelId } from '../data/tu
 import type { Game } from './components';
 import { healthAt, mightAt, staminaAt, staminaRegen } from './levelWorth';
 import { boon } from './relicLoadout';
-import { heldLevels } from './measure';
 
 export { staminaRegen };
 
@@ -43,7 +42,7 @@ export const canLevel = (g: Pick<Game, 'player'>, id: LevelId): boolean => g.pla
 function applyVitals(g: Game, preserveFraction: boolean): void {
   const h = g.ecs.c.health.get(g.player.id)!;
   const s = g.ecs.c.stamina.get(g.player.id)!;
-  const held = heldLevels(g); // the levels that count: in a horror's fight, to its measure (measure.ts; 2026-11-29)
+  const held = g.player.levels; // (every level counts, a horror's fight too: 2026-12-04, the measure gone)
   const hp = Math.round(healthAt(held.vigour) * boon(g, 'health'));
   const stamina = Math.round(staminaAt(held.endurance) * boon(g, 'stamina'));
   const nextHp = preserveFraction ? (h.hp <= 0 ? h.hp : h.hp * hp / h.max) : Math.max(1, h.hp + hp - h.max);
@@ -56,8 +55,8 @@ function applyVitals(g: Game, preserveFraction: boolean): void {
 export function applyLevels(g: Game): void { applyVitals(g, false); }
 
 /**
- * The investigator's health as a save keeps it (2026-11-29, a review of PR 326): its share of the most their own levels give, so a save made while a
- * horror's measure holds them (measure.ts) is not read back as a wound against their whole health, and held down again as the fight resumes.
+ * The investigator's health as a save keeps it (2026-11-29, a review of PR 326): its share of the most their own levels give, so a save made while
+ * their most is not what their levels give is not read back as a wound against their whole health.
  */
 export function savedHealth(g: Game): number {
   const h = g.ecs.c.health.get(g.player.id)!;
@@ -80,8 +79,8 @@ export function buyLevel(g: Game, id: LevelId): boolean {
   return true;
 }
 
-/** The weight Might adds to a blow or shot from `attacker` (1 for anyone but the investigator): in a horror's fight, the Might its measure lets count (measure.ts). */
-export const might = (g: Game, attacker: Entity): number => (attacker === g.player.id ? mightAt(heldLevels(g).might) : 1);
+/** The weight Might adds to a blow or shot from `attacker` (1 for anyone but the investigator). */
+export const might = (g: Game, attacker: Entity): number => (attacker === g.player.id ? mightAt(g.player.levels.might) : 1);
 
 /** The most Laudanum the investigator carries: the start's doses and one more per Draught. */
 export const laudanumMax = (g: Pick<Game, 'mind'>): number => LAUDANUM.doses + g.mind.upgrades.draught * (UPGRADES.draught.doses ?? 0);

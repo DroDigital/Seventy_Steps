@@ -16,6 +16,14 @@ def quat(axis, deg):
     return np.append(axis * np.sin(h), np.cos(h))
 
 
+def cross(a, b):
+    """np.cross; of two single vectors the same to the last bit, and several times as quick (a pose asks for hundreds)."""
+    if np.ndim(a) != 1 or np.ndim(b) != 1:
+        return np.cross(a, b)
+    (ax, ay, az), (bx, by, bz) = a, b
+    return np.array([ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx])
+
+
 def qmul(a, b):
     ax, ay, az, aw = a
     bx, by, bz, bw = b
@@ -28,7 +36,7 @@ def qinv(q):
 
 def qrot(q, v):
     u = q[:3]
-    return v + 2 * np.cross(u, np.cross(u, v) + q[3] * v)
+    return v + 2 * cross(u, cross(u, v) + q[3] * v)
 
 
 def qnorm(q):
@@ -50,7 +58,7 @@ def between(a, b):
         if np.linalg.norm(side) < 1e-6:
             side = np.cross(a, [0, 1.0, 0])
         return np.append(side / np.linalg.norm(side), 0.0)
-    return qnorm(np.append(np.cross(a, b), 1.0 + d))
+    return qnorm(np.append(cross(a, b), 1.0 + d))
 
 
 def slerp(a, b, t):

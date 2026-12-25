@@ -192,6 +192,23 @@ export const HDR = {
 };
 
 /**
+ * The light on the investigator (2026-12-23; render/shaders/playerShade.ts): a flame's light on him by the way he faces it, where everyone else takes an even share. Of a
+ * pair, the first is what a side turned wholly from the flame takes and the second what looks straight into it; over a body they come to the first and a third of the rest.
+ */
+export const PLAYER_LIGHT = {
+  own: [0.5, 1.9] as const, // his own lantern's light (LANTERN.self), from its flame at his hip...
+  near: [1.7, 0.75, 1.1] as const, // ...which is this much stronger on the cloth beside it, and this much weaker by so many metres off: his hem and his boots are in it, his hat is not
+  lamps: [0.35, 2.1] as const, // a lamp's, a fire's, a window's
+  shoulder: 0.7, // the brightness (a lit colour's brightest channel) past which he is held back softly, never past LANTERN.selfMax: his brightest side keeps its shape
+  bounce: 0.06, // what the ground he lights throws back at what of him faces down
+  power: [5, 46] as const, // how tight a highlight is on dull wool, and on polished metal
+  gloss: 0.62, // how strong it is on what is wholly glossy (it goes by the gloss squared)
+  metal: [0.72, 0.92] as const, // the gloss from which a highlight takes the colour of what it lies on, and where it is all of that colour: brass glints gold, wet leather white
+  glint: 0.4, // his own lantern's share of a highlight on him: it is never out of reach
+  plain: [0.5, 0.62] as const, // the gloss from which a thing he carries shows nothing of its part's drawn pattern (wood's grain, cloth's patches): lacquer, horn and metal are plain
+};
+
+/**
  * The body of what shines of itself (2026-12-23): it is as bright as its colour where it is looked straight into, and `rim` of that at its edge, where there is less of it behind; `whole`: how
  * nearly it must face the eye to be seen whole. What lies on the ground is seen aslant from a man's height and keeps `lies` of a face turned to the eye, or a floor's glyphs would dim ahead.
  */
@@ -277,6 +294,24 @@ export const GROUND_CONTACT = {
 
 
 /**
+ * The lights Nyarlathotep has a say in (2026-12-24, Phase 20e, render/pharaohLights.ts), in frames of his changes of phase, as his clips have
+ * them (tools/creatures/creatures/nyarlathotep_change.py, nyarlathotep_beats.py): the lamps go out as his raised hand closes, and are lit
+ * again once the curtain is drawn; the crown is out on the frame his face is in another hand.
+ */
+export const PHARAOH_LIGHTS = {
+  lampsOut: 50,
+  snap: 9, // frames they take to go,
+  lampsLit: 214,
+  relight: 70, // and to come up again
+  hall: 26, // metres past his ring that the hall's lamps stand
+  crownOut: 128,
+  dims: 22,
+  brow: 2.1, // metres from his feet to his crown's band, where he is drawn as his picture
+  above: 0.35, // and the light is that far over his head's middle
+  strength: 5, // times a carried lantern's: his hall is paved with black stone, and a lantern's own light is hardly seen on it (one lantern's in the arena, on its pale ground)
+} as const;
+
+/**
  * Lights that last a moment (round 83, render/flashLights.ts): the flash at the heart of a foe's blow and a foe's bolt in flight light the ground, the bodies and the mist about them. They take the slots of the farthest of the world's own lamps, so no shader gets a loop longer.
  * Round 87 (XDro: the hit flashes were too much, and a blow of the investigator's already lights the creature it lands on): the investigator's shot and blow lay no light, only a foe's blows, shots and bolts do, and the lights are small and short: the strongest is about a torch's (1.1; a fire is 1.8, a street lamp 2.6), the usual about half of it.
  */
@@ -321,7 +356,19 @@ export const PRINTS = {
     grass: { strength: 0.16, seconds: 9, tint: [0.06, 0.1, 0.07] },
   } as Readonly<Record<string, { strength: number; seconds: number; tint: readonly [number, number, number] }>>,
   fade: 0.45, // the share of a print's life it fades over at the end
+  /** A body whose tale gives its prints (2026-12-12): round, fan-lined, sunk deep and tarry, kept long, pressed into any ground it treads
+   * (the Dunwich Horror: "great raound prints as big as barrel-heads, all sunk daown deep ... covered with lines spreadin' aout from one
+   * place, like as if big palm-leaf fans ... hed of ben paounded daown into the rud"; "all sticky with stuff like is on the blowed-up
+   * haouse"). `size`: a print's radius in metres; `fan`: the lines in it; `tar`: its colour; `feet`: prints a stride of a body drawn as
+   * its picture (a model's are where its clips set each sole down). */
+  own: (__DEMO__ ? {} : { // (none in the demo, which has no Horror)
+    dunwich_horror: { size: 0.37, fan: 9, strength: 0.95, seconds: 240, tar: [0.035, 0.03, 0.028], feet: 3 },
+  }) as Readonly<Record<string, { size: number; fan: number; strength: number; seconds: number; tar: readonly [number, number, number]; feet: number }>>,
 } as const;
+
+/** How an unseen body (the Dunwich Horror: `c.unseen`) comes into sight as it is dusted and goes again as the dose wears off, by the
+ * dither (2026-12-12: it was there or not, a pop): seconds to show whole, and to go. */
+export const UNSEEN_FADE = { in: 0.4, out: 1.5 } as const;
 
 /** The cold breath and the dust of a hard run (render/creatureAir.ts). */
 export const BODY_AIR = {
@@ -340,6 +387,8 @@ export const BOSS_PRESENCE = {
   stride: 0.55, // a stride's length, in its heights
   least: 0.12, // the least presence (render/presence.ts presenceOf) at which a stride is felt
   shake: 0.035, // metres of camera jolt at a stride, for a body of eight metres at its foot
+  fore: 0.6, // the share of it a hand or a forefoot gives
+  gap: 0.18, // seconds between two of one body's (a body of many soles)
   voiceAttack: 0.06, // seconds a voice's loudness takes to rise in the picture...
   voiceRelease: 0.2, // ...and to fall
   breathe: 0.016, // the share of its height a picture swells by at the loudest of its voice, its feet kept where they are
@@ -423,6 +472,9 @@ export const SWING_TRAIL = {
 /** The quiet blows of every creature that is not one of the horrors (round 90): kept in data/foeTuning.ts, which holds this file past its share of lines. */
 export { FOE_FX } from './foeTuning';
 export type { MatterSpec, SpeckShape } from './foeTuning';
+
+/** (2026-12-04) The hop of one that cannot fly where it is (render/aloft.ts `hopLift`: the Mi-Go on Earth): `height` metres at most, `rate` radians a second, once it moves faster than `moving` m/s. */
+export const HOP = { height: 0.7, rate: 5, moving: 0.6 };
 
 /**
  * 2026-12-14, asked: an entrance's carved glyphs (a hidden door's jambs and lintel, a realm gate's seals and bands, a house gate's

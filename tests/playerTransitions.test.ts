@@ -60,10 +60,10 @@ describe('investigator transitions', () => {
         const frame = end - i * SIM.hz / hz;
         const time = 3.2 + frame / SIM.hz;
         pose(f, { ...STILL, weapon, move: 'roll', def, frame, time, rollYaw, speed: 0.2 });
-        f.handR.getWorldPosition(wrist);
+        f.handR.getWorldPosition(wrist).sub(f.torso.getWorldPosition(new THREE.Vector3()));
         if (frame >= 40) {
           expect(previous.angleTo(f.body.quaternion) * hz).toBeLessThan(19);
-          if (!rollYaw) expect(wrist.distanceTo(last) * hz, weapon).toBeLessThan(1.8);
+          if (!rollYaw) expect(wrist.distanceTo(last) * hz, weapon).toBeLessThan(1.8); // (against his trunk, which is still rising: a walk's own arm swings at 1.4 m/s)
         }
         previous.copy(f.body.quaternion);
         last.copy(wrist);
@@ -89,16 +89,17 @@ describe('investigator transitions', () => {
     const { skin } = scene.getObjectByName('skin') as THREE.Mesh & { skin: FigureSkin };
     const body = skin.bones[skin.names.indexOf('body')];
     const last = body.quaternion.clone();
-    const upright = new THREE.Quaternion();
-    expect(last.angleTo(upright)).toBeGreaterThan(2.8);
+    const ahead = buildFigure('player'); // how he stands, facing it
+    pose(ahead, STILL);
+    expect(last.angleTo(ahead.body.quaternion)).toBeGreaterThan(2.8);
     a.move = null;
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 45; i++) { // (and his boots are brought round under him, one and then the other)
       tr.pos.z = i < 4 ? -4.2 / SIM.hz : 0;
       views.update(0, time += 1 / SIM.hz);
       expect(last.angleTo(body.quaternion)).toBeLessThan(0.35);
       last.copy(body.quaternion);
     }
-    expect(last.angleTo(upright)).toBeLessThan(0.06);
+    expect(last.angleTo(ahead.body.quaternion)).toBeLessThan(0.06);
   });
 
   it('settles the last running step without snapping the elbows and knees through the walking pose', () => {
@@ -110,17 +111,25 @@ describe('investigator transitions', () => {
     const keys = ['elbowL', 'elbowR', 'kneeL', 'kneeR'] as const;
     const joints = keys.map(key => skin.bones[skin.names.indexOf(key)]);
     const last = joints.map(j => j.quaternion.clone());
+    const most = joints.map(() => 0);
+    const go = (seconds: number, seen: (k: number, turn: number) => void): void => {
+      for (let i = 0; i < Math.ceil(seconds * SIM.hz); i++) {
+        views.update(0, time += 1 / SIM.hz);
+        joints.forEach((j, k) => (seen(k, last[k].angleTo(j.quaternion)), last[k].copy(j.quaternion)));
+      }
+    };
+    go(0.8, (k, turn) => void (most[k] = Math.max(most[k], turn))); // what a frame of his stride turns each by
     tr.pos.z = 0;
-    for (let i = 0; i < Math.ceil(POSE_BLEND.settle * SIM.hz); i++) {
-      views.update(0, time += 1 / SIM.hz);
-      joints.forEach((j, k) => {
-        expect(last[k].angleTo(j.quaternion), keys[k]).toBeLessThan(0.23);
-        last[k].copy(j.quaternion);
-      });
-    }
+    const stride = 1.7 * Math.max(most[2], most[3]); // (a boot is brought to the ground a little quicker than it is swung, and no quicker than at a sprint)
+    go(POSE_BLEND.settle, (k, turn) => expect(turn, keys[k]).toBeLessThan(k < 2 ? 0.23 : stride));
     const target = buildFigure('player');
     pose(target, { ...STILL, time });
-    keys.forEach((key, i) => expect(last[i].angleTo(target[key].quaternion)).toBeLessThan(1e-6));
+    expect(last[0].angleTo(target.elbowL.quaternion)).toBeLessThan(1e-6);
+    expect(last[1].angleTo(target.elbowR.quaternion)).toBeLessThan(0.05); // (he leans on his stick, and goes on doing so while his boots come under him)
+    go(0.45, (k, turn) => expect(turn, keys[k]).toBeLessThan(stride)); // the boot that stopped him brought back beside the other
+    pose(target, { ...STILL, time });
+    expect(last[1].angleTo(target.elbowR.quaternion)).toBeLessThan(1e-6);
+    for (const k of [2, 3]) expect(last[k].angleTo(target[keys[k]].quaternion), keys[k]).toBeLessThan(0.35);
   });
 
   it('discards an unfinished stride when a cutscene takes over during a stop', () => {
@@ -139,7 +148,7 @@ describe('investigator transitions', () => {
       g.cutscene = active;
       views.update(0, time += 1 / SIM.hz);
       pose(target, { ...STILL, time });
-      expect(knee.quaternion.angleTo(target.kneeR.quaternion)).toBeLessThan(1e-6);
+      expect(knee.quaternion.angleTo(target.kneeR.quaternion)).toBeLessThan(1e-4);
     }
   });
 

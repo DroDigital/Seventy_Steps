@@ -23,12 +23,11 @@ export const KITS: Readonly<Record<string, SetKit>> = {
   lb_hypnos_head: { w: 1.3, d: 1.2, h: 4.95 },
   lb_marble_block: { w: 0.6, d: 0.5, h: 1.1 },
   lb_couch: { w: 1.0, d: 0.45, h: 1.0 },
-  // Erich Zann's: the music-rack and the viol on its chair, the iron bedstead, the washstand.
-  lb_viol_rack: { w: 0.7, d: 0.5, h: 1.3 },
+  // Erich Zann's: the music-rack, the iron bedstead, the washstand.
+  lb_music_rack: { w: 0.35, d: 0.3, h: 1.3 },
   lb_iron_bed: { w: 0.5, d: 1.0, h: 1.0 },
   lb_washstand: { w: 0.45, d: 0.25, h: 1.2 },
   lb_sheets: { w: 0.4, d: 0.4, h: 0.06, walk: true },
-  lb_sheets_sill: { w: 0.4, d: 0.4, h: 0.06, walk: true },
   lb_splinters: { w: 1.0, d: 0.6, h: 0.06, walk: true },
   lb_telescope: { w: 0.45, d: 0.45, h: 1.6 },
   lb_sculpt_stand: { w: 0.35, d: 0.35, h: 1.4 },

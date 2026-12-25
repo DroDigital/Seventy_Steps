@@ -26,7 +26,7 @@ https://kenney.nl/assets/castle-kit
 ## Pirate Kit
 https://kenney.nl/assets/pirate-kit
 
-`wreck`, `rowboat`, `barrel`, `chest`, `rocks_sand_a`, `rocks_sand_b`, `flag_pirate`, `cannon`, `crate`
+`wreck`, `barrel`, `chest`, `rocks_sand_a`, `rocks_sand_b`, `flag_pirate`, `cannon`, `crate`
 
 ## Survival Kit
 https://kenney.nl/assets/survival-kit

@@ -19,7 +19,7 @@ const PIT: Rgb = [0.05, 0.01, 0.03];
 const TOOTH: Rgb = [0.75, 0.68, 0.58];
 
 /** Which joint a limb is grown from, in the same order as `LIMBS`: it stays on the coat when he flinches. */
-const JOINT = ['torso', 'torso', 'torso', 'torso', 'armR', 'armL', 'armR', 'armL', 'body', 'body', 'body', 'head', 'head', 'head'] as const;
+const JOINT = ['chest', 'chest', 'torso', 'torso', 'armR', 'armL', 'armR', 'armL', 'body', 'body', 'body', 'head', 'head', 'head'] as const;
 
 /** Where a limb erupts, in the figure's space, which way it grows, and how long and thick it is. */
 const LIMBS: readonly (readonly [number, number, number, number, number, number, number, number, number, number])[] = [
@@ -27,10 +27,10 @@ const LIMBS: readonly (readonly [number, number, number, number, number, number,
   [0.04, 1.26, -0.14, 0.42, 0.78, 0.55, 1.55, 0.048, 2.4, 1.1],
   [-0.1, 1.16, -0.12, -0.72, 0.5, 0.4, 1.4, 0.044, 3.1, 1.5],
   [0.12, 1.08, -0.1, 0.78, 0.38, 0.42, 1.25, 0.04, 4.2, 0.9],
-  [-0.28, 1.48, 0.02, -0.9, 0.42, 0.28, 1.15, 0.04, 5.0, 1.4],
-  [0.28, 1.48, 0.02, 0.88, 0.48, 0.22, 1.2, 0.038, 5.7, 1.2],
-  [-0.22, 1.04, 0.12, -0.32, -0.12, 0.92, 0.9, 0.03, 6.3, 1.6],
-  [0.22, 1.0, 0.1, 0.38, -0.18, 0.88, 0.95, 0.028, 7.1, 1.35],
+  [-0.2, 1.47, 0, -0.9, 0.42, 0.28, 1.15, 0.04, 5.0, 1.4],
+  [0.2, 1.47, 0, 0.88, 0.48, 0.22, 1.2, 0.038, 5.7, 1.2],
+  [-0.2, 1.08, 0.04, -0.32, -0.12, 0.92, 0.9, 0.03, 6.3, 1.6],
+  [0.2, 1.06, 0.03, 0.38, -0.18, 0.88, 0.95, 0.028, 7.1, 1.35],
   [-0.1, 0.7, -0.05, -0.28, -0.8, -0.35, 1.0, 0.036, 8.2, 1.0],
   [0.12, 0.68, -0.04, 0.22, -0.82, -0.3, 1.1, 0.038, 8.8, 0.85],
   [0, 0.76, 0.1, 0.08, -0.3, 0.9, 0.72, 0.026, 9.4, 1.7],
@@ -39,14 +39,15 @@ const LIMBS: readonly (readonly [number, number, number, number, number, number,
   [0, 1.6, 0.12, 0.04, -0.12, 1, 0.45, 0.018, 11.2, 2.2],
 ];
 
+/** The spare eyes: where each opens on the coat or the face, and its size. */
 const EYES: readonly (readonly [number, number, number, number])[] = [
-  [-0.05, 1.58, 0.13, 0.02],
-  [0.06, 1.55, 0.12, 0.016],
-  [-0.17, 1.4, 0.13, 0.026],
-  [0.16, 1.34, 0.14, 0.02],
-  [-0.08, 1.05, 0.15, 0.018],
-  [0.11, 0.96, 0.14, 0.022],
-  [0.2, 1.2, 0.12, 0.015],
+  [-0.05, 1.58, 0.094, 0.02],
+  [0.06, 1.55, 0.108, 0.016],
+  [-0.13, 1.4, 0.153, 0.026],
+  [0.13, 1.34, 0.148, 0.02],
+  [-0.08, 1.05, 0.19, 0.018],
+  [0.11, 0.96, 0.184, 0.022],
+  [0.12, 1.2, 0.139, 0.015],
 ];
 
 interface Limb {
@@ -79,7 +80,7 @@ export function attachGrowth(f: Figure): Growth {
   const pin = (joint: THREE.Object3D, x: number, y: number, z: number): THREE.Vector3 => at.set(x, y, z).applyMatrix4(inv.copy(joint.matrixWorld).invert());
   const limbs: Limb[] = LIMBS.map((spec, i) => {
     const [x, y, z, dx, dy, dz, length, thick, seed, rate] = spec;
-    const joint = f[JOINT[i]];
+    const joint = f[JOINT[i]] ?? f.torso;
     const anchor = new THREE.Group();
     anchor.position.copy(pin(joint, x, y, z));
     anchor.quaternion.setFromUnitVectors(up, dir.set(dx, dy, dz).normalize());
@@ -89,9 +90,9 @@ export function attachGrowth(f: Figure): Growth {
     joint.add(anchor);
     return { mesh, length, thick, seed, rate };
   });
-  const eyeJoint = ['head', 'head', 'torso', 'torso', 'torso', 'torso', 'torso'] as const;
+  const eyeJoint = ['head', 'head', 'chest', 'chest', 'torso', 'torso', 'torso'] as const;
   const eyes = EYES.map(([x, y, z, size], i) => {
-    const joint = f[eyeJoint[i]];
+    const joint = f[eyeJoint[i]] ?? f.torso;
     const g = new THREE.Group();
     g.position.copy(pin(joint, x, y, z));
     g.userData.blink = i * 0.37;
@@ -103,7 +104,7 @@ export function attachGrowth(f: Figure): Growth {
     return g;
   });
   const maw = new THREE.Group();
-  maw.position.copy(pin(f.torso, 0.01, 1.16, 0.155));
+  maw.position.copy(pin(f.torso, 0.01, 1.16, 0.207));
   maw.add(new THREE.Mesh(tint(new THREE.SphereGeometry(0.05, 7, 5).scale(1.35, 0.5, 0.4), PIT), mawMat));
   const upper = new THREE.Group();
   const lower = new THREE.Group();

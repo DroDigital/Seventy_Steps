@@ -32,6 +32,7 @@ export const LANTERN_SHAFT = {
 export const BEAM = {
   window: { sharp: 0.85 }, // a lit window pours outward from its glass and none behind its wall
   lamp: { sharp: 0.55 }, // a street lamp's glow hangs in a cone downward
+  ship: 0.1, // the share of a ship's lantern's glow the mist takes: she carries eight, and eight balls of light would drown her
 };
 
 /** The window's soft projection on receiving surfaces (render/windowSpill.ts, shaders/windowLight.ts). */

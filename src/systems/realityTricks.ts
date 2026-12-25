@@ -49,6 +49,7 @@ function decoy(g: Game, e: Entity, f: Fight): void {
 }
 
 const decoys: HookStep = (g, fights) => {
+  if (g.cutscene) return; // its arrival is its own: none stands beside it before it has come (2026-12-23, the Polyp Swarm: "there is nothing there to whistle")
   for (const [e, f] of fights) {
     if (--f.decoyIn > 0) continue;
     f.decoyIn = between(g, REALITY.decoyEvery);

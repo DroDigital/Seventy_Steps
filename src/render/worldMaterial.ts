@@ -32,6 +32,8 @@ export function comparisonMap(size: number): THREE.DepthTexture {
 export const blankMoonMap = comparisonMap(1);
 blankMoonMap.needsUpdate = true;
 
+const lanternPos = new THREE.Vector3();
+
 /** Shared by every world material (same uniform objects), so one update reaches them all. */
 export const worldUniforms = {
   uTime: { value: 0 },
@@ -58,7 +60,8 @@ export const worldUniforms = {
   uGlowPos: { value: new THREE.Vector3() },
   uGlowColor: { value: v3(ANOMALY.magenta).multiplyScalar(LIGHT.glowIntensity) },
   uGlowRange: { value: LIGHT.glowRange },
-  uLanternPos: { value: new THREE.Vector3() },
+  uLanternPos: { value: lanternPos },
+  uFlamePos: { value: lanternPos }, // 2026-12-23: the investigator's flame itself, by which he is lit (shaders/playerShade.ts); the lantern's own place where nothing says otherwise
   uLanternColor: { value: new THREE.Vector3() }, // black: off until a scene lights it (lantern.ts)
   uLanternRange: { value: LANTERN.range },
   uLanternDecay: { value: LANTERN.decay },
@@ -76,6 +79,7 @@ export const worldUniforms = {
   uMirrorPlane: { value: new THREE.Vector4(0, 1, 0, 0) },
   uMirrorOn: { value: 0 },
   uMirrorGain: { value: 3 }, // a dim room is dimmer still in a mirror, and a mirror that shows nothing reads as a hole: what it shows is lifted
+  uTwitch: { value: new THREE.Vector4() }, // the boughs that move with no wind: the yard's middle (x, z), its reach, how hard (shaders/twitch.ts, atm/boughs.ts; 0: none)
   uLampSlot: { value: Array.from({ length: LAMP_SLOTS }, () => -1) }, // the lamp shadow map each lamp has, or -1 (lampShadows.ts; round 35)
   uLSMap: { value: [null, null, null] as (THREE.Texture | null)[] },
   uLSView: { value: [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()] },
@@ -135,6 +139,9 @@ export const worldUniforms = {
   uBlasts: { value: Array.from({ length: BLAST.slots }, () => new THREE.Vector4(0, 0, -1e4, 0)) }, // round 116: the blasts' waves, x, z, when, how strong (render/blastWaves.ts, shaders/blast.ts)
   uTrample: { value: trample.texture }, // the field of laid-down stems (render/trample.ts)...
   uTrampleBox: { value: new THREE.Vector4(0, 0, 1, 0) }, // ...the cell at its centre, 1 / the cell's metres, the half-width in cells (0: none)
+  uEmber: { value: new THREE.Vector3() }, // the fire baked into the stones about it, as it burns now (shaders/emberLight.ts, render/yaddithGho/embers.ts)
+  uPit: { value: new THREE.Vector4() }, // and where it is, for the bodies about it
+  uPitLight: { value: new THREE.Vector2(1, 0) },
   uStep: { value: Array.from({ length: FOOT_RINGS.slots }, () => new THREE.Vector4(0, 0, -100, 0)) }, // x, z, the time a boot landed, its strength
   ...reliefUniforms, // 2026-12-20: every texture's relief, and whether it is on (render/reliefAtlas.ts)
   ...snowUniforms, // 2026-12-23: what is pressed into the snow, and the wind's drifts (render/snow.ts)
@@ -152,6 +159,7 @@ export interface WorldMaterialOptions {
   vertexColors?: boolean;
   figure?: boolean;
   character?: 'player' | 'creature'; // takes a fixed share of the lantern without N·L, so its values hold as it turns
+  faced?: boolean; // 2026-12-23: ...but is lit by the way it faces (the investigator and what he carries: shaders/playerShade.ts)
   vary?: number; // world-space tone variation, 0..1 (ground and walls), so repeats do not show
   bomb?: boolean; // organic textures never repeat: eight shifted, turned copies blended by the world's noise (shaders/world.ts sampleMap)
   patternOffset?: readonly [number, number]; // blend a second sample shifted along a material's pattern, in units of one texture repeat
@@ -176,6 +184,11 @@ export interface WorldMaterialOptions {
   surface?: 'glass' | 'liquid' | 'wax' | 'mirror'; // what the face is made of when not stone (shaders/surfaces.ts; round 79)
   finish?: 'metal' | 'wood' | 'polished'; // where a shared pattern stands in for another material
   neutralCloth?: boolean; // this use of the neutral cloth texture represents metal, wax, or other non-fabric
+  form?: boolean; // and of the bodiless plan: its ribbons, both faces, there by their veils (shaders/formRibbon.ts)
+  skinned?: boolean; // a creature's model (docs/CREATURE_MODELS.md): placed by its bones from the `uBones` texture, many drawn at once, each with a row of its own state (shaders/skin.ts)
+  baked?: boolean; // lit by fires baked into its corners, the `aGlow` attribute (shaders/emberLight.ts; 2026-12-22)
+  carving?: THREE.DataTexture; // a relief on its faces: a picture of heights over the whole of its UVs (0..1), and how deep it is cut, in its own texels
+  carvedBy?: number;
   gloss?: readonly [strength: number, power: number, own: number]; // 2026-12-12: its highlight (shaders/material.ts); by default its texture's, MATERIAL.gloss, and a metal's where `neutralCloth` says it is one
   proud?: number; // 2026-12-21: metres its faces stand out of what they are laid on, less a little: its form goes no deeper (render/displaceField.ts), or what lies behind would show through its joints
   grime?: readonly [streaks: number, moss: number]; // its weathering; by default its texture's, MATERIAL.grime, on what the realm's coat may lie on
@@ -294,7 +307,7 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
   // 2026-12-20: each slot's surface relief (render/reliefAtlas.ts): its layer, the slope a byte means and its form's depth, or -1 where it has none
   const reliefSlots = new Float32Array([-1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0]);
   const blades = o.sway && o.texture === 'grass'; // leaves and grass: a tint and no ground
-  if (solid && !o.tread && !o.wake && !blades && !o.gloss && !o.neutralCloth && finish !== 'polished' && finish !== 'metal') {
+  if (solid && !o.carving && !o.tread && !o.wake && !blades && !o.gloss && !o.neutralCloth && finish !== 'polished' && finish !== 'metal') { // (a carved face has the carving's relief)
     [o.texture, o.texture2, o.texture3, o.texture4, o.texture5].forEach((kind, i) => {
       const slot = kind && reliefSlot(kind, o.seed ?? 1, () => map(kind).image.data as Uint8Array);
       if (!slot) return;
@@ -313,7 +326,7 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
   // of itself, is pressed, placed by instance or is a body; what sways (2026-12-22: a tree's bark) goes with the wind as its flat face does
   const placed = !o.move && !o.figure && !o.character && !o.foliage && !o.tread && !o.instanced && !o.field;
   const stands = placed && !o.sway;
-  const near = (snow || reliefSlots.some((x, i) => i % 4 === 2 && x > 0)) && placed && !o.panes && !o.wake && !o.surface;
+  const near = (snow || reliefSlots.some((x, i) => i % 4 === 2 && x > 0)) && placed && !o.panes && !o.wake && !o.surface && !o.baked; // (a fire baked into a stone's corners is not told to the near field)
   const material = new THREE.ShaderMaterial({
     uniforms: {
       ...worldUniforms,
@@ -345,6 +358,8 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
       uEldritch: { value: o.eldritch ?? 0 },
       uBodyScale: { value: o.bodyScale ?? 1 },
       uGhost: { value: 0 },
+      ...(o.skinned && { uBones: { value: null as THREE.Texture | null }, uModelRim: { value: 0 }, uSmoke: { value: 0 }, uBreath: { value: new THREE.Vector3() }, uDeath: { value: -1 }, uFarRead: { value: new THREE.Vector4(1e4, 2e4, 0, 0) }, uFarMarks: { value: 0 }, uNightSky: { value: new THREE.Vector3() }, uNightMoon: { value: new THREE.Vector3() }, uFarGlow: { value: new THREE.Vector3() }, uSkinDual: { value: 1 }, uJoint: { value: [] as THREE.Vector4[] }, uGore: { value: new THREE.Color(0.42, 0.05, 0.05) } }),
+      ...(o.carving && { uCarving: { value: o.carving }, uCarvedBy: { value: o.carvedBy ?? 4 } }),
       uCoatOn: { value: Number(o.coat ?? coatable(o)) },
       uGlossVariation: { value: variation },
       uGloss: { value: new THREE.Vector3(...glossOf(o)) },
@@ -356,8 +371,8 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
     vertexShader: WORLD_VERT,
     fragmentShader: WORLD_FRAG,
     vertexColors: o.vertexColors ?? false,
-    side: o.foliage ? THREE.DoubleSide : THREE.FrontSide,
-    defines: { ...(o.figure && { FIGURE_SKIN: '' }), ...(o.vertexSnap === false && { NO_VERTEX_SNAP: '' }), ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.laid && { LAID_GROUND: '' }), ...(snow && { SNOW: '' }), ...(alone && { SNOW_ALONE: '' }), ...(o.sway && { SWAY: '' }), ...(o.move && { MOVE: '' }), ...(o.tread && { TREAD: '' }), ...(o.wake && { WAKE: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }), ...(near && { NEAR_CUT: '' }) },
+    side: o.foliage || o.form ? THREE.DoubleSide : THREE.FrontSide,
+    defines: { ...(o.baked && { BAKED_GLOW: '' }), ...(o.carving && { CARVED: '' }), ...(o.skinned && { CREATURE_MODEL: '' }), ...(o.form && { CREATURE_FORM: '' }), ...(o.figure && { FIGURE_SKIN: '' }), ...(o.faced && { FIGURE_LIT: '' }), ...(o.vertexSnap === false && { NO_VERTEX_SNAP: '' }), ...(o.foliage && { FOLIAGE: '' }), ...(o.panes && { PANES: '' }), ...(o.shore && { SHORE: '' }), ...(o.laid && { LAID_GROUND: '' }), ...(snow && { SNOW: '' }), ...(alone && { SNOW_ALONE: '' }), ...(o.sway && { SWAY: '' }), ...(o.move && { MOVE: '' }), ...(o.tread && { TREAD: '' }), ...(o.wake && { WAKE: '' }), ...(o.field && { NEAR_FIELD: o.field.toFixed(2) }), ...((o.instanced || o.field) && { WORLD_INSTANCED: '' }), ...(o.surface && { [`SURF_${o.surface.toUpperCase()}`]: '' }), ...(near && { NEAR_CUT: '' }) },
   });
   if (near) {
     material.userData.nearRelief = true;

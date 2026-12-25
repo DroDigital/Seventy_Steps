@@ -1,7 +1,7 @@
 /**
  * No horror's blow kills from full health (round 68, "make sure that bosses never one-hit kill"): `BOSS.blowMost` of the investigator's greatest
  * health is the most any one blow of a foe takes, whatever stacks on it (Nightmare, a mind Unmoored, a relic that costs, the scaling of levels
- * and a second journey). A horror's heaviest blow is 30% where it is met (tests/bossBlows.test.ts), so in the journey as it is made the cap
+ * and a second journey). A horror's heaviest blow is at most 40% where it is met (tests/bossBlows.test.ts; 30% before 2026-12-05), so in the journey as it is made the cap
  * is only a backstop; it is Nightmare and the journeys after the first that reach it.
  */
 import { describe, expect, it } from 'vitest';

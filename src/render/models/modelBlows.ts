@@ -1,0 +1,76 @@
+/**
+ * What a landed blow was, read from the simulation as it lands (docs/CREATURE_MODELS.md §11: "where a blow lands is found on the
+ * render side, by the blade's path"): the path its hit volume took through this tick (combat.ts `hitCentre`), or a shot's line,
+ * which way it went, and what made it: a blade's cut, a point's stab, a shot, fire, or a crushing blow (anything else). No
+ * state is added to the simulation: its events and its moves are only read.
+ */
+
+import type { Game } from '../../systems/components';
+import { moveDef } from '../../systems/actions';
+import { hitCentre } from '../../systems/combat';
+import type { Entity } from '../../core/ecs';
+import { isPilot } from '../../systems/seats';
+
+export type BlowKind = 'cut' | 'crush' | 'stab' | 'shot' | 'burn';
+export const BLOW_CODE: Readonly<Record<BlowKind, number>> = { cut: 0, crush: 1, stab: 2, shot: 2, burn: 3 }; // (shaders/skin.ts: a stab and a shot leave the same small hole)
+
+export interface Blow {
+  kind: BlowKind;
+  points: number[]; // x, y, z of each point of its path through the body's space, in the world
+  dx: number; dy: number; dz: number; // the way it went, a unit vector
+  ax: number; az: number; // which way, from the body, it came from (level, a unit vector): the side a wound is on
+  heavy: boolean;
+  cuts: boolean; // a blade that may part what it crosses (the investigator's, as render/gore.ts has it)
+  kill: boolean;
+  weight: number; // 0..1 by the damage done
+}
+
+type V = { x: number; y: number; z: number };
+const unit = (x: number, y: number, z: number): [number, number, number] => {
+  const l = Math.hypot(x, y, z);
+  return l > 1e-6 ? [x / l, y / l, z / l] : [0, 0, 1];
+};
+
+/** Watches shots (their Hit follows them in the same tick) and says what each landed blow was. */
+export function createBlowReader(g: Game): { read(attacker: Entity, target: Entity, outcome: string, damage: number): Blow | null } {
+  const shots = new Map<Entity, { from: V; to: V; frame: number }>();
+  let frame = 0;
+  g.events.on('Shot', (e) => { if (e.target !== null) shots.set(e.target, { from: e.from, to: e.to, frame }); });
+  return {
+    read(attacker, target, outcome, damage) {
+      frame++;
+      const c = g.ecs.c;
+      const [at, tt, body] = [c.transform.get(attacker), c.transform.get(target), c.body.get(target)];
+      if (!tt || !body) return null;
+      const mid = { x: tt.pos.x, y: tt.pos.y + body.aimHeight, z: tt.pos.z };
+      const toward = (x: number, z: number): { ax: number; az: number } => { const [ux, , uz] = unit(x - tt.pos.x, 0, z - tt.pos.z); return { ax: ux, az: uz }; };
+      const base = { heavy: false, cuts: false, kill: outcome === 'kill', weight: Math.min(1, damage / 60), ...(at ? toward(at.pos.x, at.pos.z) : { ax: 0, az: 1 }) };
+      const shot = shots.get(target);
+      if (shot && frame - shot.frame <= 2) { // the round's line, where it passes the body
+        shots.delete(target);
+        const [dx, dy, dz] = unit(shot.to.x - shot.from.x, shot.to.y - shot.from.y, shot.to.z - shot.from.z);
+        const t = (mid.x - shot.from.x) * dx + (mid.y - shot.from.y) * dy + (mid.z - shot.from.z) * dz;
+        return { ...base, ...toward(shot.from.x, shot.from.z), kind: 'shot', points: [shot.from.x + dx * t, shot.from.y + dy * t, shot.from.z + dz * t], dx, dy, dz };
+      }
+      const actor = c.actor.get(attacker);
+      const def = actor ? moveDef(actor) : undefined;
+      if (!at || !actor || !def?.hit) { // a bolt, a pool, a trap: from where it came, at the body's middle
+        const [dx, dy, dz] = at ? unit(tt.pos.x - at.pos.x, 0, tt.pos.z - at.pos.z) : [0, -1, 0];
+        return { ...base, kind: 'crush', points: [mid.x - dx * body.radius, mid.y, mid.z - dz * body.radius], dx, dy, dz };
+      }
+      const [w0, w1] = def.hit.window;
+      const share = (f: number): number => Math.min(1, Math.max(0, (f - w0) / Math.max(1, w1 - w0)));
+      const [a, b] = [hitCentre(at.pos, at.yaw, def.hit, share(actor.frame - 1)), hitCentre(at.pos, at.yaw, def.hit, share(actor.frame + 1))];
+      const swept = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) > 0.05;
+      const [dx, dy, dz] = swept ? unit(b.x - a.x, b.y - a.y, b.z - a.z) : unit(tt.pos.x - at.pos.x, 0, tt.pos.z - at.pos.z);
+      const player = attacker === g.player.id;
+      const kind: BlowKind = def.hit.thrust ? 'stab' : isPilot(g, attacker) ? 'cut' : 'crush'; // (a companion's blade cuts as the investigator's does; only the investigator's parts a body, as render/gore.ts has it)
+      return {
+        ...base, kind, dx, dy, dz,
+        points: [a.x, a.y, a.z, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2, b.x, b.y, b.z],
+        heavy: (actor.move ?? '').startsWith('heavy') || def.hit.poise >= 30,
+        cuts: player && !def.hit.thrust,
+      };
+    },
+  };
+}

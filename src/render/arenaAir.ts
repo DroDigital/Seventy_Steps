@@ -18,7 +18,7 @@ const CLEAR = 7; // metres about the lens within which none is born: a wisp of m
 type Made = (rnd: () => number, s: AirSpec) => Omit<ParticleSpec, 'x' | 'y' | 'z'> & { lift: number };
 
 /** One particle of each kind: its flight and shape; `lift` the height it is born at above the ground. */
-const KINDS: Record<AirSpec['kind'], Made> = {
+export const KINDS: Record<AirSpec['kind'], Made> = {
   ash: (r, s) => ({ lift: 3 + r() * 4, vx: (r() - 0.5) * 0.6, vy: -(0.1 + r() * 0.2), vz: (r() - 0.5) * 0.6, life: 7 + r() * 5, size: (s.size ?? 0.07) * (0.7 + r() * 0.8), color: s.color, alpha: 0.55, drag: 0.4, shape: 'shard', spin: (r() - 0.5) * 2 }),
   ember: (r, s) => ({ lift: r() * 1.5, vx: (r() - 0.5) * 0.5, vy: 0.5 + r() * 0.9, vz: (r() - 0.5) * 0.5, life: 3 + r() * 3, size: (s.size ?? 0.08) * (0.6 + r() * 0.8), color: s.color, colorEnd: [0.25, 0.04, 0.02], alpha: 0.95, glow: true, drag: 0.3, shape: 'spark' }),
   spore: (r, s) => ({ lift: 0.3 + r() * 3.5, vx: (r() - 0.5) * 0.3, vy: 0.05 + r() * 0.25, vz: (r() - 0.5) * 0.3, life: 6 + r() * 5, size: (s.size ?? 0.16) * (0.6 + r() * 0.8), color: s.color, alpha: 0.7, glow: s.glow ?? true, drag: 0.5, hold: 0.4, shape: 'wisp' }),

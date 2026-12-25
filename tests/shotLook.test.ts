@@ -10,7 +10,7 @@ import { FLIGHT, SHAPES } from '../src/render/shotShapes';
 const greenOrb = (id: string): boolean => {
   const look = shotLook(id);
   const c = look.color;
-  return look.form === 'orb' && c[1] > 0.75 && c[1] > c[0] + 0.3 && c[0] < 0.4;
+  return (look.form as string) === 'orb' && c[1] > 0.75 && c[1] > c[0] + 0.3 && c[0] < 0.4;
 };
 
 /** Every attack a creature can choose, in its list or in any phase of its script. */
@@ -27,8 +27,7 @@ describe('shot looks', () => {
     expect(ENTITIES.filter((e) => greenOrb(e.id)).map((e) => e.id)).toEqual([]);
     expect(shotLook('yog_sothoth').form).toBe('globes');
     expect(shotLook('yog_sothoth').color).toEqual(ANOMALY.green);
-    expect(shotLook('colour_out_of_space').form).toBe('orb');
-    expect(shotLook('colour_out_of_space').color[0]).toBeGreaterThan(shotLook('colour_out_of_space').color[1]);
+    expect(SHOTS.colour_out_of_space, 'the Colour throws nothing (2026-12-06: its globules cut, the seed is no shot)').toBeUndefined();
     expect(shotLook('mi_go').color).not.toEqual(ANOMALY.green);
     expect(shotLook('yithian').color).not.toEqual(ANOMALY.green);
   });
@@ -49,17 +48,28 @@ describe('shot looks', () => {
       byForm.set(f, [...(byForm.get(f) ?? []), e.id]);
     }
     const shared = [...byForm.values()].filter((ids) => ids.length > 1);
-    expect(shared).toEqual([['yithian', 'yithian_archivist']]);
+    expect(shared.map((ids) => [...ids].sort())).toEqual([['deep_one', 'mother_hydra'], ['man_of_leng', 'moon_beast', 'pickman'], ['being_of_ib', 'nasht_kaman_thah']]); // (2026-12-24, Phase 21d: the archivist throws no weapon of the Yithians' any more, but a glint off his mirror; Phase 21c: a tongue of flame is a tongue of flame, off a golden platter of Ib or out of the pillar in the cavern, each in its own fire's colour; Phase 21b: Pickman throws one of the moon-beasts' javelins, taken from them; 2026-12-07: the Deep One spits its Mother's gout, its kin; 2026-12-21: the Men of Leng serve the moon-beasts, and the javelin is theirs)
   });
 
   it('throws a glob when a creature with no shot of its own spits, and a shard when it casts; spit is spit', () => {
     expect(shotLook('cthulhu_cultist').form).toBe('shard');
     expect(shotLook('cthulhu_cultist', true).form).toBe('glob');
-    expect(shotLook('deep_one').form).toBe('glob'); // (the sea's and the ichor's bodies are wet)
+    expect(shotLook('deep_one').form).toBe('gout'); // (2026-12-07: its gout of sea-water, as its Mother's)
     expect(shotLook('serpent_man').form).toBe('fang');
     expect(shotLook('serpent_man', true).form).toBe('venom');
-    expect(shotLook('dhole', true).form).toBe('grub');
+    expect(shotLook('dhole', true).form).toBe('slime');
+    expect(shotLook('gnorri').form).toBe('meander'); // (2026-12-21, Phase 16b: a stone of its labyrinth, and its brine)
+    expect(shotLook('gnorri', true).form).toBe('bubbles');
+    expect(shotLook('venusian_man_lizard').form).toBe('blowdart'); // (2026-12-22, Phase 18a: its poison dart, and a thread of the cubes' lightning)
+    expect(shotLook('yekubian').form).toBe('spark');
     expect(shotLook(undefined).form).toBe('shard');
+  });
+
+  it("looses Zkauba's signs in turn: the ones cut in his key, no two in a row the same (2026-12-23)", () => {
+    const forms = [0, 1, 2, 3, 4, 5].map((n) => shotLook('zkauba', false, 'zkauba_fan', n).form);
+    expect(new Set(forms).size).toBe(3);
+    for (let i = 1; i < forms.length; i++) expect(forms[i]).not.toBe(forms[i - 1]);
+    expect(shotLook('hastur', false, null, 5).form, 'who has one shape keeps it').toBe(shotLook('hastur').form);
   });
 
   it('has no cone left among the shots', () => {
@@ -90,7 +100,7 @@ describe('shot bodies', () => {
       expect(seen.get(key), `${form} is another form`).toBeUndefined();
       seen.set(key, form);
       const flight = FLIGHT[form];
-      expect(flight.size).toBeGreaterThan(1);
+      expect((Math.max(size.x, size.y, size.z) * flight.size) / 2, `${form}: drawn at least as long as the sphere it strikes with is wide`).toBeGreaterThan(1);
       expect(flight.rate).toBeGreaterThanOrEqual(0);
     }
   });
@@ -114,5 +124,13 @@ describe('shot bodies', () => {
       expect(box.max.z - box.min.z, form).toBeGreaterThan(0.3);
       expect(box.max.z, form).toBeGreaterThan(0);
     }
+  });
+
+  it("draws a blow's own shot by the move it was loosed in: Orne's fan his salts, Hutchinson's lights each their own colour (2026-12-07)", () => {
+    expect(shotLook('simon_orne').form).toBe('urn');
+    expect(shotLook('simon_orne', false, 'orne_fan').form).toBe('salts');
+    const hues = ['hutchinson_bolt', 'hutchinson_bolt_2', 'hutchinson_fan'].map((m) => shotLook('edward_hutchinson', false, m).color.join());
+    expect(new Set(hues).size).toBe(3);
+    expect(hues).not.toContain(shotLook('edward_hutchinson').color.join());
   });
 });

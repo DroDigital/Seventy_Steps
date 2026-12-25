@@ -27,6 +27,13 @@ function otherGods() {
   return { g, player, boss, stamina, hits };
 }
 
+/** The tremor's first foot alone (2026-12-23: a second comes down after it, `othergods_tremor_2`, with a ring of its own). */
+function firstFoot({ g, boss }: { g: Game; boss: number }): void {
+  const actor = g.ecs.c.actor.get(boss)!;
+  actor.moves = { ...actor.moves, othergods_tremor: { ...actor.moves.othergods_tremor, then: undefined } };
+  startMove(actor, 'othergods_tremor');
+}
+
 function until(g: Game, done: () => boolean, input: InputFrame = guard, max = 300): void {
   for (let n = 0; n < max && !done(); n++) stepGame(g, input);
   expect(done()).toBe(true);
@@ -37,7 +44,7 @@ describe('stamina against the Other Gods', () => {
     const { g, player, boss, stamina, hits } = otherGods();
     expect(g.player.levels.endurance).toBe(0);
     expect(stamina.max).toBe(100);
-    startMove(g.ecs.c.actor.get(boss)!, 'othergods_tremor');
+    firstFoot({ g, boss });
     until(g, () => hits.length > 0);
 
     expect(hits[0]).toMatchObject({ outcome: 'blocked', damage: 0, stamina: 60.5 });
@@ -67,8 +74,8 @@ describe('stamina against the Other Gods', () => {
   it('breaks a low-stamina guard and only absorbs the funded share of the wave', () => {
     const { g, player, boss, stamina, hits } = otherGods();
     stamina.value = 20;
-    stamina.delay = STAMINA.regenDelay;
-    startMove(g.ecs.c.actor.get(boss)!, 'othergods_tremor');
+    stamina.delay = STAMINA.regenDelay * 4; // (none comes back while the foot is lifted)
+    firstFoot({ g, boss });
     until(g, () => hits.length > 0);
 
     const wave = g.ecs.c.actor.get(boss)!.moves.othergods_tremor.wave!;
@@ -77,6 +84,19 @@ describe('stamina against the Other Gods', () => {
     expect(hits[0].damage).toBeCloseTo(overflow, 6);
     expect(g.ecs.c.actor.get(player)!.move).toBe('guardBreak');
     expect(g.ecs.c.health.get(player)!.hp).toBeCloseTo(PLAYER.hp - overflow, 6);
+  });
+
+  it('lets a full bar guard both rings of the tremor, each billed once, and leaves less than a roll and a blow', () => {
+    const { g, player, boss, stamina, hits } = otherGods();
+    startMove(g.ecs.c.actor.get(boss)!, 'othergods_tremor');
+    until(g, () => hits.length > 1);
+    expect(hits.map((h) => h.outcome)).toEqual(['blocked', 'blocked']);
+    until(g, () => g.ecs.c.wave.size === 0);
+    expect(hits).toHaveLength(2); // two feet, two rings, two costs
+    expect(hits[1].stamina).toBeGreaterThan(0);
+    expect(hits[1].stamina).toBeLessThan(PLAYER_MOVES.roll.stamina + PLAYER_MOVES.light1.stamina! + 1); // (so rolling them, as the lesson says, is the better answer; 0.7 over since the second foot takes its weight's time to come down, 2026-12-24: for the rebalance)
+    expect(g.ecs.c.health.get(player)!.hp).toBe(PLAYER.hp);
+    expect(stamina.value).toBeGreaterThan(0);
   });
 
   it('keeps a heavy slam costly and breaks a guard that takes repeated slams', () => {

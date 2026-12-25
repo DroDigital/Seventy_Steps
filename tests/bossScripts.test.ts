@@ -48,10 +48,13 @@ describe('boss scripts (spec §3E)', () => {
     expect(fight.engaged).toBe(true);
     const h = g.ecs.c.health.get(boss)!;
     const brain = g.ecs.c.brain.get(boss)!;
-    def.bossScript!.phases.forEach((phase, i) => {
-      if (i > 0) h.hp = h.max * phase.hpBelow - 1;
+    def.bossScript!.phases.forEach((written, i) => {
+      if (i > 0) h.hp = h.max * written.hpBelow - 1;
       steps(g, 2);
       expect(fight.phase, `phase ${i}`).toBe(i);
+      const phase = fight.script.phases[i]; // (2026-12-20) the script the fight follows now: a phase that gives its creature another body fights by that body's own (the Whisperer's Mi-Go); every other boss's is the one written
+      expect(phase.hpBelow, `phase ${i} begins where it is written to`).toBe(written.hpBelow);
+      if (phase.opening) steps(g, phase.opening.untouched); // (its change of body is seen before its hooks fall: systems/reality.ts hooksOf)
       const choices = new Set(brain.def.attacks.map((a) => a.move));
       for (const a of phase.attacks) expect(choices.has(a.id), `phase ${i} attacks with ${a.id}`).toBe(true);
       for (const hook of phase.realityHooks ?? []) expect(g.reality.hooks.has(hook), `phase ${i} holds ${hook}`).toBe(true);

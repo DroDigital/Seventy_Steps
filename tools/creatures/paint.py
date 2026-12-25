@@ -14,6 +14,7 @@ import os
 
 import numpy as np
 from PIL import Image
+from scipy.ndimage import distance_transform_edt
 
 import preview
 from paint_surface import Surface  # (the page's texels on the body)
@@ -200,22 +201,47 @@ def pad_islands(rgb, glow, mask, rounds=6):
     return rgb, glow
 
 
-def to_palette(rgb, glow, colours=128):
-    """The page as a palette and indices: the lit texels keep entries of their own (their alpha: how far they are lit of themselves)."""
+APART = 16  # entries of the palette that the parts set apart have to themselves
+
+
+def to_palette(rgb, glow, colours=128, apart=None, faint=None):
+    """The page as a palette and indices: the lit texels keep entries of their own (their alpha: how far they are lit of themselves), and
+    so do those set `apart`. Where the module says how strong its fainter lights are at most (`FAINT`), those and the stronger are cut by
+    themselves: Hastur's pale face and the light in his mantle, which cut as one went grey with it."""
     img = np.clip(rgb * 255, 0, 255).astype(np.uint8)
     lit = glow > 0.02
     q = Image.fromarray(img).quantize(colours - 16, method=Image.MEDIANCUT, dither=Image.NONE)
     pal = np.array(q.getpalette()[:(colours - 16) * 3], np.uint8).reshape(-1, 3)
     idx = np.array(q)
     palette = [(*c, 0) for c in pal]
-    if lit.any():
-        lq = Image.fromarray(img[lit].reshape(1, -1, 3)).quantize(8, method=Image.MEDIANCUT, dither=Image.NONE)
+    for some in ([lit] if faint is None else [lit & (glow <= faint), lit & (glow > faint)]):
+        if not some.any():
+            continue
+        lq = Image.fromarray(img[some].reshape(1, -1, 3)).quantize(8, method=Image.MEDIANCUT, dither=Image.NONE)
         lpal = np.array(lq.getpalette(), np.uint8).reshape(-1, 3)
         lidx = np.array(lq).ravel()
         base = len(palette)
-        palette += [(*lpal[k], int(np.clip(glow[lit][lidx == k].mean() * 255, 0, 255)) if (lidx == k).any() else 0) for k in range(int(lidx.max()) + 1)]  # (an entry the cut left empty: unlit)
-        idx[lit] = base + lidx
+        palette += [(*lpal[k], int(np.clip(glow[some][lidx == k].mean() * 255, 0, 255)) if (lidx == k).any() else 0) for k in range(int(lidx.max()) + 1)]  # (an entry the cut left empty: unlit)
+        idx[some] = base + lidx
+    if apart is not None and (apart & ~lit).any():
+        here = apart & ~lit
+        aq = Image.fromarray(img[here].reshape(1, -1, 3)).quantize(APART, method=Image.MEDIANCUT, dither=Image.NONE)
+        apal, aidx = np.array(aq.getpalette(), np.uint8).reshape(-1, 3), np.array(aq).ravel()
+        idx[here] = len(palette) + aidx.astype(int)
+        palette += [(*c, 0) for c in apal[:int(aidx.max()) + 1]]
     return np.array(palette, np.uint8), idx.astype(np.uint8)
+
+
+def set_apart(surf, mod, sk):
+    """The texels of the parts a module sets apart (`APART`, their names), and the margin grown about them: a small part of another colour
+    than all the rest, for which the cut of a whole page leaves no entry (2026-12-22: the High Priest's bared paw, three parts in a hundred
+    of a page of yellow silk, went yellow with it). None where it names none."""
+    names = getattr(mod, 'APART', ())
+    if not names:
+        return None
+    of = np.isin(surf.bone, [sk.index(b) for name in names for b in mod.PARTS[name]]) & surf.mask
+    near = distance_transform_edt(~surf.mask, return_distances=False, return_indices=True)
+    return of[tuple(near)]
 
 
 def matter(lod, pal, idx):
@@ -246,10 +272,11 @@ def pages(mod, sk, lods, work, redo=False):
     print(f"  page: {st['texels_per_metre']:.0f} texels to the metre, {st['used'] * 100:.0f}% used, a triangle's density {st['least']:.2f} to {st['most']:.2f} of the median, the worst pull {st['worst_pull']:.2f}", flush=True)
     kit = Kit(mod.ID, surf)
     out, keep = [], {}
+    apart = set_apart(surf, mod, sk)
     for skin in skins:
         rgb, glow = painter.paint(surf, kit, skin, mod, sk)
         rgb, glow = pad_islands(rgb, glow, surf.mask)
-        pal, idx = to_palette(rgb, glow)
+        pal, idx = to_palette(rgb, glow, apart=apart, faint=getattr(mod, 'FAINT', None))
         Image.fromarray(np.clip(rgb * 255, 0, 255).astype(np.uint8)).save(os.path.join(work, f'page_{skin}.png'))
         out.append((skin, pal, idx))
         keep[f'{skin}_pal'], keep[f'{skin}_idx'] = pal, idx

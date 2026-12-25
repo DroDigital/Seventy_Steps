@@ -136,20 +136,20 @@ describe('sanity drains', () => {
     g.ecs.c.brain.delete(priest);
     g.ecs.c.dread.get(priest)!.aura = 0;
     g.mind.seen.add('dagon_priest'); // no first-sight shock
-    const roar = g.ecs.c.actor.get(priest)!.moves.roar.sanity!;
+    const roar = g.ecs.c.actor.get(priest)!.moves.order_chant.sanity!; // (its own: the Order's howling, 2026-12-07)
     place(g, priest, -8, -2, 0);
     place(g, g.player.id, -8, 4, Math.PI); // the pillar at (-8, 1) stands between them
-    startMove(g.ecs.c.actor.get(priest)!, 'roar');
-    steps(g, 60);
+    startMove(g.ecs.c.actor.get(priest)!, 'order_chant');
+    steps(g, 120); // (the chant howls from frame 46 to 76, at its own pace)
     const muffled = 100 - roar.amount * blowWeight('lesser') * SANITY.muffled;
     expect(g.mind.sanity).toBeCloseTo(muffled, 5);
     place(g, g.player.id, -4, -2, -Math.PI / 2); // in the open
-    startMove(g.ecs.c.actor.get(priest)!, 'roar');
-    steps(g, 60);
+    startMove(g.ecs.c.actor.get(priest)!, 'order_chant');
+    steps(g, 120); // (the chant howls from frame 46 to 76, at its own pace)
     expect(g.mind.sanity).toBeCloseTo(muffled - roar.amount * blowWeight('lesser'), 5);
     place(g, g.player.id, -8, -2 + roar.range + 1, Math.PI);
-    startMove(g.ecs.c.actor.get(priest)!, 'roar');
-    steps(g, 60);
+    startMove(g.ecs.c.actor.get(priest)!, 'order_chant');
+    steps(g, 120); // (the chant howls from frame 46 to 76, at its own pace)
     expect(g.mind.sanity).toBeCloseTo(muffled - roar.amount * blowWeight('lesser'), 5);
   });
 
@@ -160,15 +160,15 @@ describe('sanity drains', () => {
     g.ecs.c.brain.delete(gazer);
     g.ecs.c.dread.get(gazer)!.aura = 0;
     g.mind.seen.add('yekubian'); // no first-sight shock
-    const gaze = g.ecs.c.actor.get(gazer)!.moves.gaze.sanity!;
+    const gaze = g.ecs.c.actor.get(gazer)!.moves.yekub_mirror.sanity!; // (its own gaze since 2026-12-22, Phase 18a)
     expect(gaze.sight).toBe(true);
     place(g, gazer, -8, -2, 0);
     place(g, g.player.id, -8, 4, Math.PI);
-    startMove(g.ecs.c.actor.get(gazer)!, 'gaze');
+    startMove(g.ecs.c.actor.get(gazer)!, 'yekub_mirror');
     steps(g, 80);
     expect(g.mind.sanity).toBe(100);
     place(g, g.player.id, -4, 4, Math.PI);
-    startMove(g.ecs.c.actor.get(gazer)!, 'gaze');
+    startMove(g.ecs.c.actor.get(gazer)!, 'yekub_mirror');
     steps(g, 80);
     expect(g.mind.sanity).toBeCloseTo(100 - gaze.amount * blowWeight('greater'), 5);
   });

@@ -48,6 +48,10 @@ const CAR_COLORS = {
 export const HALO_HEAD: Rgb = [1.0, 0.86, 0.56];
 export const HALO_TAIL: Rgb = [1.0, 0.14, 0.1];
 
+/** The steering wheel, square on its column: its middle in the car's frame and (`at`) in the driver's seat's, how far from upright it leans, and its rim. */
+const [WHEEL_AT, SEAT_AT] = [[0.26, 1.4, 0.28], [0.26, 0.64, -0.18]] as const;
+export const STEERING = { tilt: 1.01, rim: 0.205, at: WHEEL_AT.map((v, i) => v - SEAT_AT[i]) } as const;
+
 export interface AutomobileArt {
   body: THREE.Group;
   wheels: CoachWheel[];
@@ -749,7 +753,7 @@ export function automobileArt(b: MountBuilder, root: THREE.Group): AutomobileArt
     // Twin brass spark & throttle quadrant levers just beneath the steering wheel
     rod([0.26, 1.35, 0.31], [0.4, 1.38, 0.29], 0.009, CAR_COLORS.brass),
     rod([0.26, 1.35, 0.31], [0.12, 1.38, 0.29], 0.009, CAR_COLORS.brass),
-    tint(new THREE.TorusGeometry(0.09, 0.009, 4, 12, Math.PI).rotateX(-0.6).translate(0.26, 1.36, 0.3), CAR_COLORS.brassDark),
+    tint(new THREE.TorusGeometry(0.09, 0.009, 4, 12, Math.PI).rotateX(STEERING.tilt).translate(0.26, 1.36, 0.3), CAR_COLORS.brassDark),
   );
 
   b.add(body, coachwork);
@@ -908,11 +912,11 @@ export function automobileArt(b: MountBuilder, root: THREE.Group): AutomobileArt
   b.add(canopy, canopyGeos);
 
   // ---- 11. Left-Hand Drive 4-Spoke Mahogany & Brass Steering Wheel ----
-  const steering = group(body, 0.26, 1.4, 0.28);
+  const steering = group(body, ...WHEEL_AT);
   steering.name = 'automobile-steering-wheel';
-  steering.rotation.x = -0.6;
+  steering.rotation.x = STEERING.tilt;
   const wheelGeos: THREE.BufferGeometry[] = [
-    tint(new THREE.TorusGeometry(0.205, 0.02, 6, 18), CAR_COLORS.mahogany),
+    tint(new THREE.TorusGeometry(STEERING.rim, 0.016, 8, 28), CAR_COLORS.mahogany),
     tint(new THREE.CylinderGeometry(0.036, 0.036, 0.045, 8).rotateX(Math.PI / 2), CAR_COLORS.brass),
     tint(new THREE.SphereGeometry(0.024, 6, 4).translate(0, 0, -0.024), CAR_COLORS.brassHi),
   ];
@@ -954,7 +958,7 @@ export function automobileArt(b: MountBuilder, root: THREE.Group): AutomobileArt
   const worldPt = new THREE.Vector3();
 
   // Left-hand-drive rider seat feet origin (aligned cleanly behind steering wheel on front tufted bench)
-  const seat = group(body, 0.26, 0.64, -0.18);
+  const seat = group(body, ...SEAT_AT);
   seat.name = 'rider-seat-feet-origin';
 
   return {

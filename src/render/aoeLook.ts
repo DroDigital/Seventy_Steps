@@ -41,8 +41,8 @@ export const AOE_SKIN: readonly AoeSkin[] = [
 ];
 
 const ASSIGN: Readonly<Record<string, AoeMotif>> = {
-  cthulhu: 'tide', father_dagon: 'tide', bokrug: 'tide', martins_beach_horror: 'tide',
-  mother_hydra: 'root', shub_niggurath: 'root', wilbur_whateley: 'root', shunned_house_entity: 'root',
+  cthulhu: 'tide', father_dagon: 'tide', mother_hydra: 'tide', bokrug: 'tide', martins_beach_horror: 'tide',
+  shub_niggurath: 'root', wilbur_whateley: 'root', shunned_house_entity: 'root',
   hastur: 'glyph', black_man: 'glyph', simon_orne: 'glyph', high_priest: 'glyph', umr_at_tawil: 'glyph', zkauba: 'glyph',
   tsathoggua: 'stain', yeb: 'stain', shoggoth: 'stain', ephraim_waite: 'stain', the_hound: 'stain', lilith: 'stain',
   ghatanothoa: 'eye', haunter_of_the_dark: 'eye', zann_window_thing: 'eye', hypnos: 'eye', other_gods: 'eye', nyarlathotep: 'eye',

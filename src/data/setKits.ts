@@ -37,6 +37,9 @@ const OLD_KITS: Readonly<Record<string, SetKit>> = {
   bookcase_low: { w: 0.65, d: 0.26, h: 1.1 },
   bookshelf: { w: 0.9, d: 0.16, h: 0.4, walk: true }, // on a wall, high: no collider
   bookpile: { w: 0.55, d: 0.45, h: 0.28, walk: true }, // (2026-12-22: as high as its books lie, four at most on one another: given 40 cm, it was sunk to the ankle and its lowest books lay under the floor)
+  petrified: { w: 0.35, d: 0.35, h: 1.1, round: true }, // 2026-12-22: one of those Ghatanothoa has looked at, in the hall he did it in (render/yaddithGho/petrified.ts)
+  tyog: { w: 0.4, d: 0.4, h: 1.15, round: true }, // and T'yog, the scroll still in his arms
+  trapdoor: { w: 2.6, d: 1.3, h: 5 }, // the crypt's trap-door, thrown up and leaning where it fell: its carved face toward the way it faces
 };
 
 /** Every built piece's size: the older ones above and the lore pass's (2026-12-12; data/lore/kits*.ts). */

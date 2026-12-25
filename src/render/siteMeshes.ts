@@ -65,6 +65,8 @@ import type { KitTexture } from '../data/kits';
 import { isTread, SITE_SEED, siteOrigin } from './siteMaterials';
 import { trueUv } from './trueUv';
 export type { Group } from './siteMaterials';
+import { aboutCrypt, cryptOf, isCrypts } from './yaddithGho/crypt';
+import { cryptMeshes } from './yaddithGho/cryptMeshes';
 
 const STONE: Rgb = [0.9, 0.9, 0.88];
 const WOOD: Rgb = [0.75, 0.7, 0.62];
@@ -417,7 +419,9 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[], lost?: Stain[]):
   const add = (t: Group, geo: THREE.BufferGeometry): void => void (groups.get(t)?.push(geo) ?? groups.set(t, [geo]));
   const at: Origin = siteOrigin(d.layout.origin); // on the texture's grid, so the bricks keep their places
   const skyward = (x: number, z: number): boolean => { const r = roomAt(d.layout, x, z); return !!r && kitOfRoom(d.layout, r).roof === 'open'; };
-  const seen = roofsShort(shiedFrom(drawn(d.parts)), skyward); // the walls' overlapping ends are cut back for rendering, no floor's edge lies in a wall's face, and no roof's in the hill's
+  const crypt = __DEMO__ ? undefined : cryptOf(d.layout); // (2026-12-22: Ghatanothoa's hall is drawn by its own hand, render/yaddithGho/)
+  const whole = roofsShort(shiedFrom(drawn(d.parts)), skyward); // the walls' overlapping ends are cut back for rendering, no floor's edge lies in a wall's face, and no roof's in the hill's
+  const seen = crypt ? aboutCrypt(crypt, whole) : whole;
   const ruins = ruinsOf(d.layout, d.parts);
   const kits = d.layout.rooms.map((r) => kitOfRoom(d.layout, r));
   const lays = d.layout.rooms.map((r, i) => inlayLay(d.parts.filter((q) => q.room === i), kits[i].floor, at, r)); // (2026-12-20: each room's inlays laid on its floor's joints)
@@ -439,9 +443,9 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[], lost?: Stain[]):
     const { part, index } = seen[k];
     const room = d.layout.rooms[part.room];
     const kit = kitOfRoom(d.layout, room); // each room its own kit (round 13)
-    const ctx: Ctx = { ...wallContext(d.layout, hung[k].part, solids, kindles), stains, stock: nicheStock(roomKitId(d.layout.def.id, { kit: room.def.kit, sunk: floorRange(room)[0] < d.layout.base - 1.5 })), niched, lay: lays[part.room] };
+    const ctx: Ctx = { ...wallContext(d.layout, hung[index].part, solids, kindles), stains, stock: nicheStock(roomKitId(d.layout.def.id, { kit: room.def.kit, sunk: floorRange(room)[0] < d.layout.base - 1.5 })), niched, lay: lays[part.room] };
     const shade = part.look === 'wall' ? colour(kit) : roomShade(colour(kit), d.layout.def.id, part.room); // (2026-11-27: each room's floor, roof and pillars its own shade of its stone, and its walls their own dressing; a wall keeps the kit's: two rooms' walls meet flush at a corner, and two shades there flickered)
-    for (const { kind, geo: made, light } of partGeometry(part, shade, kit, at, ctx, placed, walls, part.shape === 'cyl' ? pillarFormOf(d.layout, room) : 'round', room, motifs[part.room], hung[k].part)) {
+    for (const { kind, geo: made, light } of partGeometry(part, shade, kit, at, ctx, placed, walls, part.shape === 'cyl' ? pillarFormOf(d.layout, room) : 'round', room, motifs[part.room], hung[index].part)) {
       const geo = made && kind !== 'wall' && part.look === 'wall' ? endAtRuins(made, ruins) : made;
       if (geo) {
         geo.userData.part = index; // which of the dungeon's parts it is (the depth audit names its finds by it)
@@ -456,6 +460,7 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[], lost?: Stain[]):
   }
   const floorOf = (r: RoomLayout): Rgb => scaleRgb(roomShade(colour(kits[r.index]), d.layout.def.id, r.index), 0.9);
   for (const o of d.layout.doors) { // (2026-12-22: where two rooms' floors meet, a sill: doorSills.ts)
+    if (crypt && (o.a === crypt || o.b === crypt)) continue; // (its own, in the thickness of its wall: yaddithGho/doorway.ts)
     const [n, off] = [DIRS[o.side], 0.25];
     const tops = [-1, 1].map((s) => floorTop(d.parts, o.x + n.x * s * off, o.z + n.z * s * off, o.level) - o.level) as [number, number];
     for (const s of doorSill(o, [kits[o.a.index], o.b && kits[o.b.index]], [floorOf(o.a), o.b && floorOf(o.b)], tops, at)) {
@@ -529,7 +534,10 @@ export function* dungeonJob(d: Dungeon, done: (meshes: THREE.Mesh[], lights: Lig
     const cover = yield* hillCover(d, region);
     yield* propJob(d.outside, region, (m, l) => void (built.push(...m), lights.push(...l)), cover); // and what grows and lies on it
   }
-  if (d.decor.length && region) yield* propJob(d.decor, region, (m, l) => void (built.push(...m), lights.push(...l))); // the boss room's heart and braziers (round 13)
+  const crypt = __DEMO__ ? undefined : cryptOf(d.layout);
+  const decor = crypt ? d.decor.filter((p) => !isCrypts(crypt, p)) : d.decor;
+  if (decor.length && region) yield* propJob(decor, region, (m, l) => void (built.push(...m), lights.push(...l))); // the boss room's heart and braziers (round 13)
+  if (!__DEMO__ && crypt) built.push(...(yield* cryptMeshes(crypt, d.parts, d.decor)));
   for (const l of lights) if (l.kind === 'lamp') l.walled = true; // (its set's lamps too)
   markStairLights(d.layout, lights); // (round 105, after the decorative lights too: the Stairs of Slumber's braziers in its cavern and at its gate are dimmed, and gutter as the mind fails)
   done(built, lights);

@@ -6,6 +6,7 @@
  * blends in from the follow camera and out to it again. Data only; render/cinemaPlan.ts reads it.
  */
 
+import type { Variant } from './registry';
 import type { SampleSetId } from './samples';
 import type { StingerId } from './sounds';
 
@@ -49,7 +50,9 @@ export interface Beat {
   rise?: number; // the investigator gets up from the knee, over this many seconds (0: as fast as they would in play)
   kneel?: boolean; // the investigator goes down on one knee before the Elder Sign the scene is at; the scene's end has them up again (round 55: the herald's)
   act?: string; // the scene waits here until E (or the pad's A) does this; the beat itself plays as the word resumes (round 98)
-  hand?: 'close' | 'open'; // the investigator's right hand, on the silver key
+  does?: string; // the target's body does this act of its own: a model's clip of that name, laid over what it plays (2026-12-04; render/models/modelPlayer.ts `act`)
+  glimpse?: { as: Variant; seconds: number; back?: number }; // the target is seen as another of its bodies so long, `back` metres behind where it stands (Zkauba's flash: 2026-12-23; render/models/modelGlimpse.ts)
+  hand?: 'raise' | 'close' | 'open'; // the investigator's free hand: held out for the silver key, closed on it, and opened as it goes
   voice?: { by: string; text: string }; // a line said aloud by `boss:<id>` (data/speechLines.ts; the voices): its recording plays
 }
 

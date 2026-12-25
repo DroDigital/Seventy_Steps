@@ -6,7 +6,7 @@ import { REALITY } from '../src/data/tuning';
 import { strike } from '../src/systems/combat';
 import { fightAction } from '../src/systems/fightActions';
 import { lampsOf } from '../src/systems/reality';
-import { hookFight } from './bossHelpers';
+import { bossGame, engage, hookFight } from './bossHelpers';
 import { place, press, steps } from './helpers';
 import { record } from './worldHelpers';
 
@@ -56,6 +56,20 @@ describe('reality hooks (spec §3E)', () => {
     };
     expect(drift(false)).toBe(0);
     expect(drift(true)).toBeGreaterThan(0.05);
+  });
+
+  it('decoys: none stands beside it while its arrival is shown (2026-12-23: the Polyp Swarm comes out of nothing)', () => {
+    const b = bossGame('the_outsider');
+    const { g, fight } = b;
+    fight.script = phases(ph(1, { outsider_rake: 1 }, { hooks: ['decoys'] }));
+    g.events.on('BossEngaged', () => { g.cutscene = true; }); // (as its scene does, the moment it is roused: render/cinema.ts)
+    engage(b);
+    steps(g, 300);
+    const standing = (): number => fight.minions.filter((m) => g.ecs.c.phantom.get(m)?.decoy).length;
+    expect(standing()).toBe(0);
+    g.cutscene = false;
+    steps(g, 1);
+    expect(standing()).toBe(1);
   });
 
   it('decoys: false copies hunt beside the boss, two at most, and vanish when struck', () => {

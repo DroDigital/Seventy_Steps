@@ -64,7 +64,7 @@ export function createSurgeView(scene: THREE.Scene, g: Game, particles: Particle
       for (const [e, w] of c.wave) {
         const l = w.lane;
         const tr = c.transform.get(e);
-        if (!l || !tr) continue;
+        if (!l || l.look || !tr) continue; // (a lane that is not of water is drawn by its own view: ridgeView.ts)
         let mesh = walls.get(e);
         if (!mesh) {
           mesh = new THREE.Mesh(kit().geometry, kit().material);

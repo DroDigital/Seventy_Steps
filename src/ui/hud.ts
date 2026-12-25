@@ -19,7 +19,7 @@ import { interactable } from '../systems/checkpoints';
 import { gateGrade, gateNear } from '../systems/gateWalk';
 import { fogThreat } from '../systems/fogGates';
 import { aimPoint } from '../systems/lockOn';
-import { fightAction } from '../systems/fightActions';
+import { fightAction, fightPrompt } from '../systems/fightActions';
 import { canLevel, LEVEL_IDS } from '../systems/levels';
 import { createBossHud } from './bossHud';
 import { createFoeBars } from './foeBars';
@@ -317,7 +317,10 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       const mountShown = mountKey !== '' && now < mountTipUntil;
       const mountLine = fill(tr(mounted ? 'hud.mountRide' : 'hud.mountSummon', { name: tr(`mounts.name.${mounted ?? g.player.mount.selected}`) }));
       const gate = !act && !near ? gateNear(g) : null; // a gate has no key to press: nearing it says where it leads (round 60)
-      const [keyText, mainText, callText] = gate
+      const hands = fightPrompt(g); // (a fight that has its own keys says them: the Alert's helm)
+      const [keyText, mainText, callText] = hands
+        ? ['', fill(hands), '']
+        : gate
         ? ['', `${tr('hud.gateLeads', { name: story(gate.leads) })}${threatWords(gateGrade(g, gate.id))}`, '']
         : mountShown && (mounted || (!act && !near))
           ? ['', mountLine, '']

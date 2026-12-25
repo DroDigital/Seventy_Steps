@@ -4,14 +4,13 @@
  * sprint, blended by ground speed; the other leg runs half a stride behind. The arms swing against
  * the legs with bent elbows, the pelvis twists against the shoulders and dips over the stance leg,
  * a run leaves the ground between steps, the body leans into its pace and the head stays level. The
- * cadence follows the speed, so the feet do not skate. After any pose, a knee gives where its foot
+ * cadence follows the speed (stridePhase.ts `walkersCadence`), so the feet do not skate. After any pose, a knee gives where its foot
  * would sink into the ground, and the coat's skirt swings with the thighs so no leg pokes through.
  */
 
 import { wrapAngle } from '../core/geom';
 import type { Figure } from './figures';
 import { bendOf, bendTo } from './hinge';
-import { cadence } from './stridePhase';
 
 /** A key pose of one leg: [stride fraction (0 = the heel strikes), thigh forward of vertical, knee bend] in degrees. */
 type Key = readonly [t: number, thigh: number, knee: number];
@@ -43,8 +42,6 @@ const SPRINT: GaitDef = {
 const GAITS = [WALK, RUN, SPRINT] as const;
 const DEG = Math.PI / 180;
 const COS_UPRIGHT = Math.cos(1.1); // a body tipped further than this from the vertical is not on its feet: nothing is settled to the ground
-
-export { cadence }; // (render/stridePhase.ts: the one cadence the legs, the footfalls heard and the prints keep)
 
 const clamp01 = (t: number): number => Math.min(1, Math.max(0, t));
 const smooth = (a: number, b: number, x: number): number => {

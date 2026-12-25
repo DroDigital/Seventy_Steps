@@ -30,7 +30,7 @@ describe('VariantSwap', () => {
     const foe = find(g, creatureModel('innsmouth_hybrid'));
     const h = g.ecs.c.health.get(foe)!;
     h.hp = h.max / 2;
-    const sweep = (): number => g.ecs.c.actor.get(foe)!.moves.sweep.hit!.damage;
+    const sweep = (): number => g.ecs.c.actor.get(foe)!.moves.hybrid_cuff.hit!.damage; // (its own blows since 2026-12-07)
     const before = sweep();
     setSanity(g, 30);
     expect(sweep()).toBeGreaterThan(before); // damage 12 → 15
@@ -55,9 +55,9 @@ describe('VariantSwap', () => {
       expect(model(g, e)).toBe(creatureModel('serpent_man', 'eldritch'));
       expect(g.ecs.c.body.get(e)!.height).toBeCloseTo(1.65); // as tall as the hood is drawn; its bite is still scaled by the serpent's 1.1
       expect(g.ecs.c.body.get(e)!.radius).toBeCloseTo(0.55);
-      const bite = g.ecs.c.actor.get(e)!.moves.bite.hit!;
-      expect(bite.height).toBeCloseTo(0.55);
-      expect(bite.reach).toBeCloseTo(1.1);
+      const bite = g.ecs.c.actor.get(e)!.moves.valusia_nip.hit!; // its nip (2026-12-18, Phase 15a: its own blows)
+      expect(bite.height).toBeCloseTo(0.616); // the nip's 0.56, scaled by the serpent's 1.1; its reach its own
+      expect(bite.reach).toBeCloseTo(0.95);
     }
 
     setSanity(g, 43);

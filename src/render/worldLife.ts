@@ -16,6 +16,7 @@ import { createAtmosphere } from './atmosphere';
 import { createBeacons } from './beacons';
 import { createPoiFx } from './poiFx';
 import { createCourtLife } from './courtLife';
+import { createDarkDancers } from './darkDancers';
 import { createCreatureAir } from './creatureAir';
 import { createCreatureTracks } from './creatureTracks';
 import { createRodFx } from './rodFx';
@@ -35,6 +36,7 @@ import { createFauna, type Fauna } from './fauna';
 import { createCandleViews } from './candleViews';
 import { createGlints } from './glints';
 import { LIGHT_NERVES } from './worldLights';
+import { createLandings } from './landings';
 import { createLightning, type Lightning } from './lightning';
 import type { Particles } from './particles';
 import { createNightFx } from './nightFx';
@@ -60,6 +62,7 @@ import { createWeatherFx } from './weather';
 import type { Skyline } from './skyline';
 import type { WorldLights } from './worldLights';
 import type { SpriteAtlas } from './sprites/atlas';
+import { createCryptFx } from './yaddithGho/cryptFx';
 
 export interface WorldLife {
   /** Each drawn frame, once the night's light is set; `enclosed`: under a dungeon's roof; `alpha`: how far the picture is from the last step to the next, as the bodies are drawn at it. */
@@ -109,6 +112,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const chimneys = createChimneys(parts.particles); // round 34: smoke from the chimneys of the houses that stand
   const fires = createFireLife(parts.particles, parts.lights); // round 79: the smoke and embers of the fires
   const air = createArenaAir(g, parts.particles); // round 61: what drifts in an arena's air
+  const crypt = __DEMO__ ? null : createCryptFx(g, parts.particles); // 2026-12-22: the fire under Ghatanothoa's hall
   const ways = createWayViews(scene, g); // round 62: the plates, tablets and lights of the trails to the open arenas
   const wayFx = createWayFx(g, parts.particles, parts.ground); // ...and their rings, bursts and blight
   const traps = createTrapViews(scene, g, parts.particles); // 2026-11-27: the dungeons' traps: spikes, darts, blades, jets, slabs, boulders, vents, eyes
@@ -119,9 +123,11 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const atmosphere = createAtmosphere({ scene, g, audio, parts }); // round 80: the sky, the mist, the air, the ground and the horizon deepened (render/atm/)
   const tracks = createCreatureTracks(scene, g); // round 83: the prints of the people and creatures that walk soft ground (the investigator's are round 80's, render/atm/steps.ts)...
   const bodyAir = createCreatureAir(g, parts.particles); // ...and a creature's cold breath and the dust of its running
+  const landings = createLandings(g, parts.particles, presence.felt); // 2026-12-24: a great body's weight coming down
   const footfalls = createBossFootfalls(g, parts.particles, presence.felt); // a colossus's stride: dust, and the ground answering
   const aura = createCreatureAura(g, parts.particles, parts.creatures.figure, parts.creatures.presence); // what the great ones give off
   const bossAuras = createBossAuras(scene, g, parts.creatures.figure, parts.creatures.painted, parts.creatures.presence);
+  const dancers = __DEMO__ ? null : createDarkDancers(scene, g, parts.sky); // 2026-12-24: others like it, seen all round a horror's place (data/darkDancers.ts)
   return {
     fauna,
     lightning,
@@ -141,6 +147,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       chimneys.update(camera, time, !outside);
       fires.update(camera.position, time);
       air.update(camera, time, !outside);
+      crypt?.update(camera.position, time);
       ways.update(camera.position, time, !outside);
       wayFx.update(time, camera.position);
       traps.update(camera.position, time, !g.overworld);
@@ -149,9 +156,10 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       signals.update(camera.position, time, !outside);
       tracks.update(camera.position, time, alpha, !outside);
       bodyAir.update(camera.position, time, alpha, !outside);
-      footfalls.update(camera.position, alpha, !outside);
+      footfalls.update(camera.position, alpha, !outside, time);
       aura.update(camera.position, time, alpha);
       bossAuras.update(camera, time, alpha);
+      dancers?.update(time, alpha, enclosed);
       deep.update(camera, time, !outside);
       drag.update(time, alpha);
       splash.update(time);
@@ -162,6 +170,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       shortcuts.update(camera, time, !g.overworld);
       glints.update(camera.position, time, !g.overworld);
       candles.update(camera.position, time, !g.overworld);
+      landings.update(camera.position, time);
       presence.update(camera, time);
       omens.update(time);
       parts.skyline.wrong(Math.min(1, Math.max(0, 1 - g.mind.sanity / 100)));

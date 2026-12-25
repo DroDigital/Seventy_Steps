@@ -2,7 +2,7 @@
  * Akeley's farmhouse and the Outer Ones' diggings under it ("The Whisperer in Darkness", 2026-12-12). The study: its far wall shelved
  * from floor to roof with the brain-cylinders of the Outer Ones' collection ("a row of a dozen or more" in the tale; here as many as the
  * wall holds, the men of Earth and of worlds beyond), their leads drooping to the machines; the prints of their claws across the floor
- * to the Morris-chair. The farmhouse's rooms: a lamp on its chain, a clock whose pendulum still swings, pots over a kitchen's middle,
+ * to the Whisperer's chair in the far corner (data/dungeonsWaking.ts `bossAt`). The farmhouse's rooms: a lamp on its chain, a clock whose pendulum still swings, pots over a kitchen's middle,
  * harness in the barn, jars in the root cellar. Under them the Outer Ones' tunnels, strung with their cables and lit by their nodes,
  * fungus growing where they pass; a wheel turning over the outpost's well. Nothing here has a collider. Render only.
  */
@@ -142,10 +142,10 @@ const study: RoomOwnFn = (x) => {
   for (const e of [-1, 1]) { // the leads from the shelves' middle drooping down to the machines (data/hallSetsEarth.ts: at 0.83 of the radius, 160 degrees from the way in)
     for (let k = 0; k < 3; k++) sag(p, 'trim', [e * (1.2 + k * 0.5), 2.0 + k * 0.6, p.inner - 0.3], [e * 6.4, 1.25, 17.6], 0.6 + k * 0.25, 0.03, CABLE, k * 5 + e, 0);
   }
-  clawPrints(p, [1.4, -21], [0.6, 13.8], 3);
-  clawPrints(p, [-2.2, -21], [-1.0, 13.6], 9);
-  clawPrints(p, [6.8, 16.4], [1.2, 14.2], 5);
-  rug(p, 0, 11.6, 2.2, 1.5);
+  clawPrints(p, [1.4, -21], [-18.6, 19.6], 3);
+  clawPrints(p, [-2.2, -21], [-19.8, 18.8], 9);
+  clawPrints(p, [5.4, 16.4], [-18.2, 20.6], 5);
+  rug(p, -17.9, 17.9, 2.2, 1.5, -Math.PI / 4);
   cobwebs(p, 8);
 };
 

@@ -40,6 +40,8 @@ export interface Put {
   flame?: number; // its size
   walk?: boolean; // walked over: no collider
   round?: boolean;
+  standsFor?: string; // a still figure in the stead of this creature, left out where that is drawn as its model (data/keepingTime.ts)
+  plays?: SetLook['plays']; // it plays its part in a creature's fight (render/courtPlays.ts)
   jitter?: number; // metres it is moved at random, and a few degrees turned
   ground?: boolean; // snap y to the final terrain surface under it (with `y` as offset) once the arena's pads are laid
   bank?: boolean; // a flight of steps up a bank the place raised: walked over, and drawn where it is planned (2026-12-22: the Great Door's were sunk under its platform, as steps on the level are)
@@ -64,6 +66,8 @@ export interface BuiltPut {
   stuff?: Stuff;
   dye?: Dye;
   ground?: boolean; // snap y to the final terrain under it
+  standsFor?: string; // (as `Put`'s)
+  plays?: SetLook['plays'];
 }
 
 /** How a high-fidelity library plant (`tree`, `pine`, `bush`) is set in a court. */
@@ -156,7 +160,7 @@ export function makeCourt(s: EnclosureSite): Court {
       id, scale: k, round: o.round ?? info.round, walk: o.walk && over.walk,
       ...(st[0] !== 1 || st[1] !== 1 || st[2] !== 1 ? { stretch: st } : {}),
       ...(o.tint && { tint: o.tint }), ...(o.keep !== undefined && { keep: o.keep }), ...(o.dye && { dye: o.dye }),
-      ...(o.lit && { lit: o.lit }), ...(o.hue && { hue: o.hue }), ...(o.flame && { flame: o.flame }),
+      ...(o.lit && { lit: o.lit }), ...(o.hue && { hue: o.hue }), ...(o.flame && { flame: o.flame }), ...(o.standsFor && { standsFor: o.standsFor }), ...(o.plays && { plays: o.plays }),
     };
     const off = (o.y ?? 0) + over.drop;
     const prop: Prop = { kind: 'set', x: at.x + dx, y: s.y + off, z: at.z + dz, w: ((info.x1 - info.x0) / 2) * sx, d: ((info.z1 - info.z0) / 2) * sz, h: (info.y1 - info.y0) * sy, yaw, seed: seed++, ...(o.ground && { ground: off }), set: look, ...(over.laid && { laid: true }) };
@@ -176,7 +180,7 @@ export function makeCourt(s: EnclosureSite): Court {
     const look: SetLook = {
       id, scale: k, round: o.round ?? kit?.round ?? false, walk,
       ...(o.tint && { tint: o.tint }), ...(o.glow && { glow: o.glow }), ...(o.lit && { lit: o.lit }), ...(o.hue && { hue: o.hue }), ...(o.flame && { flame: o.flame }),
-      ...(o.v !== undefined && { v: o.v }), ...(o.stuff && { stuff: o.stuff }), ...(o.dye && { dye: o.dye }),
+      ...(o.v !== undefined && { v: o.v }), ...(o.stuff && { stuff: o.stuff }), ...(o.dye && { dye: o.dye }), ...(o.standsFor && { standsFor: o.standsFor }), ...(o.plays && { plays: o.plays }),
     };
     const off = o.y ?? 0;
     const prop: Prop = { kind: 'set', x: at.x, y: s.y + off, z: at.z, w, d, h, yaw, seed: seed++, ...(o.ground && { ground: off }), set: look };

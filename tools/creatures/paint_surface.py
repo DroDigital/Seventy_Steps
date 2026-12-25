@@ -49,7 +49,7 @@ class Surface:
             self.ao[box][take] = (w @ lod['ao'][[a, b, c]])[take]
 
     def stretch(self):
-        """How many times more (or fewer) texels a triangle has to the metre than the page's median: the brief allows no texel stretched past double."""
+        """How many times more (or fewer) texels a triangle has to the metre than the page's median (reported, not capped: 2026-12-19)."""
         pos, uv, tris = self.lod['pos'], self.lod['uv'], self.lod['tris']
         a3 = 0.5 * np.linalg.norm(np.cross(pos[tris[:, 1]] - pos[tris[:, 0]], pos[tris[:, 2]] - pos[tris[:, 0]]), axis=1)
         e1, e2 = uv[tris[:, 1]] - uv[tris[:, 0]], uv[tris[:, 2]] - uv[tris[:, 0]]

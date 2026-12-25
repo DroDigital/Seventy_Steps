@@ -17,6 +17,7 @@ import { switchLock, toggleLock } from './lockOn';
 import { mayRun } from './stamina';
 import { nextSalt } from './salts';
 import { controlMount, dismissMount, toggleMount } from './mounts';
+import { strikeAt } from './stance';
 import { RUN } from './runSetting';
 
 const BUFFERED = ['light', 'heavy', 'parry', 'shoot', 'reload', 'item', 'heal', 'throw'] as const;
@@ -49,6 +50,13 @@ export function playerControl(g: Game, real: InputFrame, own = true): void {
   if (own && input.pressed.lock) toggleLock(g); // (a companion's lock is its own: coop.ts)
   else if (own && input.switchTarget !== 0) switchLock(g, input.switchTarget);
 
+  if (p.helm) { // at the Alert's wheel the hands are hers (signatures/alert.ts)
+    p.helm = { wheel: input.moveX, engine: input.moveY, gun: input.pressed.light || input.pressed.shoot, leap: input.pressed.dodge || input.pressed.interact };
+    Object.assign(m, { vx: 0, vz: 0, face: null });
+    [p.sprinting, p.blockHeld, p.blockRaised, p.dodgeHeld] = [false, false, false, -1];
+    return;
+  }
+
   if (input.pressed.dodge) p.dodgeHeld = 0;
   else if (p.dodgeHeld >= 0 && input.held.dodge) p.dodgeHeld++;
   if (p.dodgeHeld >= 0 && (input.released.dodge || !input.held.dodge)) {
@@ -76,7 +84,7 @@ export function playerControl(g: Game, real: InputFrame, own = true): void {
   m.vz = len > 1e-6 ? (wz / len) * speed : 0;
 
   const me = transform.get(p.id)!.pos;
-  const target = g.lock.target === null ? undefined : transform.get(g.lock.target)?.pos;
+  const target = g.lock.target === null ? undefined : strikeAt(g, g.lock.target, transform.get(p.id)!.pos) ?? undefined; // (a colossus with a model: its nearest part, stance.ts)
   const looking = input.lookX !== 0 || input.lookY !== 0;
   if (looking && p.listening !== null) p.glance = true; // round 68: looking about while someone talks is the hand's: the camera lets go of the speaker, and the talk goes on
   if (mag > 0.1 || Object.values(input.pressed).some(Boolean)) [p.listening, p.kneeling] = [null, null]; // done listening, or up from the knee

@@ -53,10 +53,11 @@ describe("the horrors' pace (2026-11-27)", () => {
   });
 
   it('weighs a quick blow less, and leaves a horror\'s heaviest as it was', () => {
+    const hound = ENTITIES.find((e) => e.id === 'the_hound')!;
+    const snap = toCombatant(hound).moves.hound_snap_2.hit!; // a chain's link, still quick (a great body's has its weight now: data/heft.ts)
+    expect(snap.damage).toBeLessThan(Math.round(ATTACKS.hound_snap_2.power * hound.stats.damage));
     const def = ENTITIES.find((e) => e.id === 'bokrug')!;
     const moves = toCombatant(def).moves;
-    const thrash = moves.bokrug_thrash.hit!; // a chain's link, still quick
-    expect(thrash.damage).toBeLessThan(Math.round(ATTACKS.bokrug_thrash.power * def.stats.damage));
     const top = Math.max(...attacksOf(def).map((id) => ATTACKS[id].power));
     const heaviest = attacksOf(def).find((id) => ATTACKS[id].power === top && moves[id].hit)!;
     expect(moves[heaviest].hit!.damage).toBe(Math.round(top * def.stats.damage));

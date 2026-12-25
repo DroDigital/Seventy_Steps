@@ -28,7 +28,7 @@ import type { GameAudio } from './audio/gameAudio';
 import { burst } from './cinemaBursts';
 import { fogKeeper } from './cinemaFog';
 import { advanceScene, beatsBetween, frameOf, holdOf, keepGrain, sceneLength, shotAt, tremor, type Anchor } from './cinemaPlan';
-import { closeHand, noteScene, openHand, resetHand } from './finalePose';
+import { closeHand, noteScene, openHand, raiseHand, resetHand } from './finalePose';
 import type { Particles } from './particles';
 
 const GRACE = 0.6; // seconds before a key skips (the one that began it is not a skip)
@@ -152,6 +152,8 @@ export function createCinema(g: Game, ui: CinemaUi, audio: GameAudio, particles:
     if (b.sound) audio.stinger(b.sound, { gain: b.gain, pitch: b.pitch });
     if (b.set) audio.sample(b.set, { gain: b.gain, pitch: b.pitch });
     if (b.voice) g.events.emit('Said', { speaker: b.voice.by, text: b.voice.text });
+    if (b.does && r.cast.target !== undefined) g.events.emit('BodyAct', { entity: r.cast.target, act: b.does });
+    if (b.glimpse && r.cast.target !== undefined) g.events.emit('BodyGlimpse', { entity: r.cast.target, as: b.glimpse.as, seconds: b.glimpse.seconds, back: b.glimpse.back ?? 0 });
     if (b.shake) r.shakes.push({ at: r.t, amount: b.shake, hold: b.hold ?? 1 });
     if (b.rise !== undefined) {
       g.player.kneeling = null;
@@ -161,7 +163,8 @@ export function createCinema(g: Game, ui: CinemaUi, audio: GameAudio, particles:
       const s = g.overworld && signPlace(r.cast.sign ?? g.overworld.sign);
       if (s) g.player.kneeling = { x: s.x, z: s.z };
     }
-    if (b.hand === 'close') closeHand();
+    if (b.hand === 'raise') raiseHand();
+    else if (b.hand === 'close') closeHand();
     else if (b.hand === 'open') openHand();
     if (b.burst) {
       const at = anchorOf(b.burst.on, 1);

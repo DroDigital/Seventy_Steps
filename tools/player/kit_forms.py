@@ -1,9 +1,42 @@
 """Forms the weapons need and kit.py's hulls and lathes do not give (2026-12-09): a flat outline that is not convex (an axe's bearded bit, a razor's blade)
 extruded across x with its own thickness at each point; a tube swept along a path (a knuckle-bow, a quillon, a razor's scale); a ribbon (a cutlass's shell);
 and the cross-sections of blades: a diamond for a sword with two edges, a wedge with a spine for one. Game axes as kit.py's: a weapon's line is y, its edge +z.
+2026-12-23: a smooth curve through a few points (`curve`), so what is turned or swept is round however few points it is written with; a solid turned with lobes round it
+(`gadrooned`); an outline with its edges broken (`pillow`).
 """
 import numpy as np
-from kit import Shape, loft, outward
+from kit import Shape, lathe, loft, outward
+
+
+# ---- curves ------------------------------------------------------------------------------------------------------------------------------------------
+
+def curve(points, k=4):
+    """A smooth curve through points of any size, `k` steps to a stretch (centripetal Catmull-Rom, so it neither loops nor overshoots much between points unevenly set)."""
+    p = np.asarray(points, float)
+    p = np.vstack([2 * p[0] - p[1], p, 2 * p[-1] - p[-2]])
+    out = []
+    for i in range(1, len(p) - 2):
+        a, b, c, d = p[i - 1:i + 3]
+        t = np.cumsum([0, *(max(np.linalg.norm(v), 1e-9) ** 0.5 for v in (b - a, c - b, d - c))])
+        for u in np.linspace(t[1], t[2], k, endpoint=False):
+            at = lambda v, w, s, e: v + (w - v) * (u - s) / (e - s)
+            a1, a2, a3 = at(a, b, t[0], t[1]), at(b, c, t[1], t[2]), at(c, d, t[2], t[3])
+            out.append(at(at(a1, a2, t[0], t[2]), at(a2, a3, t[1], t[3]), t[1], t[2]))
+    return np.array([*out, p[-2]])
+
+
+def turned(profile, c, g=0.0, n=20, k=3, cz=0.0):
+    """A lathe's work through a smooth curve: `profile` (y, radius) from the bottom up, its gloss `g`."""
+    q = curve(profile, k)
+    return lathe([(y, max(r, 0.0)) for y, r in q], c, n=n, cz=cz).glossy(g)
+
+
+def gadrooned(profile, c, lobes, deep, g=0.0, n=44, k=3, cz=0.0):
+    """The same with lobes beaten up round it: `profile` (y, radius, how much of the lobes there are there)."""
+    a = 2 * np.pi * np.arange(n) / n
+    cut = 1 - np.abs(np.cos(lobes * a / 2))
+    rings = [np.column_stack([(max(r, 0) - deep * w * cut) * np.cos(a), np.full(n, y), cz + (max(r, 0) - deep * w * cut) * np.sin(a)]) for y, r, w in curve(profile, k)]
+    return outward(loft(rings, c)).glossy(g)
 
 
 # ---- outlines extruded ------------------------------------------------------------------------------------------------------------------------------
@@ -59,6 +92,47 @@ def extrude(outline, half, c, cols=None, x=0.0):
     return outward(Shape(v, f, col))
 
 
+def grained(shape, n, tones=(0.72, 0.84, 0.93, 1.0, 1.08), run=5, seed=3):
+    """The grain of a sawn and shaved stick on a lofted shape of `n` sides: each side its own streaks, `run` rings to a streak or so."""
+    rng = np.random.default_rng(seed)
+    rows = (len(shape.f) - 2 * n) // (2 * n)
+    k = np.ones(len(shape.f))
+    for i in range(n):
+        at, tone = 0, rng.integers(len(tones))
+        while at < rows:
+            to = min(rows, at + int(rng.integers(max(1, run // 2), run * 2)))
+            for r in range(at, to):
+                k[2 * (r * n + i):2 * (r * n + i) + 2] = tones[tone]
+            tone = int(np.clip(tone + rng.integers(-2, 3), 0, len(tones) - 1))
+            at = to
+    shape.c = shape.c * k[:, None]
+    return shape
+
+
+def pillow(outline, half, inset, c, g=0.0, x=0.0):
+    """An outline in the (y, z) plane as thick as `half` either side, its edges broken all round: the faces drawn in by `inset`, the flank between them upright."""
+    p = np.asarray(outline, float)
+    if _area(p) < 0:
+        p = p[::-1]
+    along = np.roll(p, -1, 0) - p
+    along /= np.linalg.norm(along, axis=1, keepdims=True)
+    out = np.column_stack([along[:, 1], -along[:, 0]])  # each side's own way out
+    miter = out + np.roll(out, 1, 0)
+    miter /= np.maximum((miter * miter).sum(1, keepdims=True) / 2, 0.5)
+    small = p - miter * inset
+    n = len(p)
+    layers = [(small, half), (p, half - inset), (p, inset - half), (small, -half)]
+    v = np.vstack([np.column_stack([np.full(n, x + h), q]) for q, h in layers])
+    f = []
+    for a, b, d in ear_clip(small):
+        f += [(a, b, d), (3 * n + a, 3 * n + d, 3 * n + b)]
+    for r in range(3):
+        for i in range(n):
+            j = (i + 1) % n
+            f += [(r * n + i, (r + 1) * n + i, r * n + j), (r * n + j, (r + 1) * n + i, (r + 1) * n + j)]
+    return outward(Shape(v, f, np.tile(np.asarray(c, float), (len(f), 1)))).glossy(g)
+
+
 # ---- sweeps -----------------------------------------------------------------------------------------------------------------------------------------
 
 def _frames(path):
@@ -109,10 +183,13 @@ def diamond(y, hw, hd, cz, rib=0.0):
     return np.array([[hw, y, cz], [0, y, cz + hd], [-hw, y, cz], [0, y, cz - hd]])
 
 
-def wedge_section(y, back, edge, spine, cz=0.0):
-    """A one-edged blade's section at y: a spine `spine` thick (half) at z = cz + back, falling to its edge at z = cz + edge (forward of the back)."""
-    mid = back + (edge - back) * 0.35
-    return np.array([[spine, y, cz + back], [spine * 0.8, y, cz + mid], [0, y, cz + edge], [-spine * 0.8, y, cz + mid], [-spine, y, cz + back]])
+def fullered_section(y, back, edge, spine, cz=0.0, groove=1.0):
+    """The same with a groove run down each side under the spine, `groove` of its depth."""
+    w = edge - back
+    half = lambda k: spine * (1 - 0.9 * max(0.0, k - 0.12))  # the plain wedge
+    side = [(0.0, spine * 0.72), (0.05, spine), (0.14, half(0.14)), (0.20, half(0.20) - groove * spine * 0.42), (0.28, half(0.28) - groove * spine * 0.42), (0.34, half(0.34)), (0.80, half(0.80)), (1.0, 0.0)]
+    right = [[h, y, cz + back + k * w] for k, h in side]
+    return np.array(right + [[-x, y_, z] for x, y_, z in reversed(right[:-1])])
 
 
 def blade(sections, c, tip=None, cols=None):

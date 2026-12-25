@@ -1,13 +1,13 @@
 """The lantern's swing: a damped pendulum hung from the belt (the `lantern` joint, pivot at frame.py's offset in the torso), pushed by the way the pivot moves through the clip, solved
-here and keyed with the rest of the clip, so what Blender shows and what the game plays swings the same. Slight on purpose: a lantern that sways with his stride and settles
+here for the stick figures of motion/sheet.py and for the checks. Slight on purpose: a lantern that sways with his stride and settles
 after a blow, not one that flies about. In the frame that turns with the torso's yaw, tilt `phi` (x toward his left, z ahead) obeys
 
     phi'' = -w0^2 phi - 2 zeta w0 phi' - push a / L        (a: the pivot's horizontal acceleration, the push a share of what a free bob would feel)
 
 and a soft wall stops it swinging into his hip. The lantern hangs plumb from a torso that leans, and follows it round in yaw. A loop is run round a few times so it is the settled swing.
 
-Round 116: the game solves this same pendulum live, from how the pivot truly moves through the world (src/render/lanternSwing.ts), and does not play the
-baked swing; it is kept so the previews swing as the game does. Change a number here and there together.
+The game solves this same pendulum live, from how the pivot truly moves through the world (src/render/lanternSwing.ts), and does not play the baked swing.
+Change a number here and there together.
 """
 import numpy as np
 import frame as F

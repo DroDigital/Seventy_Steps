@@ -54,8 +54,8 @@ export const ARENA_STYLES: Readonly<Record<string, ArenaStyle>> = {
   tsathoggua: { ring: 'stones', centre: { kind: 'pyramid', scale: 0.5 }, fires: 3, hall: { kind: 'monolith', scale: 1.3 } },
   high_priest: { ring: 'stones', centre: { kind: 'altar', scale: 1.6 }, fires: 4, hall: { kind: 'obelisk', scale: 1.1 } }, // the monastery of Leng
   great_ones: { ring: 'stones', centre: { kind: 'obelisk', scale: 3 }, fires: 6, hall: { kind: 'obelisk', scale: 1.5 } }, // the onyx castle of Kadath
-  ghatanothoa: { ring: 'stones', centre: { kind: 'pyramid', scale: 0.7 }, fires: 2, hall: { kind: 'monolith', scale: 1.5 } }, // the temple on Yaddith-Gho
-  rhan_tegoth: { ring: 'stones', centre: { kind: 'block', scale: 0.6 }, fires: 0, hall: { kind: 'block', scale: 0.8 } },
+  ghatanothoa: { ring: 'stones', fires: 0, hall: { kind: 'monolith', scale: 1.5 } }, // the crypt on Yaddith-Gho, lit by what burns under it (data/yaddithGho.ts)
+  rhan_tegoth: { ring: 'stones', fires: 0, hall: { kind: 'block', scale: 0.8 } },
   umr_at_tawil: { ring: 'stones', centre: { kind: 'pillar', scale: 2 }, fires: 0, hall: { kind: 'pillar', scale: 1.2 } },
   // The lairs' boss rooms (round 32: they had no dressing at all, and stood as bare as a floor can).
   dr_munoz: { ring: 'stones', centre: { kind: 'block', scale: 0.5 }, fires: 0, hall: { kind: 'block', scale: 0.3 } }, // the cold room's blocks of ice

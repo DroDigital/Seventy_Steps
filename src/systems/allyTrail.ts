@@ -3,12 +3,14 @@
  * and once spoken with "they follow and help you"). An ally walked straight at the investigator, and the Stairs of Slumber turn at their landings
  * and run between parapets over a void, so it was left against a parapet while they went on down. Now the investigator's footing is kept as a
  * trail of points (`ALLY_TRAIL.step` apart), and an ally that cannot see them plainly walks it, taking every turn they took; and one that can step
- * through the dream (its blows include `teleport`: Nasht and Kaman-Thah, who send and are gone) and is left far behind, or has gained no ground
+ * through the dream (one of its blows takes it away: Nasht and Kaman-Thah, whom the flame carries, `nasht_step`) and is left far behind, or has gained no ground
  * for a while, stands at their back again at once, on their trail, never across a realm's edge (left at a gate, it stays). Pure: no Three.js.
  */
 
 import type { Entity } from '../core/ecs';
 import { yawOf, type XZ } from '../core/geom';
+import { ATTACKS } from '../data/attacks';
+import type { AttackId } from '../data/schema';
 import { ALLY_TRAIL, SIM } from '../data/tuning';
 import { hasLineOfSight, resolveCapsule } from '../world/colliders';
 import { realmAt } from '../world/worldMap';
@@ -58,8 +60,8 @@ export function followPoint(g: Game, from: Point, to: Point): XZ {
 /** The pace a following ally at `from` walks at, `own` its own: hurried while it is more than `hurryFrom` behind the investigator at `to` (in the round, as on a stair). */
 export const followPace = (from: Point, to: Point, own: number): number => (Math.hypot(from.x - to.x, from.y - to.y, from.z - to.z) > ALLY_TRAIL.hurryFrom ? own * ALLY_TRAIL.hurry : own);
 
-/** Whether an ally can step through the dream to the investigator's side: one of its blows is `teleport`. */
-const steps = (br: Brain): boolean => br.def.attacks.some((a) => a.move === 'teleport');
+/** Whether an ally can step through the dream to the investigator's side: one of its blows is a teleport, the library's or its own built on it. */
+const steps = (br: Brain): boolean => br.def.attacks.some((a) => ATTACKS[a.move as AttackId]?.effect === 'teleport');
 
 /** The point of the trail `ALLY_TRAIL.back` behind the investigator at `me` (the oldest, if they have come no farther), or undefined with no trail. */
 function behind(g: Game, me: Point): Point | undefined {

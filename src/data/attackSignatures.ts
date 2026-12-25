@@ -14,29 +14,31 @@
 export const FORMS = ['tendrils', 'bubbles', 'runes', 'eyes', 'arcs', 'fangs', 'feathers', 'swarm', 'crystals', 'petals', 'void', 'prism', 'sand', 'chains', 'hands', 'notes', 'cinders', 'motes'] as const;
 export type Form = (typeof FORMS)[number];
 
-export const MOTIONS = ['fountain', 'spiral', 'implode', 'rain', 'orbit', 'scatter'] as const;
+export const MOTIONS = ['fountain', 'spiral', 'implode', 'rain', 'shed', 'orbit', 'scatter'] as const;
 export type Motion = (typeof MOTIONS)[number];
 
 export interface Signature {
   form: Form;
   motion: Motion;
   accent: number; // 0xrrggbb: the light the form is drawn in (a common foe's whole palette is drawn from it: render/attackLook.ts)
+  own?: number; // 0xrrggbb: the things' own colour, where they are matter and no light (Hypnos's petals, Ghatanothoa's stone): drawn as it is under the moon and the lantern, and kept through the realm's grade (render/particles.ts `own`)
 }
 
-const sig = (form: Form, motion: Motion, accent: number): Signature => ({ form, motion, accent });
+const sig = (form: Form, motion: Motion, accent: number, own?: number): Signature => ({ form, motion, accent, ...(own !== undefined && { own }) });
 
 /** The horrors (by element, as aoeLook.ts assigns it). */
 const HORRORS: Readonly<Record<string, Signature>> = {
   // tide
-  cthulhu: sig('tendrils', 'spiral', 0x6ff0c8), father_dagon: sig('bubbles', 'fountain', 0x8fd0ff), bokrug: sig('fangs', 'scatter', 0xc8e070), martins_beach_horror: sig('eyes', 'implode', 0xd8ecff),
+  cthulhu: sig('tendrils', 'spiral', 0x6ff0c8), father_dagon: sig('bubbles', 'fountain', 0x8fd0ff), bokrug: sig('fangs', 'scatter', 0xc8e070), martins_beach_horror: sig('eyes', 'implode', 0xd8ecff), mother_hydra: sig('motes', 'scatter', 0x70e0a0),
   // root
-  mother_hydra: sig('tendrils', 'fountain', 0x70e0a0), shub_niggurath: sig('hands', 'fountain', 0xb8d860), wilbur_whateley: sig('feathers', 'rain', 0xe0c890), shunned_house_entity: sig('swarm', 'implode', 0xc8f080),
+  shub_niggurath: sig('hands', 'fountain', 0xb8d860), wilbur_whateley: sig('feathers', 'rain', 0xe0c890), shunned_house_entity: sig('swarm', 'implode', 0xc8f080),
   // glyph
   hastur: sig('runes', 'orbit', 0xffe060), black_man: sig('void', 'implode', 0xff3060), simon_orne: sig('sand', 'rain', 0xbff0e0), high_priest: sig('cinders', 'spiral', 0xffd070), umr_at_tawil: sig('prism', 'orbit', 0xa0d0ff), zkauba: sig('arcs', 'scatter', 0xc0e8ff),
   // stain
   tsathoggua: sig('bubbles', 'implode', 0xd09060), yeb: sig('hands', 'spiral', 0x90a0e0), ephraim_waite: sig('eyes', 'orbit', 0xe090b0), the_hound: sig('fangs', 'scatter', 0xff8040), lilith: sig('petals', 'spiral', 0xff6090),
-  // eye
-  ghatanothoa: sig('crystals', 'implode', 0xe8dcb0), haunter_of_the_dark: sig('void', 'orbit', 0x8c8cff), zann_window_thing: sig('notes', 'spiral', 0xb4a4ff), hypnos: sig('petals', 'rain', 0x88a8ff), other_gods: sig('eyes', 'scatter', 0xe868e8), nyarlathotep: sig('sand', 'spiral', 0xffc060),
+  // eye (Hypnos's petals are his poppies', as red as the crown he sheds them from: 2026-12-22, Phase 16c; they were the blue of his dream, and rained from the sky)
+  // (Ghatanothoa's are chips of the stone he turns things to: 2026-12-22, Phase 17b; they were plates of light two metres wide)
+  ghatanothoa: sig('crystals', 'implode', 0xe8dcb0, 0x857c74), haunter_of_the_dark: sig('void', 'orbit', 0x8c8cff), zann_window_thing: sig('notes', 'spiral', 0xb4a4ff), hypnos: sig('petals', 'shed', 0xe8503c, 0xa01420), other_gods: sig('eyes', 'scatter', 0xe868e8), nyarlathotep: sig('sand', 'spiral', 0xffc060),
   // coil
   yig: sig('fangs', 'spiral', 0xd8e060), medusa_gorgon: sig('crystals', 'fountain', 0xb8e898), daemon_pipers: sig('notes', 'orbit', 0xff88c8),
   // spore
@@ -44,7 +46,7 @@ const HORRORS: Readonly<Record<string, Signature>> = {
   // ash
   whisperer: sig('hands', 'rain', 0xc8c8b8), the_unnamable: sig('void', 'scatter', 0xd8b8a8), the_outsider: sig('crystals', 'scatter', 0xece4d4),
   // star
-  yog_sothoth: sig('motes', 'orbit', 0x60ffb0), azathoth: sig('arcs', 'implode', 0xff60a8), ancient_ones: sig('chains', 'rain', 0xa8c0ff), great_ones: sig('runes', 'fountain', 0xfff0a8),
+  yog_sothoth: sig('motes', 'orbit', 0x60ffb0), azathoth: sig('bubbles', 'implode', 0xb49cc8), ancient_ones: sig('prism', 'rain', 0xa8c0ff), great_ones: sig('runes', 'fountain', 0xfff0a8),
   // flame
   keziah_mason: sig('runes', 'spiral', 0xff9838), joseph_curwen: sig('cinders', 'fountain', 0xffa858), charles_le_sorcier: sig('arcs', 'implode', 0xff5828), brown_jenkin: sig('fangs', 'scatter', 0xffd4a8),
   // frost

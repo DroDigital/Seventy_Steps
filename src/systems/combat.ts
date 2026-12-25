@@ -22,9 +22,10 @@ import { relicScale } from './relics';
 import { damageScale } from './sanity';
 import { absorb } from './stamina';
 import { refreshStoops, zoneGap } from './hurt';
+import { liesLow, partsGap, partsTop } from './hurtParts';
 import { beyondReach, live, targetsOf } from './targets';
 import { asSeat, coopTakes, creditOf, isPilot, pilotOf } from './seats';
-import { spare } from './mercy';
+import { escaping, ward } from './escape';
 import { awaitsIntroduction } from './npcIntroduction';
 import { walled } from './walled';
 
@@ -60,6 +61,7 @@ export function resolveHit(d: Defender, blow: Blow, frontal: boolean): { outcome
   const def = moveDef(d.actor);
   const f = d.actor.frame;
   if (inWindow(def?.iframes, f)) return { outcome: 'dodged', damage: 0 };
+  if (!blow.ranged && inWindow(def?.aloft, f)) return { outcome: 'dodged', damage: 0 }; // (2026-12-04) in the air: a blade passes beneath it
   if (blow.parryable && frontal && inWindow(def?.parry, f)) return { outcome: 'parried', damage: 0 };
   let damage = blow.damage;
   let broken = false;
@@ -133,10 +135,14 @@ export { hostiles, targetsOf } from './targets';
  * sphere touching the ground at a point, a few metres across at the height of a blade, while its
  * body kept the investigator a whole radius away (round 24: nothing that size could be struck). A colossus
  * has zones instead (hurt.ts), and `reach` (the blow's own radius) says which it touches; `damage` is the share of the blow the place takes.
+ * A creature whose model has a baked hurt shape is struck only where its parts are, in the pose its move gives it (hurtParts.ts, 2026-12-07):
+ * its capsule and its zones are then for moving and for the lock alone.
  */
 export function capsuleGap2(g: Game, target: Entity, a: V3, b: V3, reach = 0): { gap2: number; radius: number; edge: number; damage: number } {
   const p = g.ecs.c.transform.get(target)!.pos;
   const { radius, height } = g.ecs.c.body.get(target)!;
+  const parts = partsGap(g, target, a, b, reach);
+  if (parts !== null) return { gap2: parts * parts, radius: 0, edge: radius, damage: 1 };
   const zone = zoneGap(g, target, a, b, reach); // a colossus is struck where its legs, body and head are (hurt.ts; round 24)
   if (zone) return { gap2: zone.gap2, radius: 0, edge: radius, damage: zone.damage };
   const bottom = { x: p.x, y: p.y + Math.min(radius, COMBAT.foot), z: p.z };
@@ -151,6 +157,8 @@ export function capsuleGap2(g: Game, target: Entity, a: V3, b: V3, reach = 0): {
 export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, from?: V3): HitOutcome {
   if (beyondReach(g, target) || awaitsIntroduction(g, target)) return 'dodged'; // (a body over an edge is out of reach of every source, a ground strike's included: round 54)
   if (blow.lingering && (pilotOf(g, target)?.mended ?? 0) > 0) return 'dodged'; // the Reagent holds: a pool's or the void's tick does nothing
+  const foe = blow.lingering || blow.enemyScale !== undefined || g.ecs.c.combatant.get(attacker)?.faction === 'enemy';
+  if (foe && escaping(g, target)) return 'dodged'; // (2026-12-04) staggered by a foe's blow, and the breath after: no true combos (escape.ts)
   const { actor, health, poise, stamina, transform } = g.ecs.c;
   const aa = actor.get(attacker);
   const ta = actor.get(target)!;
@@ -161,7 +169,7 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
   const felt = g.ecs.c.phantom.has(attacker) || blow.enemyScale === 0
     ? { ...blow, damage: 0, poise: 0, guard: 0 }
     : { ...blow, damage: Math.round(blow.damage * asSeat(g, attacker, () => damageScale(g, attacker, target) * relicScale(g, attacker, target) * might(g, attacker)) * (blow.enemyScale ?? foeDamage(g, attacker)) * (h.ward ?? 1) * coopTakes(g, target)) }; // (a companion's blow weighs as the investigator's would: seats.ts; with one standing, the foes take less: coop)
-  if (isPilot(g, target) && (blow.enemyScale !== undefined || g.ecs.c.combatant.get(attacker)?.faction === 'enemy')) felt.damage = Math.min(felt.damage, Math.floor(h.max * BOSS.blowMost));
+  if (isPilot(g, target) && foe) felt.damage = Math.min(felt.damage, Math.floor(h.max * BOSS.blowMost));
   const fight = g.ecs.c.fight.get(target);
   if (fight && g.frame - (fight.interruptedAt ?? -Infinity) < BOSS.rearm) felt.interrupts = false; // a horror's wind-up broken is not broken again at once
   const { outcome, damage } = resolveHit(defender, felt, frontal);
@@ -172,13 +180,14 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
     if (aa && !from) aa.hitstop = stop;
     ta.hitstop = stop;
   }
-  if (isPilot(g, target) && damage > 0 && !blow.lingering && (outcome === 'hit' || outcome === 'stagger' || outcome === 'guardBreak')) spare(g, attacker); // (2026-11-29: a blow landed buys the investigator a breath)
+  if (isPilot(g, target) && foe && (outcome === 'stagger' || outcome === 'riposte')) ward(g, target, ta.hitstop); // their hands taken: what follows passes them by (escape.ts)
   g.events.emit('Hit', { attacker, target, outcome, damage, ...(blow.lingering && { lingering: true }) });
   if (outcome === 'kill') g.events.emit('Died', { entity: target, killer: creditOf(g, blow.credit ?? attacker), at: { ...tt.pos } }); // (a companion's or trap's kill is the host's: seats.ts)
   return outcome;
 }
 
 const SHOVE_FRAMES = 12;
+const KNEE = 0.25; // metres over the ground the attacker stands on: no blow comes down lower
 
 /** Pushes a body `metres` straight away from `from`, over a few frames (movement.ts moves it). */
 export function shove(g: Game, target: Entity, from: V3, metres: number): void {
@@ -196,8 +205,24 @@ export function shove(g: Game, target: Entity, from: V3, metres: number): void {
  * target's top, never below the attacker's knee.
  */
 export function aimAt(g: Game, target: Entity, feet: number, s: V3): V3 {
-  const top = g.ecs.c.transform.get(target)!.pos.y + g.ecs.c.body.get(target)!.height - 0.1;
-  return s.y > top ? { ...s, y: Math.max(feet + 0.25, top) } : s;
+  const top = (partsTop(g, target) ?? g.ecs.c.transform.get(target)!.pos.y + g.ecs.c.body.get(target)!.height) - 0.1; // (the top of its body as it is posed, where its parts are known)
+  return s.y > top ? { ...s, y: Math.max(feet + KNEE, top) } : s;
+}
+
+/**
+ * How near `t` a blow swung from `from` comes as its middle goes from `s0` to `s1`: the tip's own sweep, and for a long limb, a
+ * thrust's whole line or a body struck only where its parts are (hurtParts.ts) the whole blade, from the hand out (a small body
+ * stands inside the arc the tip draws). A blow that would pass over a body that lies low is brought down to the knee.
+ */
+export function bladeGap(g: Game, t: Entity, from: V3, hit: HitDef, s0: V3, s1: V3): ReturnType<typeof capsuleGap2> {
+  const tip = capsuleGap2(g, t, aimAt(g, t, from.y, s0), aimAt(g, t, from.y, s1), hit.radius);
+  if (!(hit.reach > COMBAT.limb || hit.thrust || partsTop(g, t) !== null)) return tip;
+  const hand = { x: from.x, y: s1.y, z: from.z };
+  const swept = capsuleGap2(g, t, aimAt(g, t, from.y, hand), aimAt(g, t, from.y, s1), hit.radius);
+  const best = swept.gap2 < tip.gap2 ? swept : tip;
+  if (best.gap2 <= (hit.radius + best.radius) ** 2 || !liesLow(g, t)) return best;
+  const knee = from.y + KNEE;
+  return capsuleGap2(g, t, { ...hand, y: knee }, { ...s1, y: knee }, hit.radius);
 }
 
 export function meleeSystem(g: Game): void {
@@ -212,12 +237,9 @@ export function meleeSystem(g: Game): void {
     if (k === 0) g.events.emit('Swung', { entity: id, at: { ...tr.pos }, yaw: tr.yaw });
     const s0 = hitCentre(tr.pos, tr.yaw, hit, k / n);
     const s1 = hitCentre(tr.pos, tr.yaw, hit, (k + 1) / n);
-    const root = hit.reach > COMBAT.limb || hit.thrust ? { x: tr.pos.x, y: s1.y, z: tr.pos.z } : null; // a long limb, or a thrust's whole line, swept from the body out
     for (const t of live(g, targetsOf(g, id))) {
       if (a.hits.has(t)) continue;
-      const tip = capsuleGap2(g, t, aimAt(g, t, tr.pos.y, s0), aimAt(g, t, tr.pos.y, s1), hit.radius);
-      const swept = root ? capsuleGap2(g, t, aimAt(g, t, tr.pos.y, root), aimAt(g, t, tr.pos.y, s1), hit.radius) : tip;
-      const best = swept.gap2 < tip.gap2 ? swept : tip;
+      const best = bladeGap(g, t, tr.pos, hit, s0, s1);
       if (best.gap2 > (hit.radius + best.radius) ** 2 || walled(g, id, t, s1.y)) continue; // (a wall stops the blow: it is tried again next frame, from where the swinger then stands)
       a.hits.add(t);
       const crit = backstab(g, id, t);

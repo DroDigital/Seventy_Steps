@@ -164,8 +164,8 @@ function flank(p: Prop, spot: Spot): void {
   p.z += Math.cos(spot.th) * d;
 }
 
-/** An arena's set: its props, in the order its puts name them. `taken` (a hall's: its walls, pillars and doorways) turns away a piece that would stand where something is; `about` is what stands there already. */
-export function arenaSet(set: ArenaSet, s: SetSite, taken?: (p: Prop, reach?: number) => boolean, about: readonly Prop[] = []): Prop[] {
+/** An arena's set: its props, in the order its puts name them. `taken` (a hall's: its walls, pillars and doorways) turns away a piece that would stand where something is, `reach` its breadth if not its own; `about` is what stands there already. */
+export function arenaSet(set: ArenaSet, s: SetSite, taken?: (p: Prop, piece?: Piece, reach?: number) => boolean, about: readonly Prop[] = []): Prop[] {
   const rng = createRng((hash2(Math.round(s.x), Math.round(s.z), WORLD.seed + 61) * 4294967296) >>> 0);
   const kept: { p: Prop; join: boolean }[] = [];
   const out: Prop[] = [];
@@ -175,10 +175,10 @@ export function arenaSet(set: ArenaSet, s: SetSite, taken?: (p: Prop, reach?: nu
       const p = prop(piece, spot, s.y, yawOf(layoutFace(where), spot, s, rng), rng);
       if (!p) continue;
       if ('lane' in where && spot.side) flank(p, spot);
-      if (taken?.(p)) continue;
+      if (taken?.(p, piece)) continue;
       if (laidThrough(p) && propColliders(p).length) { // (2026-12-14: laid out as walked through, solid now: where its true breadth would close what the layout keeps clear, it stays walked through)
         const k = colliderReach(p);
-        if (taken?.(p, k) || blocks(p, s, !!piece.heart, k) || kept.some((o) => Math.hypot(o.p.x - p.x, o.p.z - p.z) - reach(o.p) - k < SET_RULES.gap)) markGhost(p);
+        if (taken?.(p, piece, k) || blocks(p, s, !!piece.heart, k) || kept.some((o) => Math.hypot(o.p.x - p.x, o.p.z - p.z) - reach(o.p) - k < SET_RULES.gap)) markGhost(p);
       }
       if (propColliders(p).length && !laidThrough(p)) { // (2026-12-14: a model whose boxes are read from its faces, once a ghost, keeps the place the set gave it)
         if (blocks(p, s, !!piece.heart)) continue;
@@ -197,7 +197,7 @@ export function arenaSet(set: ArenaSet, s: SetSite, taken?: (p: Prop, reach?: nu
     if (taken?.(q) || Math.hypot(q.x - s.x, q.z - s.z) > s.radius * SET_RULES.edge) return false;
     if (!propColliders(q).length) return true;
     const k = colliderReach(q);
-    return !taken?.(q, k) && !blocks(q, s, false, k) && kept.every((o) => Math.hypot(o.p.x - q.x, o.p.z - q.z) - reach(o.p) - k >= SET_RULES.gap);
+    return !taken?.(q, undefined, k) && !blocks(q, s, false, k) && kept.every((o) => Math.hypot(o.p.x - q.x, o.p.z - q.z) - reach(o.p) - k >= SET_RULES.gap);
   });
 }
 

@@ -15,6 +15,7 @@ import { createLanternShadow, type LanternShadow } from './lanternShadow';
 import { createLampShadows, type LampShadows } from './lampShadows';
 import type { NearField } from './displaceField';
 import { createMirrorView, type MirrorView } from './mirrorView';
+import { createMoments } from './moments';
 import { createReflection, type Reflection } from './reflection';
 import { createMoonShadow, type MoonShadow } from './moonShadow';
 import { createPostPass, type PostPass } from './postPass';
@@ -99,6 +100,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   const lamps = createLampShadows();
   const reflection = createReflection();
   const mirror = createMirrorView();
+  const moments = createMoments();
   worldUniforms.uMarkCharacters.value = 1; // the post pass reads characters from the target's alpha
   const size = new THREE.Vector2(RENDER.width, RENDER.height);
 
@@ -139,6 +141,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     } finally {
       scene.matrixWorldAutoUpdate = auto;
     }
+    moments.take(renderer, target.texture);
     bloom.render(renderer, target.texture, { depth: target.depthTexture, projInv: camera.projectionMatrixInverse }); // (2026-12-15: with the depth, so the mist scatters a far light's glow alone)
     renderer.setRenderTarget(picture);
     renderer.render(post.scene, post.camera);

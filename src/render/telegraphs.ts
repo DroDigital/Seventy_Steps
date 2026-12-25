@@ -13,9 +13,12 @@ import type { MoveDef } from '../data/moves';
 import { moveDef } from '../systems/actions';
 import { isAbsent, type Game } from '../systems/components';
 import { targetOf } from '../systems/specials';
+import { blowOrigin } from '../systems/strikes';
 import { creatureOf } from '../systems/creatures';
+import { covered } from '../systems/travel';
 import { aoeLook } from './aoeLook';
-import { attackLook } from './attackLook';
+import { petrifies } from './stoneGaze';
+import { attackLook, beamLook } from './attackLook';
 import { CLOUDS, matterLook } from './matterLook';
 import type { Decals } from './decals';
 import type { GroundFx } from './groundFx';
@@ -40,7 +43,8 @@ export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Tel
   /** What one boss's move shows at this frame. */
   function show(id: Entity, def: MoveDef, frame: number, alpha: number): void {
     decals.style(aoeLook(creatureOf(g, id)?.id));
-    const { danger: DANGER, ring: RING, mind: MIND, line: LINE } = attackLook(g, id); // (lifted: a mark in near black on a dark floor is not seen)
+    const { danger: DANGER, ring: RING, mind: MIND, line } = attackLook(g, id); // (lifted: a mark in near black on a dark floor is not seen)
+    const LINE = def.shot || def.sweep ? beamLook(g, id).line : line; // (a beam's line in the beam's own light)
     const p = lerp(id, alpha)!;
     const tr = c.transform.get(id)!;
     const yaw = tr.prevYaw + (tr.yaw - tr.prevYaw) * alpha;
@@ -52,7 +56,7 @@ export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Tel
     if (h && frame < h.window[1]) {
       const fill = frame / h.window[0];
       const mo = def.motion;
-      if (mo && mo.dir === 'facing') decals.lane(p.x, p.y, p.z, yaw, mo.distance + h.reach + h.radius, h.radius + 0.3, fill, DANGER);
+      if (mo && mo.dir === 'facing') decals.lane(p.x, p.y, p.z, yaw, mo.distance * (1 - covered((frame - mo.window[0]) / (mo.window[1] - mo.window[0]), mo.ease)) + h.reach + h.radius, h.radius + 0.3, fill, DANGER); // (what is left of its way)
       else if (h.reach < 0.05) decals.disc(p.x, p.y, p.z, h.radius + 0.4, fill, DANGER);
       else if (Math.abs(h.arc[0] - h.arc[1]) < 1) {
         const a = yaw - (h.arc[0] * Math.PI) / 180;
@@ -97,25 +101,27 @@ export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Tel
     if (wv?.lane && frame < wv.frame) decals.lane(p.x, p.y, p.z, toward, wv.reach, wv.lane.half, frame / wv.frame, RING, 0.9); // the lane the water will take
     else if (wv && frame < wv.frame) decals.ring(p.x, p.y, p.z, body + 0.6 + 2.4 * (frame / wv.frame), 0.35, RING, 0.9);
     const cl = def.cloud;
-    if (cl && frame < cl.frame) decals.swirl(p.x, p.y, p.z, body + cl.radius * 1.6, CLOUDS[cl.kind].billow[0], 0.7);
+    if (cl && frame < cl.frame) decals.swirl(p.x, p.y, p.z, body + cl.radius * 1.6, CLOUDS[cl.look ?? cl.kind].billow[0], 0.7);
     const sw = def.sweep;
     if (sw && frame < sw.window[0]) { // the arc it will cross, and where it starts (the beam itself shows as it sweeps)
+      const o = sw.heart ? blowOrigin(g, id, true) : p; // (the Colour's shaft stands at the well, not at the body)
       for (let arm = 0; arm < (sw.arms ?? 1); arm++) {
         const bearing = yaw + arm * Math.PI * 2 / (sw.arms ?? 1);
-        decals.sector(p.x, p.y, p.z, bearing, sw.length, sw.arc, frame / sw.window[0], LINE, 0.6);
-        decals.lane(p.x, p.y, p.z, bearing - (sw.arc[0] * Math.PI) / 180, sw.length, sw.width, 1, LINE);
+        decals.sector(o.x, o.y, o.z, bearing, sw.length, sw.arc, frame / sw.window[0], LINE, 0.6);
+        decals.lane(o.x, o.y, o.z, bearing - (sw.arc[0] * Math.PI) / 180, sw.length, sw.width, 1, LINE);
       }
     }
     const b = def.barrage;
     if (b && frame < b.window[0]) decals.disc(p.x, p.y, p.z, body + 1.5, frame / b.window[0], LINE, 0.8);
     const pl = def.pull;
     if (pl && frame < pl.window[1]) {
-      decals.swirl(p.x, p.y, p.z, Math.min(pl.range, (c.fight.get(id)?.arena.radius ?? Infinity) + COURT_SWIRL), MIND, 0.6); // (a colossus's pull reaches past its court: the court is what is drawn, not the whole sky's ground)
+      const o = pl.heart ? blowOrigin(g, id, true) : p; // (the Colour draws toward its well)
+      decals.swirl(o.x, o.y, o.z, Math.min(pl.range, (c.fight.get(id)?.arena.radius ?? Infinity) + COURT_SWIRL), MIND, 0.6); // (a colossus's pull reaches past its court: the court is what is drawn, not the whole sky's ground)
       const blast = def.then ? c.actor.get(id)?.moves[def.then]?.hit : undefined;
       if (blast) decals.disc(p.x, p.y, p.z, blast.radius + 0.4, frame / pl.window[1], DANGER);
     }
     const ef = def.effect;
-    if (ef?.kind === 'gaze' && frame < ef.window[1]) decals.lane(p.x, p.y, p.z, toward, ef.range, 0.5, frame / ef.window[0], MIND, 0.7);
+    if (ef?.kind === 'gaze' && frame < ef.window[1] && !petrifies(g, id)) decals.lane(p.x, p.y, p.z, toward, ef.range, 0.5, frame / ef.window[0], MIND, 0.7); // (a petrifier's look is a light that falls on all it sees: render/stoneGaze.ts)
     if (ef?.kind === 'summon' && frame < ef.window[0]) decals.ring(p.x, p.y, p.z, body + 3, 0.5, MIND, 0.8);
     const sa = def.sanity;
     if (sa && !sa.sight && frame >= sa.window[0] && frame < sa.window[1]) {
@@ -157,7 +163,7 @@ export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Tel
       }
       for (const [e, h] of c.hazard) { // the reach of a cloud, faint, on the ground under it
         const p = h.cloud && c.transform.get(e)?.pos;
-        if (p) decals.disc(p.x, p.y, p.z, h.radius, 1, CLOUDS[h.cloud!].billow[0], 0.28);
+        if (p) decals.disc(p.x, p.y, p.z, h.radius, 1, CLOUDS[h.look ?? h.cloud!].billow[0], 0.28);
       }
       ground.draw(decals, time);
       decals.end(time);

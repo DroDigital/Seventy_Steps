@@ -1,5 +1,5 @@
 /**
- * The fire of a shot that burns (2026-12-23): a skull aflame, a torch out of the Cavern of Flame, whatever a horror throws whose matter is flame. It was a
+ * The fire of a shot that burns (2026-12-23): a tongue of a pillar's flame, a torch, whatever a horror throws whose matter is flame. It was a
  * body in one flat colour within a flat disc of glow, with a small flame behind it; what other flames it had began inside the body, which hid them. It is
  * wreathed now: it flies in one body of flame that streams out behind it, and licks of fire begin on its faces, about it and ahead of its middle
  * (`flameSeats` finds where, on any shot). It is lit by them (render/boltViews.ts `BURNS`). Render only; pure.
@@ -21,15 +21,17 @@ export interface FlameSeat {
   form: 'lick' | 'mantle';
 }
 
-/** The shots that are fire themselves, whoever throws them, in the hue of their own fire or in their thrower's. */
-const AFLAME: Partial<Record<ShotForm, FlameHue | 'thrower'>> = {
-  skull: 'thrower',
-  brand: 'warm', // (the Cavern of Flame's own, though the priests' blows are pale)
+/** The shots that are fire themselves, whoever throws them, in the hue of their own fire or in their thrower's; null: one that never burns as it flies, though its thrower's blows are flame. */
+const AFLAME: Partial<Record<ShotForm, FlameHue | 'thrower' | null>> = {
+  flame: 'thrower', // (a tongue of the uncouth flames of an Ib platter, or of the Cavern of Flame's pillar)
+  brand: 'warm', // (a torch, whoever lobs it)
+  phial: null, // ("a phial of colourless liquid": glass, until it bursts)
 };
 
 /** The hue a shot of `form` burns in, thrown by one whose blows are of the colour `tone` and are flame (`burns`) or not; null: it does not burn. */
 export function fireOf(form: ShotForm, tone: Rgb, burns: boolean): FlameHue | null {
   const own = AFLAME[form];
+  if (own === null) return null;
   if (own && own !== 'thrower') return own;
   return own || burns ? hueOf(tone) : null;
 }

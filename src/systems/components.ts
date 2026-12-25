@@ -8,10 +8,11 @@ import type { HiddenPieceDef, Place } from '../data/arena';
 import type { MoveSet } from '../data/moves';
 import type { SaltId } from '../data/salts';
 import type { BrainDef } from '../data/archetypes';
-import type { AssemblyRecipe, Tier } from '../data/schema';
+import type { AssemblyRecipe, Squeeze, Tier } from '../data/schema';
 import type { DifficultyId, LevelId, UpgradeId } from '../data/tuning';
 import type { WeaponId } from '../data/weapons';
 import type { Collider, CollisionWorld } from '../world/colliders';
+import type { HelmHand } from './boat';
 import type { CameraRig } from './camera';
 import type { Bolt, Fight, Hazard, Mark, Prop, Reality, Wave } from './fightTypes';
 import type { Band, GameEvents } from './gameEvents';
@@ -41,6 +42,9 @@ export interface Body {
   aimHeight: number;
   fixed: boolean;
   assembly?: AssemblyRecipe; // a colossus's shape: its hurt zones follow it (hurt.ts)
+  post?: number; // (2026-12-14) the yaw a body held at its post (its model's `posted`) is drawn and struck at, whichever way it faces (creatures.ts)
+  hurt?: string; // its model's file: where that model's baked parts are, it is struck (hurtParts.ts), not along its capsule or its zones
+  squeeze?: Squeeze; // a body with no bones in it: what it gives to the walls about it (squeeze.ts)
 }
 
 /** Desired locomotion, written by the player controller or a brain and read by movement. */
@@ -106,6 +110,7 @@ export interface Brain {
   strafe: 1 | -1; // circling direction
   cooldown: number; // frames before the next attack
   speed: number;
+  hover?: number; // (2026-12-04) metres it is drawn above the ground, where not its archetype's: 0 for one that flies only elsewhere (EntityDef `fliesIn`)
   evadeIn?: number; // frames before it may try to slip another blow
   // How it hunts (playtest round 8: perception.ts, tactics.ts).
   aware?: number; // 0..1: how sure it is that a foe is about (alert below 1, hunting at 1)
@@ -124,6 +129,7 @@ export interface Brain {
   usedAt?: Record<string, number>; // ...the frame each was struck...
   learnt?: Record<string, number>; // ...and how each has fared on the investigator in this fight, -1..1; all three forgotten when its fight resets
   joined?: boolean; // an ally that has fallen in beside the investigator (its notice said once: round 19)
+  rearing?: number; // frames it has left to stand risen at the sight of its quarry (its `rears`: brain.ts)
 }
 
 export interface Drop {
@@ -261,6 +267,9 @@ export const isUnroused = (g: Pick<Game, 'ecs' | 'overworld'>, id: Entity): bool
 export const isUnseen = (g: Pick<Game, 'ecs' | 'overworld'>, id: Entity): boolean => (g.ecs.c.unseen.get(id)?.revealed ?? 1) <= 0 || isUnroused(g, id);
 
 /** Not in the world at all: dead, or on a hidden layer that is not shown. It neither acts nor collides, and nothing can touch it. */
+/** Metres a creature is drawn above its ground: its own (`Brain.hover`), else its archetype's. */
+export const hoverOf = (br: Brain | undefined): number => br?.hover ?? br?.def.params.hover ?? 0;
+
 export const isAbsent = (g: Pick<Game, 'ecs'>, id: Entity): boolean => g.ecs.c.dead.has(id) || g.ecs.c.layer.get(id)?.shown === false;
 
 /**
@@ -308,7 +317,9 @@ export interface Pilot {
   difficulty: DifficultyId; // chosen when the dream began, never after (round 38; data/playTuning.ts)
   cycle: number; // the journey through the dream, 0 the first (NG+, cycles.ts; round 12)
   steady: number; // frames left in which a swallow of Laudanum holds the mind: no sanity lost to auras, roars, gazes or the void
+  helm?: HelmHand; // at the Alert's wheel: what their hand asks of her (signatures/alert.ts)
   mended: number; // frames left in which a shot of Reagent holds the body: lingering hurts (pools, the void) do no harm
+  escape: number; // (2026-12-04) the frame until which no foe's blow lands: staggered by one, and a breath to roll after (systems/escape.ts)
   listening: Entity | null; // the person talked with: they face them and the camera frames them until they move (round 12; round 68: or until the hand takes the camera, `glance`; looking about no longer ends the talk)
   glance: boolean; // the hand has turned the camera since this talk began: it lets go of the speaker and stays where it is put (round 68)
   kneeling: { x: number; z: number } | null; // the Elder Sign rested at: they kneel to it until they move or act (round 15)

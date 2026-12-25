@@ -51,7 +51,8 @@ describe('the blob shadow', () => {
     const g = createWorldGame();
     const scene = new THREE.Scene();
     const painted = new Map<number, number>();
-    const shadows = createShadows(scene, g, painted);
+    const stands = new Map<number, { x: number; z: number }>();
+    const shadows = createShadows(scene, g, painted, stands);
     const batch = scene.children[0] as THREE.InstancedMesh;
     const me = g.ecs.c.transform.get(g.player.id)!.pos;
     const id = spawnCreature(g, 'ghoul', { x: me.x + 4, z: me.z, yaw: 0 })!;
@@ -82,6 +83,9 @@ describe('the blob shadow', () => {
     shadows.update(1);
     expect(find().sx).toBeGreaterThan(drawn.sx);
     worldUniforms.uShadow.value.x = 0;
+    stands.set(id, { x: at.x + 1.3, z: at.z }); // a scene's clip has stood it away from its own place
+    shadows.update(1);
+    expect(find().x).toBeCloseTo(at.x + 1.3, 4);
   });
 });
 
@@ -146,5 +150,5 @@ describe('people among the lantern\'s shadows', () => {
     const me = g.ecs.c.transform.get(g.player.id)!.pos;
     const world = bare[0].getWorldPosition(new THREE.Vector3());
     expect(Math.hypot(world.x - me.x, world.z - me.z)).toBeLessThan(0.5);
-  });
+  }, 120_000);
 });

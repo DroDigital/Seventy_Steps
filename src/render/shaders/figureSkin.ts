@@ -6,21 +6,27 @@
  * taken (`CREATURE_MODEL`: its light, its grade, its wounds, its death): the fragment stage is the figures' own, untouched.
  */
 
-import { SKIN_BLEND, SKIN_HEADER } from './skin';
+import { PLAYER_SHADE_PLACE, PLAYER_SHADE_VERT } from './playerShade';
+import { SKIN_BLEND, SKIN_HEADER, SKIN_PARTS } from './skin';
 
 export const FIGURE_SKIN_VERT = /* glsl */ `
-#ifdef FIGURE_EYES
+#ifdef FIGURE_BIND
 varying vec3 vBind;
 #endif
+#ifdef UNDER_COAT
+attribute float aUnder; // 1: what his coat lies over (render/playerBody.ts)
+#endif
 uniform highp sampler2D uBones;
+uniform vec4 uJoint[${SKIN_PARTS.most}]; // (named by the creatures' blend for what is cut away: a figure has none, and never reads it)
 attribute vec4 aSkinIndex;
 attribute vec4 aSkinWeight;
 ${SKIN_BLEND}
+${PLAYER_SHADE_VERT}
 `;
 
 /** The vertex in the figure's frame, then the world: `wp`, `wn` as the rigid path declares them. */
 export const FIGURE_SKIN_PLACE = /* glsl */ `
-#ifdef FIGURE_EYES
+#ifdef FIGURE_BIND
   vBind = position;
 #endif
   vec3 figureAt, figureNormal;
@@ -30,13 +36,22 @@ export const FIGURE_SKIN_PLACE = /* glsl */ `
 #endif
   vec4 wp = modelMatrix * vec4(figureAt, 1.0);
   vec3 wn = normalize(mat3(modelMatrix) * figureNormal);
+${PLAYER_SHADE_PLACE}
+`;
+
+/** What the coat lies over is drawn a little farther off than it is, along the eye's own ray: heavy cloth is thicker than its drawn sheet, and a thigh that presses into a fold does not come through it. */
+export const UNDER_COAT_PLACE = /* glsl */ `
+#ifdef UNDER_COAT
+  vec4 behind = projectionMatrix * vec4(vp.xyz * (1.0 + 0.06 * aUnder / max(length(vp.xyz), 0.2)), 1.0);
+  clip.z = behind.z / behind.w * clip.w;
+#endif
 `;
 
 /** Painted detail under the brim at portrait distance. Fade before the
  * iris becomes subpixel. Use the same coordinates on all three meshes. */
 export const PLAYER_EYES_FRAG = /* glsl */ `
   float detail = 1.0 - smoothstep(0.003, 0.009, fwidth(vBind.y));
-  if (detail > 0.0 && vBind.z > 0.035 && vBind.z < 0.115) {
+  if (detail > 0.0 && vBind.z > 0.12 && vBind.z < 0.22) {
     vec2 eye = vBind.x < 0.0 ? uEyes.xy : uEyes.zw;
     vec2 local = (vBind.xy - eye) * 1000.0;
     float arch = 1.0 - pow(abs(local.x) / 16.0, 2.0);

@@ -43,6 +43,8 @@ export const STEPS = {
   haunt: { stressFrom: 0.5, every: 2, aside: 0.9, behind: 1, scale: 1.25, fadeIn: 2.2, life: 40, alpha: 0.9, bands: ['fractured', 'unmoored'] },
   /** What is kicked up at a run: from this speed (m/s), at most this many specs a second. */
   puffs: { speed: 3, perSecond: 40 },
+  /** What a body thrown along the ground kicks up (2026-12-24): how many bits of a dodge's dive, of its coming round and of a step back, and between how many metres about the body they rise. */
+  tumble: { dive: 5, land: 6, back: 3, about: [0.16, 0.42] },
 } as const;
 
 /** One heel's kick: how many bits (a range), and each bit's size, life, lift and drift (ranges, drawn anew), as render/particles.ts takes them. */
@@ -70,6 +72,7 @@ export const PUFFS: Record<string, Puff> = {
   mud: { n: [2, 3], shape: 'disc', size: [0.06, 0.11], grow: 0.8, life: [0.35, 0.6], up: [1.4, 2.6], out: [0.4, 1.1], drag: 0.8, alpha: 0.95, color: [0.2, 0.16, 0.13], gravity: 10, settle: true },
   grass: { n: [1, 2], shape: 'shard', size: [0.06, 0.09], grow: 1, life: [0.5, 0.9], up: [0.8, 1.6], out: [0.3, 0.9], drag: 1.4, alpha: 0.8, color: [0.36, 0.4, 0.3], gravity: 5, spin: 5, settle: true },
   ooze: { n: [1, 2], shape: 'disc', size: [0.05, 0.1], grow: 0.9, life: [0.35, 0.55], up: [1, 2], out: [0.3, 0.8], drag: 0.8, alpha: 0.9, color: [0.26, 0.15, 0.15], gravity: 9, settle: true },
+  brushed: { n: [1, 1], shape: 'wisp', size: [0.18, 0.28], grow: 2.4, life: [0.4, 0.7], up: [0.1, 0.35], out: [0.5, 1.1], drag: 3.2, alpha: 0.2, color: [0.42, 0.4, 0.37] }, // the little a coat brushes off a floor that gives a heel nothing
   spray: { n: [3, 4], shape: 'disc', size: [0.07, 0.13], grow: 0.7, life: [0.35, 0.6], up: [1.5, 3.2], out: [0.5, 1.4], drag: 1, alpha: 0.8, color: [0.78, 0.8, 0.8], gravity: 9 },
 };
 

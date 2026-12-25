@@ -1,15 +1,17 @@
 /**
  * Round 80, the ground answers the body: the investigator, a rig and the nearest three bodies awake part the grass they go through (the
  * world shader's SWAY block reads `uBodies`), lay a lane of it down that rises again over a few seconds (render/trample.ts), and, in
- * soaked weather, ring the puddles where a boot or a hoof lands (the fragment shader's `uStep`). Dunwich's unseen horror is kept out of
- * it on purpose: the grass that bent for it would give away where it stands. 2026-12-15: under a roof too, where the dungeons' moss is
- * pressed by the same bodies (the shader's TREAD block); only the puddles' rings stay out under the sky. Render only; it reads the
- * simulation and writes the shared uniforms (render/worldMaterial.ts) and nothing else.
+ * soaked weather, ring the puddles where a boot or a hoof lands (the fragment shader's `uStep`). Dunwich's unseen horror parts it too
+ * (2026-12-12, the author, overturning round 80's choice to keep it out): "a great swath wider'n a barn is matted daown", and it stays
+ * down the longer (data/groundSkin.ts SWATH). 2026-12-15: under a roof too, where the dungeons' moss is pressed by the same bodies (the
+ * shader's TREAD block); only the puddles' rings stay out under the sky. Render only; it reads the simulation and writes the shared
+ * uniforms (render/worldMaterial.ts) and nothing else.
  */
 
 import type { Entity } from '../core/ecs';
-import { BODY_PUSH as B, FOOT_RINGS as F, TRAMPLE as T } from '../data/groundSkin';
-import { isAbsent, isUnseen, type Game } from '../systems/components';
+import { BODY_PUSH as B, FOOT_RINGS as F, SWATH, TRAMPLE as T } from '../data/groundSkin';
+import { hoverOf, isAbsent, isUnroused, type Game } from '../systems/components';
+import { MODEL_PREFIX } from '../systems/creatures';
 import { trample } from './trample';
 import { wetness } from './wetness';
 import { worldUniforms } from './worldMaterial';
@@ -19,6 +21,8 @@ export interface Pushed {
   y: number; // the feet
   z: number;
   r: number;
+  lay?: number; // metres: the lane it lays down, if its tale gives it one of its own (SWATH)
+  keep?: number; // and how many times the longer it stays down
 }
 
 export interface BodyPush {
@@ -30,8 +34,8 @@ export interface BodyPush {
 function standing(g: Game, id: Entity): boolean {
   const c = g.ecs.c;
   const model = c.model.get(id);
-  if (!model || model.startsWith('fx:') || isAbsent(g, id) || isUnseen(g, id) || c.brain.get(id)?.state === 'hidden') return false;
-  return (c.brain.get(id)?.def.params.hover ?? 0) <= B.hover;
+  if (!model || model.startsWith('fx:') || isAbsent(g, id) || isUnroused(g, id) || c.brain.get(id)?.state === 'hidden') return false;
+  return hoverOf(c.brain.get(id)) <= B.hover;
 }
 
 const clampR = (r: number): number => Math.min(B.most, Math.max(B.least, r));
@@ -72,6 +76,8 @@ export function chooseBodies(g: Game, eye: { x: number; z: number }, alpha: numb
     near[k] = d;
     const slot = out[first + k];
     [slot.x, slot.y, slot.z, slot.r] = [x, lerp(tr.prev.y, tr.pos.y), z, clampR(body.radius)];
+    const own = SWATH[(c.model.get(id) ?? '').slice(MODEL_PREFIX.length).split('#')[0]];
+    [slot.lay, slot.keep] = own ? [own.half, own.keep] : [undefined, undefined];
   }
   return first + kept;
 }
@@ -140,7 +146,7 @@ export function createBodyPush(g: Game): BodyPush {
       }
       trample.recentre(me.x, me.z);
       trample.decay(dt);
-      for (let i = 1; i < n; i++) trample.stamp(slots[i].x, slots[i].z, Math.max(T.least, slots[i].r * T.reach));
+      for (let i = 1; i < n; i++) trample.stamp(slots[i].x, slots[i].z, slots[i].lay ?? Math.max(T.least, slots[i].r * T.reach), slots[i].keep ?? 1);
       trample.sweep(fromX, fromZ, me.x, me.z, Math.max(T.least, me.r * T.reach)); // (the investigator's lane is unbroken, however slow the frame)
       trample.upload();
       u.uTrampleBox.value.set(trample.cx, trample.cz, 1 / T.cell, T.size / 2);

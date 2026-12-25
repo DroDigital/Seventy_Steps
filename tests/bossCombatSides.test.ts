@@ -108,7 +108,7 @@ describe('a boss swinging or reeling, seen from beside it or behind it', () => {
   });
 
   it('is unchanged for a creature that has no such art: it swings facing the camera, as before', () => {
-    const swing = seen('deep_one', 'lunge', [12, 0]);
+    const swing = seen('deep_one', 'deep_hop', [12, 0]); // (its own hop: the old lunge's job, 2026-12-07)
     expect(swing.state).toBe('attack');
     expect(swing.source).toMatch(/deep_one\/64x64\/front\/attack_\d\.png$/);
   });

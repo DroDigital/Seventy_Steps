@@ -39,7 +39,7 @@ describe('gear', () => {
     const worn = (id: string): readonly Gear[] => ENTITIES.find((e) => e.id === id)?.sprite?.gear ?? [];
     expect(worn('keziah_mason')).toContain('witch');
     expect(worn('nyarlathotep')).toEqual(expect.arrayContaining(['tall', 'coat', 'chain'])); // a tall man in a good coat, with a key on his watch chain
-    expect(worn('dr_munoz')).toContain('pipes');
+    expect(worn('dr_munoz')).toEqual(['coat']); // his suit: no canister and no lines, which his tale does not give him (2026-12-04, nothing invented)
     expect(worn('terrible_old_man')).toEqual(expect.arrayContaining(['cane', 'beard']));
     expect(worn('hypnos')).toContain('halo');
     expect(worn('high_priest')).toContain('mask');

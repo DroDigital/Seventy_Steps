@@ -41,6 +41,9 @@ function stand(g: Game, id: string, z: number, x = 0): Entity {
   return e;
 }
 
+/** Who stands beside a pool with nothing of theirs in it: a man, upright. (Fire on the ground takes a foe by its own limbs, systems/hurtParts.ts `onGround`, and a ghoul's hands are half a metre out.) */
+const NARROW = 'cthulhu_cultist';
+
 const hp = (g: Game, e: Entity): number => g.ecs.c.health.get(e)!.hp;
 
 /** Throws a flask with `salt` in it and steps until it has broken; the pool it left. */
@@ -167,7 +170,7 @@ describe('what each fire does', () => {
     const spot = throwOne(bench(), 'potash');
     const hurt = (salt: SaltId | null, x: number, z: number): number => {
       const g = bench();
-      const e = stand(g, 'ghoul', z, x);
+      const e = stand(g, NARROW, z, x);
       const [was, mine] = [hp(g, e), hp(g, g.player.id)];
       throwOne(g, salt);
       expect(hp(g, g.player.id)).toBe(mine);
@@ -183,7 +186,7 @@ describe('what each fire does', () => {
   it('its burst does not pass a wall', () => {
     const spot = throwOne(bench(), 'potash');
     const g = bench();
-    const e = stand(g, 'ghoul', spot.z, spot.x + 2.2);
+    const e = stand(g, NARROW, spot.z, spot.x + 2.2);
     g.world.colliders.push({ kind: 'box', min: { x: spot.x + 0.9, y: 0, z: spot.z - 4 }, max: { x: spot.x + 1.2, y: 4, z: spot.z + 4 } });
     const was = hp(g, e);
     throwOne(g, 'potash');

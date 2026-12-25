@@ -3,6 +3,7 @@
  * met, and a time skip no longer takes the opening a recovery gives. Measured on the investigator's own moves, not on a number written here.
  */
 import { describe, expect, it } from 'vitest';
+import { HEFT } from '../src/data/heft';
 import { ATTACKS, compileAttack, pacedAttack } from '../src/data/attacks';
 import { quickWeight } from '../src/data/bossPace';
 import { BOSS_BAND, PUNISH, bandOf, blowWeight, recoveryFor, type PunishBand } from '../src/data/bossPunish';
@@ -17,6 +18,7 @@ import { phaseBrain } from '../src/systems/fightPhase';
 import { createWorldGame } from '../src/systems/game';
 import { REALITY_TRICKS } from '../src/systems/realityTricks';
 import { NYARLATHOTEP_SIGNATURE } from '../src/systems/signatures/nyarlathotep';
+import { syncVariant } from '../src/systems/variantSwap';
 import { bossGame, hookFight } from './bossHelpers';
 import { record } from './worldHelpers';
 
@@ -24,7 +26,7 @@ const BANDS: readonly PunishBand[] = ['first', 'middle', 'deep', 'last'];
 const forms = ENTITIES.flatMap((e) => [e, variantOf(e, 'eldritch'), variantOf(e, 'boss')]).filter((d): d is EntityDef => !!d); // the Elder Shoggoth and the Polyp Swarm fight by a script only in a form
 const bosses = forms.filter((e) => e.bossScript);
 
-/** How the investigator's moves measure a window: a roll started when the blow lands is out of it 34 frames on, one read eight frames sooner 26, and a light blow strikes on its own frame. */
+/** How the investigator's moves measure a window: a roll started when the blow lands is out of it 31 frames on, one read eight frames sooner 23, and a light blow strikes on its own frame. */
 const strike = PLAYER_MOVES.light1.hit!.window[0];
 const lateRoll = PLAYER_MOVES.roll.release;
 const readRoll = lateRoll - 8;
@@ -103,7 +105,8 @@ describe('the punish windows (round 83)', () => {
     g.overworld = createWorldGame().overworld;
     g.overworld!.slain = new Set(['boss:cthulhu']);
     fight.phase = fight.script.phases.length - 1;
-    NYARLATHOTEP_SIGNATURE.step!(g, boss, fight); // the true form rebuilds the native moveset before it borrows
+    fight.engaged = true;
+    syncVariant(g, boss); // what comes out of the robe has its own moveset, before it borrows
     const actor = g.ecs.c.actor.get(boss)!;
     expect(actor.moves.cthulhu_feelers).toBeUndefined();
     const extra = NYARLATHOTEP_SIGNATURE.extra!(g, boss, fight);
@@ -111,7 +114,7 @@ describe('the punish windows (round 83)', () => {
     const body = g.ecs.c.body.get(boss)!;
     const paced = (id: keyof typeof ATTACKS) => pacedAttack(id, body.reach ?? body.height, bandOf(fight.id)); // (wound up as the borrower's pace has it)
     const feelers = paced('cthulhu_feelers');
-    expect(actor.moves.cthulhu_feelers.frames - feelers.windup - feelers.active).toBe(34); // Cthulhu's band is deep (39); the borrower's is last
+    expect(actor.moves.cthulhu_feelers.frames - feelers.windup - feelers.active).toBe(HEFT.cthulhu.cthulhu_feelers.recovery); // Cthulhu's band is deep (39) and the borrower's is last (34), and what he borrows keeps the weight of the limb it is (src/data/heft.ts)
     for (const { move } of extra) {
       const attack = paced(move as keyof typeof ATTACKS);
       expect(actor.moves[move].frames - attack.windup - attack.active, move).toBe(recoveryFor(attack, bandOf(fight.id)));

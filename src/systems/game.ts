@@ -12,7 +12,7 @@ import { stepPortalRide } from './mountPortal';
 import { MOUNT_QUEST } from '../data/mounts';
 import { yawOf, type V3 } from '../core/geom';
 import { createRng } from '../core/rng';
-import { ARENA } from '../data/arena';
+import { ARENA, ARENA_PORTAL } from '../data/arena';
 import { getEntity, type Variant } from '../data/registry';
 import { DEEP_ONE, TRAINING_DUMMY } from '../data/placeholders';
 import type { Place } from '../data/arena';
@@ -46,8 +46,6 @@ import { placeSystem } from './places';
 import { poiSystem } from './pois';
 import { createBuffer } from './inputBuffer';
 import { insightSystem, spawnTome } from './insight';
-import { measureSystem } from './measure';
-import { refreshRelicVitals } from './levels';
 import { aimPoint, frameOf, lockSystem } from './lockOn';
 import { movementSystem } from './movement';
 import { createOverworld, registerOverworld } from './overworld';
@@ -86,6 +84,8 @@ import { refreshSeals, registerSeals, sealSystem } from './seals';
 import { createReality, realitySystem, registerReality } from './reality';
 import { keptLampSystem } from './keptLamps';
 import { reagentSystem, registerReagent } from './reagent';
+import { ALERT } from '../data/alertTuning';
+import { registerAlert } from './signatures/alert';
 import { registerHastur } from './signatures/hastur';
 import { registerNyarlathotep } from './signatures/nyarlathotep';
 import { shotSystem } from './revolver';
@@ -105,6 +105,12 @@ export interface GameOptions {
   /** A roster creature to fight (it replaces the placeholder Deep One) or fight beside (allies). */
   creature?: string;
   variant?: Variant;
+  /**
+   * The arena without its columns and its doorway to nowhere (the author, 2026-12-20: a picture showed the doorway's banded posts
+   * where a colossus's legs were, and a column before it). The running game's arena is bare (`?arena`, `?spawn`, `?bestiary`, and
+   * the tools that photograph them); the tests' fights keep the arena they were measured in.
+   */
+  bare?: boolean;
 }
 
 /** The investigator in a world, with the hooks every game shares. */
@@ -116,7 +122,7 @@ function baseGame(world: CollisionWorld, spawn: Place, seed: number): Game {
     ecs,
     world,
     events: createEventBus<GameEvents>(),
-    player: { id, mount: createMountState(), buffer: createBuffer(), dodgeHeld: -1, sprinting: false, runLatched: false, blockHeld: false, blockRaised: false, echoes: 0, levels: { vigour: 0, endurance: 0, might: 0 }, arms: ['cane'], weapon: 'cane', stones: 0, shards: 0, reinforced: unreinforced(), checkpoint: { ...spawn }, laudanum: LAUDANUM.doses, reagent: REAGENT.doses, reagentMax: REAGENT.doses, oil: 0, salts: noSalts(), salt: null, flask: null, ammo: GUN.chamber, rounds: GUN.start, gun: 0, difficulty: DEFAULT_DIFFICULTY, cycle: 0, steady: 0, mended: 0, listening: null, glance: false, kneeling: null, falling: null, ask: false, rising: null, fogPass: null, gatePass: null, peace: null },
+    player: { id, mount: createMountState(), buffer: createBuffer(), dodgeHeld: -1, sprinting: false, runLatched: false, blockHeld: false, blockRaised: false, echoes: 0, levels: { vigour: 0, endurance: 0, might: 0 }, arms: ['cane'], weapon: 'cane', stones: 0, shards: 0, reinforced: unreinforced(), checkpoint: { ...spawn }, laudanum: LAUDANUM.doses, reagent: REAGENT.doses, reagentMax: REAGENT.doses, oil: 0, salts: noSalts(), salt: null, flask: null, ammo: GUN.chamber, rounds: GUN.start, gun: 0, difficulty: DEFAULT_DIFFICULTY, cycle: 0, steady: 0, mended: 0, escape: 0, listening: null, glance: false, kneeling: null, falling: null, ask: false, rising: null, fogPass: null, gatePass: null, peace: null },
     mind: createMind(),
     camera: createCameraRig(spawn.yaw),
     lock: { target: null, unseen: 0 },
@@ -138,6 +144,7 @@ function baseGame(world: CollisionWorld, spawn: Place, seed: number): Game {
   registerGun(g);
   registerPerception(g);
   registerPeace(g);
+  if (!__DEMO__) registerAlert(g); // what strikes the one at the Alert's helm strikes her
   registerCoop(g); // a companion's return at a rest or a rising (local co-op: coopLife.ts)
   return g;
 }
@@ -174,8 +181,8 @@ export function createWorldGame({ seed = WORLD.seed, save, carry, difficulty, de
   return g;
 }
 
-export function createGame({ seed = ARENA.seed, creature, variant }: GameOptions = {}): Game {
-  const g = baseGame(createArenaWorld(), ARENA.spawn, seed);
+export function createGame({ seed = ARENA.seed, creature, variant, bare = false }: GameOptions = {}): Game {
+  const g = baseGame(createArenaWorld(bare), ARENA.spawn, seed);
   g.player.rounds = GUN.carry; // the arena has no boxes to find and no merchant
   spawnCombatant(g, TRAINING_DUMMY, ARENA.dummy, 'enemy');
   const def = creature === undefined ? undefined : resolveCreature(creature, variant);
@@ -187,7 +194,7 @@ export function createGame({ seed = ARENA.seed, creature, variant }: GameOptions
   }
   else g.ecs.c.dread.set(spawnCombatant(g, DEEP_ONE, ARENA.deepOne, 'enemy'), dreadOf(getEntity('deep_one')!)); // it weighs on the mind like the roster's Deep One
   spawnTome(g, ARENA.tome);
-  for (const piece of ARENA.hidden) spawnPiece(g, piece);
+  for (const piece of ARENA.hidden) if (!bare || piece.name !== ARENA_PORTAL) spawnPiece(g, piece);
   cameraSystem(g, 0, 0, 0);
   return g;
 }
@@ -213,14 +220,17 @@ function talkFocus(pivot: V3, at: V3 | null): V3 | null {
 function cameraSystem(g: Game, lookX: number, lookY: number, dt: number): void {
   const tr = g.ecs.c.transform.get(g.player.id)!;
   g.camera.prevMountLift = g.camera.mountLift;
-  g.camera.mountLift += ((g.player.mount.active ? 1.05 : 0) - g.camera.mountLift) * Math.min(1, dt * 6);
+  const helm = !!g.player.helm; // at the Alert's wheel it stands off and above her, to see the whole of her and what lies ahead
+  g.camera.mountLift += ((helm ? ALERT.view.lift : g.player.mount.active ? 1.05 : 0) - g.camera.mountLift) * Math.min(1, dt * (helm ? 2.5 : 6));
   const tune = CAMERA_MODES[g.camera.mode];
   const pivot = { x: tr.pos.x, y: followY(g.player.falling, tr.pos.y) + tune.pivotHeight + g.camera.mountLift, z: tr.pos.z };
   const spread = shareCamera(g, dt); // local co-op: drawn toward a companion (coop.ts)
   [pivot.x, pivot.z] = [pivot.x + g.camera.share!.x, pivot.z + g.camera.share!.z];
   const focus = g.lock.target !== null ? aimPoint(g, g.lock.target) : g.player.listening !== null && !g.player.glance ? talkFocus(pivot, aimPoint(g, g.player.listening)) : null;
-  const frame = g.lock.target !== null && !g.player.mount.active ? frameOf(g, g.lock.target) : null; // a foe held in the lock is framed; a person spoken to, or a rig driven, is not
-  stepCamera(g.camera, { lookX, lookY, pivot, focus, frame, behind: tr.yaw, distance: (g.player.mount.active ? tune.mountDistance : tune.distance) + spread, probe: g.player.falling ? g.player.falling.lip.y + tune.pivotHeight : undefined, sea: !!g.player.falling?.water }, g.world, dt);
+  g.camera.still = lookX !== 0 || lookY !== 0 ? 0 : (g.camera.still ?? 0) + 1;
+  if (helm && !focus && g.camera.still > ALERT.view.still) g.camera.recenter = 2;
+  const frame = g.lock.target !== null && !g.player.mount.active && !helm ? frameOf(g, g.lock.target) : null; // a foe held in the lock is framed; a person spoken to, or a rig driven, is not
+  stepCamera(g.camera, { lookX, lookY, pivot, focus, frame, behind: tr.yaw + (helm ? ALERT.view.aside : 0), distance: (helm ? ALERT.view.boom : g.player.mount.active ? tune.mountDistance : tune.distance) + spread, probe: g.player.falling ? g.player.falling.lip.y + tune.pivotHeight : undefined, sea: !!g.player.falling?.water }, g.world, dt);
 }
 
 /**
@@ -273,7 +283,6 @@ export function stepGame(g: Game, input: InputFrame): void {
   reagentSystem(g);
   gunSystem(g);
   fightSystem(g);
-  measureSystem(g, refreshRelicVitals); // 2026-11-29: a horror's fight holds the investigator to its measure
   realitySystem(g);
   keptLampSystem(g); // 2026-12-14: the lamp left at a light-bound horror's middle stands solid
   lockSystem(g);

@@ -39,9 +39,9 @@ const horrors = (): EntityDef[] => ENTITIES.flatMap((d) => [d.bossScript && d, d
 const heightOf = (d: EntityDef): number => (d.sprite?.scale ?? d.assembly?.scale ?? 1.9);
 
 describe('the spinning barrage', () => {
-  it("is left to four horrors whose tales it fits: Keziah's daggers, Zann at his window, the Daemon Pipers and Yog-Sothoth", () => {
+  it('is left to three horrors whose tales it fits: Zann at his window, the Daemon Pipers and Yog-Sothoth (Keziah\'s daggers cut, 2026-12-05)', () => {
     const has = horrors().filter((d) => d.bossScript!.phases.some((p) => p.attacks.some((a) => baseOf(a.id) === 'barrage'))).map((d) => d.id); // each its own (2026-11-24)
-    expect(has.sort()).toEqual(['daemon_pipers', 'keziah_mason', 'yog_sothoth', 'zann_window_thing']);
+    expect(has.sort()).toEqual(['daemon_pipers', 'yog_sothoth', 'zann_window_thing']);
   });
 
   it('every new pattern is some horror\'s, and none is heavier than the barrage it replaces by more than a little', () => {

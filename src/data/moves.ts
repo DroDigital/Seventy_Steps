@@ -53,11 +53,16 @@ export interface VolleyDef {
   lob: boolean; // arcs to land where the target stood (spit)
   pool?: PoolDef; // left where it lands
   bounces?: number; // round 107: walls and pillars (and the court's rim) it glances off before a wall stops it
+  at?: Spot; // (2026-12-14, raised for every creature) where on its body it leaves, its own metres (left, up, ahead) as it stands at its post: an instrument at its side
+  reach?: Spot; // and from there, turned the way it faces: a pointing arm that comes round to its prey (render/models/modelTrack.ts); with neither, ahead of its capsule at its aim's height
   salt?: SaltId; // 2026-12-23: what was stirred into the flask (systems/saltedFire.ts)
 }
 
+/** A place on a body in its own metres: to its left, up, ahead. */
+export type Spot = readonly [left: number, up: number, ahead: number];
+
 /** What a burst of marked ground is made of (round 70): the picture and the sound of it, and what it leaves. */
-export type MarkLook = 'tentacle' | 'star' | 'flame' | 'bolt' | 'rift';
+export type MarkLook = 'tentacle' | 'star' | 'flame' | 'bolt' | 'rift' | 'rubble' | 'stone' | 'arms' | 'cats' | 'javelin' | 'pedestal';
 
 /**
  * Where marked ground lies (round 70): in a ring about the target, as a shower over the whole court, in lines out from the attacker, or creeping after the target until it locks.
@@ -85,6 +90,9 @@ export interface MarksDef {
   leaves?: PoolDef; // what each burst leaves where it fell (flame, for the conflagration)
 }
 
+/** What runs down a wave's lane when it is not water (2026-12-21, Phase 16b): the ridge of earth a bhole sends out, drawn by render/ridgeView.ts. */
+export type LaneLook = 'earth';
+
 /** A ring racing out along the ground from the attacker (the quake): roll through it or guard. */
 export interface WaveDef {
   frame: number;
@@ -93,8 +101,11 @@ export interface WaveDef {
   reach: number; // metres before it dies away
   damage: number;
   poise: number;
-  lane?: { half: number; push: number }; // round 70 (the tidal surge): not a ring but a straight wall of water toward the target, this many metres either side of its line, that shoves what it strikes
+  lane?: { half: number; push: number; look?: LaneLook }; // round 70 (the tidal surge): not a ring but a straight wall of water toward the target, this many metres either side of its line, that shoves what it strikes
 }
+
+/** What a cloud may be drawn as instead of by its kind: a grey miasma (2026-12-06), or the lake-green mist the beings of Ib came down in (2026-12-21, Phase 16b). */
+export type CloudLook = 'miasma' | 'mist';
 
 /** Clouds that rise about the attacker and drift after the target (round 70): a toxic one hurts the body, a dreaming one the mind. */
 export interface CloudDef {
@@ -107,6 +118,8 @@ export interface CloudDef {
   mind: number; // sanity a second it takes of one within, before the horror's weight (a toxic cloud's is none)
   drift: number; // m/s toward the target
   kind: 'toxic' | 'dream';
+  over?: boolean; // 2026-12-06: the bank rises over its maker (out of the place it is: the Voice's aperture), not out on its prey's side
+  look?: CloudLook; // 2026-12-06: drawn as this (render/matterLook.ts CLOUDS) and not by its kind
   blind?: boolean; // 2026-10-29, a blind horror's: the banks rise about its body at even bearings and spread outward, after no one
 }
 
@@ -119,6 +132,7 @@ export interface SweepDef {
   damage: number;
   poise: number;
   arms?: number; // simultaneous evenly spaced rays; each target can be hit only once per sweep
+  heart?: boolean; // 2026-12-06: it stands at the heart of its horror's fight (the Colour's shaft, out of the well's mouth), not at the body
 }
 
 /** Bolts loosed every few frames in several directions at once, the pattern turning as it goes (the barrage). */
@@ -154,14 +168,15 @@ export interface MoveDef {
   walk?: number; // share of the walking pace kept through it (a swallow, a shot of Reagent): the investigator walks on, slowly
   combo?: { light?: string; heavy?: string }; // chain: the next move for each attack button
   iframes?: Window; // invulnerable
+  aloft?: Window; // (2026-12-04) in the air, above a blade's reach: a melee blow passes beneath, a shot still finds it (combat.ts; drawn lifted, render/aloft.ts)
   parry?: Window; // frontal melee hits are parried
   interrupt?: Window; // wind-up frames in which a revolver hit interrupts this move
   hit?: HitDef;
   shot?: ShotDef;
   volley?: VolleyDef;
   pool?: PoolDef & { frame: number }; // spreads under the target on this frame
-  effect?: { window: Window; kind: EffectKind; range: number }; // range: how far a gaze reaches
-  motion?: { window: Window; distance: number; dir: 'facing' | 'input' | 'back' };
+  effect?: { window: Window; kind: EffectKind; range: number; ahead?: boolean }; // range: how far a gaze reaches; ahead: a teleport lands where its target is going (2026-12-05)
+  motion?: { window: Window; distance: number; dir: 'facing' | 'input' | 'back'; ease?: readonly [gather: number, settle: number] }; // `ease`: the shares of the window spent coming up to speed and coming to rest (systems/travel.ts); none: one speed throughout
   track?: { window: Window; rate: number }; // turn toward the target during these frames (rad/s)
   sanity?: SanityDef;
   item?: number; // the frame a consumable takes effect
@@ -173,7 +188,7 @@ export interface MoveDef {
   cloud?: CloudDef;
   sweep?: SweepDef;
   barrage?: BarrageDef;
-  pull?: { window: Window; speed: number; range: number }; // draws hostiles in range toward the attacker (m/s)
+  pull?: { window: Window; speed: number; range: number; heart?: boolean; rim?: number }; // draws hostiles in range toward the attacker (m/s), or (`heart`, 2026-12-06) toward the heart of its fight (the Colour's well); `rim`: metres from there within which it lets go (the well's own stones stand there)
   then?: string; // a creature's chain: the move it runs straight into as this one ends
   open?: number; // from this frame a colossus recovers, stooped, its head down within a blade's reach (hurt.ts; round 24)
 }
@@ -193,26 +208,26 @@ export const REACTIONS = {
 } satisfies MoveSet;
 
 const slash = (arc: readonly [number, number], light: string, anim: SwingAnim): MoveDef => ({
-  frames: 32,
+  frames: 36,
   anim,
   stamina: 14,
-  cancel: 20,
-  release: 22,
+  cancel: 22,
+  release: 24,
   combo: { light, heavy: 'heavy1' },
-  track: { window: [0, 8], rate: 8 },
-  motion: { window: [2, 12], distance: 0.5, dir: 'facing' },
-  hit: { window: [9, 13], damage: 22, poise: 14, guard: 18, hitstop: 2, reach: 1.3, radius: 0.45, height: 1.2, arc },
+  track: { window: [0, 10], rate: 8 },
+  motion: { window: [3, 15], distance: 0.65, dir: 'facing', ease: [0.3, 0.5] },
+  hit: { window: [12, 16], damage: 22, poise: 14, guard: 18, hitstop: 2, reach: 1.3, radius: 0.45, height: 1.2, arc },
 });
 
-const cleave = (arc: readonly [number, number], heavy: string, damage: number, windup: number, anim: SwingAnim): MoveDef => ({
-  frames: windup + 32,
+const cleave = (arc: readonly [number, number], heavy: string, damage: number, windup: number, anim: SwingAnim, step: Omit<NonNullable<MoveDef['motion']>, 'distance' | 'dir'> = { window: [windup - 12, windup + 3], ease: [0.35, 0.4] }): MoveDef => ({
+  frames: windup + 34,
   anim,
   stamina: 26,
-  cancel: windup + 16,
-  release: windup + 18,
+  cancel: windup + 18,
+  release: windup + 20,
   combo: { light: 'light1', heavy },
   track: { window: [0, windup - 6], rate: 5 },
-  motion: { window: [windup - 10, windup + 2], distance: 0.8, dir: 'facing' },
+  motion: { ...step, distance: 1.0, dir: 'facing' },
   hit: {
     window: [windup, windup + 6],
     damage,
@@ -232,27 +247,27 @@ export const PLAYER_MOVES = {
   light1: slash([70, -70], 'light2', 'slash'),
   light2: slash([-70, 70], 'light3', 'backhand'),
   light3: {
-    frames: 44,
+    frames: 48,
     anim: 'thrust',
     stamina: 18,
-    cancel: 30,
-    release: 32,
+    cancel: 32,
+    release: 34,
     combo: { light: 'light1', heavy: 'heavy1' },
-    track: { window: [0, 12], rate: 6 },
-    motion: { window: [6, 16], distance: 0.9, dir: 'facing' },
-    hit: { window: [14, 18], damage: 30, poise: 22, guard: 26, hitstop: 3, reach: 1.6, radius: 0.4, height: 1.25, arc: [0, 0] },
+    track: { window: [0, 14], rate: 6 },
+    motion: { window: [8, 20], distance: 1.2, dir: 'facing', ease: [0.25, 0.45] },
+    hit: { window: [16, 20], damage: 30, poise: 22, guard: 26, hitstop: 3, reach: 1.6, radius: 0.4, height: 1.25, arc: [0, 0] },
   },
-  heavy1: cleave([100, -60], 'heavy2', 44, 24, 'cleave'),
-  heavy2: cleave([-100, 60], 'heavy1', 48, 26, 'wheel'),
-  roll: { frames: 48, stamina: 18, cancel: 36, release: 34, iframes: [2, 24], motion: { window: [0, 34], distance: 4.2, dir: 'input' } }, // a full tumble takes the better part of a second; running on, it flows into the stride as it lands
-  backstep: { frames: 22, stamina: 12, cancel: 16, release: 14, rest: 10, iframes: [1, 7], motion: { window: [0, 12], distance: 2.4, dir: 'back' } }, // never twice in a row: spammed, it outran a sprint with i-frames a third of the time
+  heavy1: cleave([100, -60], 'heavy2', 44, 26, 'cleave'),
+  heavy2: cleave([120, -40], 'heavy1', 48, 28, 'wheel', { window: [0, 28], ease: [0.2, 0.4] }), // he goes forward as he wheels
+  roll: { frames: 48, stamina: 18, cancel: 33, release: 31, iframes: [2, 24], motion: { window: [0, 37], distance: 4.3, dir: 'input', ease: [0.08, 0.5] } }, // a full tumble takes the better part of a second; running on, it flows into the stride as it lands
+  backstep: { frames: 28, stamina: 12, cancel: 19, release: 17, rest: 10, iframes: [1, 8], motion: { window: [0, 17], distance: 2.4, dir: 'back', ease: [0.16, 0.42] } }, // never twice in a row: spammed, it outran a sprint with i-frames a third of the time
   parry: { frames: 36, stamina: 10, parry: [3, 11] },
   shoot: { // the revolver (round 22): one round, a shot that strikes like a heavy blow up close, and a beat before the next (systems/gun.ts: the cylinder, the fall-off with distance)
-    frames: 32,
-    cancel: 24,
-    release: 24,
-    track: { window: [0, 6], rate: 10 },
-    shot: { frame: 7, damage: 30, poise: 16, range: 22, hitstop: 3 },
+    frames: 36,
+    cancel: 27,
+    release: 27,
+    track: { window: [0, 8], rate: 10 },
+    shot: { frame: 9, damage: 30, poise: 16, range: 22, hitstop: 3 },
   },
   reload: { frames: 80, stamina: 6, cancel: 66, release: 56, item: 48, use: 'rounds', walk: 0.35 }, // the spare rounds go in on the item frame; walked out of after it, a blow cuts it short, and nothing loaded is lost
   drink: { frames: 46, cancel: 32, release: 30, item: 26, use: 'laudanum', walk: 0.4 }, // walking on slowly as they drink (playtest round 7) (2026-11-29, asked: as quick as a Souls game's flask: it took 60 frames, the draught on 34 and a roll out on 48)
@@ -267,7 +282,7 @@ export const PLAYER_MOVES = {
   },
   scatter: { frames: 30, cancel: 22 }, // a boss fight's E actions (spec §3E): the Powder of Ibn Ghazi...
   kindle: { frames: 40, cancel: 30 }, // ...relighting a lamp...
-  unbar: { frames: 40, cancel: 30 }, // (the bar of a shortcut's door worked: the lamp's motions, and no match in them: render/playerPose.ts `idOf`)
+  unbar: { frames: 40, cancel: 30 }, // (the bar of a shortcut's door worked: the lamp's motions, and no match in them: render/playerClips.ts `clipOf`)
   chant: { frames: 180, iframes: [0, 180] }, // ...and the incantation, which works only if it is chanted to its end: nothing the Horror throws lands on the chanter while it lasts, as at the helm (round 68; it was broken off by the first blow, and the last phase has little else)
   helm: { frames: 600, iframes: [0, 600] }, // at the Alert's helm, riding the deck: the ram ends it
 } satisfies MoveSet;

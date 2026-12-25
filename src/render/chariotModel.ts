@@ -11,7 +11,7 @@ import { modelledHorse } from './draftHorseModel';
 import { createSway, stepSway } from './lanternSway';
 import { SEAT_BACK } from './lanternCover';
 import type { CreatureModel } from './models/modelFormat';
-import { group, type MountBuilder } from './mountKit';
+import { group, MOUNT_COLORS, tube, type MountBuilder } from './mountKit';
 import { mountSkin } from './mountModels';
 import { hold } from './mountSeats';
 import type { ModelledMount } from './mounts';
@@ -49,6 +49,10 @@ export function modelledChariot(b: MountBuilder, root: THREE.Group, wagon: Creat
   const [upright, across] = [new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
   const boots = { L: hold(mate, [0.12, 0.1, 0.47], upright, across), R: hold(mate, [-0.15, 0.1, 0.52], upright, across) };
   const rail = hold(box, [-0.755, 1.545, -0.5], new THREE.Vector3(0.5, 0.86, 0), new THREE.Vector3(0, 0, -1));
+  // a forged hook over the arm rail at the driver's left, between its pad and its brass knob: their own lantern hangs from it, clear of the seat
+  const [railX, railY, railZ] = [0.672, 1.468, 0.262];
+  b.add(box, [tube(([[-0.024, -0.012], [-0.021, 0.014], [0, 0.026], [0.036, 0.012], [0.074, -0.026], [0.1, -0.04], [0.121, -0.031], [0.126, -0.008]] as const).map(([x, y]) => [railX + x, railY + y, railZ] as const), 0.0052, MOUNT_COLORS.iron)]).name = 'lantern-hook';
+  const hook = group(box, railX + 0.104, railY - 0.037, railZ);
 
   const lamps = (['L', 'R'] as const).map((side, i) => {
     const middle = anchors[`flame${side}`], seed = (i ? -1 : 1) * 1.7 + 3;
@@ -72,8 +76,8 @@ export function modelledChariot(b: MountBuilder, root: THREE.Group, wagon: Creat
 
   return {
     seat, back: { at: box, slab: SEAT_BACK },
-    holds: { feet },
-    mate: { at: mate, sideways: true, hands: { R: rail }, feet: boots },
+    holds: { feet, top: 0.467, lamp: { hook } },
+    mate: { at: mate, sideways: true, hands: { R: rail }, feet: boots, top: 0.47, lamp: { left: 0.35, top: 0.39 } }, // (on the bare end of the bench, past its cushion)
     wheels: ([['FL', WAGON.fore], ['FR', WAGON.fore], ['RL', WAGON.hind], ['RR', WAGON.hind]] as const).map(([k, w]) => ({ hub: bones[`wheel${k}`], radius: w.radius, half: 0.034, rubber: false, hind: w === WAGON.hind })),
     hooves: ['FL', 'FR', 'HL', 'HR'].map((k) => horse.skin.bones[`hoof${k}`]),
     flames: lamps.map((l) => l.flame),

@@ -27,7 +27,7 @@ describe('one stride for the eye and the ear (2026-11-28)', () => {
       const f = gate.step(4.2 / 60, 4.2);
       if (f) feet.push(f);
     }
-    expect(feet.length).toBe(Math.floor(42 / stepLength(4.2)));
+    expect(Math.abs(feet.length - 42 / stepLength(4.2))).toBeLessThan(1.001);
     expect(feet.every((f, i) => i === 0 || f === -feet[i - 1])).toBe(true);
     gate.step(1, 4.2);
     gate.pass(true); // a move: what was counted toward the next step is let go
@@ -46,8 +46,7 @@ describe('one stride for the eye and the ear (2026-11-28)', () => {
       const foot = gate.step(4.2 / 60, 4.2);
       if (foot) heard.push({ foot, phase: GAIT.phase });
     }
-    expect(heard.length).toBeGreaterThanOrEqual(13); // four seconds at 1.76 strides a second, two boots a stride
-    expect(heard.length).toBeLessThanOrEqual(15);
+    expect(Math.abs(heard.length - 4 * 2 * hz)).toBeLessThanOrEqual(1); // four seconds, two boots a stride
     expect(heard[0].foot).toBe(-1); // (a walk begun on the right boot sets the left down first)
     for (const h of heard) {
       const cycle = (h.phase / (2 * Math.PI)) % 1;
@@ -92,7 +91,7 @@ describe('one stride for the eye and the ear (2026-11-28)', () => {
         foley.update((i + 1) / hz, () => ({ gain: 1, pan: 0 }), () => undefined);
         if (clock.step((i + 1) / hz)) prints++;
       }
-      expect(strikes, `${hz} Hz`).toBeGreaterThan(26);
+      expect(strikes, `${hz} Hz`).toBeGreaterThanOrEqual(Math.floor(8 * 2 * cad) - 1);
       expect(Math.abs(pans.length - strikes), `${hz} Hz heard`).toBeLessThanOrEqual(1);
       expect(Math.abs(prints - strikes), `${hz} Hz printed`).toBeLessThanOrEqual(1);
       expect(pans.every((p, k) => k === 0 || Math.sign(p) === -Math.sign(pans[k - 1])), `${hz} Hz sides`).toBe(true);

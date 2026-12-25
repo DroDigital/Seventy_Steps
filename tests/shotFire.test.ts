@@ -1,5 +1,5 @@
 /**
- * 2026-12-23, the shots that burn (render/shotFire.ts): a skull aflame was a bald ball in a flat disc of glow with one small flame behind it, for its other
+ * 2026-12-23, the shots that burn (render/shotFire.ts): a thing aflame was a bald ball in a flat disc of glow with one small flame behind it, for its other
  * flames began inside the ball, which hid them. A burning thing is wreathed now: its flames begin on its own faces, ahead of its middle and all about it,
  * and one streams out behind; its glow is its fire's.
  */
@@ -47,7 +47,9 @@ describe('a shot that burns', () => {
         expect(s.at[2], `${form}: ahead of its middle`).toBeGreaterThan((min.z + max.z) / 2);
       }
       const mid = [(min.x + max.x) / 2, 0, (min.z + max.z) / 2] as const;
-      expect(wreath.some((s) => s.at[0] > mid[0]) && wreath.some((s) => s.at[0] < mid[0]), `${form}: to both its sides`).toBe(true);
+      const pos = g.getAttribute('position');
+      const has = (side: number): boolean => Array.from({ length: pos.count }, (_, i) => i).some((i) => pos.getZ(i) > mid[2] + 0.1 && (pos.getX(i) - mid[0]) * side > 0.1);
+      for (const side of [1, -1]) if (has(side)) expect(wreath.some((s) => (s.at[0] - mid[0]) * side > 0), `${form}: to both its sides`).toBe(true); // (a hook has one, ahead of its middle)
       const broad = Math.max(max.x - min.x, max.y - min.y);
       const tip = mantle.at[2] - mantle.tall;
       expect(tip < min.z - 0.4 || (max.z - min.z > 1.9 * broad && tip < mid[2] - 0.4), `${form}: one body of flame streams out behind it (a torch's stick is clear of it): to ${tip.toFixed(2)} of ${min.z.toFixed(2)}`).toBe(true);
@@ -55,11 +57,20 @@ describe('a shot that burns', () => {
     }
   });
 
-  it('burns in its thrower’s hue, but for a torch out of the Cavern of Flame, which burns as the cavern does', () => {
-    expect(fireOf('skull', shotLook('charles_le_sorcier').color, true)).toBe('warm');
-    expect(fireOf('brand', shotLook('nasht_kaman_thah').color, false)).toBe('warm');
-    expect(fireOf('dagger', [0.4, 0.6, 1], true)).toBe('cold'); // a horror's whose matter is flame, whatever it throws
-    expect(fireOf('dagger', [0.4, 0.6, 1], false)).toBeNull();
+  it('burns in its thrower’s hue, but for a torch, which burns as wood does', () => {
+    for (const [id, move] of [['being_of_ib', 'ib_flame'], ['nasht_kaman_thah', 'nasht_flame']]) { // a tongue of flame, whoever tips it out
+      const { form, color } = shotLook(id, false, move);
+      expect([form, fireOf(form, color, false)], id).toEqual(['flame', 'warm']);
+    }
+    expect(fireOf('brand', shotLook('man_of_leng', true).color, false)).toBe('warm');
+    expect(fireOf('coin', [0.4, 0.6, 1], true)).toBe('cold'); // a horror's whose matter is flame, whatever it throws
+    expect(fireOf('coin', [0.4, 0.6, 1], false)).toBeNull();
+  });
+
+  it('but not the alchemist’s phial, which is glass and "colourless liquid" until it bursts', () => {
+    const { form, color } = shotLook('charles_le_sorcier');
+    expect(form).toBe('phial');
+    expect(fireOf(form, color, true)).toBeNull();
   });
 
   it('wears no disc of light: its glow is its fire’s', () => {

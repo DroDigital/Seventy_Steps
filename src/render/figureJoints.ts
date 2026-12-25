@@ -42,6 +42,12 @@ export const HUMAN_BLENDS: readonly JointBlend[] = [
   { child: 'head', parent: 'torso', axis: [0, 1, 0], radius: 0.045, sides: 'child', reach: [0.068, 0.084] },
 ];
 
+/** The investigator's, where he is drawn from his parts (2026-12-22): his ribs carry what a person's torso does, and give at the waist. */
+export const PLAYER_BLENDS: readonly JointBlend[] = [
+  ...HUMAN_BLENDS.map((j) => (j.parent === 'torso' ? { ...j, parent: 'chest' } : j)),
+  { child: 'chest', parent: 'torso', axis: [0, 1, 0], radius: 0.05, sides: 'both' },
+];
+
 /** The most a blended joint may turn, radians: past it the two turns' nearer signs change places and a shared point would jump (tests/figureSkin.test.ts holds every clip to it). */
 export const MOST_TURN = (165 * Math.PI) / 180;
 export const smoothstep = (a: number, b: number, x: number): number => {

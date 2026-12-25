@@ -39,11 +39,12 @@ describe('input buffer (in the action system)', () => {
 
   it('consumes a press at the cancel window, continuing the combo chain', () => {
     const { g } = scriptedGame();
+    const cancel = PLAYER_MOVES.light1.cancel!;
     stepGame(g, press('light'));
-    steps(g, 11); // light1 frame 11
-    stepGame(g, press('light')); // frame 12, 8 frames before the cancel window at 20
+    steps(g, cancel - 9);
+    stepGame(g, press('light')); // 8 frames before the cancel window
     steps(g, 7);
-    expect(actor(g)).toMatchObject({ move: 'light1', frame: 19 });
+    expect(actor(g)).toMatchObject({ move: 'light1', frame: cancel - 1 });
     stepGame(g, emptyInput());
     expect(actor(g)).toMatchObject({ move: 'light2', frame: 0 });
   });

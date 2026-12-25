@@ -80,6 +80,7 @@ export function fxAudit(id: string): FxAudit {
     startMove(act, move);
     const frames = (moveDef(act)?.frames ?? 60) + 60;
     for (let f = 0; f < frames; f++) {
+      for (const k of [...c.brain.keys()]) if (k !== g.player.id) c.brain.delete(k); // (2026-12-07: what it summons stands still; the audit counts the summoner's own)
       stepGame(g, emptyInput());
       time += 1 / 60;
       for (let i = alive.length - 1; i >= 0; i--) if (alive[i]! <= time) alive.splice(i, 1);

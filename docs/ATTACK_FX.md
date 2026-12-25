@@ -2,6 +2,7 @@
 
 How a horror's blows look, sound and feel (round 51). Everything here is render side: it reads the simulation's
 events and moves and never writes to it. The blows themselves (their windows, reach, damage) are unchanged.
+The rework planned for after the enemy models, which redraws all of this from the bodies: docs/FX_FIDELITY.md.
 
 ## The idea
 
@@ -127,7 +128,11 @@ are the knobs if the marks are too quiet or too loud.
   `FLIGHT` says whether it points where it goes, tumbles, flips or turns, and how large it is drawn. `tests/shotLook.test.ts` holds
   that every creature that shoots has one, that no two horrors share one, and that no shot is a cone.
 - **Beams** (`beams.ts`, `data/beamStyles.ts`; round 69): the two ribbons carry a pattern of the caster's own: a braid, running beads,
-  a crackle, a slow wave, bands of colour, a flame's tongue, dashes of ice, a dark core with a bright rim.
+  a crackle, a slow wave, bands of colour, a flame's tongue, dashes of ice, a dark core with a bright rim. A sweep that is a look
+  (`BEAM_GAZES`, 2026-12-22: the Great Ones' glance) leaves the caster's eyes in rays that come down along the line it sweeps.
+- **What a blow gathers** (`blowAir.ts`, `eclipse.ts`, `data/blowAir.ts`; 2026-12-22): matter drawn in from round about as one of a
+  horror's own blows winds up (the lights that come to Bokrug under the lake, the vapour at a Great One's hem), and a dark over the
+  moon and the sky that holds until the last of what it called down has fallen. Laid by the blow's own frames, whatever the screen draws.
 - **Melee** (`meleeFx.ts`): a blow's window opening (`Swung`) lights the arc of a swing, bursts a slam or ring, tears the ground
   behind a charge; a blow that lands on the investigator flares at the wound in the horror's own light.
 - **Sound** (`data/attackSounds.ts`, `render/audio/attackAudio.ts`): see below.

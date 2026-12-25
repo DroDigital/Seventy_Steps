@@ -6,7 +6,8 @@
  *  - Whatever else of a body comes down on it: a knee, a hand, the hips, the back and the head of one who kneels, rolls or lies there.
  *  - The creatures, which are pictures and have no feet to ask, by their stride and their breadth, as render/creatureTracks.ts lays their prints on
  *    other ground; one that crawls or flows leaves a trough. The mounts' wheels where the model has them, and their hooves as they land (`pressHoof`,
- *    render/hoofFx.ts). A blast throws it out of a hole; oil that burns on it melts it; what falls dead there leaves its shape.
+ *    render/hoofFx.ts). A creature drawn as its model presses it with its own hands and feet, where and when its clip sets them down
+ *    (render/models/modelSteps.ts), but for one that crawls. A blast throws it out of a hole; oil that burns on it melts it; what falls dead there leaves its shape.
  * `snowAt` says where there is snow to press. Read-only on the simulation.
  */
 import * as THREE from 'three';
@@ -23,6 +24,7 @@ import { segmentDistance } from '../world/roads';
 import { chunkOf, realmAt } from '../world/worldMap';
 import { BLASTS, type Wave } from './blastWaves';
 import type { Figure } from './figures';
+import { MODEL_STEPS, stepReader } from './models/modelSteps';
 import type { Particles } from './particles';
 import { ROLLING } from './rolling';
 import { snowAbout } from './snow';
@@ -199,6 +201,7 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
   const strides = new Map<Entity, { x: number; z: number; side: number }>();
   const wheels: ({ x: number; z: number; far: number } | null)[] = [];
   const fires = new Map<Entity, number>();
+  const contacts = stepReader();
   const blown = new WeakSet<Wave>();
   let [last, seen, motes] = [-1, 0, 0];
 
@@ -327,7 +330,14 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
             strides.delete(id);
             continue;
           }
+          if (MODEL_STEPS.own.has(id) && !(look && CRAWLS.has(look))) continue; // (its own feet press it, below)
           creature(id, mix(tr.prev.x, tr.pos.x, alpha), mix(tr.prev.z, tr.pos.z, alpha), body.radius, Math.hypot(tr.pos.x - tr.prev.x, tr.pos.z - tr.prev.z) * SIM.hz > 0.4, look);
+        }
+        for (const s of contacts(time)) {
+          const [body, look] = [c.body.get(s.id), defOf(g, s.id)?.sprite?.silhouette];
+          if (!body || leavesNone(g, s.id) || (look && (DRIFTS.has(look) || CRAWLS.has(look))) || Math.hypot(s.x - me.x, s.z - me.z) > SNOW.look.far[1]) continue;
+          const deep = Math.min(C.most, C.depth[0] + C.depth[1] * body.radius) * crustAt(s.x, s.z) * snowAt(g, s.x, s.z);
+          if (deep > 0) pressOval(s.x, s.z, s.yaw, C.along[0] + C.along[1] * s.radius, C.across[0] + C.across[1] * s.radius, deep, C.lip, C.spill);
         }
         for (const id of strides.keys()) if (!c.body.has(id)) strides.delete(id);
         for (const foot of feet.keys()) if (feet.size > 80) feet.delete(foot);

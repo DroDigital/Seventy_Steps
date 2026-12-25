@@ -2,7 +2,8 @@
 
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
-import type { MarkLook } from '../data/moves';
+import type { CloudLook, LaneLook, MarkLook } from '../data/moves';
+import type { Variant } from '../data/registry';
 import type { SaltId } from '../data/salts';
 import type { SampleSetId } from '../data/samples';
 import type { LevelId } from '../data/tuning';
@@ -101,6 +102,7 @@ export interface GameEvents {
   Petrified: { by: Entity };
   Named: { name: string; count: number }; // Hastur's name, flickering onto the HUD
   Rammed: { entity: Entity };
+  Alert: { deed: 'comes' | 'boarded' | 'gun' | 'struck' | 'shoulders' | 'driven'; ship: Entity; at: V3; power: number }; // what the steam yacht does and is done (signatures/alert.ts): `power` a collision's share of her full speed, or the hull left her
   Title: { text: string }; // a set piece's words across the screen
   Notice: { text: string }; // a short line mid-screen
   Overheard: { name: string; text: string }; // someone near says a line to themselves (overheard.ts; round 34)
@@ -108,14 +110,16 @@ export interface GameEvents {
   DemoEnded: Record<string, never>; // the demo's last horror has fallen: its end is said, once a save (systems/demo.ts; round 56)
   Healed: { entity: Entity; amount: number }; // a shot of West's Reagent
   Erupted: { at: V3; radius: number; by: Entity; look?: MarkLook }; // a marked spot bursts
-  Quaked: { at: V3; by: Entity; lane?: boolean }; // a ring goes racing out (round 70: or a wall of water)
+  Quaked: { at: V3; by: Entity; lane?: 'water' | LaneLook }; // a ring goes racing out (round 70: or a wall of water; Phase 16b: or a ridge of earth)
   Marked: { at: V3; by: Entity; look?: MarkLook }; // ground marked to erupt (at the first spot)
-  Clouded: { at: V3; by: Entity; kind: 'toxic' | 'dream' }; // a bank of air rises (round 70)
+  Clouded: { at: V3; by: Entity; kind: 'toxic' | 'dream'; look?: CloudLook }; // a bank of air rises (round 70)
   Swept: { by: Entity }; // a sweeping beam begins its sweep
   Explored: { region: string }; // more of a region seen (exploration.ts)
   Talked: { npc: string; name: string; title: string; lines: readonly string[]; voice?: string; rumor?: { boss: string; text: string }; shop?: string }; // recorded dialogue (in the recordings of `voice`, when someone speaks as another: the trader at the lamps); an optional written rumour and a merchant's wares follow
   RumorRead: { npc: string; boss: string }; // a written rumour was shown after a completed conversation (omens.ts)
   Speaking: { speaker: string; text: string; rate: number; seconds: number; curve: Float32Array }; // a recording has begun to sound: how long it is (as played) and where in it the voice sounds (core/pace.ts), so a caption can be said as it is spoken (ui/dialogue.ts)
+  BodyAct: { entity: Entity; act: string }; // a scene bids a body do an act of its own (data/cutscenes.ts `does`): a model plays its clip of that name over what it plays (render/models/modelPlayer.ts)
+  BodyGlimpse: { entity: Entity; as: Variant; seconds: number; back: number }; // a scene has a body seen as another of its own for a moment (data/cutscenes.ts `glimpse`; render/models/modelGlimpse.ts)
   Said: { speaker: string; text: string }; // a line said aloud, by `npc:<id>` (ui/dialogue.ts) or `boss:<id>` (a horror's scene: render/cinema.ts, cinemaDirector.ts): its recording plays (render/audio/speech.ts; the voices)
   Silenced: Record<string, never>; // a talk ended, or a scene was skipped: whoever was speaking is cut off
   Trade: { shop: string; name: string }; // a merchant's wares are shown (ui/shopMenu.ts; round 12)

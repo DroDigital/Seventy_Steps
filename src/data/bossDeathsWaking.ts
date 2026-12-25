@@ -37,10 +37,10 @@ export const WAKING_DEATHS: Readonly<Record<string, BossDeath>> = {
     cues: [{ at: 0, burst: 'powder', n: 36 }, { at: 0.1, set: 'shriek', gain: 0.9, pitch: 0.55 }, { at: 0.38, bolt: [0.62, 0.78, 1] }, { at: 0.39, blast: 0.9 }, { at: 0.4, ring: [0.86, 0.9, 1], to: 10, life: 0.8 }, { at: 0.45, until: 0.95, stream: 'stench', n: 30, where: 'feet' }, { at: 0.9, scar: [0.18, 0.16, 0.14], r: 6, life: 30 }],
   },
   keziah_mason: {
-    lore: 'The Dreams in the Witch House: she went out of Salem gaol by angles that lead through the walls of space, and at the Walpurgis rite Gilman strangled her with the chain of the crucifix. The chain takes her by the throat, and she slips out by the angle she came, drawn small into the garret\'s corner.',
-    body: { order: 'corner', motion: 'fold', dir: 1, rim: [0.62, 0.32, 0.95], lit: true },
+    lore: 'The Dreams in the Witch House: at the Walpurgis rite Gilman twisted the chain of the crucifix about her neck and tightened it until it cut off her breath; he let her rest on the floor where she had fallen, and the violet light went out. The chain takes her by the throat; she sinks to the floor and lies still, and the violet light about her goes out.',
+    body: { order: 'rim', motion: 'sink', rim: [0.62, 0.32, 0.95], lit: true }, // (2026-12-05: the tale's; she slipped out by the angle she came, which it does not give)
     move: { shake: 0.07 },
-    cues: [{ at: 0, burst: 'chain', n: 18, where: 'head' }, { at: 0.05, set: 'cackle', gain: 0.5, pitch: 0.6 }, { at: 0.35, until: 0.9, stream: 'angles', n: 40 }, { at: 0.95, light: [0.62, 0.32, 0.95], strength: 1.2, range: 6, seconds: 0.8 }],
+    cues: [{ at: 0, burst: 'chain', n: 18, where: 'head' }, { at: 0, light: [0.62, 0.32, 0.95], strength: 1, range: 5, seconds: 1.3 }], // "the old woman seemed to radiate a faint violet light"; "the violet light went out"
   },
   brown_jenkin: {
     lore: 'The Dreams in the Witch House: the rat-thing with human hands; Gilman kicked it over the gulf\'s brink and heard it whimper far below, and when the house came down its skeleton was found. Kicked, it goes over the brink into the dark, whimpering far below; a few small bones are left.',
@@ -49,10 +49,10 @@ export const WAKING_DEATHS: Readonly<Record<string, BossDeath>> = {
     cues: [{ at: 0, set: 'squeal', gain: 0.7, pitch: 1.3 }, { at: 0.05, burst: 'dust', n: 8, where: 'feet' }, { at: 0.5, burst: 'bone', n: 6, where: 'ground' }, { at: 0.75, set: 'squeak', gain: 0.35, pitch: 0.6 }],
   },
   black_man: {
-    lore: 'The Dreams in the Witch House: the Black Man of the witch-cult, of a dead black, with the book to be signed, the messenger of what lies outside. He is not wounded: the black of him runs out of his shape like ink into the dark, and the book is shut.',
+    lore: 'The Dreams in the Witch House: the Black Man of the witch-cult, of a dead black, who pointed to the book to be signed, the messenger of what lies outside; the tale never wounds him. He is not wounded: the dead black of him goes out of his shape into the dark, and the book is shut.',
     body: { order: 'rim', motion: 'diffuse', first: 0.35, rim: [0.06, 0.05, 0.08], tint: [0.02, 0.02, 0.03], tintBy: 1 },
     move: { sx: 1.35, sy: 1.12, ease: 'out' },
-    cues: [{ at: 0, sting: 'darkness', gain: 0.6 }, { at: 0.12, set: 'page', gain: 0.7, pitch: 0.7 }, { at: 0.3, until: 0.9, stream: 'ink', n: 36 }, { at: 0.92, burst: 'violet_motes', n: 8, where: 'head' }],
+    cues: [{ at: 0, sting: 'darkness', gain: 0.6 }, { at: 0.12, set: 'page', gain: 0.7, pitch: 0.7 }, { at: 0.3, until: 0.9, stream: 'ink', n: 36 }], // (2026-12-05: no violet: it is Keziah's light, not his)
   },
   joseph_curwen: {
     lore: 'The Case of Charles Dexter Ward: Willett said the formula of the Dragon\'s Tail against him, and Curwen fell to a thin coating of fine bluish-grey dust, his essential salts. He greys, falls in from the head down, and is a little of that dust on the floor.',
@@ -82,7 +82,7 @@ export const WAKING_DEATHS: Readonly<Record<string, BossDeath>> = {
     cues: [{ at: 0, light: [1, 0.98, 0.9], strength: 2.4, range: 20, seconds: 1.4 }, { at: 0.05, set: 'hiss', gain: 0.7, pitch: 0.7 }, { at: 0.05, until: 0.85, stream: 'black_smoke', n: 50 }, { at: 0.72, burst: 'burning_eye', n: 1, where: 'head' }, { at: 0.97, sting: 'lampLit', gain: 0.7 }],
   },
   whisperer: {
-    lore: 'The Whisperer in Darkness: in Akeley\'s chair the narrator found at the last the face and hands of Henry Wentworth Akeley; the fungus from Yuggoth that wore them had gone, and its buzzing voice. The buzzing stops, the face and hands fall into the chair, and what wore them goes up on its wings toward Yuggoth.',
+    lore: 'The Whisperer in Darkness: in Akeley\'s chair the narrator found at the last the face and hands of Henry Wentworth Akeley; the fungus from Yuggoth that wore them had gone, and its buzzing voice. The buzzing stops; the gown, the face and the hands lie where it shed them at Akeley\'s chair (its change of phase, 2026-12-20), and what wore them goes up on its wings toward Yuggoth.',
     body: { order: 'centre', motion: 'rise', rim: [0.72, 0.52, 0.5], tint: [0.7, 0.5, 0.48], tintBy: 0.55 },
     move: { y: 0.9, sx: 0.8, sy: 0.9, ease: 'in', from: 0.3 },
     cues: [{ at: 0.02, set: 'buzz', gain: 0.7, pitch: 0.6 }, { at: 0.12, burst: 'flesh', n: 10 }, { at: 0.3, set: 'wings', gain: 0.8, pitch: 0.8 }, { at: 0.35, until: 0.9, stream: 'spores_pink', n: 26 }],
@@ -114,6 +114,8 @@ export const WAKING_DEATHS: Readonly<Record<string, BossDeath>> = {
     lore: 'The Music of Erich Zann: past the high window there was no city, only the blackness of space illimitable, alive with motion and music, and the wind took Zann\'s manuscript out into it. The viol\'s shriek breaks off, the dark draws back into its own space, and the wind takes the pages after it.',
     body: { order: 'rim', motion: 'shrink', rim: [0.72, 0.74, 0.9], lit: true, tint: [0.02, 0.02, 0.04], tintBy: 0.5 },
     move: { y: 0.15, sx: 0.3, sy: 0.3, ease: 'in' },
+    modelMove: {}, // (its own clip takes him back into the dark and shuts the leaves on bare boards: only then does it go, from the rim in)
+    modelFrom: 0.78,
     cues: [{ at: 0, set: 'snap', gain: 0.9, pitch: 1.3 }, { at: 0.05, set: 'gust', gain: 0.8, pitch: 0.9 }, { at: 0.08, until: 0.65, stream: 'pages', n: 28 }, { at: 0.3, until: 0.9, stream: 'void_stars', n: 30 }],
   },
   high_priest: {
@@ -154,7 +156,7 @@ export const WAKING_DEATHS: Readonly<Record<string, BossDeath>> = {
   },
   hypnos: {
     lore: 'Hypnos: the friend who sought what sleep holds was found at the last a bust of marble, a godlike head, with the word HYPNOS on its pedestal. He sets into white marble from the feet up, the face last; then the rest falls away in chips, and the bust is what is left.',
-    body: { order: 'feet', motion: 'none', first: 0.55, rim: [0.82, 0.81, 0.76], tint: [0.88, 0.87, 0.82], tintBy: 1 },
+    body: { order: 'feet', motion: 'none', first: 0.55, rim: [0.5, 0.49, 0.46], tint: [0.5, 0.49, 0.46], tintBy: 1, sets: true },
     cues: [{ at: 0, set: 'whisper', gain: 0.5, pitch: 1.2 }, { at: 0.4, set: 'crunch', gain: 0.5, pitch: 1.3 }, { at: 0.58, until: 0.95, stream: 'marble', n: 40 }, { at: 0.95, scar: [0.8, 0.79, 0.74], r: 1, life: 30 }],
   },
   the_outsider: {
@@ -171,7 +173,8 @@ export const WAKING_DEATHS: Readonly<Record<string, BossDeath>> = {
   zkauba: {
     lore: 'Through the Gates of the Silver Key: Zkauba, wizard of Yaddith, in whose clawed body Carter came back as the Swami Chandraputra to the room of the coffin-shaped clock that told no earthly time, and went from it by the clock (the end is the Swami\'s; from its hints). He steps back into the clock\'s tall dark, the door shuts on him, the ticking stops.',
     body: { order: 'doors', motion: 'narrow', rim: [0.55, 0.45, 0.25], tint: [0.1, 0.09, 0.08], tintBy: 0.4 },
-    cues: [{ at: 0.05, set: 'click', gain: 0.6, pitch: 0.9 }, { at: 0.25, set: 'click', gain: 0.55, pitch: 0.9 }, { at: 0.45, set: 'click', gain: 0.5, pitch: 0.9 }, { at: 0.65, set: 'creak', gain: 0.6 }, { at: 0.92, set: 'thud', gain: 0.6, pitch: 0.7 }, { at: 0.93, burst: 'dust', n: 10, where: 'feet' }],
+    gore: true, // (2026-12-23, Phase 19a: the clothes a part at a time and two of four thin arms are what a blade may take of him, and what is under them is pale; docs/creature_models/zkauba.md)
+    cues: [{ at: 0.05, set: 'click', gain: 0.6, pitch: 0.9 }, { at: 0.25, set: 'click', gain: 0.55, pitch: 0.9 }, { at: 0.45, set: 'click', gain: 0.5, pitch: 0.9 }, { at: 0.65, set: 'zkaubaDoor', gain: 0.7 }, { at: 0.92, set: 'thud', gain: 0.6, pitch: 0.7 }, { at: 0.93, burst: 'dust', n: 10, where: 'feet' }],
   },
   voice_in_the_tomb: {
     lore: 'The tale of the tomb in the swamp (its title names a man the demo does not hold): Warren went down into the tomb, and up the telephone wire came at last a voice that was not his, deep, hollow, gelatinous, remote: "You fool, Warren is dead!" It says its last up the wire and goes back down where it came from, drawn line by line into the dark under the slab.',

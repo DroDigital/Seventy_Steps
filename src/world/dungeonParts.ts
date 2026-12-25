@@ -191,7 +191,7 @@ export const SIGN_KEEP = 2.9;
 /** Where things are put in a hall, in its own frame: a pillar keeps a pace from each (roomStyle.ts). */
 export function standing(r: RoomLayout): readonly (readonly [number, number, number?])[] {
   const s = roomSpots(r);
-  return [s.centre, [...s.sign, SIGN_KEEP], s.rest, s.gate, s.tome, [s.tome[0], -s.tome[1]], ...s.ring, ...(r.def.allyAt ? [r.def.allyAt] : []), ...s.lurk.slice(0, r.def.lurk?.length ?? 0)]; // (round 127: and where its foes lie in wait)
+  return [s.centre, [...s.sign, SIGN_KEEP], s.rest, s.gate, s.tome, [s.tome[0], -s.tome[1]], ...s.ring, ...(r.def.allyAt ? [r.def.allyAt] : []), ...s.lurk.slice(0, r.def.lurk?.length ?? 0), ...(r.def.bossAt ? [r.def.bossAt] : [])]; // (round 127: and where its foes lie in wait; 2026-12-14: and where its boss sits, off the middle)
 }
 
 /** A hidden bridge: its deck while shown, and an unseen edge across the gap while hidden. */

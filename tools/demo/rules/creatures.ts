@@ -26,6 +26,7 @@ const tier = (file: string, decl: string): PruneRule[] => [
 ];
 
 export const rules: readonly PruneRule[] = [
+  byEntity('src/data/hurt/index.ts', 'HURT_DATA'), // the baked hurt shapes (tools/creatures/hurt_bake.mjs): only those of the creatures the demo keeps
   ...tier('src/data/entities/lesser.ts', 'LESSER'),
   ...tier('src/data/entities/greater.ts', 'GREATER'),
   ...tier('src/data/entities/named.ts', 'NAMED'),
@@ -34,6 +35,10 @@ export const rules: readonly PruneRule[] = [
   ...tier('src/data/entities/allies.ts', 'ALLIES'),
   byEntity('src/data/bestiaryNotes.ts', 'FIELD_NOTES'),
   byEntity('src/data/creatureSounds.ts', 'CREATURE_SOUNDS'),
+  byEntity('src/data/creatureFoley.ts', 'CLIP_SOUNDS'), // (2026-12-19: a creature's own marked sounds, a boss's change of phase)
+  byEntity('src/data/heft.ts', 'HEFT'), // (2026-12-24, the weight pass: what each great body's mass asks of its blows, its falls, and what it sounds like coming down)
+  byEntity('src/data/heft.ts', 'REEL'),
+  byEntity('src/data/landings.ts', 'LAND_VOICE'),
   byEntity('src/data/reviewedLook.ts', 'REVIEWED_EYES'),
   byEntity('src/data/reviewedLook.ts', 'REVIEWED_BODY'),
   byEntity('src/data/reviewedLook.ts', 'REVIEWED_GROUND'),
@@ -42,15 +47,21 @@ export const rules: readonly PruneRule[] = [
   byEntity('src/data/attackSignatures.ts', 'HORRORS'),
   byEntity('src/data/attackSignatures.ts', 'THEMED_GREATER'),
   byEntity('src/data/bossPunish.ts', 'BOSS_BAND'),
+  { file: 'src/data/bossPunish.ts', decl: 'RECALIBRATED', shape: 'elements', by: 'self', keep: entities }, // (the horrors recalibrated as modelled: only the demo's own)
   byEntity('src/data/bossMovesFirst.ts', 'FIRST_MOVES'), // every horror's own blows (2026-11-24), by horror
   byEntity('src/data/bossMovesMiddle.ts', 'MIDDLE_MOVES'),
   byEntity('src/data/bossMovesDream.ts', 'DREAM_MOVES'),
   byEntity('src/data/bossMovesDeep.ts', 'DEEP_MOVES'),
   byEntity('src/data/bossMovesLast.ts', 'LAST_MOVES'),
+  byEntity('src/data/foeMovesLesser.ts', 'LESSER_FOE_MOVES', false), // the standard enemies' own blows (2026-12-02), by creature: so far all the demo's own (it keeps every one)
+  byEntity('src/data/foeMovesGreater.ts', 'GREATER_FOE_MOVES', false),
+  byEntity('src/data/allyMoves.ts', 'ALLY_MOVES'), // the allies' own (2026-12-24, Phase 21)
   byEntity('src/data/bossAttackTheme.ts', 'BOSS_ATTACK_THEME'),
   byEntity('src/data/bossStanding.ts', 'BOSS_STANDING'),
   byEntity('src/data/bossAuras.ts', 'BOSS_AURAS'),
   byEntity('src/data/foeBlows.ts', 'FOE_BLOWS'),
+  byEntity('src/data/foeBlows.ts', 'OWN_BLOWS', false), // (a line for each of their attacks)
+  byEntity('src/data/creatureFx.ts', 'FAR_READ'), // how a model still reads far off, and a light it carries (2026-12-04, 2026-12-22)
   byEntity('src/data/shotForms.ts', 'SHOTS'),
   byEntity('src/data/beamStyles.ts', 'BEAM_STYLES'),
   byEntity('src/data/epitaphs.ts', 'EPITAPHS'),
@@ -120,6 +131,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/endings.ts', decl: 'ENDING_IDS', shape: 'elements', by: 'self', keep: () => false }, // (the endings are the rest of the game's)
   { file: 'src/render/sprites/reviewedMerge.ts', decl: 'ALLIED_ART_KEYS', shape: 'elements', by: 'self', keep: entities }, // (the allies the demo keeps: its art)
   { file: 'src/data/gore.ts', decl: 'GORE', shape: 'properties', keep: entities }, // (each creature's break and blood, round 113)
+  byEntity('src/data/gore.ts', 'CREEPS'), // (what is cut from it draws itself back, 2026-12-22)
   byEntity('src/data/bossDeathsWaking.ts', 'WAKING_DEATHS'), // (each horror's own death, 2026-11-23)
   byEntity('src/data/bossDeathsDeep.ts', 'DEEP_DEATHS'),
   { file: 'src/data/hallLore.ts', decl: 'EARTH_LORE', shape: 'properties', keep: halls }, // (a boss hall's lore, by its first boss: round 108)

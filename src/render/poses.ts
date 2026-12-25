@@ -8,24 +8,23 @@
  */
 
 import * as THREE from 'three';
-import { wrapAngle } from '../core/geom';
 import type { ActKind } from '../data/npcActs';
 import { FALL } from '../data/tuning';
-import { PLAYER_GRIP_ALONG } from '../data/player/playerIndex';
 import type { MoveDef } from '../data/moves';
 import type { Figure } from './figures';
 import { settle, stride, type Ground } from './gait';
-import { playerMove, playerStride, poseFlash } from './playerPose';
+import type { Footing } from './playerFooting';
+import { posePlayer, poseFlash } from './playerPose';
 import { playerBlink, playerGaze } from './playerActing';
-import { reach } from './armReach';
-import { travel } from './playerStep';
-import { restHands, poseGloves } from './figureGrip';
+import { restHands } from './figureGrip';
+import { poseGloves } from './playerHands';
 import { actPose } from './npcActs';
 import { carryBaggage } from './npcContacts';
 import { showProps } from './npcProps';
 import { swing } from './swings';
 import { poseEcho } from './echoPose';
 import { poseGroundPickup } from './groundPickups';
+import { fistTurn } from './weaponHold';
 
 export interface PoseInput {
   move: string | null;
@@ -39,10 +38,18 @@ export interface PoseInput {
   time: number;
   travelX?: number; // direction of motion relative to facing during a locked strafe
   travelZ?: number;
-  ground?: Ground; // the lie of the land about the feet (flat when absent)
+  ground?: Ground; // the lie of the land about the feet (flat when absent)...
+  snow?: number; // ...and how deep in snow they stand, metres
   kneel?: number; // 0–1: kneeling before an Elder Sign, eased in and out (round 15)
   act?: { kind: ActKind; k: number }; // what a person is doing, and how far into it (0–1: they sit down, take it up; round 39)
   weapon?: string; // the investigator's: what is in his hand (his clips are made for it)
+  hz?: number; // ...how many strides a second he takes, how far he has gone over to stepping backward, to his fighting stance and to the guard's, and how far the sword-cane is drawn, 0 to 1 each (playerPose.ts)
+  back?: number;
+  fight?: number;
+  guarding?: number;
+  draw?: number;
+  footing?: Footing; // ...and where his boots stand in the world (playerFooting.ts)
+  offered?: { out: number; closed: number }; // ...and how far his free hand is held out for what is given him (finalePose.ts), and closed on it: 0 to 1
   drop?: { t: number; spin: number; sea?: { since: number; held: number } }; // over an edge: seconds into the fall, and which way it tumbles, 1 head first (round 54); in the sea (round 55): seconds since it met the water (-1 before), and seconds the tentacle has had it
 }
 
@@ -53,10 +60,14 @@ const ease = (t: number): number => {
 };
 const bump = (t: number): number => Math.sin(Math.PI * clamp01(t)); // 0 → 1 → 0
 
+const IN_FIST = 50; // degrees below square: how a weapon lies in his fist where no clip says (a fall)
+
 function rest(f: Figure): void {
   f.body.position.set(0, f.hip, 0);
   f.body.rotation.set(f.hunch, 0, 0, 'YXZ');
   for (const j of [f.torso, f.head, f.armR, f.armL, f.elbowR, f.elbowL, f.handR, f.handL, f.legR, f.legL, f.kneeR, f.kneeL, f.footR, f.footL, ...f.skirt]) j.rotation.set(0, 0, 0, 'YXZ');
+  for (const j of [f.chest, f.clavR, f.clavL, f.toeR, f.toeL]) j?.rotation.set(0, 0, 0, 'YXZ');
+  if (f.hold) fistTurn(IN_FIST, f.hold.quaternion);
   f.head.rotation.x = -f.hunch * 0.8; // keep a hunched head looking ahead
   f.lantern?.rotation.set(0, 0, 0);
   f.held = undefined;
@@ -215,101 +226,6 @@ function recoil(f: Figure, frame: number): void {
   f.kneeL.rotation.x = 0.3 * knock + 0.3 * dazed;
 }
 
-/** Eases a joint toward a rotation by `t` (1: all the way there; 0: it stays as the walk left it): through the quaternion, as a clip's joint reads as a folded Euler once it is bent past a right angle. */
-function toward(j: Figure['legR'], t: number, x: number, y = 0, z = 0): void {
-  j.quaternion.slerp(AIM.setFromEuler(EULER.set(x, y, z, 'YXZ')), t);
-}
-
-/** `k` on its own stretch `[a, b]` of the way, eased: 0 at and below `a`, 1 at and above `b`. */
-const stage = (k: number, a: number, b: number): number => ease((k - a) / (b - a));
-
-/** Where a weapon points at the kneel, radians off the hanging line (negative: ahead of him; the forearm lifts onto the knee and the body goes down, so the walk's carry would put a point through the ground: the wrist lays it out ahead, the way the fist carries it, never back through the floor). */
-const KNEEL_AIM: Readonly<Record<string, number>> = { cane: -1.4, axe: -1.5, cutlass: -1.3, rapier: -1.6 };
-const [AIM, EULER, FRAME, SAGITTAL] = [new THREE.Quaternion(), new THREE.Euler(), new THREE.Quaternion(), new THREE.Vector3()];
-
-/** Which way the weapon in his right hand points, off the hanging line, radians: its direction in the figure's own frame, from the quaternions of the chain that holds it. */
-function aimOf(f: Figure): number {
-  FRAME.identity();
-  for (let o: THREE.Object3D | null = f.handR; o && o !== f.root; o = o.parent) FRAME.premultiply(o.quaternion);
-  SAGITTAL.set(...PLAYER_GRIP_ALONG).applyQuaternion(FRAME); // the weapon's way out of his fist (tools/player/grip.py), not the hand's own line
-  return Math.atan2(-SAGITTAL.z, -SAGITTAL.y);
-}
-
-/** Turns the weapon in his right hand `by` radians, as seen from the side, about the figure's own x axis (not the hand's: that one is turned by the clip). */
-function turnAim(f: Figure, by: number): void {
-  FRAME.identity();
-  for (let o = f.handR.parent; o && o !== f.root; o = o.parent) FRAME.premultiply(o.quaternion); // F: the hand's parent in the figure's frame
-  AIM.setFromAxisAngle(SAGITTAL.set(1, 0, 0), by).premultiply(FRAME.clone().invert()).multiply(FRAME); // F⁻¹ · Rx · F
-  f.handR.quaternion.premultiply(AIM);
-}
-
-/** Brace the free hand against the raised knee. Work in chest space so
- * the hand stays there while he breathes or shifts his weight. */
-function braceKnee(f: Figure, weight: number) {
-  const arm = f.armL, elbow = f.elbowL, hand = f.handL;
-  const from = [arm, elbow, hand].map(j => j.quaternion.clone());
-  const target = new THREE.Vector3(0, -f.thigh, 0).applyQuaternion(f.legL.quaternion)
-    .add(f.legL.position).add(new THREE.Vector3(0.032, 0.194, -0.07))
-    .applyQuaternion(FRAME.copy(f.torso.quaternion).invert());
-  reach({ arm, elbow, hand, upper: elbow.position.length(), fore: hand.position.length() },
-    target.toArray(), [-0.16, -0.73, 0.66], [0.52, -0.9, -0.48]);
-  [arm, elbow, hand].forEach((j, i) => j.quaternion.slerp(from[i], 1 - weight));
-}
-
-/**
- * Resting at an Elder Sign: down on the right knee before the stone, head bowed, forearms on the raised
- * knee (round 15). The limbs ease toward the pose from whatever the stride left them at (round 19's
- * last fault: they were set outright, and as the kneel eased out but never quite reached nothing, they
- * stayed set to almost nothing, so the legs and arms never swung again until the game was restarted).
- * The parts have stretches of their own (round 22, for a slow rise): the head lifts first, the hands
- * push on the knee until half way up and then let go, and the legs and body unfold the whole way; the
- * body and legs run together, so the feet stay on the ground.
- */
-function kneel(f: Figure, k: number, weapon = ''): void {
-  const [low, hands, bow] = [stage(k, 0, 0.8), stage(k, 0, 0.5), stage(k, 0.3, 1)];
-  const aim = KNEEL_AIM[weapon];
-  const carried = aim === undefined ? 0 : aimOf(f);
-  f.body.position.y -= 0.4 * low;
-  f.body.rotateX(0.18 * low);
-  f.torso.rotateX(0.12 * low);
-  f.head.rotateX(0.45 * bow); // bowed
-  toward(f.legL, low, -1.3); // the front leg: thigh forward, shin straight down
-  toward(f.kneeL, low, 1.35);
-  toward(f.legR, low, 0.2); // the back leg: its knee to the ground
-  toward(f.kneeR, low, 1.55);
-  toward(f.armR, hands, -0.5, 0, -0.1);
-  toward(f.armL, hands, -0.6, 0, 0.14);
-  toward(f.elbowR, hands, -0.75);
-  toward(f.elbowL, hands, -0.75);
-  if (k > 0.25) braceKnee(f, stage(k, 0.25, 0.80));
-  if (aim !== undefined) turnAim(f, wrapAngle(carried + (aim - carried) * hands - aimOf(f))); // the wrist turns the weapon from where the walk carried it to where it clears the ground
-}
-
-/**
- * A clip's boots are set for the clip's own walk; a kneel bends the legs by hand over it, and the front boot would stand tilted into the
- * floor. So the pose is settled both ways, the clip's own feet and the ground's, and the one eased into the other over the first of the
- * kneel (a kneel eased to nothing leaves the stride as it was). The joints are blended as quaternions: a clip's knee bent past a right
- * angle reads as a folded Euler, which a lerp of its angles would twist.
- */
-function settleKneeling(f: Figure, ground: Ground | undefined, k: number): void {
-  const joints = [f.kneeR, f.kneeL, f.footR, f.footL, f.skirt[0], f.skirt[1]];
-  const keep = (): { y: number; q: THREE.Quaternion[] } => ({ y: f.body.position.y, q: joints.map((j) => j.quaternion.clone()) });
-  const put = (at: { y: number; q: THREE.Quaternion[] }): void => {
-    f.body.position.y = at.y;
-    joints.forEach((j, i) => j.quaternion.copy(at.q[i]));
-  };
-  const start = keep();
-  settle(f, ground, false);
-  const clips = keep();
-  put(start);
-  settle(f, ground, true);
-  const grounded = keep();
-  const t = stage(k, 0, 0.1);
-  put(clips);
-  f.body.position.y += (grounded.y - clips.y) * t;
-  joints.forEach((j, i) => j.quaternion.slerp(grounded.q[i], t));
-}
-
 function fall(f: Figure, frame: number): void {
   const t = ease(frame / 30);
   f.body.rotation.x = f.hunch * (1 - t) - (Math.PI / 2) * t;
@@ -411,22 +327,13 @@ export function pose(f: Figure, p: PoseInput): void {
     return;
   }
   if (p.drop) return p.drop.sea && p.drop.sea.since >= 0 ? thrash(f, p.drop.sea.since, p.drop.sea.held) : plunge(f, p.drop.t, p.drop.spin);
-  const mine = f.character === 'player'; // his own clips (playerPose.ts) where he has them
-  const player = { move: p.move, def: d, frame: p.frame, speed: p.speed, stride: p.stride, guard: p.guard, time: p.time, weapon: p.weapon ?? 'cane', rollYaw: p.rollYaw, travelX: p.travelX, travelZ: p.travelZ };
-  let [clipped, kneeling] = [false, false];
+  if (f.character === 'player') return posePlayer(f, p);
   if (!d || p.move === null) {
-    clipped = mine && playerStride(f, player);
-    if (!clipped) stride(f, p.speed, p.stride, p.time, p.guard);
-    if (clipped) travel(f, p.speed, p.stride, p.ground, p.travelX, p.travelZ);
-    if (p.kneel) kneel(f, p.kneel, mine ? player.weapon : '');
-    kneeling = clipped && !!p.kneel;
+    stride(f, p.speed, p.stride, p.time, p.guard);
     if (p.act) {
       actPose(f, p.act.kind, p.act.k, p.time);
       showProps(f, p.act.k > 0.02);
     }
-  }
-  else if (mine && (clipped = playerMove(f, player))) {
-    if (d.walk) travel(f, p.speed, p.stride, p.ground, p.travelX, p.travelZ);
   }
   else if (p.move === 'death') fall(f, p.frame);
   else if (p.move === 'stagger' || p.move === 'guardBreak') reel(f, p.frame / d.frames, p.move === 'guardBreak' ? 1.6 : 1);
@@ -441,19 +348,11 @@ export function pose(f: Figure, p: PoseInput): void {
     stride(f, p.speed, p.stride, p.time, false); // walking on beneath it
     (d.use === 'rounds' ? reload : d.use === 'reagent' ? inject : drink)(f, d, p.frame);
   }
-  if (clipped) {
-    f.body.rotateX(-0.18 * p.flinch);
-    f.head.rotateX(-0.25 * p.flinch);
-  } else {
-    f.body.rotation.x -= 0.18 * p.flinch;
-    f.head.rotation.x -= 0.25 * p.flinch;
-  }
-  if (kneeling) settleKneeling(f, p.ground, p.kneel!); // (a move in the hands of the clip keeps its own feet, kneel or none)
-  else if (!clipped || !p.speed || (p.move && !d?.walk)) {
-    // Account for the hips moving behind the feet as a person sits or leans.
-    const ground = p.ground, z = f.body.position.z;
-    settle(f, p.act && ground && z ? (x, dz) => ground(x, dz + z) : ground, !clipped);
-  }
+  f.body.rotation.x -= 0.18 * p.flinch;
+  f.head.rotation.x -= 0.25 * p.flinch;
+  // Account for the hips moving behind the feet as a person sits or leans.
+  const ground = p.ground, z = f.body.position.z;
+  settle(f, p.act && ground && z ? (x, dz) => ground(x, dz + z) : ground);
   if (f.loose) {
     const k = p.act && (!p.move || !d) && p.act.k > 0.02 ? ease(p.act.k) : 0;
     carryBaggage(f, p.time, p.stride, p.speed, k, p.ground);

@@ -1,6 +1,5 @@
 """Fit an unrigged T-pose to the exported figure without moving a single game pivot."""
 import numpy as np
-import gloves
 
 
 def ramp(a, b, x):
@@ -13,9 +12,8 @@ def middle(points):
 
 
 class Fit:
-    def __init__(self, rig, p, grip, player):
-        self.joints = gloves.joints(rig) if player else rig["joints"]
-        self.player = player
+    def __init__(self, rig, p, grip):
+        self.joints = rig["joints"]
         self.rig = rig
         self.j = {b['name']: np.array(b['at']) for b in self.joints}
         self.names = list(self.j)
@@ -38,7 +36,7 @@ class Fit:
         self.ankle = middle(abs(x[(y>.07) & (y<.13)]-self.center))
         self.heel = middle(z[(y>.07) & (y<.13)])
 
-    def place(self, p, panel=None):
+    def place(self, p):
         x,y,z = p.T
         j = self.j
         x = x - self.center
@@ -68,8 +66,6 @@ class Fit:
         put('body',(1-upper)*hip)
         for side, sign in [('L',1), ('R',-1)]:
             share = ramp(-.038,.038,sign*sx)
-            if panel is not None:
-                share += (1-ramp(.399,.455,y))*((panel==sign)-share)
             leg = (1-hip)*(1-upper)*share
             knee = 1-ramp(-.075,.075,sy-j['knee'+side][1])
             boot = 1-ramp(-.005,.06,sy-j['foot'+side][1])
@@ -114,9 +110,6 @@ class Fit:
             put('arm'+side,ramp(.74,1,arm)*(1-elbow))
             put('elbow'+side,arm*(elbow-hand))
             put('hand'+side,arm*hand)
-        if self.player:
-            for side in "RL":
-                gloves.place(side, p, out, w, self, ramp)
         # Correct the small loss at the soles and crown during voxelisation and collapse.
         out[:,1] += (bottom-out[:,1].min())*(1-ramp(.04,.14,y))
         out[:,1] += (top-out[:,1].max())*ramp(.87,.97,y)
@@ -125,30 +118,3 @@ class Fit:
         assert np.isfinite(out).all() and (weight[:,0]>0).all() and weight.min()>=-1e-8
         weight /= weight.sum(1,keepdims=True)
         return out, idx, weight
-
-
-def fit_investigator(pos, bi, bw, fit):
-    """Relax the Studio T-pose in bind space, keeping the animation sockets fixed."""
-    x, y, z = pos.T
-    side = np.sign(x)
-    # The source soles already splay by 22 and 18 degrees. Align them with the
-    # ankle frames so the stance, toe roll and idle turn come from the pose.
-    # Only the boots and shins turn, each about its own ankle: a coat's hem or
-    # anything hung low near the middle is left where it is.
-    for leg, toe in (('R', 22), ('L', -18)):
-        bones = [fit.names.index('foot' + leg), fit.names.index('knee' + leg)]
-        share = (np.isin(bi, bones) * bw).sum(1)
-        mine = (share > .5) & (y < .30)
-        ax, _, az = fit.j['foot' + leg]
-        angle = np.deg2rad(toe) * ramp(.30, .11, y[mine])
-        c, s = np.cos(angle), np.sin(angle)
-        dx, dz = x[mine] - ax, z[mine] - az
-        x[mine], z[mine] = ax + c*dx + s*dz, az + c*dz - s*dx
-
-    # Lower the ridge beside the collar, round the sleeve cap and bring the
-    # upper sleeve in. Fade out above the elbow so the cuff and glove still fit.
-    width = abs(x)
-    sleeve = ramp(.15, .26, width) * ramp(1.19, 1.43, y) * ramp(1.64, 1.54, y)
-    ridge = ramp(.09, .16, width) * ramp(.28, .20, width) * ramp(1.43, 1.62, y) * ramp(1.72, 1.64, y)
-    x -= side * .017 * sleeve
-    y += .011 * sleeve * ramp(1.36, 1.53, y) - .032 * ridge

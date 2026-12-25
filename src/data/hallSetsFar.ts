@@ -43,15 +43,14 @@ export const FAR_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('banner', scatter(4, [0.9, 0.99], { arc: [80, 280], face: 'in' }), { size: 0.85 }),
     ],
   },
-  // The temple on Yaddith-Gho: a circle of standing stones brought indoors, skulls on poles, idols and totems of the old rite, bones.
+  // The crypt on Yaddith-Gho (2026-12-22; data/yaddithGho.ts): the trap-door he came up by, thrown clear between two of the standing stones;
+  // the people of K'naa where his look found them, by the carvings, by the door; T'yog in the corner, his false scroll in his arms.
   ghatanothoa: {
     puts: [
-      put('rl_priest', ring(0.97, 5, { arc: [50, 310], face: 'in' }), { size: 1.1, tint: [0.2, 0.2, 0.24], keep: 0.15 }), // the wrapped priests of Mu in relief (round 79: INGSOC1984's, CC BY)
-      put('trilith', ring(0.93, 5, { jitter: 5, face: 'in' }), { size: 0.8 }),
-      put('skull_pole', ring(0.88, 9, { arc: [40, 320], jitter: 8 }), { size: 1.1 }),
-      put('idol', at(0.96, 180, { face: 'in' }), { size: 0.55 }),
-      put('totem', scatter(3, [0.88, 0.98], { arc: [70, 290] }), { size: 0.8 }),
-      put('bones_laid', scatter(3, [0.82, 0.97], { face: 'free' }), {}),
+      put('trapdoor', at(0.567, 144, { face: 'in' }), { heart: true }),
+      put('tyog', at(1.24, 226, { face: 'in' })),
+      ...[[0.89, 81], [0.84, 87], [0.93, 92], [0.92, 263], [0.86, 268], [0.93, 276], [0.93, 165], [0.92, 195], [0.89, 200], [1.05, 150], [1.02, 210], [0.86, 113], [1.02, 118], [1.03, 241]].map(([r, a]) => put('petrified', at(r, a, { face: 'in' }), { size: [0.94, 1.08], join: true })),
+      ...[[0.99, 34], [0.86, 331], [1.0, 318]].map(([r, a]) => put('petrified', at(r, a, { face: 'out' }), { size: [0.94, 1.06], join: true })), // those who ran
     ],
   },
   // The cylinders' vault of Rhan-Tegoth: tall cylinders like those in which the Yuggoth things keep brains, pedestals and the idol of the god.
