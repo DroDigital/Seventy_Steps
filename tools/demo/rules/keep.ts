@@ -4,6 +4,7 @@
  */
 
 import { KEEP } from '../../../src/data/demoContent.ts';
+import { CRITTER_IDS } from '../../../src/data/fauna.ts';
 
 type Kind = keyof typeof KEEP;
 
@@ -12,6 +13,9 @@ export const kept = (kind: Kind): ((id: string) => boolean) => {
   const set = new Set<string>(KEEP[kind]);
   return (id) => set.has(id) || set.has(id.split('#')[0]!);
 };
+
+/** Whether the demo has the recordings of `who` (public/audio/foes/<who>): a creature it keeps, or one of the small lives (src/data/fauna.ts). */
+export const hasVoice = (who: string): boolean => kept('entities')(who) || (CRITTER_IDS as readonly string[]).includes(who);
 
 /** Every realm of the full game, by id (data/regions.ts; `tests/demoContent.test.ts` holds this list to the file). */
 export const ALL_REALMS: readonly string[] = [

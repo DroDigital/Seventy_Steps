@@ -808,3 +808,6 @@ New work adds its line here, not to CLAUDE.md.
   `tools/phase_shots.mjs`.
 - 2026-12-25, a far body wears its page as the near one does: `tools/creatures/mesh_ops.py` `uvs_by_chart` (a far triangle's place on the page, from one island),
   `tools/creatures/far_pages.py` (the shipped files mended by it), `tests/modelFarPages.test.ts`.
+- 2026-12-25, the standard creatures' own sounds: who has what `data/creatureSounds.ts` (`own(...)`; a list is a draw), how many takes and how loud `data/creatureSets.ts`
+  (generated), which one is drawn `render/audio/soundPick.ts`, their calls, cries, efforts and the bodies heard near by `render/audio/creatureVoices.ts`, the files
+  `public/audio/foes`; what was asked for and the cutting `tools/creature_sounds.{json,py}`; `tests/creatureVoices.test.ts`, `tests/creatureSounds.test.ts`.

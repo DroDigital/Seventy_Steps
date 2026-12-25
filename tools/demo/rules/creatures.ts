@@ -4,7 +4,7 @@
  */
 
 import type { PruneRule } from '../prune.ts';
-import { kept } from './keep.ts';
+import { hasVoice, kept } from './keep.ts';
 
 const entities = kept('entities');
 const arenas = kept('arenas');
@@ -35,6 +35,7 @@ export const rules: readonly PruneRule[] = [
   ...tier('src/data/entities/allies.ts', 'ALLIES'),
   byEntity('src/data/bestiaryNotes.ts', 'FIELD_NOTES'),
   byEntity('src/data/creatureSounds.ts', 'CREATURE_SOUNDS'),
+  { file: 'src/data/creatureSets.ts', decl: 'CREATURE_SETS', shape: 'properties', keep: hasVoice }, // (2026-12-25: their own recordings; the small lives' stay)
   byEntity('src/data/creatureFoley.ts', 'CLIP_SOUNDS'), // (2026-12-19: a creature's own marked sounds, a boss's change of phase)
   byEntity('src/data/heft.ts', 'HEFT'), // (2026-12-24, the weight pass: what each great body's mass asks of its blows, its falls, and what it sounds like coming down)
   byEntity('src/data/heft.ts', 'REEL'),

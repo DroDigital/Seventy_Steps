@@ -38,7 +38,7 @@ export interface Fauna {
   flock(kind: CritterId, count: number, at: V3, yaw: number, speed: number, seconds: number): void;
 }
 
-export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, at: V3) => void): Fauna {
+export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, at: V3, who: CritterId) => void): Fauna {
   const atlas = critterAtlas();
   const tex = new THREE.DataTexture(atlas.data, atlas.width, atlas.height);
   [tex.magFilter, tex.minFilter, tex.generateMipmaps, tex.needsUpdate] = [THREE.NearestFilter, THREE.NearestFilter, false, true];
@@ -66,8 +66,10 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
   const heard = (l: Life): void => {
     if (!l.def.cry || now - lastCry < FAUNA.cryGap) return;
     lastCry = now;
-    cry(l.def.cry, { x: l.x, y: l.y, z: l.z });
+    cry(l.def.cry, { x: l.x, y: l.y, z: l.z }, l.nest.critter);
   };
+  /** Whether it is about, near the investigator, and one that cries now and then of itself. */
+  const idles = (l: Life): boolean => !!l.def.idle && !l.waiting && l.seen > 0.5 && (l.x - me.x) ** 2 + (l.z - me.z) ** 2 < FAUNA.idle ** 2;
   const disturb = (at: V3, reach: number): void => {
     for (const list of lives.values()) for (const l of list) if (!l.waiting && Math.hypot(l.x - at.x, l.z - at.z) < reach && startle(l, at)) heard(l);
   };
@@ -153,6 +155,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
       }
       seat(SEAT_MS);
       if (dt > 0) for (const list of lives.values()) for (const l of list) if (!l.waiting && live(l, dt, time, me, pace)) heard(l);
+      if (dt > 0 && p && !hidden) for (const list of lives.values()) for (const l of list) if (idles(l) && Math.random() < dt / l.def.idle!) heard(l);
       const flying = lives.get(NaN)!;
       if (flying.some((l) => l.mode === 'gone')) lives.set(NaN, flying.filter((l) => l.mode !== 'gone')); // a flock over, gone for good
       fog.value = worldUniforms.uFogAmount.value * FAUNA.fog;
