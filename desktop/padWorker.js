@@ -50,10 +50,11 @@ try {
     try { rescan(); } catch { /* a failed look leaves the pads as they are; the process stays */ }
   });
   // The pad's motors (2026-11-03: core/rumble.ts): the page numbers the pads as the snapshot lists them, the connected ones in order, so the same list is read here.
+  // The two strengths are handed over exchanged (2026-12-25): gamepad-node 1.5.0 passes SDL's rumble(low, high) the weak one first, where the strong is the low-frequency motor's. tests/padWorker.test.ts fails on a release that mends it: pass them straight then.
   const rumble = ({ index, strong, weak, ms }) => {
     try {
       const pad = Array.from(manager.getGamepads() ?? []).filter((p) => p && p.connected !== false)[index];
-      void pad?.vibrationActuator?.playEffect('dual-rumble', { startDelay: 0, duration: ms, strongMagnitude: strong, weakMagnitude: weak })?.catch?.(() => undefined);
+      void pad?.vibrationActuator?.playEffect('dual-rumble', { startDelay: 0, duration: ms, strongMagnitude: weak, weakMagnitude: strong })?.catch?.(() => undefined);
     } catch { /* a pad that cannot rumble is still a pad */ }
   };
   setInterval(send, EVERY_MS);
