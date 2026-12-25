@@ -816,3 +816,5 @@ New work adds its line here, not to CLAUDE.md.
   world's) and `cutscenesPhaseDeep.ts` (the sea's, the Dreamlands', the Beyond's), what they are made with `cutscenesPhaseKit.ts`; played, and kept from being skipped
   until seen, by `render/cinemaDirector.ts` (`Scene.firm`); the fight waiting under them `systems/bossFight.ts` (`staged`, `restsThrough`); tests/cinemaPhase.test.ts,
   `tools/phase_shots.mjs`.
+- 2026-12-25, a far body wears its page as the near one does: `tools/creatures/mesh_ops.py` `uvs_by_chart` (a far triangle's place on the page, from one island),
+  `tools/creatures/far_pages.py` (the shipped files mended by it), `tests/modelFarPages.test.ts`.

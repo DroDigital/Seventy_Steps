@@ -30,6 +30,8 @@ each needs and the doc that explains it.
   `creatures/<id>_paint.py` and the Tripo pieces in `build/`, and keeps the skin, the bones and every clip as they are; about 40 s a creature. It writes the
   record of the self-hit pass and the hurt shape's mark anew with it (their measures do not change). `--out` leaves the shipped file alone and writes the
   try elsewhere, to be photographed beside it.
+- `python3 -I tools/creatures/far_pages.py [<id> ...] [--dry]` (2026-12-25; needs `pip install numpy scipy pillow`): lays a shipped model's farther levels of detail on
+  their islands of the page again (striped plates from 14 m off), from the file alone and nothing else of it touched; no id: every model that needs it.
 - `python3 -I tools/creatures/reclip.py <id> --clips arrive [--dry] [--no-hit] [--sheet out.png [--frames 0,40,80] [--views q34,front] [--span 4]]`
   (2026-12-23): solves the named clips of a creature's module and writes them into its shipped `.s7m`, new or in the place of the old; the skin, the
   pages and every other clip keep their bytes (a clip's two ends are laid on the carried pose, but a death's last), so a creature whose Tripo body is not in the repository can be given a clip. Holds them to the seams and the
