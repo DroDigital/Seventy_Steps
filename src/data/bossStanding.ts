@@ -1,7 +1,7 @@
 /**
  * What a person has when they meet each horror (round 68; written by `node tools/bands.mjs --write` from the balance model's standings,
  * tests/balanceModel.ts, and held fresh by tests/bossStanding.test.ts), in the order they are met in: its Vigour and Might levels, the weapon's
- * edge, every level bought and the doses of Reagent carried (systems/measure.ts). On the first journey a horror's blows weigh what those levels
+ * edge, every level bought and the doses of Reagent carried (systems/measure.ts). On every journey a horror's blows weigh what those levels
  * put on them, whatever the investigator has (systems/bossScaling.ts `standingBossDamage`; 2026-11-29: the horrors do not scale with the
  * player's level); its health is authored.
  */

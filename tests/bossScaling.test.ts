@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { ENTITIES, getEntity, variantOf, type Variant } from '../src/data/registry';
-import { BOSS_STANDING } from '../src/data/bossStanding';
-import { BOSS, BOSS_OVERMATCH, DIFFICULTIES, NEW_GAME_PLUS, SHUB } from '../src/data/tuning';
+import { BOSS, DIFFICULTIES, NEW_GAME_PLUS, SHUB } from '../src/data/tuning';
 import { applyChange } from '../src/systems/arenaChanges';
 import { resetFight } from '../src/systems/bossFight';
 import { strike } from '../src/systems/combat';
 import { morph, spawnCreature } from '../src/systems/creatures';
-import { journeyBossDamage, overmatch, standingBossDamage } from '../src/systems/bossScaling';
-import { healthAt as bodyAt, levelsWorth } from '../src/systems/levelWorth';
+import { journeyBossDamage, standingBossDamage } from '../src/systems/bossScaling';
+import { levelsWorth } from '../src/systems/levelWorth';
 import { foeDamage } from '../src/systems/cycles';
 import { createGame, createWorldGame } from '../src/systems/game';
 import { applyLevels, buyLevel, nextLevelCost } from '../src/systems/levels';
+import { bossRung } from '../src/systems/ngPlus';
 import { applySave, snapshot } from '../src/systems/save';
 import { summon } from '../src/systems/specials';
 import { worldLayout } from '../src/world/placements';
@@ -182,27 +182,13 @@ describe('boss health and damage are fixed whatever the player level (2026-11-29
   });
 });
 
-describe('a later journey\'s fixed reference: its blows past a horror\'s standing (overmatch)', () => {
-  it('is as authored at the standing it is met at, or below it, and for a form with no standing', () => {
-    const [v] = BOSS_STANDING.dr_munoz!;
-    expect(overmatch({ vigour: v }, 'dr_munoz')).toEqual({ damage: 1 });
-    expect(overmatch({ vigour: 0 }, 'yog_sothoth')).toEqual({ damage: 1 });
-    expect(overmatch({ vigour: 30 }, 'a_form_that_is_not_there')).toEqual({ damage: 1 });
-    expect(overmatch({ vigour: 30 }, undefined)).toEqual({ damage: 1 });
-  });
-
-  it('takes up a share of the growth in health as damage, and only past the standing', () => {
-    const [v] = BOSS_STANDING.dr_munoz!;
-    const vigour = overmatch({ vigour: v + 10 }, 'dr_munoz');
-    expect(vigour.damage).toBeCloseTo(1 + BOSS_OVERMATCH.share * (bodyAt(v + 10) / bodyAt(v) - 1), 9);
-    expect(overmatch({ vigour: 30 }, 'dr_munoz').damage).toBeGreaterThan(vigour.damage);
-  });
-
-  it('keeps the share of the health growth that is the investigator\'s', () => {
-    const [v] = BOSS_STANDING.dr_munoz!;
-    const o = overmatch({ vigour: 30 }, 'dr_munoz');
-    const body = bodyAt(30) / bodyAt(v);
-    expect(o.damage).toBeLessThan(body);
+describe('the weight of a horror\'s blows, on every journey', () => {
+  it('is its standing\'s, and the journey\'s growth on it and nothing else, the first horror as the last', () => {
+    for (const id of ['dr_munoz', 'yog_sothoth']) {
+      expect(journeyBossDamage(id, 0)).toBe(standingBossDamage(id));
+      for (const cycle of [1, 7]) expect(journeyBossDamage(id, cycle), `${id}, journey ${cycle}`).toBeCloseTo(standingBossDamage(id) * bossRung(id, cycle).damage, 9);
+      expect(journeyBossDamage(id, 7)).toBeGreaterThan(journeyBossDamage(id, 1));
+    }
   });
 
   it('is never the investigator\'s own: a level bought past its standing leaves a first-journey horror as it was', () => {

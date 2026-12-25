@@ -22,6 +22,7 @@ import { setLock } from '../src/systems/lockOn';
 import { minionsOf } from '../src/systems/specials';
 import { strikeAt } from '../src/systems/stance';
 import { spentShare } from '../src/systems/measure';
+import { bossRung } from '../src/systems/ngPlus';
 import { callsForLaudanum } from '../src/ui/mindHud';
 import { bossGame } from './bossHelpers';
 import { clearFor } from './botHelpers';
@@ -80,6 +81,7 @@ export interface FightRun {
   frames?: number; // the most it lasts
   waive?: readonly Waiver[];
   tried?: Tried;
+  cycle?: number; // the journey it is met on (0: the first)
 }
 
 export interface Outcome {
@@ -372,10 +374,20 @@ export function personaFight(run: FightRun): Outcome {
     equipFor(g, run.kit);
     hunts(g, boss);
     const foes = mate ? [boss, mateOf(g, boss, mate)] : [boss];
+    if (run.cycle) onJourney(g, foes, run.cycle);
     const fight = g.ecs.c.fight.get(boss);
     if (fight && run.waive?.includes('void')) fight.script = { ...fight.script, phases: fight.script.phases.map((x) => ({ ...x, realityHooks: x.realityHooks?.filter((h) => h !== 'hidden_platforms') })) };
     return fightOut(g, foes, run, rng);
   }));
+}
+
+/** The fight moved to a later journey: `foes` made as hardy as they are there (systems/ngPlus.ts); the weight of their blows is asked of the journey as they land. */
+function onJourney(g: Game, foes: readonly Entity[], cycle: number): void {
+  g.player.cycle = cycle;
+  for (const e of foes) {
+    const h = g.ecs.c.health.get(e)!;
+    h.hp = h.max = Math.round(h.max * bossRung(g.ecs.c.fight.get(e)!.id, cycle).health);
+  }
 }
 
 /** The horror `id` set beside the one it is met with, in its arena: hunting at once, or, where it joins, waiting until it may. */

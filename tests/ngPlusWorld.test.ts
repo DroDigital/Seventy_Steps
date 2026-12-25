@@ -1,12 +1,12 @@
 /** Check the Alert route in Cthulhu's actual streamed world arena, including its collision. */
 import { describe, expect, it } from 'vitest';
 import { emptyInput } from '../src/core/input';
-import { JOURNEY_REFERENCE } from '../src/data/ngPlusTuning';
 import { parseCarry } from '../src/systems/cycles';
 import { teleport } from '../src/systems/checkpoints';
 import { fightAction } from '../src/systems/fightActions';
 import { createWorldGame, stepGame } from '../src/systems/game';
 import { worldLayout } from '../src/world/placements';
+import { SEASONED } from './bossHelpers';
 import { aroundBoss } from './botMechanics';
 import { run } from './worldHelpers';
 
@@ -15,7 +15,7 @@ describe('later journeys in the actual world', () => {
     it(`lets the investigator walk to the Alert and finish Cthulhu on NG+${cycle}`, () => {
       const site = worldLayout().spawns.find((s) => s.id === 'boss:cthulhu')!;
       expect(site?.arena).toBeDefined();
-      const carry = parseCarry({ cycle, levels: JOURNEY_REFERENCE, reagentMax: 10, reinforced: { cane: 5 } })!;
+      const carry = parseCarry({ cycle, levels: SEASONED, reagentMax: 10, reinforced: { cane: 5 } })!;
       const g = createWorldGame({ carry });
       const [dx, dz] = cycle === 1 ? [0, 30] : cycle === 3 ? [30, 0] : [0, -30];
       teleport(g, { x: site.at.x + dx, z: site.at.z + dz, yaw: Math.atan2(-dx, -dz) });

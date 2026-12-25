@@ -15,14 +15,14 @@ export const REGION_JOURNEYS: Readonly<Record<string, JourneyProfile>> = {
   slumber_stairs: 'late', // (round 123: the stairs' own realm; they lay in the Dreamlands' late north before)
 };
 
-/** Fixed tuning reference, never the current player's build or a minimum required carry. */
-export const JOURNEY_REFERENCE = { vigour: 18, endurance: 9, might: 17 } as const;
-
 /** Boss health rises by journey, independently of the investigator's level and region. */
 export const BOSS_JOURNEY_HEALTH = [1, 1.15, 1.20, 1.25, 1.30, 1.35, 1.40, 1.45] as const;
 
-/** Bosses and their servants receive this share of the region's damage growth. */
-export const BOSS_JOURNEY_DAMAGE = 0.8;
+/**
+ * Bosses and their servants receive this share of the region's damage growth. (2026-12-25: 0.8 to 0.4, with the build fixed for every later
+ * journey gone: at 0.8 one who knows the fight and has everything won one in twelve against the Daemon Pipers on NG+7, and two against Cthulhu.)
+ */
+export const BOSS_JOURNEY_DAMAGE = 0.4;
 
 export const JOURNEY_BALANCE_VERSION = 2;
 

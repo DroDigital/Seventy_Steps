@@ -119,7 +119,8 @@ players apart, and the numbers then need to move less.
    no swing slow enough to hold (40 frames of windup) holds none.
 5. **What one has past a boss's standing counts less and less in its fight** (`systems/measure.ts`). Every level and every star-stone
    still adds something, the first ones past the standing nearly in full. All of them together come to about a twelfth more health, and a
-   little less than that in force and in stamina. The bars on the screen are the person's own: a blow, and an act, takes more of them. Each dose past the standing's own heals a third of the one before: the body grows
+   little less than that in force and in stamina. A blow is measured by what went into it: a cut by Might and the weapon's reinforcement, a
+   shot, a flask, a pool that burns and the Alert's ram by Might alone, for the cane's edge is not in them. The bars on the screen are the person's own: a blow, and an act, takes more of them. Each dose past the standing's own heals a third of the one before: the body grows
    used to the Reagent. The Elder Sign's
    screen says all of this, in the four languages. Outside a boss's fight everything counts in full, as now. This is a softer form of
    the measure of 2026-11-29, which cut the levels off and shrank the health bar on the screen.
@@ -149,9 +150,22 @@ ten. They are among the 47 now; Dagon and Hydra, and Keziah and Brown Jenkin, ar
 
 | | Won at the standing | Lives spent (median) | Seconds (median) | Won at the cap | Lives | Seconds |
 |---|---|---|---|---|---|---|
-| Masher | 0.2% | 1.54 | 65 | 4% | 1.30 | 72 |
-| Learner | 43% | 0.99 | 141 | 73% | 0.85 | 127 |
-| Adept | 96% | 0.35 | 161 | 99% | 0.28 | 136 |
+| Masher | 0.2% | 1.54 | 65 | 5% | 1.30 | 76 |
+| Learner | 43% | 0.99 | 141 | 73% | 0.85 | 128 |
+| Adept | 96% | 0.35 | 161 | 99% | 0.28 | 135 |
+
+### The bosses on later journeys (docs/NGPLUS_RESULTS.md has each)
+
+A later journey's boss is measured at the standing of the first, so that the first boss is no easier to one who comes back to it; the journey
+alone makes it hardier and its blows heavier (docs/NGPLUS.md). NG+1 and NG+7 are fought with what a person has as the first journey ends.
+
+| | NG+1: won | Lives (median) | NG+7: won | Lives | NG+7 with everything bought: won | Lives |
+|---|---|---|---|---|---|---|
+| Masher | 0.2% | 1.71 | 0% | 2.52 | 0% | 2.40 |
+| Learner | 31% | 1.13 | 3% | 1.73 | 4% | 1.52 |
+| Adept | 97% | 0.40 | 80% | 0.67 | 84% | 0.64 |
+
+The hardest is the Daemon Pipers: the adept with everything bought wins three of twelve on NG+7.
 
 ### The ordinary enemies: 38 kinds, vermin left out (health bars lost; mean, and from the mildest kind to the hardest)
 

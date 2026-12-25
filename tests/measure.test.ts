@@ -3,11 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { BOSS_STANDING } from '../src/data/bossStanding';
 import { LEVELS, MEASURE, REAGENT, REINFORCE } from '../src/data/tuning';
 import { startMove } from '../src/systems/actions';
+import { edgeAt, STONE_LEVELS } from '../src/systems/arms';
+import { strike } from '../src/systems/combat';
 import { applyLevels } from '../src/systems/levels';
-import { healthAt, staminaAt, staminaRegen } from '../src/systems/levelWorth';
+import { healthAt, mightAt, staminaAt, staminaRegen } from '../src/systems/levelWorth';
 import { breathShare, counted, doseShare, givenShare, spentShare, takenShare } from '../src/systems/measure';
 import { bossGame, calm, engage, type BossGame } from './bossHelpers';
-import { steps } from './helpers';
+import { place, steps } from './helpers';
 
 function meet(id: string, levels: { vigour: number; might: number; endurance?: number }, reinforced: number): BossGame {
   const b = bossGame(id);
@@ -39,7 +41,8 @@ describe('the measure of a horror', () => {
     for (const id of ['dr_munoz', 'hastur']) {
       const [vigour, might, edge, total] = BOSS_STANDING[id];
       const { g, boss } = meet(id, { vigour, might, endurance: total - vigour - might }, edge);
-      expect(givenShare(g, boss), id).toBeCloseTo(1);
+      expect(givenShare(g, boss, edgeAt(edge)), id).toBeCloseTo(1); // (a cut of the cane...
+      expect(givenShare(g, boss), id).toBeCloseTo(1); // ...and a shot)
       expect(takenShare(g), id).toBeCloseTo(1);
       expect(breathShare(g), id).toBeCloseTo(1);
       expect(spentShare(g), id).toBeCloseTo(1);
@@ -48,7 +51,7 @@ describe('the measure of a horror', () => {
 
   it('holds one with everything bought to a tenth or so more health, force and breath than its standing before the first horror', () => {
     const { g, boss } = meet('dr_munoz', CAP, REINFORCE.max);
-    const given = givenShare(g, boss) * 4.71; // (what the blows of the cap weigh against those of his standing)
+    const given = givenShare(g, boss, edgeAt(REINFORCE.max)) * 4.71; // (what the blows of the cap weigh against those of his standing)
     expect(given).toBeGreaterThan(1.05);
     expect(given).toBeLessThan(1 + MEASURE.force + 0.02);
     const [vigour, might, , total] = BOSS_STANDING.dr_munoz;
@@ -63,6 +66,16 @@ describe('the measure of a horror', () => {
     expect(bar).toBeLessThanOrEqual(1 + MEASURE.breath);
   });
 
+  it('is the same on every journey: the first horror is no easier to one who comes back to it', () => {
+    const { g, boss } = meet('dr_munoz', CAP, REINFORCE.max);
+    const shares = (): number[] => [givenShare(g, boss, edgeAt(REINFORCE.max)), takenShare(g), spentShare(g), breathShare(g)];
+    const first = shares();
+    g.player.cycle = 1;
+    expect(shares()).toEqual(first);
+    g.player.cycle = 7;
+    expect(shares()).toEqual(first);
+  });
+
   it('is the horror\'s fight\'s alone: outside it everything counts in full', () => {
     const b = bossGame('dr_munoz');
     Object.assign(b.g.player.levels, CAP);
@@ -70,6 +83,43 @@ describe('the measure of a horror', () => {
     expect(breathShare(b.g)).toBe(1);
     expect(spentShare(b.g)).toBe(1);
     expect(givenShare(b.g, b.g.player.id)).toBe(1);
+  });
+
+  it('weighs a blow by what went into it: the cane\'s reinforcement is no weight of a shot\'s, a flask\'s or a pool\'s', () => {
+    const [vigour, might] = BOSS_STANDING.dr_munoz;
+    /** What a blow of 10000 takes off the horror, thrown (or, with the cane's edge in it, struck) by one of `strength` Might whose cane is reinforced `level` times. */
+    const takes = (level: number, struck: boolean, strength = might): number => {
+      const { g, boss } = meet('dr_munoz', { vigour, might: strength }, level);
+      const h = g.ecs.c.health.get(boss)!;
+      Object.assign(h, { hp: 1e9, max: 1e9, ward: undefined });
+      const edge = edgeAt(level);
+      strike(g, g.player.id, boss, { damage: struck ? 1e4 * edge : 1e4, ...(struck && { edge }), poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false, ranged: !struck }, g.ecs.c.transform.get(g.player.id)!.pos);
+      return 1e9 - h.hp;
+    };
+    const shot = takes(0, false);
+    expect(shot).toBeGreaterThan(0);
+    for (const level of [1, STONE_LEVELS, REINFORCE.max]) expect(takes(level, false), `a shot, the cane at +${level}`).toBe(shot);
+    expect(takes(0, false, CAP.might)).toBeGreaterThan(shot); // (their Might is in it...
+    expect(takes(0, false, CAP.might)).toBeLessThanOrEqual(Math.ceil(shot * (1 + MEASURE.force))); // ...and is measured as in any blow)
+    expect(takes(1, true)).toBeGreaterThan(takes(0, true));
+    for (const level of [STONE_LEVELS, REINFORCE.max]) expect(takes(level, true), `a cut at +${level}`).toBeGreaterThanOrEqual(takes(level - 1, true)); // (never less, though the last of it is less than a point)
+    expect(takes(REINFORCE.max, true)).toBeLessThanOrEqual(Math.ceil(takes(BOSS_STANDING.dr_munoz[2], true) * (1 + MEASURE.force)));
+  });
+
+  it('leaves the cut of the cane carrying its edge, as it is struck in the game', () => {
+    const b = meet('dr_munoz', { vigour: 60, might: 60 }, REINFORCE.max);
+    const seen: (number | undefined)[] = [];
+    const [hp, at] = [b.g.ecs.c.health.get(b.boss)!, b.g.ecs.c.transform.get(b.boss)!.pos];
+    Object.assign(hp, { hp: 1e6, max: 1e6 });
+    place(b.g, b.g.player.id, at.x, at.z + 1.6, Math.PI);
+    b.g.events.on('Hit', (e) => e.target === b.boss && seen.push(e.damage));
+    const base = b.g.ecs.c.actor.get(b.g.player.id)!.moves.light1!.hit!.damage;
+    startMove(b.g.ecs.c.actor.get(b.g.player.id)!, 'light1');
+    steps(b.g, 40);
+    expect(seen.length).toBeGreaterThan(0);
+    const whole = base * mightAt(60) * edgeAt(REINFORCE.max); // (what it would weigh outside the fight)
+    expect(seen[0]! / whole).toBeCloseTo(givenShare(b.g, b.boss, edgeAt(REINFORCE.max)), 1);
+    expect(seen[0]! / whole).toBeLessThan(0.6);
   });
 
   it('a dose past the standing\'s own heals less than half of the last, and a new fight begins the count again', () => {
