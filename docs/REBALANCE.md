@@ -195,7 +195,7 @@ alone makes it hardier and its blows heavier (docs/NGPLUS.md). NG+1 and NG+7 are
 | Adept | 98% | 0.33 | 88% | 0.56 | 90% | 0.52 |
 
 The hardest on NG+7 are Ephraim Waite and the Daemon Pipers: over 48 fights each, the adept with everything bought wins about four in ten against either
-(a dozen is few: in the table's, Ephraim fell to them once). Against every other boss they win most.
+(a dozen is few: in the table's, Ephraim fell to them once and the Polyp Swarm three times). Against every other boss they win most.
 
 ### The ordinary enemies: 38 kinds, vermin left out (health bars lost; mean, and from the mildest kind to the hardest)
 
