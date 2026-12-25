@@ -824,3 +824,5 @@ New work adds its line here, not to CLAUDE.md.
   `public/audio/foes`; what was asked for and the cutting `tools/creature_sounds.{json,py}`; `tests/creatureVoices.test.ts`, `tests/creatureSounds.test.ts`.
 - 2026-12-25, what quickens keeps its own clock: `render/pacedClock.ts` (time added up at the pace of the moment, never the time multiplied by a pace that changes): a gate's arms (`portalViews.ts`), a ghost horse's
   fire (`mountEffects.ts`); a ground mark beats by its fill (`decals.ts`, `INDICATOR.beat`). Held to it an hour into a game by `tests/paceWebGL.test.ts` (its film: `tests/renderPace.ts`).
+- 2026-12-25, the itch.io page (docs/ITCH_PAGE.md): its texts, theme values, pictures and templates `packaging/itch-page/`, laid out to be pasted by `tools/itch_page.mjs`, filmed by `tools/itch_film.mjs`
+  (`itch_film.page.js`: what runs in the game's page, the clock and the bots at the controllers), its trailer cut by `tools/itch_trailer.mjs`; held to the game's data by `tests/itchPage.test.ts`.

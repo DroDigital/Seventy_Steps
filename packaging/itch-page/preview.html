@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Preview of the itch.io page</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+Double+Pica+SC&family=Vollkorn:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* A stand-in for what itch.io lays out by itself (its CSS guide's names and widths), dressed in the theme's colours: a preview, not the page. */
+body { margin: 0; background: {{Background}} url(background.png) center / cover fixed no-repeat; color: {{Text}}; font: 18px/1.5 '{{Body font}}', serif; }
+#wrapper { padding: 20px 0; }
+#inner_column { max-width: 960px; margin: 0 auto; background: {{Second background}}; }
+h1, h2 { font-family: '{{Header font}}', serif; font-weight: 400; color: {{Headers}}; line-height: 1.2; }
+.header h1 { font-size: 44px; margin: 0; padding: 26px 20px 6px; }
+.columns { display: flex; padding: 20px; gap: 14px; }
+.left_col { flex: 0 0 553px; min-width: 0; }
+.right_col { flex: 1; min-width: 0; }
+.left_col h2 { font-size: 1.7em; margin: 1.1em 0 .45em; }
+.left_col p { margin: 0 0 1em; }
+.left_col ul { padding-left: 1.3em; margin: 0 0 1em; }
+.left_col li { margin: 0 0 .4em; }
+.formatted_description img { display: block; max-width: 100%; height: auto; }
+details { margin: 0 0 .6em; }
+summary { cursor: pointer; }
+a { color: {{Links}}; }
+.shot { display: grid; place-items: center; aspect-ratio: 16 / 9; margin-bottom: 10px; background: #1a1522; color: #8d8599; font-size: 14px; }
+video.shot { display: block; width: 100%; background: #000; }
+.button { display: inline-block; padding: 13px 18px; border-radius: 3px; background: {{Buttons}}; color: #17110a; font: 700 16px/1 Lato, Arial, sans-serif; }
+.upload { display: flex; gap: 12px; align-items: center; margin: 0 0 12px; }
+@media (max-width: 960px) {
+  #wrapper { padding: 0; }
+  .columns { flex-direction: column-reverse; padding: 12px 20px; }
+  .left_col { flex: none; }
+  .shots { display: flex; gap: 8px; overflow: auto; }
+  .shot { flex: 0 0 70%; }
+}
+</style>
+</head>
+<body>
+<div id="wrapper"><div id="inner_column">
+  <div class="header"><h1>Seventy Steps</h1></div>
+  <div class="columns">
+    <div class="left_col column">
+      <div class="formatted_description">{{description}}</div>
+      <h2>Purchase</h2>
+      <p><span class="button">Buy Now</span></p>
+      <h2>Download demo</h2>
+      {{demos}}
+      <h2>Install instructions</h2>
+      <div class="formatted_description">{{install}}</div>
+    </div>
+    <div class="right_col column"><div class="shots">{{trailer}}{{shots}}</div></div>
+  </div>
+</div></div>
+</body>
+</html>

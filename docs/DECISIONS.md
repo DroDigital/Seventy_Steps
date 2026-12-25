@@ -7599,3 +7599,21 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
 - **Left as they are, for not being seen or not being asked for**: the plates of the ways (`wayViews.ts`: none is laid since round 68), the draught horse built in code (it stands in until the model has come),
   the Alert's puffs of smoke; the flutter of the investigator's coat (`coatCloth.ts`) and the drift of light in a lit pool that runs, near its bank (`shaders/waterSheet.ts`), which were found by reading, not by eye.
 - `tests/paceWebGL.test.ts` films the four at 1 s, 15 min and an hour, and fails on the code as it was. No dependency and no asset was added.
+
+## 2026-12-25, the itch.io page (asked: "Review my itch.io page and make it significantly better in every way (Except the screenshots, cover and logo)", then "not the devlogs")
+
+- **It was reviewed from search engines' copies of it**: itch.io turns automated visitors away, and that was not got round. It is kept here and pasted by hand (docs/ITCH_PAGE.md), for itch.io lets no
+  program edit a page.
+- **What was wrong with it**: 41 Elder Signs for 47 and "40+ bosses" for 47; not a word of the local co-op, of what the demo holds or of the demo's save going on; no moving picture and no trailer that could
+  be found; the story before the kind of game; tags that say nothing of it (3D, Retro, Atmospheric) or say it twice (cosmic-horror beside Lovecraftian Horror).
+- **Its numbers are exact and held to the data by a test**, not rounded down so as to stay true: `tests/itchPage.test.ts` fails when the page is out of date.
+- **What is claimed no further than it goes**: "nearly every one has attacks that no other creature uses" (the Blind Albino Penguin and Azathoth have none of their own, and thirteen share the summoning); no
+  "original music", as it was made with Suno; no word of how long the game is, which nothing here records.
+- **Its look is the title screen's**: the border's ink, rim and glow, held still and toned down, and Vollkorn with a Fell face for the headings (itch.io offers Google's fonts alone, so not the game's own titling
+  face). The text stands on a solid column.
+- **The pictures are of the real game**, played by a small bot at the controller with the clock held, and cut from the picture rather than shrunk, so that a pixel stays a pixel. Fights without the sanity
+  distortion, as the screenshots were asked to be in round 52; one picture is of the mind failing and nothing else, for that is what the game is sold on. Each is under 3 MB, and none flashes.
+- **A trailer was made too**, since itch.io has a place for one and it stood empty: Cthulhu's theme, its opening and its last climax joined under a blow. The beats were measured, not heard.
+- **Left to the author**: the price, whether the game is called released, where to follow it, the motor car's link, and uploading the trailer.
+- **Seen and left alone**: `docs/STORE_PAGE.md` and `docs/PRESS_KIT.md` still say 13 regions and 41 Elder Signs, and the second "Single player".
+- No dependency was added. `ffmpeg` and `gifsicle` are needed by the tools alone.

@@ -108,6 +108,7 @@ because a Steam build started outside Steam would relaunch itself through it.
   warning, get an Apple Developer ID ($99 a year) and set the secrets `MAC_CERT_P12_BASE64` (the Developer ID Application certificate exported
   as .p12, base64), `MAC_CERT_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD` and `APPLE_TEAM_ID`: the Mac job then signs with the
   hardened runtime and notarises the universal app (written, not yet run: expect one round of fixing when the first certificate is used).
+- **The page's text, theme and moving pictures:** `docs/ITCH_PAGE.md`.
 - **The page's pictures:** `node tools/itch_art.mjs frames` (the dev server running, and Playwright: see its header) photographs the title and
   five fights (the investigator walks into each horror's ring and strikes: Cthulhu's talons overhead, Shub-Niggurath's young, Yog-Sothoth's beam,
   Hastur, the Colossus) into `store/itch/frames/`, 1920 × 1080, with no sanity distortion and no hint over them; you choose the best by eye, and
