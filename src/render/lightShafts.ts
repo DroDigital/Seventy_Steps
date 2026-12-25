@@ -13,6 +13,7 @@ import { stageAbout, type BossStage } from '../world/bossStages';
 import { softBatch } from './halos';
 import { stageShare } from './keyLights';
 import { hexToRgb } from './palette';
+import { CONE_SPAN_GLSL } from './shaders/coneSpan';
 import { LIGHT_KEEP_GLSL } from './shaders/lightKeep';
 import { TONE_GLSL } from './shaders/tone';
 import { SOFT_GLSL } from './softParticles';
@@ -55,6 +56,7 @@ uniform vec3 uAhead; // the way the lens looks
 ${SOFT_GLSL}
 ${TONE_GLSL}
 ${LIGHT_KEEP_GLSL}
+${CONE_SPAN_GLSL}
 float grain(vec3 p) {
   vec3 i = floor(p);
   vec3 f = fract(p);
@@ -78,21 +80,16 @@ void main() {
   vec3 dp = way - axis * along;
   float k = (vTo.w - vFrom.w) / len;
   float r0 = vFrom.w + k * off;
-  float a = max(dot(dp, dp) - k * k * along * along, 1e-4);
-  float b = dot(wp, dp) - k * along * r0;
-  float c = dot(wp, wp) - r0 * r0;
-  float disc = b * b - a * c;
-  if (disc <= 0.0) discard;
-  float root = sqrt(disc);
   float wall = sceneMetres() / max(dot(way, uAhead), 0.05);
-  float t0 = max((-b - root) / a, 0.0);
-  float t1 = min((-b + root) / a, wall);
-  if (abs(along) > 1e-4) { // and between its ends
+  vec2 ends = vec2(0.0, wall);
+  if (abs(along) > 1e-4) { // between its ends
     float e0 = -off / along;
     float e1 = (len - off) / along;
-    t0 = max(t0, min(e0, e1));
-    t1 = min(t1, max(e0, e1));
+    ends = vec2(max(0.0, min(e0, e1)), min(wall, max(e0, e1)));
   } else if (off < 0.0 || off > len) discard;
+  vec2 span = coneSpan(dot(dp, dp) - k * k * along * along, dot(wp, dp) - k * along * r0, dot(wp, wp) - r0 * r0, k * along, ends.x, ends.y);
+  float t0 = span.x;
+  float t1 = span.y;
   vec3 side = normalize(cross(axis, abs(axis.y) > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0)));
   vec3 up = cross(side, axis);
   float lit = 0.0;

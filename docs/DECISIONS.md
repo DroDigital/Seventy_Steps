@@ -7500,3 +7500,7 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
   lights ask of a graphics card's shaders was not measured: all of this was seen in a software renderer (F3 says how it runs).
 - **Stones under the ground.** `walkOver.test.ts` found that a slab four metres broad leaned a side of itself into the soil (a third of Cthulhu's floor) and that a few jutted half a metre from a bank. A stone's lean is held to a
   centimetre, it follows the land at its corners, and one that would bridge a step is left out. `courtFloors.test.ts` asks it of every stone of every court; `walkOver.test.ts` leaves those squares to it.
+- **A shaft seen up its own length** (a review of the pull request found it). The shader held the first term of the cone's equation over nothing, and it is less than nothing for a sight nearer to the axis than the
+  cone's walls: an eye at the foot of a shaft looking up it went through as little as 55% of its depth (Martin's Beach: 25.7 of 46.2 metres). It was hardly to be seen, since the light in the air is near its fullest after
+  a few metres (Sentinel Hill, looking up: a mean brightness of 0.159, now 0.160). Solved as it stands now (`render/shaders/coneSpan.ts`), and the test runs the shader's
+  own text over every shaft there is.

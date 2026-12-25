@@ -655,7 +655,8 @@ New work adds its line here, not to CLAUDE.md.
   a court as one kind of place, with a frame of its own), and in it:
   its look, `data/hallLooksHouses.ts` and `hallLooksDeep.ts` (the halls'), `courtLooks.ts` (the courts': laid by `render/realmLook.ts`, the mist by `volumetricFog.ts`
   and `courtMist.ts`); its great lights and the shafts in its air, `data/keyLights.ts` with `keyLightsHouses.ts`, `keyLightsDeep.ts` and `keyLightsCourts.ts`,
-  drawn by `render/keyLights.ts` (handed to `worldLights.ts` before every other; their shadows `lampShadows.ts`) and `render/lightShafts.ts`;
+  drawn by `render/keyLights.ts` (handed to `worldLights.ts` before every other; their shadows `lampShadows.ts`) and `render/lightShafts.ts`
+  (how far a sight goes through one: `render/shaders/coneSpan.ts`, `tests/coneSpan.test.ts`);
   a roofed hall's raised roof, `data/hallVaults.ts` and `render/vaults/`: `shape` (its height at every point, its webs and ribs: pure), `member` (a rib or a beam),
   `panes` (its windows), `hang` (what hung from the flat slab, hung from the roof), `vaultPieces` and `vaultView` (it as meshes, and when it is drawn);
   a court's floor laid a stone at a time, `data/courtFloors.ts`, `world/courtPaving.ts` (its squares, as pieces of the court) and `render/floors/`: `plans` (how
