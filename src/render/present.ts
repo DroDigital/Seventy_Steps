@@ -12,6 +12,8 @@ export interface Present {
   camera: THREE.Camera;
   /** The picture's size and the canvas's, each in its own pixels, and whether the picture is spread evenly over the canvas. */
   set(picture: THREE.Vector2, canvas: THREE.Vector2, even: boolean): void;
+  /** Softens the picture (behind a menu): the radius, as a share of its height; 0 leaves it sharp. */
+  soften(share: number): void;
 }
 
 export function createPresent(picture: THREE.Texture): Present {
@@ -20,6 +22,7 @@ export function createPresent(picture: THREE.Texture): Present {
     uSrc: { value: new THREE.Vector2(1, 1) },
     uOut: { value: new THREE.Vector2(1, 1) },
     uEven: { value: 0 },
+    uSoft: { value: 0 },
   };
   const material = new THREE.ShaderMaterial({ uniforms, vertexShader: PRESENT_VERT, fragmentShader: PRESENT_FRAG, depthTest: false, depthWrite: false });
   const triangle = new THREE.BufferGeometry();
@@ -35,6 +38,9 @@ export function createPresent(picture: THREE.Texture): Present {
       uniforms.uSrc.value.copy(src);
       uniforms.uOut.value.copy(out);
       uniforms.uEven.value = even ? 1 : 0;
+    },
+    soften(share) {
+      uniforms.uSoft.value = share * uniforms.uSrc.value.y;
     },
   };
 }

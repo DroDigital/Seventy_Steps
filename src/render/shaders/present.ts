@@ -3,6 +3,8 @@
  * sum in TypeScript): each picture pixel is drawn flat over its span on the screen's own pixels but for the one it shares with
  * its neighbour, which the bilinear filter weighs by coverage, so every picture pixel is drawn the same size. Off: a copy, one
  * picture pixel to one canvas pixel, which the browser blows up nearest-neighbour as before.
+ * 2026-12-25: behind an open menu the picture is softened here (`uSoft`), once, in the picture's own pixels: it was a filter of the page's over the
+ * whole window (backdrop-filter), blurred anew for every frame of the mist that moves above it.
  */
 
 export const PRESENT_VERT = /* glsl */ `
@@ -16,9 +18,23 @@ uniform sampler2D tPicture;
 uniform vec2 uSrc; // the picture's size, in its own pixels
 uniform vec2 uOut; // the canvas's, in the screen's
 uniform float uEven;
+uniform float uSoft; // the radius of the softening, in picture pixels; 0: none
 
 void main() {
   vec2 texel = gl_FragCoord.xy * uSrc / uOut; // where this screen pixel's middle falls on the picture, in its pixels
+  if (uSoft > 0.0) {
+    vec3 sum = texture(tPicture, texel / uSrc).rgb * 2.0;
+    float weight = 2.0;
+    for (int i = 0; i < 24; i++) { // (a golden spiral: even over the disc, and no two on a line)
+      float k = sqrt((float(i) + 0.5) / 24.0);
+      float a = float(i) * 2.399963;
+      float w = 1.0 - 0.7 * k * k;
+      sum += texture(tPicture, (texel + vec2(cos(a), sin(a)) * k * uSoft) / uSrc).rgb * w;
+      weight += w;
+    }
+    gl_FragColor = vec4(sum / weight, 1.0);
+    return;
+  }
   if (uEven < 0.5) {
     gl_FragColor = texelFetch(tPicture, ivec2(min(floor(texel), uSrc - 1.0)), 0);
     return;

@@ -47,6 +47,10 @@ export interface Pipeline {
   shot(): HTMLCanvasElement;
   /** `shadowAt`: where the shadow maps are centred (the investigator), or null for none (the setting off, not in the world: round 34); `moon`: the moon is drawn over the open ground too, and not under a roof or in a dungeon. */
   render(scene: THREE.Scene, camera: THREE.Camera, shadowAt?: { x: number; y: number; z: number } | null, moon?: boolean): void;
+  /** Softens the picture as it is put on the canvas, behind an open menu: the radius, as a share of its height (0: sharp). */
+  soften(share: number): void;
+  /** Puts the last picture on the canvas again, the world undrawn (render/heldPicture.ts): only its softening may have changed. */
+  again(): void;
   /** The particles' batch, drawn after the world and softened where they meet it (round 113: render/softParticles.ts); none: drawn with the world. */
   softParticles(mesh: THREE.Mesh | undefined): void;
   /** The faces near the eye displaced (2026-12-22: render/displaceField.ts): what the camera sees of them drawn before the world is, for it to light. */
@@ -171,6 +175,11 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       return dpr;
     },
     render,
+    soften: present.soften,
+    again() {
+      renderer.setRenderTarget(null);
+      renderer.render(present.scene, present.camera);
+    },
     compile,
     prepare: (o, camera) => renderer.compileAsync(o, camera).then(() => use(o)),
     softParticles(mesh) {

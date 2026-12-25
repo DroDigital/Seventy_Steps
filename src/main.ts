@@ -69,7 +69,8 @@ import { modelQuality } from './render/autoQuality';
 import { createFightViews } from './render/fightViews';
 import { createPharaohLights } from './render/pharaohLights';
 import { fovOf, nearLens, placeCamera } from './render/followCamera';
-import { allEffectsOn, computeFx, lensAt, type FxState } from './render/fx';
+import { allEffectsOn, computeFx, lensAt, type FxParams, type FxState } from './render/fx';
+import { createHeldPicture } from './render/heldPicture';
 import { createFxController } from './render/fxController';
 import { createHiddenViews } from './render/hiddenViews';
 import { createPaperViews } from './render/paperViews';
@@ -120,9 +121,9 @@ import { installFxLab } from './ui/fxLab';
 import { createMapPainter } from './ui/mapPainter';
 import { createMapScreen } from './ui/mapScreen';
 import { noteLockAsked, noteLockRefused } from './core/mouseLock';
-import { menuOpen, onMenusClear } from './ui/menuKit';
+import { menuOpen, menuVeils, onMenusClear } from './ui/menuKit';
 import { createPauseMenu } from './ui/pauseMenu';
-import { pauseDossier, pauseFacts } from './ui/pauseLedger';
+import { keepWarm, pauseDossier, pauseFacts } from './ui/pauseLedger';
 import { createDialogue } from './ui/dialogue';
 import { showIntro, type Intro } from './ui/intro';
 import { journalPage } from './ui/journal';
@@ -153,6 +154,8 @@ import { createCoopSession } from './ui/coopSession';
 import { coopPage } from './ui/coopPage';
 import { createCoopHud } from './ui/coopHud';
 
+const SOFTEN_MS = 260; // how long the picture takes to soften behind a menu, and to come sharp again
+const SOFTENED = 0.0065; // the radius of it, as a share of the picture's height
 const INTERACT_GRACE_MS = 350; // after a talk or a menu closes, E is held back this long
 
 interface StartOptions {
@@ -359,6 +362,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   void pipeline.compile(scene, camera); // compiling while the chunks are built (in parallel, where the browser can)
   await made(0.55);
   for (const show of warmArt(game.player.weapon)) (show(), await nextFrame()); // the first pictures of the menus, or the first Esc would wait for them (2026-12-24)
+  keepWarm(game);
 
   let lowRes = state.enabled.pixelate;
   let scale = settings.resolution;
@@ -373,6 +377,9 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   game.lit = (p) => lights.lightAt(p.x, p.y, p.z, simTime); // the mind mends faster in lamplight (round 22: sanity.ts)
   game.seaTime = () => simTime; // a body that falls into the sea meets the wave that is drawn (round 55: waterFall.ts)
   let frames = 0;
+  const picture = createHeldPicture(); // behind a menu that holds the world still, the last frame is left as it is (2026-12-25)
+  let [softness, softAt] = [0, performance.now()]; // how far the picture is softened behind a menu, 0..1
+  let heldFx: FxParams | null = null; // what the mind made of the last frame drawn: its sound goes on while that is held
   let probes = 0; // frames drawn, for the reflection's look about the camera: the panel's `frames` only counts while a panel is shown
   let lampAt = -1; // the render clock when the lamps' shadows were last eased
   let statsAt = performance.now();
@@ -424,6 +431,28 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         if (lowRes !== state.enabled.pixelate || scale !== settings.resolution || pipeline.dpr !== (devicePixelRatio || 1)) {
           [lowRes, scale] = [state.enabled.pixelate, settings.resolution];
           resize(); // (and when the window has moved to a screen of another pixel ratio, which need not fire a resize)
+        }
+        const wall = performance.now();
+        const softer = Math.min(1, Math.max(0, softness + ((menuVeils() ? 1 : -1) * (wall - softAt)) / SOFTEN_MS));
+        const softened = softer !== softness;
+        [softness, softAt] = [softer, wall];
+        pipeline.soften(SOFTENED * softness * (2 - softness));
+        const making = (world?.pending ?? 0) > 0 || (reliefIsOn() && reliefStats.pending > 0);
+        const behind = (pause.open || map.open || !!finds?.open || dialogue.reading) && !free && !labHold.on && !veil.active && !journeys.busy && !cinema.active;
+        if (picture.holds(behind && !!heldFx, JSON.stringify([settings, state, making, innerWidth, innerHeight, devicePixelRatio, document.visibilityState]), wall) && heldFx) {
+          if (making) { // the land and its relief go on being made, and are drawn when they are done
+            const p = game.ecs.c.transform.get(game.player.id)!.pos;
+            world?.update(p.x, p.z, journeys.budget);
+            reliefTick();
+          }
+          coop.feel(settings.rumble, true);
+          rumble.update(settings.rumble, true);
+          if (spawned) audio.update(heldFx, time, camera, true, false, nearLens(camera, game));
+          if (softened) pipeline.again();
+          photo.after();
+          hud.update(camera);
+          coopHud.update(camera, canvas, extras.hidesHud);
+          return;
         }
         placeCamera(camera, game, alpha, still || extras.hidesHud ? 0 : hud.calm); // (round 80: the quiet walk draws the camera back a little)
         cinema.update(camera, still ? 0 : blend); // over the follow camera's pose
@@ -496,6 +525,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         fxController.update(state, camera.position, time);
         if (fallen !== null) state.sanity = fallen; // drawn, not saved; the cap is applied in computeFx
         const fx = computeFx(state);
+        heldFx = fx;
         sky.strange(fx.strange, fx.spin);
         look.apply(fx, state);
         applyReality(fx, game.reality);

@@ -870,3 +870,7 @@ New work adds its line here, not to CLAUDE.md.
   `world/props.ts` `marksOf` (what a prop's solids are besides); `tests/warmWebGL.test.ts` (a torch beside a moon), and cases in `bossStages`, `worldLights`, `worldColliders` and `poiFx`.
 - 2026-12-25, a crowd of one kind drawn whole: `render/models/modelViews.ts` `CAPACITY` (the rows of a kind's batch; one past them is drawn as its sprite), `render/models/modelBatch.ts` `finish` (only the rows in
   use sent to the graphics card); `tests/modelCrowd.test.ts`. Where a locked shot is aimed: `systems/revolver.ts` `aimDir`; `tests/gun.test.ts`.
+- 2026-12-25, the picture held behind a menu: `render/heldPicture.ts` (what may leave the world undrawn), `render/pipeline.ts` `soften` and `again`, `render/present.ts` and its shader (the softening); `ui/pauseLedger.ts` `keepWarm`;
+  `tests/heldPicture.test.ts`. One first drawn while kneeling is down already: `render/actorViews.ts`; `tests/kneelTravel.test.ts`.
+- 2026-12-25, the maps as a survey on vellum: `ui/mapArt.ts` (the order a sheet is made in, a piece at a time), `ui/mapGround.ts` (the land's form, its washes, contours and shore), `ui/mapSurvey.ts` (roads, houses, walls,
+  the dungeons' plans), `ui/mapStamps.ts` (the signs of what grows and stands), `ui/mapFog.ts` (the edge of what is known), `ui/mapPainter.ts` (a view of it, with its marks and names); `tests/mapGround.test.ts`.

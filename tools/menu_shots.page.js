@@ -34,6 +34,7 @@ import { createDialogue } from '/src/ui/dialogue.ts';
 import { createDemoEnd } from '/src/ui/demoEnd.ts';
 import { createEndingCard } from '/src/ui/endingCard.ts';
 import { createMapPainter } from '/src/ui/mapPainter.ts';
+import { createMinimap } from '/src/ui/minimap.ts';
 import { createMapScreen } from '/src/ui/mapScreen.ts';
 import { showCrash } from '/src/ui/crashScreen.ts';
 import { createDeveloperConsole } from '/src/ui/developerConsole.ts';
@@ -125,7 +126,15 @@ export async function startLab() {
   createRiseMenu(g);
   createDemoEnd(g, () => false);
   const ending = createEndingCard(g, shell.store);
-  const map = createMapScreen(g, createMapPainter(g), go);
+  const painter = createMapPainter(g);
+  const map = createMapScreen(g, painter, go);
+  /** The minimap alone, drawn on until its ground is whole (photograph it with --size 260x220 --scale 3). */
+  const minimap = async () => {
+    const box = Object.assign(document.createElement('div'), { style: `position:fixed;inset:0;background:#23262b;z-index:99` });
+    document.body.append(box);
+    const mini = createMinimap(g, box, painter);
+    for (let i = 0; i < 24; i++) { mini.update(); workArt(30000); await wait(30); }
+  };
   const panel = () => [...document.querySelectorAll('[data-menu]:not([data-ghost])')].filter((p) => p.offsetParent !== null || getComputedStyle(p.closest('div[style*="z-index"]') ?? p).display !== 'none').filter((p) => p.childElementCount && p.getClientRects().length).at(-1);
   /** The choices of the open page, by the words on them. */
   const choices = () => [...(panel()?.querySelectorAll('button, input') ?? [])];
@@ -190,5 +199,5 @@ export async function startLab() {
     card.style.cssText = 'position:fixed;inset:0;margin:auto;height:100%;width:auto;z-index:60;image-rendering:auto';
     document.body.append(card);
   };
-  return { bodies: BODIES, story, t, developer, plate, curios, chart, press, g, shell, sign, pause, dialogue, finds, ending, map, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
+  return { bodies: BODIES, story, t, developer, plate, curios, chart, press, g, shell, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
 }
