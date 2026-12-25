@@ -7906,3 +7906,10 @@ Asked for: "continue with the rebalance".
 - **The boss bot may take longer over two bosses** (`tests/bossBot.test.ts`): it fells Bokrug in 244 s and 'Umr at-Tawil in 432, and its limits were 240 and 420. Their health was raised so that the adept needs as long as the bands say.
 - **The test of a boss's effects lets `evade` draw nothing** (`tests/bossFx.test.ts`): a sidestep has no effect of its own, and it had passed on what the blow before left in the air, about two runs in three.
 - **The creature art job may take 100 minutes, it was 60** (`.github/workflows/creature-art.yml`): it was cut off with audits still to run. It checks everything it did.
+
+## 2026-12-25, the shell's rumble drives the motors it was meant for (asked for)
+
+- **The strong and weak motors were exchanged on a pad the desktop shell reads itself.** gamepad-node 1.5.0 passes the weak magnitude first to SDL's `rumble(low, high)`, where the strong is the low-frequency
+  motor's. `desktop/padWorker.js` hands it the two exchanged now. On a virtual SDL pad, strong 1 and weak 0.5 gave the low motor 32767 and the high 65535; they give 65535 and 32767. The browser's pads were right.
+- **A release that mends it would exchange them again**, so `tests/padWorker.test.ts` runs the worker over the installed gamepad-node with a made-up SDL under it, and fails on such a release, saying to take the
+  exchange out. A test and not a look at the version as the game runs: the lock file says which release is shipped. It never loads the real SDL, which GitHub's checks install without.
