@@ -257,7 +257,7 @@ class Laid:
         for _, _, t, kind, raw in near:
             if kind not in page:
                 p, f = self.pieces.mesh(kind, level)
-                page[kind] = (f, mesh_ops._uvs_from(raw, t, corner_uv[start:start + len(t)], p, f))
+                page[kind] = (f, mesh_ops.uvs_by_chart(raw, t, corner_uv[start:start + len(t)], p, f))
             start += len(t)
         return P, T, np.concatenate([page[kind][1] if (t == page[kind][0]).all() else page[kind][1][:, ::-1] for _, _, t, kind, _ in far])
 

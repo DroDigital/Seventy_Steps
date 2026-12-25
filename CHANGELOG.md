@@ -37,6 +37,7 @@ player would notice, newest first. Versions before 1.0 were never released.
 - **The cliffs are in view.** A curtain of mist as tall as the cliff stood before each of them and ended like a wall. You see the rock down to the water now, and from the edge you look down on the sea.
 - **The sea is in one piece.** A dark broken line no longer flickers across the water as you walk, and no rock stands in it like a post.
 - **What was hidden is in view.** The horrors' courts have the paving they were always meant to have, their towers' fires show, and a good many stones, bones, mushrooms and rails that lay under the ground stand on it.
+- **Creatures keep their skin at a distance.** Eighteen of them, Shub-Niggurath and Nyarlathotep among them, were covered in striped, broken plates from fourteen metres off, and only looked right near by.
 
 ## 1.9.10
 
