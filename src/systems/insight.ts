@@ -22,6 +22,9 @@ import { PASSAGE_NEED } from './veil';
 
 const DEG = Math.PI / 180;
 
+/** What `overworld.told` keeps of a creature beheld in its other body: the one a failing mind gives it, or the one under its first (variantSwap.ts). */
+export const OTHER_BODY = 'other:';
+
 /** Adds (or with a negative `change`, takes) insight, never below 0, announcing the change. */
 export function changeInsight(g: Pick<Game, 'mind' | 'events'>, change: number, cause: GameEvents['InsightChanged']['cause'], source: string): void {
   const m = g.mind;
@@ -48,12 +51,17 @@ export function inSight(g: Game, id: Entity): boolean {
   return hasLineOfSight(g.world, from, to);
 }
 
-/** One step: the first sight of each horror not yet beheld, and tomes read by touch. */
+/** One step: the first sight of each horror not yet beheld, and of its other body, and tomes read by touch. */
 export function insightSystem(g: Game): void {
-  const { dread, tome, transform, combatant, actor } = g.ecs.c;
+  const { dread, swap, tome, transform, combatant, actor } = g.ecs.c;
+  const told = g.overworld?.told;
   const calm = isSheltered(g); // a horror beheld in a talk or at peace on arriving is beheld once they are free: the shock of it is not forfeited (round 88)
   for (const [id, d] of dread) {
-    if (calm || combatant.get(id)?.showcase || g.mind.seen.has(d.id) || !inSight(g, id)) continue;
+    if (calm || combatant.get(id)?.showcase) continue;
+    const [known, other] = [g.mind.seen.has(d.id), swap.get(id)?.eldritch && told?.has(OTHER_BODY + d.id) === false];
+    if ((known && !other) || !inSight(g, id)) continue;
+    if (other) told!.add(OTHER_BODY + d.id);
+    if (known) continue;
     g.mind.seen.add(d.id);
     const name = combatant.get(id)?.name ?? d.id;
     const sanity = tollOnce(g.mind.beheld, g.frame, SANITY.firstSight[d.tier], SANITY.together); // horrors beheld together: the greatest counts

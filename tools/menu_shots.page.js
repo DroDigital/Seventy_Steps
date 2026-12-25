@@ -9,6 +9,7 @@ import { saveGame, snapshot, slotKey } from '/src/systems/save.ts';
 import { signPlace } from '/src/systems/checkpoints.ts';
 import { grant } from '/src/systems/relics.ts';
 import { keepKey } from '/src/data/keepsakes.ts';
+import { OTHER_BODY } from '/src/systems/insight.ts';
 import { DOCUMENTS } from '/src/data/documents.ts';
 import { HINT_IDS, HINT_KEPT } from '/src/data/fieldGuide.ts';
 import { REGIONS } from '/src/data/regions.ts';
@@ -80,11 +81,11 @@ function seed() {
     read: docs.filter((_, i) => i % 3 === 0), echoes: 8450, hp: 9999, sanity: 72, insight: 9,
     upgrades: {}, levels: { vigour: 7, endurance: 6, might: 8 }, arms: ['axe', 'razor'], weapon: 'axe', stones: 4, shards: 1,
     reinforced: { cane: 3, axe: 2 }, laudanum: 2, reagent: 4, reagentMax: 6, oil: 2, ammo: 5, rounds: 11, gun: 1,
-    seen: ['deep_one', 'innsmouth_hybrid', 'dagon_priest', 'cthulhu_cultist', 'ghoul', 'zoog', 'night_gaunt', 'reanimated_corpse', 'rat_swarm', 'mi_go', 'elder_thing', 'shoggoth', 'dhole', 'colour_out_of_space', 'wilbur_whateley', 'keziah_mason', 'brown_jenkin', 'joseph_curwen', 'the_hound', 'zann_window_thing', 'father_dagon', 'mother_hydra', 'cthulhu', 'nyarlathotep', 'pickman', 'cats_of_ulthar'],
+    seen: ['deep_one', 'innsmouth_hybrid', 'dagon_priest', 'cthulhu_cultist', 'ghoul', 'zoog', 'night_gaunt', 'reanimated_corpse', 'rat_swarm', 'mi_go', 'elder_thing', 'shoggoth', 'dhole', 'colour_out_of_space', 'wilbur_whateley', 'keziah_mason', 'brown_jenkin', 'joseph_curwen', 'the_hound', 'zann_window_thing', 'father_dagon', 'mother_hydra', 'cthulhu', 'nyarlathotep', 'pickman', 'cats_of_ulthar', 'serpent_man', 'zkauba'],
     quests: { borrowed_reins: 2, sleepers: 1, witch_house: 5, descent: 1, kadath: 0, zadok: 0, akeley: 0, curwen: 1 }, tracked: 'zadok',
     met: ['peaslee', 'gilman', 'morgan', 'kuranes', 'zadok', 'wilmarth', 'willett', 'curtis'],
     places: [], sold: { star_stone: 1 }, tally: { frames: 60 * 60 * 60 * 11.4, kills: 214, deaths: 23, echoes: 48210 },
-    told: [...(s.told ?? []), ...HINT_IDS.filter((_, i) => i % 3 !== 2).map((id) => HINT_KEPT + id), ...['hub', 'arkham', 'providence', 'innsmouth', 'vermont', 'dreamlands'].map((r) => `seen:${r}`), keepKey('sextonBelt'), keepKey('campBoots'), 'new:weapon:razor', 'new:keepsake:campBoots'],
+    told: [...(s.told ?? []), ...HINT_IDS.filter((_, i) => i % 3 !== 2).map((id) => HINT_KEPT + id), ...['hub', 'arkham', 'providence', 'innsmouth', 'vermont', 'dreamlands'].map((r) => `seen:${r}`), keepKey('sextonBelt'), keepKey('campBoots'), 'new:weapon:razor', 'new:keepsake:campBoots', ...['deep_one', 'serpent_man', 'zkauba'].map((id) => OTHER_BODY + id)],
   });
   return s;
 }

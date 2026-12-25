@@ -58,6 +58,8 @@ export const EN_MENUS = {
   'guide.group.dream': 'The dream',
   'guide.group.horrors': 'The horrors',
   'beast.beheld': 'Beheld',
+  'beast.failing': 'To a failing mind',
+  'beast.trueForm': 'In its true form',
   // what each hint is called in the Field Guide
   'guide.title.move': 'Moving',
   'guide.title.fight': 'Fighting',

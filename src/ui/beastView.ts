@@ -1,15 +1,13 @@
 /**
  * The creatures on the menus' pages (2026-12-23, asked for: every menu made to look better), for the bestiary, the journal and the
  * achievements. A creature is its 3D model (2026-12-24, asked for: the models in place of the drawn frames; render/beastStage.ts): on its page
- * it stands, walks and strikes, and is turned with the mouse; beside its name in a list it is its head and shoulders, still, or while it has
- * not been met the shape of all of it. One that has no model here is shown as it was drawn: the author's own frames, unchanged, at a whole
- * number of the screen's pixels to one of theirs.
+ * it idles, and no more than that (2026-12-25, asked for), and is turned with the mouse; beside its name in a list it is its head and
+ * shoulders, still, or while it has not been met the shape of all of it. One that has no model here is shown as it was drawn: the author's own
+ * frames of its idle, unchanged, at a whole number of the screen's pixels to one of theirs.
  */
 
 import { modelled, paintModel } from '../render/beastStage';
 import type { ReviewedArt, ReviewedEntity } from '../render/sprites/reviewed';
-import { reviewedClips } from '../render/sprites/reviewed';
-import type { SpriteAction, SpriteDirection } from '../render/sprites/directional';
 import { whenInSight } from './inSight';
 import { creatureArt } from './loading';
 import { sharpness } from './uiScale';
@@ -31,42 +29,20 @@ function whenDrawn(then: () => void): void {
   }, () => void (asked = false));
 }
 
-/** What it does, one thing after another: its way of standing, coming on, and going by. */
-const TURN: readonly (readonly [SpriteDirection, SpriteAction, seconds: number])[] = [['front', 'idle', 2.6], ['front', 'move', 2.8], ['left', 'move', 3.2], ['back', 'move', 2.4], ['right', 'move', 3.2]];
-const LAP = TURN.reduce((s, [, , t]) => s + t, 0);
+const RATE = 2.1; // frames of an idle a second
 
-interface Shown {
-  frame: number;
-  mirror: boolean;
-}
+/** The frames of a drawn creature's idle, as it faces the eye. */
+const idleOf = (entity: ReviewedEntity): readonly number[] => entity.directions.front.actions.idle!;
 
-function shownAt(entity: ReviewedEntity, key: string, time: number): Shown {
-  const clips = reviewedClips(entity, key);
-  let t = ((time % LAP) + LAP) % LAP;
-  let [side, action] = [TURN[0]![0], TURN[0]![1]];
-  for (const [d, a, seconds] of TURN) {
-    [side, action] = [d, a];
-    if (t < seconds) break;
-    t -= seconds;
-  }
-  const view = clips[side] ?? clips.front!;
-  const clip = view[action] ?? view.move ?? view.idle ?? clips.front!.idle!;
-  const rate = action === 'idle' ? 2.1 : clip.frames.length >= 6 ? 8 : 5;
-  return { frame: clip.frames[Math.floor(t * rate) % clip.frames.length]!, mirror: clip.mirror_horizontal };
-}
-
-/** The box about what is painted in every frame it is shown by here, so nothing of it moves the picture. */
+/** The box about what is painted in all of those, so nothing of it moves the picture. */
 const boxes = new Map<string, readonly [number, number, number, number]>();
 function boxOf(a: ReviewedArt, entity: ReviewedEntity, key: string): readonly [number, number, number, number] {
   let b = boxes.get(key);
   if (!b) {
     let [x0, y0, x1, y1] = [Infinity, Infinity, 0, 0];
-    const clips = reviewedClips(entity, key);
-    for (const [side, action] of TURN) for (const f of (clips[side]?.[action] ?? clips.front!.idle!).frames) {
-      const { bounds, width } = a.manifest.frames[f]!;
-      const flip = clips[side]?.[action]?.mirror_horizontal;
-      [x0, x1] = [Math.min(x0, flip ? width - bounds[2] : bounds[0]), Math.max(x1, flip ? width - bounds[0] : bounds[2])];
-      [y0, y1] = [Math.min(y0, bounds[1]), Math.max(y1, bounds[3])];
+    for (const f of idleOf(entity)) {
+      const { bounds } = a.manifest.frames[f]!;
+      [x0, y0, x1, y1] = [Math.min(x0, bounds[0]), Math.min(y0, bounds[1]), Math.max(x1, bounds[2]), Math.max(y1, bounds[3])];
     }
     boxes.set(key, (b = [x0, y0, x1, y1]));
   }
@@ -77,8 +53,8 @@ function boxOf(a: ReviewedArt, entity: ReviewedEntity, key: string): readonly [n
 export const isPictured = (key: string): boolean => modelled(key) || !art || key in art.manifest.entities;
 
 export interface BeastShot {
-  readonly time?: number; // seconds into its round
-  readonly turned?: number; // radians it has been turned by hand, where it is in the round
+  readonly time?: number; // seconds it has been on its page
+  readonly turned?: number; // radians it has been turned by hand, where it is a model
   readonly still?: boolean;
   readonly dark?: boolean; // for its shape alone: no shadow under it
 }
@@ -100,8 +76,8 @@ function paintDrawn(ctx: CanvasRenderingContext2D, key: string, w: number, h: nu
   const [x0, y0, x1, y1] = boxOf(art, entity, key);
   const fit = Math.min((w * 0.98) / (x1 - x0), (h * 0.94) / (y1 - y0));
   const k = fit >= 1 ? Math.floor(fit) : fit; // whole pixels only: its own stay square
-  const { frame, mirror } = shownAt(entity, key, time);
-  const f = art.manifest.frames[frame]!;
+  const idle = idleOf(entity);
+  const f = art.manifest.frames[idle[Math.floor(time * RATE) % idle.length]!]!;
   const [ox, oy] = [Math.round(w / 2 - ((x0 + x1) / 2) * k), Math.round(h * 0.97 - y1 * k)];
   ctx.clearRect(0, 0, w, h);
   ctx.save();
@@ -112,11 +88,7 @@ function paintDrawn(ctx: CanvasRenderingContext2D, key: string, w: number, h: nu
   ctx.fill();
   ctx.filter = 'none';
   ctx.imageSmoothingEnabled = false;
-  if (mirror) {
-    ctx.translate(ox + f.width * k, oy);
-    ctx.scale(-1, 1);
-  } else ctx.translate(ox, oy);
-  ctx.drawImage(art.pages[f.page]!, f.x, f.y, f.width, f.height, 0, 0, f.width * k, f.height * k);
+  ctx.drawImage(art.pages[f.page]!, f.x, f.y, f.width, f.height, ox, oy, f.width * k, f.height * k);
   ctx.restore();
   return true;
 }
@@ -157,7 +129,7 @@ function drawnStill(key: string, n: number, whole: boolean): HTMLCanvasElement {
   const entity = art!.manifest.entities[key];
   const ctx = face.getContext('2d');
   if (!entity || !ctx) return face;
-  const f = art!.manifest.frames[entity.directions.front.actions.idle![0]!]!;
+  const f = art!.manifest.frames[idleOf(entity)[0]!]!;
   const [x0, y0, x1, y1] = f.bounds;
   const [wide, tall] = [x1 - x0, y1 - y0];
   const side = whole ? Math.max(wide, tall) : Math.min(Math.max(16, Math.min(wide, tall * 0.62)), Math.max(wide, tall)); // of a square of it

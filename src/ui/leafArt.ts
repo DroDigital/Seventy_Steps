@@ -1,7 +1,7 @@
 /**
  * The pictures of the menus (2026-12-23, asked for: every menu made to look better): what a line is about, shown on the leaf beside the list
  * as the thing itself. A weapon, a relic, a flask turning slowly in the light (render/showpieces.ts), the investigator with the weapon in
- * hand, a creature as it stands, walks and strikes (beastView.ts), a view of a realm (plates.ts), or one of the interface's own signs large in
+ * hand, a creature idling (beastView.ts), a view of a realm (plates.ts), or one of the interface's own signs large in
  * its own light. What is in the round is turned with the mouse, and is as sharp as the screen. The same things stand small and still beside their
  * names in the lists (`icon`).
  * Under reduced motion each is a still picture. Where the computer gives the menus no 3D context, the drawn glyphs stand in.

@@ -1,15 +1,18 @@
 /**
  * The journal's Bestiary (round 34; drawn anew on 2026-12-23): every creature beheld, by its tier, its face before its name; beside them
- * the creature itself, in the round, as it stands, walks and strikes (beastView.ts), and at the right the field note on it, how it fights, what
- * hurts it and turns the blow, and where it is met.
+ * the creature itself, in the round, idling (beastView.ts), and at the right the field note on it, how it fights, what
+ * hurts it and turns the blow, and where it is met. One that has been seen in its other body too (what a failing mind makes of it, or what was
+ * under the first) has a line and a page for that one beside its own.
  */
 
 import { story, t } from '../core/i18n';
 import { HABITS, TIER_NAMES, tierKind, weaknessLine, wherever } from '../data/bestiaryFacts';
 import { FIELD_NOTES } from '../data/bestiaryNotes';
-import { ENTITIES } from '../data/registry';
+import { ENTITIES, variantOf } from '../data/registry';
 import { TIERS, type EntityDef } from '../data/schema';
+import { modelled } from '../render/beastStage';
 import type { Game } from '../systems/components';
+import { OTHER_BODY } from '../systems/insight';
 import { beastIcon, isPictured } from './beastView';
 import { empty } from './journalKit';
 import { mark, sign } from './leafArt';
@@ -20,13 +23,27 @@ import { createInspector, tagInspect, type InspectSpec } from './signInspector';
 /** The creatures beheld, in the order of the roster. */
 export const beheld = (g: Pick<Game, 'mind'>): EntityDef[] => ENTITIES.filter((e) => g.mind.seen.has(e.id));
 
-function creatureSpec(e: EntityDef): InspectSpec {
+/** A creature in one of its bodies: the key of its picture, and of its other one how it is come to be seen so. */
+export interface Shape {
+  readonly e: EntityDef;
+  readonly key: string;
+  readonly how?: string;
+}
+
+/** Its own body, and its other once that has been beheld, where that is one of its own to look at. */
+export function shapesOf(g: Pick<Game, 'overworld'>, e: EntityDef): Shape[] {
+  const [own, key] = [{ e, key: e.id }, `${e.id}#eldritch`];
+  if (!e.eldritchVariant?.model || !g.overworld?.told.has(OTHER_BODY + e.id) || !modelled(key)) return [own];
+  return [own, { e: variantOf(e, 'eldritch')!, key, how: t(e.variantByPhase ? 'beast.trueForm' : 'beast.failing') }];
+}
+
+function creatureSpec({ e, key, how }: Shape): InspectSpec {
   const weak = weaknessLine(e);
   return {
-    kicker: tierKind(e.tier),
+    kicker: how ? `${tierKind(e.tier)} · ${how}` : tierKind(e.tier),
     title: story(e.name),
     subtitle: story(e.source),
-    art: isPictured(e.id) ? { kind: 'beast', key: e.id } : sign('horror'),
+    art: isPictured(key) ? { kind: 'beast', key } : sign('horror'),
     note: story(FIELD_NOTES[e.id] ?? ''),
     body: (host) => {
       box(host, 'aside', t(HABITS[e.behavior.archetype]));
@@ -48,11 +65,11 @@ export function bestiaryTab(p: HTMLElement, g: Game): void {
     const some = seen.filter((e) => e.tier === tier);
     if (!some.length) continue;
     heading(list, `${t(TIER_NAMES[tier])} · ${some.length}`);
-    for (const e of some) {
-      const row = button(list, story(e.name), () => undefined);
-      pictured(row, isPictured(e.id) ? beastIcon(e.id, 42) : mark('horror'));
-      tagInspect(row, creatureSpec(e));
+    for (const shape of some.flatMap((e) => shapesOf(g, e))) {
+      const row = button(list, story(shape.e.name), () => undefined, true, '', shape.how);
+      pictured(row, isPictured(shape.key) ? beastIcon(shape.key, 42) : mark('horror'));
+      tagInspect(row, creatureSpec(shape));
     }
   }
-  createInspector(split, list, creatureSpec(TIERS.flatMap((tier) => seen.filter((e) => e.tier === tier))[0]), true);
+  createInspector(split, list, creatureSpec(shapesOf(g, TIERS.flatMap((tier) => seen.filter((e) => e.tier === tier))[0])[0]), true);
 }

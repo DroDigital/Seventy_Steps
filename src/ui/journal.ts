@@ -2,7 +2,7 @@
  * The journal (playtest round 1; drawn anew on 2026-12-23): five tabs, each a list at the left and what the chosen line is about at the
  * right. The quests under way, each shown by whom it asks to speak with, what it asks to slay or where it leads, and the steps of it already
  * taken; the journey's shape (journeyPage.ts); what has been read, to be read again beside its name; the hints given (fieldGuide.ts); and the
- * creatures beheld, walking (bestiaryPage.ts). Choosing a favour under way has the map and minimap lead to it; choosing the story lets it go.
+ * creatures beheld, idling (bestiaryPage.ts). Choosing a favour under way has the map and minimap lead to it; choosing the story lets it go.
  */
 
 import { keyLayout } from '../core/bindings';

@@ -94,6 +94,8 @@ export interface ModelViews {
   size(id: Entity): ModelSize | undefined;
   /** A body's parts as capsules in the world (two ends and a radius each), as last drawn: kept only while `MODELS.volumes` is on. */
   capsules(id: Entity): Float32Array | undefined;
+  /** Its bones' matrices as last drawn (modelPose.ts `boneMatrices`), kept as those are; none for a swarm, whose members each have their own. */
+  bones(id: Entity): Float32Array | undefined;
   /** The top of the head of creature `id` in the world, as last drawn as its model: where the rain breaks on it. */
   head(id: Entity): Readonly<{ x: number; y: number; z: number }> | undefined;
   /** Where a gazer's own eyes are in the world, left, right, middle, as last drawn as its model (one with three: render/stoneGaze.ts). */
@@ -109,7 +111,7 @@ export interface ModelViews {
   readonly stats: { drawn: number; triangles: number; markers: number; playing: Map<Entity, ModelPlayer['state']> };
 }
 
-interface Body { fur?: FurState; player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; shown?: Float32Array; caps?: Float32Array; gaze?: { x: number; y: number; z: number }[]; head?: { x: number; y: number; z: number }; eyes?: { x: number; y: number; z: number }; beam?: { x: number; y: number; z: number }; swarm?: SwarmBody; press?: Press; fell?: { input: PlayInput; place: Placement } }
+interface Body { fur?: FurState; player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; shown?: Float32Array; caps?: Float32Array; mats?: Float32Array; gaze?: { x: number; y: number; z: number }[]; head?: { x: number; y: number; z: number }; eyes?: { x: number; y: number; z: number }; beam?: { x: number; y: number; z: number }; swarm?: SwarmBody; press?: Press; fell?: { input: PlayInput; place: Placement } }
 const HEAD = new Float32Array(16); // a row's first four texels, as the body being drawn has them
 const LIT = new Float32Array(3); // the colour of a light it carries, as far as that light burns now
 const SHINE: Shine = { rgb: [0, 0, 0], level: 0 }; // and what the light in a body is now (modelGleam.ts)
@@ -273,6 +275,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     stats, sprites, pins,
     size: (id) => sizes.get(id),
     capsules: (id) => bodies.get(id)?.caps,
+    bones: (id) => bodies.get(id)?.mats,
     head: (id) => (sizes.has(id) ? bodies.get(id)?.head : undefined), // (only one drawn as its model this frame)
     gaze: (id) => (sizes.has(id) ? bodies.get(id)?.gaze : undefined),
     eyes: (id) => (sizes.has(id) ? bodies.get(id)?.eyes : undefined),
@@ -412,9 +415,9 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       rows.set(HEAD, o);
       const place = { x: px, y: py, z: pz, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, scale };
       if (d.def.squeeze) pose = (body.press ??= createPress(model, d.def.squeeze)).lay(pose, roomOf(g.ecs.c.body.get(d.id)), kind === 'attack', scale, dt); // a body with no bones gives to the walls about it (modelSqueeze.ts)
-      if (MODELS.volumes) body.caps = capsulesNow(model, mats, scale);
       const struck = isForm(model) ? null : gore.body(d.id, model); // (a form is not struck: steel goes through it)
       boneMatrices(model, struck ? gore.flinch(struck, model, pose, place.yaw, dt) : pose, place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)
+      if (MODELS.volumes) [body.caps, body.mats] = [capsulesNow(model, mats, scale), mats.slice(0, model.bones.length * 12)];
       skinTexels(model, s, place, rows, o + SKIN_HEADER * 4);
       const globes = globesOf(model); // a body of globes: from its last phase on, where each will be as well (modelGlobes.ts)
       if (gleam) layGleam(gleam, mats, rows, o, scale, time, SHINE);

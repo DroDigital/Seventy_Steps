@@ -51,6 +51,8 @@ export const ES_MENUS: Readonly<Record<MenusKey, string>> = {
   'guide.group.dream': 'El sueño',
   'guide.group.horrors': 'Los horrores',
   'beast.beheld': 'Contempladas',
+  'beast.failing': 'Para una mente que falla',
+  'beast.trueForm': 'En su verdadera forma',
   'guide.title.move': 'Moverse',
   'guide.title.fight': 'Combatir',
   'guide.title.breath': 'El aliento',
