@@ -155,6 +155,7 @@ export function capsuleGap2(g: Game, target: Entity, a: V3, b: V3, reach = 0): {
  * where it comes from, for the guard arc (a bolt or a pool; else the attacker, who may be gone).
  */
 export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, from?: V3): HitOutcome {
+  if (g.cutscene && g.ecs.c.fight.get(target)?.engaged) return 'dodged'; // a horror whose fight is held by a scene is not worn down, or killed, behind it (2026-12-25)
   if (beyondReach(g, target) || awaitsIntroduction(g, target)) return 'dodged'; // (a body over an edge is out of reach of every source, a ground strike's included: round 54)
   if (blow.lingering && (pilotOf(g, target)?.mended ?? 0) > 0) return 'dodged'; // the Reagent holds: a pool's or the void's tick does nothing
   const foe = blow.lingering || blow.enemyScale !== undefined || g.ecs.c.combatant.get(attacker)?.faction === 'enemy';

@@ -60,12 +60,14 @@ export function createBossHud(g: Game, root: HTMLElement, say: (text: string) =>
   g.events.on('Rewired', (e) => (blink(), joined(e) && say(t('boss.folds')))); // a first public playthrough: "why did they teleport me? ... not fair"
   g.events.on('GazeBurst', (e) => say(t('boss.gaze', { loss: t('hud.sanityLoss', { n: e.sanity }) })));
   if (!__DEMO__) g.events.on('Revealed', (e) => say(t('boss.powder', { n: e.doses }))); // (the Dunwich's powder: not in the demo)
-  g.events.on('BossPhase', (e) => { // what the fight now asks, said on the screen when its phase begins (round 68: it was said only in the field guide)
+  const asks: { entity: number; phase: number }[] = []; // phases whose note waits for the scene of the change to be over: behind it nobody would read it
+  g.events.on('BossPhase', (e) => void asks.push(e));
+  const ask = (e: { entity: number; phase: number }): void => { // what the fight now asks, said on the screen when its phase begins (round 68: it was said only in the field guide)
     const f = g.ecs.c.fight.get(e.entity);
     const line = f && SIGNATURES[f.id]?.note?.(g, e.entity, f, e.phase);
     if (line) say(line); // the notice board fills any {button} as it shows
     else if (joined(e)) say(t('boss.joined')); // said before the first fold, not after it
-  });
+  };
   g.events.on('LampChanged', (e) => say(t(e.lit ? 'boss.lampOn' : 'boss.lampOut')));
   g.events.on('Petrified', () => say(t('boss.stone')));
   g.events.on('Title', (e) => show(story(e.text))); // a room's words, in the language chosen (1.5.0)
@@ -76,6 +78,7 @@ export function createBossHud(g: Game, root: HTMLElement, say: (text: string) =>
 
   return {
     update() {
+      if (!g.cutscene) for (const e of asks.splice(0)) if (g.ecs.c.fight.get(e.entity)?.engaged) ask(e);
       const fights = engagedFights(g).slice(0, BARS);
       slots.forEach((s, i) => {
         const fight = fights[i];

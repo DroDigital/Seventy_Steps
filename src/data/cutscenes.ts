@@ -58,13 +58,14 @@ export interface Beat {
 
 export interface Scene {
   id: string;
-  sim: 'frozen' | 'slow'; // the world stands still, or runs at `slow` of its speed
+  sim: 'frozen' | 'slow'; // the world stands still, or runs at `slow` of its speed (1: at its own, as under a change of phase)
   slow?: number;
   shots: readonly Shot[];
   beats: readonly Beat[];
   blend?: readonly [number, number]; // seconds to come in from the follow camera and to go back to it (default 0.7, 0.9; 0 for a scene that opens and closes on black)
   dark?: boolean; // it opens on black
   shut?: boolean; // it ends on black: the card that follows comes up out of it
+  firm?: boolean; // no key skips it (a horror's change of phase, the first time it is seen: 2026-12-25)
 }
 
 export const shot = (s: Partial<Shot> & Pick<Shot, 'dur'>): Shot => ({ on: 'target', yaw: [0, 0], dist: [3, 3], up: [1, 1], look: [1, 1], fov: [56, 56], body: false, ...s });

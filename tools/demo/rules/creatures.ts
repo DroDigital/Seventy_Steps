@@ -73,6 +73,8 @@ export const rules: readonly PruneRule[] = [
   byEntity('src/data/cutscenesMore.ts', 'MORE'),
   byEntity('src/data/cutscenesRest.ts', 'REST'),
   byEntity('src/data/cutscenesDeep.ts', 'DEEP'),
+  byEntity('src/data/cutscenesPhaseEarth.ts', 'EARTH_CHANGES'), // the scenes of their changes of phase (2026-12-25)
+  byEntity('src/data/cutscenesPhaseDeep.ts', 'DEEP_CHANGES'),
   byEntity('src/data/fogThemes.ts', 'BY_BOSS'),
   byEntity('src/data/ngPlusTuning.ts', 'CREATURE_JOURNEY'),
   // the registries of the horrors: the places, signatures and aoe looks the demo's arenas use (Colour and the Black Man, in EXTRAS)

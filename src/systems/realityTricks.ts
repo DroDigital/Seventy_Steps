@@ -106,6 +106,7 @@ function skipAhead(g: Game, e: Entity, f: Fight): boolean {
 const timeSkip: HookStep = (g, fights) => {
   const r = g.reality;
   if (!fights.length) return void (r.skipIn = REALITY.skipEvery[0]);
+  if (g.cutscene) return; // (no moment goes missing out of a scene)
   if (--r.skipIn > 0) return;
   r.skipIn = between(g, REALITY.skipEvery);
   for (const [e, f] of fights) if (!skipAhead(g, e, f)) r.skipIn = REALITY.skipRetry;
@@ -113,6 +114,7 @@ const timeSkip: HookStep = (g, fights) => {
 
 const bodyTheft: HookStep = (g, fights) => {
   const r = g.reality;
+  if (g.cutscene) return; // (the body is the scene's)
   if (r.stolen > 0) r.stolen--;
   if (!fights.length || g.ecs.c.actor.get(g.player.id)!.move === 'death') {
     r.swapIn = REALITY.swapFirst;
