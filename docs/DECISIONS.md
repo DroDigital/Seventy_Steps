@@ -7893,3 +7893,15 @@ Asked for: "continue with the rebalance".
 - **Left to the author**: the price, whether the game is called released, where to follow it, the motor car's link, and uploading the trailer.
 - **Seen and left alone**: `docs/STORE_PAGE.md` and `docs/PRESS_KIT.md` still say 13 regions and 41 Elder Signs, and the second "Single player".
 - No dependency was added. `ffmpeg` and `gifsicle` are needed by the tools alone.
+
+## 2026-12-25, two of the itch.io page's pictures filmed again (asked: "in the dungeon the player walks into a wall/pillar which looks bad, also I don't like the co-op showcase gif because the yig fight looks kind of crude there", then "don't recut the trailer just yet")
+
+- **Ulthar** (`world.gif`): the walk had been sent straight out from the sign, into a pillar. It has a start and a heading of its own now (`from`, `way`), up the open hall past the sign, and one of the cats
+  falls in beside it. `film` says at which picture a walker got nowhere, so that no other shot can do it unseen.
+- **Co-op** (`coop.gif`): the two walk a lane of the Dreamlands by lantern, then fight the Horror at Martin's Beach. Of the horrors tried it hides neither of them: a shoggoth, the first choice, stands before
+  the second player. Both are filmed with the game's own low camera, which shows two people better than the classic one, and the fight with its blood turned off, whose stains on the sand read as blocks.
+- **The horror strikes on cue there** (`cues`): left to itself it backed off, or struck with a player out of the picture. The blow is its own, begun as its mind begins one, and the bots dodge and answer it by
+  their own rule as before.
+- **Kept out of the pictures**: the marks over an Elder Sign, and the round prints that everyone but the first investigator leaves on soft ground. Those of the second player are close to a metre long
+  (`render/creatureTracks.ts` measures them by the body's radius, as a beast's): seen, and left alone in the game.
+- **The trailer is not cut again** (asked): it keeps the old Ulthar and Yig until it is, and it and `fight.gif` were filmed before the effects rework.

@@ -22,23 +22,27 @@ import { join, resolve } from 'node:path';
 import { installStage, ownClock } from './itch_film.page.js';
 
 /**
- * What is filmed. A fight (`boss`): the investigator waits `keep` metres from its body, rolls out of what is about to land and, with `rush`,
- * goes in after it; `wait` seconds pass before the lens opens; `companion`: with a second player beside the first. A walk (`sign`): from an
- * Elder Sign, `dist` metres out along the way that leads from it, at `phase` of the night and in its `weather`; the camera starts `cam0`
- * radians off the investigator's back and swings `turn` a second; `mind` is where sanity falls from and to. All of `seconds`.
+ * What is filmed. A fight (`boss`): the investigator waits `keep` metres from its body, rolls out of what is about to land and goes in
+ * after it for `rush` pictures; `wait` seconds pass before the lens opens; `side` is where on the ring's rim they come in from (radians
+ * round its middle); with `cues` the horror strikes only what it is told to, each blow from its picture on. A walk (`sign`): from an Elder
+ * Sign, `dist` metres out along the way that leads from it (or from `from`, metres east and north of the sign's rest, headed `way`), at
+ * `phase` of the night and in its `weather`; the camera starts `cam0` radians off the investigator's back and swings `turn` a second;
+ * `mind` is where sanity falls from and to. In either, `companion` is a second player, so many metres at the first one's right hand, `lens`
+ * the game's own camera setting (0 classic, 1 low, 2 tight) and `gore` its setting of that name. All of `seconds`.
  */
 const SHOTS = {
-  cthulhu: { boss: 'cthulhu', keep: 9, rush: false, wait: 3, seconds: 5 },
-  hastur: { boss: 'hastur', keep: 4, rush: true, wait: 3, seconds: 5 },
-  tsathoggua: { boss: 'tsathoggua', keep: 3, rush: true, wait: 3, seconds: 5 },
-  dagon: { boss: 'father_dagon', keep: 6, rush: true, wait: 3, seconds: 4 },
-  wilbur: { boss: 'wilbur_whateley', keep: 2.5, rush: true, wait: 3, seconds: 6 },
-  coop: { boss: 'yig', keep: 3, rush: true, companion: true, wait: 3, seconds: 5 },
+  cthulhu: { boss: 'cthulhu', keep: 9, rush: 0, wait: 3, seconds: 5 },
+  hastur: { boss: 'hastur', keep: 4, rush: 46, wait: 3, seconds: 5 },
+  tsathoggua: { boss: 'tsathoggua', keep: 3, rush: 46, wait: 3, seconds: 5 },
+  dagon: { boss: 'father_dagon', keep: 6, rush: 46, wait: 3, seconds: 4 },
+  wilbur: { boss: 'wilbur_whateley', keep: 2.5, rush: 46, wait: 3, seconds: 6 },
+  coop: { boss: 'martins_beach_horror', side: 0.55, keep: 2, rush: 100, companion: 4, lens: 1, gore: 0, wait: 0, cues: [[6, 'martin_sweep']], seconds: 5 },
+  lane: { sign: 'dream_wood', from: [4.6, 13.27], way: 0.255, phase: 0.35, cam0: 0.2, turn: -0.06, companion: 1.7, lens: 1, seconds: 2.5 },
   mind: { sign: 'arkham_heath', dist: 5, phase: 0.35, cam0: 0.2, turn: -0.05, mind: [100, 4], seconds: 7 },
   arkham: { sign: 'arkham_streets', dist: 5, phase: 0.35, seconds: 4 },
   reef: { sign: 'innsmouth_reef', dist: 5, phase: 0.5, weather: 'storm', cam0: 0.5, turn: -0.1, seconds: 4 },
   mountains: { sign: 'mountains_camp', dist: 6, phase: 0.88, weather: 'gale', cam0: 0.4, turn: -0.08, seconds: 4 },
-  ulthar: { sign: 'dream_ulthar', dist: 3, phase: 0.35, cam0: 0.15, turn: -0.06, seconds: 3 },
+  ulthar: { sign: 'dream_ulthar', from: [-3.6, 4.5], way: 2.88, phase: 0.35, cam0: 0.12, turn: -0.05, seconds: 3 },
   knyan: { sign: 'knyan_depths', dist: 6, phase: 0.35, cam0: 0.25, turn: -0.08, seconds: 3 },
   spheres: { sign: 'spheres_shore', dist: 6, phase: 0.35, cam0: 0.25, turn: -0.08, seconds: 3 },
 };
@@ -47,8 +51,8 @@ const SHOTS = {
 const CUTS = {
   fight: [['cthulhu', 50, 92], ['dagon', 72, 116], ['tsathoggua', 10, 58], ['hastur', 10, 58]],
   mind: [['mind', 44, 210]],
-  world: [['arkham', 44, 84], ['reef', 0, 40], ['ulthar', 0, 40], ['mountains', 0, 40], ['knyan', 0, 40], ['spheres', 0, 40]],
-  coop: [['coop', 0, 48], ['coop', 76, 116]],
+  world: [['arkham', 44, 84], ['reef', 0, 40], ['ulthar', 40, 80], ['mountains', 0, 40], ['knyan', 0, 40], ['spheres', 0, 40]],
+  coop: [['lane', 0, 60], ['coop', 0, 110]],
 };
 
 const FPS = 30; // pictures filmed for a second of the game
@@ -93,6 +97,8 @@ async function film(names) {
       pictures.forEach((url, i) => writeFileSync(`${dir}/${String(first + i).padStart(4, '0')}.png`, Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')));
     }
     console.log(`${dir}: ${count} pictures`);
+    const stopped = await tab.evaluate(() => window.__film.stopped());
+    if (stopped !== null) console.warn(`${dir}: the investigator walks into something at picture ${stopped}`);
   }
   await browser.close();
 }

@@ -31,7 +31,7 @@
     { "file": "fight.gif", "slot": "fight", "alt": "Fights with Cthulhu, Dagon and Hydra, Tsathoggua and Hastur", "where": "First in the description" },
     { "file": "mind.gif", "slot": "mind", "alt": "The Blasted Heath as sanity falls", "where": "Second in the description" },
     { "file": "world.gif", "slot": "world", "alt": "Walks through the realms", "where": "Third in the description" },
-    { "file": "coop.gif", "slot": "coop", "alt": "Two investigators fight Yig", "where": "Fourth in the description" },
+    { "file": "coop.gif", "slot": "coop", "alt": "Two investigators in the Dreamlands, then against the Horror at Martin's Beach", "where": "Fourth in the description" },
     { "file": "background.png", "alt": "The dithered purple border of the game's title screen", "where": "The theme's background" }
   ]
 }

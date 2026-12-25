@@ -33,8 +33,9 @@ The screenshots, the cover and the logo are not part of this: they are `tools/it
 ## The pictures and the trailer
 
 `tools/itch_film.mjs` (its header has the commands) plays each shot in the real game with a small bot at the controller, which rolls out of
-what is about to land and strikes back (and a second one at a companion's, for co-op), and cuts the GIFs. Whoever it plays neither tires
-nor dies. The clock is the tool's, so the pictures are smooth whatever draws them. The fights show no sanity distortion, as the screenshots do not; `mind.gif` is of nothing else.
+what is about to land and strikes back (and a second one at a companion's, for co-op), and cuts the GIFs. Whoever it plays neither tires nor
+dies. A horror may be told which blow to strike and when (`cues`), so that it lands in the picture. The clock is the tool's, so the pictures
+are smooth whatever draws them. The fights show no sanity distortion, as the screenshots do not; `mind.gif` is of nothing else.
 
 `tools/itch_trailer.mjs` cuts the same shots into a trailer, `store/itch/page/trailer.mp4` with its thumbnail beside it (neither kept in
 git), to Cthulhu's theme: its quiet opening, then its last climax, joined under a blow, with the shots changing on its beats and the

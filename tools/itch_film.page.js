@@ -70,7 +70,7 @@ export function ownClock() {
 /** Once the game stands: `__film.set(shot)` makes the shot's place and waits for its moment with nothing drawn, `__film.take(...)` plays on and hands back the pictures. */
 export async function installStage(fps) {
   const load = (...paths) => Promise.all(paths.map((path) => import(path))).then((modules) => Object.assign({}, ...modules));
-  const src = await load('/src/systems/actions.ts', '/src/systems/sanity.ts', '/src/systems/checkpoints.ts', '/src/systems/lockOn.ts', '/src/systems/coop.ts', '/src/core/input.ts', '/src/world/placements.ts', '/src/data/lifeTuning.ts', '/src/data/fieldGuide.ts');
+  const src = await load('/src/systems/actions.ts', '/src/systems/sanity.ts', '/src/systems/checkpoints.ts', '/src/systems/lockOn.ts', '/src/systems/stance.ts', '/src/systems/coop.ts', '/src/core/input.ts', '/src/world/placements.ts', '/src/data/lifeTuning.ts', '/src/data/fieldGuide.ts');
   const { game, cinema, settings, world } = window;
   const { camera } = game;
   const parts = game.ecs.c;
@@ -82,9 +82,14 @@ export async function installStage(fps) {
   const place = (id) => parts.transform.get(id).pos;
   window.__clock.take();
 
+  const PACE = -0.62; // the stick of a walk
   let shot = null;
   let n = 0; // pictures since the shot was set
   let ring = null; // the fight's: its middle and its radius
+  let opened = 0; // the picture the lens opened at...
+  let cued = 0; // ...and how many of the shot's cues have been given since
+  let still = 0; // how many pictures running a walker has got nowhere...
+  let stopped = null; // ...and the picture at which something first stood in the way
   /** What the bot at one controller keeps in mind: the pictures left of a roll and of going in after it, the side it rolls to, when it last struck and fired, and the blows it has dodged. */
   const newHand = () => ({ roll: 0, rush: 0, side: 1, struck: 0, fired: 0, dodged: new Set() });
   let hand = newHand();
@@ -95,16 +100,27 @@ export async function installStage(fps) {
     const [a, b] = [place(id), place(foe)];
     return Math.hypot(b.x - a.x, b.z - a.z) - (parts.body.get(foe)?.radius ?? 0.5);
   };
+  const skin = (foe, id = me) => Math.min(gap(foe, id), src.strikeAt(game, foe, place(id)).gap); // to the nearest of its parts, as a blade would find it
 
-  /** The foe's blow that lands in six to twelve frames, by a key of its own; null for none. */
-  const incoming = () => {
+  /** The next of the foes' blows to land: the frames until it does, and a key of its own; null for none. */
+  const due = () => {
+    let next = null;
     for (const [id, actor] of parts.actor) {
       if (parts.combatant.get(id)?.faction !== 'enemy' || !actor.move) continue;
       const move = src.moveDef(actor);
       const lands = [move.hit?.window[0], move.sweep?.window[0], move.barrage?.window[0], move.volley?.frame, move.marks?.frame, move.wave?.frame, move.shot?.frame, move.pool?.frame];
-      if (lands.some((frame) => frame - actor.frame >= 6 && frame - actor.frame <= 12)) return `${id}:${actor.move}:${game.frame - actor.frame}`;
+      for (const frame of lands) {
+        const left = frame - actor.frame;
+        if (left >= 6 && !(next?.left <= left)) next = { left, key: `${id}:${actor.move}:${game.frame - actor.frame}` };
+      }
     }
-    return null;
+    return next;
+  };
+
+  /** The one that is to be rolled out of now, or null. */
+  const incoming = () => {
+    const blow = due();
+    return blow && blow.left <= 12 ? blow.key : null;
   };
 
   /** The stick that leads a body toward a place, as the camera stands. */
@@ -127,16 +143,16 @@ export async function installStage(fps) {
     const stamina = parts.stamina.get(id);
     stamina.value = stamina.max;
     const held = [];
-    const far = gap(foe, id);
+    const far = (shot.companion ? skin : gap)(foe, id);
     let stick = [Math.sin(n / 45) * 0.5, 0]; // it keeps its distance, and goes round
     if (far > shot.keep + 0.6) stick[1] = -1;
     else if (far < shot.keep - 0.8) stick[1] = 0.8;
     const blow = incoming();
     if (blow && !own.dodged.has(blow) && own.roll <= 0) {
       own.dodged.add(blow);
-      own.side = -own.side;
+      own.side = shot.companion ? -1 : -own.side; // (with a companion at the right hand, to the left)
       own.roll = 8;
-      own.rush = shot.rush ? 46 : 0;
+      own.rush = shot.rush;
     }
     if (own.roll > 0) {
       stick = [own.side, -0.15];
@@ -149,14 +165,29 @@ export async function installStage(fps) {
         own.struck = n;
       }
       own.rush--;
-    } else if (n - own.fired > 50 && far > 3) {
+    } else if (n - own.fired > 50 && far > 3 && !shot.companion) { // (the shots are the companion's)
       held.push('x');
       own.fired = n;
     }
     return [held, (own.roll <= 0 && inward(id)) || stick];
   };
 
-  /** The companion's: at the player's right hand as the picture has it, so that nothing comes between it and the lens, striking whenever the foe is in reach and rolling outward. */
+  /** The companion's place: at the player's right hand, `companion` metres off, and in a fight a step ahead, so that neither hides the other. */
+  const rightHand = () => {
+    const { x, z } = place(me);
+    const [sin, cos] = [Math.sin(camera.yaw), Math.cos(camera.yaw)];
+    const ahead = shot.boss ? 0.8 : 0;
+    return { x: x - cos * shot.companion + sin * ahead, z: z + sin * shot.companion + cos * ahead };
+  };
+
+  /** Whether both stand free, the companion in its place. */
+  const atHand = () => {
+    const id = game.coop?.seat.id ?? me;
+    const goal = game.coop ? rightHand() : place(me);
+    return Math.hypot(goal.x - place(id).x, goal.z - place(id).z) < 0.6 && !parts.actor.get(id).move && !parts.actor.get(me).move;
+  };
+
+  /** The companion's: it keeps its place, strikes what is in reach, shoots at what is not, and rolls out and back. */
   const beside = (own, id, foe) => {
     const stamina = parts.stamina.get(id);
     stamina.value = stamina.max;
@@ -169,15 +200,14 @@ export async function installStage(fps) {
     if (own.roll > 0) {
       if (own.roll > 5) held.push('b');
       own.roll--;
-      return [held, [0.9, 0.4]];
+      return [held, [0.9, 0]];
     }
-    if (gap(foe, id) < 2.2 && n - own.struck > 9) {
-      held.push(own.struck % 3 === 2 ? 'rt' : 'rb');
+    const near = skin(foe, id) < 1.9;
+    if (n - own.struck > (near ? 9 : 26) && !due()) {
+      held.push(near ? 'rb' : 'x');
       own.struck = n;
     }
-    const at = place(me);
-    const [sin, cos] = [Math.sin(camera.yaw), Math.cos(camera.yaw)];
-    const goal = { x: at.x - cos * 2.2 + sin * 0.6, z: at.z + sin * 2.2 + cos * 0.6 };
+    const goal = rightHand();
     const off = Math.hypot(goal.x - place(id).x, goal.z - place(id).z);
     return [held, off > 0.4 ? toward(id, goal.x, goal.z) : [0, 0]];
   };
@@ -197,19 +227,39 @@ export async function installStage(fps) {
     game.coop.input = input;
   };
 
+  /** A horror with cues holds its ground and strikes nothing of its own: each blow it is told to is begun as its mind begins one (systems/tactics.ts), once its picture has come and it is free. */
+  const cue = (foe) => {
+    parts.brain.get(foe).cooldown = 600;
+    const [at, blow] = (opened && shot.cues[cued]) || [Infinity];
+    const actor = parts.actor.get(foe);
+    if (n - opened < at || actor.move) return;
+    src.startMove(actor, blow);
+    cued++;
+  };
+
   const fight = () => {
     const foe = horror();
     if (foe === undefined) return pad([], [0, -1]);
     if (n % 10 === 0) src.setLock(game, foe);
+    if (shot.cues) cue(foe);
     pad(...play(hand, me, foe));
     if (!game.coop) return;
     game.coop.lock.target = foe;
     matePad(...beside(second, game.coop.seat.id, foe));
   };
 
+  /** The companion's stick on a walk: the player's own pace, drawn toward its place. */
+  const abreast = (id) => {
+    const goal = rightHand();
+    const off = Math.hypot(goal.x - place(id).x, goal.z - place(id).z) * 0.6;
+    const [x, y] = toward(id, goal.x, goal.z);
+    return [x * off, PACE + y * off];
+  };
+
   /** And of a walk, `share` of the way through it. */
   const walk = (share) => {
-    pad([], [0, -0.62]);
+    pad([], [0, PACE]);
+    if (game.coop) matePad([], abreast(game.coop.seat.id));
     camera.yaw += (shot.turn ?? 0) / fps;
     if (!shot.mind) return;
     const [from, to] = shot.mind;
@@ -239,7 +289,9 @@ export async function installStage(fps) {
       game.overworld.named = 3;
       game.overworld.called.add('hastur');
     }
-    src.teleport(game, { x: ring.x, z: ring.z - ring.radius + 3, yaw: 0 });
+    const side = shot.side ?? Math.PI;
+    const out = ring.radius - 3;
+    src.teleport(game, { x: ring.x + Math.sin(side) * out, z: ring.z + Math.cos(side) * out, yaw: side + Math.PI });
     for (let i = 0; i < 400 && (world.pending || horror() === undefined || cinema.active || i < 30); i++) {
       step();
       await breathe();
@@ -251,12 +303,14 @@ export async function installStage(fps) {
     const begins = () => {
       const foe = horror();
       const actor = foe === undefined ? null : parts.actor.get(foe);
+      if (shot.cues) return actor && !actor.move && skin(foe) < shot.keep + 1 && atHand();
       return actor?.move && actor.frame < 8 && !hand.roll && !hand.rush && gap(foe) < shot.keep + 3;
     };
     for (let i = 0; i < shot.wait * fps || (i < 25 * fps && !begins()); i++) {
       step();
       if (i % 5 === 0) await breathe();
     }
+    opened = n;
   };
 
   /** The walk's start, its hour and its weather. */
@@ -264,9 +318,9 @@ export async function installStage(fps) {
     const sign = src.signPlace(shot.sign);
     src.discover(game, shot.sign);
     const away = Math.atan2(sign.x - sign.rest.x, sign.z - sign.rest.z) + Math.PI;
-    const x = sign.rest.x + Math.sin(away) * shot.dist;
-    const z = sign.rest.z + Math.cos(away) * shot.dist;
-    src.teleport(game, { x, z, yaw: away });
+    const [dx, dz] = shot.from ?? [Math.sin(away) * shot.dist, Math.cos(away) * shot.dist];
+    const yaw = shot.way ?? away;
+    src.teleport(game, { x: sign.rest.x + dx, z: sign.rest.z + dz, yaw });
     const { start, night } = src.CLOCK;
     game.overworld.hurried = ((((shot.phase - start) * night - game.frame / 60) % night) + night) % night; // the night hurried on to the hour asked
     const kind = shot.weather ?? 'clear';
@@ -276,7 +330,12 @@ export async function installStage(fps) {
       tick();
       await breathe();
     }
-    camera.yaw = camera.prevYaw = away + (shot.cam0 ?? 0);
+    if (shot.companion) {
+      src.joinCompanion(game);
+      Object.assign(place(game.coop.seat.id), { x: place(me).x - Math.cos(yaw) * shot.companion, z: place(me).z + Math.sin(yaw) * shot.companion });
+      for (let i = 0; i < 90; i++) tick(); // the light it steps out of gone
+    }
+    camera.yaw = camera.prevYaw = yaw + (shot.cam0 ?? 0);
     camera.pitch = camera.prevPitch = 0.14;
     for (let i = 0; i < 20; i++) step();
   };
@@ -285,6 +344,10 @@ export async function installStage(fps) {
     async set(next) {
       shot = next;
       n = 0;
+      opened = 0;
+      cued = 0;
+      still = 0;
+      stopped = null;
       hand = newHand();
       second = newHand();
       if (game.coop) src.leaveCompanion(game);
@@ -292,19 +355,26 @@ export async function installStage(fps) {
       pad();
       src.setLock(game, null);
       src.setSanity(game, shot.mind?.[0] ?? 100);
-      Object.assign(settings, { fxCap: shot.mind ? 1 : 0, camera: 0 });
+      Object.assign(settings, { fxCap: shot.mind ? 1 : 0, camera: shot.lens ?? 0, gore: shot.gore ?? 1 });
       await (shot.boss ? setFight() : setWalk());
+      window.scene.traverse(({ geometry, material }) => { // what the game says or leaves beside the picture: the marks over an Elder Sign (signCallViews.ts), the round prints on soft ground (creatureTracks.ts)
+        if (material?.uniforms?.uFlow && material.uniforms.uAlpha || geometry?.attributes?.aFan) material.visible = false;
+      });
       drawn(true);
       tick(); // the first picture drawn is thrown away: what eases by the picture eases from it
     },
     take(first, count, all) {
       const pictures = [];
       for (let i = 0; i < count; i++) {
+        const { x, z } = place(me);
         step((first + i) / all);
+        still = !shot.boss && Math.hypot(place(me).x - x, place(me).z - z) < 1 / fps ? still + 1 : 0; // (a walk is twice as fast)
+        if (still === 5) stopped ??= first + i - 4;
         pictures.push(window.pipeline.shot().toDataURL('image/png'));
       }
       return pictures;
     },
+    stopped: () => stopped,
   };
 
   for (const id of src.HINT_IDS) game.overworld.told.add(src.HINT_KEPT + id); // no hint over the picture
