@@ -5,6 +5,7 @@ player would notice, newest first. Versions before 1.0 were never released.
 
 ## Unreleased
 
+- **A controller does not walk you off by itself.** One that connected, or came back after its Bluetooth dropped, while you were pushing a stick was read wrongly from then on: with the stick let go you walked the other way until you quit the game. It is set right within a second or so now, or at once by pausing. A worn stick no longer walks on after each push, and a controller lost while it rumbles is found again.
 - **Riding on leaves nothing behind.** Passing a dungeon before it had come into being left its roofs and its water in the game's memory until you quit, and the mist could thin over water that was not there.
 - **You hear what you see.** A wing is heard as it beats, not all the time: the Mi-Go's, the winged hybrids', the shantak's, the Haunter's, the Hound's and Lilith's. The horrors are heard as they breathe, turn, stoop and flinch; most of them did it in silence. Every creature's feet are heard as it turns on the spot.
 - **Every horror's place is worth the walk.** Forty-seven courts and halls are lit, roofed and floored anew. The halls were too dark to see: they have great lights of their own now, with shafts falling through panes and gaps, under tall roofs of rafters, vaults, domes and a spire. The open courts were lost in bright mist: it lies thin and low, over paving laid stone by stone to a pattern of each court's own. No pillar stands in the way in any more.

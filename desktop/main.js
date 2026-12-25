@@ -244,6 +244,7 @@ function restartPads() {
 function startPads() {
   const w = utilityProcess.fork(fileURLToPath(new URL('./padWorker.js', import.meta.url)), [], { serviceName: 'Seventy Steps controllers', stdio: 'inherit' });
   worker = w;
+  const began = Date.now();
   scheduleRescan();
   w.on('message', (m) => {
     if (m?.type === 'ready') padState = 'ready';
@@ -264,6 +265,7 @@ function startPads() {
     pads = [];
     for (const win of BrowserWindow.getAllWindows()) win.webContents.send('desktop:pads', pads);
     if (quitting) return;
+    if (Date.now() - began > 60000) padStarts = 0; // it held for a while: this is a new fault, not one that comes back at every start
     if (code !== 0 && padStarts++ < 3) setTimeout(startPads, 1000); // a fault in the native module stops the pads for a moment, not the game. A look for controllers does not exit this process.
   });
 }
