@@ -2,6 +2,7 @@
  * Spectral fire stays small and violet. A living horse only breathes. */
 import * as THREE from 'three';
 import { ADDED } from './blend';
+import { createPacedClock } from './pacedClock';
 import { worldUniforms } from './worldMaterial';
 import type { Point } from './mountKit';
 
@@ -13,11 +14,11 @@ export interface HorseWisp {
 interface Span { start: number; count: number; base: Float32Array }
 
 const VERT = `attribute float aSeed;
-uniform float uTime; uniform float uSpeed;
+uniform float uStir; uniform float uSpeed;
 varying vec2 vUv; varying float vSeed; varying float vDistance;
 void main() {
   vUv = uv; vSeed = aSeed; vec3 p = position;
-  float t = uTime * (1.45 + uSpeed * 0.08) + aSeed * 1.7;
+  float t = uStir + aSeed * 1.7;
   p.x += sin(t + p.y * 8.0) * 0.03 * uv.y;
   p.y += sin(t * 1.25) * 0.028 * uv.y;
   p.z += sin(t * 0.85 + aSeed) * 0.025 * uv.y - uv.y * uv.y * uSpeed * 0.012;
@@ -49,10 +50,21 @@ void main(){
   gl_FragColor = vec4(mix(col, uFogColor, fog), alpha * (1.0 - fog) * (1.0 - uGhost) * presence * pace);
 }`;
 
+/** What moves a wisp on: the time, the ride's speed, and how far it has licked, the quicker the faster it goes. */
+function stirred(mat: THREE.ShaderMaterial): (time: number, speed: number) => void {
+  const { uTime, uStir, uSpeed } = mat.uniforms;
+  const licks = createPacedClock();
+  return (time, speed) => {
+    uTime.value = time;
+    uSpeed.value = speed;
+    uStir.value = licks(time, 1.45 + speed * 0.08);
+  };
+}
+
 function material(style: number): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
-      uTime: { value: 0 }, uSpeed: { value: 0 }, uGhost: { value: 0 }, uStyle: { value: style },
+      uTime: { value: 0 }, uStir: { value: 0 }, uSpeed: { value: 0 }, uGhost: { value: 0 }, uStyle: { value: style },
       uFogColor: worldUniforms.uFogColor, uFogNear: worldUniforms.uFogNear, uFogFar: worldUniforms.uFogFar, uFogAmount: worldUniforms.uFogAmount,
     },
     vertexShader: VERT, fragmentShader: FRAG,
@@ -105,8 +117,9 @@ export function horseFlame(body: THREE.Object3D, neck: THREE.Object3D): HorseWis
   for (let i = 0; i < 3; i++) tongue(npos, nuv, nseeds, 0, 0.12 + i * 0.16, 0.08, 0.22, 0.12, seed++, 0.4);
   mesh(neck, npos, nuv, nseeds, mat, 'spectral-flame-neck');
   const attr = bodyMesh.geometry.getAttribute('position') as THREE.BufferAttribute;
+  const stir = stirred(mat);
   return { material: mat, update(time, speed, hooves) {
-    mat.uniforms.uTime.value = time; mat.uniforms.uSpeed.value = speed;
+    stir(time, speed);
     if (!hooves) return;
     for (let h = 0; h < spans.length; h++) {
       const span = spans[h], hoof = hooves[h] ?? [0, 0, 0];
@@ -123,5 +136,5 @@ export function breathWisp(parent: THREE.Object3D): HorseWisp {
   tongue(pos, uv, seeds, -0.03, -0.02, 0.16, 0.1, 0.05, 2, 0.5);
   tongue(pos, uv, seeds, 0.03, -0.03, 0.18, 0.12, 0.045, 5, -0.4);
   mesh(parent, pos, uv, seeds, mat, 'mount-breath');
-  return { material: mat, update(time, speed) { mat.uniforms.uTime.value = time; mat.uniforms.uSpeed.value = speed; } };
+  return { material: mat, update: stirred(mat) };
 }

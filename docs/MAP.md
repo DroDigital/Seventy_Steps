@@ -822,3 +822,5 @@ New work adds its line here, not to CLAUDE.md.
 - 2026-12-25, the standard creatures' own sounds: who has what `data/creatureSounds.ts` (`own(...)`; a list is a draw), how many takes and how loud `data/creatureSets.ts`
   (generated), which one is drawn `render/audio/soundPick.ts`, their calls, cries, efforts and the bodies heard near by `render/audio/creatureVoices.ts`, the files
   `public/audio/foes`; what was asked for and the cutting `tools/creature_sounds.{json,py}`; `tests/creatureVoices.test.ts`, `tests/creatureSounds.test.ts`.
+- 2026-12-25, what quickens keeps its own clock: `render/pacedClock.ts` (time added up at the pace of the moment, never the time multiplied by a pace that changes): a gate's arms (`portalViews.ts`), a ghost horse's
+  fire (`mountEffects.ts`); a ground mark beats by its fill (`decals.ts`, `INDICATOR.beat`). Held to it an hour into a game by `tests/paceWebGL.test.ts` (its film: `tests/renderPace.ts`).

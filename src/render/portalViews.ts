@@ -17,6 +17,7 @@ import { gatePlace } from '../systems/checkpoints';
 import type { Game } from '../systems/components';
 import { carriedLight } from './flashLights';
 import { GATE_OPENING } from './gateOpenings';
+import { createPacedClock, type PacedClock } from './pacedClock';
 import { ANOMALY, luma, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Particles } from './particles';
 import { createPortalAir } from './portalAir';
@@ -42,6 +43,7 @@ interface View {
   pull: { at: number; seconds: number } | null; // stepped into: it blazes until they are through
   push: { at: number } | null; // come through: it bursts outward (`at` NaN: once the journey's veil lifts)
   motes: number; // owed, fractional
+  turn: PacedClock; // how far its arms have gone round
   lamp: Rgb;
   light: Rgb; // what it lights the world with
 }
@@ -88,7 +90,7 @@ export function createPortalViews(scene: THREE.Scene, g: Game, particles: Partic
     const pane = paneOf(GATE_FRAME[gate] ?? 'miskatonic');
     const mat = new THREE.ShaderMaterial({
       uniforms: {
-        ...worldUniforms, uTime: { value: 0 }, uWake: { value: 0 }, uFlare: { value: 0 }, uBurst: { value: 0 }, uSeen: { value: 0 },
+        ...worldUniforms, uTime: { value: 0 }, uTurn: { value: 0 }, uWake: { value: 0 }, uFlare: { value: 0 }, uBurst: { value: 0 }, uSeen: { value: 0 },
         uSky: { value: v3(sky) }, uLamp: { value: v3(lamp) }, uMist: { value: v3(mist) }, uEdge: { value: v3(ANOMALY.purple) },
         uBody: { value: new THREE.Vector3() }, uOutline: { value: pane.box }, tOutline: { value: pane.tex }, tView: { value: nothing },
       },
@@ -98,7 +100,7 @@ export function createPortalViews(scene: THREE.Scene, g: Game, particles: Partic
     });
     root.add(new THREE.Mesh(pane.geo, mat));
     scene.add(root);
-    return { gate, region, root, mat, wake: 0, seen: 0, pull: null, push: null, motes: 0, lamp, light };
+    return { gate, region, root, mat, wake: 0, seen: 0, pull: null, push: null, motes: 0, turn: createPacedClock(), lamp, light };
   }
 
   function sync(): void {
@@ -192,6 +194,7 @@ export function createPortalViews(scene: THREE.Scene, g: Game, particles: Partic
           if (t >= 1) v.push = null;
         }
         [u.uTime.value, u.uWake.value, u.uFlare.value, u.uBurst.value, u.uSeen.value] = [time, v.wake, flare, burst, v.seen];
+        u.uTurn.value = v.turn(time, PORTAL.turn.asleep + PORTAL.turn.awake * v.wake + PORTAL.turn.flare * flare);
         if (me) {
           const [across, out] = off(v, me.x, me.z);
           u.uBody.value.set(across, me.y - p.y + 1.1, Math.max(0, 1 - Math.abs(out) / 3) * Math.max(0, 1 - Math.max(0, Math.abs(across) - 1.6) / 1.5));
