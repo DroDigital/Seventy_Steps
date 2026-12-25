@@ -22,7 +22,7 @@ for (const { file } of page.pictures) copyFileSync(`${from}/${file}`, `${out}/${
 
 const trailer = existsSync(`${out}/trailer.mp4`) ? 'trailer.mp4' : ''; // (tools/itch_trailer.mjs's; without it the page is laid out without)
 const data = { ...page, trailer, description, installHtml, css: read('style.css'), cssRequest: read('css-request.txt') };
-writeFileSync(`${out}/index.html`, fill(read('kit.html'), { data: JSON.stringify(data).replaceAll('<', '\\u003c') }));
+writeFileSync(`${out}/index.html`, fill(read('kit.html'), { install: installHtml, data: JSON.stringify(data).replaceAll('<', '\\u003c') }));
 
 const demos = Object.entries(page.uploads).filter(([channel]) => channel.endsWith('-demo'));
 writeFileSync(`${out}/preview.html`, fill(read('preview.html'), {

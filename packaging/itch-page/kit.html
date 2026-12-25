@@ -114,7 +114,7 @@ pre { overflow-x: auto; background: #08060c; padding: 14px; margin: 8px 0 0; bor
         <li><button id="finish">Copy the finished description</button></li>
         <li>Back on itch.io, replace everything in the <strong>&lt;&gt;</strong> box with it and save. Don't switch back to the normal view before saving: itch.io's editor may drop some of the formatting.</li>
       </ol></div></div>
-    <div class="row"><b>Install instructions<small>Paste it with &lt;&gt; pressed, too</small></b><div id="install"></div><button data-copy="installHtml">Copy</button></div>
+    <div class="row"><b>Install instructions<small>Paste it with &lt;&gt; pressed, too</small></b><div id="install">{{install}}</div><button data-copy="installHtml">Copy</button></div>
     <div class="row"><b>Tags<small>Ten is the most itch.io allows</small></b><div><p>Take out 3D, Retro, Atmospheric and cosmic-horror. You should end up with these; press one to copy it.</p><div class="chips" id="tags"></div></div></div>
     <div class="row"><b>Community</b><p>Comments. The last line of the description asks people to write there.</p></div>
     <div class="row" id="link" hidden><b>Gameplay video or trailer</b><p>The link YouTube gives you for the trailer.</p></div>
@@ -213,7 +213,6 @@ pre { overflow-x: auto; background: #08060c; padding: 14px; margin: 8px 0 0; bor
   if (D.trailer) $('film').querySelector('video').src = D.trailer;
   $('tagline').textContent = D.tagline;
   $('uploads').innerHTML = Object.entries(D.uploads).map(([channel, name]) => `<div><span class="said">${esc(name)}</span><button class="quiet" data-text="${esc(name)}">Copy</button></div>`).join('');
-  $('install').innerHTML = D.installHtml; // (the repository's own text)
   $('tags').innerHTML = D.tags.map((t) => `<button class="quiet" data-text="${esc(t)}">${esc(t)}</button>`).join('');
   $('meta').innerHTML = D.metadata.map((m) => `<div class="row"><b>${esc(m.field)}</b><p>${esc(m.value)}${m.note ? `<small>${esc(m.note)}</small>` : ''}</p></div>`).join('');
   $('colours').innerHTML = D.theme.map((t) => `<div class="row"><b>${esc(t.field)}</b><p>${/^#/.test(t.value) ? `<span class="swatch" style="background:${esc(t.value)}"></span><code>${esc(t.value)}</code>` : esc(t.value)}${t.note ? `<small>${esc(t.note)}</small>` : ''}</p><button class="quiet" data-text="${esc(t.value)}">Copy</button></div>`).join('');
