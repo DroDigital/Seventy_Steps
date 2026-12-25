@@ -8,11 +8,13 @@
  *                                                  every second or two for --seconds (90) into frames/<boss>-NN.png, and the same
  *                                                  moment without the HUD as -NN-clean.png; and the title (frames/title.png).
  *                                                  Choose the best by eye.
- *   node tools/itch_art.mjs pack --hero <png> [<png> ...]
+ *   node tools/itch_art.mjs pack --hero <png> [<png> ...] [--name left]
  *                                                  makes the page's set from chosen pictures: screenshots/ (numbered, as given), the
  *                                                  cover (630 x 500), the social image (1200 x 630), the wide cover (21:9, 2100 x 900),
  *                                                  the logo (a transparent PNG) and the profile picture (512, the Elder Sign); the
- *                                                  --hero picture (a -clean one) is what the cover, the social image and the wide cover are cut from
+ *                                                  --hero picture (a -clean one) is what the cover, the social image and the wide cover are cut from;
+ *                                                  --name left stands the wordmark in the left third of the two wide ones, over a picture whose
+ *                                                  matter is all to the right of it, and darkens that side, not the foot
  *
  * The pictures are 1920 x 1080 with no sanity distortion (the effects' cap set to 0, sanity held at 100: a warped picture looks like
  * a fault), no hints, and the HUD as it is. A software renderer is slow (a minute a place) and flatter than a real GPU.
@@ -115,7 +117,8 @@ if (mode === 'frames') {
   await page.goto(`${base}/?look`);
   const data = `data:image/png;base64,${readFileSync(hero).toString('base64')}`;
   /** [file, width, height, the wordmark's width as a share of it, where its centre stands across]: the picture cut to the shape, darkened toward the foot. */
-  const TARGETS = [['cover-630x500', 630, 500, 0.74, 0.5], ['social-1200x630', 1200, 630, 0.46, 0.5], ['wide-cover-2100x900', 2100, 900, 0.3, 0.5]];
+  const left = flag('--name') === 'left';
+  const TARGETS = [['cover-630x500', 630, 500, 0.74, 0.5], ...(left ? [['social-1200x630', 1200, 630, 0.32, 0.185, true], ['wide-cover-2100x900', 2100, 900, 0.27, 0.165, true]] : [['social-1200x630', 1200, 630, 0.46, 0.5], ['wide-cover-2100x900', 2100, 900, 0.3, 0.5]])];
   const made = await page.evaluate(async ({ data, TARGETS }) => {
     const { buildLogoArt } = await import('/src/ui/logoArt.ts');
     const { LOGO, SETTLED } = await import('/src/ui/logoPlan.ts');
@@ -127,19 +130,19 @@ if (mode === 'frames') {
     buildLogoArt().paint(px.data, SETTLED + 2);
     lg.putImageData(px, 0, 0);
     const files = {};
-    for (const [name, w, h, share, across] of TARGETS) {
+    for (const [name, w, h, share, across, beside] of TARGETS) {
       const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
       const g = c.getContext('2d');
       const k = Math.max(w / img.width, h / img.height);
       g.drawImage(img, (w - img.width * k) / 2, (h - img.height * k) * 0.4, img.width * k, img.height * k);
-      const fade = g.createLinearGradient(0, h * 0.35, 0, h);
-      fade.addColorStop(0, '#0000');
-      fade.addColorStop(1, '#050506e6');
+      const fade = beside ? g.createLinearGradient(w * 0.42, 0, 0, 0) : g.createLinearGradient(0, h * 0.35, 0, h);
+      fade.addColorStop(0, '#05050600');
+      fade.addColorStop(1, beside ? '#050506a0' : '#050506e6');
       g.fillStyle = fade;
       g.fillRect(0, 0, w, h);
       const s = (w * share) / lw;
       g.imageSmoothingEnabled = false;
-      g.drawImage(logo, w * across - (lw * s) / 2, h - lh * s - h * 0.04, lw * s, lh * s);
+      g.drawImage(logo, w * across - (lw * s) / 2, beside ? (h - lh * s) * 0.42 : h - lh * s - h * 0.04, lw * s, lh * s);
       files[name] = c.toDataURL('image/png');
     }
     const big = Object.assign(document.createElement('canvas'), { width: lw * 4, height: lh * 4 }); // the wordmark alone, transparent, four times

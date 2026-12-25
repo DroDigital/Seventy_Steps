@@ -116,6 +116,10 @@ because a Steam build started outside Steam would relaunch itself through it.
   place and flatter than a GPU's: pictures of your own (photo mode, P) go through `pack` just as well. The icon of the .exe and the .app is the
   Elder Sign too (`npm run icon`: `desktop/icon.js`; the Mac's is set in from the edge with a shadow, as macOS draws them), and CI prints what each
   shipped file carries. There is no .dmg: the Mac build is the `.app` (itch's app runs it; a browser download gets it zipped).
+- **The page's pictures, staged** (2026-12-25): `node tools/page_shots.mjs store/itch/<folder> <list>` takes each from a spot that is written down, so
+  the page can be shot again after any change to the game: `live` the fifteen stills that were on the page, `bosses`, `places` (every realm), `more`
+  (packs), `fights` (with the HUD), `gifs` (480 × 270, each under the 3 MB of a moving cover) and `cover` (630 × 500, still and moving). The stills are the
+  game at 960 × 540, the sharpest of its settings, each pixel doubled to 1920 × 1080.
 - **Not checked:** an actual push (it needs the key and the project), the itch app launching the universal `.app`, and a Mac download
   through a browser.
 

@@ -7400,3 +7400,17 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
 - Both keep their base's moves, frames and power; only how they are struck is keyed anew. Their hurt shapes are baked from the new bodies.
 - Both are drawn in play once merged: a second body takes its approval from its first ("Every model approved", above), and both first bodies are approved. The
   author sees them on the pull request. Sheets: `docs/creature_models/{deep_one,serpent_man}.md`, "Its eldritch form".
+
+## 2026-12-25: The itch.io page shot again (asked for)
+
+- Asked for: the live screenshots taken again in the current build, "same location, same lighting, same angle, same everything"; new ones of every realm and the most
+  striking horrors; GIFs of the wrong stars and the mind going. The live set is the fifteen stills and two GIFs that the author sent; nothing else was retaken.
+- **How a view was found again**: the old build stood up beside the new, and the lens fitted to landmarks in each old picture. Where the ground or a tree has changed since,
+  the lens is raised until he stands as tall and as far across as he did (`tall` in `live.mjs`). The Dreamlands GIF's own two trees are gone: it is taken a little way off,
+  at a like group under the same sky.
+- **A tool, not a set of files** (`tools/page_shots.mjs`): the pictures are ignored by git (`store/`), the spots are data, and the page can be shot again after the next overhaul.
+- **At 960 × 540**, the sharpest of the resolutions offered in Settings, not the 640 × 360 that a new game starts at; doubled to 1920 × 1080, so every pixel is whole.
+- **The stills keep his mind whole** (no distortion: it reads as a fault in a still) but for the four of the live set that had the wrong stars. The GIFs show it move.
+- **What holds a horror for its picture**: it is taken out of its mind and its fight. Out of its mind alone it is put back to sleep at every step (`fightSystem`), and what
+  sleeps is not drawn. Its rise is the act that the scene of its arrival bids it (`BodyAct`, `arrive`).
+
