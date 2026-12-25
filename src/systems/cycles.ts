@@ -29,7 +29,7 @@ import { applyLevels, LEVEL_IDS } from './levels';
 import { isRelic, KEY as RELIC_KEY, owned as ownedRelics, slotsOf as relicSlotsOf } from './relicLoadout';
 import { settleRelics, wear } from './relics';
 import { knowsSalt } from './salts';
-import { journeyBossDamage, standingBossDamage } from './bossScaling';
+import { journeyBossDamage } from './bossScaling';
 import { homeRung, journeyIndex } from './ngPlus';
 import type { JourneyHome } from './ngPlus';
 
@@ -195,7 +195,7 @@ export function foeDamage(g: Game, attacker: Entity): number {
   const home = g.ecs.c.journey.get(attacker);
   const servant = g.ecs.c.minion.has(attacker) || home?.servant ? BOSS.servantDamage : 1;
   const fight = g.ecs.c.fight.get(attacker);
-  const level = fight ? (g.player.cycle > 0 ? journeyBossDamage(fight.id, g.player.cycle, home?.profile) : standingBossDamage(fight.id)) : homeRung(home, g.player.cycle).damage;
+  const level = fight ? journeyBossDamage(fight.id, g.player.cycle, home?.profile) : homeRung(home, g.player.cycle).damage;
   const land = fight ? 1 : g.ecs.c.dread.get(attacker)?.land ?? 1;
   return servant * DIFFICULTIES[g.player.difficulty].foe * level * land;
 }

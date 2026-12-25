@@ -11,13 +11,13 @@ import type { CreatureModel } from './modelFormat';
 import { pointOn } from './modelPose';
 import { sourceOf, strikersOf } from './modelStrikers';
 
-/** A body as last drawn: its model, its bones' matrices (from 0) and its size against the model's. */
-export interface Posed { model: CreatureModel; mats: Float32Array; scale: number }
+/** A body as last drawn: its model, its bones' matrices (from 0) and its size against the model's. `pack`: of a swarm, the others that bite with the one that leads it, each as its own matrices. */
+export interface Posed { model: CreatureModel; mats: Float32Array; scale: number; pack?: readonly Float32Array[] }
 
 export interface Limb { name: string; tip: V3; base: V3 }
 
 export interface BodyPoints {
-  /** What of body `id` strikes in its blow `move`, where it is now. */
+  /** What of body `id` strikes in its blow `move`, where it is now: of a swarm, each of those that bite. */
   limbs(id: Entity, move: string, def: MoveDef): readonly Limb[];
   /** Where what `move` looses leaves body `id`. */
   source(id: Entity, move: string): V3 | undefined;
@@ -32,15 +32,18 @@ export interface BodyPoints {
 }
 
 export function createBodyPoints(posed: (id: Entity) => Posed | undefined): BodyPoints {
-  const at = (p: Posed, bone: number, on: readonly [number, number, number]): V3 => {
+  const on = (mats: Float32Array, bone: number, to: readonly [number, number, number]): V3 => {
     const out = { x: 0, y: 0, z: 0 };
-    pointOn(p.mats, 0, bone, on, out);
+    pointOn(mats, 0, bone, to, out);
     return out;
   };
+  const at = (p: Posed, bone: number, to: readonly [number, number, number]): V3 => on(p.mats, bone, to);
   return {
     limbs(id, move, def) {
       const p = posed(id);
-      return p ? strikersOf(p.model, move, def, p.scale).map((s) => ({ name: s.name, tip: at(p, s.tip.bone, s.tip.at), base: at(p, s.base.bone, s.base.at) })) : [];
+      if (!p) return [];
+      const its = strikersOf(p.model, move, def, p.scale);
+      return [p.mats, ...(p.pack ?? [])].flatMap((mats, i) => its.map((s) => ({ name: i ? `${s.name}:${i}` : s.name, tip: on(mats, s.tip.bone, s.tip.at), base: on(mats, s.base.bone, s.base.at) })));
     },
     source(id, move) {
       const p = posed(id);

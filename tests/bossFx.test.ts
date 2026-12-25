@@ -15,6 +15,6 @@ describe('every attack of a horror of each element is drawn (round 51)', () => {
     const r = fxAudit(id);
     expect(r.moves.length).toBeGreaterThanOrEqual(3);
     expect(r.bad).toEqual([]);
-    expect(r.moves.filter((m) => !r.drew[`${id}/${m}`])).toEqual([]);
+    expect(r.moves.filter((m) => m !== 'evade' && !r.drew[`${id}/${m}`])).toEqual([]); // (a step aside is no attack: it draws nothing, and passed for as long as the blow before it had left something in the air)
   }, 60_000);
 });
