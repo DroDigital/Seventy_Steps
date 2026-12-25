@@ -1,6 +1,6 @@
 /**
  * Ground marks (render only): flat, self-lit shapes laid on the ground, as one instanced batch. The
- * telegraphs: a disc, a sector (a swing's arc), a lane (a charge's path), a ring (a quake's band) and a
+ * telegraphs: a disc, a lane (a charge's path), a ring (a quake's band) and a
  * swirl (a vortex's reach). Each has a bright edge with a dark outline (so it reads on pale ground and
  * dark), a hatched promise of the whole of it from the first frame, a fill that grows with its `fill`
  * (0..1: how far the wind-up has come) and gathers its light at its front, and, once it is full, a flash
@@ -24,15 +24,13 @@ const CELLS = 12; // a mark's own grid of points, each set on the land under it 
 const POINTS = (CELLS + 1) ** 2;
 const LIFT_WIDE = 0.012; // ...and for each metre of its reach so much more, where the land is not level: what its grid cannot follow
 const LEVEL = 0.01; // metres: less than this and it lies level
-const DEG = Math.PI / 180;
 const f3 = (n: number): string => n.toFixed(3);
-const KIND = { disc: 0, sector: 1, lane: 2, ring: 3, swirl: 4, scar: 5 } as const;
+/** What each instance's `aShape.x` says it is. */
+export const KIND = { disc: 0, lane: 1, ring: 2, swirl: 3, scar: 4 } as const;
 
 export interface Decals {
   begin(): void;
   disc(x: number, y: number, z: number, radius: number, fill: number, color: Rgb, alpha?: number): void;
-  /** A swing's arc about (x, z) facing `yaw`: degrees as a hit's (+ = the attacker's right). */
-  sector(x: number, y: number, z: number, yaw: number, radius: number, arc: readonly [number, number], fill: number, color: Rgb, alpha?: number): void;
   /** A path `length` metres from (x, z) along `yaw`, `half` metres either side. */
   lane(x: number, y: number, z: number, yaw: number, length: number, half: number, fill: number, color: Rgb, alpha?: number): void;
   ring(x: number, y: number, z: number, radius: number, width: number, color: Rgb, alpha?: number): void;
@@ -124,9 +122,9 @@ void main() {
   float ang = atan(vP.x, vP.y);
   float inside = 0.0; // metres in from the shape's boundary
   float body = 0.0, front = 0.0, chev = 0.0, lit = 0.34, glow = 0.0, dark = 0.0;
-  bool solid = kind <= 2; // a telegraph that fills
-  bool outlined = kind <= 4; // a shape with a boundary to draw
-  if (kind == 2) { // lane: x across, y along from its start (-1) to its end (+1)
+  bool solid = kind <= 1; // a telegraph that fills
+  bool outlined = kind <= 3; // a shape with a boundary to draw
+  if (kind == 1) { // lane: x across, y along from its start (-1) to its end (+1)
     float t = (vP.y + 1.0) * 0.5;
     inside = min((1.0 - abs(vP.x)) * vScale.x, (1.0 - abs(vP.y)) * vScale.y);
     body = step(t, fill);
@@ -134,7 +132,7 @@ void main() {
     float along = t * vScale.y * 2.0;
     float ph = fract((along - abs(vP.x) * vScale.x * 0.8) / 1.7 - uTime * 1.1);
     chev = smoothstep(0.0, 0.08, ph) * (1.0 - smoothstep(0.2, 0.34, ph)) * body;
-  } else if (kind == 5) { // a scar: burnt ground, ragged at its edge, its cracks still glowing
+  } else if (kind == 4) { // a scar: burnt ground, ragged at its edge, its cracks still glowing
     float wob = 0.86 + 0.14 * sin(ang * 5.0 + vMark.y) * sin(ang * 3.0 - vMark.y * 1.7);
     float rr = r / wob;
     if (rr > 1.0) discard;
@@ -145,18 +143,14 @@ void main() {
     lit = 0.0;
   } else {
     if (r > 1.0) discard;
-    if (kind == 1) { // sector between angles a and b
-      if (ang < vShape.z || ang > vShape.w) discard;
-      float side = min(abs(sin(ang - vShape.z)), abs(sin(vShape.w - ang))) * r;
-      inside = min((1.0 - r) * vScale.x, vShape.w - vShape.z < 6.2 ? side * vScale.x : 9.0);
-    } else if (kind == 3) { // ring band from a to 1: its leading edge brightest
+    if (kind == 2) { // ring band from a to 1: its leading edge brightest
       if (r < vShape.z) discard;
       float t = (r - vShape.z) / max(1.0 - vShape.z, 0.001);
       inside = (1.0 - r) * vScale.x;
       body = t * t * (0.5 + 0.5 * motifMask(r, ang));
       front = smoothstep(0.82, 1.0, t);
       lit = 0.9;
-    } else if (kind == 4) { // swirl: arms turning inward; a mark may cut more of them
+    } else if (kind == 3) { // swirl: arms turning inward; a mark may cut more of them
       float nArms = vMark.x > 0.5 ? max(3.0, vMark.w) : 3.0;
       float arms = fract(ang / 6.2832 * nArms + r * 1.2 + uTime * 0.7);
       body = smoothstep(0.42, 0.72, arms) * (1.0 - smoothstep(0.86, 1.0, arms)) * (0.45 + 0.55 * r);
@@ -166,16 +160,16 @@ void main() {
     } else {
       inside = (1.0 - r) * vScale.x;
     }
-    if (kind < 3) {
+    if (kind == 0) {
       body = step(r, fill);
       front = fill < 0.999 ? 1.0 - smoothstep(0.0, EDGE * 3.0 / vScale.x, abs(r - fill)) : 0.0;
     }
   }
-  float edge = outlined ? step(inside, EDGE) * (kind == 4 ? 0.6 : 1.0) : 0.0;
+  float edge = outlined ? step(inside, EDGE) * (kind == 3 ? 0.6 : 1.0) : 0.0;
   float outline = outlined ? step(inside, EDGE * 2.1) * (1.0 - step(inside, EDGE)) : 0.0;
   if (vMark.x > 0.5 && solid) body *= 0.3 + 0.7 * motifMask(r, ang);
-  if (solid && kind != 2) body *= 0.5 + 0.5 * smoothstep(0.0, max(fill, 0.05), r); // the light gathers toward the front
-  float quiet = kind <= 4 ? 1.0 : 0.0; // a telegraph is kept quiet; a scar has its own light
+  if (solid && kind != 1) body *= 0.5 + 0.5 * smoothstep(0.0, max(fill, 0.05), r); // the light gathers toward the front
+  float quiet = kind <= 3 ? 1.0 : 0.0; // a telegraph is kept quiet; a scar has its own light
   float kLine = mix(1.0, K_LINE, quiet);
   float kBody = mix(1.0, K_BODY, quiet);
   float kFlash = mix(1.0, K_FLASH, quiet);
@@ -220,6 +214,7 @@ export function createDecals(scene: THREE.Scene, lie?: GroundLie): Decals {
     polygonOffsetUnits: -2,
   });
   const batch = new THREE.InstancedMesh(geo, material, CAPACITY);
+  batch.name = 'fx:decals'; // (counted by tools/fx_shots.mjs)
   batch.frustumCulled = false;
   batch.count = 0;
   batch.renderOrder = 1;
@@ -274,11 +269,6 @@ export function createDecals(scene: THREE.Scene, lie?: GroundLie): Decals {
     },
     disc(x, y, z, radius, fill, color, alpha = 1) {
       put(x, y, z, 0, radius, radius, [KIND.disc, clamp01(fill), 0, 0], color, alpha);
-    },
-    sector(x, y, z, yaw, radius, arc, fill, color, alpha = 1) {
-      const [a, b] = [-arc[0] * DEG, -arc[1] * DEG];
-      const wide = Math.abs(arc[0] - arc[1]) >= 359;
-      put(x, y, z, yaw, radius, radius, [KIND.sector, clamp01(fill), wide ? -Math.PI : Math.min(a, b), wide ? Math.PI : Math.max(a, b)], color, alpha);
     },
     lane(x, y, z, yaw, length, half, fill, color, alpha = 1) {
       const [s, c] = [Math.sin(yaw), Math.cos(yaw)];

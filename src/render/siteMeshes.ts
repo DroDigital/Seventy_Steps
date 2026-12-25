@@ -400,15 +400,15 @@ function standing(geo: THREE.BufferGeometry): WaterSheet {
   return boxSheet({ x0: min.x, z0: min.z, x1: max.x, z1: max.z }, max.y, Math.min(max.x - min.x, max.z - min.z) > DUNGEON.well * 2 + 0.5);
 }
 
-/** Merges geometry by material into meshes, one a step. */
-function* meshes(groups: Map<Group, THREE.BufferGeometry[]>): Generator<void, THREE.Mesh[]> {
+/** Merges geometry by material into meshes, one a step; those that are standing water go on `waters`, with where they lie. */
+function* meshes(groups: Map<Group, THREE.BufferGeometry[]>, waters: Map<THREE.Mesh, WaterSheet[]>): Generator<void, THREE.Mesh[]> {
   const out: THREE.Mesh[] = [];
   for (const [t, g] of groups) {
     if (!g.length) continue;
     if (/^(polishedWood|wood)/.test(t)) for (const geo of g) if (geo.userData.by !== 'sill') trueUv(geo, SITE_SEED); // a beam's grain along it, cut from one board (a sill's are laid by doorSills.ts)
     const mesh = new THREE.Mesh(g.some((x) => !x.index) ? mergeFlat(g) : mergeGeometries(g), material(t)); // the shell's pieces carry no index
     if (t.startsWith('glassware')) mesh.renderOrder = 2; // (what is clear over what is solid, as a set piece's: propMeshes.ts)
-    if (t === 'pool+') laySheets(mesh, g.map(standing));
+    if (t === 'pool+') waters.set(mesh, g.map(standing));
     if (t.endsWith('~')) mesh.frustumCulled = false; // (a moving mesh's points are not where its box says)
     out.push(mesh);
     yield;
@@ -558,12 +558,13 @@ export function* dungeonJob(d: Dungeon, done: (meshes: THREE.Mesh[], lights: Lig
   groups.delete('hill');
   const halls = new Map<number, THREE.Mesh[]>(); // the boss halls' raised roofs, by their rooms, each its own meshes: they are seen from within alone (render/vaults/vaultView.ts)
   const over: THREE.Mesh[] = []; // and what is over them outside
+  const waters = new Map<THREE.Mesh, WaterSheet[]>();
   for (const r of d.layout.rooms) {
     const own = takeOut(groups, (g) => g.userData.vault === r.index);
-    if (own.size) halls.set(r.index, yield* meshes(own));
+    if (own.size) halls.set(r.index, yield* meshes(own, waters));
   }
-  if (halls.size) over.push(...(yield* meshes(takeOut(groups, (g) => !!g.userData.over))));
-  const built = yield* meshes(groups);
+  if (halls.size) over.push(...(yield* meshes(takeOut(groups, (g) => !!g.userData.over), waters)));
+  const built = yield* meshes(groups, waters);
   const inHand = built.length;
   const region = getRegion(d.layout.region);
   if (region && hill.length) {
@@ -587,7 +588,6 @@ export function* dungeonJob(d: Dungeon, done: (meshes: THREE.Mesh[], lights: Lig
   if (halls.size) {
     over.push(...built.slice(inHand)); // the hill, its works and all that grows on it
     built.push(...[...halls.values()].flat(), ...over.filter((m) => !built.includes(m)));
-    roofed(d.layout, halls, over);
   }
   const crypt = __DEMO__ ? undefined : cryptOf(d.layout);
   const decor = crypt ? d.decor.filter((p) => !isCrypts(crypt, p)) : d.decor;
@@ -595,6 +595,9 @@ export function* dungeonJob(d: Dungeon, done: (meshes: THREE.Mesh[], lights: Lig
   if (!__DEMO__ && crypt) built.push(...(yield* cryptMeshes(crypt, d.parts, d.decor)));
   for (const l of lights) if (l.kind === 'lamp') l.walled = true; // (its set's lamps too)
   markStairLights(d.layout, lights); // (round 105, after the decorative lights too: the Stairs of Slumber's braziers in its cavern and at its gate are dimmed, and gutter as the mind fails)
+  // Told of only now, with no step left to be cut short at (2026-12-25: its chunks gone before it stood, they were never let go of).
+  for (const [mesh, sheets] of waters) laySheets(mesh, sheets);
+  if (halls.size) roofed(d.layout, halls, over);
   done(built, lights);
 }
 

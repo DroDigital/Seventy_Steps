@@ -1,6 +1,6 @@
 /**
  * Where a sweeping beam that is a look leaves its caster (2026-12-22, Phase 16d; data/beamStyles.ts `BEAM_GAZES`): from between its eyes, as its
- * model has them now, or by its height where it is drawn as its picture. The beam and what gathers for it (beams.ts, attackFx.ts) both ask here.
+ * model has them now, or by its height where it is drawn as its picture. The beam and what gathers for it (beams.ts, castFx.ts, foeCast.ts) all ask here.
  */
 
 import type { V3 } from '../core/geom';

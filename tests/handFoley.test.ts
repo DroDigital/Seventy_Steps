@@ -21,7 +21,7 @@ function rig() {
     a.frame = f;
     frame = f;
     seconds += 1 / 60;
-    foley.update(seconds, place, () => undefined);
+    foley.update(seconds, place);
   };
   return { g, a, heard, step, run: (move: string, frames: number) => { for (let f = 0; f <= frames; f++) step(move, f); step(null); } };
 }

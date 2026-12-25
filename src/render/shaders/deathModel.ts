@@ -52,7 +52,11 @@ vec3 deathMoved(vec3 at, vec3 rest, float s0, float h, float restH, vec3 across,
   }
   if (m < ${M('shrink')}) return mid + (at - mid) * max(1.0 - 0.9 * a, 0.06);
   if (m < ${M('ripple')}) return at + across * sin(at.y / h * 24.0 + time * 9.0 + seed * 7.0) * 0.045 * a * h;
-  if (m < ${M('tatter')}) return at + across * DEATH_DIR[k] * a * a * (0.12 + 0.88 * dHash(vec2(floor(up * 30.0), 11.0 + seed))) * h;
+  if (m < ${M('tatter')}) { // the wind takes it: it streams out along it and up, in folds
+    float fold = dNoise(vec2((rest.x + rest.z * 0.7) / (0.11 * restH), up * 2.4 - time * 1.3 + seed));
+    float torn = a * a * (0.08 + 0.92 * fold);
+    return at + (across * DEATH_DIR[k] * torn + vec3(0.0, 0.32 * torn, 0.0)) * h;
+  }
   if (m < ${M('spread')}) { at.y *= max(1.0 - 0.8 * a, 0.1); at.xz /= max(1.0 - 0.45 * a, 0.1); return at; }
   if (m < ${M('narrow')}) { at.xz *= max(1.0 - 0.95 * a, 0.04); return at; }
   if (m < ${M('drip')}) { at.y = max(at.y - a * a * (0.08 + 0.55 * col) * (0.35 + 0.65 * up) * h, 0.0); return at; } // (it runs down from the head: what is highest runs furthest)
@@ -88,6 +92,11 @@ float deathModelOrder(int k, vec2 p, vec2 px, float cell, float t, float seed) {
   if (o < ${O('columns')}) return 0.75 * dHash(vec2(floor(px.x / 3.0), 5.0 + seed * 17.0)) + 0.25 * t;
   if (o < ${O('lids')}) return 0.85 * (1.0 - abs(p.y - 0.5) * 2.0) + 0.15 * t;
   if (o < ${O('doors')}) return 0.85 * (1.0 - abs(p.x - 0.5) * 2.0) + 0.15 * t;
+  if (o < ${O('strips')}) { // torn into long strips, each ragged down its sides, from the hem up
+    float strip = floor((px.x + 3.0 * dNoise(vec2(px.y * 0.22, 5.0 + seed))) / 4.0);
+    float piece = floor(px.y / 17.0 + dHash(vec2(strip, 3.0 + seed)));
+    return 0.42 * (1.0 - p.y) + 0.46 * dHash(vec2(strip, piece + seed * 13.0)) + 0.12 * t;
+  }
   return t; // even
 }
 

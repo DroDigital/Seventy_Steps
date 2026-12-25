@@ -19,7 +19,7 @@ interface Husk { model: CreatureModel; pose: Pose; chains: ChainState; frame: nu
 
 export interface ModelHusks {
   /** The husk of creature `id` at `frame` frames since its change: its pose and its chains; `mark` is told each marker passed since the last call. Undefined for a model with no `phase` clip. */
-  step(id: Entity, model: CreatureModel, frame: number, mark: (name: string) => void): { pose: Pose; chains: ChainState } | undefined;
+  step(id: Entity, model: CreatureModel, frame: number, mark: (name: string, clip: string) => void): { pose: Pose; chains: ChainState } | undefined;
   /** A creature drawn as its first body again (its fight begun anew) leaves none. */
   drop(id: Entity): void;
   forget(live: ReadonlySet<Entity>): void;
@@ -35,7 +35,7 @@ export function createModelHusks(): ModelHusks {
       if (!h || h.model !== model) held.set(id, (h = { model, pose: createPose(model.bones.length), chains: createChains(model, (id * 0.6180339887) % 1), frame: -1 }));
       const at = Math.min(clip.frames, Math.max(0, frame));
       if (at < h.frame) h.frame = -1; // (its change begun again)
-      for (const [name, frames] of Object.entries(clip.markers)) for (const k of frames) if (k > h.frame && k <= at) mark(name);
+      for (const [name, frames] of Object.entries(clip.markers)) for (const k of frames) if (k > h.frame && k <= at) mark(name, clip.name);
       h.frame = at;
       sampleClip(clip, at, h.pose);
       return h;

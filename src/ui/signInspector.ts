@@ -83,7 +83,7 @@ export function bodyInspect(g: Game, id: LevelId, bought: number, full: boolean)
       { label: t('stat.stamina'), before: st0, after: st1, max: Math.round(staminaAt(LEVELS.endurance.max) * sb), color: BAR_COLOR.stamina },
       { label: t('stat.damage'), before: m0, after: m1, max: Math.round((mightAt(LEVELS.might.max) - 1) * 100), color: BAR_COLOR.might, prefix: '+', suffix: percentSign() },
     ],
-    note: full ? t('sign.grown', { name: levelName(id) }) : levelGain(id, bought, hb, sb),
+    note: `${full ? t('sign.grown', { name: levelName(id) }) : levelGain(id, bought, hb, sb)}\n${t('sign.measure')}`, // (systems/measure.ts)
   };
 }
 

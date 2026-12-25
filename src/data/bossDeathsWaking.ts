@@ -10,7 +10,7 @@ export const WAKING_DEATHS: Readonly<Record<string, BossDeath>> = {
     lore: 'At the Mountains of Madness: a shapeless congeries of protoplasmic bubbles, its temporary eyes forming and unforming as pustules of greenish light; it left black, iridescent slime on the Elder Things. Its eyes go out, its bubbles burst, and it runs out over the floor as that slime.',
     body: { order: 'cells', motion: 'spread', first: 0.15, rim: [0.3, 0.9, 0.56], lit: true, tint: [0.04, 0.05, 0.06], tintBy: 0.7 },
     move: { sx: 1.5, sy: 0.4, ease: 'out' },
-    cues: [{ at: 0, burst: 'eyes_green', n: 14 }, { at: 0.05, until: 0.7, stream: 'bubbles_black', n: 40 }, { at: 0.1, set: 'squeal', gain: 0.5, pitch: 1.5 }, { at: 0.35, set: 'slime', gain: 0.8, pitch: 0.7 }, { at: 0.55, until: 0.95, stream: 'slime_black', n: 30, where: 'feet' }, { at: 0.92, scar: [0.06, 0.07, 0.08], r: 2.2 }],
+    cues: [{ at: 0, burst: 'eyes_green', n: 14 }, { at: 0.05, until: 0.7, stream: 'bubbles_black', n: 40 }, { at: 0.1, set: 'squeal', gain: 0.5, pitch: 1.5 }, { at: 0.35, set: 'slime', gain: 0.8, pitch: 0.7 }, { at: 0.55, until: 0.95, stream: 'slime_black', n: 30, where: 'feet' }, { at: 0.92, scar: [0.06, 0.07, 0.08], r: 2.2, of: 'ichor' }],
   },
   'flying_polyp#boss': {
     lore: 'The Shadow out of Time: only partly material, they could pass out of sight; they whistled and struck with winds, and the Great Race shut them below, where men found only their round five-toed prints. It flickers out of the seen world, a last gale goes out from it, and only its prints are left.',
@@ -28,7 +28,7 @@ export const WAKING_DEATHS: Readonly<Record<string, BossDeath>> = {
     lore: 'The Dunwich Horror: the watchdog tore him in the library; below the waist he was no man, and he bled a greenish-yellow ichor; before help came he had melted away to a sticky whitish mass on the painted boards. Torn (a blade may part him), he collapses and goes to that mass.',
     body: { order: 'char', motion: 'sink', strength: 1.1, first: 0.3, rim: [0.5, 0.48, 0.16], tint: [0.82, 0.8, 0.7], tintBy: 0.85 },
     gore: true,
-    cues: [{ at: 0.02, burst: 'ichor_yellow', n: 16 }, { at: 0.2, until: 0.9, stream: 'stench', n: 24, where: 'feet' }, { at: 0.4, set: 'slime', gain: 0.7, pitch: 0.6 }, { at: 0.92, scar: [0.8, 0.78, 0.68], r: 1.3, life: 30 }],
+    cues: [{ at: 0.02, burst: 'ichor_yellow', n: 16 }, { at: 0.2, until: 0.9, stream: 'stench', n: 24, where: 'feet' }, { at: 0.4, set: 'slime', gain: 0.7, pitch: 0.6 }, { at: 0.92, scar: [0.8, 0.78, 0.68], r: 1.3, life: 30, of: 'ichor' }],
   },
   dunwich_horror: {
     lore: 'The Dunwich Horror: the powder of Ibn Ghazi let the watchers on Sentinel Hill see it, a vast thing of ropes and eyes with half a face; under the chant it cried out in English to its father, Yog-Sothoth, and the spell destroyed it, leaving a great burned swath. Seen whole in the powder, it cries for its father, the sky answers, and it is torn back up into the dark.',
@@ -66,14 +66,15 @@ export const WAKING_DEATHS: Readonly<Record<string, BossDeath>> = {
   },
   edward_hutchinson: {
     lore: 'The Case of Charles Dexter Ward: Hutchinson lived on as Baron Ferenczy in his castle at Rakus; at the end he was killed and his lair destroyed. Rakus comes down on him: he bursts from the heart out in fire and stone, the air thrown wide, and smoke and a scorch are left.',
-    body: { order: 'centre', motion: 'scatter', strength: 2.2, rim: [1, 0.5, 0.15], lit: true, tint: [0.22, 0.18, 0.15], tintBy: 0.6 },
+    body: { order: 'centre', motion: 'scatter', strength: 2.2, by: 0.42, rim: [1, 0.5, 0.15], lit: true, tint: [0.22, 0.18, 0.15], tintBy: 0.6 },
+    modelFrom: 0.2, // (his body goes from the blast on: it stood there after it)
     move: { sx: 1.25, sy: 1.15, ease: 'out', from: 0.06 },
     cues: [{ at: 0.08, light: [1, 0.6, 0.25], strength: 3, range: 18, seconds: 1.2 }, { at: 0.08, blast: 1 }, { at: 0.08, set: 'boom', gain: 1, pitch: 0.85 }, { at: 0.08, blaze: 2.6 }, { at: 0.08, burst: 'embers', n: 40 }, { at: 0.1, burst: 'debris', n: 24 }, { at: 0.12, ring: [1, 0.6, 0.25], to: 8, life: 0.7 }, { at: 0.2, until: 0.95, stream: 'smoke', n: 30 }, { at: 0.5, scar: [0.12, 0.1, 0.09], r: 2.8, life: 30 }],
   },
   ephraim_waite: {
     lore: 'The Thing on the Doorstep: Edward killed the body Ephraim wore and buried it in the cellar; Ephraim came back in it, a nearly liquescent thing in Edward\'s clothes, with a note in Edward\'s hand. The body cannot hold him: it slumps in its coat, rotting from the feet up, and leaves the note.',
     body: { order: 'feet', motion: 'sink', first: 0.3, rim: [0.2, 0.17, 0.1], tint: [0.27, 0.28, 0.18], tintBy: 0.8 },
-    cues: [{ at: 0.05, set: 'gurgle', gain: 0.5, pitch: 0.8 }, { at: 0.3, until: 0.85, stream: 'rot', n: 30 }, { at: 0.8, burst: 'note', n: 1, where: 'head' }, { at: 0.9, scar: [0.18, 0.16, 0.1], r: 1.1, life: 30 }],
+    cues: [{ at: 0.05, set: 'gurgle', gain: 0.5, pitch: 0.8 }, { at: 0.3, until: 0.85, stream: 'rot', n: 30 }, { at: 0.8, burst: 'note', n: 1, where: 'head' }, { at: 0.9, scar: [0.18, 0.16, 0.1], r: 1.1, life: 30, of: 'ichor' }],
   },
   haunter_of_the_dark: {
     lore: 'The Haunter of the Dark: it could not live in light; it came for Blake when the storm put out the city\'s lamps and was gone when they came back; its eye was three-lobed and burning. Light finds it: white eats in from its edges, its wings fray up as smoke, and the burning eye is the last of it.',
@@ -96,7 +97,7 @@ export const WAKING_DEATHS: Readonly<Record<string, BossDeath>> = {
     lore: 'The Unnamable: "It was everywhere — a gelatin — a slime — yet it had shapes, a thousand shapes of horror beyond all memory. There were eyes — and a blemish." It boils through its thousand shapes, its eyes opening and shutting, and is only a slime soaking into the old burying ground.',
     body: { order: 'char', motion: 'boil', strength: 1.6, rim: [0.12, 0.13, 0.11], tint: [0.14, 0.15, 0.13], tintBy: 0.6 },
     move: { sx: 1.15, sy: 0.35, ease: 'in', from: 0.4 },
-    cues: [{ at: 0.02, set: 'gargle', gain: 0.7, pitch: 0.7 }, { at: 0.05, burst: 'eyes_pale', n: 9 }, { at: 0.4, until: 0.9, stream: 'slime_dark', n: 30, where: 'feet' }, { at: 0.9, scar: [0.08, 0.09, 0.08], r: 2, life: 24 }],
+    cues: [{ at: 0.02, set: 'gargle', gain: 0.7, pitch: 0.7 }, { at: 0.05, burst: 'eyes_pale', n: 9 }, { at: 0.4, until: 0.9, stream: 'slime_dark', n: 30, where: 'feet' }, { at: 0.9, scar: [0.08, 0.09, 0.08], r: 2, life: 24, of: 'ichor' }],
   },
   shunned_house_entity: {
     lore: 'The Shunned House: under the cellar the narrator dug to a semi-putrid congealed jelly, the elbow of something vast, and poured in sulphuric acid; the yellowish vapours rose, and the cellar\'s fungi withered into greyish powder. It hisses yellow, shrinks back down into its pit, and the fungus about it goes to grey powder.',
@@ -140,7 +141,7 @@ export const WAKING_DEATHS: Readonly<Record<string, BossDeath>> = {
     lore: 'Cool Air: he had been dead eighteen years, kept by the cold of his machine; when it failed, a dark, slimy trail led to the couch, and a note said the end was here, with no more ice. The cold fails: frost breaks off him in a white breath, and he runs down in dark slime from the head, leaving a trail.',
     body: { order: 'top', motion: 'drip', strength: 1.3, first: 0.2, rim: [0.86, 0.93, 1], tint: [0.13, 0.11, 0.09], tintBy: 0.7 },
     move: { away: 0.4, sy: 0.9, from: 0.3 },
-    cues: [{ at: 0.02, burst: 'frost', n: 22 }, { at: 0.02, set: 'hiss', gain: 0.6, pitch: 1.3 }, { at: 0.05, until: 0.5, stream: 'cold_breath', n: 22 }, { at: 0.4, until: 0.95, stream: 'slime_dark', n: 30 }, { at: 0.5, set: 'slime', gain: 0.6, pitch: 0.8 }, { at: 0.93, scar: [0.1, 0.09, 0.07], r: 1.2, life: 30 }],
+    cues: [{ at: 0.02, burst: 'frost', n: 22 }, { at: 0.02, set: 'hiss', gain: 0.6, pitch: 1.3 }, { at: 0.05, until: 0.5, stream: 'cold_breath', n: 22 }, { at: 0.4, until: 0.95, stream: 'slime_dark', n: 30 }, { at: 0.5, set: 'slime', gain: 0.6, pitch: 0.8 }, { at: 0.93, scar: [0.1, 0.09, 0.07], r: 1.2, life: 30, of: 'ichor' }],
   },
   charles_le_sorcier: {
     lore: 'The Alchemist: he would have thrown his phial; Antoine flung the torch, the tunic soaked in his trade\'s chemicals took fire, and the body found was blackened and distorted. The torch takes him: he burns where he stands, dark within the fire, and comes down with it; the phial breaks at his feet, and what is left burns on where he fell.',

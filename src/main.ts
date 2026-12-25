@@ -102,6 +102,7 @@ import { createSnowPrints } from './render/snowPrints';
 import { holdRelief, reliefFinish, reliefHeld, reliefIsOn, reliefStats, reliefTick, setRelief, setReliefView } from './render/reliefAtlas';
 import { createNearField, nearStats } from './render/displaceField';
 import { warmGrounds } from './render/groundWarm';
+import { warmShots } from './render/shotBodies';
 import { createEndingCard, NEW_GAME_FLAG } from './ui/endingCard';
 import { createDemoEnd } from './ui/demoEnd';
 import { createHud } from './ui/hud';
@@ -297,7 +298,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const portals = createPortalViews(scene, game, particles); // round 60: the gates' veils, walked through
   const ground = createGroundFx(); // what blows and bolts leave on the ground and send along it, shared by the horrors' attacks and the storm's (round 51, 52)
   const looseFires = createLooseFires(scene); // the fires that belong to no place: a flask's, a horror's, a trap's (2026-12-22)
-  const bossFx = createBossFx(scene, game, particles, ground, (id) => creatures.models.head(id), (id) => creatures.models.eyes(id), (id) => creatures.models.beam(id));
+  const bossFx = createBossFx(scene, game, particles, ground, (id) => creatures.models.head(id), (id) => creatures.models.eyes(id), (id) => creatures.models.beam(id), (id) => creatures.models.posed(id));
   const pharaoh = __DEMO__ ? null : createPharaohLights(game, lights, (id) => creatures.models.head(id)); // what his crown throws on the floor, and the lamps he puts out (2026-12-24, Phase 20e)
   const shadows = createShadows(scene, game, creatures.painted, creatures.stands);
   const look = createRealmLook(pipeline.post); // round 32: each realm's own colours
@@ -309,7 +310,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const swingTrails = createSwingTrails(scene); // the track a blow leaves (round 83)
   const skyline = createSkyline(scene, look, (sky.mesh.material as ShaderMaterial).uniforms); // round 117: the far land melts into the sky's own light
   const life = createWorldLife(scene, game, audio, { sky: sky.mesh, post: pipeline.post, sheet: creatures.sheet, skyline, particles, lights, ground, beams: bossFx.beams, creatures }); // round 18: the world's own life
-  const deaths = createBossDeathFx(game, { particles, ground, pools: bossFx.pools, beams: bossFx.beams, lightning: life.lightning, audio, figure: creatures.figure, painted: creatures.painted }); // each horror's own death, as it goes (data/bossDeaths.ts)
+  const deaths = createBossDeathFx(game, { particles, ground, pools: bossFx.pools, body: bossFx, beams: bossFx.beams, lightning: life.lightning, audio, figure: creatures.figure, painted: creatures.painted }); // each horror's own death, as it goes (data/bossDeaths.ts)
   scene.add(sky.mesh);
   const hurt = createHurtFx(game);
   const gaze = createStoneGaze(game, particles, (id) => creatures.models.gaze(id)); // 2026-12-22: Ghatanothoa's sight is a light the stones cast shadows in
@@ -368,7 +369,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const extras = createExtras(game, shell, store, opts, () => input.describe()); // the frame meter (with what the input hears), the first launch's picture, the benchmark, the trailer (round 46)
   let simTime = 0;
   const labHold = { on: false }; // the effects lab (?debug, ui/fxLab.ts) holds the world still and steps it by hand
-  installFxLab(game, camera, { hold: labHold, particles, scene, parts: (id) => creatures.models.capsules(id), step(n) { for (let i = 0; i < n; i++) { simTime += 1 / SIM.hz; stepGame(game, emptyInput()); } } });
+  installFxLab(game, camera, { hold: labHold, particles, scene, parts: (id) => creatures.models.capsules(id), pass: (n) => void (simTime += n / SIM.hz), step(n) { for (let i = 0; i < n; i++) { simTime += 1 / SIM.hz; stepGame(game, emptyInput()); } } });
   game.lit = (p) => lights.lightAt(p.x, p.y, p.z, simTime); // the mind mends faster in lamplight (round 22: sanity.ts)
   game.seaTime = () => simTime; // a body that falls into the sea meets the wave that is drawn (round 55: waterFall.ts)
   let frames = 0;
@@ -553,6 +554,7 @@ else if (params.has('look')) startLookTest();
 else if (params.has('bestiary')) void startBestiary().catch(failedStart);
 else {
   warmGrounds(); // 2026-12-23: the leaf atlas and the grounds painted off the frame while the title stands
+  warmShots(); // 2026-12-25: and the bodies of what is thrown
   const opts: StartOptions = {
     debug: params.has('debug'),
     arena: !__DEMO__ && (params.has('arena') || params.has('spawn')), // (the developers' combat arena: not in the demo)

@@ -5,9 +5,11 @@
  * Silver Vials found in the world let it hold more. Pure: no Three.js.
  */
 
-import { REAGENT, SIM } from '../data/tuning';
+import { t } from '../core/i18n';
+import { MEASURE, REAGENT, SIM } from '../data/tuning';
 import { moveDef } from './actions';
 import type { Game } from './components';
+import { doseShare } from './measure';
 
 export function reagentSystem(g: Game): void {
   const id = g.player.id;
@@ -17,10 +19,12 @@ export function reagentSystem(g: Game): void {
   if (a.frozen || def?.use !== 'reagent' || a.frame !== def.item || g.player.reagent <= 0) return;
   g.player.reagent--; // spent as it takes: a dose cut short by a blow before its item frame is kept
   const h = g.ecs.c.health.get(id)!;
-  const amount = Math.min(h.max - h.hp, Math.round(h.max * REAGENT.heal));
+  const share = doseShare(g);
+  const amount = Math.min(h.max - h.hp, Math.round(h.max * REAGENT.heal * share));
   h.hp += amount;
   g.player.mended = Math.round(REAGENT.mend * SIM.hz); // and holds: lingering hurts do no harm for a while (combat.ts)
   g.events.emit('Healed', { entity: id, amount });
+  if (share === MEASURE.dose) g.events.emit('Notice', { text: t('n.doseWanes') }); // the first that heals less says so
 }
 
 /** Rising again refills the Reagent (resting does too: checkpoints.ts). */

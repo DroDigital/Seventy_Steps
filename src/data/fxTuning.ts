@@ -46,7 +46,6 @@ export const IMPACT = {
 export const BLOW_FIRE = {
   burst: { tall: 1.2, least: 1.2, most: 7, skirts: 3, perM: 1.6, skirt: [0.4, 0.72], fling: 1.4 }, // of the radius: how tall, how many skirts more a metre, how fast they run out; shares of its height
   pillar: { perM: 2.4, most: 9, within: 0.16 }, // flames a metre of radius; the tallest; seconds within which they all stand
-  splash: { least: 0.8, tall: 1.6, most: 2.6, about: 3 }, // its height, by the bolt's radius; how many are thrown back
 } as const satisfies Record<string, Record<string, number | readonly [number, number]>>;
 /** The flames of a shot that burns (render/shotFire.ts; 2026-12-23), in its own size: a shot is some two units long. */
 export const SHOT_FIRE = {

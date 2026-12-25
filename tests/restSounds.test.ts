@@ -36,7 +36,7 @@ describe('what a body does of itself is heard as it is seen', () => {
       const heard: [string, number][] = [];
       const first = 60;
       for (let f = first; f < first + 60 + c.frames; f++) {
-        player.update(still(f / 60, { stage }), (name, rest) => {
+        player.update(still(f / 60, { stage }), (name, _clip, rest) => {
           if (!SOUND.test(name)) return;
           expect(rest, `${m.id} ${name}`).toBe(true);
           if (f >= first + 60) heard.push([name, f % c.frames]);
@@ -75,7 +75,7 @@ describe('what a body does of itself is heard as it is seen', () => {
     for (const { m, c } of bearing('idle')) {
       if (stageOf(c.name)) continue;
       const player = createModelPlayer(m);
-      for (let f = 0; f < 240; f++) player.update(still(1 + f / 60, { travelled: 4 / 60 }), (_, rest) => expect(rest ?? false, m.id).toBe(false));
+      for (let f = 0; f < 240; f++) player.update(still(1 + f / 60, { travelled: 4 / 60 }), (_name, _clip, rest) => expect(rest ?? false, m.id).toBe(false));
       const away = createModelPlayer(m);
       const passed: string[] = [];
       away.update(still(1), (name) => passed.push(name));
@@ -94,7 +94,7 @@ describe('what a body does of itself is heard as it is seen', () => {
       for (let f = 0; f < 30; f++) player.update(still(1 + f / 60, { stage }));
       for (const at of [1.5, 3]) {
         player.hurt(base(c.name).slice(5) as HurtSide, at);
-        for (let f = 0; f < 40; f++) player.update(still(at + f / 60, { stage }), (name, rest) => SOUND.test(name) && !rest && heard.push(name));
+        for (let f = 0; f < 40; f++) player.update(still(at + f / 60, { stage }), (name, _clip, rest) => SOUND.test(name) && !rest && heard.push(name));
       }
       expect(heard.sort(), `${m.id} ${c.name}`).toEqual([...soundsOf(c), ...soundsOf(c)].map(([n]) => n).sort());
     }
@@ -109,7 +109,7 @@ describe('what a body does of itself is heard as it is seen', () => {
       const heard: number[] = [];
       let time = 1;
       const run = (seconds: number, stoop: boolean): void => {
-        for (let f = 0; f < seconds * 60; f++) player.update(still((time += DT), { stoop, travelled: 0 }), (name, rest) => SOUND.test(name) && !rest && heard.push(time));
+        for (let f = 0; f < seconds * 60; f++) player.update(still((time += DT), { stoop, travelled: 0 }), (name, _clip, rest) => SOUND.test(name) && !rest && heard.push(time));
       };
       run(1.37, false); // (whatever its loop's clock says then)
       const began = time;

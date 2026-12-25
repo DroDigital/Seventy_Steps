@@ -133,8 +133,7 @@ describe('standard foes, by the stories and by the land', () => {
     for (const id of ['albino_penguin', 'rat_swarm', 'child_of_yig', 'reanimated_corpse', 'exham_troglodyte']) { // (the Deep One and the priest strike chains of their own since 2026-12-07, Phase 9; the zoog its worrying since 2026-12-21, Phase 16 decision 2: a full set)
       expect(of(id).behavior.attacks.map(baseOf), id).not.toContain('combo');
     }
-    expect(of('reanimated_corpse').stats.damage).toBeLessThanOrEqual(14);
-    expect(of('exham_troglodyte').stats.damage).toBeLessThanOrEqual(14);
+    for (const id of ['reanimated_corpse', 'exham_troglodyte']) expect(of(id).stats.damage, id).toBeLessThanOrEqual(30); // the first a new investigator meets (2026-12-25, the rebalance: 14 before it)
     expect(variantOf(of('innsmouth_hybrid'), 'eldritch')!.stats.damage).toBeGreaterThan(s('innsmouth_hybrid').damage);
   });
 });

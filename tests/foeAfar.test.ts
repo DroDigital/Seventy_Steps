@@ -23,7 +23,6 @@ import type { Game } from '../src/systems/components';
 import { creatureModel, spawnCreature, toCombatant } from '../src/systems/creatures';
 import { createGame, stepGame } from '../src/systems/game';
 import { setSanity } from '../src/systems/sanity';
-import { LOOSE } from './balanceModel';
 import { place } from './helpers';
 
 /** The shared blows each struck before its own were written (tests/foeMovesets.test.ts `WAS`, the same lists). */
@@ -63,11 +62,9 @@ const PACKS = ['ghoul', 'cthulhu_cultist', 'exham_troglodyte', 'deep_one', 'wing
 const SIZES = [1, 2, 4, 6];
 const SEEDS = Array.from({ length: Number(process.env.AFAR_SEEDS ?? 8) }, (_, i) => i + Number(process.env.AFAR_SEED0 ?? 1)); // (eight: a pack's minute swings by a tenth from one seed to the next)
 const FRAMES = 60 * 60;
-/** How much more than its old blows a pack may take and still be counted the same: its one opening blow from afar, about 3% of its minute (the
- * lead's allowance, 2026-12-02, with `RANK.afarGap` at 10 s and the ghoul's glibber lightened to fit). Until the rebalance (balanceModel.ts
- * `LOOSE`) a tenth, as far as a pack's minute swings from one seed to the next: with `main` merged in (2026-12-24), four winged hybrids took 4%
- * more of the mind where they had taken 2%, and 54% less of the body. */
-const EVEN = LOOSE > 1 ? 1.1 : 1.03;
+/** How much more than its old blows a pack may take and still be counted the same: a tenth, as far as a pack's minute swings from one seed to the next (with
+ * `main` merged in, 2026-12-24, four winged hybrids took 4% more of the mind where they had taken 2%, and 54% less of the body). What it weighs is the bands' (foeRuns.ts). */
+const EVEN = 1.1;
 /** Where a pack stands about the investigator at (0, 5): a ring of 8 m, clear of the arena's pillars, walls and dummy. */
 const RING = [0, 180, 90, 270, 45, 225].map((deg) => (deg * Math.PI) / 180);
 

@@ -48,7 +48,7 @@ export const KEY = {
   open: 1.75, // and besides on those of a court, which has no walls near to throw them back
   soft: 0.07, // of the lantern's falloff
   pool: { hall: 3.6, court: 2 }, // the most one lays on the floor right under it: a lamp hung at a man's height burnt the ground beneath it white, where one over the roofs lit the same ground softly
-  door: [7, 1] as const, // metres outside a hall's walls at which its lights begin to show, and at which they are whole
+  door: [7, 1] as const, // metres outside a hall's walls, in the rooms about it (one under a roof lights nothing out of doors), at which its lights begin to show, and at which they are whole
   court: [8, -3] as const, // and a court's (negative: within)
   porch: { at: [0, -15, 4.8] as const, power: 0.7, reach: 21 }, // a hall's light within its door: the pillars either side of the way in stood black against it all
 };

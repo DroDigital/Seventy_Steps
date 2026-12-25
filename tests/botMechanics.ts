@@ -29,6 +29,18 @@ export function lampCover(g: Game, boss: Entity): { x: number; z: number } | nul
   return c.transform.get(nearest)!.pos;
 }
 
+/** Whether a foe's body stands in the way of a walk of `far` metres along `dir`: one goes round it, not through. */
+function barred(g: Game, me: { x: number; z: number }, dir: { x: number; z: number }, far: number): boolean {
+  const c = g.ecs.c;
+  return [...c.combatant].some(([e, who]) => {
+    const at = c.transform.get(e)?.pos;
+    if (who.faction !== 'enemy' || c.phantom.has(e) || !at || (c.health.get(e)?.hp ?? 0) <= 0) return false;
+    const [rx, rz] = [at.x - me.x, at.z - me.z];
+    const along = rx * dir.x + rz * dir.z;
+    return along > 0 && along - (c.body.get(e)?.radius ?? 0.5) < far && Math.abs(rx * dir.z - rz * dir.x) < (c.body.get(e)?.radius ?? 0.5) + 0.3;
+  });
+}
+
 /** Walk out of visible damaging ground; this uses the same marked radii available to a player. */
 export function groundEscape(g: Game): { x: number; z: number } | undefined {
   const c = g.ecs.c;
@@ -42,10 +54,19 @@ export function groundEscape(g: Game): { x: number; z: number } | undefined {
   for (let i = 0; i < 16; i++) {
     const dir = { x: Math.sin(i * Math.PI / 8), z: Math.cos(i * Math.PI / 8) };
     const at = { x: me.x + dir.x * 3, z: me.z + dir.z * 3 };
-    const room = Math.min(...spots.map((s) => distXZ(at, s.at) - s.radius));
+    const room = Math.min(...spots.map((s) => distXZ(at, s.at) - s.radius)) - (barred(g, me, dir, 3) ? 10 : 0);
     if (room > score) { score = room; best = dir; }
   }
   return best;
+}
+
+/** Whether ground that harms lies `way` of the investigator, `far` metres on: a person walks round it, or waits for it to thin. */
+export function foulAhead(g: Game, way: { x: number; z: number }, far: number): boolean {
+  const me = g.ecs.c.transform.get(g.player.id)!.pos;
+  const d = Math.hypot(way.x, way.z);
+  if (d < 1e-3 || g.player.mended > 0) return false;
+  const at = { x: me.x + (way.x / d) * far, z: me.z + (way.z / d) * far };
+  return [...g.ecs.c.hazard].some(([e, h]) => h.faction === 'enemy' && h.damage > 0 && distXZ(at, g.ecs.c.transform.get(e)!.pos) < h.radius + 0.4);
 }
 
 /** Roll on a bolt's approach, rather than at the much earlier casting animation. */

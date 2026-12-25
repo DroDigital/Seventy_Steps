@@ -7,10 +7,10 @@ import { HALL_VAULTS } from '../src/data/hallVaults';
 import { KEY, STAGE_LIGHTS } from '../src/data/keyLights';
 import { DUNGEON } from '../src/data/tuning';
 import { ANOMALY_HUES, hexToRgb, luma, rgbToHsv } from '../src/render/palette';
-import { keysAbout, stageKeys, stageShare } from '../src/render/keyLights';
+import { keysAbout, stageKeys, stageLit, stageShare } from '../src/render/keyLights';
 import { shapeOf, vaultOf, vaultPieces } from '../src/render/vaults/vaultPieces';
 import { bossStages, stageAbout } from '../src/world/bossStages';
-import { floorRange, kitOfRoom, roomPoint } from '../src/world/dungeonKit';
+import { floorRange, kitOfRoom, roomAt, roomPoint } from '../src/world/dungeonKit';
 import { partCollider } from '../src/world/dungeonParts';
 import { worldLayout } from '../src/world/placements';
 
@@ -69,6 +69,24 @@ describe('the place a boss is fought in', () => {
       expect(keysAbout({ ...s.mid, y: s.mid.y + 1.6 }).length, s.boss).toBe(stageKeys(s).length);
       expect(keysAbout({ ...s.mid, y: s.mid.y + 60 }), s.boss).toEqual([]);
     }
+  });
+
+  it('is shut in by its walls where it has a roof: the street outside takes none of its light, and the room before it does (2026-12-25)', () => {
+    let outside = 0;
+    for (const s of halls.filter((x) => kitOfRoom(x.dungeon!, x.room!).roof !== 'open')) {
+      for (let along = -s.reach; along <= s.reach; along += 4) for (const [u, v] of [[along, s.reach + 1.5], [along, -s.reach - 1.5], [s.reach + 1.5, along], [-s.reach - 1.5, along]] as const) {
+        const p = s.at(u, v, 1.25);
+        if (roomAt(s.dungeon!, p.x, p.z)) continue;
+        outside++;
+        expect(keysAbout(p), `${s.boss}: ${u}, ${v} from its middle`).toEqual([]);
+      }
+      const door = s.dungeon!.doors.find((o) => o.a === s.room || o.b === s.room)!;
+      const before = door.a === s.room ? door.b! : door.a;
+      const step = (by: number): { x: number; z: number } => ({ x: door.x + Math.sign(before.x - s.room!.x) * (Math.abs(before.x - s.room!.x) >= Math.abs(before.z - s.room!.z) ? by : 0), z: door.z + Math.sign(before.z - s.room!.z) * (Math.abs(before.z - s.room!.z) > Math.abs(before.x - s.room!.x) ? by : 0) });
+      expect(stageLit(s, step(0.8)), `${s.boss}: at its door`).toBe(1);
+      expect(stageLit(s, step(4)), `${s.boss}: four metres before it`).toBeCloseTo(0.5);
+    }
+    expect(outside).toBeGreaterThan(200);
   });
 });
 

@@ -6,7 +6,7 @@
  * an alchemist's is a jet of real fire about a thread of it: render/fireJet.ts). Hypnos's is a still shaft with no
  * aura, and falls on his own head before he looses it from his brow (`BEAM_FALLS`, `source`); Nodens's leaves his
  * palm in three flat ribbons (`BEAM_FROM`); a Great One's is a look, and comes down out of its eyes on to the line it
- * sweeps (`BEAM_GAZES`, `looking`). The ends' flares and the scorch it draws on the ground are `attackFx`'s. Dithered,
+ * sweeps (`BEAM_GAZES`, `looking`). What gathers for it and what its ends do are `castFx`'s and `foeCast`'s. Dithered,
  * self-lit. Driven by the sweeping moves and the Shot event. Read-only on the simulation.
  */
 

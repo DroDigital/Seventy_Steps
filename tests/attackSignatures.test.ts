@@ -5,7 +5,7 @@ import { FOE_BLOWS } from '../src/data/foeBlows';
 import { ENTITIES } from '../src/data/registry';
 import { LIGHT_FLOOR, lookOf } from '../src/render/attackLook';
 import { BUDGET, FORM_SPECS, signature, type Moment } from '../src/render/fxForms';
-import { burst, ELEMENTS, impact } from '../src/render/fxKit';
+import { burst, ELEMENTS } from '../src/render/fxKit';
 import { luma } from '../src/render/palette';
 import { land, type ParticleSpec, type Particles } from '../src/render/particles';
 
@@ -96,18 +96,17 @@ describe('every creature\'s attacks are its own (round 60: "make it very distinc
     }
   });
 
-  it('sheds no more than its budget at any moment, one thing a bolt\'s step, and a colossus\'s burst stays in the element\'s bounds', () => {
+  it('sheds no more than its budget at any moment, and a colossus\'s burst stays in the element\'s bounds', () => {
     for (const form of FORMS) {
       const look = { ...lookOf('deep_one'), sig: { form, motion: 'fountain' as const, accent: 0xffffff } };
-      for (const moment of ['burst', 'land', 'rise', 'flash', 'gather', 'trail'] as Moment[]) {
+      for (const moment of ['burst', 'land', 'rise', 'flash'] as Moment[]) {
         for (const radius of [1, 4, 14]) {
           const { fx, got } = collect();
-          signature(fx, look, moment, at, radius, { x: 1, z: 0 }, { x: 10, y: 0, z: 0 });
+          signature(fx, look, moment, at, radius, { x: 1, z: 0 });
           expect(got.length, `${form} at ${moment}, ${radius} m`).toBeLessThanOrEqual(BUDGET[moment]);
         }
       }
     }
-    expect(BUDGET.trail).toBe(1);
     for (const id of ['cthulhu', 'shub_niggurath', 'azathoth']) {
       const { fx, got } = collect();
       burst(fx, ELEMENTS[lookOf(id).motif], at, 14, lookOf(id));
@@ -140,12 +139,12 @@ describe('every creature\'s attacks are its own (round 60: "make it very distinc
     const got: ParticleSpec[] = [];
     const fx: Particles = { spawn: (p) => void got.push(p), update: () => undefined, ground: () => 0.5 };
     const look = lookOf('hypnos'); // its petals lie where they fall
-    impact(fx, ELEMENTS[look.motif], { x: 3, y: 1.8, z: -2 }, { x: 1, z: 0 }, 0.6, look); // a wound, 1.3 m over the ground
+    signature(fx, look, 'land', { x: 3, y: 1.8, z: -2 }, 0.6, { x: 1, z: 0 }); // a wound, 1.3 m over the ground
     const floors = got.flatMap((p) => (p.floor === undefined ? [] : [p.floor]));
     expect(floors.length).toBeGreaterThan(0);
     for (const f of floors) expect(f).toBeCloseTo(0.5, 1);
     got.length = 0;
-    impact({ ...fx, ground: () => 4 }, ELEMENTS[look.motif], { x: 0, y: 1, z: 0 }, { x: 1, z: 0 }, 0.6, look); // under a ledge: never above where it struck (its flash, 0.3 m over it)
+    signature({ ...fx, ground: () => 4 }, look, 'land', { x: 0, y: 1, z: 0 }, 0.6, { x: 1, z: 0 }); // under a ledge: never above where it struck
     for (const p of got) if (p.floor !== undefined) expect(p.floor).toBeLessThan(1.4);
   });
 });

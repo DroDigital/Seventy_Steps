@@ -158,11 +158,12 @@ describe('the creatures that have a model', () => {
       if (spec?.by) expect(m.parts.some((p) => p.name === spec.by) || [['L', 'R'], ['_a', '_b'], ['_0', '_1']].some((pair) => pair.every((side) => m.parts.some((p) => new RegExp(`^${spec.by === 'feet' ? 'foot' : spec.by!.replace(/s$/, '')}${side}\\d*$`).test(p.name)))), `${id}'s ${k} is performed by its ${spec.by}`).toBe(true);
       if (spec?.from) expect(m.anchors.some((n) => n.name === spec.from), `${id}'s ${k} leaves from its ${spec.from}`).toBe(true);
     }
-    for (const k of attacks) {
-      const [clip, move] = [m.clips.get(k)!, moves[k]];
-      expect(clip.frames).toBe(move.frames);
-      expect(clip.markers.hit0).toEqual([move.hit!.window[0]]);
-      expect(clip.markers.hit1).toEqual([move.hit!.window[1]]);
+    for (const [name, clip] of m.clips) { // (2026-12-25: a later phase's clip of a blow too, `bite@1`: Ephraim's kept the old time of theirs, and nothing said so)
+      const [k, move] = [clipBase(name), moves[clipBase(name)]];
+      if (!attacks.includes(k)) continue;
+      expect(clip.frames, name).toBe(move.frames);
+      expect(clip.markers.hit0, name).toEqual([move.hit!.window[0]]);
+      expect(clip.markers.hit1, name).toEqual([move.hit!.window[1]]);
       expect(clipFrame(clip, move.hit!.window[0], move.frames, move.hit!.window)).toBeCloseTo(move.hit!.window[0], 6);
     }
     for (const k of Object.keys(moves)) { // no move plays another's clip unsaid: it is keyed, or its maker names the clip it borrows

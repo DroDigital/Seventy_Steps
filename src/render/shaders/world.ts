@@ -1013,7 +1013,7 @@ ${GLOBE_ORB}
 #endif
 #if !defined(CREATURE_MODEL) && !defined(GLOBE_ORB) // (a creature is shown in its own colours by the lantern's reveal of them: shaders/skin.ts; an orb has its film's)
   if (uEldritch <= 0.0 && uEmissive < 0.5) { // 2026-12-12: what the lantern and the lamps lit keeps its own colour through the realm's grade (shaders/lightKeep.ts): warm against cold
-    vec3 warm = tex * max(lamp - lampMoon * lampShare, 0.0) * held; // (the moon over a scene is moonlight: with what the sky lit)
+    vec3 warm = tex * max(lamp - lampMoon * lampShare * (1.0 - uEmissive) * vTint, 0.0) * held; // (the moon over a scene is moonlight: with what the sky lit; its share as it is in lamp, on the thing's own colour)
     col = keepWhole(max(col - warm, 0.0), warm, character);
   }
 #endif

@@ -205,6 +205,7 @@ describe('what it lets loose (render/bossDeathFx.ts)', () => {
       particles: { spawn: (p) => void spawned.push(p), update: () => undefined },
       ground,
       pools: { heap: () => undefined },
+      body: {} as never, // (none of these is drawn as its model: MODEL_STEPS.own)
       beams: { bolt: () => void bolts++ } as never,
       audio: { sample: (s) => void sounds.push(s), stinger: (s) => void sounds.push(`!${s}`) },
       figure: () => ({ bottom: 0, top: 2.2 }),
@@ -257,7 +258,7 @@ describe('a body that burns, picture by picture (2026-12-23)', () => {
     const g = createGame();
     const heaps: number[][] = [];
     const deaths = createBossDeathFx(g, {
-      particles: { spawn: () => undefined, update: () => undefined }, ground: createGroundFx(), pools: { heap: (at, radius, seconds) => void heaps.push([at.x, at.z, radius, seconds]) }, beams: { bolt: () => undefined } as never,
+      particles: { spawn: () => undefined, update: () => undefined }, ground: createGroundFx(), pools: { heap: (at, radius, seconds) => void heaps.push([at.x, at.z, radius, seconds]) }, body: {} as never, beams: { bolt: () => undefined } as never,
       audio: { sample: () => undefined, stinger: () => undefined }, figure: () => ({ bottom: 0, top: 2.2 }), painted: new Map(),
     });
     const camera = { matrixWorld: { elements: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] } } as unknown as THREE.Camera;

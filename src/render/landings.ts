@@ -12,6 +12,7 @@ import { LANDING, shakeOf, SPRAY, thrownBy, THROWN, WET } from '../data/landings
 import type { Game } from '../systems/components';
 import { groundAt } from '../world/groundKind';
 import { addWave } from './blastWaves';
+import { horrorOf } from './fromBody';
 import { landReader, type ModelLanding } from './models/modelMarks';
 import type { Particles } from './particles';
 import { addRipple } from './seaRipples';
@@ -68,8 +69,8 @@ export function createLandings(g: Game, particles: Particles, felt: (p: V3, stre
         const water = waterOver(g, l.x, l.z); // (a horror's flood, a court's pool or the sea)
         const ground = water !== null && floor < water - 0.05 ? 'water' : groundAt(g, l.x, floor, l.z);
         const out = 1.2 + 0.32 * Math.sqrt(9.8 * l.height) * l.hard; // m/s: as a thing that size throws
-        if (ground === 'water') splash(l, water ?? floor, out, n, time);
-        else earth(l, floor, ground, out, n);
+        if (ground !== 'water') earth(l, floor, ground, out, n);
+        else if (!horrorOf(g, l.id)) splash(l, water ?? floor, out, n, time); // (a horror's crown is bodyFx.ts')
         addWave(l, Math.min(1, LANDING.wave * l.height * l.hard), time);
       }
     },

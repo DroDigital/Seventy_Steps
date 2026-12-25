@@ -28,7 +28,7 @@ export const DEEP_DEATHS: Readonly<Record<string, BossDeath>> = {
   },
   hastur: {
     lore: 'The Whisperer in Darkness names Hastur the Unspeakable beside the Yellow Sign among the Outer Ones\' secrets, and Chambers set him by the Lake of Hali in Carcosa (from those hints). The tatters of his yellow mantle stream off band by band on a wind not of this world, toward Carcosa, and the Yellow Sign burns out over him.',
-    body: { order: 'rows', motion: 'tatter', strength: 1.1, dir: 1, rim: [0.86, 0.74, 0.3], lit: true, tint: [0.5, 0.44, 0.24], tintBy: 0.3 },
+    body: { order: 'strips', motion: 'tatter', strength: 1.1, dir: 1, rim: [0.86, 0.74, 0.3], lit: true, tint: [0.5, 0.44, 0.24], tintBy: 0.3 },
     move: { y: 0.25, ease: 'in', from: 0.2 },
     cues: [{ at: 0.05, set: 'gust', gain: 0.8, pitch: 0.55 }, { at: 0.08, until: 0.9, stream: 'tatters', n: 50 }, { at: 0.62, burst: 'yellow_sign', n: 1, where: 'head' }, { at: 0.63, light: [0.9, 0.78, 0.36], strength: 1.4, range: 10, seconds: 1 }],
   },
@@ -36,7 +36,7 @@ export const DEEP_DEATHS: Readonly<Record<string, BossDeath>> = {
     lore: 'The Mound (and Smith\'s tales): Tsathoggua, black and furry, toad-like and sleepy, in lightless N\'kai, tended by his formless spawn of black slime. Sated and sleepy, his eye shuts, and his body slackens into the black ooze of his spawn, running off into the dark of N\'kai.',
     body: { order: 'lids', motion: 'spread', first: 0.25, rim: [0.22, 0.18, 0.28], tint: [0.03, 0.03, 0.04], tintBy: 0.85 },
     move: { sx: 1.35, sy: 0.45, ease: 'out', from: 0.2 },
-    cues: [{ at: 0.3, set: 'slime', gain: 0.7, pitch: 0.5 }, { at: 0.3, until: 0.95, stream: 'ooze', n: 40, where: 'ground' }, { at: 0.92, scar: [0.03, 0.03, 0.04], r: 3, life: 26 }],
+    cues: [{ at: 0.3, set: 'slime', gain: 0.7, pitch: 0.5 }, { at: 0.3, until: 0.95, stream: 'ooze', n: 40, where: 'ground' }, { at: 0.92, scar: [0.03, 0.03, 0.04], r: 3, life: 26, of: 'ichor' }],
   },
   ghatanothoa: {
     lore: 'Out of the Aeons: Ghatanothoa in the fortress under Yaddith-Gho in Mu, whose sight turned the living to leathery stone; Mu went down, and the fortress with it. Its eyes close and it goes down into the fortress under the mountain, the stone shutting over it in rubble and grey dust.',
@@ -48,7 +48,7 @@ export const DEEP_DEATHS: Readonly<Record<string, BossDeath>> = {
     lore: 'The Horror in the Museum: Rogers\'s god out of the Arctic ruin, taken by the museum\'s visitors for a waxwork; it killed Rogers, was shot, and became one of the waxworks, holding a mangled man. It sets into the glossy wax it was taken for, and the waxwork sags in drips like a figure too near the stove.',
     body: { order: 'columns', motion: 'drip', strength: 1.2, first: 0.45, rim: [0.95, 0.92, 0.82], tint: [0.84, 0.78, 0.62], tintBy: 0.85 },
     move: { sy: 0.75, ease: 'in', from: 0.45 },
-    cues: [{ at: 0.05, set: 'groan', gain: 0.7, pitch: 0.6 }, { at: 0.5, until: 0.95, stream: 'wax', n: 40 }, { at: 0.94, scar: [0.82, 0.76, 0.6], r: 1.6, life: 30 }],
+    cues: [{ at: 0.05, set: 'groan', gain: 0.7, pitch: 0.6 }, { at: 0.5, until: 0.95, stream: 'wax', n: 40 }, { at: 0.94, scar: [0.82, 0.76, 0.6], r: 1.6, life: 30, of: 'ichor' }],
   },
   yig: {
     lore: 'The Curse of Yig: Yig, Father of Serpents, half human, whose curse the rattlesnakes carry; a god, and no tale has him die. His coils slacken and he slides off into the grass, leaving his sloughed skin lying pale behind him, and the rattling stops.',
@@ -72,7 +72,7 @@ export const DEEP_DEATHS: Readonly<Record<string, BossDeath>> = {
     lore: 'The Mound\'s other twin blasphemy, Yeb, black as Nug is pale, of the line that came to rest in N\'kai (from the hints). The black twin is drawn down into the earth from its edges inward, toward the dark below, its drops falling into the ground as if pulled.',
     body: { order: 'rim', motion: 'drain', strength: 1.1, rim: [0.1, 0.09, 0.12], tint: [0.04, 0.04, 0.05], tintBy: 0.6 },
     move: { y: -0.4, ease: 'in' },
-    cues: [{ at: 0.1, set: 'rumble', gain: 0.6, pitch: 0.6 }, { at: 0.1, until: 0.9, stream: 'drops_black', n: 50 }, { at: 0.9, scar: [0.04, 0.04, 0.05], r: 2.4, life: 26 }],
+    cues: [{ at: 0.1, set: 'rumble', gain: 0.6, pitch: 0.6 }, { at: 0.1, until: 0.9, stream: 'drops_black', n: 50 }, { at: 0.9, scar: [0.04, 0.04, 0.05], r: 2.4, life: 26, of: 'ichor' }],
   },
   great_ones: {
     lore: 'The Dream-Quest of Unknown Kadath and The Other Gods: the mild and feeble gods of earth, who dance in the clouds on the high peaks and flee from men, their faces as the face carved on Ngranek. They set as that face is set, into grey stone, and the cloud they dance in comes down over the stone and carries them back to Kadath.',

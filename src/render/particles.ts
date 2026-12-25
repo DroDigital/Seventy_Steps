@@ -20,13 +20,13 @@ import { worldUniforms } from './worldMaterial';
 export const CAPACITY = 4096; // (round 60: 2400, and a colossus's burst in a crowd took the oldest away mid-flight)
 
 /** Round 79 added the smoke's puff (a free smoke sprite, data/flameAtlas.ts). Round 60 added the signatures' shapes (render/fxForms.ts): a rune, an eye, a fang's crescent, a bubble, a forked bolt, a feather, a petal, a note. */
-export const PARTICLE_SHAPES = ['disc', 'shard', 'streak', 'ring', 'spark', 'wisp', 'rune', 'eye', 'fang', 'bubble', 'bolt', 'feather', 'petal', 'note', 'puff', 'crescent', 'lash', 'cross', 'dash', 'arc', 'mark', 'trace'] as const;
+export const PARTICLE_SHAPES = ['disc', 'shard', 'streak', 'ring', 'spark', 'wisp', 'rune', 'eye', 'fang', 'bubble', 'bolt', 'feather', 'petal', 'note', 'puff', 'crescent', 'lash', 'cross', 'dash', 'arc', 'mark', 'sign'] as const;
 export type ParticleShape = (typeof PARTICLE_SHAPES)[number];
 
-/** Round 90 (the quiet blows, data/foeBlows.ts): a tapering crescent, an S-curve lash, a thin cross of light, a row of ticks and an open ring ('crescent', 'lash', 'cross', 'dash', 'arc': drawn in the shader), and two masks (data/markAtlas.ts, made in code: the blot, and the smear, frayed by the mottle of a Kenney CC0 smoke) that a 'mark' (turns about its centre) or a 'trace' (lies along its flight, as a streak does) draws, by its `thick`: `markCell(name)`. */
-export const MARK_NAMES = ['splat', 'smear'] as const;
+/** Round 90 (the quiet blows, data/foeBlows.ts): a tapering crescent, an S-curve lash, a thin cross of light, a row of ticks and an open ring ('crescent', 'lash', 'cross', 'dash', 'arc': drawn in the shader), and the masks (data/markAtlas.ts, made in code: the blot) that a 'mark' draws, turned about its centre, by its `thick`: `markCell(name)`. */
+export const MARK_NAMES = ['splat'] as const;
 export type MarkName = (typeof MARK_NAMES)[number];
-/** The `thick` of a 'mark' or a 'trace' particle that draws the mask `name`. */
+/** The `thick` of a 'mark' particle that draws the mask `name`. */
 export const markCell = (name: MarkName): number => (MARK_NAMES.indexOf(name) + 0.5) / MARK_NAMES.length;
 
 export interface ParticleSpec {
@@ -49,10 +49,10 @@ export interface ParticleSpec {
   colorEnd?: Rgb; // the colour at death (default: its own)
   colorMid?: Rgb; // the colour half way through its life (round 90): with `colorEnd`, a hue that drifts through a third and does not pass through grey (default: the straight blend of the two)
   spin?: number; // rad/s about the view axis (not for a streak, which lies along its flight; for the other aligned shapes it turns them off their flight)
-  rot?: number; // radians at birth (for a crescent, lash, dash or trace: the angle off its flight, which is all there is while it moves under 0.02 m/s)
+  rot?: number; // radians at birth (for a crescent, lash or dash: the angle off its flight, which is all there is while it moves under 0.02 m/s)
   stretch?: number; // a streak's length, in sizes per m/s of its speed (default 0.12), at least one size
   hold?: number; // the share of its life it keeps its full alpha before it fades (default 0)
-  thick?: number; // a ring's or an arc's thickness, a share of its radius (default 0.18); a puff's, which of its four pictures, a mark's or a trace's, which of the two masks (`markCell`) (0 to just under 1)
+  thick?: number; // a ring's or an arc's thickness, a share of its radius (default 0.18); a puff's, which of its four pictures, a mark's, which of the masks (`markCell`) (0 to just under 1)
   floor?: number; // the height of the ground under it: it lands there, bounces a little and comes to rest, not falling through (round 60)
   bounce?: number; // the share of its fall it keeps as it springs up again (default 0.3)
   wander?: number; // m/s² it is tossed from side to side by as it goes, `rot` its own beat: a spark in a fire's draught (2026-12-22)
@@ -106,7 +106,7 @@ void main() {
     vec3 vv = (viewMatrix * vec4(aVel, 0.0)).xyz;
     angle = atan(vv.y, vv.x + 1e-5);
     len = aShape.z;
-  } else if (shape == SH_CRESCENT || shape == SH_LASH || shape == SH_DASH || shape == SH_TRACE) { // these lie along it too, turned by rot, and by only rot when hardly moving (round 90)
+  } else if (shape == SH_CRESCENT || shape == SH_LASH || shape == SH_DASH) { // these lie along it too, turned by rot, and by only rot when hardly moving (round 90)
     vec3 vv = (viewMatrix * vec4(aVel, 0.0)).xyz;
     if (dot(aVel, aVel) > 0.0004) angle += atan(vv.y, vv.x + 1e-5);
   }
@@ -156,7 +156,7 @@ void main() {
   if (a < 0.02) discard;
   vec3 col = mix(vColor.rgb * vLight, uFogColor, vFog * uFogAmount);
   // Keep crisp retro dithering on bright sparks/glyphs while softly blending dark smoke/dust/puffs so they never stamp black polka-dots onto the sky.
-  bool misty = sh == SH_DISC || sh == SH_WISP || sh == SH_PUFF || sh == SH_BUBBLE || sh == SH_MARK || sh == SH_TRACE;
+  bool misty = sh == SH_DISC || sh == SH_WISP || sh == SH_PUFF || sh == SH_BUBBLE || sh == SH_MARK;
   float alpha = misty ? clamp(a * 0.88, 0.0, 1.0) : (a < bayer4(gl_FragCoord.xy) ? 0.0 : 1.0);
   if (alpha < 0.02) discard;
 #ifdef MARKS_OWN
@@ -217,6 +217,7 @@ export function createParticles(scene: THREE.Scene, ground?: (x: number, z: numb
     blendDstAlpha: THREE.OneFactor,
   });
   const batch = new THREE.InstancedMesh(geo, material, CAPACITY);
+  batch.name = 'fx:particles'; // (counted by tools/fx_shots.mjs)
   batch.frustumCulled = false;
   batch.count = 0;
   scene.add(batch);

@@ -1,159 +1,135 @@
 # The balance table
 
-Written by `tests/balance.test.ts` (`BALANCE_WRITE=1 npm run audit`; round 25, playtest note 8). A bot fights each scripted boss
-in the arena at the standing a person has when they reach it (`tests/balanceModel.ts`). Round 60: the world is open, so
-the bosses are met ring by ring as it opens about the start (the university; Arkham; the waking world beyond it; the realms down
-the stair and through its gates; Beyond the Gate). In each ring its lesser foes give 60% of their Echoes in step with its named
-horrors and colossi, met the weak first, each slain giving most of its own; its gods may be met in any order, so each is met
-halfway through its ring with no god's Echoes in hand. The Echoes are spent on levels as a person builds (Vigour and Might most,
-Endurance less), and the star-stones the bosses leave are set into the sword-cane. The bot closes to the edge of the body and
-strikes when it can retain enough stamina for a roll, selects 55% of telegraphed blows for a dodge attempt, strikes down a servant or a phantom at
-its elbow, takes the Alert's helm, keeps behind a monolith from a gaze that turns flesh to stone, and (round 58) drinks Laudanum
-when the HUD calls for it, as a person is told to. It cannot be killed, and what it took is the tally. Each fight is the mean of
-three, from 7, 10, 13 metres off (a bot's path through a fight is chaos), and a colossus is fought with the arena's middle pillars,
-low walls and training dummy set aside: a body that wide finds no place to stand among them, as its own arena in the world has
-nothing in its way.
+Written by `node tools/bands.mjs --write` (docs/REBALANCE.md, 2026-12-25; it took the place of round 25's bot, which could not die). Three
+players fight every scripted boss in the arena, 12 fights a figure, each with a person's real health, stamina and Reagent, and one life:
 
-- On the first journey bosses keep their authored maximum health at every level, and their damage is fixed: 0.3% for each level a person has bought when they meet it (the standing below), whatever levels the one who comes has (2026-11-29: the horrors do not scale with the player's level). Boss health rises on later journeys, capped at NG+7. **Boss health** is the maximum in that run.
-- Every horror is calibrated to one band of challenge at its standing, rising by when it is met (about 0.3 lives for the first to 0.75 for the last, a little more for the great fights, with eight doses; 2026-11-29: with ten, every fight from the twentieth on is 8 to 16% lighter, and Cthulhu was lifted to stay in its band).
-- No horror is easy (2026-12-05, the soulslike's contract): one recalibrated as it is modelled costs at least 0.35 lives for the first met, rising to 0.55 for the last, at its standing, and gives no pause in its pattern to heal in (Dr. Muñoz, The Hound, Charles le Sorcier, The Outsider, Keziah Mason, Brown Jenkin, The Black Man, The Colossus Beneath the Pyramids, Hypnos, High Priest Not to Be Described, Rhan-Tegoth, Ghatanothoa, Cthulhu, Hastur, The Other Gods, Shub-Niggurath, The Ancient Ones, The Daemon Pipers, Yog-Sothoth, Azathoth, Zkauba the Wizard, The Thing Beyond Erich Zann's Window, 'Umr at-Tawil, Nyarlathotep).
-- No true combos (2026-12-04, `systems/escape.ts`, in place of 2026-11-29's mercy after any blow): a foe's blow that staggers the investigator lets no other land until the stagger is over and 18 frames more; a blow that only hurts buys nothing.
-- **Seconds** is how long the boss took with this bot's choices; actual players' fight times will differ.
-- **Lives** is the damage taken against the health a person has there and the Reagent they carry there (4 doses of 40% at the start, a vial more as the horrors fall, to 10):
-  1 is the equivalent of all of it. A selected dodge can fail to start or avoid damage, and a value above 1 exceeds the carried healing
-  in this simulation; these raw costs are never divided by the scaling factors.
-- Ghatanothoa is fought with the gaze waived (its seconds scaled by the half of a fight in its sight), Shub-Niggurath with
-  its roots down (forty seconds more, to cut them), and the Great Ones and 'Umr at-Tawil with the void under their hidden
-  platforms shut (a person with insight keeps to the platforms): the bot plays those badly. The Haunter of the Dark is hurt
-  only by lamplight: the bot lures it to a lamp, as a person does (2026-12-19). Azathoth is exempt from the bot's time and pressure bands:
-  its increased health is deliberate; it may cost at most 3 lives at its standing, and must cost the most of any.
-- Dagon and Hydra share one encounter. Their individual rows are supplemental; `tests/seaBosses.test.ts` also checks both together at the expected standing, including combined time and damage against one healing inventory. Solo pressure floors are lower for these two members, while their upper limits remain in force. They take turns: the second begins a blow only 48 frames after the first's has ended, and after every 3 blows between them both hold back for 150 frames (2026-11-29).
+- **The masher** strikes whenever stamina allows and never dodges.
+- **The learner** has seen the boss once or twice: reads about half of its blows, rolls too early from some, overstays now and then.
+- **The adept** reads nine blows in ten, strikes only in an opening and drinks only in one.
 
+Each figure is the share of the fights won, how long the won ones lasted (the lost ones, where none was won), and what the whole fight costs in
+lives: past 1, more than all their health and the Reagent they carry. Written by `tests/personas.ts` and `tests/bandRuns.ts`; held by
+`tests/bandsFirst`, `bandsMiddle`, `bandsDeep` and `bandsLast.test.ts` (audits) to the bands of `tests/bands.ts`:
 
-| # | Boss | Vig/End/Might | Cane + | Boss health | Seconds | Taken | Our health | Doses | Lives | Deaths |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Dr. Muñoz | 1/0/1 | 0 | 900 | 56 | 241 | 176 | 4 | 0.53 | 0 |
-| 2 | Charles le Sorcier | 3/1/3 | 1 | 950 | 57 | 287 | 208 | 4 | 0.53 | 0 |
-| 3 | The Outsider | 4/2/4 | 2 | 1150 | 40 | 256 | 224 | 4 | 0.44 | 0 |
-| 4 | Brown Jenkin | 5/2/4 | 2 | 600 | 43 | 194 | 240 | 4 | 0.31 | 0 |
-| 5 | Ephraim Waite | 5/2/5 | 3 | 1050 | 40 | 191 | 240 | 5 | 0.26 | 0 |
-| 6 | The Colour Out of Space | 6/3/5 | 3 | 1300 | 106 | 606 | 256 | 5 | 0.79 | 0 |
-| 7 | The Hound | 7/3/6 | 4 | 1450 | 43 | 260 | 272 | 5 | 0.32 | 0 |
-| 8 | Keziah Mason | 7/3/7 | 4 | 1600 | 37 | 343 | 272 | 5 | 0.42 | 0 |
-| 9 | The Unnamable | 8/3/7 | 4 | 2000 | 58 | 471 | 288 | 6 | 0.48 | 0 |
-| 10 | The Black Man | 8/4/7 | 5 | 2500 | 106 | 735 | 288 | 6 | 0.75 | 0 |
-| 11 | The Haunter of the Dark | 9/4/8 | 5 | 1550 | 32 | 273 | 304 | 6 | 0.26 | 0 |
-| 12 | The Gorgon of Medusa's Coil | 9/4/9 | 5 | 1600 | 63 | 575 | 304 | 7 | 0.50 | 0 |
-| 13 | The Terrible Old Man | 10/5/9 | 5 | 1650 | 41 | 496 | 320 | 7 | 0.41 | 0 |
-| 14 | Simon Orne | 10/5/10 | 5 | 1700 | 47 | 417 | 320 | 7 | 0.34 | 0 |
-| 15 | Edward Hutchinson | 11/5/10 | 5 | 1750 | 52 | 524 | 336 | 7 | 0.41 | 0 |
-| 16 | Lilith | 11/5/11 | 5 | 1900 | 56 | 618 | 336 | 8 | 0.44 | 0 |
-| 17 | The Shunned House Entity | 12/6/11 | 5 | 1950 | 37 | 575 | 352 | 8 | 0.39 | 0 |
-| 18 | Joseph Curwen | 12/6/12 | 5 | 2200 | 45 | 548 | 352 | 8 | 0.37 | 0 |
-| 19 | Wilbur Whateley | 13/6/12 | 5 | 2400 | 64 | 749 | 368 | 8 | 0.48 | 0 |
-| 20 | The Dunwich Horror | 13/6/13 | 5 | 2950 | 62 | 713 | 368 | 9 | 0.42 | 0 |
-| 21 | The Whisperer in Akeley's Chair | 14/6/13 | 5 | 3150 | 58 | 421 | 384 | 9 | 0.24 | 0 |
-| 22 | The Horror at Martin's Beach | 14/7/13 | 5 | 3700 | 70 | 499 | 384 | 9 | 0.28 | 0 |
-| 23 | Father Dagon | 12/6/11 | 5 | 1200 | 40 | 345 | 352 | 10 | 0.20 | 0 |
-| 24 | Mother Hydra | 12/6/11 | 5 | 2100 | 43 | 447 | 352 | 10 | 0.25 | 0 |
-| 25 | Hypnos | 15/7/15 | 5 | 3400 | 123 | 1777 | 400 | 10 | 0.89 | 0 |
-| 26 | The Colossus Beneath the Pyramids | 17/8/16 | 5 | 3950 | 76 | 1309 | 432 | 10 | 0.61 | 0 |
-| 27 | High Priest Not to Be Described | 18/9/18 | 5 | 4300 | 76 | 1241 | 448 | 10 | 0.55 | 0 |
-| 28 | Cthulhu | 17/8/16 | 5 | 2800 | 128 | 1492 | 432 | 10 | 0.69 | 0 |
-| 29 | Yig | 17/8/16 | 5 | 2900 | 127 | 2809 | 432 | 10 | 1.30 | 0 |
-| 30 | Yeb | 17/8/16 | 5 | 4200 | 78 | 1214 | 432 | 10 | 0.56 | 0 |
-| 31 | Tsathoggua | 17/8/16 | 5 | 4350 | 110 | 1068 | 432 | 10 | 0.49 | 0 |
-| 32 | Nug | 17/8/16 | 5 | 4500 | 111 | 1334 | 432 | 10 | 0.62 | 0 |
-| 33 | Bokrug | 17/8/16 | 5 | 4550 | 98 | 1258 | 432 | 10 | 0.58 | 0 |
-| 34 | The Great Ones | 17/8/16 | 5 | 4650 | 87 | 1121 | 432 | 10 | 0.52 | 0 |
-| 35 | Rhan-Tegoth | 17/8/16 | 5 | 5100 | 121 | 1516 | 432 | 10 | 0.70 | 0 |
-| 36 | Ghatanothoa | 17/8/16 | 5 | 5800 | 206 | 1499 | 432 | 10 | 0.69 | 0 |
-| 37 | Hastur | 17/8/16 | 5 | 7700 | 175 | 1582 | 432 | 10 | 0.73 | 0 |
-| 38 | Zkauba the Wizard | 19/9/19 | 5 | 4150 | 95 | 1265 | 464 | 10 | 0.55 | 0 |
-| 39 | The Thing Beyond Erich Zann's Window | 20/10/19 | 5 | 5000 | 80 | 1667 | 480 | 10 | 0.69 | 0 |
-| 40 | The Daemon Pipers | 19/9/19 | 5 | 3900 | 71 | 1574 | 464 | 10 | 0.68 | 0 |
-| 41 | The Other Gods | 19/9/19 | 5 | 4600 | 109 | 1609 | 464 | 10 | 0.69 | 0 |
-| 42 | Nyarlathotep | 19/9/19 | 5 | 5150 | 202 | 1427 | 464 | 10 | 0.62 | 0 |
-| 43 | The Ancient Ones | 19/9/19 | 5 | 5750 | 87 | 983 | 464 | 10 | 0.42 | 0 |
-| 44 | Yog-Sothoth | 19/9/19 | 5 | 6100 | 235 | 1919 | 464 | 10 | 0.83 | 0 |
-| 45 | 'Umr at-Tawil | 19/9/19 | 5 | 6350 | 182 | 1563 | 464 | 10 | 0.67 | 0 |
-| 46 | Shub-Niggurath | 19/9/19 | 5 | 7650 | 203 | 1774 | 464 | 10 | 0.76 | 0 |
-| 47 | Azathoth | 19/9/19 | 5 | 15075 | 400 | 3862 | 464 | 10 | 1.66 | 0 |
+| | Masher | Learner | Adept |
+| --- | --- | --- | --- |
+| At the standing | 0% to 10% won | 10% to 60% won | 80% to 100% won, in 90 to 300 s |
+| At the cap | 0% to 10% won | 50% to 100% won | 90% to 100% won, in 45 to 200 s |
 
-Until the rebalance (2026-12-23, `LOOSE` in `tests/balanceModel.ts`) the test lets a fight go 2 times past every bound of time and lives below, and holds only that each horror can be beaten and the bot does not die as strictly as before.
+Dagon and Hydra are met together and fought so, and Brown Jenkin joins Keziah once she is half spent and dies with her: each pair is one fight.
+The Elder Shoggoth and the Polyp Swarm, which a dungeon holds, are met at the standing of their ring's first horror.
+Ghatanothoa's gaze, Shub-Niggurath's roots and the void about the Great Ones and 'Umr at-Tawil are left out: the players play those badly.
 
-Bounds held by the test: each non-exempt boss finishes within 6 to 450 seconds, and costs at most 1.5 lives (a colossus, 2; a Great Old One or an Outer God, 1.35), and the bot does not die, subject to the named pressure exceptions below.
-Each tier has its band: a named horror takes 14 to 90 seconds and costs 0.15 to 0.8 lives; one of the 17 great fights takes 35 to 170 seconds and costs 0.4 to 1 lives. Named exceptions are brown jenkin 14–120 seconds; colossus pyramids 14–110 seconds; daemon pipers 14–145 seconds; zkauba 14–130 seconds; hypnos 14–120 seconds; wilbur whateley 14–120 seconds; mother hydra 0.15–1 lives; father dagon 0.15–1 lives; ghatanothoa 35–330 seconds; nyarlathotep 35–430 seconds 0.4–1.1 lives; shub niggurath 35–250 seconds 0.4–1.1 lives; hastur 35–240 seconds; other gods 14–120 seconds; ancient ones 14–120 seconds; yog sothoth 35–400 seconds 0.4–1.1 lives; umr at tawil 35–220 seconds 0.3–1 lives; colour out of space 14–135 seconds 0.15–1 lives. Yog-Sothoth is additionally capped at 1.1 lives at its expected standing.
+## At the standing
+
+What a person has when they reach each boss (`tests/balanceModel.ts`): the world is open, so the bosses are met ring by ring as it opens about
+the start (the university; Arkham; the waking world beyond it; the realms down the stair and through its gates; Beyond the Gate). In each ring
+its lesser foes give 60% of their Echoes in step with its named horrors and colossi, each slain giving most of its own; its gods may be met in any
+order, so each is met halfway through its ring with no god's Echoes in hand. The Echoes are spent as a person builds (Vigour and Might most,
+Endurance less), and the star-stones the bosses leave are set into the sword-cane.
+
+| # | Boss | Band | Health | Vig/End/Might, cane, Reagent | Masher | Learner | Adept |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Dr. Muñoz | first | 1190 | 1/0/1 +0, 4 doses | 0% · 31 s · 1.99 | 58% · 91 s · 0.99 | 100% · 113 s · 0.34 |
+| 2 | Charles le Sorcier | first | 2000 | 3/1/3 +1, 4 doses | 0% · 48 s · 2.29 | 67% · 119 s · 0.95 | 100% · 115 s · 0.53 |
+| 3 | The Outsider | first | 2150 | 4/2/4 +2, 4 doses | 0% · 43 s · 1.66 | 50% · 92 s · 1.02 | 100% · 113 s · 0.27 |
+| 4 | Ephraim Waite | first | 2800 | 5/2/5 +3, 5 doses | 0% · 60 s · 1.38 | 33% · 114 s · 1.11 | 83% · 119 s · 0.72 |
+| 5 | The Colour Out of Space | first | 1300 | 6/3/5 +3, 5 doses | 0% · 63 s · 2.87 | 42% · 121 s · 1.21 | 100% · 127 s · 0.59 |
+| 6 | The Hound | first | 1970 | 7/3/6 +4, 5 doses | 0% · 31 s · 1.42 | 33% · 66 s · 1.07 | 92% · 115 s · 0.35 |
+| 7 | Keziah Mason and Brown Jenkin | first | 2430 | 7/3/7 +4, 5 doses | 0% · 30 s · 1.61 | 83% · 77 s · 0.73 | 100% · 117 s · 0.24 |
+| 8 | The Unnamable | first | 3750 | 8/3/7 +4, 6 doses | 0% · 31 s · 2.74 | 50% · 114 s · 0.96 | 100% · 117 s · 0.27 |
+| 9 | The Black Man | first | 3600 | 8/4/7 +5, 6 doses | 0% · 47 s · 1.76 | 67% · 116 s · 0.93 | 100% · 114 s · 0.21 |
+| 10 | The Haunter of the Dark | first | 4450 | 9/4/8 +5, 6 doses | 0% · 47 s · 2.08 | 33% · 162 s · 1.12 | 100% · 163 s · 0.36 |
+| 11 | The Gorgon of Medusa's Coil | first | 3350 | 9/4/9 +5, 7 doses | 0% · 29 s · 1.82 | 42% · 92 s · 0.95 | 100% · 115 s · 0.29 |
+| 12 | The Terrible Old Man | first | 2900 | 10/5/9 +5, 7 doses | 0% · 42 s · 1.48 | 50% · 84 s · 1.08 | 92% · 123 s · 0.45 |
+| 13 | Simon Orne | middle | 3100 | 10/5/10 +5, 7 doses | 0% · 41 s · 1.54 | 67% · 109 s · 0.97 | 100% · 130 s · 0.39 |
+| 14 | Edward Hutchinson | middle | 4300 | 11/5/10 +5, 7 doses | 0% · 29 s · 2.94 | 67% · 127 s · 0.96 | 100% · 132 s · 0.39 |
+| 15 | Lilith | middle | 3000 | 11/5/11 +5, 8 doses | 0% · 41 s · 1.56 | 42% · 97 s · 1.12 | 100% · 143 s · 0.53 |
+| 16 | The Shunned House Entity | middle | 5050 | 12/6/11 +5, 8 doses | 0% · 40 s · 1.87 | 67% · 130 s · 0.96 | 100% · 135 s · 0.51 |
+| 17 | Joseph Curwen | middle | 7250 | 12/6/12 +5, 8 doses | 0% · 65 s · 2.11 | 25% · 183 s · 1.13 | 83% · 181 s · 0.44 |
+| 18 | Wilbur Whateley | middle | 3150 | 13/6/12 +5, 8 doses | 0% · 50 s · 1.64 | 58% · 124 s · 0.93 | 83% · 177 s · 0.53 |
+| 19 | The Dunwich Horror | middle | 5700 | 13/6/13 +5, 9 doses | 0% · 61 s · 1.59 | 0% · 93 s · 1.51 | 100% · 146 s · 0.36 |
+| 20 | The Whisperer in Akeley's Chair | middle | 5600 | 14/6/13 +5, 9 doses | 0% · 67 s · 1.44 | 8% · 158 s · 1.13 | 83% · 129 s · 0.50 |
+| 21 | The Horror at Martin's Beach | middle | 7250 | 14/7/13 +5, 9 doses | 0% · 58 s · 1.79 | 50% · 209 s · 0.98 | 100% · 169 s · 0.27 |
+| 22 | Father Dagon and Mother Hydra | middle | 4700 | 12/6/11 +5, 10 doses | 0% · 98 s · 1.38 | 8% · 142 s · 1.18 | 67% · 194 s · 0.53 |
+| 23 | Hypnos | middle | 6050 | 15/7/15 +5, 10 doses | 0% · 79 s · 1.27 | 25% · 141 s · 1.11 | 100% · 137 s · 0.36 |
+| 24 | The Colossus Beneath the Pyramids | middle | 5900 | 17/8/16 +5, 10 doses | 0% · 67 s · 1.53 | 67% · 133 s · 0.95 | 100% · 135 s · 0.23 |
+| 25 | High Priest Not to Be Described | middle | 6600 | 18/9/18 +5, 10 doses | 0% · 71 s · 1.33 | 42% · 129 s · 1.01 | 83% · 134 s · 0.33 |
+| 26 | Cthulhu | deep | 6950 | 17/8/16 +5, 10 doses | 0% · 101 s · 1.96 | 17% · 195 s · 1.67 | 92% · 206 s · 0.67 |
+| 27 | Yig | deep | 6350 | 17/8/16 +5, 10 doses | 0% · 67 s · 1.44 | 67% · 145 s · 0.93 | 100% · 170 s · 0.46 |
+| 28 | Yeb | deep | 7400 | 17/8/16 +5, 10 doses | 0% · 58 s · 1.91 | 33% · 169 s · 1.10 | 100% · 164 s · 0.34 |
+| 29 | Tsathoggua | deep | 5450 | 17/8/16 +5, 10 doses | 0% · 67 s · 1.32 | 8% · 136 s · 1.21 | 100% · 157 s · 0.70 |
+| 30 | Nug | deep | 7150 | 17/8/16 +5, 10 doses | 0% · 78 s · 1.42 | 50% · 149 s · 0.96 | 100% · 166 s · 0.23 |
+| 31 | Bokrug | deep | 7600 | 17/8/16 +5, 10 doses | 0% · 86 s · 1.42 | 75% · 160 s · 0.94 | 100% · 164 s · 0.29 |
+| 32 | The Great Ones | deep | 7700 | 17/8/16 +5, 10 doses | 0% · 88 s · 1.39 | 75% · 159 s · 0.91 | 100% · 171 s · 0.22 |
+| 33 | Rhan-Tegoth | deep | 6400 | 17/8/16 +5, 10 doses | 0% · 39 s · 1.94 | 58% · 139 s · 0.99 | 100% · 168 s · 0.26 |
+| 34 | Ghatanothoa | deep | 9800 | 17/8/16 +5, 10 doses | 0% · 117 s · 1.50 | 42% · 199 s · 0.99 | 100% · 189 s · 0.27 |
+| 35 | Hastur | deep | 8200 | 17/8/16 +5, 10 doses | 0% · 102 s · 1.29 | 33% · 170 s · 1.02 | 100% · 161 s · 0.31 |
+| 36 | Zkauba the Wizard | last | 7700 | 19/9/19 +5, 10 doses | 0% · 103 s · 1.38 | 42% · 202 s · 0.96 | 100% · 193 s · 0.26 |
+| 37 | The Thing Beyond Erich Zann's Window | last | 7450 | 20/10/19 +5, 10 doses | 0% · 98 s · 1.37 | 17% · 174 s · 1.03 | 100% · 186 s · 0.39 |
+| 38 | The Daemon Pipers | last | 6400 | 19/9/19 +5, 10 doses | 0% · 81 s · 1.17 | 8% · 142 s · 1.07 | 75% · 175 s · 0.58 |
+| 39 | The Other Gods | last | 7750 | 19/9/19 +5, 10 doses | 0% · 83 s · 1.35 | 17% · 176 s · 1.21 | 100% · 182 s · 0.28 |
+| 40 | Nyarlathotep | last | 6000 | 19/9/19 +5, 10 doses | 0% · 26 s · 3.13 | 50% · 180 s · 0.97 | 100% · 167 s · 0.31 |
+| 41 | The Ancient Ones | last | 9450 | 19/9/19 +5, 10 doses | 0% · 82 s · 1.80 | 58% · 202 s · 0.92 | 100% · 197 s · 0.32 |
+| 42 | Yog-Sothoth | last | 5250 | 19/9/19 +5, 10 doses | 0% · 129 s · 1.32 | 25% · 232 s · 1.09 | 100% · 173 s · 0.32 |
+| 43 | 'Umr at-Tawil | last | 10150 | 19/9/19 +5, 10 doses | 0% · 91 s · 1.99 | 58% · 223 s · 0.95 | 100% · 169 s · 0.31 |
+| 44 | Shub-Niggurath | last | 10500 | 19/9/19 +5, 10 doses | 0% · 118 s · 1.46 | 42% · 207 s · 0.96 | 100% · 186 s · 0.47 |
+| 45 | Azathoth | last | 13350 | 19/9/19 +5, 10 doses | 0% · 155 s · 1.31 | 8% · 247 s · 1.06 | 100% · 304 s · 0.36 |
+| 46 | Elder Shoggoth | middle | 6000 | 15/7/15 +5, 10 doses | 0% · 53 s · 1.75 | 75% · 126 s · 0.94 | 100% · 135 s · 0.25 |
+| 47 | Polyp Swarm | middle | 5150 | 15/7/15 +5, 10 doses | 8% · 83 s · 1.38 | 33% · 128 s · 1.01 | 83% · 120 s · 0.44 |
 
 ## At the cap
 
-The same bot, from 9 starts (6 to 14 metres off), with every level bought (30 Vigour, 30 Endurance, 30 Might, which give 640 health, 340 stamina and blows of 1.96) and the cane at +10. The horrors are as they are at the standing, and every level counts (2026-12-04: the measure that held a person to a horror's standing is gone; as in the soulslikes, a person who levels past the road makes a horror easier by their own choice): this table is how far the levels carry them. **Our health** is their whole health, and the lives are weighed against it. Dagon and Hydra's combined encounter is additionally bounded in `tests/seaBosses.test.ts`.
+Every level bought (30 Vigour, 30 Endurance, 30 Might), the cane at +10 and 10 doses. A boss does not grow with the investigator, but what they have past its standing
+counts at a falling rate in its fight (`src/systems/measure.ts`): at the most 8% more health, 6% more force and 6% more breath than its standing's, and
+each dose past its standing's heals 35% of what the last did.
 
-| # | Boss | Vig/End/Might | Cane + | Boss health | Seconds | Taken | Our health | Doses | Lives | Deaths |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Dr. Muñoz | 30/30/30 | 10 | 900 | 6 | 62 | 640 | 4 | 0.04 | 0 |
-| 2 | Charles le Sorcier | 30/30/30 | 10 | 950 | 8 | 54 | 640 | 4 | 0.03 | 0 |
-| 3 | The Outsider | 30/30/30 | 10 | 1150 | 7 | 17 | 640 | 4 | 0.01 | 0 |
-| 4 | Brown Jenkin | 30/30/30 | 10 | 600 | 5 | 33 | 640 | 4 | 0.02 | 0 |
-| 5 | Ephraim Waite | 30/30/30 | 10 | 1050 | 10 | 48 | 640 | 5 | 0.03 | 0 |
-| 6 | The Colour Out of Space | 30/30/30 | 10 | 1300 | 9 | 70 | 640 | 5 | 0.04 | 0 |
-| 7 | The Hound | 30/30/30 | 10 | 1450 | 9 | 97 | 640 | 5 | 0.05 | 0 |
-| 8 | Keziah Mason | 30/30/30 | 10 | 1600 | 7 | 56 | 640 | 5 | 0.03 | 0 |
-| 9 | The Unnamable | 30/30/30 | 10 | 2000 | 10 | 79 | 640 | 6 | 0.04 | 0 |
-| 10 | The Black Man | 30/30/30 | 10 | 2500 | 18 | 138 | 640 | 6 | 0.06 | 0 |
-| 11 | The Haunter of the Dark | 30/30/30 | 10 | 1550 | 12 | 63 | 640 | 6 | 0.03 | 0 |
-| 12 | The Gorgon of Medusa's Coil | 30/30/30 | 10 | 1600 | 19 | 136 | 640 | 7 | 0.06 | 0 |
-| 13 | The Terrible Old Man | 30/30/30 | 10 | 1650 | 11 | 62 | 640 | 7 | 0.03 | 0 |
-| 14 | Simon Orne | 30/30/30 | 10 | 1700 | 11 | 65 | 640 | 7 | 0.03 | 0 |
-| 15 | Edward Hutchinson | 30/30/30 | 10 | 1750 | 14 | 153 | 640 | 7 | 0.06 | 0 |
-| 16 | Lilith | 30/30/30 | 10 | 1900 | 12 | 149 | 640 | 8 | 0.06 | 0 |
-| 17 | The Shunned House Entity | 30/30/30 | 10 | 1950 | 11 | 207 | 640 | 8 | 0.08 | 0 |
-| 18 | Joseph Curwen | 30/30/30 | 10 | 2200 | 13 | 150 | 640 | 8 | 0.06 | 0 |
-| 19 | Wilbur Whateley | 30/30/30 | 10 | 2400 | 15 | 211 | 640 | 8 | 0.08 | 0 |
-| 20 | The Dunwich Horror | 30/30/30 | 10 | 2950 | 19 | 199 | 640 | 9 | 0.07 | 0 |
-| 21 | The Whisperer in Akeley's Chair | 30/30/30 | 10 | 3150 | 27 | 228 | 640 | 9 | 0.08 | 0 |
-| 22 | The Horror at Martin's Beach | 30/30/30 | 10 | 3700 | 28 | 229 | 640 | 9 | 0.08 | 0 |
-| 23 | Father Dagon | 30/30/30 | 10 | 1200 | 10 | 85 | 640 | 10 | 0.03 | 0 |
-| 24 | Mother Hydra | 30/30/30 | 10 | 2100 | 12 | 160 | 640 | 10 | 0.05 | 0 |
-| 25 | Hypnos | 30/30/30 | 10 | 3400 | 52 | 802 | 640 | 10 | 0.25 | 0 |
-| 26 | The Colossus Beneath the Pyramids | 30/30/30 | 10 | 3950 | 33 | 561 | 640 | 10 | 0.18 | 0 |
-| 27 | High Priest Not to Be Described | 30/30/30 | 10 | 4300 | 36 | 782 | 640 | 10 | 0.24 | 0 |
-| 28 | Cthulhu | 30/30/30 | 10 | 2800 | 61 | 671 | 640 | 10 | 0.21 | 0 |
-| 29 | Yig | 30/30/30 | 10 | 2900 | 18 | 298 | 640 | 10 | 0.09 | 0 |
-| 30 | Yeb | 30/30/30 | 10 | 4200 | 32 | 591 | 640 | 10 | 0.18 | 0 |
-| 31 | Tsathoggua | 30/30/30 | 10 | 4350 | 44 | 424 | 640 | 10 | 0.13 | 0 |
-| 32 | Nug | 30/30/30 | 10 | 4500 | 37 | 701 | 640 | 10 | 0.22 | 0 |
-| 33 | Bokrug | 30/30/30 | 10 | 4550 | 39 | 607 | 640 | 10 | 0.19 | 0 |
-| 34 | The Great Ones | 30/30/30 | 10 | 4650 | 35 | 675 | 640 | 10 | 0.21 | 0 |
-| 35 | Rhan-Tegoth | 30/30/30 | 10 | 5100 | 45 | 739 | 640 | 10 | 0.23 | 0 |
-| 36 | Ghatanothoa | 30/30/30 | 10 | 5800 | 80 | 488 | 640 | 10 | 0.15 | 0 |
-| 37 | Hastur | 30/30/30 | 10 | 7700 | 63 | 767 | 640 | 10 | 0.24 | 0 |
-| 38 | Zkauba the Wizard | 30/30/30 | 10 | 4150 | 43 | 567 | 640 | 10 | 0.18 | 0 |
-| 39 | The Thing Beyond Erich Zann's Window | 30/30/30 | 10 | 5000 | 37 | 780 | 640 | 10 | 0.24 | 0 |
-| 40 | The Daemon Pipers | 30/30/30 | 10 | 3900 | 31 | 597 | 640 | 10 | 0.19 | 0 |
-| 41 | The Other Gods | 30/30/30 | 10 | 4600 | 36 | 528 | 640 | 10 | 0.16 | 0 |
-| 42 | Nyarlathotep | 30/30/30 | 10 | 5150 | 60 | 325 | 640 | 10 | 0.10 | 0 |
-| 43 | The Ancient Ones | 30/30/30 | 10 | 5750 | 52 | 922 | 640 | 10 | 0.29 | 0 |
-| 44 | Yog-Sothoth | 30/30/30 | 10 | 6100 | 80 | 544 | 640 | 10 | 0.17 | 0 |
-| 45 | 'Umr at-Tawil | 30/30/30 | 10 | 6350 | 94 | 941 | 640 | 10 | 0.29 | 0 |
-| 46 | Shub-Niggurath | 30/30/30 | 10 | 7650 | 107 | 667 | 640 | 10 | 0.21 | 0 |
-| 47 | Azathoth | 30/30/30 | 10 | 15075 | 168 | 1446 | 640 | 10 | 0.45 | 0 |
-
-## The opening
-
-The same bot against the horrors of the first hours (the hub about the first Elder Sign, and Arkham), at the standing a new
-player has there: only those two realms' lesser foes (60% of them, in step) and their own bosses before it have
-given Echoes and star-stones. Each may cost at most 1.5 lives; the Colour is capped at 1.3 lives.
-
-| # | Boss | Vig/End/Might | Cane + | Boss health | Seconds | Taken | Our health | Doses | Lives | Deaths |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Dr. Muñoz | 1/0/1 | 0 | 900 | 56 | 241 | 176 | 4 | 0.53 | 0 |
-| 2 | Charles le Sorcier | 3/1/3 | 1 | 950 | 57 | 287 | 208 | 4 | 0.53 | 0 |
-| 3 | The Outsider | 4/2/4 | 2 | 1150 | 40 | 256 | 224 | 4 | 0.44 | 0 |
-| 4 | Brown Jenkin | 5/2/4 | 2 | 600 | 43 | 194 | 240 | 4 | 0.31 | 0 |
-| 5 | Ephraim Waite | 5/2/5 | 3 | 1050 | 40 | 191 | 240 | 5 | 0.26 | 0 |
-| 6 | The Colour Out of Space | 6/3/5 | 3 | 1300 | 106 | 606 | 256 | 5 | 0.79 | 0 |
-| 7 | The Hound | 7/3/6 | 4 | 1450 | 43 | 260 | 272 | 5 | 0.32 | 0 |
-| 8 | Keziah Mason | 7/3/7 | 4 | 1600 | 37 | 343 | 272 | 5 | 0.42 | 0 |
-| 9 | The Unnamable | 8/3/7 | 4 | 2000 | 58 | 471 | 288 | 6 | 0.48 | 0 |
-| 10 | The Black Man | 8/4/7 | 5 | 2500 | 106 | 735 | 288 | 6 | 0.75 | 0 |
+| # | Boss | Band | Health | Masher | Learner | Adept |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Dr. Muñoz | first | 1190 | 0% · 34 s · 1.71 | 100% · 84 s · 0.69 | 100% · 104 s · 0.33 |
+| 2 | Charles le Sorcier | first | 2000 | 0% · 57 s · 1.72 | 92% · 114 s · 0.86 | 100% · 107 s · 0.43 |
+| 3 | The Outsider | first | 2150 | 0% · 46 s · 1.43 | 100% · 85 s · 0.71 | 100% · 104 s · 0.22 |
+| 4 | Ephraim Waite | first | 2800 | 25% · 80 s · 0.99 | 58% · 102 s · 0.88 | 100% · 114 s · 0.58 |
+| 5 | The Colour Out of Space | first | 1300 | 0% · 72 s · 1.61 | 92% · 109 s · 0.76 | 100% · 115 s · 0.53 |
+| 6 | The Hound | first | 1970 | 0% · 36 s · 1.22 | 58% · 67 s · 0.84 | 92% · 94 s · 0.26 |
+| 7 | Keziah Mason and Brown Jenkin | first | 2430 | 0% · 38 s · 1.40 | 83% · 83 s · 0.62 | 100% · 104 s · 0.13 |
+| 8 | The Unnamable | first | 3750 | 0% · 34 s · 2.33 | 58% · 106 s · 0.85 | 100% · 105 s · 0.28 |
+| 9 | The Black Man | first | 3600 | 0% · 45 s · 1.67 | 92% · 103 s · 0.63 | 100% · 103 s · 0.15 |
+| 10 | The Haunter of the Dark | first | 4450 | 0% · 45 s · 2.12 | 75% · 137 s · 0.78 | 100% · 126 s · 0.22 |
+| 11 | The Gorgon of Medusa's Coil | first | 3350 | 0% · 30 s · 1.58 | 58% · 93 s · 0.81 | 92% · 107 s · 0.25 |
+| 12 | The Terrible Old Man | first | 2900 | 0% · 46 s · 1.20 | 67% · 85 s · 0.90 | 100% · 100 s · 0.30 |
+| 13 | Simon Orne | middle | 3100 | 0% · 48 s · 1.19 | 83% · 100 s · 0.88 | 100% · 120 s · 0.27 |
+| 14 | Edward Hutchinson | middle | 4300 | 0% · 33 s · 2.43 | 75% · 123 s · 0.90 | 100% · 123 s · 0.29 |
+| 15 | Lilith | middle | 3000 | 8% · 60 s · 1.21 | 75% · 102 s · 0.88 | 100% · 124 s · 0.34 |
+| 16 | The Shunned House Entity | middle | 5050 | 0% · 52 s · 1.50 | 83% · 118 s · 0.73 | 100% · 124 s · 0.47 |
+| 17 | Joseph Curwen | middle | 7250 | 0% · 68 s · 1.92 | 75% · 179 s · 0.88 | 100% · 158 s · 0.31 |
+| 18 | Wilbur Whateley | middle | 3150 | 25% · 54 s · 1.22 | 92% · 107 s · 0.63 | 100% · 158 s · 0.30 |
+| 19 | The Dunwich Horror | middle | 5700 | 25% · 81 s · 1.24 | 50% · 116 s · 1.05 | 100% · 128 s · 0.29 |
+| 20 | The Whisperer in Akeley's Chair | middle | 5600 | 0% · 72 s · 1.25 | 58% · 125 s · 0.86 | 100% · 113 s · 0.34 |
+| 21 | The Horror at Martin's Beach | middle | 7250 | 0% · 80 s · 1.65 | 75% · 182 s · 0.74 | 100% · 150 s · 0.15 |
+| 22 | Father Dagon and Mother Hydra | middle | 4700 | 25% · 91 s · 1.12 | 33% · 154 s · 1.05 | 92% · 165 s · 0.35 |
+| 23 | Hypnos | middle | 6050 | 8% · 90 s · 1.27 | 58% · 127 s · 0.92 | 92% · 126 s · 0.20 |
+| 24 | The Colossus Beneath the Pyramids | middle | 5900 | 0% · 76 s · 1.33 | 75% · 124 s · 0.89 | 100% · 120 s · 0.20 |
+| 25 | High Priest Not to Be Described | middle | 6600 | 0% · 81 s · 1.20 | 75% · 118 s · 0.84 | 100% · 122 s · 0.18 |
+| 26 | Cthulhu | deep | 6950 | 25% · 129 s · 1.44 | 58% · 207 s · 1.09 | 100% · 195 s · 0.54 |
+| 27 | Yig | deep | 6350 | 0% · 69 s · 1.31 | 100% · 130 s · 0.82 | 100% · 147 s · 0.38 |
+| 28 | Yeb | deep | 7400 | 0% · 64 s · 1.61 | 75% · 153 s · 0.88 | 100% · 151 s · 0.25 |
+| 29 | Tsathoggua | deep | 5450 | 0% · 69 s · 1.17 | 67% · 137 s · 0.94 | 100% · 136 s · 0.52 |
+| 30 | Nug | deep | 7150 | 0% · 80 s · 1.28 | 92% · 136 s · 0.72 | 100% · 151 s · 0.16 |
+| 31 | Bokrug | deep | 7600 | 0% · 89 s · 1.28 | 100% · 149 s · 0.80 | 100% · 154 s · 0.20 |
+| 32 | The Great Ones | deep | 7700 | 0% · 83 s · 1.32 | 100% · 143 s · 0.77 | 100% · 157 s · 0.15 |
+| 33 | Rhan-Tegoth | deep | 6400 | 0% · 49 s · 1.63 | 83% · 125 s · 0.86 | 100% · 152 s · 0.25 |
+| 34 | Ghatanothoa | deep | 9800 | 0% · 126 s · 1.30 | 75% · 187 s · 0.84 | 100% · 162 s · 0.26 |
+| 35 | Hastur | deep | 8200 | 17% · 140 s · 1.07 | 50% · 153 s · 0.90 | 100% · 155 s · 0.23 |
+| 36 | Zkauba the Wizard | last | 7700 | 0% · 110 s · 1.23 | 83% · 189 s · 0.85 | 100% · 175 s · 0.22 |
+| 37 | The Thing Beyond Erich Zann's Window | last | 7450 | 0% · 102 s · 1.20 | 42% · 171 s · 0.93 | 100% · 154 s · 0.31 |
+| 38 | The Daemon Pipers | last | 6400 | 8% · 86 s · 1.14 | 42% · 137 s · 0.85 | 100% · 150 s · 0.45 |
+| 39 | The Other Gods | last | 7750 | 0% · 87 s · 1.24 | 33% · 148 s · 0.97 | 100% · 163 s · 0.29 |
+| 40 | Nyarlathotep | last | 6000 | 0% · 32 s · 2.86 | 75% · 185 s · 0.88 | 100% · 158 s · 0.24 |
+| 41 | The Ancient Ones | last | 9450 | 0% · 86 s · 1.59 | 67% · 186 s · 0.88 | 100% · 160 s · 0.22 |
+| 42 | Yog-Sothoth | last | 5250 | 8% · 124 s · 1.17 | 75% · 223 s · 0.89 | 100% · 159 s · 0.24 |
+| 43 | 'Umr at-Tawil | last | 10150 | 8% · 157 s · 1.47 | 67% · 192 s · 0.82 | 100% · 143 s · 0.28 |
+| 44 | Shub-Niggurath | last | 10500 | 0% · 126 s · 1.29 | 83% · 198 s · 0.82 | 100% · 160 s · 0.32 |
+| 45 | Azathoth | last | 13350 | 0% · 159 s · 1.19 | 42% · 247 s · 0.97 | 100% · 282 s · 0.34 |
+| 46 | Elder Shoggoth | middle | 6000 | 0% · 60 s · 1.42 | 83% · 114 s · 0.83 | 100% · 121 s · 0.24 |
+| 47 | Polyp Swarm | middle | 5150 | 17% · 88 s · 1.16 | 92% · 106 s · 0.72 | 100% · 116 s · 0.38 |
