@@ -55,6 +55,7 @@ export const SHEET = {
   stir: 0.45, // its small waves against the open sea's
   phase: 0.3, // how often a second the current's picture begins again (two of them, crossfaded)
   murk: 2.6, // how quickly it hides its bed, by the metre
+  drift: [0.12, 0.4] as readonly [number, number], // how fast the light in it goes along, in its own patches (4.3 m) a second: in still water, and more by the m/s of its current
   mirror: 24, // metres from its edge the eye may be for the world to be mirrored in it
   rush: 1.1, // the foam a current draws out along it, by the m/s
 } as const;

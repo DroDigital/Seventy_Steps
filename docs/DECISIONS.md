@@ -7600,6 +7600,16 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
   the Alert's puffs of smoke; the flutter of the investigator's coat (`coatCloth.ts`) and the drift of light in a lit pool that runs, near its bank (`shaders/waterSheet.ts`), which were found by reading, not by eye.
 - `tests/paceWebGL.test.ts` films the four at 1 s, 15 min and an hour, and fails on the code as it was. No dependency and no asset was added.
 
+## 2026-12-25, the light in a running pool, and the coat looked at (asked: "yes", to seeing whether the two left above show, and mending them if so)
+
+- **A lit pool that runs did show it, and badly.** Its light was carried along by the time at each point's own pace, and the current is slack at the bank (over 2 m): so the light was sheared by the time, and a quarter of an
+  hour into a game Nug and Yeb's channels of slime, all bank from side to side, were drawn in lines one pixel thick (a pixel's green from the next row's: 0.6 at first, 22.7 at 15 min, 28.5 at an hour; now under 0.6 at
+  any). Martin's Beach's and Cthulhu's pools had it along their banks.
+- **The light goes along in one piece** (`uDrift`, `SheetLook.flow`, `SHEET.drift`), at the pace it had in the middle of the pool. The waves and the foam were never at fault: they are begun again every few seconds, in two pictures.
+- **The coat does not show it, and is left as it was.** Carried along with still legs at a sprint, its hem flutters 3 mm to a beat of 3.25 a second at first; a minute into a game the beat is gone and 2 mm of
+  shaking are left. His stride swings the same hem 70 to 140 mm. Nobody will see it; one beat for all the cloth, added up in `stepCoat`, would mend it.
+- `tests/paceWebGL.test.ts` holds the channel's light to being whole at 15 min and an hour, and fails on the code as it was.
+
 ## 2026-12-25: The wings heard on the flaps that are seen (asked for)
 
 - Asked: "are the wing sounds synced with the actual visible flaps of the wings?" They were not: the Mi-Go's and the winged hybrid's wings were in their body loops, which follow no motion.

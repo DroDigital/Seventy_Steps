@@ -47,6 +47,7 @@ uniform float uTime;
 uniform float uWet;
 uniform vec3 uFoam; // the colour of its foam
 uniform float uGlow; // how much light it gives of itself
+uniform vec2 uDrift; // how fast that light goes along in it: one way and one pace for all of the sheet, though its current is slack at the bank (a pace of each point's own, by the time, sheared it into lines)
 uniform float uOpen; // 1 under the sky, 0 under a roof: the moon and the rain reach it or do not
 uniform float uCover; // the most it hides of what lies under it (a flood is seen through, or it would hide the marks on the ground)
 varying vec3 vWorld;
@@ -105,7 +106,7 @@ void main() {
 
   // What it is of itself: its tint by what falls on it, darker as it deepens, and a slow light turning in it where it has one.
   float slope = 0.5 + 0.5 * dot(n, normalize(uLightDir));
-  float veil = vnoise(p * 0.23 - way * uTime * (0.12 + pace * 0.4)) * 0.65 + vnoise(p * 0.61 + vec2(uTime * 0.17, -uTime * 0.11)) * 0.35;
+  float veil = vnoise(p * 0.23 - uDrift * uTime) * 0.65 + vnoise(p * 0.61 + vec2(uTime * 0.17, -uTime * 0.11)) * 0.35;
   vec3 body = vTint * (uAmbient * 1.5 + uLightColor * (0.15 + 0.75 * slope) * mix(0.3, 1.0, uOpen) + 0.05) * mix(1.25, 0.6, smoothstep(0.0, 0.9, depth));
   body += vTint * uGlow * smoothstep(0.32, 0.8, veil) * (0.55 + 0.45 * smoothstep(0.0, 0.5, depth));
 
