@@ -6,6 +6,7 @@
  */
 
 import { SWARM } from '../../data/swarmTuning';
+import type { Posed } from './bodyPoints';
 import { SKIN_HEADER } from '../shaders/skin';
 import type { ModelBatch } from './modelBatch';
 import type { CreatureModel } from './modelFormat';
@@ -13,17 +14,25 @@ import { createModelPlayer, type ModelPlayer, type PlayInput } from './modelPlay
 import { capsulesNow } from './modelParts';
 import { boneMatrices, createChains, skinTexels, type ChainState, type PoseScratch } from './modelPose';
 import { layContacts } from './modelSteps';
-import { createSwarm, stepSwarm, type SwarmBlow, type SwarmInput, type SwarmSpec, type SwarmState } from './modelSwarm';
+import { createSwarm, leadersOf, stepSwarm, type SwarmBlow, type SwarmInput, type SwarmSpec, type SwarmState } from './modelSwarm';
 
-export interface SwarmBody { swarm: SwarmState; players: ModelPlayer[]; chains: ChainState[]; stepAt: number; turn: number }
+export interface SwarmBody {
+  swarm: SwarmState; players: ModelPlayer[]; chains: ChainState[]; stepAt: number; turn: number;
+  biters: ReadonlyMap<number, Float32Array>; // the members that bite, the first of them first, each with its bones' matrices as last drawn...
+  posed: Posed; // ...which are the swarm's own body to whatever is drawn from one (bodyPoints.ts)
+}
 
 export function createSwarmBody(model: CreatureModel, spec: SwarmSpec, x: number, z: number, yaw: number, seed: number): SwarmBody {
   const n = Math.min(spec.count, spec.slots.length);
+  const biters = new Map(leadersOf(spec).map((i) => [i, new Float32Array(model.bones.length * 12)] as const));
+  const [mats, ...pack] = biters.values();
   return {
     swarm: createSwarm(spec, x, z, yaw),
     players: Array.from({ length: n }, () => createModelPlayer(model)),
     chains: Array.from({ length: n }, (_, i) => createChains(model, (seed + spec.slots[i][3]) % 1)),
     stepAt: -Infinity, turn: 0,
+    biters,
+    posed: { model, mats, pack, scale: SWARM.size },
   };
 }
 
@@ -62,6 +71,8 @@ export function drawSwarm(sb: SwarmBody, model: CreatureModel, spec: SwarmSpec, 
     out.fill(0, o + 16, o + SKIN_HEADER * 4); // nothing is cut from a member, and it carries no wound (data/gore.ts: a swarm's is 'none')
     boneMatrices(model, pose, place, d.scratch, d.mats, 0, sb.chains[i], d.dt, d.time);
     skinTexels(model, d.scratch, place, out, o + SKIN_HEADER * 4);
+    sb.biters.get(i)?.set(d.mats.subarray(0, model.bones.length * 12));
+    sb.posed.scale = place.scale;
     if (m.dead < 0) d.eyes?.(m.x, m.z, place.scale);
     if (d.volumes) caps.push(capsulesNow(model, d.mats, place.scale));
     if (stepping && i === sb.turn % sb.swarm.members.length && p.kind === 'carried' && heard.length) {

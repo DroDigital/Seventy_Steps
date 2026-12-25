@@ -8,7 +8,7 @@ export const ES_DEATHS: StoryTable = {
     "It comes down where it stands. The weight lands late: roll to the side as it does.": "Cae donde está. El peso llega tarde: rueda a un lado cuando cae.",
     "It crosses the ground in a breath. Roll as it leaves the ground, and be behind it.": "Cruza el terreno en un suspiro. Rueda cuando se despega del suelo, y ponte detrás de él.",
     "It runs in a line and cannot turn. Step aside at the last, not before.": "Corre en línea recta y no puede girar. Apártate en el último momento, no antes.",
-    "A crimson flare is a grab, and no guard stops it. Roll away the moment it shows.": "Un destello carmesí es un agarre, y ninguna guardia lo detiene. Rueda lejos en cuanto aparezca.",
+    "No guard stops a grab. Roll away the moment it reaches out to take you.": "Ninguna guardia detiene un agarre. Rueda lejos en cuanto se estire para atraparte.",
     "A grab that a guard can hold. Give it the guard, or roll before its hands close.": "Un agarre que una guardia puede contener. Ponle la guardia, o rueda antes de que se cierren sus manos.",
     "Quick, and close. Block it, or stand a pace further off than it likes.": "Rápido, y de cerca. Bloquéalo, o quédate un paso más lejos de lo que le gusta.",
     "The tentacles sweep all round at once. Roll through them, or be out of their reach.": "Los tentáculos barren todo alrededor a la vez. Rueda a través de ellos, o quédate fuera de su alcance.",

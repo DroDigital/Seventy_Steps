@@ -14,7 +14,7 @@ import { isAbsent, type Game } from '../systems/components';
 import { targetOf } from '../systems/specials';
 import { creatureOf } from '../systems/creatures';
 import { aoeLook } from './aoeLook';
-import { attackLook, isQuiet } from './attackLook';
+import { attackLook } from './attackLook';
 import { CLOUDS, matterLook } from './matterLook';
 import type { Decals } from './decals';
 import type { GroundFx } from './groundFx';
@@ -39,7 +39,7 @@ export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Tel
     return { x, y: g.world.ground(x, z), z };
   };
 
-  /** What an ordinary creature's move warns of at this frame, and the front of its dread as it runs out. */
+  /** What the move of a creature with no fight of its own warns of at this frame, and the front of its dread as it runs out: an ordinary one, one of a horror's kind met on the road, a horror called up as a servant. */
   function foe(id: Entity, def: MoveDef, frame: number, alpha: number): void {
     const warnings = foeWarningsOf(def);
     if (!warnings.length) return;
@@ -88,7 +88,7 @@ export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Tel
       }
       for (const [id, a] of c.actor) {
         const def = moveDef(a);
-        if (def && !c.fight.has(id) && c.combatant.get(id)?.faction === 'enemy' && !isAbsent(g, id) && !c.dead.has(id) && isQuiet(g, id)) foe(id, def, a.frame + alpha, alpha);
+        if (def && !c.fight.has(id) && c.combatant.get(id)?.faction === 'enemy' && !isAbsent(g, id) && !c.dead.has(id)) foe(id, def, a.frame + alpha, alpha);
       }
       for (const [e, mk] of c.mark) {
         const p = c.transform.get(e)?.pos;

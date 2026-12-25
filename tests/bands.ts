@@ -35,6 +35,15 @@ export const OWN: Readonly<Record<string, typeof WHOLE>> = {
     cap: { ...EACH.cap, learner: { won: [0.08, 1] }, adept: { won: [0.8, 1], seconds: [120, 380] } },
   },
 };
+/**
+ * The later journeys: the same horrors, hardier and heavier, for one who has beaten them once. On the next journey they are to be won as the first
+ * time by one who knows them, and on the seventh, which is meant to be steep, still to be won by one who has everything; by one who never dodges, on neither.
+ */
+export const LATER = {
+  ng1: { masher: { whole: [0, 0.06], each: [0, 0.25] }, adept: { whole: [0.8, 1], each: [0.25, 1] } },
+  ng7cap: { adept: { whole: [0.6, 1], each: [0.08, 1] } },
+} as const satisfies Readonly<Record<string, Readonly<Partial<Record<PersonaId, { whole: readonly [number, number]; each: readonly [number, number] }>>>>>;
+
 /** What the horror `id` alone is held to. */
 export const bandsFor = (id: string): typeof WHOLE => OWN[id] ?? EACH;
 
@@ -55,7 +64,7 @@ export const COMMON_EACH: typeof COMMON = {
 /** What a whole fight costs in bars of health: those of one who falls stand for the share of it they lasted. */
 export const barsOf = (r: Pick<Tally, 'bar' | 'foe' | 'wins'>): number => r.bar / Math.max(0.1, 1 - r.foe * (1 - r.wins));
 
-const outside = (x: number, [least, most]: readonly [number, number]): boolean => x < least - 1e-9 || x > most + 1e-9;
+export const outside = (x: number, [least, most]: readonly [number, number]): boolean => x < least - 1e-9 || x > most + 1e-9;
 const percent = (x: number): string => `${Math.round(x * 100)}%`;
 
 /** What of `r` is outside `bands`, in words; nothing where it holds. */

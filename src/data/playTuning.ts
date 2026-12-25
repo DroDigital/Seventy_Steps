@@ -155,14 +155,8 @@ export type LevelId = keyof typeof LEVELS;
  */
 export const MEASURE = { health: 0.08, force: 0.06, breath: 0.06, dose: 0.35 };
 
-/** Boss damage per level bought at a horror's standing (data/bossStanding.ts) or a later journey's reference; never the investigator's own levels (2026-11-29). */
+/** Boss damage per level bought at a horror's standing (data/bossStanding.ts); never the investigator's own levels (2026-11-29). */
 export const BOSS_LEVEL_SCALING = { damage: 0.003 };
-
-/**
- * Later journeys only (2026-11-29: the first journey's horrors no longer grow to meet the investigator): the share of the fixed
- * reference's health past a horror's standing that its blows take up (`journeyBossDamage`).
- */
-export const BOSS_OVERMATCH = { share: 0.55 }; // (2026-11-01: 0.45 to 0.55; 2026-11-29: read only for later journeys' fixed reference, and the health share gone with the first journey's growth)
 
 /**
  * Echoes an attribute's next level costs: base + step·k + curve·k², k being the levels of that attribute bought so far.

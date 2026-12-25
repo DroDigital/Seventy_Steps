@@ -30,7 +30,7 @@ export function ofChange(f: Pick<Fight, 'phasedAt' | 'stood' | 'frames'>, clip: 
 export function createBossPhaseFx(g: Game, cues: BodyCues): BossPhaseFx {
   const c = g.ecs.c;
   const marked = markReader();
-  const changes = new Map<Entity, { phase: number; owner: string; act: ActCues<PhaseCue> }>();
+  const changes = new Map<Entity, { phase: number; since: number; owner: string; act: ActCues<PhaseCue> }>(); // (`since`: the frame of its fight the phase began on)
   let now = 0; // the render second
 
   /** The change of phase body `id` is in now, if it is in one, and how far into it that is. */
@@ -41,9 +41,9 @@ export function createBossPhaseFx(g: Game, cues: BodyCues): BossPhaseFx {
     const all = owner && PHASE_FX[owner];
     if (!owner || !all || !hasBody(id)) return undefined;
     let change = changes.get(id);
-    if (!change || change.phase !== fight.phase) {
+    if (!change || change.phase !== fight.phase || change.since !== fight.phasedAt) { // (a fight begun anew comes to the same phase at another frame)
       const its = all.filter((q) => (q.into ?? 1) === fight.phase);
-      changes.set(id, (change = { phase: fight.phase, owner, act: new ActCues(its, (cue) => cues.begin(id, cue, now)) }));
+      changes.set(id, (change = { phase: fight.phase, since: fight.phasedAt, owner, act: new ActCues(its, (cue) => cues.begin(id, cue, now)) }));
     }
     const from = fight.stood?.frames === fight.phasedAt ? fight.phasedAt : actBegins(fight); // (a change of body is its opening move's; any other begins once such a move is over)
     return { owner, act: change.act, frame: fight.frames - from };
@@ -60,7 +60,7 @@ export function createBossPhaseFx(g: Game, cues: BodyCues): BossPhaseFx {
         const at = changing(id);
         if (at) at.act.at(at.frame);
       }
-      for (const id of changes.keys()) if (!c.fight.has(id)) changes.delete(id);
+      for (const id of changes.keys()) if (!c.fight.get(id)?.phase) changes.delete(id); // (its fight is over, or back to before it began: its cues are to be told again)
     },
   };
 }

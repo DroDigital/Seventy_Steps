@@ -3,6 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import type { V3 } from '../src/core/geom';
 import type { MoveDef } from '../src/data/moves';
+import { TIPS } from '../src/data/deathLines';
+import { LANGS } from '../src/data/lang';
 import { ENTITIES } from '../src/data/registry';
 import { CLOSE, closed, litOf, WARN, warningsOf } from '../src/data/warnings';
 import { lookOf } from '../src/render/attackLook';
@@ -34,6 +36,22 @@ describe('the warnings a blow keeps', () => {
   it('leave Father Dagon only his voice', () => {
     const warned = Object.entries(blowsOf('father_dagon')).filter(([, def]) => warningsOf(def).length);
     expect(warned.map(([name, def]) => [name, warningsOf(def).map((w) => w.kind)])).toEqual([['dagon_bellow', ['mind']]]);
+  });
+});
+
+describe('what a player is told of the warnings', () => {
+  const gone = /crimson|flare|purpur|aufblitz|carmes|destello|cramoisi|éclat/i; // (a grab's flare, drawn until the effects were reworked: docs/FX_FIDELITY.md)
+  it('is what is drawn: no flare before a grab, in any language', () => {
+    for (const { id, table } of LANGS) expect((table as Record<string, string>)['hint.grab'], id).not.toMatch(gone);
+    expect(TIPS.grab).not.toMatch(gone);
+  });
+  it('sends them to the horror\'s body first, and to the ground for what a body cannot show', () => {
+    const words: Record<string, readonly [body: RegExp, ground: RegExp]> = { en: [/body/, /ground/], de: [/Körper/, /Boden/], fr: [/corps/, /sol/], es: [/cuerpo/, /suelo/] };
+    for (const { id, table } of LANGS) {
+      const line = (table as Record<string, string>)['hint.boss'];
+      expect(line.search(words[id][0]), id).toBeGreaterThanOrEqual(0);
+      expect(line.search(words[id][1]), id).toBeGreaterThan(line.search(words[id][0]));
+    }
   });
 });
 
