@@ -16,7 +16,8 @@ import { markCell, type ParticleShape } from './particles';
 /** Where and how large a mark is laid. */
 export interface Blot {
   at: V3; // its heart
-  dir: { x: number; z: number }; // the way the blow runs, a unit vector over the ground
+  dir: { x: number; z: number }; // the way the blow runs, a unit vector over the ground...
+  rise?: number; // ...and up, where it is known (then the three together are the unit vector: a claw that comes down is drawn coming down)
   size: number; // metres: how long it is at full
   alpha?: number; // the share of its brightness it keeps (a tell's is half)
   parts?: number; // the most particles it may spend (it spends fewer if that is all it has)
@@ -52,6 +53,7 @@ function laying<K extends Mark>(pen: Pen, mark: K, blow: FoeBlow, b: Blot, beat:
   const T = FOE_FX.tempo[blow.tempo];
   const M = FOE_FX.marks[mark];
   const [dx, dz] = [b.dir.x, b.dir.z];
+  const flat = b.rise === undefined ? 1 : Math.hypot(dx, dz) || 1; // (its side lies level, however steeply it goes)
   const alpha = Math.min(1, (b.alpha ?? 1) * M.alpha * T.alpha * (beat ? 0.65 : 1));
   const L = b.size * (beat ? 0.85 : 1);
   const lay = (q: Q): void => {
@@ -60,9 +62,9 @@ function laying<K extends Mark>(pen: Pen, mark: K, blow: FoeBlow, b: Blot, beat:
       const sp = q.speed ?? M.speed;
       const jitter = (): number => (pen.rng() * 2 - 1);
       pen.put({
-        at: { x: b.at.x + dx * (q.fwd ?? 0) - dz * (q.side ?? 0), y: b.at.y + (q.up ?? 0), z: b.at.z + dz * (q.fwd ?? 0) + dx * (q.side ?? 0) },
+        at: { x: b.at.x + dx * (q.fwd ?? 0) - (dz / flat) * (q.side ?? 0), y: b.at.y + (q.up ?? 0), z: b.at.z + dz * (q.fwd ?? 0) + (dx / flat) * (q.side ?? 0) },
         v: aligned
-          ? { x: dx * sp, y: q.vy ?? T.sink * 0.5, z: dz * sp } // (no drag, no gravity: the shader lies it along this flight)
+          ? { x: dx * sp, y: q.vy ?? T.sink * 0.5 + (b.rise ?? 0) * sp, z: dz * sp } // (no drag, no gravity: the shader lies it along this flight)
           : { x: T.wander * jitter(), y: q.vy ?? T.sink, z: T.wander * jitter() },
         life: M.life * T.life * (0.9 + 0.2 * pen.rng()), size: q.size, shape: q.shape, tone: toneOf(blow.hues, pen.rng), alpha: Math.min(1, alpha * (q.alpha ?? 1)),
         grow: (q.grow ?? 1) * T.grow, glow: true, spin: (q.spin ?? 0) + (T.spin ? jitter() * T.spin : 0), rot: q.rot ?? 0, hold: T.hold,

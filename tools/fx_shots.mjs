@@ -8,8 +8,8 @@
  *   node tools/fx_shots.mjs <out dir> <creature> --phase-change     its change of phase, a picture every 12 frames (--every n)
  *   options: --variant eldritch|boss   --phase 1 (its fight held in its second phase)   --realm dreamlands [--roof] (in that realm's colours)
  *            --flood (its floor under a horror's flood)   --gap 9 (metres to the investigator)   --only play|side
- *            --frames 20,30,40 (these frames of the move instead)   --zoom 1.6 (the pictures' own size, times 400 x 225)   --old (the effects as they were, for a horror brought over: data/fxReworked.ts)
- *            --url http://127.0.0.1:5173   --side 24 (metres from it the side view stands)
+ *            --frames 20,30,40 (these frames of the move instead)   --around -2,2,6 (or these, counted from the first it lands on)   --zoom 1.6 (the pictures' own size, times 400 x 225)   --old (the effects as they were, for a horror brought over: data/fxReworked.ts)
+ *            --url http://127.0.0.1:5173   --side 24 (metres from it the side view stands)   --turn 0.6 (radians the shoulder view is turned aside: a thing no taller than he is stands behind him)   --fov 38 (closer)
  *
  * It writes one <move>.png a blow (the investigator's view above, the side's below) and costs.json: the particles, marks and
  * lights alive at each moment. The world is stepped two ticks a drawn picture, so that what an effect sheds is shed as it is in play.
@@ -51,7 +51,12 @@ const about = await page.evaluate(async ({ creature, realm, roof, flood, phase }
     window.look.snap();
   }
   const id = [...c.model].find(([, m]) => m.startsWith(`creature:${creature}`))[0];
-  c.brain.delete(id); // it acts only as told
+  const mind = c.brain.get(id);
+  c.brain.delete(id); // it acts only as told...
+  if ((mind.hover ?? mind.def.params.hover) > 0) { // ...but a flyer's is still given to who asks for it by name: it is what holds it in the air
+    const get = c.brain.get.bind(c.brain);
+    c.brain.get = (e) => (e === id ? mind : get(e));
+  }
   c.health.get(id).hp = c.health.get(id).max = 1e9;
   c.health.get(g.player.id).hp = c.health.get(g.player.id).max = 1e9;
   window.fxlab.hold(true);
@@ -87,7 +92,7 @@ const big = Math.max(about.height, about.radius * 2);
 const SIDE = Number(flag('--side', String(Math.max(5, big * 1.9))));
 
 /** Sets the two before one another, the lens at `view`, and the blow begun. */
-const begin = (name, view, gap) => page.evaluate(async ({ name, view, gap, side, height }) => {
+const begin = (name, view, gap) => page.evaluate(async ({ name, view, gap, side, height, turn, fov }) => {
   const g = window.game, c = g.ecs.c, s = window.__fx;
   const act = c.actor.get(s.id);
   window.fxlab.skip(12); // (what the last blow left is let go of, undrawn)
@@ -102,12 +107,12 @@ const begin = (name, view, gap) => page.evaluate(async ({ name, view, gap, side,
   window.fxlab.target(s.name);
   window.fxlab.place({ dist: gap });
   window.fxlab.look(view === 'play'
-    ? { yaw: 0.16, dist: gap + 3.6, up: 2.3, aim: Math.min(height * 0.42, 1.1 + gap * 0.28), fov: 62 }
+    ? { yaw: turn, dist: gap + 3.6, up: 2.3, aim: Math.min(height * 0.42, 1.1 + gap * 0.28), fov }
     : { yaw: Math.PI * 0.36, dist: side, up: height * 0.42 + 1, aim: height * 0.36, fov: 50, mix: 0.25 });
   await s.step(1);
   if (name) window.fxlab.fire(name);
   await s.step(1);
-}, { name, view, gap, side: SIDE, height: about.height });
+}, { name, view, gap, side: SIDE, height: about.height, turn: Number(flag('--turn', '0.16')), fov: Number(flag('--fov', '62')) });
 
 /** Steps on to frame `f` of the move (or so many ticks from its start, once it is over), and takes the picture and the count. */
 const at = (f) => page.evaluate(async ({ f, zoom }) => {
@@ -180,6 +185,7 @@ if (args.includes('--phase-change')) {
   if (!d) { console.log(`no blow ${name}: ${Object.keys(about.moves).join(', ')}`); continue; }
   const live = liveOf(d);
   const frames = args.includes('--frames') ? flag('--frames', '').split(',').map(Number)
+    : args.includes('--around') ? flag('--around', '').split(',').map((f) => Math.max(1, live[0] + Number(f)))
     : [Math.max(4, live[0] - 48), live[0] - 20, live[0] - 6, live[0] + 1, live[1], live[1] + 30].map((f) => Math.max(1, f));
   const reach = d.hit ? d.hit.reach + (d.motion?.dir === 'facing' ? (d.motion.distance ?? 0) * 0.6 : 0) : 8;
   const gap = Number(flag('--gap', String(Math.min(14, Math.max(about.radius + 1.6, reach)))));

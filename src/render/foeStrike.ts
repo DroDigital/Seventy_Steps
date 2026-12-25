@@ -1,5 +1,7 @@
 /**
- * A creature's blow at close quarters, drawn quietly (round 90, render only; data/foeTuning.ts `FOE_FX`, the vocabulary `blowKit.ts`):
+ * A creature's blow at close quarters, drawn quietly (round 90, render only; data/foeTuning.ts `FOE_FX`, the vocabulary `blowKit.ts`). Since
+ * 2026-12-25 this is for a body drawn as its picture (`?models=off`), which has no hand to follow: one drawn as its model draws its blow from
+ * the limb itself (render/foeBody.ts), and only its wound here:
  *   a slam or a ring lays a thin ripple on the ground and its creature's mark where it falls;
  *   a sweep lays that mark along its tip as it goes round: a stroke (a rake, crescent, lash or dash) in a few pieces, any other mark stamped once, midway;
  *   a bite, a grab, a thrust stamps it at its tip; a lunge or a charge leaves a faint smear behind it;
@@ -21,13 +23,16 @@ import type { Mark } from '../data/foeBlows';
 const DEG = Math.PI / 180;
 const STROKES: ReadonlySet<Mark> = new Set<Mark>(['rake', 'crescent', 'lash', 'dash']); // laid piece by piece along a sweep
 
+/** Whether a mark is a stroke, laid along the way a blow goes, and not a thing stamped where it falls. */
+export const isStroke = (mark: Mark): boolean => STROKES.has(mark);
+
 const span = (h: NonNullable<MoveDef['hit']>): number => Math.abs(h.arc[0] - h.arc[1]);
 
 export interface Strikes {
   /** The blow's hit window has opened at `at`, facing `yaw`. */
   swung(id: Entity, def: MoveDef, at: V3, yaw: number): void;
-  /** The blow of `attacker` has landed on `target`. */
-  wound(attacker: Entity, target: Entity, damage: number): void;
+  /** The blow of `attacker` has landed on `target`; `from`: the attacker is drawn from its own body; its `way`, how the limb that struck goes, a unit vector, where it is known. */
+  wound(attacker: Entity, target: Entity, damage: number, from?: { way?: V3 }): void;
   /** The glint before a slow, heavy blow: `p` is where the creature stands on the ground. */
   tell(id: Entity, def: MoveDef, p: V3, yaw: number): void;
   /** While the blow is active: the next stroke along a sweep, if it is due. */
@@ -63,23 +68,26 @@ export function createStrikes(c: FoeCtx): Strikes {
       if (n) kit.specks(s.blow, { x: heart.x, y: floor + 0.15, z: heart.z }, n, slam ? undefined : dir);
     },
 
-    wound(attacker, target, damage) {
+    wound(attacker, target, damage, from) {
       const s = c.style(attacker);
       const wp = s && woundPoint(g, target, attacker, 0.25);
       if (!s || !wp) return;
       const W = FOE_FX.wound;
+      const { way } = from ?? {};
+      const lies = from && s.blow.mark === 'ripple'; // (a ring on the ground: its body lays that where it strikes the ground, not about the feet of who it meets)
       const want = c.ask(attacker, 'mark', W.marks);
-      const dir = { x: wp.dx, z: wp.dz };
+      const dir = way ?? { x: wp.dx, z: wp.dz };
+      const rise = way && { rise: way.y };
       const floor = groundAt(wp.at);
       if (want) {
         const accent = s.blow.accent;
         const main = accent && want > 1 ? want - 1 : want;
         const size = s.scale * W.size * (0.8 + 0.4 * Math.min(1, damage / W.heavy));
-        kit.mark(s.blow, s.blow.mark, { at: wp.at, dir, size, parts: main, who: s.who, floor });
-        if (accent && want > main) kit.mark(s.blow, accent, { at: wp.at, dir, size: size * 0.7, parts: want - main, who: s.who, floor });
+        if (!lies) kit.mark(s.blow, s.blow.mark, { at: wp.at, dir, ...rise, size, parts: main, who: s.who, floor });
+        if (accent && want > main) kit.mark(s.blow, accent, { at: wp.at, dir, ...rise, size: size * 0.7, parts: want - main, who: s.who, floor });
       }
-      const n = c.ask(attacker, 'speck', Math.min(W.specks, 1 + Math.floor(damage / W.perDamage)));
-      if (n) kit.specks(s.blow, wp.at, n, { x: -dir.x, z: -dir.z });
+      const n = c.ask(attacker, 'speck', lies ? W.specks : Math.min(W.specks, 1 + Math.floor(damage / W.perDamage)));
+      if (n) kit.specks(s.blow, wp.at, n, way ? dir : { x: -dir.x, z: -dir.z }); // (on along the blow, where its way is known)
     },
 
     tell(id, def, p, yaw) {

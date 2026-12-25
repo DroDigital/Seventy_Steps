@@ -457,7 +457,10 @@ New work adds its line here, not to CLAUDE.md.
   the crown where it comes down, the breach, the bow wave, the tide drawn back, the voice), `bossPhaseFx.ts` (its change of phase),
   `bodyTrails.ts` (the sheets a limb draws, one mesh), `fxSheets.ts` (crowns, walls and foam, one instanced mesh), `waterForms.ts` (what
   water does where a body meets it), `keptWarnings.ts` (the warnings that stay, drawn), `shaders/fxMatter.ts` (their light, fog and
-  dither). Tests: `bodyFx.test.ts`, `warnings.test.ts`. Tool: `tools/fx_shots.mjs`.
+  dither). Tests: `bodyFx.test.ts`, `warnings.test.ts`. Tool: `tools/fx_shots.mjs`. The ordinary enemies (the same day): `src/data/foeTrails.ts`
+  (what each mark of `foeBlows.ts` is as a track behind the limb, and its numbers), `src/render/foeBody.ts` (their blows: track, mark, what
+  comes down; in `foeStrike.ts`'s place), `render/models/limbMotion.ts` (how fast a limb goes, from picture to picture: theirs and the
+  horrors'). Test: `foeBody.test.ts` (every blow of every one of them).
 - 2026-12-21, K’n-yan's twins at the Black Ziggurat (Phase 15d; `docs/creature_models/{nug,yeb}.md`): `tools/creatures/chain_tubes.py`
   (a creature's chains, each from its root's joints, dressed in a Tripo part by `tube_dress.py` and told apart from the body:
   `Dressed`), `chain_arc.py` (a chain reached to a point as one even bend: `arc`, `lay`); `tube_dress.py` `largest` and `root`

@@ -20,7 +20,7 @@ import { isAbsent, type Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
 import { LANDS } from './audio/impact';
 import { attackLook, isQuiet, isThemed, type AttackLook } from './attackLook';
-import { fromBody } from './fromBody';
+import { drawnFromBody, fromBody } from './fromBody';
 import { burst, ELEMENTS, flash, glow, impact, type Element } from './fxKit';
 import type { GroundFx } from './groundFx';
 import type { Particles } from './particles';
@@ -133,7 +133,7 @@ export function createMeleeFx(g: Game, fx: Particles, ground: GroundFx): MeleeFx
   g.events.on('Swung', ({ entity, at, yaw }) => {
     const a = c.actor.get(entity);
     const def = a && moveDef(a);
-    if (!def?.hit || !foe(entity) || isAbsent(g, entity) || fromBody(g, entity)) return; // (one whose blows are drawn from its body: bodyFx.ts)
+    if (!def?.hit || !foe(entity) || isAbsent(g, entity) || drawnFromBody(g, entity)) return; // (one whose blows, and their light, are drawn from its body: bodyFx.ts, foeBody.ts)
     const me = c.transform.get(g.player.id)?.pos;
     if (me && Math.hypot(at.x - me.x, at.z - me.z) > FAR) return;
     (isQuiet(g, entity) ? light : open)(entity, def, { x: at.x, y: g.world.ground(at.x, at.z), z: at.z }, yaw); // (a creature that is not a horror draws its own: foeFx.ts)

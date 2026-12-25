@@ -5,6 +5,8 @@ events and moves and never writes to it. The blows themselves (their windows, re
 The rework that redraws all of this from the bodies is under way: docs/FX_FIDELITY.md. The horrors it has brought over
 (`data/fxReworked.ts`; so far Father Dagon) are drawn by `render/bodyFx.ts`, `bossPhaseFx.ts` and `keptWarnings.ts`; for them the paths below named
 `meleeFx.ts`, the arcs, discs and lanes of `telegraphs.ts` and the burst of a change of phase stand aside. Their colours and signatures are the same.
+Every ordinary enemy is brought over (`render/foeBody.ts`): "Quiet blows" below still says what each one's mark, tempo, matter and hues are, and
+docs/FX_FIDELITY.md, "The ordinary enemies", how they are drawn from the body.
 
 ## The idea
 

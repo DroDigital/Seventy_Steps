@@ -23,6 +23,7 @@ import { fromBody } from './fromBody';
 import type { FxSheets } from './fxSheets';
 import { landReader } from './models/modelMarks';
 import type { BodyPoints } from './models/bodyPoints';
+import { moved, type LimbMotion } from './models/limbMotion';
 import type { Particles } from './particles';
 import { addRipple } from './seaRipples';
 import { rand, surfaceAt, waterTone, type WaterForms } from './waterForms';
@@ -32,8 +33,7 @@ export interface BodyFx {
   update(alpha: number, time: number): void;
 }
 
-interface Followed { tip: V3; base: V3; goes: V3; baseGoes: V3; time: number; gap: number; owed: number } // (`gap`: how far over the surface it was; `owed`: the share of a drop it has yet to let go)
-interface Blow { move: string; frame: number; limbs: Map<string, Followed>; done: Set<string>; x: number; z: number; time: number }
+interface Blow { move: string; frame: number; limbs: Map<string, LimbMotion>; owed: Map<string, number>; done: Set<string>; x: number; z: number; time: number } // (`owed`: the share of a drop each limb has yet to let go)
 
 const DEG = Math.PI / 180;
 const FAR = 90; // metres beyond which none of it is drawn
@@ -62,20 +62,14 @@ export function createBodyFx(g: Game, fx: Particles, points: BodyPoints, trails:
     const was = blow.limbs.get(name);
     const under = surfaceAt(g, tip.x, tip.z);
     const gap = tip.y - under.y;
-    const dt = was ? time - was.time : 0;
-    if (!was || dt > HITCH) {
-      blow.limbs.set(name, { tip, base, goes: { x: 0, y: 0, z: 0 }, baseGoes: { x: 0, y: 0, z: 0 }, time, gap, owed: 0 });
-      return;
-    }
-    if (dt < 1e-4) return;
-    const speedOf = (a: V3, b: V3, old: V3): V3 => ({ x: lerp(old.x, (b.x - a.x) / dt, 0.65), y: lerp(old.y, (b.y - a.y) / dt, 0.65), z: lerp(old.z, (b.z - a.z) / dt, 0.65) });
-    const goes = speedOf(was.tip, tip, was.goes);
-    const baseGoes = speedOf(was.base, base, was.baseGoes);
-    const speed = Math.hypot(goes.x, goes.y, goes.z);
+    const { now, dt } = moved(was, tip, base, gap, time);
+    blow.limbs.set(name, now);
+    if (!was || !dt) return;
+    const { goes, baseGoes, speed } = now;
     const k = clamp1((speed - TRAIL.least) / (TRAIL.full - TRAIL.least));
     const tone = waterTone(look);
     const [w0, w1] = def.hit!.window;
-    let owed = was.owed;
+    let owed = blow.owed.get(name) ?? 0;
     if (k > 0 && frame >= w0 - TRAIL.before && frame <= w1 + TRAIL.after) {
       const kept = (v: V3): V3 => ({ x: v.x * TRAIL.carry, y: v.y * TRAIL.carry, z: v.z * TRAIL.carry });
       trails.lay(`${id}:${name}`, {
@@ -102,7 +96,7 @@ export function createBodyFx(g: Game, fx: Particles, points: BodyPoints, trails:
     const down = (was.gap - gap) / dt;
     const its = frame >= w0 - CROWN.within[0] && frame <= w1 + CROWN.within[1];
     if (gap <= touch && was.gap > touch && down > (its ? CROWN.slow : CROWN.drop)) comesDown(tip.x, tip.z, height, clamp1(0.35 + speed / 26), look, time);
-    blow.limbs.set(name, { tip, base, goes, baseGoes, time, gap, owed });
+    blow.owed.set(name, owed);
   }
 
   /** A body driving forward through the water: the wave at its breast. */
@@ -262,12 +256,10 @@ export function createBodyFx(g: Game, fx: Particles, points: BodyPoints, trails:
         if (!def || !a.move || !tr || id === g.player.id || !fromBody(g, id) || isAbsent(g, id) || c.dead.has(id) || !near(tr.pos)) continue;
         const frame = Math.min(def.frames, a.frame + alpha);
         let blow = blows.get(id);
-        if (!blow || blow.move !== a.move || frame < blow.frame - 2) blows.set(id, (blow = { move: a.move, frame, limbs: new Map(), done: new Set(), x: tr.pos.x, z: tr.pos.z, time }));
+        if (!blow || blow.move !== a.move || frame < blow.frame - 2) blows.set(id, (blow = { move: a.move, frame, limbs: new Map(), owed: new Map(), done: new Set(), x: tr.pos.x, z: tr.pos.z, time }));
         blow.frame = frame;
         show(id, def, blow, frame, time, alpha);
       }
-      trails.update(time);
-      sheets.update(time);
     },
   };
 }

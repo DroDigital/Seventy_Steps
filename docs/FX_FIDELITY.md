@@ -6,8 +6,10 @@ subsequent phase dedicated to substantially improving/reworking the visual fidel
 enemies and bosses, as well as supplementary effects such as phase transition visual effects."
 
 **Where it stands (2026-12-25).** The plan was reviewed against the finished game and rewritten (asked for: "review the next phase, make
-it better, and then start it"), the foundation is built, and the pilot, Father Dagon, is done end to end. The author judges the pilot
-before the other horrors follow ("The order of the work", below). Every other creature is drawn as before until its batch.
+it better, and then start it"), the foundation is built, and the pilot, Father Dagon, is done end to end. The same day the author widened
+it: "make the rework apply to all enemies instead not only bosses". So every ordinary enemy is brought over too, all at once ("The
+ordinary enemies", below). The author judges the pilot before the other horrors follow ("The order of the work"); until its batch a
+horror is drawn as before.
 
 **Why here in the order.** The effects follow the bodies and the frames of their blows, so they are drawn once both are final. The
 rebalance comes after, because a fight is only as fair as its tells are legible, and this phase moves most of them from the ground to
@@ -87,8 +89,8 @@ The first plan was written before the last bodies, the weight pass and the new w
    one look for every creature, backed by its shape and pattern.
 6. **Loud by weight.** An effect's size, light and hold follow what strikes: how big, how fast, how hard. Fast, then lingering: it is
    at its full size within a few frames and then slows, so that size is seen.
-7. **Quiet where there are many.** Round 90 holds: a creature that is not a horror draws one mark of its own, at higher fidelity rather
-   than in greater number, and a crowd is thinned (`foeCrowd.ts`).
+7. **Quiet where there are many.** Round 90 holds: the rework is every creature's, but one that is not a horror is drawn at higher
+   fidelity rather than in greater number: the track of what strikes, one mark, a few specks; and a crowd is thinned (`foeCrowd.ts`).
 8. **Drawn as the game draws.** Dithered, never sorted; display sRGB; `ShaderMaterial`s on `worldUniforms`; matter lit by the moon, the
    lantern and the lamps, light lit by itself; the lifted floors kept (`tests/attackLook.test.ts`).
 9. **Matter is the place's as well as the horror's.** What a hand throws up is what it struck: the flood's water, sand, snow, the
@@ -109,7 +111,8 @@ The first plan was written before the last bodies, the weight pass and the new w
 | a gaze, a sanity attack | kept | the mind is struck with nothing to see. A pulse of dread had no warning before it at all: it gets one |
 
 What is kept is told from the blow's own data (`data/warnings.ts` `warningsOf`), so no list is kept by hand and a new blow is sorted as
-it is written. A blow that loses its warning is photographed first (`tools/fx_shots.mjs`): one whose windup does not read goes back to its
+it is written. An ordinary creature, which had none at all, now keeps the same ones, but for a stone or a bone it throws: that is seen in
+its hand and in the air (`foeWarningsOf`). A blow that loses its warning is photographed first (`tools/fx_shots.mjs`): one whose windup does not read goes back to its
 model's clip (docs/CREATURE_MODELS.md §10), never to a warning.
 
 ## The foundation (built)
@@ -133,6 +136,25 @@ model's clip (docs/CREATURE_MODELS.md §10), never to a warning.
 - **`tools/fx_shots.mjs`**: every blow at six moments (its tell begun; its last 20 frames begun; 6 frames before it lands; it lands; it
   ends; half a second after), from the investigator's shoulder and from the side, with what each costs; and the change of phase.
 
+## The ordinary enemies (built, 2026-12-25)
+
+Their marks were laid where a blow's numbers put them, turned about the body's middle, and hung in the air a metre from the claw. Now:
+
+- **The limb draws its own track** (`render/foeBody.ts`), in the grain of what its line in `data/foeBlows.ts` says it is (`data/foeTrails.ts`):
+  three lines for claws, two for teeth, one clean smear for a blade or a fist, a thread for a tail or a feeler, stitches for a needle, torn
+  matter that falls for ooze, a glow for a spell's hand. The tempo stretches it, the matter lights it, the creature's three hues colour it.
+  So no table was added: a new creature's line gives it its track.
+- **Its mark** is laid at the limb as the blow closes, along the way it goes; a stroke is the track itself. The wound's mark lies along the blow.
+- **What comes down throws up the ground it meets**: a low roll of that ground's dust, or a small crown of water. A bite in the air lays no ring
+  on the floor any more.
+- **A cast** gathers at the hand or the mouth that gives it, and its mark stands there as it leaves; a gaze leaves by the eyes; a voice's
+  breath is seen at the mouth.
+- **The glint before a heavy blow and the crimson flare and alert of a grab are gone**, by the same rule as the horrors'. A dread, a look, ground that opens and
+  what spills are warned of, on the same clock.
+- **A crowd**: the three nearest draw every limb; the next five one limb, fainter; the rest as `foeCrowd.ts` lets them.
+
+A body drawn as its picture (`?models=off`) and `?fx=old` keep the old drawing (`render/foeStrike.ts`).
+
 ## The order of the work
 
 Each batch: every blow and the change of phase shot as they are; the horror's element given its sheets and its track; the cues of its
@@ -148,14 +170,15 @@ change written from its tale; shot again and held against the rules; the author 
 3. **By element, a batch each**, so that each element is drawn once and well: crack and root (dust walls, clods, stone), flame and frost,
    coil and stain, spore and ash, glyph, eye and star. An element is finished when its horrors are told apart in one picture with the
    colours taken out.
-4. **The quiet foes**: their marks (`data/foeBlows.ts`) laid at the striking point and along its path, and the glint gone.
+4. **The ordinary enemies**: done, all at once and ahead of their turn (asked for, 2026-12-25; above). What is left to them: the element
+   sheets of batch 3, where one of theirs is the same matter.
 5. **The other moments**, where the tale gives them: an arrival (`bossArrival.ts`), a summoning, a stance broken.
 6. **The old paths out**: `fxReworked.ts`, `?fx=old`, `meleeFx.ts`' horrors, the generic change of phase, the telegraphs no blow asks for.
    docs/ATTACK_FX.md rewritten.
 
 ## Done when
 
-- Every horror's blows, every quiet foe's marks and every change of phase meet the nine rules, photographed again.
+- Every horror's blows, every ordinary enemy's and every change of phase meet the nine rules, photographed again.
 - Tests show that no blow the body shows draws a warning; that the last 20 frames of every kept warning are the same; that every blow
   finds what strikes and every cast a point on its body; that every cue of a change of phase is a mark of its horror's own clip and a
   point on its model; and that the floors and the signatures are still distinct.

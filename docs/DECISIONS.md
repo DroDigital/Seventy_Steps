@@ -7427,3 +7427,28 @@ Asked for: "review the next phase, make it better, and then start it".
 - **Judged from pictures** (`tools/fx_shots.mjs`, the arena under a flood, and dry), not in motion and not at Devil Reef.
 - **For the rebalance**: no number of the simulation moved. What changed is what is seen before a blow: no arc, disc or lane on the ground for any of his seven,
   and a warning before the bellow where there was none.
+
+## 2026-12-25: The effects rework, every ordinary enemy (docs/FX_FIDELITY.md, "The ordinary enemies")
+
+Asked for: "does the FX fidelity rework only apply to bosses ? if yes, make the rework apply to all enemies instead not only bosses."
+
+- **It did, all but**: only Father Dagon had been built, and the plan left the ordinary enemies a light touch at the very end. They are done now, all of
+  them at once, ahead of the other horrors. Those still wait for the author's word on the pilot: that was not taken back.
+- **All at once, not creature by creature**: what each one's blow is made of was already written, line by line, in `data/foeBlows.ts` (mark, tempo,
+  matter, three hues). `data/foeTrails.ts` says what each of those is as a track behind a limb, so nobody needed a line of their own.
+- **Quiet still** (round 90): one track a limb, one mark, few specks. In the pictures a ghoul's rake has about as many particles as before (22, was 25).
+  A track is a thin dither, a smear and no thing; a first try at full strength read as a plank hung in the air.
+- **What went**: the marks turned about the body's middle, the glint before a heavy blow, the crimson flare and the alert of a grab, the ring laid on the floor
+  by a bite in the air. A body drawn as its picture keeps them, and so does `?fx=old`.
+- **A bare claw gives no light** any more (round 87 gave every foe's blow a small one): now that it is at the claw itself, it only whitened the stones the lantern lit.
+  An ember, a mote of a spell and frost still do.
+- **A slam that meets a body lays no ring about its feet**: only what comes down on the ground does. The blow's grit flies off whoever was struck.
+- **What came**: a warning for what no body can show (a dread, a look, ground that opens, what spills), which ordinary enemies never had. A voice's is
+  drawn with one thin edge at about half the brightness of a horror's. A stone thrown gets none: it is seen in the hand and in the air.
+- **The turns of a track are true curves now**: each piece between two pictures is laid again once the next picture says where the limb went. This
+  mends the sheets behind Dagon's hands too, which cornered at a low frame rate.
+- **Proved over every one** (`tests/foeBody.test.ts`): each blow of each ordinary enemy run in the game beside its own model, and every row of its track on its own
+  limb. The Being from Beyond's quiver hardly moves it, so it is the ground that shows it.
+- **For the rebalance**: no number of the simulation moved.
+- **Judged from pictures** (`tools/fx_shots.mjs`, the arena at night): eleven blows of the ghoul, the night-gaunt, the man of Leng, the deep one, the gug, the star spawn, the cultist,
+  the formless spawn and the hybrid mummy. Not in motion, and no frame time measured: there is no graphics card here.

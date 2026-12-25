@@ -4,12 +4,15 @@
  * its bolts and beams will run along, the circle a pool will spread in, the arc a sweeping beam
  * will cross, the ground an eruption will mark, a quake's gathering ring, a vortex's reach and the
  * blast at its heart, a gaze's line — and while they last, the marks themselves and each quake's
- * racing ring. Only bosses show them; other foes are read by their bodies. Read-only on the simulation.
- * A horror brought over to the rework (docs/FX_FIDELITY.md; render/fromBody.ts) shows only what its body cannot: keptWarnings.ts.
+ * racing ring. Only bosses show all of these. Read-only on the simulation.
+ * A horror brought over to the rework, and every ordinary creature (docs/FX_FIDELITY.md; render/fromBody.ts), shows only what its body
+ * cannot, a dread that strikes the mind, a look, ground that will open, a pool: keptWarnings.ts.
  */
 
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
+import { FOE_BODY } from '../data/foeTrails';
+import { foeWarningsOf } from '../data/warnings';
 import type { MoveDef } from '../data/moves';
 import { moveDef } from '../systems/actions';
 import { isAbsent, type Game } from '../systems/components';
@@ -23,7 +26,7 @@ import { attackLook, beamLook } from './attackLook';
 import { CLOUDS, matterLook } from './matterLook';
 import type { Decals } from './decals';
 import type { GroundFx } from './groundFx';
-import { fromBody } from './fromBody';
+import { drawnFromBody, fromBody, quietBody } from './fromBody';
 import { keptWarnings, markFill, markLit } from './keptWarnings';
 import { surfaceAt } from './waterForms';
 
@@ -47,6 +50,26 @@ export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Tel
     return { x, y: g.world.ground(x, z), z };
   };
 
+  /** What an ordinary creature's move warns of at this frame, and the front of its dread as it runs out. */
+  function foe(id: Entity, def: MoveDef, frame: number, alpha: number): void {
+    const warnings = foeWarningsOf(def);
+    if (!warnings.length) return;
+    const p = lerp(id, alpha);
+    const me = c.transform.get(g.player.id)?.pos;
+    if (!p || (me && Math.hypot(p.x - me.x, p.z - me.z) > FOE_BODY.warned)) return;
+    decals.style(aoeLook(creatureOf(g, id)?.id));
+    const [look, tr, body] = [attackLook(g, id), c.transform.get(id)!, c.body.get(id)?.radius ?? 0.5];
+    const quarry = targetOf(g, id);
+    const tp = quarry !== id ? lerp(quarry, alpha) : undefined;
+    const at = afloat(g, p);
+    const sa = def.sanity;
+    if (sa && !sa.sight && frame >= sa.window[0] && frame < sa.window[1]) {
+      const t = (frame - sa.window[0]) / (sa.window[1] - sa.window[0]);
+      decals.ring(at.x, at.y, at.z, body + t * sa.range, 0.35, look.mind, 0.6 * (1 - t));
+    }
+    keptWarnings(g, id, def, undefined, frame, { at, yaw: tr.prevYaw + (tr.yaw - tr.prevYaw) * alpha, body, quarry: tp && afloat(g, tp), quiet: true }, look, decals, warnings);
+  }
+
   /** What one boss's move shows at this frame. */
   function show(id: Entity, def: MoveDef, frame: number, alpha: number): void {
     decals.style(aoeLook(creatureOf(g, id)?.id));
@@ -64,7 +87,7 @@ export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Tel
       const t = (frame - sa.window[0]) / (sa.window[1] - sa.window[0]);
       decals.ring(p.x, p.y, p.z, body + t * sa.range, 0.8, MIND, 0.7 * (1 - t));
     }
-    if (fromBody(g, id)) return keptWarnings(g, id, def, def.then ? c.actor.get(id)?.moves[def.then] : undefined, frame, { at: afloat(g, p), yaw, body, quarry: tp && afloat(g, tp) }, attackLook(g, id), decals); // (its body shows the rest)
+    if (drawnFromBody(g, id)) return keptWarnings(g, id, def, def.then ? c.actor.get(id)?.moves[def.then] : undefined, frame, { at: afloat(g, p), yaw, body, quarry: tp && afloat(g, tp) }, attackLook(g, id), decals); // (its body shows the rest)
     const h = def.hit;
     if (h && frame < h.window[1]) {
       const fill = frame / h.window[0];
@@ -147,6 +170,10 @@ export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Tel
         if (!def || !a || isAbsent(g, id) || c.dead.has(id) || !f) continue;
         show(id, def, a.frame + alpha, alpha);
       }
+      for (const [id, a] of c.actor) {
+        const def = moveDef(a);
+        if (def && !c.fight.has(id) && c.combatant.get(id)?.faction === 'enemy' && !isAbsent(g, id) && !c.dead.has(id) && quietBody(g, id)) foe(id, def, a.frame + alpha, alpha);
+      }
       for (const [e, mk] of c.mark) {
         const p = c.transform.get(e)?.pos;
         if (!p) continue;
@@ -154,7 +181,7 @@ export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Tel
         const look = matterLook(attackLook(g, mk.owner), mk.look);
         const locked = mk.seek && mk.delay <= mk.seek.lock; // a creeping mark that has stopped: the moment to roll
         const left = mk.delay - alpha;
-        if (fromBody(g, mk.owner)) decals.disc(p.x, p.y, p.z, mk.radius, markFill(left), locked ? look.core : look.danger, markLit(mk.total - left, left)); // (whole from its first frame, and closing as every warning does)
+        if (drawnFromBody(g, mk.owner)) decals.disc(p.x, p.y, p.z, mk.radius, markFill(left), locked ? look.core : look.danger, markLit(mk.total - left, left)); // (whole from its first frame, and closing as every warning does)
         else decals.disc(p.x, p.y, p.z, mk.radius, 1 - left / mk.total, locked ? look.core : look.danger);
         if (locked) decals.ring(p.x, p.y, p.z, mk.radius + 0.25, 0.3, look.core, 1);
       }

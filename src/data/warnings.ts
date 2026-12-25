@@ -35,6 +35,12 @@ export function warningsOf(def: MoveDef, then?: MoveDef): readonly Warning[] {
   return out;
 }
 
+/**
+ * What an ordinary creature's blow warns of (2026-12-25): the same, but for a stone or a bone thrown at the investigator, which is seen in its
+ * hand and in the air. What spills where it lands is still shown.
+ */
+export const foeWarningsOf = (def: MoveDef): readonly Warning[] => warningsOf(def).filter((w) => w.kind !== 'lob' || !!def.volley?.pool);
+
 const clamp1 = (v: number): number => Math.min(1, Math.max(0, v));
 
 /** How far a warning has closed, 0 (it waits) .. 1 (it lands), `left` frames before it does: slow, then quick. */

@@ -13,7 +13,7 @@ import { FX, reworkedIds, reworkedMatter } from '../src/data/fxReworked';
 import { assetAt } from '../src/data/modelAssets';
 import { ENTITIES, getEntity, variantOf } from '../src/data/registry';
 import { createBodyFx } from '../src/render/bodyFx';
-import { curve, type BodyTrails, type TrailRow } from '../src/render/bodyTrails';
+import { bend, curve, type BodyTrails, type TrailRow } from '../src/render/bodyTrails';
 import type { FxSheets, SheetSpec } from '../src/render/fxSheets';
 import { createBodyPoints, type Posed } from '../src/render/models/bodyPoints';
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
@@ -107,6 +107,20 @@ describe('the sheet a hand draws', () => {
     expect(curve(a, b, c, d, 1).x).toBeCloseTo(c.x);
     const mid = curve(a, b, c, d, 0.5);
     expect(Math.hypot(mid.x, mid.z)).toBeGreaterThan(0.99); // on the round, where a chord would cut inside it (0.969)
+  });
+  it('and lays every row between them on it', () => {
+    const at = (r: number, a: number): V3 => ({ x: r * Math.cos(a), y: 1, z: r * Math.sin(a) });
+    const edge = (a: number): { tip: V3; base: V3 } => ({ tip: at(2, a), base: at(1, a) });
+    const row = (): TrailRow & { at: number; along: number } => ({ ...edge(0), tipGoes: at(0, 0), baseGoes: at(0, 0), tipFalls: 0, baseFalls: 0, life: 1, whole: 1, floor: 0, at: 0, along: 0 });
+    const t = { rows: [row(), row(), row(), { ...row(), ...edge(1) }], parts: 3 };
+    bend(t, edge(0), edge(0.5), edge(1), edge(1.5));
+    for (const [i, a] of [[1, 0.5 + 0.5 / 3], [2, 0.5 + 1 / 3]] as const) {
+      expect(Math.hypot(t.rows[i].tip.x, t.rows[i].tip.z)).toBeCloseTo(2, 1);
+      expect(Math.atan2(t.rows[i].tip.z, t.rows[i].tip.x)).toBeCloseTo(a, 1);
+      expect(Math.hypot(t.rows[i].base.x, t.rows[i].base.z)).toBeCloseTo(1, 1);
+    }
+    expect(t.rows[0].tip).toEqual(edge(0).tip); // (what was laid before them stays)
+    expect(t.rows[3].tip).toEqual(edge(1).tip);
   });
 });
 

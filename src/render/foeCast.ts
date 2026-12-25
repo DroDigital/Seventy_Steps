@@ -8,6 +8,7 @@
 
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
+import { FOE_BODY } from '../data/foeTrails';
 import { FOE_FX } from '../data/fxTuning';
 import type { MoveDef } from '../data/moves';
 import type { Actor } from '../systems/components';
@@ -40,8 +41,15 @@ export interface Casts {
   trails(alpha: number): void;
 }
 
-/** `mouth`: where a body drawn as its model has the point its beams leave by (data/beamStyles.ts `BEAM_FROM`); any other's leave its axis. */
-export function createCasts(c: FoeCtx, mouth: PointOf = () => undefined): Casts {
+/**
+ * Where a body drawn as its model has the point its beams leave by (`mouth`: data/beamStyles.ts `BEAM_FROM`), its eyes, and the hand or
+ * mouth that looses what its move looses (`source`: render/models/modelStrikers.ts); any other's leave its axis.
+ */
+export interface CastPoints { mouth?: PointOf; eyes?: PointOf; source?: PointOf }
+
+export function createCasts(c: FoeCtx, from: CastPoints = {}): Casts {
+  const none: PointOf = () => undefined;
+  const [mouth, eyes, source] = [from.mouth ?? none, from.eyes ?? none, from.source ?? none];
   const { g, kit } = c;
   const ecs = g.ecs.c;
   const lastTrail = new Map<Entity, number>(); // the step each bolt last left a smear in
@@ -52,7 +60,7 @@ export function createCasts(c: FoeCtx, mouth: PointOf = () => undefined): Casts 
       const s = c.style(owner);
       if (!s || fire || !c.near(at) || (muzzled.owner === owner && muzzled.frame === g.frame)) return;
       muzzled = { owner, frame: g.frame };
-      if (c.ask(owner, 'mark', 1)) kit.mark(s.blow, s.blow.mark, { at, dir: unit(vel), size: s.scale * FOE_FX.bolt.muzzle, parts: 1, who: s.who, floor: g.world.ground(at.x, at.z) });
+      if (c.ask(owner, 'mark', 1)) kit.mark(s.blow, s.blow.mark, { at: source(owner) ?? at, dir: unit(vel), size: s.scale * FOE_FX.bolt.muzzle, parts: 1, who: s.who, floor: g.world.ground(at.x, at.z) });
     },
 
     landed({ owner, at, vel, on, radius, fire }) {
@@ -120,7 +128,7 @@ export function createCasts(c: FoeCtx, mouth: PointOf = () => undefined): Casts 
 
     gazed({ by }) {
       const s = c.style(by);
-      const eye = c.bodyAt(by, 0.95);
+      const eye = eyes(by) ?? c.bodyAt(by, 0.95);
       const to = c.bodyAt(g.player.id, 0.8);
       if (!s || !eye || !to || !c.near(eye)) return;
       const G = FOE_FX.gaze;
@@ -136,7 +144,8 @@ export function createCasts(c: FoeCtx, mouth: PointOf = () => undefined): Casts 
 
     winding(id, a, def, st) {
       const s = c.style(id);
-      const body = s && ((def.shot && mouth(id)) || c.bodyAt(id, 0.8));
+      const lips = source(id);
+      const body = s && ((def.shot && mouth(id)) || lips || c.bodyAt(id, 0.8));
       if (!s || !body) return;
       const f = a.frame;
       const rel = releaseFrame(def);
@@ -158,7 +167,7 @@ export function createCasts(c: FoeCtx, mouth: PointOf = () => undefined): Casts 
       if (ef?.kind === 'gaze' && f >= ef.window[0] && f < ef.window[1] && g.reality.gaze > 0) { // a gaze while it builds: a mote now and then along the look
         const idx = Math.floor((f - ef.window[0]) / FOE_FX.gaze.every);
         const head = c.bodyAt(g.player.id, 1);
-        const eye = c.bodyAt(id, 0.95);
+        const eye = eyes(id) ?? c.bodyAt(id, 0.95);
         if (idx > st.gaze && head && eye) {
           st.gaze = idx;
           if (c.ask(id, 'mote', 1)) {
@@ -178,9 +187,16 @@ export function createCasts(c: FoeCtx, mouth: PointOf = () => undefined): Casts 
           if (c.ask(id, 'mote', 1)) {
             const ang = kit.pen.rng() * tau;
             const r = s.radius + t * sa.range;
-            const x = body.x + Math.cos(ang) * r;
-            const z = body.z + Math.sin(ang) * r;
+            const p = ecs.transform.get(id)?.pos ?? body;
+            const x = p.x + Math.cos(ang) * r;
+            const z = p.z + Math.sin(ang) * r;
             kit.riser(s.blow, { x, y: g.world.ground(x, z) + 0.15, z }, P.rise[0] + (P.rise[1] - P.rise[0]) * kit.pen.rng(), 0.5 + 0.2 * kit.pen.rng(), P.size);
+          }
+          if (lips && c.ask(id, 'mote', 1)) { // and its breath, out of the mouth that gives it
+            const B = FOE_BODY.breath;
+            const yaw = (ecs.transform.get(id)?.yaw ?? 0) + (kit.pen.rng() - 0.5) * 0.7;
+            const far = B.reach * (0.7 + 0.6 * kit.pen.rng());
+            kit.mote(s.blow, lips, { x: lips.x + Math.sin(yaw) * far, y: lips.y + (kit.pen.rng() - 0.3) * 0.4, z: lips.z + Math.cos(yaw) * far }, B.life, B.size);
           }
         }
       }

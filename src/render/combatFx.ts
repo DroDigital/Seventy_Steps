@@ -13,7 +13,7 @@ import { moveDef } from '../systems/actions';
 import type { Game } from '../systems/components';
 import { groundAt } from '../world/groundKind';
 import { tumblePuffs } from './footPuffs';
-import { fromBody } from './fromBody';
+import { drawnFromBody } from './fromBody';
 import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Particles } from './particles';
 import { wetness } from './wetness';
@@ -119,7 +119,7 @@ export function createCombatFx(g: Game, fx: Particles, muzzle: () => V3 | null =
       if (id === g.player.id) continue;
       const was = winding.get(id) ?? null;
       winding.set(id, a.move);
-      if (a.move === was || !moveDef(a)?.hit?.unblockable || fromBody(g, id)) continue; // (its reach is seen: docs/FX_FIDELITY.md)
+      if (a.move === was || !moveDef(a)?.hit?.unblockable || drawnFromBody(g, id)) continue; // (its reach is seen: docs/FX_FIDELITY.md)
       const p = pos(id);
       if (!p) continue;
       const y = p.y + height(id) * 1.05;
