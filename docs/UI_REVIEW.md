@@ -1,5 +1,8 @@
 # The interface review
 
+> The menus were drawn anew on 2026-12-24: the last section says how they are made now. What stands before it is the earlier
+> review, kept as it was written; where the two differ, the last section holds.
+
 A review of every player-facing menu and screen, run in the game itself, and the few changes it justified. Everything that worked
 was left alone. The mist (the menus' drifting violet mist and the title's violet edges) was not touched; the proof is below.
 
@@ -176,3 +179,39 @@ the investigator, red when it costs them), its price boxed at the right (bright 
 and what is carried above, in a strip with the figure the tab spends lit. Checked in a browser (960×540, before and after kept in the session's
 scratchpad): every tab, the relic page, a poor investigator (all prices red, one star-stone), the merchant at 3000 Echoes (one price red, one
 "left"), and Arms with two relics worn. Not changed: the pause, rise, settings, journal and map pages, which already said little.
+
+## 2026-12-24: every menu redrawn
+
+Asked for: "Make every menu look significantly better in every way." What was decided, and what was kept because the author had chosen it
+(the mist without an edge or a box, the title on plain black with its purple haunt, the cursor, no line of keys), is in
+docs/DECISIONS.md of that day.
+
+**How a page is made.** One layout: what one chooses at the left, and at the right a leaf about the chosen line.
+
+| Part | Where | The rule |
+|---|---|---|
+| The look | `ui/menuCss.ts` | One sheet and its colours. Sizes are of a window 720 tall, scaled by `ui/uiScale.ts`: a page's name 34 px, headings 13, rows 17, what is read 16, notes 14.5; nothing under 13. A small window and large text are laid out by the room the panel has (`@container menu`), not by the window. |
+| The pieces | `ui/menuParts.ts` | `title` (with what is carried at its right, `menuChips.resources`), `heading`, `button`, `option`, `choice`, `stepper`, `slider`, `tabs`, `columns`, `footer`. No box, no frame: space, a hairline that fades, and the dark under the words. |
+| The leaf | `ui/signInspector.ts` | A line says what it is about with `tagInspect(row, spec)`; `createInspector` shows the chosen one's picture, name, figures before and after, gifts, cost and note, and changes nothing while the lines are of the same thing. A leaf longer than it shows fades toward the edge it goes on past, and is read on with the right stick, the wheel, or Left and Right where nothing stands there to be chosen. |
+| Its picture | `ui/leafArt.ts` | The thing itself: a weapon, relic, supply, the investigator or a person met turning in a light of its own (`render/showcase.ts`, `showpieces.ts`, `curios.ts`), a creature as its 3D model, idling (`render/beastStage.ts`), or as it was drawn where it has none (`ui/beastView.ts`), a view taken in the game (`ui/plates.ts`), or a sign (`ui/signs.ts`). What is not yet found or seen is a dark shape or a sign. |
+| Type | `ui/hudKit.ts` | `SERIF` for what is read (Vollkorn; IM Fell English or EB Garamond if chosen in Settings › Accessibility), `DISPLAY` for titles, `PERIOD` for what is printed in the world, `STRONG` for figures. |
+| Keys | `ui/keyCaps.ts` | A line that names a key says `{act}` and is laid by `keyed`, which draws it as the key or button of the device in hand. |
+| Motion | `ui/menuFx.ts`, `menuKit.ts` | The light glides from row to row; pages and tabs dissolve in place; what is bought is lit once. With reduced motion nothing glides, turns or drifts. |
+
+A new page gets a state in `tools/menu_shots.mjs` and is photographed with `--check` in English, at `--query "lang=de&ui=1.5"`, at
+960×540 and at 1920×1080. A long German word in a name that stands under a small picture carries a soft hyphen (`\u00AD`).
+
+**How it was checked.**
+
+- **Photographed and measured** (`tools/menu_shots.mjs --check`, 60 states): every page in English, German, French and Spanish, each at the
+  usual text size and at ×1.5, at 1280×720; and every page with a controller in hand at 960×540, there also at ×1.5, and at the Steam Deck's
+  1280×800 with its larger text; at 1920×1080 with reduced motion, in each of the two other typefaces and for a journey just begun. Nothing
+  runs over its box, past its panel or out of the choice that holds it, and nothing is cut off where no scrolling brings it back; no words
+  are under 13 px of a window 720 tall, and none under 4.5:1 (3:1 from 24 px). In the smallest window with the largest text (960×540 at ×1.5)
+  an ending's choices and a long letter are a little taller than the screen and turn; each way on stays in sight.
+- **Looked through by eye**, which finds what a measure does not: a name's one word on a second line, a list that fades with nothing after
+  it, a picture too large for its place, two figures of the same thing that differ.
+- **Played** by the keys alone in the running game: the pause menu, journal, settings and map open, turn and close; E and Q turn tabs, and
+  neither does while a key is being chosen, a letter is read or E is the way out.
+- **Not done, and why.** A controller in the hand (its buttons were simulated); a real graphics card (the pictures in the round were seen
+  through a software renderer, and where a second WebGL context is refused the signs stand in for them); the desktop shell's own two lines.

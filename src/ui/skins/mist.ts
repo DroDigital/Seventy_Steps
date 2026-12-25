@@ -1,8 +1,10 @@
 /**
  * Volumetric Obsidian Veil & Living Mist (full-viewport, zero box edges):
  * Pre-bakes organic multi-octave fBm smoke-plume sprites once offscreen and layers curling
- * violet-slate tendrils, elliptical organic shadows, candlelight rim haze, and softly drifting
+ * slate tendrils, a dark ground feathered away on every side, and softly drifting
  * dream motes across the entire viewport so no rectangular canvas edge or box can ever appear.
+ * 2026-12-23: the plumes are drawn first and the ground over them, so the words stand on a calm dark and the mist moves about them and beyond
+ * (it washed over the words, and everything read as one violet grey); the plumes are cooler; under reduced motion the mist hangs still.
  */
 
 import { fbm as noise2 } from '../../core/noise';
@@ -54,7 +56,14 @@ function makePlume(seed: number, rgb: readonly [number, number, number], soft: b
   return c;
 }
 
-const PLUMES: readonly (readonly [number, readonly [number, number, number]])[] = [
+type Plume = readonly [number, readonly [number, number, number]];
+const PLUMES: readonly Plume[] = [
+  [3, [112, 116, 152]], // cool silver smoke
+  [11, [74, 78, 112]], // deep slate-indigo mist
+  [23, [142, 134, 184]], // silver-violet wisp
+  [37, [150, 134, 108]], // faint warm gaslight haze
+];
+const INTRO_PLUMES: readonly Plume[] = [
   [3, [126, 110, 174]], // cool eldritch lavender smoke
   [11, [82, 74, 118]], // deep slate-indigo mist
   [23, [154, 134, 198]], // silver-violet wisp
@@ -65,7 +74,7 @@ const introPlumes: HTMLCanvasElement[] = [];
 
 function bakeOne(i: number, soft = false): HTMLCanvasElement {
   const cache = soft ? introPlumes : menuPlumes;
-  const [seed, rgb] = PLUMES[i];
+  const [seed, rgb] = (soft ? INTRO_PLUMES : PLUMES)[i]!;
   return cache[i] ??= makePlume(seed, rgb, soft);
 }
 
@@ -74,6 +83,29 @@ if (typeof document !== 'undefined' && typeof requestIdleCallback === 'function'
   const next = (i: number): void => void requestIdleCallback(() => (bakeOne(i), i + 1 < PLUMES.length && next(i + 1)));
   next(0);
 }
+
+let darkGround: HTMLCanvasElement | null = null;
+/** The dark under a panel's words, on a square: whole over a panel's own shape (its corners hold a title and a way back) and feathered away all round it. */
+function ground(): HTMLCanvasElement {
+  if (darkGround) return darkGround;
+  const n = 160;
+  const c = document.createElement('canvas');
+  c.width = c.height = n;
+  const g = c.getContext('2d')!;
+  const img = g.createImageData(n, n);
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      const [u, v] = [Math.abs((x + 0.5) / n - 0.5) * 2, Math.abs((y + 0.5) / n - 0.5) * 2];
+      const r = (u ** 3.4 + v ** 3.4) ** (1 / 3.4);
+      const at = (y * n + x) * 4;
+      [img.data[at], img.data[at + 1], img.data[at + 2]] = [6, 5, 10];
+      img.data[at + 3] = Math.round(255 * smooth(1, GROUND_HELD, r));
+    }
+  }
+  g.putImageData(img, 0, 0);
+  return (darkGround = c);
+}
+const GROUND_HELD = 0.62; // the share of its half-width the ground is whole over
 
 /** Draws a pure organic elliptical radial gradient (zero straight lines or rectangular corners). */
 function ellipseGlow(g: CanvasRenderingContext2D, cx: number, cy: number, rx: number, ry: number, stops: readonly (readonly [number, string])[]): void {
@@ -130,7 +162,7 @@ function createMistSkin(mode: 'menu' | 'intro'): Skin {
     name: isIntro ? 'Obsidian Veil (Narration)' : 'Obsidian Veil',
     bleed: 0,
     fullViewport: true,
-    pad: '38px 44px 32px',
+    pad: '34px 46px 26px',
     openMs: 820,
     maxRatio: 1,
     build(vw, vh) {
@@ -162,45 +194,55 @@ function createMistSkin(mode: 'menu' | 'intro'): Skin {
           const cy = smoothRect.y + smoothRect.h / 2;
           const veilAlpha = smooth(0, 0.55, open);
           const swell = Math.sin(Math.min(1, pulse) * Math.PI); // the crown's swell: up as the offering gathers, down as it fades
+          const still = !isIntro && reducedMotion();
+          const at = still ? 41000 : ms; // (it hangs where it is, for one who asked that nothing drift)
 
-          // 1. Organic atmospheric ground & elliptical obsidian veils (smoothly crossfaded between full & centered)
-          if (fullBlend > 0.004) {
-            // Asymmetric full-viewport Pause menu: feathered obsidian veils on left and right, open window in the middle
-            g.globalAlpha = veilAlpha * fullBlend;
-            ellipseGlow(g, vw * 0.14, vh * 0.5, vw * 0.42, vh * 0.82, [[0, 'rgba(5,4,9,0.92)'], [0.52, 'rgba(6,5,11,0.68)'], [1, 'rgba(6,5,11,0)']]);
-            ellipseGlow(g, vw * 0.88, vh * 0.5, vw * 0.36, vh * 0.76, [[0, 'rgba(5,4,9,0.86)'], [0.55, 'rgba(6,5,11,0.52)'], [1, 'rgba(6,5,11,0)']]);
-          }
-          if (1 - fullBlend > 0.004) {
-            // Centered Sanctuary / Sub-menu: lush soft elliptical shadow + crown glow
-            g.globalAlpha = veilAlpha * (1 - fullBlend);
-            ellipseGlow(g, cx, cy, smoothRect.w * 0.76 + 90, smoothRect.h * 0.72 + 85, [[0, 'rgba(6,5,10,0.86)'], [0.52, 'rgba(6,5,11,0.72)'], [0.78, 'rgba(7,6,12,0.34)'], [1, 'rgba(7,6,12,0)']]);
-            ellipseGlow(g, cx, smoothRect.y + 44, smoothRect.w * 0.56, 170, [[0, `rgba(154,132,208,${0.14 + swell * 0.1})`], [0.55, `rgba(110,94,158,${0.05 + swell * 0.04})`], [1, 'rgba(0,0,0,0)']]);
-          }
+          const veils = (): void => {
+            if (fullBlend > 0.004) {
+              // The pause menu, laid over the whole view: dark at the left and the right, where its words are, and the world between them
+              g.globalAlpha = veilAlpha * fullBlend;
+              ellipseGlow(g, vw * 0.1, vh * 0.5, vw * 0.45, vh * 0.86, [[0, 'rgba(5,4,9,0.95)'], [0.56, 'rgba(6,5,10,0.8)'], [1, 'rgba(6,5,11,0)']]);
+              ellipseGlow(g, vw * 0.92, vh * 0.5, vw * 0.41, vh * 0.86, [[0, 'rgba(5,4,9,0.93)'], [0.56, 'rgba(6,5,10,0.74)'], [1, 'rgba(6,5,11,0)']]);
+            }
+            if (1 - fullBlend <= 0.004) return;
+            if (isIntro) {
+              g.globalAlpha = veilAlpha;
+              ellipseGlow(g, cx, cy, smoothRect.w * 0.76 + 90, smoothRect.h * 0.72 + 85, [[0, 'rgba(6,5,10,0.86)'], [0.52, 'rgba(6,5,11,0.72)'], [0.78, 'rgba(7,6,12,0.34)'], [1, 'rgba(7,6,12,0)']]);
+              ellipseGlow(g, cx, smoothRect.y + 44, smoothRect.w * 0.56, 170, [[0, 'rgba(154,132,208,0.14)'], [0.55, 'rgba(110,94,158,0.05)'], [1, 'rgba(0,0,0,0)']]);
+              return;
+            }
+            const [gw, gh] = [smoothRect.w / GROUND_HELD * 0.92, smoothRect.h / GROUND_HELD * 0.96];
+            g.globalAlpha = veilAlpha * (1 - fullBlend) * 0.9;
+            g.drawImage(ground(), cx - gw / 2, cy - gh / 2, gw, gh);
+          };
+          if (isIntro) veils();
 
-          // 2. Layered volumetric fBm smoke plumes drifting and curling across the full viewport
+          // Layered volumetric fBm smoke plumes drifting and curling across the full viewport
           const span = Math.max(vw, vh);
           const ringWeight = 0.45 * (1 - fullBlend);
           for (const w of wisps) {
             const sp = sprites[w.sprite];
-            const px = ((w.u + ms * w.vx) % 1.3 + 1.3) % 1.3 - 0.15;
-            const py = ((w.v + ms * w.vy * (isIntro ? 1 : w.depth)) % 1.3 + 1.3) % 1.3 - 0.15;
-            let x = px * vw + Math.sin(ms * 0.00042 + w.sway) * 28;
-            let y = py * vh + Math.cos(ms * 0.00035 + w.sway) * 18;
+            const px = ((w.u + at * w.vx) % 1.3 + 1.3) % 1.3 - 0.15;
+            const py = ((w.v + at * w.vy * (isIntro ? 1 : w.depth)) % 1.3 + 1.3) % 1.3 - 0.15;
+            let x = px * vw + Math.sin(at * 0.00042 + w.sway) * 28;
+            let y = py * vh + Math.cos(at * 0.00035 + w.sway) * 18;
             if (w.ring && ringWeight > 0.002) {
-              // Pull inner plumes smoothly toward the sanctuary perimeter (gliding seamlessly on Pause <-> Submenu)
+              // Pull inner plumes smoothly toward the panel's edge (gliding seamlessly from the pause menu to a page of it)
               x = lerp(x, cx + (px - 0.5) * (smoothRect.w * 1.15), ringWeight);
               y = lerp(y, cy + (py - 0.5) * (smoothRect.h * 1.1), ringWeight);
             }
             const drawW = span * w.scale * lerp(1.22, 1.0 - stir * 0.06, roll);
             const drawH = drawW * w.aspect;
-            const al = w.alpha * roll * (1 + stir * 0.24 + swell * 0.12);
+            const al = w.alpha * roll * (1 + stir * 0.24 + swell * 0.12) * (isIntro ? 1 : 1.25);
             g.save();
             g.globalAlpha = Math.min(0.42, al);
             g.translate(x, y);
-            g.rotate(w.rot + ms * w.spin + stir * 0.2);
+            g.rotate(w.rot + at * w.spin + stir * 0.2);
             g.drawImage(sp, -drawW / 2, -drawH / 2, drawW, drawH);
             g.restore();
           }
+          if (!isIntro) veils();
+          g.globalAlpha = 1;
 
           // 3. The offering taken (a level, a stone, a rite, a rest): the veil's motes drawn to the crown, the Elder Sign kindled there
           if (!isIntro && pulse > 0.01) {
@@ -213,11 +255,11 @@ function createMistSkin(mode: 'menu' | 'intro'): Skin {
 
           // 4. Rising atmospheric silver-violet & candlelight motes across the veil (soft halo + core)
           for (const m of skinMotes) {
-            const yFrac = 1 - ((m.v + ms * m.rate) % 1);
-            const x = m.u * vw + Math.sin(ms * 0.00075 + m.phase) * m.drift;
+            const yFrac = 1 - ((m.v + at * m.rate) % 1);
+            const x = m.u * vw + Math.sin(at * 0.00075 + m.phase) * m.drift;
             const y = yFrac * vh;
             const edge = Math.sin(yFrac * Math.PI);
-            const twinkle = 0.4 + 0.6 * Math.sin(ms * 0.002 + m.phase);
+            const twinkle = 0.4 + 0.6 * Math.sin(at * 0.002 + m.phase);
             const alpha = edge * twinkle * ((isIntro ? 0.36 : 0.38) + swell * 0.16) * roll;
             if (alpha < 0.02) continue;
             const r = m.size * (1 + swell * 0.15);

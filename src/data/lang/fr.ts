@@ -3,6 +3,7 @@
 import type { Key } from './en';
 import { FR_KEEPSAKES } from './keepsakes/fr';
 import { FR_COOP } from './coop/fr';
+import { FR_MENUS } from './menus/fr';
 import { FR_PAGES } from './pages/fr';
 import { FR_MAP } from './map/fr';
 import { FR_SCREENS } from './screens/fr';
@@ -15,8 +16,6 @@ export const FR: Readonly<Record<Key, string>> = {
   'val.run.latch': 'Verrouiller',
   'val.minimap.north': "Nord en haut",
   'val.off': "Non",
-  'val.onLc': "oui",
-  'val.offLc': "non",
   'menu.settings': "Réglages",
   'menu.credits': "Crédits",
   'menu.quit': "Quitter",
@@ -32,7 +31,6 @@ export const FR: Readonly<Record<Key, string>> = {
   'diff.deep.note': "Le rêve tel qu’il fut fait.",
   'diff.nightmare.name': "Cauchemar",
   'diff.nightmare.note': "Les créatures du rêve infligent 50 % de dégâts en plus. Pour ceux qui sont déjà morts ici.",
-  'title.back': "Retour",
   'title.newSlot': "NOUVELLE PARTIE · CHOISISSEZ UN EMPLACEMENT",
   'title.loadSlot': "CHARGER",
   'title.slot': "Emplacement {n}  ·  {line}",
@@ -48,18 +46,18 @@ export const FR: Readonly<Record<Key, string>> = {
   'talk.goOn': "Continuer",
   'talk.leave': "Partir",
   'talk.trade': "Commercer",
-  'talk.rumour': "UNE RUMEUR",
+  'talk.rumour': "Une rumeur",
   'talk.from': "De la part de {name}",
   'talk.putAway': "Ranger",
-  'read.tome': "un grimoire",
-  'read.note': "une note",
+  'read.tome': "Un grimoire",
+  'read.note': "Une note",
   'pause.title': "PAUSE",
   'pause.resume': "Reprendre",
   'pause.map': "Carte",
   'pause.journal': "Journal",
   'pause.arms': "Armes",
   'pause.achievements': "Succès",
-  'pause.new': 'NOUVEAU',
+  'pause.new': 'À VOIR',
   'pause.quitTitle': "Retour au titre",
   'pause.quitDesktop': "Quitter vers le bureau",
   'set.title': "RÉGLAGES",
@@ -107,7 +105,7 @@ export const FR: Readonly<Record<Key, string>> = {
   'set.language': "Langue",
   'set.hint.resolution': "La résolution 640×360 donne le rendu rétro prévu. Une résolution plus basse peut améliorer les performances.",
   'set.hint.brightness': "Augmentez la luminosité si vous distinguez mal les ombres sur votre écran.",
-  'set.hint.font': "Choisissez la police de l’interface.",
+  'set.hint.font': "La police de l’interface : Vollkorn, une robuste police de livre ; IM Fell English, gravée au XVIIe siècle ; ou EB Garamond.",
   'set.hint.uiScale': "La taille du texte, de l’interface et des menus.",
   'set.hint.relief': "La pierre, la brique, le bois et le sol montrent leurs joints et leur grain à la lumière de la lanterne et des lampes. Désactivez-le si le jeu ralentit.",
   'set.hint.volume': "Tout ce que vous entendez.",
@@ -216,12 +214,12 @@ export const FR: Readonly<Record<Key, string>> = {
   'rise.sign': "Au Signe des Anciens",
   'rise.signNamed': "Au Signe des Anciens : {sign}",
   'rise.signHint': "Retournez au dernier Signe des Anciens où vous vous êtes reposé. Vous pourrez y gagner en force. Le chemin du retour vers vos Échos est plus long.",
-  'rise.footer': "La bougie raccourcit le retour. Le Signe des Anciens est l’endroit pour grandir. Vous retrouvez vos doses dans les deux cas.",
-  'crash.webgl.title': "LE RÊVE NE PEUT COMMENCER",
+  'rise.footer': "Vous retrouvez vos doses dans les deux cas.",
+  'crash.webgl.title': "Le rêve ne peut commencer",
   'crash.webgl.line': "Cet ordinateur ou ce navigateur n’a pas pu lancer les graphismes nécessaires (WebGL 2). Mettre à jour le pilote graphique ou le navigateur, ou activer l’accélération matérielle, aide généralement.",
-  'crash.lost.title': "L’IMAGE EST PERDUE",
+  'crash.lost.title': "L’image est perdue",
   'crash.lost.line': "Le périphérique graphique ne répond plus. Réveillez-vous pour revenir à l’écran titre et charger votre dernière sauvegarde, si elle existe.",
-  'crash.error.title': "LE RÊVE SE BRISE",
+  'crash.error.title': "Le rêve se brise",
   'crash.error.line': "Le jeu s’est arrêté de façon inattendue. Réveillez-vous pour revenir à l’écran titre et charger votre dernière sauvegarde, si elle existe.",
   'crash.again': "Se réveiller de nouveau",
   'crash.copy': "Copier le rapport",
@@ -332,13 +330,10 @@ export const FR: Readonly<Record<Key, string>> = {
   'boss.lampOn': "LA LAMPE BRÛLE DE NOUVEAU",
   'boss.lampOut': "UNE LAMPE S’ÉTEINT",
   'boss.gazeBar': "REGARD",
-  'map.travelTo': "VOYAGER VERS {name}  ·  {again}",
-  'map.press': "APPUYEZ SUR {interact}",
-  'map.clickAgain': "CLIQUEZ DE NOUVEAU OU ENTRÉE",
-  'travel.boss': "AUCUN VOYAGE TANT QUE LE COMBAT DURE",
-  'travel.foes': "DES ENNEMIS VOUS TRAQUENT  ·  AUCUN VOYAGE MAINTENANT",
-  'travel.fallen': "AUCUN VOYAGE MAINTENANT",
-  'travel.demo': "DANS LE JEU COMPLET",
+  'travel.boss': "Aucun voyage tant que le combat dure",
+  'travel.foes': "Des ennemis vous traquent : aucun voyage maintenant",
+  'travel.fallen': "Aucun voyage maintenant",
+  'travel.demo': "Dans le jeu complet",
   'disc.nothing': "RIEN NE BOUGE ENCORE ICI. {first}",
   'disc.asked': "QUELQUE CHOSE EST D’ABORD DEMANDÉ",
   'disc.read': "UNE PAGE DE LA COUR RESTE À LIRE",
@@ -507,6 +502,7 @@ export const FR: Readonly<Record<Key, string>> = {
   ...FR_PAGES, // (1.5.0)
   ...FR_SCREENS, // the Elder Sign's screens (1.5.0)
   ...FR_MAP, // the map's words (1.5.0)
+  ...FR_MENUS, // the words the menus gained when they were made anew (2026-12-23)
   ...FR_KEEPSAKES, // the keepsakes' words (2026-11-29)
   ...FR_COOP, // local co-op's words (2026-11-30)
 };

@@ -35,6 +35,7 @@ import { ENTITIES } from '../src/data/registry';
 import { RUMORS } from '../src/data/rumors';
 import { WARES } from '../src/data/wares';
 import { WEAPON_WHERE, WEAPONS } from '../src/data/weapons';
+import { PASSAGES } from '../src/systems/veil';
 import { placesOf } from '../src/world/namedPlaces';
 import { worldLayout } from '../src/world/placements';
 import type { StoryDomain } from '../src/data/lang/story';
@@ -125,6 +126,10 @@ export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
   rooms: () => {
     const by = new Map<string, string[]>();
     for (const { layout: d } of worldLayout().dungeons) for (const r of d.rooms) if (r.def.words) (by.get(d.def.id) ?? by.set(d.def.id, []).get(d.def.id)!).push(r.def.words);
+    for (const p of PASSAGES) { // (and what the Elder Sign calls the rooms behind a hidden passage)
+      const id = p.id.split('/')[0]!;
+      (by.get(id) ?? by.set(id, []).get(id)!).push(p.room);
+    }
     return new Map([...by].map(([id, l]) => [id, [...new Set(l)]]));
   },
   // the credits: their headings and lines (a name is the same in every language)

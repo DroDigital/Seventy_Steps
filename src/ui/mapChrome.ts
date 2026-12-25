@@ -4,16 +4,21 @@
  * what a mark is, what it is called and what can be done with it. The map's picture and its choices are mapScreen.ts's.
  * 2026-10-25 ("the large box clutters the view heavily"): the key is a small tab in the lower left, shut until it is asked for (L, the pad's
  * X or a click) and remembered; open, it is two short columns of figure and name, the longer word of what to do with one on a card beside it
- * while the pointer is over it.
+ * while the pointer is over it. 2026-12-24 (every menu redrawn): nothing here has a box; what is read stands in a dark that thins to nothing,
+ * its keys are the menus' key-caps, and a sign chosen shows a view of its own ground (`buildCard`).
  */
 
 import { keyName } from '../core/bindings';
-import { t } from '../core/i18n';
+import { story, t } from '../core/i18n';
 import { padButton } from './glyphs';
-import { canvasSerif, SERIF } from './hudKit';
-import { BONE, DIM, drawMark, type MarkKind, type MarkState } from './mapIcons';
+import { canvasSerif } from './hudKit';
+import { drawMark, type MarkKind, type MarkState } from './mapIcons';
+import type { MapPlace } from '../world/mapData';
 import type { Mark } from './mapMarks';
-import { el } from './menuKit';
+import { barWord, type BarWord } from './mapTravel';
+import { box } from './menuParts';
+import { plateOf } from './plates';
+import { uiScale } from './uiScale';
 
 /** The key's rows: a figure and its name (the second line, dim, says what to do with it, on a card while the pointer is on the row). Read down the first column, then the second. */
 type MapWord = Parameters<typeof t>[0];
@@ -44,7 +49,7 @@ export const KEY_ROWS: readonly { kind: MarkKind; state?: MarkState; readonly wo
   row('marker', 'mapkey.marker', 'mapkey.markerHint'),
 ];
 
-const ICON = 24; // CSS pixels a key's figure is drawn in (at the UI's scale)
+const ICON = 26; // CSS pixels a key's figure is drawn in (at the UI's scale)
 const OPEN_KEY = 'lovecraft-souls-like/map-key';
 
 /** Whether the key was left open the last time the map was used (shut where nothing was kept). */
@@ -70,55 +75,49 @@ export interface KeyPanel {
   holds(target: EventTarget | null): boolean;
 }
 
+/** A key-cap in the menus' look, the pad's rounded. */
+const cap = (parent: HTMLElement, text: string, pad: boolean): HTMLElement => box(parent, pad ? 'pad' : '', text, 'kbd');
+
 /**
  * The key, in the panel's lower left: its tab (always shown) and, open, its two columns. `remember` is told each time it is opened or shut;
  * `pad` names the pad's button on the tab, not the key's.
  */
 export function buildKey(panel: HTMLElement, startOpen: boolean, remember: (open: boolean) => void, pad: boolean): KeyPanel {
-  const ui = 'var(--ui, 1)';
-  const root = el(panel, 'div', '', `position:absolute;left:16px;bottom:calc(52px * ${ui});font-size:calc(11px * ${ui});line-height:1.2;user-select:none`);
+  const root = box(panel, 'chart-key');
   root.addEventListener('contextmenu', (e) => e.preventDefault());
-  const tip = el(root, 'div', '', `display:none;position:absolute;left:calc(100% + 8px);width:max-content;max-width:calc(280px * ${ui});padding:6px 10px;background:#050506f2;border:1px solid #d9d0b833;color:${DIM};font-style:italic;font-size:calc(10.5px * ${ui});line-height:1.35;pointer-events:none;z-index:1`);
-  const body = el(root, 'div', '', `display:none;grid-auto-flow:column;grid-template-rows:repeat(${KEY_ROWS.length / 2},auto);gap:0 16px;margin-bottom:4px;padding:5px 10px;background:linear-gradient(160deg,#0d0c11ee,#050506e0);border:1px solid #d9d0b83a;border-top-color:#d9d0b866;box-shadow:0 3px 14px #000b`);
-  const dpr = Math.min(3, Math.max(1, globalThis.devicePixelRatio || 1));
+  const body = box(root, 'rows');
+  const tip = box(root, 'tip');
+  const dpr = Math.min(3, Math.max(1, globalThis.devicePixelRatio || 1)) * uiScale();
   for (const row of KEY_ROWS) {
-    const line = el(body, 'div', '', `display:flex;align-items:center;gap:6px;${pad ? 'min-height' : 'height'}:calc(26px * ${ui});padding:0 4px;border-radius:2px`);
+    const line = box(body, 'row');
     const c = document.createElement('canvas');
     [c.width, c.height] = [ICON * 2 * dpr, ICON * 2 * dpr];
-    c.style.cssText = `width:calc(${ICON}px * ${ui});height:calc(${ICON}px * ${ui});flex:none`;
     const ctx = c.getContext('2d');
     if (ctx) {
       ctx.scale(2 * dpr, 2 * dpr);
       const pin = row.kind === 'marker'; // the pin's point, not its head, is its place: set the head high so the whole stands in the box
-      drawMark(ctx, row.kind, ICON / 2, pin ? ICON / 2 - 2.5 : ICON / 2, pin ? 6 : row.kind === 'person' ? 8.5 : row.kind === 'place' || row.kind === 'secret' ? 9 : 7.5, row.state);
+      drawMark(ctx, row.kind, ICON / 2, pin ? ICON / 2 - 2.5 : ICON / 2, pin ? 6.5 : row.kind === 'person' ? 9.2 : row.kind === 'place' || row.kind === 'secret' ? 9.7 : 8.1, row.state);
     }
     line.append(c);
-    const words = el(line, 'div', '', 'display:flex;flex-direction:column;gap:1px;min-width:0');
-    el(words, 'div', row.words, `color:${BONE};white-space:nowrap`);
-    if (pad && row.hint) el(words, 'div', row.hint, `color:${DIM};font-style:italic;font-size:calc(9px * ${ui});line-height:1.15;white-space:normal;max-width:calc(170px * ${ui})`); // a pad has no pointer to hover with: the hint stands under the name (2026-12-08)
+    const words = box(line, '', row.words);
+    if (pad && row.hint) box(words, 'note', row.hint); // a pad has no pointer to ask with
     line.addEventListener('mouseenter', () => {
-      line.style.background = '#d9d0b814';
       tip.textContent = row.hint ?? '';
-      tip.style.top = `${body.offsetTop + line.offsetTop}px`; // beside its row, so it is never above the screen's edge
-      tip.style.display = row.hint ? 'block' : 'none';
+      tip.style.top = `${body.offsetTop + line.offsetTop + line.offsetHeight / 2}px`; // beside its row
+      tip.classList.toggle('on', !!row.hint);
     });
-    line.addEventListener('mouseleave', () => {
-      line.style.background = '';
-      tip.style.display = 'none';
-    });
+    line.addEventListener('mouseleave', () => tip.classList.remove('on'));
   }
-  const tab = el(root, 'div', '', `display:inline-flex;align-items:center;gap:7px;height:calc(24px * ${ui});padding:0 9px;background:#050506d0;border:1px solid #d9d0b833;cursor:pointer`);
+  const tab = box(root, 'tab');
   tab.setAttribute('role', 'button');
-  el(tab, 'span', 'KEY', `pointer-events:none;letter-spacing:3px;font-size:calc(9px * ${ui});color:${DIM}`);
-  el(tab, 'span', pad ? padButton('x') : keyName('KeyL'), `pointer-events:none;border:1px solid ${BONE}55;border-radius:3px;padding:0 5px;font-size:calc(10px * ${ui});color:${BONE};background:#d9d0b81a`);
-  const caret = el(tab, 'span', '', `pointer-events:none;font-family:${SERIF};font-size:calc(7px * ${ui});color:${DIM}`);
+  cap(tab, pad ? padButton('x') : keyName('KeyL'), pad);
+  box(tab, '', t('maphint.key'), 'span');
   let open = false;
   const set = (value: boolean): void => {
     open = value;
-    body.style.display = open ? 'grid' : 'none';
-    caret.textContent = open ? '\u25BC' : '\u25B2';
+    root.classList.toggle('open', open);
     tab.setAttribute('aria-expanded', String(open));
-    if (!open) tip.style.display = 'none';
+    if (!open) tip.classList.remove('on');
   };
   const toggle = (): void => {
     set(!open);
@@ -129,6 +128,35 @@ export function buildKey(panel: HTMLElement, startOpen: boolean, remember: (open
   return { toggle, holds: (target) => target instanceof Node && root.contains(target) };
 }
 
+export interface SignCard {
+  /** Shows the sign chosen, `bar` why no journey may be made to it; `left`: on the other side, where the sign itself is under it. */
+  show(p: MapPlace | null, bar: BarWord | null, pad: boolean): void;
+  aside(left: boolean): void;
+}
+
+/** The sign one would travel to: a view of its own ground, its name, and the key that goes there or what bars the way. */
+export function buildCard(panel: HTMLElement): SignCard {
+  const card = box(panel, 'chart-card');
+  const view = box(card, 'view');
+  const name = box(card, 'name');
+  const go = box(card, 'go');
+  return {
+    show(p, bar, pad) {
+      card.classList.toggle('on', !!p);
+      if (!p) return;
+      view.style.backgroundImage = `url("${plateOf(p.id)}")`;
+      name.textContent = story(p.name);
+      go.replaceChildren();
+      go.classList.toggle('barred', !!bar);
+      if (bar) return void (go.textContent = barWord(bar));
+      cap(go, pad ? padButton('a') : keyName('Enter'), pad);
+      box(go, '', t('map.travelHere'), 'span');
+      if (!pad) box(card.querySelector('.go')!, 'or', t('map.orClick'), 'span');
+    },
+    aside: (left) => void card.classList.toggle('left', left),
+  };
+}
+
 /** What each key does, for the keyboard or for the pad: groups of keys and the words beside them. `realms`: more than one realm is known (mapRealms.ts), and a key turns between them. */
 export function hintsFor(pad: boolean, mapKey: string, realms = false): readonly (readonly [readonly string[], string])[] {
   const turn: readonly (readonly [readonly string[], string])[] = realms ? [[pad ? [padButton('l3')] : [keyName('KeyQ'), keyName('KeyE')], t('maphint.realm')]] : [];
@@ -137,46 +165,52 @@ export function hintsFor(pad: boolean, mapKey: string, realms = false): readonly
     : [[[t('keyname.wheel'), '+', '−'], t('maphint.zoom')], [[t('keyname.drag'), ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(keyName).join('')], t('maphint.pan')], [[keyName('KeyC')], t('maphint.findMe')], [[t('keyname.click'), 'Tab'], t('maphint.pick')], ...turn, [[t('keyname.rightClick'), keyName('KeyF')], t('maphint.marker')], [[t('keyname.del'), t('keyname.backspace')], t('maphint.clear')], [[keyName('KeyL')], t('maphint.key')], [[mapKey], t('maphint.close')]];
 }
 
-/** The row of keys along the bottom edge. */
+/** The row of keys along the bottom edge (the key's own stands on its tab, and the realms' beside their names). */
 export function buildHints(panel: HTMLElement, pad: boolean, mapKey: string, realms = false): void {
-  const bar = el(panel, 'div', '', 'position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px;padding:12px 16px 12px;background:linear-gradient(transparent,#050506e6);pointer-events:none');
+  const bar = box(panel, 'chart-hints');
   for (const [keys, words] of hintsFor(pad, mapKey, realms)) {
-    const item = el(bar, 'div', '', 'display:flex;align-items:center;gap:4px;font-size:calc(11px * var(--ui, 1))');
-    for (const k of keys) el(item, 'span', k, `border:1px solid ${BONE}55;border-radius:3px;padding:0 5px;font-size:calc(10px * var(--ui, 1));color:${BONE};background:#d9d0b81a;letter-spacing:.5px`);
-    el(item, 'span', words, `color:${DIM};margin-left:3px`);
+    if (words === t('maphint.key') || words === t('maphint.realm')) continue;
+    const item = box(bar, 'hint-item');
+    for (const k of keys) cap(item, k, pad);
+    box(item, '', words, 'span');
   }
 }
 
 /** A compass at (x, y): north is up on this map, and the needle says so. */
 export function drawCompass(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  const ray = (turn: number, long: number, wide: number, light: string, dark: string): void => { // one arm of the rose, its two faces lit from the left
+    ctx.save();
+    ctx.rotate(turn);
+    for (const [side, fill] of [[-1, light], [1, dark]] as const) {
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(side * wide, -wide);
+      ctx.lineTo(0, -long);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    ctx.restore();
+  };
   ctx.save();
   ctx.translate(x, y);
-  ctx.fillStyle = 'rgba(11,10,14,0.7)';
-  ctx.strokeStyle = 'rgba(217,208,184,0.45)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = BONE;
-  ctx.beginPath(); // the north arm, long and bright
-  ctx.moveTo(0, -r * 0.85);
-  ctx.lineTo(r * 0.24, 0);
-  ctx.lineTo(-r * 0.24, 0);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = 'rgba(217,208,184,0.4)';
-  ctx.beginPath(); // the south arm, short and dim
-  ctx.moveTo(0, r * 0.6);
-  ctx.lineTo(r * 0.24, 0);
-  ctx.lineTo(-r * 0.24, 0);
-  ctx.closePath();
-  ctx.fill();
-  ctx.font = `${Math.round(r * 0.62)}px ${canvasSerif()}`;
+  ctx.shadowColor = '#000c';
+  ctx.shadowBlur = r * 0.5;
+  ctx.strokeStyle = 'rgba(210,182,126,0.5)';
+  ctx.lineWidth = Math.max(1, r / 26);
+  for (const ring of [r * 0.66, r * 0.72]) {
+    ctx.beginPath();
+    ctx.arc(0, 0, ring, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 4; i++) ray(((i + 0.5) * Math.PI) / 2, r * 0.6, r * 0.1, 'rgba(210,182,126,0.55)', 'rgba(92,78,54,0.7)');
+  for (let i = 1; i < 4; i++) ray((i * Math.PI) / 2, r * 0.95, r * 0.15, '#b9a680', '#5f5139');
+  ray(0, r * 1.12, r * 0.17, '#f3eee2', '#9a83cc');
+  ctx.font = `600 ${Math.round(r * 0.52)}px ${canvasSerif()}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
-  ctx.fillStyle = BONE;
-  ctx.fillText('N', 0, -r - 3);
+  ctx.fillStyle = '#f3eee2';
+  ctx.fillText('N', 0, -r * 1.2);
   ctx.restore();
 }
 
@@ -184,7 +218,7 @@ export function drawCompass(ctx: CanvasRenderingContext2D, x: number, y: number,
 export function drawCrosshair(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
   ctx.save();
   ctx.strokeStyle = 'rgba(217,208,184,0.7)';
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = Math.max(1.5, r / 6);
   ctx.shadowColor = '#000';
   ctx.shadowBlur = 3;
   ctx.beginPath();
@@ -196,37 +230,40 @@ export function drawCrosshair(ctx: CanvasRenderingContext2D, x: number, y: numbe
   ctx.restore();
 }
 
-/** The card a hovered mark opens: what it is, what it is called, what can be done with it. At the mark, kept on the screen. */
+/** What a hovered mark is, what it is called, what can be done with it: words in a dark with no edge, at the mark, kept on the screen. */
 export function drawTip(ctx: CanvasRenderingContext2D, m: Mark, w: number, h: number, k: number): void {
-  const lines: [string, string, string][] = [[m.title.toUpperCase(), `${9.5 * k}px`, DIM]];
-  if (m.name) lines.push([m.name, `${14 * k}px`, BONE]);
-  if (m.note) lines.push([m.note, `italic ${11 * k}px`, DIM]);
-  const pad = 9 * k;
+  const face = canvasSerif();
+  const lines: { text: string; font: string; colour: string; step: number; gap: number }[] = [{ text: m.title.toUpperCase(), font: `600 ${12.5 * k}px ${face}`, colour: '#d2b67e', step: 18 * k, gap: 1.7 * k }];
+  if (m.name) lines.push({ text: m.name, font: `${20 * k}px 'Seventy Titling',${face}`, colour: '#f3eee2', step: 26 * k, gap: 0.6 * k });
+  if (m.note) lines.push({ text: m.note, font: `${14.5 * k}px ${face}`, colour: '#c4beb2', step: 20 * k, gap: 0 });
+  ctx.save();
   ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
-  const sized = lines.map(([text, size, colour]) => {
-    ctx.font = `${size} ${canvasSerif()}`;
-    return { text, size, colour, width: ctx.measureText(text).width + (text === lines[0][0] ? text.length * 1.6 * k : 0) };
-  });
-  const lineH = (s: string): number => parseFloat(s.replace('italic ', '')) * 1.35;
-  const boxW = Math.max(...sized.map((l) => l.width)) + pad * 2;
-  const boxH = sized.reduce((a, l) => a + lineH(l.size), 0) + pad * 2 - 2;
-  let x = m.x + m.r * 1.2 + 10;
-  if (x + boxW > w - 8) x = m.x - m.r * 1.2 - 10 - boxW;
-  const y = Math.min(h - boxH - 8, Math.max(8, m.y - boxH / 2));
-  ctx.fillStyle = 'rgba(8,8,10,0.94)';
-  ctx.strokeStyle = 'rgba(217,208,184,0.3)';
-  ctx.lineWidth = 1;
-  ctx.fillRect(x, y, boxW, boxH);
-  ctx.strokeRect(x + 0.5, y + 0.5, boxW - 1, boxH - 1);
-  let cy = y + pad;
-  for (const l of sized) {
-    ctx.font = `${l.size} ${canvasSerif()}`;
-    if (l === sized[0]) ctx.letterSpacing = `${1.6 * k}px`;
-    ctx.fillStyle = l.colour;
-    ctx.fillText(l.text, x + pad, cy);
-    ctx.letterSpacing = '0px';
-    cy += lineH(l.size);
+  let wide = 0;
+  for (const l of lines) {
+    ctx.font = l.font;
+    ctx.letterSpacing = `${l.gap}px`;
+    wide = Math.max(wide, ctx.measureText(l.text).width);
   }
-  ctx.textBaseline = 'alphabetic';
+  const high = lines.reduce((a, l) => a + l.step, 0);
+  let x = m.x + m.r * 1.2 + 16 * k;
+  if (x + wide > w - 20 * k) x = m.x - m.r * 1.2 - 16 * k - wide;
+  const y = Math.min(h - high - 22 * k, Math.max(18 * k, m.y - high / 2));
+  const far = w + h; // the dark behind is the shadow of a shape drawn off the canvas, so nothing of the shape itself is seen
+  ctx.shadowColor = 'rgba(6,5,10,0.96)';
+  ctx.shadowBlur = 26 * k;
+  ctx.shadowOffsetX = far;
+  ctx.fillStyle = '#000';
+  for (let i = 0; i < 2; i++) ctx.fillRect(x - far - 12 * k, y - 8 * k, wide + 24 * k, high + 14 * k);
+  ctx.shadowOffsetX = 0;
+  ctx.shadowBlur = 4 * k;
+  let at = y;
+  for (const l of lines) {
+    ctx.font = l.font;
+    ctx.letterSpacing = `${l.gap}px`;
+    ctx.fillStyle = l.colour;
+    ctx.fillText(l.text, x, at);
+    at += l.step;
+  }
+  ctx.restore();
 }

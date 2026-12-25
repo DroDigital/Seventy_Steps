@@ -5,10 +5,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import { signPlace, travel } from '../src/systems/checkpoints';
+import { explore } from '../src/systems/exploration';
 import { createWorldGame } from '../src/systems/game';
 import { hintsFor } from '../src/ui/mapChrome';
 import { knownRealms, realmAnchor, realmHeading, realmHere, realmName, realmTurn } from '../src/ui/mapRealms';
 import { litSigns } from '../src/ui/mapTravel';
+import { pauseFacts } from '../src/ui/pauseLedger';
 import { allRealms, realmOf, realmRect } from '../src/world/mapData';
 import { regionAt } from '../src/world/worldMap';
 
@@ -33,9 +35,22 @@ describe('the full map shows every realm known (2026-11-24)', () => {
     const home = realmHere(g);
     expect(realmName(home)).toBe('The Waking World');
     expect(realmName(realmOf('rlyeh'))).toBe(realmOf('rlyeh')[0].name);
-    expect(realmHeading(g, home, true)[0]).toBe(home.find((r) => r.id === g.overworld!.region)!.name.toUpperCase());
-    expect(realmHeading(g, realmOf('rlyeh'), false)[0]).toBe(realmOf('rlyeh')[0].name.toUpperCase());
-    expect(realmHeading(g, realmOf('rlyeh'), false)[1]).toMatch(/CHARTED|SURVEY BEGUN/);
+    expect(realmHeading(g, home, true)[0]).toBe(home.find((r) => r.id === g.overworld!.region)!.name);
+    expect(realmHeading(g, realmOf('rlyeh'), false)[0]).toBe(realmOf('rlyeh')[0].name);
+    expect(realmHeading(g, realmOf('rlyeh'), false)[1]).toMatch(/charted|Survey begun/);
+  });
+
+  it('says as much is charted as the pause menu does beside the map’s name', () => {
+    const g = createWorldGame();
+    const ow = g.overworld!;
+    const home = realmOf(ow.region!);
+    const said = (): [string, string] => [realmHeading(g, home, true)[1], pauseFacts(g, null, false).map ?? ''];
+    ow.explored.clear();
+    expect(said()).toEqual(['Survey begun', 'Survey begun']);
+    for (const [x, z, w, d] of [regionAt(g.ecs.c.transform.get(g.player.id)!.pos.x, g.ecs.c.transform.get(g.player.id)!.pos.z)!.area]) explore(ow.explored, { x: x + w / 2, z: z + d / 2 }, 900);
+    const [map, pause] = said();
+    expect(pause).toMatch(/^\d+% charted$/);
+    expect(map.startsWith(pause)).toBe(true);
   });
 
   it('opens a realm about the investigator in their own, about its sign in another, and its middle where none is lit', () => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { NPCS } from '../src/data/npcs';
 import { QUESTS } from '../src/data/quests';
 import { createWorldGame } from '../src/systems/game';
-import { goalPlace, mainLead } from '../src/systems/lead';
+import { goalPlace, mainLead, underway } from '../src/systems/lead';
 import { wayTo } from '../src/systems/leadWay';
 import { npcPlace } from '../src/systems/npcs';
 import { startQuest } from '../src/systems/quests';
@@ -28,6 +28,16 @@ describe('where the story leads (systems/lead.ts)', () => {
     const lead = mainLead(g)!;
     expect(lead.text).toBe(QUESTS.sleepers.stages[0].note);
     expect(lead.at).toEqual(placeOf('gilman'));
+  });
+
+  it('counts what is under way as the journal lists it: the story from its first step, before its quest is begun', () => {
+    const g = createWorldGame();
+    const sides = [...g.overworld!.quests.keys()].filter((id) => !QUESTS[id].main).length; // (what a new journey begins with)
+    expect(underway(g)).toBe(sides + 1);
+    startQuest(g, 'sleepers');
+    expect(underway(g)).toBe(sides + 1);
+    startQuest(g, Object.keys(QUESTS).find((id) => !QUESTS[id].main && !g.overworld!.quests.has(id))!);
+    expect(underway(g)).toBe(sides + 2);
   });
 
   it('places every goal of the main line, and falls silent once it is done', () => {

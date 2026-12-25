@@ -3,6 +3,7 @@
 import type { Key } from './en';
 import { DE_KEEPSAKES } from './keepsakes/de';
 import { DE_COOP } from './coop/de';
+import { DE_MENUS } from './menus/de';
 import { DE_PAGES } from './pages/de';
 import { DE_MAP } from './map/de';
 import { DE_SCREENS } from './screens/de';
@@ -15,8 +16,6 @@ export const DE: Readonly<Record<Key, string>> = {
   'val.run.latch': 'Einrasten',
   'val.minimap.north': "Norden oben",
   'val.off': "Aus",
-  'val.onLc': "an",
-  'val.offLc': "aus",
   'menu.settings': "Einstellungen",
   'menu.credits': "Mitwirkende",
   'menu.quit': "Beenden",
@@ -32,13 +31,12 @@ export const DE: Readonly<Record<Key, string>> = {
   'diff.deep.note': "Der Traum, wie er gemacht wurde.",
   'diff.nightmare.name': "Albtraum",
   'diff.nightmare.note': "Die Traumwesen richten 50 % mehr Schaden an. Für jene, die hier schon gestorben sind.",
-  'title.back': "Zurück",
   'title.newSlot': "NEUES SPIEL · SPEICHERPLATZ WÄHLEN",
   'title.loadSlot': "LADEN",
   'title.slot': "Platz {n}  ·  {line}",
   'title.empty': "leer",
   'title.anew': "NEU BEGINNEN?",
-  'title.anewNote': "Ein neues Spiel ersetzt den Spielstand auf Platz {slot}. Eure erreichten Enden bleiben gespeichert.",
+  'title.anewNote': "Ein neues Spiel ersetzt den Spielstand auf Platz\u00A0{slot}. Eure erreichten Enden bleiben gespeichert.",
   'title.no': "Nein, zurück",
   'title.yes': "Ja, neu beginnen",
   'intro.goOn': "weiter",
@@ -48,11 +46,11 @@ export const DE: Readonly<Record<Key, string>> = {
   'talk.goOn': "Weiter",
   'talk.leave': "Gehen",
   'talk.trade': "Handeln",
-  'talk.rumour': "EIN GERÜCHT",
+  'talk.rumour': "Ein Gerücht",
   'talk.from': "Von {name}",
   'talk.putAway': "Weglegen",
-  'read.tome': "ein Foliant",
-  'read.note': "eine Notiz",
+  'read.tome': "Ein Foliant",
+  'read.note': "Eine Notiz",
   'pause.title': "PAUSE",
   'pause.resume': "Weiter",
   'pause.map': "Karte",
@@ -107,7 +105,7 @@ export const DE: Readonly<Record<Key, string>> = {
   'set.language': "Sprache",
   'set.hint.resolution': "640×360 liefert den vorgesehenen Retro-Look. Niedrigere Auflösungen können die Leistung verbessern.",
   'set.hint.brightness': "Erhöht den Wert, wenn ihr in den Schatten auf eurem Bildschirm wenig erkennt.",
-  'set.hint.font': "Wähle die Schrift für die Benutzeroberfläche.",
+  'set.hint.font': "Die Schrift der Benutzeroberfläche: Vollkorn, eine kräftige Buchschrift; IM Fell English, im 17. Jahrhundert geschnitten; oder EB Garamond.",
   'set.hint.uiScale': "Die Größe von Text, Anzeige und Menüs.",
   'set.hint.relief': "Stein, Ziegel, Holz und Boden zeigen im Licht der Laterne und der Lampen ihre Fugen und ihre Maserung. Schalte es aus, wenn das Spiel langsam läuft.",
   'set.hint.volume': "Alles, was ihr hört.",
@@ -170,7 +168,7 @@ export const DE: Readonly<Record<Key, string>> = {
   'mounts.importDlc': 'DLC importieren',
   'mounts.dlcInstalled': 'Motorwagen-DLC installiert.',
   'mounts.dlcNotFound': 'Steam meldet die Motorwagen-DLC nicht als erworben und installiert.',
-  'mounts.invalidDlc': 'Wähle die entpackte .seventysteps-dlc-Datei aus dem Motorwagen-Download.',
+  'mounts.invalidDlc': 'Wählt die entpackte .seventysteps-dlc-Datei aus dem Motorwagen-Download.',
   'mounts.importDlcError': 'Der DLC konnte nicht importiert werden. Versuche es erneut.',
   'mounts.included': "Im Basisspiel enthalten",
   'mounts.optional': "Optionales Aussehen",
@@ -216,12 +214,12 @@ export const DE: Readonly<Record<Key, string>> = {
   'rise.sign': "Am Ältesten Zeichen",
   'rise.signNamed': "Am Ältesten Zeichen: {sign}",
   'rise.signHint': "Kehrt zum Ältesten Zeichen zurück, an dem ihr zuletzt geruht habt. Dort könnt ihr stärker werden, bevor ihr den längeren Weg zu euren Echos nehmt.",
-  'rise.footer': "Die Kerze verkürzt den Rückweg. Das Älteste Zeichen ist der Ort, um zu wachsen. An beiden Orten werden eure Dosen aufgefüllt.",
-  'crash.webgl.title': "DER TRAUM KANN NICHT BEGINNEN",
+  'rise.footer': "An beiden Orten werden eure Dosen aufgefüllt.",
+  'crash.webgl.title': "Der Traum kann nicht beginnen",
   'crash.webgl.line': "Dieser Computer oder Browser konnte die nötige Grafik (WebGL 2) nicht starten. Meist hilft es, den Grafiktreiber oder den Browser zu aktualisieren oder die Hardwarebeschleunigung einzuschalten.",
-  'crash.lost.title': "DAS BILD IST VERLOREN",
+  'crash.lost.title': "Das Bild ist verloren",
   'crash.lost.line': "Das Grafikgerät reagiert nicht mehr. Erwacht erneut, um zum Titelbild zurückzukehren und euren letzten Spielstand zu laden, falls einer verfügbar ist.",
-  'crash.error.title': "DER TRAUM BRICHT",
+  'crash.error.title': "Der Traum bricht",
   'crash.error.line': "Das Spiel wurde unerwartet beendet. Erwacht erneut, um zum Titelbild zurückzukehren und euren letzten Spielstand zu laden, falls einer verfügbar ist.",
   'crash.again': "Erneut erwachen",
   'crash.copy': "Bericht kopieren",
@@ -332,13 +330,10 @@ export const DE: Readonly<Record<Key, string>> = {
   'boss.lampOn': "DIE LAMPE BRENNT WIEDER",
   'boss.lampOut': "EINE LAMPE ERLISCHT",
   'boss.gazeBar': "BLICK",
-  'map.travelTo': "REISE NACH {name}  ·  {again}",
-  'map.press': "{interact} DRÜCKEN",
-  'map.clickAgain': "ERNEUT KLICKEN ODER EINGABE",
-  'travel.boss': "KEINE REISE, SOLANGE DER KAMPF WÄHRT",
-  'travel.foes': "FEINDE JAGEN EUCH  ·  JETZT KEINE REISE",
-  'travel.fallen': "JETZT KEINE REISE",
-  'travel.demo': "IM VOLLEN SPIEL",
+  'travel.boss': "Keine Reise, solange der Kampf währt",
+  'travel.foes': "Feinde jagen euch: jetzt keine Reise",
+  'travel.fallen': "Jetzt keine Reise",
+  'travel.demo': "Im vollen Spiel",
   'disc.nothing': "HIER REGT SICH NOCH NICHTS. {first}",
   'disc.asked': "ETWAS WIRD ZUERST VERLANGT",
   'disc.read': "EINE SEITE IM HOF IST NOCH ZU LESEN",
@@ -507,6 +502,7 @@ export const DE: Readonly<Record<Key, string>> = {
   ...DE_PAGES, // (1.5.0)
   ...DE_SCREENS, // the Elder Sign's screens (1.5.0)
   ...DE_MAP, // the map's words (1.5.0)
+  ...DE_MENUS, // the words the menus gained when they were made anew (2026-12-23)
   ...DE_KEEPSAKES, // the keepsakes' words (2026-11-29)
   ...DE_COOP, // local co-op's words (2026-11-30)
 };

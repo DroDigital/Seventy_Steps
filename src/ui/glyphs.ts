@@ -38,10 +38,10 @@ const BUTTON_OF: Readonly<Record<Exclude<Act, 'move' | 'look'>, PadButtonName>> 
 /** What is printed on a button of the pad in hand, or of a `family`. */
 export const padButton = (button: PadButtonName, family: PadFamily = padFamily(padInHand())): string => PRINTED[family][button];
 
-const isAct = (name: string): name is Act => name === 'move' || name === 'look' || name in BUTTON_OF;
+export const isAct = (name: string): name is Act => name === 'move' || name === 'look' || name in BUTTON_OF;
 
 /** What the keyboard and mouse call an act. */
-function keysName(act: Act): string {
+export function keyGlyph(act: Act): string {
   const k = keyLayout;
   switch (act) {
     case 'move':
@@ -49,16 +49,16 @@ function keysName(act: Act): string {
     case 'look':
       return t('key.mouse');
     case 'light':
-      return 'LMB';
+      return t('keyname.lmb');
     case 'heavy':
-      return 'Shift+LMB';
+      return `${t('keyname.shift')}+${t('keyname.lmb')}`;
     case 'block':
-      return 'RMB';
+      return t('keyname.rmb');
     case 'parry':
-      return 'Shift+RMB';
+      return `${t('keyname.shift')}+${t('keyname.rmb')}`;
     case 'pause':
     case 'back':
-      return 'Esc';
+      return t('keyname.esc');
     default:
       return keyName(k[act]);
   }
@@ -70,7 +70,7 @@ export function padName(act: Act, family: PadFamily = padFamily(padInHand())): s
   if (act === 'look') return t('pad.lookStick');
   return padButton(BUTTON_OF[act], family);
 }
-export const glyph = (act: Act): string => (deviceInUse() === 'pad' ? padName(act) : keysName(act));
+export const glyph = (act: Act): string => (deviceInUse() === 'pad' ? padName(act) : keyGlyph(act));
 
 /** `text` with each `{act}` replaced by its button's name on a pad of the `family` given (the one in hand if none is), whatever device is in hand (a companion's controller). */
 export const fillPad = (text: string, family?: PadFamily): string => text.replace(/\{(\w+)\}/g, (m, act: string) => (isAct(act) ? padName(act, family) : m));

@@ -6,11 +6,12 @@
  * game with its opening, as the title's New game, or a new journey carrying the investigator's
  * strength (NG+, systems/cycles.ts). Round 17: the title's theme sounds again under it, and its
  * words come out of the dark one after another. Round 20: the ending's cutscene plays first
- * (main.ts opens the card once it is done).
+ * (main.ts opens the card once it is done). 2026-12-23: the people stand beside what became of them, and the last page is the run's numbers
+ * at the left and what comes next at the right.
  */
 
 import { ENDINGS, type EndingId } from '../data/endings';
-import { story, t as tr } from '../core/i18n';
+import { grouped, story, t as tr } from '../core/i18n';
 import { fateOf } from '../data/epilogues';
 import { NPCS } from '../data/npcs';
 import { QUESTS } from '../data/quests';
@@ -27,13 +28,11 @@ import { bossesSlain, playTime } from '../systems/tally';
 import { placesOf } from '../world/namedPlaces';
 import type { Music } from '../render/audio/music';
 import { creditsPage } from './credits';
-import { BONE, el, SERIF } from './hudKit';
+import { ENDING_SIGNS } from './endingSigns';
+import { personIcon } from './leafArt';
 import { button, createScreen, heading, type Page } from './menuKit';
-
-const BUTTON = `display:inline-block;width:auto;text-align:center;margin:28px 10px 0;padding:6px 16px;font:14px ${SERIF};letter-spacing:2px;color:${BONE};background:#141416;border:1px solid ${BONE}55;cursor:pointer`;
-
-/** One of the card's boxed choices: the lozenge that marks the one chosen stands out in the padding (it stood on the first letter). */
-const boxed = (b: HTMLButtonElement): HTMLButtonElement => ((b.style.cssText = BUTTON), (b.dataset.chip = ''), b);
+import { box, fades, title } from './menuParts';
+import { SIGNS } from './signs';
 
 /** Set before a reload: the page opens straight into a new game with its opening (main.ts). */
 export const NEW_GAME_FLAG = 'lovecraft-souls-like/new-game';
@@ -63,12 +62,12 @@ function staged(nodes: Element[], first = 300, gap = 1100): void {
 }
 
 /** The people met, each with what became of them under this ending. */
-function fates(g: Game, id: EndingId): string[] {
+function fates(g: Game, id: EndingId): { who: string; line: string }[] {
   const met = g.overworld?.met ?? new Set<string>();
   return NPCS.filter((n) => met.has(n.id)).flatMap((n) => {
     const quest = n.topics.find((t) => t.starts)?.starts;
     const line = fateOf(n.id, id, !quest || !QUESTS[quest] || isDone(g, quest));
-    return line ? [story(line)] : [];
+    return line ? [{ who: n.id, line: story(line) }] : [];
   });
 }
 
@@ -81,9 +80,9 @@ function numbers(g: Game, records: Records): [string, string][] {
     [tr('end.time'), playTime(t.frames)],
     [tr('end.level'), String(levelsBought(g) + 1)],
     [tr('end.horrors'), tr('end.of', { n: slain, of })],
-    [tr('end.kills'), String(t.kills)],
-    [tr('end.deaths'), String(t.deaths)],
-    [tr('end.echoes'), String(t.echoes)],
+    [tr('end.kills'), grouped(t.kills)],
+    [tr('end.deaths'), grouped(t.deaths)],
+    [tr('end.echoes'), grouped(t.echoes)],
     [tr('end.places'), tr('end.of', { n: g.overworld!.places.size, of: REGIONS.reduce((n, r) => n + placesOf(r.id).length, 0) })], // round 18
     [tr('end.endings'), tr('end.of', { n: records.endings.length, of: 3 })],
   ];
@@ -91,7 +90,7 @@ function numbers(g: Game, records: Records): [string, string][] {
 
 /** `theme` sounds the title's theme (main.ts), from the ending until the investigator walks on. */
 export function createEndingCard(g: Game, store: SaveStore | null, theme?: () => Music): EndingCard {
-  const screen = createScreen(4, '#050506', `left:50%;top:50%;width:min(640px,90vw);max-height:90vh;overflow-y:auto;box-sizing:border-box;padding:12px;transform:translate(-50%,-50%);text-align:center;font:16px/1.8 ${SERIF}`);
+  const screen = createScreen(4, '#000', 'left:50%;top:50%;width:min(1000px,90%);max-height:90%;overflow:hidden auto;box-sizing:border-box;padding:14px;transform:translate(-50%,-50%)');
   let music: Music | undefined;
   let noted: Records | null = null; // the ending is remembered when it is chosen, not when the card opens (round 55: a quit during the scene lost it)
   g.events.on('Ending', ({ id }) => {
@@ -108,55 +107,69 @@ export function createEndingCard(g: Game, store: SaveStore | null, theme?: () =>
     music ??= theme?.();
     const records = noted ?? noteEnding(store, id as EndingId);
     const told = fates(g, id as EndingId);
-    const goOn = (p: HTMLElement, next: Page): void => void (boxed(button(el('', '', p), tr('end.goOn'), () => screen.show(next))));
+    const sign = SIGNS[ENDING_SIGNS[id as EndingId] ?? 'elder'];
+    const goOn = (p: HTMLElement, next: Page): void => {
+      const list = box(p, 'pause go-on');
+      button(list, tr('end.goOn'), () => screen.show(next));
+    };
     const card: Page = {
       build(page) {
-        const title = el('font-size:26px;letter-spacing:10px;margin-bottom:26px', story(e.title), page);
-        const lines = el('opacity:.85', '', page);
-        for (const line of e.lines) el('margin:6px 0', story(line), lines);
+        const emblem = box(page, 'emblem', sign);
+        const name = title(page, story(e.title), { centre: true, plain: true });
+        const lines = box(page, 'closing');
+        for (const line of e.lines) box(lines, '', story(line));
         goOn(page, told.length ? after : credits);
-        staged([title, ...lines.children, page.lastElementChild!], 600, 1500);
+        staged([emblem, name, ...lines.children, page.lastElementChild!], 600, 1500);
       },
     };
     const after: Page = {
       back: () => screen.show(card),
       build(page) {
-        heading(page, tr('end.afterwards'));
-        const fates = told.map((line) => el('opacity:.8;margin:10px 0;font-size:15px;line-height:1.6', line, page));
+        const name = title(page, tr('end.afterwards'), { centre: true });
+        const body = box(page, 'scroll'); // (with large text they are more than the screen holds: they turn under the heading, and the way on stays in sight)
+        const all = box(body, 'fates');
+        fades(body);
+        const rows = told.map(({ who, line }) => {
+          const row = box(all, 'fate');
+          row.append(personIcon(who));
+          box(row, '', line);
+          return row;
+        });
         goOn(page, credits);
-        staged([...fates, page.lastElementChild!]);
+        staged([name, ...rows, page.lastElementChild!], 200, 700);
       },
     };
     const credits = creditsPage(() => screen.show(end), tr('end.goOn'));
     const nextJourney = Math.min(g.player.cycle + 1, NEW_GAME_PLUS.most) + 1;
     const capped = g.player.cycle >= NEW_GAME_PLUS.most;
     const choice = (parent: HTMLElement, label: string, detail: string, next: Page, prominent = false): void => {
-      const b = boxed(button(parent, label, () => screen.show(next)));
-      b.style.cssText = `display:block;box-sizing:border-box;width:min(100%,500px);margin:8px auto 0;padding:8px 18px;text-align:left;white-space:normal;font:15px/1.3 ${SERIF};letter-spacing:1px;color:${BONE};background:${prominent ? '#29221c' : '#141416'};border:1px solid ${prominent ? BONE + 'aa' : BONE + '55'};cursor:pointer`;
-      el('display:block;margin-top:3px;font-size:12px;letter-spacing:0;line-height:1.35;opacity:.72', detail, b);
+      const b = button(parent, label, () => screen.show(next));
+      box(b, 'sub', detail, 'span');
+      if (prominent) b.className = 'primary';
     };
     /** Every outcome is confirmed on its own page; returning or cancelling does not take the action. */
-    const confirmation = (title: string, details: readonly string[], label: string, act: () => string | void): Page => {
+    const confirmation = (name: string, details: readonly string[], label: string, act: () => string | void): Page => {
       let error = '';
       const page: Page = {
         back: () => screen.show(end),
         build(panel) {
-          heading(panel, title);
-          for (const line of details) el('opacity:.8;margin:12px auto;max-width:520px;font-size:14px;line-height:1.55', line, panel);
-          if (error) el('color:#e6bdb3;margin:12px auto;max-width:520px;font-size:14px;line-height:1.5', error, panel);
-          const buttons = el('', '', panel);
-          boxed(button(buttons, tr('end.cancel'), () => screen.show(end)));
-          boxed(button(buttons, label, () => {
+          title(panel, name, { centre: true });
+          const said = box(panel, 'asked');
+          for (const line of details) box(said, 'prose mid', line);
+          if (error) box(said, 'prose mid warn', error);
+          const buttons = box(panel, 'pause');
+          button(buttons, tr('end.cancel'), () => screen.show(end));
+          button(buttons, label, () => {
             const problem = act();
             if (problem) { error = problem; screen.show(page); }
-          }));
+          });
         },
       };
       return page;
     };
     const storageError = tr('end.storage');
     const saveCard = confirmation(tr('end.saveTitle'), [tr('end.saveLine')], tr('end.saveButton'), () => {
-      savePng(runCard(story(e.title), numbers(g, records)), `dream-${g.player.cycle + 1}-${e.title.toLowerCase().replace(/\W+/g, '-')}`);
+      savePng(runCard(story(e.title), numbers(g, records), sign), `dream-${g.player.cycle + 1}-${e.title.toLowerCase().replace(/\W+/g, '-')}`);
       screen.show(end);
     });
     const continueJourney = confirmation(tr('end.continueTitle'), [tr('end.continueLine')], tr('end.continueButton'), walkOn);
@@ -175,15 +188,18 @@ export function createEndingCard(g: Game, store: SaveStore | null, theme?: () =>
     });
     const end: Page = {
       build(page) {
-        el('font-size:18px;letter-spacing:8px;margin-bottom:14px', story(e.title), page);
-        const table = el('display:grid;grid-template-columns:1fr auto;gap:0 24px;max-width:340px;margin:0 auto;text-align:left;font-size:13px;line-height:1.45', '', page);
-        for (const [k, v] of numbers(g, records)) (el('opacity:.6', k, table), el('', v, table));
-        heading(page, tr('end.whatNext'));
-        const buttons = el('', '', page);
-        choice(buttons, tr('end.plusChoice', { n: nextJourney }), tr('end.plusChoiceNote'), newGamePlus, true);
-        choice(buttons, tr('end.continueChoice'), tr('end.continueChoiceNote'), continueJourney);
-        choice(buttons, tr('end.freshChoice'), tr('end.freshChoiceNote'), freshStart);
-        choice(buttons, tr('end.saveChoice'), tr('end.saveChoiceNote'), saveCard);
+        title(page, story(e.title), { kicker: tr('end.afterwards') });
+        const two = box(page, 'reckoning');
+        const run = box(two, 'run');
+        box(run, 'emblem', sign);
+        const table = box(run, 'facts');
+        for (const [k, v] of numbers(g, records)) (box(table, '', k, 'span'), box(table, '', v, 'b'));
+        const next = box(two, 'next');
+        heading(next, tr('end.whatNext'));
+        choice(next, tr('end.plusChoice', { n: nextJourney }), tr('end.plusChoiceNote'), newGamePlus, true);
+        choice(next, tr('end.continueChoice'), tr('end.continueChoiceNote'), continueJourney);
+        choice(next, tr('end.freshChoice'), tr('end.freshChoiceNote'), freshStart);
+        choice(next, tr('end.saveChoice'), tr('end.saveChoiceNote'), saveCard);
       },
     };
     screen.show(card);

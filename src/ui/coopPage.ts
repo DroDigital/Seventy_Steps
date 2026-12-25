@@ -1,44 +1,56 @@
 /**
- * The pause menu's Companion page (2026-11-30, local co-op, Obsidian Veil layout): what a companion is
- * and shares, a way to call one, and to send one home; the companion's controls, and that horrors weigh
- * more with two. Drawn again as the call is answered (ui/coopSession.ts redraws the menu).
+ * The pause menu's Companion page (2026-11-30, local co-op; drawn anew on 2026-12-23): what a companion is
+ * and shares, a way to call one, and to send one home; the buttons of the companion's controller, and that horrors weigh
+ * more with two. Beside it stands the companion, in the paler coat, only a shape until one is there. Drawn again as the call is
+ * answered (ui/coopSession.ts redraws the menu).
  */
 
 import { story, t } from '../core/i18n';
 import { WEAPONS } from '../data/weapons';
 import type { Game } from '../systems/components';
 import type { CoopSession } from './coopSession';
-import { fill, fillPad } from './glyphs';
-import { GOLD } from './hudKit';
-import { elderAstrolabeSvg } from './menuFx';
+import { fillPad } from './glyphs';
+import { keyed } from './keyCaps';
+import { picture } from './leafArt';
 import type { Page } from './menuKit';
-import { ACCENT, BRIGHT, button, el, footer, heading, INK, title } from './menuParts';
+import { box, button, el, footer, heading, title } from './menuParts';
+
+/** The buttons, each as printed on its pad, and what it does: the line of them taken apart at its dots, a button named by its act or by the cross's arrow. */
+const padKeys = (line: string): readonly (readonly [cap: string, does: string])[] =>
+  line.split(' · ').map((part) => {
+    const [, cap, does] = /^(\{\w+\}|\S+ [←→↑↓])\s+(.+)$/u.exec(part) ?? ['', '', part];
+    return [cap!, does!];
+  });
 
 export function coopPage(g: Game, coop: CoopSession, back: () => void): Page {
   const page: Page = {
     back: () => (coop.cancel(), back()),
-    wide: 680,
+    wide: 1120,
+    high: 690,
     build(p) {
-      const astro = el(p, 'div');
-      astro.className = 'sanctuary-astrolabe';
-      astro.dataset.pin = '';
-      astro.innerHTML = elderAstrolabeSvg(120);
       title(p, t('coop.title'));
-      const text = (line: string, style = ''): void => void el(p, 'div', line, `max-width:480px;margin:0 auto 12px;text-align:center;line-height:1.58;color:${INK}dc;${style}`);
-      text(fill(t('coop.note')));
-      const list = el(p, 'div', '', 'margin:10px 0 14px');
-      list.className = 'pause';
+      const body = box(p, 'companion');
+      const words = box(body, 'words');
+      keyed(box(words, 'prose'), t('coop.note'));
       if (coop.state === 'here') {
-        if (coop.padName) text(t('coop.holds', { pad: coop.padName }), `font-size:12.5px;color:${ACCENT}`);
-        if (coop.lost) text(t('coop.lost'), 'color:#e27f70');
-        if (g.coop) text(`${t('coop.tag')}  ·  ${story(WEAPONS[g.coop.seat.weapon].name)}`, `font-size:12px;letter-spacing:2px;color:${GOLD}`);
-        button(list, t('coop.dismiss'), () => (coop.dismiss(), back()));
+        const weapon = g.coop ? ` ${t('coop.tag')}  ·  ${story(WEAPONS[g.coop.seat.weapon].name)}` : '';
+        if (coop.lost) box(words, 'lost', t('coop.lost'));
+        else if (coop.padName || weapon) box(words, 'fine', [weapon.trim(), coop.padName && t('coop.holds', { pad: coop.padName })].filter(Boolean).join('  ·  '));
+        button(words, t('coop.dismiss'), () => (coop.dismiss(), back()));
       } else if (coop.state === 'waiting') {
-        text(coop.free > 0 ? fillPad(t('coop.waiting'), coop.family) : t('coop.noPad'), `letter-spacing:1.2px;color:${BRIGHT}`); // (no button to choose: the second controller's A must not choose it; Back cancels)
-      } else button(list, t('coop.call'), () => coop.call());
-      heading(p, t('coop.controls')).style.margin = '16px 24px 8px';
-      text(fillPad(t('coop.controlsLine'), coop.family), `font-size:13px;color:${INK}cc`);
-      text(t('coop.harder'), `font-size:12.5px;color:${INK}96;font-style:italic`);
+        box(words, 'waits', coop.free > 0 ? fillPad(t('coop.waiting'), coop.family) : t('coop.noPad')); // (no button to choose: the second controller's A must not choose it; Back cancels)
+      } else button(words, t('coop.call'), () => coop.call());
+      heading(words, t('coop.controls'));
+      const keys = box(words, 'pad-keys');
+      for (const [cap, does] of padKeys(t('coop.controlsLine'))) {
+        const one = box(keys, '');
+        if (cap) box(one, 'pad', fillPad(cap, coop.family), 'kbd');
+        else el(one, 'span');
+        el(one, 'span', does);
+      }
+      box(words, 'fine', t('coop.harder'));
+      const here = coop.state === 'here';
+      picture(body, { kind: 'figure', who: 'companion', weapon: g.coop?.seat.weapon ?? g.player.weapon, dark: !here });
       footer(p, '', page.back);
     },
   };

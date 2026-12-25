@@ -1,0 +1,6 @@
+Seventy Signs
+Copyright (c) 2026 Alessandro A. Foddis (DigitalDro). All rights reserved.
+
+The marks of this font were drawn in code for Seventy Steps (tools/fonts/signs.py) and are part of the game: no part of the
+font may be used, copied, modified or distributed apart from it without the written permission of the copyright holder
+(see LICENSE at the root of the game's repository).

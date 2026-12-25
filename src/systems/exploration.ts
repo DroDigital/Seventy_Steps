@@ -35,13 +35,18 @@ function cellsFor(ex: Explored, r: RegionDef): Uint8Array {
   return a;
 }
 
-/** Whether the ground at (x, z) has been seen: past the land's border, whether the land its coast is of has (2026-12-22). */
-export function isExplored(ex: Explored, x: number, z: number): boolean {
+/** The region and the cell of it that ground at (x, z) is known by: past the land's border, those of the land its coast is of (2026-12-22). */
+export function knownBy(x: number, z: number): { region: string; cell: number } | null {
   const land = nearestLand(x, z);
-  if (!land) return false;
+  if (!land) return null;
   const rc = regionRect(land.region);
-  const i = cellAt(land.region, Math.min(land.x, rc.x1 - 1), Math.min(land.z, rc.z1 - 1));
-  return (ex.get(land.region.id)?.[i] ?? 0) > 0;
+  return { region: land.region.id, cell: cellAt(land.region, Math.min(land.x, rc.x1 - 1), Math.min(land.z, rc.z1 - 1)) };
+}
+
+/** Whether the ground at (x, z) has been seen. */
+export function isExplored(ex: Explored, x: number, z: number): boolean {
+  const by = knownBy(x, z);
+  return !!by && (ex.get(by.region)?.[by.cell] ?? 0) > 0;
 }
 
 /** Marks every cell whose centre lies within `radius` of `at` as seen; the regions that gained any. */
@@ -70,6 +75,12 @@ export function explore(ex: Explored, at: XZ, radius: number = EXPLORE.sight): S
 export function exploredShare(ex: Explored, r: RegionDef): number {
   const a = ex.get(r.id);
   return a ? a.reduce((n, v) => n + (v ? 1 : 0), 0) / a.length : 0;
+}
+
+/** The share (0..1) of a realm seen: its regions', each counted by how much land it has. */
+export function realmShare(ex: Explored, realm: readonly RegionDef[]): number {
+  const land = (r: RegionDef): number => r.area[2] * r.area[3];
+  return realm.reduce((s, r) => s + exploredShare(ex, r) * land(r), 0) / realm.reduce((s, r) => s + land(r), 0);
 }
 
 /** Looks around every few frames, once the investigator has moved to a new cell. */

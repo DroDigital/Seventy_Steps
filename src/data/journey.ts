@@ -16,16 +16,17 @@ export interface PartDef {
   id: PartId; // its words are `part.<id>` and `part.<id>.line` (data/lang)
   quest: string; // the main quest whose stage begins it...
   stage: number; // ...and which stage
+  view: string; // the Elder Sign whose ground it is pictured by (ui/plates.ts)
 }
 
 /** The parts of the journey, in order. */
 export const PARTS: readonly PartDef[] = [
-  { id: 'sleepers', quest: 'sleepers', stage: 0 },
-  { id: 'witch', quest: 'witch_house', stage: 0 },
-  { id: 'stair', quest: 'descent', stage: 0 },
-  { id: 'seals', quest: 'kadath', stage: 0 },
-  { id: 'kadath', quest: 'kadath', stage: 1 },
-  { id: 'key', quest: 'silver_key', stage: 0 },
+  { id: 'sleepers', quest: 'sleepers', stage: 0, view: 'hub_quad' },
+  { id: 'witch', quest: 'witch_house', stage: 0, view: 'arkham_witch' },
+  { id: 'stair', quest: 'descent', stage: 0, view: 'hub_dream' },
+  { id: 'seals', quest: 'kadath', stage: 0, view: 'dunwich_sentinel' },
+  { id: 'kadath', quest: 'kadath', stage: 1, view: 'dream_hatheg' },
+  { id: 'key', quest: 'silver_key', stage: 0, view: 'beyond_court' },
 ];
 
 /** The ring each realm is met in: the university; Arkham; the waking world beyond; down the stair and through the gates; past Kadath. */
