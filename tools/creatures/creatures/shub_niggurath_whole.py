@@ -181,7 +181,7 @@ def lighter(level, points, tris, corner_uv, _target):
         if kind not in page:
             p, f = pieces.mesh(kind, level)
             own = corner_uv[start:start + len(t)]
-            page[kind] = (f, mesh_ops._uvs_from(raw, t, own, p, f))
+            page[kind] = (f, mesh_ops.uvs_by_chart(raw, t, own, p, f))
         start += len(t)
     uv = [page[kind][1] if (t == page[kind][0]).all() else page[kind][1][:, ::-1] for _, _, t, kind, _ in far]
     return P, T, np.concatenate(uv)

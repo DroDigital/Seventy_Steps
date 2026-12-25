@@ -7461,3 +7461,17 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
   now, and the Echoes have a line of their own (what they are enough for broke over two). In a window of 560 to 660 pixels' height (a UI scale of 1.1 to 1.25) the weapons and relics at
   its foot were cut off by the window's edge, and only a mouse could scroll to them: such a window has them closer together, and from 610 down they are left out (Arms has them). The
   pictures' check (`tools/menu_shots.mjs --check`) says now of every page what is out of sight where no key and no pad can bring it back.
+
+## 2026-12-25, the far bodies' striped plates (asked, of a picture of Shub-Niggurath: "does he really look like that ingame? the texture looks buggy/glitchy for some reason")
+
+- **It did look so in the game, from 14 m off, and eighteen bodies with it.** The farther levels of detail (`MODEL_LOD`, 14 and 30 m) had each corner of a triangle read from whichever island of the page that corner
+  lay on. A far triangle is large and often lies across a cut of the unwrap; its corners then stood on two or three islands, and it was drawn with all that is between them, the islands' grown edges (`paint.pad_islands`)
+  in nested stripes. Her middle level took 93 pages' worth of texture where her first takes 1.2. Near by she was always right, which is why the sheets' pictures did not show it.
+- **Which:** the Ancient Ones, the cultist, the Daemon Pipers, the elder thing, the flying polyp and its boss, the Gnoph-Keh, the hybrid mummy, the Martense, the Nameless City's reptile, Nyarlathotep in both bodies,
+  Rhan-Tegoth, the shoggoth and Shub-Niggurath at both farther levels; Keziah Mason, the rats and Yig at the last. That "a smear along a seam is never seen" (`ACROSS_SEAMS`) was said of bodies a few pixels high; it was not
+  true of them at 14 m either.
+- **Mended at its root:** `mesh_ops._uvs_from` is gone, and `uvs_by_chart` (Hastur's, 2026-12-23: a triangle's three corners from the one island most of it lies on) stands in all its places, so a build cannot bring it back.
+- **The shipped files were mended from what they hold themselves** (`tools/creatures/far_pages.py`), not built again: the first level, the pages, the bones and the clips are the bytes they were, and so is where every
+  point of the farther levels stands. No page was painted. The hurt shapes keep their numbers and take the files' new hash. The files are 6.3 MB smaller together (45.5 to 39.1), for a point no longer has to be split for every triangle.
+- **Measured:** the colour a far body has at a place against the near body's there, as a mean of 255: Nyarlathotep 14.6 and 20.8 before (middle, far), 2.4 and 3.2 now; Yig's last 19.5, now 5.2; Shub-Niggurath 25.6 and 30.3,
+  now about 14 at both, where her near body against itself is 13.1. `tests/modelFarPages.test.ts` holds every model to it: a farther level takes no more of the page than the first.
