@@ -19,6 +19,19 @@ export async function drawBeasts(keys: readonly string[], size: number): Promise
   return drawn;
 }
 
+/** A creature's face in a list as it first comes to be drawn while another goes about its page `beside` it, a tenth of a second to a picture, and the same drawn `alone`; null where it is given up. */
+export async function drawBeside(moving: string, waiting: string, size: number): Promise<{ beside: BeastDrawn; alone: BeastDrawn } | null> {
+  const [page, face] = [0, 1].map(() => Object.assign(document.createElement('canvas'), { width: size, height: size }).getContext('2d', { willReadFrequently: true })!) as [CanvasRenderingContext2D, CanvasRenderingContext2D];
+  const drawn = (): BeastDrawn | null => (paintModel(face, waiting, size, size, { small: 'face' }) ? read(face.getImageData(0, 0, size, size).data, size) : null);
+  for (let time = 0; modelled(waiting); time += 0.1) {
+    paintModel(page, moving, size, size, { time });
+    const beside = drawn();
+    if (beside) return { beside, alone: (drawn(), drawn()!) };
+    await new Promise((then) => requestAnimationFrame(then));
+  }
+  return null;
+}
+
 function read(px: Uint8ClampedArray, size: number): BeastDrawn {
   let [there, thin, edge] = [0, 0, 0];
   const colour: [number, number, number] = [0, 0, 0];

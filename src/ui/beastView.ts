@@ -1,8 +1,9 @@
 /**
  * The creatures on the menus' pages (2026-12-23, asked for: every menu made to look better), for the bestiary, the journal and the
  * achievements. A creature is its 3D model (2026-12-24, asked for: the models in place of the drawn frames; render/beastStage.ts): on its page
- * it stands, walks and strikes, and is turned with the mouse; beside its name in a list it is its head and shoulders, still. One that has no
- * model here is shown as it was drawn: the author's own frames, unchanged, at a whole number of the screen's pixels to one of theirs.
+ * it stands, walks and strikes, and is turned with the mouse; beside its name in a list it is its head and shoulders, still, or while it has
+ * not been met the shape of all of it. One that has no model here is shown as it was drawn: the author's own frames, unchanged, at a whole
+ * number of the screen's pixels to one of theirs.
  */
 
 import { modelled, paintModel } from '../render/beastStage';
@@ -122,10 +123,10 @@ function paintDrawn(ctx: CanvasRenderingContext2D, key: string, w: number, h: nu
 
 const faces = new Map<string, HTMLCanvasElement>(); // each painted once, as it first comes into sight
 
-/** A creature's head and shoulders as a small still picture beside its name; `dark`: a shape only, of one not yet met. */
+/** A creature's head and shoulders as a small still picture beside its name; `dark`: a shape only, of one not yet met, and of the whole of it (a head alone is a spot like any other). */
 export function beastIcon(key: string, size = 40, dark = false): HTMLCanvasElement {
   const n = Math.round(size * sharpness());
-  const canvas = Object.assign(document.createElement('canvas'), { width: n, height: n, className: 'icon face' });
+  const canvas = Object.assign(document.createElement('canvas'), { width: n, height: n, className: dark ? 'icon shape' : 'icon face' });
   const kept = `${key}|${n}|${dark}`; // (a shape has no light behind it)
   const stamp = (face: HTMLCanvasElement): void => {
     faces.set(kept, face);
@@ -137,30 +138,33 @@ export function beastIcon(key: string, size = 40, dark = false): HTMLCanvasEleme
     ctx.fillStyle = '#4b4459';
     ctx.fillRect(0, 0, n, n);
   };
-  const drawn = (): void => whenDrawn(() => stamp(faces.get(kept) ?? drawnFace(key, n)));
+  const drawn = (): void => whenDrawn(() => stamp(faces.get(kept) ?? drawnStill(key, n, dark)));
   if (faces.has(kept)) stamp(faces.get(kept)!);
   else if (!modelled(key)) drawn();
   else whenInSight(canvas, () => {
     if (!faces.has(kept) && !modelled(key)) return drawn(), true; // (its model could not be read)
     const face = faces.get(kept) ?? Object.assign(document.createElement('canvas'), { width: n, height: n });
-    if (!faces.has(kept) && !paintModel(face.getContext('2d')!, key, n, n, { face: true, shaded: !dark })) return false;
+    if (!faces.has(kept) && !paintModel(face.getContext('2d')!, key, n, n, { small: dark ? 'whole' : 'face', shaded: !dark })) return false;
     stamp(face);
     return true;
   });
   return canvas;
 }
 
-/** The upper part of a creature as it was drawn, square, `n` pixels to its side. */
-function drawnFace(key: string, n: number): HTMLCanvasElement {
+/** A creature as it was drawn, square, `n` pixels to its side: the upper part of it, or the `whole`. */
+function drawnStill(key: string, n: number, whole: boolean): HTMLCanvasElement {
   const face = Object.assign(document.createElement('canvas'), { width: n, height: n });
   const entity = art!.manifest.entities[key];
   const ctx = face.getContext('2d');
   if (!entity || !ctx) return face;
   const f = art!.manifest.frames[entity.directions.front.actions.idle![0]!]!;
   const [x0, y0, x1, y1] = f.bounds;
-  const side = Math.min(Math.max(16, Math.min(x1 - x0, (y1 - y0) * 0.62)), Math.max(x1 - x0, y1 - y0)); // the upper part of it, square
+  const [wide, tall] = [x1 - x0, y1 - y0];
+  const side = whole ? Math.max(wide, tall) : Math.min(Math.max(16, Math.min(wide, tall * 0.62)), Math.max(wide, tall)); // of a square of it
   ctx.imageSmoothingEnabled = side > n;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(art!.pages[f.page]!, f.x + (x0 + x1) / 2 - side / 2, f.y + y0 - side * 0.04, side, side, 0, 0, n, n);
+  const k = (n * 0.96) / side;
+  if (whole) ctx.drawImage(art!.pages[f.page]!, f.x + x0, f.y + y0, wide, tall, (n - wide * k) / 2, (n - tall * k) / 2, wide * k, tall * k);
+  else ctx.drawImage(art!.pages[f.page]!, f.x + (x0 + x1) / 2 - side / 2, f.y + y0 - side * 0.04, side, side, 0, 0, n, n);
   return face;
 }

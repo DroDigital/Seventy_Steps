@@ -38,6 +38,10 @@ describe('a creature on a page as its model', () => {
       await page.goto('http://page.test/');
       await page.addScriptTag({ content: result.output[0].code });
       const drawn = await page.evaluate<Record<string, BeastDrawn | null>>("fixture.drawBeasts(['ghoul', 'moon_bog_wraith', 'shunned_house_entity'], 160)");
+      const rat = await page.evaluate<{ beside: BeastDrawn; alone: BeastDrawn } | null>("fixture.drawBeside('ghoul', 'brown_jenkin', 96)");
+      expect(rat, 'one made ready beside a creature that moves is not given up').not.toBeNull();
+      expect(rat!.alone.there, 'its face').toBeGreaterThan(0.2);
+      expect(Math.abs(rat!.beside.there / rat!.alone.there - 1), 'nor taken by the other\'s measures').toBeLessThan(0.02);
       expect(errors).toEqual([]);
       for (const [key, d] of Object.entries(drawn)) {
         expect(d, `${key} has a model`).not.toBeNull();

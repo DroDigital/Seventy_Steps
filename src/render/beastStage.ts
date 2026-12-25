@@ -70,7 +70,7 @@ const STAGE = {
   hold: [11, 0.3] as const, // how fast the eye draws back from a body that opens out, and comes in on one that closes, 1/s
   kept: 4, // bodies whose skins stay with the renderer
   light: [0.27, 0.6, 0.55, 2.4] as const, // how bright a body is, by its own picture, that is shown in the page's light as it is, how far another is made up for, and between what shares...
-  bright: [0.93, 0.7] as const, // ...and how bright its brightest parts may come of it: all but so much of it is under this
+  bright: [0.97, 0.7] as const, // ...and how bright its brightest parts may come of it: all but so much of it is under this (a pale face over a black coat is no more of it than that, and it is what is looked at)
   eyes: [0.03, 0.34] as const, // how wide the glow about its eyes is, as a share of its height, and how bright
   settle: 36, // steps its cloth and its tails hang before it is first seen
   share: 6, // ms of a frame that making one ready may take
@@ -128,11 +128,13 @@ interface Body {
   leaf: boolean; // ...and whether as the picture of a page, not as a face in a list
   calm: boolean; // it stands, and what hangs from it hangs still
   time: number; // the page's own seconds as it was last drawn
+  clock: number; // its own
   act: number; // which of ACTS, counted on
   into: number; // seconds into it
   at: number; // metres it has walked
   seen: number; // seconds it has been shown
-  light: number; // how much of the page's light it is shown in
+  light: number; // how much of the page's light it is shown in...
+  black: number; // ...and how much it would be given for its darkness alone, by which there is a light behind it
   veiled: PageLight | null; // the light it is shown in where it is only partly there: veils, a vapour, a jelly
   fine: boolean; // it has veils to it: it is drawn finer than the rest
   shown: number; // the share of its own light it is shown by
@@ -153,8 +155,9 @@ scene.add(halos.mesh);
 const bodies = new Map<string, Body>();
 const recent: Body[] = []; // drawn of late, the last first
 let views: Views | null = null;
-let clock = 1; // the stage's own seconds
+let clock = 1; // the seconds of the body on the stage: each has its own (by another's, the tail of one that is being made ready flies apart)
 let tall = 1; // the height of the body that is being drawn, metres
+let laid: Body | null = null; // the one laid last: where a body's parts are is told a picture late, and by then of whichever was laid before it
 
 /* The world's light and weather for the length of a picture. */
 const slots = (worldUniforms.uLamps.value as THREE.Vector4[]).length;
@@ -331,7 +334,7 @@ function bodyOf(key: string): Body | null {
   const def = resolveCreature(id, variant);
   const asset = def && assets.assetAt(def);
   if (!def || !asset || !showRenderer()) return null;
-  const b: Body = { key, id: ID + bodies.size, def, variant, asset, blows: [], state: 'known', asked: 0, leaf: false, calm: false, time: 0, act: 0, into: 0, at: 0, seen: 0, light: 1, veiled: null, fine: false, shown: 1, astray: new Set(), beyond: [], held: null };
+  const b: Body = { key, id: ID + bodies.size, def, variant, asset, blows: [], state: 'known', asked: 0, leaf: false, calm: false, time: 0, clock: 1, act: 0, into: 0, at: 0, seen: 0, light: 1, black: 1, veiled: null, fine: false, shown: 1, astray: new Set(), beyond: [], held: null };
   bodies.set(key, b);
   return b;
 }
@@ -419,10 +422,14 @@ function settle(b: Body): void {
 /** Has the models' own hand draw the body as it is after `dt` more seconds; `still`: standing, held at one moment. */
 function lay(b: Body, dt: number, still: boolean): void {
   for (; dt > STAGE.step * 1.01; dt -= STAGE.step) lay(b, STAGE.step, still);
+  if (laid !== b) {
+    laid = b;
+    lay(b, 0, still);
+  }
   views ??= first();
   const model = loading!.loadedModel(b.asset)!;
   tall = model.height;
-  clock += dt;
+  clock = b.clock += dt;
   world.ecs.c.actor.get(b.id)!.move = null;
   if (still) views.pins.set(b.id, { clip: 'idle', frame: 0 });
   else {
@@ -484,14 +491,15 @@ function act(b: Body, model: Model, dt: number): void {
   }
 }
 
-/** How much of the page's light a body is shown in, by how many texels of its picture are how bright (of 256) and how much of it is `there`: a black one and a thin one are given more, a white one less, so each is seen for what it is and neither is lost on the page nor burnt out, nor a pale face over a black coat. */
-function lightFor(texels: Uint32Array, there: number): number {
+/** How much of the page's light a body is shown in, by how many texels of its picture are how bright (of 256) and how much of it is `there`: a black one and a thin one are given more, a white one less, so each is seen for what it is and neither is lost on the page nor burnt out, nor a pale face over a black coat; and how much its darkness alone would have it given. */
+function lightFor(texels: Uint32Array, there: number): readonly [light: number, black: number] {
   const [[middle, bend, least, most], [share, bright]] = [STAGE.light, STAGE.bright];
   const all = texels.reduce((a, n) => a + n, 0);
   const mean = meanOf(texels) * there;
   let [top, under] = [0, 0];
   while (under < all * share) under += texels[top++]!;
-  return Math.max(least, Math.min(most, (middle / Math.max(mean, 0.01)) ** bend, bright / (top / 255) / there));
+  const black = Math.max(least, Math.min(most, (middle / Math.max(mean, 0.01)) ** bend));
+  return [Math.max(least, Math.min(black, bright / (top / 255) / there)), black];
 }
 
 /** How bright a body is on the whole, by how many texels of its picture are how bright. */
@@ -575,10 +583,10 @@ function seenIn(b: Body, r: THREE.WebGLRenderer, target: THREE.WebGLRenderTarget
     if (x1 < 0) return found;
     if (lights) {
       const there = thereOf(texels, n);
-      b.light = lightFor(shine, there);
+      [b.light, b.black] = lightFor(shine, there);
       const { plan, meta } = loading!.loadedModel(b.asset)!;
       if (there < STAGE.veiled) b.veiled = plan === 'form' && !meta.form?.light?.length ? MOONLIT : SEEN_THROUGH;
-      if (b.veiled === MOONLIT) b.light *= STAGE.shines;
+      if (b.veiled === MOONLIT) [b.light, b.black] = [b.light * STAGE.shines, b.black * STAGE.shines];
       if (b.veiled && meanOf(shine) > STAGE.burns[0]) b.shown = STAGE.burns[1];
     }
     const span = tan * grown[4]!; // metres from the middle of the picture to its edge
@@ -624,7 +632,7 @@ function about(ctx: CanvasRenderingContext2D, b: Body, w: number, h: number, cap
   ctx.globalCompositeOperation = 'destination-over';
   ctx.imageSmoothingEnabled = true;
   const [[, , least, most], [pale, black]] = [STAGE.light, STAGE.behind];
-  round(ctx, 'light', w / 2, h * 0.46, w * 0.5, h * 0.5, pale + (black - pale) * ((b.light - least) / (most - least)) ** 2);
+  round(ctx, 'light', w / 2, h * 0.46, w * 0.5, h * 0.5, pale + (black - pale) * ((b.black - least) / (most - least)) ** 2);
   const reach = tall * 0.3;
   if (caps && !IN_WATER.has(b.def.id)) for (let i = 0; i < caps.length; i += 7) for (const o of b.astray.has(i / 7) ? [] : [i, i + 3]) {
     const r = caps[i + 6]!;
@@ -685,27 +693,28 @@ export interface Shot {
   readonly turned?: number; // radians it has been turned by hand
   readonly still?: boolean; // one moment of it, held
   readonly shaded?: boolean; // a little light behind it, and under the whole of it its shadow
-  readonly face?: boolean; // its head and shoulders, held still
+  readonly small?: 'face' | 'whole'; // a still for a list, of which its page knows nothing: its head and shoulders, or all of it
 }
 
 /** Draws a creature as its model into a canvas `w` by `h` of its pixels. False while it is being made ready, or where it has none (`modelled` says). */
 export function paintModel(ctx: CanvasRenderingContext2D, key: string, w: number, h: number, shot: Shot = {}): boolean {
   const b = bodyOf(key);
   if (!b || b.state === 'none') return false;
-  if (b.state !== 'ready') return ask(b, !shot.face), false;
-  const still = shot.still || shot.face || false;
+  if (b.state !== 'ready') return ask(b, !shot.small), false;
+  const still = shot.still || !!shot.small;
   const time = shot.time ?? b.time;
   const dt = still ? 0 : Math.min(STAGE.longest, Math.max(0, time - b.time));
-  if (!shot.face) b.time = time;
+  if (!shot.small) b.time = time;
   const turn = STAGE.from + (shot.turned ?? 0) + (still ? 0 : Math.sin((b.seen / STAGE.sway[1]) * Math.PI * 2) * STAGE.sway[0]);
-  look(turn, shot.face ? 0.08 : pitchOf(loading!.loadedModel(b.asset)!.height));
+  look(turn, shot.small === 'face' ? 0.08 : pitchOf(loading!.loadedModel(b.asset)!.height));
   if (still) settle(b);
-  else if (b.calm) lay(b, 0, false); // (where its parts are is told a picture late)
+  else if (b.calm) lay(b, 0, false); // (and it was standing in the last)
   lay(b, dt, still);
   b.seen += dt;
   const caps = views!.capsules(b.id)!;
   const whole = (): Float32Array => edgesOf(caps, b.at, w / h, beyondAt(b, turn), b.veiled ? STAGE.roomy : 1, ownOf(b), IN_WATER.has(b.def.id) ? 0 : undefined);
-  if (!shot.face) shoot(ctx, b, w, h, hold(b, whole(), dt, still));
+  if (!shot.small) shoot(ctx, b, w, h, hold(b, whole(), dt, still));
+  else if (shot.small === 'whole') shoot(ctx, b, w, h, whole());
   else {
     const head = b.veiled ? undefined : headOf(b, caps); // (a veil and a vapour have no face)
     if (head) {
@@ -715,7 +724,7 @@ export function paintModel(ctx: CanvasRenderingContext2D, key: string, w: number
     }
     if (!head || filled(ctx, w, h) < STAGE.least) shoot(ctx, b, w, h, whole());
   }
-  if (shot.shaded) about(ctx, b, w, h, shot.face ? null : caps);
+  if (shot.shaded) about(ctx, b, w, h, shot.small ? null : caps);
   clear();
   keep(b);
   return true;

@@ -268,6 +268,7 @@ const LEAF = `
 [data-menu] .art .sigil{display:flex;align-items:center;justify-content:center;font-size:min(128px,calc(var(--art,232px)*.88));line-height:1;color:${ACCENT};opacity:.62;text-shadow:0 0 44px ${ACCENT}88}
 [data-menu] .art .sigil svg{max-width:80%;max-height:92%}
 [data-menu] .art .sigil.won{color:${BRASS};opacity:.86;text-shadow:0 0 44px ${BRASS}77}
+[data-menu] .icon.shape{width:42px;height:42px}
 [data-menu] .icon.face{width:42px;height:42px;-webkit-mask:radial-gradient(closest-side,#000 74%,transparent);mask:radial-gradient(closest-side,#000 74%,transparent)}
 [data-menu] .emblems button .mark{width:42px;font-size:28px}
 [data-menu] .emblems button .icon+.words,[data-menu] .emblems button .mark+.words{padding-right:8px}
