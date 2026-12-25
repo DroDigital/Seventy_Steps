@@ -9,6 +9,9 @@ import { creatureModel } from '../src/systems/creatures';
 import { createGame } from '../src/systems/game';
 import { place, steps } from './helpers';
 
+/** A build of one well on in the game. */
+export const SEASONED = { vigour: 18, endurance: 9, might: 17 } as const;
+
 export interface BossGame {
   g: Game;
   boss: Entity;

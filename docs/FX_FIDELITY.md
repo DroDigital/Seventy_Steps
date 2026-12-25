@@ -154,6 +154,9 @@ Their marks were laid where a blow's numbers put them, turned about the body's m
   breath is seen at the mouth.
 - **The glint before a heavy blow and the crimson flare and alert of a grab are gone**, by the same rule as the horrors'. A dread, a look, ground that opens and
   what spills are warned of, on the same clock.
+- **A swarm** (the rats, Yig's children) bites with its three foremost, and each of their jaws draws its own (`Posed.pack`, `render/models/bodyPoints.ts`).
+- **One of a horror's kind met on the road** (the common shoggoth and flying polyp) and a horror called up as a servant have no fight of their
+  own: they strike and cast as horrors, and are warned of as ordinary creatures are (`render/telegraphs.ts`).
 - **A crowd**: the three nearest draw every limb; the next five one limb, fainter; the rest as `foeCrowd.ts` lets them.
 
 A blow that lands on the investigator marks the wound (`render/foeWound.ts`).

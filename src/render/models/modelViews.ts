@@ -415,6 +415,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         if (!drawn.rows) return false; // (none of it had a row: its sprite is drawn)
         MODEL_STEPS.own.add(d.id);
         body.caps = drawn.caps;
+        body.posed = body.swarm.posed; // (what its bite is drawn from: the members that bite)
         body.head = headOf(model, mats, body.head);
         gore.settle(struck, { id: d.id, model, skin: recipe.skin ?? 'base', key, mats, scale, rows: HEAD, o: 0, time, dissolve: d.look.dissolve ?? 0 }); // (it lies in what it spilt)
         stats.drawn += drawn.rows;

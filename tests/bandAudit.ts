@@ -3,12 +3,13 @@
 import { describe, expect, it } from 'vitest';
 import { BOSS_BAND, type PunishBand } from '../src/data/bossPunish';
 import { encounters, measure, tally, type Tally } from './bandRuns';
-import { bandsFor, misses } from './bands';
+import { bandsFor, LATER, misses, outside } from './bands';
 import type { PersonaId } from './personas';
 
 const FIGHTS = 12;
 const TIMEOUT = 240_000; // ms: one horror's seventy-two fights, on a slow machine
 const WHO: readonly PersonaId[] = ['masher', 'learner', 'adept'];
+const LATER_SETS = [['ng1', 'masher', LATER.ng1.masher], ['ng1', 'adept', LATER.ng1.adept], ['ng7cap', 'adept', LATER.ng7cap.adept]] as const;
 const mean = (rows: readonly Tally[], of: (r: Tally) => number): number => rows.reduce((n, r) => n + of(r), 0) / rows.length;
 
 export function auditBand(band: PunishBand): void {
@@ -21,6 +22,22 @@ export function auditBand(band: PunishBand): void {
       all.push(...rows);
       expect(rows.flatMap((r) => misses(r, bandsFor(r.id)))).toEqual([]);
     }, TIMEOUT);
+
+    const later: Tally[] = [];
+    it.each(list.map((s) => [s.id, s] as const))('%s, on the next journey and the seventh', (_id, s) => {
+      const rows = LATER_SETS.map(([place, who]) => tally(s.id, who, place, measure(s, who, place, FIGHTS)));
+      later.push(...rows);
+      const out = rows.filter((r, i) => outside(r.wins, LATER_SETS[i]![2].each)).map((r) => `${r.id}, the ${r.who} at ${r.place}: ${Math.round(r.wins * 100)}% won`);
+      expect(out).toEqual([]);
+    }, TIMEOUT);
+
+    it('are on a later journey what they were on the first: won by one who knows them, and by no one who never dodges', () => {
+      for (const [place, who, asked] of LATER_SETS) {
+        const won = mean(later.filter((r) => r.who === who && r.place === place), (r) => r.wins);
+        expect(won, `${who} at ${place}`).toBeGreaterThanOrEqual(asked.whole[0]);
+        expect(won, `${who} at ${place}`).toBeLessThanOrEqual(asked.whole[1]);
+      }
+    });
 
     it('are lost by one who never dodges, however much they have, and won by one who does', () => {
       const won = (who: PersonaId, place: string): number => mean(all.filter((r) => r.who === who && r.place === place), (r) => r.wins);

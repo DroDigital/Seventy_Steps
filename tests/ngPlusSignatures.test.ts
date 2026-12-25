@@ -1,6 +1,6 @@
 import { ALERT } from '../src/data/alertTuning';
 import { describe, expect, it } from 'vitest';
-import { BOSS_JOURNEY_HEALTH, JOURNEY_REFERENCE } from '../src/data/ngPlusTuning';
+import { BOSS_JOURNEY_HEALTH } from '../src/data/ngPlusTuning';
 import { CTHULHU, REALITY } from '../src/data/tuning';
 import { getEntity } from '../src/data/registry';
 import { strike } from '../src/systems/combat';
@@ -8,7 +8,7 @@ import { spawnCreature } from '../src/systems/creatures';
 import { fightAction } from '../src/systems/fightActions';
 import { applyLevels } from '../src/systems/levels';
 import { lampsOf } from '../src/systems/reality';
-import { bossGame, calm, engage } from './bossHelpers';
+import { bossGame, calm, engage, SEASONED } from './bossHelpers';
 import { place, steps } from './helpers';
 import { deathblow, record } from './worldHelpers';
 
@@ -29,7 +29,7 @@ describe('special encounter objectives on every important journey', () => {
     it(`Cthulhu’s Alert finishes the encounter on NG+${cycle}`, () => {
       const b = journeyBoss('cthulhu', cycle);
       const { g, boss, fight } = b;
-      Object.assign(g.player.levels, JOURNEY_REFERENCE);
+      Object.assign(g.player.levels, SEASONED);
       applyLevels(g);
       engage(b);
       calm(b);
@@ -71,7 +71,7 @@ describe('special encounter objectives on every important journey', () => {
     const rates = [0, 7].map((cycle) => {
       const b = journeyBoss('haunter_of_the_dark', cycle);
       const { g, boss, fight } = b;
-      Object.assign(g.player.levels, JOURNEY_REFERENCE);
+      Object.assign(g.player.levels, SEASONED);
       applyLevels(g);
       engage(b);
       calm(b);

@@ -1,6 +1,6 @@
 /**
  * node tools/bands.mjs [name ...] [--foes] [--who masher,learner,adept] [--at standing,cap] [--fights 12] [--jobs 3] [--json out.json] [--try numbers.json] [--blows]
- * node tools/bands.mjs --write [--jobs 4]
+ * node tools/bands.mjs --write [--at standing,cap,ng1,ng7,ng7cap] [--jobs 4]
  *
  * Fights every horror (or those named by their ids) with the three players of the rebalance (docs/REBALANCE.md; tests/personas.ts) and
  * prints what the fights come to: the share won, how long, what of a person's health and Reagent they cost. `--foes`: the ordinary enemies
@@ -8,7 +8,10 @@
  * `--try`: a file of { id: { health, damage } }, so many times each horror's own: how its numbers are found before they are written.
  * `--blows`: what each blow took of the player's health, too.
  * Dagon is fought with Hydra beside him, and Keziah with Brown Jenkin once he joins her: neither of those two has a row of its own.
- * `--write`: every horror, at both places, into docs/BALANCE.md, and first the standings they are fought at into src/data/bossStanding.ts.
+ * `--at`: where it is met: at its standing, with everything bought (cap), on the next journey (ng1) and the seventh (ng7) with what a person has
+ * as the first one ends, or on the seventh with everything bought (ng7cap).
+ * `--write`: every horror, at its standing and at the cap, into docs/BALANCE.md, and first the standings they are fought at into
+ * src/data/bossStanding.ts; with the three later journeys among `--at`, those into docs/NGPLUS_RESULTS.md.
  * The fights are split over `--jobs` processes.
  */
 import { fork } from 'node:child_process';
@@ -97,7 +100,7 @@ async function main() {
   try {
     if (write) writeFileSync('src/data/bossStanding.ts', (await load(await bundle(dir, 'standings'))).standingFile());
     const file = await bundle(dir, 'bands');
-    const { encounters, MATES, foePlaces, tally, balanceDoc } = await load(file);
+    const { encounters, MATES, foePlaces, tally, balanceDoc, journeysDoc } = await load(file);
     const all = foes ? foePlaces().map((f) => f.key) : encounters().map((s) => s.id);
     const ids = args.length ? all.filter((id) => args.some((a) => (foes ? id.startsWith(a) : id === a))) : all;
     const sets = ids.flatMap((id) => at.flatMap((place) => who.map((w) => ({ key: `${id}|${place}|${w}`, id, place, who: w }))));
@@ -110,7 +113,9 @@ async function main() {
     const start = Date.now();
     const runs = await share(file, queue, jobs);
     const rows = sets.map((s) => tally(s.id, s.who, s.place, runs.get(s.key)));
-    if (write) writeFileSync('docs/BALANCE.md', balanceDoc(rows));
+    const fought = (...places) => places.every((p) => at.includes(p));
+    if (write && fought('standing', 'cap')) writeFileSync('docs/BALANCE.md', balanceDoc(rows));
+    if (write && fought('ng1', 'ng7', 'ng7cap')) writeFileSync('docs/NGPLUS_RESULTS.md', journeysDoc(rows));
     if (json) writeFileSync(json, JSON.stringify(rows, null, 1));
     console.log(COLUMNS.map(([name]) => name).join('\t'));
     for (const r of rows) {

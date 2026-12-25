@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSS_JOURNEY_DAMAGE, JOURNEY_CURVES, JOURNEY_REFERENCE, REGION_JOURNEYS } from '../src/data/ngPlusTuning';
+import { BOSS_JOURNEY_DAMAGE, JOURNEY_CURVES, REGION_JOURNEYS } from '../src/data/ngPlusTuning';
 import { REGIONS } from '../src/data/regions';
 import { ENTITIES, getEntity } from '../src/data/registry';
 import { BOSS, DIFFICULTIES, NEW_GAME_PLUS, SHUB } from '../src/data/tuning';
@@ -16,7 +16,7 @@ import { loose } from '../src/systems/projectiles';
 import { clearSave, parseSave, SAVE_KEY, saveGame, snapshot } from '../src/systems/save';
 import { summon } from '../src/systems/specials';
 import { regionRect } from '../src/world/worldMap';
-import { bossGame } from './bossHelpers';
+import { bossGame, SEASONED } from './bossHelpers';
 import { scriptedGame } from './helpers';
 
 describe('regional journeys', () => {
@@ -80,7 +80,7 @@ describe('regional journeys', () => {
     const { g } = bossGame('dr_munoz');
     g.player.cycle = 2;
     const boss = spawnCreature(g, 'dr_munoz', { x: 0, z: 0, yaw: 0 })!;
-    Object.assign(g.player.levels, JOURNEY_REFERENCE);
+    Object.assign(g.player.levels, SEASONED);
     applyLevels(g);
     const h = g.ecs.c.health.get(boss)!;
     expect(h.max).toBe(Math.round(getEntity('dr_munoz')!.stats.hp * 1.2));

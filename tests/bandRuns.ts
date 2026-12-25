@@ -6,7 +6,10 @@ import { metAs } from '../src/systems/threat';
 import { dosesAt, standings, type Standing } from './balanceModel';
 import { MATES, PERSONAS, personaFight, type Kit, type Outcome, type PersonaId, type Tried, type Waiver } from './personas';
 
-export type Place = 'standing' | 'cap' | 'met'; // met: an ordinary enemy's (foeRuns.ts)
+export type Place = 'standing' | 'cap' | 'met' | Later; // met: an ordinary enemy's (foeRuns.ts)
+/** A later journey, met with what a person has as the first one ends (the last horror's standing), or with everything bought. */
+type Later = 'ng1' | 'ng7' | 'ng7cap';
+const journeyOf = (place: Place): number => (place.startsWith('ng') ? parseInt(place.slice(2), 10) : 0);
 
 /** What the players play badly, and are let off: Ghatanothoa's gaze (a person looks away), Shub-Niggurath's roots (cuts them down first), and the void round the hidden platforms (keeps to them). */
 export const WAIVES: Readonly<Record<string, readonly Waiver[]>> = { ghatanothoa: ['petrify'], shub_niggurath: ['roots'], great_ones: ['void'], umr_at_tawil: ['void'] };
@@ -22,6 +25,7 @@ export { MATES };
 
 /** What a person carries to `s` where they meet it, or with everything bought. */
 export function kitAt(s: Standing, place: Place): Kit {
+  if (place === 'ng1' || place === 'ng7') return kitAt(bosses().at(-1)!, 'standing');
   if (place === 'standing') return { levels: s.levels, reinforced: s.reinforced, doses: dosesAt(s.rank, bosses().length) };
   return { levels: { vigour: LEVELS.vigour.max, endurance: LEVELS.endurance.max, might: LEVELS.might.max }, reinforced: REINFORCE.max, doses: REAGENT.maxDoses };
 }
@@ -77,5 +81,5 @@ export function tally(id: string, who: PersonaId, place: Place, runs: readonly O
 /** `fights` fights of `who` against the horror of `s`. */
 export function measure(s: Encounter, who: PersonaId, place: Place, fights: number, from = 0, tried?: Tried): Outcome[] {
   const kit = kitAt(s, place);
-  return Array.from({ length: fights }, (_, i) => personaFight({ id: s.id, variant: s.variant, kit, persona: PERSONAS[who], seed: from + i, waive: WAIVES[s.id], tried }));
+  return Array.from({ length: fights }, (_, i) => personaFight({ id: s.id, variant: s.variant, kit, persona: PERSONAS[who], seed: from + i, waive: WAIVES[s.id], tried, cycle: journeyOf(place) }));
 }
