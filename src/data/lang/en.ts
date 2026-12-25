@@ -7,6 +7,7 @@
 
 import { EN_KEEPSAKES } from './keepsakes/en';
 import { EN_COOP } from './coop/en';
+import { EN_MENUS } from './menus/en';
 import { EN_PAGES } from './pages/en';
 import { EN_MAP } from './map/en';
 import { EN_SCREENS } from './screens/en';
@@ -20,8 +21,6 @@ export const EN = {
   'val.run.latch': 'Latch',
   'val.minimap.north': 'North up',
   'val.off': 'Off',
-  'val.onLc': 'on',
-  'val.offLc': 'off',
   // the title
   'menu.settings': 'Settings',
   'menu.credits': 'Credits',
@@ -38,7 +37,6 @@ export const EN = {
   'diff.deep.note': 'The dream as it was made.',
   'diff.nightmare.name': 'Nightmare',
   'diff.nightmare.note': 'The dream’s creatures deal 50% more damage. For those who have died here before.',
-  'title.back': 'Back',
   'title.newSlot': 'NEW GAME · CHOOSE A SLOT',
   'title.loadSlot': 'LOAD',
   'title.slot': 'Slot {n}  ·  {line}',
@@ -54,11 +52,11 @@ export const EN = {
   'talk.goOn': 'Go on',
   'talk.leave': 'Leave',
   'talk.trade': 'Trade',
-  'talk.rumour': 'A RUMOUR',
+  'talk.rumour': 'A rumour',
   'talk.from': 'From {name}',
   'talk.putAway': 'Put it away',
-  'read.tome': 'a tome',
-  'read.note': 'a note',
+  'read.tome': 'A tome',
+  'read.note': 'A note',
   // the pause menu
   'pause.title': 'PAUSED',
   'pause.resume': 'Resume',
@@ -115,7 +113,7 @@ export const EN = {
   'set.language': 'Language',
   'set.hint.resolution': '640×360 gives the intended retro look. Lower resolutions can improve performance.',
   'set.hint.brightness': 'Raise this if shadows are hard to see on your screen.',
-  'set.hint.font': 'Choose the interface’s book face.',
+  'set.hint.font': 'The face the interface is read in: Vollkorn, a sturdy book face; IM Fell English, a type cut in the 1600s; or EB Garamond.',
   'set.hint.uiScale': 'The size of text, the HUD and the menus.',
   'set.hint.relief': 'Stone, brick, wood and ground show their joints and grain in the lantern’s and the lamps’ light. Turn it off if the game runs slowly.',
   'set.hint.volume': 'Everything you hear.',
@@ -226,13 +224,13 @@ export const EN = {
   'rise.sign': 'At the Elder Sign',
   'rise.signNamed': 'At the Elder Sign: {sign}',
   'rise.signHint': 'Return to the last Elder Sign where you rested. You can grow stronger there before the longer walk back to your Echoes.',
-  'rise.footer': 'The candle shortens the way back. The Elder Sign is the place to grow. Your doses refill at either place.',
+  'rise.footer': 'Your doses refill at either place.',
   // when the dream breaks
-  'crash.webgl.title': 'THE DREAM CANNOT BEGIN',
+  'crash.webgl.title': 'The Dream Cannot Begin',
   'crash.webgl.line': 'This computer or browser could not start the graphics the game needs (WebGL 2). Updating the graphics driver or the browser, or turning on hardware acceleration, usually helps.',
-  'crash.lost.title': 'THE PICTURE WAS LOST',
+  'crash.lost.title': 'The Picture Was Lost',
   'crash.lost.line': 'The graphics device stopped responding. Wake again to return to the title, where you can load your last save if one is available.',
-  'crash.error.title': 'THE DREAM BREAKS',
+  'crash.error.title': 'The Dream Breaks',
   'crash.error.line': 'The game stopped unexpectedly. Wake again to return to the title, where you can load your last save if one is available.',
   'crash.again': 'Wake again',
   'crash.copy': 'Copy report',
@@ -347,14 +345,11 @@ export const EN = {
   'boss.lampOn': 'THE LAMP BURNS AGAIN',
   'boss.lampOut': 'A LAMP GOES OUT',
   'boss.gazeBar': 'GAZE',
-  'map.travelTo': 'TRAVEL TO {name}  ·  {again}',
-  'map.press': 'PRESS {interact}',
-  'map.clickAgain': 'CLICK AGAIN OR ENTER',
   // fast travel's refusals, on the map's bar
-  'travel.boss': 'NO JOURNEY WHILE THE FIGHT IS ON',
-  'travel.foes': 'FOES HUNT YOU  ·  NO JOURNEY NOW',
-  'travel.fallen': 'NO JOURNEY NOW',
-  'travel.demo': 'IN THE FULL GAME',
+  'travel.boss': 'No journey while the fight is on',
+  'travel.foes': 'Foes hunt you: no journey now',
+  'travel.fallen': 'No journey now',
+  'travel.demo': 'In the full game',
   // what a court asks, on finding its gate's pages
   'disc.nothing': 'NOTHING STIRS HERE YET. {first}',
   'disc.asked': 'SOMETHING IS ASKED FIRST',
@@ -527,6 +522,7 @@ export const EN = {
   ...EN_PAGES, // the pages' words (1.5.0)
   ...EN_SCREENS, // the Elder Sign's screens (1.5.0)
   ...EN_MAP, // the map's words (1.5.0)
+  ...EN_MENUS, // the words the menus gained when they were made anew (2026-12-23)
   ...EN_KEEPSAKES, // the keepsakes' words (2026-11-29)
   ...EN_COOP, // local co-op's words (2026-11-30)
 } as const satisfies Record<string, string>;

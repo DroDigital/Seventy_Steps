@@ -1,0 +1,194 @@
+// Dev only (tools/menu_shots.mjs): the game's menus opened one at a time over a still of the world, as main.ts makes them, for an
+// investigator halfway through the dream. No 3D renderer: a menu costs a second, where the game itself costs a minute.
+import { loadFonts } from '/src/ui/fonts.ts';
+import { setLocale, story, t } from '/src/core/i18n.ts';
+import { deviceInUse, useDevice } from '/src/core/device.ts';
+import { createShell } from '/src/ui/shell.ts';
+import { createWorldGame } from '/src/systems/game.ts';
+import { saveGame, snapshot, slotKey } from '/src/systems/save.ts';
+import { signPlace } from '/src/systems/checkpoints.ts';
+import { grant } from '/src/systems/relics.ts';
+import { keepKey } from '/src/data/keepsakes.ts';
+import { OTHER_BODY } from '/src/systems/insight.ts';
+import { DOCUMENTS } from '/src/data/documents.ts';
+import { HINT_IDS, HINT_KEPT } from '/src/data/fieldGuide.ts';
+import { REGIONS } from '/src/data/regions.ts';
+import { ACHIEVEMENTS } from '/src/data/achievements.ts';
+import { noteAchievements, noteEnding } from '/src/systems/records.ts';
+import { explore, revealRegion } from '/src/systems/exploration.ts';
+import { workArt } from '/src/ui/mapArt.ts';
+import { worldLayout } from '/src/world/placements.ts';
+import { gatePlan } from '/src/world/gatePlan.ts';
+import { createSignMenu } from '/src/ui/signMenu.ts';
+import { createPauseMenu } from '/src/ui/pauseMenu.ts';
+import { journalPage } from '/src/ui/journal.ts';
+import { armsPage } from '/src/ui/armsPage.ts';
+import { achievementsPage } from '/src/ui/achievements.ts';
+import { coopPage } from '/src/ui/coopPage.ts';
+import { createCoopSession } from '/src/ui/coopSession.ts';
+import { pauseDossier, pauseFacts } from '/src/ui/pauseLedger.ts';
+import { createShopMenu } from '/src/ui/shopMenu.ts';
+import { createFindCard } from '/src/ui/findCard.ts';
+import { createRiseMenu } from '/src/ui/riseMenu.ts';
+import { createDialogue } from '/src/ui/dialogue.ts';
+import { createDemoEnd } from '/src/ui/demoEnd.ts';
+import { createEndingCard } from '/src/ui/endingCard.ts';
+import { createMapPainter } from '/src/ui/mapPainter.ts';
+import { createMapScreen } from '/src/ui/mapScreen.ts';
+import { showCrash } from '/src/ui/crashScreen.ts';
+import { createDeveloperConsole } from '/src/ui/developerConsole.ts';
+import { createDeveloperCommands } from '/src/systems/developerCommands.ts';
+import { runCard } from '/src/ui/keepsake.ts';
+import { showIntro } from '/src/ui/intro.ts';
+import { showTitle } from '/src/ui/titleScreen.ts';
+import { slotLines } from '/src/ui/titleSlots.ts';
+import { NPCS } from '/src/data/npcs.ts';
+import { BODIES, menuOpen } from '/src/ui/menuKit.ts';
+import { paint } from '/src/render/showcase.ts';
+import { person, showpiece, standing } from '/src/render/showpieces.ts';
+import { CURIO_IDS } from '/src/render/curios.ts';
+import { loadFigureModels } from '/src/render/figureModels.ts';
+
+const q = new URLSearchParams(location.search);
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+/** The dream as it stands some eleven hours in: Innsmouth, half the arms, three relics, thirty creatures met. */
+function halfway() {
+  const kept = sessionStorage.getItem('lab-save'); // (made once for a run of pictures: making the world twice is a second)
+  const h = createWorldGame({ save: kept ? JSON.parse(kept) : seed() });
+  if (!kept) {
+    for (const id of ['starHook', 'yellowSeal', 'paleLamp']) grant(h, id);
+    const o = h.overworld;
+    for (const id of ['hub', 'arkham', 'providence']) revealRegion(o.explored, REGIONS.find((r) => r.id === id));
+    for (const id of o.discovered) { const p = signPlace(id); for (let a = 0; a < 6; a++) explore(o.explored, { x: p.x + Math.cos(a) * 60, z: p.z + Math.sin(a) * 60 }); }
+    sessionStorage.setItem('lab-save', JSON.stringify(snapshot(h)));
+  }
+  h.overworld.region = 'innsmouth';
+  h.mind.sanity = 72;
+  return h;
+}
+
+/** That dream as a save. */
+function seed() {
+  const g = createWorldGame({ difficulty: 'deep' });
+  const s = snapshot(g);
+  const at = signPlace('innsmouth_square').rest;
+  const slain = worldLayout().spawns.filter((p) => /^boss:/.test(p.id) && /keziah|joseph_curwen|colour_out|wilbur/.test(`${p.id}${p.creature ?? ''}${p.entity ?? ''}`)).map((p) => p.id);
+  const docs = Object.keys(DOCUMENTS);
+  Object.assign(s, {
+    at: { x: at.x, z: at.z, yaw: at.yaw }, sign: 'innsmouth_square', slain,
+    discovered: ['hub_quad', 'hub_dream', 'arkham_streets', 'arkham_heath', 'arkham_witch', 'prov_benefit', 'prov_kingsport', 'innsmouth_square', 'vermont_road', 'dream_wood', 'dream_cavern'].filter((id) => signPlace(id)),
+    read: docs.filter((_, i) => i % 3 === 0), echoes: 8450, hp: 9999, sanity: 72, insight: 9,
+    upgrades: {}, levels: { vigour: 7, endurance: 6, might: 8 }, arms: ['axe', 'razor'], weapon: 'axe', stones: 4, shards: 1,
+    reinforced: { cane: 3, axe: 2 }, laudanum: 2, reagent: 4, reagentMax: 6, oil: 2, ammo: 5, rounds: 11, gun: 1,
+    seen: ['deep_one', 'innsmouth_hybrid', 'dagon_priest', 'cthulhu_cultist', 'ghoul', 'zoog', 'night_gaunt', 'reanimated_corpse', 'rat_swarm', 'mi_go', 'elder_thing', 'shoggoth', 'dhole', 'colour_out_of_space', 'wilbur_whateley', 'keziah_mason', 'brown_jenkin', 'joseph_curwen', 'the_hound', 'zann_window_thing', 'father_dagon', 'mother_hydra', 'cthulhu', 'nyarlathotep', 'pickman', 'cats_of_ulthar', 'serpent_man', 'zkauba'],
+    quests: { borrowed_reins: 2, sleepers: 1, witch_house: 5, descent: 1, kadath: 0, zadok: 0, akeley: 0, curwen: 1 }, tracked: 'zadok',
+    met: ['peaslee', 'gilman', 'morgan', 'kuranes', 'zadok', 'wilmarth', 'willett', 'curtis'],
+    places: [], sold: { star_stone: 1 }, tally: { frames: 60 * 60 * 60 * 11.4, kills: 214, deaths: 23, echoes: 48210 },
+    told: [...(s.told ?? []), ...HINT_IDS.filter((_, i) => i % 3 !== 2).map((id) => HINT_KEPT + id), ...['hub', 'arkham', 'providence', 'innsmouth', 'vermont', 'dreamlands'].map((r) => `seen:${r}`), keepKey('sextonBelt'), keepKey('campBoots'), 'new:weapon:razor', 'new:keepsake:campBoots', ...['deep_one', 'serpent_man', 'zkauba'].map((id) => OTHER_BODY + id)],
+  });
+  return s;
+}
+
+export async function startLab() {
+  await Promise.all([loadFonts(), loadFigureModels()]);
+  document.getElementById('world').src = '/__world.png';
+  localStorage.clear();
+  const shell = createShell();
+  shell.veil.lift?.(0);
+  if (q.has('lang')) shell.change('language', ['en', 'de', 'fr', 'es'].indexOf(q.get('lang')));
+  if (q.has('font')) shell.change('font', Number(q.get('font')));
+  if (q.has('ui')) shell.change('uiScale', Number(q.get('ui')));
+  const g = q.get('new') ? createWorldGame() : halfway(); // (`new=1`: a journey just begun, its pages all but empty)
+  if (q.get('state') !== 'new') {
+    saveGame(g, shell.store, 1, Date.now());
+    const older = JSON.parse(shell.store.getItem(slotKey(1)));
+    Object.assign(older, { at: { ...signPlace('dream_wood').rest }, cycle: 1, difficulty: 'mad', levels: { vigour: 14, endurance: 11, might: 15 }, tally: { ...older.tally, frames: 60 * 60 * 60 * 31.2 } });
+    delete older.sum;
+    shell.store.setItem(slotKey(2), JSON.stringify(older));
+    noteAchievements(shell.store, Object.keys(ACHIEVEMENTS).filter((_, i) => i % 3 !== 1).slice(0, 13));
+    noteEnding(shell.store, 'seal');
+  }
+  if (q.get('pad')) useDevice('pad');
+  const go = () => undefined;
+  const sign = createSignMenu(g, go);
+  const coop = createCoopSession(g, () => undefined);
+  const pause = createPauseMenu({
+    settings: shell.settings, change: shell.change, saveKeys: shell.saveKeys, resume: go, map: () => map.show(),
+    journal: (back, show) => journalPage(g, back, show), arms: (back, show) => armsPage(g, back, show),
+    achievements: (back) => achievementsPage(shell.store, back, g), coop: (back) => coopPage(g, coop, back),
+    facts: () => pauseFacts(g, shell.store, false), dossier: q.get('arena') ? undefined : (stage) => pauseDossier(stage, g), quit: go, held: () => false,
+  });
+  const dialogue = createDialogue(g);
+  createShopMenu(g);
+  const finds = createFindCard(g);
+  createRiseMenu(g);
+  createDemoEnd(g, () => false);
+  const ending = createEndingCard(g, shell.store);
+  const map = createMapScreen(g, createMapPainter(g), go);
+  const panel = () => [...document.querySelectorAll('[data-menu]:not([data-ghost])')].filter((p) => p.offsetParent !== null || getComputedStyle(p.closest('div[style*="z-index"]') ?? p).display !== 'none').filter((p) => p.childElementCount && p.getClientRects().length).at(-1);
+  /** The choices of the open page, by the words on them. */
+  const choices = () => [...(panel()?.querySelectorAll('button, input') ?? [])];
+  const find = (want) => (typeof want === 'number' ? choices()[want] : choices().find((b) => (b.textContent ?? '').toLowerCase().includes(want.toLowerCase())));
+  const click = async (want, ms = 420) => { const b = find(want); if (!b) throw new Error(`no choice "${want}" among: ${choices().map((c) => c.textContent).join(' | ').slice(0, 600)}`); b.click(); await wait(ms); };
+  const focus = async (want, ms = 260) => { const b = find(want); if (!b) throw new Error(`no choice "${want}" to focus among: ${choices().map((c) => c.textContent).join(' | ').slice(0, 600)}`); b.focus(); await wait(ms); };
+  const chart = async () => { for (let i = 0; i < 10; i++) { await wait(120); workArt(30000); } }; // the map's sheets, drawn whole (each is asked for as a frame of the map is first drawn)
+  const tab = async (n, ms = 420) => { [...panel().querySelectorAll('.tab')][n].click(); await wait(ms); };
+  /** A key pressed by the lab, which leaves the device in hand what it was: a page asked for with `pad=1` keeps the pad's buttons. */
+  const press = (code, key = code) => { const held = deviceInUse(); dispatchEvent(new KeyboardEvent('keydown', { code, key, bubbles: true })); useDevice(held); };
+  const esc = () => press('Escape');
+  const title = (ms = 1900) => {
+    showTitle({ slots: () => slotLines(shell.store), active: 1, useSlot: go, settings: shell.settings, change: shell.change, saveKeys: shell.saveKeys, byItself: Promise.resolve(), open: () => { document.getElementById('world').style.display = 'none'; shell.veil.haunt?.(true); }, start: go });
+    return wait(ms);
+  };
+  const [arms, told, world] = [[...g.player.arms], [...g.overworld.told], document.getElementById('world')];
+  /** Leaves whatever is open, for the next picture on this same page (planning the world again is three seconds): false where a screen cannot be left. */
+  const reset = async () => {
+    for (let i = 0; i < 9 && menuOpen(); i++) { esc(); await wait(50); }
+    if (menuOpen() || document.querySelector('[data-lab-stays]')) return false;
+    g.player.arms.splice(0, 9, ...arms);
+    g.overworld.told.clear();
+    for (const k of told) g.overworld.told.add(k);
+    world.style.display = '';
+    await wait(640); // (the mist rolls off behind the one just left)
+    return true;
+  };
+  const talk = (npc) => { const n = NPCS.find((x) => x.id === npc); const topic = n.topics.at(-1); g.events.emit('Talked', { npc, name: n.name, title: n.title, lines: topic.lines }); };
+  /** The dead of a fight chooses where to rise, before the fog of `boss`. */
+  const risen = (boss) => { document.getElementById('world').style.display = 'none'; const fog = gatePlan(worldLayout()).fogs.find((f) => f.bosses.includes(boss)); g.events.emit('RiseChoice', { candle: { x: 0, z: 0, yaw: 0 }, wall: fog?.id ?? '' }); return wait(900); };
+  /** Every thing the menus can show in the round, each on its own canvas (`turns`: how far round each is seen). */
+  const curios = async (turns = [0, 0.9]) => {
+    const sheet = document.createElement('div');
+    sheet.dataset.labStays = '';
+    sheet.style.cssText = 'position:fixed;inset:0;z-index:99;background:#0b0a0f;display:flex;flex-wrap:wrap;gap:2px;align-content:flex-start;font:11px sans-serif;color:#cfc7b8;overflow:auto';
+    document.body.append(sheet);
+    const one = (label, draw, w, h) => {
+      const cell = document.createElement('div');
+      cell.textContent = label;
+      const c = document.createElement('canvas');
+      Object.assign(c, { width: w, height: h });
+      c.style.cssText = `width:${w * 2}px;height:${h * 2}px;background:radial-gradient(#23202c,#0b0a0f 70%)`;
+      cell.append(c);
+      sheet.append(cell);
+      draw(c.getContext('2d'));
+    };
+    for (const who of ['investigator', 'companion']) { const p = standing(who, 'axe'); one(who, (c) => paint(c, p.x, 80, 160, 0, 1, p.lit), 80, 160); const b = standing(who, 'cane', 'bust'); one(who, (c) => paint(c, b.x, 100, 160, 0.2, 1, b.lit), 100, 160); }
+    for (const n of NPCS) { const [f, b] = [person(n.id, 'face'), person(n.id)]; one(n.id, (c) => paint(c, f, 60, 60, 0, 1), 60, 60); one(`${n.id} bust`, (c) => paint(c, b, 60, 90, 0, 1), 60, 90); }
+    if (!turns.length) return;
+    for (const id of ['cane', 'axe', 'razor', 'rapier', 'cutlass', 'gun', 'laudanum', 'reagent', 'vial', 'rounds', 'oil', ...CURIO_IDS]) for (const t of turns) one(id, (c) => paint(c, showpiece(id), 78, 78, t, 1), 78, 78);
+    await wait(300);
+  };
+  const rested = (sign = 'innsmouth_square') => { g.events.emit('Rested', { sign, name: signPlace(sign).name }); return wait(700); };
+  const paused = () => { esc(); return wait(700); };
+  const developer = () => {
+    const made = createDeveloperCommands(g, { setFlight: () => undefined, flightEnabled: () => false });
+    createDeveloperConsole({ commands: made.commands, execute: made.execute });
+    dispatchEvent(new KeyboardEvent('keydown', { key: '<' }));
+  };
+  const plate = () => {
+    const card = runCard('The Gate Is Sealed', [['Journey', '1'], ['Time in the dream', '11:24'], ['Level', '22'], ['Horrors put down', '4 of 51'], ['Foes killed', '214'], ['Deaths', '23'], ['Echoes earned', '48,210'], ['Places found', '212 of 577'], ['Endings reached', '1 of 3']]);
+    card.style.cssText = 'position:fixed;inset:0;margin:auto;height:100%;width:auto;z-index:60;image-rendering:auto';
+    document.body.append(card);
+  };
+  return { bodies: BODIES, story, t, developer, plate, curios, chart, press, g, shell, sign, pause, dialogue, finds, ending, map, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
+}

@@ -14,6 +14,7 @@ import { WAKE, type Scene } from '../src/data/cutscenes';
 import { ENDING_SCENES } from '../src/data/cutscenesEndings';
 import { bespokeFall } from '../src/data/cutscenesFall';
 import { arrivalOf } from '../src/data/cutscenesMore';
+import { phaseScene } from '../src/data/cutscenesPhase';
 import { ENDINGS } from '../src/data/endings';
 import { bossLine } from '../src/data/speechLines';
 import { EDGES, FRAGMENTS, GENERIC, SEAS, TIPS as BLOW_TIPS } from '../src/data/deathLines';
@@ -34,6 +35,7 @@ import { ENTITIES } from '../src/data/registry';
 import { RUMORS } from '../src/data/rumors';
 import { WARES } from '../src/data/wares';
 import { WEAPON_WHERE, WEAPONS } from '../src/data/weapons';
+import { PASSAGES } from '../src/systems/veil';
 import { placesOf } from '../src/world/namedPlaces';
 import { worldLayout } from '../src/world/placements';
 import type { StoryDomain } from '../src/data/lang/story';
@@ -96,7 +98,7 @@ export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
     for (const [id, spec] of Object.entries(OWN_SPECS)) if (spec.tip) (by.get(OWNER[id]!) ?? by.set(OWNER[id]!, []).get(OWNER[id]!)!).push(spec.tip);
     return new Map([...by].map(([who, l]) => [who, [...new Set(l)]]));
   },
-  // what the cutscenes show: each horror's arrival and fall captions and the lines it says (its name and epithet, put in by the
+  // what the cutscenes show: each horror's arrival, changes of phase and fall captions and the lines it says (its name and epithet, put in by the
   // arrival, are the creatures'), the wake's words, and each ending's captions, its choice, title and lines
   scenes: () => {
     const words = (scene: Scene | undefined, skip: readonly (string | undefined)[] = []): string[] =>
@@ -104,7 +106,7 @@ export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
     const by = new Map<string, string[]>([['wake', words(WAKE)]]);
     for (const d of ENTITIES) {
       const [name, epithet] = [d.name, EPITHETS[d.id]];
-      const l = [...words(arrivalOf(d.id, name, epithet), [name.toUpperCase(), name, epithet]), ...words(bespokeFall(d.id)), ...lines(bossLine(d.id, 'arrive')?.text, bossLine(d.id, 'fall')?.text)];
+      const l = [...words(arrivalOf(d.id, name, epithet), [name.toUpperCase(), name, epithet]), ...words(bespokeFall(d.id)), ...((d.bossScript ?? d.bossVariant?.bossScript)?.phases ?? []).flatMap((_, k) => words(phaseScene(d.id, k))), ...lines(bossLine(d.id, 'arrive')?.text, bossLine(d.id, 'fall')?.text)];
       if (l.length) by.set(d.id, [...new Set(l)]);
     }
     for (const [id, e] of Object.entries(ENDINGS)) by.set(id, [...new Set([...words(ENDING_SCENES[id]), ...lines(e.choice, e.title, ...e.lines)])]);
@@ -124,6 +126,10 @@ export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
   rooms: () => {
     const by = new Map<string, string[]>();
     for (const { layout: d } of worldLayout().dungeons) for (const r of d.rooms) if (r.def.words) (by.get(d.def.id) ?? by.set(d.def.id, []).get(d.def.id)!).push(r.def.words);
+    for (const p of PASSAGES) { // (and what the Elder Sign calls the rooms behind a hidden passage)
+      const id = p.id.split('/')[0]!;
+      (by.get(id) ?? by.set(id, []).get(id)!).push(p.room);
+    }
     return new Map([...by].map(([id, l]) => [id, [...new Set(l)]]));
   },
   // the credits: their headings and lines (a name is the same in every language)

@@ -17,7 +17,7 @@ export interface Overworld {
   named: number; // times Hastur's name has appeared (signatures/hastur.ts)
   called: Set<string>; // bosses called into the world: until then their spawn stays empty
   candles: Set<string>; // the candles lit before the fog of each horror (candles.ts; round 45)
-  watched: Set<string>; // horrors whose arrival has been shown (round 20: the cutscene plays once)
+  watched: Set<string>; // horrors whose arrival has been shown (round 20: the cutscene plays once), and, as `<id>@<phase>`, their changes of phase seen to the end (2026-12-25: they can be skipped from then on)
   ending: string | null; // the ending chosen, once one has been (endings.ts)
   alive: Map<string, Entity>; // spawn id → the creature standing for it
   region: string | null; // where the investigator is

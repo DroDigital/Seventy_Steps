@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_KEYS, keyLayout, keyName, parseKeys, rebind, swapOf, type KeyLayout } from '../src/core/bindings';
 import { useDevice } from '../src/core/device';
+import { setLocale } from '../src/core/i18n';
 import { fill, glyph } from '../src/ui/glyphs';
 import { scaleFor } from '../src/ui/uiScale';
 import { UI } from '../src/data/tuning';
@@ -43,6 +44,13 @@ describe('key bindings (playtest round 12)', () => {
     expect(keyName('Digit3')).toBe('3');
     expect(keyName('ShiftLeft')).toBe('Shift');
     expect(keyName('Space')).toBe('Space');
+  });
+
+  it('and a key or a mouse button that goes by a word, by the word of the language chosen (2026-12-24)', () => {
+    useDevice('keys');
+    const said = [0, 1, 2, 3].map((language) => (setLocale(language), [keyName('Space'), glyph('heavy'), glyph('pause')]));
+    setLocale(0);
+    expect(said).toEqual([['Space', 'Shift+LMB', 'Esc'], ['Leertaste', 'Umschalt+LMT', 'Esc'], ['Espace', 'Maj+Clic G', 'Échap'], ['Espacio', 'Mayús+Clic izq.', 'Esc']]);
   });
 });
 

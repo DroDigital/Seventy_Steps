@@ -23,11 +23,12 @@ import { gravest, horrorGrade } from '../systems/threat';
 import { mapPlaces, type MapPlace } from '../world/mapData';
 import { placeAt, placesOf } from '../world/namedPlaces';
 import { poiSitesOf } from '../world/poiSites';
-import { realmAt } from '../world/worldMap';
+import { realmAt, regionRect } from '../world/worldMap';
 import { BONE, DIM, type MarkKind, type MarkState, PIN_TIP, reach } from './mapIcons';
 import type { MapLabel } from './mapLabels';
 import { falseStar, slip, SLIDE } from './mapWrong';
 import { screenX, screenY, type MapView } from './mapView';
+import { BRASS } from './menuCss';
 import { threatWords } from './threatWords';
 
 export interface Mark {
@@ -56,7 +57,7 @@ const DOOR_NAME = '#b9b19c';
 
 export interface Gathered {
   marks: Mark[]; // drawn in this order, the first underneath
-  labels: MapLabel[]; // the signs' first
+  labels: MapLabel[]; // the signs' first, then the regions'
 }
 
 /**
@@ -73,7 +74,7 @@ export function gatherMarks(g: Game, view: MapView, realm: readonly RegionDef[],
   const slain = (id: string): boolean => ow.slain.has(`boss:${id}`);
   const near = (x: number, y: number): boolean => x > -20 && y > -20 && x < view.w + 20 && y < view.h + 20;
   const [under, middle, over]: [Mark[], Mark[], Mark[]] = [[], [], []];
-  const labels: Record<'signs' | 'doors' | 'people' | 'places', MapLabel[]> = { signs: [], doors: [], people: [], places: [] };
+  const labels: Record<'signs' | 'regions' | 'doors' | 'people' | 'places', MapLabel[]> = { signs: [], regions: [], doors: [], people: [], places: [] };
   const add = (list: Mark[], m: Omit<Mark, 'r' | 'label' | 'badge' | 'place'> & Partial<Pick<Mark, 'badge' | 'place'>>, scale: number, label: MapLabel | null, row: keyof typeof labels): void => {
     const r = unit * scale;
     const placed = label ? { ...label, gap: reach(m.kind, r) + 3 } : null;
@@ -92,7 +93,7 @@ export function gatherMarks(g: Game, view: MapView, realm: readonly RegionDef[],
     const found = ow.discovered.has(p.id);
     if (!isExplored(ow.explored, p.x, p.z) && !(p.kind === 'sign' && found)) continue;
     if (p.kind === 'sign') {
-      const text = { text: story(p.name), x, y, size: 11 * k, color: BONE, gap: 0 };
+      const text = { text: story(p.name), x, y, size: 14 * k, color: BONE, gap: 0 };
       add(middle, {
         kind: 'sign', x, y, state: { lit: found }, place: p,
         title: found ? t('mark.sign') : t('mark.unlit'),
@@ -101,14 +102,14 @@ export function gatherMarks(g: Game, view: MapView, realm: readonly RegionDef[],
       }, 1, found && full ? text : null, 'signs');
     } else if (p.kind === 'gate') {
       add(middle, { kind: 'gate', x, y, state: {}, place: p, title: t('mark.gate'), name: story(p.name), note: `${t('mark.gateNote')}${threatWords(gateGrade(g, p.id))}` }, 1,
-        full && detail >= DETAIL.doorNames ? { text: story(p.name), x, y, size: 10 * k, color: GATE_NAME, gap: 0 } : null, 'doors');
+        full && detail >= DETAIL.doorNames ? { text: story(p.name), x, y, size: 13 * k, color: GATE_NAME, gap: 0 } : null, 'doors');
     } else if (p.kind === 'dungeon') {
       const met = p.bosses.filter((b) => g.mind.seen.has(b) || slain(b));
       const done = met.length > 0 && met.every(slain);
       add(middle, {
         kind: 'dungeon', x, y, state: {}, place: p, badge: met.length ? (done ? 'slain' : 'live') : null,
         title: t('mark.dungeon'), name: story(p.name), note: !met.length ? t('mark.doorOpen') : done ? t('mark.dungeonSlain') : `${t('mark.lurks')}${threatWords(gravest(met.filter((b) => !slain(b)).map((b) => horrorGrade(g, b))))}`, // (2026-11-28: how the horrors met within stand to the investigator)
-      }, 1, full && detail >= DETAIL.doorNames ? { text: story(p.name), x, y, size: 10 * k, color: DOOR_NAME, gap: 0 } : null, 'doors');
+      }, 1, full && detail >= DETAIL.doorNames ? { text: story(p.name), x, y, size: 13 * k, color: DOOR_NAME, gap: 0 } : null, 'doors');
     } else {
       const done = p.bosses.every(slain);
       const known = p.bosses.filter((b) => g.mind.seen.has(b) || slain(b)).map((b) => story(getEntity(b)?.name ?? ''));
@@ -126,7 +127,7 @@ export function gatherMarks(g: Game, view: MapView, realm: readonly RegionDef[],
       const [x, y] = slid(n.id, screenX(view, at.x), screenY(view, at.z));
       const met = ow.met.has(n.id);
       add(under, { kind: 'person', x, y, state: { met }, title: met ? t('mark.met') : t('mark.figure'), name: met ? story(n.name) : '', note: met ? '' : t('mark.speak') }, 0.8,
-        full && met && detail >= DETAIL.peopleNames ? { text: story(n.name), x, y, size: 10 * k, color: DIM, gap: 0 } : null, 'people');
+        full && met && detail >= DETAIL.peopleNames ? { text: story(n.name), x, y, size: 13 * k, color: DIM, gap: 0 } : null, 'people');
     }
   }
 
@@ -135,7 +136,7 @@ export function gatherMarks(g: Game, view: MapView, realm: readonly RegionDef[],
       if (!ow.places.has(pl.id)) continue;
       const [x, y] = [screenX(view, pl.x), screenY(view, pl.z)];
       add(under, { kind: 'place', x, y, state: {}, title: t('mark.place'), name: story(pl.name), note: '' }, 0.7,
-        full && detail >= DETAIL.placeNames ? { text: story(pl.name), x, y, size: 8.5 * k, color: DIM, gap: 0 } : null, 'places');
+        full && detail >= DETAIL.placeNames ? { text: story(pl.name), x, y, size: 12 * k, color: DIM, gap: 0 } : null, 'places');
     }
   }
 
@@ -151,7 +152,7 @@ export function gatherMarks(g: Game, view: MapView, realm: readonly RegionDef[],
         kind: 'secret', x, y, state: rumour ? { rumour: true } : { poi: site.def.kind, spent: mark === 'spent' },
         title: rumour ? t('mark.strange') : SECRET_TITLE(site.def.kind), name: rumour ? '' : story(site.def.name),
         note: rumour ? t('mark.strangeNote') : mark === 'spent' ? t('mark.chestTaken') : site.def.hoard ? t('mark.chest') : '',
-      }, 0.9, named ? { text: story(site.def.name), x, y, size: 8.5 * k, color: DIM, gap: 0 } : null, 'places');
+      }, 0.9, named ? { text: story(site.def.name), x, y, size: 12 * k, color: DIM, gap: 0 } : null, 'places');
     }
   }
 
@@ -201,8 +202,16 @@ export function gatherMarks(g: Game, view: MapView, realm: readonly RegionDef[],
     }
   }
 
+  if (full) {
+    for (const r of realm) {
+      if (!ow.explored.get(r.id)?.some((v) => v > 0)) continue;
+      const rc = regionRect(r);
+      const land = { x0: screenX(view, rc.x1), y0: screenY(view, rc.z1), x1: screenX(view, rc.x0), y1: screenY(view, rc.z0) };
+      labels.regions.push({ text: story(r.name).toUpperCase(), x: (land.x0 + land.x1) / 2, y: land.y0 + 8 * k, size: 14 * k, color: BRASS, gap: 0, land });
+    }
+  }
   out.marks.push(...under, ...middle, ...over);
-  out.labels.push(...labels.signs, ...labels.doors, ...labels.people, ...labels.places);
+  out.labels.push(...labels.signs, ...labels.regions, ...labels.doors, ...labels.people, ...labels.places);
   return out;
 }
 

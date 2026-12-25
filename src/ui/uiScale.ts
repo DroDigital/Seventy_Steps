@@ -31,6 +31,9 @@ let current = 1;
 /** The scale now: screen pixels per UI pixel. */
 export const uiScale = (): number => current;
 
+/** The screen's own pixels to one of the layout's (one and a half on a window 1080 tall): a picture of so many to a pixel is as sharp as it can be shown, and none of its pixels wider than another. */
+export const sharpness = (): number => current * (globalThis.devicePixelRatio || 1);
+
 /** The scale for a window `height` pixels tall and the player's `setting`. */
 export const scaleFor = (height: number, setting: number): number => Math.min(UI.most, Math.max(UI.least, height / UI.baseHeight)) * setting;
 

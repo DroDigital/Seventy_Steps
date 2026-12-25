@@ -223,7 +223,7 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
     { migo_nipper: '.nipper', migo_seize: ['.nipper', 'click'], migo_clatter: '.clatter', migo_spore: '.spore', migo_buzz: '.buzz', migo_clatter_2: '.clatter' },
     { migo_spore: 'hiss', migo_buzz: 'buzz' }),
   // a musical piping over a wide range: the emitter clicks before it burns
-  elder_thing: own('elder_thing', { call: '.call', alert: '.alert', hurt: '.hurt', die: 'dieBreath' }, 0.55, 0.7,
+  elder_thing: own('elder_thing', { call: '.call', alert: '.alert', hurt: '.hurt', die: '.die' }, 0.55, 0.7,
     { elder_whip: ['.whip', 'whip'], elder_radiate: ['.wings', 'wings'], elder_stride: '.whip', elder_disturb: '.spark', elder_pipe: ['.pipe', 'penguin'], elder_stride_2: ['.whip', 'thud'] },
     { elder_disturb: 'click', elder_pipe: '.effort' }),
   // "Tekeli-li!" out of a mass that bubbles: the slime gurgles in its throat first, the piping begins as a wail
@@ -235,7 +235,7 @@ export const CREATURE_SOUNDS: Readonly<Record<string, CreatureSound>> = {
     { spawn_lash: ['.arm', 'whip'], spawn_fall: '.fall', spawn_seize: ['.clasp', 'splat'], spawn_coil: '.arm', spawn_reach: ['.reach', 'gurgle'], spawn_dream: ['.dream', 'whisper'], spawn_coil_2: ['.clasp', 'slime'] },
     { spawn_reach: '.clasp', spawn_dream: 'rumble' }),
   // claws clicked and scraped for speech: the projector's shutter clicks first
-  yithian: own('yithian', { call: '.call', alert: '.alert', hurt: '.hurt', die: 'dieBreath' }, 0.7, 0.85,
+  yithian: own('yithian', { call: '.call', alert: '.alert', hurt: '.hurt', die: '.die' }, 0.7, 0.85,
     { yith_bolt: '.bolt', yith_beam: '.beam', yith_nip: '.nip', yith_clamp: '.clamp', yith_arc: ['.bolt', 'zap'], yith_probe: 'whisper', yith_nip_2: '.nip' },
     { yith_bolt: 'click', yith_beam: 'click', yith_probe: '.call' }),
   // the whistling and the wind it makes: each blow is told by the air moving

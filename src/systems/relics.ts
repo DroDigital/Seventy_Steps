@@ -6,7 +6,7 @@
  * it takes. Pure: no Three.js.
  */
 
-import { story, t } from '../core/i18n';
+import { percentSign, story, t } from '../core/i18n';
 import { hash2 } from '../core/rng';
 import { RELICS, RELIC_IDS, RELIC_SLOTS, TEMPERS, type Relic, type RelicId } from '../data/relics';
 import type { Game } from './components';
@@ -104,7 +104,7 @@ export interface Effect {
 /** What a relic does, in numbers: its gifts and its prices, in the order of the table. */
 export function relicEffects(id: RelicId): Effect[] {
   const r = RELICS[id] as Relic;
-  const pct = (v: number): string => `${v >= 1 ? '+' : '−'}${Math.round(Math.abs(v - 1) * 100)}%`;
+  const pct = (v: number): string => `${v >= 1 ? '+' : '−'}${Math.round(Math.abs(v - 1) * 100)}${percentSign()}`;
   const rows: [number | undefined, 'dealt' | 'taken' | 'health' | 'stamina' | 'recovery' | 'echoes' | 'mend', boolean][] = [[r.dealt, 'dealt', true], [r.taken, 'taken', false], [r.health, 'health', true], [r.stamina, 'stamina', true], [r.recovery, 'recovery', true], [r.echoes, 'echoes', true], [r.mend, 'mend', true]];
   return rows.filter(([v]) => v !== undefined && v !== 1).map(([v, what, more]) => ({ text: t(`fx.${what}`, { n: pct(v!) }), good: (v! > 1) === more }));
 }

@@ -3,9 +3,11 @@
  * bottom of the screen, and the text of a tome or note as it is picked up, on a page of its own.
  * The world goes on while someone talks, the investigator standing to listen, and a blow landing on
  * them ends the talk (playtest round 7); it stands still while a page is read (main.ts). E, Enter or
- * Space (pad A) goes on; Esc (pad B) closes. A merchant's last line goes on to their wares (shopMenu.ts).
+ * Space (pad A) goes on; Esc (pad B) closes. A merchant's last line goes on to their wares (shopMenu.ts). 2026-12-24: who speaks and
+ * what a page is called stand in the titling face, a page is set as it was printed, and the key that goes on is drawn as a key.
  */
 
+import { deviceInUse } from '../core/device';
 import { captionSize } from './captions';
 import { story, t } from '../core/i18n';
 import { wordMoments } from '../core/pace';
@@ -14,10 +16,10 @@ import { paper } from './skins/paper';
 import { tome } from './skins/tome';
 import { spokenFor } from '../data/speechLines';
 import type { Game } from '../systems/components';
-import { BONE } from './hudKit';
 import { button, createScreen, el, type Page, type Screen } from './menuKit';
 import { keyLayout } from '../core/bindings';
 import { glyph } from './glyphs';
+import { shadeGround } from './softShade';
 
 export interface Dialogue {
   readonly open: boolean;
@@ -25,15 +27,23 @@ export interface Dialogue {
   readonly reading: boolean; // a page read: the world stands still
 }
 
-/** The words of a line. */
-const words = (text: string): string[] => text.split(/\s+/).filter(Boolean);
+/** The words of a line (what a space that never breaks holds together is one). */
+const words = (text: string): string[] => text.split(/[^\S\u00A0]+/).filter(Boolean);
 /** A style string as an object (for `Object.assign` onto an element's style). */
 const parse = (css: string): Record<string, string> => Object.fromEntries(css.split(';').filter(Boolean).map((d) => d.split(':') as [string, string]).map(([k, v]) => [k.replace(/-(\w)/g, (_, c: string) => c.toUpperCase()), v]));
 
 const advances = (code: string): boolean => code === keyLayout.interact; // Enter and Space press the focused button already
 
-/** The shadow that lets words stand on the world with no box behind them. */
-const SHADOW = 'text-shadow:0 0 9px #000,0 0 3px #000,0 1px 2px #000';
+/** An element of the look `kind` (ui/menuCss.ts: TALK), added to `parent`. */
+const part = (parent: HTMLElement, kind: string, text = '', tag: keyof HTMLElementTagNameMap = 'div', css = ''): HTMLElement => Object.assign(el(parent, tag, text, css), { className: kind });
+
+/** A choice taken by the key that talks and takes, that key drawn before its words. */
+function act(parent: HTMLElement, text: string, run: () => void): void {
+  const b = button(parent, text, run);
+  b.className = 'quiet act';
+  part(b, deviceInUse() === 'pad' ? 'pad' : '', glyph('interact'), 'kbd');
+}
+
 /** A word not yet said, and the same said: it comes out of the dark as ink into a page (a faint blur, a breath of space between its letters, a sink of two pixels), and no more. */
 const UNSAID = 'display:inline-block;opacity:0;filter:blur(3px);transform:translateY(2px);letter-spacing:.07em;transition:opacity .55s ease-out,filter .7s ease-out,transform .7s ease-out,letter-spacing .8s ease-out';
 const SAID = 'opacity:1;filter:blur(0);transform:none;letter-spacing:normal';
@@ -51,7 +61,7 @@ const bookScreen = (): Screen => (tomeBook.screen ??= createScreen(8, '#050506cc
  * A note (a letter, a clipping, a report) on its burnt paper, or a tome in its open book; false for one that asks for the plain page, which its
  * caller shows. `label` is its button: from the world it is put away; from the journal it goes back to the journal (which stays open beneath it).
  */
-export function showDocument(name: string, label = `${glyph('interact')} · ${t('talk.putAway')}`): boolean {
+export function showDocument(name: string, label = t('talk.putAway')): boolean {
   const doc = DOCUMENTS[name];
   const skin = doc ? documentSkin(doc) : 'plain';
   if (skin === 'plain') return false;
@@ -61,7 +71,7 @@ export function showDocument(name: string, label = `${glyph('interact')} · ${t(
 }
 
 export function createDialogue(g: Game): Dialogue {
-  const talk = createScreen(8, 'transparent', 'left:50%;bottom:17%;transform:translateX(-50%);width:min(680px,92vw);padding:14px 18px', true, true); // no box: the words stand on the world (round 30)
+  const talk = createScreen(8, 'transparent', 'left:50%;bottom:15%;transform:translateX(-50%);width:min(720px,92vw);padding:14px 18px;isolation:isolate', true, true); // no box: the words stand on the world (round 30)
   const read = createScreen(8, '#050506cc'); // borderless Obsidian Veil mist for plain reading sheets
 
   /** Closes the talk, and whoever is speaking is cut off (the voices). */
@@ -116,9 +126,10 @@ export function createDialogue(g: Game): Dialogue {
       back: leave,
       keys: (e) => void (advances(e.code) && !e.repeat && next()),
       build(p) {
-        el(p, 'div', story(name).toUpperCase(), `letter-spacing:3px;color:${BONE};${SHADOW}`);
-        el(p, 'div', story(title), `opacity:.55;font-size:11px;margin-bottom:8px;${SHADOW}`);
-        const para = el(p, 'div', '', `font-size:${captionSize(16)};line-height:1.55;min-height:3.1em;background:var(--caption-bg, transparent);padding:2px 6px;margin:0 -6px;border-radius:2px;${SHADOW}`);
+        part(p, 'talk-shade', '', 'div', `background:${shadeGround(0.8)}`);
+        part(p, 'talk-name', story(name));
+        part(p, 'talk-title', story(title));
+        const para = part(p, 'talk-line', '', 'div', `font-size:${captionSize(19)}`);
         const shown = said;
         spans = words(story(lines[i])).map((w, k) => {
           if (k) para.append(' ');
@@ -127,9 +138,9 @@ export function createDialogue(g: Game): Dialogue {
           return s;
         });
         const last = i >= lines.length - 1;
-        const row = el(p, 'div', '', 'display:flex;justify-content:space-between;align-items:center;margin-top:6px');
-        el(row, 'div', `${i + 1} / ${lines.length}`, `opacity:.35;font-size:10px;${SHADOW}`);
-        button(row, `${glyph('interact')} · ${last ? (shop ? t('talk.trade') : t('talk.leave')) : t('talk.goOn')}`, next).className = 'quiet';
+        const row = part(p, 'talk-foot');
+        part(row, 'talk-count', `${i + 1} / ${lines.length}`);
+        act(row, last ? (shop ? t('talk.trade') : t('talk.leave')) : t('talk.goOn'), next);
       },
     };
     const next = (): void => {
@@ -149,10 +160,10 @@ export function createDialogue(g: Game): Dialogue {
         back: finish,
         keys: (e) => void (advances(e.code) && !e.repeat && finish()),
         build(p) {
-          el(p, 'div', t('talk.rumour'), 'letter-spacing:3px;margin-bottom:6px');
-          el(p, 'div', t('talk.from', { name: story(name) }), 'opacity:.55;font-size:11px;margin-bottom:14px');
-          el(p, 'p', story(rumor.text), `font-size:${captionSize(16)};line-height:1.6;margin:0 0 14px`);
-          button(p, `${glyph('interact')} · ${t('talk.putAway')}`, finish);
+          part(p, 'page-kind', t('talk.from', { name: story(name) }));
+          part(p, 'page-name', t('talk.rumour'), 'h1');
+          el(part(p, 'page-text', '', 'div', `font-size:${captionSize(18.5)}`), 'p', story(rumor.text));
+          act(p, t('talk.putAway'), finish);
         },
       });
       g.events.emit('RumorRead', { npc, boss: rumor.boss });
@@ -170,7 +181,7 @@ export function createDialogue(g: Game): Dialogue {
     const doc = DOCUMENTS[name];
     if (!doc) return;
     g.sheltered = true; // at once, as for a talk: a page opened within a step holds the investigator safe for the rest of it
-    if (!showDocument(name)) read.show(documentPage(name, () => read.close(), `${glyph('interact')} · ${t('talk.putAway')}`));
+    if (!showDocument(name)) read.show(documentPage(name, () => read.close(), t('talk.putAway')));
   });
 
   return {
@@ -204,10 +215,12 @@ export function documentPage(name: string, back: () => void, label = t('keys.bac
       if (!e.repeat) back(); // a repeat is a key still held (one down from before the page opened repeats too): it closes nothing
     },
     build(p) {
-      el(p, 'div', story(name).toUpperCase(), `letter-spacing:3px;color:${BONE};margin-bottom:4px`);
-      el(p, 'div', doc?.kind === 'tome' ? t('read.tome') : t('read.note'), 'opacity:.45;font-size:11px;margin-bottom:14px');
-      for (const para of doc?.text ?? []) el(p, 'p', story(para), `font-size:${captionSize(15)};line-height:1.6;margin:0 0 10px`); // (2026-12-08: a tome or a note ignored the caption size)
-      button(p, label, back);
+      const bound = doc?.kind === 'tome';
+      part(p, 'page-kind', t(bound ? 'read.tome' : 'read.note'));
+      part(p, 'page-name', story(name), 'h1');
+      const text = part(p, bound ? 'page-text initial' : 'page-text', '', 'div', `font-size:${captionSize(18.5)}`); // (2026-12-08: a tome or a note ignored the caption size)
+      for (const para of doc?.text ?? []) el(text, 'p', story(para));
+      act(p, label, back);
     },
   };
 }

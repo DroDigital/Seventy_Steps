@@ -3167,12 +3167,12 @@
    "kind": "voice",
    "takes": [
     {
-     "id": "pETabQ00C80rc22smLG5",
-     "prompt": "A heavy dead body folds, joints cracking, its last air groaning out, close, dry recording, no words, no music",
-     "seconds": 2.76,
+     "id": "mqdSPJwzBTKT8JpKAu3x",
+     "prompt": "A zombie groans its last and its body collapses, close, dry recording, no words, no music",
+     "seconds": 3.2,
      "date": "2026-12-25",
-     "length": 1.45,
-     "loud": -21.0
+     "length": 2.9,
+     "loud": -15.0
     }
    ]
   },
@@ -5065,12 +5065,12 @@
    "kind": "voice",
    "takes": [
     {
-     "id": "aDyicLmflCdBy6rgQw6N",
-     "prompt": "A dry mummy crumbles, bones and brittle linen falling with a sigh, close, dry recording, no words, no music",
-     "seconds": 2.76,
+     "id": "ZBCxIe16HmEErA5GlKtP",
+     "prompt": "Old bones clatter down and crumble to dust, close, dry recording, no words, no music",
+     "seconds": 3.2,
      "date": "2026-12-25",
-     "length": 2.35,
-     "loud": -16.0
+     "length": 2.16,
+     "loud": -16.3
     }
    ]
   },
@@ -6260,6 +6260,19 @@
     }
    ]
   },
+  "elder_thing.die": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "4wzkLQ1g7wqitmDDCklA",
+     "prompt": "Bagpipes deflate with a falling wheeze, close, dry recording, no words, no music",
+     "seconds": 3.2,
+     "date": "2026-12-25",
+     "length": 2.91,
+     "loud": -15.0
+    }
+   ]
+  },
   "elder_thing.effort": {
    "kind": "voice",
    "takes": [
@@ -6775,6 +6788,19 @@
     }
    ]
   },
+  "yithian.die": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "l9IDYzxgu7spBbfkeOPK",
+     "prompt": "A huge slimy body collapses with a long wet sigh of air, close, dry recording, no words, no music",
+     "seconds": 3.2,
+     "date": "2026-12-25",
+     "length": 2.08,
+     "loud": -15.0
+    }
+   ]
+  },
   "yithian.effort": {
    "kind": "voice",
    "takes": [
@@ -6962,6 +6988,14 @@
   "flying_polyp.die": {
    "kind": "voice",
    "takes": [
+    {
+     "id": "NkmmOJH0vIvZjuNiyruw",
+     "prompt": "A howling wind drops in pitch and dies with a wet splat, close, dry recording, no words, no music",
+     "seconds": 3.2,
+     "date": "2026-12-25",
+     "length": 2.77,
+     "loud": -15.0
+    },
     {
      "id": "GqCVMLdiO1fd4oTBCSrk",
      "prompt": "A whistling wind falters, falls in pitch and dies in a wet collapse, close, dry recording, no words, no music",
@@ -7937,6 +7971,14 @@
    "kind": "voice",
    "takes": [
     {
+     "id": "wEccTu52W05PndrfZXbD",
+     "prompt": "Metal twangs slowly stop and a heavy wet body slumps, close, dry recording, no words, no music",
+     "seconds": 3.2,
+     "date": "2026-12-25",
+     "length": 2.47,
+     "loud": -15.0
+    },
+    {
      "id": "fSnsSxToDsMWYJWuTGrV",
      "prompt": "Slow metallic twangs stop as a heavy worm body slumps, close, dry recording, no words, no music",
      "seconds": 2.76,
@@ -8312,6 +8354,14 @@
   "thousand_young.die": {
    "kind": "voice",
    "takes": [
+    {
+     "id": "S8WqJOoCyIO9bdNabDkG",
+     "prompt": "Goats scream and a heavy tree crashes down, close, dry recording, no words, no music",
+     "seconds": 3.2,
+     "date": "2026-12-25",
+     "length": 2.0,
+     "loud": -15.1
+    },
     {
      "id": "CAxDMkRgsuJ07BJ2fOob",
      "prompt": "Many goat-like mouths wail and fail one after another as a tree-like body crashes down, close, dry recording, no words, no music",

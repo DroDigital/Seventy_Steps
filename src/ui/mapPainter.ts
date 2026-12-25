@@ -2,20 +2,19 @@
  * Paints a view of the map (playtest round 1), for the minimap and the full map alike: the fog,
  * each region's art where it has been seen (its edges soft), the marks upon it (mapMarks.ts gathers them, mapIcons.ts draws each:
  * Elder Signs, gates, dungeon doors with an eye for a horror met within, an eye over each horror's lair, the people, the places
- * found, the Echoes left behind), the names (region, then sign, gate and dungeon, person, place) and the investigator's arrow.
+ * found, the Echoes left behind), the names (sign, then region, gate and dungeon, person, place) and the investigator's arrow.
  * North is up. It hands back the marks it drew, for the screen to pick among (round 60).
  */
 
-import { story } from '../core/i18n';
 import type { RegionDef } from '../data/regions';
 import { EXPLORE } from '../data/tuning';
 import type { Game } from '../systems/components';
-import { cellsOf } from '../systems/exploration';
+import { cellsOf, knownBy } from '../systems/exploration';
 import { regionRect } from '../world/worldMap';
 import { ART_PX, artOf, MARGIN, sheetOf, type Art } from './mapArt';
 import { drawMark } from './mapIcons';
 import { stampMark } from './markSprites';
-import { drawLabels, type MapLabel } from './mapLabels';
+import { drawLabels } from './mapLabels';
 import { falseSign, gatherMarks, type Mark } from './mapMarks';
 import { slip, SLIDE } from './mapWrong';
 import { screenX, screenY, type MapView } from './mapView';
@@ -36,7 +35,9 @@ interface Veil {
   mask: HTMLCanvasElement;
   art: Art;
   artVersion: number;
-  seenVersion: number;
+  seenVersion: number; // of the whole world's seen ground, when it was last looked at
+  shown: number; // what of its own ground and of the ground about it was seen when it was last laid
+  rim: readonly { at: number; region: string; cell: number }[]; // the mask's cells past its border, and whose ground each is known by
 }
 
 /** Deterministic PRNG for consistent antique survey paper grain. */
@@ -100,14 +101,14 @@ function fogPattern(ctx: CanvasRenderingContext2D): CanvasPattern | null {
   return ctx.createPattern(tile, 'repeat');
 }
 
-/** Faint antique survey rhumb lines and double-ink chart frame drawn across the full map canvas. */
-function drawChartChrome(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+/** Faint antique survey rhumb lines drawn across the full map canvas, and its corners darkened (2026-12-24: no frame about it). */
+function drawChartChrome(ctx: CanvasRenderingContext2D, w: number, h: number, px: number): void {
   ctx.save();
   // Subtle compass rose rhumb lines radiating softly from off-center
   const [rx, ry] = [w * 0.5, h * 0.52];
   const maxR = Math.hypot(w, h) * 0.65;
   ctx.strokeStyle = 'rgba(168,147,95,0.045)';
-  ctx.lineWidth = 1;
+  ctx.lineWidth = px;
   ctx.beginPath();
   for (let i = 0; i < 16; i++) {
     const a = (i * Math.PI) / 8;
@@ -126,19 +127,30 @@ function drawChartChrome(ctx: CanvasRenderingContext2D, w: number, h: number): v
   v.addColorStop(1, 'rgba(4,4,6,0.58)');
   ctx.fillStyle = v;
   ctx.fillRect(0, 0, w, h);
-  // Double antique hairline border inside the viewport
-  ctx.strokeStyle = 'rgba(168,147,95,0.22)';
-  ctx.strokeRect(10.5, 10.5, w - 21, h - 21);
-  ctx.strokeStyle = 'rgba(217,208,184,0.09)';
-  ctx.strokeRect(14.5, 14.5, w - 29, h - 29);
   ctx.restore();
 }
 
-const RIM = MARGIN / EXPLORE.cell + 1; // cells about a sheet's own, copied from its edge: a coast is known with the land it is of, and the blur leaves no seam between regions
+const RIM = MARGIN / EXPLORE.cell + 1; // cells about a sheet's own: the next region's where there is one, so the blur leaves no seam between two that are known; a coast is known with the land it is of
+const BRINK = [14, 96, 196]; // of 255: how much shows of the three cells nearest ground not seen yet across a border, so that the chart fades out there and is not cut off as by a rule (2026-12-24)
+
+/** The cells of a region's mask past its border, each with the ground it is known by. */
+function rimOf(r: RegionDef, cols: number, rows: number): Veil['rim'] {
+  const rc = regionRect(r);
+  const out: Veil['rim'][number][] = [];
+  const wide = cols + 2 * RIM;
+  for (let y = 0; y < rows + 2 * RIM; y++) {
+    for (let x = 0; x < wide; x++) {
+      if (x >= RIM && y >= RIM && x < cols + RIM && y < rows + RIM) continue;
+      const by = knownBy(rc.x0 + (x - RIM + 0.5) * EXPLORE.cell, rc.z1 - (y - RIM + 0.5) * EXPLORE.cell);
+      out.push({ at: y * wide + x, region: by?.region ?? r.id, cell: by?.cell ?? -1 });
+    }
+  }
+  return out;
+}
 
 export function createMapPainter(g: Game): MapPainter {
-  const seen = new Map<string, number>(); // region → how often more of it has been seen
-  g.events.on('Explored', ({ region }) => void seen.set(region, (seen.get(region) ?? 0) + 1));
+  let seen = 0; // how often more of the world has been seen
+  g.events.on('Explored', () => void seen++);
   const veils = new Map<string, Veil>();
   let fog: CanvasPattern | string = FOG;
 
@@ -154,19 +166,33 @@ export function createMapPainter(g: Game): MapPainter {
       [canvas.width, canvas.height] = [art.canvas.width, art.canvas.height];
       const mask = document.createElement('canvas');
       [mask.width, mask.height] = [cols + 2 * RIM, rows + 2 * RIM];
-      veils.set(r.id, (v = { canvas, mask, art, artVersion: -1, seenVersion: -1 }));
+      veils.set(r.id, (v = { canvas, mask, art, artVersion: -1, seenVersion: -1, shown: -1, rim: rimOf(r, cols, rows) }));
     }
-    const now = seen.get(r.id) ?? 0;
-    if (v.artVersion === v.art.version && v.seenVersion === now) return v.canvas;
-    [v.artVersion, v.seenVersion] = [v.art.version, now];
+    if (v.artVersion === v.art.version && v.seenVersion === seen) return v.canvas;
+    const about = v.rim.map((c) => (g.overworld!.explored.get(c.region)?.[c.cell] ? 1 : 0));
+    const shown = [...ex, ...about].reduce<number>((h, on) => (Math.imul(h, 31) + (on ? 1 : 2)) | 0, 7) >>> 0;
+    v.seenVersion = seen;
+    if (v.artVersion === v.art.version && v.shown === shown) return v.canvas; // (what was seen was elsewhere)
+    [v.artVersion, v.shown] = [v.art.version, shown];
     const m = v.mask.getContext('2d')!;
     const [mw, mh] = [v.mask.width, v.mask.height];
     const [cols, rows] = [mw - 2 * RIM, mh - 2 * RIM];
     const img = m.createImageData(mw, mh);
-    for (let y = 0; y < mh; y++) {
-      const iz = Math.min(rows - 1, Math.max(0, rows - 1 + RIM - y)); // north row first; the rows about it copy the edge's
-      for (let x = 0; x < mw; x++) img.data[(y * mw + x) * 4 + 3] = ex[iz * cols + Math.min(cols - 1, Math.max(0, x - RIM))] ? 255 : 0;
-    }
+    const lay = (i: number, a: number): void => void (img.data[i * 4 + 3] = a);
+    for (let iz = 0; iz < rows; iz++) for (let ix = 0; ix < cols; ix++) if (ex[iz * cols + ix]) lay((rows - 1 + RIM - iz) * mw + ix + RIM, 255); // north row first
+    v.rim.forEach((c, i) => about[i] && lay(c.at, 255));
+    v.rim.forEach((c, i) => {
+      if (about[i]) return;
+      const [x, y] = [c.at % mw, Math.floor(c.at / mw)];
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        BRINK.forEach((most, n) => { // its own ground, in from ground of another's that is not known
+          const [nx, ny] = [x + dx * (n + 1), y + dy * (n + 1)];
+          if (nx < RIM || ny < RIM || nx >= mw - RIM || ny >= mh - RIM || x + dx < RIM || y + dy < RIM || x + dx >= mw - RIM || y + dy >= mh - RIM) return;
+          const at = (ny * mw + nx) * 4 + 3;
+          img.data[at] = Math.min(img.data[at], most);
+        });
+      }
+    });
     m.putImageData(img, 0, 0);
     const cell = EXPLORE.cell / ART_PX;
     const c = v.canvas.getContext('2d')!;
@@ -187,7 +213,8 @@ export function createMapPainter(g: Game): MapPainter {
       if (typeof fog === 'string') fog = fogPattern(ctx) ?? FOG;
       ctx.fillStyle = fog;
       ctx.fillRect(0, 0, view.w, view.h);
-      if (full) drawChartChrome(ctx, view.w, view.h);
+      const px = view.px ?? 1;
+      if (full) drawChartChrome(ctx, view.w, view.h, px);
       if (!ow) return [];
       const sx = (x: number): number => screenX(view, x);
       const sy = (z: number): number => screenY(view, z);
@@ -204,20 +231,12 @@ export function createMapPainter(g: Game): MapPainter {
         ctx.drawImage(img, -0.5, y0 - 0.5, x1 - x0 + 1, y1 - y0 + 1); // half a pixel over, so no seam shows between regions
         ctx.restore();
       }
-      const k = uiScale(); // the names and the marks of the full map grow with the UI
+      const k = uiScale() * px; // the names and the marks of the full map grow with the UI
       const unit = full ? UNIT.full * k : UNIT.mini;
       const { marks, labels } = gatherMarks(g, view, realm, full, unit, k);
       for (const m of marks) stampMark(ctx, m.kind, m.x, m.y, m.r, m.state);
       for (const m of marks) if (m.badge) stampMark(ctx, 'boss', m.x + m.r * 0.95, m.y - m.r * 0.95, m.r * 0.55, { slain: m.badge === 'slain' }); // a dungeon's horror
-      if (full) {
-        const regionNames: MapLabel[] = [];
-        for (const r of realm) {
-          if (!ow.explored.get(r.id)?.some((v) => v > 0)) continue;
-          const rc = regionRect(r);
-          regionNames.push({ text: story(r.name).toUpperCase(), x: sx((rc.x0 + rc.x1) / 2), y: sy(rc.z1) + 6, size: 12 * k, color: 'rgba(217,208,184,0.55)', gap: 0, centred: true });
-        }
-        drawLabels(ctx, [...regionNames, ...labels], marks.map((m) => ({ x: m.x, y: m.y, r: m.r * 1.2 })));
-      }
+      if (full) drawLabels(ctx, labels, marks.map((m) => ({ x: m.x, y: m.y, r: m.r * 1.2 })), view.title);
       const tr = g.ecs.c.transform.get(g.player.id)!;
       const [sanity, bucket] = [g.mind.sanity, Math.floor(performance.now() / 1000 / SLIDE)];
       const s2 = slip('you', sanity, bucket);

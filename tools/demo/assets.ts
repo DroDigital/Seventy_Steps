@@ -2,6 +2,7 @@
  * The files of the demo's build (docs/DEMO_BUILD.md): each one ships because the demo reaches it, and nothing else of public/ does.
  *   - the fonts the interface loads, with their licence texts (public/fonts), and the title's theme;
  *   - the wagon and its horse (public/mounts);
+ *   - the menus' views (public/plates) of the Elder Signs the demo keeps, of the wagon, and of what the settings change;
  *   - the realm and boss tracks the demo keeps, named as the game names them (KEEP.realmTracks, KEEP.bossTracks);
  *   - every recorded sound (public/audio) but the motor car's (FULL_SOUNDS): the sample sets name them whole, and none of them is the story's; of the
  *     creatures' own (public/audio/foes) only those of the creatures it keeps, and the small lives';
@@ -28,14 +29,25 @@ const FONTS = [
   'fonts/EBGaramond-Regular.woff2',
   'fonts/IMFellEnglish-Italic.woff2',
   'fonts/IMFellEnglish-Regular.woff2',
+  'fonts/SeventySigns-Regular.woff2',
+  'fonts/SeventyTitling-Regular.woff2',
   'fonts/SpecialElite-Regular.woff2',
+  'fonts/Vollkorn-Italic.woff2',
+  'fonts/Vollkorn-Regular.woff2',
+  'fonts/Vollkorn-SemiBold.woff2',
+  'fonts/LICENSE-SeventySigns.txt',
   'fonts/LICENSE-SpecialElite.txt',
   'fonts/OFL-EBGaramond.txt',
   'fonts/OFL-IMFellEnglish.txt',
+  'fonts/OFL-SeventyTitling.txt',
+  'fonts/OFL-Vollkorn.txt',
 ];
 
 /** The mount the demo gives: the wagon and its horse (src/render/mountModels.ts); the motor car is the full game's. */
 const MOUNTS = ['mounts/horse.s7m', 'mounts/wagon.s7m'];
+
+/** The menus' views of the game (src/ui/plates.ts, src/ui/settingViews.ts): the demo's own signs, its mount, and the settings' (all taken on its road). */
+const plates = (pub: string): string[] => [...KEEP.signs.map((id) => `plates/${id}.webp`), 'plates/mount_grey.webp', ...listed(join(pub, 'plates'), /^set_\w+\.webp$/).map((f) => `plates/${f}`)];
 
 /** The sounds of what the demo has not (the motor car: tools/mount_sounds.py), which nothing in it asks for. */
 const FULL_SOUNDS = /^(car_|ride_engine)/;
@@ -78,6 +90,7 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
     ...FONTS,
     ...figureAssets(root, true).map(id => `people/${id}.s7m`),
     ...MOUNTS,
+    ...plates(pub),
     'RENDERER-LICENSES.txt',
     TITLE,
     ...KEEP.realmTracks.map((id) => `music/realms/${dashed(id)}.mp3`),

@@ -35,7 +35,7 @@ vi.mock('../src/ui/menuKit', () => ({
   },
   button(parent: Panel, _text: string, action: () => void) {
     parent.buttons.push(action);
-    return {};
+    return { ...parent };
   },
   frame: () => '',
 }));
@@ -49,7 +49,7 @@ beforeEach(() => {
 });
 afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
-const rumour = (): Screen => menu.screens.find((s) => s.panel.text.includes('A RUMOUR'))!;
+const rumour = (): Screen => menu.screens.find((s) => s.panel.text.includes('A rumour'))!;
 
 const advance = (): void => menu.screens[0].panel.buttons[0]();
 
@@ -67,7 +67,7 @@ describe('voiced conversations and written rumours', () => {
     advance();
     expect(dialogue.talking).toBe(false);
     expect(dialogue.reading).toBe(true);
-    expect(rumour().panel.text).toContain('A RUMOUR');
+    expect(rumour().panel.text).toContain('A rumour');
     expect(rumour().panel.text).toContain(RUMORS.keziah_mason);
     expect(said).toHaveLength(2);
     expect(g.overworld!.told.has('rumor:nasht:keziah_mason')).toBe(true);

@@ -22,10 +22,11 @@ export interface PanelRect {
 function crownOf(panel: HTMLElement): PanelRect['crown'] {
   const svg = panel.querySelector?.<SVGSVGElement>('.sanctuary-astrolabe svg');
   const box = svg?.parentElement;
-  if (!svg || !box || box.offsetParent !== panel) return undefined;
-  const size = Number(svg.getAttribute('width')) || 0;
-  if (!size) return undefined;
-  return { x: box.offsetLeft - panel.scrollLeft + box.offsetWidth / 2, y: box.offsetTop - panel.scrollTop + size / 2, unit: size / 112 }; // as it stands on screen, the panel scrolled
+  if (!svg || !box?.offsetWidth) return undefined;
+  let [x, y] = [box.offsetWidth / 2 - panel.scrollLeft, box.offsetHeight / 2 - panel.scrollTop]; // (as it stands on screen, the panel scrolled)
+  let at: HTMLElement | null = box;
+  for (; at && at !== panel; at = at.offsetParent as HTMLElement | null) [x, y] = [x + at.offsetLeft, y + at.offsetTop];
+  return at ? { x, y, unit: (svg.clientHeight || box.offsetHeight) / 112 } : undefined;
 }
 
 export interface SkinArt {

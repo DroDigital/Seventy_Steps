@@ -23,27 +23,31 @@ import { currentLead } from '../systems/lead';
 import { addMarker, clearMarkers, removeMarker } from '../systems/marker';
 import type { MapPlace } from '../world/mapData';
 import { realmAt } from '../world/worldMap';
-import { BONE } from './hudKit';
 import { drawBeacon } from './leadMark';
 import { workArt } from './mapArt';
-import { buildHints, buildKey, drawCompass, drawCrosshair, drawTip, keyOpenPref, rememberKeyOpen, type KeyPanel } from './mapChrome';
+import { buildCard, buildHints, buildKey, drawCompass, drawCrosshair, drawTip, keyOpenPref, rememberKeyOpen, type KeyPanel, type SignCard } from './mapChrome';
 import { realmOpening } from './mapFit';
 import { markAt, type Mark } from './mapMarks';
 import { buildRealmBar, knownRealms, realmAnchor, realmHeading, realmHere, realmTurn, type RealmBar } from './mapRealms';
 import { UNIT, type MapPainter } from './mapPainter';
-import { barWord, drawRing, litSigns, signAt, steerPad, triggerHeld, type BarWord, type PadMapView } from './mapTravel';
-import { worldX, worldZ } from './mapView';
-import { uiScale } from './uiScale';
-import { createScreen, el, menuOpen, onPadSelect, type Page } from './menuKit';
+import { drawRing, litSigns, signAt, steerPad, triggerHeld, type BarWord, type PadMapView } from './mapTravel';
+import { screenX, screenY, worldX, worldZ } from './mapView';
+import { SCALED_LAYER, uiScale } from './uiScale';
+import { createScreen, menuOpen, onPadSelect, type Page } from './menuKit';
+import { box } from './menuParts';
 import { keyLayout, keyName } from '../core/bindings';
 import { deviceInUse, useDevice } from '../core/device';
-import { fill } from './glyphs';
 const ZOOM = [1, 10] as const;
 const PAN = 0.6; // screen widths a second, held
 const ART_MS = 6; // milliseconds a frame for drawing the map's art while the map is open
 const CLEAR_AGAIN = 3000; // ms between the two presses that clear every marker
+/** UI pixels from the right and from the top that a sign's card lies over, and what it lies over in a window lower than `LOW` (ui/menuCss.ts, `@container chart`). */
+const [CARD, CARD_LOW, LOW] = [[390, 430], [300, 270], 620] as const;
 const CLICK_PX = 5; // a press that moves less than this is a click, not a drag
-const pickRadius = (): number => Math.max(14, 9 * uiScale());
+const FINEST = 2; // canvas pixels to one of the page's, at most
+let px = 1; // on this screen
+const grain = (): number => uiScale() * px; // canvas pixels to one of the interface's
+const pickRadius = (): number => Math.max(14 * px, 9 * grain());
 export interface MapScreen {
   readonly open: boolean;
   show(): void;
@@ -53,13 +57,14 @@ export interface MapScreen {
 export function createMapScreen(g: Game, painter: MapPainter, go: (words: string, jump: () => void, line?: string, region?: string) => void): MapScreen {
   const screen = createScreen(7, '#050506', 'inset:0', false); // its own canvas, the screen's size
   const canvas = document.createElement('canvas');
-  canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;cursor:grab';
+  canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;cursor:grab;image-rendering:auto';
   const ctx = canvas.getContext('2d')!;
   let view: PadMapView = { cx: 0, cz: 0, scale: 1, w: 1, h: 1, aim: { x: 0, y: 0 }, locked: false, armed: true };
   let fit = 1;
   let zoom = 1;
-  let prompt: HTMLDivElement | null = null;
+  let card: SignCard | null = null;
   let key: KeyPanel | null = null;
+  let head: HTMLElement | null = null; // its title, in the corner
   let bar: RealmBar | null = null; // the row of the known realms' names
   let keyOpen = keyOpenPref(); // the key is a tab, shut until asked for (L, the pad's X or a click) and left as it was last (2026-10-25)
   let heading = ['', '']; // the realm, and how much of it is charted
@@ -91,7 +96,7 @@ export function createMapScreen(g: Game, painter: MapPainter, go: (words: string
     const at = realmAnchor(g, shown); // the investigator in their own realm; its last sign in another
     const open = realmOpening(shown, g.overworld!.explored, at, canvas.width, canvas.height); // on what has been seen (round 60)
     [fit, zoom] = [open.fit, open.scale / open.fit];
-    view = { cx: open.cx, cz: open.cz, scale: open.scale, w: canvas.width, h: canvas.height, aim: { x: canvas.width / 2, y: canvas.height / 2 }, locked: false, armed: true };
+    view = { cx: open.cx, cz: open.cz, scale: open.scale, w: canvas.width, h: canvas.height, px, aim: { x: canvas.width / 2, y: canvas.height / 2 }, locked: false, armed: true };
     lit = litSigns(g, shown, at);
     [chosen, padHover] = [null, null];
     heading = realmHeading(g, shown, shown === here());
@@ -105,10 +110,10 @@ export function createMapScreen(g: Game, painter: MapPainter, go: (words: string
     centreOn(g.ecs.c.transform.get(g.player.id)!.pos);
   };
   /** Adds a marker at a point of the screen, or removes the one that point is on (round 60; round 68: any number, each its own). */
-  const markAtPoint = (px: number, py: number): void => {
-    const on = markAt(onShow, px, py, 4 * uiScale());
+  const markAtPoint = (x0: number, y0: number): void => {
+    const on = markAt(onShow, x0, y0, 4 * grain());
     if (on?.kind === 'marker') return void (on.at && removeMarker(g, on.at));
-    const [x, z] = [worldX(view, px), worldZ(view, py)];
+    const [x, z] = [worldX(view, x0), worldZ(view, y0)];
     if (!shown.some((r) => r.id === realmAt(x, z)?.id)) return; // on the shown realm's own ground
     if (addMarker(g, { x, z }) === 'full') g.events.emit('Notice', { text: t('n.markersFull', { n: MARKER.most }) });
   };
@@ -143,8 +148,9 @@ export function createMapScreen(g: Game, painter: MapPainter, go: (words: string
     if (held.has('ArrowUp') || held.has('KeyW')) view.cz += step;
     if (held.has('ArrowDown') || held.has('KeyS')) view.cz -= step;
     workArt(ART_MS);
-    const k = uiScale();
-    const marks = (onShow = painter.paint(ctx, view, shown, true, shown === here())); // the investigator's arrow only on their own realm
+    const k = grain();
+    const title = head && { w: head.offsetWidth * k * 0.8, h: head.offsetHeight * k * 0.62 }; // (its dark goes on a little past its words)
+    const marks = (onShow = painter.paint(ctx, { ...view, ...(title && { title }) }, shown, true, shown === here())); // the investigator's arrow only on their own realm
     drawBeacon(ctx, view, currentLead(g)?.at ?? null, shown, 'screen', UNIT.full * k, 'lead');
     for (const m of g.overworld?.markers ?? []) drawBeacon(ctx, view, m, shown, 'screen', UNIT.full * k, 'marker', 0, true); // the shown realm's (drawBeacon keeps to it); the pins are among the marks (gatherMarks: the shown realm's), only their pointers, off screen
     const pad = deviceInUse() === 'pad';
@@ -156,7 +162,9 @@ export function createMapScreen(g: Game, painter: MapPainter, go: (words: string
     canvas.style.cursor = drag ? 'grabbing' : hover ? 'pointer' : 'grab';
     if (hover && hover !== target) drawRing(ctx, view, hover, false, false, now, k);
     if (target) drawRing(ctx, view, target, true, !!barOf(target), now, k);
-    drawCompass(ctx, view.w - 46 * k, 60 * k, 16 * k);
+    const [reach, deep] = view.h / k > LOW ? CARD : CARD_LOW;
+    if (target) card?.aside(screenX(view, target.x) > view.w - reach * k && screenY(view, target.z) < deep * k); // (never over the sign it is of)
+    drawCompass(ctx, view.w - 62 * k, 74 * k, 30 * k);
     if (pad) drawCrosshair(ctx, view.aim.x, view.aim.y, 9 * k);
     const tip = !pad && pointer && !drag ? markAt(marks, pointer.x, pointer.y, 4 * k) : null;
     if (tip) drawTip(ctx, tip, view.w, view.h, k);
@@ -169,12 +177,7 @@ export function createMapScreen(g: Game, painter: MapPainter, go: (words: string
   };
   const showPrompt = (p: MapPlace | null): void => {
     prompted = p;
-    const bar = p ? barOf(p) : null;
-    if (!prompt) return;
-    const again = deviceInUse() === 'pad' ? fill(t('map.press'), true) : t('map.clickAgain'); // the south face button as the pad in hand prints it (A, ✕ or B)
-    prompt.style.display = p ? '' : 'none';
-    prompt.textContent = !p ? '' : bar ? `${story(p.name).toUpperCase()}  ·  ${barWord(bar)}` : t('map.travelTo', { name: story(p.name).toUpperCase(), again });
-    prompt.style.color = bar ? '#d80073' : BONE;
+    card?.show(p, p && barOf(p), deviceInUse() === 'pad');
   };
   const journey = (p: MapPlace | null): void => {
     if (!p || barOf(p)) return; // (refused before the map closes and any veil falls)
@@ -194,14 +197,17 @@ export function createMapScreen(g: Game, painter: MapPainter, go: (words: string
     },
     build(panel) {
       panel.append(canvas);
-      const head = el(panel, 'div', '', 'position:absolute;left:0;right:0;top:0;padding:12px 16px 22px;text-align:center;background:linear-gradient(#050506e6,#050506a0 60%,transparent);pointer-events:none;text-shadow:0 0 4px #000');
-      el(head, 'div', heading[0], `letter-spacing:6px;font-size:calc(16px * var(--ui, 1));color:${BONE}`);
-      el(head, 'div', heading[1], 'letter-spacing:3px;font-size:calc(11px * var(--ui, 1));color:#8a8474;margin-top:2px');
+      const layer = box(panel, 'chart');
+      layer.style.cssText = SCALED_LAYER;
+      head = box(layer, 'chart-head');
+      box(head, '', heading[0], 'h1');
+      box(head, 'count', heading[1]);
       bar = realms.length > 1 ? buildRealmBar(head, realms, realms.indexOf(shown), showRealm, deviceInUse() === 'pad') : null;
-      prompt = el(head, 'div', '', 'display:none;margin:8px auto 0;width:max-content;max-width:90%;padding:4px 16px;border:1px solid #d9d0b855;background:#050506cc;letter-spacing:4px;font-size:calc(12px * var(--ui, 1));text-shadow:0 0 6px #000,0 0 12px #6a0dad');
-      key = buildKey(panel, keyOpen, (open) => rememberKeyOpen((keyOpen = open)), deviceInUse() === 'pad');
+      card = buildCard(layer);
+      const foot = box(layer, 'chart-foot');
+      key = buildKey(foot, keyOpen, (open) => rememberKeyOpen((keyOpen = open)), deviceInUse() === 'pad');
       showPrompt(deviceInUse() === 'pad' ? signAtPoint(view.aim) : chosen);
-      buildHints(panel, deviceInUse() === 'pad', keyName(keyLayout.map), realms.length > 1);
+      buildHints(foot, deviceInUse() === 'pad', keyName(keyLayout.map), realms.length > 1);
     },
     keys(e) {
       if (e.type !== 'keydown') return;
@@ -293,7 +299,8 @@ export function createMapScreen(g: Game, painter: MapPainter, go: (words: string
     const mine = here();
     realms = knownRealms(g, mine);
     if (!realms.length) return;
-    [canvas.width, canvas.height] = [innerWidth, innerHeight];
+    px = Math.min(FINEST, Math.max(1, globalThis.devicePixelRatio || 1));
+    [canvas.width, canvas.height] = [Math.round(innerWidth * px), Math.round(innerHeight * px)];
     padAt = 0;
     padWas.clear();
     activePad()?.buttons.forEach((b, i) => b.pressed && padWas.add(i));

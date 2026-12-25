@@ -22,7 +22,7 @@ import { mountUnlocked } from '../systems/mounts';
 const THEN: Readonly<Partial<Record<string, HintId>>> = { passage: 'passageCost' };
 
 /** What a boss asks of the investigator besides striking (round 25: only Azathoth's was said before the fight). */
-const BOSS_HINTS: Readonly<Record<string, HintId>> = { azathoth: 'blind', cthulhu: 'ship', dunwich_horror: 'powder', ghatanothoa: 'cover', shub_niggurath: 'roots', yog_sothoth: 'spheres' };
+export const BOSS_HINTS: Readonly<Record<string, HintId>> = { azathoth: 'blind', cthulhu: 'ship', dunwich_horror: 'powder', ghatanothoa: 'cover', shub_niggurath: 'roots', yog_sothoth: 'spheres' };
 
 /** The hint for the special mechanic of a boss that has just been engaged. */
 export function bossHints(g: Game, boss: Entity): HintId[] {

@@ -24,18 +24,30 @@ import { closedBy, heldOpen, listed, nextNeed } from '../systems/veil';
 import { currentLead } from '../systems/lead';
 import { buyLevel, canLevel, LEVEL_IDS, levelName, levelsBought, might, nextLevelCost } from '../systems/levels';
 import { boon } from '../systems/relicLoadout';
+import { slotsOf } from '../systems/relics';
 import { levelGain } from './levelGains';
 import { worldLayout, type SignPlace } from '../world/placements';
-import { button, createScreen, el, footer, heading, option, tabs, title, type Page } from './menuKit';
-import { chips, price, resources, type Chip } from './menuChips';
-import { elderAstrolabeSvg, igniteRow } from './menuFx';
+import { epigraphKey } from '../data/regionEpigraphs';
+import { button, createScreen, footer, heading, option, tabs, title, type Page } from './menuKit';
+import { box, columns, marked, pictured } from './menuParts';
+import { chips, count, meter, price, resources, type Chip } from './menuChips';
+import { igniteRow } from './menuFx';
+import { icon } from './leafArt';
+import { plateIcon, plateOf, regionPlate } from './plates';
+import { SIGNS, type SignName } from './signs';
 import { keyLayout } from '../core/bindings';
 import { bodyInspect, createInspector, gunInspect, mindInspect, tagInspect, weaponInspect, type InspectSpec } from './signInspector';
 import { loreSection } from './signLore';
 import { moveSection, movePage } from './signMove';
-import { relicsTab, slotPage } from './signRelics';
-import { mountsTab, refreshMountEntitlement } from './mounts';
-import { story, t } from '../core/i18n';
+import { relicSpec, relicsTab, slotPage } from './signRelics';
+import { mountSpec, mountsTab, refreshMountEntitlement } from './mounts';
+import { grouped, story, t } from '../core/i18n';
+
+/** Each level's own sign, before its name. */
+const LEVEL_SIGN: Readonly<Record<(typeof LEVEL_IDS)[number] | UpgradeId, SignName>> = { vigour: 'body', endurance: 'breath', might: 'might', resolve: 'lantern', draught: 'laudanum' };
+
+/** A choice with its picture or its sign, and what it says of itself beside that. */
+const withSign = (b: HTMLButtonElement, name: SignName): HTMLButtonElement => (marked(b, SIGNS[name]), b);
 
 /** What one more level of each of the mind's gives, in words (the body's are in levelGains.ts). */
 const GAINS = (): Record<UpgradeId, string> => ({
@@ -72,23 +84,25 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
     main.redraw?.();
   };
 
-  /** Levels and the mind's upgrades: each row a name and its count, what one more gives (green; a passage it would shut, red) and what it costs, boxed at the right. */
+  /** Levels and the mind's upgrades: each row a name and how far it has come, what one more gives (green; a passage it would shut, red) and what it costs, at the right. */
   function grow(panel: HTMLElement): void {
-    heading(panel, t('sign.body')).style.margin = '0 0 4px';
+    heading(panel, t('sign.body'));
     for (const id of LEVEL_IDS) {
       const [bought, full] = [g.player.levels[id], g.player.levels[id] >= LEVELS[id].max];
-      const b = option(panel, `${levelName(id)}  ${bought}/${LEVELS[id].max}`, () => (buyLevel(g, id), afterPurchase(`lvl:${id}`)), canLevel(g, id), full ? t('sign.grown', { name: levelName(id) }) : t('sign.noEchoesLevel', { cost: nextLevelCost(g, id), have: g.player.echoes }));
+      const b = option(panel, levelName(id), () => (buyLevel(g, id), afterPurchase(`lvl:${id}`)), canLevel(g, id), full ? t('sign.grown', { name: levelName(id) }) : t('sign.noEchoesLevel', { cost: grouped(nextLevelCost(g, id)), have: grouped(g.player.echoes) }));
       b.dataset.ignite = `lvl:${id}`;
+      count(b, bought, LEVELS[id].max);
+      withSign(b, LEVEL_SIGN[id]);
       if (!full) chips(b, [{ text: levelGain(id, bought, boon(g, 'health'), boon(g, 'stamina')), tone: 'good' }]);
-      price(b, full ? t('sign.max') : t('sign.echoes', { n: nextLevelCost(g, id) }), full ? 'max' : canLevel(g, id) ? 'ok' : 'no');
+      meter(b, bought / LEVELS[id].max);
+      price(b, full ? t('sign.max') : t('sign.echoes', { n: grouped(nextLevelCost(g, id)) }), full ? 'max' : canLevel(g, id) ? 'ok' : 'no');
       tagInspect(b, bodyInspect(g, id, bought, full));
     }
-    heading(panel, t('sign.mind')).style.margin = '12px 0 4px';
+    heading(panel, t('sign.mind'));
     const read = g.overworld?.read;
     const open = heldOpen(g.mind.insight, read);
-    if (open.length) el(panel, 'div', open.length === 1 ? t('sign.held1') : t('sign.heldN', { n: open.length }), 'opacity:.6;font-size:12px;line-height:1.5;padding:0 14px 4px');
     const next = nextNeed(g.mind.insight, read);
-    if (next !== undefined && g.mind.insight > 0) el(panel, 'div', t('sign.wants', { need: next, n: g.mind.insight }), 'opacity:.6;font-size:12px;line-height:1.5;padding:0 14px 4px');
+    const holds = [open.length ? (open.length === 1 ? t('sign.held1') : t('sign.heldN', { n: open.length })) : '', next !== undefined && g.mind.insight > 0 ? t('sign.wants', { need: next, n: g.mind.insight }) : ''].filter(Boolean).join(' '); // what insight does by being held: said on the leaf of whatever would spend it
     for (const id of Object.keys(UPGRADES) as UpgradeId[]) {
       const u = UPGRADES[id];
       const level = g.mind.upgrades[id];
@@ -96,13 +110,16 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
       const can = !full && g.mind.insight >= u.cost;
       const shut = can ? closedBy(g.mind.insight, u.cost, read) : [];
       const costs = shut.length ? t(shut.length === 1 ? 'sign.shuts1' : 'sign.shutsN', { cost: u.cost, list: listed(shut, 3) }) : '';
-      const b = option(panel, `${upgradeName(id)}  ${level}/${u.max}`, () => (buyUpgrade(g, id), afterPurchase(`mind:${id}`)), can, full ? t('sign.grown', { name: upgradeName(id) }) : t('sign.noInsight', { cost: u.cost, have: g.mind.insight }), costs);
+      const b = option(panel, upgradeName(id), () => (buyUpgrade(g, id), afterPurchase(`mind:${id}`)), can, full ? t('sign.grown', { name: upgradeName(id) }) : t('sign.noInsight', { cost: u.cost, have: g.mind.insight }));
       b.dataset.ignite = `mind:${id}`;
-      const list: Chip[] = [{ text: GAINS()[id], tone: 'good' }];
+      count(b, level, u.max);
+      withSign(b, LEVEL_SIGN[id]);
+      const list: Chip[] = full ? [] : [{ text: GAINS()[id], tone: 'good' }];
       if (shut.length) list.push({ text: shut.length === 1 ? t('sign.shutsChip1') : t('sign.shutsChipN', { n: shut.length }), tone: 'bad' });
       chips(b, list);
+      meter(b, level / u.max);
       price(b, full ? t('sign.max') : t('sign.insight', { n: u.cost }), full ? 'max' : can ? 'ok' : 'no');
-      tagInspect(b, mindInspect(g, id, level, full, can, GAINS()[id], costs));
+      tagInspect(b, mindInspect(g, id, level, full, can, holds, costs));
     }
     loreSection(panel, g, () => afterPurchase('lore')); // what insight is for once the Mind is grown (round 61)
   }
@@ -113,9 +130,12 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
     const shot = (n: number): number => Math.round(PLAYER_MOVES.shoot.shot.damage * might(g, g.player.id) * gunEdge(n));
     const whole = (n: number): number => GUN.reach.near + n * GUN.level.reach;
     const [lacks, stones] = [(n: number): string => t('sign.noStones', { cost: n, have: g.player.stones }), (n: number): string => `${n} ★`];
-    const gun = option(panel, cost === undefined ? `${t('sign.revolver')}  +${level}` : `${t('sign.revolver')}  +${level} → +${level + 1}`, () => (upgradeGun(g), afterPurchase('arm:gun')), canUpgradeGun(g), cost === undefined ? t('sign.gunFull') : lacks(cost));
+    const set = (b: HTMLElement, now: number, more: boolean): void => count(b, more ? `+${now} → +${now + 1}` : `+${now}`);
+    const gun = option(panel, t('sign.revolver'), () => (upgradeGun(g), afterPurchase('arm:gun')), canUpgradeGun(g), cost === undefined ? t('sign.gunFull') : lacks(cost));
     gun.dataset.ignite = 'arm:gun';
-    if (cost !== undefined) chips(gun, [{ text: t('sign.shot', { a: shot(level), b: shot(level + 1) }), tone: 'good' }, { text: t('sign.reach', { a: whole(level), b: whole(level + 1) }), tone: 'good' }]);
+    set(gun, level, cost !== undefined);
+    pictured(gun, icon('gun'));
+    if (cost !== undefined) chips(gun, [{ text: t('sign.shot', { a: shot(level), b: shot(level + 1) }), tone: 'good' }, { text: t('sign.reach', { a: grouped(whole(level)), b: grouped(whole(level + 1)) }), tone: 'good' }]);
     price(gun, cost === undefined ? t('sign.max') : stones(cost), cost === undefined ? 'max' : canUpgradeGun(g) ? 'ok' : 'no');
     tagInspect(gun, gunInspect(g, level, cost !== undefined));
     for (const id of g.player.arms) {
@@ -124,8 +144,10 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
       const wCost = reinforceCost(g, id);
       const light = (n: number): number => Math.round((w.moves.light1?.hit?.damage ?? 0) * might(g, g.player.id) * edgeAt(n));
       const want = wCost === undefined ? t('sign.reinforced', { name: story(w.name) }) : wCost.shards ? t('sign.noShards', { have: g.player.shards }) : lacks(wCost.stones);
-      const b = option(panel, wCost === undefined ? `${story(w.name)}  +${wLvl}` : `${story(w.name)}  +${wLvl} → +${wLvl + 1}`, () => (reinforce(g, id), afterPurchase(`arm:${id}`)), canReinforce(g, id), want);
+      const b = option(panel, story(w.name), () => (reinforce(g, id), afterPurchase(`arm:${id}`)), canReinforce(g, id), want);
       b.dataset.ignite = `arm:${id}`;
+      set(b, wLvl, wCost !== undefined);
+      pictured(b, icon(id));
       if (wCost !== undefined) chips(b, [{ text: t('sign.light', { a: light(wLvl), b: light(wLvl + 1) }), tone: 'good' }]);
       price(b, wCost === undefined ? t('sign.max') : wCost.shards ? t('sign.shardPrice', { n: wCost.shards }) : stones(wCost.stones), wCost === undefined ? 'max' : canReinforce(g, id) ? 'ok' : 'no');
       tagInspect(b, weaponInspect(g, id, wLvl, wCost !== undefined));
@@ -136,88 +158,79 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
   /** The regions with signs found: one line each rather than every sign in one long list (round 12). */
   function travelTab(panel: HTMLElement): void {
     const regions = found();
-    if (!regions.size) return void el(panel, 'div', t('sign.noSigns'), 'opacity:.6;line-height:1.5;padding:0 14px');
+    if (!regions.size) return void box(panel, 'prose', t('sign.noSigns'));
     for (const [region, signs] of regions) {
-      const b = signs.length === 1
-        ? button(panel, `${regionName(region)}  ·  ${story(signs[0].name)}`, () => journey(signs[0]))
-        : button(panel, `${regionName(region)}  ·  ${t('sign.signs', { n: signs.length })}  ›`, () => screen.show(regionPage(region)));
+      const only = signs.length === 1 ? signs[0]! : undefined;
+      const b = only ? button(panel, regionName(region), () => journey(only), true, '', story(only.name)) : button(panel, regionName(region), () => screen.show(regionPage(region)), true, '', t('sign.signs', { n: signs.length }));
+      pictured(b, plateIcon(signs[0]!.id));
+      if (!only) box(b, 'go', '›', 'span');
+      const line = epigraphKey(region);
       tagInspect(b, {
-        kicker: t('sign.tab.travel'),
+        kicker: only ? t('sign.elderSign') : t('sign.signs', { n: signs.length }),
         title: regionName(region),
-        subtitle: signs.length === 1 ? story(signs[0].name) : t('sign.signs', { n: signs.length }),
-        note: signs.map((s) => story(s.name)).join('  ·  '),
+        subtitle: only ? story(only.name) : undefined,
+        art: { kind: 'plate', src: only ? plateOf(only.id) : regionPlate(region) },
+        note: only ? undefined : signs.map((s) => story(s.name)).join('  ·  '),
+        quote: line ? t(line) : undefined,
       });
     }
   }
 
-  const pinned = (panel: HTMLElement): HTMLElement => {
-    const box = el(panel, 'div');
-    box.dataset.pin = ''; // stays above the tabs' body
-    return box;
+  /** What stands over the tabs, whichever is open: a stone that does more than its fellows. */
+  const pinned = (panel: HTMLElement, name = ''): HTMLElement => {
+    const place = box(panel, 'call');
+    place.dataset.pin = '';
+    if (name) heading(place, name);
+    return place;
   };
 
   function build(panel: HTMLElement): void {
     const ow = g.overworld!;
     const here = signPlace(ow.sign);
-    panel.dataset.body = '372';
-    // Rotating gossamer Elder Sign astrolabe behind the Sanctuary crown
-    const astro = el(panel, 'div');
-    astro.className = 'sanctuary-astrolabe';
-    astro.dataset.pin = '';
-    astro.innerHTML = elderAstrolabeSvg(152);
-    title(panel, (here ? story(here.name) : t('sign.elderSign')).toUpperCase());
-    const lead = [g.player.cycle ? t('sign.journey', { n: g.player.cycle + 1 }) : '', g.player.difficulty === DEFAULT_DIFFICULTY ? '' : t(`diff.${g.player.difficulty}.name`).toUpperCase()].filter(Boolean).join('  ·  ');
+    const kicker = [here ? regionName(here.region) : t('sign.elderSign'), g.player.cycle ? t('sign.journey', { n: g.player.cycle + 1 }) : '', g.player.difficulty === DEFAULT_DIFFICULTY ? '' : t(`diff.${g.player.difficulty}.name`)].filter(Boolean).join('  ·  ');
+    title(panel, here ? story(here.name) : t('sign.elderSign'), { kicker });
     resources(panel, [
       { label: t('sign.level'), value: levelsBought(g) + 1 },
-      { label: t('sign.echoesLabel'), value: g.player.echoes, hot: tab === 0 },
-      { label: t('sign.insightLabel'), value: g.mind.insight, hot: tab === 0 },
-      { label: t('sign.stonesLabel'), value: g.player.stones, hot: tab === 1 },
-      ...(g.player.shards || Object.values(g.player.reinforced).some((n) => n >= STONE_LEVELS) ? [{ label: t('sign.shardsLabel'), value: g.player.shards, hot: tab === 1 }] : []),
-    ], lead);
-    const next = currentLead(g)?.text; // what the story asks next: a resting place is where it is thought of (round 38)
-    if (next) {
-      const line = el(panel, 'div', t('sign.next', { text: next }), `margin:-6px 14px 10px;text-align:center;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.7`);
-      [line.title, line.dataset.pin] = [next, ''];
-    }
-    if (!__DEMO__ && courtEndings(g, ow.sign).length) {
-      const box = pinned(panel);
-      heading(box, t('sign.court')).style.marginTop = '0';
-      el(box, 'div', t('sign.courtLine'), 'opacity:.75;margin:4px 14px 8px;font-size:13px;line-height:1.45');
-    }
+      { label: t('sign.echoesLabel'), value: g.player.echoes, hot: tab === 0, mark: 'echo' },
+      { label: t('sign.insightLabel'), value: g.mind.insight, hot: tab === 0, mark: 'insight' },
+      { label: t('sign.stonesLabel'), value: g.player.stones, hot: tab === 1, mark: 'stone' },
+      ...(g.player.shards || Object.values(g.player.reinforced).some((n) => n >= STONE_LEVELS) ? [{ label: t('sign.shardsLabel'), value: g.player.shards, hot: tab === 1, mark: 'shard' as const }] : []),
+    ]);
+    if (!__DEMO__ && courtEndings(g, ow.sign).length) box(pinned(panel, t('sign.court')), 'prose', t('sign.courtLine'));
     if (here?.dream) {
-      const box = pinned(panel);
-      heading(box, t('sign.sleeper')).style.marginTop = '0';
-      if (descentOpen(g) && g.demo) el(box, 'div', t('demo.closed'), 'opacity:.6;margin:4px 0 8px;font-size:13px');
-      else if (descentOpen(g)) button(box, t('sign.descend'), () => (close(), go(t('sign.descendCard'), () => dream(g), story(DESCENT_LINE))));
-      else el(box, 'div', t('sign.stairShut'), 'opacity:.6;margin:4px 0 8px;font-size:13px');
+      const place = pinned(panel); // (the page bears the stone's own name already)
+      if (descentOpen(g) && g.demo) box(place, 'fine', t('demo.closed'));
+      else if (descentOpen(g)) withSign(button(place, t('sign.descend'), () => (close(), go(t('sign.descendCard'), () => dream(g), story(DESCENT_LINE)))), 'steps');
+      else box(place, 'fine', t('sign.stairShut'));
     }
     tabs(panel, TABS(), tab, (i) => ((tab = i), main.redraw?.()), main);
-    const split = el(panel, 'div');
-    split.className = 'sanctuary-split';
-    const listCol = el(split, 'div');
-    if (tab === 0) grow(listCol);
-    else if (tab === 1) arms(listCol);
-    else if (tab === 2) relicsTab(listCol, g, (slot) => screen.show(slotPage(g, slot, () => (screen.pulse(), screen.show(main)))));
-    else if (tab === 3) travelTab(listCol);
-    else mountsTab(listCol, g, () => (screen.pulse(), main.redraw?.()));
-    const fallback: InspectSpec = {
-      kicker: TABS()[tab] ?? t('sign.elderSign'),
-      title: here ? story(here.name) : t('sign.elderSign'),
-      subtitle: here ? regionName(here.region) : undefined,
-      note: '',
-    };
-    createInspector(split, listCol, fallback);
+    const { split, list } = columns(panel);
+    if (tab === 0) grow(list);
+    else if (tab === 1) arms(list);
+    else if (tab === 2) relicsTab(list, g, (slot, on) => screen.show(slotPage(g, slot, () => (screen.pulse(), screen.show(main)), on)));
+    else if (tab === 3) travelTab(list);
+    else mountsTab(list, g, () => (screen.pulse(), main.redraw?.()));
+    // While the tab itself is the chosen line, the leaf is of what the tab is about: the investigator as they are, the weapon in hand, the first relic worn, this place.
+    const worn = slotsOf(g).find((id) => id !== null);
+    const place: InspectSpec = { kicker: here ? regionName(here.region) : '', title: here ? story(here.name) : t('sign.elderSign'), art: here ? { kind: 'plate', src: plateOf(here.id) } : { kind: 'sign', sign: 'elder' } };
+    const fallback: InspectSpec = tab === 0 ? { ...bodyInspect(g, 'vigour', g.player.levels.vigour, true), kicker: t('sign.body'), title: t('menu.level', { n: levelsBought(g) + 1 }), subtitle: undefined, note: undefined }
+      : tab === 1 ? weaponInspect(g, g.player.weapon, g.player.reinforced[g.player.weapon], false)
+        : tab === 2 && worn ? relicSpec(t('relic.worn', { n: slotsOf(g).filter(Boolean).length, of: slotsOf(g).length }), worn)
+          : tab === 4 ? mountSpec(g.player.mount.selected) : place;
+    createInspector(split, list, fallback, tab === 0, true);
     if (pulseKey) {
-      const hit = listCol.querySelector<HTMLElement>(`[data-ignite="${pulseKey}"]`);
+      const hit = list.querySelector<HTMLElement>(`[data-ignite="${pulseKey}"]`);
       igniteRow(hit, pulseKey.startsWith('arm:') ? 'gold' : 'violet');
       pulseKey = '';
     }
-    footer(panel, '', close);
+    const next = currentLead(g)?.text; // what the story asks next: a resting place is where it is thought of (round 38)
+    footer(panel, next ? t('menu.next', { what: next }) : '', close);
   }
 
   // E and Esc leave without reaching the game (E would rest again at once).
   const main: Page = {
-    wide: 840,
+    wide: 1120,
+    high: 690,
     build,
     back: close,
     get backKeys() {
@@ -229,10 +242,21 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
     let p = regionPages.get(region);
     if (!p) {
       const page: Page = {
+        wide: 1120,
+        high: 690,
         back: () => screen.show(main),
         build(panel) {
-          title(panel, regionName(region).toUpperCase());
-          for (const s of found().get(region) ?? []) button(panel, story(s.name), () => journey(s));
+          title(panel, regionName(region), { kicker: t('sign.tab.travel') });
+          const { split, list } = columns(panel);
+          const signs = found().get(region) ?? [];
+          const line = epigraphKey(region);
+          const spec = (s: SignPlace): InspectSpec => ({ kicker: regionName(region), title: story(s.name), art: { kind: 'plate', src: plateOf(s.id) }, quote: line ? t(line) : undefined });
+          for (const s of signs) {
+            const b = button(list, story(s.name), () => journey(s));
+            pictured(b, plateIcon(s.id));
+            tagInspect(b, spec(s));
+          }
+          if (signs[0]) createInspector(split, list, spec(signs[0]));
           footer(panel, '', page.back);
         },
       };

@@ -14,7 +14,7 @@ import { TIP_ROWS, type TipView } from './firstSteps';
 /** 'the mouse', 'the left stick': a key's face begins with a capital. */
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 /** Strips a leading article for compact mouse keycap labels ('the mouse' → 'Mouse'). */
-const shortMouse = (s: string): string => cap(s.replace(/^(the|die|la|el)\s+/i, ''));
+export const shortMouse = (s: string): string => cap(s.replace(/^(the|die|la|el)\s+/i, ''));
 
 /** Shared architectural 1928 brass-rimmed obsidian keycap styling across tip card and interact prompt. */
 export const HUD_KEYCAP_CSS = `display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:20px;padding:1px 7px;border:1px solid rgba(217,208,184,.42);border-radius:2px;background:rgba(8,7,13,.74);box-shadow:inset 0 1px 0 rgba(255,250,235,.16),0 1px 3px rgba(0,0,0,.78);color:#efe8d8;font-size:11px;letter-spacing:.55px;text-align:center;line-height:1.42`;

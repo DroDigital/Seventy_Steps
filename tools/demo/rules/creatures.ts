@@ -74,6 +74,8 @@ export const rules: readonly PruneRule[] = [
   byEntity('src/data/cutscenesMore.ts', 'MORE'),
   byEntity('src/data/cutscenesRest.ts', 'REST'),
   byEntity('src/data/cutscenesDeep.ts', 'DEEP'),
+  byEntity('src/data/cutscenesPhaseEarth.ts', 'EARTH_CHANGES'), // the scenes of their changes of phase (2026-12-25)
+  byEntity('src/data/cutscenesPhaseDeep.ts', 'DEEP_CHANGES'),
   byEntity('src/data/fogThemes.ts', 'BY_BOSS'),
   byEntity('src/data/ngPlusTuning.ts', 'CREATURE_JOURNEY'),
   // the registries of the horrors: the places, signatures and aoe looks the demo's arenas use (Colour and the Black Man, in EXTRAS)
@@ -127,6 +129,7 @@ export const rules: readonly PruneRule[] = [
   // the registries and tables of horrors and people the demo does not keep
   { file: 'src/render/npcFigures.ts', decl: 'WHO', shape: 'properties', keep: npcs },
   { file: 'src/systems/seaBosses.ts', decl: 'PARTNER', shape: 'properties', keep: bosses },
+  { file: 'src/render/beastStage.ts', decl: 'IN_WATER', shape: 'elements', by: 'self', keep: entities }, // (who rears out of the water on its page of the journal)
   { file: 'src/data/playTuning.ts', decl: 'SEALS', path: ['after'], shape: 'properties', keep: bosses },
   { file: 'src/data/endings.ts', decl: 'ENDING_IDS', shape: 'elements', by: 'self', keep: () => false }, // (the endings are the rest of the game's)
   { file: 'src/render/sprites/reviewedMerge.ts', decl: 'ALLIED_ART_KEYS', shape: 'elements', by: 'self', keep: entities }, // (the allies the demo keeps: its art)

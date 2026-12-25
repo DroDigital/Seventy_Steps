@@ -31,6 +31,7 @@ export interface Lead {
   at: XZ | null; // where, when it has a place
   title: string; // the quest's, in the journal
   goal: Goal; // what is asked, for the HUD's short line of it (ui/questBrief.ts)
+  boss?: string; // the horror it goes to where the goal names none: the next of the seals'
 }
 
 const npcAt = (id: string): XZ | null => {
@@ -105,7 +106,7 @@ function sealLead(g: Game, count: number, note: string): Omit<Lead, 'title'> {
   }
   const fallen = t('lead.fallen', { n: Math.min(count, sealsBroken(g)), of: count });
   const next = best ? ` ${t('lead.sealNext', { name: story(getEntity(best.boss)?.name ?? best.boss), realm: story(getRegion(best.region)?.name ?? best.region) })}` : '';
-  return { text: `${story(note)} ${fallen}${next}`, at: best && wayTo(g, from, best.at), goal: { kind: 'seals', count } };
+  return { text: `${story(note)} ${fallen}${next}`, at: best && wayTo(g, from, best.at), goal: { kind: 'seals', count }, ...(best && { boss: best.boss }) };
 }
 
 /** The lead a quest's open stage gives: what to do, and where. */
@@ -147,6 +148,12 @@ export function mainLead(g: Game): Lead | null {
     return { text: t('lead.speak', { name: story(giver.name), sign }), at: place && wayTo(g, me(g), place), title: q.title, goal: { kind: 'talk', npc: giver.id } };
   }
   return null;
+}
+
+/** How many things are under way, as the journal lists them: the quests begun and not done, and the story's next step while no quest of its own is open. */
+export function underway(g: Game): number {
+  const open = Object.keys(QUESTS).filter((id) => stageOf(g, id) !== UNSTARTED && !isDone(g, id));
+  return open.length + (!open.some((id) => QUESTS[id].main) && mainLead(g) ? 1 : 0);
 }
 
 /** The step of the side quest being followed (quests.ts `track`), or null when none is, or it is done. */

@@ -1,84 +1,75 @@
 /**
- * The Bestiary (round 34, Obsidian Veil editorial split): every creature beheld by tier on the left
- * paired with a live field-note preview inspector on the right, plus a full reading page on select.
+ * The journal's Bestiary (round 34; drawn anew on 2026-12-23): every creature beheld, by its tier, its face before its name; beside them
+ * the creature itself, in the round, idling (beastView.ts), and at the right the field note on it, how it fights, what
+ * hurts it and turns the blow, and where it is met. One that has been seen in its other body too (what a failing mind makes of it, or what was
+ * under the first) has a line and a page for that one beside its own.
  */
 
-import { FIELD_NOTES } from '../data/bestiaryNotes';
-import { HABITS, TIER_NAMES, tierKind, weaknessLine, wherever } from '../data/bestiaryFacts';
-import { ENTITIES } from '../data/registry';
-import { TIERS, type EntityDef } from '../data/schema';
 import { story, t } from '../core/i18n';
+import { HABITS, TIER_NAMES, tierKind, weaknessLine, wherever } from '../data/bestiaryFacts';
+import { FIELD_NOTES } from '../data/bestiaryNotes';
+import { ENTITIES, variantOf } from '../data/registry';
+import { TIERS, type EntityDef } from '../data/schema';
+import { modelled } from '../render/beastStage';
 import type { Game } from '../systems/components';
-import { GOLD } from './hudKit';
-import { elderAstrolabeSvg } from './menuFx';
-import { button, el, footer, heading, title, type Page } from './menuKit';
-import { ACCENT, INK } from './menuParts';
+import { OTHER_BODY } from '../systems/insight';
+import { beastIcon, isPictured } from './beastView';
+import { empty } from './journalKit';
+import { mark, sign } from './leafArt';
+import { resources } from './menuChips';
+import { box, button, columns, heading, pictured } from './menuParts';
 import { createInspector, tagInspect, type InspectSpec } from './signInspector';
 
 /** The creatures beheld, in the order of the roster. */
 export const beheld = (g: Pick<Game, 'mind'>): EntityDef[] => ENTITIES.filter((e) => g.mind.seen.has(e.id));
 
-function creatureSpec(e: EntityDef): InspectSpec {
+/** A creature in one of its bodies: the key of its picture, and of its other one how it is come to be seen so. */
+export interface Shape {
+  readonly e: EntityDef;
+  readonly key: string;
+  readonly how?: string;
+}
+
+/** Its own body, and its other once that has been beheld, where that is one of its own to look at. */
+export function shapesOf(g: Pick<Game, 'overworld'>, e: EntityDef): Shape[] {
+  const [own, key] = [{ e, key: e.id }, `${e.id}#eldritch`];
+  if (!e.eldritchVariant?.model || !g.overworld?.told.has(OTHER_BODY + e.id) || !modelled(key)) return [own];
+  return [own, { e: variantOf(e, 'eldritch')!, key, how: t(e.variantByPhase ? 'beast.trueForm' : 'beast.failing') }];
+}
+
+function creatureSpec({ e, key, how }: Shape): InspectSpec {
   const weak = weaknessLine(e);
-  const parts = [story(FIELD_NOTES[e.id] ?? ''), t(HABITS[e.behavior.archetype]), weak, t('beast.metIn', { places: wherever(e) })].filter(Boolean);
   return {
-    kicker: tierKind(e.tier),
+    kicker: how ? `${tierKind(e.tier)} · ${how}` : tierKind(e.tier),
     title: story(e.name),
     subtitle: story(e.source),
-    note: parts.join('\n\n'),
-  };
-}
-
-function entryPage(e: EntityDef, back: () => void): Page {
-  return {
-    back,
-    wide: 680,
-    build(p) {
-      title(p, story(e.name).toUpperCase());
-      el(p, 'div', t('beast.from', { kind: tierKind(e.tier), source: story(e.source) }), `color:${GOLD};font-size:11px;letter-spacing:2.4px;text-transform:uppercase;text-align:center;margin:-4px 0 16px`);
-      el(p, 'p', story(FIELD_NOTES[e.id] ?? ''), `font-size:15.5px;line-height:1.65;color:${INK}f0;margin:0 12px 12px`);
-      el(p, 'p', t(HABITS[e.behavior.archetype]), `font-size:14px;line-height:1.55;margin:0 12px 8px;color:${INK}c8`);
-      const weak = weaknessLine(e);
-      if (weak) el(p, 'p', weak, `font-size:14px;line-height:1.55;margin:0 12px 8px;color:${GOLD}`);
-      el(p, 'div', '', `height:1px;margin:12px 12px 10px;background:linear-gradient(90deg,transparent,${ACCENT}38 20%,${ACCENT}38 80%,transparent)`);
-      el(p, 'p', t('beast.metIn', { places: wherever(e) }), `font-size:12.5px;line-height:1.5;margin:0 12px 4px;color:${INK}96;font-style:italic`);
-      footer(p, '', back);
+    art: isPictured(key) ? { kind: 'beast', key } : sign('horror'),
+    note: story(FIELD_NOTES[e.id] ?? ''),
+    body: (host) => {
+      box(host, 'aside', t(HABITS[e.behavior.archetype]));
+      if (weak) box(host, 'aside weak', weak);
+      box(host, 'aside where', t('beast.metIn', { places: wherever(e) }));
     },
   };
 }
 
-export function bestiaryPage(g: Game, back: () => void, show: (p: Page) => void): Page {
-  const page: Page = {
-    back,
-    wide: 780,
-    build(p) {
-      const seen = beheld(g);
-      const astro = el(p, 'div');
-      astro.className = 'sanctuary-astrolabe';
-      astro.dataset.pin = '';
-      astro.innerHTML = elderAstrolabeSvg(120);
-      title(p, t('beast.title'));
-      el(p, 'div', t('journal.beheld', { n: seen.length, of: ENTITIES.length }), `color:${ACCENT};font-size:11px;letter-spacing:2.2px;text-transform:uppercase;text-align:center;margin:-6px 0 10px`).dataset.pin = '';
-      if (!seen.length) {
-        el(p, 'div', t('beast.nothing'), `color:${INK}9e;font-style:italic;line-height:1.55;text-align:center;padding:24px 14px`);
-        footer(p, '', back);
-        return;
-      }
-      const split = el(p, 'div');
-      split.className = 'sanctuary-split';
-      const list = el(split, 'div');
-      for (const tier of TIERS) {
-        const listForTier = seen.filter((e) => e.tier === tier);
-        if (!listForTier.length) continue;
-        heading(list, `${t(TIER_NAMES[tier])} · ${listForTier.length}`).style.margin = '12px 0 4px';
-        for (const e of listForTier) {
-          const b = button(list, story(e.name), () => show(entryPage(e, () => show(page))));
-          tagInspect(b, creatureSpec(e));
-        }
-      }
-      createInspector(split, list, creatureSpec(seen[0]));
-      footer(p, '', back);
-    },
-  };
-  return page;
+/** The tab: the faces and names at the left, the one chosen at the right. */
+export function bestiaryTab(p: HTMLElement, g: Game): void {
+  const seen = beheld(g);
+  resources(p, [{ label: t('beast.beheld'), value: `${seen.length} / ${ENTITIES.length}`, hot: true, mark: 'horror' }]);
+  const { split, list } = columns(p);
+  if (!seen.length) return empty(split, 'horror', t('beast.nothing'));
+  split.classList.add('beasts');
+  list.classList.add('emblems');
+  for (const tier of TIERS) {
+    const some = seen.filter((e) => e.tier === tier);
+    if (!some.length) continue;
+    heading(list, `${t(TIER_NAMES[tier])} · ${some.length}`);
+    for (const shape of some.flatMap((e) => shapesOf(g, e))) {
+      const row = button(list, story(shape.e.name), () => undefined, true, '', shape.how);
+      pictured(row, isPictured(shape.key) ? beastIcon(shape.key, 42) : mark('horror'));
+      tagInspect(row, creatureSpec(shape));
+    }
+  }
+  createInspector(split, list, creatureSpec(shapesOf(g, TIERS.flatMap((tier) => seen.filter((e) => e.tier === tier))[0])[0]), true);
 }

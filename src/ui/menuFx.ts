@@ -4,8 +4,17 @@
  * and the procedural Elder Sign astrolabe SVG. All motion degrades cleanly under reduced motion.
  */
 
+let still: boolean | null = null; // what Settings › Accessibility › Reduced motion says; until it is read, the system's own wish
+
+/** Whether what moves for its own sake is to be left out: the one switch (Settings › Accessibility), which begins as the system's own. */
 export const reducedMotion = (): boolean =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  still ?? (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+/** The switch as it is set: for the code that asks `reducedMotion`, and for the style sheets (`data-motion` on the page). */
+export function setReducedMotion(on: boolean): void {
+  still = on;
+  document.documentElement.dataset.motion = on ? 'still' : 'full';
+}
 
 /**
  * A row's offering taken (a level bought, a stone set, a relic worn): a band of candle-light passes along it from its mark,
@@ -36,10 +45,10 @@ export function igniteRow(el: HTMLElement | null | undefined, tone: 'violet' | '
   void Promise.all(parts.map((a) => a.finished)).then(() => veil.remove(), () => veil.remove());
 }
 
-/** Smoothly rolls an integer display from `from` to `to` over `ms` using cubic ease-out. */
-export function animateCount(el: HTMLElement, from: number, to: number, ms = 360): void {
+/** Smoothly rolls an integer display from `from` to `to` over `ms` using cubic ease-out, each step written by `show`. */
+export function animateCount(el: HTMLElement, from: number, to: number, ms = 360, show: (n: number) => string = String): void {
   if (from === to || reducedMotion() || typeof requestAnimationFrame !== 'function') {
-    el.textContent = String(to);
+    el.textContent = show(to);
     return;
   }
   const t0 = performance.now();
@@ -47,7 +56,7 @@ export function animateCount(el: HTMLElement, from: number, to: number, ms = 360
     if (!el.isConnected) return;
     const p = Math.min(1, (now - t0) / ms);
     const e = 1 - Math.pow(1 - p, 3);
-    el.textContent = String(Math.round(from + (to - from) * e));
+    el.textContent = show(Math.round(from + (to - from) * e));
     if (p < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);

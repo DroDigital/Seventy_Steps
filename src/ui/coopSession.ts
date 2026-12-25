@@ -95,8 +95,9 @@ export function createCoopSession(g: Game, pause: () => void): CoopSession {
       const others = all.filter((p) => p.key !== hostKey());
       const heard = others.length;
       if (state === 'waiting') family = heard ? padFamily(others[0].reading.id) : undefined;
-      if (state === 'waiting' && heard !== free) redrawMenu(); // (a controller plugged in while the page waits)
+      const came = state === 'waiting' && heard !== free; // (a controller plugged in while the page waits)
       free = heard;
+      if (came) redrawMenu();
       if (state === 'waiting') {
         const key = watch(hostKey(), all);
         if (key && joinCompanion(g)) {

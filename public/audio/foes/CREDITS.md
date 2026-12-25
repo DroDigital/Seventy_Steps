@@ -298,7 +298,7 @@ The shared recordings they stand beside are credited in `../CREDITS.md`.
 | `foes/ym_bhi/hurt1.mp3` | ElevenLabs sound effects (0.88 s) | Dead air forced out of a hollow chest by a blow, one dull wheeze, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/ym_bhi/hurt2.mp3` | ElevenLabs sound effects (0.88 s) | Dead air forced out of a hollow chest by a blow, one dull wheeze, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/ym_bhi/hurt3.mp3` | ElevenLabs sound effects (0.88 s) | Dead air forced out of a hollow chest by a blow, one dull wheeze, close, dry recording, no words, no music | 2026-12-25 |
-| `foes/ym_bhi/die1.mp3` | ElevenLabs sound effects (2.76 s) | A heavy dead body folds, joints cracking, its last air groaning out, close, dry recording, no words, no music | 2026-12-25 |
+| `foes/ym_bhi/die1.mp3` | ElevenLabs sound effects (3.2 s) | A zombie groans its last and its body collapses, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/ym_bhi/effort1.mp3` | ElevenLabs sound effects (2.2 s) | A zombie wheezes with effort, joints creaking, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/ym_bhi/effort2.mp3` | ElevenLabs sound effects (0.8 s) | A dead body's hollow wheeze of effort, sinews creaking, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/ym_bhi/loop1.mp3` | ElevenLabs sound effects (8.0 s, loop) | Raspy breathing through a hollow tube, wood creaking, steady and even, close, dry recording, no words, no music | 2026-12-25 |
@@ -474,7 +474,7 @@ The shared recordings they stand beside are credited in `../CREDITS.md`.
 | `foes/hybrid_mummy/hurt1.mp3` | ElevenLabs sound effects (0.88 s) | A dry dusty cough forced out of a mummy, old linen cracking, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/hybrid_mummy/hurt2.mp3` | ElevenLabs sound effects (0.88 s) | A dry dusty cough forced out of a mummy, old linen cracking, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/hybrid_mummy/hurt3.mp3` | ElevenLabs sound effects (0.88 s) | A dry dusty cough forced out of a mummy, old linen cracking, close, dry recording, no words, no music | 2026-12-25 |
-| `foes/hybrid_mummy/die1.mp3` | ElevenLabs sound effects (2.76 s) | A dry mummy crumbles, bones and brittle linen falling with a sigh, close, dry recording, no words, no music | 2026-12-25 |
+| `foes/hybrid_mummy/die1.mp3` | ElevenLabs sound effects (3.2 s) | Old bones clatter down and crumble to dust, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/hybrid_mummy/effort1.mp3` | ElevenLabs sound effects (0.8 s) | A dry strained wheeze from a mummy, old linen creaking, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/hybrid_mummy/effort2.mp3` | ElevenLabs sound effects (0.8 s) | A dry strained wheeze from a mummy, old linen creaking, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/hybrid_mummy/loop1.mp3` | ElevenLabs sound effects (8.0 s, loop) | Dry linen wrappings rustling and creaking, dust trickling, steady and even, close, dry recording, no words, no music | 2026-12-25 |
@@ -585,6 +585,7 @@ The shared recordings they stand beside are credited in `../CREDITS.md`.
 | `foes/elder_thing/hurt1.mp3` | ElevenLabs sound effects (1.28 s) | A big hollow organ pipe squeals sharply once, breath forced through it, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/elder_thing/hurt2.mp3` | ElevenLabs sound effects (1.28 s) | A big hollow organ pipe squeals sharply once, breath forced through it, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/elder_thing/hurt3.mp3` | ElevenLabs sound effects (1.28 s) | A big hollow organ pipe squeals sharply once, breath forced through it, close, dry recording, no words, no music | 2026-12-25 |
+| `foes/elder_thing/die1.mp3` | ElevenLabs sound effects (3.2 s) | Bagpipes deflate with a falling wheeze, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/elder_thing/effort1.mp3` | ElevenLabs sound effects (1.2 s) | A short hard blast of air through a big pipe, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/elder_thing/effort2.mp3` | ElevenLabs sound effects (1.08 s) | One quick hard puff through a big hollow pipe, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/elder_thing/loop1.mp3` | ElevenLabs sound effects (10.0 s, loop) | Stiff leathery wings and a ridged body creaking, air whistling faintly through many small holes, steady and even, close, dry recording, no words, no music | 2026-12-25 |
@@ -632,6 +633,7 @@ The shared recordings they stand beside are credited in `../CREDITS.md`.
 | `foes/yithian/alert1.mp3` | ElevenLabs sound effects (1.6 s) | Huge crab pincers clack rapidly in alarm, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/yithian/alert2.mp3` | ElevenLabs sound effects (1.6 s) | Huge crab pincers clack rapidly in alarm, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/yithian/hurt1.mp3` | ElevenLabs sound effects (1.2 s) | A big wet rubbery thing squeals sharply, like a rubber balloon twisting, close, dry recording, no words, no music | 2026-12-25 |
+| `foes/yithian/die1.mp3` | ElevenLabs sound effects (3.2 s) | A huge slimy body collapses with a long wet sigh of air, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/yithian/effort1.mp3` | ElevenLabs sound effects (1.08 s) | One hard scrape of a huge crab pincer, attacking, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/yithian/effort2.mp3` | ElevenLabs sound effects (1.08 s) | One hard scrape of a huge crab pincer, attacking, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/yithian/loop1.mp3` | ElevenLabs sound effects (10.0 s, loop) | A huge rubbery body rasping and shifting slowly, soft pincer clicks, steady and even, close, dry recording, no words, no music | 2026-12-25 |
@@ -649,7 +651,8 @@ The shared recordings they stand beside are credited in `../CREDITS.md`.
 | `foes/flying_polyp/alert2.mp3` | ElevenLabs sound effects (2.4 s) | A sudden gale of wind with a shrill whistle rising inside it, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/flying_polyp/hurt1.mp3` | ElevenLabs sound effects (1.28 s) | A deep alien whistle jerks upward once, wet and torn, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/flying_polyp/hurt2.mp3` | ElevenLabs sound effects (1.28 s) | A deep alien whistle jerks upward once, wet and torn, close, dry recording, no words, no music | 2026-12-25 |
-| `foes/flying_polyp/die1.mp3` | ElevenLabs sound effects (4.0 s) | A whistling wind falters, falls in pitch and dies in a wet collapse, close, dry recording, no words, no music | 2026-12-25 |
+| `foes/flying_polyp/die1.mp3` | ElevenLabs sound effects (3.2 s) | A howling wind drops in pitch and dies with a wet splat, close, dry recording, no words, no music | 2026-12-25 |
+| `foes/flying_polyp/die2.mp3` | ElevenLabs sound effects (4.0 s) | A whistling wind falters, falls in pitch and dies in a wet collapse, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/flying_polyp/effort1.mp3` | ElevenLabs sound effects (1.08 s) | One hard gust of wind puffed from a huge wet body, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/flying_polyp/effort2.mp3` | ElevenLabs sound effects (1.08 s) | One hard gust of wind puffed from a huge wet body, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/flying_polyp/loop1.mp3` | ElevenLabs sound effects (10.0 s, loop) | A low moving wind with a faint wandering whistle, half wet and half air, steady and even, close, dry recording, no words, no music | 2026-12-25 |
@@ -737,7 +740,8 @@ The shared recordings they stand beside are credited in `../CREDITS.md`.
 | `foes/yekubian/call2.mp3` | ElevenLabs sound effects (2.2 s) | Hard metal spikes click and twang in a slow measured rhythm, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/yekubian/alert1.mp3` | ElevenLabs sound effects (1.2 s) | A metal spring twangs and rattles loudly, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/yekubian/hurt1.mp3` | ElevenLabs sound effects (1.28 s) | Metallic spikes clash with one sour twang, a wet body flinching, close, dry recording, no words, no music | 2026-12-25 |
-| `foes/yekubian/die1.mp3` | ElevenLabs sound effects (2.76 s) | Slow metallic twangs stop as a heavy worm body slumps, close, dry recording, no words, no music | 2026-12-25 |
+| `foes/yekubian/die1.mp3` | ElevenLabs sound effects (3.2 s) | Metal twangs slowly stop and a heavy wet body slumps, close, dry recording, no words, no music | 2026-12-25 |
+| `foes/yekubian/die2.mp3` | ElevenLabs sound effects (2.76 s) | Slow metallic twangs stop as a heavy worm body slumps, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/yekubian/effort1.mp3` | ElevenLabs sound effects (1.08 s) | One hard metallic twang with a wet flex of muscle, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/yekubian/effort2.mp3` | ElevenLabs sound effects (1.08 s) | One hard metallic twang with a wet flex of muscle, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/yekubian/loop1.mp3` | ElevenLabs sound effects (10.0 s, loop) | A huge worm body sliding slowly with faint clicking metal spikes, steady and even, close, dry recording, no words, no music | 2026-12-25 |
@@ -772,7 +776,8 @@ The shared recordings they stand beside are credited in `../CREDITS.md`.
 | `foes/thousand_young/hurt1.mp3` | ElevenLabs sound effects (1.28 s) | A huge goat-like monster brays once in pain through many mouths, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/thousand_young/hurt2.mp3` | ElevenLabs sound effects (1.28 s) | A huge goat-like monster brays once in pain through many mouths, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/thousand_young/hurt3.mp3` | ElevenLabs sound effects (1.28 s) | A huge goat-like monster brays once in pain through many mouths, close, dry recording, no words, no music | 2026-12-25 |
-| `foes/thousand_young/die1.mp3` | ElevenLabs sound effects (4.0 s) | Many goat-like mouths wail and fail one after another as a tree-like body crashes down, close, dry recording, no words, no music | 2026-12-25 |
+| `foes/thousand_young/die1.mp3` | ElevenLabs sound effects (3.2 s) | Goats scream and a heavy tree crashes down, close, dry recording, no words, no music | 2026-12-25 |
+| `foes/thousand_young/die2.mp3` | ElevenLabs sound effects (4.0 s) | Many goat-like mouths wail and fail one after another as a tree-like body crashes down, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/thousand_young/effort1.mp3` | ElevenLabs sound effects (1.08 s) | A huge goat-like monster grunts with effort, wet and deep, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/thousand_young/effort2.mp3` | ElevenLabs sound effects (1.08 s) | A huge goat-like monster grunts with effort, wet and deep, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/thousand_young/loop1.mp3` | ElevenLabs sound effects (10.0 s, loop) | Ropy tentacles writhing and creaking like wet branches, mouths drooling, steady and even, close, dry recording, no words, no music | 2026-12-25 |
