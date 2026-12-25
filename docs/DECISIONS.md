@@ -7875,3 +7875,10 @@ Asked for: "continue with the rebalance".
   part of the body, the revolver aims at the middle of the part nearest it (`aimDir`, `systems/revolver.ts`); where the body is there, at the usual height as before, a colossus stooped or standing
   (`tests/hurtZones.test.ts`). Measured five metres off from eight sides, 300 shots a side: of the creatures with a baked shape the six that were missed are hit by all, but the flying polyp by 95 in a hundred, as
   it was. What a foe with no such shape is aimed at, how a shot strays and what it does are as they were.
+
+## 2026-12-25, the shell's rumble drives the motors it was meant for (asked for)
+
+- **The strong and weak motors were exchanged on a pad the desktop shell reads itself.** gamepad-node 1.5.0 passes the weak magnitude first to SDL's `rumble(low, high)`, where the strong is the low-frequency
+  motor's. `desktop/padWorker.js` hands it the two exchanged now. On a virtual SDL pad, strong 1 and weak 0.5 gave the low motor 32767 and the high 65535; they give 65535 and 32767. The browser's pads were right.
+- **A release that mends it would exchange them again**, so `tests/padWorker.test.ts` runs the worker over the installed gamepad-node with a made-up SDL under it, and fails on such a release, saying to take the
+  exchange out. A test and not a look at the version as the game runs: the lock file says which release is shipped. It never loads the real SDL, which GitHub's checks install without.
