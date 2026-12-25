@@ -7401,6 +7401,23 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
 - Both are drawn in play once merged: a second body takes its approval from its first ("Every model approved", above), and both first bodies are approved. The
   author sees them on the pull request. Sheets: `docs/creature_models/{deep_one,serpent_man}.md`, "Its eldritch form".
 
+### A scene for every change of phase (2026-12-25)
+
+- Asked for: "Each boss phase transition should feature a dedicated cutscene, which should be unskippable during the initial encounter."
+- **Every one of them**: each boss that fights from a script has a scene of its own for each phase after its first, Brown Jenkin's (who joins
+  another's fight) and the unseen Dunwich Horror's among them. `tests/cinemaPhase.test.ts` holds a new boss to it, and no two to the same shots or words.
+- **"The initial encounter"** is read change by change: a scene cannot be skipped until that change has once been seen to its end, whatever number of
+  tries that takes. After that it plays again each time and any key skips it, as an arrival's does. It is kept in the save as `<id>@<phase>` beside
+  the arrivals seen (`overworld.watched`: no new version of the save). One cut off by leaving the game is shown whole again.
+- **The change itself is the fight's own** (the `phase` clip, the opening move of a new body, the summons, what becomes of the arena), so a scene runs
+  the world at its own pace and is cut to that clip's beats. No clip, sound or blow was made or altered for it.
+- **What waits while it is shown**: the investigator is held and out of reach, as in every scene. The boss breaks off the blow it was in, begins no other
+  and is not wounded; its signature and the reality tricks stand still, and the dark of a `darkness` phase comes down as the scene lifts. A pause
+  that a phase `settles` for runs down behind it, to no less than the breath before a first blow. The note on what the fight now asks is said after it.
+- Two phases crossed by one blow have their scenes one after the other. A fight taken up again from its wounds does not show again what has been seen.
+- For the rebalance: a change of phase is a rest for both sides now, and neither an ally's blows nor the light that burns the Haunter
+  carry on through it on the boss.
+
 ## 2026-12-25: The effects rework begun: the plan reviewed, the foundation, Father Dagon (docs/FX_FIDELITY.md)
 
 Asked for: "review the next phase, make it better, and then start it".

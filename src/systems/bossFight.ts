@@ -6,7 +6,9 @@
  * A signature mechanic runs beside it where the spec gives one (signatures.ts). The investigator's
  * death resets the fight (and, as it does every foe, the boss's health); the boss giving up the
  * chase resets the fight but keeps its wounds, so the next fight takes up the phase they bring. The
- * boss's death ends it. Its summons, decoys and props go with it either way. Pure: no Three.js.
+ * boss's death ends it. Its summons, decoys and props go with it either way.
+ * A change of phase may be shown in a scene (render/cinemaDirector.ts, 2026-12-25), under which the world runs on: the boss is `staged` for it,
+ * its signature waits, and no other change begins before the scene is over. Pure: no Three.js.
  */
 
 import type { Entity } from '../core/ecs';
@@ -57,6 +59,17 @@ function answerCall(g: Game, e: Entity, f: Fight): void {
   f.coming = undefined;
 }
 
+/** Its change is being shown (`BossPhase` put a scene on): the blow it was in is called off, unless that is the change itself, and it stands free of its stoop. */
+function staged(g: Game, a: Actor | undefined, f: Fight): void {
+  if (a?.move !== f.stood?.opening.move) breakOff(g, a, f);
+}
+
+/** While a scene has the investigator the boss's brain waits (brain.ts), but its pause runs down, so that a change that `settles` is not waited out a second time after it; short of the breath it takes before a first blow. */
+function restsThrough(g: Game, e: Entity): void {
+  const br = g.ecs.c.brain.get(e);
+  if (br) br.cooldown = Math.max(BOSS.wake, br.cooldown - 1);
+}
+
 function enterPhase(g: Game, e: Entity, f: Fight, i: number): void {
   f.phase = i;
   f.phasedAt = f.frames;
@@ -85,6 +98,7 @@ function enterPhase(g: Game, e: Entity, f: Fight, i: number): void {
     answerCall(g, e, f);
   }
   g.events.emit('BossPhase', { entity: e, phase: i });
+  if (g.cutscene && i > 0) staged(g, a, f);
 }
 
 function engage(g: Game, e: Entity, f: Fight): void {
@@ -149,9 +163,10 @@ export function fightSystem(g: Game): void {
     if (c.model.get(e) !== f.form) refreshBrain(g, e, f); // it changed form (a variant swap)
     f.minions = f.minions.filter((m) => c.transform.has(m));
     const at = phaseAt(f.script, h.hp / h.max);
-    for (let i = f.phase + 1; i <= at; i++) enterPhase(g, e, f, i);
+    for (let i = f.phase + 1; i <= at && !g.cutscene; i++) enterPhase(g, e, f, i); // (two crossed by one blow: each has its scene, one after the other)
     answerCall(g, e, f);
-    SIGNATURES[f.id]?.step?.(g, e, f);
+    if (g.cutscene) restsThrough(g, e);
+    else SIGNATURES[f.id]?.step?.(g, e, f);
     if (f.engaged && c.actor.get(g.player.id)?.move !== 'death') holdInVeil(g, f);
   }
 }

@@ -40,6 +40,12 @@ docs/CREATURE_MODELS.md §8; this page is how it is met and which bosses meet it
    one of its bones, and an act's markers are heard on its own frames. `tests/modelActs.test.ts`: every such model has its `swap`, and
    nothing jumps on that frame.
 
+9. **Given a scene** (2026-12-25, asked for: "Each boss phase transition should feature a dedicated cutscene, which should be unskippable
+   during the initial encounter"). One of its own for each change, in `data/cutscenesPhaseEarth.ts` or `data/cutscenesPhaseDeep.ts`: two to
+   four shots cut to the clip's own beats, the world at its own pace, the lens never behind the investigator's back so that he hides it, a
+   line of the tale. It lasts the clip and half a second or more: a clip made longer or shorter has its scene cut again. It sounds only
+   what the clip does not. Held by `tests/cinemaPhase.test.ts`, looked at with `tools/phase_shots.mjs`.
+
 ## A change of body
 
 Where the second phase is another body altogether (the Whisperer, 2026-12-20: the man in the chair becomes the Mi-Go and flies), the
