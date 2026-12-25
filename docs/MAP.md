@@ -397,6 +397,10 @@ New work adds its line here, not to CLAUDE.md.
   mesh, bones, anchors and capsules, moved on its capsule as it is written; paint, morphs and the self-hit pass read it unshifted),
   `check.py`'s strike and release checks take it; `yig.py` `SHIFT`, `yig_blows.py` the aims and the tail's sweep aimed at its sphere;
   `tests/hurtShapes.test.ts` every shaped body that is not a colossus met by the cane's light blow from ahead.
+- 2026-12-25, the rebalance measured (docs/REBALANCE.md, written again): `tests/personas.ts` (the three players that fight in place of a person: masher, learner,
+  adept; one fight with a horror, `personaFight`, or with ordinary creatures, `foeFight`), `tests/threats.ts` (what is about to hit the investigator, and how long until a
+  foe can), `tests/bandRuns.ts` (every horror at its standing and at the cap, and what many fights come to), `tests/foeRuns.ts` (every ordinary creature where it is first
+  met and where it is hardest, alone and three together), `tools/bands.mjs` (runs them all, docs/TOOLS.md).
 - 2026-12-19, the rebalance planned (`docs/REBALANCE.md`: the soulslikes' balancing researched, the phase after the model programme,
   its personas and bands); `tests/botHelpers.ts` `lamps` (the boss bot walks to a lamp in a fight hurt only by lamplight).
 - 2026-12-24, the weight of the great bodies and how they are heard (`docs/BOSS_WEIGHT.md`): `src/data/heft.ts` (the rules' numbers,

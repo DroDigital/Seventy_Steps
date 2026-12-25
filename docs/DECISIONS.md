@@ -7583,3 +7583,19 @@ Asked for: "Approved the looks, continue removing the old effects from the code,
 - **The caps on particles and decals it held are gone** (2026-12-12: no budgets). Measured instead: the most alive at once in any move is 1,270 (Azathoth), the most of an
   ordinary creature's 150.
 - **For the rebalance**: no number of the simulation moved.
+
+## 2026-12-25: The rebalance, its plan reviewed and written again (docs/REBALANCE.md)
+
+Asked for: "review the rebalance md first and make it better before you continue with it".
+
+- **Measured before it was written.** The plan of 2026-12-19 guessed where the game stood. Three players now fight all 47 horrors and the 44 ordinary creatures (`tools/bands.mjs`): one who
+  never dodges wins 93% of the fights at the standing and all of them at the cap, faster than one who does.
+- **A band is a share of fights won**, on real health with real Reagent and one life, not lives alone: lives hid the deaths and the doses drunk too late. Lives and seconds stay beside it.
+- **The ordinary enemies are in it** (the author, 2026-12-22: "all the enemies will get a a rebalance"): the first plan had none of them.
+- **Every rule was tried first**, in a scratch copy, on eight horrors of every band. Cutting a horror's recovery short to answer greed was tried and left out: it breaks the promise that a
+  recovery is always there to punish. Only the wait after it is cut.
+- **What one has past a horror's standing counts at a falling rate in its fight.** The measure of 2026-11-29 was taken out on 2026-12-04 so that every level counts; the author's brief of
+  2026-12-19 came after, and asks that no horror fall to blows struck without dodging, however levelled. Before a first horror everything bought weighs about 33 times its standing, before a
+  last one twice: no curve of the levels themselves can serve both. Every level still adds something, and no bar on the screen shrinks.
+- **The heaviest blow stays at 40%** of a person's health at the standing, as `tests/bossBlows.test.ts` has held it since 2026-12-05 (the plan still said 30%).
+- **The rally is left out**: it helps the player who trades blows. It stays an idea for the author to call for.
