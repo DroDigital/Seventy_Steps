@@ -76,6 +76,7 @@ export interface SetLook {
   stretch?: readonly [number, number, number]; // times its scale along x, y, z in its own frame (a column made taller, a wall made longer): the boss places, round 71
   flame?: number; // the size of the flame it carries when `lit` (metres across, 0.3 the default; round 87: read as a multiple of the pixel flame's own size, between half and twice, `flameSize` in render/fireSpot.ts)
   dye?: Dye; // the colour of its cloth, metal, bone and glow, where it is not the region's
+  paves?: { readonly boss: string; readonly ring: number; readonly square: readonly [number, number] }; // a square of a court's floor (world/courtPaving.ts)
   v?: number; // a built piece's variant (the monuments' pieces: render/workShapes*.ts)
   stuff?: Stuff; // what a monument's wall or roof is built of, where it is not stone
 }

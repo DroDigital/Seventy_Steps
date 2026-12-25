@@ -19,7 +19,7 @@ import { FOE_BLOWS, MARKS, MATTERS, OWN_BLOWS, TEMPOS, blowOf } from '../src/dat
 import { FOE_MOVES } from '../src/data/foeMoves';
 import { FOE_PACE, fromAfar, leastFoeWindup } from '../src/data/foePace';
 import { ENTITIES, getEntity, paramsOf } from '../src/data/registry';
-import { SAMPLE_SETS } from '../src/data/samples';
+import { setOf } from '../src/data/samples';
 import type { AttackId } from '../src/data/schema';
 import { SHOTS } from '../src/data/shotForms';
 import { AI } from '../src/data/tuning';
@@ -124,7 +124,7 @@ describe.each(each)("%s's own moveset", (id) => {
     for (const a of def.behavior.attacks.filter((x) => fromAfar(ATTACKS[x]))) {
       const tell = tellSound(id, a);
       expect(tell, `${a} has no tell`).toBeDefined();
-      expect(SAMPLE_SETS[tell!], a).toBeDefined();
+      for (const set of typeof tell === 'string' ? [tell] : tell!) expect(setOf(set), a).toBeDefined(); // (2026-12-25: a shared recording or its own)
       expect(ATTACKS[a].windup, a).toBeGreaterThanOrEqual(FOE_PACE.afar);
       expect(ATTACKS[a].range[0], `${a} is not struck in a blade's reach`).toBeGreaterThanOrEqual(Math.min(paramsOf(def.behavior).range[1], FOE_PACE.blade)); // (the reach it keeps, or a blade's: a mind-thief keeps further off than it strikes)
       const cycle = ATTACKS[a].windup + ATTACKS[a].active + ATTACKS[a].recovery + Math.max(paramsOf(def.behavior).cooldown[0], AI.rangedGap);

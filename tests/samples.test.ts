@@ -7,6 +7,7 @@ import { ROOM_SOUNDS } from '../src/data/roomSounds';
 import { AMBIENCE, DUNGEON_AMBIENCE, PLANNED_SETS, SAMPLE_SETS, STINGER_SAMPLES, VOICE_ALERTS, VOICE_SAMPLES, type Ambience } from '../src/data/samples';
 import { WORLD } from '../src/data/tuning';
 import { voiceIdOf } from '../src/data/voices';
+import { CREATURE_SETS } from '../src/data/creatureSets';
 import { nextSpot } from '../src/render/audio/ambience';
 import { reached, strideAt, surfaceAt } from '../src/render/audio/foley';
 import { RAIN_BEDS } from '../src/render/audio/weatherBed';
@@ -39,6 +40,16 @@ describe('the recorded sounds (data/samples.ts, public/audio)', () => {
     const suno = new Map([...credits.matchAll(/^\| `([^`]+)\.mp3` \| Suno Sounds \| ([^|]+) \| (\d{4}-\d{2}-\d{2}) \| ([^|]+) \|/gm)].map((m) => [m[1], m[4].trim()])); // made, not found: a row says the day and the plan
     const eleven = new Set([...credits.matchAll(/^\| `([^`]+)\.mp3` \| ElevenLabs sound effects [^|]* \| [^|]{20,} \| \d{4}-\d{2}-\d{2} \|/gm)].map((m) => m[1])); // made, not found: a row says its prompt and the day
     for (const f of [...files('sfx'), ...files('amb')]) expect(rows.get(f) ?? (suno.has(f) && /Pro|Premier/.test(suno.get(f)!) ? 'Suno' : eleven.has(f) ? 'ElevenLabs' : undefined), f).toMatch(/^(CC0|Suno|ElevenLabs)$/);
+  });
+
+  it("every creature's own recording is there, credited with what was asked for, and no other (2026-12-25: public/audio/foes, tools/creature_sounds.py)", () => {
+    const named = Object.entries(CREATURE_SETS).flatMap(([who, sets]) => Object.entries(sets).flatMap(([what, s]) => Array.from({ length: s.takes }, (_, k) => `foes/${who}/${what}${k + 1}`)));
+    const there = readdirSync(`${AUDIO}/foes`, { withFileTypes: true }).filter((d) => d.isDirectory()).flatMap((d) => files(`foes/${d.name}`));
+    expect([...there].sort()).toEqual([...named].sort());
+    const credits = readFileSync(`${AUDIO}/foes/CREDITS.md`, 'utf8');
+    const rows = new Set([...credits.matchAll(/^\| `([^`]+)\.mp3` \| ElevenLabs sound effects [^|]* \| [^|]{20,} \| \d{4}-\d{2}-\d{2} \|/gm)].map((m) => m[1]));
+    expect([...rows].sort()).toEqual([...named].sort());
+    for (const f of there) expect(statSync(`${AUDIO}/${f}.mp3`).size, f).toBeGreaterThan(1024);
   });
 
   it('every recording is there and holds sound (no ceiling on their sizes since 2026-12-19: docs/DECISIONS.md, "No ceilings on quality")', () => {

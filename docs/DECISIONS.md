@@ -7476,6 +7476,82 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
 - **Measured:** the colour a far body has at a place against the near body's there, as a mean of 255: Nyarlathotep 14.6 and 20.8 before (middle, far), 2.4 and 3.2 now; Yig's last 19.5, now 5.2; Shub-Niggurath 25.6 and 30.3,
   now about 14 at both, where her near body against itself is 13.1. `tests/modelFarPages.test.ts` holds every model to it: a farther level takes no more of the page than the first.
 
+## 2026-12-25: The standard creatures' own sounds (asked for)
+
+- Asked for: "significantly improve the sound design of all non-boss entities", with ElevenLabs sound effects v3 at 50% prompt influence, the loop and the length left to
+  judgment; then "you can keep some of the stock sounds", the ones that do not fit replaced, two retries at most for a sound, "more variety to each enemy".
+- **What was made**: 860 takes of 452 sounds for 57 creatures, allies and small lives, kept out of about a thousand. Each was asked for from what its tale says of it.
+  Bosses are untouched, and so are the blows only a boss's form of a standard creature strikes.
+- **Nobody has listened to them.** They were chosen by measure: how near a sound model (CLAP) places a take to the words it was asked for, whether it hears speech in it,
+  and the take's level, hiss, rumble and length. A take that scores well may still sound wrong: the ear that decides is the author's.
+- **What of the old stayed**: a shared recording is kept beside a creature's own where it scored at least 0.2 against that creature's own words and no more than 0.07 under
+  its new takes. The rest are gone from that creature, though not from the game.
+- **Two blows of one creature that share a recording** (a claw's sweep and its worrying) differ by the shared one kept beside it. `tests/foeMovesets.test.ts` holds a
+  creature's opening attacks apart still, by what each is drawn from.
+- **Bodies heard near by** were not asked for in so many words ("loop on/off" was): a creature was silent between its calls, so one beside you could not be heard. Most
+  have one; not the night-gaunt, silent in its tale, nor the small lives. `CREATURE_VOICE.loop.most` at 0
+  (`data/playTuning.ts`) silences them all.
+- **Silent in the tales, silent still**: the night-gaunt, the gug, the beings of Ib, the star-spawn and the lizard-men of Venus give no cry; what they have is their
+  blows and, but for the first, their bodies. The Martense brood go about without a call, and cry out only once they have been met.
+- **Loudness**: the takes come at one level and are set to where the shared sounds for the same thing were heard, so the mix is as it was.
+- **Loaded as they are needed**: the folder is 19 MB; only the kinds about are fetched, and let go 80 seconds after the last is gone. The demo ships only its own creatures'.
+- **Left as it is**: the being of light's hum was made twice and not kept, so its body is not heard; the man of Leng's hooves and the Martense bite are the best of a weak lot.
+- A new dependency: none in the game. The cutter needs `av`, `numpy` and `scipy`, as the other sound tools do.
+
+## 2026-12-25, a flame keeps its own pace (reported with two recordings: "the new fire flickers weirdly and doesn't flow natural")
+
+- **What it was.** A flame's place in its loop is the world's clock times its pace, and the shader read the pace off the flame's height ("a small fire flickers quicker"). Every fire's height wavers from
+  picture to picture, so its pace did, and the whole of the time gone by was multiplied by it: ten minutes into a game a hundredth more of height threw a flame seconds along its loop. Each picture showed a page
+  that had nothing to do with the last, and the longer one played the wilder it was. In the first second of a game, where the fires had been photographed, nothing was to be seen of it.
+- **The pace is said with the flame now** (`flames.ts` `paceOf`), from how tall it stands when nothing moves it (`full`), and is one number for as long as it burns. Whoever stands a flame without saying `full` gets its form's own
+  pace: slower or quicker by a little than it might be, and never one that leaps. A jet is left at that, for a beam opens, thins and changes its length as it burns.
+- **Measured** on a brazier 15 minutes in: from one picture to the next (a sixtieth of a second) a pixel changed by 13.2 of 255 on average, where any two of its pictures differ by 14.4; it is 2.4 now, and even, at two hours as at one second.
+- `tests/flames.test.ts` and `looseFires.test.ts` hold the pace of every kind of fire that wavers; `tests/fireWebGL.test.ts` draws a brazier an hour into a game and holds each picture to the last. **What moves is looked at late in a game too**:
+  a clock multiplied by anything that changes shows nothing at its start.
+
+### Every place a boss is fought in, lit, roofed and floored anew (2026-12-25)
+
+- Asked for: "review every boss arena and boss room, and make them look significantly better in every way"; "except the Ghatanothoa one because it already got a
+  significant upgrade". His hall is as it was: he has no entry in any of the new tables (`tests/bossStages.test.ts` holds that), and its look, mist and fire are untouched.
+- **What the review found.** All forty-seven were photographed first. The halls are forty-eight metres across and lit by torches that reach six, so their furniture and
+  carving, much of it good, was not seen: a picture's mean brightness was 0.02 to 0.04 of white. Their roofs were flat at six metres. The courts were the other way:
+  bright mist up to the waist over a tiled picture of paving, with one tint on everything. So the light, the roofs and the floors were made new, and the furniture kept.
+- **The light** (`data/keyLights.ts`): each place has two to four great lights laid for it, one of which throws the shadows, and shafts where a window or a gap would give
+  them. They are not flames: they are not heard, mend no mind, and are nothing to the rules. They come up as one comes in at the door. A hall has a faint one more within its
+  door (`KEY.porch`): the pillars either side of the way in stood black against the rest. None lays more than `KEY.pool` on the floor right under it: one hung at a man's height
+  burnt the ground beneath it white where one hung over the roofs, as strong, lit it softly.
+- **The looks**: each place has a grade, a mist, a sky and an ambient of its own (`hallLooks*.ts`, `courtLooks.ts`). `tests/yaddithGho.test.ts` held the one hall that had a
+  look a tenth from every realm's; with twenty-seven halls and twenty realms that would push them all to loud tints. It now holds each a tenth from its own realm's, which it is
+  seen beside, and 0.03 from every other realm's and every other hall's, which was not asked before.
+- **Raised roofs** (`data/hallVaults.ts`): the eighteen roofed halls and Curwen's pit open upward: vaults, domes, a barn's gambrel, a garret askew, a ship's hull. The slab at six metres is
+  still what holds the lens (a camera's collision is as it was) and still what the walls reach; the light passes it. What hung from the slab is hung from the
+  new roof (`render/vaults/hang.ts`): what was all up there goes up whole and is bent to it, a rope or a post is drawn up after it, and what else comes down is hung by a cord (`tests/afloat.test.ts` finds what is held by nothing).
+  Its upper walls stand 4 cm in from the walls below, since the house beside a hall may go up in the same plane. Four rooms had built a ceiling of their own under the slab (the attic, the garret of the Rue d'Auseil, the farm, the steeple): it is left out where the roof is raised.
+- **A pillar in the way.** In five halls (the Hound's, the Old Man's, Akeley's, the Archives', the Rue d'Auseil's) one of the ring of ten stood in the middle of the way in and hid the boss. The ring is turned by half a
+  step in a boss's hall (`world/roomStyle.ts`): the one change here that a body can feel.
+- **Laid floors** (`data/courtFloors.ts`): fifteen courts are paved a stone at a time to a plan with a middle: fans of setts, a serpent's scales, a spiral, graves' ledgers.
+  They stand under 4 cm out of the land and are walked over. Five have none: the heath, the island, the sands and the grove are ground, and Azathoth's floor is his fight's own.
+- **The heath's, the island's and Orne's ground** had each a pale disc or ring drawn under the fight (`data/arenaSetsEarth.ts` bands, round 61), made for a ground nothing lit. Under a great light it burnt
+  white, so the three are toned down; the rings of the courts that are now paved are under their paving.
+- **Its own cloth.** One red carpet lay in nearly every hall, and under the Elder City's blue light it turned magenta, which is an anomaly's. Twenty halls have a colour of their own
+  (`cloth` in their look, laid by `render/floorInlay.ts`); the rest keep their kit's.
+- **What the audits had to be told.** Four of them took a boss's hall to end at the six-metre slab, or drew at once what the game never draws together (`render/vaults/vaultView.ts`: from the hall and the
+  rooms on it, the raised roof and not the heap or house over it; from anywhere else, the other way round). `rayAudit.ts` marks each face `within` or `without` and looks from each room at what is drawn from
+  it; `roofAudit.ts` and `outsideAudit.ts` leave out what is only seen from within. `swallowed.test.ts` passes the paving under a platform. None of their tolerances moved, and what
+  they then found was mended: panes and posts with no back, a hair of sky where a wall met its web, stones laid over one another, upper walls in the plane of a house's.
+- **Two audits by the clock.** `airAudit.ts` halved a roof's long slopes to the last centimetre against the rafters a hand under them, and the steeple took over a minute of its sixty seconds: it now drops at each step what is farther
+  off than the piece is wide, which changes no answer (the steeple: twelve seconds). `dungeonView` and `roofView` have more faces to look at, and were near their limits on a busy machine: 120 s to 300 s, and 300 s to 600 s.
+- **What it costs**, the old code against the new, each the middle of eight counts a second apart (a single count says little: the same court gave 1.3 and 3.7 million triangles as its horror came
+  near): the five courts counted seventeen draw calls more at most and 0.17 million triangles (Medusa's 171 to 183 and 1.43 to 1.60 million, Cthulhu's 96 to 113 and 0.23 to 0.31), the three halls three more at most and fewer triangles
+  than they had: the hill over a raised roof is no longer drawn from within (the laboratory 184 to 163 and 1.08 to 0.91 million). A laid floor is 4 to 90 thousand triangles, built in slices as its ground is. What the great
+  lights ask of a graphics card's shaders was not measured: all of this was seen in a software renderer (F3 says how it runs).
+- **Stones under the ground.** `walkOver.test.ts` found that a slab four metres broad leaned a side of itself into the soil (a third of Cthulhu's floor) and that a few jutted half a metre from a bank. A stone's lean is held to a
+  centimetre, it follows the land at its corners, and one that would bridge a step is left out. `courtFloors.test.ts` asks it of every stone of every court; `walkOver.test.ts` leaves those squares to it.
+- **A shaft seen up its own length** (a review of the pull request found it). The shader held the first term of the cone's equation over nothing, and it is less than nothing for a sight nearer to the axis than the
+  cone's walls: an eye at the foot of a shaft looking up it went through as little as 55% of its depth (Martin's Beach: 25.7 of 46.2 metres). It was hardly to be seen, since the light in the air is near its fullest after
+  a few metres (Sentinel Hill, looking up: a mean brightness of 0.159, now 0.160). Solved as it stands now (`render/shaders/coneSpan.ts`), and the test runs the shader's
+  own text over every shaft there is.
+
 ## 2026-12-25, a scene for every point of interest (asked: "Make every open-world POI and their props look significantly better in every way")
 
 - Asked for: "Make every open-world POI and their props look significantly better in every way." Read as all 146: the 88 secrets on the land and the

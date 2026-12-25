@@ -4,7 +4,7 @@
  */
 
 import type { PruneRule } from '../prune.ts';
-import { kept } from './keep.ts';
+import { hasVoice, kept } from './keep.ts';
 
 const entities = kept('entities');
 const arenas = kept('arenas');
@@ -35,6 +35,7 @@ export const rules: readonly PruneRule[] = [
   ...tier('src/data/entities/allies.ts', 'ALLIES'),
   byEntity('src/data/bestiaryNotes.ts', 'FIELD_NOTES'),
   byEntity('src/data/creatureSounds.ts', 'CREATURE_SOUNDS'),
+  { file: 'src/data/creatureSets.ts', decl: 'CREATURE_SETS', shape: 'properties', keep: hasVoice }, // (2026-12-25: their own recordings; the small lives' stay)
   byEntity('src/data/creatureFoley.ts', 'CLIP_SOUNDS'), // (2026-12-19: a creature's own marked sounds, a boss's change of phase)
   byEntity('src/data/heft.ts', 'HEFT'), // (2026-12-24, the weight pass: what each great body's mass asks of its blows, its falls, and what it sounds like coming down)
   byEntity('src/data/heft.ts', 'REEL'),
@@ -92,6 +93,12 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/hallSetsFar.ts', decl: 'FAR_HALLS', shape: 'properties', keep: halls },
   { file: 'src/data/arenaStyles.ts', decl: 'ARENA_STYLES', shape: 'properties', keep: arenas },
   { file: 'src/data/arenaMists.ts', decl: 'ARENA_MISTS', shape: 'properties', keep: arenas },
+  // how each place a boss is fought in is lit and roofed (2026-12-25)
+  { file: 'src/data/hallLooksHouses.ts', decl: 'HOUSE_LOOKS', shape: 'properties', keep: halls },
+  { file: 'src/data/keyLightsHouses.ts', decl: 'HOUSE_KEYS', shape: 'properties', keep: halls },
+  { file: 'src/data/hallVaults.ts', decl: 'HALL_VAULTS', shape: 'properties', keep: halls },
+  { file: 'src/data/courtLooks.ts', decl: 'COURT_LOOKS', shape: 'properties', keep: arenas },
+  { file: 'src/data/keyLightsCourts.ts', decl: 'COURT_KEYS', shape: 'properties', keep: arenas },
   { file: 'src/data/discoveriesEarth.ts', decl: 'EARTH_DISCOVERIES', shape: 'properties', keep: arenas },
   { file: 'src/data/discoveriesBeyond.ts', decl: 'BEYOND_DISCOVERIES', shape: 'properties', keep: arenas },
   { file: 'src/data/arenaHousesBeyond.ts', decl: 'BEYOND_HOUSES', shape: 'properties', keep: arenas },

@@ -12,14 +12,14 @@ export const EARTH_SETS: Readonly<Record<string, ArenaSet>> = {
   // The Colour Out of Space: the Gardners' blasted heath, a grey dust where nothing grows, a well, and a light in it that is of no colour a man has a name for.
   colour_out_of_space: {
     candle: 'cairn',
-    ground: { texture: 'rot', tint: [0.46, 0.46, 0.5], gain: 1.2, reach: 14, bands: [{ r0: 0, r1: 0.3, k: 0.55, tint: [0.3, 0.3, 0.36] }, { r0: 0.3, r1: 0.62, k: 1.3, tint: [0.66, 0.66, 0.68] }] },
+    ground: { texture: 'rot', tint: [0.46, 0.46, 0.5], gain: 1.15, reach: 14, bands: [{ r0: 0, r1: 0.3, k: 0.6, tint: [0.34, 0.34, 0.4] }, { r0: 0.3, r1: 0.62, k: 1.1, tint: [0.56, 0.56, 0.58] }] },
     puts: [], // (round 72: the heath, the farmhouse, the well and the dead orchard are laid by its place, world/places/colour.ts; the first set's scattered pieces are gone)
     air: { kind: 'spore', color: [0.86, 0.2, 0.6], rate: 22 },
   },
   // The witches' sabbat on the island in the black river (round 68; Lovecraft: "the dark valley of the white stone beyond Meadow Hill and ... the unpeopled island in the river"): white earth, thirteen standing stones each with its balefire at its foot, the old white stone, a pentacle in the earth, and the Black Man at the book.
   black_man: {
     candle: 'skull',
-    ground: { texture: 'dirt', tint: [0.8, 0.78, 0.72], gain: 1.5, reach: 18, bands: [{ r0: 0, r1: 0.5, k: 1.15, tint: [0.88, 0.86, 0.8] }, { r0: 0.5, r1: 0.72, k: 0.8, tint: [0.55, 0.52, 0.5] }] },
+    ground: { texture: 'dirt', tint: [0.6, 0.58, 0.54], gain: 1.1, reach: 18, bands: [{ r0: 0, r1: 0.5, k: 1.05, tint: [0.66, 0.64, 0.6] }, { r0: 0.5, r1: 0.72, k: 0.9, tint: [0.5, 0.48, 0.45] }] },
     puts: [
       put('altar_stone', at(0.58, 180, { face: 'in' }), { heart: true, size: 1.7, tint: [0.96, 0.95, 0.9], keep: 0.25 }), // the old white stone, where the book is laid: all that is left of the first set (round 72)
     ],
@@ -28,7 +28,7 @@ export const EARTH_SETS: Readonly<Record<string, ArenaSet>> = {
   // Simon Orne's burying ground at Salem: stones in their rows, a crypt, a salt circle in the dust, a ward drawn in it, lamps down the way in.
   simon_orne: {
     candle: 'grave',
-    ground: { texture: 'dirt', tint: [0.4, 0.38, 0.34], gain: 1.25, reach: 12, bands: [{ r0: 0.33, r1: 0.42, k: 1.7, tint: [0.78, 0.78, 0.74] }] },
+    ground: { texture: 'dirt', tint: [0.4, 0.38, 0.34], gain: 1.25, reach: 12, bands: [{ r0: 0.33, r1: 0.42, k: 1.1, tint: [0.46, 0.45, 0.4] }] },
     puts: [], // (round 72: the lots, rails, trees, chapel, crypt and the open grave are laid by its place, world/places/orne.ts; the first set's scattered pieces are gone)
     air: { kind: 'mote', color: [0.9, 0.85, 0.62], rate: 14 },
   },
@@ -97,7 +97,7 @@ export const EARTH_SETS: Readonly<Record<string, ArenaSet>> = {
   // The Other Gods atop Hatheg-Kla: a summit of wind-scoured snow and stone, a ring of trilithons older than men, a pale light that has no source.
   other_gods: {
     candle: 'cairn',
-    ground: { texture: 'snow', tint: [0.6, 0.62, 0.72], gain: 0.95, reach: 12, bands: [{ r0: 0, r1: 0.25, k: 0.8, tint: [0.45, 0.47, 0.58] }] }, // (snow under a lantern is the brightest ground there is: a slab of it filled a cutscene's foreground)
+    ground: { texture: 'snow', tint: [0.52, 0.55, 0.66], gain: 0.7, reach: 12, bands: [{ r0: 0, r1: 0.25, k: 0.8, tint: [0.45, 0.47, 0.58] }] }, // (snow under a lantern is the brightest ground there is: a slab of it filled a cutscene's foreground)
     puts: [], // (round 72: the ring of peaks, the carved spires and stones and the rings of light are laid by its place, world/places/othergods.ts; the first set's scattered pieces are gone)
     air: { kind: 'flake', color: [0.9, 0.92, 1], rate: 34 },
   },

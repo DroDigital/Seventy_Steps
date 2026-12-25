@@ -8,6 +8,7 @@
 import type { V3 } from '../core/geom';
 import type { HiddenPieceDef } from '../data/arena';
 import type { Dir, Veil } from '../data/dungeons';
+import { HALL_VAULTS } from '../data/hallVaults';
 import { DUNGEON } from '../data/tuning';
 import type { Collider } from './colliders';
 import { floorRange, kitOfRoom, roomPoint, type DungeonLayout, type RoomLayout } from './dungeonKit';
@@ -34,6 +35,7 @@ export interface BoxPart {
   room: number; // the room it belongs to (its kit decides its look; round 13)
   finish?: 'ruin' | 'flush'; // undressed faces, either broken at the top or flush with a corridor lane
   outer?: Dir; // a wall with nothing beyond it on this side: the dungeon's outside face
+  vaulted?: true; // a ceiling that is not seen: a boss hall's raised roof is over it (data/hallVaults.ts), and its lights shine down past it
   stands?: true; // a buttress: it stands in its room and parts it from no other (colliders.ts)
   tone?: Tone; // an inlay's stone or cloth (roomStyle.ts; round 32)
 }
@@ -63,7 +65,7 @@ export interface DungeonParts {
 const dropped = (p: Part): { fall: true } | Record<string, never> => (p.fall ? { fall: true } : {});
 
 export function partCollider(p: Part): Collider {
-  const stands = p.look === 'pillar' || (p.shape === 'box' && p.stands) ? { stands: true } : p.look === 'grate' ? { lightPass: true } : {}; // (a light beyond it still shows, and falls between a window's bars: colliders.ts)
+  const stands = p.look === 'pillar' || (p.shape === 'box' && p.stands) ? { stands: true } : p.look === 'grate' || (p.shape === 'box' && p.vaulted) ? { lightPass: true } : {}; // (a light beyond it still shows, and falls between a window's bars: colliders.ts)
   if (p.shape === 'cyl') return { kind: 'cylinder', x: p.x, z: p.z, radius: p.radius, y0: p.y0, y1: p.y1, ...stands, ...dropped(p) };
   const { min, max } = p;
   // Extend the dressed faces only. The ends still stop exactly at the doorway.
@@ -212,7 +214,9 @@ function bridgePiece(r: RoomLayout, name: string, p: number, veil: Veil): Hidden
 function ceiling(d: DungeonLayout, r: RoomLayout, out: Part[]): void {
   if (kitOfRoom(d, r).roof === 'open') return;
   const top = floorRange(r)[1] + DUNGEON.height;
-  out.push(local(r, -r.half, r.half, -r.half, r.half, top - 0.05, top + 0.45, 'ceiling', true)); // solid: the lens stays under it
+  const slab = local(r, -r.half, r.half, -r.half, r.half, top - 0.05, top + 0.45, 'ceiling', true); // solid: the lens stays under it
+  if (r.def.boss && HALL_VAULTS[r.def.boss[0]!]) slab.vaulted = true;
+  out.push(slab);
 }
 
 /** Every piece of a dungeon. */

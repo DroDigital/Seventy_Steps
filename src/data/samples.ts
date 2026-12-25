@@ -8,13 +8,14 @@
  * recipes play as before.
  */
 
+import { CREATURE_SETS, type CreatureSet, type CreatureSetId } from './creatureSets';
 import { PLANNED, type PlannedId } from './plannedSounds';
 import type { RoomSoundId } from './roomSounds';
 import type { StingerId } from './sounds';
 import type { VoiceId } from './voices';
 
 export interface SampleSet {
-  files: readonly string[]; // under audio/sfx/, without the extension
+  files: readonly string[]; // under audio/sfx/, without the extension (a creature's own, under audio/: `foes/<creature>/<sound><take>`)
   gain: number;
   pitch?: readonly [lo: number, hi: number]; // playback rate (default: SAMPLE_PITCH)
   planned?: boolean; // not yet recorded (data/plannedSounds.ts): its files are played only once they are there
@@ -402,7 +403,22 @@ export const PLANNED_SETS: Readonly<Record<PlannedId, SampleSet>> = Object.fromE
 );
 
 /** A set by its id, a recorded one's or a planned one's. */
-export const setOf = (id: SampleSetId | PlannedId): SampleSet => SAMPLE_SETS[id as SampleSetId] ?? PLANNED_SETS[id];
+export const setOf = (id: SampleSetId | PlannedId | CreatureSetId): SampleSet => SAMPLE_SETS[id as SampleSetId] ?? PLANNED_SETS[id] ?? creatureSet(id as CreatureSetId);
+
+const creatures = new Map<CreatureSetId, SampleSet>(); // (each made once: the sampler remembers what it last played of a set)
+/** A creature's own recording (2026-12-25: data/creatureSets.ts), as a set. Its files are fetched only while such a creature is about (render/audio/creatureVoices.ts). */
+export function creatureSet(id: CreatureSetId): SampleSet {
+  let made = creatures.get(id);
+  if (!made) {
+    const [who, what] = id.split('.');
+    const { takes: n, gain } = (CREATURE_SETS as Readonly<Record<string, Readonly<Record<string, CreatureSet>>>>)[who][what];
+    creatures.set(id, (made = set(takes(`foes/${who}/${what}`, n), gain)));
+  }
+  return made;
+}
+
+/** Where a set's file is, under audio/. */
+export const fileOf = (file: string): string => (file.includes('/') ? file : `sfx/${file}`);
 
 /** The share of its recipe that stays beneath a planned recording, by the set's id (a third unless the set says: data/plannedSounds.ts `under`). */
 export const UNDER_RECORDING: Readonly<Record<PlannedId, number>> = Object.fromEntries(PLANNED.map((p) => [p.id, p.under ?? 0.33]));

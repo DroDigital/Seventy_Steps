@@ -3,6 +3,7 @@ import { dungeonPieces, type Group } from '../src/render/siteMeshes';
 import { DUNGEON, LINK } from '../src/data/tuning';
 import { floorRange, kitOfRoom, type DoorLayout, type RoomLayout } from '../src/world/dungeonKit';
 import type { Dungeon } from '../src/world/placements';
+import { vaultOf } from '../src/render/vaults/vaultPieces';
 import { DIRS } from '../src/world/worldMap';
 import { faces, type Face } from './depthAudit';
 
@@ -93,17 +94,21 @@ function crossing(o: THREE.Vector3, dir: THREE.Vector3, f: Face): number | null 
   return t > NEAR ? t : null;
 }
 
+/** Where a face is drawn, if not everywhere (2026-12-25, render/vaults/vaultView.ts): a boss hall's raised roof is seen from within its dungeon alone; and what is over it outside, not from the hall nor a room that opens on it. */
+export interface Seen { only?: 'within' | 'without' }
+
 /** A dungeon's faces, each named for the part it comes from (`texture:look@room#part`) or 'shell'. */
-export function dungeonFaces(d: Dungeon): Face[] {
+export function dungeonFaces(d: Dungeon): (Face & Seen)[] {
   const gen = dungeonPieces(d, []);
   let r = gen.next();
   while (!r.done) r = gen.next();
-  const out: Face[] = [];
+  const out: (Face & Seen)[] = [];
   for (const [tex, geos] of r.value as Map<Group, THREE.BufferGeometry[]>) {
     for (const g of geos) {
       const k = g.userData.part as number | undefined;
       const p = k === undefined ? undefined : d.parts[k];
-      for (const f of faces(g, `${tex}:${p ? p.look : 'shell'}@${p ? d.layout.rooms[p.room].def.id : 'shell'}#${k ?? '-'}`, tex)) out.push(f); // a dressed room's faces are too many to spread
+      const only = g.userData.vault !== undefined ? 'within' : g.userData.over || tex === 'hill' ? 'without' : undefined;
+      for (const f of faces(g, `${tex}:${p ? p.look : 'shell'}@${p ? d.layout.rooms[p.room].def.id : 'shell'}#${k ?? '-'}`, tex)) out.push(only ? Object.assign(f, { only }) : f); // a dressed room's faces are too many to spread
     }
   }
   return out;
@@ -161,18 +166,21 @@ export interface Finding {
 
 const COS = Math.cos((8 * Math.PI) / 180);
 const WITHIN = 0.12; // metres: near enough to fight once snapped
+const THROAT = 5; // metres over a raised roof's crown that its eye goes up
 const TONE = 0.03; // how unlike two faces of one texture must look for their fight to show
 
 /** Where a ray leaves its room's inner box: how far along it is, and by which axis (0 x, 1 z, 2 up or down). */
-function exitOf(s: Sight): { t: number; axis: number } {
+function exitOf(d: Dungeon, s: Sight): { t: number; axis: number } {
   const { from, dir, room } = s;
   const inner = room.half - DUNGEON.wall / 2;
   const [lo, hi] = floorRange(room);
+  const raised = vaultOf(d.layout, room);
+  const high = raised ? raised.crown + THROAT : DUNGEON.height; // (a boss's hall goes up to its raised roof, 2026-12-25)
   const deep = room.def.kind === 'pit' || room.def.kind === 'bridge' || room.def.kind === 'well' ? DUNGEON.chasm : 0; // their chasms sink below the floor
   const bounds: [number, number, number][] = [
     [dir.x, room.x + Math.sign(dir.x) * inner - from.x, 0],
     [dir.z, room.z + Math.sign(dir.z) * inner - from.z, 1],
-    [dir.y, (dir.y > 0 ? hi + DUNGEON.height : lo - deep - 0.3) - from.y, 2],
+    [dir.y, (dir.y > 0 ? hi + high : lo - deep - 0.3) - from.y, 2],
   ];
   let [t, axis] = [Infinity, 0];
   for (const [v, delta, a] of bounds) if (Math.abs(v) > 1e-9 && delta / v < t) [t, axis] = [delta / v, a];
@@ -235,7 +243,11 @@ export function judge(hits: Hit[], from: THREE.Vector3, dir: THREE.Vector3): { k
 
 /** Everything the eye meets wrongly from where it stands in a dungeon's rooms. */
 export function audit(d: Dungeon, opts?: Parameters<typeof sights>[1]): Finding[] {
-  const grid = new FaceGrid(dungeonFaces(d));
+  const all = dungeonFaces(d);
+  const grid = new FaceGrid(all);
+  const halls = d.layout.rooms.filter((r) => vaultOf(d.layout, r)); // (2026-12-25: from a boss's raised hall, and a room that opens on it, what is over the hall outside is not drawn: render/vaults/vaultView.ts)
+  const under = new Set([...halls, ...d.layout.doors.filter((o) => halls.includes(o.a!) || halls.includes(o.b!)).flatMap((o) => [o.a, o.b])]);
+  const within = halls.length ? new FaceGrid(all.filter((f) => f.only !== 'without')) : grid;
   const out = new Map<string, Finding & { n: number }>();
   const note = (kind: Kind, room: RoomLayout, key: string, at: string): void => {
     const k = `${kind} ${key} ${room.def.id}`;
@@ -245,9 +257,9 @@ export function audit(d: Dungeon, opts?: Parameters<typeof sights>[1]): Finding[
   };
   for (const s of sights(d, opts)) {
     const roofless = kitOfRoom(d.layout, s.room).roof === 'open'; // a ruin stands open to the sky, its walls broken off at their own heights: nothing there to be whole
-    const hits = grid.cast(s.from, s.dir, 400, 3);
+    const hits = (under.has(s.room) ? within : grid).cast(s.from, s.dir, 400, 3);
     const a = hits[0];
-    const exit = exitOf(s);
+    const exit = exitOf(d, s);
     if (!a || a.t > exit.t + (DUNGEON.wall + 0.2) / Math.max(Math.abs([s.dir.x, s.dir.z, s.dir.y][exit.axis]), 0.15)) { // a wall is a metre thick: the ray may run on that far in it before it meets its face
       if (!roofless && !byDoor(d, s, exit.t)) note('hole', s.room, a ? 'through the wall' : 'to nothing', `from ${pos(s.from)} dir ${pos(s.dir)}${a ? `, first ${a.t.toFixed(1)} m ${a.face.tag}` : ''}, room left at ${exit.t.toFixed(1)} m`);
       continue;

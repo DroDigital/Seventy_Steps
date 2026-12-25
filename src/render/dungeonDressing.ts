@@ -38,6 +38,7 @@ import { doorsOn, local, wallOf } from './roomWalls';
 import { roomPassages } from './doorClear';
 import { torchesMakeWay } from './torchWay';
 import type { LightSpot } from './worldLights';
+import { vaultOf } from './vaults/vaultPieces';
 import { cryptOf } from './yaddithGho/crypt';
 import type { Stain } from './wallWash';
 
@@ -222,7 +223,7 @@ export function* dressRooms(d: DungeonLayout, colour: (kit: DungeonKit) => Rgb, 
     const lore = loreOf(r);
     const rng = createRng((hash2(Math.round(r.x), Math.round(r.z), 1080) * 4294967296) >>> 0);
     const roof: Out = { wall: [], wood: [], beam: [], trim: [], glow: [], shine: [], faint: [] };
-    if (kit.roof !== 'open' && !lore?.roof.includes('dome')) roofDress(look.roof, r, kit, c, at, roof, rng, [...d.doors, ...d.windows].filter((o) => (o.a === r || o.b === r) && o.level - r.level > 1.2).map((o) => local(r, o))); // (round 108: as its dungeon dresses it; a domed hall's ribs are its dome's)
+    if (kit.roof !== 'open' && !lore?.roof.includes('dome') && !vaultOf(d, r)) roofDress(look.roof, r, kit, c, at, roof, rng, [...d.doors, ...d.windows].filter((o) => (o.a === r || o.b === r) && o.level - r.level > 1.2).map((o) => local(r, o))); // (round 108: as its dungeon dresses it; a domed hall's ribs are its dome's)
     if (r.def.kind === 'hall' && !r.def.boss && kit.roof !== 'open') frieze(look.frieze, d, r, c, roof, rng);
     const own = beginRoom(d, r, kit, c, at, avoidIn(r, torches, decor)); // 2026-12-12: what is built into this one room (render/lore/rooms*.ts): laid first, and all that follows keeps clear of it
     for (const t of torchesMakeWay(r, torches, own.laid, own.ledger.pieces, decor)) for (const list of [torches, lights]) list.splice(list.indexOf(t), 1); // (2026-12-22: a torch hung through a portrait: it steps aside, or is taken down)

@@ -34,6 +34,7 @@ import { LAMP_SLOTS } from './shaders/world';
 import { worldUniforms } from './worldMaterial';
 import { gutterAt } from './blastWaves';
 
+import type { KeySpot } from './keyLights';
 import type { Caster } from './lampShadows';
 
 export interface LightSpot {
@@ -62,6 +63,7 @@ export interface LightSpot {
   walled?: true; // a lamp within walls: unlike a street's, one may stand between it and the eye (render/lightSight.ts)
   power?: number; // how much of its light it gives now (1): a pool of oil that has flared up, or is burning out (render/looseFires.ts); a candle's end; 0: seen to burn, and lights nothing
   wide?: number; // how far its light reaches, as a multiple of its kind's (1): the moon over a whole monument, which lights it from as much farther off
+  key?: KeySpot; // a stage's great light (render/keyLights.ts): its own colour, reach and falloff, and nothing burns there
   flame?: number; // the size of its pixel flame, as a multiple of its kind's (`LIGHTS.flames`; round 87, from the cone it replaced: a great brazier burns higher than a candle)
 }
 
@@ -147,11 +149,20 @@ export const LAMPS_OUT = { x: 0, z: 0, reach: 0, left: 1 };
 export const moonlit = (s: LightSpot | undefined): number => (s?.kind === 'moon' ? -1 : 0);
 const stillLit = (s: LightSpot): number => (LAMPS_OUT.left < 1 && s.kind !== 'window' && s.kind !== 'sigil' && s.kind !== 'ship' && s.kind !== 'moon' && Math.hypot(s.x - LAMPS_OUT.x, s.z - LAMPS_OUT.z) < LAMPS_OUT.reach ? LAMPS_OUT.left : 1);
 
-/** `world`: what stands between the eye and a light (none: every light shows). */
 /** Round 116: the share of its light a flame keeps as a blast's front passes it (render/blastWaves.ts): an open fire or torch gutters wholly, a lamp behind its glass half as much, a window and a sign not at all. */
 const guttered = (s: LightSpot, time: number): number => stillLit(s) * (s.kind === 'fire' || s.kind === 'torch' ? gutterAt(s.x, s.z, time) : s.kind === 'lamp' ? 0.5 + 0.5 * gutterAt(s.x, s.z, time) : 1);
 
-export function createWorldLights(world: () => CollisionWorld | null = () => null): WorldLights {
+/** A stage's great light (keyLights.ts) in the shader's slot `i`, `share` of it showing: whole however far off it hangs. */
+function layKey(s: LightSpot, key: KeySpot, share: number, i: number, time: number, casters: Caster[]): void {
+  const { uLamps, uLampColors, uLampPlane } = worldUniforms;
+  uLamps.value[i].set(s.x, s.y, s.z, share > 0 ? key.reach : 0);
+  uLampPlane.value[i].set(0, key.spared, 0, 0);
+  uLampColors.value[i].set(...key.colour).multiplyScalar(share * (key.waver > 0 ? waver(s, key.waver, time) : 1));
+  if (key.casts && share > 0) casters.push({ slot: i, x: s.x, y: s.y, z: s.z, key: `key ${s.x.toFixed(2)},${s.z.toFixed(2)}`, ...key.casts });
+}
+
+/** `world`: what stands between the eye and a light (none: every light shows); `keys`: the great lights of the place a boss is fought in, about a point (none: keyLights.ts). */
+export function createWorldLights(world: () => CollisionWorld | null = () => null, keys: (at: V3) => readonly Lit[] = () => []): WorldLights {
   const spots = new Map<LightKey, readonly LightSpot[]>();
   const batch = createHalos(MAX_HALOS, LIGHTS.haloFog, true);
   const halos = batch.mesh;
@@ -215,6 +226,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
       visible.sort((a, b) => a.d - b.d);
       haloSight.update(visible, eye, time);
       seen.length = 0;
+      seen.push(...keys(at)); // (first of all: the light a place is seen by does not give way to a torch come near)
       for (const n of near) if (n.v > 0.02) seen.push(n); // the lamps are for the lights that show: one in the next room takes none
       beginHeard(); // round 80: the nearest in earshot, for the sound of them (audio/hearth.ts); one in the next room is heard dulled, so these are `near`, not `seen`
       for (const n of near) {
@@ -232,6 +244,10 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
         worldUniforms.uLampWindows.value[i].set(0, 0, 0, moonlit(n?.s)); // the atmosphere fills window projection data after this selection
         const k = n ? LIGHTS.kinds[n.s.kind] : null;
         planes[i].set(0, 0, 0, 0);
+        if (n?.s.key) {
+          layKey(n.s, n.s.key, n.v * stillLit(n.s), i, time, casters);
+          continue;
+        }
         const farther = n && k ? k.range * ((n.s.wide ?? 1) - 1) * LIGHTS.farther : 0;
         const weight = n && k ? 1 - THREE.MathUtils.smoothstep(n.d - farther, reach * 0.7, reach) : 0;
         if (!n || !k || weight <= 0) {
@@ -304,9 +320,9 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
         const size = (s.flame ?? 1) * (0.4 + 0.6 * low) * stairFlame(s) * (0.8 + 0.2 * now); // (it bows in place: its foot never lifts off the fuel)
         const [bx, by, bz] = borne(s, footOf(s), time);
         if (bed.reach > 0) beds.put(s.x + bx, footOf(s) - 0.12 * bed.reach + by, s.z + bz, bed.reach, bed.heap, seed, s.hue ?? 'warm', gain);
-        const full = !layFlames(s, size, seed, (x, y, z, height, form, own) => {
+        const full = !layFlames(s, size, seed, (x, y, z, height, form, own, whole) => {
           const [fx, fy, fz] = borne(s, y, time, x, z); // (each by its own foot, 2026-12-23: the tips of one twitching bough do not go one way)
-          return flameBatch.put(x + fx, y + fy, z + fz, height, own, (own * 11) % 2 < 1 ? 1 : -1, s.hue ?? 'warm', gain, form, undefined, s.leans);
+          return flameBatch.put(x + fx, y + fy, z + fz, height, own, (own * 11) % 2 < 1 ? 1 : -1, s.hue ?? 'warm', gain, form, undefined, s.leans, undefined, undefined, whole);
         });
         if (full) break;
       }
