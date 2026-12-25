@@ -7913,3 +7913,25 @@ Asked for: "continue with the rebalance".
   motor's. `desktop/padWorker.js` hands it the two exchanged now. On a virtual SDL pad, strong 1 and weak 0.5 gave the low motor 32767 and the high 65535; they give 65535 and 32767. The browser's pads were right.
 - **A release that mends it would exchange them again**, so `tests/padWorker.test.ts` runs the worker over the installed gamepad-node with a made-up SDL under it, and fails on such a release, saying to take the
   exchange out. A test and not a look at the version as the game runs: the lock file says which release is shipped. It never loads the real SDL, which GitHub's checks install without.
+
+## 2026-12-25, a controller that walks the investigator on by itself (asked: "when utilizing a gamepad, the player character moves autonomously despite no input", until the game is started again)
+
+- **The cause, found and made to happen.** SDL's binding (`@kmamal/sdl`, `joystick::mapAxisValue`) reads every axis from where it was as the pad connected. A controller that connects, or comes back after its
+  Bluetooth dropped, under a thumb pushing a stick to `s` reads the stick let go as -s / (1 + |s|), up to half of a push the other way, for as long as it stays connected. Seen with the real library and SDL's
+  own virtual pad, read by the real `padWorker.js`, `pads.ts` and `input.ts`: held at 0.9 and let go, it walks at 0.47 for as long as it was watched. No controller was in hand, so that this is what the player met
+  is inferred from its fitting all that was said: now and then, with a pad, and mended by nothing but a new start.
+- **Why what was there did not mend it** (round 49): a stick was taken to rest up to 0.4 off centre, and this is up to 0.5; pausing had the same limit; and one reading near 0 set the rest back to 0, which such a
+  stick passes on its way across, so it walked on again after every push. A worn stick had that last fault too, four seconds of it a push, on the web as well.
+- **The mend** (`core/stickRest.ts`, taken out of `pads.ts`): a place where a whole stick has lain still is kept as its home, it is at rest again 0.15 s after it is back there, and passing 0 undoes nothing. For
+  the shell's pads the limit is 0.52, and the first rest is learned in one second, not four, until the stick has been seen to come back to one. Both axes must lie near: a stick held against its edge had its lesser
+  axis taken for drift after four seconds, which bent the way walked. A push is stretched to the whole of the way from where the stick rests.
+- **What is left**: up to a second of walking after the first letting go, once for each connection, if the pad has been used by then. The binding does not say where it measured from, and a shorter wait would take
+  a light push held steady for a rest. In that first push alone, one held quite still for a second (under 0.52) is let go until it moves.
+- **Two faults of the reader beside it** (`desktop/padWorker.js`). (1) A controller lost while it rumbled ended the process (the library's own timer stops the motors of a pad that has gone), which is started
+  again three times at most, and each start measures the sticks anew; SDL stops the motors itself, so that timer is out. (2) An error met while the pads are read for a rumble was caught, and the library polls no more
+  after one: every stick stayed as it stood. It ends the process now. That one was made to happen with an error put in, not met by itself. The three starts are counted afresh once a reader has held for a minute.
+- Seen and left: a look for controllers (`rescan`) catches its errors in the same way, with no pad then in hand.
+- `tests/stickRest.test.ts` and `tests/padWorkerLoss.test.ts`: twelve of the nineteen fail on the code as it was, and the rest hold that a push is not taken for a rest.
+- **The packed game's check says how a game ended that had reached its title** (`tools/smoke_packaged.mjs`), and `--hold` keeps it open past its first look for controllers, five seconds in; a title reached in two
+  had it closed before. GitHub's first Windows build of this work said `SMOKE OK` nine seconds in and then ended with an error whose code was not written down. It was not met again in seven starts there, six of them
+  held for nine seconds, nor in eight on Linux, and what it was is not known. The Windows job makes one held start more (`.github/workflows/release-builds.yml`).

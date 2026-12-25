@@ -31,6 +31,7 @@ const ORIGIN = 'app://seventy-steps';
 const DEV = process.argv.includes('--dev');
 const SMOKE = process.argv.includes('--smoke-test'); // starts, reaches the title, reports, quits: a packed build's own check
 const SMOKE_LATE = Number(process.env.SMOKE_LATE) || 150; // seconds a smoke test waits for its title before it gives up (tools/smoke_packaged.mjs sets it under its own timeout: Rosetta starts slowly)
+const SMOKE_HOLD = Number(process.env.SMOKE_HOLD) || 0; // seconds it stays open before it says how it did (past the first look for controllers, say: padRescan.js)
 const URL_TO_OPEN = DEV ? 'http://localhost:5173/' : `${ORIGIN}/`;
 const GAME_PAGE = 'https://digitaldro.itch.io/seventy-steps'; // the one page the game may open (src/data/links.ts says the same; tests/demo.test.ts)
 const canImportAutomobileDlc = importOffered({ channel: channel(), edition: edition(), steamDlcId: automobileDlcAppId() }); // itch.io, or a build Steam cannot vouch for the car in
@@ -244,6 +245,7 @@ function restartPads() {
 function startPads() {
   const w = utilityProcess.fork(fileURLToPath(new URL('./padWorker.js', import.meta.url)), [], { serviceName: 'Seventy Steps controllers', stdio: 'inherit' });
   worker = w;
+  const began = Date.now();
   scheduleRescan();
   w.on('message', (m) => {
     if (m?.type === 'ready') padState = 'ready';
@@ -264,6 +266,7 @@ function startPads() {
     pads = [];
     for (const win of BrowserWindow.getAllWindows()) win.webContents.send('desktop:pads', pads);
     if (quitting) return;
+    if (Date.now() - began > 60000) padStarts = 0; // it held for a while: this is a new fault, not one that comes back at every start
     if (code !== 0 && padStarts++ < 3) setTimeout(startPads, 1000); // a fault in the native module stops the pads for a moment, not the game. A look for controllers does not exit this process.
   });
 }
@@ -307,7 +310,7 @@ function smoke(win) {
     const report = { platform: process.platform, arch: process.arch, electron: process.versions.electron, packaged: app.isPackaged, channel: channel(), edition: edition(), bundleEdition: bundleEdition(), seconds: Math.round((Date.now() - began) / 1000), title: !!page?.title, bridge: !!page?.bridge, dlcImport: !!page?.dlcImport, calibrationKept, steamBinding: steamBinding(), controllers: padState };
     const settled = report.title && report.bridge && (padState === 'ready' || padState.startsWith('unavailable') || report.seconds > 45);
     const late = report.seconds > SMOKE_LATE;
-    if (!settled && !late) return;
+    if ((!settled || report.seconds < SMOKE_HOLD) && !late) return;
     clearInterval(timer);
     const missing = [
       !report.title && 'the title never appeared',
