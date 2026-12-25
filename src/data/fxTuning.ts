@@ -110,6 +110,7 @@ export const LAMP_SHADOWS = {
   count: 3, // lamps at a time
   size: 512, // texels a side
   fov: 150, // degrees, drawn from the flame toward the investigator
+  great: 128, // degrees, of a stage's great light (render/keyLights.ts), drawn from it over the whole of the fight
   near: 0.3,
   reach: 2, // metres past the lamp's own range the map looks
   strength: 0.85, // the share of that lamp's light a shadow takes

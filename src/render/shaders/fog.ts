@@ -205,8 +205,8 @@ vec3 glowAlong(vec3 o, vec3 d, float len, vec3 c, vec3 col, float range, float k
   float s0 = max(-t0, -range);
   float s1 = min(len - t0, range);
   // Only the ray in front of a window's glass gathers its glow. Other lights have a zero plane.
-  float side = dot(plane.xyz, o) + plane.w;
-  float slope = dot(plane.xyz, d);
+  float side = dot(plane.xz, o.xz) + plane.w; // (its y is another thing: shaders/common.ts)
+  float slope = dot(plane.xz, d.xz);
   if (abs(slope) < 1e-5) {
     if (side < 0.0) return vec3(0.0);
   } else {

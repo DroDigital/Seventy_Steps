@@ -38,9 +38,9 @@ float lanternAt(vec3 toLamp) {
 export const LAMP_SLOTS = 12;
 /** A window emits only in front of its glass, so a lit pane cannot light the street through its house. */
 export const WINDOW_LIGHT_GLSL = /* glsl */ `
-uniform vec4 uLampPlane[${LAMP_SLOTS}]; // outward normal and plane offset; all zero for other lights
+uniform vec4 uLampPlane[${LAMP_SLOTS}]; // outward normal (x, z) and plane offset (w); all zero for other lights, but y: the share of the lantern's falloff a light is spared (a stage's great light: render/keyLights.ts)
 float windowLight(int i, vec3 p) {
-  return step(0.0, dot(uLampPlane[i].xyz, p) + uLampPlane[i].w);
+  return step(0.0, dot(uLampPlane[i].xz, p.xz) + uLampPlane[i].w);
 }
 `;
 export const LAMPS_GLSL = /* glsl */ `
@@ -55,6 +55,10 @@ uniform vec4 uLamps[${LAMP_SLOTS}]; // position, range (0: dark)
 uniform vec3 uLampColors[${LAMP_SLOTS}]; // colour × strength
 uniform vec4 uLampWindows[${LAMP_SLOTS}]; // outward normal (xz), source offset from glass, pane height over ground (0: not a window)
 ${WINDOW_SPILL_GLSL}
+/** How fast lamp i's light falls off with the square of the distance: as the lantern's, but for what it is spared of it. */
+float lampDecay(int i) {
+  return uLanternDecay * (1.0 - uLampPlane[i].y);
+}
 vec3 lampLight(vec3 p, vec3 n, float facing) {
   if (outsideLamps(p)) return vec3(0.0);
   vec3 sum = vec3(0.0);
@@ -71,7 +75,7 @@ vec3 lampLight(vec3 p, vec3 n, float facing) {
     float sh = 1.0;
     float slot = uLampSlot[i];
     if (slot > -0.5) sh = lampShadowOf(int(slot + 0.5), p, n); // what stands between a point and a lamp takes its light (round 35)
-    sum += uLampColors[i] * win * win / (1.0 + uLanternDecay * d * d) * face * sh * windowLight(i, p) * windowLightAt(p, l.xyz, uLampWindows[i]); // the lantern's own falloff, shaped by a window's opening
+    sum += uLampColors[i] * win * win / (1.0 + lampDecay(i) * d * d) * face * sh * windowLight(i, p) * windowLightAt(p, l.xyz, uLampWindows[i]); // the lantern's own falloff, shaped by a window's opening
   }
   // Many lights at once (a corridor of torches, a hall's braziers) would add up past white and wash the walls to cream (round 31): the sum is eased toward a ceiling.
   float peak = max(max(sum.r, sum.g), sum.b);
@@ -136,7 +140,7 @@ vec3 lampLightGloss(vec3 p, vec3 n, vec3 nl, vec3 nh, float facing, vec3 eye, fl
     face *= turnedShare(n, nl, dir, 1.0 / max(face, 0.001)); // (2026-12-21, the review: the relief's facet, bounded; the turned normal in the facing alone let a joint's wall take more than a wall facing the lamp)
 #endif
     float sh = lampShade[i]; // (what stands between a point and a lamp takes its light, round 35: lampShades)
-    vec3 c = uLampColors[i] * win * win / (1.0 + uLanternDecay * d * d) * sh * windowLight(i, p) * windowLightAt(p, l.xyz, uLampWindows[i]);
+    vec3 c = uLampColors[i] * win * win / (1.0 + lampDecay(i) * d * d) * sh * windowLight(i, p) * windowLightAt(p, l.xyz, uLampWindows[i]);
     sum += c * face;
     streak += c * pow(max(dot(nh, normalize(dir + eye)), 0.0), power);
   }

@@ -21,7 +21,7 @@ function roomLight(at: V3): number {
     if (plane.x * at.x + plane.z * at.z + plane.w < 0) continue;
     const c = u.uLampColors.value[i];
     const win = 1 - (d / range) ** 4;
-    sum += c.dot(LUMA) * win * win / (1 + LANTERN.decay * d * d);
+    sum += c.dot(LUMA) * win * win / (1 + LANTERN.decay * (1 - plane.y) * d * d);
   }
   return sum;
 }

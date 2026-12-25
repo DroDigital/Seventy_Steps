@@ -66,6 +66,9 @@ import { isTread, SITE_SEED, siteOrigin } from './siteMaterials';
 import { trueUv } from './trueUv';
 export type { Group } from './siteMaterials';
 import { aboutCrypt, cryptOf, isCrypts } from './yaddithGho/crypt';
+import { hangAll } from './vaults/hang';
+import { shapeOf, vaultOf, vaultPieces } from './vaults/vaultPieces';
+import { roofed } from './vaults/vaultView';
 import { cryptMeshes } from './yaddithGho/cryptMeshes';
 
 const STONE: Rgb = [0.9, 0.9, 0.88];
@@ -78,6 +81,7 @@ type Kind = 'wall' | 'block' | 'blockTrim' | 'floor' | 'wood' | 'glow' | 'trim' 
 type Built = { kind: Kind; geo?: THREE.BufferGeometry; light?: LightSpot }; // a flame is a light too (worldLights.ts), and a light alone (round 87: the pixel flame, flames.ts, is its picture)
 type Origin = { x: number; z: number };
 const DARK_WOOD: Rgb = [0.42, 0.36, 0.3];
+const CORD: Rgb = [0.3, 0.26, 0.2]; // what a swag hangs by from a raised roof
 /** What a thing made of stone in a room is cut from, by the room's walls (2026-12-23: a statue wore the wall's courses, and would now wear its wallpaper): dressed stone, but where all the place is of one stuff. */
 const OF_ONE_STUFF: ReadonlySet<KitTexture> = new Set<KitTexture>(['onyx', 'marble', 'obsidian', 'drowned', 'mycel', 'cyclops', 'rock', 'flesh', 'rot']);
 const blockOf = (wall: KitTexture): KitTexture => (OF_ONE_STUFF.has(wall) ? wall : 'hewn');
@@ -368,6 +372,7 @@ function partGeometry(p: Part, c: Rgb, kit: DungeonKit, at: Origin, ctx: Ctx, pl
     case 'grate':
       return [{ kind: 'trim', geo: grateGeometry(p.min, p.max) }]; // round 127: a window's bars, the room beyond seen between them
     case 'ceiling':
+      if (p.vaulted) return []; // (its raised roof is drawn: render/vaults/)
       return [{ kind: kit.roof === 'beams' ? 'wood' : 'wall', geo: worldUv(box(w, h, d, x, y, z, scaleRgb(c, 0.6), 2), at) }];
     case 'wall':
       if (p.finish === 'ruin') return [
@@ -499,13 +504,50 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[], lost?: Stain[]):
   lost?.push(...(yield* stainWalls([...stained].map((t) => groups.get(t)!), stains)));
   let laid = 0;
   for (const s of dungeonShell(d.layout, d.parts)) {
-    add(s.texture, /^(glow|faint|cloth|pool)/.test(s.texture) ? s.geo : trueUv(s.geo, s.texture === 'wood+' || s.texture === 'wood' ? SITE_SEED : undefined));
+    const geo = /^(glow|faint|cloth|pool)/.test(s.texture) ? s.geo : trueUv(s.geo, s.texture === 'wood+' || s.texture === 'wood' ? SITE_SEED : undefined);
+    if (!s.within) geo.userData.shell = true;
+    add(s.texture, geo);
     if (++laid % PER_STEP === 0) yield;
+  }
+  const vaulted = d.layout.rooms.filter((r) => vaultOf(d.layout, r)); // 2026-12-25: the boss halls' raised roofs (render/vaults/), and what hung from their ceilings hung from them
+  for (const r of vaulted) {
+    const s = shapeOf(r, vaultOf(d.layout, r)!);
+    const hung: THREE.BufferGeometry[] = [];
+    for (const list of groups.values()) for (const geo of list) {
+      if (/^(lore|own|soft|kit|top)$/.test((geo.userData.by as string | undefined) ?? '')) hung.push(geo);
+      else if (geo.userData.shell) geo.userData.over ||= isOver(geo, r);
+    }
+    for (const c of hangAll(hung, r, s)) add('wood', tint(new THREE.BoxGeometry(0.05, c.to - c.from, 0.05).translate(c.x, (c.from + c.to) / 2, c.z), CORD));
+    yield;
+    for (const { group, geo } of yield* vaultPieces(d.layout, r, d.parts, kits[r.index]!, roomShade(colour(kits[r.index]!), d.layout.def.id, r.index))) add(group, geo);
+    yield;
   }
   const [hill, region] = [hillOf(d.layout), getRegion(d.layout.region)];
   if (hill && region) for (const geo of yield* hillTiles(hill, region, surface)) add('hill', geo); // 2026-12-23: one hill over its mound rooms
   for (const l of lights) if (l.kind === 'lamp') l.walled = true;
   return groups;
+}
+
+/** Takes the geometries that answer `which` out of a dungeon's groups, as groups of their own. */
+function takeOut(groups: Map<Group, THREE.BufferGeometry[]>, which: (g: THREE.BufferGeometry) => boolean): Map<Group, THREE.BufferGeometry[]> {
+  const out = new Map<Group, THREE.BufferGeometry[]>();
+  for (const [group, list] of groups) {
+    const taken = list.filter(which);
+    if (!taken.length) continue;
+    out.set(group, taken);
+    const left = list.filter((g) => !which(g));
+    if (left.length) groups.set(group, left);
+    else groups.delete(group);
+  }
+  return out;
+}
+
+/** Whether a piece of a dungeon's outside is over a room, or over its walls and shows a face within them. */
+function isOver(geo: THREE.BufferGeometry, r: RoomLayout): boolean {
+  geo.computeBoundingBox();
+  const { min, max } = geo.boundingBox!;
+  const half = r.half - DUNGEON.wall / 2 + 0.05;
+  return max.y > floorRange(r)[1] + DUNGEON.height && min.x < r.x + half && max.x > r.x - half && min.z < r.z + half && max.z > r.z - half;
 }
 
 /** Builds a legacy dungeon; `done` receives its meshes and its sconces' flames as lights. */
@@ -514,7 +556,15 @@ export function* dungeonJob(d: Dungeon, done: (meshes: THREE.Mesh[], lights: Lig
   const groups = yield* dungeonPieces(d, lights);
   const hill = groups.get('hill') ?? [];
   groups.delete('hill');
+  const halls = new Map<number, THREE.Mesh[]>(); // the boss halls' raised roofs, by their rooms, each its own meshes: they are seen from within alone (render/vaults/vaultView.ts)
+  const over: THREE.Mesh[] = []; // and what is over them outside
+  for (const r of d.layout.rooms) {
+    const own = takeOut(groups, (g) => g.userData.vault === r.index);
+    if (own.size) halls.set(r.index, yield* meshes(own));
+  }
+  if (halls.size) over.push(...(yield* meshes(takeOut(groups, (g) => !!g.userData.over))));
   const built = yield* meshes(groups);
+  const inHand = built.length;
   const region = getRegion(d.layout.region);
   if (region && hill.length) {
     const ground = groundMaterial(groundFace(region.id, region.biome.texture), 'rock', region.biome.patch && groundFace(region.id, region.biome.patch)); // (the very ground of the land about it: render/groundFaces.ts)
@@ -533,6 +583,11 @@ export function* dungeonJob(d: Dungeon, done: (meshes: THREE.Mesh[], lights: Lig
     yield;
     const cover = yield* hillCover(d, region);
     yield* propJob(d.outside, region, (m, l) => void (built.push(...m), lights.push(...l)), cover); // and what grows and lies on it
+  }
+  if (halls.size) {
+    over.push(...built.slice(inHand)); // the hill, its works and all that grows on it
+    built.push(...[...halls.values()].flat(), ...over.filter((m) => !built.includes(m)));
+    roofed(d.layout, halls, over);
   }
   const crypt = __DEMO__ ? undefined : cryptOf(d.layout);
   const decor = crypt ? d.decor.filter((p) => !isCrypts(crypt, p)) : d.decor;

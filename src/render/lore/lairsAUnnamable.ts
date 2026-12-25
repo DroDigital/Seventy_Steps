@@ -109,9 +109,8 @@ function papered(L: ReturnType<typeof loc>, seed: number, n: number, but?: strin
   for (const w of spans(L)) if (w.side !== but) peel(w.F, w.z, w.a, w.b, L.H, w.side.length * seed + (L.open[w.side] && w.a > 0 ? 1.7 : 0), L.open[w.side] ? 2 : n);
 }
 
-/** The attic: the gable's boards rising over the far wall, the roof's rafters and collar beams, dust, wasps' nests and cobweb in sheets, the papers, the old trunks' clutter. */
-const attic: RoomOwnFn = (x) => {
-  const L = loc(x);
+/** Its roof where that is a flat one: the frame drawn under it, cobweb in sheets along the rafters, wasps' nests (a raised roof has its own: data/hallVaults.ts). */
+function atticRoof(L: ReturnType<typeof loc>): void {
   const H = L.H;
   // the roof's frame: rafters from the side walls up to the ridge over the room's middle (the ridge is the dressing's own, render/dungeonRoofs.ts), the collar beams the dressing's ties, hung with cobweb (2026-12-22: it had beams of its own, each inside a tie)
   const wood: G[] = [];
@@ -120,13 +119,6 @@ const attic: RoomOwnFn = (x) => {
   }
   for (const e of [-1, 1]) wood.push(bx(0.24, 0.24, L.inner * 2, e * 12, H - 2.6, 0, k(SILVER, 0.55))); // the purlins
   L.add('beam', merged(wood));
-  // the far gable: boards over the wall (the window is a dormer in the right wall, data/hallSetsLairs.ts: the far wall's middle is the gate's)
-  const far = L.to('far');
-  const boards: G[] = [];
-  for (let i = -22; i <= 22; i++) boards.push(bx(1.0, H - 0.2, 0.05, i * 1.04, H / 2, L.inner, k(SILVER, 0.5 + 0.25 * rnd(i, 4.4)))); // (2.5 cm proud: the papers pinned on that wall hang before them)
-  far('trim', merged(boards));
-  // cobweb in sheets along the rafters and in the corners
-  for (const [sx, sz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]] as const) cobweb(L.add, sx * L.inner, sz * L.inner, H, (-sx) as 1 | -1, (-sz) as 1 | -1, 2.4, sx * 5 + sz);
   const sheets: G[] = [];
   for (let i = 0; i < 9; i++) {
     const [u, v] = [(rnd(1.4, i) - 0.5) * 30, -L.half + 3.1 + 6 * Math.floor(rnd(2.6, i) * 8) + (i - 4) * 0.012]; // (each from under a tie; two along one hang apart)
@@ -135,6 +127,20 @@ const attic: RoomOwnFn = (x) => {
   L.add('faint', merged(sheets));
   // wasps' nests under the purlins, grey paper lanterns
   for (const [u, v] of [[12, -15], [-12, 4], [12, 18]] as const) L.add('wall', sp(0.35, u, H - 3.05, v, [0.46, 0.44, 0.4], 1, 1.3, 1, 8), spike(0.12, 0.25, u, H - 3.45, v, [0.4, 0.38, 0.35], 6));
+}
+
+/** The attic: the gable's boards rising over the far wall, the roof's rafters and collar beams, dust, wasps' nests and cobweb in sheets, the papers, the old trunks' clutter. */
+const attic: RoomOwnFn = (x) => {
+  const L = loc(x);
+  const H = L.H;
+  if (!x.raised) atticRoof(L);
+  // the far gable: boards over the wall (the window is a dormer in the right wall, data/hallSetsLairs.ts: the far wall's middle is the gate's)
+  const far = L.to('far');
+  const boards: G[] = [];
+  for (let i = -22; i <= 22; i++) boards.push(bx(1.0, H - 0.2, 0.05, i * 1.04, H / 2, L.inner, k(SILVER, 0.5 + 0.25 * rnd(i, 4.4)))); // (2.5 cm proud: the papers pinned on that wall hang before them)
+  far('trim', merged(boards));
+  // cobweb in the corners
+  for (const [sx, sz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]] as const) cobweb(L.add, sx * L.inner, sz * L.inner, H, (-sx) as 1 | -1, (-sz) as 1 | -1, 2.4, sx * 5 + sz);
   // the papers scattered from a burst trunk, and the dust's long drifts
   const papers: G[] = [];
   for (let i = 0; i < 30; i++) papers.push(bx(0.22, 0.008, 0.3, (rnd(3.1, i) - 0.5) * 38, 0.025 + 0.002 * (i % 4), (rnd(5.2, i) - 0.5) * 38, [0.72, 0.68, 0.56]).rotateY(rnd(6.3, i) * 6));

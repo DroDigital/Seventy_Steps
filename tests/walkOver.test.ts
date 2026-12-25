@@ -65,8 +65,9 @@ describe('2026-11-27: nothing walked over stands up a body’s legs', () => {
     expect(seen).toBeGreaterThan(8);
   });
 
+  // (a square of a court's own floor is not asked: each of its stones lies on the ground under itself, tests/courtFloors.test.ts)
   it('what is laid to be walked on is drawn over the ground it is laid on', () => {
-    const laid = worldLayout().arenas.flatMap((a) => a.decor.filter((p) => p.laid).map((p) => ({ place: a.bosses[0] ?? '?', p, over: p.y - propDrop(p) + p.h - surface(p.x, p.z) })));
+    const laid = worldLayout().arenas.flatMap((a) => a.decor.filter((p) => p.laid && !p.set?.paves).map((p) => ({ place: a.bosses[0] ?? '?', p, over: p.y - propDrop(p) + p.h - surface(p.x, p.z) })));
     expect(laid.length).toBeGreaterThan(80);
     expect(laid.filter(({ over }) => over < WALK_OVER.flush - 0.02).map(({ place, p, over }) => `${place}: ${p.set!.id} ${over.toFixed(2)} m`)).toEqual([]);
     for (const a of worldLayout().arenas) for (const p of a.decor) if (p.set?.walk && isPaving(p.set.id) && Math.abs(p.y + p.h - surface(p.x, p.z)) < 0.1) expect(p.laid, `${a.bosses[0]}: ${p.set.id}`).toBe(true);

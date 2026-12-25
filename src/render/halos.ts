@@ -80,6 +80,8 @@ export interface Halos {
 }
 
 const batches = new Set<WeakRef<THREE.Mesh>>();
+/** Counts another batch among them: what is drawn after the world, by its depth, and has the soft particles' uniforms (the shafts of light: lightShafts.ts). */
+export const softBatch = (mesh: THREE.Mesh): void => void batches.add(new WeakRef(mesh));
 /** The batches of halos that are seen in `scene`, for the draw that follows the world's (softParticles.ts). */
 export function halosIn(scene: THREE.Object3D): THREE.Mesh[] {
   const out: THREE.Mesh[] = [];
@@ -122,7 +124,7 @@ export function createHalos(capacity: number, fog: number, light = false): Halos
   const mesh = new THREE.Mesh(geo, material);
   mesh.frustumCulled = false;
   mesh.renderOrder = 4; // over the flames (flames.ts): a flame hides what is behind it as it is drawn, and its own glow is not that
-  batches.add(new WeakRef(mesh));
+  softBatch(mesh);
   let count = 0;
   return {
     mesh,

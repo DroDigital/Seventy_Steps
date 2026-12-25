@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import type { Rng } from '../core/rng';
 import type { HallLore, RoofThing } from '../data/hallLore';
+import { HALL_VAULTS } from '../data/hallVaults';
 import { DUNGEON } from '../data/tuning';
 import { floorRange, roomPoint, type RoomLayout } from '../world/dungeonKit';
 import { hueOf } from './flameRamp';
@@ -152,6 +153,8 @@ const THINGS: Record<RoofThing, (x: Ctx) => void> = {
 
 /** Things that hang in the air, with nothing to hang from: all an open hall takes. */
 const FLOATS = new Set<RoofThing>(['shards']);
+/** What a flat ceiling was drawn as, where there is a raised roof to be it (2026-12-25: data/hallVaults.ts). */
+const PAINTED = new Set<RoofThing>(['dome', 'oculus']);
 
 /** What a boss hall's lore hangs under its roof (or in its air), into `out`. */
 export function hallRoof(r: RoomLayout, lore: HallLore, c: Rgb, open: boolean, out: HallOut, lights: LightSpot[], rng: Rng): void {
@@ -159,6 +162,7 @@ export function hallRoof(r: RoomLayout, lore: HallLore, c: Rgb, open: boolean, o
   for (const thing of lore.roof) {
     if (open && !FLOATS.has(thing)) continue;
     if (!open && FLOATS.has(thing)) continue;
+    if (!open && PAINTED.has(thing) && HALL_VAULTS[r.def.boss![0]!]) continue;
     THINGS[thing]({ r, top, floor: floorRange(r)[1], c, glow: lore.glow, out, lights, rng, all: lore.roof });
   }
 }

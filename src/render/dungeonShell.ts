@@ -20,6 +20,7 @@ import type { Rgb } from './palette';
 import { dressDoor, dressWall } from './shellFacade';
 import { houseRoom } from './shellHouse';
 import type { Group } from './siteMeshes';
+import { vaultOf } from './vaults/vaultPieces';
 
 export interface ShellPiece {
   texture: Group;
@@ -71,7 +72,7 @@ function* worn(d: DungeonLayout, parts: readonly Part[]): Generator<ShellPiece, 
   let entrance = true; // the first house room above the ground (the entrance's, as the rooms are listed) bears the tower
   for (const r of d.rooms) {
     const kit = kitOfRoom(d, r);
-    if (kit.roof === 'beams') yield* beams(r).map((geo) => ({ texture: 'wood' as const, geo, within: true as const }));
+    if (kit.roof === 'beams' && !vaultOf(d, r)) yield* beams(r).map((geo) => ({ texture: 'wood' as const, geo, within: true as const }));
     const look = kit.shell === 'building' && kit.roof !== 'open' && above(r) ? lookOf(r) : null;
     if (look) {
       yield* houseRoom(d, r, look, seed, entrance);

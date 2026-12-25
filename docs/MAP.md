@@ -651,6 +651,16 @@ New work adds its line here, not to CLAUDE.md.
   `doorway` and `mason` (basalt prisms; the fire's light baked into them), `carving`, `reliefs` and `carvings` (pictures cut by code), `sculpt`
   and `petrified` (the people of stone), `standingStone` (the five of `arenaChanges.ts`), `embers`, `cryptFx` and `materials` (the fire, and
   how it answers him), `lava` (what his fires leave on it); `render/shaders/emberLight.ts`; `render/setShapesCrypt.ts` (its pieces drawn anywhere else); `tests/yaddithGho.test.ts`.
+- 2026-12-25, every other place a boss is fought in (asked by the author; docs/BOSS_PLACES.md, "Light, roofs and floors"): `world/bossStages.ts` (a hall or
+  a court as one kind of place, with a frame of its own), and in it:
+  its look, `data/hallLooksHouses.ts` and `hallLooksDeep.ts` (the halls'), `courtLooks.ts` (the courts': laid by `render/realmLook.ts`, the mist by `volumetricFog.ts`
+  and `courtMist.ts`); its great lights and the shafts in its air, `data/keyLights.ts` with `keyLightsHouses.ts`, `keyLightsDeep.ts` and `keyLightsCourts.ts`,
+  drawn by `render/keyLights.ts` (handed to `worldLights.ts` before every other; their shadows `lampShadows.ts`) and `render/lightShafts.ts`
+  (how far a sight goes through one: `render/shaders/coneSpan.ts`, `tests/coneSpan.test.ts`);
+  a roofed hall's raised roof, `data/hallVaults.ts` and `render/vaults/`: `shape` (its height at every point, its webs and ribs: pure), `member` (a rib or a beam),
+  `panes` (its windows), `hang` (what hung from the flat slab, hung from the roof), `vaultPieces` and `vaultView` (it as meshes, and when it is drawn);
+  a court's floor laid a stone at a time, `data/courtFloors.ts`, `world/courtPaving.ts` (its squares, as pieces of the court) and `render/floors/`: `plans` (how
+  the stones lie: pure) and `lay` (them as meshes). `tests/bossStages.test.ts`, `tests/courtFloors.test.ts`, `tests/vaultMembers.test.ts`.
 - 2026-12-21, the Dreamlands, part 1 (Phase 16a; `docs/creature_models/{ghast,zoog,night_gaunt,moon_beast,man_of_leng,cat_from_saturn}.md`):
   `tools/creatures/region_skin.py` (an unrigged body's weights by regions: each region a mask, its bones and a falloff along their
   segments, shares between neighbours, and the points no region claims given to the nearest bone), `tools/creatures/tripo_shaped.py`

@@ -32,6 +32,7 @@ export const LANTERN_SHAFT = {
 export const BEAM = {
   window: { sharp: 0.85 }, // a lit window pours outward from its glass and none behind its wall
   lamp: { sharp: 0.55 }, // a street lamp's glow hangs in a cone downward
+  key: 0.08, // the share of a stage's great light's glow the mist takes (render/keyLights.ts): it is seen by what it lights, and nothing hangs where it is
   ship: 0.1, // the share of a ship's lantern's glow the mist takes: she carries eight, and eight balls of light would drown her
 };
 

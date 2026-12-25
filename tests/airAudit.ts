@@ -74,10 +74,12 @@ function apart2(x: number, y: number, z: number, p: Float64Array, o: number): nu
  */
 function nears(t: readonly number[], q: Float64Array, others: readonly number[]): boolean {
   const [lo, hi] = [[0, 1, 2].map((k) => Math.min(t[k]!, t[3 + k]!, t[6 + k]!) - TOUCH), [0, 1, 2].map((k) => Math.max(t[k]!, t[3 + k]!, t[6 + k]!) + TOUCH)];
+  const [mx, my, mz] = [(t[0]! + t[3]! + t[6]!) / 3, (t[1]! + t[4]! + t[7]!) / 3, (t[2]! + t[5]! + t[8]!) / 3];
+  const reach = (TOUCH + Math.sqrt(Math.max(...[0, 3, 6].map((i) => (t[i]! - mx) ** 2 + (t[i + 1]! - my) ** 2 + (t[i + 2]! - mz) ** 2)))) ** 2;
   const by = others.filter((f) => {
     const o = f * 9;
     for (let k = 0; k < 3; k++) if (Math.min(q[o + k]!, q[o + 3 + k]!, q[o + 6 + k]!) > hi[k]! || Math.max(q[o + k]!, q[o + 3 + k]!, q[o + 6 + k]!) < lo[k]!) return false;
-    return true;
+    return apart2(mx, my, mz, q, o) <= reach; // (farther from its middle than its corners are and TOUCH more: no point of it is near. A roof's long slopes and the rafters a hand under them were halved to the last centimetre: 2026-12-25)
   });
   if (!by.length) return false;
   const long = [0, 3, 6].map((i) => (t[(i + 3) % 9]! - t[i]!) ** 2 + (t[(i + 4) % 9]! - t[i + 1]!) ** 2 + (t[(i + 5) % 9]! - t[i + 2]!) ** 2);

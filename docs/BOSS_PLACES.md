@@ -39,6 +39,23 @@ the baked models stood in the place, how many different ones, and their triangle
 
 Each row's last column is a sheet of three views, the base's above and this branch's below (`docs/boss_places/<boss>.jpg`): the court before the gate, the gate, and the place from above.
 
+## Light, roofs and floors (2026-12-25)
+
+Asked for: "review every boss arena and boss room, and make them look significantly better in every way", except Ghatanothoa's hall, which had its own upgrade. What each of the
+other forty-seven has now, and where it is told (all of it data, by the boss's id; the place's own frame is metres to the left hand as one comes in, along the way in from the fight's middle, and up):
+
+| What | Halls | Courts |
+|---|---|---|
+| The look: grade, mist's colour, sky, ambient, far colour | `data/hallLooksHouses.ts`, `hallLooksDeep.ts` | `data/courtLooks.ts` |
+| Great lights (one throws the shadows) and shafts in the air | `data/keyLightsHouses.ts`, `keyLightsDeep.ts` | `data/keyLightsCourts.ts` |
+| Overhead | `data/hallVaults.ts`: a raised roof for each roofed one, with its windows | the sky of its look |
+| Underfoot | its kit's, with its inlay; its carpets' colour, `cloth` in its look | `data/courtFloors.ts`: fifteen laid a stone at a time |
+| Mist | the look's `mist` | `data/arenaMists.ts` |
+
+To light a new place: give it two to four `keys` (one with `casts`), over the fight or before it, not behind the lens; a shaft only where a window or a gap would throw one. A tone may
+not read as an anomaly's (`tests/bossStages.test.ts` says which). `KEY` in `data/keyLights.ts` holds what is common to all. A new roof: a `form`, the height it springs at and its crown.
+A new floor: a `form`, a stone's size, how far past the ring it goes, two tones.
+
 ## Round 72: stronger models, and the arenas cleared of their first props
 
 XDro supplied free models that fit eleven of the places better than what stood in them, and asked that the props left over from before the places were built be cleared. Each model **replaces** what it

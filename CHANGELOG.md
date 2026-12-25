@@ -5,6 +5,7 @@ player would notice, newest first. Versions before 1.0 were never released.
 
 ## Unreleased
 
+- **Every horror's place is worth the walk.** Forty-seven courts and halls are lit, roofed and floored anew. The halls were too dark to see: they have great lights of their own now, with shafts falling through panes and gaps, under tall roofs of rafters, vaults, domes and a spire. The open courts were lost in bright mist: it lies thin and low, over paving laid stone by stone to a pattern of each court's own. No pillar stands in the way in any more.
 - **Salts for the lamp oil.** Dr. Morgan's muttering about salts that turn a flame blue has something in it now. He and the lamp traders sell three, by the colour of their crystals; C (the D-pad's right) chooses which goes in the next flask. Blue burns as light does, green runs wide and burns long, violet goes up all at once, and each is known by its name once you have burnt one.
 - **Fire hurts what fears it.** What the bestiary says fire hurts takes a quarter more from a burning flask, with a salt in it or without.
 - **Rooms are furnished without collisions.** In the University Library and every other dungeon, windows no longer cut through bookcases and doorways, pictures and cases no longer hang in one another, and a torch is no longer hung through a painting or a door frame, or left burning in a shelf of books.
