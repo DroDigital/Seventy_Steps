@@ -12,6 +12,7 @@ import { DARK_DANCERS, type DarkDancers } from '../data/darkDancers';
 import { SIM } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { actBegins } from '../systems/fightPhase';
+import { shownFrame } from '../systems/heldBlows';
 import type { CreatureModel } from './models/modelFormat';
 import { loadedModel } from './models/modelLoad';
 import { boneMatrices, createPose, createScratch, mixPose, sampleClip, skinTexels, swells } from './models/modelPose';
@@ -197,7 +198,7 @@ export function createDarkDancers(scene: THREE.Scene, g: Game, sky: THREE.Mesh):
         const a = g.ecs.c.actor.get(id);
         const move = a?.move ? row.together[a.move] : undefined;
         if (act && since < act.frames) r.ring.pose('phase', Math.max(0, since), dt);
-        else if (move && a) r.ring.pose(move, a.frame + alpha, dt);
+        else if (move && a) r.ring.pose(move, shownFrame(a, alpha), dt);
         else r.ring.pose(row.dances, time * SIM.hz, dt);
         const k = r.shown * r.shown * (3 - 2 * r.shown);
         shapes.uniforms.uShown.value = k;

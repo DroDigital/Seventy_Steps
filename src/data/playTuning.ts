@@ -131,6 +131,12 @@ export const LEVELS: Record<'vigour' | 'endurance' | 'might', { max: number; hp?
 };
 export type LevelId = keyof typeof LEVELS;
 
+/**
+ * What one has past a horror's standing counts less and less in its fight (systems/measure.ts; docs/REBALANCE.md, rule 5): however much more
+ * health, force or breath they have, it is never worth more than this share more there; and each dose past the standing's own heals `dose` of the last.
+ */
+export const MEASURE = { health: 0.08, force: 0.06, breath: 0.06, dose: 0.35 };
+
 /** Boss damage per level bought at a horror's standing (data/bossStanding.ts) or a later journey's reference; never the investigator's own levels (2026-11-29). */
 export const BOSS_LEVEL_SCALING = { damage: 0.003 };
 

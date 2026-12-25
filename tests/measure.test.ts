@@ -1,0 +1,98 @@
+/** What one has past a horror's standing counts less and less in its fight (docs/REBALANCE.md, rule 5). */
+import { describe, expect, it } from 'vitest';
+import { BOSS_STANDING } from '../src/data/bossStanding';
+import { LEVELS, MEASURE, REAGENT, REINFORCE } from '../src/data/tuning';
+import { startMove } from '../src/systems/actions';
+import { applyLevels } from '../src/systems/levels';
+import { healthAt, staminaAt, staminaRegen } from '../src/systems/levelWorth';
+import { breathShare, counted, doseShare, givenShare, spentShare, takenShare } from '../src/systems/measure';
+import { bossGame, calm, engage, type BossGame } from './bossHelpers';
+import { steps } from './helpers';
+
+function meet(id: string, levels: { vigour: number; might: number; endurance?: number }, reinforced: number): BossGame {
+  const b = bossGame(id);
+  Object.assign(b.g.player.levels, levels);
+  applyLevels(b.g);
+  b.g.player.reinforced[b.g.player.weapon] = reinforced;
+  engage(b);
+  calm(b);
+  return b;
+}
+const CAP = { vigour: LEVELS.vigour.max, might: LEVELS.might.max, endurance: LEVELS.endurance.max };
+
+describe('the measure of a horror', () => {
+  it('counts what is short of the standing in full, and what is past it at a falling rate that never stops', () => {
+    expect(counted(0.6, 0.2)).toBe(0.6);
+    expect(counted(1, 0.2)).toBe(1);
+    let [last, step] = [1, Infinity];
+    for (let x = 1.1; x < 4; x += 0.1) {
+      const now = counted(x, 0.2);
+      expect(now).toBeGreaterThan(last);
+      expect(now - last).toBeLessThan(step);
+      [last, step] = [now, now - last];
+    }
+    expect(last).toBeLessThan(1.2);
+    expect(counted(1.05, 0.2)).toBeGreaterThan(1.04); // the first of it nearly in full
+  });
+
+  it('leaves one who meets a horror at its standing as they are', () => {
+    for (const id of ['dr_munoz', 'hastur']) {
+      const [vigour, might, edge, total] = BOSS_STANDING[id];
+      const { g, boss } = meet(id, { vigour, might, endurance: total - vigour - might }, edge);
+      expect(givenShare(g, boss), id).toBeCloseTo(1);
+      expect(takenShare(g), id).toBeCloseTo(1);
+      expect(breathShare(g), id).toBeCloseTo(1);
+      expect(spentShare(g), id).toBeCloseTo(1);
+    }
+  });
+
+  it('holds one with everything bought to a tenth or so more health, force and breath than its standing before the first horror', () => {
+    const { g, boss } = meet('dr_munoz', CAP, REINFORCE.max);
+    const given = givenShare(g, boss) * 4.71; // (what the blows of the cap weigh against those of his standing)
+    expect(given).toBeGreaterThan(1.05);
+    expect(given).toBeLessThan(1 + MEASURE.force + 0.02);
+    const [vigour, might, , total] = BOSS_STANDING.dr_munoz;
+    const health = healthAt(CAP.vigour) / healthAt(vigour) / takenShare(g);
+    const breath = ((staminaRegen(CAP.endurance) / staminaRegen(total - vigour - might)) * breathShare(g)) / spentShare(g); // (what comes back, in the acts it pays for)
+    const bar = staminaAt(CAP.endurance) / staminaAt(total - vigour - might) / spentShare(g);
+    expect(health).toBeGreaterThan(1.05);
+    expect(health).toBeLessThanOrEqual(1 + MEASURE.health);
+    expect(breath).toBeGreaterThan(1.05);
+    expect(breath).toBeLessThanOrEqual(1 + MEASURE.breath);
+    expect(bar).toBeGreaterThan(1.05);
+    expect(bar).toBeLessThanOrEqual(1 + MEASURE.breath);
+  });
+
+  it('is the horror\'s fight\'s alone: outside it everything counts in full', () => {
+    const b = bossGame('dr_munoz');
+    Object.assign(b.g.player.levels, CAP);
+    expect(takenShare(b.g)).toBe(1);
+    expect(breathShare(b.g)).toBe(1);
+    expect(spentShare(b.g)).toBe(1);
+    expect(givenShare(b.g, b.g.player.id)).toBe(1);
+  });
+
+  it('a dose past the standing\'s own heals less than half of the last, and a new fight begins the count again', () => {
+    const b = meet('dr_munoz', CAP, 0);
+    const own = BOSS_STANDING.dr_munoz[4];
+    expect(own).toBe(REAGENT.doses);
+    const shares = Array.from({ length: own + 3 }, () => doseShare(b.g));
+    expect(shares.slice(0, own)).toEqual(Array(own).fill(1));
+    expect(shares.slice(own)).toEqual([MEASURE.dose, MEASURE.dose ** 2, MEASURE.dose ** 3]);
+    b.fight.drunk = undefined; // (bossFight.ts resetFight)
+    expect(doseShare(b.g)).toBe(1);
+  });
+
+  it('says so as the first weaker dose is taken', () => {
+    const b = meet('dr_munoz', CAP, 0);
+    const said: string[] = [];
+    b.g.events.on('Notice', (e) => void said.push(e.text));
+    b.fight.drunk = { [b.g.player.id]: BOSS_STANDING.dr_munoz[4] };
+    const h = b.g.ecs.c.health.get(b.g.player.id)!;
+    h.hp = 1;
+    startMove(b.g.ecs.c.actor.get(b.g.player.id)!, 'inject');
+    steps(b.g, 40);
+    expect(h.hp).toBeCloseTo(1 + Math.round(h.max * REAGENT.heal * MEASURE.dose), 0);
+    expect(said.join()).toMatch(/REAGENT/);
+  });
+});

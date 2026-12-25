@@ -53,7 +53,6 @@ export const rules: readonly PruneRule[] = [
   byEntity('src/data/attackSignatures.ts', 'HORRORS'),
   byEntity('src/data/attackSignatures.ts', 'THEMED_GREATER'),
   byEntity('src/data/bossPunish.ts', 'BOSS_BAND'),
-  { file: 'src/data/bossPunish.ts', decl: 'RECALIBRATED', shape: 'elements', by: 'self', keep: entities }, // (the horrors recalibrated as modelled: only the demo's own)
   byEntity('src/data/bossMovesFirst.ts', 'FIRST_MOVES'), // every horror's own blows (2026-11-24), by horror
   byEntity('src/data/bossMovesMiddle.ts', 'MIDDLE_MOVES'),
   byEntity('src/data/bossMovesDream.ts', 'DREAM_MOVES'),

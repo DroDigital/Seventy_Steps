@@ -21,6 +21,7 @@ import { hoverOf, type Fight, type Game } from '../../systems/components';
 import { actBegins } from '../../systems/fightPhase';
 import { stooped } from '../../systems/hurt';
 import { roomOf } from '../../systems/squeeze';
+import { heldAt, shownFrame } from '../../systems/heldBlows';
 import type { Look } from '../creatureLook';
 import { drawnMatter, modelMatter } from '../creatureMatter';
 import { WRONGNESS } from '../eldritch';
@@ -323,7 +324,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const stepped = Math.hypot(d.x - body.x, d.z - body.z);
       const input: PlayInput = {
         time, dt, kind, move: kind === 'attack' && model.id === BORROWER && !model.clips.has(a!.move!) ? struckAs(move!) : a?.move ?? null, // (a blow of somebody else's is struck with its own hands: data/borrowedBlows.ts)
-        frame: a && move ? Math.min(move.frames, a.frame + d.alpha) : 0, frames: move?.frames ?? 1, window: move?.hit?.window,
+        frame: a && move ? Math.min(move.frames, shownFrame(a, d.alpha)) : 0, frames: move?.frames ?? 1, window: move?.hit?.window, held: a && move ? heldAt(a, d.alpha) : undefined,
         travelled: stepped < 4 ? stepped : 0, // (further in a frame is a move to another place, not a step)
         turned: Math.atan2(Math.sin(d.yaw - body.yaw), Math.cos(d.yaw - body.yaw)),
         seed: (d.id * 0.6180339887) % 1,

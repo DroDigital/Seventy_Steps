@@ -10,6 +10,7 @@
 
 import { moveDef } from '../systems/actions';
 import { isAbsent, type Game } from '../systems/components';
+import { shownFrame } from '../systems/heldBlows';
 import { LANDS } from './audio/impact';
 import { isQuiet } from './attackLook';
 import { createBlowKit } from './blowKit';
@@ -78,7 +79,7 @@ export function createFoeFx(g: Game, fx: Particles, ground: GroundFx, body: Body
         st.frame = a.frame;
         tracks.set(id, st);
         casts.winding(id, a, def, st);
-        if (def.hit && enemy(id)) blows.show(id, a.move!, def, Math.min(def.frames, a.frame + alpha), time);
+        if (def.hit && enemy(id)) blows.show(id, a.move!, def, Math.min(def.frames, shownFrame(a, alpha)), time);
       }
       casts.fronts(alpha);
       blows.keep((id) => !!c.actor.get(id)?.move);

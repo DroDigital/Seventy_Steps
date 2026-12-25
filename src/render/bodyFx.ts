@@ -17,6 +17,7 @@ import type { MoveDef } from '../data/moves';
 import { moveDef } from '../systems/actions';
 import { isAbsent, type Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
+import { shownFrame } from '../systems/heldBlows';
 import { LANDS } from './audio/impact';
 import { attackLook } from './attackLook';
 import type { BodyTrails, TrailTone } from './bodyTrails';
@@ -299,7 +300,7 @@ export function createBodyFx(g: Game, fx: Particles, points: BodyPoints, trails:
         const tr = c.transform.get(id);
         const of = def && horrorOf(g, id);
         if (!of || !a.move || !tr || id === g.player.id || isAbsent(g, id) || c.dead.has(id) || !near(tr.pos)) continue;
-        const frame = Math.min(def.frames, a.frame + alpha);
+        const frame = Math.min(def.frames, shownFrame(a, alpha));
         let blow = blows.get(id);
         if (!blow || blow.move !== a.move || frame < blow.frame - 2) blows.set(id, (blow = { move: a.move, frame, limbs: new Map(), owed: new Map(), done: new Set(), x: tr.pos.x, z: tr.pos.z, time }));
         blow.frame = frame;

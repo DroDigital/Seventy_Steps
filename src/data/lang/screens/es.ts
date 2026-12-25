@@ -33,6 +33,7 @@ export const ES_SCREENS: Readonly<Record<ScreenKey, string>> = {
   'sign.body': 'CUERPO',
   'sign.mind': 'MENTE',
   'sign.grown': '{name} está al máximo.',
+  'sign.measure': 'En el combate con un horror, lo que tengas por encima de lo que tendría quien llegó allí por el camino cuenta cada vez menos.',
   'sign.noEchoesLevel': 'No hay Ecos suficientes: el siguiente nivel cuesta {cost}, y llevas {have}.',
   'sign.held1': 'El discernimiento mantiene abierto 1 pasaje oculto. Gastarlo lo cierra.',
   'sign.heldN': 'El discernimiento mantiene abiertos {n} pasajes ocultos. Gastarlo los cierra.',

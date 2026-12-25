@@ -15,7 +15,7 @@ describe('the horrors\' standing (round 68)', () => {
     expect(Object.keys(BOSS_STANDING).sort()).toEqual(bosses);
   });
 
-  it('is what the balance model says, give or take a few levels: write it again with BALANCE_WRITE=1 npm run audit', () => {
+  it('is what the balance model says, give or take a few levels: write it again with node tools/bands.mjs --write', () => {
     for (const s of standings()) {
       const [vigour, might] = BOSS_STANDING[s.id]!;
       expect(Math.abs(vigour - s.levels.vigour), `${s.id} Vigour`).toBeLessThanOrEqual(SLACK);

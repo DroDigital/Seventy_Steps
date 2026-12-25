@@ -1,13 +1,18 @@
 /**
- * node tools/bands.mjs [name ...] [--foes] [--who masher,learner,adept] [--at standing,cap] [--fights 12] [--jobs 3] [--json out.json]
+ * node tools/bands.mjs [name ...] [--foes] [--who masher,learner,adept] [--at standing,cap] [--fights 12] [--jobs 3] [--json out.json] [--try numbers.json] [--blows]
+ * node tools/bands.mjs --write [--jobs 4]
  *
  * Fights every horror (or those named by their ids) with the three players of the rebalance (docs/REBALANCE.md; tests/personas.ts) and
  * prints what the fights come to: the share won, how long, what of a person's health and Reagent they cost. `--foes`: the ordinary enemies
  * instead, alone and three together, in the first realm each is met in and the hardest (tests/foeRuns.ts); a name is the start of one's key.
+ * `--try`: a file of { id: { health, damage } }, so many times each horror's own: how its numbers are found before they are written.
+ * `--blows`: what each blow took of the player's health, too.
+ * Dagon is fought with Hydra beside him, and Keziah with Brown Jenkin once he joins her: neither of those two has a row of its own.
+ * `--write`: every horror, at both places, into docs/BALANCE.md, and first the standings they are fought at into src/data/bossStanding.ts.
  * The fights are split over `--jobs` processes.
  */
 import { fork } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -17,25 +22,25 @@ const load = (file) => import(pathToFileURL(file).href);
 
 /** A worker: takes jobs one at a time, answers each with its outcomes. */
 async function work(file) {
-  const { bosses, measure, foePlaces, measureFoe } = await load(file);
-  const horrors = new Map(bosses().map((s) => [s.id, s]));
+  const { encounters, measure, foePlaces, measureFoe } = await load(file);
+  const horrors = new Map(encounters().map((s) => [s.id, s]));
   const foes = new Map(foePlaces().map((f) => [f.key, f]));
   process.on('message', (job) => {
     if (!job) process.exit(0);
-    const runs = foes.has(job.id) ? measureFoe(foes.get(job.id), job.who, job.fights, job.from) : measure(horrors.get(job.id), job.who, job.place, job.fights, job.from);
+    const runs = foes.has(job.id) ? measureFoe(foes.get(job.id), job.who, job.fights, job.from, job.tried) : measure(horrors.get(job.id), job.who, job.place, job.fights, job.from, job.tried);
     process.send({ job, runs });
   });
   process.send({ ready: true });
 }
 
 /** The players and the simulation in one file, so that a process begins at once and runs at full speed. */
-async function bundle(dir) {
+async function bundle(dir, name) {
   const entry = join(dir, 'entry.ts');
-  writeFileSync(entry, `export * from '${resolve('tests/bandRuns.ts')}';\nexport * from '${resolve('tests/foeRuns.ts')}';\n`);
+  writeFileSync(entry, `export * from '${resolve('tests/bandRuns.ts')}';\nexport * from '${resolve('tests/foeRuns.ts')}';\nexport * from '${resolve('tests/balanceTable.ts')}';\n`);
   const { build } = await import('vite');
-  const output = { entryFileNames: 'bands.mjs' };
-  await build({ configFile: false, logLevel: 'error', define: { __DEMO__: 'false' }, build: { ssr: entry, outDir: join(dir, 'out'), minify: false, rollupOptions: { output } } });
-  return join(dir, 'out', 'bands.mjs');
+  const output = { entryFileNames: `${name}.mjs` };
+  await build({ configFile: false, logLevel: 'error', define: { __DEMO__: 'false' }, build: { ssr: entry, outDir: join(dir, name), minify: false, rollupOptions: { output } } });
+  return join(dir, name, `${name}.mjs`);
 }
 
 /** Every job done by `jobs` processes: the outcomes of each key. */
@@ -61,6 +66,7 @@ const COLUMNS = [
   ['secs', (r) => r.seconds.toFixed(0)],
   ['lives', (r) => r.spent.toFixed(2)],
   ['bars', (r) => r.bar.toFixed(2)],
+  ['cost', (r) => r.cost.toFixed(2)],
   ['foe left', (r) => r.foe.toFixed(2)],
   ['timeouts', (r) => r.timeouts],
   ['struck', (r) => r.struck.toFixed(1)],
@@ -79,25 +85,38 @@ async function main() {
     return i >= 0 && args.splice(i, 1).length > 0;
   };
   const foes = flag('foes');
+  const blows = flag('blows');
+  const write = flag('write');
   const who = take('who', 'masher,learner,adept').split(',');
   const at = foes ? ['met'] : take('at', 'standing,cap').split(',');
   const fights = Number(take('fights', '12'));
   const jobs = Number(take('jobs', '3'));
   const json = take('json', '');
+  const tried = JSON.parse(readFileSync(take('try', '/dev/null'), 'utf8') || '{}');
   const dir = mkdtempSync(join(tmpdir(), 'bands-'));
   try {
-    const file = await bundle(dir);
-    const { bosses, foePlaces, tally } = await load(file);
-    const all = foes ? foePlaces().map((f) => f.key) : bosses().map((s) => s.id);
+    if (write) writeFileSync('src/data/bossStanding.ts', (await load(await bundle(dir, 'standings'))).standingFile());
+    const file = await bundle(dir, 'bands');
+    const { encounters, MATES, foePlaces, tally, balanceDoc } = await load(file);
+    const all = foes ? foePlaces().map((f) => f.key) : encounters().map((s) => s.id);
     const ids = args.length ? all.filter((id) => args.some((a) => (foes ? id.startsWith(a) : id === a))) : all;
     const sets = ids.flatMap((id) => at.flatMap((place) => who.map((w) => ({ key: `${id}|${place}|${w}`, id, place, who: w }))));
-    const queue = sets.flatMap((s) => Array.from({ length: Math.ceil(fights / CHUNK) }, (_, k) => ({ ...s, from: k * CHUNK, fights: Math.min(CHUNK, fights - k * CHUNK) })));
+    const numbers = (id) => { // (an ordinary enemy's by its id, whatever realm it is fought in)
+      const own = tried[id.split('@')[0]];
+      return own && { ...own, mate: tried[MATES[id]] };
+    };
+    const split = (s) => Array.from({ length: Math.ceil(fights / CHUNK) }, (_, k) => ({ ...s, tried: numbers(s.id), from: k * CHUNK, fights: Math.min(CHUNK, fights - k * CHUNK) }));
+    const queue = sets.flatMap(split);
     const start = Date.now();
     const runs = await share(file, queue, jobs);
     const rows = sets.map((s) => tally(s.id, s.who, s.place, runs.get(s.key)));
+    if (write) writeFileSync('docs/BALANCE.md', balanceDoc(rows));
     if (json) writeFileSync(json, JSON.stringify(rows, null, 1));
     console.log(COLUMNS.map(([name]) => name).join('\t'));
-    for (const r of rows) console.log(COLUMNS.map(([, of]) => of(r)).join('\t'));
+    for (const r of rows) {
+      console.log(COLUMNS.map(([, of]) => of(r)).join('\t'));
+      if (blows) console.log(Object.entries(r.by).map(([blow, bars]) => `    ${blow} ${bars.toFixed(2)}`).join('\n'));
+    }
     console.log(`${rows.length * fights} fights in ${((Date.now() - start) / 1000).toFixed(0)} s`);
   } finally {
     rmSync(dir, { recursive: true, force: true });

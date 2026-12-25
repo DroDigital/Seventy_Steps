@@ -51,10 +51,10 @@ export const FIRST_MOVES = {
     ephraim_storm: own('thunderfall', { windup: 38, marks: { count: 5, ring: [0, 7], stagger: 8 }, by: 'handR' }, 'She raises her right hand, and the storm comes in at the windows. Leave each mark on the floor as it flares.'), // "She professed to be able to raise thunderstorms"
     ephraim_hold: own('grab', { windup: 26, reach: 1.4, lunge: 1, by: 'handR' }, 'The hand on your shoulder is his, and it is not. Roll away the moment he reaches.'),
     ephraim_knock: own('combo', { windup: 18, power: 0.55, arc: [20, -20], follow: 'ephraim_knock_2', by: 'handR' }, 'Three knocks of her knuckles, a pause, then her nails twice. Guard the knocks; roll the claws that follow.'),
-    ephraim_knock_2: link('combo_2', { windup: 12, power: 0.55, arc: [-20, 20], follow: 'ephraim_knock_3', by: 'handL' }),
-    ephraim_knock_3: link('combo_2', { windup: 12, power: 0.55, arc: [20, -20], recovery: 24, follow: 'ephraim_knock_4', by: 'handR' }),
+    ephraim_knock_2: link('combo_2', { windup: 23, power: 0.55, arc: [-20, 20], follow: 'ephraim_knock_3', by: 'handL' }),
+    ephraim_knock_3: link('combo_2', { windup: 23, power: 0.55, arc: [20, -20], recovery: 24, follow: 'ephraim_knock_4', by: 'handR' }), // (2026-12-25, the rebalance: both windups 12, paced to 18, to 23. A knock came before a roll out of the last was over: nobody could roll them both)
     ephraim_knock_4: link('combo_2', { windup: 24, power: 0.7, arc: [0, 0], reach: 1.5, follow: 'ephraim_knock_5', by: 'handL' }), // the nails: "it's tugging—from beyond—knocking—clawing"
-    ephraim_knock_5: link('combo_3', { windup: 14, lunge: 1, by: 'handR' }),
+    ephraim_knock_5: link('combo_3', { windup: 32, radius: 0.9, lunge: 1, by: 'handR' }), // (2026-12-25, the rebalance: windup 14, paced to 26, to 32; radius 0.8 to 0.9, the hand spread)
     ephraim_drawn: own('vortex', { windup: 28, active: 48, pull: { speed: 2.4, range: 10 }, follow: 'ephraim_drawn_out', by: 'handR' }, 'The soul is drawn out of the body toward him. Run out of the pull, then roll as it breaks.'), // "certain motions of her right hand"
     ephraim_drawn_out: link('vortex_burst', { windup: 10, radius: 3.4, by: 'chest' }), // "through the whole body there passed a shivering motion"
   },

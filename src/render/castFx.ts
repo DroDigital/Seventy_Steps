@@ -14,6 +14,7 @@ import { moveDef } from '../systems/actions';
 import { isAbsent, type Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
 import { beamLine, blowOrigin } from '../systems/strikes';
+import { shownFrame } from '../systems/heldBlows';
 import { attackLook, beamLook } from './attackLook';
 import { flashLight } from './flashLights';
 import { horrorOf } from './fromBody';
@@ -294,7 +295,7 @@ export function createCastFx(g: Game, fx: Particles, points: BodyPoints, forms: 
         const def = moveDef(a);
         if (!def || !a.move || !own(id) || isAbsent(g, id) || c.dead.has(id)) continue;
         const p = c.transform.get(id)?.pos;
-        if (p && near(p)) casting(id, a.move, def, a.frame + alpha, time);
+        if (p && near(p)) casting(id, a.move, def, shownFrame(a, alpha), time);
       }
     },
   };
