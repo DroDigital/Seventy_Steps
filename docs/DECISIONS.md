@@ -7506,5 +7506,7 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
 - **A secret on a cliff keeps fifteen metres from a barrow's hill, and off the roads and the lanes to the bosses' courts** (`poiSpots.ts`), and may stand past its
   realm's border where the coast goes on to its sea-cliffs, as the strands' secrets do: the Strange High House had stood with a barrow between it and its drop.
   It is on the brow over the sea now, its back to the fall.
+  Its floor lies partly on the coast's chunks, which set the cells under it apart and never drew them (339 m² of nothing, found in review): `terrainJob` lays a floor
+  there as it lays the sand, and `tests/laidGround.test.ts` holds every floor on the map to leaving no hole.
 - The phenomena's sparks are half a metre at most, not as large as the picture let them be.
 - `BY_DESIGN` in `tests/assetAudit.test.ts` has a line for each new thing that is thin, loose or half in the earth on purpose, with its reason.

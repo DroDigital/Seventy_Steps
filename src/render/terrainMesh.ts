@@ -252,6 +252,10 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
   if (past) {
     const sandOf = (r: RegionDef): TextureKind => strandFace(r.id, coastOf(r.id).beach);
     part(parts[0]!, splat, edge, () => laidMaterial({ texture, patch, over: sandOf(region), beside: blended ? { texture: face(first), over: sandOf(first), patch: patchOf(first) } : undefined, patches: -1 }));
+    for (const f of works) { // (2026-12-25: a floor on the brow of a cliff, laid over the coast's ground as the sand is)
+      const lain = laidFace(f.a.spec.texture as TextureKind);
+      part(f.index, f.splat, edge, () => laidMaterial({ texture, patch, over: lain, beside: blended ? { texture: face(first), over: lain, patch: patchOf(first) } : undefined, patches: -1 }));
+    }
     if (cliffs.length) {
       yield;
       const corner = (i: number, j: number): readonly [number, number, number] => [nor[(j * (n + 1) + i) * 3]!, nor[(j * (n + 1) + i) * 3 + 1]!, nor[(j * (n + 1) + i) * 3 + 2]!];
