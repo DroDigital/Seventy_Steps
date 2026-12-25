@@ -1,8 +1,8 @@
 /**
  * The map's names, set without overlapping (playtest round 12: sign names lay over the people's).
- * Each name tries the right of its mark, then the left, above and below (drawn in from the chart's edge); one that finds no free
- * spot is left out, so the names asked for first (the Elder Signs') show before the others. A region's has its whole land to stand
- * in: it goes to the free spot nearest to the middle of its upper edge.
+ * Each name tries the right of its mark, then the left, above and below (drawn in from the chart's edge), and above and below but off
+ * to one side or a little further away; one that finds no free spot is left out, so the names asked for first (the Elder Signs') show
+ * before the others. A region's has its whole land to stand in: it goes to the free spot nearest to the middle of its upper edge.
  * Marks are kept clear as well, and no mark's name is cut by the chart's edge.
  */
 
@@ -59,7 +59,11 @@ export function drawLabels(ctx: CanvasRenderingContext2D, labels: readonly MapLa
     const [w, h] = [ctx.measureText(l.text).width - spread, l.size];
     const [air, over] = l.land ? [h, h * 0.3] : [0, 0]; // kept about a region's name, at its sides (or it reads as one line with the name beside it) and over and under it
     const free = (x: number, y: number): boolean => clear({ x0: x - air, y0: y - over, x1: x + w + air, y1: y + h + over }, taken);
-    const beside: readonly [number, number][] = [[l.x + l.gap, l.y - h / 2], [l.x - l.gap - w, l.y - h / 2], [inward(l.x, w), l.y - l.gap - h], [inward(l.x, w), l.y + l.gap]];
+    const along = [inward(l.x, w), l.x - w * 0.3, l.x - w * 0.7, l.x - l.gap / 2, l.x + l.gap / 2 - w]; // over or under its mark: in the middle, then further and further to the right and to the left
+    const beside: readonly [number, number][] = [
+      [l.x + l.gap, l.y - h / 2], [l.x - l.gap - w, l.y - h / 2],
+      ...[l.gap, l.gap + h * 0.4, l.gap + h * 0.8].flatMap((off) => along.flatMap((x): [number, number][] => [[x, l.y - off - h], [x, l.y + off]])),
+    ];
     const spot = l.land ? inLand(l, l.land, w, h, free) : beside.find(([x, y]) => x >= 4 && x + w <= wide - 4 && free(x, y)); // (a name the chart's edge would cut is left out; a region's goes off the chart with its land)
     if (!spot) continue;
     const [x, y] = spot;

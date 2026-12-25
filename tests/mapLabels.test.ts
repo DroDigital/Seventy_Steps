@@ -28,6 +28,16 @@ describe('map names (playtest round 12)', () => {
     expect(drawn[0].x).toBeLessThan(100); // the right is taken by the next mark: it goes left
   });
 
+  it('a name with all four sides of its mark taken stands over it, off to one side', () => { // (2026-12-25: the Witch House's sign had no name on the map)
+    const { drawn, ctx } = fakeContext();
+    const about = [[120, 100], [80, 100], [72, 87], [72, 113]].map(([x, y]) => ({ x, y, r: 6 })); // right, left, and in the way of its middle above and below
+    drawLabels(ctx, [label('Witch House', 100, 100)], [{ x: 100, y: 100, r: 6 }, ...about]);
+    expect(drawn).toHaveLength(1);
+    expect(drawn[0].y).toBe(82);
+    expect(drawn[0].x).toBeGreaterThan(78); // clear of what is in the way
+    expect(drawn[0].x).toBeLessThanOrEqual(100); // and still over its mark
+  });
+
   it("a region's name moves about in its land, to the free spot nearest to where it is asked for", () => {
     const land = { x0: 0, y0: 0, x1: 300, y1: 120 };
     const region: MapLabel = { ...label('ARKHAM', 150, 8), land };

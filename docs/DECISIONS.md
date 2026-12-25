@@ -7453,9 +7453,10 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
   changing with the mind's state (that body could never be looked at in peace).
 - **Where a body's parts are is told of the picture it is laid for (`render/models/modelViews.ts`).** `capsules` told them as they were one picture before, and by the bones of whichever body was laid last; they are worked out
   after the body's own bones now, and `bones` tells where those are. The lab's overlay of the volumes (`ui/fxVolumes.ts`) is right by it as well; the game itself never read them.
-- **The map's regions have their names again (`ui/mapLabels.ts`).** Seen on a picture of the old map beside the new: a region's name had one place to stand, under the middle of its
-  land's upper edge, and since the names were made larger a mark was nearly always in its way there. It has the whole of its land now, and takes the free spot nearest to that place,
-  after the Elder Signs' names have theirs (those have only the four sides of their mark). It is written in the menus' brass: in the paper's own tone it could hardly be read.
+- **The map's regions have their names again, and so has the Witch House's sign (`ui/mapLabels.ts`).** Seen on a picture of the old map beside the new: a region's name had one place
+  to stand, under the middle of its land's upper edge, and since the names were made larger a mark was nearly always in its way there. It has the whole of its land now, and takes the
+  free spot nearest to that place, after the Elder Signs' names have found theirs. It is written in the menus' brass: in the paper's own tone it could hardly be read. A mark's name had
+  only the mark's four sides, and one sign went nameless for want of two pixels: it may stand over or under its mark off to one side as well, or a little further away.
 - **The pause page shows the Star-Stones again, and its list of what is held is whole or not there.** The page read their number and no longer showed it. They stand beside the rounds
   now, and the Echoes have a line of their own (what they are enough for broke over two). In a window of 560 to 660 pixels' height (a UI scale of 1.1 to 1.25) the weapons and relics at
   its foot were cut off by the window's edge, and only a mouse could scroll to them: such a window has them closer together, and from 610 down they are left out (Arms has them). The
