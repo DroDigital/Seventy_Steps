@@ -7,7 +7,7 @@
  * No states: every one (STATES below). `--world`: the picture behind the menus (a still of tools/scene_shots.mjs); black without one.
  * `--query`: the language, the size of the interface, the typeface (0 to 2), a controller in hand, and `new=1` a journey just begun, its pages all but empty.
  * The page is bundled once (a few seconds; `--url` uses a running dev server instead, `--keep` the last bundle) and served from here.
- * `--check` says of each page what runs over its box or is cut off by what holds it, what is under 13 px and what is hard to read (under 4.5:1, or 3:1 for large words); `--jobs` how many are taken side by side. Needs Playwright with a Chromium (PLAYWRIGHT_MODULE names another path to it).
+ * `--check` says of each page what runs over its box or is cut off by what holds it, what only a mouse can scroll to, what is under 13 px and what is hard to read (under 4.5:1, or 3:1 for large words); `--jobs` how many are taken side by side. Needs Playwright with a Chromium (PLAYWRIGHT_MODULE names another path to it).
  */
 
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
@@ -203,11 +203,14 @@ function overruns() {
     if (over > 3 && holder.scrollTop < 1) return `at its top by ${Math.round(over)}`;
     return under > 3 && !['auto', 'scroll'].includes(getComputedStyle(holder).overflowY) ? `at its foot by ${Math.round(under)}` : '';
   };
+  /** Whether a key or a pad brings what a part hides into sight: the page's own bodies and its leaf are scrolled by them, and a choice in it by being gone to. */
+  const reached = (n) => n.matches(window.lab.bodies) || n === panel.querySelector('[data-reads]') || Boolean(n.querySelector('button:not(:disabled), input'));
   for (const n of panel.querySelectorAll('*')) {
     if (n.closest('svg, canvas') || !n.getClientRects().length) continue;
     const style = getComputedStyle(n);
     const what = `${n.tagName.toLowerCase()}${n.className ? `.${String(n.className).replace(/\s+/g, '.')}` : ''} "${(n.textContent ?? '').trim().slice(0, 40)}"`;
     if (n.scrollWidth > n.clientWidth + 1 && n.clientWidth > 0 && style.display !== 'inline' && !['auto', 'scroll'].includes(style.overflowX) && [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) said.push(`words wider than their box by ${n.scrollWidth - n.clientWidth}: ${what}`);
+    if (['auto', 'scroll'].includes(style.overflowY) && n.scrollHeight > n.clientHeight + 4 && !reached(n)) said.push(`${n.scrollHeight - n.clientHeight} px of it are out of sight, and no key brings them back: ${what}`);
     const [held, mine] = [n.closest('button, label')?.getBoundingClientRect(), n.getBoundingClientRect()];
     if (held && n.textContent.trim() && (mine.left < held.left - 2 || mine.right > held.right + 2) && [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) said.push(`words past the choice they name, by ${Math.round(Math.max(held.left - mine.left, mine.right - held.right))}: ${what}`);
     const cut = cutOff(n);

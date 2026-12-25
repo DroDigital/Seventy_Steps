@@ -80,7 +80,7 @@ export const onPadStart = (fn: () => void): void => void padStart.push(fn);
 export const onPadSelect = (fn: () => void): void => void padSelect.push(fn);
 export { muteMenus, setMenuSound } from './menuSounds';
 
-const BODIES = '.scroll, .pause-rail';
+export const BODIES = '.scroll, .pause-rail';
 /** What scrolls: the body the chosen line is in (a page in columns has more than one), else the page's first, else the whole panel. */
 const scroller = (panel: HTMLElement): HTMLElement => (panel.contains(document.activeElement) ? document.activeElement!.closest<HTMLElement>(BODIES) : null) ?? panel.querySelector<HTMLElement>(BODIES) ?? panel;
 

@@ -2,11 +2,10 @@
  * Paints a view of the map (playtest round 1), for the minimap and the full map alike: the fog,
  * each region's art where it has been seen (its edges soft), the marks upon it (mapMarks.ts gathers them, mapIcons.ts draws each:
  * Elder Signs, gates, dungeon doors with an eye for a horror met within, an eye over each horror's lair, the people, the places
- * found, the Echoes left behind), the names (region, then sign, gate and dungeon, person, place) and the investigator's arrow.
+ * found, the Echoes left behind), the names (sign, then region, gate and dungeon, person, place) and the investigator's arrow.
  * North is up. It hands back the marks it drew, for the screen to pick among (round 60).
  */
 
-import { story } from '../core/i18n';
 import type { RegionDef } from '../data/regions';
 import { EXPLORE } from '../data/tuning';
 import type { Game } from '../systems/components';
@@ -15,7 +14,7 @@ import { regionRect } from '../world/worldMap';
 import { ART_PX, artOf, MARGIN, sheetOf, type Art } from './mapArt';
 import { drawMark } from './mapIcons';
 import { stampMark } from './markSprites';
-import { drawLabels, type MapLabel } from './mapLabels';
+import { drawLabels } from './mapLabels';
 import { falseSign, gatherMarks, type Mark } from './mapMarks';
 import { slip, SLIDE } from './mapWrong';
 import { screenX, screenY, type MapView } from './mapView';
@@ -237,15 +236,7 @@ export function createMapPainter(g: Game): MapPainter {
       const { marks, labels } = gatherMarks(g, view, realm, full, unit, k);
       for (const m of marks) stampMark(ctx, m.kind, m.x, m.y, m.r, m.state);
       for (const m of marks) if (m.badge) stampMark(ctx, 'boss', m.x + m.r * 0.95, m.y - m.r * 0.95, m.r * 0.55, { slain: m.badge === 'slain' }); // a dungeon's horror
-      if (full) {
-        const regionNames: MapLabel[] = [];
-        for (const r of realm) {
-          if (!ow.explored.get(r.id)?.some((v) => v > 0)) continue;
-          const rc = regionRect(r);
-          regionNames.push({ text: story(r.name).toUpperCase(), x: sx((rc.x0 + rc.x1) / 2), y: sy(rc.z1) + 8 * k, size: 14 * k, color: 'rgba(226,216,190,0.66)', gap: 0, centred: true });
-        }
-        drawLabels(ctx, [...regionNames, ...labels], marks.map((m) => ({ x: m.x, y: m.y, r: m.r * 1.2 })), view.title);
-      }
+      if (full) drawLabels(ctx, labels, marks.map((m) => ({ x: m.x, y: m.y, r: m.r * 1.2 })), view.title);
       const tr = g.ecs.c.transform.get(g.player.id)!;
       const [sanity, bucket] = [g.mind.sanity, Math.floor(performance.now() / 1000 / SLIDE)];
       const s2 = slip('you', sanity, bucket);

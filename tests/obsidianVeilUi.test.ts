@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GUN, LEVELS } from '../src/data/tuning';
 import { createWorldGame } from '../src/systems/game';
@@ -64,6 +65,13 @@ describe('Obsidian Veil UI enhancements', () => {
     expect(snap.reagentMax).toBeGreaterThan(0);
     expect(snap.weapon.length).toBeGreaterThan(0);
     expect(snap.revolver.length).toBeGreaterThan(0);
+  });
+
+  it('the pause page shows whatever it reads of the investigator', () => { // (2026-12-25: the Star-Stones were read, and no longer shown)
+    const source = readFileSync('src/ui/pauseLedger.ts', 'utf8');
+    const fields = [...source.match(/export interface PauseLedger \{([^}]*)\}/)![1].matchAll(/^ {2}(\w+):/gm)].map((m) => m[1]);
+    expect(fields).toContain('stones');
+    expect(fields.filter((f) => !new RegExp(`\\bd\\.${f}\\b`).test(source))).toEqual([]);
   });
 
   it('bannerHold scales duration to text length and stays bounded', () => {

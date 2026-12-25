@@ -43,7 +43,7 @@ import { showIntro } from '/src/ui/intro.ts';
 import { showTitle } from '/src/ui/titleScreen.ts';
 import { slotLines } from '/src/ui/titleSlots.ts';
 import { NPCS } from '/src/data/npcs.ts';
-import { menuOpen } from '/src/ui/menuKit.ts';
+import { BODIES, menuOpen } from '/src/ui/menuKit.ts';
 import { paint } from '/src/render/showcase.ts';
 import { person, showpiece, standing } from '/src/render/showpieces.ts';
 import { CURIO_IDS } from '/src/render/curios.ts';
@@ -190,5 +190,5 @@ export async function startLab() {
     card.style.cssText = 'position:fixed;inset:0;margin:auto;height:100%;width:auto;z-index:60;image-rendering:auto';
     document.body.append(card);
   };
-  return { story, t, developer, plate, curios, chart, press, g, shell, sign, pause, dialogue, finds, ending, map, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
+  return { bodies: BODIES, story, t, developer, plate, curios, chart, press, g, shell, sign, pause, dialogue, finds, ending, map, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
 }

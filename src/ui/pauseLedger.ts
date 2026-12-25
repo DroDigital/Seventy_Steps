@@ -8,7 +8,7 @@ import { grouped, story, t } from '../core/i18n';
 import { ACHIEVEMENT_IDS } from '../data/achievements';
 import type { Key } from '../data/lang';
 import { getRegion } from '../data/regions';
-import { RELICS } from '../data/relics';
+import { RELICS, type RelicId } from '../data/relics';
 import { GUN, SANITY, SIM } from '../data/tuning';
 import { WEAPONS, type WeaponId } from '../data/weapons';
 import { hourOf, phaseOf } from '../systems/clock';
@@ -53,7 +53,7 @@ export interface PauseLedger {
   weaponId: WeaponId;
   weapon: string;
   revolver: string;
-  relics: string[];
+  relics: RelicId[];
 }
 
 /** Reads a live snapshot of the investigator's survival & progression state for the pause dossier. */
@@ -67,7 +67,7 @@ export function readPauseLedger(g: Game): PauseLedger {
   const wLvl = g.player.reinforced[wId] ?? 0;
   const weapon = `${story(WEAPONS[wId].name)}${wLvl ? ` +${wLvl}` : ''}`;
   const revolver = `${t('sign.revolver')}${g.player.gun ? ` +${g.player.gun}` : ''}`;
-  const relics = slotsOf(g).filter((r): r is NonNullable<typeof r> => r !== null).map((id) => story(RELICS[id].name));
+  const relics = slotsOf(g).filter((r) => r !== null);
   return {
     place,
     watch,
@@ -116,8 +116,8 @@ export function pauseDossier(stage: HTMLElement, g: Game): HTMLElement[] {
   bar(t('stat.sanity'), `${d.sanity}`, d.sanity / SANITY.max, BAND_COLOURS[d.band], titled(t(`mind.${d.band}` as Key)));
 
   const grid = box(page, 'pause-figures');
-  const figureOf = (sign: SignName, value: string, name: string, lit = false): void => {
-    const cell = box(grid, lit ? 'hot' : '');
+  const figureOf = (sign: SignName, value: string, name: string, kind = ''): void => {
+    const cell = box(grid, kind);
     box(cell, 'mark', SIGNS[sign], 'span');
     el(cell, 'b', value);
     box(cell, 'what', name, 'span');
@@ -125,9 +125,10 @@ export function pauseDossier(stage: HTMLElement, g: Game): HTMLElement[] {
   figureOf('reagent', `${d.reagent} / ${d.reagentMax}`, titled(t('hud.reagent')));
   figureOf('laudanum', String(d.laudanum), t('carry.laudanum'));
   figureOf('rounds', `${d.ammo} / ${GUN.chamber}`, t('carry.spare', { n: d.rounds }));
+  figureOf('stone', String(d.stones), titled(t('sign.stonesLabel').replace(/^[^\p{L}]+/u, '')));
   figureOf('elder', String(d.level), titled(t('sign.level')));
-  figureOf('echo', grouped(d.echoes), d.canLevel ? t('carry.canLevel') : titled(t('sign.echoesLabel')), d.canLevel);
   figureOf('insight', String(d.insight), titled(t('sign.insightLabel')));
+  figureOf('echo', grouped(d.echoes), d.canLevel ? t('carry.canLevel') : titled(t('sign.echoesLabel')), d.canLevel ? 'across hot' : 'across');
 
   const held = box(page, 'pause-held');
   const line = (id: string, name: string): void => {
@@ -137,7 +138,7 @@ export function pauseDossier(stage: HTMLElement, g: Game): HTMLElement[] {
   };
   line(d.weaponId, d.weapon);
   line('gun', d.revolver);
-  for (const id of slotsOf(g)) if (id) line(id, story(RELICS[id].name));
+  for (const id of d.relics) line(id, story(RELICS[id].name));
   return [figure, page];
 }
 
