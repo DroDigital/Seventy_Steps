@@ -7485,6 +7485,8 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
 - A borrowed piece set smaller has its collider made smaller with it (`kit.put`): the flute-player at a third of its size had a wall of air about it.
 - **A scene's models are solid where they stand** (`set.boxed`, `world/props.ts` `worldColliders`). Round 112 kept a model in the open world to one box, which
   put a wall across every arch and three metres of nothing about a dead tree. The older props keep that box; only what a scene stands has the model's own.
+  Two of them shut a door that is drawn open, its lintel joined to the wall under it (the barn at Bishop's, which made a pocket with no way out, and the garden arch):
+  their boxes are read from their faces again (`SCENE_SOLIDS`, `data/sceneKits.ts`), for the scenes alone, and the barn can be gone into.
 - **The moon over a scene is graded as the moon is**, not kept in its own colour as a lamp's light is (`lampMoon`, `render/shaders/common.ts`), and says it is the
   moon's (`lit: 'moon'`): a monument's pieces take its anomaly's hue, and its moon had, so that forty-one of them were lit green, purple or magenta.
 - **A secret on a cliff keeps fifteen metres from a barrow's hill, and off the roads and the lanes to the bosses' courts** (`poiSpots.ts`), and may stand past its

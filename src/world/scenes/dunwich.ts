@@ -73,7 +73,11 @@ export function bishopFarm(k: SceneKit): void {
   k.radius = 16;
   k.paved = 13;
   k.ground = paving('dirt', LOAM, { gain: 1.1, reach: 6 });
-  k.put('wf_barn', -7.4, 1.4, { s: 1.05, face: 0 });
+  k.put('wf_barn', -8.3, 1.5, { s: 1.25, face: 0 });
+  k.put('hay_bale', -11.8, 6, { face: 8 });
+  k.put('hay_bale', -10.4, 6.5, { face: 96, s: 0.9 });
+  k.put('bn_ribcage', -8.2, 0.4, { s: 2.6, face: 70, walk: true });
+  k.put('sc_boards', -6.4, 3.4, { s: 1.4, face: 100, walk: true, tint: RED, keep: 0.6 });
   row([-2.2, -3.6], [-2.2, 6.2], 5, (a, c, i) => k.put('fh_beam_lean', a + (i % 2) * 0.8, c, { face: 160 + i * 14, s: 1.7, tint: RED, keep: 0.6, walk: true }));
   k.chest(-1.3, -0.6);
   k.flask(-0.4, 5.4);

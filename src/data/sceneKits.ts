@@ -3,6 +3,7 @@
  * simulation can give each its collider without a renderer. As data/setKits.ts: `w` and `d` half extents, `h` the height. Data only.
  */
 
+import type { Solid } from './models/index';
 import type { SetKit } from './setKits';
 
 export const SCENE_KITS: Readonly<Record<string, SetKit>> = {
@@ -80,4 +81,28 @@ export const SCENE_KITS: Readonly<Record<string, SetKit>> = {
   sc_runnel: { w: 1.7, d: 0.42, h: 0.26, walk: true },
   sc_boards: { w: 0.9, d: 0.7, h: 0.2, walk: true },
   sc_lightless: { w: 4.2, d: 4.2, h: 23, round: true },
+};
+
+/**
+ * What a baked model is solid in where a scene stands it, read from its faces again: its own boxes shut a door that is drawn open (2026-12-25, the barn at
+ * Bishop's, a room with no way out, and the arch of a garden: the lintel had been joined to the wall under it). In the model's own frame, as `MODEL_INFO`'s are.
+ */
+export const SCENE_SOLIDS: Readonly<Record<string, readonly Solid[]>> = {
+  wf_barn: [
+    [-3.8, 3.7, 1.4, 0.14, 0, 3], // its front, either side of the doorway, and over it
+    [2.5, 3.7, 2.7, 0.14, 0, 3],
+    [-1.3, 3.7, 1.1, 0.14, 1.78, 3],
+    [0, -3.65, 5.2, 0.16, 0, 3],
+    [-4.95, 0, 0.14, 3.7, 0, 3],
+    [4.95, 0, 0.16, 3.7, 0, 3],
+    [0, 0, 5.3, 3.9, 3, 6.05], // the roof
+    [4, -2.95, 1, 0.65, 0, 1.9], // what has come down in its corner
+    [4.3, -1.85, 0.6, 0.45, 0, 1.9],
+    ...[-3.2, 3.2].flatMap((x) => [-1.4, 1.3, 3.1].map((z): Solid => [x, z, 0.16, 0.16, 0, 3])), // the posts of its bays
+  ],
+  tr_arch: [
+    [-1, 0, 0.2, 0.144, 0, 2.4],
+    [1, 0, 0.2, 0.144, 0, 2.4],
+    [0, 0, 0.8, 0.144, 1.8, 2.4],
+  ],
 };
