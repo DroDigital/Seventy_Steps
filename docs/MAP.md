@@ -448,25 +448,24 @@ New work adds its line here, not to CLAUDE.md.
 
 - 2026-12-21, the effects rework planned (`docs/FX_FIDELITY.md`: the phase after the enemy models and their weight pass, before the
   rebalance; blows, warnings and changes of phase drawn from the bodies; its research, rules, pilot and measures).
-- 2026-12-25, the effects rework begun (`docs/FX_FIDELITY.md`; the pilot, Father Dagon). `src/data`: `fxReworked.ts` (the switch:
-  `?fx=old`), `fxMatter.ts` (how that matter stands and moves: every number of it), `warnings.ts` (which
+- 2026-12-25, the effects rework begun (`docs/FX_FIDELITY.md`; the pilot, Father Dagon). `src/data`: `fxMatter.ts` (how that matter stands and moves: every number of it), `warnings.ts` (which
   warnings a blow keeps, told from its own data, and the clock they close on), `bossPhaseFx.ts` (what a change of phase does to the water,
   the air and the light, cue by cue on its clip's marks). `src/render/models`: `modelStrikers.ts` (what of a body strikes in a blow, and
   where a cast leaves it, found from the clip), `bodyPoints.ts` (those points in the world, as the body was last drawn; `posed(id)` in
-  `modelViews.ts`). `src/render`: `fromBody.ts` (is this body drawn from itself?), `bodyFx.ts` (a horror's blows: the sheet behind the hand,
+  `modelViews.ts`). `src/render`: `fromBody.ts` (whose line of `horrorFx.ts` a body goes by, and is it drawn as its model?), `bodyFx.ts` (a horror's blows: the sheet behind the hand,
   the crown where it comes down, the breach, the bow wave, the tide drawn back, the voice), `bossPhaseFx.ts` (its change of phase),
   `bodyTrails.ts` (the sheets a limb draws, one mesh), `fxSheets.ts` (crowns, walls and foam, one instanced mesh), `matterForms.ts` (what
   matter does where a body meets it or lets it go; it was `waterForms.ts`), `keptWarnings.ts` (the warnings that stay, drawn), `shaders/fxMatter.ts` (their light, fog and
   dither). Tests: `bodyFx.test.ts`, `warnings.test.ts`. Tool: `tools/fx_shots.mjs`. The ordinary enemies (the same day): `src/data/foeTrails.ts`
   (what each mark of `foeBlows.ts` is as a track behind the limb, and its numbers), `src/render/foeBody.ts` (their blows: track, mark, what
-  comes down; in `foeStrike.ts`'s place), `render/models/limbMotion.ts` (how fast a limb goes, from picture to picture: theirs and the
+  comes down), `src/render/foeWound.ts` (the mark at a wound), `render/models/limbMotion.ts` (how fast a limb goes, from picture to picture: theirs and the
   horrors'). Test: `foeBody.test.ts` (every blow of every one of them). Every other horror and every projectile (the same day): `src/data/matterKinds.ts`
   (the fourteen matters: colours, how each stands, lies, falls and breaks), `src/render/shaders/matterKinds.ts` (their shapes: `matterWall`, `matterFlat`,
   `matterStrip`), `src/data/horrorFx.ts` (which two each horror's blows are of, and how its limbs draw them), `src/render/fxChips.ts` (pieces with a
   body: lumps, slivers, flakes, drops), `src/render/castFx.ts` (a horror's casts, beams, pulls, clouds and the ground they open), `bossPhaseFx.ts` in both
   folders (every horror's changes of phase, cue by cue). What is thrown: `src/render/sculpt.ts` (solids blended and carved, then meshed), `shotKit.ts` and
   `shotShapes*.ts` (the 64 bodies), `shotBodies.ts` and `shotWorker.ts` (made ahead in a thread of their own, and kept), `shaders/shotMatter.ts` (how they are
-  lit), `shotFx.ts` (their wake, their launch, their landing), `src/data/shotTuning.ts` (what each leaves, and the numbers). Test: `horrorFx.test.ts`; `tests/shotFxHelpers.ts` runs the shots' effects with no pictures. Tools:
+  lit), `shotFx.ts` (their wake, their launch, their landing), `src/data/shotTuning.ts` (what each leaves, and the numbers). Test: `horrorFx.test.ts`; `tests/fxHelpers.ts` runs the shots' and the ordinary creatures' effects with no pictures, `tests/bossFxHelpers.ts` all of a creature's, move by move, beside its own model posed by `tests/modelRig.ts`. Tools:
   `tools/shot_forms.mjs` (every projectile photographed), `tools/fx_page.mjs` (the page both photo tools shoot, and keep). The other moments (the same
   day): `src/data/bodyCues.ts` (what a cue of a body's act can be) and `src/render/bodyCues.ts` (the one player of them: changes of phase, arrivals, falls);
   `bossArrivalFx.ts` and `bossFallFx.ts` in both folders (every horror's arrival and every death's cues, and when they run), `src/data/fallMatter.ts` (which

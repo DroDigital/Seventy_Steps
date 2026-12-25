@@ -5,9 +5,7 @@
  */
 
 import type * as THREE from 'three';
-import { FX } from '../data/fxReworked';
 import type { Game } from '../systems/components';
-import { createAttackFx } from './attackFx';
 import { createAzathothFloor } from './azathothFloor';
 import { createBeams, type Beams } from './beams';
 import { createBlowAir } from './blowAir';
@@ -34,7 +32,6 @@ import type { GroundFx } from './groundFx';
 import { createGroundLie } from './groundLie';
 import { createMatterForms, type MatterForms } from './matterForms';
 import { createMatterFx } from './matterFx';
-import { createMeleeFx } from './meleeFx';
 import { createBodyPoints, type BodyPoints, type Posed } from './models/bodyPoints';
 import type { Particles } from './particles';
 import { createShotFx, eyeOf } from './shotFx';
@@ -67,7 +64,6 @@ export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, 
   const telegraphs = createTelegraphs(g, createDecals(scene, createGroundLie(g)), ground);
   const floor = createAzathothFloor(scene, g);
   const beams = createBeams(scene, g, head, eyes, mouth);
-  const fx = createAttackFx(g, particles, ground, eyes);
   const air = createBlowAir(g, particles); // what comes in to a horror as a blow of its winds up: vapour, lights under the water (2026-12-22, Phase 16d)
   const burnt = createBurntGround(scene, (x, z) => g.world.ground(x, z)); // 2026-12-22: what a fire leaves of the ground it stood on
   const matter = createMatterFx(g, particles, ground, beams, burnt); // round 70: falling stars, lightning, flame and clouds
@@ -80,19 +76,18 @@ export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, 
   const rifts = createRifts(scene, g);
   const surge = createSurgeView(scene, g, particles); // the wall of water of a tidal surge
   const ridge = createRidgeView(scene, g, particles); // the ridge of earth a bhole sends out (2026-12-21, Phase 16b)
-  const melee = createMeleeFx(g, particles, ground);
   const [points, trails, sheets, chips] = [createBodyPoints(posed), createBodyTrails(scene), createFxSheets(scene), createFxChips(scene)];
   const forms = createMatterForms(g, particles, sheets, chips); // 2026-12-25, the effects rework: every matter blows, casts and shots are made of
   const cues = createBodyCues(g, points, trails, forms); // what a horror's body does in an act of its own...
   const change = createBossPhaseFx(g, cues); // ...its change of phase...
   const arrival = createBossArrivalFx(g, cues); // ...its arrival...
   const fall = createBossFallFx(g, cues); // ...and its fall...
-  const bodies = createBodyFx(g, particles, points, trails, forms); // ...the horrors' blows, from their own hands (in `melee`'s place)...
-  const casts = createCastFx(g, particles, points, forms, eyes); // ...what they cast (in `fx`'s)...
+  const bodies = createBodyFx(g, particles, points, trails, forms); // ...the horrors' blows, from their own hands...
+  const casts = createCastFx(g, particles, points, forms, eyes); // ...what they cast...
   const calls = createCallFx(g, points, forms); // ...and what they call up (an ordinary caller's too)...
-  const stances = FX.old ? null : createStanceFx(scene, g, points, chips, forms); // a guard or a stance broken, and the opening to strike in: any creature's
+  const stances = createStanceFx(scene, g, points, chips, forms); // a guard or a stance broken, and the opening to strike in: any creature's
   const shots = createShotFx(g, trails, forms, points); // ...and every shot, a horror's and an ordinary creature's, as it leaves, flies and lands
-  const foes = createFoeFx(g, particles, ground, { mouth, eyes, body: { points, trails, forms } }); // round 90: every creature that is not a horror draws its blow quietly, in a mark of its own
+  const foes = createFoeFx(g, particles, ground, { points, trails, forms }, { mouth, eyes }); // round 90: every creature that is not a horror draws its blow quietly, in a mark of its own
   const fallen = createFoeFallFx(g, points, forms); // ...and comes down dead
   const fog = createFogGates(g, particles);
   const flasks = createFlaskFx(scene, g, particles); // round 29: a flask of lamp oil, in flight and as it breaks
@@ -107,7 +102,6 @@ export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, 
       floor.update(time);
       telegraphs.update(alpha, time);
       beams.update(alpha, time, camera);
-      fx.update(alpha);
       air.update();
       matter.update(alpha, time);
       tentacles.update(time);
@@ -119,7 +113,6 @@ export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, 
       rifts.update(time, camera);
       surge.update(alpha);
       ridge.update(alpha, time);
-      melee.update(alpha);
       change.update(time);
       arrival.update(time);
       fall.update(alpha, time);
@@ -127,7 +120,7 @@ export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, 
       bodies.update(alpha, time);
       casts.update(alpha, time);
       calls.update(time);
-      stances?.update(alpha, time);
+      stances.update(alpha, time);
       shots.update(alpha, time, eyeOf(camera));
       foes.update(alpha, time);
       fallen.update(alpha, time);

@@ -16,7 +16,7 @@ import { creatureOf } from '../systems/creatures';
 import { isPilot } from '../systems/seats';
 import { attackLook } from './attackLook';
 import { flashLight } from './flashLights';
-import { fromBody } from './fromBody';
+import { horrorOf } from './fromBody';
 import { chipBody, type FxChips } from './fxChips';
 import { groundTone, rand, stuffOf, surfaceAt, waterTone, type MatterForms } from './matterForms';
 import type { BodyPoints } from './models/bodyPoints';
@@ -110,7 +110,7 @@ export function createStanceFx(scene: THREE.Scene, g: Game, points: BodyPoints, 
     if (!wound || !p) return;
     if (met) return flies(wound.at, wound.dx, wound.dz, met, M.size, [M.speed * 0.5, M.speed], M.life, 6, 2);
     const height = c.body.get(e.target)?.height ?? 1.8;
-    const horror = !!fromBody(g, e.target);
+    const horror = !!horrorOf(g, e.target);
     const long = Math.min(B.most, B.size[0] + B.size[1] * height);
     flies(wound.at, wound.dx, wound.dz, B.pieces[horror ? 1 : 0], long, B.speed, B.life, B.falls, B.drag);
     const look = attackLook(g, e.target);

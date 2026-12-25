@@ -6,7 +6,6 @@
 
 import type { Entity } from '../core/ecs';
 import { CALL, CALLED, type Way } from '../data/calledTuning';
-import { FX } from '../data/fxReworked';
 import type { Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
 
@@ -37,7 +36,7 @@ export interface ServantRise {
 
 export function createServantRise(g: Game): ServantRise {
   const called = new Map<Entity, number>(); // when each was first drawn: -1, not yet
-  g.events.on('Summoned', ({ entity }) => void (FX.old || called.set(entity, -1)));
+  g.events.on('Summoned', ({ entity }) => void called.set(entity, -1));
   return {
     of(id, time) {
       const from = called.get(id);

@@ -4,14 +4,13 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import type { Entity } from '../src/core/ecs';
 import type { V3 } from '../src/core/geom';
 import { emptyInput } from '../src/core/input';
 import { createRng } from '../src/core/rng';
 import { MARKS, MATTERS, TEMPOS } from '../src/data/foeBlows';
 import { FOE_BODY, foeTrail } from '../src/data/foeTrails';
-import { FX } from '../src/data/fxReworked';
 import { assetAt } from '../src/data/modelAssets';
 import { ENTITIES, variantOf } from '../src/data/registry';
 import type { EntityDef } from '../src/data/schema';
@@ -21,7 +20,6 @@ import type { BodyTrails, TrailRow, TrailTone } from '../src/render/bodyTrails';
 import type { Decals } from '../src/render/decals';
 import { createFoeFx } from '../src/render/foeFx';
 import { createCrowd } from '../src/render/foeCrowd';
-import { quietBody } from '../src/render/fromBody';
 import type { FxChips } from '../src/render/fxChips';
 import type { FxSheets, SheetSpec } from '../src/render/fxSheets';
 import type { GroundFx } from '../src/render/groundFx';
@@ -75,7 +73,7 @@ function rig({ def, variant }: (typeof FOES)[number], more: { crowd?: ReturnType
   const trails: BodyTrails = { lay: (key, row, tone) => void now.rows.push({ ...row, key, tone, frame }), update: () => undefined, count: () => 0 };
   const sheets: FxSheets = { throw: (s) => void now.sheets.push({ ...s, frame }), update: () => undefined };
   const points = createBodyPoints((id) => (id === foe ? posed : undefined));
-  const fx = createFoeFx(g, particles, ground, { rng: createRng(5), body: { points, trails, forms: createMatterForms(g, particles, sheets, chips) }, ...more });
+  const fx = createFoeFx(g, particles, ground, { points, trails, forms: createMatterForms(g, particles, sheets, chips) }, { rng: createRng(5), ...more });
   return {
     g, foe, model,
     /** Runs one blow through, a picture to a step. */
@@ -183,9 +181,7 @@ describe('a track is told from what its blow is struck with', () => {
   });
 });
 
-describe('a crowd of them, and the old drawing', () => {
-  const ghoul = FOES.find((f) => f.def.id === 'ghoul' && !f.variant)!;
-  afterAll(() => void (FX.old = false));
+describe('a crowd of them', () => {
   it('one of the second rank draws one limb, fainter, and one of the rest nothing', () => {
     const feet = FOES.find((f) => f.def.id === 'deep_one' && !f.variant)!;
     const tier = (t: 'full' | 'marks' | 'none') => rig(feet, { crowd: { ...createCrowd(), rank: () => undefined, tierOf: () => t } });
@@ -195,16 +191,6 @@ describe('a crowd of them, and the old drawing', () => {
     expect(limbs(far!)).toBe(1);
     expect(Math.max(...far!.rows.map((r) => r.whole))).toBeLessThanOrEqual(FOE_BODY.far);
     expect(limbs(none!)).toBe(0);
-  });
-  it('is as it was with `?fx=old`, and for a body drawn as its picture', () => {
-    const r = rig(ghoul);
-    expect(quietBody(r.g, r.foe)).toBe(true);
-    FX.old = true;
-    expect(quietBody(r.g, r.foe)).toBe(false);
-    expect(r.strike('ghoul_rake').rows).toHaveLength(0);
-    FX.old = false;
-    r.end();
-    expect(quietBody(r.g, r.foe)).toBe(false);
   });
 });
 
@@ -223,7 +209,7 @@ describe('what they warn of', () => {
   it('is drawn on the ground for a voice, whole before it is given, and for a claw not at all', () => {
     const r = rig(FOES.find((f) => f.def.id === 'ghoul' && !f.variant)!);
     const calls: string[] = [];
-    const decals = new Proxy({}, { get: (_t, k) => (): void => void (['ring', 'disc', 'lane', 'sector', 'swirl'].includes(String(k)) && calls.push(String(k))) }) as unknown as Decals;
+    const decals = new Proxy({}, { get: (_t, k) => (): void => void (['ring', 'disc', 'lane', 'swirl'].includes(String(k)) && calls.push(String(k))) }) as unknown as Decals;
     const signs = createTelegraphs(r.g, decals, { draw: () => undefined } as unknown as GroundFx);
     const act = r.g.ecs.c.actor.get(r.foe)!;
     const at = (move: string, frame: number): string[] => {

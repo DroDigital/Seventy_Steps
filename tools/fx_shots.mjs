@@ -8,7 +8,7 @@
  *   node tools/fx_shots.mjs <out dir> <creature> --phase-change     its change of phase, a picture every 12 frames (--every n)
  *   options: --variant eldritch|boss   --phase 1 (its fight held in its second phase)   --realm dreamlands [--roof] (in that realm's colours)
  *            --flood (its floor under a horror's flood)   --gap 9 (metres to the investigator)   --only play|side
- *            --frames 20,30,40 (these frames of the move instead)   --around -2,2,6 (or these, counted from the first it lands on)   --zoom 1.6 (the pictures' own size, times 400 x 225)   --row 3 (pictures to a row)   --old (the effects as they were, for a horror brought over: data/fxReworked.ts)
+ *            --frames 20,30,40 (these frames of the move instead)   --around -2,2,6 (or these, counted from the first it lands on)   --zoom 1.6 (the pictures' own size, times 400 x 225)   --row 3 (pictures to a row)
  *            --url http://127.0.0.1:5173   --side 24 (metres from it the side view stands)   --turn 0.6 (radians the shoulder view is turned aside; 0.75 for a thing no taller than he is, which stands behind him)   --fov 38 (closer)
  *
  * It writes one <move>.png a blow (the investigator's view above, the side's below) and costs.json: the particles, marks and
@@ -29,7 +29,7 @@ const only = flag('--only', '');
 const realm = flag('--realm', '');
 mkdirSync(out, { recursive: true });
 
-const { page, close } = await openFx(base, creature, { variant, old: args.includes('--old') });
+const { page, close } = await openFx(base, creature, { variant });
 
 const about = await page.evaluate(async ({ creature, realm, roof, flood, phase }) => {
   const g = window.game;

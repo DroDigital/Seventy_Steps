@@ -9,7 +9,7 @@ import { particleMasksGlsl, shapeDefines } from '../src/render/shaders/particleM
 describe('the particle shapes (round 90, the quiet blows)', () => {
   it('keep the index of every shape that existed before, so no recorded spec draws another thing', () => {
     expect(PARTICLE_SHAPES.slice(0, 15)).toEqual(['disc', 'shard', 'streak', 'ring', 'spark', 'wisp', 'rune', 'eye', 'fang', 'bubble', 'bolt', 'feather', 'petal', 'note', 'puff']);
-    expect(PARTICLE_SHAPES.slice(15)).toEqual(['crescent', 'lash', 'cross', 'dash', 'arc', 'mark', 'trace', 'sign']);
+    expect(PARTICLE_SHAPES.slice(15)).toEqual(['crescent', 'lash', 'cross', 'dash', 'arc', 'mark', 'sign']);
   });
 
   it('give every shape its index as a define, and a branch in the mask', () => {
@@ -23,16 +23,22 @@ describe('the particle shapes (round 90, the quiet blows)', () => {
     expect(glsl).toContain('uniform sampler2D uMarks;');
   });
 
-  it("lie the aligned shapes along their flight in the vertex shader: the streak as it always did, the four new ones turned by rot, and by rot alone at rest", () => {
+  it('names no shape in its shaders that there is not', () => {
+    const src = readFileSync('src/render/particles.ts', 'utf8') + particleMasksGlsl(PARTICLE_SHAPES);
+    const named = new Set([...src.matchAll(/\bSH_([A-Z]+)\b/g)].map((m) => m[1]!.toLowerCase()));
+    expect([...named].filter((n) => !(PARTICLE_SHAPES as readonly string[]).includes(n))).toEqual([]);
+  });
+
+  it("lie the aligned shapes along their flight in the vertex shader: the streak as it always did, the three new ones turned by rot, and by rot alone at rest", () => {
     const src = readFileSync('src/render/particles.ts', 'utf8');
     expect(src).toContain('shape == SH_STREAK');
-    expect(src).toMatch(/shape == SH_CRESCENT \|\| shape == SH_LASH \|\| shape == SH_DASH \|\| shape == SH_TRACE/);
+    expect(src).toMatch(/shape == SH_CRESCENT \|\| shape == SH_LASH \|\| shape == SH_DASH/);
     expect(src).toContain('if (dot(aVel, aVel) > 0.0004) angle += atan(vv.y, vv.x + 1e-5);'); // 0.02 m/s
     expect(src).toContain('angle = atan(vv.y, vv.x + 1e-5);\n    len = aShape.z;'); // the streak, untouched
   });
 
   it('name the marks in order and find the centre of a cell', () => {
-    expect(MARK_NAMES).toEqual(['splat', 'smear']);
+    expect(MARK_NAMES).toEqual(['splat']);
     MARK_NAMES.forEach((n, i) => {
       const t = markCell(n);
       expect(t).toBeCloseTo((i + 0.5) / MARK_NAMES.length, 12);
@@ -70,24 +76,6 @@ describe('the mark atlas', () => {
       expect(lit, name).toBeGreaterThanOrEqual(40);
       expect(lit, name).toBeLessThan(cell * cell * 0.8); // a mask, not a block
     });
-  });
-
-  it('lays the directional mask (the smear) along +x', () => {
-    for (const name of ['smear'] as const) {
-      const c = MARK_NAMES.indexOf(name);
-      let [x0, x1, y0, y1]: number[] = [cell, 0, cell, 0];
-      for (let y = 0; y < cell; y++) for (let x = 0; x < cell; x++) if (texel(c, x, y) > 40) [x0, x1, y0, y1] = [Math.min(x0, x), Math.max(x1, x), Math.min(y0, y), Math.max(y1, y)];
-      expect(x1 - x0, name).toBeGreaterThan((y1 - y0) * 1.2);
-    }
-  });
-
-  it('credits every sprite it was made from, by name, with its licence', () => {
-    const credits = readFileSync('src/data/models/CREDITS.md', 'utf8');
-    const part = credits.slice(credits.indexOf('## Particle marks'));
-    expect(part).toContain('smoke_05.png');
-    expect(part).toContain('Kenney');
-    expect(part).toContain('CC0 1.0');
-    expect(readFileSync('tools/marks/bake_marks.py', 'utf8')).toContain("smoke_05");
   });
 
   it('is one shared, hard-edged red texture with no mipmaps', () => {

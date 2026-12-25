@@ -1,18 +1,15 @@
 /**
  * 2026-12-23, the shots that burn (render/shotFire.ts): a thing aflame was a bald ball in a flat disc of glow with one small flame behind it, for its other
  * flames began inside the ball, which hid them. A burning thing is wreathed now: its flames begin on its own faces, ahead of its middle and all about it,
- * and one streams out behind; its glow is its fire's.
+ * and one streams out behind.
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { FIRE_BOOK } from '../src/data/fireIndex';
 import { SHOT_FORMS } from '../src/data/shotForms';
-import { ELEMENTS, trail } from '../src/render/fxKit';
-import type { ParticleSpec } from '../src/render/particles';
 import { flameSeats, fireOf } from '../src/render/shotFire';
 import { shotLook } from '../src/render/shotLook';
 import { SHAPES } from '../src/render/shotShapes';
-import { lookOf } from '../src/render/attackLook';
 
 /** How many times the faces of `g` close about `p` (1 and more: inside), and how far its nearest face is. */
 function within(g: THREE.BufferGeometry, p: THREE.Vector3): { wound: number; off: number } {
@@ -71,15 +68,5 @@ describe('a shot that burns', () => {
     const { form, color } = shotLook('charles_le_sorcier');
     expect(form).toBe('phial');
     expect(fireOf(form, color, true)).toBeNull();
-  });
-
-  it('wears no disc of light: its glow is its fire’s', () => {
-    const look = lookOf('charles_le_sorcier');
-    for (let i = 0; i < 40; i++) {
-      const out: ParticleSpec[] = [];
-      trail({ spawn: (p: ParticleSpec) => void out.push(p) } as never, ELEMENTS.flame, { x: 0, y: 1, z: 0 }, { x: 9, y: 0, z: 0 }, 0.3, look, true);
-      expect(out.length).toBeGreaterThanOrEqual(2); // its embers are shed still
-      for (const p of out) expect(p.shape === 'wisp' && (p.size ?? 0) > 0.6, 'a disc about it').toBe(false);
-    }
   });
 });

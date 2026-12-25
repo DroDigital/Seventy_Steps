@@ -1,7 +1,6 @@
 /**
  * A horror's change of phase, as its own body does it (docs/FX_FIDELITY.md; render only): the cues of data/bossPhaseFx.ts, each let go on
- * the mark of its `phase` clip, or the frame, it belongs to (render/bodyCues.ts), in place of the one burst of light every horror had
- * (render/attackFx.ts, still, for one drawn as its picture).
+ * the mark of its `phase` clip, or the frame, it belongs to (render/bodyCues.ts).
  */
 
 import type { Entity } from '../core/ecs';
@@ -12,7 +11,7 @@ import { creatureOf } from '../systems/creatures';
 import { actBegins } from '../systems/fightPhase';
 import type { Fight } from '../systems/fightTypes';
 import { ActCues, type BodyCues } from './bodyCues';
-import { fromBody } from './fromBody';
+import { hasBody } from './fromBody';
 import { markReader } from './models/modelMarks';
 
 export interface BossPhaseFx {
@@ -40,7 +39,7 @@ export function createBossPhaseFx(g: Game, cues: BodyCues): BossPhaseFx {
     if (!fight || fight.phase === 0 || fight.phasedAt === undefined || fight.frames - fight.phasedAt > ACT) return undefined;
     const owner = creatureOf(g, id)?.id;
     const all = owner && PHASE_FX[owner];
-    if (!owner || !all || !fromBody(g, id)) return undefined;
+    if (!owner || !all || !hasBody(id)) return undefined;
     let change = changes.get(id);
     if (!change || change.phase !== fight.phase) {
       const its = all.filter((q) => (q.into ?? 1) === fight.phase);

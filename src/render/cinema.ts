@@ -30,7 +30,7 @@ import { comesFromBody } from './bossArrivalFx';
 import { burst } from './cinemaBursts';
 import { fogKeeper } from './cinemaFog';
 import { advanceScene, beatsBetween, frameOf, holdOf, keepGrain, sceneLength, shotAt, tremor, type Anchor } from './cinemaPlan';
-import { fromBody } from './fromBody';
+import { hasBody, horrorOf } from './fromBody';
 import { closeHand, noteScene, openHand, raiseHand, resetHand } from './finalePose';
 import type { Particles } from './particles';
 
@@ -151,7 +151,7 @@ export function createCinema(g: Game, ui: CinemaUi, audio: GameAudio, particles:
   /** Whether what a beat would throw about its horror is drawn from the horror's own body instead (docs/FX_FIDELITY.md, "The other moments"). */
   const told = (r: Run, on: Subject): boolean => {
     const id = r.cast.target;
-    return on === 'target' && id !== undefined && (g.ecs.c.actor.get(id)?.move === 'death' ? !!fromBody(g, id) : comesFromBody(g, id));
+    return on === 'target' && id !== undefined && (g.ecs.c.actor.get(id)?.move === 'death' ? hasBody(id) && !!horrorOf(g, id) : comesFromBody(g, id));
   };
 
   const perform = (r: Run, b: Beat): void => {

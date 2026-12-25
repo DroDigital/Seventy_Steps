@@ -1,8 +1,7 @@
 /**
  * An ordinary creature's blow, drawn from its own body (docs/FX_FIDELITY.md; render only; asked for 2026-12-25: "make the rework apply to all
- * enemies instead not only bosses"). It had been laid where the blow's numbers put it, turned about the body's middle, and hung in the air a
- * metre from the claw (render/foeStrike.ts, which still draws a body that is a picture). Here each limb that strikes is followed as it is
- * drawn (models/bodyPoints.ts, models/limbMotion.ts):
+ * enemies instead not only bosses"). Each limb that strikes is followed as it is drawn
+ * (models/bodyPoints.ts, models/limbMotion.ts):
  *   it draws its track, in the grain of what it is (data/foeTrails.ts) and in the creature's own hues, and sheds a little of its matter;
  *   its mark, where that is no stroke, is laid at the limb as the blow closes, along the way it goes;
  *   where it comes down it throws up the ground it meets: a low roll of dust, or a small crown of water; nothing where it meets none.
@@ -14,14 +13,13 @@ import type { V3 } from '../core/geom';
 import type { Entity } from '../core/ecs';
 import { FOE_BODY, foeTrail } from '../data/foeTrails';
 import { FOE_FX } from '../data/fxTuning';
+import type { Mark } from '../data/foeBlows';
 import type { MoveDef } from '../data/moves';
 import { costOf } from './blowKit';
 import { hexRgb } from './blowPen';
 import type { BodyTrails, TrailTone } from './bodyTrails';
 import type { FoeCtx, FoeStyle } from './foeCtx';
-import { isStroke } from './foeStrike';
 import { glow } from './fxKit';
-import { strengthOf } from './meleeFx';
 import type { BodyPoints } from './models/bodyPoints';
 import { moved, type LimbMotion } from './models/limbMotion';
 import { mixRgb } from './palette';
@@ -41,6 +39,9 @@ export interface FoeBody {
 }
 
 interface Blow { move: string; frame: number; limbs: Map<string, LimbMotion>; lead?: string; owed: number; stamped: boolean; ringed: boolean; fell: { x: number; z: number; time: number }[] }
+
+/** The marks that are strokes, laid along the way a blow goes: every other is a thing stamped where it falls. */
+const STROKES: ReadonlySet<Mark> = new Set<Mark>(['rake', 'crescent', 'lash', 'dash']);
 
 const clamp1 = (v: number): number => Math.min(1, Math.max(0, v));
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -116,8 +117,8 @@ export function createFoeBody(c: FoeCtx, { points, trails, forms }: BodyKit): Fo
   function stamp(id: Entity, s: FoeStyle, def: MoveDef, limb: LimbMotion): void {
     const { tip, goes, speed } = limb;
     const h = def.hit!;
-    if (foeTrail(s.blow).glow >= FOE_BODY.lights) glow(tip, h.radius * 0.8 * (0.5 + 0.5 * strengthOf(false, s.radius)), s.look);
-    if (s.blow.mark === 'ripple' || (isStroke(s.blow.mark) && speed >= FOE_BODY.slowMark)) return; // (a ripple lies where it comes down; a stroke is its track)
+    if (foeTrail(s.blow).glow >= FOE_BODY.lights) glow(tip, h.radius * Math.min(FOE_BODY.light.most, FOE_BODY.light.least + FOE_BODY.light.per * s.radius), s.look);
+    if (s.blow.mark === 'ripple' || (STROKES.has(s.blow.mark) && speed >= FOE_BODY.slowMark)) return; // (a ripple lies where it comes down; a stroke is its track)
     const parts = c.ask(id, 'mark', Math.min(S.marks, costOf(s.blow, s.blow.mark)));
     const way = speed > 0.5 ? times(goes, 1 / speed) : { x: 0, y: 0, z: 1 };
     if (parts) kit.mark(s.blow, s.blow.mark, { at: tip, dir: way, rise: way.y, size: s.scale * S.sizeK, parts, who: s.who, floor: g.world.ground(tip.x, tip.z) });

@@ -1,20 +1,16 @@
 /**
- * Combat's particles (render only): blood and ichor where blows land, sparks off a guard or a
- * parry, what the investigator's dodges kick up off the ground, muzzle smoke, the
- * Reagent's green glow, and the dust of the fallen (one drawn from its body raises it as it comes down: render/foeFallFx.ts). A creature winding up a grab (no guard stops it)
- * flares crimson about the head; a hallucination struck comes apart into dark smoke and violet motes
- * (playtest round 7). Driven by game events and the actors' moves.
+ * Combat's particles (render only): blood and ichor where blows land (what flies off a guard: render/stanceFx.ts), what the investigator's dodges kick up off the ground, muzzle smoke, the
+ * Reagent's green glow, and the dust of the fallen (one drawn from its body raises it as it comes down: render/foeFallFx.ts).
+ * A hallucination struck comes apart into dark smoke and violet motes (playtest round 7). Driven by game events and the actors' moves.
  */
 
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
 import { STEPS } from '../data/bodyTuning';
-import { FX } from '../data/fxReworked';
-import { moveDef } from '../systems/actions';
 import type { Game } from '../systems/components';
 import { groundAt } from '../world/groundKind';
 import { tumblePuffs } from './footPuffs';
-import { drawnFromBody } from './fromBody';
+import { hasBody } from './fromBody';
 import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Particles } from './particles';
 import { wetness } from './wetness';
@@ -26,9 +22,7 @@ export interface CombatFx {
 
 const BLOOD: Rgb = scaleRgb(BASE.rust, 0.7);
 const ICHOR: Rgb = mixRgb(BASE.seaGrey, BASE.charcoal, 0.5);
-const SPARK: Rgb = mixRgb(BASE.bone, [1, 0.85, 0.6], 0.5);
 const DUST: Rgb = mixRgb(BASE.bone, BASE.seaGrey, 0.5);
-const DANGER: Rgb = [1, 0.12, 0.08];
 const SMOKE: Rgb = scaleRgb(BASE.charcoal, 0.8);
 
 const rand = (a: number, b: number): number => a + (b - a) * Math.random();
@@ -37,7 +31,6 @@ const rand = (a: number, b: number): number => a + (b - a) * Math.random();
 export function createCombatFx(g: Game, fx: Particles, muzzle: () => V3 | null = () => null): CombatFx {
   const c = g.ecs.c;
   const pos = (id: Entity): V3 | undefined => c.transform.get(id)?.pos;
-  const height = (id: Entity): number => (c.body.get(id)?.aimHeight ?? 1.2) * 0.9;
 
   /** A spray of `n` droplets from `at`, flung along (dx, dz). */
   const spray = (at: V3, dx: number, dz: number, n: number, color: Rgb, speed: number, glow = false): void => {
@@ -66,8 +59,6 @@ export function createCombatFx(g: Game, fx: Particles, muzzle: () => V3 | null =
     const wound = woundPoint(g, e.target, e.attacker, 0.3);
     if (!wound) return;
     const { at, dx, dz } = wound;
-    const guarded = FX.old ? { blocked: 10, guardBreak: 10, parried: 18 }[e.outcome as string] : undefined; // (render/stanceFx.ts: slivers off the edge)
-    if (guarded) spray(at, -dx, -dz, guarded, SPARK, guarded > 10 ? 4 : 2.5, true);
     if (e.outcome !== 'dodged' && e.damage > 0) {
       const flesh = e.target === g.player.id ? BLOOD : ICHOR;
       spray(at, dx, dz, e.outcome === 'riposte' || e.outcome === 'kill' ? 22 : 10, flesh, 2.2);
@@ -98,7 +89,7 @@ export function createCombatFx(g: Game, fx: Particles, muzzle: () => V3 | null =
     }
   });
   g.events.on('Died', ({ entity, at }) => {
-    if (entity !== g.player.id && c.combatant.has(entity) && !drawnFromBody(g, entity)) dust(at, 12, 1.4, 0.5);
+    if (entity !== g.player.id && c.combatant.has(entity) && !hasBody(entity)) dust(at, 12, 1.4, 0.5);
   });
   g.events.on('Vanished', ({ at, struck }) => {
     for (let i = 0; i < (struck ? 34 : 18); i++) {
@@ -113,31 +104,10 @@ export function createCombatFx(g: Game, fx: Particles, muzzle: () => V3 | null =
       });
     }
   });
-  /** A crimson flare about the head of each creature as it begins a grab. */
-  const winding = new Map<Entity, string | null>();
-  const warn = (): void => {
-    for (const [id, a] of c.actor) {
-      if (id === g.player.id) continue;
-      const was = winding.get(id) ?? null;
-      winding.set(id, a.move);
-      if (a.move === was || !moveDef(a)?.hit?.unblockable || drawnFromBody(g, id)) continue; // (its reach is seen: docs/FX_FIDELITY.md)
-      const p = pos(id);
-      if (!p) continue;
-      const y = p.y + height(id) * 1.05;
-      for (let i = 0; i < 14; i++) {
-        const k = rand(0, Math.PI * 2);
-        fx.spawn({ x: p.x, y, z: p.z, vx: Math.cos(k) * rand(0.4, 1.4), vy: rand(-0.3, 0.8), vz: Math.sin(k) * rand(0.4, 1.4), life: rand(0.25, 0.5), size: rand(0.05, 0.1), color: DANGER, glow: true, drag: 2 });
-      }
-      fx.spawn({ x: p.x, y, z: p.z, life: 0.35, size: 0.5, grow: 0.2, color: DANGER, glow: true });
-    }
-    for (const id of winding.keys()) if (!c.actor.has(id)) winding.delete(id);
-  };
-
   let was: string | null = null;
   let landed = false;
   return {
     update() {
-      warn();
       const m = muzzle();
       if (smoke && m) puff(m, smoke);
       if (m || !c.actor.has(g.player.id)) smoke = null;

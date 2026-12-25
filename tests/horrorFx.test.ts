@@ -11,9 +11,8 @@ import { MATTER, type MatterId } from '../src/data/bossDeathMatter';
 import { FALL_FX } from '../src/data/bossFallFx';
 import { PHASE_FX } from '../src/data/bossPhaseFx';
 import { MIDDLE, type BodyCue } from '../src/data/bodyCues';
-import { FX, horrorFx } from '../src/data/fxReworked';
 import { PIECES, SEA } from '../src/data/fallMatter';
-import { HORROR_FX, TRACKS } from '../src/data/horrorFx';
+import { horrorFx, HORROR_FX, TRACKS } from '../src/data/horrorFx';
 import { CHIPS, kindOf, MATTERS, MATTER_SPECS } from '../src/data/matterKinds';
 import { assetAt } from '../src/data/modelAssets';
 import { ENTITIES, getEntity, variantOf } from '../src/data/registry';
@@ -80,12 +79,9 @@ describe('what a horror is made of', () => {
       if (chip) expect(CHIPS, m).toContain(chip);
     }
   });
-  it('is not asked for while the old drawing is', () => {
-    FX.old = true;
-    expect(horrorFx('cthulhu')).toBeUndefined();
-    FX.old = false;
+  it('is no other creature\'s', () => {
     expect(horrorFx('cthulhu')).toBe(HORROR_FX.cthulhu);
-    expect(horrorFx('ghoul')).toBeUndefined();
+    for (const id of ['ghoul', 'toString', undefined]) expect(horrorFx(id)).toBeUndefined();
   });
 });
 

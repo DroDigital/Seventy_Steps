@@ -3,9 +3,9 @@
  * one of twelve elements (the mark its ground carries, `aoeLook`): the sea throws drops and spray,
  * stone shards and dust, fire embers that cool and smoke that climbs, frost splinters and a settling
  * fog, spores and ash drift, ink falls in black beads, stars and eyes flash and shed light. An element
- * is a handful of numbers; the four things done with it (a burst, a bolt's landing, a bolt's trail,
- * a charge gathering) are the same code, so a new horror needs no new effect, only its element and
- * colours. Particles only: the ground's marks are `groundFx`.
+ * is a handful of numbers; the three things done with it (a flash, a burst, a column) are the same code. They are the
+ * storm's, the investigator's rod's, the realms' ways' and what falls on marked ground: a creature's own blows are drawn from its
+ * body, in the matters (render/matterForms.ts) or its quiet marks (render/blowKit.ts). Particles only: the ground's marks are `groundFx`.
  */
 
 import type { V3 } from '../core/geom';
@@ -13,7 +13,7 @@ import type { AoeMotif } from './aoeLook';
 import type { AttackLook } from './attackLook';
 import { FLASH_LIGHTS } from '../data/fxTuning';
 import { flashLight } from './flashLights';
-import { blaze, pillar, splash } from './foeFire';
+import { blaze, pillar } from './foeFire';
 import { groundUnder, signature } from './fxForms';
 import type { Particles, ParticleShape } from './particles';
 import type { Rgb } from './palette';
@@ -71,25 +71,25 @@ export function glow(at: V3, radius: number, look: AttackLook, lift = 0.4): void
   flashLight({ x: at.x, y: at.y + lift + 0.3, z: at.z }, whiteOf(look.core), Math.min(b.most, b.strength + radius * b.per), Math.min(b.rangeMost, b.range + radius * b.rangePer), b.seconds);
 }
 
-/** A flash at the heart of a blow: a blaze that is gone in a few frames, and the ring of light it opens; `lit` (round 87): whether it also lights the world about it, as a foe's blows do (render/attackFx.ts) and the investigator's, an ally's do not. */
-export function flash(fx: Particles, e: Element, at: V3, radius: number, look: AttackLook, lift = 0.4, lit = true): void {
+/** A flash at the heart of a blow: a blaze that is gone in a few frames, the ring of light it opens, and its light on what is about it. */
+export function flash(fx: Particles, e: Element, at: V3, radius: number, look: AttackLook, lift = 0.4): void {
   const y = at.y + lift;
-  if (lit) glow(at, radius, look, lift); // and it lights what is about it (round 83)
+  glow(at, radius, look, lift); // and it lights what is about it (round 83)
   fx.spawn({ x: at.x, y, z: at.z, life: 0.18, size: Math.min(7, radius * 0.9 + 0.4), grow: 1.5, color: look.core, colorEnd: look.line, glow: true, hold: 0.35, shape: 'wisp' });
   if (!e.burns) fx.spawn({ x: at.x, y, z: at.z, life: 0.24, size: Math.min(9, radius * 1.5 + 0.5), grow: 0.5, color: look.core, glow: true, hold: 0.2, shape: 'spark', rot: rand(0, tau), spin: rand(-2, 2) });
   if (e.halo) fx.spawn({ x: at.x, y, z: at.z, life: 0.45, size: Math.min(5, radius * 0.7 + 0.3), grow: 4, color: look.line, glow: true, shape: 'ring', thick: 0.12, alpha: 0.9 });
   signature(fx, look, 'flash', { x: at.x, y, z: at.z }, radius);
 }
 
-/** A burst of the element's matter flung out of `at`, from a few metres' radius to a colossus's; `dull`, it opens without a flash (stone that breaks). */
-export function burst(fx: Particles, e: Element, at: V3, radius: number, look: AttackLook, strength = 1, lit = true, dull = false): void {
+/** A burst of the element's matter flung out of `at`, from a few metres' radius to a colossus's. */
+export function burst(fx: Particles, e: Element, at: V3, radius: number, look: AttackLook, strength = 1): void {
   const power = strength * look.punch;
   const c = colorOf(e, look);
   const end = endOf(e, look, c);
   const size = chunkSize(radius);
   const rest = groundUnder(fx, at) + 0.02; // what falls lies on the ground under it
-  if (!dull) flash(fx, e, at, radius * 0.5, look, 0.4, lit);
-  if (e.burns && !dull) blaze(at, radius, look.line, strength);
+  flash(fx, e, at, radius * 0.5, look);
+  if (e.burns) blaze(at, radius, look.line, strength);
   const crown = Math.round((8 + radius * 3.5) * power);
   for (let i = 0; i < crown; i++) {
     const a = (i / crown) * tau + rand(-0.2, 0.2);
@@ -126,52 +126,6 @@ export function burst(fx: Particles, e: Element, at: V3, radius: number, look: A
     }
   }
   signature(fx, look, 'burst', at, radius);
-}
-
-/** A bolt landing at `at` travelling `dir` (a unit vector in the ground plane): a spray thrown back, a stain, a flash. */
-export function impact(fx: Particles, e: Element, at: V3, dir: { x: number; z: number }, size: number, look: AttackLook, lit = true): void {
-  const c = colorOf(e, look);
-  const end = endOf(e, look, c);
-  flash(fx, e, at, size * 1.2, look, 0.3, lit);
-  if (e.burns) splash(at, dir, size, look.line);
-  const rest = groundUnder(fx, at) + 0.02; // a wound's or a wall's spray falls to the ground under it, not to the height it struck
-  const back = Math.atan2(-dir.z, -dir.x);
-  const n = 8 + Math.round(size * 14);
-  for (let i = 0; i < n; i++) {
-    const a = back + rand(-1.1, 1.1);
-    const s = rand(1.5, 5.5);
-    fx.spawn({ x: at.x, y: at.y + 0.2, z: at.z, vx: Math.cos(a) * s, vz: Math.sin(a) * s, vy: rand(1, 4.5), life: rand(0.35, 0.8), size: rand(0.1, 0.2) + size * 0.25, grow: e.glow ? 0.4 : 1, color: c, colorEnd: end, glow: e.glow, shape: e.chunk, gravity: Math.max(e.gravity, 6), drag: 1.2, spin: rand(-10, 10), rot: rand(0, tau), alpha: 0.95, hold: 0.3, stretch: 0.2, floor: rest });
-  }
-  for (let i = 0; i < 3; i++) fx.spawn({ x: at.x, y: at.y + 0.25, z: at.z, vx: rand(-1, 1), vz: rand(-1, 1), vy: Math.abs(e.mist) * rand(0.6, 1.2) + 0.5, life: rand(0.5, 0.9), size: 0.7 + size, grow: 2.4, color: e.smoke ? look.ember : look.ring, shape: 'wisp', alpha: 0.4, drag: 1.5 });
-  if (e.glint) for (let i = 0; i < 4; i++) fx.spawn({ x: at.x, y: at.y + 0.3, z: at.z, vx: rand(-3, 3), vz: rand(-3, 3), vy: rand(1, 4), life: rand(0.3, 0.7), size: 0.14, color: WHITE, glow: true, shape: e.glint, gravity: 5, spin: 8, hold: 0.4 });
-  signature(fx, look, 'land', at, size, dir);
-}
-
-/** One step of a bolt's trail, from `at` flying at `vel` (m/s): a halo of its light, its matter shed behind, now and then a spark. */
-export function trail(fx: Particles, e: Element, at: V3, vel: V3, radius: number, look: AttackLook, lit: boolean): void {
-  const speed = Math.hypot(vel.x, vel.y, vel.z) || 1;
-  const c = colorOf(e, look);
-  if (!e.burns) fx.spawn({ x: at.x, y: at.y, z: at.z, life: 0.1, size: radius * 4.4, grow: 0.8, color: look.line, glow: true, shape: 'wisp', alpha: 0.85 }); // (2026-12-23: what burns glows by its own flames: shotFire.ts)
-  fx.spawn({ x: at.x, y: at.y, z: at.z, vx: -vel.x * 0.12 + rand(-0.4, 0.4), vy: -vel.y * 0.12 + rand(-0.2, 0.6), vz: -vel.z * 0.12 + rand(-0.4, 0.4), life: rand(0.3, 0.55), size: radius * rand(0.9, 1.5), grow: e.mist < 0 ? 1.4 : 2.2, color: lit ? look.core : c, colorEnd: endOf(e, look, c), shape: e.chunk === 'disc' ? 'disc' : 'wisp', glow: e.glow || lit, alpha: 0.8, drag: 2, gravity: Math.max(0, e.gravity) * 0.2, hold: 0.2 });
-  if (e.burns || Math.random() < 0.55) fx.spawn({ x: at.x, y: at.y, z: at.z, vx: -vel.x * 0.25 + rand(-1.5, 1.5), vy: rand(-0.5, 1.5), vz: -vel.z * 0.25 + rand(-1.5, 1.5), life: rand(0.2, 0.5), size: radius * 0.6 + 0.06, color: WHITE, colorEnd: look.line, glow: true, shape: e.glint ?? 'spark', gravity: 3, spin: 6, hold: 0.3 });
-  if (speed > 6 && Math.random() < 0.5) fx.spawn({ x: at.x, y: at.y, z: at.z, vx: vel.x * 0.1, vy: vel.y * 0.1, vz: vel.z * 0.1, life: 0.14, size: radius * 0.9, color: look.core, glow: true, shape: 'streak', stretch: 0.05, alpha: 0.9 });
-  signature(fx, look, 'trail', at, radius, undefined, vel);
-}
-
-/** The gathering of a caster's wind-up: the element's matter and light drawn in toward `at` from `range` metres, faster as `t` (0..1) nears the end. */
-export function charge(fx: Particles, e: Element, at: V3, range: number, t: number, look: AttackLook): void {
-  const n = 1 + Math.round(t * 2);
-  for (let i = 0; i < n; i++) {
-    const a = rand(0, tau);
-    const r = range * rand(0.7, 1.15);
-    const h = rand(-0.4, 0.9) * range * 0.5;
-    const life = rand(0.28, 0.45);
-    const k = r / life;
-    const spiral = e.chunk === 'streak' && !e.burns ? 3 : 1.2;
-    fx.spawn({ x: at.x + Math.cos(a) * r, y: at.y + h, z: at.z + Math.sin(a) * r, vx: -Math.cos(a) * k - Math.sin(a) * spiral, vy: -h / life, vz: -Math.sin(a) * k + Math.cos(a) * spiral, life, size: 0.1 + range * 0.025, grow: 0.3, color: look.line, colorEnd: look.core, glow: true, shape: i % 3 === 0 ? 'streak' : e.glint ?? 'disc', stretch: 0.05, alpha: 0.9, hold: 0.4 });
-  }
-  if (t > 0.8) fx.spawn({ x: at.x, y: at.y, z: at.z, life: 0.1, size: range * 0.35 + 0.3, grow: 1.4, color: look.core, glow: true, shape: 'wisp', alpha: 0.5 + 0.5 * t });
-  signature(fx, look, 'gather', at, range, undefined, undefined, t);
 }
 
 /** A column of light and matter rising from `at`: a summoning's pillar, an arrival's. */

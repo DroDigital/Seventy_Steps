@@ -13,7 +13,6 @@ import { createInput, emptyInput } from './core/input';
 import { startLoop } from './core/loop';
 import { darkOf, phaseOf } from './systems/clock';
 import { waterAbout } from './render/reflection';
-import { FX } from './data/fxReworked';
 import { brightnessGamma, CLOCK, LIGHT, RENDER, SIM, type DifficultyId } from './data/tuning';
 import type { Variant } from './data/registry';
 import { EDITION } from './data/edition';
@@ -541,7 +540,6 @@ const launch = (opts: StartOptions, shell: Shell): void => void startGame(opts, 
 const params = new URLSearchParams(location.search);
 const variant = params.get('variant');
 readModelSwitch(params, params.has('spawn') || params.has('bestiary')); // the one switch: every creature as its model since 2026-12-24, their sprites with `?models=off` (docs/CREATURE_MODELS.md §7)
-if (params.get('fx') === 'old') FX.old = true; // the horrors' blows as they were drawn before the effects rework, to compare (docs/FX_FIDELITY.md)
 if (params.has('relief')) holdRelief(params.get('relief') !== '0'); // 2026-12-20: the surface relief held one way for the session, over Settings › Display (render/reliefAtlas.ts; docs/SURFACE_MAPS.md)
 if (params.has('mounts')) void startMountGallery().catch(failedStart);
 else if (params.has('look')) startLookTest();

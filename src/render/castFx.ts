@@ -1,9 +1,8 @@
 /**
  * What a horror does that is no blow of its limbs, drawn from its own body and in its own matters (docs/FX_FIDELITY.md, "Every horror";
  * render only; data/horrorFx.ts): what it draws in to the hand, the mouth or the eyes that will loose it; the end of a beam; marked ground
- * that seethes and bursts; the front that runs out from a heel; a vortex; a door it goes by; a look (what it calls up: render/callFx.ts). In place of
- * render/attackFx.ts, which made each of them a star of light and a spray of round specks, and still does for a horror drawn as its picture
- * (render/fromBody.ts). A shot is render/shotFx.ts', a blow and a voice render/bodyFx.ts'.
+ * that seethes and bursts; the front that runs out from a heel; a vortex; a door it goes by; a look (what it calls up: render/callFx.ts).
+ * A shot is render/shotFx.ts', a blow and a voice render/bodyFx.ts'.
  */
 
 import type { V3 } from '../core/geom';
@@ -17,7 +16,7 @@ import { creatureOf } from '../systems/creatures';
 import { beamLine, blowOrigin } from '../systems/strikes';
 import { attackLook, beamLook } from './attackLook';
 import { flashLight } from './flashLights';
-import { fromBody } from './fromBody';
+import { horrorOf } from './fromBody';
 import { gazeAt, landsOf, type PointOf } from './gazes';
 import { groundTone, matterTone, plainTone, rand, spanOf, stuffOf, surfaceAt, waterTone, type MatterForms, type MatterTone, type Stuff } from './matterForms';
 import { CLOUDS, FALLEN, matterLook } from './matterLook';
@@ -46,7 +45,7 @@ const DROPS = { from: 26, high: 5.2, down: 9 } as const; // what falls on its ma
 
 export function createCastFx(g: Game, fx: Particles, points: BodyPoints, forms: MatterForms, eyes: PointOf = () => undefined): CastFx {
   const c = g.ecs.c;
-  const own = (id: Entity): boolean => !!fromBody(g, id);
+  const own = (id: Entity): boolean => !!horrorOf(g, id);
   const whoIs = (id: Entity): string | undefined => creatureOf(g, id)?.id;
   const stuffFor = (id: Entity): Stuff => stuffOf(whoIs(id), attackLook(g, id));
   let clock = 0; // the render second

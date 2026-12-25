@@ -25,7 +25,7 @@ import { bodyFlames, burnBody, quench, type BodyFlame } from './bodyFire';
 import { fallOf } from './bossFallFx';
 import { flashLight } from './flashLights';
 import { blaze } from './foeFire';
-import { drawnFromBody } from './fromBody';
+import { hasBody } from './fromBody';
 import type { FxChips } from './fxChips';
 import type { GroundFx } from './groundFx';
 import { boltPath } from './lightningPath';
@@ -181,7 +181,7 @@ export function createBossDeathFx(g: Game, parts: DeathParts): BossDeathFx {
         const from = c.transform.get(g.player.id)?.pos ?? tr.pos;
         const d = Math.hypot(tr.pos.x - from.x, tr.pos.z - from.z) || 1;
         const at = { x: tr.pos.x + ((tr.pos.x - from.x) / d) * m.away * breadth, y: tr.pos.y + (fig?.bottom ?? 0) + m.lift * height, z: tr.pos.z + ((tr.pos.z - from.z) / d) * m.away * breadth };
-        const body: Body = { at, floor: groundAt(at.x, at.z), height: height * m.sy, breadth: breadth * m.sx, k: Math.min(3, Math.max(0.7, height / 2.2)), right, who: key!.split('#')[0], id, own: drawnFromBody(g, id) };
+        const body: Body = { at, floor: groundAt(at.x, at.z), height: height * m.sy, breadth: breadth * m.sx, k: Math.min(3, Math.max(0.7, height / 2.2)), right, who: key!.split('#')[0], id, own: hasBody(id) };
         death.cues.forEach((cue, i) => {
           if ('burning' in cue) { // (in every picture, also one drawn before the death has gone a frame further: a cue is once, and a stream by the frames gone, but a flame is said for each)
             const share = (t - cue.at) / (cue.until - cue.at);

@@ -11,8 +11,8 @@ const chromium = pw.chromium ?? pw.default.chromium;
 const ARGS = ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])];
 const launch = (more = []) => chromium.launch({ executablePath: process.env.CHROMIUM, args: [...ARGS, ...more] });
 
-/** The arena with `creature` in it, ready and blind; `old`: the effects as they were. */
-export async function openFx(base, creature, { variant = '', old = false, width = 480, height = 270 } = {}) {
+/** The arena with `creature` in it, ready and blind. */
+export async function openFx(base, creature, { variant = '', width = 480, height = 270 } = {}) {
   const kept = process.env.FX_PAGE;
   const browser = kept ? await chromium.connectOverCDP(kept) : await launch();
   let page = kept && browser.contexts()[0]?.pages()[0];
@@ -21,7 +21,7 @@ export async function openFx(base, creature, { variant = '', old = false, width 
   page.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 400)));
   page.on('console', (m) => { if (m.type() === 'error' && m.text().includes('Shader')) console.log(m.text().slice(0, 1400)); });
   const ready = (timeout) => page.waitForFunction(() => window.game && window.camera && window.scene && window.fxlab, null, { timeout });
-  const here = page.url().startsWith(base) && page.url().includes('fx=old') === old && (await page.evaluate(() => !!window.fxlab && !document.querySelector('vite-error-overlay')).catch(() => false));
+  const here = page.url().startsWith(base) && (await page.evaluate(() => !!window.fxlab && !document.querySelector('vite-error-overlay')).catch(() => false));
   const changed = here && await page.evaluate(async ({ creature, variant }) => {
     const g = window.game;
     const c = g.ecs.c;
@@ -41,7 +41,7 @@ export async function openFx(base, creature, { variant = '', old = false, width 
     return false;
   });
   if (!changed) {
-    await page.goto(`${base}/?spawn=${creature}${variant ? `&variant=${variant}` : ''}&debug${old ? '&fx=old' : ''}`);
+    await page.goto(`${base}/?spawn=${creature}${variant ? `&variant=${variant}` : ''}&debug`);
     await ready(240000);
     await page.waitForTimeout(1500);
   }

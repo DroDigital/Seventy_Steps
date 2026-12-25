@@ -83,7 +83,7 @@ describe('every mark draws its own shapes, in the blow\'s three hues (round 90)'
       expect(decals, mark).toHaveLength(0);
       expect(out.every((p) => p.glow), `${mark} is a light`).toBe(true);
     }
-    if (mark === 'splat') expect(out[0]!.thick).toBeCloseTo(markCell('splat'), 5); // the blot, one of the atlas's two masks
+    if (mark === 'splat') expect(out[0]!.thick).toBeCloseTo(markCell('splat'), 5); // the blot, the atlas's mask
     if (mark === 'swirl') expect(out[0]!.thick).toBeGreaterThan(0.05); // an open ring has a thickness
   });
 
@@ -320,14 +320,5 @@ describe('the specks of matter fall, rise or hang as what they are (round 90)', 
     expect(out[1]!.shape).toBe('disc');
     expect(out.every((p) => p.glow)).toBe(true);
     expect(out[2]!.vy!).toBeGreaterThan(0);
-  });
-
-  it('a faint smear lies along its own flight', () => {
-    const { out, kit } = rig();
-    kit.trace(blow('crescent'), at, { x: -1, y: 0, z: 0 }, 0.3, 0.28, 0.4);
-    valid(out, 'trace');
-    expect(out[0]).toMatchObject({ shape: 'trace', glow: true, alpha: 0.4 });
-    expect(out[0]!.thick).toBeCloseTo(markCell('smear'), 5);
-    expect(Number.isFinite(luma(out[0]!.color))).toBe(true);
   });
 });

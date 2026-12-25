@@ -7566,3 +7566,20 @@ Asked for: "review the next phase, make it better, and start it." The plan had o
   clock, not the picture's; and a change of phase hears the marks of its own clip only (a mark now says which clip it is of), for a blow after it may make the same sound.
 - **The dust of an ordinary fall was then measured on all 43** (their models run through their deaths): 36 raise it, some twice, on their knees and as the rest follows. The other seven are two
   swarms, two that crawl, the bog's wraith, which fades, and two with a death of their own.
+
+## 2026-12-25: The effects rework: the old drawings out (docs/FX_FIDELITY.md, step 5)
+
+Asked for: "Approved the looks, continue removing the old effects from the code, then continue with the rebalance."
+
+- **The author approved every look of the rework**, so `?fx=old` and everything only it, or a body drawn as its picture, reached is out: `attackFx.ts`, `meleeFx.ts`,
+  `fxReworked.ts`, the arcs, discs, lanes and glints of `telegraphs.ts`, the guard's round sparks, the grab's crimson flare and its `danger` alert (the recipe too), the
+  round particles of bolts, summonings, arrivals and falls, the kit's `impact`, `trail` and `charge`, the decals' `sector`, the ground's `slash`.
+- **With `?models=off`** (a tool's switch, not a setting) a creature drawn as its picture has no effects of its blows but its casts and the wounds it leaves: they are drawn from a body.
+- **A wave's grit** was in the horrors' old file though ordinary creatures' waves threw it: it is `foeCast.ts`' `fronts` now, and the same to look at.
+- **The atlas keeps one mark**, the blot. The smear and the shape that drew it (`trace`) were the lunge's faint track; the limb draws its own now. With it went the one thing in the
+  game taken from Kenney's Particle Pack, so its credit is gone too.
+- **The test that fires every creature's moves runs the real effects now** (`tests/bossFxHelpers.ts`): `createBossFx` beside the simulation, on each creature's own posed model. Before, it
+  ran stand-ins of files that no longer drew anything. It holds that no blow of an enemy goes by with nothing drawn, for all 101 creatures; the allies' draw nothing, as before.
+- **The caps on particles and decals it held are gone** (2026-12-12: no budgets). Measured instead: the most alive at once in any move is 1,270 (Azathoth), the most of an
+  ordinary creature's 150.
+- **For the rebalance**: no number of the simulation moved.

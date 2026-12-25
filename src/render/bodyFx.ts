@@ -1,7 +1,6 @@
 /**
- * A horror's blows, drawn from its own body (docs/FX_FIDELITY.md; render only). In place of render/meleeFx.ts for every horror drawn as its
- * model (render/fromBody.ts): there the effect stood at the blow's own sphere, which for a body eleven metres tall lay metres from the hand
- * that struck, and the hand itself left nothing. Here each limb the blow is struck with is followed as it is drawn (models/bodyPoints.ts),
+ * A horror's blows, drawn from its own body (docs/FX_FIDELITY.md; render only). Each limb the blow is struck
+ * with is followed as it is drawn (models/bodyPoints.ts), for the blow's own sphere lies metres from the hand of a body eleven metres tall,
  * and what it throws is what the horror is made of (data/horrorFx.ts) and what it stands on:
  *   it draws its matter through the air behind it (render/bodyTrails.ts), and lifts a curtain off the flood, or dust, where it goes low;
  *   where it comes down, there and then, the water or the ground stands up about it (render/matterForms.ts);
@@ -22,7 +21,7 @@ import { LANDS } from './audio/impact';
 import { attackLook } from './attackLook';
 import type { BodyTrails, TrailTone } from './bodyTrails';
 import { flashLight } from './flashLights';
-import { fromBody } from './fromBody';
+import { horrorOf } from './fromBody';
 import { groundTone, matterTone, rand, spanOf, stuffOf, surfaceAt, waterTone, type MatterForms, type MatterTone, type Stuff } from './matterForms';
 import { landReader } from './models/modelMarks';
 import type { BodyPoints } from './models/bodyPoints';
@@ -277,7 +276,7 @@ export function createBodyFx(g: Game, fx: Particles, points: BodyPoints, trails:
   }
 
   g.events.on('Hit', (e) => { // the hand goes through whoever it meets, and what is on it with it
-    if (e.lingering || !fromBody(g, e.attacker) || !LANDS.includes(e.outcome)) return;
+    if (e.lingering || !horrorOf(g, e.attacker) || !LANDS.includes(e.outcome)) return;
     const wound = woundPoint(g, e.target, e.attacker, 0.25);
     if (!wound) return;
     const stuff = stuffFor(e.attacker);
@@ -293,12 +292,12 @@ export function createBodyFx(g: Game, fx: Particles, points: BodyPoints, trails:
     update(alpha, time) {
       const me = c.transform.get(g.player.id)?.pos;
       const near = (p: V3): boolean => !me || Math.hypot(p.x - me.x, p.z - me.z) < FAR;
-      for (const l of landed(time)) if (fromBody(g, l.id) && near(l)) comesDown(l.x, l.z, l.height, Math.min(1, l.hard * 1.6), stuffFor(l.id), time); // its weight come down, in any clip (the shake and the grass are render/landings.ts')
+      for (const l of landed(time)) if (horrorOf(g, l.id) && near(l)) comesDown(l.x, l.z, l.height, Math.min(1, l.hard * 1.6), stuffFor(l.id), time); // its weight come down, in any clip (the shake and the grass are render/landings.ts')
       for (const id of blows.keys()) if (!c.actor.get(id)?.move) blows.delete(id);
       for (const [id, a] of c.actor) {
         const def = moveDef(a);
         const tr = c.transform.get(id);
-        const of = def && fromBody(g, id);
+        const of = def && horrorOf(g, id);
         if (!of || !a.move || !tr || id === g.player.id || isAbsent(g, id) || c.dead.has(id) || !near(tr.pos)) continue;
         const frame = Math.min(def.frames, a.frame + alpha);
         let blow = blows.get(id);

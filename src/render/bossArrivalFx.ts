@@ -12,7 +12,7 @@ import type { Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
 import { arrivalSeconds } from './bossArrival';
 import { ActCues, type BodyCues } from './bodyCues';
-import { fromBody } from './fromBody';
+import { hasBody, horrorOf } from './fromBody';
 import { markReader } from './models/modelMarks';
 
 export interface BossArrivalFx {
@@ -24,7 +24,7 @@ const LASTS = 9; // seconds after which an arrival is over: the longest clip is 
 const SCENE = 0.5; // seconds a scene may take to bid it come: later there is none
 
 /** Whether what comes about horror `id` as it arrives is drawn from its body, and its scene's own specks are not (render/cinemaBursts.ts). */
-export const comesFromBody = (g: Game, id: Entity): boolean => !!fromBody(g, id) && Object.hasOwn(ARRIVAL_FX, creatureOf(g, id)?.id ?? '');
+export const comesFromBody = (g: Game, id: Entity): boolean => hasBody(id) && Object.hasOwn(ARRIVAL_FX, creatureOf(g, id)?.id ?? '');
 
 export function createBossArrivalFx(g: Game, cues: BodyCues): BossArrivalFx {
   const marked = markReader();
@@ -63,7 +63,7 @@ export function createBossArrivalFx(g: Game, cues: BodyCues): BossArrivalFx {
       }
       for (const [id, at] of live) {
         if (time - at.from > LASTS || (at.scene && !g.cutscene) || !g.ecs.c.model.has(id)) live.delete(id); // (a scene passed over takes the rest of it with it)
-        else if (fromBody(g, id)) at.act.at((time - at.from) * HZ);
+        else if (hasBody(id) && horrorOf(g, id)) at.act.at((time - at.from) * HZ);
       }
     },
   };

@@ -1,22 +1,16 @@
 /**
- * Whether a creature's blows are drawn from its own body (docs/FX_FIDELITY.md): it is drawn as its model now, for a picture has no hand to
- * follow, and it is a horror (data/horrorFx.ts; render/bodyFx.ts and render/castFx.ts draw it) or one of all the others (`quietBody`;
- * render/foeBody.ts). `?fx=old` draws every one of them as before.
+ * What a creature's effects are drawn from (docs/FX_FIDELITY.md): what it is, a horror (data/horrorFx.ts; render/bodyFx.ts and
+ * render/castFx.ts draw it) or one of all the others (render/attackLook.ts `isQuiet`; render/foeFx.ts), and whether there is a body to follow.
  */
 
 import type { Entity } from '../core/ecs';
-import { FX, horrorFx } from '../data/fxReworked';
-import type { HorrorFx } from '../data/horrorFx';
+import { horrorFx, type HorrorFx } from '../data/horrorFx';
 import type { Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
-import { isQuiet } from './attackLook';
 import { MODEL_STEPS } from './models/modelSteps';
 
-/** What the blows of a horror drawn as its model are made of. */
-export const fromBody = (g: Game, id: Entity): HorrorFx | undefined => (MODEL_STEPS.own.has(id) ? horrorFx(creatureOf(g, id)?.id) : undefined);
+/** What the effects of horror `id` are made of: undefined for any other creature. */
+export const horrorOf = (g: Game, id: Entity): HorrorFx | undefined => horrorFx(creatureOf(g, id)?.id);
 
-/** A creature that is not one of the horrors. */
-export const quietBody = (g: Game, id: Entity): boolean => !FX.old && MODEL_STEPS.own.has(id) && isQuiet(g, id);
-
-/** Either. */
-export const drawnFromBody = (g: Game, id: Entity): boolean => quietBody(g, id) || fromBody(g, id) !== undefined;
+/** Whether creature `id` is drawn as its model now. A picture (`?models=off`, or a model that is not there yet) has no hand to follow. */
+export const hasBody = (id: Entity): boolean => MODEL_STEPS.own.has(id);

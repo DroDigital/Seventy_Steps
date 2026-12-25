@@ -1,7 +1,7 @@
 /**
  * What calls up another, drawn from the caller to the place the servant comes to (docs/FX_FIDELITY.md, "The other moments"; render only;
  * data/calledTuning.ts): the ground breaks in a line from under the hand that calls to where it opens, and what it is made of runs off the
- * servant as it comes up out of it (render/servantRise.ts moves the servant). In place of the ring of flame that it was found standing in.
+ * servant as it comes up out of it (render/servantRise.ts moves the servant).
  * A horror's call is loud and in its own matters; any other's is of the ground alone.
  */
 
@@ -11,7 +11,7 @@ import { CALL, CALLED, type Way } from '../data/calledTuning';
 import type { Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
 import { attackLook } from './attackLook';
-import { drawnFromBody, fromBody } from './fromBody';
+import { horrorOf } from './fromBody';
 import { groundTone, matterTone, rand, stuffOf, surfaceAt, waterTone, type MatterForms, type MatterTone, type Stuff } from './matterForms';
 import type { BodyPoints } from './models/bodyPoints';
 import { comingSeconds, wayOf } from './servantRise';
@@ -37,8 +37,8 @@ export function createCallFx(g: Game, points: BodyPoints, forms: MatterForms): C
 
   g.events.on('Summoned', ({ entity, by }) => {
     const [to, him, me] = [c.transform.get(entity)?.pos, c.transform.get(by)?.pos, c.transform.get(g.player.id)?.pos];
-    if (!to || !him || !drawnFromBody(g, by) || (me && Math.hypot(to.x - me.x, to.z - me.z) > FAR)) return;
-    const [who, look, loud] = [creatureOf(g, entity)?.id, attackLook(g, by), !!fromBody(g, by)];
+    if (!to || !him || !creatureOf(g, by) || (me && Math.hypot(to.x - me.x, to.z - me.z) > FAR)) return;
+    const [who, look, loud] = [creatureOf(g, entity)?.id, attackLook(g, by), !!horrorOf(g, by)];
     const own = CALLED[who ?? '']?.of?.map((m) => matterTone(m, look.line));
     const move = c.actor.get(by)?.move;
     const { radius, height } = c.body.get(entity) ?? { radius: 0.5, height: 1.8 };

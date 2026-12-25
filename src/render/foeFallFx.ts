@@ -7,10 +7,9 @@
 import type { Entity } from '../core/ecs';
 import { FALLEN } from '../data/fxMatter';
 import type { Game } from '../systems/components';
-import { attackLook } from './attackLook';
+import { attackLook, isQuiet } from './attackLook';
 import { fallOf } from './bossFallFx';
 import { DeathClock } from './deathClock';
-import { quietBody } from './fromBody';
 import { matterTone, type MatterForms } from './matterForms';
 import type { BodyPoints } from './models/bodyPoints';
 
@@ -62,7 +61,7 @@ export function createFoeFallFx(g: Game, points: BodyPoints, forms: MatterForms)
       const me = c.transform.get(g.player.id)?.pos;
       for (const [id, a] of c.actor) {
         const p = c.transform.get(id)?.pos;
-        if (a.move !== 'death' || !p || !quietBody(g, id) || fallOf(g, id) || (me && Math.hypot(p.x - me.x, p.z - me.z) > FAR)) {
+        if (a.move !== 'death' || !p || !isQuiet(g, id) || fallOf(g, id) || (me && Math.hypot(p.x - me.x, p.z - me.z) > FAR)) {
           falls.delete(id);
           continue;
         }

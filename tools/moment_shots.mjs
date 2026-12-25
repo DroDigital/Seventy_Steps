@@ -5,7 +5,7 @@
  *
  *   node tools/moment_shots.mjs <out dir> [options] arrive|fall|break|open|call:<creature>[:variant] ...
  *   options: --count 9 (pictures of a scene)   --row 3   --at 2,8,20,40 (the frames of a break, an opening or a call instead)   --zoom 1.2 (times 400 x 225)
- *            --phase 1 (its fight in its second phase)   --gap 4 (metres to the investigator)   --turn 0.5 (radians the shoulder view is turned aside)   --old (the effects as they were)
+ *            --phase 1 (its fight in its second phase)   --gap 4 (metres to the investigator)   --turn 0.5 (radians the shoulder view is turned aside)
  *            --from 2 --to 5 (seconds of the scene to take the pictures of)   --url http://127.0.0.1:5173
  */
 
@@ -21,8 +21,7 @@ const [count, row, zoom] = [Number(flag('--count', '9')), Number(flag('--row', '
 const [from, till, phase, gap, turn] = [flag('--from', ''), flag('--to', ''), Number(flag('--phase', '0')), flag('--gap', ''), flag('--turn', '')];
 const at = flag('--at', '');
 const base = flag('--url', 'http://127.0.0.1:5173');
-const old = args.includes('--old');
-const [out, ...wanted] = args.filter((a) => a !== '--old');
+const [out, ...wanted] = args;
 const WHAT = ['arrive', 'fall', 'break', 'open', 'call'];
 if (!out || !wanted.length || wanted.some((w) => !WHAT.includes(w.split(':')[0]))) throw new Error('usage: moment_shots.mjs <out dir> [options] arrive|fall|break|open|call:<creature>[:variant] ...');
 mkdirSync(out, { recursive: true });
@@ -179,7 +178,7 @@ const FRAMES = { break: [1, 4, 9, 16, 26, 44], open: [1, 5, 12, 30, 60, 90], cal
 for (const w of wanted) {
   const [what, id, variant = ''] = w.split(':');
   const began = Date.now();
-  const { page, close } = await openFx(base, id, { variant, old });
+  const { page, close } = await openFx(base, id, { variant });
   await page.evaluate(() => {
     window.__shoot = async (zoom, label) => {
       await window.__see(1);

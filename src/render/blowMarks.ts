@@ -29,7 +29,7 @@ export interface Blot {
 export type Recipe = (pen: Pen, blow: FoeBlow, b: Blot, n: number, beat: number) => void;
 
 const tau = Math.PI * 2;
-const ALIGNED: ReadonlySet<ParticleShape> = new Set<ParticleShape>(['crescent', 'lash', 'dash', 'trace']);
+const ALIGNED: ReadonlySet<ParticleShape> = new Set<ParticleShape>(['crescent', 'lash', 'dash']);
 
 /** A particle of a mark, in the mark's own frame: `side` metres to the left of its line, `fwd` along it, `up` above its heart. */
 interface Q {

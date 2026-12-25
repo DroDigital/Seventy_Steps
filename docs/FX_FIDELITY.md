@@ -10,7 +10,8 @@ it better, and then start it"), the foundation was built, and the pilot, Father 
 it: "make the rework apply to all enemies instead not only bosses", so every ordinary enemy was brought over, all at once ("The
 ordinary enemies", below). The author then approved the pilot: "dagon is approved go on with all other bosses", and asked for the
 projectiles of ordinary enemies and bosses both. So every horror is brought over ("Every horror"), and everything that is thrown
-("The projectiles"). The author has yet to see these. Until then `?fx=old` draws everything as it was, to compare.
+("The projectiles"), and the moments that are no blow ("The other moments"). The author approved all of it ("Approved the looks"), and the old
+drawings are out of the code. **The phase is done**; the rebalance (docs/REBALANCE.md) follows.
 
 **Why here in the order.** The effects follow the bodies and the frames of their blows, so they are drawn once both are final. The
 rebalance comes after, because a fight is only as fair as its tells are legible, and this phase moves most of them from the ground to
@@ -79,7 +80,7 @@ The first plan was written before the last bodies, the weight pass and the new w
 2. **From the body.** An effect leaves from the part that strikes and follows its real path, read from the body as it is drawn this
    frame (`render/models/bodyPoints.ts`). A swing's track is the sheet its hand draws. A slam's crown stands where each hand meets the
    ground or the water, on the frame it meets it. A cast gathers at its mouth or its hand, and leaves by it. A body drawn as its
-   picture (`?models=off`) falls back on the blow's own sphere.
+   picture (`?models=off`) has no such points, and draws little more than its casts and its wounds.
 3. **A warning only where the body cannot give one.** The author, 2026-12-21: "Not every attack will be preceded by a warning;
    notifications will be reserved exclusively for events that players cannot anticipate or time, such as tentacles emerging from the
    ground or sanity-based attacks, etc." The table is below ("The warnings").
@@ -99,7 +100,7 @@ The first plan was written before the last bodies, the weight pass and the new w
 
 ## The warnings
 
-| Today (`telegraphs.ts`, `combatFx.ts`, `meleeFx.ts`) | In the rework | Why |
+| Before the rework | In it | Why |
 |---|---|---|
 | a swing's arc, a slam's disc, a ring's, a charge's lane | gone | the body shows them |
 | a bolt's or a straight volley's line, a beam's line, a sweeping beam's arc | gone | cast by a body in view: a bolt is seen in flight, a sweep as it sweeps |
@@ -129,11 +130,11 @@ model's clip (docs/CREATURE_MODELS.md §10), never to a warning.
   is in **`data/fxMatter.ts`**, the light and the dither they share in `render/shaders/fxMatter.ts`. All of it thins near the lens, so that a wall of
   water passing over the eye does not white the picture out.
 - **`render/bodyFx.ts`**: a horror's blows from its body: contact found as the hand meets the ground or the water, its crown, its drops
-  and its light; the breach's ring, the charge's bow wave, the voice from the mouth. In place of `meleeFx.ts` for the horrors brought over.
+  and its light; the breach's ring, the charge's bow wave, the voice from the mouth. 
 - **`data/warnings.ts`** and **`render/keptWarnings.ts`**: which warnings a blow keeps, and how they are drawn: on the water where there is any,
   and in a pale line, for a horror's own hue went dark on it.
-- **`data/fxReworked.ts`**: the switch: `?fx=old` draws every blow, cast and shot as it was, to compare. It and the old paths go once the author has
-  judged what is new. `render/fromBody.ts` says whether a body is drawn from itself (its model, not its picture).
+- **`render/fromBody.ts`**: whose line of `data/horrorFx.ts` a body goes by, and whether it is drawn as its model (with `?models=off` only
+  the few effects that need no body are drawn).
 - **`data/bossPhaseFx.ts`** and **`render/bossPhaseFx.ts`**: a change of phase's cues, each on a mark its clip already has, or on a frame of it.
 - **`tools/fx_shots.mjs`**: every blow at six moments (its tell begun; its last 20 frames begun; 6 frames before it lands; it lands; it
   ends; half a second after), from the investigator's shoulder and from the side, with what each costs; and the change of phase.
@@ -155,7 +156,7 @@ Their marks were laid where a blow's numbers put them, turned about the body's m
   what spills are warned of, on the same clock.
 - **A crowd**: the three nearest draw every limb; the next five one limb, fainter; the rest as `foeCrowd.ts` lets them.
 
-A body drawn as its picture (`?models=off`) and `?fx=old` keep the old drawing (`render/foeStrike.ts`).
+A blow that lands on the investigator marks the wound (`render/foeWound.ts`).
 
 ## The matters (built, 2026-12-25)
 
@@ -231,7 +232,6 @@ Photographed (`tools/moment_shots.mjs`), each was found worse than the line said
 - **One sign, one meaning**: pieces that fly mean a stance has broken, pieces that hang mean strike now. They have a shape and a count, so
   nobody needs their colour. A colossus' hang where a blade reaches it, not at its breast ten metres up.
 - **Quiet where many**: an ordinary creature's broken stance is seven small pieces, a horror's thirteen with its own matter behind them.
-- The old drawings stay behind `?fx=old`, and for a creature drawn as its picture, until step 5.
 
 Built (2026-12-25), and what each stands on:
 
@@ -264,10 +264,12 @@ Built (2026-12-25), and what each stands on:
    - What is laid along the limb at one moment falls as a curtain; what is laid behind it as it goes is a blade's track.
 2. **The ordinary enemies**: done (above).
 3. **Every other horror and every projectile**: done together (above), since a matter once drawn serves blows, casts, shots and changes alike.
-   They wait for the author.
-4. **The other moments** (the plan read again against the code and rewritten, 2026-12-25; "The other moments" above). Done; they wait for the author.
-5. **The old paths out**, once the author has judged: `fxReworked.ts`, `?fx=old`, `meleeFx.ts`' horrors, the generic change of phase, the telegraphs
-   no blow asks for. docs/ATTACK_FX.md rewritten.
+   Approved.
+4. **The other moments** (the plan read again against the code and rewritten, 2026-12-25; "The other moments" above). Done, and approved.
+5. **The old paths out**: done (2026-12-25). `?fx=old`, the blows drawn by their numbers (`attackFx.ts`, `meleeFx.ts`), the arcs, discs and lanes no
+   blow asks for, the guard's sparks and the grab's flare and alert, the round particles of bolts, summonings, arrivals and falls, and the
+   marks and kit moves only they used. docs/ATTACK_FX.md was rewritten to what stands. The test that fired every creature's moves with
+   stand-ins now runs the game's own effects beside each creature's posed model (`tests/bossFxHelpers.ts`), and holds that no blow is drawn with nothing.
 
 ## Done when
 

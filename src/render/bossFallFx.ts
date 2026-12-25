@@ -11,7 +11,7 @@ import type { Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
 import { ActCues, type BodyCues } from './bodyCues';
 import { DeathClock } from './deathClock';
-import { drawnFromBody } from './fromBody';
+import { hasBody } from './fromBody';
 import { markReader } from './models/modelMarks';
 
 export interface BossFallFx {
@@ -21,7 +21,7 @@ export interface BossFallFx {
 /** The cues of `id`'s fall, if it is drawn from its body and has any: the flat rings of its death are not drawn then (render/bossDeathFx.ts). */
 export const fallOf = (g: Game, id: Entity): readonly BodyCue[] | undefined => {
   const owner = creatureOf(g, id)?.id ?? '';
-  return drawnFromBody(g, id) && Object.hasOwn(FALL_FX, owner) ? FALL_FX[owner] : undefined;
+  return hasBody(id) && Object.hasOwn(FALL_FX, owner) ? FALL_FX[owner] : undefined;
 };
 
 export function createBossFallFx(g: Game, cues: BodyCues): BossFallFx {

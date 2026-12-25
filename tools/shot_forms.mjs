@@ -4,7 +4,7 @@
  * `CHROMIUM`, as tools/fx_shots.mjs) and the dev server (`npm run dev`).
  *
  *   node tools/shot_forms.mjs <out dir> [form,form ...]
- *   options: --url http://127.0.0.1:5173   --zoom 0.8 (the pictures' size, times 400 x 225)   --rows 8 (forms to a sheet)   --old (the effects as they were)
+ *   options: --url http://127.0.0.1:5173   --zoom 0.8 (the pictures' size, times 400 x 225)   --rows 8 (forms to a sheet)
  *            --land 1,8,20 (ticks after it lands)   --wall (it strikes a body, not the ground)   --near 2.2 (metres the close pictures are taken from, for a shot 0.25 m in radius)
  *
  * It writes shots_<n>.png, a row a form. `--gallery` writes gallery_<n>.png instead, in a tenth of the time: `--rows` times five of them at once, hung in
@@ -26,7 +26,7 @@ const land = flag('--land', '2,9,22').split(',').map(Number);
 mkdirSync(out, { recursive: true });
 
 const gallery = args.includes('--gallery');
-const { page, close } = await openFx(flag('--url', 'http://127.0.0.1:5173'), 'ghoul', { old: args.includes('--old'), ...(gallery && { width: 1200, height: 675 }) });
+const { page, close } = await openFx(flag('--url', 'http://127.0.0.1:5173'), 'ghoul', gallery ? { width: 1200, height: 675 } : {});
 
 const forms = await page.evaluate(async () => {
   const g = window.game;

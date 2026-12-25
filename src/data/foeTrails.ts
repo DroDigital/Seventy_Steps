@@ -60,6 +60,7 @@ export const FOE_BODY = {
   shed: 9, // drops or grains a second a limb at full speed lets go of
   stamp: 2, // frames after it lands that a bite, a thrust or a grab leaves its mark: as it closes
   lights: 0.3, // the least glow of a track (`GLOWS`) whose blow lights what is about it: an ember, a mote, frost; a bare claw gives no light
+  light: { least: 0.52, per: 0.14, most: 0.72 }, // ...and how wide that light is, of the blow's own radius: more for a larger body
   slowMark: 4, // m/s: a stroke slower than this has drawn no track to speak of, and leaves its mark instead
   land: { touch: 0.05, slow: 1.6, again: 0.35, beside: 0.2, within: [14, 9] as readonly [number, number] }, // of its height over the ground that counts as come down; m/s; the seconds and the share of its height within which two hands come down as one; frames either side of the blow
   skirt: { from: 0.06, to: 0.3, up: 0.07, life: 0.6, lean: 1.5, solid: 0.6 }, // the low roll of dust it throws up, of its height

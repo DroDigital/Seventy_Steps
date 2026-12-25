@@ -9,7 +9,6 @@
 import type { Camera } from 'three';
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
-import { FX } from '../data/fxReworked';
 import { FLASH_LIGHTS } from '../data/fxTuning';
 import { MATTER_SPECS, type Matter } from '../data/matterKinds';
 import type { ShotForm } from '../data/shotForms';
@@ -62,7 +61,7 @@ export function createShotFx(g: Game, trails: BodyTrails, forms: MatterForms, po
     return !me || Math.hypot(p.x - me.x, p.z - me.z) < FAR;
   };
   /** The Alert's gun and the investigator's flasks have effects of their own (boats/alertFx.ts, flasks.ts). */
-  const ours = (owner: Entity, fire: boolean): boolean => !FX.old && !fire && owner !== g.player.id;
+  const ours = (owner: Entity, fire: boolean): boolean => !fire && owner !== g.player.id;
 
   function shotOf(owner: Entity, lob: boolean, conjured: boolean, nth: number): Shot {
     const who = creatureOf(g, owner)?.id;
@@ -120,7 +119,6 @@ export function createShotFx(g: Game, trails: BodyTrails, forms: MatterForms, po
     update(alpha, time, eye) {
       clock = time;
       for (const id of shots.keys()) if (!c.bolt.has(id)) shots.delete(id);
-      if (FX.old) return;
       const keep = Math.min(1, SHOT_FX.many / Math.max(1, c.bolt.size));
       for (const [id, b] of c.bolt) {
         if (b.owner === g.player.id || (b.pool?.fire && b.faction === 'player')) continue;

@@ -86,3 +86,6 @@ export const HORROR_FX: Readonly<Record<string, HorrorFx>> = {
   yog_sothoth: fx('sheet', 'star', 'gaze'), // the globes, and what looks out of them
   ancient_ones: fx('blade', 'star', 'dust'), // the light over the pedestals, and their stone
 };
+
+/** What the effects of roster id `id` are made of, if it is a horror: undefined for any other. */
+export const horrorFx = (id: string | undefined): HorrorFx | undefined => (id && Object.hasOwn(HORROR_FX, id) ? HORROR_FX[id] : undefined);
