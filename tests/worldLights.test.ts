@@ -124,6 +124,29 @@ describe("the world's lights (render/worldLights.ts)", () => {
     for (let i = 1; i < LAMP_SLOTS; i++) expect(glow(i)).toBeLessThanOrEqual(glow(i - 1) + 1e-9);
   });
 
+  // 2026-12-25, the review: a monument's moon was chosen by its true distance and faded by a longer one, so that it went out at its whole strength as a thirteenth nearer light came into line, and came on so at 120 m.
+  it('a wide light comes and goes by degrees, however far it is lit from and however many lamps are nearer', () => {
+    const moon: LightSpot = { x: 0, y: 6, z: 0, kind: 'moon', wide: 3.6 };
+    const all = LIGHTS.kinds.moon.strength * new THREE.Vector3(...LIGHTS.kinds.moon.color).length();
+    for (const lampsBy of [0, 40]) {
+      const lights = createWorldLights();
+      lights.add(1, [moon, ...Array.from({ length: lampsBy }, (_, i): LightSpot => ({ x: -4 + (i % 5) * 2, y: 3, z: 2 + i * 0.9, kind: 'lamp' }))]);
+      let last = 0, most = 0, brightest = 0;
+      for (let z = 170; z >= 0; z -= 0.2) {
+        const at = { x: 0, y: 1.25, z };
+        lights.update(new THREE.Vector3(0, 1.25, z), 0, null, at);
+        const slot = lamps.findIndex((l) => l.w > 0 && l.x === moon.x && l.y === moon.y && l.z === moon.z);
+        const now = slot < 0 ? 0 : glow(slot);
+        most = Math.max(most, Math.abs(now - last));
+        brightest = Math.max(brightest, now);
+        last = now;
+      }
+      expect(brightest, `${lampsBy} lamps by it`).toBeCloseTo(all);
+      expect(most / all, `${lampsBy} lamps by it: the most it changes in a hand's breadth`).toBeLessThan(0.1);
+      expect(last / all, `${lampsBy} lamps by it: from under it`).toBeGreaterThan(0.9);
+    }
+  });
+
   it('lights beyond reach stay dark but still glow; a chunk’s lights go with it; the lantern wears a halo', () => {
     const lights = createWorldLights();
     lights.add(1, [{ x: 5, y: 0, z: 0, kind: 'lamp' }, { x: 0, y: 0, z: LIGHTS.reach + 1, kind: 'lamp' }]);

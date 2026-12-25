@@ -115,7 +115,7 @@ export interface Lit {
 
 /**
  * What the last `update` chose, for the atmosphere's own passes to read (round 80: render/lampAim.ts, render/windowSpill.ts), refilled in place:
- * `seen`, the spots lighting the world about the investigator, nearest first, whose first `LAMP_SLOTS` are the shader's lamps slot for slot; `visible`, those within the halos' reach of the eye; `flashes`, how many of the farthest slots a flash holds for its moment (they are not `seen`'s).
+ * `seen`, the spots lighting the world about the investigator, nearest first (a wide one by so much nearer: `nearness`), whose first `LAMP_SLOTS` are the shader's lamps slot for slot; `visible`, those within the halos' reach of the eye; `flashes`, how many of the farthest slots a flash holds for its moment (they are not `seen`'s).
  */
 export const LIGHT_VIEW: { seen: readonly Lit[]; visible: readonly Lit[]; flashes: number } = { seen: [], visible: [], flashes: 0 };
 
@@ -142,6 +142,11 @@ function toneOf(s: LightSpot): readonly [number, number, number] {
   const [c, t] = [LIGHTS.kinds[s.kind].color, lampTint(s.kind)];
   return t[0] === 1 && t[1] === 1 && t[2] === 1 ? c : [c[0] * t[0], c[1] * t[1], c[2] * t[2]];
 }
+
+/** Metres farther off than its kind that a light is chosen from: a wide one's, that has as much more to light (2026-12-25). */
+const farther = (s: LightSpot): number => LIGHTS.kinds[s.kind].range * ((s.wide ?? 1) - 1) * LIGHTS.farther;
+/** How near a light is for the choosing: its place in the line for the shader's lamps, whether it is in reach, and how much of it shows go by this one measure, or a wide one is put out at its whole strength by a nearer lamp come into line. */
+const nearness = (n: Lit): number => n.d - farther(n.s);
 
 /** The lamps, torches and fires about (x, z) that something in the hall has put out: `left`, how much of each is still lit (render/pharaohLights.ts; 1: nobody has). */
 export const LAMPS_OUT = { x: 0, z: 0, reach: 0, left: 1 };
@@ -215,7 +220,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
       visible.length = 0;
       const consider = (s: LightSpot): void => {
         const d = Math.hypot(s.x - at.x, s.y - at.y, s.z - at.z);
-        if (d < LIGHTS.haloReach && s.power !== 0) near.push({ s, d, v: 1 }); // (what lights nothing takes no lamp)
+        if (d - Math.max(0, farther(s)) < LIGHTS.haloReach && s.power !== 0) near.push({ s, d, v: 1 }); // (what lights nothing takes no lamp)
         const hd = Math.hypot(s.x - eye.x, s.y - eye.y, s.z - eye.z);
         if (hd < LIGHTS.haloReach) visible.push({ s, d: hd, v: 1 });
       };
@@ -226,15 +231,17 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
       visible.sort((a, b) => a.d - b.d);
       haloSight.update(visible, eye, time);
       seen.length = 0;
-      seen.push(...keys(at)); // (first of all: the light a place is seen by does not give way to a torch come near)
       for (const n of near) if (n.v > 0.02) seen.push(n); // the lamps are for the lights that show: one in the next room takes none
+      seen.sort((a, b) => nearness(a) - nearness(b));
+      seen.unshift(...keys(at)); // (first of all: the light a place is seen by does not give way to a torch come near)
       beginHeard(); // round 80: the nearest in earshot, for the sound of them (audio/hearth.ts); one in the next room is heard dulled, so these are `near`, not `seen`
       for (const n of near) {
         if (n.d > HEARTH.reach) break;
         const { kind } = n.s;
         if (kind !== 'window' && kind !== 'ship' && kind !== 'moon' && !n.s.slight && !pushHeard({ x: n.s.x, y: n.s.y, z: n.s.z, kind }, n.d, n.v, waver(n.s, LIGHTS.kinds[kind].flicker, time))) break; // (a lit window is mute, and a ship's lantern)
       }
-      const reach = Math.min(LIGHTS.reach, seen[LAMP_SLOTS]?.d ?? Infinity); // the next in line is at nothing
+      const reach = Math.min(LIGHTS.reach, seen.length > LAMP_SLOTS ? nearness(seen[LAMP_SLOTS]) : Infinity); // the next in line is at nothing
+      const fade = Math.max(1, 0.3 * Math.abs(reach)); // metres over which the last of them go out (never none: among many wide ones the next in line may be nearer than nothing)
       casters.length = 0;
       const lamps = worldUniforms.uLamps.value;
       const colors = worldUniforms.uLampColors.value;
@@ -248,8 +255,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
           layKey(n.s, n.s.key, n.v * stillLit(n.s), i, time, casters);
           continue;
         }
-        const farther = n && k ? k.range * ((n.s.wide ?? 1) - 1) * LIGHTS.farther : 0;
-        const weight = n && k ? 1 - THREE.MathUtils.smoothstep(n.d - farther, reach * 0.7, reach) : 0;
+        const weight = n && k ? 1 - THREE.MathUtils.smoothstep(nearness(n), reach - fade, reach) : 0;
         if (!n || !k || weight <= 0) {
           lamps[i].w = 0;
           continue;

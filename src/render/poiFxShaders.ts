@@ -5,12 +5,17 @@
  * turn. Each is thinned where the world stands close behind it (softParticles.ts). All in one hue, paler where it is hottest.
  */
 
+import { NOISE_GLSL } from './shaders/common';
 import { SOFT_GLSL } from './softParticles';
 
-/** Value noise on a lattice that closes on itself every `period` cells across (0: never), so what goes round has no seam. */
-const NOISE = /* glsl */ `
-float hash21(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
-float cellAt(vec2 i, float period) { return hash21(vec2(period > 0.0 ? mod(i.x, period) : i.x, i.y)); }
+/**
+ * Value noise on a lattice that closes on itself every `period` cells across (0: never), so what goes round has no seam. By the world's own
+ * hash (2026-12-25): the one it had multiplied a cell's number by hundreds, and these cells go by with the time, so an hour into a game too
+ * few of a float's digits were left to tell one from the next, and the smoke stood still.
+ */
+export const NOISE = /* glsl */ `
+${NOISE_GLSL}
+float cellAt(vec2 i, float period) { return hash12(vec2(period > 0.0 ? mod(i.x, period) : i.x, i.y)); }
 float vnoise(vec2 p, float period) {
   vec2 i = floor(p);
   vec2 f = fract(p);

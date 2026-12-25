@@ -7842,3 +7842,16 @@ Asked for: "continue with the rebalance".
 - **The same was so of its standing water**, found while mending it: laid up to 150 steps early, and let go as its geometry is. The mist thinned over water that was not there, and the mirror was drawn for it.
 - Both are told of now as the dungeon is handed over (`dungeonJob`), after the last step it can be cut short at. The other lists kept of what stands were looked through: they are weak, or told at the end already.
 - `tests/siteCancel.test.ts` stops five dungeons after each of their steps; it fails on the code as it was. `roofsStanding` (`vaultView.ts`) is there for it.
+
+## 2026-12-25, seven findings of the review of the lit places (asked: "fix all"; all real)
+
+- **A boss hall's lights lit the street before a shut house.** Under a roof they show within its dungeon alone now (`stageLit`, `render/keyLights.ts`), and so do its shafts; the ease over the last 7 m to the hall stays, in
+  the rooms about it. No way in from outside is nearer a hall than 32 m, so nothing comes on at a doorstep. A hall open to the sky lights the ground about it as it did.
+- **A monument's moon came on and went out at a stroke**, at 94 of 146 monuments and scenes walked up to (the whole of its light in one step). It faded by one measure and was chosen by another. One measure (`nearness`,
+  `render/worldLights.ts`) now says its place in the line, whether it is in reach and how much of it shows: the most any changes in 0.2 m fell from 49.8 to 2.9. It also reaches past the 120 m at which lights
+  were dropped. The moon keeps its lamp where it was crowded out, so fires near the middle give up some light: 15% at the most (the Coffin Clock), 1 to 12% at six more places, under 1% elsewhere.
+- **Firelight went cold beside a monument's moon** on every wall but a white one: the moon's part was taken out of the lamps' without the wall's own colour (`shaders/world.ts`).
+- **The smoke and rays of the secrets wore out**: their hash ran out of a float's digits as their cells went by with the time. They use the world's (`hash12`), and are as even after ten hours as in the first second.
+- **A mount was stopped by a scene's ankle-high litter**: a model's own boxes did not say they were low, nor that light falls through a lantern (`marksOf`, `world/props.ts`).
+- The seventh, a dungeon cut short in its building, was mended on `main` meanwhile, its water with its roof (`tests/siteCancel.test.ts`): that mend is kept, and the one made here dropped.
+- Seen and left, for not being asked for: the wake of a boat (`boats/wake.ts`) has a hash of the same make.
