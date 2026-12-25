@@ -3,17 +3,20 @@
  * one point, and water, dust and ash are none of them that. A sheet here is a wall thrown up round a point, or along an arc of it: a
  * crown where a hand comes down on the flood, the ring of a breach, a jet; it opens fast and slows, hangs and falls, its lip leans out,
  * its top runs up in fingers and tears. Or it lies flat, the foam that runs out over the water (or, drawn inward, the sea going back
- * before a surge). All are one instanced mesh moved by the graphics card alone, dithered, lit as thrown matter is (shaders/fxMatter.ts).
+ * before a surge). What it is made of is its `kind` (data/matterKinds.ts), each with a pattern of its own (shaders/matterKinds.ts): billows,
+ * tongues, spikes, writing. All are one instanced mesh moved by the graphics card alone, dithered, lit as thrown matter is (shaders/fxMatter.ts).
  */
 
 import * as THREE from 'three';
 import type { V3 } from '../core/geom';
 import { FX_WATER } from '../data/fxMatter';
+import { FLAME_MARK } from './flames';
 import type { Rgb } from './palette';
 import { MATTER_FRAG_GLSL, MATTER_VERT_GLSL } from './shaders/fxMatter';
+import { MATTER_KINDS_GLSL } from './shaders/matterKinds';
 import { worldUniforms } from './worldMaterial';
 
-const MOST = 96; // sheets at once: past them the oldest gives its place
+const MOST = 192; // sheets at once: past them the oldest gives its place
 const [ROUND, UP] = [56, 8]; // quads round a sheet and up it
 
 const VERT = /* glsl */ `
@@ -23,8 +26,11 @@ attribute vec4 iAt; // its middle, and the second it was thrown
 attribute vec4 iSize; // its radius as it opens and as it ends, its height (a flat one's width), its life in seconds
 attribute vec4 iForm; // the yaw it begins and ends at, how far its lip leans out (of its height), its seed
 attribute vec4 iMake; // 1 for one that lies flat, 1 for one that opens evenly, how far its top runs up in fingers, how solid it is
+attribute vec3 iKind; // which matter, the light it gives of itself, and 0 for one thrown up and down again, 1 for one that rises and stays
+attribute vec2 iSlope; // how the ground under it rises toward +x and +z
 attribute vec3 iBody;
 attribute vec3 iFoam;
+varying vec2 vKind;
 varying vec4 vMat; // its age, how far up it, how far its top runs up in fingers, its seed
 varying vec3 vBody;
 varying vec3 vFoam;
@@ -49,33 +55,38 @@ void main() {
   float seen;
   if (iMake.x > 0.5) { // flat: a band that runs out (or in), over whatever it lies on
     float wide = iSize.z * (0.45 + 0.55 * open);
-    r *= 0.76 + 0.48 * lobe;
+    r *= 1.0 + (lobe - 0.5) * (iKind.x < 0.5 ? 0.48 : mix(0.48, 0.14, smoothstep(2.0, 8.0, r))); // (what is not water runs truer the wider it runs: a hoop twelve metres across has no corners)
     p.xz += dir * (r + (v - 1.0) * wide);
     p.y += 0.05;
     seen = v * wide;
   } else {
-    float w = 4.0 * sqrt(t) * (1.0 - sqrt(t)); // up fast, a moment there, down
+    float w = mix(4.0 * sqrt(t) * (1.0 - sqrt(t)), (1.0 - pow(1.0 - t, 4.0)) * (0.9 + 0.2 * t), iKind.z); // up fast, a moment there, down; or up, and there
     float tall = iSize.z * w * (0.72 + 0.56 * lobe);
     float lean = iForm.z * iSize.z * v * v * (0.25 + 0.6 * t);
     p.xz += dir * (r * (0.9 + 0.2 * lobe) + lean);
     p.y += tall * v;
     seen = v * iSize.z;
   }
+  p.y += dot(p.xz - iAt.xz, iSlope);
+  vKind = iKind.xy;
   vMat = vec4(t, v, iMake.z, iForm.w);
-  vPlace = vec3(a * max(0.6, mix(iSize.x, iSize.y, 0.7)), seen, iMake.x);
+  float fine = iKind.x < 0.5 ? 1.0 : clamp(1.7 / max(max(iSize.x, iSize.y), iSize.z), 1.0, 2.2); // (a hand's breadth of it is patterned to a hand's measure)
+  vPlace = vec3(a * max(0.6, mix(iSize.x, iSize.y, 0.7)) * fine, seen * fine, iMake.x);
   vBody = iBody;
   vFoam = iFoam;
   vSolid = iMake.w;
   vLight = matterLight(p);
   vec4 vp = viewMatrix * vec4(displace(p), 1.0);
   vFog = matterFog(vp);
-  vNear = matterNear(vp);
+  vNear = mix(smoothstep(0.7, 1.9, -vp.z), matterNear(vp), smoothstep(2.0, 5.0, max(iSize.y, iSize.z))); // (one that would fill the picture goes as it comes to the lens; a small one need not)
   gl_Position = snap(projectionMatrix * vp);
 }
 `;
 
 const FRAG = /* glsl */ `
 ${MATTER_FRAG_GLSL}
+${MATTER_KINDS_GLSL}
+varying vec2 vKind;
 varying vec4 vMat;
 varying vec3 vBody;
 varying vec3 vFoam;
@@ -87,38 +98,17 @@ varying float vSolid;
 void main() {
   float t = vMat.x;
   float v = vMat.y;
-  float seed = vMat.w;
-  float there;
-  float white;
-  if (vPlace.z > 0.5) { // foam on the water: patches of it along a front that is nowhere whole, and lace behind that comes apart
-    vec2 q = vPlace.xy + seed;
-    float n = 0.65 * vnoise(q * 1.3) + 0.35 * vnoise(q * 3.3 + 5.0);
-    float patches = vnoise(vec2(vPlace.x * 0.55 + seed, t * 1.4));
-    float lace = 1.0 - smoothstep(0.0, 0.14, abs(n - 0.5));
-    float front = smoothstep(0.45, 0.85, v) * (1.0 - smoothstep(0.9, 1.0, v + 0.25 * (n - 0.5)));
-    there = max(lace * smoothstep(0.05, 0.6, v), front * smoothstep(0.34, 0.6, 0.5 * n + 0.5 * patches));
-    there *= smoothstep(0.2, 0.5, patches + 0.25) * (1.0 - smoothstep(0.25, 0.95, t));
-    white = 1.0;
-  } else { // a wall of it: strands drawn upward, a top that runs up in fingers and lets go of drops, holes where it wears through
-    float x = vPlace.x + seed;
-    float y = vPlace.y;
-    float finger = 0.55 * vnoise(vec2(x * 1.7, t * 1.5)) + 0.45 * vnoise(vec2(x * 4.6 + 9.0, t * 2.2));
-    float top = 1.0 - vMat.z * (0.95 * (1.0 - finger) + 0.1) * (0.55 + 0.65 * t);
-    float strand = 0.55 * vnoise(vec2(x * 3.4, y * 0.55 - t * 2.4)) + 0.45 * vnoise(vec2(x * 8.0 + 3.0, y * 1.1 - t * 3.6));
-    float worn = 0.1 + 0.3 * v * v + 0.85 * pow(t, 1.7);
-    float body = smoothstep(worn - 0.04, worn + 0.06, strand) * (1.0 - smoothstep(top - 0.03, top + 0.03, v));
-    float drops = smoothstep(0.7, 0.8, vnoise(vec2(x * 6.0, y * 4.6 - t * 7.0))) * step(top, v) * (1.0 - t);
-    there = max(body, drops);
-    white = smoothstep(top - 0.26, top - 0.06, v); // along its broken top...
-    white = max(white, smoothstep(0.56, 0.72, strand) * (0.45 + 0.55 * v)); // ...down its strands...
-    white = max(white, 1.0 - smoothstep(worn + 0.02, worn + 0.11, strand)); // ...about each hole...
-    white = max(white, 0.85 * (1.0 - smoothstep(0.02, 0.12, v))); // ...and where it stands up out of the water
-    white = max(white, drops);
-  }
-  float solid = mix(0.8, 1.0, white) * vSolid * (1.0 - vFog * 0.6) * vNear;
-  if (there * solid < bayer4(gl_FragCoord.xy)) discard;
-  vec3 col = mix(vBody * (0.7 + 0.6 * v), vFoam, white) * (vLight + ${FX_WATER.glow.toFixed(3)} * (0.6 + 0.8 * white));
-  gl_FragColor = vec4(mix(col, uFogColor, vFog * uFogAmount), 1.0);
+  int kind = int(vKind.x + 0.5);
+  bool lies = vPlace.z > 0.5;
+  vec3 is = lies ? matterFlat(kind, vPlace.x, vPlace.y, v, t, vMat.w) : matterWall(kind, vPlace.x + vMat.w, vPlace.y, v, t, vMat.z, vMat.w);
+  bool thick = kind == M_ICHOR || kind == M_SHADOW || kind == M_EARTH || kind == M_VENOM || kind == M_FROST || kind == M_DUST; // (nothing is seen through these)
+  float solid = mix(thick ? 0.97 : 0.8, 1.0, is.y) * vSolid * (1.0 - vFog * (thick ? 0.0 : 0.6)) * vNear;
+  if (kind != M_WATER) solid = smoothstep(0.05, 0.7, solid); // (whole, or going: a thing a quarter gone is a screen of holes before the eye)
+  if (is.x * solid < bayer4(gl_FragCoord.xy)) discard;
+  float own = smoothstep(0.3, 1.0, vKind.y); // (a thing of light takes little of the world's)
+  vec3 col = mix(vBody * (0.7 + 0.6 * v), vFoam, is.y) * (vLight * (1.0 - 0.85 * own) + vKind.y * mix(0.6 + 0.8 * is.y, 0.72 + 0.36 * is.y, own));
+  col += is.z * (0.35 + 0.65 * vFoam);
+  gl_FragColor = vec4(mix(col, uFogColor, vFog * uFogAmount), kind == M_FLAME ? ${FLAME_MARK.toFixed(1)} : 1.0); // (fire keeps its colours in every realm: render/flames.ts)
 }
 `;
 
@@ -133,6 +123,10 @@ export interface SheetSpec {
   fingers?: number; // 0..1: how far its top runs up in fingers (default 1)
   solid?: number; // 0..1
   after?: number; // seconds it waits
+  kind?: number; // which matter (data/matterKinds.ts `kindOf`; default 0, water)
+  glow?: number; // the light it gives of itself (default water's)
+  slope?: readonly [number, number]; // how the ground it lies on rises toward +x and +z
+  hang?: number; // 0 (default): thrown up and down again; 1: it rises, and stays as it goes
   body: Rgb; foam: Rgb;
 }
 
@@ -159,7 +153,7 @@ export function createFxSheets(scene: THREE.Scene): FxSheets {
     geo.setAttribute(name, a);
     return a;
   };
-  const [at, size, form, make, body, foam] = [attr('iAt', 4), attr('iSize', 4), attr('iForm', 4), attr('iMake', 4), attr('iBody', 3), attr('iFoam', 3)];
+  const [at, size, form, make, kind, slope, body, foam] = [attr('iAt', 4), attr('iSize', 4), attr('iForm', 4), attr('iMake', 4), attr('iKind', 3), attr('iSlope', 2), attr('iBody', 3), attr('iFoam', 3)];
   const uNow = { value: 0 };
   const material = new THREE.ShaderMaterial({ uniforms: { ...worldUniforms, uNow }, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide });
   const mesh = new THREE.Mesh(geo, material);
@@ -181,6 +175,8 @@ export function createFxSheets(scene: THREE.Scene): FxSheets {
       size.setXYZW(i, s.from, s.to, s.up, s.life);
       form.setXYZW(i, yaw - arc, yaw + arc, s.lean ?? 0, Math.random() * 40);
       make.setXYZW(i, s.flat ? 1 : 0, s.even ? 1 : 0, s.fingers ?? 1, s.solid ?? 1);
+      slope.setXY(i, ...(s.slope ?? [0, 0]));
+      kind.setXYZ(i, s.kind ?? 0, s.glow ?? FX_WATER.glow, s.hang ?? 0);
       body.setXYZ(i, ...(s.body as [number, number, number]));
       foam.setXYZ(i, ...(s.foam as [number, number, number]));
       dirty = true;
@@ -193,7 +189,7 @@ export function createFxSheets(scene: THREE.Scene): FxSheets {
       geo.instanceCount = last + 1;
       if (!dirty) return;
       dirty = false;
-      for (const a of [at, size, form, make, body, foam]) a.needsUpdate = true;
+      for (const a of [at, size, form, make, kind, slope, body, foam]) a.needsUpdate = true;
     },
   };
 }

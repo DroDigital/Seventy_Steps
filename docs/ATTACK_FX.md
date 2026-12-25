@@ -2,9 +2,10 @@
 
 How a horror's blows look, sound and feel (round 51). Everything here is render side: it reads the simulation's
 events and moves and never writes to it. The blows themselves (their windows, reach, damage) are unchanged.
-The rework that redraws all of this from the bodies is under way: docs/FX_FIDELITY.md. The horrors it has brought over
-(`data/fxReworked.ts`; so far Father Dagon) are drawn by `render/bodyFx.ts`, `bossPhaseFx.ts` and `keptWarnings.ts`; for them the paths below named
-`meleeFx.ts`, the arcs, discs and lanes of `telegraphs.ts` and the burst of a change of phase stand aside. Their colours and signatures are the same.
+The rework that redraws all of this from the bodies is docs/FX_FIDELITY.md. Every horror is brought over (`data/horrorFx.ts`: what each one's
+blows are made of), drawn by `render/bodyFx.ts`, `castFx.ts`, `bossPhaseFx.ts` and `keptWarnings.ts`; the paths below named `meleeFx.ts`, the
+arcs, discs and lanes of `telegraphs.ts`, the bursts of marked ground and the burst of a change of phase stand aside for them, and are drawn only for a
+body shown as its picture (`?models=off`) and for `?fx=old`. Their colours are the same. What is thrown is redrawn for everyone ("Bolts", below).
 Every ordinary enemy is brought over (`render/foeBody.ts`): "Quiet blows" below still says what each one's mark, tempo, matter and hues are, and
 docs/FX_FIDELITY.md, "The ordinary enemies", how they are drawn from the body.
 
@@ -127,8 +128,9 @@ are the knobs if the marks are too quiet or too loud.
   shoots now throws a thing from its own tale (`data/shotForms.ts`, the body built in `shotShapes*.ts` from `shotKit.ts`): Dagon's
   priests a silver fish, Keziah the crooked knife of the Walpurgis rite, Wilbur a leaf torn from the Necronomicon, the Haunter its
   trilobed eye, Yig a diamond-backed snake, Hutchinson a rimed chain, Zkauba the Silver Key, Hastur the Yellow Sign, Yog-Sothoth its
-  congeries of globes (forty-one in all; a creature with no shot of its own throws a `shard`, or a `glob` if it spits). A body is
-  flat-shaded in four tones (the tint lit, a white-hot heart, a dark, a pale) and some parts sway, swell or flap in the vertex shader;
+  congeries of globes (sixty-four in all; a creature with no shot of its own throws a `shard`, or a `glob` if it spits). A body is
+  sculpted (2026-12-25; `sculpt.ts`), each part of it painted and told what it is made of, and lit as that (`shaders/shotMatter.ts`); its wake, what it
+  sheds and how it breaks are `shotFx.ts` and `data/shotTuning.ts` (docs/FX_FIDELITY.md, "The projectiles"). Some parts sway, swell or flap in the vertex shader;
   `FLIGHT` says whether it points where it goes, tumbles, flips or turns, and how large it is drawn. `tests/shotLook.test.ts` holds
   that every creature that shoots has one, that no two horrors share one, and that no shot is a cone.
 - **Beams** (`beams.ts`, `data/beamStyles.ts`; round 69): the two ribbons carry a pattern of the caster's own: a braid, running beads,

@@ -13,6 +13,7 @@ import { createBlowAir } from './blowAir';
 import { createBodyFx } from './bodyFx';
 import { createBodyTrails } from './bodyTrails';
 import { createBossPhaseFx } from './bossPhaseFx';
+import { createCastFx } from './castFx';
 import { createClanCats } from './clanCats';
 import { createBurntGround } from './burntGround';
 import { createDecals } from './decals';
@@ -20,14 +21,17 @@ import { createFallenJavelins } from './fallenJavelins';
 import { createFlaskFx } from './flaskFx';
 import { createFogGates } from './fogGates';
 import { createFoeFx } from './foeFx';
+import { createFxChips } from './fxChips';
 import { createFxSheets } from './fxSheets';
 import type { PointOf } from './gazes';
 import type { GroundFx } from './groundFx';
 import { createGroundLie } from './groundLie';
+import { createMatterForms } from './matterForms';
 import { createMatterFx } from './matterFx';
 import { createMeleeFx } from './meleeFx';
 import { createBodyPoints, type Posed } from './models/bodyPoints';
 import type { Particles } from './particles';
+import { createShotFx, eyeOf } from './shotFx';
 import { createStrikeArms } from './strikeArms';
 import { createStrikePedestals } from './strikePedestals';
 import { createCourtPlays } from './courtPlays';
@@ -37,7 +41,6 @@ import { createRidgeView } from './ridgeView';
 import { createRifts } from './rifts';
 import { createSurgeView } from './surgeView';
 import { createTelegraphs } from './telegraphs';
-import { createWaterForms } from './waterForms';
 import type { Entity } from '../core/ecs';
 
 export interface BossFx {
@@ -67,11 +70,13 @@ export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, 
   const surge = createSurgeView(scene, g, particles); // the wall of water of a tidal surge
   const ridge = createRidgeView(scene, g, particles); // the ridge of earth a bhole sends out (2026-12-21, Phase 16b)
   const melee = createMeleeFx(g, particles, ground);
-  const [points, trails, sheets] = [createBodyPoints(posed), createBodyTrails(scene), createFxSheets(scene)];
-  const water = createWaterForms(g, particles, sheets);
-  const change = createBossPhaseFx(g, particles, points, trails, sheets, water); // 2026-12-25, the effects rework: a change of phase as its body does it...
-  const bodies = createBodyFx(g, particles, points, trails, sheets, water); // ...and the blows of the horrors brought over, from their own hands (in `melee`'s place)
-  const foes = createFoeFx(g, particles, ground, { mouth, eyes, body: { points, trails, sheets, water } }); // round 90: every creature that is not a horror draws its blow quietly, in a mark of its own
+  const [points, trails, sheets, chips] = [createBodyPoints(posed), createBodyTrails(scene), createFxSheets(scene), createFxChips(scene)];
+  const forms = createMatterForms(g, particles, sheets, chips); // 2026-12-25, the effects rework: every matter blows, casts and shots are made of
+  const change = createBossPhaseFx(g, points, trails, forms); // a change of phase as its body does it...
+  const bodies = createBodyFx(g, particles, points, trails, forms); // ...the horrors' blows, from their own hands (in `melee`'s place)...
+  const casts = createCastFx(g, particles, points, forms, eyes); // ...what they cast (in `fx`'s)...
+  const shots = createShotFx(g, trails, forms, points); // ...and every shot, a horror's and an ordinary creature's, as it leaves, flies and lands
+  const foes = createFoeFx(g, particles, ground, { mouth, eyes, body: { points, trails, forms } }); // round 90: every creature that is not a horror draws its blow quietly, in a mark of its own
   const fog = createFogGates(g, particles);
   const flasks = createFlaskFx(scene, g, particles); // round 29: a flask of lamp oil, in flight and as it breaks
   const pools = createPoolFire(g, particles, burnt); // 2026-12-22: the pools that burn, a flask's and a horror's
@@ -97,9 +102,12 @@ export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, 
       melee.update(alpha);
       change.update(time);
       bodies.update(alpha, time);
+      casts.update(alpha, time);
+      shots.update(alpha, time, eyeOf(camera));
       foes.update(alpha, time);
       trails.update(time); // (once all that is thrown in this picture is)
       sheets.update(time);
+      chips.update(time);
       fog.update(time);
       flasks.update(alpha, time);
       pools.update(time);

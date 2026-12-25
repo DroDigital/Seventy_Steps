@@ -22,6 +22,7 @@ import { LAMP_SLOTS } from '../src/render/shaders/world';
 import { moveDef, startMove } from '../src/systems/actions';
 import { createGame } from '../src/systems/game';
 import { place, scriptedGame } from './helpers';
+import { shotFxOf } from './shotFxHelpers';
 
 const slots = () => ({ lamps: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector4()), colors: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector3()) });
 const eye = { x: 0, y: 1, z: 0 };
@@ -83,6 +84,7 @@ describe('who lights the world as they strike (round 87)', () => {
     place(g, player, 0, 0, 0);
     place(g, deepOne, 0, 6, Math.PI);
     createAttackFx(g, fresh(), createGroundFx());
+    shotFxOf(g, fresh());
     const land = (owner: number): number => {
       putOutFlashes();
       g.events.emit('BoltLanded', { owner, faction: g.ecs.c.combatant.get(owner)?.faction ?? 'enemy', at: { x: 0, y: 1, z: 3 }, vel: { x: 0, y: 0, z: 1 }, on: 'body', radius: 0.5, lob: false, fire: false, conjured: false });
@@ -106,6 +108,7 @@ describe('who lights the world as they strike (round 87)', () => {
     const { g, player, deepOne } = scriptedGame();
     place(g, player, 0, 0, 0);
     createAttackFx(g, fresh(), createGroundFx());
+    shotFxOf(g, fresh());
     const gone = deepOne;
     g.ecs.despawn(gone);
     const bolt = (faction: 'enemy' | 'player'): number => {

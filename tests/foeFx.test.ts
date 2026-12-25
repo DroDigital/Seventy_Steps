@@ -27,6 +27,7 @@ import { reachOf, spawnCreature } from '../src/systems/creatures';
 import type { Entity } from '../src/core/ecs';
 import { fxAudit } from './bossFxHelpers';
 import { place } from './helpers';
+import { shotFxOf } from './shotFxHelpers';
 
 vi.mock('../src/render/flashLights', () => ({ flashLight: vi.fn() }));
 
@@ -58,6 +59,7 @@ function rig(creature: string, blow?: FoeBlow) {
   const ground = new Proxy({}, { get: (_t, k) => (k === 'count' ? () => 0 : () => void decals.push(String(k))) }) as GroundFx;
   const melee = createMeleeFx(g, particles, ground);
   const attack = createAttackFx(g, particles, ground);
+  shotFxOf(g, particles);
   const foes = createFoeFx(g, particles, ground, { rng: createRng(3), ...(blow && { blows: () => blow }) });
   const update = (alpha = 0): void => {
     melee.update(alpha);

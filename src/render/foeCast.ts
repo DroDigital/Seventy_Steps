@@ -1,6 +1,6 @@
 /**
  * What a caster does, drawn quietly (round 90, render only; data/foeTuning.ts `FOE_FX`): a few motes drawn in over its wind-up (`GATHER`
- * frames before the frame it looses what it winds toward, `windup.ts`), a small mark at the muzzle as a bolt leaves, a faint smear every few
+ * frames before the frame it looses what it winds toward, `windup.ts`), (with `?fx=old`; every shot is `shotFx.ts`' now:) a small mark at the muzzle as a bolt leaves, a faint smear every few
  * frames along its flight, the mark and a few specks where it lands, a mark at each end of a beam, and a few rising motes where
  * something is summoned, two swirls for a teleport, an eye and a few motes for a gaze and a few motes thrown up by a roar's front. No scar, no
  * flash: the horrors' machinery (`attackFx.ts`) is not used here, and a bolt's landing keeps the small, short light every foe's has (round 87, `fxKit.glow`, laid by `attackFx.ts`).
@@ -9,6 +9,7 @@
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
 import { FOE_BODY } from '../data/foeTrails';
+import { FX } from '../data/fxReworked';
 import { FOE_FX } from '../data/fxTuning';
 import type { MoveDef } from '../data/moves';
 import type { Actor } from '../systems/components';
@@ -58,14 +59,14 @@ export function createCasts(c: FoeCtx, from: CastPoints = {}): Casts {
   return {
     loosed({ owner, at, vel, fire }) {
       const s = c.style(owner);
-      if (!s || fire || !c.near(at) || (muzzled.owner === owner && muzzled.frame === g.frame)) return;
+      if (!FX.old || !s || fire || !c.near(at) || (muzzled.owner === owner && muzzled.frame === g.frame)) return;
       muzzled = { owner, frame: g.frame };
       if (c.ask(owner, 'mark', 1)) kit.mark(s.blow, s.blow.mark, { at: source(owner) ?? at, dir: unit(vel), size: s.scale * FOE_FX.bolt.muzzle, parts: 1, who: s.who, floor: g.world.ground(at.x, at.z) });
     },
 
     landed({ owner, at, vel, on, radius, fire }) {
       const s = c.style(owner);
-      if (!s || fire || on === 'spent' || !c.near(at)) return;
+      if (!FX.old || !s || fire || on === 'spent' || !c.near(at)) return;
       const L = FOE_FX.bolt.land;
       const dir = unit(vel);
       const parts = c.ask(owner, 'mark', Math.min(L.marks, partsOf(s.blow.mark)));
@@ -203,6 +204,7 @@ export function createCasts(c: FoeCtx, from: CastPoints = {}): Casts {
     },
 
     trails(alpha) {
+      if (!FX.old) return;
       const B = FOE_FX.bolt;
       if (lastTrail.size > 64) for (const e of lastTrail.keys()) if (!ecs.bolt.has(e)) lastTrail.delete(e);
       for (const [e, b] of ecs.bolt) {

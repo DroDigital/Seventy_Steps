@@ -4,18 +4,21 @@
  * row of it starts on the limb's edge, goes on the way the limb threw it, falls, and tears into strands as it thins, white where it tears.
  * The curtain a hand lifts off the water and the bow wave of a body that drives through it are the same sheet with another start (`lay`'s
  * speeds: render/bodyFx.ts). An ordinary creature's claw, blade, tail or tooth draws the same strip in a grain of its own (`TrailGrain`:
- * render/foeBody.ts): lines, a stitched thread, a clean edge or torn matter. Every track is a strip of one mesh, dithered, its turns
+ * render/foeBody.ts): lines, a stitched thread, a clean edge or torn matter. What tears is of the `kind` it is made of (data/matterKinds.ts,
+ * shaders/matterKinds.ts), and a thing that flies leaves its own behind it, frayed on both its sides (`wake`: render/shotFx.ts). Every track is a strip of one mesh, dithered, its turns
  * rounded between two pictures.
  */
 
 import * as THREE from 'three';
 import type { V3 } from '../core/geom';
 import { FX_WATER } from '../data/fxMatter';
+import { FLAME_MARK } from './flames';
 import type { Rgb } from './palette';
 import { MATTER_FRAG_GLSL, MATTER_VERT_GLSL } from './shaders/fxMatter';
+import { MATTER_KINDS_GLSL } from './shaders/matterKinds';
 import { worldUniforms } from './worldMaterial';
 
-const ROWS = 1200; // the most rows of every track together: past them the oldest go
+const ROWS = 2400; // the most rows of every track together: past them the oldest go
 const ACROSS = 4; // vertices across a row
 const STILL = 1 / 40; // seconds after which a limb that hardly moves still lays a row: what runs off it falls as a curtain
 const SHED = 2.5; // m/s that its strands are drawn out by, at the least
@@ -23,9 +26,11 @@ const SHED = 2.5; // m/s that its strands are drawn out by, at the least
 const VERT = /* glsl */ `
 ${MATTER_VERT_GLSL}
 attribute vec4 aMat; // its age (0..1), how far across it (0 the root, 1 the edge), metres along it, how whole it was laid
-attribute vec4 aGrain; // the lines it is drawn in (0: a sheet; less than 0: stitched), how clean its edge is (0: torn matter), the light it gives of itself, 1 for a small creature's
+attribute vec4 aGrain; // the lines it is drawn in (0: a sheet; less than 0: stitched), how clean its edge is (0: torn matter), the light it gives of itself, 1 for a small creature's (a half: a horror's no taller than a man)
+attribute vec2 aKind; // which matter it is, and 1 where it frays on both its sides
 attribute vec3 aBody;
 attribute vec3 aFoam;
+varying vec2 vKind;
 varying vec4 vMat;
 varying vec4 vGrain;
 varying vec3 vBody;
@@ -39,18 +44,21 @@ void main() {
   vWorld = position;
   vMat = aMat;
   vGrain = aGrain;
+  vKind = aKind;
   vBody = aBody;
   vFoam = aFoam;
   vLight = matterLight(position);
   vec4 vp = viewMatrix * vec4(wp, 1.0);
   vFog = matterFog(vp);
-  vNear = mix(matterNear(vp), smoothstep(0.8, 2.4, -vp.z), aGrain.w); // (a creature no greater than a man is fought closer to the lens)
+  vNear = mix(matterNear(vp), smoothstep(0.8, 2.4, -vp.z), min(1.0, aGrain.w * 2.0)); // (a creature no greater than a man is fought closer to the lens)
   gl_Position = snap(projectionMatrix * vp);
 }
 `;
 
 const FRAG = /* glsl */ `
 ${MATTER_FRAG_GLSL}
+${MATTER_KINDS_GLSL}
+varying vec2 vKind;
 varying vec4 vMat;
 varying vec4 vGrain;
 varying vec3 vBody;
@@ -61,16 +69,21 @@ varying float vFog;
 varying float vNear;
 void main() {
   float age = clamp(vMat.x, 0.0, 1.0);
+  float small = max(0.0, vGrain.w * 2.0 - 1.0);
   float u = vMat.y;
-  // strands, drawn out along the way it was thrown
-  float n = 0.55 * vnoise(vec2(vMat.z * 0.38, u * 5.0 + 3.7)) + 0.45 * vnoise(vec2(vMat.z * 1.1 + 11.0, u * 13.0));
-  float worn = mix(0.04, 0.95, pow(age, 0.7)) + (1.0 - vMat.w) * 0.3;
-  worn += 0.4 * (1.0 - smoothstep(0.0, 0.35, u)); // thinnest at its root
-  float ragged = 1.0 - (0.75 * vnoise(vec2(vMat.z * 0.9 + 5.0, age * 2.0)) + 0.35 * vnoise(vec2(vMat.z * 3.1, age * 4.0))) * (0.22 + 0.85 * age); // and its edge comes away in tatters
-  float there = smoothstep(worn - 0.04, worn + 0.06, n) * (1.0 - smoothstep(ragged - 0.02, ragged + 0.03, u));
-  float foam = 1.0 - smoothstep(worn + 0.02, worn + 0.13, n); // white where it tears...
-  foam = max(foam, smoothstep(ragged - 0.2, ragged - 0.06, u)); // ...along the edge that struck...
-  foam = max(foam, smoothstep(0.6, 0.72, n) * 0.8 * (1.0 - age)); // ...and, while it is young, down its strands
+  int kind = int(vKind.x + 0.5);
+  float along = vMat.z;
+  float whole = 1.0;
+  if (vKind.y > 0.5) { // (a wake: thickest along its middle, its two sides unlike, and finer than what a limb draws)
+    along = along * 2.6 + (kind == M_SOUND ? 0.0 : 41.0 * step(0.5, u));
+    float within = 1.0 - abs(2.0 * u - 1.0);
+    whole = smoothstep(0.0, 0.08, within - 1.0 + sqrt(min(1.0, 0.03 + age * 9.0))); // (and round where the thing itself is)
+    u = 0.8 * within;
+  }
+  if (vGrain.w > 0.4 && vGrain.w < 0.6 && (kind == M_GLYPH || kind == M_GAZE)) along *= 1.9; // (signs and lids to the measure of a man)
+  vec3 is = matterStrip(kind, along, u, age, vMat.w);
+  float there = is.x;
+  float foam = is.y;
   if (vGrain.y > 0.0) { // a claw's, a blade's: it keeps its edge, and goes from its root and from its oldest end
     float lines = abs(vGrain.x);
     float keen = smoothstep(age * 0.9 - 0.05, age * 0.9 + 0.3, u) * (0.3 + 0.7 * u * u);
@@ -83,16 +96,19 @@ void main() {
       if (vGrain.x < 0.0) keen *= smoothstep(0.42, 0.5, abs(fract(vMat.z * 3.4) - 0.5) + 0.22);
     }
     keen *= (1.0 - age * age) * (0.45 + 0.55 * vMat.w);
-    there = mix(there, keen, vGrain.y);
+    there = mix(max(keen * mix(there, 1.0, vGrain.y), 0.5 * (1.0 - vGrain.y) * there), mix(there, keen, vGrain.y), small); // (a horror's lines are of its matter, and shed it between them)
     foam = mix(foam, edge * (0.8 - 0.6 * age), vGrain.y);
   }
-  float solid = mix(mix(0.78, 0.4, vGrain.w), mix(1.0, 0.78, vGrain.w), foam) * // (a small creature's is a smear in the air, no thing)
+  if (kind != M_WATER && small < 0.5) there = mix(there, smoothstep(0.22, 0.78, there), 0.8); // (solid where it is thick and gone where it is thin: half of a thing is a screen before the eye)
+  float solid = mix(mix(kind == M_WATER ? 0.78 : 0.97, 0.4, small), mix(1.0, 0.78, small), foam) * // (a small creature's is a smear in the air, no thing)
     (1.0 - vFog * 0.6) * vNear;
-  if (there * solid < bayer4(gl_FragCoord.xy)) discard;
+  if (kind != M_WATER && small < 0.5) solid = smoothstep(0.05, 0.75, solid);
+  if (there * whole * solid < bayer4(gl_FragCoord.xy)) discard;
   vec3 face = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
   float turn = 0.78 + 0.32 * abs(face.y);
-  vec3 col = mix(vBody, vFoam, foam) * (vLight * turn * (1.0 - 0.5 * vGrain.z * vGrain.w) + vGrain.z * (0.6 + 0.8 * foam));
-  gl_FragColor = vec4(mix(col, uFogColor, vFog * uFogAmount), 1.0);
+  float own = max(0.5 * vGrain.z * small, 0.85 * smoothstep(0.3, 1.0, vGrain.z) * (1.0 - small)); // (a thing of light takes little of the world's)
+  vec3 col = mix(vBody, vFoam, foam) * (vLight * turn * (1.0 - own) + vGrain.z * mix(0.6 + 0.8 * foam, 0.72 + 0.36 * foam, own)) + is.z * (1.0 - vGrain.y * small) * (0.35 + 0.65 * vFoam);
+  gl_FragColor = vec4(mix(col, uFogColor, vFog * uFogAmount), kind == M_FLAME ? ${FLAME_MARK.toFixed(1)} : 1.0); // (fire keeps its colours in every realm: render/flames.ts)
 }
 `;
 
@@ -110,8 +126,9 @@ export interface TrailGrain {
   lines: number; // the lines it is drawn in: three for a hand of claws, one for a tail; 0 a whole sheet; less than 0: so many, stitched
   clean: number; // 0: matter that tears; 1: a clean edge
   glow: number; // the light it gives of itself
+  small?: boolean; // a small creature's (default), whose track is a smear in the air; false: a horror's, whole
 }
-export interface TrailTone { body: Rgb; foam: Rgb; grain?: TrailGrain }
+export interface TrailTone { body: Rgb; foam: Rgb; grain?: TrailGrain; kind?: number; glow?: number; wake?: boolean; near?: boolean } // (`near`: seen close to the lens, as a thing no taller than a man is fought; `kind`: data/matterKinds.ts `kindOf`, default water; `glow`: where it has no grain)
 
 export interface BodyTrails {
   /** Lays a row on track `key`, at `time`: one laid in no picture before this one begins a sheet of its own. */
@@ -154,12 +171,13 @@ export function bend(t: Pick<Track, 'rows' | 'parts'>, a: Edge | undefined, b: E
 export function createBodyTrails(scene: THREE.Scene): BodyTrails {
   const n = ROWS * ACROSS;
   const attr = (size: number): THREE.BufferAttribute => new THREE.BufferAttribute(new Float32Array(n * size), size).setUsage(THREE.DynamicDrawUsage);
-  const [pos, mat, grain, body, foam] = [attr(3), attr(4), attr(4), attr(3), attr(3)];
+  const [pos, mat, grain, kind, body, foam] = [attr(3), attr(4), attr(4), attr(2), attr(3), attr(3)];
   const index = new THREE.BufferAttribute(new Uint16Array(ROWS * (ACROSS - 1) * 6), 1).setUsage(THREE.DynamicDrawUsage);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', pos);
   geo.setAttribute('aMat', mat);
   geo.setAttribute('aGrain', grain);
+  geo.setAttribute('aKind', kind);
   geo.setAttribute('aBody', body);
   geo.setAttribute('aFoam', foam);
   geo.setIndex(index);
@@ -243,8 +261,10 @@ export function createBodyTrails(scene: THREE.Scene): BodyTrails {
             const of = t.tone.grain;
             grain.array[o * 4] = of?.lines ?? 0;
             grain.array[o * 4 + 1] = of?.clean ?? 0;
-            grain.array[o * 4 + 2] = of?.glow ?? FX_WATER.glow;
-            grain.array[o * 4 + 3] = of ? 1 : 0;
+            grain.array[o * 4 + 2] = of?.glow ?? t.tone.glow ?? FX_WATER.glow;
+            grain.array[o * 4 + 3] = of && of.small !== false ? 1 : t.tone.near ? 0.5 : 0;
+            kind.array[o * 2] = t.tone.kind ?? 0;
+            kind.array[o * 2 + 1] = t.tone.wake ? 1 : 0;
             if (i && c) {
               const [a, b, d, e] = [o - ACROSS - 1, o - ACROSS, o - 1, o];
               for (const x of [a, b, d, b, e, d]) index.array[f++] = x;
@@ -256,7 +276,7 @@ export function createBodyTrails(scene: THREE.Scene): BodyTrails {
       mesh.visible = f > 0;
       if (!mesh.visible) return;
       geo.setDrawRange(0, f);
-      pos.needsUpdate = mat.needsUpdate = grain.needsUpdate = body.needsUpdate = foam.needsUpdate = index.needsUpdate = true;
+      pos.needsUpdate = mat.needsUpdate = grain.needsUpdate = kind.needsUpdate = body.needsUpdate = foam.needsUpdate = index.needsUpdate = true;
     },
     count: () => tracks.reduce((s, t) => s + t.rows.length, 0),
   };

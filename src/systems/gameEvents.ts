@@ -41,8 +41,8 @@ export interface GameEvents {
   RiteFailed: { at: V3; look: string }; // the wrong light: they all go out
   RiteDone: { boss: string; at: V3 }; // every light burns: the way is its own again
   Swung: { entity: Entity; at: V3; yaw: number }; // a blow's hit window opens (combat.ts; round 51: its flash and its sound)
-  BoltLoosed: { owner: Entity; at: V3; vel: V3; fire: boolean; conjured: boolean }; // a bolt leaves its caster (projectiles.ts; round 51: the muzzle's flash)
-  BoltLanded: { owner: Entity; faction: 'player' | 'enemy'; at: V3; vel: V3; on: 'body' | 'ground' | 'wall' | 'spent'; radius: number; lob: boolean; fire: boolean; conjured: boolean }; // a bolt's end: it struck, struck the world, or gave out
+  BoltLoosed: { bolt?: Entity; owner: Entity; at: V3; vel: V3; fire: boolean; conjured: boolean }; // a bolt leaves its caster (projectiles.ts; round 51: the muzzle's flash)
+  BoltLanded: { bolt?: Entity; owner: Entity; faction: 'player' | 'enemy'; at: V3; vel: V3; on: 'body' | 'ground' | 'wall' | 'spent'; radius: number; lob: boolean; fire: boolean; conjured: boolean }; // a bolt's end: it struck, struck the world, or gave out
   Reloading: { entity: Entity }; // a reload begun: the cylinder swings out (gun.ts; round 22)
   Reloaded: { entity: Entity; loaded: number }; // the revolver's cylinder filled from the spare rounds
   DryFire: { entity: Entity }; // the trigger pulled on an empty cylinder with nothing to load it from

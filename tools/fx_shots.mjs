@@ -1,21 +1,22 @@
 /**
  * The measure of a creature's effects (docs/FX_FIDELITY.md §1): every blow it has, photographed in the running game at the moments
  * that matter, from the investigator's shoulder and from the side, with what each costs. Needs Playwright with a Chromium
- * (`PLAYWRIGHT_MODULE`, `CHROMIUM`, as tools/creature_shots.mjs) and the dev server (`npm run dev`).
+ * (`PLAYWRIGHT_MODULE`, `CHROMIUM`, as tools/creature_shots.mjs) and the dev server (`npm run dev`); `FX_PAGE` keeps the page between runs (tools/fx_page.mjs).
  *
  *   node tools/fx_shots.mjs <out dir> <creature> [--moves a,b]      each blow at six moments, on one sheet: its tell begun; its last 20 frames
  *                                                                   begun; 6 frames before it lands; it lands; it ends; half a second after
  *   node tools/fx_shots.mjs <out dir> <creature> --phase-change     its change of phase, a picture every 12 frames (--every n)
  *   options: --variant eldritch|boss   --phase 1 (its fight held in its second phase)   --realm dreamlands [--roof] (in that realm's colours)
  *            --flood (its floor under a horror's flood)   --gap 9 (metres to the investigator)   --only play|side
- *            --frames 20,30,40 (these frames of the move instead)   --around -2,2,6 (or these, counted from the first it lands on)   --zoom 1.6 (the pictures' own size, times 400 x 225)   --old (the effects as they were, for a horror brought over: data/fxReworked.ts)
- *            --url http://127.0.0.1:5173   --side 24 (metres from it the side view stands)   --turn 0.6 (radians the shoulder view is turned aside: a thing no taller than he is stands behind him)   --fov 38 (closer)
+ *            --frames 20,30,40 (these frames of the move instead)   --around -2,2,6 (or these, counted from the first it lands on)   --zoom 1.6 (the pictures' own size, times 400 x 225)   --row 3 (pictures to a row)   --old (the effects as they were, for a horror brought over: data/fxReworked.ts)
+ *            --url http://127.0.0.1:5173   --side 24 (metres from it the side view stands)   --turn 0.6 (radians the shoulder view is turned aside; 0.75 for a thing no taller than he is, which stands behind him)   --fov 38 (closer)
  *
  * It writes one <move>.png a blow (the investigator's view above, the side's below) and costs.json: the particles, marks and
  * lights alive at each moment. The world is stepped two ticks a drawn picture, so that what an effect sheds is shed as it is in play.
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { openFx } from './fx_page.mjs';
 
 const args = process.argv.slice(2);
 const [out, creature] = args;
@@ -28,28 +29,18 @@ const only = flag('--only', '');
 const realm = flag('--realm', '');
 mkdirSync(out, { recursive: true });
 
-const pw = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
-const chromium = pw.chromium ?? pw.default.chromium;
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])] });
-const page = await browser.newPage({ viewport: { width: 480, height: 270 } });
-page.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 400)));
-page.on('console', (m) => { if (m.type() === 'error' && m.text().includes('Shader')) console.log(m.text().slice(0, 1400)); });
-await page.goto(`${base}/?spawn=${creature}${variant ? `&variant=${variant}` : ''}&debug${args.includes('--old') ? '&fx=old' : ''}`);
-await page.waitForFunction(() => window.game && window.camera && window.scene && window.fxlab, null, { timeout: 240000 });
-await page.waitForTimeout(2500);
-await page.evaluate(() => document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = 'hidden')));
+const { page, close } = await openFx(base, creature, { variant, old: args.includes('--old') });
 
 const about = await page.evaluate(async ({ creature, realm, roof, flood, phase }) => {
   const g = window.game;
   const c = g.ecs.c;
-  window.settings.fxCap = 0;
-  window.settings.resolution = 1;
+  const { looks } = window.look;
+  Object.assign(looks.hub, (window.__hub ??= { ...looks.hub }));
   if (realm) {
     const { indoors } = await import('/src/render/realmLook.ts');
-    const { looks } = window.look;
     Object.assign(looks.hub, roof ? indoors(looks[realm]) : looks[realm]); // (the arena is drawn in the hub's)
-    window.look.snap();
   }
+  window.look.snap();
   const id = [...c.model].find(([, m]) => m.startsWith(`creature:${creature}`))[0];
   const mind = c.brain.get(id);
   c.brain.delete(id); // it acts only as told...
@@ -68,6 +59,7 @@ const about = await page.evaluate(async ({ creature, realm, roof, flood, phase }
   /** One drawn picture, `n` ticks on; the flood, if asked for, held full. */
   window.__fx.step = async (n) => {
     window.fxlab.skip(n / 60);
+    if (window.__fx.changes) c.fight.get(id).frames += n; // (its brain is out, and with it its fight's clock)
     if (flood) Object.assign(g.reality, { flood: 1, floodAt: { x: spot[0], z: spot[1], radius: 40, y: g.world.ground(spot[0], spot[1]) } });
     await new Promise((done) => requestAnimationFrame(done));
   };
@@ -89,6 +81,7 @@ const liveOf = (d) => {
 const asked = flag('--moves', '');
 const names = asked ? asked.split(',') : Object.keys(about.moves).filter((n) => !SKIP.has(n));
 const big = Math.max(about.height, about.radius * 2);
+const PER = Number(flag('--row', '3')); // pictures to a row of a sheet
 const SIDE = Number(flag('--side', String(Math.max(5, big * 1.9))));
 
 /** Sets the two before one another, the lens at `view`, and the blow begun. */
@@ -112,7 +105,7 @@ const begin = (name, view, gap) => page.evaluate(async ({ name, view, gap, side,
   await s.step(1);
   if (name) window.fxlab.fire(name);
   await s.step(1);
-}, { name, view, gap, side: SIDE, height: about.height, turn: Number(flag('--turn', '0.16')), fov: Number(flag('--fov', '62')) });
+}, { name, view, gap, side: SIDE, height: about.height, turn: Number(flag('--turn', about.height < 3.2 ? (gap > 4 ? '0.4' : '0.75') : '0.16')), fov: Number(flag('--fov', about.height < 3.2 ? '40' : '62')) });
 
 /** Steps on to frame `f` of the move (or so many ticks from its start, once it is over), and takes the picture and the count. */
 const at = (f) => page.evaluate(async ({ f, zoom }) => {
@@ -123,7 +116,7 @@ const at = (f) => page.evaluate(async ({ f, zoom }) => {
   const quiet = f - now() - 40; // (a long wait is stepped undrawn: only what is shed in the last two thirds of a second is seen)
   if (quiet > 8) { window.fxlab.skip(quiet / 60); s.ticks = now() + (a.move ? 0 : quiet); await s.step(0); }
   while (now() < f) { const n = Math.min(2, f - now()); await s.step(n); s.ticks = now() + (a.move ? 0 : n); }
-  await new Promise((done) => requestAnimationFrame(done));
+  await window.__see(1);
   const src = window.pipeline.shot();
   const cv = Object.assign(document.createElement('canvas'), { width: Math.round(400 * zoom), height: Math.round(225 * zoom) });
   cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height);
@@ -163,7 +156,7 @@ if (args.includes('--phase-change')) {
     await begin(null, view, Number(flag('--gap', String(about.radius + 6))));
     await page.evaluate(() => {
       const g = window.game, s = window.__fx;
-      s.ticks = 0;
+      [s.ticks, s.changes] = [0, true];
       const f = g.ecs.c.fight.get(s.id);
       Object.assign(f, { phase: f.phase + 1, phasedAt: f.frames });
       g.events.emit('BossPhase', { entity: s.id, phase: f.phase });
@@ -201,10 +194,10 @@ if (args.includes('--phase-change')) {
       label.push(`${view} f${f} (${f - live[0] >= 0 ? '+' : ''}${f - live[0]})  ${JSON.stringify(p.cost)}`);
       (costs[name][view] ??= []).push(p.cost);
     }
-    for (let i = 0; i < row.length; i += 3) { rows.push(row.slice(i, i + 3)); labels.push(label.slice(i, i + 3)); }
+    for (let i = 0; i < row.length; i += PER) { rows.push(row.slice(i, i + PER)); labels.push(label.slice(i, i + PER)); }
   }
   await sheet(name, rows, labels);
   console.log(name, 'live', live.join('..'), JSON.stringify(costs[name].play ?? costs[name].side));
 }
 writeFileSync(`${out}/costs.json`, JSON.stringify(costs, null, 1));
-await browser.close();
+await close();

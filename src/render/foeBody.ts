@@ -14,25 +14,22 @@ import type { V3 } from '../core/geom';
 import type { Entity } from '../core/ecs';
 import { FOE_BODY, foeTrail } from '../data/foeTrails';
 import { FOE_FX } from '../data/fxTuning';
-import { THROWN } from '../data/landings';
 import type { MoveDef } from '../data/moves';
-import { groundAt } from '../world/groundKind';
 import { costOf } from './blowKit';
 import { hexRgb } from './blowPen';
 import type { BodyTrails, TrailTone } from './bodyTrails';
 import type { FoeCtx, FoeStyle } from './foeCtx';
 import { isStroke } from './foeStrike';
 import { glow } from './fxKit';
-import type { FxSheets } from './fxSheets';
 import { strengthOf } from './meleeFx';
 import type { BodyPoints } from './models/bodyPoints';
 import { moved, type LimbMotion } from './models/limbMotion';
-import { mixRgb, scaleRgb } from './palette';
+import { mixRgb } from './palette';
 import { addRipple } from './seaRipples';
-import { surfaceAt, waterTone, type WaterForms } from './waterForms';
+import { groundTone, surfaceAt, waterTone, type MatterForms } from './matterForms';
 
 /** What a creature's body is drawn with, shared with the horrors' (render/bossFx.ts). */
-export interface BodyKit { points: BodyPoints; trails: BodyTrails; sheets: FxSheets; water: WaterForms }
+export interface BodyKit { points: BodyPoints; trails: BodyTrails; forms: MatterForms }
 
 export interface FoeBody {
   /** The blow of body `id` as it is now: `move`, at `frame` of it. */
@@ -63,7 +60,7 @@ function toneOf(s: FoeStyle): TrailTone {
   return t;
 }
 
-export function createFoeBody(c: FoeCtx, { points, trails, sheets, water }: BodyKit): FoeBody {
+export function createFoeBody(c: FoeCtx, { points, trails, forms }: BodyKit): FoeBody {
   const { g, kit } = c;
   const blows = new Map<Entity, Blow>();
   const [S, L] = [FOE_FX.strike, FOE_BODY.land];
@@ -79,16 +76,15 @@ export function createFoeBody(c: FoeCtx, { points, trails, sheets, water }: Body
     const k = 0.5 + 0.5 * hard;
     if (wet) {
       const [C, tone] = [FOE_BODY.crown, waterTone(s.look)];
-      sheets.throw({ at, from: C.from * height, to: C.to * height, up: C.up * height * k, life: C.life, lean: C.lean, ...tone });
-      sheets.throw({ at, from: C.to * height * 0.4, to: C.foam * height, up: 0.12 * height, life: C.life * 2, flat: true, ...tone });
+      forms.stand(tone, { at, from: C.from * height, to: C.to * height, up: C.up * height * k, life: C.life, lean: C.lean });
+      forms.lie(tone, { at, from: C.to * height * 0.4, to: C.foam * height, up: 0.12 * height, life: C.life * 2 });
       addRipple(x, z, time, 0.3 + 0.4 * hard);
-      for (let i = c.ask(id, 'speck', S.specks); i > 0; i--) water.drop({ x, y: y + 0.1, z }, { x: (Math.random() - 0.5) * 3, y: 2 + 2 * Math.random(), z: (Math.random() - 0.5) * 3 }, 0.05, tone, y);
+      for (let i = c.ask(id, 'speck', S.specks); i > 0; i--) forms.drop({ x, y: y + 0.1, z }, { x: (Math.random() - 0.5) * 3, y: 2 + 2 * Math.random(), z: (Math.random() - 0.5) * 3 }, 0.05, tone, y);
       return;
     }
-    const kind = groundAt(g, x, y, z);
-    const of = kind === 'water' ? THROWN.mud : THROWN[kind];
+    const { tone, of } = groundTone(g, x, y, z);
     const F = FOE_BODY.skirt;
-    sheets.throw({ at, from: F.from * height, to: F.to * height * k, up: F.up * height * k, life: F.life, lean: F.lean, solid: F.solid * Math.min(1, of.alpha + 0.4), fingers: 0.5, body: scaleRgb(of.dust, 0.85), foam: scaleRgb(of.dust, 1.2) });
+    forms.stand(tone, { at, from: F.from * height, to: F.to * height * k, up: F.up * height * k, life: F.life, lean: F.lean, solid: F.solid * Math.min(1, of.alpha + 0.4) });
     if (s.blow.mark === 'ripple') kit.mark(s.blow, 'ripple', { at, dir: { x: 0, z: 1 }, size: s.scale * S.sizeK, who: s.who, floor: y });
     const n = c.ask(id, 'speck', S.specks);
     if (n) kit.specks(s.blow, { x, y: y + 0.12, z }, n);
@@ -156,11 +152,9 @@ export function createFoeBody(c: FoeCtx, { points, trails, sheets, water }: Body
         const p = g.ecs.c.transform.get(id)?.pos;
         if (frame >= w0 + 12 || !p || !c.ask(id, 'mark', 1)) return;
         const { y, wet } = surfaceAt(g, p.x, p.z);
-        const kind = groundAt(g, p.x, y, p.z);
-        const of = kind === 'water' ? THROWN.mud : THROWN[kind];
         const [R, ring] = [FOE_BODY.ring, { x: p.x, y: y + 0.02, z: p.z }];
-        const tone = wet ? waterTone(s.look) : { body: scaleRgb(of.dust, 0.85), foam: scaleRgb(of.dust, 1.2) };
-        sheets.throw({ at: ring, from: wide * R.from, to: wide * R.to, up: R.up * height, life: R.life, lean: 1.3, solid: wet ? 1 : 0.6, fingers: 0.6, ...tone });
+        const tone = wet ? waterTone(s.look) : groundTone(g, p.x, y, p.z).tone;
+        forms.stand(tone, { at: ring, from: wide * R.from, to: (wide * R.to) / Math.max(1, tone.spec.wall.out), up: R.up * height, life: R.life, lean: 1.3, solid: wet ? 1 : 0.8, fingers: 0.6 });
         if (!wet) kit.mark(s.blow, 'ripple', { at: ring, dir: { x: 0, z: 1 }, size: (wide + 0.4) / S.slam.to, who: s.who, floor: y });
       }
     },

@@ -6,10 +6,11 @@ subsequent phase dedicated to substantially improving/reworking the visual fidel
 enemies and bosses, as well as supplementary effects such as phase transition visual effects."
 
 **Where it stands (2026-12-25).** The plan was reviewed against the finished game and rewritten (asked for: "review the next phase, make
-it better, and then start it"), the foundation is built, and the pilot, Father Dagon, is done end to end. The same day the author widened
-it: "make the rework apply to all enemies instead not only bosses". So every ordinary enemy is brought over too, all at once ("The
-ordinary enemies", below). The author judges the pilot before the other horrors follow ("The order of the work"); until its batch a
-horror is drawn as before.
+it better, and then start it"), the foundation was built, and the pilot, Father Dagon, was done end to end. The same day the author widened
+it: "make the rework apply to all enemies instead not only bosses", so every ordinary enemy was brought over, all at once ("The
+ordinary enemies", below). The author then approved the pilot: "dagon is approved go on with all other bosses", and asked for the
+projectiles of ordinary enemies and bosses both. So every horror is brought over ("Every horror"), and everything that is thrown
+("The projectiles"). The author has yet to see these. Until then `?fx=old` draws everything as it was, to compare.
 
 **Why here in the order.** The effects follow the bodies and the frames of their blows, so they are drawn once both are final. The
 rebalance comes after, because a fight is only as fair as its tells are legible, and this phase moves most of them from the ground to
@@ -123,16 +124,17 @@ model's clip (docs/CREATURE_MODELS.md §10), never to a warning.
   under its own weight and tears as it thins. A hand that goes low over water also draws the water up after it in a curtain.
 - **`render/fxSheets.ts`**: matter that stands: a crown or a wall thrown up round a point, or along an arc of it, and the foam or dust that
   runs out flat from it. One instanced mesh; its top is torn by noise, it rises fast, hangs and falls.
-- **`render/waterForms.ts`**: what water does where a body meets it (a crown, a ring, drops), for its blows and its change of phase alike. The
-  next element gets a file like it. How every form stands and moves is in **`data/fxMatter.ts`**, the light and the dither they share in
-  `render/shaders/fxMatter.ts`. All of it thins near the lens, so that a wall of water passing over the eye does not white the picture out.
+- **`render/matterForms.ts`**: what matter does where a body meets it or lets it go (a crown, a ring, a front, a breath, a burst, a gathering, the
+  pieces), for blows, casts, shots and changes of phase alike; `render/fxChips.ts`, the pieces with a body of their own. How every form stands and moves
+  is in **`data/fxMatter.ts`**, the light and the dither they share in `render/shaders/fxMatter.ts`. All of it thins near the lens, so that a wall of
+  water passing over the eye does not white the picture out.
 - **`render/bodyFx.ts`**: a horror's blows from its body: contact found as the hand meets the ground or the water, its crown, its drops
   and its light; the breach's ring, the charge's bow wave, the voice from the mouth. In place of `meleeFx.ts` for the horrors brought over.
 - **`data/warnings.ts`** and **`render/keptWarnings.ts`**: which warnings a blow keeps, and how they are drawn: on the water where there is any,
   and in a pale line, for a horror's own hue went dark on it.
-- **`data/fxReworked.ts`**: the horrors brought over (`render/fromBody.ts` asks it, and whether the body is drawn as its model). `?fx=old` draws them as they were, to compare. The list, the flag and the old
-  paths go when the last batch is done.
-- **`data/bossPhaseFx.ts`** and **`render/bossPhaseFx.ts`**: a change of phase's cues, each on a mark its clip already has.
+- **`data/fxReworked.ts`**: the switch: `?fx=old` draws every blow, cast and shot as it was, to compare. It and the old paths go once the author has
+  judged what is new. `render/fromBody.ts` says whether a body is drawn from itself (its model, not its picture).
+- **`data/bossPhaseFx.ts`** and **`render/bossPhaseFx.ts`**: a change of phase's cues, each on a mark its clip already has, or on a frame of it.
 - **`tools/fx_shots.mjs`**: every blow at six moments (its tell begun; its last 20 frames begun; 6 frames before it lands; it lands; it
   ends; half a second after), from the investigator's shoulder and from the side, with what each costs; and the change of phase.
 
@@ -155,26 +157,76 @@ Their marks were laid where a blow's numbers put them, turned about the body's m
 
 A body drawn as its picture (`?models=off`) and `?fx=old` keep the old drawing (`render/foeStrike.ts`).
 
+## The matters (built, 2026-12-25)
+
+Water was Dagon's. Fourteen matters now have forms of their own (`data/matterKinds.ts`): water, dust, earth, flame, frost, venom, ichor, spore, ash,
+glyph, star, gaze, shadow and sound. Each is told by its shape before its colour:
+
+- **How it stands** (`render/shaders/matterKinds.ts` `matterWall`): water tears into fingers; dust rolls; earth is clods; flame burns in tongues; frost
+  stands in spikes; ichor is a thick black sheet with a wet rim; signs hang in rows; eyes open and shut in it; shadow reaches up in arms, black
+  through, its rim lit; sound is ribs of air.
+- **How it lies** (`matterFlat`) where it runs out over the ground, and **how it is drawn** (`matterStrip`) behind a limb or a shot.
+- **What breaks off it** (`render/fxChips.ts`): lumps, slivers, flakes and drops that are solid, tumble, bounce and come to rest, or specks where it has
+  no body (sparks, bubbles, puffs).
+- **How it behaves**: what falls and what rises, how long it hangs, how much light it gives.
+
+What is thick is never seen through: it wears away at its edges as it goes. A half-dense dither over a dark thing reads as a mesh.
+Water is as the author approved it on Dagon, and no other matter's numbers touch it.
+
+## Every horror (built, 2026-12-25)
+
+Each of the 49 has a line in `data/horrorFx.ts`: two matters out of its tale, and how its limbs draw them (a torn sheet, three lines of claws, a blade's
+clean smear, a lash's one thread). No two have the same pair in the same order, so that with the colours taken out they are told apart. Cthulhu throws the sea
+and his own ichor; Hastur the Sign and the tatters; Curwen his furnace and the "essential Saltes"; Lilith the Black Moon's dark over Red Hook's fire.
+
+- **Blows** (`render/bodyFx.ts`), as Dagon's: the track of what strikes, the crown where it lands, what flies off whoever is struck.
+- **Casts and what they open** (`render/castFx.ts`): it gathers at the mouth or the hand that gives it, and bursts there as it leaves; marked ground stirs
+  and then opens in it; what falls from above falls as lumps of it; a pull drags it in along the ground.
+- **What a level sweep draws** opens upward as it goes: a level sheet is seen edge on, as a line.
+- **A lash** draws only the first of its matters: feelers strike by the dozen.
+- **Lumps are capped** at about a forearm's length: a thing forty metres tall throws more of them, not boulders with faces.
+
+### The changes of phase
+
+`data/bossPhaseFx.ts` has a table for every horror and every change that it acts, 53 in all, written from what its act shows (docs/PHASE_CHANGES.md): Medusa's
+hair goes up and spits; the hide that Rhan-Tegoth wrung out crumbles; the bottles answer the Terrible Old Man's cane; Curwen's furnace stands up round him at
+the words, and later the blue-grey salts come off him. A cue comes on the sound its clip marks there, or on its frame where the clip marks none. The scenes of
+the changes (`data/cutscenesPhase*.ts`) say where all this is looked at from.
+
+- What stands up round a body stays under half its height: a change of phase is the body's, and nothing hides it.
+- What bursts up in the air is pieces only. A crown standing on nothing looked like one, worn by nobody.
+
+## The projectiles (built, 2026-12-25)
+
+Asked: "did you also make the projectiles of the ordinary enemies look way better and less crude ? and will the projectiles of bosses be reworked as well ? if
+not do both." Every one of the 64 forms of `data/shotForms.ts`, an ordinary enemy's or a horror's, was a handful of flat faces in one to three flat tones, with
+round specks behind it. Now:
+
+- **Its body is sculpted** (`render/sculpt.ts`, `render/shotKit.ts`, `render/shotShapes*.ts`): solids blended and carved into one another as clay is, then
+  meshed, with some thousands of faces. Each part of it is painted and says what it is made of (stone, bone, glass, iron, flesh, slime, paper, fire). They are made in the
+  background as the game begins (`render/shotWorker.ts`, `shotBodies.ts`); one thrown before its body is ready is made there and then.
+- **Its matter is lit** (`render/shaders/shotMatter.ts`): grain, veins, rime or rot by what it is, the moon, the lantern and its caster's light on it; wet things
+  shine, glass is seen into, what is light is white at its heart. A shot shows a little of itself in the dark, so that a thing which can kill is never lost in it.
+- **It leaves something** (`render/shotFx.ts`, `data/shotTuning.ts`): a wake of its own matter that is round at the thing itself and tears behind it, and pieces shed in
+  flight; the hand that threw it bursts a little; it breaks where it lands in what it was made of (a phial in glass and venom, a skull in flakes of bone).
+- **Quiet and loud**: an ordinary enemy's has a thinner, shorter wake and a third of the landing.
+
+What it strikes with, how fast it flies and how it turns are unchanged.
+
 ## The order of the work
 
-Each batch: every blow and the change of phase shot as they are; the horror's element given its sheets and its track; the cues of its
-change written from its tale; shot again and held against the rules; the author judges the batch.
-
-1. **The pilot: Father Dagon** (tide). Done; it waits for the author. What it taught the rest:
+1. **The pilot: Father Dagon** (tide). Done, and approved by the author (2026-12-25). What it taught the rest:
    - A wall seen from its own front is edge on: a bow wave needs the water shoved up ahead of him as well as the two sheets peeled off.
    - A voice that carries eighty metres is not seen at its edge. Its ring closes from just behind who hears it, and its fronts run
      thirty-odd metres and no more.
    - Drops are told by the body's height: fifteen centimetres is a pixel off a thing eleven metres tall.
    - What is laid along the limb at one moment falls as a curtain; what is laid behind it as it goes is a blade's track.
-2. **The rest of the tide**, on the pilot's own water: Mother Hydra, Martin's Beach horror, Bokrug, Cthulhu.
-3. **By element, a batch each**, so that each element is drawn once and well: crack and root (dust walls, clods, stone), flame and frost,
-   coil and stain, spore and ash, glyph, eye and star. An element is finished when its horrors are told apart in one picture with the
-   colours taken out.
-4. **The ordinary enemies**: done, all at once and ahead of their turn (asked for, 2026-12-25; above). What is left to them: the element
-   sheets of batch 3, where one of theirs is the same matter.
-5. **The other moments**, where the tale gives them: an arrival (`bossArrival.ts`), a summoning, a stance broken.
-6. **The old paths out**: `fxReworked.ts`, `?fx=old`, `meleeFx.ts`' horrors, the generic change of phase, the telegraphs no blow asks for.
-   docs/ATTACK_FX.md rewritten.
+2. **The ordinary enemies**: done (above).
+3. **Every other horror and every projectile**: done together (above), since a matter once drawn serves blows, casts, shots and changes alike.
+   They wait for the author.
+4. **The other moments**, where the tale gives them: an arrival (`bossArrival.ts`), a summoning, a stance broken. Not begun.
+5. **The old paths out**, once the author has judged: `fxReworked.ts`, `?fx=old`, `meleeFx.ts`' horrors, the generic change of phase, the telegraphs
+   no blow asks for. docs/ATTACK_FX.md rewritten.
 
 ## Done when
 

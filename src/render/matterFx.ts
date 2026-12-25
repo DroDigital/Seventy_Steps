@@ -11,7 +11,8 @@ import { creatureOf } from '../systems/creatures';
 import { attackLook } from './attackLook';
 import type { Beams } from './beams';
 import type { BurntGround } from './burntGround';
-import { burst, column, ELEMENTS, flash } from './fxKit';
+import { fromBody } from './fromBody';
+import { burst, column, ELEMENTS, flash, glow } from './fxKit';
 import type { GroundFx } from './groundFx';
 import { boltPath } from './lightningPath';
 import { CLOUDS, FALLEN, MATTER, matterLook } from './matterLook';
@@ -36,25 +37,30 @@ export function createMatterFx(g: Game, fx: Particles, ground: GroundFx, beams: 
     if (!kind || kind === 'tentacle' || kind === 'arms' || kind === 'pedestal' || MATTER[kind].light) return;
     const look = matterLook(attackLook(g, by), kind);
     const pieces = FALLEN[kind];
+    const bodied = !!fromBody(g, by); // (its ground bursts in matter of its own: render/castFx.ts. What is left here is the bolt, the fire's column and the scar)
     if (kind === 'star') {
-      flash(fx, ELEMENTS.star, at, radius * 1.5, look, 0.8);
-      for (let i = 0; i < 10; i++) fx.spawn({ x: at.x, y: at.y + 0.3, z: at.z, vx: rand(-5, 5), vy: rand(2, 7), vz: rand(-5, 5), life: rand(0.4, 0.8), size: rand(0.12, 0.26), color: look.core, colorEnd: look.ember, glow: true, shape: 'spark', gravity: 9, hold: 0.3 });
+      if (!bodied) flash(fx, ELEMENTS.star, at, radius * 1.5, look, 0.8);
+      if (!bodied) for (let i = 0; i < 10; i++) fx.spawn({ x: at.x, y: at.y + 0.3, z: at.z, vx: rand(-5, 5), vy: rand(2, 7), vz: rand(-5, 5), life: rand(0.4, 0.8), size: rand(0.12, 0.26), color: look.core, colorEnd: look.ember, glow: true, shape: 'spark', gravity: 9, hold: 0.3 });
     } else if (kind === 'flame') {
       column(fx, ELEMENTS.flame, at, radius * 0.7, 2.4 + radius, look);
       burnt.scorch({ ...at, y: g.world.ground(at.x, at.z) }, radius * 1.15, 0.9, tick.time, { seconds: 9, cools: 3.5 });
       return;
+    } else if (pieces && bodied) {
+      // (render/castFx.ts)
     } else if (pieces) { // what fell breaks on the floor: pieces thrown low, and its dust standing over them
       for (let i = 0; i < 10; i++) fx.spawn({ x: at.x + rand(-0.6, 0.6) * radius, y: at.y + 0.25, z: at.z + rand(-0.6, 0.6) * radius, vx: rand(-0.6, 0.6), vy: rand(0.3, 1.1), vz: rand(-0.6, 0.6), life: rand(0.9, 1.6), size: radius * rand(0.5, 0.9), grow: 1.2, color: look.core, colorEnd: look.ember, shape: 'wisp', alpha: 0.45, drag: 1.5 });
       for (let i = 0; i < 12; i++) fx.spawn({ x: at.x + rand(-0.5, 0.5) * radius, y: at.y + 0.1, z: at.z + rand(-0.5, 0.5) * radius, vx: rand(-3, 3), vy: rand(1.5, 4), vz: rand(-3, 3), gravity: 14, life: rand(0.4, 0.8), size: rand(0.65 * pieces[0], 0.7 * pieces[1]), color: i % 3 ? look.ring : look.core, colorEnd: look.ring, shape: 'shard', spin: rand(-9, 9), hold: 0.8 }); // the pieces, bounding
     } else if (kind === 'bolt') {
       const top = { x: at.x + rand(-3, 3), y: at.y + 70, z: at.z + rand(-3, 3) };
       beams.bolt(boltPath(top, at, Math.random, { segments: 14, sway: 5, forks: 2 }), 0.35, 0.4, look.line, WHITE);
-      flash(fx, ELEMENTS.star, at, radius * 1.8, look, 0.9);
+      if (bodied) glow(at, radius * 1.8, look, 0.9);
+      else flash(fx, ELEMENTS.star, at, radius * 1.8, look, 0.9);
     }
     ground.scar(at, radius * 1.1, pieces ? look.ember : look.line, whoIs(by), kind === 'star' ? 14 : 9);
   });
 
   g.events.on('Clouded', ({ at, by, kind, look: as }) => {
+    if (fromBody(g, by)) return; // (render/castFx.ts)
     const look = attackLook(g, by);
     const p = CLOUDS[as ?? kind];
     burst(fx, ELEMENTS[PUFF[as ?? kind]], at, 2.4, { ...look, line: p.billow[0], ring: p.billow[1], danger: p.billow[0] }, 0.8);
@@ -79,7 +85,7 @@ export function createMatterFx(g: Game, fx: Particles, ground: GroundFx, beams: 
       }
       for (const [e, mk] of c.mark) { // bricks and plaster, or blocks of a dome, come down their last third of a second, with the dust that falls before them
         const pieces = mk.look && FALLEN[mk.look];
-        if (!pieces || mk.delay > 24 || mk.delay <= 0) continue;
+        if (!pieces || mk.delay > 24 || mk.delay <= 0 || fromBody(g, mk.owner)) continue;
         const p = c.transform.get(e)?.pos;
         if (!p || !near(p)) continue;
         const look = matterLook(attackLook(g, mk.owner), mk.look);

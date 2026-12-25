@@ -22,15 +22,16 @@ import type { Decals } from '../src/render/decals';
 import { createFoeFx } from '../src/render/foeFx';
 import { createCrowd } from '../src/render/foeCrowd';
 import { quietBody } from '../src/render/fromBody';
+import type { FxChips } from '../src/render/fxChips';
 import type { FxSheets, SheetSpec } from '../src/render/fxSheets';
 import type { GroundFx } from '../src/render/groundFx';
+import { createMatterForms } from '../src/render/matterForms';
 import { createBodyPoints, type Posed } from '../src/render/models/bodyPoints';
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
 import { boneMatrices, createPose, createScratch, sampleClip } from '../src/render/models/modelPose';
 import { MODEL_STEPS } from '../src/render/models/modelSteps';
 import type { ParticleSpec, Particles } from '../src/render/particles';
 import { createTelegraphs } from '../src/render/telegraphs';
-import { createWaterForms } from '../src/render/waterForms';
 import { moveDef, startMove } from '../src/systems/actions';
 import { creatureModel, toCombatant } from '../src/systems/creatures';
 import { createGame, stepGame } from '../src/systems/game';
@@ -45,6 +46,7 @@ const modelOf = (asset: string): CreatureModel => {
   }
   return m;
 };
+const chips: FxChips = { throw: () => undefined, update: () => undefined };
 const REACTIONS = new Set(['stagger', 'guardBreak', 'parried', 'death', 'evade']);
 const FOES: { def: EntityDef; variant?: 'eldritch' }[] = ENTITIES.filter((d) => d.model && !isThemed(d.id) && d.tier !== 'ally').flatMap((d) => {
   const eldritch = variantOf(d, 'eldritch');
@@ -73,7 +75,7 @@ function rig({ def, variant }: (typeof FOES)[number], more: { crowd?: ReturnType
   const trails: BodyTrails = { lay: (key, row, tone) => void now.rows.push({ ...row, key, tone, frame }), update: () => undefined, count: () => 0 };
   const sheets: FxSheets = { throw: (s) => void now.sheets.push({ ...s, frame }), update: () => undefined };
   const points = createBodyPoints((id) => (id === foe ? posed : undefined));
-  const fx = createFoeFx(g, particles, ground, { rng: createRng(5), body: { points, trails, sheets, water: createWaterForms(g, particles, sheets) }, ...more });
+  const fx = createFoeFx(g, particles, ground, { rng: createRng(5), body: { points, trails, forms: createMatterForms(g, particles, sheets, chips) }, ...more });
   return {
     g, foe, model,
     /** Runs one blow through, a picture to a step. */

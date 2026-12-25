@@ -1,6 +1,5 @@
 /**
- * A horror's blows drawn from its own body (docs/FX_FIDELITY.md): what strikes in a blow is found on the model, what is drawn starts there,
- * and every cue of a change of phase hangs on a mark of its own clip and a point of its own body.
+ * A horror's blows drawn from its own body (docs/FX_FIDELITY.md): what strikes in a blow is found on the model, and what is drawn starts there.
  */
 
 import { readFileSync } from 'node:fs';
@@ -8,20 +7,19 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { V3 } from '../src/core/geom';
 import { emptyInput } from '../src/core/input';
 import { bodyOf } from '../src/data/bodies';
-import { PHASE_FX } from '../src/data/bossPhaseFx';
-import { FX, reworkedIds, reworkedMatter } from '../src/data/fxReworked';
 import { assetAt } from '../src/data/modelAssets';
 import { ENTITIES, getEntity, variantOf } from '../src/data/registry';
 import { createBodyFx } from '../src/render/bodyFx';
 import { bend, curve, type BodyTrails, type TrailRow } from '../src/render/bodyTrails';
+import type { FxChips } from '../src/render/fxChips';
 import type { FxSheets, SheetSpec } from '../src/render/fxSheets';
+import { createMatterForms } from '../src/render/matterForms';
 import { createBodyPoints, type Posed } from '../src/render/models/bodyPoints';
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
 import { boneMatrices, createPose, createScratch, sampleClip } from '../src/render/models/modelPose';
 import { MODEL_STEPS } from '../src/render/models/modelSteps';
 import { sourceOf, strikersOf } from '../src/render/models/modelStrikers';
 import type { ParticleSpec, Particles } from '../src/render/particles';
-import { createWaterForms } from '../src/render/waterForms';
 import { moveDef, startMove } from '../src/systems/actions';
 import { toCombatant } from '../src/systems/creatures';
 import { stepGame } from '../src/systems/game';
@@ -36,6 +34,7 @@ const modelOf = (asset: string): CreatureModel => {
   }
   return m;
 };
+const chips: FxChips = { throw: () => undefined, update: () => undefined };
 const REACTIONS = new Set(['stagger', 'guardBreak', 'parried', 'death', 'evade']);
 
 describe('what strikes in a blow', () => {
@@ -77,25 +76,6 @@ describe('what strikes in a blow', () => {
     expect(names('dagon_arms')).toEqual(['webL', 'webR']);
     expect(names('dagon_wake')).toEqual(['webR']); // the one webbed hand
     expect(sourceOf(model, 'dagon_bellow')?.name).toBe('mouth');
-  });
-});
-
-describe('the cues of a change of phase', () => {
-  it('are there for every horror brought over whose clip has one', () => {
-    for (const id of reworkedIds()) if (modelOf(getEntity(id)!.model!.asset).clips.has('phase')) expect(PHASE_FX[id]?.length, id).toBeGreaterThan(0);
-  });
-  it('hang on marks of its own clip and points of its own body', () => {
-    for (const [id, cues] of Object.entries(PHASE_FX)) {
-      expect(reworkedMatter(id), id).toBeDefined();
-      const model = modelOf(getEntity(id)!.model!.asset);
-      const marks = model.clips.get('phase')!.markers;
-      const points = new Set([...model.anchors.map((a) => a.name), ...model.bones.map((b) => b.name)]);
-      for (const cue of cues) {
-        expect(marks[`snd_${cue.on}`]?.length ?? 0, `${id}: ${cue.on}`).toBeGreaterThan(cue.nth ?? 0);
-        const used = 'at' in cue ? [cue.at] : 'from' in cue && Array.isArray(cue.from) ? cue.from.flat() : [];
-        for (const p of used) expect(points.has(p as string), `${id}: ${cue.do} at ${String(p)}`).toBe(true);
-      }
-    }
   });
 });
 
@@ -150,7 +130,7 @@ describe("Father Dagon's blows", () => {
       update: () => undefined, count: () => 0,
     };
     const sheets: FxSheets = { throw: (s) => void now.sheets.push({ ...s, frame }), update: () => undefined };
-    const fx = createBodyFx(g, particles, points, trails, sheets, createWaterForms(g, particles, sheets));
+    const fx = createBodyFx(g, particles, points, trails, createMatterForms(g, particles, sheets, chips));
     let time = 0;
     for (const move of Object.keys(moves).filter((m) => m.startsWith('dagon_'))) {
       now = seen[move] = { rows: new Map(), sheets: [], drops: [], tips: new Map(), body: new Map() };
@@ -186,7 +166,7 @@ describe("Father Dagon's blows", () => {
   });
   it('draw their sheets from the hands that strike, where they are', () => {
     for (const move of ['dagon_arms', 'dagon_wake', 'dagon_monolith']) {
-      const rows = [...seen[move].rows].filter(([k]) => /^web[LR]$/.test(k)).flatMap(([, r]) => r);
+      const rows = [...seen[move].rows].filter(([k]) => /^web[LR]:0$/.test(k)).flatMap(([, r]) => r);
       expect(rows.length, move).toBeGreaterThan(10);
       for (const r of rows) expect(Math.min(...seen[move].tips.get(r.frame)!.map((t) => Math.hypot(t.x - r.tip.x, t.y - r.tip.y, t.z - r.tip.z))), move).toBeLessThan(1e-3);
     }
@@ -218,12 +198,5 @@ describe("Father Dagon's blows", () => {
     expect(Math.max(...walls.map((s) => s.to))).toBeGreaterThan(hit.radius * 0.9);
     expect(Math.min(...walls.map((s) => s.from))).toBeLessThan(hit.radius * 0.25); // from close about him...
     expect(Math.max(...walls.map((s) => s.to))).toBeLessThan(hit.radius * 1.2); // ...to where it ends, and no further
-  });
-  it('leave all of it out where the old drawing is asked for', () => {
-    FX.old = true;
-    expect(reworkedMatter('father_dagon')).toBeUndefined();
-    FX.old = false;
-    expect(reworkedMatter('father_dagon')).toBe('water');
-    expect(reworkedMatter('keziah_mason')).toBeUndefined();
   });
 });

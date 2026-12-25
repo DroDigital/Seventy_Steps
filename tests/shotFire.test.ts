@@ -32,7 +32,7 @@ function within(g: THREE.BufferGeometry, p: THREE.Vector3): { wound: number; off
 describe('a shot that burns', () => {
   it('wears its flames on its faces, not in them: about it, and ahead of its middle', () => {
     for (const form of SHOT_FORMS) {
-      const g = SHAPES[form]();
+      const g = SHAPES[form]().toNonIndexed(); // (its faces one by one)
       g.computeBoundingBox();
       const { min, max } = g.boundingBox!;
       const seats = flameSeats(g);

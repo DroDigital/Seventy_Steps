@@ -1,21 +1,12 @@
 /**
- * The horrors whose blows, warnings and change of phase are drawn from their own bodies (docs/FX_FIDELITY.md, "The order of the work"), and
- * what each throws: the pilot first, the rest in batches, each once its author has judged the one before. `?fx=old` draws them as they
- * were, to compare. The list, the flag and the old drawing go when the last batch is done. Data only.
+ * Whether effects are drawn as the rework draws them (docs/FX_FIDELITY.md): `?fx=old` (main.ts) draws every blow, cast and shot as it was
+ * before, to compare. The flag and the old drawing go once the author has judged every batch.
  */
 
-/** What a horror's blows stand up out of the ground and draw through the air (data/fxMatter.ts). */
-export type FxMatter = 'water';
+import { HORROR_FX, type HorrorFx } from './horrorFx';
 
-const REWORKED: Readonly<Record<string, FxMatter>> = {
-  father_dagon: 'water',
-};
-
-/** `old`: every horror drawn as before (`?fx=old`: main.ts). */
+/** `old`: every creature and every shot drawn as before. */
 export const FX = { old: false };
 
-/** What the blows of roster id `id` are made of, if it has been brought over: undefined for one still drawn as before. */
-export const reworkedMatter = (id: string | undefined): FxMatter | undefined => (FX.old || !id || !Object.hasOwn(REWORKED, id) ? undefined : REWORKED[id]);
-
-/** The horrors brought over so far. */
-export const reworkedIds = (): readonly string[] => Object.keys(REWORKED);
+/** What the blows of roster id `id` are made of, if it is a horror (data/horrorFx.ts): undefined for any other, and while the old drawing is asked for. */
+export const horrorFx = (id: string | undefined): HorrorFx | undefined => (FX.old || !id || !Object.hasOwn(HORROR_FX, id) ? undefined : HORROR_FX[id]);

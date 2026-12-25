@@ -100,6 +100,7 @@ import { createSnowPrints } from './render/snowPrints';
 import { holdRelief, reliefFinish, reliefHeld, reliefIsOn, reliefStats, reliefTick, setRelief, setReliefView } from './render/reliefAtlas';
 import { createNearField, nearStats } from './render/displaceField';
 import { warmGrounds } from './render/groundWarm';
+import { warmShots } from './render/shotBodies';
 import { createEndingCard, NEW_GAME_FLAG } from './ui/endingCard';
 import { createDemoEnd } from './ui/demoEnd';
 import { createHud } from './ui/hud';
@@ -546,6 +547,7 @@ else if (params.has('look')) startLookTest();
 else if (params.has('bestiary')) void startBestiary().catch(failedStart);
 else {
   warmGrounds(); // 2026-12-23: the leaf atlas and the grounds painted off the frame while the title stands
+  warmShots(); // 2026-12-25: and the bodies of what is thrown
   const opts: StartOptions = {
     debug: params.has('debug'),
     arena: !__DEMO__ && (params.has('arena') || params.has('spawn')), // (the developers' combat arena: not in the demo)

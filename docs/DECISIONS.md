@@ -7469,3 +7469,31 @@ Asked for: "does the FX fidelity rework only apply to bosses ? if yes, make the 
 - **For the rebalance**: no number of the simulation moved.
 - **Judged from pictures** (`tools/fx_shots.mjs`, the arena at night): eleven blows of the ghoul, the night-gaunt, the man of Leng, the deep one, the gug, the star spawn, the cultist,
   the formless spawn and the hybrid mummy. Not in motion, and no frame time measured: there is no graphics card here.
+
+## 2026-12-25: The effects rework: every other horror, every change of phase, every projectile (docs/FX_FIDELITY.md)
+
+Asked for: "dagon is approved go on with all other bosses. but one question, did you also make the projectiles of the ordinary enemies look way better and less
+crude ? and will the projectiles of bosses be reworked as well ? if not do both."
+
+- **Father Dagon is approved** (the author, 2026-12-25). His water is what the author approved: every other matter's numbers leave it alone.
+- **All horrors at once, not element by element** as the plan had it: a matter, once drawn, serves blows, casts, shots and changes of phase alike, so the fourteen
+  matters were made first and each horror is one line that names two of them (`data/horrorFx.ts`), out of its tale.
+- **No two horrors have the same pair in the same order** (`tests/horrorFx.test.ts`): that is how they are told apart with the colours out.
+- **The projectiles' bodies are sculpted in code, not made with Tripo.** The author's rule on Tripo is about the parts of the creatures' models; these are a hand's
+  breadth to a man's height long and less than a second or two in the air, many of them are liquid, light or smoke, and parts of them move. They are solids blended and
+  meshed when the game begins, in a thread of their own (362,000 faces for all 64), so no file was added.
+- **Lost on purpose**: the flat-shaded look of the old shots. Hard things still have edges; slime, flesh and bone are round.
+- **A shot shows a little of itself in the dark** (`SHOT_LIGHT.self`): one lit by the moon alone was lost against a moor, and it can kill.
+- **A level sweep's sheet opens upward as it goes.** Swept level it is seen edge on from where the investigator stands: a line, and then nothing.
+- **A lash draws one matter, not two**: nine feelers with two sheets each were a tangle.
+- **Lumps are capped** (`LUMP`) at about a forearm's length: Cthulhu's stones were boulders a metre and a half across that filled the picture beside the lens.
+- **Thick matter is not dithered away**: it wears at its edges. A dark sheet half dithered over a pale sky read as a mesh.
+- **What stands up round a body in its change of phase stays under half its height**, and what bursts up in the air is pieces only: crowns of water round Mother Hydra's new
+  heads looked like crowns.
+- **A cue of a change of phase may hang on a frame** where the clip marks no sound (sixteen of the clips have none, or only the cry). The fight's own clock counts it, so it
+  comes at its place in the change's scene as well.
+- **`?fx=old` stays** until the author has judged these; so do the old paths behind it.
+- **Not done**: arrivals, summonings and broken stances have the matters' bursts where they already had a burst, and no new drawing of their own (the plan's next step).
+- **Judged from pictures** (`tools/fx_shots.mjs`, `tools/shot_forms.mjs`, the arena at night), not in motion and not in each horror's own place. No frame time measured: there
+  is no graphics card here. `?perf` on a real one will say.
+- **For the rebalance**: no number of the simulation moved. A projectile's size as it strikes, its speed and its turning are what they were.

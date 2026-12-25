@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import type { V3 } from '../src/core/geom';
 import type { MoveDef } from '../src/data/moves';
 import { ENTITIES } from '../src/data/registry';
-import { reworkedIds } from '../src/data/fxReworked';
 import { CLOSE, closed, litOf, WARN, warningsOf } from '../src/data/warnings';
 import { lookOf } from '../src/render/attackLook';
 import type { Decals } from '../src/render/decals';
@@ -35,7 +34,6 @@ describe('the warnings a blow keeps', () => {
   it('leave Father Dagon only his voice', () => {
     const warned = Object.entries(blowsOf('father_dagon')).filter(([, def]) => warningsOf(def).length);
     expect(warned.map(([name, def]) => [name, warningsOf(def).map((w) => w.kind)])).toEqual([['dagon_bellow', ['mind']]]);
-    expect(reworkedIds()).toContain('father_dagon');
   });
 });
 

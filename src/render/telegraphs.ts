@@ -28,7 +28,7 @@ import type { Decals } from './decals';
 import type { GroundFx } from './groundFx';
 import { drawnFromBody, fromBody, quietBody } from './fromBody';
 import { keptWarnings, markFill, markLit } from './keptWarnings';
-import { surfaceAt } from './waterForms';
+import { surfaceAt } from './matterForms';
 
 /** Metres past its court's wall that a vortex's swirl is drawn (2026-10-29: Azathoth's pull reaches 189 m, and covered the screen in dots). */
 const COURT_SWIRL = 6;

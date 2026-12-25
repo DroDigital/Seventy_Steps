@@ -5,6 +5,8 @@
  * what is theirs. Numbers only: tune them here.
  */
 
+import type { Chip } from './matterKinds';
+
 type Rgb = readonly [number, number, number];
 
 /** Water as it is thrown: its colour where it is deep and where light comes through it, its foam, and the little light it gives of itself (a blow has to be seen at night: data/waterTuning.ts SURGE). */
@@ -20,14 +22,18 @@ export const FX_WATER = {
 /** The sheet behind a striking limb: laid from the edge of what strikes, carried on the way it went, falling and tearing as it thins. */
 export const TRAIL = {
   before: 12, after: 8, // frames before the blow's first live frame and past its last that the limb is followed
-  least: 3.5, // m/s its tip must go at to draw one
-  full: 16, // ...and at which the sheet is whole
+  tall: [1.8, 11] as readonly [number, number], // metres of body between which the next two are told: a man-high one's hand is no slower to the eye for being slower
+  least: [1.9, 3.5] as readonly [number, number], // m/s its tip must go at to draw one
+  full: [9, 16] as readonly [number, number], // ...and at which the sheet is whole
   life: [0.34, 0.62] as readonly [number, number], // seconds a piece of it lasts: at the least speed, and at the full
   carry: 0.22, // of the limb's own speed that the water keeps
   drag: 2.6, // per second
   fall: 7, // m/s²
   step: 0.035, // of the body's height between two of its rows: a turn between two pictures is rounded, not cornered
   drops: 34, // a second, for each limb at full speed
+  broad: [1.9, 1] as readonly [number, number], // how broad it is against the limb's own edge, for a man-high body and for a great one: a hand's breadth is lost at the distance it is fought at
+  open: { from: 0.012, goes: 0.42 }, // of the span: how far apart its two sides start, and go on a second, where the limb sweeps level and the sheet would be seen edge on. Water keeps to the way it was thrown
+  second: { in: 0.3, whole: 0.62, life: 1.2 }, // the second of its two matters goes within the first: how far in from the tip, how much of a sheet it is, how long it lasts against it
 } as const;
 
 /** The curtain a limb lifts off the water as it passes low over it. */
@@ -37,10 +43,14 @@ export const SKIM = {
   up: 0.2, // how high it is thrown, at full speed...
   along: 0.3, // ...and how much of the limb's speed goes with it
   life: 0.85, // seconds
+  dry: 0.62, // ...and of the ground, where it is dust that it lifts
 } as const;
 
 /** How large a drop is, of the body's height: a body of eleven metres throws them by the bucket. */
 export const DROP = [0.009, 0.021] as const;
+
+/** A lump of anything: metres up to which it is as large as its thrower makes it, and how much of what is past that it keeps. A thing forty metres tall throws more of them, not boulders with faces. */
+export const LUMP: { readonly whole: Readonly<Record<Chip | 'speck', number>>; readonly past: number } = { whole: { chunk: 0.28, sliver: 0.3, flake: 0.18, drop: 0.12, speck: 0.26 }, past: 0.1 };
 
 /** Where a limb comes down: a crown of water about it, the foam that runs out, its drops. */
 export const CROWN = {
@@ -55,7 +65,20 @@ export const CROWN = {
   foam: { to: 0.34, wide: 0.12, life: 1.5 },
   drops: 26,
   dry: 0.55, // on dry ground: only what he carries on him
+  place: 0.6, second: 0.62, // how much of the ground itself comes up with what the horror throws, and of the second of its two matters
 } as const;
+
+/** A body no taller than a man strikes as large as one of `least` metres; from `from` up, as large as it is. */
+export const WHOLE = { least: 2.4, from: 4 } as const;
+
+/** Ground that bursts (`up`: metres at the least, at the most, and for each metre of its radius), and what a shot does as it breaks (each: metres, and for each metre of its size). */
+export const SPLASH = {
+  burst: { up: [0.9, 4.4, 0.85] as readonly [number, number, number], life: 0.9, bits: [8, 7] as readonly [number, number] },
+  shot: { wide: [0.45, 1.9] as readonly [number, number], up: [0.4, 1.25] as readonly [number, number], life: 0.7, place: 0.5, bits: [9, 24] as readonly [number, number], span: 4.6 },
+} as const;
+
+/** What a caster draws in: the most specks a frame over the first, and the seconds each takes. */
+export const GATHERED = { most: 2, life: [0.26, 0.44] as readonly [number, number] } as const;
 
 /** A blow that goes out all round the body (`reach` nought): a wall of it at the blow's own radius. */
 export const RING = { from: 0.16, up: 0.3, life: 0.85, lean: 0.7, foam: { wide: 0.16, life: 1.7 }, drops: 90 } as const;
@@ -81,8 +104,19 @@ export const VOICE = {
   spray: 9, // a frame, as it is given
   speed: 13, // m/s
   front: { up: 0.075, lean: 1.4, every: 9, to: 3.1, life: 0.95 }, // the low walls that run out before it, one every nine frames; how far, of the height: a voice that carries eighty metres has to be seen from where he stands who hears it
-  shiver: { in: 2, out: 9, to: 2.1, up: [1.6, 4.2] as readonly [number, number] }, // the flood leaps under it: drops a frame as the breath is drawn and as it is given, how far out (of the height), m/s
+  rib: { up: 0.11, life: 1.1 }, // on dry ground: how high the ribs of air stand, of the height, and how long they last against the water's walls
+  shiver: { in: 2, out: 9, dry: 0.3, to: 2.1, up: [1.6, 4.2] as readonly [number, number] }, // the flood leaps under it: drops a frame as the breath is drawn and as it is given (`dry`: of those, grit off the ground), how far out (of the height), m/s
 } as const;
 
 /** What a hand leaves on whoever it meets. */
 export const STRUCK = { drops: 14, up: 0.6, wide: 0.5, life: 0.4 } as const; // metres and seconds
+
+/** What a caster does that is no blow (render/castFx.ts). Metres and seconds, but where they say frames. */
+export const CAST = {
+  gather: { range: [0.9, 5] as readonly [number, number], per: 0.42 }, // how far round its hand it draws in from: of its height, held between these
+  seethe: { least: 0.3, most: 1.6, up: [0.8, 2.6] as readonly [number, number] }, // pieces a frame that a mark lifts, waiting and as it bursts; m/s
+  wave: { every: 0.16, ahead: 0.42, up: [0.35, 0.42] as readonly [number, number] }, // a front that runs out: seconds between two walls of it, seconds each goes on; how high: at the least, and for each metre of its breadth
+  pull: { every: 0.09, life: 0.8, bits: 3, arc: [0.35, 0.8] as readonly [number, number] }, // the ground drawn in to a vortex: seconds between two arcs of it, how long each takes, pieces a frame, how much of the round each is (radians either side)
+  beam: { size: 0.85, every: 0.1 }, // where a beam ends: how large it breaks, and, of one that sweeps, how often
+  leaves: 4, // seconds what lies on the ground stays there
+} as const;
