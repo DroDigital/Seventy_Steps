@@ -7561,3 +7561,8 @@ Asked for: "review the next phase, make it better, and start it." The plan had o
 - **The rays of light and the ash were sieved** by the dither wherever they were thin, in blows as well: whole now, and thinner at their ends.
 - **Judged from pictures**, all 49 arrivals and all the falls, in the arena at night: not in motion, not in each one's own place. No frame time measured: there is no graphics card here.
 - **For the rebalance**: no number of the simulation moved.
+- **From the review of the pull request** (three findings, all of them right, each with a test in `otherMoments.test.ts`): a creature's joints are kept as it is drawn whatever it is at, not only
+  in a blow or a fight (an ordinary one's dust never came, and a tall one's opening could not find the limb nearest to the blade); what goes on for a while in a fall goes by the body's
+  clock, not the picture's; and a change of phase hears the marks of its own clip only (a mark now says which clip it is of), for a blow after it may make the same sound.
+- **The dust of an ordinary fall was then measured on all 43** (their models run through their deaths): 36 raise it, some twice, on their knees and as the rest follows. The other seven are two
+  swarms, two that crawl, the bog's wraith, which fades, and two with a death of their own.

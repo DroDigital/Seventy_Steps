@@ -249,7 +249,8 @@ Built (2026-12-25), and what each stands on:
   dots is thrown as pieces, water or signs from the bones; the rings of light are gone. A body that bursts goes in under half its death (`by`)
   and does not stand there after its own blast; Hastur's robe goes in torn strips from the hem up (`strips`), not in level bands.
 - **An ordinary creature's fall** (`render/foeFallFx.ts`): the ground stands up low about it as its body meets it, read from its joints, and
-  not at the blow that killed it.
+  not at the blow that killed it; on its knees and again as the rest follows, for one that goes down so. What crawls, swarms or fades raises none.
+- **A fall's clock is the body's** (`render/deathClock.ts`): a horror's scene slows its fall to a fifth, and what streams off it goes on for as long as it falls.
 - **Light no longer in dots**: the rays of the `star` matter are whole and go to a point (a ray thinner than a texel of the picture was a line of dots), and `ash`
   thins out at its edges and is not sieved.
 

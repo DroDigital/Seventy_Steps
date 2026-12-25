@@ -59,8 +59,8 @@ export interface PlayInput {
 }
 
 export interface ModelPlayer {
-  /** The pose to draw now. `marker`, if given, hears each marker a clip passes (a foot's contact, a strike, a cry). */
-  update(input: PlayInput, marker?: (name: string) => void): Pose;
+  /** The pose to draw now. `marker`, if given, hears each marker a clip passes (a foot's contact, a strike, a cry), and which clip that is. */
+  update(input: PlayInput, marker?: (name: string, clip: string) => void): Pose;
   /** A wound from `side`: its flinch begins. */
   hurt(side: HurtSide, time: number): void;
   /** An act of its own (`phase`, `howl`): its clip once through, laid over whatever plays; nothing if it has no such clip. `stage`: the phase
@@ -142,8 +142,8 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
   let playing: { clip: ModelClip; frame: number } | null = null; // the clip a move plays, and its frame (none while it is carried)
   const state: ModelPlayer['state'] = { clip: 'idle', frame: 0, walk: 0, run: 0, turn: 0, act: null };
 
-  const passed = (c: ModelClip, a: number, b: number, hear: (name: string) => void): void => {
-    for (const name in c.markers) for (const f of c.markers[name]) if ((a < b && f > a && f <= b) || (a > b && (f > a || f <= b))) hear(name); // (a loop that wrapped passes what lies beyond its end and before its start)
+  const passed = (c: ModelClip, a: number, b: number, hear: (name: string, clip: string) => void): void => {
+    for (const name in c.markers) for (const f of c.markers[name]) if ((a < b && f > a && f <= b) || (a > b && (f > a || f <= b))) hear(name, c.name); // (a loop that wrapped passes what lies beyond its end and before its start)
   };
 
   /** How long bone `b` takes over a transition: a blend, or its settle over a start or a stop if that is longer. */

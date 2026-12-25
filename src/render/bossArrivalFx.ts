@@ -59,7 +59,7 @@ export function createBossArrivalFx(g: Game, cues: BodyCues): BossArrivalFx {
       }
       for (const m of marked(time)) {
         const at = live.get(m.id);
-        if (at?.owner === m.owner) at.act.mark(m.name);
+        if (at?.owner === m.owner && m.clip === 'arrive') at.act.mark(m.name);
       }
       for (const [id, at] of live) {
         if (time - at.from > LASTS || (at.scene && !g.cutscene) || !g.ecs.c.model.has(id)) live.delete(id); // (a scene passed over takes the rest of it with it)

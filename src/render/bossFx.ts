@@ -122,7 +122,7 @@ export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, 
       melee.update(alpha);
       change.update(time);
       arrival.update(time);
-      fall.update(time);
+      fall.update(alpha, time);
       cues.update(time);
       bodies.update(alpha, time);
       casts.update(alpha, time);
@@ -130,7 +130,7 @@ export function createBossFx(scene: THREE.Scene, g: Game, particles: Particles, 
       stances?.update(alpha, time);
       shots.update(alpha, time, eyeOf(camera));
       foes.update(alpha, time);
-      fallen.update(time);
+      fallen.update(alpha, time);
       trails.update(time); // (once all that is thrown in this picture is)
       sheets.update(time);
       chips.update(time);

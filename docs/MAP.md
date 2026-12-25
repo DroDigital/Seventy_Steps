@@ -470,7 +470,7 @@ New work adds its line here, not to CLAUDE.md.
   `tools/shot_forms.mjs` (every projectile photographed), `tools/fx_page.mjs` (the page both photo tools shoot, and keep). The other moments (the same
   day): `src/data/bodyCues.ts` (what a cue of a body's act can be) and `src/render/bodyCues.ts` (the one player of them: changes of phase, arrivals, falls);
   `bossArrivalFx.ts` and `bossFallFx.ts` in both folders (every horror's arrival and every death's cues, and when they run), `src/data/fallMatter.ts` (which
-  pieces a death's matters are), `src/render/foeFallFx.ts` (an ordinary creature that comes down dead); `src/data/calledTuning.ts`, `src/render/callFx.ts` and
+  pieces a death's matters are), `src/render/foeFallFx.ts` (an ordinary creature that comes down dead), `src/render/deathClock.ts` (how far a death has gone, in a scene that slows it); `src/data/calledTuning.ts`, `src/render/callFx.ts` and
   `servantRise.ts` (what is called up: the way it comes, what runs to its place, how far out of the ground it is drawn); `src/data/stanceTuning.ts` and
   `src/render/stanceFx.ts` (a stance broken, and the slivers that hang where a riposte goes). Test: `otherMoments.test.ts`, `horrorFx.test.ts`. Tool:
   `tools/moment_shots.mjs`.

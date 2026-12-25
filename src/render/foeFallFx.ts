@@ -9,12 +9,13 @@ import { FALLEN } from '../data/fxMatter';
 import type { Game } from '../systems/components';
 import { attackLook } from './attackLook';
 import { fallOf } from './bossFallFx';
+import { DeathClock } from './deathClock';
 import { quietBody } from './fromBody';
 import { matterTone, type MatterForms } from './matterForms';
 import type { BodyPoints } from './models/bodyPoints';
 
 export interface FoeFallFx {
-  update(time: number): void;
+  update(alpha: number, time: number): void;
 }
 
 const FAR = 60; // metres beyond which none of it is drawn
@@ -23,28 +24,28 @@ const JOINTS = [0.05, 0.17, 0.29, 0.41, 0.53, 0.65, 0.77, 0.89]; // those of a b
 /** The middle of the joints of a body. */
 interface Middle { x: number; y: number; z: number }
 
-/** How a body goes down, told picture by picture by the height its joints have over its feet: true once, as it is stopped. */
+/** How a body goes down, told picture by picture by the height its joints have over its feet: true each time it is stopped, on its knees and again as the rest of it follows. */
 export class ComingDown {
-  private from = 0;
+  private from = 0; // the highest it has been since it was last stopped (one that rears up falls from there)
   private last?: { y: number; time: number };
   private falling = false;
-  private down = false;
   at(y: number, time: number): boolean {
     const dt = this.last ? time - this.last.time : 0;
-    if (!this.last) this.from = y;
     if (this.last && dt <= 0) return false;
     const speed = this.last ? (y - this.last.y) / dt : 0;
+    this.from = this.last ? Math.max(this.from, y) : y;
     this.last = { y, time };
-    if (this.down) return false;
     if (speed < -FALLEN.fast) this.falling = true;
     if (!this.falling || speed < -FALLEN.slow || y > this.from * FALLEN.low) return false;
-    return (this.down = true);
+    this.falling = false;
+    this.from = y;
+    return true;
   }
 }
 
 export function createFoeFallFx(g: Game, points: BodyPoints, forms: MatterForms): FoeFallFx {
   const c = g.ecs.c;
-  const falls = new Map<Entity, { way: ComingDown; frame: number }>();
+  const falls = new Map<Entity, { way: ComingDown; clock: DeathClock; frame: number }>();
   const middleOf = (id: Entity): Middle | undefined => {
     const all = JOINTS.map((k) => points.some(id, k));
     const sum = { x: 0, y: 0, z: 0 };
@@ -57,7 +58,7 @@ export function createFoeFallFx(g: Game, points: BodyPoints, forms: MatterForms)
     return sum;
   };
   return {
-    update(time) {
+    update(alpha, time) {
       const me = c.transform.get(g.player.id)?.pos;
       for (const [id, a] of c.actor) {
         const p = c.transform.get(id)?.pos;
@@ -66,11 +67,12 @@ export function createFoeFallFx(g: Game, points: BodyPoints, forms: MatterForms)
           continue;
         }
         let fall = falls.get(id);
-        if (!fall || a.frame < fall.frame) falls.set(id, (fall = { way: new ComingDown(), frame: a.frame }));
+        if (!fall || a.frame < fall.frame) falls.set(id, (fall = { way: new ComingDown(), clock: new DeathClock(), frame: a.frame }));
         fall.frame = a.frame;
+        const gone = fall.clock.tell(a, alpha, time); // (as fast as it falls, though a horror's scene slows all the world)
         const middle = middleOf(id);
         const height = points.height(id);
-        if (!middle || !height || !fall.way.at(middle.y - p.y, time)) continue;
+        if (!middle || !height || !fall.way.at(middle.y - p.y, gone)) continue;
         const look = attackLook(g, id);
         forms.crown(middle.x, middle.z, height, FALLEN.hard, { look, tones: [matterTone('dust', look.line)] }, time);
       }

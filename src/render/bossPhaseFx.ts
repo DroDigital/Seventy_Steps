@@ -6,9 +6,11 @@
 
 import type { Entity } from '../core/ecs';
 import { PHASE_FX, type PhaseCue } from '../data/bossPhaseFx';
+import { clipBase } from '../data/modelStages';
 import type { Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
 import { actBegins } from '../systems/fightPhase';
+import type { Fight } from '../systems/fightTypes';
 import { ActCues, type BodyCues } from './bodyCues';
 import { fromBody } from './fromBody';
 import { markReader } from './models/modelMarks';
@@ -18,6 +20,13 @@ export interface BossPhaseFx {
 }
 
 const ACT = 420; // frames from a phase's beginning within which a mark is its change's: the longest act is shorter
+
+/** Whether a mark on `clip` is of the change of phase of fight `f`: on its `phase` clip, or, where the change gave it another body, on the move that one opened with. A blow struck soon after it may make the same sound. */
+export function ofChange(f: Pick<Fight, 'phasedAt' | 'stood' | 'frames'>, clip: string): boolean {
+  const { stood } = f;
+  if (!stood || stood.frames !== f.phasedAt) return clip === 'phase';
+  return clip === clipBase(stood.opening.move) && f.frames - stood.frames <= stood.opening.frames;
+}
 
 export function createBossPhaseFx(g: Game, cues: BodyCues): BossPhaseFx {
   const c = g.ecs.c;
@@ -46,7 +55,7 @@ export function createBossPhaseFx(g: Game, cues: BodyCues): BossPhaseFx {
       now = time;
       for (const m of marked(time)) {
         const at = changing(m.id);
-        if (at?.owner === m.owner) at.act.mark(m.name);
+        if (at?.owner === m.owner && ofChange(c.fight.get(m.id)!, m.clip)) at.act.mark(m.name);
       }
       for (const id of c.fight.keys()) { // those that come on a frame of it
         const at = changing(id);
