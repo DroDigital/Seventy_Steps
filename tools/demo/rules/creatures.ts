@@ -40,6 +40,10 @@ export const rules: readonly PruneRule[] = [
   byEntity('src/data/heft.ts', 'REEL'),
   byEntity('src/data/horrorFx.ts', 'HORROR_FX'), // (2026-12-25, the effects rework: what each horror's blows are made of, and what their changes of phase do to the water and the air)
   byEntity('src/data/bossPhaseFx.ts', 'PHASE_FX'),
+  byEntity('src/data/bossArrivalFx.ts', 'COMING_FX'), // (the other moments, 2026-12-25: how each comes, how each comes down, and those that are called up other than out of the ground)
+  byEntity('src/data/bossArrivalFx.ts', 'ARRIVAL_FX'),
+  byEntity('src/data/bossFallFx.ts', 'FALL_FX'),
+  byEntity('src/data/calledTuning.ts', 'CALLED'),
   byEntity('src/data/landings.ts', 'LAND_VOICE'),
   byEntity('src/data/reviewedLook.ts', 'REVIEWED_EYES'),
   byEntity('src/data/reviewedLook.ts', 'REVIEWED_BODY'),
