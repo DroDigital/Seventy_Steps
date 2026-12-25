@@ -43,6 +43,7 @@ varying vec3 vBind;
 #endif
 #ifdef FIGURE_SKIN
 uniform highp sampler2D uBones;
+uniform vec4 uJoint[64]; // (the creatures' blend, which a figure's skin shares, may name it for what is cut away: a figure has none)
 attribute vec4 aSkinIndex;
 attribute vec4 aSkinWeight;
 ${SKIN_BLEND}
