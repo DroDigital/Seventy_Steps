@@ -1,6 +1,6 @@
 /** What `node tools/bands.mjs --write` writes: docs/BALANCE.md and docs/NGPLUS_RESULTS.md, from the fights measured, and data/bossStanding.ts, from the balance model. */
 
-import { BOSS_BAND } from '../src/data/bossPunish';
+import { BOSS_BAND, type PunishBand } from '../src/data/bossPunish';
 import { BOSS_JOURNEY_HEALTH } from '../src/data/ngPlusTuning';
 import { getEntity, variantOf, type Variant } from '../src/data/registry';
 import type { EntityDef } from '../src/data/schema';
@@ -14,6 +14,7 @@ import { MATES, type PersonaId } from './personas';
 const WHO: readonly PersonaId[] = ['masher', 'learner', 'adept'];
 const PLACES = ['standing', 'cap'] as const;
 const JOURNEYS = ['ng1', 'ng7', 'ng7cap'] as const;
+const BANDS: readonly PunishBand[] = ['first', 'middle', 'deep', 'last'];
 const formOf = (id: string, variant?: Variant): EntityDef => (variant ? variantOf(getEntity(id)!, variant)! : getEntity(id)!);
 const nameOf = (id: string, variant?: Variant): string => formOf(id, variant).name;
 const percent = (x: number): string => `${Math.round(x * 100)}%`;
@@ -60,9 +61,9 @@ Each figure is the share of the fights won, how long the won ones lasted (the lo
 lives: past 1, more than all their health and the Reagent they carry. Written by \`tests/personas.ts\` and \`tests/bandRuns.ts\`; held by
 \`tests/bandsFirst\`, \`bandsMiddle\`, \`bandsDeep\` and \`bandsLast.test.ts\` (audits) to the bands of \`tests/bands.ts\`:
 
-| | Masher | Learner | Adept |
-| --- | --- | --- | --- |
-${PLACES.map((p) => `| At ${p === 'cap' ? 'the cap' : 'the standing'} | ${WHO.map((w) => bandText(WHOLE[p][w])).join(' | ')} |`).join('\n')}
+| Horrors | Met | Masher | Learner | Adept |
+| --- | --- | --- | --- | --- |
+${BANDS.flatMap((b) => PLACES.map((p) => `| ${b} | at ${p === 'cap' ? 'the cap' : 'the standing'} | ${WHO.map((w) => bandText(WHOLE[b][p][w])).join(' | ')} |`)).join('\n')}
 
 Dagon and Hydra are met together and fought so, and Brown Jenkin joins Keziah once she is half spent and dies with her: each pair is one fight.
 The Elder Shoggoth and the Polyp Swarm, which a dungeon holds, are met at the standing of their ring's first horror.
