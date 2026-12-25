@@ -4,10 +4,11 @@
  * is there, and shown as he comes to the door. They have no flame, no halo and no sound, and a mind takes no comfort of them. Render only.
  */
 
-import type { V3 } from '../core/geom';
+import type { V3, XZ } from '../core/geom';
 import { KEY, STAGE_LIGHTS, type KeyLight } from '../data/keyLights';
 import { LANTERN, type Vec3 } from '../data/tuning';
 import { bossStages, stageAbout, type BossStage } from '../world/bossStages';
+import { kitOfRoom, roomAt } from '../world/dungeonKit';
 import { hexToRgb, luma } from './palette';
 import type { LightSpot, Lit } from './worldLights';
 
@@ -31,6 +32,13 @@ const smooth = (v: number): number => v * v * (3 - 2 * v);
 export function stageShare(kind: BossStage['kind'], gap: number): number {
   const [none, whole] = kind === 'hall' ? KEY.door : KEY.court;
   return smooth(clamp01((none - gap) / (none - whole)));
+}
+
+/** How much of a stage's light shows at a point: of a hall under a roof none but within its dungeon, for its walls keep it in (2026-12-25: it lit the street before a shut house). */
+export function stageLit(stage: BossStage, p: XZ): number {
+  const { dungeon, room } = stage;
+  if (dungeon && room && kitOfRoom(dungeon, room).roof !== 'open' && !roomAt(dungeon, p.x, p.z)) return 0;
+  return stageShare(stage.kind, stage.gap(p));
 }
 
 function spotOf(stage: BossStage, k: KeyLight): LightSpot {
@@ -80,7 +88,7 @@ export function stageKeys(stage: BossStage): readonly LightSpot[] {
 export function keysAbout(at: V3): Lit[] {
   const stage = stageAbout(at, Math.max(KEY.door[0], KEY.court[0]));
   if (!stage || at.y > stage.mid.y + OVER || at.y < stage.mid.y - UNDER) return [];
-  const v = stageShare(stage.kind, stage.gap(at));
+  const v = stageLit(stage, at);
   return v <= 0.02 ? [] : stageKeys(stage).map((s) => ({ s, d: Math.hypot(s.x - at.x, s.y - at.y, s.z - at.z), v }));
 }
 

@@ -198,6 +198,7 @@ export function propWalls(p: Prop): Collider[] {
   }
   const [sx, sy, sz] = scaleOf(p.set);
   const [s, c] = [Math.sin(p.yaw), Math.cos(p.yaw)];
+  const marks = marksOf(p);
   return solids.map(([cx, cz, hx, hz, y0, y1]) => ({
     kind: 'obox' as const,
     x: p.x + cx * sx * c + cz * sz * s,
@@ -207,6 +208,7 @@ export function propWalls(p: Prop): Collider[] {
     yaw: p.yaw,
     y0: p.y + (y0 <= 0.001 ? -0.5 : y0 * sy),
     y1: p.y + y1 * sy,
+    ...marks,
   }));
 }
 
@@ -247,20 +249,22 @@ const WALL_FOOT: Readonly<Record<string, number>> = {
 const LOW = 0.82;
 const isLow = (p: Prop): boolean => p.h <= LOW && (p.kind === 'stump' || p.kind === 'log' || p.kind === 'rock' || (p.kind === 'set' && p.h <= 0.6 && Math.max(p.w, p.d) <= 1.6));
 
+/** What a prop's solids are besides, be they its one collider or its model's boxes (2026-12-25: the boxes went without, and a mount was stopped by a scene's bricks): an open lantern's cage, and what a mount goes over. */
+const marksOf = (p: Prop): { lightPass?: true; low?: true } => ({ ...(p.kind === 'set' && p.set && LANTERN_MODELS[p.set.id] && { lightPass: true as const }), ...(isLow(p) && { low: true as const }) });
+
 /** The prop's collider, or null for what is walked through (bushes, fire pits). */
 export function propCollider(p: Prop): Collider | null {
   if (OPEN.has(p.kind) || (p.kind === 'set' && (!p.set || p.set.walk))) return null;
-  const light = p.kind === 'set' && p.set && LANTERN_MODELS[p.set.id] ? { lightPass: true } : {};
-  const low = isLow(p) ? { low: true } : {};
+  const marks = marksOf(p);
   if (p.kind === 'set' && p.set?.round) {
     const foot = SET_KITS[p.set.id]?.foot; // (2026-12-12: a piece that stands on less than it spreads, a banner's pole, is solid where it stands)
-    return { kind: 'cylinder', x: p.x, z: p.z, radius: foot ? foot * (p.set.scale ?? 1) : Math.max(p.w, p.d), y0: p.y - 0.5, y1: p.y + p.h, ...light, ...low };
+    return { kind: 'cylinder', x: p.x, z: p.z, radius: foot ? foot * (p.set.scale ?? 1) : Math.max(p.w, p.d), y0: p.y - 0.5, y1: p.y + p.h, ...marks };
   }
   if (ROUND.has(p.kind)) {
     const radius = p.kind === 'rock' ? p.w * 0.8 : p.kind === 'lamp' || p.kind === 'cross' ? 0.18 : p.w + 0.05;
-    return { kind: 'cylinder', x: p.x, z: p.z, radius, y0: p.y - 0.5, y1: p.y + p.h, ...low };
+    return { kind: 'cylinder', x: p.x, z: p.z, radius, y0: p.y - 0.5, y1: p.y + p.h, ...marks };
   }
   const depth = p.set?.id === 'work_wall' && p.set.v === 1 ? 1.34 : WALL_FOOT[p.set?.id ?? ''] ?? 1;
   const below = Math.max(0.5, p.set?.drop ?? 0);
-  return { kind: 'obox', x: p.x, z: p.z, hx: p.w, hz: p.d * depth, yaw: p.yaw, y0: p.y - below, y1: p.y + p.h + (p.kind === 'house' ? p.w : 0), ...light, ...low };
+  return { kind: 'obox', x: p.x, z: p.z, hx: p.w, hz: p.d * depth, yaw: p.yaw, y0: p.y - below, y1: p.y + p.h + (p.kind === 'house' ? p.w : 0), ...marks };
 }

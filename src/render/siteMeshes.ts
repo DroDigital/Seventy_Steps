@@ -587,13 +587,13 @@ export function* dungeonJob(d: Dungeon, done: (meshes: THREE.Mesh[], lights: Lig
   if (halls.size) {
     over.push(...built.slice(inHand)); // the hill, its works and all that grows on it
     built.push(...[...halls.values()].flat(), ...over.filter((m) => !built.includes(m)));
-    roofed(d.layout, halls, over);
   }
   const crypt = __DEMO__ ? undefined : cryptOf(d.layout);
   const decor = crypt ? d.decor.filter((p) => !isCrypts(crypt, p)) : d.decor;
   if (decor.length && region) yield* propJob(decor, region, (m, l) => void (built.push(...m), lights.push(...l))); // the boss room's heart and braziers (round 13)
   if (!__DEMO__ && crypt) built.push(...(yield* cryptMeshes(crypt, d.parts, d.decor)));
   for (const l of lights) if (l.kind === 'lamp') l.walled = true; // (its set's lamps too)
+  if (halls.size) roofed(d.layout, halls, over); // (with its meshes handed over in the same step: they are let go of as those leave the scene, which those of a job stopped half way never entered)
   markStairLights(d.layout, lights); // (round 105, after the decorative lights too: the Stairs of Slumber's braziers in its cavern and at its gate are dimmed, and gutter as the mind fails)
   done(built, lights);
 }

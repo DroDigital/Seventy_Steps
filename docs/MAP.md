@@ -828,3 +828,5 @@ New work adds its line here, not to CLAUDE.md.
   `snd_flap`), `data/creatureFoley.ts` (`CLIP_SOUNDS`: a set may be a creature's own), `render/models/modelPlayer.ts` (the markers of a flight, a standing loop, a turn, a stoop and a flinch heard),
   `render/models/modelMarks.ts` (`rest`: a mark of the standing loop); `tests/wingbeats.test.ts`, `tests/restSounds.test.ts`.
 - 2026-12-25, Reduced motion heard by what moves already: `ui/menuFx.ts` `onReducedMotion` (the menus' cursor, `ui/cursor.ts`; `tests/menuCursor.test.ts`). The demo's menu views: `tests/demo/plates.test.ts`.
+- 2026-12-25, the lit places' review (docs/DECISIONS.md): `render/keyLights.ts` `stageLit` (a roofed hall lights nothing outside its dungeon), `render/worldLights.ts` `nearness` (the one measure a light is chosen and faded by),
+  `world/props.ts` `marksOf` (what a prop's solids are besides); `tests/warmWebGL.test.ts` (a torch beside a moon), `tests/vaultsLetGo.test.ts`, and cases in `bossStages`, `worldLights`, `worldColliders` and `poiFx`.

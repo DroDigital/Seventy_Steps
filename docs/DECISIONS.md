@@ -7648,3 +7648,16 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
 - **Reduced motion did not still the menus' cursor**, which read the switch once: its motes went on round it and its trail followed the hand on the very page the switch is on. `onReducedMotion` (`ui/menuFx.ts`)
   says when the switch is set; the cursor is drawn again and its trail stops or starts. Begun with the switch on, the trail had also lain unmoved in the window's top left corner: it is not shown then.
 - Left as they were, and older than the menus' round: the HUD's own small motions (`hud.ts`, `hudKit.ts`, `vitalsCss.ts`, `inkTitle.ts`) ask the system's wish and not the game's switch.
+
+## 2026-12-25, seven findings of the review of the lit places (asked: "fix all"; all real)
+
+- **A boss hall's lights lit the street before a shut house.** Under a roof they show within its dungeon alone now (`stageLit`, `render/keyLights.ts`), and so do its shafts; the ease over the last 7 m to the hall stays, in
+  the rooms about it. No way in from outside is nearer a hall than 32 m, so nothing comes on at a doorstep. A hall open to the sky lights the ground about it as it did.
+- **A monument's moon came on and went out at a stroke**, at 94 of 146 monuments and scenes walked up to (the whole of its light in one step). It faded by one measure and was chosen by another. One measure (`nearness`,
+  `render/worldLights.ts`) now says its place in the line, whether it is in reach and how much of it shows: the most any changes in 0.2 m fell from 49.8 to 2.9. It also reaches past the 120 m at which lights
+  were dropped. The moon keeps its lamp where it was crowded out, so fires near the middle give up some light: 15% at the most (the Coffin Clock), 1 to 12% at six more places, under 1% elsewhere.
+- **Firelight went cold beside a monument's moon** on every wall but a white one: the moon's part was taken out of the lamps' without the wall's own colour (`shaders/world.ts`).
+- **The smoke and rays of the secrets wore out**: their hash ran out of a float's digits as their cells went by with the time. They use the world's (`hash12`), and are as even after ten hours as in the first second.
+- **A mount was stopped by a scene's ankle-high litter**: a model's own boxes did not say they were low, nor that light falls through a lantern (`marksOf`, `world/props.ts`).
+- **A dungeon left as it was being built kept its hall's roof in hand for good**: it is listed in the step its meshes are handed over (`dungeonJob`).
+- Seen and left, for not being asked for: the wake of a boat (`boats/wake.ts`) has a hash of the same make.
