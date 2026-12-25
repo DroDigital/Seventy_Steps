@@ -7322,22 +7322,6 @@ The remodelled Yithian and Dunwich Horror, and the other branch's repainting wit
   the mind, with 54% less of the body (`tests/foeAfar.test.ts`).
 - `CLAUDE.md` is this branch's short one. `main`'s long map, tools and assets, and all it had added to them, are in `docs/MAP.md`, `docs/TOOLS.md` and `docs/ASSETS.md`.
 
-## 2026-12-24: The Children of Yig on the ground (asked for)
-
-- **Why they flew.** `hips` is where a body's hips are, in metres; `hips_rot` turns them, in degrees. The snakes' slither (`child_of_yig_clips.py`
-  `wave`) wrote each bone's degrees by its name, the hips' into `hips`: 4 in the idle, 12 in the walk, 16 in the run and 10 in the turn, metres up
-  and down. The bake, the file's scale and the game's reading of it were right. The wave now turns `hips_rot`, as it was meant to.
-- **What the ground hid.** Their tails were raised with the wrong sign, so the buzzing rattle went 7 to 8 cm under in the stagger and the bite; and at death
-  the whole S was rolled about the hips, its chest and head 9 cm under. The tail is raised; each length of the body rolls about itself where it lies (`side`
-  in `child_of_yig.py` `solve`); the neck falls its length along the ground and gives once as it lands. No point of the skin lies more than 6 mm under now.
-- **Baked with `reclip.py`**: the mesh, the weights and the page are the shipped bytes; the bite's path is what it was. A death is no longer drawn
-  back to the standing pose at its end there: it refused this one for lying down.
-- **Every other model was read** (107 of them, 2,397 clips): none has the fault. `tests/modelRootHeights.test.ts` holds them. Asked for were the
-  exceptions of leaps, flight and deaths; what comes up out of the ground or goes under it on purpose (ten arrivals, the Colour's flicker and flare, Hastur's
-  stride, the undertow) is named with them, each with why, and a name no longer needed fails.
-- **Seen and left**: the snakes' heads are not joined to their necks. `FRONT` has five bones for the six lengths from `BODY[3]` to `BODY[9]`, so `clay()`
-  never lays the last, and 3 cm of air shows between them. It is the mesh's, which was to stay as it is.
-
 ### The weight pass: the great bodies given their weight, and their sounds (2026-12-24)
 
 Asked for: "continue with the next phase that comes after the enemy 3D remodelling"; "also review the weight MD for anything that can be
@@ -7365,3 +7349,32 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
   - The bot loses 0.34 of a life to the pair of sea gods from 10 m (it was over 0.35), and their recoveries are from 96 frames of 461 (120).
   - The second foot of the Other Gods' tremor asks 0.7 more stamina than a roll and a light blow. A body that borrows Cthulhu's feelers recovers in 72 frames (34).
   - A great body turns slower by the root of its size, so one may get behind the Colossus and Cthulhu more easily.
+
+## 2026-12-24: The Children of Yig on the ground (asked for)
+
+- **Why they flew.** `hips` is where a body's hips are, in metres; `hips_rot` turns them, in degrees. The snakes' slither (`child_of_yig_clips.py`
+  `wave`) wrote each bone's degrees by its name, the hips' into `hips`: 4 in the idle, 12 in the walk, 16 in the run and 10 in the turn, metres up
+  and down. The bake, the file's scale and the game's reading of it were right. The wave now turns `hips_rot`, as it was meant to.
+- **What the ground hid.** Their tails were raised with the wrong sign, so the buzzing rattle went 7 to 8 cm under in the stagger and the bite; and at death
+  the whole S was rolled about the hips, its chest and head 9 cm under. The tail is raised; each length of the body rolls about itself where it lies (`side`
+  in `child_of_yig.py` `solve`); the neck falls its length along the ground and gives once as it lands. No point of the skin lies more than 6 mm under now.
+- **Baked with `reclip.py`**: the mesh, the weights and the page are the shipped bytes; the bite's path is what it was. A death is no longer drawn
+  back to the standing pose at its end there: it refused this one for lying down.
+- **Every other model was read** (107 of them, 2,397 clips): none has the fault. `tests/modelRootHeights.test.ts` holds them. Asked for were the
+  exceptions of leaps, flight and deaths; what comes up out of the ground or goes under it on purpose (ten arrivals, the Colour's flicker and flare, Hastur's
+  stride, the undertow) is named with them, each with why, and a name no longer needed fails.
+- **Seen and left**: the snakes' heads are not joined to their necks. `FRONT` has five bones for the six lengths from `BODY[3]` to `BODY[9]`, so `clay()`
+  never lays the last, and 3 cm of air shows between them. It is the mesh's, which was to stay as it is.
+
+## 2026-12-25: The Children of Yig's heads on their necks (asked for)
+
+- **Why they were loose.** The neck is the last two lengths of the spine (`BODY[7]` to `BODY[9]`) on one bone, and `clay()` laid a length to a bone, so the one up
+  to the skull was never laid. It is now; the skeleton is as it was. `check.py` and the build had nothing to say of a body in two pieces:
+  `tests/modelWhole.test.ts` holds the snake to one, at each level of detail.
+- **Built again whole** (`build.py --redo all`). The unchanged source was built first and gave the shipped mesh and page to the byte, so what differs is the
+  neck's: the same triangles (1,200 / 600 / 280), half the nearest mesh's points not moved at all, 235 texels to the metre where there were 239, the same paint
+  (it is laid by place).
+- **The fallen neck lies flat.** With the length laid, the neck's bend stood up off the ground in the death like a hump. It is turned 56 degrees about the line from
+  its foot to the skull (`NECK_LIES`), and the front of the body is let down with it. The other clips are as they were.
+- **Every other model was read for a loose head**: none. The furthest any piece of a head stands off its body is 0.7% of the body's height (a strand of Rhan-Tegoth's
+  fur); the snakes' stood 3 cm off a neck 2 cm thick.
