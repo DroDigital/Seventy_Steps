@@ -791,3 +791,4 @@ New work adds its line here, not to CLAUDE.md.
   held down), and for a body of several pieces `shells.py` `coloured` (its `cast` turns a piece's middle to what the sheet asks).
 - 2026-12-24, no clip carries a body off the ground by mistake: `tests/modelRootHeights.test.ts` (every shipped model's root against where it stands, the leaps,
   flights and risings named with why; the Children of Yig on the ground, skin and all, on every frame).
+- 2026-12-25, a body of one piece where it is one: `tests/modelWhole.test.ts` (the Children of Yig, head on neck, near and far).

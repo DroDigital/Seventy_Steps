@@ -11,6 +11,8 @@ swarm's own frame and each one's phase; render/models/modelSwarm.ts moves them i
 
 from __future__ import annotations
 
+import numpy as np
+
 import jointed
 from rig import IDENT, Skeleton, qinv, qmul, quat
 from sdf import Clay
@@ -53,7 +55,7 @@ def skeleton() -> Skeleton:
 
 def clay() -> Clay:
     c = Clay()
-    for i, name in enumerate(FRONT):  # the body, round and a little flat on the belly
+    for i, name in enumerate((*FRONT, 'neck')):  # the body, round and a little flat on the belly; the neck is its last two lengths, up to the skull (2026-12-25: the last was not laid, and the head stood clear of it)
         c.cone(name, BODY[3 + i], BODY[4 + i], GIRTH[3 + i], GIRTH[4 + i], k=0.012, squash=(1.0, 0.82), across=(0.0, 1.0, 0.0))
     for i, name in enumerate(TAIL):  # the tail, thinning to the rattle
         c.cone(name, BODY[3 - i], BODY[2 - i], GIRTH[3 - i], GIRTH[2 - i], k=0.01, squash=(1.0, 0.85), across=(0.0, 1.0, 0.0))
@@ -122,16 +124,19 @@ def limbs(sk) -> jointed.Limbed:
 
 
 CARRY = {}
+NECK_LIES = -1.64  # of `side`, how far the neck is turned about its own line: 56 degrees at a death's 34, its bend from upright to flat
 
 
 def solve(sk, ch):
     """The body's turns; and over them `side`, degrees each length of the body and the tail is rolled about itself where it lies: a snake
-    rolled whole about its hips would put half its S under the ground (2026-12-24). The neck and the head keep their own."""
+    rolled whole about its hips would put half its S under the ground (2026-12-24). The neck, bent as it is raised, is turned the other way
+    about the line from its foot to the skull, till its bend lies flat (2026-12-25); the head keeps its own."""
     rot, pos, said = limbs(sk).solve(sk, ch)
     side = float(ch.v('side', (0.0,))[0])
     if side:
         lies = {n: quat(limbs(sk).rest_dir[n], -side if n in TAIL else side) for n in (*FRONT[:-1], *TAIL)}  # (the tail runs the other way)
-        for n in (*FRONT, *TAIL):
+        lies['neck'] = quat(np.subtract(BODY[9], BODY[7]), NECK_LIES * side)
+        for n in (*FRONT, 'head', *TAIL):
             above, own = lies.get(sk.names[sk.parent[sk.index(n)]], IDENT), lies.get(n, IDENT)
             rot[n] = qmul(qmul(qinv(above), rot.get(n, IDENT)), own)
     return rot, pos, said

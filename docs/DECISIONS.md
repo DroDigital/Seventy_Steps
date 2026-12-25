@@ -7337,3 +7337,16 @@ The remodelled Yithian and Dunwich Horror, and the other branch's repainting wit
   stride, the undertow) is named with them, each with why, and a name no longer needed fails.
 - **Seen and left**: the snakes' heads are not joined to their necks. `FRONT` has five bones for the six lengths from `BODY[3]` to `BODY[9]`, so `clay()`
   never lays the last, and 3 cm of air shows between them. It is the mesh's, which was to stay as it is.
+
+## 2026-12-25: The Children of Yig's heads on their necks (asked for)
+
+- **Why they were loose.** The neck is the last two lengths of the spine (`BODY[7]` to `BODY[9]`) on one bone, and `clay()` laid a length to a bone, so the one up
+  to the skull was never laid. It is now; the skeleton is as it was. `check.py` and the build had nothing to say of a body in two pieces:
+  `tests/modelWhole.test.ts` holds the snake to one, at each level of detail.
+- **Built again whole** (`build.py --redo all`). The unchanged source was built first and gave the shipped mesh and page to the byte, so what differs is the
+  neck's: the same triangles (1,200 / 600 / 280), half the nearest mesh's points not moved at all, 235 texels to the metre where there were 239, the same paint
+  (it is laid by place).
+- **The fallen neck lies flat.** With the length laid, the neck's bend stood up off the ground in the death like a hump. It is turned 56 degrees about the line from
+  its foot to the skull (`NECK_LIES`), and the front of the body is let down with it. The other clips are as they were.
+- **Every other model was read for a loose head**: none. The furthest any piece of a head stands off its body is 0.7% of the body's height (a strand of Rhan-Tegoth's
+  fur); the snakes' stood 3 cm off a neck 2 cm thick.
