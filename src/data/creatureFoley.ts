@@ -6,16 +6,19 @@
  * (tests/creatureFoley.test.ts). Data only.
  */
 
+import type { CreatureSetId } from './creatureSets';
 import type { SampleSetId } from './samples';
 
 export interface ClipSound {
-  set: SampleSetId;
+  set: SampleSetId | CreatureSetId; // a shared recording, or the creature's own (2026-12-25: data/creatureSets.ts, fetched while it is about)
   gain: number; // over the set's own level
   range: number; // metres it is heard to
   pitch?: number; // its rate, in place of the set's own range: a set lent to a body of another size
   gap?: number; // seconds between two of it, from however many bodies
   under?: boolean; // what a body does of itself, at rest or on its way: it gives way to the blows and cries when the voices are busy
 }
+
+export const AT_REST = 0.6; // of its gain: a sound its standing loop marks, over and over, if it is not one made for that (`under`)
 
 const near = (set: SampleSetId, gain = 1): ClipSound => ({ set, gain, range: 28 }); // a body's own sound: a man's, close
 const far = (set: SampleSetId, gain = 1): ClipSound => ({ set, gain, range: 48 }); // its change of phase: over the arena
@@ -118,6 +121,7 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     limbs: far('chitinUnfold'),
     wings: far('membraneSnap'),
     beat: far('wingThump'),
+    flap: { set: 'wingThump', gain: 0.7, range: 28, gap: 0.1, under: true }, // (2026-12-25: each beat of them after that, as they are seen to beat; tools/creatures/wingbeats.py)
     buzz: far('buzzCry'),
   },
   flying_polyp: { // (rework 4, the Polyp Swarm's `phase` alone, flying_polyp_boss.s7m: it draws the air in, two throats tear open in black blood, their lids peel back, and the new throats take up the whistle; the standard Flying Polyp marks none)
@@ -191,6 +195,7 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     creak: near('lilithWingCreak'),
     unfurl: far('lilithUnfurl'),
     snap: far('lilithWingSnap'),
+    flap: near('lilithWingSnap', 0.6), // (2026-12-25: thrown down as she steps out of nothing, tears, is staggered and falls; she stands and walks with them still)
     titter: far('lilithTitter'),
   },
   shoggoth: { // (the boss rework programme, the Elder's `phase`: the mass drawn in and heaving, the piping cry on the break, eyes blistering up in waves, mouths torn open, and the new bulk slumping)
@@ -453,5 +458,18 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     claws: { set: 'yithClaws', gain: 1, range: 26, gap: 0.3 },
     glide: under('yithGlide', 1, 0.5),
     swing: SWING,
+  },
+  // (2026-12-25, asked for: the wings' sound on the flaps that are seen. tools/creatures/wingbeats.py finds each stroke down)
+  mi_go: { // ("great bat-like wings", stiff and ribbed: two strokes to a scuttling stride, one to each beat of its flight on Yuggoth)
+    flap: { set: 'mi_go.flap', gain: 1, range: 26, gap: 0.1, under: true },
+  },
+  winged_hybrid: { // (they "flopped limply along, half with their webbed feet and half with their membraneous wings")
+    flap: { set: 'winged_hybrid.flap', gain: 1, range: 24, gap: 0.1, under: true },
+  },
+  haunter_of_the_dark: { // (it is borne on them wherever it is seen: a slow beat as it hangs, a quick one as it comes on)
+    flap: { set: 'haunter_of_the_dark.flap', gain: 1, range: 34, gap: 0.1, under: true },
+  },
+  the_hound: { // ("the stealthy whirring and flapping of those accursed web-wings": folded as it stands and runs, thrown down as it leaps and dives)
+    flap: { set: 'the_hound.flap', gain: 1, range: 30, gap: 0.1 },
   },
 };

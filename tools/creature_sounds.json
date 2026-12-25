@@ -7,7 +7,8 @@
   "effort": 0.55,
   "blow": 0.63,
   "cast": 0.6,
-  "loop": 0.25
+  "loop": 0.25,
+  "flap": 0.4
  },
  "size": {
   "gnoph_keh": 1.5,
@@ -37,7 +38,8 @@
   "cat": -3,
   "crow": -3,
   "gull": -3,
-  "whippoorwill": -3
+  "whippoorwill": -3,
+  "haunter_of_the_dark": 3
  },
  "sounds": {
   "deep_one.call": {
@@ -4387,15 +4389,44 @@
    "kind": "loop",
    "takes": [
     {
-     "id": "Bs7nl4FH3IxRZrJykDNK",
-     "prompt": "Large leathery wings rustling limply, slow and uneven, thick breath, steady and even, close, dry recording, no words, no music",
-     "seconds": 8.0,
+     "id": "8oQQBxnWscQirAaru8pk",
+     "prompt": "Slow thick wet breathing of a large sickly crow-like creature through its beak, steady and even, close, dry recording, no words, no music",
+     "seconds": 8,
      "date": "2026-12-25",
      "length": 8.05,
      "turn": [
       0.15,
       7.8968
      ]
+    }
+   ]
+  },
+  "winged_hybrid.flap": {
+   "kind": "blow",
+   "takes": [
+    {
+     "id": "Eib844mtPszqpmoTTj7e",
+     "prompt": "One single limp flop of a large leathery wing, loose skin flapping once with a soft puff of air, close, dry recording, no voice, no music",
+     "seconds": 0.8,
+     "date": "2026-12-25",
+     "length": 0.53,
+     "loud": -15.6
+    },
+    {
+     "id": "itAT2pa0wFU00guVrfew",
+     "prompt": "One single limp flop of a large leathery wing, loose skin flapping once with a soft puff of air, close, dry recording, no voice, no music",
+     "seconds": 0.8,
+     "date": "2026-12-25",
+     "length": 0.63,
+     "loud": -15.0
+    },
+    {
+     "id": "7ml2WfdUCrYzZQ0V5GNy",
+     "prompt": "One single limp flop of a large leathery wing, loose skin flapping once with a soft puff of air, close, dry recording, no voice, no music",
+     "seconds": 0.8,
+     "date": "2026-12-25",
+     "length": 0.56,
+     "loud": -15.2
     }
    ]
   },
@@ -6091,6 +6122,7 @@
   },
   "mi_go.loop": {
    "kind": "loop",
+   "trim": -8.0,
    "takes": [
     {
      "id": "Gz2DMKpjjYsx0SIxglA4",
@@ -6102,6 +6134,43 @@
       0.15,
       7.8968
      ]
+    }
+   ]
+  },
+  "mi_go.flap": {
+   "kind": "blow",
+   "takes": [
+    {
+     "id": "kZQyzTIZt9sN32nlIYTD",
+     "prompt": "One single downbeat of a huge stiff ribbed membranous insect wing, dry papery crackle and a push of air, close, dry recording, no voice, no music",
+     "seconds": 0.8,
+     "date": "2026-12-25",
+     "length": 0.6,
+     "loud": -15.7
+    },
+    {
+     "id": "i16PHstzzWOtDn3vOl61",
+     "prompt": "One flap of a giant insect's stiff wing, a dry papery whoosh with a faint creak, close, dry recording, no voice, no music",
+     "seconds": 0.8,
+     "date": "2026-12-25",
+     "length": 0.38,
+     "loud": -15.7
+    },
+    {
+     "id": "59TnHiz8fHp1EgnmMMvr",
+     "prompt": "One single downbeat of a huge stiff ribbed membranous insect wing, dry papery crackle and a push of air, close, dry recording, no voice, no music",
+     "seconds": 0.8,
+     "date": "2026-12-25",
+     "length": 0.38,
+     "loud": -17.0
+    },
+    {
+     "id": "MYZLSirHoqefU8ktXyZS",
+     "prompt": "One flap of a giant insect's stiff wing, a dry papery whoosh with a faint creak, close, dry recording, no voice, no music",
+     "seconds": 0.8,
+     "date": "2026-12-25",
+     "length": 0.38,
+     "loud": -15.4
     }
    ]
   },
@@ -9321,6 +9390,64 @@
      "date": "2026-12-25",
      "length": 1.03,
      "loud": -15.0
+    }
+   ]
+  },
+  "haunter_of_the_dark.flap": {
+   "kind": "blow",
+   "takes": [
+    {
+     "id": "FZbV0o4n3TfeiDQCtQf3",
+     "prompt": "One single slow beat of vast heavy wings in the dark, a deep soft push of air with a low trembling flutter, close, dry recording, no voice, no music",
+     "seconds": 1.2,
+     "date": "2026-12-25",
+     "length": 0.81,
+     "loud": -15.0
+    },
+    {
+     "id": "cFTvrynEu2UMlp6mqMB8",
+     "prompt": "One single slow beat of vast heavy wings in the dark, a deep soft push of air with a low trembling flutter, close, dry recording, no voice, no music",
+     "seconds": 1.2,
+     "date": "2026-12-25",
+     "length": 0.44,
+     "loud": -15.1
+    },
+    {
+     "id": "lHRV7KZSrH8b2NzZyI9n",
+     "prompt": "One single slow beat of vast heavy wings in the dark, a deep soft push of air with a low trembling flutter, close, dry recording, no voice, no music",
+     "seconds": 1.2,
+     "date": "2026-12-25",
+     "length": 0.73,
+     "loud": -15.0
+    }
+   ]
+  },
+  "the_hound.flap": {
+   "kind": "blow",
+   "takes": [
+    {
+     "id": "ipio5TBoUMIl5YoYazVQ",
+     "prompt": "One single hard flap of big webbed bat wings on bare bone, dry leather snapping the air with a faint bony creak, close, dry recording, no voice, no music",
+     "seconds": 0.8,
+     "date": "2026-12-25",
+     "length": 0.36,
+     "loud": -18.8
+    },
+    {
+     "id": "akcN0f4haaLht4wV7vKR",
+     "prompt": "One single hard flap of big webbed bat wings on bare bone, dry leather snapping the air with a faint bony creak, close, dry recording, no voice, no music",
+     "seconds": 0.8,
+     "date": "2026-12-25",
+     "length": 0.34,
+     "loud": -17.9
+    },
+    {
+     "id": "YvPyDTA3VUe2M54MLzbV",
+     "prompt": "One single hard flap of big webbed bat wings on bare bone, dry leather snapping the air with a faint bony creak, close, dry recording, no voice, no music",
+     "seconds": 0.8,
+     "date": "2026-12-25",
+     "length": 0.3,
+     "loud": -20.5
     }
    ]
   }

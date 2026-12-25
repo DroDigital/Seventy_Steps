@@ -86,8 +86,12 @@ Asked for: every creature that is not a boss given better sound and more of it, 
   at; a shared one is still bent to the creature's size. Until a creature's own have loaded, or where one is missing, the shared one or the recipe is heard.
 - **A throat to each.** Each body is up to 4.5% higher or lower than its kind, and keeps that (`throat`).
 - **`effort`**: a breath or grunt let out as a blow comes, now and then; never over a cry just given, never with a blow that has its own warning (`tells`).
-- **`loop`**: the body heard close by (breath, wet skin, wings, chitin). The nearest four at most, two of a kind, from where they stand, a little louder and
-  quicker once they hunt; gone as they fall, hide, or the game is paused.
+- **`loop`**: the body heard close by (breath, wet skin, chitin). The nearest four at most, two of a kind, from where they stand, a little louder and
+  quicker once they hunt; gone as they fall, hide, or the game is paused. It follows no motion: what is seen to beat is no loop's.
+- **`flap`**: a wing driven down, heard on the frame it is seen (the Mi-Go, the winged hybrid, the Whisperer's Mi-Go, the Haunter, the Hound, Lilith; the shantak's `snd_wing` is a shared recording). Its clips mark
+  each stroke (`snd_flap`, laid by `tools/creatures/wingbeats.py`), and `data/creatureFoley.ts` says what is heard there. `tests/wingbeats.test.ts` holds every beat to a stroke down.
+- **What a body does of itself** (`snd_<name>` on the loop it stands in, the one it turns by, a stoop, a wound's flinch) is heard on the frame drawn, a
+  standing loop's at `AT_REST` of its gain and giving way to the blows (`tests/restSounds.test.ts`).
 - **`mute`**: no call from one the tales give no voice.
 - **The small lives** cry in their own voices, and now and then with nothing to alarm them (`Critter.idle`, `data/fauna.ts`).
 - **What is loaded**: only the files of the kinds that are about, let go again some while after the last has gone. The numbers are `CREATURE_VOICE` (`data/playTuning.ts`).

@@ -22,7 +22,7 @@ each needs and the doc that explains it.
   the frames its blows ask for (`--write`: into `src/data/heft.ts`). `--lay ids`: the shipped clips laid out on them. Run
   `export_data.mjs` for all the ids first, and again after `--write`; `--base` names the revision whose clips are not laid out yet.
 - `python3 -I tools/creatures/foley.py [ids] [--write]` (2026-12-24): what each great body's clips mark, the places its mass lands
-  (`land<k>_<bone>`, found) and the sounds of its motion (`snd_<name>`, from `foley_table.py`). `--write`: into the shipped files. Then
+  (`land<k>_<bone>`, found) and the sounds of its motion (`snd_<name>`, from `foley_table.py`); and each wingbeat of the creatures in `wingbeats.py`'s `WINGS` (`snd_flap`). `--write`: into the shipped files. Then
   `hurt_bake.mjs` for the same ids.
 - `node tools/creatures/hurt_bake.mjs <id> [more] | --all | --check` (2026-12-07): bakes a creature model's hurt shape (each part's
   capsules through every clip) into `src/data/hurt/shapes/<id>.ts`; rerun after every `build.py` of that creature (`npm run check`

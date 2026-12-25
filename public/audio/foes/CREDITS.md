@@ -412,7 +412,10 @@ The shared recordings they stand beside are credited in `../CREDITS.md`.
 | `foes/winged_hybrid/die2.mp3` | ElevenLabs sound effects (2.76 s) | A huge crow's caw crumbles into a rattle, leathery wings flopping, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/winged_hybrid/effort1.mp3` | ElevenLabs sound effects (0.8 s) | One short rasping caw of effort from a huge crow, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/winged_hybrid/effort2.mp3` | ElevenLabs sound effects (0.8 s) | One short rasping caw of effort from a huge crow, close, dry recording, no words, no music | 2026-12-25 |
-| `foes/winged_hybrid/loop1.mp3` | ElevenLabs sound effects (8.0 s, loop) | Large leathery wings rustling limply, slow and uneven, thick breath, steady and even, close, dry recording, no words, no music | 2026-12-25 |
+| `foes/winged_hybrid/loop1.mp3` | ElevenLabs sound effects (8 s, loop) | Slow thick wet breathing of a large sickly crow-like creature through its beak, steady and even, close, dry recording, no words, no music | 2026-12-25 |
+| `foes/winged_hybrid/flap1.mp3` | ElevenLabs sound effects (0.8 s) | One single limp flop of a large leathery wing, loose skin flapping once with a soft puff of air, close, dry recording, no voice, no music | 2026-12-25 |
+| `foes/winged_hybrid/flap2.mp3` | ElevenLabs sound effects (0.8 s) | One single limp flop of a large leathery wing, loose skin flapping once with a soft puff of air, close, dry recording, no voice, no music | 2026-12-25 |
+| `foes/winged_hybrid/flap3.mp3` | ElevenLabs sound effects (0.8 s) | One single limp flop of a large leathery wing, loose skin flapping once with a soft puff of air, close, dry recording, no voice, no music | 2026-12-25 |
 | `foes/winged_hybrid/beak1.mp3` | ElevenLabs sound effects (1.0 s) | A big hard beak clacks shut, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/winged_hybrid/retch1.mp3` | ElevenLabs sound effects (1.48 s) | A bird-like throat retches up a wet mass, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/winged_hybrid/retch2.mp3` | ElevenLabs sound effects (1.48 s) | A bird-like throat retches up a wet mass, close, dry recording, no words, no music | 2026-12-25 |
@@ -570,6 +573,10 @@ The shared recordings they stand beside are credited in `../CREDITS.md`.
 | `foes/mi_go/effort1.mp3` | ElevenLabs sound effects (0.8 s) | A quick hard burst of insect buzz, attacking, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/mi_go/effort2.mp3` | ElevenLabs sound effects (0.8 s) | A quick hard burst of insect buzz, attacking, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/mi_go/loop1.mp3` | ElevenLabs sound effects (8.0 s, loop) | Large insect wings humming in a low steady buzz with tiny clicks, steady and even, close, dry recording, no words, no music | 2026-12-25 |
+| `foes/mi_go/flap1.mp3` | ElevenLabs sound effects (0.8 s) | One single downbeat of a huge stiff ribbed membranous insect wing, dry papery crackle and a push of air, close, dry recording, no voice, no music | 2026-12-25 |
+| `foes/mi_go/flap2.mp3` | ElevenLabs sound effects (0.8 s) | One flap of a giant insect's stiff wing, a dry papery whoosh with a faint creak, close, dry recording, no voice, no music | 2026-12-25 |
+| `foes/mi_go/flap3.mp3` | ElevenLabs sound effects (0.8 s) | One single downbeat of a huge stiff ribbed membranous insect wing, dry papery crackle and a push of air, close, dry recording, no voice, no music | 2026-12-25 |
+| `foes/mi_go/flap4.mp3` | ElevenLabs sound effects (0.8 s) | One flap of a giant insect's stiff wing, a dry papery whoosh with a faint creak, close, dry recording, no voice, no music | 2026-12-25 |
 | `foes/mi_go/buzz1.mp3` | ElevenLabs sound effects (2.76 s) | A huge droning insect buzz swells, painful and wavering, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/mi_go/buzz2.mp3` | ElevenLabs sound effects (2.76 s) | A huge droning insect buzz swells, painful and wavering, close, dry recording, no words, no music | 2026-12-25 |
 | `foes/mi_go/clatter1.mp3` | ElevenLabs sound effects (1.0 s) | Several hard shell claws clatter rapidly, close, dry recording, no words, no music | 2026-12-25 |
@@ -866,3 +873,9 @@ The shared recordings they stand beside are credited in `../CREDITS.md`.
 | `foes/whippoorwill/call1.mp3` | ElevenLabs sound effects (1.76 s) | A whippoorwill sings its three-note call twice at night, clean recording, nothing else, no music | 2026-12-25 |
 | `foes/whippoorwill/call2.mp3` | ElevenLabs sound effects (1.76 s) | A whippoorwill sings its three-note call twice at night, clean recording, nothing else, no music | 2026-12-25 |
 | `foes/whippoorwill/call3.mp3` | ElevenLabs sound effects (1.76 s) | A whippoorwill sings its three-note call twice at night, clean recording, nothing else, no music | 2026-12-25 |
+| `foes/haunter_of_the_dark/flap1.mp3` | ElevenLabs sound effects (1.2 s) | One single slow beat of vast heavy wings in the dark, a deep soft push of air with a low trembling flutter, close, dry recording, no voice, no music | 2026-12-25 |
+| `foes/haunter_of_the_dark/flap2.mp3` | ElevenLabs sound effects (1.2 s) | One single slow beat of vast heavy wings in the dark, a deep soft push of air with a low trembling flutter, close, dry recording, no voice, no music | 2026-12-25 |
+| `foes/haunter_of_the_dark/flap3.mp3` | ElevenLabs sound effects (1.2 s) | One single slow beat of vast heavy wings in the dark, a deep soft push of air with a low trembling flutter, close, dry recording, no voice, no music | 2026-12-25 |
+| `foes/the_hound/flap1.mp3` | ElevenLabs sound effects (0.8 s) | One single hard flap of big webbed bat wings on bare bone, dry leather snapping the air with a faint bony creak, close, dry recording, no voice, no music | 2026-12-25 |
+| `foes/the_hound/flap2.mp3` | ElevenLabs sound effects (0.8 s) | One single hard flap of big webbed bat wings on bare bone, dry leather snapping the air with a faint bony creak, close, dry recording, no voice, no music | 2026-12-25 |
+| `foes/the_hound/flap3.mp3` | ElevenLabs sound effects (0.8 s) | One single hard flap of big webbed bat wings on bare bone, dry leather snapping the air with a faint bony creak, close, dry recording, no voice, no music | 2026-12-25 |

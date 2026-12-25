@@ -7609,3 +7609,29 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
 - **The coat does not show it, and is left as it was.** Carried along with still legs at a sprint, its hem flutters 3 mm to a beat of 3.25 a second at first; a minute into a game the beat is gone and 2 mm of
   shaking are left. His stride swings the same hem 70 to 140 mm. Nobody will see it; one beat for all the cloth, added up in `stepCoat`, would mend it.
 - `tests/paceWebGL.test.ts` holds the channel's light to being whole at 15 min and an hour, and fails on the code as it was.
+
+## 2026-12-25: The wings heard on the flaps that are seen (asked for)
+
+- Asked: "are the wing sounds synced with the actual visible flaps of the wings?" They were not: the Mi-Go's and the winged hybrid's wings were in their body loops, which follow no motion.
+- **Each stroke down is marked now** (`snd_flap`) where the middle of the wings falls at a metre a second or more by at least 5.5% of the body's height, three frames before it is fastest, so that the sound is
+  in full there. A slower sway is not heard (the Mi-Go's at a walk). A stroke that is the blow itself is left to the blow's own sound.
+- **The hybrid's loop is its breath alone**, made anew. **The Mi-Go's buzz stays, 8 dB quieter**: it is its kind's voice, and its beats have to be heard over it.
+- **A flight's markers were never heard**: `modelPlayer.ts` played a walk's and a run's, a blow's and an act's, not the `fly` loop's, so the shantak hung in the air on silent wings though its beats were marked.
+  They are heard now, and its flight with them.
+- The night-gaunt's wings stay silent, as its tale has them; the elder thing's hardly move, and its creak stays in its loop.
+- Seven takes of the two beats and one of the breath, kept out of ten, chosen by measure (CLAP), not by ear.
+
+## 2026-12-25: What a boss does of itself, heard as it is seen (asked for)
+
+- Asked: "fix all the boss sounds that are not synced with their visible motion yet as well". The player passed the marks of a walk, a run, a blow and an act, and no others. Marks nobody had ever heard lay in
+  the standing loops of thirty creatures, the turn loops of seventeen, one stoop and the flinches of eight (thirty-three creatures in all, most of them bosses): a breath, a drag, a pipe, a globe's note.
+- **All of them are passed now, on the frame drawn** (`modelPlayer.ts`): the standing loop's while the body stands and does nothing else with the whole of itself; the turn's as it goes round, either way, and
+  under a blow that turns it; a stoop's once as it comes down; a flinch's once for each wound.
+- **What a standing loop marks is played at 0.6 of its gain** (`AT_REST`) and gives way to the blows when the voices are taken: the same recordings serve the acts, where they were set to be heard over an
+  arena, and here they come round every few seconds. Those already made for it (`under`) keep their level.
+- **A turn's footfalls came with it**, for every creature and not the bosses alone: a foot seen set down as a body turns where it stands is heard, and leaves its print and its dust, as a walking one does.
+- **Four bosses beat wings nobody heard**: the Whisperer's Mi-Go, the Haunter, the Hound and Lilith. `wingbeats.py` marks their strokes too, at a tenth of the body's height and 1.5 m/s at the least (theirs are
+  never quite still). The Hound's and Lilith's are heard only where they throw them down (a leap, a dive, a step out of nothing): they stand and walk with them folded. A clip whose maker marked its own
+  sounds (the Whisperer's unfolding, Lilith's change) keeps those alone.
+- The Haunter's and the Hound's beats are new (three takes each of four, chosen by measure and not by ear); the Whisperer has his unfolding's `wingThump` and Lilith her own `lilithWingSnap`, both quieter.
+- Not tied to any motion, and left so: a creature's `call`, given now and then as it stands (`creatureVoices.ts`), and the eight who sit behind the Ancient One, who are pictures and silent.

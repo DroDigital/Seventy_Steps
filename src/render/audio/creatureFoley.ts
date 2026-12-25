@@ -4,12 +4,14 @@
  * is, placed and walled as every placed sound is (gameAudio's `recorded`). A name its creature has no sound for is not heard (the test holds
  * every marker to one). 2026-12-24, the weight pass: what a body does of itself at rest or on its way (`under`: a breath, a slither) gives
  * way to the blows and cries when the voices are busy, and one that many bodies make is heard once in its `gap`; and where a great body's
- * weight comes down (`land<k>_<bone>`), the thump of it (data/landings.ts), with the body's own sound over it. Read-only on the
- * simulation; writes only the sound.
+ * weight comes down (`land<k>_<bone>`), the thump of it (data/landings.ts), with the body's own sound over it. 2026-12-25: what its
+ * standing loop marks comes round every few seconds, so it is played softer than the same sound in a blow or an act (`AT_REST`) and gives
+ * way as well. Read-only on the simulation; writes only the sound.
  */
 
 import type { V3 } from '../../core/geom';
-import { CLIP_SOUNDS } from '../../data/creatureFoley';
+import { AT_REST, CLIP_SOUNDS } from '../../data/creatureFoley';
+import type { CreatureSetId } from '../../data/creatureSets';
 import { LAND_FLESH, LAND_VOICE, thumpOf, voiceGain } from '../../data/landings';
 import type { SampleSetId } from '../../data/samples';
 import { landReader, markReader } from '../models/modelMarks';
@@ -19,7 +21,7 @@ export interface CreatureFoley {
   update(seconds: number): void;
 }
 
-type Recorded = (id: SampleSetId, at: V3, range: number, o: { gain: number; pitch?: number }) => boolean;
+type Recorded = (id: SampleSetId | CreatureSetId, at: V3, range: number, o: { gain: number; pitch?: number }) => boolean;
 
 /** `busy`: whether the one-shot voices are too taken for what a body does under its breath. */
 export function createCreatureFoley(recorded: Recorded, busy: () => boolean = () => false): CreatureFoley {
@@ -30,11 +32,11 @@ export function createCreatureFoley(recorded: Recorded, busy: () => boolean = ()
     update(seconds) {
       for (const m of marks(seconds)) {
         const sound = CLIP_SOUNDS[m.owner]?.[m.name];
-        if (!sound || (sound.under && busy())) continue;
+        if (!sound || ((sound.under || m.rest) && busy())) continue;
         const key = `${m.owner}:${m.name}`;
         const since = seconds - (last.get(key) ?? -Infinity);
         if (sound.gap && since >= 0 && since < sound.gap) continue;
-        if (recorded(sound.set, { x: m.x, y: m.y, z: m.z }, sound.range, { gain: sound.gain, ...(sound.pitch && { pitch: sound.pitch * (0.96 + 0.08 * Math.random()) }) }) && sound.gap) last.set(key, seconds);
+        if (recorded(sound.set, { x: m.x, y: m.y, z: m.z }, sound.range, { gain: m.rest && !sound.under ? sound.gain * AT_REST : sound.gain, ...(sound.pitch && { pitch: sound.pitch * (0.96 + 0.08 * Math.random()) }) }) && sound.gap) last.set(key, seconds);
       }
       for (const l of landed(seconds)) {
         const at = { x: l.x, y: l.y, z: l.z };

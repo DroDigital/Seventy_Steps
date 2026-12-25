@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ATTACK_SOUNDS, CREATURE_SOUNDS, soundOf, type SoundPick } from '../src/data/creatureSounds';
+import { CLIP_SOUNDS } from '../src/data/creatureFoley';
 import { CREATURE_SETS } from '../src/data/creatureSets';
 import { ENTITIES, getEntity } from '../src/data/registry';
 import { SAMPLE_SETS, setOf, VOICE_SAMPLES } from '../src/data/samples';
@@ -124,8 +125,9 @@ describe('every creature its own sound (round 20: data/creatureSounds.ts)', () =
     expect(one.length / all.length).toBeLessThan(0.2);
   });
 
-  it('every recording of a creature is used: by its cries, its body, its blows or, for a small life, its cry', () => {
+  it('every recording of a creature is used: by its cries, its body, its blows, its clips or, for a small life, its cry', () => {
     const used = new Set(Object.values(CREATURE_SOUNDS).flatMap((c) => [c.call, c.alert, c.hurt, c.die, c.effort, c.loop, ...Object.values(c.attacks ?? {}), ...Object.values(c.tells ?? {})].flatMap(idsOf)));
+    for (const marked of Object.values(CLIP_SOUNDS)) for (const { set } of Object.values(marked)) used.add(set); // (what its clips mark: a wing's beat)
     for (const [who, sets] of Object.entries(CREATURE_SETS)) {
       for (const what of Object.keys(sets)) expect(used.has(`${who}.${what}`) || (who in CRITTERS && what === 'call'), `${who}.${what}`).toBe(true);
     }
