@@ -1,5 +1,5 @@
 /**
- * What a person has when they reach each boss (playtest round 25; the balance bot of balance.test.ts). Round 60 (a
+ * What a person has when they reach each boss (playtest round 25; the horrors' bands, bandRuns.ts). Round 60 (a
  * playthrough came to R'lyeh at level 26, where this model, which met the bosses in order of their health, had Cthulhu
  * met at 44): the world is open, so the bosses are met ring by ring as it opens about the start (`RINGS`). In each ring
  * its lesser foes give their Echoes in step with its named horrors and colossi, met the weak first, and each slain
@@ -9,6 +9,7 @@
  * are set into the sword-cane.
  */
 
+import { BOSS_STANDING } from '../src/data/bossStanding';
 import { ENTITIES, getEntity } from '../src/data/registry';
 import type { EntityDef } from '../src/data/schema';
 import { OUTER_DARK, REGIONS } from '../src/data/regions';
@@ -28,13 +29,6 @@ import { regionPlan } from '../src/world/regionPlan';
 export const VIALS = 13;
 export const dosesAt = (rank: number, bosses: number): number => Math.min(REAGENT.maxDoses, REAGENT.doses + Math.floor((VIALS * rank) / bosses));
 
-/**
- * How loosely the balance checks hold their bounds (balance.test.ts, seaBosses.test.ts; foeAfar.test.ts has a looser one of its own while this is over 1): a ceiling is this many times what it says, and a floor
- * this many times less. 2026-12-23, asked for: every fight is weighed anew in a rebalance soon to come, and until then a change of the
- * investigator's timings should not be held up by them. That a horror can be beaten, that nothing breaks and that the bot does not die are held as before.
- * The rebalance sets it back to 1.
- */
-export const LOOSE = 2;
 export const KILLED = 0.6; // the share of a ring's lesser foes a person has killed by the time they leave it
 const KEPT = 0.85; // the share of a boss's Echoes that are kept (some are lost to a death on the way)
 const BUILD: readonly LevelId[] = ['vigour', 'might', 'vigour', 'endurance', 'might'];
@@ -109,6 +103,14 @@ export const RINGS: readonly (readonly string[])[] = [
   ['beyond', ...OUTER_DARK], // past Kadath's seals, and through the Ultimate Void into the Outer Dark's six dimensions (round 73)
 ];
 
+/**
+ * The order the horrors of a ring are met in, the weak first: that of the table their standings are kept in (data/bossStanding.ts). Until the
+ * rebalance (2026-12-25) it was read from their health, which says now how long a fight should last, not how early it comes. One new to the
+ * table comes after those in it, by its health.
+ */
+const ORDER = new Map(Object.keys(BOSS_STANDING).map((id, i) => [id, i]));
+const earlier = (a: EntityDef, b: EntityDef): number => (ORDER.get(a.id) ?? ORDER.size) - (ORDER.get(b.id) ?? ORDER.size) || a.stats.hp - b.stats.hp || a.id.localeCompare(b.id);
+
 /** A Great Old One or an Outer God: met in any order, its Echoes never counted toward another's standing. */
 export const isGod = (id: string): boolean => ['great_old_one', 'outer_god'].includes(getEntity(id)?.tier ?? '');
 
@@ -128,7 +130,7 @@ export function standings(regions?: readonly string[]): Standing[] {
   const out: Standing[] = [];
   let [echoes, stones] = [0, 0]; // what the rings behind gave
   rings.forEach((_, k) => {
-    const bosses = ENTITIES.filter((e) => e.bossScript && ringOf(e) === k).sort((a, b) => a.stats.hp - b.stats.hp || a.id.localeCompare(b.id));
+    const bosses = ENTITIES.filter((e) => e.bossScript && ringOf(e) === k).sort(earlier);
     const [minor, gods] = [bosses.filter((b) => !isGod(b.id)), bosses.filter((b) => isGod(b.id))];
     const lesser = KILLED * lesserEchoes(rings[k]);
     let [slain, left] = [0, 0];

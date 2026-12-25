@@ -26,9 +26,11 @@ import type { CinemaUi } from '../ui/cinemaUi';
 import { raycast } from '../world/colliders';
 import { yawOfDir } from '../world/worldMap';
 import type { GameAudio } from './audio/gameAudio';
+import { comesFromBody } from './bossArrivalFx';
 import { burst } from './cinemaBursts';
 import { fogKeeper } from './cinemaFog';
 import { advanceScene, beatsBetween, frameOf, holdOf, keepGrain, sceneLength, shotAt, tremor, type Anchor } from './cinemaPlan';
+import { hasBody, horrorOf } from './fromBody';
 import { closeHand, noteScene, openHand, raiseHand, resetHand } from './finalePose';
 import type { Particles } from './particles';
 
@@ -146,6 +148,12 @@ export function createCinema(g: Game, ui: CinemaUi, audio: GameAudio, particles:
     return { x, y: (y + floor + Math.hypot(y - floor, 0.3)) / 2, z }; // above the ground, by a soft maximum: no kink where the lens rises off it
   };
 
+  /** Whether what a beat would throw about its horror is drawn from the horror's own body instead (docs/FX_FIDELITY.md, "The other moments"). */
+  const told = (r: Run, on: Subject): boolean => {
+    const id = r.cast.target;
+    return on === 'target' && id !== undefined && (g.ecs.c.actor.get(id)?.move === 'death' ? hasBody(id) && !!horrorOf(g, id) : comesFromBody(g, id));
+  };
+
   const perform = (r: Run, b: Beat): void => {
     if (b.caption) ui.caption(story(b.caption), b.hold ?? 3); // the words in the language chosen; the voice keeps the English (1.5.0)
     if (b.title) ui.title(story(b.title[0]), b.title[1] && story(b.title[1]), b.hold ?? 3);
@@ -167,7 +175,7 @@ export function createCinema(g: Game, ui: CinemaUi, audio: GameAudio, particles:
     if (b.hand === 'raise') raiseHand();
     else if (b.hand === 'close') closeHand();
     else if (b.hand === 'open') openHand();
-    if (b.burst) {
+    if (b.burst && !told(r, b.burst.on)) {
       const at = anchorOf(b.burst.on, 1);
       if (at) burst(particles, b.burst.kind, at, at.height, b.burst.count);
     }

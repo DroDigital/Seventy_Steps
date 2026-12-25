@@ -12,12 +12,16 @@
 import type { Entity } from '../core/ecs';
 import { segSegDist2, wrapAngle, yawOf, type V3 } from '../core/geom';
 import type { HitDef } from '../data/moves';
+import { STANCE } from '../data/bossStance';
 import { BOSS, COMBAT, IMPACT, STAMINA } from '../data/tuning';
 import { inWindow, moveDef, startMove } from './actions';
 import { isAbsent, type Actor, type Game, type Health, type HitOutcome, type Poise, type Stamina } from './components';
 import { edge } from './arms';
+import { countBlow } from './bossAnswers';
+import { recovering, wearStance, type Bearing } from './bossStance';
 import { foeDamage } from './cycles';
 import { might } from './levels';
+import { givenShare, spentShare, takenShare } from './measure';
 import { relicScale } from './relics';
 import { damageScale } from './sanity';
 import { absorb } from './stamina';
@@ -51,6 +55,7 @@ export interface Defender {
   poise: Poise;
   stamina?: Stamina;
   riposte?: number; // what a riposte weighs on it (COMBAT.riposte unless said: a boss's is BOSS.riposte)
+  stance?: Bearing; // a horror's: its poise is a stance (bossStance.ts), and how this blow bears on it
 }
 
 /**
@@ -75,7 +80,8 @@ export function resolveHit(d: Defender, blow: Blow, frontal: boolean): { outcome
     damage *= cost > 0 ? Math.max(0, 1 - available / cost) : 1;
   }
   const riposte = !blow.ranged && (d.actor.move === 'parried' || !!blow.critical);
-  damage *= riposte ? d.riposte ?? COMBAT.riposte : 1;
+  damage *= !riposte ? 1 : d.poise.broken ? STANCE.critical : d.riposte ?? COMBAT.riposte;
+  if (riposte) d.poise.broken = false;
   d.health.hp = Math.max(d.health.immortal ? 1 : d.health.floor ?? 0, d.health.hp - damage);
   d.health.calm = 0;
   if (d.health.hp <= 0) {
@@ -93,6 +99,12 @@ export function resolveHit(d: Defender, blow: Blow, frontal: boolean): { outcome
   }
   d.poise.calm = 0;
   if ((d.poise.grace ?? 0) > 0) return { outcome: 'hit', damage }; // just staggered: it hurts, but it does not hold them down
+  if (d.stance) {
+    if (!wearStance(d.poise, blow.poise, d.stance)) return { outcome: 'hit', damage };
+    d.poise.broken = true;
+    startMove(d.actor, 'parried'); // held open for one critical blow
+    return { outcome: 'stagger', damage };
+  }
   d.poise.value -= blow.poise;
   if (d.poise.value > 0) return { outcome: 'hit', damage };
   d.poise.value = d.poise.max;
@@ -166,15 +178,20 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
   const tt = transform.get(target)!;
   const frontal = isFrontal(tt.pos, tt.yaw, from ?? transform.get(attacker)?.pos ?? tt.pos);
   const h = health.get(target)!;
-  const defender = { actor: ta, health: h, poise: poise.get(target)!, stamina: stamina.get(target), ...(g.ecs.c.fight.has(target) && { riposte: BOSS.riposte }) };
+  const fight = g.ecs.c.fight.get(target);
+  const heavy = !blow.ranged && !!aa?.move?.startsWith('heavy');
+  const defender: Defender = { actor: ta, health: h, poise: poise.get(target)!, stamina: stamina.get(target), ...(fight && { riposte: BOSS.riposte, stance: { heavy, recovery: recovering(ta) } }) };
   const felt = g.ecs.c.phantom.has(attacker) || blow.enemyScale === 0
     ? { ...blow, damage: 0, poise: 0, guard: 0 }
-    : { ...blow, damage: Math.round(blow.damage * asSeat(g, attacker, () => damageScale(g, attacker, target) * relicScale(g, attacker, target) * might(g, attacker)) * (blow.enemyScale ?? foeDamage(g, attacker)) * (h.ward ?? 1) * coopTakes(g, target)) }; // (a companion's blow weighs as the investigator's would: seats.ts; with one standing, the foes take less: coop)
-  if (isPilot(g, target) && foe) felt.damage = Math.min(felt.damage, Math.floor(h.max * BOSS.blowMost));
-  const fight = g.ecs.c.fight.get(target);
+    : { ...blow, damage: Math.round(blow.damage * asSeat(g, attacker, () => damageScale(g, attacker, target) * relicScale(g, attacker, target) * might(g, attacker) * (isPilot(g, attacker) ? givenShare(g, target) : 1)) * (blow.enemyScale ?? foeDamage(g, attacker)) * (h.ward ?? 1) * coopTakes(g, target) * (foe && isPilot(g, target) ? asSeat(g, target, () => takenShare(g)) : 1)) }; // (a companion's blow weighs as the investigator's would: seats.ts; with one standing, the foes take less: coop)
+  if (isPilot(g, target) && foe) {
+    felt.damage = Math.min(felt.damage, Math.floor(h.max * BOSS.blowMost));
+    felt.guard *= asSeat(g, target, () => spentShare(g));
+  }
   if (fight && g.frame - (fight.interruptedAt ?? -Infinity) < BOSS.rearm) felt.interrupts = false; // a horror's wind-up broken is not broken again at once
   const { outcome, damage } = resolveHit(defender, felt, frontal);
   if (outcome === 'interrupted' && fight) fight.interruptedAt = g.frame;
+  if (fight && isPilot(g, attacker) && !blow.ranged && !blow.lingering && (outcome === 'hit' || outcome === 'guardBreak')) countBlow(g, target);
   if (outcome === 'parried' && aa) startMove(aa, 'parried');
   if (outcome !== 'dodged' && blow.hitstop > 0) {
     const stop = blow.hitstop + (isPilot(g, attacker) && (outcome === 'kill' || outcome === 'riposte') ? IMPACT.finisher : 0); // the moment a finishing blow lands hangs (round 20)

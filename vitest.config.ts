@@ -2,7 +2,7 @@
  * Two sets of tests (playtest round 24: `npm run check` took a minute and a half, most of it audits that
  * walk every dungeon and prop, or play every boss): the everyday set (`check`) and the audits (`audit`:
  * the random-play soak, the bots that fight every creature, the walks of every dungeon and prop, the
- * balance table). `check:all` runs both (what CI should).
+ * horrors' bands). `check:all` runs both (what CI should).
  */
 import { configDefaults, defineConfig } from 'vitest/config';
 import { demoStrip, restStub } from './tools/demo/vitePlugin.ts';
@@ -30,7 +30,11 @@ export const AUDITS = [
   'tests/fireSeats.test.ts', // (2026-12-22: what is under every flame in the game, and what is across it)
   'tests/swallowed.test.ts', // (2026-12-22: every piece of every court, monument and hall asked whether it is seen)
   'tests/coastWays.test.ts', // (2026-12-23: every beach of every realm flooded from the land: none a trap)
-  'tests/balance.test.ts',
+  'tests/bandsFirst.test.ts', // (2026-12-25, the rebalance: every horror fought by three players, in place of the balance bot's table; a file to a band, side by side)
+  'tests/bandsMiddle.test.ts',
+  'tests/bandsDeep.test.ts',
+  'tests/bandsLast.test.ts',
+  'tests/bandsFoes.test.ts', // (and the ordinary enemies)
   'tests/ngPlus.test.ts',
 ];
 

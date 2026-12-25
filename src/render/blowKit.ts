@@ -12,9 +12,9 @@ import type { FoeBlow, Mark } from '../data/foeBlows';
 import { FOE_FX } from '../data/fxTuning';
 import { mote, riser, specks } from './blowMatter';
 import { RECIPES, type Blot } from './blowMarks';
-import { createPen, toneOf, type Pen } from './blowPen';
+import { createPen, type Pen } from './blowPen';
 import type { GroundFx } from './groundFx';
-import { markCell, type Particles } from './particles';
+import type { Particles } from './particles';
 
 export type { Blot } from './blowMarks';
 
@@ -26,8 +26,6 @@ export interface BlowKit {
   /** A mote drawn in from `from` to `to`; a mote that rises from `at`. */
   mote(blow: FoeBlow, from: V3, to: V3, life: number, size: number): void;
   riser(blow: FoeBlow, at: V3, rise: number, life: number, size: number): void;
-  /** A faint smear that lies along its own flight `v` (m/s): a charge's wake, a bolt's trail. */
-  trace(blow: FoeBlow, at: V3, v: V3, size: number, life: number, alpha: number): void;
   /** Runs `fn` after `seconds` of the clock. */
   later(seconds: number, fn: () => void): void;
   /** Runs what has come due. */
@@ -75,7 +73,6 @@ export function createBlowKit(fx: Particles, ground: GroundFx, o: { rng?: () => 
       if (beats > 1) later(T.gap, () => RECIPES[which](pen, blow, b, per, 1));
       return per * beats;
     },
-    trace: (blow, at, v, size, life, alpha) => pen.put({ at, v, life, size, shape: 'trace', thick: markCell('smear'), tone: toneOf(blow.hues, rng), alpha, glow: true, hold: 0.25, grow: 0.8 }),
     specks: (blow, at, n, dir) => specks(pen, blow, at, n, dir),
     mote: (blow, from, to, life, size) => mote(pen, blow, from, to, life, size),
     riser: (blow, at, rise, life, size) => riser(pen, blow, at, rise, life, size),

@@ -10,13 +10,13 @@ export const SHOT_FORMS = [
   // the fallbacks: a creature with no shot of its own
   'shard', 'glob',
   // the sea
-  'fish', 'blast', 'bubbles', 'gout',
+  'blast', 'bubbles', 'gout',
   // flesh, ichor, slime
   'ooze', 'eyeglob', 'viper', 'fang', 'venom', 'hand', 'pod', 'bone',
   // eyes and faces
   'eyeball', 'trilobe',
   // the cast and the conjured
-  'globes', 'pentastar', 'helix', 'flare', 'crag',
+  'globes', 'pentastar', 'helix', 'crag',
   // things a sorcerer made or kept
   'page', 'flask', 'phial', 'urn', 'salts', 'chainlink', 'coin', 'cipherhook', 'cipherfork', 'ciphereye', 'brand',
   // what a standard enemy throws (2026-12-02, Phase 3: its own blows, data/foeMovesLesser.ts)

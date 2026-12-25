@@ -33,34 +33,22 @@ export const FOE_FX = {
   /** Delayed strokes waiting (a beat apart); the oldest go if more are queued. */
   queue: 64,
 
-  /** A blow as it falls: a sweep lays `pieces` strokes along its tip as it goes; a thrust or a bite one stamp at its tip; a slam a ripple and a stamp. */
+  /** A blow as it falls (render/foeBody.ts): the mark it leaves at the limb, the ripple of one that comes down on the ground, its specks. */
   strike: {
     marks: 3, // most particles of a mark one blow draws
-    specks: 3, // most specks of matter (a slam's and a sweep's last piece)
-    thrustSpecks: 2, // ...a bite's, a grab's, a lunge's
-    pieces: 3, // strokes along a sweep
-    stampBelow: 45, // degrees: a blow that sweeps less is stamped where its tip is
-    piece: [0.5, 1.6] as readonly [number, number], // a stroke's length along a sweep, in `size`s, between these
+    specks: 3, // most specks of matter where it comes down
+    stampBelow: 45, // degrees: a blow that sweeps less leaves its mark as it closes, one that sweeps more at its middle
     slam: { from: 0.18, to: 0.8, width: 0.16, floor: 0.9 }, // a slam's ripple: its radius runs from a share of the blow's to a share, its width (m); the least radius
     sizeK: 1.0, // a stamp's length, in `size`s
   },
   /** A blow that lands on the investigator: the mark and the accent at the wound, and the matter it throws back. */
   wound: { marks: 2, specks: 5, size: 0.7, perDamage: 14, heavy: 70 }, // size in `size`s; a speck for each `perDamage`; the damage that counts as full
-  /** A slow, heavy blow's tell (meleeFx TELL): the mark in miniature, once. */
-  tell: { marks: 2, size: 0.5, alpha: 0.5 },
-  /** A lunge or a charge's wake: faint smears behind it. */
-  wake: { pieces: 3, size: 0.8, alpha: 0.3, life: 0.4, speed: 0.6 },
 
-  /** A caster: its gather (motes drawn in over the wind-up), the bolt it looses, where it lands, a beam, a summoning, a teleport, a gaze, a roar. */
+  /** A caster: its gather (motes drawn in over the wind-up), ground it marked as it bursts, the front of its heel's wave, a beam, a teleport, a gaze, a roar. */
   gather: { motes: 9, size: 0.07, range: [0.55, 2.2] as readonly [number, number], life: [0.28, 0.42] as readonly [number, number] },
-  bolt: {
-    muzzle: 0.45, // the mark at the muzzle, in `size`s
-    trailEvery: 3, // sim frames between a bolt's trail particles
-    trail: { size: 0.3, life: 0.28, alpha: 0.4, back: 0.15 }, // m; s; its brightness; the share of the bolt's speed it is left at, backward
-    land: { marks: 1, specks: 4, size: 0.7 },
-  },
+  erupts: { marks: 1, specks: 4, size: 0.7 }, // marked ground as it bursts
+  front: { every: 4, seen: 60, up: [1, 3.5] as readonly [number, number], out: 1.5, size: 0.3, life: 0.5 }, // a wave's front: a grain of grit every so many pictures, within so many metres; m/s; m; s
   beam: { marks: 1, specks: 2, size: 0.6 }, // a mark at each end
-  summon: { radius: 1.3, perRadius: 0.4, motes: 8, rise: [0.5, 1.2] as readonly [number, number] }, // the ring of motes about a summoned one: its radius (m), per metre of its body, and the motes that rise from it
   teleport: { size: 0.9, motes: 4 }, // two swirls, a few motes at the arrival
   gaze: { every: 8, motes: 4, eye: 0.5 }, // sim frames between the motes a gaze lays along its look; the motes of its burst; the eye drawn at its source (`size`s)
   pulse: { motes: 6, size: 0.1, rise: [0.5, 1.6] as readonly [number, number] }, // a roar's front thrown up in this many motes over its window
@@ -107,7 +95,7 @@ export const FOE_FX = {
   /**
    * A crowd (render/foeCrowd.ts): the `full` nearest creatures to the investigator draw all of a blow, the next `marks` its marks only, and the
    * rest only within `range.rest` (their marks), none beyond; no creature farther than the range of its tier draws that tier. A rolling budget
-   * of `budget` particles in `window` seconds is shared by all of them, of which what is optional (specks, trails, tells, motes) may spend
+   * of `budget` particles in `window` seconds is shared by all of them, of which what is optional (specks, motes) may spend
    * `optional` of it, and the marks-only tier `markShare` of it; so a pack of twelve spends what a pack of four would.
    */
   crowd: { full: 3, marks: 5, range: { full: 24, marks: 32, rest: 10 }, window: 0.5, budget: 56, optional: 0.65, markShare: 0.6 },

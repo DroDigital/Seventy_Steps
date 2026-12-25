@@ -11,6 +11,7 @@
 
 import type { Entity } from '../../core/ecs';
 import { assetOwner } from '../../data/modelAssets';
+import { clipBase } from '../../data/modelStages';
 import type { Blood } from '../blood';
 import type { CreatureModel } from './modelFormat';
 import { pointOn } from './modelPose';
@@ -24,6 +25,7 @@ export interface ModelMark {
   id: Entity;
   owner: string; // the creature whose model's clip marked it (data/modelAssets.ts `assetOwner`): whose sounds it is one of
   name: string; // the sound's, without its `snd_`
+  clip: string; // the clip that marked it, of whatever phase (data/modelStages.ts `clipBase`): a blow's and a change of phase's may share a sound
   rest: boolean; // of the loop it stands in, and so come round again and again
   x: number; y: number; z: number; // where the body's root is
   time: number; // the render second it was passed
@@ -65,12 +67,12 @@ export const MARK_SEEP = {
   pool: 0.3, // metres across, the stain it leaves under the bone
 };
 
-/** What body `id` (drawn as `model`, its bones' matrices in `mats` from 0) has just passed of its clip's marks: its sounds handed on, its blood spilt (`blood`, where there is one, and its `kind`); `resting`, those of them that are of the loop it stands in. */
-export function layMarks(model: CreatureModel, markers: readonly string[], mats: Float32Array, body: { id: Entity; yaw: number; scale: number; time: number }, blood?: Blood, resting?: ReadonlySet<string>): void {
+/** What body `id` (drawn as `model`, its bones' matrices in `mats` from 0) has just passed of its clip's marks: its sounds handed on, its blood spilt (`blood`, where there is one, and its `kind`); `clips`: the clip each of `markers` is of; `resting`: those of them that are of the loop it stands in. */
+export function layMarks(model: CreatureModel, markers: readonly string[], mats: Float32Array, body: { id: Entity; yaw: number; scale: number; time: number; clips?: readonly string[] }, blood?: Blood, resting?: ReadonlySet<string>): void {
   const at = { x: 0, y: 0, z: 0 };
   const root = { x: 0, y: 0, z: 0 };
   let rooted = false;
-  for (const name of markers) {
+  for (const [i, name] of markers.entries()) {
     const land = LAND_MARK.exec(name);
     if (land) {
       const under = model.bones.findIndex((b) => b.name === land[2]);
@@ -88,7 +90,7 @@ export function layMarks(model: CreatureModel, markers: readonly string[], mats:
       rooted = true;
     }
     if (sound) {
-      MODEL_MARKS.last.push({ id: body.id, owner: assetOwner(model.id), name: name.slice(SOUND_MARK.length), rest: resting?.has(name) ?? false, x: root.x, y: root.y, z: root.z, time: body.time, n: ++MODEL_MARKS.serial });
+      MODEL_MARKS.last.push({ id: body.id, owner: assetOwner(model.id), name: name.slice(SOUND_MARK.length), clip: clipBase(body.clips?.[i] ?? ''), rest: resting?.has(name) ?? false, x: root.x, y: root.y, z: root.z, time: body.time, n: ++MODEL_MARKS.serial });
       continue;
     }
     const kind = blood?.kindOf(body.id) ?? 'none';

@@ -53,7 +53,9 @@ export interface Fight {
   changes: Set<ArenaChange>; // applied since it was engaged
   decoyIn: number; // frames to its next decoy
   sig: Record<string, number>; // its signature mechanic's counters
-  struck?: number; // (2026-12-04) the blows it has chosen (a chain is one), toward its breath (tactics.ts, `PUNISH.breath`)
+  pressed?: number; // blades' blows taken since its last blow of its own (bossAnswers.ts)
+  dose?: { by: Entity; began: number; answered: boolean }; // the last dose it saw drunk, and whether it answers it (bossAnswers.ts)
+  drunk?: Record<Entity, number>; // the doses taken in this fight, by whom (measure.ts)
   form: string; // the model its brain was built for: a variant swap rebuilds it
   stoopUntil: number; // a colossus is stooped, its head within reach, until this frame (hurt.ts; round 24)
   interruptedAt?: number; // the frame a shot last broke its wind-up (round 60: BOSS.rearm)

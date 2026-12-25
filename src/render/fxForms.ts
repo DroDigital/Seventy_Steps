@@ -1,6 +1,6 @@
 /**
- * A creature's signature drawn over its element (round 60; data/attackSignatures.ts): every flash, burst, landing,
- * trail, gathering and column of a blow sheds a few of its own things (bubbles, runes, eyes, forked arcs, fangs,
+ * A creature's signature drawn over its element (round 60; data/attackSignatures.ts): every flash, burst, landing
+ * and column of a blow sheds a few of its own things (bubbles, runes, eyes, forked arcs, fangs,
  * feathers, a swarm, crystals, petals, voids, a prism's sparks, sand, chains, grasping smoke, notes, cinders, motes),
  * thrown in its own way (a fountain, a spiral, drawn in, a rain, shed from a crown, an orbit, scattered), in its own light. The element
  * says what a blow is made of; this says whose it is. Render only.
@@ -13,7 +13,7 @@ import { mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Particles, ParticleShape } from './particles';
 
 /** The moments a blow's effects are made at (fxKit.ts). */
-export type Moment = 'flash' | 'burst' | 'land' | 'trail' | 'gather' | 'rise';
+export type Moment = 'flash' | 'burst' | 'land' | 'rise';
 
 interface FormSpec {
   shape: ParticleShape;
@@ -68,10 +68,10 @@ const ARC_MOST = 3.3;
 
 /** How many of the signature's things a moment sheds, for a blow `radius` metres across. */
 /** The most particles a signature adds at a moment (a colossus's burst drawn of tendrils, seven to the stalk, was 280 of them over the element's own). */
-export const BUDGET: Readonly<Record<Moment, number>> = { burst: 64, land: 24, rise: 36, flash: 8, gather: 4, trail: 1 };
+export const BUDGET: Readonly<Record<Moment, number>> = { burst: 64, land: 24, rise: 36, flash: 8 };
 
 export function countOf(moment: Moment, radius: number, many = 1, punch = 1): number {
-  const base = moment === 'burst' ? 5 + radius * 2.6 : moment === 'land' ? 3 + radius * 5 : moment === 'rise' ? 4 + radius * 2 : moment === 'flash' ? 2 : moment === 'gather' ? 1 : Math.random() < 0.4 ? 1 : 0;
+  const base = moment === 'burst' ? 5 + radius * 2.6 : moment === 'land' ? 3 + radius * 5 : moment === 'rise' ? 4 + radius * 2 : 2;
   return Math.min(60, Math.round(base * many * (moment === 'burst' ? punch : 1)));
 }
 
@@ -121,10 +121,10 @@ const turned = (c: Rgb): Rgb => [c[1], c[2], c[0]];
 export const groundUnder = (fx: Particles, at: V3): number => Math.min(at.y, fx.ground?.(at.x, at.z) ?? at.y);
 
 /**
- * The signature of `look` at a moment of a blow: `at` its heart, `radius` its size, `dir` (a landing's flight) and `vel`
- * (a trail's) where it has one, `t` how far a gathering has come. Nothing for a fighter with none.
+ * The signature of `look` at a moment of a blow: `at` its heart, `radius` its size, `dir` a landing's flight where it has one.
+ * Nothing for a fighter with none.
  */
-export function signature(fx: Particles, look: AttackLook, moment: Moment, at: V3, radius: number, dir?: { x: number; z: number }, vel?: V3, t = 1): void {
+export function signature(fx: Particles, look: AttackLook, moment: Moment, at: V3, radius: number, dir?: { x: number; z: number }): void {
   const sig = look.sig;
   if (!sig) return;
   const f = FORM_SPECS[sig.form];
@@ -134,23 +134,20 @@ export function signature(fx: Particles, look: AttackLook, moment: Moment, at: V
   let left = BUDGET[moment];
   const out: Particles = { spawn: (q) => void (left-- > 0 && fx.spawn(q)), update: fx.update, ground: fx.ground };
   const base = groundUnder(fx, at);
-  const scale = matter ? MATTER.scale : moment === 'trail' ? 0.5 : moment === 'gather' ? 0.45 : moment === 'land' ? 0.75 : Math.min(2.5, 0.6 + radius * 0.25);
-  const motion: Motion = moment === 'gather' ? 'implode' : sig.motion;
-  const r = moment === 'gather' ? radius : moment === 'trail' ? 0.2 : moment === 'flash' ? radius * 0.5 : radius;
+  const scale = matter ? MATTER.scale : moment === 'land' ? 0.75 : Math.min(2.5, 0.6 + radius * 0.25);
+  const r = moment === 'flash' ? radius * 0.5 : radius;
   const back = dir ? Math.atan2(-dir.z, -dir.x) : undefined;
-  const foot = motion === 'shed' ? base : at.y; // (what is shed falls from a head's height over the ground, wherever the blow was struck)
+  const foot = sig.motion === 'shed' ? base : at.y; // (what is shed falls from a head's height over the ground, wherever the blow was struck)
   const tone = toneOf(f, look);
   const glow = f.glow && !matter;
   const last = matter ? scaleRgb(tone, 0.5) : glow ? look.line : look.ink;
   for (let i = 0; i < n; i++) {
-    const life = f.life * rand(0.75, 1.2) * (moment === 'trail' ? 0.6 : moment === 'gather' ? 0.5 : 1);
+    const life = f.life * rand(0.75, 1.2);
     const speed = f.speed * (moment === 'burst' ? 0.7 + radius * 0.25 : moment === 'land' ? 0.8 : 0.5);
-    const { o, v } = moment === 'trail' && vel
-      ? { o: { x: 0, y: 0, z: 0 }, v: { x: -vel.x * 0.1 + rand(-0.6, 0.6), y: -vel.y * 0.1 + rand(-0.2, 0.6), z: -vel.z * 0.1 + rand(-0.6, 0.6) } }
-      : launch(motion, i, n, r, speed, life, back);
-    const p = { x: at.x + o.x, y: (moment === 'trail' ? at.y : foot) + o.y, z: at.z + o.z };
-    const size = f.size * scale * rand(0.75, 1.25) * (moment === 'gather' ? 0.7 + t * 0.6 : 1);
-    if (f.draw && moment !== 'trail') { // (a trail's step sheds one thing, the form's own: a bolt fires many a step)
+    const { o, v } = launch(sig.motion, i, n, r, speed, life, back);
+    const p = { x: at.x + o.x, y: foot + o.y, z: at.z + o.z };
+    const size = f.size * scale * rand(0.75, 1.25);
+    if (f.draw) {
       drawn(out, f, look, tone, p, v, size, life, base, r);
       continue;
     }

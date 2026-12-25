@@ -7648,3 +7648,189 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
 - **Reduced motion did not still the menus' cursor**, which read the switch once: its motes went on round it and its trail followed the hand on the very page the switch is on. `onReducedMotion` (`ui/menuFx.ts`)
   says when the switch is set; the cursor is drawn again and its trail stops or starts. Begun with the switch on, the trail had also lain unmoved in the window's top left corner: it is not shown then.
 - Left as they were, and older than the menus' round: the HUD's own small motions (`hud.ts`, `hudKit.ts`, `vitalsCss.ts`, `inkTitle.ts`) ask the system's wish and not the game's switch.
+
+## 2026-12-25: The effects rework begun: the plan reviewed, the foundation, Father Dagon (docs/FX_FIDELITY.md)
+
+Asked for: "review the next phase, make it better, and then start it".
+
+- **The plan held against the game.** Its two tables kept by hand (which point strikes in each blow, which cue on which frame) are not needed:
+  the clips have both. What strikes is measured on the clip (`modelStrikers.ts`: of the part the data names, the points that go furthest and
+  pass by the hit sphere) and agrees with the sculptors' own files in all but nine of 840 blows. The nine are looked at in their batch:
+  `colour_bloom`, `colour_flare`, `jenkin_scurry`, `haunter_talon`, `haunter_plunge`, `zann_gale`, `colossus_heave`, `outsider_stumble`, `othergods_eclipse`.
+- **Two of its rules went**: a budget of particles for a blow and a test to hold it (against "no budgets", 2026-12-12), and "no texture or sprite files"
+  (against the assets rule of the same day). What an effect costs is counted by `tools/fx_shots.mjs` and said.
+- **Which warnings stay is told from the blow's own data** (`data/warnings.ts`), by the author's rule of 2026-12-21, not listed blow by blow. A pulse of dread
+  gets one it never had: a ring at the end of its reach from the first frame, closed on in the last 20.
+- **Horror by horror**: `data/fxReworked.ts` names who is brought over, so the rest are untouched until their batch; `?fx=old` shows the old drawing.
+  A body drawn as its picture (`?models=off`) has no hand to follow and keeps the old drawing.
+- **Matter is meshes, not more particles**: a sheet laid row by row behind a limb and carried on the way it was thrown (`bodyTrails.ts`), and walls,
+  crowns and foam from one instanced mesh (`fxSheets.ts`). Both are cut by an ordered dither like the rest, so nothing is sorted.
+- **What is heavy is heard and felt by the weight pass still** (`render/landings.ts`): only its splash gives way to the crown.
+- **On dry ground** a hand still sheds what he carries on him: drops, a little over half as many, no crown and no foam. The Dagon who is met on land
+  is not shown wading.
+- **A crown stands wherever a hand comes down**, not only in the blow's own frames: his breach ends on his hands, and nothing showed it.
+- **What it costs**, at the busiest moment photographed of each blow (particles, before and after): slam 190 and 87, arms 89 and 121, wake 158 and 108,
+  breach 472 and 212, tide 506 and 412, wade 249 and 66, bellow 97 and 298; the change of phase reaches 772. To that come two draws, one for all the
+  sheets behind limbs and one for all that stands. Frame time was not measured: there is no graphics card here (`?perf` on a real one will say).
+- **Judged from pictures** (`tools/fx_shots.mjs`, the arena under a flood, and dry), not in motion and not at Devil Reef.
+- **For the rebalance**: no number of the simulation moved. What changed is what is seen before a blow: no arc, disc or lane on the ground for any of his seven,
+  and a warning before the bellow where there was none.
+
+## 2026-12-25: The effects rework, every ordinary enemy (docs/FX_FIDELITY.md, "The ordinary enemies")
+
+Asked for: "does the FX fidelity rework only apply to bosses ? if yes, make the rework apply to all enemies instead not only bosses."
+
+- **It did, all but**: only Father Dagon had been built, and the plan left the ordinary enemies a light touch at the very end. They are done now, all of
+  them at once, ahead of the other horrors. Those still wait for the author's word on the pilot: that was not taken back.
+- **All at once, not creature by creature**: what each one's blow is made of was already written, line by line, in `data/foeBlows.ts` (mark, tempo,
+  matter, three hues). `data/foeTrails.ts` says what each of those is as a track behind a limb, so nobody needed a line of their own.
+- **Quiet still** (round 90): one track a limb, one mark, few specks. In the pictures a ghoul's rake has about as many particles as before (22, was 25).
+  A track is a thin dither, a smear and no thing; a first try at full strength read as a plank hung in the air.
+- **What went**: the marks turned about the body's middle, the glint before a heavy blow, the crimson flare and the alert of a grab, the ring laid on the floor
+  by a bite in the air. A body drawn as its picture keeps them, and so does `?fx=old`.
+- **A bare claw gives no light** any more (round 87 gave every foe's blow a small one): now that it is at the claw itself, it only whitened the stones the lantern lit.
+  An ember, a mote of a spell and frost still do.
+- **A slam that meets a body lays no ring about its feet**: only what comes down on the ground does. The blow's grit flies off whoever was struck.
+- **What came**: a warning for what no body can show (a dread, a look, ground that opens, what spills), which ordinary enemies never had. A voice's is
+  drawn with one thin edge at about half the brightness of a horror's. A stone thrown gets none: it is seen in the hand and in the air.
+- **The turns of a track are true curves now**: each piece between two pictures is laid again once the next picture says where the limb went. This
+  mends the sheets behind Dagon's hands too, which cornered at a low frame rate.
+- **Proved over every one** (`tests/foeBody.test.ts`): each blow of each ordinary enemy run in the game beside its own model, and every row of its track on its own
+  limb. The Being from Beyond's quiver hardly moves it, so it is the ground that shows it.
+- **For the rebalance**: no number of the simulation moved.
+- **Judged from pictures** (`tools/fx_shots.mjs`, the arena at night): eleven blows of the ghoul, the night-gaunt, the man of Leng, the deep one, the gug, the star spawn, the cultist,
+  the formless spawn and the hybrid mummy. Not in motion, and no frame time measured: there is no graphics card here.
+
+## 2026-12-25: The effects rework: every other horror, every change of phase, every projectile (docs/FX_FIDELITY.md)
+
+Asked for: "dagon is approved go on with all other bosses. but one question, did you also make the projectiles of the ordinary enemies look way better and less
+crude ? and will the projectiles of bosses be reworked as well ? if not do both."
+
+- **Father Dagon is approved** (the author, 2026-12-25). His water is what the author approved: every other matter's numbers leave it alone.
+- **All horrors at once, not element by element** as the plan had it: a matter, once drawn, serves blows, casts, shots and changes of phase alike, so the fourteen
+  matters were made first and each horror is one line that names two of them (`data/horrorFx.ts`), out of its tale.
+- **No two horrors have the same pair in the same order** (`tests/horrorFx.test.ts`): that is how they are told apart with the colours out.
+- **The projectiles' bodies are sculpted in code, not made with Tripo.** The author's rule on Tripo is about the parts of the creatures' models; these are a hand's
+  breadth to a man's height long and less than a second or two in the air, many of them are liquid, light or smoke, and parts of them move. They are solids blended and
+  meshed when the game begins, in a thread of their own (362,000 faces for all 64), so no file was added.
+- **Lost on purpose**: the flat-shaded look of the old shots. Hard things still have edges; slime, flesh and bone are round.
+- **A shot shows a little of itself in the dark** (`SHOT_LIGHT.self`): one lit by the moon alone was lost against a moor, and it can kill.
+- **A level sweep's sheet opens upward as it goes.** Swept level it is seen edge on from where the investigator stands: a line, and then nothing.
+- **A lash draws one matter, not two**: nine feelers with two sheets each were a tangle.
+- **Lumps are capped** (`LUMP`) at about a forearm's length: Cthulhu's stones were boulders a metre and a half across that filled the picture beside the lens.
+- **Thick matter is not dithered away**: it wears at its edges. A dark sheet half dithered over a pale sky read as a mesh.
+- **What stands up round a body in its change of phase stays under half its height**, and what bursts up in the air is pieces only: crowns of water round Mother Hydra's new
+  heads looked like crowns.
+- **A cue of a change of phase may hang on a frame** where the clip marks no sound (sixteen of the clips have none, or only the cry). The fight's own clock counts it, so it
+  comes at its place in the change's scene as well.
+- **`?fx=old` stays** until the author has judged these; so do the old paths behind it.
+- **Not done**: arrivals, summonings and broken stances have the matters' bursts where they already had a burst, and no new drawing of their own (the plan's next step).
+- **Judged from pictures** (`tools/fx_shots.mjs`, `tools/shot_forms.mjs`, the arena at night), not in motion and not in each horror's own place. No frame time measured: there
+  is no graphics card here. `?perf` on a real one will say.
+- **For the rebalance**: no number of the simulation moved. A projectile's size as it strikes, its speed and its turning are what they were.
+
+## 2026-12-25: The effects rework: the other moments (docs/FX_FIDELITY.md)
+
+Asked for: "review the next phase, make it better, and start it." The plan had one line for it: arrivals, summonings, broken stances. Each was photographed first
+(`tools/moment_shots.mjs`), and two were added that the plan had missed: the opening to a riposte, which nothing showed, and the falls.
+
+- **One player of cues** for a change of phase, an arrival and a fall (`render/bodyCues.ts`); three tables of data. A fourth act needs a table and no code.
+- **An arrival keeps the time of the picture**, not the simulation's: its scene holds the world still. A scene passed over takes the rest of its cues with it.
+- **A servant is late only in the picture** (a second at most): the simulation has it on its feet, and struck, from the frame it is called. For the rebalance: if
+  it should not be fought before it is seen whole, that is a number of the simulation's.
+- **Who comes up out of the ground**: everything that is called up, but the Mi-Go and the night-gaunts (out of the air) and people and the bog's wraiths (out of a dark, or the mist).
+- **The opening to a riposte is a count, not a bar**: slivers that hang round the spot and drop one by one. Nothing is written on the screen, and nobody needs the
+  colour. On a body over five metres tall it hangs on what is nearest to the blade under 2.4 metres; Cthulhu's is at his foot.
+- **A guard's and a parry's round sparks are gone** for slivers off the edge, for the investigator as well as the foes.
+- **The deaths' written ends stand** (data/bossDeathsDeep.ts, bossDeathsWaking.ts): what is drawn of them changed, not what happens. Two bodies go another way: Hutchinson's in under half his
+  death (he stood there for two seconds after his own blast), and Hastur's in torn strips (he went in level bands, which read as a fault in the picture).
+- **An ordinary creature's dust comes as its body meets the ground**, read from its joints: their death clips mark no landing.
+- **The rays of light and the ash were sieved** by the dither wherever they were thin, in blows as well: whole now, and thinner at their ends.
+- **Judged from pictures**, all 49 arrivals and all the falls, in the arena at night: not in motion, not in each one's own place. No frame time measured: there is no graphics card here.
+- **For the rebalance**: no number of the simulation moved.
+- **From the review of the pull request** (three findings, all of them right, each with a test in `otherMoments.test.ts`): a creature's joints are kept as it is drawn whatever it is at, not only
+  in a blow or a fight (an ordinary one's dust never came, and a tall one's opening could not find the limb nearest to the blade); what goes on for a while in a fall goes by the body's
+  clock, not the picture's; and a change of phase hears the marks of its own clip only (a mark now says which clip it is of), for a blow after it may make the same sound.
+- **The dust of an ordinary fall was then measured on all 43** (their models run through their deaths): 36 raise it, some twice, on their knees and as the rest follows. The other seven are two
+  swarms, two that crawl, the bog's wraith, which fades, and two with a death of their own.
+
+## 2026-12-25: The effects rework: the old drawings out (docs/FX_FIDELITY.md, step 5)
+
+Asked for: "Approved the looks, continue removing the old effects from the code, then continue with the rebalance."
+
+- **The author approved every look of the rework**, so `?fx=old` and everything only it, or a body drawn as its picture, reached is out: `attackFx.ts`, `meleeFx.ts`,
+  `fxReworked.ts`, the arcs, discs, lanes and glints of `telegraphs.ts`, the guard's round sparks, the grab's crimson flare and its `danger` alert (the recipe too), the
+  round particles of bolts, summonings, arrivals and falls, the kit's `impact`, `trail` and `charge`, the decals' `sector`, the ground's `slash`.
+- **With `?models=off`** (a tool's switch, not a setting) a creature drawn as its picture has no effects of its blows but its casts and the wounds it leaves: they are drawn from a body.
+- **A wave's grit** was in the horrors' old file though ordinary creatures' waves threw it: it is `foeCast.ts`' `fronts` now, and the same to look at.
+- **The atlas keeps one mark**, the blot. The smear and the shape that drew it (`trace`) were the lunge's faint track; the limb draws its own now. With it went the one thing in the
+  game taken from Kenney's Particle Pack, so its credit is gone too.
+- **The test that fires every creature's moves runs the real effects now** (`tests/bossFxHelpers.ts`): `createBossFx` beside the simulation, on each creature's own posed model. Before, it
+  ran stand-ins of files that no longer drew anything. It holds that no blow of an enemy goes by with nothing drawn, for all 101 creatures; the allies' draw nothing, as before.
+- **The caps on particles and decals it held are gone** (2026-12-12: no budgets). Measured instead: the most alive at once in any move is 1,270 (Azathoth), the most of an
+  ordinary creature's 150.
+- **For the rebalance**: no number of the simulation moved.
+
+## 2026-12-25: The rebalance, its plan reviewed and written again (docs/REBALANCE.md)
+
+Asked for: "review the rebalance md first and make it better before you continue with it".
+
+- **Measured before it was written.** The plan of 2026-12-19 guessed where the game stood. Three players now fight all 47 horrors and the 44 ordinary creatures (`tools/bands.mjs`): one who
+  never dodges wins 93% of the fights at the standing and all of them at the cap, faster than one who does.
+- **A band is a share of fights won**, on real health with real Reagent and one life, not lives alone: lives hid the deaths and the doses drunk too late. Lives and seconds stay beside it.
+- **The ordinary enemies are in it** (the author, 2026-12-22: "all the enemies will get a a rebalance"): the first plan had none of them.
+- **Every rule was tried first**, in a scratch copy, on eight horrors of every band. Cutting a horror's recovery short to answer greed was tried and left out: it breaks the promise that a
+  recovery is always there to punish. Only the wait after it is cut.
+- **What one has past a horror's standing counts at a falling rate in its fight.** The measure of 2026-11-29 was taken out on 2026-12-04 so that every level counts; the author's brief of
+  2026-12-19 came after, and asks that no horror fall to blows struck without dodging, however levelled. Before a first horror everything bought weighs about 33 times its standing, before a
+  last one twice: no curve of the levels themselves can serve both. Every level still adds something, and no bar on the screen shrinks.
+- **The heaviest blow stays at 40%** of a person's health at the standing, as `tests/bossBlows.test.ts` has held it since 2026-12-05 (the plan still said 30%).
+- **The rally is left out**: it helps the player who trades blows. It stays an idea for the author to call for.
+
+## 2026-12-25: The rebalance, built (docs/REBALANCE.md)
+
+Asked for: "continue with the rebalance".
+
+- **A horror answers greed** (`data/bossAnswers.ts`). The third counter-blow after a blow of its own (the fourth, for the first horrors) ends its wait, and so may a dose drunk within nine metres.
+  Its recovery is never cut, and what it answers with shows its whole wind-up. A broken stance and a parried blow are openings earned: nothing struck in them counts.
+- **No horror pauses to let a person heal** (`PUNISH.breath`, `RECALIBRATED` and the sea pair's own are out). It was already so for the recalibrated ones, which were nearly all of them. Every horror's
+  leap through the air now lands where the blow after it can reach; that too was theirs alone.
+- **Stance by band** (`data/bossStance.ts`): 130, 150, 170, 190. A light blow wears it down a third as much and never breaks it; a blow in a recovery counts a third more; it mends after 7 s.
+- **Held blows** (`data/heldBlows.ts`) past the first horrors: the two slowest swings of each, 12 to 30 frames longer, a third to a half of the time. The last 20 frames before a blow lands are never
+  touched. While it is held the body breathes and gathers itself deeper (`MODEL_PLAY.held`); looked at in the game on Yig, Nug and Cthulhu, and measured on all of them.
+- **What one has past a horror's standing** counts toward a most of 8% more health, 6% more force and 6% more breath in its fight; each dose past the standing's own heals 35% of the last. These are
+  smaller than the first try (12, 10, 10 and 50%), with which one who never dodges still won a third of the fights with everything bought.
+  The stamina bar is measured too, by what an act takes of it: with only its regaining measured, a bar twice as long was a free burst of blows, and it alone beat Dunwich's Horror, Ephraim Waite and the pipers.
+- **Sweeps that outlasted a roll** are mended: Cthulhu's second claw is active 36 frames, not 51, and Hydra's paws are 0.58 broad, not 0.7. `tests/rollThrough.test.ts` holds every horror's sweeps to it.
+- **`BOSS.blowMost` 0.6 to 0.48**: whatever stacks on a blow (Nightmare, a mind Unmoored, a later journey), two running are survived from full health. A mind Unmoored alone can reach it now.
+- **The test players were taught** what any person sees, wherever a figure looked wrong: not to walk into burning ground, to look for the way round it, to foresee the next blow of a string, to roll into
+  a sweep and through a fan of bolts, to see where on the body a bolt leaves from, to keep breath for a string of three, and to thin a pack before it closes round them. Each of these moved the figures
+  of a few horrors far more than any number in the data did, so a horror that measures oddly is looked at first and refitted after.
+- **The balance bot's table is gone** (`tests/balance.test.ts`, `LOOSE`): one bot that dodged by a rule said what a fight cost it, not whether a person would win. The three players' bands hold the same
+  things more tightly: `tests/bands*.test.ts`, a file to a band in the audit, and three horrors every day.
+- **One horror may stray further than all of them together** (`EACH` and `WHOLE`, `tests/bands.ts`): a dozen fights are few, and any change to the game deals them anew.
+- **Azathoth has bands of its own** (`OWN`, `tests/bands.ts`): it is to be "the most challenging boss fight of all" (asked, 2026-10-29). One who has bought everything but still learns the fight may
+  lose more of them than they win, and the adept needs about five minutes where every other horror takes two to three and a half.
+- **Two horrors nobody had measured**: the Elder Shoggoth and the Polyp Swarm, boss forms of ordinary creatures that two dungeons hold, stood in no table, and one who never dodges won nine fights in ten
+  of either. They are in the bands and in docs/BALANCE.md now, met at the standing of their ring's first horror (`systems/threat.ts` `metAs`), and what one has past it counts less in their fights too.
+- **Cthulhu's call** is for those who keep away from him (7 to 24 m; it was 0 to 18). Two of his acts in five had been calls, at whoever hacked at his feet.
+  His claw and his seizing weigh a little more (1.6 to 1.9, 1.4 to 1.8 of a blow), his fall and the claw's sweep after it less (2.4 to 2.2, 1 to 0.7): the last two caught whoever dodged more often than
+  whoever stood still, so one still learning fared worse than one who never dodges.
+- **Ephraim's knocks** come a little slower (18 frames of wind-up to 23, the last claw 26 to 32): each had come before a roll out of the last was over, so nobody could roll two running.
+  Their clips are made again, with a gathering of her whole body in the wait, and Cthulhu's second claw is laid out on its shorter blow; no other clip changed.
+  The last claw is a little broader too (0.8 to 0.9), so that it is no other creature's blow (`tests/bossMovesets.test.ts`).
+- **A horror's servants are its own**: what one has past its standing counts less against them too, and their blows weigh 0.3 of their kind's (`BOSS.servantDamage`, 0.6 before), since their kind's
+  weigh about twice what they did.
+- **The ordinary enemies**: a creature that had struck from afar rested 130 frames before any blow, so whoever closed in on it felled it before it raised a hand. The rest is before its next blow from
+  afar now; its hands keep only their own wait. The rest was numbers: health 1.25 to 1.8 times, damage by what each one's blows weigh and how often they land. Held by `tests/bandsFoes.test.ts` (`COMMON`).
+  Alone, a Cthulhu cultist, an Exham troglodyte and a Martense still cost one who never dodges less than the tenth of a bar the plan asks: the first two open with a cry at the mind, and all three
+  are men who fall in one string of blows. The university's own creatures are kept a little under their bands: they are the first anyone meets.
+- **Health and damage, before → after** (health / the weight of a blow). The horrors: The Colour Out of Space 1300 → 1300 / 22 → 33; Wilbur Whateley 2400 → 3150 / 61 → 66; The Dunwich Horror 2950 → 5700 / 54 → 59; Keziah Mason 1600 → 1650 / 58 → 77; Brown Jenkin 600 → 780 / 27 → 38; The Black Man 2500 → 3600 / 58 → 77; Joseph Curwen 2200 → 7250 / 70 → 100; Simon Orne 1700 → 3100 / 48 → 57; Edward Hutchinson 1750 → 4300 / 51 → 68; Ephraim Waite 1050 → 2800 / 30 → 28; The Haunter of the Dark 1550 → 4450 / 40 → 75; The Whisperer in Akeley's Chair 3150 → 5600 / 88 → 125; The Hound 1450 → 1970 / 46 → 60; The Unnamable 2000 → 3750 / 39 → 71; The Shunned House Entity 1950 → 5050 / 53 → 62; Lilith 1900 → 3000 / 50 → 64; The Thing Beyond Erich Zann's Window 5000 → 7450 / 112 → 95; High Priest Not to Be Described 4300 → 6600 / 88 → 90; The Colossus Beneath the Pyramids 3950 → 5900 / 54 → 52; The Horror at Martin's Beach 3700 → 7250 / 71 → 102; Dr. Muñoz 900 → 1190 / 13 → 24; Charles le Sorcier 950 → 2000 / 32 → 32; The Gorgon of Medusa's Coil 1600 → 3350 / 50 → 71; Hypnos 3400 → 6050 / 98 → 90; The Outsider 1150 → 2150 / 26 → 32; The Terrible Old Man 1650 → 2900 / 43 → 69; Zkauba the Wizard 4150 → 7700 / 64 → 63; Cthulhu 2800 → 6950 / 47 → 56; Father Dagon 1200 → 1700 / 32 → 66; Mother Hydra 2100 → 3000 / 33 → 68; Hastur 7700 → 8200 / 81 → 109; Tsathoggua 4350 → 5450 / 24 → 47; Ghatanothoa 5800 → 9800 / 56 → 95; Rhan-Tegoth 5100 → 6400 / 54 → 63; Yig 2900 → 6350 / 50 → 54; Bokrug 4550 → 7600 / 56 → 57; Nug 4500 → 7150 / 49 → 52; Yeb 4200 → 7400 / 69 → 63; The Great Ones 4650 → 7700 / 56 → 63; Azathoth 15075 → 13350 / 26 → 39; The Daemon Pipers 3900 → 6400 / 133 → 137; The Other Gods 4600 → 7750 / 60 → 60; Yog-Sothoth 6100 → 5250 / 30 → 41; Umr at-Tawil 6350 → 10150 / 86 → 94; The Ancient Ones 5750 → 9450 / 87 → 75; Shub-Niggurath 7650 → 10500 / 22 → 41; Nyarlathotep 5150 → 6000 / 22 → 63; Elder Shoggoth 2000 → 6000 / 60 → 65; Polyp Swarm 1900 → 5150 / 55 → 72.
+  The ordinary enemies: Deep One 260 → 360 / 28 → 57; Innsmouth Hybrid 170 → 240 / 22 → 31; Esoteric Order of Dagon Priest 190 → 265 / 24 → 46; Cthulhu Cultist 150 → 270 / 20 → 25; Ghoul 220 → 310 / 26 → 26; Ghast 250 → 350 / 28 → 64; Night-gaunt 200 → 300 / 16 → 43; Moon-beast 380 → 530 / 34 → 109; Man of Leng 180 → 250 / 24 → 62; Gnorri 140 → 210 / 18 → 97; Serpent Man of Valusia 200 → 300 / 26 → 112; K'n-yan Dweller 160 → 255 / 22 → 88; Y'm-bhi 240 → 340 / 24 → 94; Gyaa-yothn 460 → 640 / 36 → 90; Reanimated Corpse 180 → 250 / 14 → 30; Martense Degenerate 150 → 255 / 22 → 79; Exham Priory Troglodyte 130 → 235 / 14 → 29; Winged Hybrid 180 → 250 / 22 → 45; Moon-Bog Wraith 120 → 205 / 14 → 56; Being of Ib 130 → 210 / 18 → 90; Nameless City Reptile 200 → 320 / 26 → 94; Hybrid Mummy 260 → 360 / 26 → 73; Venusian Man-Lizard 170 → 255 / 24 → 132; The Beast in the Cave 160 → 240 / 22 → 88; Gnoph-keh 300 → 420 / 32 → 70; Mi-Go 420 → 710 / 24 → 101; Elder Thing 520 → 730 / 22 → 88; Shoggoth 900 → 1120 / 36 → 54; Star-spawn of Cthulhu 1000 → 1250 / 40 → 84; Yithian 600 → 900 / 28 → 73; Flying Polyp 800 → 1120 / 32 → 54; Gug 900 → 1120 / 34 → 71; Bhole 1200 → 1500 / 46 → 64; Shantak 500 → 900 / 26 → 135; Formless Spawn of Tsathoggua 700 → 950 / 30 → 111; Yekubian 650 → 980 / 26 → 156; Being from Beyond 400 → 520 / 22 → 16; Thousand Young of Shub-Niggurath 600 → 810 / 28 → 53.
+- **Who stands about the first Elder Sign is named now** (`gentle`, `world/planSpawns.ts`): the vermin, the corpse and the troglodyte. It had been whoever's `damage` was 14 or less, which since the rebalance
+  is the vermin alone, so the first hour's land would have lost the other two without a word. They are who stood there before.
+- **Older tests that held the old balance** say the new one: a high god's heaviest blow may take 40% of a person's health at the standing, as every horror's may (30% before); no horror but Azathoth
+  takes more than 100 of the strongest light blows (90); Dagon and Hydra each strike at least once in a phase and three times between them (two each); a stance is broken by a heavy blow in the test of it;
+  the eight hurts of the Haunter's foetor weigh one blow of its own together (they were held to the storm's 40); Azathoth's health is read from its data.
+- **What it came to** (47 fights, a dozen a figure): one who never dodges wins 0.2% of them at the standing and 4% with everything bought (93% and 100% before); one still learning 43% and 73%
+  (96% and 100%); one who knows the fight 96% and 99%, in a median of 161 s and 136 s (74 s and 28 s).

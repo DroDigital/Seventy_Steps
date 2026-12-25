@@ -32,6 +32,7 @@ export const MODEL_PLAY = {
   idleRate: 1, // the idle's pace
   act: [0.12, 0.3] as const, // seconds an act takes to be laid on, and to be taken off at its end
   speak: 1.4, // how much of its `speak` loop a voice at its loudest lays (more than whole at a stressed word: it opens as wide as it is keyed)
+  held: { pace: 1.7, breath: 1.4, deeper: 0.22 }, // (2026-12-25) a blow held back (systems/heldBlows.ts): the pace of the breathing laid over it, how much of its idle's breath that is, and how much further its gather goes meanwhile
   stoop: [0.3, 0.55] as const, // seconds a colossus takes to come down into its `stoop` loop, and to rise out of it (systems/hurt.ts says when), where the loop does not say (`stoopSeconds`)
 };
 
@@ -48,6 +49,7 @@ export interface PlayInput {
   frame: number; // how far into the move, in its frames (between ticks too)
   frames: number; // the move's length
   window?: readonly [number, number]; // a blow's hit window, in the move's frames
+  held?: { share: number; from: number; until: number }; // the blow is held back: how far through its hold it is, 0 to 1, and the frames of the move that are drawn out
   travelled: number; // metres of ground covered since it was last drawn
   turned: number; // radians turned since then, signed
   seed: number; // 0..1, its own place in its cycles
@@ -59,8 +61,8 @@ export interface PlayInput {
 }
 
 export interface ModelPlayer {
-  /** The pose to draw now. `marker`, if given, hears each marker a clip passes (a foot's contact, a strike, a cry); `rest`, it is one of the loop it stands in, come round again and again. */
-  update(input: PlayInput, marker?: (name: string, rest?: boolean) => void): Pose;
+  /** The pose to draw now. `marker`, if given, hears each marker a clip passes (a foot's contact, a strike, a cry), and which clip that is; `rest`, it is one of the loop it stands in, come round again and again. */
+  update(input: PlayInput, marker?: (name: string, clip: string, rest?: boolean) => void): Pose;
   /** A wound from `side`: its flinch begins. */
   hurt(side: HurtSide, time: number): void;
   /** An act of its own (`phase`, `howl`): its clip once through, laid over whatever plays; nothing if it has no such clip. `stage`: the phase
@@ -132,6 +134,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
   let leaves = 0; // seconds the last act takes to have the whole body, and to give it back (`wholeSeconds`)
   // (`stoop`, a colossus's: the pose its head zone comes down to, docs/CREATURE_MODELS.md §8; by data, any model that has the loop)
   let bowed = 0; // how far down into it, 0..1
+  let breathing = 0; // seconds of breath laid over a blow held back
   let stooping = -1; // the frames since it began to come down: its stoop's sounds are counted from there, once, whatever its loop's clock says (2026-12-25)
   let said = 0; // the speak loop's own clock, run only while it is heard
   // the transition under way: each bone's difference off the new pose, about an axis, decaying
@@ -144,11 +147,11 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
   let playing: { clip: ModelClip; frame: number } | null = null; // the clip a move plays, and its frame (none while it is carried)
   const state: ModelPlayer['state'] = { clip: 'idle', frame: 0, walk: 0, run: 0, turn: 0, act: null };
 
-  const passed = (c: ModelClip, a: number, b: number, hear: (name: string) => void): void => {
-    for (const name in c.markers) for (const f of c.markers[name]) if ((a < b && f > a && f <= b) || (a > b && (f > a || f <= b))) hear(name); // (a loop that wrapped passes what lies beyond its end and before its start)
+  const passed = (c: ModelClip, a: number, b: number, hear: (name: string, clip: string) => void): void => {
+    for (const name in c.markers) for (const f of c.markers[name]) if ((a < b && f > a && f <= b) || (a > b && (f > a || f <= b))) hear(name, c.name); // (a loop that wrapped passes what lies beyond its end and before its start)
   };
   /** The same of a loop gone round by turning, `from` and `to` in turns of it: the way it goes, or back (a body that turns to its right). */
-  const round = (c: ModelClip, from: number, to: number, hear: (name: string) => void): void => {
+  const round = (c: ModelClip, from: number, to: number, hear: (name: string, clip: string) => void): void => {
     const at = (x: number): number => (((x % 1) + 1) % 1) * c.frames;
     passed(c, at(Math.min(from, to)), at(Math.max(from, to)), hear);
   };
@@ -265,7 +268,7 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
         const loop = flying || idle;
         const stands = !under && wWalk <= 0.5 && (flying || wTurn <= 0.5) && bowed <= 0.5;
         const standsAt = ((time * MODEL_PLAY.idleRate + input.seed * 2.5) * 60) % loop.frames;
-        if (marker && stands && rested?.clip === loop && time - drawnAt <= MODEL_PLAY.stale) passed(loop, rested.frame, standsAt, flying ? marker : (name) => marker(name, true));
+        if (marker && stands && rested?.clip === loop && time - drawnAt <= MODEL_PLAY.stale) passed(loop, rested.frame, standsAt, flying ? marker : (name, clip) => marker(name, clip, true));
         rested = stands ? { clip: loop, frame: standsAt } : null;
         state.clip = flying ? 'fly' : wWalk > 0.5 ? (wRun > 0.5 ? 'run' : 'walk') : wTurn > 0.5 ? 'turn' : 'idle';
         frame = cycle;
@@ -275,6 +278,17 @@ export function createModelPlayer(model: CreatureModel): ModelPlayer {
         now = `${input.kind}:${input.move}@${shown}`;
         frame = input.kind === 'attack' ? clipFrame(c, input.frame, input.frames, input.window) : (input.frame / Math.max(1, input.frames)) * c.frames;
         sampleClip(c, frame, target);
+        const held = input.kind === 'attack' ? input.held : undefined;
+        breathing = held ? breathing + dt * MODEL_PLAY.held.pace : 0;
+        if (held) { // held back, it is not held still: it breathes and strains, and draws back a little further than it would, all of it gone again as the sign comes
+          const swell = Math.sin(Math.PI * held.share) ** 2;
+          sampleClip(idle, 0, from);
+          sampleClip(idle, (breathing * 60) % idle.frames, layer);
+          layPose(target, from, layer, swell * MODEL_PLAY.held.breath);
+          sampleClip(c, clipFrame(c, held.from, input.frames, input.window), from);
+          sampleClip(c, clipFrame(c, held.until, input.frames, input.window), layer);
+          layPose(target, from, layer, swell * MODEL_PLAY.held.deeper);
+        }
         if (steps && turn && input.kind === 'attack') { // (2026-12-13) a blow's track turns it as its feet stand planted (systems/movement.ts): its legs shuffle round as the
           // turn loop's, matched to the turn as a carried turn is, laid over the blow from its standing pose (so a crouch keeps its height)
           const turning = Math.min(1, Math.abs(input.turned) / Math.max(dt, 1e-4) / MODEL_PLAY.turn);

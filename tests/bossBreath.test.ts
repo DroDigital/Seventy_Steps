@@ -1,7 +1,6 @@
-/** The pause in a horror's pattern (2026-12-04, tactics.ts `breathe`, `PUNISH.breath`): after every few blows it holds back, the time a person heals in. */
+/** No horror holds back to let one heal (2026-12-05 for those recalibrated, 2026-12-25 for every one): one drinks in the openings its blows leave, and a longer wait of its own is one of them. */
 import { describe, expect, it } from 'vitest';
-import { ATTACKS } from '../src/data/attacks';
-import { PUNISH, RECALIBRATED, type PunishBand } from '../src/data/bossPunish';
+import { PUNISH, bandOf, type PunishBand } from '../src/data/bossPunish';
 import { PLAYER_MOVES } from '../src/data/moves';
 import { fight } from '../src/systems/tactics';
 import { bossGame, engage, type BossGame } from './bossHelpers';
@@ -9,51 +8,35 @@ import { place, steps } from './helpers';
 
 const BANDS: readonly PunishBand[] = ['first', 'middle', 'deep', 'last'];
 
-/** The horror's cooldown as it chooses each of its first `n` blows, the investigator standing before it and not to be killed. */
-function chosen(b: BossGame, n: number): number[] {
-  engage(b);
-  b.g.ecs.c.health.get(b.g.player.id)!.immortal = true;
+/** The longest a horror waits after each of its first `n` blows, the investigator standing before it and not to be killed. */
+function waits({ g, boss }: BossGame, n: number): number[] {
+  g.ecs.c.health.get(g.player.id)!.immortal = true;
   const out: number[] = [];
-  for (let i = 0, last = 0; i < 60 * 60 && out.length < n; i++) {
-    steps(b.g, 1);
-    if ((b.fight.struck ?? 0) > last) [last, out[out.length]] = [b.fight.struck!, b.g.ecs.c.brain.get(b.boss)!.cooldown];
+  const [a, br] = [g.ecs.c.actor.get(boss)!, g.ecs.c.brain.get(boss)!];
+  for (let i = 0, was: string | null = null; i < 60 * 60 && out.length < n; i++) {
+    steps(g, 1);
+    if (was && !a.move && a.last === was) out.push(br.cooldown);
+    was = a.move;
   }
   return out;
 }
 
-describe('the breath in a horror\'s pattern (2026-12-04)', () => {
-  it('outlasts each band\'s longest gap by a dose of Reagent and a roll, and comes no seldomer than every fifth blow', () => {
-    for (const band of BANDS) {
-      const { breath, gap } = PUNISH[band];
-      expect(breath[0], band).toBeGreaterThanOrEqual(2);
-      expect(breath[0], band).toBeLessThanOrEqual(5);
-      expect(breath[1], band).toBeGreaterThanOrEqual(gap[1] + PLAYER_MOVES.inject.frames + PLAYER_MOVES.roll.iframes[1]);
-    }
+describe('the openings one heals in', () => {
+  it('hold a dose of Reagent between a blow and the next, in every band', () => {
+    for (const band of BANDS) expect(PUNISH[band].least + PUNISH[band].gap[0], band).toBeGreaterThan(PLAYER_MOVES.inject.item!);
   });
 
-  it('is longer and oftener the earlier a horror is met', () => {
-    BANDS.slice(1).forEach((band, i) => {
-      expect(PUNISH[band].breath[1], band).toBeLessThanOrEqual(PUNISH[BANDS[i]].breath[1]);
-      expect(PUNISH[band].breath[0], band).toBeGreaterThanOrEqual(PUNISH[BANDS[i]].breath[0]);
-    });
+  it.each(['ephraim_waite', 'dr_munoz', 'yig', 'nyarlathotep'])('%s never holds back past its own wait', (id) => {
+    const b = bossGame(id, undefined, 2);
+    engage(b);
+    const own = b.g.ecs.c.brain.get(b.boss)!.def.params.cooldown;
+    const most = Math.max(PUNISH[bandOf(id)!].gap[1], own[1]);
+    const seen = waits(b, 8);
+    expect(seen.length).toBeGreaterThan(4);
+    for (const wait of seen) expect(wait).toBeLessThanOrEqual(most);
   });
 
-  it('holds Ephraim Waite back after every third blow he chooses, and only then', () => {
-    const [after, frames] = PUNISH.first.breath;
-    const seen = chosen(bossGame('ephraim_waite', undefined, 2), after * 2);
-    expect(seen).toHaveLength(after * 2);
-    seen.forEach((cd, i) => ((i + 1) % after === 0 ? expect(cd, `blow ${i + 1}`).toBe(frames) : expect(cd, `blow ${i + 1}`).toBeLessThan(frames)));
-  });
-
-  it('gives no pause to heal in once a horror is recalibrated under the soulslike\'s contract (2026-12-05): one drinks in its openings', () => {
-    expect(RECALIBRATED.has('dr_munoz')).toBe(true);
-    const [after, frames] = PUNISH.first.breath;
-    const seen = chosen(bossGame('dr_munoz', undefined, 2), after * 2);
-    expect(seen).toHaveLength(after * 2);
-    seen.forEach((cd, i) => expect(cd, `blow ${i + 1}`).toBeLessThan(frames));
-  });
-
-  it('holds its ground in its breath, where between blows it keeps its distance: the pause is an opening to punish in, not only to heal', () => {
+  it('are punished too: held back longer than its wait, a horror that keeps its distance holds its ground', () => {
     const b = bossGame('umr_at_tawil');
     engage(b);
     const c = b.g.ecs.c;
@@ -67,20 +50,6 @@ describe('the breath in a horror\'s pattern (2026-12-04)', () => {
       return Math.hypot(m.vx, m.vz);
     };
     expect(step(PUNISH.last.gap[1])).toBeGreaterThan(0); // between blows it steps back
-    expect(step(PUNISH.last.breath[1])).toBe(0); // in its breath it stands
-  });
-
-  it('leaves the sea pair to the pair\'s own breather', () => {
-    const b = bossGame('father_dagon', undefined, 3);
-    engage(b);
-    b.g.ecs.c.health.get(b.g.player.id)!.immortal = true;
-    const struck = new Set<string>();
-    for (let i = 0; i < 60 * 20; i++) {
-      steps(b.g, 1);
-      const move = b.g.ecs.c.actor.get(b.boss)!.move;
-      if (move && move in ATTACKS) struck.add(move);
-    }
-    expect(struck.size).toBeGreaterThan(0);
-    expect(b.fight.struck).toBeUndefined();
+    expect(step(PUNISH.last.gap[1] * 2)).toBe(0);
   });
 });

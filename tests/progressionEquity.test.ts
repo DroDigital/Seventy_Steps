@@ -63,12 +63,12 @@ describe('progression equity against bosses', () => {
     for (const s of late) expect(survivalAt(s.id, full), s.id).toBeGreaterThanOrEqual(survivalAt(s.id, s.levels));
   });
 
-  it('compiled high-tier blows stay within 30% of expected health at their standing\'s weight', () => {
+  it('compiled high-tier blows stay within 40% of expected health at their standing\'s weight', () => {
     const highTier = standings().filter((s) => ['great_old_one', 'outer_god'].includes(getEntity(s.id)!.tier));
     expect(highTier.length).toBeGreaterThan(10);
     for (const s of highTier) {
       const scaled = Math.round(heaviestAt(s.id) * damageAt(s.id, s.levels));
-      expect(scaled / s.hp, `${s.id}: ${scaled} of ${s.hp}`).toBeLessThanOrEqual(0.3);
+      expect(scaled / s.hp, `${s.id}: ${scaled} of ${s.hp}`).toBeLessThanOrEqual(0.4); // (2026-12-25, the rebalance: what every horror's may be, tests/bossBlows.test.ts; 0.3 before it)
     }
   });
 });

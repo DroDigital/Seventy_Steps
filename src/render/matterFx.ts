@@ -1,8 +1,8 @@
 /**
- * The matter of the new attacks (round 70): stars that streak down on their marks and break in gold, lightning that falls from the sky onto
- * its marks, flame that stands up where a line of fire is laid, and the clouds (a toxic bank's bile-green billows, a dreaming bank's violet
+ * The matter of marked ground and of what hangs over it (round 70): stars that streak down on their marks, lightning that falls from the sky
+ * onto its marks, flame that stands up where a line of fire is laid, the scar they leave, and the clouds (a toxic bank's bile-green billows, a dreaming bank's violet
  * haze with pale stars adrift in it) with the puff they rise in. The tentacles and the wall of water are meshes of their own
- * (strikeTentacles.ts, surgeView.ts). Render only: it reads the simulation's marks, hazards and events.
+ * (strikeTentacles.ts, surgeView.ts); how a horror's ground bursts, in matter of its own, is render/castFx.ts'. Render only: it reads the simulation's marks, hazards and events.
  */
 
 import type { V3 } from '../core/geom';
@@ -11,7 +11,8 @@ import { creatureOf } from '../systems/creatures';
 import { attackLook } from './attackLook';
 import type { Beams } from './beams';
 import type { BurntGround } from './burntGround';
-import { burst, column, ELEMENTS, flash } from './fxKit';
+import { horrorOf } from './fromBody';
+import { burst, column, ELEMENTS, glow } from './fxKit';
 import type { GroundFx } from './groundFx';
 import { boltPath } from './lightningPath';
 import { CLOUDS, FALLEN, MATTER, matterLook } from './matterLook';
@@ -35,26 +36,21 @@ export function createMatterFx(g: Game, fx: Particles, ground: GroundFx, beams: 
   g.events.on('Erupted', ({ at, radius, by, look: kind }) => {
     if (!kind || kind === 'tentacle' || kind === 'arms' || kind === 'pedestal' || MATTER[kind].light) return;
     const look = matterLook(attackLook(g, by), kind);
-    const pieces = FALLEN[kind];
-    if (kind === 'star') {
-      flash(fx, ELEMENTS.star, at, radius * 1.5, look, 0.8);
-      for (let i = 0; i < 10; i++) fx.spawn({ x: at.x, y: at.y + 0.3, z: at.z, vx: rand(-5, 5), vy: rand(2, 7), vz: rand(-5, 5), life: rand(0.4, 0.8), size: rand(0.12, 0.26), color: look.core, colorEnd: look.ember, glow: true, shape: 'spark', gravity: 9, hold: 0.3 });
-    } else if (kind === 'flame') {
+    if (kind === 'flame') {
       column(fx, ELEMENTS.flame, at, radius * 0.7, 2.4 + radius, look);
       burnt.scorch({ ...at, y: g.world.ground(at.x, at.z) }, radius * 1.15, 0.9, tick.time, { seconds: 9, cools: 3.5 });
       return;
-    } else if (pieces) { // what fell breaks on the floor: pieces thrown low, and its dust standing over them
-      for (let i = 0; i < 10; i++) fx.spawn({ x: at.x + rand(-0.6, 0.6) * radius, y: at.y + 0.25, z: at.z + rand(-0.6, 0.6) * radius, vx: rand(-0.6, 0.6), vy: rand(0.3, 1.1), vz: rand(-0.6, 0.6), life: rand(0.9, 1.6), size: radius * rand(0.5, 0.9), grow: 1.2, color: look.core, colorEnd: look.ember, shape: 'wisp', alpha: 0.45, drag: 1.5 });
-      for (let i = 0; i < 12; i++) fx.spawn({ x: at.x + rand(-0.5, 0.5) * radius, y: at.y + 0.1, z: at.z + rand(-0.5, 0.5) * radius, vx: rand(-3, 3), vy: rand(1.5, 4), vz: rand(-3, 3), gravity: 14, life: rand(0.4, 0.8), size: rand(0.65 * pieces[0], 0.7 * pieces[1]), color: i % 3 ? look.ring : look.core, colorEnd: look.ring, shape: 'shard', spin: rand(-9, 9), hold: 0.8 }); // the pieces, bounding
-    } else if (kind === 'bolt') {
+    }
+    if (kind === 'bolt') {
       const top = { x: at.x + rand(-3, 3), y: at.y + 70, z: at.z + rand(-3, 3) };
       beams.bolt(boltPath(top, at, Math.random, { segments: 14, sway: 5, forks: 2 }), 0.35, 0.4, look.line, WHITE);
-      flash(fx, ELEMENTS.star, at, radius * 1.8, look, 0.9);
+      glow(at, radius * 1.8, look, 0.9);
     }
-    ground.scar(at, radius * 1.1, pieces ? look.ember : look.line, whoIs(by), kind === 'star' ? 14 : 9);
+    ground.scar(at, radius * 1.1, FALLEN[kind] ? look.ember : look.line, whoIs(by), kind === 'star' ? 14 : 9);
   });
 
   g.events.on('Clouded', ({ at, by, kind, look: as }) => {
+    if (horrorOf(g, by)) return; // (render/castFx.ts)
     const look = attackLook(g, by);
     const p = CLOUDS[as ?? kind];
     burst(fx, ELEMENTS[PUFF[as ?? kind]], at, 2.4, { ...look, line: p.billow[0], ring: p.billow[1], danger: p.billow[0] }, 0.8);
@@ -76,16 +72,6 @@ export function createMatterFx(g: Game, fx: Particles, ground: GroundFx, beams: 
         const [ox, oz] = [Math.sin(a) * h * 0.4, Math.cos(a) * h * 0.4];
         fx.spawn({ x: p.x + ox, y: p.y + h, z: p.z + oz, vx: -ox * 60 / h * 0.4, vy: -75, vz: -oz * 60 / h * 0.4, life: 0.12, size: 0.5, color: look.core, colorEnd: look.line, glow: true, shape: 'streak', stretch: 0.2, hold: 0.5 });
         if (tick.n % 2 === 0) fx.spawn({ x: p.x + ox, y: p.y + h, z: p.z + oz, vx: rand(-1, 1), vy: rand(-2, 1), vz: rand(-1, 1), life: 0.35, size: 0.2, color: look.line, colorEnd: look.ember, glow: true, shape: 'spark', hold: 0.2 });
-      }
-      for (const [e, mk] of c.mark) { // bricks and plaster, or blocks of a dome, come down their last third of a second, with the dust that falls before them
-        const pieces = mk.look && FALLEN[mk.look];
-        if (!pieces || mk.delay > 24 || mk.delay <= 0) continue;
-        const p = c.transform.get(e)?.pos;
-        if (!p || !near(p)) continue;
-        const look = matterLook(attackLook(g, mk.owner), mk.look);
-        const [h, r] = [mk.delay * 0.2, mk.radius * 0.6]; // 12 m/s
-        for (let i = 0; i < 3; i++) fx.spawn({ x: p.x + rand(-r, r), y: p.y + h + rand(-0.4, 0.4), z: p.z + rand(-r, r), vx: 0, vy: -12, vz: 0, life: 0.1, size: rand(...pieces), color: (tick.n + i) % 3 ? look.ring : look.core, colorEnd: look.ring, shape: 'shard', spin: rand(-9, 9), hold: 0.8 });
-        if (tick.n % 2 === 0) fx.spawn({ x: p.x + rand(-r, r), y: p.y + h + 0.5, z: p.z + rand(-r, r), vx: 0, vy: -3, vz: 0, life: 0.5, size: 0.5, color: look.core, colorEnd: look.ember, shape: 'wisp', alpha: 0.25 });
       }
       for (const [e, h] of c.hazard) {
         if (!h.cloud) continue;
