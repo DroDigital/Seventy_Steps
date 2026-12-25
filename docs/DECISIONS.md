@@ -7476,6 +7476,39 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
 - **Measured:** the colour a far body has at a place against the near body's there, as a mean of 255: Nyarlathotep 14.6 and 20.8 before (middle, far), 2.4 and 3.2 now; Yig's last 19.5, now 5.2; Shub-Niggurath 25.6 and 30.3,
   now about 14 at both, where her near body against itself is 13.1. `tests/modelFarPages.test.ts` holds every model to it: a farther level takes no more of the page than the first.
 
+## 2026-12-25: The standard creatures' own sounds (asked for)
+
+- Asked for: "significantly improve the sound design of all non-boss entities", with ElevenLabs sound effects v3 at 50% prompt influence, the loop and the length left to
+  judgment; then "you can keep some of the stock sounds", the ones that do not fit replaced, two retries at most for a sound, "more variety to each enemy".
+- **What was made**: 860 takes of 452 sounds for 57 creatures, allies and small lives, kept out of about a thousand. Each was asked for from what its tale says of it.
+  Bosses are untouched, and so are the blows only a boss's form of a standard creature strikes.
+- **Nobody has listened to them.** They were chosen by measure: how near a sound model (CLAP) places a take to the words it was asked for, whether it hears speech in it,
+  and the take's level, hiss, rumble and length. A take that scores well may still sound wrong: the ear that decides is the author's.
+- **What of the old stayed**: a shared recording is kept beside a creature's own where it scored at least 0.2 against that creature's own words and no more than 0.07 under
+  its new takes. The rest are gone from that creature, though not from the game.
+- **Two blows of one creature that share a recording** (a claw's sweep and its worrying) differ by the shared one kept beside it. `tests/foeMovesets.test.ts` holds a
+  creature's opening attacks apart still, by what each is drawn from.
+- **Bodies heard near by** were not asked for in so many words ("loop on/off" was): a creature was silent between its calls, so one beside you could not be heard. Most
+  have one; not the night-gaunt, silent in its tale, nor the small lives. `CREATURE_VOICE.loop.most` at 0
+  (`data/playTuning.ts`) silences them all.
+- **Silent in the tales, silent still**: the night-gaunt, the gug, the beings of Ib, the star-spawn and the lizard-men of Venus give no cry; what they have is their
+  blows and, but for the first, their bodies. The Martense brood go about without a call, and cry out only once they have been met.
+- **Loudness**: the takes come at one level and are set to where the shared sounds for the same thing were heard, so the mix is as it was.
+- **Loaded as they are needed**: the folder is 19 MB; only the kinds about are fetched, and let go 80 seconds after the last is gone. The demo ships only its own creatures'.
+- **Left as it is**: the being of light's hum was made twice and not kept, so its body is not heard; the man of Leng's hooves and the Martense bite are the best of a weak lot.
+- A new dependency: none in the game. The cutter needs `av`, `numpy` and `scipy`, as the other sound tools do.
+
+## 2026-12-25, a flame keeps its own pace (reported with two recordings: "the new fire flickers weirdly and doesn't flow natural")
+
+- **What it was.** A flame's place in its loop is the world's clock times its pace, and the shader read the pace off the flame's height ("a small fire flickers quicker"). Every fire's height wavers from
+  picture to picture, so its pace did, and the whole of the time gone by was multiplied by it: ten minutes into a game a hundredth more of height threw a flame seconds along its loop. Each picture showed a page
+  that had nothing to do with the last, and the longer one played the wilder it was. In the first second of a game, where the fires had been photographed, nothing was to be seen of it.
+- **The pace is said with the flame now** (`flames.ts` `paceOf`), from how tall it stands when nothing moves it (`full`), and is one number for as long as it burns. Whoever stands a flame without saying `full` gets its form's own
+  pace: slower or quicker by a little than it might be, and never one that leaps. A jet is left at that, for a beam opens, thins and changes its length as it burns.
+- **Measured** on a brazier 15 minutes in: from one picture to the next (a sixtieth of a second) a pixel changed by 13.2 of 255 on average, where any two of its pictures differ by 14.4; it is 2.4 now, and even, at two hours as at one second.
+- `tests/flames.test.ts` and `looseFires.test.ts` hold the pace of every kind of fire that wavers; `tests/fireWebGL.test.ts` draws a brazier an hour into a game and holds each picture to the last. **What moves is looked at late in a game too**:
+  a clock multiplied by anything that changes shows nothing at its start.
+
 ### Every place a boss is fought in, lit, roofed and floored anew (2026-12-25)
 
 - Asked for: "review every boss arena and boss room, and make them look significantly better in every way"; "except the Ghatanothoa one because it already got a

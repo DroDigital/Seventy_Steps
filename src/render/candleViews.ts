@@ -68,7 +68,7 @@ export function createCandleViews(scene: THREE.Scene, g: Game): CandleViews {
           made.set(c.id, m);
         }
         const on = lit.has(c.id);
-        if (on) standFire(m.wick.x, m.wick.y - 0.012, m.wick.z, FLAME, { form: 'wick', own: Math.abs(c.x * 0.137) % 1 });
+        if (on) standFire(m.wick.x, m.wick.y - 0.012, m.wick.z, FLAME, { form: 'wick', full: FLAME, own: Math.abs(c.x * 0.137) % 1 });
         kindle(m, on && far < SEEN ? { x: m.wick.x, y: m.wick.y + 0.12, z: m.wick.z, kind: 'lamp', flame: 0, haloGain: 0, power: LIGHT, slight: true } : null);
         const y = m.group.position.y + m.top;
         const breath = 0.5 + 0.5 * Math.sin(time * 7 + c.x * 0.3);

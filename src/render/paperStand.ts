@@ -162,7 +162,8 @@ export function flames(batch: Flames, leaf: Leaf, t: number, gain: number): void
   for (const s of leaf.sites) {
     const o = (leaf.offsets[s.sheet] + s.v) * 3;
     const flick = 0.8 + 0.2 * Math.sin(t * 7.3 + s.phase * 6.283 + leaf.phase);
-    batch.put(p.x + leaf.pos[o], p.y + leaf.pos[o + 1] - 0.03, p.z + leaf.pos[o + 2], PAPER.flame[s.sheet === 0 ? 0 : 1] * flick, s.phase, s.mirror, s.hue, gain * (0.8 + 0.2 * leaf.fire));
+    const tall = PAPER.flame[s.sheet === 0 ? 0 : 1];
+    batch.put(p.x + leaf.pos[o], p.y + leaf.pos[o + 1] - 0.03, p.z + leaf.pos[o + 2], tall * flick, s.phase, s.mirror, s.hue, gain * (0.8 + 0.2 * leaf.fire), 'torch', undefined, undefined, undefined, undefined, tall);
   }
 }
 

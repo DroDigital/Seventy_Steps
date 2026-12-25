@@ -3,7 +3,7 @@
  * of its own that was simulated so, thrown out of a nozzle (tools/flames/sim_fire.py `jet`), seen along its whole length: a hot root, knots, curls torn off its
  * sides; it was a row of torches laid on their backs, each with its foot cut off square. A long one is of several pictures, each begun within the body of the one
  * before, where its own beginning is not seen. Where they lie is said by `jetFlames` (pure); `fireJet` stands them in the next picture (render/looseFires.ts).
- * Render only.
+ * Render only. (How quickly a jet burns is its form's own and not said by its height: a beam's opens, thins and changes its length as it burns, flames.ts `paceOf`.)
  */
 
 import type { V3 } from '../core/geom';

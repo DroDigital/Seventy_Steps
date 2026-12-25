@@ -26,6 +26,6 @@ export function burnMatch(key: object, match: THREE.Object3D, frame: number | nu
   if (match.visible) ((match as THREE.Mesh).material as THREE.ShaderMaterial).uniforms.uEmissive.value = tall > 0 ? 0.35 : 0;
   if (tall <= 0) return kindle(key, null);
   match.localToWorld(head.copy(HEAD));
-  standFire(head.x, head.y, head.z, tall, { form: 'wick', own: 0.37 });
+  standFire(head.x, head.y, head.z, tall, { form: 'wick', full: TALL.burn, own: 0.37 });
   kindle(key, { x: head.x, y: head.y + 0.6 * tall, z: head.z, kind: 'lamp', flame: 0, halo: 0.24, haloGain: 0.35, power: 2.4 * tall, slight: true });
 }

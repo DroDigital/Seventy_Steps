@@ -51,5 +51,5 @@ export function wickFlame(mesh: THREE.Mesh, gain: number, own: number): void {
   if (!mesh.visible) return;
   mesh.visible = false;
   mesh.getWorldPosition(wick);
-  standFire(wick.x, wick.y - WICK.under, wick.z, WICK.tall * (0.4 + 0.6 * gain), { form: 'wick', own, gain: 0.5 + 0.5 * gain });
+  standFire(wick.x, wick.y - WICK.under, wick.z, WICK.tall * (0.4 + 0.6 * gain), { form: 'wick', full: WICK.tall, own, gain: 0.5 + 0.5 * gain });
 }

@@ -33,7 +33,7 @@ export function burnRigLamps(flames: readonly RigFlame[], shown: number): void {
       continue;
     }
     f.at.getWorldPosition(p);
-    standFire(p.x, p.y, p.z, f.tall * (0.4 + 0.6 * shown), { form: 'wick', own: f.own, hue: f.hue, gain: shown });
+    standFire(p.x, p.y, p.z, f.tall * (0.4 + 0.6 * shown), { form: 'wick', full: f.tall, own: f.own, hue: f.hue, gain: shown });
     kindle(f, { x: p.x, y: p.y + 0.5 * f.tall, z: p.z, kind: 'lamp', flame: 0, halo: HALO.reach, haloGain: HALO.gain, power: f.power * shown, hue: f.hue, slight: true });
   }
 }
@@ -42,6 +42,6 @@ export function burnRigLamps(flames: readonly RigFlame[], shown: number): void {
 export function drawRigLamps(batch: Flames, flames: readonly RigFlame[]): void {
   for (const f of flames) {
     f.at.getWorldPosition(p);
-    batch.put(p.x, p.y, p.z, f.tall, f.own, 1, f.hue, 1, 'wick');
+    batch.put(p.x, p.y, p.z, f.tall, f.own, 1, f.hue, 1, 'wick', undefined, undefined, undefined, undefined, f.tall);
   }
 }

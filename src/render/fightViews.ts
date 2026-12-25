@@ -81,7 +81,7 @@ function lamp(): THREE.Group {
 /** The flame on a lamp's wick, the lamp's foot at (x, y, z), and the light it throws (`key`: whose it is); put out where it is not lit. */
 function burn(key: unknown, x: number, y: number, z: number, lit: boolean): void {
   const wick = y + REALITY.lampPost + LANTERN_WICK;
-  if (lit) standFire(x, wick, z, 0.27, { form: 'wick', own: Math.abs(x * 0.317 + z * 0.173) % 1 });
+  if (lit) standFire(x, wick, z, 0.27, { form: 'wick', full: 0.27, own: Math.abs(x * 0.317 + z * 0.173) % 1 });
   kindle(key, lit ? { x, y: wick + 0.1, z, kind: 'lamp', flame: 0, power: 1 } : null);
 }
 

@@ -7,7 +7,7 @@
  */
 
 import { ECHO_VOICES } from '../../data/acoustics';
-import { SAMPLE_PITCH, type SampleSet } from '../../data/samples';
+import { fileOf, SAMPLE_PITCH, type SampleSet } from '../../data/samples';
 import { SAMPLE_LEVELS } from '../../data/sampleLevels';
 import { takeTrims } from '../../data/takeTrim';
 import { AUDIO } from '../../data/tuning';
@@ -107,12 +107,12 @@ export function createSampler(e: AudioEngine, base = AUDIO_BASE): Sampler {
     play(set, o = {}) {
       const { ctx, sfx } = e;
       if (!ctx || !sfx || e.playing >= AUDIO.polyphony || (o.gain ?? 1) <= 0.001) return false;
-      const loaded = set.files.filter((f) => buffers.get(`sfx/${f}`));
+      const loaded = set.files.filter((f) => buffers.get(fileOf(f)));
       const file = pickTake(loaded, last.get(set), Math.random);
       if (!file) return false;
       last.set(set, [file, ...(last.get(set) ?? [])].slice(0, RECENT));
       const [lo, hi] = set.pitch ?? SAMPLE_PITCH;
-      const buffer = buffers.get(`sfx/${file}`)!;
+      const buffer = buffers.get(fileOf(file))!;
       const rate = o.fit && buffer.duration > 0 ? Math.min(1.33, Math.max(0.75, buffer.duration / o.fit)) : (lo + (hi - lo) * Math.random()) * (o.pitch ?? 1);
       let trim = trims.get(set);
       if (!trim) trims.set(set, (trim = takeTrims(set)));
@@ -147,7 +147,7 @@ export function createSampler(e: AudioEngine, base = AUDIO_BASE): Sampler {
       const top = life?.tilt ? Math.min(18000, (o.lowpass ?? life.open ?? 18000) * life.tilt) : o.lowpass;
       const other = life?.under && pickTake(loaded.filter((f) => f !== file), undefined, Math.random); // (the ball of the foot: another take than the heel's)
       hear(start, other ? life!.under!.first : 1, top, o.pan ?? 0);
-      if (other && life?.under) hear(start + life.under.delay, life.under.gain * 10 ** (((trim[other] ?? 0) - (trim[file] ?? 0)) / 20), Math.min(18000, (top ?? life.open ?? 18000) * life.under.tilt), o.pan ?? 0, buffers.get(`sfx/${other}`)!, rate * life.under.pitch);
+      if (other && life?.under) hear(start + life.under.delay, life.under.gain * 10 ** (((trim[other] ?? 0) - (trim[file] ?? 0)) / 20), Math.min(18000, (top ?? life.open ?? 18000) * life.under.tilt), o.pan ?? 0, buffers.get(fileOf(other))!, rate * life.under.pitch);
       for (const r of o.echoes ?? []) if (e.playing < AUDIO.polyphony * ECHO_VOICES) hear(start + r.delay, r.gain, Math.min(top ?? 18000, r.lowpass ?? 18000), (o.pan ?? 0) + (r.pan ?? 0));
       return true;
     },
@@ -155,4 +155,4 @@ export function createSampler(e: AudioEngine, base = AUDIO_BASE): Sampler {
 }
 
 /** Every one-shot file the sets name, as the sampler loads them (a planned set's only if it has been recorded). */
-export const setFiles = (sets: Iterable<SampleSet>): string[] => [...new Set([...sets].flatMap((s) => s.files.filter((f) => !s.planned || SAMPLE_LEVELS[`sfx/${f}`]).map((f) => `sfx/${f}`)))]; // (a planned set's files are fetched only once they are there)
+export const setFiles = (sets: Iterable<SampleSet>): string[] => [...new Set([...sets].flatMap((s) => s.files.filter((f) => !s.planned || SAMPLE_LEVELS[`sfx/${f}`]).map(fileOf)))]; // (a planned set's files are fetched only once they are there)

@@ -211,7 +211,7 @@ export function createSignViews(scene: THREE.Scene, g: Game, particles: Particle
   /** Its candles: a flame on each wick, and a hand's breadth of warm light on their step (the picture's alone, `kindle`: what mends the mind there is the sign's own light). */
   function candles(v: View, far: number): void {
     const up = far < CANDLE.seen ? Math.min(1, Math.max(0, v.lit * 2 - 0.6)) : 0; // (they take as it wakes, a little after its carving)
-    if (up > 0) v.wicks.forEach((w, i) => standFire(w.x, w.y, w.z, CANDLE.flame * up * (0.88 + 0.08 * i), { form: 'wick', own: (v.phase * 0.17 + i * 0.29) % 1 }));
+    if (up > 0) v.wicks.forEach((w, i) => standFire(w.x, w.y, w.z, CANDLE.flame * up * (0.88 + 0.08 * i), { form: 'wick', full: CANDLE.flame, own: (v.phase * 0.17 + i * 0.29) % 1 }));
     const { position: p, rotation: r } = v.root;
     kindle(v, up > 0 && far < CANDLE.lights ? { x: p.x + Math.sin(r.y) * CANDLE.out, y: p.y + CANDLE.high, z: p.z + Math.cos(r.y) * CANDLE.out, kind: 'lamp', flame: 0, haloGain: 0, power: CANDLE.power * up, slight: true } : null);
   }
