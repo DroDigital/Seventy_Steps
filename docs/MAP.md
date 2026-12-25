@@ -791,6 +791,7 @@ New work adds its line here, not to CLAUDE.md.
   held down), and for a body of several pieces `shells.py` `coloured` (its `cast` turns a piece's middle to what the sheet asks).
 - 2026-12-24, no clip carries a body off the ground by mistake: `tests/modelRootHeights.test.ts` (every shipped model's root against where it stands, the leaps,
   flights and risings named with why; the Children of Yig on the ground, skin and all, on every frame).
+- 2026-12-25, a body of one piece where it is one: `tests/modelWhole.test.ts` (the Children of Yig, head on neck, near and far).
 - 2026-12-24, two eldritch forms: the Deep One's `tools/creatures/creatures/deep_one_eldritch*.py` (the lean one's body remodelled: `_shape`; `_webs`, `_paint`, `_poses`,
   `_clips`, `_blows`, `_cries`, `_fall`) and the Serpent Man's, made anew, `serpent_man_eldritch*.py` (`_body` Tripo's cut and closed, `_tail` and `_skin`, `_lie` the tail laid along the
   ground on every frame, `_pieces` the cloth and the tongue, `_paint`, `_poses`, `_clips`, `_blows`, `_acts`, `_fall`); which way a hand faces as it works, for any biped,

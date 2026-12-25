@@ -129,10 +129,10 @@ def death(sk, mod):
     c = Clip('death', f, base=mod.base(sk))
     c.key(0, **zero(side=(0.0,)))
     c.key(8, ease='out', **zero(side=(0.0,), rise=(-20, 0, 0), neck=(-12, 0, 0), head=(-20, 0, 0), jaw=(40, 0, 0), tail2=(10, 0, 0)))
-    down = zero(side=(34.0,), spine=(0, -14, 0), chest=(0, -18, 0), rise=(62, 10, 0), neck=(38, 0, 0), head=(-100, 0, -10), jaw=(22, 0, 0),
+    down = zero(side=(34.0,), spine=(0, -14, 0), chest=(0, -18, 0), rise=(56, 10, -11), neck=(40, 0, 0), head=(-94, 0, -10), jaw=(22, 0, 0),
                 tail1=(0, 14, 0), tail2=(0, 12, 0), tail3=(0, 8, 0))
     c.key(26, ease='in', **down)
-    c.key(31, ease='out', **{**down, 'side': (28.0,), 'chest': (0, -15, 0), 'rise': (54, 12, 0), 'neck': (33, 3, 0), 'head': (-90, 5, -4), 'jaw': (30, 0, 0)})  # it gives once as it lands
+    c.key(31, ease='out', **{**down, 'side': (28.0,), 'chest': (0, -15, 0), 'rise': (48, 12, -6), 'neck': (35, 3, 0), 'head': (-84, 5, -4), 'jaw': (30, 0, 0)})  # it gives once as it lands
     c.key(38, ease='smooth', **{**down, 'tail2': (10, 20, 0), 'tail3': (10, 16, 0)})  # and lies; a twitch
     c.key(46, ease='smooth', **down)
     c.key(54, ease='out', **{**down, 'tail2': (6, 18, 0)})  # and another, weaker
