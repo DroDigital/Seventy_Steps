@@ -68,15 +68,15 @@ export function animateCount(el: HTMLElement, from: number, to: number, ms = 360
   requestAnimationFrame(step);
 }
 
-/** Staggers elements in out of a gentle blur and vertical lift. */
+/** Staggers elements in, each fading up as it lifts into place. (2026-12-25: with no blur: twenty of them blurred at once was what the pause menu's opening waited for.) */
 export function staggerReveal(nodes: readonly HTMLElement[], startDelay = 50, stepMs = 34, duration = 380): void {
   if (reducedMotion()) return;
   nodes.forEach((node, i) => {
     if (typeof node.animate !== 'function') return;
     node.animate(
       [
-        { opacity: 0, filter: 'blur(7px)', transform: 'translateY(6px)' },
-        { opacity: 1, filter: 'blur(0)', transform: 'none' },
+        { opacity: 0, transform: 'translateY(8px)' },
+        { opacity: 1, transform: 'none' },
       ],
       { duration, delay: startDelay + Math.min(i, 9) * stepMs, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'backwards' },
     );

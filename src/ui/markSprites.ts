@@ -34,9 +34,11 @@ function sprite(kind: MarkKind, r: number, s: MarkState): HTMLCanvasElement | nu
   return c;
 }
 
-/** Draws one mark as `drawMark` does, from a stamp where the mark is still. */
-export function stampMark(ctx: CanvasRenderingContext2D, kind: MarkKind, x: number, y: number, r: number, s: MarkState = {}): void {
-  const img = typeof document === 'undefined' || MOVING.has(kind) ? null : sprite(kind, r, s);
+/** Draws one mark as `drawMark` does, from a stamp where the mark is still; `fine`: how many of the canvas's pixels go to each of the drawing's. */
+export function stampMark(ctx: CanvasRenderingContext2D, kind: MarkKind, x: number, y: number, r: number, s: MarkState = {}, fine = 1): void {
+  const img = typeof document === 'undefined' || MOVING.has(kind) ? null : sprite(kind, r * fine, s);
   if (!img) return drawMark(ctx, kind, x, y, r, s);
-  ctx.drawImage(img, Math.round(x) - img.width / 2, Math.round(y) - img.height / 2);
+  if (fine === 1) return ctx.drawImage(img, Math.round(x) - img.width / 2, Math.round(y) - img.height / 2);
+  const set = (v: number): number => Math.round(v * fine) / fine;
+  ctx.drawImage(img, set(x) - img.width / fine / 2, set(y) - img.height / fine / 2, img.width / fine, img.height / fine);
 }

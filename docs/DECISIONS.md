@@ -7987,3 +7987,16 @@ Asked for: "continue with the rebalance".
   the fight 98%, and 90% on NG+7 with everything bought (0.2%, 97% and 84% before).
 - **On the road**, a learner walked through every camp, guarded place and room (docs/REBALANCE.md, "The road between the bosses"): the university costs a brand-new character about what it did before #487, Arkham less, and a fight
   with six or more at once, 31% of those at the waking world's camps and places, is 3% of them now.
+
+## 2026-12-25, the pause menu, the first kneeling, the maps, and the line about the investigator (asked for)
+
+- **The pause menu lagged because the world behind it was drawn as if it were being played.** Nothing moves there, yet every system ran and the whole picture was drawn each frame. Now a few frames are drawn as
+  the world stops and the last is left on the canvas until something it hangs on changes (`render/heldPicture.ts`, `main.ts`); the softening behind a menu is done once on that picture and not by a filter over the
+  page. The menu's own smoke is drawn at 0.6 of its size and 30 times a second at rest, its lines come in without a blur each, and its small pictures are made in idle moments before it is opened (`keepWarm`). On
+  this machine, with no graphics card, an open pause menu went from under 1 to 55 frames a second. It was not measured on a player's.
+- **The investigator got down on one knee as the opening ended, and only then got up.** They were set kneeling before they had a figure, and the figure began on its feet. One first drawn while kneeling is down already.
+- **The maps are drawn as a survey on vellum**: the lie of the land lit from the upper left with contour lines and an inked shore, woods and rocks as a surveyor's signs, roads between two edges, houses with
+  roofs, dungeons as engraved plans, and what is not known yet the bare skin beyond one wandering burnt edge. Made by code from the world itself, so a change to the land is a change to its map. The ground of a
+  view is laid out once and stamped until the view moves.
+- **The thin pale line about the investigator is gone**, in the game as in the films (asked). A term of the figure's shading brightened whatever of him was seen aslant, the whole way round and with or
+  without a moon. The moon now lights only the edge that is turned to it and unshadowed, and the sky what faces up (`shaders/world.ts`).

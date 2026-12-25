@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
 import { emptyInput } from '../src/core/input';
+import { createActorViews } from '../src/render/actorViews';
+import { wakeKneeling } from '../src/render/cinemaDirector';
+import type { FigureSkin } from '../src/render/figureSkin';
 import { rest, signPlace, travel } from '../src/systems/checkpoints';
 import { createWorldGame, stepGame } from '../src/systems/game';
 import { worldLayout } from '../src/world/placements';
@@ -49,5 +53,30 @@ describe('a respawn kneels too (round 31)', () => {
     expect(g.player.kneeling).toEqual({ x: s.x, z: s.z });
     stepGame(g, { ...emptyInput(), moveY: 1 });
     expect(g.player.kneeling).toBeNull();
+  });
+});
+
+describe('a new game begins on one knee (2026-12-25)', () => {
+  it('the investigator is down from the first frame he is drawn in, not getting down in it', () => {
+    const g = createWorldGame();
+    wakeKneeling(g);
+    expect(g.player.kneeling).not.toBeNull();
+    for (const id of [...g.ecs.c.model.keys()]) if (id !== g.player.id) g.ecs.c.model.delete(id);
+    const scene = new THREE.Scene();
+    const views = createActorViews(scene, g);
+    const hips = (time: number): number => {
+      views.update(1, time);
+      scene.updateMatrixWorld(true);
+      const { skin } = scene.getObjectByName('skin') as THREE.Mesh & { skin: FigureSkin };
+      return skin.bones[skin.names.indexOf('body')].getWorldPosition(new THREE.Vector3()).y - g.ecs.c.transform.get(g.player.id)!.pos.y;
+    };
+    const first = hips(1 / 60);
+    let last = first;
+    for (let i = 2; i < 240; i++) last = hips(i / 60);
+    expect(first).toBeCloseTo(last, 1);
+    g.player.kneeling = null;
+    let up = 0;
+    for (let i = 240; i < 480; i++) up = hips(i / 60);
+    expect(up - first).toBeGreaterThan(0.25); // (it was the knee, and not a man standing, that both were)
   });
 });

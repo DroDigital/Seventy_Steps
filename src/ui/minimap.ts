@@ -20,9 +20,11 @@ import { beaconPlace, drawBeacon } from './leadMark';
 import type { MapView } from './mapView';
 import { workArt } from './mapArt';
 import { UNIT, type MapPainter } from './mapPainter';
+import { sharpness } from './uiScale';
 
 const SIZE = 128; // pixels across
 const ART_MS = 1.5; // milliseconds a frame for drawing the map's art
+const FINEST = 3; // canvas pixels to one of the page's, at most
 
 export interface Minimap {
   update(): void;
@@ -31,35 +33,47 @@ export interface Minimap {
 /** How far the minimap's picture is turned: the camera's yaw, or 0 when north is kept up. The quest tracker's pointer turns with it. */
 export const minimapYaw = (g: Game, northUp: boolean): number => (northUp ? 0 : g.camera.yaw);
 
-/** Subtle antique brass dial ticks and inner ring etched inside the circular minimap bezel. */
+const BEZEL = 5; // how broad the brass about the glass is, pixels
+
+/** The brass about the map and the glass over it (2026-12-25: a hairline and a few ticks): a bezel lit from the upper left, engraved about like a compass, its marks turning with the map. */
 function drawDial(ctx: CanvasRenderingContext2D, yaw: number): void {
   const half = SIZE / 2;
-  ctx.save();
-  // Soft inner vignette so the circular frame seats cleanly over dark or snowy scenes
-  const vig = ctx.createRadialGradient(half, half, half * 0.58, half, half, half);
-  vig.addColorStop(0, 'rgba(0,0,0,0)');
-  vig.addColorStop(1, 'rgba(4,4,8,0.58)');
-  ctx.fillStyle = vig;
-  ctx.beginPath();
-  ctx.arc(half, half, half, 0, Math.PI * 2);
-  ctx.fill();
-  // Inner brass hairline + 12 engraved compass ticks turning with the map
-  ctx.translate(half, half);
-  ctx.rotate(yaw);
-  ctx.strokeStyle = 'rgba(168,147,95,0.32)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.arc(0, 0, half - 3.5, 0, Math.PI * 2);
-  ctx.stroke();
-  for (let i = 0; i < 12; i++) {
-    const a = (i * Math.PI) / 6;
-    const major = i % 3 === 0;
-    const r0 = half - (major ? 7.5 : 5);
-    const r1 = half - 2;
-    ctx.strokeStyle = i === 0 ? 'rgba(218,196,136,0.75)' : major ? 'rgba(217,208,184,0.44)' : 'rgba(168,147,95,0.26)';
+  const ring = (r: number, wide: number, colour: string | CanvasGradient): void => {
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = wide;
     ctx.beginPath();
-    ctx.moveTo(Math.sin(a) * r0, -Math.cos(a) * r0);
-    ctx.lineTo(Math.sin(a) * r1, -Math.cos(a) * r1);
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+  };
+  ctx.save();
+  ctx.translate(half, half);
+  const deep = ctx.createRadialGradient(0, 0, half * 0.62, 0, 0, half - BEZEL); // the map lies under the bezel's edge, in its shade
+  deep.addColorStop(0, 'rgba(6,4,6,0)');
+  deep.addColorStop(0.8, 'rgba(6,4,6,0.3)');
+  deep.addColorStop(1, 'rgba(6,4,6,0.78)');
+  ctx.fillStyle = deep;
+  ctx.beginPath();
+  ctx.arc(0, 0, half, 0, Math.PI * 2);
+  ctx.fill();
+  const brass = ctx.createLinearGradient(-half * 0.7, -half * 0.7, half * 0.7, half * 0.7);
+  brass.addColorStop(0, '#a98c53');
+  brass.addColorStop(0.35, '#5d4a2a');
+  brass.addColorStop(0.7, '#2e2416');
+  brass.addColorStop(1, '#6b5631');
+  ring(half - BEZEL / 2, BEZEL, brass);
+  ring(half - 0.6, 1.2, '#120d08');
+  ring(half - 1.5, 0.7, 'rgba(238,214,154,0.5)');
+  ring(half - BEZEL + 0.4, 0.8, 'rgba(238,214,154,0.62)');
+  ring(half - BEZEL - 0.5, 1, 'rgba(8,5,4,0.85)');
+  ctx.rotate(yaw);
+  for (let i = 0; i < 72; i++) {
+    const a = (i * Math.PI) / 36;
+    const [major, some] = [i % 18 === 0, i % 6 === 0];
+    ctx.strokeStyle = i === 0 ? '#fff0c4' : major ? 'rgba(250,228,172,0.95)' : some ? 'rgba(244,220,160,0.7)' : 'rgba(12,8,5,0.6)';
+    ctx.lineWidth = major ? 1.4 : some ? 0.9 : 0.6;
+    ctx.beginPath();
+    ctx.moveTo(Math.sin(a) * (half - (major ? BEZEL + 2.4 : BEZEL - 1)), -Math.cos(a) * (half - (major ? BEZEL + 2.4 : BEZEL - 1)));
+    ctx.lineTo(Math.sin(a) * (half - 1.8), -Math.cos(a) * (half - 1.8));
     ctx.stroke();
   }
   ctx.restore();
@@ -70,7 +84,7 @@ export function createMinimap(g: Game, root: HTMLElement, painter: MapPainter, n
   const frame = el(`position:absolute;right:18px;top:16px;width:${SIZE}px;height:${SIZE}px`, '', root);
   const canvas = document.createElement('canvas');
   [canvas.width, canvas.height] = [SIZE, SIZE];
-  canvas.style.cssText = `width:100%;height:100%;border-radius:50%;border:1px solid ${GOLD}b5;box-shadow:0 0 0 2px #050408e6,0 0 0 3px ${GOLD}36,0 6px 20px #000d;opacity:.96`;
+  canvas.style.cssText = `width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 1px #050408e6,0 0 0 2px ${GOLD}30,0 6px 20px #000d`;
   frame.append(canvas);
   // N sits cleanly on the inner compass ring so it NEVER collides with the outer lunar watch arc below
   const north = el(`position:absolute;left:50%;top:11px;width:15px;height:15px;line-height:15px;text-align:center;border-radius:50%;background:rgba(7,6,11,.78);transform:translate(-50%,-50%);font-size:10px;color:#e5cf94;text-shadow:0 0 4px #000,0 1px 2px #000;-webkit-text-stroke:.2px currentColor;pointer-events:none`, 'N', frame);
@@ -106,6 +120,10 @@ export function createMinimap(g: Game, root: HTMLElement, painter: MapPainter, n
       if (!region) return;
       const view = { cx: p.x, cz: p.z, scale: SIZE / 2 / EXPLORE.minimap, w: SIZE, h: SIZE };
       const yaw = minimapYaw(g, northUp()); // yaw 0 looks north; turning right lessens it
+      const fine = Math.min(FINEST, Math.max(1, sharpness())); // as sharp as the screen (2026-12-25)
+      const across = Math.round(SIZE * fine);
+      if (canvas.width !== across) canvas.width = canvas.height = across;
+      ctx.setTransform(across / SIZE, 0, 0, across / SIZE, 0, 0);
       ctx.clearRect(0, 0, SIZE, SIZE);
       ctx.save();
       ctx.translate(SIZE / 2, SIZE / 2);

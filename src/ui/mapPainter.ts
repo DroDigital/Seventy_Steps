@@ -1,23 +1,23 @@
 /**
- * Paints a view of the map (playtest round 1), for the minimap and the full map alike: the fog,
- * each region's art where it has been seen (its edges soft), the marks upon it (mapMarks.ts gathers them, mapIcons.ts draws each:
- * Elder Signs, gates, dungeon doors with an eye for a horror met within, an eye over each horror's lair, the people, the places
- * found, the Echoes left behind), the names (sign, then region, gate and dungeon, person, place) and the investigator's arrow.
- * North is up. It hands back the marks it drew, for the screen to pick among (round 60).
+ * Paints a view of the map (playtest round 1), for the minimap and the full map alike: the bare chart, each region's art where it has been
+ * seen (its edge wandering and inked: mapFog.ts), the marks upon it (mapMarks.ts gathers them, mapIcons.ts draws each: Elder Signs, gates,
+ * dungeon doors with an eye for a horror met within, an eye over each horror's lair, the people, the places found, the Echoes left
+ * behind), the names (sign, then region, gate and dungeon, person, place) and the investigator's arrow. North is up. It hands back the
+ * marks it drew, for the screen to pick among (round 60). 2026-12-25: the ground of a view is laid out once, on a canvas of its own, and
+ * stamped until the view moves or more of the land is known: the full map stands open while nothing on it changes but a mark or two.
  */
 
 import type { RegionDef } from '../data/regions';
-import { EXPLORE } from '../data/tuning';
 import type { Game } from '../systems/components';
-import { cellsOf, knownBy } from '../systems/exploration';
-import { regionRect } from '../world/worldMap';
-import { ART_PX, artOf, MARGIN, sheetOf, type Art } from './mapArt';
+import { artOf, type Art } from './mapArt';
+import { bareChart, createFog, type MapFog } from './mapFog';
+import { sheetOf } from './mapGround';
 import { drawMark } from './mapIcons';
-import { stampMark } from './markSprites';
 import { drawLabels } from './mapLabels';
 import { falseSign, gatherMarks, type Mark } from './mapMarks';
-import { slip, SLIDE } from './mapWrong';
+import { stampMark } from './markSprites';
 import { screenX, screenY, type MapView } from './mapView';
+import { slip, SLIDE } from './mapWrong';
 import { uiScale } from './uiScale';
 
 /** The radius of a mark, pixels (the full map's grows with the UI). Round 68: 7 and 5.2 were small marks on a large map; the beacons draw at the same size. */
@@ -28,225 +28,190 @@ export interface MapPainter {
   paint(ctx: CanvasRenderingContext2D, view: MapView, realm: readonly RegionDef[], full: boolean, you?: boolean): readonly Mark[];
 }
 
-const FOG = '#11100f';
+const BARE = '#1a1614'; // the chart where its skin cannot be painted
+const GRATICULE = 256; // metres between the lines a survey is squared with
 
-interface Veil {
+type Ink = CanvasRenderingContext2D;
+interface Layer {
   canvas: HTMLCanvasElement;
-  mask: HTMLCanvasElement;
-  art: Art;
-  artVersion: number;
-  seenVersion: number; // of the whole world's seen ground, when it was last looked at
-  shown: number; // what of its own ground and of the ground about it was seen when it was last laid
-  rim: readonly { at: number; region: string; cell: number }[]; // the mask's cells past its border, and whose ground each is known by
+  g: Ink;
 }
 
-/** Deterministic PRNG for consistent antique survey paper grain. */
-function mulberry(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+const layer = (): Layer => {
+  const canvas = document.createElement('canvas');
+  return { canvas, g: canvas.getContext('2d')! };
+};
+function sized(l: Layer, w: number, h: number): Ink {
+  if (l.canvas.width !== w || l.canvas.height !== h) [l.canvas.width, l.canvas.height] = [w, h];
+  else l.g.clearRect(0, 0, w, h);
+  l.g.globalCompositeOperation = 'source-over';
+  l.g.imageSmoothingEnabled = true;
+  return l.g;
+}
+
+/** The survey's squares over the whole chart, known and not, with a cross where their lines meet. */
+function drawGraticule(g: Ink, view: MapView, px: number): void {
+  const [x0, z0] = [view.cx - view.w / 2 / view.scale, view.cz - view.h / 2 / view.scale];
+  const [x1, z1] = [view.cx + view.w / 2 / view.scale, view.cz + view.h / 2 / view.scale];
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (let x = Math.ceil(x0 / GRATICULE) * GRATICULE; x <= x1; x += GRATICULE) xs.push(screenX(view, x));
+  for (let z = Math.ceil(z0 / GRATICULE) * GRATICULE; z <= z1; z += GRATICULE) ys.push(screenY(view, z));
+  const rule = (colour: string, wide: number, long: number): void => {
+    g.strokeStyle = colour;
+    g.lineWidth = wide;
+    g.beginPath();
+    for (const x of xs) {
+      for (const y of ys) {
+        g.moveTo(x - long, y);
+        g.lineTo(x + long, y);
+        g.moveTo(x, y - long);
+        g.lineTo(x, y + long);
+      }
+    }
+    g.stroke();
   };
+  g.save();
+  rule('rgba(204,180,130,0.07)', px, (GRATICULE * view.scale) / 2);
+  rule('rgba(214,190,138,0.3)', px, 6 * px);
+  g.restore();
 }
 
-/** The unknown: aged charcoal-parchment field chart with seamless paper tooth, surveyor grid, and intersection ticks. */
-function fogPattern(ctx: CanvasRenderingContext2D): CanvasPattern | null {
-  const tile = document.createElement('canvas');
-  const S = 128;
-  [tile.width, tile.height] = [S, S];
-  const t = tile.getContext('2d')!;
-  const rnd = mulberry(1928070);
-  const img = t.createImageData(S, S);
-  const d = img.data;
-  const tau = Math.PI * 2;
-  for (let y = 0; y < S; y++) {
-    const ty = (y / S) * tau;
-    for (let x = 0; x < S; x++) {
-      const tx = (x / S) * tau;
-      // Seamless periodic paper mottling (wraps cleanly across tile edges)
-      const cloud =
-        0.5 * Math.sin(tx + 0.6) * Math.cos(ty - 0.4) +
-        0.3 * Math.cos(2 * tx - ty + 1.2) +
-        0.2 * Math.sin(tx + 2 * ty - 0.8);
-      const grain = (rnd() - 0.5) * 4.2 + cloud * 2.6;
-      const i = (y * S + x) * 4;
-      d[i] = Math.max(8, Math.min(28, Math.round(17 + grain * 1.08)));
-      d[i + 1] = Math.max(8, Math.min(26, Math.round(16 + grain)));
-      d[i + 2] = Math.max(8, Math.min(25, Math.round(15 + grain * 0.86)));
-      d[i + 3] = 255;
-    }
-  }
-  t.putImageData(img, 0, 0);
-  // Subtle horizontal & vertical paper-fibre flecks
-  for (let i = 0; i < 140; i++) {
-    const a = 0.014 + 0.024 * rnd();
-    t.fillStyle = rnd() > 0.35 ? `rgba(217,208,184,${a.toFixed(3)})` : `rgba(0,0,0,${(a * 2).toFixed(3)})`;
-    t.fillRect(Math.floor(rnd() * S), Math.floor(rnd() * S), rnd() > 0.75 ? 3 : 1, 1);
-  }
-  // Minor and major surveyor grid lines
-  t.fillStyle = 'rgba(217,208,184,0.024)';
-  t.fillRect(0, S / 2, S, 1);
-  t.fillRect(S / 2, 0, 1, S);
-  t.fillStyle = 'rgba(217,208,184,0.055)';
-  t.fillRect(0, 0, S, 1);
-  t.fillRect(0, 0, 1, S);
-  // Subtle engraved '+' crosshairs at major intersections
-  t.fillStyle = 'rgba(168,147,95,0.16)';
-  t.fillRect(0, 0, 5, 1);
-  t.fillRect(S - 4, 0, 4, 1);
-  t.fillRect(0, 0, 1, 5);
-  t.fillRect(0, S - 4, 1, 4);
-  return ctx.createPattern(tile, 'repeat');
-}
-
-/** Faint antique survey rhumb lines drawn across the full map canvas, and its corners darkened (2026-12-24: no frame about it). */
-function drawChartChrome(ctx: CanvasRenderingContext2D, w: number, h: number, px: number): void {
-  ctx.save();
-  // Subtle compass rose rhumb lines radiating softly from off-center
-  const [rx, ry] = [w * 0.5, h * 0.52];
-  const maxR = Math.hypot(w, h) * 0.65;
-  ctx.strokeStyle = 'rgba(168,147,95,0.045)';
-  ctx.lineWidth = px;
-  ctx.beginPath();
-  for (let i = 0; i < 16; i++) {
-    const a = (i * Math.PI) / 8;
-    ctx.moveTo(rx + Math.cos(a) * 32 * px, ry + Math.sin(a) * 32 * px);
-    ctx.lineTo(rx + Math.cos(a) * maxR, ry + Math.sin(a) * maxR);
-  }
-  ctx.stroke();
-  for (const rad of [Math.min(w, h) * 0.28, Math.min(w, h) * 0.46]) {
-    ctx.beginPath();
-    ctx.arc(rx, ry, rad, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  // Soft warm edge vignette
-  const v = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.3, w * 0.5, h * 0.5, Math.hypot(w, h) * 0.58);
-  v.addColorStop(0, 'rgba(0,0,0,0)');
-  v.addColorStop(1, 'rgba(4,4,6,0.58)');
-  ctx.fillStyle = v;
-  ctx.fillRect(0, 0, w, h);
-  ctx.restore();
-}
-
-const RIM = MARGIN / EXPLORE.cell + 1; // cells about a sheet's own: the next region's where there is one, so the blur leaves no seam between two that are known; a coast is known with the land it is of
-const BRINK = [14, 96, 196]; // of 255: how much shows of the three cells nearest ground not seen yet across a border, so that the chart fades out there and is not cut off as by a rule (2026-12-24)
-
-/** The cells of a region's mask past its border, each with the ground it is known by. */
-function rimOf(r: RegionDef, cols: number, rows: number): Veil['rim'] {
-  const rc = regionRect(r);
-  const out: Veil['rim'][number][] = [];
-  const wide = cols + 2 * RIM;
-  for (let y = 0; y < rows + 2 * RIM; y++) {
-    for (let x = 0; x < wide; x++) {
-      if (x >= RIM && y >= RIM && x < cols + RIM && y < rows + RIM) continue;
-      const by = knownBy(rc.x0 + (x - RIM + 0.5) * EXPLORE.cell, rc.z1 - (y - RIM + 0.5) * EXPLORE.cell);
-      out.push({ at: y * wide + x, region: by?.region ?? r.id, cell: by?.cell ?? -1 });
-    }
-  }
-  return out;
+/** The chart darkened toward its edges. */
+function drawVignette(g: Ink, w: number, h: number): void {
+  const v = g.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.32, w * 0.5, h * 0.5, Math.hypot(w, h) * 0.6);
+  v.addColorStop(0, 'rgba(4,3,5,0)');
+  v.addColorStop(0.7, 'rgba(4,3,5,0.3)');
+  v.addColorStop(1, 'rgba(4,3,5,0.78)');
+  g.fillStyle = v;
+  g.fillRect(0, 0, w, h);
 }
 
 export function createMapPainter(g: Game): MapPainter {
   let seen = 0; // how often more of the world has been seen
   g.events.on('Explored', () => void seen++);
-  const veils = new Map<string, Veil>();
-  let fog: CanvasPattern | string = FOG;
+  const fogs = new Map<string, { fog: MapFog; seen: number }>();
+  let skin: HTMLCanvasElement | null = null;
+  const [chart, land, veil] = [layer(), layer(), layer()]; // the full map's ground as it was last laid, and what it and the minimap's are laid out on
+  let laid = '';
 
-  /** The region's art, with only what has been seen showing (rebuilt as either changes). */
-  function veiled(r: RegionDef): HTMLCanvasElement | null {
-    const ex = g.overworld?.explored.get(r.id);
-    if (!ex) return null;
-    let v = veils.get(r.id);
-    if (!v) {
-      const art = artOf(r);
-      const { cols, rows } = cellsOf(r);
-      const canvas = document.createElement('canvas');
-      [canvas.width, canvas.height] = [art.canvas.width, art.canvas.height];
-      const mask = document.createElement('canvas');
-      [mask.width, mask.height] = [cols + 2 * RIM, rows + 2 * RIM];
-      veils.set(r.id, (v = { canvas, mask, art, artVersion: -1, seenVersion: -1, shown: -1, rim: rimOf(r, cols, rows) }));
+  /** What is known of a region, up to date; none, where none of it is. */
+  function fogOf(r: RegionDef): MapFog | null {
+    const ex = g.overworld?.explored;
+    if (!ex?.get(r.id)) return null;
+    let f = fogs.get(r.id);
+    if (!f) fogs.set(r.id, (f = { fog: createFog(r), seen: -1 }));
+    if (f.seen !== seen) {
+      f.seen = seen;
+      f.fog.update(ex);
     }
-    if (v.artVersion === v.art.version && v.seenVersion === seen) return v.canvas;
-    const about = v.rim.map((c) => (g.overworld!.explored.get(c.region)?.[c.cell] ? 1 : 0));
-    const shown = [...ex, ...about].reduce<number>((h, on) => (Math.imul(h, 31) + (on ? 1 : 2)) | 0, 7) >>> 0;
-    v.seenVersion = seen;
-    if (v.artVersion === v.art.version && v.shown === shown) return v.canvas; // (what was seen was elsewhere)
-    [v.artVersion, v.shown] = [v.art.version, shown];
-    const m = v.mask.getContext('2d')!;
-    const [mw, mh] = [v.mask.width, v.mask.height];
-    const [cols, rows] = [mw - 2 * RIM, mh - 2 * RIM];
-    const img = m.createImageData(mw, mh);
-    const lay = (i: number, a: number): void => void (img.data[i * 4 + 3] = a);
-    for (let iz = 0; iz < rows; iz++) for (let ix = 0; ix < cols; ix++) if (ex[iz * cols + ix]) lay((rows - 1 + RIM - iz) * mw + ix + RIM, 255); // north row first
-    v.rim.forEach((c, i) => about[i] && lay(c.at, 255));
-    v.rim.forEach((c, i) => {
-      if (about[i]) return;
-      const [x, y] = [c.at % mw, Math.floor(c.at / mw)];
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
-        BRINK.forEach((most, n) => { // its own ground, in from ground of another's that is not known
-          const [nx, ny] = [x + dx * (n + 1), y + dy * (n + 1)];
-          if (nx < RIM || ny < RIM || nx >= mw - RIM || ny >= mh - RIM || x + dx < RIM || y + dy < RIM || x + dx >= mw - RIM || y + dy >= mh - RIM) return;
-          const at = (ny * mw + nx) * 4 + 3;
-          img.data[at] = Math.min(img.data[at], most);
-        });
-      }
+    return f.fog;
+  }
+
+  /** The known land of `realm` on `view`, on the `land` layer, `fine` pixels to each of the view's; false where none of it is in sight. */
+  function layLand(view: MapView, sheets: readonly { r: RegionDef; art: Art; fog: MapFog }[], fine: number): boolean {
+    const [w, h] = [Math.ceil(view.w * fine), Math.ceil(view.h * fine)];
+    const boxes = sheets.flatMap(({ r, art, fog }) => {
+      const rc = sheetOf(r);
+      const [x0, y0, x1, y1] = [screenX(view, rc.x1), screenY(view, rc.z1), screenX(view, rc.x0), screenY(view, rc.z0)].map((v) => v * fine);
+      return x1 < 0 || y1 < 0 || x0 > w || y0 > h ? [] : [{ art, fog, at: [x0, y0, x1 - x0, y1 - y0] as const }];
     });
-    m.putImageData(img, 0, 0);
-    const cell = EXPLORE.cell / ART_PX;
-    const c = v.canvas.getContext('2d')!;
-    c.globalCompositeOperation = 'copy';
-    c.drawImage(v.art.canvas, 0, 0);
-    c.globalCompositeOperation = 'destination-in';
-    c.imageSmoothingEnabled = true;
-    c.filter = 'blur(5px)'; // the fog's edge soft, not stepped cell by cell
-    c.drawImage(v.mask, MARGIN / ART_PX - RIM * cell, MARGIN / ART_PX - RIM * cell, mw * cell, mh * cell);
-    c.filter = 'none';
-    c.globalCompositeOperation = 'source-over';
-    return v.canvas;
+    if (!boxes.length) return false;
+    const a = sized(land, w, h);
+    const m = sized(veil, w, h);
+    for (const { art, fog, at } of boxes) {
+      a.drawImage(art.level(1 / (view.scale * fine)), ...at);
+      m.drawImage(fog.mask, ...at);
+    }
+    a.globalCompositeOperation = 'source-atop'; // the ink run along the edge of what is known
+    for (const { fog, at } of boxes) a.drawImage(fog.rim, ...at);
+    a.globalCompositeOperation = 'destination-in';
+    a.drawImage(veil.canvas, 0, 0);
+    return true;
+  }
+
+  const sheetsOf = (realm: readonly RegionDef[]): { r: RegionDef; art: Art; fog: MapFog }[] =>
+    realm.flatMap((r) => {
+      const fog = fogOf(r);
+      return fog ? [{ r, art: artOf(r), fog }] : [];
+    });
+
+  /** The bare chart, which moves with the land on it. */
+  function layChart(to: Ink, view: MapView, px: number): void {
+    skin ??= bareChart();
+    const paper = to.createPattern(skin, 'repeat');
+    if (!paper) {
+      to.fillStyle = BARE;
+      to.fillRect(0, 0, view.w, view.h);
+      return;
+    }
+    const [ox, oy] = [(screenX(view, 0) / px) % skin.width, (screenY(view, 0) / px) % skin.height];
+    to.save();
+    to.scale(px, px); // (its grain is of the page's size, however fine the screen)
+    to.translate(ox, oy);
+    to.fillStyle = paper;
+    to.fillRect(-ox, -oy, view.w / px, view.h / px);
+    to.restore();
+  }
+
+  /** The full map's ground, laid out anew only when it is not as it was. */
+  function layFull(view: MapView, realm: readonly RegionDef[], px: number): void {
+    const sheets = sheetsOf(realm);
+    const now = [view.cx, view.cz, view.scale, view.w, view.h, px, realm[0]?.id, ...sheets.map((s) => `${s.r.id}${s.art.version}.${s.fog.version}`)].join();
+    if (now === laid) return;
+    laid = now;
+    const to = sized(chart, view.w, view.h);
+    layChart(to, view, px);
+    drawGraticule(to, view, px);
+    if (layLand(view, sheets, 1)) {
+      to.save();
+      to.shadowColor = 'rgba(0,0,0,0.85)'; // the known land lies on the dark of the rest
+      to.shadowBlur = 16 * px;
+      to.drawImage(land.canvas, 0, 0);
+      to.restore();
+      drawGraticule(to, view, px);
+    }
+    drawVignette(to, view.w, view.h);
   }
 
   return {
     paint(ctx, view, realm, full, you = true) {
       const ow = g.overworld;
-      if (typeof fog === 'string') fog = fogPattern(ctx) ?? FOG;
       const px = view.px ?? 1;
-      ctx.save();
-      ctx.scale(px, px); // the paper's squares and its grain are of the page's size, however fine the screen
-      ctx.imageSmoothingEnabled = false;
-      ctx.fillStyle = fog;
-      ctx.fillRect(0, 0, view.w / px, view.h / px);
-      ctx.restore();
-      if (full) drawChartChrome(ctx, view.w, view.h, px);
-      if (!ow) return [];
-      const sx = (x: number): number => screenX(view, x);
-      const sy = (z: number): number => screenY(view, z);
-      ctx.imageSmoothingEnabled = view.scale < 1;
-      for (const r of realm) {
-        const rc = sheetOf(r);
-        const [x0, y0, x1, y1] = [sx(rc.x1), sy(rc.z1), sx(rc.x0), sy(rc.z0)];
-        if (x1 < 0 || y1 < 0 || x0 > view.w || y0 > view.h) continue;
-        const img = veiled(r);
-        if (!img) continue;
-        ctx.save(); // the art is drawn west to east; the map shows it mirrored, as the world is seen
-        ctx.translate(x1, 0);
-        ctx.scale(-1, 1);
-        ctx.drawImage(img, -0.5, y0 - 0.5, x1 - x0 + 1, y1 - y0 + 1); // half a pixel over, so no seam shows between regions
-        ctx.restore();
+      const t = full ? null : ctx.getTransform?.();
+      const fine = t ? Math.hypot(t.a, t.b) || 1 : 1; // the minimap is drawn as fine as its canvas is
+      if (!ow) {
+        layChart(ctx, view, px);
+        return [];
+      }
+      if (full) {
+        layFull(view, realm, px);
+        ctx.drawImage(chart.canvas, 0, 0);
+      } else {
+        layChart(ctx, view, px);
+        if (layLand(view, sheetsOf(realm), fine)) ctx.drawImage(land.canvas, 0, 0, land.canvas.width / fine, land.canvas.height / fine);
       }
       const k = uiScale() * px; // the names and the marks of the full map grow with the UI
       const unit = full ? UNIT.full * k : UNIT.mini;
       const { marks, labels } = gatherMarks(g, view, realm, full, unit, k);
-      for (const m of marks) stampMark(ctx, m.kind, m.x, m.y, m.r, m.state);
-      for (const m of marks) if (m.badge) stampMark(ctx, 'boss', m.x + m.r * 0.95, m.y - m.r * 0.95, m.r * 0.55, { slain: m.badge === 'slain' }); // a dungeon's horror
+      const upright = t ? Math.atan2(-t.b, t.a) : 0; // the minimap turns with the investigator, and its signs do not lie down with it (2026-12-25)
+      const stand = (m: Mark, badge: boolean): void => {
+        ctx.save();
+        ctx.translate(m.x, m.y);
+        ctx.rotate(upright);
+        if (badge) stampMark(ctx, 'boss', m.r * 0.95, -m.r * 0.95, m.r * 0.55, { slain: m.badge === 'slain' }, fine); // a dungeon's horror
+        else stampMark(ctx, m.kind, 0, 0, m.r, m.state, fine);
+        ctx.restore();
+      };
+      for (const m of marks) stand(m, false);
+      for (const m of marks) if (m.badge) stand(m, true);
       if (full) drawLabels(ctx, labels, marks.map((m) => ({ x: m.x, y: m.y, r: m.r * 1.2 })), view.title);
       const tr = g.ecs.c.transform.get(g.player.id)!;
       const [sanity, bucket] = [g.mind.sanity, Math.floor(performance.now() / 1000 / SLIDE)];
       const s2 = slip('you', sanity, bucket, px);
       const lie = falseSign(g, view); // a star where there is none, for a moment of each slide
       if (lie) drawMark(ctx, 'sign', lie.x, lie.y, unit, { lit: false });
-      if (you) drawMark(ctx, 'you', sx(tr.pos.x) + s2.dx, sy(tr.pos.z) + s2.dy, unit * 1.05, { turn: -tr.yaw });
+      if (you) drawMark(ctx, 'you', screenX(view, tr.pos.x) + s2.dx, screenY(view, tr.pos.z) + s2.dy, unit * 1.05, { turn: -tr.yaw });
       return marks;
     },
   };

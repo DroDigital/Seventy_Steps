@@ -57,6 +57,7 @@ interface Entry {
   since: number; // when the screen opened: a back key in its first moments is the one that opened it
   redraw(): void; // draws its page again, keeping the focus
   tend(): void; // once a frame: the light under the chosen line goes after it
+  veils: boolean; // the world is seen through its backdrop, softened
 }
 
 const GRACE_MS = 250;
@@ -70,6 +71,8 @@ const padSelect: (() => void)[] = [];
 let started = false;
 
 export const menuOpen = (): boolean => stack.length > 0;
+/** Whether the world is seen through an open screen's dark: it is softened behind it (2026-12-25: by the picture's last pass, render/present.ts; a filter over the whole window was blurred anew for each frame of the mist above it). */
+export const menuVeils = (): boolean => stack.some((e) => e.veils);
 const clearWatchers: (() => void)[] = [];
 /** Draws the open menu again (a setting revealed behind it: ui/devReveal.ts). */
 export const redrawMenu = (): void => stack.at(-1)?.redraw();
@@ -365,11 +368,11 @@ export function createScreen(z: number, backdrop = '#050508c8', panelCss?: strin
   const custom = panelCss !== undefined;
   const skin = look ?? (!custom && scaled ? SKIN : null); // the standard panel takes the menus' skin (menuSkin.ts); one with its own look does not
   const defaultWidth = scaled ? 'min(640px,92%)' : 'min(640px,92vw)';
-  const blur = backdrop !== 'transparent' && !/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(backdrop) ? 'blur(2.5px)' : 'none'; // an opaque backdrop hides what a blur would soften: none
+  const veils = backdrop !== 'transparent' && !/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(backdrop); // (an opaque backdrop hides the world, and there is nothing to soften)
   panelCss ??= `left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(640px,92vw);max-height:${skin ? (skin.maxVh ?? 95) : 90}vh;overflow:auto;${skin ? `padding:${skin.pad}` : frame()}`;
   startOnce();
   const root = document.createElement('div');
-  root.style.cssText = `position:fixed;inset:0;display:none;z-index:${z};background:${backdrop};backdrop-filter:${blur};-webkit-backdrop-filter:${blur};font:400 16px/1.5 ${SERIF};font-synthesis:none;font-variant-numeric:lining-nums tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;color:${INK}`;
+  root.style.cssText = `position:fixed;inset:0;display:none;z-index:${z};background:${backdrop};font:400 16px/1.5 ${SERIF};font-synthesis:none;font-variant-numeric:lining-nums tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;color:${INK}`;
   const layer = document.createElement('div'); // the panel's world, scaled with the UI (its vw and vh become shares of it)
   layer.style.cssText = `${scaled ? SCALED_LAYER : 'position:absolute;inset:0'};container:menu / size`; // (a panel is laid out by the room it has: ui/menuCss.ts)
   const panel = document.createElement('div');
@@ -411,8 +414,6 @@ export function createScreen(z: number, backdrop = '#050508c8', panelCss?: strin
     root.style.pointerEvents = '';
     root.style.transition = '';
     root.style.backgroundColor = backdrop;
-    root.style.backdropFilter = blur;
-    root.style.setProperty('-webkit-backdrop-filter', blur);
     if (hide) {
       root.style.display = 'none';
       skinned?.close();
@@ -465,7 +466,7 @@ export function createScreen(z: number, backdrop = '#050508c8', panelCss?: strin
         skinned?.open();
         menuSound('open');
         const redraw = (): void => void (entry && self.show(entry.page));
-        stack.push((entry = { panel, page, since: performance.now(), redraw, tend: light.tend }));
+        stack.push((entry = { panel, page, since: performance.now(), redraw, tend: light.tend, veils }));
         menuCursor(true);
       }
       if (!keepLock) document.exitPointerLock?.();
@@ -481,10 +482,8 @@ export function createScreen(z: number, backdrop = '#050508c8', panelCss?: strin
       if (skinned && !instant && !reducedMotion()) { // it goes the way it came (round 45), over the game that is already let back in
         root.inert = true;
         root.style.pointerEvents = 'none';
-        root.style.transition = 'background-color 560ms ease, backdrop-filter 560ms ease';
+        root.style.transition = 'background-color 560ms ease';
         root.style.backgroundColor = 'transparent';
-        root.style.backdropFilter = 'blur(0px)';
-        root.style.setProperty('-webkit-backdrop-filter', 'blur(0px)');
         skinned.fade(() => unfade(true));
       } else unfade(true);
       if (!stack.length) {

@@ -164,7 +164,8 @@ function createMistSkin(mode: 'menu' | 'intro'): Skin {
     fullViewport: true,
     pad: '34px 46px 26px',
     openMs: 820,
-    maxRatio: 1,
+    maxRatio: 0.6, // (soft smoke: a coarse canvas shows no less of it, and is a third of the work: 2026-12-25)
+    restFps: 30,
     build(vw, vh) {
       const sprites = PLUMES.map((_, i) => bakeOne(i, isIntro));
       const smoothRect = { x: 0, y: 0, w: 0, h: 0, at: -1 };
@@ -279,7 +280,7 @@ function createMistSkin(mode: 'menu' | 'intro'): Skin {
         },
         words(panel, open, base) {
           const k = smooth(0.16, 1, open);
-          say(panel, base, open >= 1 ? {} : { opacity: k, filter: `blur(${(1 - k) * 6}px)` });
+          say(panel, base, open >= 1 ? {} : panel.dataset?.full !== undefined ? { opacity: k } : { opacity: k, filter: `blur(${(1 - k) * 6}px)` }); // (a page over the whole window only fades: to blur all of it anew each frame is what a slow computer waits for)
         },
       };
     },

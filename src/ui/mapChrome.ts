@@ -214,6 +214,32 @@ export function drawCompass(ctx: CanvasRenderingContext2D, x: number, y: number,
   ctx.restore();
 }
 
+const LENGTHS = [20, 50, 100, 200, 500, 1000] as const; // metres a scale bar may stand for
+/** The chart's scale about (x, y), under the compass: a bar in four parts, black and brass by turns, and what it is long in the world. */
+export function drawScale(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, k: number): void {
+  const metres = LENGTHS.find((m) => m * scale >= 56 * k) ?? LENGTHS[LENGTHS.length - 1];
+  const long = metres * scale;
+  const [left, high] = [Math.min(x - long / 2, x + 44 * k - long), 4 * k];
+  ctx.save();
+  ctx.shadowColor = '#000';
+  ctx.shadowBlur = 5 * k;
+  ctx.fillStyle = '#0d0a08';
+  ctx.fillRect(left - k, y - k, long + 2 * k, high + 2 * k);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = 'rgba(210,182,126,0.9)';
+  for (let i = 0; i < 4; i += 2) ctx.fillRect(left + (long * i) / 4, y, long / 4, high);
+  ctx.strokeStyle = 'rgba(210,182,126,0.7)';
+  ctx.lineWidth = Math.max(1, 0.8 * k);
+  ctx.strokeRect(left, y, long, high);
+  ctx.shadowBlur = 4 * k;
+  ctx.font = `500 ${13 * k}px ${canvasSerif()}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = '#d8cdb4';
+  ctx.fillText(`${metres} m`, left + long / 2, y + high + 5 * k);
+  ctx.restore();
+}
+
 /** A small cross at (x, y): where the pad sets a marker, and where a lit sign under it is chosen. */
 export function drawCrosshair(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
   ctx.save();
