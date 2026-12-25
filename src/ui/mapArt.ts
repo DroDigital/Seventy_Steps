@@ -199,14 +199,7 @@ function overlay(a: Job): void {
   const w = worldLayout();
   for (const d of w.dungeons) {
     if (d.layout.region !== a.region.id) continue;
-    for (const room of d.layout.rooms) {
-      const r = room.rect;
-      ctx.fillStyle = '#2a282c';
-      ctx.fillRect(X(r.x0), Y(r.z1), (r.x1 - r.x0) / ART_PX, (r.z1 - r.z0) / ART_PX);
-      ctx.strokeStyle = '#8a8274';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(X(r.x0), Y(r.z1), (r.x1 - r.x0) / ART_PX, (r.z1 - r.z0) / ART_PX);
-    }
+    chambers(ctx, d.layout.rooms.map(({ rect: r }) => [X(r.x0), Y(r.z1), (r.x1 - r.x0) / ART_PX, (r.z1 - r.z0) / ART_PX]));
   }
   for (const ar of w.arenas) {
     if (ar.region !== a.region.id) continue;
@@ -217,6 +210,38 @@ function overlay(a: Job): void {
     ctx.stroke();
   }
   for (const list of plan.props.values()) for (const p of list) prop(ctx, p, X(p.x), Y(p.z));
+}
+
+/** A dungeon's rooms (x, y, wide, high), as a plan is engraved: dark ground hatched, its walls a pale line in a dark one (2026-12-24: they were flat black squares). */
+function chambers(ctx: CanvasRenderingContext2D, rooms: readonly (readonly [number, number, number, number])[]): void {
+  ctx.save();
+  ctx.lineJoin = 'miter';
+  ctx.strokeStyle = 'rgba(24,19,15,0.75)';
+  ctx.lineWidth = 3.4;
+  for (const r of rooms) ctx.strokeRect(...r);
+  for (const r of rooms) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(...r);
+    ctx.fillStyle = '#39312a';
+    ctx.fill();
+    ctx.clip();
+    const [x, y, w, h] = r;
+    ctx.strokeStyle = 'rgba(176,154,118,0.2)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    for (let i = -Math.ceil(h / 4) * 4; i < w; i += 4) { // one hatching runs through all the rooms: from where the sheet's lines fall, not from the room's corner
+      const from = x - ((x + y) % 4) + i;
+      ctx.moveTo(from, y + h);
+      ctx.lineTo(from + h, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.strokeStyle = '#a08d6c';
+  ctx.lineWidth = 1;
+  for (const r of rooms) ctx.strokeRect(...r);
+  ctx.restore();
 }
 
 /** A prop as the surveyor marks it: buildings and walls to scale, everything else as a dot. */

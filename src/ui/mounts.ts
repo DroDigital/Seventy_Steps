@@ -4,9 +4,12 @@ import type { Game } from '../systems/components';
 import { mountAvailable, mountUnlocked, selectMount, setAutomobileEntitlement, setChariotEntitlement } from '../systems/mounts';
 import { desktop } from './desktop';
 import { t } from '../core/i18n';
-import { fill } from './glyphs';
-import { button, el, heading, option } from './menuKit';
+import { keyed } from './keyCaps';
+import { button, heading, option } from './menuKit';
 import { chips, price } from './menuChips';
+import { box, pictured } from './menuParts';
+import { mountPlate, viewIcon } from './plates';
+import { tagInspect, type InspectSpec } from './signInspector';
 import { saveNow } from './autosave';
 
 const pending = new WeakMap<Game, Promise<void>>();
@@ -37,19 +40,30 @@ function owned(g: Game, id: MountId): boolean {
   return id === 'automobile' ? g.player.mount.automobileOwned : g.player.mount.chariotOwned;
 }
 
+/** What a mount is, for the leaf. */
+export const mountSpec = (id: MountId, warning?: string): InspectSpec => ({
+  kicker: id === FREE_MOUNT ? t('mounts.included') : t('mounts.optional'),
+  title: t(`mounts.name.${id}`),
+  art: { kind: 'plate', src: mountPlate(id) },
+  note: NOTES[id](),
+  warning,
+});
+
 export function mountsTab(panel: HTMLElement, g: Game, redraw: () => void): void {
   const unlocked = mountUnlocked(g);
   const importDlc = desktop?.importAutomobileDlc;
-  heading(panel, t('mounts.title')).style.marginTop = '0';
-  el(panel, 'div', unlocked ? fill(t('mounts.intro')) : t('mounts.locked'), 'opacity:.6;font-size:12px;line-height:1.5;padding:0 14px 8px');
+  heading(panel, t('mounts.title'));
+  keyed(box(panel, 'fine'), t(unlocked ? 'mounts.intro' : 'mounts.locked')).style.marginBottom = '10px';
   for (const id of OFFERED_MOUNT_IDS) {
     const selected = g.player.mount.selected === id;
     const has = owned(g, id);
     const why = !unlocked ? t('mounts.whyQuest') : t(importDlc ? 'mounts.whyItchDlc' : 'mounts.whyDlc');
     const b = option(panel, t(`mounts.name.${id}`), () => {
       if (selectMount(g, id)) { saveNow(); redraw(); }
-    }, mountAvailable(g, id), why, NOTES[id]());
+    }, mountAvailable(g, id), why);
+    pictured(b, viewIcon(mountPlate(id)));
     if (id === FREE_MOUNT || has) chips(b, [{ text: id === FREE_MOUNT ? t('mounts.included') : t('mounts.optional'), tone: 'dim' }]);
+    tagInspect(b, mountSpec(id, mountAvailable(g, id) ? undefined : why));
     price(b, !has ? t('mounts.dlc') : !unlocked ? t('mounts.needQuest') : selected ? t('mounts.selected') : t('mounts.available'), selected ? 'ok' : 'max');
   }
   if (importDlc) {
@@ -70,7 +84,7 @@ export function mountsTab(panel: HTMLElement, g: Game, redraw: () => void): void
       }
       importButton.disabled = false;
     }, true, t('mounts.whyItchDlc'));
-    const status = el(panel, 'div', g.player.mount.automobileOwned ? t('mounts.dlcInstalled') : '', 'font-size:12px;line-height:1.5;padding:0 14px');
+    const status = box(panel, 'fine', g.player.mount.automobileOwned ? t('mounts.dlcInstalled') : '');
     status.setAttribute('role', 'status');
   } else if (desktop?.ownsAutomobileDlc) {
     const refresh = button(panel, t('mounts.refresh'), () => {
@@ -80,7 +94,7 @@ export function mountsTab(panel: HTMLElement, g: Game, redraw: () => void): void
       void refreshMountEntitlement(g).then(() => { refreshed.add(g); if (refresh.isConnected) redraw(); });
     }, true, t('mounts.refreshHint'));
     const said = g.player.mount.automobileOwned ? t('mounts.dlcInstalled') : refreshed.has(g) ? t('mounts.dlcNotFound') : '';
-    el(panel, 'div', said, 'font-size:12px;line-height:1.5;padding:0 14px').setAttribute('role', 'status');
+    box(panel, 'fine', said).setAttribute('role', 'status');
   }
-  else el(panel, 'div', t('mounts.steamOnly'), 'font-size:12px;opacity:.5;line-height:1.5;padding:12px 14px 0');
+  else box(panel, 'fine', t('mounts.steamOnly')).style.marginTop = '14px';
 }

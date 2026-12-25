@@ -9,7 +9,7 @@
 import { CAPTION_BAND, captionSize } from './captions';
 import type { Tint } from '../data/cutscenes';
 import { glyph } from './glyphs';
-import { BONE, SERIF } from './hudKit';
+import { BONE, PERIOD } from './hudKit';
 import { HALO, HALO_SMALL, softShade } from './softShade';
 
 const COLOURS: Readonly<Record<Exclude<Tint, 'clear'>, string>> = {
@@ -60,14 +60,14 @@ export function createCinemaUi(): CinemaUi {
   const veil = div('position:absolute;inset:0;background:#000;opacity:0', root);
   const bar = (edge: 'top' | 'bottom'): HTMLDivElement => div(`position:absolute;left:0;right:0;${edge}:0;height:${BAR}%;background:#000;transform:translateY(${edge === 'top' ? '-100%' : '100%'})`, root);
   const [top, bottom] = [bar('top'), bar('bottom')];
-  const caption = div(`position:absolute;left:0;right:0;bottom:${BAR / 2}%;transform:translateY(50%);text-align:center;font:italic ${captionSize(22, true)}/1.5 ${SERIF};letter-spacing:.06em;color:${BONE};text-shadow:0 0 10px #000,0 0 3px #000;opacity:0;padding:0 8vw`, root);
+  const caption = div(`position:absolute;left:0;right:0;bottom:${BAR / 2}%;transform:translateY(50%);text-align:center;font:italic ${captionSize(22, true)}/1.5 ${PERIOD};letter-spacing:.06em;color:${BONE};text-shadow:0 0 10px #000,0 0 3px #000;opacity:0;padding:0 8vw`, root);
   const card = div(`position:absolute;left:0;right:0;bottom:${BAR + 3}%;display:flex;justify-content:center;text-align:center;opacity:0;padding:calc(14px * var(--ui, 1)) 0`, root);
   const words = div('position:relative;flex:none', card);
   const shade = softShade(words, 'calc(280px * var(--ui, 1))', 'calc(110px * var(--ui, 1))', 0.5);
-  const name = div(`font-family:${SERIF};font-size:calc(44px * var(--ui, 1));letter-spacing:.32em;color:#c9a45c;text-shadow:${HALO};white-space:nowrap`, words);
-  const line = div(`font:italic calc(16px * var(--ui, 1))/1.5 ${SERIF};letter-spacing:.12em;color:${BONE};opacity:.75;margin-top:calc(8px * var(--ui, 1));text-shadow:${HALO_SMALL};max-width:90vw`, words);
-  const hint = div(`position:absolute;right:3vw;top:${BAR / 2 - 1}%;font:calc(11px * var(--ui, 1)) ${SERIF};letter-spacing:.2em;color:${BONE};opacity:0`, root);
-  const prompt = div(`position:absolute;left:0;right:0;top:${BAR + 3}%;text-align:center;font:calc(18px * var(--ui, 1)) ${SERIF};letter-spacing:.16em;padding-left:.16em;color:#c9a45c;text-shadow:0 0 12px #000,0 0 3px #000;opacity:0`, root);
+  const name = div(`font-family:${PERIOD};font-size:calc(44px * var(--ui, 1));letter-spacing:.32em;color:#c9a45c;text-shadow:${HALO};white-space:nowrap`, words);
+  const line = div(`font:italic calc(16px * var(--ui, 1))/1.5 ${PERIOD};letter-spacing:.12em;color:${BONE};opacity:.75;margin-top:calc(8px * var(--ui, 1));text-shadow:${HALO_SMALL};max-width:90vw`, words);
+  const hint = div(`position:absolute;right:3vw;top:${BAR / 2 - 1}%;font:calc(11px * var(--ui, 1)) ${PERIOD};letter-spacing:.2em;color:${BONE};opacity:0`, root);
+  const prompt = div(`position:absolute;left:0;right:0;top:${BAR + 3}%;text-align:center;font:calc(18px * var(--ui, 1)) ${PERIOD};letter-spacing:.16em;padding-left:.16em;color:#c9a45c;text-shadow:0 0 12px #000,0 0 3px #000;opacity:0`, root);
   let veilAnim: Animation | undefined;
   let scene = 0; // which scene's bars these are: a scene begun since a clear keeps the layer
 

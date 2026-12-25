@@ -12,8 +12,8 @@ export type Settings = Record<SettingId, number>;
 
 export const SETTINGS_KEY = 'lovecraft-souls-like/settings';
 export const SETTING_IDS = Object.keys(SETTINGS) as SettingId[];
-/** Before 15, higher resolutions had no immersion warning: return those to the standard maximum once. 16: steps of 160 × 90 (a kept choice snaps to the nearest). 17: 800 × 450 is the default (a picture kept at 640 × 360, the default before, goes to it once). 18: the sound's mix (round 60: a level kept at the default before goes to today's once). 21: the Long lens is gone from the camera's looks, so a choice of it goes to Classic and Tight shoulder (3) is 2 now. 22: the brightness baseline is the old 85%. 23: 640 × 360 is the default again (800 × 450, kept by every save of 17 to 22, chosen or not, goes to it once). */
-const VERSION = 23;
+/** Before 15, higher resolutions had no immersion warning: return those to the standard maximum once. 16: steps of 160 × 90 (a kept choice snaps to the nearest). 17: 800 × 450 is the default (a picture kept at 640 × 360, the default before, goes to it once). 18: the sound's mix (round 60: a level kept at the default before goes to today's once). 21: the Long lens is gone from the camera's looks, so a choice of it goes to Classic and Tight shoulder (3) is 2 now. 22: the brightness baseline is the old 85%. 23: 640 × 360 is the default again (800 × 450, kept by every save of 17 to 22, chosen or not, goes to it once). 24: the interface's faces are three, Vollkorn the first (IM Fell English, 0 before and kept by every save, chosen or not, goes to it once and is 1 now; EB Garamond, 1 before, is 2). */
+const VERSION = 24;
 const OLD_DEFAULT = 1.6; // 640 × 360 (the default again since version 23)
 const ROUND_58_DEFAULT = 2; // 800 × 450, the default of versions 17 to 22
 /** The sound's levels before round 60, kept by every save of settings, chosen or not. */
@@ -60,6 +60,7 @@ export function parseSettings(json: string | null): Settings {
   if (v < 21 && typeof r.camera === 'number') s.camera = Math.round(r.camera) === 2 ? 0 : Math.round(r.camera) === 3 ? 2 : s.camera; // the Long lens (2) was taken out: its choice is Classic now, and Tight shoulder, 3, is 2
   // The old default was saved even when untouched; move it to the new default. Other choices retain their look as closely as the new slider permits.
   if (v < 22 && typeof r.brightness === 'number' && Number.isFinite(r.brightness)) s.brightness = r.brightness === 1 ? 1 : clampSetting('brightness', r.brightness / BRIGHTNESS_BASE);
+  if (v < 24) s.font = r.font === 1 ? 2 : SETTINGS.font[3];
   return s;
 }
 

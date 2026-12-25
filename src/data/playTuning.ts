@@ -77,7 +77,7 @@ export const SETTINGS = {
   invertY: [0, 1, 1, 0], // 1: up looks down (round 12)
   resolution: [0.8, 2, 0.4, 1.6], // internal resolution, × RENDER's 400 × 225, in steps of 160 × 90: 320 × 180, 480 × 270, 640 × 360, the default, and 800 × 450 (2026-11-03, asked: 640 × 360 again, as in round 56, which a 720p, 1080p, 1440p and 4K screen each holds a whole number of times over, 2, 3, 4 and 6; round 58 had made it 800 × 450, which is 1.6, 2.4, 3.2 and 4.8 times over on them; even pixels draw every pixel the same size at either)
   brightness: [0.9, 1.9, 0.05, 1], // 100% is the old 85% look; higher values lift the dark
-  font: [0, 1, 1, 0], // 0: IM Fell English; 1: EB Garamond
+  font: [0, 2, 1, 0], // 0: Vollkorn (2026-12-23); 1: IM Fell English, the default before; 2: EB Garamond (ui/hudKit.ts `FACES`)
   uiScale: [0.75, 1.5, 0.05, 1], // × the scale the window's height gives (ui/uiScale.ts; round 12)
   relief: [0, 1, 1, 1], // 2026-12-20: 0: the textures show no surface relief to the lantern and the lamps (render/reliefAtlas.ts; docs/SURFACE_MAPS.md), the frame as it was before it
   shake: [0, 1, 0.25, 1], // the camera's jolts when struck and at hitstop (round 12)

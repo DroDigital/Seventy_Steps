@@ -8,20 +8,39 @@ export const BLOOD = '#a83c36'; // health (clear crimson, separated in hue from 
 export const LEAF = '#8fa35e'; // stamina (warm olive-brass, distinct from crimson HP and slate-blue sanity)
 export const GOLD = '#a8935f'; // the rule and the brackets of a frame, the hot edge of a choice
 export const PAPER = '#e8dec6'; // a title
+const BOOK = "'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif"; // the system's, behind each: while a face loads, and for what it has no glyph for
 /**
- * A period book face for the title, menus, the HUD (round 14) and what is read. Round 74: IM Fell English (`ui/fonts`), with the
- * system serifs behind it for what it has no glyph for (→ ≥ − ▲ ◇) and while it loads. It has one weight and oldstyle figures only,
- * so its digits and % are EB Garamond's lining ones (`Fell Figures`, ui/fonts.ts): a count, a price or a distance reads at a glance.
+ * The faces the interface may be read in (Settings › Accessibility › Text font), each with the game's own marks (`ui/signs`) before it.
+ * 2026-12-23, asked for: Vollkorn is the first, a sturdy book face with a true semi-bold, open at the sizes a menu is set in. Round 74's
+ * IM Fell English and EB Garamond stay to be chosen. IM Fell has one weight and oldstyle figures only, so its digits and % are EB
+ * Garamond's lining ones (`Fell Figures`, ui/fonts.ts): a count, a price or a distance reads at a glance.
  */
-export const DEFAULT_SERIF = "'Fell Figures','IM Fell English','Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif";
-export const GARAMOND_SERIF = "'EB Garamond','Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif";
-/** CSS variable updates existing DOM controls immediately; canvas draws use canvasSerif(). */
+export const DEFAULT_SERIF = `'Seventy Signs',Vollkorn,${BOOK}`;
+export const FELL_SERIF = `'Seventy Signs','Fell Figures','IM Fell English',${BOOK}`;
+export const GARAMOND_SERIF = `'Seventy Signs','EB Garamond',${BOOK}`;
+export const FACES = [DEFAULT_SERIF, FELL_SERIF, GARAMOND_SERIF] as const;
+/** What is print in the world, beside each of them: a note, a tome, the map's names, the great words stay in the Fell types unless another period face is chosen. */
+const PERIODS = [FELL_SERIF, FELL_SERIF, GARAMOND_SERIF] as const;
+/** The stroke that thickens a face with no bold of its own (menuParts' STRONG). */
+const STROKES = ['0px', '.3px', '.34px'] as const;
+/** CSS variable updates existing DOM controls immediately; canvas draws use canvasSerif() and canvasPeriod(). */
 export const SERIF = `var(--ui-serif, ${DEFAULT_SERIF})`;
-let canvasFace = DEFAULT_SERIF;
-export const canvasSerif = (): string => canvasFace;
-export function applySerif(garamond: boolean): void {
-  canvasFace = garamond ? GARAMOND_SERIF : DEFAULT_SERIF;
-  if (typeof document !== 'undefined') document.documentElement.style.setProperty('--ui-serif', canvasFace);
+export const PERIOD = `var(--ui-period, ${FELL_SERIF})`;
+/** Titles: the game's own engraved capitals (tools/fonts), and for what they have not, the text's face. Set it large: from 26 px. */
+export const DISPLAY = `'Seventy Titling',${SERIF}`;
+/** A semi-bold that every face has: Vollkorn's own, or the others' thickened by a hair. */
+export const STRONG = 'font-weight:600;-webkit-text-stroke:var(--ui-stroke, 0px) currentColor';
+let face = 0;
+export const canvasSerif = (): string => FACES[face];
+export const canvasPeriod = (): string => PERIODS[face];
+/** Sets the face the interface is read in: `choice` its place in FACES. */
+export function applySerif(choice: number): void {
+  face = Math.min(FACES.length - 1, Math.max(0, Math.round(choice) || 0));
+  if (typeof document === 'undefined') return;
+  const style = document.documentElement.style;
+  style.setProperty('--ui-serif', FACES[face]);
+  style.setProperty('--ui-period', PERIODS[face]);
+  style.setProperty('--ui-stroke', STROKES[face]);
 }
 /** A typewriter's face (round 74: Special Elite, `ui/fonts`). Round 101: no card is set in it any more (the intro's telegram is IM Fell English). */
 export const TYPEWRITER = "'Special Elite','Courier New',Courier,monospace";

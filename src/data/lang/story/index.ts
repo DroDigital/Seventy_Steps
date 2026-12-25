@@ -7,6 +7,7 @@
  * the source's (tools/demo/rules/story.ts). The voices stay English: a spoken line is found by its English words (data/speech.ts).
  */
 
+import { bound } from '../bound';
 import { DE_STORY } from './de';
 import { ES_STORY } from './es';
 import { FR_STORY } from './fr';
@@ -19,11 +20,11 @@ export const STORY_DOMAINS = ['intro', 'people', 'rumors', 'overheard', 'fates',
 export type StoryDomain = (typeof STORY_DOMAINS)[number];
 export type StoryBook = Readonly<Record<StoryDomain, StoryTable>>;
 
-function index(book: StoryBook): ReadonlyMap<string, string> {
+function index(book: StoryBook, lang: string): ReadonlyMap<string, string> {
   const lines = new Map<string, string>();
-  for (const table of Object.values(book)) for (const group of Object.values(table)) for (const [english, line] of Object.entries(group)) lines.set(english, line);
+  for (const table of Object.values(book)) for (const group of Object.values(table)) for (const [english, line] of Object.entries(group)) lines.set(english, bound(line, lang));
   return lines;
 }
 
 /** Every translated line of each language, by its English. */
-export const STORY: Readonly<Record<string, ReadonlyMap<string, string>>> = { de: index(DE_STORY), fr: index(FR_STORY), es: index(ES_STORY) };
+export const STORY: Readonly<Record<string, ReadonlyMap<string, string>>> = { de: index(DE_STORY, 'de'), fr: index(FR_STORY, 'fr'), es: index(ES_STORY, 'es') };

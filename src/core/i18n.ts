@@ -15,13 +15,16 @@ let current = 0;
 /** The language in use, as its place in LANGS (what the Language setting holds). */
 export const locale = (): number => current;
 export const localeId = (): LangId => LANGS[current].id;
-const formats = new Map<LangId, Intl.NumberFormat>();
-/** A count with its thousands parted as the language chosen parts them: 128,450. */
-export function grouped(n: number): string {
-  const id = localeId();
-  if (!formats.has(id)) formats.set(id, new Intl.NumberFormat(id));
-  return formats.get(id)!.format(n);
+const formats = new Map<string, Intl.NumberFormat>();
+/** A figure as the language chosen prints it: its thousands parted (128,450) and its decimals, `places` of them where that is said. */
+export function grouped(n: number, places?: number): string {
+  const key = `${localeId()}${places ?? ''}`;
+  if (!formats.has(key)) formats.set(key, new Intl.NumberFormat(localeId(), places === undefined ? undefined : { minimumFractionDigits: places, maximumFractionDigits: places }));
+  return formats.get(key)!.format(n);
 }
+
+/** The percent sign as the language chosen sets it after a figure: 15% in English, 15 % in the others (a space that never breaks). */
+export const percentSign = (): string => (localeId() === 'en' ? '%' : '\u00A0%');
 
 export function setLocale(i: number): void {
   current = Number.isInteger(i) && i >= 0 && i < LANGS.length ? i : 0;

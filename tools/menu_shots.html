@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<title>menus</title>
+<!-- The page tools/menu_shots.mjs drives (dev only): every menu of the game opened by itself over a still of the world, with a mid-game state and no 3D renderer. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #world { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+</style>
+<body>
+<img id="world" alt="" />
+<script>
+  // A still needs no sixty pictures a second: each of the menus' own is drawn in software here, and several pages are taken side by side.
+  { const [raf, stop] = [window.requestAnimationFrame.bind(window), window.clearTimeout.bind(window)];
+    window.requestAnimationFrame = (f) => setTimeout(() => raf(f), 90);
+    window.cancelAnimationFrame = stop; }
+</script>
+<script type="module">
+  import { startLab } from './menu_shots.page.js';
+  startLab().then((lab) => { window.lab = lab; window.labReady = true; }, (e) => { console.error(e); window.labError = String(e?.stack ?? e); });
+</script>
+</body>
+</html>
