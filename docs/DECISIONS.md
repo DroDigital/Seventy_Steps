@@ -7907,6 +7907,13 @@ Asked for: "continue with the rebalance".
 - **The test of a boss's effects lets `evade` draw nothing** (`tests/bossFx.test.ts`): a sidestep has no effect of its own, and it had passed on what the blow before left in the air, about two runs in three.
 - **The creature art job may take 100 minutes, it was 60** (`.github/workflows/creature-art.yml`): it was cut off with audits still to run. It checks everything it did.
 
+## 2026-12-25, the shell's rumble drives the motors it was meant for (asked for)
+
+- **The strong and weak motors were exchanged on a pad the desktop shell reads itself.** gamepad-node 1.5.0 passes the weak magnitude first to SDL's `rumble(low, high)`, where the strong is the low-frequency
+  motor's. `desktop/padWorker.js` hands it the two exchanged now. On a virtual SDL pad, strong 1 and weak 0.5 gave the low motor 32767 and the high 65535; they give 65535 and 32767. The browser's pads were right.
+- **A release that mends it would exchange them again**, so `tests/padWorker.test.ts` runs the worker over the installed gamepad-node with a made-up SDL under it, and fails on such a release, saying to take the
+  exchange out. A test and not a look at the version as the game runs: the lock file says which release is shipped. It never loads the real SDL, which GitHub's checks install without.
+
 ## 2026-12-25, a controller that walks the investigator on by itself (asked: "when utilizing a gamepad, the player character moves autonomously despite no input", until the game is started again)
 
 - **The cause, found and made to happen.** SDL's binding (`@kmamal/sdl`, `joystick::mapAxisValue`) reads every axis from where it was as the pad connected. A controller that connects, or comes back after its
@@ -7923,7 +7930,7 @@ Asked for: "continue with the rebalance".
 - **Two faults of the reader beside it** (`desktop/padWorker.js`). (1) A controller lost while it rumbled ended the process (the library's own timer stops the motors of a pad that has gone), which is started
   again three times at most, and each start measures the sticks anew; SDL stops the motors itself, so that timer is out. (2) An error met while the pads are read for a rumble was caught, and the library polls no more
   after one: every stick stayed as it stood. It ends the process now. That one was made to happen with an error put in, not met by itself. The three starts are counted afresh once a reader has held for a minute.
-- Seen and left: a look for controllers (`rescan`) catches its errors in the same way, with no pad then in hand; and gamepad-node hands the strong and the weak motor to SDL the wrong way round.
+- Seen and left: a look for controllers (`rescan`) catches its errors in the same way, with no pad then in hand.
 - `tests/stickRest.test.ts` and `tests/padWorkerLoss.test.ts`: twelve of the nineteen fail on the code as it was, and the rest hold that a push is not taken for a rest.
 - **The packed game's check says how a game ended that had reached its title** (`tools/smoke_packaged.mjs`), and `--hold` keeps it open past its first look for controllers, five seconds in; a title reached in two
   had it closed before. GitHub's first Windows build of this work said `SMOKE OK` nine seconds in and then ended with an error whose code was not written down. It was not met again in seven starts there, six of them
