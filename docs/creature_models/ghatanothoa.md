@@ -371,3 +371,12 @@ calls (the spec allows 150) and 704,000 triangles, shadows included. I have no g
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## Its weight and its sounds (2026-12-24)
+
+Of its 12 blows (each phase's taken apart), 5 were quicker than a body of 20 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed: `ghatan_vents`
+lands on frame 72 (was 30), `ghatan_tremor` lands on frame 72 (was 38), `ghatan_rise` lands on frame 72 (was 40).
+
+Heard: the mound: a grinding as it shifts, the suck of its foot, the crush of it coming down, its trunk's breath and its roar,
+the lids drawn over its eyes.

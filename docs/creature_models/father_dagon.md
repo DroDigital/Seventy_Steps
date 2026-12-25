@@ -378,3 +378,13 @@ low), not by ear.
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## Its weight and its sounds (2026-12-24)
+
+Of its 10 blows (each phase's taken apart), 9 were quicker than a body of 11 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed:
+`dagon_monolith` lands on frame 123 (was 43), `dagon_breach` lands on frame 113 (was 48), `dagon_wade` lands on frame 105 (was
+50).
+
+Heard: the sea he carries: water pouring off him as he rises, his wading stride, the deep breath, the arms heard coming, and wet
+hands of many tons on the ground.

@@ -320,3 +320,12 @@ held. Put right: the pieces came grey, blue-black and a strong blue, and are bro
 blue one the moon turned ultramarine; the limbs' rust flecks go with it. What the texture has in hair lines is drawn broad enough to
 be seen: the locks' spiral, dark and tan, the wrinkles round the proboscis, the rings of the limbs. Painted still: the three eyes,
 the holes in the hide.
+
+## Its weight and its sounds (2026-12-24)
+
+Of its 11 blows (each phase's taken apart), 5 were quicker than a body of 3 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed: `rhan_stomp`
+lands on frame 53 (was 40), `rhan_throne` lands on frame 53 (was 44), `rhan_proboscis` lands on frame 41 (was 34).
+
+Heard: its suckers taking hold and letting go, the proboscis that sniffs and drinks, the claws wrung, and the squat weight of it
+stamping.

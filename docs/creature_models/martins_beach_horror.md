@@ -211,3 +211,12 @@ in any clip (0.0 cm). Its parts are the head, the jaw, the fore-body, the trunk 
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## Its weight and its sounds (2026-12-24)
+
+Of its 7 blows (each phase's taken apart), 4 were quicker than a body of 5.1 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed:
+`martin_undertow_burst` lands on frame 39 (was 20), `martin_sweep` lands on frame 51 (was 34), `martin_spray` lands on frame 45
+(was 32).
+
+Heard: the hawser drawn taut under it, the swell about it as it moves, its back breaking the water, the undertow drawing back.

@@ -2,149 +2,151 @@
 
 The author's order of 2026-12-19: a large boss must carry a real sense of weight and impact. The finished bosses are reviewed for
 blows that move too quickly for their size. Each boss and each new creature gets its own sound, true to its tale and in time with
-its movements and its look. Free recorded sounds may be used, and so may the author's ElevenLabs connection. This file holds the
-review's measure, what it found, what is mended, and the plan for the rest and for the sound.
+its movements and its look. Free recorded sounds may be used, and so may the author's ElevenLabs connection.
 
-## The measure (`node tools/creatures/weight.mjs`)
+**Where it stands (2026-12-24): done** for the 28 bodies of 3 m or more that have a mass. 184 of their 293 clips of blows were
+quicker than their size allows; none is now. `tests/bossWeight.test.ts` holds them to it, and every body of that size made later.
+The author's word while it was done: "it doesn't matter if anything changes the balancing as long as it looks good, as the
+rebalance comes in a later phase anyway", and "also review the weight MD for anything that can be better and apply it".
+
+## What the review of this plan changed
+
+The plan of 2026-12-19 stood here. Read against the bodies that have come since, it had these faults, each mended below:
+
+1. **It measured the middle bone, not the mass.** A god who is half feelers was judged by his feelers, and a body whose heavy arms
+   fly while its small bones stand passed. The measure is now the share of the body's bulk each bone carries, taken from the skin.
+2. **It did not count the ground covered.** A lunge or a leap is made by the game, not by the clip, so the quickest thing a body
+   does was not in its number. It is now.
+3. **It held a blow's fastest moment and nothing of its falls.** Rule 1 had no measure. Each fall is now measured in g.
+4. **It let a body stop dead.** What takes time to set off takes time to stop: a charge now brakes, and a recovery is long enough
+   for the mass to come to rest, by number and not by eye.
+5. **It left out staggers and deaths**, where the greatest masses fall furthest.
+6. **It left out turning.** A 14 m body spun about as a man does.
+7. **It said a landing would be marked by hand.** Landings are found by measurement, with how hard each is, so none is forgotten
+   and a softer one is heard and felt softer.
+8. **It would have had each clip keyed anew.** Its poses were right and already approved. Now only the pace along them changes, so
+   no foot slides, nothing new touches and no hand turns another way, and a creature built again gets the same.
+9. **It made a cry or a gaze wait for the body's size.** Only what is done with the body's weight does: blows, sweeps, the stamp that
+   sends a wave and what is struck up out of the ground.
+
+## The measure (`tools/creatures/weigh.py`; the same in `tests/modelWeight.ts`)
 
 A body k times larger moves naturally at √k times the speed and takes √k times as long. This is dynamic similarity: a film of a
-miniature is slowed by the same rule, so that its waves and falls look full-sized. Each blow is measured as the game plays it: its
-clip retimed to its move's frames, the creature spawned as the game spawns it. Two figures come out of each blow:
+miniature is slowed by the same rule, so that its waves and falls look full-sized. Each blow is measured as the game plays it, with
+the ground it covers. Every bone has its share of the bulk, and three things are read:
 
-- **Delivery**: the median bone's fastest speed, from 20 frames before the blow lands to its end, divided by √(gH). This is the
-  speed of the body's mass, not of a whip's tip.
-- **Windup**: the seconds to its hit window, divided by √(H / 1.8). This is the time a man of the investigator's height would take.
-  A link that follows another is not judged by its windup, since its windup belongs to the link before.
+- **Half and quarter**: the fastest that half of the body's mass goes, and the fastest that a quarter does (its heavy limbs), from 20
+  frames before the blow lands to its end, divided by √(gH).
+- **Falls**: how hard the mass comes down, in g (1 is a body let go).
+- **Gathers**: the seconds to the blow, divided by √(H / 1.8), which is the time a man would take. A link that follows another has none.
 
-The blows of bodies up to 2.4 m set the measure: 181 blows, with an upper quartile of 1.87 for delivery and a lower quartile of
-0.36 s for windup. A body of 3 m or more that is faster than the first, or shorter than the second, is named.
+A man's measure is taken from the 247 blows of the 34 bodies up to 2.4 m. Three in four of them stay under 2.56 for the half and 2.9 for
+the quarter, and three in four are gathered for 0.36 s or longer.
 
-## What it found (2026-12-19)
+## The rules (`src/data/heft.ts` `WEIGHT`)
 
-Of the 57 blows of bodies of 3 m or more, 44 were quicker than a man's for their size, across 11 bodies. In 42 of the 57 they
-still are; Tsathoggua is mended.
+1. **Speed.** Half of the mass goes no faster than 2.4 √(gH), the limit this plan set; a quarter no faster than 3.1 √(gH). So a great body's
+   quickest blows go about as a man's quick ones do for his size, and never as his quickest.
+2. **Falls.** No mass is thrown down harder than 2.25 g, so a fall takes at most a third less time than a body let go. The test allows
+   2.9 g, for what a clip's reduced keys give back.
+3. **Gathering.** An opening blow made with the body's weight takes at least 0.36 s × √(H / 1.8): 0.85 s at 10 m, 1.7 s at 40 m.
+4. **Stopping.** Nothing is stopped harder than 3 g but by what it strikes. A lunge gets up its speed and loses it (`Travel`), and the
+   recovery holds the time the mass needs to come to rest.
+5. **Turning.** A great body comes about slower by the root of its size (`turnShare`).
+6. **Staggers and deaths** keep rule 2 (`REEL`).
+7. **A landing** is heard, felt and seen, by its height and by how hard it is.
 
-| Body | H | What is too quick |
-|---|---|---|
-| Father Dagon | 11 m | the arms' slam ×3.4, the monolith ×5.7, the breach ×5.1, the wade ×1.7: his whole mass drops about 3 m in 3 frames; every windup short (×0.60 to 0.93) |
-| Mother Hydra | 10.5 m | the clasp ×4.9, the hop ×4.7, the paws ×3.8, the depths ×4.5; windups ×0.72 to 0.88 |
-| The Colossus of the Pyramids | 14 m | the hammer ×2.9; five of six windups short (×0.68 to 0.82: 0.7 s for a 14 m body) |
-| The Dunwich Horror | 9 m | four windups short (×0.62 to 0.82: the rush in 0.5 s) |
-| The Horror at Martin's Beach | 5.1 m | the sweep ×2.5, the spray ×3.4, the undertow ×3.3 |
-| The shoggoth's great form | 6.3 m | the crush ×1.7, the maw's burst ×1.4 |
-| The Yithian (a greater creature) | 3.2 m | the clamp ×3.3, the nips ×1.7 and ×2.0 |
-| The great Flying Polyp | 5.8 m | windups short (×0.56 to 1.0) |
-| Yig | 4.5 m | the strike ×1.2, the fangs ×1.05: **kept**, since a serpent's strike is among the quickest motions in nature (a rattlesnake's accelerates at many times gravity) |
-| The Colour out of Space | 3.5 m | its flare ×1.17: **exempt**, a light with no mass |
-| Tsathoggua | 3.6 m | **mended**: the belly's flop fell in 4 frames, the slumber's fall in 5 (×1.7 and ×3.1); now 16 and 28, a body let go from that height (×0.96 and ×1.21, both under the measure) |
+What is not held, and why:
 
-## The rules the weight phase will hold
+| Who | Why |
+|---|---|
+| Yog-Sothoth, the Colour out of Space | light: they have no mass |
+| Azathoth | keeps the time of the music about him |
+| Yig's strike and fangs (`QUICK`) | a serpent's strike is among the quickest motions in nature; they are still gathered for |
+| The Shantak's wings, in the falls alone (`BEATS`) | a wing is driven down on the air, over and over, and never falls. Held to it, its skim took 5.6 s |
+| `summon` (`SHARED`) | one blow of the shared library, one length for every body |
+| Father Dagon's change of phase, Shub-Niggurath's summon (`STEADY`) | must keep their frames: paced better within them |
 
-1. **A mass falls no faster than it would be let go.** A body that drops d metres takes at least √(2d/g) seconds, less by at most a
-   third when it drives itself down. Its hit frame is kept, and the fall is begun earlier, as Tsathoggua's are.
-2. **A blow's delivery stays within 1.3 times a man's upper quartile** (about 2.4, by v / √(gH)). A serpent's strike and a whip's or
-   tentacle's tip are exempt, each named.
-3. **A windup is at least a man's lower quartile for its size**: 0.36 s × √(H / 1.8), so 0.85 s for a 10 m body. This changes a
-   move's frames, so it is the one place the weight touches the fight's numbers. The look comes first (§8). The fight is then
-   brought back by its own numbers, or in the rebalance (docs/REBALANCE.md), where a slow, heavy tell pairs with a delayed and
-   heavier landing.
-4. **Weight is also heard and seen**: a landing's shake, its dust and its sound (below), and a recovery long enough to read the
-   mass coming to rest.
-5. Once the bodies above are mended, `tests/bossWeight.test.ts` holds every model of 3 m or more to rules 1 to 3, naming its
-   exceptions.
+## How it is done
 
-## How they are heard (the plan)
+- **`src/data/heft.ts` `HEFT`** gives a blow the frames its body's mass needs, laid over the blow as it is made (`data/attacks.ts`). The
+  blow as written is not touched, so the rebalance has both. `REEL` does the same for staggers and deaths. Both are kept by
+  creature, or by a form of one (`shoggoth#boss`), so the demo's build leaves out those it does not hold.
+- **`tools/creatures/weigh.py`** finds those frames (`--need --write`) and lays the clips out on them (`--lay`). `build.py` and
+  `reclip.py` do the same to what they solve, so a creature's module goes on keying to the blow as written.
+- **To give a new great body its weight:** `export_data.mjs`, then `weigh.py --need --write`, `export_data.mjs` again, `build.py`,
+  `foley.py --write`, `hurt_bake.mjs`, and `npm run check`. The clips laid out already need `--base REV`, a revision where they are not.
 
-What is heard today: each creature's voice (its call, its alert, its hurt and its death, `data/creatureSounds.ts`); a blow's sound
-at its first frame and its tell as it begins; footfalls at its clips' contacts, deeper and louder by its heft
-(`data/creatureSteps.ts`); and the boss's music. What is not heard: the body's own motion. That means the mass landing in a slam,
-a flop or a breach; the parts moving (wings, coils, jaws, tentacles, a rattle, a throat swelling); and a great body breathing.
+## A landing
 
-- **The machinery.** A clip marks its sounds as it marks its contacts, with `snd_<name>` markers set by the creature's module where
-  its motion makes them (the wings' downstroke, the jaw shutting, the belly landing). A sound that lasts as long as a motion is a
-  loop driven by that motion (a coil's slither by its ground speed and its bones' turning; a great body's breath by its idle). The
-  data goes in `data/creatureFoley.ts`: each body's markers and loops, their recordings, level and pitch by heft, and the ground they
-  strike. `render/audio/creatureFoley.ts` plays them, placed and walled, the nearest bodies only, giving way to blows and cries as
-  the steps do. A landing's weight adds a sub-bass thump and a ground shake by heft and distance, and dust and debris where the
-  ground gives them. `tests/creatureFoley.test.ts`: every marker has its sound, and every blow that lands a mass of a 3 m body or
-  more has its impact.
-- **The sources.** Free CC0 recordings (Freesound, OpenGameArt) where one fits, as the game's 377 sound files do now. For what no
-  free recording gives, sound effects made with the author's ElevenLabs connection (a god's furred belly on stone, the coil of a
-  serpent seven metres long on sand). Each is kept in `public/audio/sfx`, treated as the rest are, and credited in
-  `public/audio/CREDITS.md` with its source and its prompt (docs/ASSETS.md gains the line).
-- **True to the tale.** Each body's sheet gets a sound list read from its story and its look. Tsathoggua is slow, wet, furred and
-  sleepy: slow breaths, a lazy croak, a heavy furred thud, the black ooze. Yig is the rattlesnake of the tale: the rattle as his
-  warning, scales hissing on stone, leathery wingbeats. Dagon carries the sea: water pouring off him and the deep thud of his
-  landings.
-- **The order.** First the machinery and the great bodies above (Dagon, Hydra, the Colossus, the Dunwich Horror, the shoggoth,
-  Martin's Beach, Tsathoggua and Yig), each mended for weight in the same pass, so its sound falls on its new timing. Then every
-  other finished boss, and after that every new model's phase, which is not done until its body is heard.
-- **Begun with the changes of phase (2026-12-19).** The author asked that every boss's change of phase have its own sounds and the
-  tale's blood (docs/PHASE_CHANGES.md). Its first part of the machinery is built: a clip's `snd_<name>` markers, `data/creatureFoley.ts`
-  (`CLIP_SOUNDS`: by creature, a recorded set, its gain and its range), `render/audio/creatureFoley.ts` (placed and walled, from the body),
-  an act's markers heard on its own frames (`render/models/modelPlayer.ts`), and `gore_<bone>` markers for its blood
-  (`render/models/modelMarks.ts`). Wilbur Whateley's change is the first heard, its five sounds made with ElevenLabs. The loops (a coil's
-  slither, a body's breath), the landing's thump and shake, and every blow's own body sounds are still to come, as above.
+`tools/creatures/foley.py` finds each frame on which a mass that was sinking is stopped at the ground, or by limbs that already stand on
+it, and marks it `land<k>_<bone>`: where, and how hard, in tenths of the speed a body of that size falls at. The game answers each
+(`src/data/landings.ts`, `src/render/landings.ts`):
 
-## The full measure (2026-12-19, after Tsathoggua's mend)
+- **the ground shakes**, by the height, by how hard, and by how near the investigator stands; the controller with it;
+- **a deep thump** under everything, lower the larger the body, and over it the body's own sound (`LAND_VOICE`: the sea's hands of
+  Dagon, the sand of the Colossus, a furred belly);
+- **a ring of dust and clods** of whatever the ground is: snow, sand, mud, spray over water, pale grit off flagstones;
+- **a front** through the grass and the mist.
 
-| Body | H (m) | Blow | Delivery (m/s) | v/√(gH) | Windup (s) | Windup for a man (s) | Too quick |
+The steps of a body of 6 m or more carry a soft thump of their own (`data/creatureSteps.ts`). What hangs in the air, a cloth with nothing in
+it, and a cone that glides on its base land nowhere, and the test names them.
+
+## How they are heard
+
+- **The machinery.** A clip marks its sounds where its motion makes them (`snd_<name>`). `tools/creatures/foley_table.py` holds them for the
+  bodies whose modules mark none, and `data/creatureFoley.ts` says what each name is, its level, its range and its pitch.
+  `render/audio/creatureFoley.ts` plays them from the body, walled and placed. What a body does of itself (its breath, its coils) gives way
+  to blows and cries.
+- **The great swing.** The air a limb of many tons shoulders aside is heard before it comes down, so a heavy blow is told by ear too.
+- **The sources.** 70 files of 31 kinds, made with the author's ElevenLabs connection where the game had no recording that fits, each with
+  its prompt in `public/audio/CREDITS.md`. The rest are recordings the game had. **No person has listened to them yet**: they
+  were judged by their waveforms, spectra and levels.
+- **True to the tale.** Each great body's sheet has its list ("Its weight and its sounds").
+- **Tests.** `tests/creatureFoley.test.ts`: every marker has its sound. `tests/bossWeight.test.ts`: every blow that brings down the mass of a
+  great body has its landing. `tests/landings.test.ts`: heavier and harder is louder, deeper and felt further.
+
+## The measure, before and after
+
+From `python3 -I tools/creatures/weigh.py --measure --base 2dc31bdd --md`. Before is the trunk as it was; the figures are each body's
+quickest blow (Yig's strike and fangs left out), and its shortest gathering.
+
+| Body | H (m) | Blows | Too quick | Half | Quarter | Falls (g) | Gathers (s) |
 |---|---|---|---|---|---|---|---|
-| colossus_pyramids | 14.0 | colossus_paw | 4.2 | 0.361 | 0.72 | 0.26 | short ×0.71 |
-| colossus_pyramids | 14.0 | colossus_grasp | 19.4 | 1.651 | 0.68 | 0.25 | short ×0.68 |
-| colossus_pyramids | 14.0 | colossus_lumber | 9.1 | 0.776 | 0.83 | 0.30 | short ×0.82 |
-| colossus_pyramids | 14.0 | colossus_hammer | 63.7 | 5.437 | 1.10 | 0.39 | fast ×2.90 |
-| colossus_pyramids | 14.0 | colossus_jaws | 8.3 | 0.706 | 0.68 | 0.25 | short ×0.68 |
-| colossus_pyramids | 14.0 | colossus_heave | 10.7 | 0.915 | 0.77 | 0.27 | short ×0.76 |
-| colour_out_of_space | 3.5 | colour_bloom | 7.2 | 1.233 | 0.70 | 0.50 |  |
-| colour_out_of_space | 3.5 | colour_flare (a link) | 12.8 | 2.185 | 0.58 | 0.42 | fast ×1.17 |
-| dunwich_horror | 9.0 | dunwich_ropes | 0.5 | 0.050 | 0.67 | 0.30 | short ×0.82 |
-| dunwich_horror | 9.0 | dunwich_tread | 3.9 | 0.416 | 0.63 | 0.28 | short ×0.78 |
-| dunwich_horror | 9.0 | dunwich_tread_2 (a link) | 9.3 | 0.990 | 0.40 | 0.18 |  |
-| dunwich_horror | 9.0 | dunwich_crash | 10.0 | 1.062 | 0.83 | 0.37 |  |
-| dunwich_horror | 9.0 | dunwich_rush | 11.3 | 1.198 | 0.50 | 0.22 | short ×0.62 |
-| dunwich_horror | 9.0 | dunwich_suck | 1.0 | 0.105 | 0.63 | 0.28 | short ×0.78 |
-| father_dagon | 11.0 | dagon_arms | 65.7 | 6.325 | 0.63 | 0.26 | fast ×3.37, short ×0.71 |
-| father_dagon | 11.0 | dagon_monolith | 110.6 | 10.648 | 0.72 | 0.29 | fast ×5.68, short ×0.80 |
-| father_dagon | 11.0 | dagon_wake | 18.4 | 1.771 | 0.53 | 0.22 | short ×0.60 |
-| father_dagon | 11.0 | dagon_wade | 32.2 | 3.104 | 0.83 | 0.34 | fast ×1.66, short ×0.93 |
-| father_dagon | 11.0 | dagon_breach | 98.9 | 9.520 | 0.80 | 0.32 | fast ×5.08, short ×0.89 |
-| flying_polyp_boss (not a boss) | 5.8 | polyp_wind | 7.0 | 0.921 | 0.37 | 0.20 | short ×0.56 |
-| flying_polyp_boss (not a boss) | 5.8 | polyp_grip | 3.8 | 0.504 | 0.65 | 0.36 | short ×1.00 |
-| flying_polyp_boss (not a boss) | 5.8 | polyp_lash | 6.6 | 0.868 | 0.62 | 0.34 | short ×0.95 |
-| flying_polyp_boss (not a boss) | 5.8 | polyp_gale_burst (a link) | 10.3 | 1.355 | 0.13 | 0.07 |  |
-| flying_polyp_boss (not a boss) | 5.8 | polyp_burst | 3.3 | 0.439 | 0.63 | 0.35 | short ×0.97 |
-| martins_beach_horror | 5.1 | martin_rope | 3.0 | 0.420 | 0.60 | 0.36 | short ×0.98 |
-| martins_beach_horror | 5.1 | martin_sweep | 33.3 | 4.688 | 0.57 | 0.34 | fast ×2.50, short ×0.93 |
-| martins_beach_horror | 5.1 | martin_undertow_burst (a link) | 44.4 | 6.255 | 0.33 | 0.20 | fast ×3.34 |
-| martins_beach_horror | 5.1 | martin_spray | 45.0 | 6.337 | 0.53 | 0.32 | fast ×3.38, short ×0.87 |
-| mother_hydra | 10.5 | hydra_clasp | 93.4 | 9.200 | 0.68 | 0.28 | fast ×4.91, short ×0.78 |
-| mother_hydra | 10.5 | hydra_hop | 89.7 | 8.838 | 0.77 | 0.32 | fast ×4.71, short ×0.88 |
-| mother_hydra | 10.5 | hydra_paws | 71.9 | 7.082 | 0.63 | 0.26 | fast ×3.78, short ×0.72 |
-| mother_hydra | 10.5 | hydra_paws_2 (a link) | 71.9 | 7.082 | 0.30 | 0.12 | fast ×3.78 |
-| mother_hydra | 10.5 | hydra_depths_burst (a link) | 85.5 | 8.422 | 0.27 | 0.11 | fast ×4.49 |
-| shoggoth_boss (not a boss) | 6.3 | shoggoth_pseudopods | 12.7 | 1.619 | 0.63 | 0.34 | short ×0.93 |
-| shoggoth_boss (not a boss) | 6.3 | shoggoth_engulf | 11.7 | 1.490 | 0.67 | 0.36 | short ×0.98 |
-| shoggoth_boss (not a boss) | 6.3 | shoggoth_crush | 24.7 | 3.147 | 0.68 | 0.37 | fast ×1.68 |
-| shoggoth_boss (not a boss) | 6.3 | shoggoth_eyes | 2.9 | 0.375 | 0.65 | 0.35 | short ×0.96 |
-| shoggoth_boss (not a boss) | 6.3 | shoggoth_maw_burst (a link) | 20.6 | 2.619 | 0.20 | 0.11 | fast ×1.40 |
-| shoggoth_boss (not a boss) | 6.3 | shoggoth_train | 7.9 | 1.011 | 0.82 | 0.44 |  |
-| tsathoggua | 3.6 | tsath_tongue | 1.9 | 0.325 | 0.55 | 0.39 |  |
-| tsathoggua | 3.6 | tsath_belly | 5.7 | 0.955 | 0.67 | 0.47 |  |
-| tsathoggua | 3.6 | tsath_slumber | 7.2 | 1.210 | 1.17 | 0.82 |  |
-| tsathoggua | 3.6 | tsath_gulp_burst (a link) | 3.2 | 0.535 | 0.27 | 0.19 |  |
-| wilbur_whateley | 3.0 | wilbur_hands | 4.7 | 0.867 | 0.58 | 0.45 |  |
-| wilbur_whateley | 3.0 | wilbur_feelers | 5.9 | 1.083 | 0.53 | 0.41 |  |
-| wilbur_whateley | 3.0 | wilbur_feelers_2 (a link) | 2.9 | 0.538 | 0.30 | 0.23 |  |
-| wilbur_whateley | 3.0 | wilbur_draw_burst (a link) | 1.9 | 0.348 | 0.13 | 0.10 |  |
-| yig | 4.5 | yig_fangs | 13.1 | 1.970 | 0.55 | 0.35 | fast ×1.05, short ×0.96 |
-| yig | 4.5 | yig_strike | 15.0 | 2.259 | 0.68 | 0.43 | fast ×1.21 |
-| yig | 4.5 | yig_coils | 9.9 | 1.495 | 0.55 | 0.35 | short ×0.96 |
-| yig | 4.5 | yig_coils_2 (a link) | 15.0 | 2.263 | 0.30 | 0.19 | fast ×1.21 |
-| yig | 4.5 | yig_coils_3 (a link) | 9.2 | 1.385 | 0.43 | 0.27 |  |
-| yig | 4.5 | yig_slither | 0.3 | 0.048 | 0.73 | 0.46 |  |
-| yithian (not a boss) | 3.2 | yith_nip | 17.5 | 3.113 | 0.37 | 0.27 | fast ×1.66, short ×0.76 |
-| yithian (not a boss) | 3.2 | yith_nip_2 (a link) | 21.4 | 3.796 | 0.27 | 0.20 | fast ×2.03 |
-| yithian (not a boss) | 3.2 | yith_clamp | 35.2 | 6.251 | 0.40 | 0.30 | fast ×3.33, short ×0.82 |
-| yithian (not a boss) | 3.2 | yith_arc | 11.4 | 2.024 | 0.60 | 0.45 | fast ×1.08 |
+| bokrug | 5.0 | 11 | 10 → 0 | 10.5 → 2.2 | 16.6 → 3.0 | 108.0 → 1.8 | 0.36 → 0.61 |
+| colossus_pyramids | 14.0 | 12 | 12 → 0 | 2.7 → 1.4 | 3.5 → 1.4 | 13.1 → 1.8 | 0.18 → 0.36 |
+| cthulhu | 40.0 | 26 | 18 → 0 | 3.9 → 1.1 | 5.4 → 1.4 | 34.4 → 1.9 | 0.14 → 0.36 |
+| dhole | 3.9 | 7 | 7 → 0 | 3.5 → 1.3 | 5.8 → 1.6 | 49.0 → 2.8 | 0.23 → 0.44 |
+| dunwich_horror | 9.0 | 9 | 6 → 0 | 4.1 → 1.7 | 4.1 → 1.7 | 14.5 → 2.1 | 0.22 → 0.36 |
+| father_dagon | 11.0 | 10 | 9 → 0 | 11.0 → 2.0 | 12.4 → 2.4 | 119.8 → 2.2 | 0.22 → 0.46 |
+| flying_polyp_boss | 5.8 | 10 | 5 → 0 | 1.2 → 0.6 | 2.0 → 1.1 | 0.0 → 0.0 | 0.20 → 0.36 |
+| ghatanothoa | 20.0 | 12 | 5 → 0 | 1.1 → 0.9 | 1.4 → 1.1 | 2.6 → 1.5 | 0.15 → 0.36 |
+| great_ones | 4.2 | 11 | 8 → 0 | 3.7 → 1.9 | 4.6 → 2.4 | 29.6 → 1.9 | 0.39 → 0.48 |
+| gug | 5.7 | 6 | 5 → 0 | 2.5 → 1.0 | 4.4 → 1.7 | 17.0 → 1.8 | 0.24 → 0.36 |
+| hastur | 7.2 | 16 | 15 → 0 | 4.1 → 1.6 | 5.5 → 1.9 | 33.6 → 2.4 | 0.30 → 0.36 |
+| martins_beach_horror | 5.1 | 7 | 4 → 0 | 6.2 → 2.3 | 7.3 → 2.7 | 11.3 → 1.9 | 0.32 → 0.36 |
+| mother_hydra | 10.5 | 15 | 15 → 0 | 8.4 → 1.7 | 12.8 → 2.9 | 212.7 → 2.2 | 0.26 → 0.48 |
+| nug | 5.8 | 8 | 6 → 0 | 6.7 → 1.9 | 7.8 → 2.0 | 9.2 → 1.7 | 0.28 → 0.36 |
+| nyarlathotep_eldritch | 4.2 | 7 | 3 → 0 | 2.8 → 0.9 | 6.4 → 1.9 | 16.9 → 1.8 | 0.39 → 0.39 |
+| other_gods | 5.4 | 8 | 4 → 0 | 3.7 → 1.8 | 4.2 → 2.1 | 13.0 → 1.6 | 0.33 → 0.43 |
+| rhan_tegoth | 3.0 | 11 | 5 → 0 | 4.8 → 2.2 | 5.1 → 2.4 | 14.2 → 1.9 | 0.41 → 0.41 |
+| shantak | 3.2 | 9 | 9 → 0 | 7.3 → 2.0 | 9.2 → 3.0 | 30.8 → 1.6 | 0.25 → 0.55 |
+| shoggoth_boss | 6.3 | 11 | 7 → 0 | 6.3 → 2.1 | 6.3 → 2.1 | 7.5 → 1.7 | 0.30 → 0.36 |
+| shub_niggurath | 18.0 | 17 | 12 → 0 | 3.1 → 1.6 | 4.1 → 2.0 | 15.2 → 2.3 | 0.17 → 0.36 |
+| star_spawn | 4.2 | 7 | 1 → 0 | 6.8 → 0.9 | 9.4 → 1.2 | 144.7 → 2.2 | 0.37 → 0.37 |
+| tsathoggua | 3.6 | 10 | 0 → 0 | 1.0 → 1.0 | 1.2 → 1.2 | 2.2 → 1.6 | 0.39 → 0.39 |
+| umr_at_tawil | 3.6 | 13 | 5 → 0 | 1.9 → 0.8 | 4.8 → 1.8 | 0.8 → 0.8 | 0.40 → 0.40 |
+| wilbur_whateley | 3.0 | 10 | 1 → 0 | 1.0 → 0.7 | 1.4 → 0.8 | 5.2 → 2.3 | 0.41 → 0.41 |
+| yeb | 5.5 | 7 | 2 → 0 | 1.4 → 1.4 | 1.6 → 1.6 | 16.3 → 1.8 | 0.34 → 0.36 |
+| yig | 4.5 | 9 | 6 → 0 | 4.7 → 2.0 | 7.5 → 2.0 | 16.3 → 2.0 | 0.35 → 0.36 |
+| yithian | 3.2 | 7 | 2 → 0 | 0.8 → 0.7 | 1.1 → 1.0 | 0.0 → 0.0 | 0.27 → 0.36 |
+| yithian_archivist | 3.2 | 7 | 2 → 0 | 0.9 → 0.6 | 1.4 → 1.1 | 1.7 → 1.7 | 0.27 → 0.36 |
 
+## What is left
+
+- **By ear and in the hand.** The sounds, their levels against the music, and the shake with a controller are for a person to judge.
+- **The rebalance** (docs/REBALANCE.md) inherits longer windups and recoveries. What they moved is in docs/DECISIONS.md (2026-12-24, the
+  weight pass).
+- **Changes of phase are measured but not held.** Two are quicker than rule 2: Cthulhu's (7.6 g, then 4.8 g) and Father Dagon's (2.9 g). Four arrivals are
+  quicker still in their first frames, while the body is out of sight.
+- **The bodies under 3 m** keep their own times. A man's speed is right for them.

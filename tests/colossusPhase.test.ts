@@ -129,7 +129,7 @@ describe('the weight of the Colossus', () => {
     const clip = god.clips.get('colossus_hammer')!;
     const impact = clip.markers.hit0[0];
     const y = positions(clip.name, anchor).map((p) => p.y);
-    expect(y[impact - 12]).toBeGreaterThan(2.5);
+    expect(y[impact - 12]).toBeGreaterThan(2.2); // (2.5 before its weight, 2026-12-24: it is let down from as high, over longer)
     expect(Math.abs(y[impact])).toBeLessThan(.04);
     expect(y[impact - 3] - y[impact]).toBeGreaterThan(y[impact - 12] - y[impact - 9]);
     for (let f = impact - 14; f < impact; f++) expect(y[f] - y[f + 1]).toBeLessThan(.6);

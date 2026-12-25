@@ -15,6 +15,7 @@ import { isAbsent, type Game } from '../systems/components';
 import { targetOf } from '../systems/specials';
 import { blowOrigin } from '../systems/strikes';
 import { creatureOf } from '../systems/creatures';
+import { covered } from '../systems/travel';
 import { aoeLook } from './aoeLook';
 import { petrifies } from './stoneGaze';
 import { attackLook, beamLook } from './attackLook';
@@ -55,7 +56,7 @@ export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Tel
     if (h && frame < h.window[1]) {
       const fill = frame / h.window[0];
       const mo = def.motion;
-      if (mo && mo.dir === 'facing') decals.lane(p.x, p.y, p.z, yaw, mo.distance + h.reach + h.radius, h.radius + 0.3, fill, DANGER);
+      if (mo && mo.dir === 'facing') decals.lane(p.x, p.y, p.z, yaw, mo.distance * (1 - covered((frame - mo.window[0]) / (mo.window[1] - mo.window[0]), mo.ease)) + h.reach + h.radius, h.radius + 0.3, fill, DANGER); // (what is left of its way)
       else if (h.reach < 0.05) decals.disc(p.x, p.y, p.z, h.radius + 0.4, fill, DANGER);
       else if (Math.abs(h.arc[0] - h.arc[1]) < 1) {
         const a = yaw - (h.arc[0] * Math.PI) / 180;

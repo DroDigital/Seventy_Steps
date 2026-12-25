@@ -124,7 +124,8 @@ export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} 
   flying_polyp: 0.22, // smoked charcoal-violet half-polypous flesh & pale suction rims: keeps bruised indigo under moonlight without washing bright blue (2026-12-17, Phase 14b)
   colossus_pyramids: 0.25, // weathered desert sandstone and filthy yellow-tan Sphinx hair: keeps warm tomb ochre under moonlight (2026-12-17, Phase 14b)
   serpent_man: 0.14, // old olive scales and a pale belly: stays olive by moon rather than washing lavender-grey (2026-12-18, Phase 15a; 0.24 until the same day: still greyed by moon)
-  serpent_man_eldritch: 0.22, // the green-charcoal coil and its dull pale throat: stays green by moon, as its frames are (2026-12-18, Phase 15a)
+  deep_one_eldritch: 0.2, // "their predominant colour was a greyish-green ... though they had white bellies": stays so by moon rather than going slate and lavender (2026-12-24)
+  serpent_man_eldritch: 0.14, // the standing body's own scales and share, so that the two are one kind by any moon (2026-12-24)
   beast_in_the_cave: 0.2, // snow-white skin and colder white hair: stays a dead white by moon rather than glowing blue (2026-12-18, Phase 15b)
   child_of_yig: 0.24, // tan and brown blotched scales, the pale belly: stays a warm snake brown by moon rather than grey-purple (2026-12-18, Phase 15b)
   ghast: 0.2, // pale dead-grey hide on dark hooves: stays a dead grey by moon rather than glowing blue-white (2026-12-21, Phase 16a)
@@ -223,6 +224,8 @@ export const MODEL_EYES: Readonly<Record<string, readonly [r: number, g: number,
     colossus_pyramids: null, // deep-set archaic subterranean Sphinx eyes with zero glow and zero halo ring ("Under the Pyramids"; 2026-12-17, Phase 14b)
     star_spawn: null, // octopus eyes, amber with a black bar: the tale gives them no light ("At the Mountains of Madness"; 2026-12-22, Phase 17a)
     ghatanothoa: null, // "octopus-eyed": three, dull yellow with a black bar; the tale gives them no light ("Out of the Aeons"; 2026-12-22, Phase 17b)
+    'deep_one#eldritch': [0.76, 0.88, 0.64], // "prodigious bulging eyes that never closed" ("The Shadow over Innsmouth"): the tale gives them no colour, so the pale catch of a fish's eye, not its frames' green (2026-12-24)
+    'serpent_man#eldritch': [1.0, 0.58, 0.12], // the amber its model's eyes are painted: the tale gives no colour, and its frames had no light in them (2026-12-24)
     cthulhu: null, // six, small and amber with a black bar; "shining eyes" are a swamp legend's, and where he is seen no light is told of ("The Call of Cthulhu"; 2026-12-23, Phase 17c)
   }),
 };

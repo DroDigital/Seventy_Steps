@@ -9,7 +9,7 @@ in its box. The two forms come from the game (`canonLooks: false`).
 | The tale says | The sprite says | The model does |
 |---|---|---|
 | Serpent-men | Thin upright figure, long muzzle in profile, short dark wrap, splayed feet. Frames 492, 509, 503, 509m, 499, 500. | Old olive scales, pale belly, black claws. Lift the chin before a cast. The arms counterbalance a head-first strike. |
-| No second body described | Heavy charcoal coil, flared hood, tail tip up on its left. Frames 515, 528, 524, 528m, 520, 521. | Separate `serpent_man_eldritch` asset. The pale throat expands as the hood opens. The coil feeds out under the neck. |
+| No second body described | (Not followed: the author, 2026-12-24, "don't take inspo from the 2d sprites", "only from the tale".) | Separate `serpent_man_eldritch` asset: a man to the waist, one great serpent's tail below it ("Its eldritch form", below). |
 
 ## Body and motion
 
@@ -83,20 +83,13 @@ strike's mouth, muzzle or brow within the hit sphere on every active frame, noth
   `throat` is on the middle link. A forked tongue on its own bone in the jaw (`serpent_man_tongue.py`) flicks out past the
   snout between breaths at rest. `MODEL_TONE_SHARE` 0.14 (0.24 at first) keeps the olive from washing grey by moon. Blows by the jaw, head and neck (`by: 'brow'` is not a
   part: the butt and the fixing stare are the head's).
-- `serpent_man_eldritch` (25 bones, 16 clips): built in code (`serpent_man_eldritch.py`), the continuous spine from the raised
-  tip on its left through a broad ground loop and a smaller loop laid on it to the reared trunk, the hood on two pairs of ribs
-  (the lower on the chest, the upper on the neck), widest beside the skull and joined behind the neck, the pale throat dull down its front. The loops lie still; the free end carries
-  the slide's wave. `MODEL_TONE_SHARE` 0.22 keeps its green by moon. Severed on the killing cut: the neck, the tail, or the jaw
-  on a cut across the face (the sheet's head or tail).
-
-Open for the author's eye: the coil's trunk stands taller over the loops than the frames'. (The hood, narrow from the front,
-and the biped's olive, grey by moon, were mended the same day.)
+- `serpent_man_eldritch`: the hooded coil built in code that day looked crude, and was made anew on 2026-12-24 (below, "Its eldritch form").
 
 ### Tripo
 
 Five generations allowed; four used, all from the sheet's prompt made more exact. `a1` (task `01a286f5-ba4c-73fd-a2f7-14a0b4535c54`)
 to `a3` (`01a286f7-2539-7059-8571-826c94155c43`, `01a286fa-1a97-70cd-9bec-34bd6cd62b88`) grew a tail or fused the legs, which the
-tale and the frames do not give. **Built: `s15-serpent_man-a4-20261218`**, task `01a28700-bff9-76b3-a53d-fd879b15985e`, model
+tale and the frames do not give. (`a2` is the eldritch form's body since 2026-12-24.) **Built: `s15-serpent_man-a4-20261218`**, task `01a28700-bff9-76b3-a53d-fd879b15985e`, model
 `01a28701-a345-7d6d-ae4b-a030300b01fb` (`hd`, `v3.5-20261108`, textured), rigged as a biped (task
 `01a28703-11f0-7acb-bc07-214fc7ab338b`, model `01a28706-9e96-73d6-bd9a-22fd6bb71b30`, export `01a28709-c1f7-7c94-8f4f-96fdcfb7e21a`).
 
@@ -113,10 +106,37 @@ Negative prompt: `tail, lizard tail, reptile tail, snake tail, tail on the groun
 ## Proof sheets (`tools/creature_shots.mjs`)
 
 - [serpent_man_turn_moon.png](serpent_man_turn_moon.png), [serpent_man_strike.png](serpent_man_strike.png) (`valusia_nip`, `valusia_weave --volumes`)
-- [serpent_man_eldritch_turn_moon.png](serpent_man_eldritch_turn_moon.png), [serpent_man_eldritch_strike.png](serpent_man_eldritch_strike.png)
-  (`--variant eldritch`: `valusia_nip`, `valusia_butt --volumes`)
+- [serpent_man_eldritch_turn_moon.png](serpent_man_eldritch_turn_moon.png), [serpent_man_eldritch_turn_lantern.png](serpent_man_eldritch_turn_lantern.png),
+  [serpent_man_eldritch_strike.png](serpent_man_eldritch_strike.png) (`--variant eldritch --alone`: nip, butt, weave, weave_2, drop, fix)
 
 ## Its page, tried anew and taken back (2026-12-24)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## Its eldritch form (2026-12-24)
+
+The author: "the serpent man eldritch looks crude/bad"; then "don't take inspo from the 2d sprites", "only from the tale". The tale gives one word,
+"serpent-men", and this body takes it whole: a man to the waist, a serpent below it. A man's scaled trunk and broad shoulders, two long arms with clawed
+hands, a serpent's long neck and head with amber, slit eyes, pale plates from the throat down; under the cloth at his waist no legs but one heavy tail,
+2.9 m of it, coiled on the ground. No hood. All but the word is invented to fit.
+
+**Its body is Tripo's**: `a2` of the standing form's tries (task `01a286f7-2539-7059-8571-826c94155c43`, model `01a286f8-42f0-791a-94a9-34c112ab560b`),
+passed over in Phase 15a for the tail that grew between its legs. Nothing new was generated (the account had no credits left). The modules are
+`tools/creatures/creatures/serpent_man_eldritch*.py`:
+
+- `_body`, `_tail`: the body drawn again as one closed skin, the legs cut away under the cloth, the shut mouth cut along its line so that the jaw opens; the
+  tail Tripo made, straightened, grown long and thick, laid again from the waist.
+- `_pieces`: the cloth's hanging end as a sheet of its own on three bones, and the standing body's forked tongue.
+- `_paint`: Tripo's own texture. The breast's plates are laid on down the tail's belly and the back's small scales over the tail's great ones, so that he
+  is one animal from the head to the tail's end. A wide pale patch is let down as a whole, its lights and darks as far apart as they were: the moon and the lantern burnt the cream to a bare white, and
+  its plates were lost. His eyes are lit the amber they are painted (`MODEL_EYES`).
+- `_lie`: the tail is laid on every frame along the ground from wherever his hips are, on 18 bones: coiled at rest, let out behind him as he goes, its bends
+  running back as fast as he goes on, so that each stays where it lies.
+- `_poses`, `_clips`, `_blows`, `_acts`, `_fall`: every clip. The blows are the standing body's moves on their frames, struck from the coil with the arms and
+  the whole body: the nip darts out with the arms thrown back; the butt rears with both hands up and comes down on the brow and the palms; the weave sweeps
+  across with the arm raking and snaps back; the fixing stare holds a palm out at the prey. Each hand faces its work (`tools/creatures/hands_facing.py`).
+
+Triangles 9,404 / 4,404 / 2,104, 46 bones, a 512 px page, 16 clips, `MODEL_TONE_SHARE` 0.14 as the standing body's. He stands 12 cm over his capsule
+(`over`). `check.py` is clean: what strikes is inside the hit sphere on every active frame, and nothing passes through its own body but as he lies dead.
+Severed on the killing cut: the neck, an arm, a hand or the tail.

@@ -12,10 +12,16 @@ export interface ClipSound {
   set: SampleSetId;
   gain: number; // over the set's own level
   range: number; // metres it is heard to
+  pitch?: number; // its rate, in place of the set's own range: a set lent to a body of another size
+  gap?: number; // seconds between two of it, from however many bodies
+  under?: boolean; // what a body does of itself, at rest or on its way: it gives way to the blows and cries when the voices are busy
 }
 
 const near = (set: SampleSetId, gain = 1): ClipSound => ({ set, gain, range: 28 }); // a body's own sound: a man's, close
 const far = (set: SampleSetId, gain = 1): ClipSound => ({ set, gain, range: 48 }); // its change of phase: over the arena
+const under = (set: SampleSetId, gain = 1, gap = 0.6): ClipSound => ({ set, gain, range: 26, gap, under: true }); // what it does of itself, at rest and on its way
+const SWING = far('greatSwing'); // the air a great limb shoulders aside, heard coming (2026-12-24, the weight pass)
+const BREATH = under('greatBreath', 1, 2);
 
 export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSound>>>> = {
   yog_sothoth: { // (2026-12-24, Phase 20d: each globe a note of glass rubbed wet; the light swelling in one and gone; one set down, and knocked against another; the whippoorwills before the lightning; and nothing of him that is a throat's)
@@ -115,6 +121,8 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     buzz: far('buzzCry'),
   },
   flying_polyp: { // (rework 4, the Polyp Swarm's `phase` alone, flying_polyp_boss.s7m: it draws the air in, two throats tear open in black blood, their lids peel back, and the new throats take up the whistle; the standard Flying Polyp marks none)
+    gust: far('gust', 0.9),
+    swing: SWING,
     draw: far('polypDraw'),
     split: far('polypSplit'),
     tear: far('polypTear'),
@@ -123,6 +131,9 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     chorus: far('polypChorus'),
   },
   father_dagon: { // (the boss rework programme, his `phase`: the scales split along his flanks and the ichor comes, he heaves up out of the flood and the water falls from him, the sail's spines snap erect down his back, the gill covers rip open, and he gives the three measured sounds)
+    breath: BREATH,
+    stride: under('seaStride', 1, 0.5),
+    swing: SWING,
     split: far('scaleSplit'),
     gush: near('ichorGush'),
     heave: far('deepHeave'),
@@ -132,12 +143,20 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     call: far('measuredCall'),
   },
   colossus_pyramids: {
+    joint: { set: 'stoneJoint', gain: 1, range: 48, gap: 1 },
+    swing: SWING,
     sandstrain: far('sandstrain'),
     hookclack: near('hookclack'),
     pitbellow: far('pitbellow'),
     sandshed: far('sandshed'),
   },
   mother_hydra: { // (her rework, her `phase`: she sinks and the hide of her back strains, four eel necks tear out of it one after another in ichor, each lashes as it comes whole, and all four hiss as she rises to her height)
+    breath: BREATH,
+    stride: under('seaStride', 0.8, 0.5),
+    swing: SWING,
+    leap: far('seaLeap'),
+    cascade: far('waterCascade'),
+    undertow: far('martinUndertow', 0.9),
     strain: near('fleshStrain'),
     tear: far('fleshTear'),
     unfurl: far('neckLash'),
@@ -146,11 +165,16 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     snap: near('neckLash', 0.85), // ...and each pair lashes as it strikes)
   },
   nug: { // (Phase 15d, its `phase`: the mound clenches and its folds split black, then it lets the breath out; its arrival heaves as the ground erupts)
+    breath: BREATH,
+    swing: SWING,
     clench: near('fleshStrain'),
     out: far('deepHeave'),
     heave: far('deepHeave', 0.8),
   },
   yeb: { // (Phase 15d, its `phase`: the plates' inside edges fold down over the eye, and the cleft opens again; its arrival lifts it off its talons)
+    ropes: near('dunwichRopes', 0.8),
+    tar: near('spawnTar', 0.9),
+    swing: SWING,
     fold: near('chitinUnfold'),
     open: far('membraneSnap', 0.8),
     lift: near('hookclack', 0.8),
@@ -170,6 +194,8 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     titter: far('lilithTitter'),
   },
   shoggoth: { // (the boss rework programme, the Elder's `phase`: the mass drawn in and heaving, the piping cry on the break, eyes blistering up in waves, mouths torn open, and the new bulk slumping)
+    swing: SWING,
+    rush: far('shoggothRush'),
     gather: near('shoggothGather'),
     tekeli: far('shoggothTekeli'),
     erupt: far('shoggothErupt'),
@@ -206,6 +232,7 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     lamp: near('priestLamp'),
   },
   star_spawn: { // (2026-12-22, Phase 17a, no cry: its suckers letting go of the stone as it lifts its arms, its siphon's breath, soft at rest and loud as it rises or dies, and the emptied bag coming down)
+    swing: SWING,
     peel: near('slime', 0.8),
     sigh: near('gust', 0.35),
     breath: near('gust', 0.9),
@@ -297,12 +324,15 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     seethe: far('cthulhuSeethe'),
   },
   bokrug: { // (Phase 16d, his `phase`: the stone he has lain in straining over him and cracking across, the bellow he wakes on, and the great fin going up web after web)
+    breath: BREATH,
+    swing: SWING,
     strain: near('bokrugStrain'),
     crack: far('bokrugCrack'),
     bellow: far('bokrugBellow'),
     fin: near('bokrugFin'),
   },
   great_ones: { // (Phase 16d, its `phase`, "I am falling into the sky!": the wind that gathers up its gown, and the howl it is torn off the ground with)
+    swing: SWING,
     gust: near('greatGust'),
     howl: far('greatHowl'),
   },
@@ -369,5 +399,59 @@ export const CLIP_SOUNDS: Readonly<Record<string, Readonly<Record<string, ClipSo
     swing: near('umrSwing'),
     wake: far('umrWake'),
     chant: far('chant', 0.8),
+  },
+  dunwich_horror: { // (2026-12-24, the weight pass: "a kind o' mushy saound, like a elephant puffin' an' treadin'", "all made o' squirmin' ropes", "a sort of muffled swishing or lapping sound")
+    breath: BREATH,
+    feet: { set: 'dunwichFeet', gain: 1, range: 48, gap: 0.45 },
+    ropes: near('dunwichRopes'),
+    lap: far('dunwichLap'),
+    swing: SWING,
+  },
+  martins_beach_horror: { // (the hawser drawn taut under it, the swell and the undertow, and its back breaking the water)
+    swell: under('seaStride', 0.9, 1),
+    hawser: near('martinHawser'),
+    breach: far('martinBreach'),
+    undertow: far('martinUndertow'),
+    swing: SWING,
+  },
+  tsathoggua: { // (squat, furred, pot-bellied and half asleep; and his formless spawn, thick as tar, out of its basin)
+    breath: BREATH,
+    shift: under('toadShift', 1, 0.8),
+    croak: { set: 'croak', gain: 1, range: 48, pitch: 0.42 },
+    tar: far('spawnTar'),
+  },
+  yig: { // ("the father of serpents": his coils over the dry ground, drawn tight, let go; and the rattle)
+    slither: { ...under('yigSlither'), range: 34 },
+    coil: near('yigCoil'),
+    strike: far('yigStrike'),
+    rattle: far('rattle', 0.9),
+  },
+  dhole: { // ("the rustling they make amongst mountains of bones and the slimy touch they have")
+    drag: under('dholeDrag'),
+    bore: far('dholeBore'),
+    maw: near('dholeMaw'),
+    swing: SWING,
+  },
+  gug: { // ("gugs have no voice": its breath, its talons, the jaws that meet from side to side, the stone it pulls up)
+    breath: BREATH,
+    claws: near('gugClaws'),
+    jaws: near('gugJaws'),
+    wrench: far('stoneWrench'),
+    swing: SWING,
+  },
+  shantak: { // (the wings of a thing larger than an elephant, and its titter, a scratching of ground glass)
+    wing: { set: 'shantakWing', gain: 1, range: 40, gap: 0.12 },
+    glass: { set: 'shantakGlass', gain: 1, range: 40, gap: 1.2 },
+    swing: SWING,
+  },
+  yithian_archivist: { // (the one of them that helps: the same claws and the same base)
+    claws: { set: 'yithClaws', gain: 0.9, range: 24, gap: 0.3 },
+    glide: under('yithGlide', 1, 0.5),
+    swing: SWING,
+  },
+  yithian: { // (its speech is "the clicking or scraping of their enormous claws"; it goes by "expansion and contraction of a viscous layer" at the cone's base)
+    claws: { set: 'yithClaws', gain: 1, range: 26, gap: 0.3 },
+    glide: under('yithGlide', 1, 0.5),
+    swing: SWING,
   },
 };

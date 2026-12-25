@@ -7322,6 +7322,34 @@ The remodelled Yithian and Dunwich Horror, and the other branch's repainting wit
   the mind, with 54% less of the body (`tests/foeAfar.test.ts`).
 - `CLAUDE.md` is this branch's short one. `main`'s long map, tools and assets, and all it had added to them, are in `docs/MAP.md`, `docs/TOOLS.md` and `docs/ASSETS.md`.
 
+### The weight pass: the great bodies given their weight, and their sounds (2026-12-24)
+
+Asked for: "continue with the next phase that comes after the enemy 3D remodelling"; "also review the weight MD for anything that can be
+better and apply it"; "it doesn't matter if anything changes the balancing as long as it looks good, as the rebalance comes in a later
+phase anyway". The rules, the measure and what the review changed are in docs/BOSS_WEIGHT.md.
+
+- **The pace is changed and the poses are not.** Each clip goes along its own path at another pace, so nothing new touches, no planted
+  foot slides and no hand turns otherwise. The alternative, keying some 180 clips anew, would have put approved pictures at risk.
+- **The blows as written stay as they are**; `src/data/heft.ts` lays the frames over them. The rebalance can read or change either.
+- **Mass is read off the skin**, by the volume it closes, and a sheet of skin by its area and a hide's thickness. The old measure took the
+  middle bone (`tools/creatures/weight.mjs`, retired).
+- **Not held**: bodies of light, Azathoth (he keeps the music's time), Yig's strike and fangs, the shared `summon`, and the Shantak's wings,
+  which beat and do not fall. Changes of phase keep their length.
+- **What waits is what is done with the weight**: blows, sweeps, the stamp that sends a wave, what is struck up from the ground. A cry, a
+  gaze, a spit or a drawing-in keeps its time.
+- **A landing is found, not written**, and one of a body that sinks into limbs already on the ground counts at 0.6 of a fall. What dies into
+  the ground has none.
+- **70 sounds of 31 kinds were made** with the author's ElevenLabs connection. No person has heard them: they were judged by their waveforms,
+  spectra and levels.
+- **The Colossus has no breath**: stone and sand speak for it. Hastur, ’Umr at-Tawil, the Polyp and the Yithians land nowhere.
+- **Merged with `main`'s** (2026-12-24): both had made a body gather and settle over its way, by one formula; `systems/travel.ts` is kept and
+  a great body's shares are its `ease`. A body coming down in a horror's flood or a court's pool throws spray, by `render/wading.ts` `waterOver`.
+- **For the rebalance**, what this moved (tests loosened, each with its date):
+  - 176 of the great bodies' 269 blows are longer, the middle one of those by 25%. Dagon's arms take 232 frames (84), Hydra's hop 229 (100).
+  - The bot loses 0.34 of a life to the pair of sea gods from 10 m (it was over 0.35), and their recoveries are from 96 frames of 461 (120).
+  - The second foot of the Other Gods' tremor asks 0.7 more stamina than a roll and a light blow. A body that borrows Cthulhu's feelers recovers in 72 frames (34).
+  - A great body turns slower by the root of its size, so one may get behind the Colossus and Cthulhu more easily.
+
 ## 2026-12-24: The Children of Yig on the ground (asked for)
 
 - **Why they flew.** `hips` is where a body's hips are, in metres; `hips_rot` turns them, in degrees. The snakes' slither (`child_of_yig_clips.py`
@@ -7350,3 +7378,25 @@ The remodelled Yithian and Dunwich Horror, and the other branch's repainting wit
   its foot to the skull (`NECK_LIES`), and the front of the body is let down with it. The other clips are as they were.
 - **Every other model was read for a loose head**: none. The furthest any piece of a head stands off its body is 0.7% of the body's height (a strand of Rhan-Tegoth's
   fur); the snakes' stood 3 cm off a neck 2 cm thick.
+
+### Two eldritch forms: the Deep One given one, the Serpent Man's made anew (2026-12-24)
+
+- Asked for: "The deep one eldritch looks exactly the same like the normal one, and the serpent man eldritch looks crude/bad"; "i mean the new 3d models"; "don't take
+  inspo from the 2d sprites"; "only from the tale"; "you could just use the same deep one but remodel and texture it a little bit in code without tripo".
+- **Why the Deep One looked the same**: its variant changed only its sprite (`eyes`, `glow`) and named no model, so the base's was drawn for both. It has a body of its
+  own now, `deep_one_eldritch`. `tests/modelOwnAssets.test.ts` holds every modelled creature's eldritch form to a body or a page of its own. **The Dagon priest's has
+  the same fault** and is named there as waiting: the author named two, and what a third should look like is theirs to say.
+- **The Deep One** leans to the fish, so its eldritch form goes over to the tale's other half, "half ichthyic and half batrachian": the same body and texture
+  stretched bone by bone into a toad's build, squatting on all fours. Its webs are made in code, by the author's word for this body; the standing rule
+  (extra parts are Tripo's) is unchanged for others.
+- **The Serpent Man**: the hooded coil built in code is gone. The new one is a man to the waist and a serpent below it, on a body Tripo had already made for the
+  standing form and which was passed over for its tail. Nothing was generated: the account has no credits. No hood: the author asked whether it would "still be
+  looking like an ordinary cobra".
+- **What is let down, and only where it burnt**: the cream of the Serpent Man's plates and the white of the Deep One's throat went to bare white under the moon and
+  lost their form (as Nodens's arm had, above). His `MODEL_TONE_SHARE` is the standing body's, 0.14, so that the two read as one kind.
+  The Deep One's is 0.2: by moon its greyish-green went slate.
+- **Their eyes** (`MODEL_EYES`): the Deep One's glint had been measured off its 2D frames, green; the tale gives those eyes no colour, so it is the pale catch of a
+  fish's eye now. The Serpent Man's had none, and at a fight's distance his eyes were two holes: it is the amber they are painted.
+- Both keep their base's moves, frames and power; only how they are struck is keyed anew. Their hurt shapes are baked from the new bodies.
+- Both are drawn in play once merged: a second body takes its approval from its first ("Every model approved", above), and both first bodies are approved. The
+  author sees them on the pull request. Sheets: `docs/creature_models/{deep_one,serpent_man}.md`, "Its eldritch form".

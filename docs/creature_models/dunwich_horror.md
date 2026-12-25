@@ -518,3 +518,12 @@ cartoon, cute, toy, glowing`
 
 Negative: `jaws, upper jaw, lower jaw, snout, tongue, snake, worm head, elephant, eyes, face, octopus, suckers, hand, bend, curve, curl,
 coil, spiral, flat underside, tree, roots, vase, machine, hose, pipe, pedestal, base, statue, cartoon, cute, toy, glowing`
+
+## Its weight and its sounds (2026-12-24)
+
+Of its 9 blows (each phase's taken apart), 6 were quicker than a body of 9 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed: `dunwich_rush`
+lands on frame 48 (was 30), `dunwich_furrow` lands on frame 48 (was 32), `dunwich_crash` lands on frame 63 (was 50).
+
+Heard: "a kind o' mushy saound, like a elephant puffin' an' treadin'": its feet, its puffing breath, the ropes of it squirming,
+and the swishing, lapping sound of it at its feeding.

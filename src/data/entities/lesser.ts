@@ -8,7 +8,7 @@ export const LESSER = tier('lesser', [
     sprite: { silhouette: 'hunched', palette: 'sea', scale: 2.3, eyes: 2 }, model: { asset: 'deep_one', approved: true }, // the tale's body, its kin's hide, no fin (docs/creature_models/deep_one.md)
     behavior: { archetype: 'pack_hunter', attacks: ['deep_rake', 'deep_drag', 'deep_flail', 'deep_hop', 'deep_gout', 'deep_bay'] }, // its own blows (2026-12-07, Phase 9: data/foeMovesLesser.ts)
     stats: st(260, 44, 28, 3.2, 0.3, 2), weak: ['fire'], drops: { echoes: 150 }, insightOnSight: 0,
-    eldritchVariant: { sprite: { eyes: 4, glow: 'green' } },
+    eldritchVariant: { sprite: { eyes: 4, glow: 'green' }, model: { asset: 'deep_one_eldritch' } }, // the same body gone further from man, webbed and gilled (2026-12-24)
   },
   {
     id: 'innsmouth_hybrid', name: 'Innsmouth Hybrid', source: 'The Shadow over Innsmouth', regions: ['innsmouth', 'rlyeh'], canonLooks: true, voice: 'croak',
@@ -92,7 +92,7 @@ export const LESSER = tier('lesser', [
     model: { asset: 'serpent_man', approved: true }, // the lean upright serpent-man in its dark hip wrap (docs/creature_models/serpent_man.md, 2026-12-18, Phase 15a)
     behavior: { archetype: 'mind_thief', attacks: ['valusia_nip', 'valusia_butt', 'valusia_weave', 'valusia_drop', 'valusia_fix'] }, // its own blows (2026-12-18, Phase 15a: data/foeMovesLesser.ts)
     stats: st(200, 32, 26, 3.6, 0.4, 3), drops: { echoes: 120 }, insightOnSight: 0,
-    eldritchVariant: { sprite: { silhouette: 'serpent', body: [0.75, 0.25] }, model: { asset: 'serpent_man_eldritch' } }, // its own serpent body, not the redrawn man's: the hood rises 1.65 m over the coil (round 57); its model the hooded coil built in code, the same blows keyed on it (2026-12-18, Phase 15a)
+    eldritchVariant: { sprite: { silhouette: 'serpent', body: [0.75, 0.25] }, model: { asset: 'serpent_man_eldritch', over: 0.12 } }, // its own serpent body, not the redrawn man's (round 57); its model a scaled man to the waist and one great serpent's tail below, the same blows keyed on it (2026-12-24: the hooded coil of Phase 15a looked crude)
   },
   {
     id: 'kn_yan_dweller', name: "K'n-yan Dweller", source: 'The Mound', regions: ['kn_yan'], canonLooks: true,

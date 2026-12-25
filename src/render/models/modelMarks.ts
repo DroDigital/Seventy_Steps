@@ -3,7 +3,9 @@
  * "specialized sound design" and "lore-appropriate blood and gore"; docs/CREATURE_MODELS.md §8). A marker named `snd_<name>` is a sound of
  * the body's own (data/creatureFoley.ts `CLIP_SOUNDS`), handed on to the ear where its root is (render/audio/creatureFoley.ts reads the
  * feed); `gore_<bone>` is its blood (data/gore.ts) gushing from that bone, out from its middle and ahead, and spattering the ground;
- * `seep_<bone>` (2026-12-21) the same blood seeping out at that bone, a few slow drops and a small pool under it, no gush. Laid
+ * `seep_<bone>` (2026-12-21) the same blood seeping out at that bone, a few slow drops and a small pool under it, no gush.
+ * `land<k>_<bone>` (2026-12-24, the weight pass) is its weight coming down on the ground under that bone, `k` in tenths of the speed a body
+ * of its size falls at: handed on to what answers it (render/landings.ts, render/audio/creatureFoley.ts, render/rumbleFx.ts). Laid
  * by the models' views for whatever the body plays (an act, a blow, a fall), as the contacts are (modelSteps.ts). Pure: no Three.js.
  */
 
@@ -16,6 +18,7 @@ import { pointOn } from './modelPose';
 export const SOUND_MARK = 'snd_';
 export const GORE_MARK = 'gore_';
 export const SEEP_MARK = 'seep_';
+export const LAND_MARK = /^land([1-9])_(.+)$/;
 
 export interface ModelMark {
   id: Entity;
@@ -26,10 +29,24 @@ export interface ModelMark {
   n: number; // its place in the feed
 }
 
+/** A mass come down on the ground. */
+export interface ModelLanding {
+  id: Entity;
+  owner: string;
+  x: number; y: number; z: number; // where the bone it came down on is
+  hard: number; // 0.1..0.9: its speed as it was stopped, against what a body of its size falls at
+  height: number; // metres: the body's, as it is drawn
+  radius: number; // metres: how broad what came down is
+  time: number;
+  n: number;
+}
+
 const KEEP = 32; // the marks the feed holds
+const BROAD = 0.09; // of a body's height: how broad what it comes down on is, a hand, a knee or its belly
 const FRESH = 0.25; // seconds a mark may wait to be heard: older is let go (a pause, a reader not asked for a while)
 
 export const MODEL_MARKS = { last: [] as ModelMark[], serial: 0 };
+export const MODEL_LANDINGS = { last: [] as ModelLanding[], serial: 0 };
 
 /** How a bone's blood comes out, for a body `scale` times its model's size. */
 export const MARK_GORE = {
@@ -53,6 +70,15 @@ export function layMarks(model: CreatureModel, markers: readonly string[], mats:
   const root = { x: 0, y: 0, z: 0 };
   let rooted = false;
   for (const name of markers) {
+    const land = LAND_MARK.exec(name);
+    if (land) {
+      const under = model.bones.findIndex((b) => b.name === land[2]);
+      if (under < 0) continue;
+      pointOn(mats, 0, under, model.bones[under].at, at);
+      const height = model.height * body.scale;
+      MODEL_LANDINGS.last.push({ id: body.id, owner: assetOwner(model.id), x: at.x, y: at.y, z: at.z, hard: Number(land[1]) / 10, height, radius: BROAD * height, time: body.time, n: ++MODEL_LANDINGS.serial });
+      continue;
+    }
     const sound = name.startsWith(SOUND_MARK);
     const seep = name.startsWith(SEEP_MARK);
     if (!sound && !seep && !name.startsWith(GORE_MARK)) continue;
@@ -86,15 +112,21 @@ export function layMarks(model: CreatureModel, markers: readonly string[], mats:
     blood.spray(at, dir, kind, MARK_GORE.drops, MARK_GORE.speed * Math.sqrt(body.scale), body.time);
     blood.pool(at.x + dir.x * ahead, at.z + dir.z * ahead, kind, MARK_GORE.pool * body.scale, body.time);
   }
-  if (MODEL_MARKS.last.length > KEEP) MODEL_MARKS.last.splice(0, MODEL_MARKS.last.length - KEEP);
+  for (const feed of [MODEL_MARKS, MODEL_LANDINGS]) if (feed.last.length > KEEP) feed.last.splice(0, feed.last.length - KEEP);
 }
 
-/** A reader of the feed: each call gives the sound marks laid since its last, none older than `fresh` seconds before `now`. */
-export function markReader(fresh = FRESH): (now: number) => ModelMark[] {
-  let seen = MODEL_MARKS.serial;
+/** A reader of a feed: each call gives what was laid since its last, none older than `fresh` seconds before `now`. */
+function reader<T extends { n: number; time: number }>(feed: { last: T[]; serial: number }, fresh: number): (now: number) => T[] {
+  let seen = feed.serial;
   return (now) => {
-    const out = MODEL_MARKS.last.filter((m) => m.n > seen && now - m.time <= fresh);
-    seen = MODEL_MARKS.serial;
+    const out = feed.last.filter((m) => m.n > seen && now - m.time <= fresh);
+    seen = feed.serial;
     return out;
   };
 }
+
+/** The sound marks laid since it last read them. */
+export const markReader = (fresh = FRESH): ((now: number) => ModelMark[]) => reader(MODEL_MARKS, fresh);
+
+/** The masses come down since it last read them. */
+export const landReader = (fresh = FRESH): ((now: number) => ModelLanding[]) => reader(MODEL_LANDINGS, fresh);

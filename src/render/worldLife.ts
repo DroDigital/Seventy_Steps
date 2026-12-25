@@ -36,6 +36,7 @@ import { createFauna, type Fauna } from './fauna';
 import { createCandleViews } from './candleViews';
 import { createGlints } from './glints';
 import { LIGHT_NERVES } from './worldLights';
+import { createLandings } from './landings';
 import { createLightning, type Lightning } from './lightning';
 import type { Particles } from './particles';
 import { createNightFx } from './nightFx';
@@ -122,6 +123,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const atmosphere = createAtmosphere({ scene, g, audio, parts }); // round 80: the sky, the mist, the air, the ground and the horizon deepened (render/atm/)
   const tracks = createCreatureTracks(scene, g); // round 83: the prints of the people and creatures that walk soft ground (the investigator's are round 80's, render/atm/steps.ts)...
   const bodyAir = createCreatureAir(g, parts.particles); // ...and a creature's cold breath and the dust of its running
+  const landings = createLandings(g, parts.particles, presence.felt); // 2026-12-24: a great body's weight coming down
   const footfalls = createBossFootfalls(g, parts.particles, presence.felt); // a colossus's stride: dust, and the ground answering
   const aura = createCreatureAura(g, parts.particles, parts.creatures.figure, parts.creatures.presence); // what the great ones give off
   const bossAuras = createBossAuras(scene, g, parts.creatures.figure, parts.creatures.painted, parts.creatures.presence);
@@ -154,7 +156,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       signals.update(camera.position, time, !outside);
       tracks.update(camera.position, time, alpha, !outside);
       bodyAir.update(camera.position, time, alpha, !outside);
-      footfalls.update(camera.position, alpha, !outside);
+      footfalls.update(camera.position, alpha, !outside, time);
       aura.update(camera.position, time, alpha);
       bossAuras.update(camera, time, alpha);
       dancers?.update(time, alpha, enclosed);
@@ -168,6 +170,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       shortcuts.update(camera, time, !g.overworld);
       glints.update(camera.position, time, !g.overworld);
       candles.update(camera.position, time, !g.overworld);
+      landings.update(camera.position, time);
       presence.update(camera, time);
       omens.update(time);
       parts.skyline.wrong(Math.min(1, Math.max(0, 1 - g.mind.sanity / 100)));

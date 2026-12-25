@@ -208,7 +208,10 @@ describe('Cthulhu on his model', () => {
       for (const k of ['', '@1', '@2']) {
         const clip = MODEL.clips.get(id + k);
         if (!clip) continue;
-        expect(high(id + k, (MOVES[id].open ?? MOVES[id].hit!.window[1]) + 8, 'mouth'), id + k).toBeLessThan(9);
+        const over = MOVES[id].open ?? MOVES[id].hit!.window[1];
+        const down = Array.from({ length: clip.frames + 1 - over }, (_, i) => high(id + k, over + i, 'mouth') < 9);
+        expect(down.indexOf(true), `${id + k}: how long till he is down`).toBeLessThanOrEqual(24); // (he comes down at his weight's pace, docs/BOSS_WEIGHT.md)
+        expect(down.lastIndexOf(true) - down.indexOf(true), `${id + k}: and for how long`).toBeGreaterThanOrEqual(Math.min(24, clip.frames - over - down.indexOf(true))); // (the first claw runs on into the second)
       }
     }
   });

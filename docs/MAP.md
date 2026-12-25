@@ -359,8 +359,8 @@ New work adds its line here, not to CLAUDE.md.
   cover the standard bodies. `docs/creature_models/{yig,tsathoggua,nug,yeb}.md` cover the horrors.
 - 2026-12-18, K’n-yan, part 1 (Phase 15a; `docs/creature_models/{serpent_man,kn_yan_dweller,ym_bhi}.md`):
   `tools/creatures/creatures/serpent_man*.py` (Tripo HD gen `a4` rigged biped, 29 bones; `_clips`, `_blows`, `_afar` the drop and the
-  fixing stare, `_fall`, `_paint`), `serpent_man_eldritch*.py` (the eldritch variant's own asset by §13, built in code: two-loop coil,
-  reared trunk, ribbed hood, 25 bones), `kn_yan_dweller*.py` (Tripo HD rigged biped, 46 bones, drape robe, `_sword` the short sword
+  fixing stare, `_fall`, `_paint`), `serpent_man_eldritch*.py` (the eldritch variant's own asset by §13, made anew on 2026-12-24:
+  a man to the waist, a serpent's tail below; its entry is that day's), `kn_yan_dweller*.py` (Tripo HD rigged biped, 46 bones, drape robe, `_sword` the short sword
   as its own part, `_thought` the pointing and the command), `ym_bhi*.py` (Tripo HD rigged biped, 29 bones); their own blows
   `valusia_*`, `tsathian_*`, `bhi_*` in `data/foeMovesLesser.ts`, their looks in `data/foeBlows.ts`, the `lozenge` and `paving` shot
   forms (`data/shotForms.ts`, `render/shotShapes*.ts`); baked hurt shapes
@@ -399,8 +399,13 @@ New work adds its line here, not to CLAUDE.md.
   `tests/hurtShapes.test.ts` every shaped body that is not a colossus met by the cane's light blow from ahead.
 - 2026-12-19, the rebalance planned (`docs/REBALANCE.md`: the soulslikes' balancing researched, the phase after the model programme,
   its personas and bands); `tests/botHelpers.ts` `lamps` (the boss bot walks to a lamp in a fight hurt only by lamplight).
-- 2026-12-19, the weight of the great bodies (`docs/BOSS_WEIGHT.md`): `tools/creatures/weight.mjs` (each blow's delivery and windup by
-  dynamic similarity, against a man's).
+- 2026-12-24, the weight of the great bodies and how they are heard (`docs/BOSS_WEIGHT.md`): `src/data/heft.ts` (the rules' numbers,
+  `HEFT` the frames each blow's mass needs, `REEL` its staggers' and deaths', `turnShare`; laid over the blows in `data/attacks.ts`),
+  `src/data/landings.ts` (what a mass coming down does: shake, thump, dust by the ground, `LAND_VOICE`), `src/render/landings.ts` (does it),
+  `render/models/modelMarks.ts` (`land<k>_<bone>` markers handed on beside the sounds), `data/creatureFoley.ts` (each body's own sounds),
+  `data/creatureSteps.ts` (the thump under a great step); `tools/creatures/weigh.py` (measures the mass and lays the clips out on their new
+  frames), `foley.py` (finds the landings, marks the sounds), `foley_table.py` (which clip sounds where); `tests/modelWeight.ts` (the measure),
+  `tests/bossWeight.test.ts`, `tests/landings.test.ts`; 70 recordings in `public/audio/sfx`.
 - 2026-12-19, the Elder Shoggoth reworked as jelly (rework 7; `docs/creature_models/shoggoth.md`, Rework):
   `tools/creatures/creatures/shoggoth_boss_pods.py` (the twelve pods dressed in one Tripo tentacle, each its own length, girth, taper,
   swellings and twist; `thickness`, a pod's girth as it comes out), `shoggoth_boss_jelly.py` (the top's spring-lag over a planted foot,
@@ -792,3 +797,7 @@ New work adds its line here, not to CLAUDE.md.
 - 2026-12-24, no clip carries a body off the ground by mistake: `tests/modelRootHeights.test.ts` (every shipped model's root against where it stands, the leaps,
   flights and risings named with why; the Children of Yig on the ground, skin and all, on every frame).
 - 2026-12-25, a body of one piece where it is one: `tests/modelWhole.test.ts` (the Children of Yig, head on neck, near and far).
+- 2026-12-24, two eldritch forms: the Deep One's `tools/creatures/creatures/deep_one_eldritch*.py` (the lean one's body remodelled: `_shape`; `_webs`, `_paint`, `_poses`,
+  `_clips`, `_blows`, `_cries`, `_fall`) and the Serpent Man's, made anew, `serpent_man_eldritch*.py` (`_body` Tripo's cut and closed, `_tail` and `_skin`, `_lie` the tail laid along the
+  ground on every frame, `_pieces` the cloth and the tongue, `_paint`, `_poses`, `_clips`, `_blows`, `_acts`, `_fall`); which way a hand faces as it works, for any biped,
+  `tools/creatures/hands_facing.py`; that no eldritch form wears its base's body unchanged: `tests/modelOwnAssets.test.ts`.

@@ -210,3 +210,12 @@ Looked at in the running game on its own summit: standing, and with the others u
 
 ![On its summit by moon](other_gods_game.png)
 ![From half its life: the others beyond the crags, in the colours it had before](other_gods_phase.png)
+
+## Its weight and its sounds (2026-12-24)
+
+Of its 8 blows (each phase's taken apart), 4 were quicker than a body of 5.4 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed:
+`othergods_fall` lands on frame 79 (was 45), `othergods_tremor` lands on frame 51 (was 38), `othergods_tremor_2` lands on frame
+41 (was 30).
+
+Heard: the slop of their dragging, a paw's slap, a stamp, the breath of the trunks, and the whole heap tumbling over.

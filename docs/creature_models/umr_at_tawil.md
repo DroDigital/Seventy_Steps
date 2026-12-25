@@ -276,3 +276,12 @@ photographed only as he comes into it: over the void he was looked at in the tes
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
+
+## Its weight and its sounds (2026-12-24)
+
+Of its 13 blows (each phase's taken apart), 5 were quicker than a body of 3.6 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed: `umr_sphere`
+lands on frame 43 (was 35).
+
+Heard: the swing of his robes and of the light he bears, a hum, a chant. There is nothing in the cloth to come down, so he lands
+nowhere.

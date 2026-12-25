@@ -317,7 +317,6 @@ def main():
         ribs, _ = formveil.block(mod, sk, blob, meta, a.grey, work, log)
     import keykit
     clips = keykit.bake(mod, sk, work, redo='clips' in redo)
-    meta['clips'] = [keykit.clip_block(blob, sk, c) for c in clips]
     meta['borrows'] = borrows(mod, [c['name'] for c in clips])
     import seams  # the test's seams first, in seconds: a fault stops the build before the self-hit pass
     path = os.path.join(HERE, 'build', 'game.json')
@@ -325,6 +324,9 @@ def main():
     if bad:
         print('\n'.join('  FAIL ' + line for line in bad), flush=True)
         raise SystemExit(f'{mod.ID}: the clips do not hold together (above; tests/creatureModels.test.ts would refuse them): nothing written')
+    import foley
+    import weigh  # a great body's blows on the frames its mass needs (weigh.py), and its sounds and landings marked on them (foley.py): what follows measures the poses, which are the same
+    meta['clips'] = [keykit.clip_block(blob, sk, c) for c in foley.marked(mod.ID, meta, blob, weigh.laid_out(mod.ID, meta, blob, clips))]
     import capcheck  # the self-hit pass foreseen by the capsules, in seconds: advisory (it never writes the record), but `--stop` heeds it
     cloth = tuple(getattr(mod, 'CLOTH', ()))
     _, deep = capcheck.check(mod, sk, capsules(mod, sk, clay), lods[0], [(c['name'], c['rot'], c['pos']) for c in clips], cloth, log=log)

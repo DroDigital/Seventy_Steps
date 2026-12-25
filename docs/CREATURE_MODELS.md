@@ -4,7 +4,7 @@ A programme, begun 2026-11-29: every adversary becomes a 3D model, the seven all
 Brief (the author's words, unchanged), then what each phase adds under it: the formats, the measures, the treatments
 table, each creature's sheet, the proof. The pipeline is `tools/creatures/`; the game's side is `src/render/models/`.
 When the programme is done, the effects rework follows it (docs/FX_FIDELITY.md, the author's brief of 2026-12-20), after the
-weight pass (docs/BOSS_WEIGHT.md), and then the rebalance (docs/REBALANCE.md, the author's brief of 2026-12-19); until then a
+weight pass (docs/BOSS_WEIGHT.md, done 2026-12-24), and then the rebalance (docs/REBALANCE.md, the author's brief of 2026-12-19); until then a
 model's fight is held to today's bands, by the §8 rule.
 
 Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-paper-phase-1) ·
@@ -305,6 +305,9 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   book in his nipper, a pen, and the machine with its round mirror. They are cut from Tripo pieces made for other creatures,
   for the account’s credits had run out. His seven blows are in `src/data/allyMoves.ts`, and what his mirror throws has a shape
   of its own. Seen by moon and by lantern in the running game.
+- **The weight pass is done** (2026-12-24, [docs/BOSS_WEIGHT.md](BOSS_WEIGHT.md)): the 28 bodies of 3 m or more with a mass in them
+  gather, fall, travel, stop and turn by their size; each place their weight comes down is found, felt, heard and seen; and each sounds
+  its own movements. Every such body made later is held to it (`tests/bossWeight.test.ts`), and its sheet says how it is heard.
 - **[Phase 17 is on paper](CREATURE_REVIEWS.md#phase-17-decisions)** (2026-12-21). Mu and R’lyeh follow the Dreamlands in the
   order of play, reviewed beside Phase 16 on a branch of their own. Three sheets cover the star-spawn, Ghatanothoa and
   Cthulhu, each read from pictures by thirty artists or more, and Cthulhu’s from Lovecraft’s own two drawings as well. The
@@ -344,7 +347,7 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   on the author's review of the bodies. 15c–15d wait.
 - **Phase 15a is built** (2026-12-18): K’n-yan, part 1, standard budget (5,000 / 2,500 / 1,150 triangles, 256 px page) each:
   `serpent_man` (Tripo HD `a4` rigged biped, 32 bones, 16 clips, `MODEL_TONE_SHARE` 0.14) and its eldritch variant's own asset
-  `serpent_man_eldritch` (built in code: two-loop coil, reared trunk, ribbed hood, 25 bones, 16 clips, `MODEL_TONE_SHARE` 0.22),
+  `serpent_man_eldritch` (then a hooded coil built in code; made anew on 2026-12-24, 46 bones, 16 clips),
   one moveset `valusia_*` keyed on both; `kn_yan_dweller` (Tripo HD rigged biped, 46 bones, 17 clips, drape robe, the short sword
   its own part, `tsathian_*` with the fade a link); `ym_bhi` (Tripo HD rigged biped, 29 bones, 16 clips, `bhi_*`). `check.py`
   clean for all four; sheets `docs/creature_models/{serpent_man,kn_yan_dweller,ym_bhi}.md`.

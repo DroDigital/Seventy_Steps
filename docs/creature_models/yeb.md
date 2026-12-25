@@ -151,3 +151,11 @@ Its stiffness only in small pictures (the clips' frames at 512 px), never in the
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
+
+## Its weight and its sounds (2026-12-24)
+
+Of its 7 blows (each phase's taken apart), 2 were quicker than a body of 5.5 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed: `yeb_flames`
+lands on frame 45 (was 40), `yeb_tendrils` lands on frame 38 (was 36).
+
+Heard: chitin folding and opening, the ropes drawn out, the tar gathered before it is spat.
