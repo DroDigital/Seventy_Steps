@@ -6,6 +6,7 @@ import { NPCS } from '../src/data/npcs';
 import { REGIONS } from '../src/data/regions';
 import { explore } from '../src/systems/exploration';
 import { createWorldGame } from '../src/systems/game';
+import { reach } from '../src/ui/mapIcons';
 import { DETAIL, gatherMarks, markAt, type Mark } from '../src/ui/mapMarks';
 import type { MapView } from '../src/ui/mapView';
 import { mapPlaces, realmOf } from '../src/world/mapData';
@@ -97,6 +98,14 @@ describe('what the map marks (round 60)', () => {
     expect(done.state.slain).toBe(true);
     expect(done.title).toMatch(/slain/i);
     expect(first).toBeDefined();
+  });
+
+  it('keeps a mark until it is wholly off the chart, however large it is drawn', () => {
+    const { g, first, realm } = scene();
+    for (const unit of [10, 20, 37.5, 75]) { // the interface at its own size, on a window twice as tall, at the largest setting, and that on a dense screen
+      const off = (by: number): boolean => gatherMarks(g, { cx: first.x, cz: first.z - (360 + by) / 2, scale: 2, w: 1280, h: 720 }, realm, true, unit, unit / 10).marks.some((m) => m.place?.id === first.id);
+      expect([off(0), off(reach('sign', unit) - 1), off(unit * 3)], `a mark of ${unit} pixels`).toEqual([true, true, false]);
+    }
   });
 
   it('picks the mark under a point within its reach, the one drawn on top winning where two lie close', () => {

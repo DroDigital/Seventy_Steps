@@ -16,12 +16,12 @@ export const SLIDE = 7;
 
 const hashOf = (s: string): number => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 7);
 
-/** The pixels a mark named `id` is off by, in the slide beginning `bucket` (time divided by SLIDE): up to 7 at the most of madness. */
-export function slip(id: string, sanity: number, bucket: number): { dx: number; dy: number } {
+/** The canvas pixels a mark named `id` is off by, in the slide beginning `bucket` (time divided by SLIDE): up to 7 of the page's at the most of madness; `px`: how many of the canvas's go to one of those. */
+export function slip(id: string, sanity: number, bucket: number, px = 1): { dx: number; dy: number } {
   const m = madness(sanity);
   if (m <= 0) return { dx: 0, dy: 0 };
   const h = hashOf(id);
-  return { dx: (hash2(h, bucket, 1) - 0.5) * 14 * m, dy: (hash2(h, bucket, 2) - 0.5) * 14 * m };
+  return { dx: (hash2(h, bucket, 1) - 0.5) * 14 * m * px, dy: (hash2(h, bucket, 2) - 0.5) * 14 * m * px };
 }
 
 /** Where a star that is not there is drawn, in pixels from the view's centre, or null while the mind holds (one per slide, past a third of madness). */

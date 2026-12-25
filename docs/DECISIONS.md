@@ -7635,3 +7635,16 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
   sounds (the Whisperer's unfolding, Lilith's change) keeps those alone.
 - The Haunter's and the Hound's beats are new (three takes each of four, chosen by measure and not by ear); the Whisperer has his unfolding's `wingThump` and Lilith her own `lilithWingSnap`, both quieter.
 - Not tied to any motion, and left so: a creature's `call`, given now and then as it stands (`creatureVoices.ts`), and the eight who sit behind the Ancient One, who are pictures and silent.
+
+## 2026-12-25, three findings of the review of PR 480, the menus (asked: "fix all"; all real)
+
+- **The demo's motor car had no picture.** The Mounts page shows a row of every mount offered, in the demo as in the full game, and the demo shipped the wagon's view alone. The car's row was there before the
+  pictures were, so it stays and its view ships (118 KB): the car itself, its model and its sounds are still the full game's. `tools/demo/assets.ts` reads `OFFERED_MOUNT_IDS`, the list the page reads, and
+  `tests/demo/plates.test.ts` holds that every view the demo's pages ask for is shipped (the car's was the only one missing).
+- **The pointer to a marker off the map's screen was cut by the screen's edge**: its middle stood 26 pixels in, and its head reaches one and a half radii of a mark, which grow with the interface and with a dense
+  screen's fineness. The review saw it at two pixels to one; it ran to the edge on a plain window 1440 tall as well. It keeps 2.6 radii now (`EDGE`, `ui/leadMark.ts`): the same place on every screen.
+- The map's other sizes in bare pixels went with it: a mark is kept until it is two radii past the edge (it went out while part of it still showed), and by the screen's fineness a failing mind's slide, the room
+  between a mark and its name, the pointer's outline, and the squares of the chart's paper, which were half as large on a dense screen.
+- **Reduced motion did not still the menus' cursor**, which read the switch once: its motes went on round it and its trail followed the hand on the very page the switch is on. `onReducedMotion` (`ui/menuFx.ts`)
+  says when the switch is set; the cursor is drawn again and its trail stops or starts. Begun with the switch on, the trail had also lain unmoved in the window's top left corner: it is not shown then.
+- Left as they were, and older than the menus' round: the HUD's own small motions (`hud.ts`, `hudKit.ts`, `vitalsCss.ts`, `inkTitle.ts`) ask the system's wish and not the game's switch.

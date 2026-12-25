@@ -827,3 +827,4 @@ New work adds its line here, not to CLAUDE.md.
 - 2026-12-25, a wing heard on the stroke that is seen: `tools/creatures/wingbeats.py` (finds each stroke down of a winged creature's clips, the great ones' apart; `foley.py` lays them as
   `snd_flap`), `data/creatureFoley.ts` (`CLIP_SOUNDS`: a set may be a creature's own), `render/models/modelPlayer.ts` (the markers of a flight, a standing loop, a turn, a stoop and a flinch heard),
   `render/models/modelMarks.ts` (`rest`: a mark of the standing loop); `tests/wingbeats.test.ts`, `tests/restSounds.test.ts`.
+- 2026-12-25, Reduced motion heard by what moves already: `ui/menuFx.ts` `onReducedMotion` (the menus' cursor, `ui/cursor.ts`; `tests/menuCursor.test.ts`). The demo's menu views: `tests/demo/plates.test.ts`.

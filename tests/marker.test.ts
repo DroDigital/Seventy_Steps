@@ -8,7 +8,7 @@ import { MARKER } from '../src/data/tuning';
 import { createWorldGame } from '../src/systems/game';
 import { addMarker, clearMarkers, markable, markerDistance, markerSystem, markersHere, removeMarker } from '../src/systems/marker';
 import { applySave, parseSave, snapshot } from '../src/systems/save';
-import { beaconPlace } from '../src/ui/leadMark';
+import { beaconPlace, drawBeacon } from '../src/ui/leadMark';
 import { gatherMarks, markAt } from '../src/ui/mapMarks';
 import { PIN_TIP, reach } from '../src/ui/mapIcons';
 import { screenX, screenY, worldX, worldZ, type MapView } from '../src/ui/mapView';
@@ -152,6 +152,29 @@ describe('the pointer to it (round 60)', () => {
     expect(lead.angle).toBeCloseTo(plain.angle, 5); // still the way to the place
     const round = beaconPlace(view, { x: -300, z: 0 }, 'round', 0, 16)!;
     expect(Math.hypot(round.x - 100, round.y - 100)).toBeCloseTo(77, 5); // the rim was 93; sixteen pixels further in
+  });
+
+  it('is whole on the full map at every size of the interface and on every screen', () => {
+    const g = createWorldGame();
+    const here = pos(g);
+    const realm = hubRealm(g);
+    for (const ui of [1, 1.5, 2, 2.5, 3.75]) for (const px of [1, 1.5, 2]) { // a window from 720 to 1800 tall and the player's largest setting; a plain screen and a dense one
+      const [w, h, unit] = [1920 * px, 1080 * px, 10 * ui * px];
+      for (const [x, y] of [[w + 900, h / 2], [-900, h / 2], [w / 2, h + 900], [w / 2, -900], [w + 900, h + 500]] as const) {
+        const view: MapView = { cx: 0, cz: 0, scale: 40, w, h, px };
+        view.cx = here.x + (x - w / 2) / view.scale; // so that the investigator's own ground falls at (x, y)
+        view.cz = here.z + (y - h / 2) / view.scale;
+        const drawn: number[][] = [];
+        let [ox, oy, a, half] = [0, 0, 0, 0];
+        const at = (lx: number, ly: number): void => void drawn.push([ox + lx * Math.cos(a) - ly * Math.sin(a), oy + lx * Math.sin(a) + ly * Math.cos(a)]);
+        const known = { translate: (tx: number, ty: number) => void ([ox, oy] = [tx, ty]), rotate: (by: number) => void (a = by), moveTo: at, lineTo: at };
+        const ctx = new Proxy({}, { get: (_t, k) => known[k as keyof typeof known] ?? (() => undefined), set: (_t, k, v) => (k === 'lineWidth' && (half = (v as number) / 2), true) }) as unknown as CanvasRenderingContext2D;
+        drawBeacon(ctx, view, here, realm, 'screen', unit, 'marker', 0, true);
+        expect(drawn.length).toBeGreaterThan(0);
+        const spare = Math.min(...drawn.flatMap(([dx, dy]) => [dx!, dy!, w - dx!, h - dy!])) - half;
+        expect(spare, `interface ×${ui}, ${px} pixels to one, off at ${x}, ${y}`).toBeGreaterThan(0);
+      }
+    }
   });
 
   it("turns with the camera as the minimap's picture does: what lay up lies to the right after a quarter turn", () => {
