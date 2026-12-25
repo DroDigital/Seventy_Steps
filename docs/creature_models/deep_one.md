@@ -206,3 +206,39 @@ least of it (filmed grey, they read dead rather than comic).
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down. In the game it lost highlights or detail by it, as did those the
 author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), and this page was put back as it was.
+
+## Its eldritch form (2026-12-24)
+
+The author: "The deep one eldritch looks exactly the same like the normal one". It did: the variant named no model of its own, so the lean one was drawn
+for both. Then: "don't take inspo from the 2d sprites", "only from the tale", and "you could just use the same deep one but remodel and texture it a little
+bit in code without tripo". So it is the lean one's body, rig, weights and texture (nothing new was generated), remodelled in code; its asset is
+`deep_one_eldritch`.
+
+The lean one leans to the fish; the tale calls them "half ichthyic and half batrachian", "blasphemous fish-frogs", and this one goes the rest of the way
+over to the frog. "Them things never died excep' they was kilt violent": it is one that has gone on growing.
+
+| the tale says | this body has |
+|---|---|
+| "half batrachian"; "fish-frogs" | the trunk swollen and broad on a frog's haunches, the head as broad as the shoulders, a pouch at the throat |
+| "sometimes on two legs and sometimes on four" | it squats on all four, goes by a toad's hops, and rears on its haunches to strike |
+| "prodigious bulging eyes that never closed" | each ball half as big again and stood out of the head, a fish's wide pupil in a pale ring, catching a pale light (`MODEL_EYES`: the green of its 2D frames is not the tale's) |
+| "palpitating gills" | the red frills stood out at the neck, moving at rest |
+| "their long paws were webbed" | long wide paws, with webs of real skin between the fingers and the toes |
+| "the ridges of their backs were scaly" | the back's scales raised into one keel, pale edges over dark |
+| "greyish-green, though they had white bellies"; "shiny and slippery" | gone dark and mottled as a toad's; the hanging belly and the pouch white; Tripo's lights kept |
+
+**How**: `tools/creatures/creatures/deep_one_eldritch*.py`. Each bone is given a stretch of its own along it and about it and carries its children out by it,
+and every point of the skin goes as the bones that hold it go (`_shape`); then the belly, the pouch, the eyes, the gills and the keel are swollen where they
+stand. The webs are the one new surface (`_webs`). Triangles 8,359 / 3,959 / 1,860, 32 bones, a 512 px page, 17 clips.
+
+**Its blows** are the lean one's moves on the same frames, each keyed anew from the squat (`_blows`, `_cries`): the rake leans on one paw and sweeps the
+other; the drag rears with both paws wide and claps them on the prey; the flail beats both down and it falls after them; the hop is a toad's leap; before
+the gout and the bay the pouch swells. It dies on its back, the white belly up. The staging is invented to fit.
+
+`check.py` is clean: what strikes is within the hit sphere on every active frame (at the worst 12 cm outside it, on the flail's second half; 15 allowed).
+
+![the lean one (above) and the eldritch (below) by the arena's moon](deep_one_eldritch_turn_moon.png)
+
+![by the investigator's lantern](deep_one_eldritch_turn_lantern.png)
+
+![at the frames they strike on: rake, drag, flail, hop](deep_one_eldritch_strike.png)

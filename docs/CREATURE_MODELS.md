@@ -344,7 +344,7 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   on the author's review of the bodies. 15c–15d wait.
 - **Phase 15a is built** (2026-12-18): K’n-yan, part 1, standard budget (5,000 / 2,500 / 1,150 triangles, 256 px page) each:
   `serpent_man` (Tripo HD `a4` rigged biped, 32 bones, 16 clips, `MODEL_TONE_SHARE` 0.14) and its eldritch variant's own asset
-  `serpent_man_eldritch` (built in code: two-loop coil, reared trunk, ribbed hood, 25 bones, 16 clips, `MODEL_TONE_SHARE` 0.22),
+  `serpent_man_eldritch` (then a hooded coil built in code; made anew on 2026-12-24, 46 bones, 16 clips),
   one moveset `valusia_*` keyed on both; `kn_yan_dweller` (Tripo HD rigged biped, 46 bones, 17 clips, drape robe, the short sword
   its own part, `tsathian_*` with the fade a link); `ym_bhi` (Tripo HD rigged biped, 29 bones, 16 clips, `bhi_*`). `check.py`
   clean for all four; sheets `docs/creature_models/{serpent_man,kn_yan_dweller,ym_bhi}.md`.
