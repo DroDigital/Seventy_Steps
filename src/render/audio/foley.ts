@@ -42,6 +42,7 @@ import { dullness } from './cues';
 import { createStepGate, stepLength } from '../stridePhase';
 import { createStepMood, echoesOf, footFeel, footPan, settleAnew, settleGain, settleStep, stepGain, stepLevel, stepLife, stepLowpass } from './footing';
 import type { Sampler, SampleEcho, SampleLife } from './sampler';
+import { fromBody } from '../fromBody';
 
 export type Surface = 'water' | 'stone' | 'road' | 'dirt';
 
@@ -195,7 +196,7 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
         if (a.move === 'throw' && reached(HAND_FRAMES.throw.glug, a.frame, prev)) hand('glug');
         if (a.move === 'throw' && reached(HAND_FRAMES.throw.lob, a.frame, prev)) hand('lob');
       }
-      if (!player && def.hit?.unblockable && prev === null) warn(transform.get(id)!.pos); // a grab: no guard will stop it
+      if (!player && def.hit?.unblockable && prev === null && !fromBody(g, id)) warn(transform.get(id)!.pos); // a grab: no guard will stop it (a horror brought over shows it by its reach: docs/FX_FIDELITY.md)
       const tell = !player && prev === null && a.frame < 8 ? tellSound(g.ecs.c.dread.get(id)?.id, a.move) : undefined; // a bone dug out, a meep before the glibber
       if (tell) {
         const { gain, pan } = place(transform.get(id)!.pos, TELL_RANGE);

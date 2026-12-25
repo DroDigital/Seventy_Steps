@@ -2,7 +2,9 @@
 
 How a horror's blows look, sound and feel (round 51). Everything here is render side: it reads the simulation's
 events and moves and never writes to it. The blows themselves (their windows, reach, damage) are unchanged.
-The rework planned for after the enemy models, which redraws all of this from the bodies: docs/FX_FIDELITY.md.
+The rework that redraws all of this from the bodies is under way: docs/FX_FIDELITY.md. The horrors it has brought over
+(`data/fxReworked.ts`; so far Father Dagon) are drawn by `render/bodyFx.ts`, `bossPhaseFx.ts` and `keptWarnings.ts`; for them the paths below named
+`meleeFx.ts`, the arcs, discs and lanes of `telegraphs.ts` and the burst of a change of phase stand aside. Their colours and signatures are the same.
 
 ## The idea
 

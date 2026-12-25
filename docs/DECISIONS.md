@@ -7400,3 +7400,30 @@ phase anyway". The rules, the measure and what the review changed are in docs/BO
 - Both keep their base's moves, frames and power; only how they are struck is keyed anew. Their hurt shapes are baked from the new bodies.
 - Both are drawn in play once merged: a second body takes its approval from its first ("Every model approved", above), and both first bodies are approved. The
   author sees them on the pull request. Sheets: `docs/creature_models/{deep_one,serpent_man}.md`, "Its eldritch form".
+
+## 2026-12-25: The effects rework begun: the plan reviewed, the foundation, Father Dagon (docs/FX_FIDELITY.md)
+
+Asked for: "review the next phase, make it better, and then start it".
+
+- **The plan held against the game.** Its two tables kept by hand (which point strikes in each blow, which cue on which frame) are not needed:
+  the clips have both. What strikes is measured on the clip (`modelStrikers.ts`: of the part the data names, the points that go furthest and
+  pass by the hit sphere) and agrees with the sculptors' own files in all but nine of 840 blows. The nine are looked at in their batch:
+  `colour_bloom`, `colour_flare`, `jenkin_scurry`, `haunter_talon`, `haunter_plunge`, `zann_gale`, `colossus_heave`, `outsider_stumble`, `othergods_eclipse`.
+- **Two of its rules went**: a budget of particles for a blow and a test to hold it (against "no budgets", 2026-12-12), and "no texture or sprite files"
+  (against the assets rule of the same day). What an effect costs is counted by `tools/fx_shots.mjs` and said.
+- **Which warnings stay is told from the blow's own data** (`data/warnings.ts`), by the author's rule of 2026-12-21, not listed blow by blow. A pulse of dread
+  gets one it never had: a ring at the end of its reach from the first frame, closed on in the last 20.
+- **Horror by horror**: `data/fxReworked.ts` names who is brought over, so the rest are untouched until their batch; `?fx=old` shows the old drawing.
+  A body drawn as its picture (`?models=off`) has no hand to follow and keeps the old drawing.
+- **Matter is meshes, not more particles**: a sheet laid row by row behind a limb and carried on the way it was thrown (`bodyTrails.ts`), and walls,
+  crowns and foam from one instanced mesh (`fxSheets.ts`). Both are cut by an ordered dither like the rest, so nothing is sorted.
+- **What is heavy is heard and felt by the weight pass still** (`render/landings.ts`): only its splash gives way to the crown.
+- **On dry ground** a hand still sheds what he carries on him: drops, a little over half as many, no crown and no foam. The Dagon who is met on land
+  is not shown wading.
+- **A crown stands wherever a hand comes down**, not only in the blow's own frames: his breach ends on his hands, and nothing showed it.
+- **What it costs**, at the busiest moment photographed of each blow (particles, before and after): slam 190 and 87, arms 89 and 121, wake 158 and 108,
+  breach 472 and 212, tide 506 and 412, wade 249 and 66, bellow 97 and 298; the change of phase reaches 772. To that come two draws, one for all the
+  sheets behind limbs and one for all that stands. Frame time was not measured: there is no graphics card here (`?perf` on a real one will say).
+- **Judged from pictures** (`tools/fx_shots.mjs`, the arena under a flood, and dry), not in motion and not at Devil Reef.
+- **For the rebalance**: no number of the simulation moved. What changed is what is seen before a blow: no arc, disc or lane on the ground for any of his seven,
+  and a warning before the bellow where there was none.

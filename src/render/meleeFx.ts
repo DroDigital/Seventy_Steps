@@ -20,6 +20,7 @@ import { isAbsent, type Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
 import { LANDS } from './audio/impact';
 import { attackLook, isQuiet, isThemed, type AttackLook } from './attackLook';
+import { fromBody } from './fromBody';
 import { burst, ELEMENTS, flash, glow, impact, type Element } from './fxKit';
 import type { GroundFx } from './groundFx';
 import type { Particles } from './particles';
@@ -122,7 +123,7 @@ export function createMeleeFx(g: Game, fx: Particles, ground: GroundFx): MeleeFx
   }
 
   g.events.on('Hit', (e) => {
-    if (e.lingering || !foe(e.attacker) || isQuiet(g, e.attacker) || !LANDS.includes(e.outcome)) return; // (a creature that is not a horror draws its own: foeFx.ts)
+    if (e.lingering || !foe(e.attacker) || isQuiet(g, e.attacker) || fromBody(g, e.attacker) || !LANDS.includes(e.outcome)) return; // (a creature that is not a horror draws its own: foeFx.ts)
     const wound = woundPoint(g, e.target, e.attacker, 0.25);
     if (!wound) return;
     const { look, el, k } = style(e.attacker);
@@ -132,7 +133,7 @@ export function createMeleeFx(g: Game, fx: Particles, ground: GroundFx): MeleeFx
   g.events.on('Swung', ({ entity, at, yaw }) => {
     const a = c.actor.get(entity);
     const def = a && moveDef(a);
-    if (!def?.hit || !foe(entity) || isAbsent(g, entity)) return;
+    if (!def?.hit || !foe(entity) || isAbsent(g, entity) || fromBody(g, entity)) return; // (one whose blows are drawn from its body: bodyFx.ts)
     const me = c.transform.get(g.player.id)?.pos;
     if (me && Math.hypot(at.x - me.x, at.z - me.z) > FAR) return;
     (isQuiet(g, entity) ? light : open)(entity, def, { x: at.x, y: g.world.ground(at.x, at.z), z: at.z }, yaw); // (a creature that is not a horror draws its own: foeFx.ts)
@@ -147,7 +148,7 @@ export function createMeleeFx(g: Game, fx: Particles, ground: GroundFx): MeleeFx
         if (id === g.player.id) continue;
         const def = moveDef(a);
         const h = def?.hit;
-        if (!h || !foe(id) || isQuiet(g, id) || isAbsent(g, id) || c.dead.has(id)) continue;
+        if (!h || !foe(id) || isQuiet(g, id) || isAbsent(g, id) || c.dead.has(id) || fromBody(g, id)) continue;
         const tr = c.transform.get(id)!;
         if (me && Math.hypot(tr.pos.x - me.x, tr.pos.z - me.z) > FAR) continue;
         const told = h.window[0] >= TELL.windup && h.poise >= TELL.poise ? h.window[0] - TELL.lead : -1; // only a blow that winds up long and lands heavy

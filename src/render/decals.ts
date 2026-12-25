@@ -218,6 +218,7 @@ export function createDecals(scene: THREE.Scene, lie?: GroundLie): Decals {
     polygonOffsetUnits: -2,
   });
   const batch = new THREE.InstancedMesh(geo, material, CAPACITY);
+  batch.name = 'fx:decals'; // (counted by tools/fx_shots.mjs)
   batch.frustumCulled = false;
   batch.count = 0;
   batch.renderOrder = 1;

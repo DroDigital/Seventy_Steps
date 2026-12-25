@@ -5,6 +5,7 @@
  * will cross, the ground an eruption will mark, a quake's gathering ring, a vortex's reach and the
  * blast at its heart, a gaze's line — and while they last, the marks themselves and each quake's
  * racing ring. Only bosses show them; other foes are read by their bodies. Read-only on the simulation.
+ * A horror brought over to the rework (docs/FX_FIDELITY.md; render/fromBody.ts) shows only what its body cannot: keptWarnings.ts.
  */
 
 import type { Entity } from '../core/ecs';
@@ -22,6 +23,9 @@ import { attackLook, beamLook } from './attackLook';
 import { CLOUDS, matterLook } from './matterLook';
 import type { Decals } from './decals';
 import type { GroundFx } from './groundFx';
+import { fromBody } from './fromBody';
+import { keptWarnings, markFill, markLit } from './keptWarnings';
+import { surfaceAt } from './waterForms';
 
 /** Metres past its court's wall that a vortex's swirl is drawn (2026-10-29: Azathoth's pull reaches 189 m, and covered the screen in dots). */
 const COURT_SWIRL = 6;
@@ -29,6 +33,9 @@ const COURT_SWIRL = 6;
 export interface Telegraphs {
   update(alpha: number, time: number): void;
 }
+
+/** A warning lies on the water where there is any: under a horror's flood it was not seen. */
+const afloat = (g: Game, p: V3): V3 => ({ x: p.x, y: Math.max(p.y, surfaceAt(g, p.x, p.z).y), z: p.z });
 
 export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Telegraphs {
   const c = g.ecs.c;
@@ -52,6 +59,12 @@ export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Tel
     const quarry = targetOf(g, id);
     const tp = quarry !== id ? lerp(quarry, alpha) : undefined;
     const toward = tp ? Math.atan2(tp.x - p.x, tp.z - p.z) : yaw;
+    const sa = def.sanity;
+    if (sa && !sa.sight && frame >= sa.window[0] && frame < sa.window[1]) {
+      const t = (frame - sa.window[0]) / (sa.window[1] - sa.window[0]);
+      decals.ring(p.x, p.y, p.z, body + t * sa.range, 0.8, MIND, 0.7 * (1 - t));
+    }
+    if (fromBody(g, id)) return keptWarnings(g, id, def, def.then ? c.actor.get(id)?.moves[def.then] : undefined, frame, { at: afloat(g, p), yaw, body, quarry: tp && afloat(g, tp) }, attackLook(g, id), decals); // (its body shows the rest)
     const h = def.hit;
     if (h && frame < h.window[1]) {
       const fill = frame / h.window[0];
@@ -123,11 +136,6 @@ export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Tel
     const ef = def.effect;
     if (ef?.kind === 'gaze' && frame < ef.window[1] && !petrifies(g, id)) decals.lane(p.x, p.y, p.z, toward, ef.range, 0.5, frame / ef.window[0], MIND, 0.7); // (a petrifier's look is a light that falls on all it sees: render/stoneGaze.ts)
     if (ef?.kind === 'summon' && frame < ef.window[0]) decals.ring(p.x, p.y, p.z, body + 3, 0.5, MIND, 0.8);
-    const sa = def.sanity;
-    if (sa && !sa.sight && frame >= sa.window[0] && frame < sa.window[1]) {
-      const t = (frame - sa.window[0]) / (sa.window[1] - sa.window[0]);
-      decals.ring(p.x, p.y, p.z, body + t * sa.range, 0.8, MIND, 0.7 * (1 - t));
-    }
   }
 
   return {
@@ -145,7 +153,9 @@ export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Tel
         decals.style(aoeLook(creatureOf(g, mk.owner)?.id));
         const look = matterLook(attackLook(g, mk.owner), mk.look);
         const locked = mk.seek && mk.delay <= mk.seek.lock; // a creeping mark that has stopped: the moment to roll
-        decals.disc(p.x, p.y, p.z, mk.radius, 1 - (mk.delay - alpha) / mk.total, locked ? look.core : look.danger);
+        const left = mk.delay - alpha;
+        if (fromBody(g, mk.owner)) decals.disc(p.x, p.y, p.z, mk.radius, markFill(left), locked ? look.core : look.danger, markLit(mk.total - left, left)); // (whole from its first frame, and closing as every warning does)
+        else decals.disc(p.x, p.y, p.z, mk.radius, 1 - left / mk.total, locked ? look.core : look.danger);
         if (locked) decals.ring(p.x, p.y, p.z, mk.radius + 0.25, 0.3, look.core, 1);
       }
       for (const [e, w] of c.wave) {
@@ -154,6 +164,7 @@ export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Tel
         decals.style(aoeLook(creatureOf(g, w.owner)?.id));
         const ring = attackLook(g, w.owner).ring;
         const l = w.lane;
+        if (l && !l.look && fromBody(g, w.owner)) continue; // (the wall of water is seen as it comes: surgeView.ts)
         if (l) { // the lane, faint, and the band the water holds, bright
           const yaw = Math.atan2(l.dx, l.dz);
           const r = w.r + w.speed * alpha;

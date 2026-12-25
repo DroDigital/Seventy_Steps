@@ -19,6 +19,7 @@ import { isAbsent, type Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
 import { beamLine, blowOrigin } from '../systems/strikes';
 import { attackLook, beamLook, isQuiet } from './attackLook';
+import { fromBody } from './fromBody';
 import { FALLEN, MATTER, matterLook } from './matterLook';
 
 import { FLASH_LIGHTS } from '../data/fxTuning';
@@ -167,7 +168,7 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx, eyes: P
   });
   g.events.on('BossPhase', ({ entity, phase }) => {
     const p = c.transform.get(entity)?.pos;
-    if (!p || phase === 0) return;
+    if (!p || phase === 0 || fromBody(g, entity)) return; // (its change has cues of its own, hung on its clip's marks: bossPhaseFx.ts)
     const r = c.body.get(entity)?.radius ?? 0.5;
     const { look, el, lit } = style(entity);
     burst(fx, el, p, 2 + r * 1.3, look, 1.5, lit);
@@ -261,7 +262,8 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx, eyes: P
         if (!def || isAbsent(g, id) || c.dead.has(id) || isQuiet(g, id)) continue;
         const body = bodyAt(id, 0.7);
         if (!body || !near(body)) continue;
-        const rel = releaseFrame(def);
+        const own = !!fromBody(g, id); // (what it gathers and gives is drawn at its hand or its mouth: bodyFx.ts)
+        const rel = own ? undefined : releaseFrame(def);
         if (rel !== undefined && a.frame < rel && a.frame >= rel - GATHER && tick % 2 === 0 && !(def.effect?.kind === 'gaze' && petrifies(g, id))) {
           const { look, el } = def.shot || def.sweep ? beamStyle(id) : style(id);
           const r = Math.min(4, Math.max(0.9, (c.body.get(id)?.radius ?? 0.5) * 1.2));
@@ -271,7 +273,7 @@ export function createAttackFx(g: Game, fx: Particles, ground: GroundFx, eyes: P
         const ef = def.effect;
         if (ef?.kind === 'gaze' && a.frame >= ef.window[0] && a.frame < ef.window[1]) gazing(id);
         const sa = def.sanity;
-        if (sa && !sa.sight && a.frame >= sa.window[0] && a.frame < sa.window[1] && tick % 2 === 0) pulse(id, sa, a.frame + alpha);
+        if (sa && !sa.sight && a.frame >= sa.window[0] && a.frame < sa.window[1] && tick % 2 === 0 && !own) pulse(id, sa, a.frame + alpha);
         const pl = def.pull;
         if (pl && a.frame >= pl.window[0] - 20 && a.frame < pl.window[1]) {
           const p = blowOrigin(g, id, pl.heart);

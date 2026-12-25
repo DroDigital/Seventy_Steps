@@ -13,6 +13,7 @@ import { createInput, emptyInput } from './core/input';
 import { startLoop } from './core/loop';
 import { darkOf, phaseOf } from './systems/clock';
 import { waterAbout } from './render/reflection';
+import { FX } from './data/fxReworked';
 import { brightnessGamma, CLOCK, LIGHT, RENDER, SIM, type DifficultyId } from './data/tuning';
 import type { Variant } from './data/registry';
 import { EDITION } from './data/edition';
@@ -292,7 +293,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const portals = createPortalViews(scene, game, particles); // round 60: the gates' veils, walked through
   const ground = createGroundFx(); // what blows and bolts leave on the ground and send along it, shared by the horrors' attacks and the storm's (round 51, 52)
   const looseFires = createLooseFires(scene); // the fires that belong to no place: a flask's, a horror's, a trap's (2026-12-22)
-  const bossFx = createBossFx(scene, game, particles, ground, (id) => creatures.models.head(id), (id) => creatures.models.eyes(id), (id) => creatures.models.beam(id));
+  const bossFx = createBossFx(scene, game, particles, ground, (id) => creatures.models.head(id), (id) => creatures.models.eyes(id), (id) => creatures.models.beam(id), (id) => creatures.models.posed(id));
   const pharaoh = __DEMO__ ? null : createPharaohLights(game, lights, (id) => creatures.models.head(id)); // what his crown throws on the floor, and the lamps he puts out (2026-12-24, Phase 20e)
   const shadows = createShadows(scene, game, creatures.painted, creatures.stands);
   const look = createRealmLook(pipeline.post); // round 32: each realm's own colours
@@ -538,6 +539,7 @@ const launch = (opts: StartOptions, shell: Shell): void => void startGame(opts, 
 const params = new URLSearchParams(location.search);
 const variant = params.get('variant');
 readModelSwitch(params, params.has('spawn') || params.has('bestiary')); // the one switch: every creature as its model since 2026-12-24, their sprites with `?models=off` (docs/CREATURE_MODELS.md §7)
+if (params.get('fx') === 'old') FX.old = true; // the horrors' blows as they were drawn before the effects rework, to compare (docs/FX_FIDELITY.md)
 if (params.has('relief')) holdRelief(params.get('relief') !== '0'); // 2026-12-20: the surface relief held one way for the session, over Settings › Display (render/reliefAtlas.ts; docs/SURFACE_MAPS.md)
 if (params.has('mounts')) void startMountGallery().catch(failedStart);
 else if (params.has('look')) startLookTest();

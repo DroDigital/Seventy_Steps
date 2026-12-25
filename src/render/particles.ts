@@ -217,6 +217,7 @@ export function createParticles(scene: THREE.Scene, ground?: (x: number, z: numb
     blendDstAlpha: THREE.OneFactor,
   });
   const batch = new THREE.InstancedMesh(geo, material, CAPACITY);
+  batch.name = 'fx:particles'; // (counted by tools/fx_shots.mjs)
   batch.frustumCulled = false;
   batch.count = 0;
   scene.add(batch);

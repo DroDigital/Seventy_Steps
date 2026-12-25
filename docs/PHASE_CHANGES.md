@@ -17,8 +17,9 @@ docs/CREATURE_MODELS.md §8; this page is how it is met and which bosses meet it
    the break and dying away after it). It sags or recoils as it gives, then rises into its new shape. The cry falls on the break.
 4. **Heard.** Its sounds are its own, marked where the motion makes them: `snd_<name>` markers, `data/creatureFoley.ts` `CLIP_SOUNDS`
    (recordings made for it: CC0, or the author's ElevenLabs sound effects; `public/audio/CREDITS.md`), played from the body
-   (`render/audio/creatureFoley.ts`). The game's own phase sting and its burst of light stay under them, until the effects rework
-   draws each horror's own (docs/FX_FIDELITY.md, 6).
+   (`render/audio/creatureFoley.ts`). The game's own phase sting stays under them. Its burst of light and particles
+   stays too, until the effects rework gives a horror its own (docs/FX_FIDELITY.md): what the change does to the water, the air and the
+   light is then a table of cues on these same marks (`data/bossPhaseFx.ts`). Father Dagon has his.
 5. **Bled.** Its blood is the tale's: `gore_<bone>` markers gush and spatter that creature's blood (`data/gore.ts`) from that bone, out from
    the body and ahead (`render/models/modelMarks.ts`). Nothing bleeds that the tale gives no blood (a light, a spectre, a god outside).
    And it bleeds only where the change wounds it (the author, 2026-12-20: "only contain blood when it's logical. Like with the

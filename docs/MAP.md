@@ -447,7 +447,17 @@ New work adds its line here, not to CLAUDE.md.
   The moving coat lives in `src/render/models/colossusFur.ts` and `src/render/shaders/skin.ts`.
 
 - 2026-12-21, the effects rework planned (`docs/FX_FIDELITY.md`: the phase after the enemy models and their weight pass, before the
-  rebalance; blows, warnings and changes of phase drawn from the bodies; its research, rules, pilot and measures). Nothing built.
+  rebalance; blows, warnings and changes of phase drawn from the bodies; its research, rules, pilot and measures).
+- 2026-12-25, the effects rework begun (`docs/FX_FIDELITY.md`; the pilot, Father Dagon). `src/data`: `fxReworked.ts` (the horrors brought
+  over, and what each throws; `?fx=old`), `fxMatter.ts` (how that matter stands and moves: every number of it), `warnings.ts` (which
+  warnings a blow keeps, told from its own data, and the clock they close on), `bossPhaseFx.ts` (what a change of phase does to the water,
+  the air and the light, cue by cue on its clip's marks). `src/render/models`: `modelStrikers.ts` (what of a body strikes in a blow, and
+  where a cast leaves it, found from the clip), `bodyPoints.ts` (those points in the world, as the body was last drawn; `posed(id)` in
+  `modelViews.ts`). `src/render`: `fromBody.ts` (is this body drawn from itself?), `bodyFx.ts` (a horror's blows: the sheet behind the hand,
+  the crown where it comes down, the breach, the bow wave, the tide drawn back, the voice), `bossPhaseFx.ts` (its change of phase),
+  `bodyTrails.ts` (the sheets a limb draws, one mesh), `fxSheets.ts` (crowns, walls and foam, one instanced mesh), `waterForms.ts` (what
+  water does where a body meets it), `keptWarnings.ts` (the warnings that stay, drawn), `shaders/fxMatter.ts` (their light, fog and
+  dither). Tests: `bodyFx.test.ts`, `warnings.test.ts`. Tool: `tools/fx_shots.mjs`.
 - 2026-12-21, K’n-yan's twins at the Black Ziggurat (Phase 15d; `docs/creature_models/{nug,yeb}.md`): `tools/creatures/chain_tubes.py`
   (a creature's chains, each from its root's joints, dressed in a Tripo part by `tube_dress.py` and told apart from the body:
   `Dressed`), `chain_arc.py` (a chain reached to a point as one even bend: `arc`, `lay`); `tube_dress.py` `largest` and `root`

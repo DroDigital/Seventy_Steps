@@ -31,6 +31,7 @@ import { spriteKey } from '../sprites/atlas';
 import { PLAIN, toneForForm } from '../spriteTone';
 import { worldUniforms } from '../worldMaterial';
 import { createFurState, type FurState } from './colossusFur';
+import type { Posed } from './bodyPoints';
 import { createModelBatch, type ModelBatch } from './modelBatch';
 import { createAdrift } from './modelAdrift';
 import { gleamOf, layGleam, type Shine } from './modelGleam';
@@ -102,6 +103,8 @@ export interface ModelViews {
   eyes(id: Entity): Readonly<{ x: number; y: number; z: number }> | undefined;
   /** Where its beams leave it, as last drawn as its model (a model with such a point: data/beamStyles.ts `BEAM_FROM`). */
   beam(id: Entity): Readonly<{ x: number; y: number; z: number }> | undefined;
+  /** Its model, its bones and its size as last drawn, for one that strikes or stands in its fight: what its blows are drawn from (render/bodyFx.ts, by way of bodyPoints.ts). */
+  posed(id: Entity): Posed | undefined;
   /** For the proof's pictures (tools/creature_shots.mjs): creatures drawn as their sprite though the switch is on, and creatures held at a frame of a clip. */
   readonly sprites: Set<Entity>;
   readonly pins: Map<Entity, { clip: string; frame: number }>;
@@ -109,7 +112,7 @@ export interface ModelViews {
   readonly stats: { drawn: number; triangles: number; markers: number; playing: Map<Entity, ModelPlayer['state']> };
 }
 
-interface Body { fur?: FurState; player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; shown?: Float32Array; caps?: Float32Array; gaze?: { x: number; y: number; z: number }[]; head?: { x: number; y: number; z: number }; eyes?: { x: number; y: number; z: number }; beam?: { x: number; y: number; z: number }; swarm?: SwarmBody; press?: Press; fell?: { input: PlayInput; place: Placement } }
+interface Body { fur?: FurState; player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; shown?: Float32Array; caps?: Float32Array; gaze?: { x: number; y: number; z: number }[]; head?: { x: number; y: number; z: number }; eyes?: { x: number; y: number; z: number }; beam?: { x: number; y: number; z: number }; swarm?: SwarmBody; press?: Press; posed?: Posed; fell?: { input: PlayInput; place: Placement } }
 const HEAD = new Float32Array(16); // a row's first four texels, as the body being drawn has them
 const LIT = new Float32Array(3); // the colour of a light it carries, as far as that light burns now
 const SHINE: Shine = { rgb: [0, 0, 0], level: 0 }; // and what the light in a body is now (modelGleam.ts)
@@ -277,6 +280,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     gaze: (id) => (sizes.has(id) ? bodies.get(id)?.gaze : undefined),
     eyes: (id) => (sizes.has(id) ? bodies.get(id)?.eyes : undefined),
     beam: (id) => (sizes.has(id) ? bodies.get(id)?.beam : undefined),
+    posed: (id) => (sizes.has(id) ? bodies.get(id)?.posed : undefined),
     begin(now, camera) {
       frame = Math.min(0.1, Math.max(0, now - time));
       time = now;
@@ -416,6 +420,12 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const struck = isForm(model) ? null : gore.body(d.id, model); // (a form is not struck: steel goes through it)
       boneMatrices(model, struck ? gore.flinch(struck, model, pose, place.yaw, dt) : pose, place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)
       skinTexels(model, s, place, rows, o + SKIN_HEADER * 4);
+      if (fight || kind === 'attack') { // (its own copy: `mats` is the next body's in a moment)
+        const n = model.bones.length * 12;
+        if (body.posed?.model !== model) body.posed = { model, mats: new Float32Array(n), scale };
+        body.posed.mats.set(mats.subarray(0, n));
+        body.posed.scale = scale;
+      } else body.posed = undefined;
       const globes = globesOf(model); // a body of globes: from its last phase on, where each will be as well (modelGlobes.ts)
       if (gleam) layGleam(gleam, mats, rows, o, scale, time, SHINE);
       if (!__DEMO__) batch.fur?.(row, lod, body.fur ??= createFurState(model.bones.length), s.wp, dt, scale);
