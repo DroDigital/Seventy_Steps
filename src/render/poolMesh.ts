@@ -67,7 +67,7 @@ export function poolMesh(p: Pool, ground?: Ground): THREE.Mesh {
       index.push(a, c, b, b, c, e);
     }
   }
-  const mesh = named('pool', sheet(pos, p.tint as Rgb, water, index), createSheetMaterial({ foam: p.foam as Rgb, glow: p.glow }));
+  const mesh = named('pool', sheet(pos, p.tint as Rgb, water, index), createSheetMaterial({ foam: p.foam as Rgb, glow: p.glow, flow: p.flow }));
   laySheets(mesh, [{ y: p.y, bounds: { x0: x0 - line, z0: z0 - line, x1: x1 + line, z1: z1 + line }, dist: (x, z) => fp.dist(x, z) - line, mirrors: true }]);
   return mesh;
 }
