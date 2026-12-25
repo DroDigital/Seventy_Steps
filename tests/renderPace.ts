@@ -4,7 +4,9 @@ import type { Game } from '../src/systems/components';
 import { createDecals } from '../src/render/decals';
 import { horseFlame } from '../src/render/mountEffects';
 import { createPortalViews } from '../src/render/portalViews';
+import { poolMesh } from '../src/render/poolMesh';
 import { worldUniforms } from '../src/render/worldMaterial';
+import { strip } from '../src/world/places/water';
 
 const SIZE = 160;
 const PICTURES = 60; // a second of it
@@ -102,4 +104,24 @@ export function renderPace(subject: Subject, from: number): Paced {
     was = now;
   }
   return { next: steps.reduce((s, v) => s + v, 0) / steps.length, most: Math.max(...steps) };
+}
+
+/** A channel of glowing slime as Nug and Yeb's court has two (world/places/nug.ts), at `time`: how far a pixel's green is from that of the one over it, in the mean. */
+export function renderChannel(time: number): number {
+  THREE.ColorManagement.enabled = false;
+  [worldUniforms.uFogNear.value, worldUniforms.uFogFar.value] = [40, 120];
+  const renderer = new THREE.WebGLRenderer();
+  const target = new THREE.WebGLRenderTarget(SIZE, SIZE);
+  renderer.setRenderTarget(target);
+  const pts = strip([[-6, 0], [6, 0]], 1.3).map(([x, z]) => ({ x, z }));
+  const water = poolMesh({ kind: 'pool', x: 0, z: 0, pts, y: 0, bank: 1.4, tint: [0.28, 0.52, 0.2], foam: [0.72, 0.95, 0.5], flow: { x: 0.5, z: -0.1 }, glow: 0.9 });
+  const camera = facing(16, [0, 9, 0.01], [0, 0, 0]); // (the middle of it fills the picture)
+  worldUniforms.uCamPos.value.copy(camera.position);
+  worldUniforms.uTime.value = time;
+  renderer.render(new THREE.Scene().add(water), camera);
+  const raw = new Uint8Array(SIZE * SIZE * 4);
+  renderer.readRenderTargetPixels(target, 0, 0, SIZE, SIZE, raw);
+  let sum = 0;
+  for (let k = 0; k < SIZE * (SIZE - 1); k++) sum += Math.abs(raw[4 * k + 1]! - raw[4 * (k + SIZE) + 1]!);
+  return sum / (SIZE * (SIZE - 1));
 }

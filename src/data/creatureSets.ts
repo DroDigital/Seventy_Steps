@@ -264,6 +264,7 @@ export const CREATURE_SETS = {
     die: { takes: 2, gain: 0.80 },
     effort: { takes: 2, gain: 0.55 },
     loop: { takes: 1, gain: 0.25, loop: [0.15, 7.8968] },
+    flap: { takes: 3, gain: 0.40 },
     beak: { takes: 1, gain: 0.63 },
     retch: { takes: 2, gain: 0.60 },
     shriek: { takes: 2, gain: 0.60 },
@@ -367,7 +368,8 @@ export const CREATURE_SETS = {
     hurt: { takes: 3, gain: 0.67 },
     die: { takes: 2, gain: 0.95 },
     effort: { takes: 2, gain: 0.65 },
-    loop: { takes: 1, gain: 0.30, loop: [0.15, 7.8968] },
+    loop: { takes: 1, gain: 0.12, loop: [0.15, 7.8968] },
+    flap: { takes: 4, gain: 0.48 },
     buzz: { takes: 2, gain: 0.71 },
     clatter: { takes: 1, gain: 0.75 },
     nipper: { takes: 2, gain: 0.75 },
@@ -578,6 +580,12 @@ export const CREATURE_SETS = {
   },
   whippoorwill: {
     call: { takes: 3, gain: 0.38 },
+  },
+  haunter_of_the_dark: {
+    flap: { takes: 3, gain: 0.57 },
+  },
+  the_hound: {
+    flap: { takes: 3, gain: 0.40 },
   },
 } as const satisfies Readonly<Record<string, Readonly<Record<string, CreatureSet>>>>;
 

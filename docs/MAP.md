@@ -823,6 +823,9 @@ New work adds its line here, not to CLAUDE.md.
   (generated), which one is drawn `render/audio/soundPick.ts`, their calls, cries, efforts and the bodies heard near by `render/audio/creatureVoices.ts`, the files
   `public/audio/foes`; what was asked for and the cutting `tools/creature_sounds.{json,py}`; `tests/creatureVoices.test.ts`, `tests/creatureSounds.test.ts`.
 - 2026-12-25, what quickens keeps its own clock: `render/pacedClock.ts` (time added up at the pace of the moment, never the time multiplied by a pace that changes): a gate's arms (`portalViews.ts`), a ghost horse's
-  fire (`mountEffects.ts`); a ground mark beats by its fill (`decals.ts`, `INDICATOR.beat`). Held to it an hour into a game by `tests/paceWebGL.test.ts` (its film: `tests/renderPace.ts`).
+  fire (`mountEffects.ts`); a ground mark beats by its fill (`decals.ts`, `INDICATOR.beat`). The light in a running pool drifts in one piece (`waterSheet.ts` `flow`, `SHEET.drift`). Held to it an hour into a game by `tests/paceWebGL.test.ts` (its film: `tests/renderPace.ts`).
+- 2026-12-25, a wing heard on the stroke that is seen: `tools/creatures/wingbeats.py` (finds each stroke down of a winged creature's clips, the great ones' apart; `foley.py` lays them as
+  `snd_flap`), `data/creatureFoley.ts` (`CLIP_SOUNDS`: a set may be a creature's own), `render/models/modelPlayer.ts` (the markers of a flight, a standing loop, a turn, a stoop and a flinch heard),
+  `render/models/modelMarks.ts` (`rest`: a mark of the standing loop); `tests/wingbeats.test.ts`, `tests/restSounds.test.ts`.
 - 2026-12-25, the itch.io page (docs/ITCH_PAGE.md): its texts, theme values, pictures and templates `packaging/itch-page/`, laid out to be pasted by `tools/itch_page.mjs`, filmed by `tools/itch_film.mjs`
   (`itch_film.page.js`: what runs in the game's page, the clock and the bots at the controllers), its trailer cut by `tools/itch_trailer.mjs`; held to the game's data by `tests/itchPage.test.ts`.

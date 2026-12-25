@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { hash2 } from '../core/rng';
+import { SHEET } from '../data/waterTuning';
 import type { Rgb } from './palette';
 import { RIPPLES } from './seaRipples';
 import { SHEET_FRAG, SHEET_VERT } from './shaders/waterSheet';
@@ -13,13 +14,17 @@ import { worldUniforms } from './worldMaterial';
 
 export interface SheetLook {
   foam?: Rgb;
-  glow?: number; // the light it gives of itself (0)
+  glow?: number; // the light it gives of itself (0)...
+  flow?: { x: number; z: number }; // ...and which way that light goes along in it, with its current (m/s; it stirs a little in still water)
   open?: boolean; // under the sky (true): the moon and the rain reach it
   cover?: number; // the most it hides of what lies under it (1)
 }
 
 export function createSheetMaterial(o: SheetLook = {}): THREE.ShaderMaterial {
   const cover = o.cover ?? 1;
+  const pace = Math.hypot(o.flow?.x ?? 0, o.flow?.z ?? 0);
+  const [x, z] = pace > 0.01 ? [o.flow!.x / pace, o.flow!.z / pace] : [0.94, 0.34];
+  const drift = SHEET.drift[0] + SHEET.drift[1] * pace;
   return new THREE.ShaderMaterial({
     uniforms: {
       ...worldUniforms,
@@ -27,6 +32,7 @@ export function createSheetMaterial(o: SheetLook = {}): THREE.ShaderMaterial {
       uRipples: RIPPLES,
       uFoam: { value: new THREE.Vector3(...(o.foam ?? [0.5, 0.56, 0.56])) },
       uGlow: { value: o.glow ?? 0 },
+      uDrift: { value: new THREE.Vector2(x * drift, z * drift) },
       uOpen: { value: o.open === false ? 0 : 1 },
       uCover: { value: cover },
     },
