@@ -7541,3 +7541,23 @@ crude ? and will the projectiles of bosses be reworked as well ? if not do both.
 - **Judged from pictures** (`tools/fx_shots.mjs`, `tools/shot_forms.mjs`, the arena at night), not in motion and not in each horror's own place. No frame time measured: there
   is no graphics card here. `?perf` on a real one will say.
 - **For the rebalance**: no number of the simulation moved. A projectile's size as it strikes, its speed and its turning are what they were.
+
+## 2026-12-25: The effects rework: the other moments (docs/FX_FIDELITY.md)
+
+Asked for: "review the next phase, make it better, and start it." The plan had one line for it: arrivals, summonings, broken stances. Each was photographed first
+(`tools/moment_shots.mjs`), and two were added that the plan had missed: the opening to a riposte, which nothing showed, and the falls.
+
+- **One player of cues** for a change of phase, an arrival and a fall (`render/bodyCues.ts`); three tables of data. A fourth act needs a table and no code.
+- **An arrival keeps the time of the picture**, not the simulation's: its scene holds the world still. A scene passed over takes the rest of its cues with it.
+- **A servant is late only in the picture** (a second at most): the simulation has it on its feet, and struck, from the frame it is called. For the rebalance: if
+  it should not be fought before it is seen whole, that is a number of the simulation's.
+- **Who comes up out of the ground**: everything that is called up, but the Mi-Go and the night-gaunts (out of the air) and people and the bog's wraiths (out of a dark, or the mist).
+- **The opening to a riposte is a count, not a bar**: slivers that hang round the spot and drop one by one. Nothing is written on the screen, and nobody needs the
+  colour. On a body over five metres tall it hangs on what is nearest to the blade under 2.4 metres; Cthulhu's is at his foot.
+- **A guard's and a parry's round sparks are gone** for slivers off the edge, for the investigator as well as the foes.
+- **The deaths' written ends stand** (data/bossDeathsDeep.ts, bossDeathsWaking.ts): what is drawn of them changed, not what happens. Two bodies go another way: Hutchinson's in under half his
+  death (he stood there for two seconds after his own blast), and Hastur's in torn strips (he went in level bands, which read as a fault in the picture).
+- **An ordinary creature's dust comes as its body meets the ground**, read from its joints: their death clips mark no landing.
+- **The rays of light and the ash were sieved** by the dither wherever they were thin, in blows as well: whole now, and thinner at their ends.
+- **Judged from pictures**, all 49 arrivals and all the falls, in the arena at night: not in motion, not in each one's own place. No frame time measured: there is no graphics card here.
+- **For the rebalance**: no number of the simulation moved.

@@ -467,7 +467,13 @@ New work adds its line here, not to CLAUDE.md.
   folders (every horror's changes of phase, cue by cue). What is thrown: `src/render/sculpt.ts` (solids blended and carved, then meshed), `shotKit.ts` and
   `shotShapes*.ts` (the 64 bodies), `shotBodies.ts` and `shotWorker.ts` (made ahead in a thread of their own, and kept), `shaders/shotMatter.ts` (how they are
   lit), `shotFx.ts` (their wake, their launch, their landing), `src/data/shotTuning.ts` (what each leaves, and the numbers). Test: `horrorFx.test.ts`; `tests/shotFxHelpers.ts` runs the shots' effects with no pictures. Tools:
-  `tools/shot_forms.mjs` (every projectile photographed), `tools/fx_page.mjs` (the page both photo tools shoot, and keep).
+  `tools/shot_forms.mjs` (every projectile photographed), `tools/fx_page.mjs` (the page both photo tools shoot, and keep). The other moments (the same
+  day): `src/data/bodyCues.ts` (what a cue of a body's act can be) and `src/render/bodyCues.ts` (the one player of them: changes of phase, arrivals, falls);
+  `bossArrivalFx.ts` and `bossFallFx.ts` in both folders (every horror's arrival and every death's cues, and when they run), `src/data/fallMatter.ts` (which
+  pieces a death's matters are), `src/render/foeFallFx.ts` (an ordinary creature that comes down dead); `src/data/calledTuning.ts`, `src/render/callFx.ts` and
+  `servantRise.ts` (what is called up: the way it comes, what runs to its place, how far out of the ground it is drawn); `src/data/stanceTuning.ts` and
+  `src/render/stanceFx.ts` (a stance broken, and the slivers that hang where a riposte goes). Test: `otherMoments.test.ts`, `horrorFx.test.ts`. Tool:
+  `tools/moment_shots.mjs`.
 - 2026-12-21, K’n-yan's twins at the Black Ziggurat (Phase 15d; `docs/creature_models/{nug,yeb}.md`): `tools/creatures/chain_tubes.py`
   (a creature's chains, each from its root's joints, dressed in a Tripo part by `tube_dress.py` and told apart from the body:
   `Dressed`), `chain_arc.py` (a chain reached to a point as one even bend: `arc`, `lay`); `tube_dress.py` `largest` and `root`

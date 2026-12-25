@@ -306,7 +306,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const swingTrails = createSwingTrails(scene); // the track a blow leaves (round 83)
   const skyline = createSkyline(scene, look, (sky.mesh.material as ShaderMaterial).uniforms); // round 117: the far land melts into the sky's own light
   const life = createWorldLife(scene, game, audio, { sky: sky.mesh, post: pipeline.post, sheet: creatures.sheet, skyline, particles, lights, ground, beams: bossFx.beams, creatures }); // round 18: the world's own life
-  const deaths = createBossDeathFx(game, { particles, ground, pools: bossFx.pools, beams: bossFx.beams, lightning: life.lightning, audio, figure: creatures.figure, painted: creatures.painted }); // each horror's own death, as it goes (data/bossDeaths.ts)
+  const deaths = createBossDeathFx(game, { particles, ground, pools: bossFx.pools, body: bossFx, beams: bossFx.beams, lightning: life.lightning, audio, figure: creatures.figure, painted: creatures.painted }); // each horror's own death, as it goes (data/bossDeaths.ts)
   scene.add(sky.mesh);
   const hurt = createHurtFx(game);
   const gaze = createStoneGaze(game, particles, (id) => creatures.models.gaze(id)); // 2026-12-22: Ghatanothoa's sight is a light the stones cast shadows in
@@ -365,7 +365,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const extras = createExtras(game, shell, store, opts, () => input.describe()); // the frame meter (with what the input hears), the first launch's picture, the benchmark, the trailer (round 46)
   let simTime = 0;
   const labHold = { on: false }; // the effects lab (?debug, ui/fxLab.ts) holds the world still and steps it by hand
-  installFxLab(game, camera, { hold: labHold, particles, scene, parts: (id) => creatures.models.capsules(id), step(n) { for (let i = 0; i < n; i++) { simTime += 1 / SIM.hz; stepGame(game, emptyInput()); } } });
+  installFxLab(game, camera, { hold: labHold, particles, scene, parts: (id) => creatures.models.capsules(id), pass: (n) => void (simTime += n / SIM.hz), step(n) { for (let i = 0; i < n; i++) { simTime += 1 / SIM.hz; stepGame(game, emptyInput()); } } });
   game.lit = (p) => lights.lightAt(p.x, p.y, p.z, simTime); // the mind mends faster in lamplight (round 22: sanity.ts)
   game.seaTime = () => simTime; // a body that falls into the sea meets the wave that is drawn (round 55: waterFall.ts)
   let frames = 0;

@@ -78,7 +78,7 @@ export const SPLASH = {
 } as const;
 
 /** What a caster draws in: the most specks a frame over the first, and the seconds each takes. */
-export const GATHERED = { most: 2, life: [0.26, 0.44] as readonly [number, number] } as const;
+export const GATHERED = { most: 2, life: [0.26, 0.44] as readonly [number, number], piece: [0.03, 0.06] as readonly [number, number], pieces: 0.4 } as const; // (`piece`: metres across, what is a thing and not a speck; `pieces`: how many of these to one speck)
 
 /** A blow that goes out all round the body (`reach` nought): a wall of it at the blow's own radius. */
 export const RING = { from: 0.16, up: 0.3, life: 0.85, lean: 0.7, foam: { wide: 0.16, life: 1.7 }, drops: 90 } as const;
@@ -120,3 +120,6 @@ export const CAST = {
   beam: { size: 0.85, every: 0.1 }, // where a beam ends: how large it breaks, and, of one that sweeps, how often
   leaves: 4, // seconds what lies on the ground stays there
 } as const;
+
+/** An ordinary creature that comes down dead (render/foeFallFx.ts): the speed its joints fall at as it goes down, that at which it is stopped (m/s), how low they are by then (of what they stood at), and how hard the ground is struck (0..1). */
+export const FALLEN = { fast: 0.7, slow: 0.35, low: 0.75, hard: 0.35 } as const;

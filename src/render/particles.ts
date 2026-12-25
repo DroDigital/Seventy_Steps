@@ -20,7 +20,7 @@ import { worldUniforms } from './worldMaterial';
 export const CAPACITY = 4096; // (round 60: 2400, and a colossus's burst in a crowd took the oldest away mid-flight)
 
 /** Round 79 added the smoke's puff (a free smoke sprite, data/flameAtlas.ts). Round 60 added the signatures' shapes (render/fxForms.ts): a rune, an eye, a fang's crescent, a bubble, a forked bolt, a feather, a petal, a note. */
-export const PARTICLE_SHAPES = ['disc', 'shard', 'streak', 'ring', 'spark', 'wisp', 'rune', 'eye', 'fang', 'bubble', 'bolt', 'feather', 'petal', 'note', 'puff', 'crescent', 'lash', 'cross', 'dash', 'arc', 'mark', 'trace'] as const;
+export const PARTICLE_SHAPES = ['disc', 'shard', 'streak', 'ring', 'spark', 'wisp', 'rune', 'eye', 'fang', 'bubble', 'bolt', 'feather', 'petal', 'note', 'puff', 'crescent', 'lash', 'cross', 'dash', 'arc', 'mark', 'trace', 'sign'] as const;
 export type ParticleShape = (typeof PARTICLE_SHAPES)[number];
 
 /** Round 90 (the quiet blows, data/foeBlows.ts): a tapering crescent, an S-curve lash, a thin cross of light, a row of ticks and an open ring ('crescent', 'lash', 'cross', 'dash', 'arc': drawn in the shader), and two masks (data/markAtlas.ts, made in code: the blot, and the smear, frayed by the mottle of a Kenney CC0 smoke) that a 'mark' (turns about its centre) or a 'trace' (lies along its flight, as a streak does) draws, by its `thick`: `markCell(name)`. */

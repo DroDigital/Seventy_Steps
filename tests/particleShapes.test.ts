@@ -9,7 +9,7 @@ import { particleMasksGlsl, shapeDefines } from '../src/render/shaders/particleM
 describe('the particle shapes (round 90, the quiet blows)', () => {
   it('keep the index of every shape that existed before, so no recorded spec draws another thing', () => {
     expect(PARTICLE_SHAPES.slice(0, 15)).toEqual(['disc', 'shard', 'streak', 'ring', 'spark', 'wisp', 'rune', 'eye', 'fang', 'bubble', 'bolt', 'feather', 'petal', 'note', 'puff']);
-    expect(PARTICLE_SHAPES.slice(15)).toEqual(['crescent', 'lash', 'cross', 'dash', 'arc', 'mark', 'trace']);
+    expect(PARTICLE_SHAPES.slice(15)).toEqual(['crescent', 'lash', 'cross', 'dash', 'arc', 'mark', 'trace', 'sign']);
   });
 
   it('give every shape its index as a define, and a branch in the mask', () => {

@@ -50,6 +50,7 @@ vec3 matterWall(int kind, float x, float y, float v, float t, float fing, float 
   float there = 0.0;
   float bright = 0.0;
   float hot = 0.0;
+  float texel = fwidth(x); // how much of it one texel of the picture takes in (here, outside any branch)
   if (kind == M_WATER) { // strands drawn upward, a top that runs up in fingers and lets go of drops, holes where it wears through
     float finger = 0.55 * vnoise(vec2(x * 1.7, t * 1.5)) + 0.45 * vnoise(vec2(x * 4.6 + 9.0, t * 2.2));
     float top = 1.0 - fing * (0.95 * (1.0 - finger) + 0.1) * (0.55 + 0.65 * t);
@@ -138,7 +139,8 @@ vec3 matterWall(int kind, float x, float y, float v, float t, float fing, float 
   } else if (kind == M_ASH) { // streaks drawn out round it by the wind, frayed, and flakes going with them
     float s = 0.55 * vnoise(vec2(x * 0.8 - t * 5.0, y * 5.0 + 0.6 * vnoise(vec2(x * 0.9, t)))) + 0.45 * vnoise(vec2(x * 2.6 - t * 9.0, y * 11.0));
     float worn = 0.42 + 0.22 * v + 0.34 * t;
-    there = smoothstep(worn, worn + 0.12, s) * (1.0 - smoothstep(0.8, 1.0, v + 0.3 * fing * (s - 0.5)));
+    float left = s - 0.4 * smoothstep(0.7, 1.0, v); // (it is thinned to nothing at its top, not sieved)
+    there = smoothstep(worn, worn + 0.035, left);
     bright = smoothstep(worn + 0.1, worn + 0.3, s);
     float flake = grainOf(vec2(x * 3.6 - t * 9.0, y * 6.0 + t * 1.5), 0.8, 0.32);
     there = max(there, flake * (1.0 - t));
@@ -157,12 +159,14 @@ vec3 matterWall(int kind, float x, float y, float v, float t, float fing, float 
     float a = ridgeOf(vnoise(vec2(x * 3.8, seed)));
     float b = ridgeOf(vnoise(vec2(x * 8.6 + 5.0, seed + 2.0)));
     float tall = mix(1.0, vnoise(vec2(x * 1.9 + 3.0, seed)), fing * 0.85);
-    float ray = max(smoothstep(0.86, 0.98, a), 0.75 * smoothstep(0.88, 0.99, b));
-    float fades = 1.0 - smoothstep(tall * 0.25, tall, v);
+    float up = clamp(v / max(tall, 0.05), 0.0, 1.0);
+    float slim = clamp(up * up + t * t, 0.0, 1.0); // (it goes to a point as it rises and as it goes out, and is never a line of dots: no thinner than a texel of the picture at its foot)
+    float wide = min(0.34, 1.7 * texel);
+    float ray = max(step(mix(0.92 - wide, 1.01, slim), a), step(mix(0.95 - wide, 1.01, slim), b));
+    float fades = 1.0 - up;
     float glint = grainOf(vec2(x * 3.2, y * 3.2 - t * 1.5), 0.87, 0.2) * (1.0 - t);
-    there = max(ray * fades * (1.0 - t), glint);
-    there = max(there, (1.0 - smoothstep(0.0, 0.1, v)) * (1.0 - t) * 0.7);
-    bright = max(fades * smoothstep(0.92, 1.0, max(a, b)), glint);
+    there = max(ray * step(v, tall), glint);
+    bright = max(ray * (0.35 + 0.65 * fades), glint);
     hot = bright * 0.5;
   } else if (kind == M_GAZE) { // lids that open along it, in a skin of dark
     vec2 p = vec2(x * 0.95, y * 1.25 - 0.1);
@@ -248,7 +252,8 @@ vec3 matterFlat(int kind, float x, float y, float v, float t, float seed) {
     bright = (1.0 - smoothstep(cut + 0.03, cut + 0.09, blot)) * 0.8 + 0.6 * smoothstep(0.76, 0.84, vnoise(q * 3.1 + 7.0));
   } else if (kind == M_ASH) { // swept lines
     float s = vnoise(vec2(x * 0.6 - t * 4.0, y * 4.6 + seed)) * 0.65 + 0.35 * vnoise(vec2(x * 1.7 - t * 6.0, y * 10.0));
-    there = smoothstep(0.5 + 0.25 * t, 0.62 + 0.25 * t, s) * smoothstep(0.0, 0.4, v) * (1.0 - smoothstep(0.85, 1.0, v));
+    float left = s - 0.4 * (1.0 - smoothstep(0.0, 0.45, v)) - 0.4 * smoothstep(0.75, 1.0, v); // (drawn out to nothing at either edge, not sieved)
+    there = smoothstep(0.5 + 0.25 * t, 0.535 + 0.25 * t, left);
     bright = smoothstep(0.6, 0.8, s);
   } else if (kind == M_GLYPH) { // two lines and what is written between them
     vec2 p = vec2(x * 1.7, 0.0);

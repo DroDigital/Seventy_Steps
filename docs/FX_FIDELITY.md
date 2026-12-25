@@ -213,6 +213,46 @@ round specks behind it. Now:
 
 What it strikes with, how fast it flies and how it turns are unchanged.
 
+## The other moments
+
+What a horror does that is neither a blow nor a change of phase. The old plan was one line ("an arrival, a summoning, a stance broken").
+Photographed (`tools/moment_shots.mjs`), each was found worse than the line said, and one was not in it at all:
+
+| Moment | What stood there | What it becomes |
+| --- | --- | --- |
+| **An arrival** | The model has an act of its own for it, with its sounds marked, and the scene threw 14 to 50 round dots about it (`cinemaBursts.ts`) | A table of cues for each horror (`data/bossArrivalFx.ts`) on the marks of its own `arrive` clip, as its change of phase has. Without the scene, or without a clip: what it is made of drawn in from round about as it comes into view |
+| **A summoning** | The servant stood there, whole, on the frame it was called, and a ring burst round its feet | Something runs from the caller's hand to the place, the ground opens there, and the servant comes up out of it; one that flies or is no flesh is put together out of the air |
+| **A stance broken** | The flare and the sparks of any wound | The pieces of a broken guard fly from where it was struck: one sign, the same for every creature and for the investigator |
+| **An opening to a riposte** (missing from the plan) | Nothing: a parry or a shot in the wind-up opened 64 to 96 frames that nobody could see | The same pieces hang in a ring where the blow is to go and drop one by one as the time runs out: the last to fall is the end of it |
+| **A fall** (missing from the plan) | 51 deaths written from the tales, drawn in round dots, rings of light and stains in a screen-door dither | The same tables, their matters drawn as the blows' are, let go from the body's own bones; stains that lie whole |
+
+- **One player of cues** (`render/bodyCues.ts`), out of `bossPhaseFx.ts`: a cue is let go by an act of the body, whichever act it is.
+- **An arrival's clock** is the picture's and not the simulation's: its scene holds the world still.
+- **One sign, one meaning**: pieces that fly mean a stance has broken, pieces that hang mean strike now. They have a shape and a count, so
+  nobody needs their colour. A colossus' hang where a blade reaches it, not at its breast ten metres up.
+- **Quiet where many**: an ordinary creature's broken stance is seven small pieces, a horror's thirteen with its own matter behind them.
+- The old drawings stay behind `?fx=old`, and for a creature drawn as its picture, until step 5.
+
+Built (2026-12-25), and what each stands on:
+
+- **Arrivals** (`data/bossArrivalFx.ts`, `render/bossArrivalFx.ts`): 46 tables on the marks and frames of the `arrive` clips. The Hound,
+  Brown Jenkin and the Dunwich Horror have no such clip: theirs (`COMING_FX`) run by the clock of the scene, or from the frame the unseen
+  one is woken. What any of them has when it is met again and no scene is played is `comes`.
+- **Summonings** (`data/calledTuning.ts`, `render/callFx.ts`, `render/servantRise.ts`): the ground breaks in a line from the caller to the
+  place in 0.22 seconds, and the servant comes up out of it with the caller's matter running off it; the Mi-Go and the night-gaunts come
+  down out of the air, and people, who were never under the ground, step out of a dark that stands up and falls away. The simulation has
+  the servant on its feet from the first: only its picture is late, by a second at most.
+- **A stance broken, an opening** (`data/stanceTuning.ts`, `render/stanceFx.ts`): the opening is eight slivers of bone about the spot to
+  strike, each an eighth of the time there is; the last drops a little before the end, so a blow begun while any hangs is in time.
+- **Falls** (`data/bossFallFx.ts`, `render/bossFallFx.ts`, `data/fallMatter.ts`, `render/bossDeathFx.ts`): a table for each of the 51 deaths, on the
+  marks of the last body's `death` clip. The deaths' own cues stay (their sounds, their lights, what is written), and what they threw as round
+  dots is thrown as pieces, water or signs from the bones; the rings of light are gone. A body that bursts goes in under half its death (`by`)
+  and does not stand there after its own blast; Hastur's robe goes in torn strips from the hem up (`strips`), not in level bands.
+- **An ordinary creature's fall** (`render/foeFallFx.ts`): the ground stands up low about it as its body meets it, read from its joints, and
+  not at the blow that killed it.
+- **Light no longer in dots**: the rays of the `star` matter are whole and go to a point (a ray thinner than a texel of the picture was a line of dots), and `ash`
+  thins out at its edges and is not sieved.
+
 ## The order of the work
 
 1. **The pilot: Father Dagon** (tide). Done, and approved by the author (2026-12-25). What it taught the rest:
@@ -224,7 +264,7 @@ What it strikes with, how fast it flies and how it turns are unchanged.
 2. **The ordinary enemies**: done (above).
 3. **Every other horror and every projectile**: done together (above), since a matter once drawn serves blows, casts, shots and changes alike.
    They wait for the author.
-4. **The other moments**, where the tale gives them: an arrival (`bossArrival.ts`), a summoning, a stance broken. Not begun.
+4. **The other moments** (the plan read again against the code and rewritten, 2026-12-25; "The other moments" above). Done; they wait for the author.
 5. **The old paths out**, once the author has judged: `fxReworked.ts`, `?fx=old`, `meleeFx.ts`' horrors, the generic change of phase, the telegraphs
    no blow asks for. docs/ATTACK_FX.md rewritten.
 

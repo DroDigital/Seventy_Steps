@@ -70,7 +70,9 @@ export function createFoeFx(g: Game, fx: Particles, ground: GroundFx, o: FoeFxOp
   g.events.on('BoltLoosed', (e) => casts.loosed(e));
   g.events.on('BoltLanded', (e) => casts.landed(e));
   g.events.on('Shot', (e) => casts.shot(e));
-  g.events.on('Summoned', (e) => casts.summoned(e));
+  g.events.on('Summoned', (e) => {
+    if (!quietBody(g, e.by)) casts.summoned(e); // (drawn from its body: render/callFx.ts)
+  });
   g.events.on('Teleported', (e) => casts.teleported(e));
   g.events.on('GazeBurst', (e) => casts.gazed(e));
   g.events.on('Erupted', (e) => casts.erupted(e));

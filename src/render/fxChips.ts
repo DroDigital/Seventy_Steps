@@ -144,6 +144,9 @@ function bodies(): Record<Chip, THREE.BufferGeometry> {
   };
 }
 
+/** The body of one shape, a metre across: for what hangs where it is put and is not thrown (render/stanceFx.ts). */
+export const chipBody = (shape: Chip): THREE.BufferGeometry => bodies()[shape];
+
 export function createFxChips(scene: THREE.Scene): FxChips {
   const uNow = { value: 0 };
   const made = bodies();

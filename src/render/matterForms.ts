@@ -312,10 +312,17 @@ export function createMatterForms(g: Game, fx: Particles, sheets: FxSheets, chip
         const tone = of[i % 3 === 2 ? of.length - 1 : 0];
         const [a, r, h] = [rand(0, tau), range * rand(0.6, 1.1), rand(-0.35, 0.8) * range * 0.6];
         const life = rand(...GATHERED.life);
+        const { chip, mote } = tone.spec.bits;
+        if (chip && tone.of !== 'dust') { // a piece of it, going in to there
+          const size = Math.min(LUMP.whole[chip], rand(...GATHERED.piece) * (1 + range * 0.5));
+          if (Math.random() < GATHERED.pieces) chips.throw({ shape: chip, at: { x: at.x + Math.sin(a) * r, y: at.y + h, z: at.z + Math.cos(a) * r }, go: { x: (-Math.sin(a) * r + Math.cos(a) * r * 0.5) / life, y: -h / life, z: (-Math.cos(a) * r - Math.sin(a) * r * 0.5) / life }, size, life: life * 0.9, falls: 0, drag: 0, floor: at.y - range * 4, body: mixRgb(tone.body, tone.foam, rand(0.2, 0.9)), glow: tone.glow > 0.2 ? tone.glow * 0.7 : 0, shine: tone.spec.bits.shine });
+          continue;
+        }
+        if (mote === 'sign' && Math.random() > GATHERED.pieces) continue; // (few, and each to be read)
         const soft = tone.spec.bits.mote === 'puff' || tone.spec.bits.mote === 'wisp' || tone.of === 'dust';
         fx.spawn({
           x: at.x + Math.sin(a) * r, y: at.y + h, z: at.z + Math.cos(a) * r, vx: (-Math.sin(a) * r + Math.cos(a) * r * 0.5) / life, vy: -h / life, vz: (-Math.cos(a) * r - Math.sin(a) * r * 0.5) / life, life,
-          size: (soft ? 0.09 : 0.035) * (1 + range * 0.6) * rand(0.7, 1.3), grow: 0.35, color: tone.of === 'shadow' ? tone.body : tone.foam, colorEnd: tone.of === 'shadow' ? tone.body : tone.foam, glow: tone.glow >= 0.25, shape: soft ? 'wisp' : tone.spec.bits.chip === 'sliver' || tone.of === 'star' ? 'streak' : 'disc', stretch: 0.05, alpha: 0.9, hold: 0.5,
+          size: (soft || mote === 'sign' ? 0.09 : 0.035) * (1 + range * 0.6) * rand(0.7, 1.3), grow: 0.35, color: tone.of === 'shadow' ? tone.body : tone.foam, colorEnd: tone.of === 'shadow' ? tone.body : tone.foam, glow: tone.glow >= 0.25, shape: soft ? 'wisp' : mote === 'sign' ? 'sign' : tone.of === 'star' ? 'streak' : 'disc', thick: Math.random(), stretch: 0.05, alpha: 0.9, hold: 0.5,
         });
       }
       flashLight(at, look.line, (0.15 + 0.5 * t) * lightOf(of, false), 1.6 + range * 1.4, 0.08, key);

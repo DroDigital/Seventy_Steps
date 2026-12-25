@@ -1,7 +1,7 @@
 /**
  * What a horror does that is no blow of its limbs, drawn from its own body and in its own matters (docs/FX_FIDELITY.md, "Every horror";
  * render only; data/horrorFx.ts): what it draws in to the hand, the mouth or the eyes that will loose it; the end of a beam; marked ground
- * that seethes and bursts; the front that runs out from a heel; a vortex; a door it goes by; what it calls up; a look. In place of
+ * that seethes and bursts; the front that runs out from a heel; a vortex; a door it goes by; a look (what it calls up: render/callFx.ts). In place of
  * render/attackFx.ts, which made each of them a star of light and a spray of round specks, and still does for a horror drawn as its picture
  * (render/fromBody.ts). A shot is render/shotFx.ts', a blow and a voice render/bodyFx.ts'.
  */
@@ -135,12 +135,6 @@ export function createCastFx(g: Game, fx: Particles, points: BodyPoints, forms: 
       forms.drop({ x: at.x + Math.sin(a) * r * 0.6, y: at.y + rand(0.1, 0.7) * span, z: at.z + Math.cos(a) * r * 0.6 }, { x: Math.sin(a) * rand(1, 5), y: rand(0, 3), z: Math.cos(a) * rand(1, 5) }, forms.bitOf(t, span), t);
     }
     flashLight({ x: at.x, y: at.y + span * 0.5, z: at.z }, stuff.look.mind, 0.9, span * 1.6, 0.25);
-  });
-  g.events.on('Summoned', ({ entity, by }) => {
-    const p = c.transform.get(entity)?.pos;
-    if (!p || !own(by) || !near(p)) return;
-    const r = (c.body.get(entity)?.radius ?? 0.6) + 0.5;
-    forms.burst(p, r * 1.2, stuffFor(by), 0.7, now());
   });
   g.events.on('Darkened', ({ by }) => { // darkness poured from the caller, over the whole of the place
     const p = bodyAt(by);

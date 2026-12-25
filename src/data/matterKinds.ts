@@ -17,7 +17,7 @@ export type Chip = (typeof CHIPS)[number];
 /** What flies out of a matter. */
 export interface Bits {
   chip?: Chip; // pieces with a body of their own...
-  mote?: 'disc' | 'spark' | 'streak' | 'puff' | 'wisp' | 'bubble'; // ...or specks (render/particles.ts)
+  mote?: 'disc' | 'spark' | 'streak' | 'puff' | 'wisp' | 'bubble' | 'sign'; // ...or specks (render/particles.ts)
   many: number; // of water's drops
   size: readonly [number, number]; // shares of the blow's size
   speed: number; // of the drops'
@@ -61,7 +61,7 @@ export const MATTER_SPECS: Readonly<Record<Matter, MatterSpec>> = {
   // drawn out flat by the wind of the blow: streaks and flakes
   ash: { body: [0.25, 0.24, 0.23], bright: [0.66, 0.63, 0.58], dye: [0.1, 0.15], glow: 0.06, wall: wall(1.6, 0.8, 1.05, 1.3, 0.8, 0.85, 0.5), flat: flat(1.4, 1.4, 0.9, 0.8), track: track(-0.3, 0.3, 0.9), bits: { chip: 'flake', many: 0.8, size: [0.006, 0.014], speed: 0.8, falls: 1.7, drag: 1.5, life: [1.2, 2.4] } },
   // writing: signs that stand in the air in rows and go out one by one
-  glyph: { body: [0.5, 0.44, 0.24], bright: [1, 0.95, 0.72], dye: [0.75, 0.55], glow: 1, wall: wall(1.05, 1.1, 1.25, 0.12, 1, 1, 1), flat: flat(1, 1.1, 1.3, 1), track: track(-0.3, 0.02, 1.2), bits: { mote: 'spark', many: 0.5, size: [0.004, 0.009], speed: 0.6, falls: -0.8, drag: 1.2, life: [0.6, 1.2] } },
+  glyph: { body: [0.5, 0.44, 0.24], bright: [1, 0.95, 0.72], dye: [0.75, 0.55], glow: 1, wall: wall(1.05, 1.1, 1.25, 0.12, 1, 1, 1), flat: flat(1, 1.1, 1.3, 1), track: track(-0.3, 0.02, 1.2), bits: { mote: 'sign', many: 0.35, size: [0.012, 0.022], speed: 0.6, falls: -0.8, drag: 1.2, life: [0.6, 1.2] } },
   // light in thin upright rays
   star: { body: [0.4, 0.46, 0.68], bright: [1, 0.99, 0.94], dye: [0.7, 0.35], glow: 1.1, wall: wall(1, 1.7, 0.95, 0.15, 1, 1, 0.9), flat: flat(1.3, 0.8, 0.6, 1), track: track(0, 0.02, 0.8), bits: { mote: 'streak', many: 0.6, size: [0.004, 0.008], speed: 1.2, falls: 0, drag: 1.6, life: [0.35, 0.8] } },
   // lids that open all along it, and what looks out of them

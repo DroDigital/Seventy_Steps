@@ -1,7 +1,7 @@
 /**
  * Combat's particles (render only): blood and ichor where blows land, sparks off a guard or a
  * parry, what the investigator's dodges kick up off the ground, muzzle smoke, the
- * Reagent's green glow, and the dust of the fallen. A creature winding up a grab (no guard stops it)
+ * Reagent's green glow, and the dust of the fallen (one drawn from its body raises it as it comes down: render/foeFallFx.ts). A creature winding up a grab (no guard stops it)
  * flares crimson about the head; a hallucination struck comes apart into dark smoke and violet motes
  * (playtest round 7). Driven by game events and the actors' moves.
  */
@@ -9,6 +9,7 @@
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
 import { STEPS } from '../data/bodyTuning';
+import { FX } from '../data/fxReworked';
 import { moveDef } from '../systems/actions';
 import type { Game } from '../systems/components';
 import { groundAt } from '../world/groundKind';
@@ -65,8 +66,8 @@ export function createCombatFx(g: Game, fx: Particles, muzzle: () => V3 | null =
     const wound = woundPoint(g, e.target, e.attacker, 0.3);
     if (!wound) return;
     const { at, dx, dz } = wound;
-    if (e.outcome === 'blocked' || e.outcome === 'guardBreak') spray(at, -dx, -dz, 10, SPARK, 2.5, true);
-    else if (e.outcome === 'parried') spray(at, -dx, -dz, 18, SPARK, 4, true);
+    const guarded = FX.old ? { blocked: 10, guardBreak: 10, parried: 18 }[e.outcome as string] : undefined; // (render/stanceFx.ts: slivers off the edge)
+    if (guarded) spray(at, -dx, -dz, guarded, SPARK, guarded > 10 ? 4 : 2.5, true);
     if (e.outcome !== 'dodged' && e.damage > 0) {
       const flesh = e.target === g.player.id ? BLOOD : ICHOR;
       spray(at, dx, dz, e.outcome === 'riposte' || e.outcome === 'kill' ? 22 : 10, flesh, 2.2);
@@ -97,7 +98,7 @@ export function createCombatFx(g: Game, fx: Particles, muzzle: () => V3 | null =
     }
   });
   g.events.on('Died', ({ entity, at }) => {
-    if (entity !== g.player.id && c.combatant.has(entity)) dust(at, 12, 1.4, 0.5);
+    if (entity !== g.player.id && c.combatant.has(entity) && !drawnFromBody(g, entity)) dust(at, 12, 1.4, 0.5);
   });
   g.events.on('Vanished', ({ at, struck }) => {
     for (let i = 0; i < (struck ? 34 : 18); i++) {

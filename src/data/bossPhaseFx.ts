@@ -7,27 +7,10 @@
  * render/bossPhaseFx.ts.
  */
 
-import type { Matter } from './matterKinds';
+import type { BodyCue } from './bodyCues';
 
-/** A point of the model: an anchor, or a bone's joint. */
-type Point = string;
-
-export type PhaseEffect =
-  | { do: 'draw'; at: Point; range: number; frames: number } // it is drawn in to there out of the air and off the ground, the thicker the longer
-  | { do: 'fall'; at: Point; hard: number } // something of it comes down there: the ground, or the water, stands up about it
-  | { do: 'stand'; from: number; to: number; up: number; seconds: number } // a wall of it stands up round the body, opening from one breadth to the other (or closing on it), and hangs
-  | { do: 'break'; at: Point; size: number; many?: number } // it bursts there, off the body: `many` pieces
-  | { do: 'run'; from: readonly Point[]; frames: number; many: number; out?: number } // it runs off it there: `many` drops or pieces a frame, thrown `out` m/s from the body's middle
-  | { do: 'shed'; from: readonly (readonly [Point, Point])[]; frames: number } // it comes down off a limb in a sheet, between two points of it
-  | { do: 'heave'; from: number; to: number; hard: number } // the sea, or the ground, heaves up round it
-  | { do: 'breath'; at: Point; sides?: boolean; many: number; speed: number } // breath and spray given there: ahead, or to either side
-  | { do: 'front'; reach: number } // a sound goes out
-  | { do: 'glow'; at: Point; strength: number; range: number; seconds: number }; // the horror's own light, a moment
-
-/** When a cue comes: on the sound its clip marks there (`nth`: which of them where there are several, from 0; default: each), or, where its clip marks none, on that frame of the change. */
-type When = { on: string; nth?: number } | { frame: number };
-/** `into`: the phase that is changed to (default: 1, the second); `of`: what it is made of there, where that is not what the horror's blows are (data/horrorFx.ts). */
-export type PhaseCue = When & { into?: number; of?: readonly Matter[] } & PhaseEffect;
+/** `into`: the phase that is changed to (default: 1, the second). */
+export type PhaseCue = BodyCue & { into?: number };
 
 export const PHASE_FX: Readonly<Record<string, readonly PhaseCue[]>> = {
   // "With only a slight churning to mark its rise to the surface, the thing slid into view above the dark waters. Vast, Polyphemus-like, and
