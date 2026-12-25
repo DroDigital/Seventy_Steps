@@ -3,6 +3,7 @@
  * met, and a time skip no longer takes the opening a recovery gives. Measured on the investigator's own moves, not on a number written here.
  */
 import { describe, expect, it } from 'vitest';
+import { HEFT } from '../src/data/heft';
 import { ATTACKS, compileAttack, pacedAttack } from '../src/data/attacks';
 import { quickWeight } from '../src/data/bossPace';
 import { BOSS_BAND, PUNISH, bandOf, blowWeight, recoveryFor, type PunishBand } from '../src/data/bossPunish';
@@ -113,7 +114,7 @@ describe('the punish windows (round 83)', () => {
     const body = g.ecs.c.body.get(boss)!;
     const paced = (id: keyof typeof ATTACKS) => pacedAttack(id, body.reach ?? body.height, bandOf(fight.id)); // (wound up as the borrower's pace has it)
     const feelers = paced('cthulhu_feelers');
-    expect(actor.moves.cthulhu_feelers.frames - feelers.windup - feelers.active).toBe(34); // Cthulhu's band is deep (39); the borrower's is last
+    expect(actor.moves.cthulhu_feelers.frames - feelers.windup - feelers.active).toBe(HEFT.cthulhu.cthulhu_feelers.recovery); // Cthulhu's band is deep (39) and the borrower's is last (34), and what he borrows keeps the weight of the limb it is (src/data/heft.ts)
     for (const { move } of extra) {
       const attack = paced(move as keyof typeof ATTACKS);
       expect(actor.moves[move].frames - attack.windup - attack.active, move).toBe(recoveryFor(attack, bandOf(fight.id)));

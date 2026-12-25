@@ -206,3 +206,12 @@ Negative prompt: `skull, bare bone, nose bone, nose, nostrils, snout, muzzle, be
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
+
+## Its weight and its sounds (2026-12-24)
+
+Of its 6 blows (each phase's taken apart), 5 were quicker than a body of 5.7 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed: `gug_fists`
+lands on frame 63 (was 38), `gug_jaws` lands on frame 38 (was 22), `gug_talons` lands on frame 40 (was 26).
+
+Heard: "gugs have no voice", so it has none here: its breath, its talons, the jaws that meet from side to side, the stone it
+wrenches up, and the fists on the ground.

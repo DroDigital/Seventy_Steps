@@ -312,3 +312,12 @@ open mantle is read as Aldebaran’s: the lesson says it, and nothing on him doe
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
+
+## Its weight and its sounds (2026-12-24)
+
+Of its 16 blows (each phase's taken apart), 15 were quicker than a body of 7.2 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed: `hastur_king`
+lands on frame 43 (was 36).
+
+Heard: cloth and wind: the drag of the tatters, their lash, the dry stir of what is not inside them. There is nothing in him to
+come down, so he lands nowhere.

@@ -304,3 +304,12 @@ effects; the change of phase and its end. (The dark blocks behind are the arena'
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
 better, for its highlights, and it was put back as it was. Leave it so.
+
+## Its weight and its sounds (2026-12-24)
+
+Of its 11 blows (each phase's taken apart), 8 were quicker than a body of 4.2 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed:
+`greatones_dance` lands on frame 83 (was 44), `greatones_stamp` lands on frame 66 (was 41), `greatones_descent` lands on frame
+51 (was 41).
+
+Heard: the wind of their cloud, their howl, and stone feet that come down as one.

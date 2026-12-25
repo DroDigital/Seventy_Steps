@@ -407,3 +407,11 @@ pedestal, base, statue, cartoon, cute, toy, glowing`
 Negative: `gun, pistol, rifle, trigger, tripod, strap, modern camera, digital camera, screen, buttons, text, letters, logo, hand, person,
 neon, glowing, cartoon, cute, toy, pedestal, base`
 
+## Its weight and its sounds (2026-12-24)
+
+Of its 7 blows (each phase's taken apart), 2 were quicker than a body of 3.2 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed: `yith_nip`
+lands on frame 29 (was 22), `yith_clamp` lands on frame 29 (was 24), `yith_nip_2` lands on frame 17 (was 16).
+
+Heard: "the clicking or scraping of their enormous claws", which is its speech, and the viscous layer it glides on. A cone that
+glides on its base lands nowhere.

@@ -38,6 +38,7 @@ export const RUMBLE = {
   ground: { strong: 0.65, weak: 0.3, ms: 300 } as PulseSpec,
   near: 4,
   far: 28,
+  landing: 1.2, // how hard a great body must come down (its share of its fall's speed by its height in metres) to be felt in the hands
   /** The heart near death (render/feel.ts): a thud each stroke, its second softer, harder the nearer death. */
   heart: { strong: [0.12, 0.38] as const, weak: 0.04, ms: 75 },
   /** An omen's shake (WayOmen, Foreboding: 0.04..0.08) to the strong motor, for this long. */

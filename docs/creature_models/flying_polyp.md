@@ -223,3 +223,11 @@ light evened. Put right: its indigo has two fifths of its strength (at its own t
 way to the "charcoal-violet" above. Its feelers and pads, made in code, take that colour and keep their own lights and pale rims.
 The Swarm wore Tripo's own skin already; its highlights are held now, its gums are liver red and not magenta, and its feelers,
 striking limbs and pads, made in code, are brought to the skin's own bruised grey, no longer a brighter purple beside it.
+
+## Its weight and its sounds (the great form) (2026-12-24)
+
+Of its 10 blows (each phase's taken apart), 5 were quicker than a body of 5.8 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed: `polyp_wind`
+lands on frame 39 (was 22), `polyp_gale_burst` lands on frame 12 (was 8), `polyp_lash` lands on frame 39 (was 37).
+
+Heard: the wind it goes by, drawn in and let go; its arms through the air. It hangs in the air and lands nowhere.

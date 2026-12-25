@@ -141,3 +141,11 @@ At the author's word (2026-12-24) the page is Tripo's own textures (`tsathoggua_
 belly and throat, the claws, the dull pale eyes under their lids. The light painted in is evened a little and its middle held at .14; the ears, a
 blue black as they came, are balanced to the body. Put right by "black-brown": the fur goes a third of the way there; the belly's grey-green, which fits,
 is left. He was one flat mauve brown before. Painted still: the mouth's lining and the tongue. No glow.
+
+## Its weight and its sounds (2026-12-24)
+
+None of its 10 blows was quicker than a body of 3.6 m can move: it had been given its weight already
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)).
+
+Heard: slow, wet, furred and half asleep: deep breaths, a lazy croak, the shift of his bulk, a furred thud, and his formless
+spawn as thick as tar.

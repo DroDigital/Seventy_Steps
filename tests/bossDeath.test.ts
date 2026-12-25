@@ -39,7 +39,7 @@ describe('bosses fall when their health is depleted', () => {
     expect(deaths.filter((d) => d.entity === boss)).toHaveLength(1);
     expect(g.player.echoes).toBeGreaterThan(echoes);
     if (id === 'dunwich_horror') expect(c.unseen.has(boss)).toBe(false);
-    steps(g, 100);
+    steps(g, c.actor.get(boss)!.moves.death.frames + 20); // (2026-12-24: 100; a great body comes down by its weight, data/heft.ts)
     expect(c.dead.has(boss)).toBe(true);
     expect(deaths.filter((d) => d.entity === boss)).toHaveLength(1);
   });

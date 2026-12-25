@@ -23,6 +23,7 @@ export const CREATURE_STEPS = {
   tread: { hz: 2800, by: 0.35, least: 900, most: 4200 }, // a pad, a claw or a hoof is no boot: its top end closed to `hz` x heft^-`by` Hz, within these
   fore: { gain: 0.7, pitch: 1.06 }, // a hand or a forefoot, against a hind foot
   soft: { gain: 0.8, tread: 0.8 }, // a hem over the feet, or a wet flop: quieter and duller
+  thump: { from: 6, hard: [0.05, 0.3] as readonly [number, number] }, // a body of so many metres and more presses the ground under its step (data/landings.ts `thumpOf`): as a landing this hard, softest at a walk and hardest at a run (2026-12-24, the weight pass)
   run: [1.6, 3] as readonly [number, number], // metres a second over which a picture's walk becomes its run (render/models/modelPlayer.ts MODEL_PLAY.run)
   still: 0.12, // metres a second under which a body stands
   busy: 0.6, // of the one-shot voices (AUDIO.polyphony): with this many sounding, a step gives way to the blows and cries

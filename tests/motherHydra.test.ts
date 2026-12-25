@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { ATTACKS } from '../src/data/attacks';
+import { ATTACKS, resolveOwn } from '../src/data/attacks';
 import { OWN_SPECS } from '../src/data/bossMoves';
 import { FIELD_NOTES } from '../src/data/bestiaryNotes';
 import { DEATHS } from '../src/data/bossDeaths';
@@ -28,7 +28,7 @@ const moves = toCombatant(HYDRA).moves;
 
 describe('Mother Hydra as decided, on her reworked body', () => {
   it('sweeps her two arms where her heads swept, at the same numbers, one arm and then the other', () => {
-    const [a, b, lib] = [ATTACKS.hydra_paws, ATTACKS.hydra_paws_2, ATTACKS.tentacle_burst];
+    const [a, b, lib] = [resolveOwn(OWN_SPECS.hydra_paws), resolveOwn(OWN_SPECS.hydra_paws_2), ATTACKS.tentacle_burst]; // (as they are written: her mass gives them more, data/heft.ts)
     expect([a.windup, a.active, a.recovery, a.power, a.arc]).toEqual([lib.windup, lib.active, 10, 0.6, [100, -100]]); // (as `hydra_heads` was)
     expect([b.windup, b.power, b.arc]).toEqual([16, 0.6, [-100, 100]]);
     expect(a.follow).toBe('hydra_paws_2');
@@ -43,7 +43,8 @@ describe('Mother Hydra as decided, on her reworked body', () => {
     expect(hop.hit?.reach).toBe(0);
     expect(hop.hit?.arc).toEqual([180, -180]);
     expect(hop.hit!.window[0]).toBeGreaterThan(hop.motion!.window[0]); // she has left the ground before it wounds
-    expect(hop.hit!.window[1]).toBe(hop.motion!.window[1]); // and it ends as she lands
+    expect(hop.motion!.window[1] - hop.hit!.window[1]).toBeGreaterThanOrEqual(0); // and it ends as she lands...
+    expect(hop.motion!.window[1] - hop.hit!.window[1]).toBeLessThanOrEqual(3); // ...the last of her way being what her weight needs to stop (data/heft.ts)
     const weights = HYDRA.bossScript!.phases.map((p) => p.attacks.find((a) => a.id === 'hydra_hop')?.weight);
     expect(weights).toEqual([1, 2]); // the brine's weight in both phases
   });

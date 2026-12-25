@@ -1,7 +1,7 @@
 /**
  * What a colossus does to the ground and the air about it (round 26: scale was seen, never felt): the nearer
  * one stands, the more the world trembles, and from time to time a low rumble is heard under everything; each
- * blow of its own that lands on the ground is a jolt in the camera, a ring of dust thrown up and a boom, and a
+ * blow of its own that lands on the ground (2026-12-24: where its model's clips mark its weight, render/landings.ts; here, for one drawn as its picture) is a jolt in the camera, a ring of dust thrown up and a boom, and a
  * rain of grit from above when it is close; a quake (its racing ring) is harder. Everything scales by how near
  * the investigator is, so a fight at its foot shakes and one seen from afar only rumbles. Render only: it reads
  * the simulation and moves the camera a little (the Screen shake setting scales it, feel.ts).
@@ -17,6 +17,7 @@ import { creatureOf } from '../systems/creatures';
 import { isThemed } from './attackLook';
 import type { GameAudio } from './audio/gameAudio';
 import { FEEL } from './feel';
+import { MODEL_STEPS } from './models/modelSteps';
 import type { Particles } from './particles';
 
 /** How present a colossus is to someone `edge` metres from its body: 1 at its foot, 0 at 1.5 of its heights away. */
@@ -94,7 +95,7 @@ export function createPresence(g: Game, particles: Particles, audio: GameAudio):
         for (const e of list) {
           const a = g.ecs.c.actor.get(e)!;
           const hit = moveDef(a)?.hit;
-          if (hit && a.frame === hit.window[0]) land(e, time, 0.12); // the blow comes down
+          if (hit && a.frame === hit.window[0] && !MODEL_STEPS.own.has(e)) land(e, time, 0.12); // the blow comes down (a model's clip says where, if it does at all: a sweep strikes no ground)
         }
       }
       if (near > 0.05 && time >= rumbleAt) { // a low rumble under everything, sooner the nearer

@@ -11,6 +11,7 @@
 import type { Entity } from '../../core/ecs';
 import type { V3 } from '../../core/geom';
 import { CREATURE_STEPS, OWN_STEP, type Feet } from '../../data/creatureSteps';
+import { thumpOf } from '../../data/landings';
 import { SAMPLE_SETS, type SampleSet } from '../../data/samples';
 import { SIM } from '../../data/tuning';
 import type { Game } from '../../systems/components';
@@ -70,6 +71,11 @@ export function createCreatureSteps(g: Game, sampler: { play(set: SampleSet, o?:
     }
     const t = treadOf(heftOf(body.height, body.radius), { fore, soft: feet.soft, speed, surface: surfaceAt(g, at.x, at.y, at.z), ground: groundAt(g, at.x, at.y, at.z), indoors: indoorsAt(g, at.x, at.y, at.z), own });
     sampler.play(SAMPLE_SETS[t.set], { gain: t.gain * heardAs.gain, pan: heardAs.pan, pitch: t.pitch, lowpass: Math.min(t.lowpass, heardAs.lowpass ?? Infinity) });
+    if (body.height < CREATURE_STEPS.thump.from) return; // (a great body's step is felt in the ground as well as heard on it)
+    const [soft, hard] = CREATURE_STEPS.thump.hard;
+    const [walk, run] = CREATURE_STEPS.run;
+    const thump = thumpOf(body.height, soft + (hard - soft) * Math.min(1, Math.max(0, (speed - walk) / (run - walk))));
+    sampler.play(SAMPLE_SETS.greatThump, { gain: thump.gain * (fore ? CREATURE_STEPS.fore.gain : 1) * heardAs.gain, pan: heardAs.pan, pitch: thump.pitch, ...(heardAs.lowpass && { lowpass: heardAs.lowpass }) });
   };
   /** A picture's stride, counted by the ground it covers: its footfall is heard if it is among the nearest. */
   const stride = (id: Entity, feet: Feet, place: Place): void => {

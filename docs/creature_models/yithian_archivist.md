@@ -135,3 +135,11 @@ for the nip and the case, 0–2 for the remark, 1.2–2.5 for the reach, and the
 - [yithian_archivist_turn.png](yithian_archivist_turn.png): his four sides by moon and by lantern, and beside his sprite
 - [yithian_archivist_clips.png](yithian_archivist_clips.png): reading, writing, going, struck, reeling, dying; and beside the Yithian
 - [yithian_archivist_blows.png](yithian_archivist_blows.png): the seven blows at the frames they strike
+
+## Its weight and its sounds (2026-12-24)
+
+Of its 7 blows (each phase's taken apart), 2 were quicker than a body of 3.2 m can move; none is now
+([docs/BOSS_WEIGHT.md](../BOSS_WEIGHT.md)). The poses are as they were; the pace along them is new. Most changed: `archive_nip`
+lands on frame 29 (was 22), `archive_clack` lands on frame 29 (was 24).
+
+Heard: the Yithian's claws and its gliding base, softer: it is the one that helps.

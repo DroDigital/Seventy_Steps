@@ -49,11 +49,11 @@ describe('the events the effects of a blow keep to (round 51)', () => {
   it('a blow that opens its hit window is swung once, however long the window is', () => {
     const w = watch('cthulhu');
     startMove(w.act, 'cthulhu_fall');
-    steps(w.g, 120);
+    steps(w.g, w.act.moves.cthulhu_fall.frames); // (2026-12-24: 120, before he fell by his weight)
     expect(w.of('Swung').length).toBe(1);
     expect(w.of('Swung')[0]!.data.entity).toBe(w.boss);
     startMove(w.act, 'cthulhu_feelers');
-    steps(w.g, 120);
+    steps(w.g, w.act.moves.cthulhu_feelers.frames);
     expect(w.of('Swung').length).toBe(2);
   });
 });

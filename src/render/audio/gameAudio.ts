@@ -116,7 +116,8 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
   const ambience = createAmbience(e, sampler);
   const foley = createFoley(g, sampler, (key, sound, o) => recipe(key, sound, o), () => (e.space?.state.on ? e.space.state.echo : undefined)); // round 83: the room answers a footfall
   const acts = createActFoley(g, (key, sound, o) => recipe(key, sound, o));
-  const treads = createCreatureSteps(g, sampler, () => e.playing >= AUDIO.polyphony * CREATURE_STEPS.busy); // 2026-12-02: the creatures' footfalls (a model's at its clips' contacts)
+  const busy = (): boolean => e.playing >= AUDIO.polyphony * CREATURE_STEPS.busy; // the voices too taken for a step or a breath: the blows and cries come first
+  const treads = createCreatureSteps(g, sampler, busy); // 2026-12-02: the creatures' footfalls (a model's at its clips' contacts)
   const weatherBed = createWeatherBed(e, sampler); // round 59: the rain is recorded
   const dread = createDread(e, g, (set, gain, pitch) => void sampler.play(SAMPLE_SETS[set], { gain, pan: (Math.random() * 2 - 1) * 0.6, lowpass: 700 + 3000 * gain, pitch })); // round 26: the ground goes quiet, and far off it is heard
   const occlusion = createOcclusion(g); // round 80: a wall, a roof or a horror's fog between the investigator and a sound dulls it
@@ -129,7 +130,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
     const { gain, pan, lowpass } = place(at, range);
     return gain > 0 && sampler.play(setOf(id), { gain: gain * (o.gain ?? 1), pan: at ? pan : o.pan ?? pan, pitch: o.pitch, delay: o.delay, fit: o.fit, lowpass: at ? lowpass : undefined });
   };
-  const marked = createCreatureFoley((id, at, range, o) => recorded(id, at, range, o)); // 2026-12-19: a body's own sounds on its clips' frames (a boss's change of phase)
+  const marked = createCreatureFoley((id, at, range, o) => recorded(id, at, range, o), busy); // 2026-12-19: a body's own sounds on its clips' frames (a boss's change of phase)
   const leafBed = createLeafBed(e, sampler, right, (at, gain) => void recorded('treeCreak', at, LEAF_SOUND.creak.range, { gain })); // round 125 (recorded in round 126): the trees about the investigator, and a trunk's groan in a gust
   const varier = createVarier(); // round 40: a recipe is drawn a little anew each time it plays, and never at the last play's pitch
   /** A recipe where `at` is: placed, dulled by the distance, varied. */

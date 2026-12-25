@@ -387,6 +387,8 @@ export const BOSS_PRESENCE = {
   stride: 0.55, // a stride's length, in its heights
   least: 0.12, // the least presence (render/presence.ts presenceOf) at which a stride is felt
   shake: 0.035, // metres of camera jolt at a stride, for a body of eight metres at its foot
+  fore: 0.6, // the share of it a hand or a forefoot gives
+  gap: 0.18, // seconds between two of one body's (a body of many soles)
   voiceAttack: 0.06, // seconds a voice's loudness takes to rise in the picture...
   voiceRelease: 0.2, // ...and to fall
   breathe: 0.016, // the share of its height a picture swells by at the loudest of its voice, its feet kept where they are
