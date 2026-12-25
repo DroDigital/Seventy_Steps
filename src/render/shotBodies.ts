@@ -5,7 +5,7 @@
  */
 
 import * as THREE from 'three';
-import { SHOT_FORMS, type ShotForm } from '../data/shotForms';
+import type { ShotForm } from '../data/shotForms';
 import { SHAPES } from './shotShapes';
 import type { Body } from './shotWorker';
 
@@ -36,7 +36,6 @@ export function warmShots(): void {
       console.warn('shots: no worker', e.message);
       worker.terminate();
     };
-    worker.postMessage(SHOT_FORMS);
   } catch {
     // no worker to be had: each is made as it is wanted
   }
